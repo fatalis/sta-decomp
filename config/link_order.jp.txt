@@ -586,7 +586,6 @@ src/game/map/map_area_load.c
 src/game/data/map_area_load_data.c
 src/game/map_object/map_object.c
 src/game/map_object/map_obj_play_anim_impl.c
-asm/text_001B8350.s
 src/game/map_object/map_obj_hit.c
 src/game/map_object/map_obj_set_anim_frame.c
 src/game/map_object/map_object_draw.c
