@@ -89,8 +89,8 @@ cannot produce the report.
 <!-- progress:start -->
 | | code | functions | units complete |
 | --- | ---: | ---: | ---: |
-| overall | 93.67% | 3002 / 3091 | 15 / 809 |
-| game | 92.37% | 2135 / 2224 | 0 / 620 |
+| overall | 93.80% | 3003 / 3091 | 15 / 808 |
+| game | 92.53% | 2136 / 2224 | 0 / 619 |
 | sce | 100.00% | 867 / 867 | 15 / 189 |
 <!-- progress:end -->
 

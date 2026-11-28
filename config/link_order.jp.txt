@@ -748,7 +748,6 @@ src/game/ee/gs_text_parse_hex.c
 src/game/ee/hex_digit.c
 src/game/ee/gs_text_find_glyph.c
 src/game/ee/gs_text_emit_glyph.c
-asm/text_001E3178.s
 src/game/ee/gs_text_wait_dma.c
 src/game/ee/gs_text_set_vertex.c
 asm/text_001E3758.s

@@ -1,119 +1,161 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/GsText_EmitGlyph_1_001E3178.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* round 3 near-miss: ee-gcc, ~70 insns after alignment, 3 short */
 #include "game/ee.h"
-typedef struct { f32 x0, y0, x1, y1; } __attribute__((aligned(8))) R;
-typedef struct { s32 x0; s32 p4; u16 x8; } F;
-typedef struct { u8 p0[8]; s32 x8; u8 pC[0xC]; u32 x18; GsTextPacket *x1C; u32 x20; s32 x24; F *x28; u16 x2C; } A;
-typedef struct { u8 p0[0x10]; Vec x10; Vec x20; f32 x30; f32 x34; u8 p38[8]; f32 x40; f32 x44; u8 p48[8]; s32 x50; s32 x54; s32 x58; s32 p5C; f32 x60; u8 p64[0xC]; f32 x70; f32 x74; f32 x78; f32 x7C; } S;
-typedef struct { f32 x0, x4, x8, xC; s16 x10, x12, x14, x16; } G;
-extern A *gGsText_00201E5C;
-extern S *gGsTextStyle_00201E60;
+
+typedef struct {
+    s32 format;
+    u8 pad04[4];
+    u16 height;
+} Font;
+
+typedef struct {
+    f32 u0, v0, u1, v1;
+    s16 bearing, width, advance, tag;
+} Glyph;
+
+typedef struct {
+    u8 pad00[8];
+    s32 packetBase;
+    u8 pad0C[0xC];
+    u32 queueBase;
+    GsTextPacket *queueCursor;
+    u32 queueBytes;
+    s32 queued;
+    Font *font;
+    u16 tag;
+} GlyphState;
+
+typedef struct {
+    u8 pad00[0x10];
+    Vec position, scaledPosition;
+    f32 scaleX, scaleY;
+    u8 pad38[8];
+    f32 scaledX, scaledY;
+    u8 pad48[8];
+    s32 doubleStrike, slant, scaled;
+    u8 pad5C[4];
+    f32 slantWidth;
+    u8 pad64[0xC];
+    f32 clipLeft, clipTop, clipRight, clipBottom;
+} GlyphStyle;
+
+typedef struct { f32 x, y; } GlyphPoint __attribute__((aligned(8)));
+
+extern GlyphState *gGsText_00201E5C;
+extern GlyphStyle *gGsTextStyle_00201E60;
 extern const f32 gGsTextEmitGlyphSdata_00201B84;
-void memset(void *, s32, s32);
+
+void *memset(void *, s32, u32);
 void Vu0_CopyQword_3_001DC328(void *, void *);
-void GsText_EmitQuad_1_001E3790(GsTextPacket *);
+s32 GsText_EmitQuad_1_001E3790(GsTextPacket *);
 
-static inline s32 outside(R r) {
-    S *s = gGsTextStyle_00201E60;
-    if (s->x78 < r.x0 || r.x1 < s->x70 || s->x7C < r.y0 || r.y1 < s->x74) return 1;
-    return 0;
-}
-
-static inline R mkr(f32 x0, f32 y0, f32 x1, f32 y1) { R t; t.x0 = x0; t.y0 = y0; t.x1 = x1; t.y1 = y1; return t; }
-static inline s32 outs2(R q) {
-    if (gGsTextStyle_00201E60->x78 < q.x0 || q.x1 < gGsTextStyle_00201E60->x70 || gGsTextStyle_00201E60->x7C < q.y0 || q.y1 < gGsTextStyle_00201E60->x74) return 1;
-    return 0;
-}
-static inline void clip(GsTextPacket *k, R q) {
-    if (gGsTextStyle_00201E60->x78 < q.x0 || q.x1 < gGsTextStyle_00201E60->x70 || gGsTextStyle_00201E60->x7C < q.y0 || q.y1 < gGsTextStyle_00201E60->x74) k->clip = 1; else k->clip = 0;
-}
-s32 GsText_EmitGlyph_1_001E3178(G *g) {
-    Vec save;
+s32 GsText_EmitGlyph_1_001E3178(void *data)
+{
+    Glyph *glyph = data;
+    Vec savedPosition;
     Vec uv0;
     Vec uv1;
-    Vec a;
-    Vec b;
-    GsTextPacket pkt;
-    f32 o;
-    s32 n;
-    GsTextPacket *p;
-    GsTextPacket **pp;
+    Vec topLeft;
+    Vec bottomRight;
+    GsTextPacket packet;
+    f32 offset;
+    s32 bearing;
 
-    memset(&a, 0, 0x10);
-    a.w = 1.0f;
-    memset(&b, 0, 0x10);
-    b.w = 1.0f;
-    o = 0.0f;
-    if (gGsText_00201E5C->x28->x0 == 0x200 && g->x16 != gGsText_00201E5C->x2C) {
-        gGsText_00201E5C->x2C = g->x16;
+    memset(&topLeft, 0, sizeof(Vec));
+    topLeft.w = 1.0f;
+    memset(&bottomRight, 0, sizeof(Vec));
+    bottomRight.w = 1.0f;
+    offset = 0.0f;
+    if (gGsText_00201E5C->font->format == 0x200 && glyph->tag != gGsText_00201E5C->tag) {
+        gGsText_00201E5C->tag = glyph->tag;
     }
-    if (gGsTextStyle_00201E60->x50 != 0) {
-        Vu0_CopyQword_3_001DC328(&save, &gGsTextStyle_00201E60->x10);
-        gGsTextStyle_00201E60->x50 = 0;
-        GsText_EmitGlyph_1_001E3178(g);
-        gGsTextStyle_00201E60->x50 = 1;
-        Vu0_CopyQword_3_001DC328(&gGsTextStyle_00201E60->x10, &save);
-        if (gGsTextStyle_00201E60->x58 != 0) {
-            gGsTextStyle_00201E60->x20.x += gGsTextStyle_00201E60->x30 * gGsTextStyle_00201E60->x40;
+
+    if (gGsTextStyle_00201E60->doubleStrike != 0) {
+        Vu0_CopyQword_3_001DC328(&savedPosition, &gGsTextStyle_00201E60->position);
+        gGsTextStyle_00201E60->doubleStrike = 0;
+        GsText_EmitGlyph_1_001E3178(glyph);
+        gGsTextStyle_00201E60->doubleStrike = 1;
+        Vu0_CopyQword_3_001DC328(&gGsTextStyle_00201E60->position, &savedPosition);
+        if (gGsTextStyle_00201E60->scaled != 0) {
+            gGsTextStyle_00201E60->scaledPosition.x +=
+                gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
         } else {
-            gGsTextStyle_00201E60->x10.x += gGsTextStyle_00201E60->x30;
+            gGsTextStyle_00201E60->position.x += gGsTextStyle_00201E60->scaleX;
         }
     }
-    uv0.x = g->x0;
-    uv0.y = g->x4;
-    uv1.x = g->x8;
-    uv1.y = g->xC;
-    if (gGsTextStyle_00201E60->x58 != 0) {
-        n = g->x10 < 0 ? 0 : g->x10;
-        gGsTextStyle_00201E60->x20.x += (f32)n * gGsTextStyle_00201E60->x30 * gGsTextStyle_00201E60->x40;
-        a.x = gGsTextStyle_00201E60->x20.x - gGsTextEmitGlyphSdata_00201B84;
-        b.x = (f32)g->x12 * gGsTextStyle_00201E60->x30 * gGsTextStyle_00201E60->x40 + (gGsTextStyle_00201E60->x20.x - gGsTextEmitGlyphSdata_00201B84);
-        a.y = gGsTextStyle_00201E60->x20.y - gGsTextEmitGlyphSdata_00201B84;
-        b.y = (gGsTextStyle_00201E60->x20.y - gGsTextEmitGlyphSdata_00201B84) + (f32)gGsText_00201E5C->x28->x8 * gGsTextStyle_00201E60->x34 * gGsTextStyle_00201E60->x44;
-        gGsTextStyle_00201E60->x20.x += (f32)g->x14 * gGsTextStyle_00201E60->x30 * gGsTextStyle_00201E60->x40;
+
+    uv0.x = glyph->u0;
+    uv0.y = glyph->v0;
+    uv1.x = glyph->u1;
+    uv1.y = glyph->v1;
+
+    /* GsText_Init starts with the unscaled path. The hint lets ee-gcc put
+     * its coordinate-bias load in the branch-likely delay slot. */
+    if (__builtin_expect(gGsTextStyle_00201E60->scaled, 0)) {
+        bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
+        gGsTextStyle_00201E60->scaledPosition.x +=
+            (f32)bearing * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
+        topLeft.x = gGsTextStyle_00201E60->scaledPosition.x - gGsTextEmitGlyphSdata_00201B84;
+        bottomRight.x = (gGsTextStyle_00201E60->scaledPosition.x - gGsTextEmitGlyphSdata_00201B84)
+                      + (f32)glyph->width * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
+        topLeft.y = gGsTextStyle_00201E60->scaledPosition.y - gGsTextEmitGlyphSdata_00201B84;
+        bottomRight.y = (gGsTextStyle_00201E60->scaledPosition.y - gGsTextEmitGlyphSdata_00201B84)
+                      + (f32)gGsText_00201E5C->font->height * gGsTextStyle_00201E60->scaleY
+                      * gGsTextStyle_00201E60->scaledY;
+        gGsTextStyle_00201E60->scaledPosition.x +=
+            (f32)glyph->advance * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
     } else {
-        gGsTextStyle_00201E60->x20.x = gGsTextStyle_00201E60->x10.x;
-        gGsTextStyle_00201E60->x20.y = gGsTextStyle_00201E60->x10.y - (f32)gGsText_00201E5C->x28->x8 * gGsTextStyle_00201E60->x34 * gGsTextStyle_00201E60->x44;
-        n = g->x10 < 0 ? 0 : g->x10;
-        gGsTextStyle_00201E60->x10.x += (f32)n * gGsTextStyle_00201E60->x30;
-        a.x = gGsTextStyle_00201E60->x10.x - gGsTextEmitGlyphSdata_00201B84;
-        b.x = (f32)g->x12 * gGsTextStyle_00201E60->x30 + (gGsTextStyle_00201E60->x10.x - gGsTextEmitGlyphSdata_00201B84);
-        a.y = gGsTextStyle_00201E60->x10.y - gGsTextEmitGlyphSdata_00201B84;
-        b.y = (gGsTextStyle_00201E60->x10.y - gGsTextEmitGlyphSdata_00201B84) + (f32)gGsText_00201E5C->x28->x8 * gGsTextStyle_00201E60->x34;
-        gGsTextStyle_00201E60->x10.x += (f32)g->x14 * gGsTextStyle_00201E60->x30;
+        gGsTextStyle_00201E60->scaledPosition.x = gGsTextStyle_00201E60->position.x;
+        gGsTextStyle_00201E60->scaledPosition.y =
+            gGsTextStyle_00201E60->position.y - (f32)gGsText_00201E5C->font->height
+            * gGsTextStyle_00201E60->scaleY * gGsTextStyle_00201E60->scaledY;
+        bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
+        gGsTextStyle_00201E60->position.x += (f32)bearing * gGsTextStyle_00201E60->scaleX;
+        topLeft.x = gGsTextStyle_00201E60->position.x - gGsTextEmitGlyphSdata_00201B84;
+        bottomRight.x = (gGsTextStyle_00201E60->position.x - gGsTextEmitGlyphSdata_00201B84)
+                      + (f32)glyph->width * gGsTextStyle_00201E60->scaleX;
+        topLeft.y = gGsTextStyle_00201E60->position.y - gGsTextEmitGlyphSdata_00201B84;
+        bottomRight.y = (gGsTextStyle_00201E60->position.y - gGsTextEmitGlyphSdata_00201B84)
+                      + (f32)gGsText_00201E5C->font->height * gGsTextStyle_00201E60->scaleY;
+        gGsTextStyle_00201E60->position.x += (f32)glyph->advance * gGsTextStyle_00201E60->scaleX;
     }
-    clip(&pkt, mkr(a.x + o, a.y, b.x + o, b.y));
-    if (pkt.clip == 1) {
+
+    {
+        GlyphStyle *style = gGsTextStyle_00201E60;
+        GlyphPoint corners[2] = {
+            { topLeft.x + offset, topLeft.y },
+            { bottomRight.x + offset, bottomRight.y }
+        };
+
+        if (style->clipRight < corners[0].x || corners[1].x < style->clipLeft ||
+            style->clipBottom < corners[0].y || corners[1].y < style->clipTop) {
+            packet.clip = 1;
+        } else {
+            packet.clip = 0;
+        }
+    }
+    if (packet.clip == 1) {
         return 0;
     }
-    o = (f32)gGsTextStyle_00201E60->x54 * gGsTextStyle_00201E60->x60 * gGsTextStyle_00201E60->x30;
-    GsText_SetVertex_0_001E3758(&pkt, 0, a.x + o, a.y, uv0.x, uv0.y);
-    GsText_SetVertex_0_001E3758(&pkt, 1, b.x + o, a.y, uv1.x, uv0.y);
-    GsText_SetVertex_0_001E3758(&pkt, 2, a.x, b.y, uv0.x, uv1.y);
-    GsText_SetVertex_0_001E3758(&pkt, 3, b.x, b.y, uv1.x, uv1.y);
-    pkt.tag = gGsText_00201E5C->x2C;
-    if (gGsText_00201E5C->x8 != 0) {
-        GsText_EmitQuad_1_001E3790(&pkt);
+
+    offset = (f32)gGsTextStyle_00201E60->slant * gGsTextStyle_00201E60->slantWidth
+           * gGsTextStyle_00201E60->scaleX;
+    GsText_SetVertex_0_001E3758(&packet, 0, topLeft.x + offset, topLeft.y, uv0.x, uv0.y);
+    GsText_SetVertex_0_001E3758(&packet, 1, bottomRight.x + offset, topLeft.y, uv1.x, uv0.y);
+    GsText_SetVertex_0_001E3758(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);
+    GsText_SetVertex_0_001E3758(&packet, 3, bottomRight.x, bottomRight.y, uv1.x, uv1.y);
+    packet.tag = gGsText_00201E5C->tag;
+    if (gGsText_00201E5C->packetBase != 0) {
+        GsText_EmitQuad_1_001E3790(&packet);
     }
-    pp = &gGsText_00201E5C->x1C;
-    p = *pp;
-    if (p != 0) {
-        *p = pkt;
-        *pp = p + 1;
-        gGsText_00201E5C->x24++;
-        if ((u32)gGsText_00201E5C->x1C >= gGsText_00201E5C->x18 + gGsText_00201E5C->x20) {
-            gGsText_00201E5C->x1C = 0;
+    if (gGsText_00201E5C->queueCursor != 0) {
+        *gGsText_00201E5C->queueCursor++ = packet;
+        gGsText_00201E5C->queued++;
+        if ((u32)gGsText_00201E5C->queueCursor >=
+            gGsText_00201E5C->queueBase + gGsText_00201E5C->queueBytes) {
+            gGsText_00201E5C->queueCursor = 0;
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM(GsText_EmitGlyph_1_001E3178);
-#endif
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

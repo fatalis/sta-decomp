@@ -156,6 +156,7 @@ void CreditsCb_DrawSprites_0_001E4318(CreditsNode *);
 void CreditsCb_DrawText_0_001E4518(CreditsNode *);
 void Credits_SetSpeed_0_001E3DB8(u32);
 s32 GsText_Alloc_0_001E1E08(s32, s32);
+s32 GsText_EmitGlyph_1_001E3178(void *);
 void GsText_FlushPacket_0_001E21E0(void);
 GsTextColor GsText_GetColor_1_001E2D08(void);
 s32 GsText_GetVramOffset_0_001E1FC8(s32);

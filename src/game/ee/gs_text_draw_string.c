@@ -13,7 +13,6 @@ s32 GsText_Measure_2_001E2B88(u16 *, f32 *, f32 *, s32);
 void GsText_SetColorQ_0_001E2D38(s32 *);
 u16 *GsText_ParseEscape_1_001E2D70(u16 *, s32 *);
 void *GsText_FindGlyph_1_001E3058(s32);
-s32 GsText_EmitGlyph_1_001E3178(void *);
 
 #define AUTO_FLUSH (1ULL << 48)
 
