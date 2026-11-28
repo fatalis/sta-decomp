@@ -1,7 +1,7 @@
 #include "game/ee.h"
+#include "../../sce/libmc/libmc.h"
 
-typedef struct { u8 pad[0x10]; u32 fileSize; } McDirEntry;
-extern McDirEntry gMcDirBuf_004B68C0[];
+extern sceMcTblGetDir gMcDirBuf_004B68C0[];
 #ifndef NONMATCHING
 extern u32 gMcStepWriteCheckedBss_004B6380[];
 extern u32 gMcStepWriteCheckedBss_004B6384[];
@@ -19,12 +19,6 @@ extern s32 gMcStepWriteCheckedBss_004B68D0[];
 s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
 void *memcpy(void *, const void *, u32);
 void *memset(void *, s32, u32);
-s32 sceMcGetDir(s32, s32, s32, u32, s32, McDirEntry *);
-s32 sceMcOpen(s32, s32, s32, s32);
-s32 sceMcSeek(s32, s32, s32);
-s32 sceMcWrite(s32, void *, s32);
-s32 sceMcClose(s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 #define t (&gMcState_004B63B8)
 
@@ -79,7 +73,7 @@ s32 Mc_StepWriteChecked_3_001D4170(void)
         t->step++;
         break;
     case 3:
-        if (sceMcGetDir(port, slot, t->name, 0, 1, gMcDirBuf_004B68C0) != 0) {
+        if (sceMcGetDir(port, slot, (char *)t->name, 0, 1, gMcDirBuf_004B68C0) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 100;
@@ -114,7 +108,7 @@ case 5: {
         s32 reservedClusters;
 
         k = t->size;
-        fileSize = gMcDirBuf_004B68C0[0].fileSize;
+        fileSize = gMcDirBuf_004B68C0[0].FileSizeByte;
         freeClusters = ((fileSize + 0x3FF) >> 10) + t->free[port * 4 + slot];
         if (fileSize == 0 && freeClusters < 3) {
             t->err = 0x1F;
@@ -130,7 +124,7 @@ case 5: {
         }
         gMcStepWriteCheckedBss_004B6380[0] = (gMcStepWriteCheckedBss_004B6380[0] + 31) & ~31;
         k = (gMcStepWriteCheckedBss_004B6380[0] + 1023) / 1024;
-        reservedClusters = gMcDirBuf_004B68C0[0].fileSize ? 0 : 2;
+        reservedClusters = gMcDirBuf_004B68C0[0].FileSizeByte ? 0 : 2;
         if (k > freeClusters - reservedClusters) {
             t->cmd = 0;
             t->err = 0x1F;
@@ -143,7 +137,7 @@ case 5: {
         t->retry = 0;
         t->step++;
     case 10:
-        if (sceMcOpen(port, slot, t->name, gMcStepWriteCheckedBss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
+        if (sceMcOpen(port, slot, (char *)t->name, gMcStepWriteCheckedBss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 0x3D;
