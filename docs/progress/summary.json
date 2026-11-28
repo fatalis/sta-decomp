@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 91.1681,
-    "matched_code": 727616,
-    "matched_code_percent": 91.1681,
+    "fuzzy_match_percent": 91.4678,
+    "matched_code": 730008,
+    "matched_code_percent": 91.4678,
     "matched_data": 2895910,
     "matched_data_percent": 99.9984,
-    "matched_functions": 2122,
-    "matched_functions_percent": 95.4137,
+    "matched_functions": 2127,
+    "matched_functions_percent": 95.6385,
     "total_code": 798104,
     "total_data": 2895955,
     "total_functions": 2224,
-    "total_units": 633
+    "total_units": 630
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 92.6644,
-  "matched_code": 890416,
-  "matched_code_percent": 92.6644,
+  "fuzzy_match_percent": 92.9133,
+  "matched_code": 892808,
+  "matched_code_percent": 92.9133,
   "matched_data": 2949048,
   "matched_data_percent": 99.9985,
-  "matched_functions": 2989,
-  "matched_functions_percent": 96.7001,
+  "matched_functions": 2994,
+  "matched_functions_percent": 96.8619,
   "total_code": 960904,
   "total_data": 2949093,
   "total_functions": 3091,
-  "total_units": 822
+  "total_units": 819
  },
  "units": [
   {
@@ -6410,27 +6410,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/enemy/enemy_mgr_release_data"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 352,
    "code_total": 352,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001A51E0"
+   "fuzzy": 100.0,
+   "name": "game/enemy/enemy_mgr_release_data"
   },
   {
    "category": "game",
@@ -6710,27 +6698,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/item/item_obj_save_state"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 264,
    "code_total": 264,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001AE510"
+   "fuzzy": 100.0,
+   "name": "game/item/item_obj_save_state"
   },
   {
    "category": "game",
@@ -6998,51 +6974,39 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 600,
+   "code_total": 600,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/map_object/map_obj_play_anim_impl"
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 516,
+   "code_total": 516,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/map_object/map_obj_hit"
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 660,
+   "code_total": 660,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/map_object/map_obj_set_anim_frame"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1776,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 3,
-   "fuzzy": 0.0,
-   "name": "text_001B8350"
   },
   {
    "category": "game",
