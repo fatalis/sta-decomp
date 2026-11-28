@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 92.5348,
-    "matched_code": 738524,
-    "matched_code_percent": 92.5348,
+    "fuzzy_match_percent": 92.7218,
+    "matched_code": 740016,
+    "matched_code_percent": 92.7218,
     "matched_data": 2895874,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2136,
-    "matched_functions_percent": 96.0432,
+    "matched_functions": 2138,
+    "matched_functions_percent": 96.1331,
     "total_code": 798104,
     "total_data": 2895951,
     "total_functions": 2224,
-    "total_units": 619
+    "total_units": 617
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 93.7996,
-  "matched_code": 901324,
-  "matched_code_percent": 93.7996,
+  "fuzzy_match_percent": 93.9549,
+  "matched_code": 902816,
+  "matched_code_percent": 93.9549,
   "matched_data": 2949012,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3003,
-  "matched_functions_percent": 97.153,
+  "matched_functions": 3005,
+  "matched_functions_percent": 97.2177,
   "total_code": 960904,
   "total_data": 2949089,
   "total_functions": 3091,
-  "total_units": 808
+  "total_units": 806
  },
  "units": [
   {
@@ -4106,39 +4106,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/effect/fx_update_children"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/effect/fx_update_children_ex"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 1492,
    "code_total": 1492,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 2,
    "functions_total": 2,
-   "fuzzy": 0.0,
-   "name": "text_00162700"
+   "fuzzy": 100.0,
+   "name": "game/effect/fx_update_children"
   },
   {
    "category": "game",
