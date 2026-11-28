@@ -221,7 +221,6 @@ src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
 src/game/entity/actor.c
 src/game/entity/actor_collide_capsules.c
-src/game/entity/actor_collide_capsules_b.c
 asm/text_00137870.s
 src/game/entity/actor_attachments.c
 src/game/entity/actors.c
