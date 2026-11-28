@@ -127,4 +127,3 @@ register and scheduling differences.
 | Se_UpdateStatus_0_001D9FC0 | round 3 near-miss: 15 words: temp register numbers in the 8x32 loop |
 | Gs_UploadTim_1_001E54E8 | round 3 near-miss: ee-gcc, 22 words: saved-register choice for k/w/h/h2 |
 | Gs_DrawSpriteDirect_0_001E52D0 | round 3 near-miss: ee-gcc, 6 words: D2_QWC/D2_MADR constants in v0/v1 swapped |
-| GsText_EmitGlyph_1_001E3178 | round 3 near-miss: ee-gcc, ~70 insns after alignment, 3 short |
