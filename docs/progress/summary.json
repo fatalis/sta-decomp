@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 90.9476,
-    "matched_code": 725856,
-    "matched_code_percent": 90.9476,
-    "matched_data": 2895914,
-    "matched_data_percent": 99.9984,
-    "matched_functions": 2121,
-    "matched_functions_percent": 95.3687,
+    "fuzzy_match_percent": 91.1535,
+    "matched_code": 727500,
+    "matched_code_percent": 91.1535,
+    "matched_data": 2895882,
+    "matched_data_percent": 99.9973,
+    "matched_functions": 2122,
+    "matched_functions_percent": 95.4137,
     "total_code": 798104,
     "total_data": 2895959,
     "total_functions": 2224,
-    "total_units": 633
+    "total_units": 632
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 92.4813,
-  "matched_code": 888656,
-  "matched_code_percent": 92.4813,
-  "matched_data": 2949052,
-  "matched_data_percent": 99.9985,
-  "matched_functions": 2988,
-  "matched_functions_percent": 96.6677,
+  "fuzzy_match_percent": 92.6523,
+  "matched_code": 890300,
+  "matched_code_percent": 92.6523,
+  "matched_data": 2949020,
+  "matched_data_percent": 99.9974,
+  "matched_functions": 2989,
+  "matched_functions_percent": 96.7001,
   "total_code": 960904,
   "total_data": 2949097,
   "total_functions": 3091,
-  "total_units": 822
+  "total_units": 821
  },
  "units": [
   {
@@ -6929,36 +6929,24 @@
    "code_matched": 0,
    "code_total": 0,
    "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/map/map_find_chunk"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1644,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001B6190"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 36,
-   "data_total": 36,
+   "data_matched": 4,
+   "data_total": 4,
    "functions_matched": 0,
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/data/map_area_load_rodata"
+  },
+  {
+   "category": "game",
+   "code_matched": 1644,
+   "code_total": 1644,
+   "complete": false,
+   "data_matched": 0,
+   "data_total": 32,
+   "functions_matched": 1,
+   "functions_total": 1,
+   "fuzzy": 100.0,
+   "name": "game/map/map_find_chunk"
   },
   {
    "category": "game",
