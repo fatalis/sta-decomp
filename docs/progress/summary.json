@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 90.9476,
-    "matched_code": 725856,
-    "matched_code_percent": 90.9476,
+    "fuzzy_match_percent": 91.0277,
+    "matched_code": 726496,
+    "matched_code_percent": 91.0277,
     "matched_data": 2895914,
     "matched_data_percent": 99.9984,
-    "matched_functions": 2121,
-    "matched_functions_percent": 95.3687,
+    "matched_functions": 2122,
+    "matched_functions_percent": 95.4137,
     "total_code": 798104,
     "total_data": 2895959,
     "total_functions": 2224,
-    "total_units": 633
+    "total_units": 631
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 92.4813,
-  "matched_code": 888656,
-  "matched_code_percent": 92.4813,
+  "fuzzy_match_percent": 92.5478,
+  "matched_code": 889296,
+  "matched_code_percent": 92.5478,
   "matched_data": 2949052,
   "matched_data_percent": 99.9985,
-  "matched_functions": 2988,
-  "matched_functions_percent": 96.6677,
+  "matched_functions": 2989,
+  "matched_functions_percent": 96.7001,
   "total_code": 960904,
   "total_data": 2949097,
   "total_functions": 3091,
-  "total_units": 822
+  "total_units": 820
  },
  "units": [
   {
@@ -2441,8 +2441,8 @@
    "code_matched": 0,
    "code_total": 0,
    "complete": false,
-   "data_matched": 64,
-   "data_total": 64,
+   "data_matched": 32,
+   "data_total": 32,
    "functions_matched": 0,
    "functions_total": 0,
    "fuzzy": 100.0,
@@ -2474,27 +2474,15 @@
   },
   {
    "category": "game",
-   "code_matched": 2844,
-   "code_total": 2844,
+   "code_matched": 3484,
+   "code_total": 3484,
    "complete": false,
-   "data_matched": 28,
-   "data_total": 28,
-   "functions_matched": 7,
-   "functions_total": 7,
+   "data_matched": 60,
+   "data_total": 60,
+   "functions_matched": 8,
+   "functions_total": 8,
    "fuzzy": 100.0,
    "name": "game/sound/sound_bank_load"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/sound/snd_load_bank"
   },
   {
    "category": "game",
@@ -2507,18 +2495,6 @@
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/data/sound_emitter_bss"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 640,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text"
   },
   {
    "category": "game",
