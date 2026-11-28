@@ -281,7 +281,6 @@ src/game/collision/coll_ray_vs_model.c
 src/game/collision/collision.c
 src/game/collision/segment.c
 src/game/collision/coll_sweep_segments_init.c
-asm/text_00151E50.s
 src/game/collision/collision_test.c
 src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
