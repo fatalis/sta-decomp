@@ -216,7 +216,6 @@ src/game/sound/sound_emitter.c
 src/game/data/sound_emitter_bss_002704D0.c
 src/game/gfx/screen_fx_draw.c
 src/game/gfx/screen_fx_begin.c
-asm/text_001329D0.s
 src/game/gfx/screen_fx_model.c
 src/game/entity/combat_apply.c
 src/game/data/sound_emitter_rodata.c
@@ -268,7 +267,6 @@ src/game/entity/projectile_target.c
 src/game/data/fx_proc_data.c
 src/game/effect/fx_proc_random.c
 src/game/effect/fx_proc_chase_enemy.c
-asm/text_00148D00.s
 src/game/effect/fx_proc.c
 src/game/core/object.c
 src/game/core/task_run.c
@@ -376,7 +374,6 @@ src/game/effect/sfx_draw_billboard.c
 asm/text_00168480.s
 src/game/effect/sfx_all.c
 src/game/effect/sfx_create.c
-asm/text_00169F40.s
 src/game/effect/sfx_system.c
 src/game/model/model_layer.c
 src/game/model/mdl_clip_frustum.c
@@ -561,7 +558,6 @@ src/game/save/save_start.c
 src/game/entity/combat_randomize.c
 src/game/item/item_object.c
 src/game/item/item_obj_save_state.c
-asm/text_001AE510.s
 src/game/data/pad_get_connected_bss.c
 src/game/item/item_object_spawn.c
 src/game/data/pad_get_connected_bss_004AC630.c
@@ -587,7 +583,6 @@ src/game/map_object/map_object.c
 src/game/map_object/map_obj_play_anim_impl.c
 src/game/map_object/map_obj_hit.c
 src/game/map_object/map_obj_set_anim_frame.c
-asm/text_001B8350.s
 src/game/map_object/map_object_draw.c
 src/game/map_object/door.c
 src/game/map_object/chest.c
@@ -674,7 +669,6 @@ src/game/ee/pad_step_repeat.c
 src/game/ee/pad_init.c
 src/game/ee/pad_port_open.c
 src/game/ee/pad_update_all.c
-asm/text_001D7350.s
 src/game/ee/pad_get_buttons.c
 src/game/ee/pad_get_mode.c
 src/game/ee/pad_get_trigger.c
