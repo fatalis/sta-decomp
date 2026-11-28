@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 91.9639,
-    "matched_code": 733968,
-    "matched_code_percent": 91.9639,
-    "matched_data": 2895878,
+    "fuzzy_match_percent": 92.1805,
+    "matched_code": 735696,
+    "matched_code_percent": 92.1805,
+    "matched_data": 2895874,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2133,
-    "matched_functions_percent": 95.9083,
+    "matched_functions": 2134,
+    "matched_functions_percent": 95.9532,
     "total_code": 798104,
-    "total_data": 2895955,
+    "total_data": 2895951,
     "total_functions": 2224,
-    "total_units": 622
+    "total_units": 621
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 93.3255,
-  "matched_code": 896768,
-  "matched_code_percent": 93.3255,
-  "matched_data": 2949016,
+  "fuzzy_match_percent": 93.5053,
+  "matched_code": 898496,
+  "matched_code_percent": 93.5053,
+  "matched_data": 2949012,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3000,
-  "matched_functions_percent": 97.056,
+  "matched_functions": 3001,
+  "matched_functions_percent": 97.0883,
   "total_code": 960904,
-  "total_data": 2949093,
+  "total_data": 2949089,
   "total_functions": 3091,
-  "total_units": 811
+  "total_units": 810
  },
  "units": [
   {
@@ -6161,24 +6161,24 @@
    "code_matched": 0,
    "code_total": 0,
    "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
+   "data_matched": 24,
+   "data_total": 24,
    "functions_matched": 0,
    "functions_total": 0,
    "fuzzy": 100.0,
-   "name": "game/item/inventory_sort"
+   "name": "game/data/notify_rodata"
   },
   {
    "category": "game",
-   "code_matched": 0,
+   "code_matched": 1728,
    "code_total": 1728,
    "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
+   "data_matched": 28,
+   "data_total": 28,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0019FD00"
+   "fuzzy": 100.0,
+   "name": "game/item/inventory_sort"
   },
   {
    "category": "game",
@@ -6215,18 +6215,6 @@
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/data/shop_bss_004A3310"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 56,
-   "data_total": 56,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/data/notify_rodata"
   },
   {
    "category": "game",
