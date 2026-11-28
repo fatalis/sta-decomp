@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 92.1805,
-    "matched_code": 735696,
-    "matched_code_percent": 92.1805,
+    "fuzzy_match_percent": 92.3729,
+    "matched_code": 737232,
+    "matched_code_percent": 92.3729,
     "matched_data": 2895874,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2134,
-    "matched_functions_percent": 95.9532,
+    "matched_functions": 2135,
+    "matched_functions_percent": 95.9982,
     "total_code": 798104,
     "total_data": 2895951,
     "total_functions": 2224,
-    "total_units": 621
+    "total_units": 620
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 93.5053,
-  "matched_code": 898496,
-  "matched_code_percent": 93.5053,
+  "fuzzy_match_percent": 93.6651,
+  "matched_code": 900032,
+  "matched_code_percent": 93.6651,
   "matched_data": 2949012,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3001,
-  "matched_functions_percent": 97.0883,
+  "matched_functions": 3002,
+  "matched_functions_percent": 97.1207,
   "total_code": 960904,
   "total_data": 2949089,
   "total_functions": 3091,
-  "total_units": 810
+  "total_units": 809
  },
  "units": [
   {
@@ -2642,13 +2642,13 @@
   },
   {
    "category": "game",
-   "code_matched": 12528,
-   "code_total": 12528,
+   "code_matched": 14064,
+   "code_total": 14064,
    "complete": false,
    "data_matched": 16,
    "data_total": 16,
-   "functions_matched": 18,
-   "functions_total": 18,
+   "functions_matched": 19,
+   "functions_total": 19,
    "fuzzy": 100.0,
    "name": "game/entity/actor"
   },
@@ -2667,24 +2667,12 @@
   {
    "category": "game",
    "code_matched": 0,
-   "code_total": 0,
+   "code_total": 1512,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
    "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/entity/actor_collide_capsules_b"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 3048,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 2,
+   "functions_total": 1,
    "fuzzy": 0.0,
    "name": "text_00137870"
   },
