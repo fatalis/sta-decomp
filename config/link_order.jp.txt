@@ -528,11 +528,10 @@ src/game/ui/title_nop.c
 src/game/data/title_nop_data.c
 src/game/data/title_rodata.c
 src/game/ui/title.c
+src/game/data/title_rodata_001FD8C8.c
 src/game/enemy/enemy_mgr_update.c
-asm/text_001A4990.s
 src/game/enemy/enemy_manager.c
 src/game/enemy/enemy_mgr_release_data.c
-asm/text_001A51E0.s
 src/game/data/enemy_list_rodata.c
 src/game/enemy/enemy_list.c
 src/game/data/enemy_list_rodata_001FD960.c
@@ -557,7 +556,6 @@ src/game/save/save_start.c
 src/game/entity/combat_randomize.c
 src/game/item/item_object.c
 src/game/item/item_obj_save_state.c
-asm/text_001AE510.s
 src/game/data/pad_get_connected_bss.c
 src/game/item/item_object_spawn.c
 src/game/data/pad_get_connected_bss_004AC630.c
@@ -583,7 +581,6 @@ src/game/map_object/map_object.c
 src/game/map_object/map_obj_play_anim_impl.c
 src/game/map_object/map_obj_hit.c
 src/game/map_object/map_obj_set_anim_frame.c
-asm/text_001B8350.s
 src/game/map_object/map_object_draw.c
 src/game/map_object/door.c
 src/game/map_object/chest.c
