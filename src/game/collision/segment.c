@@ -1,14 +1,12 @@
-#include "common.h"
-typedef struct { Vec p; Vec d; } Seg;
-typedef struct { Vec a; Vec b; Vec c; s32 r2C; } Hdr;
-typedef struct { Vec a; Vec b; Vec c; s32 hit; f32 t1; f32 t2; } Res;
+#include "game/collision.h"
+
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(Vec *, Vec *);
 
-void Seg_ClosestPoints_3_00151B20(Res *arg0, Seg *arg1, Seg *arg2) {
+void Seg_ClosestPoints_3_00151B20(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
     Vec spF0;
     Vec spE0;
     Vec spD0;
@@ -71,10 +69,10 @@ void Seg_ClosestPoints_3_00151B20(Res *arg0, Seg *arg1, Seg *arg2) {
         }
         sceVu0SubVector(&spC0, &spD0, &spE0);
     }
-    sceVu0CopyVector(&arg0->c, &spC0);
+    sceVu0CopyVector(&arg0->separation, &spC0);
     sceVu0CopyVector(&arg0->a, &spE0);
     sceVu0CopyVector(&arg0->b, &spD0);
-    M2C_FIELD(arg0, s32 *, 0x2C) = 0;
+    arg0->separation.w = 0.0f;
     arg0->a.w = t1 / arg1->d.w;
     arg0->b.w = t2 / arg2->d.w;
     d = arg1->p.w + arg2->p.w;

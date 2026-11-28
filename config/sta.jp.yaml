@@ -316,7 +316,7 @@ segments:
       - [0x04FA30, c, game/collision/coll_ray_vs_model]
       - [0x050020, c, game/collision/collision]
       - [0x051B20, c, game/collision/segment]
-      - [0x051E50, asm, text_00151E50]
+      - [0x051E50, c, game/collision/coll_sweep_segments_init]
       - [0x0520E0, c, game/collision/collision_test]
       - [0x0531A0, c, game/core/pool_chunk]
       - [0x053740, c, game/gfx/gs_packet_begin]
