@@ -342,8 +342,6 @@ src/game/effect/fx_update_emitter.c
 src/game/math/deg_to_rad.c
 src/game/effect/fx_spawn.c
 src/game/effect/fx_update_children.c
-src/game/effect/fx_update_children_ex.c
-asm/text_00162700.s
 src/game/effect/fx_eval.c
 src/game/effect/fx_random_in_sphere.c
 src/game/effect/fx.c

@@ -1,97 +1,139 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Fx_UpdateChildren_1_00162700.c.
- * The retail assembly of Fx_UpdateChildren_1_00162700 also holds Fx_UpdateChildrenEx_1_001629E0. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* near-miss: only diff is in the shared calc() inline: orig leaves 2 extra nops before 'div zero,a1,a0' at the start of the 'rate < fp' path (ours fills right after the bc1f delay slot) and keeps (f32)period in $f1 (ours $f2). Everything else matches modulo that 8-byte shift. Same issue as near_Fx_UpdateChildrenEx_1_001629E0.c. */
-#include "m2c.h"
-
-typedef union {
-    u128 q[3];
-    struct {
-        u8 pad[0x20];
-        f32 f20;
-    } s;
-} Sub;
+#include "common.h"
 
 typedef struct {
-    u16 f0;
-    u8 pad2[5];
-    u8 f7;
-    u8 pad8[0x20];
-    u16 f28;
-} Dat;
+    Vec vectors[2];
+    f32 rate;
+    f32 values[3];
+} __attribute__((aligned(16))) FxTrackSample;
 
 typedef struct {
-    u8 pad0[4];
-    f32 f4;
-    u8 pad8[5];
-    s8 fD;
-    u8 padE[0x42];
-    Sub sub;
-} Ch;
+    u16 period;
+    u8 pad02[5];
+    u8 flags;
+    u8 pad08[0x20];
+    u16 curveMask;
+} FxChildTrack;
 
 typedef struct {
-    u8 pad0[0x174];
-    f32 f174;
+    u8 pad00[4];
+    f32 emitted;
+    u8 pad08[5];
+    s8 nextChild;
+    u8 pad0E[0x42];
+    FxTrackSample sample;
+} FxChildChannel;
+
+typedef struct {
+    u8 pad00[0x174];
+    f32 time;
     u8 pad178[0xC];
-    f32 f184;
+    f32 rateScale;
     u8 pad188[0x88];
-    Dat *dat[24];
-    Ch ch[1];
-} Mgr;
+    FxChildTrack *tracks[24];
+    FxChildChannel channels[24];
+} FxChildManager;
 
-void Fx_EvalTrackB_1_00162CE0(Sub *, Dat *, f32);
-s32 Fx_SpawnBurst_1_00162F30(void *, u16, Mgr *, Dat *, Sub *, Ch *, s32);
+typedef struct {
+    u8 pad00[0x8C];
+    f32 time;
+    FxChildManager *manager;
+    u8 pad94[2];
+    u8 emitted[8];
+} FxChildOwner;
 
-static inline u16 calc(s32 frame, s32 period, f32 rate, s32 flag, s32 cur) {
-    u16 r;
-    f32 fp;
+void Fx_EvalTrackB_1_00162CE0(FxTrackSample *, FxChildTrack *, f32);
+s32 Fx_SpawnBurst_1_00162F30(FxChildOwner *, s32, FxChildManager *, FxChildTrack *, FxTrackSample *, FxChildChannel *, s32);
+
+static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emitted) {
+    s32 count;
+    f32 periodFrames;
 
     if (rate == 0.0f) {
         return 0;
     }
-    if (!flag) {
-        if (rate <= (f32)cur) {
+    if (!loop) {
+        if (rate <= (f32)emitted) {
             return 0;
         }
         if (period < frame) {
             return 0;
         }
     }
-    if (0.0f < rate && rate <= 1.0f && cur == 0) {
+    if (0.0f < rate && rate <= 1.0f && emitted == 0) {
         return 1;
     }
-    fp = period;
-    return rate < fp ? frame % period >= (s32)(fp / rate) * (s32)((f32)cur - rate * (f32)(frame / period)) : (frame % period < (s32)rate % period ? (s32)(1.0f + rate / fp) : (s32)(rate / fp));
-}
 
-void Fx_UpdateChildren_1_00162700(Mgr *m, s32 k, f32 t) {
-    Ch *ch;
-    Dat *d;
-    Sub *s;
-    Sub tmp;
-    s32 n;
-    s32 r;
+    periodFrames = period;
+    if (rate < periodFrames) {
+        s32 interval = (s32)(periodFrames / rate);
 
-    ch = &m->ch[k];
-    d = m->dat[k];
-    if (d->f28 != 0) {
-        tmp = ch->sub;
-        s = &tmp;
-        Fx_EvalTrackB_1_00162CE0(&tmp, d, m->f174);
+        /* Schedule the next child relative to the start of this period. */
+        emitted -= rate * (f32)(frame / period);
+        count = (s32)((u32)interval * (u32)emitted) <= frame % period;
+    } else if (frame % period < (s32)rate % period) {
+        count = (s32)(1.0f + rate / periodFrames);
     } else {
-        s = &ch->sub;
+        count = (s32)(rate / periodFrames);
     }
-    n = calc((s32)(30.0f * m->f174), d->f0, s->s.f20 * m->f184, d->f7 & 1, (s32)ch->f4);
-    ch->f4 += (f32)n;
-    r = Fx_SpawnBurst_1_00162F30(0, n, m, d, s, ch, k);
-    if (r) {
-        ch->f4 -= (f32)r;
-    }
-    if (m->ch[k].fD != 0) { Fx_UpdateChildren_1_00162700(m, m->ch[k].fD, t); }
+    return count;
 }
-#else
-INCLUDE_ASM(Fx_UpdateChildren_1_00162700);
-#endif
+
+void Fx_UpdateChildren_1_00162700(FxChildManager *manager, s32 index, f32 dt) {
+    FxChildChannel *channel;
+    FxChildTrack *track;
+    FxTrackSample *sample;
+    FxTrackSample evaluated;
+    s32 count;
+    s32 remaining;
+
+    channel = &manager->channels[index];
+    track = manager->tracks[index];
+    if (track->curveMask != 0) {
+        evaluated = channel->sample;
+        sample = &evaluated;
+        Fx_EvalTrackB_1_00162CE0(&evaluated, track, manager->time);
+    } else {
+        sample = &channel->sample;
+    }
+    count = childSpawnCount((s32)(30.0f * manager->time), track->period,
+                            sample->rate * manager->rateScale, track->flags & 1, (s32)channel->emitted);
+    channel->emitted += (f32)count;
+    remaining = Fx_SpawnBurst_1_00162F30(NULL, count, manager, track, sample, channel, index);
+    if (remaining) {
+        channel->emitted -= (f32)remaining;
+    }
+    if (manager->channels[index].nextChild != 0) {
+        Fx_UpdateChildren_1_00162700(manager, manager->channels[index].nextChild, dt);
+    }
+}
+
+void Fx_UpdateChildrenEx_1_001629E0(FxChildOwner *owner, s32 index, s32 depth, f32 dt) {
+    FxChildManager *manager;
+    FxChildChannel *channel;
+    FxChildTrack *track;
+    FxTrackSample *sample;
+    FxTrackSample evaluated;
+    s32 count;
+    s32 remaining;
+
+    manager = owner->manager;
+    channel = &manager->channels[index];
+    track = manager->tracks[index];
+    if (track->curveMask != 0) {
+        evaluated = channel->sample;
+        sample = &evaluated;
+        Fx_EvalTrackB_1_00162CE0(&evaluated, track, owner->time);
+    } else {
+        sample = &channel->sample;
+    }
+    count = childSpawnCount((s32)(30.0f * owner->time), track->period,
+                            sample->rate * manager->rateScale, track->flags & 1, owner->emitted[depth]);
+    owner->emitted[depth] += count;
+    remaining = Fx_SpawnBurst_1_00162F30(owner, count, manager, track, sample, channel, index);
+    if (remaining) {
+        owner->emitted[depth] -= remaining;
+    }
+    if (manager->channels[index].nextChild != 0) {
+        Fx_UpdateChildrenEx_1_001629E0(owner, manager->channels[index].nextChild, depth + 1, dt);
+    }
+}
