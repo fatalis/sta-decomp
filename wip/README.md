@@ -105,7 +105,6 @@ register and scheduling differences.
 | Text_MeasureWidth_2_001889E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Shop_Update_0_001A1C80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_Draw_1_001A5DE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Enemy_InitPartState_1_001A8510 | 14 of 88 words differ in the part and model bank setup |
 | ItemObj_TestVisible_0_001ACD90 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | ItemObj_SpawnProjectile_0_001AD2C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapObj_GetCount_0_001B17E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

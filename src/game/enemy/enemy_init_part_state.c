@@ -1,7 +1,3 @@
-/* See wip/Enemy_InitPartState_1_001A8510.c for the standalone matching attempt. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
 #include "common.h"
 
 typedef struct {
@@ -39,38 +35,39 @@ typedef struct {
 
 extern s32 gSfxAllSbss_00201F2C;
 
-void Enemy_InitPartState_1_001A8510(EnemyPartActor *actor, u8 index) {
-    s32 currentOffset;
-    u8 *otherBase;
-    PartFlags *currentFlags;
-    s32 otherBank;
-    u8 count;
-    s32 part;
-    u8 *data;
-    EnemyPartModel *model;
-    u8 *currentBase;
-    s32 otherOffset;
-    s32 partCount;
-    s32 currentBank;
-    s32 bankSize;
+enum { PART_STRIDE = 0x140, BANK_HEADER_SIZE = 0x200, PART_FLAGS_OFFSET = 0x1F8 };
 
-    part = actor->parts[index]->modelIndex;
-    model = *actor->state->model;
-    data = model->data;
-    partCount = model->partCount;
-    currentBank = gSfxAllSbss_00201F2C;
-    otherBank = !currentBank;
-    bankSize = partCount * 0x140 + 0x200;
-    otherOffset = otherBank * bankSize;
-    otherBase = data + otherOffset;
-    currentOffset = currentBank * bankSize;
-    currentBase = data + currentOffset;
-    part = (part + 1) * 0x140;
-    currentFlags = (PartFlags *)(currentBase + part + 0x1F8);
-    if (currentFlags->active || ((PartFlags *)(otherBase + part + 0x1F8))->active) {
+static inline s32 bankSize(EnemyPartModel *model) {
+    return model->partCount * PART_STRIDE + BANK_HEADER_SIZE;
+}
+
+static inline PartFlags *partFlags(u8 *bank, s32 index) {
+    return (PartFlags *)(bank + index * PART_STRIDE + PART_FLAGS_OFFSET);
+}
+
+void Enemy_InitPartState_1_001A8510(EnemyPartActor *actor, u8 index) {
+    s32 currentIndex;
+    u8 *currentData;
+    s32 currentOffset;
+    u8 *otherData;
+    s32 otherIndex;
+    u8 *otherBase;
+    u8 count;
+
+    currentIndex = actor->parts[index]->modelIndex + 1;
+    currentData = (*actor->state->model)->data;
+    currentOffset = gSfxAllSbss_00201F2C * bankSize(*actor->state->model);
+
+    otherData = (*actor->state->model)->data;
+    otherIndex = actor->parts[index]->modelIndex + 1;
+    otherBase = otherData + !gSfxAllSbss_00201F2C * bankSize(*actor->state->model);
+
+    if (partFlags(currentData + currentOffset, currentIndex)->active ||
+        partFlags(otherBase, otherIndex)->active) {
         u8 i;
-        currentFlags->active = 0;
-        ((PartFlags *)(otherBase + part + 0x1F8))->active = 0;
+
+        partFlags(currentData + currentOffset, currentIndex)->active = 0;
+        partFlags(otherBase, otherIndex)->active = 0;
         count = actor->activeCount;
         for (i = 0; i < count; i++) {
             if (actor->activeParts[i] == index) {
@@ -83,6 +80,3 @@ void Enemy_InitPartState_1_001A8510(EnemyPartActor *actor, u8 index) {
         }
     }
 }
-#else
-INCLUDE_ASM(Enemy_InitPartState_1_001A8510);
-#endif

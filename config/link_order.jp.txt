@@ -538,7 +538,6 @@ src/game/enemy/enemy_data.c
 src/game/enemy/enemy_data_alloc.c
 src/game/enemy/enemy_model.c
 src/game/enemy/enemy_init_part_state.c
-asm/text_001A8510.s
 src/game/enemy/enemy_reset.c
 src/game/save/save_parse.c
 src/game/core/game_flag2.c

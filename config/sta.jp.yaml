@@ -498,7 +498,7 @@ segments:
       - [0x0A7D00, c, game/enemy/enemy_data]
       - [0x0A7D90, c, game/enemy/enemy_data_alloc]
       - [0x0A7E60, c, game/enemy/enemy_model]
-      - [0x0A8510, asm, text_001A8510]
+      - [0x0A8510, c, game/enemy/enemy_init_part_state]
       - [0x0A8670, c, game/enemy/enemy_reset]
       - [0x0A8B90, c, game/save/save_parse]
       - [0x0A9410, c, game/core/game_flag2]
