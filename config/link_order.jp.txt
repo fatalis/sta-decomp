@@ -512,12 +512,11 @@ src/game/data/pause_menu_open_data_001F3200.c
 src/game/data/pause_menu_entry_rodata2.c
 src/game/ui/game_over_update.c
 src/game/ui/notify.c
+src/game/data/notify_rodata.c
 src/game/item/inventory_sort.c
-asm/text_0019FD00.s
 src/game/data/shop_bss.c
 src/game/ui/shop.c
 src/game/data/shop_bss_004A3310.c
-src/game/data/notify_rodata.c
 src/game/ui/shop_draw.c
 src/game/ui/storage_draw.c
 src/game/data/shop_bss_004A4360.c

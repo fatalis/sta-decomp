@@ -590,7 +590,6 @@ gStrGravity_001FC9A8 = gStrGravity_001FC9A8__grp + 0x0;
 gStrCurse_001FC9B0 = gStrCurse_001FC9B0__grp + 0x0;
 gStrPoison_001FC980 = gStrPoison_001FC980__grp + 0x0;
 gStrSeal_001FC9B8 = gStrSeal_001FC9B8__grp + 0x0;
-jtbl_001FD6B0 = jtbl_001FD6B0__grp + 0x0;
 gOptionData_001F2C10 = D_001F2C10__grp + 0x0;
 gOptionData_001F2C30 = D_001F2C30__grp + 0x0;
 gOptionData_001F2C50 = D_001F2C50__grp + 0x0;

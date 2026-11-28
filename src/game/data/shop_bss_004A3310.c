@@ -2,8 +2,7 @@
 
 /* bss_004A3310: the game's .bss from 0x004A3310, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: hud_draw, notify, shop, shop_draw, storage_draw,
-   text_0019FD00.s */
+/* used by: hud_draw, inventory_sort, notify, shop, shop_draw, storage_draw */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gShopDrawBss_004A4340[0x10];
