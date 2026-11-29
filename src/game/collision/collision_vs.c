@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/collision.h"
+#include "game/collision_mesh.h"
 #include "game/data.h"
 typedef struct { u8 p0[0xC]; f32 r; Vec dir; } Ray;
 typedef struct { s32 off[4]; s32 x10[8]; s32 x30[8]; } Hdr;
@@ -8,10 +9,7 @@ typedef struct { Vec v; u8 p10[0x20]; } Tri;
 typedef struct { Vec a; Vec b; u8 p20[0x20]; } Res;
 typedef struct { Vec a; Vec b; s32 x20; u16 *x24; Item *x28; Tri *x2C; s32 x30; s32 x34; s32 x38; } Out_Coll_RayVsMesh_1_0014DDE0;
 typedef struct { u8 b[0x20]; } Box;
-typedef struct { Vec v0; Vec v10; u8 pad20[4]; s32 x24; s8 *x28; s8 *x2C; u8 pad30[4]; s32 x34; s32 x38; } Out_Coll_CapsuleVsMesh_1_0014E230;
-typedef f32 FV[4] __attribute__((aligned(16)));
 s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag);
-s32 Coll_CapsuleVsMesh_1_0014E230(Out_Coll_CapsuleVsMesh_1_0014E230 *out, s32 *lst, s32 base, FV o1, FV o2, Mtx *m, u8 mask, u8 flag);
 void sceVu0CopyVector(void *, void*);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
@@ -118,7 +116,7 @@ s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 ba
 #define Coll_RayVsAabb_1_0014F0C0 Coll_RayVsAabb_1_0014F0C0__as_Coll_CapsuleVsMesh_1_0014E230
 s32 Coll_RayVsAabb_1_0014F0C0__as_Coll_CapsuleVsMesh_1_0014E230(f32, Vec *, Vec *, s8 *);
 
-s32 Coll_CapsuleVsMesh_1_0014E230(Out_Coll_CapsuleVsMesh_1_0014E230 *out, s32 *lst, s32 base, FV o1, FV o2, Mtx *m, u8 mask, u8 flag) {
+s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *base, CollisionVector o1, CollisionVector o2, Mtx *m, u8 mask, u8 flag) {
     Mtx m250;
     Mtx m210;
     Vec CD[2];
@@ -134,20 +132,20 @@ s32 Coll_CapsuleVsMesh_1_0014E230(Out_Coll_CapsuleVsMesh_1_0014E230 *out, s32 *l
     s8 *s2;
     s32 k;
     Vec *s0;
-    s32 h;
+    u16 *h;
     s8 *q;
     u32 i;
-    s32 r;
+    u8 *r;
     s32 ret;
     s32 f2;
     s32 msk;
 
     ret = 0;
-    if (lst[0] == 0) return 0;
-    if (lst[2] == 0) return 0;
-    h = base + lst[0];
-    q = (s8 *)(base + lst[2]);
-    r = base + lst[1];
+    if (lst[MESH_COUNTS] == 0) return 0;
+    if (lst[MESH_BOUNDS] == 0) return 0;
+    h = (u16 *)(base + lst[MESH_COUNTS]);
+    q = (s8 *)(base + lst[MESH_BOUNDS]);
+    r = base + lst[MESH_VERTICES];
     sceVu0CopyVector(&S[0], o1);
     S[0].w = 1.0f;
     sceVu0CopyVector(&S[1], o2);
@@ -157,13 +155,13 @@ s32 Coll_CapsuleVsMesh_1_0014E230(Out_Coll_CapsuleVsMesh_1_0014E230 *out, s32 *l
     sceVu0ApplyMatrix(&CD[1], &m250, &S[1]);
     sceVu0CopyMatrix(&m210, m);
     sceVu0CopyVector(&m210.m[3], &gZeroVec_003139A0);
-    cnt = (u16 *)h;
+    cnt = h;
     msk = mask;
     for (i = 0; i < 8; i++) {
-        if (((1 << i) & msk) && lst[4] != 0 && lst[12] != 0) {
+        if (((1 << i) & msk) && lst[MESH_STRIP_OFFSETS] != 0 && lst[MESH_STRIP_BOUNDS] != 0) {
             if (!flag || Coll_RayVsAabb_1_0014F0C0(0.0f, &CD[0], &CD[1], q + 0x20)) {
-                s4 = (s8 *)(base + lst[4]);
-                s6 = (s8 *)(base + lst[12]);
+                s4 = (s8 *)(base + lst[MESH_STRIP_OFFSETS]);
+                s6 = (s8 *)(base + lst[MESH_STRIP_BOUNDS]);
                 for (j = 0; j < *cnt; j++) {
                     f2 = 0;
                     if (D_00222A18[0] == -1 || j == D_00222A18[0]) {
@@ -189,14 +187,14 @@ s32 Coll_CapsuleVsMesh_1_0014E230(Out_Coll_CapsuleVsMesh_1_0014E230 *out, s32 *l
                                     if (Coll_SweptVsTriangle_1_0014F520(&hit[0], &S[0], &S[1], t, &v150, k, f2, &x29C)) {
                                         sceVu0CopyVector(&S[1], &hit[0]);
                                         S[1].w = 1.0f;
-                                        sceVu0CopyVector(&out->v0, &hit[0]);
-                                        sceVu0CopyVector(&out->v10, &hit[1]);
-                                        out->x24 = h;
+                                        sceVu0CopyVector(&out->contact[0], &hit[0]);
+                                        sceVu0CopyVector(&out->contact[1], &hit[1]);
+                                        out->groupCounts = h;
                                         ret = 1;
-                                        out->x28 = s4;
-                                        out->x2C = s2;
-                                        out->x38 = 0;
-                                        out->x34 = 0;
+                                        out->strip = (CollMeshStrip *)s4;
+                                        out->vertex = (CollMeshVertex *)s2;
+                                        out->element = NULL;
+                                        out->section = NULL;
                                     }
                                 }
                                 s2 += 0x30;

@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 93.9682,
-    "matched_code": 749964,
-    "matched_code_percent": 93.9682,
+    "fuzzy_match_percent": 94.0464,
+    "matched_code": 750588,
+    "matched_code_percent": 94.0464,
     "matched_data": 2895870,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2146,
-    "matched_functions_percent": 96.4928,
+    "matched_functions": 2147,
+    "matched_functions_percent": 96.5378,
     "total_code": 798104,
     "total_data": 2895947,
     "total_functions": 2224,
-    "total_units": 606
+    "total_units": 604
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 94.9901,
-  "matched_code": 912764,
-  "matched_code_percent": 94.9901,
+  "fuzzy_match_percent": 95.0551,
+  "matched_code": 913388,
+  "matched_code_percent": 95.0551,
   "matched_data": 2949008,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3013,
-  "matched_functions_percent": 97.4765,
+  "matched_functions": 3014,
+  "matched_functions_percent": 97.5089,
   "total_code": 960904,
   "total_data": 2949085,
   "total_functions": 3091,
-  "total_units": 795
+  "total_units": 793
  },
  "units": [
   {
@@ -6590,37 +6590,13 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 8024,
+   "code_total": 8024,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/map/map_coll_capsule_cast_all"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 624,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001B3240"
-  },
-  {
-   "category": "game",
-   "code_matched": 7400,
-   "code_total": 7400,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 17,
-   "functions_total": 17,
+   "functions_matched": 18,
+   "functions_total": 18,
    "fuzzy": 100.0,
    "name": "game/map/map_area"
   },

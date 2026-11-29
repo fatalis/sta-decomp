@@ -548,8 +548,6 @@ src/game/data/pad_get_connected_bss_004B4BB0.c
 src/game/map_object/map_object_sfx.c
 src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
-src/game/map/map_coll_capsule_cast_all.c
-asm/text_001B3240.s
 src/game/map/map_area.c
 src/game/map/map_load_area.c
 asm/text_001B51F0.s
