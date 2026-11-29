@@ -700,16 +700,11 @@ static s32 gPlayerSbss_002022EC;
 static s32 gPlayerSbss_00201EB0;
 /* data twins (src/game/data/sbss.c): gPlayerSbss_002022E8 */
 static f32 gPlayerSbss_002022E8;
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_00317240 */
-static f32 gPlayerBss_00317240[0x1];
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_0031724C */
-static f32 gPlayerBss_0031724C[0x1];
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_00317250 */
-static f32 gPlayerBss_00317250[0x1];
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_0031726C */
-static f32 gPlayerBss_0031726C[0x1];
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_00317270 */
-static f32 gPlayerBss_00317270[0x1];
+extern f32 gPlayerBss_00317240[];
+extern f32 gPlayerBss_0031724C[];
+extern f32 gPlayerBss_00317250[];
+extern f32 gPlayerBss_0031726C[];
+extern f32 gPlayerBss_00317270[];
 /* data twins (src/game/data/sbss.c): gPlayerSbss_002022D8 */
 static s32 gPlayerSbss_002022D8;
 /* data twins (src/game/data/player_rodata.c): gStrRifle01_001FDC08 */
@@ -5150,12 +5145,6 @@ G *gPlayerSdata_00201E20 = (G *)gPlayerBss_004B4D10;
 /* data twins (src/game/data/sbss.c): gPlayerSbss_002022BC, gPlayerSbss_002022E4 */
 M_Player_UpdateArea_0_001BD4E0 **gPlayerSbss_002022BC;
 Actor *gPlayerSbss_002022E4;
-/* data twins (src/game/data/vibration_bss.c): gPlayerBss_0031723C, gPlayerBss_00317244, gPlayerBss_00317248, gPlayerBss_00317254, gPlayerBss_00317274 */
-f32 gPlayerBss_0031723C[0x1];
-f32 gPlayerBss_00317244[0x1];
-f32 gPlayerBss_00317248[0x1];
-f32 gPlayerBss_00317254[0x6] __attribute__((aligned(4)));
-f32 gPlayerBss_00317274[0x1b] __attribute__((aligned(4)));
 /* data group (src/game/data/pad_get_connected_bss_004B4BB0.c): D_004B4C40__grp: gPlayerBss_004B4C40@0x0 */
 u8 D_004B4C40__grp[0x10] __attribute__((aligned(16)));
 /* data group (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CD0__grp: gPlayerBss_004B4CD0@0x0, gPlayerBss_004B4CDC@0xc */

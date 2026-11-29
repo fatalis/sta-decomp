@@ -896,8 +896,6 @@ f:
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gMenuSbss_002020DC */
 s32 gMenuSbss_002020DC;
-/* data twins (src/game/data/vibration_bss.c): gMenuBss_00317230 */
-u16 gMenuBss_00317230[0x4];
 /* data twins (src/game/data/option_bss.c): gMenuBss_004A0B20, gMenuBss_004A0B28, gMenuBss_004A0B2C, gMenuBss_004A0B30 */
 s8 gMenuBss_004A0B20[0x4];
 u8 gMenuBss_004A0B28[0x4];

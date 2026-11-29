@@ -1,16 +1,5 @@
-#include "common.h"
+#include "game/input_port.h"
 
-typedef struct {
-    u8 pad00[0x50];
-    u16 repeatMask;
-    u8 repeatDelay;
-    u8 repeatInterval : 6;
-    u8 mode : 2;
-    u8 settleFrames;
-    u8 pad55[3];
-} InputPort;
-
-extern InputPort gMenuBss_00317230[2];
 void *memset(void *, s32, u32);
 s32 Pad_Init_3_001D7290(s32 mode);
 void Pad_UpdateAll_3_001D7350(void);
