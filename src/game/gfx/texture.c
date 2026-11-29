@@ -2,14 +2,7 @@
 #include "common.h"
 #include "include_asm.h"
 #include "game/gfx.h"
-typedef struct {
-    u64 TBP0:14; u64 TBW:6; u64 PSM:6; u64 TW:4; u64 TH:4; u64 TCC:1; u64 TFX:2;
-    u64 CBP:14; u64 CPSM:4; u64 CSM:1; u64 CSA:5; u64 CLD:3;
-} Tex0;
-typedef struct {
-    u64 LCM:1; u64 p1:1; u64 MXL:3; u64 MMAG:1; u64 MMIN:3; u64 MTBA:1; u64 p2:9; u64 L:2; u64 p3:11;
-    u64 K:12; u64 p4:20;
-} Tex1_Tex_Upload_0_00175CD0;
+#include "game/texture.h"
 typedef struct {
     u64 SBP:14; u64 p0:2; u64 SBW:6; u64 p1:2; u64 SPSM:6; u64 p2:2;
     u64 DBP:14; u64 p3:2; u64 DBW:6; u64 p4:2; u64 DPSM:6; u64 p5:2;
@@ -18,8 +11,8 @@ typedef struct { s32 x0; s32 x4; } Img;
 typedef struct { u8 pad0[8]; s32 off[7]; s32 x24; Bbuf bb; Bbuf pb; u8 pad38[8]; } M;
 typedef struct { u8 pad0[0x10]; M m; } Ent;
 typedef struct {
-    Tex0 t0;
-    Tex1_Tex_Upload_0_00175CD0 t1;
+    GsTexture0 t0;
+    GsTexture1 t1;
     Img *x10;
     u8 pad14[0xC];
     u16 h20;
@@ -42,10 +35,7 @@ typedef union { u128 q; u64 d[2]; } Q;
 typedef struct { u64 pad:14; u64 lv:6; u64 ty:6; u64 rest:38; } A0;
 typedef struct { u16 lo:4; u16 ty:6; u16 hi:6; } C;
 typedef struct { u8 lv:6; u8 hi:2; } B_Tex_SetTex0_1_00176550;
-typedef struct {
-    u64 LCM:1; u64 pad01:1; u64 MXL:3; u64 MMAG:1; u64 MMIN:3; u64 MTBA:1; u64 pad10:9; u64 L:2; u64 pad21:11; u64 K:12; u64 pad44:20;
-} Tex1_Tex_CalcVramSize_0_00176710;
-typedef struct { Tex0 t0; Tex1_Tex_CalcVramSize_0_00176710 t1; } TexRegs;
+typedef struct { GsTexture0 t0; GsTexture1 t1; } TexRegs;
 typedef struct { u32 a10; u32 a14; u32 a18; u16 a1C; u16 a1E; u16 a20; u16 a22; s32 a24; } TexInfo;
 typedef struct { u8 pad[0x22]; s16 x22; } Owner_Vram_Reset_0_001769C0;
 typedef struct { s16 prev, next, fnext, fprev; u16 off, size; Owner_Vram_Reset_0_001769C0 *owner; } Blk_Vram_Reset_0_001769C0;
@@ -122,7 +112,7 @@ void Tex_Upload_0_00175CD0(A *a0);
 void Tex_UploadQueued_1_00176350(void);
 void Tex_FlushLayer_0_00176440(u32 a);
 void Tex_SetTex0_1_00176550(s8 *arg0, s32 arg1, s8 *arg2);
-void Tex_CalcVramSize_0_00176710(Tex0 t0, Tex1_Tex_CalcVramSize_0_00176710 t1);
+void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1);
 void Tex_UploadQueuedWrap_0_00176A40(s32 arg0, s32 arg1);
 void Tex_Bind_1_00176B10(Obj *o);
 u16 Vram_AllocForTex_0_00176BF0(Owner_Vram_AllocForTex_0_00176BF0 *arg0, u16 arg1);
@@ -379,7 +369,7 @@ void Tex_SetTex0_1_00176550(s8 *arg0, s32 arg1, s8 *arg2) {
 /* Tex_CalcVramSize_0_00176710 */
 #define gTextureBss_00438A10 gTextureBss_00438A10__as_Tex_CalcVramSize_0_00176710
 
-void Tex_CalcVramSize_0_00176710(Tex0 t0, Tex1_Tex_CalcVramSize_0_00176710 t1) {
+void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1) {
     u32 s;
     u32 n;
 
@@ -726,12 +716,6 @@ s16 Tex_Release_1_00177570(E30 *p) {
 #undef gVramBlocks_0047F0C0
 #undef gTextureBss_004830D0
 
-/* text_001777C0 */
-#ifdef NONMATCHING
-/* best-effort C: tex_resident.c */
-#else
-INCLUDE_ASM(Tex_Resident_0_001777C0);
-#endif
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

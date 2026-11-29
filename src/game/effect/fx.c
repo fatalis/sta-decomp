@@ -1,3 +1,4 @@
+#include "game/texture.h"
 #include "common.h"
 #include "m2c.h"
 #include "game/effect.h"
@@ -25,7 +26,6 @@ typedef struct {
 } Entry;
 typedef struct { u8 pad[0x10]; u8 s[0x4D0]; } Raw;
 typedef union { struct { u32 n[4]; Entry e[2][64]; } a; Raw r[2][64]; } Tbl;
-typedef struct { char pad[0x10]; s32 v; } T;
 extern s32 gSfxSystemSbss_00201FC0;
 extern Tbl gVibrationBss_003174F0;
 extern Entry *gFxSbss_00201F94;
@@ -53,7 +53,6 @@ void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 Fx_HashKey_1_00164A60(u32, u8 *, s32);
 Q* GsPkt_Alloc_3_00154A80(s32);
 void Lightning_BuildStrip_0_00164440(Entry *, u8 *, u8 *, u8 *, s32);
-T* Tex_Resident_0_001777C0(s32 a, s32 b, s32 c);
 
 /* Fx_GetParentIdx_0_00163C40 */
 s32 Fx_GetParentIdx_0_00163C40(void *arg0) {
@@ -242,7 +241,7 @@ extern s32 gVibrationBss_003174F0__as_Fx_BeginFrame_0_00164350[];
 #define gFxSbss_00201F94 gFxSbss_00201F94__as_Fx_BeginFrame_0_00164350
 extern s32 gFxSbss_00201F94__as_Fx_BeginFrame_0_00164350;
 #define gFxSbss_00201FA0 gFxSbss_00201FA0__as_Fx_BeginFrame_0_00164350
-extern T *gFxSbss_00201FA0__as_Fx_BeginFrame_0_00164350;
+extern ResidentTexture *gFxSbss_00201FA0__as_Fx_BeginFrame_0_00164350;
 
 void Fx_BeginFrame_0_00164350(void)
 {
@@ -250,7 +249,7 @@ void Fx_BeginFrame_0_00164350(void)
     gFxSbss_00201F94 = 0;
     gFxSbss_00201F9C = 0;
     gFxSbss_00201FA0 = Tex_Resident_0_001777C0(4, 0, 0);
-    gFxSbss_00201F98 = gFxSbss_00201FA0->v;
+    gFxSbss_00201F98 = gFxSbss_00201FA0->vramBase;
 }
 #undef gVibrationBss_003174F0
 #undef gFxSbss_00201F94
