@@ -372,7 +372,7 @@ segments:
       - [0x066970, asm, text_00166970]
       - [0x066C10, c, game/script/script_event]
       - [0x067030, c, game/effect/sfx]
-      - [0x0679E0, asm, text_001679E0]
+      - [0x0679E0, c, game/effect/sfx_sort_by_depth]
       - [0x067C90, c, game/effect/sfx_draw]
       - [0x068480, asm, text_00168480]
       - [0x068A40, c, game/effect/sfx_all]
