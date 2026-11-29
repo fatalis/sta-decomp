@@ -8,7 +8,41 @@
 #include "game/model.h"
 #include "game/sound.h"
 #include "game/data.h"
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:6; } BF;
+typedef struct {
+    u8 pad00[0x10];
+    u8 **data;
+    u16 count16;
+    u16 count8;
+    u16 count4;
+    u16 pad1A;
+    u16 meshCount;
+    u8 pad1E[0x22];
+    u8 records[1];
+} MapCastModel;
+
+typedef struct { MapCastModel *model; } MapCastResource;
+typedef struct { u8 pad00[0x1A]; s16 index; u8 pad1C[0x14]; } MapCastSection;
+typedef struct { s32 frameHandle; Flags8 flags; u8 pad05[3]; } MapCastElement;
+typedef struct {
+    u8 pad00[4];
+    MapCastResource *resource;
+    u8 pad08[0x64];
+    u16 partCount;
+    u8 pad6E[0xC6];
+    MapCastSection *sections;
+    u8 pad138[0x40];
+    MapCastElement *elements;
+    u8 pad17C[0x5C];
+    Flags8 flags;
+} MapCastObject;
+
+typedef struct {
+    Mtx transform;
+    u8 pad40[0xF2];
+    u8 meshIndex;
+    u8 pad133[0xD];
+} MapCastFrame;
+typedef struct { u8 pad00[0xC0]; MapCastFrame frames[1]; } MapCastFrames;
 typedef struct { Mtx m; u8 pad[0xF0]; u8 b; u8 pad131[0xF]; } El_Map_GetNodeTransform_0_001B3710;
 typedef struct { u8 pad[0xC0]; El_Map_GetNodeTransform_0_001B3710 el[1]; } B;
 typedef struct { s32 off; s32 pad[3]; } Ent;
@@ -126,7 +160,6 @@ extern O_Map_UpdateSfxVisibility_0_001B41C0 **gPlayerSbss_002022BC__as_Map_Updat
 extern s32 gMatrixFromData_001F2170__as_Map_UpdateBones_0_001B4AF0[];
 extern s32 gMatrixFromData_001F2170__as_Map_UpdateArea_0_001B4B50[];
 extern f32 gZeroVec_003139A0__as_Map_RecenterWorld_1_001B4CB0[];
-s32 MapColl_SphereCastAll_0_001B34B0(s8 *o, CollMeshHit *out, Vec *sphere, u8 f1, u8 f2);
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m);
 void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key));
 s32 Map_FilterOpaque_0_001B3F30(void *a, H_Map_FilterOpaque_0_001B3F30 h);
@@ -190,43 +223,89 @@ void sceVu0CopyVector__as_Map_SetOrigin_1_001B4BD0(f32 *, f32 *);
 void sceVu0CopyVector__as_Map_RecenterWorld_1_001B4CB0(f32 *, f32 *);
 void sceVu0CopyVector__as_Map_CopyOrigin_0_001B51E0(f32 *v0, f32 *v1);
 
-/* MapColl_SphereCastAll_0_001B34B0 */
-s32 MapColl_SphereCastAll_0_001B34B0(s8 *o, CollMeshHit *out, Vec *sphere, u8 f1, u8 f2) {
-    s8 *s3;
-    s8 *c;
-    s32 i;
+static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MapCastModel *model, s32 part) {
+    hit->model = model;
+    hit->part = part;
+    hit->object = object;
+    hit->element = NULL;
+    hit->section = NULL;
+}
+
+s32 MapColl_CapsuleCastAll_1_001B3240(MapCastObject *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
+    MapCastElement *element;
+    MapCastModel *model;
+    s32 part;
     s32 found;
-    s8 *v;
-    s8 *e;
-    CollMeshOffsets *tbl;
+    MapCastFrames *frames;
+    MapCastSection *section;
+    CollMeshOffsets *meshes;
     u8 *data;
-    s32 *ent;
-    u32 k;
+    s32 *offsets;
+    u32 meshIndex;
 
     found = 0;
-    if (!f1 || o == NULL) return 0;
-    if (((BF *)(o + 0x1D8))->b1 || !((BF *)(o + 0x1D8))->b0) return 0;
-    if (*(s8 ***)(o + 4) == NULL || (c = **(s8 ***)(o + 4)) == NULL) return 0;
-    e = *(s8 **)(o + 0x134);
-    s3 = *(s8 **)(o + 0x178);
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 + *(u16 *)(c + 0x18) * 4);
-    data = **(u8 ***)(c + 0x10);
-    v = Mdl_GetFrameData_0_001715B0(*(s32 *)s3);
-    if (v == NULL || *(u16 *)(c + 0x1C) == 0) return 0;
-    for (i = 0; i < *(u16 *)(o + 0x6C); i++, e += 0x30, s3 += 8) {
-        if (*(s16 *)(e + 0x1A) != -1 && ((BF *)(s3 + 4))->b0 && !((BF *)(s3 + 4))->b1) {
-            k = *(u8 *)(v + i * 0x140 + 0x332);
-            if (k != 0xFF && k < *(u16 *)(c + 0x1C)) {
-                ent = tbl[k];
-                if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_SphereVsMesh_1_0014E680(out, ent, data, sphere, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1, 1) != 0) {
-                    out->model = c;
-                    out->part = i;
-                    out->object = o;
-                    out->element = NULL;
-                    out->section = NULL;
+    if (!mask || object == NULL) return 0;
+    if (object->flags.f.b1 || !object->flags.f.b0) return 0;
+    if (object->resource == NULL || (model = object->resource->model) == NULL) return 0;
+    section = object->sections;
+    element = object->elements;
+    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
+                                model->count8 * 8 + model->count4 * 4);
+    data = *model->data;
+    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0(element->frameHandle);
+    if (frames == NULL || model->meshCount == 0) return 0;
+    for (part = 0; part < object->partCount; part++, section++, element++) {
+        if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
+            meshIndex = frames->frames[part + 1].meshIndex;
+            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+                offsets = meshes[meshIndex];
+                if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
+                    Coll_CapsuleVsMesh_1_0014E230(hit, offsets, data, endpoints, endpoints + 1,
+                                                 &frames->frames[part + 1].transform, mask, 1)) {
+                    recordCastHit(hit, object, model, part);
                     found = 1;
-                    if (f2) return found;
+                    if (firstHit) return found;
+                }
+            }
+        }
+    }
+    return found;
+}
+
+s32 MapColl_SphereCastAll_0_001B34B0(MapCastObject *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
+    MapCastElement *element;
+    MapCastModel *model;
+    s32 part;
+    s32 found;
+    MapCastFrames *frames;
+    MapCastSection *section;
+    CollMeshOffsets *meshes;
+    u8 *data;
+    s32 *offsets;
+    u32 meshIndex;
+
+    found = 0;
+    if (!mask || object == NULL) return 0;
+    if (object->flags.f.b1 || !object->flags.f.b0) return 0;
+    if (object->resource == NULL || (model = object->resource->model) == NULL) return 0;
+    section = object->sections;
+    element = object->elements;
+    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
+                                model->count8 * 8 + model->count4 * 4);
+    data = *model->data;
+    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0(element->frameHandle);
+    if (frames == NULL || model->meshCount == 0) return 0;
+    for (part = 0; part < object->partCount; part++, section++, element++) {
+        if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
+            meshIndex = frames->frames[part + 1].meshIndex;
+            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+                offsets = meshes[meshIndex];
+                if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
+                    Coll_SphereVsMesh_1_0014E680(hit, offsets, data, sphere,
+                                                 &frames->frames[part + 1].transform, mask, 1)) {
+                    recordCastHit(hit, object, model, part);
+                    found = 1;
+                    if (firstHit) return found;
                 }
             }
         }
