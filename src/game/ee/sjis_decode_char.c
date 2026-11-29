@@ -1,6 +1,5 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Sjis_DecodeChar_2_001E5B18.c.
- * The matching build takes it from the assembly of Gs_UploadTim_1_001E54E8. */
+#include "include_asm.h"
+
 #ifdef NONMATCHING
 #include "common.h"
 extern const u16 gSjisTable81_001FE998[31][0xBD];
@@ -45,4 +44,6 @@ u8 *Sjis_DecodeChar_2_001E5B18(u16 *out, u8 *s) {
     *out = *s;
     return s + 1;
 }
+#else
+INCLUDE_ASM(Sjis_DecodeChar_2_001E5B18);
 #endif

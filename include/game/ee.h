@@ -171,7 +171,7 @@ void GsText_SetScale_1_001E2A28(void *arg0);
 void GsText_SetVertex_0_001E3758(GsTextPacket *, s32, f32, f32, f32, f32);
 void GsText_SetVram_0_001E1F28(s32 arg0, u32 arg1);
 void GsText_WaitDma_1_001E3688(void);
-void Gs_UploadTim_1_001E54E8(void*, void *, void *);
+void Gs_UploadTim_1_001E54E8(void *, u64 *, u64 *);
 s32 HexDigit_3_001E2FF8(u16 c);
 s32 Mc_GetInfoStatus_2_001D3CE0(s32 n);
 void Mc_SetErrorStatus_4_001D3DA8(s32);

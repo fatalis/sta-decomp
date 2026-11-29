@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/ee.h"
-typedef struct { s32 a, b; } P8;
-typedef struct { u8 pad[0x1C]; s32 x1C; u8 pad20[8]; void *x28[4]; P8 x38[3]; P8 x50[3]; } G;
+typedef struct { u8 pad[0x1C]; s32 x1C; u8 pad20[8]; void *x28[4]; u64 x38[3]; u64 x50[3]; } G;
 extern G gCreditsLoadBss_004BC2F0;
 void sceGsSyncPath(s32, s32);
 void Credits_Setup_0_001E3DD8(void) {
