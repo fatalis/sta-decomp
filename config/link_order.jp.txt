@@ -220,8 +220,6 @@ src/game/data/sound_emitter_rodata.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
 src/game/entity/actor.c
-src/game/entity/actor_collide_capsules.c
-asm/text_00137870.s
 src/game/entity/actor_attachments.c
 src/game/entity/actors.c
 src/game/enemy/enemy_effect.c
@@ -238,7 +236,6 @@ src/game/enemy/enemy_hp.c
 src/game/math/vector_yaw.c
 src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
-asm/text_0013FCC0.s
 src/game/enemy/enemy_script.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
@@ -275,7 +272,6 @@ src/game/core/resource.c
 src/game/core/node.c
 src/game/collision/collision_vs.c
 src/game/collision/coll_sphere_vs_mesh.c
-asm/text_0014E680.s
 src/game/collision/collision_sphere.c
 src/game/collision/coll_ray_vs_model.c
 src/game/collision/collision.c
@@ -286,9 +282,7 @@ src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
 src/game/gfx/gs_pkt_flush.c
-src/game/gfx/gfx_build_view_matrices.c
 asm/text_001544C0.s
-asm/text_00155090.s
 src/game/gfx/gfx_upload.c
 src/game/data/gs_packet_bss.c
 src/game/gfx/gs_packet_end.c
@@ -409,9 +403,6 @@ src/game/core/dma.c
 src/game/core/lz_stream.c
 src/game/data/texture_bss.c
 src/game/core/lz_decompress.c
-src/game/core/bits.c
-src/game/core/lz_decompress_b.c
-asm/text_001797E0.s
 src/game/script/map_command.c
 src/game/script/map_command_item.c
 src/game/script/map_command_name.c
@@ -621,9 +612,8 @@ src/game/ee/mc_get_info_status.c
 src/game/ee/mc_set_error_status.c
 src/game/ee/mc_step_check.c
 src/game/ee/mc_step_get_dir.c
-src/game/ee/mc_step_write_checked.c
-asm/text_001D4170.s
 src/game/data/mc_step_get_dir_rodata.c
+src/game/ee/mc_step_write_checked.c
 src/game/ee/mc_step_read_checked.c
 src/game/ee/mc_step_write.c
 src/game/ee/mc_step_copy_file.c

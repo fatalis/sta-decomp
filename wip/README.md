@@ -32,7 +32,6 @@ register and scheduling differences.
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
 | Dma_SprCopy_1_001789E0 | tail copy: orig keeps dead pointer updates `a1/a0 += a2<<4` that MWCC removes (pragmas didn't help) |
 | Ui_BeginSprites_1_00181420 | orig uses the loop induction pointer as the final `sq` dest; ours copies it (`move t2,v0`) |
-| Enemy_IsOnScreen_0_0013FCC0 | `f32 sz[2]` kept in memory needs `&sz`, which hoists the address into s0; orig uses sp offsets |
 | MapColl_CapsuleCastAll_1_001B3240 | saved-reg allocation (orig spills d/cb/b0/off at 0xD0..0xA0) and 0xEE/0xEF home-slot swap of the u8 args |
 | Quat_Slerp_2_0015DFA0 | quaternion slerp; saved regs only: orig `out` in s6, ours s0 (permuter candidate) |
 | Mdl_EmitStripD_0_0016DC70 | GIF packet; saved regs rotated (orig gives p and &q.w[1]/[3] the high s-regs) (permuter candidate) |
@@ -59,15 +58,12 @@ register and scheduling differences.
 | MenuProc_DrawHpMp_1_00185740 | 40 words; orig reloads `o->x38` after `o->x38 += 4.0f` |
 | Map_LoadArea_1_001B51F0 | 56 words; prologue moves a2 to s3, saved regs for n/cur/&PP(n) rotated |
 | Enemy_UpdateMotion_1_0013CBC0 | code identical when Enemy_SetMotion_2_0013C360 is a `static` definition earlier in the same file (MWCC then knows a0/t0 survive the call); needs file regrouping |
-| Lz_DecompressB_1_001797E0 | 118 words; needs static Bits_Read_2_00179720 earlier in file (included); r/n v1/a0 swap in inlined bit reads |
-| Coll_SphereVsMesh_1_0014E680 | 60 words; frame 0x10 bigger in orig (unknown 8-byte slots), one mov.s swap |
 | Mdl_DrawMeshesC_1_0016D380 | 126 words; `flag & 1` kept in s5 from prologue, spills differ |
 | DbItemProc_DrawInfo_0_001973F0 | 169 words; saved-reg order only (orig sel=s4,n=s3,k=s2,id=s1,o=s0) |
 | Player_FireWeapon_0_001C0020 | 1 word; `addu a1,a0,s2` operand order |
 | Input_Update_2_0015F540 | 177 words; s-reg choice only (p/q/converted value) |
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
 | Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |
-| Actor_CollideCapsules_0_00137870 | far; orig spills outer counter i and count na, keeps inner k in s3 |
 | Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
 | MenuProc_DrawWeight_0_00185D70 | 2 words; temp reg of the 24-byte `buf = gMenuProcDrawWeightData_001F26B0` lq/sq copy (a2 vs a0) |
 | DbCharProc_DrawInfo_0_00196330 | 3 words; `Item_GetTable_1_001AFC90()[a3]` index temp a0 vs a2 (same as ItemMenuProc_DrawInfo_0_0019CEF0) |
@@ -81,7 +77,6 @@ register and scheduling differences.
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_UpdatePartStat_0_0013F0C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Pool_FreeChunk_0_001531A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Gfx_BuildViewMatrices_0_00155090 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Weather_Draw_0_00157630 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Weather_RespawnParticle_0_00157FE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | PointLight_Init_0_0015C8D0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -116,7 +111,6 @@ register and scheduling differences.
 | GsText_FindGlyph_1_001E3058 | round 2 near-miss: ee-gcc, 5 words: lo+hi in a2 instead of v0, one slt in v1 |
 | Credits_EvalRect_1_001E4A18 | round 2 near-miss: ee-gcc, 4 words: first two float loads have f3/f0 swapped |
 | SndDrv_RpcServerFunc_1_001D8AB0 | round 2 near-miss: ~2 insns: missing addu a1,v1,$zero before the unrolled copy, plus a nop |
-| Mc_StepWriteChecked_3_001D4170 | round 3 near-miss: ee-gcc memcard save machine, 2 words short; cases 1/2/5/19 differ |
 | ShopProc_DrawItemStats_0_001DE2D0 | round 3 near-miss: 6 words: lw a2 (Col stack arg) vs lwc1 f12 order before Text_Draw_2_001875C0, 3 sites |
 | Se_TransferBank_0_001DB020 | round 3 near-miss: 5 words: register swap in case 0's gSeBss_004BAA28 update |
 | Mc_StepReadChecked_3_001D4A78 | round 3 near-miss: ee-gcc, ~24 lines after alignment: case 1 fail path, case 14 scheduling |
