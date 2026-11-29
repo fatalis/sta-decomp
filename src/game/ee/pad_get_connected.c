@@ -7,7 +7,7 @@ typedef struct {
 } E;
 extern E gSoundDriverCallBss_004B6A00[];
 
-u8 Pad_GetConnected_1_001D7E90(s32 i, s32 j)
+s32 Pad_GetConnected_1_001D7E90(s32 i, s32 j)
 {
     return gSoundDriverCallBss_004B6A00[i * 4 + j].f;
 }

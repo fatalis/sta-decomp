@@ -327,7 +327,6 @@ src/game/math/noise_eval.c
 src/game/data/player_bss.c
 src/game/math/noise_fbm.c
 src/game/input/input_update.c
-asm/text_0015F540.s
 src/game/input/input.c
 src/game/input/input_init.c
 src/game/input/vibration.c

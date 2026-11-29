@@ -2734,9 +2734,3 @@ void MapCmd_GetSfxParamB_0_0017EAF0(Arg *a) {
 #undef DD
 #undef C
 #undef D
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/vibration_bss.c): gMapCommandBss_00317238 */
-u16 gMapCommandBss_00317238[0x2];
-#endif

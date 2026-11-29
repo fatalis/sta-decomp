@@ -351,7 +351,7 @@ segments:
       - [0x05ED20, c, game/core/random_next]
       - [0x05ED70, c, game/math/noise_eval]
       - [0x05F040, c, game/math/noise_fbm]
-      - [0x05F540, asm, text_0015F540]
+      - [0x05F540, c, game/input/input_update]
       - [0x05FC10, c, game/input/input]
       - [0x05FC60, c, game/input/input_init]
       - [0x05FD90, c, game/input/vibration]
