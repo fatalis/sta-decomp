@@ -356,7 +356,6 @@ src/game/script/script_event.c
 src/game/data/sfx_all_rodata.c
 src/game/effect/sfx.c
 src/game/effect/sfx_sort_by_depth.c
-asm/text_001679E0.s
 src/game/effect/sfx_draw.c
 src/game/effect/sfx_draw_billboard.c
 asm/text_00168480.s
