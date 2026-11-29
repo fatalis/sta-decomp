@@ -399,7 +399,7 @@ segments:
       - [0x075CD0, c, game/gfx/texture]
       - [0x076FB0, asm, text_00176FB0]
       - [0x077380, c, game/gfx/texture]
-      - [0x0777C0, asm, text_001777C0]
+      - [0x0777C0, c, game/gfx/tex_resident]
       - [0x077AF0, c, game/gfx/texture_hash]
       - [0x0781A0, c, game/gfx/vram_init]
       - [0x078760, c, game/core/timer_ticks]

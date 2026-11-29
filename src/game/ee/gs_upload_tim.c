@@ -1,16 +1,12 @@
 #include "game/ee.h"
+#include "game/texture.h"
 #include "../../sce/libgraph/libgraph.h"
-
-typedef struct {
-    u64 TBP0 : 14, TBW : 6, PSM : 6, TW : 4, TH : 4, TCC : 1, TFX : 2;
-    u64 CBP : 14, CPSM : 4, CSM : 1, CSA : 5, CLD : 3;
-} GsTex0;
 
 typedef struct {
     u8 pad0[4];
     s32 paletteOffset;
     u8 pad8[8];
-    union { GsTex0 fields; u64 bits; } tex0;
+    union { GsTexture0 fields; u64 bits; } tex0;
     u64 tex1;
 } TimHeader;
 

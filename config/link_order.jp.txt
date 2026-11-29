@@ -388,7 +388,6 @@ src/game/gfx/texture.c
 src/game/gfx/vram_alloc_block.c
 src/game/gfx/tex_resident.c
 asm/text_00176FB0.s
-asm/text_001777C0.s
 src/game/gfx/texture_hash.c
 src/game/gfx/vram_init.c
 src/game/core/timer_ticks.c
