@@ -375,7 +375,6 @@ segments:
       - [0x069F40, c, game/effect/sfx_create]
       - [0x06A9D0, c, game/effect/sfx_system]
       - [0x06B280, c, game/model/model_layer]
-      - [0x071BB0, asm, text_00171BB0]
       - [0x073F70, c, game/model/model_length]
       - [0x073FD0, c, game/math/matrix_compose]
       - [0x0741D0, c, game/gfx/gfx_end]

@@ -17,7 +17,25 @@ typedef struct { u8 p[0xB0]; s32 xB0; u8 pB4[0x3C]; Vec xF0; } R;
 typedef struct { u8 lo:2; u8 rest:6; u8 pad[3]; } P_Mdl_SetLayerSimple_0_0016B480;
 typedef struct { f32 x, y, z; } V3;
 typedef struct { s16 x, y, z; } S3;
-typedef struct { u8 pad[6]; u16 bits; } H_Mdl_DecodeVerts_0_0016B600;
+/* motion data (Mdl_Animate_2_00171BB0): a key of a bone track is seven vectors, position, its
+ * two tangents, rotation, its two tangents and scale, stored as floats (type 0), shorts (1) or
+ * packed behind an 8-byte header (2, 3); a morph key is three floats per target (weight, in and
+ * out tangent) */
+typedef struct { V3 v[7]; } MotKeyF;
+typedef struct { S3 v[7]; } MotKeyS;
+typedef struct { s32 time; u16 off; u16 bits; } MotKeyH;
+typedef struct { Vec v[7]; } MotKey;
+typedef struct {
+    u16 nkeys;
+    u16 nmorph;
+    u16 nevents;
+    u16 size;
+    u8 pad8[4];
+    u8 nvec : 3;
+    u8 type : 4;
+    u8 bC7 : 1;
+    u8 padD[3];
+} MotTrack;
 typedef struct { s16 x, y, z; } SV;
 typedef struct { Vec amb; Vec dir[4]; Vec col[4]; Vec x90; } L_model_layer;
 typedef struct {
@@ -196,7 +214,7 @@ void sceVu0CameraMatrix(void *, void *, void *, void *);
 void EnemyMgr_Update_0_001A4990(void);
 void Inventory_Sort_0_0019FD00(void);
 s32 Mc_StepWriteChecked_3_001D4170(void);
-void Mdl_Animate_2_00171BB0(void *, void *, u8, u8, u16, f32);
+void Mdl_Animate_2_00171BB0(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 void Mdl_FlushLayer_0_0016B280(void);
 void Mdl_Nop_2_00171260(void);
 void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col);
@@ -284,7 +302,7 @@ void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base,
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F_model_layer f, s32 a2);
 s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b);
 s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, F_model_layer a1, s32 a2);
-void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, H_Mdl_DecodeVerts_0_0016B600 *h, u16 *idx, void *tbl);
+static void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
 void Mdl_DecodeVertsScaled_0_0016B730(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f32 scale);
 void Mdl_DrawLitWrap_0_0016B960(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void Mdl_DrawLit_0_0016B970(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
@@ -450,8 +468,9 @@ s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, F_model_layer a1, s32 a2) {
     return 1;
 }
 
-/* Mdl_DecodeVerts_0_0016B600 */
-void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, H_Mdl_DecodeVerts_0_0016B600 *h, u16 *idx, void *tbl) {
+/* Mdl_DecodeVerts_0_0016B600: static, as Mdl_Animate_2_00171BB0's calls show (v0 stays busy across
+ * them: CodeWarrior knows which registers a static function of the file leaves alone) */
+static void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl) {
     u32 i;
     u16 bits = h->bits;
     s32 j;
@@ -2497,4 +2516,500 @@ void Mdl_AnimateSel_0_00171B30(MdlInst *obj, u16 a1, s32 sel, f32 f) {
 /* Mdl_AnimateWrap_0_00171B70 */
 void Mdl_AnimateWrap_0_00171B70(MdlInst *h, u16 a, f32 f) {
     Mdl_Animate_2_00171BB0((void *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200)), h, h->x4b, h->boneCount, a, f);
+}
+
+/* Mdl_Animate_2_00171BB0 */
+extern Mtx gMdlCreateInstanceData_001F2340[];
+void Mtx_LerpNormalize_1_0015E690(Mtx *, Mtx *, Mtx *, f32);
+void Mtx_LerpNormalizeB_1_0015E8C0(Mtx *, Mtx *, Mtx *, f32);
+void Mtx_LerpScaledB_1_0015E970(Mtx *, Mtx *, Mtx *, f32);
+
+#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
+#define BONE(i) (&((MdlFrame *)out)->bones[(i) + 1])
+
+/* d = Hermite curve through p0 and p1 with tangents t0 and t1, at u */
+static inline void Key_Hermite(Vec *d, Vec *p0, Vec *p1, Vec *t0, Vec *t1, f32 u) {
+    Vec c;
+    f32 u2 = u * u;
+    f32 u3 = u2 * u;
+    c.x = 1.0f + (2.0f * u3 - 3.0f * u2);
+    c.y = -2.0f * u3 + 3.0f * u2;
+    c.z = u + (u3 - 2.0f * u2);
+    c.w = u3 - u2;
+    VU0_VECTOR_BLEND4(d, p0, p1, t0, t1, &c);
+}
+
+/* Poses bones start .. start + count - 1 for motion `id` at time t (key times are in 1/2400 s):
+ * the bone's key track, a Hermite curve between the two keys around t made into a
+ * scale * rotX * rotZ * rotY * translation matrix (blended from the bone's other matrix while
+ * t < 0), or its bind matrix when it has no keys; then its morph-weight track.
+ * The bone loop is left unoptimised (bounds re-read from the parameter slots on every pass,
+ * nothing hoisted or strength-reduced) though the loops inside it are optimised: once
+ * CodeWarrior has deleted an empty loop, the loop around it is out of the later loop passes.
+ * The empty loop is the one over the track's events at the end. */
+void Mdl_Animate_2_00171BB0(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
+    MotKey key[2];
+    Vec pos;
+    Vec rot;
+    Vec scl;
+    Mtx m;
+    V3 mv[2][7];
+    s32 k = 0;
+    f32 scale = 0.0f;
+    MdlRes *mot;
+    s32 base;
+    u8 *tbl;
+    MdlMotion *ids;
+    s32 *offs;
+    s32 dbase;
+    s32 i;
+    s32 flags = 0;
+    MotTrack *rec;
+    s32 flags2;
+    u32 j;
+    s32 n;
+    u8 *p;
+    s32 nm;
+    s32 *p0;
+    s32 *p1;
+    MotKeyH *h0;
+    MotKeyH *h1;
+    f32 t0;
+    f32 t1;
+    f32 u;
+    f32 dt;
+    f32 f;
+    u32 nv;
+    u32 v;
+    s32 *q0;
+    s32 *q1;
+    MotKeyH *g0;
+    MotKeyH *g1;
+    f32 *w;
+    f32 s;
+
+    mot = *obj->res;
+    base = *mot->basep;
+    tbl = (u8 *)mot + 0x40;
+    ids = (MdlMotion *)(tbl + mot->meshCount * 16);
+    offs = (s32 *)(ids + mot->motionCount);
+    ids += id;
+    dbase = base + mot->x28;
+    offs += ids->firstTrack;
+    switch (mot->x3Cb & 7) {
+    case 0:
+        break;
+    case 1:
+        scale = 1.0f;
+        break;
+    case 2:
+        scale = 0.0625f;
+        break;
+    }
+
+    for (i = start; i < start + count; i++) {
+        rec = (MotTrack *)(base + offs[i]);
+        n = rec->nkeys;
+        nm = rec->nmorph;
+        p = (u8 *)rec + 0x10;
+        if (n != 0) {
+            t0 = 0.0f;
+            t1 = t0;
+            p0 = NULL;
+            p1 = NULL;
+            switch (rec->type) {
+            case 0:
+            case 1:
+                for (k = 0; k < n; k++) {
+                    if (0.00041666668f * ((s32 *)p)[k] > t) {
+                        k--;
+                        break;
+                    }
+                }
+                if (k == n) {
+                    p1 = NULL;
+                    p0 = (s32 *)p + n - 1;
+                    t0 = 0.00041666668f * *p0;
+                    t1 = t0;
+                    k--;
+                } else if (k < 0) {
+                    p0 = NULL;
+                    p1 = (s32 *)p;
+                    k = 0;
+                    t1 = 0.00041666668f * *p1;
+                    t0 = t1;
+                } else {
+                    p0 = &((s32 *)p)[k];
+                    p1 = p0 + 1;
+                    t0 = 0.00041666668f * *p0;
+                    t1 = 0.00041666668f * *p1;
+                }
+                flags = (p0 != NULL) | ((p1 != NULL) << 1);
+                break;
+            case 2:
+            case 3:
+                for (k = 0; k < n; k++) {
+                    if (0.00041666668f * ((MotKeyH *)p)[k].time > t) {
+                        k--;
+                        break;
+                    }
+                }
+                if (k == n) {
+                    h1 = NULL;
+                    h0 = (MotKeyH *)p + n - 1;
+                    t0 = 0.00041666668f * h0->time;
+                    t1 = t0;
+                    k--;
+                } else if (k < 0) {
+                    h0 = NULL;
+                    h1 = (MotKeyH *)p;
+                    k = 0;
+                    t1 = 0.00041666668f * h1->time;
+                    t0 = t1;
+                } else {
+                    h0 = &((MotKeyH *)p)[k];
+                    h1 = h0 + 1;
+                    t0 = 0.00041666668f * h0->time;
+                    t1 = 0.00041666668f * h1->time;
+                }
+                flags = (h0 != NULL) | ((h1 != NULL) << 1);
+                break;
+            }
+            switch (rec->type) {
+            case 0:
+                if (p0 != NULL) {
+                    MotKeyF *src = (MotKeyF *)((s32 *)p + n) + k;
+                    key[0].v[0].x = src->v[0].x;
+                    key[0].v[0].y = src->v[0].y;
+                    key[0].v[0].z = src->v[0].z;
+                    key[0].v[1].x = src->v[1].x;
+                    key[0].v[1].y = src->v[1].y;
+                    key[0].v[1].z = src->v[1].z;
+                    key[0].v[2].x = src->v[2].x;
+                    key[0].v[2].y = src->v[2].y;
+                    key[0].v[2].z = src->v[2].z;
+                    key[0].v[3].x = src->v[3].x;
+                    key[0].v[3].y = src->v[3].y;
+                    key[0].v[3].z = src->v[3].z;
+                    key[0].v[4].x = src->v[4].x;
+                    key[0].v[4].y = src->v[4].y;
+                    key[0].v[4].z = src->v[4].z;
+                    key[0].v[5].x = src->v[5].x;
+                    key[0].v[5].y = src->v[5].y;
+                    key[0].v[5].z = src->v[5].z;
+                    key[0].v[6].x = src->v[6].x;
+                    key[0].v[6].y = src->v[6].y;
+                    key[0].v[6].z = src->v[6].z;
+                }
+                if (p1 != NULL) {
+                    MotKeyF *src = (MotKeyF *)((s32 *)p + n) + (k + 1);
+                    key[1].v[0].x = src->v[0].x;
+                    key[1].v[0].y = src->v[0].y;
+                    key[1].v[0].z = src->v[0].z;
+                    key[1].v[1].x = src->v[1].x;
+                    key[1].v[1].y = src->v[1].y;
+                    key[1].v[1].z = src->v[1].z;
+                    key[1].v[2].x = src->v[2].x;
+                    key[1].v[2].y = src->v[2].y;
+                    key[1].v[2].z = src->v[2].z;
+                    key[1].v[3].x = src->v[3].x;
+                    key[1].v[3].y = src->v[3].y;
+                    key[1].v[3].z = src->v[3].z;
+                    key[1].v[4].x = src->v[4].x;
+                    key[1].v[4].y = src->v[4].y;
+                    key[1].v[4].z = src->v[4].z;
+                    key[1].v[5].x = src->v[5].x;
+                    key[1].v[5].y = src->v[5].y;
+                    key[1].v[5].z = src->v[5].z;
+                    key[1].v[6].x = src->v[6].x;
+                    key[1].v[6].y = src->v[6].y;
+                    key[1].v[6].z = src->v[6].z;
+                }
+                break;
+            case 1:
+                if (p0 != NULL) {
+                    MotKeyS *src = (MotKeyS *)((s32 *)p + n) + k;
+                    key[0].v[0].x = src->v[0].x * scale;
+                    key[0].v[0].y = src->v[0].y * scale;
+                    key[0].v[0].z = src->v[0].z * scale;
+                    key[0].v[1].x = src->v[1].x * scale;
+                    key[0].v[1].y = src->v[1].y * scale;
+                    key[0].v[1].z = src->v[1].z * scale;
+                    key[0].v[2].x = src->v[2].x * scale;
+                    key[0].v[2].y = src->v[2].y * scale;
+                    key[0].v[2].z = src->v[2].z * scale;
+                    key[0].v[3].x = src->v[3].x / 4096.0f;
+                    key[0].v[3].y = src->v[3].y / 4096.0f;
+                    key[0].v[3].z = src->v[3].z / 4096.0f;
+                    key[0].v[4].x = src->v[4].x / 4096.0f;
+                    key[0].v[4].y = src->v[4].y / 4096.0f;
+                    key[0].v[4].z = src->v[4].z / 4096.0f;
+                    key[0].v[5].x = src->v[5].x / 4096.0f;
+                    key[0].v[5].y = src->v[5].y / 4096.0f;
+                    key[0].v[5].z = src->v[5].z / 4096.0f;
+                    key[0].v[6].x = src->v[6].x / 4096.0f;
+                    key[0].v[6].y = src->v[6].y / 4096.0f;
+                    key[0].v[6].z = src->v[6].z / 4096.0f;
+                }
+                if (p1 != NULL) {
+                    MotKeyS *src = (MotKeyS *)((s32 *)p + n) + (k + 1);
+                    key[1].v[0].x = src->v[0].x * scale;
+                    key[1].v[0].y = src->v[0].y * scale;
+                    key[1].v[0].z = src->v[0].z * scale;
+                    key[1].v[1].x = src->v[1].x * scale;
+                    key[1].v[1].y = src->v[1].y * scale;
+                    key[1].v[1].z = src->v[1].z * scale;
+                    key[1].v[2].x = src->v[2].x * scale;
+                    key[1].v[2].y = src->v[2].y * scale;
+                    key[1].v[2].z = src->v[2].z * scale;
+                    key[1].v[3].x = src->v[3].x / 4096.0f;
+                    key[1].v[3].y = src->v[3].y / 4096.0f;
+                    key[1].v[3].z = src->v[3].z / 4096.0f;
+                    key[1].v[4].x = src->v[4].x / 4096.0f;
+                    key[1].v[4].y = src->v[4].y / 4096.0f;
+                    key[1].v[4].z = src->v[4].z / 4096.0f;
+                    key[1].v[5].x = src->v[5].x / 4096.0f;
+                    key[1].v[5].y = src->v[5].y / 4096.0f;
+                    key[1].v[5].z = src->v[5].z / 4096.0f;
+                    key[1].v[6].x = src->v[6].x / 4096.0f;
+                    key[1].v[6].y = src->v[6].y / 4096.0f;
+                    key[1].v[6].z = src->v[6].z / 4096.0f;
+                }
+                break;
+            case 2:
+            case 3:
+                if (h0 != NULL) {
+                    Mdl_DecodeVertsScaled_0_0016B730(key[0].v, rec->type, (u16 *)h0, (u16 *)((s32)((MotKeyH *)p + n) + h0->off), (void *)dbase, scale);
+                }
+                if (h1 != NULL) {
+                    Mdl_DecodeVertsScaled_0_0016B730(key[1].v, rec->type, (u16 *)h1, (u16 *)((s32)((MotKeyH *)p + n) + h1->off), (void *)dbase, scale);
+                }
+                break;
+            }
+            if (flags == 3) {
+                u = (t - t0) / (t1 - t0);
+                dt = 30.0f * (t1 - t0);
+                sceVu0ScaleVector(&key[1].v[1], &key[1].v[1], dt);
+                sceVu0ScaleVector(&key[0].v[2], &key[0].v[2], dt);
+                sceVu0ScaleVector(&key[1].v[4], &key[1].v[4], dt);
+                sceVu0ScaleVector(&key[0].v[5], &key[0].v[5], dt);
+                Key_Hermite(&pos, &key[0].v[0], &key[1].v[0], &key[0].v[2], &key[1].v[1], u);
+                Key_Hermite(&rot, &key[0].v[3], &key[1].v[3], &key[0].v[5], &key[1].v[4], u);
+                sceVu0InterVector(&scl, &key[1].v[6], &key[0].v[6], u);
+            } else if (flags == 1) {
+                sceVu0CopyVector(&pos, &key[0].v[0]);
+                sceVu0CopyVector(&rot, &key[0].v[3]);
+                sceVu0CopyVector(&scl, &key[0].v[6]);
+            } else if (flags == 2) {
+                sceVu0CopyVector(&pos, &key[1].v[0]);
+                sceVu0CopyVector(&rot, &key[1].v[3]);
+                sceVu0CopyVector(&scl, &key[1].v[6]);
+            }
+            sceVu0CopyMatrix(&m, gMdlCreateInstanceData_001F2340);
+            m.m[0].x = scl.x;
+            m.m[1].y = scl.y;
+            m.m[2].z = scl.z;
+            sceVu0RotMatrixX(&m, &m, WRAP(rot.x));
+            sceVu0RotMatrixZ(&m, &m, WRAP(rot.z));
+            sceVu0RotMatrixY(&m, &m, WRAP(rot.y));
+            sceVu0TransMatrix(&m, &m, &pos);
+            if (t < 0.0f) {
+                f = 1.0f - t / obj->x20;
+                switch (obj->curve) {
+                case 1:
+                    f = f * (2.0f - f);
+                    break;
+                case 2:
+                    f = f * f;
+                    break;
+                case 3:
+                    f = f * (3.0f + f * (f - 3.0f));
+                    break;
+                case 4:
+                    f = f * (f * f);
+                    break;
+                }
+                if (i == 0) {
+                    Mtx_LerpNormalize_1_0015E690(&m, &m, &BONE(i)->xC0, f);
+                } else if (obj->lerpB) {
+                    Mtx_LerpNormalizeB_1_0015E8C0(&m, &m, &BONE(i)->xC0, f);
+                } else {
+                    Mtx_LerpScaledB_1_0015E970(&m, &m, &BONE(i)->xC0, f);
+                }
+            }
+            sceVu0CopyMatrix(&BONE(i)->base, &m);
+            p += rec->size;
+        } else {
+            sceVu0CopyMatrix(&BONE(i)->base, (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)tbl))->localMtx));
+        }
+
+        if (nm != 0) {
+            t0 = 0.0f;
+            q0 = NULL;
+            q1 = NULL;
+            t1 = t0;
+            nv = rec->nvec;
+            flags2 = 0;
+            for (j = 0; j < nm; j++) {
+                w = (f32 *)&BONE(i)->x110;
+                sceVu0CopyVector(&BONE(i)->x110, gMdlCreateInstanceData_001F2340);
+                sceVu0CopyVector(&BONE(i)->x120, gMdlCreateInstanceData_001F2340);
+                w[4] = 0.0f;
+                switch (rec->type) {
+                case 0:
+                case 1: {
+                    s32 *tm = (s32 *)p;
+                    for (k = 0; k < nm; k++) {
+                        if (0.00041666668f * tm[k] > t) {
+                            k--;
+                            break;
+                        }
+                    }
+                    if (k == nm) {
+                        q1 = NULL;
+                        q0 = tm + nm - 1;
+                        t0 = 0.00041666668f * *q0;
+                        t1 = t0;
+                    } else if (k < 0) {
+                        q0 = NULL;
+                        q1 = tm;
+                        t1 = 0.00041666668f * *q1;
+                        t0 = t1;
+                    } else {
+                        q0 = &tm[k];
+                        q1 = q0 + 1;
+                        t0 = 0.00041666668f * *q0;
+                        t1 = 0.00041666668f * *q1;
+                    }
+                    flags2 = (q0 != NULL) | ((q1 != NULL) << 1);
+                    break;
+                }
+                case 2:
+                case 3: {
+                    MotKeyH *kh = (MotKeyH *)p;
+                    for (k = 0; k < nm; k++) {
+                        if (0.00041666668f * kh[k].time > t) {
+                            k--;
+                            break;
+                        }
+                    }
+                    if (k == nm) {
+                        g1 = NULL;
+                        g0 = kh + nm - 1;
+                        t0 = 0.00041666668f * g0->time;
+                        t1 = t0;
+                    } else if (k < 0) {
+                        g0 = NULL;
+                        g1 = kh;
+                        t1 = 0.00041666668f * g1->time;
+                        t0 = t1;
+                    } else {
+                        g0 = &kh[k];
+                        g1 = g0 + 1;
+                        t0 = 0.00041666668f * g0->time;
+                        t1 = 0.00041666668f * g1->time;
+                    }
+                    flags2 = (g0 != NULL) | ((g1 != NULL) << 1);
+                    break;
+                }
+                }
+                switch (rec->type) {
+                case 0:
+                    if (q0 != NULL) {
+                        f32 *src = (f32 *)((s32 *)p + nm) + k * nv * 3;
+                        u32 v;
+                        for (v = 0; v < nv; v++) {
+                            mv[0][v].x = src[0];
+                            mv[0][v].y = src[1];
+                            mv[0][v].z = src[2];
+                            src += 3;
+                        }
+                    }
+                    if (q1 != NULL) {
+                        f32 *src = (f32 *)((s32 *)p + nm) + (k + 1) * nv * 3;
+                        u32 v;
+                        for (v = 0; v < nv; v++) {
+                            mv[1][v].x = src[0];
+                            mv[1][v].y = src[1];
+                            mv[1][v].z = src[2];
+                            src += 3;
+                        }
+                    }
+                    break;
+                case 1:
+                    if (q0 != NULL) {
+                        s16 *src = (s16 *)((s32 *)p + nm) + k * nv * 3;
+                        u32 v;
+                        for (v = 0; v < nv; v++) {
+                            mv[0][v].x = 0.00024414062f * src[0];
+                            mv[0][v].y = 0.00024414062f * src[1];
+                            mv[0][v].z = 0.00024414062f * src[2];
+                            src += 3;
+                        }
+                    }
+                    if (q1 != NULL) {
+                        s16 *src = (s16 *)((s32 *)p + nm) + (k + 1) * nv * 3;
+                        u32 v;
+                        for (v = 0; v < nv; v++) {
+                            mv[1][v].x = 0.00024414062f * src[0];
+                            mv[1][v].y = 0.00024414062f * src[1];
+                            mv[1][v].z = 0.00024414062f * src[2];
+                            src += 3;
+                        }
+                    }
+                    break;
+                case 2:
+                case 3:
+                    if (g0 != NULL) {
+                        Mdl_DecodeVerts_0_0016B600(mv[0], nv, rec->type, g0, (u16 *)((s32)((MotKeyH *)p + nm) + g0->off), (void *)dbase);
+                    }
+                    if (g1 != NULL) {
+                        Mdl_DecodeVerts_0_0016B600(mv[1], nv, rec->type, g1, (u16 *)((s32)((MotKeyH *)p + nm) + g1->off), (void *)dbase);
+                    }
+                    break;
+                }
+                if (flags2 == 3) {
+                    f32 u = (t - t0) / (t1 - t0);
+                    f32 u2 = u * u;
+                    f32 u3 = u2 * u;
+                    f32 c0 = 1.0f + (2.0f * u3 - 3.0f * u2);
+                    f32 c1 = -2.0f * u3 + 3.0f * u2;
+                    f32 c2 = u + (u3 - 2.0f * u2);
+                    f32 c3 = u3 - u2;
+                    for (v = 0; v < nv; v++) {
+                        V3 *a = &mv[0][v];
+                        V3 *b = &mv[1][v];
+                        w[v + 1] = a->x * c0 + b->x * c1 + a->z * c2 + b->y * c3;
+                        w[0] -= w[v + 1];
+                    }
+                } else if (flags2 == 1) {
+                    for (v = 0; v < nv; v++) {
+                        w[v + 1] = mv[0][v].x;
+                        w[0] -= w[v + 1];
+                    }
+                } else if (flags2 == 2) {
+                    for (v = 0; v < nv; v++) {
+                        w[v + 1] = mv[1][v].x;
+                        w[0] -= w[v + 1];
+                    }
+                }
+                if (w[0] < 0.0f) {
+                    s = 1.0f + w[0];
+                    if (s < 0.0f) {
+                        s = 0.0f;
+                    }
+                    for (v = 0; v < nv; v++) {
+                        w[v + 1] *= s;
+                    }
+                    w[0] = fabsf(w[0]);
+                }
+                if (!(w[0] <= 1.0f)) {
+                    w[0] = 1.0f;
+                }
+            }
+        }
+        /* the events are Mdl_RunMotionEvents_0_001717A0's */
+        for (j = 0; j < rec->nevents; j++) {
+        }
+    }
 }

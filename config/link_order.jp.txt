@@ -335,7 +335,6 @@ src/game/effect/sfx_create.c
 src/game/effect/sfx_system.c
 src/game/data/texture_bss.c
 src/game/model/model_layer.c
-asm/text_00171BB0.s
 src/game/model/model_length.c
 src/game/math/matrix_compose.c
 src/game/gfx/gfx_end.c
