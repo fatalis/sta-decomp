@@ -114,6 +114,18 @@ Near-miss round (CodeWarrior unless marked gcc):
 - **Twin functions**: grep for a matched function with the same shape that differs only in its callee and copy it.
 - b38 also fixes an 8x-unrolled `*p++` copy loop that b52 bumps every 2 copies.
 
+## Inline asm policy
+
+Inline asm is allowed in game code for VU0 (COP2) code only, with three exceptions below. It must be a macro
+defined in a header (`include/` or `src/game/`); a `.c` file uses the macro and
+holds no asm itself. Each asm statement needs a VU0 instruction, with only the
+few helper instructions of `tools/check_inline_asm.py` beside it. The three
+exceptions are an `lq`/`sq` quadword copy in `include/game/vu0.h`, `ExitHandler()`
+(`sync; ei`) in `include/game/interrupt.h` and the DMA wait (`sync`, `bc0f` loop) in
+`include/game/dma.h`; a wait with a label goes in a `static inline`. `sqrt.s`,
+`rsqrt.s` and any other `sync`, `ei` or `bc0f` are still refused. `tools/compile_c.sh` runs the
+check on every game unit; `wip/` files are not checked.
+
 ## Floats, sqrt, switches, inline asm
 
 - `c1 0x...4` / `c1 0x...84` in the disassembly is a misdecoded `sqrt.s`. Declare `f32 sqrtf(f32);` (no math.h) and call it: it inlines to `sqrt.s` (with `mula.s/madd.s` when fed `x*x + z*z`). The result is dropped if unused, but a call feeding it stays (dot-product calls with no visible use, Combat_CalcHitAngle_0_00133D00). Fx_RandomInSphere_0_00163A10 matches when `sqrtf` takes the squared length saved by the rejection-sampling loop.
@@ -124,7 +136,7 @@ Near-miss round (CodeWarrior unless marked gcc):
 - Constants a target keeps in registers after storing them to a local struct: use the literal again in later math instead of reading the struct back (DbChar_DrawRing_0_00196070). `3.141592f` = 0x40490FD8, `3.1415925f` = 0x40490FDA.
 - Two float variables sharing one register in the target: reuse one variable (`dy = ang + f;`).
 - Switch jump tables (`jtbl_` in the asm): `batch.py` links the table and compares it. A table spanning 0..N-1 needs every missing case written as an empty `case X: break;`, or MWCC emits a compare chain (Player_SpawnStepSfx_0_001BE510). Fallthrough state machines need an explicit `case N:` label for every state (SndBank_LoadStep_1_0012ED60).
-- Inline asm works: GCC-style `asm("..." : outs : ins)` and MW-style `asm { sync; L: nop; bc0f L; nop }` (labels are function-scoped, unique per site). VU0 `lqc2/vmul/sqc2` in a `static inline` must be non-volatile with no `"memory"` clobber, or scheduling and saved regs change (Map_RaycastSegment_0_00145A80).
+- Inline asm works (game code: only under the policy above): GCC-style `asm("..." : outs : ins)` and MW-style `asm { sync; L: nop; bc0f L; nop }` (labels are function-scoped, unique per site). VU0 `lqc2/vmul/sqc2` in a `static inline` must be non-volatile with no `"memory"` clobber, or scheduling and saved regs change (Map_RaycastSegment_0_00145A80).
 - Fields loaded in strict source order against normal scheduling = a `volatile` struct pointer parameter (MapCmd_FadeLight_0_0017C6F0). u8 params reloaded from their home slot (`lbu` from sp): `*(volatile u8 *)&param`.
 - Linear search with lazily reloaded key and a `bne` + `b found` shape = `static inline` helper taking `(s32 *it, K *k)`; declare the iterator in the caller (MapCmd_FadeLight_0_0017C6F0).
 - 4-byte stack struct copied with `lw/sw`: copy the union's `u32` member; whole-union copy gives `lwc1/swc1`. 12-byte `ld`+`lwc1` copy: 8-aligned struct, whole-struct assignment (Game_InitSaveIcon_1_00128D10). Whole-struct copy from a global materializes both addresses (`lq 0(a1)/sq 0(a0)`); member copy folds the address.
@@ -219,7 +231,7 @@ matched files, so they are not the game's compiler. Padding differences are fixe
 - **Struct-array indexing stops address-sum CSE** (`m[idx].x130`); `off + m` vs `m + off` does not. `(Mtx *)((s32)na + off + 0x100)` also stops reuse of `na + off`.
 - **Array/global used as `s32` pins its address in an s-reg**; declaring the callee param as a pointer gets `lui/addiu` at each use.
 - **Force a reload without volatile**: read through a pointer local (`s32 *z = &D[k]; (f32)*z` twice). Angle-wrap that reloads x: use a different lvalue (or `*(volatile f32 *)&x`) inside the `< 0` ternary.
-- **`rsqrt.s`**: inline asm helper `rsqrt.s %0, %1, %2`. 0x3EFAE147 is 0.48999998f (0.7f*0.7f).
+- **`rsqrt.s`**: the CodeWarrior intrinsic `f32 __rsqrt(f32 n, f32 d);` (n / sqrt(d); Mdl_DrawWithOverlay_0_0016C350). 0x3EFAE147 is 0.48999998f (0.7f*0.7f).
 - **12/20-byte local initialised from rodata (`ld`/`lq` + `lwc1`)**: struct copy from an extern with `aligned(8/16)` after the typedef name; a literal initializer goes to .data, which batch.py discards.
 - **FOURCC built from `&D[1..3]` in s-regs with `D[0]` via `lui; lb`** means a string literal; batch.py can't link literals (see wip/ItemObj_BindCaps_1_001ADD30.c).
 - **Relocation against a symbol at address 0** not in the ELF: `(u32)(D_4A0 - 0x4A0)` gives the same bytes (Gfx_UploadVu1Program_0_00155460).
@@ -314,7 +326,8 @@ MWCC:
 - **`%` operands loaded first but stored last**: write the modulo statement first. `D.a = D.a + D.b` loads in source order; `+=` loads the right-hand side first.
 - **Frame layout**: spilled named locals get 4-byte slots in a 16-byte area at the top of the frame with the param homes; copy-propagated and loop-invariant temps get 16-aligned slots below. An unexplained 16-byte slot means the original variable was a temp; making it an inline parameter makes it one.
 - **A switch range check using `addi` (not `addiu`)**: the unit was built with mwccps2 3.0b38. Write a plain `switch (x)` with the real case values and add `src/game/func_X.c -O4,p mwcc=mwcps2-3.0b38-030307` to config/game_cflags.txt (try it with `MWCC=mwcps2-3.0b38-030307 tools/match.py diff ...`). b38 is not the default because it reverses some 4-float struct copies (Combat_CalcDamage_1_00132DB0, MapCmd_TranslateNode_0_0017D810, MapCmd_TranslateNodeRel_0_0017D960).
-- **`sync; ei` and inlined VU0 `lqc2/vmula*/sqc2`**: asm-only, skip (Movie_DisplayHandler_0_001E8CB0, Mdl_Animate_2_00171BB0; see issue #2).
+- **`sync; nop...; bc0f`**: a labelled asm wait in a `static inline` (game/dma.h), not a block pasted per site; that also fixes the constants and dead updates around it (Dma_SprCopy_1_001789E0).
+- **`sync; ei`**: `ExitHandler()` of `game/interrupt.h` (Movie_DisplayHandler_0_001E8CB0). Inlined VU0 `lqc2/vmula*/sqc2` (Mdl_Animate_2_00171BB0) may use header macros (see the policy above).
 
 ee-gcc 2.96:
 - **Struct address rebuilt in every case** (`%hi` kept in an s-reg, `addiu rX,sHI,%lo` per use): use `D_X.field` or `#define t (&D_X)`; a `T *t = &D_X` local pins the full address.

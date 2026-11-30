@@ -93,8 +93,8 @@ cannot produce the report.
 <!-- progress:start -->
 | | code | functions | units complete |
 | --- | ---: | ---: | ---: |
-| overall | 98.04% | 3043 / 3091 | 15 / 758 |
-| game | 97.64% | 2176 / 2224 | 0 / 569 |
+| overall | 98.62% | 3085 / 3090 | 15 / 746 |
+| game | 98.34% | 2218 / 2223 | 0 / 557 |
 | sce | 100.00% | 867 / 867 | 15 / 189 |
 <!-- progress:end -->
 
@@ -171,7 +171,7 @@ config/    splat yaml, symbol_addrs.txt (+ .carve.txt, generated),
 include/   macro.inc (splat asm macros for the period assembler)
 src/       C sources as they are decompiled (src/sce/ for SDK libraries)
 tools/     setup, extraction, split, build generation and check scripts
-wip/       near-misses and inline-asm matches, kept out of the build
+wip/       near-misses, kept out of the build
 docs/      roadmap and notes
 asm/  baserom/  build/  tools/cc/  .venv/    generated or local, gitignored
 ```

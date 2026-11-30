@@ -1,5 +1,5 @@
 #include "common.h"
-#include "include_asm.h"
+#include "game/interrupt.h"
 #include "game/data.h"
 #include "game/core.h"
 #include "game/sound.h"
@@ -400,8 +400,102 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
     return 1;
 }
 
-/* text_001E8C50 */
-INCLUDE_ASM(Movie_VblankHandler_0_001E8C50);
+typedef struct { s32 status; u8 pad[0x3C]; u8 v0[0x1AB00]; u8 v1[0x1AB00]; } VoTag;
+/* the decoded-frame ring: D_004BDEC0 and D_004BDED0 */
+typedef struct { u8 *data; VoTag *tag; volatile s32 write; volatile s32 count; s32 size; } VoBuf;
+#define D_004BDEC0 D_004BDEC0__as_Movie_DisplayHandler_0_001E8CB0
+#define gMovieSbss_002023FC gMovieSbss_002023FC__as_Movie_DisplayHandler_0_001E8CB0
+#define gMovieBss_004BE080 gMovieBss_004BE080__as_Movie_DisplayHandler_0_001E8CB0
+#define sceGsSyncPath sceGsSyncPath__as_Movie_DisplayHandler_0_001E8CB0
+extern VoBuf D_004BDEC0;
+extern volatile s32 gMovieSbss_002023FC;
+extern Env gMovieBss_004BE080;
+s32 sceGsSyncPath(s32, s32);
+
+/* Movie_VblankHandler_0_001E8C50 */
+s32 Movie_VblankHandler_0_001E8C50(void) {
+    if (gMovieSbss_002023EC) {
+        if (gMovieSbss_002023F4) {
+            if (D_004BDEC0.count > 0) {
+                D_004BDEC0.count--;
+            }
+            gMovieSbss_002023F4 = 0;
+        }
+    }
+    ExitHandler();
+    return 0;
+}
+
+/* Movie_DisplayHandler_0_001E8CB0 */
+static inline void setreg_Movie_DisplayHandler_0_001E8CB0(Q_Movie_BuildUploadPacket_0_001E9020 *p, u64 v, s32 r) {
+    p->w[0] = v & 0xFFFFFFFF;
+    p->w[1] = v >> 32;
+    p->w[2] = r;
+    p->w[3] = 0;
+}
+
+static inline u64 rgba_Movie_DisplayHandler_0_001E8CB0(u8 r, u8 g, u8 b, u8 a) {
+    return (u64)r | ((u64)g << 8) | ((u64)b << 16) | ((u64)a << 24);
+}
+
+static inline u64 color_Movie_DisplayHandler_0_001E8CB0(void) {
+    return rgba_Movie_DisplayHandler_0_001E8CB0(gMovieBss_004BD310[0], D_004BD311[0], D_004BD312[0], D_004BD313[0]);
+}
+
+static inline u8 VoBuf_IsEmpty(VoBuf *b) { return b->count == 0; }
+
+static inline VoTag *VoBuf_GetTag(VoBuf *b) {
+    VoTag *t;
+    VoTag **pt = &t;    /* unused: gives the frame retail's extra slot */
+    if (VoBuf_IsEmpty(b)) return 0;
+    return b->tag + (b->write - b->count + b->size) % b->size;
+}
+
+static inline void VoTag_StartDma(u8 *p) {
+    *(volatile u32 *)0x1000A030 = (u32)p & 0x0FFFFFFF;
+    *(volatile u32 *)0x1000A020 = 0;
+    *(volatile u32 *)0x1000A000 = 0x105;
+}
+
+s32 Movie_DisplayHandler_0_001E8CB0(void) {
+    VoTag *t;
+    s32 i;
+    gMovieSbss_002023F8 = (*(volatile u64 *)0x12001000 >> 13) & 1;
+    for (i = 0; i < 5; i++) {
+        if (gMovieParamsBss_004BD31C[i][0]) setreg_Movie_DisplayHandler_0_001E8CB0(gMovieParamsBss_004BD31C[i][0], color_Movie_DisplayHandler_0_001E8CB0(), 1);
+        if (gMovieParamsBss_004BD31C[i][1]) setreg_Movie_DisplayHandler_0_001E8CB0(gMovieParamsBss_004BD31C[i][1], color_Movie_DisplayHandler_0_001E8CB0(), 1);
+    }
+    if (gMovieSbss_002023EC) {
+        gMovieSbss_002023F0++;
+        gMovieSbss_002023FC = sceGsSyncPath(1, 0);
+        if (gMovieSbss_002023FC == 0) {
+            t = VoBuf_GetTag(&D_004BDEC0);
+            if (t == 0) {
+                gMovieSbss_00202400++;
+                ExitHandler();
+                return 0;
+            }
+            if (gMovieSbss_002023F8 == 0 && t->status == 2) {
+                gMovieBss_004BE080.dispfb.FBP = gMovieBss_004BE080.f2C;
+                sceGsPutDispEnv(&gMovieBss_004BE080);
+                VoTag_StartDma(t->v0);
+                t->status = 1;
+            } else if (gMovieSbss_002023F8 != 0 && t->status == 1) {
+                gMovieBss_004BE080.dispfb.FBP = gMovieBss_004BE080.f28;
+                sceGsPutDispEnv(&gMovieBss_004BE080);
+                VoTag_StartDma(t->v1);
+                t->status = 0;
+                gMovieSbss_002023F4 = 1;
+            }
+        }
+    }
+    ExitHandler();
+    return 0;
+}
+#undef D_004BDEC0
+#undef gMovieSbss_002023FC
+#undef gMovieBss_004BE080
+#undef sceGsSyncPath
 
 /* Movie_BuildUploadPacket_0_001E9020 */
 Q_Movie_BuildUploadPacket_0_001E9020 *Movie_BuildUploadPacket_0_001E9020(Q_Movie_BuildUploadPacket_0_001E9020 *p, R *r, s32 i, s32 j) {

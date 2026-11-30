@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/interrupt.h"
 
 #ifndef NONMATCHING
 extern s32 gTimerInitSdata_00201CC0;
@@ -7,9 +8,15 @@ extern s32 gTimerInitSdata_00201CC0;
 static s32 gTimerInitSdata_00201CC0 = -1;
 #endif
 extern volatile s32 gTimerTicksSbss_00202020, gTimerInitSbss_0020201C, gTimerInitSbss_00202024;
-void Timer_IntrHandler_2_001787C0(void);
 s32 AddIntcHandler(s32 cause, void (*f)(void), s32 next);
 void EnableIntc(s32 cause);
+
+void Timer_IntrHandler_2_001787C0(void)
+{
+    gTimerTicksSbss_00202020++;
+    *(volatile s32 *)0x10000010 |= 0x400;
+    ExitHandler();
+}
 
 void Timer_Init_3_001787F0(void)
 {

@@ -2223,4 +2223,3 @@
 001ED9A0 Ending_Update 0
 001EDAD0 Ending_Draw 0
 001EDCC0 Ending_HandleEvent 0
-001EDE60 Game_EndPad 0

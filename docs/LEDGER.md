@@ -194,7 +194,8 @@ Game functions are matched smallest first.
 
 - Vu0_CopyQword_3_001DC328, Vu0_CopyQwordB_3_001DC338 (lq/sq through $a2), Vu0_LoadVf12Vf13_2_001DC388 (lqc2
   only): VU0 helper module; the code is libvu0's inline asm (sceVu0CopyVector
-  shape). Deferred until it is settled which SDK macros are allowed.
+  shape). Matched with the macros of include/game/vu0.h (docs/MATCHING.md,
+  "Inline asm policy").
 - MapSe_GetState_0_001E1D20 (ee-gcc): retail loads a >8-byte global as `lui $at` (gas
   macro expansion); gcc 2.96 emits explicit %hi/%lo through $v1 for arrays
   and structs, and $gp for scalars. Unknown declaration.
@@ -202,7 +203,8 @@ Game functions are matched smallest first.
   form tried gives `c.eq.s $f0,$f12`.
 - VU0 distance helpers Vec_DistSqXZ_2_0015DEB0, Vec_DistXZ_2_0015DEE0, Vec_DistSq_3_0015DF20,
   Vec_DistB_3_0015DF50, Vec_Distance_3_00146940 (lqc2/vsub/vmul/vsqrt) and Timer_IntrHandler_2_001787C0
-  (`sync`, `ei`): need SDK macros/headers in game code; deferred.
+  (`sync`, `ei`): matched with the macros of game/vu0.h and ExitHandler() of
+  game/interrupt.h.
 - FxTable_GetEntry_0_0014D8A0, GsPkt_AddRegData_1_001541F0, GsPkt_SetReg_3_001543E0, Gfx_EndScene_0_001741D0: a local written directly, then read back
   through `addiu $r, $sp, X` + load; every local/union/cast/volatile form
   folds the address into the load.

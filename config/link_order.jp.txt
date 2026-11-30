@@ -240,7 +240,6 @@ src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
 src/game/map/map_raycast_segment.c
-asm/text_00145A80.s
 src/game/map/map_capsule.c
 src/game/math/vector_reflect.c
 src/game/entity/actor_yaw.c
@@ -249,7 +248,6 @@ src/game/math/angle.c
 src/game/math/vector_pitch.c
 src/game/entity/actor_bone.c
 src/game/entity/vec_distance.c
-asm/text_00146940.s
 src/game/entity/projectile_spawn.c
 src/game/math/angle_b.c
 src/game/math/cos_table.c
@@ -307,10 +305,6 @@ src/game/gfx/glow_add.c
 src/game/data/point_light_bss.c
 src/game/gfx/glow_init.c
 src/game/math/vec_dist_sq_xz.c
-src/game/math/vec_dist_xz.c
-src/game/math/vec_dist_sq.c
-src/game/math/vec_dist_b.c
-asm/text_0015DEB0.s
 src/game/math/lerpf.c
 src/game/math/quat_slerp.c
 src/game/math/quat.c
@@ -353,7 +347,6 @@ src/game/effect/sfx_system.c
 src/game/model/model_layer.c
 src/game/model/mdl_clip_frustum.c
 src/game/model/mdl_draw_with_overlay.c
-asm/text_0016C350.s
 src/game/model/mdl_draw_meshes.c
 src/game/model/model_draw.c
 src/game/model/mdl_emit_strip_d.c
@@ -363,7 +356,6 @@ src/game/gfx/tex_load_animated.c
 src/game/gfx/texture_find.c
 src/game/model/model_load.c
 src/game/model/mtx_max_axis_scale.c
-asm/text_00171550.s
 src/game/model/model_animate.c
 asm/text_00171BB0.s
 src/game/model/model_length.c
@@ -379,11 +371,9 @@ asm/text_00176FB0.s
 src/game/gfx/texture_hash.c
 src/game/gfx/vram_init.c
 src/game/core/timer_ticks.c
-asm/text_001787C0.s
 src/game/core/timer_init.c
 src/game/gfx/display.c
 src/game/gfx/vram_clear.c
-asm/text_001789E0.s
 src/game/core/dma.c
 src/game/core/lz_stream.c
 src/game/data/texture_bss.c
@@ -643,7 +633,7 @@ src/game/data/bgm_bss_004BA0E0.c
 src/game/sound/se_update_status.c
 src/game/sound/se.c
 src/game/sound/se_dma.c
-asm/text_001DC328.s
+src/game/ee/vu0.c
 src/game/ui/credits.c
 src/game/data/shop_menu_rodata.c
 src/game/ui/shop_menu.c
@@ -753,11 +743,9 @@ src/game/data/save_system_update_rodata.c
 src/game/core/movie_file.c
 src/game/data/movie_rodata.c
 src/game/core/movie.c
-asm/text_001E8C50.s
 src/game/core/movie_params.c
 src/game/core/map_sheet.c
 src/game/ui/ending_draw.c
-asm/text_001EDE60.s
 src/game/data/movie_rodata2.c
 src/game/data/movie_bss.c
 src/game/data/sdata.c

@@ -470,7 +470,10 @@ def main():
                     emit(addr + off + n, c_type, uname)
             cursor = addr + size
         cross()
-        gap(end)
+        # the zero fill after the last game function is .data's alignment
+        # (config/sta.jp.ld.in: ALIGN(0x80)), not a unit
+        if not (sec == ".text" and is_pad(sec, cursor, end, 0x80)):
+            gap(end)
         yaml_lines += segs + FIXED.get(sec, [])
         seqs.append(seq)
     for u, v in placed.items():
