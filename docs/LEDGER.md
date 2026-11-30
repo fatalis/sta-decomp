@@ -307,3 +307,7 @@ Game functions are matched smallest first.
 
 - Credits_BindCallbacks_1_001E4080 matches all 19 words with the color-key field
   typed as an entry-relative pointer and strict aliasing enabled for this unit.
+
+- Enemy_UpdateTimers_0_0013D8A0 matches all 93 words with the one-argument
+  idle-motion call. A guarded copy of the damage keeps the retail registers
+  for both the HP subtraction and the following damage store.

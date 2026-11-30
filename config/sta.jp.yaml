@@ -271,7 +271,7 @@ segments:
       - [0x03D500, c, game/core/random]
       - [0x03D540, c, game/core/game_flag]
       - [0x03D680, c, game/enemy/enemy_global]
-      - [0x03D8A0, asm, text_0013D8A0]
+      - [0x03D8A0, c, game/enemy/enemy_update_timers]
       - [0x03DA20, c, game/enemy/enemy]
       - [0x03EC80, c, game/enemy/enemy_flag]
       - [0x03ED20, c, game/enemy/enemy_state]

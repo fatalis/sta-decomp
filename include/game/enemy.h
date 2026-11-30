@@ -79,6 +79,7 @@ void Enemy_Set5B4b1_1_0013E670(Actor *, s32);
 void Enemy_Set5B4b2_1_0013E640(Actor *o, int v);
 void Enemy_Set5B5b7_1_0013E950(Actor *o, int v);
 void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v);
+s32 Enemy_StartIdleMotion_1_0013C740(Actor *o);
 void Enemy_SyncPosition_0_0013E370(Actor *o);
 void Enemy_UpdateBlend5CC_0_0013DA20(Actor *a, f32 d);
 void Enemy_UpdateDeath_0_0013DB80(Actor *a, f32 dt);

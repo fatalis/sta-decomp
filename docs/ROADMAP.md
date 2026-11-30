@@ -19,7 +19,7 @@
       and the committed summary in `docs/progress/` (`tools/progress.py --write`)
 - [x] The libraries: all 867 functions match, from C or hand-written asm in
       `src/sce/`
-- [x] The game: 2,220 of 2,223 functions match; data 99.99%. Open: the two in
+- [x] The game: 2,221 of 2,223 functions match; data 99.99%. Open: the one in
       `wip/` (plus Mdl_Animate, which is still asm)
 - [x] One build, matching; the image also links shifted (`ninja shift`)
 - [ ] Reading like source (next section)

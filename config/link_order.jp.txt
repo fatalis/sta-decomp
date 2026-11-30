@@ -221,7 +221,6 @@ src/game/core/random.c
 src/game/core/game_flag.c
 src/game/enemy/enemy_global.c
 src/game/enemy/enemy_update_timers.c
-asm/text_0013D8A0.s
 src/game/enemy/enemy.c
 src/game/enemy/enemy_flag.c
 src/game/enemy/enemy_state.c

@@ -9,5 +9,4 @@ register and scheduling differences.)
 
 | Function | What still differs |
 |---|---|
-| Enemy_UpdateTimers_0_0013D8A0 | 3 of 93 words: else branch schedules `negu` before the `andi`/`sw` of `*q`; retail needs c as one node across both branches, and a two-argument call that gives every retail register (6 words) breaks the order (see file) |
 | Vram_AllocBlock_1_00176FB0 | built 237 vs 241; retail copies the raw param to s1 in the first `bne` delay slot and keeps a0 free until then; temps and two un-CSE'd recomputations differ (see file) |
