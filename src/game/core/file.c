@@ -13,7 +13,7 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u16 flags; s16 x12; s32 fd; s32
 typedef struct { u8 c[4]; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; } E;
 typedef struct { s32 a, b, n, c; E e[1]; } T;
 typedef struct { s32 x0; volatile s32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_Arc_Mount_2_0015AD00;
-extern u8 gFileBss_002F20C0[];
+extern u8 gFileBss_002F20C0[0x18010];
 extern s32 D_002F20C8[];
 extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

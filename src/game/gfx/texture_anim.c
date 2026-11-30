@@ -145,8 +145,6 @@ void TexAnim_InitTables_0_001746A0(void) {
 }
 
 /* TexAnim_DrawFrame_0_00174980 */
-static inline f32 u2f(u32 x) { return x; }
-#define WRAP(x) (((3.1415927f + (x)) - 6.2831855f * (f32)(s32)(0.15915494f * (3.1415927f + (x))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 void TexAnim_DrawFrame_0_00174980(T_TexAnim_DrawFrame_0_00174980 *t, s32 flag, M *m, P *p) {
     Buf b;

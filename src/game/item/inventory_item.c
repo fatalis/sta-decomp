@@ -11,9 +11,7 @@ typedef struct { u8 b0, b1, b2, b3; } F;
 typedef struct { char pad[0xA0]; F f[0x400]; } T_Inventory_HasItem_0_001CBC20;
 typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x14]; u16 x20; u8 pad2[0x1A]; u8 x3C; u8 pad3[2]; u8 x3F; u8 pad4[0x50]; } E_Inventory_Give_0_001CBCD0;
 typedef struct { u8 pad0[0xA0]; Color col[1]; } V;
-typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_CanCarry_0_001CBE40;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_CanCarry_0_001CBE40;
-typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_ChangeCount_1_001CBED0;
 typedef struct { s8 pad[0xC]; u16 xC; s8 padE[0xA0 - 0xE]; BE e[1]; } B_Inventory_ChangeCount_1_001CBED0;
 typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag_0_001CC060;
 typedef struct { char pad[0xA0]; E_Inventory_GetFlag_0_001CC060 e[0x400]; } T_Inventory_GetFlag_0_001CC060;
@@ -125,7 +123,7 @@ static inline s32 get(s16 i) {
     return !(t < 0) && t < 100;
 }
 s32 Inventory_CanCarry_0_001CBE40(s16 i) {
-    A_Inventory_CanCarry_0_001CBE40 *a = Item_GetTable_1_001AFC90();
+    Rec90a *a = Item_GetTable_1_001AFC90();
     if (i < 0 || i >= 0x400) return 0;
     return get(i);
 }
@@ -133,7 +131,7 @@ s32 Inventory_CanCarry_0_001CBE40(s16 i) {
 /* Inventory_ChangeCount_1_001CBED0 */
 
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
-    B_Inventory_ChangeCount_1_001CBED0 *b; A_Inventory_ChangeCount_1_001CBED0 *a; s16 i;
+    B_Inventory_ChangeCount_1_001CBED0 *b; Rec90a *a; s16 i;
     b = PlayerData_Get_2_001C9BA0(); a = Item_GetTable_1_001AFC90(); i = idx;
     if (i < 0 || i >= 0x400) return;
     Save_SetItemBit_1_001A9B90(idx);

@@ -2,6 +2,7 @@
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "common.h"
 
 
 
@@ -15,9 +16,6 @@ typedef struct {
 } PositionState;
 
 
-static inline f32 unsignedToFloat(u32 value) {
-    return value;
-}
 
 static inline MapSpawn *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
     return header ? &header->table->spawns[index] : NULL;
@@ -30,8 +28,8 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     if (!actor->flags5A1.f.b3) {
         MapSpawn *entry = getScreenSizeEntry((ScreenSizeHeader *)actor->unk4A8, actor->unk4AC);
         if (entry) {
-            width = unsignedToFloat(entry->width);
-            height = unsignedToFloat(entry->height);
+            width = u2f(entry->width);
+            height = u2f(entry->height);
         }
     }
     if (outWidth) {

@@ -9,10 +9,6 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 typedef struct {
-    u64 a, b;
-    f32 x, y;
-} S_LoadMenu_DrawSlotInfo_2_00192110;
-typedef struct {
     Vec v0;
     Vec v10;
     u8 pad20[8];
@@ -21,56 +17,12 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A_LoadMenu_DrawSlotInfo_2_00192110;
 typedef struct {
-    s16 x0, x2, x4, x6;
-    u16 x8;
-    u8 xA, xB;
-    u8 padC[2];
-    u8 xE, xF;
-} E_LoadMenu_DrawSlotInfo_2_00192110;
-typedef struct {
     u8 pad[0x50];
-    E_LoadMenu_DrawSlotInfo_2_00192110 e[10];
+    Rec10d e[10];
 } Row;
-typedef struct {
-    u8 pad0[0xC];
-    s32 xC;
-    s32 arr[8];
-} B;
 typedef struct { u8 pad[0x2C]; f32 x2C; f32 x30; u8 pad34[8]; u8 c[4]; } Ent_LoadMenu_LerpLayout_0_00192580;
 typedef struct { u32 n; Ent_LoadMenu_LerpLayout_0_00192580 *tbl; } Tbl;
 typedef struct { s32 x0; Tbl *t; } Res;
-typedef struct { s32 x0; s32 x4; } A_LoadMenu_HandleEvent_0_00192900;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} O_LoadMenu_SelectSlot_0_001929C0;
-typedef struct {
-    s32 a[4];
-    s32 arr[8];
-} Buf;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} O_LoadMenu_CheckCard_1_00192E90;
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} O_LoadMenu_ConfirmLoad_0_00192F70;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -79,9 +31,6 @@ typedef struct {
     u8 xA;
 } O_LoadMenu_Load_0_00193070;
 typedef struct { s16 v[8]; } P_LoadMenu_Load_0_00193070;
-typedef struct { s32 x0; u32 flags; u8 b8; char p9; u8 bA; char pB[3]; u8 bE; } Obj_LoadMenu_Back_0_00193780;
-typedef struct { s32 x0; u32 flags; char p8[2]; u8 bA; char pB[3]; u8 bE; } Obj_LoadMenu_Retry_0_001937E0;
-typedef struct { s32 x0; s32 x4; u8 x8; } Obj_LoadMenu_DrawFrame_0_00193880;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -89,7 +38,6 @@ typedef struct {
     u8 xA;
     u8 xB;
 } Obj1939B0;
-typedef struct { f32 m[4]; f32 x; f32 y; } S_LoadMenu_DrawSlot_1_00193AF0;
 typedef struct {
     f32 v0[4];
     f32 v10[4];
@@ -99,96 +47,61 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A_LoadMenu_DrawSlot_1_00193AF0;
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[8];
-    f32 v10[4];
-    f32 v20[4];
-} E_LoadMenu_DrawSlot_1_00193AF0;
-typedef struct {
     u8 pad0[0xAC];
-    E_LoadMenu_DrawSlot_1_00193AF0 *xAC;
+    Rec30f *xAC;
 } P_LoadMenu_DrawSlot_1_00193AF0;
 typedef struct {
-    Flags8 f;
-    u8 pad[3];
-} Ent_LoadMenu_DrawSlot_1_00193AF0;
-typedef struct {
     s32 idx;
     u8 pad4[0x14];
-    Ent_LoadMenu_DrawSlot_1_00193AF0 e[1];
+    Rec4b e[1];
 } Menu;
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 xB;
-    u8 padC[2];
-    u8 xE;
-} Obj193E80;
-typedef struct {
-    Flags8 f;
-    u8 pad[3];
-} Ent193E80;
-typedef struct {
     s32 idx;
     u8 pad4[0x14];
-    Ent193E80 e[1];
+    Rec4b e[1];
 } Menu193E80;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } Obj_LoadMenu_SelectSlotB_0_00194150;
-extern S_LoadMenu_DrawSlotInfo_2_00192110 gLoadMenuData_001F2DA0;
+extern Rec18a gLoadMenuData_001F2DA0;
 extern Row D_004A0900[];
-extern s8 gLoadMenuRodata_001FD128[];
-extern s8 gLoadMenuRodata_001FD138[];
-extern s8 gLoadMenuRodata_001FD148[];
+extern const s8 gLoadMenuRodata_001FD128[0x10] __attribute__((aligned(8)));
+extern const s8 gLoadMenuRodata_001FD138[0x10] __attribute__((aligned(8)));
+extern const s8 gLoadMenuRodata_001FD148[0x10] __attribute__((aligned(8)));
 extern s8 gLoadMenuRodata_001FD158[];
-extern s8 gLoadMenuRodata_001FD170[];
+extern const s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8)));
 extern s8 gLoadMenuRodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-extern s32 gLoadMenuBss_004A119C[];
-extern s32 gLoadMenuBss_004A1198[];
 extern u8 gLoadMenuBss_004A1194[];
 f32 gLoadMenuBss_004A1190[0x4];
-extern f32 gLoadMenuBss_004A118C[];
-extern s32 gLoadMenuBss_004A1188[];
-extern s32 gLoadMenuBss_004A1184[];
 s32 gLoadMenuBss_004A1180[0x4];
 s32 gLoadMenuBss_004A1150[0xc];
 Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)];
-extern f32 gLoadMenuBss_004A113C[];
-extern f32 gLoadMenuBss_004A1138[];
 s32 gLoadMenuBss_004A1130[0x4];
-extern s32 gLoadMenuBss_004A112C[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1124[];
 s32 gLoadMenuBss_004A1120[0x4];
 
 s32 D_004A10F0[0xc];
-typedef struct { unsigned char : 1; unsigned char f : 1; char pad[15]; } View_load_menu;
 extern u8 gLoadMenuBss_004A1194[];
 extern s32 gLoadMenuBss_004A1180[];
-typedef union { f32 raw[0x8]; S_LoadMenu_DrawSlot_1_00193AF0 v; } U_gLoadMenuData_001F2DE0;
+typedef union { f32 raw[0x8]; Float6 v; } U_gLoadMenuData_001F2DE0;
 extern U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0;
 extern s32 gLoadMenuBss_004A1124[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1130[];
 extern f32 gLoadMenuBss_004A1190[];
 void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32 unused, u32 kind, s32 idx);
-void LoadMenu_HandleEvent_0_00192900(A_LoadMenu_HandleEvent_0_00192900 *a);
-void LoadMenu_SelectSlot_0_001929C0(O_LoadMenu_SelectSlot_0_001929C0 *o);
-void LoadMenu_CheckCard_1_00192E90(O_LoadMenu_CheckCard_1_00192E90 *o, s32 a1);
-void LoadMenu_ConfirmLoad_0_00192F70(O_LoadMenu_ConfirmLoad_0_00192F70 *o);
+void LoadMenu_HandleEvent_0_00192900(Word2 *a);
+void LoadMenu_SelectSlot_0_001929C0(Rec10e *o);
+void LoadMenu_CheckCard_1_00192E90(Rec10e *o, s32 a1);
+void LoadMenu_ConfirmLoad_0_00192F70(Rec10e *o);
 void LoadMenu_Load_0_00193070(O_LoadMenu_Load_0_00193070 *o);
-void LoadMenu_Back_0_00193780(Obj_LoadMenu_Back_0_00193780 *o);
-void LoadMenu_Retry_0_001937E0(Obj_LoadMenu_Retry_0_001937E0 *o);
-void LoadMenu_DrawFrame_0_00193880(Obj_LoadMenu_DrawFrame_0_00193880 *o);
+void LoadMenu_Back_0_00193780(Rec10f *o);
+void LoadMenu_Retry_0_001937E0(Rec10g *o);
+void LoadMenu_DrawFrame_0_00193880(Recca *o);
 void LoadMenu_Open_0_001939B0(Obj1939B0 *o);
 void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u32 kind);
-void LoadMenu_SelectDevice_0_00193E80(Obj193E80 *o);
-void LoadMenu_SelectSlotB_0_00194150(Obj_LoadMenu_SelectSlotB_0_00194150 *o);
+void LoadMenu_SelectDevice_0_00193E80(Rec10h *o);
+void LoadMenu_SelectSlotB_0_00194150(Rec10i *o);
 void LoadMenu_Format_0_001942E0(s8 *arg0);
 void LoadMenu_WaitCard_0_00194440(s8 *arg0);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, UiColor*, void *, u32);
@@ -220,9 +133,9 @@ s32 SaveSys_StartFormat_0_001E6410(s32);
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32 unused, u32 kind, s32 idx) {
-    S_LoadMenu_DrawSlotInfo_2_00192110 s;
+    Rec18a s;
     UiColor col;
-    E_LoadMenu_DrawSlotInfo_2_00192110 *e;
+    Rec10d *e;
     s32 c;
     s32 f;
 
@@ -231,7 +144,7 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32
     c = ((s8 *)Save_GetSlotInfo_0_00188FF0(0))[idx];
     {
         s8 buf[0x100] = {0};
-        B b = {0};
+        Rec30e b = {0};
 
         SaveSys_GetSlotCount_0_001E5E80(&b);
         col.x0 = 0x80808080;
@@ -302,7 +215,6 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32
 }
 
 /* LoadMenu_LerpLayout_0_00192580 */
-static inline f32 u2f(u32 x) { return x; }
 
 void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     s32 i;
@@ -333,7 +245,7 @@ void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t) {
 }
 
 /* LoadMenu_HandleEvent_0_00192900 */
-void LoadMenu_HandleEvent_0_00192900(A_LoadMenu_HandleEvent_0_00192900 *a) {
+void LoadMenu_HandleEvent_0_00192900(Word2 *a) {
 
     switch (a->x0) {
     case 25:
@@ -354,8 +266,8 @@ void LoadMenu_HandleEvent_0_00192900(A_LoadMenu_HandleEvent_0_00192900 *a) {
 
 /* LoadMenu_SelectSlot_0_001929C0 */
 
-void LoadMenu_SelectSlot_0_001929C0(O_LoadMenu_SelectSlot_0_001929C0 *o) {
-    Buf buf = {0};
+void LoadMenu_SelectSlot_0_001929C0(Rec10e *o) {
+    Word12B buf = {0};
     s32 fl;
     s32 c;
     s32 k;
@@ -440,7 +352,7 @@ void LoadMenu_SelectSlot_0_001929C0(O_LoadMenu_SelectSlot_0_001929C0 *o) {
 
 /* LoadMenu_CheckCard_1_00192E90 */
 
-void LoadMenu_CheckCard_1_00192E90(O_LoadMenu_CheckCard_1_00192E90 *o, s32 a1) {
+void LoadMenu_CheckCard_1_00192E90(Rec10e *o, s32 a1) {
     s32 k;
 
     k = 0;
@@ -461,7 +373,7 @@ void LoadMenu_CheckCard_1_00192E90(O_LoadMenu_CheckCard_1_00192E90 *o, s32 a1) {
 
 /* LoadMenu_ConfirmLoad_0_00192F70 */
 
-void LoadMenu_ConfirmLoad_0_00192F70(O_LoadMenu_ConfirmLoad_0_00192F70 *o) {
+void LoadMenu_ConfirmLoad_0_00192F70(Rec10e *o) {
     LoadMenu_CheckCard_1_00192E90(o, 0);
     if (o->x4 & 0x2000) {
         MenuProc_Set_1_0018B150(D_004A10F0, 0x6E, 0, LoadMenu_Load_0_00193070, 0, 1.0f);
@@ -595,7 +507,7 @@ void LoadMenu_Load_0_00193070(O_LoadMenu_Load_0_00193070 *o) {
 }
 
 /* LoadMenu_Back_0_00193780 */
-void LoadMenu_Back_0_00193780(Obj_LoadMenu_Back_0_00193780 *o)
+void LoadMenu_Back_0_00193780(Rec10f *o)
 {
     if (o->flags & 0x2000) {
         o->bA = 2;
@@ -607,14 +519,13 @@ void LoadMenu_Back_0_00193780(Obj_LoadMenu_Back_0_00193780 *o)
 }
 
 /* LoadMenu_Retry_0_001937E0 */
-typedef struct { unsigned char f : 1; char pad[15]; } View_LoadMenu_Retry_0_001937E0;
 
-void LoadMenu_Retry_0_001937E0(Obj_LoadMenu_Retry_0_001937E0 *o)
+void LoadMenu_Retry_0_001937E0(Rec10g *o)
 {
     LoadMenu_CheckCard_1_00192E90(o, 0);
     if (o->flags & 0x2000) {
         o->bA = 2;
-        ((View_LoadMenu_Retry_0_001937E0 *)gLoadMenuBss_004A1140)->f = 1;
+        ((Rec10B *)gLoadMenuBss_004A1140)->f = 1;
         Snd_PlaySe_3_00131600(0x67, o->bE);
     }
 }
@@ -623,12 +534,12 @@ void LoadMenu_Retry_0_001937E0(Obj_LoadMenu_Retry_0_001937E0 *o)
 void LoadMenu_SetFromTitle_0_00193850(int v)
 {
     gLoadMenuSbss_00202140 = v != 0;
-    ((View_load_menu *)gLoadMenuBss_004A1194)->f = 1;
+    ((Rec10H *)gLoadMenuBss_004A1194)->f = 1;
 }
 
 /* LoadMenu_DrawFrame_0_00193880 */
 
-void LoadMenu_DrawFrame_0_00193880(Obj_LoadMenu_DrawFrame_0_00193880 *o) {
+void LoadMenu_DrawFrame_0_00193880(Recca *o) {
     u32 i;
     UiList *l;
     s8 *b;
@@ -680,9 +591,9 @@ void LoadMenu_Open_0_001939B0(Obj1939B0 *o) {
 void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u32 kind) {
     f32 *py;
     f32 *px;
-    E_LoadMenu_DrawSlot_1_00193AF0 *e;
+    Rec30f *e;
     f32 f;
-    S_LoadMenu_DrawSlot_1_00193AF0 s;
+    Float6 s;
     UiColor col;
 
     s = gLoadMenuData_001F2DE0.v;
@@ -739,7 +650,7 @@ void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u3
 
 /* LoadMenu_SelectDevice_0_00193E80 */
 
-void LoadMenu_SelectDevice_0_00193E80(Obj193E80 *o) {
+void LoadMenu_SelectDevice_0_00193E80(Rec10h *o) {
     s32 fl;
 
     fl = o->x4;
@@ -800,7 +711,7 @@ void LoadMenu_SelectDevice_0_00193E80(Obj193E80 *o) {
 
 /* LoadMenu_SelectSlotB_0_00194150 */
 
-void LoadMenu_SelectSlotB_0_00194150(Obj_LoadMenu_SelectSlotB_0_00194150 *o) {
+void LoadMenu_SelectSlotB_0_00194150(Rec10i *o) {
     s32 idx;
     s32 st;
     s32 r;

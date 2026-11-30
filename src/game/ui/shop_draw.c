@@ -6,18 +6,11 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/string.h"
-typedef struct { u16 v[8]; } H;
-typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 ev; s32 btn; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } In;
-typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x30]; u8 x3C; u8 pad3D[0x53]; } E;
-typedef struct { u8 pad[5]; u8 kind; } K;
-typedef struct { u8 x0; } K2;
 typedef struct { u64 a:6; u64 b:2; } BF;
 extern s32 D_004A4334[];
-extern u8 gEquipDrawBss_00495B60[];
-extern u8 gEquipDrawBss_00496B60[];
 extern f32 gShopBss_004A3328[];
-extern u8 gPauseMenuOpenData_001F3220[];
+extern u8 gPauseMenuOpenData_001F3220[0x40];
 /* .data */
 u8 gPauseMenuOpenData_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
@@ -27,19 +20,18 @@ extern Flags8 gShopBss_004A332C[];
 extern f32 gShopDrawBss_004A433C[];
 void Shop_Draw_0_001A1460(u8 *a);
 void Shop_DrawStatus_0_001A1550(u8 *a0, f32 f);
-void Shop_Open_1_001A1B40(s32 a0);
 void Shop_Update_0_001A1C80(In *in);
 void Shop_BuildList_0_001A2C00(s32 a0, s32 a1);
 void Shop_LoadIcons_0_001A2F20(u32 a0);
 void ShopProc_Pos_0_001A2FF0(s32 i, s8 *o, s8 *p);
 void Notify_DrawBackground_0_0019EF60(u8 *);
-H* PlayerData_Get_2_001C9BA0(void);
+Half8* PlayerData_Get_2_001C9BA0(void);
 s8* Player_GetBodyState_1_001C9B60(void);
 void Menu_DrawRingB_0_00184960(void *, f32);
-void Equip_CalcStatBars_0_0019A370(H *, H *, H *, H *, s32);
-void Player_CalcStats_0_0019A500(H *, H *, s32 *, s32 *, s32 *, s32, s32, s32);
-void Menu_DrawStatRing_0_00186440(f32, H *, H *, H *, H *);
-void Menu_DrawRingD_0_00185510(f32, H *);
+void Equip_CalcStatBars_0_0019A370(Half8 *, Half8 *, Half8 *, Half8 *, s32);
+void Player_CalcStats_0_0019A500(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
+void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
+void Menu_DrawRingD_0_00185510(f32, Half8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 s32 Equip_GetSlotItem_1_001CCD90(s32);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
@@ -51,21 +43,20 @@ void Shop_SellQuantity_0_001A0B00(s32);
 void Shop_BuyQuantity_0_001A0850(s32);
 void Shop_Confirm_0_001A06B0(s32);
 void Shop_SelectItem_0_001A03C0(s32);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Rec1ca *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_SetOffset_0_001803D0(s16, s16);
 void Ui_SetOffsetB_0_001803C0(s32 *, s32);
 void Player_RecalcStats_1_001CEDC0(s32);
 void *Inventory_GetSlot_1_001A97D0(s16);
-E* Item_GetTable_1_001AFC90(void);
-K2* Inventory_GetEntry_1_001CC3F0(s16);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
+Byte1* Inventory_GetEntry_1_001CC3F0(s16);
 s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
 void Snd_PlaySe_3_00131600(s32, s32);
 u8 MenuStack_Pop_1_00189EA0(void);
 void DbItem_Find_1_0019D510(void);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Ui_LoadItemImageSmall_3_001833E0(s16, s32);
-void UiAnim_Get_1_0017F840(s32, void **);
 
 /* Shop_Draw_0_001A1460 */
 void Shop_Draw_0_001A1460(u8 *a) {
@@ -111,15 +102,15 @@ void Shop_DrawStatus_0_001A1550(u8 *a0, f32 f) {
     s32 rF4;
     s32 rF0;
     s32 rEC;
-    H d0;
-    H c0;
-    H b0;
-    H a0_;
-    H m90;
-    H m80;
+    Half8 d0;
+    Half8 c0;
+    Half8 b0;
+    Half8 a0_;
+    Half8 m90;
+    Half8 m80;
     s32 mode;
-    H *s2;
-    H *s1;
+    Half8 *s2;
+    Half8 *s1;
     s8 *s5;
     s32 id;
     s32 i;
@@ -253,7 +244,7 @@ static inline s32 nx(s32 x) {
 }
 static inline void setupn(s32 n) {
     Qword2 q;
-    Arg a;
+    Rec1ca a;
     q = gPauseMenuOpenData_001F3260;
     a.fn = DbItem_Find_1_0019D510;
     a.n = n;
@@ -269,7 +260,7 @@ static inline void setupn(s32 n) {
 }
 static inline void setup(void) {
     Qword2 q;
-    Arg a;
+    Rec1ca a;
     q = gPauseMenuOpenData_001F3260;
     a.fn = DbItem_Find_1_0019D510;
     a.f = -3.0f;
@@ -292,7 +283,7 @@ void Shop_Update_0_001A1C80(In *in) {
     s32 btn;
     s32 *p;
     s32 id;
-    E *e;
+    ItemDefinition *e;
     s32 ok;
     u8 b;
     s32 t;
@@ -340,7 +331,7 @@ void Shop_Update_0_001A1C80(In *in) {
             p = gShopDrawBss_004A3330;
             for (i = 0; i < 0x400; i++, p++) {
                 *p = 0;
-                if (((K *)Inventory_GetSlot_1_001A97D0(i))->kind == 3) {
+                if (((Byte6a *)Inventory_GetSlot_1_001A97D0(i))->kind == 3) {
                     Item_GetTable_1_001AFC90();
                     *p = 1;
                 }

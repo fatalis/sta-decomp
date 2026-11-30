@@ -3,9 +3,9 @@
 #include "game/fx.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
+#include "game/enemy.h"
 typedef union { u128 q[4]; f32 f[16]; s32 w[16]; } M;
 typedef struct { Vec a; Vec b; } Ray;
-typedef struct { Vec p; Vec d; } Seg;
 typedef union { u128 q[4]; struct { Vec a; Vec b; Vec c; s32 hit; f32 t1; f32 t2; } s; } Res;
 typedef struct { u8 pad[0xC]; s32 xC; } C;
 typedef struct { u8 pad[0xC]; union { s32 w; Flags8 f; } c; } Ent;
@@ -24,7 +24,6 @@ void Seg_Init_1_001502A0(Ray *, Vec *, Vec *, f32);
 s32 Map_RaycastCapsule_0_00145D10(Vec *, Vec *, u8, s32, M *);
 s32 Map_RaycastNearest_0_00145840(Ray *, u8, s32, M *);
 Actor* ActorList_NextB_0_001A5710(void);
-Actor* ActorList_NextTargetable_0_001A5660(void);
 s32 Actor_CanTarget_0_0013BA90(FxInstance *, Actor *);
 s32 Enemy_IsBusy_0_0013EE40(Actor *);
 void Enemy_CopyPosition_2_00140470(Actor *, Vec *);
@@ -34,7 +33,6 @@ s32 Attack_SpawnHitEffect_1_001D2CB0(FxParticle *, Actor *, u8, Res *, s32);
 s32 Actor_IsFlag1Clear_1_0013BA70(FxInstance *, Actor *, s8 *, ActorPartDef *);
 
 /* Attack_TraceProjectile_0_001D22E0 */
-static inline f32 u2f(u32 x) { return x; }
 static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
 static inline u8 mask(FxParticle *o) {
     u8 m = 0;
@@ -57,7 +55,7 @@ s32 Attack_TraceProjectile_0_001D22E0(FxParticle *o) {
     Mtx m;
     Vec v160;
     Res res;
-    Seg seg;
+    Rec20 seg;
     Res r;
     FxEmitter *e;
     s32 i1;

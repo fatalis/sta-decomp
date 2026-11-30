@@ -1,11 +1,11 @@
 #include "actor.h"
 #include "game/ui.h"
 #include "game/data.h"
+#include "common.h"
 
 typedef struct { s32 x0, x4, x8; f32 xC, x10, x14, x18; s32 x1C, x20, x24; u8 rgba[4]; } HudMarker;
-typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } TextureInfo;
 /* a view of ActorCtl, not merged */
-typedef struct { u8 pad00[0x448]; TextureInfo *x448[2]; } CompassState;
+typedef struct { u8 pad00[0x448]; Rec8B *x448[2]; } CompassState;
 extern HudMarker gHudMarkerBss_004B4BE0[];
 s32 Game_GetFlag54b6_0_001A9410(void);
 void GsPkt_BeginAD_3_001545D0(void);
@@ -17,7 +17,6 @@ static inline CompassState *getCompassState(void) {
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
     return (CompassState *)&gPlayerSbss_002022E4->body->ctl;
 }
-static inline f32 u2f(u32 x) { return x; }
 
 void Hud_DrawCompass_0_001BBCC0(void) {
     CompassState *state;
@@ -26,7 +25,7 @@ void Hud_DrawCompass_0_001BBCC0(void) {
     HudMarker *marker;
     f32 fade;
     u8 alpha;
-    TextureInfo *texture;
+    Rec8B *texture;
     f32 top;
     s16 halfWidth;
     s16 halfHeight;

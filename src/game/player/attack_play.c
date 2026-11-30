@@ -6,12 +6,10 @@
 #include "sdk/string.h"
 typedef struct { u8 pad[6]; u16 m6; u8 pad8[0x38]; u8 m40[1]; } Mdl;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 padD; u16 xE; } S;
-typedef struct { u8 pad[0x10]; s32 x10; } M;
-typedef struct { M *m; } O;
+typedef struct { Rec14 *m; } O;
 typedef struct { O *o; u8 pad4[2]; u16 x6; u8 pad8[0x38]; s8 x40[1]; } A0;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 pad2; u16 xE; } E;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } F;
-typedef union { u16 h; F f; } FU;
+typedef union { u16 h; Rec1e f; } FU;
 typedef struct { f32 m[8]; } V8;
 typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
 typedef struct { u8 a; u8 b0:1; u8 b1:1; } W;
@@ -22,7 +20,7 @@ s8* Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl);
 void Snd_PlaySeAt_2_001315A0(s32 a, s32 b, Vec *v);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
-void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Sfx_SetTransform_1_001677C0(s8 *, void *);
 Src* EnemyType_Get_0_001A8360(u16);
 void Sfx_GetState_0_001672B0(s8 *, Dst *);
@@ -72,9 +70,9 @@ s8 *Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl) 
         pos[0] = s5[0];
         pos[1] = s5[1];
         pos[2] = s5[2];
-        rot[0] = 3.1415927f * s5[3] / 180.0f;
-        rot[1] = 3.1415927f * s5[4] / 180.0f;
-        rot[2] = 3.1415927f * s5[5] / 180.0f;
+        rot[0] = PI * s5[3] / 180.0f;
+        rot[1] = PI * s5[4] / 180.0f;
+        rot[2] = PI * s5[5] / 180.0f;
         scl[0] = s5[6];
         scl[1] = s5[7];
         scl[2] = s5[8];

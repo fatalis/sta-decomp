@@ -4,32 +4,22 @@
 #include "game/ui.h"
 #include "game/ui_types.h"
 /* a view of UiElem, not merged */
-typedef struct { s32 idx; u8 pad[0x3C]; } Elem;
-typedef struct { u32 n; Elem *e; } List;
+typedef struct { u32 n; Rec40g *e; } List;
 typedef struct { u8 pad[0x34]; List *list; } Ctx;
 typedef struct { u8 p:4; u8 v:1; } BF4;
 typedef struct { s32 type; u8 pad[0x10]; BF4 x14; } Arg;
-typedef union { s32 w; u8 b[4]; } Col_GameOver_Reset_0_0019E8A0;
 /* a view of UiColor, not merged */
-typedef union {
-    u32 w;
-    struct { u8 r, g, b, a; } c;
-} Col_GameOverProc_DrawText_0_0019EA60;
 /* a view of SpriteRect, not merged */
-typedef struct {
-    u64 a, b;
-    f32 x, y;
-} S;
 typedef struct {
     f32 v0[4];
     f32 v10[4];
     u8 pad20[8];
     s32 x28;
-    Col_GameOverProc_DrawText_0_0019EA60 x2C;
+    Word1b x2C;
     f32 x30, x34, x38, x3C;
 } A;
 extern s32 gGameOverResetSbss_0020221C;
-S gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
+Rec18a gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
 void GameOver_Reset_0_0019E8A0(void);
 void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c);
@@ -51,7 +41,7 @@ void GameOver_Reset_0_0019E8A0(void) {
 
 /* GameOver_DrawFrame_0_0019E8B0 */
 void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
-    Col_GameOver_Reset_0_0019E8A0 col;
+    Rec4d col;
     u32 i;
     List *list;
     s32 base;
@@ -94,11 +84,10 @@ void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
 }
 
 /* GameOverProc_DrawText_0_0019EA60 */
-static inline f32 u2f(u32 x) { return x; }
 
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
-    Col_GameOverProc_DrawText_0_0019EA60 col;
-    S s;
+    Word1b col;
+    Rec18a s;
 
     s = gPauseMenuOpenData_001F31E0;
     s.x = o->x30;

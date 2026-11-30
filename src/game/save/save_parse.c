@@ -4,11 +4,9 @@
 #include "game/save.h"
 #include "game/core.h"
 #include "sdk/string.h"
-typedef struct { u32 tag; u32 x4; u32 x8; u32 xC; u32 x10; u32 x14; u32 x18; u32 x1C; } Rec_Save_ParseOptions_1_001A8B90;
 typedef struct { u8 x0[0x20]; u8 x20[0x30]; u8 x50[0x10]; } Big_Save_ParseOptions_1_001A8B90;
 typedef SaveRec Rec_Save_WriteOptions_1_001A8CA0;
 typedef struct { Rec_Save_WriteOptions_1_001A8CA0 r0; u8 x20[0x10]; Rec_Save_WriteOptions_1_001A8CA0 r1; u8 pad[0x80]; Rec_Save_WriteOptions_1_001A8CA0 r2; } Big_Save_WriteOptions_1_001A8CA0;
-typedef struct { u32 tag; u32 x4; u32 x8; u32 xC; u32 x10; u32 x14; u32 x18; u32 x1C; } Rec_Save_ParseOptionsB_0_001A8F00;
 typedef struct {
     u8 x0[0x20];
     u8 x20[0x10E0 - 0x20];
@@ -34,8 +32,8 @@ typedef struct {
 typedef struct { u8 pad0[8]; u16 x8; u8 xA; u8 xB; u8 pad[0x98 - 0xC]; u8 x98; u8 x99; u8 x9A; u8 x9B; } Src;
 extern Big_Save_ParseOptions_1_001A8B90 *gSaveParseSdata_00201E00;
 extern PlayerData *gPlayerData_00201DC0;
-void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p);
-void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p);
+void Save_ParseOptions_1_001A8B90(Word8 *p);
+void Save_ParseOptionsB_0_001A8F00(Word8 *p);
 s32 Save_GetData_1_001A9400(void);
 void Player_SetStartPos_0_001C9630(Vec *, Vec *);
 void PlayerData_Load_1_001C9BB0(u8 *);
@@ -44,7 +42,7 @@ Src* PlayerData_Get_2_001C9BA0(void);
 void PlayTime_CopyClock_1_001DF930(u8 *);
 
 /* Save_ParseOptions_1_001A8B90 */
-void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p) {
+void Save_ParseOptions_1_001A8B90(Word8 *p) {
     s32 *d;
     u8 *s;
     const s8 *c1 = &gSaveParseRodata_001FD988[1];
@@ -63,7 +61,7 @@ void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p) {
             memcpy(gSaveParseSdata_00201E00->x50, s, *d);
             break;
         }
-        p = (Rec_Save_ParseOptions_1_001A8B90 *)((u8 *)p + p->x4);
+        p = (Word8 *)((u8 *)p + p->x4);
     }
 }
 
@@ -109,7 +107,7 @@ void Save_ApplyLoaded_0_001A8E30(void) {
 /* Save_ParseOptionsB_0_001A8F00 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
+void Save_ParseOptionsB_0_001A8F00(Word8 *p) {
     s32 *d;
     u8 *s;
     const s8 *c1 = &gSaveParseRodata_001FD988[1];
@@ -137,7 +135,7 @@ void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
             memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x5C00, s, *d);
             break;
         }
-        p = (Rec_Save_ParseOptionsB_0_001A8F00 *)((u8 *)p + p->x4);
+        p = (Word8 *)((u8 *)p + p->x4);
     }
 }
 

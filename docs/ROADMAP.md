@@ -19,7 +19,7 @@
       and the committed summary in `docs/progress/` (`tools/progress.py --write`)
 - [x] The libraries: all 867 functions match, from C or hand-written asm in
       `src/sce/`
-- [x] The game: all 2,223 game functions match. Data is 99.99% matched.
+- [x] The game: all 2,223 game functions match. Data is 100% matched.
 - [x] One build, matching; the image also links shifted (`ninja shift`)
 - [ ] Reading like source (next section)
 - [ ] Whole-ELF match (mwldps2 output: one PROGBITS blob, `.mwcats`,
@@ -29,31 +29,55 @@
 
 The functions match one by one; the code around them is still what decompiling
 leaves. In order: shared types for the core objects (`tools/type_views.py`),
-one declaration per name (`tools/headers.py`), shared inlines, files, names.
-Nothing changes the ROM. `tools/style_report.py --write` counts what
-is left in `src/game` (data/ aside). Shared types are in (effects, actors, scripts,
-models, map areas, menus, sound, small types); of the declarations, the SDK's
-(`include/sdk/`) and those every unit spells alike. Next: the prototypes and externs
-still spelled more than one way (those that are matching knobs stay).
-`headers.py hoist --singles` does not test the unit that defines a name: build
-everything after it.
+one declaration per name (`tools/headers.py`, `tools/unify_protos.py`), shared
+inlines, files, names. Nothing changes the ROM. `tools/style_report.py --write`
+counts what is left in `src/game` (data/ aside).
+
+Shared types are in (effects, actors, scripts, models, map areas, menus, sound,
+small types). Declarations: the SDK's (`include/sdk/`) and those every unit spells
+alike are in the headers; `headers.py hoist --use-definition --singles` moves the
+rest, and each unit and each defining unit must keep its object. Then
+`unify_protos.py run` gives the prototypes and externs the definition's spelling
+where the definition justifies it (pointers to named types, array sizes, the
+parameter list) and the code stays the same.
+
+What is left are matching knobs: a spelling that changes a unit's code (argument
+order, width or sign, an integer for a pointer). `build/headers_report.txt` and
+`build/unify_protos_left.txt` list them; they stay as they are, and the list is the
+exception list. Not done yet: a comment on each knob.
+
+Shared inlines and macros (phase 4): the float angle constants `PI`, `TWO_PI`,
+`INV_TWO_PI` and `WRAP(x)` are in `common.h`, and the units use them (a literal
+that differs, such as `0.01745f` or `3.141592f`, stays one). The copies of the
+decompiler's helper bodies are one each: `u2f`, `umin`, `isZero`, `clamp`,
+`u2fScale` (common.h), `Player_GetCtl` (actor.h), and the table search
+`MapState_FindSlot` (save/map_state.c). Duplicate records: the item table (the `Item_GetTable` return value, the global
+`gItemObjectSbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
+(42 units; the rest of its views still local, since the merged struct has no fields
+at 0x08-0x80 for them). Records whose bodies are identical under different names
+become one shared record in common.h, named by shape (`Word2`, `Byte4`, `Rec20`; a
+letter suffix where two shapes collide); 178 + 493 uses migrated, 1,927 -> 1,594
+local struct definitions. The placeholder names are for phase 6 to rename.
+Left: the inline groups of two to six copies
+whose names the code doesn't make evident; the open-coded player checks; the 118
+gotos. Then files and names (plan phases 5 and 6).
 
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 1,938 |
-| type names with an address | 762 |
-| pad members | 1,689 |
-| `*(T *)(p + N)` | 776 |
+| local typedef struct/union | 1,594 |
+| type names with an address | 601 |
+| pad members | 1,486 |
+| `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
-| extern variables in .c | 1,488 |
-| prototypes in .c | 3,469 |
-| `static inline` | 531 |
-| `#define` in .c | 180 |
+| extern variables in .c | 1,387 |
+| prototypes in .c | 3,084 |
+| `static inline` | 429 |
+| `#define` in .c | 130 |
 | goto | 118 |
-| pi literals | 417 |
-| prototypes spelled more than one way | 848 |
-| externs typed more than one way | 152 |
+| pi literals | 8 |
+| prototypes spelled more than one way | 723 |
+| externs typed more than one way | 146 |
 | code files | 459 |
 <!-- style:end -->
 

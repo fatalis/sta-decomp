@@ -2,7 +2,7 @@
 #include "game/data.h"
 #include "game/math.h"
 #include "sdk/math.h"
-extern f32 gNoiseFbmBss_003141F0[][2];
+extern f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2];
 typedef union { u8 raw[0x1820]; f32 a[1][3]; } U_gNoiseFbmBss_00315200;
 extern U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200;
 void Noise_Init_2_0015F250(void);

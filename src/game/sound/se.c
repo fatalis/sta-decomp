@@ -3,13 +3,10 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { s32 x0; s32 x4; s32 x8; u16 xC; u16 xE; } B_Se_SendVoiceParams_0_001DA1D0;
 typedef struct { s8 x0; s8 x1; s8 x2; s8 x3; } C_Se_SendVoiceParams_0_001DA1D0;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } R;
 typedef struct { s32 v; char pad[12]; } E_Se_StopVoice_0_001DA530;
 typedef struct { s32 x0; s32 x4; s32 x8; u8 xC; u8 p[3]; } B_Se_SetVoiceParams_0_001DA620;
 typedef struct { s8 a; s8 b; s8 c; s8 d; } C_Se_SetVoiceParams_0_001DA620;
-typedef struct { f32 v[8]; } M_Se_SetPortVolume_0_001DA720;
 typedef struct { s32 v; char pad[0x1C]; } E_Se_RegisterBank_0_001DA7D0;
 typedef struct { s32 x0; s32 x4; s16 x8; s16 xA; s32 xC; s32 x10; s16 x14; s16 x16; u8 p[8]; } M_Se_RegisterSfx_0_001DA840;
 typedef struct { s32 a; s32 b; s32 c[2]; } E_Se_FreeBank_1_001DA920;
@@ -19,8 +16,7 @@ typedef struct { s32 x200; s32 x204; s32 x208; s32 x20C; } B_Se_BindBank_0_001DA
 typedef struct { u32 addr; u32 size; s32 pad[2]; } E_Se_UploadBank_1_001DAA90;
 typedef struct { char pad[8]; s32 v; char rest[0x14]; } E_Se_SetBankSlot_0_001DAC70;
 typedef struct { s32 x0; s32 x4; u32 x8; s32 xC; s32 x10; s16 x14; char rest[0xA]; } E_Se_UnloadBank_0_001DACB0;
-typedef struct { s32 a, b, c, d; } F;
-typedef struct { E_Se_UnloadBank_0_001DACB0 e[16]; F f[8]; char pad[0x420 - 0x280]; s8 g[8][0x20]; } T_Se_UnloadBank_0_001DACB0;
+typedef struct { E_Se_UnloadBank_0_001DACB0 e[16]; Rec10D f[8]; char pad[0x420 - 0x280]; s8 g[8][0x20]; } T_Se_UnloadBank_0_001DACB0;
 typedef struct { s8 a, b, c, d; } G;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s16 x14; char rest[0xA]; } E_Se_SetChannel_0_001DAEF0;
 typedef struct {
@@ -43,15 +39,15 @@ extern u32 gSeBss_004BA2E4[];
 extern u32 gSeBss_004BA2E8[];
 extern s32 gSeBss_004BA2EC[];
 extern u32 gSeBss_004BA2F4[];
-extern s32 gSeBss_004BA2F0[];
-typedef struct { char pad[0x200]; B_Se_SendVoiceParams_0_001DA1D0 b[8]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_SendVoiceParams_0_001DA1D0;
-extern u8 D_004BA500[];
+extern s32 gSeBss_004BA2F0[0x4];
+typedef struct { char pad[0x200]; Rec10b b[8]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_SendVoiceParams_0_001DA1D0;
+extern u8 D_004BA500[0x200];
 typedef struct { char pad[0x280]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_StopVoice_0_001DA530;
 typedef struct { char pad[0x200]; B_Se_SetVoiceParams_0_001DA620 b[8]; C_Se_SetVoiceParams_0_001DA620 c[64]; } View_Se_SetVoiceParams_0_001DA620;
 typedef struct { char pad[0x380]; E_Se_RegisterBank_0_001DA7D0 e[5]; } View_Se_RegisterBank_0_001DA7D0;
 typedef struct { A a[16]; B_Se_BindBank_0_001DA9A0 b[8]; } View_Se_BindBank_0_001DA9A0;
 typedef struct { char pad[0x200]; E_Se_UploadBank_1_001DAA90 e[8]; } View_Se_UploadBank_1_001DAA90;
-void Se_SendVoiceParams_0_001DA1D0(s32 n0, R *r0);
+void Se_SendVoiceParams_0_001DA1D0(s32 n0, Word4B *r0);
 void Se_CalcVoiceParam_0_001DA340(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
 s32 Se_SetVoiceParams_0_001DA620(s32 i, s32 j, u8 x, u8 y, u8 z);
 s32 Se_FreeBank_1_001DA920(s32 i);
@@ -75,8 +71,8 @@ u32 sceSifSetDma(void *, s32);
 /* .bss */
 s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32];
 
-M_Se_SetPortVolume_0_001DA720 D_004BA900;
-M_Se_SetPortVolume_0_001DA720 D_004BA880[0x4];
+Float8a D_004BA900;
+Float8a D_004BA880[0x4];
 G D_004BA780[0x40];
 s32 D_004BA700[0x20];
 u8 D_004BA500[0x200];
@@ -85,9 +81,9 @@ s16 D_004BA300[0x100];
 /* Se_SendVoiceParams_0_001DA1D0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-void Se_SendVoiceParams_0_001DA1D0(s32 n0, R *r0)
+void Se_SendVoiceParams_0_001DA1D0(s32 n0, Word4B *r0)
 {
-    R *r;
+    Word4B *r;
     s32 n;
     s32 cnt;
     C_Se_SendVoiceParams_0_001DA1D0 *c;

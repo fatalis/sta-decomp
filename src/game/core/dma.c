@@ -11,7 +11,7 @@
 #define SADR 0x80
 #define SPR 0x70000000
 
-extern s32 gDmaBss_00483100[];
+extern s32 gDmaBss_00483100[0xc00];
 
 static inline void Dma_Wait(void) {
     DMA_WAIT_CPCOND0();

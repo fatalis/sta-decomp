@@ -30,16 +30,16 @@
 extern u8 gOptionRodata_001FCEF0[];
 extern u8 gOptionRodata_001FD090[];
 extern u8 gDatabookRodata_001FD268[];
-extern u8 gCreditsRodata_001FE714[];
+extern const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4)));
 extern u8 D_00222A80[];
-extern u8 gEquipDrawBss_00495B60[];
-extern u8 gEquipDrawBss_00496B60[];
+extern u8 gEquipDrawBss_00495B60[0x1000];
+extern u8 gEquipDrawBss_00496B60[0x1000];
 extern u8 D_004A4880[];
-extern u8 gOptionModeBss_004A48A0[];
+extern u8 gOptionModeBss_004A48A0[0xe0];
 extern u8 D_004A4980[];
-extern u8 gSaveByteBss_004A5A60[];
-extern u8 gMapStateBss_004AA440[];
-extern u8 gPlayerBss_004B4D10[];
+extern u8 gSaveByteBss_004A5A60[0x49e0];
+extern u8 gMapStateBss_004AA440[0x2160];
+extern u8 gPlayerBss_004B4D10[0x10a0];
 
 f32 gGsTextResetStateSdata_00201B80 = 0.3333333f;
 s32 gGsTextEmitGlyphSdata_00201B84[0x1] = { 0x3d7fffff };

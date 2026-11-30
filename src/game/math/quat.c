@@ -4,7 +4,6 @@
 #include "game/math.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q);
 void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]);
 void Quat_ToMatrixB_2_0015E580(f32 *m, Vec *q);
 

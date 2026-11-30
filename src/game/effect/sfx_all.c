@@ -29,14 +29,13 @@ typedef struct { M3_Sfx_UpdateAll_1_00169400 m[2]; } E_Sfx_UpdateAll_1_00169400;
 typedef struct { f32 v[12]; } M3_Sfx_CullFinished_0_00169630;
 typedef struct Node_Sfx_SpawnFromStam_2_00169BD0 { s32 id; s32 size; u32 lo:8; u32 off:24; u16 pad; u16 count; s32 x10, x14, x18; } Node_Sfx_SpawnFromStam_2_00169BD0;
 typedef ResNode Node_Sfx_LoadStam_1_00169D70;
-typedef struct { u8 pad[0x22]; s16 x22; } Obj_Sfx_LoadStam_1_00169D70;
-typedef struct { Obj_Sfx_LoadStam_1_00169D70 *obj; } Blk;
+typedef struct { Rec24 *obj; } Blk;
 extern FxParticle *gSfxSystemSbss_00201FC0;
 extern FxLink *gSfxSystemSbss_00201FD4;
 extern BF D_00222A50[];
 extern FxInstance gSfxSystemBss_003407E0[];
 extern E_Sfx_UpdateInstance_0_00168D70 *gSfxAllSbss_00201FD0;
-extern u8 gSfxAllBss_0042D7E0[];
+extern u8 gSfxAllBss_0042D7E0[0x70];
 extern s8 gMatrixFromData_001F2160[];
 extern s8 gMatrixFromData_001F2170[];
 extern S_Sfx_UpdateTransforms_1_00169030 **gPlayerSbss_002022BC;
@@ -54,7 +53,7 @@ s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n);
 void Sfx_DrawBillboard_0_00168480(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
 void Sfx_DrawMesh_0_00167C90(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
 void FxTable_CallA_0_0014D8E0(u16, FxParticle *);
-void Fx_GetWorldMatrix_1_00163C80(FxParticle *, f32 *);
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void SndCh_SetPositionStatic_1_00131330(s32, f32 *);
 void Mdl_DestroyInstance_0_001745D0(void *, s8 *);
 void Camera_Update_1_001C8F90(Mtx *);
@@ -180,7 +179,6 @@ s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x) {
 }
 
 /* Sfx_UpdateTransforms_1_00169030 */
-static inline f32 u2f_Sfx_UpdateTransforms_1_00169030(u32 x) { return x; }
 static inline s32 busy(FxInstance *e) {
     u32 n; u32 j; s32 found = 0;
     n = e->nodeCount; for (j = 1; j < n; j++) { if (0 < e->nodes[j].count) { found = 1; break; } }
@@ -218,7 +216,7 @@ s32 Sfx_UpdateTransforms_1_00169030(f32 f) {
             } else {
                 d = Vec_Distance_3_00146940(&e->m.m[3], (gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160);
                 if (gPlayerSbss_002022BC != NULL && (*gPlayerSbss_002022BC)->p158 != NULL) {
-                    r = u2f_Sfx_UpdateTransforms_1_00169030((*gPlayerSbss_002022BC)->p158->xBA);
+                    r = u2f((*gPlayerSbss_002022BC)->p158->xBA);
                 } else {
                     r = 0.0f;
                 }
@@ -325,14 +323,13 @@ void Sfx_PlanCompactPool_3_00169790(void) {
 }
 
 /* Sfx_UpdateNode_1_001697A0 */
-static inline f32 u2f_Sfx_UpdateNode_1_001697A0(u32 x) { return x; }
 
 s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt) {
     FxHeader *p;
     f32 lim;
 
     p = o->header;
-    lim = 0.033333335f * u2f_Sfx_UpdateNode_1_001697A0(p->period);
+    lim = 0.033333335f * u2f(p->period);
     if (p == NULL) return 0;
     if (o->stop) return 0;
     if (lim < o->time + dt) {

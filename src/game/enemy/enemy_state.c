@@ -4,7 +4,6 @@
 #include "game/enemy.h"
 #include "game/data.h"
 #include "game/mdl.h"
-typedef struct { s32 *p; } P;
 typedef struct { u8 pad[0x120]; Flags8 f; } S2;
 /* a view of ActorPartDef, not merged */
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[8]; u8 x2A; u8 pad2B[2]; Flags8 x2D; } Part_Enemy_BreakPart_0_0013F210;
@@ -33,7 +32,6 @@ typedef struct {
     s16 x6BA;
 } A_Enemy_BreakPart_0_0013F210;
 s32 Enemy_GetMotionId_0_0013ED20(s8 *arg0);
-s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o);
 s32 Ent_IsNull0_1_0013EE30(u16 *arg0);
 u8 Enemy_IsBusy_0_0013EE40(Actor *o);
 void Enemy_Set5A1b5_1_0013EE90(Actor *o, int v);
@@ -43,12 +41,9 @@ u8 Enemy_Get6B9_1_0013EF00(void *arg0);
 u8 Enemy_Get6B8_1_0013EF40(void *arg0);
 void Enemy_Kill_1_0013EF80(Actor *a, s32 d);
 s8* Enemy_GetBoneMatrix_0_0013F030(Actor *a, u8 i);
-void Enemy_UpdatePartStat_0_0013F0C0(Actor *a, u8 k);
-void Enemy_InitPart_1_0013F1B0(Actor *o, u8 i);
 void Enemy_BreakPart_0_0013F210(A_Enemy_BreakPart_0_0013F210 *a, u8 idx, s32 flag);
 void Enemy_DropItems_0_001A5990(Actor *);
 void Player_OnEnemyKilled_1_001CB980(void *);
-void EnemyScr_Event2010_1_00141DA0(Actor *);
 void EnemyScr_Event200E_1_00142010(Actor *, u8);
 void Hud_AddMarker_0_001BC320(u8 *, s32);
 
@@ -89,8 +84,8 @@ s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o)
     s32 r;
     if (o->flags5A1.f.b3)
         r = o->unk712;
-    else if (((P *)o->area))
-        r = *((P *)o->area)->p;
+    else if (((Rec4 *)o->area))
+        r = *((Rec4 *)o->area)->p;
     else
         r = 0;
     return r;
@@ -177,12 +172,7 @@ void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, u8 arg1) {
 }
 
 /* Enemy_UpdatePartStat_0_0013F0C0 */
-static inline s32 clamp_Enemy_UpdatePartStat_0_0013F0C0(s32 v, s32 hi) {
-    if (v < 0) v = 0;
-    if (hi < v) v = hi;
-    return v;
-}
-static inline void upd5_Enemy_UpdatePartStat_0_0013F0C0(ActorPart *e, s32 l1, s32 l2) { e->value = clamp_Enemy_UpdatePartStat_0_0013F0C0(e->value - l1, l2); }
+static inline void upd5_Enemy_UpdatePartStat_0_0013F0C0(ActorPart *e, s32 l1, s32 l2) { e->value = clamp(e->value - l1, l2); }
 
 void Enemy_UpdatePartStat_0_0013F0C0(Actor *a, u8 k) {
     ActorPart *e;
@@ -216,18 +206,13 @@ void Enemy_InitPart_1_0013F1B0(Actor *o, u8 i)
 /* Enemy_BreakPart_0_0013F210 */
 /* Enemy_BreakPart_0_0013F210: matched. upd3 passes the limit twice through a 3-param inline (upd5_Enemy_BreakPart_0_0013F210), which avoids CSE of tbl[k] with pp. */
 
-static inline s32 clamp_Enemy_BreakPart_0_0013F210(s32 v, s32 hi) {
-    if (v < 0) v = 0;
-    if (hi < v) v = hi;
-    return v;
-}
 
 static inline void upd(ActorPart *e, s32 lim) {
-    e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - lim, lim);
+    e->value = clamp(e->value - lim, lim);
 }
 
-static inline void upd4(ActorPart *e, Actor *a, u8 k) { e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - a->partDefs[k]->value, a->partDefs[k]->value); }
-static inline void upd5_Enemy_BreakPart_0_0013F210(ActorPart *e, s32 l1, s32 l2) { e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - l1, l2); }
+static inline void upd4(ActorPart *e, Actor *a, u8 k) { e->value = clamp(e->value - a->partDefs[k]->value, a->partDefs[k]->value); }
+static inline void upd5_Enemy_BreakPart_0_0013F210(ActorPart *e, s32 l1, s32 l2) { e->value = clamp(e->value - l1, l2); }
 static inline void upd3(A_Enemy_BreakPart_0_0013F210 *a, u8 k) { upd5_Enemy_BreakPart_0_0013F210(&a->x51C[k], a->tbl[k]->x20, a->tbl[k]->x20); }
 
 void Enemy_BreakPart_0_0013F210(A_Enemy_BreakPart_0_0013F210 *a, u8 idx, s32 flag) {

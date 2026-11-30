@@ -4,7 +4,6 @@
 #include <libc_internal.h>
 
 void __malloc_lock(Reent *ptr);
-void __malloc_unlock(Reent *ptr);
 void *_memalign_r(Reent *ptr, unsigned int align, unsigned int nbytes);
 
 void *memalign(unsigned int align, unsigned int nbytes)

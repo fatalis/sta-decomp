@@ -1,11 +1,11 @@
 #include "m2c.h"
-typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x29 - 0xC]; u8 x29; u8 pad3[0x90 - 0x2A]; } It;
+#include "game/item.h"
 typedef struct { u8 pad[0xA2]; u8 a; u8 b; u8 c[2]; } St;
-It *Item_GetTable_1_001AFC90(void);
+ItemDefinition *Item_GetTable_1_001AFC90(void);
 u8 *PlayerData_Get_2_001C9BA0(void);
 
 void Inventory_Recount_0_001CCE30(void) {
-    It *it;
+    ItemDefinition *it;
     u8 *s;
     s32 i;
     s32 t;

@@ -6,7 +6,6 @@
 typedef struct { s32 x0; u8 pad[0x3B]; u8 b3F; } E;
 typedef struct { u32 n; E *e; } L;
 typedef struct { u8 pad[0x38]; L *l; } R;
-typedef union { u32 w; s8 b[4]; } Col_Ending_DrawText_0_001ED850;
 typedef struct { s32 x0; s32 x4; s8 x8; } T;
 typedef struct { s32 idx; u8 pad[0x3B]; u8 a; } Elem;
 typedef struct { u32 n; Elem *e; } List;
@@ -15,7 +14,7 @@ typedef struct { s32 x0; u8 pad[0x10]; Flags8 f14; } A;
 void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-extern const s32 gEndingDrawRodata_00201A70[];
+extern const s32 gEndingDrawRodata_00201A70[0x44];
 void Ending_Update_0_001ED9A0(T *a);
 void Ending_HandleEvent_0_001EDCC0(A *a);
 void Ui_DrawElemWrap_1_001829A0(void *, void *);
@@ -28,7 +27,7 @@ s32 Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Ending_DrawText_0_001ED850 */
 void Ending_DrawText_0_001ED850(void) {
-    Col_Ending_DrawText_0_001ED850 col;
+    Rec4c col;
     u32 i;
     L *l;
     s8 *base;

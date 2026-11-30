@@ -45,6 +45,8 @@ s32 Coll_SweepRecursive_0_00150730(CollSweepHit *, CollSegmentPair *, CollSegmen
 extern s16 D_00222A16[];
 extern s16 D_00222A18[];
 
+void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q);
+void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b);
 s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r);
 s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1);
 s32 Coll_SphereVsTriangle_1_0014F210(Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);

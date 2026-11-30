@@ -5,8 +5,8 @@
 #include "game/data.h"
 typedef struct { s32 n; f32 f[4]; s16 h[4]; UiColor col; } E;
 extern E gMenuDrawBss_0048DB60[];
-extern const Vec gMenuDrawRodata_001FCBA0[];
-extern const Vec gMenuDrawRodata_001FCC30[];
+extern const Vec gMenuDrawRodata_001FCBA0[0x9];
+extern const Vec gMenuDrawRodata_001FCC30[0x9];
 void GsPkt_SetReg_3_001543E0(s32, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, UiColor *, s32);
 

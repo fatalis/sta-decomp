@@ -12,8 +12,6 @@ typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[1]; } H;
 typedef struct { s32 a; s32 b; char p8[0x10]; s32 x18; char p1c[2]; s16 h1e; char p20[0x30]; } E_SndEmit_StopAllA_1_0012F640;
 typedef struct { u8 pad[0x1D]; s8 b1D; s16 h1E; u8 pad2[0x30]; } S_SndEmit_Update_1_0012F6F0;
 typedef struct { char p0[0x1D]; s8 b1d; s16 h1e; f32 v20[4]; f32 v30[4]; char p40[0x10]; } E_SndEmit_OffsetPositions_1_0012F7E0;
-typedef struct { s32 a; s32 b; char p8[0x10]; s32 x18; char p1c; u8 b1d; s16 h1e; char p20[0x30]; } E_SndEmit_StopAllB_1_0012F880;
-typedef struct { s32 a; s32 b; char p8[0x10]; s32 x18; char p1c; u8 b1d; s16 h1e; char p20[0x30]; } E_SndEmit_KillAll_1_0012F920;
 typedef struct {
     Vec a;
     Vec b;
@@ -59,35 +57,9 @@ typedef struct {
     f32 pad30[4];
     f32 box[4];
 } S_SndEmit_Update3D_1_0012FC20;
-typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    f32 pad0C;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s8 s1C;
-    f32 pos[4];
-    f32 v[4];
-} S_SndEmit_UpdateAmbientRandom_1_00130090;
-typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    f32 pad0C;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s8 s1C;
-    f32 pos[4];
-    f32 v[4];
-} S_SndEmit_UpdateLooping_1_001302A0;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 pad; s16 h; s16 vol; } St_Strm_Update_1_001304C0;
-typedef struct { s8 on; s8 idx; s8 x2; s8 x3; s16 x4; s16 x6; s16 x8; s16 xA; s16 xC; s8 xE; s8 xF; u8 p10[0x40]; Vec v; u8 p60[0x20]; } Snd_SndCh_SetVolume_2_001310B0;
 typedef struct { u8 p[0x3C]; s16 x3C; u8 q[0x42]; } Snd_SndCh_SetPitch_1_00131130;
 typedef struct { char p[0x24]; f32 x24; f32 x28; char q[0x54]; } S_SndCh_GetPosition_1_00131180;
-typedef struct { s8 on; s8 idx; s8 x2; s8 x3; s16 x4; s16 x6; s16 x8; s16 xA; s16 xC; s8 xE; s8 xF; u8 p10[0x40]; Vec v; u8 p60[0x20]; } Snd_SndCh_SetPosition_2_001311E0;
 typedef struct { char p[0x44]; f32 x44; char q[0x38]; } S_SndCh_SetRange_0_00131250;
 typedef struct { u8 p[0x40]; f32 x40; u8 r[0x3C]; } Snd_SndCh_SetFalloff_0_001312C0;
 typedef struct { s8 b0; s8 b1; char p2[0xE]; Vec v; char p20[0x14]; s32 x34; s32 x38; char rest[0x44]; } E_SndCh_SetPositionStatic_1_00131330;
@@ -99,14 +71,13 @@ extern u32 gSoundBankLoadBss_0022F088[];
 extern u32 gSoundBankLoadBss_0022F08C[];
 extern u8 gSoundSbss_00201ED4[4];
 extern Flags8 gSoundBankLoadBss_0022EC40[];
-extern s32 gSoundBankLoadBss_0022F040[];
+extern s32 gSoundBankLoadBss_0022F040[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 E_SndEmit_StopAllA_1_0012F640 D_0026F0D0[0x40];
 f32 D_0026F090[0x10];
 extern f32 gSoundEmitterBss_002F16C0[];
 extern f32 gMatrixFromData_001F2160[4];
 extern s16 D_00201EE2;
-typedef struct { unsigned char : 1; unsigned char f : 1; } View_Strm_Stop_2_00130440;
 extern St_Strm_Update_1_001304C0 gSoundEmitterSbss_00201EE0;
 extern Vec gMatrixFromData_001F2150;
 extern SndCh gSoundBankLoadBss_0022CBC0[];
@@ -117,8 +88,8 @@ s32 SndBank_IopTransferC_0_0012F3A0(H *arg0, u32 arg1);
 void SndEmit_SetEnabled_0_0012F6E0(s8 arg0);
 void SndEmit_SpawnFromMap_0_0012F9D0(s8 *arg0);
 void SndEmit_Update3D_1_0012FC20(S_SndEmit_Update3D_1_0012FC20 *o);
-void SndEmit_UpdateAmbientRandom_1_00130090(S_SndEmit_UpdateAmbientRandom_1_00130090 *o);
-void SndEmit_UpdateLooping_1_001302A0(S_SndEmit_UpdateLooping_1_001302A0 *o);
+void SndEmit_UpdateAmbientRandom_1_00130090(Rec40e *o);
+void SndEmit_UpdateLooping_1_001302A0(Rec40e *o);
 s16 Strm_GetParam_0_001303C0(void);
 void Strm_SetVolume_2_001303D0(u16 v);
 void Strm_SetFadeStep_1_001304B0(s16 arg0);
@@ -292,7 +263,7 @@ void SndEmit_OffsetPositions_1_0012F7E0(f32 *v)
 void SndEmit_StopAllB_1_0012F880(void)
 {
     s32 n = 64;
-    E_SndEmit_StopAllB_1_0012F880 *e = D_0026F0D0;
+    Rec50 *e = D_0026F0D0;
     while (n--) {
         if (e->b != -1) {
             SndCh_Stop_2_00131440(e->b);
@@ -312,7 +283,7 @@ void SndEmit_StopAllB_1_0012F880(void)
 void SndEmit_KillAll_1_0012F920(void)
 {
     s32 n = 64;
-    E_SndEmit_KillAll_1_0012F920 *e = D_0026F0D0;
+    Rec50 *e = D_0026F0D0;
     while (n--) {
         if (e->b != -1) {
             SndCh_StopNow_1_001314A0(e->b);
@@ -493,7 +464,7 @@ void SndEmit_Update3D_1_0012FC20(S_SndEmit_Update3D_1_0012FC20 *o) {
 }
 
 /* SndEmit_UpdateAmbientRandom_1_00130090 */
-void SndEmit_UpdateAmbientRandom_1_00130090(S_SndEmit_UpdateAmbientRandom_1_00130090 *o) {
+void SndEmit_UpdateAmbientRandom_1_00130090(Rec40e *o) {
     f32 d[4];
     f32 a;
 
@@ -517,7 +488,7 @@ void SndEmit_UpdateAmbientRandom_1_00130090(S_SndEmit_UpdateAmbientRandom_1_0013
 }
 
 /* SndEmit_UpdateLooping_1_001302A0 */
-void SndEmit_UpdateLooping_1_001302A0(S_SndEmit_UpdateLooping_1_001302A0 *o) {
+void SndEmit_UpdateLooping_1_001302A0(Rec40e *o) {
     f32 d[4];
     f32 t[2];
     f32 a;
@@ -564,13 +535,13 @@ void Strm_SetVolume_2_001303D0(u16 v) {
 
 void Strm_Stop_2_00130440(void)
 {
-    if (((View_Strm_Stop_2_00130440 *)&gSoundEmitterSbss_00201EE0)->f) {
+    if (((Rec1 *)&gSoundEmitterSbss_00201EE0)->f) {
         int v = 0;
         Strm_DrvStop_0_001D8C80(1);
         Strm_DrvSetParamA_0_001D8C60(1);
         Strm_DrvClose_1_001D8DF0();
         SndDrv_CallRpcSyncWait_2_001D7EC0();
-        ((View_Strm_Stop_2_00130440 *)&gSoundEmitterSbss_00201EE0)->f = v;
+        ((Rec1 *)&gSoundEmitterSbss_00201EE0)->f = v;
     }
 }
 
@@ -675,7 +646,7 @@ void SndCh_Update3D_2_00130810(SndCh *s) {
         pan = -256.0f;
         break;
     case 1:
-        pan = 162.65636f * (ang - 3.1415927f);
+        pan = 162.65636f * (ang - PI);
         if (pan < -511.0f) pan += 1022.0f;
         if (!(pan <= 511.0f)) pan -= 1022.0f;
         pan = pan < 0.0f ? pan : -pan;
@@ -688,7 +659,7 @@ void SndCh_Update3D_2_00130810(SndCh *s) {
         }
         break;
     case 2:
-        pan = 162.65636f * (ang - 3.1415927f);
+        pan = 162.65636f * (ang - PI);
         cur = s->xC;
         if (cur > -1024 && cur < -767 && !(pan <= -256.0f)) {
             pan -= 1024.0f;
@@ -789,9 +760,9 @@ s32 SndCh_IsPlaying_1_00131060(s32 i)
 }
 
 /* SndCh_SetVolume_2_001310B0 */
-static inline Snd_SndCh_SetVolume_2_001310B0 *get_SndCh_SetVolume_2_001310B0(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
+static inline Rec80a *get_SndCh_SetVolume_2_001310B0(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
 s32 SndCh_SetVolume_2_001310B0(s32 a, s16 v) {
-    Snd_SndCh_SetVolume_2_001310B0 *s = get_SndCh_SetVolume_2_001310B0(a);
+    Rec80a *s = get_SndCh_SetVolume_2_001310B0(a);
     if (s == 0) return -1;
     if (v < 0) v = 0;
     if (v > 0x7F) v = 0x7F;
@@ -829,9 +800,9 @@ s32 SndCh_GetPosition_1_00131180(s32 arg0, f32 *arg1) {
 }
 
 /* SndCh_SetPosition_2_001311E0 */
-static inline Snd_SndCh_SetPosition_2_001311E0 *get_SndCh_SetPosition_2_001311E0(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
+static inline Rec80a *get_SndCh_SetPosition_2_001311E0(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
 s32 SndCh_SetPosition_2_001311E0(s32 a, Vec *b) {
-    Snd_SndCh_SetPosition_2_001311E0 *s = get_SndCh_SetPosition_2_001311E0(a);
+    Rec80a *s = get_SndCh_SetPosition_2_001311E0(a);
     if (s == 0) return -1;
     sceVu0CopyVector(&s->v, b);
     return 0;

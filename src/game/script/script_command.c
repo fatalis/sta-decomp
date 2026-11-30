@@ -3,9 +3,8 @@
 #include "game/script.h"
 typedef ScrVal Val;
 /* a view of ScrVar, not merged */
-typedef struct { s32 type; union { s32 i; f32 f; } v; } V;
 /* a view of ScriptSlot, not merged */
-typedef struct { char pad[0xD8]; V e[1]; } B;
+typedef struct { char pad[0xD8]; Rec8c e[1]; } B;
 /* a view of ScriptCmd, not merged */
 typedef struct { char p0[8]; u8 idx; char p9[7]; s32 type; char p14[4]; union { s8 c; u8 uc; s16 h; u16 uh; s32 i; u32 u; f32 f; } v; } A;
 /* a view of ScriptSlot, not merged */
@@ -14,10 +13,7 @@ typedef struct { s32 v; char rest[0x254]; } E;
 typedef struct { char p0[4]; s32 n; char p8[0x28C]; E e[1]; } S;
 extern B *gEnemyScriptSbss_00201FA8;
 extern S *gScriptEventSbss_00201FA4;
-void ScrCmd_GetArg0_2_00164CC0(ScriptCmd *);
-void ScrCmd_GetVar_1_00164CE0(ScriptCmd *);
 void ScrCmd_SetVar_1_00164DC0(A *a);
-void ScrCmd_SendEvent_1_00164EE0(ScriptCmd *);
 void *Script_GetArgPtr_2_00165130(void *, u8);
 
 /* ScrCmd_GetArg0_2_00164CC0 */
@@ -48,7 +44,7 @@ void ScrCmd_GetVar_1_00164CE0(ScriptCmd *a0) {
 
 /* ScrCmd_SetVar_1_00164DC0 */
 void ScrCmd_SetVar_1_00164DC0(A *a) {
-    V *e = &gEnemyScriptSbss_00201FA8->e[a->idx];
+    Rec8c *e = &gEnemyScriptSbss_00201FA8->e[a->idx];
     e->type = a->type;
     switch (e->type) {
     case 0: e->v.i = a->v.c; break;

@@ -6,20 +6,18 @@
 #include "game/ui_types.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
-typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } O_SaveMenu_ConfirmLoad_0_0018D060;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
-typedef struct { s32 x0; s32 x4; } A;
 typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawSlot_1_0018D420;
 typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
 extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuData_001F2A50;
 extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
-void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
+void SaveMenu_ConfirmLoad_0_0018D060(Rec10j *o);
 void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o);
 void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0);
-void SaveMenu_Open_1_0018D360(A *a);
+void SaveMenu_Open_1_0018D360(Word2 *a);
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
@@ -30,7 +28,6 @@ void Strm_SetFadeStep_1_001304B0(s32);
 UiList** MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
-void SaveMenu_UpdateCardFlags_1_0018E120(s32, s32 *);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(s8 *, s32, u32, f32, f32, f32);
 s8 MenuStack_Pop_1_00189EA0(void);
@@ -39,7 +36,7 @@ void SaveMenu_CheckCard_0_0018DFB0(s8 *);
 void SaveMenu_Retry_0_0018E0B0(s8 *);
 
 /* SaveMenu_ConfirmLoad_0_0018D060 */
-void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o) {
+void SaveMenu_ConfirmLoad_0_0018D060(Rec10j *o) {
     if (SaveSys_IsCardReady_0_001E6110() != 0) {
         MenuProc_Set_1_0018B150(gSaveMenuSlotBss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel_0_0018D000, 0, 1.0f);
         MenuProc_Run_1_0018B320(gSaveMenuSlotBss_004A0FC0);
@@ -96,7 +93,7 @@ void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
 }
 
 /* SaveMenu_Open_1_0018D360 */
-void SaveMenu_Open_1_0018D360(A *a) {
+void SaveMenu_Open_1_0018D360(Word2 *a) {
     SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
     SaveMenu_UpdateCardFlags_1_0018E120(1, gOptionBss_004A106C);
     switch (a->x0) {

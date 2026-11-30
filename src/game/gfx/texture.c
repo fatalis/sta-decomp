@@ -9,13 +9,11 @@ typedef struct {
     u64 SBP:14; u64 p0:2; u64 SBW:6; u64 p1:2; u64 SPSM:6; u64 p2:2;
     u64 DBP:14; u64 p3:2; u64 DBW:6; u64 p4:2; u64 DPSM:6; u64 p5:2;
 } Bbuf;
-typedef struct { s32 x0; s32 x4; } Img;
 typedef struct { u8 pad0[8]; s32 off[7]; s32 x24; Bbuf bb; Bbuf pb; u8 pad38[8]; } M;
-typedef struct { u8 pad0[0x10]; M m; } Ent;
 typedef struct {
     GsTexture0 t0;
     GsTexture1 t1;
-    Img *x10;
+    Word2 *x10;
     u8 pad14[0xC];
     u16 h20;
     s16 h22;
@@ -34,23 +32,14 @@ typedef struct N { s32 x0; struct N *next; } N;
 typedef struct { N *head; s32 x4; } B_Tex_UploadQueued_1_00176350;
 typedef struct E { s32 a; struct E *next; u128 *pkt; s32 pad; } E;
 typedef struct { E *head; E *tail; } B_Tex_FlushLayer_0_00176440;
-typedef union { u128 q; u64 d[2]; } Q;
 typedef struct { u64 pad:14; u64 lv:6; u64 ty:6; u64 rest:38; } A0;
 typedef struct { u16 lo:4; u16 ty:6; u16 hi:6; } C;
 typedef struct { u8 lv:6; u8 hi:2; } B_Tex_SetTex0_1_00176550;
-typedef struct { GsTexture0 t0; GsTexture1 t1; } TexRegs;
 typedef struct { u32 a10; u32 a14; u32 a18; u16 a1C; u16 a1E; u16 a20; u16 a22; s32 a24; } TexInfo;
 typedef union { u8 raw[0x20]; TexInfo t; } U_TexInfo;
-typedef struct { u8 pad[0x22]; s16 x22; } Owner_Vram_Reset_0_001769C0;
-typedef struct { s16 prev, next, fnext, fprev; u16 off, size; Owner_Vram_Reset_0_001769C0 *owner; } Blk_Vram_Reset_0_001769C0;
+typedef struct { s16 prev, next, fnext, fprev; u16 off, size; Rec24 *owner; } Blk_Vram_Reset_0_001769C0;
 typedef struct { u64 a; u64 b; char p10[0x18]; u8 kind; } Obj;
 typedef struct { u8 pad[0x28]; u8 type; } Owner_Vram_AllocForTex_0_00176BF0;
-typedef struct {
-    s16 prev, next, fnext, fprev;
-    u16 off, size;
-    Owner_Vram_AllocForTex_0_00176BF0 *owner;
-} Blk_Vram_AllocForTex_0_00176BF0;
-typedef struct { s16 n0; s16 p2; s16 n4; s16 p6; s32 pad8; s32 used; } L;
 typedef struct { u8 pad[0x4C]; s32 x4C; } Q50;
 /* a view of TexHashNode, not merged */
 typedef struct { u8 pad[0x10]; s8 **x10; u8 pad14[8]; s16 x1C; s16 x1E; u16 x20; s16 x22; s32 x24; u8 b0:3; u8 pad29[7]; } E30;
@@ -60,7 +49,7 @@ typedef struct {
     s16 x8, xA, xC, xE;
 } G;
 extern s16 D_00222A1A[];
-extern s32 gTextureBss_004830E0[];
+extern s32 gTextureBss_004830E0[0x4];
 extern s32 gTextureBss_004830E4[];
 extern s32 gTextureBss_004830E8[];
 extern s32 gTextureBss_004830EC[];
@@ -68,7 +57,7 @@ extern volatile s16 gTextureBss_004830DC[];
 extern s16 D_004830DE[];
 extern Blk_Tex_Upload_0_00175CD0 gVramBlocks_0047F0C0[];
 extern U_TexInfo gTextureBss_00438A10;
-extern u8 gTextureBss_00438A30[];
+extern u8 gTextureBss_00438A30[0x40];
 extern B_Tex_UploadQueued_1_00176350 gTextureBss_00438A70[];
 extern E gTextureBss_0043F080[];
 extern s32 gTextureBss_00438A14[];
@@ -274,8 +263,8 @@ void Tex_FlushLayer_0_00176440(u32 a) {
     E *e;
     E **t;
     B_Tex_FlushLayer_0_00176440 *b;
-    Q *p;
-    Q q;
+    Rec10F *p;
+    Rec10F q;
 
     if (gTextureSbss_00202010 != key) {
         gTextureSbss_00202010 = key;
@@ -284,7 +273,7 @@ void Tex_FlushLayer_0_00176440(u32 a) {
         e = &gTextureBss_0043F080[gTextureSbss_0020200C];
         gTextureBss_00438A30[v >> 6] = 1;
         GsPkt_CloseChain_1_001549D0();
-        p = (Q *)GsPkt_Alloc_3_00154A80(1);
+        p = (Rec10F *)GsPkt_Alloc_3_00154A80(1);
         q.q = 0;
         q.d[0] = 0x10000000;
         *p = q;
@@ -564,7 +553,7 @@ found:
 /* Vram_AllocBlock_1_00176FB0 */
 #define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)
 
-static inline Owner_Vram_Reset_0_001769C0 *Vram_BlockOwner(s16 b) {
+static inline Rec24 *Vram_BlockOwner(s16 b) {
     return gVramBlocks_0047F0C0[b].owner;
 }
 
@@ -578,9 +567,9 @@ static inline void Vram_BlockGrow(s16 dst, s16 src) {
 s16 Vram_AllocBlock_1_00176FB0(s32 x) {
     s16 i;
     u32 self;
-    Owner_Vram_Reset_0_001769C0 *owner;
+    Rec24 *owner;
     s32 next;
-    Owner_Vram_Reset_0_001769C0 *nextOwner;
+    Rec24 *nextOwner;
     s16 head;
 
     i = x;

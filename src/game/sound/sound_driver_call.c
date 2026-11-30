@@ -11,16 +11,16 @@ CD gSoundDriverCallBss_004B9EF0;
 
 const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20, 0x31, 0xa, 0, 0, 0, 0 };
 extern CD gSoundDriverCallBss_004B9EF0;
-extern u8 gSoundDriverCallBss_004B7A40[];
-extern u8 gSoundDriverCallBss_004B7CB0[];
+extern u8 gSoundDriverCallBss_004B7A40[0x200];
+extern u8 gSoundDriverCallBss_004B7CB0[0x200];
 extern s32 _gp;
-extern int gSoundDriverCallBss_004B7EB0[];
+extern int gSoundDriverCallBss_004B7EB0[0x10];
 extern s32 gSoundDriverCallSdata_00201E38;
 extern s32 gSoundDriverCallSbss_00202300;
 extern s32 gSoundDriverCallSbss_002022FC;
-extern s32 gSoundDriverCallBss_004B7C40[];
-extern s32 gSoundDriverCallBss_004B7C90[];
-extern char gSoundDriverCallBss_004B7840[];
+extern s32 gSoundDriverCallBss_004B7C40[0x14];
+extern s32 gSoundDriverCallBss_004B7C90[0x8];
+extern char gSoundDriverCallBss_004B7840[0x200];
 void SndDrv_SetCallback_1_001D8320(int index, int value);
 s32* SndDrv_GetRecvBuffer_1_001D8340(void);
 s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
@@ -306,7 +306,7 @@ out:
  * reply buffer, whose first word is cleared first. The buffer is volatile:
  * that is what keeps its address out of the copy loop's registers. */
 typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *replySize);
-extern volatile s32 gSoundDriverCallBss_004B7740[];
+extern volatile s32 gSoundDriverCallBss_004B7740[0x40];
 
 static inline void SndDrv_CopyBytes(void *dst, void *src, s32 size) {
     s32 i;

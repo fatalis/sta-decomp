@@ -7,8 +7,6 @@
 #include "game/save.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
-typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_SpawnAt_0_001AE620;
-typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_Spawn_0_001AE7C0;
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_ItemObj_Drop_0_001AE900;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Vec_ItemObj_Drop_0_001AE900 a; Vec_ItemObj_Drop_0_001AE900 b; Vec_ItemObj_Drop_0_001AE900 c; } Ent_ItemObj_Drop_0_001AE900;
 typedef struct {
@@ -65,13 +63,6 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_Drop_0_001AE900;
-typedef struct { Vec m[4]; } Mtx_ItemObj_SpawnFromMap_0_001AEE80;
-typedef struct {
-    u8 pad[0x10];
-    s32 f10;
-    u8 pad2[0x60 - 0x14];
-    Vec a, b, c;
-} Ent_ItemObj_SpawnFromMap_0_001AEE80;
 typedef struct {
     Vec m[3];
     Vec pos;
@@ -103,13 +94,6 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_SpawnFromMap_0_001AEE80;
-typedef struct { Vec m[4]; } MtxA;
-typedef struct {
-    u8 pad[0x10];
-    s32 f10;
-    u8 pad2[0x60 - 0x14];
-    Vec a, b, c;
-} Ent_ItemObj_SpawnFromSource_0_001AF150;
 typedef struct {
     u8 pad[0x18];
     s32 f18;
@@ -170,8 +154,8 @@ typedef union { s16 raw[0x48]; volatile G_ItemObj_Free_1_001AF4A0 g; } U_SpawnLi
 typedef struct { char b[0x90]; } E;
 typedef struct { s32 a; u32 count; s32 b; s32 c; } Hdr;
 extern Obj3D *gItemObjectSbss_00202288;
-extern Ent_ItemObj_SpawnAt_0_001AE620 *gItemObjectSbss_002022B0;
-extern f32 gMatrixFromData_001F2170[];
+extern ItemDefinition *gItemObjectSbss_002022B0;
+extern f32 gMatrixFromData_001F2170[0x10];
 extern s32 gMapSbss_00201E80;
 extern Vec gItemObjectSpawnData_001F3820;
 extern Vec gItemObjectSpawnData_001F3830;
@@ -201,11 +185,10 @@ void ItemObj_FreeAll_0_001AF840(void);
 void ItemObj_SetPools_0_001AF970(s32 arg0, s32 arg1);
 void ItemObj_ClearTables_1_001AFA20(void);
 E* Item_GetData_1_001AFC40(s16 i);
-s32 Item_GetTable_1_001AFC90(void);
+ItemDefinition *Item_GetTable_1_001AFC90(void);
 s32 Item_LoadTableB_0_001AFFA0(void *a);
-void Mtx_Compose_2_00173FD0(void *, void *, void *, void *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Map_CopyOrigin_0_001B51E0(s32, void *);
-void* ItemObj_AllocSlot_1_001AE360(s16, u8);
 s32 ItemObj_FindGround_0_001AE250(s32 *, Vec_ItemObj_Drop_0_001AE900 *, f32 *);
 void Map_DecodeTransform_0_001B59E0(Src *, Vec *, Vec *, Vec *);
 s32 MapState_GetField_0_001A9D50(u32, u16);
@@ -221,7 +204,7 @@ s32 Arc_LoadFile_2_00159DD0(s32, void *, void*, void *);
 
 Obj3D *ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b) {
     Obj3D *s = 0;
-    Ent_ItemObj_SpawnAt_0_001AE620 *t = gItemObjectSbss_002022B0;
+    Rec90 *t = gItemObjectSbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -259,7 +242,7 @@ Obj3D *ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b) {
 
 Obj3D *ItemObj_Spawn_0_001AE7C0(s16 id) {
     Obj3D *s = 0;
-    Ent_ItemObj_Spawn_0_001AE7C0 *t = gItemObjectSbss_002022B0;
+    Rec90 *t = gItemObjectSbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -421,9 +404,9 @@ Obj_ItemObj_Drop_0_001AE900 *ItemObj_SpawnThrown_0_001AEC00(s32 arg0, s16 id, Ve
 /* ItemObj_SpawnFromMap_0_001AEE80 */
 Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
 static inline void update_ItemObj_SpawnFromMap_0_001AEE80(Obj_ItemObj_SpawnFromMap_0_001AEE80 *o) {
-    Mtx_ItemObj_SpawnFromMap_0_001AEE80 m;
-    Ent_ItemObj_SpawnFromMap_0_001AEE80 *e;
-    Ent_ItemObj_SpawnFromMap_0_001AEE80 *ents = gItemObjectSbss_002022B0;
+    Rec40 m;
+    Rec90b *e;
+    Rec90b *ents = gItemObjectSbss_002022B0;
     if (o == NULL) return;
     if (o->f9C == -1) return;
     if (o->c1) {
@@ -438,7 +421,7 @@ static inline void update_ItemObj_SpawnFromMap_0_001AEE80(Obj_ItemObj_SpawnFromM
 }
 
 Obj_ItemObj_SpawnFromMap_0_001AEE80 *ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec *a, Vec *b, s16 arg4) {
-    Ent_ItemObj_SpawnFromMap_0_001AEE80 *ents;
+    Rec90b *ents;
     s32 side;
     Obj_ItemObj_SpawnFromMap_0_001AEE80 *o;
     s16 *cnt;
@@ -479,9 +462,9 @@ Obj_ItemObj_SpawnFromMap_0_001AEE80 *ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, 
 
 /* ItemObj_SpawnFromSource_0_001AF150 */
 static inline void update_ItemObj_SpawnFromSource_0_001AF150(Obj_ItemObj_SpawnFromSource_0_001AF150 *o) {
-    MtxA m;
-    Ent_ItemObj_SpawnFromSource_0_001AF150 *e;
-    Ent_ItemObj_SpawnFromSource_0_001AF150 *ents = gItemObjectSbss_002022B0;
+    Rec40 m;
+    Rec90b *e;
+    Rec90b *ents = gItemObjectSbss_002022B0;
     if (o == NULL) return;
     if (o->f9C == -1) return;
     if (o->c1) {
@@ -496,7 +479,7 @@ static inline void update_ItemObj_SpawnFromSource_0_001AF150(Obj_ItemObj_SpawnFr
 }
 
 Obj_ItemObj_SpawnFromSource_0_001AF150 *ItemObj_SpawnFromSource_0_001AF150(s32 arg0, Src *arg1, u16 arg2, Vec *arg3) {
-    Ent_ItemObj_SpawnFromSource_0_001AF150 *ents;
+    Rec90b *ents;
     s32 side;
     s32 k;
     Obj_ItemObj_SpawnFromSource_0_001AF150 *o;
@@ -742,8 +725,8 @@ E *Item_GetData_1_001AFC40(s16 i)
 
 /* Item_GetTable_1_001AFC90 */
 
-s32 Item_GetTable_1_001AFC90(void) {
-    return (*(s32 *)&gItemObjectSbss_002022B0);
+ItemDefinition *Item_GetTable_1_001AFC90(void) {
+    return (ItemDefinition *)(*(s32 *)&gItemObjectSbss_002022B0);
 }
 
 /* Item_LoadTables_0_001AFCA0 */

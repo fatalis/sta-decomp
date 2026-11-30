@@ -7,7 +7,6 @@ s32 Player_GetStat_2_001CD450(s32, u8 *, s32, s32);
 s32 rand(void);
 
 /* Combat_RandomizeDamage_0_001AB2C0 */
-static inline f32 u2f(u32 x) { return x; }
 
 s32 Combat_RandomizeDamage_0_001AB2C0(P *a0, u16 *a1, s32 a2) {
     s32 i;

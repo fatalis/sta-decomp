@@ -12,10 +12,8 @@ typedef struct { Vec p; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } E;
 typedef struct { u8 pad[0x10]; Vec pos; u8 pad20[0x5C]; u16 n; u8 pad7E[0xEA]; E *e; } O_Map_SetupLights_0_001B7380;
 typedef struct { u8 p:3; u8 v:1; } BF3;
 typedef struct { u8 pad[0x18]; u16 x18; u16 x1A; u8 pad2[0x30 - 0x1C]; } E_MapObj_GetNodeFlags_0_001B76C0;
-typedef struct { char p[0x1A]; u16 id; char rest[0x14]; } E_MapObj_GetNode_0_001B77A0;
-typedef struct { char pad[0x6E]; u16 n; char p70[0xC8]; E_MapObj_GetNode_0_001B77A0 *e; } T_MapObj_GetNode_0_001B77A0;
-typedef struct { char p[0x1A]; u16 id; char rest[0x14]; } E_MapObj_GetNodeIndex_0_001B7840;
-typedef struct { char pad[0x6E]; u16 n; char p70[0xC8]; E_MapObj_GetNodeIndex_0_001B7840 *e; } T_MapObj_GetNodeIndex_0_001B7840;
+typedef struct { char pad[0x6E]; u16 n; char p70[0xC8]; Rec30c *e; } T_MapObj_GetNode_0_001B77A0;
+typedef struct { char pad[0x6E]; u16 n; char p70[0xC8]; Rec30c *e; } T_MapObj_GetNodeIndex_0_001B7840;
 typedef struct { u8 pad[0x14]; u16 n; } C;
 typedef struct { u8 pad[0x1A]; u16 id; u8 pad2[0x14]; } E30;
 typedef struct { u8 pad[0x40]; void ***m; u8 pad2[0x3C]; } E80_MapObj_SetNodeMatrix_0_001B78D0;
@@ -35,10 +33,8 @@ typedef struct { u8 pad[0x1A]; u16 x1A; u8 p[0x14]; } It;
 typedef struct { u8 pad[0x6E]; u16 n; u8 p[0xC8]; It *items; } Obj_MapObj_StopAnim_1_001B7C10;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad2[0x14]; } E_MapObj_PlayAnim_1_001B7CD0;
 typedef struct { u8 pad[0x6E]; u16 n; u8 pad2[0xC8]; E_MapObj_PlayAnim_1_001B7CD0 *e; } P;
-typedef struct { u8 pad[0x50]; u32 a:11; u32 f:8; u32 b:13; u8 pad2[0x2C]; } E80_MapObj_GetAnimState_0_001B7D80;
-typedef struct { u8 pad[0x6E]; u16 count; u8 pad2[0x138-0x70]; E30 *arr; u8 pad3[0x180-0x13C]; E80_MapObj_GetAnimState_0_001B7D80 *ent; } Obj_MapObj_GetAnimState_0_001B7D80;
-typedef struct { u8 pad[0x50]; u32 a:11; u32 f:8; u32 b:13; u8 pad2[0x2C]; } E80_MapObj_SetAnimState_0_001B7E80;
-typedef struct { u8 pad[0x6E]; u16 count; u8 pad2[0x138-0x70]; E30 *arr; u8 pad3[0x180-0x13C]; E80_MapObj_SetAnimState_0_001B7E80 *ent; } Obj_MapObj_SetAnimState_0_001B7E80;
+typedef struct { u8 pad[0x6E]; u16 count; u8 pad2[0x138-0x70]; E30 *arr; u8 pad3[0x180-0x13C]; Rec80 *ent; } Obj_MapObj_GetAnimState_0_001B7D80;
+typedef struct { u8 pad[0x6E]; u16 count; u8 pad2[0x138-0x70]; E30 *arr; u8 pad3[0x180-0x13C]; Rec80 *ent; } Obj_MapObj_SetAnimState_0_001B7E80;
 typedef struct { u8 pad[0x13]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 pad14[0x2C]; } E_MapObj_CheckProximity_0_001B7F90;
 typedef struct { u8 pad[0x170]; E_MapObj_CheckProximity_0_001B7F90 *e; } V;
 typedef struct { u8 pad[0x18]; u16 x18; u16 x1A; } A;
@@ -55,7 +51,7 @@ void Map_SetPools_0_001B7470(s32 arg0, s32 arg1);
 f32 MapObj_GetAnimFrame_1_001B7480(s32 a0, s32 a1, u32 a2);
 f32 MapObj_GetAnimFrameB_1_001B7610(s32 arg0, s32 arg1, M2C_UNK arg2);
 s32 MapObj_GetNodeFlags_0_001B76C0(s32 a0, s32 a1);
-E_MapObj_GetNode_0_001B77A0* MapObj_GetNode_0_001B77A0(s32 a, s32 k);
+Rec30c* MapObj_GetNode_0_001B77A0(s32 a, s32 k);
 void MapObj_SetNodeMatrix_0_001B78D0(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
 void MapObj_SetNodeMatrixB_0_001B7A30(s32 arg0, s32 arg1, void *arg2);
 void MapObj_GetNodeMatrix_0_001B7B30(s32 id, s32 key, void *out);
@@ -65,15 +61,15 @@ void MapObj_SetAnimState_0_001B7E80(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_CheckProximity_0_001B7F90(A *a0, s32 *a1, s32 a2, s32 a3);
 void MapObj_StopAnimImpl_0_001B80B0(s32 a0, u32 a1);
 s8* MapObj_Find_1_001B19A0(s32);
-f32 Mdl_GetMotionLength_0_00173F70(s8 *, u16);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 void *Mdl_GetFrameData_0_001715B0(void *);
 void MapObj_PlayAnimImpl_1_001B8350(s32, s32, s32);
 void Player_GetPos_1_001C9410(Vec *);
 void Event_CheckTrigger_0_00179F80(S_MapObj_GetAnimFrame_1_001B7480 *);
 s32 MapState_GetField_0_001A9D50(s32, u16);
 void MapState_SetField_0_001A9E10(s32, u16, u8);
-void MapObj_SetAnimFrame_0_001B87C0(s8 *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap_0_00171B70(s8 *, u16, f32);
+void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s8 *, s8 *);
 void Sfx_SetTransform_1_001677C0(s8 *, s8 *);
 
@@ -249,7 +245,7 @@ s32 MapObj_GetNodeFlags_0_001B76C0(s32 a0, s32 a1) {
 
 /* MapObj_GetNode_0_001B77A0 */
 
-E_MapObj_GetNode_0_001B77A0 *MapObj_GetNode_0_001B77A0(s32 a, s32 k)
+Rec30c *MapObj_GetNode_0_001B77A0(s32 a, s32 k)
 {
     T_MapObj_GetNode_0_001B77A0 *t = MapObj_Find_1_001B19A0(a);
     s32 i;

@@ -12,7 +12,7 @@ void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg
 void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1);
 s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3);
 Qword* GsPkt_Alloc_3_00154A80(s32);
-f32 Vec_DistSq_3_0015DF20(s8 *, f32 *);
+f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 
 /* Glow_OffsetAll_0_0015D5A0 */
 void Glow_OffsetAll_0_0015D5A0(f32 *d)

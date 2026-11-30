@@ -3,7 +3,6 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/string.h"
-typedef struct { s32 x0; s32 x4; } A0;
 typedef struct { f32 x[4]; f32 f10; f32 f14; f32 f18; f32 f1C; } A3;
 extern u32 gScreenFxDrawSbss_00201F00;
 extern u32 gScreenFxDrawSbss_00201EF4;
@@ -11,7 +10,7 @@ extern u32 gScreenFxBeginSbss_00201EF0;
 extern u8 gScreenFxBeginSbss_00201F0C;
 void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c);
 void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h);
-void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3);
+void ScreenFx_DrawSprite_0_001323C0(Word2 *a0, u32 a1, u32 a2, A3 *a3);
 void ScreenFx_Draw_0_00132930(s32 arg0);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 Qword* GsPkt_Alloc_3_00154A80(s32);
@@ -255,7 +254,7 @@ void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
 
 /* ScreenFx_DrawSprite_0_001323C0 */
 
-void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3) {
+void ScreenFx_DrawSprite_0_001323C0(Word2 *a0, u32 a1, u32 a2, A3 *a3) {
     Qword *p;
     Qword q;
     f32 f;

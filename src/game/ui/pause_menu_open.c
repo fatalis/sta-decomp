@@ -3,14 +3,12 @@
 #include "game/ui.h"
 #include "common.h"
 typedef UiArg Arg;
-typedef struct { s32 x0; } Ev;
 void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-void PauseMenu_Update_0_0019E400(Ev *);
-void PauseMenu_GetEntry_0_0019E780(void);
+void PauseMenu_Update_0_0019E400(Word1 *);
 extern f32 D_004A32CC[];
 
-void PauseMenu_Open_0_0019E2F0(Ev *arg0) {
+void PauseMenu_Open_0_0019E2F0(Word1 *arg0) {
     Qword2 q;
     Arg a;
 

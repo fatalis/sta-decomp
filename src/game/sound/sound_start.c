@@ -13,7 +13,7 @@ typedef struct Ch {
     u32 off : 24;
     u16 xC;
     u16 xE;
-    H h;
+    Word4 h;
 } Ch;
 typedef struct { u8 pad0[0x10]; u8 **x10; } Src;
 extern s32 gSoundBankLoadBss_0022F060[];

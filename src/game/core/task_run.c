@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/core.h"
 #include "game/data.h"
-extern s32 gTaskRunBss_002F0F40[];
+extern s32 gTaskRunBss_002F0F40[0x4];
 void Task_FlushWrap_0_0014DAC0(void);
 void Task_KillWrap_0_0014DAF0(s32 arg0);
 void Task_SetPriorityWrap_0_0014DB00(s32 arg0, s16 arg1, s32 arg2);

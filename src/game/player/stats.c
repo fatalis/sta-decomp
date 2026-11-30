@@ -2,30 +2,29 @@
 #include "common.h"
 #include "game/player.h"
 #include "sdk/string.h"
+#include "game/item.h"
 typedef struct { u8 pad[0x20]; u16 type; u8 pad22[8]; u8 b[6]; u16 v[6]; f32 f[0x15]; } E_Stats_CalcAttack_0_001CF510;
 typedef struct { u8 pad[0x4A]; u16 v[6]; } E2;
 typedef struct { u16 v[6]; f32 f; } R;
 typedef struct { u8 pad[0x20]; u16 type; u8 pad22[8]; u8 b[6]; u16 v[6]; } E_Stats_CalcDefense_0_001D0000;
 typedef struct { u16 v[6]; } A;
-typedef struct { u16 v[8]; } B;
 typedef struct { u8 pad[0x26]; u8 b[6]; u16 h[8]; u8 pad3C[0x54]; } E_Stats_CalcBase_0_001D08E0;
 typedef struct { u8 v; u8 pad[3]; } B4;
 typedef struct { char pad[8]; u16 a, b, c, d; } S_Stats_CalcMaxHp_0_001D10B0;
 typedef struct { u16 a, b, c, d; } S_Stats_CalcMaxMp_0_001D1110;
-typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x8A]; } E_Stats_CalcWeight_0_001D1170;
 typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight_0_001D1170;
 typedef union { u8 raw[0x90]; E_Stats_CalcAttack_0_001CF510 atk; E_Stats_CalcDefense_0_001D0000 def; E_Stats_CalcBase_0_001D08E0 base; } U_StatBlock;
 extern U_StatBlock gStatsBss_004B5DD0[];
 void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k);
 void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32 f);
-void Stats_AddWeighted_1_001D0610(A *a, B *b);
+void Stats_AddWeighted_1_001D0610(A *a, Half8 *b);
 void Stats_CalcBase_0_001D08E0(s16 *out, s32 *st, s16 *a, B4 *b);
 u16 Stats_CalcMaxHp_0_001D10B0(S_Stats_CalcMaxHp_0_001D10B0 *s);
 u16 Stats_CalcMaxMp_0_001D1110(S_Stats_CalcMaxMp_0_001D1110 *s);
 void Item_GetStatBlock_0_001D1240(void *, s16, u8);
 u8* PlayerData_Get_2_001C9BA0(void);
-E_Stats_CalcWeight_0_001D1170* Item_GetTable_1_001AFC90(void);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 
 /* Stats_CalcAttack_0_001CF510 */
 static inline s32 isType_Stats_CalcAttack_0_001CF510(u16 t) {
@@ -35,7 +34,6 @@ static inline s32 isType_Stats_CalcAttack_0_001CF510(u16 t) {
     }
     return 0;
 }
-static inline f32 u2f(u32 x) { return x; }
 static inline void addv(R *a0, E_Stats_CalcAttack_0_001CF510 *e, f32 k) {
     a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->v[0]));
     a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->v[1]));
@@ -183,7 +181,7 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
 }
 
 /* Stats_AddWeighted_1_001D0610 */
-void Stats_AddWeighted_1_001D0610(A *a, B *b) {
+void Stats_AddWeighted_1_001D0610(A *a, Half8 *b) {
     a->v[0] += (b->v[0] + b->v[3] + ((b->v[1] + b->v[2]) >> 1)) / 15;
     a->v[1] += ((b->v[1] >> 1) + ((b->v[0] >> 1) + b->v[2] * 2)) / 15;
     a->v[2] += ((b->v[1] >> 1) + ((b->v[0] >> 1) + b->v[3] * 2)) / 15;
@@ -252,7 +250,7 @@ u16 Stats_CalcMaxMp_0_001D1110(S_Stats_CalcMaxMp_0_001D1110 *s)
 
 s32 Stats_CalcWeight_0_001D1170(void) {
     S_Stats_CalcWeight_0_001D1170 *s;
-    E_Stats_CalcWeight_0_001D1170 *e;
+    ItemDefinition *e;
     u32 i;
     s32 sum;
     s = PlayerData_Get_2_001C9BA0();

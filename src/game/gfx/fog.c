@@ -15,9 +15,9 @@ typedef struct {
 } O;
 typedef struct { Vec v0; Vec a[4]; Vec b[4]; Vec c; } D30;
 extern Mtx gMatrixFromData_001F2170;
-extern f32 gFogData_001F2060[];
-extern Vec gPlayerData_001F2080[];
-extern Vec gPlayerData_001F20C0[];
+extern f32 gFogData_001F2060[4];
+extern Vec gPlayerData_001F2080[0x4];
+extern Vec gPlayerData_001F20C0[0x4];
 extern Vec gMatrixFromData_001F2110[];
 extern D30 gGlowInitBss_0030D0E0;
 void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2);
@@ -26,8 +26,7 @@ void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0CopyVector(Vec *, Vec *);
 
 /* Fog_BuildPlanes_0_0015CD30 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define DEG(d) (3.1415927f * (d) / 180.0f)
+#define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
     Mtx m1;
@@ -68,8 +67,7 @@ void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, V
 }
 
 /* Fog_UpdatePlanes_0_0015D300 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define DEG(d) (3.1415927f * (d) / 180.0f)
+#define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_UpdatePlanes_0_0015D300(void) {
     Mtx m;

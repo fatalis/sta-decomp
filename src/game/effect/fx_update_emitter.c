@@ -25,7 +25,6 @@ void Fx_UpdateChildrenEx_1_001629E0(FxParticle *, s8, s32, f32);
 s32 Attack_TraceProjectile_0_001D22E0(FxParticle *, f32);
 static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
 static inline u32 cv(f32 x, s32 s) { x = 255.0f * x / 255.0f; return (u32)x << s; }
-static inline f32 u2f(u32 x) { return x; }
 
 static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
     u16 cols;
@@ -202,7 +201,7 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     r->x4 = pos.y;
     r->x8 = pos.z;
     if (a->type != 2) {
-        ang = 6.2831855f - o->angle;
+        ang = TWO_PI - o->angle;
         if ((s32)(0.31830987f * ang) % 2) {
             r->xC = -Angle_Wrap2PiB_2_00146B90(ang);
             r->x2D.f.b4 = 0;

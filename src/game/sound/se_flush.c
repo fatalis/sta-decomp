@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
-typedef struct { f32 v[8]; } M;
 extern s32 gSeBss_004BAA28[];
 extern s32 D_004BA044[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

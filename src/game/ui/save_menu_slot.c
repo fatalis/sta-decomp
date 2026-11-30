@@ -12,11 +12,7 @@ typedef union { u32 w; u8 c[4]; } Col_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; Col_MenuProc_DrawItemList_0_0018B860 c; } Item_MenuProc_DrawItemList_0_0018B860;
 typedef struct { u8 pad[4]; UiList *list; } Res_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 v[8]; } Tbl;
-typedef struct { s32 x0; s32 x4; u8 x8; } Obj_MenuProc_DrawItemList_0_0018B860;
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_SaveMenu_DrawSlotInfo_2_0018BCC0;
-typedef struct { s16 x0, x2, x4, x6; u16 x8; u8 xA, xB; u8 padC[2]; u8 xE, xF; } Ent;
-typedef struct { u8 pad0[0x50]; Ent e[10]; } Slot;
-typedef struct { s32 a[4]; s32 arr[8]; } Buf_MenuProc_DrawItemList_0_0018B860;
+typedef struct { u8 pad0[0x50]; Rec10d e[10]; } Slot;
 typedef struct {
     u8 pad0[0x28];
     s32 x28;
@@ -27,32 +23,14 @@ typedef struct {
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; u8 c[4]; } Item_Menu_LerpLayout_0_0018C140;
 typedef struct { u32 n; Item_Menu_LerpLayout_0_0018C140 *items; } List_Menu_LerpLayout_0_0018C140;
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} Obj18C8B0_SaveMenu_SelectSlot_0_0018C590;
-typedef struct {
     u8 pad0[0x10];
     s32 arr[8];
 } Buf18C590;
-typedef struct {
-    u8 pad0[4];
-    s32 x4;
-    u8 pad8[2];
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} Obj18C8B0_SaveMenu_ConfirmOverwrite_0_0018C8B0;
 typedef struct { u8 pad0[0xA]; u8 xA; } O_SaveMenu_HandleEvent_0_0018C4C0;
 typedef struct { s32 pad[3]; s32 xC; s32 arr[8]; } Buf_SaveMenu_HandleEvent_0_0018C4C0;
 typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; u8 pad8[4]; s16 xC; u8 xE; u8 xF; } R;
 typedef struct { u8 pad[0x20]; R r; } S1;
 typedef struct { u8 pad[0x50]; R r[1]; } S0;
-typedef struct { s32 x0; u32 flags; u8 b8; char p9; u8 bA; char pB[3]; u8 bE; } Obj_MenuProc_BackOnCancel_0_0018D000;
 extern f32 gSaveMenuSlotBss_004A1008[];
 extern Slot D_004A0900[];
 extern u8 D_004A095F[][0xF0];
@@ -62,14 +40,14 @@ extern s32 gSaveMenuSlotBss_004A0FF8[];
 extern Tbl gSaveMenuSlotData_001F2A30;
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuSlotData_001F2A10;
 extern U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10;
-void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o);
+void MenuProc_DrawItemList_0_0018B860(Recca *o);
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f);
 void SaveMenu_HandleEvent_0_0018C4C0(s32 *a);
-void SaveMenu_SelectSlot_0_0018C590(Obj18C8B0_SaveMenu_SelectSlot_0_0018C590 *o);
-void SaveMenu_ConfirmOverwrite_0_0018C8B0(Obj18C8B0_SaveMenu_ConfirmOverwrite_0_0018C8B0 *o);
+void SaveMenu_SelectSlot_0_0018C590(Rec10e *o);
+void SaveMenu_ConfirmOverwrite_0_0018C8B0(Rec10j *o);
 void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o);
-void MenuProc_BackOnCancel_0_0018D000(Obj_MenuProc_BackOnCancel_0_0018D000 *o);
+void MenuProc_BackOnCancel_0_0018D000(Rec10f *o);
 Res_MenuProc_DrawItemList_0_0018B860* MenuLayout_Get_1_00189050(s32);
 s8* MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
@@ -96,7 +74,7 @@ void SaveMenu_Exit_0_0018D140();
 
 /* MenuProc_DrawItemList_0_0018B860 */
 
-void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
+void MenuProc_DrawItemList_0_0018B860(Recca *o) {
     f32 x;
     f32 y;
     Col_MenuProc_DrawItemList_0_0018B860 c;
@@ -192,11 +170,11 @@ void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
 
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n) {
     SpriteRect t = gSaveMenuSlotData_001F2A10.v[0];
-    Ent *e = &D_004A0900[SaveSys_GetPort_1_001E8290()].e[n];
+    Rec10d *e = &D_004A0900[SaveSys_GetPort_1_001E8290()].e[n];
     s32 s0 = Save_GetSlotInfo_0_00188FF0(0)[n];
     char buf[0x100] = {0};
-    Buf_MenuProc_DrawItemList_0_0018B860 b = {0};
-    Col_SaveMenu_DrawSlotInfo_2_0018BCC0 col;
+    Word12B b = {0};
+    Word1b col;
     u8 f;
     col.w = 0x80808080;
     col.c.a = o->x2F * 2;
@@ -265,7 +243,6 @@ void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32
 }
 
 /* Menu_LerpLayout_0_0018C140 */
-static inline f32 u2f(u32 x) { return x; }
 
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     s32 i;
@@ -317,7 +294,7 @@ void SaveMenu_HandleEvent_0_0018C4C0(s32 *a) {
 
 /* SaveMenu_SelectSlot_0_0018C590 */
 
-void SaveMenu_SelectSlot_0_0018C590(Obj18C8B0_SaveMenu_SelectSlot_0_0018C590 *o) {
+void SaveMenu_SelectSlot_0_0018C590(Rec10e *o) {
     Buf18C590 buf = {0};
     s32 i;
     s32 fl;
@@ -370,7 +347,7 @@ void SaveMenu_SelectSlot_0_0018C590(Obj18C8B0_SaveMenu_SelectSlot_0_0018C590 *o)
 
 /* SaveMenu_ConfirmOverwrite_0_0018C8B0 */
 
-void SaveMenu_ConfirmOverwrite_0_0018C8B0(Obj18C8B0_SaveMenu_ConfirmOverwrite_0_0018C8B0 *o) {
+void SaveMenu_ConfirmOverwrite_0_0018C8B0(Rec10j *o) {
     if (SaveSys_IsCardReady_0_001E6110() != 0) {
         MenuProc_Set_1_0018B150(gSaveMenuSlotBss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel_0_0018D000, 0, 1.0f);
         MenuProc_Run_1_0018B320(gSaveMenuSlotBss_004A0FC0);
@@ -518,7 +495,7 @@ void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o) {
 }
 
 /* MenuProc_BackOnCancel_0_0018D000 */
-void MenuProc_BackOnCancel_0_0018D000(Obj_MenuProc_BackOnCancel_0_0018D000 *o)
+void MenuProc_BackOnCancel_0_0018D000(Rec10f *o)
 {
     if (o->flags & 0x2000) {
         o->bA = 2;

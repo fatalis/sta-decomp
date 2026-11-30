@@ -3,9 +3,8 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
-typedef struct { s16 x, y; } V_Weather_Update_0_00157D50;
 /* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
-typedef struct { u8 pad[0x130]; f32 col[3]; f32 sc; V_Weather_Update_0_00157D50 pos[2][8][11]; V_Weather_Update_0_00157D50 vel[2][8][11]; f32 t; } W;
+typedef struct { u8 pad[0x130]; f32 col[3]; f32 sc; Rec4B pos[2][8][11]; Rec4B vel[2][8][11]; f32 t; } W;
 typedef union { u8 raw[0x710]; W w; s32 layer[1]; } U_WeatherState;
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40;
@@ -83,10 +82,6 @@ extern s32 gScreenFxBss_002F19D8[];
 extern s32 gScreenFxBss_002F19DC[];
 typedef struct { unsigned char : 6; unsigned char f : 1; char pad[15]; } View_ScreenFx_EnableWeather_0_00159500;
 typedef struct { unsigned char : 5; unsigned char f : 1; char pad[15]; } View_ScreenFx_GetParamsA_0_00159590;
-typedef struct { unsigned char : 4; unsigned char f : 1; char pad[15]; } View_ScreenFx_GetParamsB_0_001595C0;
-typedef struct { unsigned char : 2; unsigned char f : 1; char pad[15]; } View_ScreenFx_SetEnabledB_0_001595F0;
-typedef struct { unsigned char : 1; unsigned char f : 1; char pad[15]; } View_ScreenFx_GetParamsC_0_00159620;
-typedef struct { unsigned char f : 1; char pad[15]; } View_ScreenFx_GetParamsD_0_00159650;
 void ScreenFx_DrawTint_0_00157320(s32 a0);
 s32* Weather_GetState_0_00157620(void);
 void Weather_Update_0_00157D50(f32 dt);
@@ -107,7 +102,7 @@ s32* ScreenFx_GetParamsD_0_00159650(int v);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
-void memcpy(V_Weather_Update_0_00157D50 (*)[11], V_Weather_Update_0_00157D50 (*)[11], s32);
+void memcpy(Rec4B (*)[11], Rec4B (*)[11], s32);
 u32 Rand_Next_3_0015ED20(void);
 void memset(void *, s32, s32);
 void Draw_Sprite_1_00155BD0(void *);
@@ -760,7 +755,7 @@ s32 *ScreenFx_GetParamsA_0_00159590(int v)
 
 s32 *ScreenFx_GetParamsB_0_001595C0(int v)
 {
-    ((View_ScreenFx_GetParamsB_0_001595C0 *)gScreenFxBss_002F2078)->f = v != 0;
+    ((Rec10G *)gScreenFxBss_002F2078)->f = v != 0;
     return gScreenFxBss_002F1A60;
 }
 
@@ -768,14 +763,14 @@ s32 *ScreenFx_GetParamsB_0_001595C0(int v)
 
 void ScreenFx_SetEnabledB_0_001595F0(int v)
 {
-    ((View_ScreenFx_SetEnabledB_0_001595F0 *)gScreenFxBss_002F2078)->f = v != 0;
+    ((Rec10 *)gScreenFxBss_002F2078)->f = v != 0;
 }
 
 /* ScreenFx_GetParamsC_0_00159620 */
 
 s32 *ScreenFx_GetParamsC_0_00159620(int v)
 {
-    ((View_ScreenFx_GetParamsC_0_00159620 *)gScreenFxBss_002F2078)->f = v != 0;
+    ((Rec10H *)gScreenFxBss_002F2078)->f = v != 0;
     return D_002F19CC;
 }
 
@@ -783,7 +778,7 @@ s32 *ScreenFx_GetParamsC_0_00159620(int v)
 
 s32 *ScreenFx_GetParamsD_0_00159650(int v)
 {
-    ((View_ScreenFx_GetParamsD_0_00159650 *)gScreenFxBss_002F2078)->f = v != 0;
+    ((Rec10B *)gScreenFxBss_002F2078)->f = v != 0;
     return gScreenFxBss_002F19C0;
 }
 

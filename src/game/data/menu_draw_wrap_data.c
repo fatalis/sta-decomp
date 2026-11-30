@@ -7,7 +7,6 @@
    ui_gauge */
 
 void MenuProc_DrawList_0_0018B180(void);
-void MenuProc_CheckReady_0_0018B2E0(void);
 void MenuProc_DrawItemList_0_0018B860(void);
 void SaveMenu_HandleEvent_0_0018C4C0(void);
 void SaveMenu_DrawFrame_0_0018D1F0(void);
@@ -22,13 +21,9 @@ void LoadMenu_Open_0_001939B0(void);
 void Ending_PlayMovie_2_00194EE0(void);
 void Ending_OpenLoadMenu_0_00194F60(void);
 void Databook_Draw_0_001952B0(void);
-void Databook_UpdateWrap_0_00195410(void);
 void DbChar_Draw_0_00195E30(void);
-void DbChar_UpdateWrap_0_00196930(void);
 void DbItem_Draw_0_00196E20(void);
-void DbItem_Open_0_001979C0(void);
 void DbMap_Draw_0_00198160(void);
-void DbMap_UpdateWrap_0_00198BD0(void);
 void Equip_Draw_0_00199190(void);
 void Equip_Open_0_001997A0(void);
 void ItemMenu_Draw_0_0019C6D0(void);
@@ -39,13 +34,11 @@ void Pause_HandleEvent_0_0019E810(void);
 void GameOver_DrawFrame_0_0019E8B0(void);
 void GameOver_Update_2_0019EDC0(void);
 void Shop_Draw_0_001A1460(void);
-void Shop_Open_1_001A1B40(void);
 void Storage_Draw_0_001A30E0(void);
 void Storage_Open_0_001A32A0(void);
 void Title_LoadGame_0_001A35B0(void);
 void Title_PlayOpening_2_001A3C10(void);
 void Title_ResetOnEvent_0_001A3C70(void);
-void Title_UpdateWrap_0_001A3EB0(void);
 void TitleMenu_Update_1_001A4010(void);
 void Title_PlayPrologue_2_001A4890(void);
 void Title_StartNewGame_0_001A4930(void);

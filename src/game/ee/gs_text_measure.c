@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/ee.h"
-typedef struct { u8 pad[8]; u16 x8; } F;
-typedef struct { u8 pad[0x28]; F *x28; } A;
+typedef struct { u8 pad[0x28]; Reca *x28; } A;
 typedef struct { u8 pad[0x10]; s16 x10; s16 p12; s16 x14; } Gl;
 extern A *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;

@@ -31,7 +31,6 @@ typedef struct {
 } Chr_MapObj_SetSfxFlag_0_001B11F0;
 /* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x154]; u8 *p; } Obj_MapObj_GetSfxMatrix_0_001B1050;
-typedef struct { u8 pad[0x1D8]; u8 f; } Inner;
 typedef struct { s8 pad[0xB6]; u8 a, b, c, d; } Sub;
 typedef struct { s32 id; s8 pad[0x154]; Sub *sub; s8 pad2[0x1D8-0x15C]; u8 flags; } Obj_MapObj_GetCamera_0_001B1560;
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[3]; s8 v; s8 pad3[0xE]; } Ent_MapObj_SetNodeFlag_0_001B16E0;
@@ -162,21 +161,21 @@ void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
 /* MapObj_SetCamera_0_001B13B0 */
 #define C (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[2])
 #define D (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[3])
-static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((Inner *)*p)->f & 1) != 0; else return 0; }
-static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((Inner *)*p)->f & 1) != 0; return r; }
+static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((Byte473 *)*p)->f & 1) != 0; else return 0; }
+static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((Byte473 *)*p)->f & 1) != 0; return r; }
 
 s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
     Obj_MapObj_GetSfxMatrix_0_001B1050 *v0 = NULL;
     s32 v1;
     if (C != NULL) {
-        v1 = (((Inner *)*C)->f & 1) != 0;
+        v1 = (((Byte473 *)*C)->f & 1) != 0;
     } else {
         v1 = 0;
     }
     if (v1 != 0) {
         if ((*C)->id == arg0) v0 = *C;
     }
-    v1 = D ? (((Inner *)*D)->f & 1) != 0 : 0;
+    v1 = D ? (((Byte473 *)*D)->f & 1) != 0 : 0;
     if (v1 != 0) { if ((*D)->id == arg0) v0 = *D; }
     if (v0 == NULL) return -1;
     v0->p[0xB6] = a;

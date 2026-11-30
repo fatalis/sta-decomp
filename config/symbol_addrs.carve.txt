@@ -3350,7 +3350,6 @@ gStrDm09_001FDC18 = 0x001FDC18; // size:0x6
 gStrDm10_001FDC20 = 0x001FDC20; // size:0x6
 gStrTen_001FDC28 = 0x001FDC28; // size:0x5
 pad_001FDC2D = 0x001FDC2D; // size:0x3
-gAttackHandleRodata_001FDE04 = 0x001FDE04; // size:0xC
 gAttackHandleRodata_001FDE10 = 0x001FDE10; // size:0x2D
 pad_001FDE3D = 0x001FDE3D; // size:0x3
 gMcStepWriteCheckedRodata_001FDE58 = 0x001FDE58; // size:0x8

@@ -7,7 +7,6 @@ s32 Game_GetBusy_0_0012C020(void);
 Actor *ActorList_Next_2_001A5460(s32 *);
 void ActorList_SetCount_1_001A5440(Actor *);
 void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
-s32 Enemy_Get5B1b2_1_0013EA40(Actor *);
 void Enemy_SetGlobalFlagF1C_0_0013D680(s32);
 s32 Enemy_GetGlobalFlagF1C_0_0013D690(void);
 void Enemy_SetAiDisabled_0_0013D6A0(s32);

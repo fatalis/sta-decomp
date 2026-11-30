@@ -12,21 +12,15 @@ typedef struct {
     u8 xA;
     u8 xB;
 } Obj;
-typedef struct {
-    u8 pad0[0xC];
-    s32 xC;
-    s32 arr[8];
-} Buf;
 extern u8 D_004A0900[][0xF0];
 extern f32 gOptionBss_004A105C[];
 void SaveMenu_Load_0_0018DA20(Obj *o);
 void SaveMenu_CheckCard_0_0018DFB0(Obj *o);
 void SaveMenu_Retry_0_0018E0B0(void *arg0);
-void SaveMenu_UpdateCardFlags_1_0018E120(s32 a0, Flags8 *f);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
 void MenuProc_Run_1_0018B320(s32 *);
-void SaveSys_GetSlotCount_0_001E5E80(Buf *);
+void SaveSys_GetSlotCount_0_001E5E80(Rec30e *);
 s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 void SaveSys_GetResult_0_001E6080(s32 *);
 s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
@@ -48,7 +42,7 @@ static inline s32 start_SaveMenu_Load_0_0018DA20(Obj *o, s32 r) {
 
 void SaveMenu_Load_0_0018DA20(Obj *o) {
     s32 s = 0;
-    Buf buf = {0};
+    Rec30e buf = {0};
     s32 n;
     s32 r;
 

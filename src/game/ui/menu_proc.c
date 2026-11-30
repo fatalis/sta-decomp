@@ -8,12 +8,11 @@
 typedef struct { u32 n; s32 *list; } Lst;
 typedef struct { f32 v[9]; } M;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C; } P;
-extern s32 gMenuProcBss_004A0F90[];
+extern s32 gMenuProcBss_004A0F90[0xc];
 extern void (*D_004A0F9C[])(s8 *);
 extern u8 gMenuProcBss_004A0F98[];
 void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 fparg0);
 void MenuProc_DrawList_0_0018B180(s8 *arg0);
-void MenuProc_CheckReady_0_0018B2E0(s32 a);
 void MenuProc_Run_1_0018B320(M *m);
 void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3);
 void Ui_DrawList_1_001829B0(s32 *, s32, void (*)(), s32 *);

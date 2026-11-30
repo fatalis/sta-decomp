@@ -13,7 +13,7 @@ typedef struct {
     union { u32 w; u8 b[4]; } c;
 } S_MapSheet_Draw_0_001ED630;
 typedef struct { s32 x0; s32 x4; s8 x8; s8 p9[3]; s8 xC; } S_MapSheet_Update_0_001ED740;
-extern u8 gMapSheetBss_004BE0E0[];
+extern u8 gMapSheetBss_004BE0E0[0x40];
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a);

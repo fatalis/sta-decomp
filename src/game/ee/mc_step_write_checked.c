@@ -4,7 +4,6 @@
 #include "sdk/string.h"
 
 extern sceMcTblGetDir gMcDirBuf_004B68C0[];
-extern s32 gMcStepWriteCheckedBss_004B68D0[];
 
 
 #define t (&gMcState_004B63B8)

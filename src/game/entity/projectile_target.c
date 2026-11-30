@@ -6,20 +6,17 @@
 #include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/entity.h"
 typedef struct { u8 p[0xA8]; s32 xA8; } S;
 typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
-typedef union { u128 q[4]; f32 f[16]; } T;
 extern Vec gMatrixFromData_001F2160;
 extern MtxF gMatrixFromData_001F2170;
 s8* Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_);
 s8* Proj_FindNearestEnemy_0_00147450(void *pos, f32 d);
-void Proj_AttachToBone_0_00147510(FxParticle *o);
 void Proj_AttachToBoneB_0_001475F0(s8 *o);
 void Proj_ReleaseEffect_0_001476D0(S *a);
-void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt);
-void Proj_Update_0_00147E90(FxParticle *o);
-s8* ActorList_Next_2_001A5460(s32 *);
+Actor *ActorList_Next_2_001A5460(s32 *);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
 s32 Actor_GetBoneWorldMatrix_0_001464A0(s32, u8, void *);
 void Sfx_RequestStop_1_00167240(s32);
@@ -62,7 +59,7 @@ s8 *Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_)
                 sceVu0Normalize(&d, &d);
                 dp = sceVu0InnerProduct(a1, &d);
                 if (!(h < fabsf(dp))) {
-                    dist = dist * ((3.1415927f - kk * fabsf(dp)) / 3.1415927f);
+                    dist = dist * ((PI - kk * fabsf(dp)) / PI);
                     if (dist < bb) {
                         bb = dist;
                         bestObj = cur;
@@ -133,7 +130,6 @@ void Proj_ReleaseEffect_0_001476D0(S *a) {
 }
 
 /* Proj_UpdateHoming_0_00147710 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 static inline s32 cur_Proj_UpdateHoming_0_00147710(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
 static inline s32 e10(u16 t) { return t == 0x10; }
 static inline s32 e1031(u16 t) { return t == 0x10 || t == 0x31; }
@@ -193,9 +189,9 @@ void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt) {
     Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->m.m[2], c ? &gPlayerSbss_002022E4->body->ctl.pos : &gMatrixFromData_001F2160, &ang, 0);
     at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
-    if (3.1415927f < fabsf(ang - o->xB4)) {
-        if (ang < o->xB4) k = 6.2831855f;
-        else k = -6.2831855f;
+    if (PI < fabsf(ang - o->xB4)) {
+        if (ang < o->xB4) k = TWO_PI;
+        else k = -TWO_PI;
         ang += k;
     }
     ang -= o->xB4;
@@ -297,7 +293,7 @@ static inline s32 ok(FxParticle *o) {
 
 void Proj_Update_0_00147E90(FxParticle *o) {
     volatile f32 ang;
-    T t;
+    Rec40c t;
     u8 *e;
 
     if (!ok(o)) {

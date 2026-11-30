@@ -78,7 +78,6 @@ typedef struct {
     Flags8 f5A0;
     Flags8 f5A1;
 } O_Enemy_Draw_1_001A5DE0;
-typedef struct { Vec m[2]; } M_Enemy_Draw_1_001A5DE0;
 typedef Bits8 B8;
 typedef struct { u8 pad[0x10]; s32 *x10; } M_Enemies_ResetFlags_0_001A6950;
 /* a view of Actor, not merged */
@@ -129,8 +128,7 @@ typedef struct {
 } Ent_Enemy_InitBody_1_001A6DC0;
 typedef struct { u8 pad[0x20]; u16 m20; u8 pad22[0x8A]; f32 mAC; } Src_Enemy_InitBody_1_001A6DC0;
 typedef struct { MapObjArea *t; } B_Enemy_SetPartModel_0_001A6FF0;
-typedef struct { u8 pad[0x10]; s32 x10; } M_Enemy_LoadSfx_0_001A71B0;
-typedef struct { M_Enemy_LoadSfx_0_001A71B0 *m; } MP;
+typedef struct { Rec14 *m; } MP;
 /* a view of ActorPartDef, not merged */
 typedef struct { u8 pad[0x2C]; u32 pad2:14; u32 id:10; } Def;
 /* a view of ActorPart, not merged */
@@ -223,7 +221,7 @@ typedef struct Ch {
     u32 off : 24;
     u16 xC;
     u16 xE;
-    H_EnemyData_Parse_0_001A7810 h;
+    Word4 h;
 } Ch;
 typedef struct {
     u8 pad0[0x20];
@@ -258,14 +256,14 @@ typedef struct { char pad[0x3C]; unsigned int : 4; unsigned int f : 1; } BF_3C_4
 extern EnemyDataEntry gEnemyDataTbl_004A43B0[];
 extern EnemyDataEntry gEnemyManagerBss_004A43B8[];
 extern s32 gEnemyListBss_004A4878[];
-extern Actor **gEnemyListBss_004A4570[];
+extern Actor **gEnemyListBss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix_0_001A5AA0 gMatrixFromData_001F2170;
 extern Flags8 D_00222A50[];
 extern MapObjArea **gMapSbss_00201E80[2];
 extern MapObjArea **gPlayerSbss_002022BC;
 extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
-extern const f32 gEnemyListRodata_001FD910[];
+extern const f32 gEnemyListRodata_001FD910[0x10];
 extern const f32 gEnemyListRodata_001FD914[];
 extern const f32 gEnemyListRodata_001FD918[];
 extern Vec gEnemyListData_001F37A0;
@@ -275,14 +273,12 @@ extern const f32 D_001FD91C[];
 const f32 gEnemyListRodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 
 const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
-extern s32 gEnemyListData_001F33A0[];
+extern s32 gEnemyListData_001F33A0[0x100];
 s32 ActorList_GetCount_1_001A5430(void);
 s32 ActorList_SetCount_1_001A5440(s32 arg0);
 Actor* ActorList_Next_2_001A5460(s32 *it);
 u8** ActorList_FindFree_0_001A55E0(void);
-Actor* ActorList_NextTargetable_0_001A5660(void);
 u8* ActorList_NextB_0_001A5710(void);
-void Actor_TransformRay_0_001A5790(Vec *o1, Vec *o2, Mtx *m, Vec *p, Vec *d);
 void Actor_ClosestOnSegment_0_001A58A0(Vec *a, Vec *b, Vec *o1, Vec *o2, f32 f);
 s32 ActorList_FromHandle_1_001A5970(u16 *p);
 void Enemy_DropItems_0_001A5990(s8 *a0);
@@ -313,8 +309,8 @@ void Mdl_DrawLitWrap_0_0016B960(s8 *, s32, u16 *, s8 *, s32, s32);
 void Light_CopyColor_0_0015B6B0(Vec *, Vec *);
 void Fog_SetReg_0_0015B1C0(Vec *, Vec *);
 void Mdl_DrawMeshesC_1_0016D380(u16 *, MdlInst *, s8 *, s32, Col, u8);
-void Seg_Init_1_001502A0(M_Enemy_Draw_1_001A5DE0 *, ActorPartDef *, Vec *, f32);
-void Sfx_SetColor_0_00167670(s32, M_Enemy_Draw_1_001A5DE0 *);
+void Seg_Init_1_001502A0(Rec20C *, ActorPartDef *, Vec *, f32);
+void Sfx_SetColor_0_00167670(s32, Rec20C *);
 void Sfx_SetTransform_1_001677C0(s32, s8 *);
 s32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 f32 Enemy_Get5C4_1_0013E460(Actor *);
@@ -335,7 +331,7 @@ void EnemyMgr_FreeSlot_0_001A5070(Actor **);
 void Sfx_ReleaseOwned_0_00167580(Actor *);
 void Script_InitContext_1_00166F90(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatrices_0_00171270(s32, s8 *, s32);
-void Sfx_SetFlag_0_00167640(void *, s32);
+void Sfx_SetFlag_0_00167640(FxInstance *, int);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s32 Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
 void Sfx_LoadStam_1_00169D70(s32, void *, s32);
@@ -666,7 +662,7 @@ void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o) {
     Vec pv;
     Vec v;
     Vec cv;
-    M_Enemy_Draw_1_001A5DE0 m;
+    Rec20C m;
     Vec buf;
 
     fl = 0;

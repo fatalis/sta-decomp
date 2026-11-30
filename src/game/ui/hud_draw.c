@@ -21,12 +21,10 @@ typedef struct { f32 a; f32 t; u8 pad8[4]; B8 f; u8 padD[3]; } T_Hud_UpdateGauge
 typedef struct { u8 pad[4]; s16 x4; s16 x6; } G;
 typedef struct { u32 w[15]; UiColor col; } Buf;
 typedef struct { u8 pad[0x94]; u8 x94; } P_Hud_DrawShortcuts_0_0019BBE0;
-typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[0x6E]; } E_Hud_DrawShortcuts_0_0019BBE0;
 typedef struct { s32 k0; s32 k4; u8 t8; u8 pad[7]; } K;
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[0x6E]; } E_Hud_UpdateShortcuts_0_0019BFF0;
 typedef struct { u8 pad0[0xA]; u16 type; u8 pad1[0x30]; u8 max; u8 pad2[0x53]; } Rec;
 typedef struct { u8 pad[8]; s8 st; u8 pad2[7]; } Out;
-typedef struct { unsigned char f : 1; char pad[15]; } HudFlag;
 extern s32 gHudDrawData_001F306C[], gHudDrawData_001F307C[];
 extern E_Hud_ClearTimers_0_0019A840 gHudDrawBss_004A28E0[64];
 extern E_Hud_ClearTimers_0_0019A840 gHudDrawBss_004A2CE0[64];
@@ -50,7 +48,7 @@ void Text_DrawCentered_1_00187680(f32, s8 *, f32, f32, s32, s32, u32);
 void SndEmit_SetEnabled_0_0012F6E0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
 s32 Equip_GetSlotItem_1_001CCD90(s32);
-E_Hud_DrawShortcuts_0_0019BBE0* Item_GetTable_1_001AFC90(void);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 void Color_Pulse_1_00187960(f32, UiColor *);
 void Color_Double_0_001878A0(f32, UiColor *);
 u8* Equip_GetSlotEntry_0_001CCD30(s32);
@@ -74,8 +72,8 @@ void Hud_Reset_0_0019A7E0(void)
     gHudDrawSbss_002021CC = 1;
     gHudDrawSbss_002021C4 = 0;
     gHudDrawSbss_002021C8 = 0;
-    ((HudFlag *)gHudDrawData_001F306C)->f = 1;
-    ((HudFlag *)gHudDrawData_001F307C)->f = 1;
+    ((Rec10B *)gHudDrawData_001F306C)->f = 1;
+    ((Rec10B *)gHudDrawData_001F307C)->f = 1;
 }
 
 /* Hud_ClearTimers_0_0019A840 */
@@ -418,7 +416,7 @@ void Hud_UpdateGauges_0_0019B8D0(void) {
 }
 
 /* Hud_DrawShortcuts_0_0019BBE0 */
-static inline s32 kind(s32 idx, E_Hud_DrawShortcuts_0_0019BBE0 *e) {
+static inline s32 kind(s32 idx, ItemDefinition *e) {
     if (idx < 0) return -1;
     Item_GetCategory_0_001AFBD0(idx);
     switch (e->x20) {
@@ -435,7 +433,7 @@ void Hud_DrawShortcuts_0_0019BBE0(Buf *src, s32 a1, s32 key) {
     P_Hud_DrawShortcuts_0_0019BBE0 *p;
     s32 idx;
     K *k;
-    E_Hud_DrawShortcuts_0_0019BBE0 *e;
+    ItemDefinition *e;
     Buf buf;
 
     p = PlayerData_Get_2_001C9BA0();

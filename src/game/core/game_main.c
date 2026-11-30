@@ -47,7 +47,6 @@ typedef struct {
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
 typedef f32 Mtx_Mtx_BuildProjection_2_001294A0[4][4];
-typedef union { u128 q; Vec v; } VQ;
 typedef struct {
     s16 m[16];
     f32 f20;
@@ -75,17 +74,17 @@ typedef struct { u8 a:3; u8 b:3; u8 c:2; } BF;
 extern s32 gGameMainSdata_00201C00;
 typedef union { s32 a; MapObjArea **b[2]; } U_gMapSbss_00201E80;
 extern U_gMapSbss_00201E80 gMapSbss_00201E80;
-extern s8 gGameMainBss_00222700[];
+extern s8 gGameMainBss_00222700[0x30];
 extern s8 *gSoundBankLoadBss_00222B50[];
-extern s32 gSoundBankLoadBss_00222B70[];
+extern s32 gSoundBankLoadBss_00222B70[0x4];
 extern s32 gSoundBankLoadBss_00222B74[];
 extern s32 gSoundBankLoadBss_00222B78[];
 extern s32 gSoundBankLoadBss_00222B7C[];
-extern s32 gSoundBankLoadBss_00222B80[];
+extern s32 gSoundBankLoadBss_00222B80[0x10];
 extern s32 D_00222B88[];
 extern DBuff gGsPacketBss_002F1390;
 extern DBuff gGsPacketBss_002F1160;
-extern f32 gMatrixFromData_001F2170[];
+extern f32 gMatrixFromData_001F2170[0x10];
 extern u64 D_00222A68[];
 extern u64 D_00222A70[];
 extern u64 D_00222A78[];
@@ -95,11 +94,9 @@ extern f32 gGameMainSdata_00201C14;
 extern u32 gGameMainSdata_00201C20;
 extern u32 gGameMainSdata_00201C24;
 extern f32 D_00222A44[];
-extern VQ gGameMainData_001F1BD0;
-extern VQ gGameMainData_001F1BE0;
-extern s8 gGameMainData_001F1BB0[];
-extern u64 gGsPacketBss_002F1420[];
-extern u64 gGsPacketBss_002F1510[];
+extern Rec10C gGameMainData_001F1BD0;
+extern Rec10C gGameMainData_001F1BE0;
+extern s8 gGameMainData_001F1BB0[0x10];
 extern f32 gGameMainBss_002F1690[];
 extern f32 gGameMainBss_002F1694[];
 extern f32 D_002F1698[];
@@ -111,7 +108,7 @@ extern Mtx gGameMainBss_002F1800;
 extern Mtx gGameMainBss_002F1840;
 extern Mtx gGameMainBss_002F1880;
 extern Mtx gGameMainBss_002F18C0;
-extern f32 gGameMainData_001F1BC0[];
+extern f32 gGameMainData_001F1BC0[4];
 extern f32 gGameMainData_001F1BC4[];
 extern f32 gGameMainData_001F1BC8[];
 extern f32 gGameMainData_001F1BCC[];
@@ -123,13 +120,13 @@ extern s32 D_00222A1C[];
 extern s32 D_00222A20[];
 extern s16 D_00222A12[];
 extern s32 gGameMainBss_00222748[];
-extern VQ gGameMainData_001F1BF0;
-extern VQ gGameMainData_001F1C00;
+extern Rec10C gGameMainData_001F1BF0;
+extern Rec10C gGameMainData_001F1C00;
 extern s32 gGameMainBss_00222738[];
 extern s32 gGameMainBss_0022273C[];
-extern s32 gGameMainBss_00222740[];
+extern s32 gGameMainBss_00222740[0x4];
 extern s32 gGameMainBss_00222744[];
-extern s8 gSoundBankLoadBss_00222B20[];
+extern s8 gSoundBankLoadBss_00222B20[0x30];
 extern s32 gGameMainSbss_00201E94;
 extern s32 gGameMainSdata_00201C10;
 extern s32 gGameMainSdata_00201C34;
@@ -139,11 +136,11 @@ extern s32 D_00222A34[];
 extern s32 D_00222A38[];
 extern s32 D_00222A3C[];
 extern s32 gSoundBankLoadBss_00222B5C[];
-extern s32 gSoundBankLoadBss_00222B60[];
+extern s32 gSoundBankLoadBss_00222B60[0x4];
 extern BF D_00222A54[];
 extern s32 D_00222A2C[];
 extern s32 gGameMainBss_00222734[];
-extern s32 gGameMainBss_00222730[];
+extern s32 gGameMainBss_00222730[0x4];
 extern s32 gSoundBankLoadBss_00222B58[];
 extern s32 gGameMainSdata_00201C30;
 extern void *gSoundBankLoadBss_00222B68[];
@@ -186,13 +183,11 @@ void GsPkt_SetBaseTex_0_00154B00(void *);
 void GsPkt_SetReg_3_001543E0(s32, s64);
 void Draw_Sprite_1_00155BD0(void *);
 void Map_Draw_1_001B3FD0(s32);
-void Player_DrawWeapon_0_001BCFF0(void *);
 void Menu_DrawWrap_1_00188F70(void);
 void Tex_UploadQueuedWrap_0_00176A40(void);
 void Fx_FreeSpriteBuffer_0_00164330(void);
 void Map_ResetArea_1_001B4F20(MapObjArea *);
 void Map_UpdateArea_0_001B4B50(MapObjArea *, f32);
-void Light_SetAmbient_0_0015BB40(void *, void *, f32);
 void Actors_UpdateAll_1_0013BBC0(f32);
 void Pool_Compact_2_00128210(void *);
 void Pool_PlanCompact_1_00128460(M2C_UNK *, M2C_UNK);
@@ -222,7 +217,6 @@ void ActorList_Init_1_001A82B0(void *, s32);
 void ItemObj_SetPools_0_001AF970(void *, s32);
 void Save_StartNewGame_0_001AB290(s32);
 u8 Option_GetSeVolume_1_001A9480(void);
-void Map_UpdateFog_0_001B4100(MapObjArea *);
 s32 sceCdSync(s32);
 void Input_Init_2_0015FC60(void);
 void Timer_Init_3_001787F0(void);
@@ -389,11 +383,10 @@ void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_M
 }
 
 /* Camera_UpdateView_1_001296C0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 void Camera_UpdateView_1_001296C0(void) {
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     f32 fov;
     f32 s;
@@ -417,7 +410,7 @@ void Camera_UpdateView_1_001296C0(void) {
         break;
     }
     s = (D_00222A10.raw[0] == 1) ? 0.622222245f : 1.0f;
-    fov = 3.1415927f * fov / 360.0f;
+    fov = PI * fov / 360.0f;
     gGameMainSdata_00201C14 = s * (128.0f * (1.0f / tanf(fov)));
     if (D_00222A10.raw[0] == 1) {
         Mtx_BuildProjection_2_001294A0(&D_00222910, &D_002228D0, &D_00222890, gGameMainSdata_00201C14, 1.42857146f, 2.22996521f, 2048.0f, 2048.0f, 650.0f, 564.0f, (f32)gGameMainSdata_00201C20, (f32)gGameMainSdata_00201C24, gGameMainSdata_00201C18, gGameMainSdata_00201C1C);
@@ -597,15 +590,14 @@ void Frame_RenderGame_1_0012A070(void) {
 }
 
 /* Frame_UpdateGame_1_0012A520 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
 static inline s32 IS_Frame_UpdateGame_1_0012A520(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
 
 void Frame_UpdateGame_1_0012A520(f32 dt) {
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 t;
 
@@ -734,15 +726,14 @@ void Frame_FlushN_1_0012AB40(s32 arg0) {
 }
 
 /* Loading_Loop_0_0012AC00 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define IDX ((&gMapSbss_00201E80.a)[1])
 #define ARR ((s32 **)(&gMapSbss_00201E80.a + 2))
 
 void Loading_Loop_0_0012AC00(s32 arg0) {
     Info info;
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 st;
     u64 f;
@@ -1036,12 +1027,11 @@ void Frame_RenderLoading_0_0012B600(void) {
 }
 
 /* Game_RunSubLoop_0_0012B8E0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 t;
 
@@ -1172,10 +1162,10 @@ loop_1:
 /* .data */
 s8 gGameMainData_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
 f32 gGameMainData_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
-VQ gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-VQ gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Rec10C gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Rec10C gGameMainData_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Rec10C gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Rec10C gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 /* .rodata */
 

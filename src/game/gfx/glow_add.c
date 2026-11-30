@@ -3,7 +3,6 @@
 #include "game/gfx.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
-extern s32 gGlowInitBss_0030D184[];
 /* one list of glow indices per kind */
 typedef struct { u16 n; u16 l[0x40]; } GlowList;
 extern GlowList gGlowInitBss_0030D588[];

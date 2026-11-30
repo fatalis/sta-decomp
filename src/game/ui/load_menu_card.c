@@ -4,22 +4,19 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "sdk/string.h"
-typedef struct { s32 v[12]; } Buf;
 typedef struct { u8 b[0xF0]; } Ent;
 typedef struct { s32 x0; s32 x4; s8 x8; s8 x9; s8 xA; s8 xB; s8 xC; s8 xD; u8 xE; } A;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; } Obj;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } F;
 extern f32 D_004A1168[];
 extern Ent D_004A0900[];
 void LoadMenu_LoadB_0_001945B0(s8 *arg0);
 void LoadMenu_BackB_0_00194B90(A *a);
-void LoadMenu_CheckCardB_0_00194C20(Obj *o);
+void LoadMenu_CheckCardB_0_00194C20(Reccb *o);
 void LoadMenu_RetryB_0_00194D20(void *arg0);
-void LoadMenu_UpdateCardFlags_1_00194D90(s32 a, F *f);
+void LoadMenu_UpdateCardFlags_1_00194D90(s32 a, Rec1e *f);
 void MenuProc_Set_1_0018B150(f32, s32 *, s32, s32, void (*)(s8 *), s32);
 void MenuProc_Run_1_0018B320(s32 *);
 void SaveSys_GetResult_0_001E6080(s32 *);
-void SaveSys_GetSlotCount_0_001E5E80(Buf *);
+void SaveSys_GetSlotCount_0_001E5E80(Word12 *);
 s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
@@ -31,7 +28,7 @@ s8 MenuStack_Pop_1_00189EA0(s32);
 
 void LoadMenu_LoadB_0_001945B0(s8 *arg0) {
     s32 r = 0;
-    Buf buf = {0};
+    Word12 buf = {0};
     s32 idx;
     s32 st;
     s32 done;
@@ -184,7 +181,7 @@ void LoadMenu_BackB_0_00194B90(A *a) {
 
 /* LoadMenu_CheckCardB_0_00194C20 */
 
-void LoadMenu_CheckCardB_0_00194C20(Obj *o) {
+void LoadMenu_CheckCardB_0_00194C20(Reccb *o) {
     s32 st;
     s32 r;
     LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
@@ -220,7 +217,7 @@ void LoadMenu_RetryB_0_00194D20(void *arg0) {
 }
 
 /* LoadMenu_UpdateCardFlags_1_00194D90 */
-void LoadMenu_UpdateCardFlags_1_00194D90(s32 a, F *f) {
+void LoadMenu_UpdateCardFlags_1_00194D90(s32 a, Rec1e *f) {
     switch (SaveSys_GetCardKind_0_001E60C0(a)) {
     case 0:
         f->b0 = 1; f->b1 = 1; f->b2 = 1;

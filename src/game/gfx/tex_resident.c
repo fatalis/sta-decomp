@@ -10,7 +10,7 @@ typedef struct {
 } TextureLists;
 
 extern TextureLists gTextureBss_004830C0;
-extern VramBlk gVramBlocks_0047F0C0[];
+extern VramBlk gVramBlocks_0047F0C0[0x100];
 extern ResidentTexture gTextureHashBss_004800C0[];
 u16 Vram_AllocForTex_0_00176BF0(ResidentTexture *, u16);
 

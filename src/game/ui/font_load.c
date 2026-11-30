@@ -3,18 +3,16 @@
 #include "game/data.h"
 typedef struct { u8 pad[0x14]; s32 x14; s32 x18; } Hdr;
 extern Hdr *gFontLoadSbss_002020C8;
-extern s32 gFontLoadBss_0048D350[];
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
+extern s32 gFontLoadBss_0048D350[0x4];
 typedef struct { u8 m:3; u8 b3:1; u8 b4:1; } BF;
 typedef struct {
     f32 x0; f32 x4; BF x8; u8 pad9[3]; s16 xC; u16 xE; u16 x10; u16 x12;
     f32 x14; f32 x18; f32 x1C; f32 x20; f32 x24; u16 *x28;
 } T;
 typedef struct { f32 x0, x4, x8, xC; u16 x10; u16 x12; u16 x14; u16 x16; } R;
-typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } TEX;
-typedef struct { TEX *n; f32 f[4]; s16 h[4]; Col col; } E;
+typedef struct { Rec8B *n; f32 f[4]; s16 h[4]; Word1b col; } E;
 extern E gMenuDrawBss_0048DB60[];
-extern u16 gTextRenderBss_0048D360[];
+extern u16 gTextRenderBss_0048D360[0x400];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
 extern Hdr **gFontLoadSbss_002020CC;
@@ -25,7 +23,7 @@ s32 Tex_Find_1_00177AF0(s32, s32);
 void Sjis_ToWide_2_001E5C60(u16 *, s32, u16 *, u16);
 f32 Text_MeasureWidth_2_001889E0(u16 *, s16, f32, f32);
 R *Font_FindGlyph_2_00188910(s32, u16);
-u16 *Text_ParseEscape_1_00188AF0(u16 *, Col *);
+u16 *Text_ParseEscape_1_00188AF0(u16 *, Word1b *);
 
 /* Text_Render_2_00188010 */
 /* The glyph's texel size (du, dv) is finished before the entry is written:
@@ -33,10 +31,8 @@ u16 *Text_ParseEscape_1_00188AF0(u16 *, Col *);
  * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
  * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
-static inline f32 u2f(u32 x) { return x; }
-static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
-s32 Text_Render_2_00188010(T *t, Col col) {
+s32 Text_Render_2_00188010(T *t, Word1b col) {
     f32 x;
     f32 y;
     s32 ret;
@@ -47,7 +43,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
     u8 a;
     R *r;
     f32 f;
-    TEX *g;
+    Rec8B *g;
     E *e;
 
     y = x = 0.0f;
@@ -78,7 +74,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
         f = t->x18 * (t->x14 - (f32)n * t->x1C);
         if (!(f <= 1.0f)) f = 1.0f;
         if (f < 0.0f) f = 0.0f;
-        col.c.a = mu(col.c.a, f);
+        col.c.a = u2fScale(col.c.a, f);
         if (col.c.a >= 0x80) ret = 1; else ret = 0;
         if (t->x8.b3 == 0) {
             cc = (u16)c;
@@ -112,9 +108,9 @@ s32 Text_Render_2_00188010(T *t, Col col) {
                 f32 u0, v0, th, tw, du, dv;
                 v.x = t->x0 + x;
                 v.y = t->x4 + y;
-                v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * mu(r->x12, t->x20));
+                v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x12, t->x20));
                 v.w = t->x4 + y + gTextRenderSdata_00201CEC * t->x20;
-                g = (TEX *)gFontLoadBss_0048D350[r->x16];
+                g = (Rec8B *)gFontLoadBss_0048D350[r->x16];
                 u0 = r->x0;
                 v0 = r->x4;
                 th = 1 << g->th;
@@ -136,7 +132,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
                 if (t->x8.b4) {
                     x += (f32)t->xC;
                 } else {
-                    x += (f32)(t->xC + 2) + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * mu(r->x14, t->x20));
+                    x += (f32)(t->xC + 2) + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x14, t->x20));
                 }
             }
             col.c.a = a;

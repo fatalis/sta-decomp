@@ -223,6 +223,7 @@ void Pad_SetRumbleLarge_2_001D7D58(s32, s32, u16);
 void Pad_UpdateAll_3_001D7350(void);
 u8 *Sjis_DecodeChar_2_001E5B18(u16 *c, u8 *s);
 void Vu0_CopyQword_3_001DC328(void *, void *);
+void Vu0_LoadMatrixVf1_3_001DC348(Mtx *);
 void Vu0_ProjectToScreen_5_001DC398(void *, Vec *);
 
 #endif

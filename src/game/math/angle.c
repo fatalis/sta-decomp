@@ -2,8 +2,8 @@
 
 f32 Angle_Wrap2Pi_3_001462D0(f32 a)
 {
-    a -= 6.2831855f * (s32)(a / 6.2831855f);
+    a -= TWO_PI * (s32)(a / TWO_PI);
     if (a < 0.0f)
-        a += 6.2831855f;
+        a += TWO_PI;
     return a;
 }

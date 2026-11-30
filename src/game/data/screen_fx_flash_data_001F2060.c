@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/script.h"
 
 /* data_001F2100: the game's data at 0x001F2100..., one object per label. */
 /* used by: actor, actor_attachments, actor_bone, attack_trace, draw,
@@ -8,15 +9,12 @@
    map_object_check, matrix_from, matrix_lerp, mdl_emit_strip_d, model_emit,
    player, point_light, projectile_target, script_op, sfx, sfx_all,
    sfx_create, sfx_draw, sfx_draw_billboard, sound_emitter */
-void ScrCmd_GetArg0_2_00164CC0(void);
-void ScrCmd_GetVar_1_00164CE0(void);
 void ScrCmd_NopB_2_00164EC0(void);
 void ScrCmd_NopC_2_00164ED0(void);
 void ScrCmd_NopD_2_00164EF0(void);
 void ScrCmd_NopE_2_00164F00(void);
 void ScrCmd_Nop_2_00164CD0(void);
 void ScrCmd_ResetAllSlots_0_00164E80(void);
-void ScrCmd_SendEvent_1_00164EE0(void);
 void ScrCmd_SetVar_1_00164DC0(void);
 
 Vec gMatrixFromData_001F2100 = { 1.0f, 0.0f, 0.0f, 128.0f };

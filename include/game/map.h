@@ -14,6 +14,7 @@ void Map_StreamFlush_1_001B03E0(void);
 void Map_StreamInit_0_001B07B0(void);
 void Map_StreamStart_0_001B0450(void);
 void Map_UpdateBones_0_001B4AF0(MapObjArea *);
+void Map_UpdateFog_0_001B4100(MapObjArea *);
 f32 Vec_DistXZ_2_0015DEE0(Vec*, void *);
 
 #endif

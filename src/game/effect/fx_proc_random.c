@@ -4,6 +4,8 @@
 #include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "actor.h"
+#include "types.h"
 /* FxParticle, its vectors indexed as arrays */
 typedef struct {
     u8 pad0[0x10];
@@ -33,23 +35,21 @@ typedef struct {
 } Obj;
 extern Mtx gMatrixFromData_001F2170;
 extern Vec gMatrixFromData_001F2140;
-extern f32 gMatrixFromData_001F2160[];
-void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt);
+extern f32 gMatrixFromData_001F2160[0x4];
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o);
 void FxProc_FollowEnemy_0_001489B0(s8 *a0);
 void FxProc_SpawnRandomChild_0_00148B30(Obj *arg0);
 u16 Rand_Next_3_0015ED20(void);
-s8* ActorList_Next_2_001A5460(s32 *);
+Actor *ActorList_Next_2_001A5460(s32 *);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
-void Fx_GetWorldMatrix_1_00163C80(void *, void *);
-void Mtx_LookDir_1_00146020(s8 *, f32, f32, f32);
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
+void Mtx_LookDir_1_00146020(Mtx *, f32, f32, f32);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetMatrixOrAim_0_00167740(s8 *, u8 *);
 
 /* FxProc_OrientToVelocity_0_00148120 */
 Vec D_001F2000 = { 0.0f, 980.0f };
 
-#define WRAP(a) (((3.1415927f + (a)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (a)))) + ((3.1415927f + (a)) < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f)
 
 void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
     Vec A;
@@ -106,7 +106,6 @@ void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
 }
 
 /* FxProc_RandomSpin_0_001484D0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define RND() (0.000015259022f * (f32)(u32)(Rand_Next_3_0015ED20)())
 
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
@@ -123,8 +122,8 @@ void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
     b = o->x60[2];
     o->xB0[2] = b + b * (-a + (a + a) * RND());
     if (o->x6C == 1.0f) {
-        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(6.2831855f * RND()));
-        sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(6.2831855f * RND()));
+        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(TWO_PI * RND()));
+        sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(TWO_PI * RND()));
         sceVu0ScaleVector(&o->v, &o->xE0, sqrtf(sceVu0InnerProduct(&o->v, &o->v)));
     }
 }

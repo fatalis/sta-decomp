@@ -64,13 +64,11 @@ s32 EnemyType_LoadTable_0_001A83A0(void *p);
 void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0);
 s8* Mdl_GetFrameData_0_001715B0(s32 *);
 void Arc_LoadFile_2_00159DD0(s32 id, void *p, s32 **a, s32 *b);
-void Mtx_Compose_2_00173FD0(void *, s8 *, s8 *, s8 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Sfx_SetTransform_1_001677C0(s32, void *);
 
 /* Enemy_UpdateModelMatrix_0_001A7E60 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + *(volatile f32 *)&(x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define WRAPV(x, y) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (y)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-static inline f32 u2f(u32 x) { return x; }
+#define WRAPV(x, y) ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + ((PI + (y)) < 0.0f ? TWO_PI : 0.0f)) - PI)
 
 void Enemy_UpdateModelMatrix_0_001A7E60(A *a) {
     P *p;

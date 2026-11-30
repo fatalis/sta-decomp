@@ -4,25 +4,22 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
-typedef struct { u8 pad[8]; u8 x8; } E;
-typedef struct { u16 v[8]; } H;
-void Status_Draw_0_0019DF90(E *e);
+void Status_Draw_0_0019DF90(Byte9 *e);
 void Status_DrawStats_0_0019E090(f32 f, void *unused);
 s8* Msg_GetText_2_00195B10(s32);
-void Text_Draw_2_001875C0(s8 *, s32, Col, f32, f32, f32);
-H* PlayerData_Get_2_001C9BA0(void);
+void Text_Draw_2_001875C0(s8 *, s32, Word1b, f32, f32, f32);
+Half8* PlayerData_Get_2_001C9BA0(void);
 s8* Player_GetBodyState_1_001C9B60(void);
-void Player_CalcStats_0_0019A500(H *, H *, s32 *, s32 *, s32 *, s32, s32, s32);
-void Menu_DrawStatRing_0_00186440(f32, H *, H *, H *, H *);
-void Menu_DrawRingD_0_00185510(f32, H *);
+void Player_CalcStats_0_0019A500(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
+void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
+void Menu_DrawRingD_0_00185510(f32, Half8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 
 /* Status_Draw_0_0019DF90 */
 
-void Status_Draw_0_0019DF90(E *e) {
-    Col c;
+void Status_Draw_0_0019DF90(Byte9 *e) {
+    Word1b c;
     Menu_SetFlags_0_0018A310(0xC);
     if (!(gStatusSdata_00201D78 <= -2.49f)) Status_DrawStats_0_0019E090(gStatusSdata_00201D78, e);
     if (e->x8 == 0x14) {
@@ -41,11 +38,11 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     s32 r8C;
     s32 r88;
     s32 r84;
-    H t70;
-    H a60;
-    H a50;
-    H a40;
-    H a30;
+    Half8 t70;
+    Half8 a60;
+    Half8 a50;
+    Half8 a40;
+    Half8 a30;
     s8 *s;
     s32 i;
 
@@ -53,7 +50,7 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     s = Player_GetBodyState_1_001C9B60();
     t70 = *PlayerData_Get_2_001C9BA0();
     if (Player_Exists_3_001C9BF0()) {
-        a40 = *(H *)(s + 0x460);
+        a40 = *(Half8 *)(s + 0x460);
         *(Float4 *)&a30 = *(Float4 *)(s + 0x470);
         Player_CalcStats_0_0019A500(&a60, &a50, &r8C, &r88, &r84, -1, 0, 0);
     } else {

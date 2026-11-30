@@ -22,7 +22,6 @@
     } while (0)
 
 float __kernel_tanf(float x, float y, int iy);
-int __ieee754_rem_pio2f(float x, float *y);
 
 float tanf(float x)
 {

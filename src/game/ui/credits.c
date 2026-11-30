@@ -5,8 +5,7 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/ui_types.h"
-typedef struct { s32 idx; u8 pad4[0x3C]; } Item_Credits_DrawFrame_0_001DC900;
-typedef struct { u32 n; Item_Credits_DrawFrame_0_001DC900 *items; } List_Credits_DrawFrame_0_001DC900;
+typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame_0_001DC900;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -16,12 +15,7 @@ typedef struct {
     u8 padF[5];
     Flags8 f14;
 } O;
-typedef struct { s32 idx; u8 pad[0x3C]; } Item_Credits_DrawBg_0_001DCE70;
-typedef struct { u32 n; Item_Credits_DrawBg_0_001DCE70 *items; } List_Credits_DrawBg_0_001DCE70;
-typedef union {
-    u32 w;
-    struct { u8 r, g, b, a; } c;
-} Col_CreditsProc_DrawText_0_001DCF80;
+typedef struct { u32 n; Rec40g *items; } List_Credits_DrawBg_0_001DCE70;
 typedef struct {
     f32 v0[4];
     f32 v10[4];
@@ -32,10 +26,10 @@ typedef struct {
 } A;
 extern s16 D_00202352;
 extern s16 D_00202356;
-extern const u8 gCreditsRodata_001FE714[];
+extern const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4)));
 SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-extern const s32 gCreditsRodata_001FE730[];
+extern const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4)));
 void Credits_Update_0_001DCC30(O *o);
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2);
@@ -48,7 +42,7 @@ void Snd_PlaySe_3_00131600(s32, u8);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect*, u32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 s8* Msg_GetText_2_00195B10(s32);
-void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Col_CreditsProc_DrawText_0_001DCF80 col, f32 y, f32 sc);
+void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
 void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
 void Color_Pulse_1_00187960(f32, UiColor *);
 void Strm_PlayFile_2_00130590(const s32 *, s32, s32);
@@ -176,7 +170,7 @@ void Credits_DrawBg_0_001DCE70(void) {
     u32 i;
     List_Credits_DrawBg_0_001DCE70 *l;
     s32 base;
-    Item_Credits_DrawBg_0_001DCE70 *it;
+    Rec40g *it;
 
     l = MenuLayout_Get_1_00189050(3)[1];
     base = MenuLayout_GetSub_1_00189020(3);
@@ -194,13 +188,12 @@ void Credits_DrawBg_0_001DCE70(void) {
 /* CreditsProc_DrawText_0_001DCF80 */
 /* CreditsProc_DrawText_0_001DCF80 */
 
-static inline f32 u2f(u32 x) { return x; }
 static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
-    Col_CreditsProc_DrawText_0_001DCF80 col;
+    Word1b col;
 
     s = gCreditsData_001F3A10;
     f = gCreditsSdata_00201E44;

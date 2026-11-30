@@ -22,6 +22,7 @@ void PlayerData_ResetCounters_0_001CEBA0(void);
 void PlayerData_TickStatus_0_001CE2D0(void);
 void Player_AddExp_0_001CEAA0(s32);
 f32 Player_ClampPitch_0_001C7CA0(f32);
+void Player_DrawWeapon_0_001BCFF0(Actor *);
 s32 Player_DropItem_0_001CAC30(void);
 s32 Player_Exists_3_001C9BF0(void);
 s32 Player_GetCameraMode_0_001C9B50(void);

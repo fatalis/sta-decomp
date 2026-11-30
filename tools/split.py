@@ -38,6 +38,7 @@ SymbolBase.isDouble = lambda self, index: False
 from splat.scripts import split  # noqa: E402  (import after the patch)
 
 ROOT = Path(__file__).resolve().parent.parent
+ROM_BASE = 0x00100000      # the ROM offset of a load address: address - ROM_BASE
 
 # `op reg, %gp_rel(sym)($28)` and `addiu reg, $28, %gp_rel(sym)`
 GP_MEM = re.compile(r"^(\s*(?:/\*.*?\*/)?\s*)(\S+)(\s+)(\$\w+), %gp_rel\(([^)]+)\)\(\$28\)")
@@ -105,11 +106,69 @@ def fix_file(path: Path) -> bool:
     return True
 
 
+SYM_SIZE = re.compile(r"^(\w+) = 0x([0-9A-F]+); // size:0x([0-9A-F]+)", re.M)
+DATA_LINE = re.compile(r"^\s*(?:/\*[^*]*\*/\s*)?(\.\w+)\s*(.*?)\s*$")
+
+
+def emitted_bytes(lines: list[str]) -> int | None:
+    """Bytes the data directives of a symbol's body emit (None: a form not counted)."""
+    n = 0
+    for line in lines:
+        m = DATA_LINE.match(line)
+        if not m:
+            continue
+        d, arg = m.groups()
+        if d == ".byte":
+            n += len(arg.split(","))
+        elif d == ".short":
+            n += 2 * len(arg.split(","))
+        elif d == ".word":
+            n += 4 * len(arg.split(","))
+        elif d in (".asciz", ".ascii"):
+            s = arg.strip()
+            s = s[1:-1] if s.startswith('"') else s
+            n += len(s.encode().decode("unicode_escape")) + (d == ".asciz")
+        else:
+            return None
+    return n
+
+
+def restore_tail(path: Path, sizes: dict, rom: bytes) -> bool:
+    """splat drops the zero bytes at the end of a unit's last symbol; the symbol's
+    declared size (config/symbol_addrs.carve.txt) says they belong to it. Put them
+    back, when the ROM holds zeros there."""
+    lines = path.read_text().splitlines(keepends=True)
+    ends = [i for i, l in enumerate(lines) if l.startswith("enddlabel ")]
+    if not ends:
+        return False
+    e = ends[-1]
+    name = lines[e].split()[1]
+    starts = [i for i, l in enumerate(lines[:e]) if l.split()[:2] == ["dlabel", name]]
+    if not starts or name not in sizes:
+        return False
+    addr, size = sizes[name]
+    n = emitted_bytes(lines[starts[0] + 1:e])
+    if n is None or n >= size:
+        return False
+    rest = rom[addr - ROM_BASE + n:addr - ROM_BASE + size]
+    if any(rest):
+        return False
+    pad = [f"    /* {a - ROM_BASE:05X} {a:08X} */ .byte 0x00\n" for a in range(addr + n, addr + size)]
+    lines[e:e] = pad
+    path.write_text("".join(lines))
+    return True
+
+
 def main() -> None:
     configs = [Path(a) for a in sys.argv[1:]] or [ROOT / "config" / "sta.jp.yaml"]
     split.main(configs, modes=["all"], verbose=False, use_cache=False)
     units = sorted((ROOT / "asm").rglob("*.s"))
     fixed = sum(fix_file(p) for p in units)
+    sizes = {m.group(1): (int(m.group(2), 16), int(m.group(3), 16))
+             for m in SYM_SIZE.finditer((ROOT / "config" / "symbol_addrs.carve.txt").read_text())}
+    rom = (ROOT / "baserom" / "jp" / "sta.rom").read_bytes()
+    tails = [p for p in units if "data" in p.parts and restore_tail(p, sizes, rom)]
+    print(f"tools/split.py: restored the trailing zeros of {len(tails)} data units")
     for p in units:
         align_unit(p)
     # ld 2.10 rejects an empty implicit linker script ("file truncated")

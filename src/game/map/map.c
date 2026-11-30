@@ -11,10 +11,8 @@ typedef struct { u8 pad[0x14]; s32 x14; u8 b0:1; u8 b1:1; } G2C4;
 typedef struct { u8 lo:3; u8 f3:3; } BF;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
 typedef struct { u8 pad[0x1C]; u16 x1C; u8 p[0xA]; } T_Map_StreamUpdate_0_001B0020;
-typedef struct { s32 x0; s32 x4; } U_Map_StreamUpdate_0_001B0020;
 /* a view of MapObjArea, not merged */
-typedef struct { s32 id; u8 pad[0x6E]; u16 x72; u8 p74[0xCC]; T_Map_StreamUpdate_0_001B0020 *x140; u8 p144[0x40]; U_Map_StreamUpdate_0_001B0020 *x184; } O_MapObj_DropItem_0_001B0880;
-typedef struct { s32 *p; } O_MapObj_SpawnItem_0_001B0990;
+typedef struct { s32 id; u8 pad[0x6E]; u16 x72; u8 p74[0xCC]; T_Map_StreamUpdate_0_001B0020 *x140; u8 p144[0x40]; Word2 *x184; } O_MapObj_DropItem_0_001B0880;
 typedef struct { s32 x0; char p[0x8A]; s16 x8E; } U_Map_FindLoaded_0_001B0AE0;
 typedef struct { s32 id; } O_Map_GetLightIndex_0_001B0BC0;
 typedef struct { char pad[0x1D8]; u8 b0:1; } O2;
@@ -23,13 +21,13 @@ typedef struct { u8 pad[0x20]; u16 x20; u8 pad2[0x30 - 0x22]; } Ent;
 typedef struct { s32 id; u8 pad[0x72]; u16 x76; u8 pad2[0x148 - 0x78]; Ent *x148; u8 pad3[0x18C - 0x14C]; u32 *x18C; u8 pad4[0x1D8 - 0x190]; u8 x1D8; } O_Map_GetGlowIndex_0_001B0C70;
 extern G2C4 *D_002022C4;
 extern BF D_00222A54[];
-extern u8 gLoadBuf_00270F40[];
-extern f32 gMapBss_004B4B90[];
+extern u8 gLoadBuf_00270F40[0x80000];
+extern f32 gMapBss_004B4B90[0x8];
 extern s16 gMapBss_004B4BBC[];
 extern s16 D_004B4BBE[];
-extern s32 gMapBss_004B4BB0[];
+extern s32 gMapBss_004B4BB0[0x4];
 extern s32 gMapBss_004B4BB4[];
-extern s32 gMapBss_004B4BC0[];
+extern s32 gMapBss_004B4BC0[0x4];
 extern s32 gMapBss_004B4BC4[];
 extern s32 gMapBss_004B4BC8[];
 extern s32 gMapBss_004B4BCC[];
@@ -72,7 +70,7 @@ void Map_FreeArea_1_001B5640(s32);
 void Task_Register_0_0014DB10(void (*)());
 void ItemObj_DropToGround_0_001AE0E0(MapObjArea **, s32, MapObjArea *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
-void ItemObj_Drop_0_001AE900(O_MapObj_SpawnItem_0_001B0990 *, s16, s32, s32, s32, s32);
+void ItemObj_Drop_0_001AE900(Rec4 *, s16, s32, s32, s32, s32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Mtx_Compose_2_00173FD0(f32 *, s32, s32, f32 *);
@@ -82,7 +80,6 @@ void Sfx_SetTransform_1_001677C0(s32, f32 *);
 /* Map_StreamUpdate_0_001B0020_ */
 /* Map_StreamUpdate_0_001B0020_ */
 /* Map_StreamUpdate_0_001B0020 */
-static inline u32 umin(u32 a, u32 b) { return a > b ? b : a; }
 
 void Map_StreamUpdate_0_001B0020(void) {
     u8 buf[0x100];
@@ -298,7 +295,7 @@ void MapObj_DropItem_0_001B0880(u16 a0, u16 a1) {
     i = 0;
     if (0 < (*h)->x72) {
         do {
-            U_Map_StreamUpdate_0_001B0020 *u;
+            Word2 *u;
             T_Map_StreamUpdate_0_001B0020 *t;
             t = &(*h)->x140[i];
             u = &(*h)->x184[i];
@@ -313,8 +310,8 @@ void MapObj_DropItem_0_001B0880(u16 a0, u16 a1) {
 /* MapObj_SpawnItem_0_001B0990 */
 
 void MapObj_SpawnItem_0_001B0990(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
-    O_MapObj_SpawnItem_0_001B0990 *o;
-    O_MapObj_SpawnItem_0_001B0990 *p;
+    Rec4 *o;
+    Rec4 *p;
     o = 0;
     p = gMapSbss_00201E80[2];
     if (p && p->p && *p->p == id) o = p;

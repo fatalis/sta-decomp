@@ -2,7 +2,6 @@
 #include "game/data.h"
 #include "sdk/libvu0.h"
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } EA;
-typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; u8 used; u8 pad[0xC]; } EB;
 /* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
@@ -13,7 +12,7 @@ typedef struct {
     u16 x7E;
     u8 pad80[0xE8];
     EA *x168;
-    EB *x16C;
+    Rec30 *x16C;
     u8 pad170[0x68];
     Flags8 x1D8;
 } S;
@@ -46,7 +45,7 @@ void Map_LoadArea_1_001B51F0(S *a0, K *k, s32 a2) {
     s16 side;
     S *o2;
     s32 j;
-    EB *e2;
+    Rec30 *e2;
     S *o;
     s32 i;
     EA *e;
