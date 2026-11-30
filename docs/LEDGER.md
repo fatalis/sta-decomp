@@ -212,8 +212,10 @@ Game functions are matched smallest first.
 - Mdl_AnimateCur_0_00171AF0, Mdl_AnimateSel_0_00171B30, Mdl_AnimateWrap_0_00171B70: wrappers of Mdl_Animate_2_00171BB0
   computing o+0x40 + n*(o->h6*0x140+0x200); evaluation order differs.- Player_PlayLevelUpSe_0_001C9FB0: `if (on) f(0x140, 0x7F) else f(0x13C, 0x7F)`; retail puts
   the epilogue's `ld $ra` in the branch delay slot, no form tried does.
-- GsText_SetVertex_0_001E3758 (ee-gcc): four float stores into p[i] plus a word; gcc 2.96
-  computes three separate element addresses in retail.- FxProc_StopLight_0_0014A860: `i = (s32)o->fb0; if (i != -1) f(i, o->f68)`; retail keeps
+- GsText_SetVertex_0_001E3758 (ee-gcc): SOLVED, the vertex is two float arrays (pos[4], uv[2])
+  indexed through packet->vertices[index] at every use, which keeps the duplicate address
+  arithmetic; the 8-byte alignment places the color; found by reading the `-da` RTL dumps.
+- FxProc_StopLight_0_0014A860: `i = (s32)o->fb0; if (i != -1) f(i, o->f68)`; retail keeps
   i in $a1 and o in $a0, CodeWarrior swaps them in every form tried.
 - GsPkt_AllocDirect_1_001543A0, GsPkt_Alloc_3_00154A80: lazy init of a gp-less pointer then += n*16; $v0/$v1
   allocation differs in every form tried.- Proj_ReleaseEffect_0_001476D0, FxProc_ReleaseChild_0_0014B170: o->a8 goes through a stack slot and is
@@ -277,3 +279,22 @@ Game functions are matched smallest first.
   MapCmd_SetLightPos_0_0017DC00 like it: not matched.
 - Vec_YawAngle_2_0013FC10 (heading wrap after atan2), MapSe_Init_0_001E1D70 (ee-gcc store
   order, like MapSe_Flush_0_001E1CC0): not matched.
+- Enemy_UpdateTimers_0_0013D8A0 (round 5): 3 of 93 words; the else branch schedules `negu`
+  before the `andi`/`sw` of `*q`. Retail needs c as one node across both branches and dead at
+  the `andi`; a two-argument call gives every retail register but hoists `negu` (6 words), the
+  real one-argument call splits c (18-28). ~23,000 variants built (wip/).
+- Vram_AllocBlock_1_00176FB0 (round 5): 237 words against 241. Retail copies the raw parameter to
+  s1 in the first `bne` delay slot and recomputes n*16 and &blk[i].next where ours shares them;
+  1,300 combinations of index/copy/return variables, none gives the delay-slot copy (wip/).
+- Player_UseItem_1_001CAEF0 (round 5): 32 of 676 words, same length, registers only: id*0x90 and
+  &e->x26 swapped between s3/s5 at entry, and mx against the pl + k*4 temporary in the second
+  refill loop; declaration order has no effect (wip/).
+- Credits_BindCallbacks_1_001E4080 (ee-gcc, round 5): 2 of 19 words; the text and draw stores sit
+  on the wrong sides of the colorOffset load. ~60,000 store orders tried; the scheduler dumps
+  show why the retail order loses the registers in every source tried (wip/).
+- Sjis_DecodeChar_2_001E5B18 (ee-gcc, round 5): SOLVED pending a decision. Retail keeps the
+  parameter (a1) for the NUL test and the final single-byte case and a cursor copy (a2) for the
+  rest, which is the first cse pass's output: the plain source (`p = s` after the NUL test,
+  every case on p) matches with `-fno-gcse -fno-rerun-cse-after-loop` for this one object; with
+  the module's usual options gcse and the second cse pass fold the copy (11 of 82 words, 550
+  source forms). Whether per-unit ee-gcc options are accepted is open.

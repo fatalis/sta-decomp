@@ -13,7 +13,8 @@
 #                              functions match under 2.9, 168 under 2.96)
 #   src/game/ee/*              the game's three ee-gcc modules (0x1D3A90-0x1D7EC0,
 #                              0x1DC328-0x1DC900, 0x1E1E08-0x1E5E80): ee-gcc 2.96 -O2 -G 8
-#                              -fno-strict-aliasing, SCE ee-as 2.10
+#                              -fno-strict-aliasing, SCE ee-as 2.10; a unit's line in
+#                              config/game_cflags.txt adds options
 #   everything else (the game) Metrowerks CodeWarrior mwccps2 3.0 beta -O4,p,
 #                              run under wibo
 #
@@ -29,6 +30,20 @@
 # marked "mwcc=mwcps2-3.0b38-030307" in config/game_cflags.txt. MWCC
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
+#
+# mwccps2 carries state from one source file to the next of a run (the
+# argument registers of the soft-double helper calls it generated:
+# tools/mwcc_state.py has the details and reads them off the retail code),
+# and the retail build compiled many files per run, in link order (0x15D5A0
+# to 0x19D290 at least; the shop menu at 0x1DD700 was a run of its own). A
+# unit whose code shows that state is marked "prime=<unit source>" in
+# config/game_cflags.txt, naming the nearest unit before it in link order
+# that leaves the state: that source is compiled first, in the same run, and
+# its object dropped. A primer that has a "prime=" of its own is compiled
+# after that one in turn, so it generates what it does in its own build. One
+# run is one compiler: the unit's CodeWarrior build and flags apply to its
+# primers too (the state they leave does not depend on either).
+# MWCC_PRIME=<source> overrides the unit's "prime=" (empty: none).
 set -eu
 [ $# -eq 2 ] || { echo "usage: $0 <src.c|src.s> <out.o>" >&2; exit 2; }
 SRC="$1"; OUT="$2"
@@ -60,6 +75,11 @@ case "${SRC}" in
         GCC="${CC9}/ee-gcc -B ${CC9}/gcc-lib/ee/2.9-ee-991111-01/"; FLAGS="-G 0" ;;
     src/game/ee/*.c)
         GCC="${CC96}/bin/gcc -B ${CC96}/gcc-lib/ee/2.96-ee-001003-1/"; FLAGS="-G 8 -fno-strict-aliasing"
+        # config/game_cflags.txt: further ee-gcc options of a unit whose object
+        # was not built with the modules' usual ones (EE_CFLAGS overrides)
+        UNIT_CFLAGS="$(awk -v s="${SRC#"${ROOT}"/}" '$1 == s { $1 = ""; print substr($0, 2) }' \
+            "${ROOT}/config/game_cflags.txt")"
+        FLAGS="${FLAGS} ${EE_CFLAGS-${UNIT_CFLAGS}}"
         INCS="${INCS} -I${ROOT}/src/game" ;;
     *.s)
         exec "${ROOT}/tools/period_env.sh" "${AS_SDK}" -EL -mcpu=5900 -mabi=eabi -G 8 -Iinclude -o "${OUT}" "${SRC}" ;;
@@ -82,9 +102,45 @@ case "${SRC}" in
             [ -n "${MWCC:-}" ] || MWCC_DIR="${ROOT}/tools/cc/${B}"
             UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *mwcc=[^ ]*//')" ;;
         esac
+        # "prime=<source>" tokens: the sources compiled before the unit in its
+        # run, the earliest first (a primer's own primer comes before it)
+        prime_of() {
+            awk -v s="$1" '$1 == s { for (i = 2; i <= NF; i++) if ($i ~ /^prime=/) print substr($i, 7) }' \
+                "${ROOT}/config/game_cflags.txt"
+        }
+        UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *prime=[^ ]*//; s/^ *//')"
+        PRIMES=""
+        P="${MWCC_PRIME-$(prime_of "${SRC#"${ROOT}"/}")}"
+        while [ -n "${P}" ]; do
+            case " ${PRIMES} " in *" ${P} "*)
+                echo "compile_c.sh: ${SRC}: prime= of ${P} goes in a circle" >&2; exit 1 ;;
+            esac
+            PRIMES="${P} ${PRIMES}"
+            P="$(prime_of "${P}")"
+        done
+        if [ -n "${PRIMES}" ]; then
+            # several sources in one run: -o names a directory and each source
+            # gets an object there under its own name; only the unit's is kept
+            PDIR="${OUT}.prime.d"
+            rm -rf "${PDIR}"; mkdir -p "${PDIR}"
+            PSRCS=""; NAMES=" $(basename "${SRC%.c}") "
+            for P in ${PRIMES}; do
+                case "${P}" in /*) ;; *) P="${ROOT}/${P}" ;; esac
+                [ -f "${P}" ] || { echo "compile_c.sh: ${SRC}: no primer ${P}" >&2; exit 1; }
+                case "${NAMES}" in *" $(basename "${P%.c}") "*)
+                    echo "compile_c.sh: ${SRC}: primer ${P} has the name of another source of the run" >&2; exit 1 ;;
+                esac
+                NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
+            done
+            MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+            mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
+            rm -rf "${PDIR}"
+        else
+            MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"
+        fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
-        MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-            ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"
         # INCLUDE_ASM markers (include/include_asm.h): split the unit's .text
         if grep -q '^[[:space:]]*INCLUDE_ASM(' "${SRC}"; then

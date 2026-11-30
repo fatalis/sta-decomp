@@ -67,6 +67,10 @@ checks the two agree. See "Data owners" in `docs/ROADMAP.md`.
 Host requirements: 64-bit Linux with 32-bit glibc (the ee-gcc tools are i386
 binaries), a host gcc with `-m32` support, flex, bison, curl, git and Python 3.
 Arch: `sudo pacman -S lib32-glibc lib32-gcc-libs flex bison`.
+The matching build needs 32-bit glibc 2.42 or newer: with an older i386 glibc
+the SCE ee-as 2.10 emits a wrong `lw` for a `lui` in the jump tables of
+Mc_StepWrite and Mc_Update, and the ROM no longer matches (seen with Ubuntu
+24.04's 2.39).
 
 | file | SHA-1 |
 | --- | --- |
@@ -89,8 +93,8 @@ cannot produce the report.
 <!-- progress:start -->
 | | code | functions | units complete |
 | --- | ---: | ---: | ---: |
-| overall | 95.39% | 3017 / 3091 | 15 / 790 |
-| game | 94.45% | 2150 / 2224 | 0 / 601 |
+| overall | 98.04% | 3043 / 3091 | 15 / 758 |
+| game | 97.64% | 2176 / 2224 | 0 / 569 |
 | sce | 100.00% | 867 / 867 | 15 / 189 |
 <!-- progress:end -->
 
