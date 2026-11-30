@@ -19,7 +19,6 @@ typedef struct { s16 id; s16 pad; s32 off; } Ent_MapObj_FindById_0_00179DB0;
 typedef struct { u8 pad[6]; s16 n; u8 pad8[8]; Ent_MapObj_FindById_0_00179DB0 e[1]; } Tbl;
 typedef struct { s32 id; u8 pad[0x160]; Tbl *x164; } Mdl;
 typedef struct { s32 x0; s32 x4; s32 x8; u8 padC[0x10]; f32 x1C; u8 pad20[0xC]; s32 x2C; } Q_Event_FindEnemyByMotion_0_00179E50;
-typedef struct { u8 pad[0xE]; u16 xE; } E1;
 typedef struct { u8 pad[0x1A]; u16 x1A; } E2;
 typedef struct { u8 pad[0xC]; s32 *xC; } E3;
 typedef struct { s32 i; s32 pad; } W_MapCmd_SetLight_0_0017ADE0;
@@ -30,12 +29,9 @@ typedef struct { char pad[0x50]; unsigned char : 3; unsigned char f : 1; } BF_50
 typedef struct { char pad[0x52]; unsigned char : 7; unsigned char f : 1; char rest[0x2D]; } E_MapCmd_SetLight_0_0017ADE0;
 typedef struct { char pad[0x180]; E_MapCmd_SetLight_0_0017ADE0 *e; } T;
 typedef struct { char p[0x1C]; u16 x1C; char q[0x12]; } E_MapCmd_FindObjectNode_0_0017B930;
-typedef struct { s32 a, b; } R_MapCmd_SetLight_0_0017ADE0;
-typedef struct { char p[0x6C]; u16 x6C; char q[0x134-0x6E]; E_MapCmd_FindObjectNode_0_0017B930 *x134; char r[0x178-0x138]; R_MapCmd_SetLight_0_0017ADE0 *x178; } O_MapCmd_FindObjectNode_0_0017B930;
+typedef struct { char p[0x6C]; u16 x6C; char q[0x134-0x6E]; E_MapCmd_FindObjectNode_0_0017B930 *x134; char r[0x178-0x138]; Rec8 *x178; } O_MapCmd_FindObjectNode_0_0017B930;
 typedef struct { s32 a; u8 b0 : 1; } R_MapCmd_SetObjectNode_0_0017B9E0;
 typedef struct { u8 pad[0x180]; s8 *x180; } C;
-typedef struct { f32 x, z; } V2;
-typedef struct { f32 a; f32 b; } P_MapCmd_PlaySeAtXYZ_1_0017BC00;
 /* a view of ScriptCmd, not merged */
 typedef struct { u8 pad[8]; s32 x8; u8 padC[4]; s32 x10; u8 pad14[0x1C]; f32 f[0x14]; } O_MapCmd_PlaySeAtXYZ_1_0017BC00;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x38]; } E;
@@ -57,8 +53,7 @@ typedef struct { u8 p[0x52]; Flags8 f; u8 p53[0x2D]; } N_MapCmd_SetObjectsAlpha_
 typedef struct { u8 p[0x180]; N_MapCmd_SetObjectsAlpha_0_0017D480 *n; } Obj_MapCmd_GetEquip_0_0017D130_;
 typedef struct { char pad[0x53]; unsigned char : 1; unsigned char f : 1; } BF_53_1_1;
 typedef struct { u8 pad[0x1C]; u16 id; u8 pad1E[3]; s8 x21; u8 pad22[0xE]; } E30;
-typedef struct { s32 a; s32 b; } E8;
-typedef struct { u8 pad[0x6C]; u16 count; u8 pad2[0x134-0x6E]; E30 *arr; u8 pad3[0x178-0x138]; E8 *e8; } Obj_MapCmd_SetObjectTexture_0_0017E150_;
+typedef struct { u8 pad[0x6C]; u16 count; u8 pad2[0x134-0x6E]; E30 *arr; u8 pad3[0x178-0x138]; Word2B *e8; } Obj_MapCmd_SetObjectTexture_0_0017E150_;
 typedef struct { s8 pad[0x1A]; u16 x1A; s8 pad2[0x10]; } Ent_MapCmd_SetFlag2034_0_0017A640;
 typedef struct {
     s32 id;
@@ -83,11 +78,11 @@ s32 Event_CheckTrigger_0_00179F80(Q_Event_FindEnemyByMotion_0_00179E50 *q);
 s32 Event_IsPlayerFacing_0_0017A480(char *a0, f32 *a1, f32 *a2);
 void MapCmd_SetLight_0_0017ADE0(Arg_MapCmd_SetLight_0_0017ADE0 *a);
 void MapCmd_GetGlow_0_0017AF20(s32 *a0);
-R_MapCmd_SetLight_0_0017ADE0* MapCmd_FindObjectNode_0_0017B930(s32 a, s32 id);
+Rec8* MapCmd_FindObjectNode_0_0017B930(s32 a, s32 id);
 void MapCmd_SetObjectAnim_0_0017C150(O_MapCmd_PlaySeAtXYZ_1_0017BC00 *o);
 s32 MapCmd_SetObjectTexture_0_0017E150(s32 arg0, s32 id, s32 v);
 s32 Ent_IsNull0_1_0013EE30(void *);
-E1* MapObj_GetNodeFlags_0_001B76C0(s32, s32);
+Rec10a* MapObj_GetNodeFlags_0_001B76C0(s32, s32);
 E2* MapObj_GetNode_0_001B77A0(s32, s32);
 void *MapObj_Find_1_001B19A0(s32);
 s32 Script_SendEvent_2_00166F80(s32, s32, s32);
@@ -831,10 +826,10 @@ void MapCmd_HideObject_0_0017B8A0(ScriptCmd *o)
 }
 
 /* MapCmd_FindObjectNode_0_0017B930 */
-R_MapCmd_SetLight_0_0017ADE0 *MapCmd_FindObjectNode_0_0017B930(s32 a, s32 id) {
+Rec8 *MapCmd_FindObjectNode_0_0017B930(s32 a, s32 id) {
     O_MapCmd_FindObjectNode_0_0017B930 *o;
     E_MapCmd_FindObjectNode_0_0017B930 *e;
-    R_MapCmd_SetLight_0_0017ADE0 *r;
+    Rec8 *r;
     s32 i;
     o = MapObj_Find_1_001B19A0(a);
     if (o == NULL) return NULL;
@@ -892,7 +887,7 @@ void MapCmd_PlaySeOnObject_0_0017BAC0(ScriptCmd *o) {
     s8 *t;
     s32 *w;
     s32 r;
-    V2 v;
+    Rec8b v;
     s32 k;
     s = 0;
     c = MapObj_Find_1_001B19A0(o->args[3].v.uc);
@@ -970,7 +965,7 @@ void MapCmd_PlaySeOnObjectB_0_0017BC50(ScriptCmd *a) {
     s32 i;
     s8 *r;
     s32 q;
-    P_MapCmd_PlaySeAtXYZ_1_0017BC00 p;
+    Float2 p;
     h = 0;
     o = MapObj_Find_1_001B19A0(a->args[2].v.uc);
     if (o == 0) return;
@@ -2206,7 +2201,7 @@ void MapCmd_PlayBgm_0_0017E050(ScriptCmd *arg0) {
 s32 MapCmd_SetObjectTexture_0_0017E150(s32 arg0, s32 id, s32 v) {
     Obj_MapCmd_SetObjectTexture_0_0017E150_ *o = MapObj_Find_1_001B19A0(arg0);
     E30 *p;
-    E8 *q;
+    Word2B *q;
     s32 i;
 
     if (o == NULL) return 0;

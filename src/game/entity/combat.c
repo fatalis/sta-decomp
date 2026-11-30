@@ -11,7 +11,6 @@ typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
 typedef struct { u8 p:4; u8 v:3; } BF30;
-typedef struct { u8 p:1; u8 v:1; } BF31;
 extern Ids gCombatSdata_00201C40;
 extern s32 gMapSbss_00201E80;
 void Combat_CalcDamage_1_00132DB0(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd);
@@ -1018,7 +1017,7 @@ s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
         t = Enemy_GetParamPtr210_1_0013E060(a0);
         Enemy_ScaleStats_0_0013DE70(a0, t, buf);
         if (a3 == 0) {
-            dmg = Combat_RandomizeDamage_0_001AB2C0(a2, buf, ((BF31 *)(a2 + 0x31))->v);
+            dmg = Combat_RandomizeDamage_0_001AB2C0(a2, buf, ((Rec1a *)(a2 + 0x31))->v);
         } else {
             dmg = Combat_SumResist_0_001AB500(a2, buf);
         }
@@ -1038,7 +1037,7 @@ s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
     } else {
         Enemy_ScaleStats_0_0013DE70(a0, Enemy_GetPartValue_1_0013DCA0(a0, who) + 0x30, buf2);
         if (a3 == 0) {
-            dmg = Combat_RandomizeDamage_0_001AB2C0(a2, buf2, ((BF31 *)(a2 + 0x31))->v);
+            dmg = Combat_RandomizeDamage_0_001AB2C0(a2, buf2, ((Rec1a *)(a2 + 0x31))->v);
         } else {
             dmg = Combat_SumResist_0_001AB500(a2, buf2);
         }

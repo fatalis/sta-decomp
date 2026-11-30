@@ -2,8 +2,7 @@
 #include "m2c.h"
 #include "game/collision.h"
 #include "sdk/math.h"
-typedef struct { Vec p; Vec d; } Seg;
-s32 Coll_CylinderVsSegment_0_0014EC00(Seg *c, Vec *v, f32 r, f32 h);
+s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *c, Vec *v, f32 r, f32 h);
 s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0);
 s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist);
 s32 Coll_BoxOverlap_0_0014F8C0(s32 arg0, s32 arg1, f32 *box, s32 arg3);
@@ -21,7 +20,7 @@ void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
 
 /* Coll_CylinderVsSegment_0_0014EC00 */
 
-s32 Coll_CylinderVsSegment_0_0014EC00(Seg *c, Vec *v, f32 r, f32 h) {
+s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *c, Vec *v, f32 r, f32 h) {
     Vec sc;
     Vec dv;
     Vec ax;

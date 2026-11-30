@@ -9,8 +9,6 @@ typedef struct { u8 v; char pad[8 - sizeof(u8)]; } E_Script_GetResultU8_1_00164F
 typedef struct { char pad[0x370]; E_Script_GetResultU8_1_00164FC0 e[1][75]; } Obj_Script_GetResultU8_1_00164FC0;
 typedef struct { s32 a; f32 b; } E_Script_SetArgF32_1_00164FF0;
 typedef struct { char pad[0x36C]; E_Script_SetArgF32_1_00164FF0 e[1][75]; } Obj_Script_SetArgF32_1_00164FF0;
-typedef struct { s32 a; s32 b; } E8;
-typedef struct { s32 a, b; } E_Script_SetArgU8_1_00165070;
 typedef struct { u8 pad[0x258]; } S_Script_SetArgU8_1_00165070;
 typedef struct { u8 type; u8 pad[3]; s32 val; } Ent;
 typedef ScrVal Val;
@@ -79,14 +77,14 @@ void Script_SetArgF32_1_00164FF0(Obj_Script_SetArgF32_1_00164FF0 *o, u8 i, u8 j,
 
 /* Script_SetArgS8_1_00165030 */
 void Script_SetArgS8_1_00165030(u8 *a0, u8 a1, u8 a2, s8 a3) {
-    E8 *p = (E8 *)(a0 + 0x36C + a1 * 0x258) + a2;
+    Word2B *p = (Word2B *)(a0 + 0x36C + a1 * 0x258) + a2;
     p->a = 0;
     p->b = a3;
 }
 
 /* Script_SetArgU8_1_00165070 */
 void Script_SetArgU8_1_00165070(u8 *p, u8 i, u8 j, u8 v) {
-    E_Script_SetArgU8_1_00165070 *e = &((E_Script_SetArgU8_1_00165070 *)((u8 *)&((S_Script_SetArgU8_1_00165070 *)p)[i] + 0x36C))[j];
+    Rec8 *e = &((Rec8 *)((u8 *)&((S_Script_SetArgU8_1_00165070 *)p)[i] + 0x36C))[j];
     e->a = 1;
     e->b = v;
 }

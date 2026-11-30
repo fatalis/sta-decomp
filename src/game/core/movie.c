@@ -12,7 +12,6 @@ typedef struct { s32 w[4]; } Q_Movie_BuildUploadPacket_0_001E9020;
 typedef struct { u32 x, y, w, h; } R;
 typedef struct { s32 lo, hi, reg, pad; } Q_Movie_BuildCopyPacket_0_001E92C0;
 typedef struct { char pad[0x38]; u32 w; s32 h; } O_Movie_ClearScreen_1_001E9420;
-typedef struct { s32 a, b, c, d; } P_Movie_ClearScreen_1_001E9420;
 typedef struct { u8 pad[0x30]; s32 x30, x34, x38, x3C, x40, x44; } O_Movie_SetupDisplayPackets_1_001E95B0;
 typedef struct {
     u64 FBP : 9;
@@ -58,7 +57,6 @@ typedef struct { u32 base; u32 tags; s32 n; s32 xC, x10, x14; s32 pad[10]; s32 s
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; u8 pad[0x24]; s32 x40; } S_MovieVideo_GetSpace_0_001EAF60;
 typedef struct { u32 base; u32 tags; s32 n; s32 xC, x10, x14, x18, x1C, x20, x24, x28; s32 pad[6]; s32 x44; u64 x48; } S_MovieVideo_Clear_0_001EB060;
 typedef struct { s32 count; s32 max_count; s32 init_count; s32 wait_threads; u32 attr; u32 option; } SemaParam;
-typedef struct { u64 a; u64 b; } T_MovieVideo_Create_0_001EB1A0;
 typedef struct { u32 x0; u32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; u8 pad[0x24]; s32 x40; s32 x44; s64 x48; E_MovieVideo_GetFrame_0_001EA2E0 *x50; s32 x54; s32 x58; s32 x5C; } O_MovieVideo_Create_0_001EB1A0;
 typedef struct { s32 src; s32 dst; s32 size; s32 attr; } Dma_MovieAudio_Transfer_0_001EB540;
 typedef struct {
@@ -76,7 +74,6 @@ typedef struct { s32 x0; u8 p4[0x10]; s32 x14; u8 p18[0x28]; s32 sema; u8 p44[4]
 typedef ThreadParam TP;
 typedef struct { u8 pad[8]; s32 x8; u8 pC[0x4C]; s32 x58; s32 x5C; u8 p60[0x28]; s32 x88; u8 p8C[0x1C]; s32 xA8; } P_Movie_ReadLoop_1_001ECAB0;
 typedef struct { u8 data[0x50000]; s32 rd; s32 cnt; s32 size; } B_Movie_ReadLoop_1_001ECAB0;
-typedef struct { s32 x0; s32 x4; s32 x8; } Q_Movie_ReadLoop_1_001ECAB0;
 extern const char gMovieRodata_00201920[0x20];
 extern const char gMovieRodata_00201940[0x10];
 extern u8 gMovieBss_004BD310[];
@@ -169,7 +166,7 @@ s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, 
 void Movie_IdleThread_1_001EC3C0(void);
 void Movie_Shutdown_1_001EC3E0(void);
 void Movie_Init_1_001EC5E0(s32 arg0);
-s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, Q_Movie_ReadLoop_1_001ECAB0 *q, s32 (*cb)(void));
+s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, Word3 *q, s32 (*cb)(void));
 s32 Movie_PlayFile_2_001ED070(s32 a, s32 b);
 s32 Movie_Start_2_001ED0C0(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 arg6, s16 arg7);
 char* index(const char *, s32);
@@ -215,7 +212,7 @@ s32 AddIntcHandler(s32, s32 (*)(), s32);
 void sceMpegAddCallback(void *, s32, s32 (*)(), s32);
 void sceMpegAddStrCallback(void *, s32, s32, s32 (*)(), u8 *);
 s32 sceMpegDemuxPssRing(P_Movie_ReadLoop_1_001ECAB0 *, u8 *, s32, B_Movie_ReadLoop_1_001ECAB0 *, s32);
-s32 MovieFile_Read_3_001E8710(Q_Movie_ReadLoop_1_001ECAB0 *, u8 *, s32, s32);
+s32 MovieFile_Read_3_001E8710(Word3 *, u8 *, s32, s32);
 s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop_1_001ECAB0 *);
 
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
@@ -510,7 +507,7 @@ static inline u32 *tag_Movie_ClearScreen_1_001E9420(u32 *p) {
 }
 
 void Movie_ClearScreen_1_001E9420(O_Movie_ClearScreen_1_001E9420 *o, s32 n) {
-    P_Movie_ClearScreen_1_001E9420 s;
+    Rec10D s;
     u32 a;
     u32 *p;
     s.a = 0;
@@ -1157,7 +1154,7 @@ s32 MovieVideo_Create_0_001EB1A0(void *o0, u32 addr0, void *tags0, s32 n, E_Movi
     u32 t;
     O_MovieVideo_Create_0_001EB1A0 *o;
     s32 addr;
-    T_MovieVideo_Create_0_001EB1A0 *tags;
+    Dword2 *tags;
     s32 i;
     SemaParam sp;
     s32 a;
@@ -1657,7 +1654,7 @@ static inline s32 imin(s32 a, s32 b) {
     return b;
 }
 
-s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, Q_Movie_ReadLoop_1_001ECAB0 *q, s32 (*cb)(void)) {
+s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, Word3 *q, s32 (*cb)(void)) {
     u8 *src;
     s32 started;
     s32 rem2;

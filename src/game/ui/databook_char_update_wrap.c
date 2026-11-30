@@ -6,12 +6,11 @@
 #include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+#include "game/item.h"
 typedef UiArg Arg;
-typedef struct { s32 id; s32 o1; s32 o2; } Ent;
-typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent e[1]; } Tbl;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } Ev;
+typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Word3B e[1]; } Tbl;
 extern Qword2 gDatabookCharUpdateWrapData_001F2EC0;
-void DbChar_Update_0_00196940(Ev *arg0);
+void DbChar_Update_0_00196940(Rec10c *arg0);
 void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
@@ -20,42 +19,25 @@ void DbChar_GetListName_1_00196C50(void);
 void DbCharProc_Pos_0_00196CB0(void);
 
 /* DbCharProc_DrawInfo_0_00196330 */
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_DbCharProc_DrawInfo_0_00196330;
-typedef struct {
-    u8 pad0[0x10];
-    u8 x10[0x18];
-    s32 x28;
-    u8 x2C;
-    u8 x2D;
-    u8 x2E;
-    u8 x2F;
-    f32 x30;
-    f32 x34;
-    f32 x38;
-    f32 x3C;
-} O_DbCharProc_DrawInfo_0_00196330;
-typedef struct { u8 pad0[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Sprite_DbCharProc_DrawInfo_0_00196330;
-typedef struct { u8 pad0[0x54]; Sprite_DbCharProc_DrawInfo_0_00196330 *x54; u8 pad58[4]; Sprite_DbCharProc_DrawInfo_0_00196330 *x5C; } Sub_DbCharProc_DrawInfo_0_00196330;
-typedef struct { u8 x0; } Entry_DbCharProc_DrawInfo_0_00196330;
-typedef struct { u8 pad0[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_DbCharProc_DrawInfo_0_00196330;
+typedef struct { u8 pad0[0x54]; Rec30d *x54; u8 pad58[4]; Rec30d *x5C; } Sub_DbCharProc_DrawInfo_0_00196330;
 typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbCharProc_DrawInfo_0_00196330;
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo_0_00196330 *MenuLayout_GetSub_1_00189020(s32);
-Entry_DbCharProc_DrawInfo_0_00196330 *Inventory_GetEntry_1_001CC3F0(s16);
+Byte1 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetCategory_0_001AFBD0(s32);
-E_DbCharProc_DrawInfo_0_00196330 *Item_GetTable_1_001AFC90(void);
+ItemDefinition *Item_GetTable_1_001AFC90(void);
 void Ui_DrawWindow_0_00183650(Win_DbCharProc_DrawInfo_0_00196330 *);
 extern u8 gDbCharProcDrawInfoBss_004A13A0[0x40];
 extern s32 gDbCharProcDrawInfoSbss_00202188;
 typedef union { f32 raw[0x8]; SpriteRect v; } U_gDbCharProcDrawInfoData_001F2EE0;
 extern U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0;
-void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1, u32 mode, s32 a3) {
+void DbCharProc_DrawInfo_0_00196330(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = gDbCharProcDrawInfoData_001F2EE0.v;
     s8 buf[0x100] = {0};
-    Col_DbCharProc_DrawInfo_0_00196330 col;
-    Sprite_DbCharProc_DrawInfo_0_00196330 *r;
-    E_DbCharProc_DrawInfo_0_00196330 *e;
+    Word1b col;
+    Rec30d *r;
+    ItemDefinition *e;
 
     if (mode < 300) {
         t.x10 = o->x30;
@@ -150,7 +132,7 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, "%3.1f", e->weight / 10.0f);
+                sprintf(buf, "%3.1f", e->x4 / 10.0f);
                 Text_Draw_2_001875C0(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
             } else {
                 col.w = 0x80808080;
@@ -171,17 +153,17 @@ void DbChar_UpdateWrap_0_00196930(s32 arg0) {
 
 /* DbChar_Update_0_00196940 */
 
-void DbChar_Update_0_00196940(Ev *arg0) {
+void DbChar_Update_0_00196940(Rec10c *arg0) {
     Qword2 q;
     Arg a;
     Tbl *t2;
-    Ent *e2;
+    Word3B *e2;
     u32 i2;
     s32 cnt;
     u32 j;
     u32 i;
     Tbl *t;
-    Ent *e;
+    Word3B *e;
     s32 n;
     s32 k;
 

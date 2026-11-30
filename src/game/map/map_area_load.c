@@ -8,7 +8,6 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
-typedef struct { u8 pad[0x140]; } FrameStep;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; s16 x1A; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E_Map_OnAreaLoaded_0_001B6800;
 typedef struct { f32 x, y, z, w; f32 x10[3]; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E2;
 typedef struct { MdlInst **obj; Flags8 f; u8 pad[3]; } P8;
@@ -109,7 +108,7 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
-            b = (u8 *)&((FrameStep *)m)[i + 1];
+            b = (u8 *)&((Byte320 *)m)[i + 1];
             Mtx_Compose_2_00173FD0(b + 0x140, pos, rot, scl);
             e = &((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i];
             for (k = 0; k < 3; k++) {

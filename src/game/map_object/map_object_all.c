@@ -28,7 +28,6 @@ typedef struct {
     Vec x70;
 } B;
 typedef struct { u8 pad0[2]; u8 x2; u8 pad3; u16 x4; u16 x6; u16 x8; u8 padA[8]; Flags8 f12; u8 pad13[0xD]; Vec x20; u8 pad30[0x10]; } C_MapObj_UpdateAll_0_001BAB70;
-typedef struct { u8 pad[0x10]; s32 x10; } M_MapObj_UpdateAll_0_001BAB70;
 typedef Bits8 BF8;
 typedef struct { u8 v : 2; } BF50;
 typedef struct { u8 p : 1; u8 v : 2; } BF51;
@@ -41,7 +40,6 @@ typedef struct { u8 pad0[0x40]; M_MapObj_Create_0_001BB8A0 **x40; M_MapObj_Creat
     u8 pad54[4]; f32 x58; u8 pad5C[4]; f32 x60; u8 pad64[0x1C]; } E;
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[0x16]; } S;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 x12; u8 pad13; u16 x14; u8 pad16[0x2A]; } T;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } P;
 typedef struct { u8 pad0[0x10]; s32 x10; } C10;
 extern MapObjArea *gMapObjectAllSbss_002022D4;
 extern MapObjArea **gMapSbss_00201E80[2];
@@ -215,7 +213,7 @@ void MapObj_UpdateAll_0_001BAB70(MapObjArea *o, f32 dt) {
             if (Sfx_IsLoaded_2_00169BB0(id)) {
                 b->x54 = Sfx_Spawn_2_00169B50(c->x8, 0, 0, 0);
             } else {
-                b->x54 = Sfx_SpawnFromStam_2_00169BD0(c->x8, (*((M_MapObj_UpdateAll_0_001BAB70 **)o->res))->x10, o->xB4, 0, 0, 0);
+                b->x54 = Sfx_SpawnFromStam_2_00169BD0(c->x8, (*((Rec14 **)o->res))->x10, o->xB4, 0, 0, 0);
             }
         }
         if (b->x54 != 0) {
@@ -360,9 +358,9 @@ void MapObj_Create_0_001BB8A0(s32 a0, MapObjArea *o, s32 a2) {
 
     if (a2) {
         for (i = 0; i < o->x80; i++) {
-            A[i] = &((P *)o->animations)[i].x0;
-            B[i] = &((P *)o->animations)[i].x4;
-            C[i] = &((P *)o->animations)[i].xC;
+            A[i] = &((Word4B *)o->animations)[i].x0;
+            B[i] = &((Word4B *)o->animations)[i].x4;
+            C[i] = &((Word4B *)o->animations)[i].xC;
         }
         Tex_LoadAnimated_0_0016FB80(a0, (*((C10 **)o->res))->x10, A, B, C);
         for (i = 0; i < o->x80; i++) {
@@ -386,14 +384,14 @@ void MapObj_Create_0_001BB8A0(s32 a0, MapObjArea *o, s32 a2) {
         Map_DecodeTransform_0_001B59E0(s, &v0, &v1, &v2);
         Mtx_Compose_2_00173FD0(e, &v0, &v1, &v2);
         e->x60 = MAX(MAX(v2.x, v2.y), v2.z);
-        e->x40 = Mdl_CreateInstance_0_00174230(a0, ((P *)o->animations)[id].x0, -1, -1);
+        e->x40 = Mdl_CreateInstance_0_00174230(a0, ((Word4B *)o->animations)[id].x0, -1, -1);
         (*e->x40)->x24.f.b2 = 0;
         for (k = 0; k < 2; k++) {
             gSfxAllSbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur_0_00171540(*e->x40, e);
         }
         if (t->x12.f.b3 && ((T *)o->nodes)[t->x6].x0 < o->x80) {
-            e->x44 = Mdl_CreateInstance_0_00174230(a0, ((P *)o->animations)[((T *)o->nodes)[t->x6].x0].x0, -1, -1);
+            e->x44 = Mdl_CreateInstance_0_00174230(a0, ((Word4B *)o->animations)[((T *)o->nodes)[t->x6].x0].x0, -1, -1);
             (*e->x44)->x24.f.b2 = 0;
             for (k = 0; k < 2; k++) {
                 gSfxAllSbss_00201F2C = k;

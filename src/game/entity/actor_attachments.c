@@ -39,7 +39,6 @@ typedef void (*Cb)(Actor *, f32);
 typedef struct { Vec a, b; Mtx m; u32 col; } Buf;
 typedef struct { Vec v0; Vec v10; u8 pad[0xA]; u8 x2A; u8 x2B; u8 x2C; Flags8 f2D; u8 pad2[0x72]; Vec vA0; } Pt_Actor_UpdateTransform_0_0013B4F0;
 typedef struct { u8 pad[0x160]; u8 x160; } Ent_Actor_UpdateTransform_0_0013B4F0;
-typedef struct { u8 pad[0x16]; u16 x16; } S0C;
 typedef struct { Vec *p; } __attribute__((aligned(16))) PV;
 typedef struct { u8 r:7; u8 b7:1; } F7;
 typedef struct { char pad[0x160]; u8 flags; } S;
@@ -358,7 +357,7 @@ void Actor_UpdateTransform_0_0013B4F0(Actor *a, s32 flag, f32 f) {
     s = &a->body->ctl;
     if (!Ent_IsNull0_1_0013EE30(a) && flag) return;
     Actor_UpdatePhysics_0_0013ACE0(a, f);
-    if ((*((S0C **)s->model))->x16 == 0) return;
+    if ((*((Rec18 **)s->model))->x16 == 0) return;
     Actor_UpdateAttachments_0_0013AB00(a, f);
     n = Enemy_Get81_1_0013FC00(a);
     for (i = 0; i < n; i++) {

@@ -10,7 +10,6 @@ typedef struct { Vec a; Vec b; void *x20; u16 *x24; Item *x28; Tri *x2C; u8 p30[
 typedef struct { u8 pad[0x10]; s32 *x10; u16 x14, x16, x18; u8 pad1A[2]; u16 x1C; u8 pad1E[0x22]; u8 data[1]; } G;
 typedef struct { G **g; u8 pad4[2]; u16 x6; u8 pad8[0x38]; u8 data[1]; } H;
 /* a view of MdlBone, not merged */
-typedef struct { u8 pad[0x140]; } Ent;
 typedef struct { u8 pad[0x178]; u8 *x178; } F;
 typedef struct { u8 p[4]; Flags8 f; u8 p5[3]; } FE;
 extern s16 D_00222A18[];
@@ -72,11 +71,11 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
                 FE *fe = &((FE *)flag->x178)[j];
                 if (!fe->f.f.b0 || fe->f.f.b1) continue;
             }
-            c = ((u8 *)&((Ent *)base190)[j])[0x332];
+            c = ((u8 *)&((Byte320 *)base190)[j])[0x332];
             if (c == 0xFF) continue;
             if (c >= g->x1C) continue;
-            sceVu0CopyMatrix(&M2, (u8 *)&((Ent *)base190)[j + 1] + 0xC0);
-            sceVu0CopyMatrix(&M1, (u8 *)&((Ent *)base190)[j + 1] + 0xC0);
+            sceVu0CopyMatrix(&M2, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
+            sceVu0CopyMatrix(&M1, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
             sceVu0CopyVector(&M1.m[3], &gZeroVec_003139A0);
             hh = &hd[c];
             if (!hh->off[0]) continue;

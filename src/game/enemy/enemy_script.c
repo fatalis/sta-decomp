@@ -12,22 +12,18 @@
 typedef struct { u8 pad[0x10]; u8 tbl[1][0x100]; } T;
 typedef struct { u8 pad[0x10010]; Vec tbl[1]; } Obj;
 typedef struct { u8 pad[0x10010]; Vec s[1]; } Big;
-typedef struct { f32 x, y, z; s32 w; } V3;
-typedef struct { Vec s; Vec e; } Seg;
-typedef struct { Vec p; u8 pad[0x14]; s32 hit; u8 pad2[0x18]; } Hit;
 typedef struct { u8 pad[0xC]; f32 xC; } Q;
 typedef struct { Q *p; s32 pad[2]; } QP __attribute__((aligned(16)));
 typedef struct { u8 pad0[0x34]; u16 x34; u16 x36; u8 x38; u8 x39; u8 x3A; u8 x3B; u8 pad3C[4]; } T_EnemyCmd_FindSpawnPoint_0_001444F0;
 typedef struct { u8 pad0[0x24]; s32 x24; u8 pad28[0x18]; } Buf;
 typedef struct { u8 pad[2]; u8 x2; } C_EnemyCmd_Nop_1_00143890;
-typedef struct { f32 a; f32 b; } P_EnemyCmd_PlaySe_1_001453A0;
 typedef struct { char p[0x154]; s32 x154; } S_EnemyCmd_PlaySe_1_001453A0;
 /* a view of ScriptCmd, not merged */
 typedef struct { char p[8]; u16 x8; char p2[6]; u8 x10; } A_EnemyCmd_Nop_1_00143890;
 typedef struct { u8 b[12]; f32 v; } T_EnemyCmd_ShakeCamera_0_001455B0;
 extern ScriptSlot *gEnemyScriptSbss_00201FA8;
 extern s32 gMapSbss_00201E80;
-extern P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50;
+extern Float2 gEnemyScriptSdata_00201C50;
 void *Enemy_Ptr700_1_0013FF90(void *arg0);
 void *Enemy_Ptr6F0_1_0013FFA0(void *arg0);
 void *Enemy_Ptr6E0_1_0013FFB0(void *arg0);
@@ -117,7 +113,7 @@ void Enemy_Set5B4b4_1_0013E5F0(void *arg0, u8 arg1);
 void Enemy_Set5C8_1_0013E450(void *p, f32 f);
 void Enemy_Set5C0_1_0013E470(void *p, f32 f);
 void Combat_ResolveHit_1_00135E30(s32 a, u8 mode, void *p, void *q, void *r, void *s);
-void Enemy_RaycastMapC_0_0013D430(s32, Hit *, Seg *, s32, s32);
+void Enemy_RaycastMapC_0_0013D430(s32, Rec40b *, Rec20D *, s32, s32);
 void sceVu0ScaleVector(f32, Vec *, Vec *);
 s32 Enemy_Get81_1_0013FC00(s8 *);
 void Enemy_GetCollider_0_0013FB90(s8 *, u8, QP *, QP *);
@@ -139,7 +135,7 @@ s32 Rand_Range_3_0013D500(s32);
 void Enemy_RaycastMapB_0_0013D320(s32, Buf *, Vec *, s32, s32);
 s8 Player_ThrowItem_0_001CA960(void);
 s8 Player_HoldItem_0_001CAB20(s16, u8, Vec *, Vec *);
-C_EnemyCmd_Nop_1_00143890* Inventory_GetEntry_1_001CC3F0(s16);
+Byte3* Inventory_GetEntry_1_001CC3F0(s16);
 s32 Player_PlaceItem_0_001CADF0(s16, Vec *, Vec *, s32);
 void Enemy_Set5B2b0_1_0013E890(void *arg0, u8 arg1);
 void Enemy_Set5B1b7_1_0013E8C0(void *arg0, u8 arg1);
@@ -161,7 +157,7 @@ s8 Enemy_GetHpPercent_2_0013F620(void *p);
 s16* PlayerData_Get_2_001C9BA0(void);
 void Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s32 Snd_PlaySeAt_2_001315A0(s32 a, s32 b, f32 *v);
-void SndCh_GetPosition_1_00131180(s32, P_EnemyCmd_PlaySe_1_001453A0 *);
+void SndCh_GetPosition_1_00131180(s32, Float2 *);
 Vec* Enemy_GetModelData_1_0013DCE0(s32);
 void* MapObj_FindById_0_00179DB0(u16, u16);
 u8 Msg_ShowWrap_1_0018AC90(void *, s32);
@@ -1291,7 +1287,7 @@ void EnemyCmd_Set60B_1_00143950(ScriptCmd *arg0) {
 /* EnemyCmd_GetRelativePos_0_00143960 */
 
 void EnemyCmd_GetRelativePos_0_00143960(ScriptCmd *arg0) {
-    V3 d;
+    Word1a d;
     Vec t;
     s8 *o;
     s8 *g;
@@ -1441,8 +1437,8 @@ void EnemyCmd_FindTargetInCone_0_00143E20(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0
     s32 it;
     Vec m;
     Vec p;
-    Hit r;
-    Seg b;
+    Rec40b r;
+    Rec20D b;
     QP q1;
     QP q2;
     f32 t;
@@ -2105,7 +2101,7 @@ void EnemyCmd_PlaySe_1_001453A0(ScriptCmd *a) {
     u16 h;
     u8 b;
     f32 v[4];
-    P_EnemyCmd_PlaySe_1_001453A0 p;
+    Float2 p;
     s32 k;
     s = gEnemyScriptSbss_00201FA8;
     k = s->x154;

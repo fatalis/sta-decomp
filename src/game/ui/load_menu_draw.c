@@ -3,12 +3,10 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/ui_types.h"
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 /* a view of UiElem, not merged */
-typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; f32 x30; u8 pad34[8]; Col x3C; } Obj;
+typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; f32 x30; u8 pad34[8]; Word1b x3C; } Obj;
 typedef struct { u32 n; UiElem *e; } L;
 typedef struct { s32 x0; L *l; } R;
-typedef struct { s32 x0; s32 x4; u8 x8; } O;
 R *MenuLayout_Get_1_00189050(s32);
 u8 *MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(Obj *, u8 *, void *, s32);
@@ -16,10 +14,10 @@ void LoadMenu_DrawSlotInfo_2_00192110(void);
 typedef struct { s32 v[5]; } T5;
 T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
 
-void LoadMenu_DrawList_0_00191CB0(O *o) {
+void LoadMenu_DrawList_0_00191CB0(Recca *o) {
     f32 x;
     f32 y;
-    Col z;
+    Word1b z;
     T5 tbl;
     Obj ob;
     L *l;

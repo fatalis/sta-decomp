@@ -9,8 +9,7 @@
 #include "game/input.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[0xC]; } Item_Ui_DrawItemIconEx_0_0017EDC0;
-typedef struct { u32 n; Item_Ui_DrawItemIconEx_0_0017EDC0 *items; } List_Ui_DrawItemIconEx_0_0017EDC0;
+typedef struct { u32 n; Rec40l *items; } List_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u8 pad[0x10]; List_Ui_DrawItemIconEx_0_0017EDC0 *list; } Res_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; u8 pad30[0x10]; } Item_Ui_DrawItemIcon_0_0017F0D0;
 typedef struct { u32 n; Item_Ui_DrawItemIcon_0_0017F0D0 *items; } List_Ui_DrawItemIcon_0_0017F0D0;
@@ -22,33 +21,16 @@ typedef struct Desc Desc;
 typedef struct { u8 b0 : 1; u8 b1 : 1; u8 b2 : 4; u8 b6 : 2; } B;
 /* a view of UiAnim, not merged */
 typedef struct { char p[0x48]; B b; char q[3]; } E_UiAnim_SetVisible_1_0017F7C0;
-typedef struct { f32 v[8]; } M8;
-typedef struct { M8 a; M8 b; f32 c; u8 pad[0x4C - 0x44]; } E_UiAnim_SetColor_0_0017F890;
+typedef struct { Float8a a; Float8a b; f32 c; u8 pad[0x4C - 0x44]; } E_UiAnim_SetColor_0_0017F890;
 typedef struct { s32 idx; s32 id; u8 pad8[0x24]; f32 f2C; f32 f30; u8 pad34[8]; ColorWord c; } Item_UiAnim_Draw_0_0017F990;
 typedef struct { u32 n; Item_UiAnim_Draw_0_0017F990 *items; } List_UiAnim_Draw_0_0017F990;
 typedef struct { f32 t; s32 id; } Key;
 typedef struct { s32 x0; s32 id; } Obj_UiAnim_Draw_0_0017F990;
 typedef struct { s32 res; s32 lst; s32 item; Key *keys; s32 n; f32 t; Obj_UiAnim_Draw_0_0017F990 *obj; void (*fn)(); } Anim;
 typedef struct { s32 pad[3]; s32 f0C; s32 f10[7]; s32 pad2[1]; } St;
-typedef struct { u8 pad[0x6C]; s8 *p; } O_Ui_DrawItemIconEx_0_0017EDC0;
-typedef struct { f32 a; f32 b; } P2;
 typedef struct { u8 p0 : 1; u8 b1 : 1; u8 st : 4; } BF_UiAnim_Step_0_00180810;
-typedef struct {
-    u8 pad0[0x10];
-    u8 x10[0x18];
-    s32 x28;
-    u8 x2C;
-    u8 x2D;
-    u8 x2E;
-    u8 x2F;
-    f32 x30;
-    f32 x34;
-    f32 x38;
-    f32 x3C;
-} O_UiProc_DrawText_0_00180CA0;
 typedef struct { s32 x0; s32 x4; s8 *x8; } P;
-typedef struct { u8 pad0[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } R;
-typedef struct { u8 pad0[0x9C]; R *x9C; u8 padA0[0x24]; R *xC4; } G;
+typedef struct { u8 pad0[0x9C]; Rec30d *x9C; u8 padA0[0x24]; Rec30d *xC4; } G;
 extern f32 gUiGaugeBss_004869D0[];
 extern s32 gUiAnimBss_00486980[0x4];
 extern f32 gUiAnimBss_00486984[];
@@ -59,13 +41,13 @@ typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gUiAnimData_001F25B0;
 extern U_gUiAnimData_001F25B0 gUiAnimData_001F25B0;
 typedef union { UiAnim a; E_UiAnim_SetTarget_1_0017F470 b; E_UiAnim_SetColor_0_0017F890 c; } U_gUiGaugeBss_00486990;
 extern U_gUiGaugeBss_00486990 gUiGaugeBss_00486990[];
-extern P2 *gUiGaugeBss_0048699C[];
+extern Float2 *gUiGaugeBss_0048699C[];
 extern s32 gUiGaugeBss_004869B4[];
 extern f32 D_004869B8[];
 extern f32 D_004869D4[];
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d);
-void UiAnim_SetColor_0_0017F890(s32 arg0, M8 *a1, M8 *a2);
+void UiAnim_SetColor_0_0017F890(s32 arg0, Float8a *a1, Float8a *a2);
 void UiAnim_Draw_0_0017F990(Anim *s);
 void Movie_Play_2_0017FF70(s32 arg0);
 void Ui_SetOffsetB_0_001803C0(s32 arg0, s32 arg1);
@@ -73,7 +55,7 @@ void Ui_SetOffset_0_001803D0(s32 arg0, s32 arg1);
 void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up);
 void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step_0_00180810(s32 i);
-void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p);
+void UiProc_DrawText_0_00180CA0(Rec40h *o, s32 a1, u32 mode, P *p);
 void *MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(void *, s32, void *, s32);
@@ -99,7 +81,7 @@ void Color_PulseB_1_00187A20(f32, u8 *, s32);
 /* Ui_DrawItemIconEx_0_0017EDC0 */
 
 void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    Item_Ui_DrawItemIconEx_0_0017EDC0 it;
+    Rec40l it;
     Qword v;
     s32 base;
     u32 i;
@@ -321,7 +303,7 @@ void UiAnim_Get_1_0017F840(s32 i, UiAnim **out)
 
 /* UiAnim_SetColor_0_0017F890 */
 
-void UiAnim_SetColor_0_0017F890(s32 arg0, M8 *a1, M8 *a2) {
+void UiAnim_SetColor_0_0017F890(s32 arg0, Float8a *a1, Float8a *a2) {
     arg0 %= 24;
     if (a1 != NULL) {
         gUiGaugeBss_00486990[arg0].c.a = *a1;
@@ -580,10 +562,10 @@ void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 b[4];
     f32 a[4];
     f32 inv, h, step, d;
-    O_Ui_DrawItemIconEx_0_0017EDC0 *s0;
+    Byte108 *s0;
     s32 n;
 
-    s0 = (O_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_GetSub_1_00189020(0);
+    s0 = (Byte108 *)MenuLayout_GetSub_1_00189020(0);
     col = 0x80404040;
     inv = 1.0f / (f32)(arg2 - (arg1 - 1));
     d = arg0[3] - arg0[1];
@@ -714,11 +696,11 @@ static inline s32 get(s32 *tbl, s32 i) {
     return 0;
 }
 
-void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p) {
+void UiProc_DrawText_0_00180CA0(Rec40h *o, s32 a1, u32 mode, P *p) {
     SpriteRect buf;
     Color col;
     s8 *str;
-    R *r;
+    Rec30d *r;
 
     str = p->x8;
     buf = D_001F2590;

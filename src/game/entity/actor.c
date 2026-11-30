@@ -14,7 +14,6 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/collision.h"
-typedef union { u128 q; Vec v; } QV;
 typedef union { u64 d; struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } b; } F;
 /* a view of MdlInst, not merged */
 typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x1C]; u8 lo:6; u8 c:2; u8 pad25[0xB]; Vec x30; } Hdr;
@@ -26,7 +25,6 @@ typedef struct { u8 pad[0x9A]; u8 x9A[0x47E]; Sub *x518; } A;
 typedef struct { u8 pad[0x2AD]; u8 lo:3; u8 b3:1; } Q_Actor_UpdateBones_0_001370A0;
 typedef struct { u8 pad[6]; u16 n; } H;
 typedef struct { Vec a; Vec b; u8 pad20[4]; s32 x24; u8 pad28[0x18]; } Big;
-typedef struct { Vec p; Vec d; } Seg_Combat_TraceWeaponHit_0_00138CA0;
 typedef struct { Vec a; Vec b; f32 c[2]; s32 hit; f32 pad; } Res_Combat_TraceWeaponHit_0_00138CA0;
 typedef struct { u128 q[3]; } R3;
 typedef struct { u8 pad[0x2C]; u8 lo:3; u8 x2Cr:5; u8 b0:5; u8 b5:1; } El_Combat_TraceWeaponHit_0_00138CA0;
@@ -39,8 +37,6 @@ typedef struct { Vec a, b; f32 m[4][4]; Vec pad; } Buf;
 typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x38]; s8 x40[1]; } Arg0;
 typedef struct { u8 r:7; u8 b7:1; } F7;
 typedef struct { u8 pad[0xE]; u16 xE; } E;
-typedef struct { s32 v[12]; } T30;
-typedef struct { u8 pad[0xE]; u16 xE; } E10;
 typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack_0_00139D30;
 typedef struct {
     u8 pad[0x20];
@@ -73,12 +69,9 @@ typedef struct {
     u8 t : 3;
 } Ev;
 typedef struct { u8 pad[0x2AC]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } Sub4B0;
-typedef struct { Vec s; Vec e; } Seg_Actor_ResolveGround_0_0013A720;
-typedef struct { Vec p; u8 pad[0x14]; s32 hit; u8 pad2[0x18]; } Hit_Actor_ResolveGround_0_0013A720;
 /* a view of ActorBody, not merged */
 typedef struct { u8 pad[0xB4]; u8 xB4; u8 xB5; } Q_Actor_ResolveGround_0_0013A720;
 typedef struct { u128 q[2]; } SegQ;
-typedef struct { u128 q[4]; } HitQ;
 /* a view of ActorCtl, not merged */
 typedef struct {
     u8 pad0[0x10];
@@ -90,12 +83,12 @@ typedef struct {
     u8 pad30[0x10];
     Vec x40;
     u8 pad50[0x60];
-    Seg_Actor_ResolveGround_0_0013A720 xB0;
-    Hit_Actor_ResolveGround_0_0013A720 xD0;
+    Rec20D xB0;
+    Rec40b xD0;
 } P;
 typedef struct { f32 f; u8 pe[316]; } El_Actor_ResolveGround_0_0013A720;
 typedef struct { u8 pd[564]; El_Actor_ResolveGround_0_0013A720 e[4]; } Tb;
-typedef union { s32 raw[0x14]; QV v; } U_gActorData_001F1C80;
+typedef union { s32 raw[0x14]; Rec10C v; } U_gActorData_001F1C80;
 extern U_gActorData_001F1C80 gActorData_001F1C80;
 extern Mtx gMatrixFromData_001F2170;
 extern f32 D_00222A48[];
@@ -114,7 +107,7 @@ s32 Combat_TraceWeaponHit_0_00138CA0(Actor *a0, s8 *a1, Actor *a2, Res_Combat_Tr
 void Combat_ProcessHit_0_00138FB0(s8 *a0, A2 *a1, s8 *a2, s32 a3);
 void Combat_CheckAttackHits_0_001391B0(s8 *arg0, s32 arg1, A2 *arg2);
 void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack_0_00139330 *arg3, f32 *arg4, s32 arg5);
-void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 *tbl, s32 t1);
+void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, s32 t1);
 void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1);
 void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0);
 void Actor_ResolveActorCollisionB_1_0013A190(s8 *arg0);
@@ -139,7 +132,7 @@ s32 Enemy_Get5B6b3_1_0013EAD0(Actor *);
 u8 Ent_GetTypeByte_1_0013E220(void *);
 u8 EnemyScr_Event2001_1_00142820(Actor *, u8);
 void Enemy_CopyPosition_2_00140470(Actor *, Vec *);
-s32 Coll_CylinderVsSegment_0_0014EC00(Seg_Combat_TraceWeaponHit_0_00138CA0 *, Vec *, f32, f32);
+s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *, Vec *, f32, f32);
 s8* Enemy_GetPart_1_0013DC70(Actor *, u8);
 void Coll_SweepCapsules_0_00151900(Res_Combat_TraceWeaponHit_0_00138CA0 *, s8 *, s8 *, s8 *, s8 *, f32);
 void Player_TakeHit_1_001C7DC0(A2 *);
@@ -167,7 +160,7 @@ s8 Enemy_Get609_1_0013E260(s8 *);
 s8 Enemy_Get60A_1_0013E270(s8 *);
 void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 Vec* Player_GetPosition_1_00145730(void);
-s8* Attack_SpawnSfx_0_001D1F20(s32, s8 *, s32, f32, u8, E *, s32, s32);
+s8* Attack_SpawnSfx_0_001D1F20(s32, s8 *, s32, f32, u8, Rec10a *, s32, s32);
 void Sfx_SetOwner_1_00167600(void *, void *);
 void Attack_PlaySe_0_001D1E80(s32, u8, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
 void Enemy_Set5B6b3_1_0013EAB0(s32, s32);
@@ -186,7 +179,7 @@ s32 Actor_CollideCapsules_0_00137870(Actor *, Actor *, CollisionVector);
 u32 Enemy_Get5B2b6w2_1_0013E750(Actor *);
 u32 Enemy_Get5B2b1_1_0013E880(Actor *);
 s32 Enemy_Get5B1b7_1_0013E8E0(Actor*);
-void Enemy_RaycastMapC_0_0013D430(s32, Hit_Actor_ResolveGround_0_0013A720 *, Seg_Actor_ResolveGround_0_0013A720 *, s32, u8);
+void Enemy_RaycastMapC_0_0013D430(s32, Rec40b *, Rec20D *, s32, u8);
 f32 Enemy_GetHeightAboveFloor_0_0013E3C0(Actor *);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetTransform_1_001677C0(s32, Mtx *);
@@ -203,7 +196,7 @@ static inline void rot(Vec *o, Vec *a, Vec *v, f32 c, f32 s, f32 t) {
 }
 void Actor_BuildLookMatrix_0_00136DB0(s8 *a0, Vec *mat) {
     Vec e;
-    QV up;
+    Rec10C up;
     Vec m[4];
     Vec t80;
     Vec t70;
@@ -815,7 +808,7 @@ static inline u8 can(Actor *a0, Actor *a2) {
 
 s32 Combat_TraceWeaponHit_0_00138CA0(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHit_0_00138CA0 *a3) {
     Res_Combat_TraceWeaponHit_0_00138CA0 r;
-    Seg_Combat_TraceWeaponHit_0_00138CA0 sg;
+    Rec20 sg;
     Vec v;
     s32 best;
     s32 n;
@@ -996,7 +989,7 @@ void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_Up
 /* Combat_UpdateProjectile_0_001395A0 */
 Vec D_001F1C70 = { 1.0f, 1.0f, 1.0f };
 
-void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 *tbl, s32 t1) {
+void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, s32 t1) {
     s8 *a;
     s32 *base;
     s32 id;
@@ -1095,13 +1088,13 @@ void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 
             }
         }
         if (k >= 0) {
-            T30 g;
-            E10 h;
+            Word12 g;
+            Rec10a h;
             memcpy(&g, &tbl[e->xE], 0x30);
             memcpy(&h, e, 0x10);
             g.v[0] = k;
             h.xE = 0;
-            obj = Attack_SpawnSfx_0_001D1F20(a0, a + 0x580, a1, f, a2, (E *)&h, (s32)g.v, t1);
+            obj = Attack_SpawnSfx_0_001D1F20(a0, a + 0x580, a1, f, a2, (Rec10a *)&h, (s32)g.v, t1);
         }
     } else {
         obj = Attack_SpawnSfx_0_001D1F20(a0, a + 0x580, a1, f, a2, e, (s32)tbl, t1);
@@ -1402,8 +1395,8 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
     s32 *q;
     s32 r;
     Vec tmp;
-    Seg_Actor_ResolveGround_0_0013A720 seg;
-    Hit_Actor_ResolveGround_0_0013A720 hit;
+    Rec20D seg;
+    Rec40b hit;
     Vec v;
     Mtx m;
 
@@ -1440,12 +1433,12 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
             Enemy_RaycastMapC_0_0013D430(*q, &p->xD0, &p->xB0, 4, fl);
         } else if (!(p->xD0.p.y < p->xB0.e.y - 1000.0f)) {
             *(SegQ *)&seg = *(SegQ *)&p->xB0;
-            *(HitQ *)&hit = *(HitQ *)&p->xD0;
+            *(Quad4 *)&hit = *(Quad4 *)&p->xD0;
             hit.hit = 0;
             Enemy_RaycastMapC_0_0013D430(*q, &hit, &seg, 4, fl);
             if (hit.hit != 0 && hit.p.y < p->xD0.p.y) {
                 *(SegQ *)&p->xB0 = *(SegQ *)&seg;
-                *(HitQ *)&p->xD0 = *(HitQ *)&hit;
+                *(Quad4 *)&p->xD0 = *(Quad4 *)&hit;
             }
         }
     }

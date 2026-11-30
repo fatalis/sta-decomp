@@ -27,13 +27,8 @@ typedef struct {
     u8 x1D8;
 } Ent;
 typedef struct { char pad[0x60]; f32 f60; f32 f64; char p68[8]; f32 v[4]; char p80[0x30]; f32 fb0; } Obj_FxProc_StopLight_0_0014A860;
-typedef struct { u8 pad[0x30]; f32 v[4]; } M_FxProc_SeekNearestEnemy_0_0014AB80;
-typedef struct { f32 m[4][4]; } M_FxProc_AimAlongGround_0_0014AF10;
-typedef struct { u128 q[4]; } Res;
-typedef struct { u8 pad[0x30]; f32 v[4]; } M_FxProc_SpawnTimed_0_0014BE70_;
 /* FxParticle, its vectors indexed as arrays */
 typedef struct { u8 pad[0x10]; f32 pos[3]; u8 pad1C[0x14]; f32 rot[3]; f32 rz; u8 pad40[0x20]; f32 range[3]; f32 ang; } O_FxProc_RandomJitter_0_0014C890;
-typedef struct { f32 m[4][4]; } M_FxProc_RandomJitter_0_0014C890_;
 typedef struct { u8 pad[0x20]; f32 x20; u8 pad24[4]; f32 x28; u8 pad2C[0x14]; } Info;
 typedef union { u32 w; struct { u16 id; u8 f2; u8 f3; } s; } K;
 /* a view of FxInstance, not merged */
@@ -103,8 +98,8 @@ void Sfx_RequestStop_1_00167240(s32);
 void Actor_GetDir_1_001465C0(Actor *, Vec *);
 Actor* Proj_FindEnemyInCone_0_00146EF0(f32, s8 *, f32, Vec *, f32, s32);
 void Vec_GetYawPitchBetween_1_00146310(s8 *, Vec *, s8 *, f32 *, f32 *);
-s32 Map_RaycastCapsule_0_00145D10(FxParticle *, Vec *, s32, s32, Res *);
-void Proj_SpawnFromSource_0_00146980(void *, Res *, s32);
+s32 Map_RaycastCapsule_0_00145D10(FxParticle *, Vec *, s32, s32, Quad4 *);
+void Proj_SpawnFromSource_0_00146980(void *, Quad4 *, s32);
 void EnemyScr_Event2015_1_00141510(s8 *, u8, s32, s32);
 void sceVu0Normalize(void *, void *);
 void *Enemy_Ptr6F0_1_0013FFA0(void *);
@@ -603,7 +598,7 @@ void FxProc_SeekNearestEnemy_0_0014AB80(FxParticle *o) {
     Actor *a;
     s32 f;
     f32 pos[4];
-    M_FxProc_SeekNearestEnemy_0_0014AB80 m;
+    Rec40a m;
     f32 t;
 
     f = 1;
@@ -662,7 +657,7 @@ void FxProc_AimAlongGround_0_0014AF10(FxParticle *o) {
     f32 ang;
     s32 res[4];
     f32 v[4];
-    M_FxProc_AimAlongGround_0_0014AF10 m;
+    Float16 m;
     f32 a[4];
     f32 b[4];
     f32 w[4];
@@ -722,8 +717,8 @@ void FxProc_HomingProjectile_0_0014B1B0(FxParticle *o, f32 kk) {
     f32 ang190;
     f32 a18C;
     Mtx m;
-    Res r100;
-    Res rC0;
+    Quad4 r100;
+    Quad4 rC0;
     Vec vB0;
     Vec vA0;
     Vec v90;
@@ -1084,7 +1079,7 @@ inline s32 has_FxProc_InitChase_0_001493E0(void) {
 void FxProc_ScaleByDistance_0_0014C6F0(FxParticle *o) {
     f32 a, b, c, d;
     f32 pos[4];
-    M_FxProc_SpawnTimed_0_0014BE70_ m;
+    Rec40a m;
     f32 t;
     FxEmitter *p;
 
@@ -1136,7 +1131,7 @@ void FxProc_SetDone_0_0014C870(FxParticle *o)
 static inline f32 sc(f32 x) { return x ? 0.01745f * x : 0.0f; }
 void FxProc_RandomJitter_0_0014C890(O_FxProc_RandomJitter_0_0014C890 *o) {
     f32 v[4];
-    M_FxProc_RandomJitter_0_0014C890_ m;
+    Float16 m;
     s32 i;
 
     f32 *r;

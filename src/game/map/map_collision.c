@@ -9,9 +9,8 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-typedef struct { u8 pad[0x1A]; u16 v; u8 pad2[0x14]; } E30_MapObj_CheckActivate_0_001B1A20;
 typedef struct { u8 pad[0x40]; s32 x40; u8 pad2[0x3C]; } E80_MapObj_CheckActivate_0_001B1A20;
-typedef struct { s32 id; u8 pad[0x6A]; u16 n; u8 pad2[0xC8]; E30_MapObj_CheckActivate_0_001B1A20 *e30; u8 pad3[0x44]; E80_MapObj_CheckActivate_0_001B1A20 *e80; } Obj_MapObj_CheckActivate_0_001B1A20;
+typedef struct { s32 id; u8 pad[0x6A]; u16 n; u8 pad2[0xC8]; Rec30a *e30; u8 pad3[0x44]; E80_MapObj_CheckActivate_0_001B1A20 *e80; } Obj_MapObj_CheckActivate_0_001B1A20;
 typedef struct { u8 pad[0x24]; f32 x24; } H;
 typedef struct { s32 v; u8 pad[0x4C]; } T;
 typedef struct { u8 pad[0x1A]; s16 f1A; u8 pad2[0x14]; } E;
@@ -22,15 +21,14 @@ typedef struct { u8 pad[0x20]; O *f20; s32 f24; u8 pad2[0x14]; s32 f3C; } A1;
 typedef struct { u8 pad[0x1C]; u16 x1C; } X;
 typedef struct { X *x; } Y;
 typedef struct { Y *y; } Mdl;
-typedef struct { u8 pad[0x18]; u16 x18; u8 pad1A[0x16]; } E30_MapObj_QueryColliders_0_001B1DF0;
 typedef struct { u8 pad[0x40]; Mdl **x40; u8 pad44[0xC]; u8 x50; u8 pad51; Flags8 x52; u8 pad53[0x2D]; } E80_MapObj_QueryColliders_0_001B1DF0;
 typedef struct { u8 pad[0x1E]; Flags8 x1E; u8 pad1F[0x21]; } E40;
 typedef struct {
-    u8 pad[0x6E]; u16 n; u8 pad70[0xC8]; E30_MapObj_QueryColliders_0_001B1DF0 *e30; u8 pad13C[0x34]; E40 *e40; u8 pad174[4]; Mdl ***x178; u8 pad17C[4]; E80_MapObj_QueryColliders_0_001B1DF0 *e80;
+    u8 pad[0x6E]; u16 n; u8 pad70[0xC8]; Rec30b *e30; u8 pad13C[0x34]; E40 *e40; u8 pad174[4]; Mdl ***x178; u8 pad17C[4]; E80_MapObj_QueryColliders_0_001B1DF0 *e80;
     u8 pad184[0x54]; Flags8 x1D8;
 } Obj_MapObj_QueryColliders_0_001B1DF0;
-typedef struct { u8 pad[0x30]; Obj_MapObj_QueryColliders_0_001B1DF0 *o; E30_MapObj_QueryColliders_0_001B1DF0 *c; E80_MapObj_QueryColliders_0_001B1DF0 *e; u8 pad3C[4]; } Ent_MapObj_CheckActivate_0_001B1A20;
-typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[8]; Obj_MapObj_QueryColliders_0_001B1DF0 *o; E30_MapObj_QueryColliders_0_001B1DF0 *c; E80_MapObj_QueryColliders_0_001B1DF0 *e; u8 pad3C[0xC]; } Tgt;
+typedef struct { u8 pad[0x30]; Obj_MapObj_QueryColliders_0_001B1DF0 *o; Rec30b *c; E80_MapObj_QueryColliders_0_001B1DF0 *e; u8 pad3C[4]; } Ent_MapObj_CheckActivate_0_001B1A20;
+typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[8]; Obj_MapObj_QueryColliders_0_001B1DF0 *o; Rec30b *c; E80_MapObj_QueryColliders_0_001B1DF0 *e; u8 pad3C[0xC]; } Tgt;
 typedef union { u128 q[2]; Vec v[2]; } Q2;
 typedef struct { u8 pad0[0x24]; s32 x24; u8 pad28[8]; void *x30; void *x34; void *x38; } H_MapColl_RayVsObjects_0_001B2180;
 typedef struct { u8 pad0[0x40]; s32 **x40; u8 pad44[0xC]; u8 x50; u8 pad51; Flags8 x52; u8 pad53[0x2D]; } E_MapColl_RayVsObjects_0_001B2180;
@@ -114,7 +112,7 @@ s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 
     s32 fl;
     s32 r;
     s32 id;
-    E30_MapObj_CheckActivate_0_001B1A20 *c = &o->e30[idx];
+    Rec30a *c = &o->e30[idx];
     e = &o->e80[idx];
     k = c->v % 100;
     if (k != 0) {
@@ -189,7 +187,7 @@ void MapObj_QueryColliders_0_001B1DF0(Obj_MapObj_QueryColliders_0_001B1DF0 *o, T
     Tgt buf;
     s32 i;
     E80_MapObj_QueryColliders_0_001B1DF0 *e;
-    E30_MapObj_QueryColliders_0_001B1DF0 *c;
+    Rec30b *c;
     E40 *d;
     Mdl **pp;
     X *x;

@@ -64,8 +64,6 @@ typedef struct { u8 pad[0xC0]; Mtx m0; Mtx m1; } N;
 typedef struct O_Map_DrawArea_0_001B37F0 O_Map_DrawArea_0_001B37F0;
 /* a view of MdlBone, not merged */
 typedef struct { Mtx m[5]; } El_Map_DrawArea_0_001B37F0;
-typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_Map_FilterOpaque_0_001B3F30;
-typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_Map_FilterTranslucent_0_001B3F80;
 typedef struct { u8 pad[0xBA]; u16 xBA; u8 xBC; } D;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; } F;
 typedef struct { u8 pad[0x20]; s32 x20; u8 pad24[0x64]; s16 x88; s16 x8A; u8 pad8c[0x158 - 0x8C]; D *x158; u8 pad15c[0x1D8 - 0x15C]; F x1D8; } O_Map_Draw_1_001B3FD0;
@@ -121,14 +119,13 @@ typedef struct {
     S_Map_UpdateEnemySpawns_0_001B43A0 *x17C;
 } O_Map_UpdateEnemySpawns_0_001B43A0;
 typedef struct { s32 **obj; } P8_Map_UpdateBones_0_001B4AF0;
-typedef struct { u8 pad[0x30]; f32 v[4]; } T_Map_SetOrigin_1_001B4BD0;
 typedef struct {
     u8 pad[0x10];
     f32 v[3];
     s32 x1C;
     s32 x20;
     u8 pad24[0x154];
-    T_Map_SetOrigin_1_001B4BD0 ***x178;
+    Rec40a ***x178;
     u8 pad17C[0x5C];
     u8 b0:1;
 } O_Map_SetOrigin_1_001B4BD0;
@@ -157,8 +154,8 @@ extern s32 gMapSbss_00201E80;
 extern f32 gGfxBuildViewMatricesBss_004B4BD0[0x4];
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m);
 void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key));
-s32 Map_FilterOpaque_0_001B3F30(void *a, H_Map_FilterOpaque_0_001B3F30 h);
-s32 Map_FilterTranslucent_0_001B3F80(void *a, H_Map_FilterTranslucent_0_001B3F80 h);
+s32 Map_FilterOpaque_0_001B3F30(void *a, Rec4D h);
+s32 Map_FilterTranslucent_0_001B3F80(void *a, Rec4C h);
 void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o);
 void Map_UpdateTexAnim_0_001B40B0(Obj *o);
 s32 Map_GetFogEntry_0_001B40F0(void *arg0, s32 arg1);
@@ -181,7 +178,7 @@ void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, Big *, Vec *, f32 *, s32, s32);
 void Mdl_DrawMeshesD_1_0016D830(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll_0_001B8A60(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
-void Mdl_SetLayerForMesh_0_0016B360(void *, H_Map_FilterOpaque_0_001B3F30, s32);
+void Mdl_SetLayerForMesh_0_0016B360(void *, Rec4D, s32);
 void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Sfx_SetFlag_0_00167640(FxInstance *, int);
 u32 MapState_GetCounter_0_001AA1E0(s32, s16);
@@ -477,7 +474,7 @@ void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key
 }
 
 /* Map_FilterOpaque_0_001B3F30 */
-s32 Map_FilterOpaque_0_001B3F30(void *a, H_Map_FilterOpaque_0_001B3F30 h)
+s32 Map_FilterOpaque_0_001B3F30(void *a, Rec4D h)
 {
     if (!h.f)
         return 1;
@@ -487,11 +484,11 @@ s32 Map_FilterOpaque_0_001B3F30(void *a, H_Map_FilterOpaque_0_001B3F30 h)
 
 /* Map_FilterTranslucent_0_001B3F80 */
 
-s32 Map_FilterTranslucent_0_001B3F80(void *a, H_Map_FilterTranslucent_0_001B3F80 h)
+s32 Map_FilterTranslucent_0_001B3F80(void *a, Rec4C h)
 {
     if (h.f)
         return 1;
-    Mdl_SetLayerForMesh_0_0016B360(a, *(H_Map_FilterOpaque_0_001B3F30 *)&h, 3);
+    Mdl_SetLayerForMesh_0_0016B360(a, *(Rec4D *)&h, 3);
     return 0;
 }
 

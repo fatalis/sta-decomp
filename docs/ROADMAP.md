@@ -51,16 +51,23 @@ Shared inlines and macros (phase 4): the float angle constants `PI`, `TWO_PI`,
 that differs, such as `0.01745f` or `3.141592f`, stays one). The copies of the
 decompiler's helper bodies are one each: `u2f`, `umin`, `isZero`, `clamp`,
 `u2fScale` (common.h), `Player_GetCtl` (actor.h), and the table search
-`MapState_FindSlot` (save/map_state.c). Left: the inline groups of two to six copies
+`MapState_FindSlot` (save/map_state.c). Duplicate records: the item table (the `Item_GetTable` return value, the global
+`gItemObjectSbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
+(42 units; the rest of its views still local, since the merged struct has no fields
+at 0x08-0x80 for them). Records whose bodies are identical under different names
+become one shared record in common.h, named by shape (`Word2`, `Byte4`, `Rec20`; a
+letter suffix where two shapes collide); 178 + 493 uses migrated, 1,927 -> 1,594
+local struct definitions. The placeholder names are for phase 6 to rename.
+Left: the inline groups of two to six copies
 whose names the code doesn't make evident; the open-coded player checks; the 118
 gotos. Then files and names (plan phases 5 and 6).
 
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 1,927 |
-| type names with an address | 759 |
-| pad members | 1,683 |
+| local typedef struct/union | 1,594 |
+| type names with an address | 601 |
+| pad members | 1,486 |
 | `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,387 |
@@ -70,7 +77,7 @@ gotos. Then files and names (plan phases 5 and 6).
 | goto | 118 |
 | pi literals | 8 |
 | prototypes spelled more than one way | 723 |
-| externs typed more than one way | 147 |
+| externs typed more than one way | 146 |
 | code files | 459 |
 <!-- style:end -->
 

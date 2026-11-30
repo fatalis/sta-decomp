@@ -3,9 +3,9 @@
 #include "game/save.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
+#include "game/item.h"
 typedef AreaRec Grp;
 typedef InvSlot Slot;
-typedef struct { u8 pad0[0xA]; u16 type; u8 padC[0x14]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[2]; u8 x3F; u8 pad40[0x50]; } Item;
 typedef struct { char b[8]; } E;
 typedef struct { char pad[0x5C00]; E e[0x400]; } S;
 typedef struct { u8 pad[0x60]; s16 x60[16]; Vec x80[16]; u8 pad2[0x40]; } G_MapState_OffsetObjects_0_001A9810;
@@ -16,7 +16,6 @@ typedef struct { s8 pad[0x40]; u32 bits[(0x1C0 - 0x40) / 4]; } Rec_MapState_SetB
 typedef struct { s8 pad[0x180]; u32 bits[16]; } Rec_MapState_GetField_0_001A9D50;
 typedef struct { u8 pad[0x180]; s32 w[16]; } Rec_MapState_SetField_0_001A9E10;
 typedef struct { unsigned int : 1; unsigned int f : 1; } B_Bestiary_IsSeen_2_001A9EC0;
-typedef struct { unsigned char : 1; unsigned char f : 1; } B_Bestiary_SetSeen_1_001A9F10;
 typedef struct { unsigned char : 0; unsigned char f : 1; } B_Bestiary_SetKilled_1_001A9FA0;
 typedef struct { u8 pad[0x499E]; u16 t[1]; } Rec_MapState_GetKillCount_0_001A9FF0;
 typedef struct { u8 pad[0x497E]; u16 t[1]; } S_MapState_GetKillCount_0_001A9FF0;
@@ -25,8 +24,6 @@ typedef struct { s32 v[8]; u32 n[0x68]; } E_MapState_GetCounter_0_001AA1E0;
 typedef struct { s8 pad[0x20]; u32 bits[(0x1C0 - 0x20) / 4]; } Rec_MapState_IncCounter_0_001AA2A0;
 typedef struct { u8 pad[0x50]; Flags8 x50; u8 pad2[0x16F]; } G_MapState_OffsetObjects_0_001A9810_;
 typedef struct { s8 pad[0x50]; u8 b0 : 1; u8 r : 7; s8 rest[0x1C0 - 0x51]; } Rec_MapState_SetVisited_0_001AA4C0;
-typedef struct { s32 v[0x70]; } E_MapState_GetWord_1_001AA540;
-typedef struct { s32 v[0x70]; } Rec_MapState_SetWord_1_001AA5D0;
 typedef struct { u8 pad[0x60]; s16 v[16]; u8 pad2[0x1C0-0x80]; } G_Inventory_FindItem_0_001AA650;
 typedef struct { u8 b; char pad[7]; } E_Inventory_GetSlotFlag_0_001AA6B0;
 typedef struct { char pad[0x5C04]; E_Inventory_GetSlotFlag_0_001AA6B0 e[1]; } S_Inventory_GetSlotFlag_0_001AA6B0;
@@ -49,14 +46,14 @@ s32 MapState_GetWord_1_001AA540(s32 arg0, s16 arg1);
 void MapState_SetWord_1_001AA5D0(s32 id, s16 k, s32 v);
 u8 Inventory_GetSlotFlag_0_001AA6B0(s16 i);
 u8 Inventory_GetSlotCount_0_001AA6D0(s16 i);
-Item* Item_GetTable_1_001AFC90(void);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 s32 Inventory_GetFlag_0_001CC060(s16);
 s32 ItemType_IsWeapon_0_001D1D50(u16);
 
 /* Inventory_AddItem_1_001A95A0 */
 /* Inventory_AddItem_1_001A95A0 */
 void Inventory_AddItem_1_001A95A0(s16 id, u8 n) {
-    Item *base;
+    ItemDefinition *base;
     Slot *slot;
     Grp *g;
     s32 j;
@@ -72,7 +69,7 @@ void Inventory_AddItem_1_001A95A0(s16 id, u8 n) {
     if (n == 0 || slot == NULL) {
         return;
     }
-    if (base[id].type != 0) {
+    if (base[id].xA != 0) {
         if (Inventory_GetFlag_0_001CC060(id) != 0) {
             return;
         }
@@ -95,7 +92,7 @@ void Inventory_AddItem_1_001A95A0(s16 id, u8 n) {
             return;
         }
     }
-    switch (base[id].type) {
+    switch (base[id].xA) {
     case 0:
         slot->b2 += n;
         if (slot->b2 > 99) {
@@ -256,7 +253,7 @@ void Bestiary_SetSeen_1_001A9F10(s16 i)
 {
     if (0 > i || i > 0x80)
         return;
-    ((B_Bestiary_SetSeen_1_001A9F10 *)&gMapStateSdata_00201DC8[i])->f = 1;
+    ((Rec1 *)&gMapStateSdata_00201DC8[i])->f = 1;
 }
 
 /* Bestiary_IsKilled_1_001A9F60 */
@@ -352,14 +349,14 @@ void MapState_SetVisited_0_001AA4C0(s32 id) {
 s32 MapState_GetWord_1_001AA540(s32 arg0, s16 arg1) {
     s32 i = MapState_FindSlot(arg0);
     if (i == -1) return 0;
-    return ((E_MapState_GetWord_1_001AA540 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[arg1];
+    return ((Word112 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[arg1];
 }
 
 /* MapState_SetWord_1_001AA5D0 */
 void MapState_SetWord_1_001AA5D0(s32 id, s16 k, s32 v) {
     u32 i = MapState_FindSlot(id);
     if (i != -1) {
-        ((Rec_MapState_SetWord_1_001AA5D0 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[k] = v;
+        ((Word112 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[k] = v;
     }
 }
 

@@ -4,7 +4,6 @@
 #include "game/enemy.h"
 #include "game/data.h"
 #include "game/mdl.h"
-typedef struct { s32 *p; } P;
 typedef struct { u8 pad[0x120]; Flags8 f; } S2;
 /* a view of ActorPartDef, not merged */
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[8]; u8 x2A; u8 pad2B[2]; Flags8 x2D; } Part_Enemy_BreakPart_0_0013F210;
@@ -85,8 +84,8 @@ s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o)
     s32 r;
     if (o->flags5A1.f.b3)
         r = o->unk712;
-    else if (((P *)o->area))
-        r = *((P *)o->area)->p;
+    else if (((Rec4 *)o->area))
+        r = *((Rec4 *)o->area)->p;
     else
         r = 0;
     return r;

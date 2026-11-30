@@ -6,12 +6,10 @@
 #include "sdk/string.h"
 typedef struct { u8 pad[6]; u16 m6; u8 pad8[0x38]; u8 m40[1]; } Mdl;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 padD; u16 xE; } S;
-typedef struct { u8 pad[0x10]; s32 x10; } M;
-typedef struct { M *m; } O;
+typedef struct { Rec14 *m; } O;
 typedef struct { O *o; u8 pad4[2]; u16 x6; u8 pad8[0x38]; s8 x40[1]; } A0;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 pad2; u16 xE; } E;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } F;
-typedef union { u16 h; F f; } FU;
+typedef union { u16 h; Rec1e f; } FU;
 typedef struct { f32 m[8]; } V8;
 typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
 typedef struct { u8 a; u8 b0:1; u8 b1:1; } W;

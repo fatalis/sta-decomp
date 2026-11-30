@@ -10,7 +10,6 @@
 typedef struct { u8 p[0xA8]; s32 xA8; } S;
 typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
-typedef union { u128 q[4]; f32 f[16]; } T;
 extern Vec gMatrixFromData_001F2160;
 extern MtxF gMatrixFromData_001F2170;
 s8* Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_);
@@ -294,7 +293,7 @@ static inline s32 ok(FxParticle *o) {
 
 void Proj_Update_0_00147E90(FxParticle *o) {
     volatile f32 ang;
-    T t;
+    Rec40c t;
     u8 *e;
 
     if (!ok(o)) {

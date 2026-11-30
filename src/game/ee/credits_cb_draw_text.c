@@ -3,7 +3,6 @@
 #include "game/ee_types.h"
 #include "game/data.h"
 typedef struct { u8 b[8]; } B8;
-typedef struct { u8 b[4]; } C4;
 typedef struct { f32 x, y; s32 z[0]; } __attribute__((aligned(8))) V2;
 typedef struct { u8 p0[5]; u8 x5; u8 p6[0x1A]; u32 x20; u8 p24[4]; f32 x28; } O;
 typedef struct { u8 p0[4]; O *x4; u8 p8[0x10]; u16 *x18; s32 x1C; f32 x20; f32 x24; u8 p28[8]; u8 x30[4]; u8 x34; u8 p35[0xB]; B8 x40[8]; } T;
@@ -46,7 +45,7 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
             GsText_DrawString_2_001E2748(&pos, gCreditsCbDrawTextSdata_00201E68);
         } else {
 
-            C4 col = { p->x30[0], p->x30[1], p->x30[2], p->x30[3] };
+            Byte4 col = { p->x30[0], p->x30[1], p->x30[2], p->x30[3] };
 
             a = col.b[3];
             if (gCreditsLoadBss_004BC2F0.x78 != 0) {

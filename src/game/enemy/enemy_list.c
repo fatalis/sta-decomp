@@ -78,7 +78,6 @@ typedef struct {
     Flags8 f5A0;
     Flags8 f5A1;
 } O_Enemy_Draw_1_001A5DE0;
-typedef struct { Vec m[2]; } M_Enemy_Draw_1_001A5DE0;
 typedef Bits8 B8;
 typedef struct { u8 pad[0x10]; s32 *x10; } M_Enemies_ResetFlags_0_001A6950;
 /* a view of Actor, not merged */
@@ -129,8 +128,7 @@ typedef struct {
 } Ent_Enemy_InitBody_1_001A6DC0;
 typedef struct { u8 pad[0x20]; u16 m20; u8 pad22[0x8A]; f32 mAC; } Src_Enemy_InitBody_1_001A6DC0;
 typedef struct { MapObjArea *t; } B_Enemy_SetPartModel_0_001A6FF0;
-typedef struct { u8 pad[0x10]; s32 x10; } M_Enemy_LoadSfx_0_001A71B0;
-typedef struct { M_Enemy_LoadSfx_0_001A71B0 *m; } MP;
+typedef struct { Rec14 *m; } MP;
 /* a view of ActorPartDef, not merged */
 typedef struct { u8 pad[0x2C]; u32 pad2:14; u32 id:10; } Def;
 /* a view of ActorPart, not merged */
@@ -223,7 +221,7 @@ typedef struct Ch {
     u32 off : 24;
     u16 xC;
     u16 xE;
-    H_EnemyData_Parse_0_001A7810 h;
+    Word4 h;
 } Ch;
 typedef struct {
     u8 pad0[0x20];
@@ -311,8 +309,8 @@ void Mdl_DrawLitWrap_0_0016B960(s8 *, s32, u16 *, s8 *, s32, s32);
 void Light_CopyColor_0_0015B6B0(Vec *, Vec *);
 void Fog_SetReg_0_0015B1C0(Vec *, Vec *);
 void Mdl_DrawMeshesC_1_0016D380(u16 *, MdlInst *, s8 *, s32, Col, u8);
-void Seg_Init_1_001502A0(M_Enemy_Draw_1_001A5DE0 *, ActorPartDef *, Vec *, f32);
-void Sfx_SetColor_0_00167670(s32, M_Enemy_Draw_1_001A5DE0 *);
+void Seg_Init_1_001502A0(Rec20C *, ActorPartDef *, Vec *, f32);
+void Sfx_SetColor_0_00167670(s32, Rec20C *);
 void Sfx_SetTransform_1_001677C0(s32, s8 *);
 s32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 f32 Enemy_Get5C4_1_0013E460(Actor *);
@@ -664,7 +662,7 @@ void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o) {
     Vec pv;
     Vec v;
     Vec cv;
-    M_Enemy_Draw_1_001A5DE0 m;
+    Rec20C m;
     Vec buf;
 
     fl = 0;

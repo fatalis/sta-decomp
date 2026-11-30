@@ -59,15 +59,6 @@ typedef struct {
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
 } Obj_ItemObj_TestPickRay_0_001AC200;
 typedef struct { u8 pad[0x60]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
-typedef struct {
-    Mtx m;
-    Float4 v40, v50, v60, v70;
-    u8 pad80[0x1C];
-    s16 idx;
-    u8 pad9E[0xB];
-    u8 fA9;
-    u8 padAA[0x26];
-} Node_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef union { f32 f; struct { Flags8 b0; Flags8 b1; Flags8 b2; u8 b3; } s; } P;
 /* a view of Obj3D, not merged */
 typedef struct {
@@ -98,8 +89,6 @@ typedef struct {
     s8 *xC0[2][2];
 } O_ItemObj_DrawAll_0_001AC820;
 typedef struct { u8 a:4; u8 b:1; u8 c:3; } BF;
-typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterOpaque_0_001ACFE0;
-typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterTranslucent_0_001AD030;
 typedef struct { u8 p[0x10]; u8 **tbl; u8 p14[2]; u16 n; } M;
 typedef struct { u8 p[0x84]; M ****m; u8 p88[8]; s32 x90; u8 p94[0x14]; Flags8 f; } O_ItemObj_SetRotation_0_001AD0C0;
 typedef struct { u8 pad[0x10]; u8 (**tbl)[16]; u16 n14; u16 n16; } Q_ItemObj_SetAnim_0_001AD1C0;
@@ -115,7 +104,6 @@ typedef struct {
     Flags8 xA8;
 } Node_ItemObj_SetAnim_0_001AD1C0;
 typedef struct { u8 pad[8]; u16 x8; u16 xA; } E;
-typedef struct { u8 b[0x40]; } Dst;
 typedef struct { MdlRes *q; } R_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x52]; s8 x52; u8 pad53[9]; s8 x5C[2][2]; u8 pad60[0x30]; } Ent_ItemObj_Animate_0_001AD4E0;
 typedef struct { MdlInst *a; } M84_ItemObj_Animate_0_001AD4E0;
@@ -144,17 +132,8 @@ typedef struct {
 typedef struct { u8 pad[0x80]; Vec s; } Ent_ItemObj_GetScale_0_001ADBA0;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
 /* a view of Obj3D, not merged */
-typedef struct {
-    Mtx m;
-    Float4 v40, v50, v60, v70;
-    u8 pad80[0x1C];
-    s16 idx;
-    u8 pad9E[0xB];
-    u8 fA9;
-    u8 padAA[0x26];
-} Node_ItemObj_GetMatrix_0_001ADC60;
 typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_ItemObj_BindCaps_1_001ADD30;
-typedef struct { u8 pad[0x10]; H_ItemObj_BindCaps_1_001ADD30 h; } Ch;
+typedef struct { u8 pad[0x10]; Word4 h; } Ch;
 typedef struct { f32 p0[4]; f32 p1[4]; } Ray;
 typedef struct { f32 x0; f32 x4; s32 pad8[7]; s32 hit; s32 pad28[6]; } Res;
 typedef struct { u8 p:6; u8 v:1; } BF6;
@@ -179,7 +158,7 @@ extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
-extern Ent *gItemObjectSbss_002022B0;
+extern ItemDefinition *gItemObjectSbss_002022B0;
 extern s8 gGlowInitBss_0030D0E0[];
 extern MapObjArea **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
@@ -195,14 +174,14 @@ void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0);
 void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk);
 s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit);
 void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P));
-s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h);
-s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h);
+s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, Rec4C h);
+s32 ItemObj_FilterTranslucent_0_001AD030(void *a, Rec4D h);
 void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id);
 void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1);
 void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1);
 void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt);
 void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out);
-void ItemObj_GetMatrix_0_001ADC60(Node_ItemObj_GetMatrix_0_001ADC60 *n, Mtx *out);
+void ItemObj_GetMatrix_0_001ADC60(Recd0 *n, Mtx *out);
 void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0E0 *obj);
 s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out);
 void Pool_Free_2_00128580(A *, s32 *);
@@ -244,12 +223,12 @@ void Mdl_DrawLitWrap_0_0016B960(s8 *, void *, s32, s8 *, s32, s32);
 void Mdl_DrawMeshes_1_0016C7E0(s32, s8 *, s8 *, P);
 void Mdl_DrawMeshesB_1_0016CD80(s32, s8 *, s8 *, P);
 void Map_UpdateTexAnim_0_001B40B0(s8 *);
-void Mdl_SetLayerForMesh_0_0016B360(void *, H_ItemObj_FilterOpaque_0_001ACFE0, s32);
+void Mdl_SetLayerForMesh_0_0016B360(void *, Rec4C, s32);
 void Attack_PlaySe_0_001D1E80(s32, s32, E *, s32, s32);
 s8* Attack_SpawnSfx_0_001D1F20(s32, s32, s32, s32, E *, s32, s32);
 void Sfx_SetOwner_1_00167600(s8 *, Actor *);
-void Player_InitAttack_0_001C79B0(Dst *);
-void Sfx_GetState_0_001672B0(s8 *, Dst *);
+void Player_InitAttack_0_001C79B0(Byte64 *);
+void Sfx_GetState_0_001672B0(s8 *, Byte64 *);
 f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
@@ -451,7 +430,7 @@ loop_25:
 }
 
 /* ItemMdl_Spawn_0_001ABCC0 */
-static inline Ent *ent_ItemMdl_Update_0_001AB690(s16 i) {
+static inline ItemDefinition *ent_ItemMdl_Update_0_001AB690(s16 i) {
     if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
     return NULL;
 }
@@ -614,7 +593,7 @@ Obj3D *ItemObj_FindPickTarget_0_001AC3E0(void) {
 }
 
 /* ItemObj_UpdateTransforms_0_001AC4A0 */
-static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Node_ItemObj_UpdateTransforms_0_001AC4A0 *n, void *m) {
+static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Recd0 *n, void *m) {
     if (n->idx != -1) {
         sceVu0AddVector(&n->v70, &n->v70, m);
         {
@@ -637,7 +616,7 @@ static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Node_ItemObj_UpdateTr
 
 void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0) {
     s32 i;
-    Node_ItemObj_UpdateTransforms_0_001AC4A0 *n;
+    Recd0 *n;
 
     n = gItemObjectBss_004AE370;
     for (i = 0; i < 0x40; i++) {
@@ -646,7 +625,7 @@ void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0) {
         n++;
     }
     {
-    Node_ItemObj_UpdateTransforms_0_001AC4A0 *m = gItemObjectBss_004AC970;
+    Recd0 *m = gItemObjectBss_004AC970;
     for (i = 0; i < 0x10; i++) {
         upd_ItemObj_UpdateTransforms_0_001AC4A0(m, arg0);
         upd_ItemObj_UpdateTransforms_0_001AC4A0(m + 0x10, arg0);
@@ -800,7 +779,7 @@ void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P)) {
 }
 
 /* ItemObj_FilterOpaque_0_001ACFE0 */
-s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h)
+s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, Rec4C h)
 {
     if (h.f)
         return 1;
@@ -810,11 +789,11 @@ s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h
 
 /* ItemObj_FilterTranslucent_0_001AD030 */
 
-s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h)
+s32 ItemObj_FilterTranslucent_0_001AD030(void *a, Rec4D h)
 {
     if (!h.f)
         return 1;
-    Mdl_SetLayerForMesh_0_0016B360(a, *(H_ItemObj_FilterOpaque_0_001ACFE0 *)&h, 0);
+    Mdl_SetLayerForMesh_0_0016B360(a, *(Rec4C *)&h, 0);
     return 0;
 }
 
@@ -874,7 +853,7 @@ void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
 
 /* ItemObj_SpawnProjectile_0_001AD2C0 */
 void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
-    Dst d;
+    Byte64 d;
     s8 *o;
     if (t1) {
         switch (e->x8) {
@@ -924,13 +903,13 @@ void ItemObj_ResetAll_0_001AD390(void) {
 
 /* ItemObj_Animate_0_001AD4E0 */
 static inline void upd_ItemObj_Animate_0_001AD4E0(Obj3D *n) {
-    Ent_ItemObj_Animate_0_001AD4E0 *tbl = gItemObjectSbss_002022B0;
+    ItemDefinition *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->x9C != -1) {
         if (n->xA9.f.b1) {
             Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
         } else {
             Mtx tmp;
-            Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->x9C];
+            ItemDefinition *e = &tbl[n->x9C];
             Mtx_Compose_2_00173FD0(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70), (Vec *)((s8 *)e + 0x80));
             Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
             sceVu0MulMatrix(n, n, &tmp);
@@ -938,7 +917,7 @@ static inline void upd_ItemObj_Animate_0_001AD4E0(Obj3D *n) {
         sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->x70);
     }
 }
-static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s16 i) {
+static inline ItemDefinition *ent_ItemObj_OffsetAll_0_001AC0F0(s16 i) {
     if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
     return NULL;
 }
@@ -1079,7 +1058,7 @@ void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out) {
 
 /* ItemObj_GetMatrix_0_001ADC60 */
 
-void ItemObj_GetMatrix_0_001ADC60(Node_ItemObj_GetMatrix_0_001ADC60 *n, Mtx *out) {
+void ItemObj_GetMatrix_0_001ADC60(Recd0 *n, Mtx *out) {
     Ent_ItemObj_GetMatrix_0_001ADC60 *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {

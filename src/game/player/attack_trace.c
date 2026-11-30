@@ -6,7 +6,6 @@
 #include "game/enemy.h"
 typedef union { u128 q[4]; f32 f[16]; s32 w[16]; } M;
 typedef struct { Vec a; Vec b; } Ray;
-typedef struct { Vec p; Vec d; } Seg;
 typedef union { u128 q[4]; struct { Vec a; Vec b; Vec c; s32 hit; f32 t1; f32 t2; } s; } Res;
 typedef struct { u8 pad[0xC]; s32 xC; } C;
 typedef struct { u8 pad[0xC]; union { s32 w; Flags8 f; } c; } Ent;
@@ -56,7 +55,7 @@ s32 Attack_TraceProjectile_0_001D22E0(FxParticle *o) {
     Mtx m;
     Vec v160;
     Res res;
-    Seg seg;
+    Rec20 seg;
     Res r;
     FxEmitter *e;
     s32 i1;

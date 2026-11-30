@@ -8,14 +8,10 @@
 #include "game/math.h"
 #include "sdk/string.h"
 typedef union { s32 w; Flags8 f; } FW;
-typedef struct { u16 v[8]; } H;
-typedef struct { u8 pad[8]; u8 x8; } O;
-typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[3]; u8 xC; u8 xD; u8 xE; } S;
 typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; } P;
 typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x14]; u16 x20; u8 pad22[0x6E]; } E_Equip_BuildList_0_0019A1D0;
 typedef struct { s16 v[10]; } Ids;
-typedef struct { u8 b[4]; } Col;
 typedef struct { u8 pad[0x14]; f32 x14; } A;
 typedef struct { u8 pad[8]; f32 x8; } B;
 extern Qword2 gEquipDrawData_001F3040;
@@ -24,7 +20,7 @@ extern s32 gEquipDrawBss_004A28C4[];
 extern s32 gEquipDrawBss_004A28C8[];
 extern f32 gEquipDrawBss_004A28CC[];
 void Equip_Draw_0_00199190(u8 *arg0);
-void Equip_DrawStatus_0_00199260(O *o, f32 f);
+void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f);
 void Equip_Open_0_001997A0(s32 *arg0);
 void Equip_Update_0_00199AD0(S *a0);
 void Equip_BuildList_0_0019A1D0(s32 arg0);
@@ -33,14 +29,14 @@ void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 
 void EquipProc_Pos_0_0019A6A0(s32 i, A *a, B *b);
 s8* PlayerData_Get_2_001C9BA0(void);
 s8* Player_GetBodyState_1_001C9B60(void);
-void Menu_DrawStatRing_0_00186440(f32, H *, H *, H *, H *);
+void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD_0_00185510(f32, s8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawRingB_0_00184960(s8 *, f32);
 s16 Equip_GetSlotItem_1_001CCD90(s32);
 void Menu_DrawItemFrame_0_001DF470(f32, s32);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Rec1ca *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_LoadItemImage_3_00183DC0(s32 *);
 void Ui_LoadItemImageSmall_3_001833E0(s32, s32);
@@ -54,7 +50,7 @@ void *Item_GetTable_1_001AFC90(void);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Equip_Assign_1_001CCF50(Ids *, s32, s16);
 u8* Inventory_GetSlot_1_001A97D0(s16);
-void Player_CalcStatsFor_0_001CF480(s32, s32, s32, s32, Ids *, Col *, s32);
+void Player_CalcStatsFor_0_001CF480(s32, s32, s32, s32, Ids *, Byte4 *, s32);
 u16 Stats_CalcMaxMp_0_001D1110(s32);
 u16 Stats_CalcMaxHp_0_001D10B0(s32);
 
@@ -77,18 +73,18 @@ void Equip_Draw_0_00199190(u8 *arg0) {
 
 /* Equip_DrawStatus_0_00199260 */
 
-void Equip_DrawStatus_0_00199260(O *o, f32 f) {
+void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f) {
     s32 eC;
     s32 e8;
     s32 e4;
     s32 e0;
     s32 dC;
-    H c0;
-    H b0;
-    H a0;
-    H x90;
-    H x80;
-    H x70;
+    Half8 c0;
+    Half8 b0;
+    Half8 a0;
+    Half8 x90;
+    Half8 x80;
+    Half8 x70;
     s8 *s3;
     s8 *s2;
     s8 *s1;
@@ -153,7 +149,7 @@ void Equip_DrawStatus_0_00199260(O *o, f32 f) {
 /* Equip_Open_0_001997A0 */
 static inline void setup_Equip_Open_0_001997A0(void) {
     Qword2 q;
-    Arg a;
+    Rec1ca a;
     q = gEquipDrawData_001F3040;
     a.fn = DbItem_Find_1_0019D510;
     a.f = -3.0f;
@@ -218,7 +214,7 @@ void Equip_Open_0_001997A0(s32 *arg0) {
 /* Equip_Update_0_00199AD0 */
 static inline void setup_Equip_Update_0_00199AD0(void) {
     Qword2 q;
-    Arg a;
+    Rec1ca a;
     q = gEquipDrawData_001F3040;
     a.fn = DbItem_Find_1_0019D510;
     a.f = -3.0f;
@@ -236,7 +232,7 @@ static inline void toggle(S *a0, s32 v) {
     UiAnim_SetVisible_1_0017F7C0(gEquipDrawSdata_00201D48, v, 1);
     if (gEquipDrawBss_004A28D0[0].f.f.b3) {
         Qword2 q;
-        Arg a;
+        Rec1ca a;
         q = gEquipDrawData_001F3040;
         a.fn = DbItem_Find_1_0019D510;
         a.f = -3.0f;
@@ -449,7 +445,7 @@ void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 
     s8 *base;
     s32 i;
     Ids ids;
-    Col col[10];
+    Byte4 col[10];
 
     base = PlayerData_Get_2_001C9BA0();
     ids = *(Ids *)(base + 0x80);
@@ -459,7 +455,7 @@ void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 
     }
     for (i = 0; i < 10; i++) {
         if (ids.v[i] != -1) {
-            col[i] = *(Col *)(base + 0xA0 + ids.v[i] * 4);
+            col[i] = *(Byte4 *)(base + 0xA0 + ids.v[i] * 4);
             if (i == t1 && t3 != 0) {
                 col[i].b[0] = *Inventory_GetSlot_1_001A97D0(ids.v[i]);
             }

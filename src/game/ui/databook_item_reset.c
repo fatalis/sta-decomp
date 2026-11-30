@@ -23,7 +23,6 @@ typedef struct {
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; Vec x10; Vec x20; } B;
 typedef struct { u8 pad[0x54]; u8 *x54; } P_DbMapProc_DrawInfo_1_00198570;
 typedef struct { u8 pad[0xE]; u8 xE; } G;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } M;
 typedef struct { s32 x0; u32 n; } P_DbMap_ResetLayout_0_00198D80;
 extern s32 gDatabookItemDrawSdata_00201D3C;
 extern u32 gDatabookItemResetSbss_00202190;
@@ -43,7 +42,7 @@ void DbItemProc_Pos_0_00198100(s32 arg0, void *arg1, void *arg2);
 void DbMap_Draw_0_00198160(u8 *arg0);
 void DbMap_DrawRing_0_001982A0(s32 arg, f32 ang);
 void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind);
-void DbMap_Update_0_00198BE0(M *m);
+void DbMap_Update_0_00198BE0(Rec10c *m);
 void DbMap_ResetLayout_0_00198D80(void);
 s8* DbMap_GetListName_1_00198F30(s32 a);
 void DbMap_BuildList_1_00199000(void);
@@ -365,7 +364,7 @@ void DbMap_UpdateWrap_0_00198BD0(s32 arg0) {
 
 /* DbMap_Update_0_00198BE0 */
 
-void DbMap_Update_0_00198BE0(M *m) {
+void DbMap_Update_0_00198BE0(Rec10c *m) {
     s32 sel;
     s32 old;
     switch (m->x0) {

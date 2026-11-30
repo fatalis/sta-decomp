@@ -9,7 +9,6 @@
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
 typedef struct { s32 buf, size, n, cur; s32 stk[16]; s32 x50, x54, x58, x5C, x60, x64, x68, x6C; } G_GsPkt_DrawFadeRect_0_00153B50;
-typedef union { u128 q; u64 d[2]; } Q_GsPkt_AddRegData_1_001541F0;
 typedef union Q_GsPkt_PushTag_1_00154310 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_PushTag_1_00154310 *p; u32 d; } s; } Q_GsPkt_PushTag_1_00154310;
 typedef struct { s32 pad0[2]; s32 n; s32 c; s32 arr[17]; s32 x54; s32 pad58[4]; s32 base; } G_GsPkt_SetLayerRange_0_001547F0;
 typedef struct { s32 pad0[3]; s8 *c; s32 pad10[16]; u32 x50; Q_GsPkt_PushTag_1_00154310 *x54; } G_GsPkt_CloseChain_1_001549D0;
@@ -257,10 +256,10 @@ void Gfx_SetFogScale_0_001541E0(f32 fparg0) {
 
 /* GsPkt_AddRegData_1_001541F0 */
 void GsPkt_AddRegData_1_001541F0(u32 a, u64 b) {
-    Q_GsPkt_AddRegData_1_001541F0 t; Q_GsPkt_AddRegData_1_001541F0 *p;
+    Rec10F t; Rec10F *p;
     t.d[0] = b; t.d[1] = a;
-    p = ((Q_GsPkt_AddRegData_1_001541F0 **)gGsPacketBss_002F1994)[0];
-    ((Q_GsPkt_AddRegData_1_001541F0 **)gGsPacketBss_002F1994)[0] = p + 1;
+    p = ((Rec10F **)gGsPacketBss_002F1994)[0];
+    ((Rec10F **)gGsPacketBss_002F1994)[0] = p + 1;
     *p = t;
 }
 
@@ -327,11 +326,11 @@ s32 GsPkt_AllocDirect_1_001543A0(s32 arg0) {
 
 /* GsPkt_SetReg_3_001543E0 */
 void GsPkt_SetReg_3_001543E0(u32 a, u64 b) {
-    Q_GsPkt_AddRegData_1_001541F0 q;
-    Q_GsPkt_AddRegData_1_001541F0 *p;
+    Rec10F q;
+    Rec10F *p;
     q.d[0] = b;
     q.d[1] = a;
-    p = (Q_GsPkt_AddRegData_1_001541F0 *)gGsPacketBss_002F1994[0];
+    p = (Rec10F *)gGsPacketBss_002F1994[0];
     gGsPacketBss_002F1994[0] = (s32)(p + 1);
     *p = q;
 }

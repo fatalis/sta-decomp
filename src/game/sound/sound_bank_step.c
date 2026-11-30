@@ -2,16 +2,15 @@
 #include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { s32 a; s32 b; } H_SndBank_LoadStep_1_0012ED60;
-typedef struct { s32 st; s32 pad[3]; } S;
+#include "common.h"
 typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[]; } H_SndBank_IopTransferA_0_0012EF40;
-extern S gSoundBankLoadBss_0022F040[];
+extern Word4C gSoundBankLoadBss_0022F040[];
 extern u32 gSoundBankLoadBss_0022F088[];
 extern u32 gSoundBankLoadBss_0022F08C[];
-s32 SndBank_LoadStep_1_0012ED60(H_SndBank_LoadStep_1_0012ED60 *a0, u32 idx);
+s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx);
 s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32 arg1);
-s32 SndBank_IopTransferC_0_0012F3A0(H_SndBank_LoadStep_1_0012ED60 *, u32);
-s32 SndBank_IopTransferB_0_0012F0F0(H_SndBank_LoadStep_1_0012ED60 *, u32);
+s32 SndBank_IopTransferC_0_0012F3A0(Word2B *, u32);
+s32 SndBank_IopTransferB_0_0012F0F0(Word2B *, u32);
 s32 Se_SetChannel_0_001DAEF0(u32, s8, s32);
 s32 Se_BindBank_0_001DA9A0(s8, s8);
 s32 Se_UploadBank_1_001DAA90(s8, u8 *, u32);
@@ -19,18 +18,18 @@ s8 Se_FindFreeBank_0_001DAC30(void);
 
 /* SndBank_LoadStep_1_0012ED60 */
 
-s32 SndBank_LoadStep_1_0012ED60(H_SndBank_LoadStep_1_0012ED60 *a0, u32 idx) {
+s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
 
-    H_SndBank_LoadStep_1_0012ED60 *s3;
-    H_SndBank_LoadStep_1_0012ED60 *s2;
+    Word2B *s3;
+    Word2B *s2;
     s32 ret;
     s32 r;
-    S *s0;
+    Word4C *s0;
     s32 x0, x1, x2;
 
     s0 = &gSoundBankLoadBss_0022F040[idx];
-    s3 = (H_SndBank_LoadStep_1_0012ED60 *)((u8 *)a0 + a0->a);
-    s2 = (H_SndBank_LoadStep_1_0012ED60 *)((u8 *)s3 + s3->a);
+    s3 = (Word2B *)((u8 *)a0 + a0->a);
+    s2 = (Word2B *)((u8 *)s3 + s3->a);
     x0 = a0->b;
     x1 = s3->b;
     x2 = s2->b;

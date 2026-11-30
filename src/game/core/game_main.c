@@ -47,7 +47,6 @@ typedef struct {
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
 typedef f32 Mtx_Mtx_BuildProjection_2_001294A0[4][4];
-typedef union { u128 q; Vec v; } VQ;
 typedef struct {
     s16 m[16];
     f32 f20;
@@ -95,8 +94,8 @@ extern f32 gGameMainSdata_00201C14;
 extern u32 gGameMainSdata_00201C20;
 extern u32 gGameMainSdata_00201C24;
 extern f32 D_00222A44[];
-extern VQ gGameMainData_001F1BD0;
-extern VQ gGameMainData_001F1BE0;
+extern Rec10C gGameMainData_001F1BD0;
+extern Rec10C gGameMainData_001F1BE0;
 extern s8 gGameMainData_001F1BB0[0x10];
 extern f32 gGameMainBss_002F1690[];
 extern f32 gGameMainBss_002F1694[];
@@ -121,8 +120,8 @@ extern s32 D_00222A1C[];
 extern s32 D_00222A20[];
 extern s16 D_00222A12[];
 extern s32 gGameMainBss_00222748[];
-extern VQ gGameMainData_001F1BF0;
-extern VQ gGameMainData_001F1C00;
+extern Rec10C gGameMainData_001F1BF0;
+extern Rec10C gGameMainData_001F1C00;
 extern s32 gGameMainBss_00222738[];
 extern s32 gGameMainBss_0022273C[];
 extern s32 gGameMainBss_00222740[0x4];
@@ -386,8 +385,8 @@ void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_M
 /* Camera_UpdateView_1_001296C0 */
 
 void Camera_UpdateView_1_001296C0(void) {
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     f32 fov;
     f32 s;
@@ -597,8 +596,8 @@ static inline s32 IS_Frame_UpdateGame_1_0012A520(MapObjArea **p) { if (p != NULL
 
 void Frame_UpdateGame_1_0012A520(f32 dt) {
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 t;
 
@@ -733,8 +732,8 @@ void Frame_FlushN_1_0012AB40(s32 arg0) {
 void Loading_Loop_0_0012AC00(s32 arg0) {
     Info info;
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 st;
     u64 f;
@@ -1031,8 +1030,8 @@ void Frame_RenderLoading_0_0012B600(void) {
 
 s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     Mtx v;
-    VQ a;
-    VQ b;
+    Rec10C a;
+    Rec10C b;
     Mtx m;
     s32 t;
 
@@ -1163,10 +1162,10 @@ loop_1:
 /* .data */
 s8 gGameMainData_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
 f32 gGameMainData_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
-VQ gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-VQ gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Rec10C gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Rec10C gGameMainData_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Rec10C gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Rec10C gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 /* .rodata */
 

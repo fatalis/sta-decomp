@@ -1,22 +1,20 @@
 #include "m2c.h"
 #include "common.h"
-typedef struct { Qword a; Qword b; } Ray;
-typedef union { u128 q[4]; f32 f[16]; } S;
-s32 MapColl_RayCast_0_001B23E0(u8 *, S *, Ray *, u16, u8, u8);
+s32 MapColl_RayCast_0_001B23E0(u8 *, Rec40c *, Rec20E *, u16, u8, u8);
 extern s32 gMapSbss_00201E80;
 
-s32 Map_RaycastNearest_0_00145840(Ray *ray, u8 a1, s32 a2, S *out) {
+s32 Map_RaycastNearest_0_00145840(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
     s32 found[2];
-    S best[2];
-    S cur;
+    Rec40c best[2];
+    Rec40c cur;
     s32 i;
     s32 j;
     s32 n;
     u8 ***pp;
     s32 *pf;
-    S *pb;
+    Rec40c *pb;
     f32 min;
-    S *p;
+    Rec40c *p;
 
     for (i = 0, pp = (u8 ***)(&gMapSbss_00201E80 + 2), pf = found, pb = best; i < 2; i++, pp++, pf++, pb++) {
         if (*pp == 0 || ((**pp)[0x1D8] & 1) == 0) {

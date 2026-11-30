@@ -13,19 +13,13 @@ typedef struct { char pad[0x40]; char sub[0x210]; } E_MenuLayout_GetSub_1_001890
 typedef struct { char pad[0x250]; } E_MenuLayout_Get_1_00189050;
 typedef struct { s32 pad0; s32 a0; u8 pad8[0x28]; } Item;
 typedef struct { u32 n; Item *items; } Grp;
-typedef struct { s32 idx; u8 pad4[0x3C]; } Ent_Menu_FreeSystemRes_0_00189080;
-typedef struct { u32 n; Ent_Menu_FreeSystemRes_0_00189080 *e; } List;
-typedef struct { s32 n; u8 *p; } Hdr;
-typedef struct { s32 n; u8 *p; } Ent_Menu_LoadLayout_0_00189740;
-typedef struct { Hdr *x[16]; Ent_Menu_LoadLayout_0_00189740 e[64]; u8 **a; s32 pad; u32 n; } Tbl;
+typedef struct { u32 n; Rec40f *e; } List;
+typedef struct { Word1c *x[16]; Word1c e[64]; u8 **a; s32 pad; u32 n; } Tbl;
 typedef struct { s32 f0; s32 f4; u64 f8; u8 pad[0x28]; } E_MenuLayout_BindTextures_0_00189D50;
 typedef struct { u32 n; E_MenuLayout_BindTextures_0_00189D50 *e; } T;
 typedef struct { u32 idx; u8 pad[0x3C]; } I;
 typedef struct { u32 n; I *i; } A;
-typedef struct { u8 b[4]; } Buf;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } B_Menu_Draw_1_00189F40;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } B_Pause_Update_0_0018A650;
-typedef struct { u8 pad[0x14]; B_Pause_Update_0_0018A650 x14; } Arg;
+typedef struct { u8 pad[0x14]; Rec1e x14; } Arg;
 extern u32 D_004A01D8[];
 extern s32 D_004A01DC[];
 extern u32 D_0049FF88[];
@@ -42,7 +36,7 @@ extern u32 D_004A0678[];
 extern s32 D_004A067C[];
 extern M2C_UNK gMenuData_001F27B0[];
 extern M2C_UNK gMenuData_001F27C0[];
-extern B_Menu_Draw_1_00189F40 D_004A0B34[];
+extern Rec1d D_004A0B34[];
 extern u8 D_004A0B2A[];
 extern s8 gMenuBss_004A0B2C[];
 extern s32 D_004A0AE8[];
@@ -365,7 +359,7 @@ void Menu_LoadTitleRes_0_00189580(void) {
 
 /* Menu_LoadLayout_0_00189740 */
 
-static inline u8 *hdr2(Tbl *t, u32 j, u8 *p) { u8 *q; t->x[j] = (Hdr *)p; q = p + 0x10; t->x[j]->p = q; return q + t->x[j]->n * 0x40; }
+static inline u8 *hdr2(Tbl *t, u32 j, u8 *p) { u8 *q; t->x[j] = (Word1c *)p; q = p + 0x10; t->x[j]->p = q; return q + t->x[j]->n * 0x40; }
 void Menu_LoadLayout_0_00189740(Tbl *t, u64 key) {
     s32 b;
     u8 **a;
@@ -472,7 +466,7 @@ void Camera_SetShake_0_00189F00(void *arg0) {
 /* Menu_Draw_1_00189F40 */
 
 void Menu_Draw_1_00189F40(void) {
-    Buf s;
+    Byte4 s;
 
     GsPkt_SetLayer_1_00154700(5, 0);
     GsPkt_BeginAD_3_001545D0();
@@ -644,7 +638,7 @@ void Menu_HandleEvent_0_0018A420(s32 *a0) {
 
 /* Menu_DrawSlider_0_0018A580 */
 void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
-    f32 v = *arg1; Buf s = {0};
+    f32 v = *arg1; Byte4 s = {0};
     if (arg0 != 0) {
         v += step;
         if (v > max) v = max;
@@ -663,7 +657,7 @@ void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step)
 /* Pause_Update_0_0018A650 */
 
 void Pause_Update_0_0018A650(Arg *arg0) {
-    Buf s = {0};
+    Byte4 s = {0};
 
     if (arg0->x14.b2) {
         gMenuSbss_00202104 += 4.0f;

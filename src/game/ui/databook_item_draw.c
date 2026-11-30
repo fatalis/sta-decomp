@@ -8,6 +8,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/item.h"
 typedef struct { u8 pad[0x20]; UiList *l; } O;
 typedef UiArg Arg;
 typedef struct { s32 state; s32 btn; s8 x8; s8 pad[5]; u8 xE; } P;
@@ -126,14 +127,12 @@ f32 d, a, t, dx, dy;
 /* DbItemProc_DrawInfo_0_001973F0 */
 typedef struct { u8 pad[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Sprite_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58[4]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x5C; } Sub_DbItemProc_DrawInfo_0_001973F0;
-typedef struct { u8 pad[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[0x53]; } E_DbItemProc_DrawInfo_0_001973F0;
-typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbItemProc_DrawInfo_0_001973F0;
 extern s32 gDatabookItemResetSbss_00202190;
 extern u8 gDbItemProcDrawInfoBss_004A13F0[0x40];
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
-void Ui_DrawWindow_0_00183650(Win_DbItemProc_DrawInfo_0_001973F0 *);
-E_DbItemProc_DrawInfo_0_001973F0 *Item_GetTable_1_001AFC90(void);
+void Ui_DrawWindow_0_00183650(Rec40i *);
+ItemDefinition *Item_GetTable_1_001AFC90(void);
 s32 Item_GetCategory_0_001AFBD0(s32);
 
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
@@ -142,8 +141,8 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     s8 buf[0x100] = {0};
     ColorWord col;
     Sprite_DbItemProc_DrawInfo_0_001973F0 *q;
-    E_DbItemProc_DrawInfo_0_001973F0 *e;
-    E_DbItemProc_DrawInfo_0_001973F0 *r;
+    ItemDefinition *e;
+    ItemDefinition *r;
 
     if (id < 300) {
         t.x10 = *(f32 *)(o + 0x30);
@@ -190,12 +189,12 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     case 0:
         switch (id) {
         case 0x2711:
-            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x2C = *(f32 *)(o + 0x38);
-            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x30 = *(f32 *)(o + 0x3C);
-            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x14 = 1.25f;
-            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x18 = 1.25f;
-            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x3C = 0x80FFFFFF;
-            Ui_DrawWindow_0_00183650((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0);
+            ((Rec40i *)gDbItemProcDrawInfoBss_004A13F0)->x2C = *(f32 *)(o + 0x38);
+            ((Rec40i *)gDbItemProcDrawInfoBss_004A13F0)->x30 = *(f32 *)(o + 0x3C);
+            ((Rec40i *)gDbItemProcDrawInfoBss_004A13F0)->x14 = 1.25f;
+            ((Rec40i *)gDbItemProcDrawInfoBss_004A13F0)->x18 = 1.25f;
+            ((Rec40i *)gDbItemProcDrawInfoBss_004A13F0)->x3C = 0x80FFFFFF;
+            Ui_DrawWindow_0_00183650((Rec40i *)gDbItemProcDrawInfoBss_004A13F0);
             break;
         }
         break;
@@ -234,7 +233,7 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, "%3.1f", e->weight / 10.0f);
+                sprintf(buf, "%3.1f", e->x4 / 10.0f);
                 Text_Draw_2_001875C0(*(f32 *)(o + 0x38) - 20.0f, *(f32 *)(o + 0x3C) - 4.0f, 0.9f, buf, 2, col.w);
             } else {
                 col.w = 0x80808080;

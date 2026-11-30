@@ -5,8 +5,6 @@
 #include "game/ui.h"
 #include "game/ui_types.h"
 #include "game/data.h"
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; } P_Title_LoadGame_0_001A35B0;
-typedef struct { s32 x0; u32 flags; char p8[2]; u8 bA; char pB[3]; u8 bE; } Obj_Title_LoadGame_0_001A35B0;
 typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
 typedef struct { s32 idx; u8 pad4[0x38]; u8 c0, c1, c2, c3; } Item;
 typedef struct { u32 n; Item *items; } List;
@@ -20,7 +18,6 @@ typedef struct { u8 p:5; u8 v:1; } BF5;
 typedef struct { s32 pad[4]; s32 f10[7]; s32 pad2[1]; } St;
 typedef struct { s32 x0; s32 x4; u8 b8; char p9[3]; u8 bC; } Obj_Title_CheckSaveData_1_001A4570;
 extern f32 D_004A4378[];
-typedef struct { unsigned char : 2; unsigned char f : 1; char pad[15]; } TitleFlag2;
 extern u8 gTitleBss_004A43AC[];
 extern u8 D_004A43A2[];
 extern char gStrNewGame_001F3380[0x10];
@@ -37,8 +34,8 @@ extern f32 gTitleBss_004A4370[0x8];
 extern s32 gTitleBss_004A4390[0x4];
 extern s32 gTitleBss_004A4394[];
 extern f32 gTitleBss_004A4398[];
-void Title_LoadGame_0_001A35B0(P_Title_LoadGame_0_001A35B0 *p);
-void TitleProc_Back_0_001A3B60(Obj_Title_LoadGame_0_001A35B0 *o);
+void Title_LoadGame_0_001A35B0(Reccb *p);
+void TitleProc_Back_0_001A3B60(Rec10g *o);
 void Title_PlayOpening_2_001A3C10(void *arg0);
 void Title_ResetOnEvent_0_001A3C70(void *arg0);
 void Title_HandleEvent_0_001A3EC0(S *s);
@@ -93,7 +90,7 @@ static inline void go(void) {
     gTitleSbss_0020223C = 0x63;
 }
 
-void Title_LoadGame_0_001A35B0(P_Title_LoadGame_0_001A35B0 *p) {
+void Title_LoadGame_0_001A35B0(Reccb *p) {
     s32 r;
     s32 v;
 
@@ -232,7 +229,7 @@ void Title_LoadGame_0_001A35B0(P_Title_LoadGame_0_001A35B0 *p) {
 }
 
 /* TitleProc_Back_0_001A3B60 */
-void TitleProc_Back_0_001A3B60(Obj_Title_LoadGame_0_001A35B0 *o)
+void TitleProc_Back_0_001A3B60(Rec10g *o)
 {
     if (o->flags & 0x2000) {
         gTitleSbss_00202250 = 0;
@@ -344,7 +341,7 @@ void Title_HandleEvent_0_001A3EC0(S *s) {
 void Title_Reset_0_001A3F80(void)
 {
     gTitleBss_004A4390[0] = 0;
-    ((TitleFlag2 *)gTitleBss_004A43AC)->f = 1;
+    ((Rec10 *)gTitleBss_004A43AC)->f = 1;
 }
 
 /* Title_Draw_0_001A3FB0 */

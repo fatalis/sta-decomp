@@ -1,10 +1,10 @@
 #include "m2c.h"
 #include "game/script.h"
 #include "sdk/string.h"
+#include "common.h"
 /* a view of ScrVar, not merged */
-typedef struct { s32 type; union { s32 i; f32 f; } v; } Val;
 /* a view of ScriptCmd, not merged */
-typedef struct { s32 op; Val args[16]; u8 m[16]; u8 pad[0x1C]; } Cmd;
+typedef struct { s32 op; Rec8c args[16]; u8 m[16]; u8 pad[0x1C]; } Cmd;
 /* a view of ScriptFrame, not merged */
 typedef struct { s32 a; s32 b; u16 c; u16 d; } Ent;
 /* a view of ScriptSlot, not merged */

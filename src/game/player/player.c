@@ -22,33 +22,14 @@
 #include "sdk/math.h"
 typedef struct { MdlInst *h; } H_Player_DrawWeapon_0_001BCFF0;
 typedef struct { u128 q[10]; } Big;
-typedef struct { Vec m[2]; } M_Player_DrawWeapon_0_001BCFF0;
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_Player_UpdateArea_0_001BD4E0;
 typedef struct { u8 pad0[0x36]; u8 x36[0xB6 - 0x36]; u8 xB6, xB7, xB8, xB9; u8 padBA[4]; u16 xBE; u16 xC0; u8 xC2; } T158;
 typedef struct { s32 x0; u8 pad4[0x154]; T158 *x158; u8 pad15C[0x2C]; u8 *x188; } M_Player_UpdateArea_0_001BD4E0;
 typedef struct { u8 pad0[0x1E]; s16 x1E; u8 pad20; s8 x21; s8 x22; u8 pad23[5]; u8 b0:3; u8 b3:1; } N;
 typedef struct { u8 pad0[0x26]; s16 x26; } C8;
 typedef struct { u8 pad0[0xC]; u8 lo:4; u8 hi:4; u8 m:3; } S1;
-typedef struct { f32 a[4]; f32 b[4]; } Ray_Player_DrawWeapon_0_001BCFF0;
-typedef struct { s32 w[16]; } Res_Player_DrawWeapon_0_001BCFF0_;
 typedef struct { u16 a : 7; u16 v : 6; } BF_Player_DrawWeapon_0_001BCFF0_;
 typedef struct { u8 pad[0xC]; u8 xC; u8 xD; } Q15C;
 typedef Bits8 Bits;
-typedef struct {
-    u8 pad[0x40];
-    u16 x40;
-    u16 x42;
-    u8 x44;
-    u8 x45;
-    u8 x46;
-    u8 x47;
-    u8 x48;
-    u8 x49;
-    u8 pad4A[0xC];
-    u8 x56;
-    u8 x57;
-    u8 pad58[0x38];
-} E_Player_UpdateEquipSounds_0_001BF940;
 typedef struct {
     u16 h[6];
     u8 padC[4];
@@ -58,8 +39,6 @@ typedef struct {
     u8 pad32[0xE];
 } D;
 typedef struct { u8 pad[0x9C]; s16 x9C; } R_Player_DrawWeapon_0_001BCFF0;
-typedef struct { u8 pad[0x30]; s32 x30; } P_Player_UpdatePickup_0_001C0A10;
-typedef struct { u8 pad[0x30]; s32 x30; } Ev;
 typedef struct { s32 w[9]; s32 hit; s32 pad; u8 *tri; s32 w2[4]; } Res_Player_UpdateEquipSounds_0_001BF940;
 typedef struct { u8 pad[0x18]; s8 *m18; u8 pad1C[0x382]; u16 lo:6; u16 f6:6; u16 b12:1; u16 f13:3; u8 m3A0[0x1F]; u8 m3BF; } P_Player_CheckFrontWall_0_001C1140;
 typedef struct { u8 pad[0xC]; u8 t:4; u8 r:4; u8 padD[3]; f32 x, y, z; } Tri;
@@ -79,7 +58,6 @@ typedef struct { u8 pad0[0xC]; u8 c0 : 4; u8 c4 : 4; u8 d0 : 3; u8 d3 : 5; } X_P
 typedef struct { f32 f[12]; u32 x30; u32 x34; } Out;
 typedef Bits8 BF;
 typedef struct { u8 pad[8]; u16 mode; } Arg_PlayerProc_Collide_0_001C5150;
-typedef struct { f32 x, y, z; } Vec_PlayerProc_Attack_0_001C55A0;
 typedef struct { u8 pad0[0x280]; Vec v280; u8 pad290[0x3C0 - 0x290]; Vec v3C0; u8 pad3D0[0x20]; f32 x3F0; f32 x3F4; f32 x3F8; } S2C;
 typedef Bits8 B8;
 typedef struct { u8 b0:1; u8 f1:2; u8 r:5; } B7;
@@ -94,14 +72,11 @@ typedef union {
     struct { u8 b0:1; u8 b1:2; u8 b3:5; } f;
 } F3;
 typedef struct { u8 p[0x30]; s32 x30; s32 x34; } A_Player_OnHitObject_0_001C7730;
-typedef struct { Qword a; Qword b; } Ray_Player_UpdateArmBones_0_001C5DE0;
-typedef struct { s32 w[16]; } Res;
 typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_UpdateArmBones_0_001C5DE0__;
 typedef union { u128 q[2]; f32 f[8]; } M;
 typedef struct { u8 pad[8]; u16 x8; u8 pada[6]; u8 x10[0x20]; u8 lo:4; u8 hi:4; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; } X_Player_TakeHit_1_001C7DC0_;
 typedef struct { s16 p0; s16 a[3]; s16 p8; s16 b[3]; } Buf;
 typedef struct { u8 pad[8]; u16 x8; u8 padA[6]; u32 x10[8]; u8 p30:4; u8 pad30:4; u8 a:2; u8 v:1; } B_Player_TakeHit_1_001C7DC0_;
-typedef struct { u8 pad[0x30]; u32 x30[8]; s32 x50[8]; } G;
 typedef struct { u8 pad[0x20]; f32 x20; f32 x24; } R;
 /* a view of ActorBody, not merged */
 typedef struct { char p[0x10]; f32 v[4]; } V;
@@ -151,7 +126,7 @@ extern f32 gPlayerBss_00317274[];
 extern f32 D_00317278[];
 typedef union { M_Player_UpdateArea_0_001BD4E0 **a; s32 b; } U_gMapSbss_00201E80;
 extern U_gMapSbss_00201E80 gMapSbss_00201E80;
-extern G *gPlayerSdata_00201E20;
+extern Rec70 *gPlayerSdata_00201E20;
 extern u32 gPlayerData_001F3860[][8];
 extern M2C_UNK gHudMarkerBss_004B4BE0[];
 extern Vec gPlayerBss_004B4C50[0x1];
@@ -181,8 +156,8 @@ void Player_FireWeapon_0_001C0020(Actor *a);
 s32 Player_TryPickup_0_001C0550(Actor *a0);
 void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n);
 void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t);
-void Player_UpdatePickup_0_001C0A10(Actor *a, P_Player_UpdatePickup_0_001C0A10 *p);
-void Player_HandleAction_0_001C0E60(Actor *a, Ev *e);
+void Player_UpdatePickup_0_001C0A10(Actor *a, Rec34 *p);
+void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e);
 inline s8* get_Player_UpdatePickup_0_001C0A10_(void);
 s32 Player_CheckFrontWall_0_001C1140(void);
 s32 Player_CheckLedge_0_001C13B0(void);
@@ -254,7 +229,7 @@ void GsPkt_SetReg_3_001543E0(s32, u64);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, s32, s32, s8 *, s32, s32);
 void Mdl_DrawMeshesC_1_0016D380(s32, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init_1_001502A0(void *, void *, void *, f32);
-void Sfx_SetColor_0_00167670(s32, M_Player_DrawWeapon_0_001BCFF0 *);
+void Sfx_SetColor_0_00167670(s32, Rec20C *);
 void Sfx_SetTransform_1_001677C0(s32, void *);
 s32 Equip_GetSlotItem_1_001CCD90(s32);
 N* MapObj_FindCollider_0_001B1D00(M_Player_UpdateArea_0_001BD4E0 *, void *);
@@ -290,7 +265,7 @@ s32 Item_GetType_0_001CCDE0(s32);
 void *PlayerData_GetEquipEntry_0_001D1E10(void);
 void ItemObj_Free_1_001AF4A0(Obj3D *);
 Obj3D* ItemObj_Spawn_0_001AE7C0(s32);
-E_Player_UpdateEquipSounds_0_001BF940* Item_GetTable_1_001AFC90(void);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 void Equip_DamageWeapon_0_001CC450(u16);
 void sceVu0CopyMatrix(void *, void *);
 void Sfx_SetOwner_1_00167600(void *, void *);
@@ -307,7 +282,7 @@ void MapState_SetField_0_001A9E10(s32, u16, u8);
 s32 Event_CheckTrigger_0_00179F80(Msg *);
 void Inventory_Give_0_001CBCD0(s32);
 void Player_UseItem_1_001CAEF0(s32);
-void MapColl_ClampIndex_0_001B2160(s32, Res_Player_UpdateEquipSounds_0_001BF940 *, Ray_Player_DrawWeapon_0_001BCFF0 *, s32, s32);
+void MapColl_ClampIndex_0_001B2160(s32, Res_Player_UpdateEquipSounds_0_001BF940 *, Float8 *, s32, s32);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 s32 ItemType_IsShield_0_001D1DA0(u8);
 s32 Snd_GetStreamFlag_0_0012C400(s32);
@@ -337,8 +312,8 @@ u32 Enemy_GetMaxHp_2_0013F700(Actor *);
 void Player_PlayHitEnemySe_0_001CA7B0(s8, s32);
 s32 MapObj_Hit_0_001B85B0(s32, A_Player_OnHitObject_0_001C7730 *);
 u8 MapObj_IsSame_0_001B8F30(s32, s32);
-s32 MapColl_RayCast_0_001B23E0(s8 *, Res *, Ray_Player_UpdateArmBones_0_001C5DE0 *, u16, s32, s32);
-s32 MapColl_RayCastAll_0_001B2F30(s32, Res *, Ray_Player_UpdateArmBones_0_001C5DE0 *, s32, s32);
+s32 MapColl_RayCast_0_001B23E0(s8 *, Word16 *, Rec20E *, u16, s32, s32);
+s32 MapColl_RayCastAll_0_001B2F30(s32, Word16 *, Rec20E *, s32, s32);
 s32 Combat_SumResist_0_001AB500(void *, void *);
 void Player_PlayHurtSe_0_001CA2B0(s32);
 u16 Rand_Next_3_0015ED20(u32);
@@ -375,7 +350,7 @@ void Player_DrawWeapon_0_001BCFF0(Actor *o) {
     u8 v;
     ActorColor c;
     ActorColor c2;
-    M_Player_DrawWeapon_0_001BCFF0 m;
+    Rec20C m;
 
     sv = D_00222A50[0].f.b3;
     if (o == NULL) return;
@@ -484,7 +459,7 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
     u8 *e;
     f32 *k;
     f32 f;
-    Col_Player_UpdateArea_0_001BD4E0 col;
+    Word1b col;
     MtxF mt;
     Vec v;
 
@@ -633,8 +608,8 @@ s32 Player_CheckLadder_0_001BE050(Actor *a) {
 /* Player_CheckCeiling_0_001BE390 */
 
 s32 Player_CheckCeiling_0_001BE390(s8 *a0) {
-    Ray_Player_DrawWeapon_0_001BCFF0 ray;
-    Res_Player_DrawWeapon_0_001BCFF0_ res;
+    Float8 ray;
+    Word16 res;
     s32 j;
     s8 *o;
     s32 i;
@@ -1159,7 +1134,7 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     D d;
     Mtx m;
     ActorCtl *p;
-    E_Player_UpdateEquipSounds_0_001BF940 *tbl;
+    ItemDefinition *tbl;
     s32 i;
     s32 j;
     u16 *c;
@@ -1170,7 +1145,7 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     if (i != -1 && p->x397 > 0) {
     c = &((u16 (*)[0x48])&tbl->x42)[j][0];
     if (*c <= p->status->x6 && p->x374 <= 0.0f) {
-    p->x378 = Sfx_Spawn_2_00169B50(tbl[j].x40, 0, 0, 0);
+    p->x378 = Sfx_Spawn_2_00169B50(tbl[j].x40uh, 0, 0, 0);
     if (p->x378 != NULL) {
     Equip_DamageWeapon_0_001CC450(p->x460[5]);
     p->status->x6 -= *c;
@@ -1191,10 +1166,10 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     d.h[3] = p->x470[3] / tbl[i].x57;
     d.h[4] = p->x470[4] / tbl[i].x57;
     d.h[5] = p->x470[5] / tbl[i].x57;
-    d.w[0] = tbl[i].x44;
+    d.w[0] = tbl[i].x44b;
     d.w[1] = tbl[i].x45;
     d.w[2] = tbl[i].x46;
-    d.w[3] = tbl[i].x48;
+    d.w[3] = tbl[i].x48b;
     d.w[4] = tbl[i].x47;
     d.w[5] = tbl[i].x49;
     d.f31.b1 = 1;
@@ -1310,7 +1285,7 @@ void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, 
 /* Player_UpdatePickup_0_001C0A10 */
 
 /* Player_UpdatePickup_0_001C0A10 */
-void Player_UpdatePickup_0_001C0A10(Actor *a, P_Player_UpdatePickup_0_001C0A10 *p) {
+void Player_UpdatePickup_0_001C0A10(Actor *a, Rec34 *p) {
     ActorCtl *s = &a->body->ctl;
     Obj3D *o = s->x414;
     u8 n;
@@ -1419,7 +1394,7 @@ static inline s32 fb(void) {
     return v;
 }
 
-void Player_HandleAction_0_001C0E60(Actor *a, Ev *e) {
+void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e) {
     s32 fl = e->x30;
     ActorCtl *s = &a->body->ctl;
     ActorCtl *p;
@@ -1482,7 +1457,7 @@ inline s8 *get_Player_UpdatePickup_0_001C0A10_(void) {
 
 s32 Player_CheckFrontWall_0_001C1140(void) {
     Res_Player_UpdateEquipSounds_0_001BF940 res;
-    Ray_Player_DrawWeapon_0_001BCFF0 ray;
+    Float8 ray;
     f32 a[4];
     f32 b[4];
     s32 i;
@@ -2516,7 +2491,7 @@ static inline ActorCtl *getsub_PlayerProc_Collide_0_001C5150(void) {
 void PlayerProc_Attack_0_001C55A0(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide_0_001C5150 *a3, s32 a4, s32 a5) {
     ActorCtl *s = getsub_PlayerProc_Collide_0_001C5150();
     s32 v;
-    Vec_PlayerProc_Attack_0_001C55A0 pos;
+    Recc pos;
     if (s != NULL) {
         switch (a3->mode) {
         case 0:
@@ -3376,8 +3351,8 @@ void Player_OnHitObject_0_001C7730(A_Player_OnHitObject_0_001C7730 *a, s32 b) {
 /* Player_TraceAttack_0_001C7850 */
 
 s32 Player_TraceAttack_0_001C7850(s8 *a0, s32 a1) {
-    Res res;
-    Ray_Player_UpdateArmBones_0_001C5DE0 ray;
+    Word16 res;
+    Rec20E ray;
     s8 *o;
     s32 j;
     s32 i;
@@ -3397,7 +3372,7 @@ s32 Player_TraceAttack_0_001C7850(s8 *a0, s32 a1) {
             }
         }
     }
-    ray = *(Ray_Player_UpdateArmBones_0_001C5DE0 *)(a0 + 0x40);
+    ray = *(Rec20E *)(a0 + 0x40);
     for (i = 0, q = (s32 **)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
         if (*q != 0 && **q != 0 && MapColl_RayCastAll_0_001B2F30(**q, &res, &ray, 2, 1) != 0) {
             Player_OnHitObject_0_001C7730(&res, a1);
@@ -3737,7 +3712,7 @@ s32 Player_RollStatusEffect_1_001C8570(u32 *arg0) {
 /* Player_AddStatus_1_001C88E0 */
 
 void Player_AddStatus_1_001C88E0(s32 a, u32 b) {
-    G *g;
+    Rec70 *g;
     u32 v;
     g = gPlayerSdata_00201E20;
     if (a < 0 || a > 5) return;

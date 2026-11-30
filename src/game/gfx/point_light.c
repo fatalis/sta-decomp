@@ -15,8 +15,7 @@ typedef struct {
 } S;
 typedef struct { u8 b[4]; u16 h; u8 c; } C;
 typedef struct { u8 b[0x600]; } E_PointLightGroup_Clear_0_0015C6D0;
-typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; u8 used; u8 pad[0xC]; } Ent_PointLight_Update_0_0015C0C0;
-typedef struct { u8 pad[0xB0]; Ent_PointLight_Update_0_0015C0C0 ents[2][32]; } W;
+typedef struct { u8 pad[0xB0]; Rec30 ents[2][32]; } W;
 typedef struct {
     Vec v;
     f32 x10, x14, x18;
@@ -172,7 +171,7 @@ void PointLightGroup_Clear_0_0015C6D0(s32 i)
 s32 PointLight_Add_0_0015C730(s32 idx, Vec *v, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4, f32 f0, f32 f1, f32 f2, f32 f3) {
     s32 i;
     s32 id;
-    Ent_PointLight_Update_0_0015C0C0 *e;
+    Rec30 *e;
 
     for (i = 0; i < 32; i++) {
         if (((W *)gPointLightBss_0030C420.c)->ents[idx & 1][i].used == 0) {

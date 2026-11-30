@@ -2,18 +2,14 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/ui.h"
-typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x31]; u8 x3D; u8 pad3E[0x52]; } E_Shop_SelectItem_0_001A03C0;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } Ev;
+#include "game/item.h"
 typedef struct { u8 p:2; u8 v:1; u8 b3:1; u8 b4:1; } B;
 typedef struct { u8 pad[4]; s16 x4; } R;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F;
 typedef struct { u8 pad[4]; u8 max; } K_Shop_BuyQuantity_0_001A0850;
 typedef struct { u8 pad[2]; u8 n; } C;
 typedef struct { u8 pad[7]; u8 lv; u8 pad8[0x88]; } E_Shop_Repair_0_001A0DB0;
-typedef struct { u8 pad[5]; u8 kind; } K_Shop_Repair_0_001A0DB0;
 typedef struct { u8 pad[6]; u8 lv; u8 pad7[0x89]; } E_Shop_Heal_0_001A1000;
 typedef struct { u8 pad[2]; u8 n; u8 p3[2]; u8 kind; } K_Shop_Heal_0_001A1000;
-typedef struct { s32 x0; u32 flags; char p8[2]; u8 bA; char pB[3]; u8 bE; } Obj;
 extern u16 gShopBss_004A3310[0x8];
 extern s32 gShopBss_004A32E0[0x4];
 extern s32 gShopBss_004A32E4[];
@@ -26,16 +22,15 @@ u16 gShopBss_004A3310[0x8];
 s32 D_004A32F0[0x8];
 extern s32 gShopBss_004A3328[];
 extern B gShopBss_004A332C[];
-typedef struct { unsigned char : 4; unsigned char f : 1; char pad[15]; } View_ShopProc_BackB_0_001A13F0;
-void Shop_SelectItem_0_001A03C0(Ev *arg0);
+void Shop_SelectItem_0_001A03C0(Rec10i *arg0);
 void Shop_Confirm_0_001A06B0(s8 *a0);
 void Shop_BuyQuantity_0_001A0850(s8 *a0);
 void Shop_SellQuantity_0_001A0B00(s8 *a0);
 void Shop_Repair_0_001A0DB0(s8 *a0);
 void Shop_Heal_0_001A1000(s8 *a0);
-void ShopProc_BackA_0_001A1380(Obj *o);
-void ShopProc_BackB_0_001A13F0(Obj *o);
-E_Shop_SelectItem_0_001A03C0* Item_GetTable_1_001AFC90(void);
+void ShopProc_BackA_0_001A1380(Rec10g *o);
+void ShopProc_BackB_0_001A13F0(Rec10g *o);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 void *Inventory_GetEntry_1_001CC3F0(s16);
 void *PlayerData_Get_2_001C9BA0(void);
 void MenuProc_Run_1_0018B320(s32 *);
@@ -47,10 +42,10 @@ s16 PlayerData_GetGold_0_001CBA30(void);
 /* Shop_SelectItem_0_001A03C0 */
 
 /* Shop_SelectItem_0_001A03C0 */
-void Shop_SelectItem_0_001A03C0(Ev *arg0) {
+void Shop_SelectItem_0_001A03C0(Rec10i *arg0) {
     s32 id;
     s16 v;
-    E_Shop_SelectItem_0_001A03C0 *e;
+    ItemDefinition *e;
     u8 *q;
     s16 r;
 
@@ -106,7 +101,7 @@ void Shop_SelectItem_0_001A03C0(Ev *arg0) {
 /* Shop_Confirm_0_001A06B0 */
 
 void Shop_Confirm_0_001A06B0(s8 *a0) {
-    if (((F *)gShopBss_004A332C)[0].b4) {
+    if (((Rec1d *)gShopBss_004A332C)[0].b4) {
         gShopBss_004A32E0[0] = 0;
         gShopBss_004A32E4[0] = 3;
         gShopBss_004A32EC[0] = (void *)Notify_DrawItemName_0_0019F310;
@@ -114,7 +109,7 @@ void Shop_Confirm_0_001A06B0(s8 *a0) {
         gShopBss_004A32E8[0] = 0;
         MenuProc_Run_1_0018B320(gShopBss_004A32E0);
         a0[0xA] = 1;
-        ((F *)gShopBss_004A332C)[0].b4 = 0;
+        ((Rec1d *)gShopBss_004A332C)[0].b4 = 0;
         gShopBss_004A3328[0] = 0x41200000;
         return;
     }
@@ -124,12 +119,12 @@ void Shop_Confirm_0_001A06B0(s8 *a0) {
             return;
         }
         gShopBss_004A3318[0] = gShopBss_004A331C[0];
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x67, *(u8 *)(a0 + 0xE));
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x4000) {
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x68, *(u8 *)(a0 + 0xE));
     }
 }
@@ -139,7 +134,7 @@ void Shop_Confirm_0_001A06B0(s8 *a0) {
 void Shop_BuyQuantity_0_001A0850(s8 *a0) {
     s16 n; s32 m; u8 c;
 
-    if (((F *)gShopBss_004A332C)[0].b4) {
+    if (((Rec1d *)gShopBss_004A332C)[0].b4) {
         gShopBss_004A32E0[0] = 0;
         gShopBss_004A32E4[0] = 3;
         gShopBss_004A32EC[0] = (void *)Notify_DrawItemCount_0_0019F410;
@@ -147,7 +142,7 @@ void Shop_BuyQuantity_0_001A0850(s8 *a0) {
         gShopBss_004A32E8[0] = 0;
         MenuProc_Run_1_0018B320(gShopBss_004A32E0);
         a0[0xA] = 1;
-        ((F *)gShopBss_004A332C)[0].b4 = 0;
+        ((Rec1d *)gShopBss_004A332C)[0].b4 = 0;
         gShopBss_004A3328[0] = 0x41200000;
         return;
     }
@@ -183,7 +178,7 @@ void Shop_BuyQuantity_0_001A0850(s8 *a0) {
         }
         if (n) {
             gShopBss_004A3318[0] = gShopBss_004A331C[0];
-            ((F *)gShopBss_004A332C)[0].b2 = 1;
+            ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
             Snd_PlaySe_3_00131600(0x67, *(u8 *)(a0 + 0xE));
             return;
         }
@@ -191,7 +186,7 @@ void Shop_BuyQuantity_0_001A0850(s8 *a0) {
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x4000) {
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x68, *(u8 *)(a0 + 0xE));
     }
 }
@@ -201,7 +196,7 @@ void Shop_BuyQuantity_0_001A0850(s8 *a0) {
 void Shop_SellQuantity_0_001A0B00(s8 *a0) {
     s16 n; s32 m; u8 c;
 
-    if (((F *)gShopBss_004A332C)[0].b4) {
+    if (((Rec1d *)gShopBss_004A332C)[0].b4) {
         gShopBss_004A32E0[0] = 0;
         gShopBss_004A32E4[0] = 3;
         gShopBss_004A32EC[0] = (void *)Notify_DrawItemCountB_0_0019F690;
@@ -209,7 +204,7 @@ void Shop_SellQuantity_0_001A0B00(s8 *a0) {
         gShopBss_004A32E8[0] = 0;
         MenuProc_Run_1_0018B320(gShopBss_004A32E0);
         a0[0xA] = 1;
-        ((F *)gShopBss_004A332C)[0].b4 = 0;
+        ((Rec1d *)gShopBss_004A332C)[0].b4 = 0;
         gShopBss_004A3328[0] = 0x41200000;
         return;
     }
@@ -245,7 +240,7 @@ void Shop_SellQuantity_0_001A0B00(s8 *a0) {
         }
         if (n) {
             gShopBss_004A3318[0] = gShopBss_004A331C[0];
-            ((F *)gShopBss_004A332C)[0].b2 = 1;
+            ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
             Snd_PlaySe_3_00131600(0x67, *(u8 *)(a0 + 0xE));
             return;
         }
@@ -253,7 +248,7 @@ void Shop_SellQuantity_0_001A0B00(s8 *a0) {
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x4000) {
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x68, *(u8 *)(a0 + 0xE));
     }
 }
@@ -266,7 +261,7 @@ void Shop_Repair_0_001A0DB0(s8 *a0) {
     s16 m;
     s16 r;
 
-    if (((F *)gShopBss_004A332C)[0].b4) {
+    if (((Rec1d *)gShopBss_004A332C)[0].b4) {
         gShopBss_004A32E0[0] = 0;
         gShopBss_004A32E4[0] = 3;
         gShopBss_004A32EC[0] = (void *)Notify_DrawGold_0_0019F890;
@@ -274,14 +269,14 @@ void Shop_Repair_0_001A0DB0(s8 *a0) {
         gShopBss_004A32E8[0] = 0;
         MenuProc_Run_1_0018B320(gShopBss_004A32E0);
         a0[0xA] = 1;
-        ((F *)gShopBss_004A332C)[0].b4 = 0;
+        ((Rec1d *)gShopBss_004A332C)[0].b4 = 0;
         gShopBss_004A3328[0] = 0x41200000;
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
         id = gShopBss_004A3310[0];
         t = Item_GetTable_1_001AFC90();
-        if (((K_Shop_Repair_0_001A0DB0 *)Inventory_GetSlot_1_001A97D0(id))->kind == 2) {
+        if (((Byte6a *)Inventory_GetSlot_1_001A97D0(id))->kind == 2) {
             m = 5;
         } else if (*(u8 *)Inventory_GetEntry_1_001CC3F0(id) <= 0) {
             m = 1;
@@ -298,12 +293,12 @@ void Shop_Repair_0_001A0DB0(s8 *a0) {
             return;
         }
         gShopBss_004A3318[0] = gShopBss_004A331C[0];
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x67, *(u8 *)(a0 + 0xE));
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x4000) {
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x68, *(u8 *)(a0 + 0xE));
     }
 }
@@ -317,7 +312,7 @@ void Shop_Heal_0_001A1000(s8 *a0) {
     s16 k;
     s16 r;
 
-    if (((F *)gShopBss_004A332C)[0].b4) {
+    if (((Rec1d *)gShopBss_004A332C)[0].b4) {
         gShopBss_004A32E0[0] = 0;
         gShopBss_004A32E4[0] = 3;
         gShopBss_004A32EC[0] = (void *)Notify_DrawItemGold_0_0019FA00;
@@ -325,7 +320,7 @@ void Shop_Heal_0_001A1000(s8 *a0) {
         gShopBss_004A32E8[0] = 0;
         MenuProc_Run_1_0018B320(gShopBss_004A32E0);
         a0[0xA] = 1;
-        ((F *)gShopBss_004A332C)[0].b4 = 0;
+        ((Rec1d *)gShopBss_004A332C)[0].b4 = 0;
         gShopBss_004A3328[0] = 0x41200000;
         return;
     }
@@ -369,7 +364,7 @@ void Shop_Heal_0_001A1000(s8 *a0) {
         r = PlayerData_GetGold_0_001CBA30();
         if (!(r < D_004A3312[0] * k)) {
             gShopBss_004A3318[0] = gShopBss_004A331C[0];
-            ((F *)gShopBss_004A332C)[0].b2 = 1;
+            ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
             Snd_PlaySe_3_00131600(0x67, *(u8 *)(a0 + 0xE));
             return;
         }
@@ -380,33 +375,32 @@ void Shop_Heal_0_001A1000(s8 *a0) {
         Snd_PlaySe_3_00131600(0x6B, *(u8 *)(a0 + 0xE));
     }
     else if (*(s32 *)(a0 + 4) & 0x4000) {
-        ((F *)gShopBss_004A332C)[0].b2 = 1;
+        ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;
         Snd_PlaySe_3_00131600(0x68, *(u8 *)(a0 + 0xE));
     }
 }
 
 /* ShopProc_BackA_0_001A1380 */
-typedef struct { unsigned char : 2; unsigned char f : 1; char pad[15]; } View_ShopProc_BackA_0_001A1380;
 
 /* ShopProc_BackA_0_001A1380 */
-void ShopProc_BackA_0_001A1380(Obj *o)
+void ShopProc_BackA_0_001A1380(Rec10g *o)
 {
     if (o->flags & 0x2000) {
         Snd_PlaySe_3_00131600(0x68, o->bE);
         o->bA = 2;
-        ((View_ShopProc_BackA_0_001A1380 *)gShopBss_004A332C)->f = 1;
+        ((Rec10 *)gShopBss_004A332C)->f = 1;
     }
     o->flags = 0;
 }
 
 /* ShopProc_BackB_0_001A13F0 */
 
-void ShopProc_BackB_0_001A13F0(Obj *o)
+void ShopProc_BackB_0_001A13F0(Rec10g *o)
 {
     if (o->flags & 0x2000) {
         Snd_PlaySe_3_00131600(0x68, o->bE);
         o->bA = 2;
-        ((View_ShopProc_BackB_0_001A13F0 *)gShopBss_004A332C)->f = 1;
+        ((Rec10G *)gShopBss_004A332C)->f = 1;
     }
     o->flags = 0;
 }

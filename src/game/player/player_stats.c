@@ -7,7 +7,6 @@ typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; } S9BA0;
 typedef struct { u8 pad[0x418]; u16 max; u16 hp; } C;
 typedef struct { u8 pad[0x418]; u16 x418; u16 x41A; } P_Player_GetStat_2_001CD450;
 typedef struct { s16 x0; s16 max; s16 x4; s16 cur; u8 pad8[0x28]; u32 a30; u8 pad34[0xC]; u32 a40; u8 pad44[0xC]; s32 b50; u8 pad54[0xC]; s32 b60; } B_Player_GetStat_2_001CD450;
-typedef struct { u8 pad[0x30]; u32 x30[8]; s32 x50[8]; } P_PlayerData_GetStatusTimer_0_001CE200;
 typedef struct { char pad[0x30]; s32 a[8]; s32 b[7]; } T_PlayerData_ClearStatus_0_001CE270;
 typedef struct { u32 t:24; u32 h:8; } T_PlayerData_TickStatus_0_001CE2D0;
 typedef struct { s8 pad[0x30]; T_PlayerData_TickStatus_0_001CE2D0 t[7]; s8 pad2[0x50 - 0x4C]; s32 c[7]; } B_PlayerData_GetStatusTimer_0_001CE200;
@@ -26,7 +25,6 @@ typedef struct { u8 pad[0x3A2]; Flags8 x3A2; u8 pad3A3[0x7B]; s16 x41E; } O_Play
 typedef struct { char pad[0x70]; u16 t[6]; } T;
 typedef struct { u8 x0, x1, x2, x3; } BE;
 typedef struct { s8 pad[0x70]; u16 x70[8]; s16 x80[10]; u8 x94; s8 pad95[0xA0 - 0x95]; BE e[1]; } B;
-typedef struct { u8 a, b, c, d; } C4;
 typedef struct {
     s16 x0;
     s16 x2;
@@ -41,7 +39,7 @@ typedef struct {
     s16 x80[10];
     u8 x94_;
     u8 pad95[0xB];
-    C4 col[1024];
+    Rec4a col[1024];
 } S_Player_CalcAttack_1_001CEBF0;
 typedef struct {
     u8 pad[0x39C];
@@ -337,7 +335,7 @@ void Player_UpdateMp_1_001CDF80(void) {
 
 /* PlayerData_GetStatusTimer_0_001CE200 */
 u32 PlayerData_GetStatusTimer_0_001CE200(s32 x) {
-    P_PlayerData_GetStatusTimer_0_001CE200 *p = PlayerData_Get_2_001C9BA0();
+    Rec70 *p = PlayerData_Get_2_001C9BA0();
     if (x < 0 || x >= 7) return 0;
     if (p->x50[x] == 0 && p->x30[x] != 0) return p->x30[x] >> 24;
     return 0;
@@ -683,7 +681,7 @@ void Player_RecalcStats_1_001CEDC0(s32 arg) {
     u16 v;
     u8 c;
     s16 *h;
-    C4 buf[10];
+    Rec4a buf[10];
 
     s = PlayerData_Get_2_001C9BA0();
     q = Player_GetBodyState_1_001C9B60();

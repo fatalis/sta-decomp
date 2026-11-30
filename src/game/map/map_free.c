@@ -10,8 +10,7 @@
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "game/model.h"
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F_Map_FreeArea_1_001B5640;
-typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; F_Map_FreeArea_1_001B5640 f3C; } M_Map_FreeArea_1_001B5640;
+typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; Rec1d f3C; } M_Map_FreeArea_1_001B5640;
 typedef struct { M_Map_FreeArea_1_001B5640 *m; } O_Map_FreeArea_1_001B5640;
 typedef struct { u8 pad[0x40]; s32 x40; s32 x44; u8 pad48[0xC]; s32 x54; u8 pad58[0x28]; } E_Map_FreeArea_1_001B5640;
 typedef struct { s32 p; s32 pad; } P8_Map_FreeArea_1_001B5640;
@@ -45,13 +44,10 @@ typedef struct {
 } S_Map_FreeArea_1_001B5640;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; } E_Map_BuildNodeMatrix_0_001B5B30;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } F_Map_SpawnSfx_0_001B5CA0;
-typedef struct { u8 pad[0x10]; s32 x10; } M_Map_SpawnSfx_0_001B5CA0;
-typedef struct { M_Map_SpawnSfx_0_001B5CA0 *m; } O_Map_SpawnSfx_0_001B5CA0;
-typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; u16 id; u8 pad1A[0x10]; F_Map_SpawnSfx_0_001B5CA0 f; u8 pad2B; } E_Map_SpawnSfx_0_001B5CA0;
-typedef struct { s8 *obj; F_Map_SpawnSfx_0_001B5CA0 f; } P8_Map_SpawnSfx_0_001B5CA0;
+typedef struct { Rec14 *m; } O_Map_SpawnSfx_0_001B5CA0;
+typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; u16 id; u8 pad1A[0x10]; Rec1e f; u8 pad2B; } E_Map_SpawnSfx_0_001B5CA0;
+typedef struct { s8 *obj; Rec1e f; } P8_Map_SpawnSfx_0_001B5CA0;
 typedef struct { u8 pad[0x18]; s16 x18; u8 pad1A[6]; u8 x20; u8 pad21[7]; } E28;
-typedef struct { s32 a; s32 b; } E8;
 typedef struct { s32 v; s32 x; } E_Map_InitObjects_0_001B6130;
 /* a view of MapObjArea, not merged */
 typedef struct { char pad[0x70]; u16 n; char p72[0x1E]; s32 a[7]; char pac[0xD0]; E_Map_InitObjects_0_001B6130 *e; } Obj;
@@ -264,7 +260,7 @@ void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
     f32 a0[4];
     f32 v90[4];
     u32 i;
-    E8 *f;
+    Word2B *f;
     s32 off1;
     s32 off2;
     E28 *e;
@@ -278,7 +274,7 @@ void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
         off2 = 0;
         do {
             e = (E28 *)(*(s8 **)(arg0 + 0x140) + off1);
-            f = (E8 *)(*(s8 **)(arg0 + 0x184) + off2);
+            f = (Word2B *)(*(s8 **)(arg0 + 0x184) + off2);
             id = e->x18;
             if ((!(e->x20 & 1) || Save_GetByte2E_0_001AA740() != 0) && MapState_TestBit_0_001A9BE0(*(s32 *)arg0, i) == 0 &&
                 Inventory_CountItem_0_001CC0C0(id, 0) != 0) {

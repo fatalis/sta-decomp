@@ -3,35 +3,24 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"
-typedef union {
-    u32 w;
-    struct { u8 r, g, b, a; } c;
-} Col;
-typedef struct {
-    s32 id;
-    s32 off;
-} Ent1952B0;
 typedef struct {
     s32 x0;
     u32 n;
     u8 pad8[8];
-    Ent1952B0 e[1];
+    Word2C e[1];
 } Pack1952B0;
 typedef struct {
     u8 pad0[8];
     u8 x8;
 } Obj1952B0;
 typedef UiArg Arg;
-typedef struct { s32 id; s32 o1; s32 o2; } Ent_Databook_Update_0_00195460;
-typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent_Databook_Update_0_00195460 e[1]; } Tbl;
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } Ev;
+typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Word3B e[1]; } Tbl;
 typedef struct { s32 id; char p[0x2C]; } E_DbChar_Find_0_00195770;
 typedef struct { char p0[4]; u32 n; char p8[8]; E_DbChar_Find_0_00195770 e[1]; } T_DbChar_Find_0_00195770;
 typedef struct { s32 id; s32 x4; s32 off; } Ent_DbChar_FindEntry_0_00195900;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent_DbChar_FindEntry_0_00195900 e[1]; } Hdr;
 typedef struct { s16 v; s16 id; } E_DbMap_GetKillRate_0_001959E0;
-typedef struct { s32 id; s32 off; } E_Msg_GetText_2_00195B10;
-typedef struct { char p0[4]; u32 n; char p8[8]; E_Msg_GetText_2_00195B10 e[1]; } T_Msg_GetText_2_00195B10;
+typedef struct { char p0[4]; u32 n; char p8[8]; Word2C e[1]; } T_Msg_GetText_2_00195B10;
 typedef struct { s16 n; s8 v[14]; } E_ItemSort_GetEntry_0_00195B80;
 extern Qword2 gDatabookData_001F2E40;
 extern s32 gDatabookData_001F2E60[0x4];
@@ -44,7 +33,7 @@ extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
 void Databook_Draw_0_001952B0(Obj1952B0 *o);
 s32 Databook_GetTab_0_00195420(s32 i);
-void Databook_Update_0_00195460(Ev *arg0);
+void Databook_Update_0_00195460(Rec10c *arg0);
 E_DbChar_Find_0_00195770* DbChar_Find_0_00195770(s32 id);
 s8* DbTable_FindA_0_001957E0(Tbl *t, s32 id);
 s8* DbTable_FindB_0_00195840(Tbl *t, s32 id);
@@ -78,7 +67,7 @@ s32 gDatabookData_001F2E60[0x4] = { 0, 1, 2, 0 };
 
 static inline s8 *find(s32 id) {
     u32 i;
-    Ent1952B0 *e;
+    Word2C *e;
     Pack1952B0 *p;
     p = *gDatabookSbss_00202180;
     if (p == NULL) {
@@ -93,7 +82,7 @@ static inline s8 *find(s32 id) {
 }
 
 void Databook_Draw_0_001952B0(Obj1952B0 *o) {
-    Col col;
+    Word1b col;
 
     Menu_SetFlags_0_0018A310(4);
     if (o->x8 == 0x18) {
@@ -133,7 +122,7 @@ static inline Tbl *get_Databook_Update_0_00195460(void) {
     return 0;
 }
 static inline s8 *find1_Databook_Update_0_00195460(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -147,7 +136,7 @@ static inline s8 *find1_Databook_Update_0_00195460(Tbl *t, s32 id) {
     return (s8 *)gDatabookRodata_001FD268;
 }
 static inline s8 *find2_Databook_Update_0_00195460(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -161,7 +150,7 @@ static inline s8 *find2_Databook_Update_0_00195460(Tbl *t, s32 id) {
     return (s8 *)gDatabookRodata_001FD268;
 }
 
-void Databook_Update_0_00195460(Ev *arg0) {
+void Databook_Update_0_00195460(Rec10c *arg0) {
     Qword2 q;
     Arg a;
     s32 n;
@@ -241,7 +230,7 @@ E_DbChar_Find_0_00195770 *DbChar_Find_0_00195770(s32 id)
 
 /* DbTable_FindA_0_001957E0 */
 s8 *DbTable_FindA_0_001957E0(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -257,7 +246,7 @@ s8 *DbTable_FindA_0_001957E0(Tbl *t, s32 id) {
 
 /* DbTable_FindB_0_00195840 */
 s8 *DbTable_FindB_0_00195840(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -323,7 +312,7 @@ static inline Tbl *get_DbChar_GetName_0_00195970(void) {
     return 0;
 }
 static inline s8 *find1_DbChar_GetName_0_00195970(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -351,7 +340,7 @@ static inline Tbl *get_DbMap_GetName_0_00195A30(void) {
     return 0;
 }
 static inline s8 *find2_DbMap_GetName_0_00195A30(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -376,7 +365,7 @@ static inline Tbl *get_DbMap_GetLocationName_1_00195AA0(void) {
     return 0;
 }
 static inline s8 *find1_DbMap_GetLocationName_1_00195AA0(Tbl *t, s32 id) {
-    Ent_Databook_Update_0_00195460 *e;
+    Word3B *e;
     u32 i;
     if (t == 0) {
         return (s8 *)gDatabookRodata_001FD268;
@@ -398,7 +387,7 @@ s8 *DbMap_GetLocationName_1_00195AA0(s32 id) {
 void *Msg_GetText_2_00195B10(s32 id)
 {
     u32 i;
-    E_Msg_GetText_2_00195B10 *e;
+    Word2C *e;
     T_Msg_GetText_2_00195B10 *t = *gDatabookSbss_00202180;
     if (!t)
         return NULL;

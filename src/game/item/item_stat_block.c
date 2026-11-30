@@ -11,7 +11,7 @@ s32 ItemType_IsWeapon_0_001D1D50(s32 x);
 s32 ItemType_IsShield_0_001D1DA0(s32 v);
 s32 ItemType_IsGun_0_001D1DD0(s32 v);
 s32 ItemType_IsMagic_0_001D1E00(s32 arg0);
-E* Item_GetTable_1_001AFC90(void);
+ItemDefinition* Item_GetTable_1_001AFC90(void);
 
 /* Item_GetStatBlock_0_001D1240 */
 static inline u16 sc(u16 v, u8 k, u8 n) {

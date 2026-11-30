@@ -5,12 +5,11 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-typedef struct { s32 x, y, z, w; } V4;
 typedef struct {
-    V4 xy[4];
+    Rec10E xy[4];
     s32 prim;
     s32 pad[3];
-    V4 uv[3];
+    Rec10E uv[3];
     s32 col[4];
 } Pkt;
 typedef struct {
@@ -21,8 +20,7 @@ typedef struct {
     u8 b1 : 1;
     u8 b2 : 1;
 } Src;
-typedef struct { s32 x, y, z, w; } V_Draw_Prim_1_00155DB0;
-typedef struct { V_Draw_Prim_1_00155DB0 v[3]; s32 x30[4]; u32 fl; s32 x44[3]; V_Draw_Prim_1_00155DB0 uv[3]; u32 col[3]; } Tri;
+typedef struct { Rec10E v[3]; s32 x30[4]; u32 fl; s32 x44[3]; Rec10E uv[3]; u32 col[3]; } Tri;
 typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing_0_00156450;
 typedef f32 Mtx_Draw_ShadowDisc_0_00156920[4][4];
 typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc_0_00156920 x20; s32 x60; } S;

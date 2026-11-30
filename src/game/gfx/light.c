@@ -5,15 +5,11 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 typedef struct { u8 d[0x40]; } E;
-typedef struct { u8 b0:1; } B_Light_UpdateModel_0_0015B360;
-typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; B_Light_UpdateModel_0_0015B360 fl; u8 pad[7]; } Ent_Light_UpdateModel_0_0015B360;
+typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_UpdateModel_0_0015B360;
 typedef struct { Ent_Light_UpdateModel_0_0015B360 sp[4]; Ent_Light_UpdateModel_0_0015B360 ents[2][64]; u16 x2100[2]; u16 cnt[2]; } W_Light_UpdateModel_0_0015B360;
 typedef struct { u8 b[0x1000]; } E_LightGroup_Clear_0_0015B890;
-typedef struct { u8 b[0x40]; } E_LightGroup_Get_0_0015B900;
-typedef struct { char pad[0x100]; E_LightGroup_Get_0_0015B900 e[0x3C]; } B_LightGroup_Clear_0_0015B890;
-typedef struct { u8 b0:1; } B;
-typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; B fl; u8 pad[7]; } Ent_Light_Add_0_0015B980;
-typedef struct { u128 q[4]; } M;
+typedef struct { char pad[0x100]; Byte64 e[0x3C]; } B_LightGroup_Clear_0_0015B890;
+typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_Add_0_0015B980;
 extern s32 gLightBss_0030A2D0[0x10];
 extern Vec gLightBss_0030A330;
 extern Vec gLightBss_0030A350;
@@ -35,7 +31,7 @@ extern u8 gLightBss_0030A290[0x40];
 extern Vec gLightBss_0030A320;
 extern f32 gLightBss_0030A3C0[0x804];
 extern f32 gLightBss_0030A3C4[];
-extern B D_0030A3C8[];
+extern Rec1c D_0030A3C8[];
 void Light_OffsetAll_0_0015B110(s32 arg0);
 void Fog_SetReg_0_0015B1C0(Qword *src, f32 *c);
 void Light_CopyColor_0_0015B6B0(void *arg0, void *arg1);
@@ -334,8 +330,8 @@ void Light_Init_1_0015BCA0(void) {
     gLightBss_0030A3C0[0] = 1.0f;
     gLightBss_0030A3C4[0] = 0.1f;
     D_0030A3C8[0].b0 = 1;
-    (*(M *)&gLightBss_0030A350) = *(M *)((Vec *)gLightBss_0030A390);
-    (*(M *)gLightBss_0030A310) = *(M *)((Vec *)gLightBss_0030A390);
+    (*(Quad4 *)&gLightBss_0030A350) = *(Quad4 *)((Vec *)gLightBss_0030A390);
+    (*(Quad4 *)gLightBss_0030A310) = *(Quad4 *)((Vec *)gLightBss_0030A390);
 }
 
 /* .bss */

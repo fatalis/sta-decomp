@@ -1,20 +1,17 @@
 #include "common.h"
 #include "game/core.h"
 #include "game/data.h"
-typedef struct { u8 stat, second, minute, hour, pad, day, month, year; } Clk;
-typedef struct { s32 a, b; } Pair;
 typedef struct { s8 a, b; } P;
 typedef struct { P p[4]; } Q;
-typedef struct { u8 stat, second, minute, hour, pad, day, month, year; } CdClock;
-extern Clk gPlayTimeSbss_00202388;
-extern Clk gPlayTimeSbss_00202398;
-extern Clk gPlayTimeSbss_00202380;
-extern CdClock gPlayTimeSbss_002023A0;
+extern Rec8a gPlayTimeSbss_00202388;
+extern Rec8a gPlayTimeSbss_00202398;
+extern Rec8a gPlayTimeSbss_00202380;
+extern Rec8a gPlayTimeSbss_002023A0;
 s32 PlayTime_Update_1_001DF670(void);
-s32 PlayTime_Diff_2_001DF790(Clk a, Clk b);
+s32 PlayTime_Diff_2_001DF790(Rec8a a, Rec8a b);
 s32 PlayTime_DiffNow_2_001DF910(void);
 void PlayTime_CopyClock_1_001DF930(Q *p);
-void PlayTime_Load_1_001DFAA0(Clk *a);
+void PlayTime_Load_1_001DFAA0(Rec8a *a);
 void PlayTime_Reset_1_001DFBB0(void);
 s32 mktime(struct tm *);
 void sceCdReadClock(void *);
@@ -23,7 +20,7 @@ void sceCdReadClock(void *);
 
 s32 PlayTime_Update_1_001DF670(void) {
     s32 r;
-    Clk t;
+    Rec8a t;
     r = PlayTime_DiffNow_2_001DF910();
     t = gPlayTimeSbss_00202388;
     r += t.second + (t.minute + (t.hour + t.day * 99) * 60) * 60;
@@ -36,7 +33,7 @@ s32 PlayTime_Update_1_001DF670(void) {
 
 /* PlayTime_Diff_2_001DF790 */
 struct tm { s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_wday, tm_yday, tm_isdst; };
-static inline s32 yday(Clk c) {
+static inline s32 yday(Rec8a c) {
     struct tm t;
     t.tm_sec = c.second;
     t.tm_min = c.minute;
@@ -47,7 +44,7 @@ static inline s32 yday(Clk c) {
     mktime(&t);
     return t.tm_yday;
 }
-s32 PlayTime_Diff_2_001DF790(Clk a, Clk b) {
+s32 PlayTime_Diff_2_001DF790(Rec8a a, Rec8a b) {
     s32 d1 = yday(a);
     s32 d2 = yday(b);
     if (a.year != b.year) {
@@ -60,7 +57,7 @@ s32 PlayTime_Diff_2_001DF790(Clk a, Clk b) {
 
 s32 PlayTime_DiffNow_2_001DF910(void)
 {
-    return PlayTime_Diff_2_001DF790(*(Clk *)&(*(Pair *)&gPlayTimeSbss_00202380), *(Clk *)&(*(Pair *)&gPlayTimeSbss_002023A0));
+    return PlayTime_Diff_2_001DF790(*(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_00202380), *(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_002023A0));
 }
 
 /* PlayTime_CopyClock_1_001DF930 */
@@ -74,7 +71,7 @@ void PlayTime_Resume_1_001DF960(void)
 {
     if (gPlayTimeSbss_00202390) {
         (*(long long *)&gPlayTimeSbss_00202388) = (*(long long *)&gPlayTimeSbss_00202398);
-        (*(long long *)&(*(Pair *)&gPlayTimeSbss_00202380)) = (*(long long *)&(*(Pair *)&gPlayTimeSbss_002023A0));
+        (*(long long *)&(*(Rec8 *)&gPlayTimeSbss_00202380)) = (*(long long *)&(*(Rec8 *)&gPlayTimeSbss_002023A0));
         gPlayTimeSbss_00202390 = 0;
     }
 }
@@ -101,7 +98,7 @@ s32 PlayTime_Tick_1_001DF9A0(void) {
 
 /* PlayTime_Load_1_001DFAA0 */
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
-void PlayTime_Load_1_001DFAA0(Clk *a) {
+void PlayTime_Load_1_001DFAA0(Rec8a *a) {
     gPlayTimeSbss_00202390 = 0;
     gPlayTimeSbss_00202388.second = a->second;
     gPlayTimeSbss_00202388.minute = a->minute;

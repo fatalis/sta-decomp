@@ -17,8 +17,6 @@ typedef struct { s32 pad[3]; F f; u8 p[3]; } S_SndBank_UploadIndexed_0_0012E810;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s8 data[1]; } H_SndBank_UploadIndexed_0_0012E810;
 typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_SndBank_ParseHeader_1_0012E8F0;
 typedef struct { s32 st; s32 p4; s32 p8; Flags8 fC; u8 pD[3]; } S_SndBank_ParseHeader_1_0012E8F0;
-typedef struct { s32 st; s32 pad[3]; } S_SndBank_TransferStep_0_0012EA00;
-typedef struct { s32 x0; s32 x4; s32 x8; u16 xC; u16 xE; } B;
 extern s32 gSoundBankLoadBss_00222BC0[0x2800];
 extern SndCh gSoundBankLoadBss_0022CBC0[64];
 extern SndCh gSoundBankLoadBss_0022EB40[];
@@ -46,14 +44,14 @@ s32 Snd_Init_2_0012DF90(void);
 s32 SndBank_RegisterSet_0_0012E640(s8 *arg0, s32 arg1);
 s32 SndBank_LoadStam_1_0012E6B0(H_SndBank_LoadStam_1_0012E6B0 *a);
 s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s32 arg1);
-s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx);
+s32 SndBank_ParseHeader_1_0012E8F0(Word4 *a0, s32 idx);
 s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 idx);
 void sceSdRemoteInit(void);
 s32 sceSdRemote(s32, s32, s32, ...);
 s32 SndBank_LoadStep_1_0012ED60(u8 *, u32);
 void Se_FreeBank_1_001DA920(s8);
 void Se_UnloadBank_0_001DACB0(s8);
-s32 Bgm_Play_0_001D8FC0(void *, void *, void *, s32, s8, s8, B *);
+s32 Bgm_Play_0_001D8FC0(void *, void *, void *, s32, s8, s8, Rec10b *);
 void Dma_SprCopy_1_001789E0(void *, s32, s32);
 s32 Bgm_SetTrackParam_0_001D98D0(s32, void *, s32, s32, u16, u16);
 s32 Bgm_GetState_0_001D8FB0(void);
@@ -343,7 +341,7 @@ s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s
 
 /* SndBank_ParseHeader_1_0012E8F0 */
 
-s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx) {
+s32 SndBank_ParseHeader_1_0012E8F0(Word4 *a0, s32 idx) {
     s32 i;
     s32 *p;
     s32 *end;
@@ -374,12 +372,12 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     H_SndBank_ParseHeader_1_0012E8F0 *s3;
     H_SndBank_ParseHeader_1_0012E8F0 *s2;
     s32 ret;
-    S_SndBank_TransferStep_0_0012EA00 *s0;
+    Word4C *s0;
     s32 x0, x1, x2;
-    B b;
+    Rec10b b;
     u16 v;
 
-    s0 = &((S_SndBank_TransferStep_0_0012EA00 *)gSoundBankLoadBss_0022F040)[idx];
+    s0 = &((Word4C *)gSoundBankLoadBss_0022F040)[idx];
     s3 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)a0 + a0->a);
     s2 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)s3 + s3->a);
     x0 = a0->b;

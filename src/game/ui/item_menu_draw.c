@@ -14,8 +14,7 @@ typedef struct { s32 idx; s32 x4; s32 x8[9]; f32 f2C; s32 x30[4]; } A;
 typedef struct { s32 idx; s32 x4; s32 x8; f32 fC; s32 x10[12]; } B;
 typedef struct { u32 n; A *e; } LA;
 typedef struct { u32 n; B *e; } LB;
-typedef struct { u32 idx; s32 f4; u8 pad8[0x24]; f32 x; f32 y; u8 pad34[0xC]; } Ent;
-typedef struct { u32 n; Ent *p; } L;
+typedef struct { u32 n; Rec40j *p; } L;
 typedef struct { L *l; } O;
 typedef UiArg Arg;
 typedef struct { u8 b0 : 1; } F;
@@ -192,7 +191,7 @@ void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2) {
 /* ItemMenu_DrawRing_0_0019CCF0 */
 
 void ItemMenu_DrawRing_0_0019CCF0(f32 ang, s32 arg) {
-    u32 i; L *l; s8 *base; Ent e; Vec2 q; f32 d, a, t, dx, dy;
+    u32 i; L *l; s8 *base; Rec40j e; Vec2 q; f32 d, a, t, dx, dy;
     l = ((O *)MenuLayout_Get_1_00189050(2))->l;
     base = (s8 *)MenuLayout_GetSub_1_00189020(2);
     Menu_DrawBackground_0_00187B20(0);
