@@ -8,7 +8,7 @@
 004B63B8 gMcState      # McState, the memory-card driver state (include/game/ee.h)
 002F19B0 gWeatherState # the weather/screen-fx state, pos[2][8][11] (screen_fx*.c, weather_draw.c)
 00270F40 gLoadBuf      # the 0x80000 load buffer (map_se_*.c, map.c, item_object.c, enemy_mgr_update.c)
-0047F0C0 gVramBlocks   # 0x100 VRAM blocks with free lists (vram_init.c, vram_alloc_block.c)
+0047F0C0 gVramBlocks   # 0x100 VRAM blocks with free lists (vram_init.c, texture.c)
 004A43B0 gEnemyDataTbl # 11 loaded enemy data entries of 0x28 (enemy_mgr*.c, enemy_list.c)
 004B68C0 gMcDirBuf     # the sceMcGetDir entry buffer (mc_step_*.c)
 004B6900 gPadState     # PadState, the pad driver's ports (pad_*.c)
@@ -296,11 +296,11 @@
 001FB770 gIopRodata   # owner src/game/core/iop.c
 001FB8D0 gSfxAllRodata   # owner src/game/effect/sfx_all.c
 001FB8F0 gSfxAllRodata   # owner src/game/effect/sfx_all.c
-001FB8F8 gTextureFindRodata   # owner src/game/gfx/texture_find.c
-001FB900 gTextureFindRodata   # owner src/game/gfx/texture_find.c
-001FB908 gTextureFindRodata   # owner src/game/gfx/texture_find.c
-001FB909 gTextureFindRodata   # owner src/game/gfx/texture_find.c
-001FB90A gTextureFindRodata   # owner src/game/gfx/texture_find.c
+001FB8F8 gTextureFindRodata   # owner src/game/model/model_layer.c
+001FB900 gTextureFindRodata   # owner src/game/model/model_layer.c
+001FB908 gTextureFindRodata   # owner src/game/model/model_layer.c
+001FB909 gTextureFindRodata   # owner src/game/model/model_layer.c
+001FB90A gTextureFindRodata   # owner src/game/model/model_layer.c
 001FB90B gTextureHashRodata   # owner src/game/gfx/texture_hash.c
 001FB910 gTextureHashRodata   # owner src/game/gfx/texture_hash.c
 001FB911 gTextureHashRodata   # owner src/game/gfx/texture_hash.c
@@ -523,7 +523,7 @@
 00201CB0 gSfxSystemSdata   # owner src/game/effect/sfx_system.c
 00201CB4 gTextureHashSdata   # owner src/game/gfx/texture_hash.c
 00201CB8 gSfxAllSdata   # owner src/game/effect/sfx_all.c
-00201CBC gModelEmitSdata   # owner src/game/model/model_emit.c
+00201CBC gModelEmitSdata   # owner src/game/model/model_layer.c
 00201CC0 gTimerInitSdata   # owner src/game/core/timer_init.c
 00201CC8 gUiAnimSdata   # owner src/game/ui/ui_anim.c
 00201CCC gUiAnimSdata   # owner src/game/ui/ui_anim.c
@@ -644,10 +644,10 @@
 00201F3C gDrawSbss   # owner src/game/gfx/draw.c
 00201F40 gSfxDrawBillboardSbss   # owner src/game/effect/sfx_draw_billboard.c
 00201F44 gGfxUploadSbss   # owner src/game/gfx/gfx_upload.c
-00201F48 gModelDrawSbss   # owner src/game/model/model_draw.c
-00201F4C gModelEmitSbss   # owner src/game/model/model_emit.c
-00201F50 gModelEmitSbss   # owner src/game/model/model_emit.c
-00201F54 gMdlEmitStripDSbss   # owner src/game/model/mdl_emit_strip_d.c
+00201F48 gModelDrawSbss   # owner src/game/model/model_layer.c
+00201F4C gModelEmitSbss   # owner src/game/model/model_layer.c
+00201F50 gModelEmitSbss   # owner src/game/model/model_layer.c
+00201F54 gMdlEmitStripDSbss   # owner src/game/model/model_layer.c
 00201F58 gGfxBuildViewMatricesSbss   # owner src/game/gfx/gs_packet.c
 00201F5C gGfxBuildViewMatricesSbss   # owner src/game/gfx/gs_packet.c
 00201F60 gGfxBuildViewMatricesSbss   # owner src/game/gfx/gs_packet.c
@@ -685,7 +685,7 @@
 00201FFC gModelLayerSbss   # owner src/game/model/model_layer.c
 00202000 gModelLayerSbss   # owner src/game/model/model_layer.c
 00202004 gModelLayerSbss   # owner src/game/model/model_layer.c
-00202008 gModelEmitSbss   # owner src/game/model/model_emit.c
+00202008 gModelEmitSbss   # owner src/game/model/model_layer.c
 0020200C gTextureSbss   # owner src/game/gfx/texture.c
 00202010 gTextureSbss   # owner src/game/gfx/texture.c
 00202018 gTexResidentSbss   # owner src/game/gfx/tex_resident.c
@@ -975,7 +975,7 @@
 002F1500 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1510 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1580 gGsPacketBss   # owner src/game/gfx/gs_packet.c
-002F15C0 gMdlDrawWithOverlayBss   # owner src/game/model/mdl_draw_with_overlay.c
+002F15C0 gMdlDrawWithOverlayBss   # owner src/game/model/model_layer.c
 002F1600 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1640 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1680 gGameMainBss   # owner src/game/core/game_main.c
@@ -1031,20 +1031,20 @@
 003407E0 gSfxSystemBss   # owner src/game/effect/sfx_system.c
 0042D7E0 gSfxAllBss   # owner src/game/effect/sfx_all.c
 0042D850 gSfxSystemBss   # owner src/game/effect/sfx_system.c
-0042D880 gModelLoadBss   # owner src/game/model/model_load.c
-0042D890 gModelLoadBss   # owner src/game/model/model_load.c
-0042D894 gModelLoadBss   # owner src/game/model/model_load.c
-0042D898 gModelLoadBss   # owner src/game/model/model_load.c
-0042D89C gModelLoadBss   # owner src/game/model/model_load.c
-0042D8A0 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8A4 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8A8 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8AC gModelLoadBss   # owner src/game/model/model_load.c
-0042D8B0 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8B4 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8B8 gModelLoadBss   # owner src/game/model/model_load.c
-0042D8C0 gModelEmitBss   # owner src/game/model/model_emit.c
-0042DDC0 gModelEmitBss   # owner src/game/model/model_emit.c
+0042D880 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D890 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D894 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D898 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D89C gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8A0 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8A4 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8A8 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8AC gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8B0 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8B4 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8B8 gModelLoadBss   # owner src/game/model/model_layer.c
+0042D8C0 gModelEmitBss   # owner src/game/model/model_layer.c
+0042DDC0 gModelEmitBss   # owner src/game/model/model_layer.c
 00437DC0 gTextureAnimBss   # owner src/game/gfx/texture_anim.c
 00438A10 gTextureBss   # owner src/game/gfx/texture.c
 00438A30 gTextureBss   # owner src/game/gfx/texture.c

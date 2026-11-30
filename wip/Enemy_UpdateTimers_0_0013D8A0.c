@@ -29,6 +29,15 @@
 //    branch; swapped store statements (sequential but sh first); the (u16) value or the negation
 //    through mx/c; an s32 return of the callee result; unprototyped and variadic callee; an
 //    uninitialised second argument (occupies a1 for the whole function).
+// Round 6 (2026-11-30):
+//  - Callee in the same TU: Enemy_StartIdleMotion (static or global) defined earlier, in all of
+//    enemy_effect.c or a minimal TU with static Enemy_SetMotion, with the real one-argument call:
+//    28 words, the same as without it (the callee calls external functions, so nothing is known
+//    to survive the jal). Retail also has random.c/game_flag.c/enemy_global.c between the units.
+//  - MWCC pragmas (all 67 opt_*, peephole, schedule, optimize_for_size, ..., on and off;
+//    optimization_level 0-4) and options (-O3[,p], -O4, -inline deferred/auto/off, -opt
+//    noschedule/nopeephole, b38/b50 compilers) on the 4-, 2- and 1-argument forms: nothing beats
+//    3 / 6 / 28 (opt_lifetimes off: 8 / 11 / 33).
 #include "actor.h"
 typedef struct { u8 v:4; } BF4;
 typedef struct { u8 pad[0x16C]; s32 x16C; } Sub;
