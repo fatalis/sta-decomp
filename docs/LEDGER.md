@@ -285,15 +285,22 @@ Game functions are matched smallest first.
   before the `andi`/`sw` of `*q`. Retail needs c as one node across both branches and dead at
   the `andi`; a two-argument call gives every retail register but hoists `negu` (6 words), the
   real one-argument call splits c (18-28). ~23,000 variants built (wip/).
-- Vram_AllocBlock_1_00176FB0 (round 5): 237 words against 241. Retail copies the raw parameter to
-  s1 in the first `bne` delay slot and recomputes n*16 and &blk[i].next where ours shares them;
-  1,300 combinations of index/copy/return variables, none gives the delay-slot copy (wip/).
+- Vram_AllocBlock_1_00176FB0: SOLVED in round 6, the owner read through a static inline accessor at
+  every use (decomp-permuter), the merge through an inline with s16 parameters and the successor
+  read as `*(s16 *)((char *)&blk->next + i * 16)` (texture.c).
+- Mdl_Animate_2_00171BB0: SOLVED in round 6, an empty loop at the end of the bone loop keeps that
+  loop unoptimised, and Mdl_DecodeVerts_0_0016B600 is a static callee in the same file (the
+  merged model_layer.c).
 - Player_UseItem_1_001CAEF0 (round 5): 32 of 676 words, same length, registers only: id*0x90 and
   &e->x26 swapped between s3/s5 at entry, and mx against the pl + k*4 temporary in the second
   refill loop; declaration order has no effect (wip/).
 - Credits_BindCallbacks_1_001E4080 (ee-gcc, round 5): 2 of 19 words; the text and draw stores sit
   on the wrong sides of the colorOffset load. ~60,000 store orders tried; the scheduler dumps
   show why the retail order loses the registers in every source tried (wip/).
+- Round 6 on the three still open (Player_UseItem_1_001CAEF0, Enemy_UpdateTimers_0_0013D8A0,
+  Credits_BindCallbacks_1_001E4080): a same-file callee test, a per-unit ee-gcc option sweep (128
+  single options and 1,046 pairs), an MWCC opt_* pragma sweep and a ~7.5 h decomp-permuter run
+  found nothing (option and pragma results in their wip headers).
 - Sjis_DecodeChar_2_001E5B18 (ee-gcc, round 5): SOLVED pending a decision. Retail keeps the
   parameter (a1) for the NUL test and the final single-byte case and a cursor copy (a2) for the
   rest, which is the first cse pass's output: the plain source (`p = s` after the NUL test,
