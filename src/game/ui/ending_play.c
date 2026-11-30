@@ -43,12 +43,6 @@ void Pool_Free_2_00128580(s8 *, s32 *);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 
 /* Ending_PlayMovie_2_00194EE0 */
-#define Ending_StaffRoll_2_00194FC0 Ending_StaffRoll_2_00194FC0__as_Ending_PlayMovie_2_00194EE0
-int Ending_StaffRoll_2_00194FC0__as_Ending_PlayMovie_2_00194EE0();
-#define GsPkt_EndLayer_1_00155900 GsPkt_EndLayer_1_00155900__as_Ending_PlayMovie_2_00194EE0
-int GsPkt_EndLayer_1_00155900__as_Ending_PlayMovie_2_00194EE0();
-#define GsPkt_SetLayer_1_00154700 GsPkt_SetLayer_1_00154700__as_Ending_PlayMovie_2_00194EE0
-int GsPkt_SetLayer_1_00154700__as_Ending_PlayMovie_2_00194EE0();
 
 void Ending_PlayMovie_2_00194EE0(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
@@ -61,9 +55,6 @@ void Ending_PlayMovie_2_00194EE0(void *arg0) {
         ((BF_14_3_1 *)arg0)->f = 1;
     }
 }
-#undef Ending_StaffRoll_2_00194FC0
-#undef GsPkt_EndLayer_1_00155900
-#undef GsPkt_SetLayer_1_00154700
 
 /* Ending_OpenLoadMenu_0_00194F60 */
 void Ending_OpenLoadMenu_0_00194F60(void *arg0) {

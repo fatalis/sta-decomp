@@ -87,7 +87,7 @@ s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n);
 s32 Pool_GetBlockUsable_1_00128830(void *arg0);
 Blk_Pool_Alloc_3_001288C0* Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, s32 sz);
 void Pool_Init_2_00128A60(S *a0, E *a1, E *a2, u32 a3);
-void FlushCache(s32, s32, u32);
+void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(s32, s32, u32);
 void memcpy(s32, s32, u32);
 void memset(s32, s32, s32);
@@ -121,7 +121,7 @@ s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p) {
             if (src != dst) {
                 size = n->size;
                 if (size >= 0x1400 && dst - src > 0) {
-                    FlushCache(0, dst, size);
+                    FlushCache(0);
                     Dma_SprCopy_1_001789E0(n->src, n->dst, n->size >> 4);
                 } else {
                     memcpy(src, dst, size);
@@ -197,14 +197,6 @@ void Pool_PlanCompact_1_00128460(Obj *o, u32 limit) {
 void Pool_Free_2_00128580(A *a, B *b) { a->n = b->n + a->n; b->f = 1; a->count++; }
 
 /* Pool_Realloc_2_001285C0 */
-#define Pool_Alloc_3_001288C0 Pool_Alloc_3_001288C0__as_Pool_Realloc_2_001285C0
-Blk_Pool_Realloc_2_001285C0 *Pool_Alloc_3_001288C0__as_Pool_Realloc_2_001285C0(Heap *, u32);
-#define FlushCache FlushCache__as_Pool_Realloc_2_001285C0
-void FlushCache__as_Pool_Realloc_2_001285C0(s32);
-#define Dma_SprCopy_1_001789E0 Dma_SprCopy_1_001789E0__as_Pool_Realloc_2_001285C0
-void Dma_SprCopy_1_001789E0__as_Pool_Realloc_2_001285C0(s32, s32, s32);
-#define memcpy memcpy__as_Pool_Realloc_2_001285C0
-void memcpy__as_Pool_Realloc_2_001285C0(s32, s32, s32);
 static inline s32 avail(Heap *h) {
     s32 v;
     if (h->flags & 1) {
@@ -261,10 +253,6 @@ s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n) {
     h->x14++;
     return 1;
 }
-#undef Pool_Alloc_3_001288C0
-#undef FlushCache
-#undef Dma_SprCopy_1_001789E0
-#undef memcpy
 
 /* Pool_GetBlockUsable_1_00128830 */
 s32 Pool_GetBlockUsable_1_00128830(void *arg0) {
@@ -289,12 +277,6 @@ block_10:
 }
 
 /* Pool_Alloc_3_001288C0 */
-#define FlushCache FlushCache__as_Pool_Alloc_3_001288C0
-void FlushCache__as_Pool_Alloc_3_001288C0(s32);
-#define Pool_PlanCompact_1_00128460 Pool_PlanCompact_1_00128460__as_Pool_Alloc_3_001288C0
-void Pool_PlanCompact_1_00128460__as_Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *, s32);
-#define Pool_Compact_2_00128210 Pool_Compact_2_00128210__as_Pool_Alloc_3_001288C0
-void Pool_Compact_2_00128210__as_Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *);
 
 Blk_Pool_Alloc_3_001288C0 *Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, s32 sz) {
     Blk_Pool_Alloc_3_001288C0 *b;
@@ -337,9 +319,6 @@ Blk_Pool_Alloc_3_001288C0 *Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, 
     b->next = NULL;
     return b;
 }
-#undef FlushCache
-#undef Pool_PlanCompact_1_00128460
-#undef Pool_Compact_2_00128210
 
 /* Pool_Init_2_00128A60 */
 void Pool_Init_2_00128A60(S *a0, E *a1, E *a2, u32 a3) {

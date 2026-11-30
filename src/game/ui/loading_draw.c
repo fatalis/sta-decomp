@@ -18,8 +18,6 @@ void Color_Pulse_1_00187960(f32, Col *);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, S *, s32);
 
 /* Loading_DrawFrame_0_0018E270 */
-#define Loading_DrawText_2_0018E320 Loading_DrawText_2_0018E320__as_Loading_DrawFrame_0_0018E270
-void Loading_DrawText_2_0018E320__as_Loading_DrawFrame_0_0018E270(void);
 
 void Loading_DrawFrame_0_0018E270(void)
 {
@@ -33,7 +31,6 @@ void Loading_DrawFrame_0_0018E270(void)
     Menu_DrawBackground_0_00187B20(0);
     Ui_BeginSprites_1_00181420();
 }
-#undef Loading_DrawText_2_0018E320
 
 /* Loading_DrawText_2_0018E320 */
 const s8 D_001FCDF0[0x18] = { -0x7e, 0x6d, -0x7e, 0x6e, -0x7e, 0x76, 0x20, -0x7e, 0x6b, -0x7e, 0x6e, -0x7e, 0x60, -0x7e, 0x63, -0x7e, 0x68, -0x7e, 0x6d, -0x7e, 0x66 };

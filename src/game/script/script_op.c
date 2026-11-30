@@ -16,7 +16,7 @@ extern Fn gScriptOpBss_0033F540[];
 extern Fn gMatrixFromData_001F21B0[];
 void Script_OpCompare_1_00165DF0(void *o, Ctx *s);
 s8 Script_Exec_2_00166170(Mgr *o, Slot *s);
-void Script_FetchOperand_2_00165940(void *, Ctx *, u32 *, Val *);
+void Script_FetchOperand_2_00165940(void *, void *, void *, void *);
 void Script_OpArith_1_00165A30(Mgr *, Slot *);
 void memset(void *, s32, s32);
 
@@ -90,10 +90,6 @@ void Script_OpCompare_1_00165DF0(void *o, Ctx *s) {
 }
 
 /* Script_Exec_2_00166170 */
-#define Script_FetchOperand_2_00165940 Script_FetchOperand_2_00165940__as_Script_Exec_2_00166170
-void Script_FetchOperand_2_00165940__as_Script_Exec_2_00166170(void *, Slot *, s32, Val *);
-#define Script_OpCompare_1_00165DF0 Script_OpCompare_1_00165DF0__as_Script_Exec_2_00166170
-void Script_OpCompare_1_00165DF0__as_Script_Exec_2_00166170(Mgr *, Slot *);
 static inline s8 pop(Mgr *o, Slot *s) {
     if (s->f14 == 0) return -1;
     s->f14--;
@@ -122,7 +118,7 @@ static inline void getArgs(Mgr *o, Slot *s, Cmd *c, u16 op, u16 n) {
     c->op = op;
     s->f8 += 4;
     for (i = 0; i < n; i++) {
-        Script_FetchOperand_2_00165940(o, s, s->f8, &c->args[i]);
+        Script_FetchOperand_2_00165940(o, s, (void *)s->f8, &c->args[i]);
         s->f8 += 8;
     }
     memset(c->m, 0, 0x10);
@@ -228,8 +224,6 @@ s8 Script_Exec_2_00166170(Mgr *o, Slot *s) {
     }
     return ret;
 }
-#undef Script_FetchOperand_2_00165940
-#undef Script_OpCompare_1_00165DF0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

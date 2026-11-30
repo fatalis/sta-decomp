@@ -38,8 +38,6 @@ s32 SaveSys_Update_2_001E8500(void) {
 }
 
 /* SaveSys_Init_1_001E85E0 */
-#define gSaveSystemStartSbss_002023DC gSaveSystemStartSbss_002023DC__as_SaveSys_Init_1_001E85E0
-extern s32 gSaveSystemStartSbss_002023DC__as_SaveSys_Init_1_001E85E0;
 
 s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
     s32 var_4_2;
@@ -94,7 +92,6 @@ s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
     gSaveSystemStartSbss_002023B8 = 1;
     return 0;
 }
-#undef gSaveSystemStartSbss_002023DC
 
 /* .rodata */
 #pragma explicit_zero_data on

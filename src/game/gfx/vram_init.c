@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gVramBlocks_0047F0C0 gVramBlocks_0047F0C0__as_vram_init
 #include "common.h"
 typedef struct { u8 pad[0x22]; s16 x22; } Own;
 typedef struct {
@@ -107,8 +105,4 @@ void Vram_Init_0_001781A0(s32 a0, s32 a1) {
 }
 
 /* .bss */
-#undef gVramBlocks_0047F0C0
-u8 gVramInitBss_004800B0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gVramInitBss_0047F0C8[0xfe8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gVramInitBss_0047F0C4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gVramBlocks_0047F0C0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Blk gVramBlocks_0047F0C0[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));

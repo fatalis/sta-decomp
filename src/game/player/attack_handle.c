@@ -32,8 +32,6 @@ void Combat_ProcessHitWrap_0_0013BA60(s32, void *, s32, s32);
 void MapObj_Hit_0_001B85B0(void *, s32);
 
 /* Attack_HandleSfxEvent_1_001D3810 */
-#define Attack_ApplyHit_0_001D3A90 Attack_ApplyHit_0_001D3A90__as_Attack_HandleSfxEvent_1_001D3810
-void Attack_ApplyHit_0_001D3A90__as_Attack_HandleSfxEvent_1_001D3810(s8 *, E *, s32, s32, s32, s32);
 
 void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {
     Vec V;
@@ -95,7 +93,6 @@ void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 
         }
     }
 }
-#undef Attack_ApplyHit_0_001D3A90
 
 /* Attack_ApplyHit_0_001D3A90 */
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {

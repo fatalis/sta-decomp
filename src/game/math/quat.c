@@ -13,8 +13,6 @@ f32 cosf(f32);
 f32 sinf(f32);
 
 /* Quat_ToMatrix_2_0015E180 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Quat_ToMatrix_2_0015E180
-void sceVu0CopyVector__as_Quat_ToMatrix_2_0015E180(Vec *, Vec *);
 
 void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q) {
     Mtx m;
@@ -43,11 +41,8 @@ void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q) {
     m.m[3].z = 0.0f;
     sceVu0CopyMatrix(out, &m);
 }
-#undef sceVu0CopyVector
 
 /* Mtx_ToQuat_2_0015E290 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Mtx_ToQuat_2_0015E290
-void sceVu0CopyVector__as_Mtx_ToQuat_2_0015E290(f32 *, f32 *);
 static inline f32 hs(f32 *d, f32 x) {
     *d = sqrtf(x) / 2.0f;
     return 1.0f / (4.0f * *d);
@@ -97,7 +92,6 @@ void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]) {
     }
     sceVu0CopyVector(out, q);
 }
-#undef sceVu0CopyVector
 
 /* Quat_FromAxisAngle_2_0015E500 */
 /* Quat_FromAxisAngle_2_0015E500 */

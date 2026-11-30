@@ -69,17 +69,15 @@ void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshe
 void sceVu0CopyVector(Vec*, void *);
 void sceVu0ApplyMatrix(Vec*, void *, Vec*);
 s32 Gfx_SphereInFrustum_1_00153FA0(Vec *);
-void Mdl_SetBlendMode_1_0016F280(Arg);
-void Mdl_EmitStrip_1_0016DED0(Hd *, S1 *, K *, Arg);
-void Mdl_BindTexture_0_0016F440(O_Mdl_DrawMeshesB_1_0016CD80 *, S1 *, s8 *, s32, F *);
+void Mdl_SetBlendMode_1_0016F280(P_Mdl_DrawMeshesC_1_0016D380);
+void Mdl_EmitStrip_1_0016DED0(void *, void *, void *, P_Mdl_DrawMeshesC_1_0016D380);
+void Mdl_BindTexture_0_0016F440(void *, void *, void *, s32, void *);
 void Mdl_EmitPolys_1_0016EF70(Hd *, s8 *, s8 *, u32, s32, FU);
 void Mdl_EmitMeshVu1B_1_0016EB70(Hd *, s8 *, s8 *, u32, J *, s32, s32, FU);
-void Mdl_EmitMeshVu1_1_0016E760(Hd *, s8 *, s8 *, u32, J *, s32, s32, s8 *, O_Mdl_DrawMeshesB_1_0016CD80 *, S1 *, FU);
+void Mdl_EmitMeshVu1_1_0016E760(void *, void *, void *, u32, void *, s32, s32, void *, void *, void *, FU);
 void Mdl_EmitStripD_0_0016DC70(Q *, P_Mdl_DrawMeshesD_1_0016D830 *, s8 *, s32, U);
 
 /* Mdl_DrawMeshesB_1_0016CD80 */
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Mdl_DrawMeshesB_1_0016CD80
-void sceVu0ApplyMatrix__as_Mdl_DrawMeshesB_1_0016CD80(Vec *, Mtx *, Vec *);
 
 void Mdl_DrawMeshesB_1_0016CD80(O_Mdl_DrawMeshesB_1_0016CD80 *o, S1 *s1, K *k2, Arg a) {
     Vec V;
@@ -143,7 +141,7 @@ void Mdl_DrawMeshesB_1_0016CD80(O_Mdl_DrawMeshesB_1_0016CD80 *o, S1 *s1, K *k2, 
             a.a6 = 1;
             fl.f.b7 = 1;
         }
-        Mdl_SetBlendMode_1_0016F280(a);
+        Mdl_SetBlendMode_1_0016F280(*(P_Mdl_DrawMeshesC_1_0016D380 *)&a);
         i = 0;
         if (i < o->x14) {
             on = a.c3;
@@ -174,7 +172,7 @@ void Mdl_DrawMeshesB_1_0016CD80(O_Mdl_DrawMeshesB_1_0016CD80 *o, S1 *s1, K *k2, 
                     }
                     p += 0x10;
                 }
-                Mdl_EmitStrip_1_0016DED0(h, s1, k2, a);
+                Mdl_EmitStrip_1_0016DED0(h, s1, k2, *(P_Mdl_DrawMeshesC_1_0016D380 *)&a);
                 if (h->xA != 0xFFFF || !s1->g3) {
                     Mdl_BindTexture_0_0016F440(o, s1, hb + (u16)h->xA * 64, sz, &fl.f);
                     g = fl;
@@ -184,33 +182,14 @@ void Mdl_DrawMeshesB_1_0016CD80(O_Mdl_DrawMeshesB_1_0016CD80 *o, S1 *s1, K *k2, 
                         Mdl_EmitMeshVu1B_1_0016EB70(h, p, q, hdr, &jt[k] + 1, r, sz, g);
                     }
                 } else {
-                    Mdl_EmitMeshVu1_1_0016E760(h, p, q, hdr, &jt[k] + 1, r, sz, hb, o, s1, fl);
+                    Mdl_EmitMeshVu1_1_0016E760(h, p, q, hdr, (&jt[k] + 1), r, sz, hb, o, s1, fl);
                 }
             } while (++i < o->x14);
         }
     }
 }
-#undef sceVu0ApplyMatrix
 
 /* Mdl_DrawMeshesC_1_0016D380 */
-#define D_00222A50 D_00222A50__as_Mdl_DrawMeshesC_1_0016D380
-extern Flags8 D_00222A50__as_Mdl_DrawMeshesC_1_0016D380[];
-#define Mdl_SetBlendMode_1_0016F280 Mdl_SetBlendMode_1_0016F280__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_SetBlendMode_1_0016F280__as_Mdl_DrawMeshesC_1_0016D380(P_Mdl_DrawMeshesC_1_0016D380);
-#define Mdl_EmitStrip_1_0016DED0 Mdl_EmitStrip_1_0016DED0__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_EmitStrip_1_0016DED0__as_Mdl_DrawMeshesC_1_0016D380(Ent_Mdl_DrawMeshesC_1_0016D380 *, Oth *, s8 *, P_Mdl_DrawMeshesC_1_0016D380);
-#define sceVu0CopyVector sceVu0CopyVector__as_Mdl_DrawMeshesC_1_0016D380
-void sceVu0CopyVector__as_Mdl_DrawMeshesC_1_0016D380(Vec *, Vec *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Mdl_DrawMeshesC_1_0016D380
-void sceVu0ApplyMatrix__as_Mdl_DrawMeshesC_1_0016D380(Vec *, s8 *, Vec *);
-#define Mdl_BindTexture_0_0016F440 Mdl_BindTexture_0_0016F440__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_BindTexture_0_0016F440__as_Mdl_DrawMeshesC_1_0016D380(Obj *, Oth *, s8 *, s32, L *);
-#define Mdl_EmitPolys_1_0016EF70 Mdl_EmitPolys_1_0016EF70__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_EmitPolys_1_0016EF70__as_Mdl_DrawMeshesC_1_0016D380(Ent_Mdl_DrawMeshesC_1_0016D380 *, s8 *, s8 *, u32, s32, L);
-#define Mdl_EmitMeshVu1B_1_0016EB70 Mdl_EmitMeshVu1B_1_0016EB70__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_EmitMeshVu1B_1_0016EB70__as_Mdl_DrawMeshesC_1_0016D380(Ent_Mdl_DrawMeshesC_1_0016D380 *, s8 *, s8 *, u32, s8 *, s32, s32, L);
-#define Mdl_EmitMeshVu1_1_0016E760 Mdl_EmitMeshVu1_1_0016E760__as_Mdl_DrawMeshesC_1_0016D380
-void Mdl_EmitMeshVu1_1_0016E760__as_Mdl_DrawMeshesC_1_0016D380(Ent_Mdl_DrawMeshesC_1_0016D380 *, s8 *, s8 *, u32, s8 *, s32, s32, s8 *, Obj *, Oth *, L);
 
 static inline s32 chk(P_Mdl_DrawMeshesC_1_0016D380 q) { return q.f.b | q.f.c | q.f.d; }
 
@@ -241,11 +220,11 @@ void Mdl_DrawMeshesC_1_0016D380(Obj *o, Oth *b, s8 *c, s32 n, P_Mdl_DrawMeshesC_
     len = o->x10[1] - (s32)base;
     cc = c + 0xC0;
     r = 2;
-    l.w = 0; l.f.b0 = 1; l.f.b1 = 0; l.f.b2 = 0; l.f.b3 = 0; l.f.b4 = 1; l.f.b5 = 0; l.f.b6 = D_00222A50[0].f.b4; idx = flag; l.f.b7 = idx;
+    l.w = 0; l.f.b0 = 1; l.f.b1 = 0; l.f.b2 = 0; l.f.b3 = 0; l.f.b4 = 1; l.f.b5 = 0; l.f.b6 = ((Flags8 *)D_00222A50)[0].f.b4; idx = flag; l.f.b7 = idx;
     if (b->x24.h.hi) return;
     q = p;
     gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
-    if (!D_00222A50[0].f.b1 && !(q.f.b | q.f.c | q.f.d) && o->x3C.f.b6) {
+    if (!((Flags8 *)D_00222A50)[0].f.b1 && !(q.f.b | q.f.c | q.f.d) && o->x3C.f.b6) {
         gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
     }
     if (!b->x24.f.f.b1) return;
@@ -268,7 +247,7 @@ void Mdl_DrawMeshesC_1_0016D380(Obj *o, Oth *b, s8 *c, s32 n, P_Mdl_DrawMeshesC_
     if (((Flags8 *)(ce + 0x1F8))->f.b5) return;
     s0 += 0x10;
     if (h->xF & 1) {
-        if (D_00222A50[0].f.b3) {
+        if (((Flags8 *)D_00222A50)[0].f.b3) {
             r = 2;
         } else {
             sceVu0CopyVector(&v, &h->x10);
@@ -286,41 +265,16 @@ void Mdl_DrawMeshesC_1_0016D380(Obj *o, Oth *b, s8 *c, s32 n, P_Mdl_DrawMeshesC_
         Mdl_BindTexture_0_0016F440(o, b, tbl + (u16)k * 64, len, &l);
         l2 = l;
         if (r < 2 && !l2.f.b5) {
-            Mdl_EmitPolys_1_0016EF70(h, s0, fp, d0, len, l2);
+            Mdl_EmitPolys_1_0016EF70((void *)h, s0, fp, d0, len, *(FU *)&l2);
         } else {
-            Mdl_EmitMeshVu1B_1_0016EB70(h, s0, fp, d0, cc + idx * 0x140 + 0x140, r, len, l2);
+            Mdl_EmitMeshVu1B_1_0016EB70((void *)h, s0, fp, d0, (J *)(cc + idx * 0x140 + 0x140), r, len, *(FU *)&l2);
         }
     } else {
-        Mdl_EmitMeshVu1_1_0016E760(h, s0, fp, d0, cc + idx * 0x140 + 0x140, r, len, tbl, o, b, l);
+        Mdl_EmitMeshVu1_1_0016E760(h, s0, fp, d0, (cc + idx * 0x140 + 0x140), r, len, tbl, o, b, *(FU *)&l);
     }
 }
-#undef Mdl_SetBlendMode_1_0016F280
-#undef Mdl_EmitStrip_1_0016DED0
-#undef sceVu0CopyVector
-#undef sceVu0ApplyMatrix
-#undef Mdl_BindTexture_0_0016F440
-#undef Mdl_EmitPolys_1_0016EF70
-#undef Mdl_EmitMeshVu1B_1_0016EB70
-#undef Mdl_EmitMeshVu1_1_0016E760
-#undef D_00222A50
 
 /* Mdl_DrawMeshesD_1_0016D830 */
-#define D_00222A50 D_00222A50__as_Mdl_DrawMeshesD_1_0016D830
-extern Flags8 D_00222A50__as_Mdl_DrawMeshesD_1_0016D830[];
-#define Mdl_SetBlendMode_1_0016F280 Mdl_SetBlendMode_1_0016F280__as_Mdl_DrawMeshesD_1_0016D830
-void Mdl_SetBlendMode_1_0016F280__as_Mdl_DrawMeshesD_1_0016D830(U);
-#define sceVu0CopyVector sceVu0CopyVector__as_Mdl_DrawMeshesD_1_0016D830
-void sceVu0CopyVector__as_Mdl_DrawMeshesD_1_0016D830(Vec *, Vec *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Mdl_DrawMeshesD_1_0016D830
-void sceVu0ApplyMatrix__as_Mdl_DrawMeshesD_1_0016D830(Vec *, s8 *, Vec *);
-#define Mdl_BindTexture_0_0016F440 Mdl_BindTexture_0_0016F440__as_Mdl_DrawMeshesD_1_0016D830
-void Mdl_BindTexture_0_0016F440__as_Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *, P_Mdl_DrawMeshesD_1_0016D830 *, s32, s32, FL *);
-#define Mdl_EmitPolys_1_0016EF70 Mdl_EmitPolys_1_0016EF70__as_Mdl_DrawMeshesD_1_0016D830
-void Mdl_EmitPolys_1_0016EF70__as_Mdl_DrawMeshesD_1_0016D830(Q *, s8 *, s32, s32, s32, FL);
-#define Mdl_EmitMeshVu1B_1_0016EB70 Mdl_EmitMeshVu1B_1_0016EB70__as_Mdl_DrawMeshesD_1_0016D830
-void Mdl_EmitMeshVu1B_1_0016EB70__as_Mdl_DrawMeshesD_1_0016D830(Q *, s8 *, s32, s32, s8 *, s32, s32, FL);
-#define Mdl_EmitMeshVu1_1_0016E760 Mdl_EmitMeshVu1_1_0016E760__as_Mdl_DrawMeshesD_1_0016D830
-void Mdl_EmitMeshVu1_1_0016E760__as_Mdl_DrawMeshesD_1_0016D830(Q *, s8 *, s32, s32, s8 *, s32, s32, s32, O_Mdl_DrawMeshesD_1_0016D830 *, P_Mdl_DrawMeshesD_1_0016D830 *, FL);
 
 void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshesD_1_0016D830 *p, s8 *a2, s32 idx, U u) {
     s32 size;
@@ -355,13 +309,13 @@ void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshe
     fl.f.b3 = 0;
     fl.f.b4 = 1;
     fl.f.b5 = 0;
-    fl.f.b6 = D_00222A50[0].f.b4;
+    fl.f.b6 = ((Flags8 *)D_00222A50)[0].f.b4;
     fl.f.b7 = 0;
     k = 2;
     if (p->f24.f.b6 != 0) return;
     u2 = u;
     gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
-    if (!D_00222A50[0].f.b1) {
+    if (!((Flags8 *)D_00222A50)[0].f.b1) {
         if ((u2.s.f | u2.s.g | u2.s.h) == 0 && o->f3C.f.b6) gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
     }
     if (!p->f24.f.b1) return;
@@ -373,10 +327,10 @@ void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshe
     if (j == 0xFF) return;
     if (((Flags8 *)(a2 + idx * 0x140 + 0x1F8))->f.b3) return;
     if (((Flags8 *)(a2 + idx * 0x140 + 0x1F8))->f.b5) return;
-    Mdl_SetBlendMode_1_0016F280(u);
+    Mdl_SetBlendMode_1_0016F280(*(P_Mdl_DrawMeshesC_1_0016D380 *)&u);
     q += 0x10;
     if (e->xF & 1) {
-        if (D_00222A50[0].f.b3) {
+        if (((Flags8 *)D_00222A50)[0].f.b3) {
             k = 2;
         } else {
             sceVu0CopyVector(&v, &e->v10);
@@ -390,25 +344,17 @@ void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshe
     }
     Mdl_EmitStripD_0_0016DC70(e, p, a2, idx, u);
     if ((hv = e->hA) != 0xFFFF || !p->f24.f.b3) {
-        Mdl_BindTexture_0_0016F440(o, p, base + hv * 64, size, &fl);
+        Mdl_BindTexture_0_0016F440(o, p, (void *)(base + hv * 64), size, &fl);
         fl2 = fl;
         if (k < 2 && !fl2.f.b5) {
-            Mdl_EmitPolys_1_0016EF70(e, q, r, w, size, fl2);
+            Mdl_EmitPolys_1_0016EF70((void *)e, q, (s8 *)r, w, size, *(FU *)&fl2);
         } else {
-            Mdl_EmitMeshVu1B_1_0016EB70(e, q, r, w, (s8 *)&m[idx], k, size, fl2);
+            Mdl_EmitMeshVu1B_1_0016EB70((void *)e, q, (s8 *)r, w, (J *)&m[idx], k, size, *(FU *)&fl2);
         }
     } else {
-        Mdl_EmitMeshVu1_1_0016E760(e, q, r, w, (s8 *)&m[idx], k, size, base, o, p, fl);
+        Mdl_EmitMeshVu1_1_0016E760(e, q, (void *)r, w, &m[idx], k, size, (void *)base, o, p, *(FU *)&fl);
     }
 }
-#undef Mdl_SetBlendMode_1_0016F280
-#undef sceVu0CopyVector
-#undef sceVu0ApplyMatrix
-#undef Mdl_BindTexture_0_0016F440
-#undef Mdl_EmitPolys_1_0016EF70
-#undef Mdl_EmitMeshVu1B_1_0016EB70
-#undef Mdl_EmitMeshVu1_1_0016E760
-#undef D_00222A50
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

@@ -46,11 +46,6 @@ extern s32 gSoundBankLoadBss_0022F08C[];
 extern s8 D_00222BC1[];
 extern s8 gSoundBankLoadBss_00222BC4[];
 extern s8 D_00222BC5[];
-extern s32 gSoundBankLoadBss_0022F040__as_SndBank_LoadStam_1_0012E6B0[];
-extern S_SndBank_UploadIndexed_0_0012E810 gSoundBankLoadBss_0022F040__as_SndBank_UploadIndexed_0_0012E810[];
-extern S_SndBank_ParseHeader_1_0012E8F0 gSoundBankLoadBss_0022F040__as_SndBank_ParseHeader_1_0012E8F0[];
-extern S_SndBank_TransferStep_0_0012EA00 gSoundBankLoadBss_0022F040__as_SndBank_TransferStep_0_0012EA00[];
-extern s8 gSoundBankLoadBss_00222BC0__as_SndBank_TransferStep_0_0012EA00[];
 s32 Snd_Init_2_0012DF90(void);
 s32 SndBank_RegisterSet_0_0012E640(s8 *arg0, s32 arg1);
 s32 SndBank_LoadStam_1_0012E6B0(H_SndBank_LoadStam_1_0012E6B0 *a);
@@ -69,7 +64,6 @@ s32 Bgm_Play_0_001D8FC0(void *, void *, void *, s32, s8, s8, B *);
 void Dma_SprCopy_1_001789E0(void *, s32, s32);
 s32 Bgm_SetTrackParam_0_001D98D0(s32, void *, s32, s32, u16, u16);
 s32 Bgm_GetState_0_001D8FB0(void);
-s32 SndBank_ParseHeader_1_0012E8F0__as_SndBank_LoadStam_1_0012E6B0(u8 *, s32);
 
 /* Snd_Init_2_0012DF90 */
 s32 Snd_Init_2_0012DF90(void) {
@@ -271,7 +265,6 @@ void Snd_LoadBank_1_0012E3C0(SoundBankRequest *request) {
 #pragma pop
 
 /* SndBank_RegisterSet_0_0012E640 */
-extern M2C_UNK gSoundBankLoadBss_0022F040__as_SndBank_RegisterSet_0_0012E640[];
 
 /* SndBank_RegisterSet_0_0012E640 */
 s32 SndBank_RegisterSet_0_0012E640(s8 *arg0, s32 arg1) {
@@ -328,7 +321,6 @@ void SndCh_StopGroup_1_0012E730(s32 arg0) {
 }
 
 /* SndBank_UploadIndexed_0_0012E810 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_UploadIndexed_0_0012E810
 
 s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s32 arg1) {
     s32 i;
@@ -338,7 +330,7 @@ s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s
     s32 *d;
 
     d = (s32 *)((s32)arg0->data + ((arg0->xC + 0xF) & ~0xF));
-    f = &gSoundBankLoadBss_0022F040[arg1].f;
+    f = &((S_SndBank_UploadIndexed_0_0012E810 *)gSoundBankLoadBss_0022F040)[arg1].f;
     if (!f->b0) {
         return 0;
     }
@@ -361,10 +353,8 @@ s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s
     f->b0 = 0;
     return 0;
 }
-#undef gSoundBankLoadBss_0022F040
 
 /* SndBank_ParseHeader_1_0012E8F0 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_ParseHeader_1_0012E8F0
 
 s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx) {
     s32 i;
@@ -386,13 +376,11 @@ s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx
         p += 2;
     }
     FlushCache(0);
-    gSoundBankLoadBss_0022F040[idx].fC.f.b0 = 1;
+    ((S_SndBank_ParseHeader_1_0012E8F0 *)gSoundBankLoadBss_0022F040)[idx].fC.f.b0 = 1;
     return 0;
 }
-#undef gSoundBankLoadBss_0022F040
 
 /* SndBank_TransferStep_0_0012EA00 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_TransferStep_0_0012EA00
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 idx) {
@@ -404,7 +392,7 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     B b;
     u16 v;
 
-    s0 = &gSoundBankLoadBss_0022F040[idx];
+    s0 = &((S_SndBank_TransferStep_0_0012EA00 *)gSoundBankLoadBss_0022F040)[idx];
     s3 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)a0 + a0->a);
     s2 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)s3 + s3->a);
     x0 = a0->b;
@@ -478,10 +466,6 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     }
     return ret;
 }
-#undef gSoundBankLoadBss_0022F040
-#undef gSoundBankLoadBss_0022F040
-#undef SndBank_ParseHeader_1_0012E8F0
-#undef gSoundBankLoadBss_00222BC0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

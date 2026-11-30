@@ -40,12 +40,6 @@ void Text_DrawScaledH_1_001874F0(s16 h, s8 *str, u32 a, C_Text_DrawScaledH_1_001
 }
 
 /* Text_Draw_2_001875C0 */
-#define strlen strlen__as_Text_Draw_2_001875C0
-u32 strlen__as_Text_Draw_2_001875C0(char *);
-#define TextParam_Init_1_00187A90 TextParam_Init_1_00187A90__as_Text_Draw_2_001875C0
-void TextParam_Init_1_00187A90__as_Text_Draw_2_001875C0(S *, char *, u64);
-#define Text_Render_2_00188010 Text_Render_2_00188010__as_Text_Draw_2_001875C0
-void Text_Render_2_00188010__as_Text_Draw_2_001875C0(S *, C_Text_Draw_2_001875C0);
 void Text_Draw_2_001875C0(char *str, s32 k, C_Text_Draw_2_001875C0 c, f32 x, f32 y, f32 z) {
     S s;
     if (str != NULL) {
@@ -56,16 +50,11 @@ void Text_Draw_2_001875C0(char *str, s32 k, C_Text_Draw_2_001875C0 c, f32 x, f32
         s.y = y;
         s.x64 = 4096.0f;
         s.z = z;
-        Text_Render_2_00188010(&s, c);
+        Text_Render_2_00188010(&s, *(C_Text_DrawScaledH_1_001874F0 *)&c);
     }
 }
-#undef strlen
-#undef TextParam_Init_1_00187A90
-#undef Text_Render_2_00188010
 
 /* Text_DrawCentered_1_00187680 */
-#define Text_Render_2_00188010 Text_Render_2_00188010__as_Text_DrawCentered_1_00187680
-s32 Text_Render_2_00188010__as_Text_DrawCentered_1_00187680(void *, C_Text_DrawCentered_1_00187680);
 
 void Text_DrawCentered_1_00187680(s8 *str, u32 a, s16 h, C_Text_DrawCentered_1_00187680 col, f32 x, f32 y, f32 sc) {
     T t;
@@ -81,6 +70,5 @@ void Text_DrawCentered_1_00187680(s8 *str, u32 a, s16 h, C_Text_DrawCentered_1_0
     t.x14 = 4096.0f;
     t.x8.d = 1;
     t.xC = h;
-    Text_Render_2_00188010(&t, col);
+    Text_Render_2_00188010(&t, *(C_Text_DrawScaledH_1_001874F0 *)&col);
 }
-#undef Text_Render_2_00188010

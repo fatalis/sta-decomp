@@ -59,11 +59,9 @@ s32 Fx_GetParentIdx_0_00163C40(void *arg0) {
 }
 
 /* Fx_GetWorldMatrix_1_00163C80 */
-#define gSfxSystemSbss_00201FC0 gSfxSystemSbss_00201FC0__as_Fx_GetWorldMatrix_1_00163C80
-extern O *gSfxSystemSbss_00201FC0__as_Fx_GetWorldMatrix_1_00163C80;
 static inline O *get(u16 id) {
     if (id == 0xFFFF) return 0;
-    return &gSfxSystemSbss_00201FC0[id];
+    return &((O *)gSfxSystemSbss_00201FC0)[id];
 }
 
 void Fx_GetWorldMatrix_1_00163C80(O *o, Mtx *out) {
@@ -90,25 +88,18 @@ void Fx_GetWorldMatrix_1_00163C80(O *o, Mtx *out) {
         sceVu0MulMatrix(out, &p, out);
     }
 }
-#undef gSfxSystemSbss_00201FC0
 
 /* Fx_GetWorldPos_1_00163D90 */
-#define gSfxSystemSbss_00201FC0 gSfxSystemSbss_00201FC0__as_Fx_GetWorldPos_1_00163D90
-extern B *gSfxSystemSbss_00201FC0__as_Fx_GetWorldPos_1_00163D90;
-#define Fx_GetParentIdx_0_00163C40 Fx_GetParentIdx_0_00163C40__as_Fx_GetWorldPos_1_00163D90
-B *Fx_GetParentIdx_0_00163C40__as_Fx_GetWorldPos_1_00163D90(B *);
-#define Fx_GetWorldMatrix_1_00163C80 Fx_GetWorldMatrix_1_00163C80__as_Fx_GetWorldPos_1_00163D90
-void Fx_GetWorldMatrix_1_00163C80__as_Fx_GetWorldPos_1_00163D90(B *, Mtx *);
 static inline B *parent(B *o) {
     u16 i = o->xA0;
     if (i == 0xFFFF) return 0;
-    return &gSfxSystemSbss_00201FC0[i];
+    return &((B *)gSfxSystemSbss_00201FC0)[i];
 }
 static inline void G(B *o, Vec *out) {
     B *p;
     Vec v;
     Mtx m4;
-    p = Fx_GetParentIdx_0_00163C40(o);
+    p = (B *)Fx_GetParentIdx_0_00163C40(o);
     if (o->f114.f.b5 && p) {
         Fx_GetWorldMatrix_1_00163C80(p, &m4);
         Fx_GetWorldPos_1_00163D90(p, &v);
@@ -156,9 +147,6 @@ void Fx_GetWorldPos_1_00163D90(B *o, Vec *out) {
         sceVu0CopyVector(out, &o->x10);
     }
 }
-#undef Fx_GetParentIdx_0_00163C40
-#undef Fx_GetWorldMatrix_1_00163C80
-#undef gSfxSystemSbss_00201FC0
 
 /* Fx_DrawSprites_0_00163FF0 */
 static inline Entry *find(s32 id) {
@@ -214,13 +202,10 @@ s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
 }
 
 /* Fx_ResetSpriteCount_0_00164320 */
-#define gFxSbss_00201F94 gFxSbss_00201F94__as_Fx_ResetSpriteCount_0_00164320
-extern s32 gFxSbss_00201F94__as_Fx_ResetSpriteCount_0_00164320;
 
 void Fx_ResetSpriteCount_0_00164320(void) {
     gFxSbss_00201F94 = 0;
 }
-#undef gFxSbss_00201F94
 
 /* Fx_FreeSpriteBuffer_0_00164330 */
 void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1) {
@@ -229,24 +214,15 @@ void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1) {
 }
 
 /* Fx_BeginFrame_0_00164350 */
-#define gVibrationBss_003174F0 gVibrationBss_003174F0__as_Fx_BeginFrame_0_00164350
-extern s32 gVibrationBss_003174F0__as_Fx_BeginFrame_0_00164350[];
-#define gFxSbss_00201F94 gFxSbss_00201F94__as_Fx_BeginFrame_0_00164350
-extern s32 gFxSbss_00201F94__as_Fx_BeginFrame_0_00164350;
-#define gFxSbss_00201FA0 gFxSbss_00201FA0__as_Fx_BeginFrame_0_00164350
-extern ResidentTexture *gFxSbss_00201FA0__as_Fx_BeginFrame_0_00164350;
 
 void Fx_BeginFrame_0_00164350(void)
 {
-    gVibrationBss_003174F0[gSfxAllSbss_00201F2C] = 0;
+    ((s32 *)&gVibrationBss_003174F0)[gSfxAllSbss_00201F2C] = 0;
     gFxSbss_00201F94 = 0;
     gFxSbss_00201F9C = 0;
-    gFxSbss_00201FA0 = Tex_Resident_0_001777C0(4, 0, 0);
-    gFxSbss_00201F98 = gFxSbss_00201FA0->vramBase;
+    ((ResidentTexture *)gFxSbss_00201FA0) = Tex_Resident_0_001777C0(4, 0, 0);
+    gFxSbss_00201F98 = ((ResidentTexture *)gFxSbss_00201FA0)->vramBase;
 }
-#undef gVibrationBss_003174F0
-#undef gFxSbss_00201F94
-#undef gFxSbss_00201FA0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

@@ -37,7 +37,7 @@ void Hud_DrawOverlay_0_001BCB60(void);
 void Hud_Draw_0_0018E480(void);
 s32 Hud_IsHidden_0_0019A790(void);
 void Hud_ResetMarkers_0_001BC0E0(void);
-void Hud_Update_1_0019B560(void);
+void Hud_Update_1_0019B560(void *);
 s32 ItemMenu_IsUsable_0_0019DE30(s32);
 s32 Item_GetDurability_0_001848A0(s32);
 void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t);

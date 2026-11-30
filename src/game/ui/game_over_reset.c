@@ -40,8 +40,6 @@ char* Msg_GetText_2_00195B10(s32);
 void Color_Pulse_1_00187960(f32, Col_GameOverProc_DrawText_0_0019EA60 *);
 
 /* GameOver_Reset_0_0019E8A0 */
-#define GameOverProc_DrawText_0_0019EA60 GameOverProc_DrawText_0_0019EA60__as_GameOver_Reset_0_0019E8A0
-void GameOverProc_DrawText_0_0019EA60__as_GameOver_Reset_0_0019E8A0();
 
 /* GameOver_Reset_0_0019E8A0 */
 void GameOver_Reset_0_0019E8A0(void) {
@@ -92,11 +90,8 @@ void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
     Menu_DrawBackground_0_00187B20(0);
     Ui_BeginSprites_1_00181420();
 }
-#undef GameOverProc_DrawText_0_0019EA60
 
 /* GameOverProc_DrawText_0_0019EA60 */
-#define gGameOverResetSbss_0020221C gGameOverResetSbss_0020221C__as_GameOverProc_DrawText_0_0019EA60
-extern f32 gGameOverResetSbss_0020221C__as_GameOverProc_DrawText_0_0019EA60;
 static inline f32 u2f(u32 x) { return x; }
 
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
@@ -125,7 +120,7 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         }
         if (kind == 0 && gGameOverUpdateSbss_0020220C == 0) {
             col.w = 0x80303030;
-            col.c.a = (s32)(gGameOverResetSbss_0020221C * u2f(o->x2C.c.a));
+            col.c.a = (s32)((*(f32 *)&gGameOverResetSbss_0020221C) * u2f(o->x2C.c.a));
             Color_Pulse_1_00187960(gHudDrawSbss_002020D4, &col);
             Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
         }
@@ -137,7 +132,7 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         }
         if (kind == 0 && gGameOverUpdateSbss_0020220C == 1) {
             col.w = 0x80303030;
-            col.c.a = (s32)(gGameOverResetSbss_0020221C * u2f(o->x2C.c.a));
+            col.c.a = (s32)((*(f32 *)&gGameOverResetSbss_0020221C) * u2f(o->x2C.c.a));
             Color_Pulse_1_00187960(gHudDrawSbss_002020D4, &col);
             Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
         }
@@ -151,7 +146,6 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         }
     }
 }
-#undef gGameOverResetSbss_0020221C
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

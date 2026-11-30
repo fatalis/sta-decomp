@@ -1,8 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gTitleBss_004A43AC gTitleBss_004A43AC__as_title
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gStrNewGame_001F3380 gStrNewGame_001F3380__as_title
-#define gStrLoadGame_001F3390 gStrLoadGame_001F3390__as_title
 #include "common.h"
 #include "m2c.h"
 #include "game/core.h"
@@ -26,15 +21,14 @@ typedef struct { s32 pad[4]; s32 f10[7]; s32 pad2[1]; } St;
 typedef struct { s32 x0; s32 x4; u8 b8; char p9[3]; u8 bC; } Obj_Title_CheckSaveData_1_001A4570;
 extern f32 D_004A4378[];
 extern s32 gStrCdrom0TargetOpeningPss1_001FD870[];
-extern struct { unsigned char : 2; unsigned char f : 1; char pad[15]; } gTitleBss_004A43AC;
+typedef struct { unsigned char : 2; unsigned char f : 1; char pad[15]; } TitleFlag2;
+extern u8 gTitleBss_004A43AC[];
 extern u8 D_004A43A2[];
-extern s32 gStrNewGame_001F3380[];
-extern s32 gStrLoadGame_001F3390[];
+extern char gStrNewGame_001F3380[];
+extern char gStrLoadGame_001F3390[];
 extern Q2 gTitleData_001F3360;
 extern s32 gTitleSdata_00201DA0;
 extern s16 gTitleBss_004A43A0[];
-extern BF3 gTitleBss_004A43AC__as_TitleMenu_Open_1_001A4420[];
-extern F gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[];
 extern s32 gTitleRodata_001FD8D0[];
 extern Vec gTitleData_001F3310;
 extern s32 gTitleBss_004A4360[];
@@ -83,19 +77,13 @@ void Save_ParseOptions_1_001A8B90(s32);
 void Menu_SaveOptions_1_0018E460(void);
 void MenuProc_Run_1_0018B320(s32 *);
 void Snd_PlaySe_3_00131600(s32 a, u8 b);
-void TitleProc_Back_0_001A3B60__as_Title_LoadGame_0_001A35B0(void);
 Res* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, Col *, s32);
 void Ui_DrawElem_1_00182C10(Item *, s32);
-s32 Title_Reset_0_001A3F80__as_Title_ResetOnEvent_0_001A3C70();
-s32 Title_HandleEvent_0_001A3EC0__as_Title_UpdateWrap_0_001A3EB0();
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
 void Strm_PlayFile_2_00130590(s32, s32, s32);
-s32 TitleMenu_Open_1_001A4420__as_TitleMenu_Update_1_001A4010();
-s32 TitleMenu_Select_1_001A40A0__as_TitleMenu_Update_1_001A4010();
-void SaveSys_SetPort_1_001E82A0__as_Title_LoadGame_0_001A35B0_(s32);
 void SaveSys_GetSlotCount_0_001E5E80(St *);
 s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 s32 SaveSys_StartWrite_0_001E6170(s32, s8 *, s32);
@@ -108,24 +96,22 @@ s64 Strm_GetParam_0_001303C0(s32);
 /* Title_LoadGame_0_001A35B0_ */
 /* Title_LoadGame_0_001A35B0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-#undef gTitleBss_004A43AC
 /* .bss */
 u8 gTitleBss_004A43AC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
 s16 gTitleBss_004A43A0[0x6] __attribute__((section(".bss"))) __attribute__((aligned(8)));
 f32 gTitleBss_004A4398[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
 s32 gTitleBss_004A4394[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
 s32 gTitleBss_004A4390[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-#define gTitleBss_004A43AC gTitleBss_004A43AC__as_title
 
 s32 D_004A4374[0x7] __attribute__((aligned(4)));
 static inline void go(void) {
     gTitleSbss_0020223C = 0x1E;
     if (gTitleSbss_0020224C) {
-        SaveSys_SetPort_1_001E82A0__as_Title_LoadGame_0_001A35B0_(1);
+        SaveSys_SetPort_1_001E82A0(1);
         return;
     }
     if (gTitleSbss_00202248) {
-        SaveSys_SetPort_1_001E82A0__as_Title_LoadGame_0_001A35B0_(0);
+        SaveSys_SetPort_1_001E82A0(0);
         return;
     }
     gTitleSbss_0020223C = 0x63;
@@ -225,7 +211,7 @@ void Title_LoadGame_0_001A35B0(P_Title_LoadGame_0_001A35B0 *p) {
         D_004A4374[0] = 0;
         gTitleBss_004A4360[0] = 0x7D;
         gTitleBss_004A4364[0] = 4;
-        gTitleBss_004A4368[0] = TitleProc_Back_0_001A3B60__as_Title_LoadGame_0_001A35B0;
+        gTitleBss_004A4368[0] = TitleProc_Back_0_001A3B60;
         gTitleBss_004A4370[0] = 0.7916667f;
         D_004A4378[0] = -20.0f;
         MenuProc_Run_1_0018B320(gTitleBss_004A4360);
@@ -238,7 +224,7 @@ void Title_LoadGame_0_001A35B0(P_Title_LoadGame_0_001A35B0 *p) {
         D_004A4374[0] = 0;
         gTitleBss_004A4364[0] = 4;
         gTitleBss_004A4360[0] = gTitleSdata_00201D94;
-        gTitleBss_004A4368[0] = TitleProc_Back_0_001A3B60__as_Title_LoadGame_0_001A35B0;
+        gTitleBss_004A4368[0] = TitleProc_Back_0_001A3B60;
         gTitleBss_004A4370[0] = 0.8f;
         D_004A4378[0] = gTitleSdata_00201D98;
         MenuProc_Run_1_0018B320(gTitleBss_004A4360);
@@ -304,7 +290,7 @@ void Title_PlayOpening_2_001A3C10(void *arg0) {
 /* Title_ResetOnEvent_0_001A3C70 */
 void Title_ResetOnEvent_0_001A3C70(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
-        Title_Reset_0_001A3F80__as_Title_ResetOnEvent_0_001A3C70();
+        Title_Reset_0_001A3F80();
         M2C_FIELD(arg0, s8 *, 8) = 5;
         M2C_FIELD(arg0, s32 *, 4) = 0;
         M2C_FIELD(arg0, s32 *, 0) = 0x1F;
@@ -346,7 +332,7 @@ void Title_DrawLogo_0_001A3CC0(void) {
 
 /* Title_UpdateWrap_0_001A3EB0 */
 void Title_UpdateWrap_0_001A3EB0(s32 arg0) {
-    Title_HandleEvent_0_001A3EC0__as_Title_UpdateWrap_0_001A3EB0((void *) arg0);
+    Title_HandleEvent_0_001A3EC0((void *) arg0);
 }
 
 /* Title_HandleEvent_0_001A3EC0 */
@@ -382,7 +368,7 @@ void Title_HandleEvent_0_001A3EC0(S *s) {
 void Title_Reset_0_001A3F80(void)
 {
     gTitleBss_004A4390[0] = 0;
-    gTitleBss_004A43AC.f = 1;
+    ((TitleFlag2 *)gTitleBss_004A43AC)->f = 1;
 }
 
 /* Title_Draw_0_001A3FB0 */
@@ -403,9 +389,9 @@ block_3:
 
 /* TitleMenu_Update_1_001A4010 */
 void TitleMenu_Update_1_001A4010(s32 *arg0) {
-    TitleMenu_Open_1_001A4420__as_TitleMenu_Update_1_001A4010(arg0);
+    TitleMenu_Open_1_001A4420(arg0);
     if (*arg0 == 0x16) {
-        TitleMenu_Select_1_001A40A0__as_TitleMenu_Update_1_001A4010(arg0);
+        TitleMenu_Select_1_001A40A0(arg0);
     }
 }
 
@@ -414,9 +400,9 @@ void TitleMenu_Update_1_001A4010(s32 *arg0) {
 s32 *TitleMenu_GetLabel_2_001A4050(s32 arg0) {
     switch (arg0) {                                 /* irregular */
     case 0:
-        return gStrNewGame_001F3380;
+        return ((s32 *)gStrNewGame_001F3380);
     case 1:
-        return gStrLoadGame_001F3390;
+        return ((s32 *)gStrLoadGame_001F3390);
     default:
         return NULL;
     }
@@ -430,17 +416,17 @@ void TitleMenu_Select_1_001A40A0(P_TitleMenu_Update_1_001A4010 *p) {
     u8 c;
 
     if (gTitleBss_004A4394[0] == 0) {
-        if (gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[0].b2) {
+        if (((F *)gTitleBss_004A43AC)[0].b2) {
             r = Title_CheckSaveData_1_001A4570();
             if (r == 0) return;
             if (r >= 0 && (r & 2)) {
                 gTitleBss_004A4390[0] = 1;
-                gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[0].b0 = 1;
+                ((F *)gTitleBss_004A43AC)[0].b0 = 1;
             } else {
-                gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[0].b0 = 0;
+                ((F *)gTitleBss_004A43AC)[0].b0 = 0;
             }
             gTitleBss_004A4394[0] = 1;
-            if (gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[0].b0) gTitleBss_004A4390[0] = 1;
+            if (((F *)gTitleBss_004A43AC)[0].b0) gTitleBss_004A4390[0] = 1;
             SaveSys_SetPort_1_001E82A0(0);
             UiAnim_SetTarget_1_0017F470(0.0f, 0, 1);
         } else {
@@ -454,7 +440,7 @@ void TitleMenu_Select_1_001A40A0(P_TitleMenu_Update_1_001A4010 *p) {
             switch (cur) {
             case 0:
                 if (UiAnim_SetTarget_1_0017F470(-3.0f, 0, 1)) {
-                    gTitleBss_004A43AC__as_TitleMenu_Update_1_001A4010_[0].b1 = 1;
+                    ((F *)gTitleBss_004A43AC)[0].b1 = 1;
                     Snd_PlaySe_3_00131600(0x69, p->xE);
                     D_004A43A2[0] = 7;
                     gTitleBss_004A4394[0] = 2;
@@ -520,7 +506,7 @@ void TitleMenu_Open_1_001A4420(s32 *arg0) {
         } else {
             gTitleBss_004A43A0[0] = 0x7F;
         }
-        gTitleBss_004A43AC__as_TitleMenu_Open_1_001A4420[0].v = 0;
+        ((BF3 *)gTitleBss_004A43AC)[0].v = 0;
         q = gTitleData_001F3360;
         a.p = (s32)&gTitleSdata_00201DA0; a.n = 2; a.fn = TitleMenu_GetLabel_2_001A4050; a.f = -3.0f; a.a = 0; a.b = 0; a.cb = 0;
         UiAnim_SetColor_0_0017F890(0, &q, &a);
@@ -717,8 +703,6 @@ s32 gTitleSbss_00202270;
 
 /* .data */
 #pragma explicit_zero_data on
-#undef gStrNewGame_001F3380
-#undef gStrLoadGame_001F3390
 Vec gTitleData_001F3310 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f, 0.0f, 639.0f, 447.0f };
 u8 gTitleData_001F3320[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 Q2 gTitleData_001F3360 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };

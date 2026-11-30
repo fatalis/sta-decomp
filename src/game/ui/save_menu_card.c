@@ -33,12 +33,6 @@ void Save_BuildOptions_1_001AB0A0(void *);
 void memset(void *, s32, s32);
 
 /* SaveMenu_Load_0_0018DA20 */
-#define SaveMenu_UpdateCardFlags_1_0018E120 SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_Load_0_0018DA20
-void SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_Load_0_0018DA20(s32, void *);
-#define SaveMenu_Retry_0_0018E0B0 SaveMenu_Retry_0_0018E0B0__as_SaveMenu_Load_0_0018DA20
-void SaveMenu_Retry_0_0018E0B0__as_SaveMenu_Load_0_0018DA20();
-#define SaveMenu_CheckCard_0_0018DFB0 SaveMenu_CheckCard_0_0018DFB0__as_SaveMenu_Load_0_0018DA20
-void SaveMenu_CheckCard_0_0018DFB0__as_SaveMenu_Load_0_0018DA20();
 static inline s32 start_SaveMenu_Load_0_0018DA20(Obj *o, s32 r) {
     if (r == 1) {
         MenuProc_Set_1_0018B150(gSaveMenuBss_004A1020, 0x79, 2, SaveMenu_Retry_0_0018E0B0, 0, 1.0f);
@@ -143,15 +137,8 @@ void SaveMenu_Load_0_0018DA20(Obj *o) {
         break;
     }
 }
-#undef SaveMenu_UpdateCardFlags_1_0018E120
-#undef SaveMenu_Retry_0_0018E0B0
-#undef SaveMenu_CheckCard_0_0018DFB0
 
 /* SaveMenu_CheckCard_0_0018DFB0 */
-#define SaveMenu_UpdateCardFlags_1_0018E120 SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_CheckCard_0_0018DFB0
-void SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_CheckCard_0_0018DFB0(s32, void *);
-#define SaveMenu_Retry_0_0018E0B0 SaveMenu_Retry_0_0018E0B0__as_SaveMenu_CheckCard_0_0018DFB0
-void SaveMenu_Retry_0_0018E0B0__as_SaveMenu_CheckCard_0_0018DFB0();
 static inline s32 start_SaveMenu_CheckCard_0_0018DFB0(Obj *o, s32 r) {
     if (r == 1) {
         MenuProc_Set_1_0018B150(gSaveMenuBss_004A1020, 0x79, 2, SaveMenu_Retry_0_0018E0B0, 0, 1.0f);
@@ -177,22 +164,17 @@ void SaveMenu_CheckCard_0_0018DFB0(Obj *o) {
         o->xA = 2;
     }
 }
-#undef SaveMenu_UpdateCardFlags_1_0018E120
-#undef SaveMenu_Retry_0_0018E0B0
 
 /* SaveMenu_Retry_0_0018E0B0 */
-#define SaveMenu_UpdateCardFlags_1_0018E120 SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_Retry_0_0018E0B0
-int SaveMenu_UpdateCardFlags_1_0018E120__as_SaveMenu_Retry_0_0018E0B0();
 
 void SaveMenu_Retry_0_0018E0B0(void *arg0) {
-    SaveMenu_UpdateCardFlags_1_0018E120(NULL, (s32) gOptionBss_004A1068);
-    SaveMenu_UpdateCardFlags_1_0018E120((u8 *)1, (s32) gOptionBss_004A106C);
+    SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
+    SaveMenu_UpdateCardFlags_1_0018E120(1, gOptionBss_004A106C);
     if (M2C_FIELD(arg0, s32 *, 4) & 0x2000) {
         M2C_FIELD(arg0, s8 *, 0xA) = 2;
         Snd_PlaySe_3_00131600(0x67, (s32) M2C_FIELD(arg0, u8 *, 0xE));
     }
 }
-#undef SaveMenu_UpdateCardFlags_1_0018E120
 
 /* SaveMenu_UpdateCardFlags_1_0018E120 */
 void SaveMenu_UpdateCardFlags_1_0018E120(s32 a0, Flags8 *f) {

@@ -23,18 +23,15 @@ u64 Player_GetFlag521b5_1_00145620(void) {
 }
 
 /* Player_GetRightVector_1_00145640 */
-#define gPlayerSbss_002022E4 gPlayerSbss_002022E4__as_Player_GetRightVector_1_00145640
-extern S_Player_GetRightVector_1_00145640 *gPlayerSbss_002022E4__as_Player_GetRightVector_1_00145640;
 
 void Player_GetRightVector_1_00145640(f32 *v)
 {
-    f32 a = gPlayerSbss_002022E4->b->yaw;
+    f32 a = ((S_Player_GetRightVector_1_00145640 *)gPlayerSbss_002022E4)->b->yaw;
     a += 1.5707964f;
     v[0] = -sinf(a);
     v[1] = 0.0f;
     v[2] = -cosf(a);
 }
-#undef gPlayerSbss_002022E4
 
 /* Player_GetForwardVector_2_001456B0 */
 /* Warning: Gap in callee-saved word stack region.
@@ -54,14 +51,11 @@ s32 Player_GetRotationPtr_1_00145710(void) {
 }
 
 /* Player_CopyRotation_1_00145720 */
-#define gPlayerSbss_002022E4 gPlayerSbss_002022E4__as_Player_CopyRotation_1_00145720
-extern S_Player_CopyRotation_1_00145720 *gPlayerSbss_002022E4__as_Player_CopyRotation_1_00145720;
 
 void Player_CopyRotation_1_00145720(f32 *v)
 {
-    sceVu0CopyVector(v, (f32 *)(gPlayerSbss_002022E4->p + 0x20));
+    sceVu0CopyVector(v, (f32 *)(((S_Player_CopyRotation_1_00145720 *)gPlayerSbss_002022E4)->p + 0x20));
 }
-#undef gPlayerSbss_002022E4
 
 /* Player_GetPosition_1_00145730 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -83,11 +77,8 @@ s32 Player_GetBody_1_00145770(void) {
 }
 
 /* Player_CopyVec_0_00145780 */
-#define gPlayerSbss_002022E4 gPlayerSbss_002022E4__as_Player_CopyVec_0_00145780
-extern S_Player_CopyVec_0_00145780 *gPlayerSbss_002022E4__as_Player_CopyVec_0_00145780;
 
 void Player_CopyVec_0_00145780(f32 *v)
 {
-    sceVu0CopyVector(v, gPlayerSbss_002022E4->v);
+    sceVu0CopyVector(v, ((S_Player_CopyVec_0_00145780 *)gPlayerSbss_002022E4)->v);
 }
-#undef gPlayerSbss_002022E4

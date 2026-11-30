@@ -1,10 +1,8 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gMenuBss_00317230 gMenuBss_00317230__as_input_update
 #include "game/input_port.h"
 
 void *memset(void *, s32, u32);
 /* Call the out-of-line abs implementation used by the retail code. */
-s32 abs__as_Input_Update_2_0015F540(s32);
+s32 func_00120570(s32);
 s32 Pad_GetButtons_1_001D7AF0(s32, s32);
 s32 Pad_GetConnected_1_001D7E90(s32, s32);
 s32 Pad_RequestAnalog_3_001D7DE8(s32, s32, s32);
@@ -30,7 +28,7 @@ static inline f32 normalizeAxis(u8 raw) {
     s16 sample = (s16)raw - 127;
     s16 adjustment;
 
-    if (abs__as_Input_Update_2_0015F540(sample) < 30) {
+    if (func_00120570(sample) < 30) {
         return 0.0f;
     }
     if (sample > 128) {
@@ -135,16 +133,4 @@ void Input_Update_2_0015F540(s32 port) {
 }
 
 /* .bss */
-#undef gMenuBss_00317230
-u8 gPlayerBss_00317274[0x6c] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_00317270[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_0031726C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gPlayerBss_00317254[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_00317250[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_0031724C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_00317248[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_00317244[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_00317240[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_0031723C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMapCommandBss_00317238[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u16 gMenuBss_00317230[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+InputPort gMenuBss_00317230[2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

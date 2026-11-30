@@ -8,14 +8,12 @@ typedef struct { u8 b0 : 3; u8 b3 : 3; u8 b6 : 2; } G;
 typedef struct { s32 x0; s32 h; u8 p8[0x10]; s32 x18; char name[0x100]; } E_ImageLoader_Request_1_001E1570;
 typedef struct { s32 x0; s32 h; char p8[0x114]; } E_ImageLoader_Init_0_001E1770;
 typedef struct Ch { s32 x0; s32 x4; u32 type : 8; u32 off : 24; u16 xC; u16 xE; } Ch;
-extern E gMapSeStreamBss_004BB110__as_map_se_stream[16];
+extern E gMapSeStreamBss_004BB110[16];
 extern S gMapSeStreamBss_004BB050[];
 extern P *gMapSeStreamSbss_002023B0;
 extern s32 gMapSeStreamSdata_00201E54;
 extern G D_00222A54[];
 extern s32 gLoadBuf_00270F40[];
-extern E_ImageLoader_Init_0_001E1770 gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770[16];
-extern char gMapSeStreamBss_004BB050__as_ImageLoader_Init_0_001E1770[];
 extern const s8 gMapSeStreamRodata_001FE890[];
 void MapSe_StreamUpdate_0_001E1250(void);
 S* ImageLoader_Request_1_001E1570(const char *name, s32 idx);
@@ -48,14 +46,14 @@ void MapSe_StreamUpdate_0_001E1250(void) {
     if (gMapSeStreamSbss_002023B0 != NULL && (!gMapSeStreamSbss_002023B0->b1 || gMapSeStreamSbss_002023B0->x14 == 0)) {
         if (gMapSeStreamSdata_00201E54 == -1) {
             for (i = 0; i < 16; i++) {
-                if (gMapSeStreamBss_004BB110__as_map_se_stream[i].x0 == 0 && gMapSeStreamBss_004BB110__as_map_se_stream[i].x18 != 0) {
+                if (gMapSeStreamBss_004BB110[i].x0 == 0 && gMapSeStreamBss_004BB110[i].x18 != 0) {
                     gMapSeStreamSdata_00201E54 = i;
                     return;
                 }
             }
             return;
         }
-        e = &gMapSeStreamBss_004BB110__as_map_se_stream[gMapSeStreamSdata_00201E54];
+        e = &gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54];
         s = &gMapSeStreamBss_004BB050[gMapSeStreamSdata_00201E54];
         if (e->x10 == NULL) {
             if (&e->x8 != NULL) {
@@ -83,15 +81,15 @@ void MapSe_StreamUpdate_0_001E1250(void) {
         case 3:
         case 6:
             if (e->x0 == 0) {
-                s->x0 = (s32)gMapSeStreamBss_004BB110__as_map_se_stream[gMapSeStreamSdata_00201E54].x10;
+                s->x0 = (s32)gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54].x10;
                 s->b1 = 0;
                 s->b0 = 1;
                 i = gMapSeStreamSdata_00201E54;
-                if (gMapSeStreamBss_004BB110__as_map_se_stream[i].h) {
-                    Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110__as_map_se_stream[i].h);
-                    gMapSeStreamBss_004BB110__as_map_se_stream[i].h = 0;
+                if (gMapSeStreamBss_004BB110[i].h) {
+                    Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110[i].h);
+                    gMapSeStreamBss_004BB110[i].h = 0;
                 }
-                memset(&gMapSeStreamBss_004BB110__as_map_se_stream[i], 0, 0x11C);
+                memset(&gMapSeStreamBss_004BB110[i], 0, 0x11C);
                 e->x0 = 1;
                 e->x18 = 0;
                 gMapSeStreamSdata_00201E54 = -1;
@@ -107,10 +105,6 @@ void MapSe_StreamUpdate_0_001E1250(void) {
 }
 
 /* ImageLoader_Request_1_001E1570 */
-#define gMapSeStreamBss_004BB110 gMapSeStreamBss_004BB110__as_ImageLoader_Request_1_001E1570
-extern E_ImageLoader_Request_1_001E1570 gMapSeStreamBss_004BB110__as_ImageLoader_Request_1_001E1570[16];
-#define gMapSeStreamSbss_002023B0 gMapSeStreamSbss_002023B0__as_ImageLoader_Request_1_001E1570
-extern s32 gMapSeStreamSbss_002023B0__as_ImageLoader_Request_1_001E1570;
 
 /* ImageLoader_Request_1_001E1570 */
 S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
@@ -120,7 +114,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
     s = &gMapSeStreamBss_004BB050[idx];
     if (s->x0) {
         if (s->x0 && s->b0) {
-            Pool_Free_2_00128580(gMapSeStreamSbss_002023B0, s->x0);
+            Pool_Free_2_00128580((*(s32 *)&gMapSeStreamSbss_002023B0), s->x0);
             s->x0 = 0;
             s->b0 = 0;
             s->b1 = 0;
@@ -128,7 +122,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
             s->b3 = 1;
         }
         if (s->x0) {
-            Pool_Free_2_00128580(gMapSeStreamSbss_002023B0, s->x0);
+            Pool_Free_2_00128580((*(s32 *)&gMapSeStreamSbss_002023B0), s->x0);
         }
         if (gMapSeStreamBss_004BB110[idx].h) {
             Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110[idx].h);
@@ -146,7 +140,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
 
 /* ImageLoader_SetFlag_0_001E1760 */
 void ImageLoader_SetFlag_0_001E1760(s32 arg0) {
-    gMapSeStreamSbss_002023B0 = arg0;
+    (*(s32 *)&gMapSeStreamSbss_002023B0) = arg0;
 }
 
 /* ImageLoader_Init_0_001E1770 */
@@ -155,10 +149,10 @@ void ImageLoader_Init_0_001E1770(void)
 {
     s32 i;
     E_ImageLoader_Init_0_001E1770 *e;
-    memset(gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770, 0, 0x11C0);
-    memset(gMapSeStreamBss_004BB050__as_ImageLoader_Init_0_001E1770, 0, 0xC0);
+    memset((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110, 0, 0x11C0);
+    memset(gMapSeStreamBss_004BB050, 0, 0xC0);
     Task_Register_0_0014DB10(MapSe_StreamUpdate_0_001E1250);
-    e = gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770;
+    e = ((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110);
     for (i = 0; i < 16; i++, e++) {
         if (e->h) {
             Task_RunWrap_0_0014DAB0(e->h);
@@ -167,8 +161,6 @@ void ImageLoader_Init_0_001E1770(void)
         memset(e, 0, 0x11C);
     }
 }
-#undef gMapSeStreamBss_004BB110
-#undef gMapSeStreamSbss_002023B0
 
 /* MapSe_BindBank_0_001E1810 */
 void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
@@ -217,6 +209,5 @@ const u8 gMapSeStreamRodata_001FE893[0xd] __attribute__((section(".rodata"))) __
 const char gMapSeStreamRodata_001FE8A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "se/m%3.03ds.mse\000";
 
 /* .bss */
-u8 gMapSeStreamBss_004BB120[0x11b0] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gMapSeStreamBss_004BB110[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+E gMapSeStreamBss_004BB110[16] __attribute__((section(".bss"))) __attribute__((aligned(16)));
 S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)] __attribute__((section(".bss"))) __attribute__((aligned(16)));

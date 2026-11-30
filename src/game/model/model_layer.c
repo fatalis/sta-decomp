@@ -31,7 +31,7 @@ extern s32 gModelLayerSbss_00201FF4;
 void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base, s32 n);
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F f, s32 a2);
 s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b);
-s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, P_Mdl_SetLayerForBounds_0_0016B500 a1, s32 a2);
+s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, F a1, s32 a2);
 void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, H_Mdl_DecodeVerts_0_0016B600 *h, u16 *idx, void *tbl);
 void Mdl_DecodeVertsScaled_0_0016B730(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f32 scale);
 void Mdl_DrawLitWrap_0_0016B960(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -48,12 +48,6 @@ s8* TextColour_Get_1_0015D580(s32);
 Q* GsPkt_Alloc_3_00154A80(s32);
 
 /* Mdl_FlushLayer_0_0016B280 */
-#define GsPkt_CloseChain_1_001549D0 GsPkt_CloseChain_1_001549D0__as_Mdl_FlushLayer_0_0016B280
-int GsPkt_CloseChain_1_001549D0__as_Mdl_FlushLayer_0_0016B280();
-#define GsPkt_EndLayer_1_00155900 GsPkt_EndLayer_1_00155900__as_Mdl_FlushLayer_0_0016B280
-int GsPkt_EndLayer_1_00155900__as_Mdl_FlushLayer_0_0016B280();
-#define GsPkt_SetLayerTop_0_001548F0 GsPkt_SetLayerTop_0_001548F0__as_Mdl_FlushLayer_0_0016B280
-int GsPkt_SetLayerTop_0_001548F0__as_Mdl_FlushLayer_0_0016B280();
 
 void Mdl_FlushLayer_0_0016B280(void) {
     if (gModelLayerSbss_00201FF8 != 0) {
@@ -65,9 +59,6 @@ void Mdl_FlushLayer_0_0016B280(void) {
     gModelLayerSbss_00201FFC = 0;
     gModelLayerSbss_00202000 = 0;
 }
-#undef GsPkt_CloseChain_1_001549D0
-#undef GsPkt_EndLayer_1_00155900
-#undef GsPkt_SetLayerTop_0_001548F0
 
 /* Mdl_SetLayerTex_0_0016B2D0 */
 void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base, s32 n) {
@@ -84,10 +75,6 @@ void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base,
 }
 
 /* Mdl_SetLayerForMesh_0_0016B360 */
-#define sceVu0AddVector sceVu0AddVector__as_Mdl_SetLayerForMesh_0_0016B360
-void sceVu0AddVector__as_Mdl_SetLayerForMesh_0_0016B360(Vec *, M *, s8 *);
-#define Mdl_SetLayerForBounds_0_0016B500 Mdl_SetLayerForBounds_0_0016B500__as_Mdl_SetLayerForMesh_0_0016B360
-s32 Mdl_SetLayerForBounds_0_0016B500__as_Mdl_SetLayerForMesh_0_0016B360(Vec *, F, s32);
 
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F f, s32 a2) {
     Vec v;
@@ -124,18 +111,14 @@ s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F f, s32
     gModelLayerSbss_00202004 = 0;
     return ret;
 }
-#undef sceVu0AddVector
-#undef Mdl_SetLayerForBounds_0_0016B500
 
 /* Mdl_SetLayerSimple_0_0016B480 */
-#define GsPkt_CloseChain_1_001549D0 GsPkt_CloseChain_1_001549D0__as_Mdl_SetLayerSimple_0_0016B480
-void GsPkt_CloseChain_1_001549D0__as_Mdl_SetLayerSimple_0_0016B480(s32);
 s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b) {
     s32 t = p.lo + b;
     s32 r = 0;
     if (gModelLayerSbss_00201FFC != t || gModelLayerSbss_00202004 != 0 || gModelLayerSbss_00202000 != 0) {
         gModelLayerSbss_00201FFC = t;
-        GsPkt_CloseChain_1_001549D0(t);
+        GsPkt_CloseChain_1_001549D0();
         GsPkt_EndLayer_1_00155900();
         GsPkt_SetLayerTop_0_001548F0(gModelLayerSbss_00201FFC);
         r = 1;
@@ -145,15 +128,14 @@ s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b) {
     gModelLayerSbss_00202004 = 0;
     return r;
 }
-#undef GsPkt_CloseChain_1_001549D0
 
 /* Mdl_SetLayerForBounds_0_0016B500 */
-s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, P_Mdl_SetLayerForBounds_0_0016B500 a1, s32 a2) {
+s32 Mdl_SetLayerForBounds_0_0016B500(void *a0, F a1, s32 a2) {
     f32 *w;
     s32 n;
     s32 k;
     Vec v;
-    n = a1.lo + a2;
+    n = a1.f.lo + a2;
     sceVu0CopyVector(&v, a0);
     w = &v.w;
     *w = 1.0f;
@@ -210,8 +192,6 @@ void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, H_Mdl_DecodeVerts_0_00
 }
 
 /* Mdl_DecodeVertsScaled_0_0016B730 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Mdl_DecodeVertsScaled_0_0016B730
-void sceVu0CopyVector__as_Mdl_DecodeVertsScaled_0_0016B730(Vec *, Vec *);
 
 void Mdl_DecodeVertsScaled_0_0016B730(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f32 scale) {
     u32 i;
@@ -263,19 +243,13 @@ void Mdl_DecodeVertsScaled_0_0016B730(Vec *out, s32 mode, u16 *hdr, u16 *idx, vo
         bits = m >> 2;
     }
 }
-#undef sceVu0CopyVector
 
 /* Mdl_DrawLitWrap_0_0016B960 */
-#define Mdl_DrawLit_0_0016B970 Mdl_DrawLit_0_0016B970__as_Mdl_DrawLitWrap_0_0016B960
-int Mdl_DrawLit_0_0016B970__as_Mdl_DrawLitWrap_0_0016B960();
 void Mdl_DrawLitWrap_0_0016B960(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    Mdl_DrawLit_0_0016B970((void *) arg0, (void *) arg1, arg2, arg3, arg4, arg5, 1);
+    Mdl_DrawLit_0_0016B970(((void *) arg0), ((void *) arg1), (void *)arg2, (void *)arg3, arg4, arg5, 1);
 }
-#undef Mdl_DrawLit_0_0016B970
 
 /* Mdl_DrawLit_0_0016B970 */
-#define sceVu0AddVector sceVu0AddVector__as_Mdl_DrawLit_0_0016B970
-void sceVu0AddVector__as_Mdl_DrawLit_0_0016B970(Vec *, Vec *, Vec *);
 
 void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
     s32 buf[12];
@@ -375,7 +349,6 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
         gModelLayerSbss_00201FF0 = tag2.w[1] + 0x10;
     }
 }
-#undef sceVu0AddVector
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

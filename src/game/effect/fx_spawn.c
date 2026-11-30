@@ -169,8 +169,6 @@ void Fx_EvalCurveVec_1_001631E0(s8 *, f32, u8 *, Fr *, Fr *, f32, s32);
 void Fx_EvalCurve_1_00163700(s8 *, f32, u8 *, Fr *, Fr *, f32, s32);
 
 /* Fx_SpawnParticle_1_00161060 */
-#define Fx_EvalTrack_1_00162490 Fx_EvalTrack_1_00162490__as_Fx_SpawnParticle_1_00161060
-void Fx_EvalTrack_1_00162490__as_Fx_SpawnParticle_1_00161060(P80 *, F *, f32);
 static inline f32 u2f(u32 x) { return x; }
 static inline f32 radA(f32 x) { return x ? 0.01745f * x : 0.0f; }
 static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745f * x; return r; } return r; }
@@ -436,7 +434,6 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, O *par, M *m, A_Fx_SpawnParticl
     }
     return 1;
 }
-#undef Fx_EvalTrack_1_00162490
 
 /* Fx_EvalTrack_1_00162490 */
 void Fx_EvalTrack_1_00162490(s8 *dst, A_Fx_EvalTrack_1_00162490 *a, f32 t) {

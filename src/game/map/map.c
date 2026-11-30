@@ -33,18 +33,10 @@ extern f32 gMapBss_004B4B94[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B4B98[0x6] __attribute__((aligned(8)));
 extern s32 D_004B4B9C[];
-extern s32 gMapBss_004B4B90__as_Map_StreamStart_0_001B0450[];
-extern struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660;
-extern s32 gMapBss_004B4B90__as_Map_StreamInit_0_001B07B0[];
-extern s32 gMapBss_004B4B94__as_Map_StreamInit_0_001B07B0[];
-extern s32 D_004B4B98__as_Map_StreamInit_0_001B07B0[];
+typedef struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } View_Map_StreamGetResult_1_001B0660;
 extern O_MapObj_DropItem_0_001B0880 **gMapSbss_00201E80[2];
-extern O_MapObj_SpawnItem_0_001B0990 *gMapSbss_00201E80__as_MapObj_SpawnItem_0_001B0990[2];
 extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E88;
 extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E8C;
-extern O_Map_GetLightIndex_0_001B0BC0 **gMapSbss_00201E88__as_Map_GetLightIndex_0_001B0BC0;
-extern O_Map_GetLightIndex_0_001B0BC0 **gMapSbss_00201E8C__as_Map_GetLightIndex_0_001B0BC0;
-extern s32 gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0;
 void Map_StreamUpdate_0_001B0020(void);
 s32 Map_StreamGetResult_1_001B0660(Out *o);
 void Map_RequestArea_1_001B06E0(s32 arg0, f32 *arg1, s32 arg2);
@@ -73,9 +65,6 @@ void sceVu0CopyVector(f32 *v0, f32 *v1);
 void Map_FreeArea_1_001B5640(s32);
 void Task_Register_0_0014DB10(void (*)());
 void memset(s32 *, s32, s32);
-void Map_SetOrigin_1_001B4BD0__as_Map_StreamUpdate_0_001B0020(s32, f32 *);
-s32 Task_AddWrap_0_0014DAD0__as_Map_StreamFlush_1_001B03E0();
-void Map_SetOrigin_1_001B4BD0__as_Map_StreamStart_0_001B0450(s32, s32 *);
 void ItemObj_DropToGround_0_001AE0E0(O_MapObj_DropItem_0_001B0880 **, s32, O_MapObj_DropItem_0_001B0880 *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
 void ItemObj_Drop_0_001AE900(O_MapObj_SpawnItem_0_001B0990 *, s16, s32, s32, s32, s32);
@@ -156,7 +145,7 @@ void Map_StreamUpdate_0_001B0020(void) {
                 }
                 D_004B4BBE[0] = 0;
                 Map_LoadTextures_0_001B6FC0(gMapBss_004B4BC4[0]);
-                Map_SetOrigin_1_001B4BD0__as_Map_StreamUpdate_0_001B0020(*(s32 *)gMapBss_004B4BC4[0], gMapBss_004B4B90);
+                Map_SetOrigin_1_001B4BD0(*(s32 *)gMapBss_004B4BC4[0], gMapBss_004B4B90);
                 gMapBss_004B4BBC[0] = 1;
             }
             break;
@@ -173,7 +162,7 @@ void Map_StreamUpdate_0_001B0020(void) {
 
 void Map_StreamFlush_1_001B03E0(void) {
     if ((*gMapBss_004B4BC0) != 0) {
-        Task_AddWrap_0_0014DAD0__as_Map_StreamFlush_1_001B03E0((*gMapBss_004B4BC0));
+        Task_AddWrap_0_0014DAD0((*gMapBss_004B4BC0));
         (*gMapBss_004B4BC0) = 0;
     }
     (*gMapBss_004B4BB8) = 0;
@@ -225,7 +214,7 @@ void Map_StreamStart_0_001B0450(void) {
                 }
             }
             Map_LoadTextures_0_001B6FC0(gMapBss_004B4BC4[0]);
-            Map_SetOrigin_1_001B4BD0__as_Map_StreamStart_0_001B0450(*(s32 *)gMapBss_004B4BC4[0], gMapBss_004B4B90__as_Map_StreamStart_0_001B0450);
+            Map_SetOrigin_1_001B4BD0(*(s32 *)gMapBss_004B4BC4[0], gMapBss_004B4B90);
         }
         p = *(s8 **)gMapBss_004B4BC4[0];
         Map_OnAreaLoadedWrap_1_001B6FB0(gMapBss_004B4BC4[0]);
@@ -239,13 +228,13 @@ void Map_StreamStart_0_001B0450(void) {
 s32 Map_StreamGetResult_1_001B0660(Out *o)
 {
     s32 r = 0;
-    if (gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660.h)
-        r = Task_KillWrap_0_0014DAF0(gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660.h);
+    if (((View_Map_StreamGetResult_1_001B0660 *)gMapBss_004B4B90)->h)
+        r = Task_KillWrap_0_0014DAF0(((View_Map_StreamGetResult_1_001B0660 *)gMapBss_004B4B90)->h);
     if (o) {
-        sceVu0CopyVector(o->v, gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660.v);
-        o->x10 = gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660.x24;
+        sceVu0CopyVector(o->v, ((View_Map_StreamGetResult_1_001B0660 *)gMapBss_004B4B90)->v);
+        o->x10 = ((View_Map_StreamGetResult_1_001B0660 *)gMapBss_004B4B90)->x24;
         o->b14 = r;
-        o->x18 = gMapBss_004B4B90__as_Map_StreamGetResult_1_001B0660.x34;
+        o->x18 = ((View_Map_StreamGetResult_1_001B0660 *)gMapBss_004B4B90)->x34;
     }
     return r;
 }
@@ -279,12 +268,12 @@ void Map_StreamInit_0_001B07B0(void) {
     (*gMapBss_004B4BBC) = 0;
     (*gMapBss_004B4BC4) = 0;
     (*D_004B4BBE) = 0;
-    (*gMapBss_004B4B90__as_Map_StreamInit_0_001B07B0) = 0;
-    (*gMapBss_004B4B94__as_Map_StreamInit_0_001B07B0) = 0;
-    (*D_004B4B98__as_Map_StreamInit_0_001B07B0) = 0;
+    (*gMapBss_004B4B90) = 0;
+    (*gMapBss_004B4B94) = 0;
+    (*D_004B4B98) = 0;
     (*D_004B4B9C) = 0;
     Task_Register_0_0014DB10(Map_StreamUpdate_0_001B0020);
-    memset(gMapBss_004B4B90__as_Map_StreamInit_0_001B07B0, 0, 0x40);
+    memset(gMapBss_004B4B90, 0, 0x40);
     (*gMapBss_004B4BB4) = -1;
     (*gMapBss_004B4BB0) = -1;
 }
@@ -323,9 +312,9 @@ void MapObj_SpawnItem_0_001B0990(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id,
     O_MapObj_SpawnItem_0_001B0990 *o;
     O_MapObj_SpawnItem_0_001B0990 *p;
     o = 0;
-    p = gMapSbss_00201E80__as_MapObj_SpawnItem_0_001B0990[2];
+    p = gMapSbss_00201E80[2];
     if (p && p->p && *p->p == id) o = p;
-    p = gMapSbss_00201E80__as_MapObj_SpawnItem_0_001B0990[3];
+    p = gMapSbss_00201E80[3];
     if (p && p->p && *p->p == id) o = p;
     if (o && (u32)a0 < 0x400 && id < 200 && Inventory_CountItem_0_001CC0C0(a0, 1)) {
         ItemObj_Drop_0_001AE900(o, a0, a1, a2, t2, 0);
@@ -352,11 +341,11 @@ void MapObj_SendEvent_1_001B0A80(void *arg0, s32 arg1) {
 
 /* Map_FindLoaded_0_001B0AE0 */
 s32 *Map_FindLoaded_0_001B0AE0(s32 arg0) {
-    if ((M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 8) != NULL) && (*M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 8) == arg0)) {
-        return M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 8);
+    if ((M2C_FIELD(&gMapSbss_00201E80, s32 **, 8) != NULL) && (*M2C_FIELD(&gMapSbss_00201E80, s32 **, 8) == arg0)) {
+        return M2C_FIELD(&gMapSbss_00201E80, s32 **, 8);
     }
-    if ((M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 0xC) != NULL) && (*M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 0xC) == arg0)) {
-        return M2C_FIELD(&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0, s32 **, 0xC);
+    if ((M2C_FIELD(&gMapSbss_00201E80, s32 **, 0xC) != NULL) && (*M2C_FIELD(&gMapSbss_00201E80, s32 **, 0xC) == arg0)) {
+        return M2C_FIELD(&gMapSbss_00201E80, s32 **, 0xC);
     }
     return NULL;
 }
@@ -373,14 +362,14 @@ void Map_SetVar_0_001B0B30(s32 arg0, s16 arg1) {
 static inline s32 act(O_Map_GetLightIndex_0_001B0BC0 **p) { return p ? (((O2 *)*p)->b0 != 0) : 0; }
 s16 Map_GetLightIndex_0_001B0BC0(s32 id, s32 base) {
     s32 r = -1;
-    if (act(gMapSbss_00201E88__as_Map_GetLightIndex_0_001B0BC0) && (*gMapSbss_00201E88__as_Map_GetLightIndex_0_001B0BC0)->id == id) r = 0;
-    if (act(gMapSbss_00201E8C__as_Map_GetLightIndex_0_001B0BC0) && (*gMapSbss_00201E8C__as_Map_GetLightIndex_0_001B0BC0)->id == id) r = 1;
+    if (act(((O_Map_GetLightIndex_0_001B0BC0 **)gMapSbss_00201E88)) && (*((O_Map_GetLightIndex_0_001B0BC0 **)gMapSbss_00201E88))->id == id) r = 0;
+    if (act(((O_Map_GetLightIndex_0_001B0BC0 **)gMapSbss_00201E8C)) && (*((O_Map_GetLightIndex_0_001B0BC0 **)gMapSbss_00201E8C))->id == id) r = 1;
     if (r == -1) return r;
     return base + r * 64;
 }
 
 /* Map_GetGlowIndex_0_001B0C70 */
-#define TB ((O_Map_GetGlowIndex_0_001B0C70 ***)&gMapSbss_00201E80__as_Map_FindLoaded_0_001B0AE0)
+#define TB ((O_Map_GetGlowIndex_0_001B0C70 ***)&gMapSbss_00201E80)
 static inline O_Map_GetGlowIndex_0_001B0C70 *get(s32 arg0) {
     s32 var_v1;
     s32 var_v1_2;
@@ -431,8 +420,6 @@ u16 Map_GetGlowIndex_0_001B0C70(s32 arg0, s32 arg1) {
 #undef TB
 
 /* MapObj_SpawnSfx_0_001B0D60 */
-#define gMapSbss_00201E80 gMapSbss_00201E80__as_MapObj_SpawnSfx_0_001B0D60
-extern M2C_UNK gMapSbss_00201E80__as_MapObj_SpawnSfx_0_001B0D60;
 
 void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     f32 mtx[16];
@@ -482,7 +469,6 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
         Sfx_SetTransform_1_001677C0(h, mtx);
     }
 }
-#undef gMapSbss_00201E80
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

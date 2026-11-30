@@ -26,7 +26,7 @@ s32 Inventory_CanCarry_0_001CBE40(s16 i);
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v);
 u8 Inventory_GetFlag_0_001CC060(s16 i);
 s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1);
-A_Inventory_Consume_0_001CBA80* Item_GetTable_1_001AFC90(void);
+void *Item_GetTable_1_001AFC90(void);
 B_Inventory_Consume_0_001CBA80* PlayerData_Get_2_001C9BA0(void);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Save_SetItemBit_1_001A9B90(s32);
@@ -35,14 +35,11 @@ s32 Inventory_GetSlotCount_0_001AA6D0(s16);
 s32 Inventory_GetSlotFlag_0_001AA6B0(s16);
 
 /* Inventory_RemoveOne_1_001CBA60 */
-#define Inventory_ChangeCount_1_001CBED0 Inventory_ChangeCount_1_001CBED0__as_Inventory_RemoveOne_1_001CBA60
-void Inventory_ChangeCount_1_001CBED0__as_Inventory_RemoveOne_1_001CBA60(s32 a, s32 b, s64 c);
 
 void Inventory_RemoveOne_1_001CBA60(s16 x)
 {
     Inventory_ChangeCount_1_001CBED0(1, x, 0);
 }
-#undef Inventory_ChangeCount_1_001CBED0
 
 /* Inventory_Consume_0_001CBA80 */
 static inline s32 getVal(s16 idx) {
@@ -70,14 +67,10 @@ void Inventory_Consume_0_001CBA80(s16 idx, u8 n) {
 }
 
 /* Inventory_HasItem_0_001CBC20 */
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Inventory_HasItem_0_001CBC20
-E_Inventory_HasItem_0_001CBC20 *Item_GetTable_1_001AFC90__as_Inventory_HasItem_0_001CBC20(s16 i);
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_HasItem_0_001CBC20
-T_Inventory_HasItem_0_001CBC20 *PlayerData_Get_2_001C9BA0__as_Inventory_HasItem_0_001CBC20(void);
 
 s32 Inventory_HasItem_0_001CBC20(s16 i)
 {
-    E_Inventory_HasItem_0_001CBC20 *e = Item_GetTable_1_001AFC90(i);
+    E_Inventory_HasItem_0_001CBC20 *e = Item_GetTable_1_001AFC90();
     T_Inventory_HasItem_0_001CBC20 *t = PlayerData_Get_2_001C9BA0();
     if (i < 0 || i >= 0x400)
         return 0;
@@ -85,15 +78,9 @@ s32 Inventory_HasItem_0_001CBC20(s16 i)
         return t->f[i].b3 + t->f[i].b2 * e[i].b2a;
     return 0;
 }
-#undef Item_GetTable_1_001AFC90
-#undef PlayerData_Get_2_001C9BA0
 
 /* Inventory_Give_0_001CBCD0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_Give_0_001CBCD0
-V *PlayerData_Get_2_001C9BA0__as_Inventory_Give_0_001CBCD0(void);
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Inventory_Give_0_001CBCD0
-E_Inventory_Give_0_001CBCD0 *Item_GetTable_1_001AFC90__as_Inventory_Give_0_001CBCD0(void);
 static inline s32 cls(s32 x) {
     switch (x) {
     case 7: case 8: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18:
@@ -131,14 +118,8 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
         p->a = t[idx].x3F;
     }
 }
-#undef PlayerData_Get_2_001C9BA0
-#undef Item_GetTable_1_001AFC90
 
 /* Inventory_CanCarry_0_001CBE40 */
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Inventory_CanCarry_0_001CBE40
-A_Inventory_CanCarry_0_001CBE40 *Item_GetTable_1_001AFC90__as_Inventory_CanCarry_0_001CBE40(void);
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_CanCarry_0_001CBE40
-B_Inventory_CanCarry_0_001CBE40 *PlayerData_Get_2_001C9BA0__as_Inventory_CanCarry_0_001CBE40(void);
 static inline s32 get(s16 i) {
     B_Inventory_CanCarry_0_001CBE40 *b = PlayerData_Get_2_001C9BA0();
     s32 t;
@@ -151,14 +132,8 @@ s32 Inventory_CanCarry_0_001CBE40(s16 i) {
     if (i < 0 || i >= 0x400) return 0;
     return get(i);
 }
-#undef Item_GetTable_1_001AFC90
-#undef PlayerData_Get_2_001C9BA0
 
 /* Inventory_ChangeCount_1_001CBED0 */
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Inventory_ChangeCount_1_001CBED0
-A_Inventory_ChangeCount_1_001CBED0 *Item_GetTable_1_001AFC90__as_Inventory_ChangeCount_1_001CBED0(void);
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_ChangeCount_1_001CBED0
-B_Inventory_ChangeCount_1_001CBED0 *PlayerData_Get_2_001C9BA0__as_Inventory_ChangeCount_1_001CBED0(void);
 
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
     B_Inventory_ChangeCount_1_001CBED0 *b; A_Inventory_ChangeCount_1_001CBED0 *a; s16 i;
@@ -182,12 +157,8 @@ void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
     Player_RecalcStats_1_001CEDC0(3);
     if (i == 1) b->xC = ((u8 *)b)[0xA6];
 }
-#undef Item_GetTable_1_001AFC90
-#undef PlayerData_Get_2_001C9BA0
 
 /* Inventory_GetFlag_0_001CC060 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_GetFlag_0_001CC060
-T_Inventory_GetFlag_0_001CC060 *PlayerData_Get_2_001C9BA0__as_Inventory_GetFlag_0_001CC060(void);
 
 u8 Inventory_GetFlag_0_001CC060(s16 i)
 {
@@ -196,13 +167,8 @@ u8 Inventory_GetFlag_0_001CC060(s16 i)
         return 0;
     return t->e[i].b;
 }
-#undef PlayerData_Get_2_001C9BA0
 
 /* Inventory_CountItem_0_001CC0C0 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Inventory_CountItem_0_001CC0C0
-s8 *PlayerData_Get_2_001C9BA0__as_Inventory_CountItem_0_001CC0C0(void);
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Inventory_CountItem_0_001CC0C0
-E_Inventory_CountItem_0_001CC0C0 *Item_GetTable_1_001AFC90__as_Inventory_CountItem_0_001CC0C0(void);
 static inline E_Inventory_CountItem_0_001CC0C0 *gt(E_Inventory_CountItem_0_001CC0C0 *b, s32 i) { return &b[i]; }
 
 s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {
@@ -249,5 +215,3 @@ s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {
     }
     return 1;
 }
-#undef PlayerData_Get_2_001C9BA0
-#undef Item_GetTable_1_001AFC90

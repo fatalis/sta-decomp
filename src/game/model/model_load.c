@@ -133,8 +133,6 @@ f32 Mtx_MaxAxisScale_2_00171550(E_Mdl_UpdateBoneMatrices_0_00171270 *);
 void sceVu0MulMatrix(E_Mdl_UpdateBoneMatrices_0_00171270 *, void *, void *);
 
 /* Mdl_LoadChunk_0_00170000 */
-#define Mdl_Relocate_1_00170380 Mdl_Relocate_1_00170380__as_Mdl_LoadChunk_0_00170000
-void Mdl_Relocate_1_00170380__as_Mdl_LoadChunk_0_00170000(Hdr_Mdl_LoadChunk_0_00170000 *, Obj_Mdl_LoadChunk_0_00170000 *);
 
 Blk *Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr) {
     Blk *b;
@@ -172,7 +170,6 @@ Blk *Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr
     }
     return b;
 }
-#undef Mdl_Relocate_1_00170380
 
 /* Mdl_Free_0_00170250 */
 void Mdl_Free_0_00170250(s32 *a0, H_Mdl_Free_0_00170250 **a1) {
@@ -429,8 +426,6 @@ void Mdl_GetSectionPtrs_1_00171050(u8 *arg0, u8 *arg1) {
 }
 
 /* Mdl_SetBoneRotation_0_001710D0 */
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Mdl_SetBoneRotation_0_001710D0
-void sceVu0CopyMatrix__as_Mdl_SetBoneRotation_0_001710D0(s8 *, s8 *);
 
 void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16 a1, f32 a, f32 b, f32 c) {
     f32 v;
@@ -464,7 +459,6 @@ void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16
     obj->x1C = c;
     obj->st = 0;
 }
-#undef sceVu0CopyMatrix
 
 /* Mdl_Nop_2_00171260 */
 void Mdl_Nop_2_00171260(void) {
@@ -472,8 +466,6 @@ void Mdl_Nop_2_00171260(void) {
 }
 
 /* Mdl_UpdateBoneMatrices_0_00171270 */
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Mdl_UpdateBoneMatrices_0_00171270
-void sceVu0CopyMatrix__as_Mdl_UpdateBoneMatrices_0_00171270(E_Mdl_UpdateBoneMatrices_0_00171270 *, Mtx *);
 
 void Mdl_UpdateBoneMatrices_0_00171270(H_Mdl_UpdateBoneMatrices_0_00171270 *h, Mtx *a1, s32 a2) {
     E_Mdl_UpdateBoneMatrices_0_00171270 *b;
@@ -516,16 +508,12 @@ void Mdl_UpdateBoneMatrices_0_00171270(H_Mdl_UpdateBoneMatrices_0_00171270 *h, M
         e->x134 = Mtx_MaxAxisScale_2_00171550(e);
     }
 }
-#undef sceVu0CopyMatrix
 
 /* Mdl_UpdateBoneMatricesCur_0_00171540 */
-#define Mdl_UpdateBoneMatrices_0_00171270 Mdl_UpdateBoneMatrices_0_00171270__as_Mdl_UpdateBoneMatricesCur_0_00171540
-int Mdl_UpdateBoneMatrices_0_00171270__as_Mdl_UpdateBoneMatricesCur_0_00171540();
 
 void Mdl_UpdateBoneMatricesCur_0_00171540(s32 arg0, s32 arg1) {
-    Mdl_UpdateBoneMatrices_0_00171270((void *) arg0, arg1, gSfxAllSbss_00201F2C);
+    Mdl_UpdateBoneMatrices_0_00171270(((void *) arg0), (void *)arg1, gSfxAllSbss_00201F2C);
 }
-#undef Mdl_UpdateBoneMatrices_0_00171270
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

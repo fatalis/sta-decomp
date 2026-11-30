@@ -203,8 +203,6 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
 }
 
 /* ScreenFx_DrawCopy_0_00132190 */
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawCopy_0_00132190
-extern Q_ScreenFx_DrawCopy_0_00132190 *GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawCopy_0_00132190(s32);
 
 void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
     Q_ScreenFx_DrawCopy_0_00132190 q;
@@ -259,11 +257,8 @@ void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
     GsPkt_Commit_1_00154A70();
     Tex_FlushAll_1_00176AE0();
 }
-#undef GsPkt_Alloc_3_00154A80
 
 /* ScreenFx_DrawSprite_0_001323C0 */
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawSprite_0_001323C0
-s32 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawSprite_0_001323C0(s32);
 
 void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3) {
     Q_ScreenFx_DrawSprite_0_001323C0 *p;
@@ -310,7 +305,6 @@ void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3) {
     GsPkt_Commit_1_00154A70();
     Tex_FlushAll_1_00176AE0();
 }
-#undef GsPkt_Alloc_3_00154A80
 
 /* ScreenFx_DrawLetterbox_0_001325F0 */
 static inline s32 wd_ScreenFx_DrawLetterbox_0_001325F0(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
@@ -340,8 +334,6 @@ void ScreenFx_DrawLetterbox_0_001325F0(void) {
 }
 
 /* ScreenFx_DrawRestore_0_001327B0 */
-#define GsPkt_SetReg_3_001543E0 GsPkt_SetReg_3_001543E0__as_ScreenFx_DrawRestore_0_001327B0
-void GsPkt_SetReg_3_001543E0__as_ScreenFx_DrawRestore_0_001327B0(s32, s64);
 
 void ScreenFx_DrawRestore_0_001327B0(void) {
     u16 w;
@@ -370,15 +362,8 @@ void ScreenFx_DrawRestore_0_001327B0(void) {
     GsPkt_EndAD_3_00154420();
     Tex_FlushAll_1_00176AE0();
 }
-#undef GsPkt_SetReg_3_001543E0
 
 /* ScreenFx_Draw_0_00132930 */
-#define GsPkt_EndAD_3_00154420 GsPkt_EndAD_3_00154420__as_ScreenFx_Draw_0_00132930
-int GsPkt_EndAD_3_00154420__as_ScreenFx_Draw_0_00132930();
-#define GsPkt_SetReg_3_001543E0 GsPkt_SetReg_3_001543E0__as_ScreenFx_Draw_0_00132930
-int GsPkt_SetReg_3_001543E0__as_ScreenFx_Draw_0_00132930();
-#define ScreenFx_DrawBlurPasses_0_00131970 ScreenFx_DrawBlurPasses_0_00131970__as_ScreenFx_Draw_0_00132930
-int ScreenFx_DrawBlurPasses_0_00131970__as_ScreenFx_Draw_0_00132930();
 
 void ScreenFx_Draw_0_00132930(s32 arg0) {
     if (gScreenFxBeginSbss_00201F0C != 0) {
@@ -395,9 +380,6 @@ void ScreenFx_Draw_0_00132930(s32 arg0) {
         gScreenFxBeginSbss_00201F0C = 0;
     }
 }
-#undef GsPkt_EndAD_3_00154420
-#undef GsPkt_SetReg_3_001543E0
-#undef ScreenFx_DrawBlurPasses_0_00131970
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

@@ -3,7 +3,8 @@
 #include "game/data.h"
 typedef struct { u8 *base; s32 stride; u32 n; } L;
 extern void (*volatile gTaskCallbackBss_004BAC28[])(u8 *);
-extern u8 *volatile gTaskCallbackBss_004BAC30[];
+typedef union { u8 *volatile a[1]; L b; } U_gTaskCallbackBss_004BAC30;
+extern U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30;
 extern volatile s32 gTaskCallbackBss_004BAC34[];
 extern volatile u32 gTaskCallbackBss_004BAC38[];
 extern u8 gTaskCallbackBss_004BAC4C[];
@@ -30,7 +31,7 @@ static inline void mk(u8 *a) {
     u8 *p;
     if (a == NULL) {
         for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) {
-            p = gTaskCallbackBss_004BAC30[0] + gTaskCallbackBss_004BAC34[0] * i;
+            p = gTaskCallbackBss_004BAC30.a[0] + gTaskCallbackBss_004BAC34[0] * i;
             if (p[1] == 2) p[1] = 3;
         }
     } else if (a[1] == 2) {
@@ -49,7 +50,7 @@ s32 Task_RunAll_1_001DFCB0(u8 *a) {
             }
         }
         gTaskCallbackBss_004BAC3C[0] = 0;
-        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) clr_Task_RunAll_1_001DFCB0(gTaskCallbackBss_004BAC30[0] + gTaskCallbackBss_004BAC34[0] * i);
+        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) clr_Task_RunAll_1_001DFCB0(gTaskCallbackBss_004BAC30.a[0] + gTaskCallbackBss_004BAC34[0] * i);
     } else {
         if (a[0] == 1 || a[0] == 4) {
             mk(a);
@@ -76,7 +77,7 @@ s32 Task_Run_1_001DFEE0(u8 *a) {
         st = gTaskCallbackBss_004BAC3C[0];
         if ((st == 1 || st == 4) && Task_Step_1_001E0020(NULL) != 0) return 1;
         gTaskCallbackBss_004BAC3C[0] = 0;
-        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) clr_Task_Run_1_001DFEE0(gTaskCallbackBss_004BAC30[0] + gTaskCallbackBss_004BAC34[0] * i);
+        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) clr_Task_Run_1_001DFEE0(gTaskCallbackBss_004BAC30.a[0] + gTaskCallbackBss_004BAC34[0] * i);
     } else {
         if ((a[0] == 1 || a[0] == 4) && Task_Step_1_001E0020(a) != 0) return 1;
         clr_Task_Run_1_001DFEE0(a);
@@ -85,8 +86,6 @@ s32 Task_Run_1_001DFEE0(u8 *a) {
 }
 
 /* Task_Step_1_001E0020 */
-#define gTaskCallbackBss_004BAC3C gTaskCallbackBss_004BAC3C__as_Task_Step_1_001E0020
-extern s32 gTaskCallbackBss_004BAC3C__as_Task_Step_1_001E0020[];
 
 s32 Task_Step_1_001E0020(u8 *p) {
     s32 s;
@@ -108,7 +107,6 @@ s32 Task_Step_1_001E0020(u8 *p) {
     }
     return 0;
 }
-#undef gTaskCallbackBss_004BAC3C
 
 /* Task_SetPriority_0_001E0160 */
 void Task_SetPriority_0_001E0160(void *arg0, s16 arg1) {
@@ -121,29 +119,23 @@ void Task_SetPriority_0_001E0160(void *arg0, s16 arg1) {
 void Task_Add_0_001E0180(u8 *a) {
     u32 i;
     if (a == 0) {
-        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) (gTaskCallbackBss_004BAC30[0] + gTaskCallbackBss_004BAC34[0] * i)[1] = 1;
+        for (i = 0; i < gTaskCallbackBss_004BAC38[0]; i++) (gTaskCallbackBss_004BAC30.a[0] + gTaskCallbackBss_004BAC34[0] * i)[1] = 1;
     } else {
         a[1] = 1;
     }
 }
 
 /* Task_Remove_0_001E01F0 */
-#define gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30__as_Task_Remove_0_001E01F0
-extern L gTaskCallbackBss_004BAC30__as_Task_Remove_0_001E01F0;
 static inline void f(u8 *p) { if (p[0] == 2 || p[0] == 5) { p[1] = 2; p[0] = 2; } }
 void Task_Remove_0_001E01F0(u8 *a) {
     u32 i;
     if (a == NULL) {
-        for (i = 0; i < gTaskCallbackBss_004BAC30.n; i++) f(gTaskCallbackBss_004BAC30.base + gTaskCallbackBss_004BAC30.stride * i);
+        for (i = 0; i < gTaskCallbackBss_004BAC30.b.n; i++) f(gTaskCallbackBss_004BAC30.b.base + gTaskCallbackBss_004BAC30.b.stride * i);
     } else {
         f(a);
     }
 }
-#undef gTaskCallbackBss_004BAC30
 
 /* Task_GetState_0_001E02A0 */
-#define gTaskCallbackBss_004BAC3C gTaskCallbackBss_004BAC3C__as_Task_GetState_0_001E02A0
-extern u8 gTaskCallbackBss_004BAC3C__as_Task_GetState_0_001E02A0[];
-s32 Task_GetState_0_001E02A0(s8 *p) { if (p == NULL) return gTaskCallbackBss_004BAC3C[0]; return *p; }
-#undef gTaskCallbackBss_004BAC3C
+s32 Task_GetState_0_001E02A0(s8 *p) { if (p == NULL) return ((u8 *)gTaskCallbackBss_004BAC3C)[0]; return *p; }
 

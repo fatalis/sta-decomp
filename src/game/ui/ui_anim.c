@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gUiAnimData_001F25B0 gUiAnimData_001F25B0__as_ui_anim
 #include "m2c.h"
 #include "common.h"
 #include "game/data.h"
@@ -55,7 +53,6 @@ typedef struct {
 typedef struct { s32 x0; s32 x4; s8 *x8; } P;
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } R;
 typedef struct { u8 pad0[0x9C]; R *x9C; u8 padA0[0x24]; R *xC4; } G;
-extern E_UiAnim_IsDone_1_0017F3D0 gUiGaugeBss_00486990[];
 extern s32 gUiAnimSbss_00202048;
 extern s32 gUiAnimSbss_00202040;
 extern s32 gUiAnimBss_00486980[];
@@ -63,7 +60,8 @@ extern f32 gUiAnimBss_00486984[];
 extern f32 gUiAnimBss_00486988[];
 extern Q gUiAnimData_001F25E0[];
 extern Q gUiAnimData_001F25D0[];
-extern S gUiAnimData_001F25B0[] __attribute__((aligned(16)));
+typedef union { f32 raw[0x8]; S v[1]; } U_gUiAnimData_001F25B0;
+extern U_gUiAnimData_001F25B0 gUiAnimData_001F25B0;
 extern f32 gUiAnimSbss_0020205C;
 extern f32 gUiAnimSbss_00202058;
 extern s32 gUiAnimSbss_0020203C;
@@ -73,16 +71,14 @@ extern s32 gUiAnimSdata_00201CC8;
 extern s32 gUiAnimSdata_00201CCC;
 extern f32 gUiAnimSbss_00202054;
 extern f32 gUiAnimSbss_00202050;
-extern E_UiAnim_SetTarget_1_0017F470 gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[];
-extern E_UiAnim_SetVisible_1_0017F7C0 gUiGaugeBss_00486990__as_UiAnim_SetVisible_1_0017F7C0[24];
-extern E_UiAnim_SetColor_0_0017F890 gUiGaugeBss_00486990__as_UiAnim_SetColor_0_0017F890[];
+typedef union { E_UiAnim_IsDone_1_0017F3D0 a; E_UiAnim_SetTarget_1_0017F470 b; E_UiAnim_SetColor_0_0017F890 c; } U_gUiGaugeBss_00486990;
+extern U_gUiGaugeBss_00486990 gUiGaugeBss_00486990[];
 extern P2 *gUiGaugeBss_0048699C[];
 extern s32 gUiGaugeBss_004869A0[];
 extern s32 gUiGaugeBss_004869B4[];
 extern f32 D_004869B8[];
 extern f32 gUiGaugeBss_004869D0[];
 extern f32 D_004869D4[];
-extern s32 gUiGaugeBss_00486990__as_UiAnim_Step_0_00180810[];
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d);
 void UiAnim_Get_1_0017F840(s32 i, E_UiAnim_Get_1_0017F840 **out);
@@ -95,10 +91,10 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up);
 void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step_0_00180810(s32 i);
 void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p);
-Res_Ui_DrawItemIconEx_0_0017EDC0* MenuLayout_Get_1_00189050(s32);
+void *MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 f32 sinf(f32);
-void Ui_DrawList_1_001829B0(Item_Ui_DrawItemIconEx_0_0017EDC0 *, s32, void (*)(), s32);
+void Ui_DrawList_1_001829B0(void *, s32, void *, s32);
 f32 fabsf(f32);
 void Tex_UploadQueuedWrap_0_00176A40(void);
 s32 Option_GetSeVolume_1_001A9480(void);
@@ -115,18 +111,10 @@ s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 void SaveSys_GetResult_0_001E6080(s32 *);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, S*, s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, f32 *, s8 *, s32 *, s32);
-List_UiAnim_Draw_0_0017F990** MenuLayout_Get_1_00189050__as_UiAnim_Draw_0_0017F990(s32);
-void Ui_DrawList_1_001829B0__as_UiAnim_Draw_0_0017F990(Item_UiAnim_Draw_0_0017F990 *, s32, void (*)(), Obj_UiAnim_Draw_0_0017F990 *);
-O_Ui_DrawItemIconEx_0_0017EDC0* MenuLayout_GetSub_1_00189020__as_Ui_DrawCursor_1_001805D0(s32);
-s32 UiAnim_Step_0_00180810__as_Ui_DrawItemIconEx_0_0017EDC0();
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 void Color_PulseB_1_00187A20(f32, u8 *, s32);
 
 /* Ui_DrawItemIconEx_0_0017EDC0_ */
-#define UiProc_DrawText_0_00180CA0 UiProc_DrawText_0_00180CA0__as_Ui_DrawItemIconEx_0_0017EDC0_
-void UiProc_DrawText_0_00180CA0__as_Ui_DrawItemIconEx_0_0017EDC0_(void);
-#define Ui_DrawSprite_2_00181680 Ui_DrawSprite_2_00181680__as_Ui_DrawItemIconEx_0_0017EDC0_
-void Ui_DrawSprite_2_00181680__as_Ui_DrawItemIconEx_0_0017EDC0_(s32, s8 *, s8 *, void *, S *, s32);
 
 /* Ui_DrawItemIconEx_0_0017EDC0 */
 
@@ -141,7 +129,7 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     f32 t;
     f32 d;
 
-    l = MenuLayout_Get_1_00189050(5)->list;
+    l = ((Res_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_Get_1_00189050(5))->list;
     base = MenuLayout_GetSub_1_00189020(5);
     if (a0) {
         t = 1.0f;
@@ -187,7 +175,7 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     f32 t;
     f32 d;
 
-    l = MenuLayout_Get_1_00189050(5)->list;
+    l = ((Res_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_Get_1_00189050(5))->list;
     base = MenuLayout_GetSub_1_00189020(5);
     if (a0) {
         t = 1.0f;
@@ -223,8 +211,8 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 /* UiAnim_IsDone_1_0017F3D0 */
 s32 UiAnim_IsDone_1_0017F3D0(s32 i) {
-    s32 r = fabsf(gUiGaugeBss_00486990[i].x40 - gUiGaugeBss_00486990[i].x28) < 0.01f;
-    if (r) { E_UiAnim_IsDone_1_0017F3D0 *e = &gUiGaugeBss_00486990[i]; r = (e->b48 & 1) != 0; }
+    s32 r = fabsf(gUiGaugeBss_00486990[i].a.x40 - gUiGaugeBss_00486990[i].a.x28) < 0.01f;
+    if (r) { E_UiAnim_IsDone_1_0017F3D0 *e = &gUiGaugeBss_00486990[i].a; r = (e->b48 & 1) != 0; }
     return r;
 }
 
@@ -232,15 +220,15 @@ s32 UiAnim_IsDone_1_0017F3D0(s32 i) {
 
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val) {
     s32 i = arg0 % 24;
-    BF_Ui_DrawItemIconEx_0_0017EDC0 *p = &gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].bf;
+    BF_Ui_DrawItemIconEx_0_0017EDC0 *p = &gUiGaugeBss_00486990[i].b.bf;
     if (p->st == 0) {
-        gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].d0 = val;
-        gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].d4 = 0.25f * (val - gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].b8);
+        gUiGaugeBss_00486990[i].b.d0 = val;
+        gUiGaugeBss_00486990[i].b.d4 = 0.25f * (val - gUiGaugeBss_00486990[i].b.b8);
         p->b1 |= arg1 & 1;
         return 1;
     } else if (p->st == 3) {
-        gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].d0 = val;
-        gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].d4 = 0.25f * (val - gUiGaugeBss_00486990__as_UiAnim_SetTarget_1_0017F470[i].b8);
+        gUiGaugeBss_00486990[i].b.d0 = val;
+        gUiGaugeBss_00486990[i].b.d4 = 0.25f * (val - gUiGaugeBss_00486990[i].b.b8);
         p->b1 |= arg1 & 1;
         return 0;
     }
@@ -255,14 +243,14 @@ void UiAnim_UpdateAll_1_0017F5C0(void) {
     u8 *var_16;
 
     var_17 = 0;
-    var_16 = gUiGaugeBss_00486990;
+    var_16 = (E_UiAnim_IsDone_1_0017F3D0 *)gUiGaugeBss_00486990;
     do {
         if (M2C_FIELD(var_16, u8 *, 0x48) & 1) {
             temp_2 = M2C_FIELD(var_16, s32 (**)(s32), 0x34);
             if (temp_2 != NULL) {
                 temp_2(var_17);
             } else {
-                UiAnim_Step_0_00180810__as_Ui_DrawItemIconEx_0_0017EDC0(var_17);
+                UiAnim_Step_0_00180810(var_17);
             }
             UiAnim_Bind_1_0017F650(var_16, var_16 + 0x20);
         }
@@ -339,7 +327,7 @@ void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d) {
 void UiAnim_SetVisible_1_0017F7C0(s32 i, s32 on, s32 f) {
     B *b;
     i %= 24;
-    b = &gUiGaugeBss_00486990__as_UiAnim_SetVisible_1_0017F7C0[i].b;
+    b = &((E_UiAnim_SetVisible_1_0017F7C0 *)gUiGaugeBss_00486990)[i].b;
     b->b0 = on & 1;
     if (f) b->b2 = 3;
 }
@@ -350,7 +338,7 @@ void UiAnim_Get_1_0017F840(s32 i, E_UiAnim_Get_1_0017F840 **out)
 {
     i %= 24;
     if (out)
-        *out = &gUiGaugeBss_00486990[i];
+        *out = &gUiGaugeBss_00486990[i].a;
 }
 
 /* UiAnim_SetColor_0_0017F890 */
@@ -358,11 +346,11 @@ void UiAnim_Get_1_0017F840(s32 i, E_UiAnim_Get_1_0017F840 **out)
 void UiAnim_SetColor_0_0017F890(s32 arg0, M8 *a1, M8 *a2) {
     arg0 %= 24;
     if (a1 != NULL) {
-        gUiGaugeBss_00486990__as_UiAnim_SetColor_0_0017F890[arg0].a = *a1;
+        gUiGaugeBss_00486990[arg0].c.a = *a1;
     }
     if (a2 != NULL) {
-        gUiGaugeBss_00486990__as_UiAnim_SetColor_0_0017F890[arg0].b = *a2;
-        gUiGaugeBss_00486990__as_UiAnim_SetColor_0_0017F890[arg0].c = a2->v[2];
+        gUiGaugeBss_00486990[arg0].c.b = *a2;
+        gUiGaugeBss_00486990[arg0].c.c = a2->v[2];
     }
 }
 
@@ -386,7 +374,7 @@ void UiAnim_Draw_0_0017F990(Anim *s) {
     Obj_UiAnim_Draw_0_0017F990 *o;
 
     if (s == 0) return;
-    l = MenuLayout_Get_1_00189050__as_UiAnim_Draw_0_0017F990(s->res)[s->lst];
+    l = ((List_UiAnim_Draw_0_0017F990 **)MenuLayout_Get_1_00189050(s->res))[s->lst];
     base = MenuLayout_GetSub_1_00189020(s->res);
     keys = s->keys;
     t = s->t;
@@ -426,9 +414,9 @@ void UiAnim_Draw_0_0017F990(Anim *s) {
     if (c.b[3] == 0x7F) c.b[3] = 0x80;
     it.c = c;
     if (s->fn == 0) {
-        Ui_DrawList_1_001829B0__as_UiAnim_Draw_0_0017F990(&it, base + it.idx * 8, UiProc_DrawText_0_00180CA0, s->obj);
+        Ui_DrawList_1_001829B0(&it, base + it.idx * 8, UiProc_DrawText_0_00180CA0, (s32)s->obj);
     } else {
-        Ui_DrawList_1_001829B0__as_UiAnim_Draw_0_0017F990(&it, base + it.idx * 8, s->fn, s->obj);
+        Ui_DrawList_1_001829B0(&it, base + it.idx * 8, s->fn, (s32)s->obj);
     }
 }
 
@@ -568,7 +556,7 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     Col col;
     s8 *p;
 
-    t = gUiAnimData_001F25B0[0];
+    t = gUiAnimData_001F25B0.v[0];
     col.b = 0x80;
     col.g = 0x80;
     col.r = 0x80;
@@ -618,7 +606,7 @@ void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     O_Ui_DrawItemIconEx_0_0017EDC0 *s0;
     s32 n;
 
-    s0 = MenuLayout_GetSub_1_00189020__as_Ui_DrawCursor_1_001805D0(0);
+    s0 = (O_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_GetSub_1_00189020(0);
     col = 0x80404040;
     inv = 1.0f / (f32)(arg2 - (arg1 - 1));
     d = arg0[3] - arg0[1];
@@ -671,7 +659,7 @@ void UiAnim_Step_0_00180810(s32 i) {
     dst = &gUiGaugeBss_004869D0[k];
     d = fabsf(*dst - *cur);
     D_004869D4[k] = 0.25f * (*dst - *cur);
-    fl = (BF_UiAnim_Step_0_00180810 *)((u8 *)&gUiGaugeBss_00486990__as_UiAnim_Step_0_00180810[k] + 0x48);
+    fl = (BF_UiAnim_Step_0_00180810 *)((u8 *)&((s32 *)gUiGaugeBss_00486990)[k] + 0x48);
     switch (fl->st) {
     case 0:
         if (!(d <= gUiGaugeBss_004869A0[k] / 2.0f) && !fl->b1) {
@@ -739,20 +727,10 @@ void UiAnim_Step_0_00180810(s32 i) {
         break;
     }
 }
-#undef UiProc_DrawText_0_00180CA0
-#undef Ui_DrawSprite_2_00181680
 
 /* UiProc_DrawText_0_00180CA0 */
-#define Ui_DrawSprite_2_00181680 Ui_DrawSprite_2_00181680__as_UiProc_DrawText_0_00180CA0
-void Ui_DrawSprite_2_00181680__as_UiProc_DrawText_0_00180CA0(s32, void *, void *, void *, S *, u32);
-#define MenuLayout_GetSub_1_00189020 MenuLayout_GetSub_1_00189020__as_UiProc_DrawText_0_00180CA0
-G *MenuLayout_GetSub_1_00189020__as_UiProc_DrawText_0_00180CA0(s32);
 #pragma explicit_zero_data on
 S D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-#define gUiAnimSbss_00202040 gUiAnimSbss_00202040__as_UiProc_DrawText_0_00180CA0
-extern s32 *gUiAnimSbss_00202040__as_UiProc_DrawText_0_00180CA0;
-#define gUiAnimSbss_00202048 gUiAnimSbss_00202048__as_UiProc_DrawText_0_00180CA0
-extern s32 *gUiAnimSbss_00202048__as_UiProc_DrawText_0_00180CA0;
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
         return tbl[i];
@@ -775,10 +753,10 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
         buf.x = o->x30;
         buf.y = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, &o->x2C, &buf, mode);
-        if (get(gUiAnimSbss_00202040, p->x0) == 0) {
+        if (get(((s32 *)gUiAnimSbss_00202040), p->x0) == 0) {
             return;
         }
-        r = MenuLayout_GetSub_1_00189020(0)->xC4;
+        r = ((G *)MenuLayout_GetSub_1_00189020(0))->xC4;
         buf.x = o->x38;
         buf.y = o->x3C - 4.0f;
         o->x2C = 0x50;
@@ -791,14 +769,14 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
     switch (mode) {
     case 200:
         if (p->x0 == gUiAnimSdata_00201CC8 || p->x0 == gUiAnimSdata_00201CCC) {
-            r = MenuLayout_GetSub_1_00189020(0)->x9C;
+            r = ((G *)MenuLayout_GetSub_1_00189020(0))->x9C;
             buf.x = o->x38;
             buf.y = o->x3C;
             Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &o->x2C, &buf, mode);
         }
         break;
     case 201:
-        if (get(gUiAnimSbss_00202048, p->x0) != 0) {
+        if (get(((s32 *)gUiAnimSbss_00202048), p->x0) != 0) {
             *(u32 *)&col = 0x80404080;
         } else {
             *(u32 *)&col = 0x80808080;
@@ -809,10 +787,6 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
         break;
     }
 }
-#undef Ui_DrawSprite_2_00181680
-#undef MenuLayout_GetSub_1_00189020
-#undef gUiAnimSbss_00202040
-#undef gUiAnimSbss_00202048
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -846,7 +820,6 @@ s32 gUiAnimBss_00486980[0x1] __attribute__((section(".bss"))) __attribute__((ali
 
 /* .data */
 #pragma explicit_zero_data on
-#undef gUiAnimData_001F25B0
-f32 gUiAnimData_001F25B0[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 Q gUiAnimData_001F25D0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
 Q gUiAnimData_001F25E0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

@@ -47,8 +47,6 @@ void memset(void *, s32, s32);
 void Weather_RespawnParticle_0_00157FE0(s32);
 
 /* ScreenFx_Update_1_00159970 */
-#define sceVu0CopyVector sceVu0CopyVector__as_ScreenFx_Update_1_00159970
-M2C_UNK sceVu0CopyVector__as_ScreenFx_Update_1_00159970(M2C_UNK *, M2C_UNK *);
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14], gap at: 0x8. */
 
@@ -69,11 +67,8 @@ void ScreenFx_Update_1_00159970(f32 arg0) {
         Weather_Update_0_00157D50(arg0);
     }
 }
-#undef sceVu0CopyVector
 
 /* ScreenFx_Init_1_00159A60 */
-#define sceVu0CopyVector sceVu0CopyVector__as_ScreenFx_Init_1_00159A60
-void sceVu0CopyVector__as_ScreenFx_Init_1_00159A60(Vec *, Vec *);
 
 void ScreenFx_Init_1_00159A60(void) {
     Vec v;
@@ -123,7 +118,6 @@ void ScreenFx_Init_1_00159A60(void) {
     p[2] = 0.5f;
     p[3] = 1.0f; }
 }
-#undef sceVu0CopyVector
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

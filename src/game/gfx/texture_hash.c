@@ -10,7 +10,6 @@ typedef struct {
 typedef struct { u64 key; u8 p8[0x30]; Node *x38; s32 x3C; u8 p40[0x10]; } Ent_Tex_Lookup_1_00177BB0;
 typedef struct { s32 x0; s32 x4; u32 n; u8 pC[4]; Ent_Tex_Lookup_1_00177BB0 e[1]; } Tbl;
 typedef struct { s32 **a; s32 b; } Ent_Tex_RegisterTtix_0_00178080;
-extern E gTextureHashBss_0047F080[8];
 extern s8 gTextureFindRodata_001FB908[];
 extern s8 gTextureFindRodata_001FB909[];
 extern s8 gTextureFindRodata_001FB90A[];
@@ -28,8 +27,9 @@ extern s16 gTextureBss_004830C8[];
 extern s16 D_004830CA[];
 extern s16 gTextureBss_004830CC[];
 extern s16 D_004830CE[];
-extern Ent_Tex_RegisterTtix_0_00178080 gTextureHashBss_0047F080__as_Tex_RegisterTtix_0_00178080[];
-void* Tex_Find_1_00177AF0(s32 a, s32 b);
+typedef union { E a; Ent_Tex_RegisterTtix_0_00178080 b; } U_gTextureHashBss_0047F080;
+extern U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8];
+void *Tex_Find_1_00177AF0(u64 a, s32 **b);
 void* Tex_FindByHash_1_00177B20(u64 a);
 Node* Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off);
 u64 Tex_HashName_2_00177F80(u8 *s);
@@ -41,31 +41,25 @@ void Tex_SetTex0_1_00176550(Node *, Tbl *, Ent_Tex_Lookup_1_00177BB0 *);
 s32 toupper(s32);
 
 /* Tex_Find_1_00177AF0 */
-#define Tex_Lookup_1_00177BB0 Tex_Lookup_1_00177BB0__as_Tex_Find_1_00177AF0
-void *Tex_Lookup_1_00177BB0__as_Tex_Find_1_00177AF0(s32 a, s32 b, s32 c);
 
-void *Tex_Find_1_00177AF0(s32 a, s32 b)
+void *Tex_Find_1_00177AF0(u64 a, s32 **b)
 {
     void *p = Tex_Lookup_1_00177BB0(a, b, -1);
     if (p)
         return p;
     return NULL;
 }
-#undef Tex_Lookup_1_00177BB0
 
 /* Tex_FindByHash_1_00177B20 */
-#define Tex_Lookup_1_00177BB0 Tex_Lookup_1_00177BB0__as_Tex_FindByHash_1_00177B20
-void *Tex_Lookup_1_00177BB0__as_Tex_FindByHash_1_00177B20(u64 a, void *b, s32 c);
 void *Tex_FindByHash_1_00177B20(u64 a) {
     s32 i;
     void *r = NULL;
     if (a == (u64)-1) return r;
     for (i = 0; i < 8; i++) {
-        if (gTextureHashBss_0047F080[i].p != NULL && (r = Tex_Lookup_1_00177BB0(a, gTextureHashBss_0047F080[i].p, gTextureHashBss_0047F080[i].x)) != NULL) break;
+        if (gTextureHashBss_0047F080[i].a.p != NULL && (r = Tex_Lookup_1_00177BB0(a, gTextureHashBss_0047F080[i].a.p, gTextureHashBss_0047F080[i].a.x)) != NULL) break;
     }
     return r;
 }
-#undef Tex_Lookup_1_00177BB0
 
 /* Tex_Lookup_1_00177BB0 */
 /* Tex_Lookup_1_00177BB0 */
@@ -177,8 +171,8 @@ void Tex_ReleaseList_0_00178030(void *p)
     if (!p)
         return;
     for (i = 0; i < 8; i++) {
-        if (gTextureHashBss_0047F080[i].p == p) {
-            gTextureHashBss_0047F080[i].p = NULL;
+        if (gTextureHashBss_0047F080[i].a.p == p) {
+            gTextureHashBss_0047F080[i].a.p = NULL;
             return;
         }
     }
@@ -205,9 +199,9 @@ void Tex_RegisterTtix_0_00178080(s32 **arg0) {
     n = getsz_Tex_RegisterTtix_0_00178080(*arg0);
     if (n != -1) {
         for (i = 0; i < 8; i++) {
-            if (gTextureHashBss_0047F080__as_Tex_RegisterTtix_0_00178080[i].a == NULL) {
-                gTextureHashBss_0047F080__as_Tex_RegisterTtix_0_00178080[i].a = arg0;
-                gTextureHashBss_0047F080__as_Tex_RegisterTtix_0_00178080[i].b = n;
+            if (gTextureHashBss_0047F080[i].b.a == NULL) {
+                gTextureHashBss_0047F080[i].b.a = arg0;
+                gTextureHashBss_0047F080[i].b.b = n;
                 return;
             }
         }
@@ -233,4 +227,4 @@ s8 gTextureHashRodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 
 #endif
 
 /* .bss */
-E gTextureHashBss_0047F080[8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8] __attribute__((section(".bss"))) __attribute__((aligned(16)));

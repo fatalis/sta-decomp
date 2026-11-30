@@ -39,8 +39,6 @@ void Enemy_CopyPosition_2_00140470(u16 *, void *);
 
 /* MapObj_CheckFacing_0_001B9610 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define Player_GetPos_1_001C9410 Player_GetPos_1_001C9410__as_MapObj_CheckFacing_0_001B9610
-void Player_GetPos_1_001C9410__as_MapObj_CheckFacing_0_001B9610(f32 *);
 static inline f32 u2f(u32 x) { return x; }
 
 s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
@@ -95,7 +93,6 @@ s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
     }
     return 0;
 }
-#undef Player_GetPos_1_001C9410
 
 /* MapObj_IsActorNear_0_001B9E00 */
 s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r) {

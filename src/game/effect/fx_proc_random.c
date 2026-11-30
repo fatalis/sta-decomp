@@ -41,8 +41,8 @@ void sceVu0Normalize(Vec *, Vec *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0AddVector(void *, void *, void *);
 f32 fabsf(f32);
-void sceVu0RotMatrixY(Mtx *, Mtx *, f32);
-void sceVu0RotMatrixX(Mtx *, Mtx *, f32);
+void sceVu0RotMatrixY(void *, void *, f32);
+void sceVu0RotMatrixX(void *, void *, f32);
 void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
 void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
 f32 sqrtf(f32);
@@ -58,8 +58,6 @@ void Sfx_SetMatrixOrAim_0_00167740(s8 *, u8 *);
 
 /* FxProc_OrientToVelocity_0_00148120 */
 Vec D_001F2000 = { 0.0f, 980.0f };
-#define sceVu0AddVector sceVu0AddVector__as_FxProc_OrientToVelocity_0_00148120
-void sceVu0AddVector__as_FxProc_OrientToVelocity_0_00148120(Vec *, Vec *, Vec *);
 
 #define WRAP(a) (((3.1415927f + (a)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (a)))) + ((3.1415927f + (a)) < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f)
 
@@ -116,14 +114,9 @@ void FxProc_OrientToVelocity_0_00148120(O_FxProc_OrientToVelocity_0_00148120 *o,
     sceVu0RotMatrixZ(&M, &gMatrixFromData_001F2170, WRAP(a));
     sceVu0MulMatrix(&o->m, &o->m, &M);
 }
-#undef sceVu0AddVector
 
 /* FxProc_RandomSpin_0_001484D0 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define sceVu0RotMatrixY sceVu0RotMatrixY__as_FxProc_RandomSpin_0_001484D0
-void sceVu0RotMatrixY__as_FxProc_RandomSpin_0_001484D0(f32, Mtx *, Mtx *);
-#define sceVu0RotMatrixX sceVu0RotMatrixX__as_FxProc_RandomSpin_0_001484D0
-void sceVu0RotMatrixX__as_FxProc_RandomSpin_0_001484D0(f32, Mtx *, Mtx *);
 #define RND() (0.000015259022f * (f32)(u32)(Rand_Next_3_0015ED20)())
 
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
@@ -140,19 +133,13 @@ void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
     b = o->x60[2];
     o->xB0[2] = b + b * (-a + (a + a) * RND());
     if (o->x6C == 1.0f) {
-        sceVu0RotMatrixX(WRAP(6.2831855f * RND()), (Mtx *)o->xC0, &gMatrixFromData_001F2170);
-        sceVu0RotMatrixY(WRAP(6.2831855f * RND()), (Mtx *)o->xC0, (Mtx *)o->xC0);
+        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(6.2831855f * RND()));
+        sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(6.2831855f * RND()));
         sceVu0ScaleVector(&o->v, &o->xE0, sqrtf(sceVu0InnerProduct(&o->v, &o->v)));
     }
 }
-#undef sceVu0RotMatrixY
-#undef sceVu0RotMatrixX
 
 /* FxProc_FollowEnemy_0_001489B0 */
-#define sceVu0AddVector sceVu0AddVector__as_FxProc_FollowEnemy_0_001489B0
-void sceVu0AddVector__as_FxProc_FollowEnemy_0_001489B0(f32 *, f32 *, f32 *);
-#define Fx_GetWorldMatrix_1_00163C80 Fx_GetWorldMatrix_1_00163C80__as_FxProc_FollowEnemy_0_001489B0
-void Fx_GetWorldMatrix_1_00163C80__as_FxProc_FollowEnemy_0_001489B0(s8 *, f32 *);
 
 void FxProc_FollowEnemy_0_001489B0(s8 *a0) {
     f32 c[4] __attribute__((aligned(16)));
@@ -183,12 +170,8 @@ void FxProc_FollowEnemy_0_001489B0(s8 *a0) {
     sceVu0SubVector(c, a, b);
     Mtx_LookDir_1_00146020(a0 + 0xC0, c[0], c[1], c[2]);
 }
-#undef sceVu0AddVector
-#undef Fx_GetWorldMatrix_1_00163C80
 
 /* FxProc_SpawnRandomChild_0_00148B30 */
-#define Fx_GetWorldMatrix_1_00163C80 Fx_GetWorldMatrix_1_00163C80__as_FxProc_SpawnRandomChild_0_00148B30
-void Fx_GetWorldMatrix_1_00163C80__as_FxProc_SpawnRandomChild_0_00148B30(void *, u8 *);
 
 void FxProc_SpawnRandomChild_0_00148B30(Obj *arg0) {
     u8 sp40[0x40];
@@ -222,4 +205,3 @@ void FxProc_SpawnRandomChild_0_00148B30(Obj *arg0) {
         }
     }
 }
-#undef Fx_GetWorldMatrix_1_00163C80

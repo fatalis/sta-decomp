@@ -23,8 +23,6 @@ f32 asinf(f32);
 void sceVu0RotMatrixY(s32, void *, f32);
 
 /* Mtx_FromTransform_0_00145FB0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Mtx_FromTransform_0_00145FB0
-void sceVu0CopyVector__as_Mtx_FromTransform_0_00145FB0(f32 *v0, f32 *v1);
 
 void Mtx_FromTransform_0_00145FB0(X *out, X *in)
 {
@@ -35,7 +33,6 @@ void Mtx_FromTransform_0_00145FB0(X *out, X *in)
     sceVu0MulMatrix((f32 (*)[4])out, m, (f32 (*)[4])in);
     sceVu0CopyVector(out->t, t);
 }
-#undef sceVu0CopyVector
 
 /* Mtx_LookDir_1_00146020 */
 void Mtx_LookDir_1_00146020(Mtx *m, f32 x, f32 y, f32 z) {

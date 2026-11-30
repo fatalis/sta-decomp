@@ -60,22 +60,15 @@ s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(void *, s32, void (*)(), s32);
 void Strm_SetFadeStep_1_001304B0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-void Ui_DrawList_1_001829B0__as_Credits_DrawFrame_0_001DC900(Item_Credits_DrawFrame_0_001DC900 *, s32, void (*)(), s32);
-List_Credits_DrawBg_0_001DCE70** MenuLayout_Get_1_00189050__as_Credits_DrawBg_0_001DCE70(s32);
-void Ui_DrawList_1_001829B0__as_Credits_DrawBg_0_001DCE70(Item_Credits_DrawBg_0_001DCE70 *, s32, void (*)(), s32);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S*, u32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 s8* Msg_GetText_2_00195B10(s32);
 void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Col_CreditsProc_DrawText_0_001DCF80 col, f32 y, f32 sc);
 void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
 void Color_Pulse_1_00187960(f32, Col_TitleProc_DrawPushStart_0_001DD510 *);
-void TitleProc_DrawPushStart_0_001DD510__as_Credits_DrawFrame_0_001DC900_();
-void CreditsProc_DrawText_0_001DCF80__as_Credits_DrawFrame_0_001DC900_();
 void Strm_PlayFile_2_00130590(s32 *, s32, s32);
 
 /* Credits_DrawFrame_0_001DC900__ */
-#define Credits_HandleEvent_0_001DD650 Credits_HandleEvent_0_001DD650__as_Credits_DrawFrame_0_001DC900__
-void Credits_HandleEvent_0_001DD650__as_Credits_DrawFrame_0_001DC900__(O *);
 
 /* Credits_DrawFrame_0_001DC900_ */
 
@@ -132,7 +125,7 @@ void Credits_DrawFrame_0_001DC900(void) {
         }
     }
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList_1_001829B0__as_Credits_DrawFrame_0_001DC900(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart_0_001DD510__as_Credits_DrawFrame_0_001DC900_, 0);
+        Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart_0_001DD510, 0);
     }
 }
 
@@ -200,7 +193,7 @@ void Credits_DrawBg_0_001DCE70(void) {
     s32 base;
     Item_Credits_DrawBg_0_001DCE70 *it;
 
-    l = MenuLayout_Get_1_00189050__as_Credits_DrawBg_0_001DCE70(3)[1];
+    l = MenuLayout_Get_1_00189050(3)[1];
     base = MenuLayout_GetSub_1_00189020(3);
     gCreditsSdata_00201E48 += 4.0f;
     if (!(gCreditsSdata_00201E48 <= 128.0f)) gCreditsSdata_00201E48 = 128.0f;
@@ -208,7 +201,7 @@ void Credits_DrawBg_0_001DCE70(void) {
     if (!(gCreditsSdata_00201E44 <= 128.0f)) gCreditsSdata_00201E44 = 128.0f;
     for (i = 0; i < l->n; i++) {
         it = &l->items[i];
-        Ui_DrawList_1_001829B0__as_Credits_DrawBg_0_001DCE70(it, base + it->idx * 8, CreditsProc_DrawText_0_001DCF80__as_Credits_DrawFrame_0_001DC900_, 0);
+        Ui_DrawList_1_001829B0(it, base + it->idx * 8, CreditsProc_DrawText_0_001DCF80, 0);
     }
     Menu_DrawBackground_0_00187B20(0);
 }
@@ -311,24 +304,15 @@ void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
         break;
     }
 }
-#undef Credits_HandleEvent_0_001DD650
 
 /* Credits_HandleEvent_0_001DD650 */
-#define gCreditsSdata_00201E44 gCreditsSdata_00201E44__as_Credits_HandleEvent_0_001DD650
-extern s32 gCreditsSdata_00201E44__as_Credits_HandleEvent_0_001DD650;
-#define gCreditsSdata_00201E48 gCreditsSdata_00201E48__as_Credits_HandleEvent_0_001DD650
-extern s32 gCreditsSdata_00201E48__as_Credits_HandleEvent_0_001DD650;
-#define gCreditsSbss_00202334 gCreditsSbss_00202334__as_Credits_HandleEvent_0_001DD650
-extern s32 gCreditsSbss_00202334__as_Credits_HandleEvent_0_001DD650;
-#define gCreditsSbss_00202348 gCreditsSbss_00202348__as_Credits_HandleEvent_0_001DD650
-extern s8 gCreditsSbss_00202348__as_Credits_HandleEvent_0_001DD650;
 
 void Credits_HandleEvent_0_001DD650(s32 *arg0) {
     switch (*arg0) {
     case 25:
         gCreditsSbss_00202340 = 1;
-        gCreditsSdata_00201E44 = 0xC3000000;
-        gCreditsSdata_00201E48 = 0xC3000000;
+        (*(s32 *)&gCreditsSdata_00201E44) = 0xC3000000;
+        (*(s32 *)&gCreditsSdata_00201E48) = 0xC3000000;
         gCreditsSbss_00202348 = 5;
         gCreditsSbss_00202334 = 0;
         gCreditsSbss_0020233C = 0;
@@ -347,10 +331,6 @@ void Credits_HandleEvent_0_001DD650(s32 *arg0) {
         break;
     }
 }
-#undef gCreditsSdata_00201E44
-#undef gCreditsSdata_00201E48
-#undef gCreditsSbss_00202334
-#undef gCreditsSbss_00202348
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

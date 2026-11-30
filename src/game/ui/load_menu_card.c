@@ -28,12 +28,6 @@ void Snd_PlaySe_3_00131600(s32 a, u8 b);
 s8 MenuStack_Pop_1_00189EA0(s32);
 
 /* LoadMenu_LoadB_0_001945B0 */
-#define LoadMenu_UpdateCardFlags_1_00194D90 LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_LoadB_0_001945B0
-void LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_LoadB_0_001945B0(s32, s32 *);
-#define LoadMenu_RetryB_0_00194D20 LoadMenu_RetryB_0_00194D20__as_LoadMenu_LoadB_0_001945B0
-void LoadMenu_RetryB_0_00194D20__as_LoadMenu_LoadB_0_001945B0(s8 *);
-#define LoadMenu_CheckCardB_0_00194C20 LoadMenu_CheckCardB_0_00194C20__as_LoadMenu_LoadB_0_001945B0
-void LoadMenu_CheckCardB_0_00194C20__as_LoadMenu_LoadB_0_001945B0(s8 *);
 
 void LoadMenu_LoadB_0_001945B0(s8 *arg0) {
     s32 r = 0;
@@ -171,9 +165,6 @@ void LoadMenu_LoadB_0_001945B0(s8 *arg0) {
         break;
     }
 }
-#undef LoadMenu_UpdateCardFlags_1_00194D90
-#undef LoadMenu_RetryB_0_00194D20
-#undef LoadMenu_CheckCardB_0_00194C20
 
 /* LoadMenu_BackB_0_00194B90 */
 void LoadMenu_BackB_0_00194B90(A *a) {
@@ -192,12 +183,6 @@ void LoadMenu_BackB_0_00194B90(A *a) {
 }
 
 /* LoadMenu_CheckCardB_0_00194C20 */
-#define MenuProc_Set_1_0018B150 MenuProc_Set_1_0018B150__as_LoadMenu_CheckCardB_0_00194C20
-void MenuProc_Set_1_0018B150__as_LoadMenu_CheckCardB_0_00194C20(f32, s32 *, s32, s32, void (*)(), s32);
-#define LoadMenu_UpdateCardFlags_1_00194D90 LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_CheckCardB_0_00194C20
-void LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_CheckCardB_0_00194C20(s32, s32 *);
-#define LoadMenu_RetryB_0_00194D20 LoadMenu_RetryB_0_00194D20__as_LoadMenu_CheckCardB_0_00194C20
-void LoadMenu_RetryB_0_00194D20__as_LoadMenu_CheckCardB_0_00194C20();
 
 void LoadMenu_CheckCardB_0_00194C20(Obj *o) {
     s32 st;
@@ -222,26 +207,17 @@ void LoadMenu_CheckCardB_0_00194C20(Obj *o) {
         o->xA = 2;
     }
 }
-#undef MenuProc_Set_1_0018B150
-#undef LoadMenu_UpdateCardFlags_1_00194D90
-#undef LoadMenu_RetryB_0_00194D20
 
 /* LoadMenu_RetryB_0_00194D20 */
-#define LoadMenu_UpdateCardFlags_1_00194D90 LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_RetryB_0_00194D20
-int LoadMenu_UpdateCardFlags_1_00194D90__as_LoadMenu_RetryB_0_00194D20();
-#define Snd_PlaySe_3_00131600 Snd_PlaySe_3_00131600__as_LoadMenu_RetryB_0_00194D20
-int Snd_PlaySe_3_00131600__as_LoadMenu_RetryB_0_00194D20();
 
 void LoadMenu_RetryB_0_00194D20(void *arg0) {
-    LoadMenu_UpdateCardFlags_1_00194D90(NULL, (s32) gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90((u8 *)1, (s32) gLoadMenuBss_004A119C);
+    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
+    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
     if (M2C_FIELD(arg0, s32 *, 4) & 0x2000) {
         M2C_FIELD(arg0, s8 *, 0xA) = 2;
         Snd_PlaySe_3_00131600(0x67, (s32) M2C_FIELD(arg0, u8 *, 0xE));
     }
 }
-#undef LoadMenu_UpdateCardFlags_1_00194D90
-#undef Snd_PlaySe_3_00131600
 
 /* LoadMenu_UpdateCardFlags_1_00194D90 */
 void LoadMenu_UpdateCardFlags_1_00194D90(s32 a, F *f) {

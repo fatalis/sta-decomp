@@ -10,7 +10,6 @@ void Mdl_AnimateWrap_0_00171B70(MapObjModel *, s32, f32);
 void sceVu0CopyVector(Vec *, Vec *);
 void Mdl_UpdateBoneMatricesCur_0_00171540(MapObjModel *, Mtx *);
 /* This caller passes the entry's signed halfword item ID. */
-#define MapObj_SpawnContainedItem_0_001BB760 MapObj_SpawnContainedItem_0_001BB760__as_MapObj_PlayAnimImpl_1_001B8350
 void MapObj_SpawnContainedItem_0_001BB760(MapObjArea *, s32, s16, void *, s32);
 
 void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, u32 index, s32 reverse) {

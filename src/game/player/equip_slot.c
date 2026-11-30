@@ -10,16 +10,13 @@ void Player_RecalcStats_1_001CEDC0(s32 v);
 E_Equip_Assign_1_001CCF50* Item_GetTable_1_001AFC90(void);
 
 /* Equip_SetSlot_0_001CCF00 */
-#define Equip_Assign_1_001CCF50 Equip_Assign_1_001CCF50__as_Equip_SetSlot_0_001CCF00
-void Equip_Assign_1_001CCF50__as_Equip_SetSlot_0_001CCF00(void *p, s32 a, s32 b);
 
-void Equip_SetSlot_0_001CCF00(s32 a, s32 b)
+void Equip_SetSlot_0_001CCF00(s32 a, s16 b)
 {
     T *t = PlayerData_Get_2_001C9BA0();
     Equip_Assign_1_001CCF50(t->sub, a, b);
     Player_RecalcStats_1_001CEDC0(3);
 }
-#undef Equip_Assign_1_001CCF50
 
 /* Equip_Assign_1_001CCF50 */
 static inline s32 two(E_Equip_Assign_1_001CCF50 *e) {
@@ -88,8 +85,6 @@ void Equip_Assign_1_001CCF50(s16 *slots, s32 idx, s16 id) {
 }
 
 /* Equip_FindSlot_0_001CD2D0 */
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Equip_FindSlot_0_001CD2D0
-u8 *Item_GetTable_1_001AFC90__as_Equip_FindSlot_0_001CD2D0(void);
 static inline s16 slot(s32 arg0) {
     s8 *v = PlayerData_Get_2_001C9BA0();
     if (arg0 >= 0 && arg0 < 10) {
@@ -117,4 +112,3 @@ s32 Equip_FindSlot_0_001CD2D0(s32 a0) {
     }
     return 0;
 }
-#undef Item_GetTable_1_001AFC90

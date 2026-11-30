@@ -1,7 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gShopMenuData_001F3A50 gShopMenuData_001F3A50__as_shop_menu
-#define gShopMenuData_001F3A70 gShopMenuData_001F3A70__as_shop_menu
-#define gShopMenuData_001F3A90 gShopMenuData_001F3A90__as_shop_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -53,20 +49,22 @@ typedef struct { u32 n; Item *items; } List;
 typedef struct { u8 pad[0x24]; List *list; } Res;
 typedef union { u32 w; s8 b[4]; } Col;
 typedef struct { u8 pad0[0x10]; u8 x10[0x18]; s32 x28; u8 x2C[4]; f32 x30; f32 x34; f32 x38; f32 x3C; } O;
-extern S gShopMenuData_001F3A90[] __attribute__((aligned(16)));
+typedef union { f32 raw[0x8]; S v[1]; } U_gShopMenuData_001F3A90;
+extern U_gShopMenuData_001F3A90 gShopMenuData_001F3A90;
 extern s32 gShopMenuBss_004BABB0[];
 extern s32 D_004BABC8[];
 extern f32 gShopMenuBss_004BABF4[];
 extern f32 D_004BABF8[];
 extern f32 gShopMenuBss_004BAB84[];
 extern f32 D_004BAB88[];
-extern S gShopMenuData_001F3A50[] __attribute__((aligned(16)));
-extern s8 D_001FE7D0__as_ShopProc_DrawCommand_2_001DED50[];
-extern s8 D_001FE7D8__as_ShopProc_DrawCommand_2_001DED50[];
-extern s8 D_001FE7E0__as_ShopProc_DrawCommand_2_001DED50[];
-extern s8 D_001FE7E8__as_ShopProc_DrawCommand_2_001DED50[];
-extern s8 D_001FE7F0__as_ShopProc_DrawCommand_2_001DED50[];
-extern s8 D_001FE7F8__as_ShopProc_DrawCommand_2_001DED50[];
+typedef union { f32 raw[0x8]; S v[1]; } U_gShopMenuData_001F3A50;
+extern U_gShopMenuData_001F3A50 gShopMenuData_001F3A50;
+extern const s8 D_001FE7D0[];
+extern const s8 D_001FE7D8[];
+extern const s8 D_001FE7E0[];
+extern const s8 D_001FE7E8[];
+extern const s8 D_001FE7F0[];
+extern const s8 D_001FE7F8[];
 extern s8 gShopMenuBss_004BABE0[];
 extern f32 gShopMenuBss_004BAC0C[];
 extern f32 gShopMenuBss_004BAC10[];
@@ -77,7 +75,8 @@ extern f32 gShopMenuBss_004BAB9C[];
 extern f32 gShopMenuBss_004BABA0[];
 extern u32 gShopMenuBss_004BABAC[];
 extern S gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
-extern S gShopMenuData_001F3A70 __attribute__((aligned(16)));
+typedef union { f32 raw[0x8]; S v; } U_gShopMenuData_001F3A70;
+extern U_gShopMenuData_001F3A70 gShopMenuData_001F3A70;
 extern s32 gShopMenuSdata_00201E50;
 extern f32 gShopMenuSbss_00202360;
 extern s32 gShopMenuSbss_00202378;
@@ -102,44 +101,28 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3);
 u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
 s32 Text_Render_2_00188010(void *, C);
-s8* Msg_GetText_2_00195B10(s32);
-O_ShopMenu_DrawRingA_0_001DD7F0* MenuLayout_Get_1_00189050(s32);
-s8* MenuLayout_GetSub_1_00189020(s32);
+void *Msg_GetText_2_00195B10(s32);
+void *MenuLayout_Get_1_00189050(s32);
+void *MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(V2 *, V2 *);
 f32 sinf(f32);
 f32 cosf(f32);
 f32 sqrtf(f32);
-void Ui_DrawList_1_001829B0(void *, s8*, void (*)(void), s32);
+void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void Ui_DrawSprite_2_00181680(s32, void*, void*, void*, S*, s32);
 void Ui_DrawWindow_0_00183650(void *);
-void Text_Draw_2_001875C0(s8 *, s32, Col_ShopProc_DrawItemInfo_0_001DDA20, f32, f32, f32);
-u8* Inventory_GetSlot_1_001A97D0(s32);
+void Text_Draw_2_001875C0(f32, f32, f32, void *, s32, Col_ShopProc_DrawItemInfo_0_001DDA20);
+void *Inventory_GetSlot_1_001A97D0(s32);
 E_ShopProc_DrawItemInfo_0_001DDA20* Item_GetTable_1_001AFC90(void);
-u8* Inventory_GetEntry_1_001CC3F0(s32);
+void *Inventory_GetEntry_1_001CC3F0(s32);
 s32 sprintf(void *, void *, ...);
 s8* strcpy(s8 *, s8 *);
 f64 fptodp(f32);
 void Color_Pulse_1_00187960(f32, void *);
 s16 PlayerData_GetGold_0_001CBA30(void);
-R_ShopProc_DrawItemInfo_0_001DDA20* MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemInfo_0_001DDA20(s32);
-O_ShopMenu_DrawRingB_0_001DE0D0* MenuLayout_Get_1_00189050__as_ShopMenu_DrawRingB_0_001DE0D0(s32);
-void Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(char *, s32, Col_ShopProc_DrawItemStats_0_001DE2D0, f32, f32, f32);
-G_ShopProc_DrawItemStats_0_001DE2D0* MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemStats_0_001DE2D0(s32);
-u8* Inventory_GetSlot_1_001A97D0__as_ShopProc_DrawItemStats_0_001DE2D0(s16);
-u8* Inventory_GetEntry_1_001CC3F0__as_ShopProc_DrawItemStats_0_001DE2D0(s16);
-s32 sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(char *, const char *, ...);
-O_ShopMenu_DrawRingC_0_001DEB00* MenuLayout_Get_1_00189050__as_ShopMenu_DrawRingC_0_001DEB00(s32);
-G_ShopProc_DrawCommand_2_001DED50* MenuLayout_GetSub_1_00189020__as_ShopProc_DrawCommand_2_001DED50(s32);
-void Text_Draw_2_001875C0__as_ShopProc_DrawCommand_2_001DED50(f32, f32, f32, s8 *, s32, Col_ShopProc_DrawItemInfo_0_001DDA20);
-void sprintf__as_ShopProc_DrawCommand_2_001DED50(s8 *, s8 *, ...);
 s8* DbItem_FindA_1_0019D4A0(s32);
-Res* MenuLayout_Get_1_00189050__as_Menu_DrawItemFrame_0_001DF470(s32);
-s32 MenuLayout_GetSub_1_00189020__as_Menu_DrawItemFrame_0_001DF470(s32);
-void Ui_DrawList_1_001829B0__as_Menu_DrawItemFrame_0_001DF470(Item *, s32, void (*)(), s32);
 
 /* Menu_DrawHelpText_1_001DD700 */
-#define MenuProc_DrawLabel_0_001DF580 MenuProc_DrawLabel_0_001DF580__as_Menu_DrawHelpText_1_001DD700
-void MenuProc_DrawLabel_0_001DF580__as_Menu_DrawHelpText_1_001DD700();
 
 /* Menu_DrawHelpText_1_001DD700 */
 /* Menu_DrawHelpText_1_001DD700 */
@@ -177,7 +160,7 @@ void ShopMenu_DrawRingA_0_001DD7F0(s32 arg, s32 arg1, f32 ang) {
     Ent_ShopMenu_DrawRingA_0_001DD7F0 e;
     V2 q;
 f32 d, a, t, dx, dy;
-    l = MenuLayout_Get_1_00189050(2)->l;
+    l = ((O_ShopMenu_DrawRingA_0_001DD7F0 *)MenuLayout_Get_1_00189050(2))->l;
     base = MenuLayout_GetSub_1_00189020(2);
     Menu_DrawBackground_0_00187B20(0);
     if (arg1 == -1) {
@@ -201,7 +184,7 @@ f32 d, a, t, dx, dy;
         e.x = 735.0f + d * sinf(a);
         e.y = 129.0f + d * cosf(a);
         }
-        Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, ShopProc_DrawItemInfo_0_001DDA20, arg);
+        Ui_DrawList_1_001829B0(&e, (base + l->p[i].idx * 8), ShopProc_DrawItemInfo_0_001DDA20, arg);
     }
 }
 
@@ -221,7 +204,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
     E_ShopProc_DrawItemInfo_0_001DDA20 *e;
     s32 v;
 
-    t = gShopMenuData_001F3A90[0];
+    t = gShopMenuData_001F3A90.v[0];
     if (id < 300) {
         t.x = o->x30;
         t.y = o->x34;
@@ -237,7 +220,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
     case 300: {
         S t2 __attribute__((aligned(16)));
         t2 = gShopMenuData_001F3AB0[0];
-        q = &MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemInfo_0_001DDA20(0)->q54[kind + 15];
+        q = &((R_ShopProc_DrawItemInfo_0_001DDA20 *)MenuLayout_GetSub_1_00189020(0))->q54[kind + 15];
         col.w = 0x30808080;
         t2.x = o->x38;
         t2.y = o->x3C;
@@ -245,7 +228,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
         break;
     }
     case 301:
-        q = &MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemInfo_0_001DDA20(0)->q5C[kind + 15];
+        q = &((R_ShopProc_DrawItemInfo_0_001DDA20 *)MenuLayout_GetSub_1_00189020(0))->q5C[kind + 15];
         col.w = 0x30808080U;
         t.m[0] = 1.1f;
         t.m[3] = 1.0f;
@@ -284,7 +267,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                     break;
                 case 1:
                 case 4:
-                    v = *Inventory_GetSlot_1_001A97D0(n);
+                    v = *(u8 *)Inventory_GetSlot_1_001A97D0(n);
                     flag = 1;
                     break;
                 case -1:
@@ -292,7 +275,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                 case 3:
                 case 5:
                 case 6:
-                    v = *Inventory_GetEntry_1_001CC3F0(n);
+                    v = *(u8 *)Inventory_GetEntry_1_001CC3F0(n);
                     flag = 0;
                     break;
                 }
@@ -317,7 +300,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                     col.w = 0x80404080;
                 else
                     col.w = 0x80808080;
-                Text_Draw_2_001875C0(buf, 2, col, o->x38, o->x3C, 0.9f);
+                Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, buf, 2, col);
             }
             break;
         case 0x130:
@@ -340,7 +323,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                     strcpy(buf, gShopMenuRodata_001FE758);
                 else
                     sprintf(buf, gShopMenuRodata_001FE760, v);
-                Text_Draw_2_001875C0(buf, 0, col, o->x38, o->x3C, 0.8f);
+                Text_Draw_2_001875C0(o->x38, o->x3C, 0.8f, buf, 0, col);
             }
             break;
         }
@@ -358,7 +341,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                     D_004BABC8[kind] += 0x10;
                 col.w = 0x80808080;
                 sprintf(buf, gShopMenuRodata_001FE768, (double)(u2f_ShopProc_DrawItemInfo_0_001DDA20(e2->x4) / 10.0f));
-                Text_Draw_2_001875C0(buf, 2, col, ((volatile O_ShopProc_DrawItemInfo_0_001DDA20 *)o)->x38, o->x3C, 0.9f);
+                Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemInfo_0_001DDA20 *)o)->x38, o->x3C, 0.9f, buf, 2, col);
             }
             break;
         }
@@ -375,7 +358,7 @@ void ShopMenu_DrawRingB_0_001DE0D0(s32 arg, f32 ang) {
     Ent_ShopMenu_DrawRingA_0_001DD7F0 e;
     V2 q;
 f32 d, a, t, dx, dy;
-    l = MenuLayout_Get_1_00189050__as_ShopMenu_DrawRingB_0_001DE0D0(6)->l;
+    l = ((O_ShopMenu_DrawRingB_0_001DE0D0 *)MenuLayout_Get_1_00189050(6))->l;
     base = MenuLayout_GetSub_1_00189020(6);
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
@@ -394,7 +377,7 @@ f32 d, a, t, dx, dy;
         e.x = 735.0f + d * sinf(a);
         e.y = 129.0f + d * cosf(a);
         }
-        Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, ShopProc_DrawItemStats_0_001DE2D0, arg);
+        Ui_DrawList_1_001829B0(&e, (base + l->p[i].idx * 8), ShopProc_DrawItemStats_0_001DE2D0, arg);
     }
 }
 
@@ -421,7 +404,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     Col_ShopProc_DrawItemStats_0_001DE2D0 cE;
     Col_ShopProc_DrawItemStats_0_001DE2D0 cD;
     u32 s;
-    buf = gShopMenuData_001F3A70;
+    buf = gShopMenuData_001F3A70.v;
     c0.w = 0x80808080;
     if ((u32)(mode - 1000) <= 1 || mode == 1002) {
         switch (gShopMenuSbss_00202378) {
@@ -447,7 +430,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         break;
     case 0x25B: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
-        Rs *q = MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemStats_0_001DE2D0(0)->x54;
+        Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x54;
         buf.x = o->x38;
         buf.y = o->x3C;
         r = &q->r[0];
@@ -456,7 +439,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     }
     case 0x25C: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
-        Rs *q = MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemStats_0_001DE2D0(0)->x5C;
+        Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x5C;
         buf.x = o->x38;
         buf.y = o->x3C;
         r = &q->r[0];
@@ -472,14 +455,14 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
             switch (gShopMenuSbss_00202378) {
             case 1:
             case 4:
-                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*Inventory_GetSlot_1_001A97D0__as_ShopProc_DrawItemStats_0_001DE2D0(id));
+                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*(u8 *)Inventory_GetSlot_1_001A97D0((s16)id));
                 m = 1;
                 break;
             case 2:
             case 3:
             case 5:
             case 6:
-                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*Inventory_GetEntry_1_001CC3F0__as_ShopProc_DrawItemStats_0_001DE2D0(id));
+                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*(u8 *)Inventory_GetEntry_1_001CC3F0((s16)id));
                 m = 0;
                 break;
             case 0:
@@ -490,7 +473,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
             } else {
                 cD.w = 0x80808080;
             }
-            sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, gShopMenuRodata_001FE748, (s32)f);
+            sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE748, (s32)f);
             if (Item_GetCategory_0_001AFBD0(id) == 0) {
                 strcpy(gShopMenuBss_004BAA70, gShopMenuRodata_001FE750);
             } else if (Item_GetCategory_0_001AFBD0(id) == 1) {
@@ -502,7 +485,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
                     break;
                 }
             }
-            Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, 0, cD, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cD);
         }
         break;
     case 0x25E:
@@ -528,16 +511,16 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
                 if (v == 0) {
                     strcpy(gShopMenuBss_004BAA70, gShopMenuRodata_001FE758);
                 } else {
-                    sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, D_001FE790, v);
+                    sprintf(gShopMenuBss_004BAA70, (void *)D_001FE790, v);
                 }
-                Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, 0, cE, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+                Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cE);
                 return;
             }
         }
         break;
     case 0x25F: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
-        Rs *q = MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemStats_0_001DE2D0(0)->x54;
+        Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x54;
         buf.x = o->x38;
         buf.y = o->x3C;
         r = &q->r[1];
@@ -546,7 +529,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     }
     case 0x260: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
-        Rs *q = MenuLayout_GetSub_1_00189020__as_ShopProc_DrawItemStats_0_001DE2D0(0)->x5C;
+        Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x5C;
         buf.x = o->x38;
         buf.y = o->x3C;
         r = &q->r[1];
@@ -557,8 +540,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         if (id > 0) {
             E_ShopProc_DrawItemStats_0_001DE2D0 *e = &Item_GetTable_1_001AFC90()[id];
             c1.w = 0x80808080;
-            sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, gShopMenuRodata_001FE768, fptodp(u2f_ShopProc_DrawItemStats_0_001DE2D0(e->x4) / 10.0f));
-            Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, 0, c1, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+            sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE768, fptodp(u2f_ShopProc_DrawItemStats_0_001DE2D0(e->x4) / 10.0f));
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c1);
             return;
         }
         break;
@@ -577,24 +560,24 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         return;
     case 0x3E9: {
         c9.w = 0x80808080;
-        Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(D_001FE798, 2, c9, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, (void *)D_001FE798, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c9);
         return;
     }
     case 0x3EA:
         if (id > 0) {
             E_ShopProc_DrawItemStats_0_001DE2D0 *e = &Item_GetTable_1_001AFC90()[id];
-            u8 *r = Inventory_GetSlot_1_001A97D0__as_ShopProc_DrawItemStats_0_001DE2D0(id);
+            u8 *r = Inventory_GetSlot_1_001A97D0((s16)id);
             cA.w = 0x80808080;
             if (r[5] == 2) {
-                sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, D_001FE7A0, 5);
+                sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, 5);
             } else {
-                sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, D_001FE7A0, e->x6);
+                sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, e->x6);
             }
-            Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, 2, cA, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cA);
             return;
         }
-        sprintf__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, gShopMenuRodata_001FE750);
-        Text_Draw_2_001875C0__as_ShopProc_DrawItemStats_0_001DE2D0(gShopMenuBss_004BAA70, 2, c0, ((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f);
+        sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE750);
+        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c0);
         break;
     }
 }
@@ -609,7 +592,7 @@ void ShopMenu_DrawRingC_0_001DEB00(s32 arg, s32 arg1, f32 ang) {
     V2 q;
 f32 d, a, t, dx, dy;
     s32 c;
-    l = MenuLayout_Get_1_00189050__as_ShopMenu_DrawRingC_0_001DEB00(6)->l;
+    l = ((O_ShopMenu_DrawRingC_0_001DEB00 *)MenuLayout_Get_1_00189050(6))->l;
     base = MenuLayout_GetSub_1_00189020(6);
     Menu_DrawBackground_0_00187B20(0);
     gShopMenuSbss_00202378 = arg1;
@@ -634,7 +617,7 @@ f32 d, a, t, dx, dy;
         e.x = 108.0f + d * sinf(a);
         e.y = 72.0f + d * cosf(a);
         }
-        Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, ShopProc_DrawCommand_2_001DED50, arg);
+        Ui_DrawList_1_001829B0(&e, (base + l->p[i].idx * 8), ShopProc_DrawCommand_2_001DED50, arg);
     }
 }
 
@@ -662,7 +645,7 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
     E_ShopProc_DrawCommand_2_001DED50 *e;
     s32 k;
 
-    t = gShopMenuData_001F3A50[0];
+    t = gShopMenuData_001F3A50.v[0];
     gShopMenuSbss_0020235C += 0.1f;
     if (id < 2000) {
         t.x = o->x30;
@@ -701,7 +684,7 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
     if (n == id - 1500) {
         gShopMenuSbss_00202368 = 32.0f + o->x38 + 75.0f * sinf(0.1f * gShopMenuSbss_0020235C);
         gShopMenuSbss_00202364 = 32.0f + o->x3C + 75.0f * cosf(0.1f * gShopMenuSbss_0020235C);
-        e = MenuLayout_GetSub_1_00189020__as_ShopProc_DrawCommand_2_001DED50(6)->x34;
+        e = ((G_ShopProc_DrawCommand_2_001DED50 *)MenuLayout_GetSub_1_00189020(6))->x34;
         t.x = o->x38;
         t.y = o->x3C;
         t.m[3] = 1.0f;
@@ -733,7 +716,7 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
             k = 1;
             break;
         }
-        e = &MenuLayout_GetSub_1_00189020__as_ShopProc_DrawCommand_2_001DED50(6)->x34[k];
+        e = &((G_ShopProc_DrawCommand_2_001DED50 *)MenuLayout_GetSub_1_00189020(6))->x34[k];
         t.x = o->x38;
         t.y = o->x3C;
         t.m[3] = 1.0f;
@@ -748,35 +731,35 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
         case 0:
             break;
         case 1:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7D0__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7D0);
             break;
         case 2:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7D8__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7D8);
             break;
         case 3:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7E0__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7E0);
             break;
         case 4:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7E8__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7E8);
             break;
         case 5:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7F0__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7F0);
             break;
         case 6:
-            strcpy(gShopMenuBss_004BAA70, D_001FE7F8__as_ShopProc_DrawCommand_2_001DED50);
+            strcpy(gShopMenuBss_004BAA70, (s8 *)D_001FE7F8);
             break;
         }
-        Text_Draw_2_001875C0__as_ShopProc_DrawCommand_2_001DED50(o->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, c1);
+        Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, c1);
     }
     if (sel == 100) {
         c2.w = 0x80808080;
         c2.b[3] = o->c.b[3] * 2;
         if (id == 100) {
-            Text_Draw_2_001875C0__as_ShopProc_DrawCommand_2_001DED50(o->x38, o->x3C, 0.9f, D_001FE798, 0, c2);
+            Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, (void *)D_001FE798, 0, c2);
         }
         if (id == 0x65) {
-            sprintf__as_ShopProc_DrawCommand_2_001DED50(gShopMenuBss_004BAA70, D_001FE7A0, PlayerData_GetGold_0_001CBA30());
-            Text_Draw_2_001875C0__as_ShopProc_DrawCommand_2_001DED50(o->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, c2);
+            sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, PlayerData_GetGold_0_001CBA30());
+            Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, c2);
         }
     }
 }
@@ -819,25 +802,18 @@ void Menu_DrawItemFrame_0_001DF470(s32 a0, f32 f) {
     List *l;
     s32 base;
 
-    l = MenuLayout_Get_1_00189050__as_Menu_DrawItemFrame_0_001DF470(0)->list;
-    base = MenuLayout_GetSub_1_00189020__as_Menu_DrawItemFrame_0_001DF470(0);
+    l = ((Res *)MenuLayout_Get_1_00189050(0))->list;
+    base = (s32)MenuLayout_GetSub_1_00189020(0);
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
         it.f2C -= 80.0f * f;
-        Ui_DrawList_1_001829B0__as_Menu_DrawItemFrame_0_001DF470(&it, base + l->items[i].idx * 8, MenuProc_DrawLabel_0_001DF580, a0);
+        Ui_DrawList_1_001829B0(&it, (void *)(base + l->items[i].idx * 8), MenuProc_DrawLabel_0_001DF580, a0);
     }
 }
-#undef MenuProc_DrawLabel_0_001DF580
 
 /* MenuProc_DrawLabel_0_001DF580 */
 #pragma explicit_zero_data on
 S D_001F3A30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-#define Ui_DrawSprite_2_00181680 Ui_DrawSprite_2_00181680__as_MenuProc_DrawLabel_0_001DF580
-void Ui_DrawSprite_2_00181680__as_MenuProc_DrawLabel_0_001DF580(s32, void *, void *, void *, S *, u32);
-#define Text_Draw_2_001875C0 Text_Draw_2_001875C0__as_MenuProc_DrawLabel_0_001DF580
-void Text_Draw_2_001875C0__as_MenuProc_DrawLabel_0_001DF580(f32, f32, f32, s32, s32, Col);
-#define Msg_GetText_2_00195B10 Msg_GetText_2_00195B10__as_MenuProc_DrawLabel_0_001DF580
-s32 Msg_GetText_2_00195B10__as_MenuProc_DrawLabel_0_001DF580(s32);
 void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
     S buf __attribute__((aligned(16)));
     Col col;
@@ -853,15 +829,12 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
     case 0x2BC:
         if (id == 100) id = 10;
         col.w = 0x80808080;
-        Text_Draw_2_001875C0(o->x38, o->x3C, 0.8f, Msg_GetText_2_00195B10(id + 0x50), 1, col);
+        Text_Draw_2_001875C0(o->x38, o->x3C, 0.8f, (void *)((s32)Msg_GetText_2_00195B10(id + 0x50)), 1, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&col);
         break;
     case 0x2BD:
         break;
     }
 }
-#undef Ui_DrawSprite_2_00181680
-#undef Text_Draw_2_001875C0
-#undef Msg_GetText_2_00195B10
 
 /* .bss */
 u32 gShopMenuBss_004BAC1C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
@@ -879,13 +852,9 @@ char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss"))) __attribute__
 
 /* .data */
 #pragma explicit_zero_data on
-#undef gShopMenuData_001F3A50
-#undef gShopMenuData_001F3A70
-#undef gShopMenuData_001F3A90
-f32 gShopMenuData_001F3A50[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f };
-u16 gShopMenuData_001F3A60[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-f32 gShopMenuData_001F3A70[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-f32 gShopMenuData_001F3A90[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 S gShopMenuData_001F3AB0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 
 #ifdef NONMATCHING

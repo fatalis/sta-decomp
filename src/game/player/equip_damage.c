@@ -56,8 +56,6 @@ void Equip_DamageWeapon_0_001CC450(u32 a0) {
 }
 
 /* Equip_DamageAmmo_0_001CC5E0 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_DamageAmmo_0_001CC5E0
-X_Equip_DamageAmmo_0_001CC5E0 *PlayerData_Get_2_001C9BA0__as_Equip_DamageAmmo_0_001CC5E0(void);
 static inline s16 slot(s32 i) {
     X_Equip_DamageAmmo_0_001CC5E0 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10) return x->h80[i];
@@ -82,11 +80,8 @@ void Equip_DamageAmmo_0_001CC5E0(void) {
         }
     }
 }
-#undef PlayerData_Get_2_001C9BA0
 
 /* Equip_DamageOnHit_0_001CC6F0 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_DamageOnHit_0_001CC6F0
-X_Equip_DamageOnHit_0_001CC6F0 *PlayerData_Get_2_001C9BA0__as_Equip_DamageOnHit_0_001CC6F0(void);
 static inline T_Equip_DamageOnHit_0_001CC6F0 *getT_Equip_DamageOnHit_0_001CC6F0(s32 i) {
     X_Equip_DamageOnHit_0_001CC6F0 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
@@ -118,11 +113,8 @@ void Equip_DamageOnHit_0_001CC6F0(s32 a0, s32 a1) {
         }
     }
 }
-#undef PlayerData_Get_2_001C9BA0
 
 /* Equip_DamageArmor_0_001CC830 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_DamageArmor_0_001CC830
-X_Equip_DamageArmor_0_001CC830 *PlayerData_Get_2_001C9BA0__as_Equip_DamageArmor_0_001CC830(void);
 static inline T_Equip_DamageArmor_0_001CC830 *getT_Equip_DamageArmor_0_001CC830(s32 i) {
     X_Equip_DamageArmor_0_001CC830 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
@@ -166,13 +158,8 @@ void Equip_DamageArmor_0_001CC830(s32 a0, u32 a1, s32 a2, s32 a3) {
     }
     if (hit) Snd_PlaySe_3_00131600(0x141, 0x7F);
 }
-#undef PlayerData_Get_2_001C9BA0
 
 /* Equip_GetDurability_1_001CCC10 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_GetDurability_1_001CCC10
-X_Equip_GetDurability_1_001CCC10 *PlayerData_Get_2_001C9BA0__as_Equip_GetDurability_1_001CCC10(void);
-#define Item_GetTable_1_001AFC90 Item_GetTable_1_001AFC90__as_Equip_GetDurability_1_001CCC10
-S_Equip_GetDurability_1_001CCC10 *Item_GetTable_1_001AFC90__as_Equip_GetDurability_1_001CCC10(void);
 
 s32 Equip_GetDurability_1_001CCC10(s16 id, s32 arg1) {
     X_Equip_GetDurability_1_001CCC10 *x;
@@ -195,12 +182,8 @@ s32 Equip_GetDurability_1_001CCC10(s16 id, s32 arg1) {
     x->t[id].rem = sum % d;
     return (u8)!x->t[id].hp;
 }
-#undef PlayerData_Get_2_001C9BA0
-#undef Item_GetTable_1_001AFC90
 
 /* Equip_GetSlotEntry_0_001CCD30 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_GetSlotEntry_0_001CCD30
-T_Equip_GetSlotEntry_0_001CCD30 *PlayerData_Get_2_001C9BA0__as_Equip_GetSlotEntry_0_001CCD30(void);
 
 E *Equip_GetSlotEntry_0_001CCD30(s32 i)
 {
@@ -212,11 +195,8 @@ E *Equip_GetSlotEntry_0_001CCD30(s32 i)
     }
     return NULL;
 }
-#undef PlayerData_Get_2_001C9BA0
 
 /* Equip_GetSlotItem_1_001CCD90 */
-#define PlayerData_Get_2_001C9BA0 PlayerData_Get_2_001C9BA0__as_Equip_GetSlotItem_1_001CCD90
-T_Equip_GetSlotItem_1_001CCD90 *PlayerData_Get_2_001C9BA0__as_Equip_GetSlotItem_1_001CCD90(void);
 
 s16 Equip_GetSlotItem_1_001CCD90(s32 i)
 {
@@ -225,4 +205,3 @@ s16 Equip_GetSlotItem_1_001CCD90(s32 i)
         return t->v[i];
     return -1;
 }
-#undef PlayerData_Get_2_001C9BA0

@@ -15,7 +15,7 @@ s32 D_004A4350[0x4];
 extern Q2 gStorageDrawData_001F32F0;
 extern s32 gStorageDrawData_001F32A0[];
 void Storage_Draw_0_001A30E0(u8 *arg0);
-void Storage_DrawStatus_0_001A31E0(f32 f);
+void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f);
 void Storage_Open_0_001A32A0(O *p);
 void Storage_Update_0_001A3380(S *arg0);
 void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2);
@@ -28,16 +28,11 @@ void Menu_DrawRingD_0_00185510(f32, s8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
-void UiAnim_SetTarget_1_0017F470(f32, s32, s32);
+s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Storage_GetEntry_0_001A3560();
 void Snd_PlaySe_3_00131600(s32, s32);
-void Storage_DrawStatus_0_001A31E0__as_Storage_Draw_0_001A30E0(u8 *, f32);
-void Storage_Update_0_001A3380__as_Storage_Open_0_001A32A0(O *);
-s32 UiAnim_SetTarget_1_0017F470__as_Storage_Update_0_001A3380(s32, s32, f32);
 
 /* Storage_Draw_0_001A30E0_ */
-#define StorageProc_Pos_0_001A3500 StorageProc_Pos_0_001A3500__as_Storage_Draw_0_001A30E0_
-void StorageProc_Pos_0_001A3500__as_Storage_Draw_0_001A30E0_();
 
 /* Storage_Draw_0_001A30E0 */
 
@@ -46,7 +41,7 @@ void Storage_Draw_0_001A30E0(u8 *arg0) {
 
     Menu_SetFlags_0_0018A310(0xC);
     if (!(gStorageDrawSdata_00201D90 <= -2.49f)) {
-        Storage_DrawStatus_0_001A31E0__as_Storage_Draw_0_001A30E0(arg0, gStorageDrawSdata_00201D90);
+        Storage_DrawStatus_0_001A31E0(arg0, gStorageDrawSdata_00201D90);
     }
     if (arg0[8] == 0x1F) {
         gStorageDrawSdata_00201D90 = Approachf_3_00187770(gStorageDrawSdata_00201D90, -0.02f, 3.5f);
@@ -60,7 +55,7 @@ void Storage_Draw_0_001A30E0(u8 *arg0) {
 }
 
 /* Storage_DrawStatus_0_001A31E0 */
-void Storage_DrawStatus_0_001A31E0(f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get_2_001C9BA0(); a = Player_GetBodyState_1_001C9B60(); b = PlayerData_Get_2_001C9BA0(); if (Player_Exists_3_001C9BF0()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing_0_00186440(f, p, q, 0, 0); Menu_DrawRingD_0_00185510(f, b); Menu_SetOffset_0_00185B30(0, 0); Menu_DrawRingE_0_00185B40(f, a); UiAnim_UpdateAll_1_0017F5C0(); Menu_DrawFrame_0_00185390(f, 1, 4, D_004A4350[0]); }
+void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get_2_001C9BA0(); a = Player_GetBodyState_1_001C9B60(); b = PlayerData_Get_2_001C9BA0(); if (Player_Exists_3_001C9BF0()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing_0_00186440(f, p, q, 0, 0); Menu_DrawRingD_0_00185510(f, b); Menu_SetOffset_0_00185B30(0, 0); Menu_DrawRingE_0_00185B40(f, a); UiAnim_UpdateAll_1_0017F5C0(); Menu_DrawFrame_0_00185390(f, 1, 4, D_004A4350[0]); }
 
 /* Storage_Open_0_001A32A0 */
 
@@ -84,10 +79,12 @@ void Storage_Open_0_001A32A0(O *p) {
         UiAnim_SetTarget_1_0017F470(D_004A4350[0], 0, 1);
         break;
     case 0x16:
-        Storage_Update_0_001A3380__as_Storage_Open_0_001A32A0(p);
+        Storage_Update_0_001A3380(p);
         break;
     }
 }
+
+static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget_1_0017F470(v, i, k); }
 
 /* Storage_Update_0_001A3380 */
 
@@ -126,7 +123,7 @@ void Storage_Update_0_001A3380(S *arg0) {
         Shop_RecalcPrices_0_001A2EA0();
         Snd_PlaySe_3_00131600(0x65, arg0->bE);
     }
-    if (UiAnim_SetTarget_1_0017F470__as_Storage_Update_0_001A3380(0, 0, D_004A4350[0]) != 0) {
+    if (UiAnim_SetTargetTo(0, 0, D_004A4350[0]) != 0) {
         if (D_004A4350[0] != var_s0) {
             Snd_PlaySe_3_00131600(0x66, arg0->bE);
         }
@@ -134,7 +131,6 @@ void Storage_Update_0_001A3380(S *arg0) {
     }
     arg0->input = 0;
 }
-#undef StorageProc_Pos_0_001A3500
 
 /* StorageProc_Pos_0_001A3500 */
 void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2) {

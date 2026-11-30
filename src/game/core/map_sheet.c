@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gMapSheetBss_004BE0E0 gMapSheetBss_004BE0E0__as_map_sheet
 #include "common.h"
 #include "game/core.h"
 #include "game/ui.h"
@@ -15,7 +13,7 @@ typedef struct {
     union { u32 w; u8 b[4]; } c;
 } S_MapSheet_Draw_0_001ED630;
 typedef struct { s32 x0; s32 x4; s8 x8; s8 p9[3]; s8 xC; } S_MapSheet_Update_0_001ED740;
-extern S_MapSheet_Draw_0_001ED630 gMapSheetBss_004BE0E0;
+extern u8 gMapSheetBss_004BE0E0[];
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 extern s32 gMapSheetSdata_00201E78;
@@ -38,13 +36,13 @@ void MapSheet_Draw_0_001ED630(void) {
     s.b[3] = (s32)gMapSheetSbss_00202404 / 2.0f;
     Ui_DrawSpriteRotated_1_00182080(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &s, 0);
     Ui_BeginSprites_1_00181420();
-    gMapSheetBss_004BE0E0.x2C = 150.0f;
-    gMapSheetBss_004BE0E0.x30 = 50.0f;
-    gMapSheetBss_004BE0E0.x14 = 1.34f;
-    gMapSheetBss_004BE0E0.x18 = 1.3f;
-    gMapSheetBss_004BE0E0.c.w = 0x80FFFFFF;
-    gMapSheetBss_004BE0E0.c.b[3] = (s32)gMapSheetSbss_00202404;
-    Ui_DrawWindow_0_00183650(&gMapSheetBss_004BE0E0);
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x2C = 150.0f;
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x30 = 50.0f;
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x14 = 1.34f;
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x18 = 1.3f;
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->c.w = 0x80FFFFFF;
+    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->c.b[3] = (s32)gMapSheetSbss_00202404;
+    Ui_DrawWindow_0_00183650((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0);
 }
 
 /* MapSheet_Update_0_001ED740 */
@@ -69,7 +67,6 @@ void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a) {
 }
 
 /* .bss */
-#undef gMapSheetBss_004BE0E0
 u8 gMapSheetBss_004BE11C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
 u8 gMapSheetBss_004BE110[0xc] __attribute__((section(".bss"))) __attribute__((aligned(4)));
 u8 gMapSheetBss_004BE10C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));

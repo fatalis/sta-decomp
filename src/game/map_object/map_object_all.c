@@ -112,12 +112,6 @@ void Mtx_Compose_2_00173FD0(E *, Vec *, Vec *, Vec *);
 M_MapObj_Create_0_001BB8A0** Mdl_CreateInstance_0_00174230(s32, s32, s32, s32);
 
 /* MapObj_UpdateAll_0_001BAB70 */
-#define MapObj_InitAnim_1_001BB320 MapObj_InitAnim_1_001BB320__as_MapObj_UpdateAll_0_001BAB70
-void MapObj_InitAnim_1_001BB320__as_MapObj_UpdateAll_0_001BAB70(O_MapObj_UpdateAll_0_001BAB70 *, s32);
-#define MapObj_SetAnimFrame_0_001B87C0 MapObj_SetAnimFrame_0_001B87C0__as_MapObj_UpdateAll_0_001BAB70
-void MapObj_SetAnimFrame_0_001B87C0__as_MapObj_UpdateAll_0_001BAB70(O_MapObj_UpdateAll_0_001BAB70 *, s32, s32, s32, f32, f32);
-#define Mdl_UpdateBoneMatricesCur_0_00171540 Mdl_UpdateBoneMatricesCur_0_00171540__as_MapObj_UpdateAll_0_001BAB70
-void Mdl_UpdateBoneMatricesCur_0_00171540__as_MapObj_UpdateAll_0_001BAB70(H *, B *);
 
 static inline C_MapObj_UpdateAll_0_001BAB70 *getc(O_MapObj_UpdateAll_0_001BAB70 *o, s32 i, s32 ***hp) {
     B *e = &o->x180[i];
@@ -270,15 +264,8 @@ void MapObj_UpdateAll_0_001BAB70(O_MapObj_UpdateAll_0_001BAB70 *o, f32 dt) {
     }
     o->f1D8.f.b4 = 1;
 }
-#undef MapObj_InitAnim_1_001BB320
-#undef MapObj_SetAnimFrame_0_001B87C0
-#undef Mdl_UpdateBoneMatricesCur_0_00171540
 
 /* MapObj_InitAnim_1_001BB320 */
-#define MapObj_SetAnimFrame_0_001B87C0 MapObj_SetAnimFrame_0_001B87C0__as_MapObj_InitAnim_1_001BB320
-void MapObj_SetAnimFrame_0_001B87C0__as_MapObj_InitAnim_1_001BB320(s8 *, u32, s32, s32, f32, f32);
-#define MapObj_SpawnContainedItem_0_001BB760 MapObj_SpawnContainedItem_0_001BB760__as_MapObj_InitAnim_1_001BB320
-void MapObj_SpawnContainedItem_0_001BB760__as_MapObj_InitAnim_1_001BB320(s8 *, u32, s32, s8 *, s32);
 
 void MapObj_InitAnim_1_001BB320(s8 *p, u32 i) {
     s8 *t;
@@ -367,8 +354,6 @@ void MapObj_InitAnim_1_001BB320(s8 *p, u32 i) {
     }
     ((BF51 *)(e + 0x51))->v = 2;
 }
-#undef MapObj_SetAnimFrame_0_001B87C0
-#undef MapObj_SpawnContainedItem_0_001BB760
 
 /* MapObj_SpawnContainedItem_0_001BB760 */
 #define CC (((C_MapObj_SpawnContainedItem_0_001BB760 ***)&gMapSbss_00201E80)[2])
@@ -393,10 +378,6 @@ void MapObj_SpawnContainedItem_0_001BB760(C_MapObj_SpawnContainedItem_0_001BB760
 #undef DD
 
 /* MapObj_Create_0_001BB8A0 */
-#define Map_DecodeTransform_0_001B59E0 Map_DecodeTransform_0_001B59E0__as_MapObj_Create_0_001BB8A0
-void Map_DecodeTransform_0_001B59E0__as_MapObj_Create_0_001BB8A0(S *, Vec *, Vec *, Vec *);
-#define Mdl_UpdateBoneMatricesCur_0_00171540 Mdl_UpdateBoneMatricesCur_0_00171540__as_MapObj_Create_0_001BB8A0
-void Mdl_UpdateBoneMatricesCur_0_00171540__as_MapObj_Create_0_001BB8A0(M_MapObj_Create_0_001BB8A0 *, E *);
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 void MapObj_Create_0_001BB8A0(s32 a0, O_MapObj_Create_0_001BB8A0 *o, s32 a2) {
@@ -457,8 +438,6 @@ void MapObj_Create_0_001BB8A0(s32 a0, O_MapObj_Create_0_001BB8A0 *o, s32 a2) {
         }
     }
 }
-#undef Map_DecodeTransform_0_001B59E0
-#undef Mdl_UpdateBoneMatricesCur_0_00171540
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

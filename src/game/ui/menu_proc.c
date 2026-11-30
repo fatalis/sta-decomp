@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gMenuProcBss_004A0F98 gMenuProcBss_004A0F98__as_menu_proc
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -11,10 +9,9 @@ typedef struct { f32 m[4]; f32 x; f32 y; } S;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C; } P;
 extern s32 gMenuProcBss_004A0F90[];
 extern void (*D_004A0F9C[])(s8 *);
-extern void (*gMenuProcBss_004A0F98[])(s32);
+extern u8 gMenuProcBss_004A0F98[];
 extern s8 gMenuProcRodata_001FCCF0[];
 extern s8 gMenuProcRodata_001FCCF8[];
-extern M gMenuProcBss_004A0F90__as_MenuProc_Run_1_0018B320;
 void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 fparg0);
 void MenuProc_DrawList_0_0018B180(s8 *arg0);
 void MenuProc_CheckReady_0_0018B2E0(s32 a);
@@ -29,7 +26,6 @@ void sprintf(s8 *, s8 *, ...);
 s8* Msg_GetText_2_00195B10(s32);
 s32 strlen(s8 *);
 void memcpy(s8 *, s8 *, s32);
-void MenuProc_DrawConfirm_0_0018B380__as_MenuProc_DrawList_0_0018B180();
 
 /* MenuProc_Set_1_0018B150 */
 /* MenuProc_Set_1_0018B150 */
@@ -77,7 +73,7 @@ void MenuProc_DrawList_0_0018B180(s8 *arg0) {
         off = 0;
         do {
             e = (s32 *)((s8 *)l->list + off);
-            Ui_DrawList_1_001829B0(e, base + *e * 8, MenuProc_DrawConfirm_0_0018B380__as_MenuProc_DrawList_0_0018B180, d);
+            Ui_DrawList_1_001829B0(e, base + *e * 8, MenuProc_DrawConfirm_0_0018B380, d);
             i++;
             off += 0x40;
         } while (i < l->n);
@@ -90,8 +86,8 @@ void MenuProc_DrawList_0_0018B180(s8 *arg0) {
 /* MenuProc_CheckReady_0_0018B2E0 */
 void MenuProc_CheckReady_0_0018B2E0(s32 a)
 {
-    if (gMenuProcBss_004A0F98[0] && D_004A0FAC[0] > 0x74)
-        gMenuProcBss_004A0F98[0](a);
+    if (((void (**)(s32))gMenuProcBss_004A0F98)[0] && D_004A0FAC[0] > 0x74)
+        ((void (**)(s32))gMenuProcBss_004A0F98)[0](a);
 }
 
 /* MenuProc_Run_1_0018B320 */
@@ -99,7 +95,7 @@ void MenuProc_CheckReady_0_0018B2E0(s32 a)
 void MenuProc_Run_1_0018B320(M *m)
 {
     if (m)
-        gMenuProcBss_004A0F90__as_MenuProc_Run_1_0018B320 = *m;
+        (*(M *)gMenuProcBss_004A0F90) = *m;
 }
 
 /* MenuProc_DrawConfirm_0_0018B380 */
@@ -191,6 +187,5 @@ s8 gMenuProcRodata_001FCCF0[0x8] __attribute__((section(".rodata"))) __attribute
 s8 gMenuProcRodata_001FCCF8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x7e, -0x7f, 0x46, 0, 0, 0, 0 };
 
 /* .bss */
-#undef gMenuProcBss_004A0F98
 u8 gMenuProcBss_004A0F98[0x28] __attribute__((section(".bss"))) __attribute__((aligned(4)));
 s32 gMenuProcBss_004A0F90[0x2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

@@ -26,8 +26,6 @@ void sceGsExecLoadImage(Buf *, void *);
 void sceGsSyncPath(s32, s32);
 
 /* Font_DrawDebugText_0_00180F80 */
-#define Font_EmitGlyph_0_00181310 Font_EmitGlyph_0_00181310__as_Font_DrawDebugText_0_00180F80
-void Font_EmitGlyph_0_00181310__as_Font_DrawDebugText_0_00180F80(s16, s16, s8, u8 *, u64 **);
 static inline s32 cl(s32 n) { if (!(n < 0x20)) return 0x20; return n; }
 
 void Font_DrawDebugText_0_00180F80(void) {
@@ -89,7 +87,6 @@ void Font_DrawDebugText_0_00180F80(void) {
     gUiGaugeBss_004880B0[0].b[2] = 0x80;
     gUiGaugeBss_004880B0[0].b[3] = 0x80;
 }
-#undef Font_EmitGlyph_0_00181310
 
 /* Font_UploadTexture_0_00181240 */
 void Font_UploadTexture_0_00181240(void) {

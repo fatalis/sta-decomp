@@ -68,8 +68,6 @@ void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p) {
 }
 
 /* Save_WriteOptions_1_001A8CA0 */
-#define gSaveParseSdata_00201E00 gSaveParseSdata_00201E00__as_Save_WriteOptions_1_001A8CA0
-extern Big_Save_WriteOptions_1_001A8CA0 *gSaveParseSdata_00201E00__as_Save_WriteOptions_1_001A8CA0;
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001A8CA0 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -86,7 +84,6 @@ static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001
 
 void Save_WriteOptions_1_001A8CA0(void) {
 Big_Save_WriteOptions_1_001A8CA0 *b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r0, gSaveParseRodata_001FD990, 0x30, 0x20, 0x10); b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r1, gSaveParseRodata_001FD998, 0xA0, 0x90, 0x80); b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r2, gSaveParseRodata_001FD988, 0x20, 0x10, 0); }
-#undef gSaveParseSdata_00201E00
 
 /* Save_ApplyLoaded_0_001A8E30 */
 void Save_ApplyLoaded_0_001A8E30(void) {
@@ -110,8 +107,6 @@ void Save_ApplyLoaded_0_001A8E30(void) {
 }
 
 /* Save_ParseOptionsB_0_001A8F00 */
-#define gPlayerData_00201DC0 gPlayerData_00201DC0__as_Save_ParseOptionsB_0_001A8F00
-extern Big_Save_ParseOptionsB_0_001A8F00 *gPlayerData_00201DC0__as_Save_ParseOptionsB_0_001A8F00;
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
 void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
@@ -127,29 +122,26 @@ void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
         if (p->tag == (gSaveParseRodata_001FD988[0] | (*c1 << 8) | (*c2 << 16) | (*c3 << 24))) return;
         switch (p->tag) {
         case 0x61534350:
-            memcpy(gPlayerData_00201DC0->x20, s, *d);
+            memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x20, s, *d);
             break;
         case 0x6150414D:
-            memcpy(gPlayerData_00201DC0->x10E0, s, *d);
+            memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x10E0, s, *d);
             break;
         case 0x61454E45:
-            memcpy(gPlayerData_00201DC0->x5AC0, s, *d);
+            memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x5AC0, s, *d);
             break;
         case 0x614D5449:
-            memcpy(gPlayerData_00201DC0->x5B60, s, *d);
+            memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x5B60, s, *d);
             break;
         case 0x61484353:
-            memcpy(gPlayerData_00201DC0->x5C00, s, *d);
+            memcpy(((Big_Save_ParseOptionsB_0_001A8F00 *)gPlayerData_00201DC0)->x5C00, s, *d);
             break;
         }
         p = (Rec_Save_ParseOptionsB_0_001A8F00 *)((u8 *)p + p->x4);
     }
 }
-#undef gPlayerData_00201DC0
 
 /* Save_ParseGame_1_001A9080 */
-#define gPlayerData_00201DC0 gPlayerData_00201DC0__as_Save_ParseGame_1_001A9080
-extern Big_Save_ParseGame_1_001A9080 *gPlayerData_00201DC0__as_Save_ParseGame_1_001A9080;
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_ParseGame_1_001A9080(Rec_Save_ParseGame_1_001A9080 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -180,16 +172,12 @@ void Save_ParseGame_1_001A9080(void) {
     b = gPlayerData_00201DC0; init_Save_ParseGame_1_001A9080(&b->r4, gSaveParseRodata_001FD9C0, 0x2020, 0x2010, 0x2000);
     b = gPlayerData_00201DC0; init_Save_ParseGame_1_001A9080(&b->r5, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
 }
-#undef gPlayerData_00201DC0
 
 /* Save_GetData_1_001A9400 */
-#define gPlayerData_00201DC0 gPlayerData_00201DC0__as_Save_GetData_1_001A9400
-extern s32 gPlayerData_00201DC0__as_Save_GetData_1_001A9400;
 
 s32 Save_GetData_1_001A9400(void) {
-    return gPlayerData_00201DC0;
+    return (*(s32 *)&gPlayerData_00201DC0);
 }
-#undef gPlayerData_00201DC0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

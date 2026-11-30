@@ -154,13 +154,10 @@ void Snd_Update_1_0012D650(void) {
 }
 
 /* Snd_SetOutputMode_1_0012DA60 */
-#define gSoundBankLoadBss_0022EC14 gSoundBankLoadBss_0022EC14__as_Snd_SetOutputMode_1_0012DA60
-extern s8 gSoundBankLoadBss_0022EC14__as_Snd_SetOutputMode_1_0012DA60[];
 
 void Snd_SetOutputMode_1_0012DA60(s32 arg0) {
     (*gSoundBankLoadBss_0022EC14) = (s8) (arg0 % 3);
 }
-#undef gSoundBankLoadBss_0022EC14
 
 /* Snd_StopStream3_0_0012DA80 */
 void Snd_StopStream3_0_0012DA80(void) {

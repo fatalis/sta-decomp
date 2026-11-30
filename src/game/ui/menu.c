@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gMenuData_001F2930 gMenuData_001F2930__as_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/core.h"
@@ -110,7 +108,7 @@ void Menu_UpdateFades_1_0018A910(void);
 void Menu_WaitLoad_0_0018AAD0(s32 *arg0);
 void Pool_Free_2_00128580(s32, s32);
 void Tex_Release_1_00177570(s32);
-void Arc_LoadFile_2_00159DD0(s32, s32, s32 *, s32 *);
+void Arc_LoadFile_2_00159DD0(s32, s32, void *, void *);
 void Ui_SetGlobalFlag_0_00182990(s32 *);
 void Msg_SetParam_0_0018AEA0(s32 *);
 void ImageLoader_SetFlag_0_001E1760(s32 *);
@@ -200,24 +198,18 @@ s32 *Menu_GetStateBuf_0_00189000(s32 arg0) {
 }
 
 /* MenuLayout_GetSub_1_00189020 */
-#define D_0049F8A0 D_0049F8A0__as_MenuLayout_GetSub_1_00189020
-extern E_MenuLayout_GetSub_1_00189020 D_0049F8A0__as_MenuLayout_GetSub_1_00189020[];
 
 void *MenuLayout_GetSub_1_00189020(s32 i)
 {
-    return D_0049F8A0[i].sub;
+    return ((E_MenuLayout_GetSub_1_00189020 *)D_0049F8A0)[i].sub;
 }
-#undef D_0049F8A0
 
 /* MenuLayout_Get_1_00189050 */
-#define D_0049F8A0 D_0049F8A0__as_MenuLayout_Get_1_00189050
-extern E_MenuLayout_Get_1_00189050 D_0049F8A0__as_MenuLayout_Get_1_00189050[];
 
 E_MenuLayout_Get_1_00189050 *MenuLayout_Get_1_00189050(s32 i)
 {
-    return &D_0049F8A0[i];
+    return &((E_MenuLayout_Get_1_00189050 *)D_0049F8A0)[i];
 }
-#undef D_0049F8A0
 
 /* Menu_FreeSystemRes_0_00189080 */
 
@@ -254,8 +246,6 @@ void Menu_FreeSystemRes_0_00189080(void) {
 }
 
 /* Menu_LoadSystemRes_0_001891C0 */
-#define MenuLayout_BindTextures_0_00189D50 MenuLayout_BindTextures_0_00189D50__as_Menu_LoadSystemRes_0_001891C0
-void MenuLayout_BindTextures_0_00189D50__as_Menu_LoadSystemRes_0_001891C0(s32, s32 *, s32);
 void Menu_LoadSystemRes_0_001891C0(void) {
     u32 i;
     s32 *pl;
@@ -270,7 +260,7 @@ void Menu_LoadSystemRes_0_001891C0(void) {
         pl = D_0049F8A0;
         g = D_0049FFD0;
         do {
-            MenuLayout_BindTextures_0_00189D50(pl[0x1BC], g, a);
+            MenuLayout_BindTextures_0_00189D50((void *)pl[0x1BC], g, a);
             i++;
             pl++;
         } while (i < D_004A01D8[0]);
@@ -278,7 +268,6 @@ void Menu_LoadSystemRes_0_001891C0(void) {
     D_004A01D4[0] = a;
     D_004A01DC[0] = b;
 }
-#undef MenuLayout_BindTextures_0_00189D50
 
 /* Menu_FreeRes_0_00189270 */
 
@@ -379,38 +368,25 @@ void Menu_FreeRes_0_00189270(void) {
 }
 
 /* Menu_LoadTitleRes_0_00189580 */
-#define gMenuSbss_002020DC gMenuSbss_002020DC__as_Menu_LoadTitleRes_0_00189580
-extern s32 *gMenuSbss_002020DC__as_Menu_LoadTitleRes_0_00189580;
-#define Arc_LoadFile_2_00159DD0 Arc_LoadFile_2_00159DD0__as_Menu_LoadTitleRes_0_00189580
-void Arc_LoadFile_2_00159DD0__as_Menu_LoadTitleRes_0_00189580(s32, s32 *, s32 *, s32 *);
-#define MenuLayout_BindTextures_0_00189D50 MenuLayout_BindTextures_0_00189D50__as_Menu_LoadTitleRes_0_00189580
-void MenuLayout_BindTextures_0_00189D50__as_Menu_LoadTitleRes_0_00189580(s32, s32 *, s32);
 
 void Menu_LoadTitleRes_0_00189580(void) {
     s32 a; s32 b; s32 c; s32 d; s32 e; s32 f;
     u32 i; s32 *p; s32 *q;
     a = 0; b = 0;
-    Arc_LoadFile_2_00159DD0(0x0EBC6141, gMenuSbss_002020DC, &a, &b);
-    i = 0; if (i < D_0049FF88[0]) { p = D_0049F8A0; q = D_0049FD80; do { MenuLayout_BindTextures_0_00189D50(p[0x128], q, a); i++; p++; } while (i < D_0049FF88[0]); }
+    Arc_LoadFile_2_00159DD0(0x0EBC6141, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
+    i = 0; if (i < D_0049FF88[0]) { p = D_0049F8A0; q = D_0049FD80; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x128], q, a); i++; p++; } while (i < D_0049FF88[0]); }
     c = 0; d = 0;
     D_0049FF84[0] = a; D_0049FF8C[0] = b;
-    Arc_LoadFile_2_00159DD0(0xF732041D, gMenuSbss_002020DC, &c, &d);
-    i = 0; if (i < D_0049FD38[0]) { p = D_0049F8A0; q = D_0049FB30; do { MenuLayout_BindTextures_0_00189D50(p[0x94], q, c); i++; p++; } while (i < D_0049FD38[0]); }
+    Arc_LoadFile_2_00159DD0(0xF732041D, (s32)((s32 *)gMenuSbss_002020DC), &c, &d);
+    i = 0; if (i < D_0049FD38[0]) { p = D_0049F8A0; q = D_0049FB30; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x94], q, c); i++; p++; } while (i < D_0049FD38[0]); }
     e = 0; f = 0;
     D_0049FD34[0] = c; D_0049FD3C[0] = d;
-    Arc_LoadFile_2_00159DD0(0x90BC19D0, gMenuSbss_002020DC, &e, &f);
-    i = 0; if (i < D_004A08C8[0]) { p = D_0049F8A0; q = D_004A06C0; do { MenuLayout_BindTextures_0_00189D50(p[0x378], q, e); i++; p++; } while (i < D_004A08C8[0]); }
+    Arc_LoadFile_2_00159DD0(0x90BC19D0, (s32)((s32 *)gMenuSbss_002020DC), &e, &f);
+    i = 0; if (i < D_004A08C8[0]) { p = D_0049F8A0; q = D_004A06C0; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x378], q, e); i++; p++; } while (i < D_004A08C8[0]); }
     D_004A08C4[0] = e; D_004A08CC[0] = f;
 }
-#undef Arc_LoadFile_2_00159DD0
-#undef MenuLayout_BindTextures_0_00189D50
-#undef gMenuSbss_002020DC
 
 /* Menu_LoadLayout_0_00189740 */
-#define gMenuSbss_002020DC gMenuSbss_002020DC__as_Menu_LoadLayout_0_00189740
-extern s32 *gMenuSbss_002020DC__as_Menu_LoadLayout_0_00189740;
-#define Arc_LoadFile_2_00159DD0 Arc_LoadFile_2_00159DD0__as_Menu_LoadLayout_0_00189740
-void Arc_LoadFile_2_00159DD0__as_Menu_LoadLayout_0_00189740(s32, s32 *, u8 ***, s32 *);
 
 static inline u8 *hdr2(Tbl *t, u32 j, u8 *p) { u8 *q; t->x[j] = (Hdr *)p; q = p + 0x10; t->x[j]->p = q; return q + t->x[j]->n * 0x40; }
 void Menu_LoadLayout_0_00189740(Tbl *t, u64 key) {
@@ -421,7 +397,7 @@ void Menu_LoadLayout_0_00189740(Tbl *t, u64 key) {
     u8 *p; u32 j; u32 m;
     b = 0;
     a = 0;
-    Arc_LoadFile_2_00159DD0((s32)key, gMenuSbss_002020DC, &a, &b);
+    Arc_LoadFile_2_00159DD0((s32)key, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
     p = *a;
     n = *(u32 *)p;
     p += 0x10;
@@ -438,52 +414,38 @@ p = hdr2(t, j, p);
     t->n = m;
     t->a = a;
 }
-#undef Arc_LoadFile_2_00159DD0
-#undef gMenuSbss_002020DC
 
 /* Menu_LoadGameRes_0_00189AD0 */
-#define gMenuSbss_002020DC gMenuSbss_002020DC__as_Menu_LoadGameRes_0_00189AD0
-extern s32 *gMenuSbss_002020DC__as_Menu_LoadGameRes_0_00189AD0;
-#define Arc_LoadFile_2_00159DD0 Arc_LoadFile_2_00159DD0__as_Menu_LoadGameRes_0_00189AD0
-void Arc_LoadFile_2_00159DD0__as_Menu_LoadGameRes_0_00189AD0(s32, s32 *, s32 *, s32 *);
-#define MenuLayout_BindTextures_0_00189D50 MenuLayout_BindTextures_0_00189D50__as_Menu_LoadGameRes_0_00189AD0
-void MenuLayout_BindTextures_0_00189D50__as_Menu_LoadGameRes_0_00189AD0(s32, s32 *, s32);
-#define Menu_SetParam_0_0018A410 Menu_SetParam_0_0018A410__as_Menu_LoadGameRes_0_00189AD0
-void Menu_SetParam_0_0018A410__as_Menu_LoadGameRes_0_00189AD0(s32 *);
 
 void Menu_LoadGameRes_0_00189AD0(s32 *arg0) {
     s32 a; s32 b; s32 c; s32 d; s32 e; s32 f;
     u32 i; s32 *p; s32 *r; s32 *q; u32 j;
-    gMenuSbss_002020DC = arg0;
+    (*(s32 **)&gMenuSbss_002020DC) = arg0;
     Menu_LoadLayout_0_00189740(D_0049F8A0, 0x13BCC6E4);
     a = 0; b = 0;
-    Arc_LoadFile_2_00159DD0(0x13BD5472, gMenuSbss_002020DC, &a, &b);
-    i = 0; if (i < D_0049FAE8[0]) { p = D_0049F8A0; do { MenuLayout_BindTextures_0_00189D50(p[0], D_0049F8E0, a); i++; p++; } while (i < D_0049FAE8[0]); }
+    Arc_LoadFile_2_00159DD0(0x13BD5472, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
+    i = 0; if (i < D_0049FAE8[0]) { p = D_0049F8A0; do { MenuLayout_BindTextures_0_00189D50((void *)p[0], D_0049F8E0, a); i++; p++; } while (i < D_0049FAE8[0]); }
     D_0049FAE4[0] = a; D_0049FAEC[0] = b;
     Menu_LoadLayout_0_00189740(D_004A0430, 0x9D2D9756);
     c = 0; d = 0;
-    Arc_LoadFile_2_00159DD0(0x9D2C05C0, gMenuSbss_002020DC, &c, &d);
-    j = 0; if (j < D_004A0678[0]) { r = D_0049F8A0; q = D_004A0470; do { MenuLayout_BindTextures_0_00189D50(r[0x2E4], q, c); j++; r++; } while (j < D_004A0678[0]); }
+    Arc_LoadFile_2_00159DD0(0x9D2C05C0, (s32)((s32 *)gMenuSbss_002020DC), &c, &d);
+    j = 0; if (j < D_004A0678[0]) { r = D_0049F8A0; q = D_004A0470; do { MenuLayout_BindTextures_0_00189D50((void *)r[0x2E4], q, c); j++; r++; } while (j < D_004A0678[0]); }
     D_004A0674[0] = c; D_004A067C[0] = d;
     Menu_LoadLayout_0_00189740(D_004A01E0, 0x0178F67D);
     e = 0; f = 0;
-    Arc_LoadFile_2_00159DD0(0x017964EB, gMenuSbss_002020DC, &e, &f);
-    j = 0; if (j < D_004A0428[0]) { r = D_0049F8A0; q = D_004A0220; do { MenuLayout_BindTextures_0_00189D50(r[0x250], q, e); j++; r++; } while (j < D_004A0428[0]); }
+    Arc_LoadFile_2_00159DD0(0x017964EB, (s32)((s32 *)gMenuSbss_002020DC), &e, &f);
+    j = 0; if (j < D_004A0428[0]) { r = D_0049F8A0; q = D_004A0220; do { MenuLayout_BindTextures_0_00189D50((void *)r[0x250], q, e); j++; r++; } while (j < D_004A0428[0]); }
     D_004A0424[0] = e; D_004A042C[0] = f;
     Menu_LoadLayout_0_00189740(D_0049FD40, 0x0EBDF3D7);
     Menu_LoadLayout_0_00189740(D_0049FAF0, 0xF733968B);
     Menu_LoadLayout_0_00189740(D_004A0680, 0x90BD8B46);
     Menu_LoadLayout_0_00189740(D_0049FF90, 0x45E9E286);
-    Ui_SetGlobalFlag_0_00182990(gMenuSbss_002020DC);
-    Menu_SetParam_0_0018A410(gMenuSbss_002020DC);
-    Msg_SetParam_0_0018AEA0(gMenuSbss_002020DC);
+    Ui_SetGlobalFlag_0_00182990(((s32 *)gMenuSbss_002020DC));
+    Menu_SetParam_0_0018A410((s32)((s32 *)gMenuSbss_002020DC));
+    Msg_SetParam_0_0018AEA0(((s32 *)gMenuSbss_002020DC));
     Ui_Nop_2_00180F40();
-    ImageLoader_SetFlag_0_001E1760(gMenuSbss_002020DC);
+    ImageLoader_SetFlag_0_001E1760(((s32 *)gMenuSbss_002020DC));
 }
-#undef Arc_LoadFile_2_00159DD0
-#undef MenuLayout_BindTextures_0_00189D50
-#undef Menu_SetParam_0_0018A410
-#undef gMenuSbss_002020DC
 
 /* MenuLayout_BindTextures_0_00189D50 */
 s32 MenuLayout_BindTextures_0_00189D50(A *a, T *t, s32 k) {
@@ -582,13 +544,11 @@ void Menu_Draw_1_00189F40(void) {
 }
 
 /* Menu_Update_1_0018A200 */
-#define gMenuBss_004A0B20 gMenuBss_004A0B20__as_Menu_Update_1_0018A200
-extern s32 gMenuBss_004A0B20__as_Menu_Update_1_0018A200[];
 
 void Menu_Update_1_0018A200(void) {
     Menu_SaveOptions_1_0018E460();
-    Menu_WaitLoad_0_0018AAD0(gMenuBss_004A0B20);
-    switch (gMenuBss_004A0B20[0]) {
+    Menu_WaitLoad_0_0018AAD0((s32 *)gMenuBss_004A0B20);
+    switch (((s32 *)gMenuBss_004A0B20)[0]) {
     case 0:
         gMenuBss_004A0B24[0] = 0;
         break;
@@ -602,17 +562,16 @@ void Menu_Update_1_0018A200(void) {
         break;
     }
     if (D_004A0B2B[0] == 0) {
-        gMenuData_001F27D0[gMenuSdata_00201CF0](gMenuBss_004A0B20);
+        gMenuData_001F27D0[gMenuSdata_00201CF0]((s32 *)gMenuBss_004A0B20);
     }
     if (D_004A0B2A[0] != 0) {
-        gMenuData_001F27D0[0](gMenuBss_004A0B20);
+        gMenuData_001F27D0[0]((s32 *)gMenuBss_004A0B20);
     }
     gMenuBss_004A0B24[0] = 0;
-    Menu_HandleEvent_0_0018A420(gMenuBss_004A0B20);
+    Menu_HandleEvent_0_0018A420((s32 *)gMenuBss_004A0B20);
     Strm_Update_1_001304C0();
     Menu_RestoreOptions_1_0018E450();
 }
-#undef gMenuBss_004A0B20
 
 /* Menu_SetFlags_0_0018A310 */
 void Menu_SetFlags_0_0018A310(s32 arg0) {
@@ -632,32 +591,26 @@ void Menu_SetSubMode_0_0018A330(s8 arg0) {
 }
 
 /* Menu_Open_1_0018A350 */
-#define gMenuBss_004A0B20 gMenuBss_004A0B20__as_Menu_Open_1_0018A350
-extern s32 gMenuBss_004A0B20__as_Menu_Open_1_0018A350[];
-#define D_004A0B34 D_004A0B34__as_Menu_Open_1_0018A350
-extern s32 D_004A0B34__as_Menu_Open_1_0018A350[];
 
 void Menu_Open_1_0018A350(s8 arg0) {
     (*gMenuBss_004A0B28) = arg0;
     (*D_004A0B29) = 0;
-    (*gMenuBss_004A0B20) = 0x1F;
+    (*((s32 *)gMenuBss_004A0B20)) = 0x1F;
     (*D_004A0B2E) = 0x7F;
     (*D_004A0B2F) = 0;
     (*gMenuBss_004A0B2C) = 0;
-    (*D_004A0B34) = 0;
+    (*((s32 *)D_004A0B34)) = 0;
     Ui_SetAlphaClamped_0_00182050(0x80);
-    Hud_Reset_0_0019A7E0(gMenuBss_004A0B20);
-    GameOver_Reset_0_0019E8A0(gMenuBss_004A0B20);
-    ItemMenu_Reset_0_0019DF80(gMenuBss_004A0B20);
-    Equip_Reset_0_00199170(gMenuBss_004A0B20);
+    Hud_Reset_0_0019A7E0((s32 *)gMenuBss_004A0B20);
+    GameOver_Reset_0_0019E8A0((s32 *)gMenuBss_004A0B20);
+    ItemMenu_Reset_0_0019DF80((s32 *)gMenuBss_004A0B20);
+    Equip_Reset_0_00199170((s32 *)gMenuBss_004A0B20);
     Msg_Close_1_0018B0C0();
     (*gMenuBss_004A0B10) = 0;
     (*gMenuBss_004A0B14) = 0;
     (*gMenuBss_004A0B18) = 0;
     (*gMenuBss_004A0B1C) = 0;
 }
-#undef gMenuBss_004A0B20
-#undef D_004A0B34
 
 /* Menu_SetParam_0_0018A410 */
 void Menu_SetParam_0_0018A410(s32 arg0) {
@@ -731,8 +684,6 @@ void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step)
 }
 
 /* Pause_Update_0_0018A650 */
-#define Menu_GetStateBuf_0_00189000 Menu_GetStateBuf_0_00189000__as_Pause_Update_0_0018A650
-s32 Menu_GetStateBuf_0_00189000__as_Pause_Update_0_0018A650(s32);
 
 void Pause_Update_0_0018A650(Arg *arg0) {
     Buf s = {0};
@@ -741,8 +692,8 @@ void Pause_Update_0_0018A650(Arg *arg0) {
         gMenuSbss_00202104 += 4.0f;
         if (gMenuSbss_00202104 > 128.0f) {
             MenuStack_Clear_1_00189E90();
-            Save_ParseOptions_1_001A8B90(Menu_GetStateBuf_0_00189000(1));
-            Save_ParseOptionsB_0_001A8F00(Menu_GetStateBuf_0_00189000(0));
+            Save_ParseOptions_1_001A8B90((s32)Menu_GetStateBuf_0_00189000(1));
+            Save_ParseOptionsB_0_001A8F00((s32)Menu_GetStateBuf_0_00189000(0));
             Game_RequestMode12A_0_0012C0A0();
             Strm_Stop_2_00130440();
             gMenuData_001F29EC[0] = -2.89f;
@@ -787,7 +738,6 @@ void Pause_Update_0_0018A650(Arg *arg0) {
         Ui_BeginSprites_1_00181420();
     }
 }
-#undef Menu_GetStateBuf_0_00189000
 
 /* Menu_UpdateFades_1_0018A910 */
 void Menu_UpdateFades_1_0018A910(void) {
@@ -873,7 +823,7 @@ void Ending_OpenLoadMenu_0_00194F60(void);
 void Ending_Update_0_001ED9A0(void);
 void Equip_Open_0_001997A0(void);
 void GameOver_Update_2_0019EDC0(void);
-void Hud_Update_1_0019B560(void);
+void Hud_Update_1_0019B560(void *);
 void ItemMenu_Open_0_0019D290(void);
 void LoadMenu_HandleEvent_0_00192900(void);
 void LoadMenu_Open_0_001939B0(void);
@@ -946,9 +896,8 @@ s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss"))) __attribute__((align
 
 /* .data */
 #pragma explicit_zero_data on
-#undef gMenuData_001F2930
 void Option_DrawFrame_0_0018E980(void);
-s32 gMenuData_001F2930[0x2c] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, (s32)Credits_DrawBg_0_001DCE70, (s32)Credits_DrawBg_0_001DCE70, 0, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, 0, 0, (s32)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+void (*gMenuData_001F2930[0x2c])(void *) __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 f32 gMenuData_001F29E0[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
 f32 gMenuData_001F29E4[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
 f32 gMenuData_001F29E8[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };

@@ -15,17 +15,13 @@ void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0InversMatrix(Mtx *, Mtx *);
 void sceVu0ApplyMatrix(Vec*, Mtx*, void *);
-s32 Coll_RayVsAabb_1_0014F0C0(Vec *, Vec *, f32, void *);
+s32 Coll_RayVsAabb_1_0014F0C0(void *, void *, f32, void *);
 s32 Coll_TestTriangle_1_00152D90(Res *, Ray *, Vec *, Tri *, Mtx *, s32, s32);
 void sceVu0CopyMatrix(Mtx *, Mtx *);
 void sceVu0Normalize(Vec *, Vec *);
 s32 Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, s32 *);
 
 /* Coll_RayVsMesh_1_0014DDE0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_RayVsMesh_1_0014DDE0
-void sceVu0CopyVector__as_Coll_RayVsMesh_1_0014DDE0(Vec *, void *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Coll_RayVsMesh_1_0014DDE0
-void sceVu0ApplyMatrix__as_Coll_RayVsMesh_1_0014DDE0(Vec *, Mtx *, Vec *);
 
 s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
@@ -109,12 +105,8 @@ s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 ba
     }
     return ret;
 }
-#undef sceVu0CopyVector
-#undef sceVu0ApplyMatrix
 
 /* Coll_CapsuleVsMesh_1_0014E230 */
-#define Coll_RayVsAabb_1_0014F0C0 Coll_RayVsAabb_1_0014F0C0__as_Coll_CapsuleVsMesh_1_0014E230
-s32 Coll_RayVsAabb_1_0014F0C0__as_Coll_CapsuleVsMesh_1_0014E230(f32, Vec *, Vec *, s8 *);
 
 s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *base, CollisionVector o1, CollisionVector o2, Mtx *m, u8 mask, u8 flag) {
     Mtx m250;
@@ -159,13 +151,13 @@ s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *bas
     msk = mask;
     for (i = 0; i < 8; i++) {
         if (((1 << i) & msk) && lst[MESH_STRIP_OFFSETS] != 0 && lst[MESH_STRIP_BOUNDS] != 0) {
-            if (!flag || Coll_RayVsAabb_1_0014F0C0(0.0f, &CD[0], &CD[1], q + 0x20)) {
+            if (!flag || Coll_RayVsAabb_1_0014F0C0(&CD[0], &CD[1], 0.0f, (q + 0x20))) {
                 s4 = (s8 *)(base + lst[MESH_STRIP_OFFSETS]);
                 s6 = (s8 *)(base + lst[MESH_STRIP_BOUNDS]);
                 for (j = 0; j < *cnt; j++) {
                     f2 = 0;
                     if (D_00222A18[0] == -1 || j == D_00222A18[0]) {
-                        if (!flag || Coll_RayVsAabb_1_0014F0C0(0.0f, &CD[0], &CD[1], s6)) {
+                        if (!flag || Coll_RayVsAabb_1_0014F0C0(&CD[0], &CD[1], 0.0f, s6)) {
                             s0 = (Vec *)(r + *(s32 *)(s4 + 4));
                             s2 = (s8 *)s0 + 0x20;
                             if (*((u8 *)s0 + 0xC) & 1) f2 = 1;
@@ -214,4 +206,3 @@ s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *bas
     sceVu0CopyVector(o2, &S[1]);
     return ret;
 }
-#undef Coll_RayVsAabb_1_0014F0C0

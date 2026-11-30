@@ -39,17 +39,13 @@ extern u16 gSfxSystemSbss_00201FD8;
 extern u32 gGameMainSbss_00201E94;
 void Fx_EvalTrackB_1_00162CE0(s8 *a0, Src *a1, f32 f);
 s32 Fx_SpawnBurst_1_00162F30(s32 p0, s32 n, s32 p2, A *a, s32 p4, H *h, s32 p6);
-void Fx_EvalCurveVec_1_001631E0(Out *out, Hdr_Fx_EvalCurveVec_1_001631E0 *h, Mod *mods, s32 *keys, s32 loop, f32 t, f32 len);
-void Fx_EvalCurve_1_00163700(f32 *out, Hdr_Fx_EvalCurve_1_00163700 *h, Mod *mods, s32 *keys, s32 loop, f32 t, f32 len);
+void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, Hdr_Fx_EvalCurveVec_1_001631E0 *h, Mod *mods, s32 *keys, s32 loop, f32 len);
+void Fx_EvalCurve_1_00163700(f32 t, f32 *out, Hdr_Fx_EvalCurve_1_00163700 *h, Mod *mods, s32 *keys, s32 loop, f32 len);
 s32 Fx_SpawnParticle_1_00161060(u16, s32, s32, s32, A *, H *, s32);
 f32 fabsf(f32);
 u16 Rand_Next_3_0015ED20(void);
 
 /* Fx_EvalTrackB_1_00162CE0 */
-#define Fx_EvalCurve_1_00163700 Fx_EvalCurve_1_00163700__as_Fx_EvalTrackB_1_00162CE0
-void Fx_EvalCurve_1_00163700__as_Fx_EvalTrackB_1_00162CE0(f32, void *, void *, void *, void *, s32, f32);
-#define Fx_EvalCurveVec_1_001631E0 Fx_EvalCurveVec_1_001631E0__as_Fx_EvalTrackB_1_00162CE0
-void Fx_EvalCurveVec_1_001631E0__as_Fx_EvalTrackB_1_00162CE0(f32, void *, void *, void *, void *, s32, f32);
 
 void Fx_EvalTrackB_1_00162CE0(s8 *a0, Src *a1, f32 f) {
     s8 *base;
@@ -64,30 +60,28 @@ void Fx_EvalTrackB_1_00162CE0(s8 *a0, Src *a1, f32 f) {
     flag = (0.0f < a1->m44) ^ 1;
     t = 0.033333335f * (u32)a1->m0;
     if (a1->m28 & 1) {
-        Fx_EvalCurve_1_00163700(f, a0 + 0x20, a1->m2C, base, p, flag, t);
+        Fx_EvalCurve_1_00163700(f, (void *)(a0 + 0x20), (void *)(a1->m2C), base, p, flag, t);
     }
     if (a1->m28 & 2) {
-        Fx_EvalCurveVec_1_001631E0(f, a0, a1->m34, base, p, flag, t);
+        Fx_EvalCurveVec_1_001631E0(f, (void *)(a0), (void *)(a1->m34), base, p, flag, t);
         *(f32 *)(a0 + 0xC) = 1.0f;
     }
     if (a1->m28 & 4) {
-        Fx_EvalCurve_1_00163700(f, a0 + 0x24, &a1->m44, base, p, flag, t);
+        Fx_EvalCurve_1_00163700(f, (void *)(a0 + 0x24), (void *)(&a1->m44), base, p, flag, t);
     }
     if (a1->m28 & 8) {
-        Fx_EvalCurveVec_1_001631E0(f, a0 + 0x10, a1->m4C, base, p, flag, t);
+        Fx_EvalCurveVec_1_001631E0(f, (void *)(a0 + 0x10), (void *)(a1->m4C), base, p, flag, t);
     }
     if (a1->m28 & 0x10) {
-        Fx_EvalCurve_1_00163700(f, a0 + 0xC, a1->m5C, base, p, flag, t);
+        Fx_EvalCurve_1_00163700(f, (void *)(a0 + 0xC), (void *)(a1->m5C), base, p, flag, t);
     }
     if (a1->m28 & 0x20) {
-        Fx_EvalCurve_1_00163700(f, a0 + 0x28, a1->m64, base, p, flag, t);
+        Fx_EvalCurve_1_00163700(f, (void *)(a0 + 0x28), (void *)(a1->m64), base, p, flag, t);
     }
     if (a1->m28 & 0x40) {
-        Fx_EvalCurve_1_00163700(f, a0 + 0x2C, a1->m6C, base, p, flag, t);
+        Fx_EvalCurve_1_00163700(f, (void *)(a0 + 0x2C), (void *)(a1->m6C), base, p, flag, t);
     }
 }
-#undef Fx_EvalCurve_1_00163700
-#undef Fx_EvalCurveVec_1_001631E0
 
 /* Fx_SpawnBurst_1_00162F30 */
 s32 Fx_SpawnBurst_1_00162F30(s32 p0, s32 n, s32 p2, A *a, s32 p4, H *h, s32 p6) {
@@ -192,7 +186,7 @@ static inline void interp_Fx_EvalCurveVec_1_001631E0(Out *out, Hdr_Fx_EvalCurveV
     }
 }
 
-void Fx_EvalCurveVec_1_001631E0(Out *out, Hdr_Fx_EvalCurveVec_1_001631E0 *h, Mod *mods, s32 *keys, s32 loop, f32 t, f32 len) {
+void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, Hdr_Fx_EvalCurveVec_1_001631E0 *h, Mod *mods, s32 *keys, s32 loop, f32 len) {
     Noise p;
     f32 res[4];
     s32 idx;
@@ -301,7 +295,7 @@ static inline void interp_Fx_EvalCurve_1_00163700(f32 *out, Hdr_Fx_EvalCurve_1_0
     }
 }
 
-void Fx_EvalCurve_1_00163700(f32 *out, Hdr_Fx_EvalCurve_1_00163700 *h, Mod *mods, s32 *keys, s32 loop, f32 t, f32 len) {
+void Fx_EvalCurve_1_00163700(f32 t, f32 *out, Hdr_Fx_EvalCurve_1_00163700 *h, Mod *mods, s32 *keys, s32 loop, f32 len) {
     f32 res;
     Noise p;
     Key_Fx_EvalCurve_1_00163700 *lo;

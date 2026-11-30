@@ -10,7 +10,6 @@ typedef struct { s32 x0, x4; s16 x8, xA; s32 xC, x10; u8 p[0xC]; } M;
 typedef struct { s8 a; s8 b; s8 c; u8 d; } E;
 typedef char *va_list;
 extern E_Se_UploadBankB_1_001DB510 D_004BA500[16];
-extern E_Se_FindFreeSlot_0_001DB6B0 D_004BA500__as_Se_FindFreeSlot_0_001DB6B0[];
 extern s16 gSeDmaBss_004BAA34[];
 extern s32 gSeDmaBss_004BAA48[];
 extern s32 gSeDmaBss_004BAA4C[];
@@ -19,19 +18,11 @@ extern s32 gSeDmaBss_004BAA60[];
 extern s32 gSeDmaBss_004BAA64[];
 extern s32 gSeDmaBss_004BAA68[];
 extern s32 gSeDmaBss_004BAA6C[];
-extern u32 gSeDmaBss_004BAA48__as_Se_DmaBegin_1_001DB9B0[];
-extern u32 gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0[];
-extern u32 gSeDmaBss_004BAA50__as_Se_DmaBegin_1_001DB9B0[];
-extern u32 gSeDmaBss_004BAA68__as_Se_DmaBegin_1_001DB9B0[];
 extern B D_004BA700[];
 extern C D_004BA780[];
 extern M D_004BA880[];
 extern s32 gSeBss_004BAA28[];
-extern A D_004BA500__as_Se_Init_1_001DBAC0[];
-extern s16 D_004BAA36__as_Se_Init_1_001DBAC0[];
-extern struct { char pad[0x280]; E e[0x68]; u8 t[16][32]; } D_004BA500__as_Se_ParseVoiceMap_0_001DBD20;
-extern s8 *gSeFlushSbss_00202328__as_Se_QueueCommand_1_001DBDB0;
-extern s8 gSeBss_004BA2E0__as_Se_QueueCommand_1_001DBDB0[];
+typedef struct { char pad[0x280]; E e[0x68]; u8 t[16][32]; } View_Se_ParseVoiceMap_0_001DBD20;
 extern s16 gSeDmaData_001F38F0[];
 extern s16 gSeDmaData_001F38F2[];
 extern s16 gSeDmaData_001F39EE[];
@@ -48,16 +39,9 @@ void Se_ParseVoiceMap_0_001DBD20(u8 *a);
 void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...);
 void FlushCache(s32);
 u32 sceSifAllocIopHeap(u32);
-s32 SndDrv_Call_2_001D85D0__as_Se_UploadBankB_1_001DB510();
 s32 sceSifDmaStat(u32);
 s32 sceSifSetDma(void *, s32);
-void FlushCache__as_Se_DmaStep_1_001DB830(s32, s32);
-s32 Se_DmaBegin_1_001DB9B0__as_Se_UploadBankB_1_001DB510_(u32, s32, s32);
-u32 sceSifSetDma__as_Se_UploadBankB_1_001DB510_(void *, s32);
-void FlushCache__as_Se_DmaBegin_1_001DB9B0(s32, s32);
-s32 sceSifSetDma__as_Se_DmaBegin_1_001DB9B0(s32 *, s32);
 void bzero(void *, s32);
-void SndDrv_CallArgs_2_001D8680__as_Se_UploadBankB_1_001DB510__(s32 a, s32 b, s32 c, ...);
 
 /* Se_UploadBankB_1_001DB510___ */
 /* Se_UploadBankB_1_001DB510___ */
@@ -103,7 +87,7 @@ s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
             break;
         }
     case 2:
-        if (Se_DmaBegin_1_001DB9B0__as_Se_UploadBankB_1_001DB510_(e->p, a1, e->sz) < 0) {
+        if (Se_DmaBegin_1_001DB9B0(e->p, a1, e->sz) < 0) {
             gSeDmaSbss_00202330 = 0;
             break;
         }
@@ -124,7 +108,7 @@ s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
 s32 Se_FindFreeSlot_0_001DB6B0(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (D_004BA500__as_Se_FindFreeSlot_0_001DB6B0[i].v == 0) break;
+        if (((E_Se_FindFreeSlot_0_001DB6B0 *)D_004BA500)[i].v == 0) break;
     }
     if (i >= 16) return -1;
     return i;
@@ -135,18 +119,18 @@ void Se_SendCommand_0_001DB700(u32 a, u32 b)
 {
     u32 t[2] = { 0 };
     t[a & 1] = 1 << (b % 24);
-    SndDrv_CallArgs_2_001D8680__as_Se_UploadBankB_1_001DB510__(4, 1, 0x10700, t[0], t[1]);
+    SndDrv_CallArgs_2_001D8680(4, 1, 0x10700, t[0], t[1]);
 }
 
 /* Se_Stop_0_001DB780 */
 void Se_Stop_0_001DB780(void) {
     if ((*D_004BAA36) != 0) {
-        SndDrv_Call_2_001D85D0__as_Se_UploadBankB_1_001DB510(4, 1, 0x600);
+        SndDrv_Call_2_001D85D0(4, 1, 0x600);
     }
     (*gSeDmaBss_004BAA34) = 0;
     SndDrv_Call1_1_001D84F0(4, 1, 0xC00, 0);
     if ((*D_004BAA36) != 0) {
-        SndDrv_Call_2_001D85D0__as_Se_UploadBankB_1_001DB510(4, 1, 0x500);
+        SndDrv_Call_2_001D85D0(4, 1, 0x500);
     }
 }
 
@@ -167,7 +151,7 @@ void Se_Start_0_001DB7F0(void)
 s32 Se_DmaStep_1_001DB830(void) {
     if (gSeDmaBss_004BAA58[0] == 0) return 1;
     if (sceSifDmaStat(gSeDmaBss_004BAA54[0]) >= 0) return 0;
-    SndDrv_CallArgs_2_001D8680__as_Se_UploadBankB_1_001DB510__(4, 1, 0xB00, gSeDmaBss_004BAA40[0], gSeDmaBss_004BAA50[0]);
+    SndDrv_CallArgs_2_001D8680(4, 1, 0xB00, gSeDmaBss_004BAA40[0], gSeDmaBss_004BAA50[0]);
     gSeDmaBss_004BAA48[0] -= gSeDmaBss_004BAA50[0];
     if (gSeDmaBss_004BAA48[0] <= 0) {
         gSeDmaBss_004BAA58[0] = 0;
@@ -187,32 +171,32 @@ s32 Se_DmaStep_1_001DB830(void) {
     gSeDmaBss_004BAA60[0] = gSeDmaBss_004BAA44[0];
     gSeDmaBss_004BAA64[0] = gSeDmaBss_004BAA2C[0];
     gSeDmaBss_004BAA68[0] = gSeDmaBss_004BAA4C[0];
-    FlushCache__as_Se_DmaStep_1_001DB830(0, gSeDmaBss_004BAA44[0]);
-    gSeDmaBss_004BAA54[0] = sceSifSetDma__as_Se_UploadBankB_1_001DB510_(gSeDmaBss_004BAA60, 1);
+    FlushCache(0);
+    gSeDmaBss_004BAA54[0] = sceSifSetDma(gSeDmaBss_004BAA60, 1);
     return 0;
 }
 
 /* Se_DmaBegin_1_001DB9B0 */
 
-s32 Se_DmaBegin_1_001DB9B0(s32 arg0, s32 arg1, u32 arg2) {
+s32 Se_DmaBegin_1_001DB9B0(u32 arg0, s32 arg1, s32 arg2) {
     (*gSeDmaBss_004BAA44) = arg1;
     (*gSeDmaBss_004BAA40) = arg0;
     (*gSeDmaBss_004BAA58) = 1;
-    (*gSeDmaBss_004BAA48__as_Se_DmaBegin_1_001DB9B0) = arg2;
-    if (arg2 > 0x4000) {
-        (*gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0) = 0x4000;
-        (*gSeDmaBss_004BAA50__as_Se_DmaBegin_1_001DB9B0) = 0x4000;
+    (*gSeDmaBss_004BAA48) = arg2;
+    if ((u32)arg2 > 0x4000) {
+        (*gSeDmaBss_004BAA4C) = 0x4000;
+        (*gSeDmaBss_004BAA50) = 0x4000;
     } else {
-        (*gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0) = arg2;
-        (*gSeDmaBss_004BAA50__as_Se_DmaBegin_1_001DB9B0) = arg2;
-        (*gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0) = ((*gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0) + 0xF) & ~0xF;
+        (*gSeDmaBss_004BAA4C) = arg2;
+        (*gSeDmaBss_004BAA50) = arg2;
+        (*gSeDmaBss_004BAA4C) = ((*gSeDmaBss_004BAA4C) + 0xF) & ~0xF;
     }
     (*gSeDmaBss_004BAA6C) = 0;
     (*gSeDmaBss_004BAA60) = (*gSeDmaBss_004BAA44);
     (*gSeDmaBss_004BAA64) = (*gSeDmaBss_004BAA2C);
-    (*gSeDmaBss_004BAA68__as_Se_DmaBegin_1_001DB9B0) = (*gSeDmaBss_004BAA4C__as_Se_DmaBegin_1_001DB9B0);
-    FlushCache__as_Se_DmaBegin_1_001DB9B0(0, (*gSeDmaBss_004BAA44));
-    (*gSeDmaBss_004BAA54) = sceSifSetDma__as_Se_DmaBegin_1_001DB9B0(gSeDmaBss_004BAA60, 1);
+    (*gSeDmaBss_004BAA68) = (*gSeDmaBss_004BAA4C);
+    FlushCache(0);
+    (*gSeDmaBss_004BAA54) = sceSifSetDma(gSeDmaBss_004BAA60, 1);
     if ((*gSeDmaBss_004BAA54) == 0) {
         return -1;
     }
@@ -238,8 +222,8 @@ s32 Se_Init_1_001DBAC0(void) {
     gSeBss_004BAA28[0] = 0x5010;
     gSeDmaBss_004BAA24[0] = 0x5010;
     gSeDmaBss_004BAA34[0] = 1;
-    D_004BAA36__as_Se_Init_1_001DBAC0[0] = 0;
-    a = D_004BA500__as_Se_Init_1_001DBAC0;
+    D_004BAA36[0] = 0;
+    a = ((A *)D_004BA500);
     i = 16;
     while (i--) {
         a->x0 = a->x4 = a->x8 = 0;
@@ -288,7 +272,7 @@ s32 Se_Init_1_001DBAC0(void) {
 
 /* Se_ParseVoiceMap_0_001DBD20 */
 void Se_ParseVoiceMap_0_001DBD20(u8 *a) {
-    s32 n = *a; u8 *p = a + 1; while (n--) { u8 i = p[0]; u8 j = p[1]; s8 c = p[2]; E *e = &D_004BA500__as_Se_ParseVoiceMap_0_001DBD20.e[i]; p += 3; if (c >= 0) { e->b = j; e->a = c; e->c = 1; D_004BA500__as_Se_ParseVoiceMap_0_001DBD20.t[j][e->a] = i; } else { e->c = -1; e->b = -1; } }
+    s32 n = *a; u8 *p = a + 1; while (n--) { u8 i = p[0]; u8 j = p[1]; s8 c = p[2]; E *e = &((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->e[i]; p += 3; if (c >= 0) { e->b = j; e->a = c; e->c = 1; ((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->t[j][e->a] = i; } else { e->c = -1; e->b = -1; } }
 }
 
 /* Se_QueueCommand_1_001DBDB0 */
@@ -296,9 +280,9 @@ void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...) {
     s32 i;
     va_list ap;
     ap = (char *)__builtin_next_arg(n) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    *gSeFlushSbss_00202328__as_Se_QueueCommand_1_001DBDB0++ = c;
+    *gSeFlushSbss_00202328++ = c;
     if (c == 1) gSeFlushSdata_00201E3C += 3;
-    { i = n; while (i--) { if (gSeFlushSbss_00202328__as_Se_QueueCommand_1_001DBDB0 >= gSeBss_004BA2E0__as_Se_QueueCommand_1_001DBDB0) break; ap += 8; *gSeFlushSbss_00202328__as_Se_QueueCommand_1_001DBDB0++ = *(s32 *)(ap - 8); } }
+    { i = n; while (i--) { if (gSeFlushSbss_00202328 >= (u8 *)gSeBss_004BA2E0) break; ap += 8; *gSeFlushSbss_00202328++ = *(s32 *)(ap - 8); } }
     gSeFlushBss_004BA0E0[0]++;
 }
 

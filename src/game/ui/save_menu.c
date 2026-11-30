@@ -1,5 +1,3 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gSaveMenuData_001F2A50 gSaveMenuData_001F2A50__as_save_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -17,11 +15,12 @@ typedef union { u32 w; u8 b[4]; } Col;
 typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawSlot_1_0018D420;
 typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
 typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; s32 x10; s32 x14; E e[2]; } M_SaveMenu_SelectDevice_0_0018D7B0;
-extern M_SaveMenu_DrawFrame_0_0018D1F0 gOptionBss_004A1050;
+extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
 extern f32 gOptionBss_004A1060[];
 extern s8 gSaveMenuRodata_001FCDC8[];
-extern S gSaveMenuData_001F2A50[] __attribute__((aligned(16)));
+typedef union { f32 raw[0x8]; S v[1]; } U_gSaveMenuData_001F2A50;
+extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
 void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
 void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o);
 void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0);
@@ -65,8 +64,6 @@ void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o) {
 }
 
 /* SaveMenu_Exit_0_0018D140 */
-#define Snd_PlaySe_3_00131600 Snd_PlaySe_3_00131600__as_SaveMenu_Exit_0_0018D140
-void Snd_PlaySe_3_00131600__as_SaveMenu_Exit_0_0018D140(s32, u8);
 void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o) {
     if (o->x4 & 0x2000) {
         o->xA = 2;
@@ -77,11 +74,8 @@ void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o) {
         Snd_PlaySe_3_00131600(0x67, o->xE);
     }
 }
-#undef Snd_PlaySe_3_00131600
 
 /* SaveMenu_DrawFrame_0_0018D1F0 */
-#define SaveMenu_DrawSlot_1_0018D420 SaveMenu_DrawSlot_1_0018D420__as_SaveMenu_DrawFrame_0_0018D1F0
-void SaveMenu_DrawSlot_1_0018D420__as_SaveMenu_DrawFrame_0_0018D1F0();
 
 void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
     u32 i;
@@ -108,13 +102,8 @@ void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
     Ui_BeginSprites_1_00181420();
     Ui_SetAlphaClamped_0_00182050(0x80);
 }
-#undef SaveMenu_DrawSlot_1_0018D420
 
 /* SaveMenu_Open_1_0018D360 */
-#define SaveMenu_SelectDevice_0_0018D7B0 SaveMenu_SelectDevice_0_0018D7B0__as_SaveMenu_Open_1_0018D360
-void SaveMenu_SelectDevice_0_0018D7B0__as_SaveMenu_Open_1_0018D360(A *);
-#define gOptionBss_004A1050 gOptionBss_004A1050__as_SaveMenu_Open_1_0018D360
-extern s32 gOptionBss_004A1050__as_SaveMenu_Open_1_0018D360[];
 void SaveMenu_Open_1_0018D360(A *a) {
     SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
     SaveMenu_UpdateCardFlags_1_0018E120(1, gOptionBss_004A106C);
@@ -123,7 +112,7 @@ void SaveMenu_Open_1_0018D360(A *a) {
         gOptionBss_004A1060[0] = 0.0f;
         gOptionBss_004A105C[0] = 0;
         gOptionBss_004A1054[0] = 0;
-        gOptionBss_004A1050[0] = SaveSys_GetPort_1_001E8290();
+        ((s32 *)&gOptionBss_004A1050)[0] = SaveSys_GetPort_1_001E8290();
         break;
     case 22:
         SaveMenu_SelectDevice_0_0018D7B0(a);
@@ -132,21 +121,15 @@ void SaveMenu_Open_1_0018D360(A *a) {
         break;
     }
 }
-#undef SaveMenu_SelectDevice_0_0018D7B0
-#undef gOptionBss_004A1050
 
 /* SaveMenu_DrawSlot_1_0018D420 */
-#define gOptionBss_004A1050 gOptionBss_004A1050__as_SaveMenu_DrawSlot_1_0018D420
-extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050__as_SaveMenu_DrawSlot_1_0018D420;
-#define MenuLayout_GetSub_1_00189020 MenuLayout_GetSub_1_00189020__as_SaveMenu_DrawSlot_1_0018D420
-G *MenuLayout_GetSub_1_00189020__as_SaveMenu_DrawSlot_1_0018D420(s32);
 
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
     S t __attribute__((aligned(16)));
     Col col;
     s8 *p;
 
-    t = gSaveMenuData_001F2A50[0];
+    t = gSaveMenuData_001F2A50.v[0];
     if (id < 500) {
         t.x = *(f32 *)(o + 0x30);
         t.y = *(f32 *)(o + 0x34);
@@ -172,7 +155,7 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
         }
         break;
     case 0x226:
-        p = MenuLayout_GetSub_1_00189020(0)->xAC;
+        p = ((G *)MenuLayout_GetSub_1_00189020(0))->xAC;
         col.w = 0x30808080;
         t.m[0] = 1.0f;
         t.m[3] = 1.0f;
@@ -194,14 +177,8 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
         break;
     }
 }
-#undef MenuLayout_GetSub_1_00189020
-#undef gOptionBss_004A1050
 
 /* SaveMenu_SelectDevice_0_0018D7B0 */
-#define gOptionBss_004A1050 gOptionBss_004A1050__as_SaveMenu_SelectDevice_0_0018D7B0
-extern M_SaveMenu_SelectDevice_0_0018D7B0 gOptionBss_004A1050__as_SaveMenu_SelectDevice_0_0018D7B0;
-#define MenuProc_Set_1_0018B150 MenuProc_Set_1_0018B150__as_SaveMenu_SelectDevice_0_0018D7B0
-void MenuProc_Set_1_0018B150__as_SaveMenu_SelectDevice_0_0018D7B0(s32 *, s32, s32, void (*)(s8 *), s32, f32);
 
 void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
     s32 b;
@@ -253,8 +230,6 @@ void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
     }
     *(s32 *)(arg0 + 4) = 0;
 }
-#undef MenuProc_Set_1_0018B150
-#undef gOptionBss_004A1050
 
 
 /* .rodata */
@@ -266,5 +241,4 @@ s32 gSaveMenuBss_004A1020[0xc] __attribute__((section(".bss"))) __attribute__((a
 
 /* .data */
 #pragma explicit_zero_data on
-#undef gSaveMenuData_001F2A50
-f32 gSaveMenuData_001F2A50[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

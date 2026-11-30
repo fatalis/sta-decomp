@@ -1,10 +1,9 @@
-/* views: these names have this unit's types under a link alias, their data's own below */
-#define gNoiseFbmBss_00315200 gNoiseFbmBss_00315200__as_noise_fbm
 #include "m2c.h"
 #include "game/data.h"
 #include "game/math.h"
 extern f32 gNoiseFbmBss_003141F0[][2];
-extern f32 gNoiseFbmBss_00315200[][3];
+typedef union { u8 raw[0x1820]; f32 a[1][3]; } U_gNoiseFbmBss_00315200;
+extern U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200;
 extern s32 gNoiseFbmSdata_00201C94;
 extern f32 gNoiseFbmSdata_00201C8C;
 extern f32 gNoiseFbmSdata_00201C90;
@@ -16,13 +15,11 @@ f32 sqrtf(f32);
 
 /* Noise_Fbm_1_0015F040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-#undef gNoiseFbmBss_00315200
 /* .bss */
 s32 gNoiseFbmBss_00316A20[0x204] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gNoiseFbmBss_00315200[0x1820] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200 __attribute__((section(".bss"))) __attribute__((aligned(16)));
 f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
 f32 gNoiseFbmBss_003139E0[0x204] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-#define gNoiseFbmBss_00315200 gNoiseFbmBss_00315200__as_noise_fbm
 
 f32 D_003139B0[0xc];
 
@@ -78,11 +75,11 @@ void Noise_Init_2_0015F250(void) {
         gNoiseFbmBss_003141F0[i][0] = gNoiseFbmBss_003141F0[i][0] * s;
         gNoiseFbmBss_003141F0[i][1] = gNoiseFbmBss_003141F0[i][1] * s;
         for (j = 0; j < 3; j++)
-            gNoiseFbmBss_00315200[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
-        s = 1.0f / sqrtf(gNoiseFbmBss_00315200[i][0] * gNoiseFbmBss_00315200[i][0] + gNoiseFbmBss_00315200[i][1] * gNoiseFbmBss_00315200[i][1] + gNoiseFbmBss_00315200[i][2] * gNoiseFbmBss_00315200[i][2]);
-        gNoiseFbmBss_00315200[i][0] = gNoiseFbmBss_00315200[i][0] * s;
-        gNoiseFbmBss_00315200[i][1] = gNoiseFbmBss_00315200[i][1] * s;
-        gNoiseFbmBss_00315200[i][2] = gNoiseFbmBss_00315200[i][2] * s;
+            gNoiseFbmBss_00315200.a[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
+        s = 1.0f / sqrtf(gNoiseFbmBss_00315200.a[i][0] * gNoiseFbmBss_00315200.a[i][0] + gNoiseFbmBss_00315200.a[i][1] * gNoiseFbmBss_00315200.a[i][1] + gNoiseFbmBss_00315200.a[i][2] * gNoiseFbmBss_00315200.a[i][2]);
+        gNoiseFbmBss_00315200.a[i][0] = gNoiseFbmBss_00315200.a[i][0] * s;
+        gNoiseFbmBss_00315200.a[i][1] = gNoiseFbmBss_00315200.a[i][1] * s;
+        gNoiseFbmBss_00315200.a[i][2] = gNoiseFbmBss_00315200.a[i][2] * s;
     }
     while (--i) {
         k = gNoiseFbmBss_00316A20[i];
@@ -95,7 +92,7 @@ void Noise_Init_2_0015F250(void) {
         for (j = 0; j < 2; j++)
             gNoiseFbmBss_003141F0[256 + i][1 - j] = gNoiseFbmBss_003141F0[i][1 - j];
         for (j = 0; j < 3; j++)
-            gNoiseFbmBss_00315200[256 + i][2 - j] = gNoiseFbmBss_00315200[i][2 - j];
+            gNoiseFbmBss_00315200.a[256 + i][2 - j] = gNoiseFbmBss_00315200.a[i][2 - j];
     }
 }
 

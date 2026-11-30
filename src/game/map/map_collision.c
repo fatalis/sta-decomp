@@ -69,19 +69,18 @@ typedef struct {
 } O_MapColl_SphereCast_0_001B2B90;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:6; } BF_MapColl_RayCastAll_0_001B2F30;
 extern u16 gMapCommandBss_00317238[];
-extern BF_MapColl_RayCast_0_001B23E0 D_00222A52__as_MapColl_RayCast_0_001B23E0[];
 s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 idx, s32 a2);
 s32 MapObj_GetSection_0_001B1CB0(s32 arg0, void *arg1, s32 *arg2);
 E* MapObj_FindCollider_0_001B1D00(A0 *arg0, A1 *arg1);
 void MapObj_QueryColliders_0_001B1DF0(Obj_MapObj_QueryColliders_0_001B1DF0 *o, Tgt *t, s32 a2, u8 a3, s32 t0, s32 *out, s32 n, Ent_MapObj_CheckActivate_0_001B1A20 *ents);
-void MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, s32 d, s32 e);
+void MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, u8 d, s32 e);
 s32 MapColl_RayVsObjects_0_001B2180(O_MapColl_RayVsObjects_0_001B2180 *o, H_MapColl_RayVsObjects_0_001B2180 *h, Q2 *src, void *a3, s32 flags);
 s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_CapsuleCast_1_001B2800(s8 *o, CollMeshHit *out, Vec *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2);
 s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2);
 void sceVu0CopyVector(void *, void*);
-s8* Mdl_GetFrameData_0_001715B0(s32);
+void *Mdl_GetFrameData_0_001715B0(s32);
 void sceVu0CopyMatrix(V *, void *);
 void sceVu0SubVector(V *, V *, V *);
 f32 sceVu0InnerProduct(V *, V *);
@@ -94,15 +93,8 @@ s32 Coll_RayVsModel_1_0014FA30(H_MapColl_RayVsObjects_0_001B2180 *, s32 *, Q2 *,
 void memset(void *, s32, s32);
 s32 Coll_RayVsMesh_1_0014DDE0(s32 *, s8 *, s32, f32 *, s8 *, u8, u8);
 f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
-void sceVu0CopyVector__as_MapColl_RayVsObjects_0_001B2180(Vec *, H_MapColl_RayVsObjects_0_001B2180 *);
-void sceVu0CopyVector__as_MapColl_RayCast_0_001B23E0(s8 *, s32 *);
-s8* Mdl_GetFrameData_0_001715B0__as_MapColl_CapsuleCast_1_001B2800(H_MapColl_CapsuleCast_1_001B2800 *);
-s32 Coll_RayVsMesh_1_0014DDE0__as_MapColl_RayCastAll_0_001B2F30(s32 *, s8 *, s32, f32 *, s8 *, u8, s32);
-void sceVu0CopyVector__as_MapColl_RayCastAll_0_001B2F30(s8 *, s32 *);
 
 /* MapObj_CheckActivate_0_001B1A20 */
-#define sceVu0CopyVector sceVu0CopyVector__as_MapObj_CheckActivate_0_001B1A20
-void sceVu0CopyVector__as_MapObj_CheckActivate_0_001B1A20(V *, void *);
 
 /* MapObj_CheckActivate_0_001B1A20 */
 /* MapObj_CheckActivate_0_001B1A20 */
@@ -135,7 +127,7 @@ s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 
     sceVu0CopyVector(&p, s + 0x40);
     t = 3.1415927f + (*(H **)(s + 0x18))->x24;
     yaw = 180.0f * ((t - 6.2831855f * (s32)(0.15915494f * t)) + (t < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f) / 3.1415927f;
-    sceVu0CopyMatrix(m, Mdl_GetFrameData_0_001715B0(e->x40) + 0x200);
+    sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData_0_001715B0(e->x40) + 0x200);
     sceVu0SubVector(&q, &m[3], &p);
     { f32 d = sqrtf(sceVu0InnerProduct(&q, &q)); q.w = d; } a = 180.0f * atan2f(-q.x, -q.z) / 3.1415927f;
     b = 180.0f * atan2f(m[2].x, m[2].z) / 3.1415927f;
@@ -255,18 +247,15 @@ void MapObj_QueryColliders_0_001B1DF0(Obj_MapObj_QueryColliders_0_001B1DF0 *o, T
         }
     }
 }
-#undef sceVu0CopyVector
 
 /* MapColl_ClampIndex_0_001B2160 */
-#define MapObj_QueryColliders_0_001B1DF0 MapObj_QueryColliders_0_001B1DF0__as_MapColl_ClampIndex_0_001B2160
-void MapObj_QueryColliders_0_001B1DF0__as_MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, s32 d, s32 e, void *f, s32 g, void *h);
 
 /* MapColl_ClampIndex_0_001B2160 */
-void MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, s32 d, s32 e)
+void MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, u8 d, s32 e)
 {
     if (e < -1)
         e = -1;
-    MapObj_QueryColliders_0_001B1DF0(a, b, c, d, e, NULL, 0, NULL);
+    MapObj_QueryColliders_0_001B1DF0(a, (Tgt *)b, (s32)c, d, e, NULL, 0, NULL);
 }
 
 /* MapColl_RayVsObjects_0_001B2180 */
@@ -289,7 +278,7 @@ s32 MapColl_RayVsObjects_0_001B2180(O_MapColl_RayVsObjects_0_001B2180 *o, H_MapC
     f = flags;
     if (f & 1) {
         if (Coll_RayVsModel_1_0014FA30(h, **o->x178, &buf, a3, o, 0)) {
-            sceVu0CopyVector__as_MapColl_RayVsObjects_0_001B2180(&buf.v[1], h);
+            sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             if (f & 4) return 1;
         }
@@ -304,7 +293,7 @@ s32 MapColl_RayVsObjects_0_001B2180(O_MapColl_RayVsObjects_0_001B2180 *o, H_MapC
         if (e->x52.f.b4) continue;
         if (!e->x52.f.b3) continue;
         if (Coll_RayVsModel_1_0014FA30(h, *e->x40, &buf, a3, 0, t->x1E.f.b3)) {
-            sceVu0CopyVector__as_MapColl_RayVsObjects_0_001B2180(&buf.v[1], h);
+            sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             h->x38 = e;
             h->x34 = s;
@@ -333,7 +322,7 @@ s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2) 
     f32 best;
 
     found = 0;
-    if (D_00222A52__as_MapColl_RayCast_0_001B23E0[0].b4) return 0;
+    if (((BF_MapColl_RayCast_0_001B23E0 *)D_00222A52)[0].b4) return 0;
     if (!f1 || o == NULL) return 0;
     if (((BF_MapColl_RayCast_0_001B23E0 *)(o + 0x1D8))->b1 || !((BF_MapColl_RayCast_0_001B23E0 *)(o + 0x1D8))->b0) return 0;
     if (idx >= *(u16 *)(o + 0x6E)) return 0;
@@ -361,8 +350,8 @@ s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2) 
             if (*(s32 *)ent != 0 && *(s32 *)(ent + 8) != 0 &&
                 Coll_RayVsMesh_1_0014DDE0(buf, ent, a2, ray, v + (i + 1) * 0x140 + 0xC0, f1, !(*(f32 *)(s3 + 0x60) > 1.0f)) != 0 && *(f32 *)&buf[3] < best) {
                 best = *(f32 *)&buf[3];
-                sceVu0CopyVector__as_MapColl_RayCast_0_001B23E0(out, buf);
-                sceVu0CopyVector__as_MapColl_RayCast_0_001B23E0(out + 0x10, buf + 4);
+                sceVu0CopyVector(out, buf);
+                sceVu0CopyVector(out + 0x10, buf + 4);
                 *(s8 **)(out + 0x20) = c;
                 *(s32 *)(out + 0x24) = buf[9];
                 *(s32 *)(out + 0x28) = buf[10];
@@ -412,7 +401,7 @@ s32 MapColl_CapsuleCast_1_001B2800(s8 *o, CollMeshHit *out, Vec *ray, u16 idx, u
     if (h->pp == NULL || (c = *h->pp) == NULL) return 0;
     tbl = (CollMeshOffsets *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 + *(u16 *)(c + 0x18) * 4);
     data = **(u8 ***)(c + 0x10);
-    v = Mdl_GetFrameData_0_001715B0__as_MapColl_CapsuleCast_1_001B2800(p);
+    v = Mdl_GetFrameData_0_001715B0((s32)p);
     if (v == NULL || *(u16 *)(c + 0x1C) == 0) return 0;
     for (i = ((BF_MapColl_CapsuleCast_1_001B2800 *)(g + 0x1E))->b3 != 0; i < h->x6; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
@@ -523,10 +512,10 @@ s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2) {
             if (k != 0xFF && k < *(u16 *)(c + 0x1C)) {
                 ent = tbl + k * 0x50;
                 if (*(s32 *)ent != 0 && *(s32 *)(ent + 8) != 0 &&
-                    Coll_RayVsMesh_1_0014DDE0__as_MapColl_RayCastAll_0_001B2F30(buf, ent, a2, ray, v + (i + 1) * 0x140 + 0xC0, f1, 1) != 0 && *(f32 *)&buf[3] < best) {
+                    Coll_RayVsMesh_1_0014DDE0(buf, ent, a2, ray, v + (i + 1) * 0x140 + 0xC0, f1, 1) != 0 && *(f32 *)&buf[3] < best) {
                     best = *(f32 *)&buf[3];
-                    sceVu0CopyVector__as_MapColl_RayCastAll_0_001B2F30(out, buf);
-                    sceVu0CopyVector__as_MapColl_RayCastAll_0_001B2F30(out + 0x10, buf + 4);
+                    sceVu0CopyVector(out, buf);
+                    sceVu0CopyVector(out + 0x10, buf + 4);
                     *(s8 **)(out + 0x20) = c;
                     *(s32 *)(out + 0x24) = buf[9];
                     *(s32 *)(out + 0x28) = buf[10];
@@ -543,4 +532,3 @@ s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2) {
     }
     return found;
 }
-#undef MapObj_QueryColliders_0_001B1DF0

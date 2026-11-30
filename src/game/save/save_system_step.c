@@ -17,7 +17,8 @@ extern char gSaveSystemStepRodata_002017B8[];
 extern char gSaveSystemStepRodata_002017C8[];
 extern s32 gSaveSystemStepSbss_002023B4;
 extern s32 gSaveSystemStepSbss_002023C0;
-extern s32 gSaveSystemStepBss_004BC380[];
+typedef union { s32 raw[0x200]; s32 a[1]; S_SaveSys_StepScan_1_001E7880 b[1]; S_SaveSys_StepCheckSpace_0_001E7C10 c[1]; S_SaveSys_ClassifyEntry_2_001E8310 d[1]; } U_gSaveSystemStepBss_004BC380;
+extern U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380;
 extern s32 gSaveSystemStepBss_004BC384[];
 extern s32 gSaveSystemStepBss_004BC388[];
 extern s32 gSaveSystemStepBss_004BC38C[];
@@ -42,8 +43,8 @@ char gSaveSystemStepRodata_002017C8[0x15] __attribute__((section(".rodata"))) __
 unsigned char pad_002017DD[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
 
 char D_004BCB80[0x40];
-s32 D_004BC740[0x110];
-s32 D_004BC3A0[0xe8];
+extern s32 D_004BC740[];
+extern s32 D_004BC3A0[];
 extern u8 gSaveSystemStepBss_004BCBC0[];
 extern u8 gSaveSystemStepBss_004BCF40[];
 extern s32 gSaveSystemStepSbss_002023BC;
@@ -63,7 +64,7 @@ s32 Mc_GetCardStatus_4_001D6E48(s32, s32);
 s32 Mc_GetFreeClusters_3_001D7008(s32, s32);
 s32 Mc_GetResult_1_001D7098(void);
 s32 Mc_GetState_1_001D70A8(void);
-s32 sprintf(char *, const char *, ...);
+s32 sprintf(void *, void *, ...);
 s32 strlen(const char *);
 s32 strncmp(void *, const char*, s32);
 s32 Mc_StartReadChecked_1_001D6A18(u32 a, u32 b, s32 c, s32 d, s32 e);
@@ -74,8 +75,6 @@ s32 strcmp(const char *, const char *);
 
 /* SaveSys_StepSave_2_001E64E0 */
 /* SaveSys_StepSave_2_001E64E0 */
-#define SaveSys_ClassifyEntry_2_001E8310 SaveSys_ClassifyEntry_2_001E8310__as_SaveSys_StepSave_2_001E64E0
-void SaveSys_ClassifyEntry_2_001E8310__as_SaveSys_StepSave_2_001E64E0(s32, void *, void *);
 
 #define FAIL() { gSaveSystemStepSbss_002023D8 = -1; gSaveSystemStepBss_004BC39C[gSaveSystemStepSbss_002023E4 << 8] = 1; }
 
@@ -97,7 +96,7 @@ static inline void clean(void) {
     s32 n;
     E *e;
     d = gSaveSystemStepSbss_002023D4;
-    e = (E *)((u8 *)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x40);
+    e = (E *)((u8 *)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x40);
     n = D_004BC3A0[gSaveSystemStepSbss_002023E4 << 8];
     for (i = 2; i < n; i++) {
         s32 c;
@@ -107,7 +106,7 @@ static inline void clean(void) {
             if (c == d) e[i].x10 = 0;
         }
     }
-    SaveSys_ClassifyEntry_2_001E8310(gSaveSystemStepSbss_002023E4, (u8 *)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x3C0, (u8 *)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x3C4);
+    SaveSys_ClassifyEntry_2_001E8310(gSaveSystemStepSbss_002023E4, (s32 *)((u8 *)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x3C0), (s32 *)((u8 *)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x3C4));
 }
 
 void SaveSys_StepSave_2_001E64E0(s32 arg0) {
@@ -145,7 +144,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         }
         e = *(volatile s32 *)&gSaveSystemStepSbss_002023E4 << 8;
         gSaveSystemStepBss_004BC394[e] = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0);
-        gSaveSystemStepBss_004BC380[e] = 1;
+        gSaveSystemStepBss_004BC380.a[e] = 1;
         if (gSaveSystemStepBss_004BC388[e] == 0) {
             gSaveSystemStepSbss_002023D8 = -1;
             gSaveSystemStepBss_004BC39C[e] = 1;
@@ -185,7 +184,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         gSaveSystemStepSbss_002023D8++;
         break;
     case 5:
-        if (chk(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (u8 *)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x40)) == 2) {
+        if (chk(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (u8 *)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x40)) == 2) {
             FAIL();
             return;
         }
@@ -201,7 +200,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         }
         e = gSaveSystemStepSbss_002023E4;
         D_004BC3A0[e << 8] = Mc_GetResult_1_001D7098();
-        SaveSys_ClassifyEntry_2_001E8310(e, &gSaveSystemStepSbss_002023C0, (u8 *)&gSaveSystemStepBss_004BC380[e << 8] + 0x3C4);
+        SaveSys_ClassifyEntry_2_001E8310(e, &gSaveSystemStepSbss_002023C0, (s32 *)((u8 *)&gSaveSystemStepBss_004BC380.a[e << 8] + 0x3C4));
         D_004BC740[gSaveSystemStepSbss_002023E4 << 8] = gSaveSystemStepSbss_002023C0;
         gSaveSystemStepSbss_002023D8++;
     case 7:
@@ -262,7 +261,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         gSaveSystemStepSbss_002023D8++;
         break;
     case 11:
-        if (chk(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (u8 *)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x40)) == 2) {
+        if (chk(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (u8 *)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x40)) == 2) {
             FAIL();
             return;
         }
@@ -286,7 +285,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         e = gSaveSystemStepSbss_002023E4;
         gSaveSystemStepBss_004BC394[e << 8] = Mc_GetFreeClusters_3_001D7008(e, gSaveSystemStepSbss_002023E0);
         D_004BC3A0[e << 8] = Mc_GetResult_1_001D7098();
-        SaveSys_ClassifyEntry_2_001E8310(e, (u8 *)&gSaveSystemStepBss_004BC380[e << 8] + 0x3C0, (u8 *)&gSaveSystemStepBss_004BC380[e << 8] + 0x3C4);
+        SaveSys_ClassifyEntry_2_001E8310(e, (s32 *)((u8 *)&gSaveSystemStepBss_004BC380.a[e << 8] + 0x3C0), (s32 *)((u8 *)&gSaveSystemStepBss_004BC380.a[e << 8] + 0x3C4));
         if (f == 0x64) {
             clean();
             FAIL();
@@ -304,7 +303,6 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
 }
 
 /* SaveSys_StepLoad_2_001E72A0 */
-void SaveSys_ClassifyEntry_2_001E8310__as_SaveSys_StepSave_2_001E64E0(s32, void *, void *);
 
 static inline s32 retry(s32 r) {
     s32 s = gSaveSystemStepSbss_002023D8;
@@ -350,7 +348,7 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
             gSaveSystemStepBss_004BC388[t] = 0;
         }
         gSaveSystemStepBss_004BC394[t] = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0);
-        gSaveSystemStepBss_004BC380[t] = 1;
+        gSaveSystemStepBss_004BC380.a[t] = 1;
         if (*(s32 *)((s32)gSaveSystemStepBss_004BC388 + t * 4) == 0) {
             gSaveSystemStepSbss_002023D8 = -1;
             gSaveSystemStepBss_004BC39C[t] = 1;
@@ -371,7 +369,7 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
         gSaveSystemStepSbss_002023D8++;
         break;
     case 4:
-        if (retry(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (s32 *)((s32)&gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4 << 8] + 0x40))) == 2) {
+        if (retry(Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, (s32 *)((s32)&gSaveSystemStepBss_004BC380.a[gSaveSystemStepSbss_002023E4 << 8] + 0x40))) == 2) {
             gSaveSystemStepSbss_002023D8 = -1;
             gSaveSystemStepBss_004BC39C[gSaveSystemStepSbss_002023E4 << 8] = 1;
         }
@@ -381,7 +379,7 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
         i = gSaveSystemStepSbss_002023E4;
         t = i << 8;
         D_004BC3A0[t] = Mc_GetResult_1_001D7098();
-        SaveSys_ClassifyEntry_2_001E8310(i, &gSaveSystemStepSbss_002023BC, (s32 *)((s32)&gSaveSystemStepBss_004BC380[t] + 0x3C4));
+        SaveSys_ClassifyEntry_2_001E8310(i, &gSaveSystemStepSbss_002023BC, (s32 *)((s32)&gSaveSystemStepBss_004BC380.a[t] + 0x3C4));
         t = gSaveSystemStepSbss_002023E4 << 8;
         D_004BC740[t] = gSaveSystemStepSbss_002023BC;
         if ((gSaveSystemStepSbss_002023D4 < 0 ? (gSaveSystemStepSbss_002023BC & 8) != 0 : (gSaveSystemStepSbss_002023BC & (1 << (gSaveSystemStepSbss_002023D4 + 4))) != 0) == 0) {
@@ -423,19 +421,8 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
         break;
     }
 }
-#undef SaveSys_ClassifyEntry_2_001E8310
 
 /* SaveSys_StepScan_1_001E7880 */
-#define gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380__as_SaveSys_StepScan_1_001E7880
-extern S_SaveSys_StepScan_1_001E7880 gSaveSystemStepBss_004BC380__as_SaveSys_StepScan_1_001E7880[];
-#define gSaveSystemStepRodata_00201760 gSaveSystemStepRodata_00201760__as_SaveSys_StepScan_1_001E7880
-extern s8 gSaveSystemStepRodata_00201760__as_SaveSys_StepScan_1_001E7880[];
-#define gSaveSystemStepRodata_00201770 gSaveSystemStepRodata_00201770__as_SaveSys_StepScan_1_001E7880
-extern s8 gSaveSystemStepRodata_00201770__as_SaveSys_StepScan_1_001E7880[];
-#define D_004BCB80 D_004BCB80__as_SaveSys_StepScan_1_001E7880
-extern s8 D_004BCB80__as_SaveSys_StepScan_1_001E7880[];
-#define sprintf sprintf__as_SaveSys_StepScan_1_001E7880
-void sprintf__as_SaveSys_StepScan_1_001E7880(s8 *, s8 *, s8 *);
 
 void SaveSys_StepScan_1_001E7880(void) {
     s32 r; s32 c;
@@ -447,25 +434,25 @@ void SaveSys_StepScan_1_001E7880(void) {
         break;
     case 1:
         r = Mc_GetState_1_001D70A8();
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x4 = 1;
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x8 = 1;
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x4 = 1;
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x8 = 1;
         switch (r) {
         case 3:
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x8 = 0;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x8 = 0;
         }
         r = Mc_GetCardStatus_4_001D6E48(gSaveSystemStepSbss_002023E4, 0);
         if (r < 0) {
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x4 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x8 = 0;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x4 = 0;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x8 = 0;
         } else if (r == 2) {
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x4 = 1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x8 = 0;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x4 = 1;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x8 = 0;
         }
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x14 = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0);
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x0 = 1;
-        if (gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x8 == 0) {
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x14 = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0);
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x0 = 1;
+        if (gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x8 == 0) {
             gSaveSystemStepSbss_002023D8 = -1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x1C = 1;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 1;
             break;
         }
         Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, gSaveSystemStepRodata_00201760, 0, 0xE, gSaveSystemStepBss_004BCBC0);
@@ -474,44 +461,37 @@ void SaveSys_StepScan_1_001E7880(void) {
     case 2:
         if (Mc_GetState_1_001D70A8() == 0x64) {
             gSaveSystemStepSbss_002023D8 = -1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x1C = 1;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 1;
             break;
         }
-        c = Mc_GetResult_1_001D7098() > 0; gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].xC = c;
+        c = Mc_GetResult_1_001D7098() > 0; gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].xC = c;
         if (c == 0) {
             gSaveSystemStepSbss_002023D8 = -1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x10 = 1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x1C = 0;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x10 = 1;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 0;
             break;
         }
         sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760);
-        Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x40);
+        Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x40);
         gSaveSystemStepSbss_002023D8++;
         break;
     case 3:
         if (Mc_GetState_1_001D70A8() == 0x64) {
             gSaveSystemStepSbss_002023D8 = -1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x1C = 1;
+            gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 1;
             break;
         }
         r = Mc_GetResult_1_001D7098();
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x20 = r;
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x10 = 1;
-        SaveSys_ClassifyEntry_2_001E8310(gSaveSystemStepSbss_002023E4, &gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x3C0, &gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x3C4);
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].x1C = 0;
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x20 = r;
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x10 = 1;
+        SaveSys_ClassifyEntry_2_001E8310(gSaveSystemStepSbss_002023E4, &gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x3C0, &gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x3C4);
+        gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 0;
         gSaveSystemStepSbss_002023D8 = -1;
         break;
     }
 }
-#undef sprintf
-#undef gSaveSystemStepBss_004BC380
-#undef gSaveSystemStepRodata_00201760
-#undef gSaveSystemStepRodata_00201770
-#undef D_004BCB80
 
 /* SaveSys_StepCheckSpace_0_001E7C10 */
-#define gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380__as_SaveSys_StepCheckSpace_0_001E7C10
-extern S_SaveSys_StepCheckSpace_0_001E7C10 gSaveSystemStepBss_004BC380__as_SaveSys_StepCheckSpace_0_001E7C10[];
 void SaveSys_StepCheckSpace_0_001E7C10(void) {
     s32 r;
 
@@ -523,31 +503,30 @@ void SaveSys_StepCheckSpace_0_001E7C10(void) {
     case 1:
         r = Mc_GetState_1_001D70A8();
         if (r == 1) {
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x4 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x8 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x10 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x20 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x3C0 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x3C4 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x4 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x8 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x10 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x20 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x3C0 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x3C4 = 0;
         } else if (r == 3 || r == 4 || r == 0x15) {
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x4 = 1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x8 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x10 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x20 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x3C0 = 0;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x3C4 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x4 = 1;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x8 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x10 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x20 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x3C0 = 0;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x3C4 = 0;
         } else {
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x4 = 1;
-            gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x8 = 1;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x4 = 1;
+            gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x8 = 1;
         }
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x14 = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E8, gSaveSystemStepSbss_002023E0);
-        gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E8].x0 = 1;
+        gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x14 = Mc_GetFreeClusters_3_001D7008(gSaveSystemStepSbss_002023E8, gSaveSystemStepSbss_002023E0);
+        gSaveSystemStepBss_004BC380.c[gSaveSystemStepSbss_002023E8].x0 = 1;
         gSaveSystemStepSbss_002023D8 = -1;
         gSaveSystemStepSbss_002023E8 = !(gSaveSystemStepSbss_002023E8 != 0);
         break;
     }
 }
-#undef gSaveSystemStepBss_004BC380
 
 /* SaveSys_StepUnformat_1_001E7DF0 */
 void SaveSys_StepUnformat_1_001E7DF0(void) {
@@ -566,7 +545,7 @@ void SaveSys_StepUnformat_1_001E7DF0(void) {
             temp_11 = gSaveSystemStepSbss_002023E4 << 8;
             gSaveSystemStepBss_004BC384[temp_11] = 0;
             gSaveSystemStepBss_004BC388[temp_11] = 0;
-            gSaveSystemStepBss_004BC380[temp_11] = 0;
+            gSaveSystemStepBss_004BC380.a[temp_11] = 0;
             gSaveSystemStepBss_004BC390[temp_11] = 0;
             gSaveSystemStepBss_004BC394[temp_11] = -1;
             gSaveSystemStepBss_004BC39C[temp_11] = 1;
@@ -610,7 +589,7 @@ void SaveSys_StepCheckCard_0_001E7FA0(void) {
             t = gSaveSystemStepSbss_002023E4 << 8;
             gSaveSystemStepBss_004BC384[t] = 0;
             gSaveSystemStepBss_004BC388[t] = 0;
-            gSaveSystemStepBss_004BC380[t] = 0;
+            gSaveSystemStepBss_004BC380.a[t] = 0;
             gSaveSystemStepBss_004BC390[t] = 0;
             gSaveSystemStepBss_004BC394[t] = -1;
             gSaveSystemStepBss_004BC39C[t] = 1;
@@ -623,7 +602,7 @@ void SaveSys_StepCheckCard_0_001E7FA0(void) {
             t = gSaveSystemStepSbss_002023E4 << 8;
             gSaveSystemStepBss_004BC384[t] = 0;
             gSaveSystemStepBss_004BC388[t] = 0;
-            gSaveSystemStepBss_004BC380[t] = 0;
+            gSaveSystemStepBss_004BC380.a[t] = 0;
             gSaveSystemStepBss_004BC390[t] = 0;
             gSaveSystemStepBss_004BC394[t] = -1;
             gSaveSystemStepBss_004BC39C[t] = 1;
@@ -642,7 +621,7 @@ void SaveSys_StepCheckCard_0_001E7FA0(void) {
             gSaveSystemStepBss_004BC39C[t] = 1;
         } else if (r != 0x33) {
             t = gSaveSystemStepSbss_002023E4 << 8;
-            gSaveSystemStepBss_004BC380[t] = 1;
+            gSaveSystemStepBss_004BC380.a[t] = 1;
             gSaveSystemStepBss_004BC384[t] = 1;
             gSaveSystemStepBss_004BC388[t] = 1;
             gSaveSystemStepBss_004BC38C[t] = 0;
@@ -675,8 +654,6 @@ s32 SaveSys_SetPort_1_001E82A0(s32 a) {
 /* SaveSys_ClassifyEntry_2_001E8310 */
 #pragma explicit_zero_data on
 const char D_00201840[0x9] = "icon.sys\000";
-#define gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380__as_SaveSys_ClassifyEntry_2_001E8310
-extern S_SaveSys_ClassifyEntry_2_001E8310 gSaveSystemStepBss_004BC380__as_SaveSys_ClassifyEntry_2_001E8310[];
 
 void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     s32 n;
@@ -688,24 +665,23 @@ void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     s32 c;
     i = 2;
     a = 0;
-    n = gSaveSystemStepBss_004BC380[idx].n;
+    n = gSaveSystemStepBss_004BC380.d[idx].n;
     b = 0;
     for (; i < n; i++) {
-        z = gSaveSystemStepBss_004BC380[idx].e[i].x10 == 0;
-        if (strcmp((char *)gSaveSystemStepBss_004BC380[idx].e[i].name, gSaveSystemStepRodata_00201760) == 0) a |= 1;
-        if (strcmp((char *)gSaveSystemStepBss_004BC380[idx].e[i].name, D_00201840) == 0) { if (z) b |= 2; else a |= 2; }
-        if (strcmp((char *)gSaveSystemStepBss_004BC380[idx].e[i].name, gSaveSystemStepRodata_00201788) == 0) { if (z) b |= 4; else a |= 4; }
-        if (strcmp((char *)gSaveSystemStepBss_004BC380[idx].e[i].name, gSaveSystemStepRodata_00201798) == 0) { if (z) b |= 8; else a |= 8; }
+        z = gSaveSystemStepBss_004BC380.d[idx].e[i].x10 == 0;
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201760) == 0) a |= 1;
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, D_00201840) == 0) { if (z) b |= 2; else a |= 2; }
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201788) == 0) { if (z) b |= 4; else a |= 4; }
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201798) == 0) { if (z) b |= 8; else a |= 8; }
         len = strlen(gSaveSystemStepRodata_002017B8);
-        if (strncmp((char *)gSaveSystemStepBss_004BC380[idx].e[i].name, gSaveSystemStepRodata_002017B8, len) == 0) {
-            c = gSaveSystemStepBss_004BC380[idx].e[i].name[len] - '0';
+        if (strncmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_002017B8, len) == 0) {
+            c = gSaveSystemStepBss_004BC380.d[idx].e[i].name[len] - '0';
             if (z) b |= 1 << (c + 4); else a |= 1 << (c + 4);
         }
     }
     if (pa != NULL) *pa = a;
     if (pb != NULL) *pb = b;
 }
-#undef gSaveSystemStepBss_004BC380
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -728,12 +704,5 @@ s32 gSaveSystemStepSbss_002023BC;
 #endif
 
 /* .bss */
-s32 gSaveSystemStepBss_004BC39C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gSaveSystemStepBss_004BC398[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC394[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC390[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC38C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC388[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC384[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveSystemStepBss_004BC380[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380 __attribute__((section(".bss"))) __attribute__((aligned(16)));
 u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));
