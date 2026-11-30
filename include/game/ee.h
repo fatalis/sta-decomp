@@ -110,7 +110,8 @@ typedef struct {
     u16 rectKeyCount, colorKeyCount;
     u8 type;
     u8 pad05[3];
-    s32 rectOffset, colorOffset;
+    s32 rectOffset;
+    u8 *relativeColorKeys; /* Stored relative to the start of this entry. */
     union { s32 textOffset; s32 imageOffset; };
     u8 pad14[0xC];
     struct { u16 x, y, width, height; } imageUv; /* Image entries, in thousandths. */
