@@ -415,6 +415,33 @@ ee-gcc 2.96:
 - **Duplicate address arithmetic for stores into one element**: an array member indexed at every use. Declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` each time: gcc keeps the constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`) and a struct field as a constant on top, so cse sees separate sums; combine then splits `p + (off + 4)` into `(off + p) + 4`, and reload's cse turns the second `off + p` into a register copy. The struct's 8-byte alignment keeps the last field at `(p + off + 16) + 8` (GsText_SetVertex_0_001E3758).
 - **A register copy with both ends live that gcc always folds** (retail keeps the parameter in a1 for some cases and a cursor copy in a2 for the rest) is what cse's first pass alone leaves; gcse's copy propagation and the second cse pass fold it in every source form (550 tried). Sjis_DecodeChar_2_001E5B18 matches as the plain source only with `-fno-gcse -fno-rerun-cse-after-loop` for that one object; whether per-unit ee-gcc options are accepted is still open.
 
+### More tricks (round 6: last near-misses)
+
+MWCC loops and inline asm:
+- **An unoptimised loop around optimised inner loops is an empty loop in its body.** `IRO_RemoveAllEmptyLoops` deletes the empty loop, and the loop around it then skips IRO_DoCommonLoopTransformations: no rotation, invariant motion or strength reduction, bounds re-read from their home slots, while the inner loops are still optimised (Mdl_Animate_2_00171BB0, an empty loop over the track events at the end of the bone loop).
+- **Volatile asm (GCC or MW style) turns loop optimisation off for the whole function**, inlined loops included. Use a non-volatile VU0 macro without a "memory" clobber (VU0_VECTOR_BLEND4 in game/vu0.h). The asm constraint "j" is a compiler-allocated VU0 register, moved with qmtc2.ni/qmfc2.ni.
+
+MWCC registers and CSE:
+- **A volatile register avoided before a call is a `static` callee defined earlier in the same file**: MWCC tracks the registers such a callee leaves alone, a global definition does not count. In a void function v0 shows it. That is translation-unit evidence: Mdl_DecodeVerts_0_0016B600 made model_layer.c span 0x16B600-0x173F68 (13 units merged).
+- **The front end reorders operands by cost**: `ptr + i*K` puts the product on the right, a hand shift on an integer sum keeps the written order; `X[v].f * c` with a variable index becomes (c, load), through a pointer the order is kept; `(s32)ptr + h->off` loads first, `(u8 *)ptr + h->off` puts the pointer first.
+- **`lui rA; ori rB,rA` for one constant**: a variable defined just before is still live at the mtc1.
+- **`p += 1` / `p += 3` and `p++` are different IR**; try both for a stepped pointer (the morph sources of Mdl_Animate_2_00171BB0 step by 3).
+- **Spill slot order tells a CSE temporary from a named local**: compiler temporaries sit below the loop-invariant ones, named locals follow declaration order.
+- **An inline s16 parameter fed an s32 local from an `lh`** creates a distinct `(s16)n` expression with no code of its own: it is CSE'd with the other inline uses, not with plain n (Vram_BlockGrow in Vram_AllocBlock_1_00176FB0). Explicit casts, or s32 parameters fed s16 values, emit sign extensions.
+- **Breaking an unwanted address CSE between `blk[i].f` reads**: `*(T *)((char *)&base->f + i * 16)` keeps the `(&base + off) + i*16` shape and so a fresh `i*16` (Vram_AllocBlock_1_00176FB0).
+
+One declaration per name (views of a callee or a global without `__as_` aliases):
+- **No sign extension at the calls of an s16 function defined later in the same file**: the calls had no prototype in scope. Declare it old-style (`void f();`) and define it K&R (`void f(i) s16 i; {`): callers pass the int as it is and the callee extends it (Vram_FreeBlock_0_00177380). A cast to a function pointer type calls through jalr.
+- **A cast of an indexed global array, `((T *)arr)[i].f`, is a pointer expression**: it loses the `lui/addiu arr+off; addu i*16` addressing a real array access gives. Keep the array's declared type and convert what is read from it (Vram_AllocBlock_1_00176FB0 reads the void * owner field through a typed inline). `((T *)arr)[0]` is safe.
+- **A by-value struct passed as `*(T *)&x` makes x address-taken**: locals and struct parameters move to memory and the frame grows (Mdl_DrawMeshes_1_0016C7E0). Inside one unit give caller and callee one type, a union with each part's view as a member (MdlDrawMode, MdlDrawFlags in model_layer.c); where only the caller's own copy is involved the cast can stay.
+- **A 4-byte struct passed on the stack (past the eighth argument) is copied with lwc1/swc1 only when it is word-aligned**: a struct of u8 fields is copied byte by byte, a union with a u32 member keeps the word copy (Mdl_EmitMeshVu1_1_0016E760's flag word).
+- **`tools/merge_tu.py` and `tools/tidy_tu.py` still write and keep `__as_` views**: replace the kept ones by hand as above, then check the unit with `tools/match.py diff`. merge_tu.py also stops on a `const` definition after a non-const `extern` of it in an earlier part: make the externs const first.
+
+Carving and tools:
+- **The carve `size:` excludes trailing alignment nops**, or objdiff shows less than 100%.
+- **`tools/mwcc_irodump.sh FILE.c`** compiles with a byte-patched copy of mwccps2 (under build/mwdiag; its object is the stock one) that writes CodeWarrior's IR optimiser log: propagations, CSEs, each loop's members, exits and induction variables, why a loop is or is not removed, and which loops get IRO_DoCommonLoopTransformations. `#pragma opt_alwaysdumpopts on` at the top of the file adds the whole IR after every pass ("Dumping function F after IRO_<pass>"); the log is huge, grep it.
+- **decomp-permuter works on MWCC near-misses given a behaviour-preserving base**: overnight it found Vram_AllocBlock_1_00176FB0's base (the inline owner accessor). Check every candidate by hand: relocations are masked in its scores.
+
 ### Data-only units (src/game/data/, tools/data_to_c.py)
 
 How CodeWarrior lays out data, which is what lets one C unit reproduce a

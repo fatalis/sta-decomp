@@ -1,12 +1,3 @@
 # Near-misses
 
-Best attempts at functions that don't match yet. Each compiles; what still differs is noted below.
-Check one with `tools/match.py diff wip/func_X.c`.
-The same C, or a version that was checked to do what the retail code does, is in
-`src/game/` under `#if 0` beside the function's `INCLUDE_ASM`. (These notes come from
-KiskarFisk's shadow-tower-abyss; `tools/order_search.py` there can help with
-register and scheduling differences.)
-
-| Function | What still differs |
-|---|---|
-| Vram_AllocBlock_1_00176FB0 | built 237 vs 241; retail copies the raw param to s1 in the first `bne` delay slot and keeps a0 free until then; temps and two un-CSE'd recomputations differ (see file) |
+All 2,223 game functions match. Earlier matching attempts are preserved in the Git history.

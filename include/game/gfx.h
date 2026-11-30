@@ -12,8 +12,8 @@ extern Mtx gGameMainBss_002F1680;
 extern s32 gGlowInitBss_0030D184[];
 extern Mtx gMdlDrawWithOverlayBss_002F15C0;
 extern u8 gScreenFxBss_002F2078[];
-extern s8 gTextureFindRodata_001FB8F8[];
-extern s8 gTextureFindRodata_001FB908[];
+extern const s8 gTextureFindRodata_001FB8F8[];
+extern const s8 gTextureFindRodata_001FB908[];
 
 void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col);
 void Fog_ApplyDefault_0_0015B270(void);
