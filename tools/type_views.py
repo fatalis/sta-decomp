@@ -4,6 +4,7 @@
     tools/type_views.py list [FILE ...]               every local record: size, fields
     tools/type_views.py find OFFSET[:BITS] [FILE ...] local records with a field there
     tools/type_views.py show FILE:TYPE ...            one offset table over them
+    tools/type_views.py merge NAME[@SIZE] FILE:TYPE ...     print one struct that covers them
     tools/type_views.py migrate CANON FILE:TYPE ... [-- CANON FILE:TYPE ...] [--write]
 
 Needs libclang and its Python bindings (a developer tool, not the build's): clang
@@ -166,6 +167,162 @@ def member_uses(tu, p, t):
         if c.kind == K.MEMBER_REF_EXPR and c.referenced is not None and c.referenced.semantic_parent == decl:
             out.add(c.spelling)
     return out
+
+
+# ---- merge ------------------------------------------------------------------
+
+BASIC = {"signed char": "s8", "unsigned char": "u8", "char": "s8", "short": "s16", "unsigned short": "u16",
+         "int": "s32", "unsigned int": "u32", "float": "f32", "long long": "s64", "unsigned long long": "u64",
+         "double": "f64", "__int128": "s128", "unsigned __int128": "u128"}
+KNOWN = {"Vec", "Mtx", "Flags8", "Bits8"}
+
+
+def ctype(t):
+    """(type text, dimensions) that means the same in a header, or None."""
+    dims = []
+    c = t
+    while c.get_canonical().kind == ci.TypeKind.CONSTANTARRAY:
+        c = c.get_canonical()
+        dims.append(c.element_count)
+        c = c.element_type
+    n = re.sub(r"\b(const|volatile) ", "", spec(c))
+    if n in KNOWN:
+        return n, dims
+    k = c.get_canonical()
+    if k.kind == ci.TypeKind.POINTER:
+        e, stars = k, ""
+        while e.kind == ci.TypeKind.POINTER:
+            e, stars = e.get_pointee().get_canonical(), stars + "*"
+        b = BASIC.get(re.sub(r"\b(const|volatile) ", "", spec(e)))
+        return (b + " " + stars if b else "s8 *"), dims
+    b = BASIC.get(re.sub(r"\b(const|volatile) ", "", spec(k)))
+    return (b, dims) if b else None
+
+
+def leaves(t, used):
+    """The members of a record a header can spell: (bit offset, width, type, dims, name, is bits)."""
+    out = []
+
+    def walk(t, base):
+        for f in t.get_canonical().get_fields():
+            off = base + f.get_field_offsetof()
+            if f.is_bitfield():
+                b = BASIC.get(spec(f.type.get_canonical()))
+                out.append((off, f.get_bitfield_width(), b, [], f.spelling, f.type.get_canonical().get_size() * 8))
+                continue
+            c = ctype(f.type)
+            if c and not (is_pad(f.spelling) and f.spelling not in used):
+                out.append((off, f.type.get_size() * 8, c[0], c[1], f.spelling, 0))
+            elif not c and f.type.get_canonical().kind == ci.TypeKind.RECORD:
+                walk(f.type, off)
+            elif not c and f.type.get_canonical().kind == ci.TypeKind.CONSTANTARRAY:
+                out.append((off, f.type.get_size() * 8, "u8", [f.type.get_size()], f.spelling, 0))
+    walk(t, 0)
+    return out
+
+
+def cmd_merge(head, specs):
+    name, _, size = head.partition("@")
+    fields, bits, sizes = {}, {}, []
+    for s in specs:
+        f, n = s.split(":")
+        tu, _ = parse(path(f))
+        t = records(tu, path(f))[n][1]
+        sizes.append(t.get_size())
+        used = member_uses(tu, path(f), t)
+        run = []
+        for off, w, ty, dims, nm, unit in leaves(t, used):
+            if unit:
+                run.append((off, w, ty, unit))
+            elif nm not in ("",) and (off, ty, tuple(dims)) not in fields:
+                # a trailing [1] or a filler array says little
+                fields[(off, ty, tuple(dims))] = w
+        units = {}
+        for off, w, ty, unit in run:
+            units.setdefault((off // unit * unit, ty, unit), []).append((off % unit, w))
+        for k, v in units.items():
+            bits.setdefault(k, set()).add(tuple(sorted(v)))
+    size = int(size, 0) if size else max(sizes)
+    items = [(off, w, ty, list(d), None) for (off, ty, d), w in fields.items()]
+    for (off, ty, unit), vs in bits.items():
+        for v in vs:
+            items.append((off, unit, ty, [], v))
+    # a smaller array at an offset where a longer one of the type starts
+    items = [x for x in items if not any(y is not x and y[4] is None and x[4] is None and y[0] == x[0] and y[2] == x[2] and
+                                         y[3] and x[3] and y[1] > x[1] for y in items)]
+    items.sort(key=lambda x: (x[0], -x[1]))
+    out, pos, i, seen = [], 0, 0, set()
+
+    def ident(off, ty):
+        n = f"x{off // 8:X}"
+        sfx = {"f32": "f", "s32": "i", "u32": "u", "s16": "h", "u16": "uh", "s8": "c", "u8": "b", "Vec": "v", "Flags8": "g",
+               "Mtx": "m", "Bits8": "t"}.get(ty, "p")
+        if n not in seen:
+            seen.add(n)
+            return n
+        while n + sfx in seen:
+            sfx += "_"
+        seen.add(n + sfx)
+        return n + sfx
+
+    def decl(x):
+        off, w, ty, dims, b = x
+        if b is None:
+            return f"{ty}{'' if ty.endswith('*') else ' '}{ident(off, ty)}{''.join(f'[{d:#x}]' if d > 9 else f'[{d}]' for d in dims)};"
+        parts, at = [], 0
+        for o, bw in b:
+            if o > at:
+                parts.append(f"{ty} :{o - at};")
+            bn = f"b{off // 8:X}_{o}" + (f"w{bw}" if bw > 1 else "")
+            while bn in seen:
+                bn += "_"
+            seen.add(bn)
+            parts.append(f"{ty} {bn}:{bw};")
+            at = o + bw
+        if at < w:
+            parts.append(f"{ty} :{w - at};")
+        return "struct { " + " ".join(parts) + " };"
+
+    def pad(a, z):
+        return f"u8 pad{a // 8:X}[{(z - a) // 8:#x}];"
+    while i < len(items):
+        a, z, j = items[i][0], items[i][0] + items[i][1], i + 1
+        while j < len(items) and items[j][0] < z:
+            z = max(z, items[j][0] + items[j][1])
+            j += 1
+        if a > pos:
+            out.append("    " + pad(pos, a))
+        grp = items[i:j]
+        if len(grp) == 1:
+            out.append("    " + decl(grp[0]))
+        else:
+            # alternatives: greedily, members that do not overlap share a struct
+            alts = []
+            for x in grp:
+                for al in alts:
+                    if al[-1][0] + al[-1][1] <= x[0]:
+                        al.append(x)
+                        break
+                else:
+                    alts.append([x])
+            out.append(f"    union {{             /* {a // 8:#05x} */")
+            for al in alts:
+                if len(al) == 1 and al[0][0] == a:
+                    out.append("        " + decl(al[0]))
+                    continue
+                txt, at = [], a
+                for x in al:
+                    if x[0] > at:
+                        txt.append(f"u8 q{len(seen):X}_{at // 8:X}[{(x[0] - at) // 8:#x}];")
+                        seen.add(f"q{len(seen)}")
+                    txt.append(decl(x))
+                    at = x[0] + x[1]
+                out.append("        struct { " + " ".join(txt) + " };")
+            out.append("    };")
+        pos, i = z, j
+    if size * 8 > pos:
+        out.append("    " + pad(pos, size * 8))
+    print(f"typedef struct {{\n" + "\n".join(out) + f"\n}} {name};")
 
 
 # ---- migrate ----------------------------------------------------------------
@@ -496,6 +653,8 @@ def migrate_unit(p, names, write):
         if [e for e in err if "lvalue" not in e.spelling]:
             return [], {"*": f"clang: {err[0].spelling}"}
         canons = {n: find_canon(tu, c) for n, c in names.items()}
+        if None in canons.values():
+            return [], {"*": "the header type is hidden by a local one"}
         names = {n: c for n, c in names.items() if n in records(tu, p)}      # the rest are done
         groups = edits(tu, p, text, names, canons)
         why = {k: "; ".join(sorted(set(w))) for k, (e, w) in groups.items() if w}
@@ -579,6 +738,8 @@ def main():
         cmd_find(a[1], a[2:])
     elif a[:1] == ["show"] and len(a) > 1:
         cmd_show(a[1:])
+    elif a[:1] == ["merge"] and len(a) > 2:
+        cmd_merge(a[1], a[2:])
     elif a[:1] == ["migrate"] and len(a) > 2:
         cmd_migrate([x for x in a[1:] if x not in ("-v", "--cast")], write)
     else:

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gfx.h"
+#include "game/map_object_records.h"
 typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[6]; u8 x20; s8 x21; s8 x22; u8 pad23; Flags8 f24; u8 pad25[0xB]; } A;
@@ -22,22 +23,8 @@ typedef struct {
     u8 pad64[0x1C];
 } B;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 f12; u8 pad13[9]; Key x1C; u8 pad20[0x20]; } C;
-typedef struct {
-    u8 pad0[0x6E];
-    u16 n;
-    u8 pad70[0x1A];
-    u16 x8A;
-    u8 pad8C[0x138 - 0x8C];
-    A *x138;
-    u8 pad13C[0x170 - 0x13C];
-    C *x170;
-    u8 pad174[0xC];
-    B *x180;
-    u8 pad184[4];
-    Big *x188;
-} O;
 extern Big gGlowInitBss_0030D0E0;
-void MapObj_DrawAll_0_001B8A60(O *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel);
+void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel);
 s32 MapObj_IsSame_0_001B8F30(void *arg0, void *arg1);
 void Sfx_SetFlag_0_00167640(void *, s32);
 s8* Mdl_GetFrameData_0_001715B0(s32 **);
@@ -45,7 +32,7 @@ void Map_BuildNodeMatrix_0_001B5B30(Mtx *, A *);
 void Player_GetPosB_0_001C9490(Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0CopyMatrix(B *, Mtx *);
-s8* Map_FindSfxEntry_0_001B7300(O *, s32);
+s8* Map_FindSfxEntry_0_001B7300(MapObjArea *, s32);
 void Light_CopyColor_0_0015B6B0(Vec *, s8 *);
 void Fog_SetReg_0_0015B1C0(Vec *, s8 *);
 void sceVu0CopyVector(Vec *, s32 *);
@@ -56,7 +43,7 @@ void Mdl_DrawMeshes_1_0016C7E0(s32 *, s32 *, s8 *, Key);
 void Mdl_DrawMeshesB_1_0016CD80(s32 *, s32 *, s8 *, Key);
 
 /* MapObj_DrawAll_0_001B8A60 */
-void MapObj_DrawAll_0_001B8A60(O *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
+void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
     s32 i;
     s32 *hh;
     s32 *s7;
@@ -75,12 +62,12 @@ void MapObj_DrawAll_0_001B8A60(O *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16
     Vec v2;
     Big buf;
 
-    for (i = 0; i < o->n; i++) {
-        a = &o->x138[i];
-        b = &o->x180[i];
-        c = &o->x170[a->x18];
+    for (i = 0; i < o->entryCount; i++) {
+        a = &((A *)o->entries)[i];
+        b = &((B *)o->states)[i];
+        c = &((C *)o->nodes)[a->x18];
         if (b->a && c->f12.f.b3) {
-            c = &o->x170[c->x6];
+            c = &((C *)o->nodes)[c->x6];
             h = b->x44;
         } else {
             h = b->x40;
@@ -125,7 +112,7 @@ void MapObj_DrawAll_0_001B8A60(O *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16
         if ((s8)k == -1) {
             src = &gGlowInitBss_0030D0E0;
         } else {
-            src = &o->x188[(s8)k];
+            src = &((Big *)o->x188)[(s8)k];
         }
         if (c->f12.f.b5) {
             *(Big *)(s3 + 0x10) = *src;

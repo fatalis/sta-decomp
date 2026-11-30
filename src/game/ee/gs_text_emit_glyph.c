@@ -37,6 +37,7 @@ typedef struct {
     f32 clipLeft, clipTop, clipRight, clipBottom;
 } GlyphStyle;
 
+/* a view of Vec2, not merged */
 typedef struct { f32 x, y; } GlyphPoint __attribute__((aligned(8)));
 
 extern GlyphState *gGsText_00201E5C;

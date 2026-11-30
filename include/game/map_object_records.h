@@ -63,28 +63,66 @@ typedef struct {
 
 typedef struct {
     s32 id;
-    u8 pad4[0xC];
-    Vec offset;
-    u8 pad20[0x4E];
-    u16 entryCount;
-    u8 pad70[0x1C];
-    s16 x8C, x8E;
-    u8 x90[0xA8];
-    MapObjEntry *entries;
-    MapSpawn *spawns;       /* 0x13C Actor.unk4AC indexes it */
-    u8 x140[0x14];
+    union { MdlRes **res; s8 *x4; };    /* 0x04 handle of its model */
+    union { s8 *x8; s32 x8i; };
+    union { s32 *xC; s32 xCi; };
+    Vec offset;             /* 0x10 */
+    s32 x20;
+    s32 x24;
+    union { s32 x28[16]; struct { s32 x28i, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64; }; };
+    s32 x68;
+    union { u16 x6C; s16 x6Cs; };
+    union { u16 entryCount; s16 x6Es; };      /* 0x6E */
+    union { u16 x70; s16 x70s; };
+    union { u16 x72; s16 x72s; };
+    union { u16 x74; s16 x74s; };
+    union { u16 x76; s16 x76s; };
+    union { u16 x78; s16 x78s; };
+    union { u16 x7A; s16 x7As; };
+    union { u16 x7C; s16 x7Cs; };
+    union { u16 x7E; s16 x7Es; };
+    union { u16 x80; s16 x80s; };
+    union { u16 x82; s16 x82s; };
+    union { u16 x84; s16 x84s; };
+    union { u16 x86; s16 x86s; };
+    union { u16 x88; s16 x88s; };
+    union { u16 x8A; s16 x8As; };
+    union { u16 x8C; s16 x8Cs; };
+    union { u16 x8E; s16 x8Es; };
+    u32 x90[2];
+    u32 x98[2];
+    u32 xA0[2];
+    u32 xA8;
+    s8 *xAC;
+    s8 *xB0;
+    s8 *xB4[32];
+    s8 *x134;
+    MapObjEntry *entries;     /* 0x138 */
+    MapSpawn *spawns;         /* 0x13C Actor.unk4AC indexes it */
+    s8 *x140;
+    s8 *x144;
+    s8 *x148;
+    s8 *x14C;
+    s8 *x150;
     s32 *x154;
     s8 *x158;
-    u8 x15C[0x14];
-    MapObjNode *nodes;
-    u8 pad174[0xC];
-    MapObjState *states;
-    u8 pad184[4];
+    s8 *x15C;
+    s8 *x160;
+    s8 *x164;
+    s8 *x168;
+    s8 *x16C;
+    MapObjNode *nodes;        /* 0x170 */
+    s8 *x174;
+    s8 *x178;
+    s8 *x17C;
+    MapObjState *states;      /* 0x180 */
+    s8 *x184;
     s8 *x188;
-    u8 x18C[8];
-    MapObjAnimationMap *animations;
-    u8 x198[0x40];
-    Bits8 x1D8;
+    s32 *x18C;
+    s8 *x190;
+    MapObjAnimationMap *animations;   /* 0x194 */
+    s8 *x198[16];
+    union { Bits8 x1D8; Flags8 x1D8g; u8 x1D8b; };
 } MapObjArea;
 
 #endif

@@ -6,7 +6,6 @@
 #include "game/ui.h"
 #include "game/math.h"
 typedef struct { u16 v[8]; } H;
-typedef union { u128 q[2]; u32 w[8]; } Q2;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 ev; s32 btn; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } In;
 typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x30]; u8 x3C; u8 pad3D[0x53]; } E;
@@ -31,7 +30,7 @@ extern u8 gPauseMenuOpenData_001F3220[];
 /* .data */
 u8 gPauseMenuOpenData_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-Q2 gPauseMenuOpenData_001F3260 = { .w = { 0, 5, 0, (u32)gPauseMenuOpenData_001F3220, 7, 0xc0400000, 0, 0 } };
+Qword2 gPauseMenuOpenData_001F3260 = { .w = { 0, 5, 0, (u32)gPauseMenuOpenData_001F3220, 7, 0xc0400000, 0, 0 } };
 extern s16 gShopBss_004A3310[];
 extern Flags8 gShopBss_004A332C[];
 extern s32 gShopDrawSbss_00202220;
@@ -66,7 +65,7 @@ void Shop_SellQuantity_0_001A0B00(s32);
 void Shop_BuyQuantity_0_001A0850(s32);
 void Shop_Confirm_0_001A06B0(s32);
 void Shop_SelectItem_0_001A03C0(s32);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_SetOffset_0_001803D0(s16, s16);
 void Ui_SetOffsetB_0_001803C0(s32 *, s32);
@@ -268,7 +267,7 @@ static inline s32 nx(s32 x) {
     return r;
 }
 static inline void setupn(s32 n) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     q = gPauseMenuOpenData_001F3260;
     a.fn = DbItem_Find_1_0019D510;
@@ -284,7 +283,7 @@ static inline void setupn(s32 n) {
     UiAnim_SetTarget_1_0017F470(gShopDrawBss_004A4330[0], gShopDrawSbss_00202238, 1);
 }
 static inline void setup(void) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     q = gPauseMenuOpenData_001F3260;
     a.fn = DbItem_Find_1_0019D510;

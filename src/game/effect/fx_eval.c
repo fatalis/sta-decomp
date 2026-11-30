@@ -3,13 +3,11 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/fx.h"
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 rest:5; } Bits;
-typedef struct { u16 prev; u16 next; u16 sib; } N;
 typedef struct { f32 t; f32 v[3]; } Key_Fx_EvalCurveVec_1_001631E0;
 typedef struct { f32 x, y, z; s32 w; } Out;
 typedef struct { f32 t; f32 v; } Key_Fx_EvalCurve_1_00163700;
 extern FxParticle *gSfxSystemSbss_00201FC0;
-extern N *gSfxSystemSbss_00201FD4;
+extern FxLink *gSfxSystemSbss_00201FD4;
 extern u16 gSfxSystemSbss_00201FD8;
 extern u32 gGameMainSbss_00201E94;
 void Fx_EvalTrackB_1_00162CE0(s8 *a0, FxEmitter *a1, f32 f);
@@ -80,18 +78,18 @@ s32 Fx_SpawnBurst_1_00162F30(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode
     k = h->head;
     while (k != 0xFFFF) {
         if (gSfxSystemSbss_00201FC0[k].dead) {
-            o = (u16)k * sizeof(N);
-            nx = ((N *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sib;
+            o = (u16)k * sizeof(FxLink);
+            nx = ((FxLink *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sibling;
             if (prev != 0xFFFF) {
-                gSfxSystemSbss_00201FD4[prev].sib = nx;
+                gSfxSystemSbss_00201FD4[prev].sibling = nx;
             } else {
                 h->head = nx;
             }
-            ((N *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sib = 0xFFFF;
+            ((FxLink *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sibling = 0xFFFF;
             k = nx;
         } else {
             prev = k;
-            k = gSfxSystemSbss_00201FD4[k].sib;
+            k = gSfxSystemSbss_00201FD4[k].sibling;
         }
     }
     while (m != 0) {

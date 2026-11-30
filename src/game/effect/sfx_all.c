@@ -8,7 +8,6 @@
 #include "game/core.h"
 #include "game/fx.h"
 typedef struct { u8 t:3; u8 r:5; u8 pad[3]; u8 c0:4; u8 c4:1; u8 c5:3; } S_Sfx_DrawAll_1_00168A40;
-typedef struct { u16 prev; u16 next; u16 x4; } L;
 typedef struct { u8 a:2; u8 b:1; u8 c:5; } BF;
 typedef struct {
     u8 pad0[0x2D];
@@ -21,11 +20,6 @@ typedef struct {
     Flags8 f2D;
     u8 pad2E[0x32];
 } E_Sfx_UpdateInstance_0_00168D70;
-typedef struct {
-    u16 prev;
-    u16 next;
-    u16 f4;
-} Node_Sfx_UpdateInstance_0_00168D70;
 typedef struct { u8 pad[0xBA]; u16 xBA; } T;
 typedef struct { u8 pad[0x158]; T *p158; } S_Sfx_UpdateTransforms_1_00169030;
 typedef struct { u8 pad[0x2D]; Flags8 f2D; Flags8 f2E; u8 pad2[0x30 - 0x2F]; } M3_Sfx_UpdateAll_1_00169400;
@@ -36,7 +30,7 @@ typedef ResNode Node_Sfx_LoadStam_1_00169D70;
 typedef struct { u8 pad[0x22]; s16 x22; } Obj_Sfx_LoadStam_1_00169D70;
 typedef struct { Obj_Sfx_LoadStam_1_00169D70 *obj; } Blk;
 extern FxParticle *gSfxSystemSbss_00201FC0;
-extern L *gSfxSystemSbss_00201FD4;
+extern FxLink *gSfxSystemSbss_00201FD4;
 extern BF D_00222A50[];
 extern FxInstance gSfxSystemBss_003407E0[];
 extern E_Sfx_UpdateInstance_0_00168D70 *gSfxAllSbss_00201FD0;
@@ -166,7 +160,7 @@ s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x) {
         ch = &o->inst->nodes[o->node];
         ch->count--;
         if (id == ch->head) {
-            ch->head = (*(Node_Sfx_UpdateInstance_0_00168D70 **)&gSfxSystemSbss_00201FD4)[ch->head].f4;
+            ch->head = (*(FxLink **)&gSfxSystemSbss_00201FD4)[ch->head].sibling;
         }
         Sfx_ListInsert_0_0016AF40(ch->head, id, d->x14b4);
         return 0;

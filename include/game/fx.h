@@ -231,4 +231,7 @@ typedef struct {
     u8 x115[0xB];
 } FxParticle;
 
+/* The particle pool's lists (gSfxSystemSbss_00201FD4), by particle index; 0xFFFF ends one. */
+typedef struct { u16 prev; u16 next; u16 sibling; } FxLink;
+
 #endif

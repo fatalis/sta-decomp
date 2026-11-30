@@ -5,38 +5,31 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/sound.h"
-typedef union { u128 q; f32 f[4]; } Q;
+#include "game/ui_types.h"
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[0xC]; } Item_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u32 n; Item_Ui_DrawItemIconEx_0_0017EDC0 *items; } List_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u8 pad[0x10]; List_Ui_DrawItemIconEx_0_0017EDC0 *list; } Res_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; u8 pad30[0x10]; } Item_Ui_DrawItemIcon_0_0017F0D0;
 typedef struct { u32 n; Item_Ui_DrawItemIcon_0_0017F0D0 *items; } List_Ui_DrawItemIcon_0_0017F0D0;
-typedef struct { u8 pad[0x10]; List_Ui_DrawItemIcon_0_0017F0D0 *list; } Res_Ui_DrawItemIcon_0_0017F0D0;
-typedef struct { char p0[0x28]; f32 x28; char p2c[0x14]; f32 x40; char p44[4]; u8 b48; char p49[3]; } E_UiAnim_IsDone_1_0017F3D0;
 typedef struct { u8 b0:1; u8 b1:1; u8 st:4; u8 b6:2; } BF_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u8 pad[0x28]; f32 b8; u8 pad2[0x14]; f32 d0; f32 d4; BF_Ui_DrawItemIconEx_0_0017EDC0 bf; u8 pad3[3]; } E_UiAnim_SetTarget_1_0017F470;
 typedef struct Node { s32 key; s32 x4; struct Node *val; } Node;
 typedef struct Obj_UiAnim_Bind_1_0017F650 { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; f32 x14; Node *x18; } Obj_UiAnim_Bind_1_0017F650;
 typedef struct Desc Desc;
 typedef struct { u8 b0 : 1; u8 b1 : 1; u8 b2 : 4; u8 b6 : 2; } B;
+/* a view of UiAnim, not merged */
 typedef struct { char p[0x48]; B b; char q[3]; } E_UiAnim_SetVisible_1_0017F7C0;
-typedef struct { char b[0x4C]; } E_UiAnim_Get_1_0017F840;
 typedef struct { f32 v[8]; } M8;
 typedef struct { M8 a; M8 b; f32 c; u8 pad[0x4C - 0x44]; } E_UiAnim_SetColor_0_0017F890;
-typedef union { u32 w; u8 b[4]; } C4;
-typedef struct { s32 idx; s32 id; u8 pad8[0x24]; f32 f2C; f32 f30; u8 pad34[8]; C4 c; } Item_UiAnim_Draw_0_0017F990;
+typedef struct { s32 idx; s32 id; u8 pad8[0x24]; f32 f2C; f32 f30; u8 pad34[8]; ColorWord c; } Item_UiAnim_Draw_0_0017F990;
 typedef struct { u32 n; Item_UiAnim_Draw_0_0017F990 *items; } List_UiAnim_Draw_0_0017F990;
 typedef struct { f32 t; s32 id; } Key;
 typedef struct { s32 x0; s32 id; } Obj_UiAnim_Draw_0_0017F990;
 typedef struct { s32 res; s32 lst; s32 item; Key *keys; s32 n; f32 t; Obj_UiAnim_Draw_0_0017F990 *obj; void (*fn)(); } Anim;
 typedef struct { s32 pad[3]; s32 f0C; s32 f10[7]; s32 pad2[1]; } St;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
-typedef struct { u8 r; u8 g; u8 b; u8 a; } Col;
 typedef struct { u8 pad[0x6C]; s8 *p; } O_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { f32 a; f32 b; } P2;
 typedef struct { u8 p0 : 1; u8 b1 : 1; u8 st : 4; } BF_UiAnim_Step_0_00180810;
-typedef struct { u8 pad[0x48]; BF_UiAnim_Step_0_00180810 fl; u8 pad2[3]; } E;
-typedef struct { u8 r, g, b, a; } C;
 typedef struct {
     u8 pad0[0x10];
     u8 x10[0x18];
@@ -58,9 +51,9 @@ extern s32 gUiAnimSbss_00202040;
 extern s32 gUiAnimBss_00486980[];
 extern f32 gUiAnimBss_00486984[];
 extern f32 gUiAnimBss_00486988[];
-extern Q gUiAnimData_001F25E0[];
-extern Q gUiAnimData_001F25D0[];
-typedef union { f32 raw[0x8]; S v[1]; } U_gUiAnimData_001F25B0;
+extern Qword gUiAnimData_001F25E0[];
+extern Qword gUiAnimData_001F25D0[];
+typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gUiAnimData_001F25B0;
 extern U_gUiAnimData_001F25B0 gUiAnimData_001F25B0;
 extern f32 gUiAnimSbss_0020205C;
 extern f32 gUiAnimSbss_00202058;
@@ -71,7 +64,7 @@ extern s32 gUiAnimSdata_00201CC8;
 extern s32 gUiAnimSdata_00201CCC;
 extern f32 gUiAnimSbss_00202054;
 extern f32 gUiAnimSbss_00202050;
-typedef union { E_UiAnim_IsDone_1_0017F3D0 a; E_UiAnim_SetTarget_1_0017F470 b; E_UiAnim_SetColor_0_0017F890 c; } U_gUiGaugeBss_00486990;
+typedef union { UiAnim a; E_UiAnim_SetTarget_1_0017F470 b; E_UiAnim_SetColor_0_0017F890 c; } U_gUiGaugeBss_00486990;
 extern U_gUiGaugeBss_00486990 gUiGaugeBss_00486990[];
 extern P2 *gUiGaugeBss_0048699C[];
 extern s32 gUiGaugeBss_004869A0[];
@@ -81,7 +74,7 @@ extern f32 gUiGaugeBss_004869D0[];
 extern f32 D_004869D4[];
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d);
-void UiAnim_Get_1_0017F840(s32 i, E_UiAnim_Get_1_0017F840 **out);
+void UiAnim_Get_1_0017F840(s32 i, UiAnim **out);
 void UiAnim_SetColor_0_0017F890(s32 arg0, M8 *a1, M8 *a2);
 void UiAnim_Draw_0_0017F990(Anim *s);
 void Movie_Play_2_0017FF70(s32 arg0);
@@ -109,7 +102,7 @@ void GsPkt_SetReg_3_001543E0(s32, s64);
 void SaveSys_GetSlotCount_0_001E5E80(St *);
 s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 void SaveSys_GetResult_0_001E6080(s32 *);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, S*, s32);
+void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, SpriteRect*, s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, f32 *, s8 *, s32 *, s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 void Color_PulseB_1_00187A20(f32, u8 *, s32);
@@ -122,7 +115,7 @@ void Color_PulseB_1_00187A20(f32, u8 *, s32);
 
 void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     Item_Ui_DrawItemIconEx_0_0017EDC0 it;
-    Q v;
+    Qword v;
     s32 base;
     u32 i;
     List_Ui_DrawItemIconEx_0_0017EDC0 *l;
@@ -168,7 +161,7 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
 
 void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     Item_Ui_DrawItemIcon_0_0017F0D0 it;
-    Q v;
+    Qword v;
     s32 base;
     u32 i;
     List_Ui_DrawItemIcon_0_0017F0D0 *l;
@@ -212,7 +205,7 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
 /* UiAnim_IsDone_1_0017F3D0 */
 s32 UiAnim_IsDone_1_0017F3D0(s32 i) {
     s32 r = fabsf(gUiGaugeBss_00486990[i].a.x40 - gUiGaugeBss_00486990[i].a.x28) < 0.01f;
-    if (r) { E_UiAnim_IsDone_1_0017F3D0 *e = &gUiGaugeBss_00486990[i].a; r = (e->b48 & 1) != 0; }
+    if (r) { UiAnim *e = &gUiGaugeBss_00486990[i].a; r = (e->x48 & 1) != 0; }
     return r;
 }
 
@@ -243,7 +236,7 @@ void UiAnim_UpdateAll_1_0017F5C0(void) {
     u8 *var_16;
 
     var_17 = 0;
-    var_16 = (E_UiAnim_IsDone_1_0017F3D0 *)gUiGaugeBss_00486990;
+    var_16 = (UiAnim *)gUiGaugeBss_00486990;
     do {
         if (M2C_FIELD(var_16, u8 *, 0x48) & 1) {
             temp_2 = M2C_FIELD(var_16, s32 (**)(s32), 0x34);
@@ -334,7 +327,7 @@ void UiAnim_SetVisible_1_0017F7C0(s32 i, s32 on, s32 f) {
 
 /* UiAnim_Get_1_0017F840 */
 
-void UiAnim_Get_1_0017F840(s32 i, E_UiAnim_Get_1_0017F840 **out)
+void UiAnim_Get_1_0017F840(s32 i, UiAnim **out)
 {
     i %= 24;
     if (out)
@@ -359,7 +352,7 @@ static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
 void UiAnim_Draw_0_0017F990(Anim *s) {
     Item_UiAnim_Draw_0_0017F990 it;
-    C4 c;
+    ColorWord c;
     List_UiAnim_Draw_0_0017F990 *l;
     s32 base;
     f32 t;
@@ -552,8 +545,8 @@ void Ui_SetOffset_0_001803D0(s32 arg0, s32 arg1) {
 /* UiProc_DrawIcon_0_001803E0 */
 
 void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
-    S t;
-    Col col;
+    SpriteRect t;
+    Color col;
     s8 *p;
 
     t = gUiAnimData_001F25B0.v[0];
@@ -562,8 +555,8 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     col.r = 0x80;
     col.a = 0x40;
     if (id < 200) {
-        t.x = *(f32 *)(o + 0x30);
-        t.y = *(f32 *)(o + 0x34);
+        t.x10 = *(f32 *)(o + 0x30);
+        t.x14 = *(f32 *)(o + 0x34);
         Ui_DrawSprite_2_00181680(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
         return;
     }
@@ -582,14 +575,14 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     switch (id) {
     case 200:
         p = *(s8 **)(MenuLayout_GetSub_1_00189020(0) + 0x8C) + 0x30;
-        t.x = *(f32 *)(o + 0x38);
-        t.y = *(f32 *)(o + 0x3C) + gUiAnimBss_00486988[0];
+        t.x10 = *(f32 *)(o + 0x38);
+        t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486988[0];
         Ui_DrawSprite_2_00181680(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     case 201:
         p = *(s8 **)(MenuLayout_GetSub_1_00189020(0) + 0x8C);
-        t.x = *(f32 *)(o + 0x38);
-        t.y = *(f32 *)(o + 0x3C) + gUiAnimBss_00486984[0];
+        t.x10 = *(f32 *)(o + 0x38);
+        t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486984[0];
         Ui_DrawSprite_2_00181680(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     }
@@ -729,7 +722,7 @@ void UiAnim_Step_0_00180810(s32 i) {
 }
 
 /* UiProc_DrawText_0_00180CA0 */
-S D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
         return tbl[i];
@@ -738,8 +731,8 @@ static inline s32 get(s32 *tbl, s32 i) {
 }
 
 void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p) {
-    S buf;
-    C col;
+    SpriteRect buf;
+    Color col;
     s8 *str;
     R *r;
 
@@ -749,15 +742,15 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
         return;
     }
     if (mode < 200) {
-        buf.x = o->x30;
-        buf.y = o->x34;
+        buf.x10 = o->x30;
+        buf.x14 = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, &o->x2C, &buf, mode);
         if (get(((s32 *)gUiAnimSbss_00202040), p->x0) == 0) {
             return;
         }
         r = ((G *)MenuLayout_GetSub_1_00189020(0))->xC4;
-        buf.x = o->x38;
-        buf.y = o->x3C - 4.0f;
+        buf.x10 = o->x38;
+        buf.x14 = o->x3C - 4.0f;
         o->x2C = 0x50;
         o->x2D = 0x80;
         o->x2E = 0x40;
@@ -769,8 +762,8 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
     case 200:
         if (p->x0 == gUiAnimSdata_00201CC8 || p->x0 == gUiAnimSdata_00201CCC) {
             r = ((G *)MenuLayout_GetSub_1_00189020(0))->x9C;
-            buf.x = o->x38;
-            buf.y = o->x3C;
+            buf.x10 = o->x38;
+            buf.x14 = o->x3C;
             Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &o->x2C, &buf, mode);
         }
         break;
@@ -792,5 +785,5 @@ s32 gUiAnimBss_00486980[0x4];
 
 /* .data */
 U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Q gUiAnimData_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
-Q gUiAnimData_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+Qword gUiAnimData_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
+Qword gUiAnimData_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

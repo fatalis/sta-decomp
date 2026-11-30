@@ -2,11 +2,10 @@
 #include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
-typedef struct { char pad[0x40]; f32 v[3]; f32 f4c; unsigned char on : 1; char p51[3]; f32 f54; char rest[8]; } E;
+#include "game/gfx_types.h"
 typedef struct { u16 n; u16 idx[64]; } G;
-typedef union { u128 q; u32 w[4]; } Q;
 typedef struct { char pad[0x50]; unsigned char b0 : 1; unsigned char b1 : 1; char pad2[0xF]; } BF;
-extern E gTextColourBss_0030D9A0[256];
+extern TextColourSlot gTextColourBss_0030D9A0[256];
 extern s8 gGlowInitBss_0030D180[];
 extern s32 D_0030D188[];
 void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4);
@@ -14,19 +13,19 @@ void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fpa
 s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3);
 void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2);
 void sceVu0CopyVector(void *, void *);
-Q* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 f32 Vec_DistSq_3_0015DF20(s8 *, f32 *);
 
 /* Glow_OffsetAll_0_0015D5A0 */
 void Glow_OffsetAll_0_0015D5A0(f32 *d)
 {
     s32 i;
-    E *e = gTextColourBss_0030D9A0;
+    TextColourSlot *e = gTextColourBss_0030D9A0;
     for (i = 0; i < 256; i++, e++) {
-        if (e->on) {
-            f32 s = e->f54;
-            sceVu0AddVector(e->v, e->v, d);
-            e->f4c = -1.0 / (s * s);
+        if (e->b50_0) {
+            f32 s = e->x54;
+            sceVu0AddVector(e->x40, e->x40, d);
+            e->x4C = -1.0 / (s * s);
         }
     }
 }
@@ -110,10 +109,10 @@ s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
     s32 cnt;
     u8 *base;
     s32 m;
-    Q *p;
+    Qword *p;
     s32 *q;
     s32 k;
-    Q t;
+    Qword t;
 
     i = 0;
     cnt = 0;

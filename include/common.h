@@ -8,6 +8,16 @@ typedef struct { f32 x, y, z, w; } Vec;
 typedef struct { Vec m[4]; } Mtx;
 typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 
+/* A quadword in pieces: GS packets, VU data. */
+typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Qword;
+typedef union { u128 q[2]; u32 w[8]; } Qword2;
+
+typedef struct { f32 x, y; } Vec2;
+typedef struct { f32 v[4]; } Float4;
+
+typedef struct { u8 r, g, b, a; } Color;
+typedef union { u32 w; u8 b[4]; } ColorWord;
+
 /* One flag byte; bN is the bitfield declared after N bits. */
 typedef union {
     u8 b;

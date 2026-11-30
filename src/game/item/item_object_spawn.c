@@ -63,19 +63,18 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_Drop_0_001AE900;
-typedef struct { f32 x, y, z, w; } Vec_ItemObj_SpawnFromMap_0_001AEE80;
-typedef struct { Vec_ItemObj_SpawnFromMap_0_001AEE80 m[4]; } Mtx_ItemObj_SpawnFromMap_0_001AEE80;
+typedef struct { Vec m[4]; } Mtx_ItemObj_SpawnFromMap_0_001AEE80;
 typedef struct {
     u8 pad[0x10];
     s32 f10;
     u8 pad2[0x60 - 0x14];
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 a, b, c;
+    Vec a, b, c;
 } Ent_ItemObj_SpawnFromMap_0_001AEE80;
 typedef struct {
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 m[3];
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 pos;
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 a, b, c;
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 d;
+    Vec m[3];
+    Vec pos;
+    Vec a, b, c;
+    Vec d;
     s32 f80;
     s32 pad84[2];
     s32 f8C;
@@ -192,7 +191,7 @@ Obj3D* ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b);
 Obj3D* ItemObj_Spawn_0_001AE7C0(s16 id);
 Node* ItemObj_Drop_0_001AE900(s32 *owner, s16 id, Vec_ItemObj_Drop_0_001AE900 *a, Vec_ItemObj_Drop_0_001AE900 *b, s32 ground, s32 rel);
 Obj_ItemObj_Drop_0_001AE900* ItemObj_SpawnThrown_0_001AEC00(s32 arg0, s16 id, Vec_ItemObj_Drop_0_001AE900 *a, Vec_ItemObj_Drop_0_001AE900 *b, Vec_ItemObj_Drop_0_001AE900 *d);
-Obj_ItemObj_SpawnFromMap_0_001AEE80* ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec_ItemObj_SpawnFromMap_0_001AEE80 *a, Vec_ItemObj_SpawnFromMap_0_001AEE80 *b, s16 arg4);
+Obj_ItemObj_SpawnFromMap_0_001AEE80* ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec *a, Vec *b, s16 arg4);
 Obj_ItemObj_SpawnFromSource_0_001AF150* ItemObj_SpawnFromSource_0_001AF150(s32 arg0, Src *arg1, u16 arg2, Vec *arg3);
 void ItemObj_Free_1_001AF4A0(O *o);
 void ItemObj_FreeOwned_0_001AF740(s32 *a0);
@@ -424,7 +423,7 @@ Obj_ItemObj_Drop_0_001AE900 *ItemObj_SpawnThrown_0_001AEC00(s32 arg0, s16 id, Ve
 }
 
 /* ItemObj_SpawnFromMap_0_001AEE80 */
-Vec_ItemObj_SpawnFromMap_0_001AEE80 D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
 static inline void update_ItemObj_SpawnFromMap_0_001AEE80(Obj_ItemObj_SpawnFromMap_0_001AEE80 *o) {
     Mtx_ItemObj_SpawnFromMap_0_001AEE80 m;
     Ent_ItemObj_SpawnFromMap_0_001AEE80 *e;
@@ -442,12 +441,12 @@ static inline void update_ItemObj_SpawnFromMap_0_001AEE80(Obj_ItemObj_SpawnFromM
     sceVu0AddVector(&o->pos, &o->pos, &o->d);
 }
 
-Obj_ItemObj_SpawnFromMap_0_001AEE80 *ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec_ItemObj_SpawnFromMap_0_001AEE80 *a, Vec_ItemObj_SpawnFromMap_0_001AEE80 *b, s16 arg4) {
+Obj_ItemObj_SpawnFromMap_0_001AEE80 *ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec *a, Vec *b, s16 arg4) {
     Ent_ItemObj_SpawnFromMap_0_001AEE80 *ents;
     s32 side;
     Obj_ItemObj_SpawnFromMap_0_001AEE80 *o;
     s16 *cnt;
-    Vec_ItemObj_SpawnFromMap_0_001AEE80 c;
+    Vec c;
     ents = gItemObjectSbss_002022B0;
     c = D_001F3810;
     side = -1;

@@ -3,13 +3,7 @@
 #include "actor.h"
 #include "game/data.h"
 #include "game/sound.h"
-typedef struct {
-    s8 on; s8 idx; s8 x2; s8 x3;
-    s16 x4; s16 x6; s16 x8; s16 xA; s16 xC; s8 xE; s8 xF;
-    Vec v;
-    s32 x20; f32 x24; f32 x28; f32 x2C; s32 x30; s32 *x34; s32 x38; s16 x3C; s16 x3E;
-    s32 x40; s32 x44; u8 p48[0x18]; s32 x60; s32 x64; s32 x68; s8 x6C; s8 x6D; s8 x6E; u8 p6F[0x11];
-} Snd_Snd_Init_2_0012DF90;
+#include "game/sound_types.h"
 typedef struct { u8 pad[0xC]; u16 xC; u8 pad2[2]; s32 x10; } H_SndBank_LoadStam_1_0012E6B0;
 typedef struct {
     s8 on; s8 idx; s8 x2; s8 x3;
@@ -22,10 +16,10 @@ typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_SndBank_ParseHeader_1_0012E8F0
 typedef struct { s32 st; s32 p4; s32 p8; Flags8 fC; u8 pD[3]; } S_SndBank_ParseHeader_1_0012E8F0;
 typedef struct { s32 st; s32 pad[3]; } S_SndBank_TransferStep_0_0012EA00;
 typedef struct { s32 x0; s32 x4; s32 x8; u16 xC; u16 xE; } B;
-extern Snd_Snd_Init_2_0012DF90 *gSoundEmitterSbss_00201ED0;
+extern SndCh *gSoundEmitterSbss_00201ED0;
 extern s32 gSoundBankLoadBss_00222BC0[0x2800];
-extern Snd_Snd_Init_2_0012DF90 gSoundBankLoadBss_0022CBC0[64];
-extern Snd_Snd_Init_2_0012DF90 gSoundBankLoadBss_0022EB40[];
+extern SndCh gSoundBankLoadBss_0022CBC0[64];
+extern SndCh gSoundBankLoadBss_0022EB40[];
 extern s8 gSoundBankLoadBss_0022EBD0[];
 extern u8 gSoundBankLoadBss_0022EBD8[];
 extern u8 D_0022EBDA[];
@@ -70,7 +64,7 @@ s32 Snd_Init_2_0012DF90(void) {
     s32 s1;
     s32 s0;
     s32 i;
-    Snd_Snd_Init_2_0012DF90 *p;
+    SndCh *p;
 
     if (SndDrv_IsInitialized_1_001D8810()) {
         SndDrv_Shutdown_1_001D8820();
@@ -139,7 +133,7 @@ s32 Snd_Init_2_0012DF90(void) {
         p->x6 = -1;
         p->x4 = -1;
         p->x2 = -1;
-        p->idx = -1;
+        p->x1 = -1;
         p->xE = 0;
         p->xF = 0;
         p->x8 = 0x7F;

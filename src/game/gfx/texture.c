@@ -25,6 +25,7 @@ typedef struct {
     u16 h2E;
 } T;
 typedef struct { T *t; s32 x4; s32 x8; } A;
+/* a view of VramBlk, not merged */
 typedef struct { s16 prev, next, fnext, fprev; u16 off, size; void *owner; } Blk_Tex_Upload_0_00175CD0;
 typedef union { u128 q; struct { u32 a; u32 b; u64 c; } s; } Tag;
 typedef struct N { s32 x0; struct N *next; } N;
@@ -49,6 +50,7 @@ typedef struct {
 } Blk_Vram_AllocForTex_0_00176BF0;
 typedef struct { s16 n0; s16 p2; s16 n4; s16 p6; s32 pad8; s32 used; } L;
 typedef struct { u8 pad[0x4C]; s32 x4C; } Q50;
+/* a view of TexHashNode, not merged */
 typedef struct { u8 pad[0x10]; s8 **x10; u8 pad14[8]; s16 x1C; s16 x1E; u16 x20; s16 x22; s32 x24; u8 b0:3; u8 pad29[7]; } E30;
 typedef struct {
     s32 x0;

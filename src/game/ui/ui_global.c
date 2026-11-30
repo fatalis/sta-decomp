@@ -1,16 +1,14 @@
 #include "common.h"
 #include "m2c.h"
+#include "game/ui_types.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
-typedef struct { f32 v[4]; } V4;
-typedef union { u128 q; f32 f[4]; } Q;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; f32 r[4]; V4 b; } Item;
+typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; f32 r[4]; Float4 b; } Item;
 typedef struct { u32 n; Item *items; } List;
-typedef struct { Q a; V4 b; f32 c0; f32 c4; s32 c8; Col cc; f32 d0; f32 d4; f32 d8; f32 dc; } P;
-typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; f32 x14; f32 x18; s32 x1C; s32 x20; s32 x24; s32 x28; f32 x2C; f32 x30; f32 x34; f32 x38; Col col; } O;
+typedef struct { Qword a; Float4 b; f32 c0; f32 c4; s32 c8; Col cc; f32 d0; f32 d4; f32 d8; f32 dc; } P;
 extern s32 gUiGlobalSbss_00202070;
 void Ui_SetGlobalFlag_0_00182990(s32 arg0);
 void Ui_DrawElemWrap_1_001829A0(s32 arg0, s32 arg1);
-void Ui_DrawList_1_001829B0(O *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg);
+void Ui_DrawList_1_001829B0(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg);
 
 /* Ui_SetGlobalFlag_0_00182990 */
 void Ui_SetGlobalFlag_0_00182990(s32 arg0) {
@@ -23,9 +21,9 @@ void Ui_DrawElemWrap_1_001829A0(s32 arg0, s32 arg1) {
 }
 
 /* Ui_DrawList_1_001829B0 */
-void Ui_DrawList_1_001829B0(O *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg) {
+void Ui_DrawList_1_001829B0(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg) {
     Col c;
-    Q r;
+    Qword r;
     P p;
     u32 i;
     Item *it;
@@ -38,10 +36,10 @@ void Ui_DrawList_1_001829B0(O *o, List *l, void (*fn)(P *, s32, s32, s32), s32 a
     u8 ca;
 
     for (i = 0; i < l->n; i++) {
-        cg = o->col.c.g;
-        cb = o->col.c.b;
-        cr = o->col.c.r;
-        ca = o->col.c.a;
+        cg = o->x3D;
+        cb = o->x3E;
+        cr = o->x3Cb_;
+        ca = o->x3F;
         c.c.r = (cr >> 1) | (cr >= 0x80);
         c.c.g = (cg >> 1) | (cg >= 0x80);
         c.c.b = (cb >> 1) | (cb >= 0x80);

@@ -30,7 +30,6 @@ typedef struct { char p[0x1C]; u16 x1C; char q[0x12]; } E_MapCmd_FindObjectNode_
 typedef struct { s32 a, b; } R_MapCmd_SetLight_0_0017ADE0;
 typedef struct { char p[0x6C]; u16 x6C; char q[0x134-0x6E]; E_MapCmd_FindObjectNode_0_0017B930 *x134; char r[0x178-0x138]; R_MapCmd_SetLight_0_0017ADE0 *x178; } O_MapCmd_FindObjectNode_0_0017B930;
 typedef struct { s32 a; u8 b0 : 1; } R_MapCmd_SetObjectNode_0_0017B9E0;
-typedef struct { f32 x, y, z, w; } V;
 typedef struct { u8 pad[0x180]; s8 *x180; } C;
 typedef struct { f32 x, z; } V2;
 typedef struct { f32 a; f32 b; } P_MapCmd_PlaySeAtXYZ_1_0017BC00;
@@ -209,7 +208,7 @@ void Glow_GetParams_0_0015D760(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams_0_0015D800(u16, Vec *, Vec *, f32, f32);
 void *Map_GetFogEntry_0_001B40F0(void *, s32);
 void Map_UpdateFog_0_001B4100(void *);
-s32 Snd_PlaySeAt_2_001315A0(s32, s32, V*);
+s32 Snd_PlaySeAt_2_001315A0(s32, s32, Vec*);
 s8* Mdl_GetFrameData_0_001715B0(s32);
 s32 Snd_PlaySeVolPan_1_00131520(s32, s32, void *, s32);
 void SndCh_GetPosition_1_00131180(s32, void *);
@@ -224,9 +223,9 @@ f32* Weather_GetState_0_00157620(void);
 s16* PlayerData_Get_2_001C9BA0();
 void Player_AddStatus_1_001C88E0(s32 arg0, void * arg1, s32 arg2);
 s32 PlayerData_GetStatusTimer_0_001CE200(s32 v);
-void Player_Warp_0_001C92C0(V *v);
+void Player_Warp_0_001C92C0(Vec *v);
 void Player_GetPosB_0_001C9490(void *);
-void Player_SetPosAndGround_0_001C94F0(V *v);
+void Player_SetPosAndGround_0_001C94F0(Vec *v);
 void sceVu0CopyVector(Vec *, void *);
 void sceVu0CopyMatrix(Mtx*, void *);
 T_MapCmd_GetPlayerFlag_0_0017D0E0* Player_GetBodyState_1_001C9B60(void);
@@ -977,7 +976,7 @@ void MapCmd_StopSe_1_0017BA40(ScriptCmd *arg0) {
 void MapCmd_PlaySeAt_1_0017BA50(ScriptCmd *o)
 {
     s32 *p = Script_GetArgPtr_2_00165130(o, 2);
-    V v;
+    Vec v;
     v.x = o->args[3].v.f;
     v.y = o->args[4].v.f;
     v.z = o->args[5].v.f;
@@ -1055,7 +1054,7 @@ void MapCmd_PlaySeOnObject_0_0017BAC0(ScriptCmd *o) {
 /* MapCmd_PlaySeAtXYZ_1_0017BC00 */
 void MapCmd_PlaySeAtXYZ_1_0017BC00(ScriptCmd *o)
 {
-    V v;
+    Vec v;
     v.x = o->args[2].v.f;
     v.y = o->args[3].v.f;
     v.z = o->args[4].v.f;
@@ -1630,7 +1629,7 @@ void MapCmd_SetPlayerFlags_0_0017CD50(ScriptCmd *a0) {
 }
 
 /* MapCmd_WarpPlayer_0_0017CE20 */
-void MapCmd_WarpPlayer_0_0017CE20(ScriptCmd *o) { V v; f32 y = o->args[1].v.f; f32 z = o->args[2].v.f; v.x = o->args[0].v.f; v.y = y; v.z = z; v.w = 1.0f; Player_Warp_0_001C92C0(&v); }
+void MapCmd_WarpPlayer_0_0017CE20(ScriptCmd *o) { Vec v; f32 y = o->args[1].v.f; f32 z = o->args[2].v.f; v.x = o->args[0].v.f; v.y = y; v.z = z; v.w = 1.0f; Player_Warp_0_001C92C0(&v); }
 
 /* MapCmd_RemoveItem_0_0017CE60 */
 void MapCmd_RemoveItem_0_0017CE60(ScriptCmd *arg0) {
@@ -1670,7 +1669,7 @@ void MapCmd_SetPlayerPos_1_0017CF40(ScriptCmd *o)
 /* MapCmd_SetPlayerPosVec_0_0017CFB0 */
 void MapCmd_SetPlayerPosVec_0_0017CFB0(ScriptCmd *o)
 {
-    V v;
+    Vec v;
     Player_GetPosB_0_001C9490(&v);
     v.x = o->args[0].v.f;
     v.y = o->args[1].v.f;

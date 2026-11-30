@@ -3,7 +3,6 @@
 #include "game/effect.h"
 #include "game/data.h"
 #include "game/fx.h"
-typedef union { u128 q; u32 w[4]; } Q;
 typedef struct { u8 pad[0x16]; u16 x16; } P3;
 typedef struct { u8 pad[8]; u16 x8; } Sub;
 typedef struct { u8 pad[0xA]; u8 b0:1; u8 pad0B; f32 pad0C[14]; f32 x44; } M;
@@ -11,7 +10,6 @@ typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 rest:3; u8 pad[
 typedef struct { u8 pad[4]; F4 x4; } S;
 typedef struct { u8 pad[0xC]; P3 ****xC; u8 pad10[0x1D]; u8 b0:1; u8 b1:1; u8 b2:1; u8 pad2E[0x32]; } N;
 typedef struct { f32 x0, x4, x8; s32 xC; u8 pad10[0x18]; u8 x28, x29, x2A, x2B; u8 pad2C[4]; } NS;
-typedef struct { u16 prev; u16 next; u16 x4; } L;
 typedef struct { Vec v[10]; } __attribute__((aligned(16))) V10;
 typedef struct { u8 pad[0x10]; V10 v; u8 padB0[0x10]; u8 xC0[0x30]; Vec xF0; } O;
 typedef struct { u8 pad[0x20]; f32 x20, x24, x28, x2C; } R;
@@ -19,7 +17,7 @@ typedef struct { u8 pad[0x20]; f32 x20, x24, x28, x2C; } R;
 typedef struct { u8 pad[0x518]; s8 *x518; } Act;
 extern N *gSfxAllSbss_00201FD0;
 extern FxParticle *gSfxSystemSbss_00201FC0;
-extern L *gSfxSystemSbss_00201FD4;
+extern FxLink *gSfxSystemSbss_00201FD4;
 extern Act *gPlayerSbss_002022E4;
 extern s8 gMatrixFromData_001F2160[];
 extern Vec gMatrixFromData_001F2130;
@@ -31,7 +29,7 @@ void Mdl_SetLayerForBounds_0_0016B500(Vec *, u32, s32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 R *Map_GetDefaultLight_0_001B72F0(void);
 void sceVu0CopyVector(Vec *, Vec *);
-Q *GsPkt_Alloc_3_00154A80(s32);
+Qword *GsPkt_Alloc_3_00154A80(s32);
 void Mdl_AnimateWrap_0_00171B70(P3 ***, f32, s32);
 void sceVu0UnitMatrix(Mtx *);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
@@ -57,10 +55,10 @@ void Sfx_DrawMesh_0_00167C90(FxInstance *e, Sub *sub, M *m, S *s) {
     Vec v;
     V10 lt;
     Vec q;
-    Q tag;
+    Qword tag;
     Mtx m2;
     Mtx m1;
-    Q *pk;
+    Qword *pk;
     f32 d, t, g;
 
     idx = sub->x8;
@@ -149,7 +147,7 @@ body:
             Mdl_DrawMeshesB_1_0016CD80(***n->xC, *n->xC, o, *(u32 *)&s->x4);
             GsPkt_CloseChain_1_001549D0();
         }
-        idx = gSfxSystemSbss_00201FD4[k].x4;
+        idx = gSfxSystemSbss_00201FD4[k].sibling;
     }
 cond:
     if (idx != 0xFFFF) goto body;

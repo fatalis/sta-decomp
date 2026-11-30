@@ -3,7 +3,6 @@
 #include "game/gfx.h"
 #include "game/data.h"
 typedef struct { u8 d[0x40]; } E;
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct { u8 b0:1; } B_Light_UpdateModel_0_0015B360;
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; B_Light_UpdateModel_0_0015B360 fl; u8 pad[7]; } Ent_Light_UpdateModel_0_0015B360;
 typedef struct { Ent_Light_UpdateModel_0_0015B360 sp[4]; Ent_Light_UpdateModel_0_0015B360 ents[2][64]; u16 x2100[2]; u16 cnt[2]; } W_Light_UpdateModel_0_0015B360;
@@ -12,7 +11,6 @@ typedef struct { u8 b[0x40]; } E_LightGroup_Get_0_0015B900;
 typedef struct { char pad[0x100]; E_LightGroup_Get_0_0015B900 e[0x3C]; } B_LightGroup_Clear_0_0015B890;
 typedef struct { u8 b0:1; } B;
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; B fl; u8 pad[7]; } Ent_Light_Add_0_0015B980;
-typedef struct { Ent_Light_Add_0_0015B980 sp[4]; Ent_Light_Add_0_0015B980 ents[2][64]; } W_Light_Add_0_0015B980;
 typedef struct { u128 q[4]; } M;
 extern s32 gLightBss_0030A2D0[];
 extern Vec gLightBss_0030A330;
@@ -37,13 +35,13 @@ extern f32 gLightBss_0030A3C0[];
 extern f32 gLightBss_0030A3C4[];
 extern B D_0030A3C8[];
 void Light_OffsetAll_0_0015B110(s32 arg0);
-void Fog_SetReg_0_0015B1C0(Q *src, f32 *c);
+void Fog_SetReg_0_0015B1C0(Qword *src, f32 *c);
 void Light_CopyColor_0_0015B6B0(void *arg0, void *arg1);
 f32 Light_CalcIntensity_0_0015B720(void *a0, u8 *a1);
 void* LightGroup_Get_0_0015B900(s32 i);
 void Light_SetAmbient_0_0015BB40(Vec *a, Vec *b, f32 f);
 void sceVu0AddVector(void *, void *, void *);
-Q* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 u64 __fixunssfdi(f32);
 void sceVu0CopyVector(void *, void *);
@@ -88,9 +86,9 @@ void Light_OffsetAll_0_0015B110(s32 arg0) {
 /* Fog_SetReg_0_0015B1C0 */
 
 /* Fog_SetReg_0_0015B1C0 */
-void Fog_SetReg_0_0015B1C0(Q *src, f32 *c) {
-    Q q;
-    Q *p;
+void Fog_SetReg_0_0015B1C0(Qword *src, f32 *c) {
+    Qword q;
+    Qword *p;
     q.q = 0;
     p = GsPkt_Alloc_3_00154A80(2);
     q.w[0] = 0x10000001;
@@ -106,8 +104,8 @@ void Fog_SetReg_0_0015B1C0(Q *src, f32 *c) {
 /* Fog_ApplyDefault_0_0015B270 */
 void Fog_ApplyDefault_0_0015B270(void) {
     Vec c;
-    Q q;
-    Q *p;
+    Qword q;
+    Qword *p;
     u64 r;
     u64 g;
     u64 b;

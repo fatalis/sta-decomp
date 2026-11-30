@@ -1,10 +1,6 @@
 #include "game/texture.h"
+#include "game/gfx_types.h"
 
-typedef struct {
-    s16 prev, next, fnext, fprev;
-    u16 off, size;
-    void *owner;
-} VramBlock;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -13,7 +9,7 @@ typedef struct {
 } TextureLists;
 
 extern TextureLists gTextureBss_004830C0;
-extern VramBlock gVramBlocks_0047F0C0[];
+extern VramBlk gVramBlocks_0047F0C0[];
 extern ResidentTexture gTextureHashBss_004800C0[];
 extern s32 gTexResidentSbss_00202018;
 u16 Vram_AllocForTex_0_00176BF0(ResidentTexture *, u16);
@@ -56,7 +52,7 @@ ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const
     block = Vram_AllocForTex_0_00176BF0(slot,
         (u32)(gTextureHashBss_004800C0[index].imageSize + gTextureHashBss_004800C0[index].paletteSize + 15) >> 4);
     gTextureHashBss_004800C0[index].block = block;
-    gTextureHashBss_004800C0[index].vramBase = gVramBlocks_0047F0C0[block].off;
+    gTextureHashBss_004800C0[index].vramBase = gVramBlocks_0047F0C0[block].x8;
     if (tex0) slot->tex0 = *tex0;
     if (tex1) gTextureHashBss_004800C0[index].tex1 = *tex1;
     gTextureHashBss_004800C0[index].tex0.TBP0 = gTextureHashBss_004800C0[index].vramBase;

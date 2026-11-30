@@ -2,13 +2,9 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/ui.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_Ui_BeginSprites_1_00181420;
-typedef union { u128 q; u32 w[4]; } Q_Ui_DrawSprite_2_00181680;
-typedef struct { f32 x, y; } P2;
-typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q_Ui_DrawSpriteRotated_1_00182080;
-typedef struct { Q_Ui_DrawSpriteRotated_1_00182080 q[9]; } E;
+typedef struct { Qword q[9]; } E;
 extern s32 gDrawSbss_00201F3C;
-extern Q_Ui_BeginSprites_1_00181420 gUiGaugeBss_0048C4B0[];
+extern Qword gUiGaugeBss_0048C4B0[];
 extern s32 gUiDrawSbss_0020206C;
 extern s32 gUiDrawSdata_00201CD4;
 extern s32 gUiDrawSdata_00201CD8;
@@ -21,13 +17,13 @@ f32 cosf(f32);
 /* Ui_BeginSprites_1_00181420 */
 // mwcc=mwcps2-3.0b38-030307
 void Ui_BeginSprites_1_00181420(void) {
-    Q_Ui_BeginSprites_1_00181420 q;
-    Q_Ui_BeginSprites_1_00181420 *p;
+    Qword q;
+    Qword *p;
     u32 i;
 
     if (gUiDrawSbss_0020206C > 0) {
         if (gUiDrawSdata_00201CD4 != 0) Tex_BindFlush_1_00176BC0(gUiDrawSdata_00201CD4);
-        p = (Q_Ui_BeginSprites_1_00181420 *)GsPkt_Alloc_3_00154A80(gUiDrawSbss_0020206C * 9 + 3);
+        p = (Qword *)GsPkt_Alloc_3_00154A80(gUiDrawSbss_0020206C * 9 + 3);
         q.q = 0;
         q.w[0] = (gUiDrawSbss_0020206C * 9 + 2) | 0x10000000;
         q.w[3] = ((gUiDrawSbss_0020206C * 9 + 1) << 16) | 0x6C00C000;
@@ -57,17 +53,17 @@ void Ui_BeginSprites_1_00181420(void) {
 }
 
 /* Ui_DrawSprite_2_00181680 */
-static inline void rot(P2 *p, f32 *m) {
-    P2 t;
+static inline void rot(Vec2 *p, f32 *m) {
+    Vec2 t;
     t.x = p->x * m[0] + p->y * m[1];
     t.y = p->x * m[2] + p->y * m[3];
     *p = t;
 }
 
 void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode) {
-    P2 p0, p1, p2, p3;
-    Q_Ui_DrawSprite_2_00181680 q;
-    Q_Ui_DrawSprite_2_00181680 *p;
+    Vec2 p0, p1, p2, p3;
+    Qword q;
+    Qword *p;
     if (col[3] < 2) return;
     switch (mode) {
     default:
@@ -107,7 +103,7 @@ void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode
         Ui_BeginSprites_1_00181420();
         gUiDrawSdata_00201CD4 = id;
     }
-    p = ((Q_Ui_DrawSprite_2_00181680 (*)[9])gUiGaugeBss_0048C4B0)[gUiDrawSbss_0020206C];
+    p = ((Qword (*)[9])gUiGaugeBss_0048C4B0)[gUiDrawSbss_0020206C];
     q.w[0] = (((col[3] * gUiDrawSdata_00201CD8) / 128) << 24) | (col[2] << 16) | (col[1] << 8) | col[0];
     q.w[1] = 0; q.w[2] = 1; q.w[3] = 0;
     p[0] = q;
@@ -161,7 +157,7 @@ void Ui_SetAlphaClamped_0_00182050(s32 v)
 void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     f32 cx, cy, hw, hh, s, c;
     E *e;
-    Q_Ui_DrawSpriteRotated_1_00182080 q;
+    Qword q;
     if (col[3] < 2) return;
     if (gUiDrawSdata_00201CD4 != a0 || gUiDrawSbss_0020206C >= 16) {
         Ui_BeginSprites_1_00181420();

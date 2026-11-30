@@ -2,7 +2,6 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/ui.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q;
 typedef struct { s32 x0; u8 b[4]; } Ent;
 typedef struct { s16 x, y; } Pt;
 typedef struct { u8 b[0x60]; } Buf;
@@ -33,7 +32,7 @@ void Font_DrawDebugText_0_00180F80(void) {
     s32 base;
     s32 end;
     s32 cnt;
-    Q q;
+    Qword q;
     u64 *p;
     base = 0;
     cnt = 0;
@@ -54,7 +53,7 @@ void Font_DrawDebugText_0_00180F80(void) {
         q.q = 0;
         q.w[0] = (end + 2) | 0x10000000;
         q.w[3] = ((end + 1) << 16) | 0x6C00C000;
-        *(Q *)p = q;
+        *(Qword *)p = q;
         p += 2;
         *p = (s64)n | (((u64)0x51AF4000 << 32) | 0x8000);
         p++;
@@ -70,7 +69,7 @@ void Font_DrawDebugText_0_00180F80(void) {
         }
         q.q = 0;
         q.w[3] = gDrawSbss_00201F3C | 0x15000000;
-        *(Q *)p = q;
+        *(Qword *)p = q;
         p += 2;
         GsPkt_Commit_1_00154A70();
         base += n;

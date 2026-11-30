@@ -4,7 +4,6 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef union { u32 w; u8 b[4]; } Col;
 typedef union { u128 q[2]; s32 w[8]; f32 f[8]; void *p[8]; } Q2;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 x0; } O;
@@ -37,7 +36,7 @@ void Snd_PlaySe_3_00131600(s32, s32);
 /* Storage_Draw_0_001A30E0 */
 
 void Storage_Draw_0_001A30E0(u8 *arg0) {
-    Col c;
+    ColorWord c;
 
     Menu_SetFlags_0_0018A310(0xC);
     if (!(gStorageDrawSdata_00201D90 <= -2.49f)) {

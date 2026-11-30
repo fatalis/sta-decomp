@@ -1,7 +1,7 @@
 #include "game/enemy.h"
 #include "m2c.h"
 #include "actor.h"
-typedef struct { f32 x, y, z, w; } V;
+#include "common.h"
 typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
@@ -787,7 +787,7 @@ void Enemy_ExecMoveCmdInt_1_00135240(s8 *a0, s32 a1) {
         Enemy_CopyRotation_2_00140440(a0, a0 + 0x630);
         break;
     case 3: {
-        V v;
+        Vec v;
         s8 *p = Player_GetPosition_1_00145730();
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr_2_00140460(a0));
         *(s32 *)&v.y = 0;
@@ -795,7 +795,7 @@ void Enemy_ExecMoveCmdInt_1_00135240(s8 *a0, s32 a1) {
         break;
     }
     case 4: {
-        V v;
+        Vec v;
         sceVu0SubVector(&v, Enemy_GetPositionPtr_2_00140460(a0), Player_GetPosition_1_00145730());
         *(s32 *)&v.y = 0;
         *(f32 *)(a0 + 0x634) = Vec_YawAngle_2_0013FC10(&v);

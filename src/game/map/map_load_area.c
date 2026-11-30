@@ -1,6 +1,7 @@
 #include "common.h"
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } EA;
 typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; u8 used; u8 pad[0xC]; } EB;
+/* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
     u8 pad4[0xC];

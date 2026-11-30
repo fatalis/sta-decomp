@@ -4,7 +4,6 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/save.h"
-typedef union { u32 w; u8 b[4]; } Col;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
 extern f32 gDatabookCharListSdata_00201D40;
 char* DbChar_GetListName_1_00196C50(s32 i);
@@ -62,7 +61,7 @@ void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *ar
 
 /* DbItem_Draw_0_00196E20 */
 void DbItem_Draw_0_00196E20(u8 *arg0) {
-    Col c;
+    ColorWord c;
     s32 h;
 
     Menu_SetFlags_0_0018A310(0xE);

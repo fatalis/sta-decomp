@@ -4,7 +4,6 @@
 #include "game/effect.h"
 #include "game/fx.h"
 #include "game/data.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct {
     s32 x0;
     s32 id;
@@ -35,7 +34,7 @@ void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
 void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 Fx_HashKey_1_00164A60(u32, u8 *, s32);
-Q* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 void Lightning_BuildStrip_0_00164440(Entry *, u8 *, u8 *, u8 *, s32);
 
 /* Fx_GetParentIdx_0_00163C40 */
@@ -151,12 +150,12 @@ static inline Entry *find(s32 id) {
 s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
     s32 id;
     Entry *e;
-    Q *p;
+    Qword *p;
     id = Fx_HashKey_1_00164A60(a0, a1, a2);
     e = find(id);
     if (e) {
         if (gFxSbss_00201F94 != e) {
-            Q q;
+            Qword q;
             p = GsPkt_Alloc_3_00154A80(1);
             q.q = 0;
             q.w[0] = 0x50000000;
@@ -165,7 +164,7 @@ s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
             gFxSbss_00201F9C++;
         }
     } else {
-        Q q;
+        Qword q;
         union { u32 w; u8 b[4]; } col;
         Raw *r;
         col.w = a0;

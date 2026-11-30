@@ -8,7 +8,6 @@
 #include "game/fx.h"
 typedef struct Node { s32 id; s32 next; u32 lo:8; u32 child:24; u16 pC; u16 cnt; s32 p10[3]; s32 size; } Node;
 typedef struct { s32 a, b, c, size; } Hdr;
-typedef struct { u16 prev; u16 next; u16 x4; } L;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -19,11 +18,10 @@ typedef struct {
     u8 pad10[8];
     s32 x18;
 } Chk;
-typedef struct { u16 prev; u16 next; u16 sib; } N;
 extern s32 gSfxSystemSdata_00201CB0;
 extern u16 gSfxSystemSdata_00201CA0;
 extern void *gSfxSystemSbss_00201FC0;
-extern N *gSfxSystemSbss_00201FD4;
+extern FxLink *gSfxSystemSbss_00201FD4;
 extern s16 gSfxSystemSbss_00201FD8;
 extern s8 gSfxBss_003406D0[];
 extern FxInstance gSfxSystemBss_003407E0[];
@@ -98,12 +96,12 @@ void Sfx_ClearAll_1_0016AB50(void) {
     memset(gSfxSystemSbss_00201FC0, 0, gSfxSystemSbss_00201FAC * 0x120);
     gSfxSystemSbss_00201FD8 = gSfxSystemSbss_00201FAC;
     for (j = 0; j < gSfxSystemSbss_00201FAC; j++) {
-        ((L *)gSfxSystemSbss_00201FD4)[j].prev = j - 1;
-        ((L *)gSfxSystemSbss_00201FD4)[j].next = j + 1;
-        ((L *)gSfxSystemSbss_00201FD4)[j].x4 = 0xFFFF;
+        ((FxLink *)gSfxSystemSbss_00201FD4)[j].prev = j - 1;
+        ((FxLink *)gSfxSystemSbss_00201FD4)[j].next = j + 1;
+        ((FxLink *)gSfxSystemSbss_00201FD4)[j].sibling = 0xFFFF;
     }
-    ((L *)gSfxSystemSbss_00201FD4)[0].prev = 0xFFFF;
-    (*(L **)&gSfxSystemSbss_00201FD4)[gSfxSystemSbss_00201FAC - 1].next = 0xFFFF;
+    ((FxLink *)gSfxSystemSbss_00201FD4)[0].prev = 0xFFFF;
+    (*(FxLink **)&gSfxSystemSbss_00201FD4)[gSfxSystemSbss_00201FAC - 1].next = 0xFFFF;
     (*(s16 *)&gSfxSystemSdata_00201CA0) = 0;
     memset(gSfxSystemBss_003407E0, 0, sizeof(FxInstance) * 0x100);
 }
@@ -119,7 +117,7 @@ s32 Sfx_InitSystem_1_0016AD10(s32 a0, u32 a1, s32 a2) {
     ((s8 *)gSfxSystemSbss_00201FC0) = (s8 *)a0;
     gSfxSystemSbss_00201FAC = a1 / 390;
     gSfxAllSbss_00201FD0 = ((s8 *)gSfxSystemSbss_00201FC0) + gSfxSystemSbss_00201FAC * 0x120;
-    ((L *)gSfxSystemSbss_00201FD4) = gSfxAllSbss_00201FD0 + gSfxSystemSbss_00201FAC * 0x60;
+    ((FxLink *)gSfxSystemSbss_00201FD4) = gSfxAllSbss_00201FD0 + gSfxSystemSbss_00201FAC * 0x60;
     Noise_InitWrap_2_0015ED70();
     CosTable_Init_3_00146C00();
     Arc_LoadFile_2_00159DD0(a2, gSfxSystemBss_0042D850, &gSfxSystemSbss_00201FE8, &t);
@@ -175,13 +173,13 @@ void Sfx_ListInsert_0_0016AF40(u16 a0, u16 id, s32 which) {
     gSfxSystemSbss_00201FD4[id].prev = 0xFFFF;
     (*(u16 *)&(*(s16 *)&gSfxSystemSdata_00201CA0)) = id;
     (*(u16 *)&gSfxSystemSbss_00201FD8)++;
-    for (k = a0; k != 0xFFFF; k = gSfxSystemSbss_00201FD4[k].sib) {
-        if (id == gSfxSystemSbss_00201FD4[k].sib) {
-            gSfxSystemSbss_00201FD4[k].sib = gSfxSystemSbss_00201FD4[id].sib;
+    for (k = a0; k != 0xFFFF; k = gSfxSystemSbss_00201FD4[k].sibling) {
+        if (id == gSfxSystemSbss_00201FD4[k].sibling) {
+            gSfxSystemSbss_00201FD4[k].sibling = gSfxSystemSbss_00201FD4[id].sibling;
             break;
         }
     }
-    gSfxSystemSbss_00201FD4[id].sib = 0xFFFF;
+    gSfxSystemSbss_00201FD4[id].sibling = 0xFFFF;
     ((FxParticle *)gSfxSystemSbss_00201FC0)[id].active = 0;
     ((FxParticle *)gSfxSystemSbss_00201FC0)[id].dead = 0;
 }
@@ -195,18 +193,18 @@ u16 Sfx_ListAlloc_0_0016B0F0(u16 a0, s32 which) {
     h = which ? &gSfxAllSdata_00201CA4 : &gSfxAllSdata_00201C9C;
     if ((*(u16 *)&gSfxSystemSbss_00201FD8) == 0) return 0xFFFF;
     id = gSfxSystemSdata_00201CA0;
-    gSfxSystemSdata_00201CA0 = (*(N **)&gSfxSystemSbss_00201FD4)[id].next;
+    gSfxSystemSdata_00201CA0 = (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].next;
     if (gSfxSystemSdata_00201CA0 != 0xFFFF) {
-        ((N *)gSfxSystemSbss_00201FD4)[gSfxSystemSdata_00201CA0].prev = 0xFFFF;
+        ((FxLink *)gSfxSystemSbss_00201FD4)[gSfxSystemSdata_00201CA0].prev = 0xFFFF;
     }
-    ((N *)gSfxSystemSbss_00201FD4)[id].prev = 0xFFFF;
-    (*(N **)&gSfxSystemSbss_00201FD4)[id].next = *h;
+    ((FxLink *)gSfxSystemSbss_00201FD4)[id].prev = 0xFFFF;
+    (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].next = *h;
     if (*h != 0xFFFF) {
-        ((N *)gSfxSystemSbss_00201FD4)[*h].prev = id;
+        ((FxLink *)gSfxSystemSbss_00201FD4)[*h].prev = id;
     }
     *h = id;
     (*(u16 *)&gSfxSystemSbss_00201FD8)--;
-    (*(N **)&gSfxSystemSbss_00201FD4)[id].sib = a0;
+    (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].sibling = a0;
     ((FxParticle *)gSfxSystemSbss_00201FC0)[id].active = 1;
     return id;
 }

@@ -36,7 +36,6 @@ typedef struct { u8 pad[0xE]; u16 xE; } E;
 typedef struct { s32 v[12]; } T30;
 typedef struct { u8 pad[0xE]; u16 xE; } E10;
 typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack_0_00139D30;
-typedef struct { f32 x, y, z, w; } V;
 typedef struct {
     u8 pad[0x20];
     u8 x20;
@@ -184,11 +183,11 @@ void Sfx_SetOwner_1_00167600(void *, void *);
 void Attack_PlaySe_0_001D1E80(s32, u8, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
 void Enemy_Set5B6b3_1_0013EAB0(s32, s32);
 void Enemy_Set5B6b2_1_0013EAE0(s32, s32);
-void sceVu0ApplyMatrix(V *, void *, V *);
-void Enemy_GetForwardVector_2_001403D0(s8 *, V *);
+void sceVu0ApplyMatrix(Vec *, void *, Vec *);
+void Enemy_GetForwardVector_2_001403D0(s8 *, Vec *);
 s32 Enemy_GetAttachMatrix_0_001A5AA0(s8 *, ActorCtl *, void *);
 s32 Enemy_Get5B2b5_1_0013E780(s8 *);
-f32 Vec_YawAngle_2_0013FC10(V *);
+f32 Vec_YawAngle_2_0013FC10(Vec *);
 s8* Enemy_GetRotationPtr_1_00140430(s8 *);
 void Enemy_Set608_1_0013E2A0(Actor *, s8);
 Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_FindCollider_0_001B1D00(MapObjArea *, void *);
@@ -1162,8 +1161,8 @@ void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_D
 void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
     u8 spA0[16];
     u8 sp70[48];
-    V sp60;
-    V sp50;
+    Vec sp60;
+    Vec sp50;
     ActorCtl *s0;
     s8 *v0;
     v0 = M2C_FIELD(arg0, s8 **, 0x518);

@@ -1,6 +1,6 @@
 #include "actor.h"
 #include "game/fx.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q;
+#include "common.h"
 typedef struct {
     u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
     u8 e0:5; u8 e5:1; u8 e6:1; u8 e7:1;
@@ -11,15 +11,14 @@ typedef struct { u8 pad[0x17C]; f32 x17C; u8 pad180[8]; u8 g0:2; u8 g2:1; u8 g3:
 typedef struct { u8 pad[0x4C]; f32 x4C; u8 pad50[0x120 - 0x50]; } B;
 typedef struct { f32 x, y, z; u8 pad[0x2B - 12]; u8 a; u8 pad2[4]; } C;
 typedef struct { C c[2]; } CC;
-typedef struct { u16 prev; u16 next; u16 x4; } L;
 typedef struct { u8 pad[0x20]; f32 x20; f32 x24; f32 x28; f32 x2C; } R;
 extern s32 gSfxAllSbss_00201F2C;
 extern s32 gSfxDrawBillboardSbss_00201F40;
 extern B *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
-extern L *gSfxSystemSbss_00201FD4;
+extern FxLink *gSfxSystemSbss_00201FD4;
 extern f32 gMatrixFromData_001F2160[];
-extern Q *GsPkt_Alloc_3_00154A80(s32);
+extern Qword *GsPkt_Alloc_3_00154A80(s32);
 extern void GsPkt_SetReg_3_001543E0(s32, u64);
 extern void GsPkt_EndAD_3_00154420(void);
 extern void GsPkt_Flush_1_001544C0(void);
@@ -34,7 +33,7 @@ static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
 void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
     Vec t;
-    Q tag;
+    Qword tag;
     u64 tes;
     u64 tst;
     u8 ca;
@@ -89,7 +88,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
     GsPkt_SetReg_3_001543E0(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
     GsPkt_SetReg_3_001543E0(0x49, th);
     GsPkt_Flush_1_001544C0();
-    for (idx = sub->x8; idx != 0xFFFF; idx = gSfxSystemSbss_00201FD4[idx].x4) {
+    for (idx = sub->x8; idx != 0xFFFF; idx = gSfxSystemSbss_00201FD4[idx].sibling) {
         bp = &gSfxSystemSbss_00201FC0[idx];
         cp = &gSfxAllSbss_00201FD0[idx];
         if (!m->a0) {
@@ -121,7 +120,7 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
         ofs = gSfxDrawBillboardSbss_00201F40;
         c = &cp->c[gSfxAllSbss_00201F2C];
         {
-            Q *q = GsPkt_Alloc_3_00154A80(6);
+            Qword *q = GsPkt_Alloc_3_00154A80(6);
             tag.q = 0;
             tag.w[0] = 0x10000001;
             tag.w[3] = 0x6C018000;

@@ -92,8 +92,7 @@ typedef union {
     struct { u8 b0:1; u8 b1:2; u8 b3:5; } f;
 } F3;
 typedef struct { u8 p[0x30]; s32 x30; s32 x34; } A_Player_OnHitObject_0_001C7730;
-typedef union { u128 q; f32 f[4]; } Q;
-typedef struct { Q a; Q b; } Ray_Player_UpdateArmBones_0_001C5DE0;
+typedef struct { Qword a; Qword b; } Ray_Player_UpdateArmBones_0_001C5DE0;
 typedef struct { s32 w[16]; } Res;
 typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_UpdateArmBones_0_001C5DE0__;
 typedef union { u128 q[2]; f32 f[8]; } M;

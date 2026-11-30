@@ -7,11 +7,13 @@
 #include "game/save.h"
 #include "game/sound.h"
 #include "game/data.h"
+#include "game/map_object_records.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F_Map_FreeArea_1_001B5640;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; F_Map_FreeArea_1_001B5640 f3C; } M_Map_FreeArea_1_001B5640;
 typedef struct { M_Map_FreeArea_1_001B5640 *m; } O_Map_FreeArea_1_001B5640;
 typedef struct { u8 pad[0x40]; s32 x40; s32 x44; u8 pad48[0xC]; s32 x54; u8 pad58[0x28]; } E_Map_FreeArea_1_001B5640;
 typedef struct { s32 p; s32 pad; } P8_Map_FreeArea_1_001B5640;
+/* a view of MapObjArea, not merged */
 typedef struct {
     s32 pad0;
     O_Map_FreeArea_1_001B5640 *o;
@@ -46,24 +48,12 @@ typedef struct { u8 pad[0x10]; s32 x10; } M_Map_SpawnSfx_0_001B5CA0;
 typedef struct { M_Map_SpawnSfx_0_001B5CA0 *m; } O_Map_SpawnSfx_0_001B5CA0;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; u16 id; u8 pad1A[0x10]; F_Map_SpawnSfx_0_001B5CA0 f; u8 pad2B; } E_Map_SpawnSfx_0_001B5CA0;
 typedef struct { s8 *obj; F_Map_SpawnSfx_0_001B5CA0 f; } P8_Map_SpawnSfx_0_001B5CA0;
-typedef struct {
-    s32 pad0;
-    O_Map_SpawnSfx_0_001B5CA0 *o;
-    u8 pad8[8];
-    f32 x10[4];
-    u8 pad20[0x58];
-    u16 n78;
-    u8 pad7A[0x3A];
-    u8 xB4[0x9C];
-    E_Map_SpawnSfx_0_001B5CA0 *x150;
-    u8 pad154[0x3C];
-    P8_Map_SpawnSfx_0_001B5CA0 *x190;
-} S_Map_SpawnSfx_0_001B5CA0;
 typedef struct { u8 pad[0x18]; s16 x18; u8 pad1A[6]; u8 x20; u8 pad21[7]; } E28;
 typedef struct { s32 a; s32 b; } E8;
 typedef struct { s32 v; s32 x; } E_Map_InitObjects_0_001B6130;
+/* a view of MapObjArea, not merged */
 typedef struct { char pad[0x70]; u16 n; char p72[0x1E]; s32 a[7]; char pac[0xD0]; E_Map_InitObjects_0_001B6130 *e; } Obj;
-extern S_Map_FreeArea_1_001B5640 **gPlayerSbss_002022BC;
+extern MapObjArea **gPlayerSbss_002022BC;
 extern s32 D_002022C4;
 extern s32 gMapSbss_00201E88;
 extern s32 gMapSbss_00201E8C;
@@ -72,7 +62,7 @@ void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0);
 void Map_FreeAll_1_001B5940(void);
 void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
 void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e);
-void Map_SpawnSfx_0_001B5CA0(S_Map_SpawnSfx_0_001B5CA0 *s);
+void Map_SpawnSfx_0_001B5CA0(MapObjArea *s);
 void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1);
 void Map_InitObjects_0_001B6130(Obj *o);
 void Pool_Free_2_00128580(s32, void *);
@@ -82,8 +72,8 @@ void Mdl_Free_0_00170250(s32, O_Map_FreeArea_1_001B5640 *);
 void Mdl_ReleaseTexAnims_0_00170E90(O_Map_FreeArea_1_001B5640 *);
 void Tex_ReleaseList_0_00178030(s32);
 void Enemy_Destroy_0_001A6A10(s32);
-void ItemObj_FreeOwned_0_001AF740(S_Map_FreeArea_1_001B5640 **);
-void Map_ResetArea_1_001B4F20(S_Map_FreeArea_1_001B5640 *);
+void ItemObj_FreeOwned_0_001AF740(MapObjArea **);
+void Map_ResetArea_1_001B4F20(MapObjArea *);
 void Mdl_DestroyInstance_0_001745D0(s32, s32);
 s32 Map_StreamGetResult_1_001B0660(Out *o);
 void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
@@ -229,7 +219,7 @@ void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e
 /* Map_SpawnSfx_0_001B5CA0 */
 static inline f32 u2f_Map_SpawnSfx_0_001B5CA0(u32 x) { return x; }
 
-void Map_SpawnSfx_0_001B5CA0(S_Map_SpawnSfx_0_001B5CA0 *s) {
+void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
     f32 v[4];
     f32 mat[4][4];
     f32 pos[4];
@@ -240,15 +230,15 @@ void Map_SpawnSfx_0_001B5CA0(S_Map_SpawnSfx_0_001B5CA0 *s) {
     E_Map_SpawnSfx_0_001B5CA0 *e;
     P8_Map_SpawnSfx_0_001B5CA0 *p;
 
-    sceVu0CopyVector(v, s->x10);
-    for (i = 0; i < s->n78; i++) {
-        e = &s->x150[i];
-        p = &s->x190[i];
+    sceVu0CopyVector(v, &s->offset);
+    for (i = 0; i < s->x78; i++) {
+        e = &((E_Map_SpawnSfx_0_001B5CA0 *)s->x150)[i];
+        p = &((P8_Map_SpawnSfx_0_001B5CA0 *)s->x190)[i];
         if (Sfx_IsLoaded_2_00169BB0(e->id)) {
             p->obj = Sfx_Spawn_2_00169B50(e->id, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 1;
         } else {
-            p->obj = Sfx_SpawnFromStam_2_00169BD0(e->id, s->o->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
+            p->obj = Sfx_SpawnFromStam_2_00169BD0(e->id, ((O_Map_SpawnSfx_0_001B5CA0 *)s->res)->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 0;
         }
         if (e->f.b0) {

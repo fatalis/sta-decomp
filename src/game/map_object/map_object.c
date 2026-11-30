@@ -3,8 +3,8 @@
 #include "game/gfx.h"
 #include "game/map_object.h"
 #include "game/data.h"
+#include "game/map_object_records.h"
 typedef struct { char p[0x38]; u8 x38; s8 x39; char q[6]; } S_Map_GetDefaultLight_0_001B72F0;
-typedef struct { char p[0x7C]; u16 n; char q[0x168 - 0x7E]; S_Map_GetDefaultLight_0_001B72F0 *s; } O_Map_FindSfxEntry_0_001B7300;
 typedef struct { Vec p; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } E;
 typedef struct { u8 pad[0x10]; Vec pos; u8 pad20[0x5C]; u16 n; u8 pad7E[0xEA]; E *e; } O_Map_SetupLights_0_001B7380;
 typedef struct { u8 p:3; u8 v:1; } BF3;
@@ -46,7 +46,7 @@ typedef Bits8 BF8;
 typedef struct { u8 p : 2; u8 v : 2; } BF24;
 extern s32 D_002022C4;
 s32* Map_GetDefaultLight_0_001B72F0(void);
-S_Map_GetDefaultLight_0_001B72F0* Map_FindSfxEntry_0_001B7300(O_Map_FindSfxEntry_0_001B7300 *o, s32 id);
+S_Map_GetDefaultLight_0_001B72F0* Map_FindSfxEntry_0_001B7300(MapObjArea *o, s32 id);
 void Map_SetupLights_0_001B7380(O_Map_SetupLights_0_001B7380 *o, s32 idx);
 void Map_SetPools_0_001B7470(s32 arg0, s32 arg1);
 f32 MapObj_GetAnimFrame_1_001B7480(s32 a0, s32 a1, u32 a2);
@@ -90,15 +90,15 @@ s32 *Map_GetDefaultLight_0_001B72F0(void) {
 }
 
 /* Map_FindSfxEntry_0_001B7300 */
-S_Map_GetDefaultLight_0_001B72F0 *Map_FindSfxEntry_0_001B7300(O_Map_FindSfxEntry_0_001B7300 *o, s32 id) {
+S_Map_GetDefaultLight_0_001B72F0 *Map_FindSfxEntry_0_001B7300(MapObjArea *o, s32 id) {
     s32 i;
     S_Map_GetDefaultLight_0_001B72F0 *s;
     u16 n;
     if (o == NULL || id < 0 || id > 127) {
         return NULL;
     }
-    n = o->n;
-    s = o->s;
+    n = o->x7C;
+    s = ((S_Map_GetDefaultLight_0_001B72F0 *)o->x168);
     for (i = 0; i < n; i++, s++) {
         if (s->x38 == 1 && s->x39 >= 0 && id == s->x39) break;
     }

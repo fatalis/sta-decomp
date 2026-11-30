@@ -3,17 +3,16 @@
 #include "game/core.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
 typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; } P_Title_LoadGame_0_001A35B0;
 typedef struct { s32 x0; u32 flags; char p8[2]; u8 bA; char pB[3]; u8 bE; } Obj_Title_LoadGame_0_001A35B0;
 typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { s32 idx; u8 pad4[0x38]; u8 c0, c1, c2, c3; } Item;
 typedef struct { u32 n; Item *items; } List;
 typedef struct { u8 pad[0x8]; List *list; } Res;
 typedef struct { s32 st; s32 fl; s8 x8; } S;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 r:5; } F;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad[5]; u8 xE; } P_TitleMenu_Update_1_001A4010;
-typedef union { u128 q[2]; u32 w[8]; } Q2;
 typedef UiArg Arg;
 typedef struct { u8 p:3; u8 v:1; } BF3;
 typedef struct { u8 p:5; u8 v:1; } BF5;
@@ -26,7 +25,7 @@ extern u8 gTitleBss_004A43AC[];
 extern u8 D_004A43A2[];
 extern char gStrNewGame_001F3380[];
 extern char gStrLoadGame_001F3390[];
-extern Q2 gTitleData_001F3360;
+extern Qword2 gTitleData_001F3360;
 extern s32 gTitleSdata_00201DA0;
 extern s16 gTitleBss_004A43A0[];
 extern s32 gTitleRodata_001FD8D0[];
@@ -79,10 +78,10 @@ void MenuProc_Run_1_0018B320(s32 *);
 void Snd_PlaySe_3_00131600(s32 a, u8 b);
 Res* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, Col *, s32);
+void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, UiColor *, s32);
 void Ui_DrawElem_1_00182C10(Item *, s32);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 void Strm_PlayFile_2_00130590(s32, s32, s32);
 void SaveSys_GetSlotCount_0_001E5E80(St *);
 s32 SaveSys_StartRead_0_001E5F30(s32, s32);
@@ -306,9 +305,9 @@ void Title_DrawLogo_0_001A3CC0(void) {
     {
     Vec a = gTitleData_001F3310;
     Vec b = {0};
-    Col col;
-    col.c.r = col.c.g = col.c.b = 2;
-    col.c.a = 0xFF;
+    UiColor col;
+    col.x0b_ = col.x1 = col.x2 = 2;
+    col.x3 = 0xFF;
     Ui_DrawSpriteRotated_1_00182080(0, 0.0f, &a, &b, &col, 0);
     }
     for (i = 0; i < l->n; i++) {
@@ -491,7 +490,7 @@ void TitleMenu_Select_1_001A40A0(P_TitleMenu_Update_1_001A4010 *p) {
 /* TitleMenu_Open_1_001A4420 */
 
 void TitleMenu_Open_1_001A4420(s32 *arg0) {
-    Q2 q;
+    Qword2 q;
     Arg a;
 
     switch (*arg0) {
@@ -652,7 +651,7 @@ void Title_StartNewGame_0_001A4930(Obj_Title_CheckSaveData_1_001A4570 *o)
 /* .data */
 Vec gTitleData_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
 u8 gTitleData_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gTitleData_001F3360 = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
+Qword2 gTitleData_001F3360 = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
 char gStrNewGame_001F3380[0x10] = "NEW GAME";
 char gStrLoadGame_001F3390[0x10] = "LOAD GAME";
 

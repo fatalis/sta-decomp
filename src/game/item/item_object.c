@@ -9,6 +9,7 @@
 #include "game/item.h"
 #include "game/model.h"
 #include "game/mdl.h"
+#include "game/map_object_records.h"
 typedef struct { u8 pad[0x14]; s32 x14; Flags8 f18; } A;
 typedef struct { u8 pad[0x90]; s32 x90; u8 pad2[0x8]; s16 h9C; s16 h9E; u8 pad3[8]; Flags8 fA8; } B;
 typedef struct { u8 a:3; u8 f:3; u8 c:2; } F3b;
@@ -53,11 +54,10 @@ typedef struct {
     u8 padA5[3];
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
 } Obj_ItemObj_TestPickRay_0_001AC200;
-typedef struct { f32 v[4]; } Vec_ItemObj_UpdateTransforms_0_001AC4A0;
-typedef struct { u8 pad[0x60]; Vec_ItemObj_UpdateTransforms_0_001AC4A0 a; Vec_ItemObj_UpdateTransforms_0_001AC4A0 b; Vec_ItemObj_UpdateTransforms_0_001AC4A0 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
+typedef struct { u8 pad[0x60]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef struct {
     Mtx m;
-    Vec_ItemObj_UpdateTransforms_0_001AC4A0 v40, v50, v60, v70;
+    Float4 v40, v50, v60, v70;
     u8 pad80[0x1C];
     s16 idx;
     u8 pad9E[0xB];
@@ -93,7 +93,6 @@ typedef struct {
     s8 *xBC;
     s8 *xC0[2][2];
 } O_ItemObj_DrawAll_0_001AC820;
-typedef struct { u8 pad[0x8C]; s16 x8C; s16 x8E; u8 p90[0xC4]; s32 *x154; u8 p158[0x80]; u8 b0:1; } O_ItemObj_TestVisible_0_001ACD90;
 typedef struct { u8 a:4; u8 b:1; u8 c:3; } BF;
 typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterOpaque_0_001ACFE0;
 typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterTranslucent_0_001AD030;
@@ -139,12 +138,11 @@ typedef struct {
     s32 xC0[2][2];
 } Node_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x80]; Vec s; } Ent_ItemObj_GetScale_0_001ADBA0;
-typedef struct { f32 v[4]; } Vec_ItemObj_GetMatrix_0_001ADC60;
-typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Vec_ItemObj_GetMatrix_0_001ADC60 a; Vec_ItemObj_GetMatrix_0_001ADC60 b; Vec_ItemObj_GetMatrix_0_001ADC60 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
+typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
 /* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
-    Vec_ItemObj_GetMatrix_0_001ADC60 v40, v50, v60, v70;
+    Float4 v40, v50, v60, v70;
     u8 pad80[0x1C];
     s16 idx;
     u8 pad9E[0xB];
@@ -182,7 +180,7 @@ extern s32 gItemObjectBss_004AD670[];
 extern s32 gItemObjectBss_004B1770[];
 extern Ent *gItemObjectSbss_002022B0;
 extern s8 gGlowInitBss_0030D0E0[];
-extern O_ItemObj_TestVisible_0_001ACD90 **gPlayerSbss_002022BC;
+extern MapObjArea **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
 extern s8 D_001FDA30[];
@@ -196,7 +194,7 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
 Obj3D* ItemObj_FindPickTarget_0_001AC3E0(void);
 void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0);
 void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk);
-s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bit);
+s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit);
 void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P));
 s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h);
 s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h);
@@ -760,24 +758,24 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
 }
 
 /* ItemObj_TestVisible_0_001ACD90 */
-s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bit) {
+s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit) {
     s32 m;
     s16 a;
     s32 *tbl;
-    O_ItemObj_TestVisible_0_001ACD90 *p;
+    MapObjArea *p;
     s32 n;
     s16 idx;
-    O_ItemObj_TestVisible_0_001ACD90 *o;
+    MapObjArea *o;
     m = 0;
     n = 0;
-    if (a0 == 0 || (o = *a0) == 0 || !o->b0) return 0;
+    if (a0 == 0 || (o = *a0) == 0 || !o->x1D8.b0) return 0;
     if (bit == -1) return 1;
     tbl = o->x154;
-    a = o->x8E;
-    idx = o->x8C;
+    a = o->x8Es;
+    idx = o->x8Cs;
     if (a != -2) idx = a;
     if (idx != -1) m = tbl[idx];
-    if (gPlayerSbss_002022BC && (p = *gPlayerSbss_002022BC) && p != o && p->x8C != -1) n = p->x154[p->x8C + 0x20];
+    if (gPlayerSbss_002022BC && (p = *gPlayerSbss_002022BC) && p != o && p->x8Cs != -1) n = p->x154[p->x8Cs + 0x20];
     if (idx == -1) {
         if (!(n & (1 << bit))) return 0;
     } else {

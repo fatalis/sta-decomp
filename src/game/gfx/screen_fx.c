@@ -2,7 +2,6 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q;
 typedef struct { s16 x, y; } V_Weather_Update_0_00157D50;
 /* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
 typedef struct { u8 pad[0x130]; f32 col[3]; f32 sc; V_Weather_Update_0_00157D50 pos[2][8][11]; V_Weather_Update_0_00157D50 vel[2][8][11]; f32 t; } W;
@@ -38,11 +37,10 @@ typedef struct {
     B8 f;
     u8 pad4D[3];
 } S;
-typedef union { u128 q; f32 f[4]; } V_ScreenFx_ProjectPoint_0_00159160;
 /* .bss */
 
-V_ScreenFx_ProjectPoint_0_00159160 gScreenFxData_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
-Q gScreenFxData_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
+Qword gScreenFxData_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
+Qword gScreenFxData_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 extern s32 gScreenFxBss_002F1AE0[];
 extern U_WeatherState gWeatherState_002F19B0;
 extern f32 gScreenFxBss_002F2070[];
@@ -107,7 +105,7 @@ s32* ScreenFx_GetParamsB_0_001595C0(int v);
 s32* ScreenFx_GetParamsC_0_00159620(int v);
 s32* ScreenFx_GetParamsD_0_00159650(int v);
 void GsPkt_SetReg_3_001543E0(s32, u64);
-Q* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
 void memcpy(V_Weather_Update_0_00157D50 (*)[11], V_Weather_Update_0_00157D50 (*)[11], s32);
 u32 Rand_Next_3_0015ED20(void);
@@ -127,9 +125,9 @@ void Weather_Draw_0_00157630(void);
 static inline s32 wd(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawTint_0_00157320(s32 a0) {
-    Q q;
-    Q c;
-    Q *p;
+    Qword q;
+    Qword c;
+    Qword *p;
     u64 v;
     f32 f;
     u16 i;
@@ -183,13 +181,13 @@ s32 *Weather_GetState_0_00157620(void) {
 }
 
 /* Weather_Draw_0_00157630 */
-static inline void WeatherQ_SetXY(Q *q, s32 y, s32 x) { q->w[0] = x; q->w[1] = y; }
-static inline void WeatherQ_SetUV(Q *q, s32 y, s32 x, s32 gy, s32 gx) { q->w[0] = x + gx; q->w[1] = y + gy; }
+static inline void WeatherQ_SetXY(Qword *q, s32 y, s32 x) { q->w[0] = x; q->w[1] = y; }
+static inline void WeatherQ_SetUV(Qword *q, s32 y, s32 x, s32 gy, s32 gx) { q->w[0] = x + gx; q->w[1] = y + gy; }
 /* a grid coordinate blended between the two grids */
 static inline s16 Weather_Lerp(s32 a, s32 b) { return gWeatherState_002F19B0.w.sc * (a + gWeatherState_002F19B0.w.t * (b - a)); }
 
 void Weather_Draw_0_00157630(void) {
-    Q *p;
+    Qword *p;
     u8 j;
     u8 i;
     u8 l;
@@ -197,7 +195,7 @@ void Weather_Draw_0_00157630(void) {
     u8 m; /* walks the columns with l: retail keeps a second induction variable for the screen x */
     f32 f;
     u64 v;
-    Q q;
+    Qword q;
 
     GsPkt_BeginAD_3_001545D0();
     GsPkt_SetReg_3_001543E0(0x3F, 0xFFFFFFFF);
@@ -255,7 +253,7 @@ void Weather_Draw_0_00157630(void) {
     GsPkt_EndAD_3_00154420();
     for (i = 0; i < 7; i++) {
         for (j = 0; j < 10; j++) {
-            Q t;
+            Qword t;
             p = GsPkt_Alloc_3_00154A80(0xB);
             t.q = 0;
             t.w[0] = 0x1000000A;
@@ -631,7 +629,7 @@ void ScreenFx_DrawColorFilter_0_00158EE0(f32 *c) {
 
 /* ScreenFx_ProjectPoint_0_00159160 */
 void ScreenFx_ProjectPoint_0_00159160(s32 *arg0, s32 *arg1) {
-    V_ScreenFx_ProjectPoint_0_00159160 c;
+    Qword c;
     f32 m[16];
     f32 b[4];
     f32 a[4];

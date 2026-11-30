@@ -5,7 +5,6 @@
 #include "game/collision.h"
 #include "game/core.h"
 #include "game/script.h"
-typedef struct { f32 x, y, z, w; } V;
 typedef struct { u8 pad[0x1A]; u16 v; u8 pad2[0x14]; } E30_MapObj_CheckActivate_0_001B1A20;
 typedef struct { u8 pad[0x40]; s32 x40; u8 pad2[0x3C]; } E80_MapObj_CheckActivate_0_001B1A20;
 typedef struct { s32 id; u8 pad[0x6A]; u16 n; u8 pad2[0xC8]; E30_MapObj_CheckActivate_0_001B1A20 *e30; u8 pad3[0x44]; E80_MapObj_CheckActivate_0_001B1A20 *e80; } Obj_MapObj_CheckActivate_0_001B1A20;
@@ -81,9 +80,9 @@ s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHi
 s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2);
 void sceVu0CopyVector(void *, void*);
 void *Mdl_GetFrameData_0_001715B0(s32);
-void sceVu0CopyMatrix(V *, void *);
-void sceVu0SubVector(V *, V *, V *);
-f32 sceVu0InnerProduct(V *, V *);
+void sceVu0CopyMatrix(Vec *, void *);
+void sceVu0SubVector(Vec *, Vec *, Vec *);
+f32 sceVu0InnerProduct(Vec *, Vec *);
 f32 atan2f(f32, f32);
 s32 Event_CheckTrigger_0_00179F80(Msg *);
 f32 sqrtf(f32);
@@ -99,7 +98,7 @@ f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 /* MapObj_CheckActivate_0_001B1A20 */
 /* MapObj_CheckActivate_0_001B1A20 */
 /* MapObj_CheckActivate_0_001B1A20 */
-static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, V *q, f32 yaw, f32 b, f32 a, s32 fl) {
+static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
     if (D_00222A52[0].f.b4) return 0;
     msg->type = a2; msg->a = k; msg->b = id; msg->c = idx;
     msg->x = q->x; msg->y = q->y; msg->z = q->z; msg->w = q->w;
@@ -108,9 +107,9 @@ static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, V *q, f32 yaw, 
 }
 
 s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 idx, s32 a2) {
-    V p;
-    V m[4];
-    V q;
+    Vec p;
+    Vec m[4];
+    Vec q;
     Msg msg;
     s32 k;
     E80_MapObj_CheckActivate_0_001B1A20 *e;

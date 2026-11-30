@@ -37,9 +37,9 @@ is left in `src/game` (data/ aside):
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 2,160 |
-| type names with an address | 811 |
-| pad members | 1,794 |
+| local typedef struct/union | 1,938 |
+| type names with an address | 762 |
+| pad members | 1,689 |
 | `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,849 |
@@ -49,7 +49,7 @@ is left in `src/game` (data/ aside):
 | goto | 118 |
 | pi literals | 417 |
 | prototypes spelled more than one way | 925 |
-| externs typed more than one way | 153 |
+| externs typed more than one way | 152 |
 | code files | 459 |
 <!-- style:end -->
 

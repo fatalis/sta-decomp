@@ -1,13 +1,10 @@
 #include "common.h"
 #include "m2c.h"
+#include "game/gfx_types.h"
 typedef struct { void *p; s32 x; } E;
 typedef struct { s32 x[4]; } H;
 typedef struct { s32 h[3]; s32 size; s8 data[1]; } B;
-typedef struct { u8 b0:3; u8 r:5; } Bits;
-typedef struct {
-    u8 p0[0x10]; s32 **x10; u8 p14[8]; s16 prev; s16 next; s16 x20; u8 p22[2]; s32 x24; Bits x28; u8 p29[7];
-} Node;
-typedef struct { u64 key; u8 p8[0x30]; Node *x38; s32 x3C; u8 p40[0x10]; } Ent_Tex_Lookup_1_00177BB0;
+typedef struct { u64 key; u8 p8[0x30]; TexHashNode *x38; s32 x3C; u8 p40[0x10]; } Ent_Tex_Lookup_1_00177BB0;
 typedef struct { s32 x0; s32 x4; u32 n; u8 pC[4]; Ent_Tex_Lookup_1_00177BB0 e[1]; } Tbl;
 typedef struct { s32 **a; s32 b; } Ent_Tex_RegisterTtix_0_00178080;
 extern s8 gTextureFindRodata_001FB908[];
@@ -19,7 +16,7 @@ extern s8 gTextureHashRodata_001FB911[];
 extern s8 gTextureHashRodata_001FB912[];
 const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern s32 gTextureHashSdata_00201CB4;
-extern Node gTextureHashBss_004800C0[];
+extern TexHashNode gTextureHashBss_004800C0[];
 extern s16 gTextureHashBss_004800DC[];
 extern s16 D_004800DE[];
 extern s16 gTextureBss_004830C8[];
@@ -30,13 +27,13 @@ typedef union { E a; Ent_Tex_RegisterTtix_0_00178080 b; } U_gTextureHashBss_0047
 extern U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8];
 void *Tex_Find_1_00177AF0(u64 a, s32 **b);
 void* Tex_FindByHash_1_00177B20(u64 a);
-Node* Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off);
+TexHashNode* Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off);
 u64 Tex_HashName_2_00177F80(u8 *s);
 void Tex_ReleaseList_0_00178030(void *p);
 void Tex_RegisterTtix_0_00178080(s32 **arg0);
 H* Node_FindById_2_0014DCD0(s32 *, s32);
-Node* TexAnim_GetFrame_0_00175850(s32);
-void Tex_SetTex0_1_00176550(Node *, Tbl *, Ent_Tex_Lookup_1_00177BB0 *);
+TexHashNode* TexAnim_GetFrame_0_00175850(s32);
+void Tex_SetTex0_1_00176550(TexHashNode *, Tbl *, Ent_Tex_Lookup_1_00177BB0 *);
 s32 toupper(s32);
 
 /* Tex_Find_1_00177AF0 */
@@ -91,9 +88,9 @@ static inline void link(s16 idx) {
         gTextureBss_004830CC[0] = idx;
     }
 }
-static inline Node *unlink(s16 idx) {
+static inline TexHashNode *unlink(s16 idx) {
     s16 *pv;
-    Node *n;
+    TexHashNode *n;
     n = &gTextureHashBss_004800C0[idx];
     D_004830CA[0]--;
     pv = &gTextureHashBss_004800DC[idx * 24];
@@ -106,11 +103,11 @@ static inline Node *unlink(s16 idx) {
     }
     return n;
 }
-Node *Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off) {
+TexHashNode *Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off) {
     Ent_Tex_Lookup_1_00177BB0 *e;
     Tbl *t;
     u32 i;
-    Node *nd;
+    TexHashNode *nd;
     s32 idx;
     s32 n;
     union { u64 d; struct { s32 w; u8 c[4]; } s; } k;
@@ -137,10 +134,10 @@ Node *Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off) {
     idx = gTextureBss_004830C8[0];
     nd = unlink(idx);
     link(idx);
-    nd->x10 = r;
+    nd->x10p = r;
     nd->x24 = off;
-    nd->x20 = i;
-    nd->x28.b0 = 1;
+    nd->x20h = i;
+    nd->b28_0w3 = 1;
     Tex_SetTex0_1_00176550(nd, t, e);
     e->x3C++;
     }

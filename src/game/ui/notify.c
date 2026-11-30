@@ -2,8 +2,8 @@
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-typedef union { u128 q; u32 w[4]; } V;
-typedef union { u32 w; u8 b[4]; } C;
+#include "game/ui_types.h"
+#include "common.h"
 typedef struct { u8 p:2; u8 v:1; } B;
 typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x31]; u8 x3D; u8 pad3E[0x52]; } E_Notify_DrawItemGet_0_0019F050;
 typedef struct { u8 b[256]; } Buf;
@@ -15,12 +15,12 @@ typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; u8 x4; u8 x5; } Q;
 extern s32 gShopBss_004A3328[];
 extern B gShopBss_004A332C[];
 extern u16 gShopBss_004A3310[];
-extern V gPauseMenuOpenData_001F3200[];
-extern V gPauseMenuOpenData_001F3210[];
+extern Qword gPauseMenuOpenData_001F3200[];
+extern Qword gPauseMenuOpenData_001F3210[];
 extern s32 gNotifyBss_004A3324[];
 void Notify_DrawBackground_0_0019EF60(s8 *arg0);
 void GsPkt_SetReg_3_001543E0(s32, s32);
-void Ui_DrawSpriteRotated_1_00182080(s32, f32, V *, V *, C *, s32);
+void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, UiColor *, s32);
 void Text_Draw_2_001875C0(s8 *, s32, s32, f32, f32, f32);
 static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, Col * c) { Text_Draw_2_001875C0(s, k, c->w, x, y, z); }
 void *Msg_GetText_2_00195B10(s32);
@@ -33,14 +33,14 @@ void *Inventory_GetSlot_1_001A97D0(s32);
 
 /* Notify_DrawBackground_0_0019EF60 */
 void Notify_DrawBackground_0_0019EF60(s8 *arg0) {
-    C col;
-    V a;
-    V b;
+    UiColor col;
+    Qword a;
+    Qword b;
 
     a = gPauseMenuOpenData_001F3200[0];
     b = gPauseMenuOpenData_001F3210[0];
-    col.w = 0x80808080;
-    col.b[3] = gNotifyBss_004A3324[0];
+    col.x0 = 0x80808080;
+    col.x0b[3] = gNotifyBss_004A3324[0];
     if (gShopBss_004A332C[0].v) {
         gNotifyBss_004A3324[0] = 0;
         gShopBss_004A3328[0] = 0x41200000;
@@ -59,7 +59,7 @@ void Notify_DrawBackground_0_0019EF60(s8 *arg0) {
 
 /* Notify_DrawItemGet_0_0019F050 */
 void Notify_DrawItemGet_0_0019F050(void) {
-    C c;
+    UiColor c;
     s8 buf[0x100] = {0};
     s32 id;
     s16 v;
@@ -67,8 +67,8 @@ void Notify_DrawItemGet_0_0019F050(void) {
     u8 *q;
     s16 r;
 
-    c.w = 0x80808080;
-    c.b[3] = (s32)Msg_GetAlpha_0_0018B110();
+    c.x0 = 0x80808080;
+    c.x0b[3] = (s32)Msg_GetAlpha_0_0018B110();
     Notify_DrawText(320.0f, 150.0f, 1.1f, (Msg_GetText_2_00195B10(0x92)), 1, (Col *)&c);
     Notify_DrawText(320.0f, 180.0f, 1.1f, (DbItem_Find_1_0019D510(gShopBss_004A3310[0])), 1, (Col *)&c);
     sprintf(buf, Msg_GetText_2_00195B10(0x9E));
@@ -165,14 +165,14 @@ void Notify_DrawItemCountB_0_0019F690(void) {
 /* Notify_DrawGold_0_0019F890 */
 
 void Notify_DrawGold_0_0019F890(void) {
-    C col;
+    UiColor col;
     s8 buf[0x100];
     s32 id;
     u8 *base;
     s16 v;
 
-    col.w = 0x80808080;
-    col.b[3] = (s32)Msg_GetAlpha_0_0018B110();
+    col.x0 = 0x80808080;
+    col.x0b[3] = (s32)Msg_GetAlpha_0_0018B110();
     Notify_DrawText(320.0f, 160.0f, 1.1f, (DbItem_Find_1_0019D510(gShopBss_004A3310[0])), 1, (Col *)&col);
     id = gShopBss_004A3310[0];
     base = (u8 *)Item_GetTable_1_001AFC90();
@@ -192,14 +192,14 @@ void Notify_DrawGold_0_0019F890(void) {
 /* Notify_DrawItemGold_0_0019FA00 */
 
 void Notify_DrawItemGold_0_0019FA00(void) {
-    C c;
+    UiColor c;
     s8 buf[0x100];
     s32 id;
     E_Notify_DrawItemGold_0_0019FA00 *e;
     s16 v;
 
-    c.w = 0x80808080;
-    c.b[3] = (s32)Msg_GetAlpha_0_0018B110();
+    c.x0 = 0x80808080;
+    c.x0b[3] = (s32)Msg_GetAlpha_0_0018B110();
     Notify_DrawText(330.0f, 140.0f, 1.1f, (DbItem_Find_1_0019D510(gShopBss_004A3310[0])), 1, (Col *)&c);
     sprintf(buf, Msg_GetText_2_00195B10(0x96));
     Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, (Col *)&c);
@@ -228,7 +228,7 @@ void Notify_DrawItemGold_0_0019FA00(void) {
 }
 
 /* .data */
-V gPauseMenuOpenData_001F3200[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
-V gPauseMenuOpenData_001F3210[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
+Qword gPauseMenuOpenData_001F3200[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
+Qword gPauseMenuOpenData_001F3210[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
 
 /* .rodata */

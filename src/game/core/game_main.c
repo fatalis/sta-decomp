@@ -15,6 +15,7 @@
 #include "game/save.h"
 #include "game/sound.h"
 #include "game/ui.h"
+#include "game/map_object_records.h"
 typedef struct { u64 FBP:9; u64 p0:7; u64 FBW:6; u64 p1:2; u64 PSM:6; u64 p2:2; u64 FBMSK:32; } GsFrame;
 typedef struct { u64 ZBP:9; u64 p0:15; u64 PSM:4; u64 p1:4; u64 ZMSK:1; u64 p2:31; } GsZbuf;
 typedef struct { u64 FBP:9; u64 FBW:6; u64 PSM:5; u64 p0:12; u64 DBX:11; u64 DBY:11; u64 p1:10; } GsDispfb;
@@ -64,11 +65,10 @@ typedef struct {
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } f4C;
     u8 pad4D[3];
 } Buf;
-typedef struct { u8 pad[0x1D8]; u8 f; } Inner;
 typedef struct { s32 pad[4]; s32 x10; u8 x14; u8 pad15[3]; s32 *x18; s32 pad1C; } Info;
 typedef struct { u8 a:3; u8 b:3; u8 c:2; } BF;
 extern s32 gGameMainSdata_00201C00;
-typedef union { s32 a; Inner **b[2]; } U_gMapSbss_00201E80;
+typedef union { s32 a; MapObjArea **b[2]; } U_gMapSbss_00201E80;
 extern U_gMapSbss_00201E80 gMapSbss_00201E80;
 extern s8 gGameMainBss_00222700[];
 extern s8 *gSoundBankLoadBss_00222B50[];
@@ -200,9 +200,9 @@ void Player_DrawWeapon_0_001BCFF0(void *);
 void Menu_DrawWrap_1_00188F70(void);
 void Tex_UploadQueuedWrap_0_00176A40(void);
 void Fx_FreeSpriteBuffer_0_00164330(void);
-void Map_ResetArea_1_001B4F20(Inner *);
-void Map_UpdateArea_0_001B4B50(Inner *, f32);
-void Map_UpdateBones_0_001B4AF0(Inner *);
+void Map_ResetArea_1_001B4F20(MapObjArea *);
+void Map_UpdateArea_0_001B4B50(MapObjArea *, f32);
+void Map_UpdateBones_0_001B4AF0(MapObjArea *);
 void Light_SetAmbient_0_0015BB40(void *, void *, f32);
 void Actors_UpdateAll_1_0013BBC0(f32);
 void Pool_Compact_2_00128210(void *);
@@ -233,7 +233,7 @@ void ActorList_Init_1_001A82B0(void *, s32);
 void ItemObj_SetPools_0_001AF970(void *, s32);
 void Save_StartNewGame_0_001AB290(s32);
 u8 Option_GetSeVolume_1_001A9480(void);
-void Map_UpdateFog_0_001B4100(Inner *);
+void Map_UpdateFog_0_001B4100(MapObjArea *);
 s32 sceCdSync(s32);
 void Input_Init_2_0015FC60(void);
 void Timer_Init_3_001787F0(void);
@@ -611,7 +611,7 @@ void Frame_RenderGame_1_0012A070(void) {
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
-static inline s32 IS_Frame_UpdateGame_1_0012A520(Inner **p) { if (p != NULL) return ((*p)->f & 1) != 0; else return 0; }
+static inline s32 IS_Frame_UpdateGame_1_0012A520(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
 
 void Frame_UpdateGame_1_0012A520(f32 dt) {
     Mtx v;
@@ -917,7 +917,7 @@ void Game_StartSession_0_0012B120(s32 arg0) {
 /* Game_MainLoop_2_0012B350 */
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
-static inline s32 IS_Game_MainLoop_2_0012B350(Inner **p) { if (p != NULL) return ((*p)->f & 1) != 0; else return 0; }
+static inline s32 IS_Game_MainLoop_2_0012B350(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
 
 s32 Game_MainLoop_2_0012B350(s32 arg0) {
     s32 t;

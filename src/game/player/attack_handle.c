@@ -2,16 +2,15 @@
 #include "m2c.h"
 typedef Bits8 B8;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; s32 x8; s32 xC; s32 x10; s32 x14; u16 x18; u16 x1A; } E;
-typedef struct { f32 v[4]; } V4;
 typedef struct { f32 v[8]; } V8;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; } BF;
 typedef struct {
-    V4 a;
+    Float4 a;
     V8 b;
     union { u32 w; u8 c[4]; struct { u8 x; BF f; u8 y, z; } s; } u;
     u8 pad[0xC];
 } Buf;
-typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; V4 a; V8 b; } Src;
+typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; V8 b; } Src;
 void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix_1_00163C80(s8 *, Vec *);

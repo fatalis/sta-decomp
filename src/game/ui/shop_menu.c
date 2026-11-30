@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/item.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } C;
 typedef struct { u8 a:3; u8 c:1; u8 d:1; u8 e:3; } BF_Menu_DrawHelpText_1_001DD700;
 typedef struct {
@@ -19,12 +20,9 @@ typedef struct {
     s8 *x28;
     u8 pad2C[0x10];
 } T_Menu_DrawHelpText_1_001DD700;
-typedef struct { f32 x, y; } V2;
 typedef struct { u32 idx; s32 f4; u8 pad8[0x24]; f32 x; f32 y; u8 pad34[0xC]; } Ent_ShopMenu_DrawRingA_0_001DD7F0;
 typedef struct { u32 n; Ent_ShopMenu_DrawRingA_0_001DD7F0 *p; } L_ShopMenu_DrawRingA_0_001DD7F0;
 typedef struct { u8 pad[0x28]; L_ShopMenu_DrawRingA_0_001DD7F0 *l; } O_ShopMenu_DrawRingA_0_001DD7F0;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
-typedef union { u32 w; u8 b[4]; } Col_ShopProc_DrawItemInfo_0_001DDA20;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; u8 a[0x10]; u8 b[0x10]; } Q;
 typedef struct { u8 pad[0x54]; Q *q54; u8 pad58[4]; Q *q5C; } R_ShopProc_DrawItemInfo_0_001DDA20;
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[4]; u16 xA; u8 padC[0x14]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 rest[0x53]; } E_ShopProc_DrawItemInfo_0_001DDA20;
@@ -41,7 +39,7 @@ typedef struct { u32 n; Ent_ShopMenu_DrawRingC_0_001DEB00 *p; } L_ShopMenu_DrawR
 typedef struct { L_ShopMenu_DrawRingC_0_001DEB00 *l; } O_ShopMenu_DrawRingC_0_001DEB00;
 typedef struct { s32 x0; s32 x4; u8 pad[8]; s8 x10[0x10]; s8 x20[0x10]; } E_ShopProc_DrawCommand_2_001DED50;
 typedef struct { u8 p0[0x34]; E_ShopProc_DrawCommand_2_001DED50 *x34; } G_ShopProc_DrawCommand_2_001DED50;
-typedef struct { u8 p0[0x10]; s8 x10[0x18]; s32 x28; Col_ShopProc_DrawItemInfo_0_001DDA20 c; f32 x30, x34, x38, x3C; } O_ShopProc_DrawCommand_2_001DED50;
+typedef struct { u8 p0[0x10]; s8 x10[0x18]; s32 x28; ColorWord c; f32 x30, x34, x38, x3C; } O_ShopProc_DrawCommand_2_001DED50;
 typedef struct { u8 a:3; u8 b:5; } BF_Menu_DrawItemDesc_1_001DF360;
 typedef struct { f32 x0; f32 x4; BF_Menu_DrawItemDesc_1_001DF360 x8; u8 p9[5]; s16 xE; u8 p10[4]; f32 x14; u8 p18[8]; f32 x20; f32 x24; u8 p28[0x14]; } T_Menu_DrawItemDesc_1_001DF360;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[0xC]; } Item;
@@ -49,7 +47,7 @@ typedef struct { u32 n; Item *items; } List;
 typedef struct { u8 pad[0x24]; List *list; } Res;
 typedef union { u32 w; s8 b[4]; } Col;
 typedef struct { u8 pad0[0x10]; u8 x10[0x18]; s32 x28; u8 x2C[4]; f32 x30; f32 x34; f32 x38; f32 x3C; } O;
-typedef union { f32 raw[0x8]; S v[1]; } U_gShopMenuData_001F3A90;
+typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gShopMenuData_001F3A90;
 extern U_gShopMenuData_001F3A90 gShopMenuData_001F3A90;
 extern s32 gShopMenuBss_004BABB0[];
 extern s32 D_004BABC8[];
@@ -57,7 +55,7 @@ extern f32 gShopMenuBss_004BABF4[];
 extern f32 D_004BABF8[];
 extern f32 gShopMenuBss_004BAB84[];
 extern f32 D_004BAB88[];
-typedef union { f32 raw[0x8]; S v[1]; } U_gShopMenuData_001F3A50;
+typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gShopMenuData_001F3A50;
 extern U_gShopMenuData_001F3A50 gShopMenuData_001F3A50;
 extern const s8 D_001FE7D0[];
 extern const s8 D_001FE7D8[];
@@ -74,8 +72,8 @@ extern u8 gShopMenuBss_004BAB70[];
 extern f32 gShopMenuBss_004BAB9C[];
 extern f32 gShopMenuBss_004BABA0[];
 extern u32 gShopMenuBss_004BABAC[];
-extern S gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
-typedef union { f32 raw[0x8]; S v; } U_gShopMenuData_001F3A70;
+extern SpriteRect gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
+typedef union { f32 raw[0x8]; SpriteRect v; } U_gShopMenuData_001F3A70;
 extern U_gShopMenuData_001F3A70 gShopMenuData_001F3A70;
 extern s32 gShopMenuSdata_00201E50;
 extern f32 gShopMenuSbss_00202360;
@@ -104,14 +102,14 @@ s32 Text_Render_2_00188010(void *, C);
 void *Msg_GetText_2_00195B10(s32);
 void *MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-f32 Vec2_Angle_1_00187460(V2 *, V2 *);
+f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
 f32 sinf(f32);
 f32 cosf(f32);
 f32 sqrtf(f32);
 void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
-void Ui_DrawSprite_2_00181680(s32, void*, void*, void*, S*, s32);
+void Ui_DrawSprite_2_00181680(s32, void*, void*, void*, SpriteRect*, s32);
 void Ui_DrawWindow_0_00183650(void *);
-void Text_Draw_2_001875C0(f32, f32, f32, void *, s32, Col_ShopProc_DrawItemInfo_0_001DDA20);
+void Text_Draw_2_001875C0(f32, f32, f32, void *, s32, ColorWord);
 void *Inventory_GetSlot_1_001A97D0(s32);
 E_ShopProc_DrawItemInfo_0_001DDA20* Item_GetTable_1_001AFC90(void);
 void *Inventory_GetEntry_1_001CC3F0(s32);
@@ -158,7 +156,7 @@ void ShopMenu_DrawRingA_0_001DD7F0(s32 arg, s32 arg1, f32 ang) {
     L_ShopMenu_DrawRingA_0_001DD7F0 *l;
     s8 *base;
     Ent_ShopMenu_DrawRingA_0_001DD7F0 e;
-    V2 q;
+    Vec2 q;
 f32 d, a, t, dx, dy;
     l = ((O_ShopMenu_DrawRingA_0_001DD7F0 *)MenuLayout_Get_1_00189050(2))->l;
     base = MenuLayout_GetSub_1_00189020(2);
@@ -171,7 +169,7 @@ f32 d, a, t, dx, dy;
     for (i = 0; i < l->n; i++) {
         e = l->p[i];
         {
-        V2 p = {0};
+        Vec2 p = {0};
             p.x = 735.0f;
             p.y = 129.0f;
         q.x = e.x;
@@ -196,8 +194,8 @@ static inline f32 u2f_ShopProc_DrawItemInfo_0_001DDA20(u32 x) { return x; }
 
 void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32 kind, u32 id, s32 a3) {
     s8 buf[256];
-    S t;
-    Col_ShopProc_DrawItemInfo_0_001DDA20 col;
+    SpriteRect t;
+    ColorWord col;
     s32 n = (s16)a3;
     Q *q;
     s32 flag;
@@ -206,8 +204,8 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
 
     t = gShopMenuData_001F3A90.v[0];
     if (id < 300) {
-        t.x = o->x30;
-        t.y = o->x34;
+        t.x10 = o->x30;
+        t.x14 = o->x34;
         if (id == 0) {
             o->c[0] = 0x40;
             o->c[1] = 0x40;
@@ -218,22 +216,22 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
     }
     switch (id) {
     case 300: {
-        S t2;
+        SpriteRect t2;
         t2 = gShopMenuData_001F3AB0[0];
         q = &((R_ShopProc_DrawItemInfo_0_001DDA20 *)MenuLayout_GetSub_1_00189020(0))->q54[kind + 15];
         col.w = 0x30808080;
-        t2.x = o->x38;
-        t2.y = o->x3C;
+        t2.x10 = o->x38;
+        t2.x14 = o->x3C;
         Ui_DrawSprite_2_00181680(q->x4, q->a, q->b, &col, &t2, id);
         break;
     }
     case 301:
         q = &((R_ShopProc_DrawItemInfo_0_001DDA20 *)MenuLayout_GetSub_1_00189020(0))->q5C[kind + 15];
         col.w = 0x30808080U;
-        t.m[0] = 1.1f;
-        t.m[3] = 1.0f;
-        t.x = o->x38 - 5.0f;
-        t.y = o->x3C - 4.0f;
+        t.x0[0] = 1.1f;
+        t.x0[3] = 1.0f;
+        t.x10 = o->x38 - 5.0f;
+        t.x14 = o->x3C - 4.0f;
         Ui_DrawSprite_2_00181680(q->x4, q->a, q->b, &col, &t, id);
         break;
     }
@@ -356,7 +354,7 @@ void ShopMenu_DrawRingB_0_001DE0D0(s32 arg, f32 ang) {
     L_ShopMenu_DrawRingA_0_001DD7F0 *l;
     s8 *base;
     Ent_ShopMenu_DrawRingA_0_001DD7F0 e;
-    V2 q;
+    Vec2 q;
 f32 d, a, t, dx, dy;
     l = ((O_ShopMenu_DrawRingB_0_001DE0D0 *)MenuLayout_Get_1_00189050(6))->l;
     base = MenuLayout_GetSub_1_00189020(6);
@@ -364,7 +362,7 @@ f32 d, a, t, dx, dy;
     for (i = 0; i < l->n; i++) {
         e = l->p[i];
         {
-        V2 p = {0};
+        Vec2 p = {0};
             p.x = 735.0f;
             p.y = 129.0f;
         q.x = e.x;
@@ -394,7 +392,7 @@ const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
 static inline f32 u2f_ShopProc_DrawItemStats_0_001DE2D0(u32 x) { return x; }
 
 void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s32 a1, u32 mode, s32 id) {
-    S buf;
+    SpriteRect buf;
     Col_ShopProc_DrawItemStats_0_001DE2D0 c0;
     Col_ShopProc_DrawItemStats_0_001DE2D0 cA;
     Col_ShopProc_DrawItemStats_0_001DE2D0 c9;
@@ -411,8 +409,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         }
     }
     if (mode < 600) {
-        buf.x = o->x30;
-        buf.y = o->x34;
+        buf.x10 = o->x30;
+        buf.x14 = o->x34;
         if (mode == 0) {
             o->x2C[0] = 0x40;
             o->x2C[1] = 0x40;
@@ -429,8 +427,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     case 0x25B: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
         Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x54;
-        buf.x = o->x38;
-        buf.y = o->x3C;
+        buf.x10 = o->x38;
+        buf.x14 = o->x3C;
         r = &q->r[0];
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
         return;
@@ -438,8 +436,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     case 0x25C: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
         Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x5C;
-        buf.x = o->x38;
-        buf.y = o->x3C;
+        buf.x10 = o->x38;
+        buf.x14 = o->x3C;
         r = &q->r[0];
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
         return;
@@ -483,7 +481,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
                     break;
                 }
             }
-            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cD);
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(ColorWord *)&cD);
         }
         break;
     case 0x25E:
@@ -511,7 +509,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
                 } else {
                     sprintf(gShopMenuBss_004BAA70, (void *)D_001FE790, v);
                 }
-                Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cE);
+                Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(ColorWord *)&cE);
                 return;
             }
         }
@@ -519,8 +517,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     case 0x25F: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
         Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x54;
-        buf.x = o->x38;
-        buf.y = o->x3C;
+        buf.x10 = o->x38;
+        buf.x14 = o->x3C;
         r = &q->r[1];
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
         return;
@@ -528,8 +526,8 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
     case 0x260: {
         R_ShopProc_DrawItemStats_0_001DE2D0 *r;
         Rs *q = ((G_ShopProc_DrawItemStats_0_001DE2D0 *)MenuLayout_GetSub_1_00189020(0))->x5C;
-        buf.x = o->x38;
-        buf.y = o->x3C;
+        buf.x10 = o->x38;
+        buf.x14 = o->x3C;
         r = &q->r[1];
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
         return;
@@ -539,7 +537,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
             E_ShopProc_DrawItemStats_0_001DE2D0 *e = &Item_GetTable_1_001AFC90()[id];
             c1.w = 0x80808080;
             sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE768, fptodp(u2f_ShopProc_DrawItemStats_0_001DE2D0(e->x4) / 10.0f));
-            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c1);
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(ColorWord *)&c1);
             return;
         }
         break;
@@ -552,13 +550,13 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         Ui_DrawWindow_0_00183650(gShopMenuBss_004BAB70);
         return;
     case 0x3E8:
-        buf.x = o->x30;
-        buf.y = o->x34;
+        buf.x10 = o->x30;
+        buf.x14 = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, o->x2C, &buf, mode);
         return;
     case 0x3E9: {
         c9.w = 0x80808080;
-        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, (void *)D_001FE798, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c9);
+        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, (void *)D_001FE798, 2, *(ColorWord *)&c9);
         return;
     }
     case 0x3EA:
@@ -571,11 +569,11 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
             } else {
                 sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, e->x6);
             }
-            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&cA);
+            Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(ColorWord *)&cA);
             return;
         }
         sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE750);
-        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&c0);
+        Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, *(ColorWord *)&c0);
         break;
     }
 }
@@ -587,7 +585,7 @@ void ShopMenu_DrawRingC_0_001DEB00(s32 arg, s32 arg1, f32 ang) {
     L_ShopMenu_DrawRingC_0_001DEB00 *l;
     s8 *base;
     Ent_ShopMenu_DrawRingC_0_001DEB00 e;
-    V2 q;
+    Vec2 q;
 f32 d, a, t, dx, dy;
     s32 c;
     l = ((O_ShopMenu_DrawRingC_0_001DEB00 *)MenuLayout_Get_1_00189050(6))->l;
@@ -598,7 +596,7 @@ f32 d, a, t, dx, dy;
     for (i = 0; i < l->n; i++) {
         e = l->p[i];
         {
-        V2 p = {0};
+        Vec2 p = {0};
             p.x = 108.0f;
             p.y = 72.0f;
         q.x = e.x;
@@ -635,17 +633,17 @@ static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
 /* ShopProc_DrawCommand_2_001DED50 */
 
 void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 sel, u32 id, u32 n) {
-    Col_ShopProc_DrawItemInfo_0_001DDA20 c1;
-    Col_ShopProc_DrawItemInfo_0_001DDA20 c2;
-    S t;
+    ColorWord c1;
+    ColorWord c2;
+    SpriteRect t;
     E_ShopProc_DrawCommand_2_001DED50 *e;
     s32 k;
 
     t = gShopMenuData_001F3A50.v[0];
     gShopMenuSbss_0020235C += 0.1f;
     if (id < 2000) {
-        t.x = o->x30;
-        t.y = o->x34;
+        t.x10 = o->x30;
+        t.x14 = o->x34;
         if (id == 0) {
             o->c.b[0xC - 0xC] = 0x40;
             o->c.b[0xD - 0xC] = 0x40;
@@ -681,10 +679,10 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
         gShopMenuSbss_00202368 = 32.0f + o->x38 + 75.0f * sinf(0.1f * gShopMenuSbss_0020235C);
         gShopMenuSbss_00202364 = 32.0f + o->x3C + 75.0f * cosf(0.1f * gShopMenuSbss_0020235C);
         e = ((G_ShopProc_DrawCommand_2_001DED50 *)MenuLayout_GetSub_1_00189020(6))->x34;
-        t.x = o->x38;
-        t.y = o->x3C;
-        t.m[3] = 1.0f;
-        t.m[0] = 1.0f;
+        t.x10 = o->x38;
+        t.x14 = o->x3C;
+        t.x0[3] = 1.0f;
+        t.x0[0] = 1.0f;
         Color_Pulse_1_00187960(gHudDrawSbss_002020D4, &o->c);
         Ui_DrawSprite_2_00181680(e->x4, e->x10, e->x20, &o->c, &t, id);
     }
@@ -713,10 +711,10 @@ void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 s
             break;
         }
         e = &((G_ShopProc_DrawCommand_2_001DED50 *)MenuLayout_GetSub_1_00189020(6))->x34[k];
-        t.x = o->x38;
-        t.y = o->x3C;
-        t.m[3] = 1.0f;
-        t.m[0] = 1.0f;
+        t.x10 = o->x38;
+        t.x14 = o->x3C;
+        t.x0[3] = 1.0f;
+        t.x0[0] = 1.0f;
         Color_Pulse_1_00187960(gHudDrawSbss_002020D4, &o->c);
         Ui_DrawSprite_2_00181680(e->x4, e->x10, e->x20, &o->c, &t, id);
     }
@@ -808,15 +806,15 @@ void Menu_DrawItemFrame_0_001DF470(s32 a0, f32 f) {
 }
 
 /* MenuProc_DrawLabel_0_001DF580 */
-S D_001F3A30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect D_001F3A30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
-    S buf;
+    SpriteRect buf;
     Col col;
     s32 id = a3.w;
     if (mode < 0x2BC) {
         buf = D_001F3A30;
-        buf.x = o->x30;
-        buf.y = o->x34;
+        buf.x10 = o->x30;
+        buf.x14 = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, o->x2C, &buf, mode);
         return;
     }
@@ -824,7 +822,7 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
     case 0x2BC:
         if (id == 100) id = 10;
         col.w = 0x80808080;
-        Text_Draw_2_001875C0(o->x38, o->x3C, 0.8f, (void *)((s32)Msg_GetText_2_00195B10(id + 0x50)), 1, *(Col_ShopProc_DrawItemInfo_0_001DDA20 *)&col);
+        Text_Draw_2_001875C0(o->x38, o->x3C, 0.8f, (void *)((s32)Msg_GetText_2_00195B10(id + 0x50)), 1, *(ColorWord *)&col);
         break;
     case 0x2BD:
         break;
@@ -841,4 +839,4 @@ char gShopMenuBss_004BAA70[0x100];
 U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-S gShopMenuData_001F3AB0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect gShopMenuData_001F3AB0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };

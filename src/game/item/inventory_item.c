@@ -9,8 +9,7 @@ typedef struct { char p0[0xA]; u16 h; char pc[0x1D]; u8 b29; u8 b2a; char rest[0
 typedef struct { u8 b0, b1, b2, b3; } F;
 typedef struct { char pad[0xA0]; F f[0x400]; } T_Inventory_HasItem_0_001CBC20;
 typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x14]; u16 x20; u8 pad2[0x1A]; u8 x3C; u8 pad3[2]; u8 x3F; u8 pad4[0x50]; } E_Inventory_Give_0_001CBCD0;
-typedef struct { u8 r, g, b, a; } Col;
-typedef struct { u8 pad0[0xA0]; Col col[1]; } V;
+typedef struct { u8 pad0[0xA0]; Color col[1]; } V;
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_CanCarry_0_001CBE40;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_CanCarry_0_001CBE40;
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_ChangeCount_1_001CBED0;
@@ -90,7 +89,7 @@ static inline s32 cls(s32 x) {
     }
     return 0;
 }
-static inline Col *getcol(s16 idx) {
+static inline Color *getcol(s16 idx) {
     V *v = PlayerData_Get_2_001C9BA0();
     if (idx >= 0 && idx < 0x400) return &v->col[idx];
     return NULL;
@@ -114,7 +113,7 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
     Inventory_ChangeCount_1_001CBED0(a0, 1, v);
     if (t[idx].xA != 2) return;
     if (cls(t[idx].x20) == 1) {
-        Col *p = getcol(idx);
+        Color *p = getcol(idx);
         p->a = t[idx].x3F;
     }
 }

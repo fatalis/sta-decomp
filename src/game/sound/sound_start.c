@@ -4,12 +4,7 @@
 #include "obj3d.h"
 #include "game/data.h"
 #include "game/sound.h"
-typedef struct {
-    s8 on; s8 idx; s8 x2; s8 x3;
-    s16 x4; s16 x6; s16 x8; s16 xA; s16 xC; s8 xE; s8 xF;
-    u8 p10[0x2C]; s16 x3C; s16 x3E;
-    u8 p40[0x2D]; s8 x6D; s8 x6E; u8 p6F[0x11];
-} Snd;
+#include "game/sound_types.h"
 typedef struct { s32 a; s32 b; s32 c8; s32 c; } H;
 typedef struct Ch {
     s32 x0;
@@ -21,7 +16,7 @@ typedef struct Ch {
     H h;
 } Ch;
 typedef struct { u8 pad0[0x10]; u8 **x10; } Src;
-extern Snd gSoundBankLoadBss_0022CBC0[];
+extern SndCh gSoundBankLoadBss_0022CBC0[];
 extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EBDA[];
@@ -41,7 +36,7 @@ s32 Snd_LoadSystemBank_1_0012DEE0(s32 a);
 void Se_UpdateStatus_0_001D9FC0(void);
 s32 Se_SetVoiceParams_0_001DA620(s32, s8, u8, u8, u8);
 void Se_StopVoice_0_001DA530(s32);
-void SndCh_Update3D_2_00130810(Snd *);
+void SndCh_Update3D_2_00130810(SndCh *);
 void Se_SendVoiceParams_0_001DA1D0(s32, s32 *);
 void Pool_Free_2_00128580(s32, u8 **);
 void Arc_LoadFile_2_00159DD0(s32, s32, u8 ***, s32 *);
@@ -53,7 +48,7 @@ s32 D_0022EC50[0xfc];
 
 void Snd_Update_1_0012D650(void) {
     s32 i;
-    Snd *s;
+    SndCh *s;
     s32 *o;
     u16 v;
     s32 w;
@@ -81,10 +76,10 @@ void Snd_Update_1_0012D650(void) {
     i = 0;
     o = D_0022EC50;
     for (; i < 0x3F; i++) {
-        if (s->on == 1 && s->xF == 0 && Se_IsVoiceActive_1_001DA4F0(s->idx) != 1) s->on = 0;
-        if (s->on) {
-            if (s->xF && s->x3 && Se_IsVoiceActive_1_001DA4F0(s->idx) == 0) {
-                Se_SetVoiceParams_0_001DA620(s->idx, gSoundBankLoadBss_0022EBC0[s->x2 + 8], s->x4, s->x6, s->xF);
+        if (s->x0 == 1 && s->xF == 0 && Se_IsVoiceActive_1_001DA4F0(s->x1) != 1) s->x0 = 0;
+        if (s->x0) {
+            if (s->xF && s->x3 && Se_IsVoiceActive_1_001DA4F0(s->x1) == 0) {
+                Se_SetVoiceParams_0_001DA620(s->x1, gSoundBankLoadBss_0022EBC0[s->x2 + 8], s->x4, s->x6, s->xF);
                 s->x3 = 0;
             }
             switch (s->xE) {
@@ -93,15 +88,15 @@ void Snd_Update_1_0012D650(void) {
             case 1:
                 s->x8 -= 4;
                 if (s->x8 < 4) {
-                    Se_StopVoice_0_001DA530(s->idx);
+                    Se_StopVoice_0_001DA530(s->x1);
                     s->x8 = 0;
-                    s->on = 0;
+                    s->x0 = 0;
                 }
                 break;
             case 2:
                 s->x8 -= 4;
                 if (s->x8 < 4) {
-                    Se_StopVoice_0_001DA530(s->idx);
+                    Se_StopVoice_0_001DA530(s->x1);
                     s->x8 = 0;
                 }
                 break;

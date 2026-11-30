@@ -2,8 +2,7 @@
 #include "m2c.h"
 #include "actor.h"
 #include "game/ui.h"
-typedef struct { s32 a; s32 wait; s32 c; char pc[4]; f32 f; char p14[0x18]; } E;
-typedef struct { s32 x0, x4, x8; f32 xC, x10, x14, x18; s32 x1C, x20, x24; u8 c[4]; } P_Hud_RandomizeMarker_0_001BC170;
+#include "game/ui_types.h"
 extern u8 gHudMarkerBss_004B4BE0[];
 void Hud_RandomizeMarker_0_001BC170(u8 *col);
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
@@ -20,14 +19,14 @@ f32 fabsf(f32);
 void Hud_ResetMarkers_0_001BC0E0(void)
 {
     s32 i;
-    E *e = ((E *)gHudMarkerBss_004B4BE0);
+    HudMarkerSlot *e = ((HudMarkerSlot *)gHudMarkerBss_004B4BE0);
     for (i = 0; i < 2; i++, e++) {
-        if (e->wait > 0) {
-            e->wait--;
-        } else if (e->a > 0) {
-            if (e->a < e->c)
-                e->f += (f32)e->a / (f32)e->c;
-            e->a--;
+        if (e->x4 > 0) {
+            e->x4--;
+        } else if (e->x0 > 0) {
+            if (e->x0 < e->x8)
+                e->x10 += (f32)e->x0 / (f32)e->x8;
+            e->x0--;
         }
     }
 }
@@ -36,8 +35,8 @@ void Hud_ResetMarkers_0_001BC0E0(void)
 
 void Hud_RandomizeMarker_0_001BC170(u8 *col) {
     s32 i;
-    P_Hud_RandomizeMarker_0_001BC170 *p;
-    for (i = 0, p = ((P_Hud_RandomizeMarker_0_001BC170 *)gHudMarkerBss_004B4BE0); i < 2; i++, p++) {
+    HudMarkerSlot *p;
+    for (i = 0, p = ((HudMarkerSlot *)gHudMarkerBss_004B4BE0); i < 2; i++, p++) {
         p->x0 = 60;
         p->x4 = i * 2;
         p->x8 = 55 - (1 - i) * 2;
@@ -47,10 +46,10 @@ void Hud_RandomizeMarker_0_001BC170(u8 *col) {
         p->x1C = rand() % 2 ? 1 : -1;
         p->x20 = rand() % 2 ? 1 : -1;
         p->x24 = i;
-        p->c[0] = col[0];
-        p->c[1] = col[1];
-        p->c[2] = col[2];
-        p->c[3] = col[3];
+        p->x28[0] = col[0];
+        p->x28[1] = col[1];
+        p->x28[2] = col[2];
+        p->x28[3] = col[3];
     }
 }
 

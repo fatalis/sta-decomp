@@ -4,6 +4,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
+#include "game/ui_types.h"
 typedef struct { s32 idx; u8 pad4[0x3C]; } Item_Credits_DrawFrame_0_001DC900;
 typedef struct { u32 n; Item_Credits_DrawFrame_0_001DC900 *items; } List_Credits_DrawFrame_0_001DC900;
 typedef struct {
@@ -21,7 +22,6 @@ typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
 } Col_CreditsProc_DrawText_0_001DCF80;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
 typedef struct {
     f32 v0[4];
     f32 v10[4];
@@ -30,8 +30,6 @@ typedef struct {
     u32 x2C;
     f32 x30, x34, x38, x3C;
 } A;
-typedef union { u32 w; u8 b[4]; } Col_TitleProc_DrawPushStart_0_001DD510;
-typedef struct { f32 x, y, z, w; } V4;
 extern f32 gCreditsSbss_00202334;
 extern s16 gCreditsSbss_00202350;
 extern s16 D_00202352;
@@ -45,8 +43,8 @@ extern s32 gCreditsSbss_00202340;
 extern u8 gCreditsSbss_00202348;
 extern f32 gCreditsSdata_00201E44;
 extern f32 gCreditsSdata_00201E48;
-S gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-S gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 extern const s32 gCreditsRodata_001FE730[];
 extern f32 gCreditsSbss_00202344;
 extern s32 gCreditsSdata_00201E4C;
@@ -59,12 +57,12 @@ s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(void *, s32, void (*)(), s32);
 void Strm_SetFadeStep_1_001304B0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S*, u32);
+void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect*, u32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 s8* Msg_GetText_2_00195B10(s32);
 void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Col_CreditsProc_DrawText_0_001DCF80 col, f32 y, f32 sc);
 void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
-void Color_Pulse_1_00187960(f32, Col_TitleProc_DrawPushStart_0_001DD510 *);
+void Color_Pulse_1_00187960(f32, UiColor *);
 void Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Credits_DrawFrame_0_001DC900__ */
@@ -213,13 +211,13 @@ static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
     f32 f;
-    S s;
+    SpriteRect s;
     Col_CreditsProc_DrawText_0_001DCF80 col;
 
     s = gCreditsData_001F3A10;
     f = gCreditsSdata_00201E44;
-    s.x = o->x30;
-    s.y = o->x34;
+    s.x10 = o->x30;
+    s.x14 = o->x34;
     col.w = 0x80808080;
     f = f < 0.0f ? 0.0f : f;
     if (kind < 100) {
@@ -278,18 +276,18 @@ void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
 /* TitleProc_DrawPushStart_0_001DD510 */
 
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
-    S t;
-    V4 v;
-    Col_TitleProc_DrawPushStart_0_001DD510 col;
+    SpriteRect t;
+    Vec v;
+    UiColor col;
 
     t = gCreditsData_001F39F0[0];
-    t.x = *(f32 *)(a0 + 0x30);
-    t.y = *(f32 *)(a0 + 0x34);
-    col.w = 0x80808080;
+    t.x10 = *(f32 *)(a0 + 0x30);
+    t.x14 = *(f32 *)(a0 + 0x34);
+    col.x0 = 0x80808080;
     switch (a2) {
     case 0xC8:
-        col.w = *(u32 *)(a0 + 0x2C);
-        col.b[3] = col.b[3] * D_00202356 / 127;
+        col.x0 = *(u32 *)(a0 + 0x2C);
+        col.x0b[3] = col.x0b[3] * D_00202356 / 127;
         v.x = *(f32 *)(a0 + 0x0);
         v.z = *(f32 *)(a0 + 0x8);
         v.y = *(f32 *)(a0 + 0x4);
@@ -298,8 +296,8 @@ void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
         Ui_DrawSprite_2_00181680(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
         break;
     case 0xC9:
-        col.b[3] = D_00202356;
-        Text_Draw_2_001875C0(gCreditsSdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.w, *(f32 *)(a0 + 0x3C), 1.0f);
+        col.x0b[3] = D_00202356;
+        Text_Draw_2_001875C0(gCreditsSdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
         break;
     }
 }

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/ee.h"
+#include "game/ee_types.h"
 typedef struct { u8 b[8]; } B8;
 typedef struct { u8 b[4]; } C4;
 typedef struct { f32 x, y; s32 z[0]; } __attribute__((aligned(8))) V2;
 typedef struct { u8 p0[5]; u8 x5; u8 p6[0x1A]; u32 x20; u8 p24[4]; f32 x28; } O;
 typedef struct { u8 p0[4]; O *x4; u8 p8[0x10]; u16 *x18; s32 x1C; f32 x20; f32 x24; u8 p28[8]; u8 x30[4]; u8 x34; u8 p35[0xB]; B8 x40[8]; } T;
-typedef struct { u8 p0[0x1C]; s32 x1C[3]; u8 p28[0x10]; s64 x38[3]; s64 x50[3]; u8 p68[0x10]; s32 x78; } G;
-extern G gCreditsLoadBss_004BC2F0;
+extern CreditsState gCreditsLoadBss_004BC2F0;
 extern f32 gSaveSystemStepBss_004BC360[];
 extern u16 gCreditsCbDrawTextSdata_00201E68[];
 extern f32 gCreditsCbDrawTextSdata_00201B90;
@@ -37,7 +37,7 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
     t.x = p->x20; t.y = p->x24; pos = t;
     n = p->x4->x20;
     if (n >= 3) n = 2;
-    GsText_SetBuffer_0_001E1E70(gCreditsLoadBss_004BC2F0.x1C[n]);
+    GsText_SetBuffer_0_001E1E70(gCreditsLoadBss_004BC2F0.x1Ci[n]);
     GsText_SetQword_0_001E1E80(0, gCreditsLoadBss_004BC2F0.x38[n], gCreditsLoadBss_004BC2F0.x50[n]);
     GsText_Begin_1_001E23C8();
     switch (p->x4->x5 & 0xF) {

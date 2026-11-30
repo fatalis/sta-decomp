@@ -77,7 +77,6 @@ typedef struct {
 } O_Enemy_Draw_1_001A5DE0;
 typedef struct { Vec m[2]; } M_Enemy_Draw_1_001A5DE0;
 typedef Bits8 B8;
-typedef struct { f32 x, y, z, w; } V;
 typedef struct { u8 pad[0x10]; s32 *x10; } M_Enemies_ResetFlags_0_001A6950;
 /* a view of Actor, not merged */
 typedef struct A_Enemies_ResetFlags_0_001A6950 {
@@ -342,7 +341,7 @@ u32 Player_CopyLightPos_0_001C9C00(s32);
 void Mdl_DrawWithOverlay_0_0016C350(u16 *, MdlInst *, s8 *, Vec *);
 void ScreenFx_Begin_0_001329D0(s32, s32, s32);
 s32 Enemy_CanAct_0_0013E2B0(Actor *);
-void ScreenFx_Draw_0_00132930(V *);
+void ScreenFx_Draw_0_00132930(Vec *);
 void Sfx_Release_1_00167030(s32);
 void Tex_ReleaseList_0_00178030(s32);
 void Mdl_DestroyInstance_0_001745D0(s32, s32);
@@ -833,7 +832,7 @@ void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o) {
 static inline void setb6(Actor *p, s32 v) { p->flags5A1.f.b6 = v; }
 
 void Enemies_DrawAll_1_001A6770(void) {
-    V v;
+    Vec v;
     s32 i;
     Actor ***pp;
     if (!((B8 *)D_00222A50)[0].b6) {

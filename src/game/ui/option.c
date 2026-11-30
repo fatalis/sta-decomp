@@ -5,14 +5,11 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
+#include "game/ui_types.h"
 typedef struct { s32 x0; s32 x4; u8 pad[0x38]; } E_Hud_Draw_0_0018E480;
 typedef struct { u32 n; E_Hud_Draw_0_0018E480 *arr; } L;
 typedef struct { s32 x0; L *x4; L *x8; L *xC; } R;
-typedef struct { u8 r, g, b, a; } Col_Hud_Draw_0_0018E480;
-typedef union { u128 q; f32 f[4]; } Q;
-typedef struct { s32 idx; u8 pad[0x3C]; } Item;
-typedef struct { u32 n; Item *items; } List;
-typedef struct { s32 pad; List *list; } Res;
+typedef struct { s32 pad; UiList *list; } Res;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; } F_Option_Update_2_0018EAE0;
 typedef struct { u8 b0:1; u8 r:7; } G;
 typedef struct { s32 x0; s32 x4; s8 x8; u8 p9[3]; s8 xC; u8 pD[7]; G x14; } O_Option_Update_2_0018EAE0;
@@ -31,14 +28,12 @@ typedef union { u128 q[2]; s32 w[8]; f32 f[8]; void *p[8]; } Q2_Option_MainMenu_
 typedef struct { s32 *p; s32 n; f32 f; void *fn; void *a; s32 b; void *cb; } Arg_Option_MainMenu_0_0018F940;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 r:2; } F_Option_MainMenu_0_0018F940;
 typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; u8 xD; u8 xE; } O_Option_MainMenu_0_0018F940;
-typedef struct { u8 pad0[0x10]; s32 x10; u8 pad14[0x14]; f32 x28; } Info;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg_Option_Open_0_0018FFE0;
 typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; } O_Option_Open_0_0018FFE0;
 typedef union { u128 q[2]; s32 w[8]; void *p[8]; } Q2_Option_ResetLayoutA_0_00190340;
 typedef union { u128 q[2]; s32 w[8]; void *p[8]; f32 f[8]; } Q2_Option_ResetLayoutB_0_00190490;
 typedef struct { void *p; s32 n; f32 f; void *fn; void *cb; s32 a; s32 b; } Arg_Option_ResetLayoutB_0_00190490;
 typedef struct { f32 m[4]; f32 x; f32 y; } S_OptionProc_DrawKeyAssign_1_001907D0;
-typedef union { u32 w; u8 b[4]; } Col_OptionProc_DrawKeyAssign_1_001907D0;
 typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
@@ -129,8 +124,8 @@ extern s32 gOptionBss_004A10E0[];
 extern s32 gOptionBss_004A10E4[];
 extern s32 gOptionBss_004A10E8[];
 extern f32 gOptionSdata_00201D1C;
-extern Q gOptionData_001F2D80[];
-extern Q gOptionData_001F2D90[];
+extern Qword gOptionData_001F2D80[];
+extern Qword gOptionData_001F2D90[];
 extern s32 gOptionSbss_0020212C;
 extern u8 D_0020212F;
 extern f32 gOptionBss_004A10D8[];
@@ -219,14 +214,14 @@ void Ui_DrawElem_1_00182C10(E_Hud_Draw_0_0018E480 *, s8 *);
 s8* Msg_GetText_2_00195B10(s32);
 void Text_Draw_2_001875C0(f32, s32, f32, f32, u32, u32);
 void Menu_DrawFrame_0_00185390(s32, s32, s32, f32);
-void Ui_DrawList_1_001829B0(Item *, s32, void *, s32);
-void Ui_DrawSpriteRotated_1_00182080(s32, f32, Q *, Q *, void *, s32);
+void Ui_DrawList_1_001829B0(UiElem *, s32, void *, s32);
+void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, void *, s32);
 void CreditsProc_DrawText_0_001DCF80(void);
 s8 MenuStack_Pop_1_00189EA0(void);
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void Snd_PlaySe_3_00131600(s32, u8);
 void UiAnim_SetColor_0_0017F890(s32, void *, void *);
-void UiAnim_Get_1_0017F840(s32, Info **);
+void UiAnim_Get_1_0017F840(s32, UiAnim **);
 void MenuProc_Run_1_0018B320(s32 *);
 void Strm_SetFadeStep_1_001304B0(s32);
 void MenuProc_Set_1_0018B150(f32, s32 *, s32, s32, void (*)(), s32);
@@ -304,7 +299,7 @@ void Hud_Draw_0_0018E480(void) {
         Ui_DrawItemIcon_0_0017F0D0(0, 1, 3, gOptionBss_004A10E4[0]);
         Ui_DrawItemIcon_0_0017F0D0(0, 1, 2, gOptionBss_004A10E8[0]);
         if (gOptionBss_004A10D4[0] != 5) {
-            Col_Hud_Draw_0_0018E480 col;
+            Color col;
             *(u32 *)&col = 0x80FFFFFF;
             Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10D0[0] + 0x28))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
@@ -325,7 +320,7 @@ void Hud_Draw_0_0018E480(void) {
             }
         }
         if (gOptionBss_004A10D4[0] != 5) {
-            Col_Hud_Draw_0_0018E480 col;
+            Color col;
             *(u32 *)&col = 0x80FFFFFF;
             Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E0[0] + 0x32))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
@@ -347,7 +342,7 @@ void Hud_Draw_0_0018E480(void) {
             }
         }
         if (gOptionBss_004A10D4[0] != 5) {
-            Col_Hud_Draw_0_0018E480 col;
+            Color col;
             *(u32 *)&col = 0x80FFFFFF;
             Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E4[0] + 0x3C))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
@@ -369,7 +364,7 @@ void Hud_Draw_0_0018E480(void) {
             }
         }
         if (gOptionBss_004A10D4[0] != 5) {
-            Col_Hud_Draw_0_0018E480 col;
+            Color col;
             *(u32 *)&col = 0x80FFFFFF;
             Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E8[0] + 0x46))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
@@ -388,10 +383,10 @@ void Hud_Draw_0_0018E480(void) {
 /* Option_DrawFrame_0_0018E980 */
 
 void Option_DrawFrame_0_0018E980(u8 *arg0) {
-    Q a;
-    Q b;
+    Qword a;
+    Qword b;
     u32 i;
-    List *l;
+    UiList *l;
     s32 base;
 
     a = gOptionData_001F2D80[0];
@@ -400,7 +395,7 @@ void Option_DrawFrame_0_0018E980(u8 *arg0) {
         l = ((Res *)MenuLayout_Get_1_00189050(3))->list;
         base = (s32)MenuLayout_GetSub_1_00189020(3);
         for (i = 0; i < l->n; i++) {
-            Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].idx * 8, CreditsProc_DrawText_0_001DCF80, 0);
+            Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].x0i * 8, CreditsProc_DrawText_0_001DCF80, 0);
         }
         Menu_DrawBackground_0_00187B20(0);
         if (arg0[8] == 6) {
@@ -790,7 +785,7 @@ static inline s32 UiAnim_SetTargetTo(f32 v, s32 i, s32 k) { return UiAnim_SetTar
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004A1090[0x8];
 static inline void fill(void) {
-    Info *p;
+    UiAnim *p;
     s32 i;
     s32 n;
     UiAnim_Get_1_0017F840(13, &p);
@@ -1107,7 +1102,7 @@ s32 Option_MapKeyTypeF_0_00190770(s32 x)
 
 void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
     S_OptionProc_DrawKeyAssign_1_001907D0 t;
-    Col_OptionProc_DrawKeyAssign_1_001907D0 col;
+    ColorWord col;
     s32 k;
     s32 dx;
     s32 *str;
@@ -1487,5 +1482,5 @@ s32 gOptionData_001F2D10[0x8] = { 5, 1, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (
 s32 gOptionData_001F2D30[0x4] = { 0, 1, 2, 0 };
 s32 gOptionData_001F2D40[0x8] = { 5, 3, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawScreen_0_00190DC0 };
 s32 gOptionData_001F2D60[0x8] = { 5, 2, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawSound_0_00190A50 };
-Q gOptionData_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
-Q gOptionData_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
+Qword gOptionData_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
+Qword gOptionData_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };

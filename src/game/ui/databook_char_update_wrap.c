@@ -3,16 +3,16 @@
 #include "game/ui.h"
 #include "game/data.h"
 #include "game/save.h"
-typedef union { u128 q[2]; u32 w[8]; } Q2;
+#include "game/ui_types.h"
 typedef UiArg Arg;
 typedef struct { s32 id; s32 o1; s32 o2; } Ent;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent e[1]; } Tbl;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } Ev;
-extern Q2 gDatabookCharUpdateWrapData_001F2EC0;
+extern Qword2 gDatabookCharUpdateWrapData_001F2EC0;
 extern u32 gDatabookCharUpdateWrapSbss_00202184;
 void DbChar_UpdateWrap_0_00196930(s32 arg0);
 void DbChar_Update_0_00196940(Ev *arg0);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
 Tbl* DbChar_GetCount_0_001958C0(void);
@@ -20,7 +20,6 @@ void DbChar_GetListName_1_00196C50(void);
 void DbCharProc_Pos_0_00196CB0(void);
 
 /* DbCharProc_DrawInfo_0_00196330 */
-typedef struct { f32 m[4]; f32 x; f32 y; } S_DbCharProc_DrawInfo_0_00196330;
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_DbCharProc_DrawInfo_0_00196330;
 typedef struct {
     u8 pad0[0x10];
@@ -40,7 +39,7 @@ typedef struct { u8 pad0[0x54]; Sprite_DbCharProc_DrawInfo_0_00196330 *x54; u8 p
 typedef struct { u8 x0; } Entry_DbCharProc_DrawInfo_0_00196330;
 typedef struct { u8 pad0[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_DbCharProc_DrawInfo_0_00196330;
 typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbCharProc_DrawInfo_0_00196330;
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S_DbCharProc_DrawInfo_0_00196330 *, u32);
+void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo_0_00196330 *MenuLayout_GetSub_1_00189020(s32);
 void sprintf(s8 *, const s8 *, ...);
@@ -51,18 +50,18 @@ E_DbCharProc_DrawInfo_0_00196330 *Item_GetTable_1_001AFC90(void);
 void Ui_DrawWindow_0_00183650(Win_DbCharProc_DrawInfo_0_00196330 *);
 extern u8 gDbCharProcDrawInfoBss_004A13A0[];
 extern s32 gDbCharProcDrawInfoSbss_00202188;
-typedef union { f32 raw[0x8]; S_DbCharProc_DrawInfo_0_00196330 v; } U_gDbCharProcDrawInfoData_001F2EE0;
+typedef union { f32 raw[0x8]; SpriteRect v; } U_gDbCharProcDrawInfoData_001F2EE0;
 extern U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0;
 void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1, u32 mode, s32 a3) {
-    S_DbCharProc_DrawInfo_0_00196330 t = gDbCharProcDrawInfoData_001F2EE0.v;
+    SpriteRect t = gDbCharProcDrawInfoData_001F2EE0.v;
     s8 buf[0x100] = {0};
     Col_DbCharProc_DrawInfo_0_00196330 col;
     Sprite_DbCharProc_DrawInfo_0_00196330 *r;
     E_DbCharProc_DrawInfo_0_00196330 *e;
 
     if (mode < 300) {
-        t.x = o->x30;
-        t.y = o->x34;
+        t.x10 = o->x30;
+        t.x14 = o->x34;
         if (mode == 0) {
             o->x2E = o->x2D = o->x2C = 0x40;
         }
@@ -72,8 +71,8 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
     if (mode == 500) {
         r = &MenuLayout_GetSub_1_00189020(0)->x54[19];
         col.w = 0x30808080;
-        t.x = o->x38;
-        t.y = o->x3C;
+        t.x10 = o->x38;
+        t.x14 = o->x3C;
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &col, &t, mode);
     }
     if (mode == 501) {
@@ -94,17 +93,17 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
     case 300:
         r = &MenuLayout_GetSub_1_00189020(0)->x54[a1 + 15];
         col.w = 0x30808080;
-        t.x = o->x38;
-        t.y = o->x3C;
+        t.x10 = o->x38;
+        t.x14 = o->x3C;
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &col, &t, mode);
         break;
     case 301:
         r = &MenuLayout_GetSub_1_00189020(0)->x5C[a1 + 15];
         col.w = 0x30808080;
-        t.m[0] = 1.1f;
-        t.m[3] = 1.0f;
-        t.x = o->x38 - 5.0f;
-        t.y = o->x3C - 4.0f;
+        t.x0[0] = 1.1f;
+        t.x0[3] = 1.0f;
+        t.x10 = o->x38 - 5.0f;
+        t.x14 = o->x3C - 4.0f;
         Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &col, &t, mode);
         break;
     }
@@ -175,7 +174,7 @@ void DbChar_UpdateWrap_0_00196930(s32 arg0) {
 /* DbChar_Update_0_00196940 */
 
 void DbChar_Update_0_00196940(Ev *arg0) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     Tbl *t2;
     Ent *e2;
@@ -262,7 +261,7 @@ void DbChar_Update_0_00196940(Ev *arg0) {
 
 /* .data */
 u8 gDatabookCharUpdateWrapData_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookCharUpdateWrapData_001F2EC0 = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
+Qword2 gDatabookCharUpdateWrapData_001F2EC0 = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
 U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 /* .bss */

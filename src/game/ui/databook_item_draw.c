@@ -3,15 +3,13 @@
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef struct { f32 x, y; } V2;
-typedef struct { u32 idx; s32 f4; u8 pad8[0x24]; f32 x; f32 y; u8 pad34[0xC]; } Ent;
-typedef struct { u32 n; Ent *p; } L;
-typedef struct { u8 pad[0x20]; L *l; } O;
-typedef union { u128 q[2]; u32 w[8]; } Q2;
+#include "game/ui_types.h"
+#include "common.h"
+typedef struct { u8 pad[0x20]; UiList *l; } O;
 typedef UiArg Arg;
 typedef struct { s32 state; s32 btn; s8 x8; s8 pad[5]; u8 xE; } P;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-extern Q2 gDatabookItemResetData_001F2F40;
+extern Qword2 gDatabookItemResetData_001F2F40;
 extern Flags8 D_004A1444[];
 extern s32 gDatabookItemDrawBss_004A1434[];
 extern s32 gDatabookItemDrawBss_004A1438[];
@@ -29,13 +27,13 @@ s32 Save_TestItemBit_1_001A9B40(s16);
 void Menu_DrawItemFrame_0_001DF470(f32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-f32 Vec2_Angle_1_00187460(V2 *, V2 *);
+f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
 f32 sinf(f32);
 f32 cosf(f32);
 f32 sqrtf(f32);
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n);
-void Ui_DrawList_1_001829B0(Ent *, s8 *, void (*)(void), s32);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void DbItem_GetListName_1_00197F30(void);
 void DbItemProc_Pos_0_00198100(void);
@@ -89,59 +87,57 @@ void DbItem_DrawStats_0_00196F90(f32 arg0) {
 
 void DbItem_DrawRing_0_00197130(s32 arg, f32 ang) {
     u32 i;
-    L *l;
+    UiList *l;
     s8 *base;
-    Ent e;
-    V2 q;
+    UiElem e;
+    Vec2 q;
 f32 d, a, t, dx, dy;
     l = MenuLayout_Get_1_00189050(2)->l;
     base = MenuLayout_GetSub_1_00189020(2);
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+        e = l->items[i];
         {
-        V2 p = {0};
-        if (e.f4 == 100) {
+        Vec2 p = {0};
+        if (e.x4 == 100) {
             p.x = -70.0f;
             p.y = 276.0f;
-        q.x = e.x;
-        q.y = e.y;
-        dx = e.x - -70.0f;
-        dy = e.y - 276.0f;
+        q.x = e.x2C;
+        q.y = e.x30;
+        dx = e.x2C - -70.0f;
+        dy = e.x30 - 276.0f;
         d = sqrtf(dx * dx + dy * dy);
         t = Vec2_Angle_1_00187460(&q, &p);
         a = t + ang;
-        e.x = -70.0f + d * sinf(a);
-        e.y = 276.0f + d * cosf(a);
+        e.x2C = -70.0f + d * sinf(a);
+        e.x30 = 276.0f + d * cosf(a);
         } else {
             p.x = 735.0f;
             p.y = 129.0f;
-        q.x = e.x;
-        q.y = e.y;
-        dx = e.x - 735.0f;
-        dy = e.y - 129.0f;
+        q.x = e.x2C;
+        q.y = e.x30;
+        dx = e.x2C - 735.0f;
+        dy = e.x30 - 129.0f;
         d = sqrtf(dx * dx + dy * dy);
         t = Vec2_Angle_1_00187460(&q, &p);
         a = t + ang;
-        e.x = 735.0f + d * sinf(a);
-        e.y = 129.0f + d * cosf(a);
+        e.x2C = 735.0f + d * sinf(a);
+        e.x30 = 129.0f + d * cosf(a);
         }
         }
-        Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, DbItemProc_DrawInfo_0_001973F0, arg);
+        Ui_DrawList_1_001829B0(&e, base + l->items[i].x0 * 8, DbItemProc_DrawInfo_0_001973F0, arg);
     }
 }
 
 /* DbItemProc_DrawInfo_0_001973F0 */
-typedef struct { f32 m[4]; f32 x; f32 y; } S_DbItemProc_DrawInfo_0_001973F0;
-typedef union { u32 w; u8 b[4]; } Col_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Sprite_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58[4]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x5C; } Sub_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[0x53]; } E_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbItemProc_DrawInfo_0_001973F0;
-extern S_DbItemProc_DrawInfo_0_001973F0 gDbItemProcDrawInfoData_001F2F60[] __attribute__((aligned(16)));
+extern SpriteRect gDbItemProcDrawInfoData_001F2F60[] __attribute__((aligned(16)));
 extern s32 gDatabookItemResetSbss_00202190;
 extern u8 gDbItemProcDrawInfoBss_004A13F0[];
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S_DbItemProc_DrawInfo_0_001973F0 *, s32);
+void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, s32);
 void sprintf(s8 *, const s8 *, ...);
 void strcpy(s8 *, const s8 *);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
@@ -151,16 +147,16 @@ s32 Item_GetCategory_0_001AFBD0(s32);
 
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
-    S_DbItemProc_DrawInfo_0_001973F0 t = gDbItemProcDrawInfoData_001F2F60[0];
+    SpriteRect t = gDbItemProcDrawInfoData_001F2F60[0];
     s8 buf[0x100] = {0};
-    Col_DbItemProc_DrawInfo_0_001973F0 col;
+    ColorWord col;
     Sprite_DbItemProc_DrawInfo_0_001973F0 *q;
     E_DbItemProc_DrawInfo_0_001973F0 *e;
     E_DbItemProc_DrawInfo_0_001973F0 *r;
 
     if (id < 300) {
-        t.x = *(f32 *)(o + 0x30);
-        t.y = *(f32 *)(o + 0x34);
+        t.x10 = *(f32 *)(o + 0x30);
+        t.x14 = *(f32 *)(o + 0x34);
         if (id == 0) {
             o[0x2C] = 0x40;
             o[0x2D] = 0x40;
@@ -172,8 +168,8 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     if (id == 500) {
         q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x54[19];
         col.w = 0x30808080;
-        t.x = *(f32 *)(o + 0x38);
-        t.y = *(f32 *)(o + 0x3C);
+        t.x10 = *(f32 *)(o + 0x38);
+        t.x14 = *(f32 *)(o + 0x3C);
         Ui_DrawSprite_2_00181680(q->x4, q->x10, q->x20, &col, &t, id);
     }
     if (id == 0x1F5) {
@@ -185,17 +181,17 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     case 0x12C:
         q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x54[sel + 15];
         col.w = 0x30808080;
-        t.x = *(f32 *)(o + 0x38);
-        t.y = *(f32 *)(o + 0x3C);
+        t.x10 = *(f32 *)(o + 0x38);
+        t.x14 = *(f32 *)(o + 0x3C);
         Ui_DrawSprite_2_00181680(q->x4, q->x10, q->x20, &col, &t, id);
         break;
     case 0x12D:
         q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x5C[sel + 15];
         col.w = 0x30808080;
-        t.m[0] = 1.1f;
-        t.m[3] = 1.0f;
-        t.x = *(f32 *)(o + 0x38) - 5.0f;
-        t.y = *(f32 *)(o + 0x3C) - 4.0f;
+        t.x0[0] = 1.1f;
+        t.x0[3] = 1.0f;
+        t.x10 = *(f32 *)(o + 0x38) - 5.0f;
+        t.x14 = *(f32 *)(o + 0x3C) - 4.0f;
         Ui_DrawSprite_2_00181680(q->x4, q->x10, q->x20, &col, &t, id);
         break;
     }
@@ -266,7 +262,7 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
 void DbItem_Update_0_00197B80();
 
 void DbItem_Open_0_001979C0(s32 arg0) {
-    Q2 q;
+    Qword2 q;
     Arg a;
 
     if (!(gDatabookItemDrawBss_004A143C[0] <= 0.0f)) {

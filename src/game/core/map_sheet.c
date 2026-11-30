@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/core.h"
 #include "game/ui.h"
-typedef union { u32 w; u8 b[4]; } Buf;
 typedef struct {
     u8 pad0[0x14];
     f32 x14;
@@ -31,7 +30,7 @@ void MapSheet_Open_0_001ED620(s32 arg0) {
 
 /* MapSheet_Draw_0_001ED630 */
 void MapSheet_Draw_0_001ED630(void) {
-    Buf s;
+    ColorWord s;
     s.w = 0;
     s.b[3] = (s32)gMapSheetSbss_00202404 / 2.0f;
     Ui_DrawSpriteRotated_1_00182080(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &s, 0);

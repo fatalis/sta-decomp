@@ -1,7 +1,6 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/ui.h"
-typedef struct { u8 r, g, b, a; } Col;
 typedef struct { u8 b0:1; } B;
 typedef struct { u8 a:3; u8 b:5; } BF;
 extern f32 gMessageBss_004A0F58[];
@@ -20,7 +19,7 @@ extern s32 D_004A0F84[];
 void Msg_ShowWrap_1_0018AC90(s32 arg0, s32 arg1);
 void Msg_SetParam_0_0018AEA0(s32 arg0);
 s32 Msg_Show_1_0018AEB0(s32 arg0, s32 arg1);
-s32 Text_Render_2_00188010(void *, Col);
+s32 Text_Render_2_00188010(void *, Color);
 void strcpy(void *, s32);
 u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
@@ -32,9 +31,9 @@ void Msg_ShowWrap_1_0018AC90(s32 arg0, s32 arg1) {
 
 /* Msg_Draw_0_0018ACA0 */
 void Msg_Draw_0_0018ACA0(void) {
-    Col c3;
-    Col c2;
-    Col c5;
+    Color c3;
+    Color c2;
+    Color c5;
 
     switch (gMessageBss_004A0F54[0]) {
     case 3:

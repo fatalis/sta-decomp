@@ -6,12 +6,11 @@
 #include "game/data.h"
 #include "game/fx.h"
 typedef struct { s32 r[5]; } R5;
-typedef struct { f32 v[4]; } V4;
 typedef struct { f32 m[8]; } V8;
-typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; V4 v; V8 m; } Src;
+typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
 typedef struct { u8 a; u8 b0:1; u8 b1:1; } W;
 typedef union { u32 w; W f; } WU;
-typedef struct { V4 v; V8 m; WU w; u8 pad[0xC]; } Dst;
+typedef struct { Float4 v; V8 m; WU w; u8 pad[0xC]; } Dst;
 typedef struct { u8 pad[0x30]; Vec p; u8 pad40[0x10]; u8 x50; u8 pad51[0x2F]; } El;
 typedef struct {
     s32 x0;

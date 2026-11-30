@@ -1,6 +1,6 @@
 #include "m2c.h"
-typedef union { u128 q; f32 f[4]; } Q;
-typedef struct { Q a; Q b; } Ray;
+#include "common.h"
+typedef struct { Qword a; Qword b; } Ray;
 typedef union { u128 q[4]; f32 f[16]; } S;
 s32 MapColl_RayCast_0_001B23E0(u8 *, S *, Ray *, u16, u8, u8);
 extern s32 gMapSbss_00201E80;
