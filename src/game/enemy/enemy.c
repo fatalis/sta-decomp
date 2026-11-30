@@ -2,14 +2,13 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/enemy.h"
+#include "game/map_object_records.h"
 typedef struct { u8 pad[0x120]; Flags8 x120; } C_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { u8 pad[0x190]; C_Enemy_UpdateBlend5CC_0_0013DA20 *x190; } B_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { char pad[0x4B4]; s32 v[1]; } S_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { char pad[0x4A8]; int **q; } Hold;
 typedef struct { u8 b:7; u8 flag:1; } BF;
-typedef struct { u8 pad[0x1A]; u16 val; u8 pad2[0x54-0x1C]; } Ent_Enemy_GetCurrentParamIdx_0_0013E110;
-typedef struct { u8 pad[0x13C]; Ent_Enemy_GetCurrentParamIdx_0_0013E110 *ents; } Tbl;
-typedef struct { Tbl *tbl; } Hdr;
+typedef struct { MapObjArea *tbl; } Hdr;
 extern u8 D_00222A53[];
 void Enemy_UpdateLerp_0_0013DA90(Actor *o, f32 f);
 s32 Enemy_GetPart_1_0013DC70(void *arg0, s32 arg1);
@@ -324,7 +323,7 @@ u16 Enemy_GetCurrentParamIdx_0_0013E110(s8 *arg0) {
     s32 hi;
     u16 idx;
     Hdr *pp;
-    Ent_Enemy_GetCurrentParamIdx_0_0013E110 *q;
+    MapSpawn *q;
     flag = ((u64)((s64)*(u8 *)(arg0 + 0x5A1) << 0x3C) >> 0x3F);
     if (flag) hi = *(u16 *)(arg0 + 0x712);
     else { pp = *(Hdr **)(arg0 + 0x4A8); if (pp) hi = *(s32 *)pp->tbl; else hi = 0; }
@@ -332,8 +331,8 @@ u16 Enemy_GetCurrentParamIdx_0_0013E110(s8 *arg0) {
     if (flag) lo = *(u16 *)(arg0 + 0x710) % 100;
     else {
         pp = *(Hdr **)(arg0 + 0x4A8); idx = *(u16 *)(arg0 + 0x4AC);
-        q = pp ? &pp->tbl->ents[idx] : NULL;
-        if (q) lo = q->val % 100; else lo = *(u16 *)(arg0 + 0x710) % 100;
+        q = pp ? &pp->tbl->spawns[idx] : NULL;
+        if (q) lo = q->target % 100; else lo = *(u16 *)(arg0 + 0x710) % 100;
     }
     return lo + hi8 * 100;
 }

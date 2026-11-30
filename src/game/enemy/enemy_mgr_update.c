@@ -1,7 +1,8 @@
 #include "common.h"
+#include "game/enemy.h"
 #include "actor.h"
 
-enum { ENEMY_DATA_CAPACITY = 11, LOAD_BUFFER_SIZE = 0x80000 };
+enum { LOAD_BUFFER_SIZE = 0x80000 };
 
 typedef struct {
     u8 pad00[0x14];
@@ -11,22 +12,6 @@ typedef struct {
     u8 padBits : 6;
 } EnemyPool;
 
-typedef struct {
-    s32 key;
-    s32 loaded;
-    s32 task;
-    s32 refCount;
-    s32 fileSize;
-    s32 fileOffset;
-    u8 **dataHandle;
-    s32 textures;
-    s32 transferPending;
-    s32 pad24;
-} EnemyDataEntry;
-
-typedef struct {
-    EnemyDataEntry entries[ENEMY_DATA_CAPACITY];
-} EnemyDataTable;
 
 
 typedef struct {

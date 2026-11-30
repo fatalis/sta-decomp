@@ -8,6 +8,7 @@
 #include "game/gfx.h"
 #include "game/item.h"
 #include "game/model.h"
+#include "game/mdl.h"
 typedef struct { u8 pad[0x14]; s32 x14; Flags8 f18; } A;
 typedef struct { u8 pad[0x90]; s32 x90; u8 pad2[0x8]; s16 h9C; s16 h9E; u8 pad3[8]; Flags8 fA8; } B;
 typedef struct { u8 a:3; u8 f:3; u8 c:2; } F3b;
@@ -115,7 +116,7 @@ typedef struct { u8 pad[0x14]; u16 n14; u16 n16; } Q_ItemObj_Animate_0_001AD4E0;
 typedef struct { Q_ItemObj_Animate_0_001AD4E0 *q; } R_ItemObj_Animate_0_001AD4E0;
 typedef struct { R_ItemObj_Animate_0_001AD4E0 *r; u8 pad4[4]; u16 id; u8 padA[2]; f32 x; f32 y; f32 spd; } Anim_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x52]; s8 x52; u8 pad53[9]; s8 x5C[2][2]; u8 pad60[0x30]; } Ent_ItemObj_Animate_0_001AD4E0;
-typedef struct { Anim_ItemObj_Animate_0_001AD4E0 *a; } M84_ItemObj_Animate_0_001AD4E0;
+typedef struct { MdlInst *a; } M84_ItemObj_Animate_0_001AD4E0;
 typedef struct {
     Mtx m;
     Vec v40, v50, v60, v70;
@@ -182,7 +183,7 @@ extern Ent *gItemObjectSbss_002022B0;
 extern s8 gGlowInitBss_0030D0E0[];
 extern O_ItemObj_TestVisible_0_001ACD90 **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
-extern Node_ItemObj_Animate_0_001AD4E0 *D_002022A4;
+extern Obj3D *D_002022A4;
 extern s8 D_001FDA30[];
 extern s32 gMapSbss_00201E80;
 extern Tbl gItemObjectSpawnBss_004AC5A0;
@@ -259,9 +260,9 @@ s8* Attack_SpawnSfx_0_001D1F20(s32, s32, s32, s32, E *, s32, s32);
 void Sfx_SetOwner_1_00167600(s8 *, Actor *);
 void Player_InitAttack_0_001C79B0(Dst *);
 void Sfx_GetState_0_001672B0(s8 *, Dst *);
-f32 Mdl_GetMotionLength_0_00173F70(Q_ItemObj_Animate_0_001AD4E0 *, u16);
-void Mdl_AnimateWrap_0_00171B70(Anim_ItemObj_Animate_0_001AD4E0 *, u16, f32);
-void Mdl_RunMotionEvents_0_001717A0(Anim_ItemObj_Animate_0_001AD4E0 *, u16, f32, f32, void *);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
+void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
 void Seg_Init_1_001502A0(Vec *, Vec *, Vec *, f32);
 void Sfx_SetColor_0_00167670(s32, Vec *);
 void ItemObj_Free_1_001AF4A0(Obj3D *);

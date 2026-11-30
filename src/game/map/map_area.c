@@ -9,6 +9,7 @@
 #include "game/sound.h"
 #include "game/data.h"
 #include "actor.h"
+#include "game/mdl.h"
 typedef struct {
     u8 pad00[0x10];
     u8 **data;
@@ -21,7 +22,7 @@ typedef struct {
     u8 records[1];
 } MapCastModel;
 
-typedef struct { MapCastModel *model; } MapCastResource;
+typedef struct { MdlRes *model; } MapCastResource;
 typedef struct { u8 pad00[0x1A]; s16 index; u8 pad1C[0x14]; } MapCastSection;
 typedef struct { s32 frameHandle; Flags8 flags; u8 pad05[3]; } MapCastElement;
 typedef struct {
@@ -44,8 +45,7 @@ typedef struct {
     u8 pad133[0xD];
 } MapCastFrame;
 typedef struct { u8 pad00[0xC0]; MapCastFrame frames[1]; } MapCastFrames;
-typedef struct { Mtx m; u8 pad[0xF0]; u8 b; u8 pad131[0xF]; } El_Map_GetNodeTransform_0_001B3710;
-typedef struct { u8 pad[0xC0]; El_Map_GetNodeTransform_0_001B3710 el[1]; } B;
+typedef struct { u8 pad[0xC0]; MdlBone el[1]; } B;
 typedef struct { s32 off; s32 pad[3]; } Ent;
 typedef struct { u8 pad[0x10]; u8 **p; u8 pad14[0x2C]; Ent t[1]; } H_Map_GetNodeTransform_0_001B3710;
 typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
@@ -205,7 +205,7 @@ void ScreenFx_SetFadeColor_0_00159460(f32 *);
 void Light_OffsetAll_0_0015B110(f32 *);
 void PointLight_OffsetAll_0_0015C620(f32 *);
 
-static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MapCastModel *model, s32 part) {
+static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MdlRes *model, s32 part) {
     hit->model = model;
     hit->part = part;
     hit->object = object;
@@ -300,14 +300,14 @@ s32 MapColl_SphereCastAll_0_001B34B0(MapCastObject *object, CollMeshHit *hit, Ve
 /* Map_GetNodeTransform_0_001B3710 */
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m) {
     Ent *t;
-    El_Map_GetNodeTransform_0_001B3710 *el;
+    MdlBone *el;
     u8 *p;
     s32 e;
     u8 b;
     t = h->t;
     el = &base->el[i];
     p = *h->p;
-    b = el->b;
+    b = el->index;
     if (b == 0xFF) {
         sceVu0CopyVector(v, &gZeroVec_003139A0);
         sceVu0CopyMatrix(m, &gMatrixFromData_001F2170);

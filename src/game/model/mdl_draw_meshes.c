@@ -2,6 +2,7 @@
  * same types; the second mesh is drawn with blend bit a6 set, the others with the
  * caller's flags (sv). */
 #include "common.h"
+#include "game/mdl.h"
 typedef struct {
     u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1;
     u8 c0:1; u8 c1:7;
@@ -19,24 +20,7 @@ typedef struct {
     u8 pad[2];
 } Arg2;
 typedef union { Arg a; Arg2 b; } AU;
-typedef struct { Mtx m; u8 pad[0x134 - 0x40]; f32 s; u8 f0:3; u8 f3:1; u8 f4:1; u8 f5:1; u8 f6:2; u8 pad2[7]; } J;
-typedef struct { u8 pad[0xC0]; J j[1]; } K;
-typedef struct { s32 x0; s32 x4; } T;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } Ent;
 typedef struct { u16 x0; u8 pad[8]; u16 xA; u8 padC[3]; u8 xF; Vec v10; } Hd;
-typedef struct {
-    Vec v0;
-    T *x10;
-    u16 x14;
-    u16 x16;
-    u8 pad18[0xC];
-    s32 x24;
-    u8 pad28[0x14];
-    u8 g0:6; u8 g6:1; u8 g7:1;
-    u8 pad3D[3];
-    Ent e[1];
-} O;
-typedef struct { u8 pad[0x24]; u8 g0:1; u8 g1:1; u8 g2:1; u8 g3:1; u8 g4:2; u8 g6:2; u8 h0:1; } S1;
 extern Bits8 D_00222A50[];
 extern s32 gModelEmitSbss_00202008;
 extern s32 gModelEmitSbss_00201F4C;
@@ -45,13 +29,13 @@ void sceVu0CopyVector(Vec*, void *);
 void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
 s32 Gfx_SphereInFrustum_1_00153FA0(Vec *);
 void Mdl_SetBlendMode_1_0016F280(Arg);
-void Mdl_EmitStrip_1_0016DED0(Hd *, S1 *, K *, Arg);
-void Mdl_BindTexture_0_0016F440(O *, S1 *, s8 *, s32, F *);
+void Mdl_EmitStrip_1_0016DED0(Hd *, MdlInst *, MdlFrame *, Arg);
+void Mdl_BindTexture_0_0016F440(MdlRes *, MdlInst *, s8 *, s32, F *);
 void Mdl_EmitPolys_1_0016EF70(Hd *, s8 *, s8 *, u32, s32, FU);
-void Mdl_EmitMeshVu1B_1_0016EB70(Hd *, s8 *, s8 *, u32, J *, s32, s32, FU);
-void Mdl_EmitMeshVu1_1_0016E760(Hd *, s8 *, s8 *, u32, J *, s32, s32, s8 *, O *, S1 *, FU);
+void Mdl_EmitMeshVu1B_1_0016EB70(Hd *, s8 *, s8 *, u32, MdlBone *, s32, s32, FU);
+void Mdl_EmitMeshVu1_1_0016E760(Hd *, s8 *, s8 *, u32, MdlBone *, s32, s32, s8 *, MdlRes *, MdlInst *, FU);
 
-void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
+void Mdl_DrawMeshes_1_0016C7E0(MdlRes *o, MdlInst *s1, MdlFrame *k2, Arg a) {
     Vec V;
     Vec W;
     FU fl;
@@ -59,9 +43,9 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
     AU b;
     FU g;
     s8 *base;
-    Ent *ents;
+    MdlMesh *ents;
     s8 *hb;
-    J *jt;
+    MdlBone *jt;
     s32 res;
     s8 *q;
     u32 hdr;
@@ -73,11 +57,11 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
     Hd *h;
     s8 *p;
 
-    base = (s8 *)o->x10->x0;
-    sz = o->x10->x4 - (s32)base;
-    hb = base + o->x24;
-    ents = o->e;
-    jt = k2->j;
+    base = (s8 *)o->file->data;
+    sz = o->file->x4 - (s32)base;
+    hb = base + o->materials;
+    ents = o->meshes;
+    jt = k2->bones;
     res = 2;
     sv = a;
     fl.w = 0;
@@ -93,24 +77,24 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
     if (s1->g6) return;
     b.a = a;
     gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
-    if (!D_00222A50[0].b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->g6) {
+    if (!D_00222A50[0].b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->b6) {
         gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
     }
     if (!s1->g1) return;
-    if (o->x16 == 0) {
+    if (o->motionCount == 0) {
         if (D_00222A50[0].b3) {
             res = 2;
         } else {
             sceVu0CopyVector(&V, o);
             V.w = 1.0f;
             sceVu0ApplyMatrix(&V, &jt->m, &V);
-            V.w = o->v0.w * jt->s;
+            V.w = o->v.w * jt->scale;
             res = Gfx_SphereInFrustum_1_00153FA0(&V);
         }
         if (res < 0) return;
     }
     i = 0;
-    if (i < o->x14) {
+    if (i < o->meshCount) {
         do {
             if (i == 1) {
                 a.a6 = 1;
@@ -121,13 +105,13 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
             }
             r = res;
             k = i;
-            p = base + ents[k].x0;
-            q = base + ents[k].x4;
+            p = base + ents[k].geom;
+            q = base + ents[k].material;
             ji = (s8 *)k2 + (k + 1) * 0x140;
             hdr = *(u16 *)p;
             h = (Hd *)p;
-            if (((J *)(ji + 0xC0))->f3) continue;
-            if (((J *)(ji + 0xC0))->f5) continue;
+            if (((MdlBone *)(ji + 0xC0))->f3) continue;
+            if (((MdlBone *)(ji + 0xC0))->f5) continue;
             p += 0x10;
             if (h->xF & 1) {
                 if (r == 2) {
@@ -136,8 +120,8 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
                     } else {
                         sceVu0CopyVector(&W, &h->v10);
                         W.w = 1.0f;
-                        sceVu0ApplyMatrix(&W, &((J *)(ji + 0xC0))->m, &W);
-                        W.w = h->v10.w * (&k2->j[k] + 1)->s;
+                        sceVu0ApplyMatrix(&W, &((MdlBone *)(ji + 0xC0))->m, &W);
+                        W.w = h->v10.w * (&k2->bones[k] + 1)->scale;
                         r = Gfx_SphereInFrustum_1_00153FA0(&W);
                     }
                     if (r < 0) continue;
@@ -156,6 +140,6 @@ void Mdl_DrawMeshes_1_0016C7E0(O *o, S1 *s1, K *k2, Arg a) {
             } else {
                 Mdl_EmitMeshVu1_1_0016E760(h, p, q, hdr, &jt[k] + 1, r, sz, hb, o, s1, fl);
             }
-        } while (++i < o->x14);
+        } while (++i < o->meshCount);
     }
 }

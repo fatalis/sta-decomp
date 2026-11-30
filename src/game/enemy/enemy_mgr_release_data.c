@@ -1,21 +1,7 @@
 #include "common.h"
+#include "game/enemy.h"
 #include "actor.h"
 
-typedef struct {
-    s32 key;
-    s32 state;
-    u8 pad08[0x10];
-    s32 dataHandle;
-    u8 pad1C[4];
-    s32 unk20;
-    u8 pad24[4];
-} EnemyDataEntry;
-
-enum { ENEMY_DATA_CAPACITY = 11 };
-
-typedef struct {
-    EnemyDataEntry entries[ENEMY_DATA_CAPACITY];
-} EnemyDataTable;
 
 
 extern volatile EnemyDataTable gEnemyDataTbl_004A43B0;
@@ -38,7 +24,7 @@ void EnemyMgr_ReleaseData_0_001A51E0(Actor **handle) {
         }
     }
     if (i != ENEMY_DATA_CAPACITY) {
-        data->xCi = gEnemyDataTbl_004A43B0.entries[i].dataHandle;
+        data->dataHandle = gEnemyDataTbl_004A43B0.entries[i].dataHandle;
         data->h1 = 1;
         data->dataSlot = i + 1;
         return;
@@ -49,9 +35,9 @@ void EnemyMgr_ReleaseData_0_001A51E0(Actor **handle) {
         }
     }
     *slotWord(&gEnemyDataTbl_004A43B0.entries[0].key, i) = key;
-    *slotWord(&gEnemyDataTbl_004A43B0.entries[0].state, i) = 0;
-    *slotWord(&gEnemyDataTbl_004A43B0.entries[0].unk20, i) = 0;
-    data->xCi = 0;
+    *slotWord(&gEnemyDataTbl_004A43B0.entries[0].loaded, i) = 0;
+    *slotWord(&gEnemyDataTbl_004A43B0.entries[0].transferPending, i) = 0;
+    data->dataHandle = 0;
     data->h1 = 1;
     data->dataSlot = i + 1;
 }

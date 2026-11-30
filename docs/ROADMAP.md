@@ -37,9 +37,9 @@ is left in `src/game` (data/ aside):
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 2,324 |
-| type names with an address | 896 |
-| pad members | 2,102 |
+| local typedef struct/union | 2,253 |
+| type names with an address | 872 |
+| pad members | 2,000 |
 | `*(T *)(p + N)` | 783 |
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,849 |

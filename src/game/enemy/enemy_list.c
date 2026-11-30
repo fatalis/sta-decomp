@@ -7,6 +7,8 @@
 #include "game/enemy.h"
 #include "game/gfx.h"
 #include "game/model.h"
+#include "game/map_object_records.h"
+#include "game/mdl.h"
 typedef struct { s32 v; s32 pad[9]; } E;
 typedef f32 Mtx_Enemy_GetAttachMatrix_0_001A5AA0[4][4];
 typedef struct { u8 pad[0x30]; } Elem;
@@ -268,8 +270,8 @@ extern s32 gEnemyListBss_004A4878[];
 extern Actor **gEnemyListBss_004A4570[];
 extern Mtx_Enemy_GetAttachMatrix_0_001A5AA0 gMatrixFromData_001F2170;
 extern Flags8 D_00222A50[];
-extern ActorArea **gMapSbss_00201E80[2];
-extern ActorArea **gPlayerSbss_002022BC;
+extern MapObjArea **gMapSbss_00201E80[2];
+extern MapObjArea **gPlayerSbss_002022BC;
 extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
 extern const f32 gEnemyListRodata_001FD910[];
@@ -335,7 +337,7 @@ void Mdl_SetLayerSimple_0_0016B480(Col, u8);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, s32, u16 *, s8 *, s32, s32);
 void Light_CopyColor_0_0015B6B0(Vec *, Vec *);
 void Fog_SetReg_0_0015B1C0(Vec *, Vec *);
-void Mdl_DrawMeshesC_1_0016D380(u16 *, H2 *, s8 *, s32, Col, u8);
+void Mdl_DrawMeshesC_1_0016D380(u16 *, MdlInst *, s8 *, s32, Col, u8);
 void Seg_Init_1_001502A0(M_Enemy_Draw_1_001A5DE0 *, ActorPartDef *, Vec *, f32);
 void Sfx_SetColor_0_00167670(s32, M_Enemy_Draw_1_001A5DE0 *);
 void Sfx_SetTransform_1_001677C0(s32, s8 *);
@@ -348,7 +350,7 @@ f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *);
 void Mtx_LerpRows_0_0015CC80(s8 *, Vec *, f32);
 void Mtx_ScaleRotation_0_0015CC40(s8 *, f32);
 u32 Player_CopyLightPos_0_001C9C00(s32);
-void Mdl_DrawWithOverlay_0_0016C350(u16 *, H2 *, s8 *, Vec *);
+void Mdl_DrawWithOverlay_0_0016C350(u16 *, MdlInst *, s8 *, Vec *);
 void ScreenFx_Begin_0_001329D0(s32, s32, s32);
 s32 Enemy_CanAct_0_0013E2B0(Actor *);
 void ScreenFx_Draw_0_00132930(V *);
@@ -860,8 +862,8 @@ void Enemies_DrawAll_1_001A6770(void) {
                 Enemy_SetVisible_1_001A7030(p, 0, 0);
                 setb6(p, 0);
                 if (!p->flags5A1.f.b5) {
-                    ActorArea **rr = p->area;
-                    ActorArea *r;
+                    MapObjArea **rr = p->area;
+                    MapObjArea *r;
                     if (rr == NULL || (r = *rr) == NULL || !r->x1D8.b3) {
                         u8 f = p->x5A0.b;
                         if ((f & 1) && ((u64)((s64)f << 0x3D) >> 0x3F) && Enemy_CanAct_0_0013E2B0(p) != 0) {

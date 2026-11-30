@@ -5,36 +5,13 @@
 #define ACTOR_H
 
 #include "common.h"
+#include "game/mdl.h"
+#include "game/map_object_records.h"
 
 struct ActorBody;
 struct ActorPart;
 struct ActorDef;
 struct Obj3D;
-
-/* A model instance (Mdl_CreateInstance_0_00174230); actors hold its handle. */
-typedef struct {
-    u16 x0, x2, x4;
-    u16 boneCount;          /* 0x06 */
-    union { struct { u16 motion; u16 xA; }; u32 x8; };
-    f32 xC, x10, x14, x18, x1C, x20;
-    union { Flags8 x24; struct { u8 x24lo:6; u8 x24hi:2; }; };
-    u8 x25[0xB];
-    Vec x30;
-    union { u8 data[1]; s8 datas[1]; };     /* 0x40 bones, 0x140 each */
-} MdlInst;
-
-/* The map area an actor spawned in, as far as actors read it. */
-typedef struct {
-    u8 x0[0x8C];
-    s16 x8C, x8E;
-    u8 x90[0xC4];
-    s32 *x154;
-    s8 *x158;
-    u8 x15C[0x2C];
-    s8 *x188;
-    u8 x18C[0x4C];
-    Bits8 x1D8;
-} ActorArea;
 
 /* The player's stats in the save data. */
 typedef struct {
@@ -293,7 +270,7 @@ typedef struct Actor {
     s32 x49C;
     s32 x4A0;
     union { s32 x4A4; s32 *scripti; void **script; };  /* handle of its ScriptMgr */
-    union { s32 unk4A8; ActorArea **area; };
+    union { s32 unk4A8; MapObjArea **area; };
     u16 unk4AC;
     s16 x4AE;
     union { s8 *unk4B0; ActorDef *def; };

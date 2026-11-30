@@ -2,26 +2,12 @@
 #include "common.h"
 #include "game/model.h"
 #include "game/data.h"
-typedef struct { u8 a:3; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } Bits;
-typedef struct {
-    u8 pad0[0x10];
-    s32 x10;
-    u16 x14, x16, x18, x1A, x1C, x1E;
-    u16 x20, x22;
-    u8 pad24[8];
-    s32 x2C;
-    u8 pad30[0xC];
-    union { s32 w; Bits f; } x3C;
-} Obj_Mdl_LoadChunk_0_00170000;
-typedef struct { Obj_Mdl_LoadChunk_0_00170000 *obj; } Blk;
+#include "game/mdl.h"
+typedef struct { MdlRes *obj; } Blk;
 typedef struct { u16 x0, x2, x4, x6, x8; u8 xA, xB; u8 xC_0:3; u8 xC_3:3; u8 xC_6:2; u8 xD_0:2; u8 xD_2:1; u8 xD_3:5; u8 xE; } Info;
 typedef struct { u8 pad[0xC]; s32 size; } Sub;
 typedef struct { s32 magic; u8 pad4[0xC]; Sub sub; } Hdr_Mdl_LoadChunk_0_00170000;
 typedef struct { u8 pad[0x38]; void *x38; void *x3C; } El;
-typedef struct {
-    u8 pad[0x10]; s8 **x10; u8 pad14[6]; u16 x1A; u8 pad1C[6]; s16 x22; s32 x24;
-    u8 pad28[4]; void *x2C; u8 pad30[0xC]; Flags8 x3C;
-} H_Mdl_Free_0_00170250;
 typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_Mdl_Relocate_1_00170380;
 typedef struct Ch {
     s32 x0;
@@ -32,69 +18,16 @@ typedef struct Ch {
     u16 xE;
     H_Mdl_Relocate_1_00170380 h;
 } Ch;
-typedef struct {
-    Vec v;
-    s32 *x10;
-    u16 x14, x16, x18, x1A, x1C, x1E;
-    u16 x20, x22;
-    s32 x24;
-    s32 x28;
-    s32 x2C;
-    u8 pad30[0xC];
-    union { s32 w; Bits f; } x3C;
-} Obj_Mdl_Relocate_1_00170380;
-typedef struct { s32 x0, x4, x8, xC; } E16;
 typedef struct { s32 x0; u16 x4; u16 x6; } E8;
 typedef struct { s32 x0, x4, x8, xC; s32 x10[8]; s32 x30[8]; } E50;
 typedef struct { u16 p0, p2; u16 x4; u16 p6; } E_Mdl_ReleaseTexAnims_0_00170E90;
-typedef struct { u8 pad[0x10]; s32 x10; u16 n14, n16, n18, p1A, n1C, n1E, n20; u8 pad2[0x1E]; u8 data[1]; } O;
 typedef struct { s32 a; u16 w; u16 h; } Ent;
 typedef struct { u8 pad[0x10]; s32 *base; u16 n14; u16 n16; u16 n18; u16 n1A; u16 n1C; u16 n1E; u16 count; u8 pad2[0x1A]; u8 flags; u8 p3[3]; } Hdr_Mdl_RegisterTexAnims_0_00170F40;
-typedef struct { u8 b[16]; } B16;typedef struct {
-    s32 p0;
-    u8 x4;
-    u8 p5;
-    u16 n;
-    u16 x8;
-    u16 xA;
-    f32 xC;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    f32 x1C;
-    f32 x20;
-    u8 p24;
-    u8 b0:2;
-    u8 st:3;
-    u8 b5:3;
-    u8 pad[0x1A];
-    s8 data[1];
-} Obj_Mdl_SetBoneRotation_0_001710D0;
-typedef union {
+typedef struct { u8 b[16]; } B16;typedef union {
     u64 w;
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } f;
 } F;
-typedef struct {
-    Mtx m;
-    Mtx x40;
-    Mtx x80;
-    u8 padC0[0x131 - 0xC0];
-    u8 x131;
-    u8 pad132[2];
-    f32 x134;
-    F x138;
-} E_Mdl_UpdateBoneMatrices_0_00171270;
-typedef struct {
-    u8 pad[6];
-    u16 x6;
-    u8 pad8[0x24 - 8];
-    u8 x24a:6;
-    u8 x24b:2;
-    u8 pad25[0x30 - 0x25];
-    Vec x30;
-    u8 x40[1];
-} H_Mdl_UpdateBoneMatrices_0_00171270;
-extern E16 * volatile gModelLoadBss_0042D89C[];
+extern MdlMesh * volatile gModelLoadBss_0042D89C[];
 extern E8 * volatile gModelLoadBss_0042D8A0[];
 extern s32 * volatile gModelLoadBss_0042D8A4[];
 extern E50 * volatile gModelLoadBss_0042D8A8[];
@@ -110,27 +43,27 @@ extern volatile s32 gModelLoadBss_0042D898[];
 extern volatile s32 gModelLoadBss_0042D8B4[];
 extern volatile s32 gModelLoadBss_0042D8B8[];
 Blk* Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr);
-void Mdl_Free_0_00170250(s32 *a0, H_Mdl_Free_0_00170250 **a1);
-s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o);
-void Mdl_ReleaseTexAnims_0_00170E90(O **arg0);
+void Mdl_Free_0_00170250(s32 *a0, MdlRes **a1);
+s32 Mdl_Relocate_1_00170380(Ch *c, MdlRes *o);
+void Mdl_ReleaseTexAnims_0_00170E90(MdlRes **arg0);
 void Mdl_RegisterTexAnims_0_00170F40(Hdr_Mdl_RegisterTexAnims_0_00170F40 **arg0);
 void Mdl_GetSectionPtrs_1_00171050(u8 *arg0, u8 *arg1);
-void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16 a1, f32 a, f32 b, f32 c);
-void Mdl_UpdateBoneMatrices_0_00171270(H_Mdl_UpdateBoneMatrices_0_00171270 *h, Mtx *a1, s32 a2);
+void Mdl_SetBoneRotation_0_001710D0(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c);
+void Mdl_UpdateBoneMatrices_0_00171270(MdlInst *h, Mtx *a1, s32 a2);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s32 arg0, s32 arg1);
 Blk* Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(s32 *, Blk *);
-void memset(Obj_Mdl_LoadChunk_0_00170000 *, s32, s32);
+void memset(MdlRes *, s32, s32);
 void Pool_Free_2_00128580(s32, void *);
 void Tex_Release_1_00177570(void *);
-void Pool_FreeChunk_0_001531A0(void *, H_Mdl_Free_0_00170250 **);
+void Pool_FreeChunk_0_001531A0(void *, MdlRes **);
 void sceVu0CopyVector(Vec *, Vec *);
 void TexAnim_Release_0_001758B0(u16, s32);
 void TexAnim_Register_0_001759D0(s32, u32, s32, s32 *);
 void sceVu0CopyMatrix(void *, void *);
 void sceVu0AddVector(void *, void *, void *);
-f32 Mtx_MaxAxisScale_2_00171550(E_Mdl_UpdateBoneMatrices_0_00171270 *);
-void sceVu0MulMatrix(E_Mdl_UpdateBoneMatrices_0_00171270 *, void *, void *);
+f32 Mtx_MaxAxisScale_2_00171550(MdlBone *);
+void sceVu0MulMatrix(MdlBone *, void *, void *);
 
 /* Mdl_LoadChunk_0_00170000 */
 
@@ -149,48 +82,48 @@ Blk *Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr
     b = Pool_Alloc_3_001288C0(*a0, size);
     Pool_ArrayAppend_0_001535B0(a0 + 1, b);
     memset(b->obj, 0, size);
-    b->obj->x10 = a1;
-    b->obj->x14 = info->x0;
-    b->obj->x16 = info->x2;
+    b->obj->basei = a1;
+    b->obj->meshCount = info->x0;
+    b->obj->motionCount = info->x2;
     b->obj->x18 = info->x6;
     b->obj->x1C = info->xA;
     b->obj->x1E = info->xE;
     b->obj->x1A = info->x8;
-    b->obj->x22 = 0;
+    b->obj->refCountu = 0;
     b->obj->x2C = 0;
-    b->obj->x3C.w = 0;
-    b->obj->x3C.f.a = info->xC_3;
-    b->obj->x3C.f.b6 = 0;
+    b->obj->flags = 0;
+    b->obj->kind = info->xC_3;
+    b->obj->b6 = 0;
     if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
-        b->obj->x3C.f.b6 = 1;
+        b->obj->b6 = 1;
     }
-    b->obj->x3C.f.b3 = 0;
-    b->obj->x3C.f.b5 = 1;
+    b->obj->b3 = 0;
+    b->obj->b5 = 1;
     Mdl_Relocate_1_00170380(hdr, b->obj);
     }
     return b;
 }
 
 /* Mdl_Free_0_00170250 */
-void Mdl_Free_0_00170250(s32 *a0, H_Mdl_Free_0_00170250 **a1) {
-    H_Mdl_Free_0_00170250 *h;
+void Mdl_Free_0_00170250(s32 *a0, MdlRes **a1) {
+    MdlRes *h;
     s8 **q;
     El *p;
     s32 i;
     h = *a1;
-    q = h->x10;
-    p = (El *)(*q + h->x24);
-    h->x22--;
-    if ((*a1)->x22 <= 0) {
-        if ((*a1)->x2C && (*a1)->x3C.f.b3) {
-            Pool_Free_2_00128580(*a0, (*a1)->x2C);
+    q = h->bases;
+    p = (El *)(*q + h->materials);
+    h->refCount--;
+    if ((*a1)->refCount <= 0) {
+        if ((*a1)->x2Cp && (*a1)->b3) {
+            Pool_Free_2_00128580(*a0, (*a1)->x2Cp);
         }
         for (i = 0; i < (*a1)->x1A; i++, p++) {
             if (p->x38) Tex_Release_1_00177570(p->x38);
             if (p->x3C) Tex_Release_1_00177570(p->x3C);
         }
         Pool_FreeChunk_0_001531A0(a0 + 1, a1);
-        if (!(*a1)->x3C.f.b5) {
+        if (!(*a1)->b5) {
             Pool_Free_2_00128580(*a0, q);
         }
     }
@@ -199,7 +132,7 @@ void Mdl_Free_0_00170250(s32 *a0, H_Mdl_Free_0_00170250 **a1) {
 /* Mdl_Relocate_1_00170380 */
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
-s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
+s32 Mdl_Relocate_1_00170380(Ch *c, MdlRes *o) {
     u16 *q;
     u32 j;
     Ch *sub;
@@ -216,8 +149,8 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         h = &c->h;
         sub = (Ch *)((u8 *)c + c->off);
         sceVu0CopyVector(&o->v, (Vec *)(DATA(h) + 0x10));
-        gModelLoadBss_0042D8B4[0] = *o->x10;
-        gModelLoadBss_0042D89C[0] = (E16 *)((s32)o + 0x40);
+        gModelLoadBss_0042D8B4[0] = *o->basep;
+        gModelLoadBss_0042D89C[0] = (MdlMesh *)((s32)o + 0x40);
         gModelLoadBss_0042D880[0] = 0;
         gModelLoadBss_0042D884[0] = 0;
         gModelLoadBss_0042D888[0] = 0;
@@ -225,8 +158,8 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         gModelLoadBss_0042D890[0] = 0;
         gModelLoadBss_0042D894[0] = 0;
         gModelLoadBss_0042D898[0] = 0;
-        gModelLoadBss_0042D8A0[0] = (E8 *)(gModelLoadBss_0042D89C[0] + o->x14);
-        gModelLoadBss_0042D8A4[0] = (s32 *)(gModelLoadBss_0042D8A0[0] + o->x16);
+        gModelLoadBss_0042D8A0[0] = (E8 *)(gModelLoadBss_0042D89C[0] + o->meshCount);
+        gModelLoadBss_0042D8A4[0] = (s32 *)(gModelLoadBss_0042D8A0[0] + o->motionCount);
         gModelLoadBss_0042D8A8[0] = (E50 *)(gModelLoadBss_0042D8A4[0] + o->x18);
         gModelLoadBss_0042D8AC[0] = (s32 *)(gModelLoadBss_0042D8A8[0] + o->x1C);
         d = (u8 *)(gModelLoadBss_0042D8AC[0] + o->x1E);
@@ -239,7 +172,7 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         break;
     case 0x4C54414D:
         h = &c->h;
-        o->x24 = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
+        o->materials = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
         break;
     case 0x4C444F4D:
         sub = (Ch *)((u8 *)c + c->off);
@@ -254,14 +187,14 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         h = &c->h;
         d = DATA(h);
         if (gModelLoadBss_0042D8B8[0]) {
-            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->x8 = (s32)d - gModelLoadBss_0042D8B4[0];
+            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->worldMtx = (s32)d - gModelLoadBss_0042D8B4[0];
         }
         break;
     case 0x58524D4C:
         h = &c->h;
         d = DATA(h);
         if (gModelLoadBss_0042D8B8[0]) {
-            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->xC = (s32)d - gModelLoadBss_0042D8B4[0];
+            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->localMtx = (s32)d - gModelLoadBss_0042D8B4[0];
         }
         break;
     case 0x4D4F4547:
@@ -269,8 +202,8 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         h2 = (H_Mdl_Relocate_1_00170380 *)((u8 *)h + h->a);
         d = DATA(h);
         d2 = DATA(h2);
-        (*(E16 **)gModelLoadBss_0042D89C)[gModelLoadBss_0042D880[0]].x0 = (s32)d - gModelLoadBss_0042D8B4[0];
-        (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->x4 = (s32)d2 - gModelLoadBss_0042D8B4[0];
+        (*(MdlMesh **)gModelLoadBss_0042D89C)[gModelLoadBss_0042D880[0]].geom = (s32)d - gModelLoadBss_0042D8B4[0];
+        (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->material = (s32)d2 - gModelLoadBss_0042D8B4[0];
         gModelLoadBss_0042D880[0]++;
         break;
     case 0x4D494E41:
@@ -325,7 +258,7 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
         gModelLoadBss_0042D898[0]++;
         break;
     case 0x43494454:
-        o->x3C.f.b4 = 1;
+        o->b4 = 1;
         break;
     case 0x4D544948:
         sub = (Ch *)((u8 *)c + c->off);
@@ -385,17 +318,16 @@ s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o) {
 }
 
 /* Mdl_ReleaseTexAnims_0_00170E90 */
-void Mdl_ReleaseTexAnims_0_00170E90(O **arg0) {
-    O *o; s32 i; E_Mdl_ReleaseTexAnims_0_00170E90 *e; o = *arg0; i = 0; e = (E_Mdl_ReleaseTexAnims_0_00170E90 *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)o + 0x40) + o->n14 * 16) + o->n16 * 8)) + o->n18 * 4)) + o->n1C * 0x50) + o->n1E * 4);
-    for (; i < o->n20; i++) {
-        TexAnim_Release_0_001758B0(e->x4, o->x10);
+void Mdl_ReleaseTexAnims_0_00170E90(MdlRes **arg0) {
+    MdlRes *o; s32 i; E_Mdl_ReleaseTexAnims_0_00170E90 *e; o = *arg0; i = 0; e = (E_Mdl_ReleaseTexAnims_0_00170E90 *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)o + 0x40) + o->meshCount * 16) + o->motionCount * 8)) + o->x18 * 4)) + o->x1C * 0x50) + o->x1E * 4);
+    for (; i < o->x20; i++) {
+        TexAnim_Release_0_001758B0(e->x4, o->basei);
         e++;
     }
 }
 
 /* Mdl_RegisterTexAnims_0_00170F40 */
- typedef struct { u8 b[8]; } B8; typedef struct { u8 b[4]; } B4; typedef struct { u8 b[0x50]; } B50;
-
+   
 void Mdl_RegisterTexAnims_0_00170F40(Hdr_Mdl_RegisterTexAnims_0_00170F40 **arg0) {
     Hdr_Mdl_RegisterTexAnims_0_00170F40 *h;
     s32 base;
@@ -427,7 +359,7 @@ void Mdl_GetSectionPtrs_1_00171050(u8 *arg0, u8 *arg1) {
 
 /* Mdl_SetBoneRotation_0_001710D0 */
 
-void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16 a1, f32 a, f32 b, f32 c) {
+void Mdl_SetBoneRotation_0_001710D0(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c) {
     f32 v;
     s8 *r;
     s8 *p;
@@ -437,12 +369,12 @@ void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16
 
     v = -1.0f * (obj->x1C + b);
     if (v < 0.0f) {
-        p = obj->data;
-        Mdl_Animate_2_00171BB0(p + gSfxAllSbss_00201F2C * (obj->n * 0x140 + 0x200), obj, obj->x4, obj->n, obj->x8, obj->xC);
-        stride = obj->n * 0x140 + 0x200;
+        p = obj->datas;
+        Mdl_Animate_2_00171BB0(p + gSfxAllSbss_00201F2C * (obj->boneCount * 0x140 + 0x200), obj, obj->x4b, obj->boneCount, obj->motion, obj->frame);
+        stride = obj->boneCount * 0x140 + 0x200;
         q = p + stride;
         r = p + gSfxAllSbss_00201F2C * stride;
-        for (i = 0; i < obj->n + 1; i++) {
+        for (i = 0; i < obj->boneCount + 1; i++) {
             sceVu0CopyMatrix(p + 0x180, r + 0x140);
             sceVu0CopyMatrix(q + 0x180, r + 0x140);
             r += 0x140;
@@ -450,14 +382,14 @@ void Mdl_SetBoneRotation_0_001710D0(Obj_Mdl_SetBoneRotation_0_001710D0 *obj, s16
             q += 0x140;
         }
     }
-    obj->xC = v;
-    obj->x10 = v;
-    obj->x20 = obj->xC;
-    *(s32 *)&obj->x8 = a1;
+    obj->frame = v;
+    obj->prevFrame = v;
+    obj->x20 = obj->frame;
+    *(s32 *)&obj->motion = a1;
     obj->x14 = a;
     obj->x18 = b;
     obj->x1C = c;
-    obj->st = 0;
+    obj->k2 = 0;
 }
 
 /* Mdl_Nop_2_00171260 */
@@ -467,45 +399,45 @@ void Mdl_Nop_2_00171260(void) {
 
 /* Mdl_UpdateBoneMatrices_0_00171270 */
 
-void Mdl_UpdateBoneMatrices_0_00171270(H_Mdl_UpdateBoneMatrices_0_00171270 *h, Mtx *a1, s32 a2) {
-    E_Mdl_UpdateBoneMatrices_0_00171270 *b;
+void Mdl_UpdateBoneMatrices_0_00171270(MdlInst *h, Mtx *a1, s32 a2) {
+    MdlBone *b;
     s32 i;
-    E_Mdl_UpdateBoneMatrices_0_00171270 *e;
+    MdlBone *e;
     s32 k;
     F f;
     F par;
 
     if (h == 0) return;
-    b = (E_Mdl_UpdateBoneMatrices_0_00171270 *)((s32)((s32)h + 0x40 + a2 * (h->x6 * 0x140 + 0x200)) + 0xC0);
-    k = (u8)h->x24b;
-    if (k) h->x24b = k + 0xFF;
+    b = (MdlBone *)((s32)((s32)h + 0x40 + a2 * (h->boneCount * 0x140 + 0x200)) + 0xC0);
+    k = (u8)h->x24hi;
+    if (k) h->x24hi = k + 0xFF;
     sceVu0CopyMatrix(b, a1);
     sceVu0AddVector(&b->m.m[3], &b->m.m[3], &h->x30);
-    b->x134 = Mtx_MaxAxisScale_2_00171550(b);
-    f.w = b->x138.w;
+    b->scale = Mtx_MaxAxisScale_2_00171550(b);
+    f.w = b->x138;
     f.f.b5 = 0;
     f.f.b2 = 0;
     if (f.f.b4) f.f.b5 = 1;
     if (f.f.b1) f.f.b2 = 1;
-    b->x138.w = f.w;
-    for (i = 1; i < h->x6 + 1; i++) {
+    b->x138 = f.w;
+    for (i = 1; i < h->boneCount + 1; i++) {
         e = &b[i];
-        f.w = e->x138.w;
-        par.w = b[e->x131].x138.w;
+        f.w = e->x138;
+        par.w = b[e->parent].x138;
         f.f.b5 = 0;
         f.f.b2 = 0;
         if (f.f.b4) f.f.b5 = 1;
         if (f.f.b1) f.f.b2 = 1;
         if (!f.f.b6) {
-            sceVu0MulMatrix(e, &b[e->x131], &e->x80);
+            sceVu0MulMatrix(e, &b[e->parent], &e->base);
             if (par.f.b5) f.f.b5 = 1;
             if (par.f.b2) f.f.b2 = 1;
-            e->x138.w = f.w;
+            e->x138 = f.w;
         } else {
-            sceVu0MulMatrix(e, &e->x40, &e->x80);
-            e->x138.w = f.w;
+            sceVu0MulMatrix(e, &e->x40, &e->base);
+            e->x138 = f.w;
         }
-        e->x134 = Mtx_MaxAxisScale_2_00171550(e);
+        e->scale = Mtx_MaxAxisScale_2_00171550(e);
     }
 }
 

@@ -5,57 +5,7 @@
 #include "game/data.h"
 #include "game/item.h"
 #include "game/save.h"
-typedef struct {
-    s8 pad0[0x40];
-    f32 v40[4];
-    f32 v50[4];
-    f32 x60;
-    f32 x64;
-    f32 x68;
-    f32 x6C;
-    s8 pad70[0x10];
-    s32 x80;
-    s8 pad84[0x18];
-    s16 h9C;
-    s8 pad9E[8];
-    s8 xA6;
-    s8 xA7;
-    u8 b0:1;
-    u8 b1:1;
-    u8 b2:1;
-    u8 b3:5;
-    s8 padA9[5];
-    s16 xAE;
-    s8 padB0[4];
-    f32 xB4;
-    s8 padB8[0x18];
-} Obj_ItemObj_SpawnAt_0_001AE620;
 typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_SpawnAt_0_001AE620;
-typedef struct {
-    s8 pad0[0x40];
-    f32 v40[4];
-    f32 v50[4];
-    f32 x60;
-    f32 x64;
-    f32 x68;
-    f32 x6C;
-    s8 pad70[0x10];
-    s32 x80;
-    s8 pad84[0x18];
-    s16 h9C;
-    s8 pad9E[8];
-    s8 xA6;
-    s8 xA7;
-    u8 b0:1;
-    u8 b1:1;
-    u8 b2:1;
-    u8 b3:5;
-    s8 padA9[5];
-    s16 xAE;
-    s8 padB0[4];
-    f32 xB4;
-    s8 padB8[0x18];
-} Obj_ItemObj_Spawn_0_001AE7C0;
 typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_Spawn_0_001AE7C0;
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_ItemObj_Drop_0_001AE900;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Vec_ItemObj_Drop_0_001AE900 a; Vec_ItemObj_Drop_0_001AE900 b; Vec_ItemObj_Drop_0_001AE900 c; } Ent_ItemObj_Drop_0_001AE900;
@@ -196,7 +146,6 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_SpawnFromSource_0_001AF150;
-typedef struct { s32 pad[2]; s32 f8; s32 fC; } G_ItemObj_SpawnFromSource_0_001AF150;
 typedef struct O {
     u8 pad[0x84];
     s8 *m84;
@@ -214,11 +163,11 @@ typedef struct O {
     s32 mBC;
     s32 mC0[2][2];
 } O;
-typedef struct { s16 a[2]; s16 n[2]; O *list[2][16]; } G_ItemObj_Free_1_001AF4A0;
+typedef struct { s16 a[2]; s16 n[2]; Obj3D *list[2][16]; } G_ItemObj_Free_1_001AF4A0;
 typedef union { s16 raw[0x48]; volatile G_ItemObj_Free_1_001AF4A0 g; } U_SpawnLists;
 typedef struct { char b[0x90]; } E;
 typedef struct { s32 a; u32 count; s32 b; s32 c; } Hdr;
-extern Obj_ItemObj_SpawnAt_0_001AE620 *gItemObjectSbss_00202288;
+extern Obj3D *gItemObjectSbss_00202288;
 extern Ent_ItemObj_SpawnAt_0_001AE620 *gItemObjectSbss_002022B0;
 extern f32 gMatrixFromData_001F2170[];
 extern s32 gMapSbss_00201E80;
@@ -238,8 +187,8 @@ extern s32 gItemObjectSbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
 extern s32 gItemObjectBss_004B4B80[];
-Obj_ItemObj_SpawnAt_0_001AE620* ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b);
-Obj_ItemObj_Spawn_0_001AE7C0* ItemObj_Spawn_0_001AE7C0(s16 id);
+Obj3D* ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b);
+Obj3D* ItemObj_Spawn_0_001AE7C0(s16 id);
 Node* ItemObj_Drop_0_001AE900(s32 *owner, s16 id, Vec_ItemObj_Drop_0_001AE900 *a, Vec_ItemObj_Drop_0_001AE900 *b, s32 ground, s32 rel);
 Obj_ItemObj_Drop_0_001AE900* ItemObj_SpawnThrown_0_001AEC00(s32 arg0, s16 id, Vec_ItemObj_Drop_0_001AE900 *a, Vec_ItemObj_Drop_0_001AE900 *b, Vec_ItemObj_Drop_0_001AE900 *d);
 Obj_ItemObj_SpawnFromMap_0_001AEE80* ItemObj_SpawnFromMap_0_001AEE80(s32 *arg0, s16 id, Vec_ItemObj_SpawnFromMap_0_001AEE80 *a, Vec_ItemObj_SpawnFromMap_0_001AEE80 *b, s16 arg4);
@@ -274,35 +223,35 @@ s32 Arc_LoadFile_2_00159DD0(s32, void *, void*, void *);
 /* ItemObj_SpawnAt_0_001AE620_ */
 /* ItemObj_SpawnAt_0_001AE620 */
 
-Obj_ItemObj_SpawnAt_0_001AE620 *ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b) {
-    Obj_ItemObj_SpawnAt_0_001AE620 *s = 0;
+Obj3D *ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *b) {
+    Obj3D *s = 0;
     Ent_ItemObj_SpawnAt_0_001AE620 *t = gItemObjectSbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (((Obj_ItemObj_SpawnAt_0_001AE620 *)gItemObjectSpawnBss_004AC630)[i].h9C == -1) {
-            s = &((Obj_ItemObj_SpawnAt_0_001AE620 *)gItemObjectSpawnBss_004AC630)[i];
+        if (((Obj3D *)gItemObjectSpawnBss_004AC630)[i].x9C == -1) {
+            s = &((Obj3D *)gItemObjectSpawnBss_004AC630)[i];
             break;
         }
     }
     if (s == 0) {
         return 0;
     }
-    s->h9C = id;
+    s->x9C = id;
     s->xAE = -1;
     s->xA6 = 0x19;
     s->xA7 = -1;
-    s->b0 = 0;
-    s->b1 = 0;
-    s->b2 = 1;
+    s->xA8.f.b0 = 0;
+    s->xA8.f.b1 = 0;
+    s->xA8.f.b2 = 1;
     s->x80 = t[id].x10;
     s->xB4 = 1.0f;
-    sceVu0CopyVector(s->v40, a);
-    sceVu0CopyVector(s->v50, b);
-    s->x68 = 1.0f;
-    s->x64 = 1.0f;
-    s->x60 = 1.0f;
-    s->x6C = 0.0f;
+    sceVu0CopyVector(&s->x40, a);
+    sceVu0CopyVector(&s->x50, b);
+    s->x60.z = 1.0f;
+    s->x60.y = 1.0f;
+    s->x60.x = 1.0f;
+    s->x60.w = 0.0f;
     Mtx_Compose_2_00173FD0(s, a, b, t[id].x80);
     if (gItemObjectSbss_00202288 == 0) {
         gItemObjectSbss_00202288 = s;
@@ -312,27 +261,27 @@ Obj_ItemObj_SpawnAt_0_001AE620 *ItemObj_SpawnAt_0_001AE620(s16 id, f32 *a, f32 *
 
 /* ItemObj_Spawn_0_001AE7C0 */
 
-Obj_ItemObj_Spawn_0_001AE7C0 *ItemObj_Spawn_0_001AE7C0(s16 id) {
-    Obj_ItemObj_Spawn_0_001AE7C0 *s = 0;
+Obj3D *ItemObj_Spawn_0_001AE7C0(s16 id) {
+    Obj3D *s = 0;
     Ent_ItemObj_Spawn_0_001AE7C0 *t = gItemObjectSbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (((Obj_ItemObj_Spawn_0_001AE7C0 *)gItemObjectSpawnBss_004AC630)[i].h9C == -1) {
-            s = &((Obj_ItemObj_Spawn_0_001AE7C0 *)gItemObjectSpawnBss_004AC630)[i];
+        if (((Obj3D *)gItemObjectSpawnBss_004AC630)[i].x9C == -1) {
+            s = &((Obj3D *)gItemObjectSpawnBss_004AC630)[i];
             break;
         }
     }
     if (s == 0) {
         return 0;
     }
-    s->h9C = id;
+    s->x9C = id;
     s->xAE = -1;
     s->xA6 = -1;
     s->xA7 = -1;
-    s->b0 = 0;
-    s->b1 = 0;
-    s->b2 = 1;
+    s->xA8.f.b0 = 0;
+    s->xA8.f.b1 = 0;
+    s->xA8.f.b2 = 1;
     s->x80 = t[id].x10;
     s->xB4 = 1.0f;
     sceVu0CopyMatrix(s, gMatrixFromData_001F2170);

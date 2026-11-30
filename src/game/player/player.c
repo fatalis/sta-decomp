@@ -17,6 +17,7 @@
 #include "game/map.h"
 #include "game/map_object.h"
 #include "game/script.h"
+#include "game/mdl.h"
 typedef union { u32 w; Flags8 f; } Col_Player_DrawWeapon_0_001BCFF0;
 typedef struct { Vec p; Vec r; u8 pad[0x40]; Col_Player_DrawWeapon_0_001BCFF0 c; } P_Player_DrawWeapon_0_001BCFF0;
 typedef struct { u8 pad[0x160]; Flags8 f; u8 pad2[3]; s32 h; u8 pad3[8]; } E_Player_DrawWeapon_0_001BCFF0_;
@@ -567,7 +568,7 @@ void *Mdl_GetFrameData_0_001715B0(void *);
 void Mdl_SetLayerTex_0_0016B2D0(H_Player_DrawWeapon_0_001BCFF0 *, Col_Player_DrawWeapon_0_001BCFF0, s32, s32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, s32, s32, s8 *, s32, s32);
-void Mdl_DrawMeshesC_1_0016D380(s32, H2 *, s8 *, s32, Col_Player_DrawWeapon_0_001BCFF0, s32);
+void Mdl_DrawMeshesC_1_0016D380(s32, MdlInst *, s8 *, s32, Col_Player_DrawWeapon_0_001BCFF0, s32);
 void Seg_Init_1_001502A0(void *, void *, void *, f32);
 void Sfx_SetColor_0_00167670(s32, M_Player_DrawWeapon_0_001BCFF0 *);
 void Sfx_SetTransform_1_001677C0(s32, void *);

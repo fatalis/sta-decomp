@@ -2,6 +2,7 @@
 #define GAME_MAP_OBJECT_RECORDS_H
 
 #include "common.h"
+#include "game/mdl.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -26,27 +27,9 @@ typedef struct {
 } MapObjNode;
 
 typedef struct {
-    u8 pad0[0x16];
-    u16 motionCount;
-} MapObjMotionData;
-
-typedef struct {
-    MapObjMotionData **motion;
-    u8 pad4[4];
-    u16 motionId;
-    u8 padA[2];
-    f32 frame;
-    f32 previousFrame;
-    u8 pad14[0xC];
-    f32 x20;
-    u8 pad24[0xC];
-    Vec position;
-} MapObjModel;
-
-typedef struct {
     Mtx transform;
-    MapObjModel **model;
-    MapObjModel **alternateModel;
+    MdlInst **model;
+    MdlInst **alternateModel;
     u8 pad48[8];
     union {
         u8 b;
@@ -67,20 +50,41 @@ typedef struct {
     u8 padC[4];
 } MapObjAnimationMap;
 
+/* An actor to place. */
+typedef struct {
+    u8 x0[0x1A];
+    u16 target;             /* 0x1A */
+    u8 x1C[6];
+    u16 width, height;      /* 0x22 on screen */
+    u8 x26[7];
+    s8 partModel;           /* 0x2D */
+    u8 x2E[0x26];
+} MapSpawn;
+
 typedef struct {
     s32 id;
     u8 pad4[0xC];
     Vec offset;
     u8 pad20[0x4E];
     u16 entryCount;
-    u8 pad70[0xC8];
+    u8 pad70[0x1C];
+    s16 x8C, x8E;
+    u8 x90[0xA8];
     MapObjEntry *entries;
-    u8 pad13C[0x34];
+    MapSpawn *spawns;       /* 0x13C Actor.unk4AC indexes it */
+    u8 x140[0x14];
+    s32 *x154;
+    s8 *x158;
+    u8 x15C[0x14];
     MapObjNode *nodes;
     u8 pad174[0xC];
     MapObjState *states;
-    u8 pad184[0x10];
+    u8 pad184[4];
+    s8 *x188;
+    u8 x18C[8];
     MapObjAnimationMap *animations;
+    u8 x198[0x40];
+    Bits8 x1D8;
 } MapObjArea;
 
 #endif

@@ -3,6 +3,7 @@
 #include "actor.h"
 #include "game/core.h"
 #include "game/map.h"
+#include "game/map_object_records.h"
 typedef struct { u8 pad[0x14]; s32 x14; u8 b0:1; u8 b1:1; } G2C4;
 typedef struct { u8 lo:3; u8 f3:3; } BF;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
@@ -38,7 +39,7 @@ s32 gMapBss_004B4BB0[0x4];
 extern f32 D_004B4B98[];
 extern s32 D_004B4B9C[];
 typedef struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } View_Map_StreamGetResult_1_001B0660;
-extern O_MapObj_DropItem_0_001B0880 **gMapSbss_00201E80[2];
+extern MapObjArea **gMapSbss_00201E80[2];
 extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E88;
 extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E8C;
 void Map_StreamUpdate_0_001B0020(void);
@@ -69,7 +70,7 @@ void sceVu0CopyVector(f32 *v0, f32 *v1);
 void Map_FreeArea_1_001B5640(s32);
 void Task_Register_0_0014DB10(void (*)());
 void memset(s32 *, s32, s32);
-void ItemObj_DropToGround_0_001AE0E0(O_MapObj_DropItem_0_001B0880 **, s32, O_MapObj_DropItem_0_001B0880 *);
+void ItemObj_DropToGround_0_001AE0E0(MapObjArea **, s32, MapObjArea *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
 void ItemObj_Drop_0_001AE900(O_MapObj_SpawnItem_0_001B0990 *, s16, s32, s32, s32, s32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);

@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/mdl.h"
 typedef struct {
     u16 f0;
     u16 f2;
@@ -38,10 +39,10 @@ typedef struct {
     s32 f0;
     u8 f4[1];
 } Pool;
-Obj **Pool_Alloc_3_001288C0(s32, s32);
-void Pool_ArrayAppend_0_001535B0(void *, Obj **);
-void memset(Obj *, s32, s32);
-void Mdl_Relocate_1_00170380(Res *, Obj *);
+MdlRes **Pool_Alloc_3_001288C0(s32, s32);
+void Pool_ArrayAppend_0_001535B0(void *, MdlRes **);
+void memset(MdlRes *, s32, s32);
+void Mdl_Relocate_1_00170380(Res *, MdlRes *);
 
 Obj **Tex_LoadArchive_0_0016F950(Pool *p, Res **r) {
     s32 size;

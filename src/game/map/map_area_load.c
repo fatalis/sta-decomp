@@ -2,18 +2,18 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/map.h"
+#include "game/mdl.h"
+/* A MdlFrame in steps of a bone, from its start (not from its bones). */
+typedef struct { u8 pad[0x140]; } FrameStep;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; s16 x1A; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E_Map_OnAreaLoaded_0_001B6800;
 typedef struct { f32 x, y, z, w; f32 x10[3]; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E2;
-typedef struct { u8 pad[0x24]; Flags8 f24; } M24;
-typedef struct { M24 **obj; Flags8 f; u8 pad[3]; } P8;
+typedef struct { MdlInst **obj; Flags8 f; u8 pad[3]; } P8;
 typedef struct { u8 pad[0x3C]; u8 x3C; } O4;
-typedef struct { u8 pad[0x10]; s32 *x10; } M;
 typedef struct { Vec v[8]; } V8;
 typedef struct { u8 pad[0xA0]; } A0;
-typedef struct { u8 pad[0x140]; } B;
 typedef struct {
     s32 pad0;
-    M **p4;
+    MdlRes **p4;
     s32 *x8;
     s32 *xC;
     Vec x10;
@@ -64,13 +64,13 @@ void Sfx_LoadStam_1_00169D70(s32 *, void *, s32);
 void *Pool_Alloc_3_001288C0(s32, s32);
 void memset(void *, s32, s32);
 void Map_ResetArea_1_001B4F20(S *);
-M24** Mdl_CreateInstance_0_00174230(s32, M **, s32, s32);
+MdlInst** Mdl_CreateInstance_0_00174230(s32, MdlRes **, s32, s32);
 void sceVu0CopyVector(void *, void *);
 void sceVu0AddVector(void *, void *, void *);
-u8* Mdl_GetFrameData_0_001715B0(M24 **);
+u8* Mdl_GetFrameData_0_001715B0(MdlInst **);
 void sceVu0CopyMatrix(void *, void *);
 void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
-void Mdl_UpdateBoneMatricesCur_0_00171540(M24 *, Mtx *);
+void Mdl_UpdateBoneMatricesCur_0_00171540(MdlInst *, Mtx *);
 void Map_InitObjects_0_001B6130(S *);
 void MapObj_Create_0_001BB8A0(s32, S *, s32);
 void Map_SpawnItems_0_001B5FB0(S *, s32);
@@ -113,8 +113,8 @@ void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1) {
     s32 *o;
     E2 *f;
 
-    r = Map_FindChunk_0_001B6190(a, *(*a->p4)->x10, *(*a->p4)->x10);
-    Sfx_LoadStam_1_00169D70((*a->p4)->x10, a->xB4, 0x20);
+    r = Map_FindChunk_0_001B6190(a, *(*a->p4)->basep, *(*a->p4)->basep);
+    Sfx_LoadStam_1_00169D70((*a->p4)->basep, a->xB4, 0x20);
     sz = ((a->n6C + a->n70 + a->n72) * 8 + 15) & ~15; sz = (sz + a->n6E * 0x80 + 15) & ~15;
     sz += a->n74 * 0xA0;
     sz += a->n80 * 0x10 + (a->n76 * 4 + a->n78 * 8);
@@ -124,7 +124,7 @@ void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1) {
     saved = gSfxAllSbss_00201F2C;
     a->x178[0].obj = Mdl_CreateInstance_0_00174230(gMapAreaLoadSbss_002022D0, a->p4, -1, a->n6C);
     sceVu0CopyVector((u8 *)*a->x178[0].obj + 0x30, &a->x10);
-    (*a->x178[0].obj)->f24.f.b2 = 0;
+    (*a->x178[0].obj)->x24.f.b2 = 0;
     j = 0;
     do {
         gSfxAllSbss_00201F2C = j;
@@ -144,7 +144,7 @@ void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1) {
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
-            b = (u8 *)&((B *)m)[i + 1];
+            b = (u8 *)&((FrameStep *)m)[i + 1];
             Mtx_Compose_2_00173FD0(b + 0x140, pos, rot, scl);
             e = &a->x134[i];
             for (k = 0; k < 3; k++) {

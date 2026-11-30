@@ -2,9 +2,8 @@
 #include "m2c.h"
 #include "game/save.h"
 #include "actor.h"
-typedef struct { u8 pad[0x1A]; u16 val; u8 pad2[0x54-0x1C]; } Ent;
-typedef struct { u8 pad[0x13C]; Ent *ents; } Tbl;
-typedef struct { Tbl *tbl; } Hdr;
+#include "game/map_object_records.h"
+typedef struct { MapObjArea *tbl; } Hdr;
 typedef struct { u8 b0:2; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:2; } B5B2;
 typedef struct { u8 pad[0xBD]; u8 xBD; u8 pad2[5]; u8 xC3; } Stat;
 typedef struct { u8 pad[0x158]; Stat *st; } Chr;
@@ -92,13 +91,13 @@ void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1) {
     s32 hi;
     u16 idx;
     Hdr *pp;
-    Ent *q;
+    MapSpawn *q;
     flag = ((u64)((s64)*(u8 *)(arg0 + 0x5A1) << 0x3C) >> 0x3F);
     if (flag) lo = *(u16 *)(arg0 + 0x710) % 100;
     else {
         pp = *(Hdr **)(arg0 + 0x4A8); idx = *(u16 *)(arg0 + 0x4AC);
-        q = pp ? &pp->tbl->ents[idx] : NULL;
-        if (q) lo = q->val % 100; else lo = *(u16 *)(arg0 + 0x710) % 100;
+        q = pp ? &pp->tbl->spawns[idx] : NULL;
+        if (q) lo = q->target % 100; else lo = *(u16 *)(arg0 + 0x710) % 100;
     }
     if (flag) hi = *(u16 *)(arg0 + 0x712);
     else { pp = *(Hdr **)(arg0 + 0x4A8); if (pp) hi = *(s32 *)pp->tbl; else hi = 0; }

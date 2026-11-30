@@ -6,9 +6,10 @@
 #include "game/math.h"
 #include "game/player.h"
 #include "game/data.h"
+#include "game/mdl.h"
+#include "game/map_object_records.h"
 typedef union { u128 q; Vec v; } QV;
 typedef union { u64 d; struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } b; } F;
-typedef struct { Mtx m; Mtx x40; Mtx x80; u8 padC0[0x70]; u8 x130; u8 x131; u8 pad132[6]; F f; } Bone;
 typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x1C]; u8 lo:6; u8 c:2; u8 pad25[0xB]; Vec x30; } Hdr;
 typedef struct { u8 pad[0x2A]; u8 x2A; u8 pad2B; u8 t:3; } Res_Actor_UpdateBones_0_001370A0;
 typedef struct { u8 pad[0x180]; u8 x180[0x1C]; s8 *x19C; u8 pad1A0[8]; Hdr *x1A8; } Sub;
@@ -49,7 +50,7 @@ typedef struct {
 } Obj;
 typedef struct {
     u8 pad[0xC0];
-    Obj *xC0;
+    MapObjArea *xC0;
     Hit_Actor_ProcessHitEvents_0_00139F30 *xC4;
     Hit_Actor_ProcessHitEvents_0_00139F30 *xC8;
     Hit_Actor_ProcessHitEvents_0_00139F30 *xCC;
@@ -88,7 +89,7 @@ typedef union { s32 raw[0x14]; QV v; } U_gActorData_001F1C80;
 extern U_gActorData_001F1C80 gActorData_001F1C80;
 extern Mtx gMatrixFromData_001F2170;
 extern f32 D_00222A48[];
-extern Obj **gMapSbss_00201E80[2];
+extern MapObjArea **gMapSbss_00201E80[2];
 extern F7 D_00222A51[];
 extern s16 gScriptData_001F1C50[];
 extern s16 gActorData_001F1C30[];
@@ -123,7 +124,7 @@ Vec* Player_GetBody_1_00145770(void);
 f32 Enemy_Get5CC_1_0013E440(s8 *);
 f32 sqrtf(float);
 void sceVu0CopyMatrix(void *, void *);
-void sceVu0MulMatrix(Bone *, void *, Mtx *);
+void sceVu0MulMatrix(MdlBone *, void *, Mtx *);
 Vec* Enemy_Ptr6E0_1_0013FFB0(Actor *);
 Vec* Enemy_Ptr6F0_1_0013FFA0(Actor *);
 Res_Actor_UpdateBones_0_001370A0* Enemy_GetPartValue_1_0013DCA0(Actor *, u8);
@@ -185,8 +186,8 @@ s32 Enemy_Get5B2b5_1_0013E780(s8 *);
 f32 Vec_YawAngle_2_0013FC10(V *);
 s8* Enemy_GetRotationPtr_1_00140430(s8 *);
 void Enemy_Set608_1_0013E2A0(Actor *, s8);
-Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_FindCollider_0_001B1D00(Obj *, void *);
-Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_GetSection_0_001B1CB0(Obj *, void *, Hit_Actor_ProcessHitEvents_0_00139F30 **);
+Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_FindCollider_0_001B1D00(MapObjArea *, void *);
+Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_GetSection_0_001B1CB0(MapObjArea *, void *, Hit_Actor_ProcessHitEvents_0_00139F30 **);
 s32 Enemy_Get5B2m1_1_0013E8B0(s8 *);
 s32 Actor_CollideCapsulesB_0_00137E60(Actor *, Actor *, CollisionVector);
 s32 Enemy_Get5B1b6_1_0013E910(s8 *);
@@ -258,10 +259,10 @@ void Actor_UpdateBones_0_001370A0(A *a) {
     F f0;
     F pf;
     F f;
-    Bone *bones;
+    MdlBone *bones;
     u8 done;
     u8 i;
-    Bone *b;
+    MdlBone *b;
     u8 *s7;
     u8 c;
     Hdr *h;
@@ -269,23 +270,23 @@ void Actor_UpdateBones_0_001370A0(A *a) {
     done = 0;
     h = a->x518->x1A8;
     s7 = a->x518->x180;
-    bones = (Bone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->h6 * 0x140 + 0x200) + 0xC0);
+    bones = (MdlBone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->h6 * 0x140 + 0x200) + 0xC0);
     c = h->c;
     if (c) h->c--;
     sceVu0CopyMatrix(bones, &gMatrixFromData_001F2170);
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->x30);
     sceVu0CopyVector(Enemy_Ptr6E0_1_0013FFB0(a), &bones->m.m[3]);
     sceVu0CopyVector(Enemy_Ptr6F0_1_0013FFA0(a), &bones->m.m[3]);
-    f0.d = bones->f.d;
+    f0.d = bones->x138;
     f0.b.b5 = 0;
     f0.b.b2 = 0;
     if (f0.b.b4) f0.b.b5 = 1;
     if (f0.b.b1) f0.b.b2 = 1;
-    bones->f.d = f0.d;
+    bones->x138 = f0.d;
     for (i = 1; i < h->h6 + 1; i++) {
         b = &bones[i];
-        f.d = b->f.d;
-        pf.d = bones[b->x131].f.d;
+        f.d = b->x138;
+        pf.d = bones[b->parent].x138;
         f.b.b5 = 0;
         f.b.b2 = 0;
         if (f.b.b4) f.b.b5 = 1;
@@ -293,11 +294,11 @@ void Actor_UpdateBones_0_001370A0(A *a) {
         if (!f.b.b6) {
             u8 k;
             Res_Actor_UpdateBones_0_001370A0 *r;
-            sceVu0MulMatrix(b, &bones[b->x131], &b->x80);
+            sceVu0MulMatrix(b, &bones[b->parent], &b->base);
             if (pf.b.b5) f.b.b5 = 1;
             if (pf.b.b2) f.b.b2 = 1;
-            b->f.d = f.d;
-            k = b->x130;
+            b->x138 = f.d;
+            k = b->index;
             r = Enemy_GetPartValue_1_0013DCA0(a, a->x9A[k]);
             if (r->x2A == k) {
                 if (r->t == 2) {
@@ -313,12 +314,12 @@ void Actor_UpdateBones_0_001370A0(A *a) {
         } else {
             u8 k;
             Res_Actor_UpdateBones_0_001370A0 *r;
-            sceVu0MulMatrix(b, &b->x40, &b->x80);
-            b->f.d = f.d;
-            k = b->x130;
+            sceVu0MulMatrix(b, &b->x40, &b->base);
+            b->x138 = f.d;
+            k = b->index;
             r = Enemy_GetPartValue_1_0013DCA0(a, a->x9A[k]);
             if (r->x2A == k && r->t == 5) {
-                sceVu0CopyVector(Enemy_Ptr6E0_1_0013FFB0(a), &bones[b->x131].m.m[3]);
+                sceVu0CopyVector(Enemy_Ptr6E0_1_0013FFB0(a), &bones[b->parent].m.m[3]);
                 done = 1;
             }
         }

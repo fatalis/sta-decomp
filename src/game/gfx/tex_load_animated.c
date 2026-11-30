@@ -1,23 +1,13 @@
 #include "m2c.h"
-typedef struct { u8 a:3; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } Bits;
-typedef struct {
-    u8 pad0[0x10];
-    s32 x10;
-    u16 x14, x16, x18, x1A, x1C, x1E;
-    u16 x20, x22;
-    u8 pad24[8];
-    s32 x2C;
-    u8 pad30[0xC];
-    union { s32 w; Bits f; } x3C;
-} Obj;
-typedef struct { Obj *obj; } Blk;
+#include "game/mdl.h"
+typedef struct { MdlRes *obj; } Blk;
 typedef struct { u16 x0, x2, x4, x6, x8; u8 xA, xB; u8 xC_0:3; u8 xC_3:3; u8 xC_6:2; u8 xD_0:2; u8 xD_2:1; u8 xD_3:5; u8 xE; } Info;
 typedef struct { u8 pad[0x8]; s32 x8; s32 size; } Sub;
 typedef struct { u32 magic; s32 next; u32 lo:8; u32 off:24; u16 xC; u16 cnt; Sub sub; } Hdr;
 Blk *Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(s32 *, s8 *);
-void memset(Obj *, s32, s32);
-void Mdl_Relocate_1_00170380(Hdr *, Obj *);
+void memset(MdlRes *, s32, s32);
+void Mdl_Relocate_1_00170380(Hdr *, MdlRes *);
 Hdr *Node_FindById_2_0014DCD0(Hdr *, s32);
 extern s8 gTextureFindRodata_001FB900[];
 extern s8 gTextureFindRodata_001FB901[];
@@ -81,23 +71,23 @@ void Tex_LoadAnimated_0_0016FB80(PoolContext pool, Hdr **sourceHandle, Blk ***a2
                         entry = (s8 *)texture;
                         Pool_ArrayAppend_0_001535B0(pool->textures, entry);
                         memset(texture->obj, 0, size);
-                        texture->obj->x10 = sourceAddress;
-                        texture->obj->x14 = info->x0;
-                        texture->obj->x16 = info->x2;
+                        texture->obj->basei = sourceAddress;
+                        texture->obj->meshCount = info->x0;
+                        texture->obj->motionCount = info->x2;
                         texture->obj->x18 = info->x6;
                         texture->obj->x1C = info->xA;
                         texture->obj->x1E = info->xE;
                         texture->obj->x1A = info->x8;
-                        texture->obj->x22 = 0;
+                        texture->obj->refCountu = 0;
                         texture->obj->x2C = 0;
-                        texture->obj->x3C.w = 0;
-                        texture->obj->x3C.f.a = info->xC_3;
-                        texture->obj->x3C.f.b6 = 0;
+                        texture->obj->flags = 0;
+                        texture->obj->kind = info->xC_3;
+                        texture->obj->b6 = 0;
                         if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
-                            texture->obj->x3C.f.b6 = 1;
+                            texture->obj->b6 = 1;
                         }
-                        texture->obj->x3C.f.b3 = 0;
-                        texture->obj->x3C.f.b5 = 1;
+                        texture->obj->b3 = 0;
+                        texture->obj->b5 = 1;
                         Mdl_Relocate_1_00170380(child, texture->obj);
                         **o0 = texture;
                         if (animation != NULL) {

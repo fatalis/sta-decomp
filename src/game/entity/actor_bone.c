@@ -1,17 +1,17 @@
 #include "common.h"
 #include "game/data.h"
 #include "actor.h"
-typedef struct { Mtx m; u8 pad[0x100]; } Bone;
+#include "game/mdl.h"
 typedef struct { f32 a[8]; f32 v[4]; f32 b[4]; } T;
 extern Mtx gMatrixFromData_001F2170;
 s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out);
 void Actor_GetDirNormalized_0_00146570(void *a, f32 *v);
 void Actor_GetDir_1_001465C0(void *a, f32 *v);
 void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m);
-Bone* Actor_GetBone_0_001468F0(Actor *a, u8 idx);
+MdlBone* Actor_GetBone_0_001468F0(Actor *a, u8 idx);
 void sceVu0CopyVector(void *, void *);
 void Mtx_AxisAngle_2_0015EBB0(f32, Mtx *, Vec *);
-void sceVu0MulMatrix(Mtx *, Mtx *, Bone *);
+void sceVu0MulMatrix(Mtx *, Mtx *, MdlBone *);
 void sceVu0Normalize(f32 *v0, f32 *v1);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
@@ -23,9 +23,9 @@ s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out) {
     Mtx m;
     Vec v;
     MdlInst *h;
-    Bone *b;
+    MdlBone *b;
     h = a->body->ctl.inst;
-    b = &((Bone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
+    b = &((MdlBone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
     if (b != 0) {
         sceVu0CopyVector(&v, &b->m.m[3]);
         Mtx_AxisAngle_2_0015EBB0(3.1415927f, &m, &b->m.m[1]);
@@ -73,8 +73,8 @@ void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m) {
 }
 
 /* Actor_GetBone_0_001468F0 */
-Bone *Actor_GetBone_0_001468F0(Actor *a, u8 idx) {
+MdlBone *Actor_GetBone_0_001468F0(Actor *a, u8 idx) {
     MdlInst *h;
     h = a->body->ctl.inst;
-    return &((Bone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
+    return &((MdlBone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
 }
