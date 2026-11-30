@@ -750,4 +750,3 @@ Vector_Scale4_5_001DC870 = 0x001DC870; // type:func
 Vector_Cross_5_001DC888 = 0x001DC888; // type:func
 Vector_ApplyMatrix_3_001DC8A0 = 0x001DC8A0; // type:func
 GsText_EmitGlyph_1_001E3178 = 0x001E3178; // type:func
-Game_EndPad_0_001EDE60 = 0x001EDE60; // type:func

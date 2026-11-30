@@ -1,21 +1,13 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * Map_RaycastSegment_0_00145A80.c (an inline-assembly match in wip/), whose VU0
- * distance is FPU math here. */
-#include "include_asm.h"
+#include "game/vu0.h"
 
-#ifdef NONMATCHING
-#include "common.h"
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { u128 q[4]; } Res;
 typedef struct { u8 pad[0x6E]; u16 n; u8 pad70[0x168]; u8 f1D8; } Obj;
 void sceVu0CopyVector(Vec *, Vec *);
 s32 MapColl_CapsuleCast_1_001B2800(Obj *, Res *, Ray *, u16, u8, u8);
 extern s32 gMapSbss_00201E80;
-f32 sqrtf(f32);
-/* out->x = |b - a| (the retail VU0 sequence: z += x, z += y, sqrt) */
 static inline void vdist(Vec *out, Vec *a, Vec *b) {
-    f32 dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
-    out->x = sqrtf((dz * dz + dx * dx) + dy * dy);
+    VU0_DIST(out, a, b);
 }
 
 s32 Map_RaycastSegment_0_00145A80(Vec *a_, Vec *b, u8 m, s32 n, Res *out_) {
@@ -90,6 +82,3 @@ p = hit; p = (best[1] < best[0]) ? &hit[1] : p;
     }
 return o0 != 0 || ok[1] != 0;
 }
-#else
-INCLUDE_ASM(Map_RaycastSegment_0_00145A80);
-#endif

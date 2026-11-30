@@ -205,7 +205,7 @@ How well that works, measured (2026-11-24):
   holyland's C unchanged** under ee-gcc 2.96 (Mc_StepWrite, Mc_StepCopyFile,
   Mc_StepRead, Mc_StepCheck, Mc_StepGetDir, Mc_Update, ...); the other nine
   differ in a few lines. Also shared: the VU0 distance/transform routines
-  (inline asm in holyland, so they stay asm here), Display_BuildProjection
+  (inline asm in holyland; C with header macros here), Display_BuildProjection
   (Display_BuildProjection_4_00178870, now in C, one operation changed), and fragments of KFIV's
   VU1 microprograms in sta's game data.
 

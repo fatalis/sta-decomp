@@ -57,14 +57,11 @@ WIBO="${ROOT}/tools/cc/wibo"
 INCS="-I${ROOT}/include"
 for d in "${ROOT}"/src/sce/*/; do [ -d "$d" ] && INCS="${INCS} -I${d%/}"; done
 
-# Game code is matched from plain C: inline asm would only re-type the
-# retail instructions, so it is refused.
-case "${SRC}" in
-    src/game/*.c)
-        if grep -nE '\b(__asm__|asm)\b' "${SRC}" >&2; then
-            echo "compile_c.sh: ${SRC}: inline asm is not allowed in game code" >&2
-            exit 1
-        fi ;;
+# Game code is matched from plain C: inline asm would only re-type the retail
+# instructions, so it is refused, except VU0 code (and a few
+# listed exceptions) in a macro defined in a header.
+case "${SRC#"${ROOT}"/}" in
+    src/game/*.c) python3 "${ROOT}/tools/check_inline_asm.py" "${SRC}" >&2 || exit 1 ;;
 esac
 
 mkdir -p "$(dirname "${OUT}")"

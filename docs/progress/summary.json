@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 97.6399,
-    "matched_code": 779268,
-    "matched_code_percent": 97.6399,
+    "fuzzy_match_percent": 98.3386,
+    "matched_code": 784840,
+    "matched_code_percent": 98.3386,
     "matched_data": 2895870,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2176,
-    "matched_functions_percent": 97.8417,
-    "total_code": 798104,
+    "matched_functions": 2218,
+    "matched_functions_percent": 99.7751,
+    "total_code": 798100,
     "total_data": 2895947,
-    "total_functions": 2224,
-    "total_units": 569
+    "total_functions": 2223,
+    "total_units": 557
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 98.0398,
-  "matched_code": 942068,
-  "matched_code_percent": 98.0398,
+  "fuzzy_match_percent": 98.62,
+  "matched_code": 947640,
+  "matched_code_percent": 98.6201,
   "matched_data": 2949008,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3043,
-  "matched_functions_percent": 98.4471,
-  "total_code": 960904,
+  "matched_functions": 3085,
+  "matched_functions_percent": 99.8382,
+  "total_code": 960900,
   "total_data": 2949085,
-  "total_functions": 3091,
-  "total_units": 758
+  "total_functions": 3090,
+  "total_units": 746
  },
  "units": [
   {
@@ -2882,27 +2882,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/map/map_raycast_segment"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 656,
    "code_total": 656,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00145A80"
+   "fuzzy": 100.0,
+   "name": "game/map/map_raycast_segment"
   },
   {
    "category": "game",
@@ -2990,27 +2978,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/entity/vec_distance"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 60,
    "code_total": 60,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00146940"
+   "fuzzy": 100.0,
+   "name": "game/entity/vec_distance"
   },
   {
    "category": "game",
@@ -3686,63 +3662,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/math/vec_dist_sq_xz"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/math/vec_dist_xz"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/math/vec_dist_sq"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/math/vec_dist_b"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 208,
    "code_total": 208,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 4,
    "functions_total": 4,
-   "fuzzy": 0.0,
-   "name": "text_0015DEB0"
+   "fuzzy": 100.0,
+   "name": "game/math/vec_dist_sq_xz"
   },
   {
    "category": "game",
@@ -4238,27 +4166,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/model/mdl_draw_with_overlay"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 1160,
    "code_total": 1160,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0016C350"
+   "fuzzy": 100.0,
+   "name": "game/model/mdl_draw_with_overlay"
   },
   {
    "category": "game",
@@ -4358,27 +4274,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/model/mtx_max_axis_scale"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 92,
    "code_total": 92,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00171550"
+   "fuzzy": 100.0,
+   "name": "game/model/mtx_max_axis_scale"
   },
   {
    "category": "game",
@@ -4562,25 +4466,13 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 44,
+   "code_matched": 172,
+   "code_total": 172,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001787C0"
-  },
-  {
-   "category": "game",
-   "code_matched": 128,
-   "code_total": 128,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 1,
-   "functions_total": 1,
+   "functions_matched": 2,
+   "functions_total": 2,
    "fuzzy": 100.0,
    "name": "game/core/timer_init"
   },
@@ -4610,25 +4502,13 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 960,
+   "code_matched": 980,
+   "code_total": 980,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 3,
-   "fuzzy": 0.0,
-   "name": "text_001789E0"
-  },
-  {
-   "category": "game",
-   "code_matched": 20,
-   "code_total": 20,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 1,
-   "functions_total": 1,
+   "functions_matched": 4,
+   "functions_total": 4,
    "fuzzy": 100.0,
    "name": "game/core/dma"
   },
@@ -7730,15 +7610,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
+   "code_matched": 1432,
    "code_total": 1432,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 28,
    "functions_total": 28,
-   "fuzzy": 0.0,
-   "name": "text_001DC328"
+   "fuzzy": 100.0,
+   "name": "game/ee/vu0"
   },
   {
    "category": "game",
@@ -9038,27 +8918,15 @@
   },
   {
    "category": "game",
-   "code_matched": 18528,
-   "code_total": 18528,
+   "code_matched": 19488,
+   "code_total": 19488,
    "complete": false,
    "data_matched": 3183,
    "data_total": 3183,
-   "functions_matched": 38,
-   "functions_total": 38,
+   "functions_matched": 40,
+   "functions_total": 40,
    "fuzzy": 100.0,
    "name": "game/core/movie"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 960,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 2,
-   "fuzzy": 0.0,
-   "name": "text_001E8C50"
   },
   {
    "category": "game",
@@ -9095,18 +8963,6 @@
    "functions_total": 4,
    "fuzzy": 100.0,
    "name": "game/ui/ending_draw"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 4,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001EDE60"
   },
   {
    "category": "game",

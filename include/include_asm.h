@@ -5,8 +5,8 @@
  * whose first label it is) at this point of the unit's .text, for a
  * translation unit whose other functions are C.
  *
- * Game code is plain C (tools/compile_c.sh refuses inline asm), so this is
- * no asm block: it defines an empty marker function. CodeWarrior gives
+ * Game code has no inline asm but header macros (tools/check_inline_asm.py), so
+ * this is no asm block: it defines an empty marker function. CodeWarrior gives
  * every function a .text section of its own, in source order;
  * tools/include_asm.py (run by compile_c.sh) renames the marker's section
  * .text.iastub (discarded) and the sections after the Nth marker .text.iaN,
