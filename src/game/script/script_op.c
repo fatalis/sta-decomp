@@ -1,7 +1,6 @@
 #include "m2c.h"
 #include "game/script.h"
 typedef struct { s32 type; union { s32 i; f32 f; } v; } Val;
-typedef struct { u8 pad[8]; u32 *pc; } Ctx;
 typedef struct { s32 op; Val args[16]; u8 m[16]; u8 pad[0x1C]; } Cmd;
 typedef struct { s32 a; s32 b; u16 c; u16 d; } Ent;
 typedef struct {
@@ -9,22 +8,22 @@ typedef struct {
     Ent ent[16];
 } Slot;
 typedef struct { s32 h0; u32 count; s32 *base; } Mgr;
-typedef void (*Fn)(Cmd *);
+typedef void (*Fn)(ScriptCmd *);
 extern Fn gScriptOpData_001F2400[];
 extern Fn gScriptOpData_001F1CD0[];
 extern Fn gScriptOpBss_0033F540[];
 extern Fn gMatrixFromData_001F21B0[];
-void Script_OpCompare_1_00165DF0(void *o, Ctx *s);
+void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s);
 s8 Script_Exec_2_00166170(Mgr *o, Slot *s);
 void Script_FetchOperand_2_00165940(void *, void *, void *, void *);
-void Script_OpArith_1_00165A30(Mgr *, Slot *);
+void Script_OpArith_1_00165A30(ScriptMgr *, ScriptSlot *);
 void memset(void *, s32, s32);
 
 /* Script_OpCompare_1_00165DF0 */
-void Script_OpCompare_1_00165DF0(void *o, Ctx *s) {
+void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s) {
     u8 res[32];
-    Val a;
-    Val b;
+    ScrVar a;
+    ScrVar b;
     u16 i;
     u32 w;
     s32 skip;
@@ -35,19 +34,19 @@ void Script_OpCompare_1_00165DF0(void *o, Ctx *s) {
     f32 fa;
     f32 fb;
 
-    w = *s->pc;
-    s->pc++;
+    w = *s->pcp;
+    s->pcp++;
     mode = w & 0xFF;
-    skip = *s->pc;
-    s->pc++;
+    skip = *s->pcp;
+    s->pcp++;
     n = (u8)((w & 0xFF00) >> 8);
     for (i = 0; i < n; i++) {
-        Script_FetchOperand_2_00165940(o, s, s->pc, &a);
-        s->pc += 2;
-        op = *(u8 *)s->pc;
-        s->pc++;
-        Script_FetchOperand_2_00165940(o, s, s->pc, &b);
-        s->pc += 2;
+        Script_FetchOperand_2_00165940(o, s, s->pcp, &a);
+        s->pcp += 2;
+        op = *(u8 *)s->pcp;
+        s->pcp++;
+        Script_FetchOperand_2_00165940(o, s, s->pcp, &b);
+        s->pcp += 2;
         if (a.type == 6 || b.type == 6) {
             fa = a.v.f;
             fb = b.v.f;
@@ -85,7 +84,7 @@ void Script_OpCompare_1_00165DF0(void *o, Ctx *s) {
     }
     }
     if (!r) {
-        s->pc += skip;
+        s->pcp += skip;
     }
 }
 

@@ -292,7 +292,7 @@ typedef struct Actor {
     u8 x49A[2];
     s32 x49C;
     s32 x4A0;
-    s32 x4A4;
+    union { s32 x4A4; s32 *scripti; void **script; };  /* handle of its ScriptMgr */
     union { s32 unk4A8; ActorArea **area; };
     u16 unk4AC;
     s16 x4AE;

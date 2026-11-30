@@ -77,7 +77,7 @@ def flat(t, base=0, prefix="", arrays=False):
             out += flat(f.type, off, prefix if anon else name + ".", arrays)
         elif arrays:
             ct = f.type.get_canonical()
-            if ct.kind == ci.TypeKind.CONSTANTARRAY and ct.element_count <= 8:
+            if ct.kind == ci.TypeKind.CONSTANTARRAY and ct.element_count <= 16:
                 el = ct.element_type
                 for i in range(ct.element_count):
                     o = off + i * el.get_size() * 8
@@ -88,7 +88,7 @@ def flat(t, base=0, prefix="", arrays=False):
 
 
 def is_pad(name):
-    return re.fullmatch(r"_?(p|pad|rest|unused)_?[0-9A-Fa-fx]*_?", name.split(".")[-1]) is not None
+    return re.fullmatch(r"_?(p[0-9A-Fa-fx]+|(pad|rest|unused)_?[0-9A-Fa-fx]*_?)", name.split(".")[-1]) is not None
 
 
 def records(tu, p):
