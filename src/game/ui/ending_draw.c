@@ -15,7 +15,7 @@ typedef struct { s32 x0; u8 pad[0x10]; Flags8 f14; } A;
 void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-extern const s32 gEndingDrawRodata_00201A70[];
+extern const s32 gEndingDrawRodata_00201A70[0x44];
 void Ending_Update_0_001ED9A0(T *a);
 void Ending_HandleEvent_0_001EDCC0(A *a);
 void Ui_DrawElemWrap_1_001829A0(void *, void *);

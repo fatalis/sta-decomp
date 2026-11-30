@@ -34,8 +34,8 @@ typedef struct { s32 id; s32 off; } E_Msg_GetText_2_00195B10;
 typedef struct { char p0[4]; u32 n; char p8[8]; E_Msg_GetText_2_00195B10 e[1]; } T_Msg_GetText_2_00195B10;
 typedef struct { s16 n; s8 v[14]; } E_ItemSort_GetEntry_0_00195B80;
 extern Qword2 gDatabookData_001F2E40;
-extern s32 gDatabookData_001F2E60[];
-extern const s8 gDatabookRodata_001FD268[];
+extern s32 gDatabookData_001F2E60[0x4];
+extern const s8 gDatabookRodata_001FD268[0x8];
 extern Tbl *gDatabookSbss_0020215C;
 extern u32 gSoundSbss_002022B8;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
@@ -43,7 +43,6 @@ extern Pack1952B0 **gDatabookSbss_00202180;
 extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
 void Databook_Draw_0_001952B0(Obj1952B0 *o);
-void Databook_UpdateWrap_0_00195410(s32 arg0);
 s32 Databook_GetTab_0_00195420(s32 i);
 void Databook_Update_0_00195460(Ev *arg0);
 E_DbChar_Find_0_00195770* DbChar_Find_0_00195770(s32 id);
@@ -67,7 +66,6 @@ s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
 s8* File_HashName_3_00159D10(const s8 *);
 void Arc_LoadFile_2_00159DD0(s8 *, s8 *, void *, void *);
-void UiAnim_Get_1_0017F840(s32, s32 *);
 
 /* Databook_Draw_0_001952B0 */
 /* .data */

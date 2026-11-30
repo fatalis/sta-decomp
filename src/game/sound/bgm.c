@@ -32,7 +32,7 @@ extern s32 D_004B9F64[];
 extern s32 D_004B9F84[];
 extern s16 D_004B9FAA[];
 extern s32 gBgmBss_004B9FA4[];
-extern u8 gBgmBss_004B9FC0[];
+extern u8 gBgmBss_004B9FC0[0x40];
 extern s32 gBgmSbss_0020231C;
 void Bgm_DrvGetStatus_0_001D8FA0(void);
 u8 Bgm_GetState_0_001D8FB0(void);

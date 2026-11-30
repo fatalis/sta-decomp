@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
+#include "game/collision.h"
 typedef struct { u8 pad0[0x2D]; u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1; u8 b4 : 1; u8 b5 : 1; u8 b6 : 1; u8 b7 : 1; } E;
 typedef struct { u8 pad[0xC]; f32 d; u8 pad2[0x20]; s32 flag; u8 pad3[0xC]; } Hit;
 void Seg_Init_1_001502A0(void *, s32, s32);
@@ -8,7 +9,7 @@ s32 Enemy_IsBusy_0_0013EE40(void *);
 void Enemy_CopyPosition_2_00140470(void *, void *);
 s32 Coll_CylinderVsSegment_0_0014EC00(void *, void *, f32, f32);
 s32 Actor_IsFlag1Clear_1_0013BA70(s32, void *, u8 *, u8 *);
-void Seg_ClosestPoints_3_00151B20(void *, void *, u8 *);
+void Seg_ClosestPoints_3_00151B20(CollClosestPoints *, CollSegment *, CollSegment *);
 static inline f32 u2f(u32 x) { return x; }
 s32 Proj_FindTarget_0_00146C70(s32 a0, s32 a1, Actor *a2, s32 *a3, f32 *t0) {
     s32 bi, i;

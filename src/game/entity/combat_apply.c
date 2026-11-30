@@ -1,9 +1,11 @@
 #include "m2c.h"
-u16 Enemy_GetSelPartValue_1_0013E410(s8 *);
+#include "actor.h"
+#include "types.h"
+#include "game/enemy.h"
 f32 Enemy_Get6BC_1_0013FCB0(s8 *);
-void Enemy_SelectMotion_0_0013C420(s8 *, u8, s16, s32);
+void Enemy_SelectMotion_0_0013C420(Actor *, u8, s16, s32);
 void Enemy_Set5B1b5_1_0013E920(s8 *, u8);
-void Enemy_Set5B3b7_1_0013E6D0(s8 *, s32);
+void Enemy_Set5B3b7_1_0013E6D0(Actor *, int);
 static inline u8 cls(f32 f) {
     if (!(f <= 0.5f)) return 2;
     if (!(f <= 0.1f)) return 1;

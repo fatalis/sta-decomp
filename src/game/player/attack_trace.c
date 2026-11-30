@@ -3,6 +3,7 @@
 #include "game/fx.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
+#include "game/enemy.h"
 typedef union { u128 q[4]; f32 f[16]; s32 w[16]; } M;
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { Vec p; Vec d; } Seg;
@@ -24,7 +25,6 @@ void Seg_Init_1_001502A0(Ray *, Vec *, Vec *, f32);
 s32 Map_RaycastCapsule_0_00145D10(Vec *, Vec *, u8, s32, M *);
 s32 Map_RaycastNearest_0_00145840(Ray *, u8, s32, M *);
 Actor* ActorList_NextB_0_001A5710(void);
-Actor* ActorList_NextTargetable_0_001A5660(void);
 s32 Actor_CanTarget_0_0013BA90(FxInstance *, Actor *);
 s32 Enemy_IsBusy_0_0013EE40(Actor *);
 void Enemy_CopyPosition_2_00140470(Actor *, Vec *);

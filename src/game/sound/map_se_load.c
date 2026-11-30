@@ -9,11 +9,11 @@ typedef struct { u8 pad[0x14]; s32 x14; u64 b0:1; u64 b1:1; u64 rest:62; } S22C4
 extern s32 gMapSeStreamRodata_001FE8A0[];
 extern S22C4 *D_002022C4;
 extern s32 gLoadBuf_00270F40[];
-extern s32 gMapSeLoadBss_004BC2D0[];
+extern s32 gMapSeLoadBss_004BC2D0[0x4];
 extern s32 gMapSeLoadBss_004BC2D4[];
 extern s32 gMapSeLoadBss_004BC2D8[];
 extern s32 gMapSeLoadBss_004BC2DC[];
-extern s32 gMapSeLoadBss_004BC2E0[];
+extern s32 gMapSeLoadBss_004BC2E0[0x4];
 extern u32 gMapSeLoadBss_004BC2E4[];
 extern u32 gMapSeLoadBss_004BC2E8[];
 void MapSe_LoadTask_1_001E19A0(void);

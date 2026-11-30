@@ -5,7 +5,7 @@
 #include "game/ui_types.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-extern u8 gHudMarkerBss_004B4BE0[];
+extern u8 gHudMarkerBss_004B4BE0[0x60];
 void Hud_RandomizeMarker_0_001BC170(u8 *col);
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
 s32 rand(void);

@@ -27,15 +27,14 @@ typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_Selec
 typedef f32 Mtx_Draw_ShadowDisc_0_00156920[4][4];
 typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc_0_00156920 x20; s32 x60; } S;
 extern s32 gDrawSbss_00201F3C;
-extern f32 gMatrixFromData_001F2140[];
-extern f32 gMatrixFromData_001F2130[];
+extern f32 gMatrixFromData_001F2140[0x4];
+extern f32 gMatrixFromData_001F2130[0x4];
 extern Mtx_Draw_ShadowDisc_0_00156920 gGameMainBss_002F1840;
 void Draw_Sprite_1_00155BD0(Src *s);
 void Draw_Prim_1_00155DB0(Tri *t);
 void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h);
 void Draw_ShadowDisc_0_00156920(S *s);
 Qword* GsPkt_Alloc_3_00154A80(s32);
-void Vu0_LoadMatrixVf1_3_001DC348(void *);
 
 /* Draw_Rect_1_00155AC0 */
 

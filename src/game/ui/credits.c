@@ -32,10 +32,10 @@ typedef struct {
 } A;
 extern s16 D_00202352;
 extern s16 D_00202356;
-extern const u8 gCreditsRodata_001FE714[];
+extern const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4)));
 SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-extern const s32 gCreditsRodata_001FE730[];
+extern const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4)));
 void Credits_Update_0_001DCC30(O *o);
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2);

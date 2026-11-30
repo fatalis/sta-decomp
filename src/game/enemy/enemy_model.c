@@ -64,7 +64,7 @@ s32 EnemyType_LoadTable_0_001A83A0(void *p);
 void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0);
 s8* Mdl_GetFrameData_0_001715B0(s32 *);
 void Arc_LoadFile_2_00159DD0(s32 id, void *p, s32 **a, s32 *b);
-void Mtx_Compose_2_00173FD0(void *, s8 *, s8 *, s8 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Sfx_SetTransform_1_001677C0(s32, void *);
 
 /* Enemy_UpdateModelMatrix_0_001A7E60 */

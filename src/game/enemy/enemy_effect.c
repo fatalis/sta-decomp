@@ -5,6 +5,7 @@
 #include "game/mdl.h"
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
+#include "game/model.h"
 typedef struct { u8 id; u8 spd; u16 x : 5; u16 y : 5; } Rec;
 /* a view of MdlInst, not merged */
 typedef struct { u8 pad[8]; u32 id; f32 f; u8 pad10[0xC]; f32 x1C; } Mdl;
@@ -43,8 +44,7 @@ s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_
 s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Res_Enemy_RaycastMapC_0_0013D430 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl);
 u32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 Ent* Enemy_GetPart_1_0013DC70(Actor *, u8);
-f32 Mdl_GetMotionLength_0_00173F70(void *, u16);
-void Mdl_SetBoneRotation_0_001710D0(MdlInst *, s16, f32, f32, f32);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 u32 Enemy_Get5B2b6w2_1_0013E750(void *);
 void Enemy_Set5B1b5_1_0013E920(void *, u8);
 u32 Rand_Next_3_0015ED20(void);

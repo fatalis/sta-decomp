@@ -36,7 +36,7 @@ extern f32 gPointLightBss_0030C424[];
 extern f32 gPointLightBss_0030C428[];
 extern f32 gPointLightBss_0030C42C[];
 extern f32 D_0030C434[];
-extern u8 gPointLightBss_0030C3E0[];
+extern u8 gPointLightBss_0030C3E0[0x40];
 extern Vec gMatrixFromData_001F2150;
 extern C gPointLightBss_0030C48C[];
 extern u16 D_0030D0D4[];

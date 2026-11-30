@@ -8,6 +8,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/data.h"
 typedef void (*Fn)(void);
 typedef struct { s32 idx; s32 x4; s32 x8[9]; f32 f2C; s32 x30[4]; } A;
 typedef struct { s32 idx; s32 x4; s32 x8; f32 fC; s32 x10[12]; } B;
@@ -23,30 +24,14 @@ typedef struct { u8 pad[0xA]; u16 xA; u8 pc[0x1D]; u8 x29; u8 p2a[0x66]; } E_Ite
 typedef struct { u8 pad[2]; u8 x2; u8 x3; } C_ItemMenu_Open_0_0019D290;
 typedef struct { char p0[0xA]; u16 h; char pc[0x1D]; u8 b; char rest[0x66]; } E_ItemMenu_IsUsable_0_0019DE30;
 extern Fn gItemMenuDrawData_001F28D0[];
-extern Qword gItemMenuDrawData_001F3120[];
-extern Qword gItemMenuDrawData_001F3130[];
-extern u16 gItemMenuDrawBss_004A32A0[];
+extern Qword gItemMenuDrawData_001F3120[0x1];
+extern Qword gItemMenuDrawData_001F3130[0x1];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gItemMenuDrawData_001F3100;
 extern U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100;
-extern s8 gItemMenuProcDrawInfoBss_004A3150[];
 extern u8 gItemMenuDrawBss_004A329C[];
 extern Qword2 gItemMenuDrawData_001F30C0;
-extern f32 gItemMenuDrawSdata_00201D70;
-extern f32 gItemMenuDrawSdata_00201D74;
-extern s32 *gItemMenuDrawSdata_00201D68;
-extern s32 gItemMenuDrawSbss_002021E4;
-extern s32 gItemMenuDrawSbss_002021E8;
-extern s32 gItemMenuDrawSbss_002021F8;
-extern s32 gItemMenuDrawSbss_00202200;
-extern s32 gItemMenuDrawBss_004A3290[];
-extern s32 gItemMenuDrawSbss_002021E0;
-extern s32 gItemMenuDrawSbss_002021EC;
-extern s32 gItemMenuDrawSbss_002021F4;
 extern s32 gItemMenuDrawBss_004A3294[];
 extern f32 gItemMenuDrawBss_004A3298[];
-extern s32 gItemMenuDrawSbss_002021F0;
-extern s32 gItemMenuDrawSbss_002021FC;
-extern f32 *gItemMenuDrawSdata_00201D6C;
 void ItemMenu_Draw_0_0019C6D0(u8 *arg0);
 void ItemMenu_DrawStats_0_0019C9B0(u8 *unused, f32 f);
 void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2);
@@ -85,7 +70,6 @@ void Player_UseItem_1_001CAEF0(s16);
 void *Item_GetTable_1_001AFC90(void);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 C_ItemMenu_Open_0_0019D290* Inventory_GetEntry_1_001CC3F0(s16);
-void UiAnim_Get_1_0017F840(s32, s32 *);
 
 /* func_0019C6D0_ */
 /* ItemMenu_Draw_0_0019C6D0 */

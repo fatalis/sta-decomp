@@ -6,6 +6,7 @@
 #include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/entity.h"
 typedef struct { u8 p[0xA8]; s32 xA8; } S;
 typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
@@ -14,12 +15,9 @@ extern Vec gMatrixFromData_001F2160;
 extern MtxF gMatrixFromData_001F2170;
 s8* Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_);
 s8* Proj_FindNearestEnemy_0_00147450(void *pos, f32 d);
-void Proj_AttachToBone_0_00147510(FxParticle *o);
 void Proj_AttachToBoneB_0_001475F0(s8 *o);
 void Proj_ReleaseEffect_0_001476D0(S *a);
-void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt);
-void Proj_Update_0_00147E90(FxParticle *o);
-s8* ActorList_Next_2_001A5460(s32 *);
+Actor *ActorList_Next_2_001A5460(s32 *);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
 s32 Actor_GetBoneWorldMatrix_0_001464A0(s32, u8, void *);
 void Sfx_RequestStop_1_00167240(s32);

@@ -29,31 +29,40 @@
 
 The functions match one by one; the code around them is still what decompiling
 leaves. In order: shared types for the core objects (`tools/type_views.py`),
-one declaration per name (`tools/headers.py`), shared inlines, files, names.
-Nothing changes the ROM. `tools/style_report.py --write` counts what
-is left in `src/game` (data/ aside). Shared types are in (effects, actors, scripts,
-models, map areas, menus, sound, small types); of the declarations, the SDK's
-(`include/sdk/`) and those every unit spells alike. Next: the prototypes and externs
-still spelled more than one way (those that are matching knobs stay).
-`headers.py hoist --singles` does not test the unit that defines a name: build
-everything after it.
+one declaration per name (`tools/headers.py`, `tools/unify_protos.py`), shared
+inlines, files, names. Nothing changes the ROM. `tools/style_report.py --write`
+counts what is left in `src/game` (data/ aside).
+
+Shared types are in (effects, actors, scripts, models, map areas, menus, sound,
+small types). Declarations: the SDK's (`include/sdk/`) and those every unit spells
+alike are in the headers; `headers.py hoist --use-definition --singles` moves the
+rest, and each unit and each defining unit must keep its object. Then
+`unify_protos.py run` gives the prototypes and externs the definition's spelling
+where the definition justifies it (pointers to named types, array sizes, the
+parameter list) and the code stays the same.
+
+What is left are matching knobs: a spelling that changes a unit's code (argument
+order, width or sign, an integer for a pointer). `build/headers_report.txt` and
+`build/unify_protos_left.txt` list them; they stay as they are, and the list is the
+exception list. Not done yet: a comment on each knob, and shared inlines, files and
+names (plan phases 4 to 6).
 
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 1,938 |
-| type names with an address | 762 |
-| pad members | 1,689 |
-| `*(T *)(p + N)` | 776 |
+| local typedef struct/union | 1,927 |
+| type names with an address | 759 |
+| pad members | 1,683 |
+| `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
-| extern variables in .c | 1,488 |
-| prototypes in .c | 3,469 |
-| `static inline` | 531 |
+| extern variables in .c | 1,387 |
+| prototypes in .c | 3,084 |
+| `static inline` | 530 |
 | `#define` in .c | 180 |
 | goto | 118 |
 | pi literals | 417 |
-| prototypes spelled more than one way | 848 |
-| externs typed more than one way | 152 |
+| prototypes spelled more than one way | 723 |
+| externs typed more than one way | 147 |
 | code files | 459 |
 <!-- style:end -->
 

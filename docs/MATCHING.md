@@ -189,8 +189,12 @@ declarations (extern objects and prototypes every unit spells the same way, or
 that merge_tu.py's `unify` reconciles for a function with no C definition yet).
 `tools/headers.py report` writes build/headers_report.txt (agree / unify /
 conflict / local-type / single); `tools/headers.py hoist` moves the hoistable
-ones and keeps a unit's change only if its object stays byte-identical, so rerun
-it after matching new code. A declaration that is a matching knob (a prototype
+ones and keeps a unit's change only if its object stays byte-identical (the
+units that define a hoisted name are checked too, for `--singles`), so rerun
+it after matching new code. `tools/unify_protos.py run` then gives a prototype or
+extern the definition's spelling, where the change is pointer-to-named-type, array
+size, or the definition's parameter list, and each unit's object still matches.
+A declaration that is a matching knob (a prototype
 that differs per caller) shows up as a conflict and stays local.
 
 A struct spelled the same in several units goes into a header once; the unit

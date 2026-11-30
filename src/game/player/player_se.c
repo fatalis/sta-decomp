@@ -3,6 +3,7 @@
 #include "game/player.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
+#include "obj3d.h"
 typedef struct { u8 pad[0x9C]; s16 id; u8 pad2[0xA]; u8 b0:1; u8 b1:1; } O;
 extern s32 gGameMainSbss_00201E94;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -21,8 +22,8 @@ s32 Snd_PlaySe_3_00131600(s32, s32);
 s32 Rand_Next_3_0015ED20();
 void Mtx_Lerp_2_0015EB20(f32, void *, void *, void *);
 void Player_GetHandMatrix_1_001C0660(void *, void *, s32, s32);
-void ItemObj_GetScale_0_001ADBA0(s8 *, f32 *);
-void Mtx_Compose_2_00173FD0(f32 *, f32 *, f32 *, f32 *);
+void ItemObj_GetScale_0_001ADBA0(Obj3D *, Vec *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 M2C_UNK ItemObj_Free_1_001AF4A0(void *);
 s8* ItemObj_SpawnAt_0_001AE620(s32, s32, s32);
 void ItemObj_GetMatrix_0_001ADC60(s8 *, s8 *);

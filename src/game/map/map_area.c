@@ -13,6 +13,7 @@
 #include "game/map_object_records.h"
 #include "game/enemy.h"
 #include "sdk/math.h"
+#include "game/map_object.h"
 /* a view of MdlRes, not merged */
 typedef struct {
     u8 pad00[0x10];
@@ -153,7 +154,7 @@ extern s32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
 extern MapObjArea **gMapSbss_00201E88[2];
 extern s32 gMapSbss_00201E80;
-extern f32 gGfxBuildViewMatricesBss_004B4BD0[];
+extern f32 gGfxBuildViewMatricesBss_004B4BD0[0x4];
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m);
 void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key));
 s32 Map_FilterOpaque_0_001B3F30(void *a, H_Map_FilterOpaque_0_001B3F30 h);
@@ -161,7 +162,6 @@ s32 Map_FilterTranslucent_0_001B3F80(void *a, H_Map_FilterTranslucent_0_001B3F80
 void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o);
 void Map_UpdateTexAnim_0_001B40B0(Obj *o);
 s32 Map_GetFogEntry_0_001B40F0(void *arg0, s32 arg1);
-void Map_UpdateFog_0_001B4100(MapObjArea *a);
 void Map_UpdateSfxVisibility_0_001B41C0(O_Map_UpdateSfxVisibility_0_001B41C0 *o);
 void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o);
 void Map_UpdateArea_0_001B4B50(u8 *arg0, f32 f);
@@ -171,7 +171,7 @@ void Map_CopyOrigin_0_001B51E0(u8 *obj, f32 *v);
 void *Mdl_GetFrameData_0_001715B0(s32);
 void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
-void Mtx_Compose_2_00173FD0(Mtx *, f32 *, f32 *, f32 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Player_GetHeadPos_0_001C93A0(Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 s8* Map_FindSfxEntry_0_001B7300(MapObjArea *, s32);
@@ -183,7 +183,7 @@ void Mdl_DrawMeshesD_1_0016D830(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll_0_001B8A60(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh_0_0016B360(void *, H_Map_FilterOpaque_0_001B3F30, s32);
 void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-void Sfx_SetFlag_0_00167640(s8 *, s32);
+void Sfx_SetFlag_0_00167640(FxInstance *, int);
 u32 MapState_GetCounter_0_001AA1E0(s32, s16);
 void Player_GetPos_1_001C9410(Vec *);
 Actor** EnemyData_Alloc_0_001A7D90(u16);
@@ -194,7 +194,6 @@ u32 Rand_Next_3_0015ED20(void);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 void MapObj_ResetBones_0_001BAAA0(MapObjArea *);
 void Script_RunAll_1_00166CC0(s32);
-void MapObj_UpdateAll_0_001BAB70(u8 *, f32);
 void sceVu0ScaleVector(f32, f32 *, f32 *);
 void ActorList_TranslateAll_1_001A5CD0(f32 *);
 void ItemObj_UpdateTransforms_0_001AC4A0(f32 *);

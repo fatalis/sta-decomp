@@ -16,9 +16,9 @@ typedef struct { u8 pad[6]; u8 x6; u8 pad7[0x89]; } E_Notify_DrawItemGold_0_0019
 typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; u8 x4; u8 x5; } Q;
 extern s32 gShopBss_004A3328[];
 extern B gShopBss_004A332C[];
-extern u16 gShopBss_004A3310[];
-extern Qword gPauseMenuOpenData_001F3200[];
-extern Qword gPauseMenuOpenData_001F3210[];
+extern u16 gShopBss_004A3310[0x8];
+extern Qword gPauseMenuOpenData_001F3200[0x1];
+extern Qword gPauseMenuOpenData_001F3210[0x1];
 void Notify_DrawBackground_0_0019EF60(s8 *arg0);
 void GsPkt_SetReg_3_001543E0(s32, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, UiColor *, s32);

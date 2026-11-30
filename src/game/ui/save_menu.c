@@ -30,7 +30,6 @@ void Strm_SetFadeStep_1_001304B0(s32);
 UiList** MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
-void SaveMenu_UpdateCardFlags_1_0018E120(s32, s32 *);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(s8 *, s32, u32, f32, f32, f32);
 s8 MenuStack_Pop_1_00189EA0(void);

@@ -140,11 +140,11 @@ typedef struct {
 typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } Obj_LoadMenu_SelectSlotB_0_00194150;
 extern S_LoadMenu_DrawSlotInfo_2_00192110 gLoadMenuData_001F2DA0;
 extern Row D_004A0900[];
-extern s8 gLoadMenuRodata_001FD128[];
-extern s8 gLoadMenuRodata_001FD138[];
-extern s8 gLoadMenuRodata_001FD148[];
+extern const s8 gLoadMenuRodata_001FD128[0x10] __attribute__((aligned(8)));
+extern const s8 gLoadMenuRodata_001FD138[0x10] __attribute__((aligned(8)));
+extern const s8 gLoadMenuRodata_001FD148[0x10] __attribute__((aligned(8)));
 extern s8 gLoadMenuRodata_001FD158[];
-extern s8 gLoadMenuRodata_001FD170[];
+extern const s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8)));
 extern s8 gLoadMenuRodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */

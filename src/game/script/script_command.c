@@ -14,10 +14,7 @@ typedef struct { s32 v; char rest[0x254]; } E;
 typedef struct { char p0[4]; s32 n; char p8[0x28C]; E e[1]; } S;
 extern B *gEnemyScriptSbss_00201FA8;
 extern S *gScriptEventSbss_00201FA4;
-void ScrCmd_GetArg0_2_00164CC0(ScriptCmd *);
-void ScrCmd_GetVar_1_00164CE0(ScriptCmd *);
 void ScrCmd_SetVar_1_00164DC0(A *a);
-void ScrCmd_SendEvent_1_00164EE0(ScriptCmd *);
 void *Script_GetArgPtr_2_00165130(void *, u8);
 
 /* ScrCmd_GetArg0_2_00164CC0 */

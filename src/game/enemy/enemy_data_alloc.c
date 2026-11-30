@@ -5,7 +5,7 @@
 
 
 extern s32 gEnemyListSbss_00202278;
-extern Actor **gEnemyListBss_004A4570[];
+extern Actor **gEnemyListBss_004A4570[0xc4];
 
 Actor **Pool_Alloc_3_001288C0(s32 pool, s32 size);
 

@@ -16,7 +16,6 @@ extern Flags8 D_004A1444[];
 extern s32 gDatabookItemDrawBss_004A1434[];
 extern s32 gDatabookItemDrawBss_004A1438[];
 extern f32 gDatabookItemDrawBss_004A143C[];
-void DbItem_Open_0_001979C0(s32 arg0);
 void DbItem_Update_0_00197B80(P *p);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawStatRing_0_00186440(f32, f32 *, f32 *, f32 *, f32 *);
@@ -130,7 +129,7 @@ typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58
 typedef struct { u8 pad[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[0x53]; } E_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbItemProc_DrawInfo_0_001973F0;
 extern s32 gDatabookItemResetSbss_00202190;
-extern u8 gDbItemProcDrawInfoBss_004A13F0[];
+extern u8 gDbItemProcDrawInfoBss_004A13F0[0x40];
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 void Ui_DrawWindow_0_00183650(Win_DbItemProc_DrawInfo_0_001973F0 *);

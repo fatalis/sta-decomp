@@ -25,7 +25,7 @@ const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 
 extern s32 gMapAreaLoadSbss_002022B4;
 extern f32 gMapAreaLoadData_001F3850[4];
 extern f32 gPlayerData_001F3860[4];
-extern f32 gPlayerData_001F3870[];
+extern f32 gPlayerData_001F3870[0x4];
 void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1);
 void Map_OnAreaLoadedWrap_1_001B6FB0(s32 *arg0);
 void Map_LoadTextures_0_001B6FC0(u8 **arg0);

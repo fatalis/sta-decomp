@@ -3,6 +3,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+#include "game/fx.h"
 typedef Bits8 B8;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; s32 x8; s32 xC; s32 x10; s32 x14; u16 x18; u16 x1A; } E;
 typedef struct { f32 v[8]; } V8;
@@ -16,7 +17,7 @@ typedef struct {
 typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; V8 b; } Src;
 void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
-void Fx_GetWorldMatrix_1_00163C80(s8 *, Vec *);
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 s32 Snd_PlaySeAttached_1_00131560(s32, s32, s8 *);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetMatrixOrAim_0_00167740(s8 *, void *);

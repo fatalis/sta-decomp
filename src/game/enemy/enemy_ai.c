@@ -66,7 +66,6 @@ u16 Enemy_GetMaxHp_2_0013F700(Actor *);
 u8 Enemy_GetParamByte6_1_0013E080(Actor *);
 s32 Rand_Range_3_0013D500(u8);
 void Enemy_AddHp_2_0013F710(Actor *, s32);
-void Enemy_Set5B4b3_1_0013E620(Actor *, s32);
 void Enemy_Set5C8_1_0013E450(Actor *, f32);
 void Enemy_Set5C0_1_0013E470(Actor *, f32);
 

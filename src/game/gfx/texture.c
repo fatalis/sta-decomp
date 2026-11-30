@@ -52,7 +52,7 @@ typedef struct {
     s16 x8, xA, xC, xE;
 } G;
 extern s16 D_00222A1A[];
-extern s32 gTextureBss_004830E0[];
+extern s32 gTextureBss_004830E0[0x4];
 extern s32 gTextureBss_004830E4[];
 extern s32 gTextureBss_004830E8[];
 extern s32 gTextureBss_004830EC[];
@@ -60,7 +60,7 @@ extern volatile s16 gTextureBss_004830DC[];
 extern s16 D_004830DE[];
 extern Blk_Tex_Upload_0_00175CD0 gVramBlocks_0047F0C0[];
 extern U_TexInfo gTextureBss_00438A10;
-extern u8 gTextureBss_00438A30[];
+extern u8 gTextureBss_00438A30[0x40];
 extern B_Tex_UploadQueued_1_00176350 gTextureBss_00438A70[];
 extern E gTextureBss_0043F080[];
 extern s32 gTextureBss_00438A14[];

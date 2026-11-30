@@ -22,7 +22,7 @@ s8* Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl);
 void Snd_PlaySeAt_2_001315A0(s32 a, s32 b, Vec *v);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
-void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void Sfx_SetTransform_1_001677C0(s8 *, void *);
 Src* EnemyType_Get_0_001A8360(u16);
 void Sfx_GetState_0_001672B0(s8 *, Dst *);

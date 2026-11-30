@@ -1,5 +1,7 @@
 #include "m2c.h"
 #include "common.h"
+#include "game/map_object_records.h"
+#include "types.h"
 typedef struct { u8 st:2; u8 b2:1; } F50;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F52;
 typedef struct { u8 p:3; u8 v:1; } BF3;
@@ -11,7 +13,7 @@ extern u8 *gMapObjectAllSbss_002022D4;
 void Trap_UpdateIdle_1_001BA680(s8 *p, u32 i, f32 dt);
 void Trap_SetState_0_001BA850(s8 *p, u32 i, f32 dt);
 void Trap_Attack_0_001BAA10(s32 a0, s32 a1, s32 a2, Key *a3, s32 t0, s32 t1);
-void MapObj_SetAnimFrame_0_001B87C0(s8 *, u32, s32, s32, f32, f32);
+void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
 u32 Rand_Next_3_0015ED20(void);
 void Attack_PlaySe_0_001D1E80(s32, s32, Key *, s32, s32);
 void Attack_SpawnSfx_0_001D1F20(s32, u8 *, s32, s32, Key *, s32, s32);

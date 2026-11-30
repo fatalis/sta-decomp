@@ -8,7 +8,8 @@ include/game/<subsystem>.h.
     tools/headers.py hoist --use-definition  a function units spell differently gets its
                                              definition's prototype
     tools/headers.py hoist --singles         also names one unit declares and
-                                             another defines (into the definer's header)
+                                             another defines (into the definer's header,
+                                             which the definer's own object must still match)
 
 A symbol (D_ object or game function) is hoisted when at least two units of
 src/game declare it, every declaration (and the definition, for a function)
@@ -320,18 +321,26 @@ def hoist(subs, only=None):
             p.write_text(t)
         subprocess.run([str(ROOT / ".venv/bin/python"), "tools/gen_ninja.py"], cwd=ROOT,
                        stdout=subprocess.DEVNULL, check=True)
-        for p in changed:
+        # the units that define what is hoisted are checked too: a declaration can
+        # disagree with its definition without the definer's text changing
+        definers = sorted({owner[n] for n in where if n in owner and owner[n] in files} - set(changed))
+        check = list(changed) + definers
+        for p in check:
             obj(p).unlink(missing_ok=True)     # a failed compile must not leave the old object
-        subprocess.run(["ninja", "-k", "0"] + [str(obj(p).relative_to(ROOT)) for p in changed],
+        subprocess.run(["ninja", "-k", "0"] + [str(obj(p).relative_to(ROOT)) for p in check],
                        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        bad = [p for p in changed
+        bad = [p for p in check
                if not obj(p).exists() or not same(obj(p).read_bytes(), (snap / obj(p).relative_to(BUILD)).read_bytes())]
         print(f"{sum(len(v) for v in plan.values())} hoisted, {len(changed)} units, {len(bad)} differ")
         if not bad:
             break
         # the names a differing unit hoisted are kept local everywhere: first
-        # only the unified ones, then (a unit that differs again) all of them
+        # only the unified ones, then (a unit that differs again) all of them.
+        # A definer that differs keeps every name it defines local.
         for p in bad:
+            if p in definers:
+                banned |= {n for n in where if owner.get(n) == p}
+                continue
             mine = {d[1] for d in decls(files[p])} & set(where)
             uni = {n for n in mine if cls[n][0] == "unify"}
             banned |= uni if uni and p not in tried else mine

@@ -9,8 +9,6 @@ typedef struct { Vec p; Vec d; } Cap;
 typedef struct { Vec p; f32 pad[3]; f32 r; } Obj_Coll_SweepCapsules_0_00151900;
 typedef struct { Obj_Coll_SweepCapsules_0_00151900 *a; Obj_Coll_SweepCapsules_0_00151900 *b; } Pair_Coll_SweepCapsules_0_00151900;
 typedef struct { u8 pad[0x28]; s32 x28; } Tgt_Coll_SweepCapsules_0_00151900;
-void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q);
-void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b);
 void Seg_Init_1_001502A0(R *r, f32 *from, f32 *to, f32 w);
 s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegmentPair *b, f32 s, f32 len, f32 f);
 s32 Coll_SphereVsPlane_1_00150C00(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);

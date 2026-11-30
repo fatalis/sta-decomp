@@ -2,12 +2,12 @@
 #include "game/data.h"
 #include "actor.h"
 #include "game/mdl.h"
+#include "game/entity.h"
 typedef struct { f32 a[8]; f32 v[4]; f32 b[4]; } T;
 extern Mtx gMatrixFromData_001F2170;
 s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out);
 void Actor_GetDirNormalized_0_00146570(void *a, f32 *v);
 void Actor_GetDir_1_001465C0(void *a, f32 *v);
-void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m);
 MdlBone* Actor_GetBone_0_001468F0(Actor *a, u8 idx);
 void sceVu0CopyVector(void *, void *);
 void Mtx_AxisAngle_2_0015EBB0(f32, Mtx *, Vec *);

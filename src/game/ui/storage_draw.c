@@ -26,7 +26,6 @@ void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-void Storage_GetEntry_0_001A3560();
 void Snd_PlaySe_3_00131600(s32, s32);
 
 /* Storage_Draw_0_001A30E0_ */

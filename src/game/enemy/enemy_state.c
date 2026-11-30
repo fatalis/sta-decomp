@@ -33,7 +33,6 @@ typedef struct {
     s16 x6BA;
 } A_Enemy_BreakPart_0_0013F210;
 s32 Enemy_GetMotionId_0_0013ED20(s8 *arg0);
-s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o);
 s32 Ent_IsNull0_1_0013EE30(u16 *arg0);
 u8 Enemy_IsBusy_0_0013EE40(Actor *o);
 void Enemy_Set5A1b5_1_0013EE90(Actor *o, int v);
@@ -43,12 +42,9 @@ u8 Enemy_Get6B9_1_0013EF00(void *arg0);
 u8 Enemy_Get6B8_1_0013EF40(void *arg0);
 void Enemy_Kill_1_0013EF80(Actor *a, s32 d);
 s8* Enemy_GetBoneMatrix_0_0013F030(Actor *a, u8 i);
-void Enemy_UpdatePartStat_0_0013F0C0(Actor *a, u8 k);
-void Enemy_InitPart_1_0013F1B0(Actor *o, u8 i);
 void Enemy_BreakPart_0_0013F210(A_Enemy_BreakPart_0_0013F210 *a, u8 idx, s32 flag);
 void Enemy_DropItems_0_001A5990(Actor *);
 void Player_OnEnemyKilled_1_001CB980(void *);
-void EnemyScr_Event2010_1_00141DA0(Actor *);
 void EnemyScr_Event200E_1_00142010(Actor *, u8);
 void Hud_AddMarker_0_001BC320(u8 *, s32);
 

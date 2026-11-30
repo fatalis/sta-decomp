@@ -15,7 +15,7 @@ typedef struct { u8 x0; } K2;
 typedef struct { u64 a:6; u64 b:2; } BF;
 extern s32 D_004A4334[];
 extern f32 gShopBss_004A3328[];
-extern u8 gPauseMenuOpenData_001F3220[];
+extern u8 gPauseMenuOpenData_001F3220[0x40];
 /* .data */
 u8 gPauseMenuOpenData_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
@@ -25,7 +25,6 @@ extern Flags8 gShopBss_004A332C[];
 extern f32 gShopDrawBss_004A433C[];
 void Shop_Draw_0_001A1460(u8 *a);
 void Shop_DrawStatus_0_001A1550(u8 *a0, f32 f);
-void Shop_Open_1_001A1B40(s32 a0);
 void Shop_Update_0_001A1C80(In *in);
 void Shop_BuildList_0_001A2C00(s32 a0, s32 a1);
 void Shop_LoadIcons_0_001A2F20(u32 a0);
@@ -63,7 +62,6 @@ u8 MenuStack_Pop_1_00189EA0(void);
 void DbItem_Find_1_0019D510(void);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Ui_LoadItemImageSmall_3_001833E0(s16, s32);
-void UiAnim_Get_1_0017F840(s32, void **);
 
 /* Shop_Draw_0_001A1460 */
 void Shop_Draw_0_001A1460(u8 *a) {

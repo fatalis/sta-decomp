@@ -4,13 +4,13 @@
 #include "actor.h"
 typedef struct { volatile s32 v; s8 pad[0x24]; } E;
 void Pool_Free_2_00128580(s32, s32);
-extern u8 gEnemyDataTbl_004A43B0[];
+extern u8 gEnemyDataTbl_004A43B0[0x10];
 extern u8 gEnemyManagerBss_004A43B4[];
 extern u8 gEnemyManagerBss_004A43B8[];
 extern u8 gEnemyManagerBss_004A43BC[];
 extern u8 gEnemyManagerBss_004A43C8[];
 extern u8 gEnemyManagerBss_004A43CC[];
-extern u8 gEnemyManagerBss_004A43D0[];
+extern u8 gEnemyManagerBss_004A43D0[0x170];
 
 void EnemyMgr_FreeSlot_0_001A5070(s8 **arg0) {
     s16 idx;

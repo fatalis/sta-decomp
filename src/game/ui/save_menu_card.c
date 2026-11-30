@@ -22,7 +22,6 @@ extern f32 gOptionBss_004A105C[];
 void SaveMenu_Load_0_0018DA20(Obj *o);
 void SaveMenu_CheckCard_0_0018DFB0(Obj *o);
 void SaveMenu_Retry_0_0018E0B0(void *arg0);
-void SaveMenu_UpdateCardFlags_1_0018E120(s32 a0, Flags8 *f);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
 void MenuProc_Run_1_0018B320(s32 *);

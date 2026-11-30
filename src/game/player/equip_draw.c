@@ -18,20 +18,11 @@ typedef struct { s16 v[10]; } Ids;
 typedef struct { u8 b[4]; } Col;
 typedef struct { u8 pad[0x14]; f32 x14; } A;
 typedef struct { u8 pad[8]; f32 x8; } B;
-extern s32 *gEquipDrawSdata_00201D4C;
 extern Qword2 gEquipDrawData_001F3040;
-extern f32 gEquipDrawSdata_00201D5C;
 extern FW gEquipDrawBss_004A28D0[];
-extern f32 gEquipDrawSdata_00201D54;
-extern f32 gEquipDrawSdata_00201D58;
-extern s32 gEquipDrawSbss_002021B4;
-extern f32 gEquipDrawSbss_002021B8;
-extern f32 gEquipDrawSbss_002021BC;
 extern s32 gEquipDrawBss_004A28C4[];
-extern s32 gEquipDrawSbss_002021AC;
 extern s32 gEquipDrawBss_004A28C8[];
 extern f32 gEquipDrawBss_004A28CC[];
-extern f32 *gEquipDrawSdata_00201D50;
 void Equip_Draw_0_00199190(u8 *arg0);
 void Equip_DrawStatus_0_00199260(O *o, f32 f);
 void Equip_Open_0_001997A0(s32 *arg0);
@@ -66,7 +57,6 @@ u8* Inventory_GetSlot_1_001A97D0(s16);
 void Player_CalcStatsFor_0_001CF480(s32, s32, s32, s32, Ids *, Col *, s32);
 u16 Stats_CalcMaxMp_0_001D1110(s32);
 u16 Stats_CalcMaxHp_0_001D10B0(s32);
-void UiAnim_Get_1_0017F840(s32, s32 *);
 
 /* Equip_Draw_0_00199190 */
 

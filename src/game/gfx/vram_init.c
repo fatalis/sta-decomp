@@ -13,7 +13,7 @@ typedef struct {
     u8 pad[0xC];
 } G;
 extern G gTextureBss_004830C0;
-extern VramBlk gVramBlocks_0047F0C0[];
+extern VramBlk gVramBlocks_0047F0C0[0x100];
 extern TexHashNode gTextureHashBss_004800C0[];
 extern u8 gTextureHashBss_0047F080[];
 s32 Vram_AllocBlock_1_00176FB0(s16);

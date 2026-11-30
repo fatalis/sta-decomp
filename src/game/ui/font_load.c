@@ -3,7 +3,7 @@
 #include "game/data.h"
 typedef struct { u8 pad[0x14]; s32 x14; s32 x18; } Hdr;
 extern Hdr *gFontLoadSbss_002020C8;
-extern s32 gFontLoadBss_0048D350[];
+extern s32 gFontLoadBss_0048D350[0x4];
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { u8 m:3; u8 b3:1; u8 b4:1; } BF;
 typedef struct {
@@ -14,7 +14,7 @@ typedef struct { f32 x0, x4, x8, xC; u16 x10; u16 x12; u16 x14; u16 x16; } R;
 typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } TEX;
 typedef struct { TEX *n; f32 f[4]; s16 h[4]; Col col; } E;
 extern E gMenuDrawBss_0048DB60[];
-extern u16 gTextRenderBss_0048D360[];
+extern u16 gTextRenderBss_0048D360[0x400];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
 extern Hdr **gFontLoadSbss_002020CC;

@@ -7,6 +7,7 @@
 #include "game/mdl.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
+#include "game/map_object.h"
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[0xA]; Flags8_6x2 f24; Flags8 f25; u8 pad26[4]; u16 x2A; u8 pad2C[4]; } A;
 typedef struct { u8 st:2; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } F50;
 typedef struct { u8 b0:1; u8 c:2; u8 r:5; } F51;
@@ -44,7 +45,6 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } P;
 typedef struct { u8 pad0[0x10]; s32 x10; } C10;
 extern MapObjArea *gMapObjectAllSbss_002022D4;
 extern MapObjArea **gMapSbss_00201E80[2];
-void MapObj_UpdateAll_0_001BAB70(MapObjArea *o, f32 dt);
 void MapObj_InitAnim_1_001BB320(s8 *p, u32 i);
 void MapObj_SpawnContainedItem_0_001BB760(C_MapObj_SpawnContainedItem_0_001BB760 *c, s32 f, s32 id, void *m, s32 lift);
 void MapObj_Create_0_001BB8A0(s32 a0, MapObjArea *o, s32 a2);
@@ -66,13 +66,13 @@ void* Sfx_SpawnFromStam_2_00169BD0(u16, s32, u8 *, s32, s32, s32);
 void Sfx_SetTransform_1_001677C0(void *, s8 *);
 s32 MapState_GetField_0_001A9D50(s32, u16);
 void Mdl_AnimateSel_0_00171B30(s8 *, u16, f32, s32);
-void Mdl_ResetBones_0_00171610(s8 **);
+void Mdl_ResetBones_0_00171610(MdlInst *);
 s32 Inventory_CountItem_0_001CC0C0(s16, s32);
 void Map_DecodeTransform_0_001B59E0(void *, Vec*, Vec*, Vec*);
 void ItemObj_SpawnFromMap_0_001AEE80(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated_0_0016FB80(s32, s32, s32 **, s32 **, s32 **);
 void Mdl_SetDrawFlag_0_0016F410(s32, s32, s32);
-void Mtx_Compose_2_00173FD0(E *, Vec *, Vec *, Vec *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 M_MapObj_Create_0_001BB8A0** Mdl_CreateInstance_0_00174230(s32, s32, s32, s32);
 
 /* MapObj_UpdateAll_0_001BAB70 */

@@ -18,12 +18,12 @@ extern s32 gSfxDrawBillboardSbss_00201F40;
 extern B *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
 extern FxLink *gSfxSystemSbss_00201FD4;
-extern f32 gMatrixFromData_001F2160[];
+extern f32 gMatrixFromData_001F2160[0x4];
 extern Qword *GsPkt_Alloc_3_00154A80(s32);
 extern void GsPkt_SetReg_3_001543E0(s32, u64);
 extern void Tex_Bind_1_00176B10(s8 *);
 extern R *Map_GetDefaultLight_0_001B72F0(void);
-extern f32 Vec_Distance_3_00146940(void *, Vec *);
+f32 Vec_Distance_3_00146940(Vec *, Vec *);
 static inline f32 u2f(u32 x) { return x; }
 static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 

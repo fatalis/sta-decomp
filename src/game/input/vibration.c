@@ -16,8 +16,8 @@ typedef struct {
     u8 f19;
     u8 pad[6];
 } Ent;
-extern s32 gVibrationBss_003172E0[];
-extern Flags8 gVibrationBss_003174E0[];
+extern s32 gVibrationBss_003172E0[0x80];
+extern Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)];
 void Pad_SetRumble_3_001D7D08(s32, s32, u32);
 
 /* Vibe_StartA_0_0015FD90 */

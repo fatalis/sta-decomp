@@ -99,7 +99,7 @@ extern u32 gSoundBankLoadBss_0022F088[];
 extern u32 gSoundBankLoadBss_0022F08C[];
 extern u8 gSoundSbss_00201ED4[4];
 extern Flags8 gSoundBankLoadBss_0022EC40[];
-extern s32 gSoundBankLoadBss_0022F040[];
+extern s32 gSoundBankLoadBss_0022F040[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 E_SndEmit_StopAllA_1_0012F640 D_0026F0D0[0x40];
 f32 D_0026F090[0x10];

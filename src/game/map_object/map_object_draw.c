@@ -3,6 +3,7 @@
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/fx.h"
 typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[6]; u8 x20; s8 x21; s8 x22; u8 pad23; Flags8 f24; u8 pad25[0xB]; } A;
@@ -28,7 +29,7 @@ typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 f12; u8 pad13[
 extern Big gGlowInitBss_0030D0E0;
 void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel);
 s32 MapObj_IsSame_0_001B8F30(void *arg0, void *arg1);
-void Sfx_SetFlag_0_00167640(void *, s32);
+void Sfx_SetFlag_0_00167640(FxInstance *, int);
 s8* Mdl_GetFrameData_0_001715B0(s32 **);
 void Map_BuildNodeMatrix_0_001B5B30(Mtx *, A *);
 void Player_GetPosB_0_001C9490(Vec *);

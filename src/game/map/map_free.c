@@ -9,6 +9,7 @@
 #include "game/data.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
+#include "game/model.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F_Map_FreeArea_1_001B5640;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; F_Map_FreeArea_1_001B5640 f3C; } M_Map_FreeArea_1_001B5640;
 typedef struct { M_Map_FreeArea_1_001B5640 *m; } O_Map_FreeArea_1_001B5640;
@@ -70,14 +71,13 @@ void Pool_Free_2_00128580(s32, void *);
 void Sfx_Release_1_00167030(s32);
 void Sfx_RegisterList_0_00169D00(void *, s32);
 void Mdl_Free_0_00170250(s32, O_Map_FreeArea_1_001B5640 *);
-void Mdl_ReleaseTexAnims_0_00170E90(O_Map_FreeArea_1_001B5640 *);
 void Tex_ReleaseList_0_00178030(s32);
 void Enemy_Destroy_0_001A6A10(s32);
 void ItemObj_FreeOwned_0_001AF740(MapObjArea **);
 void Map_ResetArea_1_001B4F20(MapObjArea *);
 void Mdl_DestroyInstance_0_001745D0(s32, s32);
 s32 Map_StreamGetResult_1_001B0660(Out *o);
-void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
+void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
 void Sfx_SetMatrixOrAim_0_00167740(s8 *, void *);

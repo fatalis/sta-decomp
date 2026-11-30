@@ -65,15 +65,15 @@ void MapObj_SetAnimState_0_001B7E80(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_CheckProximity_0_001B7F90(A *a0, s32 *a1, s32 a2, s32 a3);
 void MapObj_StopAnimImpl_0_001B80B0(s32 a0, u32 a1);
 s8* MapObj_Find_1_001B19A0(s32);
-f32 Mdl_GetMotionLength_0_00173F70(s8 *, u16);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 void *Mdl_GetFrameData_0_001715B0(void *);
 void MapObj_PlayAnimImpl_1_001B8350(s32, s32, s32);
 void Player_GetPos_1_001C9410(Vec *);
 void Event_CheckTrigger_0_00179F80(S_MapObj_GetAnimFrame_1_001B7480 *);
 s32 MapState_GetField_0_001A9D50(s32, u16);
 void MapState_SetField_0_001A9E10(s32, u16, u8);
-void MapObj_SetAnimFrame_0_001B87C0(s8 *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap_0_00171B70(s8 *, u16, f32);
+void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s8 *, s8 *);
 void Sfx_SetTransform_1_001677C0(s8 *, s8 *);
 

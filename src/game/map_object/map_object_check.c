@@ -5,6 +5,8 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+#include "actor.h"
+#include "game/enemy.h"
 typedef struct { f32 a[4]; f32 b[4]; } Ray;
 typedef struct { s32 w[16]; } Res;
 typedef struct { u8 pad[0x18]; u16 x18; u8 pad1A[0x16]; } E30;
@@ -22,7 +24,6 @@ s32 MapColl_CapsuleCast_1_001B2800(S *, Res *, Ray *, u16, s32, s32);
 f32 Vec_DistSqXZ_2_0015DEB0(void *, s32);
 f32 Vec_DistSq_3_0015DF20(void *, s32);
 u16* ActorList_NextB_0_001A5710(void);
-u16* ActorList_NextTargetable_0_001A5660(void);
 void Enemy_CopyPosition_2_00140470(u16 *, void *);
 
 /* MapObj_CheckFacing_0_001B9610 */
