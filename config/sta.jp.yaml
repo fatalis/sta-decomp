@@ -523,7 +523,7 @@ segments:
       - [0x0C9FB0, c, game/player/player_level_up]
       - [0x0C9FF0, c, game/player/player_status]
       - [0x0CA1C0, c, game/player/player_se]
-      - [0x0CAEF0, asm, text_001CAEF0]
+      - [0x0CAEF0, c, game/player/player_use_item]
       - [0x0CB980, c, game/player/player_kill]
       - [0x0CBA60, c, game/item/inventory_item]
       - [0x0CC250, c, game/player/equip_check]

@@ -300,3 +300,7 @@ Game functions are matched smallest first.
   every case on p) matches with `-fno-gcse -fno-rerun-cse-after-loop` for this one object; with
   the module's usual options gcse and the second cse pass fold the copy (11 of 82 words, 550
   source forms). Whether per-unit ee-gcc options are accepted is open.
+
+- Player_UseItem_1_001CAEF0 now matches all 676 words. Indexing the item table for
+  the flag fields and refill capacity gives the retail address and register choices.
+  The refill numerator is shared between the two equipment categories.
