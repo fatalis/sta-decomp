@@ -40,8 +40,6 @@ static const float T[] = {
     2.5907305826e-05,  /* 0x37d95384 */
 };
 
-float fabsf(float x);
-
 float __kernel_tanf(float x, float y, int iy)
 {
     float z, r, v, w, s;

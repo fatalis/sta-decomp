@@ -13,7 +13,6 @@ void Player_RecalcStats_1_001CEDC0(s32);
 PlayerVitals *PlayerData_Get_2_001C9BA0(void);
 void Equip_SelectBest_0_0019A0D0(s32);
 extern u16 gShopBss_004A3310[];
-extern s16 D_004A3312[];
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;

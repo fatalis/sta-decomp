@@ -39,7 +39,6 @@ extern const s8 gDatabookRodata_001FD268[];
 extern Tbl *gDatabookSbss_0020215C;
 extern u32 gSoundSbss_002022B8;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
-extern u8 gEquipDrawBss_00496B60[];
 extern Pack1952B0 **gDatabookSbss_00202180;
 extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;

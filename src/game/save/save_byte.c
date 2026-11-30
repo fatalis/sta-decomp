@@ -4,7 +4,6 @@
 #include "game/save.h"
 #include "sdk/string.h"
 typedef InvSlot Slot;
-typedef struct { u8 pad0[0x2E]; u8 x2E; u8 x2F; u8 pad30[0x5C00 - 0x30]; Slot slot[0x400]; } W;
 typedef struct { u8 x0[0x20]; u8 x20[0x20]; u8 x40[0x20]; u8 x60[0x120]; u8 x180[0x40]; } Rec_Save_InitNewGame_1_001AA760;
 typedef struct { u8 pad0[0xE]; u8 xE; u8 xF; u8 pad10[0xA0 - 0x10]; u32 xA0[0x40]; } Sv;
 typedef SaveRec Rec_Save_BuildGame_1_001AAAE0;

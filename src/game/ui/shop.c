@@ -9,7 +9,6 @@ typedef struct { u8 pad[4]; s16 x4; } R;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } F;
 typedef struct { u8 pad[4]; u8 max; } K_Shop_BuyQuantity_0_001A0850;
 typedef struct { u8 pad[2]; u8 n; } C;
-typedef struct { u8 pad[4]; u8 max; } K_Shop_SellQuantity_0_001A0B00;
 typedef struct { u8 pad[7]; u8 lv; u8 pad8[0x88]; } E_Shop_Repair_0_001A0DB0;
 typedef struct { u8 pad[5]; u8 kind; } K_Shop_Repair_0_001A0DB0;
 typedef struct { u8 pad[6]; u8 lv; u8 pad7[0x89]; } E_Shop_Heal_0_001A1000;
@@ -22,7 +21,6 @@ extern s32 gShopBss_004A32E8[];
 extern void *gShopBss_004A32EC[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-extern s32 gShopBss_004A331C[];
 u16 gShopBss_004A3310[0x8];
 
 s32 D_004A32F0[0x8];

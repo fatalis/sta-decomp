@@ -11,7 +11,6 @@ typedef struct {
 } Bbuf;
 typedef struct { s32 x0; s32 x4; } Img;
 typedef struct { u8 pad0[8]; s32 off[7]; s32 x24; Bbuf bb; Bbuf pb; u8 pad38[8]; } M;
-typedef struct { u8 pad0[0x10]; M m; } Ent;
 typedef struct {
     GsTexture0 t0;
     GsTexture1 t1;
@@ -38,19 +37,12 @@ typedef union { u128 q; u64 d[2]; } Q;
 typedef struct { u64 pad:14; u64 lv:6; u64 ty:6; u64 rest:38; } A0;
 typedef struct { u16 lo:4; u16 ty:6; u16 hi:6; } C;
 typedef struct { u8 lv:6; u8 hi:2; } B_Tex_SetTex0_1_00176550;
-typedef struct { GsTexture0 t0; GsTexture1 t1; } TexRegs;
 typedef struct { u32 a10; u32 a14; u32 a18; u16 a1C; u16 a1E; u16 a20; u16 a22; s32 a24; } TexInfo;
 typedef union { u8 raw[0x20]; TexInfo t; } U_TexInfo;
 typedef struct { u8 pad[0x22]; s16 x22; } Owner_Vram_Reset_0_001769C0;
 typedef struct { s16 prev, next, fnext, fprev; u16 off, size; Owner_Vram_Reset_0_001769C0 *owner; } Blk_Vram_Reset_0_001769C0;
 typedef struct { u64 a; u64 b; char p10[0x18]; u8 kind; } Obj;
 typedef struct { u8 pad[0x28]; u8 type; } Owner_Vram_AllocForTex_0_00176BF0;
-typedef struct {
-    s16 prev, next, fnext, fprev;
-    u16 off, size;
-    Owner_Vram_AllocForTex_0_00176BF0 *owner;
-} Blk_Vram_AllocForTex_0_00176BF0;
-typedef struct { s16 n0; s16 p2; s16 n4; s16 p6; s32 pad8; s32 used; } L;
 typedef struct { u8 pad[0x4C]; s32 x4C; } Q50;
 /* a view of TexHashNode, not merged */
 typedef struct { u8 pad[0x10]; s8 **x10; u8 pad14[8]; s16 x1C; s16 x1E; u16 x20; s16 x22; s32 x24; u8 b0:3; u8 pad29[7]; } E30;

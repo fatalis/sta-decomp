@@ -31,8 +31,6 @@ extern U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100;
 extern s8 gItemMenuProcDrawInfoBss_004A3150[];
 extern u8 gItemMenuDrawBss_004A329C[];
 extern Qword2 gItemMenuDrawData_001F30C0;
-extern u8 gEquipDrawBss_00495B60[];
-extern u8 gEquipDrawBss_00496B60[];
 extern f32 gItemMenuDrawSdata_00201D70;
 extern f32 gItemMenuDrawSdata_00201D74;
 extern s32 *gItemMenuDrawSdata_00201D68;

@@ -5,7 +5,6 @@
 #include <libc_internal.h>
 
 void __malloc_lock(Reent *ptr);
-void __malloc_unlock(Reent *ptr);
 void *_malloc_r(Reent *ptr, unsigned int size);
 void _free_r(Reent *ptr, void *p);
 

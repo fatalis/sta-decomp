@@ -2,7 +2,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 typedef struct { s32 a; s32 b; s32 c; } V3;
-typedef struct { u8 pad[6]; s16 h6; u8 pad2[2]; s32 w0C; } Z;
 s32 Arc_FindByHash_2_0015ABD0(s32);
 s32 File_GetSectorOrSize_0_0015A300(s32);
 s32 File_GetOffset_0_0015A350(s32);

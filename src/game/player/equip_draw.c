@@ -20,7 +20,6 @@ typedef struct { u8 pad[0x14]; f32 x14; } A;
 typedef struct { u8 pad[8]; f32 x8; } B;
 extern s32 *gEquipDrawSdata_00201D4C;
 extern Qword2 gEquipDrawData_001F3040;
-extern u8 gEquipDrawBss_00496B60[];
 extern f32 gEquipDrawSdata_00201D5C;
 extern FW gEquipDrawBss_004A28D0[];
 extern f32 gEquipDrawSdata_00201D54;

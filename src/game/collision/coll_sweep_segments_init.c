@@ -3,9 +3,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-extern Vec gZeroVec_003139A0;
-
-
 void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
                                       CollSegment *b0, CollSegment *b1) {
     out->hit = 0;

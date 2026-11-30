@@ -23,8 +23,6 @@ void Text_Draw_2_001875C0(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
 /* .bss */
 /* .rodata */
 
-extern s32 gPauseMenuEntryBss_004A32C8[];
-
 f32 D_004A32B0[0xc];
 
 void PauseMenu_Update_0_0019E400(Menu *m) {

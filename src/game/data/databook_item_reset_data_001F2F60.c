@@ -6,10 +6,6 @@
 /* used by: databook_char_update_wrap, databook_item_draw,
    databook_item_reset, equip_draw, hud_draw, item_menu_draw */
 
-extern s32 gDatabookItemResetData_001F2F00[];
-extern s32 gEquipDrawData_001F3000[];
-extern s32 gDatabookCharUpdateWrapData_001F2E80[];
-extern s32 gItemMenuDrawData_001F3080[];
 extern s32 gDatabookItemResetData_001F2F80[];
 
 f32 gDbItemProcDrawInfoData_001F2F60[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

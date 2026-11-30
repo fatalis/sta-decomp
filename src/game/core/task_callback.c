@@ -219,6 +219,5 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
 u8 gTaskCallbackBss_004BB010[0x40];
 u8 gTaskCallbackBss_004BAC80[0x390];
 u8 gGlowFxSlots_004BAC50[0x30];
-extern s32 gTaskCallbackBss_004BAC48[];
 U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30;
 u8 gTaskCallbackBss_004BAC20[0x10];

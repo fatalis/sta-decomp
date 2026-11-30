@@ -184,7 +184,6 @@ extern s8 gGlowInitBss_0030D0E0[];
 extern MapObjArea **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
-extern s8 D_001FDA30[];
 extern s32 gMapSbss_00201E80;
 extern Tbl gItemObjectSpawnBss_004AC5A0;
 void* ItemMdl_NextRequest_0_001ABB20(void);

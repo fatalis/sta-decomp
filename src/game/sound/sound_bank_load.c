@@ -199,7 +199,6 @@ typedef struct {
     SoundBankSource **source;
 } SoundBankRequest;
 
-extern u8 D_0022EC16[];
 extern SoundBankParams D_0022EC28 __attribute__((aligned(4)));
 
 #define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))

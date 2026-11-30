@@ -6,7 +6,6 @@ u32 *GifTag_SetAd_1_001E51A8(void *, u16, s32);
 u32 *GifTag_Build_2_001E51D0(void *, s32, s32, s32, s32, s32, u64);
 u32 *GifTag_SetReg_1_001E52A8(void *, s64, s64);
 u32 *Vec4i_Set_1_001E52B8(void *, u32, u32, u32, u32);
-typedef struct { u32 a, b, c, d; } Q4;
 
 void Gs_DrawSpriteDirect_0_001E52D0(Rect *r, u32 *uv, CreditsNode *node) {
     u64 t;

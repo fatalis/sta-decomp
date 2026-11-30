@@ -148,20 +148,12 @@ extern s8 gLoadMenuRodata_001FD170[];
 extern s8 gLoadMenuRodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-extern s32 gLoadMenuBss_004A119C[];
-extern s32 gLoadMenuBss_004A1198[];
 extern u8 gLoadMenuBss_004A1194[];
 f32 gLoadMenuBss_004A1190[0x4];
-extern f32 gLoadMenuBss_004A118C[];
-extern s32 gLoadMenuBss_004A1188[];
-extern s32 gLoadMenuBss_004A1184[];
 s32 gLoadMenuBss_004A1180[0x4];
 s32 gLoadMenuBss_004A1150[0xc];
 Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)];
-extern f32 gLoadMenuBss_004A113C[];
-extern f32 gLoadMenuBss_004A1138[];
 s32 gLoadMenuBss_004A1130[0x4];
-extern s32 gLoadMenuBss_004A112C[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1124[];
 s32 gLoadMenuBss_004A1120[0x4];

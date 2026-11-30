@@ -14,8 +14,6 @@ typedef struct { u8 pad[5]; u8 kind; } K;
 typedef struct { u8 x0; } K2;
 typedef struct { u64 a:6; u64 b:2; } BF;
 extern s32 D_004A4334[];
-extern u8 gEquipDrawBss_00495B60[];
-extern u8 gEquipDrawBss_00496B60[];
 extern f32 gShopBss_004A3328[];
 extern u8 gPauseMenuOpenData_001F3220[];
 /* .data */

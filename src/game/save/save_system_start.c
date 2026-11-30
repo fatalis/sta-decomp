@@ -5,7 +5,6 @@ typedef struct { u8 p[0x3C0]; s32 x3C0; s32 x3C4; u8 q[0x38]; } S_SaveSys_GetSlo
 typedef struct { s32 x0; s32 x4; s32 x8; s32 pC[3]; s32 x18; s32 x1C; s32 x20; u8 p24[0x1C]; u8 x40[0x3C0]; } S_SaveSys_StartRead_0_001E5F30;
 typedef struct { int a, b, c; char pad[0x400 - 12]; } Rec;
 typedef struct { s32 a; s32 b; char pad[0x3F8]; } R;
-typedef struct { s32 a; s32 b; char rest[0x3F8]; } E;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 pC[3]; s32 x18; s32 x1C; u8 pad[0x3A0]; s32 x3C0; u8 q[0x3C]; } S_SaveSys_StartWrite_0_001E6170;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; u8 pad[0x3A0]; s32 x3C0; u8 pad2[0x3C]; } S_SaveSys_StartLoad_0_001E62A0;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 pC[3]; s32 x18; s32 x1C; u8 pad[0x3E0]; } S_SaveSys_StartFormat_0_001E6410;

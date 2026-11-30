@@ -5,7 +5,6 @@
 /* used by: enemy_list, storage_draw, title */
 
 void Player_LoadModel_1_001C9CD0(void);
-extern s32 gTitleData_001F3320[];
 extern s32 gStorageDrawData_001F32B0[];
 
 s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
