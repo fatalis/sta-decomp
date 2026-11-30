@@ -154,20 +154,20 @@ extern s8 gLoadMenuRodata_001FD190[];
 extern s32 gLoadMenuBss_004A119C[];
 extern s32 gLoadMenuBss_004A1198[];
 extern u8 gLoadMenuBss_004A1194[];
-f32 gLoadMenuBss_004A1190[0x4] __attribute__((section(".bss")));
+f32 gLoadMenuBss_004A1190[0x4];
 extern f32 gLoadMenuBss_004A118C[];
 extern s32 gLoadMenuBss_004A1188[];
 extern s32 gLoadMenuBss_004A1184[];
-s32 gLoadMenuBss_004A1180[0x4] __attribute__((section(".bss")));
-s32 gLoadMenuBss_004A1150[0xc] __attribute__((section(".bss")));
-Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)] __attribute__((section(".bss")));
+s32 gLoadMenuBss_004A1180[0x4];
+s32 gLoadMenuBss_004A1150[0xc];
+Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)];
 extern f32 gLoadMenuBss_004A113C[];
 extern f32 gLoadMenuBss_004A1138[];
-s32 gLoadMenuBss_004A1130[0x4] __attribute__((section(".bss")));
+s32 gLoadMenuBss_004A1130[0x4];
 extern s32 gLoadMenuBss_004A112C[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1124[];
-s32 gLoadMenuBss_004A1120[0x4] __attribute__((section(".bss")));
+s32 gLoadMenuBss_004A1120[0x4];
 
 s32 D_004A10F0[0xc];
 extern u8 D_004A0950[];
@@ -923,4 +923,4 @@ void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
 
 /* .data */
 #pragma explicit_zero_data on
-U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

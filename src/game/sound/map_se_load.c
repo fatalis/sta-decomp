@@ -162,5 +162,5 @@ void MapSe_Init_0_001E1D70(void) {
 }
 
 /* .bss */
-s32 gMapSeLoadBss_004BC2E0[0x4] __attribute__((section(".bss")));
-s32 gMapSeLoadBss_004BC2D0[0x4] __attribute__((section(".bss")));
+s32 gMapSeLoadBss_004BC2E0[0x4];
+s32 gMapSeLoadBss_004BC2D0[0x4];

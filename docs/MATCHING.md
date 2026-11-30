@@ -414,6 +414,8 @@ stretch of splat's data:
   `__attribute__((aligned(N)))` lowers that, down to 1, for objects retail
   packs tighter. Write it only where it differs: `tools/drop_align.py` (run it
   after `tools/own_data.py`, which writes one on every object) drops the rest.
+  It drops section(".data") and section(".bss") too: an object over 8 bytes
+  goes there by itself.
   An object that needs one is often a piece of a larger object.
 - String literals go to `.rodata` (compile_c.sh passes `-str readonly`).
   `tools/string_literals.py` writes

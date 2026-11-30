@@ -18,8 +18,8 @@ extern s32 gSaveSystemStepBss_004BC39C[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .rodata */
 /* .bss */
-u8 gSaveSystemStepBss_004BCF40[0x3d0] __attribute__((section(".bss")));
-u8 gSaveSystemStepBss_004BCBC0[0x380] __attribute__((section(".bss")));
+u8 gSaveSystemStepBss_004BCF40[0x3d0];
+u8 gSaveSystemStepBss_004BCBC0[0x380];
 
 #pragma explicit_zero_data on
 
@@ -664,5 +664,5 @@ void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
 }
 
 /* .bss */
-U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380 __attribute__((section(".bss")));
-u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss")));
+U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380;
+u8 gSaveSystemStepBss_004BC360[0x20];

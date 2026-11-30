@@ -789,10 +789,10 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
 }
 
 /* .bss */
-s32 gUiAnimBss_00486980[0x4] __attribute__((section(".bss")));
+s32 gUiAnimBss_00486980[0x4];
 
 /* .data */
 #pragma explicit_zero_data on
-U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Q gUiAnimData_001F25D0[0x1] __attribute__((section(".data"))) = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
-Q gUiAnimData_001F25E0[0x1] __attribute__((section(".data"))) = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Q gUiAnimData_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
+Q gUiAnimData_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

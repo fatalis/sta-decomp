@@ -405,4 +405,4 @@ s32 Snd_UpdateBgm_0_0012C7C0(void) {
 }
 
 /* .bss */
-u8 gSoundBankLoadBss_00222B50[0x10] __attribute__((section(".bss")));
+u8 gSoundBankLoadBss_00222B50[0x10];

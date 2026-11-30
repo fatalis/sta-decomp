@@ -24,7 +24,7 @@ extern void *gShopBss_004A32EC[];
 /* .bss */
 extern s32 gShopBss_004A331C[];
 extern s32 gShopBss_004A3318[];
-u16 gShopBss_004A3310[0x8] __attribute__((section(".bss")));
+u16 gShopBss_004A3310[0x8];
 
 s32 D_004A32F0[0x8];
 extern s32 gShopBss_004A3318[];
@@ -416,4 +416,4 @@ void ShopProc_BackB_0_001A13F0(Obj *o)
 }
 
 /* .bss */
-s32 gShopBss_004A32E0[0x4] __attribute__((section(".bss")));
+s32 gShopBss_004A32E0[0x4];

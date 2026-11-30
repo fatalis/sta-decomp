@@ -177,4 +177,4 @@ void Menu_SetCursor_1_0018B840(s32 i, s32 v)
 #pragma explicit_zero_data on
 
 /* .bss */
-s32 gMenuProcBss_004A0F90[0xc] __attribute__((section(".bss")));
+s32 gMenuProcBss_004A0F90[0xc];

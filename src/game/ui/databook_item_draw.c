@@ -368,6 +368,6 @@ void DbItem_Update_0_00197B80(P *p) {
 #pragma explicit_zero_data on
 
 /* .bss */
-f32 gDatabookItemDrawBss_004A1440[0x4] __attribute__((section(".bss")));
-s32 gDatabookItemDrawBss_004A1430[0x4] __attribute__((section(".bss")));
-u8 gDbItemProcDrawInfoBss_004A13F0[0x40] __attribute__((section(".bss")));
+f32 gDatabookItemDrawBss_004A1440[0x4];
+s32 gDatabookItemDrawBss_004A1430[0x4];
+u8 gDbItemProcDrawInfoBss_004A13F0[0x40];

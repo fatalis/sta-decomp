@@ -171,6 +171,6 @@ void Vibe_Clear_1_00160350(void) {
 }
 
 /* .bss */
-u8 gVibrationBss_003174F0[0x27010] __attribute__((section(".bss")));
-Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)] __attribute__((section(".bss")));
-s32 gVibrationBss_003172E0[0x80] __attribute__((section(".bss")));
+u8 gVibrationBss_003174F0[0x27010];
+Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)];
+s32 gVibrationBss_003172E0[0x80];

@@ -265,5 +265,5 @@ s32 Stats_CalcWeight_0_001D1170(void) {
 }
 
 /* .bss */
-u8 gStatsBss_004B62E0[0xa0] __attribute__((section(".bss")));
-U_StatBlock gStatsBss_004B5DD0[9] __attribute__((section(".bss")));
+u8 gStatsBss_004B62E0[0xa0];
+U_StatBlock gStatsBss_004B5DD0[9];

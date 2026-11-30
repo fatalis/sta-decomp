@@ -487,4 +487,4 @@ void TexAnim_Init_0_00175C80(void)
 }
 
 /* .bss */
-U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0 __attribute__((section(".bss")));
+U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0;

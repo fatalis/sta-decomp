@@ -263,11 +263,11 @@ void DbChar_Update_0_00196940(Ev *arg0) {
 
 /* .data */
 #pragma explicit_zero_data on
-u8 gDatabookCharUpdateWrapData_001F2E80[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookCharUpdateWrapData_001F2EC0 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
-U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+u8 gDatabookCharUpdateWrapData_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookCharUpdateWrapData_001F2EC0 = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
+U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 /* .bss */
-s32 gDatabookCharUpdateWrapBss_004A13E0[0x4] __attribute__((section(".bss")));
-u8 gDbCharProcDrawInfoBss_004A13A0[0x40] __attribute__((section(".bss")));
-s32 gDatabookCharUpdateWrapBss_004A11A0[0x80] __attribute__((section(".bss")));
+s32 gDatabookCharUpdateWrapBss_004A13E0[0x4];
+u8 gDbCharProcDrawInfoBss_004A13A0[0x40];
+s32 gDatabookCharUpdateWrapBss_004A11A0[0x80];

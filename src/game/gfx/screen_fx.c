@@ -863,4 +863,4 @@ void ScreenFx_DrawAll_2_00159680(void) {
 }
 
 /* .bss */
-U_WeatherState gWeatherState_002F19B0 __attribute__((section(".bss")));
+U_WeatherState gWeatherState_002F19B0;

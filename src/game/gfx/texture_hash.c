@@ -209,4 +209,4 @@ void Tex_RegisterTtix_0_00178080(s32 **arg0) {
 }
 
 /* .bss */
-U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8] __attribute__((section(".bss")));
+U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8];

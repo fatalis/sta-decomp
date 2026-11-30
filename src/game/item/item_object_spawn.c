@@ -227,7 +227,7 @@ extern Vec gItemObjectSpawnData_001F3830;
 extern s32 gPlayerSbss_002022BC;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-Obj3D gItemObjectSpawnBss_004AC630[4] __attribute__((section(".bss")));
+Obj3D gItemObjectSpawnBss_004AC630[4];
 
 extern s16 D_004AC5A4[];
 /* Keep both banks in the same .bss block as their header when the data
@@ -874,8 +874,8 @@ s32 Item_LoadTableB_0_001AFFA0(void *a) {
 
 /* .data */
 #pragma explicit_zero_data on
-Vec gItemObjectSpawnData_001F3820 __attribute__((section(".data"))) = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec gItemObjectSpawnData_001F3830 __attribute__((section(".data"))) = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec gItemObjectSpawnData_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec gItemObjectSpawnData_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 /* .bss */
-volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0 __attribute__((section(".bss")));
+volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0;

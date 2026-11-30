@@ -11,4 +11,4 @@ f32 Angle_Wrap2PiB_2_00146B90(f32 a)
 }
 
 /* .bss */
-f32 gAngleBBss_00270560[0x278] __attribute__((section(".bss")));
+f32 gAngleBBss_00270560[0x278];

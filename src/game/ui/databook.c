@@ -89,9 +89,9 @@ void UiAnim_Get_1_0017F840(s32, s32 *);
 const s8 gDatabookRodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
 #pragma explicit_zero_data on
-u8 gDatabookData_001F2E00[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookData_001F2E40 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
-s32 gDatabookData_001F2E60[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
+u8 gDatabookData_001F2E00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookData_001F2E40 = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
+s32 gDatabookData_001F2E60[0x4] = { 0, 1, 2, 0 };
 
 static inline s8 *find(s32 id) {
     u32 i;

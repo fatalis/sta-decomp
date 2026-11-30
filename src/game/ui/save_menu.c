@@ -235,8 +235,8 @@ void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
 #pragma explicit_zero_data on
 
 /* .bss */
-s32 gSaveMenuBss_004A1020[0xc] __attribute__((section(".bss")));
+s32 gSaveMenuBss_004A1020[0xc];
 
 /* .data */
 #pragma explicit_zero_data on
-U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

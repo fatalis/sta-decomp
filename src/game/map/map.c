@@ -32,8 +32,8 @@ extern s32 gMapBss_004B4BB8[];
 extern f32 gMapBss_004B4B94[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-s32 gMapBss_004B4BC0[0x4] __attribute__((section(".bss")));
-s32 gMapBss_004B4BB0[0x4] __attribute__((section(".bss")));
+s32 gMapBss_004B4BC0[0x4];
+s32 gMapBss_004B4BB0[0x4];
 
 extern f32 D_004B4B98[];
 extern s32 D_004B4B9C[];
@@ -475,4 +475,4 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
 }
 
 /* .bss */
-f32 gMapBss_004B4B90[0x8] __attribute__((section(".bss")));
+f32 gMapBss_004B4B90[0x8];

@@ -194,7 +194,7 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
 
 /* Ui_DrawGauge_0_00182EF0 */
 /* .bss */
-s8 gUiGaugeBss_0048D170[0x1e0] __attribute__((section(".bss")));
+s8 gUiGaugeBss_0048D170[0x1e0];
 
 void Ui_DrawGauge_0_00182EF0(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     S_Ui_DrawGauge_0_00182EF0 t;
@@ -1530,24 +1530,24 @@ void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id
 }
 
 /* .bss */
-O_Ui_LoadItemImageSmall_3_001833E0 *gUiGaugeBss_0048D110[0xc] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048D100[0x4] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048D0F0[0x4] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048D0E0[0x4] __attribute__((section(".bss")));
-f32 gUiGaugeBss_0048D0D0[0x4] __attribute__((section(".bss")));
-s8 gUiGaugeBss_0048D0A0[0x30] __attribute__((section(".bss")));
-G_MenuProc_DrawScrolled_0_00184CF0 gUiGaugeBss_0048D060 __attribute__((section(".bss")));
-f32 gUiGaugeBss_0048D040[0x8] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048D000[0x10] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048CFC0[0x10] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048CF80[0x10] __attribute__((section(".bss")));
-s32 gUiGaugeBss_0048CF40[0x10] __attribute__((section(".bss")));
-char gUiGaugeBss_0048CE40[0x100] __attribute__((section(".bss")));
-u8 gUiGaugeBss_0048C4B0[0x990] __attribute__((section(".bss")));
-u8 gUiGaugeBss_004884B0[0x4000] __attribute__((section(".bss")));
-u8 gUiGaugeBss_004880B0[0x400] __attribute__((section(".bss")));
-s8 gUiGaugeBss_004870B0[0x1000] __attribute__((section(".bss")));
-u8 gUiGaugeBss_004869D0[0x6e0] __attribute__((section(".bss")));
-u8 gUiGaugeBss_004869B0[0x20] __attribute__((section(".bss")));
-s32 gUiGaugeBss_004869A0[0x4] __attribute__((section(".bss")));
-u8 gUiGaugeBss_00486990[0x10] __attribute__((section(".bss")));
+O_Ui_LoadItemImageSmall_3_001833E0 *gUiGaugeBss_0048D110[0xc];
+s32 gUiGaugeBss_0048D100[0x4];
+s32 gUiGaugeBss_0048D0F0[0x4];
+s32 gUiGaugeBss_0048D0E0[0x4];
+f32 gUiGaugeBss_0048D0D0[0x4];
+s8 gUiGaugeBss_0048D0A0[0x30];
+G_MenuProc_DrawScrolled_0_00184CF0 gUiGaugeBss_0048D060;
+f32 gUiGaugeBss_0048D040[0x8];
+s32 gUiGaugeBss_0048D000[0x10];
+s32 gUiGaugeBss_0048CFC0[0x10];
+s32 gUiGaugeBss_0048CF80[0x10];
+s32 gUiGaugeBss_0048CF40[0x10];
+char gUiGaugeBss_0048CE40[0x100];
+u8 gUiGaugeBss_0048C4B0[0x990];
+u8 gUiGaugeBss_004884B0[0x4000];
+u8 gUiGaugeBss_004880B0[0x400];
+s8 gUiGaugeBss_004870B0[0x1000];
+u8 gUiGaugeBss_004869D0[0x6e0];
+u8 gUiGaugeBss_004869B0[0x20];
+s32 gUiGaugeBss_004869A0[0x4];
+u8 gUiGaugeBss_00486990[0x10];

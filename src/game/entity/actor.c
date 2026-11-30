@@ -1497,4 +1497,4 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
 }
 
 /* .bss */
-u8 gActorBss_002704D0[0x80] __attribute__((section(".bss")));
+u8 gActorBss_002704D0[0x80];

@@ -80,7 +80,7 @@ u32 sceSifSetDma(void *, s32);
 /* Se_UpdateStatus and Se_ParseVoiceMap address the 8 by 32 voice map
  * at offset 0x420 from D_004BA500. */
 /* .bss */
-s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32] __attribute__((section(".bss")));
+s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32];
 
 M_Se_SetPortVolume_0_001DA720 D_004BA900;
 M_Se_SetPortVolume_0_001DA720 D_004BA880[0x4];
@@ -545,5 +545,5 @@ s32 Se_PollTransferB_0_001DB4D0(void) {
 }
 
 /* .bss */
-s32 gSeBss_004BA2F0[0x4] __attribute__((section(".bss")));
-s32 gSeBss_004BA2E0[0x4] __attribute__((section(".bss")));
+s32 gSeBss_004BA2F0[0x4];
+s32 gSeBss_004BA2E0[0x4];

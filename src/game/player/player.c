@@ -4852,17 +4852,17 @@ void PlayerData_InitNew_0_001C9EA0(void) {
 #pragma explicit_zero_data on
 
 /* .bss */
-u8 gPlayerBss_004B4D10[0x10a0] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4D00[0x4] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4CF0 __attribute__((section(".bss")));
-u8 gPlayerBss_004B4CE0[0x10] __attribute__((section(".bss")));
-u8 gPlayerBss_004B4CD0[0x10] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4CC0[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4CB0[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4CA0[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4C90[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4C80[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4C70[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4C60[0x1] __attribute__((section(".bss")));
-Vec gPlayerBss_004B4C50[0x1] __attribute__((section(".bss")));
-u8 gPlayerBss_004B4C40[0x10] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4D10[0x10a0];
+f32 gPlayerBss_004B4D00[0x4];
+Vec gPlayerBss_004B4CF0;
+u8 gPlayerBss_004B4CE0[0x10];
+u8 gPlayerBss_004B4CD0[0x10];
+Vec gPlayerBss_004B4CC0[0x1];
+Vec gPlayerBss_004B4CB0[0x1];
+Vec gPlayerBss_004B4CA0[0x1];
+Vec gPlayerBss_004B4C90[0x1];
+Vec gPlayerBss_004B4C80[0x1];
+Vec gPlayerBss_004B4C70[0x1];
+Vec gPlayerBss_004B4C60[0x1];
+Vec gPlayerBss_004B4C50[0x1];
+u8 gPlayerBss_004B4C40[0x10];

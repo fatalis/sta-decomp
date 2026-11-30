@@ -737,5 +737,5 @@ void Hud_UpdateWeaponSlots_0_0019C560(void) {
 
 /* .data */
 #pragma explicit_zero_data on
-T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060 __attribute__((section(".data"))) = { 0.0f, 10.0f, 0.0f, 0.0f };
-T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070 __attribute__((section(".data"))) = { 0.0f, 10.0f, 0.0f, 0.0f };
+T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060 = { 0.0f, 10.0f, 0.0f, 0.0f };
+T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070 = { 0.0f, 10.0f, 0.0f, 0.0f };

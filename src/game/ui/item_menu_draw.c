@@ -603,12 +603,12 @@ void ItemMenuProc_Pos_0_0019DE90(s32 i, s8 *a1, s8 *a2) {
 
 /* .data */
 #pragma explicit_zero_data on
-u8 gItemMenuDrawData_001F3080[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gItemMenuDrawData_001F30C0 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gItemMenuDrawData_001F3080, 7, 0xc0400000, 0, 0 } };
-U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-V gItemMenuDrawData_001F3120[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-V gItemMenuDrawData_001F3130[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+u8 gItemMenuDrawData_001F3080[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gItemMenuDrawData_001F30C0 = { .w = { 0, 5, 0, (u32)gItemMenuDrawData_001F3080, 7, 0xc0400000, 0, 0 } };
+U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+V gItemMenuDrawData_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+V gItemMenuDrawData_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 
 /* .bss */
 unsigned char gItemMenuDrawBss_004A1A4C[0x4] __attribute__((section(".bss")));

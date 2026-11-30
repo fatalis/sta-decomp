@@ -837,14 +837,14 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
 }
 
 /* .bss */
-s8 gShopMenuBss_004BABE0[0x40] __attribute__((section(".bss")));
-s32 gShopMenuBss_004BABB0[0xc] __attribute__((section(".bss")));
-u8 gShopMenuBss_004BAB70[0x40] __attribute__((section(".bss")));
-char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss")));
+s8 gShopMenuBss_004BABE0[0x40];
+s32 gShopMenuBss_004BABB0[0xc];
+u8 gShopMenuBss_004BAB70[0x40];
+char gShopMenuBss_004BAA70[0x100];
 
 /* .data */
 #pragma explicit_zero_data on
-U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-S gShopMenuData_001F3AB0[0x1] __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+S gShopMenuData_001F3AB0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };

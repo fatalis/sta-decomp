@@ -142,6 +142,6 @@ f32 Msg_GetAlpha_0_0018B110(void) {
 }
 
 /* .bss */
-s32 gMessageBss_004A0F80[0x4] __attribute__((section(".bss")));
-s8 gMessageBss_004A0F60[0x20] __attribute__((section(".bss")));
-u8 gMessageBss_004A0B50[0x410] __attribute__((section(".bss")));
+s32 gMessageBss_004A0F80[0x4];
+s8 gMessageBss_004A0F60[0x20];
+u8 gMessageBss_004A0B50[0x410];
