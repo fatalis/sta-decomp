@@ -61,8 +61,5 @@ s32 gTaskRunSbss_00201F20;
 #endif
 
 /* .bss */
-u8 gTaskRunBss_002F0F5C[0x4] __attribute__((section(".bss")));
-u8 gTaskRunBss_002F0F58[0x4] __attribute__((section(".bss")));
-u8 gTaskRunBss_002F0F54[0x4] __attribute__((section(".bss")));
-u8 gTaskRunBss_002F0F50[0x4] __attribute__((section(".bss")));
+u8 gTaskRunBss_002F0F50[0x10] __attribute__((section(".bss")));
 s32 gTaskRunBss_002F0F40[0x4] __attribute__((section(".bss")));

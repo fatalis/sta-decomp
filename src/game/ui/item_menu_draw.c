@@ -605,8 +605,7 @@ void ItemMenuProc_Pos_0_0019DE90(s32 i, s8 *a1, s8 *a2) {
 #pragma explicit_zero_data on
 extern u8 gEquipDrawBss_00495B60[];
 extern u8 gEquipDrawBss_00496B60[];
-/* data twins (src/game/data/item_menu_draw_bss.c): gItemMenuDrawBss_004A329C, gItemMenuDrawBss_004A32A0 */
-u8 gItemMenuDrawBss_004A329C[0x4];
+/* data twins (src/game/data/item_menu_draw_bss.c): gItemMenuDrawBss_004A32A0 */
 u16 gItemMenuDrawBss_004A32A0[0x2];
 void Databook_Draw_0_001952B0(void);
 void DbChar_Draw_0_00195E30(void);
@@ -632,7 +631,7 @@ unsigned char D_004A32A8__grp[0x4] __attribute__((aligned(8)));
 unsigned char D_004A32AC__grp[0x4];
 /* data group (src/game/data/item_menu_draw_bss.c): gItemMenuProcDrawInfoBss_004A30E0__grp: gItemMenuProcDrawInfoBss_004A30E0@0x0, gItemMenuProcDrawInfoBss_004A30F0@0x10, gItemMenuProcDrawInfoBss_004A3100@0x20, gItemMenuProcDrawInfoBss_004A3110@0x30, gItemMenuProcDrawInfoBss_004A3120@0x40, gItemMenuProcDrawInfoBss_004A3130@0x50, gItemMenuProcDrawInfoBss_004A3140@0x60, gItemMenuProcDrawInfoBss_004A3150@0x70 */
 unsigned char gItemMenuProcDrawInfoBss_004A30E0__grp[0x170];
-/* data group (src/game/data/item_menu_draw_bss.c): gItemMenuProcDrawInfoBss_004A3250__grp: gItemMenuProcDrawInfoBss_004A3250@0x0, gItemMenuProcDrawInfoBss_004A3264@0x14, gItemMenuProcDrawInfoBss_004A327C@0x2c, gItemMenuProcDrawInfoBss_004A3280@0x30, gItemMenuProcDrawInfoBss_004A328C@0x3c */
+/* data group (src/game/data/item_menu_draw_bss.c): gItemMenuProcDrawInfoBss_004A3250__grp: gItemMenuProcDrawInfoBss_004A3250@0x0, gItemMenuProcDrawInfoBss_004A3280@0x30 */
 unsigned char gItemMenuProcDrawInfoBss_004A3250__grp[0x40];
 /* data twins (src/game/data/sdata.c): gItemMenuDrawSdata_00201D70 */
 f32 gItemMenuDrawSdata_00201D70 = -2.99f;
@@ -649,7 +648,7 @@ s32 gItemMenuDrawSbss_002021F8;
 /* data twins (src/game/data/sbss.c): gItemMenuDrawSbss_00202200 */
 s32 gItemMenuDrawSbss_00202200;
 /* data twins (src/game/data/item_menu_draw_bss.c): gItemMenuDrawBss_004A3290 */
-s32 gItemMenuDrawBss_004A3290[0x1];
+s32 gItemMenuDrawBss_004A3290[0x4];
 /* data twins (src/game/data/item_menu_draw_rodata.c): gItemMenuDrawRodata_001FD5B0 */
 s8 gItemMenuDrawRodata_001FD5B0[0x8] = "+%d\000\000\000\000\000";
 /* data twins (src/game/data/sbss.c): gItemMenuDrawSbss_002021E0 */
@@ -658,10 +657,6 @@ s32 gItemMenuDrawSbss_002021E0;
 s32 gItemMenuDrawSbss_002021EC;
 /* data twins (src/game/data/sbss.c): gItemMenuDrawSbss_002021F4 */
 s32 gItemMenuDrawSbss_002021F4;
-/* data twins (src/game/data/item_menu_draw_bss.c): gItemMenuDrawBss_004A3294 */
-s32 gItemMenuDrawBss_004A3294[0x1];
-/* data twins (src/game/data/item_menu_draw_bss.c): gItemMenuDrawBss_004A3298 */
-f32 gItemMenuDrawBss_004A3298[0x1];
 /* data twins (src/game/data/sbss.c): gItemMenuDrawSbss_002021F0 */
 s32 gItemMenuDrawSbss_002021F0;
 /* data twins (src/game/data/sbss.c): gItemMenuDrawSbss_002021FC */

@@ -12,7 +12,6 @@ typedef struct {
     u8 pad[0xC];
 } Buf;
 typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; V4 a; V8 b; } Src;
-extern s8 gAttackHandleRodata_001FDE10[];
 void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix_1_00163C80(s8 *, Vec *);
@@ -21,7 +20,7 @@ s32 Snd_PlaySeAttached_1_00131560(s32, s32, s8 *);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetMatrixOrAim_0_00167740(s8 *, void *);
 void Mtx_RotateToward_0_00146140(Vec *, f32, f32);
-void sprintf(s8 *, s8 *, s32);
+void sprintf(s8 *, const s8 *, s32);
 s32 Sfx_GetDataPtr_0_001672A0(s8 *);
 void Sfx_GetState_0_001672B0(s8 *, s32);
 s32 Sfx_GetOwner_1_001675D0(s8 *);
@@ -74,7 +73,7 @@ void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 
                         Sfx_SetMatrixOrAim_0_00167740(h, M2);
                         break;
                     default:
-                        sprintf(str, gAttackHandleRodata_001FDE10, name);
+                        sprintf(str, "abnormal sfxevent-parameter. in SFX(%d)\n", name);
                         break;
                     }
                     if (((B8 *)(*(s8 **)(a0 + 0x90) + 0x18A))->b1) {
@@ -121,6 +120,3 @@ void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-int gAttackHandleRodata_001FDE04[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0, 0, 0 };
-s8 gAttackHandleRodata_001FDE10[0x2d] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "abnormal sfxevent-parameter. in SFX(%d)\012\000\000\000\000\000";
-unsigned char pad_001FDE3D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };

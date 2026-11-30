@@ -365,25 +365,16 @@ s16 Se_VolumeCurveB_0_001DC0F0(s32 a) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gSeDmaSbss_00202330 */
 s32 gSeDmaSbss_00202330;
-/* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA34, gSeDmaBss_004BAA48, gSeDmaBss_004BAA4C, gSeDmaBss_004BAA50 */
-s16 gSeDmaBss_004BAA34[0x6];
-s32 gSeDmaBss_004BAA48[0x1];
-s32 gSeDmaBss_004BAA4C[0x1];
-s32 gSeDmaBss_004BAA50[0x1];
-/* data group (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA60__grp: gSeDmaBss_004BAA60@0x0, gSeDmaBss_004BAA64@0x4, gSeDmaBss_004BAA68@0x8, gSeDmaBss_004BAA6C@0xc */
+/* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA50 */
+s32 gSeDmaBss_004BAA50[0x4];
+/* data group (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA60__grp: gSeDmaBss_004BAA60@0x0 */
 unsigned char gSeDmaBss_004BAA60__grp[0x10];
 /* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA2C */
 s32 gSeDmaBss_004BAA2C[0x1];
 /* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA40 */
-s32 gSeDmaBss_004BAA40[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA44 */
-s32 gSeDmaBss_004BAA44[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA54 */
-s32 gSeDmaBss_004BAA54[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA58 */
-s32 gSeDmaBss_004BAA58[0x2];
+s32 gSeDmaBss_004BAA40[0x4];
 /* data twins (src/game/data/save_system_start_bss.c): gSeDmaBss_004BAA30 */
-s32 gSeDmaBss_004BAA30[0x1];
+s32 gSeDmaBss_004BAA30[0x4];
 #endif
 
 /* .data */

@@ -1,5 +1,4 @@
 #include "m2c.h"
-#pragma readonly_strings on
 typedef struct { s32 a; s32 b; s32 c; } V3;
 typedef struct { u8 pad[6]; s16 h6; u8 pad2[2]; s32 w0C; } Z;
 s32 Arc_FindByHash_2_0015ABD0(s32);
@@ -9,7 +8,7 @@ void File_Close_2_0015AB80(s32);
 void Arc_LoadFileTo_1_0015A080(s32, s8 *, s32);
 void sceVu0Normalize(void *, void *);
 void memset(void *, s32, s32);
-void strcpy(s8 *, s8 *);
+void strcpy(s8 *, const s8 *);
 void memcpy(void *, void *, s32);
 void SaveSys_Init_1_001E85E0(s32, s32, void *, s8 *, s32);
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -20,7 +19,6 @@ f32 D_001F1B30[0xC] = { 0.5f, 0.0f, 0.2f };
 f32 D_001F1B60[0xC] = { 0.2509804f, 0.5019608f, 0.39215687f };
 f32 D_001F1B90[4] = { 0.0627451f, 0.0627451f, 0.0627451f, 0.0f };
 V3 D_001F1BA0 = { (s32)"sta_abyss.ico", (s32)"sta_abyss.ico", (s32)"sta_abyss.ico" };
-extern s8 gGameSaveRodata_001FAB00[];
 
 void Game_InitSaveIcon_1_00128D10(void) {
     V3 v;
@@ -35,7 +33,7 @@ void Game_InitSaveIcon_1_00128D10(void) {
     sceVu0Normalize(D_001F1B30, D_001F1B30);
     memset(buf, 0, 0x3C4);
     strcpy(buf, "PS2D");
-    strcpy(buf + 0xC0, gGameSaveRodata_001FAB00);
+    strcpy(buf + 0xC0, "\203V\203\203\203h\203E\203^\203\217\201[\203A\203r\203X"); /* シャドウタワーアビス */
     *(s16 *)(buf + 6) = 0xE;
     *(s32 *)(buf + 0xC) = 0x60;
     memcpy(buf + 0x10, D_001F1AF0, 0x40);
@@ -50,4 +48,3 @@ void Game_InitSaveIcon_1_00128D10(void) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gGameSaveRodata_001FAB00[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7d, 0x56, -0x7d, -0x7d, -0x7d, 0x68, -0x7d, 0x45, -0x7d, 0x5e, -0x7d, -0x71, -0x7f, 0x5b, -0x7d, 0x41, -0x7d, 0x72, -0x7d, 0x58, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

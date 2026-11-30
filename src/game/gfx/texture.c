@@ -642,7 +642,7 @@ s16 Tex_Release_1_00177570(E30 *p) {
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data group (src/game/data/texture_bss_0047F080.c): gTextureBss_004830C0__grp: gTextureBss_004830C0@0x0, gTextureBss_004830C4@0x4, gTextureBss_004830C8@0x8, gTextureBss_004830CC@0xc, gTextureBss_004830D0@0x10, gTextureBss_004830D4@0x14, gTextureBss_004830D8@0x18, gTextureBss_004830DC@0x1c, gTextureBss_004830E0@0x20, gTextureBss_004830E4@0x24, gTextureBss_004830E8@0x28, gTextureBss_004830EC@0x2c, gTextureBss_004830F0@0x30 */
+/* data group (src/game/data/texture_bss_0047F080.c): gTextureBss_004830C0__grp: gTextureBss_004830C0@0x0, gTextureBss_004830D0@0x10, gTextureBss_004830E0@0x20, gTextureBss_004830F0@0x30 */
 unsigned char gTextureBss_004830C0__grp[0x40];
 /* data twins (src/game/data/sbss.c): gTextureSbss_0020200C */
 s32 gTextureSbss_0020200C;

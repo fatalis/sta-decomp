@@ -530,13 +530,7 @@ u8 D_0042D8AC__grp[0x4];
 /* data group (src/game/data/texture_bss.c): D_0042D8B0__grp: gModelLoadBss_0042D8B0@0x0 */
 u8 D_0042D8B0__grp[0x4];
 /* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D880 */
-volatile s32 gModelLoadBss_0042D880[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D884 */
-volatile s32 gModelLoadBss_0042D884[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D888 */
-volatile s32 gModelLoadBss_0042D888[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D88C */
-volatile s32 gModelLoadBss_0042D88C[0x1];
+volatile s32 gModelLoadBss_0042D880[0x4];
 /* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D890 */
 volatile s32 gModelLoadBss_0042D890[0x1];
 /* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D894 */

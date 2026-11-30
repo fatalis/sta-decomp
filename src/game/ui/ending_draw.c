@@ -14,7 +14,7 @@ typedef struct { s32 x0; u8 pad[0x10]; Flags8 f14; } A;
 void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-extern s32 gEndingDrawRodata_00201A70[];
+extern const s32 gEndingDrawRodata_00201A70[];
 extern f32 gEndingDrawSbss_00202408;
 extern f32 gEndingDrawSbss_0020240C;
 extern s32 gEndingDrawSbss_00202410;
@@ -30,7 +30,7 @@ void *MenuLayout_GetSub_1_00189020(s32);
 void *MenuLayout_Get_1_00189050(s32);
 s32 Msg_GetText_2_00195B10(s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, s32 *, s32 *, Col_Ending_Draw_0_001EDAD0 *, s32);
-s32 Strm_PlayFile_2_00130590(s32 *, s32, s32);
+s32 Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Ending_DrawText_0_001ED850 */
 void Ending_DrawText_0_001ED850(void) {
@@ -168,7 +168,7 @@ void func_00100000(void);
 /* .rodata */
 #pragma explicit_zero_data on
 void func_00100000(void);
-s32 gEndingDrawRodata_00201A70[0x44] __attribute__((section(".rodata"))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (s32)func_00100000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const s32 gEndingDrawRodata_00201A70[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (s32)func_00100000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

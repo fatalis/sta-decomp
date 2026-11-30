@@ -6,7 +6,6 @@
 #include "game/save.h"
 typedef union { u32 w; u8 b[4]; } Col;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-extern char gDatabookCharListRodata_001FD358[];
 extern f32 gDatabookCharListSdata_00201D40;
 char* DbChar_GetListName_1_00196C50(s32 i);
 void DbCharProc_Pos_0_00196CB0(s32 arg0, void *arg1, void *arg2);
@@ -23,10 +22,10 @@ void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
 char *DbChar_GetListName_1_00196C50(s32 i)
 {
     if (i < 0)
-        return gDatabookCharListRodata_001FD358;
+        return "\201H\201H\201H\201H"; /* ？？？？ */
     if (Bestiary_IsSeen_2_001A9EC0(i))
         return DbChar_GetName_0_00195970(i);
-    return gDatabookCharListRodata_001FD358;
+    return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
 /* DbCharProc_Pos_0_00196CB0 */
@@ -85,7 +84,6 @@ void DbItem_Draw_0_00196E20(u8 *arg0) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gDatabookCharListRodata_001FD358[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

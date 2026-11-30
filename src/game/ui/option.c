@@ -1521,17 +1521,10 @@ f32 gOptionSdata_00201D1C = -1.0f;
 s32 gOptionSbss_00202128;
 s32 gOptionSbss_0020212C;
 s32 gOptionSbss_00202130;
-/* data twins (src/game/data/load_menu_bss.c): gOptionBss_004A10C0, gOptionBss_004A10C4, gOptionBss_004A10C8, gOptionBss_004A10D0, gOptionBss_004A10D4, gOptionBss_004A10D8, gOptionBss_004A10DC, gOptionBss_004A10E0, gOptionBss_004A10E4, gOptionBss_004A10E8 */
-s32 gOptionBss_004A10C0[0x1];
-s32 gOptionBss_004A10C4[0x1];
-s32 gOptionBss_004A10C8[0x2];
-s32 gOptionBss_004A10D0[0x1];
-s32 gOptionBss_004A10D4[0x1];
-f32 gOptionBss_004A10D8[0x1];
-F_Option_Update_2_0018EAE0 gOptionBss_004A10DC[0x4 / sizeof(F_Option_Update_2_0018EAE0)];
-s32 gOptionBss_004A10E0[0x1];
-s32 gOptionBss_004A10E4[0x1];
-s32 gOptionBss_004A10E8[0x2];
+/* data twins (src/game/data/load_menu_bss.c): gOptionBss_004A10C0, gOptionBss_004A10D0, gOptionBss_004A10E0 */
+s32 gOptionBss_004A10C0[0x4];
+s32 gOptionBss_004A10D0[0x4];
+s32 gOptionBss_004A10E0[0x4];
 /* data twins (src/game/data/option_rodata.c): gStrMono_001FCE60, gStrStereo_001FCE68, gOptionRodata_001FCE70, gStrSound_001FCE88, gOptionRodata_001FCE90, gOptionRodata_001FCEA0, gOptionRodata_001FCEB0, gStrScreenRatio_001FCEC0, gOptionRodata_001FCED0, gOptionRodata_001FCEF0 */
 u8 gStrMono_001FCE60[0x5] = "MONO\000";
 u8 gStrStereo_001FCE68[0x7] = "STEREO\000";
@@ -1568,16 +1561,9 @@ int gOptionRodata_001FCFE8__grp[0x46] __attribute__((aligned(8))) = { 0x5f938b8e
 #endif
 
 /* .bss */
-s32 gOptionBss_004A108C[0x1] __attribute__((section(".bss")));
-s32 gOptionBss_004A1088[0x1] __attribute__((section(".bss")));
-s32 gOptionBss_004A1084[0x1] __attribute__((section(".bss")));
-s32 gOptionBss_004A1080[0x1] __attribute__((section(".bss")));
-u8 gOptionBss_004A1078[0x8] __attribute__((section(".bss")));
-u8 gOptionBss_004A1074[0x4] __attribute__((section(".bss")));
-u8 gOptionBss_004A1070[0x4] __attribute__((section(".bss")));
-s32 gOptionBss_004A106C[0x1] __attribute__((section(".bss")));
-s32 gOptionBss_004A1068[0x1] __attribute__((section(".bss")));
-f32 gOptionBss_004A1060[0x2] __attribute__((section(".bss")));
+s32 gOptionBss_004A1080[0x4] __attribute__((section(".bss")));
+u8 gOptionBss_004A1070[0x10] __attribute__((section(".bss")));
+f32 gOptionBss_004A1060[0x4] __attribute__((section(".bss")));
 u8 gOptionBss_004A1050[0x10] __attribute__((section(".bss")));
 
 /* .data */

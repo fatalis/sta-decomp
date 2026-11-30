@@ -144,10 +144,7 @@ f32 Msg_GetAlpha_0_0018B110(void) {
 /* .bss */
 s32 gMessageBss_004A0F80[0x4] __attribute__((section(".bss")));
 s8 gMessageBss_004A0F60[0x20] __attribute__((section(".bss")));
-B gMessageBss_004A0F5C[0x4 / sizeof(B)] __attribute__((section(".bss")));
-f32 gMessageBss_004A0F58[0x1] __attribute__((section(".bss")));
-s32 gMessageBss_004A0F54[0x1] __attribute__((section(".bss")));
-u8 gMessageBss_004A0B50[0x404] __attribute__((section(".bss")));
+u8 gMessageBss_004A0B50[0x410] __attribute__((section(".bss")));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

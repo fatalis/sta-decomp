@@ -131,17 +131,10 @@ f32 fabsf(f32);
    uninitialised objects in reverse order) */
 /* .bss */
 s32 gMenuBss_004A0B30[0x8] __attribute__((section(".bss")));
-s8 gMenuBss_004A0B2C[0x4] __attribute__((section(".bss")));
-u8 gMenuBss_004A0B28[0x4] __attribute__((section(".bss")));
-s32 gMenuBss_004A0B24[0x1] __attribute__((section(".bss")));
-s8 gMenuBss_004A0B20[0x4] __attribute__((section(".bss")));
-f32 gMenuBss_004A0B1C[0x1] __attribute__((section(".bss")));
-f32 gMenuBss_004A0B18[0x1] __attribute__((section(".bss")));
-f32 gMenuBss_004A0B14[0x1] __attribute__((section(".bss")));
-f32 gMenuBss_004A0B10[0x1] __attribute__((section(".bss")));
-volatile u32 gMenuBss_004A0B0C[0x1] __attribute__((section(".bss")));
+s8 gMenuBss_004A0B20[0x10] __attribute__((section(".bss")));
+f32 gMenuBss_004A0B10[0x4] __attribute__((section(".bss")));
 
-s16 D_004A0AF0[0xe];
+s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4];      /* also D_004A0AE8, D_004A0AEC */
 u8 D_004A0950[0x190];
 u8 D_004A0900[0x50];
@@ -898,7 +891,4 @@ s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss")));
 #pragma explicit_zero_data on
 void Option_DrawFrame_0_0018E980(void);
 void (*gMenuData_001F2930[0x2c])(void *) __attribute__((section(".data"))) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-f32 gMenuData_001F29E0[0x1] __attribute__((section(".data"))) = { -2.89f };
-f32 gMenuData_001F29E4[0x1] __attribute__((section(".data"))) = { -2.89f };
-f32 gMenuData_001F29E8[0x1] __attribute__((section(".data"))) = { -2.89f };
-f32 gMenuData_001F29EC[0x1] __attribute__((section(".data"))) = { -2.89f };
+f32 gMenuData_001F29E0[4] __attribute__((section(".data"))) = { -2.89f, -2.89f, -2.89f, -2.89f };

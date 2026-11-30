@@ -37,7 +37,7 @@ extern s16 gCreditsSbss_00202350;
 extern s16 D_00202352;
 extern s16 gCreditsSbss_00202354;
 extern s16 D_00202356;
-extern u8 gCreditsRodata_001FE714[];
+extern const u8 gCreditsRodata_001FE714[];
 extern s16 gCreditsSdata_00201E40;
 extern s16 gCreditsSbss_0020233C;
 extern f32 gCreditsSbss_00202338;
@@ -48,7 +48,7 @@ extern f32 gCreditsSdata_00201E48;
 #pragma explicit_zero_data on
 S gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 S gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-extern s32 gCreditsRodata_001FE730[];
+extern const s32 gCreditsRodata_001FE730[];
 extern f32 gCreditsSbss_00202344;
 extern s32 gCreditsSdata_00201E4C;
 void Credits_Update_0_001DCC30(O *o);
@@ -66,7 +66,7 @@ s8* Msg_GetText_2_00195B10(s32);
 void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Col_CreditsProc_DrawText_0_001DCF80 col, f32 y, f32 sc);
 void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
 void Color_Pulse_1_00187960(f32, Col_TitleProc_DrawPushStart_0_001DD510 *);
-void Strm_PlayFile_2_00130590(s32 *, s32, s32);
+void Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Credits_DrawFrame_0_001DC900__ */
 
@@ -334,7 +334,7 @@ void Credits_HandleEvent_0_001DD650(s32 *arg0) {
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-extern u8 gCreditsRodata_001FE714[];
+extern const u8 gCreditsRodata_001FE714[];
 /* data twins (src/game/data/sdata.c): gCreditsSdata_00201E44, gCreditsSdata_00201E48 */
 f32 gCreditsSdata_00201E44 = -128.0f;
 f32 gCreditsSdata_00201E48 = -128.0f;
@@ -359,5 +359,5 @@ s32 gCreditsSdata_00201E4C = (s32)((u8 *)gCreditsRodata_001FE714 + 0x4);
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gCreditsRodata_001FE714[0x1c] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-s32 gCreditsRodata_001FE730[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };

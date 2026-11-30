@@ -3,7 +3,6 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
-#pragma readonly_strings on
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } O_SaveMenu_ConfirmLoad_0_0018D060;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;

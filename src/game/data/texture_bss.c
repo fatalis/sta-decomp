@@ -17,7 +17,4 @@ u8 gModelLoadBss_0042D89C[0x4];
 s32 gModelLoadBss_0042D898[0x1];
 s32 gModelLoadBss_0042D894[0x1];
 s32 gModelLoadBss_0042D890[0x1];
-s32 gModelLoadBss_0042D88C[0x1];
-s32 gModelLoadBss_0042D888[0x1];
-s32 gModelLoadBss_0042D884[0x1];
-s32 gModelLoadBss_0042D880[0x1] __attribute__((aligned(16)));
+s32 gModelLoadBss_0042D880[0x4];

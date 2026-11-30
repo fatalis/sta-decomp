@@ -9,7 +9,4 @@ u8 gGsPacketBss_002F19AC[0x4];
 u8 gGsPacketBss_002F19A8[0x4];
 u32 gGfxUploadBss_002F19A4[0x1];
 u32 gGsPacketBss_002F19A0[0x1];
-u32 gGsPacketBss_002F199C[0x1];
-u8 gGsPacketBss_002F1998[0x4];
-u8 gGsPacketBss_002F1994[0x4];
-u8 gGsPacketBss_002F1990[0x4] __attribute__((aligned(16)));
+u8 gGsPacketBss_002F1990[0x10];

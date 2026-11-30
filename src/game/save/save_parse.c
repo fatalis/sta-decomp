@@ -47,9 +47,9 @@ void PlayTime_CopyClock_1_001DF930(u8 *);
 void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p) {
     s32 *d;
     u8 *s;
-    s8 *c1 = &gSaveParseRodata_001FD988[1];
-    s8 *c2 = &gSaveParseRodata_001FD988[2];
-    s8 *c3 = &gSaveParseRodata_001FD988[3];
+    const s8 *c1 = &gSaveParseRodata_001FD988[1];
+    const s8 *c2 = &gSaveParseRodata_001FD988[2];
+    const s8 *c3 = &gSaveParseRodata_001FD988[3];
 
     while (1) {
         d = (s32 *)((u8 *)p + 0x10);
@@ -69,7 +69,7 @@ void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p) {
 
 /* Save_WriteOptions_1_001A8CA0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001A8CA0 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001A8CA0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;
@@ -112,9 +112,9 @@ void Save_ApplyLoaded_0_001A8E30(void) {
 void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
     s32 *d;
     u8 *s;
-    s8 *c1 = &gSaveParseRodata_001FD988[1];
-    s8 *c2 = &gSaveParseRodata_001FD988[2];
-    s8 *c3 = &gSaveParseRodata_001FD988[3];
+    const s8 *c1 = &gSaveParseRodata_001FD988[1];
+    const s8 *c2 = &gSaveParseRodata_001FD988[2];
+    const s8 *c3 = &gSaveParseRodata_001FD988[3];
 
     while (1) {
         d = (s32 *)((u8 *)p + 0x10);
@@ -143,7 +143,7 @@ void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p) {
 
 /* Save_ParseGame_1_001A9080 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_ParseGame_1_001A9080(Rec_Save_ParseGame_1_001A9080 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_ParseGame_1_001A9080(Rec_Save_ParseGame_1_001A9080 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;
@@ -194,14 +194,8 @@ int gSaveParseRodata_001FD9B8__grp[0x6] __attribute__((aligned(8))) = { 0x614d54
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gSaveParseRodata_001FD988[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x45 };
-const u8 gSaveParseRodata_001FD989[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x4e };
-const u8 gSaveParseRodata_001FD98A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x44 };
-const u8 gSaveParseRodata_001FD98B[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x5f, 0, 0, 0, 0 };
-s8 gSaveParseRodata_001FD990[0x1] __attribute__((section(".rodata"))) = { 0x4f };
-const u8 gSaveParseRodata_001FD991[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x50 };
-const u8 gSaveParseRodata_001FD992[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x54 };
-const u8 gSaveParseRodata_001FD993[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
-s8 gSaveParseRodata_001FD998[0x1] __attribute__((section(".rodata"))) = { 0x53 };
-const u8 gSaveParseRodata_001FD999[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x59 };
-const u8 gSaveParseRodata_001FD99A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
+const s8 gSaveParseRodata_001FD988[8] = "END_";
+const s8 gSaveParseRodata_001FD990[8] = "OPTa";
+const s8 gSaveParseRodata_001FD998[0x1] = { 0x53 };
+const u8 gSaveParseRodata_001FD999[0x1] __attribute__((aligned(1))) = { 0x59 };
+const u8 gSaveParseRodata_001FD99A[0x1] __attribute__((aligned(2))) = { 0x53 };

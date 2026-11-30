@@ -27,7 +27,6 @@ typedef struct {
 extern s32 gGameOverResetSbss_0020221C;
 #pragma explicit_zero_data on
 S gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
-extern char gGameOverResetRodata_001FD660[];
 void GameOver_Reset_0_0019E8A0(void);
 void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c);
@@ -35,7 +34,7 @@ Ctx* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(Elem *, s32, void (*)(), s32);
 void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, Col_GameOverProc_DrawText_0_0019EA60 *, S *, s32);
-void Text_Draw_2_001875C0(f32, char *, f32, f32, u32, u32);
+void Text_Draw_2_001875C0(f32, const char *, f32, f32, u32, u32);
 char* Msg_GetText_2_00195B10(s32);
 void Color_Pulse_1_00187960(f32, Col_GameOverProc_DrawText_0_0019EA60 *);
 
@@ -142,7 +141,7 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->x2C.c.a;
-            Text_Draw_2_001875C0(o->x38, gGameOverResetRodata_001FD660, o->x3C, 1.0f, 1, col.w);
+            Text_Draw_2_001875C0(o->x38, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", o->x3C, 1.0f, 1, col.w); /* ＧＡＭＥ　ＯＶＥＲ */
         }
     }
 }
@@ -158,4 +157,3 @@ s32 gGameOverResetSbss_0020221C;
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gGameOverResetRodata_001FD660[0x20] __attribute__((section(".rodata"))) = { -0x7e, 0x66, -0x7e, 0x60, -0x7e, 0x6c, -0x7e, 0x64, -0x7f, 0x40, -0x7e, 0x6e, -0x7e, 0x75, -0x7e, 0x64, -0x7e, 0x71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

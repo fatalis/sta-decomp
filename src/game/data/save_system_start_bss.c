@@ -8,18 +8,9 @@
    save_system_start, save_system_step, save_system_update, se, se_dma,
    se_flush, shop_menu, task_callback, task_find, task_step */
 
-s32 gSeDmaBss_004BAA6C[0x1];
-u8 gSeDmaBss_004BAA68[0x4];
-s32 gSeDmaBss_004BAA64[0x1];
-u8 gSeDmaBss_004BAA60[0x4];
-s32 gSeDmaBss_004BAA58[0x2];
-s32 gSeDmaBss_004BAA54[0x1];
-u8 gSeDmaBss_004BAA50[0x4];
-u8 gSeDmaBss_004BAA4C[0x4];
-u8 gSeDmaBss_004BAA48[0x4];
-s32 gSeDmaBss_004BAA44[0x1];
-s32 gSeDmaBss_004BAA40[0x1];
-u8 gSeDmaBss_004BAA34[0xc] __attribute__((aligned(4))); /* also D_004BAA36 */
-s32 gSeDmaBss_004BAA30[0x1];
+u8 gSeDmaBss_004BAA60[0x10];
+u8 gSeDmaBss_004BAA50[0x10];
+s32 gSeDmaBss_004BAA40[0x4];
+s32 gSeDmaBss_004BAA30[0x4];
 s32 gSeDmaBss_004BAA2C[0x1];
 u8 gSeBss_004BAA28[0x4];

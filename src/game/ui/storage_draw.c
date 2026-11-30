@@ -155,4 +155,4 @@ s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
 
 /* .rodata */
 #pragma explicit_zero_data on
-int gStorageDrawRodata_001FD82C[0x1] __attribute__((section(".rodata"))) = { 0 };
+const int gStorageDrawRodata_001FD82C[0x1] = { 0 };

@@ -25,9 +25,15 @@ ADDR = {m.group(1): int(m.group(2), 16) for f in ("symbol_addrs.txt", "symbol_ad
         for m in re.finditer(r"^(\w+) = 0x([0-9A-Fa-f]+)", (ROOT / "config" / f).read_text(), re.M)}
 
 
-def starts(ob):
-    """Where in 16 bytes each kind starts: where retail has its first object."""
-    start, first = {}, {}
+ROWS = {(m.group(3), m.group(2)): int(m.group(1), 16) + 0x100000 for m in re.finditer(
+    r"^ +- \[0x([0-9A-Fa-f]+), (\.\w+), ([\w/]+)\]", (ROOT / "config/sta.jp.yaml").read_text(), re.M)}
+
+
+def starts(ob, rel=""):
+    """Where in 16 bytes each kind starts: where retail has its first object
+    (or the unit's section, whose first object may be a literal)."""
+    unit = re.sub(r"^src/|\.c$", "", rel)
+    start, first = {k: a % 16 for (u, k), a in ROWS.items() if u == unit}, {}
     for k, s in enumerate(ob.secs):
         if s["sh_size"]:
             first.setdefault(s.name, k)
@@ -38,12 +44,12 @@ def starts(ob):
     return start
 
 
-def sig(o, start=None):
+def sig(o, start=None, rel=""):
     """What the file links as: each section kind's bytes, largest alignment, and
     where every symbol and relocation lands (an object has a section of its own)."""
     ob = ct.Obj(o)
     kinds, place = {}, {}
-    start = starts(ob) if start is None else start
+    start = starts(ob, rel) if start is None else start
     first = {}
     for k, s in enumerate(ob.secs):
         if s["sh_size"]:
@@ -84,10 +90,10 @@ def one(p, tmp):
     for nm in (False, True):
         if od.compile_err(text, rel, o, nm) is not None:
             return rel, 0, len(ms)
-        want.append(sig(o))
+        want.append(sig(o, rel=rel))
 
     def ok(t):
-        return all(od.compile_err(t, rel, o, nm) is None and sig(o) == want[nm] for nm in (False, True))
+        return all(od.compile_err(t, rel, o, nm) is None and sig(o, rel=rel) == want[nm] for nm in (False, True))
     new, gone = text, 0
     for m in reversed(ms):
         t = new[:m.start()] + new[m.end():]

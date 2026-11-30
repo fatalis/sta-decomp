@@ -173,8 +173,6 @@ extern B *gItemObjectSbss_00202288;
 extern s32 *gItemObjectBss_004B4B80[];
 extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
-extern s8 gItemObjectRodata_001FD9D0[];
-extern s8 gItemObjectRodata_001FD9F0[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
 extern s32 *gItemObjectBss_004B4B84[];
@@ -210,7 +208,7 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
 s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out);
 Obj3D* ItemObj_AllocSlot_1_001AE360(s16 id, u8 side);
 void Pool_Free_2_00128580(A *, s32 *);
-void sprintf(s8 *, s8 *, s32);
+void sprintf(s8 *, const s8 *, s32);
 void strcpy(s8 *, s8 *);
 s32 File_HashName_3_00159D10(s8 *);
 s32 Arc_FindByHash_2_0015ABD0(s32);
@@ -278,8 +276,6 @@ void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
 /* ItemMdl_Update_0_001AB690 */
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((section(".rodata"))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((section(".rodata"))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 static inline void cleanup(void) {
     if (gItemObjectBss_004B4B80[0]) Pool_Free_2_00128580(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);
@@ -318,8 +314,8 @@ void ItemMdl_Update_0_001AB690(void) {
     if (!gItemObjectSbss_00202288->fA8.f.b1) {
         c = gItemObjectSbss_00202288->h9E == 2 && gItemObjectSbss_00202288->h9C >= 800;
         k = gItemObjectSbss_00202288->h9C;
-        if (c) sprintf(buf1, gItemObjectRodata_001FD9D0, k);
-        else sprintf(buf1, gItemObjectRodata_001FD9F0, k);
+        if (c) sprintf(buf1, "equip/e%4.04dm.stm", k);
+        else sprintf(buf1, "item/i%4.04dm.stm", k);
         strcpy(buf2, buf1);
         if (gItemObjectBss_004B4B78) {
             s = Arc_FindByHash_2_0015ABD0(File_HashName_3_00159D10(buf1));
@@ -1112,7 +1108,6 @@ void ItemObj_GetMatrix_0_001ADC60(Node_ItemObj_GetMatrix_0_001ADC60 *n, Mtx *out
 
 /* ItemObj_BindCaps_1_001ADD30 */
 /* the FOURCC literal lives in .rodata */
-#pragma readonly_strings on
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 static inline void fix(Obj3D *o) {
@@ -1253,9 +1248,8 @@ B *gItemObjectSbss_00202288;
 A *gItemObjectSbss_00202290;
 s32 gItemObjectSbss_002022A0;
 Ent *gItemObjectSbss_002022B0;
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B70, gItemObjectBss_004B4B74, gItemObjectBss_004B4B80, gItemObjectBss_004B4B88 */
-s32 gItemObjectBss_004B4B70[0x1];
-s32 gItemObjectBss_004B4B74[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B70, gItemObjectBss_004B4B80, gItemObjectBss_004B4B88 */
+s32 gItemObjectBss_004B4B70[0x4];
 s32 *gItemObjectBss_004B4B80[0x1];
 s32 gItemObjectBss_004B4B88[0x2];
 /* data group (src/game/data/pad_get_connected_bss_004AC630.c): D_004AC970__grp: gItemObjectBss_004AC970@0x0 */
@@ -1266,10 +1260,6 @@ u8 D_004AE370__grp[0x3400];
 unsigned char D_001FD99B__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
 /* data group (src/game/data/save_parse_rodata.c): D_001FD9B3__grp: gItemObjectRodata_001FD9B3@0x0 */
 unsigned char D_001FD9B3__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B78 */
-s32 gItemObjectBss_004B4B78[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B7C */
-s32 gItemObjectBss_004B4B7C[0x1];
 /* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
 s32 *gItemObjectBss_004B4B84[0x1];
 /* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */

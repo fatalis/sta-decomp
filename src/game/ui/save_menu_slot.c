@@ -545,30 +545,25 @@ unsigned char pad_001FCD6D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
 /* data twins (src/game/data/sbss.c): gSaveMenuSlotSbss_0020211C */
 f32 gSaveMenuSlotSbss_0020211C;
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gStrSavedataD_001FCD00 */
-char gStrSavedataD_001FCD00[0x10] = "SAVEDATA %d\000\000\000\000\000";
+char gStrSavedataD_001FCD00[0x10] = "SAVEDATA %d\000\000\000\000\000"; /* SAVEDATA %d      */
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gStrHp4d4d_001FCD10 */
-char gStrHp4d4d_001FCD10[0x10] = "HP %4d/%4d\000\000\000\000\000\000";
+char gStrHp4d4d_001FCD10[0x10] = "HP %4d/%4d\000\000\000\000\000\000"; /* HP %4d/%4d       */
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gStrMp4d4d_001FCD20 */
-char gStrMp4d4d_001FCD20[0x10] = "MP %4d/%4d\000\000\000\000\000\000";
+char gStrMp4d4d_001FCD20[0x10] = "MP %4d/%4d\000\000\000\000\000\000"; /* MP %4d/%4d       */
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gSaveMenuSlotRodata_001FCD30 */
 char gSaveMenuSlotRodata_001FCD30[0x10] = { 0x4c, 0x4f, 0x43, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gStrTime2d2d2d_001FCD40 */
-char gStrTime2d2d2d_001FCD40[0x18] = "TIME %2d:%2d:%2d\000\000\000\000\000\000\000\000";
+char gStrTime2d2d2d_001FCD40[0x18] = "TIME %2d:%2d:%2d\000\000\000\000\000\000\000\000"; /* TIME %2d:%2d:%2d         */
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gStrEmpty_001FCD58 */
-char gStrEmpty_001FCD58[0x8] = " EMPTY \000";
+char gStrEmpty_001FCD58[0x8] = " EMPTY \000"; /* EMPTY   */
 /* data twins (src/game/data/ui_gauge_rodata2_001FCCC0.c): gSaveMenuSlotRodata_001FCD60 */
-char gSaveMenuSlotRodata_001FCD60[0xd] = "----\000\000\000\000\000\000\000\000\000";
+char gSaveMenuSlotRodata_001FCD60[0xd] = "----\000\000\000\000\000\000\000\000\000"; /* ----          */
 #endif
 
 /* .bss */
 Flags8 gSaveMenuSlotBss_004A1010[0x10 / sizeof(Flags8)] __attribute__((section(".bss")));
-f32 gSaveMenuSlotBss_004A100C[0x1] __attribute__((section(".bss")));
-f32 gSaveMenuSlotBss_004A1008[0x1] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A1000[0x2] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FFC[0x1] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FF8[0x1] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FF4[0x1] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FF0[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A1000[0x4] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FF0[0x4] __attribute__((section(".bss")));
 s32 gSaveMenuSlotBss_004A0FC0[0xc] __attribute__((section(".bss")));
 
 /* .data */
