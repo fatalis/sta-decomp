@@ -384,7 +384,6 @@ void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_M
 }
 
 /* Camera_UpdateView_1_001296C0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 void Camera_UpdateView_1_001296C0(void) {
     VQ a;
@@ -412,7 +411,7 @@ void Camera_UpdateView_1_001296C0(void) {
         break;
     }
     s = (D_00222A10.raw[0] == 1) ? 0.622222245f : 1.0f;
-    fov = 3.1415927f * fov / 360.0f;
+    fov = PI * fov / 360.0f;
     gGameMainSdata_00201C14 = s * (128.0f * (1.0f / tanf(fov)));
     if (D_00222A10.raw[0] == 1) {
         Mtx_BuildProjection_2_001294A0(&D_00222910, &D_002228D0, &D_00222890, gGameMainSdata_00201C14, 1.42857146f, 2.22996521f, 2048.0f, 2048.0f, 650.0f, 564.0f, (f32)gGameMainSdata_00201C20, (f32)gGameMainSdata_00201C24, gGameMainSdata_00201C18, gGameMainSdata_00201C1C);
@@ -592,7 +591,6 @@ void Frame_RenderGame_1_0012A070(void) {
 }
 
 /* Frame_UpdateGame_1_0012A520 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
 static inline s32 IS_Frame_UpdateGame_1_0012A520(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
@@ -729,7 +727,6 @@ void Frame_FlushN_1_0012AB40(s32 arg0) {
 }
 
 /* Loading_Loop_0_0012AC00 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define IDX ((&gMapSbss_00201E80.a)[1])
 #define ARR ((s32 **)(&gMapSbss_00201E80.a + 2))
 
@@ -1031,7 +1028,6 @@ void Frame_RenderLoading_0_0012B600(void) {
 }
 
 /* Game_RunSubLoop_0_0012B8E0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     Mtx v;

@@ -73,7 +73,6 @@ s32 MapColl_CapsuleCastAll_1_001B3240(void *, void *, void *, s32, s32);
 s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, s32, s32);
 
 /* Enemy_AttachEffect_1_0013C0D0 */
-static inline f32 u2f_Enemy_AttachEffect_1_0013C0D0(u32 x) { return x; }
 
 void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;
@@ -96,7 +95,7 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
         e = Enemy_GetPart_1_0013DC70(a, slot);
         e->f150 = 1.0f;
         e->id = (*(u8 **)((s8 *)a + 0x514))[id * 4 - 4000];
-        e->f148 = scale * (u2f_Enemy_AttachEffect_1_0013C0D0((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
+        e->f148 = scale * (u2f((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
         e->f144 = 0;
         return;
     }
@@ -115,7 +114,7 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
             m->x1C = 0;
         }
     }
-    Mdl_SetBoneRotation_0_001710D0(s->p28, s->p20[i].id, scale * (u2f_Enemy_AttachEffect_1_0013C0D0(s->p20[i].spd) * 0.0078125f), x, y);
+    Mdl_SetBoneRotation_0_001710D0(s->p28, s->p20[i].id, scale * (u2f(s->p20[i].spd) * 0.0078125f), x, y);
     sceVu0CopyVector(s->p18 + 0xA0, &gZeroVec_003139A0);
 }
 
@@ -279,12 +278,11 @@ u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b) {
 
 
 
-static inline f32 u2f_Enemy_SetMotion_2_0013C360(u32 x) { return x; }
 
 static inline void jump(Actor *a, f32 dt) {
     Vec t;
     ActorCtl *p = &a->body->ctl;
-    p->x50.y = 333.2f * (u2f_Enemy_SetMotion_2_0013C360(*(u16 *)(a->unk4B0 + 0x246)) / 4096.0f);
+    p->x50.y = 333.2f * (u2f(*(u16 *)(a->unk4B0 + 0x246)) / 4096.0f);
     sceVu0ScaleVector(&t, &p->x50, dt);
     sceVu0AddVector(&p->pos, &t, &p->pos);
     Enemy_Set5B2b6w2_1_0013E730(a, 1);

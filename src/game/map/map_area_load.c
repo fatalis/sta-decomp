@@ -56,7 +56,6 @@ void PointLight_Add_0_0015C730(s32, Vec *, f32, f32, f32, f32, u8, u8, u8, u8, u
 T* LightGroup_Get_0_0015B900(s32 i);
 
 /* Map_OnAreaLoaded_0_001B6800 */
-static inline f32 u2f(u32 x) { return x; }
 
 void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     f32 v[4];

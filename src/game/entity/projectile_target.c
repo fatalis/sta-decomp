@@ -60,7 +60,7 @@ s8 *Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_)
                 sceVu0Normalize(&d, &d);
                 dp = sceVu0InnerProduct(a1, &d);
                 if (!(h < fabsf(dp))) {
-                    dist = dist * ((3.1415927f - kk * fabsf(dp)) / 3.1415927f);
+                    dist = dist * ((PI - kk * fabsf(dp)) / PI);
                     if (dist < bb) {
                         bb = dist;
                         bestObj = cur;
@@ -131,7 +131,6 @@ void Proj_ReleaseEffect_0_001476D0(S *a) {
 }
 
 /* Proj_UpdateHoming_0_00147710 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 static inline s32 cur_Proj_UpdateHoming_0_00147710(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
 static inline s32 e10(u16 t) { return t == 0x10; }
 static inline s32 e1031(u16 t) { return t == 0x10 || t == 0x31; }
@@ -191,9 +190,9 @@ void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt) {
     Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->m.m[2], c ? &gPlayerSbss_002022E4->body->ctl.pos : &gMatrixFromData_001F2160, &ang, 0);
     at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
-    if (3.1415927f < fabsf(ang - o->xB4)) {
-        if (ang < o->xB4) k = 6.2831855f;
-        else k = -6.2831855f;
+    if (PI < fabsf(ang - o->xB4)) {
+        if (ang < o->xB4) k = TWO_PI;
+        else k = -TWO_PI;
         ang += k;
     }
     ang -= o->xB4;

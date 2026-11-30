@@ -33,8 +33,6 @@ u16 *Text_ParseEscape_1_00188AF0(u16 *, Col *);
  * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
  * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
-static inline f32 u2f(u32 x) { return x; }
-static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
 s32 Text_Render_2_00188010(T *t, Col col) {
     f32 x;
@@ -78,7 +76,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
         f = t->x18 * (t->x14 - (f32)n * t->x1C);
         if (!(f <= 1.0f)) f = 1.0f;
         if (f < 0.0f) f = 0.0f;
-        col.c.a = mu(col.c.a, f);
+        col.c.a = u2fScale(col.c.a, f);
         if (col.c.a >= 0x80) ret = 1; else ret = 0;
         if (t->x8.b3 == 0) {
             cc = (u16)c;
@@ -112,7 +110,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
                 f32 u0, v0, th, tw, du, dv;
                 v.x = t->x0 + x;
                 v.y = t->x4 + y;
-                v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * mu(r->x12, t->x20));
+                v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x12, t->x20));
                 v.w = t->x4 + y + gTextRenderSdata_00201CEC * t->x20;
                 g = (TEX *)gFontLoadBss_0048D350[r->x16];
                 u0 = r->x0;
@@ -136,7 +134,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
                 if (t->x8.b4) {
                     x += (f32)t->xC;
                 } else {
-                    x += (f32)(t->xC + 2) + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * mu(r->x14, t->x20));
+                    x += (f32)(t->xC + 2) + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x14, t->x20));
                 }
             }
             col.c.a = a;

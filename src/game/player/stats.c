@@ -35,7 +35,6 @@ static inline s32 isType_Stats_CalcAttack_0_001CF510(u16 t) {
     }
     return 0;
 }
-static inline f32 u2f(u32 x) { return x; }
 static inline void addv(R *a0, E_Stats_CalcAttack_0_001CF510 *e, f32 k) {
     a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->v[0]));
     a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->v[1]));

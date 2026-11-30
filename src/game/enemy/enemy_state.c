@@ -173,12 +173,7 @@ void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, u8 arg1) {
 }
 
 /* Enemy_UpdatePartStat_0_0013F0C0 */
-static inline s32 clamp_Enemy_UpdatePartStat_0_0013F0C0(s32 v, s32 hi) {
-    if (v < 0) v = 0;
-    if (hi < v) v = hi;
-    return v;
-}
-static inline void upd5_Enemy_UpdatePartStat_0_0013F0C0(ActorPart *e, s32 l1, s32 l2) { e->value = clamp_Enemy_UpdatePartStat_0_0013F0C0(e->value - l1, l2); }
+static inline void upd5_Enemy_UpdatePartStat_0_0013F0C0(ActorPart *e, s32 l1, s32 l2) { e->value = clamp(e->value - l1, l2); }
 
 void Enemy_UpdatePartStat_0_0013F0C0(Actor *a, u8 k) {
     ActorPart *e;
@@ -212,18 +207,13 @@ void Enemy_InitPart_1_0013F1B0(Actor *o, u8 i)
 /* Enemy_BreakPart_0_0013F210 */
 /* Enemy_BreakPart_0_0013F210: matched. upd3 passes the limit twice through a 3-param inline (upd5_Enemy_BreakPart_0_0013F210), which avoids CSE of tbl[k] with pp. */
 
-static inline s32 clamp_Enemy_BreakPart_0_0013F210(s32 v, s32 hi) {
-    if (v < 0) v = 0;
-    if (hi < v) v = hi;
-    return v;
-}
 
 static inline void upd(ActorPart *e, s32 lim) {
-    e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - lim, lim);
+    e->value = clamp(e->value - lim, lim);
 }
 
-static inline void upd4(ActorPart *e, Actor *a, u8 k) { e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - a->partDefs[k]->value, a->partDefs[k]->value); }
-static inline void upd5_Enemy_BreakPart_0_0013F210(ActorPart *e, s32 l1, s32 l2) { e->value = clamp_Enemy_BreakPart_0_0013F210(e->value - l1, l2); }
+static inline void upd4(ActorPart *e, Actor *a, u8 k) { e->value = clamp(e->value - a->partDefs[k]->value, a->partDefs[k]->value); }
+static inline void upd5_Enemy_BreakPart_0_0013F210(ActorPart *e, s32 l1, s32 l2) { e->value = clamp(e->value - l1, l2); }
 static inline void upd3(A_Enemy_BreakPart_0_0013F210 *a, u8 k) { upd5_Enemy_BreakPart_0_0013F210(&a->x51C[k], a->tbl[k]->x20, a->tbl[k]->x20); }
 
 void Enemy_BreakPart_0_0013F210(A_Enemy_BreakPart_0_0013F210 *a, u8 idx, s32 flag) {

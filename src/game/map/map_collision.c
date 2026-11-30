@@ -120,12 +120,12 @@ s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 
     if (k != 0) {
     s = &gPlayerSbss_002022E4->body->ctl;
     sceVu0CopyVector(&p, s + 0x40);
-    t = 3.1415927f + (*(H **)(s + 0x18))->x24;
-    yaw = 180.0f * ((t - 6.2831855f * (s32)(0.15915494f * t)) + (t < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f) / 3.1415927f;
+    t = PI + (*(H **)(s + 0x18))->x24;
+    yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) / PI;
     sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData_0_001715B0(e->x40) + 0x200);
     sceVu0SubVector(&q, &m[3], &p);
-    { f32 d = sqrtf(sceVu0InnerProduct(&q, &q)); q.w = d; } a = 180.0f * atan2f(-q.x, -q.z) / 3.1415927f;
-    b = 180.0f * atan2f(m[2].x, m[2].z) / 3.1415927f;
+    { f32 d = sqrtf(sceVu0InnerProduct(&q, &q)); q.w = d; } a = 180.0f * atan2f(-q.x, -q.z) / PI;
+    b = 180.0f * atan2f(m[2].x, m[2].z) / PI;
     fl = (gMapCommandBss_00317238[0] & 0x2000) != 0;
     r = send(&msg, a2, k, o->id, idx, &q, yaw, b, a, fl);
     } else {

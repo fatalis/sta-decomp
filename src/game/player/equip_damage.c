@@ -28,7 +28,6 @@ void Snd_PlaySe_3_00131600(s32, s32);
 s32 rand(void);
 
 /* Equip_DamageWeapon_0_001CC450 */
-static inline f32 u2f(u32 x) { return x; }
 static inline T_Equip_DamageWeapon_0_001CC450 *getT_Equip_DamageWeapon_0_001CC450(s32 i) {
     X_Equip_DamageWeapon_0_001CC450 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];

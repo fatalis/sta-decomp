@@ -35,9 +35,6 @@ void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
 void Trap_UpdateIdle_1_001BA680(MapObjArea *, u32, f32, f32);
 void Trap_SetState_0_001BA850(MapObjArea *, f32, u32, f32);
 
-static inline f32 uintToFloat(u32 value) {
-    return value;
-}
 
 void Trap_Update_0_001BA3F0(MapObjArea *area, u32 index, f32 dt, f32 x) {
     TrapPlacement *placement;
@@ -56,10 +53,10 @@ void Trap_Update_0_001BA3F0(MapObjArea *area, u32 index, f32 dt, f32 x) {
         return;
     }
 
-    scaleX = (1.0f / 4096.0f) * uintToFloat(placement->scaleX);
-    scaleZ = (1.0f / 4096.0f) * uintToFloat(placement->scaleZ);
+    scaleX = (1.0f / 4096.0f) * u2f(placement->scaleX);
+    scaleZ = (1.0f / 4096.0f) * u2f(placement->scaleZ);
     horizontalScale = scaleX < scaleZ ? scaleZ : scaleX;
-    radius = uintToFloat(definition->radius);
+    radius = u2f(definition->radius);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
     if (MapObj_IsActorNear_0_001B9E00(frame + 0x230, definition->flags13.b3, radius * (f32)horizontalScale)) {
         if (!object->flags52.b6) {

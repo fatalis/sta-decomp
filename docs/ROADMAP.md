@@ -44,8 +44,16 @@ parameter list) and the code stays the same.
 What is left are matching knobs: a spelling that changes a unit's code (argument
 order, width or sign, an integer for a pointer). `build/headers_report.txt` and
 `build/unify_protos_left.txt` list them; they stay as they are, and the list is the
-exception list. Not done yet: a comment on each knob, and shared inlines, files and
-names (plan phases 4 to 6).
+exception list. Not done yet: a comment on each knob.
+
+Shared inlines and macros (phase 4): the float angle constants `PI`, `TWO_PI`,
+`INV_TWO_PI` and `WRAP(x)` are in `common.h`, and the units use them (a literal
+that differs, such as `0.01745f` or `3.141592f`, stays one). The copies of the
+decompiler's helper bodies are one each: `u2f`, `umin`, `isZero`, `clamp`,
+`u2fScale` (common.h), `Player_GetCtl` (actor.h), and the table search
+`MapState_FindSlot` (save/map_state.c). Left: the inline groups of two to six copies
+whose names the code doesn't make evident; the open-coded player checks; the 118
+gotos. Then files and names (plan phases 5 and 6).
 
 <!-- style:start -->
 | 2026-11-30 | count |
@@ -57,10 +65,10 @@ names (plan phases 4 to 6).
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,387 |
 | prototypes in .c | 3,084 |
-| `static inline` | 530 |
-| `#define` in .c | 180 |
+| `static inline` | 429 |
+| `#define` in .c | 130 |
 | goto | 118 |
-| pi literals | 417 |
+| pi literals | 8 |
 | prototypes spelled more than one way | 723 |
 | externs typed more than one way | 147 |
 | code files | 459 |

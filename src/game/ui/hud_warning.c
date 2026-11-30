@@ -4,6 +4,7 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/math.h"
+#include "common.h"
 typedef struct { u8 c[2]; } B2;
 extern B2 gHudWarningSdata_00201E28;
 extern Flags8 D_00222A54[];
@@ -12,7 +13,6 @@ void GsPkt_SetReg_3_001543E0(u32, u64);
 s32 PlayerData_GetStatusTimer_0_001CE200(s32);
 
 /* Hud_DrawWarning_0_001BC7A0 */
-static inline f32 u2f(u32 x) { return x; }
 static inline s8 *getp(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
@@ -59,7 +59,7 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
         return;
     }
     amp = (u8)((hi - lo) / 2);
-    amp = (u8)((f32)(lo + (u8)amp) + u2f(amp) * sinf(6.2831855f * (f32)(a2 % (u8)per) / u2f(per)));
+    amp = (u8)((f32)(lo + (u8)amp) + u2f(amp) * sinf(TWO_PI * (f32)(a2 % (u8)per) / u2f(per)));
     GsPkt_BeginAD_3_001545D0();
     GsPkt_SetReg_3_001543E0(0x42, 0x44);
     GsPkt_Flush_1_001544C0();
@@ -68,11 +68,6 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
 }
 
 /* Hud_DrawOverlay_0_001BCB60 */
-static inline ActorCtl *cur(void) {
-    if (gPlayerSbss_002022E4 == 0) return 0;
-    if (gPlayerSbss_002022E4->unk518 == 0) return 0;
-    return &gPlayerSbss_002022E4->body->ctl;
-}
 
 void Hud_DrawOverlay_0_001BCB60(void) {
     ActorCtl *p;
@@ -83,7 +78,7 @@ void Hud_DrawOverlay_0_001BCB60(void) {
     s32 i;
     B2 t;
 
-    p = cur();
+    p = Player_GetCtl();
     if (p == 0) return;
     GsPkt_BeginAD_3_001545D0();
     GsPkt_SetReg_3_001543E0(0x40, gGsPacketBss_002F1420[0]);
@@ -92,7 +87,7 @@ void Hud_DrawOverlay_0_001BCB60(void) {
     gHudWarningSbss_002022E0 = (Option_GetByte2_0_001A94A0() == 2) ? 0x2C : 0;
     Hud_DrawCompass_0_001BBCC0();
     if (p->i5 == 1) {
-        q = cur();
+        q = Player_GetCtl();
         if (q != 0 && (q->x3D5 == 3 || q->x3D5 == 4) && D_00222A54[0].f.b2) {
             GsPkt_BeginAD_3_001545D0();
             GsPkt_SetReg_3_001543E0(0x42, 0x48);
@@ -100,7 +95,7 @@ void Hud_DrawOverlay_0_001BCB60(void) {
             Hud_DrawQuad_1_001BC610(-8, -8, 8, 8, -0x8000, 1, q->x450);
         }
     } else if (p->i5 == 2) {
-        q = cur();
+        q = Player_GetCtl();
         if (q != 0) {
             c = (u32)(128.0f * (-1.0f * (q->x3D0 / -0.17453293f))) << 24;
             GsPkt_BeginAD_3_001545D0();

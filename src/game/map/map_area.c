@@ -339,7 +339,6 @@ struct O_Map_DrawArea_0_001B37F0 {
     u8 pad18C[0x1D8 - 0x18C];
     Flags8 f1D8;
 };
-static inline f32 u2f_Map_DrawArea_0_001B37F0(u32 x) { return x; }
 static inline void mk(E_Map_DrawArea_0_001B37F0 *e, N *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
@@ -348,7 +347,7 @@ static inline void mk(E_Map_DrawArea_0_001B37F0 *e, N *s1, s32 i, s32 j) {
     for (k = 0; k < 3; k++) {
         pos[k] = ((f32 *)e)[k];
         rot[k] = 0.00024414062f * ((s16 *)e)[k + 6];
-        scl[k] = 0.00024414062f * u2f_Map_DrawArea_0_001B37F0(((u16 *)e)[k + 9]);
+        scl[k] = 0.00024414062f * u2f(((u16 *)e)[k + 9]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
@@ -363,7 +362,7 @@ static inline void mk2(E_Map_DrawArea_0_001B37F0 *e, N *s1, s32 i, s32 j) {
     for (k = 0; k < 3; k++) {
         pos[k] = (&e->x)[k];
         rot[k] = 0.00024414062f * (&e->rx)[k];
-        scl[k] = 0.00024414062f * u2f_Map_DrawArea_0_001B37F0((&e->sx)[k]);
+        scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
@@ -497,13 +496,12 @@ s32 Map_FilterTranslucent_0_001B3F80(void *a, H_Map_FilterTranslucent_0_001B3F80
 }
 
 /* Map_Draw_1_001B3FD0 */
-static inline f32 u2f_Map_Draw_1_001B3FD0(u32 x) { return x; }
 
 void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o) {
     o->x88 = 0;
     o->x8A = 0;
     if (!o->x1D8.b2 && !o->x1D8.b3) {
-    Gfx_SetFogScale_0_001541E0(u2f_Map_Draw_1_001B3FD0(o->x158->xBA));
+    Gfx_SetFogScale_0_001541E0(u2f(o->x158->xBA));
     if (o->x158->xBC & 1) Map_DrawArea_0_001B37F0(o, Map_FilterOpaque_0_001B3F30);
     Map_DrawArea_0_001B37F0(o, Map_FilterTranslucent_0_001B3F80);
     Mdl_FlushLayer_0_0016B280();
@@ -595,7 +593,6 @@ on:
 }
 
 /* Map_UpdateEnemySpawns_0_001B43A0 */
-static inline f32 u2f_Map_UpdateEnemySpawns_0_001B43A0(u32 x) { return x; }
 
 static inline s32 inr(E_Map_UpdateEnemySpawns_0_001B43A0 *e, O_Map_UpdateEnemySpawns_0_001B43A0 *o, u16 *r) {
     Vec pos;
@@ -609,9 +606,9 @@ static inline s32 inr(E_Map_UpdateEnemySpawns_0_001B43A0 *e, O_Map_UpdateEnemySp
     sceVu0AddVector(&pos, &pos, &o->x10);
     h = fabsf(pos.y - cam.y);
     d = Vec_DistXZ_2_0015DEE0(&pos, &cam);
-    if (u2f_Map_UpdateEnemySpawns_0_001B43A0(r[0]) < d) goto no;
+    if (u2f(r[0]) < d) goto no;
     if (r[1] == 0) goto yes;
-    if (h <= u2f_Map_UpdateEnemySpawns_0_001B43A0(r[1])) goto yes;
+    if (h <= u2f(r[1])) goto yes;
 no:
     return 0;
 yes:

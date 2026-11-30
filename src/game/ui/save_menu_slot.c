@@ -265,7 +265,6 @@ void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32
 }
 
 /* Menu_LerpLayout_0_0018C140 */
-static inline f32 u2f(u32 x) { return x; }
 
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     s32 i;

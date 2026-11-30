@@ -112,7 +112,6 @@ s32 Fx_SpawnBurst_1_00162F30(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode
 }
 
 /* Fx_EvalCurveVec_1_001631E0 */
-static inline f32 u2f_Fx_EvalCurveVec_1_001631E0(u32 x) { return x; }
 static inline void interp_Fx_EvalCurveVec_1_001631E0(Out *out, FxCurveVec *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
     Key_Fx_EvalCurveVec_1_001631E0 *lo = (Key_Fx_EvalCurveVec_1_001631E0 *)&keys[h->keys];
@@ -184,7 +183,7 @@ void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, FxCurveVec *h, FxMod *mods, s32
             p.idx[1] = b + 1;
             p.idx[2] = b + 2;
             if (m->f.b2) {
-                Noise_Eval_1_0015ED80(&p, 3, res, t + 0.033333335f * u2f_Fx_EvalCurveVec_1_001631E0(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval_1_0015ED80(&p, 3, res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval_1_0015ED80(&p, 3, res, t, 0.0f, 1000000.0f);
             }
@@ -204,7 +203,7 @@ void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, FxCurveVec *h, FxMod *mods, s32
         } else {
             p.idx[0] = b;
             if (m->f.b2) {
-                Noise_Eval_1_0015ED80(&p, 1, res, t + 0.033333335f * u2f_Fx_EvalCurveVec_1_001631E0(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval_1_0015ED80(&p, 1, res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval_1_0015ED80(&p, 1, res, t, 0.0f, 1000000.0f);
             }
@@ -228,7 +227,6 @@ void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, FxCurveVec *h, FxMod *mods, s32
 }
 
 /* Fx_EvalCurve_1_00163700 */
-static inline f32 u2f_Fx_EvalCurve_1_00163700(u32 x) { return x; }
 static inline void interp_Fx_EvalCurve_1_00163700(f32 *out, FxCurve *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
     Key_Fx_EvalCurve_1_00163700 *lo = (Key_Fx_EvalCurve_1_00163700 *)&keys[h->keys];
@@ -304,7 +302,7 @@ void Fx_EvalCurve_1_00163700(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys
         p.f1C = m->xC;
         p.base = m->x10;
         if (m->f.b2) {
-            Noise_Eval_1_0015ED80(&p, 1, &res, t + 0.033333335f * u2f_Fx_EvalCurve_1_00163700(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+            Noise_Eval_1_0015ED80(&p, 1, &res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
         } else {
             Noise_Eval_1_0015ED80(&p, 1, &res, t, 0.0f, 1000000.0f);
         }

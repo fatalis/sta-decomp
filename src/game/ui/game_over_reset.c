@@ -94,7 +94,6 @@ void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
 }
 
 /* GameOverProc_DrawText_0_0019EA60 */
-static inline f32 u2f(u32 x) { return x; }
 
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
     Col_GameOverProc_DrawText_0_0019EA60 col;

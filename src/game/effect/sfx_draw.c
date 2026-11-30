@@ -35,7 +35,6 @@ void Mdl_UpdateBoneMatricesCur_0_00171540(P3 ***, Mtx *);
 void Mdl_DrawLitWrap_0_0016B960(O *, s32, P3 *, u8 *, s32, s32);
 void Mdl_DrawMeshesB_1_0016CD80(P3 *, P3 ***, O *, u32);
 
-static inline f32 u2f(u32 x) { return x; }
 static inline O *getO(N *n) { if (n) return Mdl_GetFrameData_0_001715B0(n->xC); return 0; }
 
 void Sfx_DrawMesh_0_00167C90(FxInstance *e, Sub *sub, M *m, S *s) {

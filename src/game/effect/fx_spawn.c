@@ -43,7 +43,6 @@ void Fx_EvalCurveVec_1_001631E0(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 void Fx_EvalCurve_1_00163700(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 
 /* Fx_SpawnParticle_1_00161060 */
-static inline f32 u2f(u32 x) { return x; }
 static inline f32 radA(f32 x) { return x ? 0.01745f * x : 0.0f; }
 static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745f * x; return r; } return r; }
 #define BLK(RR, TV) { \

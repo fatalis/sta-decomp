@@ -44,14 +44,7 @@ void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap_0_00171B70(s8 *, u16, f32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s8 *, Mtx *);
 
-#define PI 3.1415927f
-#define TWOPI 6.2831855f
-#define INV_TWOPI 0.15915494f
-#define WRAP(x) ((((x) + PI) - TWOPI * (s32)(INV_TWOPI * ((x) + PI))) + (((x) + PI) < 0.0f ? TWOPI : 0.0f) - PI)
 
-static inline f32 uintToFloat(u32 value) {
-    return value;
-}
 
 void MapObj_SnapToGround_0_001B9F10(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {
     ObjectDefinition *definition;
@@ -89,8 +82,8 @@ void MapObj_SnapToGround_0_001B9F10(MapVector pos, MapVector rot, f32 scale, f32
             if (!object->flags52.b3) continue;
             if (object->status.raw & 3) continue;
             if (object->flags53.b2) continue;
-            scaleX = (1.0f / 4096.0f) * uintToFloat(placement->scaleX);
-            objectScale = (1.0f / 4096.0f) * uintToFloat(placement->scaleZ);
+            scaleX = (1.0f / 4096.0f) * u2f(placement->scaleX);
+            objectScale = (1.0f / 4096.0f) * u2f(placement->scaleZ);
             /* Keep the retail branch layout for the maximum of the X and Z scales. */
             if (scaleX < objectScale) {
                 objectScale = objectScale;
@@ -104,8 +97,8 @@ void MapObj_SnapToGround_0_001B9F10(MapVector pos, MapVector rot, f32 scale, f32
             if (!(sceVu0InnerProduct(&delta, &delta) <= range * range)) continue;
             sceVu0ScaleVector(&delta, &delta, -1.0f);
             range = PI + rot[1];
-            turn = range < 0.0f ? TWOPI : 0.0f;
-            wrapped = range - TWOPI * (s32)(INV_TWOPI * range);
+            turn = range < 0.0f ? TWO_PI : 0.0f;
+            wrapped = range - TWO_PI * (s32)(INV_TWO_PI * range);
             angleDiff = atan2f(-delta.x, -delta.z) - (wrapped + turn - PI);
             if (!(fabsf(WRAP(angleDiff)) <= 1.39626348f)) continue;
             object->status.bits.state = 1;

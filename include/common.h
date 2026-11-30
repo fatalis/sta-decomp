@@ -37,4 +37,20 @@ typedef union {
 /* One byte of single-bit flags (Flags8 is the same in a union with the byte). */
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } Bits8;
 
+/* Angles in float: PI, a full turn, 1/TWO_PI. WRAP(x) folds x into [-PI, PI). */
+#define PI 3.1415927f
+#define TWO_PI 6.2831855f
+#define INV_TWO_PI 0.15915494f
+#define WRAP(x) ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + ((PI + (x)) < 0.0f ? TWO_PI : 0.0f)) - PI)
+
+static inline f32 u2f(u32 x) { return x; }
+
+static inline u32 umin(u32 a, u32 b) { return a > b ? b : a; }
+
+static inline s32 isZero(s32 x) { return !(x != 0); }
+
+static inline s32 clamp(s32 v, s32 hi) { if (v < 0) v = 0; if (hi < v) v = hi; return v; }
+
+static inline f32 u2fScale(u32 x, f32 k) { f32 f = x; return f * k; }
+
 #endif

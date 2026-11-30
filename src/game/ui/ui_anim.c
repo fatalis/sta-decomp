@@ -120,8 +120,8 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     d = 0.25f * (t - gUiAnimSbss_0020205C);
     gUiAnimBss_00486980[0] += 5;
     gUiAnimBss_00486980[0] %= 180;
-    gUiAnimBss_00486984[0] = 10.0f * sinf(3.1415927f * gUiAnimBss_00486980[0] / 180.0f);
-    gUiAnimBss_00486988[0] = -10.0f * sinf(3.1415927f * gUiAnimBss_00486980[0] / 180.0f);
+    gUiAnimBss_00486984[0] = 10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
+    gUiAnimBss_00486988[0] = -10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
@@ -166,8 +166,8 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     d = 0.25f * (t - gUiAnimSbss_00202058);
     gUiAnimBss_00486980[0] += 5;
     gUiAnimBss_00486980[0] %= 180;
-    gUiAnimBss_00486984[0] = 10.0f * sinf(3.1415927f * gUiAnimBss_00486980[0] / 180.0f);
-    gUiAnimBss_00486988[0] = -10.0f * sinf(3.1415927f * gUiAnimBss_00486980[0] / 180.0f);
+    gUiAnimBss_00486984[0] = 10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
+    gUiAnimBss_00486988[0] = -10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
@@ -333,7 +333,6 @@ void UiAnim_SetColor_0_0017F890(s32 arg0, M8 *a1, M8 *a2) {
 }
 
 /* UiAnim_Draw_0_0017F990 */
-static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
 void UiAnim_Draw_0_0017F990(Anim *s) {
     Item_UiAnim_Draw_0_0017F990 it;
@@ -382,10 +381,10 @@ void UiAnim_Draw_0_0017F990(Anim *s) {
     it = l->items[s->item];
     it.f2C = pB->f2C * f + pA->f2C * (1.0f - f);
     it.f30 = pB->f30 * f + pA->f30 * (1.0f - f);
-    c.b[0] = mu(pB->c.b[0], f) + mu(pA->c.b[0], (1.0f - f));
-    c.b[1] = mu(pB->c.b[1], f) + mu(pA->c.b[1], (1.0f - f));
-    c.b[2] = mu(pB->c.b[2], f) + mu(pA->c.b[2], (1.0f - f));
-    c.b[3] = mu(pB->c.b[3], f) + mu(pA->c.b[3], (1.0f - f));
+    c.b[0] = u2fScale(pB->c.b[0], f) + u2fScale(pA->c.b[0], (1.0f - f));
+    c.b[1] = u2fScale(pB->c.b[1], f) + u2fScale(pA->c.b[1], (1.0f - f));
+    c.b[2] = u2fScale(pB->c.b[2], f) + u2fScale(pA->c.b[2], (1.0f - f));
+    c.b[3] = u2fScale(pB->c.b[3], f) + u2fScale(pA->c.b[3], (1.0f - f));
     if (c.b[0] == 0x7F) c.b[0] = 0x80;
     if (c.b[1] == 0x7F) c.b[1] = 0x80;
     if (c.b[2] == 0x7F) c.b[2] = 0x80;

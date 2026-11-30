@@ -247,7 +247,6 @@ s32 Player_GetLevelInfo_0_001CD980(u8 *out, s8 *lv) {
 }
 
 /* Player_GetWeight_1_001CDEC0 */
-static inline f32 u2f_Player_GetStat_2_001CD450(u32 x) { return x; }
 s32 Player_GetWeight_1_001CDEC0(void) {
     P_Player_GetStat_2_001CD450 *p = Player_GetBodyState_1_001C9B60();
     u16 a, b;
@@ -255,7 +254,7 @@ s32 Player_GetWeight_1_001CDEC0(void) {
     a = p->x41A;
     b = p->x418;
     if (a < b) {
-        if (100.0f * (s32)(b - a) / u2f_Player_GetStat_2_001CD450(a) >= 10.0f) return 2; return 1;
+        if (100.0f * (s32)(b - a) / u2f(a) >= 10.0f) return 2; return 1;
     }
     return 0;
 }
@@ -419,7 +418,6 @@ void Player_ApplyEquipVisualA_0_001CE370(O_Player_ApplyEquipVisualA_0_001CE370 *
 
 /* Player_ApplyEquipVisualB_0_001CE4B0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline f32 u2f_Player_ApplyEquipVisualA_0_001CE370(u32 x) { return x; }
 static inline s32 cls_Player_ApplyEquipVisualB_0_001CE4B0(s32 x) {
     switch (x) {
     case 7: case 8: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18:
@@ -635,7 +633,6 @@ void PlayerData_ResetCounters_0_001CEBA0(void)
 /* Player_CalcAttack_1_001CEBF0 */
 
 /* Player_CalcAttack_1_001CEBF0 */
-static inline f32 u2f_Player_CalcAttack_1_001CEBF0(u32 x) { return x; }
 
 void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
     B *b;
@@ -653,7 +650,7 @@ void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
     Stats_CalcAttack_0_001CF510(p, a1, c + 0x460, b->x80, buf, b->x94 & 1, a2);
     for (i = 0; i < 6; i++) {
         if (b->x70[i]) {
-            p[i] += (u16)(0.5f * u2f_Player_CalcAttack_1_001CEBF0(p[i]));
+            p[i] += (u16)(0.5f * u2f(p[i]));
             if ((s16)p[i] < 0) p[i] = 0;
             if ((s16)p[i] > 999) p[i] = 999;
         }
@@ -661,7 +658,6 @@ void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
 }
 
 /* Player_RecalcStats_1_001CEDC0 */
-static inline f32 u2f_Player_RecalcStats_1_001CEDC0(u32 x) { return x; }
 static inline s32 getid(s32 i) {
     S_Player_CalcAttack_1_001CEBF0 *r = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10) return r->x80[i];
@@ -728,7 +724,7 @@ void Player_RecalcStats_1_001CEDC0(s32 arg) {
             if ((s16)q->x470[i] > 999) q->x470[i] = 999;
         }
     }
-    q->x41A = (u32)(500.0f + 0.04f * u2f_Player_RecalcStats_1_001CEDC0((u16)s->x0));
+    q->x41A = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
     r = PlayerData_Get_2_001C9BA0();
     tbl = Item_GetTable_1_001AFC90();
     sum = 0;

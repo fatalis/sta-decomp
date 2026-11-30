@@ -58,7 +58,6 @@ u8 Bgm_GetState_0_001D8FB0(void) {
 
 /* Bgm_Play_0_001D8FC0 */
 
-static inline s32 isz_Bgm_Play_0_001D8FC0(s32 x) { return !(x != 0); }
 
 s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) {
     s32 ch = -1;
@@ -76,7 +75,7 @@ s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) 
     s32 v;
     s8 pan;
 
-    if (isz_Bgm_Play_0_001D8FC0(a2 & (a0 & a1)))
+    if (isZero(a2 & (a0 & a1)))
         return 0;
     t = (Tbl_Bgm_Play_0_001D8FC0 *)(a0 + ((Hdr_Bgm_Play_0_001D8FC0 *)a0)->off);
     if (t->n < i)
@@ -187,7 +186,6 @@ s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) 
 }
 
 /* Bgm_FindTrack_0_001D9470 */
-static inline s32 isz_Bgm_FindTrack_0_001D9470(s32 x) { return !(x != 0); }
 
 s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out)
 {
@@ -199,7 +197,7 @@ s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end,
     Tbl_Bgm_FindTrack_0_001D9470 *t2;
     Snd *s;
 
-    if (isz_Bgm_FindTrack_0_001D9470((s32)a & base))
+    if (isZero((s32)a & base))
         return 0;
     t = (Tbl_Bgm_FindTrack_0_001D9470 *)((u8 *)a + a->off1);
     h = &a->h;

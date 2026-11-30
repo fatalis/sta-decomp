@@ -245,7 +245,6 @@ f32 d, a, t, dx, dy;
 /* DbMapProc_DrawInfo_1_00198570 */
 
 /* DbMapProc_DrawInfo_1_00198570 */
-static inline f32 u2f(u32 x) { return x; }
 static inline s32 any(u32 k) {
     u32 i;
     for (i = 0; (s32)i < 10; i++) {

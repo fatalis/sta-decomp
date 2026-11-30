@@ -402,7 +402,6 @@ void Player_GetHeadPos_0_001C93A0(Vec *);
 void Player_SetPosition_0_001C9320(Vec *);
 void Player_GetPosB_0_001C9490(Vec *);
 void Player_GetPos_1_001C9410(Vec *);
-static inline f32 u2f(u32 x) { return x; }
 
 s32 Actor_CollideCapsules_0_00137870(Actor *a, Actor *b, CollisionVector out) {
     Vec *aEnd[4];

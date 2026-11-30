@@ -14,21 +14,21 @@ void Vec_GetYawPitchBetween_1_00146310(f32 *p0, f32 *p1, f32 *p2, f32 *o1, f32 *
     e = -asinf(r.y);
     if (o1 != NULL) {
         d = b - a;
-        w = d - 6.2831855f * (s32)(d / 6.2831855f);
-        if (w > 3.1415927f) {
-            w -= 6.2831855f;
-        } else if (w < -3.1415927f) {
-            w += 6.2831855f;
+        w = d - TWO_PI * (s32)(d / TWO_PI);
+        if (w > PI) {
+            w -= TWO_PI;
+        } else if (w < -PI) {
+            w += TWO_PI;
         }
         *o1 = w;
     }
     if (o2 != NULL) {
         d = e - c;
-        w = d - 6.2831855f * (s32)(d / 6.2831855f);
-        if (w > 3.1415927f) {
-            w -= 6.2831855f;
-        } else if (w < -3.1415927f) {
-            w += 6.2831855f;
+        w = d - TWO_PI * (s32)(d / TWO_PI);
+        if (w > PI) {
+            w -= TWO_PI;
+        } else if (w < -PI) {
+            w += TWO_PI;
         }
         *o2 = w;
     }

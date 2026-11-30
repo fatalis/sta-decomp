@@ -675,7 +675,7 @@ void SndCh_Update3D_2_00130810(SndCh *s) {
         pan = -256.0f;
         break;
     case 1:
-        pan = 162.65636f * (ang - 3.1415927f);
+        pan = 162.65636f * (ang - PI);
         if (pan < -511.0f) pan += 1022.0f;
         if (!(pan <= 511.0f)) pan -= 1022.0f;
         pan = pan < 0.0f ? pan : -pan;
@@ -688,7 +688,7 @@ void SndCh_Update3D_2_00130810(SndCh *s) {
         }
         break;
     case 2:
-        pan = 162.65636f * (ang - 3.1415927f);
+        pan = 162.65636f * (ang - PI);
         cur = s->xC;
         if (cur > -1024 && cur < -767 && !(pan <= -256.0f)) {
             pan -= 1024.0f;

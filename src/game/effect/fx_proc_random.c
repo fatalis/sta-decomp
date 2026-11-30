@@ -50,7 +50,6 @@ void Sfx_SetMatrixOrAim_0_00167740(s8 *, u8 *);
 /* FxProc_OrientToVelocity_0_00148120 */
 Vec D_001F2000 = { 0.0f, 980.0f };
 
-#define WRAP(a) (((3.1415927f + (a)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (a)))) + ((3.1415927f + (a)) < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f)
 
 void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
     Vec A;
@@ -107,7 +106,6 @@ void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
 }
 
 /* FxProc_RandomSpin_0_001484D0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define RND() (0.000015259022f * (f32)(u32)(Rand_Next_3_0015ED20)())
 
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
@@ -124,8 +122,8 @@ void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
     b = o->x60[2];
     o->xB0[2] = b + b * (-a + (a + a) * RND());
     if (o->x6C == 1.0f) {
-        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(6.2831855f * RND()));
-        sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(6.2831855f * RND()));
+        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(TWO_PI * RND()));
+        sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(TWO_PI * RND()));
         sceVu0ScaleVector(&o->v, &o->xE0, sqrtf(sceVu0InnerProduct(&o->v, &o->v)));
     }
 }

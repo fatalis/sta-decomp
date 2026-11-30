@@ -24,8 +24,6 @@ extern void GsPkt_SetReg_3_001543E0(s32, u64);
 extern void Tex_Bind_1_00176B10(s8 *);
 extern R *Map_GetDefaultLight_0_001B72F0(void);
 f32 Vec_Distance_3_00146940(Vec *, Vec *);
-static inline f32 u2f(u32 x) { return x; }
-static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 
 void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
     Vec t;
@@ -110,7 +108,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
 if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             if (g < 0.05f) g = 0.05f;
             *pa = e->x17C * (bp->x4C * e->x210->x84.v[2]);
-            *pa = mu(*pa, g);
+            *pa = u2fScale(*pa, g);
         }
         fl = m->g7;
         ofs = gSfxDrawBillboardSbss_00201F40;

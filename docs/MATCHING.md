@@ -197,6 +197,10 @@ size, or the definition's parameter list, and each unit's object still matches.
 A declaration that is a matching knob (a prototype
 that differs per caller) shows up as a conflict and stays local.
 
+Helpers the decompiled bodies repeat (`u2f`: a u32 to a float; `Player_GetCtl`; the
+angle constants `PI`, `WRAP`) are in common.h and actor.h: use them rather than
+copying a `static inline` into a unit.
+
 A struct spelled the same in several units goes into a header once; the unit
 keeps its local name as `typedef Canon Local;` (e.g. `ResNode`, `Bits8`, `UiArg`).
 

@@ -34,7 +34,6 @@ s32 Attack_SpawnHitEffect_1_001D2CB0(FxParticle *, Actor *, u8, Res *, s32);
 s32 Actor_IsFlag1Clear_1_0013BA70(FxInstance *, Actor *, s8 *, ActorPartDef *);
 
 /* Attack_TraceProjectile_0_001D22E0 */
-static inline f32 u2f(u32 x) { return x; }
 static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
 static inline u8 mask(FxParticle *o) {
     u8 m = 0;

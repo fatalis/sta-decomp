@@ -29,7 +29,6 @@ void MapSe_BindBank_0_001E1810(s32, s32);
 void Task_Register_0_0014DB10(void (*)());
 
 /* MapSe_LoadTask_1_001E19A0 */
-static inline u32 umin(u32 a, u32 b) { return a > b ? b : a; }
 void MapSe_LoadTask_1_001E19A0(void) {
     s8 buf[256];
     s32 rem;

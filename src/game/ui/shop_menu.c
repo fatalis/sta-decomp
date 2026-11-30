@@ -177,7 +177,6 @@ f32 d, a, t, dx, dy;
 // mwcc=mwcps2-3.0b38-030307
 /* MATCH with mwccps2 3.0b38 (addi range check); case 0x12E: ((volatile O_ShopProc_DrawItemInfo_0_001DDA20 *)o)->x38 fixes lwc1/lw order */
 
-static inline f32 u2f_ShopProc_DrawItemInfo_0_001DDA20(u32 x) { return x; }
 
 void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32 kind, u32 id, s32 a3) {
     s8 buf[256];
@@ -325,7 +324,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
                 if (D_004BABC8[kind] < 0x80)
                     D_004BABC8[kind] += 0x10;
                 col.w = 0x80808080;
-                sprintf(buf, gShopMenuRodata_001FE768, (double)(u2f_ShopProc_DrawItemInfo_0_001DDA20(e2->x4) / 10.0f));
+                sprintf(buf, gShopMenuRodata_001FE768, (double)(u2f(e2->x4) / 10.0f));
                 Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemInfo_0_001DDA20 *)o)->x38, o->x3C, 0.9f, buf, 2, col);
             }
             break;
@@ -376,7 +375,6 @@ const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
 
 /* ShopProc_DrawItemStats_0_001DE2D0 */
 /* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats_0_001DE2D0 stack arg) vs lwc1 f12 order before Text_Draw_2_001875C0, 3 sites */
-static inline f32 u2f_ShopProc_DrawItemStats_0_001DE2D0(u32 x) { return x; }
 
 void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s32 a1, u32 mode, s32 id) {
     SpriteRect buf;
@@ -438,14 +436,14 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
             switch (gShopMenuSbss_00202378) {
             case 1:
             case 4:
-                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*(u8 *)Inventory_GetSlot_1_001A97D0((s16)id));
+                f = u2f(*(u8 *)Inventory_GetSlot_1_001A97D0((s16)id));
                 m = 1;
                 break;
             case 2:
             case 3:
             case 5:
             case 6:
-                f = u2f_ShopProc_DrawItemStats_0_001DE2D0(*(u8 *)Inventory_GetEntry_1_001CC3F0((s16)id));
+                f = u2f(*(u8 *)Inventory_GetEntry_1_001CC3F0((s16)id));
                 m = 0;
                 break;
             case 0:
@@ -523,7 +521,7 @@ void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s
         if (id > 0) {
             E_ShopProc_DrawItemStats_0_001DE2D0 *e = &Item_GetTable_1_001AFC90()[id];
             c1.w = 0x80808080;
-            sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE768, fptodp(u2f_ShopProc_DrawItemStats_0_001DE2D0(e->x4) / 10.0f));
+            sprintf(gShopMenuBss_004BAA70, gShopMenuRodata_001FE768, fptodp(u2f(e->x4) / 10.0f));
             Text_Draw_2_001875C0(((volatile O_ShopProc_DrawItemStats_0_001DE2D0 *)o)->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 0, *(ColorWord *)&c1);
             return;
         }

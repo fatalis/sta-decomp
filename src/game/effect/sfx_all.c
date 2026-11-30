@@ -180,7 +180,6 @@ s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x) {
 }
 
 /* Sfx_UpdateTransforms_1_00169030 */
-static inline f32 u2f_Sfx_UpdateTransforms_1_00169030(u32 x) { return x; }
 static inline s32 busy(FxInstance *e) {
     u32 n; u32 j; s32 found = 0;
     n = e->nodeCount; for (j = 1; j < n; j++) { if (0 < e->nodes[j].count) { found = 1; break; } }
@@ -218,7 +217,7 @@ s32 Sfx_UpdateTransforms_1_00169030(f32 f) {
             } else {
                 d = Vec_Distance_3_00146940(&e->m.m[3], (gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160);
                 if (gPlayerSbss_002022BC != NULL && (*gPlayerSbss_002022BC)->p158 != NULL) {
-                    r = u2f_Sfx_UpdateTransforms_1_00169030((*gPlayerSbss_002022BC)->p158->xBA);
+                    r = u2f((*gPlayerSbss_002022BC)->p158->xBA);
                 } else {
                     r = 0.0f;
                 }
@@ -325,14 +324,13 @@ void Sfx_PlanCompactPool_3_00169790(void) {
 }
 
 /* Sfx_UpdateNode_1_001697A0 */
-static inline f32 u2f_Sfx_UpdateNode_1_001697A0(u32 x) { return x; }
 
 s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt) {
     FxHeader *p;
     f32 lim;
 
     p = o->header;
-    lim = 0.033333335f * u2f_Sfx_UpdateNode_1_001697A0(p->period);
+    lim = 0.033333335f * u2f(p->period);
     if (p == NULL) return 0;
     if (o->stop) return 0;
     if (lim < o->time + dt) {

@@ -34,6 +34,7 @@ typedef struct { char p0[2]; u8 b2; char p3[2]; u8 b5; char p6[2]; } E_Inventory
 typedef struct { char pad[0x5C00]; E_Inventory_GetSlotCount_0_001AA6D0 e[1]; } S_Inventory_GetSlotCount_0_001AA6D0;
 extern S_MapState_OffsetObjects_0_001A9810 *gPlayerData_00201DC0;
 s16 D_001F37B0[0x30] = { 0xa, 0xb, 0xc, 0xd, 0x16, 0x21, 0x28, 0x29, 0x2a, 0x2b, 0x32, 0x33, 0x34, 0x35, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x46, 0x47, 0x50, 0x51, 0x52, 0x53, 0x5a, 0x5b, 0x5c, 0x64, 0x65, 0x6e, 0x6f, 0x70, 0x78, 0x79, 0x7a, 0x7b, 0x82, 0x83, 0x84, 0x8c, 0x96, 0, 0, 0, 0, 0, 0 };
+static inline u32 MapState_FindSlot(s32 id) { u32 i; for (i = 0; i < 42; i++) { if (id == D_001F37B0[i]) { return i; } } return -1; }
 extern u8 *gMapStateSdata_00201DC8;
 typedef union { S_MapState_GetKillCount_0_001A9FF0 *a; Rec_MapState_GetKillCount_0_001A9FF0 *b; } U_gSaveByteSdata_00201DC4;
 extern U_gSaveByteSdata_00201DC4 gSaveByteSdata_00201DC4;
@@ -132,18 +133,11 @@ E *Inventory_GetSlot_1_001A97D0(s16 i) { if (0 > i || i >= 0x400) return NULL; r
 /* MapState_OffsetObjects_0_001A9810 */
 /* MapState_OffsetObjects_0_001A9810 */
 /* MapState_OffsetObjects_0_001A9810 */
-static inline s32 find_MapState_OffsetObjects_0_001A9810(s32 k) {
-    u32 i;
-    for (i = 0; i < 0x2A; i++) {
-        if (k == D_001F37B0[i]) return i;
-    }
-    return -1;
-}
 
 void MapState_OffsetObjects_0_001A9810(s32 k) {
     s32 i;
     s32 j;
-    i = find_MapState_OffsetObjects_0_001A9810(k);
+    i = MapState_FindSlot(k);
     if (i != -1) {
         for (j = 0; j < 16; j++) {
             (*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a)[i].x60[j] = -1;
@@ -153,18 +147,9 @@ void MapState_OffsetObjects_0_001A9810(s32 k) {
 }
 
 /* MapState_GetObjectPos_0_001A9900 */
-static inline u32 find_MapState_GetObjectPos_0_001A9900(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 s16 MapState_GetObjectPos_0_001A9900(s32 id, s32 k, Vec *a, Vec *b) {
-    u32 i = find_MapState_GetObjectPos_0_001A9900(id);
+    u32 i = MapState_FindSlot(id);
     if (i == -1) {
         return 0;
     }
@@ -184,18 +169,9 @@ s16 MapState_GetObjectPos_0_001A9900(s32 id, s32 k, Vec *a, Vec *b) {
 }
 
 /* MapState_SetObjectPos_0_001A9A20 */
-static inline u32 find_MapState_SetObjectPos_0_001A9A20(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 void MapState_SetObjectPos_0_001A9A20(s32 id, s32 k, s16 h, Vec *a, Vec *b) {
-    u32 i = find_MapState_SetObjectPos_0_001A9A20(id);
+    u32 i = MapState_FindSlot(id);
     if (i == -1) {
         return;
     }
@@ -229,49 +205,24 @@ void Save_SetItemBit_1_001A9B90(s16 i)
 /* MapState_TestBit_0_001A9BE0 */
 
 /* MapState_TestBit_0_001A9BE0 */
-static inline s32 find_MapState_TestBit_0_001A9BE0(s32 k) {
-    u32 i;
-    for (i = 0; i < 0x2A; i++) {
-        if (k == D_001F37B0[i]) return i;
-    }
-    return -1;
-}
 
 s32 MapState_TestBit_0_001A9BE0(s32 k, s16 b) {
-    s32 i = find_MapState_TestBit_0_001A9BE0(k);
+    s32 i = MapState_FindSlot(k);
     if (i == -1) return 0;
     return ((*(G_MapState_TestBit_0_001A9BE0 **)&(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].x40[b / 32] & (1 << (b % 32))) != 0;
 }
 
 /* MapState_SetBit_0_001A9CA0 */
-static inline u32 find_MapState_SetBit_0_001A9CA0(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 void MapState_SetBit_0_001A9CA0(s32 id, s16 k) {
-    u32 idx = find_MapState_SetBit_0_001A9CA0(id);
+    u32 idx = MapState_FindSlot(id);
     if (idx != -1) {
         (*(Rec_MapState_SetBit_0_001A9CA0 **)&(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[idx].bits[k / 32] |= 1 << (k % 32);
     }
 }
 
 /* MapState_GetField_0_001A9D50 */
-static inline u32 find_MapState_GetField_0_001A9D50(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 u32 MapState_GetField_0_001A9D50(s32 id, u16 k) {
-    u32 i = find_MapState_GetField_0_001A9D50(id);
+    u32 i = MapState_FindSlot(id);
     s32 sh;
     s32 n;
     if (i == -1) {
@@ -283,17 +234,8 @@ u32 MapState_GetField_0_001A9D50(s32 id, u16 k) {
 }
 
 /* MapState_SetField_0_001A9E10 */
-static inline u32 find_MapState_SetField_0_001A9E10(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 void MapState_SetField_0_001A9E10(s32 id, u16 k, u8 v) {
-    u32 i = find_MapState_SetField_0_001A9E10(id);
+    u32 i = MapState_FindSlot(id);
     if (i != -1) {
         s32 b = k * 2;
         (*(Rec_MapState_SetField_0_001A9E10 **)&(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].w[b / 32] |= (v & 3) << (b % 32);
@@ -336,17 +278,8 @@ void Bestiary_SetKilled_1_001A9FA0(s16 i)
 /* MapState_GetKillCount_0_001A9FF0 */
 
 /* MapState_GetKillCount_0_001A9FF0 */
-static inline u32 find_MapState_GetKillCount_0_001A9FF0(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 u16 MapState_GetKillCount_0_001A9FF0(s32 id) {
-    u32 i = find_MapState_GetKillCount_0_001A9FF0(id);
+    u32 i = MapState_FindSlot(id);
     if (i == -1) {
         return 0;
     }
@@ -354,23 +287,13 @@ u16 MapState_GetKillCount_0_001A9FF0(s32 id) {
 }
 
 /* MapState_GetBestKillRate_0_001AA090 */
-static inline s32 find_MapState_GetBestKillRate_0_001AA090(s32 k) { u32 i; for (i = 0; i < 0x2A; i++) if (k == D_001F37B0[i]) return i; return -1; }
 u16 MapState_GetBestKillRate_0_001AA090(s32 a) {
- if (find_MapState_GetBestKillRate_0_001AA090(a) == -1) return 0; return gSaveByteSdata_00201DC4.a->t[a / 10];
+ if (MapState_FindSlot(a) == -1) return 0; return gSaveByteSdata_00201DC4.a->t[a / 10];
 }
 
 /* MapState_IncVisits_0_001AA130 */
-static inline u32 find_MapState_IncVisits_0_001AA130(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 void MapState_IncVisits_0_001AA130(s32 id) {
-    u32 i = find_MapState_IncVisits_0_001AA130(id);
+    u32 i = MapState_FindSlot(id);
     if (i != -1) {
         s32 k = id / 10 - 1;
         (*(Big **)&(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))->a[k]++;
@@ -380,32 +303,16 @@ void MapState_IncVisits_0_001AA130(s32 id) {
 
 /* MapState_GetCounter_0_001AA1E0 */
 
-static inline s32 find_MapState_GetCounter_0_001AA1E0(s32 a) {
-    u32 i;
-    for (i = 0; i < 0x2A; i++) {
-        if (a == D_001F37B0[i]) return i;
-    }
-    return -1;
-}
 
 s32 MapState_GetCounter_0_001AA1E0(s32 arg0, s16 arg1) {
-    s32 i = find_MapState_GetCounter_0_001AA1E0(arg0);
+    s32 i = MapState_FindSlot(arg0);
     if (i == -1) return 0;
     return ((*(E_MapState_GetCounter_0_001AA1E0 **)&(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].n[arg1 / 8] >> (arg1 % 8 * 4)) & 0xF;
 }
 
 /* MapState_IncCounter_0_001AA2A0 */
-static inline u32 find_MapState_IncCounter_0_001AA2A0(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 static inline u32 get(s32 id, s16 k) {
-    u32 i = find_MapState_IncCounter_0_001AA2A0(id);
+    u32 i = MapState_FindSlot(id);
     if (i == -1) {
         return 0;
     }
@@ -413,7 +320,7 @@ static inline u32 get(s32 id, s16 k) {
 }
 
 void MapState_IncCounter_0_001AA2A0(s32 id, s16 k) {
-    u32 idx = find_MapState_IncCounter_0_001AA2A0(id);
+    u32 idx = MapState_FindSlot(id);
     u32 v = get(id, k) + 1;
     if (idx != -1) {
         if (v > 16) {
@@ -425,31 +332,15 @@ void MapState_IncCounter_0_001AA2A0(s32 id, s16 k) {
 }
 
 /* MapState_IsVisited_1_001AA440 */
-static inline s32 find_MapState_IsVisited_1_001AA440(s32 k) {
-    u32 i;
-    for (i = 0; i < 0x2A; i++) {
-        if (k == D_001F37B0[i]) return i;
-    }
-    return -1;
-}
 s32 MapState_IsVisited_1_001AA440(s32 k) {
-    s32 i = find_MapState_IsVisited_1_001AA440(k);
+    s32 i = MapState_FindSlot(k);
     if (i == -1) return 0;
     return ((G_MapState_OffsetObjects_0_001A9810_ *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].x50.f.b0;
 }
 
 /* MapState_SetVisited_0_001AA4C0 */
-static inline u32 find_MapState_SetVisited_0_001AA4C0(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 void MapState_SetVisited_0_001AA4C0(s32 id) {
-    u32 i = find_MapState_SetVisited_0_001AA4C0(id);
+    u32 i = MapState_FindSlot(id);
     if (i != -1) {
         ((Rec_MapState_SetVisited_0_001AA4C0 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].b0 = 1;
     }
@@ -457,32 +348,16 @@ void MapState_SetVisited_0_001AA4C0(s32 id) {
 
 /* MapState_GetWord_1_001AA540 */
 
-static inline s32 find_MapState_GetWord_1_001AA540(s32 a) {
-    u32 i;
-    for (i = 0; i < 0x2A; i++) {
-        if (a == D_001F37B0[i]) return i;
-    }
-    return -1;
-}
 
 s32 MapState_GetWord_1_001AA540(s32 arg0, s16 arg1) {
-    s32 i = find_MapState_GetWord_1_001AA540(arg0);
+    s32 i = MapState_FindSlot(arg0);
     if (i == -1) return 0;
     return ((E_MapState_GetWord_1_001AA540 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[arg1];
 }
 
 /* MapState_SetWord_1_001AA5D0 */
-static inline u32 find_MapState_SetWord_1_001AA5D0(s32 id) {
-    u32 i;
-    for (i = 0; i < 42; i++) {
-        if (id == D_001F37B0[i]) {
-            return i;
-        }
-    }
-    return -1;
-}
 void MapState_SetWord_1_001AA5D0(s32 id, s16 k, s32 v) {
-    u32 i = find_MapState_SetWord_1_001AA5D0(id);
+    u32 i = MapState_FindSlot(id);
     if (i != -1) {
         ((Rec_MapState_SetWord_1_001AA5D0 *)(*(G_MapState_OffsetObjects_0_001A9810 **)&gSaveByteSdata_00201DC4.a))[i].v[k] = v;
     }

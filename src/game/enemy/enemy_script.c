@@ -186,21 +186,19 @@ void *Enemy_Ptr6E0_1_0013FFB0(void *arg0) {
 }
 
 /* Enemy_GetAngleToPlayer_1_0013FFC0 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 f32 Enemy_GetAngleToPlayer_1_0013FFC0(s8 *a0) {
  Vec v; f32 y; f32 d; f32 a;
  y = Player_GetRotationPtr_1_00145710()->y;
  Player_CopyPosition_1_00145760(&v);
  sceVu0SubVector(&v, *(Vec **)(*(s8 **)(a0 + 0x518) + 0x198), &v);
- a = 3.1415927f + atan2f(v.x, v.z); a = WRAP(a); y = WRAP(y); y = a - y;
- if (y > 3.1415927f) y -= 6.2831855f;
- if (y < -3.1415927f) y += 6.2831855f;
- y /= 3.1415927f; return y;
+ a = PI + atan2f(v.x, v.z); a = WRAP(a); y = WRAP(y); y = a - y;
+ if (y > PI) y -= TWO_PI;
+ if (y < -PI) y += TWO_PI;
+ y /= PI; return y;
 }
 
 /* Enemy_GetYawToPlayer_1_00140160 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 f32 Enemy_GetYawToPlayer_1_00140160(Actor *a) {
     f32 r;
@@ -209,11 +207,11 @@ f32 Enemy_GetYawToPlayer_1_00140160(Actor *a) {
     r = *(f32 *)(*(s8 **)&a->body->ctl.body + 0x24);
     Player_CopyPosition_1_00145760(&v);
     sceVu0SubVector(&v, &v, a->body->ctl.body);
-    d = 3.1415927f + atan2f(v.x, v.z);
+    d = PI + atan2f(v.x, v.z);
     d = WRAP(d) - r;
-    if (!(d <= 3.1415927f)) d -= 6.2831855f;
-    if (d < -3.1415927f) d += 6.2831855f;
-    d /= 3.1415927f;
+    if (!(d <= PI)) d -= TWO_PI;
+    if (d < -PI) d += TWO_PI;
+    d /= PI;
     return d;
 }
 
@@ -671,7 +669,6 @@ void EnemyScr_Event200E_1_00142010(Actor *o, s32 d)
 }
 
 /* EnemyScr_Event200DGetStats_1_00142090 */
-static inline f32 u2f_EnemyScr_Event2026_1_00140480(u32 x) { return x; }
 
 void EnemyScr_Event200DGetStats_1_00142090(Actor *a0, f32 *p0, f32 *p1, f32 *p2, f32 *p3) {
     s32 id;
@@ -686,10 +683,10 @@ void EnemyScr_Event200DGetStats_1_00142090(Actor *a0, f32 *p0, f32 *p1, f32 *p2,
     b = (u8)Script_GetResultU8_1_00164FC0(H(a0), id, 1);
     c = (u8)Script_GetResultU8_1_00164FC0(H(a0), id, 2);
     d = (u8)Script_GetResultU8_1_00164FC0(H(a0), id, 3);
-    if (p0) *p0 = u2f_EnemyScr_Event2026_1_00140480(a) / 100.0f;
-    if (p1) *p1 = u2f_EnemyScr_Event2026_1_00140480(b) / 100.0f;
-    if (p2) *p2 = u2f_EnemyScr_Event2026_1_00140480(c) / 100.0f;
-    if (p3) *p3 = u2f_EnemyScr_Event2026_1_00140480(d) / 100.0f;
+    if (p0) *p0 = u2f(a) / 100.0f;
+    if (p1) *p1 = u2f(b) / 100.0f;
+    if (p2) *p2 = u2f(c) / 100.0f;
+    if (p3) *p3 = u2f(d) / 100.0f;
 }
 
 /* EnemyScr_Event200COnHit_1_00142320 */
@@ -1437,7 +1434,6 @@ void EnemyCmd_InitPart_1_00143E10(ScriptCmd *arg0)
 }
 
 /* EnemyCmd_FindTargetInCone_0_00143E20 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 void EnemyCmd_FindTargetInCone_0_00143E20(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f32 ang) {
     u8 k;
@@ -1684,7 +1680,7 @@ void EnemyCmd_FindSpawnPoint_0_001444F0(ScriptCmd *m) {
             p = &o->x5FC[i];
             *p |= 1;
             if (id < e->x36 && !(id < e->x34)) {
-                if (!(f20 <= cosf(3.1415927f * (e->x38 / 180.0f)))) {
+                if (!(f20 <= cosf(PI * (e->x38 / 180.0f)))) {
                     *p |= 2;
                     if (o->x5E0[i] == 0.0f) {
                         o->x5E0[i] = e->x3B / 10.0f;

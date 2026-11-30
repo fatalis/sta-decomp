@@ -905,8 +905,8 @@ void Option_Open_0_0018FFE0(O_Option_Open_0_0018FFE0 *p) {
     gOptionBss_004A10D8[0] += 1.0f;
     gOptionBss_004A10C0[0] += 5;
     gOptionBss_004A10C0[0] %= 180;
-    ((f32 *)gOptionBss_004A10C4)[0] = 10.0f * sinf(3.1415927f * gOptionBss_004A10C0[0] / 180.0f);
-    ((f32 *)gOptionBss_004A10C8)[0] = -10.0f * sinf(3.1415927f * gOptionBss_004A10C0[0] / 180.0f);
+    ((f32 *)gOptionBss_004A10C4)[0] = 10.0f * sinf(PI * gOptionBss_004A10C0[0] / 180.0f);
+    ((f32 *)gOptionBss_004A10C8)[0] = -10.0f * sinf(PI * gOptionBss_004A10C0[0] / 180.0f);
 }
 
 /* Option_ResetLayoutA_0_00190340 */

@@ -34,19 +34,19 @@ static inline f32 wrapAngle(f32 a) {
     f32 offset;
     f32 remainder;
 
-    if (3.1415927f + a < 0.0f) {
-        bias = 6.2831855f;
+    if (PI + a < 0.0f) {
+        bias = TWO_PI;
     } else {
         bias = 0.0f;
     }
-    offset = 3.1415927f + (f32)a;
-    remainder = offset - (6.2831855f * (s32)(0.15915494f * offset));
-    return (remainder + bias) - 3.1415927f;
+    offset = PI + (f32)a;
+    remainder = offset - (TWO_PI * (s32)(INV_TWO_PI * offset));
+    return (remainder + bias) - PI;
 }
 
 static inline void orbit(Vec *v, f32 t, s8 *p, FxParticle *o) {
     Mtx m;
-    f32 a = 3.1415927f * t;
+    f32 a = PI * t;
     v->y = 100.0f * Angle_Wrap2PiB_2_00146B90(a);
     v->z = 0.0f;
     v->w = 1.0f;

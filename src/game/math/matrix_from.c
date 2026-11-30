@@ -27,7 +27,7 @@ void Mtx_FromTransform_0_00145FB0(X *out, X *in)
     f32 m[4][4];
     f32 t[4];
     sceVu0CopyVector(t, in->t);
-    Mtx_AxisAngle_2_0015EBB0(m, in->m[1], 3.1415927f);
+    Mtx_AxisAngle_2_0015EBB0(m, in->m[1], PI);
     sceVu0MulMatrix((f32 (*)[4])out, m, (f32 (*)[4])in);
     sceVu0CopyVector(out->t, t);
 }
@@ -81,13 +81,13 @@ void Mtx_RotateToward_0_00146140(s32 arg0, f32 x, f32 z) {
     b = atan2f(r.x, r.z);
     asinf(r.y);
     d = b - a;
-    d = d - 6.2831855f * (s32)(d / 6.2831855f);
-    if (d > 3.1415927f) {
-        d -= 6.2831855f;
-    } else if (d < -3.1415927f) {
-        d += 6.2831855f;
+    d = d - TWO_PI * (s32)(d / TWO_PI);
+    if (d > PI) {
+        d -= TWO_PI;
+    } else if (d < -PI) {
+        d += TWO_PI;
     }
     d2 = d;
-    e = 3.1415927f + d;
-    sceVu0RotMatrixY(arg0, gMatrixFromData_001F2170, (e - 6.2831855f * (s32)(0.15915494f * e)) + (e < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f);
+    e = PI + d;
+    sceVu0RotMatrixY(arg0, gMatrixFromData_001F2170, (e - TWO_PI * (s32)(INV_TWO_PI * e)) + (e < 0.0f ? TWO_PI : 0.0f) - PI);
 }

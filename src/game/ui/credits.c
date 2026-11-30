@@ -194,7 +194,6 @@ void Credits_DrawBg_0_001DCE70(void) {
 /* CreditsProc_DrawText_0_001DCF80 */
 /* CreditsProc_DrawText_0_001DCF80 */
 
-static inline f32 u2f(u32 x) { return x; }
 static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {

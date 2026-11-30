@@ -196,7 +196,6 @@ void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
 }
 
 /* Map_BuildNodeMatrix_0_001B5B30 */
-static inline f32 u2f_Map_BuildNodeMatrix_0_001B5B30(u32 x) { return x; }
 
 void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e) {
     f32 pos[4];
@@ -207,7 +206,7 @@ void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e
     for (k = 0; k < 3; k++) {
         pos[k] = (&e->x)[k];
         rot[k] = 0.00024414062f * (&e->rx)[k];
-        scl[k] = 0.00024414062f * u2f_Map_BuildNodeMatrix_0_001B5B30((&e->sx)[k]);
+        scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
@@ -216,7 +215,6 @@ void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e
 }
 
 /* Map_SpawnSfx_0_001B5CA0 */
-static inline f32 u2f_Map_SpawnSfx_0_001B5CA0(u32 x) { return x; }
 
 void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
     f32 v[4];
@@ -247,7 +245,7 @@ void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
             for (k = 0; k < 3; k++) {
                 pos[k] = (&e->x)[k];
                 rot[k] = 0.00024414062f * (&e->rx)[k];
-                scl[k] = 0.00024414062f * u2f_Map_SpawnSfx_0_001B5CA0((&e->sx)[k]);
+                scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
             }
             pos[3] = 1.0f;
             rot[3] = 0.0f;

@@ -294,7 +294,6 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32
 }
 
 /* LoadMenu_LerpLayout_0_00192580 */
-static inline f32 u2f(u32 x) { return x; }
 
 void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     s32 i;

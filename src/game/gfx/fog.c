@@ -26,8 +26,7 @@ void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0CopyVector(Vec *, Vec *);
 
 /* Fog_BuildPlanes_0_0015CD30 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define DEG(d) (3.1415927f * (d) / 180.0f)
+#define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
     Mtx m1;
@@ -68,8 +67,7 @@ void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, V
 }
 
 /* Fog_UpdatePlanes_0_0015D300 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define DEG(d) (3.1415927f * (d) / 180.0f)
+#define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_UpdatePlanes_0_0015D300(void) {
     Mtx m;

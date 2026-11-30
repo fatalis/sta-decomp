@@ -33,11 +33,10 @@ s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d) {
 }
 
 /* Enemy_GetHpPercent_2_0013F620 */
-static inline f32 u2f_Enemy_GetHpPercent_2_0013F620(u32 x) { return x; }
 
 u32 Enemy_GetHpPercent_2_0013F620(s8 *a0) {
-    f32 a = u2f_Enemy_GetHpPercent_2_0013F620(*(u16 *)(*(s8 **)(a0 + 0x518) + 0x16C));
-    f32 b = u2f_Enemy_GetHpPercent_2_0013F620(**(u16 **)(a0 + 0x4B0));
+    f32 a = u2f(*(u16 *)(*(s8 **)(a0 + 0x518) + 0x16C));
+    f32 b = u2f(**(u16 **)(a0 + 0x4B0));
     return 0.5f + 100.0f * (a / b);
 }
 
@@ -103,7 +102,6 @@ void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v)
 }
 
 /* Enemy_CheckReachable_0_0013F8E0 */
-static inline f32 u2f_Enemy_CheckReachable_0_0013F8E0(u32 x) { return x; }
 
 s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
     f32 r;
@@ -138,7 +136,7 @@ s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
     if ((a->flags5B3.b & 3) == 3) {
         r = 1000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0(((Stat *)(*a->area)->x158)->xC3);
+            r = 100.0f * u2f(((Stat *)(*a->area)->x158)->xC3);
         }
         Player_GetPos_1_001C9410(&p);
         {
@@ -149,7 +147,7 @@ s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
         }
         r = 4000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0(((Stat *)(*a->area)->x158)->xBD);
+            r = 100.0f * u2f(((Stat *)(*a->area)->x158)->xBD);
         }
         Player_GetForwardVector_2_001456B0(&d);
         sceVu0ScaleVector(&d, &d, 0.5f * r);

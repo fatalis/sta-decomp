@@ -203,7 +203,6 @@ f32 Enemy_GetParam298_1_0013DD40(void *arg0) {
 }
 
 /* Enemy_GetParamAngles_0_0013DD50 */
-static inline f32 u2f(u32 x) { return x; }
 
 void Enemy_GetParamAngles_0_0013DD50(s8 *a0, f32 *a1, f32 *a2) {
     s8 *p = *(s8 **)(a0 + 0x4B0) + 0x270;
@@ -211,13 +210,13 @@ void Enemy_GetParamAngles_0_0013DD50(s8 *a0, f32 *a1, f32 *a2) {
         *a1 = u2f(*(u16 *)(p + 0x10));
     }
     if (a2) {
-        *a2 = cosf(3.1415927f * (u2f(*(u16 *)(p + 0x12)) / 180.0f));
+        *a2 = cosf(PI * (u2f(*(u16 *)(p + 0x12)) / 180.0f));
     }
 }
 
 /* Enemy_GetTurnRateRad_1_0013DE20 */
 f32 Enemy_GetTurnRateRad_1_0013DE20(void *arg0) {
-    return 3.1415927f * (M2C_FIELD(M2C_FIELD(arg0, void **, 0x4B0), f32 *, 0x2A0) / 180.0f);
+    return PI * (M2C_FIELD(M2C_FIELD(arg0, void **, 0x4B0), f32 *, 0x2A0) / 180.0f);
 }
 
 /* Enemy_GetParamPtr290_1_0013DE50 */

@@ -82,7 +82,6 @@ void Sfx_SetTransform_1_001677C0(s32, f32 *);
 /* Map_StreamUpdate_0_001B0020_ */
 /* Map_StreamUpdate_0_001B0020_ */
 /* Map_StreamUpdate_0_001B0020 */
-static inline u32 umin(u32 a, u32 b) { return a > b ? b : a; }
 
 void Map_StreamUpdate_0_001B0020(void) {
     u8 buf[0x100];

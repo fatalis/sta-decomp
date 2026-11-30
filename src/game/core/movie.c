@@ -1652,7 +1652,6 @@ void Movie_Init_1_001EC5E0(s32 arg0) {
 /* Movie_ReadLoop_1_001ECAB0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-static inline s32 notz(s32 x) { return !(x != 0); }
 static inline s32 imin(s32 a, s32 b) {
     if (a < b) return a;
     return b;
@@ -1741,7 +1740,7 @@ s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1
             }
         }
     }
-    while (notz(MovieVideo_PutData_0_001EA0D0((void *)p))) {
+    while (isZero(MovieVideo_PutData_0_001EA0D0((void *)p))) {
         RotateThreadReadyQueue(1);
     }
     goto check;

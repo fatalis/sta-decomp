@@ -370,4 +370,6 @@ typedef struct Actor {
 
 extern Actor *gPlayerSbss_002022E4;
 
+static inline ActorCtl *Player_GetCtl(void) { if (gPlayerSbss_002022E4 == 0) return 0; if (gPlayerSbss_002022E4->unk518 == 0) return 0; return &gPlayerSbss_002022E4->body->ctl; }
+
 #endif

@@ -27,8 +27,6 @@ u16* ActorList_NextB_0_001A5710(void);
 void Enemy_CopyPosition_2_00140470(u16 *, void *);
 
 /* MapObj_CheckFacing_0_001B9610 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-static inline f32 u2f(u32 x) { return x; }
 
 s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
     f32 v140[4];
@@ -61,7 +59,7 @@ s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
     sceVu0InversMatrix(&m, &m);
     sceVu0ApplyMatrix(v130, &m, v120);
     d = fabsf(atan2f(-v130[0], -v130[2]));
-    if (!(d <= 3.1415927f * u2f(s4->xC) / 180.0f)) return 0;
+    if (!(d <= PI * u2f(s4->xC) / 180.0f)) return 0;
     if (!s4->f12.f.b6) {
         sceVu0ScaleVector(v120, v120, -1.0f);
         d = atan2f(-v120[0], -v120[2]) - WRAP(p->o[2].y);
@@ -69,7 +67,7 @@ s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
     } else {
         sceVu0RotMatrixX(&m, &gMatrixFromData_001F2170, WRAP(WRAP(p->o[2].x)));
         sceVu0RotMatrixZ(&m, &m, WRAP(WRAP(p->o[2].z)));
-        sceVu0RotMatrixY(&m, &m, WRAP(WRAP(3.1415927f + p->o[2].y)));
+        sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + p->o[2].y)));
         v130[0] = 0.0f;
         v130[1] = 0.0f;
         v130[2] = u2f(s4->xE);

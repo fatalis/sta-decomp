@@ -233,8 +233,7 @@ s32 Event_CheckTalk_0_00179F10(void) {
 }
 
 /* Event_CheckTrigger_0_00179F80 */
-static inline f32 u2f_Event_FindEnemyByMotion_0_00179E50(u32 x) { return x; }
-static inline s32 lt(f32 a, u32 b) { s32 r = 0; if (a < u2f_Event_FindEnemyByMotion_0_00179E50(b)) r = 1; return r; }
+static inline s32 lt(f32 a, u32 b) { s32 r = 0; if (a < u2f(b)) r = 1; return r; }
 static inline s32 chk(s32 b, s32 a, s32 bit, s32 off) {
     s32 r = -1;
     if ((MapObj_GetNode_0_001B77A0(b, a)->x1A / 100) & bit) {
@@ -371,17 +370,16 @@ void MapCmd_SetFlag2034_0_0017A640(ScriptCmd *arg0) {
 }
 
 /* MapCmd_FadeTo_1_0017A650 */
-static inline f32 u2f_MapCmd_SetFlag2034_0_0017A640(u32 x) { return x; }
 
 void MapCmd_FadeTo_1_0017A650(ScriptCmd *a0) {
     Vec v;
     f32 t;
 
     t = (f32)a0->args[4].v.u / 30.0f;
-    v.x = u2f_MapCmd_SetFlag2034_0_0017A640(a0->args[0].v.uc);
-    v.y = u2f_MapCmd_SetFlag2034_0_0017A640(a0->args[1].v.uc);
-    v.z = u2f_MapCmd_SetFlag2034_0_0017A640(a0->args[2].v.uc);
-    v.w = u2f_MapCmd_SetFlag2034_0_0017A640(a0->args[3].v.uc);
+    v.x = u2f(a0->args[0].v.uc);
+    v.y = u2f(a0->args[1].v.uc);
+    v.z = u2f(a0->args[2].v.uc);
+    v.w = u2f(a0->args[3].v.uc);
     ScreenFx_SetFadeTarget_0_00159400(t, &v);
 }
 
@@ -1226,9 +1224,9 @@ void MapCmd_GetEnemyRotation_1_0017C540(ScriptCmd *a) {
         *p4 = 0.0f;
     } else {
         Enemy_CopyRotation_2_00140440(o, &v);
-        *p2 = 180.0f * v.x / 3.1415927f;
-        *p3 = 180.0f * v.y / 3.1415927f;
-        *p4 = 180.0f * v.z / 3.1415927f;
+        *p2 = 180.0f * v.x / PI;
+        *p3 = 180.0f * v.y / PI;
+        *p4 = 180.0f * v.z / PI;
     }
 }
 #undef C
@@ -1548,9 +1546,9 @@ void MapCmd_GetPlayerPos_1_0017CE80(ScriptCmd *a) {
     f32 *py = Script_GetArgPtr_2_00165130((void *)a, 1);
     f32 *pz = Script_GetArgPtr_2_00165130((void *)a, 2);
     if (q != NULL) {
-        *px = 180.0f * q->body->rot.x / 3.1415927f;
-        *py = 180.0f * q->body->rot.y / 3.1415927f;
-        *pz = 180.0f * q->body->rot.z / 3.1415927f;
+        *px = 180.0f * q->body->rot.x / PI;
+        *py = 180.0f * q->body->rot.y / PI;
+        *pz = 180.0f * q->body->rot.z / PI;
     }
 }
 
@@ -1560,9 +1558,9 @@ void MapCmd_SetPlayerPos_1_0017CF40(ScriptCmd *o)
 {
     T_MapCmd_SetPlayerVar3_0_0017CD00 *t = (T_MapCmd_SetPlayerVar3_0_0017CD00 *)(gPlayerSbss_002022E4->unk518 + 0x180);
     if (t) {
-        t->r->r[0] = 3.1415927f * o->args[0].v.f / 180.0f;
-        t->r->r[1] = 3.1415927f * o->args[1].v.f / 180.0f;
-        t->r->r[2] = 3.1415927f * o->args[2].v.f / 180.0f;
+        t->r->r[0] = PI * o->args[0].v.f / 180.0f;
+        t->r->r[1] = PI * o->args[1].v.f / 180.0f;
+        t->r->r[2] = PI * o->args[2].v.f / 180.0f;
     }
 }
 
@@ -1678,8 +1676,8 @@ void MapCmd_GetPlayerRot_1_0017D240(ScriptCmd *a) {
     f32 *p = (f32 *)Script_GetArgPtr_2_00165130((void *)a, 0);
     f32 t;
     if (s != NULL) {
-        t = 3.1415927f + s->x18->x24;
-        *p = 180.0f * ((t - 6.2831855f * (s32)(0.15915494f * t)) + (t < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f) / 3.1415927f;
+        t = PI + s->x18->x24;
+        *p = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) / PI;
     }
 }
 
@@ -2271,8 +2269,7 @@ void MapCmd_SetSfx_0_0017E370(ScriptCmd *arg0) {
 }
 
 /* MapCmd_SetSfxTransform_0_0017E390 */
-#define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define DEG(d) (3.1415927f * (d) / 180.0f)
+#define DEG(d) (PI * (d) / 180.0f)
 
 void MapCmd_SetSfxTransform_0_0017E390(ScriptCmd *o) {
     Mtx m;
