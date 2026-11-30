@@ -415,9 +415,17 @@ stretch of splat's data:
   packs tighter. Write it only where it differs: `tools/drop_align.py` (run it
   after `tools/own_data.py`, which writes one on every object) drops the rest.
   An object that needs one is often a piece of a larger object.
-- String literals go to `.sdata`/`.data`; `#pragma readonly_strings on` puts
-  them in `.rodata`, as retail has them. `tools/string_literals.py` writes
+- String literals go to `.rodata` (compile_c.sh passes `-str readonly`).
+  `tools/string_literals.py` writes
   .rodata string objects back as literals where the layout stays the same.
+  Retail's linker script aligns every object of .rodata to 8 (ALIGNALL), also
+  a string of up to 4 bytes; `tools/mwfix.py` does it for literals.
+  Literals lie in the order the functions use them, so a string whose place
+  does not fit stays an array. Shift-JIS text is in octal escapes with the
+  text in a comment.
+- A `const` object goes to `.rodata` by itself, with no section attribute
+  (its `extern` in the file has to be `const` too). `tools/own_data.py` writes
+  the attribute; `tools/const_rodata.py` turns it into `const`.
 - Objects of 8 bytes or less go to `.sdata`/`.sbss`; `-sdatathreshold 0`
   (added by compile_c.sh for src/game/data/) keeps them in `.data`/`.bss`.
 - An all-zero initialiser goes to `.bss`; `#pragma explicit_zero_data on`

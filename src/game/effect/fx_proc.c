@@ -360,7 +360,7 @@ extern f32 gMatrixFromData_001F2160[];
 extern Mtx gMatrixFromData_001F2170;
 extern s32 **gPlayerSbss_002022BC;
 extern s8 gMatrixFromData_001F2150[];
-extern f32 gFxProcRodata_001FB738[];
+extern const f32 gFxProcRodata_001FB738[];
 extern u16 gFxProcData_001F1E60[];
 extern E gFxProcData_001F1EA0[];
 void FxProc_InitChase_0_001493E0(O_FxProc_InitChase_0_001493E0 *o);
@@ -1936,4 +1936,4 @@ u16 gFxProcData_001F1E60[0x20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 
 
 /* .rodata */
 #pragma explicit_zero_data on
-f32 gFxProcRodata_001FB738[0x2] __attribute__((section(".rodata"))) = { 100000.0f, 0.0f };
+const f32 gFxProcRodata_001FB738[0x2] = { 100000.0f, 0.0f };

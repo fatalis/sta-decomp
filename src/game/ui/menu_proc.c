@@ -10,8 +10,6 @@ typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C;
 extern s32 gMenuProcBss_004A0F90[];
 extern void (*D_004A0F9C[])(s8 *);
 extern u8 gMenuProcBss_004A0F98[];
-extern s8 gMenuProcRodata_001FCCF0[];
-extern s8 gMenuProcRodata_001FCCF8[];
 void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 fparg0);
 void MenuProc_DrawList_0_0018B180(s8 *arg0);
 void MenuProc_CheckReady_0_0018B2E0(s32 a);
@@ -22,7 +20,7 @@ s8* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, Col *, S *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, Col);
-void sprintf(s8 *, s8 *, ...);
+void sprintf(s8 *, const s8 *, ...);
 s8* Msg_GetText_2_00195B10(s32);
 s32 strlen(s8 *);
 void memcpy(s8 *, s8 *, s32);
@@ -123,13 +121,13 @@ void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
     if (a3->x1C < 64) return;
     switch (a2) {
     case 500:
-        sprintf(buf, gMenuProcRodata_001FCCF0);
+        sprintf(buf, "\201\233\201F"); /* ○： */
         s = Msg_GetText_2_00195B10(a3->x0);
         if (s != 0) cat(buf, s);
         Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38) + a3->x14, *(f32 *)(a0 + 0x3C) + a3->x18, a3->x10, s, 1, col);
         break;
     case 501:
-        sprintf(buf, gMenuProcRodata_001FCCF0);
+        sprintf(buf, "\201\233\201F"); /* ○： */
         if (a3->x4 == 1) {
             cat(buf, Msg_GetText_2_00195B10(100));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
@@ -139,7 +137,7 @@ void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
         }
         break;
     case 502:
-        sprintf(buf, gMenuProcRodata_001FCCF8);
+        sprintf(buf, "\201~\201F"); /* ×： */
         if (a3->x4 == 1) {
             cat(buf, Msg_GetText_2_00195B10(0x65));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
@@ -154,7 +152,7 @@ void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
         break;
     case 503:
         if (a3->x4 == 2) {
-            sprintf(buf, gMenuProcRodata_001FCCF0);
+            sprintf(buf, "\201\233\201F"); /* ○： */
             cat(buf, Msg_GetText_2_00195B10(0x67));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         }
@@ -183,8 +181,6 @@ s32 gMenuProcSbss_00202120[2];
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gMenuProcRodata_001FCCF0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { -0x7f, -0x65, -0x7f, 0x46, 0, 0, 0, 0 };
-s8 gMenuProcRodata_001FCCF8[0x8] __attribute__((section(".rodata"))) = { -0x7f, 0x7e, -0x7f, 0x46, 0, 0, 0, 0 };
 
 /* .bss */
 s32 gMenuProcBss_004A0F90[0xc] __attribute__((section(".bss")));

@@ -177,6 +177,42 @@ gp-relative in retail and in the probes.
 CodeWarrior gives every function its own `.text` section, so mwldps2 could
 dead-strip unreferenced functions; ld 2.10 places them in object order.
 
+### Settled: the linker script aligns every object to 8 (ALIGNALL, 2026-11-30)
+
+Retail places every string literal 8-aligned, also those of 1 to 4 bytes,
+which every CodeWarrior build in tools/cc gives 4. It is mwldps2, not the
+compiler: the linker command file says `ALIGNALL(0x8)`, the least alignment of
+each input object from there on.
+
+- **The compiler** has no such option: 584 pragma and option variants of b52
+  (every pragma name in the binary, on and off) leave it at 4.
+- **mwldps2** (nine builds in tools/cc) packs at 4 by default; with
+  `ALIGNALL(8)` before `*(.rodata)` the literals land as retail has them. The
+  directive holds until the next one.
+- **The stock script** has it. Metrowerks' PS2 template (kashima, 1999-2000;
+  a copy is LinkSegment_PS2.lcf in GameSpy's code, as in openmohaa) has, before
+  each section, `. = ALIGN(0x80); ALIGNALL(0x8);` for .text, .vutext, .data,
+  .vudata, .rodata and .bss, `ALIGNALL(0x4)` for the small data sections, and
+  `_gp = ALIGN(128) + 0x7FF0`. Retail fits: 0x80-aligned sections, `_gp`,
+  .sdata/.sbss objects 4 apart, .data then .rodata.
+- **What it means.** A separate object in .text, .data, .rodata or .bss never
+  starts at 4 mod 8. One of ours that does is a piece of a larger object, or
+  padding: `tools/drop_align.py` leaves the ones to look at (and units whose
+  section starts there, such as movie_bss at 0x4BDF34).
+- **Here:** ld 2.10 has no ALIGNALL, so `tools/mwfix.py` raises the `.rodata`
+  sections that hold only a compiler-local object to 8. Named objects keep
+  their own alignment while some are still such pieces.
+- **`-str readonly`** is in compile_c.sh for every CodeWarrior unit: retail's
+  literals are in .rodata, the default puts them in .sdata/.data, and the ROM is
+  identical with it on everywhere (29 units had the pragma).
+- **Pieces rejoined.** An object of .data/.rodata/.bss is over 8 bytes there
+  (smaller goes to small data, or is const) and starts at 8 (under 16 bytes) or
+  16. Runs of our pieces were joined by that. The joins are the smallest that
+  fit, so some are still parts of a larger object. About 80 objects still start
+  off 8: padding named as objects, tags cut across files (TTIX, TXMI, SYSa, ...:
+  their files were one unit), the tables of screen_fx_flash_data, and pieces
+  with several owners in movie, model_load and item_menu_draw.
+
 ### 3. KFIV code in Shadow Tower Abyss (tools/engine_match.py)
 
 `tools/engine_match.py` ranks sta functions against the KFIV functions

@@ -73,8 +73,8 @@ typedef ThreadParam TP;
 typedef struct { u8 pad[8]; s32 x8; u8 pC[0x4C]; s32 x58; s32 x5C; u8 p60[0x28]; s32 x88; u8 p8C[0x1C]; s32 xA8; } P_Movie_ReadLoop_1_001ECAB0;
 typedef struct { u8 data[0x50000]; s32 rd; s32 cnt; s32 size; } B_Movie_ReadLoop_1_001ECAB0;
 typedef struct { s32 x0; s32 x4; s32 x8; } Q_Movie_ReadLoop_1_001ECAB0;
-extern char gMovieRodata_00201920[];
-extern char gMovieRodata_00201940[];
+extern const char gMovieRodata_00201920[];
+extern const char gMovieRodata_00201940[];
 extern u8 gMovieBss_004BD310[];
 extern u8 D_004BD311[];
 extern u8 D_004BD312[];
@@ -109,13 +109,12 @@ extern u8 *gMovieBss_004BE02C[];
 extern u8 *gMovieBss_004BE038[];
 extern u8 gMovieBss_004BE080[];
 extern s32 gMovieSbss_00202400;
-extern char gStrCdrom0_00201950[];
-extern char gMovieRodata_00201958[];
-extern char gStr1_00201960[];
-extern char gStrSS_00201968[];
-extern char gMovieRodata_00201970[];
-extern char gStrHost0_00201978[];
-extern s32 gStrCanTOpenFileS_00201A50[];
+extern const char gStrCdrom0_00201950[];
+extern const char gMovieRodata_00201958[];
+extern const char gStr1_00201960[];
+extern const char gStrSS_00201968[];
+extern const char gMovieRodata_00201970[];
+extern const char gStrHost0_00201978[];
 extern s16 gMovieBss_004BE0D8[];
 extern s32 gMovieBss_004BDFC8[];
 extern s64 gMovieBss_004BDFD0[];
@@ -176,7 +175,7 @@ void Movie_Init_1_001EC5E0(s32 arg0);
 s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, Q_Movie_ReadLoop_1_001ECAB0 *q, s32 (*cb)(void));
 s32 Movie_PlayFile_2_001ED070(s32 a, s32 b);
 s32 Movie_Start_2_001ED0C0(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 arg6, s16 arg7);
-s32 printf(void *, ...);
+s32 printf(const void *, ...);
 s32 sprintf(char *, const char *, ...);
 char* index(const char *, s32);
 s32 strcmp(const char *, const char *);
@@ -241,14 +240,14 @@ s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop_1_001ECAB0 *);
    uninitialised objects in reverse order) */
 /* .rodata */
 #pragma explicit_zero_data on
-char gMovieRodata_00201920[0x20] __attribute__((section(".rodata"))) = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
-char gMovieRodata_00201940[0x10] __attribute__((section(".rodata"))) = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
-char gStrCdrom0_00201950[0x7] __attribute__((section(".rodata"))) = "cdrom0\000";
-char gMovieRodata_00201958[0x8] __attribute__((section(".rodata"))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-char gStr1_00201960[0x8] __attribute__((section(".rodata"))) = ";1\000\000\000\000\000\000";
-char gStrSS_00201968[0x5] __attribute__((section(".rodata"))) = "%s%s\000";
-char gMovieRodata_00201970[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
-char gStrHost0_00201978[0x6] __attribute__((section(".rodata"))) = "host0\000";
+const char gMovieRodata_00201920[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
+const char gMovieRodata_00201940[0x10] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
+const char gStrCdrom0_00201950[0x7] = "cdrom0\000";
+const char gMovieRodata_00201958[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char gStr1_00201960[0x8] = ";1\000\000\000\000\000\000";
+const char gStrSS_00201968[0x5] = "%s%s\000";
+const char gMovieRodata_00201970[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
+const char gStrHost0_00201978[0x6] = "host0\000";
 
 s32 D_004BDF28[0x3];
 extern s32 D_004BDF14[];
@@ -261,12 +260,6 @@ u32 D_004BD380[0x70];
 
 /* MovieFile_Open_3_001E88C0 */
 #pragma explicit_zero_data on
-const char D_00201980[0x20] = "SifAllocIopHeap Error\012\000\000\000\000\000\000\000\000\000\000";
-const char D_002019A0[0x20] = "sceCdStInit Error \012\000\000\000\000\000\000\000\000\000\000\000\000\000";
-const char D_002019C0[0x30] = "Cannot open '%s'(sceCdSearchFile)\012\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-const char D_002019F0[0x20] = "Cannot open '%s'(sceOpen)\012\000\000\000\000\000\000";
-const char D_00201A10[0x20] = "sceLseek() fails (%s): %d\012\000\000\000\000\000\000";
-const char D_00201A30[0x17] = "sceLseek() fails (%s)\012\000";
 
 s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
     RMode mode;
@@ -304,18 +297,18 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
         sceCdDiskReady(0);
         a0[11] = sceSifAllocIopHeap(0x28010);
         if (a0[11] == 0) {
-            printf((void *)D_00201980);
+            printf("SifAllocIopHeap Error\n");
             return 0;
         }
         if (sceCdStInit(0x50, 5, (a0[11] + 0xF) & ~0xF) != 1) {
-            printf((void *)D_002019A0);
+            printf("sceCdStInit Error \n");
             if (sceSifFreeSysMemory(a0[11]) < 0) {
                 printf(gMovieRodata_00201920, gMovieRodata_00201940, 0xF1A);
             }
             return 0;
         }
         if (sceCdSearchFile(&a0[2], path) == 0) {
-            printf((void *)D_002019C0, path);
+            printf("Cannot open '%s'(sceCdSearchFile)\n", path);
             while (!sceCdStStop() != 0) {
             }
             if (sceSifFreeSysMemory(a0[11]) < 0) {
@@ -332,17 +325,17 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
     } else {
         a0[12] = sceOpen(path, 1);
         if (a0[12] < 0) {
-            printf((void *)D_002019F0, path);
+            printf("Cannot open '%s'(sceOpen)\n", path);
             return 0;
         }
         a0[1] = sceLseek(a0[12], 0, 2);
         if (a0[1] < 0) {
-            printf((void *)D_00201A10, path, a0[1]);
+            printf("sceLseek() fails (%s): %d\n", path, a0[1]);
             sceClose(a0[12]);
             return 0;
         }
         if (sceLseek(a0[12], 0, 0) < 0) {
-            printf((void *)D_00201A30, path);
+            printf("sceLseek() fails (%s)\n", path);
             sceClose(a0[12]);
             return 0;
         }
@@ -1570,10 +1563,10 @@ void Movie_Shutdown_1_001EC3E0(void) {
     DeleteSema((*gMovieBss_004BDFC8));
     sceMpegDelete(gMovieBss_004BDF40);
     if (sceSifFreeSysMemory((*D_004BDF24)) < 0) {
-        printf(gMovieRodata_00201920, (s32 *)gMovieRodata_00201940, 0x407);
+        printf(gMovieRodata_00201920, gMovieRodata_00201940, 0x407);
     }
     if (sceSifFreeSysMemory((*gMovieBss_004BDF38)) < 0) {
-        printf(gMovieRodata_00201920, (s32 *)gMovieRodata_00201940, 0x409);
+        printf(gMovieRodata_00201920, gMovieRodata_00201940, 0x409);
     }
     var_16 = 0;
     do {
@@ -1586,7 +1579,7 @@ void Movie_Shutdown_1_001EC3E0(void) {
 
         } while (!sceCdStStop() != 0);
         if (sceSifFreeSysMemory((*gMovieBss_004BE078)) < 0) {
-            printf(gMovieRodata_00201920, (s32 *)gMovieRodata_00201940, 0xF6F);
+            printf(gMovieRodata_00201920, gMovieRodata_00201940, 0xF6F);
         }
     } else {
         sceClose((*gMovieBss_004BE07C));
@@ -1654,7 +1647,7 @@ void Movie_Init_1_001EC5E0(s32 arg0) {
     gMovieBss_004BE040[0] = CreateThread(&tp);
     StartThread(gMovieBss_004BE040[0], gMovieBss_004BDF40);
     while (!MovieFile_Open_3_001E88C0(D_004BE04C, (void *)arg0) != 0) {
-        printf(gStrCanTOpenFileS_00201A50, arg0);
+        printf("Can't Open file %s\n", arg0);
     }
     D_004BDFF4[0] = AddIntcHandler(2, Movie_DisplayHandler_0_001E8CB0, 0);
     EnableIntc(2);
@@ -1833,13 +1826,10 @@ s32 Movie_Start_2_001ED0C0(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16
 /* data twins (src/game/data/save_system_start_bss_004BCBC0.c): gMovieBss_004BD314, gMovieBss_004BD318 */
 s32 gMovieBss_004BD314[0x1];
 s32 gMovieBss_004BD318[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF40, gMovieBss_004BDFF0, gMovieBss_004BE02C, gMovieBss_004BE038, gMovieBss_004BE040, gMovieBss_004BE0D4 */
-s32 gMovieBss_004BDF40[0x22] __attribute__((aligned(4)));
-s32 gMovieBss_004BDFF0[0x4] __attribute__((aligned(4)));
-u8 *gMovieBss_004BE02C[0x1];
-u8 *gMovieBss_004BE038[0x2];
-s32 gMovieBss_004BE040[0xe] __attribute__((aligned(4)));
-s16 gMovieBss_004BE0D4[0x2];
+/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF40, gMovieBss_004BDFF0, gMovieBss_004BE040 */
+s32 gMovieBss_004BDF40[0x24];
+s32 gMovieBss_004BDFF0[0x4];
+s32 gMovieBss_004BE040[0x10];
 /* data group (src/game/data/sdata.c): D_00201E74__grp: gMovieSdata_00201E74@0x0 */
 s32 D_00201E74__grp[0x1] = { -0x48ff0000 };
 /* data group (src/game/data/sbss.c): D_002023EC__grp: gMovieSbss_002023EC@0x0 */
@@ -1869,53 +1859,28 @@ unsigned char D_004BDFE4__grp[0x4];
 /* data group (src/game/data/movie_bss.c): D_004BE090__grp: gMovieBss_004BE090@0x0 */
 unsigned char D_004BE090__grp[0x18];
 /* data group (src/game/data/movie_bss.c): D_004BE0A8__grp: gMovieBss_004BE0A8@0x0 */
-unsigned char D_004BE0A8__grp[0x28] __attribute__((aligned(8)));
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE0D8 */
-s16 gMovieBss_004BE0D8[0x4];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFC8 */
-s32 gMovieBss_004BDFC8[0x2];
+unsigned char D_004BE0A8__grp[0x28];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFD0 */
 s64 gMovieBss_004BDFD0[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE0D0 */
-s32 gMovieBss_004BE0D0[0x1];
+s32 gMovieBss_004BE0D0[0x4];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF38 */
-s32 gMovieBss_004BDF38[0x2] __attribute__((aligned(4)));
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE078 */
-s32 gMovieBss_004BE078[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE07C */
-s32 gMovieBss_004BE07C[0x1];
+s32 gMovieBss_004BDF38[0x2];
 /* data twins (src/game/data/sdata.c): gMovieSdata_00201E70 */
 s32 gMovieSdata_00201E70 = 1;
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFE8 */
-s32 gMovieBss_004BDFE8[0x2] __attribute__((aligned(4)));
+s32 gMovieBss_004BDFE8[0x2];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE010 */
-s32 gMovieBss_004BE010[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE014 */
-s32 gMovieBss_004BE014[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE018 */
-s32 gMovieBss_004BE018[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE01C */
-s32 gMovieBss_004BE01C[0x1];
+s32 gMovieBss_004BE010[0x4];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE020 */
-s32 gMovieBss_004BE020[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE024 */
-s32 gMovieBss_004BE024[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE028 */
-s32 gMovieBss_004BE028[0x1];
+s32 gMovieBss_004BE020[0x4];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE030 */
-s32 gMovieBss_004BE030[0x1];
+s32 gMovieBss_004BE030[0x4];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF34 */
 s32 gMovieBss_004BDF34[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE000 */
-u32 gMovieBss_004BE000[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE004 */
-volatile u32 gMovieBss_004BE004[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE008 */
-volatile u32 gMovieBss_004BE008[0x2];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE034 */
-s32 gMovieBss_004BE034[0x1];
+u32 gMovieBss_004BE000[0x4];
 #endif
 
 /* .rodata */
 #pragma explicit_zero_data on
-s32 gStrCanTOpenFileS_00201A50[0x8] __attribute__((section(".rodata"))) = { 0x276e6143, 0x704f2074, 0x66206e65, 0x20656c69, 0xa7325, 0, 0, 0 };

@@ -125,15 +125,10 @@ extern S_Sfx_UpdateTransforms_1_00169030 **gPlayerSbss_002022BC;
 extern s32 gSfxSystemBss_0042D850[];
 extern s32 *gSfxSystemSbss_00201FE8;
 extern s32 gSfxSystemBss_003406E0[];
-extern s8 gSfxAllRodata_001FB8D0[];
 extern u8 gSfxAllSbss_00201FE0;
 extern s32 gSfxAllSbss_00201FE4;
 extern s32 gSfxAllSdata_00201C98;
 extern s32 gSfxAllSbss_00201FB0;
-extern const s8 gSfxAllRodata_001FB8F0[];
-extern s8 gSfxAllRodata_001FB8F1[];
-extern s8 gSfxAllRodata_001FB8F2[];
-extern s8 gSfxAllRodata_001FB8F3[];
 extern s32 gSfxAllSdata_00201CB8;
 s32 Sfx_UpdateInstance_0_00168D70(u16 id, Obj_Sfx_UpdateInstance_0_00168D70 *o, X *x);
 s32 Sfx_UpdateTransforms_1_00169030(f32 f);
@@ -159,7 +154,7 @@ void Sfx_Free_1_001670E0(E_Sfx_UpdateTransforms_1_00169030 *);
 void Fx_UpdateChildren_1_00162700(O *, f32, s8);
 s32 Sfx_Create_2_00169F40(s32 *, s32, s32, s32, s32, s32, u16);
 Node_Sfx_SpawnFromStam_2_00169BD0* Node_FindById_2_0014DCD0(Node_Sfx_SpawnFromStam_2_00169BD0 *, s32);
-void sprintf(s8 *, s8 *, s32);
+void sprintf(s8 *, const s8 *, s32);
 void Mdl_Free_0_00170250(void *a, s32 b);
 Blk* Mdl_LoadChunk_0_00170000(u8 *, s32 *, Node_Sfx_LoadStam_1_00169D70 *);
 
@@ -509,7 +504,7 @@ s32 Sfx_SpawnFromStam_2_00169BD0(s32 id, s32 *a1, s32 a2, s32 a3, s32 a4, s32 a5
         }
         p = (Node_Sfx_SpawnFromStam_2_00169BD0 *)((s8 *)p + p->size);
     }
-    sprintf(buf, gSfxAllRodata_001FB8D0, id);
+    sprintf(buf, "SFX(%d) not found from STAM", id);
     return 0;
 }
 
@@ -542,7 +537,7 @@ s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n) {
     cnt = 0;
     p = (Node_Sfx_LoadStam_1_00169D70 *)((s8 *)h + h->off);
     for (i = 0; i < h->count; i++) {
-        if (p->id == (gSfxAllRodata_001FB8F0[0] | (((const s8 *)gSfxAllRodata_001FB8F0)[1] << 8) | (((const s8 *)gSfxAllRodata_001FB8F0)[2] << 16) | (((const s8 *)gSfxAllRodata_001FB8F0)[3] << 24))) {
+        if (p->id == ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
             b = Mdl_LoadChunk_0_00170000(gSfxAllBss_0042D7E0, a0, p);
             b->obj->x22++;
             *a1++ = b;
@@ -577,11 +572,6 @@ s32 gSfxAllSbss_00201FB0;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gSfxAllRodata_001FB8D0[0x20] __attribute__((section(".rodata"))) = "SFX(%d) not found from STAM\000\000\000\000\000";
-const s8 gSfxAllRodata_001FB8F0[0x1] __attribute__((section(".rodata"))) = { 0x53 };
-s8 gSfxAllRodata_001FB8F1[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
-s8 gSfxAllRodata_001FB8F2[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x41 };
-s8 gSfxAllRodata_001FB8F3[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x4d, 0, 0, 0, 0 };
 
 /* .bss */
 u8 gSfxAllBss_0042D7E0[0x70] __attribute__((section(".bss")));

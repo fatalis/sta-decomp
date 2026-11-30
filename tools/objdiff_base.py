@@ -30,6 +30,7 @@ from elftools.elf.elffile import ELFFile
 
 ROOT = Path(__file__).resolve().parent.parent
 LD = ROOT / "tools/cc/binutils-2.10-ee/bin/ld"
+AS = [str(ROOT / "tools/period_env.sh"), str(ROOT / "tools/cc/ee-gcc2.96/bin/as")]
 DATA = (".rodata", ".data", ".sdata", ".sbss", ".bss")
 
 
@@ -186,6 +187,47 @@ def unsplit(path: Path) -> None:
     path.write_bytes(data)
 
 
+def link(base: Path, target: Path, out: Path) -> None:
+    """`ld -r`, with the .rodata as it lies in the link: a unit's .rodata may
+    start 8 past a 16-byte boundary, where the 16-aligned literals leave other
+    gaps than from 0. Of the plain merge and one after 8 bytes of padding
+    (an alignment kept, the placement shifted) the one of the target's size."""
+    subprocess.run([str(LD), "-r", "-o", str(out), str(base)], check=True)
+
+    def size(p):
+        with open(p, "rb") as f:
+            s = ELFFile(f).get_section_by_name(".rodata")
+            return s["sh_size"] if s else 0
+    want = size(target)
+    if size(out) == want:
+        return
+    pad, src = out.with_suffix(".pad.o"), out.with_suffix(".pad.s")
+    src.write_text(".section .rodata\n.align 4\n.word 1, 1\n")
+    subprocess.run([*AS, "-EL", "-mcpu=5900", "-mabi=eabi", "-o", str(pad), str(src)], check=True)
+    alt = out.with_suffix(".alt.o")
+    subprocess.run([str(LD), "-r", "-o", str(alt), str(pad), str(base)], check=True)
+    if size(alt) != want + 8:
+        return
+    # take the 8 bytes off the front again
+    data = bytearray(alt.read_bytes())
+    with open(alt, "rb") as f:
+        elf = ELFFile(f)
+        idx = elf.get_section_index(".rodata")
+        h = elf["e_shoff"] + idx * elf["e_shentsize"]
+        o, n = struct.unpack_from("<II", data, h + 16)
+        struct.pack_into("<II", data, h + 16, o + 8, n - 8)
+        tab = elf.get_section_by_name(".symtab")
+        for i, y in enumerate(tab.iter_symbols()):
+            if y["st_shndx"] == idx and y["st_info"]["type"] != "STT_SECTION":
+                at = tab["sh_offset"] + i * 16 + 4
+                struct.pack_into("<I", data, at, y["st_value"] - 8)
+        for r in elf.iter_sections():
+            if r["sh_type"] == "SHT_REL" and r["sh_info"] == idx:
+                for i, e in enumerate(r.iter_relocations()):
+                    struct.pack_into("<I", data, r["sh_offset"] + i * 8, e["r_offset"] - 8)
+    out.write_bytes(data)
+
+
 def main() -> None:
     base, target, out = map(Path, sys.argv[1:4])
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -196,7 +238,7 @@ def main() -> None:
         tmp.write_bytes(base.read_bytes())
         unsplit(tmp)
         base = tmp
-    subprocess.run([str(LD), "-r", "-o", str(out), str(base)], check=True)
+    link(base, target, out)
     want = data_syms(target)
     names = {}
     for key, name in data_syms(out).items():

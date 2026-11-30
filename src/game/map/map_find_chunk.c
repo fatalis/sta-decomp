@@ -1,6 +1,5 @@
 #include "common.h"
 
-#pragma readonly_strings on
 
 typedef struct {
     u32 id;

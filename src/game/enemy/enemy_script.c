@@ -5,7 +5,6 @@
 #include "game/player.h"
 #include "game/save.h"
 #include "game/ui.h"
-#pragma readonly_strings on
 typedef struct { char pad[0x198]; f32 *v; } B_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x518]; B_Enemy_GetDistSqToPlayer_1_001402A0 *b; } Obj_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x24]; f32 yaw; } C_Enemy_GetScreenSize_0_0013FEB0;
@@ -113,7 +112,6 @@ typedef struct { char pad[8]; f32 f; } Obj_EnemyCmd_ShakeCamera_0_001455B0;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_ResetVectors_1_00145610;
 extern void *gEnemyScriptSbss_00201FA8;
 extern s32 gMapSbss_00201E80;
-extern s32 gEnemyScriptRodata_001FB720[];
 extern P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50;
 void *Enemy_Ptr700_1_0013FF90(void *arg0);
 void *Enemy_Ptr6F0_1_0013FFA0(void *arg0);
@@ -272,7 +270,7 @@ void Enemy_Set5D8_1_0013E430(Obj_EnemyScr_Event200COnHit_1_00142320 *, f32);
 void Enemy_IncCounter6B8_1_0013EF50(Obj_EnemyScr_Event200COnHit_1_00142320 *);
 void Enemy_IncCounter6B9_1_0013EF10(Obj_EnemyScr_Event200B_1_001423E0 *o);
 void Script_SetArgS16_1_001650B0(void *, u8, s32, s32);
-void sprintf(void *, s32 *);
+void sprintf(void *, const s32 *);
 u32 Rand_Next_3_0015ED20(void);
 void sceVu0Normalize(Vec *, Vec *);
 void *Script_GetArgPtr_2_00165130(void *, s32);
@@ -1229,16 +1227,16 @@ void EnemyScr_GetScriptPath_3_00142930(s32 arg0, void *arg1) {
         sprintf(arg1, "scr/chr0127_.bin");
     }
     if (temp_16 == 0xBE) {
-        sprintf(arg1, gEnemyScriptRodata_001FB720);
+        sprintf(arg1, "scr/chr0200_.bin");
     }
     if (temp_16 == 0xBF) {
-        sprintf(arg1, gEnemyScriptRodata_001FB720);
+        sprintf(arg1, "scr/chr0200_.bin");
     }
     if (temp_16 == 0xC0) {
-        sprintf(arg1, gEnemyScriptRodata_001FB720);
+        sprintf(arg1, "scr/chr0200_.bin");
     }
     if (temp_16 == 0xC1) {
-        sprintf(arg1, gEnemyScriptRodata_001FB720);
+        sprintf(arg1, "scr/chr0200_.bin");
     }
     if (arg1 != NULL) {
         M2C_FIELD(arg1, s8 *, 0xB) = 0x42;
@@ -2378,4 +2376,3 @@ P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50 = { 5000.0f, 0.0f };
 
 /* .rodata */
 #pragma explicit_zero_data on
-s32 gEnemyScriptRodata_001FB720[0x6] __attribute__((section(".rodata"))) = { 0x2f726373, 0x30726863, 0x5f303032, 0x6e69622e, 0, 0 };

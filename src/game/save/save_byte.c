@@ -125,7 +125,7 @@ void Save_InitNewGame_1_001AA760(void) {
 
 /* Save_BuildGame_1_001AAAE0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_BuildGame_1_001AAAE0(Rec_Save_BuildGame_1_001AAAE0 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_BuildGame_1_001AAAE0(Rec_Save_BuildGame_1_001AAAE0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;
@@ -206,7 +206,7 @@ void Save_BuildGame_1_001AAAE0(Big_Save_BuildGame_1_001AAAE0 *b) {
 
 /* Save_BuildOptions_1_001AB0A0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_BuildOptions_1_001AB0A0(Rec_Save_BuildOptions_1_001AB0A0 *p, s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_BuildOptions_1_001AB0A0(Rec_Save_BuildOptions_1_001AB0A0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;

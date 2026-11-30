@@ -43,20 +43,14 @@ typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S_DbCharProc_DrawInfo_0_00196330 *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo_0_00196330 *MenuLayout_GetSub_1_00189020(s32);
-void sprintf(s8 *, s8 *, ...);
-void strcpy(s8 *, s8 *);
+void sprintf(s8 *, const s8 *, ...);
+void strcpy(s8 *, const s8 *);
 Entry_DbCharProc_DrawInfo_0_00196330 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetCategory_0_001AFBD0(s32);
 E_DbCharProc_DrawInfo_0_00196330 *Item_GetTable_1_001AFC90(void);
 void Ui_DrawWindow_0_00183650(Win_DbCharProc_DrawInfo_0_00196330 *);
 extern u8 gDbCharProcDrawInfoBss_004A13A0[];
 extern s32 gDbCharProcDrawInfoSbss_00202188;
-extern s8 gDbCharProcDrawInfoRodata_001FD328[];
-extern s8 gStrHpD_001FD330[];
-extern s8 gStrHp_001FD338[];
-extern s8 gStr3d_001FD340[];
-extern s8 gDbCharProcDrawInfoRodata_001FD348[];
-extern s8 gStr31f_001FD350[];
 typedef union { f32 raw[0x8]; S_DbCharProc_DrawInfo_0_00196330 v; } U_gDbCharProcDrawInfoData_001F2EE0;
 extern U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0;
 void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1, u32 mode, s32 a3) {
@@ -84,15 +78,15 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
     }
     if (mode == 501) {
         col.w = 0x80808080;
-        sprintf(buf, gDbCharProcDrawInfoRodata_001FD328, gDatabookCharUpdateWrapSbss_00202184);
+        sprintf(buf, "%d \201\223", gDatabookCharUpdateWrapSbss_00202184); /* %d ％ */
         Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, buf, 2, col.w);
     }
     if (mode == 1000) {
         col.w = 0x80808080;
         if (gDbCharProcDrawInfoSbss_00202188 != 0) {
-            sprintf(buf, gStrHpD_001FD330, gDbCharProcDrawInfoSbss_00202188);
+            sprintf(buf, "HP %d", gDbCharProcDrawInfoSbss_00202188);
         } else {
-            sprintf(buf, gStrHp_001FD338, gDbCharProcDrawInfoSbss_00202188);
+            sprintf(buf, "HP ----", gDbCharProcDrawInfoSbss_00202188);
         }
         Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, buf, 0, col.w);
     }
@@ -132,20 +126,20 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
         case 303:
             col.w = 0x80808080;
             if (a3 > 0) {
-                sprintf(buf, gStr3d_001FD340, Inventory_GetEntry_1_001CC3F0(a3)->x0);
+                sprintf(buf, "%3d", Inventory_GetEntry_1_001CC3F0(a3)->x0);
                 if (Item_GetCategory_0_001AFBD0(a3) == 0) {
-                    strcpy(buf, gDbCharProcDrawInfoRodata_001FD348);
+                    strcpy(buf, "---");
                 } else if (Item_GetCategory_0_001AFBD0(a3) == 1) {
                     u16 k = Item_GetTable_1_001AFC90()[a3].x20;
                     switch (k) {
                     case 5:
                     case 6:
-                        strcpy(buf, gDbCharProcDrawInfoRodata_001FD348);
+                        strcpy(buf, "---");
                         break;
                     }
                 }
             } else {
-                strcpy(buf, gDbCharProcDrawInfoRodata_001FD348);
+                strcpy(buf, "---");
             }
             Text_Draw_2_001875C0(o->x38, o->x3C, 0.9f, buf, 2, col.w);
             break;
@@ -159,11 +153,11 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, gStr31f_001FD350, e->weight / 10.0f);
+                sprintf(buf, "%3.1f", e->weight / 10.0f);
                 Text_Draw_2_001875C0(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
             } else {
                 col.w = 0x80808080;
-                strcpy(buf, gDbCharProcDrawInfoRodata_001FD348);
+                strcpy(buf, "---");
                 Text_Draw_2_001875C0(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
             }
             break;
@@ -276,12 +270,6 @@ s32 gDbCharProcDrawInfoSbss_00202188;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gDbCharProcDrawInfoRodata_001FD328[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
-s8 gStrHpD_001FD330[0x6] __attribute__((section(".rodata"))) = "HP %d\000";
-s8 gStrHp_001FD338[0x8] __attribute__((section(".rodata"))) = "HP ----\000";
-s8 gStr3d_001FD340[0x8] __attribute__((section(".rodata"))) = "%3d\000\000\000\000\000";
-s8 gDbCharProcDrawInfoRodata_001FD348[0x8] __attribute__((section(".rodata"))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
-s8 gStr31f_001FD350[0x6] __attribute__((section(".rodata"))) = "%3.1f\000";
 
 /* .data */
 #pragma explicit_zero_data on
@@ -291,8 +279,5 @@ U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 __attribute_
 
 /* .bss */
 s32 gDatabookCharUpdateWrapBss_004A13E0[0x4] __attribute__((section(".bss")));
-u8 gDbCharProcDrawInfoBss_004A13DC[0x4] __attribute__((section(".bss")));
-u8 gDbCharProcDrawInfoBss_004A13D0[0xc] __attribute__((section(".bss")));
-u8 gDbCharProcDrawInfoBss_004A13CC[0x4] __attribute__((section(".bss")));
-u8 gDbCharProcDrawInfoBss_004A13A0[0x2c] __attribute__((section(".bss")));
+u8 gDbCharProcDrawInfoBss_004A13A0[0x40] __attribute__((section(".bss")));
 s32 gDatabookCharUpdateWrapBss_004A11A0[0x80] __attribute__((section(".bss")));

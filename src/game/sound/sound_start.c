@@ -34,7 +34,6 @@ extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EBDA[];
 extern u8 D_0022EC15[];
-extern s8 gSoundStartRodata_001FAB58[];
 extern s32 gSoundBankLoadBss_0022F070[];
 extern u8 D_00201ED7;
 extern s32 gSoundBankLoadBss_0022F050[];
@@ -189,7 +188,7 @@ s32 Snd_BindMapSe_0_0012DA90(void) {
         c = (Ch *)(base + ((Ch *)base)->off);
         cnt = ((Ch *)base)->xE;
         for (i = 0; i < cnt; i++) {
-            if (c->x0 == (gSoundStartRodata_001FAB58[0] | (gSoundStartRodata_001FAB58[1] << 8) | (gSoundStartRodata_001FAB58[2] << 16) | (gSoundStartRodata_001FAB58[3] << 24))) {
+            if (c->x0 == ("STSE"[0] | ("STSE"[1] << 8) | ("STSE"[2] << 16) | ("STSE"[3] << 24))) {
                 d = (Ch *)((u8 *)c + c->off);
                 for (j = 0; j < c->xE; j++) {
                     switch (d->x0) {
@@ -276,10 +275,6 @@ s32 Snd_LoadSystemBank_1_0012DEE0(s32 a) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gSoundStartRodata_001FAB58[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x53 };
-const u8 gSoundStartRodata_001FAB59[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
-const u8 gSoundStartRodata_001FAB5A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
-const u8 gSoundStartRodata_001FAB5B[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x45, 0, 0, 0, 0 };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

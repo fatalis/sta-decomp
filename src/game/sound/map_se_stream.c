@@ -14,7 +14,6 @@ extern P *gMapSeStreamSbss_002023B0;
 extern s32 gMapSeStreamSdata_00201E54;
 extern G D_00222A54[];
 extern s32 gLoadBuf_00270F40[];
-extern const s8 gMapSeStreamRodata_001FE890[];
 void MapSe_StreamUpdate_0_001E1250(void);
 S* ImageLoader_Request_1_001E1570(const char *name, s32 idx);
 void ImageLoader_SetFlag_0_001E1760(s32 arg0);
@@ -172,7 +171,7 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
     case 0x4D415453:
     c = (Ch *)((u8 *)a0 + a0->off);
     for (i = 0; i < a0->xE; i++) {
-        if (c->x0 == (gMapSeStreamRodata_001FE890[0] | (((const s8 *)gMapSeStreamRodata_001FE890)[1] << 8) | (((const s8 *)gMapSeStreamRodata_001FE890)[2] << 16) | (((const s8 *)gMapSeStreamRodata_001FE890)[3] << 24))) {
+        if (c->x0 == ("STSE"[0] | (("STSE")[1] << 8) | (("STSE")[2] << 16) | (("STSE")[3] << 24))) {
             d = (Ch *)((u8 *)c + c->off);
             for (j = 0; j < c->xE; j++) {
                 switch (d->x0) {
@@ -201,12 +200,7 @@ s32 gMapSeStreamSdata_00201E54 = -1;
 
 /* .rodata */
 #pragma explicit_zero_data on
-int gMapSeStreamRodata_001FE88C[0x1] __attribute__((section(".rodata"))) = { 0 };
-const s8 gMapSeStreamRodata_001FE890[0x1] __attribute__((section(".rodata"))) = { 0x53 };
-const u8 gMapSeStreamRodata_001FE891[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
-const u8 gMapSeStreamRodata_001FE892[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
-const u8 gMapSeStreamRodata_001FE893[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-const char gMapSeStreamRodata_001FE8A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "se/m%3.03ds.mse\000";
+const char gMapSeStreamRodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 
 /* .bss */
 E gMapSeStreamBss_004BB110[16] __attribute__((section(".bss")));

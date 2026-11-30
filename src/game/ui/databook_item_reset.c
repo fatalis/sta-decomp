@@ -42,16 +42,6 @@ extern f32 gDatabookItemResetBss_004A1884[];
 extern f32 D_004A1888[];
 extern Q2 gDatabookItemResetData_001F2FC0;
 extern u32 gSoundSbss_002022B8;
-extern char gDatabookItemResetRodata_001FD388[];
-extern s8 gDatabookItemResetRodata_001FD398[];
-extern s8 gDatabookItemResetRodata_001FD3A0[];
-extern s8 gDatabookItemResetRodata_001FD3B0[];
-extern s8 gDatabookItemResetRodata_001FD3C0[];
-extern s8 gDatabookItemResetRodata_001FD3C8[];
-extern s8 gDatabookItemResetRodata_001FD3D0[];
-extern s8 gDatabookItemResetRodata_001FD3E0[];
-extern s8 gDatabookItemResetRodata_001FD3E8[];
-extern s8 gDatabookItemResetRodata_001FD3F0[];
 extern s32 gDatabookItemResetBss_004A1450[];
 extern s32 gDatabookItemResetBss_004A18B0[];
 extern s8 gDatabookItemResetBss_004A1770[];
@@ -94,8 +84,8 @@ f32 cosf(f32);
 f32 sqrtf(f32);
 void Ui_DrawList_1_001829B0(Ent_DbMap_Draw_0_00198160 *, s8 *, void (*)(void), s32);
 void Ui_DrawSprite_2_00181680(s32, Vec *, Vec *, Col_DbMapProc_DrawInfo_1_00198570 *, S *, u32);
-void sprintf(s8 *, s8 *, ...);
-void strcpy(s8 *, s8 *);
+void sprintf(s8 *, const s8 *, ...);
+void strcpy(s8 *, const s8 *);
 G* PlayerData_Get_2_001C9BA0(void);
 void Ui_DrawWindow_0_00183650(s8 *);
 void Ui_SetOffset_0_001803D0(s32, s32);
@@ -154,10 +144,10 @@ void DbItem_ResetLayout_0_00197DD0(void) {
 char *DbItem_GetListName_1_00197F30(s32 i)
 {
     if (i < 0)
-        return gDatabookItemResetRodata_001FD388;
+        return "\201H\201H\201H\201H"; /* ？？？？ */
     if (Save_TestItemBit_1_001A9B40(i))
         return DbItem_Find_1_0019D510(i);
-    return gDatabookItemResetRodata_001FD388;
+    return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
 /* DbItem_LoadEntry_0_00197F90 */
@@ -321,32 +311,32 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
         }
         if (kind == 501) {
             col.w = 0x80808080;
-            sprintf(buf, gDatabookItemResetRodata_001FD398, gDatabookItemResetSbss_002021A4);
+            sprintf(buf, "%d \201\223", gDatabookItemResetSbss_002021A4); /* %d ％ */
             Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 2, col.w);
         }
         if (mode == 100) {
             if (kind == 400) {
                 col.w = 0x80808080;
-                strcpy(buf, gDatabookItemResetRodata_001FD3A0);
+                strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
                 Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
                 if (n < 0) {
-                    strcpy(gDatabookItemResetBss_004A1770, gDatabookItemResetRodata_001FD3B0);
-                    strcpy(buf, gDatabookItemResetRodata_001FD3B0);
+                    strcpy(gDatabookItemResetBss_004A1770, "  \201H\201H\201H\201H"); /* ？？？？ */
+                    strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
                         c = MapState_GetBestKillRate_0_001AA090(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate_0_001959E0(k));
                         if (DbMap_GetKillRate_0_001959E0(k) == 0) {
-                            sprintf(buf, gDatabookItemResetRodata_001FD3C0, (s32)f);
+                            sprintf(buf, "--- \201\223", (s32)f); /* --- ％ */
                         } else {
-                            sprintf(buf, gDatabookItemResetRodata_001FD3C8, (s32)f);
+                            sprintf(buf, "%3d \201\223", (s32)f); /* %3d ％ */
                         }
                     } else {
-                        strcpy(buf, gDatabookItemResetRodata_001FD3B0);
+                        strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
                 Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
@@ -355,26 +345,26 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
         if (PlayerData_Get_2_001C9BA0()->xE != 0 && mode == 200) {
             if (kind == 400) {
                 col.w = 0x80808080;
-                strcpy(buf, gDatabookItemResetRodata_001FD3D0);
+                strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
                 Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
                 if (n < 0) {
-                    strcpy(gDatabookItemResetBss_004A1770, gDatabookItemResetRodata_001FD3B0);
-                    strcpy(buf, gDatabookItemResetRodata_001FD3B0);
+                    strcpy(gDatabookItemResetBss_004A1770, "  \201H\201H\201H\201H"); /* ？？？？ */
+                    strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
                         c = MapState_GetKillCount_0_001A9FF0(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate_0_001959E0(k));
                         if (DbMap_GetKillRate_0_001959E0(k) == 0) {
-                            sprintf(buf, gDatabookItemResetRodata_001FD3E0, (s32)f);
+                            sprintf(buf, " --- \201\223", (s32)f); /* --- ％ */
                         } else {
-                            sprintf(buf, gDatabookItemResetRodata_001FD3E8, (s32)f);
+                            sprintf(buf, " %3d \201\223", (s32)f); /* %3d ％ */
                         }
                     } else {
-                        strcpy(buf, gDatabookItemResetRodata_001FD3B0);
+                        strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
                 Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
@@ -488,7 +478,7 @@ s8 *DbMap_GetListName_1_00198F30(s32 a) {
     s32 found;
     s32 k;
     if (a < 0) {
-        return gDatabookItemResetRodata_001FD3B0;
+        return "  \201H\201H\201H\201H"; /* ？？？？ */
     }
     found = 0;
     for (i = 0, k = a * 10; i < 10; i++, k++) {
@@ -497,10 +487,10 @@ s8 *DbMap_GetListName_1_00198F30(s32 a) {
         }
     }
     if (found) {
-        sprintf(gDatabookItemResetBss_004A1770, gDatabookItemResetRodata_001FD3F0, DbMap_GetLocationName_1_00195AA0(a));
+        sprintf(gDatabookItemResetBss_004A1770, "%s", DbMap_GetLocationName_1_00195AA0(a));
         return gDatabookItemResetBss_004A1770;
     }
-    return gDatabookItemResetRodata_001FD3B0;
+    return "  \201H\201H\201H\201H"; /* ？？？？ */
 }
 
 /* DbMap_BuildList_1_00199000 */
@@ -567,23 +557,9 @@ Q2 gDatabookItemResetData_001F2F40 __attribute__((section(".data"))) = { .w = { 
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gDatabookItemResetRodata_001FD388[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD398[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x40, -0x7f, 0x40, -0x6d, 0x47, -0x61, 0x72, -0x6a, -0x3b, -0x69, -0x5a, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3B0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x20, 0x20, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3C0[0x8] __attribute__((section(".rodata"))) = { 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3C8[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3D0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x40, -0x73, -0x3b, -0x73, -0x7e, -0x61, 0x72, -0x6a, -0x3b, -0x69, -0x5a, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3E0[0x8] __attribute__((section(".rodata"))) = { 0x20, 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0 };
-s8 gDatabookItemResetRodata_001FD3E8[0x8] __attribute__((section(".rodata"))) = { 0x20, 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0 };
-s8 gDatabookItemResetRodata_001FD3F0[0x8] __attribute__((section(".rodata"))) = "%s\000\000\000\000\000\000";
 
 /* .bss */
-f32 gDatabookItemResetBss_004A18B8[0x2] __attribute__((section(".bss")));
-s32 gDatabookItemResetBss_004A18B0[0x2] __attribute__((section(".bss")));
-u32 gDatabookItemResetBss_004A18AC[0x1] __attribute__((section(".bss")));
-f32 gDatabookItemResetBss_004A18A0[0x3] __attribute__((section(".bss")));
-f32 gDatabookItemResetBss_004A189C[0x1] __attribute__((section(".bss")));
-s8 gDatabookItemResetBss_004A1870[0x2c] __attribute__((section(".bss")));
+s32 gDatabookItemResetBss_004A18B0[0x4] __attribute__((section(".bss")));
+s8 gDatabookItemResetBss_004A1870[0x40] __attribute__((section(".bss")));
 s8 gDatabookItemResetBss_004A1770[0x100] __attribute__((section(".bss")));
 s32 gDatabookItemResetBss_004A1450[0xc8] __attribute__((section(".bss")));

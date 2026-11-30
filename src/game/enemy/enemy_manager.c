@@ -41,8 +41,5 @@ void EnemyMgr_FreeSlot_0_001A5070(s8 **arg0) {
 /* .bss */
 u8 gEnemyManagerBss_004A4540[0x30] __attribute__((section(".bss")));
 u8 gEnemyManagerBss_004A43D0[0x170] __attribute__((section(".bss")));
-u8 gEnemyManagerBss_004A43CC[0x4] __attribute__((section(".bss")));
-u8 gEnemyManagerBss_004A43C8[0x4] __attribute__((section(".bss")));
-u8 gEnemyManagerBss_004A43C4[0x4] __attribute__((section(".bss")));
-u8 gEnemyManagerBss_004A43C0[0x4] __attribute__((section(".bss")));
+u8 gEnemyManagerBss_004A43C0[0x10] __attribute__((section(".bss")));
 u8 gEnemyDataTbl_004A43B0[0x10] __attribute__((section(".bss")));

@@ -557,7 +557,5 @@ s32 gSeSbss_00202324;
 #endif
 
 /* .bss */
-s32 gSeBss_004BA2F8[0x2] __attribute__((section(".bss")));
-u32 gSeBss_004BA2F4[0x1] __attribute__((section(".bss")));
-s32 gSeBss_004BA2F0[0x1] __attribute__((section(".bss")));
+s32 gSeBss_004BA2F0[0x4] __attribute__((section(".bss")));
 s32 gSeBss_004BA2E0[0x4] __attribute__((section(".bss")));

@@ -42,9 +42,9 @@ D_002F12D8 = gGsPacketBss_002F12D0 + 0x8;
 D_002F12E8 = gGsPacketBss_002F12D0 + 0x18;
 D_002F1328 = gGsPacketBss_002F12D0 + 0x58;
 D_002F13A8 = gGsPacketBss_002F13A0 + 0x8;
-D_002F15E8 = gMdlDrawWithOverlayBss_002F15E4 + 0x4;
-D_002F16E8 = gSoundEmitterBss_002F16E4 + 0x4;
-D_002F1698 = gGameMainBss_002F1694 + 0x4;
+D_002F15E8 = gMdlDrawWithOverlayBss_002F15E0 + 0x8;
+D_002F16E8 = gSoundEmitterBss_002F16E0 + 0x8;
+D_002F1698 = gGameMainBss_002F1690 + 0x8;
 D_002F1414 = gGsPacketBss_002F1410 + 0x4;
 D_002F1504 = gGsPacketBss_002F1500 + 0x4;
 /* gs_packet_bss_002F1990 */
@@ -55,7 +55,7 @@ D_002F19CC = gWeatherState_002F19B0 + 0x1C;
 D_004A3124 = gItemMenuProcDrawInfoBss_004A3120 + 0x4;
 D_004A3134 = gItemMenuProcDrawInfoBss_004A3130 + 0x4;
 D_004A3144 = gItemMenuProcDrawInfoBss_004A3140 + 0x4;
-D_004A3268 = gItemMenuProcDrawInfoBss_004A3264 + 0x4;
+D_004A3268 = gItemMenuProcDrawInfoBss_004A3250 + 0x18;
 /* item_object */
 D_00222A51 = D_00222A10 + 0x41;
 D_00222A52 = D_00222A10 + 0x42;
@@ -107,19 +107,19 @@ D_004BDF24 = D_004BDEE0 + 0x44;
 /* movie_bss */
 D_004BE0AC = gMovieBss_004BE0A8 + 0x4;
 D_004BE0F8 = gMapSheetBss_004BE0E0 + 0x18;
-D_004BE11F = gMapSheetBss_004BE11C + 0x3;
+D_004BE11F = gMapSheetBss_004BE0E0 + 0x3F;
 D_004BDFF4 = gMovieBss_004BDFF0 + 0x4;
 D_004BE044 = gMovieBss_004BE040 + 0x4;
 D_004BE04C = gMovieBss_004BE040 + 0xC;
 D_004BDF88 = gMovieBss_004BDF40 + 0x48;
 D_004BDF9C = gMovieBss_004BDF40 + 0x5C;
-D_004BE0D6 = gMovieBss_004BE0D4 + 0x2;
+D_004BE0D6 = gMovieBss_004BE0D0 + 0x6;
 /* option_bss */
-D_004A0B29 = gMenuBss_004A0B28 + 0x1;
-D_004A0B2A = gMenuBss_004A0B28 + 0x2;
-D_004A0B2B = gMenuBss_004A0B28 + 0x3;
-D_004A0B2E = gMenuBss_004A0B2C + 0x2;
-D_004A0B2F = gMenuBss_004A0B2C + 0x3;
+D_004A0B29 = gMenuBss_004A0B20 + 0x9;
+D_004A0B2A = gMenuBss_004A0B20 + 0xA;
+D_004A0B2B = gMenuBss_004A0B20 + 0xB;
+D_004A0B2E = gMenuBss_004A0B20 + 0xE;
+D_004A0B2F = gMenuBss_004A0B20 + 0xF;
 D_004A0B34 = gMenuBss_004A0B30 + 0x4;
 D_004A0F6C = gMessageBss_004A0F60 + 0xC;
 D_004A0F74 = gMessageBss_004A0F60 + 0x14;
@@ -129,8 +129,8 @@ D_004A0FAC = gMenuProcBss_004A0F90 + 0x1C;
 D_004A1071 = gOptionBss_004A1070 + 0x1;
 D_004A1072 = gOptionBss_004A1070 + 0x2;
 D_004A1073 = gOptionBss_004A1070 + 0x3;
-D_004A1075 = gOptionBss_004A1074 + 0x1;
-D_004A1077 = gOptionBss_004A1074 + 0x3;
+D_004A1075 = gOptionBss_004A1070 + 0x5;
+D_004A1077 = gOptionBss_004A1070 + 0x7;
 /* pad_get_connected_bss */
 D_004AC5A2 = gItemObjectSpawnBss_004AC5A0 + 0x2;
 /* pad_get_connected_bss_004AC630 */
@@ -151,7 +151,7 @@ D_004AC947 = gItemObjectSpawnBss_004AC630 + 0x317;
 D_004AC94E = gItemObjectSpawnBss_004AC630 + 0x31E;
 D_004AC954 = gItemObjectSpawnBss_004AC630 + 0x324;
 /* pad_get_connected_bss_004B4BB0 */
-D_004B4BBE = gMapBss_004B4BBC + 0x2;
+D_004B4BBE = gMapBss_004B4BB0 + 0xE;
 /* pad_get_connected_bss_004B5DD0 */
 D_004B5DFA = gStatsBss_004B5DD0 + 0x2A;
 D_004B5DFB = gStatsBss_004B5DD0 + 0x2B;
@@ -319,7 +319,7 @@ D_004BA70C = D_004BA700 + 0xC;
 D_004BA782 = D_004BA780 + 0x2;
 D_004BA4F8 = D_004BA300 + 0x1F8;
 /* se_dma */
-D_004BAA36 = gSeDmaBss_004BAA34 + 0x2;
+D_004BAA36 = gSeDmaBss_004BAA30 + 0x6;
 /* se_flush */
 D_004BA044 = D_004BA040 + 0x4;
 D_004BA0E1 = gSeFlushBss_004BA0E0 + 0x1;
@@ -332,19 +332,19 @@ D_004A4334 = gShopDrawBss_004A4330 + 0x4;
 D_0022EBD1 = gSoundBankLoadBss_0022EBD0 + 0x1;
 D_0022EBD2 = gSoundBankLoadBss_0022EBD0 + 0x2;
 D_0022EBD3 = gSoundBankLoadBss_0022EBD0 + 0x3;
-D_0022EBD9 = gSoundBankLoadBss_0022EBD8 + 0x1;
-D_0022EBDA = gSoundBankLoadBss_0022EBD8 + 0x2;
-D_00222BC5 = gSoundBankLoadBss_00222BC4 + 0x1;
+D_0022EBD9 = gSoundBankLoadBss_0022EBD0 + 0x9;
+D_0022EBDA = gSoundBankLoadBss_0022EBD0 + 0xA;
+D_00222BC5 = gSoundBankLoadBss_00222BC0 + 0x5;
 /* sound_bank_step */
 D_0022EBC1 = gSoundBankLoadBss_0022EBC0 + 0x1;
 D_0022EBC2 = gSoundBankLoadBss_0022EBC0 + 0x2;
 D_0022EBC3 = gSoundBankLoadBss_0022EBC0 + 0x3;
-D_0022EBC9 = gSoundBankLoadBss_0022EBC8 + 0x1;
-D_0022EBCA = gSoundBankLoadBss_0022EBC8 + 0x2;
-D_0022EBCB = gSoundBankLoadBss_0022EBC8 + 0x3;
+D_0022EBC9 = gSoundBankLoadBss_0022EBC0 + 0x9;
+D_0022EBCA = gSoundBankLoadBss_0022EBC0 + 0xA;
+D_0022EBCB = gSoundBankLoadBss_0022EBC0 + 0xB;
 /* sound_bss */
-D_0022EBEC = gSoundBankLoadBss_0022EBE8 + 0x4;
-D_00222B88 = gSoundBankLoadBss_00222B84 + 0x4;
+D_0022EBEC = gSoundBankLoadBss_0022EBE0 + 0xC;
+D_00222B88 = gSoundBankLoadBss_00222B80 + 0x8;
 /* sound_driver_call */
 D_004B7EAF = gSoundDriverCallBss_004B7CB0 + 0x1FF;
 D_004B7C3F = gSoundDriverCallBss_004B7A40 + 0x1FF;
@@ -364,7 +364,7 @@ D_00201ED7 = gSoundSbss_00201ED4 + 0x3;
 D_0022EC41 = gSoundBankLoadBss_0022EC40 + 0x1;
 D_0022EC42 = gSoundBankLoadBss_0022EC40 + 0x2;
 D_0022EC43 = gSoundBankLoadBss_0022EC40 + 0x3;
-D_0022EC4A = gSoundBankLoadBss_0022EC48 + 0x2;
+D_0022EC4A = gSoundBankLoadBss_0022EC40 + 0xA;
 D_00201EE2 = gSoundEmitterSbss_00201EE0 + 0x2;
 D_0022EC21 = gSoundBankLoadBss_0022EC20 + 0x1;
 D_0022EC22 = gSoundBankLoadBss_0022EC20 + 0x2;
@@ -373,9 +373,9 @@ D_0022EC28 = gSoundBankLoadBss_0022EC20 + 0x8;
 D_0022F074 = gSoundBankLoadBss_0022F070 + 0x4;
 D_0022F054 = gSoundBankLoadBss_0022F050 + 0x4;
 D_0022F064 = gSoundBankLoadBss_0022F060 + 0x4;
-D_0022EC15 = gSoundBankLoadBss_0022EC14 + 0x1;
-D_0022EC16 = gSoundBankLoadBss_0022EC14 + 0x2;
-D_0022EC17 = gSoundBankLoadBss_0022EC14 + 0x3;
+D_0022EC15 = gSoundBankLoadBss_0022EC10 + 0x5;
+D_0022EC16 = gSoundBankLoadBss_0022EC10 + 0x6;
+D_0022EC17 = gSoundBankLoadBss_0022EC10 + 0x7;
 /* texture_bss */
 D_00438A22 = gTextureBss_00438A10 + 0x12;
 D_00438A24 = gTextureBss_00438A10 + 0x14;
@@ -388,30 +388,30 @@ D_00437DC8 = gTextureAnimBss_00437DC0 + 0x8;
 D_004380D8 = gTextureAnimBss_00437DC0 + 0x318;
 D_004383E8 = gTextureAnimBss_00437DC0 + 0x628;
 D_004386F8 = gTextureAnimBss_00437DC0 + 0x938;
-D_004830DE = gTextureBss_004830DC + 0x2;
+D_004830DE = gTextureBss_004830D0 + 0xE;
 D_00438A1E = gTextureBss_00438A10 + 0xE;
 D_004830F4 = gTextureBss_004830F0 + 0x4;
 D_0047F0C2 = gVramBlocks_0047F0C0 + 0x2;
 D_004830D2 = gTextureBss_004830D0 + 0x2;
-D_004830D6 = gTextureBss_004830D4 + 0x2;
-D_004830DA = gTextureBss_004830D8 + 0x2;
+D_004830D6 = gTextureBss_004830D0 + 0x6;
+D_004830DA = gTextureBss_004830D0 + 0xA;
 D_0047F084 = gTextureHashBss_0047F080 + 0x4;
-D_004800DE = gTextureHashBss_004800DC + 0x2;
-D_004800E2 = gTextureHashBss_004800DC + 0x6;
-D_004800EA = gTextureHashBss_004800DC + 0xE;
-D_004800EE = gTextureHashBss_004800DC + 0x12;
-D_004830CA = gTextureBss_004830C8 + 0x2;
-D_004830CE = gTextureBss_004830CC + 0x2;
+D_004800DE = gTextureHashBss_004800D0 + 0xE;
+D_004800E2 = gTextureHashBss_004800D0 + 0x12;
+D_004800EA = gTextureHashBss_004800D0 + 0x1A;
+D_004800EE = gTextureHashBss_004800D0 + 0x1E;
+D_004830CA = gTextureBss_004830C0 + 0xA;
+D_004830CE = gTextureBss_004830C0 + 0xE;
 D_004860FE = gDmaBss_00483100 + 0x2FFE;
 /* title */
 D_004A4378 = gTitleBss_004A4370 + 0x8;
 /* ui_anim_bss */
-D_004880B5 = gUiGaugeBss_004880B4 + 0x1;
-D_004880B6 = gUiGaugeBss_004880B4 + 0x2;
-D_004880B7 = gUiGaugeBss_004880B4 + 0x3;
-D_0048D078 = gUiGaugeBss_0048D074 + 0x4;
-D_0048D0B8 = gUiGaugeBss_0048D0B4 + 0x4;
-D_004869B8 = gUiGaugeBss_004869B4 + 0x4;
+D_004880B5 = gUiGaugeBss_004880B0 + 0x5;
+D_004880B6 = gUiGaugeBss_004880B0 + 0x6;
+D_004880B7 = gUiGaugeBss_004880B0 + 0x7;
+D_0048D078 = gUiGaugeBss_0048D060 + 0x18;
+D_0048D0B8 = gUiGaugeBss_0048D0A0 + 0x18;
+D_004869B8 = gUiGaugeBss_004869B0 + 0x8;
 D_004869D4 = gUiGaugeBss_004869D0 + 0x4;
 D_0048D0E4 = gUiGaugeBss_0048D0E0 + 0x4;
 /* ui_gauge */
@@ -593,3 +593,275 @@ D_004BDF14 = D_004BDEE0 + 0x34;
 /* gSeDmaData_001F38F0 */
 gSeDmaData_001F38F2 = gSeDmaData_001F38F0 + 0x2;
 gSeDmaData_001F39EE = gSeDmaData_001F38F0 + 0xFE;
+/* gCombatRodata_001FABD0 */
+gCombatRodata_001FABD7 = gCombatRodata_001FABD0 + 0x7;
+/* gGameMainBss_00222730 */
+gGameMainBss_00222734 = gGameMainBss_00222730 + 0x4;
+gGameMainBss_00222738 = gGameMainBss_00222730 + 0x8;
+gGameMainBss_0022273C = gGameMainBss_00222730 + 0xC;
+/* gGameMainBss_00222740 */
+gGameMainBss_00222744 = gGameMainBss_00222740 + 0x4;
+gGameMainBss_00222748 = gGameMainBss_00222740 + 0x8;
+/* gSoundBankLoadBss_0022F080 */
+gSoundBankLoadBss_0022F084 = gSoundBankLoadBss_0022F080 + 0x4;
+gSoundBankLoadBss_0022F088 = gSoundBankLoadBss_0022F080 + 0x8;
+gSoundBankLoadBss_0022F08C = gSoundBankLoadBss_0022F080 + 0xC;
+/* gGsPacketBss_002F1130 */
+gGsPacketBss_002F1134 = gGsPacketBss_002F1130 + 0x4;
+gGsPacketBss_002F1138 = gGsPacketBss_002F1130 + 0x8;
+gGsPacketBss_002F113C = gGsPacketBss_002F1130 + 0xC;
+/* gGsPacketBss_002F1140 */
+gGsPacketBss_002F1148 = gGsPacketBss_002F1140 + 0x8;
+/* gGsPacketBss_002F1150 */
+gGsPacketBss_002F1158 = gGsPacketBss_002F1150 + 0x8;
+/* gLightBss_0030A390 */
+gLightBss_0030A39C = gLightBss_0030A390 + 0xC;
+/* gLightBss_0030A3A0 */
+gLightBss_0030A3AC = gLightBss_0030A3A0 + 0xC;
+/* gLightBss_0030A3B0 */
+gLightBss_0030A3B4 = gLightBss_0030A3B0 + 0x4;
+gLightBss_0030A3B8 = gLightBss_0030A3B0 + 0x8;
+gLightBss_0030A3BC = gLightBss_0030A3B0 + 0xC;
+/* D_004A0AF0 */
+gMenuBss_004A0B0C = D_004A0AF0 + 0x1C;
+/* gMenuBss_004A0B10 */
+gMenuBss_004A0B14 = gMenuBss_004A0B10 + 0x4;
+gMenuBss_004A0B18 = gMenuBss_004A0B10 + 0x8;
+gMenuBss_004A0B1C = gMenuBss_004A0B10 + 0xC;
+/* gMenuBss_004A0B20 */
+gMenuBss_004A0B24 = gMenuBss_004A0B20 + 0x4;
+gMenuBss_004A0B28 = gMenuBss_004A0B20 + 0x8;
+gMenuBss_004A0B2C = gMenuBss_004A0B20 + 0xC;
+/* gMessageBss_004A0B50 */
+gMessageBss_004A0F54 = gMessageBss_004A0B50 + 0x404;
+gMessageBss_004A0F58 = gMessageBss_004A0B50 + 0x408;
+gMessageBss_004A0F5C = gMessageBss_004A0B50 + 0x40C;
+/* gSaveMenuSlotBss_004A0FF0 */
+gSaveMenuSlotBss_004A0FF4 = gSaveMenuSlotBss_004A0FF0 + 0x4;
+gSaveMenuSlotBss_004A0FF8 = gSaveMenuSlotBss_004A0FF0 + 0x8;
+gSaveMenuSlotBss_004A0FFC = gSaveMenuSlotBss_004A0FF0 + 0xC;
+/* gSaveMenuSlotBss_004A1000 */
+gSaveMenuSlotBss_004A1008 = gSaveMenuSlotBss_004A1000 + 0x8;
+gSaveMenuSlotBss_004A100C = gSaveMenuSlotBss_004A1000 + 0xC;
+/* gOptionBss_004A1060 */
+gOptionBss_004A1068 = gOptionBss_004A1060 + 0x8;
+gOptionBss_004A106C = gOptionBss_004A1060 + 0xC;
+/* gOptionBss_004A1070 */
+gOptionBss_004A1074 = gOptionBss_004A1070 + 0x4;
+gOptionBss_004A1078 = gOptionBss_004A1070 + 0x8;
+/* gOptionBss_004A1080 */
+gOptionBss_004A1084 = gOptionBss_004A1080 + 0x4;
+gOptionBss_004A1088 = gOptionBss_004A1080 + 0x8;
+gOptionBss_004A108C = gOptionBss_004A1080 + 0xC;
+/* gLoadMenuBss_004A1130 */
+gLoadMenuBss_004A1138 = gLoadMenuBss_004A1130 + 0x8;
+gLoadMenuBss_004A113C = gLoadMenuBss_004A1130 + 0xC;
+/* gLoadMenuBss_004A1180 */
+gLoadMenuBss_004A1184 = gLoadMenuBss_004A1180 + 0x4;
+gLoadMenuBss_004A1188 = gLoadMenuBss_004A1180 + 0x8;
+gLoadMenuBss_004A118C = gLoadMenuBss_004A1180 + 0xC;
+/* gLoadMenuBss_004A1190 */
+gLoadMenuBss_004A1194 = gLoadMenuBss_004A1190 + 0x4;
+gLoadMenuBss_004A1198 = gLoadMenuBss_004A1190 + 0x8;
+gLoadMenuBss_004A119C = gLoadMenuBss_004A1190 + 0xC;
+/* gDatabookItemDrawBss_004A1430 */
+gDatabookItemDrawBss_004A1434 = gDatabookItemDrawBss_004A1430 + 0x4;
+gDatabookItemDrawBss_004A1438 = gDatabookItemDrawBss_004A1430 + 0x8;
+gDatabookItemDrawBss_004A143C = gDatabookItemDrawBss_004A1430 + 0xC;
+/* gDatabookItemResetBss_004A1870 */
+gDatabookItemResetBss_004A189C = gDatabookItemResetBss_004A1870 + 0x2C;
+/* gDatabookItemResetBss_004A18A0 */
+gDatabookItemResetBss_004A18AC = gDatabookItemResetBss_004A1870 + 0x3C;
+/* gDatabookItemResetBss_004A18B0 */
+gDatabookItemResetBss_004A18B8 = gDatabookItemResetBss_004A18B0 + 0x8;
+/* gTitleBss_004A43A0 */
+gTitleBss_004A43AC = gTitleBss_004A43A0 + 0xC;
+/* gEnemyManagerBss_004A43C0 */
+gEnemyManagerBss_004A43C8 = gEnemyManagerBss_004A43C0 + 0x8;
+gEnemyManagerBss_004A43CC = gEnemyManagerBss_004A43C0 + 0xC;
+/* gEnemyListBss_004A4570 */
+gEnemyListBss_004A4878 = gEnemyListBss_004A4570 + 0x308;
+/* gPlayerBss_004B4CD0 */
+gPlayerBss_004B4CDC = gPlayerBss_004B4CD0 + 0xC;
+/* gPlayerBss_004B4CE0 */
+gPlayerBss_004B4CEC = gPlayerBss_004B4CE0 + 0xC;
+/* gPlayerBss_004B4D00 */
+gPlayerBss_004B4D04 = gPlayerBss_004B4D00 + 0x4;
+gPlayerBss_004B4D08 = gPlayerBss_004B4D00 + 0x8;
+gPlayerBss_004B4D0C = gPlayerBss_004B4D00 + 0xC;
+/* gSeBss_004BA2F0 */
+gSeBss_004BA2F4 = gSeBss_004BA2F0 + 0x4;
+gSeBss_004BA2F8 = gSeBss_004BA2F0 + 0x8;
+/* gShopMenuBss_004BAB70 */
+gShopMenuBss_004BAB9C = gShopMenuBss_004BAB70 + 0x2C;
+/* gShopMenuBss_004BABA0 */
+gShopMenuBss_004BABAC = gShopMenuBss_004BAB70 + 0x3C;
+/* gShopMenuBss_004BABE0 */
+gShopMenuBss_004BAC0C = gShopMenuBss_004BABE0 + 0x2C;
+/* gShopMenuBss_004BAC10 */
+gShopMenuBss_004BAC1C = gShopMenuBss_004BABE0 + 0x3C;
+/* gMapSeLoadBss_004BC2E0 */
+gMapSeLoadBss_004BC2E4 = gMapSeLoadBss_004BC2E0 + 0x4;
+gMapSeLoadBss_004BC2E8 = gMapSeLoadBss_004BC2E0 + 0x8;
+/* gDatabookItemResetBss_004A1870 */
+gDatabookItemResetBss_004A18A0 = gDatabookItemResetBss_004A1870 + 0x30;
+/* gShopMenuBss_004BAB70 */
+gShopMenuBss_004BABA0 = gShopMenuBss_004BAB70 + 0x30;
+/* gShopMenuBss_004BABE0 */
+gShopMenuBss_004BAC10 = gShopMenuBss_004BABE0 + 0x30;
+/* gGameMainData_001F1BC0 */
+gGameMainData_001F1BC4 = gGameMainData_001F1BC0 + 0x4;
+gGameMainData_001F1BC8 = gGameMainData_001F1BC0 + 0x8;
+gGameMainData_001F1BCC = gGameMainData_001F1BC0 + 0xC;
+/* gMenuData_001F29E0 */
+gMenuData_001F29E4 = gMenuData_001F29E0 + 0x4;
+gMenuData_001F29E8 = gMenuData_001F29E0 + 0x8;
+gMenuData_001F29EC = gMenuData_001F29E0 + 0xC;
+/* gEnemyListRodata_001FD910 */
+gEnemyListRodata_001FD914 = gEnemyListRodata_001FD910 + 0x4;
+gEnemyListRodata_001FD918 = gEnemyListRodata_001FD910 + 0x8;
+D_001FD91C = gEnemyListRodata_001FD910 + 0xC;
+/* gTextureFindRodata_001FB900 */
+gTextureFindRodata_001FB901 = gTextureFindRodata_001FB900 + 0x1;
+gTextureFindRodata_001FB902 = gTextureFindRodata_001FB900 + 0x2;
+gTextureFindRodata_001FB903 = gTextureFindRodata_001FB900 + 0x3;
+/* gSoundBankLoadBss_0022EC40 */
+gSoundBankLoadBss_0022EC44 = gSoundBankLoadBss_0022EC40 + 0x4;
+gSoundBankLoadBss_0022EC48 = gSoundBankLoadBss_0022EC40 + 0x8;
+/* gSoundBankLoadBss_0022EC20 */
+gSoundBankLoadBss_0022EC3C = gSoundBankLoadBss_0022EC20 + 0x1C;
+/* gSoundBankLoadBss_0022EC10 */
+gSoundBankLoadBss_0022EC14 = gSoundBankLoadBss_0022EC10 + 0x4;
+gSoundBankLoadBss_0022EC18 = gSoundBankLoadBss_0022EC10 + 0x8;
+gSoundBankLoadBss_0022EC1C = gSoundBankLoadBss_0022EC10 + 0xC;
+/* gSoundBankLoadBss_0022EBD0 */
+gSoundBankLoadBss_0022EBD8 = gSoundBankLoadBss_0022EBD0 + 0x8;
+gSoundBankLoadBss_0022EBDC = gSoundBankLoadBss_0022EBD0 + 0xC;
+/* gSoundBankLoadBss_0022EBC0 */
+gSoundBankLoadBss_0022EBC8 = gSoundBankLoadBss_0022EBC0 + 0x8;
+/* gSoundBankLoadBss_00222BC0 */
+gSoundBankLoadBss_00222BC4 = gSoundBankLoadBss_00222BC0 + 0x4;
+/* gSoundBankLoadBss_00222B80 */
+gSoundBankLoadBss_00222B84 = gSoundBankLoadBss_00222B80 + 0x4;
+/* gSoundBankLoadBss_00222B70 */
+gSoundBankLoadBss_00222B74 = gSoundBankLoadBss_00222B70 + 0x4;
+gSoundBankLoadBss_00222B78 = gSoundBankLoadBss_00222B70 + 0x8;
+gSoundBankLoadBss_00222B7C = gSoundBankLoadBss_00222B70 + 0xC;
+/* gSoundBankLoadBss_00222B60 */
+gSoundBankLoadBss_00222B64 = gSoundBankLoadBss_00222B60 + 0x4;
+gSoundBankLoadBss_00222B68 = gSoundBankLoadBss_00222B60 + 0x8;
+/* gSoundBankLoadBss_00222B50 */
+gSoundBankLoadBss_00222B54 = gSoundBankLoadBss_00222B50 + 0x4;
+gSoundBankLoadBss_00222B58 = gSoundBankLoadBss_00222B50 + 0x8;
+gSoundBankLoadBss_00222B5C = gSoundBankLoadBss_00222B50 + 0xC;
+/* gGameMainBss_002F1940 */
+gGameMainBss_002F1944 = gGameMainBss_002F1940 + 0x4;
+gGameMainBss_002F1948 = gGameMainBss_002F1940 + 0x8;
+gGameMainBss_002F194C = gGameMainBss_002F1940 + 0xC;
+/* gGameMainBss_002F1690 */
+gGameMainBss_002F1694 = gGameMainBss_002F1690 + 0x4;
+/* gGsPacketBss_002F1990 */
+gGsPacketBss_002F1994 = gGsPacketBss_002F1990 + 0x4;
+gGsPacketBss_002F1998 = gGsPacketBss_002F1990 + 0x8;
+gGsPacketBss_002F199C = gGsPacketBss_002F1990 + 0xC;
+/* gModelLoadBss_0042D880 */
+gModelLoadBss_0042D884 = gModelLoadBss_0042D880 + 0x4;
+gModelLoadBss_0042D888 = gModelLoadBss_0042D880 + 0x8;
+gModelLoadBss_0042D88C = gModelLoadBss_0042D880 + 0xC;
+/* gTextureBss_004830E0 */
+gTextureBss_004830E4 = gTextureBss_004830E0 + 0x4;
+gTextureBss_004830E8 = gTextureBss_004830E0 + 0x8;
+gTextureBss_004830EC = gTextureBss_004830E0 + 0xC;
+/* gTextureBss_004830D0 */
+gTextureBss_004830D4 = gTextureBss_004830D0 + 0x4;
+gTextureBss_004830D8 = gTextureBss_004830D0 + 0x8;
+gTextureBss_004830DC = gTextureBss_004830D0 + 0xC;
+/* gTextureBss_004830C0 */
+gTextureBss_004830C8 = gTextureBss_004830C0 + 0x8;
+gTextureBss_004830CC = gTextureBss_004830C0 + 0xC;
+/* gTextureHashBss_004800D0 */
+gTextureHashBss_004800DC = gTextureHashBss_004800D0 + 0xC;
+/* gUiGaugeBss_0048D100 */
+gUiGaugeBss_0048D104 = gUiGaugeBss_0048D100 + 0x4;
+gUiGaugeBss_0048D108 = gUiGaugeBss_0048D100 + 0x8;
+gUiGaugeBss_0048D10C = gUiGaugeBss_0048D100 + 0xC;
+/* gUiGaugeBss_0048D0F0 */
+gUiGaugeBss_0048D0F4 = gUiGaugeBss_0048D0F0 + 0x4;
+gUiGaugeBss_0048D0F8 = gUiGaugeBss_0048D0F0 + 0x8;
+gUiGaugeBss_0048D0FC = gUiGaugeBss_0048D0F0 + 0xC;
+/* gUiGaugeBss_0048D0D0 */
+gUiGaugeBss_0048D0DC = gUiGaugeBss_0048D0D0 + 0xC;
+/* gUiGaugeBss_0048D0A0 */
+gUiGaugeBss_0048D0B4 = gUiGaugeBss_0048D0A0 + 0x14;
+gUiGaugeBss_0048D0CC = gUiGaugeBss_0048D0A0 + 0x2C;
+/* gUiGaugeBss_004869B0 */
+gUiGaugeBss_004869B4 = gUiGaugeBss_004869B0 + 0x4;
+/* gUiGaugeBss_00486990 */
+gUiGaugeBss_0048699C = gUiGaugeBss_00486990 + 0xC;
+/* gOptionBss_004A10E0 */
+gOptionBss_004A10E4 = gOptionBss_004A10E0 + 0x4;
+gOptionBss_004A10E8 = gOptionBss_004A10E0 + 0x8;
+/* gOptionBss_004A10D0 */
+gOptionBss_004A10D4 = gOptionBss_004A10D0 + 0x4;
+gOptionBss_004A10D8 = gOptionBss_004A10D0 + 0x8;
+gOptionBss_004A10DC = gOptionBss_004A10D0 + 0xC;
+/* gOptionBss_004A10C0 */
+gOptionBss_004A10C4 = gOptionBss_004A10C0 + 0x4;
+gOptionBss_004A10C8 = gOptionBss_004A10C0 + 0x8;
+/* gItemMenuDrawBss_004A3290 */
+gItemMenuDrawBss_004A3294 = gItemMenuDrawBss_004A3290 + 0x4;
+gItemMenuDrawBss_004A3298 = gItemMenuDrawBss_004A3290 + 0x8;
+gItemMenuDrawBss_004A329C = gItemMenuDrawBss_004A3290 + 0xC;
+/* gEquipDrawBss_004A28C0 */
+gEquipDrawBss_004A28C4 = gEquipDrawBss_004A28C0 + 0x4;
+gEquipDrawBss_004A28C8 = gEquipDrawBss_004A28C0 + 0x8;
+gEquipDrawBss_004A28CC = gEquipDrawBss_004A28C0 + 0xC;
+/* gShopDrawBss_004A4330 */
+gShopDrawBss_004A433C = gShopDrawBss_004A4330 + 0xC;
+/* gItemObjectBss_004B4B70 */
+gItemObjectBss_004B4B74 = gItemObjectBss_004B4B70 + 0x4;
+gItemObjectBss_004B4B78 = gItemObjectBss_004B4B70 + 0x8;
+gItemObjectBss_004B4B7C = gItemObjectBss_004B4B70 + 0xC;
+/* gMapBss_004B4BC0 */
+gMapBss_004B4BC4 = gMapBss_004B4BC0 + 0x4;
+gMapBss_004B4BC8 = gMapBss_004B4BC0 + 0x8;
+gMapBss_004B4BCC = gMapBss_004B4BC0 + 0xC;
+/* gMapBss_004B4BB0 */
+gMapBss_004B4BB4 = gMapBss_004B4BB0 + 0x4;
+gMapBss_004B4BB8 = gMapBss_004B4BB0 + 0x8;
+gMapBss_004B4BBC = gMapBss_004B4BB0 + 0xC;
+/* gSeDmaBss_004BAA60 */
+gSeDmaBss_004BAA64 = gSeDmaBss_004BAA60 + 0x4;
+gSeDmaBss_004BAA68 = gSeDmaBss_004BAA60 + 0x8;
+gSeDmaBss_004BAA6C = gSeDmaBss_004BAA60 + 0xC;
+/* gSeDmaBss_004BAA50 */
+gSeDmaBss_004BAA54 = gSeDmaBss_004BAA50 + 0x4;
+gSeDmaBss_004BAA58 = gSeDmaBss_004BAA50 + 0x8;
+/* gSeDmaBss_004BAA40 */
+gSeDmaBss_004BAA44 = gSeDmaBss_004BAA40 + 0x4;
+gSeDmaBss_004BAA48 = gSeDmaBss_004BAA40 + 0x8;
+gSeDmaBss_004BAA4C = gSeDmaBss_004BAA40 + 0xC;
+/* gSeDmaBss_004BAA30 */
+gSeDmaBss_004BAA34 = gSeDmaBss_004BAA30 + 0x4;
+/* gMovieBss_004BE0D0 */
+gMovieBss_004BE0D4 = gMovieBss_004BE0D0 + 0x4;
+gMovieBss_004BE0D8 = gMovieBss_004BE0D0 + 0x8;
+/* gMovieBss_004BE040 */
+gMovieBss_004BE078 = gMovieBss_004BE040 + 0x38;
+gMovieBss_004BE07C = gMovieBss_004BE040 + 0x3C;
+/* gMovieBss_004BE030 */
+gMovieBss_004BE034 = gMovieBss_004BE030 + 0x4;
+gMovieBss_004BE038 = gMovieBss_004BE030 + 0x8;
+/* gMovieBss_004BE020 */
+gMovieBss_004BE024 = gMovieBss_004BE020 + 0x4;
+gMovieBss_004BE028 = gMovieBss_004BE020 + 0x8;
+gMovieBss_004BE02C = gMovieBss_004BE020 + 0xC;
+/* gMovieBss_004BE010 */
+gMovieBss_004BE014 = gMovieBss_004BE010 + 0x4;
+gMovieBss_004BE018 = gMovieBss_004BE010 + 0x8;
+gMovieBss_004BE01C = gMovieBss_004BE010 + 0xC;
+/* gMovieBss_004BE000 */
+gMovieBss_004BE004 = gMovieBss_004BE000 + 0x4;
+gMovieBss_004BE008 = gMovieBss_004BE000 + 0x8;
+/* gMovieBss_004BDF40 */
+gMovieBss_004BDFC8 = gMovieBss_004BDF40 + 0x88;

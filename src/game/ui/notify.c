@@ -17,9 +17,6 @@ extern B gShopBss_004A332C[];
 extern u16 gShopBss_004A3310[];
 extern V gPauseMenuOpenData_001F3200[];
 extern V gPauseMenuOpenData_001F3210[];
-extern s8 gNotifyRodata_001FD698[];
-extern s8 gNotifyRodata_001FD6A0[];
-extern s8 gNotifyRodata_001FD6A8[];
 extern s32 gNotifyBss_004A3324[];
 void Notify_DrawBackground_0_0019EF60(s8 *arg0);
 void GsPkt_SetReg_3_001543E0(s32, s32);
@@ -28,7 +25,7 @@ void Text_Draw_2_001875C0(s8 *, s32, s32, f32, f32, f32);
 static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, Col * c) { Text_Draw_2_001875C0(s, k, c->w, x, y, z); }
 void *Msg_GetText_2_00195B10(s32);
 void *DbItem_Find_1_0019D510(u16);
-void sprintf(s8 *, s8 *, ...);
+void sprintf(s8 *, const s8 *, ...);
 void strcpy(void *, void *);
 E_Notify_DrawItemGet_0_0019F050* Item_GetTable_1_001AFC90(void);
 void *Inventory_GetEntry_1_001CC3F0(s16);
@@ -97,7 +94,7 @@ void Notify_DrawItemGet_0_0019F050(void) {
             r = (100 - q[0]) * (v / 5);
         }
     }
-    sprintf(buf, gNotifyRodata_001FD698, r);
+    sprintf(buf, "%d", r);
     Notify_DrawText(340.0f, 210.0f, 1.0f, buf, 0, (Col *)&c);
     strcpy(buf, (Msg_GetText_2_00195B10(0x9D)));
     Notify_DrawText(320.0f, 240.0f, 1.0f, buf, 1, (Col *)&c);
@@ -128,15 +125,15 @@ void Notify_DrawItemCount_0_0019F410(void) {
     Text_Draw_2_001875C0(DbItem_Find_1_0019D510((u16)((s16 *)gShopBss_004A3310)[0]), 1, col.w, 320.0f, 150.0f, 1.1f);
     sprintf((s8 *)&buf, Msg_GetText_2_00195B10(0x9A));
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 250.0f, 180.0f, 1.0f);
-    sprintf((s8 *)&buf, gNotifyRodata_001FD6A0, ((Ent4 *)Inventory_GetSlot_1_001A97D0(((s16 *)gShopBss_004A3310)[0]))->x4);
+    sprintf((s8 *)&buf, "\201~ %d", ((Ent4 *)Inventory_GetSlot_1_001A97D0(((s16 *)gShopBss_004A3310)[0]))->x4); /* × %d */
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 330.0f, 180.0f, 1.0f);
     sprintf((s8 *)&buf, Msg_GetText_2_00195B10(0x98));
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 250.0f, 210.0f, 1.0f);
-    sprintf((s8 *)&buf, gNotifyRodata_001FD6A0, ((Ent *)Inventory_GetEntry_1_001CC3F0(((s16 *)gShopBss_004A3310)[0]))->x2);
+    sprintf((s8 *)&buf, "\201~ %d", ((Ent *)Inventory_GetEntry_1_001CC3F0(((s16 *)gShopBss_004A3310)[0]))->x2); /* × %d */
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 330.0f, 210.0f, 1.0f);
     sprintf((s8 *)&buf, Msg_GetText_2_00195B10(0x99));
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 250.0f, 240.0f, 1.0f);
-    sprintf((s8 *)&buf, gNotifyRodata_001FD6A0, D_004A3312[0]);
+    sprintf((s8 *)&buf, "\201~ %d", D_004A3312[0]); /* × %d */
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 330.0f, 240.0f, 1.0f);
     Ui_DrawGauge_0_00182EF0(200, 240, 400, 240, 0.0f, 0.0f, Msg_GetAlpha_0_0018B110());
     strcpy(&buf, (Msg_GetText_2_00195B10(0x9B)));
@@ -154,11 +151,11 @@ void Notify_DrawItemCountB_0_0019F690(void) {
     Text_Draw_2_001875C0(DbItem_Find_1_0019D510((u16)((s16 *)gShopBss_004A3310)[0]), 1, col.w, 320.0f, 160.0f, 1.1f);
     sprintf((s8 *)&buf, Msg_GetText_2_00195B10(0x98));
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 250.0f, 190.0f, 1.0f);
-    sprintf((s8 *)&buf, gNotifyRodata_001FD6A0, ((Ent *)Inventory_GetEntry_1_001CC3F0(((s16 *)gShopBss_004A3310)[0]))->x2);
+    sprintf((s8 *)&buf, "\201~ %d", ((Ent *)Inventory_GetEntry_1_001CC3F0(((s16 *)gShopBss_004A3310)[0]))->x2); /* × %d */
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 330.0f, 190.0f, 1.0f);
     sprintf((s8 *)&buf, Msg_GetText_2_00195B10(0x9A));
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 250.0f, 220.0f, 1.0f);
-    sprintf((s8 *)&buf, gNotifyRodata_001FD6A0, D_004A3312[0]);
+    sprintf((s8 *)&buf, "\201~ %d", D_004A3312[0]); /* × %d */
     Text_Draw_2_001875C0((s8 *)&buf, 0, col.w, 330.0f, 220.0f, 1.0f);
     Ui_DrawGauge_0_00182EF0(200, 220, 400, 220, 0.0f, 0.0f, Msg_GetAlpha_0_0018B110());
     strcpy(&buf, (Msg_GetText_2_00195B10(0x9B)));
@@ -186,7 +183,7 @@ void Notify_DrawGold_0_0019F890(void) {
     } else {
         v = (base + id * 0x90)[7];
     }
-    sprintf(buf, gNotifyRodata_001FD6A8, v);
+    sprintf(buf, "\202b %d", v); /* Ｃ %d */
     Notify_DrawText(320.0f, 190.0f, 1.0f, buf, 1, (Col *)&col);
     strcpy(buf, (void *)((s32)Msg_GetText_2_00195B10(0x9C)));
     Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, (Col *)&col);
@@ -206,15 +203,15 @@ void Notify_DrawItemGold_0_0019FA00(void) {
     Notify_DrawText(330.0f, 140.0f, 1.1f, (DbItem_Find_1_0019D510(gShopBss_004A3310[0])), 1, (Col *)&c);
     sprintf(buf, Msg_GetText_2_00195B10(0x96));
     Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, (Col *)&c);
-    sprintf(buf, gNotifyRodata_001FD6A0, (s16)((Q *)Inventory_GetSlot_1_001A97D0((s16)gShopBss_004A3310[0]))->x2);
+    sprintf(buf, "\201~ %d", (s16)((Q *)Inventory_GetSlot_1_001A97D0((s16)gShopBss_004A3310[0]))->x2); /* × %d */
     Notify_DrawText(330.0f, 170.0f, 1.0f, buf, 0, (Col *)&c);
     sprintf(buf, Msg_GetText_2_00195B10(0x98));
     Notify_DrawText(250.0f, 200.0f, 1.0f, buf, 0, (Col *)&c);
-    sprintf(buf, gNotifyRodata_001FD6A0, ((Q *)Inventory_GetEntry_1_001CC3F0(gShopBss_004A3310[0]))->x2);
+    sprintf(buf, "\201~ %d", ((Q *)Inventory_GetEntry_1_001CC3F0(gShopBss_004A3310[0]))->x2); /* × %d */
     Notify_DrawText(330.0f, 200.0f, 1.0f, buf, 0, (Col *)&c);
     sprintf(buf, Msg_GetText_2_00195B10(0x97));
     Notify_DrawText(220.0f, 230.0f, 1.0f, buf, 0, (Col *)&c);
-    sprintf(buf, gNotifyRodata_001FD6A0, D_004A3312[0]);
+    sprintf(buf, "\201~ %d", D_004A3312[0]); /* × %d */
     Notify_DrawText(300.0f, 230.0f, 1.0f, buf, 0, (Col *)&c);
     id = gShopBss_004A3310[0];
     e = Item_GetTable_1_001AFC90();
@@ -223,7 +220,7 @@ void Notify_DrawItemGold_0_0019FA00(void) {
     } else {
         v = e[id].x6;
     }
-    sprintf(buf, gNotifyRodata_001FD6A8, D_004A3312[0] * v);
+    sprintf(buf, "\202b %d", D_004A3312[0] * v); /* Ｃ %d */
     Notify_DrawText(355.0f, 230.0f, 1.0f, buf, 0, (Col *)&c);
     Ui_DrawGauge_0_00182EF0(0xB4, 0xE6, 0x1B8, 0xE6, 0.0f, 0.0f, Msg_GetAlpha_0_0018B110());
     strcpy(buf, (Msg_GetText_2_00195B10(0x9B)));
@@ -237,9 +234,6 @@ V gPauseMenuOpenData_001F3210[0x1] __attribute__((section(".data"))) = { { .w = 
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gNotifyRodata_001FD698[0x8] __attribute__((section(".rodata"))) = "%d\000\000\000\000\000\000";
-s8 gNotifyRodata_001FD6A0[0x8] __attribute__((section(".rodata"))) = { -0x7f, 0x7e, 0x20, 0x25, 0x64, 0, 0, 0 };
-s8 gNotifyRodata_001FD6A8[0x8] __attribute__((section(".rodata"))) = { -0x7e, 0x62, 0x20, 0x25, 0x64, 0, 0, 0 };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

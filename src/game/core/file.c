@@ -1,7 +1,6 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/core.h"
-#pragma readonly_strings on
 typedef struct { s32 x0; u32 x4; u32 x8; u32 xC; } Inf;
 typedef struct { s32 x0; s32 x4; s32 x8; Inf *pC; volatile u16 flags; u16 mode; s32 fd; u32 size; } F;
 typedef struct { s32 x0; volatile u32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_File_Read_2_0015A470;
@@ -14,8 +13,6 @@ extern s8 *gFileSbss_00201F80;
 extern u8 gFileBss_002F20C0[];
 extern s32 D_002F20C8[];
 extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
-extern s8 gFileRodata_001FB758[];
-extern s8 gFileRodata_001FB760[];
 extern s32 gFileSbss_00201F88;
 extern s32 gFileSbss_00201F8C;
 extern s32 gFileSdata_00201C7C;
@@ -48,8 +45,8 @@ s32 sceCdGetError(void);
 s32 sceOpen(s8 *, s32, s32);
 void sceCdSearchFile(s32 *, s8 *);
 void sprintf(s8 *, s8 *, s8 *, s8 *, s8 *);
-void strcat(s8 *, s8 *);
-void strcpy(s8 *, s8 *);
+void strcat(s8 *, const s8 *);
+void strcpy(s8 *, const s8 *);
 
 /* Arc_LoadFileTo_1_0015A080 */
 
@@ -466,9 +463,9 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
             ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->size = 0x800;
         }
     } else {
-        strcpy(path, gFileRodata_001FB758);
+        strcpy(path, "");
         strcat(path, arg0);
-        strcat(path, gFileRodata_001FB760);
+        strcat(path, ";1");
         memset(st, 0, 0x24);
         sceCdSearchFile(st, path);
         ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->x0 = st[0] << 11;
@@ -521,8 +518,6 @@ s32 gFileSdata_00201C7C = 3;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gFileRodata_001FB758[0x8] __attribute__((section(".rodata"))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-s8 gFileRodata_001FB760[0x10] __attribute__((section(".rodata"))) = ";1\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 /* .bss */
 u8 gFileBss_002F20C0[0x18010] __attribute__((section(".bss")));

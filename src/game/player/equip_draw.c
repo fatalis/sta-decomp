@@ -512,7 +512,7 @@ s32 *gEquipDrawSdata_00201D4C = (s32 *)gEquipDrawBss_00495B60;
 /* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021B0 */
 s32 gEquipDrawSbss_002021B0;
 /* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28C0 */
-s32 gEquipDrawBss_004A28C0[0x1];
+s32 gEquipDrawBss_004A28C0[0x4];
 extern u8 gEquipDrawData_001F3000[];
 /* data group (src/game/data/ui_gauge_bss_0048DB60.c): D_00495B60__grp: gEquipDrawBss_00495B60@0x0 */
 u8 D_00495B60__grp[0x1000];
@@ -534,14 +534,8 @@ s32 gEquipDrawSbss_002021B4;
 f32 gEquipDrawSbss_002021B8;
 /* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021BC */
 f32 gEquipDrawSbss_002021BC;
-/* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28C4 */
-s32 gEquipDrawBss_004A28C4[0x1];
 /* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021AC */
 s32 gEquipDrawSbss_002021AC;
-/* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28C8 */
-s32 gEquipDrawBss_004A28C8[0x1];
-/* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28CC */
-f32 gEquipDrawBss_004A28CC[0x1];
 /* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D50 */
 f32 *gEquipDrawSdata_00201D50 = (f32 *)gEquipDrawBss_00496B60;
 #endif

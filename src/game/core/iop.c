@@ -4,7 +4,6 @@
 #include "game/data.h"
 typedef struct { s32 next; s32 len; s32 f8; s32 dsz; } Ent;
 typedef struct { s8 *src; s8 *dst; s32 len; s32 z; } Req;
-extern u8 gIopRodata_001FB770[];
 extern u8 _end[];
 void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0);
 void Iop_Reboot_3_0015CB50(void);
@@ -19,7 +18,7 @@ void sceSifLoadModuleBuffer(s8 *, s32, s32);
 void sceSifFreeSysMemory(s8 *);
 void free(s32 *);
 void sceSifInitRpc(s32);
-s32 sceSifRebootIop(void *);
+s32 sceSifRebootIop(const void *);
 s32 sceSifSyncIop(void);
 void sceSifInitIopHeap(void);
 void sceSifLoadFileReset(void);
@@ -76,7 +75,7 @@ void Iop_Reboot_3_0015CB50(void) {
     s32 *p;
     sceSifInitRpc(0);
     Cd_Init_2_0015B040(0x200, 1);
-    while (!(sceSifRebootIop(gIopRodata_001FB770) != 0) != 0) {}
+    while (!(sceSifRebootIop("cdrom0:\\IOPRP250.IMG;1") != 0) != 0) {}
     while (!(sceSifSyncIop() != 0) != 0) {}
     sceSifInitRpc(0);
     sceSifInitIopHeap();
@@ -93,5 +92,3 @@ void Iop_Reboot_3_0015CB50(void) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gIopRodata_001FB770[0x1d] __attribute__((section(".rodata"))) = "cdrom0:\\IOPRP250.IMG;1\000\000\000\000\000\000\000";
-unsigned char pad_001FB78D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };

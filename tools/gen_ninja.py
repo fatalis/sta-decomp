@@ -230,6 +230,50 @@ def trim_last_labels(text: str, sizes: dict) -> str:
     return "".join(out)
 
 
+def trim_literal(text: str, sizes: dict) -> str:
+    """The end of a .rodata whose last object is a string literal in the C.
+
+    Splat's last labels (a string, a padding object) run over the fill to the
+    next unit; the literal ends at its NUL."""
+    out = text.splitlines(keepends=True)
+    secs = [i for i, l in enumerate(out) if l.startswith(".section")] + [len(out)]
+    for a, b in zip(secs, secs[1:]):
+        if not re.match(r"\.section \.rodata\b", out[a]):
+            continue
+        while True:
+            labs = [i for i in range(a, b) if out[i].startswith("dlabel ")]
+            if not labs or out[labs[-1]].split()[1] in sizes or out[labs[-1]].startswith("dlabel jtbl"):
+                break
+            k = labs[-1]
+            end = next((i for i in range(k, b) if out[i].startswith("enddlabel")), b)
+            items = [i for i in range(k + 1, end) if re.search(r"\.(word|short|byte|asciz|align|space)\b", out[i])]
+            zero = re.compile(r"(\.(word|short|byte) 0x0+|\.asciz \"\"|\.align \d+|\.space 0x\w+)\s*$")
+            while items and zero.search(out[items[-1]]):
+                out[items.pop()] = ""
+            if not items:  # all padding
+                for i in range(k, min(end + 1, b)):
+                    out[i] = ""
+                for i in range(k - 1, a, -1):
+                    if not (out[i].startswith(("nonmatching", ".align")) or not out[i].strip()):
+                        break
+                    out[i] = ""
+                continue
+            m = re.search(r"\.word 0x([0-9A-Fa-f]+)\s*$", out[items[-1]])
+            if m:  # text splat wrote as words: up to the NUL
+                w = int(m.group(1), 16).to_bytes(4, "little")
+                t = w.rstrip(b"\0")
+                w = t + b"\0" if len(t) < 4 else w + b"\0"
+                out[items[-1]] = "    .byte " + ", ".join(f"0x{c:02X}" for c in w) + "\n"
+            m = re.search(r"\.byte (?:.*, *)?0x([0-9A-Fa-f]+)\s*$", out[items[-1]])
+            if m and int(m.group(1), 16):
+                out[items[-1]] += "    .byte 0x00\n"
+            for i in range(items[-1] + 1, b):
+                if out[i].startswith(".align") or re.match(r"\s*/\*.*\*/\s*$", out[i]):
+                    out[i] = ""
+            break
+    return "".join(out)
+
+
 def target_text(src: str) -> str:
     """One assembly file for a C unit: its functions in address order, then its data."""
     funcs, datas = c_parts(src)
@@ -259,17 +303,20 @@ def target_text(src: str) -> str:
             # as the C has them (the .L labels are that function's)
             body = JT_ENTRY.sub(lambda m: jt_entry(int(m.group(1), 16)) or m.group(0), body)
         else:
-            # an object tools/own_data.py moved in has its data unit's size,
-            # the zeros up to the next label included
+            # an object tools/own_data.py moved in (a section attribute, or
+            # const for .rodata) has its data unit's size, the zeros up to the
+            # next label included
             last = re.findall(r"^dlabel (\w+)", raw, re.M)[-1:]
-            owned = last and re.search(rf"\b{last[0]}\b[^\n;=]*__attribute__\(\(section\(",
-                                       (ROOT / src).read_text())
+            owned = last and re.search(rf"\b{last[0]}\b[^\n;=]*__attribute__\(\(section\("
+                                       rf"|^(?:static )?const [^\n;=(]*\b{last[0]}\[[^\n;=]*=",
+                                       (ROOT / src).read_text(), re.M)
             body = raw if src.startswith("src/sce/") else jtbl_fill(raw)
             body = body if owned else trailing_fill(body)
         body = body.splitlines(keepends=True)
         text += "".join(l for l in body if l.strip() != '.include "macro.inc"')
     if mwcc and not src.startswith("src/game/data/"):
         text = trim_last_labels(text, base_sizes(src))
+        text = trim_literal(text, base_sizes(src))
     for a, b in TARGET_FIXUPS.get(src, []):
         assert a in text, f"{src}: no {a!r} to fix"
         text = text.replace(a, b)

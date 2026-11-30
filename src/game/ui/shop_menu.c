@@ -386,7 +386,7 @@ f32 d, a, t, dx, dy;
 /* used by: ShopProc_DrawItemStats_0_001DE2D0, ShopProc_DrawCommand_2_001DED50, text_001DE2D0.s */
 #pragma explicit_zero_data on
 
-const char D_001FE790[0x5] __attribute__((aligned(16))) = "/%3d\000";
+const char D_001FE790[0x5] = "/%3d\000";
 const s32 D_001FE798[0x2] = { 0x43, 0 };
 const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
 #pragma explicit_zero_data reset
@@ -627,12 +627,12 @@ f32 d, a, t, dx, dy;
 #pragma explicit_zero_data on
 
 const s32 D_001FE7CC[0x1] = { 0 };
-const s8 D_001FE7D0[0x8] __attribute__((aligned(4))) = "BUY\000\000\000\000\000";
-const s8 D_001FE7D8[0x5] __attribute__((aligned(4))) = "SELL\000";
-const s8 D_001FE7E0[0x8] __attribute__((aligned(4))) = "PUT\000\000\000\000\000";
-const s8 D_001FE7E8[0x5] __attribute__((aligned(4))) = "DRAW\000";
-const s8 D_001FE7F0[0x8] __attribute__((aligned(4))) = "HEALING\000";
-const s8 D_001FE7F8[0x7] __attribute__((aligned(4))) = "REPAIR\000";
+const s8 D_001FE7D0[0x8] = "BUY\000\000\000\000\000";
+const s8 D_001FE7D8[0x5] = "SELL\000";
+const s8 D_001FE7E0[0x8] = "PUT\000\000\000\000\000";
+const s8 D_001FE7E8[0x5] = "DRAW\000";
+const s8 D_001FE7F0[0x8] = "HEALING\000";
+const s8 D_001FE7F8[0x7] = "REPAIR\000";
 static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
 #pragma explicit_zero_data reset
 
@@ -837,15 +837,9 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
 }
 
 /* .bss */
-u32 gShopMenuBss_004BAC1C[0x1] __attribute__((section(".bss")));
-f32 gShopMenuBss_004BAC10[0x3] __attribute__((section(".bss")));
-f32 gShopMenuBss_004BAC0C[0x1] __attribute__((section(".bss")));
-s8 gShopMenuBss_004BABE0[0x2c] __attribute__((section(".bss")));
+s8 gShopMenuBss_004BABE0[0x40] __attribute__((section(".bss")));
 s32 gShopMenuBss_004BABB0[0xc] __attribute__((section(".bss")));
-u32 gShopMenuBss_004BABAC[0x1] __attribute__((section(".bss")));
-f32 gShopMenuBss_004BABA0[0x3] __attribute__((section(".bss")));
-f32 gShopMenuBss_004BAB9C[0x1] __attribute__((section(".bss")));
-u8 gShopMenuBss_004BAB70[0x2c] __attribute__((section(".bss")));
+u8 gShopMenuBss_004BAB70[0x40] __attribute__((section(".bss")));
 char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss")));
 
 /* .data */

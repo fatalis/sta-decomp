@@ -17,7 +17,6 @@
 #include "game/map.h"
 #include "game/map_object.h"
 #include "game/script.h"
-#pragma readonly_strings on
 typedef union { u32 w; Flags8 f; } Col_Player_DrawWeapon_0_001BCFF0;
 typedef struct { Vec p; Vec r; u8 pad[0x40]; Col_Player_DrawWeapon_0_001BCFF0 c; } P_Player_DrawWeapon_0_001BCFF0;
 typedef struct { u8 pad[0x160]; Flags8 f; u8 pad2[3]; s32 h; u8 pad3[8]; } E_Player_DrawWeapon_0_001BCFF0_;
@@ -605,10 +604,6 @@ extern u32 gPlayerData_001F3880[][8];
 extern G *gPlayerSdata_00201E20;
 extern u32 gPlayerData_001F3860[][8];
 extern M2C_UNK gHudMarkerBss_004B4BE0[];
-extern char gStrJyo_001FDC10[];
-extern char gStrDm09_001FDC18[];
-extern char gStrDm10_001FDC20[];
-extern char gStrTen_001FDC28[];
 extern Vec gPlayerBss_004B4C50[];
 extern Vec gPlayerBss_004B4C60[];
 extern Vec gPlayerBss_004B4C70[];
@@ -827,7 +822,7 @@ M2C_UNK Pool_Free_2_00128580(s32, s32);
 s8** ActorList_FromHandle_1_001A5970(s8 *);
 void Enemy_UpdateModelMatrix_0_001A7E60(void);
 void Arc_LoadFile_2_00159DD0(s32, s32, void *, s32 *);
-s32 Tex_HashName_2_00177F80(void *);
+s32 Tex_HashName_2_00177F80(const void *);
 s32 Tex_Find_1_00177AF0(s32, s32);
 
 /* Player_DrawWeapon_0_001BCFF0____ */
@@ -4797,10 +4792,10 @@ void Player_LoadModel_1_001C9CD0(s8 *a) {
     *(u8 *)(o + 0x39C) = 0;
     Arc_LoadFile_2_00159DD0(0x374169A, gEnemyListSbss_00202278, o + 0x3A8, &tmp);
     *(s32 *)(o + 0x3B0) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("RIFLE01"), *(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x3B4) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrJyo_001FDC10), *(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x448) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrDm09_001FDC18), *(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x44C) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrDm10_001FDC20), *(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x450) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrTen_001FDC28), *(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x3B4) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("JYO"), *(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x448) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("DM_09"), *(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x44C) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("DM_10"), *(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x450) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("TEN"), *(s32 *)(o + 0x3A8));
     memset(gHudMarkerBss_004B4BE0, 0, 0x58);
 }
 
@@ -4890,23 +4885,13 @@ s32 gPlayerSbss_002022D8;
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gStrJyo_001FDC10[0x8] __attribute__((section(".rodata"))) = "JYO\000\000\000\000\000";
-char gStrDm09_001FDC18[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_09\000";
-char gStrDm10_001FDC20[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_10\000";
-char gStrTen_001FDC28[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "TEN\000\000";
-unsigned char pad_001FDC2D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
 
 /* .bss */
 u8 gPlayerBss_004B4D10[0x10a0] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4D0C[0x1] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4D08[0x1] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4D04[0x1] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4D00[0x1] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4D00[0x4] __attribute__((section(".bss")));
 Vec gPlayerBss_004B4CF0 __attribute__((section(".bss")));
-f32 gPlayerBss_004B4CEC[0x1] __attribute__((section(".bss")));
-u8 gPlayerBss_004B4CE0[0xc] __attribute__((section(".bss")));
-f32 gPlayerBss_004B4CDC[0x1] __attribute__((section(".bss")));
-u8 gPlayerBss_004B4CD0[0xc] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4CE0[0x10] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4CD0[0x10] __attribute__((section(".bss")));
 Vec gPlayerBss_004B4CC0[0x1] __attribute__((section(".bss")));
 Vec gPlayerBss_004B4CB0[0x1] __attribute__((section(".bss")));
 Vec gPlayerBss_004B4CA0[0x1] __attribute__((section(".bss")));

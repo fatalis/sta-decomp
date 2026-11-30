@@ -291,26 +291,23 @@ extern G **gMapSbss_00201E80[2];
 extern G **gPlayerSbss_002022BC;
 extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
-extern f32 gEnemyListRodata_001FD910[];
-extern f32 gEnemyListRodata_001FD914[];
-extern f32 gEnemyListRodata_001FD918[];
+extern const f32 gEnemyListRodata_001FD910[];
+extern const f32 gEnemyListRodata_001FD914[];
+extern const f32 gEnemyListRodata_001FD918[];
 extern Vec gEnemyListData_001F37A0;
 extern s32 gEnemyListSbss_00202274;
 extern f32 gEnemyListSdata_00201DAC;
 /* .rodata */
 #pragma explicit_zero_data on
-f32 gEnemyListRodata_001FD910[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 128.0f };
-f32 gEnemyListRodata_001FD914[0x1] __attribute__((section(".rodata"))) = { 0.0f };
-f32 gEnemyListRodata_001FD918[0x1] __attribute__((section(".rodata"))) = { 128.0f };
+extern const f32 D_001FD91C[];
+const f32 gEnemyListRodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 
 #pragma explicit_zero_data on
-const f32 D_001FD91C[0xd] __attribute__((aligned(4))) = { 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
 extern s16 gEnemyListBss_004A4774[];
 extern u16 D_004A4776[];
 extern s32 gEnemyListData_001F33A0[];
 extern Vec gMatrixFromData_001F2120;
-extern s8 gEnemyListRodata_001FD960[];
 s32 ActorList_GetCount_1_001A5430(void);
 s32 ActorList_SetCount_1_001A5440(s32 arg0);
 A_ActorList_Next_2_001A5460* ActorList_Next_2_001A5460(s32 *it);
@@ -1276,7 +1273,7 @@ void EnemyData_Parse_0_001A7810(Obj_EnemyData_Parse_0_001A7810 **a0, Src **a1) {
         c = (Ch *)(base + ((Ch *)base)->off);
         cnt = ((Ch *)base)->xE;
         for (i = 0; i < cnt; i++) {
-            if (c->x0 == (gEnemyListRodata_001FD960[0] | (gEnemyListRodata_001FD960[1] << 8) | (gEnemyListRodata_001FD960[2] << 16) | (gEnemyListRodata_001FD960[3] << 24))) break;
+            if (c->x0 == ("STCI"[0] | ("STCI"[1] << 8) | ("STCI"[2] << 16) | ("STCI"[3] << 24))) break;
             c = (Ch *)((u8 *)c + c->x4);
         }
         d = (Ch *)((u8 *)c + c->off);
@@ -1373,14 +1370,9 @@ f32 gEnemyListSdata_00201DAC = 1.0f;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gEnemyListRodata_001FD960[0x1] __attribute__((section(".rodata"))) = { 0x53 };
-const u8 gEnemyListRodata_001FD961[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
-const u8 gEnemyListRodata_001FD962[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x43 };
-const u8 gEnemyListRodata_001FD963[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 /* .bss */
-s32 gEnemyListBss_004A4878[0x2] __attribute__((section(".bss")));
-A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[0xc2] __attribute__((section(".bss")));
+A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[0xc4] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on

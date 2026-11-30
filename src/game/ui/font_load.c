@@ -15,9 +15,6 @@ typedef struct { TEX *n; f32 f[4]; s16 h[4]; Col col; } E;
 extern s32 gMenuDrawSbss_002020C0;
 extern E gMenuDrawBss_0048DB60[];
 extern f32 gTextRenderSdata_00201CEC;
-extern u8 gFontLoadRodata_001FCCC0[];
-extern u8 gFontLoadRodata_001FCCD0[];
-extern u8 gFontLoadRodata_001FCCE0[];
 extern u16 gTextRenderBss_0048D360[];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
@@ -26,7 +23,7 @@ extern Hdr **gFontLoadSbss_002020CC;
 extern s32 gFontLoadSbss_002020D0;
 void Font_Load_3_00188830(s32 a0);
 void Arc_LoadFile_2_00159DD0(s32, s32, void *, s32 *);
-s32 Tex_HashName_2_00177F80(void *);
+s32 Tex_HashName_2_00177F80(const void *);
 s32 Tex_Find_1_00177AF0(s32, s32);
 void Sjis_ToWide_2_001E5C60(u16 *, s32, u16 *, u16);
 f32 Text_MeasureWidth_2_001889E0(u16 *, s16, f32, f32);
@@ -167,9 +164,9 @@ void Font_Load_3_00188830(s32 a0) {
     gFontLoadSbss_002020C4 = a0;
     Arc_LoadFile_2_00159DD0(0x84A34CE9, a0, &gFontLoadSbss_002020D0, &x);
     Arc_LoadFile_2_00159DD0(0x84A23D27, a0, &gFontLoadSbss_002020CC, &x);
-    gFontLoadBss_0048D350[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gFontLoadRodata_001FCCC0), gFontLoadSbss_002020D0);
-    gFontLoadBss_0048D354[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gFontLoadRodata_001FCCD0), gFontLoadSbss_002020D0);
-    gFontLoadBss_0048D358[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gFontLoadRodata_001FCCE0), gFontLoadSbss_002020D0);
+    gFontLoadBss_0048D350[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_00"), gFontLoadSbss_002020D0);
+    gFontLoadBss_0048D354[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_01"), gFontLoadSbss_002020D0);
+    gFontLoadBss_0048D358[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_02"), gFontLoadSbss_002020D0);
     gFontLoadSbss_002020C8 = *gFontLoadSbss_002020CC;
     gFontLoadSbss_002020C8->x14 = (s32)((u8 *)gFontLoadSbss_002020C8 + gFontLoadSbss_002020C8->x14);
     gFontLoadSbss_002020C8->x18 = (s32)((u8 *)gFontLoadSbss_002020C8 + gFontLoadSbss_002020C8->x18);
@@ -191,9 +188,6 @@ s32 gFontLoadSbss_002020D0;
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gFontLoadRodata_001FCCC0[0x10] __attribute__((section(".rodata"))) = "sta_font_00\000\000\000\000\000";
-u8 gFontLoadRodata_001FCCD0[0x10] __attribute__((section(".rodata"))) = "sta_font_01\000\000\000\000\000";
-u8 gFontLoadRodata_001FCCE0[0x10] __attribute__((section(".rodata"))) = "sta_font_02\000\000\000\000\000";
 
 /* .bss */
 u16 gTextRenderBss_0048D360[0x400] __attribute__((section(".bss")));
