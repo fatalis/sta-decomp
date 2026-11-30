@@ -44,7 +44,6 @@ extern s32 gItemMenuDrawSbss_002021E8;
 extern s32 gItemMenuDrawSbss_002021F8;
 extern s32 gItemMenuDrawSbss_00202200;
 extern s32 gItemMenuDrawBss_004A3290[];
-extern s8 gItemMenuDrawRodata_001FD5B0[];
 extern s32 gItemMenuDrawSbss_002021E0;
 extern s32 gItemMenuDrawSbss_002021EC;
 extern s32 gItemMenuDrawSbss_002021F4;
@@ -100,6 +99,8 @@ void UiAnim_Get_1_0017F840(s32, s32 *);
 
 /* func_0019C6D0_ */
 /* ItemMenu_Draw_0_0019C6D0 */
+/* .rodata */
+
 static inline s32 get(s32 id) {
     s32 t = DbItem_GetCount_1_001958A0();
     if (id == 0) {
@@ -208,7 +209,7 @@ void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2) {
         Ui_DrawGauge_0_00182EF0(*(f32 *)(a0 + 0x38) - 6.0f, *(f32 *)(a0 + 0x3C), 171.0f + *(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.0f, 0.0f, 128.0f);
     }
     if (a2 == 500) {
-        sprintf(gItemMenuProcDrawInfoBss_004A3150, gItemMenuDrawRodata_001FD5B0, gItemMenuDrawSbss_002021EC);
+        sprintf(gItemMenuProcDrawInfoBss_004A3150, ("+%d"), gItemMenuDrawSbss_002021EC);
         *(u32 *)&col = 0x80808080;
         Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 1.1f, gItemMenuProcDrawInfoBss_004A3150, 2, col);
     }
@@ -244,9 +245,6 @@ typedef struct { u8 p0[0x4]; u16 weight; u8 p6[4]; u16 xA; u8 pC[0x1D]; u8 x29; 
 typedef struct { u8 p0[0x14]; f32 x14; f32 x18; u8 p1C[0x10]; f32 x2C; f32 x30; u8 p34[8]; u32 x3C; } Win_ItemMenuProc_DrawInfo_0_0019CEF0;
 typedef union { f32 raw[0x8]; S v; } U_gItemMenuProcDrawInfoData_001F30E0;
 extern U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0;
-extern s8 gItemMenuProcDrawInfoRodata_001FD5B8[];
-extern s8 gStrD_001FD5C0[];
-extern s8 gStr31f_001FD5C8[];
 extern Win_ItemMenuProc_DrawInfo_0_0019CEF0 gItemMenuProcDrawInfoBss_004A3250;
 void Ui_DrawWindow_0_00183650(Win_ItemMenuProc_DrawInfo_0_0019CEF0 *);
 
@@ -276,12 +274,12 @@ void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3) {
         if (a3 > 0) {
             *(u32 *)&col = 0x80808080;
             if (isStackable(&((E_ItemMenu_BuildList_1_0019DCF0 *)Item_GetTable_1_001AFC90())[a3])) {
-                sprintf(gItemMenuProcDrawInfoBss_004A3150, gItemMenuProcDrawInfoRodata_001FD5B8, Inventory_GetEntry_1_001CC3F0(a3)->x2);
+                sprintf(gItemMenuProcDrawInfoBss_004A3150, ("%3d"), Inventory_GetEntry_1_001CC3F0(a3)->x2);
                 Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f, gItemMenuProcDrawInfoBss_004A3150, 2, col);
-                sprintf(gItemMenuProcDrawInfoBss_004A3150, gStrD_001FD5C0, Inventory_GetEntry_1_001CC3F0(a3)->x3);
+                sprintf(gItemMenuProcDrawInfoBss_004A3150, ("(+%d)"), Inventory_GetEntry_1_001CC3F0(a3)->x3);
                 Text_Draw_2_001875C0(8.0f + *(f32 *)(a0 + 0x38), 3.0f + *(f32 *)(a0 + 0x3C), 0.7f, gItemMenuProcDrawInfoBss_004A3150, 0, col);
             } else {
-                sprintf(gItemMenuProcDrawInfoBss_004A3150, gItemMenuProcDrawInfoRodata_001FD5B8, Inventory_GetEntry_1_001CC3F0(a3)->x2);
+                sprintf(gItemMenuProcDrawInfoBss_004A3150, ("%3d"), Inventory_GetEntry_1_001CC3F0(a3)->x2);
                 Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f, gItemMenuProcDrawInfoBss_004A3150, 2, col);
             }
         }
@@ -302,7 +300,7 @@ void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3) {
              * generates with the argument registers of the soft-double helpers
              * before it in the run, here Quat_Slerp's compare (see
              * tools/mwcc_state.py and this unit's line in config/game_cflags.txt) */
-            sprintf(gItemMenuProcDrawInfoBss_004A3150, gStr31f_001FD5C8, e->weight / 10.0f);
+            sprintf(gItemMenuProcDrawInfoBss_004A3150, ("%3.1f"), e->weight / 10.0f);
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f, gItemMenuProcDrawInfoBss_004A3150, 0, col2);
         }
         break;
@@ -602,13 +600,12 @@ void ItemMenuProc_Pos_0_0019DE90(s32 i, s8 *a1, s8 *a2) {
 }
 
 /* .data */
-#pragma explicit_zero_data on
-u8 gItemMenuDrawData_001F3080[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gItemMenuDrawData_001F30C0 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gItemMenuDrawData_001F3080, 7, 0xc0400000, 0, 0 } };
-U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-V gItemMenuDrawData_001F3120[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-V gItemMenuDrawData_001F3130[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+u8 gItemMenuDrawData_001F3080[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gItemMenuDrawData_001F30C0 = { .w = { 0, 5, 0, (u32)gItemMenuDrawData_001F3080, 7, 0xc0400000, 0, 0 } };
+U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gItemMenuDrawData_001F3100 gItemMenuDrawData_001F3100 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+V gItemMenuDrawData_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+V gItemMenuDrawData_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 
 /* .bss */
 unsigned char gItemMenuDrawBss_004A1A4C[0x4] __attribute__((section(".bss")));

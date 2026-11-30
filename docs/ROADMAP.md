@@ -266,7 +266,7 @@ their retail address:
 
 | objects still in data units | bss | data | rodata | sbss | sdata | all |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-11-30 | 143 | 76 | 138 | 324 | 124 | 805 |
+| 2026-11-30 | 136 | 42 | 110 | 324 | 124 | 736 |
 
 - `tools/own_data.py` (after `./build.sh`; `--apply`) moves whole runs, into
   owners that have the section already too. Each definition stands after the

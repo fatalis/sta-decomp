@@ -173,8 +173,7 @@ void Font_Load_3_00188830(s32 a0) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
-u16 gTextRenderBss_0048D360[0x400] __attribute__((section(".bss")));
-s32 gFontLoadBss_0048D350[0x4] __attribute__((section(".bss")));
+u16 gTextRenderBss_0048D360[0x400];
+s32 gFontLoadBss_0048D350[0x4];

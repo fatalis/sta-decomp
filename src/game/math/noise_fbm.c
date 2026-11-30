@@ -16,10 +16,10 @@ f32 sqrtf(f32);
 /* Noise_Fbm_1_0015F040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-s32 gNoiseFbmBss_00316A20[0x204] __attribute__((section(".bss")));
-U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200 __attribute__((section(".bss")));
-f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2] __attribute__((section(".bss")));
-f32 gNoiseFbmBss_003139E0[0x204] __attribute__((section(".bss")));
+s32 gNoiseFbmBss_00316A20[0x204];
+U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200;
+f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2];
+f32 gNoiseFbmBss_003139E0[0x204];
 
 f32 D_003139B0[0xc];
 

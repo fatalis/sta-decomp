@@ -233,4 +233,4 @@ u16 Sfx_GetFreeSlots_1_0016B230(void)
 }
 
 /* .bss */
-s8 gSfxSystemBss_0042D850[0x30] __attribute__((section(".bss")));
+s8 gSfxSystemBss_0042D850[0x30];

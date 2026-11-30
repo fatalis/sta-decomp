@@ -41,7 +41,6 @@ typedef struct {
 typedef union { u128 q; f32 f[4]; } V_ScreenFx_ProjectPoint_0_00159160;
 /* .bss */
 
-#pragma explicit_zero_data on
 V_ScreenFx_ProjectPoint_0_00159160 gScreenFxData_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Q gScreenFxData_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 extern s32 gScreenFxBss_002F1AE0[];
@@ -863,4 +862,4 @@ void ScreenFx_DrawAll_2_00159680(void) {
 }
 
 /* .bss */
-U_WeatherState gWeatherState_002F19B0 __attribute__((section(".bss")));
+U_WeatherState gWeatherState_002F19B0;

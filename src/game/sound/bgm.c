@@ -441,8 +441,8 @@ s32 *Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size)
 }
 
 /* .bss */
-u8 gBgmBss_004BA000[0x40] __attribute__((section(".bss")));
-u8 gBgmBss_004B9FC0[0x40] __attribute__((section(".bss")));
-s32 gBgmBss_004B9FB0[0x4] __attribute__((section(".bss")));
-U_gBgmBss_004B9FA0 gBgmBss_004B9FA0 __attribute__((section(".bss")));
-E gBgmBss_004B9F20[4] __attribute__((section(".bss")));
+u8 gBgmBss_004BA000[0x40];
+u8 gBgmBss_004B9FC0[0x40];
+s32 gBgmBss_004B9FB0[0x4];
+U_gBgmBss_004B9FA0 gBgmBss_004B9FA0;
+E gBgmBss_004B9F20[4];

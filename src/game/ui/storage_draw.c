@@ -141,5 +141,4 @@ void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const int gStorageDrawRodata_001FD82C[0x1] = { 0 };

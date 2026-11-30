@@ -531,15 +531,13 @@ void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2) {
 }
 
 /* .data */
-#pragma explicit_zero_data on
-u8 gDatabookItemResetData_001F2F00[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookItemResetData_001F2F40 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
+u8 gDatabookItemResetData_001F2F00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookItemResetData_001F2F40 = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
-s32 gDatabookItemResetBss_004A18B0[0x4] __attribute__((section(".bss")));
-s8 gDatabookItemResetBss_004A1870[0x40] __attribute__((section(".bss")));
-s8 gDatabookItemResetBss_004A1770[0x100] __attribute__((section(".bss")));
-s32 gDatabookItemResetBss_004A1450[0xc8] __attribute__((section(".bss")));
+s32 gDatabookItemResetBss_004A18B0[0x4];
+s8 gDatabookItemResetBss_004A1870[0x40];
+s8 gDatabookItemResetBss_004A1770[0x100];
+s32 gDatabookItemResetBss_004A1450[0xc8];

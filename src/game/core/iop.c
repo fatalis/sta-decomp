@@ -91,4 +91,3 @@ void Iop_Reboot_3_0015CB50(void) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

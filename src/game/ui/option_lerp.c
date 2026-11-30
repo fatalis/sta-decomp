@@ -107,4 +107,4 @@ void OptionProc_Back_0_00191C40(O *o) {
 }
 
 /* .bss */
-f32 gOptionLerpBss_004A10B0[0x4] __attribute__((section(".bss")));
+f32 gOptionLerpBss_004A10B0[0x4];

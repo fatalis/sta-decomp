@@ -12,7 +12,6 @@ u8 *MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(Obj *, u8 *, void *, s32);
 void LoadMenu_DrawSlotInfo_2_00192110(void);
 typedef struct { s32 v[5]; } T5;
-#pragma explicit_zero_data on
 T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
 
 void LoadMenu_DrawList_0_00191CB0(O *o) {

@@ -539,12 +539,11 @@ void MenuProc_BackOnCancel_0_0018D000(Obj_MenuProc_BackOnCancel_0_0018D000 *o)
 }
 
 /* .bss */
-Flags8 gSaveMenuSlotBss_004A1010[0x10 / sizeof(Flags8)] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A1000[0x4] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FF0[0x4] __attribute__((section(".bss")));
-s32 gSaveMenuSlotBss_004A0FC0[0xc] __attribute__((section(".bss")));
+Flags8 gSaveMenuSlotBss_004A1010[0x10 / sizeof(Flags8)];
+s32 gSaveMenuSlotBss_004A1000[0x4];
+s32 gSaveMenuSlotBss_004A0FF0[0x4];
+s32 gSaveMenuSlotBss_004A0FC0[0xc];
 
 /* .data */
-#pragma explicit_zero_data on
-U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Tbl gSaveMenuSlotData_001F2A30 __attribute__((section(".data"))) = { -1, 0, 0, 0, 0, 0, 0, 0 };
+U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Tbl gSaveMenuSlotData_001F2A30 = { -1, 0, 0, 0, 0, 0, 0, 0 };

@@ -29,6 +29,6 @@ void Glow_Init_0_0015DD90(void) {
 }
 
 /* .bss */
-s32 gGlowInitBss_0030D180[0x184] __attribute__((section(".bss")));
-u8 gGlowInitBss_0030D170[0x10] __attribute__((section(".bss")));
-u8 gGlowInitBss_0030D0E0[0x90] __attribute__((section(".bss")));
+s32 gGlowInitBss_0030D180[0x184];
+u8 gGlowInitBss_0030D170[0x10];
+u8 gGlowInitBss_0030D0E0[0x90];

@@ -18,7 +18,7 @@ extern s32 gFileSbss_00201F8C;
 extern s32 gFileSdata_00201C7C;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10] __attribute__((section(".bss")));
+F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10];
 
 extern s32 D_002F20C4[];
 void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1);
@@ -505,7 +505,6 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
-u8 gFileBss_002F20C0[0x18010] __attribute__((section(".bss")));
+u8 gFileBss_002F20C0[0x18010];

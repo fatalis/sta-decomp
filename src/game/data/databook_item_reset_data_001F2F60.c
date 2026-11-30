@@ -3,7 +3,6 @@
 /* data_001F2F60: the game's data at 0x001F2F60..., one object per label. */
 /* used by: databook_char_update_wrap, databook_item_draw,
    databook_item_reset, equip_draw, hud_draw, item_menu_draw */
-#pragma explicit_zero_data on
 
 extern s32 gDatabookCharUpdateWrapData_001F2E80[];
 extern s32 gDatabookItemResetData_001F2F00[];

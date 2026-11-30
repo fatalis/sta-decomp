@@ -55,5 +55,5 @@ void Task_Register_0_0014DB10(s32 arg0) {
 }
 
 /* .bss */
-u8 gTaskRunBss_002F0F50[0x10] __attribute__((section(".bss")));
-s32 gTaskRunBss_002F0F40[0x4] __attribute__((section(".bss")));
+u8 gTaskRunBss_002F0F50[0x10];
+s32 gTaskRunBss_002F0F40[0x4];

@@ -2,10 +2,9 @@
 #include "game/core.h"
 #include "game/ui.h"
 
-/* data_001F2770: the game's data at 0x001F2770..., one object per label. */
+/* data_001F2790: the game's data at 0x001F2790..., one object per label. */
 /* used by: ending_draw, item_menu_draw, map_sheet, menu, ui_draw_elem,
    ui_gauge */
-#pragma explicit_zero_data on
 
 void MenuProc_DrawList_0_0018B180(void);
 void MenuProc_CheckReady_0_0018B2E0(void);
@@ -56,7 +55,6 @@ void MapSheet_Update_0_001ED740(void);
 void Ending_Update_0_001ED9A0(void);
 void Ending_HandleEvent_0_001EDCC0(void);
 
-f32 gUiGaugeData_001F2770[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gUiDrawElemData_001F2790[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gMenuData_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 gMenuData_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };

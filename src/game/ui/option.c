@@ -241,7 +241,6 @@ void sprintf(s8 *, s8 *, ...);
 
 /* Hud_Draw_0_0018E480 */
 /* .data */
-#pragma explicit_zero_data on
 extern u8 gStrMono_001FCE60[];
 extern u8 gStrSound_001FCE88[];
 extern u8 gOptionRodata_001FCEB0[];
@@ -280,10 +279,10 @@ extern u8 gOptionRodata_001FD068[];
 extern u8 gOptionRodata_001FD078[];
 extern u8 gOptionRodata_001FD088[];
 extern u8 gOptionRodata_001FD090[];
-f32 gOptionData_001F2A90[0xc] __attribute__((section(".data"))) = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f, 5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
-f32 gOptionData_001F2AC0[0x10] __attribute__((section(".data"))) = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f, 5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
-f32 gOptionData_001F2B00[0x8] __attribute__((section(".data"))) = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f, 5.75e-42f };
-f32 gOptionData_001F2B20[0x8] __attribute__((section(".data"))) = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f, 5.75e-42f };
+f32 gOptionData_001F2A90[0xc] = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f, 5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
+f32 gOptionData_001F2AC0[0x10] = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f, 5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
+f32 gOptionData_001F2B00[0x8] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f, 5.75e-42f };
+f32 gOptionData_001F2B20[0x8] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f, 5.75e-42f };
 
 void Hud_Draw_0_0018E480(void) {
     if (gOptionBss_004A10D4[0]) {
@@ -1090,7 +1089,6 @@ s32 Option_MapKeyTypeE_0_00190720(s32 x)
 }
 
 /* Option_MapKeyTypeF_0_00190770 */
-#pragma explicit_zero_data on
 s32 D_001F2B40[0x4] = { (s32)gStrSoundSetting_001FCE08, (s32)gOptionRodata_001FCE18, (s32)gOptionRodata_001FCE30, (s32)gOptionRodata_001FCE50 };
 
 s32 Option_MapKeyTypeF_0_00190770(s32 x)
@@ -1464,31 +1462,30 @@ void Option_DrawSliderValue_1_00191580(A191110_Option_DrawSliderValue_1_00191580
 }
 
 /* .bss */
-s32 gOptionBss_004A1080[0x4] __attribute__((section(".bss")));
-u8 gOptionBss_004A1070[0x10] __attribute__((section(".bss")));
-f32 gOptionBss_004A1060[0x4] __attribute__((section(".bss")));
-u8 gOptionBss_004A1050[0x10] __attribute__((section(".bss")));
+s32 gOptionBss_004A1080[0x4];
+u8 gOptionBss_004A1070[0x10];
+f32 gOptionBss_004A1060[0x4];
+u8 gOptionBss_004A1050[0x10];
 
 /* .data */
-#pragma explicit_zero_data on
-s32 gOptionData_001F2B50[0x4] __attribute__((section(".data"))) = { (s32)gStrMono_001FCE60, (s32)gStrStereo_001FCE68, (s32)gOptionRodata_001FCE70, 0 };
-s32 gOptionData_001F2B60[0x4] __attribute__((section(".data"))) = { (s32)gStrSound_001FCE88, (s32)gOptionRodata_001FCE90, (s32)gOptionRodata_001FCEA0, 0 };
-s32 gOptionData_001F2B70[0x4] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCEB0, (s32)gStrScreenRatio_001FCEC0, (s32)gOptionRodata_001FCED0, 0 };
-s32 gOptionData_001F2B80[0x4] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCEE0, (s32)gStr169_001FCEE8, (s32)gOptionRodata_001FCEF0, 0 };
-s32 gOptionData_001F2B90[0x8] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCF20, (s32)gOptionRodata_001FCF30, (s32)gOptionRodata_001FCF40, (s32)gOptionRodata_001FCF50, (s32)gOptionRodata_001FCF68, (s32)gOptionRodata_001FCF80, 0, 0 };
-s32 gOptionData_001F2BB0[0x18] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCF98, (s32)gOptionRodata_001FCFA0, (s32)gOptionRodata_001FCFB0, (s32)gOptionRodata_001FCFC0, (s32)gOptionRodata_001FCFC8, (s32)gOptionRodata_001FCFD8, (s32)gOptionRodata_001FCFE8, (s32)gOptionRodata_001FCFF0, (s32)gOptionRodata_001FCFF8, (s32)gOptionRodata_001FD000, (s32)gOptionRodata_001FD010, (s32)gOptionRodata_001FD020, (s32)gOptionRodata_001FD030, (s32)gOptionRodata_001FD040, (s32)gOptionRodata_001FD048, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD058, (s32)gOptionRodata_001FD068, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD078, (s32)gOptionRodata_001FD088, (s32)gOptionRodata_001FD090, 0, 0 };
-U_gOptionData_001F2C10 gOptionData_001F2C10 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C30 gOptionData_001F2C30 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C50 gOptionData_001F2C50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C70 gOptionData_001F2C70 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C90 gOptionData_001F2C90 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2CB0 gOptionData_001F2CB0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-s32 gOptionData_001F2CD0[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 3 };
-s32 gOptionData_001F2CE0[0x8] __attribute__((section(".data"))) = { 5, 0, 0, (s32)gOptionData_001F2A90, 5, 0, 0, (s32)OptionProc_DrawMain_0_00191420 };
-s32 gOptionData_001F2D00[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
-s32 gOptionData_001F2D10[0x8] __attribute__((section(".data"))) = { 5, 1, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawController_0_00191110 };
-s32 gOptionData_001F2D30[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
-s32 gOptionData_001F2D40[0x8] __attribute__((section(".data"))) = { 5, 3, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawScreen_0_00190DC0 };
-s32 gOptionData_001F2D60[0x8] __attribute__((section(".data"))) = { 5, 2, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawSound_0_00190A50 };
-Q gOptionData_001F2D80[0x1] __attribute__((section(".data"))) = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
-Q gOptionData_001F2D90[0x1] __attribute__((section(".data"))) = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
+s32 gOptionData_001F2B50[0x4] = { (s32)gStrMono_001FCE60, (s32)gStrStereo_001FCE68, (s32)gOptionRodata_001FCE70, 0 };
+s32 gOptionData_001F2B60[0x4] = { (s32)gStrSound_001FCE88, (s32)gOptionRodata_001FCE90, (s32)gOptionRodata_001FCEA0, 0 };
+s32 gOptionData_001F2B70[0x4] = { (s32)gOptionRodata_001FCEB0, (s32)gStrScreenRatio_001FCEC0, (s32)gOptionRodata_001FCED0, 0 };
+s32 gOptionData_001F2B80[0x4] = { (s32)gOptionRodata_001FCEE0, (s32)gStr169_001FCEE8, (s32)gOptionRodata_001FCEF0, 0 };
+s32 gOptionData_001F2B90[0x8] = { (s32)gOptionRodata_001FCF20, (s32)gOptionRodata_001FCF30, (s32)gOptionRodata_001FCF40, (s32)gOptionRodata_001FCF50, (s32)gOptionRodata_001FCF68, (s32)gOptionRodata_001FCF80, 0, 0 };
+s32 gOptionData_001F2BB0[0x18] = { (s32)gOptionRodata_001FCF98, (s32)gOptionRodata_001FCFA0, (s32)gOptionRodata_001FCFB0, (s32)gOptionRodata_001FCFC0, (s32)gOptionRodata_001FCFC8, (s32)gOptionRodata_001FCFD8, (s32)gOptionRodata_001FCFE8, (s32)gOptionRodata_001FCFF0, (s32)gOptionRodata_001FCFF8, (s32)gOptionRodata_001FD000, (s32)gOptionRodata_001FD010, (s32)gOptionRodata_001FD020, (s32)gOptionRodata_001FD030, (s32)gOptionRodata_001FD040, (s32)gOptionRodata_001FD048, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD058, (s32)gOptionRodata_001FD068, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD078, (s32)gOptionRodata_001FD088, (s32)gOptionRodata_001FD090, 0, 0 };
+U_gOptionData_001F2C10 gOptionData_001F2C10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C30 gOptionData_001F2C30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C50 gOptionData_001F2C50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C70 gOptionData_001F2C70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C90 gOptionData_001F2C90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2CB0 gOptionData_001F2CB0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+s32 gOptionData_001F2CD0[0x4] = { 0, 1, 2, 3 };
+s32 gOptionData_001F2CE0[0x8] = { 5, 0, 0, (s32)gOptionData_001F2A90, 5, 0, 0, (s32)OptionProc_DrawMain_0_00191420 };
+s32 gOptionData_001F2D00[0x4] = { 0, 1, 2, 0 };
+s32 gOptionData_001F2D10[0x8] = { 5, 1, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawController_0_00191110 };
+s32 gOptionData_001F2D30[0x4] = { 0, 1, 2, 0 };
+s32 gOptionData_001F2D40[0x8] = { 5, 3, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawScreen_0_00190DC0 };
+s32 gOptionData_001F2D60[0x8] = { 5, 2, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawSound_0_00190A50 };
+Q gOptionData_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
+Q gOptionData_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };

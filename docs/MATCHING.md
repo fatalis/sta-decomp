@@ -414,6 +414,8 @@ stretch of splat's data:
   `__attribute__((aligned(N)))` lowers that, down to 1, for objects retail
   packs tighter. Write it only where it differs: `tools/drop_align.py` (run it
   after `tools/own_data.py`, which writes one on every object) drops the rest.
+  It drops section(".data") and section(".bss") too: an object over 8 bytes
+  goes there by itself.
   An object that needs one is often a piece of a larger object.
 - String literals go to `.rodata` (compile_c.sh passes `-str readonly`).
   `tools/string_literals.py` writes
@@ -429,7 +431,8 @@ stretch of splat's data:
 - Objects of 8 bytes or less go to `.sdata`/`.sbss`; `-sdatathreshold 0`
   (added by compile_c.sh for src/game/data/) keeps them in `.data`/`.bss`.
 - An all-zero initialiser goes to `.bss`; `#pragma explicit_zero_data on`
-  keeps it in `.data`.
+  keeps it in `.data`. Only non-const objects need it; the tools write it
+  where one is there.
 - Defining a table in the unit that reads it can change that unit's code
   (CodeWarrior folds values it can see), so tables nothing owns live in a
   data-only unit and their readers keep an `extern`.

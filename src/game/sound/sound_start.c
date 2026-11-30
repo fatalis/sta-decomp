@@ -274,4 +274,3 @@ s32 Snd_LoadSystemBank_1_0012DEE0(s32 a) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

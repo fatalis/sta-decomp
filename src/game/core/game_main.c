@@ -248,9 +248,9 @@ void Font_Load_3_00188830(void *);
    uninitialised objects in reverse order) */
 /* .bss */
 /* .bss */
-s8 gSoundBankLoadBss_00222B20[0x30] __attribute__((section(".bss")));
+s8 gSoundBankLoadBss_00222B20[0x30];
 
-s8 gGameMainBss_00222AF0[0x30] __attribute__((section(".bss")));
+s8 gGameMainBss_00222AF0[0x30];
 
 s8 D_00222A80[0x70];
 u64 D_00222A60[0x4];      /* also D_00222A68, D_00222A70, D_00222A78 */
@@ -1181,19 +1181,17 @@ loop_1:
 }
 
 /* .data */
-#pragma explicit_zero_data on
-s8 gGameMainData_001F1BB0[0x10] __attribute__((section(".data"))) = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
-f32 gGameMainData_001F1BC0[4] __attribute__((section(".data"))) = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
-VQ gGameMainData_001F1BD0 __attribute__((section(".data"))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1BE0 __attribute__((section(".data"))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-VQ gGameMainData_001F1BF0 __attribute__((section(".data"))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1C00 __attribute__((section(".data"))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+s8 gGameMainData_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
+f32 gGameMainData_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
+VQ gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+VQ gGameMainData_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+VQ gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+VQ gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
-s32 gGameMainBss_00222740[0x4] __attribute__((section(".bss")));
-s32 gGameMainBss_00222730[0x4] __attribute__((section(".bss")));
-s8 gGameMainBss_00222700[0x30] __attribute__((section(".bss")));
-unsigned char gGameMainBss_00209B70[0x18b90] __attribute__((section(".bss")));
+s32 gGameMainBss_00222740[0x4];
+s32 gGameMainBss_00222730[0x4];
+s8 gGameMainBss_00222700[0x30];
+unsigned char gGameMainBss_00209B70[0x18b90];

@@ -275,7 +275,6 @@ void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
 /* ItemMdl_Update_0_001AB690 */
 /* ItemMdl_Update_0_001AB690 */
 /* .rodata */
-#pragma explicit_zero_data on
 
 static inline void cleanup(void) {
     if (gItemObjectBss_004B4B80[0]) Pool_Free_2_00128580(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);

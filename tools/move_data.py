@@ -47,7 +47,7 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from names import is_func  # noqa: E402
+from names import all_zero, is_func  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -490,7 +490,7 @@ def _init_owner_text(own, names, labels, kind, text):
     for s_ in sorted(need):
         if not re.search(rf"\b{s_}\b", text):
             ext.append(f"void {s_}(void);" if is_func(s_) else f"extern u8 {s_}[];")
-    block = "\n".join(ext + [f"#pragma explicit_zero_data on"] + out) + "\n"
+    block = "\n".join(ext + (["#pragma explicit_zero_data on"] if all_zero(out) else []) + out) + "\n"
     return text[:first] + block + text[first:]
 
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Drop __attribute__((aligned(N))) where it changes nothing.
+"""Drop aligned(N) and section(".data"/".bss") attributes that change nothing.
 
     tools/drop_align.py [src/game/X.c ...]
 
 CodeWarrior aligns an object by its size (4 up to 4 bytes, 8 up to 15, 16
-beyond). An attribute goes when the file's sections (bytes and alignment),
+beyond) and puts one over 8 bytes in .data or .bss. An attribute goes when the file's sections (bytes and alignment),
 symbols and relocations stay where they are without it.
 """
 import re
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import objfile as of  # noqa: E402
 
-ATTR = re.compile(r" ?__attribute__\(\(aligned\(\d+\)\)\)")
+ATTR = re.compile(r' ?__attribute__\(\((?:aligned\(\d+\)|section\("\.(?:data|bss)"\))\)\)')
 
 
 ADDR = {m.group(1): int(m.group(2), 16) for f in ("symbol_addrs.txt", "symbol_addrs.carve.txt")
@@ -107,7 +107,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(dir=ROOT / "build"))
     with ThreadPoolExecutor(24) as ex:
         res = list(ex.map(lambda f: one(f, tmp), files))
-    print(f"{sum(r[1] for r in res)} of {sum(r[2] for r in res)} alignment attributes dropped")
+    print(f"{sum(r[1] for r in res)} of {sum(r[2] for r in res)} attributes dropped")
 
 
 if __name__ == "__main__":

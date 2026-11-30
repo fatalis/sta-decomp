@@ -288,11 +288,11 @@ def target_text(src: str) -> str:
             body = JT_ENTRY.sub(lambda m: jt_entry(int(m.group(1), 16)) or m.group(0), body)
         else:
             # an object tools/own_data.py moved in (a section attribute, or
-            # const for .rodata) has its data unit's size, the zeros up to the
+            # an initialised array) has its data unit's size, the zeros up to the
             # next label included
             last = re.findall(r"^dlabel (\w+)", raw, re.M)[-1:]
             owned = last and re.search(rf"\b{last[0]}\b[^\n;=]*__attribute__\(\(section\("
-                                       rf"|^(?:static )?const [^\n;=(]*\b{last[0]}\[[^\n;=]*=",
+                                       rf"|^(?!extern)\w[^\n;=(]*\b{last[0]}\[[^\n;=]*=",
                                        (ROOT / src).read_text(), re.M)
             body = raw if src.startswith("src/sce/") else jtbl_fill(raw)
             body = body if owned else trailing_fill(body)

@@ -465,9 +465,9 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
 }
 
 /* .bss */
-u8 gSoundBankLoadBss_0022F090[0x40000] __attribute__((section(".bss")));
-s32 gSoundBankLoadBss_0022F080[0x4] __attribute__((section(".bss")));
-u8 gSoundBankLoadBss_0022F070[0x10] __attribute__((section(".bss")));
-u8 gSoundBankLoadBss_0022F060[0x10] __attribute__((section(".bss")));
-u8 gSoundBankLoadBss_0022F050[0x10] __attribute__((section(".bss")));
-s32 gSoundBankLoadBss_0022F040[0x4] __attribute__((section(".bss")));
+u8 gSoundBankLoadBss_0022F090[0x40000];
+s32 gSoundBankLoadBss_0022F080[0x4];
+u8 gSoundBankLoadBss_0022F070[0x10];
+u8 gSoundBankLoadBss_0022F060[0x10];
+u8 gSoundBankLoadBss_0022F050[0x10];
+s32 gSoundBankLoadBss_0022F040[0x4];

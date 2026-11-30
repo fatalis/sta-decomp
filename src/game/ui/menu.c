@@ -130,9 +130,9 @@ f32 fabsf(f32);
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
-s32 gMenuBss_004A0B30[0x8] __attribute__((section(".bss")));
-s8 gMenuBss_004A0B20[0x10] __attribute__((section(".bss")));
-f32 gMenuBss_004A0B10[0x4] __attribute__((section(".bss")));
+s32 gMenuBss_004A0B30[0x8];
+s8 gMenuBss_004A0B20[0x10];
+f32 gMenuBss_004A0B10[0x4];
 
 s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4];      /* also D_004A0AE8, D_004A0AEC */
@@ -799,10 +799,9 @@ f:
 }
 
 /* .bss */
-s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss")));
+s32 gMenuBss_00497B60[0x8];
 
 /* .data */
-#pragma explicit_zero_data on
 void Option_DrawFrame_0_0018E980(void);
-void (*gMenuData_001F2930[0x2c])(void *) __attribute__((section(".data"))) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-f32 gMenuData_001F29E0[4] __attribute__((section(".data"))) = { -2.89f, -2.89f, -2.89f, -2.89f };
+void (*gMenuData_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+f32 gMenuData_001F29E0[4] = { -2.89f, -2.89f, -2.89f, -2.89f };

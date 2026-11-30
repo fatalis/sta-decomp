@@ -17,7 +17,6 @@ extern s8 gTextureHashRodata_001FB90B[];
 extern s8 gTextureHashRodata_001FB910[];
 extern s8 gTextureHashRodata_001FB911[];
 extern s8 gTextureHashRodata_001FB912[];
-#pragma explicit_zero_data on
 const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern s32 gTextureHashSdata_00201CB4;
 extern Node gTextureHashBss_004800C0[];
@@ -209,4 +208,4 @@ void Tex_RegisterTtix_0_00178080(s32 **arg0) {
 }
 
 /* .bss */
-U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8] __attribute__((section(".bss")));
+U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8];

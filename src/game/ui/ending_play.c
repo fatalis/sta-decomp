@@ -133,4 +133,3 @@ done:
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

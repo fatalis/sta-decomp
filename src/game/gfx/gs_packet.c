@@ -72,6 +72,12 @@ s32 sceGsSyncV(s32);
 void sceGsSwapDBuff(s8 *, s32);
 
 /* GsPkt_ResetFrame_1_00153770 */
+/* .bss */
+Mtx gGameMainBss_002F1680;
+Mtx gGsPacketBss_002F1640;
+Mtx gGsPacketBss_002F1600;
+Mtx gMdlDrawWithOverlayBss_002F15C0;
+
 static inline void push_GsPkt_ResetFrame_1_00153770(u64 v, u64 r) {
     Q_GsPkt_ResetFrame_1_00153770 q;
     s32 p;
@@ -728,30 +734,30 @@ void Gfx_FlipBuffers_2_00155370(void) {
 }
 
 /* .bss */
-u64 gGsPacketBss_002F1580[0x8] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F1510[0xe] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F1500[0x2] __attribute__((section(".bss")));
-unsigned char gGsPacketBss_002F14F0[0x10] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F14E0[0x2] __attribute__((section(".bss")));
-u64 gGsPacketBss_002F1490[0xa] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F1420[0xe] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F1410[0x2] __attribute__((section(".bss")));
-unsigned char gGsPacketBss_002F1400[0x10] __attribute__((section(".bss")));
-volatile u64 gGsPacketBss_002F13F0[0x2] __attribute__((section(".bss")));
-unsigned char gGsPacketBss_002F13D0[0x20] __attribute__((section(".bss")));
-unsigned char gGsPacketBss_002F13A0[0x30 / sizeof(unsigned char)] __attribute__((section(".bss")));
-s8 gGsPacketBss_002F1390[0x10] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F1340[0x50] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F12D0[0x70] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F12C0[0x10] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F12B0[0x10] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F1250[0x60] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F11E0[0x70] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F11D0[0x10] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F11C0[0x10] __attribute__((section(".bss")));
-u8 gGsPacketBss_002F1170[0x50] __attribute__((section(".bss")));
-s8 gGsPacketBss_002F1160[0x10] __attribute__((section(".bss")));
-u64 gGsPacketBss_002F1150[0x10 / sizeof(u64)] __attribute__((section(".bss")));
-u64 gGsPacketBss_002F1140[0x10 / sizeof(u64)] __attribute__((section(".bss")));
-s32 gGsPacketBss_002F1130[0x4] __attribute__((section(".bss")));
-s32 gGsPacketBss_002F1120[0x4] __attribute__((section(".bss")));
+u64 gGsPacketBss_002F1580[0x8];
+volatile u64 gGsPacketBss_002F1510[0xe];
+volatile u64 gGsPacketBss_002F1500[0x2];
+unsigned char gGsPacketBss_002F14F0[0x10];
+volatile u64 gGsPacketBss_002F14E0[0x2];
+u64 gGsPacketBss_002F1490[0xa];
+volatile u64 gGsPacketBss_002F1420[0xe];
+volatile u64 gGsPacketBss_002F1410[0x2];
+unsigned char gGsPacketBss_002F1400[0x10];
+volatile u64 gGsPacketBss_002F13F0[0x2];
+unsigned char gGsPacketBss_002F13D0[0x20];
+unsigned char gGsPacketBss_002F13A0[0x30 / sizeof(unsigned char)];
+s8 gGsPacketBss_002F1390[0x10];
+u8 gGsPacketBss_002F1340[0x50];
+u8 gGsPacketBss_002F12D0[0x70];
+u8 gGsPacketBss_002F12C0[0x10];
+u8 gGsPacketBss_002F12B0[0x10];
+u8 gGsPacketBss_002F1250[0x60];
+u8 gGsPacketBss_002F11E0[0x70];
+u8 gGsPacketBss_002F11D0[0x10];
+u8 gGsPacketBss_002F11C0[0x10];
+u8 gGsPacketBss_002F1170[0x50];
+s8 gGsPacketBss_002F1160[0x10];
+u64 gGsPacketBss_002F1150[0x10 / sizeof(u64)];
+u64 gGsPacketBss_002F1140[0x10 / sizeof(u64)];
+s32 gGsPacketBss_002F1130[0x4];
+s32 gGsPacketBss_002F1120[0x4];

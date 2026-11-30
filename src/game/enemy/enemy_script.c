@@ -2367,4 +2367,3 @@ void EnemyCmd_ResetVectors_1_00145610(u8 *arg0)
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

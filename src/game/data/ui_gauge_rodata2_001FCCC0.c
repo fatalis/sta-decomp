@@ -2,7 +2,6 @@
 
 /* rodata_001FCD00: the game's data at 0x001FCD00..., one object per label. */
 /* used by: font_load, menu_draw, menu_proc, save_menu_slot, ui_gauge */
-#pragma explicit_zero_data on
 
 const char gStrSavedataD_001FCD00[0x10] = "SAVEDATA %d\000\000\000\000\000";
 const char gStrHp4d4d_001FCD10[0x10] = "HP %4d/%4d\000\000\000\000\000\000";

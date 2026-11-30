@@ -2,7 +2,6 @@
 
 /* data_001F3160: the game's data at 0x001F3160..., one object per label. */
 /* used by: pause_menu_open */
-#pragma explicit_zero_data on
 
 extern s32 gPauseMenuOpenData_001F3180[];
 

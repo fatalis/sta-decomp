@@ -229,5 +229,5 @@ void PointLight_Init_0_0015C8D0(void) {
 }
 
 /* .bss */
-U_gPointLightBss_0030C420 gPointLightBss_0030C420 __attribute__((section(".bss")));
-u8 gPointLightBss_0030C3E0[0x40] __attribute__((section(".bss")));
+U_gPointLightBss_0030C420 gPointLightBss_0030C420;
+u8 gPointLightBss_0030C3E0[0x40];

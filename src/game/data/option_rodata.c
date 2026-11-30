@@ -2,7 +2,6 @@
 
 /* rodata_001FCE08: the game's data at 0x001FCE08..., one object per label. */
 /* used by: option */
-#pragma explicit_zero_data on
 
 const char gStrSoundSetting_001FCE08[0xe] = "SOUND SETTING\000";
 const char gOptionRodata_001FCE18[0x18] __attribute__((aligned(8))) = "SCREEN SETTING\000\000\000\000\000\000\000\000\000\000";

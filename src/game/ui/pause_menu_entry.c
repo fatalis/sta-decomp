@@ -24,7 +24,6 @@ void Text_Draw_2_001875C0(const void *p, s32 n, Col c, f32 x, f32 y, f32 s);
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 /* .rodata */
-#pragma explicit_zero_data on
 
 extern s32 gPauseMenuEntryBss_004A32C8[];
 
@@ -101,7 +100,6 @@ void PauseMenu_Update_0_0019E400(Menu *m) {
 }
 
 /* PauseMenu_GetEntry_0_0019E780 */
-#pragma explicit_zero_data on
 s32 D_001F3140[0x8] = { (s32)"ITEM", (s32)"EQUIPMENT", (s32)"DATABOOK", (s32)"LOAD GAME", (s32)"OPTION" };
 s32 PauseMenu_GetEntry_0_0019E780(s32 i)
 {
@@ -134,4 +132,3 @@ void Pause_HandleEvent_0_0019E810(Obj *o)
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

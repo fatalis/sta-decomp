@@ -105,4 +105,4 @@ void Vram_Init_0_001781A0(s32 a0, s32 a1) {
 }
 
 /* .bss */
-Blk gVramBlocks_0047F0C0[0x100] __attribute__((section(".bss")));
+Blk gVramBlocks_0047F0C0[0x100];

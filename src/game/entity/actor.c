@@ -91,7 +91,8 @@ typedef struct {
 } P;
 typedef struct { f32 f; u8 pe[316]; } El_Actor_ResolveGround_0_0013A720;
 typedef struct { u8 pd[564]; El_Actor_ResolveGround_0_0013A720 e[4]; } Tb;
-extern QV gActorData_001F1C80;
+typedef union { s32 raw[0x14]; QV v; } U_gActorData_001F1C80;
+extern U_gActorData_001F1C80 gActorData_001F1C80;
 extern Mtx gMatrixFromData_001F2170;
 extern f32 D_00222A48[];
 extern Obj **gMapSbss_00201E80[2];
@@ -210,6 +211,9 @@ void Sfx_SetTransform_1_001677C0(s32, Mtx *);
 
 /* Actor_BuildLookMatrix_0_00136DB0 */
 
+/* .data */
+s16 gActorData_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+
 static inline void rot(Vec *o, Vec *a, Vec *v, f32 c, f32 s, f32 t) {
     o->x = v->x * (c + t * (a->x * a->x)) + v->y * (t * (a->y * a->x) - a->z * s) + v->z * (t * (a->z * a->x) + a->y * s);
     o->y = v->x * (t * (a->y * a->x) + a->z * s) + v->y * (c + t * (a->y * a->y)) + v->z * (t * (a->z * a->y) - a->x * s);
@@ -223,7 +227,7 @@ void Actor_BuildLookMatrix_0_00136DB0(s8 *a0, Vec *mat) {
     Vec t70;
     f32 d;
     f32 r;
-    up = gActorData_001F1C80;
+    up = gActorData_001F1C80.v;
     sceVu0SubVector(&m[2], &mat[3], (Player_GetBody_1_00145770()));
     sceVu0Normalize(&m[2], &m[2]);
     sceVu0Normalize(&e, &mat[2]);
@@ -1497,4 +1501,7 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
 }
 
 /* .bss */
-u8 gActorBss_002704D0[0x80] __attribute__((section(".bss")));
+u8 gActorBss_002704D0[0x80];
+
+/* .data */
+U_gActorData_001F1C80 gActorData_001F1C80 = { 0, 0x3f800000, 0, 0, (s32)gActorBss_002704D0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

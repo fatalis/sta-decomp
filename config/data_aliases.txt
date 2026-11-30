@@ -42,9 +42,9 @@ D_002F12D8 = gGsPacketBss_002F12D0 + 0x8;
 D_002F12E8 = gGsPacketBss_002F12D0 + 0x18;
 D_002F1328 = gGsPacketBss_002F12D0 + 0x58;
 D_002F13A8 = gGsPacketBss_002F13A0 + 0x8;
-D_002F15E8 = gMdlDrawWithOverlayBss_002F15E0 + 0x8;
+D_002F15E8 = gMdlDrawWithOverlayBss_002F15C0 + 0x28;
 D_002F16E8 = gSoundEmitterBss_002F16E0 + 0x8;
-D_002F1698 = gGameMainBss_002F1690 + 0x8;
+D_002F1698 = gGameMainBss_002F1680 + 0x18;
 D_002F1414 = gGsPacketBss_002F1410 + 0x4;
 D_002F1504 = gGsPacketBss_002F1500 + 0x4;
 /* gs_packet_bss_002F1990 */
@@ -758,8 +758,9 @@ gSoundBankLoadBss_00222B5C = gSoundBankLoadBss_00222B50 + 0xC;
 gGameMainBss_002F1944 = gGameMainBss_002F1940 + 0x4;
 gGameMainBss_002F1948 = gGameMainBss_002F1940 + 0x8;
 gGameMainBss_002F194C = gGameMainBss_002F1940 + 0xC;
-/* gGameMainBss_002F1690 */
-gGameMainBss_002F1694 = gGameMainBss_002F1690 + 0x4;
+/* gGameMainBss_002F1680 */
+gGameMainBss_002F1690 = gGameMainBss_002F1680 + 0x10;
+gGameMainBss_002F1694 = gGameMainBss_002F1680 + 0x14;
 /* gGsPacketBss_002F1990 */
 gGsPacketBss_002F1994 = gGsPacketBss_002F1990 + 0x4;
 gGsPacketBss_002F1998 = gGsPacketBss_002F1990 + 0x8;
@@ -874,3 +875,20 @@ gMovieBss_004BDF34 = D_004BDEE0 + 0x54;
 gMovieBss_004BDF38 = D_004BDEE0 + 0x58;
 /* gMovieBss_004BDFE0 */
 gMovieBss_004BDFE8 = gMovieBss_004BDFE0 + 0x8;
+/* gPlayerData_001F2080 */
+gPlayerData_001F2084 = gPlayerData_001F2080 + 0x4;
+gPlayerData_001F208C = gPlayerData_001F2080 + 0xC;
+gPlayerData_001F2090 = gPlayerData_001F2080 + 0x10;
+gPlayerData_001F2094 = gPlayerData_001F2080 + 0x14;
+gPlayerData_001F209C = gPlayerData_001F2080 + 0x1C;
+/* gPlayerData_001F20C0 */
+gPlayerData_001F20C4 = gPlayerData_001F20C0 + 0x4;
+gPlayerData_001F20C8 = gPlayerData_001F20C0 + 0x8;
+gPlayerData_001F20D0 = gPlayerData_001F20C0 + 0x10;
+gPlayerData_001F20D4 = gPlayerData_001F20C0 + 0x14;
+gPlayerData_001F20D8 = gPlayerData_001F20C0 + 0x18;
+/* gMatrixFromData_001F2100 */
+gMatrixFromData_001F210C = gMatrixFromData_001F2100 + 0xC;
+/* gMatrixFromData_001F2150 */
+gMatrixFromData_001F2154 = gMatrixFromData_001F2150 + 0x4;
+gMatrixFromData_001F2158 = gMatrixFromData_001F2150 + 0x8;

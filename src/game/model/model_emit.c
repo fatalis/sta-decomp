@@ -513,5 +513,5 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
 }
 
 /* .bss */
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];

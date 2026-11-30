@@ -1917,5 +1917,4 @@ void FxProc_InitAtOrigin_0_0014DA30(Obj_FxProc_NopA_2_0014DA00 *o)
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const f32 gFxProcRodata_001FB738[0x2] = { 100000.0f, 0.0f };

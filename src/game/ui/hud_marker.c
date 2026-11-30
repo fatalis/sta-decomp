@@ -89,4 +89,4 @@ void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1) {
 }
 
 /* .bss */
-u8 gHudMarkerBss_004B4BE0[0x60] __attribute__((section(".bss")));
+u8 gHudMarkerBss_004B4BE0[0x60];

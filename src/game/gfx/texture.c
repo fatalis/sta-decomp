@@ -724,7 +724,7 @@ s16 Tex_Release_1_00177570(E30 *p) {
 }
 
 /* .bss */
-E gTextureBss_0043F080[0x40000 / sizeof(E)] __attribute__((section(".bss")));
-B_Tex_UploadQueued_1_00176350 gTextureBss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued_1_00176350)] __attribute__((section(".bss")));
-u8 gTextureBss_00438A30[0x40] __attribute__((section(".bss")));
-U_TexInfo gTextureBss_00438A10 __attribute__((section(".bss")));
+E gTextureBss_0043F080[0x40000 / sizeof(E)];
+B_Tex_UploadQueued_1_00176350 gTextureBss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued_1_00176350)];
+u8 gTextureBss_00438A30[0x40];
+U_TexInfo gTextureBss_00438A10;

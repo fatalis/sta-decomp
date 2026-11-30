@@ -3,7 +3,6 @@
 /* rodata_001FD3F8: the game's data at 0x001FD3F8..., one object per label. */
 /* used by: databook, databook_char_list, databook_char_update_wrap,
    databook_item_draw, databook_item_reset, hud_draw */
-#pragma explicit_zero_data on
 
 const s16 gHudDrawRodata_001FD3F8[0x5] = { 2, 3, 6, 5, 4 };
 const u16 gHudDrawRodata_001FD402[0x1] __attribute__((aligned(2))) = { 1 };

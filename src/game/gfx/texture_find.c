@@ -17,7 +17,6 @@ s32 Tex_FindAnim_0_0016FF80(S *arg0) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const s8 gTextureFindRodata_001FB8F8[8] = "TXFN";
 const s8 gTextureFindRodata_001FB900[8] = "TANI";
 const s8 gTextureFindRodata_001FB908[0x1] = { 0x54 };

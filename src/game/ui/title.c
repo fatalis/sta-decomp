@@ -97,8 +97,8 @@ s64 Strm_GetParam_0_001303C0(s32);
 /* Title_LoadGame_0_001A35B0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-s16 gTitleBss_004A43A0[0x8] __attribute__((section(".bss")));
-s32 gTitleBss_004A4390[0x4] __attribute__((section(".bss")));
+s16 gTitleBss_004A43A0[0x8];
+s32 gTitleBss_004A4390[0x4];
 
 extern s32 D_004A4374[];
 static inline void go(void) {
@@ -650,13 +650,12 @@ void Title_StartNewGame_0_001A4930(Obj_Title_CheckSaveData_1_001A4570 *o)
 }
 
 /* .data */
-#pragma explicit_zero_data on
-Vec gTitleData_001F3310 __attribute__((section(".data"))) = { 0.0f, 0.0f, 639.0f, 447.0f };
-u8 gTitleData_001F3320[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gTitleData_001F3360 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
-char gStrNewGame_001F3380[0x10] __attribute__((section(".data"))) = "NEW GAME";
-char gStrLoadGame_001F3390[0x10] __attribute__((section(".data"))) = "LOAD GAME";
+Vec gTitleData_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
+u8 gTitleData_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gTitleData_001F3360 = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
+char gStrNewGame_001F3380[0x10] = "NEW GAME";
+char gStrLoadGame_001F3390[0x10] = "LOAD GAME";
 
 /* .bss */
-f32 gTitleBss_004A4370[0x8] __attribute__((section(".bss")));
-s32 gTitleBss_004A4360[0x4] __attribute__((section(".bss")));
+f32 gTitleBss_004A4370[0x8];
+s32 gTitleBss_004A4360[0x4];
