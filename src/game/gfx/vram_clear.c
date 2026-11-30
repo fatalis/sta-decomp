@@ -1,8 +1,8 @@
 #include "common.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
 typedef struct { u8 d[0x60]; } LI;
-void FlushCache(s32);
-void sceGsSyncPath(s32, s32);
-void memset(void *, s32, s32);
 void sceGsExecLoadImage(LI *, void *);
 void sceGsSetDefLoadImage(LI *, s16, s16, s16, s16, s16, s16, s16);
 void Vram_Clear_1_00178910(s32 y, s32 end) {

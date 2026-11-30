@@ -2,15 +2,11 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/math.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q);
 void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]);
 void Quat_ToMatrixB_2_0015E580(f32 *m, Vec *q);
-void sceVu0CopyVector(void *, void *);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-f32 sqrtf(f32);
-void sceVu0Normalize(f32 *, f32 *);
-f32 cosf(f32);
-f32 sinf(f32);
 
 /* Quat_ToMatrix_2_0015E180 */
 

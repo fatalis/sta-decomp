@@ -1,5 +1,6 @@
 #include "game/texture.h"
 #include "game/gfx_types.h"
+#include "game/data.h"
 
 typedef struct {
     s32 x0;
@@ -11,7 +12,6 @@ typedef struct {
 extern TextureLists gTextureBss_004830C0;
 extern VramBlk gVramBlocks_0047F0C0[];
 extern ResidentTexture gTextureHashBss_004800C0[];
-extern s32 gTexResidentSbss_00202018;
 u16 Vram_AllocForTex_0_00176BF0(ResidentTexture *, u16);
 
 ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {

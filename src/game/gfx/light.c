@@ -2,6 +2,8 @@
 #include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u8 d[0x40]; } E;
 typedef struct { u8 b0:1; } B_Light_UpdateModel_0_0015B360;
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; B_Light_UpdateModel_0_0015B360 fl; u8 pad[7]; } Ent_Light_UpdateModel_0_0015B360;
@@ -51,9 +53,6 @@ void sceVu0ApplyMatrix(Vec *, Vec *, Vec *);
 void sceVu0Normalize(Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0ScaleVector(Vec*, void *, f32);
-f32 powf(f32, f32);
-f32 sqrtf(float);
-void* memset(void*, s32, u32);
 
 /* Light_OffsetAll_0_0015B110 */
 void Light_OffsetAll_0_0015B110(s32 arg0) {

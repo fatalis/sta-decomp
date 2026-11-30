@@ -2,19 +2,17 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/gfx_types.h"
+#include "sdk/libvu0.h"
 typedef struct { s32 h; f32 x4; f32 x8; char p[0x34]; } E_GlowFx_Stop_0_001E0D30;
 typedef struct { s32 h; s32 pad[3]; f32 a[4]; f32 b[4]; f32 x; f32 y; s32 pad2[2]; } E_GlowFx_SetParams_0_001E0F30;
 /* a view of GlowFxSlot, not merged */
 typedef struct { s32 h; s32 x4, x8, xC; char p[0x20]; f32 x30, x34; char q[8]; } E_GlowFx_Start_0_001E1050;
 typedef union { E_GlowFx_Stop_0_001E0D30 a; E_GlowFx_Start_0_001E1050 b; } U_gGlowFxSlots_004BAC50;
 extern U_gGlowFxSlots_004BAC50 gGlowFxSlots_004BAC50[16];
-extern u8 gGlowFxSbss_002023AC;
 extern Vec gMatrixFromData_001F2160;
 s32 GlowFx_Stop_0_001E0D30(s32 i, s32 unused, f32 t);
 s32 GlowFx_SetParams_0_001E0F30(s32 i, s32 p, s32 q, f32 x, f32 y);
-s32 GlowFx_Start_0_001E1050(void);
 void Glow_SetParams_0_0015D800(s32, void *, void *, f32, f32);
-void sceVu0CopyVector(void *, s32);
 s32 Glow_Add_0_0015DBF0(s32, Vec *, Vec *, f32, f32);
 
 /* GlowFx_Update_0_001E0C10 */
@@ -129,8 +127,8 @@ s32 GlowFx_SetParams_0_001E0F30(s32 i, s32 p, s32 q, f32 x, f32 y)
         return 0;
     off = i << 6;
     e = (E_GlowFx_SetParams_0_001E0F30 *)((u8 *)((GlowFxSlot *)gGlowFxSlots_004BAC50) + off);
-    sceVu0CopyVector(e->a, p);
-    sceVu0CopyVector(e->b, q);
+    sceVu0CopyVector(e->a, (void *)p);
+    sceVu0CopyVector(e->b, (void *)q);
     *(f32 *)((u8 *)&((GlowFxSlot *)gGlowFxSlots_004BAC50)[0].x30 + off) = x;
     *(f32 *)((u8 *)&((GlowFxSlot *)gGlowFxSlots_004BAC50)[0].x34 + off) = y;
     Glow_SetParams_0_0015D800(e->h, (void *)p, (void *)q, x, y);
@@ -162,8 +160,8 @@ static inline void setup(s32 i) {
     if (i < 0 || i >= 16) ok = 0; else if (gGlowFxSlots_004BAC50[i].b.h == -1) ok = 0; else ok = 1;
     if (ok) {
         f = (E_GlowFx_Start_0_001E1050 *)((s32)(E_GlowFx_Start_0_001E1050 *)gGlowFxSlots_004BAC50 + (i << 6));
-        sceVu0CopyVector(f->p, (s32)&gMatrixFromData_001F2160);
-        sceVu0CopyVector(f->p + 0x10, (s32)&gZeroVec_003139A0);
+        sceVu0CopyVector(f->p, (void *)((s32)&gMatrixFromData_001F2160));
+        sceVu0CopyVector(f->p + 0x10, (void *)((s32)&gZeroVec_003139A0));
         gGlowFxSlots_004BAC50[i].b.x30 = 0.0f;
         gGlowFxSlots_004BAC50[i].b.x34 = 0.0f;
         Glow_SetParams_0_0015D800(f->h, &gMatrixFromData_001F2160, &gZeroVec_003139A0, 0.0f, 0.0f);

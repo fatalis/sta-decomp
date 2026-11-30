@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/data.h"
 typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
@@ -37,23 +38,11 @@ extern s32 gDatabookData_001F2E60[];
 extern const s8 gDatabookRodata_001FD268[];
 extern Tbl *gDatabookSbss_0020215C;
 extern u32 gSoundSbss_002022B8;
-extern s32 *gDatabookSbss_00202164;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
-extern s16 *gDatabookSbss_00202174;
-extern s8 * volatile gDatabookSbss_00202158;
 extern u8 gEquipDrawBss_00496B60[];
-extern f32 gDatabookSdata_00201D30;
-extern s32 gDatabookSbss_00202154;
 extern Pack1952B0 **gDatabookSbss_00202180;
-extern s8 *gDatabookSdata_00201D28;
-extern s8 *gDatabookSdata_00201D2C;
-extern u8 gDatabookSdata_00201D20[4];
 extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
-extern s32 *gDatabookSbss_00202160;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
-extern s32 *gDatabookSbss_00202170;
-extern s32 *gDatabookSbss_00202178;
-extern f32 *gDatabookSdata_00201D24;
 void Databook_Draw_0_001952B0(Obj1952B0 *o);
 void Databook_UpdateWrap_0_00195410(s32 arg0);
 s32 Databook_GetTab_0_00195420(s32 i);

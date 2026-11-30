@@ -1,13 +1,8 @@
 #include "common.h"
 #include "game/ee.h"
+#include "sdk/string.h"
+#include "sdk/libmc.h"
 extern s32 gMcStepReadBss_004B63B4[];
-s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
-void *memcpy(void *, void *, s32);
-void memset(void *, s32, s32);
-s32 sceMcOpen(s32, s32, s32, s32);
-s32 sceMcRead(s32, void *, s32);
-s32 sceMcClose(s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 s32 Mc_StepRead_4_001D5F88(void) {
     s32 step = gMcState_004B63B8.step;

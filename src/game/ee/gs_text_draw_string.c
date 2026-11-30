@@ -6,13 +6,7 @@ typedef struct { u8 pad[8]; u16 height; } Font;
 extern GsTextState *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;
 
-s32 GsText_Begin_1_001E23C8(void);
-void GsText_End_1_001E2430(void);
-void GsText_SetPos_1_001E2B18(void *);
-s32 GsText_Measure_2_001E2B88(u16 *, f32 *, f32 *, s32);
 void GsText_SetColorQ_0_001E2D38(s32 *);
-u16 *GsText_ParseEscape_1_001E2D70(u16 *, s32 *);
-void *GsText_FindGlyph_1_001E3058(s32);
 
 #define AUTO_FLUSH (1ULL << 48)
 

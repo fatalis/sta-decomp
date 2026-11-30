@@ -3,6 +3,8 @@
 #include "game/model.h"
 #include "game/data.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 typedef struct { s8 d[0x140]; } FrameStep;
 typedef struct { u8 pad[6]; u16 n; u8 p8[0x38]; u8 d[1]; } Hd;
@@ -24,8 +26,6 @@ void Mdl_BlendMotion_0_00171980(MdlInst *obj, u16 a1, s32 start, s32 count, f32 
 void Mdl_AnimateCur_0_00171AF0(MdlInst *a, u16 b, s32 c, s32 d, f32 f);
 void Mdl_AnimateSel_0_00171B30(MdlInst *obj, u16 a1, s32 sel, f32 f);
 void Mdl_AnimateWrap_0_00171B70(MdlInst *h, u16 a, f32 f);
-void sceVu0CopyMatrix(s8 *, s8 *);
-void memcpy(void *, void *, s32);
 void Mtx_Lerp_2_0015EB20(FrameStep *, FrameStep *, FrameStep *, f32);
 
 /* Mdl_GetFrameData_0_001715B0 */

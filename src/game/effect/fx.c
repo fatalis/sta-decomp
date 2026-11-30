@@ -4,6 +4,7 @@
 #include "game/effect.h"
 #include "game/fx.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
 typedef struct {
     s32 x0;
     s32 id;
@@ -19,20 +20,12 @@ typedef union { struct { u32 n[4]; Entry e[2][64]; } a; Raw r[2][64]; } Tbl;
 extern s32 gSfxSystemSbss_00201FC0;
 extern Tbl gVibrationBss_003174F0;
 extern Entry *gFxSbss_00201F94;
-extern s32 gFxSbss_00201F98;
-extern s32 gFxSbss_00201F9C;
-extern void *gFxSbss_00201FA0;
 s32 Fx_GetParentIdx_0_00163C40(void *arg0);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *o, Mtx *out);
 void Fx_GetWorldPos_1_00163D90(FxParticle *o, Vec *out);
 s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2);
 void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-void sceVu0CopyVector(Vec *, Vec *);
 void Mtx_AxisAngle_2_0015EBB0(f32, Mtx *, Vec *);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 Fx_HashKey_1_00164A60(u32, u8 *, s32);
 Qword* GsPkt_Alloc_3_00154A80(s32);
 void Lightning_BuildStrip_0_00164440(Entry *, u8 *, u8 *, u8 *, s32);

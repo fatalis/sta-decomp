@@ -12,6 +12,9 @@
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ui.h"
+#include "game/data.h"
+#include "game/item.h"
+#include "sdk/math.h"
 typedef struct { s16 id; s16 pad; s32 off; } Ent_MapObj_FindById_0_00179DB0;
 typedef struct { u8 pad[6]; s16 n; u8 pad8[8]; Ent_MapObj_FindById_0_00179DB0 e[1]; } Tbl;
 typedef struct { s32 id; u8 pad[0x160]; Tbl *x164; } Mdl;
@@ -69,13 +72,10 @@ typedef struct {
     u8 x1D8;
 } Chr;
 extern Mdl **gMapSbss_00201E88[2];
-extern u16 gMapCommandBss_00317238[];
 extern u8 gDoorSbss_00202030;
 extern s32 **gPlayerSbss_002022BC;
 extern s32 gMapSbss_00201E80;
 extern s32 gGameMainSbss_00201E94;
-extern u8 gMapCommandSbss_00202034;
-extern s32 gMapCommandSbss_00202038;
 extern Mtx gMatrixFromData_001F2170;
 u8* MapObj_FindById_0_00179DB0(s32 id, s32 key);
 s32 Event_FindEnemyByMotion_0_00179E50(s32 arg0, s32 arg1);
@@ -187,13 +187,11 @@ s8* ActorList_Next_2_001A5460(s32 *);
 void ActorList_SetCount_1_001A5440(s8 *);
 u32 Enemy_Get5B1b1_1_0013EA70(s8 *);
 u8 EnemyScr_Event2014_1_00141610(s8 *);
-f32 sqrtf(f32);
 void Enemy_GetParamAngles_0_0013DD50(char *, f32 *, f32 *);
 void Player_CopyVec_0_00145780(Vec *);
 void Enemy_CopyPosition_2_00140470(void *, void *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 cosf(f32);
 void Player_GetForwardVector_2_001456B0(Vec *);
 void Enemy_GetForwardVector_2_001403D0(char *, Vec *);
 void ScreenFx_SetFadeTarget_0_00159400(f32, Vec *);
@@ -246,14 +244,10 @@ f32 MapObj_GetAnimFrameB_1_001B7610(s32 a, s32 b, s32 c);
 s32 Save_TestItemBit_1_001A9B40(s16);
 s32 ItemObj_OffsetAll_0_001AC0F0(s32, u16, Vec *);
 s32 ItemMdl_SetTransform_0_001ABF70(s32, u16, Vec *);
-void Item_ClearNewFlag_0_001A9510(s16);
 void Snd_PlaySe_3_00131600(s32, s32);
-void MapObj_GetSfxMatrix_0_001B1050(s32, s32, Mtx *);
-void MapObj_SetSfxMatrix_0_001B0EB0(s32, s32, Mtx *);
 void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
-void MapObj_SetSfxFlag_0_001B11F0(s32, s32, s32);
 void Sfx_SetParam17C_1_00167290(s32, f32, Chr *, s32);
 f32 Sfx_GetParam17C_1_00167280(s32);
 void Sfx_SetParam180_1_00167270(f32, s32, Chr *, s32);

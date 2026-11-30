@@ -1,6 +1,7 @@
 #include "actor.h"
 #include "game/fx.h"
 #include "common.h"
+#include "game/gfx.h"
 typedef struct {
     u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
     u8 e0:5; u8 e5:1; u8 e6:1; u8 e7:1;
@@ -25,7 +26,6 @@ extern void GsPkt_Flush_1_001544C0(void);
 extern void GsPkt_BeginAD_3_001545D0(void);
 extern void GsPkt_CloseChain_1_001549D0(void);
 extern void Tex_Bind_1_00176B10(s8 *);
-extern void Gfx_ResetBlendState_0_00145790(void);
 extern R *Map_GetDefaultLight_0_001B72F0(void);
 extern f32 Vec_Distance_3_00146940(void *, Vec *);
 static inline f32 u2f(u32 x) { return x; }

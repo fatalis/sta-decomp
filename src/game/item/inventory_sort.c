@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/item.h"
+#include "game/ui.h"
 
 typedef struct { u8 pad[6]; u8 x6; u8 x7; u8 pad8[2]; u16 xA; u8 padC[0x30]; u8 x3C; u8 x3D; u8 pad3E[0x52]; } ItemDefinition;
 typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; u8 x4; u8 x5; } InventoryRecord;
@@ -7,13 +9,11 @@ ItemDefinition *Item_GetTable_1_001AFC90(void);
 InventoryRecord *Inventory_GetSlot_1_001A97D0(s16);
 InventoryRecord *Inventory_GetEntry_1_001CC3F0(s16);
 void Save_SetItemBit_1_001A9B90(s16);
-void Inventory_RemoveOne_1_001CBA60(s16);
 void Player_RecalcStats_1_001CEDC0(s32);
 PlayerVitals *PlayerData_Get_2_001C9BA0(void);
 void Equip_SelectBest_0_0019A0D0(s32);
 extern u16 gShopBss_004A3310[];
 extern s16 D_004A3312[];
-extern s32 gShopBss_004A3318[];
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;

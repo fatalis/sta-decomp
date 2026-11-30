@@ -5,8 +5,6 @@ typedef struct { u8 pad[0x28]; F *x28; } A;
 typedef struct { u8 pad[0x10]; s16 x10; s16 p12; s16 x14; } Gl;
 extern A *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;
-u16 *GsText_ParseEscape_1_001E2D70(u16 *, s32 *);
-Gl *GsText_FindGlyph_1_001E3058(s32);
 
 s32 GsText_Measure_2_001E2B88(u16 *s, f32 *w, f32 *h, s32 single) {
     f32 x;

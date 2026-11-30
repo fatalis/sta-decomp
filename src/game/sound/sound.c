@@ -5,14 +5,13 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/sound_types.h"
+#include "sdk/libvu0.h"
 typedef struct { s8 on; u8 p1[0xF]; f32 v[4]; s32 x20; u8 p24[0x10]; s32 x34; u8 p38[0x48]; } Snd;
 extern SndCh gSoundBankLoadBss_0022CBC0[];
 extern u8 gSoundSbss_00201ED4[4];
 extern s8 D_0022EC17[];
 extern u32 gSoundSbss_002022B8;
 extern s32 *gPlayerSbss_002022BC;
-extern Flags8 D_0022EC41[];
-extern Flags8 D_0022EC42[];
 extern s32 D_0022F054[];
 extern s8 D_0022EC15[];
 extern s8 D_0022EBDA[];
@@ -26,7 +25,6 @@ void Snd_Shutdown_1_0012C380(void);
 u8 Snd_GetStreamFlag_0_0012C400(u32 i);
 void Snd_SetStreamParamF064_0_0012C7A0(s32 arg0);
 void Snd_SetStreamParamF054_0_0012C7B0(s32 arg0);
-void sceVu0AddVector(f32 *, f32 *, f32 *);
 void SndBank_UploadIndexed_0_0012E810(s32, s32);
 void Snd_LoadBank_1_0012E3C0(void *);
 void SndEmit_SpawnFromMap_0_0012F9D0(s32);

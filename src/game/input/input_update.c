@@ -1,12 +1,9 @@
 #include "game/input_port.h"
+#include "game/ee.h"
+#include "sdk/string.h"
 
-void *memset(void *, s32, u32);
 /* Call the out-of-line abs implementation used by the retail code. */
 s32 func_00120570(s32);
-s32 Pad_GetButtons_1_001D7AF0(s32, s32);
-s32 Pad_GetConnected_1_001D7E90(s32, s32);
-s32 Pad_RequestAnalog_3_001D7DE8(s32, s32, s32);
-s32 Pad_IsAnalog_1_001D7E38(s32, s32);
 
 static inline void clearInput(InputPort *state) {
     if (state) {

@@ -4,12 +4,9 @@
 #include "common.h"
 #include "game/ee.h"
 #include "game/ee_types.h"
+#include "game/data.h"
+#include "sdk/string.h"
 extern CreditsState gCreditsLoadBss_004BC2F0;
-extern volatile f32 gCreditsLoadSdata_00201B88;
-extern volatile f32 gCreditsLoadSdata_00201B8C;
-void *memset(void *, s32, u32);
-void Credits_Setup_0_001E3DD8(void);
-s32 Credits_Run_1_001E3EC0(void);
 
 s32 Credits_Load_1_001E3B48(u8 *data, s32 size) {
     CreditsState *g;

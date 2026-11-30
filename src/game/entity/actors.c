@@ -1,12 +1,13 @@
 #include "actor.h"
 #include "game/enemy.h"
 #include "game/core.h"
+#include "game/data.h"
+#include "sdk/libvu0.h"
 s32 Game_GetBusy_0_0012C020(void);
 Actor *ActorList_Next_2_001A5460(s32 *);
 void ActorList_SetCount_1_001A5440(Actor *);
 void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
 s32 Enemy_Get5B1b2_1_0013EA40(Actor *);
-void EnemyScr_Event2018_1_001411F0(Actor *);
 void Enemy_SetGlobalFlagF1C_0_0013D680(s32);
 s32 Enemy_GetGlobalFlagF1C_0_0013D690(void);
 void Enemy_SetAiDisabled_0_0013D6A0(s32);
@@ -14,18 +15,10 @@ s32 Enemy_Ptr700_1_0013FF90(Actor *);
 void Camera_SetPosition_0_001C8EA0(s32, f32);
 u64 Player_IsActionLocked_0_001C9AE0(void);
 s32 Ent_IsNull0_1_0013EE30(Actor *);
-void Enemy_UpdateTimers_0_0013D8A0(Actor *, f32);
-void Enemy_UpdateFade_0_0013D760(Actor *, f32);
-void Enemy_UpdateLerp_0_0013DA90(Actor *, f32);
-void Enemy_Set5B4b2_1_0013E640(Actor *, s32);
-s32 Enemy_CheckReachable_0_0013F8E0(Actor *);
-void Enemy_Set5B6b5_1_0013F8C0(Actor *, s32);
 u8 Enemy_Get5B6b5_1_0013F8B0(Actor *);
 void Actor_UpdateTransform_0_0013B4F0(Actor *, f32, s32);
 void Actor_UpdateCollision_0_0013B220(Actor *, f32, s32);
 void Mdl_ResetBones_0_00171610(s32);
-void sceVu0CopyVector(s32, s8 *);
-extern u8 gActorsSbss_00201F14;
 
 void Actors_UpdateAll_1_0013BBC0(f32 dt) {
     s32 it1;
@@ -148,8 +141,8 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
                 } else {
                     s8 *s = o->unk518 + 0x180;
                     if (!Ent_IsNull0_1_0013EE30(o)) {
-                        sceVu0CopyVector(*(s32 *)(s + 0x18), s + 0x40);
-                        sceVu0CopyVector(*(s32 *)(s + 0x18) + 0x40, s + 0x50);
+                        sceVu0CopyVector((void *)(*(s32 *)(s + 0x18)), s + 0x40);
+                        sceVu0CopyVector((void *)(*(s32 *)(s + 0x18) + 0x40), s + 0x50);
                     }
                 }
                 o = ActorList_Next_2_001A5460(&it6);

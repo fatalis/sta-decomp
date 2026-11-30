@@ -2,6 +2,9 @@
 #include "actor.h"
 #include "game/input.h"
 #include "game/math.h"
+#include "game/ee.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct {
     f32 f0;
     f32 f4;
@@ -15,10 +18,7 @@ typedef struct {
 } Ent;
 extern s32 gVibrationBss_003172E0[];
 extern Flags8 gVibrationBss_003174E0[];
-f32 powf(f32, f32);
 void Pad_SetRumble_3_001D7D08(s32, s32, u32);
-void Pad_SetRumbleLarge_2_001D7D58(s32, s32, u16);
-void memset(s32 *, s32, s32);
 
 /* Vibe_StartA_0_0015FD90 */
 void Vibe_StartA_0_0015FD90(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {

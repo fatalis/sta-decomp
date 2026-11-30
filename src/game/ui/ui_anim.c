@@ -6,6 +6,9 @@
 #include "game/ui.h"
 #include "game/sound.h"
 #include "game/ui_types.h"
+#include "game/input.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[0xC]; } Item_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u32 n; Item_Ui_DrawItemIconEx_0_0017EDC0 *items; } List_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u8 pad[0x10]; List_Ui_DrawItemIconEx_0_0017EDC0 *list; } Res_Ui_DrawItemIconEx_0_0017EDC0;
@@ -46,8 +49,7 @@ typedef struct {
 typedef struct { s32 x0; s32 x4; s8 *x8; } P;
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } R;
 typedef struct { u8 pad0[0x9C]; R *x9C; u8 padA0[0x24]; R *xC4; } G;
-extern s32 gUiAnimSbss_00202048;
-extern s32 gUiAnimSbss_00202040;
+extern f32 gUiGaugeBss_004869D0[];
 extern s32 gUiAnimBss_00486980[];
 extern f32 gUiAnimBss_00486984[];
 extern f32 gUiAnimBss_00486988[];
@@ -55,22 +57,11 @@ extern Qword gUiAnimData_001F25E0[];
 extern Qword gUiAnimData_001F25D0[];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gUiAnimData_001F25B0;
 extern U_gUiAnimData_001F25B0 gUiAnimData_001F25B0;
-extern f32 gUiAnimSbss_0020205C;
-extern f32 gUiAnimSbss_00202058;
-extern s32 gUiAnimSbss_0020203C;
-extern s32 gUiAnimSbss_0020204C;
-extern s32 gUiAnimSbss_00202044;
-extern s32 gUiAnimSdata_00201CC8;
-extern s32 gUiAnimSdata_00201CCC;
-extern f32 gUiAnimSbss_00202054;
-extern f32 gUiAnimSbss_00202050;
 typedef union { UiAnim a; E_UiAnim_SetTarget_1_0017F470 b; E_UiAnim_SetColor_0_0017F890 c; } U_gUiGaugeBss_00486990;
 extern U_gUiGaugeBss_00486990 gUiGaugeBss_00486990[];
 extern P2 *gUiGaugeBss_0048699C[];
-extern s32 gUiGaugeBss_004869A0[];
 extern s32 gUiGaugeBss_004869B4[];
 extern f32 D_004869B8[];
-extern f32 gUiGaugeBss_004869D0[];
 extern f32 D_004869D4[];
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d);
@@ -86,17 +77,12 @@ void UiAnim_Step_0_00180810(s32 i);
 void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p);
 void *MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
-f32 sinf(f32);
 void Ui_DrawList_1_001829B0(void *, s32, void *, s32);
-f32 fabsf(f32);
 void Tex_UploadQueuedWrap_0_00176A40(void);
 s32 Option_GetSeVolume_1_001A9480(void);
-void DisableIntc(s32);
 s32* Pool_Alloc_3_001288C0(s8 *, u32);
 void Movie_SetParams_0_001ED5D0(s32, s32, s32, s32);
 void Movie_Start_2_001ED0C0(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
-void Pad_AnyButtonPressed_1_00180F10(void);
-void EnableIntc(s32);
 void Pool_Free_2_00128580(s8 *, s32 *);
 void GsPkt_SetReg_3_001543E0(s32, s64);
 void SaveSys_GetSlotCount_0_001E5E80(St *);

@@ -8,6 +8,11 @@
 #include "game/data.h"
 #include "game/mdl.h"
 #include "game/map_object_records.h"
+#include "game/enemy.h"
+#include "game/entity.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef union { u128 q; Vec v; } QV;
 typedef union { u64 d; struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } b; } F;
 /* a view of MdlInst, not merged */
@@ -102,7 +107,6 @@ extern s16 gActorData_001F1C10[];
 void Actor_BuildLookMatrix_0_00136DB0(s8 *a0, Vec *mat);
 void Actor_UpdateBones_0_001370A0(A *a);
 void Actor_SpawnEffect_0_001374E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
-void Actor_OffsetColliders_1_00137730(Actor *a, Vec *m);
 s32 Actor_PushApart_0_00138460(Actor *a, Actor *b, Vec *out);
 u8 Actor_CollideSegment_0_00138920(Actor *a, u8 i, s32 m2, s32 m1, Vec *out, u8 n);
 s32 Combat_TraceWeaponHit_0_00138CA0(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHit_0_00138CA0 *a3);
@@ -112,23 +116,12 @@ void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_Up
 void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 *tbl, s32 t1);
 void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1);
 void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0);
-void Actor_ProcessHitEvents_0_00139F30(Actor *a);
 void Actor_ResolveActorCollisionB_1_0013A190(s8 *arg0);
 void Actor_ResolveActorCollision_0_0013A2C0(s8 *arg0);
 void Actor_ResolveWallCollision_0_0013A450(Actor *a);
 void Actor_ResolveGround_0_0013A720(Actor *a);
-f32 sceVu0InnerProduct(void *, void *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(void *, void *, void *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyVector(void *, void *);
 Vec* Player_GetBody_1_00145770(void);
 f32 Enemy_Get5CC_1_0013E440(s8 *);
-f32 sqrtf(float);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0MulMatrix(MdlBone *, void *, Mtx *);
 Vec* Enemy_Ptr6E0_1_0013FFB0(Actor *);
 Vec* Enemy_Ptr6F0_1_0013FFA0(Actor *);
 Res_Actor_UpdateBones_0_001370A0* Enemy_GetPartValue_1_0013DCA0(Actor *, u8);
@@ -138,7 +131,6 @@ s32 Ent_IsNull0_1_0013EE30(void *);
 u8 Enemy_Get81_1_0013FC00(Actor *);
 s32 Enemy_GetCollider_0_0013FB90(Actor *, u8, Vec **, Vec **);
 Vec* Enemy_GetPositionPtr_2_00140460(void *);
-void memset(void *, s32, s32);
 void Enemy_RaycastMapA_0_0013D250(s32, Big *, Vec *, u8, u8);
 s32 Enemy_IsAiDisabled_0_0013D6B0(void);
 s32 Enemy_IsDead_1_0013EEE0(Actor *);
@@ -177,13 +169,11 @@ s8 Enemy_Get609_1_0013E260(s8 *);
 s8 Enemy_Get60A_1_0013E270(s8 *);
 void Mtx_Compose_2_00173FD0(Vec *, Vec *, Vec *, Vec *);
 Vec* Player_GetPosition_1_00145730(void);
-void memcpy(void *, void *, s32);
 s8* Attack_SpawnSfx_0_001D1F20(s32, s8 *, s32, f32, u8, E *, s32, s32);
 void Sfx_SetOwner_1_00167600(void *, void *);
 void Attack_PlaySe_0_001D1E80(s32, u8, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
 void Enemy_Set5B6b3_1_0013EAB0(s32, s32);
 void Enemy_Set5B6b2_1_0013EAE0(s32, s32);
-void sceVu0ApplyMatrix(Vec *, void *, Vec *);
 void Enemy_GetForwardVector_2_001403D0(s8 *, Vec *);
 s32 Enemy_GetAttachMatrix_0_001A5AA0(s8 *, ActorCtl *, void *);
 s32 Enemy_Get5B2b5_1_0013E780(s8 *);
@@ -197,12 +187,10 @@ s32 Actor_CollideCapsulesB_0_00137E60(Actor *, Actor *, CollisionVector);
 s32 Enemy_Get5B1b6_1_0013E910(s8 *);
 s32 Actor_CollideCapsules_0_00137870(Actor *, Actor *, CollisionVector);
 void Enemy_Set5B4b0_1_0013E6A0(s8 *, s32);
-void Enemy_Set5B4b1_1_0013E670(Actor *, s32);
 u32 Enemy_Get5B2b6w2_1_0013E750(Actor *);
 u32 Enemy_Get5B2b1_1_0013E880(Actor *);
 s32 Enemy_Get5B1b7_1_0013E8E0(Actor*);
 void Enemy_RaycastMapC_0_0013D430(s32, Hit_Actor_ResolveGround_0_0013A720 *, Seg_Actor_ResolveGround_0_0013A720 *, s32, u8);
-void Enemy_Set5B2b5_1_0013E760(Actor *, s32);
 f32 Enemy_GetHeightAboveFloor_0_0013E3C0(Actor *);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetTransform_1_001677C0(s32, Mtx *);

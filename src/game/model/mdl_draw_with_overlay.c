@@ -1,20 +1,16 @@
 #include "common.h"
 #include "game/mdl.h"
+#include "game/data.h"
+#include "game/gfx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { s32 x0; u8 p4[0xB]; u8 xF; } Ent;
 typedef struct { f32 x110; f32 x114; f32 x118; f32 x11C; f32 x120; f32 x124; f32 x128; f32 x12C; } Fr;
 typedef struct { MdlRes *o; MdlInst *p; s32 i; u8 *e; Vec v; f32 a; f32 b; s32 n; s32 pad; } Rec;
 typedef struct { s32 x; } Z;
 extern Flags8 D_00222A50[];
 extern f32 D_00222A40[];
-extern Mtx gMdlDrawWithOverlayBss_002F15C0;
-extern f32 gGameMainSdata_00201C18;
-extern f32 gGameMainSdata_00201C1C;
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0CopyVector(Vec *, Vec *);
-f32 tanf(f32);
 s8 Mdl_ClipFrustum_0_0016BD00(u8 *, void *, Vec *, f32 *, Fr *);
-void ScreenFx_DrawRestore_0_001327B0(void);
-void ScreenFx_DrawLetterbox_0_001325F0(void);
 void Mdl_EmitStrip_1_0016DED0(Ent *, MdlInst *, u8 *, Z);
 void Tex_FlushAll_1_00176AE0(void);
 void ScreenFx_DrawModelOverlay_0_00132A70(Rec *);

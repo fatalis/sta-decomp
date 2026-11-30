@@ -1,10 +1,8 @@
 #include "common.h"
 #include "game/effect.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 s32 Map_RaycastCapsule_0_00145D10(Vec *, Vec *, s32, s32, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0CopyVector(Vec *, Vec *);
-float sqrtf(float);
 
 s32 Map_LineTest_1_001470F0(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out) {
     Vec h1[4];

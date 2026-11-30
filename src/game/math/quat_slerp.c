@@ -1,12 +1,11 @@
 #include "common.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 
 /* FLT_EPSILON (2^-23) as a double constant: the test below is a double compare */
 #define EPSILON 1.1920928955078125e-07
 
-f32 sinf(f32);
-f32 acosf(f32);
 double fabs(double);
-void sceVu0CopyVector(Vec *, Vec *);
 
 /* The float to double conversion and the double compare are the compiler's
  * own (fptodp, _dpfgt). The unit is compiled after glow.c, as in retail

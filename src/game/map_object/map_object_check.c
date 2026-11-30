@@ -2,6 +2,9 @@
 #include "game/math.h"
 #include "m2c.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { f32 a[4]; f32 b[4]; } Ray;
 typedef struct { s32 w[16]; } Res;
 typedef struct { u8 pad[0x18]; u16 x18; u8 pad1A[0x16]; } E30;
@@ -15,22 +18,7 @@ s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r);
 u8* Mdl_GetFrameData_0_001715B0(s32);
 P* Player_GetBodyState_1_001C9B60(void);
 void Player_GetPos_1_001C9410(void *);
-void sceVu0SubVector(f32 *, f32 *, void *);
-f32 sceVu0InnerProduct(f32 *, f32 *);
-void sceVu0CopyMatrix(MtxF *, void *);
-void sceVu0CopyVector(void *, void *);
-void sceVu0InversMatrix(MtxF *, MtxF *);
-void sceVu0ApplyMatrix(f32 *, MtxF *, f32 *);
-f32 atan2f(f32, f32);
-f32 fabsf(f32);
-void sceVu0ScaleVector(f32 *, f32 *, f32);
-void sceVu0RotMatrixX(MtxF *, MtxF *, f32);
-void sceVu0RotMatrixZ(MtxF *, MtxF *, f32);
-void sceVu0RotMatrixY(MtxF *, MtxF *, f32);
-void sceVu0AddVector(f32 *, void *, f32 *);
-void memset(void *, s32, s32);
 s32 MapColl_CapsuleCast_1_001B2800(S *, Res *, Ray *, u16, s32, s32);
-f32 sqrtf(f32);
 f32 Vec_DistSqXZ_2_0015DEB0(void *, s32);
 f32 Vec_DistSq_3_0015DF20(void *, s32);
 u16* ActorList_NextB_0_001A5710(void);

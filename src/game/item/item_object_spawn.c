@@ -5,6 +5,8 @@
 #include "game/data.h"
 #include "game/item.h"
 #include "game/save.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_SpawnAt_0_001AE620;
 typedef struct { s8 pad[0x10]; s32 x10; s8 pad14[0x6C]; s8 x80[0x10]; } Ent_ItemObj_Spawn_0_001AE7C0;
 typedef struct { f32 v[4]; } __attribute__((aligned(16))) Vec_ItemObj_Drop_0_001AE900;
@@ -201,19 +203,13 @@ void ItemObj_ClearTables_1_001AFA20(void);
 E* Item_GetData_1_001AFC40(s16 i);
 s32 Item_GetTable_1_001AFC90(void);
 s32 Item_LoadTableB_0_001AFFA0(void *a);
-void sceVu0CopyVector(void *, void *);
 void Mtx_Compose_2_00173FD0(void *, void *, void *, void *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0MulMatrix(void*, void*, void *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(void *, void *, void *);
 void Map_CopyOrigin_0_001B51E0(s32, void *);
 void* ItemObj_AllocSlot_1_001AE360(s16, u8);
 s32 ItemObj_FindGround_0_001AE250(s32 *, Vec_ItemObj_Drop_0_001AE900 *, f32 *);
 void Map_DecodeTransform_0_001B59E0(Src *, Vec *, Vec *, Vec *);
 s32 MapState_GetField_0_001A9D50(u32, u16);
 void MapState_SetField_0_001A9E10(s32, u16, u8);
-void memset(void *, s32, s32);
 void Sfx_Release_1_00167030(s32);
 void Mdl_DestroyInstance_0_001745D0(s32, s8 *);
 void Pool_Free_2_00128580(s32, s32);

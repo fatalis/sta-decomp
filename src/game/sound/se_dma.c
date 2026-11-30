@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { u32 p; s32 x4; s32 x8; u32 sz; u8 pad[0x10]; } E_Se_UploadBankB_1_001DB510;
 typedef struct { s32 v; s32 pad[7]; } E_Se_FindFreeSlot_0_001DB6B0;
 typedef struct { s32 x0, x4, x8, xC, x10; s16 x14; u8 p[0xA]; } A;
@@ -13,7 +15,6 @@ extern E_Se_UploadBankB_1_001DB510 D_004BA500[16];
 extern s16 gSeDmaBss_004BAA34[];
 extern s32 gSeDmaBss_004BAA48[];
 extern s32 gSeDmaBss_004BAA4C[];
-extern s32 gSeDmaBss_004BAA50[];
 extern s32 gSeDmaBss_004BAA60[];
 extern s32 gSeDmaBss_004BAA64[];
 extern s32 gSeDmaBss_004BAA68[];
@@ -27,21 +28,15 @@ extern s16 gSeDmaData_001F38F0[];
 extern s16 gSeDmaData_001F38F2[];
 extern s16 gSeDmaData_001F39EE[];
 extern s32 gSeDmaBss_004BAA20[];
-extern s32 gSeDmaBss_004BAA2C[];
-extern s32 gSeDmaBss_004BAA40[];
 extern s32 gSeDmaBss_004BAA44[];
 extern s32 gSeDmaBss_004BAA54[];
 extern s32 gSeDmaBss_004BAA58[];
-extern s32 gSeDmaBss_004BAA30[];
 s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz);
 s32 Se_FindFreeSlot_0_001DB6B0(void);
 void Se_ParseVoiceMap_0_001DBD20(u8 *a);
-void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...);
-void FlushCache(s32);
 u32 sceSifAllocIopHeap(u32);
 s32 sceSifDmaStat(u32);
 s32 sceSifSetDma(void *, s32);
-void bzero(void *, s32);
 
 /* Se_UploadBankB_1_001DB510___ */
 /* Se_UploadBankB_1_001DB510___ */

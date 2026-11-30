@@ -4,6 +4,10 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
 typedef struct { s32 buf, size, n, cur; s32 stk[16]; s32 x50, x54, x58, x5C, x60, x64, x68, x6C; } G_GsPkt_DrawFadeRect_0_00153B50;
 typedef union { u128 q; u64 d[2]; } Q_GsPkt_AddRegData_1_001541F0;
 typedef union Q_GsPkt_PushTag_1_00154310 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_PushTag_1_00154310 *p; u32 d; } s; } Q_GsPkt_PushTag_1_00154310;
@@ -20,23 +24,11 @@ extern volatile u64 gGsPacketBss_002F1420[];
 typedef union { G_GsPkt_DrawFadeRect_0_00153B50 a; G_GsPkt_SetLayerRange_0_001547F0 b; } U_gGameMainBss_002F1940;
 extern U_gGameMainBss_002F1940 gGameMainBss_002F1940;
 extern s32 gGsPacketSdata_00201C5C;
-extern f32 gGfxBuildViewMatricesSbss_00201F58, gGfxBuildViewMatricesSbss_00201F5C, gGfxBuildViewMatricesSbss_00201F60, gGfxBuildViewMatricesSbss_00201F64, gGfxBuildViewMatricesSbss_00201F68, gGfxBuildViewMatricesSbss_00201F6C, gGfxBuildViewMatricesSbss_00201F70, gGfxBuildViewMatricesSbss_00201F74;
 extern Mtx gGsPacketBss_002F1600;
 extern Mtx gGsPacketBss_002F1640;
-extern Mtx gGameMainBss_002F1900;
-extern Mtx gGameMainBss_002F1680;
-extern Mtx gGameMainBss_002F1740;
 extern Mtx gMatrixFromData_001F2170;
-extern Mtx gMdlDrawWithOverlayBss_002F15C0;
 extern Vec gGfxBuildViewMatricesBss_004B4BD0;
-extern s32 gGfxBuildViewMatricesSbss_002022C0;
-f32 sqrtf(f32);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
 extern s32 gGsPacketBss_002F19AC[];
-extern f32 gGsPacketSbss_00201F30, gGsPacketSbss_00201F34;
-extern s32 gGsPacketSdata_00201C64, gGsPacketSdata_00201C68, gGsPacketSdata_00201C6C, gGsPacketSdata_00201C70, gGsPacketSdata_00201C74, gGsPacketSdata_00201C78;
 extern s32 gGsPacketBss_002F1120[], gGsPacketBss_002F1124[], gGsPacketBss_002F1128[], gGsPacketBss_002F112C[];
 extern s32 gGsPacketBss_002F1130[], gGsPacketBss_002F1134[], gGsPacketBss_002F1138[], gGsPacketBss_002F113C[];
 extern u64 gGsPacketBss_002F1140[], gGsPacketBss_002F1148[], gGsPacketBss_002F1150[], gGsPacketBss_002F1158[];
@@ -47,8 +39,6 @@ extern volatile u64 gGsPacketBss_002F14E0[];
 extern volatile u64 gGsPacketBss_002F13F0[];
 extern u64 gGsPacketBss_002F1490[];
 extern u64 gGsPacketBss_002F1580[];
-extern f32 gGsPacketSdata_00201C60;
-extern s32 gGsPacketSdata_00201C58;
 extern s8 gGsPacketBss_002F1390[];
 extern s8 gGsPacketBss_002F1160[];
 void GsPkt_ResetFrame_1_00153770(void);
@@ -60,13 +50,8 @@ s32 GsPkt_AllocDirect_1_001543A0(s32 arg0);
 void GsPkt_SetReg_3_001543E0(u32 a, u64 b);
 s32 GsPkt_Alloc_3_00154A80(s32 arg0);
 void GsPkt_SetBaseTex_0_00154B00(s32 arg0);
-void sceVu0CopyVector(f32 *, f32 *);
-void sceVu0ApplyMatrix(f32 *, Mtx *, f32 *);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u32, u32, s32);
 void Gfx_BuildViewMatrices_0_00155090(void);
-void sceGsSyncPath(s32, s32);
-s32 sceGsSyncV(s32);
 void sceGsSwapDBuff(s8 *, s32);
 
 /* GsPkt_ResetFrame_1_00153770 */

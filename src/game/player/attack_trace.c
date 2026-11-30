@@ -2,6 +2,7 @@
 #include "game/effect.h"
 #include "game/fx.h"
 #include "actor.h"
+#include "sdk/libvu0.h"
 typedef union { u128 q[4]; f32 f[16]; s32 w[16]; } M;
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { Vec p; Vec d; } Seg;
@@ -19,7 +20,6 @@ u8 Attack_GetHitMask_0_001D2A80(FxParticle *o);
 u8 Attack_GetCollFlags_0_001D2B80(S *a);
 u8* Attack_GetParams_0_001D2C60(FxParticle *a);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void sceVu0CopyVector(Vec *, Vec *);
 void Seg_Init_1_001502A0(Ray *, Vec *, Vec *, f32);
 s32 Map_RaycastCapsule_0_00145D10(Vec *, Vec *, u8, s32, M *);
 s32 Map_RaycastNearest_0_00145840(Ray *, u8, s32, M *);

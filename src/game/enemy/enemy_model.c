@@ -2,6 +2,8 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "actor.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 /* a view of ActorBody, not merged */
 typedef struct {
     Vec v0;
@@ -55,20 +57,14 @@ typedef struct { u16 a, b, c, n; u8 pad[0x38]; s8 data[1]; } Hd;
 typedef struct { u8 pad[0xC]; u8 a:6; u8 en:1; u8 b:1; } Fl;
 extern Mtx gMatrixFromData_001F2170;
 extern T gEnemyListBss_004A4570;
-extern u8 *gEnemyModelSbss_00202284;
 void Enemy_UpdateModelMatrix_0_001A7E60(A *a);
 void ActorList_Init_1_001A82B0(s32 arg0, s32 arg1);
 void* EnemyType_Get_0_001A8360(s32 i);
 s32 EnemyType_LoadTable_0_001A83A0(void *p);
 void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0);
 s8* Mdl_GetFrameData_0_001715B0(s32 *);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0RotMatrixY(Mtx *, Mtx *, f32);
-void memset(void *, s32, s32);
 void Arc_LoadFile_2_00159DD0(s32 id, void *p, s32 **a, s32 *b);
 void Mtx_Compose_2_00173FD0(void *, s8 *, s8 *, s8 *);
-void sceVu0MulMatrix(void *, void *, void *);
 void Sfx_SetTransform_1_001677C0(s32, void *);
 
 /* Enemy_UpdateModelMatrix_0_001A7E60 */

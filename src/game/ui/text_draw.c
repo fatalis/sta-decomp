@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/string.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } C_Text_DrawScaledH_1_001874F0;
 typedef struct { u8 a:3; u8 c:1; u8 d:1; u8 e:3; } BF;
 typedef struct {
@@ -20,7 +21,6 @@ typedef union { u32 w; struct { u8 r, g, b, a; } c; } C_Text_DrawCentered_1_0018
 void Text_DrawScaledH_1_001874F0(s16 h, s8 *str, u32 a, C_Text_DrawScaledH_1_001874F0 col, f32 x, f32 y, f32 sc);
 void Text_Draw_2_001875C0(char *str, s32 k, C_Text_Draw_2_001875C0 c, f32 x, f32 y, f32 z);
 void Text_DrawCentered_1_00187680(s8 *str, u32 a, s16 h, C_Text_DrawCentered_1_00187680 col, f32 x, f32 y, f32 sc);
-u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
 s32 Text_Render_2_00188010(void *, C_Text_DrawScaledH_1_001874F0);
 

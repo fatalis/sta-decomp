@@ -3,6 +3,8 @@
 #include "game/model.h"
 #include "game/data.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct { MdlRes *obj; } Blk;
 typedef struct { u16 x0, x2, x4, x6, x8; u8 xA, xB; u8 xC_0:3; u8 xC_3:3; u8 xC_6:2; u8 xD_0:2; u8 xD_2:1; u8 xD_3:5; u8 xE; } Info;
 typedef struct { u8 pad[0xC]; s32 size; } Sub;
@@ -28,21 +30,12 @@ typedef struct { u8 b[16]; } B16;typedef union {
     u64 w;
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } f;
 } F;
-extern MdlMesh * volatile gModelLoadBss_0042D89C[];
 extern E8 * volatile gModelLoadBss_0042D8A0[];
-extern s32 * volatile gModelLoadBss_0042D8A4[];
 extern E50 * volatile gModelLoadBss_0042D8A8[];
-extern s32 * volatile gModelLoadBss_0042D8AC[];
 extern E8 * volatile gModelLoadBss_0042D8B0[];
-extern volatile s32 gModelLoadBss_0042D880[];
 extern volatile s32 gModelLoadBss_0042D884[];
 extern volatile s32 gModelLoadBss_0042D888[];
 extern volatile s32 gModelLoadBss_0042D88C[];
-extern volatile s32 gModelLoadBss_0042D890[];
-extern volatile s32 gModelLoadBss_0042D894[];
-extern volatile s32 gModelLoadBss_0042D898[];
-extern volatile s32 gModelLoadBss_0042D8B4[];
-extern volatile s32 gModelLoadBss_0042D8B8[];
 Blk* Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr);
 void Mdl_Free_0_00170250(s32 *a0, MdlRes **a1);
 s32 Mdl_Relocate_1_00170380(Ch *c, MdlRes *o);
@@ -54,17 +47,12 @@ void Mdl_UpdateBoneMatrices_0_00171270(MdlInst *h, Mtx *a1, s32 a2);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s32 arg0, s32 arg1);
 Blk* Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(s32 *, Blk *);
-void memset(MdlRes *, s32, s32);
 void Pool_Free_2_00128580(s32, void *);
 void Tex_Release_1_00177570(void *);
 void Pool_FreeChunk_0_001531A0(void *, MdlRes **);
-void sceVu0CopyVector(Vec *, Vec *);
 void TexAnim_Release_0_001758B0(u16, s32);
 void TexAnim_Register_0_001759D0(s32, u32, s32, s32 *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0AddVector(void *, void *, void *);
 f32 Mtx_MaxAxisScale_2_00171550(MdlBone *);
-void sceVu0MulMatrix(MdlBone *, void *, void *);
 
 /* Mdl_LoadChunk_0_00170000 */
 

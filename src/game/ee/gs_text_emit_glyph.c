@@ -1,4 +1,6 @@
 #include "game/ee.h"
+#include "game/data.h"
+#include "sdk/string.h"
 
 typedef struct {
     s32 format;
@@ -42,10 +44,7 @@ typedef struct { f32 x, y; } GlyphPoint __attribute__((aligned(8)));
 
 extern GlyphState *gGsText_00201E5C;
 extern GlyphStyle *gGsTextStyle_00201E60;
-extern const f32 gGsTextEmitGlyphSdata_00201B84;
 
-void *memset(void *, s32, u32);
-void Vu0_CopyQword_3_001DC328(void *, void *);
 s32 GsText_EmitQuad_1_001E3790(GsTextPacket *);
 
 s32 GsText_EmitGlyph_1_001E3178(void *data)

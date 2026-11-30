@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/sound.h"
+#include "sdk/string.h"
 extern u16 gStreamSbss_0020230C;
 void Strm_DrvGetStatus_1_001D8C50(void);
 void Strm_DrvSetMode_1_001D8CC0(s32 d, s32 e);
 s32 Strm_DrvOpenFile_1_001D8D20(s32 a0, const char *s, s32 a2);
-s32 strlen(const char *);
 s32 SndDrv_CallWithData_1_001D8350(s32, s32, s32, s32, s32, const char *);
 
 /* Strm_DrvGetStatus_1_001D8C50 */

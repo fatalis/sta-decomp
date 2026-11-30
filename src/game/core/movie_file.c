@@ -1,13 +1,13 @@
 #include "common.h"
 #include "game/core.h"
+#include "sdk/stdio.h"
+#include "sdk/sifdev.h"
 typedef CdRMode RMode;
-s32 printf(const char *, ...);
 s32 sceCdDiskReady(s32);
 s32 sceCdStRead(u32, u32 *, u32, u32 *);
 s32 sceCdStSeek(u32);
 s32 sceCdStStart(u32, RMode *);
 s32 sceCdStStop(void);
-s32 sceRead(s32, void *, s32);
 const char D_00201870[0x28] = "sceCdStRead Error count=%d err=%d\012\000\000\000\000\000\000";
 const char D_00201898[0x18] __attribute__((aligned(8))) = "sceCdStStop\012\000\000\000\000\000\000\000\000\000\000\000\000";
 const char D_002018B0[0x20] = "sceCdDiskReady...\012\000\000\000\000\000\000\000\000\000\000\000\000\000\000";

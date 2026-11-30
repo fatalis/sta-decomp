@@ -3,6 +3,7 @@
 #include "common.h"
 #include "game/math.h"
 #include "game/fx.h"
+#include "sdk/math.h"
 typedef struct { f32 t; f32 v[3]; } Key_Fx_EvalCurveVec_1_001631E0;
 typedef struct { f32 x, y, z; s32 w; } Out;
 typedef struct { f32 t; f32 v; } Key_Fx_EvalCurve_1_00163700;
@@ -15,7 +16,6 @@ s32 Fx_SpawnBurst_1_00162F30(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode
 void Fx_EvalCurveVec_1_001631E0(f32 t, Out *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve_1_00163700(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 s32 Fx_SpawnParticle_1_00161060(u16, s32, s32, s32, FxEmitter *, FxNode *, s32);
-f32 fabsf(f32);
 u16 Rand_Next_3_0015ED20(void);
 
 /* Fx_EvalTrackB_1_00162CE0 */

@@ -8,8 +8,6 @@ void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void PauseMenu_Update_0_0019E400(Ev *);
 void PauseMenu_GetEntry_0_0019E780(void);
-extern Qword2 gPauseMenuOpenData_001F31C0;
-extern s32 gPauseMenuOpenData_001F3160[];
 extern f32 D_004A32CC[];
 
 void PauseMenu_Open_0_0019E2F0(Ev *arg0) {

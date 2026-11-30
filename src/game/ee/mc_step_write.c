@@ -1,16 +1,10 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/ee.h"
+#include "sdk/libmc.h"
 typedef struct { u8 pad[0x10]; u32 fsize; } Tbl;
 extern Tbl gMcDirBuf_004B68C0[];
-extern u32 gMcStepWriteBss_004B639C[];
-extern s32 gMcStepWriteBss_004B63A0[];
-s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
-s32 sceMcClose(s32);
 s32 sceMcGetDir(s32, s32, s32, s32, s32, Tbl *);
-s32 sceMcOpen(s32, s32, s32, s32);
-s32 sceMcSync(s32, s32 *, s32 *);
-s32 sceMcWrite(s32, s32, s32);
 s32 Mc_StepWrite_4_001D5280(void) {
     s32 i = gMcState_004B63B8.port;
     s32 j = gMcState_004B63B8.slot;

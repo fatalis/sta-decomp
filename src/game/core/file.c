@@ -1,6 +1,10 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/core.h"
+#include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/libgraph.h"
 typedef struct { s32 x0; u32 x4; u32 x8; u32 xC; } Inf;
 typedef struct { s32 x0; s32 x4; s32 x8; Inf *pC; volatile u16 flags; u16 mode; s32 fd; u32 size; } F;
 typedef struct { s32 x0; volatile u32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_File_Read_2_0015A470;
@@ -9,13 +13,9 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u16 flags; s16 x12; s32 fd; s32
 typedef struct { u8 c[4]; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; } E;
 typedef struct { s32 a, b, n, c; E e[1]; } T;
 typedef struct { s32 x0; volatile s32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_Arc_Mount_2_0015AD00;
-extern s8 *gFileSbss_00201F80;
 extern u8 gFileBss_002F20C0[];
 extern s32 D_002F20C8[];
 extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
-extern s32 gFileSbss_00201F88;
-extern s32 gFileSbss_00201F8C;
-extern s32 gFileSdata_00201C7C;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10];
@@ -34,19 +34,13 @@ s32 sceClose(s32);
 void Lz_Decompress_2_00179040(u8 *, u8 *, u32, u32);
 void Lz_DecompressB_1_001797E0(u8 *, u8 *, u32, u32);
 s32 sceIoctl(s32, s32, s32 *);
-s32 sceGsSyncV(s32);
 s32 sceCdSync(s32);
 void sceLseek(s32, s32, s32);
 void sceRead(s32, u8 *, s32);
-void memset(void *, s32, s32);
-void memcpy(void *, void *, s32);
 s32 sceCdRead(u32, s32, void *, u8 *);
 s32 sceCdGetError(void);
 s32 sceOpen(s8 *, s32, s32);
 void sceCdSearchFile(s32 *, s8 *);
-void sprintf(s8 *, s8 *, s8 *, s8 *, s8 *);
-void strcat(s8 *, const s8 *);
-void strcpy(s8 *, const s8 *);
 
 /* Arc_LoadFileTo_1_0015A080 */
 

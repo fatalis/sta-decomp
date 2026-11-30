@@ -1,12 +1,12 @@
 #include "m2c.h"
 #include "game/mdl.h"
+#include "sdk/string.h"
 typedef struct { MdlRes *obj; } Blk;
 typedef struct { u16 x0, x2, x4, x6, x8; u8 xA, xB; u8 xC_0:3; u8 xC_3:3; u8 xC_6:2; u8 xD_0:2; u8 xD_2:1; u8 xD_3:5; u8 xE; } Info;
 typedef struct { u8 pad[0x8]; s32 x8; s32 size; } Sub;
 typedef struct { u32 magic; s32 next; u32 lo:8; u32 off:24; u16 xC; u16 cnt; Sub sub; } Hdr;
 Blk *Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(s32 *, s8 *);
-void memset(MdlRes *, s32, s32);
 void Mdl_Relocate_1_00170380(Hdr *, MdlRes *);
 Hdr *Node_FindById_2_0014DCD0(Hdr *, s32);
 extern s8 gTextureFindRodata_001FB900[];

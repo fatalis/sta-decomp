@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/ee.h"
+#include "sdk/libmc.h"
 
 typedef struct {
     char pad[0x80];
@@ -8,7 +9,6 @@ typedef struct {
     s32 name; s32 xa4; s32 mode; s32 maxent; s32 table;
 } T;
 s32 sceMcGetDir(s32, s32, s32, s32, s32, s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 s32 Mc_StepGetDir_4_001D3FE8(void)
 {

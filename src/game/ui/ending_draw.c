@@ -2,6 +2,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "game/data.h"
 typedef struct { s32 x0; u8 pad[0x3B]; u8 b3F; } E;
 typedef struct { u32 n; E *e; } L;
 typedef struct { u8 pad[0x38]; L *l; } R;
@@ -15,13 +16,6 @@ void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 extern const s32 gEndingDrawRodata_00201A70[];
-extern f32 gEndingDrawSbss_00202408;
-extern f32 gEndingDrawSbss_0020240C;
-extern s32 gEndingDrawSbss_00202410;
-extern f32 gEndingDrawSbss_00202414;
-extern f32 gEndingDrawSbss_00202418;
-extern f32 gEndingDrawSbss_0020241C;
-extern s32 gEndingDrawSbss_00202420;
 void Ending_Update_0_001ED9A0(T *a);
 void Ending_HandleEvent_0_001EDCC0(A *a);
 void Ui_DrawElemWrap_1_001829A0(void *, void *);

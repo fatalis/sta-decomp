@@ -3,7 +3,6 @@
 #include "game/data.h"
 #include "game/input.h"
 #include "game/ui.h"
-extern s32 gGameRequestSbss_00201EA0;
 extern u8 D_00222A53[];
 s32 Game_GetBusy_0_0012C020(void);
 void Game_RequestTitle_0_0012C040(void);

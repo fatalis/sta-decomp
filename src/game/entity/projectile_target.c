@@ -4,6 +4,8 @@
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 p[0xA8]; s32 xA8; } S;
 typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
@@ -19,24 +21,11 @@ void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt);
 void Proj_Update_0_00147E90(FxParticle *o);
 s8* ActorList_Next_2_001A5460(s32 *);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 fabsf(f32);
-f32 sqrtf(f32);
-void sceVu0CopyVector(void *, void *);
-void sceVu0ApplyMatrix(void *, void*, void*);
 s32 Actor_GetBoneWorldMatrix_0_001464A0(s32, u8, void *);
 void Sfx_RequestStop_1_00167240(s32);
 void *Actor_GetBone_0_001468F0(s32, u32);
 void Mtx_FromTransform_0_00145FB0(void *, void *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 void Vec_GetYawPitchBetween_1_00146310(FxParticle *, Vec *, void *, f32 *, f32 *);
-f32 atan2f(f32, f32);
-void sceVu0RotMatrixX(MtxF *, MtxF *, f32);
-void sceVu0RotMatrixY(MtxF *, MtxF *, f32);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0ScaleVector(Vec *, void *, f32);
 s32 Map_LineTest_1_001470F0(FxParticle *, Vec *, s32, s32, s32, Vec *);
 s32 Proj_FindTarget_0_00146C70(FxParticle *, Vec *, Actor *, s32 *, Vec *, f32);
 void Proj_SpawnAttack_0_00146A70(FxInstance *, Actor *, u8, s32);

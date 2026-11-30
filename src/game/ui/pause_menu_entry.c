@@ -8,7 +8,6 @@
 typedef struct { s32 state; s32 buttons; u8 next; u8 pad[5]; u8 pad_e; } Menu;
 typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
 extern s32 D_004A32CC[];
-extern s32 gPauseMenuEntrySbss_00202204;
 void PauseMenu_Update_0_0019E400(Menu *m);
 s32 PauseMenu_GetEntry_0_0019E780(s32 i);
 void Pause_HandleEvent_0_0019E810(Obj *o);

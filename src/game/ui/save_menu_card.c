@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "sdk/string.h"
 typedef struct {
     s32 x0;
     s32 x4;
@@ -30,7 +31,6 @@ s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 void SaveSys_GetResult_0_001E6080(s32 *);
 s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
 void Save_BuildOptions_1_001AB0A0(void *);
-void memset(void *, s32, s32);
 
 /* SaveMenu_Load_0_0018DA20 */
 static inline s32 start_SaveMenu_Load_0_0018DA20(Obj *o, s32 r) {

@@ -1,8 +1,8 @@
 #include "m2c.h"
-void FlushCache(s32);
-void memcpy(s32 *, s8 *, u32);
+#include "game/sound.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 void Dma_SprCopy_1_001789E0(s32 *, s8 *, u32);
-s32 Se_SetBankSlot_0_001DAC70(s32 i, s32 v);
 s32 Se_TransferBank_0_001DB020(s8, s32 *, u32);
 typedef struct { s8 ch[0x20]; s32 addr[4]; } Tb;
 extern Tb gSoundBankLoadBss_0022EBC0;

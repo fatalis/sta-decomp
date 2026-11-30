@@ -1,5 +1,6 @@
 #include "obj3d.h"
 #include "game/map_object_records.h"
+#include "game/save.h"
 
 
 typedef struct {
@@ -10,8 +11,6 @@ typedef struct {
 
 extern MapObjArea **gMapSbss_00201E88[2];
 extern volatile ItemObjectPool gItemObjectSpawnBss_004AC5A0;
-void MapState_OffsetObjects_0_001A9810(s32);
-void MapState_SetObjectPos_0_001A9A20(s32, s32, s16, Vec *, Vec *);
 
 void ItemObj_SaveState_1_001AE510(void) {
     MapObjArea *map;

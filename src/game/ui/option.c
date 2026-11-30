@@ -6,6 +6,9 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { s32 x0; s32 x4; u8 pad[0x38]; } E_Hud_Draw_0_0018E480;
 typedef struct { u32 n; E_Hud_Draw_0_0018E480 *arr; } L;
 typedef struct { s32 x0; L *x4; L *x8; L *xC; } R;
@@ -120,18 +123,14 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A191110_Option_DrawSliderValue_1_00191580;
 extern s32 gOptionBss_004A10D4[];
-extern s32 gOptionBss_004A10E0[];
 extern s32 gOptionBss_004A10E4[];
 extern s32 gOptionBss_004A10E8[];
-extern f32 gOptionSdata_00201D1C;
 extern Qword gOptionData_001F2D80[];
 extern Qword gOptionData_001F2D90[];
-extern s32 gOptionSbss_0020212C;
 extern u8 D_0020212F;
 extern f32 gOptionBss_004A10D8[];
 extern F_Option_Update_2_0018EAE0 gOptionBss_004A10DC[];
 extern u8 D_004A1075[];
-extern s32 gOptionBss_004A10C0[];
 extern s32 gOptionBss_004A10C4[];
 extern s32 gOptionBss_004A10C8[];
 extern u8 D_004A1073[];
@@ -152,17 +151,12 @@ extern s32 gOptionData_001F2CE0[];
 extern s32 gOptionData_001F2CD0[];
 extern f32 gOptionData_001F2A90[];
 extern s32 gOptionData_001F2D60[];
-extern s32 gOptionSdata_00201D10;
-extern s32 gOptionSdata_00201D18;
 extern s32 gOptionData_001F2D40[];
 extern s32 gOptionData_001F2D30[];
 extern f32 gOptionData_001F2B00[];
 extern f32 gOptionData_001F2B20[];
-extern s32 gOptionSdata_00201D08;
-extern s32 gOptionSdata_00201CF8[2];
 extern s32 gOptionData_001F2B70[];
 extern s32 gOptionData_001F2B60[];
-extern u8 gStrSoundSetting_001FCE08[];
 extern u8 gOptionRodata_001FCE18[];
 extern u8 gOptionRodata_001FCE30[];
 extern u8 gOptionRodata_001FCE50[];
@@ -170,7 +164,6 @@ typedef union { f32 raw[0x8]; S_OptionProc_DrawKeyAssign_1_001907D0 v[1]; } U_gO
 extern U_gOptionData_001F2CB0 gOptionData_001F2CB0;
 extern s32 gOptionData_001F2BB0[];
 extern s8 gOptionRodata_001FCFE8[][13];
-extern s32 gOptionSdata_00201D00[2];
 extern s32 gOptionData_001F2B90[];
 typedef union { f32 raw[0x8]; S_OptionProc_DrawSound_0_00190A50 v; } U_gOptionData_001F2C90;
 extern U_gOptionData_001F2C90 gOptionData_001F2C90;
@@ -184,8 +177,6 @@ typedef union { f32 raw[0x8]; S_OptionProc_DrawSound_0_00190A50 v; } U_gOptionDa
 extern U_gOptionData_001F2C30 gOptionData_001F2C30;
 typedef union { f32 raw[0x8]; S191110 v; } U_gOptionData_001F2C10;
 extern U_gOptionData_001F2C10 gOptionData_001F2C10;
-extern s8 gOptionRodata_001FD118[];
-extern s8 gOptionRodata_001FD120[];
 void Option_DrawFrame_0_0018E980(u8 *arg0);
 void Option_Update_2_0018EAE0(O_Option_Update_2_0018EAE0 *arg0);
 void Option_QuitGame_0_0018EC40(Obj18EC40 *o);
@@ -225,54 +216,15 @@ void UiAnim_Get_1_0017F840(s32, UiAnim **);
 void MenuProc_Run_1_0018B320(s32 *);
 void Strm_SetFadeStep_1_001304B0(s32);
 void MenuProc_Set_1_0018B150(f32, s32 *, s32, s32, void (*)(), s32);
-f32 sinf(f32);
 void Option_LerpLayout_0_00191820(void);
 void OptionProc_Back_0_00191C40(void);
-u32 strlen(s32);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, void *, s32);
 void Text_DrawScaledH_1_001874F0(f32, f32, f32, s32, void *, s32, u32);
 void GsPkt_SetReg_3_001543E0(s32, s64);
-void sprintf(s8 *, s8 *, ...);
 
 /* Hud_Draw_0_0018E480 */
 /* .data */
-extern u8 gStrMono_001FCE60[];
-extern u8 gStrSound_001FCE88[];
-extern u8 gOptionRodata_001FCEB0[];
-extern u8 gOptionRodata_001FCEE0[];
-extern u8 gOptionRodata_001FCF20[];
-extern u8 gOptionRodata_001FCF98[];
-extern u8 gStrStereo_001FCE68[];
-extern u8 gOptionRodata_001FCE90[];
-extern u8 gStrScreenRatio_001FCEC0[];
-extern u8 gStr169_001FCEE8[];
-extern u8 gOptionRodata_001FCF30[];
-extern u8 gOptionRodata_001FCFA0[];
-extern u8 gOptionRodata_001FCE70[];
-extern u8 gOptionRodata_001FCEA0[];
-extern u8 gOptionRodata_001FCED0[];
 extern u8 gOptionRodata_001FCEF0[];
-extern u8 gOptionRodata_001FCF40[];
-extern u8 gOptionRodata_001FCFB0[];
-extern u8 gOptionRodata_001FCF50[];
-extern u8 gOptionRodata_001FCFC0[];
-extern u8 gOptionRodata_001FCF68[];
-extern u8 gOptionRodata_001FCFC8[];
-extern u8 gOptionRodata_001FCF80[];
-extern u8 gOptionRodata_001FCFD8[];
-extern u8 gOptionRodata_001FCFF0[];
-extern u8 gOptionRodata_001FCFF8[];
-extern u8 gOptionRodata_001FD000[];
-extern u8 gOptionRodata_001FD010[];
-extern u8 gOptionRodata_001FD020[];
-extern u8 gOptionRodata_001FD030[];
-extern u8 gOptionRodata_001FD040[];
-extern u8 gOptionRodata_001FD048[];
-extern u8 gOptionRodata_001FD050[];
-extern u8 gOptionRodata_001FD058[];
-extern u8 gOptionRodata_001FD068[];
-extern u8 gOptionRodata_001FD078[];
-extern u8 gOptionRodata_001FD088[];
 extern u8 gOptionRodata_001FD090[];
 f32 gOptionData_001F2A90[0xc] = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f, 5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
 f32 gOptionData_001F2AC0[0x10] = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f, 5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
@@ -1140,7 +1092,7 @@ void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
             col.b[3] = *(u8 *)(o + 0x2F) * 2;
             *(f32 *)(o + 0x3C) += 1.0f;
             str = &gOptionData_001F2BB0[k];
-            if (strlen(*str) > 8) {
+            if (strlen((void *)(*str)) > 8) {
                 if (k == 1) {
                     dx = -3;
                 }
@@ -1389,7 +1341,7 @@ void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unu
         col.w = 0x80808080;
         col.c.a = o->x2C.c.a * 2;
         o->x3C += 4.0f;
-        if (strlen(h) < 16) {
+        if (strlen((void *)h) < 16) {
             o->x3C += 9.0f;
         }
         Text_Draw_2_001875C0(o->x38, h, o->x3C, 0.83333331f, 0, col.w);

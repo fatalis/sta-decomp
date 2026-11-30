@@ -23,11 +23,9 @@ extern void *gShopBss_004A32EC[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 extern s32 gShopBss_004A331C[];
-extern s32 gShopBss_004A3318[];
 u16 gShopBss_004A3310[0x8];
 
 s32 D_004A32F0[0x8];
-extern s32 gShopBss_004A3318[];
 extern s32 gShopBss_004A3328[];
 extern B gShopBss_004A332C[];
 typedef struct { unsigned char : 4; unsigned char f : 1; char pad[15]; } View_ShopProc_BackB_0_001A13F0;

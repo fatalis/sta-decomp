@@ -4,11 +4,10 @@
  * outside, 2 when it was clipped, 0 when untouched. Then-branches clip p, else-
  * branches q, each with its own scale (s / s2); side planes 3-4 use e1/e2. */
 #include "common.h"
+#include "game/gfx.h"
+#include "sdk/libvu0.h"
 typedef struct { f32 t0; f32 t1; f32 n; f32 f; } Fr;
 extern Flags8 D_00222A50[];
-extern Mtx gMdlDrawWithOverlayBss_002F15C0;
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0ApplyMatrix(Vec *, void *, Vec *);
 
 s32 Mdl_ClipFrustum_0_0016BD00(u8 *m, Vec *o, Vec *u, f32 *pl, Fr *fr) {
     Vec p;

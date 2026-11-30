@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/mdl.h"
-void FlushCache(s32);
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 MdlInst **Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(s32 *, s8 *);
-void memset(MdlInst *, s32, s32);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
 extern Mtx gMdlCreateInstanceData_001F2340[];
 
 MdlInst **Mdl_CreateInstance_0_00174230(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {

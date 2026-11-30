@@ -2,6 +2,9 @@
 #include "game/data.h"
 #include "game/math.h"
 #include "actor.h"
+#include "game/enemy.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x1F8]; Flags8 f; u8 rest[0x140 - 0x1F9 + 0x140]; } E_Enemy_ResetPartAnim_1_001A8670;
 typedef struct { u8 pad[6]; u16 h6; } Hdr;
 typedef struct {
@@ -23,17 +26,7 @@ extern Vec gMatrixFromData_001F2130;
 extern Vec gMatrixFromData_001F2140;
 extern Vec gMatrixFromData_001F2150;
 extern Vec gMatrixFromData_001F2160;
-void Enemy_ResetPartAnim_1_001A8670(Actor *a, u8 i);
-void Enemy_ScatterPart_0_001A8700(Actor *a, u8 idx);
-void Enemy_HidePart_1_001A8B10(Actor *a, u8 id);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0CopyMatrix(Mtx *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 rand(void);
-f32 sqrtf(f32);
 
 /* Enemy_ResetPartAnim_1_001A8670 */
 void Enemy_ResetPartAnim_1_001A8670(Actor *a, u8 i) {

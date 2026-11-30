@@ -21,7 +21,6 @@ void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1);
 void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v);
 void Task_Schedule_1_001E0680(void);
 s32 Task_Dispatch_0_001E0AB0(T *p);
-void Task_RunAll_1_001DFCB0(s32);
 
 /* Task_Init_1_001E03C0 */
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "game/fx.h"
 #include "actor.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef struct { u8 pad0[4]; u8 x4; u8 x5; u8 x6; B8 x7; } Rec;
 typedef struct { f32 f0; u8 pad4[8]; union { s32 w; struct { B8 c; B8 d; } b; } u; } Ent;
 typedef struct { u16 x0; u16 x2; u8 pad4[0x24]; } E2;
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void sceVu0CopyVector(Vec *, Vec *);
 void Attack_HandleSfxEvent_1_001D3810(FxParticle *, u8, E2 *, Mtx *, Actor *, s32, s32);
 u32 Rand_Next_3_0015ED20(void);
 

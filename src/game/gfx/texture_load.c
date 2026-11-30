@@ -1,5 +1,6 @@
 #include "m2c.h"
 #include "game/mdl.h"
+#include "sdk/string.h"
 typedef struct {
     u16 f0;
     u16 f2;
@@ -22,7 +23,6 @@ typedef struct {
 } Pool;
 MdlRes **Pool_Alloc_3_001288C0(s32, s32);
 void Pool_ArrayAppend_0_001535B0(void *, MdlRes **);
-void memset(MdlRes *, s32, s32);
 void Mdl_Relocate_1_00170380(Res *, MdlRes *);
 
 MdlRes **Tex_LoadArchive_0_0016F950(Pool *p, Res **r) {

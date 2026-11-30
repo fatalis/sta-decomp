@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "game/map_object.h"
 #include "game/map_object_records.h"
+#include "sdk/string.h"
 typedef struct { s32 type; s32 a; s32 b; s32 c; u8 pad[0x20]; } Msg;
 typedef struct { u8 pad[0x1A]; u16 v; u8 pad2[0x14]; } E30_Door_CheckOpen_0_001B8F70;
 typedef struct { u8 pad[0x53]; u8 f; u8 pad2[0x2C]; } E80_Door_CheckOpen_0_001B8F70;
@@ -9,8 +10,6 @@ typedef struct { u8 pad[0x52]; u8 a0:5; u8 b5:1; u8 b6:1; u8 b7:1; u8 c0:1; u8 c
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x3A]; } E40;
 extern s32 gMapSbss_00201E80;
 extern s8 gDoorSbss_00202030;
-s32 Door_CheckOpen_0_001B8F70(s16 arg0);
-void memset(void *, s32, s32);
 s32 Event_CheckTrigger_0_00179F80(Msg *);
 s32 MapObj_CheckFacing_0_001B9610(void *, s32);
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);

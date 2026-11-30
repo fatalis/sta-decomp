@@ -5,6 +5,8 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[4]; u16 x4; } R;
 typedef struct { u8 pad[0x24]; UiList *l; } O;
 extern f32 gDatabookCharDrawSdata_00201D34;
@@ -14,7 +16,6 @@ void DbChar_DrawStats_1_00195F70(f32 f);
 void DbChar_DrawRing_0_00196070(s32 arg, f32 ang);
 s32 DbChar_FindEntry_0_00195900(s32);
 void Text_Draw_2_001875C0(s32, s32, ColorWord, f32, f32, f32);
-void memset(void *, s32, s32);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawStatRing_0_00186440(f32, Float4 *, Float4 *, Float4 *, Float4 *);
 R* DbChar_Find_0_00195770(s32);
@@ -22,9 +23,6 @@ void DbChar_CalcStatBars_0_00196D10(Float4 *, Float4 *, Float4 *, Float4 *, R *)
 O* MenuLayout_Get_1_00189050(s32);
 s8* MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
 void DbCharProc_DrawInfo_0_00196330(void);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
 

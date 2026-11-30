@@ -18,6 +18,8 @@
 #include "game/map_object.h"
 #include "game/script.h"
 #include "game/mdl.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { MdlInst *h; } H_Player_DrawWeapon_0_001BCFF0;
 typedef struct { u128 q[10]; } Big;
 typedef struct { Vec m[2]; } M_Player_DrawWeapon_0_001BCFF0;
@@ -143,7 +145,6 @@ extern f32 gPlayerBss_004B4D0C[];
 extern u8 D_00222A54[];
 extern Vec gMatrixFromData_001F2140;
 extern u16 gMenuBss_00317230[];
-extern u16 gMapCommandBss_00317238[];
 extern f32 gPlayerBss_0031723C[];
 extern f32 gPlayerBss_00317254[];
 extern f32 D_00317258[];
@@ -151,7 +152,6 @@ extern f32 gPlayerBss_00317274[];
 extern f32 D_00317278[];
 typedef union { M_Player_UpdateArea_0_001BD4E0 **a; s32 b; } U_gMapSbss_00201E80;
 extern U_gMapSbss_00201E80 gMapSbss_00201E80;
-extern u32 gPlayerData_001F3880[][8];
 extern G *gPlayerSdata_00201E20;
 extern u32 gPlayerData_001F3860[][8];
 extern M2C_UNK gHudMarkerBss_004B4BE0[];
@@ -163,17 +163,11 @@ extern Vec gPlayerBss_004B4C90[];
 extern Vec gPlayerBss_004B4CA0[];
 extern Vec gPlayerBss_004B4CB0[];
 extern Vec gPlayerBss_004B4CC0[];
-extern f32 gPlayerSbss_002022DC;
-extern u8 gPlayerSdata_00201E24;
-extern s32 gPlayerSbss_002022EC;
-extern s32 gPlayerSbss_00201EB0;
-extern f32 gPlayerSbss_002022E8;
 extern f32 gPlayerBss_00317240[];
 extern f32 gPlayerBss_0031724C[];
 extern f32 gPlayerBss_00317250[];
 extern f32 gPlayerBss_0031726C[];
 extern f32 gPlayerBss_00317270[];
-extern s32 gPlayerSbss_002022D8;
 void Player_DrawWeapon_0_001BCFF0(Actor *o);
 inline s8* get_Player_DrawWeapon_0_001BCFF0__(void);
 s32 Player_GetEquipSlot_0_001BD350(s32 a);
@@ -209,7 +203,6 @@ void Player_MapControls_0_001C4760(Actor *a, Out *o);
 void PlayerProc_Collide_0_001C5150(Actor *a);
 void PlayerProc_Attack_0_001C55A0(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide_0_001C5150 *a3, s32 a4, s32 a5);
 void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt);
-void Player_UpdateArmBones_0_001C5DE0(Actor *a0);
 void Player_UpdateAttackState_0_001C5FB0(Actor *a);
 inline s8* get_Player_UpdateMagicState_0_001C6250(void);
 void Player_UpdateMagicState_0_001C6250(Actor *a);
@@ -270,14 +263,12 @@ N* MapObj_FindCollider_0_001B1D00(M_Player_UpdateArea_0_001BD4E0 *, void *);
 void Map_LoadArea_1_001B51F0(M_Player_UpdateArea_0_001BD4E0 *, u8 *, s32);
 M_Player_UpdateArea_0_001BD4E0** Map_FindLoaded_0_001B0AE0(M_Player_UpdateArea_0_001BD4E0 *);
 void MapObj_SendEvent_1_001B0A80(M_Player_UpdateArea_0_001BD4E0 *, s32);
-f32 Lerpf_3_0015DF90(f32, f32, f32);
 f32* Map_GetFogEntry_0_001B40F0(M_Player_UpdateArea_0_001BD4E0 *, s32);
 void sceVu0InterVector(void *, void *, void *, f32);
 void sceVu0RotMatrixX(void *, void *, f32);
 void sceVu0RotMatrixY(void *, void *, f32);
 void sceVu0ApplyMatrix(Vec*, void *, Vec*);
 void sceVu0CopyVector(void *, void *);
-void memset(void *, s32, s32);
 s32 MapColl_CapsuleCastAll_1_001B3240(void *, void *, void *, s32, s32);
 s32 MapColl_CapsuleCast_1_001B2800(s8*, void *, void *, u16, s32, s32);
 void *Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
@@ -289,13 +280,10 @@ void sceVu0Normalize(void *, void *);
 s32 Enemy_GetAttachMatrix_0_001A5AA0(Actor *, ActorCtl *, Mtx *);
 void Player_GetForwardVector_2_001456B0(Vec *);
 f32 Vec_YawAngle_2_0013FC10(Vec *);
-f32 fabsf(f32);
 void ScreenFx_EnableWeather_0_00159500(s32);
 s32 rand(void);
-f32 sinf(f32);
 s32 Game_GetBusy_0_0012C020(void);
 s32 Player_GetLevelInfo_0_001CD980(s8 *, s8 *);
-void Player_UpdateStatusEffects_0_001C9FF0(void);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Player_ApplyEquipVisualB_0_001CE4B0(ActorCtl *);
 void Player_ApplyEquipVisualA_0_001CE370(ActorCtl *);
@@ -327,14 +315,11 @@ void Inventory_Give_0_001CBCD0(s32);
 void Player_UseItem_1_001CAEF0(s32);
 void MapColl_ClampIndex_0_001B2160(s32, Res_Player_UpdateEquipSounds_0_001BF940 *, Ray_Player_DrawWeapon_0_001BCFF0 *, s32, s32);
 f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 sqrtf(f32);
 s32 ItemType_IsShield_0_001D1DA0(u8);
 s32 Snd_GetStreamFlag_0_0012C400(s32);
 T* Item_GetData_1_001AFC40(s16);
-s32 Inventory_HasItem_0_001CBC20(s16);
 s32 ItemType_IsGun_0_001D1DD0(u8);
 void Player_CalcAttack_1_001CEBF0(void *, u8*, s8);
-s32 Equip_CheckAmmo_0_001CC250(s32);
 s32 Option_GetMoveEffect_2_001A9440(void);
 void Player_PlayMoveSe_1_001CA4A0(u8, u8);
 void sceVu0OuterProduct(Vec *, Vec *, Vec *);
@@ -365,10 +350,8 @@ s32 MapColl_RayCastAll_0_001B2F30(s32, Res *, Ray_Player_UpdateArmBones_0_001C5D
 s32 Combat_SumResist_0_001AB500(void *, void *);
 void Player_PlayHurtSe_0_001CA2B0(s32);
 u16 Rand_Next_3_0015ED20(u32);
-f32 atan2f(f32, f32);
 void sceVu0RotMatrixZ(MtxF *, MtxF *, f32);
 void sceVu0CameraMatrix(void *, Vec *, Vec *, Vec *);
-void memcpy(s32, s32, s32);
 M2C_UNK Pool_Free_2_00128580(s32, s32);
 s8** ActorList_FromHandle_1_001A5970(s8 *);
 void Enemy_UpdateModelMatrix_0_001A7E60(void);
@@ -4276,7 +4259,7 @@ s32 PlayerData_Get_2_001C9BA0(void) {
 
 /* PlayerData_Load_1_001C9BB0 */
 void PlayerData_Load_1_001C9BB0(s32 arg0) {
-    memcpy((*(s32 *)&gPlayerSdata_00201E20), arg0, 0x10A0);
+    memcpy((void *)((*(s32 *)&gPlayerSdata_00201E20)), (void *)arg0, 0x10A0);
     Player_RecalcStats_1_001CEDC0(3);
     Player_RefreshEquipModel_0_001CEA50(0);
 }

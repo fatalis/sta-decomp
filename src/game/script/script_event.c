@@ -1,6 +1,7 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/script.h"
+#include "sdk/string.h"
 /* a view of ScriptSlot, not merged */
 typedef struct { u8 b[0x258]; } R;
 /* a view of ScriptMgr, not merged */
@@ -13,8 +14,6 @@ u32 Script_SendEventImpl_1_00166DA0(ScriptMgr *arg0, s32 arg1, s32 arg2);
 void Script_SendEvent_2_00166F80(s32 arg0, s32 arg1, s32 arg2);
 void Script_InitContext_1_00166F90(H **arg0, s32 arg1, s32 arg2, u32 arg3);
 s8 Script_Exec_2_00166170(void *, void *);
-void Script_ResetSlot_1_00164F10(ScriptSlot *);
-void memset(void *, s32, s32);
 
 /* Script_RunEvent_2_00166C10 */
 s32 Script_RunEvent_2_00166C10(ScriptMgr *o, s32 i) {

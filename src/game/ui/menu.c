@@ -7,6 +7,8 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/player.h"
+#include "sdk/math.h"
 typedef struct { char pad[0x40]; char sub[0x210]; } E_MenuLayout_GetSub_1_00189020;
 typedef struct { char pad[0x250]; } E_MenuLayout_Get_1_00189050;
 typedef struct { s32 pad0; s32 a0; u8 pad8[0x28]; } Item;
@@ -24,7 +26,6 @@ typedef struct { u8 b[4]; } Buf;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; } B_Menu_Draw_1_00189F40;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } B_Pause_Update_0_0018A650;
 typedef struct { u8 pad[0x14]; B_Pause_Update_0_0018A650 x14; } Arg;
-extern s32 gMenuSbss_002020DC;
 extern u32 D_004A01D8[];
 extern s32 D_004A01DC[];
 extern u32 D_0049FF88[];
@@ -48,9 +49,7 @@ extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
 extern s8 gMenuBss_004A0B20[];
 extern void (*gMenuData_001F2930[])(void *);
-extern void (*gMenuData_001F2880[])(void *);
 extern u8 D_004A0B2B[];
-extern void (*gMenuData_001F27D0[])(void *);
 extern u8 gMenuBss_004A0B28[];
 extern s8 D_004A0B2F[];
 extern s8 D_004A0B29[];
@@ -67,21 +66,7 @@ extern f32 gMenuData_001F29E0[];
 extern f32 gMenuData_001F29E4[];
 extern f32 gMenuData_001F29E8[];
 extern f32 gMenuData_001F29EC[];
-extern s32 gMenuSbss_002020E8;
-extern s32 gMenuSbss_002020E0;
-extern s32 gMenuSdata_00201CF0;
-extern f32 gMenuSbss_0020210C;
-extern f32 gMenuSbss_00202110;
-extern f32 gMenuSbss_00202114;
-extern s32 gMenuSbss_002020F0;
-extern s32 gMenuSdata_00201CF4;
-extern f32 gMenuSbss_002020D8;
-extern f32 gMenuSbss_00202108;
-extern f32 gMenuSbss_00202104;
-extern s64 gMenuSbss_002020F8;
-extern s32 gMenuSbss_00202100;
 extern u16 gMenuBss_00317230[];
-extern u16 gMapCommandBss_00317238[];
 extern u16 D_0031723A[];
 s32* Save_GetSlotInfo_0_00188FF0(void);
 s32* Menu_GetStateBuf_0_00189000(s32 arg0);
@@ -125,7 +110,6 @@ void ItemMenu_Reset_0_0019DF80(s32 *);
 void GameOver_Reset_0_0019E8A0(s32 *);
 void Save_ParseOptions_1_001A8B90(s32);
 void Save_ParseOptionsB_0_001A8F00(s32);
-f32 fabsf(f32);
 
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */

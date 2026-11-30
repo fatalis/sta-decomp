@@ -1,9 +1,9 @@
 #include "m2c.h"
 #include "common.h"
+#include "sdk/libvu0.h"
 typedef union { u128 q[4]; f32 f[16]; } M;
 typedef struct { u8 pad[0x1D8]; u8 f; } O;
 extern s32 gMapSbss_00201E80;
-void sceVu0CopyVector(Vec *, Vec *);
 s32 MapColl_CapsuleCastAll_1_001B3240(O *, M *, Vec *, s32, u8);
 
 s32 Map_RaycastCapsule_0_00145D10(Vec *a0, Vec *a1, s32 a2, s32 a3, M *out) {

@@ -1,16 +1,14 @@
 #include "common.h"
 #include "m2c.h"
 #include "actor.h"
+#include "game/enemy.h"
+#include "game/data.h"
 typedef struct { u8 b0 : 3; u8 b3 : 1; u8 b4 : 4; } F;
-extern s8 gEnemyGlobalSbss_00201F1C;
-extern s8 gEnemyGlobalSbss_00201F18;
 extern F D_00222A53[];
 void Enemy_SetGlobalFlagF1C_0_0013D680(s8 arg0);
 u8 Enemy_GetGlobalFlagF1C_0_0013D690(void);
 void Enemy_SetAiDisabled_0_0013D6A0(s8 arg0);
 u8 Enemy_IsAiDisabled_0_0013D6B0(void);
-f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *a);
-void Enemy_UpdateFade_0_0013D760(Actor *o, f32 dt);
 s32 EnemyScr_Event2020_1_00140EF0(Actor *);
 
 /* Enemy_SetGlobalFlagF1C_0_0013D680 */

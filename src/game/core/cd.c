@@ -1,8 +1,8 @@
 #include "common.h"
+#include "game/data.h"
 void memset(s32 *, s32, s32);        /* extern */
 s32 sceCdInit(s32);                             /* extern */
 void sceCdMmode(s32);                        /* extern */
-extern s32 gCdSbss_00201F84;
 extern s32 gFileBss_002F20C0[];
 extern s32 gFileBss_0030A0D0[];
 

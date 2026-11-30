@@ -4,6 +4,8 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 typedef UiArg Arg;
 typedef struct { s32 id; s32 o1; s32 o2; } Ent;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent e[1]; } Tbl;
@@ -42,8 +44,6 @@ typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo_0_00196330 *MenuLayout_GetSub_1_00189020(s32);
-void sprintf(s8 *, const s8 *, ...);
-void strcpy(s8 *, const s8 *);
 Entry_DbCharProc_DrawInfo_0_00196330 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetCategory_0_001AFBD0(s32);
 E_DbCharProc_DrawInfo_0_00196330 *Item_GetTable_1_001AFC90(void);

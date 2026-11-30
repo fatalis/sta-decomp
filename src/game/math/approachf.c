@@ -1,5 +1,5 @@
 #include "m2c.h"
-f32 fabsf(f32);
+#include "sdk/math.h"
 
 f32 Approachf_3_00187770(f32 cur, f32 tgt, f32 spd) {
     f32 d = tgt - cur;

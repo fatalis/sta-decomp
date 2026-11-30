@@ -2,17 +2,14 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/ui.h"
+#include "game/data.h"
+#include "sdk/math.h"
 typedef struct { Qword q[9]; } E;
-extern s32 gDrawSbss_00201F3C;
 extern Qword gUiGaugeBss_0048C4B0[];
-extern s32 gUiDrawSbss_0020206C;
-extern s32 gUiDrawSdata_00201CD4;
-extern s32 gUiDrawSdata_00201CD8;
+extern s32 gDrawSbss_00201F3C;
 void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode);
 void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang);
 s32 GsPkt_Alloc_3_00154A80(s32);
-f32 sinf(f32);
-f32 cosf(f32);
 
 /* Ui_BeginSprites_1_00181420 */
 // mwcc=mwcps2-3.0b38-030307

@@ -1,14 +1,10 @@
 #include "game/collision.h"
+#include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 
 extern Vec gZeroVec_003139A0;
-extern s32 gCollSweepSegmentsInitSbss_00201F24;
 
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyVector(Vec *, Vec *);
-f32 sqrtf(f32);
 
 void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
                                       CollSegment *b0, CollSegment *b1) {

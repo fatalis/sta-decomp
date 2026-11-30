@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/ui.h"
-extern f32 gUiScrollSdata_00201CD0;
+#include "game/data.h"
 
 /* Ui_Nop_2_00180F40 */
 void Ui_Nop_2_00180F40(void) {

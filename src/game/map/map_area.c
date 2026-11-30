@@ -11,6 +11,8 @@
 #include "actor.h"
 #include "game/mdl.h"
 #include "game/map_object_records.h"
+#include "game/enemy.h"
+#include "sdk/math.h"
 /* a view of MdlRes, not merged */
 typedef struct {
     u8 pad00[0x10];
@@ -151,7 +153,6 @@ extern s32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
 extern MapObjArea **gMapSbss_00201E88[2];
 extern s32 gMapSbss_00201E80;
-extern s32 gGfxBuildViewMatricesSbss_002022C0;
 extern f32 gGfxBuildViewMatricesBss_004B4BD0[];
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m);
 void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key));
@@ -163,7 +164,6 @@ s32 Map_GetFogEntry_0_001B40F0(void *arg0, s32 arg1);
 void Map_UpdateFog_0_001B4100(MapObjArea *a);
 void Map_UpdateSfxVisibility_0_001B41C0(O_Map_UpdateSfxVisibility_0_001B41C0 *o);
 void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o);
-void Map_UpdateBones_0_001B4AF0(MapObjArea *a);
 void Map_UpdateArea_0_001B4B50(u8 *arg0, f32 f);
 void Map_SetOrigin_1_001B4BD0(O_Map_SetOrigin_1_001B4BD0 *o, f32 *v);
 void Map_ResetArea_1_001B4F20(S_Map_ResetArea_1_001B4F20 *a);
@@ -186,11 +186,9 @@ void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, 
 void Sfx_SetFlag_0_00167640(s8 *, s32);
 u32 MapState_GetCounter_0_001AA1E0(s32, s16);
 void Player_GetPos_1_001C9410(Vec *);
-f32 fabsf(f32);
 Actor** EnemyData_Alloc_0_001A7D90(u16);
 void Enemy_SetPartModel_0_001A6FF0(Actor *, MapObjArea **, u16);
 s32 Enemy_Get5B2b3_1_0013E830(Actor *);
-void Enemy_Despawn_0_001A6C10(Actor *);
 void Enemy_Respawn_1_001A6C90(Actor *);
 u32 Rand_Next_3_0015ED20(void);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);

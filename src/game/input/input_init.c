@@ -1,11 +1,7 @@
 #include "game/input_port.h"
+#include "game/ee.h"
+#include "sdk/string.h"
 
-void *memset(void *, s32, u32);
-s32 Pad_Init_3_001D7290(s32 mode);
-void Pad_UpdateAll_3_001D7350(void);
-s32 Pad_PortOpen_3_001D72F8(s32 port, s32 slot);
-void Pad_ClearRepeat_3_001D7C80(s32 port, s32 slot, u16 mask);
-void Pad_SetRepeat_3_001D7C08(s32 port, s32 slot, u16 mask, u16 delay, u16 interval);
 
 static inline InputPort *getPort(s32 port) {
     return &gMenuBss_00317230[port];

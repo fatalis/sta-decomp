@@ -3,6 +3,10 @@
 #include "m2c.h"
 #include "game/entity.h"
 #include "game/mdl.h"
+#include "game/enemy.h"
+#include "game/player.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x140]; s16 id; u8 p142[2]; f32 f144; u8 p148[8]; f32 f150; } Ent_Actor_UpdateAttachments_0_0013AB00;
 typedef struct { u8 pad[0x2A]; u8 a; u8 b; } Pt_Actor_UpdateAttachments_0_0013AB00;
 typedef struct { u8 pad[0x2A]; u8 x2A; } Pt_Actor_UpdatePhysics_0_0013ACE0;
@@ -51,25 +55,15 @@ void Actor_Translate_1_0013B960(s8 *arg0, f32 *arg1);
 void Combat_ProcessHitWrap_0_0013BA60(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 Actor_IsFlag1Clear_1_0013BA70(s32 arg0, s32 arg1, S *s);
 u8 Actor_CanTarget_0_0013BA90(s8 *a0, Actor *a1);
-void EnemyScr_Event2012_1_001419C0(Actor *, f32);
-void Enemy_UpdateMotion_1_0013CBC0(Actor *, f32);
 void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 Pt_Actor_UpdateAttachments_0_0013AB00* Enemy_GetPartValue_1_0013DCA0(Actor *, u8);
 void *Enemy_GetPart_1_0013DC70(void *, u8);
 void Mdl_AnimateCur_0_00171AF0(MdlInst *, u16, u8, u8, f32);
 void Mdl_BlendMotion_0_00171980(MdlInst *, u16, u8, u8, f32, f32);
-void sceVu0SubVector(Vec*, void *, void *);
-void sceVu0CopyVector(void *, void *);
-void sceVu0CopyMatrix(void *, void *);
 void Actor_UpdateBones_0_001370A0(Actor *);
-void sceVu0ApplyMatrix(Vec*, void *, void *);
-void sceVu0AddVector(void *, void *, void *);
 u32 Enemy_Get5B2b6w2_1_0013E750(Actor *);
-void sceVu0ScaleVector(Vec *, void *, f32);
-void EnemyScr_Event2023_1_00140CB0(Actor *, u8 *, f32 *, f32 *);
 s8* Enemy_GetParamPtr290_1_0013DE50(Actor *);
 f32* Enemy_GetModelData_1_0013DCE0(Actor *);
-void Enemy_SyncPosition_0_0013E370(Actor *);
 f32 Enemy_GetHeightAboveFloor_0_0013E3C0(Actor *);
 s32 Ent_IsNull0_1_0013EE30(void *);
 s32 Enemy_IsDead_1_0013EEE0(Actor *);
@@ -81,29 +75,21 @@ void EnemyScr_Event200COnHit_1_00142320(Actor *, s32, u8);
 void Enemy_Get5B3b2_1_0013E820(Actor *);
 void Enemy_SetStateResetTimer_1_0013E7E0(Actor *, u8);
 void Quat_ToMatrixB_2_0015E580(Mtx *, void *);
-void sceVu0MulMatrix(void *, void *, void *);
 f32* Enemy_GetPositionPtr_2_00140460(Actor *);
-void Enemy_HidePart_1_001A8B10(Actor *, u8);
 void Enemy_Set5B6b2_1_0013EAE0(Actor *, s32);
 void Enemy_Set5B6b3_1_0013EAB0(Actor *, s32);
 void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
 void Combat_DispatchAttack_0_00139D30();
-void Actor_OffsetColliders_1_00137730(Actor *, Vec *);
 void Actor_ResolveActorCollision_0_0013A2C0(Actor *, f32);
 void Actor_ResolveWallCollision_0_0013A450(Actor *, f32);
 void Actor_ResolveGround_0_0013A720(Actor *, f32);
 void Enemy_UpdateAI_1_00136400(Actor *, f32);
 void Actor_ResolveActorCollisionB_1_0013A190(Actor *, f32);
-void Actor_ProcessHitEvents_0_00139F30(Actor *);
 void Actor_UpdateAttachedColliders_0_00139E20(Actor *);
-void Player_UpdateArmBones_0_001C5DE0(Actor *);
 void Enemy_UpdateSfxTransform_0_001A83E0(Actor *);
 u8 Enemy_Get81_1_0013FC00(Actor *);
 s32 Enemy_GetCollider_0_0013FB90(void *, u8, void *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
 void Draw_ShadowDisc_0_00156920(Buf *);
-f32 sqrtf(f32);
 s32 Enemy_IsAiDisabled_0_0013D6B0(void);
 s32 Ent_GetTypeByte_1_0013E220(Actor *);
 u8 EnemyScr_Event2001_1_00142820(Actor *, s32);

@@ -6,6 +6,7 @@
 #include "game/data.h"
 #include "game/mdl.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[0xA]; Flags8_6x2 f24; Flags8 f25; u8 pad26[4]; u16 x2A; u8 pad2C[4]; } A;
 typedef struct { u8 st:2; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } F50;
 typedef struct { u8 b0:1; u8 c:2; u8 r:5; } F51;
@@ -47,7 +48,6 @@ void MapObj_UpdateAll_0_001BAB70(MapObjArea *o, f32 dt);
 void MapObj_InitAnim_1_001BB320(s8 *p, u32 i);
 void MapObj_SpawnContainedItem_0_001BB760(C_MapObj_SpawnContainedItem_0_001BB760 *c, s32 f, s32 id, void *m, s32 lift);
 void MapObj_Create_0_001BB8A0(s32 a0, MapObjArea *o, s32 a2);
-void sceVu0CopyVector(Vec *, Vec *);
 void MapObj_CheckProximity_0_001B7F90(A *, B *, s32, s32);
 void Trap_SetState_0_001BA850(f32, f32, MapObjArea *, s32);
 void Trap_UpdateIdle_1_001BA680(MapObjArea *, s32, f32, f32);
@@ -61,7 +61,6 @@ void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void (*)(void));
 void Trap_Attack_0_001BAA10(void);
-void sceVu0ApplyMatrix(Vec *, s8 *, Vec *);
 void* Sfx_Spawn_2_00169B50(u16, s32, s32, s32);
 void* Sfx_SpawnFromStam_2_00169BD0(u16, s32, u8 *, s32, s32, s32);
 void Sfx_SetTransform_1_001677C0(void *, s8 *);

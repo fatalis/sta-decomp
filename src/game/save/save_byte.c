@@ -2,6 +2,7 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
+#include "sdk/string.h"
 typedef InvSlot Slot;
 typedef struct { u8 pad0[0x2E]; u8 x2E; u8 x2F; u8 pad30[0x5C00 - 0x30]; Slot slot[0x400]; } W;
 typedef struct { u8 x0[0x20]; u8 x20[0x20]; u8 x40[0x20]; u8 x60[0x120]; u8 x180[0x40]; } Rec_Save_InitNewGame_1_001AA760;
@@ -33,7 +34,6 @@ void Save_InitNewGame_1_001AA760(void);
 void Save_BuildGame_1_001AAAE0(Big_Save_BuildGame_1_001AAAE0 *b);
 void Save_BuildOptions_1_001AB0A0(Big_Save_BuildOptions_1_001AB0A0 *b);
 Sv* PlayerData_Get_2_001C9BA0(void);
-void memset(void *, s32, s32);
 
 /* Save_GetByte2E_0_001AA740 */
 u8 Save_GetByte2E_0_001AA740(void) {

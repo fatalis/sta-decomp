@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/core.h"
+#include "game/data.h"
 typedef struct { u8 stat, second, minute, hour, pad, day, month, year; } Clk;
 typedef struct { s32 a, b; } Pair;
 typedef struct { s8 a, b; } P;
@@ -9,7 +10,6 @@ extern Clk gPlayTimeSbss_00202388;
 extern Clk gPlayTimeSbss_00202398;
 extern Clk gPlayTimeSbss_00202380;
 extern CdClock gPlayTimeSbss_002023A0;
-extern int gPlayTimeSbss_00202390;
 s32 PlayTime_Update_1_001DF670(void);
 s32 PlayTime_Diff_2_001DF790(Clk a, Clk b);
 s32 PlayTime_DiffNow_2_001DF910(void);

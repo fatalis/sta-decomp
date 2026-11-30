@@ -4,6 +4,8 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } O_SaveMenu_ConfirmLoad_0_0018D060;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
@@ -12,7 +14,6 @@ typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_
 typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
 extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
-extern f32 gOptionBss_004A1060[];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuData_001F2A50;
 extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
 void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
@@ -31,9 +32,6 @@ s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
 void SaveMenu_UpdateCardFlags_1_0018E120(s32, s32 *);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
-f32 sinf(f32);
-f32 fabsf(f32);
-void sprintf(s8 *, s8 *, ...);
 void Text_Draw_2_001875C0(s8 *, s32, u32, f32, f32, f32);
 s8 MenuStack_Pop_1_00189EA0(void);
 void SaveMenu_Load_0_0018DA20(s8 *);

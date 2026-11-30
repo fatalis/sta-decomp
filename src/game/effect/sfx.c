@@ -4,6 +4,7 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/fx.h"
+#include "sdk/math.h"
 typedef struct { s32 a, b; } P_Sfx_GetState_0_001672B0;
 typedef struct { P_Sfx_GetState_0_001672B0 p[8]; } Q_Sfx_GetState_0_001672B0;
 /* FxInstance, xE80 copied as one struct */
@@ -23,7 +24,6 @@ extern FxParticle *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
 extern u8 gSfxBss_003406D0[];
 s32 Sfx_Release_1_00167030(char *p);
-void Sfx_Free_1_001670E0(FxInstance *o);
 void Sfx_RequestStop_1_00167240(FxInstance *o);
 f32 Sfx_GetParam180_1_00167260(void *arg0);
 void Sfx_SetParam180_1_00167270(void *arg0, f32 fparg0);
@@ -45,7 +45,6 @@ void Sfx_SetMatrixOrAim_0_00167740(void *a, void *b);
 void Sfx_SetTransform_1_001677C0(s8 *arg0);
 void Tex_Release_1_00177570(s32);
 void Vec_GetYawPitchBetween_1_00146310(f32 *, f32 *, s8 *, f32 *, f32 *);
-f32 fabsf(f32);
 void sceVu0RotMatrixX(f32 (*)[4], f32 *, f32);
 void sceVu0RotMatrixY(f32 (*)[4], f32 (*)[4], f32);
 void sceVu0CopyMatrix(f32 (*)[4], f32 *);

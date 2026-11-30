@@ -3,6 +3,7 @@
  * caller's flags (sv). */
 #include "common.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
 typedef struct {
     u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1;
     u8 c0:1; u8 c1:7;
@@ -25,8 +26,6 @@ extern Bits8 D_00222A50[];
 extern s32 gModelEmitSbss_00202008;
 extern s32 gModelEmitSbss_00201F4C;
 extern s32 gModelDrawSbss_00201F48;
-void sceVu0CopyVector(Vec*, void *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
 s32 Gfx_SphereInFrustum_1_00153FA0(Vec *);
 void Mdl_SetBlendMode_1_0016F280(Arg);
 void Mdl_EmitStrip_1_0016DED0(Hd *, MdlInst *, MdlFrame *, Arg);

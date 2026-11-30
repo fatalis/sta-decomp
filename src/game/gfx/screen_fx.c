@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
+#include "sdk/math.h"
 typedef struct { s16 x, y; } V_Weather_Update_0_00157D50;
 /* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
 typedef struct { u8 pad[0x130]; f32 col[3]; f32 sc; V_Weather_Update_0_00157D50 pos[2][8][11]; V_Weather_Update_0_00157D50 vel[2][8][11]; f32 t; } W;
@@ -49,7 +50,6 @@ extern f32 gSoundEmitterBss_002F16C0[];
 extern f32 gGameMainBss_002F1840[];
 extern f32 gScreenFxBss_002F19E0[];
 typedef struct { unsigned char : 7; unsigned char f : 1; char pad[15]; } View_screen_fx;
-extern u8 gScreenFxBss_002F2078[];
 extern s16 gScreenFxBss_002F1A64[];
 extern s16 D_002F1A66[];
 extern u8 gScreenFxBss_002F1A68[];
@@ -111,8 +111,6 @@ void memcpy(V_Weather_Update_0_00157D50 (*)[11], V_Weather_Update_0_00157D50 (*)
 u32 Rand_Next_3_0015ED20(void);
 void memset(void *, s32, s32);
 void Draw_Sprite_1_00155BD0(void *);
-f32 cosf(f32);
-f32 sinf(f32);
 void sceVu0ApplyMatrix(f32 *, f32 *, f32 *);
 void sceVu0InversMatrix(f32 *, f32 *);
 void sceVu0CopyMatrix(f32 *, f32 *);

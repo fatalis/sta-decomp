@@ -5,6 +5,9 @@
 #include "game/map_object.h"
 #include "game/data.h"
 #include "game/fx.h"
+#include "game/gfx.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { s32 r[5]; } R5;
 typedef struct { f32 m[8]; } V8;
 typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
@@ -42,7 +45,6 @@ extern Mtx gMatrixFromData_001F2170;
 extern s32 **gPlayerSbss_002022BC;
 extern s8 gMatrixFromData_001F2150[];
 extern const f32 gFxProcRodata_001FB738[];
-extern u16 gFxProcData_001F1E60[];
 extern E gFxProcData_001F1EA0[];
 void FxProc_InitChase_0_001493E0(FxParticle *o);
 void FxProc_FireAtTarget_0_001494A0(FxParticle *o);
@@ -103,22 +105,17 @@ void Proj_SpawnAttack_0_00146A70(void *, void *, u8, u32);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetPosition_1_00167710(s8*, void *);
 s32 Map_LineTest_1_001470F0(void *, void *, s32, s32, s32, void *);
-void memcpy(void *, void *, s32);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
 Src* EnemyType_Get_0_001A8360(s32);
-void memset(void *, s32, s32);
 s32 Sfx_GetOwner_1_001675D0(FxInstance *);
 void Combat_ProcessHitWrap_0_0013BA60(s32, void *, s8 *, s32);
 f32 sceVu0InnerProduct(void *, void *);
-f32 sqrtf(float);
 u16 Rand_Next_3_0015ED20(void);
 void sceVu0RotMatrixY(f32, void *, void *);
 void sceVu0RotMatrixX(f32, void *, void *);
 void Mtx_RotateToward_0_00146140(void *, f32, f32);
 void sceVu0MulMatrix(void *, void *, Mtx *);
 void sceVu0ScaleVector(void *, void *, f32);
-f32 cosf(f32);
-f32 sinf(f32);
 void sceVu0AddVector(void *, void *, void *);
 void sceVu0SubVector(void *, void*, void*);
 void Actor_GetDirNormalized_0_00146570(Actor*, void *);
@@ -128,7 +125,6 @@ f64 fptodp(f32);
 f64 dpadd(double, double);
 f32 dptofp(double);
 void GlowFx_Stop_0_001E0D30(f32, s32);
-s32 GlowFx_Start_0_001E1050(void);
 void GlowFx_SetParams_0_001E0F30(f32, f32, s32, Vec *, Vec *);
 void *Player_GetPosition_1_00145730(void);
 Actor* Proj_FindNearestEnemy_0_00147450(f32, void *);
@@ -137,8 +133,6 @@ void Sfx_RequestStop_1_00167240(s32);
 void Actor_GetDir_1_001465C0(Actor *, Vec *);
 Actor* Proj_FindEnemyInCone_0_00146EF0(f32, s8 *, f32, Vec *, f32, s32);
 void Vec_GetYawPitchBetween_1_00146310(s8 *, Vec *, s8 *, f32 *, f32 *);
-f32 fabsf(f32);
-f32 atan2f(f32, f32);
 s32 Map_RaycastCapsule_0_00145D10(FxParticle *, Vec *, s32, s32, Res *);
 void Proj_SpawnFromSource_0_00146980(void *, Res *, s32);
 void EnemyScr_Event2015_1_00141510(s8 *, u8, s32, s32);

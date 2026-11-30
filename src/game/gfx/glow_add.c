@@ -1,9 +1,9 @@
 #include "m2c.h"
 #include "game/gfx_types.h"
-void sceVu0CopyVector(f32 *, f32 *);
-void memset(void *, s32, s32);
+#include "game/gfx.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 extern s32 gGlowInitBss_0030D184[];
-extern s32 D_0030D188[];
 /* one list of glow indices per kind */
 typedef struct { u16 n; u16 l[0x40]; } GlowList;
 extern GlowList gGlowInitBss_0030D588[];

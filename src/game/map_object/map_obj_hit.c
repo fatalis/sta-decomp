@@ -1,4 +1,5 @@
 #include "game/map_object_records.h"
+#include "sdk/string.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -15,7 +16,6 @@ typedef struct {
     u8 pad10[0x20];
 } MapObjEvent;
 
-void memset(void *, s32, s32);
 s32 Combat_SumResist_0_001AB500(u16 *, u16 *);
 void MapObj_PlayAnimImpl_1_001B8350(s32, u32, s32);
 s8 *MapObj_Find_1_001B19A0(s32);

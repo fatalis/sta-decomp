@@ -2,18 +2,20 @@
 #include "m2c.h"
 #include "actor.h"
 #include "common.h"
+#include "game/entity.h"
+#include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
 typedef struct { u8 p:4; u8 v:3; } BF30;
 typedef struct { u8 p:1; u8 v:1; } BF31;
-extern u8 gCombatSdata_00201C48;
 extern Ids gCombatSdata_00201C40;
 extern s32 gMapSbss_00201E80;
 void Combat_CalcDamage_1_00132DB0(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd);
 f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3);
 void Combat_RollStatusEffects_2_00133FD0(Actor *arg0, s8 *arg1, u8 *arg2);
-s32 Enemy_TurnTowardTarget_1_00134180(Actor *o, f32 rate);
 void Enemy_CalcAimOffset_1_00134620(s8 *a, Vec *pos, Vec *tgt);
 u8 Enemy_UpdateMovement_1_00134960(s8 *a);
 void Enemy_ExecMoveCmd_1_00134D70(s8 *a0, s32 a1);
@@ -23,15 +25,12 @@ u8 Enemy_EvalAttackRange_1_00135990(s8 *a, f32 *pl, f32 *pc, f32 *py);
 void Combat_ResolveHit_1_00135E30(s32 a, u8 mm, s8 *b, s8 *c, s8 *d, s8 *e);
 s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
 u16 Enemy_GetSelPartValue_1_0013E410(Actor *);
-f32 Enemy_GetDistSqToPlayer_1_001402A0(Actor *);
 f32 Enemy_GetAngleToPlayer_1_0013FFC0(Actor *);
-f32 Enemy_GetYawToPlayer_1_00140160(Actor *);
 s32 Rand_Range_3_0013D500(s32);
 void EnemyScr_Event2025_1_00140770(Actor *, s8 *, u8, u8, u8);
 s32 Enemy_Get5B4m1_1_0013E6C0(Actor *);
 void Enemy_Set5B4b0_1_0013E6A0(Actor *, s32);
 s32 Enemy_Get5B4b1_1_0013E690(void *);
-void Enemy_Set5B4b1_1_0013E670(Actor *, s32);
 s32 Enemy_Get6B8_1_0013EF40(Actor *);
 s32 Enemy_Get6B9_1_0013EF00(Actor *);
 u32 Enemy_GetMaxHp_2_0013F700(void *);
@@ -46,7 +45,6 @@ Vec* Enemy_GetPositionPtr_2_00140460(void *);
 void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0CopyVector(Vec *, Vec *);
-f32 sqrtf(float);
 void Enemy_AddStatusFlags_1_0013E4F0(Actor *, s32);
 f32 Enemy_GetTurnRateRad_1_0013DE20(Actor *);
 s32 EnemyScr_Event2020_1_00140EF0(Actor *);
@@ -54,12 +52,9 @@ void sceVu0Normalize(Vec *, Vec *);
 void sceVu0InterVector(f32, Vec *, Vec *, Vec *);
 f32 Vec_YawAngle_2_0013FC10(void *);
 Vec* Enemy_GetRotationPtr_1_00140430(void *);
-s32 Enemy_GetModelParam174_1_0013DD10(void *);
 s32 Enemy_GetModelData_1_0013DCE0(void *);
 s32 Enemy_IsWaypointReachable_0_001434F0(s32, s32, Vec *, u8);
 void Enemy_GetForwardVector_2_001403D0(s8 *, Vec *);
-f32 sinf(f32);
-f32 cosf(f32);
 void sceVu0AddVector(void *, void *, s8*);
 void Enemy_CopyRotation_2_00140440(s8*, void *);
 u8 Enemy_PickNearestWaypointToward_1_001435D0(s8 *, s8 *, Vec *);
@@ -94,7 +89,6 @@ s32 Player_IsMoving_0_001C9A80(void);
 s32 Player_GetFlag521b5_1_00145620(void);
 s32 Enemy_Get5B4b2_1_0013E660(s8 *);
 s32 Enemy_Get5B4b4_1_0013E610(s8 *);
-void memset(void *, s32, s32);
 void Enemy_RaycastMapB_0_0013D320(s32, Hit *, Vec *, s32, s32);
 void Combat_ApplyHitEffect_0_00132BA0(s32, u8, s8*, s8*, s8*, s8*);
 s32 Enemy_GetPartFlag_0_0013DCC0(void);

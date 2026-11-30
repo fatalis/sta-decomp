@@ -2,8 +2,8 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/ui_types.h"
+#include "game/data.h"
 typedef struct { s32 n; f32 f[4]; s16 h[4]; UiColor col; } E;
-extern s32 gMenuDrawSbss_002020C0;
 extern E gMenuDrawBss_0048DB60[];
 extern const Vec gMenuDrawRodata_001FCBA0[];
 extern const Vec gMenuDrawRodata_001FCC30[];

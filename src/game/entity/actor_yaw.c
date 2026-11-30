@@ -1,8 +1,7 @@
 #include "common.h"
+#include "sdk/math.h"
 
 void Actor_GetDir_1_001465C0(void *a, f32 *v);
-f32 atan2f(f32 y, f32 x);
-f32 asinf(f32 x);
 
 void Actor_GetYawPitch_1_00145F40(void *a, f32 *yaw, f32 *pitch)
 {

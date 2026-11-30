@@ -2,6 +2,9 @@
 #include "common.h"
 #include "game/enemy.h"
 #include "actor.h"
+#include "game/entity.h"
+#include "game/data.h"
+#include "sdk/string.h"
 /* a view of Actor, not merged */
 typedef struct { u8 pad[0x613]; u8 b613; f32 f614; u8 pad2[0xA9]; u8 b6C1; } Obj613;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:3; u8 b6:1; u8 b7:1; } F0;
@@ -38,7 +41,6 @@ typedef struct {
     Vec x130[3];
 } S;
 typedef struct { u8 pad[0x1C]; u8 x1C:2; } R;
-extern u8 gEnemyAiSbss_00201F10;
 void Enemy_UpdateAI_1_00136400(Obj613 *a, f32 dt);
 void Enemy_InitState_1_00136700(Actor *a0);
 u32 Enemy_Get5B4b5_1_0013E4D0(Actor *);
@@ -54,8 +56,6 @@ void Enemy_ExecMoveCmdInt_1_00135240(Actor *, s32);
 void Enemy_CopyVec660_1_00140350(Actor *, s8 *);
 void Enemy_CopyVec670_1_00140330(Actor *, s8 *);
 u8 Enemy_UpdateMovement_1_00134960(Actor *);
-s32 Enemy_TurnTowardTarget_1_00134180(Actor *, f32);
-void memset(void *, s32, s32);
 void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
 R* Enemy_GetParamPtr290_1_0013DE50(Actor *);
 f32* Enemy_GetPositionPtr_2_00140460(Actor *);
@@ -66,11 +66,9 @@ u16 Enemy_GetMaxHp_2_0013F700(Actor *);
 u8 Enemy_GetParamByte6_1_0013E080(Actor *);
 s32 Rand_Range_3_0013D500(u8);
 void Enemy_AddHp_2_0013F710(Actor *, s32);
-void Enemy_Set5B1b3IfUnlocked_1_0013E9D0(Actor *, s32);
 void Enemy_Set5B4b3_1_0013E620(Actor *, s32);
 void Enemy_Set5C8_1_0013E450(Actor *, f32);
 void Enemy_Set5C0_1_0013E470(Actor *, f32);
-void EnemyScr_EventInit_1_001428C0(Actor *);
 
 /* Enemy_UpdateAI_1_00136400 */
 #define B613(a) ((a)->b613)

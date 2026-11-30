@@ -6,6 +6,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/ui_types.h"
+#include "sdk/stdio.h"
 typedef union { u32 w; u8 c[4]; } Col_MenuProc_DrawItemList_0_0018B860;
 /* a view of UiElem, not merged */
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; Col_MenuProc_DrawItemList_0_0018B860 c; } Item_MenuProc_DrawItemList_0_0018B860;
@@ -61,14 +62,6 @@ extern s32 gSaveMenuSlotBss_004A0FF8[];
 extern Tbl gSaveMenuSlotData_001F2A30;
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuSlotData_001F2A10;
 extern U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10;
-extern f32 gSaveMenuSlotSbss_0020211C;
-extern char gStrSavedataD_001FCD00[];
-extern char gStrHp4d4d_001FCD10[];
-extern char gStrMp4d4d_001FCD20[];
-extern char gSaveMenuSlotRodata_001FCD30[];
-extern char gStrTime2d2d2d_001FCD40[];
-extern char gStrEmpty_001FCD58[];
-extern char gSaveMenuSlotRodata_001FCD60[];
 void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o);
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f);
@@ -83,7 +76,6 @@ void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void SaveSys_GetSlotCount_0_001E5E80(void *);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
-void sprintf(char *, char *, ...);
 void Text_Draw_2_001875C0(f32, f32, f32, char *, s32, u32);
 char* DbMap_GetLocationName_1_00195AA0(s32);
 char* Msg_GetText_2_00195B10(s32);

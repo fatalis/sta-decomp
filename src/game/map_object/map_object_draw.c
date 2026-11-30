@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[6]; u8 x20; s8 x21; s8 x22; u8 pad23; Flags8 f24; u8 pad25[0xB]; } A;
@@ -30,14 +32,10 @@ void Sfx_SetFlag_0_00167640(void *, s32);
 s8* Mdl_GetFrameData_0_001715B0(s32 **);
 void Map_BuildNodeMatrix_0_001B5B30(Mtx *, A *);
 void Player_GetPosB_0_001C9490(Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0CopyMatrix(B *, Mtx *);
 s8* Map_FindSfxEntry_0_001B7300(MapObjArea *, s32);
 void Light_CopyColor_0_0015B6B0(Vec *, s8 *);
 void Fog_SetReg_0_0015B1C0(Vec *, s8 *);
-void sceVu0CopyVector(Vec *, s32 *);
 void Mtx_ScaleRotation_0_0015CC40(void *, f32);
-void memcpy(void *, void *, s32);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, Big *, Vec *, s8 *, s32, s32);
 void Mdl_DrawMeshes_1_0016C7E0(s32 *, s32 *, s8 *, Key);
 void Mdl_DrawMeshesB_1_0016CD80(s32 *, s32 *, s8 *, Key);

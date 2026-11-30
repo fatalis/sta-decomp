@@ -4,6 +4,9 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/math.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { f32 m[4]; f32 x; f32 y; } S_Ui_DrawGauge_0_00182EF0;
 typedef union { f32 raw[0x8]; S_Ui_DrawGauge_0_00182EF0 v; } U_GaugeFrame;
 typedef struct { u8 pad[0x6C]; s8 *p; } O_Ui_DrawCursorB_0_00183090;
@@ -144,26 +147,19 @@ void Menu_DrawRingE_0_00185B40(s32 a0, f32 f);
 void Menu_DrawStatRing_0_00186440(s32 a0, s32 a1, s32 a2, s32 a3, f32 f);
 u32 Menu_CalcStatBar_0_001866B0(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);
 void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id, u32 mode, u32 p);
-f32 sinf(f32);
 void *MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, void *, s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, f32 *, s8 *, s32 *, s32);
 void Ui_DrawElem_1_00182C10(void *, void *);
-void sprintf(void *, void *, ...);
 O_Ui_LoadItemImageSmall_3_001833E0* ImageLoader_Request_1_001E1570(void *, s32);
 void Tex_Release_1_00177570(void *);
 void *Tex_Find_1_00177AF0(s32, s32);
 s32 Tex_HashName_2_00177F80(void *);
 void *MenuLayout_Get_1_00189050(s32);
-f32 atanf(f32);
-f32 cosf(f32);
 void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a1, u32 mode, s32 id);
-f32 sqrtf(f32);
 E* Item_GetTable_1_001AFC90(void);
-f32 fabsf(f32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
-u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
 s32 Text_Render_2_00188010(void *, Color);
 typedef struct { u8 pad[0x418]; s16 max; s16 hp; } Stats_MenuProc_DrawWeight_0_00185D70;
@@ -665,7 +661,6 @@ typedef struct { u8 pad0[0x54]; Sprites_MenuProc_DrawItemStats_0_00184280 *x54; 
 typedef struct { u8 pad0[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_MenuProc_DrawItemStats_0_00184280;
 u8 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetStatValue_0_00187130(s32, s32);
-void strcpy(s8 *, s8 *);
 s32 Item_GetCategory_0_001AFBD0(s32);
 extern U_GaugeFrame gMenuProcDrawItemStatsData_001F2720;
 extern s8 gUiGaugeBss_0048D0A0[];

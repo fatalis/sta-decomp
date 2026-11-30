@@ -1,5 +1,6 @@
 #include "common.h"
 #include "m2c.h"
+#include "game/data.h"
 typedef struct { u8 pad[0x14]; s32 x14; s32 x18; } Hdr;
 extern Hdr *gFontLoadSbss_002020C8;
 extern s32 gFontLoadBss_0048D350[];
@@ -12,15 +13,11 @@ typedef struct {
 typedef struct { f32 x0, x4, x8, xC; u16 x10; u16 x12; u16 x14; u16 x16; } R;
 typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } TEX;
 typedef struct { TEX *n; f32 f[4]; s16 h[4]; Col col; } E;
-extern s32 gMenuDrawSbss_002020C0;
 extern E gMenuDrawBss_0048DB60[];
-extern f32 gTextRenderSdata_00201CEC;
 extern u16 gTextRenderBss_0048D360[];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
-extern s32 gFontLoadSbss_002020C4;
 extern Hdr **gFontLoadSbss_002020CC;
-extern s32 gFontLoadSbss_002020D0;
 void Font_Load_3_00188830(s32 a0);
 void Arc_LoadFile_2_00159DD0(s32, s32, void *, s32 *);
 s32 Tex_HashName_2_00177F80(const void *);

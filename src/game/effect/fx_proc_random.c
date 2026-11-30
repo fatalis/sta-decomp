@@ -2,6 +2,8 @@
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 /* FxParticle, its vectors indexed as arrays */
 typedef struct {
     u8 pad0[0x10];
@@ -36,21 +38,9 @@ void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt);
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o);
 void FxProc_FollowEnemy_0_001489B0(s8 *a0);
 void FxProc_SpawnRandomChild_0_00148B30(Obj *arg0);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(void *, void *, void *);
-f32 fabsf(f32);
-void sceVu0RotMatrixY(void *, void *, f32);
-void sceVu0RotMatrixX(void *, void *, f32);
-void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
-f32 sqrtf(f32);
 u16 Rand_Next_3_0015ED20(void);
 s8* ActorList_Next_2_001A5460(s32 *);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
-void sceVu0SubVector(f32 *, f32 *, f32 *);
-void sceVu0CopyVector(f32 *, f32 *);
 void Fx_GetWorldMatrix_1_00163C80(void *, void *);
 void Mtx_LookDir_1_00146020(s8 *, f32, f32, f32);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct {
     u8 type : 3;
     u8 rest : 5;
@@ -20,8 +22,6 @@ s32 Node_FindById_2_0014DCD0(s8 *, s32);
 s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *, s32, s32, FxNode *);
 s32 Tex_Find_1_00177AF0(u64, s8 **);
 s32 Tex_FindByHash_1_00177B20(u64);
-void sceVu0CopyMatrix(void *, void *);
-void memset(void *, s32, s32);
 extern s8 gMatrixFromData_001F2170[];
 extern s32 gSfxCreateSdata_00201CAC, gSfxAllSdata_00201CB8, gTextureHashSdata_00201CB4;
 extern FxInstance gSfxSystemBss_003407E0[];

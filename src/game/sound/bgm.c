@@ -2,6 +2,8 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/sound_types.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0xC]; u32 n; u8 pad1[4]; u8 v; s8 pan; u8 pad2[0xA]; s32 off[1]; } Tbl_Bgm_Play_0_001D8FC0;
 typedef struct { u32 n; u8 pad[4]; u8 v; s8 pan; u8 pad2[6]; s32 off[1]; } Ent_Bgm_Play_0_001D8FC0;
 typedef struct { s32 off; u8 v; s8 pan; u8 pad[2]; s32 len; } Rec_Bgm_Play_0_001D8FC0;
@@ -42,8 +44,6 @@ s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx);
 s32* Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size);
 s32 sceSifDmaStat(u32 id);
 void SndDrv_SetCallback_1_001D8320(s32, void (*)(void));
-void* memset(void *, s32, u32);
-void FlushCache(s32);
 u32 sceSifSetDma(Dma *, s32);
 
 /* Bgm_DrvGetStatus_0_001D8FA0 */

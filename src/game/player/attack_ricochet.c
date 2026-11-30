@@ -1,4 +1,6 @@
 #include "common.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef struct { u8 pad[4]; u8 n4; u8 n5; u8 n6; B8 f7; } H;
 typedef struct { f32 x0; f32 x4; u8 pad8[4]; union { s32 w; struct { B8 c; B8 d; } b; } xC; } B;
@@ -6,15 +8,9 @@ typedef struct { u16 x0; u16 x2; u8 pad[0x24]; } E;
 typedef struct { u8 pad[0xD]; u8 xD; u8 padE[2]; f32 x10; f32 x14; f32 x18; } T;
 typedef struct { u8 pad[0x10]; Vec x10; u8 pad20[0xC]; T *x2C; } A1;
 void Fx_GetWorldMatrix_1_00163C80(s8 *, Mtx *);
-void sceVu0CopyVector(Vec *, void *);
 void Attack_HandleSfxEvent_1_001D3810(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
 s32 Rand_Next_3_0015ED20(void);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(void *, Vec *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
 void Vec_Reflect_2_00145ED0(Vec *, Vec *, Vec *);
-f32 sqrtf(f32);
 
 static inline H *getH(s8 **pb, u16 *pi) {
     return ((H **)(*pb + 0x210))[*pi];

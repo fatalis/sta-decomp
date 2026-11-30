@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/data.h"
+#include "sdk/libvu0.h"
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } EA;
 typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; u8 used; u8 pad[0xC]; } EB;
 /* a view of MapObjArea, not merged */
@@ -19,10 +21,7 @@ typedef struct { u8 pad0[0x10]; s32 x10; u8 pad14[4]; S **x18; u8 pad1C[4]; } In
 typedef struct { u16 key; s16 x; s16 y; s16 z; } K;
 extern s32 gMapSbss_00201E80;
 #define PP(i) (((S ***)(&gMapSbss_00201E80 + 2))[i])
-extern s32 gGfxBuildViewMatricesSbss_002022C0;
 extern Vec gGfxBuildViewMatricesBss_004B4BD0;
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 Map_StreamGetResult_1_001B0660(Info *);
 void Map_RequestArea_1_001B06E0(u16, Vec *, s32);
 void Map_StreamStart_0_001B0450(void);

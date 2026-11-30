@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/math.h"
 typedef struct { f32 m[3][4]; f32 t[4]; } X;
 extern s8 gMatrixFromData_001F2130[];
 extern s8 gMatrixFromData_001F2140[];
@@ -15,11 +16,8 @@ void Mtx_AxisAngle_2_0015EBB0(f32 (*m)[4], f32 *axis, f32 a);
 void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]);
 void sceVu0CopyMatrix(Mtx *, void *);
 void sceVu0Normalize(Vec *, Vec *);
-f32 fabsf(f32);
 void sceVu0OuterProduct(Vec *, void *, Vec *);
 void sceVu0SubVector(Vec *, Vec *, void *);
-f32 atan2f(f32, f32);
-f32 asinf(f32);
 void sceVu0RotMatrixY(s32, void *, f32);
 
 /* Mtx_FromTransform_0_00145FB0 */

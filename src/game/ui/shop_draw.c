@@ -5,6 +5,7 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "sdk/string.h"
 typedef struct { u16 v[8]; } H;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 ev; s32 btn; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } In;
@@ -12,19 +13,9 @@ typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x30]; u8 x3C; u8 pad3D[0x53]; } E
 typedef struct { u8 pad[5]; u8 kind; } K;
 typedef struct { u8 x0; } K2;
 typedef struct { u64 a:6; u64 b:2; } BF;
-extern Flags8_6x2 gShopDrawBss_004A4340[];
-extern s32 gShopDrawBss_004A4330[];
 extern s32 D_004A4334[];
 extern u8 gEquipDrawBss_00495B60[];
 extern u8 gEquipDrawBss_00496B60[];
-extern f32 gShopDrawSdata_00201D8C;
-extern s32 *gShopDrawSdata_00201D7C;
-extern s32 gShopDrawSbss_00202224;
-extern s32 gShopDrawSbss_00202238;
-extern f32 gShopDrawSdata_00201D84;
-extern f32 gShopDrawSdata_00201D88;
-extern f32 gShopDrawSbss_00202228;
-extern f32 gShopDrawSbss_0020222C;
 extern f32 gShopBss_004A3328[];
 extern u8 gPauseMenuOpenData_001F3220[];
 /* .data */
@@ -33,12 +24,7 @@ u8 gPauseMenuOpenData_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0
 Qword2 gPauseMenuOpenData_001F3260 = { .w = { 0, 5, 0, (u32)gPauseMenuOpenData_001F3220, 7, 0xc0400000, 0, 0 } };
 extern s16 gShopBss_004A3310[];
 extern Flags8 gShopBss_004A332C[];
-extern s32 gShopDrawSbss_00202220;
-extern s32 gShopDrawSbss_00202230;
-extern s32 gShopDrawSbss_00202234;
-extern s32 gShopDrawBss_004A3330[];
 extern f32 gShopDrawBss_004A433C[];
-extern f32 *gShopDrawSdata_00201D80;
 void Shop_Draw_0_001A1460(u8 *a);
 void Shop_DrawStatus_0_001A1550(u8 *a0, f32 f);
 void Shop_Open_1_001A1B40(s32 a0);
@@ -77,7 +63,6 @@ s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
 void Snd_PlaySe_3_00131600(s32, s32);
 u8 MenuStack_Pop_1_00189EA0(void);
 void DbItem_Find_1_0019D510(void);
-void memset(void *, s32, s32);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Ui_LoadItemImageSmall_3_001833E0(s16, s32);
 void UiAnim_Get_1_0017F840(s32, void **);

@@ -3,6 +3,7 @@
 #include "game/effect.h"
 #include "game/data.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 pad[0x16]; u16 x16; } P3;
 typedef struct { u8 pad[8]; u16 x8; } Sub;
 typedef struct { u8 pad[0xA]; u8 b0:1; u8 pad0B; f32 pad0C[14]; f32 x44; } M;
@@ -24,20 +25,15 @@ extern Vec gMatrixFromData_001F2130;
 extern Vec gMatrixFromData_001F2140;
 extern Vec gMatrixFromData_001F2150;
 O *Mdl_GetFrameData_0_001715B0(P3 ****);
-void sceVu0AddVector(Vec *, P3 *, Vec *);
 void Mdl_SetLayerForBounds_0_0016B500(Vec *, u32, s32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 R *Map_GetDefaultLight_0_001B72F0(void);
-void sceVu0CopyVector(Vec *, Vec *);
 Qword *GsPkt_Alloc_3_00154A80(s32);
 void Mdl_AnimateWrap_0_00171B70(P3 ***, f32, s32);
-void sceVu0UnitMatrix(Mtx *);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
 void Mdl_UpdateBoneMatricesCur_0_00171540(P3 ***, Mtx *);
 void Mdl_DrawLitWrap_0_0016B960(O *, s32, P3 *, u8 *, s32, s32);
 void Mdl_DrawMeshesB_1_0016CD80(P3 *, P3 ***, O *, u32);
-void Gfx_ResetBlendState_0_00145790(void);
 
 static inline f32 u2f(u32 x) { return x; }
 static inline O *getO(N *n) { if (n) return Mdl_GetFrameData_0_001715B0(n->xC); return 0; }

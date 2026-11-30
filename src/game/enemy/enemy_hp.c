@@ -3,6 +3,8 @@
 #include "game/save.h"
 #include "actor.h"
 #include "game/map_object_records.h"
+#include "game/enemy.h"
+#include "sdk/libvu0.h"
 typedef struct { MapObjArea *tbl; } Hdr;
 typedef struct { u8 pad[0xBD]; u8 xBD; u8 pad2[5]; u8 xC3; } Stat;
 s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d);
@@ -12,18 +14,12 @@ u16 Enemy_AddHp_2_0013F710(s8 *a0, s32 v);
 u16 Enemy_GetHp_2_0013F750(void *arg0);
 void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1);
 u64 Enemy_Get5B6b5_1_0013F8B0(void *arg0);
-void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v);
-s32 Enemy_CheckReachable_0_0013F8E0(Actor *a);
 u8 Enemy_GetCollider_0_0013FB90(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3);
 u8 Enemy_Get81_1_0013FC00(void *arg0);
 void MapState_GetCounter_0_001AA1E0(s32, s16);
 s32 EnemyScr_Event2021_1_00140E50(Actor *);
 void Player_GetPos_1_001C9410(Vec *);
 void Player_GetForwardVector_2_001456B0(Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
 
 /* Enemy_AddPartValue_0_0013F5C0 */
 s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d) {

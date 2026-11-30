@@ -1,4 +1,6 @@
 #include "common.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 /* a view of ActorBody, not merged */
 typedef struct { char pad[0x24]; f32 yaw; } B;
 /* a view of Actor, not merged */
@@ -17,9 +19,6 @@ s32* Player_GetPosition_1_00145730(void);
 void Player_CopyPosition_1_00145760(s32 arg0);
 s32 Player_GetBody_1_00145770(void);
 void Player_CopyVec_0_00145780(f32 *v);
-f32 cosf(f32 x);
-f32 sinf(f32 x);
-void sceVu0CopyVector(f32 *v0, f32 *v1);
 
 /* Player_GetFlag521b5_1_00145620 */
 u64 Player_GetFlag521b5_1_00145620(void) {

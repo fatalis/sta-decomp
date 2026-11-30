@@ -2,6 +2,7 @@
 #include "m2c.h"
 #include "game/item.h"
 #include "game/save.h"
+#include "sdk/string.h"
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x29 - 0xC]; u8 type; u8 cnt; s8 pad3[0x90 - 0x2B]; } A_Inventory_Consume_0_001CBA80;
 typedef struct { u8 x0, x1, hi, lo; } BE;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_Consume_0_001CBA80;
@@ -18,8 +19,6 @@ typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag_0_001CC060;
 typedef struct { char pad[0xA0]; E_Inventory_GetFlag_0_001CC060 e[0x400]; } T_Inventory_GetFlag_0_001CC060;
 typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x2B-0xC]; u8 x2B; u8 pad3[0x90-0x2C]; } E_Inventory_CountItem_0_001CC0C0;
 typedef struct { u8 a,b,c,d; } T4;
-void Inventory_RemoveOne_1_001CBA60(s16 x);
-s32 Inventory_HasItem_0_001CBC20(s16 i);
 void Inventory_Give_0_001CBCD0(s32 a0);
 s32 Inventory_CanCarry_0_001CBE40(s16 i);
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v);
@@ -29,7 +28,6 @@ void *Item_GetTable_1_001AFC90(void);
 B_Inventory_Consume_0_001CBA80* PlayerData_Get_2_001C9BA0(void);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Save_SetItemBit_1_001A9B90(s32);
-void memset(void *, s32, s32);
 s32 Inventory_GetSlotCount_0_001AA6D0(s16);
 s32 Inventory_GetSlotFlag_0_001AA6B0(s16);
 

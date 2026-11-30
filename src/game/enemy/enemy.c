@@ -3,17 +3,16 @@
 #include "m2c.h"
 #include "game/enemy.h"
 #include "game/map_object_records.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x120]; Flags8 x120; } C_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { u8 pad[0x190]; C_Enemy_UpdateBlend5CC_0_0013DA20 *x190; } B_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { u8 b:7; u8 flag:1; } BF;
 typedef struct { MapObjArea *tbl; } Hdr;
 extern u8 D_00222A53[];
-void Enemy_UpdateLerp_0_0013DA90(Actor *o, f32 f);
 s32 Enemy_GetPart_1_0013DC70(void *arg0, s32 arg1);
 s32 Enemy_GetPartValue_1_0013DCA0(Actor *s, u8 i);
 u8 Enemy_GetPartFlag_0_0013DCC0(Actor *o, u8 i);
 int* Enemy_GetModelData_1_0013DCE0(Actor *h);
-s32 Enemy_GetModelParam174_1_0013DD10(void *arg0);
 f32 Enemy_GetParam298_1_0013DD40(void *arg0);
 void Enemy_GetParamAngles_0_0013DD50(s8 *a0, f32 *a1, f32 *a2);
 f32 Enemy_GetTurnRateRad_1_0013DE20(void *arg0);
@@ -36,7 +35,6 @@ void Enemy_Set60A_1_0013E280(void *arg0, s8 arg1);
 s8 Enemy_Get608_1_0013E290(void *arg0);
 void Enemy_Set608_1_0013E2A0(void *arg0, s8 arg1);
 s32 Enemy_CanAct_0_0013E2B0(void *arg0);
-void Enemy_SyncPosition_0_0013E370(Actor *o);
 f32 Enemy_GetHeightAboveFloor_0_0013E3C0(void *arg0);
 void Enemy_SetPartValue_1_0013E3F0(Actor *s, u8 i, s16 v);
 u16 Enemy_GetSelPartValue_1_0013E410(Actor *s);
@@ -55,9 +53,7 @@ s32 Enemy_Get5B5mF_1_0013E5E0(void *arg0);
 void Enemy_Set5B4b4_1_0013E5F0(Actor *o, int v);
 u64 Enemy_Get5B4b4_1_0013E610(void *arg0);
 void Enemy_Set5B4b3_1_0013E620(Actor *o, int v);
-void Enemy_Set5B4b2_1_0013E640(Actor *o, int v);
 u64 Enemy_Get5B4b2_1_0013E660(void *arg0);
-void Enemy_Set5B4b1_1_0013E670(Actor *o, int v);
 s32 Enemy_Get5B4b1_1_0013E690(Actor *o);
 void Enemy_Set5B4b0_1_0013E6A0(Actor *o, int v);
 s32 Enemy_Get5B4m1_1_0013E6C0(void *arg0);
@@ -66,7 +62,6 @@ void Enemy_Set5B6b1_1_0013E6F0(Actor *o, int v);
 void Enemy_Set5B3b6_1_0013E710(Actor *o, int v);
 void Enemy_Set5B2b6w2_1_0013E730(Actor *o, int v);
 u64 Enemy_Get5B2b6w2_1_0013E750(void *arg0);
-void Enemy_Set5B2b5_1_0013E760(Actor *o, int v);
 u64 Enemy_Get5B2b5_1_0013E780(void *arg0);
 void Enemy_Set5B2b4_1_0013E790(Actor *o, int v);
 u64 Enemy_Get5B2b4_1_0013E7B0(void *arg0);
@@ -85,11 +80,8 @@ void Enemy_Set5B1b6_1_0013E8F0(Actor *o, int v);
 u64 Enemy_Get5B1b6_1_0013E910(void *arg0);
 void Enemy_Set5B1b5_1_0013E920(Actor *o, int v);
 u64 Enemy_Get5B1b5_1_0013E940(void *arg0);
-void Enemy_Set5B5b7_1_0013E950(Actor *o, int v);
 u64 Enemy_Get5B5b7_1_0013E970(void *arg0);
-void Enemy_Set5B1b4IfUnlocked_0_0013E980(Actor *o, int v);
 u64 Enemy_Get5B1b4_1_0013E9C0(void *arg0);
-void Enemy_Set5B1b3IfUnlocked_1_0013E9D0(Actor *o, int v);
 u64 Enemy_Get5B1b3_1_0013EA10(void *arg0);
 void Enemy_Set5B1b2_1_0013EA20(Actor *o, int v);
 s32 Enemy_Get5B1b2_1_0013EA40(Actor *o);
@@ -113,8 +105,6 @@ void Enemy_Set5B0b1_1_0013EC10(Actor *o, int v);
 void Enemy_Set5B0b0_1_0013EC30(Actor *o, int v);
 s32 Enemy_Get5B0m1_1_0013EC50(void *arg0);
 u32 Enemy_GetPartFlagU_0_0013EC60(Actor *o, u8 i);
-void EnemyScr_Event2022_1_00140DE0(Actor *);
-f32 cosf(f32);
 void EnemyScr_Event200DGetStats_1_00142090(void *, void *, void *, f32 *, f32 *);
 
 /* Enemy_UpdateBlend5CC_0_0013DA20 */

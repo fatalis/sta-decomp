@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/enemy.h"
 #include "actor.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 
 enum { LOAD_BUFFER_SIZE = 0x80000 };
 
@@ -31,18 +33,14 @@ extern u8 gLoadBuf_00270F40[LOAD_BUFFER_SIZE];
 #define CURRENT_ENTRY (gEnemyDataTbl_004A43B0.entries[gEnemyMgrUpdateSdata_00201DA8])
 
 Actor **ActorList_FindFree_0_001A55E0(void);
-Actor **ActorList_AllocSlot_0_001A5530(void);
 void EnemyData_ParseWrap_0_001A7C60(Actor **, s32);
 void Enemy_Spawn_0_001A7420(Actor **);
-void EnemyData_GetFile_2_001A7D00(s32, char *, s32 *);
 u8 **Pool_Alloc_3_001288C0(EnemyPool *, s32);
 s32 Task_SetPriorityWrap_0_0014DB00(char *, s32, u8 *);
 s32 Obj_FreeTimer_0_0014DA70(s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(void *, const void *, s32);
-void *memcpy(void *, const void *, u32);
 void Task_RemoveWrap_0_0014DAE0(s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, void *, void *, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);

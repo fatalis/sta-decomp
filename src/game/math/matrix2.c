@@ -1,9 +1,6 @@
 #include "common.h"
 #include "game/math.h"
-M2* Mtx2_Rotate_1_00182860(M2 *o, f32 x);
-M2* Mtx2_Mul_1_001828F0(M2 *o, M2 *a, M2 *b);
-f32 sinf(f32 x);
-f32 cosf(f32 x);
+#include "sdk/math.h"
 
 /* Mtx2_Rotate_1_00182860 */
 M2 *Mtx2_Rotate_1_00182860(M2 *o, f32 x)

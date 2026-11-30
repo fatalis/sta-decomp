@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/ee.h"
+#include "sdk/libmc.h"
 s32 sceMcChdir(s32, s32, s32, s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 s32 Mc_StepChdir_5_001D6550(void)
 {

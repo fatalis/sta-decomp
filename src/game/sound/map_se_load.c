@@ -2,6 +2,9 @@
 #include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; u64 b0:1; u64 b1:1; u64 rest:62; } S22C4;
 extern s32 gMapSeStreamRodata_001FE8A0[];
 extern S22C4 *D_002022C4;
@@ -14,8 +17,6 @@ extern s32 gMapSeLoadBss_004BC2E0[];
 extern u32 gMapSeLoadBss_004BC2E4[];
 extern u32 gMapSeLoadBss_004BC2E8[];
 void MapSe_LoadTask_1_001E19A0(void);
-void FlushCache(s32);
-void memcpy(s32, s32 *, s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
 s32 Task_KillWrap_0_0014DAF0(s32);
 s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s32 *);
@@ -25,9 +26,7 @@ void File_Close_2_0015AB80(s32);
 s32 Arc_FindByHash_2_0015ABD0(s32);
 void Dma_SprCopy_1_001789E0(s32, s32 *, s32);
 void MapSe_BindBank_0_001E1810(s32, s32);
-void sprintf(s8 *, s32 *, s32);
 void Task_Register_0_0014DB10(void (*)());
-void memset(s32 *, s32, s32);
 
 /* MapSe_LoadTask_1_001E19A0 */
 static inline u32 umin(u32 a, u32 b) { return a > b ? b : a; }
@@ -89,7 +88,7 @@ void MapSe_LoadTask_1_001E19A0(void) {
             FlushCache(0);
             Dma_SprCopy_1_001789E0(*gSoundBankLoadBss_00222B54 + *gMapSeLoadBss_004BC2E8, gLoadBuf_00270F40, q);
             if (rem > 0) {
-                memcpy(*gSoundBankLoadBss_00222B54 + off, (s32 *)((u8 *)gLoadBuf_00270F40 + off), rem);
+                memcpy((void *)(*gSoundBankLoadBss_00222B54 + off), (s32 *)((u8 *)gLoadBuf_00270F40 + off), rem);
             }
             *gMapSeLoadBss_004BC2E8 += n;
             Task_RemoveWrap_0_0014DAE0(*gMapSeLoadBss_004BC2E0);

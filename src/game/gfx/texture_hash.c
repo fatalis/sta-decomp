@@ -1,17 +1,17 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/gfx_types.h"
+#include "game/data.h"
+#include "game/gfx.h"
 typedef struct { void *p; s32 x; } E;
 typedef struct { s32 x[4]; } H;
 typedef struct { s32 h[3]; s32 size; s8 data[1]; } B;
 typedef struct { u64 key; u8 p8[0x30]; TexHashNode *x38; s32 x3C; u8 p40[0x10]; } Ent_Tex_Lookup_1_00177BB0;
 typedef struct { s32 x0; s32 x4; u32 n; u8 pC[4]; Ent_Tex_Lookup_1_00177BB0 e[1]; } Tbl;
 typedef struct { s32 **a; s32 b; } Ent_Tex_RegisterTtix_0_00178080;
-extern s8 gTextureFindRodata_001FB908[];
 extern s8 gTextureFindRodata_001FB909[];
 extern s8 gTextureFindRodata_001FB90A[];
 extern s8 gTextureHashRodata_001FB90B[];
-extern s8 gTextureHashRodata_001FB910[];
 extern s8 gTextureHashRodata_001FB911[];
 extern s8 gTextureHashRodata_001FB912[];
 const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

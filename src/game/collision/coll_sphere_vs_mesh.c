@@ -1,20 +1,13 @@
 #include "game/collision.h"
 #include "game/collision_mesh.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     Vec min;
     Vec max;
 } MeshBounds;
 
-void sceVu0CopyVector(Vec *, void *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0InversMatrix(Mtx *, Mtx *);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-s32 Coll_SphereVsTriangle_1_0014F210(Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
 static inline s32 sphereOverlapsBounds(Vec *p, MeshBounds *b, f32 radius) {
     if (p->x + radius < b->min.x || !(p->x - radius <= b->max.x)) return 0;

@@ -42,7 +42,6 @@ void Shop_Draw_0_001A1460(void);
 void Shop_Open_1_001A1B40(void);
 void Storage_Draw_0_001A30E0(void);
 void Storage_Open_0_001A32A0(void);
-void Title_Nop_2_001A35A0(void);
 void Title_LoadGame_0_001A35B0(void);
 void Title_PlayOpening_2_001A3C10(void);
 void Title_ResetOnEvent_0_001A3C70(void);

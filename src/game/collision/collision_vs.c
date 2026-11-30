@@ -2,6 +2,7 @@
 #include "game/collision.h"
 #include "game/collision_mesh.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 p0[0xC]; f32 r; Vec dir; } Ray;
 typedef struct { s32 off[4]; s32 x10[8]; s32 x30[8]; } Hdr;
 typedef struct { u16 n; u16 pad; s32 off; u8 p8[0x18]; } Item;
@@ -10,15 +11,8 @@ typedef struct { Vec a; Vec b; u8 p20[0x20]; } Res;
 typedef struct { Vec a; Vec b; s32 x20; u16 *x24; Item *x28; Tri *x2C; s32 x30; s32 x34; s32 x38; } Out_Coll_RayVsMesh_1_0014DDE0;
 typedef struct { u8 b[0x20]; } Box;
 s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag);
-void sceVu0CopyVector(void *, void*);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0InversMatrix(Mtx *, Mtx *);
-void sceVu0ApplyMatrix(Vec*, Mtx*, void *);
 s32 Coll_RayVsAabb_1_0014F0C0(void *, void *, f32, void *);
 s32 Coll_TestTriangle_1_00152D90(Res *, Ray *, Vec *, Tri *, Mtx *, s32, s32);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-void sceVu0Normalize(Vec *, Vec *);
 s32 Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, s32 *);
 
 /* Coll_RayVsMesh_1_0014DDE0 */

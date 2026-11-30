@@ -3,6 +3,11 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/sound_types.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
 typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[1]; } H;
 typedef struct { s32 a; s32 b; char p8[0x10]; s32 x18; char p1c[2]; s16 h1e; char p20[0x30]; } E_SndEmit_StopAllA_1_0012F640;
 typedef struct { u8 pad[0x1D]; s8 b1D; s16 h1E; u8 pad2[0x30]; } S_SndEmit_Update_1_0012F6F0;
@@ -98,7 +103,6 @@ extern s32 gSoundBankLoadBss_0022F040[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 E_SndEmit_StopAllA_1_0012F640 D_0026F0D0[0x40];
 f32 D_0026F090[0x10];
-extern s8 gSoundEmitterSdata_00201C38;
 extern f32 gSoundEmitterBss_002F16C0[];
 extern f32 gMatrixFromData_001F2160[4];
 extern s16 D_00201EE2;
@@ -108,10 +112,6 @@ extern Vec gMatrixFromData_001F2150;
 extern SndCh gSoundBankLoadBss_0022CBC0[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
-extern SndCh *gSoundEmitterSbss_00201ED0;
-extern s32 gSoundEmitterSbss_00201ED8;
-extern s16 gSoundEmitterSbss_00201EE4;
-extern s32 gSoundEmitterSbss_00201EE8;
 extern E gSoundBankLoadBss_00222BC0[];
 s32 SndBank_IopTransferC_0_0012F3A0(H *arg0, u32 arg1);
 void SndEmit_SetEnabled_0_0012F6E0(s8 arg0);
@@ -123,7 +123,6 @@ s16 Strm_GetParam_0_001303C0(void);
 void Strm_SetVolume_2_001303D0(u16 v);
 void Strm_SetFadeStep_1_001304B0(s16 arg0);
 s32 Strm_PlayFile_2_00130590(s32 arg0, s32 arg1, s32 arg2);
-void SndCh_Update3D_2_00130810(SndCh *s);
 s32 SndCh_IsPlaying_1_00131060(s32 i);
 s32 SndCh_SetVolume_2_001310B0(s32 a, s16 v);
 s32 SndCh_SetPitch_1_00131130(s32 i, s16 v);
@@ -139,32 +138,14 @@ s32 Snd_PlaySeAttached_1_00131560(s32 arg0, s8 arg1, f32 *arg2);
 void Snd_PlaySeAt_2_001315A0(s32 a, u8 b, f32 *v);
 s32 Snd_PlaySe_3_00131600(s32 arg0, s8 arg1);
 s32 Snd_StartRequest_2_00131640(void);
-void FlushCache(s32);
-void memcpy(void *, s8 *, u32);
 s32 Se_UploadBankB_1_001DB510(s8, void *, u32);
 s8 Se_FindFreeSlot_0_001DB6B0(void);
-void sceVu0InversMatrix(void *, void *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0CopyVector(void *, void *);
-f32 sqrtf(f32);
-void sceVu0ApplyMatrix(void *, void *, void *);
-f32 sceVu0InnerProduct(void *, void *);
-f32 fabsf(f32);
-f32 expf(f32);
-f32 cosf(f32);
-f32 sinf(f32);
 u32 Rand_Next_3_0015ED20(void);
 s32 Strm_DrvGetStatus_1_001D8C50(void);
 s32 Strm_DrvSetMode_1_001D8CC0(s32, s32);
 s32 sceCdSearchFile(void *, void *);
 s32 sceCdGetError(void);
-void memset(void *, s32, s32);
-void sprintf(void *, const void *, s32);
 void Strm_DrvOpenFile_1_001D8D20(s32, void *, s32);
-f32 atan2f(f32, f32);
-void sceVu0Normalize(Vec *, Vec *);
-f32 powf(f32, f32);
-s32 Se_StopVoice_0_001DA530(s32);
 s32 Snd_GetStreamFlag_0_0012C400(s8);
 s32 Se_SetVoiceParams_0_001DA620(s32, s8, u8, u8, u8);
 

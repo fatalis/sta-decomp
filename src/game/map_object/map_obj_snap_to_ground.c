@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 
 typedef f32 MapVector[4] __attribute__((aligned(16)));
 typedef union {
@@ -38,14 +40,8 @@ typedef struct {
 
 extern MapObjArea **gMapSbss_00201E88[2];
 s8 *Mdl_GetFrameData_0_001715B0(s8 **);
-void sceVu0SubVector(Vec *, MapVector, Vec *);
-f32 fabsf(f32);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-f32 atan2f(f32, f32);
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap_0_00171B70(s8 *, u16, f32);
-void sceVu0CopyVector(void *, void *);
 void Mdl_UpdateBoneMatricesCur_0_00171540(s8 *, Mtx *);
 
 #define PI 3.1415927f

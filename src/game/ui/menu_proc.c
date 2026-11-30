@@ -3,6 +3,8 @@
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 typedef struct { u32 n; s32 *list; } Lst;
 typedef struct { f32 v[9]; } M;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C; } P;
@@ -19,10 +21,7 @@ s8* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, UiColor *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, UiColor);
-void sprintf(s8 *, const s8 *, ...);
 s8* Msg_GetText_2_00195B10(s32);
-s32 strlen(s8 *);
-void memcpy(s8 *, s8 *, s32);
 
 /* MenuProc_Set_1_0018B150 */
 /* MenuProc_Set_1_0018B150 */

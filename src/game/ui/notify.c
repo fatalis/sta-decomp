@@ -4,6 +4,8 @@
 #include "game/gfx.h"
 #include "game/ui_types.h"
 #include "common.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 typedef struct { u8 p:2; u8 v:1; } B;
 typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x31]; u8 x3D; u8 pad3E[0x52]; } E_Notify_DrawItemGet_0_0019F050;
 typedef struct { u8 b[256]; } Buf;
@@ -17,7 +19,6 @@ extern B gShopBss_004A332C[];
 extern u16 gShopBss_004A3310[];
 extern Qword gPauseMenuOpenData_001F3200[];
 extern Qword gPauseMenuOpenData_001F3210[];
-extern s32 gNotifyBss_004A3324[];
 void Notify_DrawBackground_0_0019EF60(s8 *arg0);
 void GsPkt_SetReg_3_001543E0(s32, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, UiColor *, s32);
@@ -25,8 +26,6 @@ void Text_Draw_2_001875C0(s8 *, s32, s32, f32, f32, f32);
 static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, Col * c) { Text_Draw_2_001875C0(s, k, c->w, x, y, z); }
 void *Msg_GetText_2_00195B10(s32);
 void *DbItem_Find_1_0019D510(u16);
-void sprintf(s8 *, const s8 *, ...);
-void strcpy(void *, void *);
 E_Notify_DrawItemGet_0_0019F050* Item_GetTable_1_001AFC90(void);
 void *Inventory_GetEntry_1_001CC3F0(s16);
 void *Inventory_GetSlot_1_001A97D0(s32);

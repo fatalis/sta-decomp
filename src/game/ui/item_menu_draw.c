@@ -5,6 +5,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef void (*Fn)(void);
 typedef struct { s32 idx; s32 x4; s32 x8[9]; f32 f2C; s32 x30[4]; } A;
 typedef struct { s32 idx; s32 x4; s32 x8; f32 fC; s32 x10[12]; } B;
@@ -69,11 +72,7 @@ void MenuProc_DrawStatValue_0_00186990(void);
 s32 PlayerData_Get_2_001C9BA0();
 s32 Menu_CalcStatBar_0_001866B0(s32, s32, s32, s8 *, s32);
 void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
-void sprintf(void *, void *, ...);
 f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
 void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3);
 void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
@@ -81,7 +80,6 @@ void Ui_LoadItemImage_3_00183DC0(s32);
 void* DbTable_FindB_0_00195840(void *h, s32 id);
 void Snd_PlaySe_3_00131600(s32, u8);
 void Player_OnEnemyKilled_1_001CB980(void *);
-void memset(void *, s32, s32);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Inventory_ChangeCount_1_001CBED0(s16, s32, s32);
 void SndEmit_SetEnabled_0_0012F6E0(s32);

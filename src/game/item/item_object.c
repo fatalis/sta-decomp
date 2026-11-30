@@ -10,6 +10,10 @@
 #include "game/model.h"
 #include "game/mdl.h"
 #include "game/map_object_records.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; Flags8 f18; } A;
 typedef struct { u8 pad[0x90]; s32 x90; u8 pad2[0x8]; s16 h9C; s16 h9E; u8 pad3[8]; Flags8 fA8; } B;
 typedef struct { u8 a:3; u8 f:3; u8 c:2; } F3b;
@@ -175,9 +179,6 @@ extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
-extern s32 *gItemObjectBss_004B4B84[];
-extern s32 gItemObjectBss_004AD670[];
-extern s32 gItemObjectBss_004B1770[];
 extern Ent *gItemObjectSbss_002022B0;
 extern s8 gGlowInitBss_0030D0E0[];
 extern MapObjArea **gPlayerSbss_002022BC;
@@ -208,8 +209,6 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
 s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out);
 Obj3D* ItemObj_AllocSlot_1_001AE360(s16 id, u8 side);
 void Pool_Free_2_00128580(A *, s32 *);
-void sprintf(s8 *, const s8 *, s32);
-void strcpy(s8 *, s8 *);
 s32 File_HashName_3_00159D10(s8 *);
 s32 Arc_FindByHash_2_0015ABD0(s32);
 s32 File_GetSectorOrSize_0_0015A300(s32);
@@ -219,9 +218,7 @@ s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s8 *);
 s32 Obj_FreeTimer_0_0014DA70(s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(s32, s8 *, s32);
-void memcpy(s32, void *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);
 s32* Tex_LoadArchive_0_0016F950(s32, s32 *);
@@ -237,7 +234,6 @@ void Mtx_Compose_2_00173FD0(void *, void *, void *, void *);
 void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
-f32 fabsf(f32);
 void Sfx_SetFlag_0_00167640(s8 *, s32);
 void Sfx_SetOwnerFlag_0_0016B200(s8 *, s32);
 s32 Player_IsCrouching_0_001C9A20(void);
@@ -267,7 +263,6 @@ void Sfx_SetColor_0_00167670(s32, Vec *);
 void ItemObj_Free_1_001AF4A0(Obj3D *);
 void sceVu0MulVector(Vec *, Vec *, Vec *);
 Ch* Node_FindById_2_0014DCD0(s32, s32);
-void memset(void *, s32, s32);
 void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
 
 /* ItemMdl_Update_0_001AB690_ */
@@ -339,7 +334,7 @@ void ItemMdl_Update_0_001AB690(void) {
         r = n - q * 16;
         FlushCache(0);
         Dma_SprCopy_1_001789E0(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0], gLoadBuf_00270F40, q);
-        if (r > 0) memcpy(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16, (gLoadBuf_00270F40 + q * 16), r);
+        if (r > 0) memcpy((void *)(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16), (gLoadBuf_00270F40 + q * 16), r);
         gItemObjectBss_004B4B7C[0] += n;
         Task_RemoveWrap_0_0014DAE0(gItemObjectBss_004B4B74[0]);
         break;
@@ -581,8 +576,8 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
     f32 x, y, z, d;
     if (o->x9C != -1 && o->xA8.b0 && !o->xA8.b2 && o->xA4 == 0) {
         if (o->x88 != 0) {
-            memcpy((s32)a, o->x88, 0x10);
-            memcpy((s32)b, o->x88 + 0x40, 0x10);
+            memcpy((void *)((s32)a), o->x88, 0x10);
+            memcpy((void *)((s32)b), o->x88 + 0x40, 0x10);
             sceVu0InterVector(0.5f, v, a, b);
             v[3] = 1.0f;
             sceVu0ApplyMatrix(v, o, v);
@@ -741,7 +736,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
         v = *(s8 **)(*o->x8C + 0x188) + o->xA6 * 0xA0;
     }
     if (o->xB4 < 1.0f) {
-        memcpy((s32)buf2, v, 0xA0);
+        memcpy((void *)((s32)buf2), v, 0xA0);
         Mtx_ScaleRotation_0_0015CC40(buf2, o->xB4);
         Mdl_DrawLit_0_0016B970(r, buf2, id, r + 0x200, 0, 2, 1);
     } else {

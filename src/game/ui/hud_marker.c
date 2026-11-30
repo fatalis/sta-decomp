@@ -3,17 +3,14 @@
 #include "actor.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 extern u8 gHudMarkerBss_004B4BE0[];
 void Hud_RandomizeMarker_0_001BC170(u8 *col);
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
 s32 rand(void);
 u32 Rand_Next_3_0015ED20(void);
-f32 sqrtf(f32);
 s32 Game_GetFlag54b6_0_001A9410(void);
-void sceVu0SubVector(Vec *, f32 *, s8 *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 atan2f(f32, f32);
-f32 fabsf(f32);
 
 /* Hud_ResetMarkers_0_001BC0E0 */
 void Hud_ResetMarkers_0_001BC0E0(void)

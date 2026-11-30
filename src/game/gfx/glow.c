@@ -3,16 +3,14 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/gfx_types.h"
+#include "sdk/libvu0.h"
 typedef struct { u16 n; u16 idx[64]; } G;
 typedef struct { char pad[0x50]; unsigned char b0 : 1; unsigned char b1 : 1; char pad2[0xF]; } BF;
 extern TextColourSlot gTextColourBss_0030D9A0[256];
 extern s8 gGlowInitBss_0030D180[];
-extern s32 D_0030D188[];
 void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4);
 void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1);
 s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3);
-void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2);
-void sceVu0CopyVector(void *, void *);
 Qword* GsPkt_Alloc_3_00154A80(s32);
 f32 Vec_DistSq_3_0015DF20(s8 *, f32 *);
 

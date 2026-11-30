@@ -1,5 +1,6 @@
 #include "m2c.h"
 #include "game/script.h"
+#include "sdk/string.h"
 /* a view of ScrVar, not merged */
 typedef struct { s32 type; union { s32 i; f32 f; } v; } Val;
 /* a view of ScriptCmd, not merged */
@@ -22,7 +23,6 @@ void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s);
 s8 Script_Exec_2_00166170(Mgr *o, Slot *s);
 void Script_FetchOperand_2_00165940(void *, void *, void *, void *);
 void Script_OpArith_1_00165A30(ScriptMgr *, ScriptSlot *);
-void memset(void *, s32, s32);
 
 /* Script_OpCompare_1_00165DF0 */
 void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s) {
@@ -247,7 +247,6 @@ void MapCmd_GetEquip_0_0017D130(void);
 void MapCmd_GetFlagWord_0_0017A890(void);
 void MapCmd_GetGlobal_0_0017D930(void);
 void MapCmd_GetGlow_0_0017AF20(void);
-void MapCmd_GetItemName_0_0017ECD0(void);
 void MapCmd_GetLight_0_0017ABD0(void);
 void MapCmd_GetNodePos_0_0017DA60(void);
 void MapCmd_GetObjectAnim_0_0017DEC0(void);

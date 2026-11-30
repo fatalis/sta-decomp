@@ -9,6 +9,9 @@
 #include "game/model.h"
 #include "game/map_object_records.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef f32 Mtx_Enemy_GetAttachMatrix_0_001A5AA0[4][4];
 typedef struct { u8 pad[0x30]; } Elem;
 typedef struct { u8 pad[0x138]; Elem *base; } Tbl;
@@ -266,21 +269,16 @@ extern const f32 gEnemyListRodata_001FD910[];
 extern const f32 gEnemyListRodata_001FD914[];
 extern const f32 gEnemyListRodata_001FD918[];
 extern Vec gEnemyListData_001F37A0;
-extern s32 gEnemyListSbss_00202274;
 extern f32 gEnemyListSdata_00201DAC;
 /* .rodata */
 extern const f32 D_001FD91C[];
 const f32 gEnemyListRodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 
 const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
-extern s16 gEnemyListBss_004A4774[];
-extern u16 D_004A4776[];
 extern s32 gEnemyListData_001F33A0[];
-extern Vec gMatrixFromData_001F2120;
 s32 ActorList_GetCount_1_001A5430(void);
 s32 ActorList_SetCount_1_001A5440(s32 arg0);
 Actor* ActorList_Next_2_001A5460(s32 *it);
-Actor** ActorList_AllocSlot_0_001A5530(void);
 u8** ActorList_FindFree_0_001A55E0(void);
 Actor* ActorList_NextTargetable_0_001A5660(void);
 u8* ActorList_NextB_0_001A5710(void);
@@ -292,7 +290,6 @@ u8 Enemy_GetAttachMatrix_0_001A5AA0(u16 *flag, Arg *a, Mtx_Enemy_GetAttachMatrix
 void ActorList_TranslateAll_1_001A5CD0(s32 arg0);
 void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o);
 void Enemy_Destroy_0_001A6A10(Actor **a0);
-void Enemy_Despawn_0_001A6C10(Actor *a);
 void Enemy_Respawn_1_001A6C90(u8 *arg0);
 void Enemy_InitBody_1_001A6DC0(Actor *a0);
 void Enemy_SetPartModel_0_001A6FF0(Actor *o, B_Enemy_SetPartModel_0_001A6FF0 *b, u16 i);
@@ -303,22 +300,12 @@ void EnemyData_Parse_0_001A7810(Obj_EnemyData_Parse_0_001A7810 **a0, Src **a1);
 void EnemyData_ParseWrap_0_001A7C60(void **arg0, void **arg1, u32 arg2, s8 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7);
 u8** EnemyData_LoadTextures_0_001A7C70(s32 arg0);
 void Task_Register_0_0014DB10(void (*)());
-void memset(void *, s32, s32);
 u8 Enemy_Get5B2b3_1_0013E830(Actor *);
-void sceVu0CopyVector(void *, void*);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 sqrtf(f32);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
 u32 Rand_Next_3_0015ED20(void);
 void* ItemObj_Drop_0_001AE900(s32, s16, Vec *, Vec *, s32, s32);
-void sceVu0CopyMatrix(Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0);
-void sceVu0MulMatrix(Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0);
 void *Mdl_GetFrameData_0_001715B0(s32);
 void MapObj_CheckActivate_0_001B1A20(Tbl *, s32, s32);
-void sceVu0AddVector(void *, void *, s32);
 void Actor_Translate_1_0013B960(s8 *, s32);
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Enemy_Draw_1_001A5DE0 *, Col, u8);
 void Mdl_SetLayerSimple_0_0016B480(Col, u8);
@@ -333,13 +320,10 @@ s32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 f32 Enemy_Get5C4_1_0013E460(Actor *);
 u8 Enemy_Get5B5b4w2_1_0013E4E0(Actor *);
 s32 Enemy_Get5B7b7_1_0013D1E0(Actor *);
-void Enemy_Clear5B7b7_1_0013D1C0(Actor *);
-f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *);
 void Mtx_LerpRows_0_0015CC80(s8 *, Vec *, f32);
 void Mtx_ScaleRotation_0_0015CC40(s8 *, f32);
 u32 Player_CopyLightPos_0_001C9C00(s32);
 void Mdl_DrawWithOverlay_0_0016C350(u16 *, MdlInst *, s8 *, Vec *);
-void ScreenFx_Begin_0_001329D0(s32, s32, s32);
 s32 Enemy_CanAct_0_0013E2B0(Actor *);
 void ScreenFx_Draw_0_00132930(Vec *);
 void Sfx_Release_1_00167030(s32);
@@ -349,7 +333,6 @@ void Pool_Free_2_00128580(s32, void *);
 void Sfx_RegisterList_0_00169D00(void *, s32);
 void EnemyMgr_FreeSlot_0_001A5070(Actor **);
 void Sfx_ReleaseOwned_0_00167580(Actor *);
-void Enemy_ResetPartAnim_1_001A8670(Actor *, u8);
 void Script_InitContext_1_00166F90(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatrices_0_00171270(s32, s8 *, s32);
 void Sfx_SetFlag_0_00167640(void *, s32);
@@ -629,15 +612,15 @@ void ActorList_TranslateAll_1_001A5CD0(s32 arg0) {
             a = *o;
             if ((M2C_FIELD(a, u8 *, 0x5A0) & 1) && ((u64)((s64)M2C_FIELD(a, u8 *, 0x5A0) << 61) >> 63)) {
                 t = M2C_FIELD(a, s8 **, 0x518);
-                sceVu0AddVector(t, t, arg0);
+                sceVu0AddVector(t, t, (void *)arg0);
                 a = M2C_FIELD(*o, s8 **, 0x518) + 0x10;
-                sceVu0AddVector(a, a, arg0);
+                sceVu0AddVector(a, a, (void *)arg0);
                 a = M2C_FIELD(*o, s8 **, 0x518) + 0x1C0;
-                sceVu0AddVector(a, a, arg0);
+                sceVu0AddVector(a, a, (void *)arg0);
                 a = M2C_FIELD(t, s8 **, 0x190) + 0x100;
-                sceVu0AddVector(a, a, arg0);
+                sceVu0AddVector(a, a, (void *)arg0);
                 a = M2C_FIELD(*o, s8 **, 0x518) + 0x90;
-                sceVu0AddVector(a, a, arg0);
+                sceVu0AddVector(a, a, (void *)arg0);
                 Actor_Translate_1_0013B960(*o, arg0);
             }
         }
@@ -968,7 +951,7 @@ void Enemy_Respawn_1_001A6C90(u8 *arg0) {
             temp_17 = *temp_2;
             temp_16 = M2C_FIELD(arg0, u8 **, 0x518);
             Map_DecodeTransform_0_001B59E0((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) + (M2C_FIELD(arg0, u16 *, 0x4AC) * 0x54)), temp_16, (temp_16 + 0x20), (temp_16 + 0x50));
-            sceVu0AddVector(temp_16, temp_16, (s32)(temp_17 + 0x10));
+            sceVu0AddVector(temp_16, temp_16, (void *)((s32)(temp_17 + 0x10)));
             sceVu0CopyVector(temp_16 + 0x10, temp_16);
             sceVu0CopyVector(temp_16 + 0x30, temp_16 + 0x20);
         }
@@ -1191,7 +1174,7 @@ void Enemy_Spawn_0_001A7420(A_Enemy_Spawn_0_001A7420 **pp) {
         s8 *s = (s8 *)*a->m4A8;
         Sub_Enemy_Spawn_0_001A7420 *t = a->m518;
         Map_DecodeTransform_0_001B59E0((*(s8 **)(s + 0x13C) + a->m4AC * 0x54), &t->m0, &t->m20, &t->m50);
-        sceVu0AddVector(&t->m0, &t->m0, (s32)(s + 0x10));
+        sceVu0AddVector(&t->m0, &t->m0, (void *)((s32)(s + 0x10)));
         sceVu0CopyVector(&t->m10, &t->m0);
         sceVu0CopyVector(&t->m30, &t->m20);
     }

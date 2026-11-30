@@ -1,6 +1,9 @@
 #include "common.h"
 #include "game/collision.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u8 b0:1; u8 b1:1; } B2;
 typedef struct { u8 pad[4]; B2 f; u8 pad5[3]; } Sel;
 typedef struct { u8 pad[0x178]; Sel *sel; } Ctx;
@@ -19,17 +22,8 @@ void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s
 s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt, s32 max, H_Coll_TestCellTriangles_1_00152700 **cur, Vec *out, Vec *out1, Vec *tri,
                   s32 x24, s32 x28, S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C);
 s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 flag);
-void memset(void *, s32, s32);
-void sceVu0CopyMatrix(Mtx *, void *);
-void sceVu0CopyVector(void *, void *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-void sceVu0SubVector(void *, void *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0Normalize(Vec *, Vec *);
 s32 Coll_SphereVsPlane_1_00150C00(Vec *, Vec *, Vec *, Vec *, f32 *, f32 *);
 void Coll_CapsuleVsRay_1_001511C0(Vec *, Vec *, Vec *, Vec *, Vec *, f32 *);
-f32 sqrtf(f32);
 
 /* Coll_QueryMapCells_0_001520E0 */
 static inline s32 inr(Vec *c, f32 r) { r *= r; return sceVu0InnerProduct(c, c) <= r; }

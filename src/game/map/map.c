@@ -4,6 +4,9 @@
 #include "game/core.h"
 #include "game/map.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; u8 b0:1; u8 b1:1; } G2C4;
 typedef struct { u8 lo:3; u8 f3:3; } BF;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
@@ -59,24 +62,19 @@ s32 Map_AllocAreaBuf_1_001B70E0(s32);
 s32 Task_SetPriorityWrap_0_0014DB00(u8 *, s32, u8 *);
 s32 Obj_FreeTimer_0_0014DA70(s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u8 *, u8 *, s32);
-void memcpy(u8 *, u8 *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);
 void Map_LoadTextures_0_001B6FC0(s32);
 void Map_SetOrigin_1_001B4BD0(s32, void *);
 void Map_OnAreaLoadedWrap_1_001B6FB0(s32);
-void sceVu0CopyVector(f32 *v0, f32 *v1);
 void Map_FreeArea_1_001B5640(s32);
 void Task_Register_0_0014DB10(void (*)());
-void memset(s32 *, s32, s32);
 void ItemObj_DropToGround_0_001AE0E0(MapObjArea **, s32, MapObjArea *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
 void ItemObj_Drop_0_001AE900(O_MapObj_SpawnItem_0_001B0990 *, s16, s32, s32, s32, s32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void sceVu0AddVector(s32, s32, s8 *);
 void Mtx_Compose_2_00173FD0(f32 *, s32, s32, f32 *);
 void Sfx_SetTransform_1_001677C0(s32, f32 *);
 
@@ -466,7 +464,7 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     h = Sfx_Spawn_2_00169B50(arg1, 0, 0, 0);
     if (h != 0) {
         if (o != NULL) {
-            sceVu0AddVector(arg2, arg2, o + 0x10);
+            sceVu0AddVector((void *)arg2, (void *)arg2, o + 0x10);
         }
         scale[2] = 1.0f;
         scale[1] = 1.0f;

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef union { s16 h; Flags8 f; } S;
 typedef struct { u8 p[0x7C]; s8 c; u8 q[3]; } TE;
 typedef struct {
@@ -13,23 +15,14 @@ S FxTable_GetEntry_0_0014D8A0(u16);
 void FxTable_CallB_0_0014D940(u16, FxParticle *, f32);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void Fx_GetWorldPos_1_00163D90(FxParticle *, Vec *);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
 void Fx_EvalCurveVec_1_001631E0(f32, void *, void *, FxMod *, s8 *, f32, s32);
 void Fx_EvalCurve_1_00163700(f32, void *, void *, FxMod *, s8 *, f32, s32);
 f32 DegToRad_3_00161030(f32);
 f32 Angle_Wrap2Pi_3_001462D0(f32);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
 void Mtx_LookDir_1_00146020(Mtx *, f32, f32, f32);
 f32 Angle_Wrap2PiB_2_00146B90(f32);
 void Fx_UpdateChildrenEx_1_001629E0(FxParticle *, s8, s32, f32);
 s32 Attack_TraceProjectile_0_001D22E0(FxParticle *, f32);
-f32 sqrtf(f32);
 static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
 static inline u32 cv(f32 x, s32 s) { x = 255.0f * x / 255.0f; return (u32)x << s; }
 static inline f32 u2f(u32 x) { return x; }

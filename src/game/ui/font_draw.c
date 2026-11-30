@@ -2,16 +2,16 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/ui.h"
+#include "game/data.h"
+#include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
 typedef struct { s32 x0; u8 b[4]; } Ent;
 typedef struct { s16 x, y; } Pt;
 typedef struct { u8 b[0x60]; } Buf;
 typedef union { u128 q[4]; u32 w[16]; } D40;
-extern s32 gFontDrawSbss_00202060;
-extern s32 gFontDrawSbss_00202064;
 extern Ent *gFontDrawSbss_00202068;
 extern s32 gDrawSbss_00201F3C;
 extern Ent gUiGaugeBss_004880B0[];
-extern s8 gUiGaugeBss_004870B0[];
 extern Pt gUiGaugeBss_004884B0[];
 D40 gFontDrawData_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030, 0x80404040, 0x80505050, 0x80606060, 0x80707070, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff } };
 extern const u8 gFontDrawRodata_001FB980[];
@@ -19,9 +19,7 @@ void Font_EmitGlyph_0_00181310(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 void* GsPkt_Alloc_3_00154A80(s32);
 void sceGsSetDefLoadImage(Buf *, s32, s32, s32, s32, s32, s32, s32);
-void FlushCache(s32);
 void sceGsExecLoadImage(Buf *, const void *);
-void sceGsSyncPath(s32, s32);
 
 /* Font_DrawDebugText_0_00180F80 */
 static inline s32 cl(s32 n) { if (!(n < 0x20)) return 0x20; return n; }

@@ -1,11 +1,11 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/ui_types.h"
+#include "game/data.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; f32 r[4]; Float4 b; } Item;
 typedef struct { u32 n; Item *items; } List;
 typedef struct { Qword a; Float4 b; f32 c0; f32 c4; s32 c8; Col cc; f32 d0; f32 d4; f32 d8; f32 dc; } P;
-extern s32 gUiGlobalSbss_00202070;
 void Ui_SetGlobalFlag_0_00182990(s32 arg0);
 void Ui_DrawElemWrap_1_001829A0(s32 arg0, s32 arg1);
 void Ui_DrawList_1_001829B0(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg);

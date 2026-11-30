@@ -8,6 +8,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/ui_types.h"
+#include "sdk/stdio.h"
 typedef struct { char p[8]; s32 v; char q[4]; } E_Hud_ClearTimers_0_0019A840;
 typedef struct { s32 x0; s32 x4; u8 pad8[0x24]; f32 x2C; f32 x30; f32 x34; f32 x38; UiColor x3C; } E_Hud_DrawStatus_1_0019A920;
 typedef struct { u32 n; E_Hud_DrawStatus_1_0019A920 *e; } L;
@@ -25,27 +26,13 @@ typedef struct { s32 k0; s32 k4; u8 t8; u8 pad[7]; } K;
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[0x6E]; } E_Hud_UpdateShortcuts_0_0019BFF0;
 typedef struct { u8 pad0[0xA]; u16 type; u8 pad1[0x30]; u8 max; u8 pad2[0x53]; } Rec;
 typedef struct { u8 pad[8]; s8 st; u8 pad2[7]; } Out;
-extern s32 gHudDrawSbss_002021C4;
-extern s32 gHudDrawSbss_002021C8;
 typedef struct { unsigned char f : 1; char pad[15]; } HudFlag;
 extern s32 gHudDrawData_001F306C[], gHudDrawData_001F307C[];
 extern E_Hud_ClearTimers_0_0019A840 gHudDrawBss_004A28E0[64];
 extern E_Hud_ClearTimers_0_0019A840 gHudDrawBss_004A2CE0[64];
-extern s8 gHudDrawRodata_001FD408[];
-extern s8 gHudDrawRodata_001FD410[];
 extern T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060;
 extern T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070;
-extern s32 gHudDrawSbss_002021C0;
-extern s32 gHudDrawSbss_002021CC;
-extern s32 gHudDrawSbss_002021D8;
-extern s32 gHudDrawSbss_002021DC;
-extern s8 gHudDrawRodata_001FD418[];
-extern s8 gHudDrawRodata_001FD420[];
-extern s32 gHudDrawSdata_00201D60;
-extern s32 gHudDrawSdata_00201D64;
-extern f32 gHudDrawSbss_002021D0;
 extern K gItemMenuProcDrawInfoBss_004A30E0[];
-extern s16 gHudDrawRodata_001FD3F8[];
 void Hud_Reset_0_0019A7E0(void);
 void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t);
 void Hud_HandleInput_0_0019B590(P_Hud_HandleInput_0_0019B590 *p);
@@ -60,7 +47,6 @@ s16* PlayerData_Get_2_001C9BA0(void);
 void Ui_DrawElem_1_00182C10(void *, void *);
 void Text_Draw_2_001875C0(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered_1_00187680(f32, s8 *, f32, f32, s32, s32, u32);
-void sprintf(s8 *, s8 *, ...);
 void SndEmit_SetEnabled_0_0012F6E0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
 s32 Equip_GetSlotItem_1_001CCD90(s32);

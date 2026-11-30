@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/core.h"
 #include "game/sound.h"
+#include "sdk/stdio.h"
+#include "sdk/eekernel.h"
 typedef ThreadParam TP;
 typedef char *va_list;
 typedef struct { u8 pad[0x24]; void *serve; u8 pad28[0x8]; } CD;
@@ -24,13 +26,10 @@ s32* SndDrv_GetRecvBuffer_1_001D8340(void);
 s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 SndDrv_CallRpc_2_001D8960(s32 a, s32 b, s32 c, s32 d, u32 e);
 void SndDrv_RpcServerThread_1_001D8BE0(void);
-s32 printf(const char*, ...);
 s32 sceSifCheckStatRpc(void *);
 s32 sceSifAllocIopHeap(s32);
 s32 CreateThread(TP *);
 s32 StartThread(s32, void *);
-void DeleteThread(s32);
-void TerminateThread(s32);
 void sceSifRemoveRpc(s32 *, s32 *);
 void sceSifRemoveRpcQueue(s32 *);
 s32 sceSifBindRpc(CD *, u32, s32);

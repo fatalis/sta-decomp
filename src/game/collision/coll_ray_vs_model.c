@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libvu0.h"
 typedef struct { s32 off[4]; s32 x10[8]; s32 x30[8]; } Hdr;
 typedef struct { u16 n; u16 pad; s32 off; u8 p8[0x18]; } Item;
 typedef struct { Vec v; Vec n; u8 p20[0x10]; } Tri;
@@ -16,10 +17,6 @@ extern s16 D_00222A18[];
 extern s16 D_00222A16[];
 extern s32 gSfxAllSbss_00201F2C;
 extern Vec gZeroVec_003139A0;
-void sceVu0CopyVector(Vec *, void *);
-void sceVu0CopyMatrix(Mtx *, void *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, void *);
-void sceVu0Normalize(Vec *, Vec *);
 s32 Coll_BoxOverlap_0_0014F8C0(Vec *, Vec *, Box *, Mtx *);
 s32 Coll_SweptVsTriangle_1_0014F520(Res *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 

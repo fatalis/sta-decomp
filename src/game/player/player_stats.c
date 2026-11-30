@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/player.h"
+#include "sdk/string.h"
 typedef struct { u8 pad0[0x22]; u8 k[2]; u8 v[2]; u8 pad2[0x90-0x26]; } E_Player_GetStat_2_001CD450;
 typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; } S9BA0;
 typedef struct { u8 pad[0x418]; u16 max; u16 hp; } C;
@@ -76,7 +77,6 @@ s32 Game_GetBusy_0_0012C020(void);
 void Menu_SetSubMode_0_0018A330(s32);
 u32 Rand_Next_3_0015ED20(void);
 void Snd_PlaySe_3_00131600(s32, s32);
-void memset(void *, s32, s32);
 void Stats_CalcAttack_0_001CF510(u16 *, s32, s8 *, s16 *, BE *, s32, s32);
 void Stats_CalcBase_0_001D08E0(void *, void *, void *, void *);
 void Stats_CalcDefense_0_001D0000(void *, void *, void *, void *, void *, s32);

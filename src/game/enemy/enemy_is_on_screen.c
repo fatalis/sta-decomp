@@ -1,5 +1,7 @@
 #include "game/enemy.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 
 
 
@@ -12,10 +14,6 @@ typedef struct {
     Vec *position;
 } PositionState;
 
-void sceVu0CopyVector(Vec *, void *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 sqrtf(f32);
 
 static inline f32 unsignedToFloat(u32 value) {
     return value;

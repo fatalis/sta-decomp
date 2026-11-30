@@ -4,14 +4,13 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/save.h"
+#include "sdk/string.h"
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-extern f32 gDatabookCharListSdata_00201D40;
 char* DbChar_GetListName_1_00196C50(s32 i);
 void DbCharProc_Pos_0_00196CB0(s32 arg0, void *arg1, void *arg2);
 void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 void DbItem_Draw_0_00196E20(u8 *arg0);
 char* DbChar_GetName_0_00195970(s32 i);
-void memset(void *, s32, s32);
 s32 DbItem_FindA_1_0019D4A0(s32);
 void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
 

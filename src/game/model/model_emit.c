@@ -4,6 +4,7 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
 typedef union { u32 w; f32 f; struct { u16 p0:7; u16 a:4; u16 b11:1; u16 b12:1; u16 p1:3; u16 hi; } s; } P4;
 typedef struct { u8 lo:3; u8 mid:3; u8 hi:2; } BF_Mdl_EmitStrip_1_0016DED0;
 typedef struct { u8 pad[5]; u8 idx; u8 list[8]; BF_Mdl_EmitStrip_1_0016DED0 f; } A0_Mdl_EmitStrip_1_0016DED0;
@@ -48,9 +49,7 @@ extern Qword gModelEmitBss_0042DDC0[][2];
 extern Qword gModelEmitBss_0042D8C0[][2];
 extern u32 gModelEmitSbss_00201F4C;
 extern u32 gModelEmitSbss_00202008;
-extern u8 gModelEmitSdata_00201CBC[4];
 extern A2_Mdl_BindTexture_0_0016F440 D_00222790[];
-extern s8 gTextureFindRodata_001FB8F8[];
 void Mdl_EmitStrip_1_0016DED0(A0_Mdl_EmitStrip_1_0016DED0 *a0, A1_Mdl_EmitStrip_1_0016DED0 *a1, A2_Mdl_EmitStrip_1_0016DED0 *a2, P4 a3);
 void Mdl_EmitMeshVu1_1_0016E760(H_Mdl_EmitMeshVu1_1_0016E760 *h, E2 *arr, u8 *verts, u32 n, MdlBone *mtx, s32 mode, s32 off, u8 *tex, s32 a8, s32 a9, F_Mdl_EmitMeshVu1_1_0016E760 f);
 void Mdl_EmitMeshVu1B_1_0016EB70(P *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32 mode, s32 off, F4 f);
@@ -59,9 +58,7 @@ void Mdl_SetBlendMode_1_0016F280(Arg a);
 void Mdl_SetDrawFlag_0_0016F410(Obj_Mdl_SetDrawFlag_0_0016F410 *o, s32 v, int f);
 void Mdl_BindTexture_0_0016F440(MdlRes *a0, A1_Mdl_BindTexture_0_0016F440 *a1, A2_Mdl_BindTexture_0_0016F440 *a2, s32 a3, F_Mdl_BindTexture_0_0016F440 *f);
 Qword* GsPkt_Alloc_3_00154A80(s32);
-void sceVu0CopyVector(void *, void *);
 s32 Gfx_SphereInFrustum_1_00153FA0(Vec *);
-void sceVu0ApplyMatrix(Vec*, void *, Vec*);
 void GsPkt_SetReg_3_001543E0(s32, s64);
 Tex* Tex_Find_1_00177AF0(u64, s32);
 Tex* Tex_FindByHash_1_00177B20(u64);

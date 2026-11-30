@@ -1,6 +1,7 @@
 #include "game/ee.h"
 #include "game/texture.h"
 #include "../../sce/libgraph/libgraph.h"
+#include "sdk/eekernel.h"
 
 typedef struct {
     u8 pad0[4];
@@ -15,7 +16,6 @@ enum { PSMT8 = 0x13, PSMT8H = 0x1B, PSMT4 = 0x14, PSMT4HH = 0x2C, PSMT4HL = 0x24
 #define D2_CHCR ((volatile u32 *)0x1000A000)
 #define GIF_STAT ((volatile u32 *)0x10003020)
 
-void FlushCache(s32);
 
 static inline void waitForGifDma(void) {
     do {

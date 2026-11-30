@@ -1,6 +1,10 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/gfx.h"
+#include "game/ee.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { s32 x, y, z, w; } V4;
 typedef struct {
     V4 xy[4];
@@ -31,18 +35,7 @@ void Draw_Prim_1_00155DB0(Tri *t);
 void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h);
 void Draw_ShadowDisc_0_00156920(S *s);
 Qword* GsPkt_Alloc_3_00154A80(s32);
-void memcpy(void *, void *, s32);
 void Vu0_LoadMatrixVf1_3_001DC348(void *);
-void Vu0_ProjectToScreen_5_001DC398(void *, Vec *);
-void sceVu0CopyVector(void *, void *);
-f32 cosf(f32);
-f32 sinf(f32);
-void sceVu0UnitMatrix(Mtx_Draw_ShadowDisc_0_00156920);
-void sceVu0MulMatrix(Mtx_Draw_ShadowDisc_0_00156920, Mtx_Draw_ShadowDisc_0_00156920, Mtx_Draw_ShadowDisc_0_00156920);
-void sceVu0OuterProduct(f32 *, f32 *, f32 *);
-f32 sceVu0InnerProduct(f32 *, f32 *);
-void sceVu0Normalize(f32 *, f32 *);
-f32 sqrtf(float);
 
 /* Draw_Rect_1_00155AC0 */
 

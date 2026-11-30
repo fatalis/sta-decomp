@@ -6,6 +6,7 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "sdk/string.h"
 typedef union { s32 w; Flags8 f; } FW;
 typedef struct { u16 v[8]; } H;
 typedef struct { u8 pad[8]; u8 x8; } O;
@@ -60,7 +61,6 @@ void Ui_SetOffset_0_001803D0(s32, s32);
 s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
 u8* Inventory_GetEntry_1_001CC3F0(s16);
 void *Item_GetTable_1_001AFC90(void);
-void memset(void *, s32, s32);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Equip_Assign_1_001CCF50(Ids *, s32, s16);
 u8* Inventory_GetSlot_1_001A97D0(s16);

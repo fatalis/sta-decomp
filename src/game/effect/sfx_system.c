@@ -6,6 +6,8 @@
 #include "game/gfx.h"
 #include "game/math.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct Node { s32 id; s32 next; u32 lo:8; u32 child:24; u16 pC; u16 cnt; s32 p10[3]; s32 size; } Node;
 typedef struct { s32 a, b, c, size; } Hdr;
 typedef struct {
@@ -18,8 +20,6 @@ typedef struct {
     u8 pad10[8];
     s32 x18;
 } Chk;
-extern s32 gSfxSystemSdata_00201CB0;
-extern u16 gSfxSystemSdata_00201CA0;
 extern void *gSfxSystemSbss_00201FC0;
 extern FxLink *gSfxSystemSbss_00201FD4;
 extern s16 gSfxSystemSbss_00201FD8;
@@ -35,12 +35,8 @@ s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *base, Node *n, s8 idx, FxNode *tbl);
 s32 Sfx_InitSystem_1_0016AD10(s32 a0, u32 a1, s32 a2);
 void Sfx_LoadSystemStam_1_0016AE30(void);
 void Sfx_SetOwnerFlag_0_0016B200(FxInstance *o, int v);
-void sceVu0CopyVector(void *, void *);
-void memset(void *, s32, s32);
-void Sfx_Free_1_001670E0(FxInstance *);
 void Pool_Init_2_00128A60(void *, s32, s32, s32);
 s32 Mdl_InitPool_0_00174620(void *, void *);
-void CosTable_Init_3_00146C00(void);
 void Arc_LoadFile_2_00159DD0(s32, s8 *, void *, s32 *);
 void Sfx_LoadStam_1_00169D70(Chk **, void *, s32);
 void Tex_RegisterTtix_0_00178080(Chk **);

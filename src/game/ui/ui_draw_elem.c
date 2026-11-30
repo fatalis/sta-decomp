@@ -10,8 +10,6 @@ typedef struct { M2 matrix; f32 padding[2]; } UiIdentityData;
 
 extern UiIdentityData gUiDrawElemData_001F2790;
 
-M2 *Mtx2_Rotate_1_00182860(M2 *, f32);
-M2 *Mtx2_Mul_1_001828F0(M2 *, M2 *, M2 *);
 void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, u8 *, f32 *, s32);
 
 #define PACK_CHANNEL(channel, index) do {                       \

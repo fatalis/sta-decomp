@@ -5,6 +5,9 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct {
     u64 a, b;
     f32 x, y;
@@ -142,7 +145,6 @@ extern s8 gLoadMenuRodata_001FD138[];
 extern s8 gLoadMenuRodata_001FD148[];
 extern s8 gLoadMenuRodata_001FD158[];
 extern s8 gLoadMenuRodata_001FD170[];
-extern s8 gLoadMenuRodata_001FD188[];
 extern s8 gLoadMenuRodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
@@ -165,7 +167,6 @@ extern s32 gLoadMenuBss_004A1124[];
 s32 gLoadMenuBss_004A1120[0x4];
 
 s32 D_004A10F0[0xc];
-extern u8 D_004A0950[];
 typedef struct { unsigned char : 1; unsigned char f : 1; char pad[15]; } View_load_menu;
 extern u8 gLoadMenuBss_004A1194[];
 extern s32 gLoadMenuBss_004A1180[];
@@ -175,8 +176,6 @@ extern s32 gLoadMenuBss_004A1124[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1130[];
 extern f32 gLoadMenuBss_004A1190[];
-extern s32 gLoadMenuSbss_00202140;
-extern s8 gLoadMenuRodata_001FD208[];
 void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32 unused, u32 kind, s32 idx);
 void LoadMenu_HandleEvent_0_00192900(A_LoadMenu_HandleEvent_0_00192900 *a);
 void LoadMenu_SelectSlot_0_001929C0(O_LoadMenu_SelectSlot_0_001929C0 *o);
@@ -194,7 +193,6 @@ void LoadMenu_Format_0_001942E0(s8 *arg0);
 void LoadMenu_WaitCard_0_00194440(s8 *arg0);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, UiColor*, void *, u32);
 void Text_Draw_2_001875C0(f32, void *, f32, f32, s32, u32);
-void sprintf(s8 *, s8 *, ...);
 void *Save_GetSlotInfo_0_00188FF0(s32);
 void SaveSys_GetSlotCount_0_001E5E80(void *);
 s8* DbMap_GetLocationName_1_00195AA0(s32);
@@ -213,11 +211,8 @@ void *MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
 void LoadMenu_UpdateCardFlags_1_00194D90(s32, s32 *);
 void LoadMenu_RetryB_0_00194D20(s8 *);
-f32 sinf(f32);
-f32 fabsf(f32);
 void LoadMenu_LoadB_0_001945B0();
 void LoadMenu_BackB_0_00194B90();
-void memset(s32, s32, s32);
 void Save_BuildOptions_1_001AB0A0(s8 *);
 s32 SaveSys_StartFormat_0_001E6410(s32);
 
@@ -829,7 +824,7 @@ void LoadMenu_SelectSlotB_0_00194150(Obj_LoadMenu_SelectSlotB_0_00194150 *o) {
     }
     if (r == 0 && (o->x4 & 0x2000)) {
         Save_BuildOptions_1_001AB0A0(((s8 *)D_004A0900) + idx * 0xF0);
-        memset((s32)Save_GetSlotInfo_0_00188FF0(0), 0, 8);
+        memset((void *)((s32)Save_GetSlotInfo_0_00188FF0(0)), 0, 8);
         gLoadMenuBss_004A1184[0] = 0;
         gLoadMenuBss_004A118C[0] = 128.0f;
         gLoadMenuBss_004A1188[0] = 0;

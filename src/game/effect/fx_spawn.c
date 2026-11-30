@@ -3,6 +3,8 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u128 a, b, c; } Q3;
 typedef struct {
     f32 x0, x4, x8;
@@ -31,19 +33,10 @@ extern Vec gMatrixFromData_001F2160;
 extern Mtx gMatrixFromData_001F2170;
 s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t);
-void sceVu0CopyVector(void *, void *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0ApplyMatrix(void *, void *, void *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
 u16 Rand_Next_3_0015ED20(void);
-void Fx_RandomInSphere_0_00163A10(Vec *, f32, f32);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void Fx_GetWorldPos_1_00163D90(FxParticle *, Vec *);
 void Mtx_AxisAngle_2_0015EBB0(Mtx *, Vec *, f32);
-f32 powf(f32, f32);
 s32 Mdl_CreateInstance_0_00174230(G *, s32, s32, s32);
 void FxTable_CallC_0_0014D9A0(u16, FxParticle *);
 void Fx_EvalCurveVec_1_001631E0(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);

@@ -2,12 +2,13 @@
 #include "game/data.h"
 #include "game/ee.h"
 #include "game/save.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/libmc.h"
 typedef struct { u8 p0[0x10]; s32 x10; u8 p14[0xC]; u8 name[0x20]; } E;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; u8 pad24[0x1C]; s8 x40[0x380]; s32 x3C0; s32 x3C4; u8 q[0x38]; } S_SaveSys_StepScan_1_001E7880;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; u8 pad[0x39C]; s32 x3C0; s32 x3C4; u8 q[0x38]; } S_SaveSys_StepCheckSpace_0_001E7C10;
 typedef struct { s32 x0[8]; s32 n; u8 p24[0x1C]; E e[14]; u8 pad[0x40]; } S_SaveSys_ClassifyEntry_2_001E8310;
-extern s32 gSaveSystemStepSbss_002023B4;
-extern s32 gSaveSystemStepSbss_002023C0;
 typedef union { s32 raw[0x200]; s32 a[1]; S_SaveSys_StepScan_1_001E7880 b[1]; S_SaveSys_StepCheckSpace_0_001E7C10 c[1]; S_SaveSys_ClassifyEntry_2_001E8310 d[1]; } U_gSaveSystemStepBss_004BC380;
 extern U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380;
 extern s32 gSaveSystemStepBss_004BC384[];
@@ -27,7 +28,6 @@ extern s32 D_004BC740[];
 extern s32 D_004BC3A0[];
 extern u8 gSaveSystemStepBss_004BCBC0[];
 extern u8 gSaveSystemStepBss_004BCF40[];
-extern s32 gSaveSystemStepSbss_002023BC;
 extern s32 gSaveSystemStepBss_004BC390[];
 extern s32 D_004BC744[];
 void SaveSys_StepScan_1_001E7880(void);
@@ -40,18 +40,9 @@ s32 Mc_StartRead_2_001D6958(s32, s32, const void *, s32, s32, const void *);
 s32 Mc_StartWriteChecked_1_001D69B0(s32, s32, char *, s32, u32);
 void Mc_StartWrite_1_001D6A80(s32, s32, char *, void *, u32);
 void Mc_StartChdir_1_001D6C60(s32, s32, char *);
-s32 Mc_GetCardStatus_4_001D6E48(s32, s32);
-s32 Mc_GetFreeClusters_3_001D7008(s32, s32);
-s32 Mc_GetResult_1_001D7098(void);
-s32 Mc_GetState_1_001D70A8(void);
-s32 sprintf(void *, const void *, ...);
-s32 strlen(const char *);
 s32 strncmp(void *, const char*, s32);
-s32 Mc_StartReadChecked_1_001D6A18(u32 a, u32 b, s32 c, s32 d, s32 e);
-void sceMcSync(s32, s32, s32 *);
 void sceMcUnformat(s32, s32);
 void Mc_StartCheck_1_001D6BB8(s32, s32);
-s32 strcmp(const char *, const char *);
 
 /* SaveSys_StepSave_2_001E64E0 */
 /* SaveSys_StepSave_2_001E64E0 */

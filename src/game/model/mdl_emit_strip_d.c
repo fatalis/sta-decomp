@@ -1,5 +1,6 @@
 #include "m2c.h"
 #include "common.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef union { u32 w; f32 f; struct { u16 a:7; u16 m:4; u16 b11:1; u16 b12:1; } s; } C;
 /* a view of MdlBone, not merged */
@@ -12,7 +13,6 @@ extern u32 gMdlEmitStripDSbss_00201F54;
 extern f32 gMatrixFromData_001F2110[];
 Qword *GsPkt_Alloc_3_00154A80(s32);
 void GsPkt_Commit_1_00154A70(void);
-void sceVu0CopyVector(f32 *, f32 *);
 
 /* q.w[1] and q.w[3] are written through pointer locals taken at their first
  * use; that is what gives retail its saved-register order (p, w1, w3). */

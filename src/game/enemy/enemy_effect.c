@@ -3,6 +3,8 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/mdl.h"
+#include "game/enemy.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 id; u8 spd; u16 x : 5; u16 y : 5; } Rec;
 /* a view of MdlInst, not merged */
 typedef struct { u8 pad[8]; u32 id; f32 f; u8 pad10[0xC]; f32 x1C; } Mdl;
@@ -35,8 +37,6 @@ u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor *o);
 u8 Enemy_TryStartTurnMotion_1_0013C850(Actor *a);
 u8 Enemy_TryStartAttackMotion_1_0013C950(Actor *a, u8 b, u8 c);
 u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b);
-void Enemy_UpdateMotion_1_0013CBC0(Actor *a, f32 dt);
-void Enemy_Clear5B7b7_1_0013D1C0(Actor *o);
 u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0);
 void Enemy_ResetVectors_0_0013D1F0(Actor *o);
 s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, V2 *v, u8 m2, u8 m1);
@@ -46,7 +46,6 @@ u32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 Ent* Enemy_GetPart_1_0013DC70(Actor *, u8);
 f32 Mdl_GetMotionLength_0_00173F70(void *, u16);
 void Mdl_SetBoneRotation_0_001710D0(MdlInst *, s16, f32, f32, f32);
-void sceVu0CopyVector(void *, void *);
 u32 Enemy_Get5B2b6w2_1_0013E750(void *);
 void Enemy_Set5B1b5_1_0013E920(void *, u8);
 u32 Rand_Next_3_0015ED20(void);
@@ -56,17 +55,12 @@ u8 EnemyScr_Event2005Turn_1_00142530(Actor *, s16);
 s16 Enemy_GetPartAngle_1_0013E0C0(Actor *, u8);
 u8 EnemyScr_Event2004Attack_1_001425F0(Actor *, u8, s32);
 u8 EnemyScr_Event2003React_1_001426C0(Actor *, s16);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 Enemy_Get5B2b5_1_0013E780(Actor *);
 void Enemy_Set5B2b6w2_1_0013E730(Actor *, s32);
 s32 Enemy_IsDead_1_0013EEE0(Actor *);
 s32 Enemy_Get5B5b7_1_0013E970(Actor *);
 s32 Enemy_Get5B1b3_1_0013EA10(Actor *);
 s32 Enemy_Get5B1b4_1_0013E9C0(Actor *);
-void Enemy_Set5B5b7_1_0013E950(Actor *, s32);
-void Enemy_Set5B1b3IfUnlocked_1_0013E9D0(Actor *, s32);
-void Enemy_Set5B1b4IfUnlocked_0_0013E980(Actor *, s32);
 s32 Enemy_GetModelField8_0_0013E0B0(Actor *);
 f32 Enemy_PlayModelAnim_0_0013E090(Actor *, s32);
 void Enemy_Set5B3b7_1_0013E6D0(Actor *, s32);

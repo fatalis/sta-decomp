@@ -3,6 +3,8 @@
 #include "include_asm.h"
 #include "game/gfx.h"
 #include "game/texture.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct {
     u64 SBP:14; u64 p0:2; u64 SBW:6; u64 p1:2; u64 SPSM:6; u64 p2:2;
     u64 DBP:14; u64 p3:2; u64 DBW:6; u64 p4:2; u64 DPSM:6; u64 p5:2;
@@ -99,8 +101,6 @@ u128* GsPkt_AllocDirect_1_001543A0(s32);
 void GsPkt_PushTag_1_00154310(s32);
 u128* GsPkt_Alloc_3_00154A80(s32);
 s32 Vram_AllocBlock_1_00176FB0(s32);
-void FlushCache(s32);
-void memset(s32 *, s32, s32);
 void GsPkt_SetReg_3_001543E0(s32 a, u64 b);
 
 /* Tex_Upload_0_00175CD0 */

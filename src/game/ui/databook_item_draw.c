@@ -5,21 +5,19 @@
 #include "game/math.h"
 #include "game/ui_types.h"
 #include "common.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x20]; UiList *l; } O;
 typedef UiArg Arg;
 typedef struct { s32 state; s32 btn; s8 x8; s8 pad[5]; u8 xE; } P;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-extern Qword2 gDatabookItemResetData_001F2F40;
 extern Flags8 D_004A1444[];
 extern s32 gDatabookItemDrawBss_004A1434[];
 extern s32 gDatabookItemDrawBss_004A1438[];
 extern f32 gDatabookItemDrawBss_004A143C[];
-extern f32 gDatabookItemDrawSbss_0020219C;
-extern f32 gDatabookItemDrawSbss_002021A0;
-extern s32 gDatabookItemDrawSbss_00202194;
 void DbItem_Open_0_001979C0(s32 arg0);
 void DbItem_Update_0_00197B80(P *p);
-void memset(void *, s32, s32);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawStatRing_0_00186440(f32, f32 *, f32 *, f32 *, f32 *);
 void Equip_CalcStatBars_0_0019A370(f32 *, f32 *, f32 *, f32 *, s32);
@@ -28,9 +26,6 @@ void Menu_DrawItemFrame_0_001DF470(f32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
 void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
@@ -134,12 +129,9 @@ typedef struct { u8 pad[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Sp
 typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58[4]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x5C; } Sub_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[0x53]; } E_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbItemProc_DrawInfo_0_001973F0;
-extern SpriteRect gDbItemProcDrawInfoData_001F2F60[] __attribute__((aligned(16)));
 extern s32 gDatabookItemResetSbss_00202190;
 extern u8 gDbItemProcDrawInfoBss_004A13F0[];
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, s32);
-void sprintf(s8 *, const s8 *, ...);
-void strcpy(s8 *, const s8 *);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 void Ui_DrawWindow_0_00183650(Win_DbItemProc_DrawInfo_0_001973F0 *);
 E_DbItemProc_DrawInfo_0_001973F0 *Item_GetTable_1_001AFC90(void);

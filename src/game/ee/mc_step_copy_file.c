@@ -1,23 +1,12 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/ee.h"
+#include "sdk/string.h"
+#include "sdk/sifdev.h"
+#include "sdk/libmc.h"
 typedef struct { u8 p[0x10]; u32 x10; } DE;
-extern s32 gMcStepCopyFileBss_004B63A4[];
-extern s32 gMcStepCopyFileBss_004B63A8[];
-extern s32 gMcStepCopyFileBss_004B63AC[];
-extern s32 gMcStepCopyFileBss_004B63B0[];
 extern DE gMcDirBuf_004B68C0[];
-s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
-s32 sceOpen(s8 *, s32);
-void strcpy(s8 *, s32);
-s32 sceLseek(s32, s32, s32);
-s32 sceRead(s32, void *, s32);
-void sceClose(s32);
 s32 sceMcGetDir(s32, s32, s32, s32, s32, DE *);
-s32 sceMcOpen(s32, s32, s32, s32);
-s32 sceMcWrite(s32, void *, s32);
-s32 sceMcClose(s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 s32 Mc_StepCopyFile_4_001D58C0(void) {
     s32 step = gMcState_004B63B8.step;

@@ -42,13 +42,13 @@ is left in `src/game` (data/ aside):
 | pad members | 1,689 |
 | `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
-| extern variables in .c | 1,849 |
-| prototypes in .c | 4,316 |
+| extern variables in .c | 1,488 |
+| prototypes in .c | 3,471 |
 | `static inline` | 530 |
 | `#define` in .c | 180 |
 | goto | 118 |
 | pi literals | 417 |
-| prototypes spelled more than one way | 925 |
+| prototypes spelled more than one way | 848 |
 | externs typed more than one way | 152 |
 | code files | 459 |
 <!-- style:end -->

@@ -4,6 +4,9 @@
 #include "game/item.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } C;
 typedef struct { u8 a:3; u8 c:1; u8 d:1; u8 e:3; } BF_Menu_DrawHelpText_1_001DD700;
 typedef struct {
@@ -75,37 +78,23 @@ extern u32 gShopMenuBss_004BABAC[];
 extern SpriteRect gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
 typedef union { f32 raw[0x8]; SpriteRect v; } U_gShopMenuData_001F3A70;
 extern U_gShopMenuData_001F3A70 gShopMenuData_001F3A70;
-extern s32 gShopMenuSdata_00201E50;
-extern f32 gShopMenuSbss_00202360;
-extern s32 gShopMenuSbss_00202378;
 extern s8 gShopMenuRodata_001FE748[];
 extern s8 gShopMenuRodata_001FE750[];
 extern s8 gShopMenuRodata_001FE758[];
 extern s8 gShopMenuRodata_001FE760[];
 extern s8 gShopMenuRodata_001FE768[];
-extern s32 gShopMenuSbss_0020237C;
-extern f32 gShopMenuSbss_0020235C;
-extern f32 gShopMenuSbss_00202364;
-extern f32 gShopMenuSbss_00202368;
-extern f32 gShopMenuSbss_0020236C;
-extern f32 gShopMenuSbss_00202370;
-extern s32 gShopMenuSbss_00202358;
 void Menu_DrawHelpText_1_001DD700(s32 a0, s32 a1);
 void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s32 a1, u32 mode, s32 id);
 void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 sel, u32 id, u32 n);
 void Menu_DrawItemFrame_0_001DF470(s32 a0, f32 f);
 void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3);
-u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
 s32 Text_Render_2_00188010(void *, C);
 void *Msg_GetText_2_00195B10(s32);
 void *MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
 void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void Ui_DrawSprite_2_00181680(s32, void*, void*, void*, SpriteRect*, s32);
 void Ui_DrawWindow_0_00183650(void *);
@@ -113,8 +102,6 @@ void Text_Draw_2_001875C0(f32, f32, f32, void *, s32, ColorWord);
 void *Inventory_GetSlot_1_001A97D0(s32);
 E_ShopProc_DrawItemInfo_0_001DDA20* Item_GetTable_1_001AFC90(void);
 void *Inventory_GetEntry_1_001CC3F0(s32);
-s32 sprintf(void *, void *, ...);
-s8* strcpy(s8 *, s8 *);
 f64 fptodp(f32);
 void Color_Pulse_1_00187960(f32, void *);
 s16 PlayerData_GetGold_0_001CBA30(void);

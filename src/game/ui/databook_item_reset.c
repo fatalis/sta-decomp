@@ -5,6 +5,9 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef UiArg Arg;
 typedef struct { u32 id; s32 x; s32 y; } Ent_DbItem_ResetLayout_0_00197DD0;
 typedef struct { s32 h0; u32 n; s32 h8; s32 hC; Ent_DbItem_ResetLayout_0_00197DD0 e[1]; } Tbl;
@@ -22,7 +25,6 @@ typedef struct { u8 pad[0x54]; u8 *x54; } P_DbMapProc_DrawInfo_1_00198570;
 typedef struct { u8 pad[0xE]; u8 xE; } G;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } M;
 typedef struct { s32 x0; u32 n; } P_DbMap_ResetLayout_0_00198D80;
-extern Qword2 gDatabookItemResetData_001F2F40;
 extern s32 gDatabookItemDrawSdata_00201D3C;
 extern u32 gDatabookItemResetSbss_00202190;
 extern SpriteRect gDatabookItemResetData_001F2FE0;
@@ -58,7 +60,6 @@ void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 char* DbItem_Find_1_0019D510(s32 i);
 u8* Item_GetTable_1_001AFC90(void);
-void memset(void *, s32, s32);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Inventory_GetEntry_1_001CC3F0(s16);
 s32 DbMap_GetName_0_00195A30(s32);
@@ -67,13 +68,8 @@ void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
 void Ui_DrawSprite_2_00181680(s32, Vec *, Vec *, UiColor *, SpriteRect *, u32);
-void sprintf(s8 *, const s8 *, ...);
-void strcpy(s8 *, const s8 *);
 G* PlayerData_Get_2_001C9BA0(void);
 void Ui_DrawWindow_0_00183650(s8 *);
 void Ui_SetOffset_0_001803D0(s32, s32);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/mdl.h"
+#include "sdk/libvu0.h"
 typedef struct {
     u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1;
     u8 c0:1; u8 c1:7;
@@ -38,8 +39,6 @@ extern s32 gModelDrawSbss_00201F48;
 void Mdl_DrawMeshesB_1_0016CD80(MdlRes *o, MdlInst *s1, MdlFrame *k2, Arg a);
 void Mdl_DrawMeshesC_1_0016D380(MdlRes *o, MdlInst *b, s8 *c, s32 n, P_Mdl_DrawMeshesC_1_0016D380 p, s32 flag);
 void Mdl_DrawMeshesD_1_0016D830(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u);
-void sceVu0CopyVector(Vec*, void *);
-void sceVu0ApplyMatrix(Vec*, void *, Vec*);
 s32 Gfx_SphereInFrustum_1_00153FA0(Vec *);
 void Mdl_SetBlendMode_1_0016F280(P_Mdl_DrawMeshesC_1_0016D380);
 void Mdl_EmitStrip_1_0016DED0(void *, void *, void *, P_Mdl_DrawMeshesC_1_0016D380);

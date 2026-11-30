@@ -7,6 +7,8 @@
 #include "game/sound.h"
 #include "game/core.h"
 #include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/stdio.h"
 typedef struct { u8 t:3; u8 r:5; u8 pad[3]; u8 c0:4; u8 c4:1; u8 c5:3; } S_Sfx_DrawAll_1_00168A40;
 typedef struct { u8 a:2; u8 b:1; u8 c:5; } BF;
 typedef struct {
@@ -41,11 +43,6 @@ extern S_Sfx_UpdateTransforms_1_00169030 **gPlayerSbss_002022BC;
 extern s32 gSfxSystemBss_0042D850[];
 extern s32 *gSfxSystemSbss_00201FE8;
 extern s32 gSfxSystemBss_003406E0[];
-extern u8 gSfxAllSbss_00201FE0;
-extern s32 gSfxAllSbss_00201FE4;
-extern s32 gSfxAllSdata_00201C98;
-extern s32 gSfxAllSbss_00201FB0;
-extern s32 gSfxAllSdata_00201CB8;
 s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x);
 s32 Sfx_UpdateTransforms_1_00169030(f32 f);
 s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt);
@@ -56,21 +53,14 @@ void Sfx_RegisterList_0_00169D00(s32 *p, u32 n);
 s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n);
 void Sfx_DrawBillboard_0_00168480(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
 void Sfx_DrawMesh_0_00167C90(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
-void Sfx_SortByDepth_0_001679E0(u16);
 void FxTable_CallA_0_0014D8E0(u16, FxParticle *);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, f32 *);
-void sceVu0CopyVector(void *, void*);
 void SndCh_SetPositionStatic_1_00131330(s32, f32 *);
 void Mdl_DestroyInstance_0_001745D0(void *, s8 *);
-void sceVu0CopyMatrix(Mtx *, void *);
 void Camera_Update_1_001C8F90(Mtx *);
-void sceVu0InversMatrix(Mtx *, Mtx *);
-void sceVu0MulMatrix(void *, Mtx *, Mtx *);
-void Sfx_Free_1_001670E0(FxInstance *);
 void Fx_UpdateChildren_1_00162700(FxInstance *, f32, s8);
 s32 Sfx_Create_2_00169F40(s32 *, s32, s32, s32, s32, s32, u16);
 Node_Sfx_SpawnFromStam_2_00169BD0* Node_FindById_2_0014DCD0(Node_Sfx_SpawnFromStam_2_00169BD0 *, s32);
-void sprintf(s8 *, const s8 *, s32);
 void Mdl_Free_0_00170250(void *a, s32 b);
 Blk* Mdl_LoadChunk_0_00170000(u8 *, s32 *, Node_Sfx_LoadStam_1_00169D70 *);
 

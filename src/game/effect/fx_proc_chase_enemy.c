@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/fx.h"
+#include "sdk/math.h"
 typedef union { u32 w; struct { u8 s : 3; u8 r : 5; } f; } ST;
-f32 sqrtf(f32);
 s8 *ActorList_Next_2_001A5460(s32 *);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
 f32 Angle_Wrap2PiB_2_00146B90(f32);

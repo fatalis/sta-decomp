@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/gfx_types.h"
+#include "sdk/string.h"
 typedef struct { u8 pad[0x22]; s16 x22; } Own;
 typedef struct {
     s32 x0;
@@ -15,7 +16,6 @@ extern G gTextureBss_004830C0;
 extern VramBlk gVramBlocks_0047F0C0[];
 extern TexHashNode gTextureHashBss_004800C0[];
 extern u8 gTextureHashBss_0047F080[];
-void memset(void *, s32, s32);
 s32 Vram_AllocBlock_1_00176FB0(s16);
 
 void Vram_Init_0_001781A0(s32 a0, s32 a1) {

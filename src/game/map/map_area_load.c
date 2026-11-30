@@ -4,6 +4,9 @@
 #include "game/map.h"
 #include "game/mdl.h"
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 typedef struct { u8 pad[0x140]; } FrameStep;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; s16 x1A; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E_Map_OnAreaLoaded_0_001B6800;
@@ -32,13 +35,9 @@ void Map_SetupPointLights_0_001B7190(O *o, s32 a);
 s32 Map_FindChunk_0_001B6190(MapObjArea *, s32, s32);
 void Sfx_LoadStam_1_00169D70(s32 *, void *, s32);
 void *Pool_Alloc_3_001288C0(s32, s32);
-void memset(void *, s32, s32);
 void Map_ResetArea_1_001B4F20(MapObjArea *);
 MdlInst** Mdl_CreateInstance_0_00174230(s32, MdlRes **, s32, s32);
-void sceVu0CopyVector(void *, void *);
-void sceVu0AddVector(void *, void *, void *);
 u8* Mdl_GetFrameData_0_001715B0(MdlInst **);
-void sceVu0CopyMatrix(void *, void *);
 void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
 void Mdl_UpdateBoneMatricesCur_0_00171540(MdlInst *, Mtx *);
 void Map_InitObjects_0_001B6130(MapObjArea *);
@@ -49,15 +48,12 @@ s32 Glow_Add_0_0015DBF0(u8, f32 *, void *, f32, f32);
 void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_InitContext_1_00166F90(s32 *, s32, s32, s32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);
-s32 sprintf(char *buf, const char *fmt, ...);
-char* strcpy(char *dst, const char *src);
 s32 File_HashName_3_00159D10(char *name);
 s32 Arc_FindByHash_2_0015ABD0(s32 a);
 s32 File_GetSectorOrSize_0_0015A300(s32 h);
 void File_Close_2_0015AB80(s32 h);
 void PointLight_Add_0_0015C730(s32, Vec *, f32, f32, f32, f32, u8, u8, u8, u8, u16, u8);
 T* LightGroup_Get_0_0015B900(s32 i);
-void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s);
 
 /* Map_OnAreaLoaded_0_001B6800 */
 static inline f32 u2f(u32 x) { return x; }

@@ -1,12 +1,14 @@
 #include "common.h"
 #include "game/collision.h"
+#include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { f32 a[4]; f32 b[4]; } R;
 typedef struct { Vec p; Vec v; } Sph;
 typedef struct { Vec p; Vec d; } Cap;
 typedef struct { Vec p; f32 pad[3]; f32 r; } Obj_Coll_SweepCapsules_0_00151900;
 typedef struct { Obj_Coll_SweepCapsules_0_00151900 *a; Obj_Coll_SweepCapsules_0_00151900 *b; } Pair_Coll_SweepCapsules_0_00151900;
 typedef struct { u8 pad[0x28]; s32 x28; } Tgt_Coll_SweepCapsules_0_00151900;
-extern s32 gCollSweepSegmentsInitSbss_00201F24;
 void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q);
 void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b);
 void Seg_Init_1_001502A0(R *r, f32 *from, f32 *to, f32 w);
@@ -14,16 +16,6 @@ s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegme
 s32 Coll_SphereVsPlane_1_00150C00(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
 s32 Coll_CapsuleVsRay_1_001511C0(Cap *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
 void Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 *t, Obj_Coll_SweepCapsules_0_00151900 *a1, Obj_Coll_SweepCapsules_0_00151900 *a2, Obj_Coll_SweepCapsules_0_00151900 *b1, Obj_Coll_SweepCapsules_0_00151900 *b2, f32 f);
-void sceVu0ScaleVector(void *, void *, f32);
-void sceVu0SubVector(void *, void *, void *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0CopyVector(void *, void *);
-f32 sceVu0InnerProduct(void *, void *);
-f32 sqrtf(f32 x);
-void sceVu0InterVector(Vec *, Vec *, Vec *, f32);
-f32 fabsf(f32);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
 
 /* Coll_ClosestPointA_0_00150020 */
 

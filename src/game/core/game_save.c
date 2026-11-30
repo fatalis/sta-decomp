@@ -1,4 +1,6 @@
 #include "m2c.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct { s32 a; s32 b; s32 c; } V3;
 typedef struct { u8 pad[6]; s16 h6; u8 pad2[2]; s32 w0C; } Z;
 s32 Arc_FindByHash_2_0015ABD0(s32);
@@ -6,10 +8,6 @@ s32 File_GetSectorOrSize_0_0015A300(s32);
 s32 File_GetOffset_0_0015A350(s32);
 void File_Close_2_0015AB80(s32);
 void Arc_LoadFileTo_1_0015A080(s32, s8 *, s32);
-void sceVu0Normalize(void *, void *);
-void memset(void *, s32, s32);
-void strcpy(s8 *, const s8 *);
-void memcpy(void *, void *, s32);
 void SaveSys_Init_1_001E85E0(s32, s32, void *, s8 *, s32);
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 D_00209700[0x470];
