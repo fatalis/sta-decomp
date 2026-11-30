@@ -307,7 +307,7 @@ void Map_SetupAmbient_0_001B7290(void)
 /* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022D0 */
 s32 gMapAreaLoadSbss_002022D0;
 /* data group (src/game/data/map_area_load_rodata.c): D_001FDA5C__grp: gMapAreaLoadRodata_001FDA5C@0x0 */
-int D_001FDA5C__grp[0x1] __attribute__((aligned(4))) = { 0 };
+int D_001FDA5C__grp[0x1] = { 0 };
 /* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
 s32 gMapAreaLoadSbss_002022B4;
 /* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */

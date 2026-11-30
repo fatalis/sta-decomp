@@ -6,7 +6,7 @@ extern s32 gSeBss_004BAA28[];
 extern s32 D_004BA044[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-u8 gSeFlushBss_004BA0E0[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSeFlushBss_004BA0E0[0x200] __attribute__((section(".bss")));
 
 u8 D_004BA040[0xa0];
 s32 SndDrv_CallWithData_1_001D8350(s32, s32, s32, s32, s32, void *);

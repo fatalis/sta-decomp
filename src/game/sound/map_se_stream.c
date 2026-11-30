@@ -201,13 +201,13 @@ s32 gMapSeStreamSdata_00201E54 = -1;
 
 /* .rodata */
 #pragma explicit_zero_data on
-int gMapSeStreamRodata_001FE88C[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0 };
-const s8 gMapSeStreamRodata_001FE890[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+int gMapSeStreamRodata_001FE88C[0x1] __attribute__((section(".rodata"))) = { 0 };
+const s8 gMapSeStreamRodata_001FE890[0x1] __attribute__((section(".rodata"))) = { 0x53 };
 const u8 gMapSeStreamRodata_001FE891[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
 const u8 gMapSeStreamRodata_001FE892[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
 const u8 gMapSeStreamRodata_001FE893[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 const char gMapSeStreamRodata_001FE8A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "se/m%3.03ds.mse\000";
 
 /* .bss */
-E gMapSeStreamBss_004BB110[16] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+E gMapSeStreamBss_004BB110[16] __attribute__((section(".bss")));
+S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)] __attribute__((section(".bss")));

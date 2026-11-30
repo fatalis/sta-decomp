@@ -6,4 +6,4 @@
 
 u8 gEquipDrawBss_00496B60[0x1000];
 u8 gEquipDrawBss_00495B60[0x1000];
-u8 gMenuDrawBss_0048DB60[0x8000] __attribute__((aligned(16)));
+u8 gMenuDrawBss_0048DB60[0x8000];

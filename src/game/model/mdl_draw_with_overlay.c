@@ -120,5 +120,5 @@ void Mdl_DrawWithOverlay_0_0016C350(Obj *obj, Oth *oth, u8 *ctx, Vec *src) {
 
 #ifdef NONMATCHING
 /* data group (src/game/data/gs_packet_bss.c): gMdlDrawWithOverlayBss_002F15C0__grp: gMdlDrawWithOverlayBss_002F15C0@0x0, gMdlDrawWithOverlayBss_002F15C4@0x4, gMdlDrawWithOverlayBss_002F15C8@0x8, gMdlDrawWithOverlayBss_002F15D0@0x10, gMdlDrawWithOverlayBss_002F15D4@0x14, gMdlDrawWithOverlayBss_002F15D8@0x18, gMdlDrawWithOverlayBss_002F15E0@0x20, gMdlDrawWithOverlayBss_002F15E4@0x24 */
-unsigned char gMdlDrawWithOverlayBss_002F15C0__grp[0x40] __attribute__((aligned(16)));
+unsigned char gMdlDrawWithOverlayBss_002F15C0__grp[0x40];
 #endif

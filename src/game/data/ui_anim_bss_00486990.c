@@ -40,4 +40,4 @@ u8 gUiGaugeBss_004869B4[0x1c] __attribute__((aligned(4))); /* also D_004869B8 */
 u8 gUiGaugeBss_004869B0[0x4];
 s32 gUiGaugeBss_004869A0[0x4];
 void *gUiGaugeBss_0048699C[0x1];
-u8 gUiGaugeBss_00486990[0xc] __attribute__((aligned(16)));
+u8 gUiGaugeBss_00486990[0xc];

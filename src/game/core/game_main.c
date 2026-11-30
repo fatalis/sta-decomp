@@ -248,7 +248,7 @@ void Font_Load_3_00188830(void *);
 /* .bss from 0x00222750, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
-s8 gGameMainBss_00222AF0[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s8 gGameMainBss_00222AF0[0x30] __attribute__((section(".bss")));
 
 s8 D_00222A80[0x70];
 u64 D_00222A60[0x4];      /* also D_00222A68, D_00222A70, D_00222A78 */
@@ -1205,9 +1205,9 @@ Mtx gGameMainBss_002F1700;
 Mtx gGameMainBss_002F1740;
 Mtx gGameMainBss_002F1800;
 /* data group (src/game/data/gs_packet_bss.c): gGameMainBss_002F1680__grp: gGameMainBss_002F1680@0x0, gGameMainBss_002F1690@0x10, gGameMainBss_002F1694@0x14 */
-unsigned char gGameMainBss_002F1680__grp[0x40] __attribute__((aligned(16)));
+unsigned char gGameMainBss_002F1680__grp[0x40];
 /* data group (src/game/data/gs_packet_bss.c): gGameMainBss_002F1840__grp: gGameMainBss_002F1840@0x0, gGameMainBss_002F1880@0x40, gGameMainBss_002F18C0@0x80, gGameMainBss_002F1900@0xc0, gGameMainBss_002F1940@0x100, gGameMainBss_002F1944@0x104, gGameMainBss_002F1948@0x108, gGameMainBss_002F194C@0x10c */
-unsigned char gGameMainBss_002F1840__grp[0x110] __attribute__((aligned(16)));
+unsigned char gGameMainBss_002F1840__grp[0x110];
 /* data twins (src/game/data/gs_packet_bss.c): gGameMainBss_002F1780 */
 Mtx gGameMainBss_002F1780;
 /* data twins (src/game/data/gs_packet_bss.c): gGameMainBss_002F17C0 */
@@ -1216,27 +1216,27 @@ Mtx gGameMainBss_002F17C0;
 
 /* .data */
 #pragma explicit_zero_data on
-s8 gGameMainData_001F1BB0[0x10] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
-f32 gGameMainData_001F1BC0[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 15000.0f };
-f32 gGameMainData_001F1BC4[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 32000.0f };
-f32 gGameMainData_001F1BC8[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0.4999995f };
-f32 gGameMainData_001F1BCC[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0.0f };
-VQ gGameMainData_001F1BD0 __attribute__((section(".data"))) __attribute__((aligned(4))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1BE0 __attribute__((section(".data"))) __attribute__((aligned(4))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-VQ gGameMainData_001F1BF0 __attribute__((section(".data"))) __attribute__((aligned(4))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-VQ gGameMainData_001F1C00 __attribute__((section(".data"))) __attribute__((aligned(4))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+s8 gGameMainData_001F1BB0[0x10] __attribute__((section(".data"))) = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
+f32 gGameMainData_001F1BC0[0x1] __attribute__((section(".data"))) = { 15000.0f };
+f32 gGameMainData_001F1BC4[0x1] __attribute__((section(".data"))) = { 32000.0f };
+f32 gGameMainData_001F1BC8[0x1] __attribute__((section(".data"))) = { 0.4999995f };
+f32 gGameMainData_001F1BCC[0x1] __attribute__((section(".data"))) = { 0.0f };
+VQ gGameMainData_001F1BD0 __attribute__((section(".data"))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+VQ gGameMainData_001F1BE0 __attribute__((section(".data"))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+VQ gGameMainData_001F1BF0 __attribute__((section(".data"))) = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+VQ gGameMainData_001F1C00 __attribute__((section(".data"))) = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gGameMainRodata_001FAB40[0x18] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "\\TARGET\\STAZ.STZ\000\000\000\000\000\000\000\000";
+u8 gGameMainRodata_001FAB40[0x18] __attribute__((section(".rodata"))) = "\\TARGET\\STAZ.STZ\000\000\000\000\000\000\000\000";
 
 /* .bss */
-s32 gGameMainBss_00222748[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-s32 gGameMainBss_00222744[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gGameMainBss_00222740[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gGameMainBss_0022273C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gGameMainBss_00222738[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gGameMainBss_00222734[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gGameMainBss_00222730[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s8 gGameMainBss_00222700[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-unsigned char gGameMainBss_00209B70[0x18b90] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gGameMainBss_00222748[0x2] __attribute__((section(".bss")));
+s32 gGameMainBss_00222744[0x1] __attribute__((section(".bss")));
+s32 gGameMainBss_00222740[0x1] __attribute__((section(".bss")));
+s32 gGameMainBss_0022273C[0x1] __attribute__((section(".bss")));
+s32 gGameMainBss_00222738[0x1] __attribute__((section(".bss")));
+s32 gGameMainBss_00222734[0x1] __attribute__((section(".bss")));
+s32 gGameMainBss_00222730[0x1] __attribute__((section(".bss")));
+s8 gGameMainBss_00222700[0x30] __attribute__((section(".bss")));
+unsigned char gGameMainBss_00209B70[0x18b90] __attribute__((section(".bss")));

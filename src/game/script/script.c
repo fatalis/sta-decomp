@@ -354,5 +354,5 @@ void Script_FetchOperand_2_00165940(void *a0, void *a1, u32 *a2, u32 *a3) {
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 /* data group (src/game/data/game_main_data_001F1C10.c): D_001F1C50__grp: gScriptData_001F1C50@0x0 */
-u16 D_001F1C50__grp[0x8] __attribute__((aligned(16))) = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
+u16 D_001F1C50__grp[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
 #endif

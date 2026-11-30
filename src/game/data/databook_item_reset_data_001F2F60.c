@@ -11,7 +11,7 @@ extern s32 gDatabookItemResetData_001F2F80[];
 extern s32 gEquipDrawData_001F3000[];
 extern s32 gItemMenuDrawData_001F3080[];
 
-f32 gDbItemProcDrawInfoData_001F2F60[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gDbItemProcDrawInfoData_001F2F60[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 s32 gDatabookItemResetData_001F2F80[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000, 0xfa4, 0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };
 s32 gDatabookItemResetData_001F2FC0[0x8] = { 0, 5, 0, (s32)gDatabookItemResetData_001F2F80, 7, -0x3fc00000, 0, 0 };
 f32 gDatabookItemResetData_001F2FE0[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

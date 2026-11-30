@@ -515,15 +515,15 @@ s32 gEquipDrawSbss_002021B0;
 s32 gEquipDrawBss_004A28C0[0x1];
 extern u8 gEquipDrawData_001F3000[];
 /* data group (src/game/data/ui_gauge_bss_0048DB60.c): D_00495B60__grp: gEquipDrawBss_00495B60@0x0 */
-u8 D_00495B60__grp[0x1000] __attribute__((aligned(16)));
+u8 D_00495B60__grp[0x1000];
 /* data group (src/game/data/ui_gauge_bss_0048DB60.c): D_00496B60__grp: gEquipDrawBss_00496B60@0x0 */
-u8 D_00496B60__grp[0x1000] __attribute__((aligned(16)));
+u8 D_00496B60__grp[0x1000];
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A1A50__grp: gEquipDrawBss_004A1A50@0x0 */
-unsigned char D_004A1A50__grp[0xe70] __attribute__((aligned(16)));
+unsigned char D_004A1A50__grp[0xe70];
 /* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D5C */
 f32 gEquipDrawSdata_00201D5C = -2.99f;
 /* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28D0 */
-FW gEquipDrawBss_004A28D0[0x10 / sizeof(FW)] __attribute__((aligned(4)));
+FW gEquipDrawBss_004A28D0[0x10 / sizeof(FW)];
 /* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D54 */
 f32 gEquipDrawSdata_00201D54 = -2.99f;
 /* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D58 */
@@ -548,5 +548,5 @@ f32 *gEquipDrawSdata_00201D50 = (f32 *)gEquipDrawBss_00496B60;
 
 /* .data */
 #pragma explicit_zero_data on
-u8 gEquipDrawData_001F3000[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gEquipDrawData_001F3040 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gEquipDrawData_001F3000, 7, 0xc0400000, 0, 0 } };
+u8 gEquipDrawData_001F3000[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gEquipDrawData_001F3040 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gEquipDrawData_001F3000, 7, 0xc0400000, 0, 0 } };

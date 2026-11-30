@@ -16,4 +16,4 @@ s32 gItemObjectBss_004B4B70[0x1];
 s32 gItemObjectBss_004B1770[0xd00];
 u8 gItemObjectBss_004AE370[0x3400];
 s32 gItemObjectBss_004AD670[0x340];
-u8 gItemObjectBss_004AC970[0xd00] __attribute__((aligned(16)));
+u8 gItemObjectBss_004AC970[0xd00];

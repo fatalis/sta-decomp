@@ -232,14 +232,14 @@ void Notify_DrawItemGold_0_0019FA00(void) {
 
 /* .data */
 #pragma explicit_zero_data on
-V gPauseMenuOpenData_001F3200[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
-V gPauseMenuOpenData_001F3210[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
+V gPauseMenuOpenData_001F3200[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
+V gPauseMenuOpenData_001F3210[0x1] __attribute__((section(".data"))) = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gNotifyRodata_001FD698[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%d\000\000\000\000\000\000";
-s8 gNotifyRodata_001FD6A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x7e, 0x20, 0x25, 0x64, 0, 0, 0 };
-s8 gNotifyRodata_001FD6A8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7e, 0x62, 0x20, 0x25, 0x64, 0, 0, 0 };
+s8 gNotifyRodata_001FD698[0x8] __attribute__((section(".rodata"))) = "%d\000\000\000\000\000\000";
+s8 gNotifyRodata_001FD6A0[0x8] __attribute__((section(".rodata"))) = { -0x7f, 0x7e, 0x20, 0x25, 0x64, 0, 0, 0 };
+s8 gNotifyRodata_001FD6A8[0x8] __attribute__((section(".rodata"))) = { -0x7e, 0x62, 0x20, 0x25, 0x64, 0, 0, 0 };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

@@ -214,7 +214,7 @@ static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
     f32 f;
-    S s __attribute__((aligned(16)));
+    S s;
     Col_CreditsProc_DrawText_0_001DCF80 col;
 
     s = gCreditsData_001F3A10;
@@ -279,7 +279,7 @@ void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
 /* TitleProc_DrawPushStart_0_001DD510 */
 
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
-    S t __attribute__((aligned(16)));
+    S t;
     V4 v;
     Col_TitleProc_DrawPushStart_0_001DD510 col;
 

@@ -41,7 +41,7 @@ extern u8 gSaveByteBss_004A5A60[];
 extern u8 gMapStateBss_004AA440[];
 extern u8 gPlayerBss_004B4D10[];
 
-f32 gGsTextResetStateSdata_00201B80 __attribute__((aligned(16))) = 0.3333333f;
+f32 gGsTextResetStateSdata_00201B80 = 0.3333333f;
 s32 gGsTextEmitGlyphSdata_00201B84[0x1] = { 0x3d7fffff };
 f32 gCreditsLoadSdata_00201B88 = 16.666666f;
 f32 gCreditsLoadSdata_00201B8C = 33.333332f;

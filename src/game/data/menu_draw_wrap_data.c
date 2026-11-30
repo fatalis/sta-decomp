@@ -56,7 +56,7 @@ void MapSheet_Update_0_001ED740(void);
 void Ending_Update_0_001ED9A0(void);
 void Ending_HandleEvent_0_001EDCC0(void);
 
-f32 gUiGaugeData_001F2770[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gUiGaugeData_001F2770[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gUiDrawElemData_001F2790[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gMenuData_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 gMenuData_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };

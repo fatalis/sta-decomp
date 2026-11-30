@@ -4,6 +4,7 @@
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ee.h"
+#pragma readonly_strings on
 typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
 typedef struct { u64 pmode; u64 smode2; u64 dispfb; u64 display; u64 bgcolor; } DispEnv;
 typedef struct { u64 r[16]; } DrawEnv1;
@@ -16,7 +17,6 @@ typedef struct {
     u64 testb; u64 testbaddr;
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
-extern s32 gStrCdrom0TargetEndingPss1_001FD230[];
 extern s8 gEndingPlayRodata_001FD250[];
 extern s32 *gEndingPlaySbss_00202150;
 extern s32 *gEndingPlaySbss_0020214C;
@@ -47,7 +47,7 @@ void GsPkt_SetReg_3_001543E0(s32, u64);
 void Ending_PlayMovie_2_00194EE0(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
         GsPkt_EndLayer_1_00155900();
-        Movie_Play_2_0017FF70((s32) gStrCdrom0TargetEndingPss1_001FD230);
+        Movie_Play_2_0017FF70((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer_1_00154700(5, 0);
         GsPkt_EndLayer_1_00155900();
         Ending_StaffRoll_2_00194FC0();
@@ -136,8 +136,7 @@ done:
 
 /* .rodata */
 #pragma explicit_zero_data on
-s32 gStrCdrom0TargetEndingPss1_001FD230[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x6f726463, 0x5c3a306d, 0x47524154, 0x455c5445, 0x4e49444e, 0x53502e47, 0x313b53, 0 };
-s8 gEndingPlayRodata_001FD250[0x18] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "\\TARGET\\STA_SR.ADX\000\000\000\000\000\000";
+s8 gEndingPlayRodata_001FD250[0x18] __attribute__((section(".rodata"))) = "\\TARGET\\STA_SR.ADX\000\000\000\000\000\000";
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

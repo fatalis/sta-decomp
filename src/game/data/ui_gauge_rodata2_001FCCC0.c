@@ -4,7 +4,7 @@
 /* used by: font_load, menu_draw, menu_proc, save_menu_slot, ui_gauge */
 #pragma explicit_zero_data on
 
-const char gStrSavedataD_001FCD00[0x10] __attribute__((aligned(16))) = "SAVEDATA %d\000\000\000\000\000";
+const char gStrSavedataD_001FCD00[0x10] = "SAVEDATA %d\000\000\000\000\000";
 const char gStrHp4d4d_001FCD10[0x10] = "HP %4d/%4d\000\000\000\000\000\000";
 const char gStrMp4d4d_001FCD20[0x10] = "MP %4d/%4d\000\000\000\000\000\000";
 const char gSaveMenuSlotRodata_001FCD30[0x10] = { 0x4c, 0x4f, 0x43, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0, 0, 0, 0, 0, 0, 0, 0 };

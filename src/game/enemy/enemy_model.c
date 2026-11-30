@@ -141,8 +141,8 @@ s32 EnemyType_LoadTable_0_001A83A0(void *p)
 
 /* Enemy_UpdateSfxTransform_0_001A83E0 */
 void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0) {
-    f32 mtx[16] __attribute__((aligned(16)));
-    f32 tmp[16] __attribute__((aligned(16)));
+    f32 mtx[16];
+    f32 tmp[16];
     s8 *v;
     s32 i;
     s8 *e;

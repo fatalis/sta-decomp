@@ -224,13 +224,9 @@ s32 gTaskCallbackSbss_002023A8;
 #endif
 
 /* .bss */
-u8 gTaskCallbackBss_004BB010[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gTaskCallbackBss_004BAC80[0x390] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gTaskCallbackBss_004BAC54[0x2c] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gGlowFxSlots_004BAC50[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BB010[0x40] __attribute__((section(".bss")));
+u8 gTaskCallbackBss_004BAC80[0x390] __attribute__((section(".bss")));
+u8 gGlowFxSlots_004BAC50[0x30] __attribute__((section(".bss")));
 extern s32 gTaskCallbackBss_004BAC48[];
-U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Fn gTaskCallbackBss_004BAC2C[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-Fn gTaskCallbackBss_004BAC28[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskCallbackBss_004BAC24[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskCallbackBss_004BAC20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30 __attribute__((section(".bss")));
+u8 gTaskCallbackBss_004BAC20[0x10] __attribute__((section(".bss")));

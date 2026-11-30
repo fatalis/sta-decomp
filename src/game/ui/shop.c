@@ -22,9 +22,9 @@ extern s32 gShopBss_004A32E8[];
 extern void *gShopBss_004A32EC[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-s32 gShopBss_004A331C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gShopBss_004A3318[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u16 gShopBss_004A3310[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+extern s32 gShopBss_004A331C[];
+extern s32 gShopBss_004A3318[];
+u16 gShopBss_004A3310[0x8] __attribute__((section(".bss")));
 
 s32 D_004A32F0[0x8];
 extern s32 gShopBss_004A3318[];
@@ -423,7 +423,4 @@ B gShopBss_004A332C[0x4 / sizeof(B)];
 #endif
 
 /* .bss */
-void *gShopBss_004A32EC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gShopBss_004A32E8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gShopBss_004A32E4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gShopBss_004A32E0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gShopBss_004A32E0[0x4] __attribute__((section(".bss")));

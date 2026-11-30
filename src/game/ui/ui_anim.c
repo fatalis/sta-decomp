@@ -552,7 +552,7 @@ void Ui_SetOffset_0_001803D0(s32 arg0, s32 arg1) {
 /* UiProc_DrawIcon_0_001803E0 */
 
 void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
-    S t __attribute__((aligned(16)));
+    S t;
     Col col;
     s8 *p;
 
@@ -739,7 +739,7 @@ static inline s32 get(s32 *tbl, s32 i) {
 }
 
 void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mode, P *p) {
-    S buf __attribute__((aligned(16)));
+    S buf;
     C col;
     s8 *str;
     R *r;
@@ -814,12 +814,10 @@ f32 gUiAnimSbss_00202050;
 #endif
 
 /* .bss */
-f32 gUiAnimBss_00486988[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gUiAnimBss_00486984[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gUiAnimBss_00486980[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gUiAnimBss_00486980[0x4] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
-U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Q gUiAnimData_001F25D0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
-Q gUiAnimData_001F25E0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Q gUiAnimData_001F25D0[0x1] __attribute__((section(".data"))) = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
+Q gUiAnimData_001F25E0[0x1] __attribute__((section(".data"))) = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

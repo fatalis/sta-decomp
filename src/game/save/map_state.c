@@ -525,7 +525,7 @@ u8 Inventory_GetSlotCount_0_001AA6D0(s16 i) { if ((*(S_Inventory_GetSlotCount_0_
 #pragma explicit_zero_data on
 extern u8 gMapStateBss_004AA440[];
 /* data group (src/game/data/pad_get_connected_bss.c): D_004AA440__grp: gMapStateBss_004AA440@0x0 */
-u8 D_004AA440__grp[0x2160] __attribute__((aligned(16)));
+u8 D_004AA440__grp[0x2160];
 /* data twins (src/game/data/sdata.c): gMapStateSdata_00201DC8 */
-u8 *gMapStateSdata_00201DC8 __attribute__((aligned(8))) = (u8 *)gMapStateBss_004AA440;
+u8 *gMapStateSdata_00201DC8 = (u8 *)gMapStateBss_004AA440;
 #endif

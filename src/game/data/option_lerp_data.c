@@ -50,4 +50,4 @@ void OptionProc_DrawScreen_0_00190DC0(void);
 void OptionProc_DrawController_0_00191110(void);
 void OptionProc_DrawMain_0_00191420(void);
 
-f32 gLoadMenuData_001F2DA0[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gLoadMenuData_001F2DA0[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

@@ -523,5 +523,5 @@ u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
 #endif
 
 /* .bss */
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));

@@ -5,6 +5,7 @@
 #include "game/player.h"
 #include "game/save.h"
 #include "game/ui.h"
+#pragma readonly_strings on
 typedef struct { char pad[0x198]; f32 *v; } B_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x518]; B_Enemy_GetDistSqToPlayer_1_001402A0 *b; } Obj_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x24]; f32 yaw; } C_Enemy_GetScreenSize_0_0013FEB0;
@@ -112,86 +113,6 @@ typedef struct { char pad[8]; f32 f; } Obj_EnemyCmd_ShakeCamera_0_001455B0;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_ResetVectors_1_00145610;
 extern void *gEnemyScriptSbss_00201FA8;
 extern s32 gMapSbss_00201E80;
-extern s32 gStrScrChrtestBin_001FAD20[];
-extern s32 gStrScrChr0021Bin_001FAD40[];
-extern s32 gStrScrChr0022Bin_001FAD60[];
-extern s32 gStrScrChr0023Bin_001FAD80[];
-extern s32 gStrScrChr0024Bin_001FADA0[];
-extern s32 gStrScrChr0025Bin_001FADC0[];
-extern s32 gStrScrChr0026Bin_001FADE0[];
-extern s32 gStrScrChr0027Bin_001FAE00[];
-extern s32 gStrScrChr0028Bin_001FAE20[];
-extern s32 gStrScrChr0029Bin_001FAE40[];
-extern s32 gStrScrChr0030Bin_001FAE60[];
-extern s32 gStrScrChr0031Bin_001FAE80[];
-extern s32 gStrScrChr0032Bin_001FAEA0[];
-extern s32 gStrScrChr0033Bin_001FAEC0[];
-extern s32 gStrScrChr0034Bin_001FAEE0[];
-extern s32 gStrScrChr0035Bin_001FAF00[];
-extern s32 gStrScrChr0036Bin_001FAF20[];
-extern s32 gStrScrChr0037Bin_001FAF40[];
-extern s32 gStrScrChr0038Bin_001FAF60[];
-extern s32 gStrScrChr0039Bin_001FAF80[];
-extern s32 gStrScrChr0040Bin_001FAFA0[];
-extern s32 gStrScrChr0041Bin_001FAFC0[];
-extern s32 gStrScrChr0042Bin_001FAFE0[];
-extern s32 gStrScrChr0043Bin_001FB000[];
-extern s32 gStrScrChr0044Bin_001FB020[];
-extern s32 gStrScrChr0045Bin_001FB040[];
-extern s32 gStrScrChr0046Bin_001FB060[];
-extern s32 gStrScrChr0047Bin_001FB080[];
-extern s32 gStrScrChr0048Bin_001FB0A0[];
-extern s32 gStrScrChr0049Bin_001FB0C0[];
-extern s32 gStrScrChr0050Bin_001FB0E0[];
-extern s32 gStrScrChr0051Bin_001FB100[];
-extern s32 gStrScrChr0052Bin_001FB120[];
-extern s32 gStrScrChr0053Bin_001FB140[];
-extern s32 gStrScrChr0054Bin_001FB160[];
-extern s32 gStrScrChr0055Bin_001FB180[];
-extern s32 gStrScrChr0056Bin_001FB1A0[];
-extern s32 gStrScrChr0057Bin_001FB1C0[];
-extern s32 gStrScrChr0058Bin_001FB1E0[];
-extern s32 gStrScrChr0059Bin_001FB200[];
-extern s32 gStrScrChr0060Bin_001FB220[];
-extern s32 gStrScrChr0061Bin_001FB240[];
-extern s32 gStrScrChr0062Bin_001FB260[];
-extern s32 gStrScrChr0063Bin_001FB280[];
-extern s32 gStrScrChr0064Bin_001FB2A0[];
-extern s32 gStrScrChr0065Bin_001FB2C0[];
-extern s32 gStrScrChr0066Bin_001FB2E0[];
-extern s32 gStrScrChr0067Bin_001FB300[];
-extern s32 gStrScrChr0068Bin_001FB320[];
-extern s32 gStrScrChr0069Bin_001FB340[];
-extern s32 gStrScrChr0070Bin_001FB360[];
-extern s32 gStrScrChr0071Bin_001FB380[];
-extern s32 gStrScrChr0072Bin_001FB3A0[];
-extern s32 gStrScrChr0073Bin_001FB3C0[];
-extern s32 gStrScrChr0081Bin_001FB3E0[];
-extern s32 gStrScrChr0082Bin_001FB400[];
-extern s32 gStrScrChr0083Bin_001FB420[];
-extern s32 gStrScrChr0091Bin_001FB440[];
-extern s32 gStrScrChr0092Bin_001FB460[];
-extern s32 gStrScrChr0094Bin_001FB480[];
-extern s32 gStrScrChr0095Bin_001FB4A0[];
-extern s32 gStrScrChr0098Bin_001FB4C0[];
-extern s32 gStrScrChr0101Bin_001FB4E0[];
-extern s32 gStrScrChr0102Bin_001FB500[];
-extern s32 gStrScrChr0103Bin_001FB520[];
-extern s32 gStrScrChr0104Bin_001FB540[];
-extern s32 gStrScrChr0105Bin_001FB560[];
-extern s32 gStrScrChr0107Bin_001FB580[];
-extern s32 gStrScrChr0108Bin_001FB5A0[];
-extern s32 gStrScrChr0109Bin_001FB5C0[];
-extern s32 gStrScrChr0110Bin_001FB5E0[];
-extern s32 gStrScrChr0118Bin_001FB600[];
-extern s32 gStrScrChr0119Bin_001FB620[];
-extern s32 gStrScrChr0120Bin_001FB640[];
-extern s32 gStrScrChr0122Bin_001FB660[];
-extern s32 gStrScrChr0123Bin_001FB680[];
-extern s32 gStrScrChr0124Bin_001FB6A0[];
-extern s32 gStrScrChr0125Bin_001FB6C0[];
-extern s32 gStrScrChr0126Bin_001FB6E0[];
-extern s32 gStrScrChr0127Bin_001FB700[];
 extern s32 gEnemyScriptRodata_001FB720[];
 extern P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50;
 void *Enemy_Ptr700_1_0013FF90(void *arg0);
@@ -1068,244 +989,244 @@ void EnemyScr_EventInit_1_001428C0(Obj_EnemyScr_EventInit_1_001428C0 *o)
 void EnemyScr_GetScriptPath_3_00142930(s32 arg0, void *arg1) {
     s32 temp_16;
 
-    sprintf(arg1, gStrScrChrtestBin_001FAD20);
+    sprintf(arg1, "scr/chrtest_.bin");
     temp_16 = arg0 & 0xFF;
     if (temp_16 == 0x15) {
-        sprintf(arg1, gStrScrChr0021Bin_001FAD40);
+        sprintf(arg1, "scr/chr0021_.bin");
     }
     if (temp_16 == 0x16) {
-        sprintf(arg1, gStrScrChr0022Bin_001FAD60);
+        sprintf(arg1, "scr/chr0022_.bin");
     }
     if (temp_16 == 0x17) {
-        sprintf(arg1, gStrScrChr0023Bin_001FAD80);
+        sprintf(arg1, "scr/chr0023_.bin");
     }
     if (temp_16 == 0x18) {
-        sprintf(arg1, gStrScrChr0024Bin_001FADA0);
+        sprintf(arg1, "scr/chr0024_.bin");
     }
     if (temp_16 == 0x19) {
-        sprintf(arg1, gStrScrChr0025Bin_001FADC0);
+        sprintf(arg1, "scr/chr0025_.bin");
     }
     if (temp_16 == 0x1A) {
-        sprintf(arg1, gStrScrChr0026Bin_001FADE0);
+        sprintf(arg1, "scr/chr0026_.bin");
     }
     if (temp_16 == 0x1B) {
-        sprintf(arg1, gStrScrChr0027Bin_001FAE00);
+        sprintf(arg1, "scr/chr0027_.bin");
     }
     if (temp_16 == 0x1C) {
-        sprintf(arg1, gStrScrChr0028Bin_001FAE20);
+        sprintf(arg1, "scr/chr0028_.bin");
     }
     if (temp_16 == 0x1D) {
-        sprintf(arg1, gStrScrChr0029Bin_001FAE40);
+        sprintf(arg1, "scr/chr0029_.bin");
     }
     if (temp_16 == 0x1E) {
-        sprintf(arg1, gStrScrChr0030Bin_001FAE60);
+        sprintf(arg1, "scr/chr0030_.bin");
     }
     if (temp_16 == 0x1F) {
-        sprintf(arg1, gStrScrChr0031Bin_001FAE80);
+        sprintf(arg1, "scr/chr0031_.bin");
     }
     if (temp_16 == 0x20) {
-        sprintf(arg1, gStrScrChr0032Bin_001FAEA0);
+        sprintf(arg1, "scr/chr0032_.bin");
     }
     if (temp_16 == 0x21) {
-        sprintf(arg1, gStrScrChr0033Bin_001FAEC0);
+        sprintf(arg1, "scr/chr0033_.bin");
     }
     if (temp_16 == 0x22) {
-        sprintf(arg1, gStrScrChr0034Bin_001FAEE0);
+        sprintf(arg1, "scr/chr0034_.bin");
     }
     if (temp_16 == 0x23) {
-        sprintf(arg1, gStrScrChr0035Bin_001FAF00);
+        sprintf(arg1, "scr/chr0035_.bin");
     }
     if (temp_16 == 0x24) {
-        sprintf(arg1, gStrScrChr0036Bin_001FAF20);
+        sprintf(arg1, "scr/chr0036_.bin");
     }
     if (temp_16 == 0x25) {
-        sprintf(arg1, gStrScrChr0037Bin_001FAF40);
+        sprintf(arg1, "scr/chr0037_.bin");
     }
     if (temp_16 == 0x26) {
-        sprintf(arg1, gStrScrChr0038Bin_001FAF60);
+        sprintf(arg1, "scr/chr0038_.bin");
     }
     if (temp_16 == 0x27) {
-        sprintf(arg1, gStrScrChr0039Bin_001FAF80);
+        sprintf(arg1, "scr/chr0039_.bin");
     }
     if (temp_16 == 0x28) {
-        sprintf(arg1, gStrScrChr0040Bin_001FAFA0);
+        sprintf(arg1, "scr/chr0040_.bin");
     }
     if (temp_16 == 0x29) {
-        sprintf(arg1, gStrScrChr0041Bin_001FAFC0);
+        sprintf(arg1, "scr/chr0041_.bin");
     }
     if (temp_16 == 0x2A) {
-        sprintf(arg1, gStrScrChr0042Bin_001FAFE0);
+        sprintf(arg1, "scr/chr0042_.bin");
     }
     if (temp_16 == 0x2B) {
-        sprintf(arg1, gStrScrChr0043Bin_001FB000);
+        sprintf(arg1, "scr/chr0043_.bin");
     }
     if (temp_16 == 0x2C) {
-        sprintf(arg1, gStrScrChr0044Bin_001FB020);
+        sprintf(arg1, "scr/chr0044_.bin");
     }
     if (temp_16 == 0x2D) {
-        sprintf(arg1, gStrScrChr0045Bin_001FB040);
+        sprintf(arg1, "scr/chr0045_.bin");
     }
     if (temp_16 == 0x2E) {
-        sprintf(arg1, gStrScrChr0046Bin_001FB060);
+        sprintf(arg1, "scr/chr0046_.bin");
     }
     if (temp_16 == 0x2F) {
-        sprintf(arg1, gStrScrChr0047Bin_001FB080);
+        sprintf(arg1, "scr/chr0047_.bin");
     }
     if (temp_16 == 0x30) {
-        sprintf(arg1, gStrScrChr0048Bin_001FB0A0);
+        sprintf(arg1, "scr/chr0048_.bin");
     }
     if (temp_16 == 0x31) {
-        sprintf(arg1, gStrScrChr0049Bin_001FB0C0);
+        sprintf(arg1, "scr/chr0049_.bin");
     }
     if (temp_16 == 0x32) {
-        sprintf(arg1, gStrScrChr0050Bin_001FB0E0);
+        sprintf(arg1, "scr/chr0050_.bin");
     }
     if (temp_16 == 0x33) {
-        sprintf(arg1, gStrScrChr0051Bin_001FB100);
+        sprintf(arg1, "scr/chr0051_.bin");
     }
     if (temp_16 == 0x34) {
-        sprintf(arg1, gStrScrChr0052Bin_001FB120);
+        sprintf(arg1, "scr/chr0052_.bin");
     }
     if (temp_16 == 0x35) {
-        sprintf(arg1, gStrScrChr0053Bin_001FB140);
+        sprintf(arg1, "scr/chr0053_.bin");
     }
     if (temp_16 == 0x36) {
-        sprintf(arg1, gStrScrChr0054Bin_001FB160);
+        sprintf(arg1, "scr/chr0054_.bin");
     }
     if (temp_16 == 0x37) {
-        sprintf(arg1, gStrScrChr0055Bin_001FB180);
+        sprintf(arg1, "scr/chr0055_.bin");
     }
     if (temp_16 == 0x38) {
-        sprintf(arg1, gStrScrChr0056Bin_001FB1A0);
+        sprintf(arg1, "scr/chr0056_.bin");
     }
     if (temp_16 == 0x39) {
-        sprintf(arg1, gStrScrChr0057Bin_001FB1C0);
+        sprintf(arg1, "scr/chr0057_.bin");
     }
     if (temp_16 == 0x3A) {
-        sprintf(arg1, gStrScrChr0058Bin_001FB1E0);
+        sprintf(arg1, "scr/chr0058_.bin");
     }
     if (temp_16 == 0x3B) {
-        sprintf(arg1, gStrScrChr0059Bin_001FB200);
+        sprintf(arg1, "scr/chr0059_.bin");
     }
     if (temp_16 == 0x3C) {
-        sprintf(arg1, gStrScrChr0060Bin_001FB220);
+        sprintf(arg1, "scr/chr0060_.bin");
     }
     if (temp_16 == 0x3D) {
-        sprintf(arg1, gStrScrChr0061Bin_001FB240);
+        sprintf(arg1, "scr/chr0061_.bin");
     }
     if (temp_16 == 0x3E) {
-        sprintf(arg1, gStrScrChr0062Bin_001FB260);
+        sprintf(arg1, "scr/chr0062_.bin");
     }
     if (temp_16 == 0x3F) {
-        sprintf(arg1, gStrScrChr0063Bin_001FB280);
+        sprintf(arg1, "scr/chr0063_.bin");
     }
     if (temp_16 == 0x40) {
-        sprintf(arg1, gStrScrChr0064Bin_001FB2A0);
+        sprintf(arg1, "scr/chr0064_.bin");
     }
     if (temp_16 == 0x41) {
-        sprintf(arg1, gStrScrChr0065Bin_001FB2C0);
+        sprintf(arg1, "scr/chr0065_.bin");
     }
     if (temp_16 == 0x42) {
-        sprintf(arg1, gStrScrChr0066Bin_001FB2E0);
+        sprintf(arg1, "scr/chr0066_.bin");
     }
     if (temp_16 == 0x43) {
-        sprintf(arg1, gStrScrChr0067Bin_001FB300);
+        sprintf(arg1, "scr/chr0067_.bin");
     }
     if (temp_16 == 0x44) {
-        sprintf(arg1, gStrScrChr0068Bin_001FB320);
+        sprintf(arg1, "scr/chr0068_.bin");
     }
     if (temp_16 == 0x45) {
-        sprintf(arg1, gStrScrChr0069Bin_001FB340);
+        sprintf(arg1, "scr/chr0069_.bin");
     }
     if (temp_16 == 0x46) {
-        sprintf(arg1, gStrScrChr0070Bin_001FB360);
+        sprintf(arg1, "scr/chr0070_.bin");
     }
     if (temp_16 == 0x47) {
-        sprintf(arg1, gStrScrChr0071Bin_001FB380);
+        sprintf(arg1, "scr/chr0071_.bin");
     }
     if (temp_16 == 0x48) {
-        sprintf(arg1, gStrScrChr0072Bin_001FB3A0);
+        sprintf(arg1, "scr/chr0072_.bin");
     }
     if (temp_16 == 0x49) {
-        sprintf(arg1, gStrScrChr0073Bin_001FB3C0);
+        sprintf(arg1, "scr/chr0073_.bin");
     }
     if (temp_16 == 0x51) {
-        sprintf(arg1, gStrScrChr0081Bin_001FB3E0);
+        sprintf(arg1, "scr/chr0081_.bin");
     }
     if (temp_16 == 0x52) {
-        sprintf(arg1, gStrScrChr0082Bin_001FB400);
+        sprintf(arg1, "scr/chr0082_.bin");
     }
     if (temp_16 == 0x53) {
-        sprintf(arg1, gStrScrChr0083Bin_001FB420);
+        sprintf(arg1, "scr/chr0083_.bin");
     }
     if (temp_16 == 0x5B) {
-        sprintf(arg1, gStrScrChr0091Bin_001FB440);
+        sprintf(arg1, "scr/chr0091_.bin");
     }
     if (temp_16 == 0x5C) {
-        sprintf(arg1, gStrScrChr0092Bin_001FB460);
+        sprintf(arg1, "scr/chr0092_.bin");
     }
     if (temp_16 == 0x5E) {
-        sprintf(arg1, gStrScrChr0094Bin_001FB480);
+        sprintf(arg1, "scr/chr0094_.bin");
     }
     if (temp_16 == 0x5F) {
-        sprintf(arg1, gStrScrChr0095Bin_001FB4A0);
+        sprintf(arg1, "scr/chr0095_.bin");
     }
     if (temp_16 == 0x62) {
-        sprintf(arg1, gStrScrChr0098Bin_001FB4C0);
+        sprintf(arg1, "scr/chr0098_.bin");
     }
     if (temp_16 == 0x65) {
-        sprintf(arg1, gStrScrChr0101Bin_001FB4E0);
+        sprintf(arg1, "scr/chr0101_.bin");
     }
     if (temp_16 == 0x66) {
-        sprintf(arg1, gStrScrChr0102Bin_001FB500);
+        sprintf(arg1, "scr/chr0102_.bin");
     }
     if (temp_16 == 0x67) {
-        sprintf(arg1, gStrScrChr0103Bin_001FB520);
+        sprintf(arg1, "scr/chr0103_.bin");
     }
     if (temp_16 == 0x68) {
-        sprintf(arg1, gStrScrChr0104Bin_001FB540);
+        sprintf(arg1, "scr/chr0104_.bin");
     }
     if (temp_16 == 0x69) {
-        sprintf(arg1, gStrScrChr0105Bin_001FB560);
+        sprintf(arg1, "scr/chr0105_.bin");
     }
     if (temp_16 == 0x6B) {
-        sprintf(arg1, gStrScrChr0107Bin_001FB580);
+        sprintf(arg1, "scr/chr0107_.bin");
     }
     if (temp_16 == 0x6C) {
-        sprintf(arg1, gStrScrChr0108Bin_001FB5A0);
+        sprintf(arg1, "scr/chr0108_.bin");
     }
     if (temp_16 == 0x6D) {
-        sprintf(arg1, gStrScrChr0109Bin_001FB5C0);
+        sprintf(arg1, "scr/chr0109_.bin");
     }
     if (temp_16 == 0x6E) {
-        sprintf(arg1, gStrScrChr0110Bin_001FB5E0);
+        sprintf(arg1, "scr/chr0110_.bin");
     }
     if (temp_16 == 0x76) {
-        sprintf(arg1, gStrScrChr0118Bin_001FB600);
+        sprintf(arg1, "scr/chr0118_.bin");
     }
     if (temp_16 == 0x77) {
-        sprintf(arg1, gStrScrChr0119Bin_001FB620);
+        sprintf(arg1, "scr/chr0119_.bin");
     }
     if (temp_16 == 0x78) {
-        sprintf(arg1, gStrScrChr0120Bin_001FB640);
+        sprintf(arg1, "scr/chr0120_.bin");
     }
     if (temp_16 == 0x7A) {
-        sprintf(arg1, gStrScrChr0122Bin_001FB660);
+        sprintf(arg1, "scr/chr0122_.bin");
     }
     if (temp_16 == 0x7B) {
-        sprintf(arg1, gStrScrChr0123Bin_001FB680);
+        sprintf(arg1, "scr/chr0123_.bin");
     }
     if (temp_16 == 0x7C) {
-        sprintf(arg1, gStrScrChr0124Bin_001FB6A0);
+        sprintf(arg1, "scr/chr0124_.bin");
     }
     if (temp_16 == 0x7D) {
-        sprintf(arg1, gStrScrChr0125Bin_001FB6C0);
+        sprintf(arg1, "scr/chr0125_.bin");
     }
     if (temp_16 == 0x7E) {
-        sprintf(arg1, gStrScrChr0126Bin_001FB6E0);
+        sprintf(arg1, "scr/chr0126_.bin");
     }
     if (temp_16 == 0x7F) {
-        sprintf(arg1, gStrScrChr0127Bin_001FB700);
+        sprintf(arg1, "scr/chr0127_.bin");
     }
     if (temp_16 == 0xBE) {
         sprintf(arg1, gEnemyScriptRodata_001FB720);
@@ -2457,84 +2378,4 @@ P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50 = { 5000.0f, 0.0f };
 
 /* .rodata */
 #pragma explicit_zero_data on
-s32 gStrScrChrtestBin_001FAD20[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x74726863, 0x5f747365, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0021Bin_001FAD40[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0022Bin_001FAD60[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0023Bin_001FAD80[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0024Bin_001FADA0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0025Bin_001FADC0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0026Bin_001FADE0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0027Bin_001FAE00[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0028Bin_001FAE20[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0029Bin_001FAE40[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393230, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0030Bin_001FAE60[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0031Bin_001FAE80[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0032Bin_001FAEA0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0033Bin_001FAEC0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0034Bin_001FAEE0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0035Bin_001FAF00[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0036Bin_001FAF20[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0037Bin_001FAF40[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0038Bin_001FAF60[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0039Bin_001FAF80[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393330, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0040Bin_001FAFA0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0041Bin_001FAFC0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0042Bin_001FAFE0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0043Bin_001FB000[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0044Bin_001FB020[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0045Bin_001FB040[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0046Bin_001FB060[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0047Bin_001FB080[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0048Bin_001FB0A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0049Bin_001FB0C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393430, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0050Bin_001FB0E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0051Bin_001FB100[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0052Bin_001FB120[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0053Bin_001FB140[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0054Bin_001FB160[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0055Bin_001FB180[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0056Bin_001FB1A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0057Bin_001FB1C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0058Bin_001FB1E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0059Bin_001FB200[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393530, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0060Bin_001FB220[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0061Bin_001FB240[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0062Bin_001FB260[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0063Bin_001FB280[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0064Bin_001FB2A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0065Bin_001FB2C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0066Bin_001FB2E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0067Bin_001FB300[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0068Bin_001FB320[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0069Bin_001FB340[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393630, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0070Bin_001FB360[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303730, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0071Bin_001FB380[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313730, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0072Bin_001FB3A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323730, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0073Bin_001FB3C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333730, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0081Bin_001FB3E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313830, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0082Bin_001FB400[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323830, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0083Bin_001FB420[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333830, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0091Bin_001FB440[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313930, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0092Bin_001FB460[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323930, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0094Bin_001FB480[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343930, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0095Bin_001FB4A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353930, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0098Bin_001FB4C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383930, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0101Bin_001FB4E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f313031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0102Bin_001FB500[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0103Bin_001FB520[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0104Bin_001FB540[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0105Bin_001FB560[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0107Bin_001FB580[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0108Bin_001FB5A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0109Bin_001FB5C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393031, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0110Bin_001FB5E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303131, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0118Bin_001FB600[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f383131, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0119Bin_001FB620[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f393131, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0120Bin_001FB640[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0122Bin_001FB660[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f323231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0123Bin_001FB680[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f333231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0124Bin_001FB6A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f343231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0125Bin_001FB6C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f353231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0126Bin_001FB6E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f363231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gStrScrChr0127Bin_001FB700[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f373231, 0x6e69622e, 0, 0, 0, 0 };
-s32 gEnemyScriptRodata_001FB720[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x2f726373, 0x30726863, 0x5f303032, 0x6e69622e, 0, 0 };
+s32 gEnemyScriptRodata_001FB720[0x6] __attribute__((section(".rodata"))) = { 0x2f726373, 0x30726863, 0x5f303032, 0x6e69622e, 0, 0 };

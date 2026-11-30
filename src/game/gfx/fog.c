@@ -99,7 +99,4 @@ void Fog_UpdatePlanes_0_0015D300(void) {
 
 /* .data */
 #pragma explicit_zero_data on
-f32 gFogData_001F2060[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f };
-s32 gFogData_001F2064[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
-s32 gFogData_001F2068[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
-s32 gFogData_001F206C[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+f32 gFogData_001F2060[4] __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 0.0f };

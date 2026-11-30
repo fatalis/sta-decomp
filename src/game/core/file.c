@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/core.h"
+#pragma readonly_strings on
 typedef struct { s32 x0; u32 x4; u32 x8; u32 xC; } Inf;
 typedef struct { s32 x0; s32 x4; s32 x8; Inf *pC; volatile u16 flags; u16 mode; s32 fd; u32 size; } F;
 typedef struct { s32 x0; volatile u32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_File_Read_2_0015A470;
@@ -13,9 +14,6 @@ extern s8 *gFileSbss_00201F80;
 extern u8 gFileBss_002F20C0[];
 extern s32 D_002F20C8[];
 extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
-extern s8 gFileRodata_001FB740[];
-extern s8 gFileRodata_001FB748[];
-extern s8 gFileRodata_001FB750[];
 extern s8 gFileRodata_001FB758[];
 extern s8 gFileRodata_001FB760[];
 extern s32 gFileSbss_00201F88;
@@ -23,9 +21,9 @@ extern s32 gFileSbss_00201F8C;
 extern s32 gFileSdata_00201C7C;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10] __attribute__((section(".bss")));
 
-s32 D_002F20C4[0x6003] __attribute__((aligned(4)));
+extern s32 D_002F20C4[];
 void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1);
 void File_GetSize_1_0015A2F0(void *arg0, s32 *arg1);
 s32 File_GetSectorOrSize_0_0015A300(void *arg0);
@@ -457,7 +455,7 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
                 c = *p;
             } while (c != 0);
         }
-        sprintf(path, gFileRodata_001FB740, gFileRodata_001FB748, gFileRodata_001FB750, name + 1);
+        sprintf(path, "%s%s%s", "host0:", "S:/STA/", name + 1);
         ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->x0 = 0;
         ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->x4 = 0;
         ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->x8 = 0;
@@ -523,11 +521,8 @@ s32 gFileSdata_00201C7C = 3;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gFileRodata_001FB740[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "%s%s%s\000";
-s8 gFileRodata_001FB748[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "host0:\000";
-s8 gFileRodata_001FB750[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "S:/STA/\000";
-s8 gFileRodata_001FB758[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-s8 gFileRodata_001FB760[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = ";1\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gFileRodata_001FB758[0x8] __attribute__((section(".rodata"))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
+s8 gFileRodata_001FB760[0x10] __attribute__((section(".rodata"))) = ";1\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 /* .bss */
-u8 gFileBss_002F20C0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gFileBss_002F20C0[0x18010] __attribute__((section(".bss")));

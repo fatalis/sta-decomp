@@ -130,7 +130,7 @@ typedef struct {
     u8 e1:1;
     u8 e2:6;
     u8 pad2F;
-} __attribute__((aligned(16))) E;
+} E;
 typedef struct { s32 *x0; u8 pad[0x1C]; } G;
 typedef struct { u8 b[0x14]; } Fr;
 typedef struct {
