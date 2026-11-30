@@ -375,18 +375,6 @@ segments:
       - [0x069F40, c, game/effect/sfx_create]
       - [0x06A9D0, c, game/effect/sfx_system]
       - [0x06B280, c, game/model/model_layer]
-      - [0x06BD00, c, game/model/mdl_clip_frustum]
-      - [0x06C350, c, game/model/mdl_draw_with_overlay]
-      - [0x06C7E0, c, game/model/mdl_draw_meshes]
-      - [0x06CD80, c, game/model/model_draw]
-      - [0x06DC70, c, game/model/mdl_emit_strip_d]
-      - [0x06DED0, c, game/model/model_emit]
-      - [0x06F950, c, game/gfx/texture_load]
-      - [0x06FB80, c, game/gfx/tex_load_animated]
-      - [0x06FF80, c, game/gfx/texture_find]
-      - [0x070000, c, game/model/model_load]
-      - [0x071550, c, game/model/mtx_max_axis_scale]
-      - [0x0715B0, c, game/model/model_animate]
       - [0x071BB0, asm, text_00171BB0]
       - [0x073F70, c, game/model/model_length]
       - [0x073FD0, c, game/math/matrix_compose]
@@ -854,7 +842,7 @@ segments:
       - [0x0FB890, .rodata, game/script/script_op]
       - [0x0FB8C8, .rodata, game/data/sfx_all_rodata]
       - [0x0FB8D0, .rodata, game/effect/sfx_all]
-      - [0x0FB8F8, .rodata, game/gfx/texture_find]
+      - [0x0FB8F8, .rodata, game/model/model_layer]
       - [0x0FB90B, .rodata, game/data/sfx_all_rodata_001FB8F8]
       - [0x0FB913, .rodata, game/gfx/texture_hash]
       - [0x0FB920, .rodata, game/script/map_command]
@@ -994,7 +982,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x0042D7E0, name: game/effect/sfx_all }
       - { start: 0x101E80, type: .bss, vram: 0x0042D850, name: game/effect/sfx_system }
       - { start: 0x101E80, type: .bss, vram: 0x0042D880, name: game/data/texture_bss }
-      - { start: 0x101E80, type: .bss, vram: 0x0042D8C0, name: game/model/model_emit }
+      - { start: 0x101E80, type: .bss, vram: 0x0042D8C0, name: game/model/model_layer }
       - { start: 0x101E80, type: .bss, vram: 0x00437DC0, name: game/gfx/texture_anim }
       - { start: 0x101E80, type: .bss, vram: 0x00438A10, name: game/gfx/texture }
       - { start: 0x101E80, type: .bss, vram: 0x0047F080, name: game/gfx/texture_hash }
