@@ -19,7 +19,7 @@
       and the committed summary in `docs/progress/` (`tools/progress.py --write`)
 - [x] The libraries: all 867 functions match, from C or hand-written asm in
       `src/sce/`
-- [x] The game: 2,219 of 2,223 functions match; data 99.99%. Open: the three in
+- [x] The game: 2,220 of 2,223 functions match; data 99.99%. Open: the two in
       `wip/` (plus Mdl_Animate, which is still asm)
 - [x] One build, matching; the image also links shifted (`ninja shift`)
 - [ ] Reading like source (next section)
@@ -45,11 +45,11 @@ everything after it.
 | local typedef struct/union | 1,938 |
 | type names with an address | 762 |
 | pad members | 1,689 |
-| `*(T *)(p + N)` | 775 |
+| `*(T *)(p + N)` | 776 |
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,488 |
-| prototypes in .c | 3,471 |
-| `static inline` | 530 |
+| prototypes in .c | 3,469 |
+| `static inline` | 531 |
 | `#define` in .c | 180 |
 | goto | 118 |
 | pi literals | 417 |

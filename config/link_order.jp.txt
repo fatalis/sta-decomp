@@ -509,7 +509,6 @@ src/game/player/player_level_up.c
 src/game/player/player_status.c
 src/game/player/player_se.c
 src/game/player/player_use_item.c
-asm/text_001CAEF0.s
 src/game/player/player_kill.c
 src/game/item/inventory_item.c
 src/game/player/equip_check.c
