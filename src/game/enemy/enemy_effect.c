@@ -32,7 +32,6 @@ typedef struct { u128 a; u128 b; } Ray_Enemy_RaycastMapC_0_0013D430;
 typedef struct { s32 w[16]; } Res_Enemy_RaycastMapC_0_0013D430;
 void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags);
 void Enemy_SelectMotion_0_0013C420(Actor *a, u8 kind, s16 v, s32 a3);
-s32 Enemy_StartIdleMotion_1_0013C740(Actor *o);
 u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor *o);
 u8 Enemy_TryStartTurnMotion_1_0013C850(Actor *a);
 u8 Enemy_TryStartAttackMotion_1_0013C950(Actor *a, u8 b, u8 c);

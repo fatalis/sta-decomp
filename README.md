@@ -5,10 +5,8 @@ PlayStation 2. The target is the Japanese retail boot ELF, `SLPS_252.17`
 (SLPS-25217). The goal is C source that the original toolchain compiles back
 into the identical executable.
 
-**Status:** the build reproduces every byte of the retail ELF's
-loadable image. It builds the recovered game functions from C and links
-retail assembly for the remaining functions. The [progress table](#progress)
-tracks the compiled matches.
+All 2,223 game functions match. The build reproduces every byte of the Japanese
+retail ELF's loadable image. See the [progress table](#progress) for the totals.
 
 > No disc data is in this repository. You supply your own disc image; the
 > build extracts the ELF from it and checks its SHA-1.
@@ -32,17 +30,7 @@ ln -s "/path/to/Shadow Tower Abyss (Japan).iso" baserom/sta_jp.iso
 4. `tools/gen_ninja.py` and `ninja` assemble, compile and link with ld 2.10
    and check the ROM SHA-1.
 
-`./build.sh` does all of it. A function without matching C is linked from
-its retail asm: the unit has
-
-```c
-#if 0 /* best-effort C, not built: does what the asm does, does not match */
-...
-#endif
-INCLUDE_ASM(Foo_0_00123450);
-```
-
-and the matching attempts stay in `wip/`. A data object that cannot move into
+A data object that cannot move into
 the unit that uses it is in a data-only unit, `src/game/data/` (see "Data
 owners" in `docs/ROADMAP.md`).
 
@@ -75,8 +63,8 @@ cannot produce the report.
 <!-- progress:start -->
 | | code | functions | units complete |
 | --- | ---: | ---: | ---: |
-| overall | 99.96% | 3089 / 3090 | 15 / 689 |
-| game | 99.95% | 2222 / 2223 | 0 / 500 |
+| overall | 100.00% | 3090 / 3090 | 15 / 688 |
+| game | 100.00% | 2223 / 2223 | 0 / 499 |
 | sce | 100.00% | 867 / 867 | 15 / 189 |
 <!-- progress:end -->
 

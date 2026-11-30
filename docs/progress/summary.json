@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 99.9534,
-    "matched_code": 797728,
-    "matched_code_percent": 99.9534,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 798100,
+    "matched_code_percent": 100.0,
     "matched_data": 2895565,
     "matched_data_percent": 99.9871,
-    "matched_functions": 2222,
-    "matched_functions_percent": 99.955,
+    "matched_functions": 2223,
+    "matched_functions_percent": 100.0,
     "total_code": 798100,
     "total_data": 2895939,
     "total_functions": 2223,
-    "total_units": 500
+    "total_units": 499
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 99.9613,
-  "matched_code": 960528,
-  "matched_code_percent": 99.9613,
+  "fuzzy_match_percent": 100.0,
+  "matched_code": 960900,
+  "matched_code_percent": 100.0,
   "matched_data": 2948734,
   "matched_data_percent": 99.9873,
-  "matched_functions": 3089,
-  "matched_functions_percent": 99.9676,
+  "matched_functions": 3090,
+  "matched_functions_percent": 100.0,
   "total_code": 960900,
   "total_data": 2949108,
   "total_functions": 3090,
-  "total_units": 689
+  "total_units": 688
  },
  "units": [
   {
@@ -2654,27 +2654,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/enemy/enemy_update_timers"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 372,
    "code_total": 372,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0013D8A0"
+   "fuzzy": 100.0,
+   "name": "game/enemy/enemy_update_timers"
   },
   {
    "category": "game",
