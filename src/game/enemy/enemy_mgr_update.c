@@ -221,11 +221,3 @@ void EnemyMgr_Update_0_001A4990(void) {
         break;
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gEnemyMgrUpdateSdata_00201DA8 */
-s32 gEnemyMgrUpdateSdata_00201DA8 = -1;
-/* data twins (src/game/data/angle_b_bss.c): gLoadBuf_00270F40 */
-u8 gLoadBuf_00270F40[LOAD_BUFFER_SIZE];
-#endif

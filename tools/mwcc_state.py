@@ -97,7 +97,7 @@ def game_units() -> list[str]:
 def ranges() -> list[tuple[int, int, str]]:
     """(start, end, unit source) of the CodeWarrior game text. An asm chunk
     counts with the C unit before it in link order (the unit that includes
-    it, or whose NONMATCHING C stands in for it)."""
+    it)."""
     owner, unit = {}, None
     for s in link_order():
         if s.startswith("src/"):

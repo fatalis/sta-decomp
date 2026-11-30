@@ -95,13 +95,3 @@ void Noise_Init_2_0015F250(void) {
             gNoiseFbmBss_00315200.a[256 + i][2 - j] = gNoiseFbmBss_00315200.a[i][2 - j];
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C94 */
-s32 gNoiseFbmSdata_00201C94 = 1;
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C8C */
-f32 gNoiseFbmSdata_00201C8C = -1000.0f;
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C90 */
-f32 gNoiseFbmSdata_00201C90 = 1.0f;
-#endif

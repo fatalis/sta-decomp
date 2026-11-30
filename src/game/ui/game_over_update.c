@@ -53,9 +53,3 @@ void GameOver_Update_2_0019EDC0(Arg *arg0) {
         gGameOverResetSbss_0020221C = Approachf_3_00187770(gGameOverResetSbss_0020221C, 1.0f, 3.5f);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gGameOverUpdateSbss_0020220C */
-s32 gGameOverUpdateSbss_0020220C;
-#endif

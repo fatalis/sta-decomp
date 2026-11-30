@@ -1354,20 +1354,6 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
     return (u8 **) (temp_2);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202278, gEnemyListSbss_00202280 */
-s32 gEnemyListSbss_00202278;
-s32 gEnemyListSbss_00202280;
-void Player_LoadModel_1_001C9CD0(void);
-/* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8C8__grp: gEnemyListRodata_001FD8C8@0x0 */
-int D_001FD8C8__grp[0x2] = { 0, 0 };
-/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202274 */
-s32 gEnemyListSbss_00202274;
-/* data twins (src/game/data/sdata.c): gEnemyListSdata_00201DAC */
-f32 gEnemyListSdata_00201DAC = 1.0f;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

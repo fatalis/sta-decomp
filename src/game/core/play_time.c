@@ -136,14 +136,3 @@ void PlayTime_Reset_1_001DFBB0(void) {
     gPlayTimeSbss_00202380.month = BCD(gPlayTimeSbss_00202380.month);
     gPlayTimeSbss_00202380.year = BCD(gPlayTimeSbss_00202380.year);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gPlayTimeSbss_00202380, gPlayTimeSbss_00202388, gPlayTimeSbss_00202398, gPlayTimeSbss_002023A0 */
-Clk gPlayTimeSbss_00202380;
-Clk gPlayTimeSbss_00202388;
-Clk gPlayTimeSbss_00202398;
-CdClock gPlayTimeSbss_002023A0;
-/* data twins (src/game/data/sbss.c): gPlayTimeSbss_00202390 */
-int gPlayTimeSbss_00202390;
-#endif

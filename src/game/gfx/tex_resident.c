@@ -64,9 +64,3 @@ ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const
     gTexResidentSbss_00202018 = 0;
     return &gTextureHashBss_004800C0[index];
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gTexResidentSbss_00202018 */
-s32 gTexResidentSbss_00202018;
-#endif

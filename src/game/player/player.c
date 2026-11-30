@@ -4848,41 +4848,6 @@ void PlayerData_InitNew_0_001C9EA0(void) {
     Equip_SetSlot_0_001CCF00(0, 0x3B6);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gPlayerBss_004B4D10[];
-/* data twins (src/game/data/sdata.c): gPlayerSdata_00201E20 */
-G *gPlayerSdata_00201E20 = (G *)gPlayerBss_004B4D10;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022BC, gPlayerSbss_002022E4 */
-s32 gPlayerSbss_002022BC;
-Actor *gPlayerSbss_002022E4;
-/* data group (src/game/data/player_data.c): gPlayerData_001F3860__grp: gPlayerData_001F3860@0x0, gPlayerData_001F3870@0x10, gPlayerData_001F3880@0x20 */
-int gPlayerData_001F3860__grp[0x18] = { 0x447a0000, 0x466a6000, 0, 0x3f800000, 0x3f800000, 0x3dcccccd, 0, 0, 0x708, 0x96, 0xe10, 0x708, 0xa8c, 0x708, 0, 0, 0xa8c, 0x1c2, 0x1518, 0xa8c, 0xe10, 0xa8c, 0, 0 };
-/* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2070__grp: gPlayerData_001F2070@0x0, gPlayerData_001F2074@0x4, gPlayerData_001F2078@0x8, gPlayerData_001F207C@0xc */
-unsigned int gPlayerData_001F2070__grp[0x4] = { 0x40000000, 0x0, 0x3f800000, 0x0 };
-/* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2080__grp: gPlayerData_001F2080@0x0, gPlayerData_001F2084@0x4, gPlayerData_001F208C@0xc, gPlayerData_001F2090@0x10, gPlayerData_001F2094@0x14, gPlayerData_001F209C@0x1c */
-unsigned int gPlayerData_001F2080__grp[0x10] = { 0x0, 0xc2b40000, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0xbf800000, 0x0, 0x0, 0x0, 0xbf800000 };
-/* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F20C0__grp: gPlayerData_001F20C0@0x0, gPlayerData_001F20C4@0x4, gPlayerData_001F20C8@0x8, gPlayerData_001F20D0@0x10, gPlayerData_001F20D4@0x14, gPlayerData_001F20D8@0x18 */
-unsigned int gPlayerData_001F20C0__grp[0x10] = { 0x43000000, 0x43000000, 0x43000000, 0x43000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x43000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022DC */
-f32 gPlayerSbss_002022DC;
-/* data twins (src/game/data/sdata.c): gPlayerSdata_00201E24 */
-u8 gPlayerSdata_00201E24 = 0x80;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022EC */
-s32 gPlayerSbss_002022EC;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_00201EB0 */
-s32 gPlayerSbss_00201EB0;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022E8 */
-f32 gPlayerSbss_002022E8;
-extern f32 gPlayerBss_00317240[];
-extern f32 gPlayerBss_0031724C[];
-extern f32 gPlayerBss_00317250[];
-extern f32 gPlayerBss_0031726C[];
-extern f32 gPlayerBss_00317270[];
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022D8 */
-s32 gPlayerSbss_002022D8;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

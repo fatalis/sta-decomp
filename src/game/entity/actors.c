@@ -174,9 +174,3 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
         }
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gActorsSbss_00201F14 */
-u8 gActorsSbss_00201F14;
-#endif

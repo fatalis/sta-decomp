@@ -488,9 +488,3 @@ void TexAnim_Init_0_00175C80(void)
 
 /* .bss */
 U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0 __attribute__((section(".bss")));
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gTextureAnimSbss_00201FEC */
-s32 gTextureAnimSbss_00201FEC;
-#endif

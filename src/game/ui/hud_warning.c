@@ -154,11 +154,3 @@ void Hud_DrawOverlay_0_001BCB60(void) {
     }
     Hud_DrawWarning_0_001BC7A0(p->x420, p->x421, p->x422);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gHudWarningSbss_002022E0 */
-s32 gHudWarningSbss_002022E0;
-/* data twins (src/game/data/sdata.c): gHudWarningSdata_00201E28 */
-B2 gHudWarningSdata_00201E28 = { 0x40, 0x60 };
-#endif

@@ -73,7 +73,7 @@ D_004A1168 = gLoadMenuBss_004A1150 + 0x18;
 D_004A1444 = gDatabookItemDrawBss_004A1440 + 0x4;
 D_004A1888 = gDatabookItemResetBss_004A1870 + 0x18;
 /* map */
-D_004B4B9C = D_004B4B98 + 0x4;
+D_004B4B9C = gMapBss_004B4B90 + 0xC;
 /* map_command */
 D_0031723A = gMenuBss_00317230 + 0xA;
 /* map_se_stream */
@@ -105,7 +105,7 @@ D_004BDF1C = D_004BDEE0 + 0x3C;
 D_004BDF20 = D_004BDEE0 + 0x40;
 D_004BDF24 = D_004BDEE0 + 0x44;
 /* movie_bss */
-D_004BE0AC = gMovieBss_004BE0A8 + 0x4;
+D_004BE0AC = gMovieBss_004BE090 + 0x1C;
 D_004BE0F8 = gMapSheetBss_004BE0E0 + 0x18;
 D_004BE11F = gMapSheetBss_004BE0E0 + 0x3F;
 D_004BDFF4 = gMovieBss_004BDFF0 + 0x4;
@@ -865,3 +865,12 @@ gMovieBss_004BE004 = gMovieBss_004BE000 + 0x4;
 gMovieBss_004BE008 = gMovieBss_004BE000 + 0x8;
 /* gMovieBss_004BDF40 */
 gMovieBss_004BDFC8 = gMovieBss_004BDF40 + 0x88;
+/* gMapBss_004B4B90 */
+gMapBss_004B4B94 = gMapBss_004B4B90 + 0x4;
+D_004B4B98 = gMapBss_004B4B90 + 0x8;
+/* D_004BDEE0 */
+D_004BDF28 = D_004BDEE0 + 0x48;
+gMovieBss_004BDF34 = D_004BDEE0 + 0x54;
+gMovieBss_004BDF38 = D_004BDEE0 + 0x58;
+/* gMovieBss_004BDFE0 */
+gMovieBss_004BDFE8 = gMovieBss_004BDFE0 + 0x8;

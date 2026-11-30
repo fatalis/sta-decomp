@@ -301,15 +301,3 @@ void Map_SetupAmbient_0_001B7290(void)
     sceVu0ScaleVector(gMapAreaLoadData_001F3850, t->a, 255.0f);
     gPlayerData_001F3870[0] = t->f;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022D0 */
-s32 gMapAreaLoadSbss_002022D0;
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA5C__grp: gMapAreaLoadRodata_001FDA5C@0x0 */
-int D_001FDA5C__grp[0x1] = { 0 };
-/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
-s32 gMapAreaLoadSbss_002022B4;
-/* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */
-f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
-#endif

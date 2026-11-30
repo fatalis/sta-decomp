@@ -31,7 +31,11 @@ extern s32 gMapBss_004B4BCC[];
 extern s32 gMapBss_004B4BB8[];
 extern f32 gMapBss_004B4B94[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-f32 D_004B4B98[0x6] __attribute__((aligned(8)));
+/* .bss */
+s32 gMapBss_004B4BC0[0x4] __attribute__((section(".bss")));
+s32 gMapBss_004B4BB0[0x4] __attribute__((section(".bss")));
+
+extern f32 D_004B4B98[];
 extern s32 D_004B4B9C[];
 typedef struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } View_Map_StreamGetResult_1_001B0660;
 extern O_MapObj_DropItem_0_001B0880 **gMapSbss_00201E80[2];
@@ -470,14 +474,5 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/pad_get_connected_bss_004AC630.c): gMapBss_004B4B90__grp: gMapBss_004B4B90@0x0, gMapBss_004B4B94@0x4 */
-unsigned char gMapBss_004B4B90__grp[0x8];
-/* data group (src/game/data/sbss.c): gMapSbss_00201E80__grp: gMapSbss_00201E80@0x0, gMapSbss_00201E88@0x8, gMapSbss_00201E8C@0xc */
-unsigned char gMapSbss_00201E80__grp[0x10] __attribute__((section(".sbss")));
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB0 */
-s32 gMapBss_004B4BB0[0x4];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC0 */
-s32 gMapBss_004B4BC0[0x4];
-#endif
+/* .bss */
+f32 gMapBss_004B4B90[0x8] __attribute__((section(".bss")));

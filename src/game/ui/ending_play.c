@@ -134,15 +134,3 @@ done:
 
 /* .rodata */
 #pragma explicit_zero_data on
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202150 */
-s32 *gEndingPlaySbss_00202150;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_0020214C */
-s32 *gEndingPlaySbss_0020214C;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202148 */
-s32 gEndingPlaySbss_00202148;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202144 */
-s32 gEndingPlaySbss_00202144;
-#endif

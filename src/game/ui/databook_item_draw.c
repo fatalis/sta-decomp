@@ -364,24 +364,6 @@ void DbItem_Update_0_00197B80(P *p) {
     Ui_LoadItemImage_3_00183DC0(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]]);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gEquipDrawBss_00495B60[];
-/* data twins (src/game/data/sdata.c): gDatabookItemDrawSdata_00201D38, gDatabookItemDrawSdata_00201D3C */
-s32 gDatabookItemDrawSdata_00201D38 = 6;
-s32 *gDatabookItemDrawSdata_00201D3C = (s32 *)gEquipDrawBss_00495B60;
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202198 */
-s32 gDatabookItemDrawSbss_00202198;
-/* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2F60__grp: gDbItemProcDrawInfoData_001F2F60@0x0 */
-f32 D_001F2F60__grp[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_0020219C */
-f32 gDatabookItemDrawSbss_0020219C;
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_002021A0 */
-f32 gDatabookItemDrawSbss_002021A0;
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202194 */
-s32 gDatabookItemDrawSbss_00202194;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

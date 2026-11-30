@@ -172,20 +172,6 @@ void Font_Load_3_00188830(s32 a0) {
     gFontLoadSbss_002020C8->x18 = (s32)((u8 *)gFontLoadSbss_002020C8 + gFontLoadSbss_002020C8->x18);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gTextRenderSdata_00201CEC */
-f32 gTextRenderSdata_00201CEC = 22.0f;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020C8 */
-Hdr *gFontLoadSbss_002020C8;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020C4 */
-s32 gFontLoadSbss_002020C4;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020CC */
-Hdr **gFontLoadSbss_002020CC;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020D0 */
-s32 gFontLoadSbss_002020D0;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

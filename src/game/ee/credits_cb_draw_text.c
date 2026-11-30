@@ -98,11 +98,3 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
     }
     GsText_End_1_001E2430();
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/sdata.c): D_00201B90__grp: gCreditsCbDrawTextSdata_00201B90@0x0 */
-unsigned int D_00201B90__grp[0x1c] __attribute__((section(".sdata"))) __attribute__((aligned(16))) = { 0x3f4ccccc, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-/* data twins (src/game/data/sdata.c): gCreditsCbDrawTextSdata_00201E68 */
-u16 gCreditsCbDrawTextSdata_00201E68[0x4] = { 0, 0, 0, 0 };
-#endif

@@ -239,6 +239,20 @@ s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop_1_001ECAB0 *);
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .rodata */
+/* .bss */
+s32 gMovieBss_004BE0D0[0x4] __attribute__((section(".bss")));
+unsigned char gMovieBss_004BE090[0x40 / sizeof(unsigned char)] __attribute__((section(".bss")));
+u8 gMovieBss_004BE080[0x10] __attribute__((section(".bss")));
+s32 gMovieBss_004BE040[0x10] __attribute__((section(".bss")));
+s32 gMovieBss_004BE030[0x4] __attribute__((section(".bss")));
+s32 gMovieBss_004BE020[0x4] __attribute__((section(".bss")));
+s32 gMovieBss_004BE010[0x4] __attribute__((section(".bss")));
+u32 gMovieBss_004BE000[0x4] __attribute__((section(".bss")));
+s32 gMovieBss_004BDFF0[0x4] __attribute__((section(".bss")));
+unsigned char gMovieBss_004BDFE0[0x10 / sizeof(unsigned char)] __attribute__((section(".bss")));
+s64 gMovieBss_004BDFD0[0x10 / sizeof(s64)] __attribute__((section(".bss")));
+s32 gMovieBss_004BDF40[0x24] __attribute__((section(".bss")));
+
 #pragma explicit_zero_data on
 const char gMovieRodata_00201920[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
 const char gMovieRodata_00201940[0x10] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
@@ -249,9 +263,9 @@ const char gStrSS_00201968[0x5] = "%s%s\000";
 const char gMovieRodata_00201970[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
 const char gStrHost0_00201978[0x6] = "host0\000";
 
-s32 D_004BDF28[0x3];
+extern s32 D_004BDF28[];
 extern s32 D_004BDF14[];
-s32 D_004BDEE0[0x12];
+s32 D_004BDEE0[0x18];
 s32 D_004BDED0[0x4];
 u8 *D_004BDEC0[0x4];      /* also D_004BDEC4, D_004BDEC8, D_004BDECC */
 s32 D_004BD6C0[0x200];
@@ -1820,67 +1834,6 @@ s32 Movie_Start_2_001ED0C0(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16
     memset(gMovieParamsBss_004BD31C, 0, 0x28);
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/save_system_start_bss_004BCBC0.c): gMovieBss_004BD314, gMovieBss_004BD318 */
-s32 gMovieBss_004BD314[0x1];
-s32 gMovieBss_004BD318[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF40, gMovieBss_004BDFF0, gMovieBss_004BE040 */
-s32 gMovieBss_004BDF40[0x24];
-s32 gMovieBss_004BDFF0[0x4];
-s32 gMovieBss_004BE040[0x10];
-/* data group (src/game/data/sdata.c): D_00201E74__grp: gMovieSdata_00201E74@0x0 */
-s32 D_00201E74__grp[0x1] = { -0x48ff0000 };
-/* data group (src/game/data/sbss.c): D_002023EC__grp: gMovieSbss_002023EC@0x0 */
-unsigned char D_002023EC__grp[0x4] __attribute__((section(".sbss")));
-/* data group (src/game/data/sbss.c): D_002023F0__grp: gMovieSbss_002023F0@0x0 */
-unsigned char D_002023F0__grp[0x4] __attribute__((section(".sbss")));
-/* data group (src/game/data/sbss.c): D_002023F4__grp: gMovieSbss_002023F4@0x0 */
-unsigned char D_002023F4__grp[0x4] __attribute__((section(".sbss")));
-/* data group (src/game/data/sbss.c): D_002023F8__grp: gMovieSbss_002023F8@0x0 */
-unsigned char D_002023F8__grp[0x4] __attribute__((section(".sbss")));
-/* data group (src/game/data/sbss.c): D_002023FC__grp: gMovieSbss_002023FC@0x0 */
-unsigned char D_002023FC__grp[0x4] __attribute__((section(".sbss")));
-/* data group (src/game/data/sbss.c): D_00202400__grp: gMovieSbss_00202400@0x0 */
-unsigned char D_00202400__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
-/* data group (src/game/data/save_system_start_bss_004BCBC0.c): D_004BD310__grp: gMovieBss_004BD310@0x0 */
-unsigned char D_004BD310__grp[0x4] __attribute__((aligned(16)));
-/* data group (src/game/data/movie_bss.c): D_004BE080__grp: gMovieBss_004BE080@0x0 */
-unsigned char D_004BE080__grp[0x10];
-/* data group (src/game/data/movie_bss.c): D_004BDFD8__grp: gMovieBss_004BDFD8@0x0 */
-unsigned char D_004BDFD8__grp[0x4];
-/* data group (src/game/data/movie_bss.c): D_004BDFDC__grp: gMovieBss_004BDFDC@0x0 */
-unsigned char D_004BDFDC__grp[0x4];
-/* data group (src/game/data/movie_bss.c): D_004BDFE0__grp: gMovieBss_004BDFE0@0x0 */
-unsigned char D_004BDFE0__grp[0x4] __attribute__((aligned(16)));
-/* data group (src/game/data/movie_bss.c): D_004BDFE4__grp: gMovieBss_004BDFE4@0x0 */
-unsigned char D_004BDFE4__grp[0x4];
-/* data group (src/game/data/movie_bss.c): D_004BE090__grp: gMovieBss_004BE090@0x0 */
-unsigned char D_004BE090__grp[0x18];
-/* data group (src/game/data/movie_bss.c): D_004BE0A8__grp: gMovieBss_004BE0A8@0x0 */
-unsigned char D_004BE0A8__grp[0x28];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFD0 */
-s64 gMovieBss_004BDFD0[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE0D0 */
-s32 gMovieBss_004BE0D0[0x4];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF38 */
-s32 gMovieBss_004BDF38[0x2];
-/* data twins (src/game/data/sdata.c): gMovieSdata_00201E70 */
-s32 gMovieSdata_00201E70 = 1;
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFE8 */
-s32 gMovieBss_004BDFE8[0x2];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE010 */
-s32 gMovieBss_004BE010[0x4];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE020 */
-s32 gMovieBss_004BE020[0x4];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE030 */
-s32 gMovieBss_004BE030[0x4];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF34 */
-s32 gMovieBss_004BDF34[0x1];
-/* data twins (src/game/data/movie_bss.c): gMovieBss_004BE000 */
-u32 gMovieBss_004BE000[0x4];
-#endif
 
 /* .rodata */
 #pragma explicit_zero_data on

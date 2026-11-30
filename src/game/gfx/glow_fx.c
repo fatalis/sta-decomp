@@ -189,9 +189,3 @@ void GlowFx_Init_0_001E1200(void)
     for (i = 15; i >= 0; i--)
         ((E_GlowFx_Init_0_001E1200 *)gGlowFxSlots_004BAC50)[i].v = -1;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gGlowFxSbss_002023AC */
-u8 gGlowFxSbss_002023AC;
-#endif

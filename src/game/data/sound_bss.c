@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* bss_00222B20: the game's .bss from 0x00222B20, defined from the top down
+/* bss_00222B60: the game's .bss from 0x00222B60, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: ending_play, game_main, map_se_load, memory, sfx_system,
    snd_bank_iop_transfer_b, sound, sound_bank_load, sound_bank_step,
@@ -19,5 +19,3 @@ u8 gSoundBankLoadBss_00222BC0[0xa000];
 s32 gSoundBankLoadBss_00222B80[0x10];
 s32 gSoundBankLoadBss_00222B70[0x4];
 s32 gSoundBankLoadBss_00222B60[0x4];
-u8 gSoundBankLoadBss_00222B50[0x10];
-u8 gSoundBankLoadBss_00222B20[0x30];

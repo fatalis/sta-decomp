@@ -788,31 +788,6 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_00202040, gUiAnimSbss_00202048 */
-s32 gUiAnimSbss_00202040;
-s32 gUiAnimSbss_00202048;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_0020205C */
-f32 gUiAnimSbss_0020205C;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_00202058 */
-f32 gUiAnimSbss_00202058;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_0020203C */
-s32 gUiAnimSbss_0020203C;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_0020204C */
-s32 gUiAnimSbss_0020204C;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_00202044 */
-s32 gUiAnimSbss_00202044;
-/* data twins (src/game/data/sdata.c): gUiAnimSdata_00201CC8 */
-s32 gUiAnimSdata_00201CC8 = -2;
-/* data twins (src/game/data/sdata.c): gUiAnimSdata_00201CCC */
-s32 gUiAnimSdata_00201CCC = -2;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_00202054 */
-f32 gUiAnimSbss_00202054;
-/* data twins (src/game/data/sbss.c): gUiAnimSbss_00202050 */
-f32 gUiAnimSbss_00202050;
-#endif
-
 /* .bss */
 s32 gUiAnimBss_00486980[0x4] __attribute__((section(".bss")));
 

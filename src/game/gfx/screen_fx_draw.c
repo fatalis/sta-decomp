@@ -380,10 +380,3 @@ void ScreenFx_Draw_0_00132930(s32 arg0) {
         gScreenFxBeginSbss_00201F0C = 0;
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gScreenFxDrawSbss_00201EF4, gScreenFxDrawSbss_00201F00 */
-u32 gScreenFxDrawSbss_00201EF4;
-u32 gScreenFxDrawSbss_00201F00;
-#endif

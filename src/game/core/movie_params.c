@@ -16,9 +16,3 @@ void Movie_SetParams_0_001ED5D0(s8 arg0, s8 arg1, s8 arg2, s32 arg3) {
     (*gMovieBss_004BD318) = 0;
     memset(gMovieParamsBss_004BD31C, 0, 0x28);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/save_system_start_bss_004BCBC0.c): gMovieParamsBss_004BD31C__grp: gMovieParamsBss_004BD31C@0x0, gMovieParamsBss_004BD320@0x4 */
-unsigned char gMovieParamsBss_004BD31C__grp[0x64] __attribute__((aligned(4)));
-#endif

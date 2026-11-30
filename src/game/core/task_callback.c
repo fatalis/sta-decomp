@@ -217,12 +217,6 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
     return -1;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gTaskCallbackSbss_002023A8 */
-s32 gTaskCallbackSbss_002023A8;
-#endif
-
 /* .bss */
 u8 gTaskCallbackBss_004BB010[0x40] __attribute__((section(".bss")));
 u8 gTaskCallbackBss_004BAC80[0x390] __attribute__((section(".bss")));

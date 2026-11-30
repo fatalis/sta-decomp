@@ -235,12 +235,3 @@ void Save_BuildOptions_1_001AB0A0(Big_Save_BuildOptions_1_001AB0A0 *b) {
     init_Save_BuildOptions_1_001AB0A0(&b->r1, gSaveParseRodata_001FD998, 0xA0, 0x90, 0x80);
     init_Save_BuildOptions_1_001AB0A0(&b->r2, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gSaveByteBss_004A5A60[];
-/* data twins (src/game/data/sdata.c): gSaveByteSdata_00201DC4 */
-Rec_Save_InitNewGame_1_001AA760 *gSaveByteSdata_00201DC4 = (Rec_Save_InitNewGame_1_001AA760 *)gSaveByteBss_004A5A60;
-/* data twins (src/game/data/pad_get_connected_bss.c): gSaveByteBss_004A5A60 */
-u8 gSaveByteBss_004A5A60[0x49e0];
-#endif

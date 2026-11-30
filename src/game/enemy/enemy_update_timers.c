@@ -1,8 +1,7 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Enemy_UpdateTimers_0_0013D8A0.c. */
+/* The matching attempt is wip/Enemy_UpdateTimers_0_0013D8A0.c. */
 #include "include_asm.h"
 
-#ifdef NONMATCHING
+#if 0 /* best-effort C, not built: does what the asm does, does not match */
 #include "actor.h"
 typedef struct { u8 v:4; } BF4;
 typedef struct { u8 pad[0x16C]; s32 x16C; } Sub;
@@ -63,6 +62,5 @@ void Enemy_UpdateTimers_0_0013D8A0(Actor *a0, f32 dt) {
         }
     }
 }
-#else
-INCLUDE_ASM(Enemy_UpdateTimers_0_0013D8A0);
 #endif
+INCLUDE_ASM(Enemy_UpdateTimers_0_0013D8A0);

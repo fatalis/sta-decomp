@@ -247,6 +247,9 @@ void Font_Load_3_00188830(void *);
 /* .bss from 0x00222750, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
+/* .bss */
+s8 gSoundBankLoadBss_00222B20[0x30] __attribute__((section(".bss")));
+
 s8 gGameMainBss_00222AF0[0x30] __attribute__((section(".bss")));
 
 s8 D_00222A80[0x70];
@@ -1176,42 +1179,6 @@ loop_1:
     gGameMainSbss_00201E98 = 0;
     goto loop_1;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gGameMainSdata_00201C00, gGameMainSdata_00201C10, gGameMainSdata_00201C14, gGameMainSdata_00201C18, gGameMainSdata_00201C1C, gGameMainSdata_00201C20, gGameMainSdata_00201C24, gGameMainSdata_00201C2C, gGameMainSdata_00201C30, gGameMainSdata_00201C34 */
-s32 gGameMainSdata_00201C00 = 0x1900000;
-s32 gGameMainSdata_00201C10 = (s32)D_00222A80;
-f32 gGameMainSdata_00201C14 = 450.0f;
-f32 gGameMainSdata_00201C18 = 1.0f;
-f32 gGameMainSdata_00201C1C = 655500.0f;
-u32 gGameMainSdata_00201C20 = 1;
-u32 gGameMainSdata_00201C24 = 0xffff0;
-f32 gGameMainSdata_00201C2C = 1.5707964f;
-s32 gGameMainSdata_00201C30 = 0xa;
-s32 gGameMainSdata_00201C34 = 0x270f;
-/* data twins (src/game/data/sbss.c): gGameMainSbss_00201E90, gGameMainSbss_00201E94, gGameMainSbss_00201E98, gGameMainSbss_00201EA4, gGameMainSbss_00201EAC, gGameMainSbss_00201EB4, gGameMainSbss_00201EB8, gGameMainSbss_00201F90 */
-f32 gGameMainSbss_00201E90;
-s32 gGameMainSbss_00201E94;
-s32 gGameMainSbss_00201E98;
-s32 gGameMainSbss_00201EA4;
-s32 gGameMainSbss_00201EAC;
-f32 gGameMainSbss_00201EB4;
-u8 gGameMainSbss_00201EB8;
-s32 gGameMainSbss_00201F90;
-/* data twins (src/game/data/gs_packet_bss.c): gGameMainBss_002F1700, gGameMainBss_002F1740, gGameMainBss_002F1800 */
-Mtx gGameMainBss_002F1700;
-Mtx gGameMainBss_002F1740;
-Mtx gGameMainBss_002F1800;
-/* data group (src/game/data/gs_packet_bss.c): gGameMainBss_002F1680__grp: gGameMainBss_002F1680@0x0, gGameMainBss_002F1690@0x10 */
-unsigned char gGameMainBss_002F1680__grp[0x40];
-/* data group (src/game/data/gs_packet_bss.c): gGameMainBss_002F1840__grp: gGameMainBss_002F1840@0x0, gGameMainBss_002F1880@0x40, gGameMainBss_002F18C0@0x80, gGameMainBss_002F1900@0xc0, gGameMainBss_002F1940@0x100 */
-unsigned char gGameMainBss_002F1840__grp[0x110];
-/* data twins (src/game/data/gs_packet_bss.c): gGameMainBss_002F1780 */
-Mtx gGameMainBss_002F1780;
-/* data twins (src/game/data/gs_packet_bss.c): gGameMainBss_002F17C0 */
-Mtx gGameMainBss_002F17C0;
-#endif
 
 /* .data */
 #pragma explicit_zero_data on

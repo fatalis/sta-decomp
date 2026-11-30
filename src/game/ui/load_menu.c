@@ -921,30 +921,6 @@ void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/option_lerp_data.c): D_001F2DA0__grp: gLoadMenuData_001F2DA0@0x0 */
-f32 D_001F2DA0__grp[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD128 */
-s8 gLoadMenuRodata_001FD128[0x10] = "SAVEDATA%d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD138 */
-s8 gLoadMenuRodata_001FD138[0x10] = "HP %4d/%4d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD148 */
-s8 gLoadMenuRodata_001FD148[0x10] = "MP %4d/%4d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD158 */
-s8 gLoadMenuRodata_001FD158[0x18] = "LOCATION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD170 */
-s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8))) = "TIME %2d:%2d:%2d\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD188 */
-s8 gLoadMenuRodata_001FD188[0x8] = " EMPTY \000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD190 */
-s8 gLoadMenuRodata_001FD190[0x10] = { 0x2d, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/sbss.c): gLoadMenuSbss_00202140 */
-s32 gLoadMenuSbss_00202140;
-/* data twins (src/game/data/load_menu_rodata.c): gLoadMenuRodata_001FD208 */
-s8 gLoadMenuRodata_001FD208[0x8] = "SLOT %d\000";
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

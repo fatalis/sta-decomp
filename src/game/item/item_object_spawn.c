@@ -872,12 +872,6 @@ s32 Item_LoadTableB_0_001AFFA0(void *a) {
     return 0;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gItemObjectSpawnSbss_0020228C */
-s32 gItemObjectSpawnSbss_0020228C;
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 Vec gItemObjectSpawnData_001F3820 __attribute__((section(".data"))) = { 1.0f, 1.0f, 1.0f, 1.0f };

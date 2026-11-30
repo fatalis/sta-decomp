@@ -75,11 +75,3 @@ void Ui_DrawElem_1_00182C10(u8 *element, UiElementList *list) {
         } while (i < list->count);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/menu_draw_wrap_data.c): gUiDrawElemData_001F2790 */
-UiIdentityData gUiDrawElemData_001F2790 = {
-    {{1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f}}, {0.0f, 0.0f}
-};
-#endif

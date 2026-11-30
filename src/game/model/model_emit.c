@@ -512,16 +512,6 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gModelEmitSbss_00201F4C, gModelEmitSbss_00201F50, gModelEmitSbss_00202008 */
-u32 gModelEmitSbss_00201F4C;
-u32 gModelEmitSbss_00201F50;
-u32 gModelEmitSbss_00202008;
-/* data twins (src/game/data/sdata.c): gModelEmitSdata_00201CBC */
-u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
-#endif
-
 /* .bss */
 Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));
 Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss")));

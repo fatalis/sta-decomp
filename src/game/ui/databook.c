@@ -480,42 +480,5 @@ void Databook_LoadRes_3_00195C00(s8 *arg0) {
 /* DbCharProc_Layout_0_00195D80 */
 void DbCharProc_Layout_0_00195D80(s32 i, f32 *a1, f32 *a2) { s32 sp; f32 f; UiAnim_Get_1_0017F840(3, &sp);  if (i >= gDatabookSbss_00202154 - 3 && i <= gDatabookSbss_00202154 + 3) { f = a2[2] - (f32)i; gDatabookSdata_00201D24[i] = f; a1[5] = f; return; } gDatabookSdata_00201D24[i] = -5.0f; a1[5] = -5.0f; }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gEquipDrawBss_00496B60[];
-/* data twins (src/game/data/sbss.c): gDatabookSbss_0020215C, gDatabookSbss_00202164, gDatabookSbss_00202174, gDatabookSbss_0020217C */
-Tbl *gDatabookSbss_0020215C;
-s32 *gDatabookSbss_00202164;
-s16 *gDatabookSbss_00202174;
-E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
-extern u8 gDatabookData_001F2E00[];
-/* data group (src/game/data/sbss.c): D_00202158__grp: gDatabookSbss_00202158@0x0 */
-u8 D_00202158__grp[0x4] __attribute__((aligned(8)));
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D30 */
-f32 gDatabookSdata_00201D30 = -2.99f;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202154 */
-s32 gDatabookSbss_00202154;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202180 */
-Pack1952B0 **gDatabookSbss_00202180;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D28 */
-s8 *gDatabookSdata_00201D28 = (s8 *)gDatabookRodata_001FD268;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D2C */
-s8 *gDatabookSdata_00201D2C = (s8 *)gDatabookRodata_001FD268;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D20 */
-u8 gDatabookSdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202168 */
-T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202160 */
-s32 *gDatabookSbss_00202160;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_0020216C */
-E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202170 */
-s32 *gDatabookSbss_00202170;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202178 */
-s32 *gDatabookSbss_00202178;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D24 */
-f32 *gDatabookSdata_00201D24 = (f32 *)gEquipDrawBss_00496B60;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on

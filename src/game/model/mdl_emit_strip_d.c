@@ -72,9 +72,3 @@ void Mdl_EmitStripD_0_0016DC70(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     p[3].q = q.q;
     GsPkt_Commit_1_00154A70();
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMdlEmitStripDSbss_00201F54 */
-u32 gMdlEmitStripDSbss_00201F54;
-#endif

@@ -440,15 +440,6 @@ s32 *Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size)
     return &gBgmSbss_0020231C;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gBgmSbss_00202310, gBgmSbss_00202314 */
-s32 gBgmSbss_00202310;
-s32 gBgmSbss_00202314;
-/* data twins (src/game/data/sbss.c): gBgmSbss_0020231C */
-s32 gBgmSbss_0020231C;
-#endif
-
 /* .bss */
 u8 gBgmBss_004BA000[0x40] __attribute__((section(".bss")));
 u8 gBgmBss_004B9FC0[0x40] __attribute__((section(".bss")));

@@ -70,9 +70,3 @@ void Ui_DrawList_1_001829B0(O *o, List *l, void (*fn)(P *, s32, s32, s32), s32 a
         fn(&p, o->x4, l->items[i].x0, arg);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gUiGlobalSbss_00202070 */
-s32 gUiGlobalSbss_00202070;
-#endif

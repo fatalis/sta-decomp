@@ -97,14 +97,6 @@ void Menu_DrawBackground_0_00187B20(s32 mode) {
     gMenuDrawSbss_002020C0 = 0;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMenuDrawSbss_002020C0 */
-s32 gMenuDrawSbss_002020C0;
-/* data twins (src/game/data/ui_gauge_bss_0048DB60.c): gMenuDrawBss_0048DB60 */
-E gMenuDrawBss_0048DB60[0x8000 / sizeof(E)];
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 const Vec gMenuDrawRodata_001FCBA0[0x9] = { 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f, 3.2f, 3.2f, 3.2f, 3.2f, 4.6f, 4.6f, 4.6f, 4.6f, 6.2f, 6.2f, 6.2f, 6.2f, 8.0f, 8.0f, 8.0f, 8.0f, 10.0f, 10.0f, 10.0f, 10.0f, 12.0f, 12.0f, 12.0f, 12.0f };

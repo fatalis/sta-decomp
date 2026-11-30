@@ -2612,11 +2612,3 @@ void MapCmd_GetSfxParamB_0_0017EAF0(Arg *a) {
 #undef DD
 #undef C
 #undef D
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202034 */
-u8 gMapCommandSbss_00202034;
-/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202038 */
-s32 gMapCommandSbss_00202038;
-#endif

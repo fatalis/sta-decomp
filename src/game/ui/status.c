@@ -71,9 +71,3 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     UiAnim_UpdateAll_1_0017F5C0();
     Menu_DrawFrame_0_00185390(f, 1, 5, gPauseMenuEntryBss_004A32C8[0]);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gStatusSdata_00201D78 */
-f32 gStatusSdata_00201D78 = -2.99f;
-#endif

@@ -252,15 +252,3 @@ s32 Mc_StepCopyFile_4_001D58C0(void) {
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A4 */
-s32 gMcStepCopyFileBss_004B63A4[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A8 */
-s32 gMcStepCopyFileBss_004B63A8[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63AC */
-s32 gMcStepCopyFileBss_004B63AC[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63B0 */
-s32 gMcStepCopyFileBss_004B63B0[0x1];
-#endif

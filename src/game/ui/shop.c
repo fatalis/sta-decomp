@@ -415,12 +415,5 @@ void ShopProc_BackB_0_001A13F0(Obj *o)
     o->flags = 0;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/shop_bss_004A3310.c): gShopBss_004A3328, gShopBss_004A332C */
-s32 gShopBss_004A3328[0x1];
-B gShopBss_004A332C[0x4 / sizeof(B)];
-#endif
-
 /* .bss */
 s32 gShopBss_004A32E0[0x4] __attribute__((section(".bss")));

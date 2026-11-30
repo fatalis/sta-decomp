@@ -1,6 +1,7 @@
+/* The matching attempt is wip/Credits_BindCallbacks_1_001E4080.c. */
 #include "include_asm.h"
 
-#ifdef NONMATCHING
+#if 0 /* best-effort C, not built: does what the asm does, does not match */
 #include "game/ee.h"
 
 void Credits_BindCallbacks_1_001E4080(CreditsNode *node) {
@@ -15,6 +16,5 @@ void Credits_BindCallbacks_1_001E4080(CreditsNode *node) {
     node->skipDraw = 1;
     node->text = text;
 }
-#else
-INCLUDE_ASM(Credits_BindCallbacks_1_001E4080);
 #endif
+INCLUDE_ASM(Credits_BindCallbacks_1_001E4080);

@@ -108,11 +108,3 @@ void OptionProc_Back_0_00191C40(O *o) {
 
 /* .bss */
 f32 gOptionLerpBss_004A10B0[0x4] __attribute__((section(".bss")));
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202134 */
-s32 gOptionLerpSbss_00202134;
-/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202138 */
-s32 gOptionLerpSbss_00202138;
-#endif

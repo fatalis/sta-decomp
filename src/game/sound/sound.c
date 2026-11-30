@@ -404,9 +404,5 @@ s32 Snd_UpdateBgm_0_0012C7C0(void) {
     return 1;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSoundSbss_00201ED4, gSoundSbss_002022B8 */
-u8 gSoundSbss_00201ED4[4];
-u32 gSoundSbss_002022B8;
-#endif
+/* .bss */
+u8 gSoundBankLoadBss_00222B50[0x10] __attribute__((section(".bss")));

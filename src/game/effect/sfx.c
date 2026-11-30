@@ -335,9 +335,3 @@ void Sfx_OffsetAll_1_00167850(f32 *arg0) {
         }
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/vibration_bss_0033F540.c): gSfxBss_003406D0 */
-u8 gSfxBss_003406D0[0x10];
-#endif

@@ -1240,30 +1240,3 @@ Obj3D *ItemObj_AllocSlot_1_001AE360(s16 id, u8 side) {
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gItemObjectSbss_00202288, gItemObjectSbss_00202290, gItemObjectSbss_002022A0, gItemObjectSbss_002022B0 */
-B *gItemObjectSbss_00202288;
-A *gItemObjectSbss_00202290;
-s32 gItemObjectSbss_002022A0;
-Ent *gItemObjectSbss_002022B0;
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B70, gItemObjectBss_004B4B80, gItemObjectBss_004B4B88 */
-s32 gItemObjectBss_004B4B70[0x4];
-s32 *gItemObjectBss_004B4B80[0x1];
-s32 gItemObjectBss_004B4B88[0x2];
-/* data group (src/game/data/pad_get_connected_bss_004AC630.c): D_004AC970__grp: gItemObjectBss_004AC970@0x0 */
-u8 D_004AC970__grp[0xd00];
-/* data group (src/game/data/pad_get_connected_bss_004AC630.c): D_004AE370__grp: gItemObjectBss_004AE370@0x0 */
-u8 D_004AE370__grp[0x3400];
-/* data group (src/game/data/save_parse_rodata.c): D_001FD99B__grp: gItemObjectRodata_001FD99B@0x0 */
-unsigned char D_001FD99B__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
-/* data group (src/game/data/save_parse_rodata.c): D_001FD9B3__grp: gItemObjectRodata_001FD9B3@0x0 */
-unsigned char D_001FD9B3__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
-s32 *gItemObjectBss_004B4B84[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */
-s32 gItemObjectBss_004AD670[0x340];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B1770 */
-s32 gItemObjectBss_004B1770[0xd00];
-#endif

@@ -169,21 +169,3 @@ void func_00100000(void);
 #pragma explicit_zero_data on
 void func_00100000(void);
 const s32 gEndingDrawRodata_00201A70[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (s32)func_00100000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_00202408 */
-f32 gEndingDrawSbss_00202408;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_0020240C */
-f32 gEndingDrawSbss_0020240C;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_00202410 */
-s32 gEndingDrawSbss_00202410;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_00202414 */
-f32 gEndingDrawSbss_00202414;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_00202418 */
-f32 gEndingDrawSbss_00202418;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_0020241C */
-f32 gEndingDrawSbss_0020241C;
-/* data twins (src/game/data/sbss.c): gEndingDrawSbss_00202420 */
-s32 gEndingDrawSbss_00202420;
-#endif

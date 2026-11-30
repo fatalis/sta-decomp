@@ -15,9 +15,3 @@ void Timer_Update_3_00178760(void)
 
 /* Timer_GetTicks_3_001787A0 */
  s32 Timer_GetTicks_3_001787A0(void) { return *(volatile s32 *)0x10000000 + gTimerTicksSbss_00202020 * 5000; }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/sbss.c): D_00202020__grp: gTimerTicksSbss_00202020@0x0 */
-unsigned char D_00202020__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
-#endif

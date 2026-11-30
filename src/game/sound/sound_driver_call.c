@@ -354,13 +354,3 @@ volatile s32 gSoundDriverCallBss_004B7740[0x40] __attribute__((section(".bss")))
 u8 gSoundDriverCallBss_004B6A20[0xd20] __attribute__((section(".bss")));
 u8 gSoundDriverCallBss_004B6A00[0x20] __attribute__((section(".bss")));
 u8 gPadState_004B6900[0x100] __attribute__((section(".bss")));
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gSoundDriverCallSdata_00201E38 */
-s32 gSoundDriverCallSdata_00201E38 = -1;
-/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_00202300 */
-s32 gSoundDriverCallSbss_00202300;
-/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_002022FC */
-s32 gSoundDriverCallSbss_002022FC;
-#endif

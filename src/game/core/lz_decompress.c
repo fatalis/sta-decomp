@@ -161,10 +161,3 @@ s32 Lz_DecompressB_1_001797E0(u8 *out, u8 *hdr, s32 compressedSize, u32 size) {
     }
     return 1;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gLzDecompressBSbss_00202028, gLzDecompressBSbss_0020202C */
-u8 gLzDecompressBSbss_00202028;
-u32 gLzDecompressBSbss_0020202C;
-#endif

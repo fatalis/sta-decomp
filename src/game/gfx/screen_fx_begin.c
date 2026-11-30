@@ -27,18 +27,3 @@ void ScreenFx_Begin_0_001329D0(s32 n, s32 w, s32 h) {
         ScreenFx_DrawCopy_0_00132190(w, h);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EF0, gScreenFxBeginSbss_00201F04, gScreenFxBeginSbss_00201F08, gScreenFxBeginSbss_00201F0C */
-s32 gScreenFxBeginSbss_00201EF0;
-u32 gScreenFxBeginSbss_00201F04;
-u32 gScreenFxBeginSbss_00201F08;
-u8 gScreenFxBeginSbss_00201F0C;
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EEC */
-s32 gScreenFxBeginSbss_00201EEC;
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EF8 */
-u32 gScreenFxBeginSbss_00201EF8;
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EFC */
-u32 gScreenFxBeginSbss_00201EFC;
-#endif

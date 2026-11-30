@@ -72,9 +72,3 @@ void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollS
         }
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gCollSweepSegmentsInitSbss_00201F24 */
-s32 gCollSweepSegmentsInitSbss_00201F24;
-#endif

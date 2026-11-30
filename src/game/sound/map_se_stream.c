@@ -190,14 +190,6 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMapSeStreamSbss_002023B0 */
-P *gMapSeStreamSbss_002023B0;
-/* data twins (src/game/data/sdata.c): gMapSeStreamSdata_00201E54 */
-s32 gMapSeStreamSdata_00201E54 = -1;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 const char gMapSeStreamRodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";

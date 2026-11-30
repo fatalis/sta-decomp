@@ -120,9 +120,3 @@ s32 Door_UpdateLocked_0_001B90F0(void) {
     } while (j < 2);
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gDoorSbss_00202030 */
-s8 gDoorSbss_00202030;
-#endif

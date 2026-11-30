@@ -68,11 +68,3 @@ void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a) {
 
 /* .bss */
 u8 gMapSheetBss_004BE0E0[0x40] __attribute__((section(".bss")));
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gMapSheetSdata_00201E78 */
-s32 gMapSheetSdata_00201E78 = -1;
-/* data twins (src/game/data/sbss.c): gMapSheetSbss_00202404 */
-f32 gMapSheetSbss_00202404;
-#endif

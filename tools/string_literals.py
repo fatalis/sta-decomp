@@ -6,7 +6,7 @@
 An object goes when only its own file names it and its bytes are one string
 (or nothing names it and it is padding): its uses become the literal
 (compile_c.sh's `-str readonly` puts those in .rodata).
-A change stays only when, in both builds, each section has the same bytes and
+A change stays only when each section has the same bytes and
 start alignment and each relocation points at the same place.
 """
 import re
@@ -18,8 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import drop_align as al  # noqa: E402
-import check_data_twins as ct  # noqa: E402
-import own_data as od  # noqa: E402
+import objfile as of  # noqa: E402
 
 DEF = re.compile(r"^(?:static )?(?:const )?(?:s8|u8|char|unsigned char|signed char|s32|u32|int|unsigned int) (\w+)(?:\[[^\]\n]*\])+"
                  r"(?: __attribute__\(\((?:section\(\"\.rodata\"\)|aligned\(\d+\))\)\))* = ([^\n]*);[^\n]*\n", re.M)
@@ -89,15 +88,11 @@ def one(rel, tmp, names_in):
     p = ROOT / rel
     text = p.read_text()
     o = tmp / (re.sub(r"\W", "_", rel) + ".o")
-    if '.rodata' not in text or od.compile_err(text, rel, o, False) is not None:
+    if '.rodata' not in text or of.compile_err(text, rel, o) is not None:
         return rel, 0, 0
-    ob = ct.Obj(o)
+    ob = of.Obj(o)
     start = al.starts(ob, rel)
-    want = [None, None]
-    for nm in (0, 1):
-        if od.compile_err(text, rel, o, bool(nm)) is not None:
-            return rel, 0, 0
-        want[nm] = sig(o, start)
+    want = sig(o, start)
     cand = fourcc(ob, text, rel, names_in)
     tags = {n for n, _, _ in cand}
     for m in DEF.finditer(text):
@@ -136,18 +131,18 @@ def one(rel, tmp, names_in):
 
     def ok(t):
         if WHY:
-            e = od.compile_err(t, rel, o, False)
+            e = of.compile_err(t, rel, o)
             if e is not None:
                 print("   ", rel, "ERR", re.sub(r"\s+", " ", str(e))[100:400])
                 return False
             g = sig(o, start)
-            for k in want[0][0]:
-                if g[0].get(k) != want[0][0][k]:
-                    print("   ", rel, k, "\n      WANT", want[0][0][k], "\n      GOT ", g[0].get(k)) if len(str(want[0][0][k])) < 900 else print(rel, k)
-            if g[1] != want[0][1]:
-                print("   ", rel, "relocs", [x for x in g[1] if x not in want[0][1]][:2], [x for x in want[0][1] if x not in g[1]][:2])
-        return all(od.compile_err(t, rel, o, bool(nm)) is None
-                   and any(sig(o, {**start, ".rodata": r}) == want[nm] for r in (start.get(".rodata", 0), 0, 8)) for nm in (0, 1))
+            for k in want[0]:
+                if g[0].get(k) != want[0][k]:
+                    print("   ", rel, k, "\n      WANT", want[0][k], "\n      GOT ", g[0].get(k)) if len(str(want[0][k])) < 900 else print(rel, k)
+            if g[1] != want[1]:
+                print("   ", rel, "relocs", [x for x in g[1] if x not in want[1]][:2], [x for x in want[1] if x not in g[1]][:2])
+        return of.compile_err(t, rel, o) is None \
+            and any(sig(o, {**start, ".rodata": r}) == want for r in (start.get(".rodata", 0), 0, 8))
     if not any(q for _, q, _ in cand):
         return rel, 0, len(cand)
     sets = [cand, [c for c in cand if c[1]]]

@@ -530,26 +530,6 @@ void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg1, f32 *, 0x14) = (f32) (M2C_FIELD(arg2, f32 *, 8) - (f32) arg0);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gDatabookItemResetSbss_00202190 */
-u32 gDatabookItemResetSbss_00202190;
-extern u8 gDatabookItemResetData_001F2F00[];
-extern u8 gDatabookItemResetData_001F2F80[];
-/* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2FC0__grp: gDatabookItemResetData_001F2FC0@0x0 */
-s32 D_001F2FC0__grp[0x8] = { 0, 5, 0, (s32)gDatabookItemResetData_001F2F80, 7, -0x3fc00000, 0, 0 };
-/* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2FE0__grp: gDatabookItemResetData_001F2FE0@0x0 */
-f32 D_001F2FE0__grp[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/databook_item_reset_data_001F2F60.c): gDatabookItemResetData_001F2F80 */
-u8 gDatabookItemResetData_001F2F80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/sdata.c): gDatabookItemResetSdata_00201D44 */
-f32 gDatabookItemResetSdata_00201D44 = -2.99f;
-/* data twins (src/game/data/sbss.c): gDatabookItemResetSbss_002021A8 */
-s32 gDatabookItemResetSbss_002021A8;
-/* data twins (src/game/data/sbss.c): gDatabookItemResetSbss_002021A4 */
-u32 gDatabookItemResetSbss_002021A4;
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 u8 gDatabookItemResetData_001F2F00[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
