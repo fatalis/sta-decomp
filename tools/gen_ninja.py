@@ -85,23 +85,26 @@ def zero_bytes(body: str) -> int | None:
 
 
 def jtbl_fill(text: str) -> str:
-    """Drop the zero words at the end of a jump table (jtbl_ + 8 hex).
-
-    Splat sizes a table up to the next symbol, and the zero words before it are
-    the alignment fill, not table entries (the entries are .L labels)."""
+    """Take the zero words at the end of a jump table (jtbl_ + 8 hex) out of the
+    table: they are not entries (the entries are .L labels), and they are the
+    fill up to the next symbol, which keeps the bytes after the table (the next
+    symbol may be 8-aligned, and only the fill puts it there)."""
     out, block = [], None
     for l in text.splitlines(keepends=True):
         if l.startswith("dlabel jtbl_"):
             block = []
         if block is not None:
             if l.startswith("enddlabel"):
+                fill = []
                 while block and block[-1].split("*/")[-1].strip() == ".word 0x00000000":
-                    block.pop()
+                    fill.insert(0, block.pop())
                 out += block
+                out.append(l)
+                out += fill
                 block = None
-            else:
-                block.append(l)
                 continue
+            block.append(l)
+            continue
         out.append(l)
     return "".join(out)
 
@@ -276,13 +279,16 @@ def target_text(src: str) -> str:
     mwcc = not src.startswith(("src/sce/", "src/game/ee/"))
     for d in datas:
         raw = d.read_text()
+        # libc's errno is a common symbol laid out after the game's .bss, and splat
+        # gives it to the game unit before it: that unit's data ends before errno
+        if src.startswith("src/game/"):
+            raw = re.split(r"^nonmatching errno\b.*$", raw, maxsplit=1, flags=re.M)[0]
         # ee-gcc keeps the alignment word after a jump table in its .rodata
         # (the strings after it are 8-aligned); CodeWarrior does not
         if src.startswith("src/game/data/"):
             # a data-only unit (tools/data_to_c.py) defines splat's file
-            # byte for byte, its trailing zeros included, up to the commons
-            # ld lays out after it (libc's errno ends the game's .bss)
-            body = re.split(r"^nonmatching errno\b.*$", raw, maxsplit=1, flags=re.M)[0]
+            # byte for byte, its trailing zeros included
+            body = raw
             # a jump table of an asm function: entries as function + offset,
             # as the C has them (the .L labels are that function's)
             body = JT_ENTRY.sub(lambda m: jt_entry(int(m.group(1), 16)) or m.group(0), body)

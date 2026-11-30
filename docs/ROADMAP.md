@@ -19,7 +19,7 @@
       and the committed summary in `docs/progress/` (`tools/progress.py --write`)
 - [x] The libraries: all 867 functions match, from C or hand-written asm in
       `src/sce/`
-- [x] The game: all 2,223 game functions match. Data is 99.99% matched.
+- [x] The game: all 2,223 game functions match. Data is 100% matched.
 - [x] One build, matching; the image also links shifted (`ninja shift`)
 - [ ] Reading like source (next section)
 - [ ] Whole-ELF match (mwldps2 output: one PROGBITS blob, `.mwcats`,
