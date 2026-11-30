@@ -5,16 +5,14 @@
 #include "game/map_object_records.h"
 typedef struct { u8 pad[0x120]; Flags8 x120; } C_Enemy_UpdateBlend5CC_0_0013DA20;
 typedef struct { u8 pad[0x190]; C_Enemy_UpdateBlend5CC_0_0013DA20 *x190; } B_Enemy_UpdateBlend5CC_0_0013DA20;
-typedef struct { char pad[0x4B4]; s32 v[1]; } S_Enemy_UpdateBlend5CC_0_0013DA20;
-typedef struct { char pad[0x4A8]; int **q; } Hold;
 typedef struct { u8 b:7; u8 flag:1; } BF;
 typedef struct { MapObjArea *tbl; } Hdr;
 extern u8 D_00222A53[];
 void Enemy_UpdateLerp_0_0013DA90(Actor *o, f32 f);
 s32 Enemy_GetPart_1_0013DC70(void *arg0, s32 arg1);
-s32 Enemy_GetPartValue_1_0013DCA0(S_Enemy_UpdateBlend5CC_0_0013DA20 *s, u8 i);
+s32 Enemy_GetPartValue_1_0013DCA0(Actor *s, u8 i);
 u8 Enemy_GetPartFlag_0_0013DCC0(Actor *o, u8 i);
-int* Enemy_GetModelData_1_0013DCE0(Hold *h);
+int* Enemy_GetModelData_1_0013DCE0(Actor *h);
 s32 Enemy_GetModelParam174_1_0013DD10(void *arg0);
 f32 Enemy_GetParam298_1_0013DD40(void *arg0);
 void Enemy_GetParamAngles_0_0013DD50(s8 *a0, f32 *a1, f32 *a2);
@@ -191,9 +189,9 @@ s32 Enemy_GetPart_1_0013DC70(void *arg0, s32 arg1) {
 }
 
 /* Enemy_GetPartValue_1_0013DCA0 */
-s32 Enemy_GetPartValue_1_0013DCA0(S_Enemy_UpdateBlend5CC_0_0013DA20 *s, u8 i)
+s32 Enemy_GetPartValue_1_0013DCA0(Actor *s, u8 i)
 {
-    return s->v[i];
+    return s->partDefi[i];
 }
 
 /* Enemy_GetPartFlag_0_0013DCC0 */
@@ -203,10 +201,10 @@ u8 Enemy_GetPartFlag_0_0013DCC0(Actor *o, u8 i)
 }
 
 /* Enemy_GetModelData_1_0013DCE0 */
-int *Enemy_GetModelData_1_0013DCE0(Hold *h)
+int *Enemy_GetModelData_1_0013DCE0(Actor *h)
 {
-    if (h->q)
-        return (int *)((char *)*h->q + 0x10);
+    if (((int **)h->area))
+        return (int *)((char *)*((int **)h->area) + 0x10);
     return 0;
 }
 

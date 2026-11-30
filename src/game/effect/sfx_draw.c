@@ -15,6 +15,7 @@ typedef struct { u16 prev; u16 next; u16 x4; } L;
 typedef struct { Vec v[10]; } __attribute__((aligned(16))) V10;
 typedef struct { u8 pad[0x10]; V10 v; u8 padB0[0x10]; u8 xC0[0x30]; Vec xF0; } O;
 typedef struct { u8 pad[0x20]; f32 x20, x24, x28, x2C; } R;
+/* a view of Actor, not merged */
 typedef struct { u8 pad[0x518]; s8 *x518; } Act;
 extern N *gSfxAllSbss_00201FD0;
 extern FxParticle *gSfxSystemSbss_00201FC0;

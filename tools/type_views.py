@@ -13,9 +13,10 @@ access are the compiler's, not a regex's.
 migrate turns TYPE (a typedef in src/game/FILE.c) into CANON (a typedef in an
 include/ header): type names, and each member access through TYPE, renamed by
 offset to CANON's member of the same type there. It is done per function: the
-ones whose unit stays byte-identical are kept (all at once, else one by one),
+ones whose unit keeps its code, data and symbols are kept (all at once, else one by one),
 the rest keep TYPE and are listed with the reason. Types that point at or hold
-each other go in one run. The typedef goes when nothing
+each other go in one run. --cast also converts a member that is a pointer to a
+local type (or a pointer held as an integer), with a cast at the use. The typedef goes when nothing
 uses it any more. Without --write it only reports.
 """
 import collections
@@ -234,6 +235,35 @@ def pick(cf, off, w, bits, ty, name, hashes):
     return None, f"{name} at {off // 8:#x}: {spec(ty)}{f':{w}' if bits else ''}, {{CANON}} has {got}"
 
 
+def word(t):
+    """A pointer or a 32-bit integer."""
+    t = t.get_canonical()
+    return t.kind == ci.TypeKind.POINTER or spec(t) in ("int", "unsigned int")
+
+
+def cast_member(cf, off, f, names, hashes, is_arg):
+    """(before the expression, path, after it) for a member that is a pointer on one side."""
+    if f.is_bitfield() or not word(f.type):
+        return None
+    at = [x for x in cf if x[0] == off and x[1] == 32 and word(x[3])]
+    at.sort(key=lambda x: (x[3].get_canonical().kind != ci.TypeKind.POINTER, x[2].count(".")))
+    if not at or not (at[0][3].get_canonical().kind == ci.TypeKind.POINTER or
+                      f.type.get_canonical().kind == ci.TypeKind.POINTER):
+        return None
+    path, ct = at[0][2], at[0][3].get_canonical()
+    ft = f.type.get_canonical()
+    if is_arg and ft.kind == ci.TypeKind.POINTER and ct.kind == ci.TypeKind.POINTER and \
+            ct.get_pointee().get_canonical().kind == ci.TypeKind.RECORD and not bytep(ft):
+        want = shape(ft.get_pointee(), hashes)
+        for x in flat(ct.get_pointee()):
+            if x[0] == 0 and shape(x[3], hashes) == want:
+                return "&", path, "->" + x[2]
+    ty = re.sub(r"\b(\w+)\b", lambda m: names.get(m[1], m[1]), spec(f.type))
+    if "(" in ty:
+        return None
+    return f"(({ty})", path, ")"
+
+
 def edits(tu, p, text, names, canons):
     """group (function or declaration) -> ([(start, end, new)], [why not])."""
     data = text.encode()
@@ -284,6 +314,9 @@ def edits(tu, p, text, names, canons):
                 if y is not None and y.kind == K.MEMBER_REF_EXPR:
                     args.add((y.extent.start.offset, y.extent.end.offset))
 
+    def args_of(c):
+        return (c.extent.start.offset, c.extent.end.offset) in args
+
     def decays(c):
         """An array member passed to a call as it stands."""
         return (c.extent.start.offset, c.extent.end.offset) in args
@@ -328,6 +361,19 @@ def edits(tu, p, text, names, canons):
                     if b is not None:
                         ref(b, key)
                     return
+                if why and a and z and "--cast" in sys.argv:
+                    # a pointer, or one held as an integer: the member, as what its target
+                    # starts with, or cast
+                    new = cast_member(flats[n], off, f, names, hashes, args_of(c))
+                    if new:
+                        s, e = file_offset(c.extent.start), z[1]
+                        pre, path, post = new
+                        out[key][0].append((s, s, pre))
+                        out[key][0].append((a[0], e, path + post))
+                        b = base_of(ms[0])
+                        if b is not None:
+                            ref(b, key)
+                        return
                 if why and len(ms) > 1:
                     pass                    # its outer members may map on their own
                 elif why:
@@ -404,6 +450,25 @@ def drop_unused(p, text, names):
     return text
 
 
+def signature(path):
+    """What of an object reaches the link: code by function, the data sections with
+    their relocations, the defined symbols. The compiler's own @N names are left out."""
+    o = objfile.Obj(path)
+
+    def nm(s):
+        return "@" if s.name.startswith("@") or not s.name else s.name
+    secs = []
+    for i, s in enumerate(o.secs):
+        if s.name.startswith((".data", ".rodata", ".sdata", ".bss", ".sbss")):
+            secs.append((s.name, s["sh_size"], s["sh_addralign"], b"" if s["sh_type"] == "SHT_NOBITS" else s.data(),
+                         [(x, ty, nm(y), y["st_value"] if nm(y) == "@" else 0) for x, ty, y, _ in o.rels[i]]))
+    syms = sorted((y.name, y["st_value"], y["st_size"], o.secs[y["st_shndx"]].name
+                   if isinstance(y["st_shndx"], int) else str(y["st_shndx"]))
+                  for y in o.byname.values() if not y.name.startswith("@") and
+                  y["st_info"]["type"] in ("STT_OBJECT", "STT_FUNC"))
+    return code_by_function(path), secs, syms
+
+
 def migrate_unit(p, names, write):
     """names: local type -> canon. Returns (converted groups, {group: why})."""
     tmp = Path(tempfile.mkdtemp(dir=ROOT / "build"))
@@ -418,7 +483,7 @@ def migrate_unit(p, names, write):
     def obj(t):
         e = objfile.compile_err(t, rel, out)
         last["err"] = e
-        return out.read_bytes() if e is None else None
+        return signature(out) if e is None else None
 
     want = obj(old)
     base = code_by_function(out)
@@ -444,6 +509,14 @@ def migrate_unit(p, names, write):
             if got is not None:
                 now = code_by_function(out)
                 bad = [k for k in ok if k in base and base[k] != now.get(k)]
+                if not bad:
+                    # an inline helper of a function that differs
+                    uses = {c.spelling: {x.spelling for x in c.walk_preorder() if x.kind == K.DECL_REF_EXPR}
+                            for c in tu.cursor.get_children() if c.kind == K.FUNCTION_DECL and c.is_definition()}
+                    diff = [k for k in base if base[k] != now.get(k)]
+                    bad = sorted({h for k in diff for h in uses.get(k, ()) if h in ok and h not in base})
+                    if "-v" in sys.argv:
+                        print("differ:", *diff, "helpers:", *bad)
             if bad:
                 for k in bad:
                     why[k] = "code differs"
@@ -507,7 +580,7 @@ def main():
     elif a[:1] == ["show"] and len(a) > 1:
         cmd_show(a[1:])
     elif a[:1] == ["migrate"] and len(a) > 2:
-        cmd_migrate([x for x in a[1:] if x != "-v"], write)
+        cmd_migrate([x for x in a[1:] if x not in ("-v", "--cast")], write)
     else:
         sys.exit(__doc__)
 

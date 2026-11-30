@@ -1,12 +1,17 @@
 #include "m2c.h"
 #include "game/script.h"
+/* a view of ScrVar, not merged */
 typedef struct { s32 type; union { s32 i; f32 f; } v; } Val;
+/* a view of ScriptCmd, not merged */
 typedef struct { s32 op; Val args[16]; u8 m[16]; u8 pad[0x1C]; } Cmd;
+/* a view of ScriptFrame, not merged */
 typedef struct { s32 a; s32 b; u16 c; u16 d; } Ent;
+/* a view of ScriptSlot, not merged */
 typedef struct {
     s32 f0; s32 f4; s32 f8; u16 fC; u16 fE; s32 f10; s32 f14;
     Ent ent[16];
 } Slot;
+/* a view of ScriptMgr, not merged */
 typedef struct { s32 h0; u32 count; s32 *base; } Mgr;
 typedef void (*Fn)(ScriptCmd *);
 extern Fn gScriptOpData_001F2400[];

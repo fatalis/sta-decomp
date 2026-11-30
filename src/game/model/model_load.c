@@ -22,6 +22,7 @@ typedef struct { s32 x0; u16 x4; u16 x6; } E8;
 typedef struct { s32 x0, x4, x8, xC; s32 x10[8]; s32 x30[8]; } E50;
 typedef struct { u16 p0, p2; u16 x4; u16 p6; } E_Mdl_ReleaseTexAnims_0_00170E90;
 typedef struct { s32 a; u16 w; u16 h; } Ent;
+/* a view of MdlRes, not merged */
 typedef struct { u8 pad[0x10]; s32 *base; u16 n14; u16 n16; u16 n18; u16 n1A; u16 n1C; u16 n1E; u16 count; u8 pad2[0x1A]; u8 flags; u8 p3[3]; } Hdr_Mdl_RegisterTexAnims_0_00170F40;
 typedef struct { u8 b[16]; } B16;typedef union {
     u64 w;

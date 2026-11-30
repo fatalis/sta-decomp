@@ -7,18 +7,19 @@
 typedef struct { s8 d[0x140]; } FrameStep;
 typedef struct { u8 pad[6]; u16 n; u8 p8[0x38]; u8 d[1]; } Hd;
 typedef struct { u8 pad[0xB0]; s32 off; } E_Mdl_GetFrameData_0_001715B0;
+/* a view of MdlInst, not merged */
 typedef struct { Hd *h; u8 *p; } O_Mdl_GetFrameData_0_001715B0;
 typedef struct { u8 pad[0x14]; u16 cnt; } P;
 typedef struct { P **pp; u16 pad4; u16 n; s8 pad8[0x38]; s8 data[1]; } O_Mdl_ResetBones_0_00171610;
+/* a view of MdlInst, not merged */
 typedef struct { O_Mdl_ResetBones_0_00171610 *o; s32 base; } H_Mdl_ResetBones_0_00171610;
 typedef struct { u8 pad[0x10]; s32 *base; u16 n14; u16 n16; u8 pad18[0x28]; } Q;
-typedef struct { Q **q; u16 x4; u16 n6; } O_Mdl_RunMotionEvents_0_001717A0;
 typedef struct { u16 a; u16 b; u16 n; u16 c; u16 d; } E_Mdl_RunMotionEvents_0_001717A0;
 typedef void (*CB)(MdlInst *, s32, u8, u8 *, f32, u8 *, u8);
 E_Mdl_GetFrameData_0_001715B0* Mdl_GetFrameData_0_001715B0(O_Mdl_GetFrameData_0_001715B0 *o);
 inline s8* get(H_Mdl_ResetBones_0_00171610 *h, s32 sel);
-void Mdl_ResetBones_0_00171610(H_Mdl_ResetBones_0_00171610 *h);
-void Mdl_RunMotionEvents_0_001717A0(O_Mdl_RunMotionEvents_0_001717A0 *o, s32 idx, f32 t0, f32 t1, CB cb);
+void Mdl_ResetBones_0_00171610(MdlInst *h);
+void Mdl_RunMotionEvents_0_001717A0(MdlInst *o, s32 idx, f32 t0, f32 t1, CB cb);
 void Mdl_BlendMotion_0_00171980(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
 void Mdl_AnimateCur_0_00171AF0(MdlInst *a, u16 b, s32 c, s32 d, f32 f);
 void Mdl_AnimateSel_0_00171B30(MdlInst *obj, u16 a1, s32 sel, f32 f);
@@ -45,7 +46,7 @@ inline s8 *get(H_Mdl_ResetBones_0_00171610 *h, s32 sel) {
     return p;
 }
 
-void Mdl_ResetBones_0_00171610(H_Mdl_ResetBones_0_00171610 *h) {
+void Mdl_ResetBones_0_00171610(MdlInst *h) {
     P **pp;
     s32 i;
     s8 *b;
@@ -56,10 +57,10 @@ void Mdl_ResetBones_0_00171610(H_Mdl_ResetBones_0_00171610 *h) {
     if (a == NULL || b == NULL) {
         return;
     }
-    if (h == NULL || h->o == NULL) {
+    if (h == NULL || ((O_Mdl_ResetBones_0_00171610 *)h->res) == NULL) {
         return;
     }
-    pp = h->o->pp;
+    pp = ((O_Mdl_ResetBones_0_00171610 *)h->res)->pp;
     if (pp == NULL || *pp == NULL) {
         return;
     }
@@ -72,7 +73,7 @@ void Mdl_ResetBones_0_00171610(H_Mdl_ResetBones_0_00171610 *h) {
 }
 
 /* Mdl_RunMotionEvents_0_001717A0 */
-void Mdl_RunMotionEvents_0_001717A0(O_Mdl_RunMotionEvents_0_001717A0 *o, s32 idx, f32 t0, f32 t1, CB cb) {
+void Mdl_RunMotionEvents_0_001717A0(MdlInst *o, s32 idx, f32 t0, f32 t1, CB cb) {
     u8 *tbl;
     u8 *fp;
     s32 i;
@@ -88,7 +89,7 @@ void Mdl_RunMotionEvents_0_001717A0(O_Mdl_RunMotionEvents_0_001717A0 *o, s32 idx
     f32 s;
     f32 en;
 
-    q = *o->q;
+    q = *((Q **)o->res);
     base = *q->base;
     tbl = (u8 *)((s32)q + 0x40 + q->n14 * 16);
     b = idx;
@@ -96,8 +97,8 @@ void Mdl_RunMotionEvents_0_001717A0(O_Mdl_RunMotionEvents_0_001717A0 *o, s32 idx
     if (q->n16 != 0) {
         tbl += (b & 0xFFFF) * 8;
         fp += *(u16 *)(tbl + 4) * 4;
-        for (i = 0; i < o->n6; i++) {
-            e = (E_Mdl_RunMotionEvents_0_001717A0 *)(base + ((s32 *)fp)[i + o->x4]);
+        for (i = 0; i < o->boneCount; i++) {
+            e = (E_Mdl_RunMotionEvents_0_001717A0 *)(base + ((s32 *)fp)[i + o->firstMesh]);
             a = e->a;
             b = e->b;
             cnt = e->n;

@@ -65,6 +65,7 @@ typedef struct {
     u8 padAA[0x26];
 } Node_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef union { f32 f; struct { Flags8 b0; Flags8 b1; Flags8 b2; u8 b3; } s; } P;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
     Vec x40;
@@ -112,11 +113,10 @@ typedef struct {
 } Node_ItemObj_SetAnim_0_001AD1C0;
 typedef struct { u8 pad[8]; u16 x8; u16 xA; } E;
 typedef struct { u8 b[0x40]; } Dst;
-typedef struct { u8 pad[0x14]; u16 n14; u16 n16; } Q_ItemObj_Animate_0_001AD4E0;
-typedef struct { Q_ItemObj_Animate_0_001AD4E0 *q; } R_ItemObj_Animate_0_001AD4E0;
-typedef struct { R_ItemObj_Animate_0_001AD4E0 *r; u8 pad4[4]; u16 id; u8 padA[2]; f32 x; f32 y; f32 spd; } Anim_ItemObj_Animate_0_001AD4E0;
+typedef struct { MdlRes *q; } R_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x52]; s8 x52; u8 pad53[9]; s8 x5C[2][2]; u8 pad60[0x30]; } Ent_ItemObj_Animate_0_001AD4E0;
 typedef struct { MdlInst *a; } M84_ItemObj_Animate_0_001AD4E0;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
     Vec v40, v50, v60, v70;
@@ -141,6 +141,7 @@ typedef struct {
 typedef struct { u8 pad[0x80]; Vec s; } Ent_ItemObj_GetScale_0_001ADBA0;
 typedef struct { f32 v[4]; } Vec_ItemObj_GetMatrix_0_001ADC60;
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Vec_ItemObj_GetMatrix_0_001ADC60 a; Vec_ItemObj_GetMatrix_0_001ADC60 b; Vec_ItemObj_GetMatrix_0_001ADC60 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
     Vec_ItemObj_GetMatrix_0_001ADC60 v40, v50, v60, v70;
@@ -934,19 +935,19 @@ void ItemObj_ResetAll_0_001AD390(void) {
 }
 
 /* ItemObj_Animate_0_001AD4E0 */
-static inline void upd_ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *n) {
+static inline void upd_ItemObj_Animate_0_001AD4E0(Obj3D *n) {
     Ent_ItemObj_Animate_0_001AD4E0 *tbl = gItemObjectSbss_002022B0;
-    if (n != NULL && n->idx != -1) {
+    if (n != NULL && n->x9C != -1) {
         if (n->xA9.f.b1) {
-            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
         } else {
             Mtx tmp;
-            Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->idx];
+            Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->x9C];
             Mtx_Compose_2_00173FD0(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70), (Vec *)((s8 *)e + 0x80));
-            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
             sceVu0MulMatrix(n, n, &tmp);
         }
-        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->v70);
+        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->x70);
     }
 }
 static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s16 i) {
@@ -956,7 +957,7 @@ static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s
 
 void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     s32 i;
-    Anim_ItemObj_Animate_0_001AD4E0 *a;
+    MdlInst *a;
     Node_ItemObj_Animate_0_001AD4E0 *o;
     Ent_ItemObj_Animate_0_001AD4E0 *en;
     R_ItemObj_Animate_0_001AD4E0 *r;
@@ -972,25 +973,25 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     if (o->idx == -1) return;
     if (!o->xA8.f.b0) return;
     a = o->x84->a;
-    r = a->r;
+    r = ((R_ItemObj_Animate_0_001AD4E0 *)a->res);
     if (r == NULL || r->q == NULL) return;
     if (o->xA4) o->xA4--;
     en = ent_ItemObj_OffsetAll_0_001AC0F0(o->idx);
-    if (r->q->n16 != 0 && (o->xA8.f.b3 || o->xA8.f.b4)) {
-        len = Mdl_GetMotionLength_0_00173F70(r->q, a->id);
-        a->y = a->x;
-        if (!o->xA8.f.b5) a->x = a->x + dt * a->spd;
+    if (r->q->motionCount != 0 && (o->xA8.f.b3 || o->xA8.f.b4)) {
+        len = Mdl_GetMotionLength_0_00173F70(r->q, a->motion);
+        a->prevFrame = a->frame;
+        if (!o->xA8.f.b5) a->frame = a->frame + dt * a->x14;
         played = 1;
         if (o->xA8.f.b3) {
-            if (a->x > len) a->x = a->x - len;
+            if (a->frame > len) a->frame = a->frame - len;
         } else {
             if (o->xA8.f.b5) o->xA8.f.b4 = 0;
-            if (a->x > len) {
-                a->x = len;
+            if (a->frame > len) {
+                a->frame = len;
                 o->xA8.f.b5 = 1;
             }
         }
-        Mdl_AnimateWrap_0_00171B70(a, a->id, a->x);
+        Mdl_AnimateWrap_0_00171B70(a, a->motion, a->frame);
     }
     if (o->xA8.f.b6) {
         o->xA0 += 50.0f * dt;
@@ -1008,7 +1009,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     if (!o->xA9.f.b0) Mdl_UpdateBoneMatricesCur_0_00171540(o->x84->a, o);
     if (played && o->xA8.f.b7) {
         D_002022A4 = o;
-        Mdl_RunMotionEvents_0_001717A0(a, a->id, a->x, a->y, ItemObj_SpawnProjectile_0_001AD2C0);
+        Mdl_RunMotionEvents_0_001717A0(a, a->motion, a->frame, a->prevFrame, ItemObj_SpawnProjectile_0_001AD2C0);
     }
     if (o->xB8) {
         if (o->x88) {
@@ -1020,7 +1021,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         Sfx_SetTransform_1_001677C0((void *)o->xB8, o);
     }
     if (o->xBC) {
-        if (en->x52 > -1 && en->x52 < r->q->n14) {
+        if (en->x52 > -1 && en->x52 < r->q->meshCount) {
             s = Mdl_GetFrameData_0_001715B0(o->x84);
             Sfx_SetTransform_1_001677C0((void *)o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
         } else {
@@ -1034,7 +1035,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         s32 *p = &o->xC0[h][l];
         if (*p) {
             k = &en->x5C[h][l];
-            if (*k > -1 && *k < r->q->n14) {
+            if (*k > -1 && *k < r->q->meshCount) {
                 s = Mdl_GetFrameData_0_001715B0(o->x84);
                 Sfx_SetTransform_1_001677C0((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {

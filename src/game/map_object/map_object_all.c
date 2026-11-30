@@ -49,6 +49,7 @@ typedef Bits8 BF8;
 typedef struct { u8 v : 2; } BF50;
 typedef struct { u8 p : 1; u8 v : 2; } BF51;
 typedef struct { u8 p : 2; u8 v : 2; } BF24;
+/* a view of MapObjArea, not merged */
 typedef struct C_MapObj_SpawnContainedItem_0_001BB760 C_MapObj_SpawnContainedItem_0_001BB760;
 typedef struct { u8 pad0[0x24]; Flags8 x24; } M_MapObj_Create_0_001BB8A0;
 typedef struct { u8 pad0[0x40]; M_MapObj_Create_0_001BB8A0 **x40; M_MapObj_Create_0_001BB8A0 **x44; s32 x48; s32 x4C;

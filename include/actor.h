@@ -41,12 +41,16 @@ typedef struct {
     s8 *frame;              /* 0x2C */
     u8 x30[0x10];
     Vec pos;                /* 0x40 */
-    Vec x50;
+    union { Vec x50; s32 x50i[4]; };
     Mtx x60;
     Vec xA0;
     Vec xB0;
     Vec xC0;
-    Mtx xD0;
+    union {
+        Mtx xD0;
+        f32 xD0f[4][4];
+        struct { Vec xD0v; Vec xE0v; s32 xF0; s32 hit; s32 xF8; s8 *hitTri; Vec x100v; };   /* a collision hit */
+    };
     Vec x110;
     Vec x120;
     Vec x130;
@@ -71,7 +75,7 @@ typedef struct {
     PlayerStatus *status;   /* 0x390 */
     s8 x394;
     s8 x395;
-    s8 x396;
+    union { s8 x396; u8 x396u; };
     s8 x397;
     s16 x398;
     s16 x39A;
@@ -122,13 +126,13 @@ typedef struct {
     struct Obj3D *x3C0;
     struct Obj3D *x3C4;
     struct Obj3D *x3C8;
-    s8 x3CC;
-    s8 x3CD;
-    s8 x3CE;
-    s8 x3CF;
+    union { s8 x3CC; u8 x3CCu; };
+    union { s8 x3CD; u8 x3CDu; };
+    union { s8 x3CE; u8 x3CEu; };
+    union { s8 x3CF; u8 x3CFu; };
     f32 x3D0;
-    u8 x3D4;
-    u8 x3D5;
+    union { u8 x3D4; s8 x3D4s; };
+    union { u8 x3D5; s8 x3D5s; };
     union { Flags8 x3D6; struct { u8 x3D6lo:4; u8 x3D6hi:4; }; };
     union { Flags8 x3D7; struct { u8 k0:1; u8 k1:2; u8 k3:5; }; };
     u8 x3D8[8];
@@ -147,17 +151,14 @@ typedef struct {
     u8 x424[4];
     f32 x428;
     f32 x42C;
-    f32 x430;
-    f32 x434;
-    f32 x438;
-    f32 x43C;
-    f32 x440;
-    f32 x444;
+    union { f32 x430; s32 x430i; };
+    union { f32 x434; s32 x434i; };
+    union { f32 x438v[4]; struct { f32 x438, x43C, x440, x444; }; };
     s8 *x448[2];
     void *x450;
     f32 x454;
     u8 x458[8];
-    u16 x460[8];
+    union { u16 x460[8]; struct { u16 x460a; u16 x462[7]; }; };
     u16 x470[8];
     u8 x480[0x20];
     u32 x4A0[8];
@@ -192,7 +193,8 @@ typedef struct ActorBody {
 
 /* One body part; the table follows the body. */
 typedef struct ActorPart {
-    u8 x0[0x8C];
+    Vec x0, x10, x20, x30;
+    u8 x40[0x4C];
     s32 x8C;
     u8 x90[0xC];
     s32 x9C;
@@ -237,19 +239,26 @@ typedef struct {
     u8 x2A;
     u8 x2B;
     union {
-        u8 x2C;
-        struct { u8 kind:3; u8 k3:3; u8 k6:2; };
-        struct { u8 kindB:3; u8 k3B:5; };
+        struct {
+            union {
+                u8 x2C;
+                struct { u8 kind:3; u8 k3:3; u8 k6:2; };
+                struct { u8 kindB:3; u8 k3B:5; };
+            };
+            union {
+                Flags8 x2D;
+                struct { u8 l0:5; u8 l5:1; u8 l6:2; };
+            };
+        };
+        struct { u32 y0:14; u32 sfxId:10; u32 y24:8; };
     };
-    union {
-        Flags8 x2D;
-        struct { u8 l0:5; u8 l5:1; u8 l6:2; };
-    };
-    u8 x2E[0x32];
+    u8 x30[0x30];
     ActorColor x60;
     u8 x64[0x48];
     f32 xAC;
 } ActorPartDef;
+
+typedef void (*ActorProc)(struct Actor *, f32);
 
 typedef struct Actor {
     union { u16 id; s16 ids; };         /* 0x000 0 is the player */
@@ -274,15 +283,15 @@ typedef struct Actor {
     u16 unk4AC;
     s16 x4AE;
     union { s8 *unk4B0; ActorDef *def; };
-    union { s8 *unk4B4; ActorPartDef *partDefs[24]; };
+    union { s8 *unk4B4; ActorPartDef *partDefs[24]; s32 partDefi[24]; };
     s32 x514;
     union { s8 *unk518; ActorBody *body; };
     union { s32 unk51C; s8 *x51C; ActorPart *parts; };
     u8 x520[0x18];
     union { s32 x538; void *animate; };
-    void *collide;                      /* 0x53C callbacks; the player's are PlayerProc_* */
-    void *update;
-    void *updateMove;
+    ActorProc collide;                  /* 0x53C callbacks; the player's are PlayerProc_* */
+    ActorProc update;
+    ActorProc updateMove;
     void *attack;
     u8 x54C[4];
     Vec x550;

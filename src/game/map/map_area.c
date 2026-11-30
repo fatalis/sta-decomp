@@ -10,6 +10,7 @@
 #include "game/data.h"
 #include "actor.h"
 #include "game/mdl.h"
+/* a view of MdlRes, not merged */
 typedef struct {
     u8 pad00[0x10];
     u8 **data;
@@ -38,6 +39,7 @@ typedef struct {
     Flags8 flags;
 } MapCastObject;
 
+/* a view of MdlBone, not merged */
 typedef struct {
     Mtx transform;
     u8 pad40[0xF2];
@@ -52,8 +54,10 @@ typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; u8 pad1A[6]; u8 x20; s8 x21; u8 pad22[2]; u8 x24; s8 x25; u8 pad26[2]; Flags8 f28; u8 pad29[3]; Key x2C; } E_Map_DrawArea_0_001B37F0;
 typedef struct { s32 **h; Flags8 f; u8 pad[3]; } P8_Map_DrawArea_0_001B37F0;
+/* a view of MdlBone, not merged */
 typedef struct { u8 pad[0xC0]; Mtx m0; Mtx m1; } N;
 typedef struct O_Map_DrawArea_0_001B37F0 O_Map_DrawArea_0_001B37F0;
+/* a view of MdlBone, not merged */
 typedef struct { Mtx m[5]; } El_Map_DrawArea_0_001B37F0;
 typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_Map_FilterOpaque_0_001B3F30;
 typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_Map_FilterTranslucent_0_001B3F80;

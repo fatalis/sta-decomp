@@ -21,6 +21,7 @@ typedef struct { u8 pad[0x1A]; u16 x1A; } E2;
 typedef struct { u8 pad[0xC]; s32 *xC; } E3;
 typedef struct { s32 i; s32 pad; } W_MapCmd_SetLight_0_0017ADE0;
 typedef struct { f32 f; s32 pad; } F;
+/* a view of ScriptCmd, not merged */
 typedef struct { W_MapCmd_SetLight_0_0017ADE0 x0; W_MapCmd_SetLight_0_0017ADE0 x8; W_MapCmd_SetLight_0_0017ADE0 x10; F v[15]; } Arg_MapCmd_SetLight_0_0017ADE0;
 typedef struct { char pad[0x50]; unsigned char : 3; unsigned char f : 1; } BF_50_3_1;
 typedef struct { char pad[0x52]; unsigned char : 7; unsigned char f : 1; char rest[0x2D]; } E_MapCmd_SetLight_0_0017ADE0;
@@ -33,16 +34,20 @@ typedef struct { f32 x, y, z, w; } V;
 typedef struct { u8 pad[0x180]; s8 *x180; } C;
 typedef struct { f32 x, z; } V2;
 typedef struct { f32 a; f32 b; } P_MapCmd_PlaySeAtXYZ_1_0017BC00;
+/* a view of ScriptCmd, not merged */
 typedef struct { u8 pad[8]; s32 x8; u8 padC[4]; s32 x10; u8 pad14[0x1C]; f32 f[0x14]; } O_MapCmd_PlaySeAtXYZ_1_0017BC00;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x38]; } E;
 typedef struct { u8 pad[0x70]; u16 n; u8 pad72[0x26]; u32 x98[2]; u32 xA0[39]; E *x13C; } X;
-typedef struct { char pad[8]; s32 a; char pad2[4]; void * b; char pad3[4]; u16 c; } S_MapCmd_SetPlayerVar3_0_0017CD00;
 typedef struct { char pad[0x20]; f32 r[3]; } R_MapCmd_SetPlayerPos_1_0017CF40;
 typedef struct { char pad[0x18]; R_MapCmd_SetPlayerPos_1_0017CF40 *r; } T_MapCmd_SetPlayerVar3_0_0017CD00;
 typedef struct { char pad[0x3A1]; unsigned int : 5; unsigned int f : 1; } T_MapCmd_GetPlayerFlag_0_0017D0E0;
+/* a view of ActorBody, not merged */
 typedef struct { u8 pad[0x24]; f32 x24; } H;
+/* a view of ActorCtl, not merged */
 typedef struct { u8 pad[0x18]; H *x18; } R;
+/* a view of ActorBody, not merged */
 typedef struct { u8 pad[0x180]; R r; } Sub;
+/* a view of Actor, not merged */
 typedef struct { u8 pad[0x518]; Sub *x518; } S_MapCmd_GetEquip_0_0017D130;
 typedef struct { u8 p[0x58]; f32 x58; u8 p5c[0x24]; } N_MapCmd_GetEquip_0_0017D130;
 typedef struct { u8 p[0x180]; N_MapCmd_GetEquip_0_0017D130 *n; } Obj_MapCmd_SetObjectAlpha_0_0017D3D0;
@@ -126,7 +131,7 @@ void MapCmd_GetWeather_0_0017CBA0(ScriptCmd *);
 void MapCmd_SetItemFlag_0_0017CC80(ScriptCmd *);
 void MapCmd_GetPlayerVar_0_0017CC90(ScriptCmd *);
 void MapCmd_SetPlayerVar4_0_0017CCE0(ScriptCmd *);
-void MapCmd_SetPlayerVar3_0_0017CD00(S_MapCmd_SetPlayerVar3_0_0017CD00 *s);
+void MapCmd_SetPlayerVar3_0_0017CD00(ScriptCmd *s);
 void MapCmd_GetPlayerStat2_0_0017CD10(ScriptCmd *o);
 void MapCmd_SetPlayerFlags_0_0017CD50(ScriptCmd *a0);
 void MapCmd_WarpPlayer_0_0017CE20(ScriptCmd *o);
@@ -1589,7 +1594,7 @@ void MapCmd_SetPlayerVar4_0_0017CCE0(ScriptCmd *arg0) {
 /* MapCmd_SetPlayerVar3_0_0017CD00 */
 /* MapCmd_SetPlayerVar3_0_0017CD00 */
 /* MapCmd_SetPlayerVar3_0_0017CD00 */
-void MapCmd_SetPlayerVar3_0_0017CD00(S_MapCmd_SetPlayerVar3_0_0017CD00 *s) { Player_AddStatus_1_001C88E0(s->a, s->b, s->c); }
+void MapCmd_SetPlayerVar3_0_0017CD00(ScriptCmd *s) { Player_AddStatus_1_001C88E0(s->args[0].v.i, ((void *)s->args[1].v.i), s->args[2].v.us); }
 
 /* MapCmd_GetPlayerStat2_0_0017CD10 */
 void MapCmd_GetPlayerStat2_0_0017CD10(ScriptCmd *o)

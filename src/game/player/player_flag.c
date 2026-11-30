@@ -1,7 +1,11 @@
 #include "common.h"
+/* a view of ActorBody, not merged */
 typedef struct { char pad[0x24]; f32 yaw; } B;
+/* a view of Actor, not merged */
 typedef struct { char pad[0x518]; B *b; } S_Player_GetRightVector_1_00145640;
+/* a view of Actor, not merged */
 typedef struct { char pad[0x518]; u8 *p; } S_Player_CopyRotation_1_00145720;
+/* a view of Actor, not merged */
 typedef struct { char pad[0x518]; f32 *v; } S_Player_CopyVec_0_00145780;
 extern void *gPlayerSbss_002022E4;
 u64 Player_GetFlag521b5_1_00145620(void);

@@ -32,6 +32,7 @@ typedef struct { u8 pad[0x10]; f32 pos[3]; u8 pad1C[0x14]; f32 rot[3]; f32 rz; u
 typedef struct { f32 m[4][4]; } M_FxProc_RandomJitter_0_0014C890_;
 typedef struct { u8 pad[0x20]; f32 x20; u8 pad24[4]; f32 x28; u8 pad2C[0x14]; } Info;
 typedef union { u32 w; struct { u16 id; u8 f2; u8 f3; } s; } K;
+/* a view of FxInstance, not merged */
 typedef struct { u8 pad[0x20]; Vec a; Vec b; } M_FxProc_MoveToward_0_0014D310;
 typedef struct { u8 m[0x40]; } MtxB;
 typedef struct { s16 v; } S;

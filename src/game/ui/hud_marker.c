@@ -4,7 +4,6 @@
 #include "game/ui.h"
 typedef struct { s32 a; s32 wait; s32 c; char pc[4]; f32 f; char p14[0x18]; } E;
 typedef struct { s32 x0, x4, x8; f32 xC, x10, x14, x18; s32 x1C, x20, x24; u8 c[4]; } P_Hud_RandomizeMarker_0_001BC170;
-typedef struct { u8 pad[0x18]; s8 *o; u8 pad2[0x3A1 - 0x1C]; u8 r:7; u8 b7:1; } P_Hud_AddMarker_0_001BC320;
 extern u8 gHudMarkerBss_004B4BE0[];
 void Hud_RandomizeMarker_0_001BC170(u8 *col);
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
@@ -65,23 +64,23 @@ static inline ActorCtl *cur(void) {
 }
 
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1) {
-    P_Hud_AddMarker_0_001BC320 *p;
+    ActorCtl *p;
     f32 y;
     f32 t;
     Vec v;
     p = cur();
     if (p == 0) return;
-    if (p->b7) return;
+    if (p->x3A1.f.b7) return;
     if (!Game_GetFlag54b6_0_001A9410()) return;
     if (a1 < 0 || a1 == 6 || a1 == 8) return;
-    sceVu0SubVector(&v, a0, p->o);
+    sceVu0SubVector(&v, a0, ((s8 *)p->body));
     if (!(sqrtf(sceVu0InnerProduct(&v, &v)) <= 400.0f)) return;
-    sceVu0SubVector(&v, a0, p->o);
-    t = atan2f(-v.x, -v.z) - WRAP(*(f32 *)(p->o + 0x24));
+    sceVu0SubVector(&v, a0, ((s8 *)p->body));
+    t = atan2f(-v.x, -v.z) - WRAP(*(f32 *)(((s8 *)p->body) + 0x24));
     if (fabsf(WRAP(t)) <= 0.69813174f) {
         y = v.y;
         v.y = 0.0f;
-        t = atan2f(-y, sqrtf(sceVu0InnerProduct(&v, &v))) - *(f32 *)(p->o + 0x20);
+        t = atan2f(-y, sqrtf(sceVu0InnerProduct(&v, &v))) - *(f32 *)(((s8 *)p->body) + 0x20);
         if (fabsf(WRAP(t)) <= 0.69813174f) {
             Hud_RandomizeMarker_0_001BC170(&D_001F38C0[a1]);
         }

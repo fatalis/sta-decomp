@@ -37,15 +37,15 @@ is left in `src/game` (data/ aside):
 <!-- style:start -->
 | 2026-11-30 | count |
 | --- | ---: |
-| local typedef struct/union | 2,253 |
-| type names with an address | 872 |
-| pad members | 2,000 |
-| `*(T *)(p + N)` | 783 |
+| local typedef struct/union | 2,160 |
+| type names with an address | 811 |
+| pad members | 1,794 |
+| `*(T *)(p + N)` | 775 |
 | `M2C_FIELD` | 663 |
 | extern variables in .c | 1,849 |
 | prototypes in .c | 4,316 |
 | `static inline` | 530 |
-| `#define` in .c | 181 |
+| `#define` in .c | 180 |
 | goto | 118 |
 | pi literals | 417 |
 | prototypes spelled more than one way | 925 |

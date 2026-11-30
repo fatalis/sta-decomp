@@ -3,6 +3,7 @@
 
 typedef struct { s32 x0, x4, x8; f32 xC, x10, x14, x18; s32 x1C, x20, x24; u8 rgba[4]; } HudMarker;
 typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } TextureInfo;
+/* a view of ActorCtl, not merged */
 typedef struct { u8 pad00[0x448]; TextureInfo *x448[2]; } CompassState;
 extern HudMarker gHudMarkerBss_004B4BE0[];
 extern s32 gHudWarningSbss_002022E0;

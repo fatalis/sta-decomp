@@ -8,8 +8,10 @@ typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_Mdl_EmitStrip_1_0016DED0;
 typedef union { u32 w; f32 f; struct { u16 p0:7; u16 a:4; u16 b11:1; u16 b12:1; u16 p1:3; u16 hi; } s; } P4;
 typedef struct { u8 lo:3; u8 mid:3; u8 hi:2; } BF_Mdl_EmitStrip_1_0016DED0;
 typedef struct { u8 pad[5]; u8 idx; u8 list[8]; BF_Mdl_EmitStrip_1_0016DED0 f; } A0_Mdl_EmitStrip_1_0016DED0;
+/* a view of MdlInst, not merged */
 typedef struct { u8 pad[0x24]; Flags8 f; } A1_Mdl_EmitStrip_1_0016DED0;
 typedef struct { u8 pad[0x100]; u8 m[0x10]; u8 x110[0x28]; Flags8 x138; u8 pad2[7]; } E_Mdl_EmitStrip_1_0016DED0;
+/* a view of MdlFrame, not merged */
 typedef struct { u8 pad[0xB0]; u32 base; u8 pad2[0x200 - 0xB4]; E_Mdl_EmitStrip_1_0016DED0 e[1]; } A2_Mdl_EmitStrip_1_0016DED0;
 typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_Mdl_EmitMeshVu1_1_0016E760;
 typedef Bits8 F_Mdl_EmitMeshVu1_1_0016E760;
@@ -32,6 +34,7 @@ typedef struct {
     u8 c0:1; u8 c1:2; u8 c3:5;
     u8 pad3;
 } Arg;
+/* a view of MdlInst, not merged */
 typedef struct { char pad[0x2C]; s32 v; char p2[0xC]; unsigned char : 3; unsigned char f : 1; } Obj_Mdl_SetDrawFlag_0_0016F410;
 typedef union { u128 q; u32 w[4]; } Q_Mdl_BindTexture_0_0016F440;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; u8 c0:1; u8 c1:7; } F_Mdl_BindTexture_0_0016F440;

@@ -9,6 +9,7 @@ typedef struct { u8 lo:3; u8 f3:3; } BF;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
 typedef struct { u8 pad[0x1C]; u16 x1C; u8 p[0xA]; } T_Map_StreamUpdate_0_001B0020;
 typedef struct { s32 x0; s32 x4; } U_Map_StreamUpdate_0_001B0020;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x6E]; u16 x72; u8 p74[0xCC]; T_Map_StreamUpdate_0_001B0020 *x140; u8 p144[0x40]; U_Map_StreamUpdate_0_001B0020 *x184; } O_MapObj_DropItem_0_001B0880;
 typedef struct { s32 *p; } O_MapObj_SpawnItem_0_001B0990;
 typedef struct { char p[0x1D8]; u8 b0:1; } T_Map_FindLoaded_0_001B0AE0;

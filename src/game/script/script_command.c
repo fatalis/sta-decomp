@@ -2,10 +2,15 @@
 #include "m2c.h"
 #include "game/script.h"
 typedef ScrVal Val;
+/* a view of ScrVar, not merged */
 typedef struct { s32 type; union { s32 i; f32 f; } v; } V;
+/* a view of ScriptSlot, not merged */
 typedef struct { char pad[0xD8]; V e[1]; } B;
+/* a view of ScriptCmd, not merged */
 typedef struct { char p0[8]; u8 idx; char p9[7]; s32 type; char p14[4]; union { s8 c; u8 uc; s16 h; u16 uh; s32 i; u32 u; f32 f; } v; } A;
+/* a view of ScriptSlot, not merged */
 typedef struct { s32 v; char rest[0x254]; } E;
+/* a view of ScriptMgr, not merged */
 typedef struct { char p0[4]; s32 n; char p8[0x28C]; E e[1]; } S;
 extern B *gEnemyScriptSbss_00201FA8;
 extern S *gScriptEventSbss_00201FA4;

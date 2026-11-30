@@ -3,13 +3,17 @@
 #include "actor.h"
 #include "game/enemy.h"
 #include "game/data.h"
+#include "game/mdl.h"
 typedef struct { s32 *p; } P;
-typedef struct { char pad[0x4A8]; P *p; char p1[0xF5]; unsigned char : 3; unsigned char f : 1; char p2[0x170]; u16 h; } Obj;
 typedef struct { u8 pad[0x120]; Flags8 f; } S2;
+/* a view of ActorPartDef, not merged */
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[8]; u8 x2A; u8 pad2B[2]; Flags8 x2D; } Part_Enemy_BreakPart_0_0013F210;
+/* a view of ActorPart, not merged */
 typedef struct { u8 pad[0x15C]; u16 x15C; u8 pad15E[2]; Flags8 x160; u8 pad161[0xF]; } Ent_Enemy_BreakPart_0_0013F210;
+/* a view of ActorBody, not merged */
 typedef struct { u8 pad[0xB0]; s32 **xB0; u8 padB4[0xB8]; u32 x16C; u8 pad170[0x3C]; u8 *x1AC; } Sub;
 typedef struct { u8 pad[6]; u16 h6; } Hdr;
+/* a view of Actor, not merged */
 typedef struct {
     u8 pad[0x78];
     u32 x78;
@@ -29,7 +33,7 @@ typedef struct {
     s16 x6BA;
 } A_Enemy_BreakPart_0_0013F210;
 s32 Enemy_GetMotionId_0_0013ED20(s8 *arg0);
-s32 Enemy_GetTargetHandle_0_0013EDE0(Obj *o);
+s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o);
 s32 Ent_IsNull0_1_0013EE30(u16 *arg0);
 u8 Enemy_IsBusy_0_0013EE40(Actor *o);
 void Enemy_Set5A1b5_1_0013EE90(Actor *o, int v);
@@ -87,13 +91,13 @@ s32 Enemy_GetMotionId_0_0013ED20(s8 *arg0)
 }
 
 /* Enemy_GetTargetHandle_0_0013EDE0 */
-s32 Enemy_GetTargetHandle_0_0013EDE0(Obj *o)
+s32 Enemy_GetTargetHandle_0_0013EDE0(Actor *o)
 {
     s32 r;
-    if (o->f)
-        r = o->h;
-    else if (o->p)
-        r = *o->p->p;
+    if (o->flags5A1.f.b3)
+        r = o->unk712;
+    else if (((P *)o->area))
+        r = *((P *)o->area)->p;
     else
         r = 0;
     return r;

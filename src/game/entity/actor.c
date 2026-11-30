@@ -10,9 +10,12 @@
 #include "game/map_object_records.h"
 typedef union { u128 q; Vec v; } QV;
 typedef union { u64 d; struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } b; } F;
+/* a view of MdlInst, not merged */
 typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x1C]; u8 lo:6; u8 c:2; u8 pad25[0xB]; Vec x30; } Hdr;
 typedef struct { u8 pad[0x2A]; u8 x2A; u8 pad2B; u8 t:3; } Res_Actor_UpdateBones_0_001370A0;
+/* a view of ActorBody, not merged */
 typedef struct { u8 pad[0x180]; u8 x180[0x1C]; s8 *x19C; u8 pad1A0[8]; Hdr *x1A8; } Sub;
+/* a view of Actor, not merged */
 typedef struct { u8 pad[0x9A]; u8 x9A[0x47E]; Sub *x518; } A;
 typedef struct { u8 pad[0x2AD]; u8 lo:3; u8 b3:1; } Q_Actor_UpdateBones_0_001370A0;
 typedef struct { u8 pad[6]; u16 n; } H;
@@ -34,13 +37,13 @@ typedef struct { s32 v[12]; } T30;
 typedef struct { u8 pad[0xE]; u16 xE; } E10;
 typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack_0_00139D30;
 typedef struct { f32 x, y, z, w; } V;
-typedef struct { u8 pad[0x10]; s32 v10; u8 pad14[0x2C]; u8 v40[0x14]; s32 v54; } T;
 typedef struct {
     u8 pad[0x20];
     u8 x20;
     u8 pad21[0x27];
     s32 x48;
 } Hit_Actor_ProcessHitEvents_0_00139F30;
+/* a view of MapObjArea, not merged */
 typedef struct {
     u8 pad[0x8C];
     s16 x8C;
@@ -67,9 +70,11 @@ typedef struct {
 typedef struct { u8 pad[0x2AC]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } Sub4B0;
 typedef struct { Vec s; Vec e; } Seg_Actor_ResolveGround_0_0013A720;
 typedef struct { Vec p; u8 pad[0x14]; s32 hit; u8 pad2[0x18]; } Hit_Actor_ResolveGround_0_0013A720;
+/* a view of ActorBody, not merged */
 typedef struct { u8 pad[0xB4]; u8 xB4; u8 xB5; } Q_Actor_ResolveGround_0_0013A720;
 typedef struct { u128 q[2]; } SegQ;
 typedef struct { u128 q[4]; } HitQ;
+/* a view of ActorCtl, not merged */
 typedef struct {
     u8 pad0[0x10];
     f32 *x10;
@@ -1159,15 +1164,15 @@ void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
     u8 sp70[48];
     V sp60;
     V sp50;
-    T *s0;
+    ActorCtl *s0;
     s8 *v0;
     v0 = M2C_FIELD(arg0, s8 **, 0x518);
-    s0 = (T *)(v0 + 0x180);
+    s0 = (ActorCtl *)(v0 + 0x180);
     if (M2C_FIELD(v0, s32 *, 0x274) != 0 && Enemy_GetAttachMatrix_0_001A5AA0(arg0, s0, sp70) != 0 && Enemy_Get5B2b5_1_0013E780(arg0) != 0) {
-        sceVu0SubVector(&sp60, s0->v40, (void *)(s0->v10 + 0x100));
+        sceVu0SubVector(&sp60, &s0->pos, (void *)(((s32)s0->base) + 0x100));
         sp60.w = 1.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);
-        sceVu0AddVector(s0->v40, (void *)(s0->v10 + 0x100), &sp50);
+        sceVu0AddVector(&s0->pos, (void *)(((s32)s0->base) + 0x100), &sp50);
         Enemy_GetForwardVector_2_001403D0(arg0, &sp60);
         sp60.w = 0.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);
@@ -1178,7 +1183,7 @@ void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
         Actor_OffsetColliders_1_00137730(arg0, spA0);
     }
     if (Enemy_Get5B2b5_1_0013E780(arg0) != 0) {
-        s0->v54 = 0;
+        s0->x50i[1] = 0;
     }
 }
 

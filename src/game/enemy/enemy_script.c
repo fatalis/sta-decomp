@@ -6,8 +6,6 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/script.h"
-typedef struct { char pad[0x198]; f32 *v; } B_Enemy_GetDistSqToPlayer_1_001402A0;
-typedef struct { char pad[0x518]; B_Enemy_GetDistSqToPlayer_1_001402A0 *b; } Obj_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { u8 pad[0x10]; u8 tbl[1][0x100]; } T;
 typedef struct { u8 pad[0x10010]; Vec tbl[1]; } Obj;
 typedef struct { u8 pad[0x10010]; Vec s[1]; } Big;
@@ -19,9 +17,9 @@ typedef struct { Q *p; s32 pad[2]; } QP __attribute__((aligned(16)));
 typedef struct { u8 pad0[0x34]; u16 x34; u16 x36; u8 x38; u8 x39; u8 x3A; u8 x3B; u8 pad3C[4]; } T_EnemyCmd_FindSpawnPoint_0_001444F0;
 typedef struct { u8 pad0[0x24]; s32 x24; u8 pad28[0x18]; } Buf;
 typedef struct { u8 pad[2]; u8 x2; } C_EnemyCmd_Nop_1_00143890;
-typedef struct { char pad[0x154]; Actor *p; } S_EnemyCmd_AddPartValue_0_001451E0;
 typedef struct { f32 a; f32 b; } P_EnemyCmd_PlaySe_1_001453A0;
 typedef struct { char p[0x154]; s32 x154; } S_EnemyCmd_PlaySe_1_001453A0;
+/* a view of ScriptCmd, not merged */
 typedef struct { char p[8]; u16 x8; char p2[6]; u8 x10; } A_EnemyCmd_Nop_1_00143890;
 typedef struct { u8 b[12]; f32 v; } T_EnemyCmd_ShakeCamera_0_001455B0;
 extern ScriptSlot *gEnemyScriptSbss_00201FA8;
@@ -32,7 +30,7 @@ void *Enemy_Ptr6F0_1_0013FFA0(void *arg0);
 void *Enemy_Ptr6E0_1_0013FFB0(void *arg0);
 f32 Enemy_GetAngleToPlayer_1_0013FFC0(s8 *a0);
 f32 Enemy_GetYawToPlayer_1_00140160(Actor *a);
-f32 Enemy_GetDistSqToPlayer_1_001402A0(Obj_Enemy_GetDistSqToPlayer_1_001402A0 *o);
+f32 Enemy_GetDistSqToPlayer_1_001402A0(Actor *o);
 void Enemy_CopyVec690_1_00140300(u8 *obj, f32 *v);
 void Enemy_CopyVec680_1_00140310(u8 *obj, f32 *v);
 void *Enemy_PtrVec670_1_00140320(void *arg0);
@@ -315,11 +313,11 @@ f32 Enemy_GetYawToPlayer_1_00140160(Actor *a) {
 
 /* Enemy_GetDistSqToPlayer_1_001402A0 */
 
-f32 Enemy_GetDistSqToPlayer_1_001402A0(Obj_Enemy_GetDistSqToPlayer_1_001402A0 *o)
+f32 Enemy_GetDistSqToPlayer_1_001402A0(Actor *o)
 {
     f32 v[4];
     Player_CopyPosition_1_00145760(v);
-    sceVu0SubVector(v, v, o->b->v);
+    sceVu0SubVector(v, v, &o->body->ctl.body->pos.x);
     return sqrtf(sceVu0InnerProduct(v, v));
 }
 
@@ -2147,7 +2145,7 @@ void EnemyCmd_AddPartValue_0_001451E0(ScriptCmd *arg0) {
     s32 d;
     u8 b;
     u8 c;
-    p = ((S_EnemyCmd_AddPartValue_0_001451E0 *)gEnemyScriptSbss_00201FA8)->p;
+    p = gEnemyScriptSbss_00201FA8->actor;
     a = arg0->args[1].v.uc;
     d = arg0->args[0].v.uc;
     b = arg0->args[2].v.uc;

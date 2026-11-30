@@ -2,8 +2,11 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/data.h"
+#include "game/mdl.h"
 typedef struct { u8 id; u8 spd; u16 x : 5; u16 y : 5; } Rec;
+/* a view of MdlInst, not merged */
 typedef struct { u8 pad[8]; u32 id; f32 f; u8 pad10[0xC]; f32 x1C; } Mdl;
+/* a view of ActorCtl, not merged */
 typedef struct {
     u8 pad[0xC];
     s32 *pC;
@@ -17,8 +20,6 @@ typedef struct {
 typedef struct { u8 pad[0x140]; s16 id; u8 p142[2]; f32 f144; f32 f148; u8 p14C[4]; f32 f150; } Ent;
 typedef struct { u8 pad0[0x140]; u16 x140; u8 pad142[2]; f32 x144; f32 x148; u8 pad14C[4]; f32 x150; } Ent_0013CBC0;
 typedef struct { u8 pad0[0xC]; f32 xC; f32 x10; f32 x14; } Q_0013CBC0;
-typedef struct { char pad[0x198]; f32 *v; } B;
-typedef struct { char pad[0x518]; B *q; char p[0x660 - 0x51C]; f32 a[4]; f32 b[4]; } Obj_Enemy_ResetVectors_0_0013D1F0;
 typedef struct { u128 a, b; } V2;
 typedef struct { u8 p[0x6E]; u16 n; } O;
 typedef struct { u8 p[0x24]; s32 x24; } Out;
@@ -37,7 +38,7 @@ u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b);
 void Enemy_UpdateMotion_1_0013CBC0(Actor *a, f32 dt);
 void Enemy_Clear5B7b7_1_0013D1C0(Actor *o);
 u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0);
-void Enemy_ResetVectors_0_0013D1F0(Obj_Enemy_ResetVectors_0_0013D1F0 *o);
+void Enemy_ResetVectors_0_0013D1F0(Actor *o);
 s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, V2 *v, u8 m2, u8 m1);
 s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_RaycastMapB_0_0013D320 *res, Ray_Enemy_RaycastMapB_0_0013D320 *ray, s32 a3, u8 f);
 s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Res_Enemy_RaycastMapC_0_0013D430 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl);
@@ -406,16 +407,16 @@ u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0) {
 
 /* Enemy_ResetVectors_0_0013D1F0 */
 
-void Enemy_ResetVectors_0_0013D1F0(Obj_Enemy_ResetVectors_0_0013D1F0 *o)
+void Enemy_ResetVectors_0_0013D1F0(Actor *o)
 {
     f32 a[4];
     f32 b[4];
     f32 c[4];
     f32 d[4];
-    sceVu0CopyVector(a, o->a);
-    sceVu0CopyVector(b, o->b);
-    sceVu0CopyVector(c, o->q->v);
-    sceVu0CopyVector(d, o->q->v + 8);
+    sceVu0CopyVector(a, &o->x660);
+    sceVu0CopyVector(b, &o->x670);
+    sceVu0CopyVector(c, &o->body->ctl.body->pos.x);
+    sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
 }
 
 /* Enemy_RaycastMapA_0_0013D250 */

@@ -2,6 +2,7 @@
 typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef union { u32 w; f32 f; struct { u16 a:7; u16 m:4; u16 b11:1; u16 b12:1; } s; } C;
+/* a view of MdlBone, not merged */
 typedef struct { u8 pad[0x100]; f32 v[4]; u8 pad2[0x30]; } E;
 typedef struct { u8 pad[0xB0]; s32 off; u8 pad2[0xC]; E arr[1]; } Base;
 typedef struct { u8 pad[5]; u8 i5; u8 pad2[8]; u8 e; } Obj;

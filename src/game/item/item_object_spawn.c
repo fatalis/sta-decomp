@@ -146,6 +146,7 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_SpawnFromSource_0_001AF150;
+/* a view of Obj3D, not merged */
 typedef struct O {
     u8 pad[0x84];
     s8 *m84;

@@ -4,21 +4,7 @@
 #include "actor.h"
 #include "game/map_object_records.h"
 typedef struct { MapObjArea *tbl; } Hdr;
-typedef struct { u8 b0:2; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:2; } B5B2;
 typedef struct { u8 pad[0xBD]; u8 xBD; u8 pad2[5]; u8 xC3; } Stat;
-typedef struct { u8 pad[0x158]; Stat *st; } Chr;
-typedef struct { u8 pad[0x120]; u8 x120; } S190;
-typedef struct { u8 pad[0x190]; S190 *p190; u8 pad194[4]; Vec *p198; } S518;
-typedef struct {
-    u16 x0;
-    u8 pad2[0x4A6];
-    Chr **p4A8;
-    u8 pad4AC[0x6C];
-    S518 *p518;
-    u8 pad51C[0x96];
-    B5B2 f5B2;
-    u8 f5B3;
-} Obj_Enemy_CheckReachable_0_0013F8E0;
 s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d);
 u32 Enemy_GetHpPercent_2_0013F620(s8 *a0);
 u16 Enemy_GetMaxHp_2_0013F700(void *arg0);
@@ -27,7 +13,7 @@ u16 Enemy_GetHp_2_0013F750(void *arg0);
 void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1);
 u64 Enemy_Get5B6b5_1_0013F8B0(void *arg0);
 void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v);
-s32 Enemy_CheckReachable_0_0013F8E0(Obj_Enemy_CheckReachable_0_0013F8E0 *a);
+s32 Enemy_CheckReachable_0_0013F8E0(Actor *a);
 u8 Enemy_GetCollider_0_0013FB90(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3);
 u8 Enemy_Get81_1_0013FC00(void *arg0);
 void MapState_GetCounter_0_001AA1E0(s32, s16);
@@ -123,56 +109,56 @@ void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v)
 /* Enemy_CheckReachable_0_0013F8E0 */
 static inline f32 u2f_Enemy_CheckReachable_0_0013F8E0(u32 x) { return x; }
 
-s32 Enemy_CheckReachable_0_0013F8E0(Obj_Enemy_CheckReachable_0_0013F8E0 *a) {
+s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
     f32 r;
     Vec p;
     Vec d;
     Vec e;
 
-    if ((u8)(a->x0 == 0)) {
+    if ((u8)(a->id == 0)) {
         return 0;
     }
-    if ((a->f5B3 & 3) < 3) {
+    if ((a->flags5B3.b & 3) < 3) {
         return 0;
     }
-    if (a->f5B2.b2) {
+    if (a->flags5B2.f.b2) {
         return 0;
     }
-    if (a->f5B2.b6 == 2) {
+    if (a->flags5B2.f.b6 == 2) {
         return 0;
     }
-    if (a->f5B2.b6 == 1) {
+    if (a->flags5B2.f.b6 == 1) {
         return 0;
     }
-    if (a->f5B2.b6 == 0 && !a->f5B2.b5) {
+    if (a->flags5B2.f.b6 == 0 && !a->flags5B2.f.b5) {
         return 0;
     }
-    if (a->p518->p190->x120 & 1) {
+    if (a->body->ctl.base->x120 & 1) {
         return 0;
     }
     if (EnemyScr_Event2021_1_00140E50(a)) {
         return 0;
     }
-    if ((a->f5B3 & 3) == 3) {
+    if ((a->flags5B3.b & 3) == 3) {
         r = 1000.0f;
-        if (a->p4A8 && *a->p4A8) {
-            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0((*a->p4A8)->st->xC3);
+        if (a->area && *a->area) {
+            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0(((Stat *)(*a->area)->x158)->xC3);
         }
         Player_GetPos_1_001C9410(&p);
         {
-            f32 dy = p.y - a->p518->p198->y;
+            f32 dy = p.y - ((Vec *)a->body->ctl.body)->y;
             if (dy < -r || !(dy <= r)) {
                 return 1;
             }
         }
         r = 4000.0f;
-        if (a->p4A8 && *a->p4A8) {
-            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0((*a->p4A8)->st->xBD);
+        if (a->area && *a->area) {
+            r = 100.0f * u2f_Enemy_CheckReachable_0_0013F8E0(((Stat *)(*a->area)->x158)->xBD);
         }
         Player_GetForwardVector_2_001456B0(&d);
         sceVu0ScaleVector(&d, &d, 0.5f * r);
         sceVu0AddVector(&d, &d, &p);
-        sceVu0SubVector(&e, a->p518->p198, &d);
+        sceVu0SubVector(&e, &a->body->ctl.body->pos, &d);
         if (!(sceVu0InnerProduct(&e, &e) <= r * r)) {
             return 1;
         }

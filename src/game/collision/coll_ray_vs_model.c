@@ -5,8 +5,10 @@ typedef struct { Vec v; Vec n; u8 p20[0x10]; } Tri;
 typedef struct { u8 b[0x20]; } Box;
 typedef struct { Vec a; Vec b; u8 p20[0x2C]; f32 d; } Res;
 typedef struct { Vec a; Vec b; void *x20; u16 *x24; Item *x28; Tri *x2C; u8 p30[0xC]; s32 x3C; } Out;
+/* a view of MdlRes, not merged */
 typedef struct { u8 pad[0x10]; s32 *x10; u16 x14, x16, x18; u8 pad1A[2]; u16 x1C; u8 pad1E[0x22]; u8 data[1]; } G;
 typedef struct { G **g; u8 pad4[2]; u16 x6; u8 pad8[0x38]; u8 data[1]; } H;
+/* a view of MdlBone, not merged */
 typedef struct { u8 pad[0x140]; } Ent;
 typedef struct { u8 pad[0x178]; u8 *x178; } F;
 typedef struct { u8 p[4]; Flags8 f; u8 p5[3]; } FE;

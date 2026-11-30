@@ -8,14 +8,6 @@ typedef struct { s8 b0; char p1[0xD]; s8 bE; s8 bF; char rest[0x70]; } E_SndCh_S
 typedef struct { s8 b0; char p1[2]; s8 b3; char p4[0xA]; s8 bE; s8 bF; char p10[0x5E]; s8 b6E; char rest[0x11]; } E_SndCh_ResumePaused_1_0012C260;
 typedef struct { s8 b0; char p1[0xD]; s8 bE; s8 bF; char p10[0x5D]; s8 b6D; char rest[0x12]; } E_SndCh_PauseAll_1_0012C2C0;
 typedef struct { s8 on; u8 p1[0xF]; f32 v[4]; s32 x20; u8 p24[0x10]; s32 x34; u8 p38[0x48]; } Snd;
-typedef struct { u8 pad0[0x94]; u8 b94; } R;
-typedef struct {
-    u8 pad0[0x390];
-    R *x390;
-    u8 pad394[0x3C0 - 0x394];
-    s8 *x3C0;
-    s8 *x3C4;
-} P;
 extern E_SndCh_StopAllUnlooped_1_0012C210 gSoundBankLoadBss_0022CBC0[];
 extern u8 gSoundSbss_00201ED4[4];
 extern s8 D_0022EC17[];
@@ -288,8 +280,8 @@ static inline s32 init(void) {
     return 1;
 }
 static inline s8 *pick(void) {
-    P *p = &gPlayerSbss_002022E4->body->ctl;
-    return (p->x390->b94 & 1) == 0 ? p->x3C0 : p->x3C4;
+    ActorCtl *p = &gPlayerSbss_002022E4->body->ctl;
+    return (p->status->x94 & 1) == 0 ? ((s8 *)p->x3C0) : ((s8 *)p->x3C4);
 }
 
 s32 Snd_UpdateBgm_0_0012C7C0(void) {

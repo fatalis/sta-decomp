@@ -1,7 +1,9 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/script.h"
+/* a view of ScriptSlot, not merged */
 typedef struct { u8 b[0x258]; } R;
+/* a view of ScriptMgr, not merged */
 typedef struct { s32 id; u32 n; s32 a; s32 b; s32 x10; u8 m[0x200]; u8 k[0x80]; R r[1]; } H;
 extern ScriptMgr *gScriptEventSbss_00201FA4;
 extern ScriptSlot *gEnemyScriptSbss_00201FA8;

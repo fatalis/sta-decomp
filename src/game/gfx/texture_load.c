@@ -17,25 +17,6 @@ typedef struct {
     s32 f1C;
 } Res;
 typedef struct {
-    u8 pad0[0x10];
-    Res **f10;
-    u16 f14;
-    u16 f16;
-    u16 f18;
-    u16 f1A;
-    u16 f1C;
-    u16 f1E;
-    u16 f20;
-    u16 f22;
-    u8 pad24[8];
-    s32 f2C;
-    u8 pad30[0xC];
-    union {
-        s32 w;
-        struct { u8 b0:3; u8 b3:1; u8 b4:2; u8 b6:1; u8 b7:1; } f;
-    } f3C;
-} Obj;
-typedef struct {
     s32 f0;
     u8 f4[1];
 } Pool;
@@ -44,9 +25,9 @@ void Pool_ArrayAppend_0_001535B0(void *, MdlRes **);
 void memset(MdlRes *, s32, s32);
 void Mdl_Relocate_1_00170380(Res *, MdlRes *);
 
-Obj **Tex_LoadArchive_0_0016F950(Pool *p, Res **r) {
+MdlRes **Tex_LoadArchive_0_0016F950(Pool *p, Res **r) {
     s32 size;
-    Obj **h;
+    MdlRes **h;
     Hdr *hdr;
 
     hdr = (Hdr *)((s8 *)*r + 0x10);
@@ -58,23 +39,23 @@ Obj **Tex_LoadArchive_0_0016F950(Pool *p, Res **r) {
     }
     Pool_ArrayAppend_0_001535B0(p->f4, h);
     memset(*h, 0, size);
-    (*h)->f10 = r;
-    (*h)->f14 = hdr->f0;
-    (*h)->f16 = hdr->f2;
-    (*h)->f18 = hdr->f6;
-    (*h)->f1C = hdr->fA;
-    (*h)->f1E = hdr->fE;
-    (*h)->f20 = hdr->fB;
-    (*h)->f1A = hdr->f8;
-    (*h)->f22 = 0;
-    (*h)->f2C = 0;
-    (*h)->f3C.w = 0;
-    (*h)->f3C.f.b0 = hdr->fC.type;
-    (*h)->f3C.f.b6 = 0;
+    ((Res **)(*h)->base) = r;
+    (*h)->meshCount = hdr->f0;
+    (*h)->motionCount = hdr->f2;
+    (*h)->x18 = hdr->f6;
+    (*h)->x1C = hdr->fA;
+    (*h)->x1E = hdr->fE;
+    (*h)->x20 = hdr->fB;
+    (*h)->x1A = hdr->f8;
+    (*h)->refCountu = 0;
+    (*h)->x2C = 0;
+    (*h)->flags = 0;
+    (*h)->kind = hdr->fC.type;
+    (*h)->b6 = 0;
     if (hdr->fC.type == 1 && !hdr->fD.a && !hdr->fD.b) {
-        (*h)->f3C.f.b6 = 1;
+        (*h)->b6 = 1;
     }
-    (*h)->f3C.f.b3 = 0;
+    (*h)->b3 = 0;
     Mdl_Relocate_1_00170380(*r, *h);
     return h;
 }
