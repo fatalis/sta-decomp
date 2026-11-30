@@ -8,7 +8,7 @@
 004B63B8 gMcState      # McState, the memory-card driver state (include/game/ee.h)
 002F19B0 gWeatherState # the weather/screen-fx state, pos[2][8][11] (screen_fx*.c, weather_draw.c)
 00270F40 gLoadBuf      # the 0x80000 load buffer (map_se_*.c, map.c, item_object.c, enemy_mgr_update.c)
-0047F0C0 gVramBlocks   # 0x100 VRAM blocks with free lists (vram_init.c, vram_alloc_block.c)
+0047F0C0 gVramBlocks   # 0x100 VRAM blocks with free lists (vram_init.c, texture.c)
 004A43B0 gEnemyDataTbl # 11 loaded enemy data entries of 0x28 (enemy_mgr*.c, enemy_list.c)
 004B68C0 gMcDirBuf     # the sceMcGetDir entry buffer (mc_step_*.c)
 004B6900 gPadState     # PadState, the pad driver's ports (pad_*.c)

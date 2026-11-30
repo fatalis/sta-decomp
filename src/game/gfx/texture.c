@@ -94,13 +94,13 @@ void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1);
 void Tex_UploadQueuedWrap_0_00176A40(s32 arg0, s32 arg1);
 void Tex_Bind_1_00176B10(Obj *o);
 u16 Vram_AllocForTex_0_00176BF0(Owner_Vram_AllocForTex_0_00176BF0 *arg0, u16 arg1);
-void Vram_FreeBlock_0_00177380(s16 i);
+void Vram_FreeBlock_0_00177380(); /* old-style: Vram_AllocBlock_1_00176FB0 passes an int as is */
 s16 Tex_Release_1_00177570(E30 *p);
 void GsPkt_AddRegData_1_001541F0(s32, Bbuf);
 u128* GsPkt_AllocDirect_1_001543A0(s32);
 void GsPkt_PushTag_1_00154310(s32);
 u128* GsPkt_Alloc_3_00154A80(s32);
-s32 Vram_AllocBlock_1_00176FB0(s32);
+s16 Vram_AllocBlock_1_00176FB0(s32);
 void GsPkt_SetReg_3_001543E0(s32 a, u64 b);
 
 /* Tex_Upload_0_00175CD0 */
@@ -561,44 +561,31 @@ found:
 #undef gTextureBss_004830D8
 #undef D_004830DE
 
-/* text_00176FB0 */
-/* The matching attempt is wip/Vram_AllocBlock_1_00176FB0.c. */
-#if 0 /* best-effort C, not built (a file of its own, with its own declarations): does what the asm does, does not match */
-/* NEAR Vram_AllocBlock_1_00176FB0: 184 of 241 words differ positionally (meaningless with len diff) (built 237 vs 241); difflib: 11 opcode-level
- * diffs, 121 instrs differ incl. registers (prev: 159 words, len-1, 15 opcode diffs).
- * Fixed: s16 return type (no sext at return), s32 n (no sext of n at Vram_FreeBlock_0_00177380(n)),
- * s32 param copied to a u32 local a0 after i = x (gives retail s2=i, s1=a0).
- * Still differs: a0 copy is scheduled at entry (retail: bne delay slot), base address C4 kept in a3 and
- * i*16 in a2 in retail; this cascades into register names in every branch; 4 missing
- * instrs: retail recomputes n*16 in branch 2 and &D[i].next in branch 3 (reg pressure), plus pad nops.
- * Tried: perm of all 6 local decls (no effect), Owner **po pointer, inline body wrapper,
- * a0 copy positions/types (s32/u32/u16/void*), fnext compare order. */
-#include "m2c.h"
-typedef struct { u8 pad[0x22]; s16 x22; } Owner;
-typedef struct {
-    s16 prev, next, fnext, fprev;
-    u16 off, size;
-    Owner *owner;
-} Blk;
-extern Blk gVramBlocks_0047F0C0[];
-extern s16 gTextureBss_004830D8[];
-extern s16 D_004830DA[];
-extern s16 gTextureBss_004830DC[];
-extern s16 D_004830DE[];
-void Vram_FreeBlock_0_00177380(s32);
+/* Vram_AllocBlock_1_00176FB0 */
+#define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)
 
+static inline Owner_Vram_Reset_0_001769C0 *Vram_BlockOwner(s16 b) {
+    return gVramBlocks_0047F0C0[b].owner;
+}
+
+static inline void Vram_BlockGrow(s16 dst, s16 src) {
+    gVramBlocks_0047F0C0[dst].size += gVramBlocks_0047F0C0[src].size;
+}
+
+/* Releases block x: takes it off the used list, then merges it with a free
+ * neighbour (prev, next or both) or puts it on the free list; returns the
+ * block that now holds its space. */
 s16 Vram_AllocBlock_1_00176FB0(s32 x) {
     s16 i;
-    u32 a0;
-    Owner *o;
-    s32 n;
-    Owner *on;
-    s32 p;
-    s16 h;
+    u32 self;
+    Owner_Vram_Reset_0_001769C0 *owner;
+    s32 next;
+    Owner_Vram_Reset_0_001769C0 *nextOwner;
+    s16 head;
 
     i = x;
-    a0 = x;
-    o = gVramBlocks_0047F0C0[i].owner;
+    self = x;
+    owner = Vram_BlockOwner(i);
     D_004830DE[0]--;
     if (i == gVramBlocks_0047F0C0[i].fnext) {
         gTextureBss_004830DC[0] = -1;
@@ -607,55 +594,56 @@ s16 Vram_AllocBlock_1_00176FB0(s32 x) {
         gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = gVramBlocks_0047F0C0[i].fnext;
         if (gTextureBss_004830DC[0] == i) gTextureBss_004830DC[0] = gVramBlocks_0047F0C0[i].fnext;
     }
-    n = gVramBlocks_0047F0C0[i].next;
-    on = gVramBlocks_0047F0C0[n].owner;
-    if ((on != NULL || n == 0) && (gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].owner != NULL || i == gVramBlocks_0047F0C0[i].prev)) {
+    next = gVramBlocks_0047F0C0[i].next;
+    nextOwner = Vram_BlockOwner(next);
+    if ((nextOwner != NULL || next == 0) && (Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) != NULL || i == gVramBlocks_0047F0C0[i].prev)) {
         D_004830DA[0]++;
-        h = gTextureBss_004830D8[0];
-        if (h == -1) {
-            gTextureBss_004830D8[0] = a0;
-            gVramBlocks_0047F0C0[i].fnext = a0;
-            gVramBlocks_0047F0C0[i].fprev = a0;
+        head = gTextureBss_004830D8[0];
+        if (head == -1) {
+            gTextureBss_004830D8[0] = self;
+            gVramBlocks_0047F0C0[i].fnext = self;
+            gVramBlocks_0047F0C0[i].fprev = self;
         } else {
-            gVramBlocks_0047F0C0[i].fnext = h;
-            gVramBlocks_0047F0C0[i].fprev = gVramBlocks_0047F0C0[h].fprev;
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fnext].fprev = a0;
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = a0;
-            gTextureBss_004830D8[0] = a0;
+            gVramBlocks_0047F0C0[i].fnext = head;
+            gVramBlocks_0047F0C0[i].fprev = gVramBlocks_0047F0C0[head].fprev;
+            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fnext].fprev = self;
+            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = self;
+            gTextureBss_004830D8[0] = self;
         }
         gVramBlocks_0047F0C0[i].owner = NULL;
-        i = a0;
-    } else if (on == NULL && n != 0 && gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].owner == NULL && i != gVramBlocks_0047F0C0[i].prev) {
-        p = gVramBlocks_0047F0C0[i].prev;
-        gVramBlocks_0047F0C0[p].off -= gVramBlocks_0047F0C0[i].size;
+        i = self;
+    } else if (nextOwner == NULL && next != 0 && Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) == NULL && i != gVramBlocks_0047F0C0[i].prev) {
+        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[i].size;
         gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[i].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[n].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[n].size;
+        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[next].size;
+        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[next].size;
         i = gVramBlocks_0047F0C0[i].prev;
-        Vram_FreeBlock_0_00177380(n);
-        Vram_FreeBlock_0_00177380(a0);
-    } else if (on == NULL && n != 0) {
-        gVramBlocks_0047F0C0[n].size += gVramBlocks_0047F0C0[i].size;
-        i = gVramBlocks_0047F0C0[i].next;
-        Vram_FreeBlock_0_00177380(a0);
-    } else if (gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].owner == NULL && i != gVramBlocks_0047F0C0[i].prev) {
-        p = gVramBlocks_0047F0C0[i].prev;
-        gVramBlocks_0047F0C0[p].off -= gVramBlocks_0047F0C0[i].size;
+        Vram_FreeBlock_0_00177380(next);
+        Vram_FreeBlock_0_00177380(self);
+    } else if (nextOwner == NULL && next != 0) {
+        Vram_BlockGrow(next, i);
+        /* the successor is read through a byte offset: retail recomputes this
+         * address here instead of reusing the one `next` was read from */
+        i = *(s16 *)((char *)&gVramBlocks_0047F0C0->next + i * 16);
+        Vram_FreeBlock_0_00177380(self);
+    } else if (Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) == NULL && i != gVramBlocks_0047F0C0[i].prev) {
+        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[i].size;
         gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[i].size;
         i = gVramBlocks_0047F0C0[i].prev;
-        Vram_FreeBlock_0_00177380(a0);
+        Vram_FreeBlock_0_00177380(self);
     }
-    o->x22 = -1;
+    owner->x22 = -1;
     return i;
 }
-#endif
-INCLUDE_ASM(Vram_AllocBlock_1_00176FB0);
+#undef gTextureBss_004830DC
 
 /* Vram_FreeBlock_0_00177380 */
 /* Vram_FreeBlock_0_00177380 */
-
-void Vram_FreeBlock_0_00177380(s16 i) {
-
+/* An old-style definition: its callers pass an int with no sign extension
+ * (no prototype), and the s16 is made here. */
+void Vram_FreeBlock_0_00177380(i)
+    s16 i;
+{
     if (gVramBlocks_0047F0C0[i].owner == NULL) {
         D_004830DA[0]--;
         if (i == gVramBlocks_0047F0C0[i].fnext) {
