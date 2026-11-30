@@ -300,3 +300,6 @@ Game functions are matched smallest first.
   every case on p) matches with `-fno-gcse -fno-rerun-cse-after-loop` for this one object; with
   the module's usual options gcse and the second cse pass fold the copy (11 of 82 words, 550
   source forms). Whether per-unit ee-gcc options are accepted is open.
+
+- Credits_BindCallbacks_1_001E4080 matches all 19 words with the color-key field
+  typed as an entry-relative pointer and strict aliasing enabled for this unit.

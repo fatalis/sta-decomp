@@ -38,3 +38,7 @@ src/game/ui/databook_char_update_wrap.c -O4,p prime=src/game/math/quat_slerp.c
 # (sjis_to_wide, sjis_length, sjis_is_lead) compile the same either way; the
 # units before them (gs_upload_tim, ...) need both passes.
 src/game/ee/sjis_decode_char.c -fno-gcse -fno-rerun-cse-after-loop
+
+# This binder needs type-based alias analysis for the color-key pointer load
+# to fall between the text and draw stores.
+src/game/ee/credits_bind_callbacks.c -fstrict-aliasing

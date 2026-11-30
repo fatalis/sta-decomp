@@ -674,7 +674,7 @@ segments:
       - [0x0E3EC0, c, game/ee/credits_run]
       - [0x0E3FD8, c, game/ee/credits_alloc_node]
       - [0x0E4030, c, game/ee/credits_alloc]
-      - [0x0E4080, asm, text_001E4080]
+      - [0x0E4080, c, game/ee/credits_bind_callbacks]
       - [0x0E40D0, c, game/ee/credits_parse_header]
       - [0x0E41A8, c, game/ee/credits_cb_draw_image]
       - [0x0E4318, c, game/ee/credits_cb_draw_sprites]

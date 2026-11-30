@@ -667,7 +667,6 @@ src/game/ee/credits_run.c
 src/game/ee/credits_alloc_node.c
 src/game/ee/credits_alloc.c
 src/game/ee/credits_bind_callbacks.c
-asm/text_001E4080.s
 src/game/ee/credits_parse_header.c
 src/game/ee/credits_cb_draw_image.c
 src/game/ee/credits_cb_draw_sprites.c
