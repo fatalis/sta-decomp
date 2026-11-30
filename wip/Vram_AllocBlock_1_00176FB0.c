@@ -19,7 +19,12 @@
  *    and takes s2. A parameter home is always coloured last (highest s-reg); retail's s1 for the raw value
  *    means it is a later-created variable, not the parameter itself.
  *  - Statement position of `b = x` does not matter (it is forward-substituted); 1,300 role/type/order
- *    combinations of (index var, raw copy, return var) were built, none has `daddu s1,a0` in the slot. */
+ *    combinations of (index var, raw copy, return var) were built, none has `daddu s1,a0` in the slot.
+ * Round 6 (2026-11-30): compiled inside texture.c in place of its INCLUDE_ASM: the same code
+ * (unit context changes nothing). Its only callee, Vram_FreeBlock, comes after it in retail, so
+ * a static callee earlier in the file is not possible (moving it there anyway: worse). MWCC
+ * pragmas (all opt_*, peephole, schedule, ...) and options: nothing better; opt_common_subs off
+ * duplicates far too much (441 words); -O3,p / #pragma optimization_level 3: 247 words. */
 #include "m2c.h"
 typedef struct { u8 pad[0x22]; s16 x22; } Owner;
 typedef struct {
