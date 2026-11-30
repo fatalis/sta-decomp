@@ -349,19 +349,3 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
         gModelLayerSbss_00201FF0 = tag2.w[1] + 0x10;
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF0 */
-s32 gModelLayerSbss_00201FF0;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF8 */
-s32 gModelLayerSbss_00201FF8;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FFC */
-s32 gModelLayerSbss_00201FFC;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202000 */
-s32 gModelLayerSbss_00202000;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202004 */
-s32 gModelLayerSbss_00202004;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF4 */
-s32 gModelLayerSbss_00201FF4;
-#endif

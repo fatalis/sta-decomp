@@ -504,18 +504,6 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
     ((F_Arc_FindByHash_2_0015ABD0 *)gFileSbss_00201F80)->size = D_002F20C4[0];
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gFileSbss_00201F80 */
-s8 *gFileSbss_00201F80;
-/* data twins (src/game/data/sbss.c): gFileSbss_00201F88 */
-s32 gFileSbss_00201F88;
-/* data twins (src/game/data/sbss.c): gFileSbss_00201F8C */
-s32 gFileSbss_00201F8C;
-/* data twins (src/game/data/sdata.c): gFileSdata_00201C7C */
-s32 gFileSdata_00201C7C = 3;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

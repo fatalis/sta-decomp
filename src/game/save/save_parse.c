@@ -179,19 +179,6 @@ s32 Save_GetData_1_001A9400(void) {
     return (*(s32 *)&gPlayerData_00201DC0);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 D_004A4980[];
-extern u8 D_004A4880[];
-/* data twins (src/game/data/sdata.c): gPlayerData_00201DC0, gSaveParseSdata_00201E00 */
-PlayerData *gPlayerData_00201DC0 = (PlayerData *)D_004A4980;
-Big_Save_ParseOptions_1_001A8B90 *gSaveParseSdata_00201E00 = (Big_Save_ParseOptions_1_001A8B90 *)D_004A4880;
-/* data group (src/game/data/save_parse_rodata.c): gSaveParseRodata_001FD9A0__grp: gSaveParseRodata_001FD9A0@0x0, gSaveParseRodata_001FD9A1@0x1, gSaveParseRodata_001FD9A2@0x2, gSaveParseRodata_001FD9A3@0x3, gSaveParseRodata_001FD9A8@0x8, gSaveParseRodata_001FD9A9@0x9, gSaveParseRodata_001FD9AA@0xa, gSaveParseRodata_001FD9AB@0xb, gSaveParseRodata_001FD9B0@0x10, gSaveParseRodata_001FD9B1@0x11, gSaveParseRodata_001FD9B2@0x12 */
-unsigned char gSaveParseRodata_001FD9A0__grp[0x13] = { 0x50, 0x43, 0x53, 0x61, 0, 0, 0, 0, 0x4d, 0x41, 0x50, 0x61, 0, 0, 0, 0, 0x45, 0x4e, 0x45 };
-/* data group (src/game/data/save_parse_rodata.c): gSaveParseRodata_001FD9B8__grp: gSaveParseRodata_001FD9B8@0x0, gSaveParseRodata_001FD9B9@0x1, gSaveParseRodata_001FD9BA@0x2, gSaveParseRodata_001FD9BB@0x3, gSaveParseRodata_001FD9C0@0x8, gSaveParseRodata_001FD9C1@0x9, gSaveParseRodata_001FD9C2@0xa, gSaveParseRodata_001FD9C3@0xb */
-int gSaveParseRodata_001FD9B8__grp[0x6] __attribute__((aligned(8))) = { 0x614d5449, 0, 0x61484353, 0, 0, 0 };
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 const s8 gSaveParseRodata_001FD988[8] = "END_";

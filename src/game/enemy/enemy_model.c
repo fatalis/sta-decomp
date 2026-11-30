@@ -176,9 +176,3 @@ void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0) {
         }
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gEnemyModelSbss_00202284 */
-u8 *gEnemyModelSbss_00202284;
-#endif

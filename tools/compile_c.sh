@@ -18,9 +18,6 @@
 #   everything else (the game) Metrowerks CodeWarrior mwccps2 3.0 beta -O4,p,
 #                              run under wibo
 #
-# CDEFS (tools/gen_ninja.py: -DNONMATCHING unless --matching) goes to every
-# C compile.
-#
 # tools/probe_compiler.py settles the game's compilers: its probes match
 # under mwccps2 3.0b38, 3.0b50 and 3.0b52 at -O4,p only (b50 and b52 emit
 # identical code on everything tried), and the gcc modules under ee-gcc 2.96
@@ -133,12 +130,12 @@ case "${SRC}" in
                 NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
             done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${CDEFS:-} ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
             rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${OUT}" "${SRC}"
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"
@@ -159,7 +156,7 @@ S="${OUT%.o}.s"
 # source's directory with its bare name.
 SRC_DIR="$(cd "$(dirname "${SRC}")" && pwd)"
 ( cd "${SRC_DIR}" && "${ROOT}/tools/period_env.sh" ${GCC} \
-    -S -O2 -mips3 -EL -nostdinc ${FLAGS} ${CDEFS:-} ${INCS} -o "${ROOT}/${S}" "$(basename "${SRC}")" )
+    -S -O2 -mips3 -EL -nostdinc ${FLAGS} ${INCS} -o "${ROOT}/${S}" "$(basename "${SRC}")" )
 # The newlib libraries were assembled by an older gas, which never put a
 # macro (`move`, `ld`, `sd`, ...) in a delay slot; tools/oldmove.py stops ours
 # from doing so.

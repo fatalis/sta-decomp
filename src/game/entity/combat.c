@@ -1132,11 +1132,3 @@ s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
     if (out != NULL) *out = dmg;
     return 1;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gCombatSdata_00201C48 */
-u8 gCombatSdata_00201C48 = 1;
-/* data twins (src/game/data/sdata.c): gCombatSdata_00201C40 */
-Ids gCombatSdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
-#endif

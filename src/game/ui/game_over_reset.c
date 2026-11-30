@@ -146,14 +146,5 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gGameOverResetSbss_00202210, gGameOverResetSbss_00202214, gGameOverResetSbss_00202218, gGameOverResetSbss_0020221C */
-s32 gGameOverResetSbss_00202210;
-s32 gGameOverResetSbss_00202214;
-s32 gGameOverResetSbss_00202218;
-s32 gGameOverResetSbss_0020221C;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on

@@ -54,12 +54,6 @@ void Task_Register_0_0014DB10(s32 arg0) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gTaskRunSbss_00201F20 */
-s32 gTaskRunSbss_00201F20;
-#endif
-
 /* .bss */
 u8 gTaskRunBss_002F0F50[0x10] __attribute__((section(".bss")));
 s32 gTaskRunBss_002F0F40[0x4] __attribute__((section(".bss")));

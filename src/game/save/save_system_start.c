@@ -152,12 +152,3 @@ s32 SaveSys_StartFormat_0_001E6410(void) {
     gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].d.x18 = 3; gSaveSystemStepBss_004BC380[gSaveSystemStepSbss_002023E4].d.x1C = 2;
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSaveSystemStartSbss_002023B8, gSaveSystemStartSbss_002023CC, gSaveSystemStartSbss_002023D0, gSaveSystemStartSbss_002023DC */
-s32 gSaveSystemStartSbss_002023B8;
-s32 gSaveSystemStartSbss_002023CC;
-s32 gSaveSystemStartSbss_002023D0;
-s32 gSaveSystemStartSbss_002023DC;
-#endif

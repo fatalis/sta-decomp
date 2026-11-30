@@ -232,21 +232,5 @@ u16 Sfx_GetFreeSlots_1_0016B230(void)
     return Pool_GetBlockUsable_1_00128830(gSfxSystemBss_0042D850) / 1728;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gSfxSystemSdata_00201CA0 */
-u16 gSfxSystemSdata_00201CA0= -1;
-/* data twins (src/game/data/sbss.c): gSfxSystemSbss_00201FAC, gSfxSystemSbss_00201FC0, gSfxSystemSbss_00201FD4, gSfxSystemSbss_00201FD8, gSfxSystemSbss_00201FE8 */
-u32 gSfxSystemSbss_00201FAC;
-void *gSfxSystemSbss_00201FC0;
-N *gSfxSystemSbss_00201FD4;
-s16 gSfxSystemSbss_00201FD8;
-s32 gSfxSystemSbss_00201FE8;
-/* data group (src/game/data/vibration_bss_0033F540.c): gSfxSystemBss_003406E0__grp: gSfxSystemBss_003406E0@0x0, gSfxSystemBss_003407E0@0x100 */
-unsigned char gSfxSystemBss_003406E0__grp[0xec230];
-/* data twins (src/game/data/sdata.c): gSfxSystemSdata_00201CB0 */
-s32 gSfxSystemSdata_00201CB0 = 0x61495450;
-#endif
-
 /* .bss */
 s8 gSfxSystemBss_0042D850[0x30] __attribute__((section(".bss")));

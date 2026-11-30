@@ -258,16 +258,6 @@ void DbChar_Update_0_00196940(Ev *arg0) {
     Ui_LoadCharImage_3_00183B90(gDatabookCharUpdateWrapBss_004A11A0[gDatabookCharUpdateWrapBss_004A13E0[0]]);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gDatabookCharUpdateWrapSbss_00202184, gDatabookCharUpdateWrapSbss_0020218C */
-u32 gDatabookCharUpdateWrapSbss_00202184;
-s32 gDatabookCharUpdateWrapSbss_0020218C;
-extern u8 gDatabookCharUpdateWrapData_001F2E80[];
-/* data twins (src/game/data/sbss.c): gDbCharProcDrawInfoSbss_00202188 */
-s32 gDbCharProcDrawInfoSbss_00202188;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

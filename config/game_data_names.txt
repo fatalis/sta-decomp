@@ -1101,7 +1101,6 @@
 0048D000 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
 0048D040 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
 0048D060 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
-0048D090 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
 0048D0A0 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
 0048D0D0 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
 0048D0E0 gUiGaugeBss   # owner src/game/ui/ui_gauge.c
@@ -1198,7 +1197,6 @@
 004B4B84 gItemObjectBss   # owner src/game/item/item_object.c
 004B4B88 gItemObjectBss   # owner src/game/item/item_object.c
 004B4B90 gMapBss   # owner src/game/map/map.c
-004B4B94 gMapBss   # owner src/game/map/map.c
 004B4BB0 gMapBss   # owner src/game/map/map.c
 004B4BC0 gMapBss   # owner src/game/map/map.c
 004B4BD0 gGfxBuildViewMatricesBss   # owner src/game/gfx/gs_packet.c
@@ -1284,11 +1282,8 @@
 004BD318 gMovieBss   # owner src/game/core/movie.c
 004BD31C gMovieParamsBss   # owner src/game/core/movie_params.c
 004BD320 gMovieParamsBss   # owner src/game/core/movie_params.c
-004BDF34 gMovieBss   # owner src/game/core/movie.c
-004BDF38 gMovieBss   # owner src/game/core/movie.c
 004BDF40 gMovieBss   # owner src/game/core/movie.c
 004BDFD0 gMovieBss   # owner src/game/core/movie.c
-004BDFE8 gMovieBss   # owner src/game/core/movie.c
 004BDFF0 gMovieBss   # owner src/game/core/movie.c
 004BE000 gMovieBss   # owner src/game/core/movie.c
 004BE010 gMovieBss   # owner src/game/core/movie.c
@@ -1322,9 +1317,5 @@
 004A32A4 gItemMenuDrawBss   # owner src/game/ui/item_menu_draw.c
 004A32A8 gItemMenuDrawBss   # owner src/game/ui/item_menu_draw.c
 004A32AC gItemMenuDrawBss   # owner src/game/ui/item_menu_draw.c
-004BDFD8 gMovieBss   # owner src/game/core/movie.c
-004BDFDC gMovieBss   # owner src/game/core/movie.c
 004BDFE0 gMovieBss   # owner src/game/core/movie.c
-004BDFE4 gMovieBss   # owner src/game/core/movie.c
 004BE090 gMovieBss   # owner src/game/core/movie.c
-004BE0A8 gMovieBss   # owner src/game/core/movie.c

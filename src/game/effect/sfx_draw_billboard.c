@@ -156,11 +156,3 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
     }
     Gfx_ResetBlendState_0_00145790();
 }
-
-
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSfxDrawBillboardSbss_00201F40 */
-s32 gSfxDrawBillboardSbss_00201F40;
-#endif

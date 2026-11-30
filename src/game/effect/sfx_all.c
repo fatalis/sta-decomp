@@ -548,28 +548,6 @@ s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n) {
     return cnt;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gSfxAllSdata_00201C9C, gSfxAllSdata_00201CA4, gSfxAllSdata_00201CA8, gSfxAllSdata_00201CB8 */
-u16 gSfxAllSdata_00201C9C = 0xffff;
-u16 gSfxAllSdata_00201CA4 = 0xffff;
-s32 gSfxAllSdata_00201CA8 = 0x49535453;
-s32 gSfxAllSdata_00201CB8 = 0x4d584653;
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201F2C, gSfxAllSbss_00201FD0 */
-s32 gSfxAllSbss_00201F2C;
-E_Sfx_UpdateInstance_0_00168D70 *gSfxAllSbss_00201FD0;
-/* data twins (src/game/data/vibration_bss_0033F540.c): gSfxAllBss_0033F6D0 */
-s32 gSfxAllBss_0033F6D0[0x400];
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE0 */
-u8 gSfxAllSbss_00201FE0;
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE4 */
-s32 gSfxAllSbss_00201FE4;
-/* data twins (src/game/data/sdata.c): gSfxAllSdata_00201C98 */
-s32 gSfxAllSdata_00201C98 = 1;
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FB0 */
-s32 gSfxAllSbss_00201FB0;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

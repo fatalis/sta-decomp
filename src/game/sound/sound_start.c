@@ -275,9 +275,3 @@ s32 Snd_LoadSystemBank_1_0012DEE0(s32 a) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSoundStartSbss_00201EBC */
-u8 **gSoundStartSbss_00201EBC;
-#endif

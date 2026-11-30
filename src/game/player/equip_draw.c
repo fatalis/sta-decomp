@@ -502,44 +502,6 @@ void EquipProc_Pos_0_0019A6A0(s32 i, A *a, B *b) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gEquipDrawBss_00495B60[];
-extern u8 gEquipDrawBss_00496B60[];
-/* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D48, gEquipDrawSdata_00201D4C */
-s32 gEquipDrawSdata_00201D48 = 6;
-s32 *gEquipDrawSdata_00201D4C = (s32 *)gEquipDrawBss_00495B60;
-/* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021B0 */
-s32 gEquipDrawSbss_002021B0;
-/* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28C0 */
-s32 gEquipDrawBss_004A28C0[0x4];
-extern u8 gEquipDrawData_001F3000[];
-/* data group (src/game/data/ui_gauge_bss_0048DB60.c): D_00495B60__grp: gEquipDrawBss_00495B60@0x0 */
-u8 D_00495B60__grp[0x1000];
-/* data group (src/game/data/ui_gauge_bss_0048DB60.c): D_00496B60__grp: gEquipDrawBss_00496B60@0x0 */
-u8 D_00496B60__grp[0x1000];
-/* data group (src/game/data/item_menu_draw_bss.c): D_004A1A50__grp: gEquipDrawBss_004A1A50@0x0 */
-unsigned char D_004A1A50__grp[0xe70];
-/* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D5C */
-f32 gEquipDrawSdata_00201D5C = -2.99f;
-/* data twins (src/game/data/item_menu_draw_bss.c): gEquipDrawBss_004A28D0 */
-FW gEquipDrawBss_004A28D0[0x10 / sizeof(FW)];
-/* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D54 */
-f32 gEquipDrawSdata_00201D54 = -2.99f;
-/* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D58 */
-f32 gEquipDrawSdata_00201D58 = -2.99f;
-/* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021B4 */
-s32 gEquipDrawSbss_002021B4;
-/* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021B8 */
-f32 gEquipDrawSbss_002021B8;
-/* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021BC */
-f32 gEquipDrawSbss_002021BC;
-/* data twins (src/game/data/sbss.c): gEquipDrawSbss_002021AC */
-s32 gEquipDrawSbss_002021AC;
-/* data twins (src/game/data/sdata.c): gEquipDrawSdata_00201D50 */
-f32 *gEquipDrawSdata_00201D50 = (f32 *)gEquipDrawBss_00496B60;
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 u8 gEquipDrawData_001F3000[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

@@ -735,44 +735,6 @@ void Hud_UpdateWeaponSlots_0_0019C560(void) {
     } while (i < 7);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002020D4, gHudDrawSbss_002021C4, gHudDrawSbss_002021C8 */
-f32 gHudDrawSbss_002020D4;
-s32 gHudDrawSbss_002021C4;
-s32 gHudDrawSbss_002021C8;
-/* data group (src/game/data/item_menu_draw_bss.c): D_004A28E0__grp: gHudDrawBss_004A28E0@0x0 */
-u8 D_004A28E0__grp[0x3f0];
-/* data group (src/game/data/item_menu_draw_bss.c): D_004A2CE0__grp: gHudDrawBss_004A2CE0@0x0 */
-u8 D_004A2CE0__grp[0x3f0];
-/* data group (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD3F8__grp: gHudDrawRodata_001FD3F8@0x0, gHudDrawRodata_001FD402@0xa, gHudDrawRodata_001FD404@0xc, gHudDrawRodata_001FD408@0x10, gHudDrawRodata_001FD410@0x18 */
-char gHudDrawRodata_001FD3F8__grp[0x20] __attribute__((aligned(8))) = "\002\000\003\000\006\000\005\000\004\000\001\000\000\000\000\000HP\000\000\000\000\000\000%4d/\000\000\000\000"; /*           HP      %4d/     */
-/* data group (src/game/data/item_menu_draw_bss.c): D_004A2CD0__grp: gHudDrawBss_004A2CD0@0x0 */
-unsigned char D_004A2CD0__grp[0x10];
-/* data group (src/game/data/item_menu_draw_bss.c): D_004A30D0__grp: gHudDrawBss_004A30D0@0x0 */
-unsigned char D_004A30D0__grp[0x10];
-/* data group (src/game/data/databook_item_reset_rodata_001FD358.c): pad_001FD42D__grp: pad_001FD42D@0x0 */
-unsigned char pad_001FD42D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021C0 */
-s32 gHudDrawSbss_002021C0;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021CC */
-s32 gHudDrawSbss_002021CC;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D8 */
-s32 gHudDrawSbss_002021D8;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021DC */
-s32 gHudDrawSbss_002021DC;
-/* data twins (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD418 */
-s8 gHudDrawRodata_001FD418[0x8] = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD420 */
-s8 gHudDrawRodata_001FD420[0xd] = "MP\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D60 */
-s32 gHudDrawSdata_00201D60 = -1;
-/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D64 */
-s32 gHudDrawSdata_00201D64 = -1;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D0 */
-f32 gHudDrawSbss_002021D0;
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060 __attribute__((section(".data"))) = { 0.0f, 10.0f, 0.0f, 0.0f };

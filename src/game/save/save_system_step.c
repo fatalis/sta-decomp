@@ -663,26 +663,6 @@ void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     if (pb != NULL) *pb = b;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023C4, gSaveSystemStepSbss_002023C8, gSaveSystemStepSbss_002023D4, gSaveSystemStepSbss_002023D8, gSaveSystemStepSbss_002023E0, gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E8 */
-s32 gSaveSystemStepSbss_002023C4;
-s32 gSaveSystemStepSbss_002023C8;
-s32 gSaveSystemStepSbss_002023D4;
-s32 gSaveSystemStepSbss_002023D8;
-s32 gSaveSystemStepSbss_002023E0;
-s32 gSaveSystemStepSbss_002023E4;
-s32 gSaveSystemStepSbss_002023E8;
-/* data group (src/game/data/save_system_step_rodata2.c): pad_0020184D__grp: pad_0020184D@0x0 */
-unsigned char pad_0020184D__grp[0x3] __attribute__((aligned(1))) = { 0x0, 0x0, 0x0 };
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023B4 */
-s32 gSaveSystemStepSbss_002023B4;
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023C0 */
-s32 gSaveSystemStepSbss_002023C0;
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023BC */
-s32 gSaveSystemStepSbss_002023BC;
-#endif
-
 /* .bss */
 U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380 __attribute__((section(".bss")));
 u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss")));

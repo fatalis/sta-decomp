@@ -2,11 +2,10 @@
 
 Best attempts at functions that don't match yet. Each compiles; what still differs is noted below.
 Check one with `tools/match.py diff wip/func_X.c`.
-Most of these also build in the NONMATCHING build (the default, see the top README):
-a copy of each one that was checked to do what the retail code does is in `src/game/`
-under `#ifdef NONMATCHING`. (These notes come from KiskarFisk's
-shadow-tower-abyss; `tools/order_search.py` there can help with
-register and scheduling differences.
+The same C, or a version that was checked to do what the retail code does, is in
+`src/game/` under `#if 0` beside the function's `INCLUDE_ASM`. (These notes come from
+KiskarFisk's shadow-tower-abyss; `tools/order_search.py` there can help with
+register and scheduling differences.)
 
 | Function | What still differs |
 |---|---|

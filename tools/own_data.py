@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Move runs of data objects into their owners, for both builds.
+"""Move runs of data objects into their owners.
 
     tools/own_data.py                    plan: which runs can move
     tools/own_data.py --apply [OWNER.c ...]
 
-A run is the consecutive objects of one section with one owner
-(build/data_owners.json, tools/data_owners.py after a NONMATCHING build). It
-can move when, with the owner's own section (if it has one), it is one stretch
+An object of a data-only unit (src/game/data/) belongs to the C unit that uses
+it (of several, the one named like the data unit, else the one that names it
+most), read off the build's objects: run ./build.sh first. A run is the
+consecutive objects of one section with one owner. It can move when, with the owner's own section (if it has one), it is one stretch
 and one link order still serves every section. Unlike move_data.py the owner
 may have the section already, and objects of 8 bytes or less move too: each
 definition stands at the end of the owner, after the code, so CodeWarrior
@@ -15,32 +16,32 @@ before the code decides), and `__attribute__((section))` keeps a small or
 non-const object in the section retail has it in.
 
 A run is taken only when the owner's code compiles to the same bytes and
-relocations as before in the matching build, every object lands at its retail
-address with its data unit's bytes, and the NONMATCHING build compiles. The
-owner's NONMATCHING twins and groups of the objects go; the data units lose
-the definitions (a unit cut in two gets a second file), and config/sta.jp.yaml
-and config/link_order.jp.txt follow. Then: rm -rf asm, ./build.sh --matching,
-./build.sh, ninja shift.
+relocations as before and every object lands at its retail address with its
+data unit's bytes. The data units lose the definitions (a unit cut in two gets
+a second file), and config/sta.jp.yaml and config/link_order.jp.txt follow.
+Then: rm -rf asm, ./build.sh, ninja shift.
 """
 import collections
-import json
 import re
-import struct
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_data_twins as ct  # noqa: E402
-import split_data as sd  # noqa: E402
+import data_types as dt  # noqa: E402
+import gen_ninja  # noqa: E402
+import move_data  # noqa: E402
+import objfile as of  # noqa: E402
+from names import is_func  # noqa: E402
+from objfile import compile_err, norm_code  # noqa: E402
 
 YAML = ROOT / "config/sta.jp.yaml"
 LINK = ROOT / "config/link_order.jp.txt"
 SECS = ("data", "rodata", "bss")
 ROW = re.compile(r"^      - \[0x([0-9A-F]+), (\S+), (\S+)\]$")
 BROW = re.compile(r"^      - \{ start: 0x([0-9A-F]+), type: (\S+), vram: 0x([0-9A-F]+), name: (\S+) \}$")
-TWIN = re.compile(r"^/\* data twins \(([^)]*)\): ([\w, ]+) \*/$")
 DEFN = re.compile(r"^(?![\s}{]|extern\b|typedef\b|#|/|void \w+\()[^=;(]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)*(?:__attribute__\(\(.*?\)\)\)?\s*)*(?:=|;)")
 ATTR = re.compile(r"\s*__attribute__\(\(aligned\((\d+)\)\)\)")
 
@@ -103,74 +104,6 @@ def orders(seqs, link):
 
 # ---- the owner's text -------------------------------------------------------
 
-def strip_twins(text, names):
-    """(text without the NONMATCHING twins and groups of names, {name: twin
-    statement}) or (None, why). A static twin's extern leaves #ifndef."""
-    lines = text.split("\n")
-    out, stmts, hoist = [], {}, []
-    i = 0
-    while i < len(lines):
-        l = lines[i]
-        g = sd.GROUP_MARK.match(l)
-        if g:
-            mem = [x.strip().split("@")[0] for x in g.group(3).split(",")]
-            hit = [x for x in mem if x in names]
-            if hit:
-                if len(hit) != len(mem):
-                    return None, "a group reaches outside the run"
-                for x in mem:
-                    stmts.setdefault(x, None)
-                if len(mem) == 1:
-                    stmts[mem[0]] = lines[i + 1].replace(g.group(2), mem[0], 1)
-                i += 2
-                continue
-        t = TWIN.match(l)
-        if t:
-            keep = [x.strip() for x in t.group(2).split(",")]
-            mine = [x for x in keep if x in names]
-            if mine:
-                rest = [x for x in keep if x not in names]
-                j = i + 1
-                body = []
-                want = set(keep)
-                while j < len(lines) and want and not lines[j].startswith(("/* data ", "#")):
-                    body.append(lines[j])
-                    want.discard(def_name(re.sub(r"^static ", "", lines[j])))
-                    j += 1
-                if rest:
-                    out.append(f"/* data twins ({t.group(1)}): {', '.join(rest)} */")
-                for b in body:
-                    n = def_name(re.sub(r"^static ", "", b))
-                    if n in mine:
-                        stmts[n] = re.sub(r"^static ", "", b)
-                    elif b.startswith("extern") or rest:
-                        out.append(b)
-                i = j
-                continue
-        out.append(l)
-        i += 1
-    text = "\n".join(out)
-    # externs of the moved names leave their #ifndef NONMATCHING part
-    def ifn(m):
-        ext = m.group(1).split("\n")
-        mine = [e for e in ext if any(re.search(rf"\b{n}\b", e) for n in names)]
-        if not mine:
-            return m.group(0)
-        left = [e for e in ext if e not in mine and e]
-        body = m.group(2) or ""
-        res = "".join(e + "\n" for e in mine)
-        if not left and not body.replace("#else\n", "").strip():
-            return res
-        return res + "#ifndef NONMATCHING\n" + "".join(e + "\n" for e in left) + body + "#endif\n"
-    text = re.sub(r"^#ifndef NONMATCHING\n((?:extern[^\n]*\n)+)(#else\n(?:(?!#endif)[^\n]*\n)*)?#endif\n",
-                  ifn, text, flags=re.M)
-    # what is left of emptied blocks
-    for _ in range(3):
-        text = re.sub(r"^#ifdef NONMATCHING\n(?:#pragma explicit_zero_data on\n|extern[^\n]*\n|\n)*#endif\n", "", text, flags=re.M)
-        text = re.sub(r"^#ifndef NONMATCHING\n#else\n#endif\n", "", text, flags=re.M)
-    return text, stmts
-
-
 def unit_defs(unit):
     """name -> definition line, and the unit's declarations."""
     d, decl = {}, []
@@ -191,21 +124,6 @@ def with_attr(stmt, sec, align):
     return s.replace(" = ", a + " = ", 1)
 
 
-def compile_err(text, own, out, nm):
-    """None if it compiles, else the compiler's output."""
-    import os
-    import subprocess
-    probe = (ROOT / own).with_name(f".split_probe_{Path(own).name}")
-    probe.write_text(text)
-    try:
-        r = subprocess.run([str(ROOT / "tools/compile_c.sh"), str(probe.relative_to(ROOT)), str(out.relative_to(ROOT))],
-                           cwd=ROOT, capture_output=True, text=True,
-                           env={**os.environ, "CDEFS": "-DNONMATCHING" if nm else ""})
-        return None if r.returncode == 0 else r.stdout + r.stderr
-    finally:
-        probe.unlink()
-
-
 def rename_outside(text, n, tag):
     """n -> n + tag outside the regions where the file #defines n already."""
     out, inside = [], False
@@ -218,19 +136,6 @@ def rename_outside(text, n, tag):
             l = re.sub(rf"\b{n}\b", n + tag, l)
         out.append(l)
     return "\n".join(out)
-
-
-def nm_externs(text, names):
-    """Declare names before the first NONMATCHING block (a twin that stays
-    points at them): their own extern if the file has a one-line one."""
-    at = re.search(r"^#if(n?)def NONMATCHING$", text, re.M)
-    if not at:
-        return None
-    add = []
-    for x in names:
-        m = re.search(rf"^extern [^\n;]*\b{x}\b[^\n;]*;", text, re.M)
-        add.append(m.group(0) if m else f"void {x}(void);" if sd.is_func(x) else f"extern u8 {x}[];")
-    return text[:at.start()] + "".join(a + "\n" for a in dict.fromkeys(add)) + text[at.start():]
 
 
 def head_end(text):
@@ -252,15 +157,15 @@ def head_end(text):
 
 
 def owner_def(r, own_ext, hdr_ext, text, labels):
-    """The definition in the owner's declared type (split_data.twin), or None."""
+    """The definition in the owner's declared type (data_types.typed_def), or None."""
     n, u = r["name"], r["unit"]
     asm_u = r.get("unit0", u)
     if asm_u not in labels:
-        labels[asm_u] = sd.labels_of(asm_u, r["section"]) if r["section"] not in sd.UNINIT else {}
+        labels[asm_u] = dt.labels_of(asm_u, r["section"]) if r["section"] not in dt.UNINIT else {}
     one = {k: v[:1] for k, v in own_ext.items()}
     hdr = {k: v[:1] for k, v in hdr_ext.items()}
     try:
-        d, _ = sd.twin(r, one, hdr, labels[asm_u], sd.move_data.local_structs(text), text)
+        d, _ = dt.typed_def(r, one, hdr, labels[asm_u], move_data.local_structs(text), text)
     except Exception:
         return None
     if d is None:
@@ -276,20 +181,6 @@ def block(sec, defs, decls):
 
 
 # ---- objects ----------------------------------------------------------------
-
-def norm_code(o):
-    """Every .text section: bytes and relocations by name."""
-    out = []
-    for k, s in enumerate(o.secs):
-        if s.name.startswith(".text"):
-            rel = []
-            for off, typ, sym, add in o.rels[k]:
-                nm = sym.name if sym.name and sym["st_info"]["type"] != "STT_SECTION" else f"?{sym['st_shndx']}"
-                nm = re.sub(r"__as_\w+$", "", re.sub(r"^@\d+", "@", nm))
-                rel.append((off, typ, "?" if nm.startswith("?") else nm))
-            out.append((s.name, s.data(), rel))
-    return out
-
 
 def sec_layout(o, sec, start):
     """name -> address of the objects of `.sec` if it starts at start."""
@@ -310,10 +201,59 @@ def sec_layout(o, sec, start):
     return where, a
 
 
+def pick_owner(rec):
+    us = [u for u in rec["users"] if u.endswith(".c")]
+    if not us:
+        return None
+    if len(us) == 1:
+        return us[0]
+    stem = re.sub(r"_(bss|data|rodata\d?|sdata|sbss)(_[0-9A-F]{8})?$", "", Path(rec["unit"]).stem)
+    named = [u for u in us if Path(u).stem == stem]
+    if named:
+        return named[0]
+    count = lambda u: len(re.findall(rf"\b{rec['name']}\b", (ROOT / u).read_text()))
+    return max(us, key=lambda u: (count(u), -us.index(u)))
+
+
+def inventory():
+    """The data units' objects: [{name, unit, section, size, owner}], for those
+    with an owner."""
+    kinds = {".data": "data", ".rodata": "rodata", ".sdata": "sdata", ".sbss": "sbss", ".bss": "bss"}
+    alias = {m.group(1): m.group(2) for m in re.finditer(
+        r"^(\w+) = (\w+) \+ 0x([0-9A-F]+);", (ROOT / "config/data_aliases.txt").read_text(), re.M)}
+    objs, users = {}, collections.defaultdict(list)
+    link = gen_ninja.link_order()
+    for s in link:
+        if not s.startswith("src/game/data/"):
+            continue
+        ob = of.Obj(ROOT / gen_ninja.obj_for(s))
+        for n, y in ob.byname.items():
+            if y["st_info"]["bind"] != "STB_GLOBAL" or y["st_info"]["type"] not in ("STT_OBJECT", "STT_NOTYPE"):
+                continue
+            k = "bss" if not isinstance(y["st_shndx"], int) else kinds.get(ob.secs[y["st_shndx"]].name)
+            if k:
+                objs[n] = {"name": n, "unit": s, "section": k, "size": y["st_size"]}
+    for s in link:
+        if s.startswith(("src/sce/", "src/game/data/")) or not (ROOT / gen_ninja.obj_for(s)).exists():
+            continue
+        for y in of.Obj(ROOT / gen_ninja.obj_for(s)).syms:
+            if y.name and y["st_shndx"] == "SHN_UNDEF":
+                n = alias.get(y.name, y.name).split("__as_")[0]
+                if n in objs and s not in users[n]:
+                    users[n].append(s)
+    out = []
+    for n, r in objs.items():
+        r["users"] = users[n]
+        r["owner"] = pick_owner(r) or (users[n][0] if users[n] else None)
+        if r["owner"]:
+            out.append(r)
+    return out
+
+
 def main():
     apply = "--apply" in sys.argv
     only = [a for a in sys.argv[1:] if a.startswith("src/")]
-    inv = json.loads((ROOT / "build/data_owners.json").read_text())
+    inv = inventory()
     rec = {r["name"]: r for r in inv}
     link = [l.strip() for l in LINK.read_text().split("\n") if l.strip() and not l.startswith("#")]
     head = [l for l in LINK.read_text().split("\n") if l.startswith("#")]
@@ -352,21 +292,19 @@ def main():
     tmp = Path(tempfile.mkdtemp(dir=ROOT / "build"))
     texts, unit_lines = {}, {}
     uobj, base = {}, {}
-    labels, hdr_ext = {}, sd.externs(sd.headers_text())
+    labels, hdr_ext = {}, dt.externs(dt.headers_text())
     for r in inv:
         r["unit0"] = r["unit"]
-        if r["section"] not in sd.UNINIT and r["unit"] not in labels:
-            labels[r["unit"]] = sd.labels_of(r["unit"], r["section"])
+        if r["section"] not in dt.UNINIT and r["unit"] not in labels:
+            labels[r["unit"]] = dt.labels_of(r["unit"], r["section"])
 
     def data_obj(u):
         if u not in uobj:
             o = tmp / (Path(u).stem + ".u.o")
             # compile in place: the flags follow the path
-            import os
-            import subprocess
             subprocess.run([str(ROOT / "tools/compile_c.sh"), u, str(o.relative_to(ROOT))], cwd=ROOT, check=True,
-                           env={**os.environ, "CDEFS": ""}, capture_output=True)
-            uobj[u] = ct.Obj(o)
+                           capture_output=True)
+            uobj[u] = of.Obj(o)
         return uobj[u]
 
     for u in {r["unit"] for r in inv}:
@@ -440,11 +378,7 @@ def main():
             continue
         # the owner's text
         txt = texts.get(own) or (ROOT / own).read_text()
-        st = strip_twins(txt, mv)
-        if st[0] is None:
-            why[st[1]] += len(names)
-            continue
-        stripped, stm = st
+        stripped = txt
         defs, decls = {}, []
         for n in names:
             d, dc = unit_defs(rec[n]["unit"])
@@ -456,11 +390,11 @@ def main():
         # the matching owner as it is
         if own not in base:
             o = tmp / (Path(own).stem + ".base.o")
-            if not sd.compile_to(txt, own, o, False):
+            if compile_err(txt, own, o) is not None:
                 why["owner does not compile"] += len(names)
                 continue
             base[own] = o
-        b = ct.Obj(base[own])
+        b = of.Obj(base[own])
         al = {n: None for n in names}
         order = sorted(names, key=addr_of, reverse=(sec == "bss"))
         firsta = min(addr_of(n) for n in names)
@@ -471,7 +405,7 @@ def main():
             want = int(m.group(1)) if m else (16 if size >= 16 else 8 if size >= 8 else 4)
             # a run that starts the section: as rigid as its address
             al[n] = min(want, a & -a) if not (n == min(names, key=addr_of)) else min(16, a & -a)
-        own_ext = sd.externs(stripped)
+        own_ext = dt.externs(stripped)
         # the side of the owner's own objects each block is on: CodeWarrior
         # writes initialised objects in order, uninitialised ones in reverse
         cut = mine[0] if mine else None
@@ -479,9 +413,8 @@ def main():
         late = [n for n in order if n not in early]
         choice = {}
         for n in names:
-            s = stm.get(n)
             tw = owner_def(dict(rec[n]), own_ext, hdr_ext, stripped, labels)
-            choice[n] = list(dict.fromkeys(x for x in (tw, s, defs[n], re.sub(r"^const ", "", defs[n])) if x))
+            choice[n] = list(dict.fromkeys(x for x in (tw, defs[n], re.sub(r"^const ", "", defs[n])) if x))
         pick = {n: 0 for n in names}
         bad = None
         renamed = []                # views in a file that renames the name for some parts
@@ -528,20 +461,11 @@ def main():
                 new = ("/* views: these names have this unit's types under a link alias, their data's own below */\n"
                        + "\n".join(dfn) + "\n" + new)
             o = tmp / f"{Path(own).stem}.{sec}.{attempt}.o"
-            import os
-            import subprocess
-            src = ROOT / own
-            probe = src.with_name(f".split_probe_{src.name}")
-            probe.write_text(new)
-            try:
-                r = subprocess.run([str(ROOT / "tools/compile_c.sh"), str(probe.relative_to(ROOT)), str(o.relative_to(ROOT))],
-                                   cwd=ROOT, capture_output=True, text=True, env={**os.environ, "CDEFS": ""})
-            finally:
-                probe.unlink()
-            if r.returncode == 0:
+            err = compile_err(new, own, o)
+            if err is None:
                 # a type smaller than the object (its trailing padding): the
                 # next form, which has the object's size
-                probe_o = ct.Obj(o)
+                probe_o = of.Obj(o)
                 short = [n for n in names if (probe_o.blob(n) or (0, -1))[1] != rec[n]["size"]]
                 again = [n for n in short if pick[n] + 1 < len(choice[n])]
                 if again:
@@ -552,13 +476,12 @@ def main():
                 bad = "size" if short else None
                 break
             # which definition does the compiler reject: try its next form
-            err = r.stdout + r.stderr
             hit = [n for n in names if re.search(rf"#\s+\d+:.*\b{n}\b|'{n}'|\b{n}\b", err) and pick[n] + 1 < len(choice[n])]
             und = [x for x in re.findall(r"undefined identifier '(\w+)'", err) if not any(re.search(rf"\b{x}\b", y) for y in extra)]
             red = [x for x in re.findall(r"identifier '(\w+)' redeclared", err)]
             if und:
                 for x in dict.fromkeys(und):
-                    extra.append(f"void {x}(void);" if sd.is_func(x) else f"extern u8 {x}[];")
+                    extra.append(f"void {x}(void);" if is_func(x) else f"extern u8 {x}[];")
                 continue
             stuck = [x for x in red if x in choice and pick[x] + 1 >= len(choice[x])]
             if stuck and as_view(stuck[0]):
@@ -581,7 +504,7 @@ def main():
             if "-v" in sys.argv:
                 print("  ", own, sec, bad)
             continue
-        n_o = ct.Obj(o)
+        n_o = of.Obj(o)
         if norm_code(n_o) != norm_code(b):
             why["the owner's code changes"] += len(names)
             continue
@@ -600,7 +523,7 @@ def main():
                     if "-v" in sys.argv:
                         print("  ", own, sec, n, hex(where.get(n, 0)))
                     break
-                c = ct.compare(n_o.blob(n), data_obj(rec[n]["unit"]).blob(n))
+                c = of.compare(n_o.blob(n), data_obj(rec[n]["unit"]).blob(n))
                 if c:
                     fail = "bytes: " + c.split(" ")[0]
                     if "-v" in sys.argv:
@@ -614,19 +537,6 @@ def main():
                         break
         if fail:
             why[fail] += len(names)
-            continue
-        for _ in range(4):
-            err = compile_err(new, own, tmp / "nm.o", True)
-            und = list(dict.fromkeys(re.findall(r"undefined identifier '(\w+)'", err or "")))
-            more = nm_externs(new, und) if und else None
-            if not more:
-                break
-            new = more
-        # the added declarations must leave the matching code alone too
-        if err is None and (compile_err(new, own, o, False) is not None or norm_code(ct.Obj(o)) != norm_code(b)):
-            err = "matching code changes"
-        if err is not None:
-            why["NONMATCHING does not compile"] += len(names)
             continue
         # taken
         texts[own] = new
@@ -683,30 +593,6 @@ def main():
     if apply:
         write_rows(tbl)
         LINK.write_text("\n".join(head + link) + "\n")
-        retarget(inv)
-        sd.write_group_syms()
-
-
-def retarget(inv):
-    """The owners' twin and group lines name the data unit an object is in
-    now (a unit cut in two has a new file)."""
-    unit = {r["name"]: r["unit"] for r in inv}
-    for p in sorted((ROOT / "src/game").rglob("*.c")):
-        t = p.read_text()
-
-        def twin(m):
-            by = collections.OrderedDict()
-            for n in m.group(2).split(", "):
-                by.setdefault(unit.get(n, m.group(1)), []).append(n)
-            return "\n".join(f"/* data twins ({u}): {', '.join(ns)} */" for u, ns in by.items())
-
-        def group(m):
-            n = m.group(3).split("@")[0].strip()
-            return f"/* data group ({unit.get(n, m.group(1))}): {m.group(2)}: {m.group(3)} */"
-        new = re.sub(r"^/\* data twins \(([^)]*)\): ([\w, ]+) \*/$", twin, t, flags=re.M)
-        new = sd.GROUP_MARK.sub(group, new)
-        if new != t:
-            p.write_text(new)
 
 
 def write_units(inv, moved, parts_of, rec, uobj):

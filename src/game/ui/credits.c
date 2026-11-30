@@ -332,31 +332,6 @@ void Credits_HandleEvent_0_001DD650(s32 *arg0) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern const u8 gCreditsRodata_001FE714[];
-/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E44, gCreditsSdata_00201E48 */
-f32 gCreditsSdata_00201E44 = -128.0f;
-f32 gCreditsSdata_00201E48 = -128.0f;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202334, gCreditsSbss_00202348, gCreditsSbss_00202350, gCreditsSbss_00202354 */
-f32 gCreditsSbss_00202334;
-u8 gCreditsSbss_00202348;
-s16 gCreditsSbss_00202350;
-s16 gCreditsSbss_00202354;
-/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E40 */
-s16 gCreditsSdata_00201E40 = 2;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_0020233C */
-s16 gCreditsSbss_0020233C;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202338 */
-f32 gCreditsSbss_00202338;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202340 */
-s32 gCreditsSbss_00202340;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202344 */
-f32 gCreditsSbss_00202344;
-/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E4C */
-s32 gCreditsSdata_00201E4C = (s32)((u8 *)gCreditsRodata_001FE714 + 0x4);
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

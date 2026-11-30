@@ -649,55 +649,6 @@ void Title_StartNewGame_0_001A4930(Obj_Title_CheckSaveData_1_001A4570 *o)
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-extern u8 gTitleData_001F3320[];
-/* data group (src/game/data/sdata.c): D_00201DA0__grp: gTitleSdata_00201DA0@0x0 */
-s32 D_00201DA0__grp[0x2] __attribute__((aligned(16))) = { 0, 1 };
-/* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8D0__grp: gTitleRodata_001FD8D0@0x0 */
-char D_001FD8D0__grp[0x1e] = "cdrom0:\\TARGET\\PROLOGUE.PSS;1\000"; /* cdrom0:\\TARGET\\PROLOGUE.PSS;1  */
-/* data group (src/game/data/title_rodata.c): gStrCdrom0TargetOpeningPss1_001FD870__grp: gStrCdrom0TargetOpeningPss1_001FD870@0x0 */
-char gStrCdrom0TargetOpeningPss1_001FD870__grp[0x1d] = "cdrom0:\\TARGET\\OPENING.PSS;1\000"; /* cdrom0:\\TARGET\\OPENING.PSS;1  */
-/* data group (src/game/data/title_rodata.c): pad_001FD8AD__grp: pad_001FD8AD@0x0 */
-unsigned char pad_001FD8AD__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202250 */
-s32 gTitleSbss_00202250;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202258 */
-s32 gTitleSbss_00202258;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202254 */
-s32 gTitleSbss_00202254;
-/* data twins (src/game/data/sdata.c): gTitleSdata_00201D9C */
-f32 gTitleSdata_00201D9C = 30.0f;
-/* data twins (src/game/data/sbss.c): gTitleSbss_0020223C */
-s32 gTitleSbss_0020223C;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202260 */
-s32 gTitleSbss_00202260;
-/* data twins (src/game/data/sbss.c): gTitleSbss_0020225C */
-s32 gTitleSbss_0020225C;
-/* data twins (src/game/data/sbss.c): gTitleSbss_0020224C */
-s32 gTitleSbss_0020224C;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202248 */
-s32 gTitleSbss_00202248;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202244 */
-s32 gTitleSbss_00202244;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202240 */
-s32 gTitleSbss_00202240;
-/* data twins (src/game/data/sdata.c): gTitleSdata_00201D94 */
-s32 gTitleSdata_00201D94 = -1;
-/* data twins (src/game/data/sdata.c): gTitleSdata_00201D98 */
-f32 gTitleSdata_00201D98 = -20.0f;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202264 */
-f32 gTitleSbss_00202264;
-/* data twins (src/game/data/title_rodata.c): gTitleRodata_001FD890 */
-s8 gTitleRodata_001FD890[0x1d] = "\\TARGET\\STA_TI.ADX\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sbss.c): gTitleSbss_0020226C */
-s32 gTitleSbss_0020226C;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202268 */
-s32 gTitleSbss_00202268;
-/* data twins (src/game/data/sbss.c): gTitleSbss_00202270 */
-s32 gTitleSbss_00202270;
-#endif
-
 /* .data */
 #pragma explicit_zero_data on
 Vec gTitleData_001F3310 __attribute__((section(".data"))) = { 0.0f, 0.0f, 639.0f, 447.0f };

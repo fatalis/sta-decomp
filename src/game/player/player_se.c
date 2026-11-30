@@ -368,13 +368,3 @@ void Player_ReleaseHeldItem_0_001CAE90(void) {
     sceVu0CopyVector(D_004B5DB0, &gZeroVec_003139A0);
     sceVu0CopyVector(D_004B5DC0, &gZeroVec_003139A0);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F0 */
-s8 *gPlayerSeSbss_002022F0;
-/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F4 */
-s32 gPlayerSeSbss_002022F4;
-/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F8 */
-s32 gPlayerSeSbss_002022F8;
-#endif

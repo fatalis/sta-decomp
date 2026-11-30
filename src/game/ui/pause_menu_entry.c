@@ -133,13 +133,5 @@ void Pause_HandleEvent_0_0019E810(Obj *o)
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gPauseMenuEntrySbss_00202208 */
-s32 gPauseMenuEntrySbss_00202208;
-/* data twins (src/game/data/sbss.c): gPauseMenuEntrySbss_00202204 */
-s32 gPauseMenuEntrySbss_00202204;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on

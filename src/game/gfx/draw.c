@@ -450,9 +450,3 @@ void Draw_ShadowDisc_0_00156920(S *s) {
     sceVu0MulMatrix(d, gGameMainBss_002F1840, c);
     Draw_SelectionRing_0_00156450(d, s->x60, s->x1C / s->xC);
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gDrawSbss_00201F3C */
-s32 gDrawSbss_00201F3C;
-#endif

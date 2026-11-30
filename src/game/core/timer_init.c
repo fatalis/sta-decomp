@@ -24,12 +24,3 @@ void Timer_Init_3_001787F0(void)
     gTimerTicksSbss_00202020 = 0;
     gTimerInitSbss_00202024 = 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gTimerInitSbss_0020201C, gTimerInitSbss_00202024 */
-volatile s32 gTimerInitSbss_0020201C;
-volatile s32 gTimerInitSbss_00202024;
-/* data twins (src/game/data/sdata.c): gTimerInitSdata_00201CC0 */
-s32 gTimerInitSdata_00201CC0 = -1;
-#endif

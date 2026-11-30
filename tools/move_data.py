@@ -465,10 +465,10 @@ def _init_owner_text(own, names, labels, kind, text):
         base = m.group("type").split()[-1]
         if d is None or not re.match(rf"(const )?{re.escape(base)}\b", d):
             # a struct of mixed members: a brace-elided initialiser
-            # (tools/split_data.py's layout of the owner's typedef)
-            import split_data
+            # (tools/data_types.py's layout of the owner's typedef)
+            import data_types
             quals = "const" if const else ""
-            d = None if m.group("ptr") else split_data.struct_init(n, base, m.group("dim") is not None, quals,
+            d = None if m.group("ptr") else data_types.struct_init(n, base, m.group("dim") is not None, quals,
                                                                    items, text, need)
             if d is None:
                 return None

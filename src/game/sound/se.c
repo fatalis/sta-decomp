@@ -544,18 +544,6 @@ s32 Se_PollTransferB_0_001DB4D0(void) {
     return 1;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSeSbss_0020232C */
-s32 gSeSbss_0020232C;
-/* data twins (src/game/data/save_system_start_bss.c): gSeBss_004BAA28 */
-u32 gSeBss_004BAA28[0x1];
-/* data twins (src/game/data/sbss.c): gSeSbss_00202320 */
-s32 gSeSbss_00202320;
-/* data twins (src/game/data/sbss.c): gSeSbss_00202324 */
-s32 gSeSbss_00202324;
-#endif
-
 /* .bss */
 s32 gSeBss_004BA2F0[0x4] __attribute__((section(".bss")));
 s32 gSeBss_004BA2E0[0x4] __attribute__((section(".bss")));

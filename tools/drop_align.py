@@ -5,7 +5,7 @@
 
 CodeWarrior aligns an object by its size (4 up to 4 bytes, 8 up to 15, 16
 beyond). An attribute goes when the file's sections (bytes and alignment),
-symbols and relocations stay where they are in both builds without it.
+symbols and relocations stay where they are without it.
 """
 import re
 import sys
@@ -15,8 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_data_twins as ct  # noqa: E402
-import own_data as od  # noqa: E402
+import objfile as of  # noqa: E402
 
 ATTR = re.compile(r" ?__attribute__\(\(aligned\(\d+\)\)\)")
 
@@ -47,7 +46,7 @@ def starts(ob, rel=""):
 def sig(o, start=None, rel=""):
     """What the file links as: each section kind's bytes, largest alignment, and
     where every symbol and relocation lands (an object has a section of its own)."""
-    ob = ct.Obj(o)
+    ob = of.Obj(o)
     kinds, place = {}, {}
     start = starts(ob, rel) if start is None else start
     first = {}
@@ -86,14 +85,12 @@ def one(p, tmp):
     ms = list(ATTR.finditer(text))
     if not ms:
         return rel, 0, 0
-    want = []
-    for nm in (False, True):
-        if od.compile_err(text, rel, o, nm) is not None:
-            return rel, 0, len(ms)
-        want.append(sig(o, rel=rel))
+    if of.compile_err(text, rel, o) is not None:
+        return rel, 0, len(ms)
+    want = sig(o, rel=rel)
 
     def ok(t):
-        return all(od.compile_err(t, rel, o, nm) is None and sig(o, rel=rel) == want[nm] for nm in (False, True))
+        return of.compile_err(t, rel, o) is None and sig(o, rel=rel) == want
     new, gone = text, 0
     for m in reversed(ms):
         t = new[:m.start()] + new[m.end():]

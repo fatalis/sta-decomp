@@ -25,9 +25,3 @@ void Cd_Init_2_0015B040(s32 arg0, s32 arg1) {
         }
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gCdSbss_00201F84 */
-s32 gCdSbss_00201F84;
-#endif

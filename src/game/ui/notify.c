@@ -234,9 +234,3 @@ V gPauseMenuOpenData_001F3210[0x1] __attribute__((section(".data"))) = { { .w = 
 
 /* .rodata */
 #pragma explicit_zero_data on
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/shop_bss_004A3310.c): gNotifyBss_004A3324 */
-s32 gNotifyBss_004A3324[0x1];
-#endif

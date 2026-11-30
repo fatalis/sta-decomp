@@ -4,8 +4,6 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: item_object, item_object_spawn, map */
 
-u8 gMapBss_004B4B94[0x4];
-u8 gMapBss_004B4B90[0x4];
 s32 gItemObjectBss_004B4B88[0x2];
 s32 *gItemObjectBss_004B4B84[0x1];
 u8 gItemObjectBss_004B4B80[0x4];

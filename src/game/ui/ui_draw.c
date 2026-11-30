@@ -221,13 +221,3 @@ void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) 
     e->q[8] = q;
     gUiDrawSbss_0020206C++;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gUiDrawSbss_0020206C */
-s32 gUiDrawSbss_0020206C;
-/* data twins (src/game/data/sdata.c): gUiDrawSdata_00201CD4 */
-s32 gUiDrawSdata_00201CD4 = -1;
-/* data twins (src/game/data/sdata.c): gUiDrawSdata_00201CD8 */
-s32 gUiDrawSdata_00201CD8 = 0x80;
-#endif

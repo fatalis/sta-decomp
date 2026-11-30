@@ -124,9 +124,3 @@ f32 d, a, t, dx, dy;
         Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, DbCharProc_DrawInfo_0_00196330, arg);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gDatabookCharDrawSdata_00201D34 */
-f32 gDatabookCharDrawSdata_00201D34 = -2.99f;
-#endif

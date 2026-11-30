@@ -210,11 +210,3 @@ s32 Mc_StepWrite_4_001D5280(void) {
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteBss_004B639C */
-u32 gMcStepWriteBss_004B639C[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteBss_004B63A0 */
-s32 gMcStepWriteBss_004B63A0[0x1];
-#endif

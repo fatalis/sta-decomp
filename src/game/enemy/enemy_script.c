@@ -2366,13 +2366,5 @@ void EnemyCmd_ResetVectors_1_00145610(u8 *arg0)
     Enemy_ResetVectors_0_0013D1F0(((S_EnemyCmd_ResetVectors_1_00145610 *)gEnemyScriptSbss_00201FA8)->p, arg0[8]);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gEnemyScriptSbss_00201FA8 */
-void *gEnemyScriptSbss_00201FA8;
-/* data twins (src/game/data/sdata.c): gEnemyScriptSdata_00201C50 */
-P_EnemyCmd_PlaySe_1_001453A0 gEnemyScriptSdata_00201C50 = { 5000.0f, 0.0f };
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on

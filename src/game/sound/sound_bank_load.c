@@ -464,14 +464,6 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     return ret;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSoundBankLoadSbss_00201EC0 */
-f32 gSoundBankLoadSbss_00201EC0;
-/* data group (src/game/data/sound_bss.c): gSoundBankLoadBss_00222B20__grp: gSoundBankLoadBss_00222B20@0x0, gSoundBankLoadBss_00222B50@0x30, gSoundBankLoadBss_00222B60@0x40, gSoundBankLoadBss_00222B70@0x50, gSoundBankLoadBss_00222B80@0x60, gSoundBankLoadBss_00222BC0@0xa0, gSoundBankLoadBss_0022CBC0@0xa0a0, gSoundBankLoadBss_0022EB40@0xc020, gSoundBankLoadBss_0022EBC0@0xc0a0, gSoundBankLoadBss_0022EBD0@0xc0b0, gSoundBankLoadBss_0022EBE0@0xc0c0, gSoundBankLoadBss_0022EC00@0xc0e0, gSoundBankLoadBss_0022EC10@0xc0f0, gSoundBankLoadBss_0022EC20@0xc100, gSoundBankLoadBss_0022EC40@0xc120 */
-unsigned char gSoundBankLoadBss_00222B20__grp[0xc130];
-#endif
-
 /* .bss */
 u8 gSoundBankLoadBss_0022F090[0x40000] __attribute__((section(".bss")));
 s32 gSoundBankLoadBss_0022F080[0x4] __attribute__((section(".bss")));

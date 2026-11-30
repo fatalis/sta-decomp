@@ -88,14 +88,3 @@ s32 Game_TryRequestEvent_0_0012C110(s32 arg0) {
     Menu_SetSubMode_0_0018A330(arg0 & 0xFF);
     return 1;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gGameRequestSdata_00201C28 */
-s32 gGameRequestSdata_00201C28 = 1;
-/* data twins (src/game/data/sbss.c): gGameRequestSbss_00201E9C, gGameRequestSbss_00201EA8 */
-s32 gGameRequestSbss_00201E9C;
-s32 gGameRequestSbss_00201EA8;
-/* data twins (src/game/data/sbss.c): gGameRequestSbss_00201EA0 */
-s32 gGameRequestSbss_00201EA0;
-#endif

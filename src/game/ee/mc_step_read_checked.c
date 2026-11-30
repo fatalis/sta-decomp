@@ -344,17 +344,3 @@ s32 Mc_StepReadChecked_3_001D4A78(void)
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepReadCheckedBss_004B6474 */
-s32 gMcStepReadCheckedBss_004B6474[0x113] __attribute__((aligned(4)));
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepReadCheckedBss_004B638C */
-s32 gMcStepReadCheckedBss_004B638C[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepReadCheckedBss_004B6390 */
-s32 gMcStepReadCheckedBss_004B6390[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepReadCheckedBss_004B6394 */
-s32 gMcStepReadCheckedBss_004B6394[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepReadCheckedBss_004B6398 */
-s32 gMcStepReadCheckedBss_004B6398[0x1];
-#endif

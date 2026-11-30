@@ -355,9 +355,3 @@ void Mdl_DrawMeshesD_1_0016D830(O_Mdl_DrawMeshesD_1_0016D830 *o, P_Mdl_DrawMeshe
         Mdl_EmitMeshVu1_1_0016E760(e, q, (void *)r, w, &m[idx], k, size, (void *)base, o, p, *(FU *)&fl);
     }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gModelDrawSbss_00201F48 */
-s32 gModelDrawSbss_00201F48;
-#endif

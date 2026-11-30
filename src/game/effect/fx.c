@@ -223,14 +223,3 @@ void Fx_BeginFrame_0_00164350(void)
     ((ResidentTexture *)gFxSbss_00201FA0) = Tex_Resident_0_001777C0(4, 0, 0);
     gFxSbss_00201F98 = ((ResidentTexture *)gFxSbss_00201FA0)->vramBase;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gFxSbss_00201F94, gFxSbss_00201FA0 */
-Entry *gFxSbss_00201F94;
-void *gFxSbss_00201FA0;
-/* data twins (src/game/data/sbss.c): gFxSbss_00201F98 */
-s32 gFxSbss_00201F98;
-/* data twins (src/game/data/sbss.c): gFxSbss_00201F9C */
-s32 gFxSbss_00201F9C;
-#endif

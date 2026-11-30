@@ -118,9 +118,3 @@ void ScreenFx_Init_1_00159A60(void) {
     p[2] = 0.5f;
     p[3] = 1.0f; }
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gScreenFxUpdateSbss_00201F78 */
-B8 gScreenFxUpdateSbss_00201F78[8];
-#endif

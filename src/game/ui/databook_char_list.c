@@ -84,9 +84,3 @@ void DbItem_Draw_0_00196E20(u8 *arg0) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gDatabookCharListSdata_00201D40 */
-f32 gDatabookCharListSdata_00201D40 = -2.99f;
-#endif

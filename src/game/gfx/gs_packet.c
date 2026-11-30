@@ -727,46 +727,6 @@ void Gfx_FlipBuffers_2_00155370(void) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gGsPacketSdata_00201C5C, gGsPacketSdata_00201C64, gGsPacketSdata_00201C68, gGsPacketSdata_00201C6C, gGsPacketSdata_00201C70, gGsPacketSdata_00201C74, gGsPacketSdata_00201C78 */
-s32 gGsPacketSdata_00201C5C = -0x80000000;
-s32 gGsPacketSdata_00201C64 = 0x40490fd8;
-s32 gGsPacketSdata_00201C68 = 0x40400000;
-s32 gGsPacketSdata_00201C6C = 0x3d000000;
-s32 gGsPacketSdata_00201C70 = 0x40490fd8;
-s32 gGsPacketSdata_00201C74 = 0x40400000;
-s32 gGsPacketSdata_00201C78 = 0x3d000000;
-/* data twins (src/game/data/sbss.c): gGsPacketSbss_00201F28, gGsPacketSbss_00201F30, gGsPacketSbss_00201F34 */
-s32 gGsPacketSbss_00201F28;
-f32 gGsPacketSbss_00201F30;
-f32 gGsPacketSbss_00201F34;
-/* data twins (src/game/data/gs_packet_bss_002F1990.c): gGsPacketBss_002F1990, gGsPacketBss_002F19A0, gGsPacketBss_002F19A8, gGsPacketBss_002F19AC */
-s32 gGsPacketBss_002F1990[0x4];
-u32 gGsPacketBss_002F19A0[0x1];
-u32 gGsPacketBss_002F19A8[0x1];
-s32 gGsPacketBss_002F19AC[0x1];
-/* data twins (src/game/data/gs_packet_bss.c): gGsPacketBss_002F1600, gGsPacketBss_002F1640 */
-Mtx gGsPacketBss_002F1600;
-Mtx gGsPacketBss_002F1640;
-/* data twins (src/game/data/sbss.c): gGfxBuildViewMatricesSbss_00201F58, gGfxBuildViewMatricesSbss_00201F5C, gGfxBuildViewMatricesSbss_00201F60, gGfxBuildViewMatricesSbss_00201F64, gGfxBuildViewMatricesSbss_00201F68, gGfxBuildViewMatricesSbss_00201F6C, gGfxBuildViewMatricesSbss_00201F70, gGfxBuildViewMatricesSbss_00201F74, gGfxBuildViewMatricesSbss_002022C0 */
-f32 gGfxBuildViewMatricesSbss_00201F58;
-f32 gGfxBuildViewMatricesSbss_00201F5C;
-f32 gGfxBuildViewMatricesSbss_00201F60;
-f32 gGfxBuildViewMatricesSbss_00201F64;
-f32 gGfxBuildViewMatricesSbss_00201F68;
-f32 gGfxBuildViewMatricesSbss_00201F6C;
-f32 gGfxBuildViewMatricesSbss_00201F70;
-f32 gGfxBuildViewMatricesSbss_00201F74;
-s32 gGfxBuildViewMatricesSbss_002022C0;
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gGfxBuildViewMatricesBss_004B4BD0 */
-Vec gGfxBuildViewMatricesBss_004B4BD0;
-/* data twins (src/game/data/sdata.c): gGsPacketSdata_00201C60 */
-f32 gGsPacketSdata_00201C60 = 3000.0f;
-/* data twins (src/game/data/sdata.c): gGsPacketSdata_00201C58 */
-s32 gGsPacketSdata_00201C58 = -1;
-#endif
-
 /* .bss */
 u64 gGsPacketBss_002F1580[0x8] __attribute__((section(".bss")));
 volatile u64 gGsPacketBss_002F1510[0xe] __attribute__((section(".bss")));

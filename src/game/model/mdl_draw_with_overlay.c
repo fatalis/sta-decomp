@@ -117,8 +117,3 @@ void Mdl_DrawWithOverlay_0_0016C350(Obj *obj, Oth *oth, u8 *ctx, Vec *src) {
     }
     ScreenFx_DrawLetterbox_0_001325F0();
 }
-
-#ifdef NONMATCHING
-/* data group (src/game/data/gs_packet_bss.c): gMdlDrawWithOverlayBss_002F15C0__grp: gMdlDrawWithOverlayBss_002F15C0@0x0, gMdlDrawWithOverlayBss_002F15D0@0x10, gMdlDrawWithOverlayBss_002F15E0@0x20 */
-unsigned char gMdlDrawWithOverlayBss_002F15C0__grp[0x40];
-#endif

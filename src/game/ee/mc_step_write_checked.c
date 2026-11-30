@@ -374,17 +374,3 @@ case 5: {
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcDirBuf_004B68C0__grp: gMcDirBuf_004B68C0@0x0, gMcStepWriteCheckedBss_004B68D0@0x10 */
-u8 gMcDirBuf_004B68C0__grp[0x40] __attribute__((aligned(16)));
-/* data group (src/game/data/mc_step_get_dir_rodata.c): D_001FDE58__grp: gMcStepWriteCheckedRodata_001FDE58@0x0 */
-int D_001FDE58__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6380 */
-u32 gMcStepWriteCheckedBss_004B6380[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6384 */
-u32 gMcStepWriteCheckedBss_004B6384[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6388 */
-s32 gMcStepWriteCheckedBss_004B6388[0x1];
-#endif

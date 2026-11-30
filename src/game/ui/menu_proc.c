@@ -173,12 +173,6 @@ void Menu_SetCursor_1_0018B840(s32 i, s32 v)
     gMenuProcSbss_00202120[i] = v;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gMenuProcSbss_00202120 */
-s32 gMenuProcSbss_00202120[2];
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
 

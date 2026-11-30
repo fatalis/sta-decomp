@@ -50,11 +50,3 @@ void SndDrv_AllocBuffer_1_001D8F30(void) {
     D_004B9FB4[0] = 0x2000;
     gBgmSbss_00202314 = 0x8000;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sbss.c): gSoundDriverFlushSbss_00202318 */
-s32 gSoundDriverFlushSbss_00202318;
-/* data twins (src/game/data/sbss.c): gSoundDriverFlushSbss_00202308 */
-volatile s32 gSoundDriverFlushSbss_00202308;
-#endif

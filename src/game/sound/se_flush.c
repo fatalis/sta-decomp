@@ -53,11 +53,3 @@ s32 Se_ReadStatus_0_001D9F10(void) {
     s = (u8 *)SndDrv_GetRecvBuffer_1_001D8340(); d = D_004BA040; for (i = 0; i < 0xA0; i++) { *d = *s; s = s + 1; d = d + 1; }
     return r;
 }
-
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gSeFlushSdata_00201E3C */
-s32 gSeFlushSdata_00201E3C = 1;
-/* data twins (src/game/data/sbss.c): gSeFlushSbss_00202328 */
-u8 *gSeFlushSbss_00202328;
-#endif

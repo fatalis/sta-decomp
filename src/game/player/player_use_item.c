@@ -1,8 +1,7 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Player_UseItem_1_001CAEF0.c. */
+/* The matching attempt is wip/Player_UseItem_1_001CAEF0.c. */
 #include "include_asm.h"
 
-#ifdef NONMATCHING
+#if 0 /* best-effort C, not built: does what the asm does, does not match */
 // NEAR: 173 of 676 positional (built 678, retail 676; prev 183). Everything up to case 2's second loop aligns except reg names
 // (e = &base[id] wants addu s4,s5(id*0x90),s0 order; f26/e s-regs swapped). Length +2 = two nops: retail fills the
 // 'if (ee->x0A == 1)' / '== 2' bne delay slots with 'addiu sN,ee,0x3C' (mx); here the block starts with lbu *mx which
@@ -202,6 +201,5 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
     Msg_ShowById_1_0018B0E0(200);
     return r;
 }
-#else
-INCLUDE_ASM(Player_UseItem_1_001CAEF0);
 #endif
+INCLUDE_ASM(Player_UseItem_1_001CAEF0);

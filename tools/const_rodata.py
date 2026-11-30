@@ -6,7 +6,7 @@
 CodeWarrior writes a const object to .rodata by itself. The definition and the
 file's own extern become const (uses get a cast back where they need one), and
 the change stays only when every section, symbol and relocation lands in the
-same place in both builds (tools/drop_align.py's test).
+same place (tools/drop_align.py's test).
 """
 import re
 import sys
@@ -16,9 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_data_twins as ct  # noqa: E402
+import objfile as of  # noqa: E402
 import drop_align as al  # noqa: E402
-import own_data as od  # noqa: E402
 
 SEC = ' __attribute__((section(".rodata")))'
 DEF = re.compile(r'^(?!extern|#|typedef)([^\n=;]*?)\b(\w+)((?:\[[^\]\n]*\])*)((?: __attribute__\(\([^\n]*?\)\)\)?)*) =', re.M)
@@ -72,28 +71,22 @@ def one(rel, tmp):
     if not names:
         return rel, 0, 0, []
     o = tmp / (re.sub(r"\W", "_", rel) + ".o")
-    if od.compile_err(text, rel, o, False) is not None:
+    if of.compile_err(text, rel, o) is not None:
         return rel, 0, len(names), [("*", "does not compile")]
-    start = al.starts(ct.Obj(o), rel)
-    want = []
-    for nm in (False, True):
-        if od.compile_err(text, rel, o, nm) is not None:
-            return rel, 0, len(names), [("*", "NM")]
-        want.append(al.sig(o, start))
+    start = al.starts(of.Obj(o), rel)
+    want = al.sig(o, start)
     last = [""]
 
     def ok(t):
-        for nm in (False, True):
-            e = od.compile_err(t, rel, o, nm)
-            if e is not None:
-                last[0] = "ERR " + re.sub(r"\s+", " ", str(e))[120:330]
-                return False
-            g = al.sig(o, start)
-            if g != want[nm]:
-                w = want[nm]
-                ks = [k for k in w[0] if g[0].get(k) != w[0][k]] + [k for k in g[0] if k not in w[0]]
-                last[0] = "sections " + " ".join(ks) if ks else "symbols" if g[1] != w[1] else "relocs"
-                return False
+        e = of.compile_err(t, rel, o)
+        if e is not None:
+            last[0] = "ERR " + re.sub(r"\s+", " ", str(e))[120:330]
+            return False
+        g = al.sig(o, start)
+        if g != want:
+            ks = [k for k in want[0] if g[0].get(k) != want[0][k]] + [k for k in g[0] if k not in want[0]]
+            last[0] = "sections " + " ".join(ks) if ks else "symbols" if g[1] != want[1] else "relocs"
+            return False
         return True
     gone, why = 0, []
     # all at once first: definition order may only work out together

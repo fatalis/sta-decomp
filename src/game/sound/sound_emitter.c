@@ -1095,23 +1095,5 @@ s32 Snd_StartRequest_2_00131640(void) {
     return i;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/sdata.c): gSoundEmitterSdata_00201C38 */
-s8 gSoundEmitterSdata_00201C38 = 1;
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201ED0 */
-Snd *gSoundEmitterSbss_00201ED0;
-/* data group (src/game/data/sbss.c): D_00201EE0__grp: gSoundEmitterSbss_00201EE0@0x0 */
-u8 D_00201EE0__grp[0x4] __attribute__((aligned(16)));
-/* data group (src/game/data/gs_packet_bss.c): gSoundEmitterBss_002F16C0__grp: gSoundEmitterBss_002F16C0@0x0, gSoundEmitterBss_002F16D0@0x10, gSoundEmitterBss_002F16E0@0x20 */
-unsigned char gSoundEmitterBss_002F16C0__grp[0x40];
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201ED8 */
-s32 gSoundEmitterSbss_00201ED8;
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE4 */
-s16 gSoundEmitterSbss_00201EE4;
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE8 */
-s32 gSoundEmitterSbss_00201EE8;
-#endif
-
 /* .rodata */
 #pragma explicit_zero_data on
