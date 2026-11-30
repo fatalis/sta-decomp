@@ -922,5 +922,4 @@ void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
 }
 
 /* .data */
-#pragma explicit_zero_data on
 U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

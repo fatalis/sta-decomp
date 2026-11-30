@@ -4,7 +4,6 @@
 /* used by: door, input_init, input_update, map_collision, map_command,
    matrix_compose, mdl_create_instance, menu, message, pad, player,
    player_se, script_op, text_00171BB0.s */
-#pragma explicit_zero_data on
 
 extern u8 gDoorSbss_00202030[];
 extern u8 gMenuBss_00317230[];

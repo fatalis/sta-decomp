@@ -2,7 +2,6 @@
 
 /* rodata_001FD99B: the game's data at 0x001FD99B..., one object per label. */
 /* used by: save_byte, save_parse */
-#pragma explicit_zero_data on
 
 const u8 gItemObjectRodata_001FD99B[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
 const s8 gSaveParseRodata_001FD9A0[0x1] = { 0x50 };

@@ -8,7 +8,6 @@ typedef struct { s32 type; s32 pad; s8 st; u8 pad9[5]; u8 eE; u8 padF[5]; BF0 x1
 void Snd_PlaySe_3_00131600(s32, s32);
 void Strm_SetFadeStep_1_001304B0(s32);
 s32 Strm_PlayFile_2_00130590(s32, s32, s32);
-#pragma explicit_zero_data on
 const s8 D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
 extern f32 gGameOverResetSbss_0020221C;
 

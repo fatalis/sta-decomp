@@ -2,7 +2,6 @@
 
 /* data_001F32A0: the game's data at 0x001F32A0..., one object per label. */
 /* used by: enemy_list, storage_draw, title */
-#pragma explicit_zero_data on
 
 void Player_LoadModel_1_001C9CD0(void);
 extern s32 gStorageDrawData_001F32B0[];

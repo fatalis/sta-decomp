@@ -384,12 +384,10 @@ f32 d, a, t, dx, dy;
 /* rodata_001FE790 */
 /* rodata_001FE790: the game's data at 0x001FE790..., one object per label. */
 /* used by: ShopProc_DrawItemStats_0_001DE2D0, ShopProc_DrawCommand_2_001DED50, text_001DE2D0.s */
-#pragma explicit_zero_data on
 
 const char D_001FE790[0x5] = "/%3d\000";
 const s32 D_001FE798[0x2] = { 0x43, 0 };
 const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
-#pragma explicit_zero_data reset
 
 /* ShopProc_DrawItemStats_0_001DE2D0 */
 /* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats_0_001DE2D0 stack arg) vs lwc1 f12 order before Text_Draw_2_001875C0, 3 sites */
@@ -624,7 +622,6 @@ f32 d, a, t, dx, dy;
 /* rodata_001FE7CC */
 /* rodata_001FE7CC: the game's data at 0x001FE7CC..., one object per label. */
 /* used by: ShopProc_DrawCommand_2_001DED50 */
-#pragma explicit_zero_data on
 
 const s32 D_001FE7CC[0x1] = { 0 };
 const s8 D_001FE7D0[0x8] = "BUY\000\000\000\000\000";
@@ -634,7 +631,6 @@ const s8 D_001FE7E8[0x5] = "DRAW\000";
 const s8 D_001FE7F0[0x8] = "HEALING\000";
 const s8 D_001FE7F8[0x7] = "REPAIR\000";
 static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
-#pragma explicit_zero_data reset
 
 /* ShopProc_DrawCommand_2_001DED50 */
 
@@ -812,7 +808,6 @@ void Menu_DrawItemFrame_0_001DF470(s32 a0, f32 f) {
 }
 
 /* MenuProc_DrawLabel_0_001DF580 */
-#pragma explicit_zero_data on
 S D_001F3A30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
     S buf;
@@ -843,7 +838,6 @@ u8 gShopMenuBss_004BAB70[0x40];
 char gShopMenuBss_004BAA70[0x100];
 
 /* .data */
-#pragma explicit_zero_data on
 U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

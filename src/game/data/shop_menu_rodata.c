@@ -2,7 +2,6 @@
 
 /* rodata_001FE748: the game's data at 0x001FE748..., one object per label. */
 /* used by: credits, shop_menu */
-#pragma explicit_zero_data on
 
 const s32 gShopMenuRodata_001FE748[0x2] __attribute__((aligned(4))) = { 0x643325, 0 };
 const s32 gShopMenuRodata_001FE750[0x2] __attribute__((aligned(4))) = { 0x2d2d2d, 0 };

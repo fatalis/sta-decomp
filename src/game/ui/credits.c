@@ -45,7 +45,6 @@ extern s32 gCreditsSbss_00202340;
 extern u8 gCreditsSbss_00202348;
 extern f32 gCreditsSdata_00201E44;
 extern f32 gCreditsSdata_00201E48;
-#pragma explicit_zero_data on
 S gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 S gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 extern const s32 gCreditsRodata_001FE730[];
@@ -333,6 +332,5 @@ void Credits_HandleEvent_0_001DD650(s32 *arg0) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };

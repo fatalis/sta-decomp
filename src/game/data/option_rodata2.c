@@ -2,7 +2,6 @@
 
 /* rodata_001FD118: the game's data at 0x001FD118..., one object per label. */
 /* used by: load_menu, option */
-#pragma explicit_zero_data on
 
 const s8 gOptionRodata_001FD118[0x8] = "%d\000\000\000\000\000\000";
 const s8 gOptionRodata_001FD120[0x8] = "MAX\000\000\000\000\000";

@@ -505,7 +505,6 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 u8 gFileBss_002F20C0[0x18010];

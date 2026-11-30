@@ -549,7 +549,6 @@ s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 u8 gSfxAllBss_0042D7E0[0x70];

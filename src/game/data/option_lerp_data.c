@@ -2,7 +2,6 @@
 
 /* data_001F2DA0: the game's data at 0x001F2DA0..., one object per label. */
 /* used by: load_menu, option */
-#pragma explicit_zero_data on
 
 extern u8 gOptionData_001F2A90[];
 extern u8 gOptionData_001F2AC0[];

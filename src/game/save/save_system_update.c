@@ -94,5 +94,4 @@ s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const int gSaveSystemUpdateRodata_0020186C[0x1] = { 0 };

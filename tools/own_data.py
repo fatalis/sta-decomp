@@ -34,7 +34,7 @@ import data_types as dt  # noqa: E402
 import gen_ninja  # noqa: E402
 import move_data  # noqa: E402
 import objfile as of  # noqa: E402
-from names import is_func  # noqa: E402
+from names import all_zero, is_func  # noqa: E402
 from objfile import compile_err, norm_code  # noqa: E402
 
 YAML = ROOT / "config/sta.jp.yaml"
@@ -175,7 +175,7 @@ def owner_def(r, own_ext, hdr_ext, text, labels):
 
 def block(sec, defs, decls):
     head = ["", f"/* .{sec} */"]
-    if sec != "bss":
+    if sec != "bss" and all_zero(defs):
         head.append("#pragma explicit_zero_data on")
     return "\n".join(head + decls + defs) + "\n"
 
@@ -216,8 +216,8 @@ def pick_owner(rec):
 
 
 def inventory():
-    """The data units' objects: [{name, unit, section, size, owner}], for those
-    with an owner."""
+    """The data units' objects: [{name, unit, section, size, owner}], all of
+    them (what a unit keeps is written back from this)."""
     kinds = {".data": "data", ".rodata": "rodata", ".sdata": "sdata", ".sbss": "sbss", ".bss": "bss"}
     alias = {m.group(1): m.group(2) for m in re.finditer(
         r"^(\w+) = (\w+) \+ 0x([0-9A-F]+);", (ROOT / "config/data_aliases.txt").read_text(), re.M)}
@@ -244,9 +244,9 @@ def inventory():
     out = []
     for n, r in objs.items():
         r["users"] = users[n]
-        r["owner"] = pick_owner(r) or (users[n][0] if users[n] else None)
-        if r["owner"]:
-            out.append(r)
+        # "" (only other data names it): it stays, and keeps its data unit
+        r["owner"] = pick_owner(r) or (users[n][0] if users[n] else "")
+        out.append(r)
     return out
 
 

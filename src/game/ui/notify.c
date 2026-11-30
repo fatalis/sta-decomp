@@ -228,9 +228,7 @@ void Notify_DrawItemGold_0_0019FA00(void) {
 }
 
 /* .data */
-#pragma explicit_zero_data on
 V gPauseMenuOpenData_001F3200[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
 V gPauseMenuOpenData_001F3210[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
 
 /* .rodata */
-#pragma explicit_zero_data on

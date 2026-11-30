@@ -729,7 +729,6 @@ void UiAnim_Step_0_00180810(s32 i) {
 }
 
 /* UiProc_DrawText_0_00180CA0 */
-#pragma explicit_zero_data on
 S D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
@@ -792,7 +791,6 @@ void UiProc_DrawText_0_00180CA0(O_UiProc_DrawText_0_00180CA0 *o, s32 a1, u32 mod
 s32 gUiAnimBss_00486980[0x4];
 
 /* .data */
-#pragma explicit_zero_data on
 U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 Q gUiAnimData_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
 Q gUiAnimData_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

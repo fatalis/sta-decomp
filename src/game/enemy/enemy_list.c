@@ -298,11 +298,9 @@ extern Vec gEnemyListData_001F37A0;
 extern s32 gEnemyListSbss_00202274;
 extern f32 gEnemyListSdata_00201DAC;
 /* .rodata */
-#pragma explicit_zero_data on
 extern const f32 D_001FD91C[];
 const f32 gEnemyListRodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 
-#pragma explicit_zero_data on
 const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
 extern s16 gEnemyListBss_004A4774[];
 extern u16 D_004A4776[];
@@ -1355,13 +1353,11 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[0xc4];
 
 /* .data */
-#pragma explicit_zero_data on
 void Player_LoadModel_1_001C9CD0(void);
 s32 gEnemyListData_001F33A0[0x100] = { (s32)Player_LoadModel_1_001C9CD0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 Vec gEnemyListData_001F37A0 = { 128.0f, 128.0f, 128.0f, 1.0f };

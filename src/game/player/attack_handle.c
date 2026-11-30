@@ -119,4 +119,3 @@ void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

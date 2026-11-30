@@ -83,4 +83,3 @@ void DbItem_Draw_0_00196E20(u8 *arg0) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

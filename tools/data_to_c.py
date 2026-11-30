@@ -14,8 +14,8 @@ __attribute__((aligned(N))) from its address, so every object lands where
 splat's label is. The unit is built with `-sdatathreshold 0`
 (tools/compile_c.sh does that for src/game/data/; small objects stay in
 .data, as retail has them) and
-`#pragma explicit_zero_data on` (an all-zero initialiser stays in .data, not
-.bss). A .rodata file gives const objects.
+`#pragma explicit_zero_data on` where an initialiser is all zero (it stays in
+.data, not .bss). A .rodata file gives const objects.
 
 Types: the one the game's C code declares for the label (an `extern` with a
 scalar type, a pointer or a struct whose members share one scalar type);
@@ -29,7 +29,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from names import is_func, data_name  # noqa: E402
+from names import all_zero, is_func, data_name  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -428,7 +428,7 @@ def unit_text(src, labels):
     stem = f"{Path(src).name.split('.')[1]}_{labels[0][1]:08X}"
     out = ['#include "common.h"', "",
            f"/* {stem}: the game's data at 0x{labels[0][1]:08X}..., one object per label. */",
-           "#pragma explicit_zero_data on", ""]
+           *(["#pragma explicit_zero_data on"] if all_zero(defs) else []), ""]
     ext = []
     for s in sorted(need):
         if is_func(s):

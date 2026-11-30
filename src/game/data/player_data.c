@@ -2,7 +2,6 @@
 
 /* data_001F3850: the game's data at 0x001F3850..., one object per label. */
 /* used by: map_area_load, player */
-#pragma explicit_zero_data on
 
 f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
 f32 gPlayerData_001F3860[0x4] = { 1000.0f, 15000.0f, 0.0f, 1.0f };

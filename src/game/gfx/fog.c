@@ -98,5 +98,11 @@ void Fog_UpdatePlanes_0_0015D300(void) {
 }
 
 /* .data */
-#pragma explicit_zero_data on
 f32 gFogData_001F2060[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+/* .data */
+Vec gPlayerData_001F2070[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
+
+/* .data */
+Vec gPlayerData_001F2080[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+Vec gPlayerData_001F20C0[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };

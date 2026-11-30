@@ -802,7 +802,6 @@ f:
 s32 gMenuBss_00497B60[0x8];
 
 /* .data */
-#pragma explicit_zero_data on
 void Option_DrawFrame_0_0018E980(void);
 void (*gMenuData_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 f32 gMenuData_001F29E0[4] = { -2.89f, -2.89f, -2.89f, -2.89f };

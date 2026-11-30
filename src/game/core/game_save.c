@@ -47,4 +47,3 @@ void Game_InitSaveIcon_1_00128D10(void) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

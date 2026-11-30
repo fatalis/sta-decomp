@@ -4849,7 +4849,6 @@ void PlayerData_InitNew_0_001C9EA0(void) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 u8 gPlayerBss_004B4D10[0x10a0];

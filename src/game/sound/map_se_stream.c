@@ -191,7 +191,6 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const char gMapSeStreamRodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 
 /* .bss */

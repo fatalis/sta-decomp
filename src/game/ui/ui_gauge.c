@@ -5,6 +5,7 @@
 #include "game/gfx.h"
 #include "game/math.h"
 typedef struct { f32 m[4]; f32 x; f32 y; } S_Ui_DrawGauge_0_00182EF0;
+typedef union { f32 raw[0x8]; S_Ui_DrawGauge_0_00182EF0 v; } U_GaugeFrame;
 typedef struct { u8 r; u8 g; u8 b; u8 a; } Col_Ui_DrawGauge_0_00182EF0;
 typedef struct { u8 pad[0x6C]; s8 *p; } O_Ui_DrawCursorB_0_00183090;
 typedef struct 
@@ -84,7 +85,7 @@ typedef struct {
 } O_Menu_DrawStatRing_0_00186440;
 typedef struct { u8 pad0[0x54]; R_MenuProc_DrawGauge_0_00185030 *x54; u8 pad58[4]; R_MenuProc_DrawGauge_0_00185030 *x5C; } G;
 typedef struct { s16 lo; s16 hi; } P;
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2770[] __attribute__((aligned(16)));
+extern U_GaugeFrame gUiGaugeData_001F2770;
 extern u8 D_0048D141[];
 extern u8 D_0048D142[];
 extern u8 D_0048D143[];
@@ -93,8 +94,6 @@ extern O_Ui_LoadItemImageSmall_3_001833E0 *gUiGaugeBss_0048D110[];
 extern Col_Ui_DrawWindow_0_00183650 gUiGaugeSbss_002020A8;
 extern s32 gUiGaugeBss_0048D0E0[];
 extern s32 D_0048D0E4[];
-extern M2C_UNK gStrMapsheetMs04dTdc_001FC9F0[];
-extern M2C_UNK gStrMs04d_001FCA08[];
 extern s8 *gUiGaugeSbss_002020AC;
 extern s32 gUiGaugeBss_0048D0F0[];
 extern s32 gUiGaugeBss_0048D0F4[];
@@ -104,36 +103,26 @@ extern s32 gUiGaugeBss_0048D100[];
 extern s32 gUiGaugeBss_0048D104[];
 extern s32 gUiGaugeBss_0048D108[];
 extern s32 gUiGaugeBss_0048D10C[];
-extern M2C_UNK gStrAreaM04dTdc_001FCA10[];
-extern M2C_UNK gStrM04d_001FCA20[];
-extern M2C_UNK gStrItemImg04dTdc_001FCA60[];
-extern M2C_UNK gStrImg04d_001FCA78[];
 extern G_MenuProc_DrawScrolled_0_00184CF0 gUiGaugeBss_0048D060;
 extern char gUiGaugeBss_0048CE40[];
 extern s32 gUiGaugeBss_0048CF40[];
 extern s32 gUiGaugeBss_0048CFC0[];
 extern s32 gUiGaugeBss_0048CF80[];
 extern s32 gUiGaugeBss_0048D000[];
-extern s8 gUiGaugeRodata_001FCA80[];
-extern s8 gUiGaugeRodata_001FCA88[];
 extern f32 gUiGaugeSbss_002020A4;
 extern f32 gUiGaugeSbss_002020A0;
-extern u8 gUiGaugeRodata_001FC9C0[];
-extern u8 gUiGaugeRodata_001FC9D8[];
 extern s32 gUiGaugeSdata_00201CDC;
 extern s32 gUiGaugeSdata_00201CE0;
 extern s32 gUiGaugeSdata_00201CE4;
 extern s32 gUiGaugeSdata_00201CE8;
-extern s8 gUiGaugeRodata_001FCA30[];
-extern s8 gUiGaugeRodata_001FCA48[];
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2700;
+extern U_GaugeFrame gUiGaugeData_001F2700;
 extern f32 gUiGaugeSbss_00202084;
 extern f32 gUiGaugeSbss_002020B0;
 extern f32 gUiGaugeSbss_002020B4;
 extern f32 gUiGaugeSbss_002020B8;
 extern f32 gUiGaugeSbss_002020BC;
 extern V gUiGaugeData_001F26F0[];
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F26D0;
+extern U_GaugeFrame gUiGaugeData_001F26D0;
 extern s32 gUiGaugeSbss_0020207C;
 extern s32 gUiGaugeSbss_00202080;
 extern f32 gUiGaugeSbss_00202088;
@@ -142,12 +131,9 @@ extern f32 gUiGaugeSbss_00202090;
 extern f32 gUiGaugeSbss_00202094;
 extern f32 gUiGaugeSbss_00202098;
 extern f32 gUiGaugeSbss_0020209C;
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2630;
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2650;
-extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2670;
-extern s8 gUiGaugeRodata_001FCB80[];
-extern s8 gUiGaugeRodata_001FCB88[];
-extern s8 gUiGaugeRodata_001FCB90[];
+extern U_GaugeFrame gUiGaugeData_001F2630;
+extern U_GaugeFrame gUiGaugeData_001F2650;
+extern U_GaugeFrame gUiGaugeData_001F2670;
 void Ui_DrawCursorB_0_00183090(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Ui_DrawElemAt_0_001832D0(s8 *arg0, s32 arg1, s32 arg2);
 void Ui_LoadItemImageSmall_3_001833E0(s32 arg0, s32 arg1);
@@ -194,6 +180,21 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
 
 /* Ui_DrawGauge_0_00182EF0 */
 /* .bss */
+/* .data */
+/* .rodata */
+/* .rodata */
+
+
+U_GaugeFrame gUiGaugeData_001F2630 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_GaugeFrame gUiGaugeData_001F2650 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_GaugeFrame gUiGaugeData_001F2670 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+s8 *gMenuProcDrawWeightData_001F2690[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
+U_GaugeFrame gMenuProcDrawWeightData_001F26B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_GaugeFrame gUiGaugeData_001F26D0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+V gUiGaugeData_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
+U_GaugeFrame gUiGaugeData_001F2700 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_GaugeFrame gMenuProcDrawItemStatsData_001F2720 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+
 s8 gUiGaugeBss_0048D170[0x1e0];
 
 void Ui_DrawGauge_0_00182EF0(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
@@ -201,7 +202,7 @@ void Ui_DrawGauge_0_00182EF0(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32
     Col_Ui_DrawGauge_0_00182EF0 col;
     s8 *o;
 
-    t = gUiGaugeData_001F2770[0];
+    t = gUiGaugeData_001F2770.v;
     o = *(s8 **)((s8 *)MenuLayout_GetSub_1_00189020(0) + 0x84);
     col.r = 0x80;
     col.g = 0x80;
@@ -340,7 +341,7 @@ void Ui_LoadItemImageSmall_3_001833E0(s32 arg0, s32 arg1) {
         }
         {
             Buf_Ui_LoadItemImageSmall_3_001833E0 s = {0};
-            sprintf(&s, gUiGaugeRodata_001FC9C0, *cur);
+            sprintf(&s, ("item/imgs%04d.tdc"), *cur);
             *pp = ImageLoader_Request_1_001E1570(&s, arg1);
         }
         e->f[0] = 4.0f;
@@ -356,7 +357,7 @@ void Ui_LoadItemImageSmall_3_001833E0(s32 arg0, s32 arg1) {
     o = *pp;
     if (o != NULL && !o->b1 && !o->b2 && o->b0) {
         u8 buf2[16];
-        sprintf(buf2, gUiGaugeRodata_001FC9D8, *cur);
+        sprintf(buf2, ("imgs%04d"), *cur);
         if ((x = (*pp)->first) != 0) {
             e->p = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(buf2), x);
             (*(O_Ui_LoadItemImageSmall_3_001833E0 **)((s8 *)gUiGaugeBss_0048D110 + arg1 * 4))->b2 = 1;
@@ -419,7 +420,7 @@ void Ui_LoadMapSheet_3_00183750(s32 arg0) {
         gUiGaugeSdata_00201CE4 = -1;
         {
             Buf_Ui_LoadMapSheet_3_00183750 s = {0};
-        sprintf(s.b, gStrMapsheetMs04dTdc_001FC9F0, gUiGaugeSdata_00201CE8);
+        sprintf(s.b, "mapsheet/ms%04d.tdc", gUiGaugeSdata_00201CE8);
             gUiGaugeSbss_002020AC = ImageLoader_Request_1_001E1570(s.b, 0xA);
             gUiGaugeBss_0048D0F0[0] = 0;
             gUiGaugeBss_0048D0F4[0] = 0;
@@ -437,7 +438,7 @@ void Ui_LoadMapSheet_3_00183750(s32 arg0) {
     if (gUiGaugeSbss_002020AC != NULL) {
             temp_a0 = M2C_FIELD(gUiGaugeSbss_002020AC, u8 *, 8);
             if ((((u64) ((s64) temp_a0 << 0x3E) >> 0x3F) == 0) && (((u64) ((s64) temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, gStrMs04d_001FCA08, gUiGaugeSdata_00201CE8);
+                sprintf(name, "ms%04d", gUiGaugeSdata_00201CE8);
                 temp_s0 = M2C_FIELD(gUiGaugeSbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
                     ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(name), temp_s0);
@@ -476,7 +477,7 @@ void Ui_LoadAreaImage_3_00183970(s32 arg0) {
         gUiGaugeSdata_00201CE8 = -1;
         {
             Buf_Ui_LoadMapSheet_3_00183750 s = {0};
-        sprintf(s.b, gStrAreaM04dTdc_001FCA10, gUiGaugeSdata_00201CE4);
+        sprintf(s.b, "area/m%04d.tdc", gUiGaugeSdata_00201CE4);
             gUiGaugeSbss_002020AC = ImageLoader_Request_1_001E1570(s.b, 0xA);
             gUiGaugeBss_0048D0F0[0] = 0;
             gUiGaugeBss_0048D0F4[0] = 0;
@@ -494,7 +495,7 @@ void Ui_LoadAreaImage_3_00183970(s32 arg0) {
     if (gUiGaugeSbss_002020AC != NULL) {
             temp_a0 = M2C_FIELD(gUiGaugeSbss_002020AC, u8 *, 8);
             if ((((u64) ((s64) temp_a0 << 0x3E) >> 0x3F) == 0) && (((u64) ((s64) temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, gStrM04d_001FCA20, gUiGaugeSdata_00201CE4);
+                sprintf(name, "m%04d", gUiGaugeSdata_00201CE4);
                 temp_s0 = M2C_FIELD(gUiGaugeSbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
                     ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(name), temp_s0);
@@ -530,7 +531,7 @@ void Ui_LoadCharImage_3_00183B90(s32 id) {
         gUiGaugeSdata_00201CE8 = -1;
         {
         s8 buf[0x100] = {0};
-        sprintf(buf, gUiGaugeRodata_001FCA30, gUiGaugeSdata_00201CE0);
+        sprintf(buf, ("chrimg/cimg%04d.tdc"), gUiGaugeSdata_00201CE0);
         ((Res *)gUiGaugeSbss_002020AC) = ImageLoader_Request_1_001E1570(buf, 10);
         gUiGaugeBss_0048D0F0[0] = 0.0f;
         gUiGaugeBss_0048D0F4[0] = 0.0f;
@@ -545,7 +546,7 @@ void Ui_LoadCharImage_3_00183B90(s32 id) {
     }
     if (((Res *)gUiGaugeSbss_002020AC) && !((Res *)gUiGaugeSbss_002020AC)->f8.f.b1 && !((Res *)gUiGaugeSbss_002020AC)->f8.f.b2 && ((Res *)gUiGaugeSbss_002020AC)->f8.f.b0) {
         s8 name[16];
-        sprintf(name, gUiGaugeRodata_001FCA48, gUiGaugeSdata_00201CE0);
+        sprintf(name, ("cimg%04d"), gUiGaugeSdata_00201CE0);
         r = ((Res *)gUiGaugeSbss_002020AC)->x0;
         if (r) {
             D_0048D0E4[0] = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(name), r);
@@ -582,7 +583,7 @@ void Ui_LoadItemImage_3_00183DC0(s32 arg0) {
         gUiGaugeSdata_00201CE8 = -1;
         {
             Buf_Ui_LoadMapSheet_3_00183750 s = {0};
-        sprintf(s.b, gStrItemImg04dTdc_001FCA60, gUiGaugeSdata_00201CDC);
+        sprintf(s.b, "item/img%04d.tdc", gUiGaugeSdata_00201CDC);
             gUiGaugeSbss_002020AC = ImageLoader_Request_1_001E1570(s.b, 0xA);
             gUiGaugeBss_0048D0F0[0] = 0;
             gUiGaugeBss_0048D0F4[0] = 0;
@@ -600,7 +601,7 @@ void Ui_LoadItemImage_3_00183DC0(s32 arg0) {
     if (gUiGaugeSbss_002020AC != NULL) {
             temp_a0 = M2C_FIELD(gUiGaugeSbss_002020AC, u8 *, 8);
             if ((((u64) ((s64) temp_a0 << 0x3E) >> 0x3F) == 0) && (((u64) ((s64) temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, gStrImg04d_001FCA78, gUiGaugeSdata_00201CDC);
+                sprintf(name, "img%04d", gUiGaugeSdata_00201CDC);
                 temp_s0 = M2C_FIELD(gUiGaugeSbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
                     ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(name), temp_s0);
@@ -671,10 +672,7 @@ u8 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetStatValue_0_00187130(s32, s32);
 void strcpy(s8 *, s8 *);
 s32 Item_GetCategory_0_001AFBD0(s32);
-extern S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawItemStatsData_001F2720;
-extern s8 gMenuProcDrawItemStatsRodata_001FCA90[];
-extern s8 gStr3d_001FCA98[];
-extern s8 gMenuProcDrawItemStatsRodata_001FCAA0[];
+extern U_GaugeFrame gMenuProcDrawItemStatsData_001F2720;
 extern s8 gUiGaugeBss_0048D0A0[];
 extern f32 gUiGaugeBss_0048D0CC[];
 extern f32 gUiGaugeBss_0048D0D0[];
@@ -705,7 +703,7 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
     E_MenuProc_DrawItemStats_0_00184280 *e;
     s32 k;
 
-    buf = gMenuProcDrawItemStatsData_001F2720;
+    buf = gMenuProcDrawItemStatsData_001F2720.v;
     if (mode < 600) {
         buf.x = o->x30;
         buf.y = o->x34;
@@ -743,16 +741,16 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
             } else {
                 *(u32 *)&c1 = 0x80808080;
             }
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCA80, *Inventory_GetEntry_1_001CC3F0(id));
+            sprintf(gUiGaugeBss_0048CE40, ("%3d"), *Inventory_GetEntry_1_001CC3F0(id));
             k = (s16)id;
             if (Item_GetCategory_0_001AFBD0(k) == 0) {
-                strcpy(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCA88);
+                strcpy(gUiGaugeBss_0048CE40, ("---"));
             } else if (Item_GetCategory_0_001AFBD0(k) == 1) {
                 e = Item_GetTable_1_001AFC90();
                 switch (((E_MenuProc_DrawItemStats_0_00184280 *)((s32)e + id * 0x90))->x20) {
                 case 5:
                 case 6:
-                    strcpy(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCA88);
+                    strcpy(gUiGaugeBss_0048CE40, ("---"));
                 }
             }
             txt_MenuProc_DrawItemStats_0_00184280(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c1, &t1);
@@ -763,9 +761,9 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
             k = Item_GetDurability_0_001848A0(id);
             *(u32 *)&c2 = 0x80808080;
             if (k == 0) {
-                strcpy(gUiGaugeBss_0048CE40, gMenuProcDrawItemStatsRodata_001FCA90);
+                strcpy(gUiGaugeBss_0048CE40, ("/---"));
             } else {
-                sprintf(gUiGaugeBss_0048CE40, gStr3d_001FCA98, k);
+                sprintf(gUiGaugeBss_0048CE40, ("/%3d"), k);
             }
             txt_MenuProc_DrawItemStats_0_00184280(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c2, &t2);
         }
@@ -788,7 +786,7 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
             *(u32 *)&c3 = 0x80808080;
             /* float to double: an fptodp call generated with stale argument
              * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-            sprintf(gUiGaugeBss_0048CE40, gMenuProcDrawItemStatsRodata_001FCAA0, e->weight / 10.0f);
+            sprintf(gUiGaugeBss_0048CE40, ("%3.1f"), e->weight / 10.0f);
             txt_MenuProc_DrawItemStats_0_00184280(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c3, &t3);
         }
         break;
@@ -804,10 +802,6 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
 }
 
 /* Item_GetDurability_0_001848A0 */
-extern const char D_001FCB08[];
-extern const char D_001FCB18[];
-extern const char D_001FCB28[];
-extern const char D_001FCB30[];
 
 /* Item_GetDurability_0_001848A0 */
 s32 Item_GetDurability_0_001848A0(s32 a) { s32 r = 0; E *e = Item_GetTable_1_001AFC90() + a; if (e == NULL || a == -1) return -1; if (e->xA == 1) { switch (e->x20) { case 5: case 6: r = 0; break; default: r = e->x3C; break; } } else if (e->xA == 2) { r = e->x3C; } return r; }
@@ -955,7 +949,7 @@ void MenuProc_DrawGauge_0_00185030(O_Item_GetDurability_0_001848A0 *o, s32 a1, u
     R_MenuProc_DrawGauge_0_00185030 *r;
     s32 n;
 
-    buf = gUiGaugeData_001F2700;
+    buf = gUiGaugeData_001F2700.v;
     gUiGaugeSbss_00202084 += 0.01f;
     if (mode < 2000) {
         buf.x = o->x30;
@@ -1097,7 +1091,7 @@ void MenuProc_DrawHpMp_1_00185740(O_Item_GetDurability_0_001848A0 *o, s32 a1, u3
     s32 v;
     if (mode < 200) {
         S_Ui_DrawGauge_0_00182EF0 buf;
-        buf = gUiGaugeData_001F26D0;
+        buf = gUiGaugeData_001F26D0.v;
         buf.x = o->x30;
         buf.y = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, &o->x2C, &buf, mode);
@@ -1106,13 +1100,13 @@ void MenuProc_DrawHpMp_1_00185740(O_Item_GetDurability_0_001848A0 *o, s32 a1, u3
     switch (mode) {
     case 200:
         *(u32 *)&c8 = 0x80808080;
-        sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB08, a3[2], a3[0]);
+        sprintf(gUiGaugeBss_0048CE40, "HP %4d/%4d", a3[2], a3[0]);
         *(f32 *)((s32)o + 0x38) += 4.0f;
         draw_Item_GetDurability_0_001848A0(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c8);
         break;
     case 201:
         *(u32 *)&c9 = 0x80808080;
-        sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB18, a3[3], a3[1]);
+        sprintf(gUiGaugeBss_0048CE40, "MP %4d/%4d", a3[3], a3[1]);
         draw_Item_GetDurability_0_001848A0(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c9);
         break;
     case 202:
@@ -1120,10 +1114,10 @@ void MenuProc_DrawHpMp_1_00185740(O_Item_GetDurability_0_001848A0 *o, s32 a1, u3
         if (v == 0) break;
         if (v < 0) {
             *(u32 *)&ca = 0x80404080;
-            sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB28, v);
+            sprintf(gUiGaugeBss_0048CE40, " %d", v);
         } else {
             *(u32 *)&ca = 0x80804040;
-            sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB30, v);
+            sprintf(gUiGaugeBss_0048CE40, " +%d", v);
         }
         x = o->x38 + 10.0f;
         y = o->x3C;
@@ -1134,10 +1128,10 @@ void MenuProc_DrawHpMp_1_00185740(O_Item_GetDurability_0_001848A0 *o, s32 a1, u3
         if (v == 0) break;
         if (v < 0) {
             *(u32 *)&cb = 0x80404080;
-            sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB28, v);
+            sprintf(gUiGaugeBss_0048CE40, " %d", v);
         } else {
             *(u32 *)&cb = 0x80804040;
-            sprintf(gUiGaugeBss_0048CE40, (void *)D_001FCB30, v);
+            sprintf(gUiGaugeBss_0048CE40, " +%d", v);
         }
         x = o->x38 + 10.0f;
         y = o->x3C;
@@ -1198,15 +1192,8 @@ void Menu_DrawRingE_0_00185B40(s32 a0, f32 f) {
 
 /* MenuProc_DrawWeight_0_00185D70 */
 s32 PlayerData_GetStatusTimer_0_001CE200(s32);
-extern S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawWeightData_001F26B0;
-extern u8 gStrPoison_001FC980[];
-extern u8 gMenuProcDrawWeightRodata_001FC988[];
-extern u8 gMenuProcDrawWeightRodata_001FC998[];
-extern u8 gStrGravity_001FC9A8[];
-extern u8 gStrCurse_001FC9B0[];
-extern u8 gStrSeal_001FC9B8[];
+extern U_GaugeFrame gMenuProcDrawWeightData_001F26B0;
 extern f32 gUiGaugeBss_0048D040[];
-extern const char D_001FCB38[];
 extern s8 *gMenuProcDrawWeightData_001F2690[];
 extern s32 gMenuProcDrawWeightSbss_00202078;
 extern s32 gMenuProcDrawWeightSbss_00202074;
@@ -1235,7 +1222,7 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
     s32 r;
     R_MenuProc_DrawGauge_0_00185030 *g;
 
-    buf = gMenuProcDrawWeightData_001F26B0;
+    buf = gMenuProcDrawWeightData_001F26B0.v;
     if (mode < 300) {
         buf.x = o->x30;
         buf.y = o->x34;
@@ -1298,7 +1285,7 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
         /* float to double: fptodp calls generated with stale argument registers
          * (tools/mwcc_state.py, config/game_cflags.txt); here that reaches back
          * to the function's entry, where a0 and a1 stay unused */
-        sprintf(gUiGaugeBss_0048CE40, gMenuProcDrawItemStatsRodata_001FCAA0, (u16)a3->max / 10.0f);
+        sprintf(gUiGaugeBss_0048CE40, ("%3.1f"), (u16)a3->max / 10.0f);
         txt_MenuProc_DrawWeight_0_00185D70(gUiGaugeBss_0048CE40, col, o, 2, 0.8f);
         break;
     case 303:
@@ -1307,7 +1294,7 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
         if (a3->hp < 0) a3->hp = 0;
         if (a3->hp > 999) a3->hp = 999;
         col.w = 0x80808080;
-        sprintf(gUiGaugeBss_0048CE40, (s8 *)D_001FCB38, (u16)a3->hp / 10.0f);
+        sprintf(gUiGaugeBss_0048CE40, "/%3.1f", (u16)a3->hp / 10.0f);
         txt_MenuProc_DrawWeight_0_00185D70(gUiGaugeBss_0048CE40, col, o, 0, 0.8f);
         break;
     case 304:
@@ -1325,15 +1312,7 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
 /* rodata_001FCB08 */
 /* rodata_001FCB08: the game's data at 0x001FCB08..., one object per label. */
 /* used by: MenuProc_DrawHpMp_1_00185740, text_00185740.s */
-#pragma explicit_zero_data on
 
-const char D_001FCB08[0x10] __attribute__((aligned(8))) = "HP %4d/%4d\000\000\000\000\000\000";
-const char D_001FCB18[0x10] __attribute__((aligned(8))) = "MP %4d/%4d\000\000\000\000\000\000";
-const char D_001FCB28[0x8] = { 0x20, 0x25, 0x64, 0, 0, 0, 0, 0 };
-const char D_001FCB30[0x8] = { 0x20, 0x2b, 0x25, 0x64, 0, 0, 0, 0 };
-const char D_001FCB38[0x7] = "/%3.1f\000";
-static const u8 pad_001FCB3F[0x1] __attribute__((aligned(1))) = { 0 };
-#pragma explicit_zero_data reset
 
 /* func_00186440_ */
 
@@ -1448,13 +1427,13 @@ void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id
     s32 idx;
     s32 *cnt;
 
-    buf = gUiGaugeData_001F2630;
+    buf = gUiGaugeData_001F2630.v;
     lo = (s16)(p & 0xFFFF);
     hi = (s16)((p >> 16) & 0xFFFF);
     idx = id - 0xBB9;
     if (mode < 100) {
         S_Ui_DrawGauge_0_00182EF0 b2;
-        b2 = gUiGaugeData_001F2650;
+        b2 = gUiGaugeData_001F2650.v;
         b2.x = o->x30;
         b2.y = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, o->x10, o->x2C, &b2, mode);
@@ -1464,7 +1443,7 @@ void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id
     case 100: {
         S_Ui_DrawGauge_0_00182EF0 b3;
         R_MenuProc_DrawGauge_0_00185030 *r;
-        b3 = gUiGaugeData_001F2670;
+        b3 = gUiGaugeData_001F2670.v;
         r = &((G *)MenuLayout_GetSub_1_00189020(0))->x54[id - 0xBB9];
         col.w = (0x30808080);
         b3.x = o->x38;
@@ -1495,9 +1474,9 @@ void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id
         col.w = 0x80808080;
         col.c.a = gUiGaugeBss_0048CFC0[idx];
         if (v >= 0) {
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCA80, v);
+            sprintf(gUiGaugeBss_0048CE40, ("%3d"), v);
         } else {
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCA88, v);
+            sprintf(gUiGaugeBss_0048CE40, ("---"), v);
         }
         draw_Menu_DrawStatRing_0_00186440(o->x38, o->x3C, gUiGaugeBss_0048CE40, col, 0.9f);
         break;
@@ -1514,13 +1493,13 @@ void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id
         }
         if (v < 0) {
             col.w = 0x80404080;
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCB80, v);
+            sprintf(gUiGaugeBss_0048CE40, ("%d"), v);
         } else if (v > 0) {
             col.w = 0x80804040;
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCB88, v);
+            sprintf(gUiGaugeBss_0048CE40, ("+%d"), v);
         } else {
             col.w = 0x80808080;
-            sprintf(gUiGaugeBss_0048CE40, gUiGaugeRodata_001FCB90, v);
+            sprintf(gUiGaugeBss_0048CE40, (" "), v);
         }
         col.c.a = *cnt;
         draw_Menu_DrawStatRing_0_00186440(o->x38, o->x3C, gUiGaugeBss_0048CE40, col, 0.8f);
@@ -1551,3 +1530,8 @@ u8 gUiGaugeBss_004869D0[0x6e0];
 u8 gUiGaugeBss_004869B0[0x20];
 s32 gUiGaugeBss_004869A0[0x4];
 u8 gUiGaugeBss_00486990[0x10];
+
+/* .data */
+U_GaugeFrame gUiGaugeData_001F2770 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+
+/* .rodata */

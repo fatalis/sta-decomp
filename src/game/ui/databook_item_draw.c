@@ -365,7 +365,6 @@ void DbItem_Update_0_00197B80(P *p) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 f32 gDatabookItemDrawBss_004A1440[0x4];

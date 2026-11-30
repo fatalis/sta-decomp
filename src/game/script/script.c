@@ -25,7 +25,6 @@ extern s32 gScriptEventSbss_00201FA4;
 extern void *gEnemyScriptSbss_00201FA8;
 extern s8 * gScriptData_001F1C50[];
 void ScrCmd_NopE_2_00164F00(void);
-#pragma explicit_zero_data on
 s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00 };
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 *D_0033F500[0x10];

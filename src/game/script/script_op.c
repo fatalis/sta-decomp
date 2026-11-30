@@ -229,7 +229,6 @@ s8 Script_Exec_2_00166170(Mgr *o, Slot *s) {
 Fn gScriptOpBss_0033F540[0x190 / sizeof(Fn)];
 
 /* .data */
-#pragma explicit_zero_data on
 void MapCmd_AddItem_0_0017CE70(void);
 void MapCmd_CopyVar_0_0017D1C0(void);
 void MapCmd_FadeLight_0_0017C6F0(void);

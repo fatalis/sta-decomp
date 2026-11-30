@@ -48,7 +48,6 @@ typedef struct { u8 p[0x10]; Vec x10; u8 p20[0x5E]; u16 n; u8 p80[0xEC]; E_Map_S
 typedef struct { char p[0x10]; f32 a[4]; f32 b[4]; f32 f; } T;
 extern s32 D_002022C4;
 extern Mtx gMatrixFromData_001F2170;
-#pragma explicit_zero_data on
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern s32 gMapAreaLoadSbss_002022B4;
 extern f32 gMapAreaLoadData_001F3850[4];

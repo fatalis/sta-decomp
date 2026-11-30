@@ -85,10 +85,8 @@ void UiAnim_Get_1_0017F840(s32, s32 *);
 /* Databook_Draw_0_001952B0 */
 /* .data */
 /* .rodata */
-#pragma explicit_zero_data on
 const s8 gDatabookRodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
-#pragma explicit_zero_data on
 u8 gDatabookData_001F2E00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 Q2 gDatabookData_001F2E40 = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
 s32 gDatabookData_001F2E60[0x4] = { 0, 1, 2, 0 };
@@ -134,7 +132,6 @@ void Databook_UpdateWrap_0_00195410(s32 arg0) {
 }
 
 /* Databook_GetTab_0_00195420 */
-#pragma explicit_zero_data on
 s32 D_001F2E70[0x4] = { (s32)"MAP", (s32)"CREATURE", (s32)"ITEM" };
 s32 Databook_GetTab_0_00195420(s32 i)
 {
@@ -481,4 +478,3 @@ void Databook_LoadRes_3_00195C00(s8 *arg0) {
 void DbCharProc_Layout_0_00195D80(s32 i, f32 *a1, f32 *a2) { s32 sp; f32 f; UiAnim_Get_1_0017F840(3, &sp);  if (i >= gDatabookSbss_00202154 - 3 && i <= gDatabookSbss_00202154 + 3) { f = a2[2] - (f32)i; gDatabookSdata_00201D24[i] = f; a1[5] = f; return; } gDatabookSdata_00201D24[i] = -5.0f; a1[5] = -5.0f; }
 
 /* .rodata */
-#pragma explicit_zero_data on

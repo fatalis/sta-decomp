@@ -97,7 +97,6 @@ void MenuProc_Run_1_0018B320(M *m)
 }
 
 /* MenuProc_DrawConfirm_0_0018B380 */
-#pragma explicit_zero_data on
 S D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline void cat(s8 *d, s8 *s) { s32 n = strlen(s); memcpy(d + strlen(d), s, n + 1); }
 
@@ -174,7 +173,6 @@ void Menu_SetCursor_1_0018B840(s32 i, s32 v)
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 s32 gMenuProcBss_004A0F90[0xc];

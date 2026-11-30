@@ -21,7 +21,6 @@ extern s32 gSaveSystemStepBss_004BC39C[];
 u8 gSaveSystemStepBss_004BCF40[0x3d0];
 u8 gSaveSystemStepBss_004BCBC0[0x380];
 
-#pragma explicit_zero_data on
 
 char D_004BCB80[0x40];
 extern s32 D_004BC740[];
@@ -633,7 +632,6 @@ s32 SaveSys_SetPort_1_001E82A0(s32 a) {
 }
 
 /* SaveSys_ClassifyEntry_2_001E8310 */
-#pragma explicit_zero_data on
 
 void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     s32 n;

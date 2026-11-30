@@ -132,7 +132,6 @@ out:
 
 /* Coll_TestCellTriangles_1_00152700 */
 /* Coll_TestCellTriangles_1_00152700 */
-#pragma explicit_zero_data on
 F3 D_001F2020 = { 2.0f, 2.0f, 2.0f };
 F3 D_001F2030 = { 2.0f, 2.0f, 2.0f };
 

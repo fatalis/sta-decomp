@@ -72,6 +72,12 @@ s32 sceGsSyncV(s32);
 void sceGsSwapDBuff(s8 *, s32);
 
 /* GsPkt_ResetFrame_1_00153770 */
+/* .bss */
+Mtx gGameMainBss_002F1680;
+Mtx gGsPacketBss_002F1640;
+Mtx gGsPacketBss_002F1600;
+Mtx gMdlDrawWithOverlayBss_002F15C0;
+
 static inline void push_GsPkt_ResetFrame_1_00153770(u64 v, u64 r) {
     Q_GsPkt_ResetFrame_1_00153770 q;
     s32 p;

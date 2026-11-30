@@ -180,7 +180,6 @@ s32 Save_GetData_1_001A9400(void) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
 const s8 gSaveParseRodata_001FD988[8] = "END_";
 const s8 gSaveParseRodata_001FD990[8] = "OPTa";
 const s8 gSaveParseRodata_001FD998[0x1] = { 0x53 };

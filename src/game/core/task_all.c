@@ -26,7 +26,6 @@ void Res_Read_1_0014DC50(void);
 void Res_ReleaseHandle_0_0014DC00(void);
 
 /* .data */
-#pragma explicit_zero_data on
 void Res_Open_0_0014DC70(void);
 void Res_Read_1_0014DC50(void);
 void Res_Free_0_0014DC10(void);

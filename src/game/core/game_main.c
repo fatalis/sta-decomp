@@ -1181,7 +1181,6 @@ loop_1:
 }
 
 /* .data */
-#pragma explicit_zero_data on
 s8 gGameMainData_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
 f32 gGameMainData_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
 VQ gGameMainData_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
@@ -1190,7 +1189,6 @@ VQ gGameMainData_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 VQ gGameMainData_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 /* .rodata */
-#pragma explicit_zero_data on
 
 /* .bss */
 s32 gGameMainBss_00222740[0x4];

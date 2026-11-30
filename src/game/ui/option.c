@@ -241,7 +241,6 @@ void sprintf(s8 *, s8 *, ...);
 
 /* Hud_Draw_0_0018E480 */
 /* .data */
-#pragma explicit_zero_data on
 extern u8 gStrMono_001FCE60[];
 extern u8 gStrSound_001FCE88[];
 extern u8 gOptionRodata_001FCEB0[];
@@ -1090,7 +1089,6 @@ s32 Option_MapKeyTypeE_0_00190720(s32 x)
 }
 
 /* Option_MapKeyTypeF_0_00190770 */
-#pragma explicit_zero_data on
 s32 D_001F2B40[0x4] = { (s32)gStrSoundSetting_001FCE08, (s32)gOptionRodata_001FCE18, (s32)gOptionRodata_001FCE30, (s32)gOptionRodata_001FCE50 };
 
 s32 Option_MapKeyTypeF_0_00190770(s32 x)
@@ -1470,7 +1468,6 @@ f32 gOptionBss_004A1060[0x4];
 u8 gOptionBss_004A1050[0x10];
 
 /* .data */
-#pragma explicit_zero_data on
 s32 gOptionData_001F2B50[0x4] = { (s32)gStrMono_001FCE60, (s32)gStrStereo_001FCE68, (s32)gOptionRodata_001FCE70, 0 };
 s32 gOptionData_001F2B60[0x4] = { (s32)gStrSound_001FCE88, (s32)gOptionRodata_001FCE90, (s32)gOptionRodata_001FCEA0, 0 };
 s32 gOptionData_001F2B70[0x4] = { (s32)gOptionRodata_001FCEB0, (s32)gStrScreenRatio_001FCEC0, (s32)gOptionRodata_001FCED0, 0 };

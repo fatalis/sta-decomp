@@ -431,7 +431,8 @@ stretch of splat's data:
 - Objects of 8 bytes or less go to `.sdata`/`.sbss`; `-sdatathreshold 0`
   (added by compile_c.sh for src/game/data/) keeps them in `.data`/`.bss`.
 - An all-zero initialiser goes to `.bss`; `#pragma explicit_zero_data on`
-  keeps it in `.data`.
+  keeps it in `.data`. Only non-const objects need it; the tools write it
+  where one is there.
 - Defining a table in the unit that reads it can change that unit's code
   (CodeWarrior folds values it can see), so tables nothing owns live in a
   data-only unit and their readers keep an `extern`.

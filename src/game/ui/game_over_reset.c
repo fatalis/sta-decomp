@@ -25,7 +25,6 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A;
 extern s32 gGameOverResetSbss_0020221C;
-#pragma explicit_zero_data on
 S gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
 void GameOver_Reset_0_0019E8A0(void);
 void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
@@ -147,4 +146,3 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on

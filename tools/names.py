@@ -71,3 +71,11 @@ def data_name(addr: int) -> str:
 
 def is_data(sym: str) -> bool:
     return DATA_FULL.match(sym) is not None
+
+
+def all_zero(defs):
+    """Does one of these definitions (not const) have an all-zero initialiser?
+    CodeWarrior puts such an object in .bss unless `#pragma explicit_zero_data
+    on` keeps it in .data."""
+    zero = re.compile(r"=\s*\{?[\s{},]*(?:[-+]?0(?:x0+)?(?:\.0*f?)?[\s{},]*)+;")
+    return any(zero.search(d) and not re.match(r"\s*(?:static\s+)?const\b", d) for d in defs)

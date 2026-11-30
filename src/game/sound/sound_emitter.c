@@ -1096,4 +1096,3 @@ s32 Snd_StartRequest_2_00131640(void) {
 }
 
 /* .rodata */
-#pragma explicit_zero_data on
