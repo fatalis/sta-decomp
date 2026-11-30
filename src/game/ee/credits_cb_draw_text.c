@@ -8,12 +8,7 @@ typedef struct { u8 p0[4]; O *x4; u8 p8[0x10]; u16 *x18; s32 x1C; f32 x20; f32 x
 typedef struct { u8 p0[0x1C]; s32 x1C[3]; u8 p28[0x10]; s64 x38[3]; s64 x50[3]; u8 p68[0x10]; s32 x78; } G;
 extern G gCreditsLoadBss_004BC2F0;
 extern f32 gSaveSystemStepBss_004BC360[];
-#ifndef NONMATCHING
 extern u16 gCreditsCbDrawTextSdata_00201E68[];
-#else
-/* data twins (src/game/data/sdata.c): gCreditsCbDrawTextSdata_00201E68 */
-static u16 gCreditsCbDrawTextSdata_00201E68[0x4] = { 0, 0, 0, 0 };
-#endif
 extern f32 gCreditsCbDrawTextSdata_00201B90;
 void GsText_SetQword_0_001E1E80(s32, s64, s64);
 void GsText_Begin_1_001E23C8(void);
@@ -39,7 +34,6 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
     s32 k;
     f32 f;
 
-
     t.x = p->x20; t.y = p->x24; pos = t;
     n = p->x4->x20;
     if (n >= 3) n = 2;
@@ -62,7 +56,6 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
         } else {
 
             C4 col = { p->x30[0], p->x30[1], p->x30[2], p->x30[3] };
-
 
             a = col.b[3];
             if (gCreditsLoadBss_004BC2F0.x78 != 0) {
@@ -110,4 +103,6 @@ void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
 #pragma explicit_zero_data on
 /* data group (src/game/data/sdata.c): D_00201B90__grp: gCreditsCbDrawTextSdata_00201B90@0x0 */
 unsigned int D_00201B90__grp[0x1c] __attribute__((section(".sdata"))) __attribute__((aligned(16))) = { 0x3f4ccccc, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
+/* data twins (src/game/data/sdata.c): gCreditsCbDrawTextSdata_00201E68 */
+u16 gCreditsCbDrawTextSdata_00201E68[0x4] = { 0, 0, 0, 0 };
 #endif

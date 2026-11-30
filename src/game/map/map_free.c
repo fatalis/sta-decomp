@@ -165,33 +165,30 @@ void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0) {
 }
 
 /* Map_FreeAll_1_001B5940 */
-#define Map_FreeArea_1_001B5640 Map_FreeArea_1_001B5640__as_Map_FreeAll_1_001B5940
-void Map_FreeArea_1_001B5640__as_Map_FreeAll_1_001B5940(s32 h);
 
 void Map_FreeAll_1_001B5940(void)
 {
     Out t;
     Map_StreamGetResult_1_001B0660(&t);
     if (t.x18)
-        Map_FreeArea_1_001B5640(t.x18);
+        Map_FreeArea_1_001B5640((void *)t.x18);
     Map_StreamFlush_1_001B03E0();
     if (gMapSbss_00201E88) {
         PointLightGroup_Clear_0_0015C6D0(0);
         LightGroup_Clear_0_0015B890(0);
-        Map_FreeArea_1_001B5640(gMapSbss_00201E88);
+        Map_FreeArea_1_001B5640((void *)gMapSbss_00201E88);
         gMapSbss_00201E88 = 0;
     }
     if (gMapSbss_00201E8C) {
         PointLightGroup_Clear_0_0015C6D0(1);
         LightGroup_Clear_0_0015B890(1);
-        Map_FreeArea_1_001B5640(gMapSbss_00201E8C);
+        Map_FreeArea_1_001B5640((void *)gMapSbss_00201E8C);
         gMapSbss_00201E8C = 0;
     }
     SndEmit_KillAll_1_0012F920();
     gSoundSbss_002022B8 = 0;
     MapSe_Flush_0_001E1CC0();
 }
-#undef Map_FreeArea_1_001B5640
 
 /* Map_DecodeTransform_0_001B59E0 */
 void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
@@ -230,8 +227,6 @@ void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e
 }
 
 /* Map_SpawnSfx_0_001B5CA0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Map_SpawnSfx_0_001B5CA0
-void sceVu0CopyVector__as_Map_SpawnSfx_0_001B5CA0(f32 *, f32 *);
 static inline f32 u2f_Map_SpawnSfx_0_001B5CA0(u32 x) { return x; }
 
 void Map_SpawnSfx_0_001B5CA0(S_Map_SpawnSfx_0_001B5CA0 *s) {
@@ -274,11 +269,8 @@ void Map_SpawnSfx_0_001B5CA0(S_Map_SpawnSfx_0_001B5CA0 *s) {
         }
     }
 }
-#undef sceVu0CopyVector
 
 /* Map_SpawnItems_0_001B5FB0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Map_SpawnItems_0_001B5FB0
-void sceVu0CopyVector__as_Map_SpawnItems_0_001B5FB0(f32 *, s8 *);
 
 void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
     f32 b0[4];
@@ -318,7 +310,6 @@ void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
         }
     }
 }
-#undef sceVu0CopyVector
 
 /* Map_InitObjects_0_001B6130 */
 void Map_InitObjects_0_001B6130(Obj *o)

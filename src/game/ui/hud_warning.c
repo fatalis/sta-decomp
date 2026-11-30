@@ -23,17 +23,12 @@ typedef struct {
     void *x450;
 } P;
 extern s32 gHudWarningSbss_002022E0;
-#ifndef NONMATCHING
 extern B2 gHudWarningSdata_00201E28;
-#else
-/* data twins (src/game/data/sdata.c): gHudWarningSdata_00201E28 */
-static B2 gHudWarningSdata_00201E28 = { 0x40, 0x60 };
-#endif
 extern u64 gGsPacketBss_002F1420[];
 extern Flags8 D_00222A54[];
 void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2);
 f32 sinf(f32);
-void GsPkt_SetReg_3_001543E0(s32, s32);
+void GsPkt_SetReg_3_001543E0(u32, u64);
 void Hud_DrawCompass_0_001BBCC0(void);
 s32 PlayerData_GetStatusTimer_0_001CE200(s32);
 
@@ -94,10 +89,6 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
 }
 
 /* Hud_DrawOverlay_0_001BCB60 */
-#define GsPkt_SetReg_3_001543E0 GsPkt_SetReg_3_001543E0__as_Hud_DrawOverlay_0_001BCB60
-void GsPkt_SetReg_3_001543E0__as_Hud_DrawOverlay_0_001BCB60(s32, s64);
-#define Hud_DrawWarning_0_001BC7A0 Hud_DrawWarning_0_001BC7A0__as_Hud_DrawOverlay_0_001BCB60
-void Hud_DrawWarning_0_001BC7A0__as_Hud_DrawOverlay_0_001BCB60(s8, s8, u16);
 static inline P *cur(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
@@ -163,11 +154,11 @@ void Hud_DrawOverlay_0_001BCB60(void) {
     }
     Hud_DrawWarning_0_001BC7A0(p->x420, p->x421, p->x422);
 }
-#undef GsPkt_SetReg_3_001543E0
-#undef Hud_DrawWarning_0_001BC7A0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gHudWarningSbss_002022E0 */
 s32 gHudWarningSbss_002022E0;
+/* data twins (src/game/data/sdata.c): gHudWarningSdata_00201E28 */
+B2 gHudWarningSdata_00201E28 = { 0x40, 0x60 };
 #endif

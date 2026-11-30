@@ -46,8 +46,6 @@ void sceVu0Normalize(f32 *, f32 *);
 f32 sqrtf(float);
 
 /* Draw_Rect_1_00155AC0 */
-#define Draw_Prim_1_00155DB0 Draw_Prim_1_00155DB0__as_Draw_Rect_1_00155AC0
-void Draw_Prim_1_00155DB0__as_Draw_Rect_1_00155AC0(Pkt *);
 
 void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Pkt p;
@@ -84,11 +82,8 @@ void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     p.xy[2].y = y1;
     Draw_Prim_1_00155DB0(&p);
 }
-#undef Draw_Prim_1_00155DB0
 
 /* Draw_Sprite_1_00155BD0 */
-#define Draw_Prim_1_00155DB0 Draw_Prim_1_00155DB0__as_Draw_Sprite_1_00155BD0
-void Draw_Prim_1_00155DB0__as_Draw_Sprite_1_00155BD0(Pkt *);
 
 void Draw_Sprite_1_00155BD0(Src *s) {
     Pkt p;
@@ -137,7 +132,6 @@ void Draw_Sprite_1_00155BD0(Src *s) {
     }
     Draw_Prim_1_00155DB0(&p);
 }
-#undef Draw_Prim_1_00155DB0
 
 /* Draw_Prim_1_00155DB0 */
 void Draw_Prim_1_00155DB0(Tri *t) {
@@ -310,8 +304,6 @@ void Draw_Prim_1_00155DB0(Tri *t) {
 }
 
 /* Draw_SelectionRing_0_00156450 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Draw_SelectionRing_0_00156450
-void sceVu0CopyVector__as_Draw_SelectionRing_0_00156450(Vec *, Vec *);
 
 void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
     V_Draw_SelectionRing_0_00156450 v180;
@@ -420,13 +412,8 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
         }
     }
 }
-#undef sceVu0CopyVector
 
 /* Draw_ShadowDisc_0_00156920 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Draw_ShadowDisc_0_00156920
-void sceVu0CopyVector__as_Draw_ShadowDisc_0_00156920(f32 *, f32 *);
-#define Draw_SelectionRing_0_00156450 Draw_SelectionRing_0_00156450__as_Draw_ShadowDisc_0_00156920
-void Draw_SelectionRing_0_00156450__as_Draw_ShadowDisc_0_00156920(Mtx_Draw_ShadowDisc_0_00156920, f32, s32);
 
 void Draw_ShadowDisc_0_00156920(S *s) {
     Mtx_Draw_ShadowDisc_0_00156920 a;
@@ -461,10 +448,8 @@ void Draw_ShadowDisc_0_00156920(S *s) {
     a[3][3] = 1.0f;
     sceVu0MulMatrix(c, s->x20, a);
     sceVu0MulMatrix(d, gGameMainBss_002F1840, c);
-    Draw_SelectionRing_0_00156450(d, s->x1C / s->xC, s->x60);
+    Draw_SelectionRing_0_00156450(d, s->x60, s->x1C / s->xC);
 }
-#undef sceVu0CopyVector
-#undef Draw_SelectionRing_0_00156450
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

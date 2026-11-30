@@ -67,7 +67,7 @@ u8 Enemy_Get6B8_1_0013EF40(void *arg0);
 void Enemy_IncCounter6B8_1_0013EF50(Obj_Enemy_IncCounter6B8_1_0013EF50 *o);
 void Enemy_Kill_1_0013EF80(Actor *a, s32 d);
 s8* Enemy_GetBoneMatrix_0_0013F030(A_Enemy_GetBoneMatrix_0_0013F030 *a, u8 i);
-void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, s32 arg1);
+void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, u8 arg1);
 void Enemy_UpdatePartStat_0_0013F0C0(A_Enemy_UpdatePartStat_0_0013F0C0 *a, u8 k);
 void Enemy_InitPart_1_0013F1B0(Obj_Enemy_InitPart_1_0013F1B0 *o, u8 i);
 void Enemy_BreakPart_0_0013F210(A_Enemy_BreakPart_0_0013F210 *a, u8 idx, s32 flag);
@@ -80,8 +80,6 @@ void Enemy_ScatterPart_0_001A8700(A_Enemy_BreakPart_0_0013F210 *, u8);
 void EnemyScr_Event2010_1_00141DA0(A_Enemy_BreakPart_0_0013F210 *);
 void EnemyScr_Event200E_1_00142010(A_Enemy_BreakPart_0_0013F210 *, u8);
 void Hud_AddMarker_0_001BC320(u8 *, s32);
-s32 Enemy_HidePart_1_001A8B10__as_Enemy_LoadPartWrap_0_0013F0B0();
-void Enemy_UpdatePartStat_0_0013F0C0__as_Enemy_InitPart_1_0013F1B0(Obj_Enemy_InitPart_1_0013F1B0 *o, u8 v);
 
 /* Enemy_GetMotionId_0_0013ED20 */
 /* Enemy_GetMotionId_0_0013ED20 */
@@ -203,8 +201,8 @@ s8 *Enemy_GetBoneMatrix_0_0013F030(A_Enemy_GetBoneMatrix_0_0013F030 *a, u8 i) {
 }
 
 /* Enemy_LoadPartWrap_0_0013F0B0 */
-void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, s32 arg1) {
-    Enemy_HidePart_1_001A8B10__as_Enemy_LoadPartWrap_0_0013F0B0((void *) arg0, arg1);
+void Enemy_LoadPartWrap_0_0013F0B0(s32 arg0, u8 arg1) {
+    Enemy_HidePart_1_001A8B10((void *) arg0, arg1);
 }
 
 /* Enemy_UpdatePartStat_0_0013F0C0 */
@@ -241,7 +239,7 @@ void Enemy_InitPart_1_0013F1B0(Obj_Enemy_InitPart_1_0013F1B0 *o, u8 i)
 {
     Enemy_InitPartState_1_001A8510(o, i);
     Enemy_ResetPartAnim_1_001A8670(o, i);
-    Enemy_UpdatePartStat_0_0013F0C0__as_Enemy_InitPart_1_0013F1B0(o, o->b[o->ents[i]->idx]);
+    Enemy_UpdatePartStat_0_0013F0C0(o, o->b[o->ents[i]->idx]);
 }
 
 /* Enemy_BreakPart_0_0013F210 */

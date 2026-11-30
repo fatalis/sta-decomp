@@ -29,8 +29,6 @@ from elftools.elf.relocation import RelocationSection
 
 ROOT = Path(__file__).resolve().parent.parent
 TWINS = re.compile(r"/\* data twins \(([\w/.]+)\): ([\w, ]+) \*/")
-UNIT_BLOCK = re.compile(r"^#ifndef NONMATCHING /\* the NONMATCHING build defines these in [^*]*\*/\n(.*?)^#endif",
-                        re.M | re.S)
 INIT = {".data", ".rodata", ".sdata"}
 
 
@@ -47,15 +45,16 @@ def twins():
 
 
 def unit_blocks():
-    """{unit: set of names} the data units put under #ifndef."""
+    """{unit: set of names} the data units define (they are in the matching
+    link only: every object needs a twin or a group in its owner)."""
     out = collections.defaultdict(set)
     for p in sorted(glob.glob(str(ROOT / "src/game/data/*.c"))):
-        t = Path(p).read_text()
-        for m in UNIT_BLOCK.finditer(t):
-            for line in m.group(1).splitlines():
-                d = re.search(r"\b(\w+)\s*(?:\[[^\]]*\])*\s*(?:__attribute__\(\(\w+(?:\([^()]*\))?\)\)\s*)?(?:=|;)", line)
-                if d:
-                    out[str(Path(p).relative_to(ROOT))].add(d.group(1))
+        for line in Path(p).read_text().splitlines():
+            if not line.strip() or re.match(r"\s|static\b|extern\b|typedef\b|#|/|\*|void \w+\(", line):
+                continue
+            d = re.search(r"\b(\w+)\s*(?:\[[^\]]*\])*\s*(?:__attribute__\(\(\w+(?:\([^()]*\))?\)\)\s*)*(?:=|;)", line)
+            if d:
+                out[str(Path(p).relative_to(ROOT))].add(d.group(1))
     return out
 
 
@@ -79,7 +78,7 @@ class Obj:
         if s is None:
             return None
         size = s["st_size"]
-        if s["st_shndx"] == "SHN_COMMON":
+        if s["st_shndx"] in ("SHN_COMMON", 0xFF03):      # 0xFF03: small common (ee-gcc)
             return ("bss", size, b"", [])
         sec = self.secs[s["st_shndx"]]
         kind = "init" if sec.name in INIT else "bss"

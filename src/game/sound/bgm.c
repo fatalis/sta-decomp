@@ -22,8 +22,11 @@ typedef struct { s32 x0; s32 x4; s32 x8; u8 xC; u8 xD; u8 xE; u8 xF; } S_Bgm_Tic
 typedef struct { s32 x0; s32 x4; s32 x8; u8 xC; u8 xD; u8 xE; } S_Bgm_DmaChunk_0_001D9BC0;
 typedef struct { u32 data, addr, size, mode; } Dma;
 extern u8 gBgmBss_004B9FAC[];
-extern struct { u16 a; u16 b; char pad[12]; } gBgmBss_004B9FA8;
-extern S_Bgm_Update_0_001D9680 gBgmBss_004B9FA0;
+typedef struct { u16 a; u16 b; char pad[12]; } View_bgm;
+typedef union { View_bgm a; u8 b[1]; } U_gBgmBss_004B9FA8;
+extern U_gBgmBss_004B9FA8 gBgmBss_004B9FA8;
+typedef union { S_Bgm_Update_0_001D9680 a; u8 b[1]; } U_gBgmBss_004B9FA0;
+extern U_gBgmBss_004B9FA0 gBgmBss_004B9FA0;
 extern E gBgmBss_004B9F20[4];
 extern s32 D_004B9F24[];
 extern s32 D_004B9F44[];
@@ -31,20 +34,15 @@ extern s32 D_004B9F64[];
 extern s32 D_004B9F84[];
 extern s16 D_004B9FAA[];
 extern s32 gBgmBss_004B9FA4[];
-extern Dma gBgmBss_004B9FC0;
-#ifndef NONMATCHING
+extern u8 gBgmBss_004B9FC0[];
 extern s32 gBgmSbss_0020231C;
-#else
-/* data twins (src/game/data/sbss.c): gBgmSbss_0020231C */
-static s32 gBgmSbss_0020231C;
-#endif
 void Bgm_DrvGetStatus_0_001D8FA0(void);
 u8 Bgm_GetState_0_001D8FB0(void);
 s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out);
 s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out);
 s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5);
 void Bgm_Tick_0_001D9A80(void);
-s32 Bgm_DmaChunk_0_001D9BC0(u8 *src, u32 n, u32 dst, s32 idx);
+s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx);
 s32* Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size);
 s32 sceSifDmaStat(u32 id);
 void SndDrv_SetCallback_1_001D8320(s32, void (*)(void));
@@ -53,12 +51,9 @@ void FlushCache(s32);
 u32 sceSifSetDma(Dma *, s32);
 
 /* Bgm_DrvGetStatus_0_001D8FA0 */
-#define SndDrv_Call_2_001D85D0 SndDrv_Call_2_001D85D0__as_Bgm_DrvGetStatus_0_001D8FA0
-int SndDrv_Call_2_001D85D0__as_Bgm_DrvGetStatus_0_001D8FA0();
 void Bgm_DrvGetStatus_0_001D8FA0(void) {
     SndDrv_Call_2_001D85D0(3, 1, 0x02070000);
 }
-#undef SndDrv_Call_2_001D85D0
 
 /* Bgm_GetState_0_001D8FB0 */
 u8 Bgm_GetState_0_001D8FB0(void) {
@@ -66,8 +61,6 @@ u8 Bgm_GetState_0_001D8FB0(void) {
 }
 
 /* Bgm_Play_0_001D8FC0 */
-#define Bgm_FindTrack_0_001D9470 Bgm_FindTrack_0_001D9470__as_Bgm_Play_0_001D8FC0
-s32 Bgm_FindTrack_0_001D9470__as_Bgm_Play_0_001D8FC0(s32, s32, s32, u32, u32, u32, Out *);
 
 static inline s32 isz_Bgm_Play_0_001D8FC0(s32 x) { return !(x != 0); }
 
@@ -194,9 +187,8 @@ s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) 
     fl = L3 * lr / 16129;
     out->r = fr < 0 ? ((-fr & 0x3FFF) | 0x4000) : (fr & 0x3FFF);
     out->l = fl < 0 ? ((-fl & 0x3FFF) | 0x4000) : (fl & 0x3FFF);
-    return Bgm_FindTrack_0_001D9470(a1, a2, a3, ch, b1, b2, out);
+    return Bgm_FindTrack_0_001D9470((void *)a1, a2, a3, ch, b1, b2, (void *)out);
 }
-#undef Bgm_FindTrack_0_001D9470
 
 /* Bgm_FindTrack_0_001D9470 */
 static inline s32 isz_Bgm_FindTrack_0_001D9470(s32 x) { return !(x != 0); }
@@ -210,7 +202,6 @@ s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end,
     u16 *kp;
     Tbl_Bgm_FindTrack_0_001D9470 *t2;
     Snd *s;
-
 
     if (isz_Bgm_FindTrack_0_001D9470((s32)a & base))
         return 0;
@@ -252,22 +243,17 @@ s32 Bgm_Poll_0_001D95E0(void) {
 }
 
 /* Bgm_SetVolume_1_001D9650 */
-#define SndDrv_CallArgs_2_001D8680 SndDrv_CallArgs_2_001D8680__as_Bgm_SetVolume_1_001D9650
-void SndDrv_CallArgs_2_001D8680__as_Bgm_SetVolume_1_001D9650(s32 a, s32 b, s32 c, ...);
 
 void Bgm_SetVolume_1_001D9650(u16 a, u16 b)
 {
-    gBgmBss_004B9FA8.a = a;
-    gBgmBss_004B9FA8.b = b;
-    SndDrv_CallArgs_2_001D8680(3, 0, 0x2080000, gBgmBss_004B9FA8.a, gBgmBss_004B9FA8.b);
+    gBgmBss_004B9FA8.a.a = a;
+    gBgmBss_004B9FA8.a.b = b;
+    SndDrv_CallArgs_2_001D8680(3, 0, 0x2080000, gBgmBss_004B9FA8.a.a, gBgmBss_004B9FA8.a.b);
 }
-#undef SndDrv_CallArgs_2_001D8680
 
 /* Bgm_Update_0_001D9680 */
-#define SndDrv_Call_2_001D85D0 SndDrv_Call_2_001D85D0__as_Bgm_Update_0_001D9680
-void SndDrv_Call_2_001D85D0__as_Bgm_Update_0_001D9680(int, int, int);
 s32 Bgm_Update_0_001D9680(void) {
-    S_Bgm_Update_0_001D9680 *s = &gBgmBss_004B9FA0;
+    S_Bgm_Update_0_001D9680 *s = &gBgmBss_004B9FA0.a;
     if (s->xC == 0) return -1;
     SndDrv_Call_2_001D85D0(3, 0, 0x020E0000);
     if (s->x4 != 0) {
@@ -278,18 +264,11 @@ s32 Bgm_Update_0_001D9680(void) {
     s->xE = 0;
     return 1;
 }
-#undef SndDrv_Call_2_001D85D0
 
 /* Bgm_Stop_0_001D9710 */
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_Stop_0_001D9710
-extern S_Bgm_Stop_0_001D9710 gBgmBss_004B9FA0__as_Bgm_Stop_0_001D9710;
-#define gBgmBss_004B9FAC gBgmBss_004B9FAC__as_Bgm_Stop_0_001D9710
-extern u8 gBgmBss_004B9FAC__as_Bgm_Stop_0_001D9710;
-#define SndDrv_Call_2_001D85D0 SndDrv_Call_2_001D85D0__as_Bgm_Stop_0_001D9710
-void SndDrv_Call_2_001D85D0__as_Bgm_Stop_0_001D9710(int, int, int);
 s32 Bgm_Stop_0_001D9710(void) {
-    S_Bgm_Stop_0_001D9710 *s = &gBgmBss_004B9FA0;
-    if (gBgmBss_004B9FA0.xC == 0) {
+    S_Bgm_Stop_0_001D9710 *s = (S_Bgm_Stop_0_001D9710 *)gBgmBss_004B9FA0.b;
+    if (((S_Bgm_Stop_0_001D9710 *)gBgmBss_004B9FA0.b)->xC == 0) {
         return -1;
     }
     SndDrv_Call_2_001D85D0(3, 0, 0x02060000);
@@ -303,17 +282,10 @@ s32 Bgm_Stop_0_001D9710(void) {
     s->xE = 0;
     return 1;
 }
-#undef SndDrv_Call_2_001D85D0
-#undef gBgmBss_004B9FA0
-#undef gBgmBss_004B9FAC
 
 /* Bgm_Resume_0_001D97A0 */
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_Resume_0_001D97A0
-extern S_Bgm_Resume_0_001D97A0 gBgmBss_004B9FA0__as_Bgm_Resume_0_001D97A0[];
-#define SndDrv_Call_2_001D85D0 SndDrv_Call_2_001D85D0__as_Bgm_Resume_0_001D97A0
-void SndDrv_Call_2_001D85D0__as_Bgm_Resume_0_001D97A0(s32, s32, s32);
 s32 Bgm_Resume_0_001D97A0(void) {
-    S_Bgm_Resume_0_001D97A0 *s = gBgmBss_004B9FA0;
+    S_Bgm_Resume_0_001D97A0 *s = ((S_Bgm_Resume_0_001D97A0 *)gBgmBss_004B9FA0.b);
     if (gBgmBss_004B9FAC[0] == 7) {
         SndDrv_Call_2_001D85D0(3, 0, 0x02010000);
         s->e = 1;
@@ -325,16 +297,10 @@ s32 Bgm_Resume_0_001D97A0(void) {
     }
     return 1;
 }
-#undef SndDrv_Call_2_001D85D0
-#undef gBgmBss_004B9FA0
 
 /* Bgm_ApplyVolume_0_001D9820 */
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_ApplyVolume_0_001D9820
-extern S_Bgm_ApplyVolume_0_001D9820 gBgmBss_004B9FA0__as_Bgm_ApplyVolume_0_001D9820;
-#define SndDrv_CallArgs_2_001D8680 SndDrv_CallArgs_2_001D8680__as_Bgm_ApplyVolume_0_001D9820
-void SndDrv_CallArgs_2_001D8680__as_Bgm_ApplyVolume_0_001D9820(s32 a, s32 b, s32 c, ...);
 s32 Bgm_ApplyVolume_0_001D9820(u16 a, u16 b) {
-    S_Bgm_ApplyVolume_0_001D9820 *s = &gBgmBss_004B9FA0;
+    S_Bgm_ApplyVolume_0_001D9820 *s = (S_Bgm_ApplyVolume_0_001D9820 *)gBgmBss_004B9FA0.b;
     if (gBgmSbss_00202310 == 0) {
         return 0;
     }
@@ -350,8 +316,6 @@ s32 Bgm_ApplyVolume_0_001D9820(u16 a, u16 b) {
     s->xE = 0;
     return 1;
 }
-#undef SndDrv_CallArgs_2_001D8680
-#undef gBgmBss_004B9FA0
 
 /* Bgm_SetTrackParam_0_001D98D0 */
 s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5) {
@@ -370,35 +334,24 @@ s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5) 
 }
 
 /* Bgm_UpdateWrap_0_001D9990 */
-#define Bgm_Tick_0_001D9A80 Bgm_Tick_0_001D9A80__as_Bgm_UpdateWrap_0_001D9990
-int Bgm_Tick_0_001D9A80__as_Bgm_UpdateWrap_0_001D9990();
 void Bgm_UpdateWrap_0_001D9990(void) {
     Bgm_Tick_0_001D9A80();
 }
-#undef Bgm_Tick_0_001D9A80
 
 /* Bgm_Init_0_001D99A0 */
-#define Bgm_RpcCallback_0_001D9DC0 Bgm_RpcCallback_0_001D9DC0__as_Bgm_Init_0_001D99A0
-void Bgm_RpcCallback_0_001D9DC0__as_Bgm_Init_0_001D99A0(void);
-#define gBgmBss_004B9F20 gBgmBss_004B9F20__as_Bgm_Init_0_001D99A0
-extern s32 gBgmBss_004B9F20__as_Bgm_Init_0_001D99A0[];
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_Init_0_001D99A0
-extern s32 gBgmBss_004B9FA0__as_Bgm_Init_0_001D99A0[];
-#define gBgmBss_004B9FA8 gBgmBss_004B9FA8__as_Bgm_Init_0_001D99A0
-extern s16 gBgmBss_004B9FA8__as_Bgm_Init_0_001D99A0[];
 s32 Bgm_Init_0_001D99A0(void) {
-    SndDrv_SetCallback_1_001D8320(3, Bgm_RpcCallback_0_001D9DC0);
+    SndDrv_SetCallback_1_001D8320(3, (void *)Bgm_RpcCallback_0_001D9DC0);
     if (SndDrv_Call_2_001D85D0(3, 1, 0x10000) == 0) {
         return 0;
     }
     SndDrv_StartThread_1_001D8210();
-    memset(gBgmBss_004B9FA0, 0, 0x20);
+    memset((s32 *)gBgmBss_004B9FA0.b, 0, 0x20);
     memset(gBgmBss_004B9F20, 0, 0x20);
-    gBgmBss_004B9FA0[0] = 0x40000;
+    ((s32 *)gBgmBss_004B9FA0.b)[0] = 0x40000;
     gBgmBss_004B9FB0[0] = 0x8000;
     D_004B9FB4[0] = 0x2000;
     gSoundDriverFlushSbss_00202318 = 0;
-    gBgmBss_004B9FA8[0] = 0x3FFF;
+    ((s16 *)gBgmBss_004B9FA8.b)[0] = 0x3FFF;
     gBgmSbss_00202310 = 0;
     D_004B9FAA[0] = 0x3FFF;
     gBgmSbss_00202314 = 0;
@@ -408,17 +361,11 @@ s32 Bgm_Init_0_001D99A0(void) {
     D_004B9F24[0] = 0x40000;
     return 1;
 }
-#undef Bgm_RpcCallback_0_001D9DC0
-#undef gBgmBss_004B9F20
-#undef gBgmBss_004B9FA0
-#undef gBgmBss_004B9FA8
 
 /* Bgm_Tick_0_001D9A80 */
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_Tick_0_001D9A80
-extern S_Bgm_Tick_0_001D9A80 gBgmBss_004B9FA0__as_Bgm_Tick_0_001D9A80;
 static inline s32 stop_9710(void) {
-    S_Bgm_Tick_0_001D9A80 *s = &gBgmBss_004B9FA0;
-    if (gBgmBss_004B9FA0.xC == 0) {
+    S_Bgm_Tick_0_001D9A80 *s = (S_Bgm_Tick_0_001D9A80 *)gBgmBss_004B9FA0.b;
+    if (((S_Bgm_Tick_0_001D9A80 *)gBgmBss_004B9FA0.b)->xC == 0) {
         return -1;
     }
     SndDrv_Call_2_001D85D0(3, 0, 0x02060000);
@@ -433,9 +380,9 @@ static inline s32 stop_9710(void) {
     return 1;
 }
 void Bgm_Tick_0_001D9A80(void) {
-    S_Bgm_Tick_0_001D9A80 *s = &gBgmBss_004B9FA0;
+    S_Bgm_Tick_0_001D9A80 *s = (S_Bgm_Tick_0_001D9A80 *)gBgmBss_004B9FA0.b;
     s32 r = SndDrv_Call_2_001D85D0(3, 1, 0x02070000);
-    switch (gBgmBss_004B9FA0.xC) {
+    switch (((S_Bgm_Tick_0_001D9A80 *)gBgmBss_004B9FA0.b)->xC) {
     case 1:
         if (r == 3) {
             SndDrv_Call_2_001D85D0(3, 0, 0x02010000);
@@ -461,23 +408,16 @@ void Bgm_Tick_0_001D9A80(void) {
         s->x4 = 0;
     }
 }
-#undef gBgmBss_004B9FA0
 
 /* Bgm_DmaChunk_0_001D9BC0 */
-#define gBgmBss_004B9FA0 gBgmBss_004B9FA0__as_Bgm_DmaChunk_0_001D9BC0
-extern S_Bgm_DmaChunk_0_001D9BC0 gBgmBss_004B9FA0__as_Bgm_DmaChunk_0_001D9BC0;
-#define gBgmSbss_00202310 gBgmSbss_00202310__as_Bgm_DmaChunk_0_001D9BC0
-extern u8 *gBgmSbss_00202310__as_Bgm_DmaChunk_0_001D9BC0;
-#define gBgmSbss_00202314 gBgmSbss_00202314__as_Bgm_DmaChunk_0_001D9BC0
-extern u32 gBgmSbss_00202314__as_Bgm_DmaChunk_0_001D9BC0;
-s32 Bgm_DmaChunk_0_001D9BC0(u8 *src, u32 n, u32 dst, s32 idx) {
-    Dma *d = &gBgmBss_004B9FC0; S_Bgm_DmaChunk_0_001D9BC0 *s = &gBgmBss_004B9FA0;
+s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx) {
+    Dma *d = (Dma *)gBgmBss_004B9FC0; S_Bgm_DmaChunk_0_001D9BC0 *s = (S_Bgm_DmaChunk_0_001D9BC0 *)gBgmBss_004B9FA0.b;
     u32 i;
     u32 id;
     if (gBgmBss_004B9FA4[0] != 0) return 0;
-    if (n > gBgmSbss_00202314) return 0;
-    for (i = 0; i < n; i++) gBgmSbss_00202310[i] = (src + gBgmBss_004B9F20[idx].x8)[i];
-    d->data = (u32)gBgmSbss_00202310;
+    if ((u32)n > gBgmSbss_00202314) return 0;
+    for (i = 0; i < (u32)n; i++) (*(u8 **)&gBgmSbss_00202310)[i] = ((u8 *)src + gBgmBss_004B9F20[idx].x8)[i];
+    d->data = (u32)((u8 *)gBgmSbss_00202310);
     d->addr = dst;
     d->size = n;
     d->mode = 0;
@@ -486,13 +426,8 @@ s32 Bgm_DmaChunk_0_001D9BC0(u8 *src, u32 n, u32 dst, s32 idx) {
     s->x4 = id;
     return id != 0;
 }
-#undef gBgmBss_004B9FA0
-#undef gBgmSbss_00202310
-#undef gBgmSbss_00202314
 
 /* Bgm_RpcCallback_0_001D9DC0 */
-#define Bgm_DmaChunk_0_001D9BC0 Bgm_DmaChunk_0_001D9BC0__as_Bgm_RpcCallback_0_001D9DC0
-s32 Bgm_DmaChunk_0_001D9BC0__as_Bgm_RpcCallback_0_001D9DC0(s32 a, s32 b, s32 c, s32 d);
 
 s32 *Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size)
 {
@@ -504,15 +439,19 @@ s32 *Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size)
     *size = 4;
     return &gBgmSbss_0020231C;
 }
-#undef Bgm_DmaChunk_0_001D9BC0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gBgmSbss_00202310, gBgmSbss_00202314 */
 s32 gBgmSbss_00202310;
 s32 gBgmSbss_00202314;
-/* data twins (src/game/data/bgm_bss.c): gBgmBss_004B9F20 */
-E gBgmBss_004B9F20[4];
-/* data group (src/game/data/bgm_bss.c): gBgmBss_004B9FA0__grp: gBgmBss_004B9FA0@0x0, gBgmBss_004B9FA4@0x4, gBgmBss_004B9FA8@0x8, gBgmBss_004B9FAC@0xc, gBgmBss_004B9FB0@0x10, gBgmBss_004B9FC0@0x20, gBgmBss_004BA000@0x60 */
-unsigned char gBgmBss_004B9FA0__grp[0xa0] __attribute__((aligned(16)));
+/* data twins (src/game/data/sbss.c): gBgmSbss_0020231C */
+s32 gBgmSbss_0020231C;
 #endif
+
+/* .bss */
+u8 gBgmBss_004BA000[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gBgmBss_004B9FC0[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gBgmBss_004B9FB0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gBgmBss_004B9FA0 gBgmBss_004B9FA0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+E gBgmBss_004B9F20[4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

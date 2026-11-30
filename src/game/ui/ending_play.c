@@ -16,27 +16,12 @@ typedef struct {
     u64 testb; u64 testbaddr;
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
-#ifndef NONMATCHING
 extern s32 gStrCdrom0TargetEndingPss1_001FD230[];
+extern s8 gEndingPlayRodata_001FD250[];
 extern s32 *gEndingPlaySbss_00202150;
 extern s32 *gEndingPlaySbss_0020214C;
 extern s32 gEndingPlaySbss_00202148;
 extern s32 gEndingPlaySbss_00202144;
-extern s8 gEndingPlayRodata_001FD250[];
-#else
-/* data twins (src/game/data/databook_rodata.c): gStrCdrom0TargetEndingPss1_001FD230 */
-static s32 gStrCdrom0TargetEndingPss1_001FD230[0x8] = { 0x6f726463, 0x5c3a306d, 0x47524154, 0x455c5445, 0x4e49444e, 0x53502e47, 0x313b53, 0 };
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202150 */
-static s32 *gEndingPlaySbss_00202150;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_0020214C */
-static s32 *gEndingPlaySbss_0020214C;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202148 */
-static s32 gEndingPlaySbss_00202148;
-/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202144 */
-static s32 gEndingPlaySbss_00202144;
-/* data twins (src/game/data/databook_rodata.c): gEndingPlayRodata_001FD250 */
-static s8 gEndingPlayRodata_001FD250[0x18] = "\\TARGET\\STA_SR.ADX\000\000\000\000\000\000";
-#endif
 void Ending_PlayMovie_2_00194EE0(void *arg0);
 void Ending_OpenLoadMenu_0_00194F60(void *arg0);
 void Ending_StaffRoll_2_00194FC0(void);
@@ -58,12 +43,6 @@ void Pool_Free_2_00128580(s8 *, s32 *);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 
 /* Ending_PlayMovie_2_00194EE0 */
-#define Ending_StaffRoll_2_00194FC0 Ending_StaffRoll_2_00194FC0__as_Ending_PlayMovie_2_00194EE0
-int Ending_StaffRoll_2_00194FC0__as_Ending_PlayMovie_2_00194EE0();
-#define GsPkt_EndLayer_1_00155900 GsPkt_EndLayer_1_00155900__as_Ending_PlayMovie_2_00194EE0
-int GsPkt_EndLayer_1_00155900__as_Ending_PlayMovie_2_00194EE0();
-#define GsPkt_SetLayer_1_00154700 GsPkt_SetLayer_1_00154700__as_Ending_PlayMovie_2_00194EE0
-int GsPkt_SetLayer_1_00154700__as_Ending_PlayMovie_2_00194EE0();
 
 void Ending_PlayMovie_2_00194EE0(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
@@ -76,9 +55,6 @@ void Ending_PlayMovie_2_00194EE0(void *arg0) {
         ((BF_14_3_1 *)arg0)->f = 1;
     }
 }
-#undef Ending_StaffRoll_2_00194FC0
-#undef GsPkt_EndLayer_1_00155900
-#undef GsPkt_SetLayer_1_00154700
 
 /* Ending_OpenLoadMenu_0_00194F60 */
 void Ending_OpenLoadMenu_0_00194F60(void *arg0) {
@@ -157,3 +133,20 @@ done:
     GsPkt_SetReg_3_001543E0(0x49, 0);
     GsPkt_Flush_1_001544C0();
 }
+
+/* .rodata */
+#pragma explicit_zero_data on
+s32 gStrCdrom0TargetEndingPss1_001FD230[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x6f726463, 0x5c3a306d, 0x47524154, 0x455c5445, 0x4e49444e, 0x53502e47, 0x313b53, 0 };
+s8 gEndingPlayRodata_001FD250[0x18] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "\\TARGET\\STA_SR.ADX\000\000\000\000\000\000";
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202150 */
+s32 *gEndingPlaySbss_00202150;
+/* data twins (src/game/data/sbss.c): gEndingPlaySbss_0020214C */
+s32 *gEndingPlaySbss_0020214C;
+/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202148 */
+s32 gEndingPlaySbss_00202148;
+/* data twins (src/game/data/sbss.c): gEndingPlaySbss_00202144 */
+s32 gEndingPlaySbss_00202144;
+#endif

@@ -4,12 +4,7 @@
 #include "game/data.h"
 typedef struct { s32 next; s32 len; s32 f8; s32 dsz; } Ent;
 typedef struct { s8 *src; s8 *dst; s32 len; s32 z; } Req;
-#ifndef NONMATCHING
 extern u8 gIopRodata_001FB770[];
-#else
-/* data twins (src/game/data/fx_proc_rodata.c): gIopRodata_001FB770 */
-static u8 gIopRodata_001FB770[0x1d] = "cdrom0:\\IOPRP250.IMG;1\000\000\000\000\000\000\000";
-#endif
 extern u8 _end[];
 void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0);
 void Iop_Reboot_3_0015CB50(void);
@@ -96,8 +91,7 @@ void Iop_Reboot_3_0015CB50(void) {
     gGameMainSbss_00201F90 = n;
 }
 
-#ifdef NONMATCHING
+/* .rodata */
 #pragma explicit_zero_data on
-/* data group (src/game/data/fx_proc_rodata.c): pad_001FB78D__grp: pad_001FB78D@0x0 */
-unsigned char pad_001FB78D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
-#endif
+u8 gIopRodata_001FB770[0x1d] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "cdrom0:\\IOPRP250.IMG;1\000\000\000\000\000\000\000";
+unsigned char pad_001FB78D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };

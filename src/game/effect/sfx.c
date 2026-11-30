@@ -57,13 +57,13 @@ s32 Sfx_GetState_0_001672B0(Obj_Sfx_GetState_0_001672B0 *o, Q_Sfx_GetState_0_001
 inline s32 has(void);
 inline s32 sgn(f32 v);
 void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my);
-void Sfx_ReleaseOwned_0_00167580(void);
+void Sfx_ReleaseOwned_0_00167580(void *p);
 s32 Sfx_GetOwner_1_001675D0(void *arg0);
 void Sfx_SetOwner_1_00167600(void *a, void *p);
 void Sfx_SetFlag_0_00167640(Obj_Sfx_SetFlag_0_00167640 *o, int v);
 void Sfx_SetColor_0_00167670(Obj_Sfx_SetColor_0_00167670 *o, Q_Sfx_SetColor_0_00167670 *q);
 void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4]);
-void Sfx_SetPosition_1_00167710(s32 arg0);
+void Sfx_SetPosition_1_00167710(s32 arg0, f32 *arg1);
 void Sfx_SetMatrixOrAim_0_00167740(void *a, void *b);
 void Sfx_SetTransform_1_001677C0(s8 *arg0);
 void Tex_Release_1_00177570(s32);
@@ -74,7 +74,7 @@ void sceVu0RotMatrixY(f32 (*)[4], f32 (*)[4], f32);
 void sceVu0CopyMatrix(f32 (*)[4], f32 *);
 void sceVu0CopyVector(f32 *, f32 *);
 void sceVu0MulMatrix(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-s32 ActorList_FromHandle_1_001A5970(void);
+s32 ActorList_FromHandle_1_001A5970(void *p);
 void Mtx_RotateToward_0_00146140(void *, f32, f32);
 void Mtx_FromTransform_0_00145FB0(S *);
 void sceVu0AddVector(void *, void *, f32 *);
@@ -82,8 +82,6 @@ void sceVu0AddVector(void *, void *, f32 *);
 /* Sfx_Release_1_00167030 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 char D_0042C910[0xed0];
-#define Sfx_Free_1_001670E0 Sfx_Free_1_001670E0__as_Sfx_Release_1_00167030
-void Sfx_Free_1_001670E0__as_Sfx_Release_1_00167030(Obj_Sfx_Release_1_00167030 *o);
 
 s32 Sfx_Release_1_00167030(char *p)
 {
@@ -96,7 +94,6 @@ s32 Sfx_Release_1_00167030(char *p)
     o->c = 1;
     return 1;
 }
-#undef Sfx_Free_1_001670E0
 
 /* Sfx_Free_1_001670E0 */
 void Sfx_Free_1_001670E0(O_Sfx_Free_1_001670E0 *o) {
@@ -221,10 +218,8 @@ void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my) {
 }
 
 /* Sfx_ReleaseOwned_0_00167580 */
-#define gSfxSystemBss_003407E0 gSfxSystemBss_003407E0__as_Sfx_ReleaseOwned_0_00167580
-extern E gSfxSystemBss_003407E0__as_Sfx_ReleaseOwned_0_00167580[];
-void Sfx_ReleaseOwned_0_00167580(void) {
-    s32 id = ActorList_FromHandle_1_001A5970();
+void Sfx_ReleaseOwned_0_00167580(void *p) {
+    s32 id = ActorList_FromHandle_1_001A5970(p);
     s32 i = 0;
     E *e = gSfxSystemBss_003407E0;
     do {
@@ -235,7 +230,6 @@ void Sfx_ReleaseOwned_0_00167580(void) {
         e++;
     } while (i < 0x100);
 }
-#undef gSfxSystemBss_003407E0
 
 /* Sfx_GetOwner_1_001675D0 */
 s32 Sfx_GetOwner_1_001675D0(void *arg0) {
@@ -252,10 +246,7 @@ s32 Sfx_GetOwner_1_001675D0(void *arg0) {
 }
 
 /* Sfx_SetOwner_1_00167600 */
-#define ActorList_FromHandle_1_001A5970 ActorList_FromHandle_1_001A5970__as_Sfx_SetOwner_1_00167600
-s32 ActorList_FromHandle_1_001A5970__as_Sfx_SetOwner_1_00167600(void *p);
 void Sfx_SetOwner_1_00167600(void *a, void *p) { Obj_Sfx_SetOwner_1_00167600 *o = a; if (a && p) o->v = ActorList_FromHandle_1_001A5970(p); }
-#undef ActorList_FromHandle_1_001A5970
 
 /* Sfx_SetFlag_0_00167640 */
 void Sfx_SetFlag_0_00167640(Obj_Sfx_SetFlag_0_00167640 *o, int v)
@@ -281,8 +272,6 @@ void Sfx_SetColor_0_00167670(Obj_Sfx_SetColor_0_00167670 *o, Q_Sfx_SetColor_0_00
 }
 
 /* Sfx_GetMatrix_1_001676E0 */
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Sfx_GetMatrix_1_001676E0
-void sceVu0CopyMatrix__as_Sfx_GetMatrix_1_001676E0(f32 (*m0)[4], f32 (*m1)[4]);
 
 void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4])
 {
@@ -290,37 +279,21 @@ void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4])
     if (src)
         sceVu0CopyMatrix(dst, m);
 }
-#undef sceVu0CopyMatrix
 
 /* Sfx_SetPosition_1_00167710 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Sfx_SetPosition_1_00167710
-void sceVu0CopyVector__as_Sfx_SetPosition_1_00167710(s32);
 
-void Sfx_SetPosition_1_00167710(s32 arg0) {
+void Sfx_SetPosition_1_00167710(s32 arg0, f32 *arg1) {
     if (arg0 != 0) {
-        sceVu0CopyVector(arg0 + 0x30);
+        sceVu0CopyVector((f32 *)(arg0 + 0x30), arg1);
     }
 }
-#undef sceVu0CopyVector
 
 /* Sfx_SetMatrixOrAim_0_00167740 */
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Sfx_SetMatrixOrAim_0_00167740
-void sceVu0CopyMatrix__as_Sfx_SetMatrixOrAim_0_00167740(void *, void *);
-#define sceVu0CopyVector sceVu0CopyVector__as_Sfx_SetMatrixOrAim_0_00167740
-void sceVu0CopyVector__as_Sfx_SetMatrixOrAim_0_00167740(Vec *, Vec *);
 void Sfx_SetMatrixOrAim_0_00167740(void *a, void *b) {
 M *arg1 = b; O_Sfx_SetMatrixOrAim_0_00167740 *arg0 = a; if (a != NULL) { if (arg0->x210->b1) { Mtx_RotateToward_0_00146140(arg0, arg1->x20, arg1->x28); sceVu0CopyVector(&arg0->t, &arg1->t); return; } sceVu0CopyMatrix(arg0, arg1); }
 }
-#undef sceVu0CopyMatrix
-#undef sceVu0CopyVector
 
 /* Sfx_SetTransform_1_001677C0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Sfx_SetTransform_1_001677C0
-void sceVu0CopyVector__as_Sfx_SetTransform_1_001677C0(s8 *, f32 *);
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Sfx_SetTransform_1_001677C0
-void sceVu0CopyMatrix__as_Sfx_SetTransform_1_001677C0(s8 *, S *);
-#define Mtx_RotateToward_0_00146140 Mtx_RotateToward_0_00146140__as_Sfx_SetTransform_1_001677C0
-void Mtx_RotateToward_0_00146140__as_Sfx_SetTransform_1_001677C0(f32, f32, s8 *);
 
 void Sfx_SetTransform_1_001677C0(s8 *arg0) {
     S s;
@@ -329,7 +302,7 @@ void Sfx_SetTransform_1_001677C0(s8 *arg0) {
         Mtx_FromTransform_0_00145FB0(&s);
         if (arg0 != NULL) {
             if (((B_Sfx_SetTransform_1_001677C0 *)(*(s8 **)(arg0 + 0x210) + 0x94))->v) {
-                Mtx_RotateToward_0_00146140(s.x, s.z, arg0);
+                Mtx_RotateToward_0_00146140(arg0, s.x, s.z);
                 sceVu0CopyVector(arg0 + 0x30, s.v);
                 return;
             }
@@ -337,15 +310,8 @@ void Sfx_SetTransform_1_001677C0(s8 *arg0) {
         }
     }
 }
-#undef sceVu0CopyVector
-#undef sceVu0CopyMatrix
-#undef Mtx_RotateToward_0_00146140
 
 /* Sfx_OffsetAll_1_00167850 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Sfx_OffsetAll_1_00167850
-void sceVu0CopyVector__as_Sfx_OffsetAll_1_00167850(void *, f32 *);
-#define gSfxSystemBss_003407E0 gSfxSystemBss_003407E0__as_Sfx_OffsetAll_1_00167850
-extern A gSfxSystemBss_003407E0__as_Sfx_OffsetAll_1_00167850[];
 
 void Sfx_OffsetAll_1_00167850(f32 *arg0) {
     s32 i;
@@ -369,8 +335,6 @@ void Sfx_OffsetAll_1_00167850(f32 *arg0) {
         }
     }
 }
-#undef sceVu0CopyVector
-#undef gSfxSystemBss_003407E0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

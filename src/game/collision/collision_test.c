@@ -21,9 +21,9 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
 s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 flag);
 void memset(void *, s32, s32);
 void sceVu0CopyMatrix(Mtx *, void *);
-void sceVu0CopyVector(Vec*, void *);
+void sceVu0CopyVector(void *, void *);
 void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-void sceVu0SubVector(Vec*, void *, Vec*);
+void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0Normalize(Vec *, Vec *);
@@ -32,10 +32,6 @@ void Coll_CapsuleVsRay_1_001511C0(Vec *, Vec *, Vec *, Vec *, Vec *, f32 *);
 f32 sqrtf(f32);
 
 /* Coll_QueryMapCells_0_001520E0 */
-#define sceVu0SubVector sceVu0SubVector__as_Coll_QueryMapCells_0_001520E0
-void sceVu0SubVector__as_Coll_QueryMapCells_0_001520E0(Vec *, Ray *, Vec *);
-#define Coll_TestCellTriangles_1_00152700 Coll_TestCellTriangles_1_00152700__as_Coll_QueryMapCells_0_001520E0
-s32 Coll_TestCellTriangles_1_00152700__as_Coll_QueryMapCells_0_001520E0(Vec *, A0 *, Ray *, s32, s32 *, s32, s32 *, Vec *, Vec *, Vec *, Q *, Item *, u8 *, Mtx *, f32 *, s32, s32, s32);
 static inline s32 inr(Vec *c, f32 r) { r *= r; return sceVu0InnerProduct(c, c) <= r; }
 
 void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s32 *pcnt, s32 x6, s32 x7, Ctx *ctx, s32 skip) {
@@ -121,7 +117,7 @@ void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s
                     v->w = 1.0f;
                     sceVu0ApplyMatrix(v, &M, v);
                     if (D_00222A16[0] != -1 && t != D_00222A16[0]) continue;
-                    if (Coll_TestCellTriangles_1_00152700(o, a, ray, mode, pcnt, x6, &x7, &X, &Y, T, q, it, tp, &M, &best, t, c0, j) == 1) goto out;
+                    if (Coll_TestCellTriangles_1_00152700((void *)o, (void *)a, (void *)ray, mode, pcnt, x6, (void *)&x7, &X, &Y, T, (s32)q, (s32)it, (void *)tp, &M, &best, t, c0, j) == 1) goto out;
                 }
             }
         }
@@ -130,21 +126,15 @@ void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s
 out:
     if (best < r) {
         sceVu0CopyVector(o, &X);
-        sceVu0CopyVector(o + 1, &Y);
+        sceVu0CopyVector((o + 1), &Y);
     }
 }
-#undef sceVu0SubVector
-#undef Coll_TestCellTriangles_1_00152700
 
 /* Coll_TestCellTriangles_1_00152700 */
 /* Coll_TestCellTriangles_1_00152700 */
 #pragma explicit_zero_data on
 F3 D_001F2020 = { 2.0f, 2.0f, 2.0f };
 F3 D_001F2030 = { 2.0f, 2.0f, 2.0f };
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_TestCellTriangles_1_00152700
-void sceVu0CopyVector__as_Coll_TestCellTriangles_1_00152700(Vec *, Vec *);
-#define sceVu0SubVector sceVu0SubVector__as_Coll_TestCellTriangles_1_00152700
-void sceVu0SubVector__as_Coll_TestCellTriangles_1_00152700(Vec *, Vec *, Vec *);
 
 s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt, s32 max, H_Coll_TestCellTriangles_1_00152700 **cur, Vec *out, Vec *out1, Vec *tri,
                   s32 x24, s32 x28, S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C) {
@@ -212,8 +202,8 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
         if (a3 < -1 && *cur && *cnt < max) {
             (*cnt)++;
             (*cur)->x20 = **pp;
-            sceVu0CopyVector(&(*cur)->v0, out);
-            sceVu0CopyVector(&(*cur)->v10, out1);
+            sceVu0CopyVector((&(*cur)->v0), out);
+            sceVu0CopyVector((&(*cur)->v10), out1);
             (*cur)->x24 = x24;
             (*cur)->x28 = x28;
             (*cur)->x2C = s1;
@@ -249,8 +239,8 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
     s1->hE = gGameMainSbss_00201E94 - 1;
     if (a3 < -1 && *cur && *cnt < max) {
         (*cnt)++;
-        sceVu0CopyVector(&(*cur)->v0, out);
-        sceVu0CopyVector(&(*cur)->v10, out1);
+        sceVu0CopyVector((&(*cur)->v0), out);
+        sceVu0CopyVector((&(*cur)->v10), out1);
         (*cur)->x20 = **pp;
         (*cur)->x24 = x24;
         (*cur)->x28 = x28;
@@ -265,8 +255,6 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
 }
 
 /* Coll_TestTriangle_1_00152D90 */
-void sceVu0CopyVector__as_Coll_TestCellTriangles_1_00152700(Vec *, Vec *);
-void sceVu0SubVector__as_Coll_TestCellTriangles_1_00152700(Vec *, Vec *, Vec *);
 
 s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 flag) {
     Vec P;
@@ -343,5 +331,3 @@ s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s3
     s1->hE = gGameMainSbss_00201E94 - 1;
     return 1;
 }
-#undef sceVu0CopyVector
-#undef sceVu0SubVector

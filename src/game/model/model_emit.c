@@ -54,12 +54,7 @@ extern Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[][2];
 extern Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[][2];
 extern u32 gModelEmitSbss_00201F4C;
 extern u32 gModelEmitSbss_00202008;
-#ifndef NONMATCHING
 extern u8 gModelEmitSdata_00201CBC[4];
-#else
-/* data twins (src/game/data/sdata.c): gModelEmitSdata_00201CBC */
-static u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
-#endif
 extern A2_Mdl_BindTexture_0_0016F440 D_00222790[];
 extern s8 gTextureFindRodata_001FB8F8[];
 void Mdl_EmitStrip_1_0016DED0(A0_Mdl_EmitStrip_1_0016DED0 *a0, A1_Mdl_EmitStrip_1_0016DED0 *a1, A2_Mdl_EmitStrip_1_0016DED0 *a2, P4 a3);
@@ -152,14 +147,6 @@ void Mdl_EmitStrip_1_0016DED0(A0_Mdl_EmitStrip_1_0016DED0 *a0, A1_Mdl_EmitStrip_
 }
 
 /* Mdl_EmitMeshVu1_1_0016E760 */
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_Mdl_EmitMeshVu1_1_0016E760
-extern Q_Mdl_EmitMeshVu1_1_0016E760 *GsPkt_Alloc_3_00154A80__as_Mdl_EmitMeshVu1_1_0016E760(s32);
-#define sceVu0CopyVector sceVu0CopyVector__as_Mdl_EmitMeshVu1_1_0016E760
-void sceVu0CopyVector__as_Mdl_EmitMeshVu1_1_0016E760(Vec *, Vec *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Mdl_EmitMeshVu1_1_0016E760
-void sceVu0ApplyMatrix__as_Mdl_EmitMeshVu1_1_0016E760(Vec *, M_Mdl_EmitMeshVu1_1_0016E760 *, Vec *);
-#define Mdl_BindTexture_0_0016F440 Mdl_BindTexture_0_0016F440__as_Mdl_EmitMeshVu1_1_0016E760
-void Mdl_BindTexture_0_0016F440__as_Mdl_EmitMeshVu1_1_0016E760(s32, s32, u8 *, s32, F_Mdl_EmitMeshVu1_1_0016E760 *);
 
 void Mdl_EmitMeshVu1_1_0016E760(H_Mdl_EmitMeshVu1_1_0016E760 *h, E2 *arr, u8 *verts, u32 n, M_Mdl_EmitMeshVu1_1_0016E760 *mtx, s32 mode, s32 off, u8 *tex, s32 a8, s32 a9, F_Mdl_EmitMeshVu1_1_0016E760 f) {
     E_Mdl_EmitMeshVu1_1_0016E760 *e;
@@ -193,7 +180,7 @@ void Mdl_EmitMeshVu1_1_0016E760(H_Mdl_EmitMeshVu1_1_0016E760 *h, E2 *arr, u8 *ve
         }
         vp = verts + e->x4 * 16;
         if (e->x0 != 0xFFFF) {
-            Mdl_BindTexture_0_0016F440(a8, a9, tex + e->x0 * 64, off, &f);
+            Mdl_BindTexture_0_0016F440((void *)a8, (void *)a9, (tex + e->x0 * 64), off, &f);
         }
         if (f.b5) {
             p = GsPkt_Alloc_3_00154A80(4);
@@ -242,28 +229,8 @@ void Mdl_EmitMeshVu1_1_0016E760(H_Mdl_EmitMeshVu1_1_0016E760 *h, E2 *arr, u8 *ve
         }
     }
 }
-#undef GsPkt_Alloc_3_00154A80
-#undef sceVu0CopyVector
-#undef sceVu0ApplyMatrix
-#undef Mdl_BindTexture_0_0016F440
 
 /* Mdl_EmitMeshVu1B_1_0016EB70 */
-#define gModelEmitSbss_00201F4C gModelEmitSbss_00201F4C__as_Mdl_EmitMeshVu1B_1_0016EB70
-extern s32 gModelEmitSbss_00201F4C__as_Mdl_EmitMeshVu1B_1_0016EB70;
-#define gModelEmitSbss_00201F50 gModelEmitSbss_00201F50__as_Mdl_EmitMeshVu1B_1_0016EB70
-extern s32 gModelEmitSbss_00201F50__as_Mdl_EmitMeshVu1B_1_0016EB70;
-#define gModelEmitSbss_00202008 gModelEmitSbss_00202008__as_Mdl_EmitMeshVu1B_1_0016EB70
-extern s32 gModelEmitSbss_00202008__as_Mdl_EmitMeshVu1B_1_0016EB70;
-#define gModelEmitBss_0042D8C0 gModelEmitBss_0042D8C0__as_Mdl_EmitMeshVu1B_1_0016EB70
-extern T_Mdl_EmitMeshVu1B_1_0016EB70 gModelEmitBss_0042D8C0__as_Mdl_EmitMeshVu1B_1_0016EB70[][2];
-#define gModelEmitBss_0042DDC0 gModelEmitBss_0042DDC0__as_Mdl_EmitMeshVu1B_1_0016EB70
-extern T_Mdl_EmitMeshVu1B_1_0016EB70 gModelEmitBss_0042DDC0__as_Mdl_EmitMeshVu1B_1_0016EB70[][2];
-#define sceVu0CopyVector sceVu0CopyVector__as_Mdl_EmitMeshVu1B_1_0016EB70
-void sceVu0CopyVector__as_Mdl_EmitMeshVu1B_1_0016EB70(Vec *, Vec *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Mdl_EmitMeshVu1B_1_0016EB70
-void sceVu0ApplyMatrix__as_Mdl_EmitMeshVu1B_1_0016EB70(Vec *, M_Mdl_EmitMeshVu1B_1_0016EB70 *, Vec *);
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_Mdl_EmitMeshVu1B_1_0016EB70
-Q_Mdl_EmitMeshVu1B_1_0016EB70 *GsPkt_Alloc_3_00154A80__as_Mdl_EmitMeshVu1B_1_0016EB70(s32);
 
 void Mdl_EmitMeshVu1B_1_0016EB70(P *pp, s8 *a1, Vec *fp, u32 n, M_Mdl_EmitMeshVu1B_1_0016EB70 *mt, s32 mode, s32 off, F4 f) {
     Q_Mdl_EmitMeshVu1B_1_0016EB70 tag;
@@ -345,22 +312,8 @@ void Mdl_EmitMeshVu1B_1_0016EB70(P *pp, s8 *a1, Vec *fp, u32 n, M_Mdl_EmitMeshVu
         }
     }
 }
-#undef sceVu0CopyVector
-#undef sceVu0ApplyMatrix
-#undef GsPkt_Alloc_3_00154A80
-#undef gModelEmitSbss_00201F4C
-#undef gModelEmitSbss_00201F50
-#undef gModelEmitSbss_00202008
-#undef gModelEmitBss_0042D8C0
-#undef gModelEmitBss_0042DDC0
 
 /* Mdl_EmitPolys_1_0016EF70 */
-#define gModelEmitSbss_00202008 gModelEmitSbss_00202008__as_Mdl_EmitPolys_1_0016EF70
-extern s32 gModelEmitSbss_00202008__as_Mdl_EmitPolys_1_0016EF70;
-#define gModelEmitBss_0042DDC0 gModelEmitBss_0042DDC0__as_Mdl_EmitPolys_1_0016EF70
-extern T_Mdl_EmitPolys_1_0016EF70 gModelEmitBss_0042DDC0__as_Mdl_EmitPolys_1_0016EF70[];
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_Mdl_EmitPolys_1_0016EF70
-Q_Mdl_EmitPolys_1_0016EF70 *GsPkt_Alloc_3_00154A80__as_Mdl_EmitPolys_1_0016EF70(s32);
 
 void Mdl_EmitPolys_1_0016EF70(Obj_Mdl_EmitPolys_1_0016EF70 *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, F_Mdl_EmitPolys_1_0016EF70 f) {
     E16 *e;
@@ -418,9 +371,6 @@ void Mdl_EmitPolys_1_0016EF70(Obj_Mdl_EmitPolys_1_0016EF70 *a0, E16 *a1, u8 *a2,
         GsPkt_Commit_1_00154A70();
     }
 }
-#undef GsPkt_Alloc_3_00154A80
-#undef gModelEmitSbss_00202008
-#undef gModelEmitBss_0042DDC0
 
 /* Mdl_SetBlendMode_1_0016F280 */
 void Mdl_SetBlendMode_1_0016F280(Arg a) {
@@ -460,14 +410,6 @@ void Mdl_SetDrawFlag_0_0016F410(Obj_Mdl_SetDrawFlag_0_0016F410 *o, s32 v, int f)
 }
 
 /* Mdl_BindTexture_0_0016F440 */
-#define D_00222A50 D_00222A50__as_Mdl_BindTexture_0_0016F440
-extern BF_Mdl_BindTexture_0_0016F440 D_00222A50__as_Mdl_BindTexture_0_0016F440[];
-#define D_00222A51 D_00222A51__as_Mdl_BindTexture_0_0016F440
-extern BF_Mdl_BindTexture_0_0016F440 D_00222A51__as_Mdl_BindTexture_0_0016F440[];
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_Mdl_BindTexture_0_0016F440
-extern Q_Mdl_BindTexture_0_0016F440 *GsPkt_Alloc_3_00154A80__as_Mdl_BindTexture_0_0016F440(s32);
-#define GsPkt_SetReg_3_001543E0 GsPkt_SetReg_3_001543E0__as_Mdl_BindTexture_0_0016F440
-extern void GsPkt_SetReg_3_001543E0__as_Mdl_BindTexture_0_0016F440(s32, u64);
 
 void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTexture_0_0016F440 *a1, A2_Mdl_BindTexture_0_0016F440 *a2, s32 a3, F_Mdl_BindTexture_0_0016F440 *f) {
     Q_Mdl_BindTexture_0_0016F440 tag1;
@@ -477,7 +419,7 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
     union { u32 w; u8 b[4]; } m;
     Q_Mdl_BindTexture_0_0016F440 *q;
 
-    if (D_00222A51[0].b6) {
+    if (((BF_Mdl_BindTexture_0_0016F440 *)D_00222A51)[0].b6) {
         a2 = D_00222790;
     }
     if (f->b7) {
@@ -485,7 +427,7 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
         f->b3 = 0;
         f->b6 = 0;
     }
-    if (!D_00222A50[0].b2) {
+    if (!((BF_Mdl_BindTexture_0_0016F440 *)D_00222A50)[0].b2) {
         q = GsPkt_Alloc_3_00154A80(1);
         tag1.q = 0;
         tag1.w[1] = (u32)((s8 *)a2 + a3);
@@ -569,10 +511,6 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
         GsPkt_EndAD_3_00154420();
     }
 }
-#undef GsPkt_Alloc_3_00154A80
-#undef GsPkt_SetReg_3_001543E0
-#undef D_00222A50
-#undef D_00222A51
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -580,9 +518,10 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
 u32 gModelEmitSbss_00201F4C;
 u32 gModelEmitSbss_00201F50;
 u32 gModelEmitSbss_00202008;
-/* data twins (src/game/data/texture_bss.c): gModelEmitBss_0042D8C0, gModelEmitBss_0042DDC0 */
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];
+/* data twins (src/game/data/sdata.c): gModelEmitSdata_00201CBC */
+u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
 #endif
 
-
+/* .bss */
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

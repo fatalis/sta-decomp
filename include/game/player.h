@@ -12,7 +12,7 @@ void Equip_DamageArmor_0_001CC830(s32 a0, u32 a1, s32 a2, s32 a3);
 void Equip_DamageOnHit_0_001CC6F0(s32 a0, s32 a1);
 s32 Equip_FindSlot_0_001CD2D0(s32 a0);
 void Equip_SelectBest_0_0019A0D0(s32 arg0);
-void Equip_SetSlot_0_001CCF00(s32, s32);
+void Equip_SetSlot_0_001CCF00(s32, s16);
 void PlayerData_ClearStatus_0_001CE270(s32 i);
 void PlayerData_ResetCounters_0_001CEBA0(void);
 void PlayerData_TickStatus_0_001CE2D0(void);

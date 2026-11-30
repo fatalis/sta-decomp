@@ -6,15 +6,8 @@ typedef struct { u8 pad0[0xC]; P2 *xC; s32 x10; f32 x14; } A;
 typedef struct { s32 x0; s32 x4; f32 x8; } B;
 typedef struct { u8 pad0[0x40]; f32 x40; f32 x44; } Info;
 typedef struct { s32 x0; s32 x4; u8 p8[2]; u8 xA; u8 pB[3]; u8 xE; } O;
-#ifndef NONMATCHING
 extern s32 gOptionLerpSbss_00202134;
 extern s32 gOptionLerpSbss_00202138;
-#else
-/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202134 */
-static s32 gOptionLerpSbss_00202134;
-/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202138 */
-static s32 gOptionLerpSbss_00202138;
-#endif
 extern Flags8 gOptionBss_004A10DC[];
 void Option_LerpLayout_0_00191820(s32 i, A *a, B *b);
 void OptionProc_Back_0_00191C40(O *o);
@@ -113,8 +106,13 @@ void OptionProc_Back_0_00191C40(O *o) {
     }
 }
 
+/* .bss */
+f32 gOptionLerpBss_004A10B0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/load_menu_bss.c): gOptionLerpBss_004A10B0 */
-f32 gOptionLerpBss_004A10B0[0x4];
+/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202134 */
+s32 gOptionLerpSbss_00202134;
+/* data twins (src/game/data/sbss.c): gOptionLerpSbss_00202138 */
+s32 gOptionLerpSbss_00202138;
 #endif

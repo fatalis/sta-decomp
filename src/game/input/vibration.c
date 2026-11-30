@@ -85,8 +85,6 @@ loop_1:
 }
 
 /* Vibe_Update_1_0015FEB0 */
-#define gVibrationBss_003172E0 gVibrationBss_003172E0__as_Vibe_Update_1_0015FEB0
-extern Ent gVibrationBss_003172E0__as_Vibe_Update_1_0015FEB0[];
 static inline s32 en_Vibe_Update_1_0015FEB0(void) {
     return !gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0;
 }
@@ -104,18 +102,18 @@ void Vibe_Update_1_0015FEB0(s32 on, f32 dt) {
     nz.idx[0] = 0;
     nz.base = 0;
     for (i = 0; i < 16; i++) {
-        if (gVibrationBss_003172E0[i].f19 != 0) {
-            nz.w1 = 0.25f * gVibrationBss_003172E0[i].fC;
-            nz.w2 = 0.25f * gVibrationBss_003172E0[i].fC;
-            nz.amp = gVibrationBss_003172E0[i].f4;
-            nz.base = gVibrationBss_003172E0[i].f8;
-            nz.scale = gVibrationBss_003172E0[i].f0;
-            nz.f1C = gVibrationBss_003172E0[i].f10;
-            Noise_Eval_1_0015ED80(&nz, 1, &r, gVibrationBss_003172E0[i].f14, 0.0f, gVibrationBss_003172E0[i].fC);
-            acc[gVibrationBss_003172E0[i].f18] += r;
-            gVibrationBss_003172E0[i].f14 += dt;
-            if (!(gVibrationBss_003172E0[i].f14 <= gVibrationBss_003172E0[i].fC)) {
-                gVibrationBss_003172E0[i].f19 = 0;
+        if (((Ent *)gVibrationBss_003172E0)[i].f19 != 0) {
+            nz.w1 = 0.25f * ((Ent *)gVibrationBss_003172E0)[i].fC;
+            nz.w2 = 0.25f * ((Ent *)gVibrationBss_003172E0)[i].fC;
+            nz.amp = ((Ent *)gVibrationBss_003172E0)[i].f4;
+            nz.base = ((Ent *)gVibrationBss_003172E0)[i].f8;
+            nz.scale = ((Ent *)gVibrationBss_003172E0)[i].f0;
+            nz.f1C = ((Ent *)gVibrationBss_003172E0)[i].f10;
+            Noise_Eval_1_0015ED80(&nz, 1, &r, ((Ent *)gVibrationBss_003172E0)[i].f14, 0.0f, ((Ent *)gVibrationBss_003172E0)[i].fC);
+            acc[((Ent *)gVibrationBss_003172E0)[i].f18] += r;
+            ((Ent *)gVibrationBss_003172E0)[i].f14 += dt;
+            if (!(((Ent *)gVibrationBss_003172E0)[i].f14 <= ((Ent *)gVibrationBss_003172E0)[i].fC)) {
+                ((Ent *)gVibrationBss_003172E0)[i].f19 = 0;
             }
         }
     }
@@ -138,7 +136,6 @@ void Vibe_Update_1_0015FEB0(s32 on, f32 dt) {
         Pad_SetRumble_3_001D7D08(0, 0, 255.0f * powf(v, 0.5f));
     }
 }
-#undef gVibrationBss_003172E0
 
 /* Vibe_Enable_1_001601C0 */
 static inline s32 en_Vibe_Enable_1_001601C0(void) {
@@ -161,26 +158,19 @@ void Vibe_Enable_1_001601C0(s32 on) {
 }
 
 /* Vibe_StopAll_1_00160300 */
-#define Pad_SetRumbleLarge_2_001D7D58 Pad_SetRumbleLarge_2_001D7D58__as_Vibe_StopAll_1_00160300
-int Pad_SetRumbleLarge_2_001D7D58__as_Vibe_StopAll_1_00160300();
-#define Pad_SetRumble_3_001D7D08 Pad_SetRumble_3_001D7D08__as_Vibe_StopAll_1_00160300
-int Pad_SetRumble_3_001D7D08__as_Vibe_StopAll_1_00160300();
 
 void Vibe_StopAll_1_00160300(void) {
     Pad_SetRumbleLarge_2_001D7D58(0, 0, 0);
     Pad_SetRumble_3_001D7D08(0, 0, 0);
     memset(gVibrationBss_003172E0, 0, 0x200);
 }
-#undef Pad_SetRumbleLarge_2_001D7D58
-#undef Pad_SetRumble_3_001D7D08
 
 /* Vibe_Clear_1_00160350 */
 void Vibe_Clear_1_00160350(void) {
     memset(gVibrationBss_003172E0, 0, 0x204);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/vibration_bss.c): gVibrationBss_003172E0__grp: gVibrationBss_003172E0@0x0, gVibrationBss_003174E0@0x200, gVibrationBss_003174F0@0x210 */
-unsigned char gVibrationBss_003172E0__grp[0x27220] __attribute__((aligned(16)));
-#endif
+/* .bss */
+u8 gVibrationBss_003174F0[0x27010] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gVibrationBss_003172E0[0x80] __attribute__((section(".bss"))) __attribute__((aligned(16)));

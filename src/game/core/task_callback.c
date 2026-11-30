@@ -7,57 +7,52 @@ typedef struct { u16 a:1; u16 b:8; u16 c:1; u16 r:6; } BF;
 typedef struct { u8 a; u8 b; u8 pad2[6]; s32 x8; u16 xC; u8 padE[10]; s32 x18; } Ent;
 typedef s32 (*Fn)(Ent *);
 typedef struct { u8 x0; u8 x1; u8 p2[6]; s32 x8; u8 pC[2]; u16 xE; s32 x10; s32 x14; } T;
-extern L gTaskCallbackBss_004BAC30;
+typedef union { L a; u8 b[1]; } U_gTaskCallbackBss_004BAC30;
+extern U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30;
 extern s32 gTaskCallbackBss_004BAC40[];
 extern s32 gTaskCallbackBss_004BAC44[];
-extern V4 gTaskCallbackBss_004BAC20[];
+extern u8 gTaskCallbackBss_004BAC20[];
 extern s32 gTaskCallbackBss_004BAC34[];
 extern s32 gTaskCallbackBss_004BAC38[];
 extern BF gTaskCallbackBss_004BAC4C[];
 extern Fn gTaskCallbackBss_004BAC28[];
 extern Fn gTaskCallbackBss_004BAC2C[];
-extern s32 (*gTaskCallbackBss_004BAC24[])(T *, s32);
-extern u8 *gTaskCallbackBss_004BAC30__as_Task_Schedule_1_001E0680[];
-extern u32 gTaskCallbackBss_004BAC38__as_Task_Schedule_1_001E0680[];
-extern s32 (*gTaskCallbackBss_004BAC28__as_Task_Dispatch_0_001E0AB0[])(T *);
+extern u8 gTaskCallbackBss_004BAC24[];
 void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1);
 void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, V4 *v);
 void Task_Schedule_1_001E0680(void);
 s32 Task_Dispatch_0_001E0AB0(T *p);
 void Task_RunAll_1_001DFCB0(s32);
-void Task_Dispatch_0_001E0AB0__as_Task_Schedule_1_001E0680(Ent *);
 
 /* Task_Init_1_001E03C0 */
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
-static inline u8 *get_Task_Init_1_001E03C0(u32 i) { L *l = &gTaskCallbackBss_004BAC30; return l->base + l->stride * i; }
+static inline u8 *get_Task_Init_1_001E03C0(u32 i) { L *l = &gTaskCallbackBss_004BAC30.a; return l->base + l->stride * i; }
 
 void Task_Init_1_001E03C0(void) {
     u32 i;
     s32 j;
     u32 n;
-    if (!gTaskCallbackBss_004BAC30.f.f.b1) {
-        for (i = 0; i < gTaskCallbackBss_004BAC30.cnt; i++) {
-            gTaskCallbackBss_004BAC30.cur = i;
-            gTaskCallbackBss_004BAC30.fn[i](0);
+    if (!gTaskCallbackBss_004BAC30.a.f.f.b1) {
+        for (i = 0; i < gTaskCallbackBss_004BAC30.a.cnt; i++) {
+            gTaskCallbackBss_004BAC30.a.cur = i;
+            gTaskCallbackBss_004BAC30.a.fn[i](0);
         }
-        gTaskCallbackBss_004BAC30.cur = -1;
-    } else if (gTaskCallbackBss_004BAC30.cur != -1) {
-        gTaskCallbackBss_004BAC30.fn[gTaskCallbackBss_004BAC30.cur](0);
+        gTaskCallbackBss_004BAC30.a.cur = -1;
+    } else if (gTaskCallbackBss_004BAC30.a.cur != -1) {
+        gTaskCallbackBss_004BAC30.a.fn[gTaskCallbackBss_004BAC30.a.cur](0);
     }
-    gTaskCallbackBss_004BAC30.st = 0; n = gTaskCallbackBss_004BAC30.n;
+    gTaskCallbackBss_004BAC30.a.st = 0; n = gTaskCallbackBss_004BAC30.a.n;
     for (j = 0; j < n; j++) {
         u8 c = *get_Task_Init_1_001E03C0(j);
-        if (c == 1) { gTaskCallbackBss_004BAC30.st = 1; break; }
-        if (c == 3) gTaskCallbackBss_004BAC30.st = 3;
-        if (c == 6) gTaskCallbackBss_004BAC30.st = 6;
-        if (c == 2 && gTaskCallbackBss_004BAC30.st != 3 && gTaskCallbackBss_004BAC30.st != 6) gTaskCallbackBss_004BAC30.st = 2;
+        if (c == 1) { gTaskCallbackBss_004BAC30.a.st = 1; break; }
+        if (c == 3) gTaskCallbackBss_004BAC30.a.st = 3;
+        if (c == 6) gTaskCallbackBss_004BAC30.a.st = 6;
+        if (c == 2 && gTaskCallbackBss_004BAC30.a.st != 3 && gTaskCallbackBss_004BAC30.a.st != 6) gTaskCallbackBss_004BAC30.a.st = 2;
     }
-    if (!(gTaskCallbackBss_004BAC30.fl & 1)) Task_Schedule_1_001E0680();
+    if (!(gTaskCallbackBss_004BAC30.a.fl & 1)) Task_Schedule_1_001E0680();
 }
 
 /* Task_SetCallback_1_001E0560 */
-#define gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30__as_Task_SetCallback_1_001E0560
-extern s32 gTaskCallbackBss_004BAC30__as_Task_SetCallback_1_001E0560[];
 
 /* Task_SetCallback_1_001E0560 */
 void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1) {
@@ -71,10 +66,10 @@ void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1) {
 /* Task_Start_1_001E0590 */
 void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, V4 *v) {
     if (gTaskCallbackSbss_002023A8 == 0 && a0 != 0 && v != NULL) {
-        gTaskCallbackBss_004BAC20[0] = *v;
+        ((V4 *)gTaskCallbackBss_004BAC20)[0] = *v;
         gTaskCallbackBss_004BAC38[0] = a2;
         gTaskCallbackBss_004BAC34[0] = a1;
-        gTaskCallbackBss_004BAC30[0] = a0;
+        ((s32 *)gTaskCallbackBss_004BAC30.b)[0] = a0;
         gTaskCallbackBss_004BAC4C[0].a = 0;
         gTaskCallbackBss_004BAC4C[0].b = 0;
         gTaskCallbackBss_004BAC4C[0].c = 0;
@@ -91,11 +86,11 @@ static inline s32 cb(Ent *e) {
 }
 
 static inline void get3(Ent **pe, u32 i) {
-    *pe = (Ent *)(gTaskCallbackBss_004BAC30__as_Task_Schedule_1_001E0680[0] + gTaskCallbackBss_004BAC34[0] * i);
+    *pe = (Ent *)(((u8 **)gTaskCallbackBss_004BAC30.b)[0] + gTaskCallbackBss_004BAC34[0] * i);
 }
 
 static inline Ent *get_Task_SetCallback_1_001E0560(u32 i) {
-    return (Ent *)(gTaskCallbackBss_004BAC30__as_Task_Schedule_1_001E0680[0] + gTaskCallbackBss_004BAC34[0] * i);
+    return (Ent *)(((u8 **)gTaskCallbackBss_004BAC30.b)[0] + gTaskCallbackBss_004BAC34[0] * i);
 }
 
 void Task_Schedule_1_001E0680(void) {
@@ -113,7 +108,7 @@ void Task_Schedule_1_001E0680(void) {
     minv = foundv = 0x10000;
     mi = found = -1;
     {
-        for (j = 0; j < gTaskCallbackBss_004BAC38__as_Task_Schedule_1_001E0680[0]; j++) {
+        for (j = 0; j < ((u32 *)gTaskCallbackBss_004BAC38)[0]; j++) {
             get3(&e, j);
             if (e->a == 1 || e->a == 4) {
                 if (found != -1) return;
@@ -129,16 +124,16 @@ void Task_Schedule_1_001E0680(void) {
         if (found == -1) {
             e = get_Task_SetCallback_1_001E0560(mi);
             e->a = 1;
-            Task_Dispatch_0_001E0AB0__as_Task_Schedule_1_001E0680(e);
+            Task_Dispatch_0_001E0AB0((void *)e);
         } else {
             e = get_Task_SetCallback_1_001E0560(found);
             if (e->b == 2) e->b = 3;
         }
     } else if (found != -1) {
         e = get_Task_SetCallback_1_001E0560(found);
-        if (cb(e) == 0 && e->b == 2) Task_Dispatch_0_001E0AB0__as_Task_Schedule_1_001E0680(e);
+        if (cb(e) == 0 && e->b == 2) Task_Dispatch_0_001E0AB0((void *)e);
     }
-    for (i = 0; i < gTaskCallbackBss_004BAC38__as_Task_Schedule_1_001E0680[0]; i++) {
+    for (i = 0; i < ((u32 *)gTaskCallbackBss_004BAC38)[0]; i++) {
         q = get_Task_SetCallback_1_001E0560(i);
         if (q->b == 1) {
             if (q->a == 1 || q->a == 4) {
@@ -156,7 +151,7 @@ void Task_Schedule_1_001E0680(void) {
             }
         }
     }
-    for (k = 0; k < gTaskCallbackBss_004BAC38__as_Task_Schedule_1_001E0680[0]; k++) {
+    for (k = 0; k < ((u32 *)gTaskCallbackBss_004BAC38)[0]; k++) {
         p = get_Task_SetCallback_1_001E0560(k);
         if (p->b == 3) {
             if (p->a == 1) {
@@ -171,7 +166,7 @@ void Task_Schedule_1_001E0680(void) {
             }
         }
     }
-    for (k = 0; k < gTaskCallbackBss_004BAC38__as_Task_Schedule_1_001E0680[0]; k++) {
+    for (k = 0; k < ((u32 *)gTaskCallbackBss_004BAC38)[0]; k++) {
         p = get_Task_SetCallback_1_001E0560(k);
         if (p->b == 4) {
             if (p->a == 6) {
@@ -193,8 +188,8 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
     if (p->x14 == 0) return -1;
     if (p->x0 != 1) return -1;
     if (p->x1 != 2) return -1;
-    if (gTaskCallbackBss_004BAC24[0] != NULL) {
-        if (gTaskCallbackBss_004BAC24[0](p, 0x20000) != 0) {
+    if (((s32 (**)(T *, s32))gTaskCallbackBss_004BAC24)[0] != NULL) {
+        if (((s32 (**)(T *, s32))gTaskCallbackBss_004BAC24)[0](p, 0x20000) != 0) {
             if (p->xE != 0) {
                 p->x14 += 0x20000;
                 p->x8 -= 0x20000;
@@ -206,8 +201,8 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
             }
             return 0;
         }
-        if (gTaskCallbackBss_004BAC28__as_Task_Dispatch_0_001E0AB0[0] != NULL) {
-            if (gTaskCallbackBss_004BAC28__as_Task_Dispatch_0_001E0AB0[0](p) != 0) {
+        if (((s32 (**)(T *))gTaskCallbackBss_004BAC28)[0] != NULL) {
+            if (((s32 (**)(T *))gTaskCallbackBss_004BAC28)[0](p) != 0) {
                 p->x0 = 3;
             } else {
                 p->x0 = 6;
@@ -221,14 +216,21 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
     }
     return -1;
 }
-#undef gTaskCallbackBss_004BAC30
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gTaskCallbackSbss_002023A8 */
 s32 gTaskCallbackSbss_002023A8;
-/* data group (src/game/data/save_system_start_bss.c): gTaskCallbackBss_004BAC20__grp: gTaskCallbackBss_004BAC20@0x0, gTaskCallbackBss_004BAC24@0x4, gTaskCallbackBss_004BAC28@0x8, gTaskCallbackBss_004BAC2C@0xc */
-unsigned char gTaskCallbackBss_004BAC20__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/save_system_start_bss.c): gTaskCallbackBss_004BAC30__grp: gTaskCallbackBss_004BAC30@0x0, gTaskCallbackBss_004BAC34@0x4, gTaskCallbackBss_004BAC38@0x8, gTaskCallbackBss_004BAC3C@0xc, gTaskCallbackBss_004BAC40@0x10, gTaskCallbackBss_004BAC44@0x14, gTaskCallbackBss_004BAC48@0x18, gTaskCallbackBss_004BAC4C@0x1c, gGlowFxSlots_004BAC50@0x20, gTaskCallbackBss_004BAC54@0x24, gTaskCallbackBss_004BAC80@0x50, gTaskCallbackBss_004BB010@0x3e0 */
-unsigned char gTaskCallbackBss_004BAC30__grp[0x420] __attribute__((aligned(16)));
 #endif
+
+/* .bss */
+u8 gTaskCallbackBss_004BB010[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTaskCallbackBss_004BAC80[0x390] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTaskCallbackBss_004BAC54[0x2c] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gGlowFxSlots_004BAC50[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+extern s32 gTaskCallbackBss_004BAC48[];
+U_gTaskCallbackBss_004BAC30 gTaskCallbackBss_004BAC30 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Fn gTaskCallbackBss_004BAC2C[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+Fn gTaskCallbackBss_004BAC28[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BAC24[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BAC20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

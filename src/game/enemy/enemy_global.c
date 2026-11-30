@@ -24,13 +24,10 @@ void Enemy_SetGlobalFlagF1C_0_0013D680(s8 arg0) {
 }
 
 /* Enemy_GetGlobalFlagF1C_0_0013D690 */
-#define gEnemyGlobalSbss_00201F1C gEnemyGlobalSbss_00201F1C__as_Enemy_GetGlobalFlagF1C_0_0013D690
-extern u8 gEnemyGlobalSbss_00201F1C__as_Enemy_GetGlobalFlagF1C_0_0013D690;
 
 u8 Enemy_GetGlobalFlagF1C_0_0013D690(void) {
     return gEnemyGlobalSbss_00201F1C;
 }
-#undef gEnemyGlobalSbss_00201F1C
 
 /* Enemy_SetAiDisabled_0_0013D6A0 */
 void Enemy_SetAiDisabled_0_0013D6A0(s8 arg0) {
@@ -38,13 +35,10 @@ void Enemy_SetAiDisabled_0_0013D6A0(s8 arg0) {
 }
 
 /* Enemy_IsAiDisabled_0_0013D6B0 */
-#define gEnemyGlobalSbss_00201F18 gEnemyGlobalSbss_00201F18__as_Enemy_IsAiDisabled_0_0013D6B0
-extern u8 gEnemyGlobalSbss_00201F18__as_Enemy_IsAiDisabled_0_0013D6B0;
 
 u8 Enemy_IsAiDisabled_0_0013D6B0(void) {
     return gEnemyGlobalSbss_00201F18;
 }
-#undef gEnemyGlobalSbss_00201F18
 
 /* Enemy_CalcSpeedScale_0_0013D6C0 */
 f32 Enemy_CalcSpeedScale_0_0013D6C0(A *a) {

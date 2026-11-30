@@ -89,10 +89,6 @@ void Pool_FreeChunk_0_001531A0(Pool *p, u8 *a1) {
 }
 
 /* Pool_GrowArray_1_00153360 */
-#define Dma_SprCopy_1_001789E0 Dma_SprCopy_1_001789E0__as_Pool_GrowArray_1_00153360
-void Dma_SprCopy_1_001789E0__as_Pool_GrowArray_1_00153360(s8 *, s8 *, s32);
-#define memcpy memcpy__as_Pool_GrowArray_1_00153360
-void memcpy__as_Pool_GrowArray_1_00153360(s8 *, s8 *, s32);
 
 void Pool_GrowArray_1_00153360(C *c, C *a1, C *a2) {
     u32 esz;
@@ -155,14 +151,8 @@ skip:
         break;
     }
 }
-#undef Dma_SprCopy_1_001789E0
-#undef memcpy
 
 /* Pool_ArrayAppend_0_001535B0 */
-#define memcpy memcpy__as_Pool_ArrayAppend_0_001535B0
-void memcpy__as_Pool_ArrayAppend_0_001535B0(s8 *, s8 *, s32);
-#define Pool_GrowArray_1_00153360 Pool_GrowArray_1_00153360__as_Pool_ArrayAppend_0_001535B0
-void Pool_GrowArray_1_00153360__as_Pool_ArrayAppend_0_001535B0(C *, C *, s8 *);
 
 void Pool_ArrayAppend_0_001535B0(C *c, s8 *a1) {
     u32 esz;
@@ -197,8 +187,6 @@ skip:
         break;
     }
 }
-#undef memcpy
-#undef Pool_GrowArray_1_00153360
 
 /* Pool_MarkDead_0_001536F0 */
 void Pool_MarkDead_0_001536F0(s32 x, Obj *o)

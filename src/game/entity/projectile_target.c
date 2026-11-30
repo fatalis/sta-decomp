@@ -88,7 +88,7 @@ void sceVu0CopyVector(void *, void *);
 void sceVu0ApplyMatrix(void *, void*, void*);
 s32 Actor_GetBoneWorldMatrix_0_001464A0(s32, u8, void *);
 void Sfx_RequestStop_1_00167240(s32);
-R* Actor_GetBone_0_001468F0(s32, u32);
+void *Actor_GetBone_0_001468F0(s32, u32);
 void Mtx_FromTransform_0_00145FB0(void *, void *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void Vec_GetYawPitchBetween_1_00146310(O_Proj_UpdateHoming_0_00147710 *, Vec *, void *, f32 *, f32 *);
@@ -157,7 +157,7 @@ s8 *Proj_FindNearestEnemy_0_00147450(void *pos, f32 d) {
     r = NULL;
     while (e != NULL) {
         if (*(u16 *)e != 0 && Enemy_IsBusy_0_0013EE40(e) == 0) {
-            t = Vec_Distance_3_00146940(e ? (void *)(*(s8 **)(e + 0x518) + 0x90) : (void *)&gMatrixFromData_001F2160, pos);
+            t = Vec_Distance_3_00146940(e ? (void *)(*(s8 **)(e + 0x518) + 0x90) : &gMatrixFromData_001F2160, pos);
             if (t < d) { d = t; r = e; }
         }
         e = ActorList_Next_2_001A5460(&it);
@@ -166,8 +166,6 @@ s8 *Proj_FindNearestEnemy_0_00147450(void *pos, f32 d) {
 }
 
 /* Proj_AttachToBone_0_00147510 */
-#define Actor_GetBoneWorldMatrix_0_001464A0 Actor_GetBoneWorldMatrix_0_001464A0__as_Proj_AttachToBone_0_00147510
-s32 Actor_GetBoneWorldMatrix_0_001464A0__as_Proj_AttachToBone_0_00147510(s32, u8, MtxF *);
 static inline s32 cur_Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o) { s32 *p = o->x90->x170; return p ? *p : 0; }
 
 void Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o) {
@@ -182,7 +180,6 @@ void Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o) {
         sceVu0CopyVector(o->xC0.m[3], &gMatrixFromData_001F2160);
     }
 }
-#undef Actor_GetBoneWorldMatrix_0_001464A0
 
 /* Proj_AttachToBoneB_0_001475F0 */
 void Proj_AttachToBoneB_0_001475F0(s8 *o) {
@@ -208,10 +205,6 @@ void Proj_ReleaseEffect_0_001476D0(S *a) {
 
 /* Proj_UpdateHoming_0_00147710 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define Mtx_FromTransform_0_00145FB0 Mtx_FromTransform_0_00145FB0__as_Proj_UpdateHoming_0_00147710
-void Mtx_FromTransform_0_00145FB0__as_Proj_UpdateHoming_0_00147710(Vec *, R *);
-#define sceVu0ApplyMatrix sceVu0ApplyMatrix__as_Proj_UpdateHoming_0_00147710
-void sceVu0ApplyMatrix__as_Proj_UpdateHoming_0_00147710(Vec *, void *, void *);
 static inline s32 cur_Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o) { s32 *p = o->x90->x170; return p ? *p : 0; }
 static inline s32 e10(u16 t) { return t == 0x10; }
 static inline s32 e1031(u16 t) { return t == 0x10 || t == 0x31; }
@@ -268,7 +261,7 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
     o->p.w = 1.0f;
     c = 0;
     if (gPlayerSbss_002022E4 != 0 && gPlayerSbss_002022E4->unk518 != 0) c = 1;
-    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->xC0.m[2], c ? (void *)(gPlayerSbss_002022E4->unk518 + 0x1C0) : (void *)&gMatrixFromData_001F2160, &ang, 0);
+    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->xC0.m[2], c ? (void *)(gPlayerSbss_002022E4->unk518 + 0x1C0) : &gMatrixFromData_001F2160, &ang, 0);
     at = atan2f(o->xC0.m[2][0], o->xC0.m[2][2]);
     ang += at;
     if (3.1415927f < fabsf(ang - o->xB4)) {
@@ -304,7 +297,7 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
             s3 = (s8 *)s0->unk51C + idx * 0x170;
             sceVu0CopyMatrix(&m60, &gMatrixFromData_001F2170);
             sceVu0CopyVector(m60.m[3], s3 + 0xA0);
-            Sfx_SetTransform_1_001677C0(e, s0 ? (void *)(s0->unk518 + 0x60) : (void *)&gMatrixFromData_001F2170);
+            Sfx_SetTransform_1_001677C0(e, s0 ? (void *)(s0->unk518 + 0x60) : &gMatrixFromData_001F2170);
             }
         }
     }
@@ -318,16 +311,8 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
     }
     o->x74 = Vec_Distance_3_00146940(&vC0, o);
 }
-#undef Mtx_FromTransform_0_00145FB0
-#undef sceVu0ApplyMatrix
 
 /* Proj_Update_0_00147E90 */
-#define Mtx_FromTransform_0_00145FB0 Mtx_FromTransform_0_00145FB0__as_Proj_Update_0_00147E90
-void Mtx_FromTransform_0_00145FB0__as_Proj_Update_0_00147E90(T *, u8 *);
-#define Actor_GetBone_0_001468F0 Actor_GetBone_0_001468F0__as_Proj_Update_0_00147E90
-u8 *Actor_GetBone_0_001468F0__as_Proj_Update_0_00147E90(u8 *, u32);
-#define Proj_UpdateHoming_0_00147710 Proj_UpdateHoming_0_00147710__as_Proj_Update_0_00147E90
-void Proj_UpdateHoming_0_00147710__as_Proj_Update_0_00147E90(f32, O_Proj_Update_0_00147E90 *);
 
 static inline u8 *target(O_Proj_Update_0_00147E90 *o) {
     u8 **p = o->x90->x170;
@@ -355,7 +340,7 @@ static inline s32 ok(O_Proj_Update_0_00147E90 *o) {
     if (s == 0) {
         return 0;
     }
-    e = Actor_GetBone_0_001468F0(s, (u32)o->x54);
+    e = Actor_GetBone_0_001468F0((s32)s, (u32)o->x54);
     if (e == 0 || ((F *)(e + 0x138))->b6) {
         return 0;
     }
@@ -390,14 +375,11 @@ void Proj_Update_0_00147E90(O_Proj_Update_0_00147E90 *o) {
         o->x88 = (f32)(u32)(o->b1 = 0);
         return;
     }
-    e = Actor_GetBone_0_001468F0(target(o), (u32)o->x54);
+    e = Actor_GetBone_0_001468F0((s32)(target(o)), (u32)o->x54);
     o->x5C = 1.0f;
     o->xB0 = o->x64;
     o->xA8 = 0;
     Mtx_FromTransform_0_00145FB0(&t, e);
     o->xB4 = ang = atan2f(t.f[8], t.f[10]);
-    Proj_UpdateHoming_0_00147710(0.0f, o);
+    Proj_UpdateHoming_0_00147710(o, 0.0f);
 }
-#undef Mtx_FromTransform_0_00145FB0
-#undef Actor_GetBone_0_001468F0
-#undef Proj_UpdateHoming_0_00147710

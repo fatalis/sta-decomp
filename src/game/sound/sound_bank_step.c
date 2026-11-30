@@ -18,8 +18,6 @@ s32 Se_UploadBank_1_001DAA90(s8, u8 *, u32);
 s8 Se_FindFreeBank_0_001DAC30(void);
 
 /* SndBank_LoadStep_1_0012ED60 */
-#define SndBank_IopTransferA_0_0012EF40 SndBank_IopTransferA_0_0012EF40__as_SndBank_LoadStep_1_0012ED60
-s32 SndBank_IopTransferA_0_0012EF40__as_SndBank_LoadStep_1_0012ED60(H_SndBank_LoadStep_1_0012ED60 *, u32);
 
 s32 SndBank_LoadStep_1_0012ED60(H_SndBank_LoadStep_1_0012ED60 *a0, u32 idx) {
 
@@ -85,7 +83,6 @@ s32 SndBank_LoadStep_1_0012ED60(H_SndBank_LoadStep_1_0012ED60 *a0, u32 idx) {
     }
     return ret;
 }
-#undef SndBank_IopTransferA_0_0012EF40
 
 /* SndBank_IopTransferA_0_0012EF40 */
 s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32 arg1) {

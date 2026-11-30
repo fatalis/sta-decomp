@@ -11,16 +11,9 @@ typedef struct Ch { s32 x0; s32 x4; u32 type : 8; u32 off : 24; u16 xC; u16 xE; 
 extern E gMapSeStreamBss_004BB110[16];
 extern S gMapSeStreamBss_004BB050[];
 extern P *gMapSeStreamSbss_002023B0;
-#ifndef NONMATCHING
 extern s32 gMapSeStreamSdata_00201E54;
-#else
-/* data twins (src/game/data/sdata.c): gMapSeStreamSdata_00201E54 */
-static s32 gMapSeStreamSdata_00201E54 = -1;
-#endif
 extern G D_00222A54[];
 extern s32 gLoadBuf_00270F40[];
-extern E_ImageLoader_Init_0_001E1770 gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770[16];
-extern char gMapSeStreamBss_004BB050__as_ImageLoader_Init_0_001E1770[];
 extern const s8 gMapSeStreamRodata_001FE890[];
 void MapSe_StreamUpdate_0_001E1250(void);
 S* ImageLoader_Request_1_001E1570(const char *name, s32 idx);
@@ -112,10 +105,6 @@ void MapSe_StreamUpdate_0_001E1250(void) {
 }
 
 /* ImageLoader_Request_1_001E1570 */
-#define gMapSeStreamBss_004BB110 gMapSeStreamBss_004BB110__as_ImageLoader_Request_1_001E1570
-extern E_ImageLoader_Request_1_001E1570 gMapSeStreamBss_004BB110__as_ImageLoader_Request_1_001E1570[16];
-#define gMapSeStreamSbss_002023B0 gMapSeStreamSbss_002023B0__as_ImageLoader_Request_1_001E1570
-extern s32 gMapSeStreamSbss_002023B0__as_ImageLoader_Request_1_001E1570;
 
 /* ImageLoader_Request_1_001E1570 */
 S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
@@ -125,7 +114,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
     s = &gMapSeStreamBss_004BB050[idx];
     if (s->x0) {
         if (s->x0 && s->b0) {
-            Pool_Free_2_00128580(gMapSeStreamSbss_002023B0, s->x0);
+            Pool_Free_2_00128580((*(s32 *)&gMapSeStreamSbss_002023B0), s->x0);
             s->x0 = 0;
             s->b0 = 0;
             s->b1 = 0;
@@ -133,7 +122,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
             s->b3 = 1;
         }
         if (s->x0) {
-            Pool_Free_2_00128580(gMapSeStreamSbss_002023B0, s->x0);
+            Pool_Free_2_00128580((*(s32 *)&gMapSeStreamSbss_002023B0), s->x0);
         }
         if (gMapSeStreamBss_004BB110[idx].h) {
             Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110[idx].h);
@@ -151,7 +140,7 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
 
 /* ImageLoader_SetFlag_0_001E1760 */
 void ImageLoader_SetFlag_0_001E1760(s32 arg0) {
-    gMapSeStreamSbss_002023B0 = arg0;
+    (*(s32 *)&gMapSeStreamSbss_002023B0) = arg0;
 }
 
 /* ImageLoader_Init_0_001E1770 */
@@ -160,10 +149,10 @@ void ImageLoader_Init_0_001E1770(void)
 {
     s32 i;
     E_ImageLoader_Init_0_001E1770 *e;
-    memset(gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770, 0, 0x11C0);
-    memset(gMapSeStreamBss_004BB050__as_ImageLoader_Init_0_001E1770, 0, 0xC0);
+    memset((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110, 0, 0x11C0);
+    memset(gMapSeStreamBss_004BB050, 0, 0xC0);
     Task_Register_0_0014DB10(MapSe_StreamUpdate_0_001E1250);
-    e = gMapSeStreamBss_004BB110__as_ImageLoader_Init_0_001E1770;
+    e = ((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110);
     for (i = 0; i < 16; i++, e++) {
         if (e->h) {
             Task_RunWrap_0_0014DAB0(e->h);
@@ -172,8 +161,6 @@ void ImageLoader_Init_0_001E1770(void)
         memset(e, 0, 0x11C);
     }
 }
-#undef gMapSeStreamBss_004BB110
-#undef gMapSeStreamSbss_002023B0
 
 /* MapSe_BindBank_0_001E1810 */
 void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
@@ -208,12 +195,19 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gMapSeStreamSbss_002023B0 */
 P *gMapSeStreamSbss_002023B0;
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeStreamBss_004BB050 */
-S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)];
-/* data group (src/game/data/save_system_start_bss.c): gMapSeStreamBss_004BB110__grp: gMapSeStreamBss_004BB110@0x0, gMapSeStreamBss_004BB120@0x10 */
-unsigned char gMapSeStreamBss_004BB110__grp[0x11c0] __attribute__((aligned(16)));
-/* data group (src/game/data/map_se_stream_rodata.c): gMapSeStreamRodata_001FE890__grp: gMapSeStreamRodata_001FE890@0x0, gMapSeStreamRodata_001FE891@0x1, gMapSeStreamRodata_001FE892@0x2, gMapSeStreamRodata_001FE893@0x3, gMapSeStreamRodata_001FE8A0@0x10 */
-char gMapSeStreamRodata_001FE890__grp[0x20] __attribute__((aligned(16))) = "STSE\000\000\000\000\000\000\000\000\000\000\000\000se/m%3.03ds.mse\000";
-/* data group (src/game/data/map_se_stream_rodata.c): D_001FE88C__grp: gMapSeStreamRodata_001FE88C@0x0 */
-int D_001FE88C__grp[0x1] __attribute__((aligned(4))) = { 0 };
+/* data twins (src/game/data/sdata.c): gMapSeStreamSdata_00201E54 */
+s32 gMapSeStreamSdata_00201E54 = -1;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+int gMapSeStreamRodata_001FE88C[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0 };
+const s8 gMapSeStreamRodata_001FE890[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+const u8 gMapSeStreamRodata_001FE891[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
+const u8 gMapSeStreamRodata_001FE892[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
+const u8 gMapSeStreamRodata_001FE893[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const char gMapSeStreamRodata_001FE8A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "se/m%3.03ds.mse\000";
+
+/* .bss */
+E gMapSeStreamBss_004BB110[16] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)] __attribute__((section(".bss"))) __attribute__((aligned(16)));

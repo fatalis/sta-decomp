@@ -4,6 +4,4 @@
 /* used by: no code by name (reached through other data) */
 #pragma explicit_zero_data on
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 const u8 pad_0020184D[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
-#endif

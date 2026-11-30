@@ -22,12 +22,6 @@ void sceVu0InversMatrix(f32 (*)[4], s32);
 void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
 
 /* Coll_CylinderVsSegment_0_0014EC00 */
-#define sceVu0SubVector sceVu0SubVector__as_Coll_CylinderVsSegment_0_0014EC00
-void sceVu0SubVector__as_Coll_CylinderVsSegment_0_0014EC00(Vec *, Seg *, Vec *);
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_CylinderVsSegment_0_0014EC00
-f32 sceVu0InnerProduct__as_Coll_CylinderVsSegment_0_0014EC00(Vec *, Vec *);
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_CylinderVsSegment_0_0014EC00
-void sceVu0CopyVector__as_Coll_CylinderVsSegment_0_0014EC00(Vec *, Vec *);
 
 s32 Coll_CylinderVsSegment_0_0014EC00(Seg *c, Vec *v, f32 r, f32 h) {
     Vec sc;
@@ -82,19 +76,8 @@ s32 Coll_CylinderVsSegment_0_0014EC00(Seg *c, Vec *v, f32 r, f32 h) {
     t = t * sceVu0InnerProduct(&dv, &ax) / len;
     return sceVu0InnerProduct(&dv, &dv) - t <= r2;
 }
-#undef sceVu0SubVector
-#undef sceVu0InnerProduct
-#undef sceVu0CopyVector
 
 /* Coll_SphereVsSphere_0_0014EE10 */
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_SphereVsSphere_0_0014EE10
-f32 sceVu0InnerProduct__as_Coll_SphereVsSphere_0_0014EE10(f32 *, f32 *);
-#define sceVu0SubVector sceVu0SubVector__as_Coll_SphereVsSphere_0_0014EE10
-void sceVu0SubVector__as_Coll_SphereVsSphere_0_0014EE10(f32 *, s8 *, s8 *);
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_SphereVsSphere_0_0014EE10
-void sceVu0CopyVector__as_Coll_SphereVsSphere_0_0014EE10(f32 *, s8 *);
-#define Vec_DistSq_3_0015DF20 Vec_DistSq_3_0015DF20__as_Coll_SphereVsSphere_0_0014EE10
-f32 Vec_DistSq_3_0015DF20__as_Coll_SphereVsSphere_0_0014EE10(s8 *, s8 *);
 
 s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
     f32 d[4];
@@ -117,18 +100,8 @@ s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
     t = sceVu0InnerProduct(d, e) * sceVu0InnerProduct(d, e) / len;
     return sceVu0InnerProduct(d, d) - t <= r;
 }
-#undef sceVu0InnerProduct
-#undef sceVu0SubVector
-#undef sceVu0CopyVector
-#undef Vec_DistSq_3_0015DF20
 
 /* Coll_SegmentVsSphere_1_0014EF40 */
-#define sceVu0SubVector sceVu0SubVector__as_Coll_SegmentVsSphere_1_0014EF40
-void sceVu0SubVector__as_Coll_SegmentVsSphere_1_0014EF40(Vec *, Vec *, Vec *);
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_SegmentVsSphere_1_0014EF40
-f32 sceVu0InnerProduct__as_Coll_SegmentVsSphere_1_0014EF40(Vec *, Vec *);
-#define Vec_DistSq_3_0015DF20 Vec_DistSq_3_0015DF20__as_Coll_SegmentVsSphere_1_0014EF40
-f32 Vec_DistSq_3_0015DF20__as_Coll_SegmentVsSphere_1_0014EF40(Vec *, Vec *);
 
 s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
     Vec p;
@@ -157,9 +130,6 @@ s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
     v = Vec_DistSq_3_0015DF20(s, b) > r;
     return v ^ 1;
 }
-#undef sceVu0SubVector
-#undef sceVu0InnerProduct
-#undef Vec_DistSq_3_0015DF20
 
 /* Coll_RayVsAabb_1_0014F0C0 */
 s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0) {
@@ -204,12 +174,6 @@ s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0) {
 }
 
 /* Coll_SphereVsTriangle_1_0014F210 */
-#define sceVu0SubVector sceVu0SubVector__as_Coll_SphereVsTriangle_1_0014F210
-void sceVu0SubVector__as_Coll_SphereVsTriangle_1_0014F210(Vec *, Vec *, Vec *);
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_SphereVsTriangle_1_0014F210
-f32 sceVu0InnerProduct__as_Coll_SphereVsTriangle_1_0014F210(Vec *, Vec *);
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_SphereVsTriangle_1_0014F210
-void sceVu0CopyVector__as_Coll_SphereVsTriangle_1_0014F210(Vec *, Vec *);
 
 s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, f32 *dist) {
     Vec p;
@@ -277,17 +241,8 @@ s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a
     }
     return 0;
 }
-#undef sceVu0SubVector
-#undef sceVu0InnerProduct
-#undef sceVu0CopyVector
 
 /* Coll_SweptVsTriangle_1_0014F520 */
-#define sceVu0SubVector sceVu0SubVector__as_Coll_SweptVsTriangle_1_0014F520
-void sceVu0SubVector__as_Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *);
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_SweptVsTriangle_1_0014F520
-f32 sceVu0InnerProduct__as_Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *);
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_SweptVsTriangle_1_0014F520
-void sceVu0CopyVector__as_Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *);
 
 s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
     Vec h;
@@ -369,9 +324,6 @@ s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s3
     }
     return 0;
 }
-#undef sceVu0SubVector
-#undef sceVu0InnerProduct
-#undef sceVu0CopyVector
 
 /* Coll_BoxOverlap_0_0014F8C0 */
 s32 Coll_BoxOverlap_0_0014F8C0(s32 arg0, s32 arg1, f32 *box, s32 arg3) {

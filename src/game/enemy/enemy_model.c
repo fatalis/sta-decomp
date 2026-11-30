@@ -53,7 +53,6 @@ typedef struct { u8 pad[0x18]; Obj *objs; s8 *ents; } O;
 extern Mtx gMatrixFromData_001F2170;
 extern T gEnemyListBss_004A4570;
 extern u8 *gEnemyModelSbss_00202284;
-extern s32 gEnemyModelSbss_00202284__as_EnemyType_LoadTable_0_001A83A0;
 void Enemy_UpdateModelMatrix_0_001A7E60(A *a);
 void ActorList_Init_1_001A82B0(s32 arg0, s32 arg1);
 void* EnemyType_Get_0_001A8360(s32 i);
@@ -72,8 +71,6 @@ void Sfx_SetTransform_1_001677C0(s32, void *);
 /* Enemy_UpdateModelMatrix_0_001A7E60 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + *(volatile f32 *)&(x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define WRAPV(x, y) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (y)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_Enemy_UpdateModelMatrix_0_001A7E60
-void sceVu0CopyMatrix__as_Enemy_UpdateModelMatrix_0_001A7E60(Mtx *, Mtx *);
 static inline f32 u2f(u32 x) { return x; }
 
 void Enemy_UpdateModelMatrix_0_001A7E60(A *a) {
@@ -119,7 +116,6 @@ void Enemy_UpdateModelMatrix_0_001A7E60(A *a) {
     sceVu0CopyVector(&p->vA0, &gZeroVec_003139A0);
     p->xF4 = 0;
 }
-#undef sceVu0CopyMatrix
 
 /* ActorList_Init_1_001A82B0 */
 void ActorList_Init_1_001A82B0(s32 arg0, s32 arg1) {
@@ -127,8 +123,6 @@ void ActorList_Init_1_001A82B0(s32 arg0, s32 arg1) {
 }
 
 /* EnemyType_Get_0_001A8360 */
-#define sceVu0CopyMatrix sceVu0CopyMatrix__as_EnemyType_Get_0_001A8360
-void sceVu0CopyMatrix__as_EnemyType_Get_0_001A8360(void *, s8 *);
 
 /* EnemyType_Get_0_001A8360 */
 /* EnemyType_Get_0_001A8360 */
@@ -141,7 +135,7 @@ s32 EnemyType_LoadTable_0_001A83A0(void *p)
     s32 b;
     s32 *a;
     Arc_LoadFile_2_00159DD0(0x3F114AF, p, &a, &b);
-    gEnemyModelSbss_00202284__as_EnemyType_LoadTable_0_001A83A0 = *a;
+    (*(s32 *)&gEnemyModelSbss_00202284) = *a;
     return 0;
 }
 
@@ -182,7 +176,6 @@ void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0) {
         }
     }
 }
-#undef sceVu0CopyMatrix
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

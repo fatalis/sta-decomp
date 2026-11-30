@@ -43,12 +43,7 @@ extern u8 D_0022EC17[];
 extern s32 gSoundSbss_002022B8;
 extern Flags8 D_0022EC42[];
 extern s32 gSoundBankLoadBss_0022F060[];
-#ifndef NONMATCHING
 extern u8 **gSoundStartSbss_00201EBC;
-#else
-/* data twins (src/game/data/sbss.c): gSoundStartSbss_00201EBC */
-static u8 **gSoundStartSbss_00201EBC;
-#endif
 extern s8 gSoundSbss_00201ED4;
 void Snd_StartStream2_0_0012DE00(void);
 s32 Snd_LoadSystemBank_1_0012DEE0(s32 a);
@@ -159,13 +154,10 @@ void Snd_Update_1_0012D650(void) {
 }
 
 /* Snd_SetOutputMode_1_0012DA60 */
-#define gSoundBankLoadBss_0022EC14 gSoundBankLoadBss_0022EC14__as_Snd_SetOutputMode_1_0012DA60
-extern s8 gSoundBankLoadBss_0022EC14__as_Snd_SetOutputMode_1_0012DA60[];
 
 void Snd_SetOutputMode_1_0012DA60(s32 arg0) {
     (*gSoundBankLoadBss_0022EC14) = (s8) (arg0 % 3);
 }
-#undef gSoundBankLoadBss_0022EC14
 
 /* Snd_StopStream3_0_0012DA80 */
 void Snd_StopStream3_0_0012DA80(void) {
@@ -282,8 +274,15 @@ s32 Snd_LoadSystemBank_1_0012DEE0(s32 a) {
     return 0;
 }
 
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gSoundStartRodata_001FAB58[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x53 };
+const u8 gSoundStartRodata_001FAB59[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
+const u8 gSoundStartRodata_001FAB5A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };
+const u8 gSoundStartRodata_001FAB5B[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x45, 0, 0, 0, 0 };
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data group (src/game/data/game_main_rodata.c): gSoundStartRodata_001FAB58__grp: gSoundStartRodata_001FAB58@0x0, gSoundStartRodata_001FAB59@0x1, gSoundStartRodata_001FAB5A@0x2, gSoundStartRodata_001FAB5B@0x3 */
-unsigned char gSoundStartRodata_001FAB58__grp[0x8] __attribute__((aligned(8))) = { 0x53, 0x54, 0x53, 0x45, 0, 0, 0, 0 };
+/* data twins (src/game/data/sbss.c): gSoundStartSbss_00201EBC */
+u8 **gSoundStartSbss_00201EBC;
 #endif

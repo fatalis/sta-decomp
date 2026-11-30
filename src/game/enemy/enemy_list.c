@@ -285,48 +285,32 @@ extern E gEnemyDataTbl_004A43B0[];
 extern E gEnemyManagerBss_004A43B8[];
 extern s32 gEnemyListBss_004A4878[];
 extern A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[];
-extern A_ActorList_AllocSlot_0_001A5530 **gEnemyListBss_004A4570__as_ActorList_AllocSlot_0_001A5530[];
-extern u8 **gEnemyListBss_004A4570__as_ActorList_FindFree_0_001A55E0[];
-extern A_ActorList_NextTargetable_0_001A5660 **gEnemyListBss_004A4570__as_ActorList_NextTargetable_0_001A5660[];
-extern u8 **gEnemyListBss_004A4570__as_ActorList_NextB_0_001A5710[];
-extern s32 gEnemyListBss_004A4570__as_ActorList_FromHandle_1_001A5970[];
 extern Mtx_Enemy_GetAttachMatrix_0_001A5AA0 gMatrixFromData_001F2170;
 extern Flags8 D_00222A50[];
 extern G **gMapSbss_00201E80[2];
 extern G **gPlayerSbss_002022BC;
 extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
-#ifndef NONMATCHING
-extern s32 gEnemyListSbss_00202274;
-extern f32 gEnemyListSdata_00201DAC;
-extern Vec gEnemyListData_001F37A0;
 extern f32 gEnemyListRodata_001FD910[];
 extern f32 gEnemyListRodata_001FD914[];
 extern f32 gEnemyListRodata_001FD918[];
-#else
-/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202274 */
-static s32 gEnemyListSbss_00202274;
-/* data twins (src/game/data/sdata.c): gEnemyListSdata_00201DAC */
-static f32 gEnemyListSdata_00201DAC __attribute__((aligned(4))) = 1.0f;
-/* data twins (src/game/data/title_nop_data.c): gEnemyListData_001F37A0 */
-static Vec gEnemyListData_001F37A0 = { 128.0f, 128.0f, 128.0f, 1.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD910 */
-static f32 gEnemyListRodata_001FD910[0x1] = { 128.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD914 */
-static f32 gEnemyListRodata_001FD914[0x1] = { 0.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD918 */
-static f32 gEnemyListRodata_001FD918[0x1] = { 128.0f };
-#endif
+extern Vec gEnemyListData_001F37A0;
+extern s32 gEnemyListSbss_00202274;
+extern f32 gEnemyListSdata_00201DAC;
+/* .rodata */
+#pragma explicit_zero_data on
+f32 gEnemyListRodata_001FD910[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 128.0f };
+f32 gEnemyListRodata_001FD914[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0.0f };
+f32 gEnemyListRodata_001FD918[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 128.0f };
+
 #pragma explicit_zero_data on
 const f32 D_001FD91C[0xd] __attribute__((aligned(4))) = { 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 const f32 D_001FD950[0x4] __attribute__((aligned(4))) = { 0.3f, 0.4f, 0.3f, 0.3f };
 extern s16 gEnemyListBss_004A4774[];
 extern u16 D_004A4776[];
-extern Fn gEnemyListData_001F33A0[];
+extern s32 gEnemyListData_001F33A0[];
 extern Vec gMatrixFromData_001F2120;
-extern B8 D_00222A50__as_Enemies_DrawAll_1_001A6770[];
 extern s8 gEnemyListRodata_001FD960[];
-extern s32 *gEnemyListSbss_00202280__as_EnemyData_Parse_0_001A7810;
 s32 ActorList_GetCount_1_001A5430(void);
 s32 ActorList_SetCount_1_001A5440(s32 arg0);
 A_ActorList_Next_2_001A5460* ActorList_Next_2_001A5460(s32 *it);
@@ -366,10 +350,9 @@ u32 Rand_Next_3_0015ED20(void);
 void* ItemObj_Drop_0_001AE900(s32, s16, Vec *, Vec *, s32, s32);
 void sceVu0CopyMatrix(Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0);
 void sceVu0MulMatrix(Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0, Mtx_Enemy_GetAttachMatrix_0_001A5AA0);
-s8* Mdl_GetFrameData_0_001715B0(s32);
+void *Mdl_GetFrameData_0_001715B0(s32);
 void MapObj_CheckActivate_0_001B1A20(Tbl *, s32, s32);
-void sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(Vec *, Vec *);
-void sceVu0AddVector(s8 *, s8 *, s32);
+void sceVu0AddVector(void *, void *, s32);
 void Actor_Translate_1_0013B960(s8 *, s32);
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Enemy_Draw_1_001A5DE0 *, Col, u8);
 void Mdl_SetLayerSimple_0_0016B480(Col, u8);
@@ -388,7 +371,7 @@ void Enemy_Clear5B7b7_1_0013D1C0(O_Enemy_Draw_1_001A5DE0 *);
 f32 Enemy_CalcSpeedScale_0_0013D6C0(O_Enemy_Draw_1_001A5DE0 *);
 void Mtx_LerpRows_0_0015CC80(s8 *, Vec *, f32);
 void Mtx_ScaleRotation_0_0015CC40(s8 *, f32);
-void Player_CopyLightPos_0_001C9C00(Vec *);
+u32 Player_CopyLightPos_0_001C9C00(s32);
 void Mdl_DrawWithOverlay_0_0016C350(u16 *, H2 *, s8 *, Vec *);
 void ScreenFx_Begin_0_001329D0(s32, s32, s32);
 s32 Enemy_CanAct_0_0013E2B0(P_Enemies_DrawAll_1_001A6770 *);
@@ -409,18 +392,12 @@ s32 Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
 void Sfx_LoadStam_1_00169D70(s32, void *, s32);
 Mdl** Mdl_CreateInstance_0_00174230(s32, s32 ***, s32, s32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(Mdl *, s8 *);
-void Map_DecodeTransform_0_001B59E0(s8 *, Vec *, Vec *, Vec *);
+void Map_DecodeTransform_0_001B59E0(void *, void *, void *, void *);
 void EnemyScr_GetScriptPath_3_00142930(u8, u8 *);
 s32 Pool_Alloc_3_001288C0(s32, s32);
 void Enemy_UpdateModelMatrix_0_001A7E60(A_Enemy_Spawn_0_001A7420 *);
-u32 Player_CopyLightPos_0_001C9C00__as_Enemies_DrawAll_1_001A6770(s32);
-s32 Map_DecodeTransform_0_001B59E0__as_Enemy_Respawn_1_001A6C90();
-void EnemyData_Parse_0_001A7810__as_EnemyData_ParseWrap_0_001A7C60(void **arg0, void **arg1, u32 arg2, s8 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7);
-void* Pool_Alloc_3_001288C0__as_EnemyData_Parse_0_001A7810(s32, s32);
 
 /* EnemyMgr_Init_0_001A5340 */
-#define sceVu0CopyVector sceVu0CopyVector__as_EnemyMgr_Init_0_001A5340
-void sceVu0CopyVector__as_EnemyMgr_Init_0_001A5340(Vec*, void *);
 
 /* EnemyMgr_Init_0_001A5340 */
 void EnemyMgr_Init_0_001A5340(void) {
@@ -475,7 +452,7 @@ A_ActorList_AllocSlot_0_001A5530 **ActorList_AllocSlot_0_001A5530(void) {
 body:
     if (*p != NULL && ((**p)->f.f.b0 || (**p)->f.f.b1)) {
         gEnemyListSbss_00202274 = i + 1;
-        return gEnemyListBss_004A4570__as_ActorList_AllocSlot_0_001A5530[i];
+        return gEnemyListBss_004A4570[i];
     }
     p++;
     i++;
@@ -483,7 +460,7 @@ cond:
     if (i < 0x81) goto body;
     return NULL;
 setup:
-    p = &gEnemyListBss_004A4570__as_ActorList_AllocSlot_0_001A5530[i];
+    p = &gEnemyListBss_004A4570[i];
     goto cond;
 }
 
@@ -497,12 +474,12 @@ u8 **ActorList_FindFree_0_001A55E0(void) {
 
     gEnemyListSbss_00202274 = 0;
     var_5 = 0;
-    var_4 = (u8 ***) (gEnemyListBss_004A4570__as_ActorList_FindFree_0_001A55E0);
+    var_4 = (u8 ***) (gEnemyListBss_004A4570);
 loop_1:
     temp_2 = (u8 **) (*var_4);
     if ((temp_2 != NULL) && ((temp_3 = M2C_FIELD(*temp_2, u8 *, 0x5A0), ((temp_3 & 1) != 0)) || (((u64) ((s64) temp_3 << 0x3E) >> 0x3F) != 0))) {
         gEnemyListSbss_00202274 = var_5 + 1;
-        return (u8 **) ((gEnemyListBss_004A4570__as_ActorList_FindFree_0_001A55E0)[var_5]);
+        return (u8 **) ((gEnemyListBss_004A4570)[var_5]);
     }
     var_5 += 1;
     var_4 = (u8***)((u8 *)var_4 + 4);
@@ -514,7 +491,7 @@ loop_1:
 
 /* ActorList_NextTargetable_0_001A5660 */
 A_ActorList_NextTargetable_0_001A5660 *ActorList_NextTargetable_0_001A5660(void) {
-    s32 i = gEnemyListSbss_00202274; A_ActorList_NextTargetable_0_001A5660 ***p; if (!(i < 0x81)) return NULL; goto setup; body: if (*p && ((**p)->f5A0.b & 1) && (**p)->f5A0.f.b2) { gEnemyListSbss_00202274 = i + 1; return *gEnemyListBss_004A4570__as_ActorList_NextTargetable_0_001A5660[i]; } p++; i++; cond: if (!(i < 0x81)) return NULL; goto body; setup: p = &gEnemyListBss_004A4570__as_ActorList_NextTargetable_0_001A5660[i]; goto cond;
+    s32 i = gEnemyListSbss_00202274; A_ActorList_NextTargetable_0_001A5660 ***p; if (!(i < 0x81)) return NULL; goto setup; body: if (*p && ((**p)->f5A0.b & 1) && (**p)->f5A0.f.b2) { gEnemyListSbss_00202274 = i + 1; return *gEnemyListBss_004A4570[i]; } p++; i++; cond: if (!(i < 0x81)) return NULL; goto body; setup: p = &gEnemyListBss_004A4570[i]; goto cond;
 }
 
 /* ActorList_NextB_0_001A5710 */
@@ -527,14 +504,14 @@ u8 *ActorList_NextB_0_001A5710(void) {
 
     gEnemyListSbss_00202274 = 0;
     var_5 = 0;
-    var_4 = (u8 ***) (gEnemyListBss_004A4570__as_ActorList_NextB_0_001A5710);
+    var_4 = (u8 ***) (gEnemyListBss_004A4570);
 loop_1:
     temp_2 = (u8 **) (*var_4);
     if (temp_2 != NULL) {
         temp_3 = M2C_FIELD(*temp_2, u8 *, 0x5A0);
         if ((temp_3 & 1) && (((u64) ((s64) temp_3 << 0x3D) >> 0x3F) != 0)) {
             gEnemyListSbss_00202274 = var_5 + 1;
-            return (u8 *) (*(gEnemyListBss_004A4570__as_ActorList_NextB_0_001A5710)[var_5]);
+            return (u8 *) (*(gEnemyListBss_004A4570)[var_5]);
         }
     }
     var_5 += 1;
@@ -554,10 +531,10 @@ void Actor_TransformRay_0_001A5790(Vec *o1, Vec *o2, Mtx *m, Vec *p, Vec *d) {
     f32 *wb;
     f32 len;
 
-    sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(&a, p);
+    sceVu0CopyVector(&a, p);
     wa = &a.w;
     *wa = 1.0f;
-    sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(&b, d);
+    sceVu0CopyVector(&b, d);
     wb = &b.w;
     *wb = 0.0f;
     sceVu0ApplyMatrix(&a, m, &a);
@@ -566,8 +543,8 @@ void Actor_TransformRay_0_001A5790(Vec *o1, Vec *o2, Mtx *m, Vec *p, Vec *d) {
     sceVu0Normalize(&b, &b);
     *wa = p->w * len;
     *wb = d->w * len;
-    sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(o1, &a);
-    sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(o2, &b);
+    sceVu0CopyVector(o1, &a);
+    sceVu0CopyVector(o2, &b);
 }
 
 /* Actor_ClosestOnSegment_0_001A58A0 */
@@ -580,7 +557,7 @@ void Actor_ClosestOnSegment_0_001A58A0(Vec *a, Vec *b, Vec *o1, Vec *o2, f32 f) 
     q.x = b->x; q.y = b->y; q.z = b->z; q.w = 0.0f;
     sceVu0SubVector(&d, &q, &p);
     l = sqrtf(sceVu0InnerProduct(&d, &d));
-    sceVu0CopyVector__as_ActorList_GetCount_1_001A5430(o1, &p);
+    sceVu0CopyVector(o1, &p);
     sceVu0Normalize(o2, &d);
     o2->w = l;
     o1->w = f;
@@ -590,7 +567,7 @@ void Actor_ClosestOnSegment_0_001A58A0(Vec *a, Vec *b, Vec *o1, Vec *o2, f32 f) 
 
 s32 ActorList_FromHandle_1_001A5970(u16 *p)
 {
-    return gEnemyListBss_004A4570__as_ActorList_FromHandle_1_001A5970[p[1]];
+    return ((s32 *)gEnemyListBss_004A4570)[p[1]];
 }
 
 /* Enemy_DropItems_0_001A5990 */
@@ -669,11 +646,8 @@ u8 Enemy_GetAttachMatrix_0_001A5AA0(u16 *flag, Arg *a, Mtx_Enemy_GetAttachMatrix
     }
     return changed;
 }
-#undef sceVu0CopyVector
 
 /* ActorList_TranslateAll_1_001A5CD0 */
-#define gEnemyListBss_004A4570 gEnemyListBss_004A4570__as_ActorList_TranslateAll_1_001A5CD0
-extern s8 **gEnemyListBss_004A4570__as_ActorList_TranslateAll_1_001A5CD0[];
 
 void ActorList_TranslateAll_1_001A5CD0(s32 arg0) {
     s32 i;
@@ -704,17 +678,8 @@ void ActorList_TranslateAll_1_001A5CD0(s32 arg0) {
         pp++;
     }
 }
-#undef gEnemyListBss_004A4570
 
 /* Enemy_Draw_1_001A5DE0 */
-#define gEnemyListBss_004A4570 gEnemyListBss_004A4570__as_Enemy_Draw_1_001A5DE0
-extern P_Enemies_DrawAll_1_001A6770 **gEnemyListBss_004A4570__as_Enemy_Draw_1_001A5DE0[];
-#define gMatrixFromData_001F2170 gMatrixFromData_001F2170__as_Enemy_Draw_1_001A5DE0
-extern s8 gMatrixFromData_001F2170__as_Enemy_Draw_1_001A5DE0[];
-#define Mdl_GetFrameData_0_001715B0 Mdl_GetFrameData_0_001715B0__as_Enemy_Draw_1_001A5DE0
-s8* Mdl_GetFrameData_0_001715B0__as_Enemy_Draw_1_001A5DE0(H_Enemy_Draw_1_001A5DE0 *);
-#define sceVu0AddVector sceVu0AddVector__as_Enemy_Draw_1_001A5DE0
-void sceVu0AddVector__as_Enemy_Draw_1_001A5DE0(void *, void *, void *);
 
 /* Enemy_Draw_1_001A5DE0 */
 /* Enemy_Draw_1_001A5DE0 */
@@ -761,7 +726,7 @@ void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o) {
     if (o == NULL) return;
     h = o->x518->xB0;
     x = *h->h->pp;
-    r = Mdl_GetFrameData_0_001715B0(h);
+    r = Mdl_GetFrameData_0_001715B0((s32)h);
     b = &o->x518->x180;
     if (!h->h->f.f.b1) return;
     g = NULL;
@@ -890,7 +855,7 @@ void Enemy_Draw_1_001A5DE0(O_Enemy_Draw_1_001A5DE0 *o) {
         c3 = c2;
         c3.f8.f.b4 = 0;
         Mdl_SetLayerSimple_0_0016B480(c3, 4);
-        Player_CopyLightPos_0_001C9C00(&buf);
+        Player_CopyLightPos_0_001C9C00((s32)&buf);
         Mdl_DrawWithOverlay_0_0016C350(*h->h->pp, h->h, r, &buf);
         GsPkt_CloseChain_1_001549D0();
     }
@@ -904,7 +869,7 @@ void Enemies_DrawAll_1_001A6770(void) {
     V v;
     s32 i;
     P_Enemies_DrawAll_1_001A6770 ***pp;
-    if (!D_00222A50__as_Enemies_DrawAll_1_001A6770[0].b6) {
+    if (!((B8 *)D_00222A50)[0].b6) {
         GsPkt_SetLayerTop_0_001548F0(4);
         ScreenFx_Begin_0_001329D0(0x15E, 0x100, 0x100);
         GsPkt_EndLayer_1_00155900();
@@ -931,9 +896,9 @@ void Enemies_DrawAll_1_001A6770(void) {
             }
         }
     }
-    if (!D_00222A50__as_Enemies_DrawAll_1_001A6770[0].b6) {
+    if (!((B8 *)D_00222A50)[0].b6) {
         GsPkt_SetLayerTop_0_001548F0(4);
-        v.w = (f32)Player_CopyLightPos_0_001C9C00__as_Enemies_DrawAll_1_001A6770(0) / 255.0f;
+        v.w = (f32)Player_CopyLightPos_0_001C9C00(0) / 255.0f;
         ScreenFx_Draw_0_00132930(&v);
         GsPkt_EndLayer_1_00155900();
     }
@@ -1036,8 +1001,8 @@ void Enemy_Respawn_1_001A6C90(u8 *arg0) {
         if (temp_2 != NULL) {
             temp_17 = *temp_2;
             temp_16 = M2C_FIELD(arg0, u8 **, 0x518);
-            Map_DecodeTransform_0_001B59E0__as_Enemy_Respawn_1_001A6C90(M2C_FIELD(temp_17, s32 *, 0x13C) + (M2C_FIELD(arg0, u16 *, 0x4AC) * 0x54), temp_16, temp_16 + 0x20, temp_16 + 0x50);
-            sceVu0AddVector(temp_16, temp_16, temp_17 + 0x10);
+            Map_DecodeTransform_0_001B59E0((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) + (M2C_FIELD(arg0, u16 *, 0x4AC) * 0x54)), temp_16, (temp_16 + 0x20), (temp_16 + 0x50));
+            sceVu0AddVector(temp_16, temp_16, (s32)(temp_17 + 0x10));
             sceVu0CopyVector(temp_16 + 0x10, temp_16);
             sceVu0CopyVector(temp_16 + 0x30, temp_16 + 0x20);
         }
@@ -1254,13 +1219,13 @@ void Enemy_Spawn_0_001A7420(A_Enemy_Spawn_0_001A7420 **pp) {
     sceVu0CopyVector(&v0, base + (b->mB5 + 1) * 0x140 + 0xF0);
     sceVu0CopyVector(&v1, base + (b->mB4 + 1) * 0x140 + 0xF0);
     b->m170 = v0.y - v1.y;
-    if (gEnemyListData_001F33A0[a->m0] != 0) gEnemyListData_001F33A0[a->m0](a, 0.0f);
+    if (((Fn *)gEnemyListData_001F33A0)[a->m0] != 0) ((Fn *)gEnemyListData_001F33A0)[a->m0](a, 0.0f);
     if (a->m518->m50.x == 0.0f) sceVu0CopyVector(&a->m518->m50, &gMatrixFromData_001F2120);
     if (a->m4A8 != 0) {
         s8 *s = (s8 *)*a->m4A8;
         Sub_Enemy_Spawn_0_001A7420 *t = a->m518;
-        Map_DecodeTransform_0_001B59E0(*(s8 **)(s + 0x13C) + a->m4AC * 0x54, &t->m0, &t->m20, &t->m50);
-        sceVu0AddVector(&t->m0, &t->m0, s + 0x10);
+        Map_DecodeTransform_0_001B59E0((*(s8 **)(s + 0x13C) + a->m4AC * 0x54), &t->m0, &t->m20, &t->m50);
+        sceVu0AddVector(&t->m0, &t->m0, (s32)(s + 0x10));
         sceVu0CopyVector(&t->m10, &t->m0);
         sceVu0CopyVector(&t->m30, &t->m20);
     }
@@ -1337,7 +1302,7 @@ void EnemyData_Parse_0_001A7810(Obj_EnemyData_Parse_0_001A7810 **a0, Src **a1) {
         }
         break;
     }
-    o->x8 = Pool_Alloc_3_001288C0__as_EnemyData_Parse_0_001A7810(gEnemyListSbss_00202278, n * 0x170 + 0x640);
+    o->x8 = (void *)Pool_Alloc_3_001288C0(gEnemyListSbss_00202278, n * 0x170 + 0x640);
     o->x4 = a1;
     o->x10 = dbc1;
     o->x14 = dbc2;
@@ -1368,7 +1333,7 @@ void EnemyData_Parse_0_001A7810(Obj_EnemyData_Parse_0_001A7810 **a0, Src **a1) {
 
 void EnemyData_ParseWrap_0_001A7C60(void **arg0, void **arg1, u32 arg2, s8 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7)
 {
-    EnemyData_Parse_0_001A7810__as_EnemyData_ParseWrap_0_001A7C60(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    EnemyData_Parse_0_001A7810(arg0, arg1);
 }
 
 /* EnemyData_LoadTextures_0_001A7C70 */
@@ -1378,7 +1343,7 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
     s32 **var_16;
 
     var_16 = (s32 **) (NULL);
-    temp_2 = (u8 **) (Tex_LoadArchive_0_0016F950(gEnemyListSbss_00202280__as_EnemyData_Parse_0_001A7810, (u8 **) arg0));
+    temp_2 = (u8 **) (Tex_LoadArchive_0_0016F950(gEnemyListSbss_00202280, (u8 **) arg0));
     if (temp_2 == NULL) {
         return NULL;
     }
@@ -1391,10 +1356,6 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
     }
     return (u8 **) (temp_2);
 }
-#undef Mdl_GetFrameData_0_001715B0
-#undef sceVu0AddVector
-#undef gEnemyListBss_004A4570
-#undef gMatrixFromData_001F2170
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -1402,12 +1363,28 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
 s32 gEnemyListSbss_00202278;
 s32 gEnemyListSbss_00202280;
 void Player_LoadModel_1_001C9CD0(void);
-/* data group (src/game/data/title_nop_data.c): D_001F33A0__grp: gEnemyListData_001F33A0@0x0 */
-s32 D_001F33A0__grp[0x100] __attribute__((aligned(16))) = { (s32)Player_LoadModel_1_001C9CD0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data group (src/game/data/save_byte_bss.c): gEnemyListBss_004A4570__grp: gEnemyListBss_004A4570@0x0, gEnemyListBss_004A4774@0x204, gEnemyListBss_004A4878@0x308 */
-unsigned char gEnemyListBss_004A4570__grp[0x310] __attribute__((aligned(16)));
-/* data group (src/game/data/enemy_list_rodata_001FD960.c): gEnemyListRodata_001FD960__grp: gEnemyListRodata_001FD960@0x0, gEnemyListRodata_001FD961@0x1, gEnemyListRodata_001FD962@0x2, gEnemyListRodata_001FD963@0x3 */
-unsigned int gEnemyListRodata_001FD960__grp[0x4] __attribute__((aligned(16))) = { 0x49435453, 0x0, 0x0, 0x0 };
 /* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8C8__grp: gEnemyListRodata_001FD8C8@0x0 */
 int D_001FD8C8__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
+/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202274 */
+s32 gEnemyListSbss_00202274;
+/* data twins (src/game/data/sdata.c): gEnemyListSdata_00201DAC */
+f32 gEnemyListSdata_00201DAC __attribute__((aligned(4))) = 1.0f;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gEnemyListRodata_001FD960[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+const u8 gEnemyListRodata_001FD961[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
+const u8 gEnemyListRodata_001FD962[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x43 };
+const u8 gEnemyListRodata_001FD963[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+/* .bss */
+s32 gEnemyListBss_004A4878[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+s16 gEnemyListBss_004A4774[0x82] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[0x81] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
+/* .data */
+#pragma explicit_zero_data on
+void Player_LoadModel_1_001C9CD0(void);
+s32 gEnemyListData_001F33A0[0x100] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)Player_LoadModel_1_001C9CD0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Vec gEnemyListData_001F37A0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 128.0f, 128.0f, 128.0f, 1.0f };

@@ -22,9 +22,9 @@ inline s8* get(H_Mdl_ResetBones_0_00171610 *h, s32 sel);
 void Mdl_ResetBones_0_00171610(H_Mdl_ResetBones_0_00171610 *h);
 void Mdl_RunMotionEvents_0_001717A0(O_Mdl_RunMotionEvents_0_001717A0 *o, s32 idx, f32 t0, f32 t1, CB cb);
 void Mdl_BlendMotion_0_00171980(O_Mdl_BlendMotion_0_00171980 *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
-void Mdl_AnimateCur_0_00171AF0(A0 *a, s32 b, s32 c, s32 d);
+void Mdl_AnimateCur_0_00171AF0(A0 *a, u16 b, s32 c, s32 d, f32 f);
 void Mdl_AnimateSel_0_00171B30(O_Mdl_AnimateSel_0_00171B30 *obj, u16 a1, s32 sel, f32 f);
-void Mdl_AnimateWrap_0_00171B70(H_Mdl_AnimateWrap_0_00171B70 *h, s32 a, f32 f);
+void Mdl_AnimateWrap_0_00171B70(H_Mdl_AnimateWrap_0_00171B70 *h, u16 a, f32 f);
 void sceVu0CopyMatrix(s8 *, s8 *);
 void memcpy(void *, void *, s32);
 void Mtx_Lerp_2_0015EB20(E_Mdl_BlendMotion_0_00171980 *, E_Mdl_BlendMotion_0_00171980 *, E_Mdl_BlendMotion_0_00171980 *, f32);
@@ -143,25 +143,16 @@ void Mdl_BlendMotion_0_00171980(O_Mdl_BlendMotion_0_00171980 *obj, u16 a1, s32 s
 }
 
 /* Mdl_AnimateCur_0_00171AF0 */
-#define Mdl_Animate_2_00171BB0 Mdl_Animate_2_00171BB0__as_Mdl_AnimateCur_0_00171AF0
-void Mdl_Animate_2_00171BB0__as_Mdl_AnimateCur_0_00171AF0(void *, A0 *, u8, u8, s32);
-void Mdl_AnimateCur_0_00171AF0(A0 *a, s32 b, s32 c, s32 d) {
-    Mdl_Animate_2_00171BB0((u8 *)((s32)a + 0x40) + gSfxAllSbss_00201F2C * (a->x6 * 0x140 + 0x200), a, c, d, b);
+void Mdl_AnimateCur_0_00171AF0(A0 *a, u16 b, s32 c, s32 d, f32 f) {
+    Mdl_Animate_2_00171BB0((u8 *)((s32)a + 0x40) + gSfxAllSbss_00201F2C * (a->x6 * 0x140 + 0x200), a, c, d, b, f);
 }
-#undef Mdl_Animate_2_00171BB0
 
 /* Mdl_AnimateSel_0_00171B30 */
-#define Mdl_Animate_2_00171BB0 Mdl_Animate_2_00171BB0__as_Mdl_AnimateSel_0_00171B30
-void Mdl_Animate_2_00171BB0__as_Mdl_AnimateSel_0_00171B30(void *, O_Mdl_AnimateSel_0_00171B30 *, u8, u8, u16, f32);
 void Mdl_AnimateSel_0_00171B30(O_Mdl_AnimateSel_0_00171B30 *obj, u16 a1, s32 sel, f32 f) {
     Mdl_Animate_2_00171BB0((void *)((s32)obj->data + sel * (obj->n * 0x140 + 0x200)), obj, obj->x4, obj->n, a1, f);
 }
-#undef Mdl_Animate_2_00171BB0
 
 /* Mdl_AnimateWrap_0_00171B70 */
-#define Mdl_Animate_2_00171BB0 Mdl_Animate_2_00171BB0__as_Mdl_AnimateWrap_0_00171B70
-void Mdl_Animate_2_00171BB0__as_Mdl_AnimateWrap_0_00171B70(s32, H_Mdl_AnimateWrap_0_00171B70 *, u8, u8, s32, f32);
-void Mdl_AnimateWrap_0_00171B70(H_Mdl_AnimateWrap_0_00171B70 *h, s32 a, f32 f) {
-    Mdl_Animate_2_00171BB0((s32)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->h6 * 0x140 + 0x200)), h, h->b4, h->h6, a, f);
+void Mdl_AnimateWrap_0_00171B70(H_Mdl_AnimateWrap_0_00171B70 *h, u16 a, f32 f) {
+    Mdl_Animate_2_00171BB0((void *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->h6 * 0x140 + 0x200)), h, h->b4, h->h6, a, f);
 }
-#undef Mdl_Animate_2_00171BB0

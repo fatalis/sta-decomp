@@ -19,8 +19,6 @@ void MapState_SetField_0_001A9E10(s32, u16, u8);
 void MapObj_SpawnContainedItem_0_001BB760(Obj_Door_UpdateLocked_0_001B90F0 *, u32, s32, E30_Door_UpdateLocked_0_001B90F0 *, s32);
 
 /* Door_CheckOpen_0_001B8F70 */
-#define MapObj_CheckFacing_0_001B9610 MapObj_CheckFacing_0_001B9610__as_Door_CheckOpen_0_001B8F70
-s32 MapObj_CheckFacing_0_001B9610__as_Door_CheckOpen_0_001B8F70(Obj_Door_CheckOpen_0_001B8F70 *, s32);
 
 s32 Door_CheckOpen_0_001B8F70(s16 arg0) {
     Msg msg;
@@ -67,11 +65,8 @@ s32 Door_CheckOpen_0_001B8F70(s16 arg0) {
     } while (j < 2);
     return ret;
 }
-#undef MapObj_CheckFacing_0_001B9610
 
 /* Door_UpdateLocked_0_001B90F0 */
-#define MapObj_CheckFacing_0_001B9610 MapObj_CheckFacing_0_001B9610__as_Door_UpdateLocked_0_001B90F0
-s32 MapObj_CheckFacing_0_001B9610__as_Door_UpdateLocked_0_001B90F0(Obj_Door_UpdateLocked_0_001B90F0 *, s32);
 
 s32 Door_UpdateLocked_0_001B90F0(void) {
     Msg msg;
@@ -125,7 +120,6 @@ s32 Door_UpdateLocked_0_001B90F0(void) {
     } while (j < 2);
     return 0;
 }
-#undef MapObj_CheckFacing_0_001B9610
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

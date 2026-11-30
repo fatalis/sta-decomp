@@ -3,12 +3,7 @@
 #include "game/data.h"
 #include "game/input.h"
 #include "game/ui.h"
-#ifndef NONMATCHING
 extern s32 gGameRequestSbss_00201EA0;
-#else
-/* data twins (src/game/data/sbss.c): gGameRequestSbss_00201EA0 */
-static s32 gGameRequestSbss_00201EA0;
-#endif
 extern u8 D_00222A53[];
 s32 Game_GetBusy_0_0012C020(void);
 void Game_RequestTitle_0_0012C040(void);
@@ -43,7 +38,6 @@ void Game_RequestTitle_0_0012C040(void) {
 /* Start a fade: mode 3 when `out`, else 6, and reset the fade flags.
  * cf. KFIV's Game_StartFadeOut (kfiv-decomp src/game/core/game.c). */
 
-
 void Game_RequestExit_0_0012C070(int out)
 {
     if (out)
@@ -59,7 +53,6 @@ void Game_RequestExit_0_0012C070(int out)
 /* Game_RequestMode12A_0_0012C0A0 */
 /* Enter mode 0x12 with every fade flag set. cf. Game_RequestExit_0_0012C070. */
 
-
 void Game_RequestMode12A_0_0012C0A0(void)
 {
     gGameRequestSdata_00201C28 = 0x12;
@@ -71,7 +64,6 @@ void Game_RequestMode12A_0_0012C0A0(void)
 
 /* Game_RequestMode12B_0_0012C0C0 */
 /* Enter mode 0x12 with only the third fade flag set. cf. Game_RequestExit_0_0012C070. */
-
 
 void Game_RequestMode12B_0_0012C0C0(void)
 {
@@ -104,4 +96,6 @@ s32 gGameRequestSdata_00201C28 = 1;
 /* data twins (src/game/data/sbss.c): gGameRequestSbss_00201E9C, gGameRequestSbss_00201EA8 */
 s32 gGameRequestSbss_00201E9C;
 s32 gGameRequestSbss_00201EA8;
+/* data twins (src/game/data/sbss.c): gGameRequestSbss_00201EA0 */
+s32 gGameRequestSbss_00201EA0;
 #endif

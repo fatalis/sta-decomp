@@ -73,7 +73,7 @@ s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_
 s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Res_Enemy_RaycastMapC_0_0013D430 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl);
 u32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
 Ent* Enemy_GetPart_1_0013DC70(Actor *, u8);
-f32 Mdl_GetMotionLength_0_00173F70(s32, u8);
+f32 Mdl_GetMotionLength_0_00173F70(void *, u16);
 void Mdl_SetBoneRotation_0_001710D0(Mdl *, s16, f32, f32, f32);
 void sceVu0CopyVector(void *, void *);
 u32 Enemy_Get5B2b6w2_1_0013E750(void *);
@@ -110,8 +110,6 @@ s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, s32, s32);
 
 /* Enemy_AttachEffect_1_0013C0D0 */
 static inline f32 u2f_Enemy_AttachEffect_1_0013C0D0(u32 x) { return x; }
-#define sceVu0CopyVector sceVu0CopyVector__as_Enemy_AttachEffect_1_0013C0D0
-void sceVu0CopyVector__as_Enemy_AttachEffect_1_0013C0D0(s8 *, s8 *);
 
 void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;
@@ -148,7 +146,7 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
         s->p28->x1C = 0;
     } else if (flags & 1) {
         m = s->p28;
-        if (m->id == r->id && !(m->f < Mdl_GetMotionLength_0_00173F70(*s->pC, r->id))) {
+        if (m->id == r->id && !(m->f < Mdl_GetMotionLength_0_00173F70((void *)(*s->pC), r->id))) {
             x = 0.0f;
             m->x1C = 0;
         }
@@ -156,7 +154,6 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
     Mdl_SetBoneRotation_0_001710D0(s->p28, s->p20[i].id, scale * (u2f_Enemy_AttachEffect_1_0013C0D0(s->p20[i].spd) * 0.0078125f), x, y);
     sceVu0CopyVector(s->p18 + 0xA0, &gZeroVec_003139A0);
 }
-#undef sceVu0CopyVector
 
 /* Enemy_SetMotion_2_0013C360 */
 /* Enemy_SetMotion_2_0013C360 through Enemy_UpdateMotion_1_0013CBC0: one translation unit. Enemy_SetMotion_2_0013C360
@@ -315,12 +312,6 @@ u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b) {
 }
 
 
-#define Enemy_AttachEffect_1_0013C0D0 Enemy_AttachEffect_1_0013C0D0__as_Enemy_SetMotion_2_0013C360
-void Enemy_AttachEffect_1_0013C0D0__as_Enemy_SetMotion_2_0013C360(Actor_0013CBC0 *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags);
-#define Enemy_GetPart_1_0013DC70 Enemy_GetPart_1_0013DC70__as_Enemy_SetMotion_2_0013C360
-Ent_0013CBC0 *Enemy_GetPart_1_0013DC70__as_Enemy_SetMotion_2_0013C360(Actor_0013CBC0 *, u8);
-#define Mdl_GetMotionLength_0_00173F70 Mdl_GetMotionLength_0_00173F70__as_Enemy_SetMotion_2_0013C360
-f32 Mdl_GetMotionLength_0_00173F70__as_Enemy_SetMotion_2_0013C360(s32, u16);
 
 
 
@@ -424,7 +415,7 @@ void Enemy_UpdateMotion_1_0013CBC0(Actor_0013CBC0 *a, f32 dt) {
     for (j = 0; j < a->x7C; j++) {
         e = Enemy_GetPart_1_0013DC70(a, j);
         if (e->x150 != 0.0f) {
-            lim = Mdl_GetMotionLength_0_00173F70(**(s32 **)(a->unk518 + 0x18C), e->x140);
+            lim = Mdl_GetMotionLength_0_00173F70((void *)(**(s32 **)(a->unk518 + 0x18C)), e->x140);
             t = e->x144;
             t += dt * e->x148;
             if (!(t <= lim)) {
@@ -434,9 +425,6 @@ void Enemy_UpdateMotion_1_0013CBC0(Actor_0013CBC0 *a, f32 dt) {
         }
     }
 }
-#undef Enemy_AttachEffect_1_0013C0D0
-#undef Enemy_GetPart_1_0013DC70
-#undef Mdl_GetMotionLength_0_00173F70
 
 /* Enemy_Clear5B7b7_1_0013D1C0 */
 void Enemy_Clear5B7b7_1_0013D1C0(Obj_Enemy_Clear5B7b7_1_0013D1C0 *o) { int v = 0; o->f = v; }
@@ -447,8 +435,6 @@ u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0) {
 }
 
 /* Enemy_ResetVectors_0_0013D1F0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Enemy_ResetVectors_0_0013D1F0
-void sceVu0CopyVector__as_Enemy_ResetVectors_0_0013D1F0(f32 *v0, f32 *v1);
 
 void Enemy_ResetVectors_0_0013D1F0(Obj_Enemy_ResetVectors_0_0013D1F0 *o)
 {
@@ -461,7 +447,6 @@ void Enemy_ResetVectors_0_0013D1F0(Obj_Enemy_ResetVectors_0_0013D1F0 *o)
     sceVu0CopyVector(c, o->q->v);
     sceVu0CopyVector(d, o->q->v + 8);
 }
-#undef sceVu0CopyVector
 
 /* Enemy_RaycastMapA_0_0013D250 */
 s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, V2 *v, u8 m2, u8 m1) {
@@ -480,10 +465,6 @@ s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, V2 *v, u8 m2, u8 m1) {
 }
 
 /* Enemy_RaycastMapB_0_0013D320 */
-#define MapColl_CapsuleCastAll_1_001B3240 MapColl_CapsuleCastAll_1_001B3240__as_Enemy_RaycastMapB_0_0013D320
-s32 MapColl_CapsuleCastAll_1_001B3240__as_Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *, Res_Enemy_RaycastMapB_0_0013D320 *, Ray_Enemy_RaycastMapB_0_0013D320 *, s32, s32);
-#define MapColl_CapsuleCast_1_001B2800 MapColl_CapsuleCast_1_001B2800__as_Enemy_RaycastMapB_0_0013D320
-s32 MapColl_CapsuleCast_1_001B2800__as_Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *, Res_Enemy_RaycastMapB_0_0013D320 *, Ray_Enemy_RaycastMapB_0_0013D320 *, u16, s32, s32);
 
 s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_RaycastMapB_0_0013D320 *res, Ray_Enemy_RaycastMapB_0_0013D320 *ray, s32 a3, u8 f) {
     Ray_Enemy_RaycastMapB_0_0013D320 r;
@@ -501,14 +482,8 @@ s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_
     }
     return res->hit;
 }
-#undef MapColl_CapsuleCastAll_1_001B3240
-#undef MapColl_CapsuleCast_1_001B2800
 
 /* Enemy_RaycastMapC_0_0013D430 */
-#define MapColl_CapsuleCast_1_001B2800 MapColl_CapsuleCast_1_001B2800__as_Enemy_RaycastMapC_0_0013D430
-s32 MapColl_CapsuleCast_1_001B2800__as_Enemy_RaycastMapC_0_0013D430(s8 *, Res_Enemy_RaycastMapC_0_0013D430 *, Ray_Enemy_RaycastMapC_0_0013D430 *, u16, s32, s32);
-#define MapColl_CapsuleCastAll_1_001B3240 MapColl_CapsuleCastAll_1_001B3240__as_Enemy_RaycastMapC_0_0013D430
-s32 MapColl_CapsuleCastAll_1_001B3240__as_Enemy_RaycastMapC_0_0013D430(s8 *, Res_Enemy_RaycastMapC_0_0013D430 *, Ray_Enemy_RaycastMapC_0_0013D430 *, s32, s32);
 
 s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Res_Enemy_RaycastMapC_0_0013D430 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl) {
     Ray_Enemy_RaycastMapC_0_0013D430 ray;
@@ -525,5 +500,3 @@ s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Res_Enemy_RaycastMapC_0_0013D430 *res, R
     }
     return res->w[9];
 }
-#undef MapColl_CapsuleCast_1_001B2800
-#undef MapColl_CapsuleCastAll_1_001B3240

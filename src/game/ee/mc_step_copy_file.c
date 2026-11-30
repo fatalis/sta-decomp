@@ -2,21 +2,10 @@
 #include "game/data.h"
 #include "game/ee.h"
 typedef struct { u8 p[0x10]; u32 x10; } DE;
-#ifndef NONMATCHING
 extern s32 gMcStepCopyFileBss_004B63A4[];
 extern s32 gMcStepCopyFileBss_004B63A8[];
 extern s32 gMcStepCopyFileBss_004B63AC[];
 extern s32 gMcStepCopyFileBss_004B63B0[];
-#else
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A4 */
-static s32 gMcStepCopyFileBss_004B63A4[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A8 */
-static s32 gMcStepCopyFileBss_004B63A8[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63AC */
-static s32 gMcStepCopyFileBss_004B63AC[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63B0 */
-static s32 gMcStepCopyFileBss_004B63B0[0x1];
-#endif
 extern DE gMcDirBuf_004B68C0[];
 s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
 s32 sceOpen(s8 *, s32);
@@ -263,3 +252,15 @@ s32 Mc_StepCopyFile_4_001D58C0(void) {
     }
     return 0;
 }
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A4 */
+s32 gMcStepCopyFileBss_004B63A4[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63A8 */
+s32 gMcStepCopyFileBss_004B63A8[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63AC */
+s32 gMcStepCopyFileBss_004B63AC[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepCopyFileBss_004B63B0 */
+s32 gMcStepCopyFileBss_004B63B0[0x1];
+#endif

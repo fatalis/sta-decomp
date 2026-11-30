@@ -15,7 +15,7 @@ typedef struct {
 } O;
 typedef struct { Vec v0; Vec a[4]; Vec b[4]; Vec c; } D30;
 extern Mtx gMatrixFromData_001F2170;
-extern Vec gFogData_001F2060[];
+extern f32 gFogData_001F2060[];
 extern Vec gPlayerData_001F2080[];
 extern Vec gPlayerData_001F20C0[];
 extern Vec gMatrixFromData_001F2110[];
@@ -86,10 +86,10 @@ void Fog_UpdatePlanes_0_0015D300(void) {
         gGlowInitBss_0030D0E0.b[i].y = gPlayerData_001F20C0[i].y;
         gGlowInitBss_0030D0E0.b[i].z = gPlayerData_001F20C0[i].z;
     }
-    gMatrixFromData_001F2110[0].x = gFogData_001F2060[0].x;
-    gMatrixFromData_001F2110[0].y = gFogData_001F2060[0].y;
-    gMatrixFromData_001F2110[0].z = gFogData_001F2060[0].z;
-    gMatrixFromData_001F2110[0].w = gFogData_001F2060[0].w;
+    gMatrixFromData_001F2110[0].x = ((Vec *)gFogData_001F2060)[0].x;
+    gMatrixFromData_001F2110[0].y = ((Vec *)gFogData_001F2060)[0].y;
+    gMatrixFromData_001F2110[0].z = ((Vec *)gFogData_001F2060)[0].z;
+    gMatrixFromData_001F2110[0].w = ((Vec *)gFogData_001F2060)[0].w;
     gGlowInitBss_0030D0E0.v0.x = gPlayerData_001F2070[0].x;
     gGlowInitBss_0030D0E0.v0.y = gPlayerData_001F2070[0].y;
     gGlowInitBss_0030D0E0.v0.z = gPlayerData_001F2070[0].z;
@@ -97,8 +97,9 @@ void Fog_UpdatePlanes_0_0015D300(void) {
     sceVu0CopyVector(&gGlowInitBss_0030D0E0.c, gMatrixFromData_001F2100);
 }
 
-#ifdef NONMATCHING
+/* .data */
 #pragma explicit_zero_data on
-/* data group (src/game/data/screen_fx_flash_data_001F2060.c): gFogData_001F2060__grp: gFogData_001F2060@0x0, gFogData_001F2064@0x4, gFogData_001F2068@0x8, gFogData_001F206C@0xc */
-unsigned int gFogData_001F2060__grp[0x4] __attribute__((aligned(16))) = { 0x3f800000, 0x0, 0x0, 0x0 };
-#endif
+f32 gFogData_001F2060[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f };
+s32 gFogData_001F2064[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+s32 gFogData_001F2068[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+s32 gFogData_001F206C[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };

@@ -46,8 +46,6 @@ u8 Save_GetByte2F_0_001AA750(void) {
 }
 
 /* Save_InitNewGame_1_001AA760 */
-#define gPlayerData_00201DC0 gPlayerData_00201DC0__as_Save_InitNewGame_1_001AA760
-extern W *gPlayerData_00201DC0__as_Save_InitNewGame_1_001AA760;
 static inline Slot *slot(s16 id) {
     Slot *s;
     if (0 > id || id >= 0x400) {
@@ -124,7 +122,6 @@ void Save_InitNewGame_1_001AA760(void) {
     sv->xE = 1;
     sv->xF = 10;
 }
-#undef gPlayerData_00201DC0
 
 /* Save_BuildGame_1_001AAAE0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))

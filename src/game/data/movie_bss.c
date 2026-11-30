@@ -4,12 +4,6 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: map_sheet, movie, text_001E8C50.s */
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
-u8 gMapSheetBss_004BE11C[0x4]; /* also D_004BE11F */
-u8 gMapSheetBss_004BE110[0xc] __attribute__((aligned(4)));
-u8 gMapSheetBss_004BE10C[0x4];
-u8 gMapSheetBss_004BE0F4[0x18] __attribute__((aligned(4))); /* also D_004BE0F8 */
-u8 gMapSheetBss_004BE0E0[0x14] __attribute__((aligned(4)));
 s16 gMovieBss_004BE0D8[0x4] __attribute__((aligned(4)));
 u8 gMovieBss_004BE0D4[0x4]; /* also D_004BE0D6 */
 u8 gMovieBss_004BE0D0[0x4];
@@ -44,4 +38,3 @@ s32 gMovieBss_004BDFC8[0x2] __attribute__((aligned(4)));
 u8 gMovieBss_004BDF40[0x88] __attribute__((aligned(4))); /* also D_004BDF88, D_004BDF9C */
 s32 gMovieBss_004BDF38[0x2] __attribute__((aligned(4)));
 s32 gMovieBss_004BDF34[0x1];
-#endif

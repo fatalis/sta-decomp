@@ -60,8 +60,8 @@ matching attempts stay in `wip/`.
 
 Data follows the same split: where an object cannot move into the unit that
 uses it for the matching build, the owner defines a twin of it under
-`#ifdef NONMATCHING` and its data unit keeps the retail definition under
-`#ifndef NONMATCHING`; `tools/check_data_twins.py` (part of every build)
+`#ifdef NONMATCHING` (one block at the end of the file) and its data unit, which
+the NONMATCHING link leaves out, keeps the retail definition; `tools/check_data_twins.py` (part of every build)
 checks the two agree. See "Data owners" in `docs/ROADMAP.md`.
 
 Host requirements: 64-bit Linux with 32-bit glibc (the ee-gcc tools are i386

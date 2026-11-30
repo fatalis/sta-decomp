@@ -48,30 +48,14 @@ s32 Attack_SpawnHitEffect_1_001D2CB0(O_Attack_TraceProjectile_0_001D22E0 *, A_At
 s32 Actor_IsFlag1Clear_1_0013BA70(s32, A_Attack_TestActor_0_001D2890 *, s8 *, AI_Attack_TestActor_0_001D2890 *);
 
 /* Attack_TraceProjectile_0_001D22E0 */
-#define Attack_GetParams_0_001D2C60 Attack_GetParams_0_001D2C60__as_Attack_TraceProjectile_0_001D22E0
-C *Attack_GetParams_0_001D2C60__as_Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *);
-#define Attack_GetCollFlags_0_001D2B80 Attack_GetCollFlags_0_001D2B80__as_Attack_TraceProjectile_0_001D22E0
-u8 Attack_GetCollFlags_0_001D2B80__as_Attack_TraceProjectile_0_001D22E0(C *);
-#define Attack_GetHitMask_0_001D2A80 Attack_GetHitMask_0_001D2A80__as_Attack_TraceProjectile_0_001D22E0
-u8 Attack_GetHitMask_0_001D2A80__as_Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *);
-#define Attack_IsNull_1_001D2A70 Attack_IsNull_1_001D2A70__as_Attack_TraceProjectile_0_001D22E0
-s32 Attack_IsNull_1_001D2A70__as_Attack_TraceProjectile_0_001D22E0(A_Attack_TraceProjectile_0_001D22E0 *);
-#define Attack_IsActive_0_001D2A40 Attack_IsActive_0_001D2A40__as_Attack_TraceProjectile_0_001D22E0
-s32 Attack_IsActive_0_001D2A40__as_Attack_TraceProjectile_0_001D22E0(A_Attack_TraceProjectile_0_001D22E0 *);
-#define Attack_GetFlagB2_0_001D2A20 Attack_GetFlagB2_0_001D2A20__as_Attack_TraceProjectile_0_001D22E0
-s32 Attack_GetFlagB2_0_001D2A20__as_Attack_TraceProjectile_0_001D22E0(A_Attack_TraceProjectile_0_001D22E0 *);
-#define Seg_ClosestPoints_3_00151B20 Seg_ClosestPoints_3_00151B20__as_Attack_TraceProjectile_0_001D22E0
-void Seg_ClosestPoints_3_00151B20__as_Attack_TraceProjectile_0_001D22E0(Res *, Ray *, Seg *);
-#define Attack_TestActor_0_001D2890 Attack_TestActor_0_001D2890__as_Attack_TraceProjectile_0_001D22E0
-s32 Attack_TestActor_0_001D2890__as_Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *, A_Attack_TraceProjectile_0_001D22E0 *, Ray *, Res *);
 static inline f32 u2f(u32 x) { return x; }
 static inline E_Attack_TraceProjectile_0_001D22E0 *ent(T_Attack_TraceProjectile_0_001D22E0 **t, u16 *i) { return (*t)->e[*i]; }
 static inline u8 mask(O_Attack_TraceProjectile_0_001D22E0 *o) {
     u8 m = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
-        C *c = Attack_GetParams_0_001D2C60(o) + i;
-        if (c->xC) m |= Attack_GetCollFlags_0_001D2B80(c);
+        C *c = (C *)Attack_GetParams_0_001D2C60((void *)o) + i;
+        if (c->xC) m |= Attack_GetCollFlags_0_001D2B80((void *)c);
     }
     return m;
 }
@@ -118,14 +102,14 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
     Seg_Init_1_001502A0(&ray, &o->x100, &pos, (e->t[e->a] + e->b)[e->c * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
-        C *c = Attack_GetParams_0_001D2C60(o) + i1;
-        if (c->xC) m1 |= Attack_GetCollFlags_0_001D2B80(c);
+        C *c = (C *)Attack_GetParams_0_001D2C60((void *)o) + i1;
+        if (c->xC) m1 |= Attack_GetCollFlags_0_001D2B80((void *)c);
     }
     r3 = Map_RaycastCapsule_0_00145D10(&o->x100, &pos, m1, 0, &h2);
     m2 = 0;
     for (i2 = 0; i2 < 4; i2++) {
-        C *c = Attack_GetParams_0_001D2C60(o) + i2;
-        if (c->xC) m2 |= Attack_GetCollFlags_0_001D2B80(c);
+        C *c = (C *)Attack_GetParams_0_001D2C60((void *)o) + i2;
+        if (c->xC) m2 |= Attack_GetCollFlags_0_001D2B80((void *)c);
     }
     h = Map_RaycastNearest_0_00145840(&ray, m2, 0, &h1);
     if (h && r3) {
@@ -140,11 +124,11 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
     }
     min = 5.0f;
     idx = -1;
-    fl = Attack_GetHitMask_0_001D2A80(o);
+    fl = Attack_GetHitMask_0_001D2A80((void *)o);
     ba = 0;
     for (a = ActorList_NextB_0_001A5710(); a; a = ActorList_NextTargetable_0_001A5660()) {
-        if (Attack_IsNull_1_001D2A70(a) && !(fl & 1)) continue;
-        if (Attack_IsActive_0_001D2A40(a) && !(fl & 2)) continue;
+        if (Attack_IsNull_1_001D2A70((void *)a) && !(fl & 1)) continue;
+        if (Attack_IsActive_0_001D2A40((void *)a) && !(fl & 2)) continue;
         if (Attack_GetFlagB2_0_001D2A20(a) && !(fl & 8)) continue;
         if (!Actor_CanTarget_0_0013BA90(o->x90, a)) continue;
         if (Enemy_IsBusy_0_0013EE40(a)) continue;
@@ -158,7 +142,7 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
         if (res.s.hit) {
             s32 k;
             r.s.hit = 0;
-            k = Attack_TestActor_0_001D2890(o, a, &ray, &r);
+            k = Attack_TestActor_0_001D2890((void *)o, (void *)a, &ray, &r);
             if (k != -1 && r.s.a.w < min) {
                 idx = k;
                 ba = a;
@@ -178,18 +162,8 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
     }
     return ret;
 }
-#undef Attack_GetParams_0_001D2C60
-#undef Attack_GetCollFlags_0_001D2B80
-#undef Attack_GetHitMask_0_001D2A80
-#undef Attack_IsNull_1_001D2A70
-#undef Attack_IsActive_0_001D2A40
-#undef Attack_GetFlagB2_0_001D2A20
-#undef Seg_ClosestPoints_3_00151B20
-#undef Attack_TestActor_0_001D2890
 
 /* Attack_TestActor_0_001D2890 */
-#define Seg_ClosestPoints_3_00151B20 Seg_ClosestPoints_3_00151B20__as_Attack_TestActor_0_001D2890
-void Seg_ClosestPoints_3_00151B20__as_Attack_TestActor_0_001D2890(Res *, Ray *, s8 *);
 
 s32 Attack_TestActor_0_001D2890(O_Attack_TestActor_0_001D2890 *o, A_Attack_TestActor_0_001D2890 *a, Ray *ray, Res *out) {
     s32 ret;
@@ -218,7 +192,6 @@ s32 Attack_TestActor_0_001D2890(O_Attack_TestActor_0_001D2890 *o, A_Attack_TestA
     }
     return ret;
 }
-#undef Seg_ClosestPoints_3_00151B20
 
 /* Attack_GetFlagB2_0_001D2A20 */
 u64 Attack_GetFlagB2_0_001D2A20(void *arg0) {

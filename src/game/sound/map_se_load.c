@@ -6,7 +6,6 @@ typedef struct { u8 pad[0x14]; s32 x14; u64 b0:1; u64 b1:1; u64 rest:62; } S22C4
 extern s32 gMapSeStreamRodata_001FE8A0[];
 extern S22C4 *D_002022C4;
 extern s32 gLoadBuf_00270F40[];
-#ifndef NONMATCHING
 extern s32 gMapSeLoadBss_004BC2D0[];
 extern s32 gMapSeLoadBss_004BC2D4[];
 extern s32 gMapSeLoadBss_004BC2D8[];
@@ -14,22 +13,6 @@ extern s32 gMapSeLoadBss_004BC2DC[];
 extern s32 gMapSeLoadBss_004BC2E0[];
 extern u32 gMapSeLoadBss_004BC2E4[];
 extern u32 gMapSeLoadBss_004BC2E8[];
-#else
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2D0 */
-static s32 gMapSeLoadBss_004BC2D0[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2D4 */
-static s32 gMapSeLoadBss_004BC2D4[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2D8 */
-static s32 gMapSeLoadBss_004BC2D8[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2DC */
-static s32 gMapSeLoadBss_004BC2DC[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2E0 */
-static s32 gMapSeLoadBss_004BC2E0[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2E4 */
-static u32 gMapSeLoadBss_004BC2E4[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gMapSeLoadBss_004BC2E8 */
-static u32 gMapSeLoadBss_004BC2E8[0x2];
-#endif
 void MapSe_LoadTask_1_001E19A0(void);
 void FlushCache(s32);
 void memcpy(s32, s32 *, s32);
@@ -177,3 +160,12 @@ void MapSe_Init_0_001E1D70(void) {
     (*gMapSeLoadBss_004BC2D4) = -1;
     (*gMapSeLoadBss_004BC2D0) = -1;
 }
+
+/* .bss */
+u32 gMapSeLoadBss_004BC2E8[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u32 gMapSeLoadBss_004BC2E4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMapSeLoadBss_004BC2E0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMapSeLoadBss_004BC2DC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMapSeLoadBss_004BC2D8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMapSeLoadBss_004BC2D4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMapSeLoadBss_004BC2D0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));

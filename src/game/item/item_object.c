@@ -173,33 +173,14 @@ extern B *gItemObjectSbss_00202288;
 extern s32 *gItemObjectBss_004B4B80[];
 extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
-#ifndef NONMATCHING
+extern s8 gItemObjectRodata_001FD9D0[];
+extern s8 gItemObjectRodata_001FD9F0[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
 extern s32 *gItemObjectBss_004B4B84[];
-extern s8 gItemObjectRodata_001FD9D0[];
-extern s8 gItemObjectRodata_001FD9F0[];
 extern s32 gItemObjectBss_004AD670[];
 extern s32 gItemObjectBss_004B1770[];
-#else
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B78 */
-static s32 gItemObjectBss_004B4B78[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B7C */
-static s32 gItemObjectBss_004B4B7C[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
-static s32 *gItemObjectBss_004B4B84[0x1];
-/* data twins (src/game/data/save_parse_rodata.c): gItemObjectRodata_001FD9D0 */
-static s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((aligned(8))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/save_parse_rodata.c): gItemObjectRodata_001FD9F0 */
-static s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((aligned(8))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */
-static s32 gItemObjectBss_004AD670[0x340];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B1770 */
-static s32 gItemObjectBss_004B1770[0xd00];
-#endif
 extern Ent *gItemObjectSbss_002022B0;
-extern Bone *gItemObjectSbss_002022B0__as_ItemMdl_SetTransform_0_001ABF70;
-extern Obj gItemObjectBss_004AE370__as_ItemMdl_SetTransform_0_001ABF70[2][64];
 extern s8 gGlowInitBss_0030D0E0[];
 extern O_ItemObj_TestVisible_0_001ACD90 **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
@@ -207,17 +188,8 @@ extern Node_ItemObj_Animate_0_001AD4E0 *D_002022A4;
 extern s8 D_001FDA30[];
 extern s32 gMapSbss_00201E80;
 extern Tbl gItemObjectSpawnBss_004AC5A0;
-extern Node_ItemObj_UpdateTransforms_0_001AC4A0 gItemObjectBss_004AC970__as_ItemObj_UpdateTransforms_0_001AC4A0[];
-extern Node_ItemObj_UpdateTransforms_0_001AC4A0 gItemObjectBss_004AE370__as_ItemObj_UpdateTransforms_0_001AC4A0[];
-extern u8 gItemObjectSpawnBss_004AC630__as_ItemObj_DrawPass_1_001ACEB0[];
-extern u8 gItemObjectBss_004AC970__as_ItemObj_DrawPass_1_001ACEB0[];
-extern u8 gItemObjectBss_004AE370__as_ItemObj_DrawPass_1_001ACEB0[];
-extern Ent_ItemObj_Animate_0_001AD4E0 *gItemObjectSbss_002022B0__as_ItemObj_Animate_0_001AD4E0;
-extern Ent_ItemObj_GetScale_0_001ADBA0 *gItemObjectSbss_002022B0__as_ItemObj_GetScale_0_001ADBA0;
-extern Ent_ItemObj_GetMatrix_0_001ADC60 *gItemObjectSbss_002022B0__as_ItemObj_GetMatrix_0_001ADC60;
-extern Ent_ItemObj_AllocSlot_1_001AE360 *gItemObjectSbss_002022B0__as_ItemObj_AllocSlot_1_001AE360;
 void* ItemMdl_NextRequest_0_001ABB20(void);
-void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 a1);
+void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1);
 s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2);
 s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2);
 void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_ItemObj_TestPickRay_0_001AC200 **best, f32 *dist);
@@ -225,7 +197,7 @@ Obj3D* ItemObj_FindPickTarget_0_001AC3E0(void);
 void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0);
 void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk);
 s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bit);
-void ItemObj_DrawPass_1_001ACEB0(s32 arg0);
+void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P));
 s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h);
 s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h);
 void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id);
@@ -251,7 +223,7 @@ void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
 void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(s32, s8 *, s32);
-void memcpy(s32, s8 *, s32);
+void memcpy(s32, void *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);
 s32* Tex_LoadArchive_0_0016F950(s32, s32 *);
@@ -259,13 +231,12 @@ s32 Tex_FindAnim_0_0016FF80(s32);
 M84* Mdl_CreateInstance_0_00174230(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void Sfx_SetTransform_1_001677C0(s8 *, void *);
+void Sfx_SetTransform_1_001677C0(void *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
 void sceVu0AddVector(void *, void *, void *);
 void sceVu0SubVector(void *, s32, void *, u32);
 void Mtx_Compose_2_00173FD0(void *, void *, void *, void *);
-void ItemMdl_Spawn_0_001ABCC0__as_ItemMdl_Update_0_001AB690(B *, s32 *);
-void sceVu0CopyVector(s32, s8 *);
+void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
 f32 fabsf(f32);
@@ -283,7 +254,7 @@ void Mdl_DrawLitWrap_0_0016B960(s8 *, void *, s32, s8 *, s32, s32);
 void Mdl_DrawMeshes_1_0016C7E0(s32, s8 *, s8 *, P);
 void Mdl_DrawMeshesB_1_0016CD80(s32, s8 *, s8 *, P);
 void Map_UpdateTexAnim_0_001B40B0(s8 *);
-void Mdl_SetLayerForMesh_0_0016B360(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h, s32 c);
+void Mdl_SetLayerForMesh_0_0016B360(void *, H_ItemObj_FilterOpaque_0_001ACFE0, s32);
 void Mdl_SetBoneRotation_0_001710D0(void *, s16, f32, f32, f32);
 void Attack_PlaySe_0_001D1E80(s32, s32, E *, s32, s32);
 s8* Attack_SpawnSfx_0_001D1F20(s32, s32, s32, s32, E *, s32, s32);
@@ -300,43 +271,16 @@ void sceVu0MulVector(Vec *, Vec *, Vec *);
 Ch* Node_FindById_2_0014DCD0(s32, s32);
 void memset(void *, s32, s32);
 void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
-void sceVu0CopyVector__as_ItemObj_TestPickRay_0_001AC200(f32 *, f32 *);
-void ItemObj_TestPickRay_0_001AC200__as_ItemObj_FindPickTarget_0_001AC3E0(Obj3D *, Obj3D **, f32 *);
-void sceVu0AddVector__as_ItemObj_UpdateTransforms_0_001AC4A0(void *, void *, void *);
-void Mtx_Compose_2_00173FD0__as_ItemObj_UpdateTransforms_0_001AC4A0(void *, Vec_ItemObj_UpdateTransforms_0_001AC4A0 *, Vec_ItemObj_UpdateTransforms_0_001AC4A0 *, Vec_ItemObj_UpdateTransforms_0_001AC4A0 *);
-s8* Mdl_GetFrameData_0_001715B0__as_ItemObj_DrawAll_0_001AC820(s8 **);
-s32 ItemObj_TestVisible_0_001ACD90__as_ItemObj_DrawAll_0_001AC820(s8 **, s16);
-void ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(void *, s32, s32);
-void Mdl_SetLayerForMesh_0_0016B360__as_ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h, s32 c);
-void ItemObj_DrawPass_1_001ACEB0__as_ItemObj_Draw_0_001AD080(void (*f)(void));
-void ItemObj_FilterTranslucent_0_001AD030__as_ItemObj_Draw_0_001AD080(void);
-void ItemObj_FilterOpaque_0_001ACFE0__as_ItemObj_Draw_0_001AD080(void);
-void Mdl_SetBoneRotation_0_001710D0__as_ItemObj_SetRotation_0_001AD0C0(M ***, s16, f32, f32, f32);
-void Mdl_SetBoneRotation_0_001710D0__as_ItemObj_SetAnim_0_001AD1C0(Anim_ItemObj_SetAnim_0_001AD1C0 *, s16, f32, f32, f32);
-void sceVu0AddVector__as_ItemObj_Animate_0_001AD4E0(void *, void *, void *);
-void sceVu0CopyVector__as_ItemObj_Animate_0_001AD4E0(Vec *, void *);
-void Mtx_Compose_2_00173FD0__as_ItemObj_Animate_0_001AD4E0(void *, Vec *, Vec *, Vec *);
-void ItemObj_SpawnProjectile_0_001AD2C0__as_ItemObj_Animate_0_001AD4E0();
-s8* Mdl_GetFrameData_0_001715B0__as_ItemObj_Animate_0_001AD4E0(M84_ItemObj_Animate_0_001AD4E0 *);
-void ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(Obj3D *, f32);
-void sceVu0CopyVector__as_ItemObj_GetScale_0_001ADBA0(Vec *, Vec *);
-void sceVu0AddVector__as_ItemObj_GetMatrix_0_001ADC60(void *, void *, void *);
-void Mtx_Compose_2_00173FD0__as_ItemObj_GetMatrix_0_001ADC60(void *, Vec_ItemObj_GetMatrix_0_001ADC60 *, Vec_ItemObj_GetMatrix_0_001ADC60 *, Vec_ItemObj_GetMatrix_0_001ADC60 *);
-void sceVu0CopyVector__as_ItemObj_DropToGround_0_001AE0E0(f32 *, f32 *);
-void sceVu0CopyVector__as_ItemObj_FindGround_0_001AE250(f32 *, f32 *);
 
 /* ItemMdl_Update_0_001AB690_ */
-#define gItemObjectSpawnBss_004AC630 gItemObjectSpawnBss_004AC630__as_ItemMdl_Update_0_001AB690_
-extern s32 gItemObjectSpawnBss_004AC630__as_ItemMdl_Update_0_001AB690_[];
-#define gItemObjectBss_004AC970 gItemObjectBss_004AC970__as_ItemMdl_Update_0_001AB690_
-extern s32 gItemObjectBss_004AC970__as_ItemMdl_Update_0_001AB690_[];
-#define gItemObjectBss_004AE370 gItemObjectBss_004AE370__as_ItemMdl_Update_0_001AB690_
-extern s32 gItemObjectBss_004AE370__as_ItemMdl_Update_0_001AB690_[];
-#define Mdl_UpdateBoneMatricesCur_0_00171540 Mdl_UpdateBoneMatricesCur_0_00171540__as_ItemMdl_Update_0_001AB690_
-void Mdl_UpdateBoneMatricesCur_0_00171540__as_ItemMdl_Update_0_001AB690_(Anim *, Node *);
 
 /* ItemMdl_Update_0_001AB690 */
 /* ItemMdl_Update_0_001AB690 */
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+
 static inline void cleanup(void) {
     if (gItemObjectBss_004B4B80[0]) Pool_Free_2_00128580(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);
     if (gItemObjectBss_004B4B74[0]) {
@@ -400,7 +344,7 @@ void ItemMdl_Update_0_001AB690(void) {
         r = n - q * 16;
         FlushCache(0);
         Dma_SprCopy_1_001789E0(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0], gLoadBuf_00270F40, q);
-        if (r > 0) memcpy(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16, gLoadBuf_00270F40 + q * 16, r);
+        if (r > 0) memcpy(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16, (gLoadBuf_00270F40 + q * 16), r);
         gItemObjectBss_004B4B7C[0] += n;
         Task_RemoveWrap_0_0014DAE0(gItemObjectBss_004B4B74[0]);
         break;
@@ -416,7 +360,7 @@ void ItemMdl_Update_0_001AB690(void) {
         gItemObjectBss_004B4B84[0] = Tex_LoadArchive_0_0016F950(gItemObjectSbss_002022A0, gItemObjectBss_004B4B80[0]);
         b = gItemObjectSbss_00202288;
         b->x90 = Tex_FindAnim_0_0016FF80(*gItemObjectBss_004B4B84[0]);
-        ItemMdl_Spawn_0_001ABCC0__as_ItemMdl_Update_0_001AB690(gItemObjectSbss_00202288, gItemObjectBss_004B4B84[0]);
+        ItemMdl_Spawn_0_001ABCC0(gItemObjectSbss_00202288, gItemObjectBss_004B4B84[0]);
         gItemObjectBss_004B4B80[0] = 0;
         gItemObjectBss_004B4B70[0] = 1;
         cleanup();
@@ -527,7 +471,7 @@ static inline Ent *ent_ItemMdl_Update_0_001AB690(s16 i) {
     return NULL;
 }
 
-void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 a1) {
+void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
     s8 *s;
     s32 k;
     s32 j;
@@ -536,7 +480,7 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 a1) {
     s32 i;
 
     e = ent_ItemMdl_Update_0_001AB690(o->idx);
-    o->x84 = Mdl_CreateInstance_0_00174230(gItemObjectSbss_002022A0, a1, -1, -1);
+    o->x84 = Mdl_CreateInstance_0_00174230(gItemObjectSbss_002022A0, (s32)a1, -1, -1);
     o->x84->a->x24.f.b2 = 0;
     save = gSfxAllSbss_00201F2C;
     for (i = 0; i < 2; i++) {
@@ -576,7 +520,7 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 a1) {
 /* ItemMdl_SetTransform_0_001ABF70 */
 static inline void update(Obj *o) {
     f32 tmp[16] __attribute__((aligned(16)));
-    Bone *bones = gItemObjectSbss_002022B0__as_ItemMdl_SetTransform_0_001ABF70;
+    Bone *bones = gItemObjectSbss_002022B0;
     if (o != NULL && o->bone != -1) {
         if (o->local) {
             Mtx_Compose_2_00173FD0(o, o->m[4], o->m[5], o->m[6]);
@@ -596,7 +540,7 @@ s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2) {
     Obj *o;
     Obj *row;
     if (id == 0) return 0;
-    for (i = 0, row = gItemObjectBss_004AE370__as_ItemMdl_SetTransform_0_001ABF70[0]; i < 2; i++, row += 64) {
+    for (i = 0, row = gItemObjectBss_004AE370[0]; i < 2; i++, row += 64) {
         for (o = row, j = 0; j < 64; j++, o++) {
             if (o->busy == 0 && o->hide == 0 && o->pp != NULL && *o->pp != NULL && o->bone != -1 && **o->pp == key && o->id == id) {
                 sceVu0SubVector(o->m[4], arg2, o->m[7], id);
@@ -607,28 +551,14 @@ s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2) {
     }
     return 0;
 }
-#undef Mdl_UpdateBoneMatricesCur_0_00171540
-#undef gItemObjectSpawnBss_004AC630
-#undef gItemObjectBss_004AC970
-#undef gItemObjectBss_004AE370
 
 /* ItemObj_OffsetAll_0_001AC0F0 */
-#define gItemObjectSbss_002022B0 gItemObjectSbss_002022B0__as_ItemObj_OffsetAll_0_001AC0F0
-extern Ent_ItemObj_UpdateTransforms_0_001AC4A0 *gItemObjectSbss_002022B0__as_ItemObj_OffsetAll_0_001AC0F0;
-#define sceVu0AddVector sceVu0AddVector__as_ItemObj_OffsetAll_0_001AC0F0
-void sceVu0AddVector__as_ItemObj_OffsetAll_0_001AC0F0(s32, s8 *, s8 *, s32);
-#define memcpy memcpy__as_ItemObj_OffsetAll_0_001AC0F0
-void memcpy__as_ItemObj_OffsetAll_0_001AC0F0(void *, void *, s32);
-#define Mdl_UpdateBoneMatricesCur_0_00171540 Mdl_UpdateBoneMatricesCur_0_00171540__as_ItemObj_OffsetAll_0_001AC0F0
-void Mdl_UpdateBoneMatricesCur_0_00171540__as_ItemObj_OffsetAll_0_001AC0F0(Anim_ItemObj_Animate_0_001AD4E0 *, Node_ItemObj_Animate_0_001AD4E0 *);
-#define Sfx_SetTransform_1_001677C0 Sfx_SetTransform_1_001677C0__as_ItemObj_OffsetAll_0_001AC0F0
-void Sfx_SetTransform_1_001677C0__as_ItemObj_OffsetAll_0_001AC0F0(s32, void *);
 
 /* ItemObj_OffsetAll_0_001AC0F0 */
 s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2) {
-    s32 i;
     Obj3D *p;
     s32 j;
+    s32 i;
     Obj3D *row;
 
     sceVu0CopyVector(arg2, &gZeroVec_003139A0);
@@ -639,7 +569,7 @@ s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2) {
         for (p = row, j = 0; j < 0x40; j++, p++) {
             if (p->x9E == 0 && p->xA9.f.b2 == 0 && p->x8C != NULL && *p->x8C != NULL
                 && p->x9C != -1 && **p->x8C == arg0 && p->xAA == arg1) {
-                sceVu0AddVector(arg2, (s8 *)p + 0x40, (s8 *)p + 0x70, i);
+                sceVu0AddVector((void *)arg2, (s8 *)p + 0x40, (s8 *)p + 0x70);
                 return 1;
             }
         }
@@ -656,13 +586,13 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
     f32 x, y, z, d;
     if (o->x9C != -1 && o->xA8.b0 && !o->xA8.b2 && o->xA4 == 0) {
         if (o->x88 != 0) {
-            memcpy(a, o->x88, 0x10);
-            memcpy(b, o->x88 + 0x40, 0x10);
+            memcpy((s32)a, o->x88, 0x10);
+            memcpy((s32)b, o->x88 + 0x40, 0x10);
             sceVu0InterVector(0.5f, v, a, b);
             v[3] = 1.0f;
             sceVu0ApplyMatrix(v, o, v);
         } else {
-            sceVu0CopyVector__as_ItemObj_TestPickRay_0_001AC200(v, o->pos);
+            sceVu0CopyVector((s32)v, o->pos);
         }
         sceVu0ApplyMatrix(v, D_00222850, v);
         z = v[2];
@@ -688,12 +618,12 @@ Obj3D *ItemObj_FindPickTarget_0_001AC3E0(void) {
     best = NULL;
     dist = 1e8f;
     for (i = 0; i < 64; i++) {
-        ItemObj_TestPickRay_0_001AC200__as_ItemObj_FindPickTarget_0_001AC3E0(&gItemObjectBss_004AE370[0][i], &best, &dist);
-        ItemObj_TestPickRay_0_001AC200__as_ItemObj_FindPickTarget_0_001AC3E0(&gItemObjectBss_004AE370[1][i], &best, &dist);
+        ItemObj_TestPickRay_0_001AC200(&gItemObjectBss_004AE370[0][i], &best, &dist);
+        ItemObj_TestPickRay_0_001AC200(&gItemObjectBss_004AE370[1][i], &best, &dist);
     }
     for (i = 0; i < 16; i++) {
-        ItemObj_TestPickRay_0_001AC200__as_ItemObj_FindPickTarget_0_001AC3E0(&gItemObjectBss_004AC970[0][i], &best, &dist);
-        ItemObj_TestPickRay_0_001AC200__as_ItemObj_FindPickTarget_0_001AC3E0(&gItemObjectBss_004AC970[1][i], &best, &dist);
+        ItemObj_TestPickRay_0_001AC200(&gItemObjectBss_004AC970[0][i], &best, &dist);
+        ItemObj_TestPickRay_0_001AC200(&gItemObjectBss_004AC970[1][i], &best, &dist);
     }
     return best;
 }
@@ -701,20 +631,20 @@ Obj3D *ItemObj_FindPickTarget_0_001AC3E0(void) {
 /* ItemObj_UpdateTransforms_0_001AC4A0 */
 static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Node_ItemObj_UpdateTransforms_0_001AC4A0 *n, void *m) {
     if (n->idx != -1) {
-        sceVu0AddVector__as_ItemObj_UpdateTransforms_0_001AC4A0(&n->v70, &n->v70, m);
+        sceVu0AddVector(&n->v70, &n->v70, m);
         {
         Ent_ItemObj_UpdateTransforms_0_001AC4A0 *tbl = gItemObjectSbss_002022B0;
         if (n != NULL && n->idx != -1) {
             if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
-                Mtx_Compose_2_00173FD0__as_ItemObj_UpdateTransforms_0_001AC4A0(n, &n->v40, &n->v50, &n->v60);
+                Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
             } else {
                 Mtx tmp;
                 Ent_ItemObj_UpdateTransforms_0_001AC4A0 *e = &tbl[n->idx];
-                Mtx_Compose_2_00173FD0__as_ItemObj_UpdateTransforms_0_001AC4A0(&tmp, &e->a, &e->b, &e->c);
-                Mtx_Compose_2_00173FD0__as_ItemObj_UpdateTransforms_0_001AC4A0(n, &n->v40, &n->v50, &n->v60);
+                Mtx_Compose_2_00173FD0(&tmp, &e->a, &e->b, &e->c);
+                Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
                 sceVu0MulMatrix(n, n, &tmp);
             }
-            sceVu0AddVector__as_ItemObj_UpdateTransforms_0_001AC4A0(&n->m.m[3], &n->m.m[3], &n->v70);
+            sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->v70);
         }
         }
     }
@@ -724,14 +654,14 @@ void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0) {
     s32 i;
     Node_ItemObj_UpdateTransforms_0_001AC4A0 *n;
 
-    n = gItemObjectBss_004AE370__as_ItemObj_UpdateTransforms_0_001AC4A0;
+    n = gItemObjectBss_004AE370;
     for (i = 0; i < 0x40; i++) {
         upd_ItemObj_UpdateTransforms_0_001AC4A0(n, arg0);
         upd_ItemObj_UpdateTransforms_0_001AC4A0(n + 0x40, arg0);
         n++;
     }
     {
-    Node_ItemObj_UpdateTransforms_0_001AC4A0 *m = gItemObjectBss_004AC970__as_ItemObj_UpdateTransforms_0_001AC4A0;
+    Node_ItemObj_UpdateTransforms_0_001AC4A0 *m = gItemObjectBss_004AC970;
     for (i = 0; i < 0x10; i++) {
         upd_ItemObj_UpdateTransforms_0_001AC4A0(m, arg0);
         upd_ItemObj_UpdateTransforms_0_001AC4A0(m + 0x10, arg0);
@@ -761,7 +691,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
     for (i = 0; i < 4; i++) {
         if (o->xC0[i / 2][i % 2] != NULL) Sfx_SetFlag_0_00167640(o->xC0[i / 2][i % 2], 0);
     }
-    if (o->xA8.f.b7 && !cb(o->x84, o->x80) && (chk == 0 || ItemObj_TestVisible_0_001ACD90__as_ItemObj_DrawAll_0_001AC820(o->x8C, o->xAE))) {
+    if (o->xA8.f.b7 && !cb(o->x84, o->x80) && (chk == 0 || ItemObj_TestVisible_0_001ACD90(o->x8C, o->xAE))) {
     if (o->x8C != NULL && *o->x8C != NULL) Map_UpdateTexAnim_0_001B40B0(*o->x8C);
     p = o->x80;
     f = &p.s.b2;
@@ -799,7 +729,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
     }
     h = o->x84;
     id = ***(s32 ***)h;
-    r = Mdl_GetFrameData_0_001715B0__as_ItemObj_DrawAll_0_001AC820(h);
+    r = Mdl_GetFrameData_0_001715B0(h);
     if (o->xA8.f.b2 && o->x9C == 0x14A) {
         ((Flags8 *)(r + 0x5B8))->f.b3 = 1;
         ((Flags8 *)(r + 0x1738))->f.b3 = 1;
@@ -816,7 +746,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
         v = *(s8 **)(*o->x8C + 0x188) + o->xA6 * 0xA0;
     }
     if (o->xB4 < 1.0f) {
-        memcpy(buf2, v, 0xA0);
+        memcpy((s32)buf2, v, 0xA0);
         Mtx_ScaleRotation_0_0015CC40(buf2, o->xB4);
         Mdl_DrawLit_0_0016B970(r, buf2, id, r + 0x200, 0, 2, 1);
     } else {
@@ -861,24 +791,24 @@ s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bi
 
 /* ItemObj_DrawPass_1_001ACEB0 */
 
-void ItemObj_DrawPass_1_001ACEB0(s32 arg0) {
+void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P)) {
     s32 i;
     u8 *p;
     u8 *q;
     s32 j;
     u8 *r;
     s32 k;
-    for (i = 0, p = gItemObjectBss_004AE370__as_ItemObj_DrawPass_1_001ACEB0; i < 0x40; i++, p += 0xD0) {
-        ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(p, arg0, 1);
-        ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(p + 0x3400, arg0, 1);
+    for (i = 0, p = gItemObjectBss_004AE370; i < 0x40; i++, p += 0xD0) {
+        ItemObj_DrawAll_0_001AC820(p, arg0, 1);
+        ItemObj_DrawAll_0_001AC820((void *)(p + 0x3400), arg0, 1);
     }
-    for (j = 0, q = gItemObjectBss_004AC970__as_ItemObj_DrawPass_1_001ACEB0; j < 0x10; j++, q += 0xD0) {
-        ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(q, arg0, 0);
-        ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(q + 0xD00, arg0, 0);
+    for (j = 0, q = gItemObjectBss_004AC970; j < 0x10; j++, q += 0xD0) {
+        ItemObj_DrawAll_0_001AC820(q, arg0, 0);
+        ItemObj_DrawAll_0_001AC820((void *)(q + 0xD00), arg0, 0);
     }
     D_00222A50[0].b = 1;
-    for (k = 0, r = gItemObjectSpawnBss_004AC630__as_ItemObj_DrawPass_1_001ACEB0; k < 4; k++, r += 0xD0) {
-        ItemObj_DrawAll_0_001AC820__as_ItemObj_DrawPass_1_001ACEB0(r, arg0, 0);
+    for (k = 0, r = gItemObjectSpawnBss_004AC630; k < 4; k++, r += 0xD0) {
+        ItemObj_DrawAll_0_001AC820(r, arg0, 0);
     }
     D_00222A50[0].b = 0;
     GsPkt_CloseChain_1_001549D0();
@@ -899,7 +829,7 @@ s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_
 {
     if (!h.f)
         return 1;
-    Mdl_SetLayerForMesh_0_0016B360__as_ItemObj_FilterTranslucent_0_001AD030(a, h, 0);
+    Mdl_SetLayerForMesh_0_0016B360(a, *(H_ItemObj_FilterOpaque_0_001ACFE0 *)&h, 0);
     return 0;
 }
 
@@ -907,8 +837,8 @@ s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_
 
 void ItemObj_Draw_0_001AD080(void)
 {
-    ItemObj_DrawPass_1_001ACEB0__as_ItemObj_Draw_0_001AD080(ItemObj_FilterTranslucent_0_001AD030__as_ItemObj_Draw_0_001AD080);
-    ItemObj_DrawPass_1_001ACEB0__as_ItemObj_Draw_0_001AD080(ItemObj_FilterOpaque_0_001ACFE0__as_ItemObj_Draw_0_001AD080);
+    ItemObj_DrawPass_1_001ACEB0(ItemObj_FilterTranslucent_0_001AD030);
+    ItemObj_DrawPass_1_001ACEB0(ItemObj_FilterOpaque_0_001ACFE0);
     Mdl_FlushLayer_0_0016B280();
 }
 
@@ -925,7 +855,7 @@ void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id)
         }
         w = v;
         if ((***o->m)->n != 0) {
-            Mdl_SetBoneRotation_0_001710D0__as_ItemObj_SetRotation_0_001AD0C0(*o->m, w, 1.0f, 0.0f, 0.0f);
+            Mdl_SetBoneRotation_0_001710D0(*o->m, w, 1.0f, 0.0f, 0.0f);
             o->f.f.b3 = 1;
             o->f.f.b4 = 0;
             o->f.f.b5 = 0;
@@ -949,7 +879,7 @@ void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
         v = get(o, a1);
         a = o->x84->a;
         if (a->r->q->n16 != 0) {
-            Mdl_SetBoneRotation_0_001710D0__as_ItemObj_SetAnim_0_001AD1C0(a, v, 1.0f, 0.0f, 0.0f);
+            Mdl_SetBoneRotation_0_001710D0(a, v, 1.0f, 0.0f, 0.0f);
             o->xA8.f.b3 = 0;
             o->xA8.f.b4 = 1;
             o->xA8.f.b5 = 0;
@@ -1009,22 +939,22 @@ void ItemObj_ResetAll_0_001AD390(void) {
 
 /* ItemObj_Animate_0_001AD4E0 */
 static inline void upd_ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *n) {
-    Ent_ItemObj_Animate_0_001AD4E0 *tbl = gItemObjectSbss_002022B0__as_ItemObj_Animate_0_001AD4E0;
+    Ent_ItemObj_Animate_0_001AD4E0 *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (n->xA9.f.b1) {
-            Mtx_Compose_2_00173FD0__as_ItemObj_Animate_0_001AD4E0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
         } else {
             Mtx tmp;
             Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->idx];
-            Mtx_Compose_2_00173FD0__as_ItemObj_Animate_0_001AD4E0(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70), (Vec *)((s8 *)e + 0x80));
-            Mtx_Compose_2_00173FD0__as_ItemObj_Animate_0_001AD4E0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70), (Vec *)((s8 *)e + 0x80));
+            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
             sceVu0MulMatrix(n, n, &tmp);
         }
-        sceVu0AddVector__as_ItemObj_Animate_0_001AD4E0(&n->m.m[3], &n->m.m[3], &n->v70);
+        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->v70);
     }
 }
 static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s16 i) {
-    if (gItemObjectSbss_002022B0__as_ItemObj_Animate_0_001AD4E0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0__as_ItemObj_Animate_0_001AD4E0[i];
+    if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
     return NULL;
 }
 
@@ -1082,23 +1012,23 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     if (!o->xA9.f.b0) Mdl_UpdateBoneMatricesCur_0_00171540(o->x84->a, o);
     if (played && o->xA8.f.b7) {
         D_002022A4 = o;
-        Mdl_RunMotionEvents_0_001717A0(a, a->id, a->x, a->y, ItemObj_SpawnProjectile_0_001AD2C0__as_ItemObj_Animate_0_001AD4E0);
+        Mdl_RunMotionEvents_0_001717A0(a, a->id, a->x, a->y, ItemObj_SpawnProjectile_0_001AD2C0);
     }
     if (o->xB8) {
         if (o->x88) {
-            sceVu0CopyVector__as_ItemObj_Animate_0_001AD4E0(&d, o->x88 + 0x60);
-            sceVu0CopyVector__as_ItemObj_Animate_0_001AD4E0(&c, o->x88 + 0x70);
+            sceVu0CopyVector((s32)&d, o->x88 + 0x60);
+            sceVu0CopyVector((s32)&c, o->x88 + 0x70);
             Seg_Init_1_001502A0(e, &d, &c, d.w);
             Sfx_SetColor_0_00167670(o->xB8, e);
         }
-        Sfx_SetTransform_1_001677C0(o->xB8, o);
+        Sfx_SetTransform_1_001677C0((void *)o->xB8, o);
     }
     if (o->xBC) {
         if (en->x52 > -1 && en->x52 < r->q->n14) {
-            s = Mdl_GetFrameData_0_001715B0__as_ItemObj_Animate_0_001AD4E0(o->x84);
-            Sfx_SetTransform_1_001677C0(o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
+            s = Mdl_GetFrameData_0_001715B0(o->x84);
+            Sfx_SetTransform_1_001677C0((void *)o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
         } else {
-            Sfx_SetTransform_1_001677C0(o->xBC, o);
+            Sfx_SetTransform_1_001677C0((void *)o->xBC, o);
         }
     }
     for (i = 0; i < 4; i++) {
@@ -1109,10 +1039,10 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         if (*p) {
             k = &en->x5C[h][l];
             if (*k > -1 && *k < r->q->n14) {
-                s = Mdl_GetFrameData_0_001715B0__as_ItemObj_Animate_0_001AD4E0(o->x84);
-                Sfx_SetTransform_1_001677C0(*p, s + (*k + 1) * 0x140 + 0xC0);
+                s = Mdl_GetFrameData_0_001715B0(o->x84);
+                Sfx_SetTransform_1_001677C0((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {
-                Sfx_SetTransform_1_001677C0(*p, o);
+                Sfx_SetTransform_1_001677C0((void *)(*p), o);
             }
         }
     }
@@ -1124,15 +1054,15 @@ void ItemObj_UpdateAll_1_001ADA30(f32 arg0) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
-        ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(&gItemObjectBss_004AE370[0][i], arg0);
-        ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(&gItemObjectBss_004AE370[1][i], arg0);
+        ItemObj_Animate_0_001AD4E0(&gItemObjectBss_004AE370[0][i], arg0);
+        ItemObj_Animate_0_001AD4E0(&gItemObjectBss_004AE370[1][i], arg0);
     }
     for (i = 0; i < 0x10; i++) {
-        ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(&gItemObjectBss_004AC970[0][i], arg0);
-        ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(&gItemObjectBss_004AC970[1][i], arg0);
+        ItemObj_Animate_0_001AD4E0(&gItemObjectBss_004AC970[0][i], arg0);
+        ItemObj_Animate_0_001AD4E0(&gItemObjectBss_004AC970[1][i], arg0);
     }
     for (i = 0; i < 4; i++) {
-        ItemObj_Animate_0_001AD4E0__as_ItemObj_UpdateAll_1_001ADA30(&gItemObjectSpawnBss_004AC630[i], arg0);
+        ItemObj_Animate_0_001AD4E0(&gItemObjectSpawnBss_004AC630[i], arg0);
     }
     for (i = 0; i < 0x10; i++) {
         if (gItemObjectBss_004AC970[0][i].x9C != -1 && !(gItemObjectBss_004AC970[0][i].x40.y < 29000.0f)) {
@@ -1149,15 +1079,15 @@ void ItemObj_UpdateAll_1_001ADA30(f32 arg0) {
 
 /* ItemObj_GetScale_0_001ADBA0 */
 void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out) {
-    Ent_ItemObj_GetScale_0_001ADBA0 *tbl = gItemObjectSbss_002022B0__as_ItemObj_GetScale_0_001ADBA0;
+    Ent_ItemObj_GetScale_0_001ADBA0 *tbl = gItemObjectSbss_002022B0;
     out->x = out->y = out->z = 1.0f;
     out->w = 0.0f;
     if (n != NULL && n->x9C != -1) {
         if (n->xA9.f.b1) {
-            sceVu0CopyVector__as_ItemObj_GetScale_0_001ADBA0(out, &n->x60);
+            sceVu0CopyVector((s32)out, &n->x60);
             return;
         }
-        sceVu0CopyVector__as_ItemObj_GetScale_0_001ADBA0(out, &tbl[n->x9C].s);
+        sceVu0CopyVector((s32)out, (&tbl[n->x9C].s));
         sceVu0MulVector(out, out, &n->x60);
     }
 }
@@ -1165,18 +1095,18 @@ void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out) {
 /* ItemObj_GetMatrix_0_001ADC60 */
 
 void ItemObj_GetMatrix_0_001ADC60(Node_ItemObj_GetMatrix_0_001ADC60 *n, Mtx *out) {
-    Ent_ItemObj_GetMatrix_0_001ADC60 *tbl = gItemObjectSbss_002022B0__as_ItemObj_GetMatrix_0_001ADC60;
+    Ent_ItemObj_GetMatrix_0_001ADC60 *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
-            Mtx_Compose_2_00173FD0__as_ItemObj_GetMatrix_0_001ADC60(out, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(out, &n->v40, &n->v50, &n->v60);
         } else {
             Mtx tmp;
             Ent_ItemObj_GetMatrix_0_001ADC60 *e = &tbl[n->idx];
-            Mtx_Compose_2_00173FD0__as_ItemObj_GetMatrix_0_001ADC60(&tmp, &e->a, &e->b, &e->c);
-            Mtx_Compose_2_00173FD0__as_ItemObj_GetMatrix_0_001ADC60(out, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(&tmp, &e->a, &e->b, &e->c);
+            Mtx_Compose_2_00173FD0(out, &n->v40, &n->v50, &n->v60);
             sceVu0MulMatrix(out, out, &tmp);
         }
-        sceVu0AddVector__as_ItemObj_GetMatrix_0_001ADC60(&out->m[3], &out->m[3], &n->v70);
+        sceVu0AddVector(&out->m[3], &out->m[3], &n->v70);
     }
 }
 
@@ -1227,9 +1157,9 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
     if (obj->x9C == -1) {
         return;
     }
-    sceVu0CopyVector__as_ItemObj_DropToGround_0_001AE0E0(ray.p0, obj->pos);
+    sceVu0CopyVector((s32)ray.p0, obj->pos);
     ray.p0[3] = 1.0f;
-    sceVu0CopyVector__as_ItemObj_DropToGround_0_001AE0E0(ray.p1, obj->pos);
+    sceVu0CopyVector((s32)ray.p1, obj->pos);
     ray.p1[3] = 1.0f;
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
@@ -1266,9 +1196,9 @@ s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out) {
     s32 side;
 
     side = 0;
-    sceVu0CopyVector__as_ItemObj_FindGround_0_001AE250(ray.p0, pos);
+    sceVu0CopyVector((s32)ray.p0, pos);
     ray.p0[3] = 1.0f;
-    sceVu0CopyVector__as_ItemObj_FindGround_0_001AE250(ray.p1, ray.p0);
+    sceVu0CopyVector((s32)ray.p1, ray.p0);
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
     if (arg0 == (&gMapSbss_00201E80)[2]) {
@@ -1299,7 +1229,7 @@ Obj3D *ItemObj_AllocSlot_1_001AE360(s16 id, u8 side) {
     s32 i;
     s32 m;
 
-    ents = gItemObjectSbss_002022B0__as_ItemObj_AllocSlot_1_001AE360;
+    ents = gItemObjectSbss_002022B0;
     for (i = 0; i < 16; i++) {
         if (gItemObjectBss_004AC970[side][i].x9C == -1) return &gItemObjectBss_004AC970[side][i];
     }
@@ -1315,11 +1245,6 @@ Obj3D *ItemObj_AllocSlot_1_001AE360(s16 id, u8 side) {
     }
     return 0;
 }
-#undef sceVu0AddVector
-#undef memcpy
-#undef Mdl_UpdateBoneMatricesCur_0_00171540
-#undef Sfx_SetTransform_1_001677C0
-#undef gItemObjectSbss_002022B0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -1341,4 +1266,14 @@ u8 D_004AE370__grp[0x3400] __attribute__((aligned(16)));
 unsigned char D_001FD99B__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
 /* data group (src/game/data/save_parse_rodata.c): D_001FD9B3__grp: gItemObjectRodata_001FD9B3@0x0 */
 unsigned char D_001FD9B3__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B78 */
+s32 gItemObjectBss_004B4B78[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B7C */
+s32 gItemObjectBss_004B4B7C[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
+s32 *gItemObjectBss_004B4B84[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */
+s32 gItemObjectBss_004AD670[0x340];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B1770 */
+s32 gItemObjectBss_004B1770[0xd00];
 #endif

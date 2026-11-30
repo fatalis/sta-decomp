@@ -38,7 +38,6 @@ typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x14]; } E;
 typedef struct { s32 x0; u8 pad4[0xAC]; E *xB0; u8 padB4[0x84]; E *x138; } X;
 extern s32 gMapSbss_00201E80;
 extern Obj_MapObj_GetCount_0_001B17E0 **gPlayerSbss_002022BC;
-extern X **gPlayerSbss_002022BC__as_MapObj_GetCountB_0_001B18D0;
 void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2);
 s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
 s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2);
@@ -299,12 +298,12 @@ static inline s32 cur(X **pp, X *x, s32 *out) {
 s32 MapObj_GetCountB_0_001B18D0(s32 *out) {
     X *x;
     s32 i;
-    if (gPlayerSbss_002022BC__as_MapObj_GetCountB_0_001B18D0) {
-        x = *gPlayerSbss_002022BC__as_MapObj_GetCountB_0_001B18D0;
+    if (gPlayerSbss_002022BC) {
+        x = *gPlayerSbss_002022BC;
     } else {
         return -1;
     }
-    i = cur(gPlayerSbss_002022BC__as_MapObj_GetCountB_0_001B18D0, x, out);
+    i = cur(gPlayerSbss_002022BC, x, out);
     if (i == -1) return -1;
     return x->x138[i].x1A;
 }

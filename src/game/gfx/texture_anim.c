@@ -67,16 +67,12 @@ typedef struct { u8 pad[8]; Sub_TexAnim_DrawAll_0_00175BB0 s; u8 pad2[0x310 - 8 
 typedef struct { int id; char pad[0x30C]; } Item;
 typedef struct { int a, b; Item item[4]; } Mgr;
 extern s32 gModelDrawSbss_00201F48;
-#ifndef NONMATCHING
 extern s32 gTextureAnimSbss_00201FEC;
-#else
-/* data twins (src/game/data/sbss.c): gTextureAnimSbss_00201FEC */
-static s32 gTextureAnimSbss_00201FEC;
-#endif
 extern s32 gModelEmitSbss_00202008;
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042D8C0[][2];
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042DDC0[][2];
-extern Elem gTextureAnimBss_00437DC0[4];
+typedef union { u8 raw[0xc50]; u8 a[1]; G_TexAnim_Register_0_001759D0 b; Mgr c; } U_gTextureAnimBss_00437DC0;
+extern U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0;
 void TexAnim_DrawFrame_0_00174980(T_TexAnim_DrawFrame_0_00174980 *t, s32 flag, M *m, P *p);
 void TexAnim_Draw_0_00175150(T_TexAnim_Draw_0_00175150 *a0);
 void TexAnim_Update_0_001752A0(void);
@@ -89,7 +85,7 @@ void GsPkt_SetReg_3_001543E0(s32, u64);
 void Draw_Sprite_1_00155BD0(Buf *);
 f32 sinf(f32);
 Tex* Tex_Find_1_00177AF0(u64, s32);
-void Tex_Release_1_00177570(s8 *);
+void Tex_Release_1_00177570(void *);
 void memcpy(u8 *, void *, u32);
 
 /* TexAnim_InitTables_0_001746A0 */
@@ -150,8 +146,6 @@ void TexAnim_InitTables_0_001746A0(void) {
 }
 
 /* TexAnim_DrawFrame_0_00174980 */
-#define memset memset__as_TexAnim_DrawFrame_0_00174980
-void memset__as_TexAnim_DrawFrame_0_00174980(void *, s32, s32);
 static inline f32 u2f(u32 x) { return x; }
 #define WRAP(x) (((3.1415927f + (x)) - 6.2831855f * (f32)(s32)(0.15915494f * (3.1415927f + (x))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
@@ -234,11 +228,8 @@ void TexAnim_DrawFrame_0_00174980(T_TexAnim_DrawFrame_0_00174980 *t, s32 flag, M
         Draw_Sprite_1_00155BD0(&b);
     }
 }
-#undef memset
 
 /* TexAnim_Draw_0_00175150 */
-#define TexAnim_DrawFrame_0_00174980 TexAnim_DrawFrame_0_00174980__as_TexAnim_Draw_0_00175150
-extern void TexAnim_DrawFrame_0_00174980__as_TexAnim_Draw_0_00175150(T_TexAnim_Draw_0_00175150 *, u32, E30_TexAnim_Draw_0_00175150 *, E2C_TexAnim_Draw_0_00175150 *);
 
 void TexAnim_Draw_0_00175150(T_TexAnim_Draw_0_00175150 *a0) {
     u32 w = a0->w;
@@ -256,7 +247,6 @@ void TexAnim_Draw_0_00175150(T_TexAnim_Draw_0_00175150 *a0) {
         TexAnim_DrawFrame_0_00174980(a0, i, &a0->a[i], &a0->b[i]);
     }
 }
-#undef TexAnim_DrawFrame_0_00174980
 
 /* TexAnim_Update_0_001752A0 */
 static inline f32 mu(s32 x, f32 k) { f32 f = x; return f * k; }
@@ -270,7 +260,7 @@ void TexAnim_Update_0_001752A0(void) {
     f32 *p;
     f32 fw, fh;
     for (k = 0; k < 4; k++) {
-        t = &gTextureAnimBss_00437DC0[k].t;
+        t = &((Elem *)gTextureAnimBss_00437DC0.a)[k].t;
         for (i = 0; i < t->n; i++) {
             a = &t->a[i];
             b = &t->b[i];
@@ -328,14 +318,12 @@ void TexAnim_Build_0_001754C0(Obj *arg0, s32 arg1) {
 }
 
 /* TexAnim_SetScroll_0_001757C0 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_SetScroll_0_001757C0
-extern E_TexAnim_SetScroll_0_001757C0 gTextureAnimBss_00437DC0__as_TexAnim_SetScroll_0_001757C0[];
 static inline S *find_TexAnim_SetScroll_0_001757C0(s32 id) {
     s32 i;
     E_TexAnim_SetScroll_0_001757C0 *e;
     S *s;
     i = 0;
-    e = gTextureAnimBss_00437DC0;
+    e = ((E_TexAnim_SetScroll_0_001757C0 *)gTextureAnimBss_00437DC0.a);
     for (; i < 4; i++, e++) {
         s = &e->s;
         if (s->id == id) return s;
@@ -351,14 +339,11 @@ void TexAnim_SetScroll_0_001757C0(s32 id, s32 k, f32 x, f32 y) {
         s->v[k].y = y;
     }
 }
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_GetFrame_0_00175850 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_GetFrame_0_00175850
-extern E_TexAnim_GetFrame_0_00175850 gTextureAnimBss_00437DC0__as_TexAnim_GetFrame_0_00175850[];
 static inline Sub_TexAnim_GetFrame_0_00175850 *find_TexAnim_GetFrame_0_00175850(s32 id) {
     s32 i;
-    E_TexAnim_GetFrame_0_00175850 *e = gTextureAnimBss_00437DC0;
+    E_TexAnim_GetFrame_0_00175850 *e = ((E_TexAnim_GetFrame_0_00175850 *)gTextureAnimBss_00437DC0.a);
     Sub_TexAnim_GetFrame_0_00175850 *s;
     for (i = 0; i < 4; i++, e++) {
         s = &e->s;
@@ -370,15 +355,12 @@ s32 TexAnim_GetFrame_0_00175850(s32 id) {
     Sub_TexAnim_GetFrame_0_00175850 *s = find_TexAnim_GetFrame_0_00175850(id);
     return s ? s->x28 : 0;
 }
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_Release_0_001758B0 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_Release_0_001758B0
-extern G_TexAnim_Release_0_001758B0 gTextureAnimBss_00437DC0__as_TexAnim_Release_0_001758B0;
 static inline E_TexAnim_Release_0_001758B0 *find_TexAnim_Release_0_001758B0(s32 a0, s32 a1) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Release_0_001758B0 *e = &gTextureAnimBss_00437DC0.e[i];
+        E_TexAnim_Release_0_001758B0 *e = &((G_TexAnim_Release_0_001758B0 *)gTextureAnimBss_00437DC0.a)->e[i];
         if (a1 != 0) {
             if (e->id == a0 && e->key == a1) return e;
         } else {
@@ -396,7 +378,7 @@ void TexAnim_Release_0_001758B0(s32 arg0, s32 arg1) {
         return;
     }
     if (e->ref == 1) {
-        gTextureAnimBss_00437DC0.total--;
+        ((G_TexAnim_Release_0_001758B0 *)gTextureAnimBss_00437DC0.a)->total--;
         e->ref = 0;
         e->id = -1;
         for (i = 0; i < e->n; i++) {
@@ -404,17 +386,12 @@ void TexAnim_Release_0_001758B0(s32 arg0, s32 arg1) {
         }
     }
 }
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_Register_0_001759D0 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_Register_0_001759D0
-extern G_TexAnim_Register_0_001759D0 gTextureAnimBss_00437DC0__as_TexAnim_Register_0_001759D0;
-#define TexAnim_Build_0_001754C0 TexAnim_Build_0_001754C0__as_TexAnim_Register_0_001759D0
-void TexAnim_Build_0_001754C0__as_TexAnim_Register_0_001759D0(E_TexAnim_Register_0_001759D0 *, s32);
 static inline E_TexAnim_Register_0_001759D0 *find_TexAnim_Register_0_001759D0(s32 a0, s32 a1) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Register_0_001759D0 *e = &gTextureAnimBss_00437DC0.e[i];
+        E_TexAnim_Register_0_001759D0 *e = &gTextureAnimBss_00437DC0.b.e[i];
         if (a1 != 0) {
             if (e->id == a0 && e->key == a1) return e;
         } else {
@@ -426,7 +403,7 @@ static inline E_TexAnim_Register_0_001759D0 *find_TexAnim_Register_0_001759D0(s3
 static inline E_TexAnim_Register_0_001759D0 *findfree(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Register_0_001759D0 *e = &gTextureAnimBss_00437DC0.e[i];
+        E_TexAnim_Register_0_001759D0 *e = &gTextureAnimBss_00437DC0.b.e[i];
         if (e->id == -1) return e;
     }
     return NULL;
@@ -446,46 +423,31 @@ void TexAnim_Register_0_001759D0(s32 id, u32 n, void *src, s32 key) {
     e->key = key;
     memcpy(e->s, src, n * 0x30);
     TexAnim_Build_0_001754C0(e, 1);
-    gTextureAnimBss_00437DC0.total++;
+    gTextureAnimBss_00437DC0.b.total++;
 }
-#undef TexAnim_Build_0_001754C0
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_Tick_0_00175B10 */
-#define TexAnim_Update_0_001752A0 TexAnim_Update_0_001752A0__as_TexAnim_Tick_0_00175B10
-int TexAnim_Update_0_001752A0__as_TexAnim_Tick_0_00175B10();
 void TexAnim_Tick_0_00175B10(f32 fparg0) {
     if (fparg0 != 0.0f) {
         TexAnim_Update_0_001752A0();
     }
 }
-#undef TexAnim_Update_0_001752A0
 
 /* TexAnim_FreeAll_0_00175B40 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_FreeAll_0_00175B40
-extern E_TexAnim_FreeAll_0_00175B40 gTextureAnimBss_00437DC0__as_TexAnim_FreeAll_0_00175B40[4];
-#define Tex_Release_1_00177570 Tex_Release_1_00177570__as_TexAnim_FreeAll_0_00175B40
-void Tex_Release_1_00177570__as_TexAnim_FreeAll_0_00175B40(s32 h);
 
 void TexAnim_FreeAll_0_00175B40(void)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        Sub_TexAnim_FreeAll_0_00175B40 *s = &gTextureAnimBss_00437DC0[i].s;
+        Sub_TexAnim_FreeAll_0_00175B40 *s = &((E_TexAnim_FreeAll_0_00175B40 *)gTextureAnimBss_00437DC0.a)[i].s;
         if (s->id != -1) {
-            Tex_Release_1_00177570(s->h);
+            Tex_Release_1_00177570((void *)s->h);
             s->h = 0;
         }
     }
 }
-#undef Tex_Release_1_00177570
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_DrawAll_0_00175BB0 */
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_DrawAll_0_00175BB0
-extern E_TexAnim_DrawAll_0_00175BB0 gTextureAnimBss_00437DC0__as_TexAnim_DrawAll_0_00175BB0[4];
-#define TexAnim_Draw_0_00175150 TexAnim_Draw_0_00175150__as_TexAnim_DrawAll_0_00175BB0
-void TexAnim_Draw_0_00175150__as_TexAnim_DrawAll_0_00175BB0(Sub_TexAnim_DrawAll_0_00175BB0 *);
 
 void TexAnim_DrawAll_0_00175BB0(void) {
     s32 i;
@@ -494,14 +456,14 @@ void TexAnim_DrawAll_0_00175BB0(void) {
     E_TexAnim_DrawAll_0_00175BB0 *f;
     s32 j;
     GsPkt_SetLayerRange_0_001547F0(0, 0);
-    for (i = 0, e = gTextureAnimBss_00437DC0; i < 4; i++, e++) {
+    for (i = 0, e = ((E_TexAnim_DrawAll_0_00175BB0 *)gTextureAnimBss_00437DC0.a); i < 4; i++, e++) {
         s = &e->s;
         if (e->s.x0 != -1) {
             s->texture = Tex_Resident_0_001777C0(s->xC, &s->tex0, &s->tex1);
         }
     }
     GsPkt_CloseChain_1_001549D0();
-    for (j = 0, f = gTextureAnimBss_00437DC0; j < 4; j++, f++) {
+    for (j = 0, f = ((E_TexAnim_DrawAll_0_00175BB0 *)gTextureAnimBss_00437DC0.a); j < 4; j++, f++) {
         if (f->s.x0 != -1) {
             TexAnim_Draw_0_00175150(&f->s);
         }
@@ -509,31 +471,26 @@ void TexAnim_DrawAll_0_00175BB0(void) {
     Tex_FlushAll_1_00176AE0();
     GsPkt_EndLayer_1_00155900();
 }
-#undef TexAnim_Draw_0_00175150
-#undef gTextureAnimBss_00437DC0
 
 /* TexAnim_Init_0_00175C80 */
 /* Clear a manager of four 0x310-byte items and mark each item unused. */
 
-#define memset memset__as_TexAnim_Init_0_00175C80
-void *memset__as_TexAnim_Init_0_00175C80(void *, int, unsigned int);
 
-#define gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0__as_TexAnim_Init_0_00175C80
-extern Mgr gTextureAnimBss_00437DC0__as_TexAnim_Init_0_00175C80;
 
 void TexAnim_Init_0_00175C80(void)
 {
     int i;
 
-    memset(&gTextureAnimBss_00437DC0, 0, sizeof(Mgr));
+    memset(&gTextureAnimBss_00437DC0.c, 0, sizeof(Mgr));
     for (i = 3; i >= 0; i--)
-        gTextureAnimBss_00437DC0.item[i].id = -1;
+        gTextureAnimBss_00437DC0.c.item[i].id = -1;
 }
-#undef memset
-#undef gTextureAnimBss_00437DC0
+
+/* .bss */
+U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/texture_bss.c): gTextureAnimBss_00437DC0 */
-Elem gTextureAnimBss_00437DC0[4];
+/* data twins (src/game/data/sbss.c): gTextureAnimSbss_00201FEC */
+s32 gTextureAnimSbss_00201FEC;
 #endif

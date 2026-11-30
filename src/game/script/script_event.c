@@ -45,8 +45,6 @@ void Script_ResetSlot_1_00164F10(Slot_Script_SendEventImpl_1_00166DA0 *);
 void memset(void *, s32, s32);
 
 /* Script_RunEvent_2_00166C10 */
-#define Script_Exec_2_00166170 Script_Exec_2_00166170__as_Script_RunEvent_2_00166C10
-s8 Script_Exec_2_00166170__as_Script_RunEvent_2_00166C10(Mgr_Script_RunEvent_2_00166C10 *, Slot_Script_RunEvent_2_00166C10 *);
 s32 Script_RunEvent_2_00166C10(Mgr_Script_RunEvent_2_00166C10 *o, s32 i) {
     Mgr_Script_RunEvent_2_00166C10 *save;
     Slot_Script_RunEvent_2_00166C10 *save2;
@@ -70,15 +68,8 @@ s32 Script_RunEvent_2_00166C10(Mgr_Script_RunEvent_2_00166C10 *o, s32 i) {
     gScriptEventSbss_00201FA4 = save;
     return r;
 }
-#undef Script_Exec_2_00166170
 
 /* Script_RunAll_1_00166CC0 */
-#define Script_Exec_2_00166170 Script_Exec_2_00166170__as_Script_RunAll_1_00166CC0
-s8 Script_Exec_2_00166170__as_Script_RunAll_1_00166CC0(Mgr_Script_RunAll_1_00166CC0 *, Slot_Script_RunAll_1_00166CC0 *);
-#define gScriptEventSbss_00201FA4 gScriptEventSbss_00201FA4__as_Script_RunAll_1_00166CC0
-extern Mgr_Script_RunAll_1_00166CC0 *gScriptEventSbss_00201FA4__as_Script_RunAll_1_00166CC0;
-#define gEnemyScriptSbss_00201FA8 gEnemyScriptSbss_00201FA8__as_Script_RunAll_1_00166CC0
-extern Slot_Script_RunAll_1_00166CC0 *gEnemyScriptSbss_00201FA8__as_Script_RunAll_1_00166CC0;
 
 s32 Script_RunAll_1_00166CC0(Mgr_Script_RunAll_1_00166CC0 *o) {
     u32 i;
@@ -103,9 +94,6 @@ s32 Script_RunAll_1_00166CC0(Mgr_Script_RunAll_1_00166CC0 *o) {
     gScriptEventSbss_00201FA4 = save;
     return 0;
 }
-#undef Script_Exec_2_00166170
-#undef gScriptEventSbss_00201FA4
-#undef gEnemyScriptSbss_00201FA8
 
 /* Script_SendEventImpl_1_00166DA0 */
 u32 Script_SendEventImpl_1_00166DA0(Mgr_Script_SendEventImpl_1_00166DA0 *arg0, s32 arg1, s32 arg2) {
@@ -150,12 +138,9 @@ u32 Script_SendEventImpl_1_00166DA0(Mgr_Script_SendEventImpl_1_00166DA0 *arg0, s
 }
 
 /* Script_SendEvent_2_00166F80 */
-#define Script_SendEventImpl_1_00166DA0 Script_SendEventImpl_1_00166DA0__as_Script_SendEvent_2_00166F80
-int Script_SendEventImpl_1_00166DA0__as_Script_SendEvent_2_00166F80();
 void Script_SendEvent_2_00166F80(s32 arg0, s32 arg1, s32 arg2) {
     Script_SendEventImpl_1_00166DA0((void *) arg0, arg1, arg2);
 }
-#undef Script_SendEventImpl_1_00166DA0
 
 /* Script_InitContext_1_00166F90 */
 void Script_InitContext_1_00166F90(H **arg0, s32 arg1, s32 arg2, u32 arg3) {

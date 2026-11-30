@@ -25,8 +25,6 @@ void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
 void sceVu0CopyMatrix(Mtx *, Mtx *);
 
 /* Actor_GetBoneWorldMatrix_0_001464A0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Actor_GetBoneWorldMatrix_0_001464A0
-void sceVu0CopyVector__as_Actor_GetBoneWorldMatrix_0_001464A0(Vec *, Vec *);
 
 s32 Actor_GetBoneWorldMatrix_0_001464A0(A_Actor_GetBoneWorldMatrix_0_001464A0 *a, u8 idx, Mtx *out) {
     Mtx m;
@@ -44,44 +42,29 @@ s32 Actor_GetBoneWorldMatrix_0_001464A0(A_Actor_GetBoneWorldMatrix_0_001464A0 *a
     }
     return 0;
 }
-#undef sceVu0CopyVector
 
 /* Actor_GetDirNormalized_0_00146570 */
-#define Actor_BuildRotMatrix_0_00146600 Actor_BuildRotMatrix_0_00146600__as_Actor_GetDirNormalized_0_00146570
-void Actor_BuildRotMatrix_0_00146600__as_Actor_GetDirNormalized_0_00146570(void *a, T *t);
-#define sceVu0CopyVector sceVu0CopyVector__as_Actor_GetDirNormalized_0_00146570
-void sceVu0CopyVector__as_Actor_GetDirNormalized_0_00146570(f32 *v0, f32 *v1);
 
 void Actor_GetDirNormalized_0_00146570(void *a, f32 *v)
 {
     T t;
-    Actor_BuildRotMatrix_0_00146600(a, &t);
+    Actor_BuildRotMatrix_0_00146600(a, (void *)&t);
     sceVu0CopyVector(v, t.v);
     v[1] = 0.0f;
     sceVu0Normalize(v, v);
 }
-#undef Actor_BuildRotMatrix_0_00146600
-#undef sceVu0CopyVector
 
 /* Actor_GetDir_1_001465C0 */
-#define Actor_BuildRotMatrix_0_00146600 Actor_BuildRotMatrix_0_00146600__as_Actor_GetDir_1_001465C0
-void Actor_BuildRotMatrix_0_00146600__as_Actor_GetDir_1_001465C0(void *a, T *t);
-#define sceVu0CopyVector sceVu0CopyVector__as_Actor_GetDir_1_001465C0
-void sceVu0CopyVector__as_Actor_GetDir_1_001465C0(f32 *v0, f32 *v1);
 
 void Actor_GetDir_1_001465C0(void *a, f32 *v)
 {
     T t;
-    Actor_BuildRotMatrix_0_00146600(a, &t);
+    Actor_BuildRotMatrix_0_00146600(a, (void *)&t);
     sceVu0CopyVector(v, t.v);
 }
-#undef Actor_BuildRotMatrix_0_00146600
-#undef sceVu0CopyVector
 
 /* Actor_BuildRotMatrix_0_00146600 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-#define sceVu0CopyVector sceVu0CopyVector__as_Actor_BuildRotMatrix_0_00146600
-void sceVu0CopyVector__as_Actor_BuildRotMatrix_0_00146600(Vec *, P *);
 
 void Actor_BuildRotMatrix_0_00146600(A_Actor_BuildRotMatrix_0_00146600 *a, Mtx *m) {
     Sub_Actor_BuildRotMatrix_0_00146600 *s;
@@ -95,7 +78,6 @@ void Actor_BuildRotMatrix_0_00146600(A_Actor_BuildRotMatrix_0_00146600 *a, Mtx *
         sceVu0CopyMatrix(m, &gMatrixFromData_001F2170);
     }
 }
-#undef sceVu0CopyVector
 
 /* Actor_GetBone_0_001468F0 */
 Bone *Actor_GetBone_0_001468F0(A_Actor_GetBone_0_001468F0 *a, u8 idx) {

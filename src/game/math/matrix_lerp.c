@@ -16,10 +16,6 @@ f32 sinf(f32);
 void sceVu0CopyMatrix(f32 *, f32 *);
 
 /* Mtx_LerpNormalize_1_0015E690 */
-#define sceVu0InterVector sceVu0InterVector__as_Mtx_LerpNormalize_1_0015E690
-void sceVu0InterVector__as_Mtx_LerpNormalize_1_0015E690(f32 *v0, f32 *v1, f32 *v2, f32 t);
-#define sceVu0Normalize sceVu0Normalize__as_Mtx_LerpNormalize_1_0015E690
-void sceVu0Normalize__as_Mtx_LerpNormalize_1_0015E690(f32 *v0, f32 *v1);
 
 void Mtx_LerpNormalize_1_0015E690(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
 {
@@ -30,14 +26,8 @@ void Mtx_LerpNormalize_1_0015E690(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 
     sceVu0Normalize(m0[1], m0[1]);
     sceVu0Normalize(m0[2], m0[2]);
 }
-#undef sceVu0InterVector
-#undef sceVu0Normalize
 
 /* Mtx_LerpScaled_1_0015E730 */
-#define sceVu0Normalize sceVu0Normalize__as_Mtx_LerpScaled_1_0015E730
-void sceVu0Normalize__as_Mtx_LerpScaled_1_0015E730(Vec *, Vec *);
-#define sceVu0InterVector sceVu0InterVector__as_Mtx_LerpScaled_1_0015E730
-void sceVu0InterVector__as_Mtx_LerpScaled_1_0015E730(Vec *, Vec *, Vec *, f32);
 
 void Mtx_LerpScaled_1_0015E730(Vec *out, Vec *a, Vec *b, f32 t) {
     Vec la, lb, ls;
@@ -58,14 +48,8 @@ void Mtx_LerpScaled_1_0015E730(Vec *out, Vec *a, Vec *b, f32 t) {
     sceVu0ScaleVector(&out[1], &out[1], ls.y);
     sceVu0ScaleVector(&out[2], &out[2], ls.z);
 }
-#undef sceVu0Normalize
-#undef sceVu0InterVector
 
 /* Mtx_LerpNormalizeB_1_0015E8C0 */
-#define sceVu0Normalize sceVu0Normalize__as_Mtx_LerpNormalizeB_1_0015E8C0
-void sceVu0Normalize__as_Mtx_LerpNormalizeB_1_0015E8C0(Vec *, Vec *);
-#define sceVu0InterVector sceVu0InterVector__as_Mtx_LerpNormalizeB_1_0015E8C0
-void sceVu0InterVector__as_Mtx_LerpNormalizeB_1_0015E8C0(Vec *, Vec *, Vec *, f32);
 void Mtx_LerpNormalizeB_1_0015E8C0(Mtx *d, Mtx *a, Mtx *b, f32 t) {
     sceVu0InterVector(&d->m[0], &a->m[0], &b->m[0], t);
     sceVu0InterVector(&d->m[1], &a->m[1], &b->m[1], t);
@@ -76,14 +60,8 @@ void Mtx_LerpNormalizeB_1_0015E8C0(Mtx *d, Mtx *a, Mtx *b, f32 t) {
     sceVu0Normalize(&d->m[2], &d->m[2]);
     d->m[3].w = 1.0f;
 }
-#undef sceVu0Normalize
-#undef sceVu0InterVector
 
 /* Mtx_LerpScaledB_1_0015E970 */
-#define sceVu0Normalize sceVu0Normalize__as_Mtx_LerpScaledB_1_0015E970
-void sceVu0Normalize__as_Mtx_LerpScaledB_1_0015E970(Vec *, Vec *);
-#define sceVu0InterVector sceVu0InterVector__as_Mtx_LerpScaledB_1_0015E970
-void sceVu0InterVector__as_Mtx_LerpScaledB_1_0015E970(Vec *, Vec *, Vec *, f32);
 
 void Mtx_LerpScaledB_1_0015E970(Vec *out, Vec *a, Vec *b, f32 t) {
     Vec la, lb, ls;
@@ -106,12 +84,8 @@ void Mtx_LerpScaledB_1_0015E970(Vec *out, Vec *a, Vec *b, f32 t) {
     sceVu0ScaleVector(&out[1], &out[1], ls.y);
     sceVu0ScaleVector(&out[2], &out[2], ls.z);
 }
-#undef sceVu0Normalize
-#undef sceVu0InterVector
 
 /* Mtx_Lerp_2_0015EB20 */
-#define sceVu0InterVector sceVu0InterVector__as_Mtx_Lerp_2_0015EB20
-void sceVu0InterVector__as_Mtx_Lerp_2_0015EB20(f32 *v0, f32 *v1, f32 *v2, f32 t);
 
 void Mtx_Lerp_2_0015EB20(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
 {
@@ -121,11 +95,8 @@ void Mtx_Lerp_2_0015EB20(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
     sceVu0InterVector(m0[3], m1[3], m2[3], t);
     m0[3][3] = 1.0f;
 }
-#undef sceVu0InterVector
 
 /* Mtx_AxisAngle_2_0015EBB0 */
-#define sceVu0Normalize sceVu0Normalize__as_Mtx_AxisAngle_2_0015EBB0
-void sceVu0Normalize__as_Mtx_AxisAngle_2_0015EBB0(Vec *, Vec *);
 
 void Mtx_AxisAngle_2_0015EBB0(f32 *m, Vec *axis, f32 ang) {
     Vec v;
@@ -158,4 +129,3 @@ void Mtx_AxisAngle_2_0015EBB0(f32 *m, Vec *axis, f32 ang) {
     m[3] = 0.0f;
     m[15] = 1.0f;
 }
-#undef sceVu0Normalize

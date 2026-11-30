@@ -24,13 +24,8 @@ f32 sqrtf(f32 x);
 void sceVu0InterVector(Vec *, Vec *, Vec *, f32);
 f32 fabsf(f32);
 void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-void Coll_SweepSegments_1_00150350__as_Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 *, Pair_Coll_SweepCapsules_0_00151900 *, Pair_Coll_SweepCapsules_0_00151900 *, f32, f32, f32);
 
 /* Coll_ClosestPointA_0_00150020 */
-#define sceVu0ScaleVector sceVu0ScaleVector__as_Coll_ClosestPointA_0_00150020
-void sceVu0ScaleVector__as_Coll_ClosestPointA_0_00150020(Vec *, Vec *, f32);
-#define sceVu0SubVector sceVu0SubVector__as_Coll_ClosestPointA_0_00150020
-void sceVu0SubVector__as_Coll_ClosestPointA_0_00150020(Vec *, Vec *, Vec *);
 
 /* Coll_ClosestPointA_0_00150020 */
 void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q) {
@@ -77,18 +72,8 @@ void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b) {
     o[1].w = r;
     o->w = 1.2f * b->w;
 }
-#undef sceVu0ScaleVector
-#undef sceVu0SubVector
 
 /* Seg_Init_1_001502A0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Seg_Init_1_001502A0
-void sceVu0CopyVector__as_Seg_Init_1_001502A0(f32 *v0, f32 *v1);
-#define sceVu0SubVector sceVu0SubVector__as_Seg_Init_1_001502A0
-void sceVu0SubVector__as_Seg_Init_1_001502A0(f32 *v0, f32 *v1, f32 *v2);
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Seg_Init_1_001502A0
-f32 sceVu0InnerProduct__as_Seg_Init_1_001502A0(f32 *v0, f32 *v1);
-#define sceVu0ScaleVector sceVu0ScaleVector__as_Seg_Init_1_001502A0
-void sceVu0ScaleVector__as_Seg_Init_1_001502A0(f32 *v0, f32 *v1, f32 s);
 
 void Seg_Init_1_001502A0(R *r, f32 *from, f32 *to, f32 w)
 {
@@ -100,20 +85,8 @@ void Seg_Init_1_001502A0(R *r, f32 *from, f32 *to, f32 w)
     r->a[3] = w;
     r->b[3] = len;
 }
-#undef sceVu0CopyVector
-#undef sceVu0SubVector
-#undef sceVu0InnerProduct
-#undef sceVu0ScaleVector
 
 /* Coll_SweepSegments_1_00150350 */
-#define sceVu0InnerProduct sceVu0InnerProduct__as_Coll_SweepSegments_1_00150350
-f32 sceVu0InnerProduct__as_Coll_SweepSegments_1_00150350(Vec *, Vec *);
-#define sceVu0ScaleVector sceVu0ScaleVector__as_Coll_SweepSegments_1_00150350
-void sceVu0ScaleVector__as_Coll_SweepSegments_1_00150350(Vec *, Vec *, f32);
-#define sceVu0CopyVector sceVu0CopyVector__as_Coll_SweepSegments_1_00150350
-void sceVu0CopyVector__as_Coll_SweepSegments_1_00150350(Vec *, Vec *);
-#define sceVu0SubVector sceVu0SubVector__as_Coll_SweepSegments_1_00150350
-void sceVu0SubVector__as_Coll_SweepSegments_1_00150350(Vec *, Vec *, Vec *);
 
 /* Coll_SweepSegments_1_00150350 */
 s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegmentPair *b, f32 s, f32 len, f32 f) {
@@ -552,11 +525,7 @@ void Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 *t, Obj_Col
             Pair_Coll_SweepCapsules_0_00151900 p2 = {0};
             p2.a = b1;
             p2.b = b2;
-            Coll_SweepSegments_1_00150350__as_Coll_SweepCapsules_0_00151900(t, &p1, &p2, 0.0f, 1.0f, f);
+            Coll_SweepSegments_1_00150350((void *)t, (void *)&p1, (void *)&p2, 0.0f, 1.0f, f);
         }
     }
 }
-#undef sceVu0InnerProduct
-#undef sceVu0ScaleVector
-#undef sceVu0CopyVector
-#undef sceVu0SubVector

@@ -30,7 +30,7 @@ s32 MapSe_GetState_0_001E1D20(void);
 void MapSe_Init_0_001E1D70(void);
 void MapSe_Request_0_001E1D30(s32, s32);
 s32 Se_AllocIopHeap_0_001DB410(void);
-s32 Se_DmaBegin_1_001DB9B0(s32, s32, u32);
+s32 Se_DmaBegin_1_001DB9B0(u32, s32, s32);
 s32 Se_DmaStep_1_001DB830(void);
 void Se_FlushQueue_0_001D9E30(void);
 s32 Se_GetFlag_0_001D9F00(void);

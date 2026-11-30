@@ -1,7 +1,6 @@
 #include "m2c.h"
 #include "common.h"
 #include "actor.h"
-#include "include_asm.h"
 #include "game/effect.h"
 #include "game/input.h"
 #include "game/math.h"
@@ -95,21 +94,12 @@ typedef struct { u8 pd[564]; El_Actor_ResolveGround_0_0013A720 e[4]; } Tb;
 extern QV gActorData_001F1C80;
 extern Mtx gMatrixFromData_001F2170;
 extern f32 D_00222A48[];
-extern s32 gMapSbss_00201E80;
+extern Obj **gMapSbss_00201E80[2];
 extern F7 D_00222A51[];
 extern s16 gScriptData_001F1C50[];
-#ifndef NONMATCHING
 extern s16 gActorData_001F1C30[];
 extern s16 gActorData_001F1C60[];
 extern s16 gActorData_001F1C10[];
-#else
-/* data twins (src/game/data/game_main_data.c): gActorData_001F1C30 */
-static s16 gActorData_001F1C30[0x10] __attribute__((aligned(4))) = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0, 0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
-/* data twins (src/game/data/game_main_data.c): gActorData_001F1C60 */
-static s16 gActorData_001F1C60[0x8] __attribute__((aligned(4))) = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
-/* data twins (src/game/data/game_main_data.c): gActorData_001F1C10 */
-static s16 gActorData_001F1C10[0x10] __attribute__((aligned(4))) = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db, -1, -1, -1, -1, 0x1dd, -1 };
-#endif
 void Actor_BuildLookMatrix_0_00136DB0(s8 *a0, Vec *mat);
 void Actor_UpdateBones_0_001370A0(A *a);
 void Actor_SpawnEffect_0_001374E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
@@ -121,7 +111,7 @@ void Combat_ProcessHit_0_00138FB0(s8 *a0, A2 *a1, s8 *a2, s32 a3);
 void Combat_CheckAttackHits_0_001391B0(s8 *arg0, s32 arg1, A2 *arg2);
 void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack_0_00139330 *arg3, f32 *arg4, s32 arg5);
 void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 *tbl, s32 t1);
-void Combat_DispatchAttack_0_00139D30(s32 a0, s32 a1, s32 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1);
+void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1);
 void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0);
 void Actor_ProcessHitEvents_0_00139F30(Actor *a);
 void Actor_ResolveActorCollisionB_1_0013A190(s8 *arg0);
@@ -131,8 +121,8 @@ void Actor_ResolveGround_0_0013A720(Actor *a);
 f32 sceVu0InnerProduct(void *, void *);
 void sceVu0Normalize(Vec *, Vec *);
 void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
+void sceVu0AddVector(void *, void *, void *);
+void sceVu0SubVector(void *, void *, void *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(void *, void *);
 Vec* Player_GetBody_1_00145770(void);
@@ -154,8 +144,8 @@ void Enemy_RaycastMapA_0_0013D250(s32, Big *, Vec *, u8, u8);
 s32 Enemy_IsAiDisabled_0_0013D6B0(void);
 s32 Enemy_IsDead_1_0013EEE0(Ent_Combat_TraceWeaponHit_0_00138CA0 *);
 s32 Enemy_Get5B6b3_1_0013EAD0(Ent_Combat_TraceWeaponHit_0_00138CA0 *);
-s32 Ent_GetTypeByte_1_0013E220(Ent_Combat_TraceWeaponHit_0_00138CA0 *);
-u8 EnemyScr_Event2001_1_00142820(Ent_Combat_TraceWeaponHit_0_00138CA0 *, s32);
+u8 Ent_GetTypeByte_1_0013E220(void *);
+u8 EnemyScr_Event2001_1_00142820(Ent_Combat_TraceWeaponHit_0_00138CA0 *, u8);
 void Coll_ClosestPointA_0_00150020(Seg_Combat_TraceWeaponHit_0_00138CA0 *, s8 *, s8 *);
 void Enemy_CopyPosition_2_00140470(Ent_Combat_TraceWeaponHit_0_00138CA0 *, Vec *);
 s32 Coll_CylinderVsSegment_0_0014EC00(Seg_Combat_TraceWeaponHit_0_00138CA0 *, Vec *, f32, f32);
@@ -174,7 +164,7 @@ void Player_OnHitEnemy_0_001C73C0(s8 *, s32, s32, u8);
 void Player_TraceAttack_0_001C7850(s32, A2 *);
 s8* ActorList_Next_2_001A5460(s32 *);
 u8 Player_IsHitTarget_0_001C7320(s8 *);
-Actor* ActorList_GetCount_1_001A5430(void);
+void *ActorList_GetCount_1_001A5430(void);
 s32 Player_GetWeaponSegment_0_001C7A70(Vec *);
 void Actor_ClosestOnSegment_0_001A58A0(f32, f32 *, f32 *, Vec *, Vec *);
 void Actor_TransformRay_0_001A5790(Vec *, Vec *, s8 *, Vec *, Vec *);
@@ -190,8 +180,8 @@ void Mtx_Compose_2_00173FD0(Vec *, Vec *, Vec *, Vec *);
 Vec* Player_GetPosition_1_00145730(void);
 void memcpy(void *, void *, s32);
 s8* Attack_SpawnSfx_0_001D1F20(s32, s8 *, s32, f32, u8, E *, s32, s32);
-void Sfx_SetOwner_1_00167600(s8 *, s8 *);
-void Attack_PlaySe_0_001D1E80(s32, s32, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
+void Sfx_SetOwner_1_00167600(void *, void *);
+void Attack_PlaySe_0_001D1E80(s32, u8, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
 void Enemy_Set5B6b3_1_0013EAB0(s32, s32);
 void Enemy_Set5B6b2_1_0013EAE0(s32, s32);
 void sceVu0ApplyMatrix(V *, void *, V *);
@@ -234,7 +224,7 @@ void Actor_BuildLookMatrix_0_00136DB0(s8 *a0, Vec *mat) {
     f32 d;
     f32 r;
     up = gActorData_001F1C80;
-    sceVu0SubVector(&m[2], &mat[3], Player_GetBody_1_00145770());
+    sceVu0SubVector(&m[2], &mat[3], (Player_GetBody_1_00145770()));
     sceVu0Normalize(&m[2], &m[2]);
     sceVu0Normalize(&e, &mat[2]);
     d = sceVu0InnerProduct(&e, &m[2]);
@@ -408,13 +398,13 @@ void Actor_OffsetColliders_1_00137730(Actor *a, Vec *m) {
     }
     h = *(H **)(a->unk518 + 0x1A8);
     e = (s8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->n * 0x140 + 0x200) + 0xC0;
-    sceVu0AddVector((Vec *)(e + 0x1F0), (Vec *)(e + 0x1F0), m);
+    sceVu0AddVector(((Vec *)(e + 0x1F0)), ((Vec *)(e + 0x1F0)), m);
     i = 1;
     if (i < h->n + 1) {
         e += 0x140;
         do {
         if (!((Flags8 *)(e + 0x138))->f.b6) {
-            sceVu0AddVector((Vec *)(e + 0x30), (Vec *)(e + 0x30), m);
+            sceVu0AddVector(((Vec *)(e + 0x30)), ((Vec *)(e + 0x30)), m);
         }
             e += 0x140;
             i++;
@@ -886,8 +876,6 @@ s32 Combat_TraceWeaponHit_0_00138CA0(Ent_Combat_TraceWeaponHit_0_00138CA0 *a0, s
 }
 
 /* Combat_ProcessHit_0_00138FB0 */
-#define Ent_GetTypeByte_1_0013E220 Ent_GetTypeByte_1_0013E220__as_Combat_ProcessHit_0_00138FB0
-u8 Ent_GetTypeByte_1_0013E220__as_Combat_ProcessHit_0_00138FB0(s8 *);
 
 void Combat_ProcessHit_0_00138FB0(s8 *a0, A2 *a1, s8 *a2, s32 a3) {
     u8 r;
@@ -930,13 +918,8 @@ void Combat_ProcessHit_0_00138FB0(s8 *a0, A2 *a1, s8 *a2, s32 a3) {
         }
     }
 }
-#undef Ent_GetTypeByte_1_0013E220
 
 /* Combat_CheckAttackHits_0_001391B0 */
-#define Combat_TraceWeaponHit_0_00138CA0 Combat_TraceWeaponHit_0_00138CA0__as_Combat_CheckAttackHits_0_001391B0
-s32 Combat_TraceWeaponHit_0_00138CA0__as_Combat_CheckAttackHits_0_001391B0(s8 *, s32, s8 *, R *);
-#define Combat_ProcessHit_0_00138FB0 Combat_ProcessHit_0_00138FB0__as_Combat_CheckAttackHits_0_001391B0
-void Combat_ProcessHit_0_00138FB0__as_Combat_CheckAttackHits_0_001391B0(s8 *, A2 *, s8 *, u8);
 
 void Combat_CheckAttackHits_0_001391B0(s8 *arg0, s32 arg1, A2 *arg2) {
     s32 it;
@@ -960,10 +943,10 @@ void Combat_CheckAttackHits_0_001391B0(s8 *arg0, s32 arg1, A2 *arg2) {
             res = -1;
             if (Ent_IsNull0_1_0013EE30(arg0) != 0 && arg2->f31.b1 == 0) {
                 if (Player_IsHitTarget_0_001C7320(cur) <= 0) {
-                    res = Combat_TraceWeaponHit_0_00138CA0(arg0, arg1, cur, &r);
+                    res = Combat_TraceWeaponHit_0_00138CA0(arg0, (void *)arg1, cur, &r);
                 }
             } else {
-                res = Combat_TraceWeaponHit_0_00138CA0(arg0, arg1, cur, &r);
+                res = Combat_TraceWeaponHit_0_00138CA0(arg0, (void *)arg1, cur, &r);
             }
             if (res != -1) {
                 if (!(best <= r.dist)) {
@@ -974,17 +957,11 @@ void Combat_CheckAttackHits_0_001391B0(s8 *arg0, s32 arg1, A2 *arg2) {
             }
             cur = ActorList_Next_2_001A5460(&it);
         }
-        Combat_ProcessHit_0_00138FB0(arg0, arg2, bestObj, bestRes);
+        Combat_ProcessHit_0_00138FB0(arg0, arg2, bestObj, (u8)bestRes);
     }
 }
-#undef Combat_TraceWeaponHit_0_00138CA0
-#undef Combat_ProcessHit_0_00138FB0
 
 /* Combat_UpdateAttack_0_00139330 */
-#define gMatrixFromData_001F2170 gMatrixFromData_001F2170__as_Combat_UpdateAttack_0_00139330
-extern f32 gMatrixFromData_001F2170__as_Combat_UpdateAttack_0_00139330[];
-#define Combat_CheckAttackHits_0_001391B0 Combat_CheckAttackHits_0_001391B0__as_Combat_UpdateAttack_0_00139330
-void Combat_CheckAttackHits_0_001391B0__as_Combat_UpdateAttack_0_00139330(Actor *, Ent_Combat_UpdateAttack_0_00139330 *, void *);
 static inline Ent_Combat_UpdateAttack_0_00139330 *getEnt(Actor *a, u8 i) { return Enemy_GetPart_1_0013DC70(a, a->unk82[i + 0x18]); }
 
 void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack_0_00139330 *arg3, f32 *arg4, s32 arg5) {
@@ -1018,20 +995,18 @@ void Combat_UpdateAttack_0_00139330(Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_Up
     } else if (Enemy_Get5B0b6_1_0013EB90(a) == 1) {
         if (Ent_IsNull0_1_0013EE30(a) != 0) {
             Player_InitAttack_0_001C79B0(tmp);
-            Combat_CheckAttackHits_0_001391B0(a, e, tmp);
+            Combat_CheckAttackHits_0_001391B0(a, (s32)e, tmp);
         } else {
-            Combat_CheckAttackHits_0_001391B0(a, e, a->unk4B0 + arg3->hA * 0x40 + 0x10);
+            Combat_CheckAttackHits_0_001391B0(a, (s32)e, (a->unk4B0 + arg3->hA * 0x40 + 0x10));
         }
     }
     if (D_00222A51[0].b7) {
         sceVu0CopyVector(&buf.a, v);
         sceVu0CopyVector(&buf.b, v + 1);
-        sceVu0CopyMatrix(&buf.m[0][0], gMatrixFromData_001F2170);
+        sceVu0CopyMatrix(&buf.m[0][0], (f32 *)&gMatrixFromData_001F2170);
         Draw_ShadowDisc_0_00156920(&buf);
     }
 }
-#undef Combat_CheckAttackHits_0_001391B0
-#undef gMatrixFromData_001F2170
 
 /* Combat_UpdateProjectile_0_001395A0 */
 Vec D_001F1C70 = { 1.0f, 1.0f, 1.0f };
@@ -1068,7 +1043,7 @@ void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 
         p.z = ((f32 *)base)[4];
         Mtx_Compose_2_00173FD0((Vec *)m, &p, &r, &s);
         base = (s32 *)&v;
-        sceVu0AddVector((Vec *)base, (Vec *)base, Enemy_GetPositionPtr_2_00140460(a));
+        sceVu0AddVector(base, base, (Enemy_GetPositionPtr_2_00140460(a)));
         switch (t1) {
         case 1:
             Camera_SetParams_0_001C8F30(10.0f, 30.0f, 0.9f, 10.0f);
@@ -1091,7 +1066,7 @@ void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 
             Vibe_StartA_0_0015FD90(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
             break;
         case 100:
-            sceVu0SubVector(&w, Player_GetPosition_1_00145730(), (Vec *)base);
+            sceVu0SubVector(&w, (Player_GetPosition_1_00145730()), base);
             d = sqrtf(sceVu0InnerProduct(&w, &w));
             if (d < 800.0f) {
                 Camera_SetParams_0_001C8F30(10.0f, 30.0f, 1.0f, 10.0f);
@@ -1150,14 +1125,8 @@ void Combat_UpdateProjectile_0_001395A0(f32 f, s32 a0, s32 a1, u8 a2, E *e, s32 
 }
 
 /* Combat_DispatchAttack_0_00139D30 */
-#define Combat_UpdateProjectile_0_001395A0 Combat_UpdateProjectile_0_001395A0__as_Combat_DispatchAttack_0_00139D30
-void Combat_UpdateProjectile_0_001395A0__as_Combat_DispatchAttack_0_00139D30(s32, s32, s32, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
-#define Combat_UpdateAttack_0_00139330 Combat_UpdateAttack_0_00139330__as_Combat_DispatchAttack_0_00139D30
-void Combat_UpdateAttack_0_00139330__as_Combat_DispatchAttack_0_00139D30(s32, s32, s32, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
-#define ActorList_GetCount_1_001A5430 ActorList_GetCount_1_001A5430__as_Combat_DispatchAttack_0_00139D30
-s32 ActorList_GetCount_1_001A5430__as_Combat_DispatchAttack_0_00139D30(s32, s32, s32, Key_Combat_DispatchAttack_0_00139D30 *, s32 *, s32);
 
-void Combat_DispatchAttack_0_00139D30(s32 a0, s32 a1, s32 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1) {
+void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack_0_00139D30 *a3, s32 *t0, s32 t1) {
     s32 a;
 
     switch (a3->h8) {
@@ -1167,13 +1136,13 @@ void Combat_DispatchAttack_0_00139D30(s32 a0, s32 a1, s32 a2, Key_Combat_Dispatc
         }
         break;
     case 1:
-        Combat_UpdateProjectile_0_001395A0(a0, a1, a2, a3, t0, t1);
+        Combat_UpdateProjectile_0_001395A0(f, a0, a1, a2, a3, t0, t1);
         break;
     case 2:
-        Combat_UpdateAttack_0_00139330(a0, a1, a2, a3, t0, t1);
+        Combat_UpdateAttack_0_00139330((void *)a0, a1, a2, a3, t0, t1);
         break;
     case 3:
-        a = ActorList_GetCount_1_001A5430(a0, a1, a2, a3, t0, t1);
+        a = (s32)ActorList_GetCount_1_001A5430();
         t0 += a3->hE;
         if (*t0 == 0) {
             Enemy_Set5B6b3_1_0013EAB0(a, 1);
@@ -1184,15 +1153,8 @@ void Combat_DispatchAttack_0_00139D30(s32 a0, s32 a1, s32 a2, Key_Combat_Dispatc
         break;
     }
 }
-#undef Combat_UpdateProjectile_0_001395A0
-#undef Combat_UpdateAttack_0_00139330
-#undef ActorList_GetCount_1_001A5430
 
 /* Actor_UpdateAttachedColliders_0_00139E20 */
-#define sceVu0AddVector sceVu0AddVector__as_Actor_UpdateAttachedColliders_0_00139E20
-void sceVu0AddVector__as_Actor_UpdateAttachedColliders_0_00139E20(u8 *, s32, V *);
-#define sceVu0SubVector sceVu0SubVector__as_Actor_UpdateAttachedColliders_0_00139E20
-void sceVu0SubVector__as_Actor_UpdateAttachedColliders_0_00139E20(V *, u8 *, s32);
 
 void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
     u8 spA0[16];
@@ -1204,10 +1166,10 @@ void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
     v0 = M2C_FIELD(arg0, s8 **, 0x518);
     s0 = (T *)(v0 + 0x180);
     if (M2C_FIELD(v0, s32 *, 0x274) != 0 && Enemy_GetAttachMatrix_0_001A5AA0(arg0, s0, sp70) != 0 && Enemy_Get5B2b5_1_0013E780(arg0) != 0) {
-        sceVu0SubVector(&sp60, s0->v40, s0->v10 + 0x100);
+        sceVu0SubVector(&sp60, s0->v40, (void *)(s0->v10 + 0x100));
         sp60.w = 1.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);
-        sceVu0AddVector(s0->v40, s0->v10 + 0x100, &sp50);
+        sceVu0AddVector(s0->v40, (void *)(s0->v10 + 0x100), &sp50);
         Enemy_GetForwardVector_2_001403D0(arg0, &sp60);
         sp60.w = 0.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);
@@ -1221,12 +1183,8 @@ void Actor_UpdateAttachedColliders_0_00139E20(s8 *arg0) {
         s0->v54 = 0;
     }
 }
-#undef sceVu0AddVector
-#undef sceVu0SubVector
 
 /* Actor_ProcessHitEvents_0_00139F30 */
-#define gMapSbss_00201E80 gMapSbss_00201E80__as_Actor_ProcessHitEvents_0_00139F30
-extern Obj **gMapSbss_00201E80__as_Actor_ProcessHitEvents_0_00139F30[2];
 #define DE gMapSbss_00201E80
 
 void Actor_ProcessHitEvents_0_00139F30(Actor *a) {
@@ -1307,7 +1265,6 @@ void Actor_ProcessHitEvents_0_00139F30(Actor *a) {
         }
     }
 }
-#undef gMapSbss_00201E80
 #undef DE
 
 /* Actor_ResolveActorCollisionB_1_0013A190 */
@@ -1334,7 +1291,7 @@ void Actor_ResolveActorCollisionB_1_0013A190(s8 *arg0) {
                     if (*y > 0.0f) {
                         *y = 0.0f;
                     }
-                    sceVu0AddVector(o + 0x40, o + 0x40, vec);
+                    sceVu0AddVector((o + 0x40), (o + 0x40), vec);
                     Actor_OffsetColliders_1_00137730(arg0, vec);
                 }
             }
@@ -1364,14 +1321,14 @@ void Actor_ResolveActorCollision_0_0013A2C0(s8 *arg0) {
                             if (vec[0].y > 0.0f) {
                                 vec[0].y = 0.0f;
                             }
-                            sceVu0AddVector(o + 0x40, o + 0x40, vec);
+                            sceVu0AddVector((o + 0x40), (o + 0x40), vec);
                             Actor_OffsetColliders_1_00137730(arg0, vec);
                         }
                     } else if (Actor_PushApart_0_00138460(arg0, other, vec)) {
                         if (vec[0].y > 0.0f) {
                             vec[0].y = 0.0f;
                         }
-                        sceVu0AddVector(o + 0x40, o + 0x40, vec);
+                        sceVu0AddVector((o + 0x40), (o + 0x40), vec);
                         Actor_OffsetColliders_1_00137730(arg0, vec);
                     }
                 }
@@ -1415,7 +1372,7 @@ void Actor_ResolveWallCollision_0_0013A450(Actor *a) {
                 *w = 0.0f;
                 if (ok) {
                     *w = 0.0f;
-                    sceVu0AddVector((Vec *)(base + 0x40), (Vec *)(base + 0x40), &A);
+                    sceVu0AddVector(((Vec *)(base + 0x40)), ((Vec *)(base + 0x40)), &A);
                     Actor_OffsetColliders_1_00137730(a, &A);
                     Enemy_Set5B4b1_1_0013E670(a, 1);
                     sceVu0CopyVector(&a->pad60C[0x94], &A);
@@ -1443,7 +1400,7 @@ void Actor_ResolveWallCollision_0_0013A450(Actor *a) {
         if (found) {
             E.y = 0.0f;
             E.w = 0.0f;
-            sceVu0AddVector((Vec *)(base + 0x40), (Vec *)(base + 0x40), &E);
+            sceVu0AddVector(((Vec *)(base + 0x40)), ((Vec *)(base + 0x40)), &E);
             Actor_OffsetColliders_1_00137730(a, &E);
             Enemy_Set5B4b1_1_0013E670(a, 1);
         }
@@ -1452,8 +1409,6 @@ void Actor_ResolveWallCollision_0_0013A450(Actor *a) {
 }
 
 /* Actor_ResolveGround_0_0013A720 */
-#define Sfx_SetOwner_1_00167600 Sfx_SetOwner_1_00167600__as_Actor_ResolveGround_0_0013A720
-void Sfx_SetOwner_1_00167600__as_Actor_ResolveGround_0_0013A720(s32, Actor *);
 
 void Actor_ResolveGround_0_0013A720(Actor *a) {
     P *p;
@@ -1527,7 +1482,7 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
                             sceVu0CopyMatrix(&m, &gMatrixFromData_001F2170);
                             sceVu0CopyVector(&m.m[3], &p->x40);
                             Sfx_SetTransform_1_001677C0(h, &m);
-                            Sfx_SetOwner_1_00167600(h, a);
+                            Sfx_SetOwner_1_00167600((void *)h, a);
                         }
                     }
                 }
@@ -1540,15 +1495,21 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
         Enemy_Set5B2b5_1_0013E760(a, 0);
     }
 }
-#undef Sfx_SetOwner_1_00167600
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 extern u8 gActorBss_002704D0[];
 /* data group (src/game/data/fx_proc_data.c): D_001F1C80__grp: gActorData_001F1C80@0x0 */
 s32 D_001F1C80__grp[0x14] __attribute__((aligned(16))) = { 0, 0x3f800000, 0, 0, (s32)gActorBss_002704D0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/sound_emitter_bss_002704D0.c): gActorBss_002704D0 */
-u8 gActorBss_002704D0[0x80];
 /* data group (src/game/data/game_main_data.c): D_001F1BAC__grp: gActorData_001F1BAC@0x0 */
 int D_001F1BAC__grp[0x1] __attribute__((aligned(4))) = { 0 };
+/* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C30 */
+s16 gActorData_001F1C30[0x10] __attribute__((aligned(4))) = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0, 0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
+/* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C60 */
+s16 gActorData_001F1C60[0x8] __attribute__((aligned(4))) = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+/* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C10 */
+s16 gActorData_001F1C10[0x10] __attribute__((aligned(4))) = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db, -1, -1, -1, -1, 0x1dd, -1 };
 #endif
+
+/* .bss */
+u8 gActorBss_002704D0[0x80] __attribute__((section(".bss"))) __attribute__((aligned(16)));

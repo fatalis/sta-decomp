@@ -50,15 +50,8 @@ extern s32 D_002022C4;
 extern Mtx gMatrixFromData_001F2170;
 #pragma explicit_zero_data on
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-#ifndef NONMATCHING
 extern s32 gMapAreaLoadSbss_002022B4;
 extern f32 gMapAreaLoadData_001F3850[4];
-#else
-/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
-static s32 gMapAreaLoadSbss_002022B4;
-/* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */
-static f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
-#endif
 extern f32 gPlayerData_001F3860[4];
 extern f32 gPlayerData_001F3870[];
 void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1);
@@ -69,7 +62,7 @@ s32** Map_AllocAreaBuf_1_001B70E0(s32 n);
 void Map_SetupPointLights_0_001B7190(O *o, s32 a);
 s32 Map_FindChunk_0_001B6190(S *, s32, s32);
 void Sfx_LoadStam_1_00169D70(s32 *, void *, s32);
-s32* Pool_Alloc_3_001288C0(s32, s32);
+void *Pool_Alloc_3_001288C0(s32, s32);
 void memset(void *, s32, s32);
 void Map_ResetArea_1_001B4F20(S *);
 M24** Mdl_CreateInstance_0_00174230(s32, M **, s32, s32);
@@ -205,20 +198,11 @@ void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1) {
 }
 
 /* Map_OnAreaLoadedWrap_1_001B6FB0 */
-#define Map_OnAreaLoaded_0_001B6800 Map_OnAreaLoaded_0_001B6800__as_Map_OnAreaLoadedWrap_1_001B6FB0
-int Map_OnAreaLoaded_0_001B6800__as_Map_OnAreaLoadedWrap_1_001B6FB0();
 void Map_OnAreaLoadedWrap_1_001B6FB0(s32 *arg0) {
     Map_OnAreaLoaded_0_001B6800((void *) *arg0, (s32) arg0);
 }
-#undef Map_OnAreaLoaded_0_001B6800
 
 /* Map_LoadTextures_0_001B6FC0 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Map_LoadTextures_0_001B6FC0
-void sceVu0CopyVector__as_Map_LoadTextures_0_001B6FC0(u8 *, s32 *);
-#define gMapAreaLoadSbss_002022D0 gMapAreaLoadSbss_002022D0__as_Map_LoadTextures_0_001B6FC0
-extern s32 *gMapAreaLoadSbss_002022D0__as_Map_LoadTextures_0_001B6FC0;
-#define gZeroVec_003139A0 gZeroVec_003139A0__as_Map_LoadTextures_0_001B6FC0
-extern s32 gZeroVec_003139A0__as_Map_LoadTextures_0_001B6FC0[];
 
 void Map_LoadTextures_0_001B6FC0(u8 **arg0) {
     u8 *temp_3;
@@ -229,7 +213,7 @@ void Map_LoadTextures_0_001B6FC0(u8 **arg0) {
     temp_17 = (u8 *) (*arg0);
     temp_2 = (u8 **) (Tex_LoadArchive_0_0016F950(gMapAreaLoadSbss_002022D0, M2C_FIELD(temp_17, u8 ***, 0x24)));
     M2C_FIELD(temp_17, u8 ***, 4) = temp_2;
-    sceVu0CopyVector(temp_17 + 0x10, gZeroVec_003139A0);
+    sceVu0CopyVector(temp_17 + 0x10, (s32 *)&gZeroVec_003139A0);
     temp_3 = (u8 *) (*temp_2);
     if (((BF_3C_4_1 *)temp_3)->f != 0) {
         temp_4 = (s32 **) (M2C_FIELD(temp_3, s32 ***, 0x10));
@@ -239,13 +223,8 @@ void Map_LoadTextures_0_001B6FC0(u8 **arg0) {
     }
     Mdl_RegisterTexAnims_0_00170F40(temp_2);
 }
-#undef sceVu0CopyVector
-#undef gMapAreaLoadSbss_002022D0
-#undef gZeroVec_003139A0
 
 /* Map_GetFile_2_001B7050 */
-#define Pool_Alloc_3_001288C0 Pool_Alloc_3_001288C0__as_Map_GetFile_2_001B7050
-s32** Pool_Alloc_3_001288C0__as_Map_GetFile_2_001B7050(s32, s32);
 
 /* Map_GetFile_2_001B7050 */
 void Map_GetFile_2_001B7050(s32 n, char *name, s32 *size)
@@ -287,13 +266,8 @@ s32 **Map_AllocAreaBuf_1_001B70E0(s32 n) {
     p[0] = n;
     return r;
 }
-#undef Pool_Alloc_3_001288C0
 
 /* Map_SetupPointLights_0_001B7190 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Map_SetupPointLights_0_001B7190
-void sceVu0CopyVector__as_Map_SetupPointLights_0_001B7190(Vec *, Vec *);
-#define sceVu0AddVector sceVu0AddVector__as_Map_SetupPointLights_0_001B7190
-void sceVu0AddVector__as_Map_SetupPointLights_0_001B7190(Vec *, Vec *, Vec *);
 
 void Map_SetupPointLights_0_001B7190(O *o, s32 a) {
     Vec base;
@@ -317,12 +291,8 @@ void Map_SetupPointLights_0_001B7190(O *o, s32 a) {
         } while (i < o->n);
     }
 }
-#undef sceVu0CopyVector
-#undef sceVu0AddVector
 
 /* Map_SetupAmbient_0_001B7290 */
-#define sceVu0CopyVector sceVu0CopyVector__as_Map_SetupAmbient_0_001B7290
-void sceVu0CopyVector__as_Map_SetupAmbient_0_001B7290(f32 *v0, f32 *v1);
 
 void Map_SetupAmbient_0_001B7290(void)
 {
@@ -331,7 +301,6 @@ void Map_SetupAmbient_0_001B7290(void)
     sceVu0ScaleVector(gMapAreaLoadData_001F3850, t->a, 255.0f);
     gPlayerData_001F3870[0] = t->f;
 }
-#undef sceVu0CopyVector
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -339,4 +308,8 @@ void Map_SetupAmbient_0_001B7290(void)
 s32 gMapAreaLoadSbss_002022D0;
 /* data group (src/game/data/map_area_load_rodata.c): D_001FDA5C__grp: gMapAreaLoadRodata_001FDA5C@0x0 */
 int D_001FDA5C__grp[0x1] __attribute__((aligned(4))) = { 0 };
+/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
+s32 gMapAreaLoadSbss_002022B4;
+/* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */
+f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
 #endif

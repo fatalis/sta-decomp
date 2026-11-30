@@ -2,7 +2,7 @@
 
 void *memset(void *, s32, u32);
 /* Call the out-of-line abs implementation used by the retail code. */
-s32 abs__as_Input_Update_2_0015F540(s32);
+s32 func_00120570(s32);
 s32 Pad_GetButtons_1_001D7AF0(s32, s32);
 s32 Pad_GetConnected_1_001D7E90(s32, s32);
 s32 Pad_RequestAnalog_3_001D7DE8(s32, s32, s32);
@@ -28,7 +28,7 @@ static inline f32 normalizeAxis(u8 raw) {
     s16 sample = (s16)raw - 127;
     s16 adjustment;
 
-    if (abs__as_Input_Update_2_0015F540(sample) < 30) {
+    if (func_00120570(sample) < 30) {
         return 0.0f;
     }
     if (sample > 128) {
@@ -132,7 +132,5 @@ void Input_Update_2_0015F540(s32 port) {
     }
 }
 
-#ifdef NONMATCHING
-/* data group (src/game/data/vibration_bss.c): gMenuBss_00317230__grp: gMenuBss_00317230@0x0, gMapCommandBss_00317238@0x8, gPlayerBss_0031723C@0xc, gPlayerBss_00317240@0x10, gPlayerBss_00317244@0x14, gPlayerBss_00317248@0x18, gPlayerBss_0031724C@0x1c, gPlayerBss_00317250@0x20, gPlayerBss_00317254@0x24, gPlayerBss_0031726C@0x3c, gPlayerBss_00317270@0x40, gPlayerBss_00317274@0x44 */
-InputPort gMenuBss_00317230__grp[2] __attribute__((aligned(16)));
-#endif
+/* .bss */
+InputPort gMenuBss_00317230[2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

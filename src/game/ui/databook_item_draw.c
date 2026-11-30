@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "include_asm.h"
 #include "actor.h"
 #include "game/data.h"
 #include "game/ui.h"
@@ -12,32 +11,14 @@ typedef union { u128 q[2]; u32 w[8]; } Q2;
 typedef UiArg Arg;
 typedef struct { s32 state; s32 btn; s8 x8; s8 pad[5]; u8 xE; } P;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-#ifdef NONMATCHING
-extern u8 gEquipDrawBss_00495B60[];
-#endif
 extern Q2 gDatabookItemResetData_001F2F40;
 extern Flags8 D_004A1444[];
-#ifndef NONMATCHING
-extern f32 gDatabookItemDrawSbss_0020219C;
-extern f32 gDatabookItemDrawSbss_002021A0;
 extern s32 gDatabookItemDrawBss_004A1434[];
 extern s32 gDatabookItemDrawBss_004A1438[];
 extern f32 gDatabookItemDrawBss_004A143C[];
+extern f32 gDatabookItemDrawSbss_0020219C;
+extern f32 gDatabookItemDrawSbss_002021A0;
 extern s32 gDatabookItemDrawSbss_00202194;
-#else
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_0020219C */
-static f32 gDatabookItemDrawSbss_0020219C;
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_002021A0 */
-static f32 gDatabookItemDrawSbss_002021A0;
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gDatabookItemDrawBss_004A1434 */
-static s32 gDatabookItemDrawBss_004A1434[0x1];
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gDatabookItemDrawBss_004A1438 */
-static s32 gDatabookItemDrawBss_004A1438[0x1];
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gDatabookItemDrawBss_004A143C */
-static f32 gDatabookItemDrawBss_004A143C[0x1];
-/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202194 */
-static s32 gDatabookItemDrawSbss_00202194;
-#endif
 void DbItem_Open_0_001979C0(s32 arg0);
 void DbItem_Update_0_00197B80(P *p);
 void memset(void *, s32, s32);
@@ -47,7 +28,7 @@ void Equip_CalcStatBars_0_0019A370(f32 *, f32 *, f32 *, f32 *, s32);
 s32 Save_TestItemBit_1_001A9B40(s16);
 void Menu_DrawItemFrame_0_001DF470(f32, s32);
 O* MenuLayout_Get_1_00189050(s32);
-s8* MenuLayout_GetSub_1_00189020(s32);
+void *MenuLayout_GetSub_1_00189020(s32);
 f32 Vec2_Angle_1_00187460(V2 *, V2 *);
 f32 sinf(f32);
 f32 cosf(f32);
@@ -158,26 +139,13 @@ typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58
 typedef struct { u8 pad[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[0x53]; } E_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbItemProc_DrawInfo_0_001973F0;
 extern S_DbItemProc_DrawInfo_0_001973F0 gDbItemProcDrawInfoData_001F2F60[] __attribute__((aligned(16)));
-#ifndef NONMATCHING
 extern s8 gDbItemProcDrawInfoRodata_001FD368[];
 extern s8 gDbItemProcDrawInfoRodata_001FD370[];
 extern s8 gDbItemProcDrawInfoRodata_001FD378[];
 extern s8 gStr31f_001FD380[];
-#else
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDbItemProcDrawInfoRodata_001FD368 */
-static s8 gDbItemProcDrawInfoRodata_001FD368[0x8] = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDbItemProcDrawInfoRodata_001FD370 */
-static s8 gDbItemProcDrawInfoRodata_001FD370[0x8] = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDbItemProcDrawInfoRodata_001FD378 */
-static s8 gDbItemProcDrawInfoRodata_001FD378[0x8] = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/databook_item_reset_rodata.c): gStr31f_001FD380 */
-static s8 gStr31f_001FD380[0x6] = "%3.1f\000";
-#endif
 extern s32 gDatabookItemResetSbss_00202190;
-extern Win_DbItemProc_DrawInfo_0_001973F0 gDbItemProcDrawInfoBss_004A13F0;
+extern u8 gDbItemProcDrawInfoBss_004A13F0[];
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S_DbItemProc_DrawInfo_0_001973F0 *, s32);
-#define MenuLayout_GetSub_1_00189020 MenuLayout_GetSub_1_00189020__as_DbItemProc_DrawInfo_0_001973F0
-Sub_DbItemProc_DrawInfo_0_001973F0 *MenuLayout_GetSub_1_00189020__as_DbItemProc_DrawInfo_0_001973F0(s32);
 void sprintf(s8 *, s8 *, ...);
 void strcpy(s8 *, s8 *);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
@@ -206,7 +174,7 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
         return;
     }
     if (id == 500) {
-        q = &MenuLayout_GetSub_1_00189020(0)->x54[19];
+        q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x54[19];
         col.w = 0x30808080;
         t.x = *(f32 *)(o + 0x38);
         t.y = *(f32 *)(o + 0x3C);
@@ -219,14 +187,14 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     }
     switch (id) {
     case 0x12C:
-        q = &MenuLayout_GetSub_1_00189020(0)->x54[sel + 15];
+        q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x54[sel + 15];
         col.w = 0x30808080;
         t.x = *(f32 *)(o + 0x38);
         t.y = *(f32 *)(o + 0x3C);
         Ui_DrawSprite_2_00181680(q->x4, q->x10, q->x20, &col, &t, id);
         break;
     case 0x12D:
-        q = &MenuLayout_GetSub_1_00189020(0)->x5C[sel + 15];
+        q = &((Sub_DbItemProc_DrawInfo_0_001973F0 *)MenuLayout_GetSub_1_00189020(0))->x5C[sel + 15];
         col.w = 0x30808080;
         t.m[0] = 1.1f;
         t.m[3] = 1.0f;
@@ -239,12 +207,12 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     case 0:
         switch (id) {
         case 0x2711:
-            gDbItemProcDrawInfoBss_004A13F0.x2C = *(f32 *)(o + 0x38);
-            gDbItemProcDrawInfoBss_004A13F0.x30 = *(f32 *)(o + 0x3C);
-            gDbItemProcDrawInfoBss_004A13F0.x14 = 1.25f;
-            gDbItemProcDrawInfoBss_004A13F0.x18 = 1.25f;
-            gDbItemProcDrawInfoBss_004A13F0.x3C = 0x80FFFFFF;
-            Ui_DrawWindow_0_00183650(&gDbItemProcDrawInfoBss_004A13F0);
+            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x2C = *(f32 *)(o + 0x38);
+            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x30 = *(f32 *)(o + 0x3C);
+            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x14 = 1.25f;
+            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x18 = 1.25f;
+            ((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0)->x3C = 0x80FFFFFF;
+            Ui_DrawWindow_0_00183650((Win_DbItemProc_DrawInfo_0_001973F0 *)gDbItemProcDrawInfoBss_004A13F0);
             break;
         }
         break;
@@ -295,14 +263,11 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
         break;
     }
 }
-#undef MenuLayout_GetSub_1_00189020
 
 /* DbItem_Open_0_001979C0 */
-#define DbItem_Update_0_00197B80 DbItem_Update_0_00197B80__as_DbItem_Open_0_001979C0
-void DbItem_Update_0_00197B80__as_DbItem_Open_0_001979C0();
 
 /* DbItem_Open_0_001979C0 */
-void DbItem_Update_0_00197B80__as_DbItem_Open_0_001979C0();
+void DbItem_Update_0_00197B80();
 
 void DbItem_Open_0_001979C0(s32 arg0) {
     Q2 q;
@@ -344,7 +309,6 @@ void DbItem_Open_0_001979C0(s32 arg0) {
 
 /* DbItem_Update_0_00197B80 */
 
-#undef DbItem_Update_0_00197B80
 void DbItem_Update_0_00197B80(P *p) {
     s32 sel;
 
@@ -403,7 +367,6 @@ void DbItem_Update_0_00197B80(P *p) {
     }
     Ui_LoadItemImage_3_00183DC0(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]]);
 }
-#undef DbItem_Update_0_00197B80
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -413,11 +376,31 @@ s32 gDatabookItemDrawSdata_00201D38 = 6;
 s32 *gDatabookItemDrawSdata_00201D3C = (s32 *)gEquipDrawBss_00495B60;
 /* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202198 */
 s32 gDatabookItemDrawSbss_00202198;
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gDatabookItemDrawBss_004A1430, gDatabookItemDrawBss_004A1440 */
-s32 gDatabookItemDrawBss_004A1430[0x1];
-f32 gDatabookItemDrawBss_004A1440[0x4];
-/* data group (src/game/data/databook_item_reset_data.c): D_001F2F60__grp: gDbItemProcDrawInfoData_001F2F60@0x0 */
+/* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2F60__grp: gDbItemProcDrawInfoData_001F2F60@0x0 */
 f32 D_001F2F60__grp[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data group (src/game/data/load_menu_bss_004A1120.c): gDbItemProcDrawInfoBss_004A13F0__grp: gDbItemProcDrawInfoBss_004A13F0@0x0, gDbItemProcDrawInfoBss_004A1404@0x14, gDbItemProcDrawInfoBss_004A141C@0x2c, gDbItemProcDrawInfoBss_004A1420@0x30, gDbItemProcDrawInfoBss_004A142C@0x3c */
-unsigned char gDbItemProcDrawInfoBss_004A13F0__grp[0x40] __attribute__((aligned(16)));
+/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_0020219C */
+f32 gDatabookItemDrawSbss_0020219C;
+/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_002021A0 */
+f32 gDatabookItemDrawSbss_002021A0;
+/* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202194 */
+s32 gDatabookItemDrawSbss_00202194;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gDbItemProcDrawInfoRodata_001FD368[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
+s8 gDbItemProcDrawInfoRodata_001FD370[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
+s8 gDbItemProcDrawInfoRodata_001FD378[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
+s8 gStr31f_001FD380[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%3.1f\000";
+
+/* .bss */
+f32 gDatabookItemDrawBss_004A1440[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gDatabookItemDrawBss_004A143C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gDatabookItemDrawBss_004A1438[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gDatabookItemDrawBss_004A1434[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gDatabookItemDrawBss_004A1430[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gDbItemProcDrawInfoBss_004A142C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gDbItemProcDrawInfoBss_004A1420[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gDbItemProcDrawInfoBss_004A141C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gDbItemProcDrawInfoBss_004A1404[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gDbItemProcDrawInfoBss_004A13F0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));

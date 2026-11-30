@@ -157,6 +157,3 @@ cond:
     Gfx_ResetBlendState_0_00145790();
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-#endif

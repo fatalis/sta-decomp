@@ -46,11 +46,6 @@ extern s32 gSoundBankLoadBss_0022F08C[];
 extern s8 D_00222BC1[];
 extern s8 gSoundBankLoadBss_00222BC4[];
 extern s8 D_00222BC5[];
-extern s32 gSoundBankLoadBss_0022F040__as_SndBank_LoadStam_1_0012E6B0[];
-extern S_SndBank_UploadIndexed_0_0012E810 gSoundBankLoadBss_0022F040__as_SndBank_UploadIndexed_0_0012E810[];
-extern S_SndBank_ParseHeader_1_0012E8F0 gSoundBankLoadBss_0022F040__as_SndBank_ParseHeader_1_0012E8F0[];
-extern S_SndBank_TransferStep_0_0012EA00 gSoundBankLoadBss_0022F040__as_SndBank_TransferStep_0_0012EA00[];
-extern s8 gSoundBankLoadBss_00222BC0__as_SndBank_TransferStep_0_0012EA00[];
 s32 Snd_Init_2_0012DF90(void);
 s32 SndBank_RegisterSet_0_0012E640(s8 *arg0, s32 arg1);
 s32 SndBank_LoadStam_1_0012E6B0(H_SndBank_LoadStam_1_0012E6B0 *a);
@@ -69,7 +64,6 @@ s32 Bgm_Play_0_001D8FC0(void *, void *, void *, s32, s8, s8, B *);
 void Dma_SprCopy_1_001789E0(void *, s32, s32);
 s32 Bgm_SetTrackParam_0_001D98D0(s32, void *, s32, s32, u16, u16);
 s32 Bgm_GetState_0_001D8FB0(void);
-s32 SndBank_ParseHeader_1_0012E8F0__as_SndBank_LoadStam_1_0012E6B0(u8 *, s32);
 
 /* Snd_Init_2_0012DF90 */
 s32 Snd_Init_2_0012DF90(void) {
@@ -271,7 +265,6 @@ void Snd_LoadBank_1_0012E3C0(SoundBankRequest *request) {
 #pragma pop
 
 /* SndBank_RegisterSet_0_0012E640 */
-extern M2C_UNK gSoundBankLoadBss_0022F040__as_SndBank_RegisterSet_0_0012E640[];
 
 /* SndBank_RegisterSet_0_0012E640 */
 s32 SndBank_RegisterSet_0_0012E640(s8 *arg0, s32 arg1) {
@@ -328,7 +321,6 @@ void SndCh_StopGroup_1_0012E730(s32 arg0) {
 }
 
 /* SndBank_UploadIndexed_0_0012E810 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_UploadIndexed_0_0012E810
 
 s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s32 arg1) {
     s32 i;
@@ -338,7 +330,7 @@ s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s
     s32 *d;
 
     d = (s32 *)((s32)arg0->data + ((arg0->xC + 0xF) & ~0xF));
-    f = &gSoundBankLoadBss_0022F040[arg1].f;
+    f = &((S_SndBank_UploadIndexed_0_0012E810 *)gSoundBankLoadBss_0022F040)[arg1].f;
     if (!f->b0) {
         return 0;
     }
@@ -361,10 +353,8 @@ s32 SndBank_UploadIndexed_0_0012E810(H_SndBank_UploadIndexed_0_0012E810 *arg0, s
     f->b0 = 0;
     return 0;
 }
-#undef gSoundBankLoadBss_0022F040
 
 /* SndBank_ParseHeader_1_0012E8F0 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_ParseHeader_1_0012E8F0
 
 s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx) {
     s32 i;
@@ -386,13 +376,11 @@ s32 SndBank_ParseHeader_1_0012E8F0(H_SndBank_ParseHeader_1_0012E8F0 *a0, s32 idx
         p += 2;
     }
     FlushCache(0);
-    gSoundBankLoadBss_0022F040[idx].fC.f.b0 = 1;
+    ((S_SndBank_ParseHeader_1_0012E8F0 *)gSoundBankLoadBss_0022F040)[idx].fC.f.b0 = 1;
     return 0;
 }
-#undef gSoundBankLoadBss_0022F040
 
 /* SndBank_TransferStep_0_0012EA00 */
-#define gSoundBankLoadBss_0022F040 gSoundBankLoadBss_0022F040__as_SndBank_TransferStep_0_0012EA00
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 idx) {
@@ -404,7 +392,7 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     B b;
     u16 v;
 
-    s0 = &gSoundBankLoadBss_0022F040[idx];
+    s0 = &((S_SndBank_TransferStep_0_0012EA00 *)gSoundBankLoadBss_0022F040)[idx];
     s3 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)a0 + a0->a);
     s2 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)s3 + s3->a);
     x0 = a0->b;
@@ -478,10 +466,6 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
     }
     return ret;
 }
-#undef gSoundBankLoadBss_0022F040
-#undef gSoundBankLoadBss_0022F040
-#undef SndBank_ParseHeader_1_0012E8F0
-#undef gSoundBankLoadBss_00222BC0
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
@@ -489,6 +473,18 @@ s32 SndBank_TransferStep_0_0012EA00(H_SndBank_ParseHeader_1_0012E8F0 *a0, u32 id
 f32 gSoundBankLoadSbss_00201EC0;
 /* data group (src/game/data/sound_bss.c): gSoundBankLoadBss_00222B20__grp: gSoundBankLoadBss_00222B20@0x0, gSoundBankLoadBss_00222B50@0x30, gSoundBankLoadBss_00222B54@0x34, gSoundBankLoadBss_00222B58@0x38, gSoundBankLoadBss_00222B5C@0x3c, gSoundBankLoadBss_00222B60@0x40, gSoundBankLoadBss_00222B64@0x44, gSoundBankLoadBss_00222B68@0x48, gSoundBankLoadBss_00222B70@0x50, gSoundBankLoadBss_00222B74@0x54, gSoundBankLoadBss_00222B78@0x58, gSoundBankLoadBss_00222B7C@0x5c, gSoundBankLoadBss_00222B80@0x60, gSoundBankLoadBss_00222B84@0x64, gSoundBankLoadBss_00222BC0@0xa0, gSoundBankLoadBss_00222BC4@0xa4, gSoundBankLoadBss_0022CBBC@0xa09c, gSoundBankLoadBss_0022CBC0@0xa0a0, gSoundBankLoadBss_0022EB40@0xc020, gSoundBankLoadBss_0022EBC0@0xc0a0, gSoundBankLoadBss_0022EBC8@0xc0a8, gSoundBankLoadBss_0022EBD0@0xc0b0, gSoundBankLoadBss_0022EBD8@0xc0b8, gSoundBankLoadBss_0022EBDC@0xc0bc, gSoundBankLoadBss_0022EBE0@0xc0c0, gSoundBankLoadBss_0022EBE4@0xc0c4, gSoundBankLoadBss_0022EBE8@0xc0c8, gSoundBankLoadBss_0022EC00@0xc0e0, gSoundBankLoadBss_0022EC10@0xc0f0, gSoundBankLoadBss_0022EC14@0xc0f4, gSoundBankLoadBss_0022EC18@0xc0f8, gSoundBankLoadBss_0022EC1C@0xc0fc, gSoundBankLoadBss_0022EC20@0xc100, gSoundBankLoadBss_0022EC3C@0xc11c, gSoundBankLoadBss_0022EC40@0xc120, gSoundBankLoadBss_0022EC44@0xc124, gSoundBankLoadBss_0022EC48@0xc128 */
 unsigned char gSoundBankLoadBss_00222B20__grp[0xc130] __attribute__((aligned(16)));
-/* data group (src/game/data/sound_emitter_bss.c): gSoundBankLoadBss_0022F040__grp: gSoundBankLoadBss_0022F040@0x0, gSoundBankLoadBss_0022F044@0x4, gSoundBankLoadBss_0022F048@0x8, gSoundBankLoadBss_0022F04C@0xc, gSoundBankLoadBss_0022F050@0x10, gSoundBankLoadBss_0022F060@0x20, gSoundBankLoadBss_0022F070@0x30, gSoundBankLoadBss_0022F080@0x40, gSoundBankLoadBss_0022F084@0x44, gSoundBankLoadBss_0022F088@0x48, gSoundBankLoadBss_0022F08C@0x4c, gSoundBankLoadBss_0022F090@0x50 */
-unsigned char gSoundBankLoadBss_0022F040__grp[0x40050] __attribute__((aligned(16)));
 #endif
+
+/* .bss */
+u8 gSoundBankLoadBss_0022F090[0x40000] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gSoundBankLoadBss_0022F08C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F088[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F084[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F080[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gSoundBankLoadBss_0022F070[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundBankLoadBss_0022F060[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundBankLoadBss_0022F050[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Flags8 gSoundBankLoadBss_0022F04C[0x4 / sizeof(Flags8)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F048[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F044[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSoundBankLoadBss_0022F040[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));

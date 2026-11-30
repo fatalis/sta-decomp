@@ -61,8 +61,6 @@ void ScreenFx_DrawFlash_0_00156AF0(void) {
 }
 
 /* ScreenFx_DrawDistort_0_00156CE0 */
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawDistort_0_00156CE0
-extern Q_ScreenFx_DrawDistort_0_00156CE0 *GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawDistort_0_00156CE0(s32);
 static inline s32 wd_ScreenFx_DrawDistort_0_00156CE0(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawDistort_0_00156CE0(void) {
@@ -120,17 +118,14 @@ void ScreenFx_DrawDistort_0_00156CE0(void) {
     GsPkt_EndAD_3_00154420();
     Tex_FlushAll_1_00176AE0();
 }
-#undef GsPkt_Alloc_3_00154A80
 
 /* ScreenFx_DrawFade_0_00156F60 */
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawFade_0_00156F60
-extern Q_ScreenFx_DrawFade_0_00156F60 *GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawFade_0_00156F60(s32);
 static inline s32 wd_ScreenFx_DrawFade_0_00156F60(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawFade_0_00156F60(void) {
     Q_ScreenFx_DrawFade_0_00156F60 q;
     Q_ScreenFx_DrawFade_0_00156F60 *p;
-    if (D_00222A10[0] == 2) {
+    if (D_00222A10.raw[0] == 2) {
         GsPkt_BeginAD_3_001545D0();
         GsPkt_SetReg_3_001543E0(0x4C, (s64)(wd_ScreenFx_DrawFade_0_00156F60() / 32) | 0xA0000);
         GsPkt_SetReg_3_001543E0(0x4E, 0x3A000118);
@@ -174,13 +169,8 @@ void ScreenFx_DrawFade_0_00156F60(void) {
         Tex_FlushAll_1_00176AE0();
     }
 }
-#undef GsPkt_Alloc_3_00154A80
 
 /* ScreenFx_DrawBars_0_00157110 */
-#define GsPkt_SetReg_3_001543E0 GsPkt_SetReg_3_001543E0__as_ScreenFx_DrawBars_0_00157110
-void GsPkt_SetReg_3_001543E0__as_ScreenFx_DrawBars_0_00157110(s32, s64);
-#define GsPkt_Alloc_3_00154A80 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawBars_0_00157110
-s32 GsPkt_Alloc_3_00154A80__as_ScreenFx_DrawBars_0_00157110(s32);
 
 void ScreenFx_DrawBars_0_00157110(u8 a0) {
     Q_ScreenFx_DrawBars_0_00157110 *p;
@@ -231,5 +221,3 @@ void ScreenFx_DrawBars_0_00157110(u8 a0) {
         Tex_FlushAll_1_00176AE0();
     }
 }
-#undef GsPkt_SetReg_3_001543E0
-#undef GsPkt_Alloc_3_00154A80
