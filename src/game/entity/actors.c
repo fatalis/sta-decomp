@@ -1,8 +1,6 @@
 #include "actor.h"
 #include "game/enemy.h"
 #include "game/core.h"
-typedef struct { u8 lo:2; u8 rest:6; } B2;
-typedef struct { u8 pad[0x5B3]; B2 f; } A5;
 s32 Game_GetBusy_0_0012C020(void);
 Actor *ActorList_Next_2_001A5460(s32 *);
 void ActorList_SetCount_1_001A5440(Actor *);
@@ -120,7 +118,7 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
                 if (Ent_IsNull0_1_0013EE30(o) || o == sel) {
                     Actor_UpdateTransform_0_0013B4F0(o, dt, 0);
                 } else if (!Ent_IsNull0_1_0013EE30(o)) {
-                    Mdl_ResetBones_0_00171610(*(s32 *)(o->unk518 + 0x1A4));
+                    Mdl_ResetBones_0_00171610(*(s32 *)&o->body->ctl.instHandle);
                 }
                 o = ActorList_Next_2_001A5460(&it4);
             } while (o != NULL);
@@ -167,7 +165,7 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
                 ActorList_SetCount_1_001A5440(o);
                 Actor_UpdateCollision_0_0013B220(o, dt, k);
                 if ((u8)k == 0) {
-                    { A5 *a = (A5 *)o; if (a->f.lo < 3) a->f.lo = a->f.lo + 1; }
+                    { Actor *a = (Actor *)o; if (a->d0 < 3) a->d0 = a->d0 + 1; }
                 }
                 o = ActorList_Next_2_001A5460(&it7);
             } while (o != NULL);

@@ -781,7 +781,7 @@ void Loading_Loop_0_0012AC00(s32 arg0) {
             st++;
             break;
         case 2:
-            if (gPlayerSbss_002022E4 != NULL && ((f = gPlayerSbss_002022E4->pad520[0x80]) & 1) && !((f & 1) && ((f << 61) >> 63))) {
+            if (gPlayerSbss_002022E4 != NULL && ((f = gPlayerSbss_002022E4->x5A0.b) & 1) && !((f & 1) && ((f << 61) >> 63))) {
                 Player_Respawn_1_001C9E30();
                 if (gGameMainSbss_00201EA4 == 1) {
                     Save_ApplyLoaded_0_001A8E30();

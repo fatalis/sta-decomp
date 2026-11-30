@@ -232,7 +232,7 @@ s32 Sfx_UpdateTransforms_1_00169030(f32 f) {
             if (gSfxAllSdata_00201C98 == 0) {
                 v = 1;
             } else {
-                d = Vec_Distance_3_00146940(&e->m.m[3], (gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) ? gPlayerSbss_002022E4->unk518 + 0x1C0 : gMatrixFromData_001F2160);
+                d = Vec_Distance_3_00146940(&e->m.m[3], (gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160);
                 if (gPlayerSbss_002022BC != NULL && (*gPlayerSbss_002022BC)->p158 != NULL) {
                     r = u2f_Sfx_UpdateTransforms_1_00169030((*gPlayerSbss_002022BC)->p158->xBA);
                 } else {

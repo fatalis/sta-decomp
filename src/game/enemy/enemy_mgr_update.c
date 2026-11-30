@@ -1,4 +1,5 @@
 #include "common.h"
+#include "actor.h"
 
 enum { ENEMY_DATA_CAPACITY = 11, LOAD_BUFFER_SIZE = 0x80000 };
 
@@ -27,15 +28,6 @@ typedef struct {
     EnemyDataEntry entries[ENEMY_DATA_CAPACITY];
 } EnemyDataTable;
 
-typedef struct {
-    u8 pad00[0xC];
-    u8 **dataHandle;
-    u8 pad10[0x590];
-    u16 bit0 : 1;
-    u16 registered : 1;
-    u16 bit2 : 1;
-    u16 slotNumber : 8;
-} EnemyData;
 
 typedef struct {
     u8 pad0 : 3;
@@ -53,10 +45,10 @@ extern u8 gLoadBuf_00270F40[LOAD_BUFFER_SIZE];
 
 #define CURRENT_ENTRY (gEnemyDataTbl_004A43B0.entries[gEnemyMgrUpdateSdata_00201DA8])
 
-EnemyData **ActorList_FindFree_0_001A55E0(void);
-EnemyData **ActorList_AllocSlot_0_001A5530(void);
-void EnemyData_ParseWrap_0_001A7C60(EnemyData **, s32);
-void Enemy_Spawn_0_001A7420(EnemyData **);
+Actor **ActorList_FindFree_0_001A55E0(void);
+Actor **ActorList_AllocSlot_0_001A5530(void);
+void EnemyData_ParseWrap_0_001A7C60(Actor **, s32);
+void Enemy_Spawn_0_001A7420(Actor **);
 void EnemyData_GetFile_2_001A7D00(s32, char *, s32 *);
 u8 **Pool_Alloc_3_001288C0(EnemyPool *, s32);
 s32 Task_SetPriorityWrap_0_0014DB00(char *, s32, u8 *);
@@ -73,15 +65,15 @@ s32 EnemyData_LoadTextures_0_001A7C70(u8 **);
 void Task_RunWrap_0_0014DAB0(s32);
 
 static inline void bindActors(u32 index) {
-    EnemyData **actorHandle;
-    EnemyData *actor;
+    Actor **actorHandle;
+    Actor *actor;
     u32 slotNumber;
 
     actorHandle = ActorList_FindFree_0_001A55E0();
     while (actorHandle != NULL) {
         actor = *actorHandle;
-        slotNumber = actor->slotNumber;
-        if (!actor->registered) {
+        slotNumber = actor->dataSlot;
+        if (!actor->h1) {
             actorHandle = ActorList_AllocSlot_0_001A5530();
             continue;
         }
@@ -98,9 +90,9 @@ static inline void bindActors(u32 index) {
 void EnemyMgr_Update_0_001A4990(void) {
     char path[0x100];
     s32 i;
-    EnemyData **actorHandle;
+    Actor **actorHandle;
     volatile EnemyDataEntry *entry;
-    EnemyData *actor;
+    Actor *actor;
     u32 slotNumber;
     s32 *task;
     u8 *destination;
@@ -118,8 +110,8 @@ void EnemyMgr_Update_0_001A4990(void) {
                 actorHandle = ActorList_FindFree_0_001A55E0();
                 while (actorHandle != NULL) {
                     actor = *actorHandle;
-                    slotNumber = actor->slotNumber;
-                    if (!actor->registered) {
+                    slotNumber = actor->dataSlot;
+                    if (!actor->h1) {
                         actorHandle = ActorList_AllocSlot_0_001A5530();
                         continue;
                     }

@@ -8,6 +8,7 @@
 #include "game/model.h"
 #include "game/sound.h"
 #include "game/data.h"
+#include "actor.h"
 typedef struct {
     u8 pad00[0x10];
     u8 **data;
@@ -54,7 +55,6 @@ typedef struct { s32 **h; Flags8 f; u8 pad[3]; } P8_Map_DrawArea_0_001B37F0;
 typedef struct { u8 pad[0xC0]; Mtx m0; Mtx m1; } N;
 typedef struct O_Map_DrawArea_0_001B37F0 O_Map_DrawArea_0_001B37F0;
 typedef struct { Mtx m[5]; } El_Map_DrawArea_0_001B37F0;
-typedef struct { f32 p[3]; s16 r[3]; u16 s[3]; } EA;
 typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_Map_FilterOpaque_0_001B3F30;
 typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_Map_FilterTranslucent_0_001B3F80;
 typedef struct { u8 pad[0xBA]; u16 xBA; u8 xBC; } D;
@@ -98,9 +98,7 @@ typedef struct {
     EF x30;
     u8 pad31[0x23];
 } E_Map_UpdateEnemySpawns_0_001B43A0;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } AF;
-typedef struct { u8 pad[0x5A0]; AF f; } A_Map_UpdateEnemySpawns_0_001B43A0;
-typedef struct { A_Map_UpdateEnemySpawns_0_001B43A0 **x0; s32 x4; } S_Map_UpdateEnemySpawns_0_001B43A0;
+typedef struct { Actor **x0; s32 x4; } S_Map_UpdateEnemySpawns_0_001B43A0;
 typedef struct { u8 pad[0xC4]; u8 xC4; } P158;
 typedef struct {
     s32 x0;
@@ -190,11 +188,11 @@ void Sfx_SetFlag_0_00167640(s8 *, s32);
 u32 MapState_GetCounter_0_001AA1E0(s32, s16);
 void Player_GetPos_1_001C9410(Vec *);
 f32 fabsf(f32);
-A_Map_UpdateEnemySpawns_0_001B43A0** EnemyData_Alloc_0_001A7D90(u16);
-void Enemy_SetPartModel_0_001A6FF0(A_Map_UpdateEnemySpawns_0_001B43A0 *, O_Map_UpdateEnemySpawns_0_001B43A0 **, u16);
-s32 Enemy_Get5B2b3_1_0013E830(A_Map_UpdateEnemySpawns_0_001B43A0 *);
-void Enemy_Despawn_0_001A6C10(A_Map_UpdateEnemySpawns_0_001B43A0 *);
-void Enemy_Respawn_1_001A6C90(A_Map_UpdateEnemySpawns_0_001B43A0 *);
+Actor** EnemyData_Alloc_0_001A7D90(u16);
+void Enemy_SetPartModel_0_001A6FF0(Actor *, O_Map_UpdateEnemySpawns_0_001B43A0 **, u16);
+s32 Enemy_Get5B2b3_1_0013E830(Actor *);
+void Enemy_Despawn_0_001A6C10(Actor *);
+void Enemy_Respawn_1_001A6C90(Actor *);
 u32 Rand_Next_3_0015ED20(void);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 void MapObj_ResetBones_0_001BAAA0(S_Map_UpdateBones_0_001B4AF0 *);
@@ -634,7 +632,7 @@ void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o) {
     u32 mask;
     u32 *w;
     E_Map_UpdateEnemySpawns_0_001B43A0 *e2;
-    A_Map_UpdateEnemySpawns_0_001B43A0 *a;
+    Actor *a;
     u32 m2;
     u32 j2;
     S_Map_UpdateEnemySpawns_0_001B43A0 *s2;
@@ -668,8 +666,8 @@ void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o) {
         if (s2->x0 == 0) continue;
         a = *s2->x0;
         if (a == 0) continue;
-        if (!a->f.b0) continue;
-        if (a->f.b0 && a->f.b2) {
+        if (!a->x5A0.f.b0) continue;
+        if (a->x5A0.f.b0 && a->x5A0.f.b2) {
             if ((u8)Enemy_Get5B2b3_1_0013E830(a) == 1) {
                 Enemy_Despawn_0_001A6C10(a);
                 if (!e2->x30.b3 && o->xA8) o->xA8--;

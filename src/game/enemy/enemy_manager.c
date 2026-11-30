@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "game/core.h"
 #include "game/data.h"
+#include "actor.h"
 typedef struct { volatile s32 v; s8 pad[0x24]; } E;
 void Pool_Free_2_00128580(s32, s32);
 extern u8 gEnemyDataTbl_004A43B0[];
@@ -10,13 +11,12 @@ extern u8 gEnemyManagerBss_004A43BC[];
 extern u8 gEnemyManagerBss_004A43C8[];
 extern u8 gEnemyManagerBss_004A43CC[];
 extern u8 gEnemyManagerBss_004A43D0[];
-typedef struct { s8 pad[0x5A0]; u16 a:3; u16 b:8; } B;
 
 void EnemyMgr_FreeSlot_0_001A5070(s8 **arg0) {
     s16 idx;
     E *p;
 
-    idx = ((B*)*arg0)->b - 1;
+    idx = ((Actor*)*arg0)->dataSlot - 1;
     ((E *)gEnemyManagerBss_004A43BC)[idx].v--;
     if (((E *)gEnemyManagerBss_004A43BC)[idx].v <= 0) {
         if (gEnemyMgrUpdateSdata_00201DA8 == idx && ((E *)gEnemyManagerBss_004A43B4)[idx].v == 0) {

@@ -63,12 +63,8 @@ typedef struct { char pad[8]; s32 a; char pad2[4]; void * b; char pad3[4]; u16 c
 typedef struct { char pad[8]; s32 v; } Obj_MapCmd_SetPlayerVar3_0_0017CD00;
 typedef struct { s32 pad[2]; s32 n; s32 pad2; f32 f; s32 pad3; s32 m; } A_MapCmd_SetFlag2034_0_0017A640_;
 typedef struct { char pad[8]; f32 x; char p0[4]; f32 y; char p1[4]; f32 z; } Obj_MapCmd_WarpPlayer_0_0017CE20;
-typedef struct { u8 p[0x20]; f32 x; f32 y; f32 z; } R_MapCmd_SetPlayerVar3_0_0017CD00;
-typedef struct { u8 p[0x18]; R_MapCmd_SetPlayerVar3_0_0017CD00 *r; } Q_MapCmd_SetFlag2034_0_0017A640;
-typedef struct { u8 p[0x518]; u8 *x518; } Actor_;
 typedef struct { char pad[0x20]; f32 r[3]; } R_MapCmd_SetPlayerPos_1_0017CF40;
 typedef struct { char pad[0x18]; R_MapCmd_SetPlayerPos_1_0017CF40 *r; } T_MapCmd_SetPlayerVar3_0_0017CD00;
-typedef struct { char pad[0x518]; u8 *p; } S_MapCmd_SetPlayerPos_1_0017CF40;
 typedef struct { char pad[8]; f32 x; char p0[4]; f32 y; char p1[4]; f32 z; } Obj_MapCmd_SetFlag2034_0_0017A640__;
 typedef struct { u8 pad[8]; s32 x8; s32 pC; s32 x10; } Arg_MapCmd_SetFlag2034_0_0017A640__;
 typedef struct { char pad[0x3A1]; unsigned int : 5; unsigned int f : 1; } T_MapCmd_GetPlayerFlag_0_0017D0E0;
@@ -1704,14 +1700,14 @@ void MapCmd_AddItem_0_0017CE70(void *arg0) {
 
 /* MapCmd_GetPlayerPos_1_0017CE80 */
 void MapCmd_GetPlayerPos_1_0017CE80(s32 a) {
-    Q_MapCmd_SetFlag2034_0_0017A640 *q = (Q_MapCmd_SetFlag2034_0_0017A640 *)(((Actor_ *)gPlayerSbss_002022E4)->x518 + 0x180);
+    ActorCtl *q = (ActorCtl *)(gPlayerSbss_002022E4->unk518 + 0x180);
     f32 *px = Script_GetArgPtr_2_00165130((void *)a, 0);
     f32 *py = Script_GetArgPtr_2_00165130((void *)a, 1);
     f32 *pz = Script_GetArgPtr_2_00165130((void *)a, 2);
     if (q != NULL) {
-        *px = 180.0f * q->r->x / 3.1415927f;
-        *py = 180.0f * q->r->y / 3.1415927f;
-        *pz = 180.0f * q->r->z / 3.1415927f;
+        *px = 180.0f * q->body->rot.x / 3.1415927f;
+        *py = 180.0f * q->body->rot.y / 3.1415927f;
+        *pz = 180.0f * q->body->rot.z / 3.1415927f;
     }
 }
 
@@ -1719,7 +1715,7 @@ void MapCmd_GetPlayerPos_1_0017CE80(s32 a) {
 
 void MapCmd_SetPlayerPos_1_0017CF40(Obj_MapCmd_SetFlag2034_0_0017A640__ *o)
 {
-    T_MapCmd_SetPlayerVar3_0_0017CD00 *t = (T_MapCmd_SetPlayerVar3_0_0017CD00 *)(((S_MapCmd_SetPlayerPos_1_0017CF40 *)gPlayerSbss_002022E4)->p + 0x180);
+    T_MapCmd_SetPlayerVar3_0_0017CD00 *t = (T_MapCmd_SetPlayerVar3_0_0017CD00 *)(gPlayerSbss_002022E4->unk518 + 0x180);
     if (t) {
         t->r->r[0] = 3.1415927f * o->x / 180.0f;
         t->r->r[1] = 3.1415927f * o->y / 180.0f;
@@ -1761,7 +1757,7 @@ void MapCmd_GetDistToObject_0_0017D000(Arg_MapCmd_SetFlag2034_0_0017A640__ *a0) 
             if (e != NULL) {
                 mm = Mdl_GetFrameData_0_001715B0(*(s32 *)(e + 0x40));
                 if (mm != NULL) {
-                    p = gPlayerSbss_002022E4->unk518 + 0x180;
+                    p = &gPlayerSbss_002022E4->body->ctl;
                     if (p != NULL) {
                         sceVu0CopyVector(&b, p + 0x40);
                         sceVu0CopyMatrix(&m, mm + 0x200);

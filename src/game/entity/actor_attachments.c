@@ -18,9 +18,7 @@ typedef struct {
 } Sub_Actor_UpdateAttachments_0_0013AB00;
 typedef struct { u8 pad[0x140]; s16 id; u8 p142[2]; f32 f144; u8 p148[8]; f32 f150; } Ent_Actor_UpdateAttachments_0_0013AB00;
 typedef struct { u8 pad[0x2A]; u8 a; u8 b; } Pt_Actor_UpdateAttachments_0_0013AB00;
-typedef struct { u8 pad[0x7C]; u32 n; } A7C;
 typedef struct { u8 pad[0x2A]; u8 x2A; } Pt_Actor_UpdatePhysics_0_0013ACE0;
-typedef struct { u8 pad[0x2C]; s8 *x2C; u8 pad30[0x10]; Vec x40; Vec x50; } Sub_Actor_UpdatePhysics_0_0013ACE0;
 typedef struct { u8 pad[0xA0]; Vec xA0; u8 padB0[0x10]; Vec xC0; Vec xD0; Mtx xE0; Vec x120; Vec x130; } E;
 typedef struct { u8 pad[8]; u16 id; u8 pada[2]; f32 x; f32 y; } Anim;
 typedef struct { u8 pad[0x10]; Vec v; u8 pad20[0xA0]; s32 xC0; } Sub10;
@@ -41,7 +39,7 @@ typedef struct {
     s32 xF4;
 } Body;
 typedef struct Obj_Actor_UpdateAttachments_0_0013AB00 Obj_Actor_UpdateAttachments_0_0013AB00;
-typedef void (*Cb)(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
+typedef void (*Cb)(Actor *, f32);
 typedef struct { Vec a, b; Mtx m; u32 col; } Buf;
 typedef struct { Vec v0; Vec v10; u8 pad[0xA]; u8 x2A; u8 x2B; u8 x2C; Flags8 f2D; u8 pad2[0x72]; Vec vA0; } Pt_Actor_UpdateTransform_0_0013B4F0;
 typedef struct { u8 pad[0x160]; u8 x160; } Ent_Actor_UpdateTransform_0_0013B4F0;
@@ -52,7 +50,6 @@ typedef struct { u8 pad[4]; f32 f4; u8 pad8[4]; S0C **pC; u8 pad10[4]; Bone *p14
 typedef struct { Vec *p; } __attribute__((aligned(16))) PV;
 typedef struct { u8 r:7; u8 b7:1; } F7;
 typedef struct { char pad[0x160]; u8 flags; } S;
-typedef struct { u8 pad[0x5A0]; u8 b0:1; u8 b1:1; u8 b2:1; } Ent;
 typedef struct { char pad[0x1A4]; s32 v; } B;
 typedef struct { char pad[0x518]; B *b; } Obj_Actor_IsFlag1Clear_1_0013BA70;
 extern Mtx gMatrixFromData_001F2170;
@@ -66,14 +63,14 @@ void Combat_UpdateAttackWrap_0_0013B950(s32 arg0, s32 arg1, s32 arg2, s32 arg3, 
 void Actor_Translate_1_0013B960(s8 *arg0, f32 *arg1);
 void Combat_ProcessHitWrap_0_0013BA60(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 Actor_IsFlag1Clear_1_0013BA70(s32 arg0, s32 arg1, S *s);
-u8 Actor_CanTarget_0_0013BA90(s8 *a0, Ent *a1);
+u8 Actor_CanTarget_0_0013BA90(s8 *a0, Actor *a1);
 void EnemyScr_Event2012_1_001419C0(Actor *, f32);
 void Enemy_UpdateMotion_1_0013CBC0(Actor *, f32);
-void Mdl_AnimateWrap_0_00171B70(Mdl *, u16, f32);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 Pt_Actor_UpdateAttachments_0_0013AB00* Enemy_GetPartValue_1_0013DCA0(Actor *, u8);
 void *Enemy_GetPart_1_0013DC70(void *, u8);
-void Mdl_AnimateCur_0_00171AF0(Mdl *, u16, u8, u8, f32);
-void Mdl_BlendMotion_0_00171980(Mdl *, u16, u8, u8, f32, f32);
+void Mdl_AnimateCur_0_00171AF0(MdlInst *, u16, u8, u8, f32);
+void Mdl_BlendMotion_0_00171980(MdlInst *, u16, u8, u8, f32, f32);
 void sceVu0SubVector(Vec*, void *, void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
@@ -100,20 +97,20 @@ void Quat_ToMatrixB_2_0015E580(Mtx *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
 f32* Enemy_GetPositionPtr_2_00140460(Actor *);
 void Enemy_HidePart_1_001A8B10(Actor *, u8);
-void Enemy_Set5B6b2_1_0013EAE0(Obj_Actor_UpdateAttachments_0_0013AB00 *, s32);
-void Enemy_Set5B6b3_1_0013EAB0(Obj_Actor_UpdateAttachments_0_0013AB00 *, s32);
-void Mdl_RunMotionEvents_0_001717A0(Anim *, u16, f32, f32, void *);
+void Enemy_Set5B6b2_1_0013EAE0(Actor *, s32);
+void Enemy_Set5B6b3_1_0013EAB0(Actor *, s32);
+void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
 void Combat_DispatchAttack_0_00139D30();
-void Actor_OffsetColliders_1_00137730(Obj_Actor_UpdateAttachments_0_0013AB00 *, Vec *);
-void Actor_ResolveActorCollision_0_0013A2C0(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
-void Actor_ResolveWallCollision_0_0013A450(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
-void Actor_ResolveGround_0_0013A720(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
-void Enemy_UpdateAI_1_00136400(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
-void Actor_ResolveActorCollisionB_1_0013A190(Obj_Actor_UpdateAttachments_0_0013AB00 *, f32);
-void Actor_ProcessHitEvents_0_00139F30(Obj_Actor_UpdateAttachments_0_0013AB00 *);
-void Actor_UpdateAttachedColliders_0_00139E20(Obj_Actor_UpdateAttachments_0_0013AB00 *);
-void Player_UpdateArmBones_0_001C5DE0(Obj_Actor_UpdateAttachments_0_0013AB00 *);
-void Enemy_UpdateSfxTransform_0_001A83E0(Obj_Actor_UpdateAttachments_0_0013AB00 *);
+void Actor_OffsetColliders_1_00137730(Actor *, Vec *);
+void Actor_ResolveActorCollision_0_0013A2C0(Actor *, f32);
+void Actor_ResolveWallCollision_0_0013A450(Actor *, f32);
+void Actor_ResolveGround_0_0013A720(Actor *, f32);
+void Enemy_UpdateAI_1_00136400(Actor *, f32);
+void Actor_ResolveActorCollisionB_1_0013A190(Actor *, f32);
+void Actor_ProcessHitEvents_0_00139F30(Actor *);
+void Actor_UpdateAttachedColliders_0_00139E20(Actor *);
+void Player_UpdateArmBones_0_001C5DE0(Actor *);
+void Enemy_UpdateSfxTransform_0_001A83E0(Actor *);
 u8 Enemy_Get81_1_0013FC00(Actor *);
 s32 Enemy_GetCollider_0_0013FB90(void *, u8, void *, void *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
@@ -121,10 +118,10 @@ void sceVu0Normalize(Vec *, Vec *);
 void Draw_ShadowDisc_0_00156920(Buf *);
 f32 sqrtf(f32);
 s32 Enemy_IsAiDisabled_0_0013D6B0(void);
-s32 Ent_GetTypeByte_1_0013E220(Ent *);
-u8 EnemyScr_Event2001_1_00142820(Ent *, s32);
-Ent* Sfx_GetOwner_1_001675D0(s8 *);
-Obj_Actor_IsFlag1Clear_1_0013BA70* ActorList_Next_2_001A5460(s32 *it);
+s32 Ent_GetTypeByte_1_0013E220(Actor *);
+u8 EnemyScr_Event2001_1_00142820(Actor *, s32);
+Actor* Sfx_GetOwner_1_001675D0(s8 *);
+Actor* ActorList_Next_2_001A5460(s32 *it);
 void Mdl_ResetBones_0_00171610(s32 v);
 
 /* Actor_UpdateAttachments_0_0013AB00__ */
@@ -157,7 +154,7 @@ void Actor_UpdateAttachments_0_0013AB00(Actor *a0, f32 f) {
     EnemyScr_Event2012_1_001419C0(a0, f);
     Enemy_UpdateMotion_1_0013CBC0(a0, f);
     Mdl_AnimateWrap_0_00171B70(s->p28, s->p28->id, s->p28->f);
-    for (i = 0; i < *(u32 *)(a0->pad000 + 0x7C); i++) {
+    for (i = 0; i < (u32)a0->partCount; i++) {
         pt = Enemy_GetPartValue_1_0013DCA0(a0, i);
         e = Enemy_GetPart_1_0013DC70(a0, i);
         { f32 w = e->f150; s16 id; f32 g; s32 a; s32 b2; if (w != 0.0f) { id = e->id; g = e->f144; a = pt->a; b2 = pt->b;
@@ -181,26 +178,26 @@ void Actor_UpdateAttachments_0_0013AB00(Actor *a0, f32 f) {
 
 void Actor_UpdatePhysics_0_0013ACE0(Actor *a, f32 g) {
     s32 i;
-    Sub_Actor_UpdatePhysics_0_0013ACE0 *S;
+    ActorCtl *S;
     u8 r;
     f32 k;
-    S = (Sub_Actor_UpdatePhysics_0_0013ACE0 *)(a->unk518 + 0x180);
+    S = &a->body->ctl;
     r = Enemy_Get5B2b6w2_1_0013E750(a);
     k = 3920.0f * g;
     S->x50.y += k;
     if (r == 0) {
         Vec v;
         sceVu0ScaleVector(&v, &S->x50, g);
-        sceVu0AddVector(&S->x40, &v, &S->x40);
+        sceVu0AddVector(&S->pos, &v, &S->pos);
     } else if (r == 1) {
         Vec v;
         sceVu0ScaleVector(&v, &S->x50, g);
-        sceVu0AddVector(&S->x40, &v, &S->x40);
+        sceVu0AddVector(&S->pos, &v, &S->pos);
     } else if (r == 2) {
         Vec v;
         S->x50.y = 0.0f;
         sceVu0ScaleVector(&v, &S->x50, g);
-        sceVu0AddVector(&S->x40, &v, &S->x40);
+        sceVu0AddVector(&S->pos, &v, &S->pos);
     } else {
         u8 t = 0;
         f32 m = 2.0f;
@@ -230,15 +227,15 @@ void Actor_UpdatePhysics_0_0013ACE0(Actor *a, f32 g) {
             if (p) b += p[1];
             break;
         }
-        b -= S->x40.y;
+        b -= S->pos.y;
         m *= g;
         if (!(b <= m)) b = m;
         if (b < -m) b = -m;
-        S->x40.y += b;
+        S->pos.y += b;
         S->x50.y = 0.0f;
     }
-    if (!(S->x40.y <= 20000.0f)) {
-        S->x40.y = 20000.0f;
+    if (!(S->pos.y <= 20000.0f)) {
+        S->pos.y = 20000.0f;
         S->x50.y = 0.0f;
     }
     Enemy_SyncPosition_0_0013E370(a);
@@ -251,7 +248,7 @@ void Actor_UpdatePhysics_0_0013ACE0(Actor *a, f32 g) {
         Enemy_Get5B3b2_1_0013E820(a);
         Enemy_SetStateResetTimer_1_0013E7E0(a, 1);
     }
-    for (i = 0; i < a->pad000[0x80]; i++) {
+    for (i = 0; i < a->x80; i++) {
         u8 id;
         E *e;
         u8 n;
@@ -260,7 +257,7 @@ void Actor_UpdatePhysics_0_0013ACE0(Actor *a, f32 g) {
         Mtx M;
         Mtx M2;
         Vec V;
-        id = a->pad520[i];
+        id = a->x520[i];
         p = Enemy_GetPartValue_1_0013DCA0(a, id);
         e = Enemy_GetPart_1_0013DC70(a, id);
         n = p->x2A;
@@ -276,7 +273,7 @@ void Actor_UpdatePhysics_0_0013ACE0(Actor *a, f32 g) {
         sceVu0ApplyMatrix(&V, &e->xE0, &e->x120);
         sceVu0MulMatrix(&M, &M, &e->xE0);
         sceVu0AddVector(&M.m[3], &e->xA0, &V);
-        sceVu0CopyMatrix(S->x2C + (n + 1) * 0x140 + 0x100, &M);
+        sceVu0CopyMatrix(S->frame + (n + 1) * 0x140 + 0x100, &M);
         if (!(e->xA0.y - Enemy_GetPositionPtr_2_00140460(a)[1] <= 5000.0f)) {
             Enemy_HidePart_1_001A8B10(a, id);
             e->xA0.y = 5000.0f + Enemy_GetPositionPtr_2_00140460(a)[1];
@@ -385,7 +382,7 @@ void Actor_UpdateTransform_0_0013B4F0(Actor *a, s32 flag, f32 f) {
     Bone *g;
     Vec *b;
 
-    s = (Sub_Actor_UpdateTransform_0_0013B4F0 *)(a->unk518 + 0x180);
+    s = &a->body->ctl;
     if (!Ent_IsNull0_1_0013EE30(a) && flag) return;
     Actor_UpdatePhysics_0_0013ACE0(a, f);
     if ((*s->pC)->x16 == 0) return;
@@ -417,7 +414,7 @@ void Actor_UpdateTransform_0_0013B4F0(Actor *a, s32 flag, f32 f) {
             if (Q.p) Q.p->w = -100.0f;
         }
     }
-        for (j = 0; j < *(u32 *)(a->pad000 + 0x7C); j++) {
+        for (j = 0; j < (u32)a->partCount; j++) {
             e = Enemy_GetPartValue_1_0013DCA0(a, j);
             if (e->f2D.f.b5) {
                 sceVu0CopyVector(&s->p14[j].c, &s->p14[j].a);
@@ -491,7 +488,7 @@ u8 Actor_IsFlag1Clear_1_0013BA70(s32 arg0, s32 arg1, S *s)
 }
 
 /* Actor_CanTarget_0_0013BA90 */
-static inline u8 can(Ent *a0, Ent *a2) {
+static inline u8 can(Actor *a0, Actor *a2) {
     if (Ent_IsNull0_1_0013EE30(a0)) {
         if (Ent_IsNull0_1_0013EE30(a2)) return 0;
         return 1;
@@ -499,13 +496,13 @@ static inline u8 can(Ent *a0, Ent *a2) {
     return EnemyScr_Event2001_1_00142820(a0, Ent_GetTypeByte_1_0013E220(a2));
 }
 
-u8 Actor_CanTarget_0_0013BA90(s8 *a0, Ent *a1) {
+u8 Actor_CanTarget_0_0013BA90(s8 *a0, Actor *a1) {
     u8 ok;
-    Ent *o;
+    Actor *o;
     u8 r;
     ok = 1;
     o = Sfx_GetOwner_1_001675D0(a0);
-    if (o && o->b0 && o->b2) {
+    if (o && o->x5A0.f.b0 && o->x5A0.f.b2) {
         if (Enemy_IsAiDisabled_0_0013D6B0()) r = 0; else r = can(o, a1);
         ok = r;
     }

@@ -19,6 +19,7 @@ each other go in one run. The typedef goes when nothing
 uses it any more. Without --write it only reports.
 """
 import collections
+import ctypes
 import re
 import sys
 import tempfile
@@ -31,6 +32,7 @@ import objfile  # noqa: E402
 
 ROOT = objfile.ROOT
 K = ci.CursorKind
+ci.conf.lib.clang_getFileLocation.argtypes = [ci.SourceLocation] + [ctypes.c_void_p] * 4
 # n32: 32-bit pointers and __int128
 ARGS = ["-target", "mips64el-linux-gnuabin32", "-I", str(ROOT / "include"), "-D__MWERKS__", "-std=gnu89",
         "-w", "-Wno-everything", "-Wno-incompatible-pointer-types", "-Wno-int-conversion",
@@ -194,6 +196,19 @@ def shape(t, names={}):
     return (spec(t).replace("const ", "").replace("volatile ", ""),)
 
 
+def file_offset(loc):
+    """Where a token stands in the file, a macro's argument included."""
+    f, l, c, o = (ctypes.c_void_p(), ctypes.c_uint(), ctypes.c_uint(), ctypes.c_uint())
+    ci.conf.lib.clang_getFileLocation(loc, ctypes.byref(f), ctypes.byref(l), ctypes.byref(c), ctypes.byref(o))
+    return o.value
+
+
+def bytep(t):
+    """A pointer to bytes, or to nothing in particular."""
+    t = t.get_canonical()
+    return t.kind == ci.TypeKind.POINTER and spec(t.get_pointee()) in ("signed char", "unsigned char", "char", "void")
+
+
 def pick(cf, off, w, bits, ty, name, hashes):
     """CANON's path for a member at a bit offset, or (None, what is there)."""
     at = [x for x in cf if x[0] == off]
@@ -205,6 +220,10 @@ def pick(cf, off, w, bits, ty, name, hashes):
         want = shape(ty, hashes)
         same = [x for x in at if x[1] % 8 == 0 and shape(x[3], hashes) == want and
                 (x[1] == w or want[0] == "[]")]
+    if not same and bits:       # the same bits of another base type (the object decides)
+        same = [x for x in at if x[1] == w and (w % 8 or x[3].get_canonical().get_size() * 8 != w)]
+    if not same and not bits and bytep(ty):
+        same = [x for x in at if bytep(x[3])]
     if not same and not bits and spec(ty.get_canonical()) in ("int", "unsigned int"):
         same = [x for x in at if x[1] == 32 and spec(x[3].get_canonical()) in ("int", "unsigned int")]
     if same:
@@ -270,14 +289,14 @@ def edits(tu, p, text, names, canons):
         return (c.extent.start.offset, c.extent.end.offset) in args
 
     def tok(c):
-        o = c.location.offset
+        o = file_offset(c.location)
         return (o, o + len(c.spelling)) if data[o:o + len(c.spelling)] == c.spelling.encode() else None
 
     def ref(c, key):
         if c.kind == K.TYPE_REF and here(c, p):
             n = c.referenced.spelling
             if n in todo and c.referenced == todo[n][0]:
-                o = c.location.offset
+                o = file_offset(c.location)
                 if data[o:o + len(n)] == n.encode():
                     out[key][0].append((o, o + len(n), names[n]))
                 else:
@@ -301,7 +320,7 @@ def edits(tu, p, text, names, canons):
                         adr = at[0]
                 if adr:
                     new = adr[2]
-                    s = c.extent.start.offset
+                    s = file_offset(c.extent.start)
                     if adr[3].get_canonical().kind != ci.TypeKind.CONSTANTARRAY:
                         out[key][0].append((s, s, "&"))
                     out[key][0].append((a[0], z[1], new))

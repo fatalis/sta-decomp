@@ -14,7 +14,6 @@ typedef struct { u32 n; E_Hud_DrawStatus_1_0019A920 *e; } L;
 typedef struct { u8 pad[0x28]; f32 x28; } P_Hud_DrawStatus_1_0019A920;
 typedef struct { s32 x0; P_Hud_DrawStatus_1_0019A920 *p; } T_Hud_DrawStatus_1_0019A920;
 typedef struct { u8 pad[8]; f32 x8; u8 padC[4]; } F;
-typedef struct { u8 pad[0x394]; s8 x394; s8 x395; s8 x396; s8 x397; } S;
 typedef struct { s32 state; s32 x4; u8 x8; u8 x9; u8 pad[4]; u8 xE; u8 xF; } P_Hud_HandleInput_0_0019B590;
 typedef Bits8 B8;
 typedef struct { f32 a; f32 t; u8 pad8[4]; B8 f; u8 padD[3]; } T_Hud_UpdateGauges_0_0019B8D0;
@@ -123,7 +122,7 @@ void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t) {
     f32 o = 0.0f;
 
     s16 *fp;
-    S *s;
+    ActorCtl *s;
     u32 i;
     s32 id;
     u8 j;
@@ -135,7 +134,7 @@ void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t) {
     fp = PlayerData_Get_2_001C9BA0();
     Hud_UpdateGauges_0_0019B8D0();
     if (Player_Exists_3_001C9BF0()) {
-        s = (S *)(gPlayerSbss_002022E4->unk518 + 0x180);
+        s = &gPlayerSbss_002022E4->body->ctl;
     } else {
         return;
     }

@@ -106,7 +106,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             ok = 0;
             if (gPlayerSbss_002022E4 && gPlayerSbss_002022E4->unk518) ok = 1;
             if (ok) {
-                ap = gPlayerSbss_002022E4->unk518 + 0x1C0;
+                ap = &gPlayerSbss_002022E4->body->ctl.pos;
             } else {
                 ap = gMatrixFromData_001F2160;
             }

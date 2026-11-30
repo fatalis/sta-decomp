@@ -123,7 +123,7 @@ s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 
     e = &o->e80[idx];
     k = c->v % 100;
     if (k != 0) {
-    s = gPlayerSbss_002022E4->unk518 + 0x180;
+    s = &gPlayerSbss_002022E4->body->ctl;
     sceVu0CopyVector(&p, s + 0x40);
     t = 3.1415927f + (*(H **)(s + 0x18))->x24;
     yaw = 180.0f * ((t - 6.2831855f * (s32)(0.15915494f * t)) + (t < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f) / 3.1415927f;

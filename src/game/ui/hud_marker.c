@@ -58,10 +58,10 @@ void Hud_RandomizeMarker_0_001BC170(u8 *col) {
 /* Hud_AddMarker_0_001BC320 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 s32 D_001F38C0[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000, -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
-static inline P_Hud_AddMarker_0_001BC320 *cur(void) {
+static inline ActorCtl *cur(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
-    return (P_Hud_AddMarker_0_001BC320 *)(gPlayerSbss_002022E4->unk518 + 0x180);
+    return &gPlayerSbss_002022E4->body->ctl;
 }
 
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1) {

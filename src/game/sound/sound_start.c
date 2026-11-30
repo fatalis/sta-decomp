@@ -20,14 +20,6 @@ typedef struct Ch {
     u16 xE;
     H h;
 } Ch;
-typedef struct { u8 pad[0x94]; Flags8 f94; } R;
-typedef struct {
-    u8 pad[0x390];
-    R *x390;
-    u8 pad394[0x3C0 - 0x394];
-    Obj3D *x3C0;
-    Obj3D *x3C4;
-} S;
 typedef struct { u8 pad0[0x10]; u8 **x10; } Src;
 extern Snd gSoundBankLoadBss_0022CBC0[];
 extern s8 D_0022EC21[];
@@ -167,7 +159,7 @@ void Snd_StopStream3_0_0012DA80(void) {
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 Snd_BindMapSe_0_0012DA90(void) {
-    S *s = (S *)(gPlayerSbss_002022E4->unk518 + 0x180);
+    ActorCtl *s = &gPlayerSbss_002022E4->body->ctl;
     Obj3D *o;
     Src ****p;
     u8 *base;
@@ -178,7 +170,7 @@ s32 Snd_BindMapSe_0_0012DA90(void) {
     Ch *d;
     H *h;
 
-    o = s->x390->f94.f.b0 == 0 ? s->x3C0 : s->x3C4;
+    o = s->status->p0 == 0 ? s->x3C0 : s->x3C4;
     if (o == NULL || (p = (Src ****)o->x84) == NULL || *p == NULL || **p == NULL || ***p == NULL
         || (***p)->x10 == NULL || (base = *(***p)->x10) == NULL) {
         return -1;

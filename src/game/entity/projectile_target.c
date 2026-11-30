@@ -201,7 +201,7 @@ void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt) {
     o->pos.w = 1.0f;
     c = 0;
     if (gPlayerSbss_002022E4 != 0 && gPlayerSbss_002022E4->unk518 != 0) c = 1;
-    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->m.m[2], c ? (void *)(gPlayerSbss_002022E4->unk518 + 0x1C0) : &gMatrixFromData_001F2160, &ang, 0);
+    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->m.m[2], c ? &gPlayerSbss_002022E4->body->ctl.pos : &gMatrixFromData_001F2160, &ang, 0);
     at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
     if (3.1415927f < fabsf(ang - o->xB4)) {
@@ -237,7 +237,7 @@ void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt) {
             s3 = (s8 *)s0->unk51C + idx * 0x170;
             sceVu0CopyMatrix(&m60, &gMatrixFromData_001F2170);
             sceVu0CopyVector(m60.m[3], s3 + 0xA0);
-            Sfx_SetTransform_1_001677C0(e, s0 ? (void *)(s0->unk518 + 0x60) : &gMatrixFromData_001F2170);
+            Sfx_SetTransform_1_001677C0(e, s0 ? &s0->body->m : &gMatrixFromData_001F2170);
             }
         }
     }

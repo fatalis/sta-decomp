@@ -14,7 +14,7 @@ void GsPkt_Flush_1_001544C0(void);
 static inline CompassState *getCompassState(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
-    return (CompassState *)(gPlayerSbss_002022E4->unk518 + 0x180);
+    return (CompassState *)&gPlayerSbss_002022E4->body->ctl;
 }
 static inline f32 u2f(u32 x) { return x; }
 

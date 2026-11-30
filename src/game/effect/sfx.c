@@ -178,7 +178,7 @@ void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my) {
 
     if (m0 != NULL) {
         m = m0;
-        Vec_GetYawPitchBetween_1_00146310(m + 12, m + 8, has() ? gPlayerSbss_002022E4->unk518 + 0x1C0 : gMatrixFromData_001F2160, &a, &b);
+        Vec_GetYawPitchBetween_1_00146310(m + 12, m + 8, has() ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160, &a, &b);
         x = a;
         x = fabsf(x) < mx ? x : mx * (f32)(x < 0.0f ? -1 : 1);
         y = b;

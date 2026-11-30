@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/enemy.h"
+#include "actor.h"
 typedef struct { u8 pad[0x613]; u8 b613; f32 f614; u8 pad2[0xA9]; u8 b6C1; } Obj613;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:3; u8 b6:1; u8 b7:1; } F0;
 typedef Bits8 F1;
@@ -39,20 +40,20 @@ typedef struct { u8 pad[0x1C]; u8 x1C:2; } R;
 extern u8 gEnemyAiSbss_00201F10;
 void Enemy_UpdateAI_1_00136400(Obj613 *a, f32 dt);
 void Enemy_InitState_1_00136700(Actor *a0);
-u32 Enemy_Get5B4b5_1_0013E4D0(Obj613 *);
-s32 Enemy_IsDead_1_0013EEE0(Obj613 *);
-s32 Enemy_SelectAttack_1_00135490(Obj613 *, f32 *, f32 *, f32 *);
-void EnemyScr_Event200F_1_00141E10(Obj613 *, u8, f32, f32, f32, f32);
-f32 Combat_CalcHitAngle_0_00133D00(Obj613 *, f32 *, f32 *, f32 *);
-u32 Enemy_Get5B6b4_1_0013EAA0(Obj613 *);
-u8 EnemyScr_Event2026_1_00140480(Obj613 *, u8, u32, f32, f32, f32, f32);
-u32 Enemy_Get5B0b7_1_0013EB60(Obj613 *);
-void Enemy_ExecMoveCmd_1_00134D70(Obj613 *, s32);
-void Enemy_ExecMoveCmdInt_1_00135240(Obj613 *, s32);
-void Enemy_CopyVec660_1_00140350(Obj613 *, s8 *);
-void Enemy_CopyVec670_1_00140330(Obj613 *, s8 *);
-u8 Enemy_UpdateMovement_1_00134960(Obj613 *);
-s32 Enemy_TurnTowardTarget_1_00134180(Obj613 *, f32);
+u32 Enemy_Get5B4b5_1_0013E4D0(Actor *);
+s32 Enemy_IsDead_1_0013EEE0(Actor *);
+s32 Enemy_SelectAttack_1_00135490(Actor *, f32 *, f32 *, f32 *);
+void EnemyScr_Event200F_1_00141E10(Actor *, u8, f32, f32, f32, f32);
+f32 Combat_CalcHitAngle_0_00133D00(Actor *, f32 *, f32 *, f32 *);
+u32 Enemy_Get5B6b4_1_0013EAA0(Actor *);
+u8 EnemyScr_Event2026_1_00140480(Actor *, u8, u32, f32, f32, f32, f32);
+u32 Enemy_Get5B0b7_1_0013EB60(Actor *);
+void Enemy_ExecMoveCmd_1_00134D70(Actor *, s32);
+void Enemy_ExecMoveCmdInt_1_00135240(Actor *, s32);
+void Enemy_CopyVec660_1_00140350(Actor *, s8 *);
+void Enemy_CopyVec670_1_00140330(Actor *, s8 *);
+u8 Enemy_UpdateMovement_1_00134960(Actor *);
+s32 Enemy_TurnTowardTarget_1_00134180(Actor *, f32);
 void memset(void *, s32, s32);
 void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
 R* Enemy_GetParamPtr290_1_0013DE50(Actor *);

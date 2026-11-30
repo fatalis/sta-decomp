@@ -7,9 +7,6 @@
 #include "game/ui.h"
 typedef struct { char pad[0x198]; f32 *v; } B_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x518]; B_Enemy_GetDistSqToPlayer_1_001402A0 *b; } Obj_Enemy_GetDistSqToPlayer_1_001402A0;
-typedef struct { char pad[0x24]; f32 yaw; } C_Enemy_GetScreenSize_0_0013FEB0;
-typedef struct { char pad[0x198]; C_Enemy_GetScreenSize_0_0013FEB0 *c; } B_Enemy_GetRightVector_1_00140360;
-typedef struct { char pad[0x518]; B_Enemy_GetRightVector_1_00140360 *b; } Obj_Enemy_GetRightVector_1_00140360;
 typedef struct { u8 pad[0x4A4]; void **p; } Obj_EnemyScr_Event2026_1_00140480;
 typedef struct { u8 pad[0x4A4]; void **p; } Obj_EnemyScr_Event2025_1_00140770;
 typedef struct { u8 pad[0x4A4]; void **p; } Obj_EnemyScr_Event2024GetMove_1_001409A0;
@@ -72,7 +69,6 @@ typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_Set5B0b2_1_00144410;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_ClampHpFromFlag_1_00144420;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_StoreHpToFlag_1_00144490;
 typedef struct { u8 pad0[0x34]; u16 x34; u16 x36; u8 x38; u8 x39; u8 x3A; u8 x3B; u8 pad3C[4]; } T_EnemyCmd_FindSpawnPoint_0_001444F0;
-typedef struct { u8 pad0[0x5E0]; f32 x5E0[7]; u8 x5FC[7]; u8 pad603; u16 x604; } O_EnemyCmd_Nop_1_00143890;
 typedef struct { u8 pad0[0x24]; s32 x24; u8 pad28[0x18]; } Buf;
 typedef struct { u8 pad0[8]; u8 x8; u8 pad9[7]; u16 x10; u8 pad12[6]; f32 x18; u8 pad1C[4]; f32 x20; } Msg;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_GetPosition_2_00144970;
@@ -98,8 +94,7 @@ typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_GetType_1_00145140;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_Set5B0b1_1_00145180;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_AddHp_2_00145190;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_Get5B0b0_1_001451A0;
-typedef struct { char pad[0x610]; s8 x610; s8 x611; s8 x612; s8 x613; s32 x614; } P_EnemyCmd_AddPartValue_0_001451E0;
-typedef struct { char pad[0x154]; P_EnemyCmd_AddPartValue_0_001451E0 *p; } S_EnemyCmd_AddPartValue_0_001451E0;
+typedef struct { char pad[0x154]; Actor *p; } S_EnemyCmd_AddPartValue_0_001451E0;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_GetHpPercent_2_00145250;
 typedef struct { char pad[0x154]; void *p; } S_EnemyCmd_SetMode_1_00145290;
 typedef struct { f32 a; f32 b; } P_EnemyCmd_PlaySe_1_001453A0;
@@ -125,7 +120,7 @@ void *Enemy_PtrVec670_1_00140320(void *arg0);
 void Enemy_CopyVec670_1_00140330(u8 *obj, f32 *v);
 void *Enemy_PtrVec660_1_00140340(void *arg0);
 void Enemy_CopyVec660_1_00140350(u8 *obj, f32 *v);
-void Enemy_GetRightVector_1_00140360(Obj_Enemy_GetRightVector_1_00140360 *o, f32 *v);
+void Enemy_GetRightVector_1_00140360(Actor *o, f32 *v);
 void Enemy_GetForwardVector_2_001403D0(void *arg0, void *arg1);
 s32 Enemy_GetRotationPtr_1_00140430(void *arg0);
 void Enemy_CopyRotation_2_00140440(void *arg0, s32 arg1);
@@ -308,10 +303,10 @@ u16 GameFlag_GetHalf_0_0013D560(u8, u8);
 u16 Enemy_GetHp_2_0013F750(void *);
 void Enemy_AddHp_2_0013F710(void *, s32);
 void GameFlag_GetWordWrap_0_0013D540(u8 a, u8 b, u16 c);
-T_EnemyCmd_FindSpawnPoint_0_001444F0* Enemy_GetParamPtr10_1_0013E070(O_EnemyCmd_Nop_1_00143890 *);
-u32 Enemy_Get5B0b7_1_0013EB60(O_EnemyCmd_Nop_1_00143890 *);
-u32 Enemy_Get5B1b5_1_0013E940(O_EnemyCmd_Nop_1_00143890 *);
-u32 Enemy_Get5B6b4_1_0013EAA0(O_EnemyCmd_Nop_1_00143890 *);
+T_EnemyCmd_FindSpawnPoint_0_001444F0* Enemy_GetParamPtr10_1_0013E070(Actor *);
+u32 Enemy_Get5B0b7_1_0013EB60(Actor *);
+u32 Enemy_Get5B1b5_1_0013E940(Actor *);
+u32 Enemy_Get5B6b4_1_0013EAA0(Actor *);
 Vec* Player_GetBody_1_00145770(void);
 s32 Rand_Range_3_0013D500(s32);
 void Enemy_RaycastMapB_0_0013D320(s32, Buf *, Vec *, s32, s32);
@@ -388,9 +383,9 @@ f32 Enemy_GetYawToPlayer_1_00140160(Actor *a) {
     f32 r;
     f32 d;
     Vec v;
-    r = *(f32 *)(*(s8 **)(a->unk518 + 0x198) + 0x24);
+    r = *(f32 *)(*(s8 **)&a->body->ctl.body + 0x24);
     Player_CopyPosition_1_00145760(&v);
-    sceVu0SubVector(&v, &v, *(s8 **)(a->unk518 + 0x198));
+    sceVu0SubVector(&v, &v, a->body->ctl.body);
     d = 3.1415927f + atan2f(v.x, v.z);
     d = WRAP(d) - r;
     if (!(d <= 3.1415927f)) d -= 6.2831855f;
@@ -444,9 +439,9 @@ void Enemy_CopyVec660_1_00140350(u8 *obj, f32 *v)
 }
 
 /* Enemy_GetRightVector_1_00140360 */
-void Enemy_GetRightVector_1_00140360(Obj_Enemy_GetRightVector_1_00140360 *o, f32 *v)
+void Enemy_GetRightVector_1_00140360(Actor *o, f32 *v)
 {
-    f32 a = o->b->c->yaw;
+    f32 a = o->body->ctl.body->rot.y;
     a += 1.5707964f;
     v[0] = -sinf(a);
     v[1] = 0.0f;
@@ -1832,7 +1827,7 @@ void EnemyCmd_FindSpawnPoint_0_001444F0(Msg *m) {
     u8 mask;
     f32 f21;
     u16 id;
-    O_EnemyCmd_Nop_1_00143890 *o;
+    Actor *o;
     u8 *res;
     T_EnemyCmd_FindSpawnPoint_0_001444F0 *e;
     u16 best;
@@ -1847,7 +1842,7 @@ void EnemyCmd_FindSpawnPoint_0_001444F0(Msg *m) {
     mask = m->x8;
     f21 = m->x20;
     id = m->x10;
-    o = *(O_EnemyCmd_Nop_1_00143890 **)(((s8 *)gEnemyScriptSbss_00201FA8) + 0x154);
+    o = *(Actor **)(((s8 *)gEnemyScriptSbss_00201FA8) + 0x154);
     res = Script_GetArgPtr_2_00165130(m, 4);
     e = Enemy_GetParamPtr10_1_0013E070(o);
     best = 0xFFFF;
@@ -2242,7 +2237,7 @@ void EnemyCmd_Get5B0b0_1_001451A0(s32 a)
 
 /* EnemyCmd_AddPartValue_0_001451E0 */
 void EnemyCmd_AddPartValue_0_001451E0(u8 *arg0) {
-    P_EnemyCmd_AddPartValue_0_001451E0 *p;
+    Actor *p;
     u8 a;
     s32 d;
     u8 b;
@@ -2257,7 +2252,7 @@ void EnemyCmd_AddPartValue_0_001451E0(u8 *arg0) {
     if (c & 0xFF) p->x613 = c;
     if (d != 0) {
         p->x611 = 0;
-        p->x614 = 0;
+        p->x614i = 0;
     }
 }
 
