@@ -61,11 +61,8 @@ s32 gTaskRunSbss_00201F20;
 #endif
 
 /* .bss */
-u8 gTaskRunBss_002F0F5C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F58[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F54[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F50[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F4C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F48[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gTaskRunBss_002F0F44[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gTaskRunBss_002F0F40[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTaskRunBss_002F0F5C[0x4] __attribute__((section(".bss")));
+u8 gTaskRunBss_002F0F58[0x4] __attribute__((section(".bss")));
+u8 gTaskRunBss_002F0F54[0x4] __attribute__((section(".bss")));
+u8 gTaskRunBss_002F0F50[0x4] __attribute__((section(".bss")));
+s32 gTaskRunBss_002F0F40[0x4] __attribute__((section(".bss")));

@@ -60,7 +60,7 @@ extern s8 gStr31f_001FD350[];
 typedef union { f32 raw[0x8]; S_DbCharProc_DrawInfo_0_00196330 v; } U_gDbCharProcDrawInfoData_001F2EE0;
 extern U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0;
 void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1, u32 mode, s32 a3) {
-    S_DbCharProc_DrawInfo_0_00196330 t __attribute__((aligned(16))) = gDbCharProcDrawInfoData_001F2EE0.v;
+    S_DbCharProc_DrawInfo_0_00196330 t = gDbCharProcDrawInfoData_001F2EE0.v;
     s8 buf[0x100] = {0};
     Col_DbCharProc_DrawInfo_0_00196330 col;
     Sprite_DbCharProc_DrawInfo_0_00196330 *r;
@@ -276,24 +276,23 @@ s32 gDbCharProcDrawInfoSbss_00202188;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gDbCharProcDrawInfoRodata_001FD328[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
-s8 gStrHpD_001FD330[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "HP %d\000";
-s8 gStrHp_001FD338[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "HP ----\000";
-s8 gStr3d_001FD340[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%3d\000\000\000\000\000";
-s8 gDbCharProcDrawInfoRodata_001FD348[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
-s8 gStr31f_001FD350[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%3.1f\000";
+s8 gDbCharProcDrawInfoRodata_001FD328[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
+s8 gStrHpD_001FD330[0x6] __attribute__((section(".rodata"))) = "HP %d\000";
+s8 gStrHp_001FD338[0x8] __attribute__((section(".rodata"))) = "HP ----\000";
+s8 gStr3d_001FD340[0x8] __attribute__((section(".rodata"))) = "%3d\000\000\000\000\000";
+s8 gDbCharProcDrawInfoRodata_001FD348[0x8] __attribute__((section(".rodata"))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
+s8 gStr31f_001FD350[0x6] __attribute__((section(".rodata"))) = "%3.1f\000";
 
 /* .data */
 #pragma explicit_zero_data on
-u8 gDatabookCharUpdateWrapData_001F2E80[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookCharUpdateWrapData_001F2EC0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
-U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+u8 gDatabookCharUpdateWrapData_001F2E80[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookCharUpdateWrapData_001F2EC0 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookCharUpdateWrapData_001F2E80, 7, 0xc0400000, 0, 0 } };
+U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 /* .bss */
-s32 gDatabookCharUpdateWrapBss_004A13E0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gDbCharProcDrawInfoBss_004A13DC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbCharProcDrawInfoBss_004A13D0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gDbCharProcDrawInfoBss_004A13CC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbCharProcDrawInfoBss_004A13B4[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbCharProcDrawInfoBss_004A13A0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gDatabookCharUpdateWrapBss_004A11A0[0x80] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gDatabookCharUpdateWrapBss_004A13E0[0x4] __attribute__((section(".bss")));
+u8 gDbCharProcDrawInfoBss_004A13DC[0x4] __attribute__((section(".bss")));
+u8 gDbCharProcDrawInfoBss_004A13D0[0xc] __attribute__((section(".bss")));
+u8 gDbCharProcDrawInfoBss_004A13CC[0x4] __attribute__((section(".bss")));
+u8 gDbCharProcDrawInfoBss_004A13A0[0x2c] __attribute__((section(".bss")));
+s32 gDatabookCharUpdateWrapBss_004A11A0[0x80] __attribute__((section(".bss")));

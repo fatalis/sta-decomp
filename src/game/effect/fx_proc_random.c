@@ -142,10 +142,10 @@ void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o) {
 /* FxProc_FollowEnemy_0_001489B0 */
 
 void FxProc_FollowEnemy_0_001489B0(s8 *a0) {
-    f32 c[4] __attribute__((aligned(16)));
-    f32 b[4] __attribute__((aligned(16)));
-    f32 a[4] __attribute__((aligned(16)));
-    f32 m[16] __attribute__((aligned(16)));
+    f32 c[4];
+    f32 b[4];
+    f32 a[4];
+    f32 m[16];
     s32 it;
     u16 id;
     s8 *p;

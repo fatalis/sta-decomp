@@ -193,8 +193,8 @@ void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my) {
     f32 *m;
     f32 a;
     f32 b;
-    f32 t[4][4] __attribute__((aligned(16)));
-    f32 r[4][4] __attribute__((aligned(16)));
+    f32 t[4][4];
+    f32 r[4][4];
     f32 x;
     f32 y;
     s32 s;

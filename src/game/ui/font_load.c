@@ -191,12 +191,10 @@ s32 gFontLoadSbss_002020D0;
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gFontLoadRodata_001FCCC0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_00\000\000\000\000\000";
-u8 gFontLoadRodata_001FCCD0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_01\000\000\000\000\000";
-u8 gFontLoadRodata_001FCCE0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_02\000\000\000\000\000";
+u8 gFontLoadRodata_001FCCC0[0x10] __attribute__((section(".rodata"))) = "sta_font_00\000\000\000\000\000";
+u8 gFontLoadRodata_001FCCD0[0x10] __attribute__((section(".rodata"))) = "sta_font_01\000\000\000\000\000";
+u8 gFontLoadRodata_001FCCE0[0x10] __attribute__((section(".rodata"))) = "sta_font_02\000\000\000\000\000";
 
 /* .bss */
-u16 gTextRenderBss_0048D360[0x400] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gFontLoadBss_0048D358[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-s32 gFontLoadBss_0048D354[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gFontLoadBss_0048D350[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u16 gTextRenderBss_0048D360[0x400] __attribute__((section(".bss")));
+s32 gFontLoadBss_0048D350[0x4] __attribute__((section(".bss")));

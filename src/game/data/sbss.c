@@ -357,4 +357,4 @@ u8 gGameMainSbss_00201E94[0x4];
 f32 gGameMainSbss_00201E90;
 u8 gMapSbss_00201E8C[0x4];
 u8 gMapSbss_00201E88[0x4];
-u8 gMapSbss_00201E80[0x8] __attribute__((aligned(16)));
+u8 gMapSbss_00201E80[0x8];

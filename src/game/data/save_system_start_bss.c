@@ -22,4 +22,4 @@ s32 gSeDmaBss_004BAA40[0x1];
 u8 gSeDmaBss_004BAA34[0xc] __attribute__((aligned(4))); /* also D_004BAA36 */
 s32 gSeDmaBss_004BAA30[0x1];
 s32 gSeDmaBss_004BAA2C[0x1];
-u8 gSeBss_004BAA28[0x4] __attribute__((aligned(8)));
+u8 gSeBss_004BAA28[0x4];

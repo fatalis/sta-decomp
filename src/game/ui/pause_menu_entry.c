@@ -4,13 +4,12 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
+#pragma readonly_strings on
 typedef struct { s32 state; s32 buttons; u8 next; u8 pad[5]; u8 pad_e; } Menu;
 typedef struct { u8 pad[0x10]; s32 count; u8 pad2[0x14]; f32 base; } Info;
 typedef struct { u8 r, g, b, a; } Col;
 typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
 extern s32 D_004A32CC[];
-extern u8 gPauseMenuEntryRodata_001FD610[];
-extern u8 gPauseMenuEntryRodata_001FD648[];
 extern char gPauseMenuEntryRodata_001FD650[];
 extern s32 gPauseMenuEntrySbss_00202204;
 void PauseMenu_Update_0_0019E400(Menu *m);
@@ -28,11 +27,10 @@ void Text_Draw_2_001875C0(void *p, s32 n, Col c, f32 x, f32 y, f32 s);
 /* .bss */
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gPauseMenuEntryRodata_001FD610[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "ITEM\000";
 
-s32 gPauseMenuEntryBss_004A32C8[0x6] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+extern s32 gPauseMenuEntryBss_004A32C8[];
 
-f32 D_004A32B0[0x6];
+f32 D_004A32B0[0xc];
 
 void PauseMenu_Update_0_0019E400(Menu *m) {
     Info *info;
@@ -106,10 +104,7 @@ void PauseMenu_Update_0_0019E400(Menu *m) {
 
 /* PauseMenu_GetEntry_0_0019E780 */
 #pragma explicit_zero_data on
-const u8 D_001FD618[0x10] __attribute__((aligned(8))) = "EQUIPMENT\000\000\000\000\000\000\000";
-const u8 D_001FD628[0x10] __attribute__((aligned(8))) = "DATABOOK\000\000\000\000\000\000\000\000";
-const u8 D_001FD638[0xa] = "LOAD GAME\000";
-s32 D_001F3140[0x8] = { (s32)gPauseMenuEntryRodata_001FD610, (s32)D_001FD618, (s32)D_001FD628, (s32)D_001FD638, (s32)gPauseMenuEntryRodata_001FD648 };
+s32 D_001F3140[0x8] = { (s32)"ITEM", (s32)"EQUIPMENT", (s32)"DATABOOK", (s32)"LOAD GAME", (s32)"OPTION" };
 s32 PauseMenu_GetEntry_0_0019E780(s32 i)
 {
     if (i < 0 || i > 5)
@@ -150,5 +145,4 @@ s32 gPauseMenuEntrySbss_00202204;
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gPauseMenuEntryRodata_001FD648[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "OPTION\000";
-char gPauseMenuEntryRodata_001FD650[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7e, 0x6f, -0x7e, 0x60, -0x7e, 0x74, -0x7e, 0x72, -0x7e, 0x64, 0, 0, 0, 0, 0, 0 };
+char gPauseMenuEntryRodata_001FD650[0x10] __attribute__((section(".rodata"))) = { -0x7e, 0x6f, -0x7e, 0x60, -0x7e, 0x74, -0x7e, 0x72, -0x7e, 0x64, 0, 0, 0, 0, 0, 0 };

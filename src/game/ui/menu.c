@@ -130,41 +130,41 @@ f32 fabsf(f32);
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
-s32 gMenuBss_004A0B30[0x8] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s8 gMenuBss_004A0B2C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMenuBss_004A0B28[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gMenuBss_004A0B24[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s8 gMenuBss_004A0B20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gMenuBss_004A0B1C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gMenuBss_004A0B18[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gMenuBss_004A0B14[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gMenuBss_004A0B10[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-volatile u32 gMenuBss_004A0B0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMenuBss_004A0B30[0x8] __attribute__((section(".bss")));
+s8 gMenuBss_004A0B2C[0x4] __attribute__((section(".bss")));
+u8 gMenuBss_004A0B28[0x4] __attribute__((section(".bss")));
+s32 gMenuBss_004A0B24[0x1] __attribute__((section(".bss")));
+s8 gMenuBss_004A0B20[0x4] __attribute__((section(".bss")));
+f32 gMenuBss_004A0B1C[0x1] __attribute__((section(".bss")));
+f32 gMenuBss_004A0B18[0x1] __attribute__((section(".bss")));
+f32 gMenuBss_004A0B14[0x1] __attribute__((section(".bss")));
+f32 gMenuBss_004A0B10[0x1] __attribute__((section(".bss")));
+volatile u32 gMenuBss_004A0B0C[0x1] __attribute__((section(".bss")));
 
 s16 D_004A0AF0[0xe];
 s32 D_004A0AE0[0x4];      /* also D_004A0AE8, D_004A0AEC */
 u8 D_004A0950[0x190];
 u8 D_004A0900[0x50];
-u32 D_004A08C8[0xe] __attribute__((aligned(8)));
-u8 D_004A06C0[0x208];      /* also D_004A08C4 */
+extern u32 D_004A08C8[];
+u8 D_004A06C0[0x240];
 s32 D_004A0680[0x10];
-s32 D_004A0674[0x3] __attribute__((aligned(4)));      /* also D_004A0678, D_004A067C */
-s32 D_004A0470[0x81];
+extern s32 D_004A0674[];
+s32 D_004A0470[0x84];
 s32 D_004A0430[0x10];
-s32 D_004A0424[0x3] __attribute__((aligned(4)));      /* also D_004A0428, D_004A042C */
-s32 D_004A0220[0x81];
+extern s32 D_004A0424[];
+s32 D_004A0220[0x84];
 s32 D_004A01E0[0x10];
-s32 D_004A01D4[0x3] __attribute__((aligned(4)));      /* also D_004A01D8, D_004A01DC */
-u8 D_0049FFD0[0x204];
+extern s32 D_004A01D4[];
+u8 D_0049FFD0[0x210];
 s32 D_0049FF90[0x10];
-s32 D_0049FF84[0x3] __attribute__((aligned(4)));      /* also D_0049FF88, D_0049FF8C */
-u8 D_0049FD80[0x204];
+extern s32 D_0049FF84[];
+u8 D_0049FD80[0x210];
 s32 D_0049FD40[0x10];
-s32 D_0049FD34[0x3] __attribute__((aligned(4)));      /* also D_0049FD38, D_0049FD3C */
-u8 D_0049FB30[0x204];
+extern s32 D_0049FD34[];
+u8 D_0049FB30[0x210];
 s32 D_0049FAF0[0x10];
-s32 D_0049FAE4[0x3] __attribute__((aligned(4)));      /* also D_0049FAE8, D_0049FAEC */
-s32 D_0049F8E0[0x81];
+extern s32 D_0049FAE4[];
+s32 D_0049F8E0[0x84];
 /* 0x0049F8E0..0x004A06C0 is six 0x250-byte records, likely one
    struct { u8 buf[0x204]; s32 a; u32 b; s32 c; s32 d[0x10]; } [6]
    (buf at +0, a/b/c at +0x204, d at +0x210); the code still names each
@@ -810,9 +810,9 @@ f:
 /* data twins (src/game/data/sbss.c): gMenuSbss_002020DC */
 s32 gMenuSbss_002020DC;
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F27B0__grp: gMenuData_001F27B0@0x0 */
-f32 D_001F27B0__grp[0x4] __attribute__((aligned(16))) = { 0.0f, 0.0f, 640.0f, 448.0f };
+f32 D_001F27B0__grp[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F27C0__grp: gMenuData_001F27C0@0x0 */
-f32 D_001F27C0__grp[0x4] __attribute__((aligned(16))) = { 0.0f, 0.0f, 256.0f, 256.0f };
+f32 D_001F27C0__grp[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 void Credits_Update_0_001DCC30(void);
 void Databook_UpdateWrap_0_00195410(void);
 void DbChar_UpdateWrap_0_00196930(void);
@@ -843,7 +843,7 @@ void Title_ResetOnEvent_0_001A3C70(void);
 void Title_StartNewGame_0_001A4930(void);
 void Title_UpdateWrap_0_001A3EB0(void);
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F27D0__grp: gMenuData_001F27D0@0x0 */
-s32 D_001F27D0__grp[0x2c] __attribute__((aligned(16))) = { (s32)MenuProc_CheckReady_0_0018B2E0, (s32)Title_LoadGame_0_001A35B0, 0, (s32)Title_UpdateWrap_0_001A3EB0, (s32)Title_ResetOnEvent_0_001A3C70, (s32)Credits_Update_0_001DCC30, (s32)TitleMenu_Update_1_001A4010, (s32)Title_StartNewGame_0_001A4930, 0, (s32)SaveMenu_Open_1_0018D360, (s32)LoadMenu_Open_0_001939B0, (s32)SaveMenu_HandleEvent_0_0018C4C0, (s32)LoadMenu_HandleEvent_0_00192900, (s32)Option_Update_2_0018EAE0, 0, 0, 0, (s32)MapSheet_Update_0_001ED740, (s32)Hud_Update_1_0019B560, (s32)Pause_HandleEvent_0_0019E810, (s32)PauseMenu_Open_0_0019E2F0, (s32)ItemMenu_Open_0_0019D290, (s32)Equip_Open_0_001997A0, 0, (s32)Databook_UpdateWrap_0_00195410, (s32)DbMap_UpdateWrap_0_00198BD0, (s32)DbChar_UpdateWrap_0_00196930, (s32)DbItem_Open_0_001979C0, 0, 0, 0, (s32)Storage_Open_0_001A32A0, 0, 0, (s32)Shop_Open_1_001A1B40, 0, (s32)Ending_Update_0_001ED9A0, (s32)Ending_HandleEvent_0_001EDCC0, 0, (s32)Loading_Nop_0_0018E440, (s32)GameOver_Update_2_0019EDC0, (s32)Ending_OpenLoadMenu_0_00194F60, 0, 0 };
+s32 D_001F27D0__grp[0x2c] = { (s32)MenuProc_CheckReady_0_0018B2E0, (s32)Title_LoadGame_0_001A35B0, 0, (s32)Title_UpdateWrap_0_001A3EB0, (s32)Title_ResetOnEvent_0_001A3C70, (s32)Credits_Update_0_001DCC30, (s32)TitleMenu_Update_1_001A4010, (s32)Title_StartNewGame_0_001A4930, 0, (s32)SaveMenu_Open_1_0018D360, (s32)LoadMenu_Open_0_001939B0, (s32)SaveMenu_HandleEvent_0_0018C4C0, (s32)LoadMenu_HandleEvent_0_00192900, (s32)Option_Update_2_0018EAE0, 0, 0, 0, (s32)MapSheet_Update_0_001ED740, (s32)Hud_Update_1_0019B560, (s32)Pause_HandleEvent_0_0019E810, (s32)PauseMenu_Open_0_0019E2F0, (s32)ItemMenu_Open_0_0019D290, (s32)Equip_Open_0_001997A0, 0, (s32)Databook_UpdateWrap_0_00195410, (s32)DbMap_UpdateWrap_0_00198BD0, (s32)DbChar_UpdateWrap_0_00196930, (s32)DbItem_Open_0_001979C0, 0, 0, 0, (s32)Storage_Open_0_001A32A0, 0, 0, (s32)Shop_Open_1_001A1B40, 0, (s32)Ending_Update_0_001ED9A0, (s32)Ending_HandleEvent_0_001EDCC0, 0, (s32)Loading_Nop_0_0018E440, (s32)GameOver_Update_2_0019EDC0, (s32)Ending_OpenLoadMenu_0_00194F60, 0, 0 };
 void Credits_DrawFrame_0_001DC900(void);
 void Hud_DrawMain_0_0019A8B0(void);
 void Hud_Draw_0_0018E480(void);
@@ -860,7 +860,7 @@ void Title_Nop_2_001A35A0(void);
 void Title_PlayOpening_2_001A3C10(void);
 void Title_PlayPrologue_2_001A4890(void);
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F2880__grp: gMenuData_001F2880@0x0 */
-s32 D_001F2880__grp[0x14] __attribute__((aligned(16))) = { (s32)MenuProc_DrawList_0_0018B180, (s32)Title_Nop_2_001A35A0, 0, (s32)Title_DrawLogo_0_001A3CC0, (s32)Title_PlayOpening_2_001A3C10, (s32)Credits_DrawFrame_0_001DC900, (s32)Title_Draw_0_001A3FB0, (s32)Title_PlayPrologue_2_001A4890, 0, (s32)SaveMenu_DrawFrame_0_0018D1F0, (s32)LoadMenu_DrawFrame_0_00193880, (s32)MenuProc_DrawItemList_0_0018B860, (s32)LoadMenu_DrawList_0_00191CB0, (s32)Hud_Draw_0_0018E480, 0, 0, 0, (s32)MapSheet_Draw_0_001ED630, (s32)Hud_DrawMain_0_0019A8B0, (s32)Pause_DrawText_2_0019E7C0 };
+s32 D_001F2880__grp[0x14] = { (s32)MenuProc_DrawList_0_0018B180, (s32)Title_Nop_2_001A35A0, 0, (s32)Title_DrawLogo_0_001A3CC0, (s32)Title_PlayOpening_2_001A3C10, (s32)Credits_DrawFrame_0_001DC900, (s32)Title_Draw_0_001A3FB0, (s32)Title_PlayPrologue_2_001A4890, 0, (s32)SaveMenu_DrawFrame_0_0018D1F0, (s32)LoadMenu_DrawFrame_0_00193880, (s32)MenuProc_DrawItemList_0_0018B860, (s32)LoadMenu_DrawList_0_00191CB0, (s32)Hud_Draw_0_0018E480, 0, 0, 0, (s32)MapSheet_Draw_0_001ED630, (s32)Hud_DrawMain_0_0019A8B0, (s32)Pause_DrawText_2_0019E7C0 };
 void Credits_DrawBg_0_001DCE70(void);
 void Option_DrawFrame_0_0018E980(void);
 /* data twins (src/game/data/sbss.c): gMenuSbss_002020E8 */
@@ -892,13 +892,13 @@ s32 gMenuSbss_00202100;
 #endif
 
 /* .bss */
-s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
 void Option_DrawFrame_0_0018E980(void);
-void (*gMenuData_001F2930[0x2c])(void *) __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-f32 gMenuData_001F29E0[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
-f32 gMenuData_001F29E4[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
-f32 gMenuData_001F29E8[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
-f32 gMenuData_001F29EC[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
+void (*gMenuData_001F2930[0x2c])(void *) __attribute__((section(".data"))) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+f32 gMenuData_001F29E0[0x1] __attribute__((section(".data"))) = { -2.89f };
+f32 gMenuData_001F29E4[0x1] __attribute__((section(".data"))) = { -2.89f };
+f32 gMenuData_001F29E8[0x1] __attribute__((section(".data"))) = { -2.89f };
+f32 gMenuData_001F29EC[0x1] __attribute__((section(".data"))) = { -2.89f };

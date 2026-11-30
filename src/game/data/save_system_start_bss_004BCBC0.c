@@ -9,4 +9,4 @@ u8 gMovieParamsBss_004BD320[0x60];
 s32 gMovieParamsBss_004BD31C[0x1];
 s32 gMovieBss_004BD318[0x1];
 s32 gMovieBss_004BD314[0x1];
-u8 gMovieBss_004BD310[0x4] __attribute__((aligned(16))); /* also D_004BD311, D_004BD312, D_004BD313 */
+u8 gMovieBss_004BD310[0x4]; /* also D_004BD311, D_004BD312, D_004BD313 */

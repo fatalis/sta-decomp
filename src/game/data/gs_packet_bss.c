@@ -39,4 +39,4 @@ u8 gMdlDrawWithOverlayBss_002F15D4[0x4];
 u8 gMdlDrawWithOverlayBss_002F15D0[0x4];
 u8 gMdlDrawWithOverlayBss_002F15C8[0x8];
 u8 gMdlDrawWithOverlayBss_002F15C4[0x4];
-u8 gMdlDrawWithOverlayBss_002F15C0[0x4] __attribute__((aligned(16)));
+u8 gMdlDrawWithOverlayBss_002F15C0[0x4];

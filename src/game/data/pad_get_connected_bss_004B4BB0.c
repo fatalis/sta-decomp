@@ -13,4 +13,4 @@ s32 gMapBss_004B4BC0[0x1];
 u8 gMapBss_004B4BBC[0x4]; /* also D_004B4BBE */
 s32 gMapBss_004B4BB8[0x1];
 s32 gMapBss_004B4BB4[0x1];
-s32 gMapBss_004B4BB0[0x1] __attribute__((aligned(16)));
+s32 gMapBss_004B4BB0[0x1];

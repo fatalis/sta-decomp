@@ -105,7 +105,7 @@ static inline void cat(s8 *d, s8 *s) { s32 n = strlen(s); memcpy(d + strlen(d), 
 
 void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
     s8 buf[0x400];
-    S t __attribute__((aligned(16)));
+    S t;
     Col col;
     s8 *s;
 
@@ -184,8 +184,7 @@ s32 gMenuProcSbss_00202120[2];
 /* .rodata */
 #pragma explicit_zero_data on
 s8 gMenuProcRodata_001FCCF0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { -0x7f, -0x65, -0x7f, 0x46, 0, 0, 0, 0 };
-s8 gMenuProcRodata_001FCCF8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x7e, -0x7f, 0x46, 0, 0, 0, 0 };
+s8 gMenuProcRodata_001FCCF8[0x8] __attribute__((section(".rodata"))) = { -0x7f, 0x7e, -0x7f, 0x46, 0, 0, 0, 0 };
 
 /* .bss */
-u8 gMenuProcBss_004A0F98[0x28] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gMenuProcBss_004A0F90[0x2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gMenuProcBss_004A0F90[0xc] __attribute__((section(".bss")));

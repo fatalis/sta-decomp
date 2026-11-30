@@ -107,7 +107,7 @@ void OptionProc_Back_0_00191C40(O *o) {
 }
 
 /* .bss */
-f32 gOptionLerpBss_004A10B0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gOptionLerpBss_004A10B0[0x4] __attribute__((section(".bss")));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

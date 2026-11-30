@@ -67,11 +67,10 @@ void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a) {
 }
 
 /* .bss */
-u8 gMapSheetBss_004BE11C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMapSheetBss_004BE110[0xc] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMapSheetBss_004BE10C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMapSheetBss_004BE0F4[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gMapSheetBss_004BE0E0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gMapSheetBss_004BE11C[0x4] __attribute__((section(".bss")));
+u8 gMapSheetBss_004BE110[0xc] __attribute__((section(".bss")));
+u8 gMapSheetBss_004BE10C[0x4] __attribute__((section(".bss")));
+u8 gMapSheetBss_004BE0E0[0x2c] __attribute__((section(".bss")));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

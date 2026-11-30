@@ -577,11 +577,11 @@ s32 gSfxAllSbss_00201FB0;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gSfxAllRodata_001FB8D0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "SFX(%d) not found from STAM\000\000\000\000\000";
-const s8 gSfxAllRodata_001FB8F0[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+s8 gSfxAllRodata_001FB8D0[0x20] __attribute__((section(".rodata"))) = "SFX(%d) not found from STAM\000\000\000\000\000";
+const s8 gSfxAllRodata_001FB8F0[0x1] __attribute__((section(".rodata"))) = { 0x53 };
 s8 gSfxAllRodata_001FB8F1[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
 s8 gSfxAllRodata_001FB8F2[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x41 };
 s8 gSfxAllRodata_001FB8F3[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x4d, 0, 0, 0, 0 };
 
 /* .bss */
-u8 gSfxAllBss_0042D7E0[0x70] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSfxAllBss_0042D7E0[0x70] __attribute__((section(".bss")));

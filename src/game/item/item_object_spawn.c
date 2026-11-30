@@ -113,8 +113,8 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_Drop_0_001AE900;
-typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec_ItemObj_SpawnFromMap_0_001AEE80;
-typedef struct { Vec_ItemObj_SpawnFromMap_0_001AEE80 m[4]; } __attribute__((aligned(16))) Mtx_ItemObj_SpawnFromMap_0_001AEE80;
+typedef struct { f32 x, y, z, w; } Vec_ItemObj_SpawnFromMap_0_001AEE80;
+typedef struct { Vec_ItemObj_SpawnFromMap_0_001AEE80 m[4]; } Mtx_ItemObj_SpawnFromMap_0_001AEE80;
 typedef struct {
     u8 pad[0x10];
     s32 f10;
@@ -152,7 +152,7 @@ typedef struct {
     f32 fB4;
     u8 padB8[0xD0 - 0xB8];
 } Obj_ItemObj_SpawnFromMap_0_001AEE80;
-typedef struct { Vec m[4]; } __attribute__((aligned(16))) MtxA;
+typedef struct { Vec m[4]; } MtxA;
 typedef struct {
     u8 pad[0x10];
     s32 f10;
@@ -227,7 +227,7 @@ extern Vec gItemObjectSpawnData_001F3830;
 extern s32 gPlayerSbss_002022BC;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-Obj3D gItemObjectSpawnBss_004AC630[4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Obj3D gItemObjectSpawnBss_004AC630[4] __attribute__((section(".bss")));
 
 extern s16 D_004AC5A4[];
 /* Keep both banks in the same .bss block as their header when the data
@@ -880,8 +880,8 @@ s32 gItemObjectSpawnSbss_0020228C;
 
 /* .data */
 #pragma explicit_zero_data on
-Vec gItemObjectSpawnData_001F3820 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec gItemObjectSpawnData_001F3830 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec gItemObjectSpawnData_001F3820 __attribute__((section(".data"))) = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec gItemObjectSpawnData_001F3830 __attribute__((section(".data"))) = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 /* .bss */
-volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0 __attribute__((section(".bss")));

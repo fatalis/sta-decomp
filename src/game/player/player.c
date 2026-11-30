@@ -17,6 +17,7 @@
 #include "game/map.h"
 #include "game/map_object.h"
 #include "game/script.h"
+#pragma readonly_strings on
 typedef union { u32 w; Flags8 f; } Col_Player_DrawWeapon_0_001BCFF0;
 typedef struct { Vec p; Vec r; u8 pad[0x40]; Col_Player_DrawWeapon_0_001BCFF0 c; } P_Player_DrawWeapon_0_001BCFF0;
 typedef struct { u8 pad[0x160]; Flags8 f; u8 pad2[3]; s32 h; u8 pad3[8]; } E_Player_DrawWeapon_0_001BCFF0_;
@@ -604,7 +605,6 @@ extern u32 gPlayerData_001F3880[][8];
 extern G *gPlayerSdata_00201E20;
 extern u32 gPlayerData_001F3860[][8];
 extern M2C_UNK gHudMarkerBss_004B4BE0[];
-extern char gStrRifle01_001FDC08[];
 extern char gStrJyo_001FDC10[];
 extern char gStrDm09_001FDC18[];
 extern char gStrDm10_001FDC20[];
@@ -1730,10 +1730,10 @@ s32 Player_TryPickup_0_001C0550(A_Player_UpdateEquipSounds_0_001BF940_ *a0) {
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 
 void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n) {
-    f32 m2[4][4] __attribute__((aligned(16)));
-    f32 m1[4][4] __attribute__((aligned(16)));
-    f32 w[4] __attribute__((aligned(16)));
-    f32 v[4] __attribute__((aligned(16)));
+    f32 m2[4][4];
+    f32 m1[4][4];
+    f32 w[4];
+    f32 v[4];
     f32 ang;
 
     ang = -12.0f * (3.1415927f * n) / 180.0f;
@@ -1761,14 +1761,14 @@ void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n) {
 /* Player_BlendHandMatrix_0_001C0860 */
 
 void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
-    f32 m[4][4] __attribute__((aligned(16)));
-    f32 c[4] __attribute__((aligned(16)));
-    f32 b[4] __attribute__((aligned(16)));
-    f32 q1[4] __attribute__((aligned(16)));
-    f32 q2[4] __attribute__((aligned(16)));
-    f32 s[4] __attribute__((aligned(16)));
-    f32 q[4] __attribute__((aligned(16)));
-    f32 v[4] __attribute__((aligned(16)));
+    f32 m[4][4];
+    f32 c[4];
+    f32 b[4];
+    f32 q1[4];
+    f32 q2[4];
+    f32 s[4];
+    f32 q[4];
+    f32 v[4];
 
     if (flag == 0) {
         ItemObj_GetMatrix_0_001ADC60(a1, m);
@@ -4796,7 +4796,7 @@ void Player_LoadModel_1_001C9CD0(s8 *a) {
     *(s16 *)(*(s8 **)(o + 0x18) + 0x53A) = -1;
     *(u8 *)(o + 0x39C) = 0;
     Arc_LoadFile_2_00159DD0(0x374169A, gEnemyListSbss_00202278, o + 0x3A8, &tmp);
-    *(s32 *)(o + 0x3B0) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrRifle01_001FDC08), *(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x3B0) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("RIFLE01"), *(s32 *)(o + 0x3A8));
     *(s32 *)(o + 0x3B4) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrJyo_001FDC10), *(s32 *)(o + 0x3A8));
     *(s32 *)(o + 0x448) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrDm09_001FDC18), *(s32 *)(o + 0x3A8));
     *(s32 *)(o + 0x44C) = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80(gStrDm10_001FDC20), *(s32 *)(o + 0x3A8));
@@ -4862,13 +4862,13 @@ G *gPlayerSdata_00201E20 = (G *)gPlayerBss_004B4D10;
 s32 gPlayerSbss_002022BC;
 Actor *gPlayerSbss_002022E4;
 /* data group (src/game/data/player_data.c): gPlayerData_001F3860__grp: gPlayerData_001F3860@0x0, gPlayerData_001F3870@0x10, gPlayerData_001F3880@0x20 */
-int gPlayerData_001F3860__grp[0x18] __attribute__((aligned(16))) = { 0x447a0000, 0x466a6000, 0, 0x3f800000, 0x3f800000, 0x3dcccccd, 0, 0, 0x708, 0x96, 0xe10, 0x708, 0xa8c, 0x708, 0, 0, 0xa8c, 0x1c2, 0x1518, 0xa8c, 0xe10, 0xa8c, 0, 0 };
+int gPlayerData_001F3860__grp[0x18] = { 0x447a0000, 0x466a6000, 0, 0x3f800000, 0x3f800000, 0x3dcccccd, 0, 0, 0x708, 0x96, 0xe10, 0x708, 0xa8c, 0x708, 0, 0, 0xa8c, 0x1c2, 0x1518, 0xa8c, 0xe10, 0xa8c, 0, 0 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2070__grp: gPlayerData_001F2070@0x0, gPlayerData_001F2074@0x4, gPlayerData_001F2078@0x8, gPlayerData_001F207C@0xc */
-unsigned int gPlayerData_001F2070__grp[0x4] __attribute__((aligned(16))) = { 0x40000000, 0x0, 0x3f800000, 0x0 };
+unsigned int gPlayerData_001F2070__grp[0x4] = { 0x40000000, 0x0, 0x3f800000, 0x0 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2080__grp: gPlayerData_001F2080@0x0, gPlayerData_001F2084@0x4, gPlayerData_001F208C@0xc, gPlayerData_001F2090@0x10, gPlayerData_001F2094@0x14, gPlayerData_001F209C@0x1c */
-unsigned int gPlayerData_001F2080__grp[0x10] __attribute__((aligned(16))) = { 0x0, 0xc2b40000, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0xbf800000, 0x0, 0x0, 0x0, 0xbf800000 };
+unsigned int gPlayerData_001F2080__grp[0x10] = { 0x0, 0xc2b40000, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0xbf800000, 0x0, 0x0, 0x0, 0xbf800000 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F20C0__grp: gPlayerData_001F20C0@0x0, gPlayerData_001F20C4@0x4, gPlayerData_001F20C8@0x8, gPlayerData_001F20D0@0x10, gPlayerData_001F20D4@0x14, gPlayerData_001F20D8@0x18 */
-unsigned int gPlayerData_001F20C0__grp[0x10] __attribute__((aligned(16))) = { 0x43000000, 0x43000000, 0x43000000, 0x43000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x43000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
+unsigned int gPlayerData_001F20C0__grp[0x10] = { 0x43000000, 0x43000000, 0x43000000, 0x43000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x43000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 /* data twins (src/game/data/sbss.c): gPlayerSbss_002022DC */
 f32 gPlayerSbss_002022DC;
 /* data twins (src/game/data/sdata.c): gPlayerSdata_00201E24 */
@@ -4890,30 +4890,29 @@ s32 gPlayerSbss_002022D8;
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gStrRifle01_001FDC08[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "RIFLE01\000";
-char gStrJyo_001FDC10[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "JYO\000\000\000\000\000";
+char gStrJyo_001FDC10[0x8] __attribute__((section(".rodata"))) = "JYO\000\000\000\000\000";
 char gStrDm09_001FDC18[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_09\000";
 char gStrDm10_001FDC20[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_10\000";
 char gStrTen_001FDC28[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "TEN\000\000";
 unsigned char pad_001FDC2D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
 
 /* .bss */
-u8 gPlayerBss_004B4D10[0x10a0] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-f32 gPlayerBss_004B4D0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_004B4D08[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_004B4D04[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gPlayerBss_004B4D00[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-Vec gPlayerBss_004B4CF0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-f32 gPlayerBss_004B4CEC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gPlayerBss_004B4CE0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gPlayerBss_004B4CDC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gPlayerBss_004B4CD0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-Vec gPlayerBss_004B4CC0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4CB0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4CA0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4C90[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4C80[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4C70[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4C60[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gPlayerBss_004B4C50[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gPlayerBss_004B4C40[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gPlayerBss_004B4D10[0x10a0] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4D0C[0x1] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4D08[0x1] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4D04[0x1] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4D00[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4CF0 __attribute__((section(".bss")));
+f32 gPlayerBss_004B4CEC[0x1] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4CE0[0xc] __attribute__((section(".bss")));
+f32 gPlayerBss_004B4CDC[0x1] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4CD0[0xc] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4CC0[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4CB0[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4CA0[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4C90[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4C80[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4C70[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4C60[0x1] __attribute__((section(".bss")));
+Vec gPlayerBss_004B4C50[0x1] __attribute__((section(".bss")));
+u8 gPlayerBss_004B4C40[0x10] __attribute__((section(".bss")));

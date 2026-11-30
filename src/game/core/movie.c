@@ -241,18 +241,18 @@ s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop_1_001ECAB0 *);
    uninitialised objects in reverse order) */
 /* .rodata */
 #pragma explicit_zero_data on
-char gMovieRodata_00201920[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
-char gMovieRodata_00201940[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
-char gStrCdrom0_00201950[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "cdrom0\000";
-char gMovieRodata_00201958[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-char gStr1_00201960[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = ";1\000\000\000\000\000\000";
-char gStrSS_00201968[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%s%s\000";
-char gMovieRodata_00201970[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
-char gStrHost0_00201978[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "host0\000";
+char gMovieRodata_00201920[0x20] __attribute__((section(".rodata"))) = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
+char gMovieRodata_00201940[0x10] __attribute__((section(".rodata"))) = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
+char gStrCdrom0_00201950[0x7] __attribute__((section(".rodata"))) = "cdrom0\000";
+char gMovieRodata_00201958[0x8] __attribute__((section(".rodata"))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
+char gStr1_00201960[0x8] __attribute__((section(".rodata"))) = ";1\000\000\000\000\000\000";
+char gStrSS_00201968[0x5] __attribute__((section(".rodata"))) = "%s%s\000";
+char gMovieRodata_00201970[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
+char gStrHost0_00201978[0x6] __attribute__((section(".rodata"))) = "host0\000";
 
 s32 D_004BDF28[0x3];
-s32 D_004BDF14[0x5] __attribute__((aligned(4)));      /* also D_004BDF18, D_004BDF1C, D_004BDF20, D_004BDF24 */
-s32 D_004BDEE0[0xd];
+extern s32 D_004BDF14[];
+s32 D_004BDEE0[0x12];
 s32 D_004BDED0[0x4];
 u8 *D_004BDEC0[0x4];      /* also D_004BDEC4, D_004BDEC8, D_004BDECC */
 s32 D_004BD6C0[0x200];
@@ -1837,45 +1837,45 @@ s32 gMovieBss_004BD318[0x1];
 s32 gMovieBss_004BDF40[0x22] __attribute__((aligned(4)));
 s32 gMovieBss_004BDFF0[0x4] __attribute__((aligned(4)));
 u8 *gMovieBss_004BE02C[0x1];
-u8 *gMovieBss_004BE038[0x2] __attribute__((aligned(4)));
+u8 *gMovieBss_004BE038[0x2];
 s32 gMovieBss_004BE040[0xe] __attribute__((aligned(4)));
 s16 gMovieBss_004BE0D4[0x2];
 /* data group (src/game/data/sdata.c): D_00201E74__grp: gMovieSdata_00201E74@0x0 */
-s32 D_00201E74__grp[0x1] __attribute__((aligned(4))) = { -0x48ff0000 };
+s32 D_00201E74__grp[0x1] = { -0x48ff0000 };
 /* data group (src/game/data/sbss.c): D_002023EC__grp: gMovieSbss_002023EC@0x0 */
-unsigned char D_002023EC__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(4)));
+unsigned char D_002023EC__grp[0x4] __attribute__((section(".sbss")));
 /* data group (src/game/data/sbss.c): D_002023F0__grp: gMovieSbss_002023F0@0x0 */
-unsigned char D_002023F0__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
+unsigned char D_002023F0__grp[0x4] __attribute__((section(".sbss")));
 /* data group (src/game/data/sbss.c): D_002023F4__grp: gMovieSbss_002023F4@0x0 */
-unsigned char D_002023F4__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(4)));
+unsigned char D_002023F4__grp[0x4] __attribute__((section(".sbss")));
 /* data group (src/game/data/sbss.c): D_002023F8__grp: gMovieSbss_002023F8@0x0 */
-unsigned char D_002023F8__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(8)));
+unsigned char D_002023F8__grp[0x4] __attribute__((section(".sbss")));
 /* data group (src/game/data/sbss.c): D_002023FC__grp: gMovieSbss_002023FC@0x0 */
-unsigned char D_002023FC__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(4)));
+unsigned char D_002023FC__grp[0x4] __attribute__((section(".sbss")));
 /* data group (src/game/data/sbss.c): D_00202400__grp: gMovieSbss_00202400@0x0 */
 unsigned char D_00202400__grp[0x4] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
 /* data group (src/game/data/save_system_start_bss_004BCBC0.c): D_004BD310__grp: gMovieBss_004BD310@0x0 */
 unsigned char D_004BD310__grp[0x4] __attribute__((aligned(16)));
 /* data group (src/game/data/movie_bss.c): D_004BE080__grp: gMovieBss_004BE080@0x0 */
-unsigned char D_004BE080__grp[0x10] __attribute__((aligned(16)));
+unsigned char D_004BE080__grp[0x10];
 /* data group (src/game/data/movie_bss.c): D_004BDFD8__grp: gMovieBss_004BDFD8@0x0 */
-unsigned char D_004BDFD8__grp[0x4] __attribute__((aligned(8)));
+unsigned char D_004BDFD8__grp[0x4];
 /* data group (src/game/data/movie_bss.c): D_004BDFDC__grp: gMovieBss_004BDFDC@0x0 */
-unsigned char D_004BDFDC__grp[0x4] __attribute__((aligned(4)));
+unsigned char D_004BDFDC__grp[0x4];
 /* data group (src/game/data/movie_bss.c): D_004BDFE0__grp: gMovieBss_004BDFE0@0x0 */
 unsigned char D_004BDFE0__grp[0x4] __attribute__((aligned(16)));
 /* data group (src/game/data/movie_bss.c): D_004BDFE4__grp: gMovieBss_004BDFE4@0x0 */
-unsigned char D_004BDFE4__grp[0x4] __attribute__((aligned(4)));
+unsigned char D_004BDFE4__grp[0x4];
 /* data group (src/game/data/movie_bss.c): D_004BE090__grp: gMovieBss_004BE090@0x0 */
-unsigned char D_004BE090__grp[0x18] __attribute__((aligned(16)));
+unsigned char D_004BE090__grp[0x18];
 /* data group (src/game/data/movie_bss.c): D_004BE0A8__grp: gMovieBss_004BE0A8@0x0 */
 unsigned char D_004BE0A8__grp[0x28] __attribute__((aligned(8)));
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE0D8 */
-s16 gMovieBss_004BE0D8[0x4] __attribute__((aligned(4)));
+s16 gMovieBss_004BE0D8[0x4];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFC8 */
-s32 gMovieBss_004BDFC8[0x2] __attribute__((aligned(4)));
+s32 gMovieBss_004BDFC8[0x2];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDFD0 */
-s64 gMovieBss_004BDFD0[0x1] __attribute__((aligned(4)));
+s64 gMovieBss_004BDFD0[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE0D0 */
 s32 gMovieBss_004BE0D0[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BDF38 */
@@ -1911,11 +1911,11 @@ u32 gMovieBss_004BE000[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE004 */
 volatile u32 gMovieBss_004BE004[0x1];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE008 */
-volatile u32 gMovieBss_004BE008[0x2] __attribute__((aligned(4)));
+volatile u32 gMovieBss_004BE008[0x2];
 /* data twins (src/game/data/movie_bss.c): gMovieBss_004BE034 */
 s32 gMovieBss_004BE034[0x1];
 #endif
 
 /* .rodata */
 #pragma explicit_zero_data on
-s32 gStrCanTOpenFileS_00201A50[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x276e6143, 0x704f2074, 0x66206e65, 0x20656c69, 0xa7325, 0, 0, 0 };
+s32 gStrCanTOpenFileS_00201A50[0x8] __attribute__((section(".rodata"))) = { 0x276e6143, 0x704f2074, 0x66206e65, 0x20656c69, 0xa7325, 0, 0, 0 };

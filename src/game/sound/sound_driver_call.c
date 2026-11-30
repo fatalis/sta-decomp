@@ -5,7 +5,7 @@ typedef ThreadParam TP;
 typedef char *va_list;
 typedef struct { u8 pad[0x24]; void *serve; u8 pad28[0x8]; } CD;
 /* .bss */
-CD gSoundDriverCallBss_004B9EF0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+CD gSoundDriverCallBss_004B9EF0 __attribute__((section(".bss")));
 
 #pragma explicit_zero_data on
 const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20, 0x31, 0xa, 0, 0, 0, 0 };
@@ -344,17 +344,16 @@ void SndDrv_RpcServerThread_1_001D8BE0(void)
 }
 
 /* .bss */
-int gSoundDriverCallBss_004B7EB0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSoundDriverCallBss_004B7CB0[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gSoundDriverCallBss_004B7C90[0x8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gSoundDriverCallBss_004B7C40[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSoundDriverCallBss_004B7A40[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-char gSoundDriverCallBss_004B7840[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-volatile s32 gSoundDriverCallBss_004B7740[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSoundDriverCallBss_004B6A68[0xcd8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gSoundDriverCallBss_004B6A20[0x48] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSoundDriverCallBss_004B6A00[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gPadState_004B6900[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+int gSoundDriverCallBss_004B7EB0[0x10] __attribute__((section(".bss")));
+u8 gSoundDriverCallBss_004B7CB0[0x200] __attribute__((section(".bss")));
+s32 gSoundDriverCallBss_004B7C90[0x8] __attribute__((section(".bss")));
+s32 gSoundDriverCallBss_004B7C40[0x14] __attribute__((section(".bss")));
+u8 gSoundDriverCallBss_004B7A40[0x200] __attribute__((section(".bss")));
+char gSoundDriverCallBss_004B7840[0x200] __attribute__((section(".bss")));
+volatile s32 gSoundDriverCallBss_004B7740[0x40] __attribute__((section(".bss")));
+u8 gSoundDriverCallBss_004B6A20[0xd20] __attribute__((section(".bss")));
+u8 gSoundDriverCallBss_004B6A00[0x20] __attribute__((section(".bss")));
+u8 gPadState_004B6900[0x100] __attribute__((section(".bss")));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
+#pragma readonly_strings on
 typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[1]; } H;
 typedef struct { s32 a; s32 b; char p8[0x10]; s32 x18; char p1c[2]; s16 h1e; char p20[0x30]; } E_SndEmit_StopAllA_1_0012F640;
 typedef struct { u8 pad[0x1D]; s8 b1D; s16 h1E; u8 pad2[0x30]; } S_SndEmit_Update_1_0012F6F0;
@@ -125,7 +126,6 @@ extern E_SndCh_IsPlaying_1_00131060 gSoundBankLoadBss_0022CBC0[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
 extern Snd *gSoundEmitterSbss_00201ED0;
-extern u8 gSoundEmitterRodata_001FABB8[];
 extern u8 gSoundEmitterRodata_001FABC0[];
 extern s32 gSoundEmitterSbss_00201ED8;
 extern s16 gSoundEmitterSbss_00201EE4;
@@ -645,7 +645,7 @@ s32 Strm_PlayFile_2_00130590(s32 arg0, s32 arg1, s32 arg2) {
     Strm_DrvSetVolume_1_001D8CA0(1, gSoundEmitterSbss_00201EE0.vol, gSoundEmitterSbss_00201EE0.vol);
     if (arg2) gSoundEmitterSbss_00201EE0.b2 = 1; else gSoundEmitterSbss_00201EE0.b2 = 0;
     if (arg1 == 0) {
-        sprintf(name, gSoundEmitterRodata_001FABB8, arg0);
+        sprintf(name, "%s;1", arg0);
         while (sceCdSearchFile(info, name) == 0) {
             s32 r = sceCdGetError();
             i++;
@@ -1106,7 +1106,7 @@ Snd *gSoundEmitterSbss_00201ED0;
 /* data group (src/game/data/sbss.c): D_00201EE0__grp: gSoundEmitterSbss_00201EE0@0x0 */
 u8 D_00201EE0__grp[0x4] __attribute__((aligned(16)));
 /* data group (src/game/data/gs_packet_bss.c): gSoundEmitterBss_002F16C0__grp: gSoundEmitterBss_002F16C0@0x0, gSoundEmitterBss_002F16C4@0x4, gSoundEmitterBss_002F16C8@0x8, gSoundEmitterBss_002F16D0@0x10, gSoundEmitterBss_002F16D4@0x14, gSoundEmitterBss_002F16D8@0x18, gSoundEmitterBss_002F16E0@0x20, gSoundEmitterBss_002F16E4@0x24 */
-unsigned char gSoundEmitterBss_002F16C0__grp[0x40] __attribute__((aligned(16)));
+unsigned char gSoundEmitterBss_002F16C0__grp[0x40];
 /* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201ED8 */
 s32 gSoundEmitterSbss_00201ED8;
 /* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE4 */
@@ -1117,5 +1117,4 @@ s32 gSoundEmitterSbss_00201EE8;
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gSoundEmitterRodata_001FABB8[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%s;1\000";
 u8 gSoundEmitterRodata_001FABC0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%s\000\000\000\000\000\000\000\000\000\000\000\000\000\000";

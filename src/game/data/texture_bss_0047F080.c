@@ -23,4 +23,4 @@ u8 gTextureHashBss_00483090[0x30]; /* also D_004830AC */
 u8 gTextureHashBss_004800DC[0x2fb4] __attribute__((aligned(4))); /* also D_004800DE, D_004800E2, D_004800EA, D_004800EE */
 u8 gTextureHashBss_004800D0[0xc]; /* also D_004800D4 */
 u8 gTextureHashBss_004800C8[0x8];
-u8 gTextureHashBss_004800C0[0x8] __attribute__((aligned(16)));
+u8 gTextureHashBss_004800C0[0x8];

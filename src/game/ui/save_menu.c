@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
+#pragma readonly_strings on
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } O_SaveMenu_ConfirmLoad_0_0018D060;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
@@ -18,7 +19,6 @@ typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; s32 x10; s32 x14; E e[2]; } M_
 extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
 extern f32 gOptionBss_004A1060[];
-extern s8 gSaveMenuRodata_001FCDC8[];
 typedef union { f32 raw[0x8]; S v[1]; } U_gSaveMenuData_001F2A50;
 extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
 void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
@@ -125,7 +125,7 @@ void SaveMenu_Open_1_0018D360(A *a) {
 /* SaveMenu_DrawSlot_1_0018D420 */
 
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
-    S t __attribute__((aligned(16)));
+    S t;
     Col col;
     s8 *p;
 
@@ -171,7 +171,7 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
         } else if (gOptionBss_004A1050.xC <= 128.0f) {
             col.b[3] = col.b[3] * (s32)gOptionBss_004A1050.xC / 128.0f;
         }
-        sprintf(buf, gSaveMenuRodata_001FCDC8, sel + 1);
+        sprintf(buf, "SLOT %d", sel + 1);
         Text_Draw_2_001875C0(buf, 0, col.w, 8.0f + t.x, 4.0f + t.y, 1.0f);
         }
         break;
@@ -234,11 +234,10 @@ void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gSaveMenuRodata_001FCDC8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "SLOT %d\000";
 
 /* .bss */
-s32 gSaveMenuBss_004A1020[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gSaveMenuBss_004A1020[0xc] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
-U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

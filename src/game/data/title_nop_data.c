@@ -8,6 +8,6 @@ void Player_LoadModel_1_001C9CD0(void);
 extern s32 gStorageDrawData_001F32B0[];
 extern s32 gTitleData_001F3320[];
 
-s32 gStorageDrawData_001F32A0[0x4] __attribute__((aligned(16))) = { 0, 1, 2, 3 };
+s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
 s32 gStorageDrawData_001F32B0[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000, 0xfa4, 0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };
 s32 gStorageDrawData_001F32F0[0x8] = { 0, 5, 0, (s32)gStorageDrawData_001F32B0, 7, -0x3fc00000, 0, 0 };

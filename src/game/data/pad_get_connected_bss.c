@@ -5,4 +5,4 @@
 /* used by: item_obj_save_state, item_object, item_object_spawn */
 
 u8 gMapStateBss_004AA440[0x2160];
-u8 gSaveByteBss_004A5A60[0x49e0] __attribute__((aligned(16)));
+u8 gSaveByteBss_004A5A60[0x49e0];

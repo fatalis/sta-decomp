@@ -487,7 +487,7 @@ void TexAnim_Init_0_00175C80(void)
 }
 
 /* .bss */
-U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0 __attribute__((section(".bss")));
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

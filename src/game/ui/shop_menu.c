@@ -196,7 +196,7 @@ static inline f32 u2f_ShopProc_DrawItemInfo_0_001DDA20(u32 x) { return x; }
 
 void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32 kind, u32 id, s32 a3) {
     s8 buf[256];
-    S t __attribute__((aligned(16)));
+    S t;
     Col_ShopProc_DrawItemInfo_0_001DDA20 col;
     s32 n = (s16)a3;
     Q *q;
@@ -218,7 +218,7 @@ void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32
     }
     switch (id) {
     case 300: {
-        S t2 __attribute__((aligned(16)));
+        S t2;
         t2 = gShopMenuData_001F3AB0[0];
         q = &((R_ShopProc_DrawItemInfo_0_001DDA20 *)MenuLayout_GetSub_1_00189020(0))->q54[kind + 15];
         col.w = 0x30808080;
@@ -396,7 +396,7 @@ const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
 static inline f32 u2f_ShopProc_DrawItemStats_0_001DE2D0(u32 x) { return x; }
 
 void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s32 a1, u32 mode, s32 id) {
-    S buf __attribute__((aligned(16)));
+    S buf;
     Col_ShopProc_DrawItemStats_0_001DE2D0 c0;
     Col_ShopProc_DrawItemStats_0_001DE2D0 cA;
     Col_ShopProc_DrawItemStats_0_001DE2D0 c9;
@@ -641,7 +641,7 @@ static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
 void ShopProc_DrawCommand_2_001DED50(O_ShopProc_DrawCommand_2_001DED50 *o, s32 sel, u32 id, u32 n) {
     Col_ShopProc_DrawItemInfo_0_001DDA20 c1;
     Col_ShopProc_DrawItemInfo_0_001DDA20 c2;
-    S t __attribute__((aligned(16)));
+    S t;
     E_ShopProc_DrawCommand_2_001DED50 *e;
     s32 k;
 
@@ -815,7 +815,7 @@ void Menu_DrawItemFrame_0_001DF470(s32 a0, f32 f) {
 #pragma explicit_zero_data on
 S D_001F3A30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
-    S buf __attribute__((aligned(16)));
+    S buf;
     Col col;
     s32 id = a3.w;
     if (mode < 0x2BC) {
@@ -837,25 +837,23 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
 }
 
 /* .bss */
-u32 gShopMenuBss_004BAC1C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gShopMenuBss_004BAC10[0x3] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gShopMenuBss_004BAC0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gShopMenuBss_004BABF4[0x6] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s8 gShopMenuBss_004BABE0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gShopMenuBss_004BABB0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u32 gShopMenuBss_004BABAC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gShopMenuBss_004BABA0[0x3] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gShopMenuBss_004BAB9C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gShopMenuBss_004BAB84[0x6] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gShopMenuBss_004BAB70[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u32 gShopMenuBss_004BAC1C[0x1] __attribute__((section(".bss")));
+f32 gShopMenuBss_004BAC10[0x3] __attribute__((section(".bss")));
+f32 gShopMenuBss_004BAC0C[0x1] __attribute__((section(".bss")));
+s8 gShopMenuBss_004BABE0[0x2c] __attribute__((section(".bss")));
+s32 gShopMenuBss_004BABB0[0xc] __attribute__((section(".bss")));
+u32 gShopMenuBss_004BABAC[0x1] __attribute__((section(".bss")));
+f32 gShopMenuBss_004BABA0[0x3] __attribute__((section(".bss")));
+f32 gShopMenuBss_004BAB9C[0x1] __attribute__((section(".bss")));
+u8 gShopMenuBss_004BAB70[0x2c] __attribute__((section(".bss")));
+char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
-U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-S gShopMenuData_001F3AB0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A50 gShopMenuData_001F3A50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A70 gShopMenuData_001F3A70 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gShopMenuData_001F3A90 gShopMenuData_001F3A90 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+S gShopMenuData_001F3AB0[0x1] __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

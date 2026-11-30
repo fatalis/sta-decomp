@@ -70,8 +70,8 @@ typedef struct {
 } Ev;
 typedef struct { s32 a; s32 b; Obj **p[2]; } DE_t;
 typedef struct { u8 pad[0x2AC]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } Sub4B0;
-typedef struct { Vec s; Vec e; } Seg_Actor_ResolveGround_0_0013A720 __attribute__((aligned(16)));
-typedef struct { Vec p; u8 pad[0x14]; s32 hit; u8 pad2[0x18]; } Hit_Actor_ResolveGround_0_0013A720 __attribute__((aligned(16)));
+typedef struct { Vec s; Vec e; } Seg_Actor_ResolveGround_0_0013A720;
+typedef struct { Vec p; u8 pad[0x14]; s32 hit; u8 pad2[0x18]; } Hit_Actor_ResolveGround_0_0013A720;
 typedef struct { u8 pad[0xB4]; u8 xB4; u8 xB5; } Q_Actor_ResolveGround_0_0013A720;
 typedef struct { u8 pad[0xF4]; f32 xF4; u8 pad2[0x140 - 0xF8]; } N;
 typedef struct { u128 q[2]; } SegQ;
@@ -1500,16 +1500,16 @@ void Actor_ResolveGround_0_0013A720(Actor *a) {
 #pragma explicit_zero_data on
 extern u8 gActorBss_002704D0[];
 /* data group (src/game/data/fx_proc_data.c): D_001F1C80__grp: gActorData_001F1C80@0x0 */
-s32 D_001F1C80__grp[0x14] __attribute__((aligned(16))) = { 0, 0x3f800000, 0, 0, (s32)gActorBss_002704D0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s32 D_001F1C80__grp[0x14] = { 0, 0x3f800000, 0, 0, (s32)gActorBss_002704D0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data group (src/game/data/game_main_data.c): D_001F1BAC__grp: gActorData_001F1BAC@0x0 */
-int D_001F1BAC__grp[0x1] __attribute__((aligned(4))) = { 0 };
+int D_001F1BAC__grp[0x1] = { 0 };
 /* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C30 */
-s16 gActorData_001F1C30[0x10] __attribute__((aligned(4))) = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0, 0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
+s16 gActorData_001F1C30[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0, 0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
 /* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C60 */
-s16 gActorData_001F1C60[0x8] __attribute__((aligned(4))) = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+s16 gActorData_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
 /* data twins (src/game/data/game_main_data_001F1C10.c): gActorData_001F1C10 */
-s16 gActorData_001F1C10[0x10] __attribute__((aligned(4))) = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db, -1, -1, -1, -1, 0x1dd, -1 };
+s16 gActorData_001F1C10[0x10] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db, -1, -1, -1, -1, 0x1dd, -1 };
 #endif
 
 /* .bss */
-u8 gActorBss_002704D0[0x80] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gActorBss_002704D0[0x80] __attribute__((section(".bss")));

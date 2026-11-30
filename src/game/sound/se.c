@@ -80,7 +80,7 @@ u32 sceSifSetDma(void *, s32);
 /* Se_UpdateStatus and Se_ParseVoiceMap address the 8 by 32 voice map
  * at offset 0x420 from D_004BA500. */
 /* .bss */
-s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32] __attribute__((section(".bss")));
 
 M_Se_SetPortVolume_0_001DA720 D_004BA900;
 M_Se_SetPortVolume_0_001DA720 D_004BA880[0x4];
@@ -557,10 +557,7 @@ s32 gSeSbss_00202324;
 #endif
 
 /* .bss */
-s32 gSeBss_004BA2F8[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u32 gSeBss_004BA2F4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSeBss_004BA2F0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSeBss_004BA2EC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u32 gSeBss_004BA2E8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u32 gSeBss_004BA2E4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSeBss_004BA2E0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gSeBss_004BA2F8[0x2] __attribute__((section(".bss")));
+u32 gSeBss_004BA2F4[0x1] __attribute__((section(".bss")));
+s32 gSeBss_004BA2F0[0x1] __attribute__((section(".bss")));
+s32 gSeBss_004BA2E0[0x4] __attribute__((section(".bss")));

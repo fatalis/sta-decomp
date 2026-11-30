@@ -2,19 +2,12 @@
 #include "game/data.h"
 #include "game/ee.h"
 #include "game/save.h"
+#pragma readonly_strings on
 typedef struct { u8 p0[0x10]; s32 x10; u8 p14[0xC]; u8 name[0x20]; } E;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; u8 pad24[0x1C]; s8 x40[0x380]; s32 x3C0; s32 x3C4; u8 q[0x38]; } S_SaveSys_StepScan_1_001E7880;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; u8 pad[0x39C]; s32 x3C0; s32 x3C4; u8 q[0x38]; } S_SaveSys_StepCheckSpace_0_001E7C10;
 typedef struct { s32 x0[8]; s32 n; u8 p24[0x1C]; E e[14]; u8 pad[0x40]; } S_SaveSys_ClassifyEntry_2_001E8310;
 extern char gSaveSystemStepRodata_00201760[];
-extern char gSaveSystemStepRodata_00201770[];
-extern char gSaveSystemStepRodata_00201778[];
-extern char gSaveSystemStepRodata_00201780[];
-extern char gSaveSystemStepRodata_00201788[];
-extern char gSaveSystemStepRodata_00201798[];
-extern char gSaveSystemStepRodata_002017A8[];
-extern char gSaveSystemStepRodata_002017B8[];
-extern char gSaveSystemStepRodata_002017C8[];
 extern s32 gSaveSystemStepSbss_002023B4;
 extern s32 gSaveSystemStepSbss_002023C0;
 typedef union { s32 raw[0x200]; s32 a[1]; S_SaveSys_StepScan_1_001E7880 b[1]; S_SaveSys_StepCheckSpace_0_001E7C10 c[1]; S_SaveSys_ClassifyEntry_2_001E8310 d[1]; } U_gSaveSystemStepBss_004BC380;
@@ -27,20 +20,11 @@ extern s32 gSaveSystemStepBss_004BC39C[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .rodata */
 /* .bss */
-u8 gSaveSystemStepBss_004BCF40[0x3d0] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSaveSystemStepBss_004BCBC0[0x380] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSaveSystemStepBss_004BCF40[0x3d0] __attribute__((section(".bss")));
+u8 gSaveSystemStepBss_004BCBC0[0x380] __attribute__((section(".bss")));
 
 #pragma explicit_zero_data on
-char gSaveSystemStepRodata_00201760[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x42, 0x49, 0x53, 0x4c, 0x50, 0x53, 0x2d, 0x32, 0x35, 0x32, 0x31, 0x37, 0, 0, 0, 0 };
-char gSaveSystemStepRodata_00201770[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x2a, 0, 0, 0 };
-char gSaveSystemStepRodata_00201778[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%s\000\000\000\000\000\000";
-char gSaveSystemStepRodata_00201780[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0, 0 };
-char gSaveSystemStepRodata_00201788[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x73, 0x74, 0x61, 0x5f, 0x61, 0x62, 0x79, 0x73, 0x73, 0x2e, 0x69, 0x63, 0x6f, 0, 0, 0 };
-char gSaveSystemStepRodata_00201798[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53, 0x59, 0x53, 0x54, 0x45, 0x4d, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0 };
-char gSaveSystemStepRodata_002017A8[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0x25, 0x64, 0, 0, 0, 0, 0, 0, 0, 0 };
-char gSaveSystemStepRodata_002017B8[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x47, 0x41, 0x4d, 0x45, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0, 0, 0 };
-char gSaveSystemStepRodata_002017C8[0x15] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "/%s/icon.sys\000\000\000\000\000\000\000\000\000";
-unsigned char pad_002017DD[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
+char gSaveSystemStepRodata_00201760[0x10] __attribute__((section(".rodata"))) = { 0x42, 0x49, 0x53, 0x4c, 0x50, 0x53, 0x2d, 0x32, 0x35, 0x32, 0x31, 0x37, 0, 0, 0, 0 };
 
 char D_004BCB80[0x40];
 extern s32 D_004BC740[];
@@ -100,8 +84,8 @@ static inline void clean(void) {
     n = D_004BC3A0[gSaveSystemStepSbss_002023E4 << 8];
     for (i = 2; i < n; i++) {
         s32 c;
-        len = strlen(gSaveSystemStepRodata_002017B8);
-        if (strncmp(e[i].name, gSaveSystemStepRodata_002017B8, len) == 0) {
+        len = strlen("GAMEDATA");
+        if (strncmp(e[i].name, "GAMEDATA", len) == 0) {
             c = e[i].name[len] - '0';
             if (c == d) e[i].x10 = 0;
         }
@@ -162,10 +146,10 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         r = Mc_GetResult_1_001D7098() > 0;
         gSaveSystemStepBss_004BC38C[gSaveSystemStepSbss_002023E4 << 8] = r;
         if (r) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760);
+            sprintf(D_004BCB80, "/%s/*", gSaveSystemStepRodata_00201760);
             gSaveSystemStepSbss_002023D8 = 8;
         } else {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201778, gSaveSystemStepRodata_00201760);
+            sprintf(D_004BCB80, "%s", gSaveSystemStepRodata_00201760);
             Mc_StartChdir_1_001D6C60(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80);
             gSaveSystemStepSbss_002023D8++;
         }
@@ -180,7 +164,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
             return;
         }
         gSaveSystemStepBss_004BC38C[gSaveSystemStepSbss_002023E4 << 8] = 1;
-        sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760);
+        sprintf(D_004BCB80, "/%s/*", gSaveSystemStepRodata_00201760);
         gSaveSystemStepSbss_002023D8++;
         break;
     case 5:
@@ -206,7 +190,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
     case 7:
         f4 = gSaveSystemStepSbss_002023C0 & 4;
         if (!(gSaveSystemStepSbss_002023C0 & 1)) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201780, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201760);
+            sprintf(D_004BCB80, "/%s/%s", gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201760);
             Mc_StartWriteChecked_1_001D69B0(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0);
             while (0 < (r = Mc_Update_4_001D6D00())) {}
             if (r < 0) {
@@ -217,7 +201,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
             return;
         }
         if (!f4) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201780, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201788);
+            sprintf(D_004BCB80, "/%s/%s", gSaveSystemStepRodata_00201760, "sta_abyss.ico");
             Mc_StartWrite_1_001D6A80(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, (void *)gSaveSystemStepSbss_002023C8, gSaveSystemStepSbss_002023C4);
             while (0 < (r = Mc_Update_4_001D6D00())) {}
             if (r < 0) {
@@ -231,9 +215,9 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         break;
     case 8:
         if (gSaveSystemStepSbss_002023D4 < 0) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201780, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201798, gSaveSystemStepSbss_002023D4);
+            sprintf(D_004BCB80, "/%s/%s", gSaveSystemStepRodata_00201760, "SYSTEMDATA", gSaveSystemStepSbss_002023D4);
         } else {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_002017A8, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_002017B8, gSaveSystemStepSbss_002023D4);
+            sprintf(D_004BCB80, "/%s/%s%d", gSaveSystemStepRodata_00201760, "GAMEDATA", gSaveSystemStepSbss_002023D4);
         }
         gSaveSystemStepSbss_002023D8++;
     case 9:
@@ -257,7 +241,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
             FAIL();
             return;
         }
-        sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760);
+        sprintf(D_004BCB80, "/%s/*", gSaveSystemStepRodata_00201760);
         gSaveSystemStepSbss_002023D8++;
         break;
     case 11:
@@ -268,7 +252,7 @@ void SaveSys_StepSave_2_001E64E0(s32 arg0) {
         break;
     case 12:
         if (!(gSaveSystemStepSbss_002023C0 & 2)) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_002017C8, gSaveSystemStepRodata_00201760);
+            sprintf(D_004BCB80, "/%s/icon.sys", gSaveSystemStepRodata_00201760);
             Mc_StartWrite_1_001D6A80(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, gSaveSystemStepBss_004BCF40, 0x3C4);
             while (0 < (r = Mc_Update_4_001D6D00())) {}
             if (r < 0) {
@@ -365,7 +349,7 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
     case 3:
         r = Mc_GetResult_1_001D7098() > 0;
         gSaveSystemStepBss_004BC38C[gSaveSystemStepSbss_002023E4 << 8] = r;
-        sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760, r);
+        sprintf(D_004BCB80, "/%s/*", gSaveSystemStepRodata_00201760, r);
         gSaveSystemStepSbss_002023D8++;
         break;
     case 4:
@@ -388,9 +372,9 @@ void SaveSys_StepLoad_2_001E72A0(s32 arg0) {
             break;
         }
         if (gSaveSystemStepSbss_002023D4 < 0) {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_00201780, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201798, gSaveSystemStepSbss_002023D4);
+            sprintf(D_004BCB80, "/%s/%s", gSaveSystemStepRodata_00201760, "SYSTEMDATA", gSaveSystemStepSbss_002023D4);
         } else {
-            sprintf(D_004BCB80, gSaveSystemStepRodata_002017A8, gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_002017B8, gSaveSystemStepSbss_002023D4);
+            sprintf(D_004BCB80, "/%s/%s%d", gSaveSystemStepRodata_00201760, "GAMEDATA", gSaveSystemStepSbss_002023D4);
         }
         gSaveSystemStepSbss_002023D8++;
         break;
@@ -471,7 +455,7 @@ void SaveSys_StepScan_1_001E7880(void) {
             gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x1C = 0;
             break;
         }
-        sprintf(D_004BCB80, gSaveSystemStepRodata_00201770, gSaveSystemStepRodata_00201760);
+        sprintf(D_004BCB80, "/%s/*", gSaveSystemStepRodata_00201760);
         Mc_StartRead_2_001D6958(gSaveSystemStepSbss_002023E4, gSaveSystemStepSbss_002023E0, D_004BCB80, 0, 0xE, gSaveSystemStepBss_004BC380.b[gSaveSystemStepSbss_002023E4].x40);
         gSaveSystemStepSbss_002023D8++;
         break;
@@ -653,7 +637,6 @@ s32 SaveSys_SetPort_1_001E82A0(s32 a) {
 
 /* SaveSys_ClassifyEntry_2_001E8310 */
 #pragma explicit_zero_data on
-const char D_00201840[0x9] = "icon.sys\000";
 
 void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     s32 n;
@@ -670,11 +653,11 @@ void SaveSys_ClassifyEntry_2_001E8310(s32 idx, s32 *pa, s32 *pb) {
     for (; i < n; i++) {
         z = gSaveSystemStepBss_004BC380.d[idx].e[i].x10 == 0;
         if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201760) == 0) a |= 1;
-        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, D_00201840) == 0) { if (z) b |= 2; else a |= 2; }
-        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201788) == 0) { if (z) b |= 4; else a |= 4; }
-        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_00201798) == 0) { if (z) b |= 8; else a |= 8; }
-        len = strlen(gSaveSystemStepRodata_002017B8);
-        if (strncmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, gSaveSystemStepRodata_002017B8, len) == 0) {
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, "icon.sys") == 0) { if (z) b |= 2; else a |= 2; }
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, "sta_abyss.ico") == 0) { if (z) b |= 4; else a |= 4; }
+        if (strcmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, "SYSTEMDATA") == 0) { if (z) b |= 8; else a |= 8; }
+        len = strlen("GAMEDATA");
+        if (strncmp((char *)gSaveSystemStepBss_004BC380.d[idx].e[i].name, "GAMEDATA", len) == 0) {
             c = gSaveSystemStepBss_004BC380.d[idx].e[i].name[len] - '0';
             if (z) b |= 1 << (c + 4); else a |= 1 << (c + 4);
         }
@@ -704,5 +687,5 @@ s32 gSaveSystemStepSbss_002023BC;
 #endif
 
 /* .bss */
-U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+U_gSaveSystemStepBss_004BC380 gSaveSystemStepBss_004BC380 __attribute__((section(".bss")));
+u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss")));

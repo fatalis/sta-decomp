@@ -59,7 +59,7 @@ extern u8 D_004A095F[][0xF0];
 extern s32 gSaveMenuSlotBss_004A0FFC[];
 extern f32 gSaveMenuSlotBss_004A100C[];
 extern s32 gSaveMenuSlotBss_004A0FF8[];
-extern Tbl gSaveMenuSlotData_001F2A30 __attribute__((aligned(16)));
+extern Tbl gSaveMenuSlotData_001F2A30;
 typedef union { f32 raw[0x8]; S v[1]; } U_gSaveMenuSlotData_001F2A10;
 extern U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10;
 extern f32 gSaveMenuSlotSbss_0020211C;
@@ -109,7 +109,7 @@ void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
     f32 x;
     f32 y;
     Col_MenuProc_DrawItemList_0_0018B860 c;
-    Tbl tbl __attribute__((aligned(16)));
+    Tbl tbl;
     Item_MenuProc_DrawItemList_0_0018B860 it;
     List_MenuProc_DrawItemList_0_0018B860 *l;
     s8 *base;
@@ -200,7 +200,7 @@ void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n) {
-    S t __attribute__((aligned(16))) = gSaveMenuSlotData_001F2A10.v[0];
+    S t = gSaveMenuSlotData_001F2A10.v[0];
     Ent *e = &D_004A0900[SaveSys_GetPort_1_001E8290()].e[n];
     s32 s0 = Save_GetSlotInfo_0_00188FF0(0)[n];
     char buf[0x100] = {0};
@@ -561,17 +561,17 @@ char gSaveMenuSlotRodata_001FCD60[0xd] = "----\000\000\000\000\000\000\000\000\0
 #endif
 
 /* .bss */
-Flags8 gSaveMenuSlotBss_004A1010[0x10 / sizeof(Flags8)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gSaveMenuSlotBss_004A100C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gSaveMenuSlotBss_004A1008[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A1000[0x2] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A0FFC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A0FF8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A0FF4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A0FF0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gSaveMenuSlotBss_004A0FC0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Flags8 gSaveMenuSlotBss_004A1010[0x10 / sizeof(Flags8)] __attribute__((section(".bss")));
+f32 gSaveMenuSlotBss_004A100C[0x1] __attribute__((section(".bss")));
+f32 gSaveMenuSlotBss_004A1008[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A1000[0x2] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FFC[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FF8[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FF4[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FF0[0x1] __attribute__((section(".bss")));
+s32 gSaveMenuSlotBss_004A0FC0[0xc] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
-U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Tbl gSaveMenuSlotData_001F2A30 __attribute__((section(".data"))) __attribute__((aligned(16))) = { -1, 0, 0, 0, 0, 0, 0, 0 };
+U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Tbl gSaveMenuSlotData_001F2A30 __attribute__((section(".data"))) = { -1, 0, 0, 0, 0, 0, 0, 0 };

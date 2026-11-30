@@ -8,7 +8,7 @@ typedef struct {
 
 typedef struct { M2 matrix; f32 padding[2]; } UiIdentityData;
 
-extern UiIdentityData gUiDrawElemData_001F2790 __attribute__((aligned(16)));
+extern UiIdentityData gUiDrawElemData_001F2790;
 
 M2 *Mtx2_Rotate_1_00182860(M2 *, f32);
 M2 *Mtx2_Mul_1_001828F0(M2 *, M2 *, M2 *);
@@ -23,7 +23,7 @@ void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, u8 *, f32 *, s32);
 void Ui_DrawElem_1_00182C10(u8 *element, UiElementList *list) {
     u8 color[4];
     f32 pos[4];
-    M2 identity __attribute__((aligned(16)));
+    M2 identity;
     M2 rotation;
     M2 transform;
     u32 i;
@@ -79,7 +79,7 @@ void Ui_DrawElem_1_00182C10(u8 *element, UiElementList *list) {
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
 /* data twins (src/game/data/menu_draw_wrap_data.c): gUiDrawElemData_001F2790 */
-UiIdentityData gUiDrawElemData_001F2790 __attribute__((aligned(16))) = {
+UiIdentityData gUiDrawElemData_001F2790 = {
     {{1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f}}, {0.0f, 0.0f}
 };
 #endif

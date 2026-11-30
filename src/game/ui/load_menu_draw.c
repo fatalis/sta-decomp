@@ -19,7 +19,7 @@ void LoadMenu_DrawList_0_00191CB0(O *o) {
     f32 x;
     f32 y;
     Col z;
-    T5 tbl __attribute__((aligned(16)));
+    T5 tbl;
     Obj ob;
     L *l;
     u8 *t;

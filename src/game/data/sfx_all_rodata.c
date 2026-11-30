@@ -5,4 +5,4 @@
    texture_hash */
 #pragma explicit_zero_data on
 
-const s32 gTextureHashRodata_001FB8C8[0x2] __attribute__((aligned(8))) = { 0, 0 };
+const s32 gTextureHashRodata_001FB8C8[0x2] = { 0, 0 };

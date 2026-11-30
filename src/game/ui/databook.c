@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/math.h"
+#pragma readonly_strings on
 typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
@@ -43,9 +44,6 @@ extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
 extern s16 *gDatabookSbss_00202174;
 extern s8 * volatile gDatabookSbss_00202158;
 extern u8 gEquipDrawBss_00496B60[];
-extern u8 gDatabookRodata_001FD270[];
-extern u8 gDatabookRodata_001FD288[];
-extern s8 gDatabookRodata_001FD290[];
 extern s8 gDatabookRodata_001FD2A0[];
 extern s8 gDatabookRodata_001FD2B0[];
 extern s8 gDatabookRodata_001FD2C0[];
@@ -96,13 +94,12 @@ void UiAnim_Get_1_0017F840(s32, s32 *);
 /* .data */
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gDatabookRodata_001FD268[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
-u8 gDatabookRodata_001FD270[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "MAP\000\000\000\000\000";
+s8 gDatabookRodata_001FD268[0x8] __attribute__((section(".rodata"))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
 #pragma explicit_zero_data on
-u8 gDatabookData_001F2E00[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookData_001F2E40 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
-s32 gDatabookData_001F2E60[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 1, 2, 0 };
+u8 gDatabookData_001F2E00[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookData_001F2E40 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
+s32 gDatabookData_001F2E60[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
 
 static inline s8 *find(s32 id) {
     u32 i;
@@ -146,8 +143,7 @@ void Databook_UpdateWrap_0_00195410(s32 arg0) {
 
 /* Databook_GetTab_0_00195420 */
 #pragma explicit_zero_data on
-const u8 D_001FD278[0x9] = "CREATURE\000";
-s32 D_001F2E70[0x4] = { (s32)gDatabookRodata_001FD270, (s32)D_001FD278, (s32)gDatabookRodata_001FD288 };
+s32 D_001F2E70[0x4] = { (s32)"MAP", (s32)"CREATURE", (s32)"ITEM" };
 s32 Databook_GetTab_0_00195420(s32 i)
 {
     if (i < 0 || i > 3)
@@ -462,7 +458,7 @@ void Databook_LoadRes_3_00195C00(s8 *arg0) {
 
     gDatabookSbss_00202158 = arg0;
     if (gDatabookSbss_0020215C == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10(gDatabookRodata_001FD290), gDatabookSbss_00202158, &gDatabookSbss_0020215C, &sp1C);
+        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbmap.txm"), gDatabookSbss_00202158, &gDatabookSbss_0020215C, &sp1C);
     }
     if (gDatabookSbss_00202164 == NULL) {
         Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10(gDatabookRodata_001FD2A0), gDatabookSbss_00202158, &gDatabookSbss_00202164, &sp1C);
@@ -531,12 +527,10 @@ f32 *gDatabookSdata_00201D24 = (f32 *)gEquipDrawBss_00496B60;
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gDatabookRodata_001FD288[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "ITEM\000";
-s8 gDatabookRodata_001FD290[0xf] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbmap.txm\000";
 s8 gDatabookRodata_001FD2A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbchar.txm\000";
 s8 gDatabookRodata_001FD2B0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbitem.txm\000";
-s8 gDatabookRodata_001FD2C0[0xe] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/help.txm\000";
+s8 gDatabookRodata_001FD2C0[0xe] __attribute__((section(".rodata"))) = "menu/help.txm\000";
 s8 gDatabookRodata_001FD2D0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbchar.sta\000";
-s8 gDatabookRodata_001FD2E0[0xf] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbmap.sta\000";
+s8 gDatabookRodata_001FD2E0[0xf] __attribute__((section(".rodata"))) = "menu/dbmap.sta\000";
 s8 gDatabookRodata_001FD2F0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/itemsort.tbl\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 s8 gDatabookRodata_001FD310[0x18] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/itemmenu.tbl\000\000\000\000\000\000\000";

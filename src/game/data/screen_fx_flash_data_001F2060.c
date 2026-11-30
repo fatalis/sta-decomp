@@ -21,7 +21,7 @@ void ScrCmd_ResetAllSlots_0_00164E80(void);
 void ScrCmd_SendEvent_1_00164EE0(void);
 void ScrCmd_SetVar_1_00164DC0(void);
 
-f32 gPlayerData_001F2070[0x1] __attribute__((aligned(16))) = { 2.0f };
+f32 gPlayerData_001F2070[0x1] = { 2.0f };
 s32 gPlayerData_001F2074[0x1] = { 0 };
 f32 gPlayerData_001F2078[0x1] = { 1.0f };
 s32 gPlayerData_001F207C[0x1] = { 0 };

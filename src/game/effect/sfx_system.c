@@ -243,10 +243,10 @@ N *gSfxSystemSbss_00201FD4;
 s16 gSfxSystemSbss_00201FD8;
 s32 gSfxSystemSbss_00201FE8;
 /* data group (src/game/data/vibration_bss_0033F540.c): gSfxSystemBss_003406E0__grp: gSfxSystemBss_003406E0@0x0, gSfxSystemBss_003407E0@0x100 */
-unsigned char gSfxSystemBss_003406E0__grp[0xec230] __attribute__((aligned(16)));
+unsigned char gSfxSystemBss_003406E0__grp[0xec230];
 /* data twins (src/game/data/sdata.c): gSfxSystemSdata_00201CB0 */
 s32 gSfxSystemSdata_00201CB0 = 0x61495450;
 #endif
 
 /* .bss */
-s8 gSfxSystemBss_0042D850[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s8 gSfxSystemBss_0042D850[0x30] __attribute__((section(".bss")));

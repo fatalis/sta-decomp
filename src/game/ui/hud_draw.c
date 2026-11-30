@@ -742,15 +742,15 @@ f32 gHudDrawSbss_002020D4;
 s32 gHudDrawSbss_002021C4;
 s32 gHudDrawSbss_002021C8;
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A28E0__grp: gHudDrawBss_004A28E0@0x0 */
-u8 D_004A28E0__grp[0x3f0] __attribute__((aligned(16)));
+u8 D_004A28E0__grp[0x3f0];
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A2CE0__grp: gHudDrawBss_004A2CE0@0x0 */
-u8 D_004A2CE0__grp[0x3f0] __attribute__((aligned(16)));
+u8 D_004A2CE0__grp[0x3f0];
 /* data group (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD3F8__grp: gHudDrawRodata_001FD3F8@0x0, gHudDrawRodata_001FD402@0xa, gHudDrawRodata_001FD404@0xc, gHudDrawRodata_001FD408@0x10, gHudDrawRodata_001FD410@0x18 */
 char gHudDrawRodata_001FD3F8__grp[0x20] __attribute__((aligned(8))) = "\002\000\003\000\006\000\005\000\004\000\001\000\000\000\000\000HP\000\000\000\000\000\000%4d/\000\000\000\000";
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A2CD0__grp: gHudDrawBss_004A2CD0@0x0 */
-unsigned char D_004A2CD0__grp[0x10] __attribute__((aligned(16)));
+unsigned char D_004A2CD0__grp[0x10];
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A30D0__grp: gHudDrawBss_004A30D0@0x0 */
-unsigned char D_004A30D0__grp[0x10] __attribute__((aligned(16)));
+unsigned char D_004A30D0__grp[0x10];
 /* data group (src/game/data/databook_item_reset_rodata_001FD358.c): pad_001FD42D__grp: pad_001FD42D@0x0 */
 unsigned char pad_001FD42D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
 /* data twins (src/game/data/sbss.c): gHudDrawSbss_002021C0 */
@@ -775,5 +775,5 @@ f32 gHudDrawSbss_002021D0;
 
 /* .data */
 #pragma explicit_zero_data on
-T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f, 10.0f, 0.0f, 0.0f };
-T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f, 10.0f, 0.0f, 0.0f };
+T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060 __attribute__((section(".data"))) = { 0.0f, 10.0f, 0.0f, 0.0f };
+T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070 __attribute__((section(".data"))) = { 0.0f, 10.0f, 0.0f, 0.0f };

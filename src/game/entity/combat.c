@@ -4,7 +4,7 @@ typedef struct { u8 pad[0x6B0]; u16 x6B0; u16 x6B2; } O_Combat_CalcDamage_1_0013
 typedef struct { u8 pad[0x5B7]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } A;
 typedef struct { u8 pad0[0x5B5]; Flags8 x5B5; u8 pad5B6[0x5C]; u8 x612; u8 pad613[0x2D]; Vec x640; u8 pad650[0x30]; Vec x680; u8 pad690[0x10]; Vec x6A0; u8 pad6B0[0x10]; u8 x6C0; } O_Enemy_TurnTowardTarget_1_00134180;
 typedef struct { f32 x, y, z, w; } V;
-typedef struct { u16 v[4]; } Ids __attribute__((aligned(8)));
+typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
 typedef struct { u8 p:4; u8 v:3; } BF30;
@@ -133,7 +133,7 @@ f32* Enemy_GetBoneMatrix_0_0013F030(s8 *, u8);
 /* Combat_CalcDamage_1_00132DB0 */
 /* .rodata */
 #pragma explicit_zero_data on
-const u8 gCombatRodata_001FABD0[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4 };
+const u8 gCombatRodata_001FABD0[0x7] __attribute__((section(".rodata"))) = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4 };
 const u8 gCombatRodata_001FABD7[0xa9] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 4, 4, 0xf8, 0xfc, 0xfc, 2, 4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8, 0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 static inline f32 u2f_Combat_CalcDamage_1_00132DB0(u32 x) { return x; }

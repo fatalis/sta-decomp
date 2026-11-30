@@ -93,5 +93,5 @@ void Iop_Reboot_3_0015CB50(void) {
 
 /* .rodata */
 #pragma explicit_zero_data on
-u8 gIopRodata_001FB770[0x1d] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "cdrom0:\\IOPRP250.IMG;1\000\000\000\000\000\000\000";
+u8 gIopRodata_001FB770[0x1d] __attribute__((section(".rodata"))) = "cdrom0:\\IOPRP250.IMG;1\000\000\000\000\000\000\000";
 unsigned char pad_001FB78D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };

@@ -97,13 +97,11 @@ s64 Strm_GetParam_0_001303C0(s32);
 /* Title_LoadGame_0_001A35B0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-u8 gTitleBss_004A43AC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s16 gTitleBss_004A43A0[0x6] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gTitleBss_004A4398[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-s32 gTitleBss_004A4394[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gTitleBss_004A4390[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTitleBss_004A43AC[0x4] __attribute__((section(".bss")));
+s16 gTitleBss_004A43A0[0x6] __attribute__((section(".bss")));
+s32 gTitleBss_004A4390[0x4] __attribute__((section(".bss")));
 
-s32 D_004A4374[0x7] __attribute__((aligned(4)));
+extern s32 D_004A4374[];
 static inline void go(void) {
     gTitleSbss_0020223C = 0x1E;
     if (gTitleSbss_0020224C) {
@@ -658,9 +656,9 @@ extern u8 gTitleData_001F3320[];
 /* data group (src/game/data/sdata.c): D_00201DA0__grp: gTitleSdata_00201DA0@0x0 */
 s32 D_00201DA0__grp[0x2] __attribute__((aligned(16))) = { 0, 1 };
 /* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8D0__grp: gTitleRodata_001FD8D0@0x0 */
-char D_001FD8D0__grp[0x1e] __attribute__((aligned(16))) = "cdrom0:\\TARGET\\PROLOGUE.PSS;1\000";
+char D_001FD8D0__grp[0x1e] = "cdrom0:\\TARGET\\PROLOGUE.PSS;1\000";
 /* data group (src/game/data/title_rodata.c): gStrCdrom0TargetOpeningPss1_001FD870__grp: gStrCdrom0TargetOpeningPss1_001FD870@0x0 */
-char gStrCdrom0TargetOpeningPss1_001FD870__grp[0x1d] __attribute__((aligned(16))) = "cdrom0:\\TARGET\\OPENING.PSS;1\000";
+char gStrCdrom0TargetOpeningPss1_001FD870__grp[0x1d] = "cdrom0:\\TARGET\\OPENING.PSS;1\000";
 /* data group (src/game/data/title_rodata.c): pad_001FD8AD__grp: pad_001FD8AD@0x0 */
 unsigned char pad_001FD8AD__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
 /* data twins (src/game/data/sbss.c): gTitleSbss_00202250 */
@@ -703,17 +701,12 @@ s32 gTitleSbss_00202270;
 
 /* .data */
 #pragma explicit_zero_data on
-Vec gTitleData_001F3310 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f, 0.0f, 639.0f, 447.0f };
-u8 gTitleData_001F3320[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gTitleData_001F3360 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
-char gStrNewGame_001F3380[0xd] __attribute__((section(".data"))) __attribute__((aligned(8))) = "NEW GAME\000\000\000\000\000";
-unsigned char gTitleData_001F338D[0x3] __attribute__((section(".data"))) __attribute__((aligned(1))) = { 0, 0, 0 };
-char gStrLoadGame_001F3390[0xd] __attribute__((section(".data"))) __attribute__((aligned(8))) = "LOAD GAME\000\000\000\000";
-unsigned char gTitleData_001F339D[0x3] __attribute__((section(".data"))) __attribute__((aligned(1))) = { 0, 0, 0 };
+Vec gTitleData_001F3310 __attribute__((section(".data"))) = { 0.0f, 0.0f, 639.0f, 447.0f };
+u8 gTitleData_001F3320[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gTitleData_001F3360 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gTitleData_001F3320, 7, 0xc0400000, 0, 0 } };
+char gStrNewGame_001F3380[0x10] __attribute__((section(".data"))) = "NEW GAME";
+char gStrLoadGame_001F3390[0x10] __attribute__((section(".data"))) = "LOAD GAME";
 
 /* .bss */
-f32 gTitleBss_004A4370[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gTitleBss_004A436C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-void *gTitleBss_004A4368[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gTitleBss_004A4364[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gTitleBss_004A4360[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gTitleBss_004A4370[0x8] __attribute__((section(".bss")));
+s32 gTitleBss_004A4360[0x4] __attribute__((section(".bss")));

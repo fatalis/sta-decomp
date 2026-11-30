@@ -133,4 +133,4 @@ void Input_Update_2_0015F540(s32 port) {
 }
 
 /* .bss */
-InputPort gMenuBss_00317230[2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+InputPort gMenuBss_00317230[2] __attribute__((section(".bss")));

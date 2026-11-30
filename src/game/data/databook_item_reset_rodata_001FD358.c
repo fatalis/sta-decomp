@@ -5,7 +5,7 @@
    databook_item_draw, databook_item_reset, hud_draw */
 #pragma explicit_zero_data on
 
-const s16 gHudDrawRodata_001FD3F8[0x5] __attribute__((aligned(8))) = { 2, 3, 6, 5, 4 };
+const s16 gHudDrawRodata_001FD3F8[0x5] = { 2, 3, 6, 5, 4 };
 const u16 gHudDrawRodata_001FD402[0x1] __attribute__((aligned(2))) = { 1 };
 const u16 gHudDrawRodata_001FD404[0x2] = { 0, 0 };
 const s8 gHudDrawRodata_001FD408[0x8] = "HP\000\000\000\000\000\000";

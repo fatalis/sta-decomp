@@ -16,9 +16,6 @@ typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight_0_001D1170;
 typedef union { u8 raw[0x90]; E_Stats_CalcAttack_0_001CF510 atk; E_Stats_CalcDefense_0_001D0000 def; E_Stats_CalcBase_0_001D08E0 base; } U_StatBlock;
 extern U_StatBlock gStatsBss_004B5DD0[];
-extern u8 gStatsBss_004B6130[];
-extern u8 gStatsBss_004B5E60[];
-extern u8 gStatsBss_004B5EF0[];
 void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k);
 void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32 f);
 void Stats_AddWeighted_1_001D0610(A *a, B *b);
@@ -55,7 +52,7 @@ void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 se
     memset(a1, 0, 0x20);
     Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[0].atk, a3[0], t0[0]);
     Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[1].atk, a3[1], t0[4]);
-    Item_GetStatBlock_0_001D1240((E2 *)gStatsBss_004B6130, a3[6], t0[0x18]);
+    Item_GetStatBlock_0_001D1240((E2 *)&gStatsBss_004B5DD0[6], a3[6], t0[0x18]);
     a0->f = gStatsBss_004B5DD0[sel].atk.f[k];
     addv(a0, &gStatsBss_004B5DD0[sel].atk, 1.0f);
     a1[0] += gStatsBss_004B5DD0[sel].atk.b[0];
@@ -69,12 +66,12 @@ void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 se
         addv(a0, &gStatsBss_004B5DD0[sel].atk, 0.1f);
     }
     if (a3[6] != -1) {
-        t = ((E2 *)gStatsBss_004B6130)->v[0]; a0->v[0] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[1]; a0->v[1] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[2]; a0->v[2] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[3]; a0->v[3] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[4]; a0->v[4] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[5]; a0->v[5] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[0]; a0->v[0] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[1]; a0->v[1] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[2]; a0->v[2] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[3]; a0->v[3] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[4]; a0->v[4] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[5]; a0->v[5] += t;
     }
     Stats_AddWeighted_1_001D0610(a0, (void *)a2);
     if ((s16)a1[0] < 0) a1[0] = 0;
@@ -107,8 +104,8 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
 
     memset(a0, 0, 0x10);
     Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[0].def, a3[0], t0[0]);
-    Item_GetStatBlock_0_001D1240((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60, a3[1], t0[4]);
-    Item_GetStatBlock_0_001D1240((E2 *)gStatsBss_004B6130, a3[6], t0[0x18]);
+    Item_GetStatBlock_0_001D1240((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1], a3[1], t0[4]);
+    Item_GetStatBlock_0_001D1240((E2 *)&gStatsBss_004B5DD0[6], a3[6], t0[0x18]);
     f1 = f & 1;
     if (f1) {
         t = gStatsBss_004B5DD0[0].def.v[0]; a0[0] += t;
@@ -120,12 +117,12 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
     }
     f2 = f & 2;
     if (f2) {
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[0]; a0[0] += t;
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[1]; a0[1] += t;
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[2]; a0[2] += t;
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[3]; a0[3] += t;
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[4]; a0[4] += t;
-        t = ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->v[5]; a0[5] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[0]; a0[0] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[1]; a0[1] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[2]; a0[2] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[3]; a0[3] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[4]; a0[4] += t;
+        t = ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->v[5]; a0[5] += t;
     }
     if (isType_Stats_CalcDefense_0_001D0000(gStatsBss_004B5DD0[0].def.type)) {
         a0[0] = gStatsBss_004B5DD0[0].def.v[0];
@@ -136,12 +133,12 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
         a0[5] = gStatsBss_004B5DD0[0].def.v[5];
     }
     if (a3[6] != -1) {
-        t = ((E2 *)gStatsBss_004B6130)->v[0]; a0[0] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[1]; a0[1] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[2]; a0[2] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[3]; a0[3] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[4]; a0[4] += t;
-        t = ((E2 *)gStatsBss_004B6130)->v[5]; a0[5] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[0]; a0[0] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[1]; a0[1] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[2]; a0[2] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[3]; a0[3] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[4]; a0[4] += t;
+        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[5]; a0[5] += t;
     }
     Stats_AddWeighted_1_001D0610(a0, (void *)a2);
     if (a1 != NULL) {
@@ -155,12 +152,12 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
             a1[5] += gStatsBss_004B5DD0[0].def.b[5];
         }
         if (f2) {
-            a1[0] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[0];
-            a1[1] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[1];
-            a1[2] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[2];
-            a1[3] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[4];
-            a1[4] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[3];
-            a1[5] += ((E_Stats_CalcDefense_0_001D0000 *)gStatsBss_004B5E60)->b[5];
+            a1[0] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[0];
+            a1[1] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[1];
+            a1[2] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[2];
+            a1[3] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[4];
+            a1[4] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[3];
+            a1[5] += ((E_Stats_CalcDefense_0_001D0000 *)&gStatsBss_004B5DD0[1])->b[5];
         }
         if (isType_Stats_CalcDefense_0_001D0000(gStatsBss_004B5DD0[0].def.type)) {
             a1[0] = gStatsBss_004B5DD0[0].def.b[0];
@@ -208,8 +205,8 @@ void Stats_AddWeighted_1_001D0610(A *a, B *b) {
 }
 
 /* Stats_CalcBase_0_001D08E0 */
-#define SH(i) out[i] = base[i] + (((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[0].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[1].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[2].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[3].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[4].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[5].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[6].h[i])
-#define SB(i, k) st[i] = ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[0].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[1].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[2].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[3].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[4].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[5].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)gStatsBss_004B5EF0)[6].b[k]
+#define SH(i) out[i] = base[i] + (((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[0].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[1].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[2].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[3].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[4].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[5].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[6].h[i])
+#define SB(i, k) st[i] = ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[0].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[1].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[2].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[3].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[4].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[5].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[6].b[k]
 #define CH(i) if (out[i] < 0) out[i] = 0; if (out[i] > 999) out[i] = 999
 #define CB(i) if (*(s16 *)&st[i] < 0) st[i] = 0; if (*(s16 *)&st[i] > 100) st[i] = 100
 
@@ -268,48 +265,5 @@ s32 Stats_CalcWeight_0_001D1170(void) {
 }
 
 /* .bss */
-u8 gStatsBss_004B6288[0xf8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B6284[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6280[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B627C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6278[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B61F8[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B61F4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B61F0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B61EC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B61E8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6180[0x68] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gStatsBss_004B617C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6168[0x14] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B6164[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6160[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B615C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6158[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6130[0x28] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gStatsBss_004B60D8[0x58] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B60D4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B60D0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B60CC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B60C8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6048[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B6044[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6040[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B603C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B6038[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5FB8[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B5FB4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5FB0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5FAC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5FA8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5F28[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B5F24[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5F20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5F1C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5F18[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5EF0[0x28] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gStatsBss_004B5E98[0x58] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gStatsBss_004B5E94[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5E90[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5E8C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gStatsBss_004B5E60[0x2c] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-U_StatBlock gStatsBss_004B5DD0[1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gStatsBss_004B62E0[0xa0] __attribute__((section(".bss")));
+U_StatBlock gStatsBss_004B5DD0[9] __attribute__((section(".bss")));

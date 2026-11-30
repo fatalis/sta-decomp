@@ -36,4 +36,4 @@ s32 gMcStepReadCheckedBss_004B6390[0x1];
 s32 gMcStepReadCheckedBss_004B638C[0x1];
 u8 gMcStepWriteCheckedBss_004B6388[0x4];
 u8 gMcStepWriteCheckedBss_004B6384[0x4];
-u8 gMcStepWriteCheckedBss_004B6380[0x4] __attribute__((aligned(16)));
+u8 gMcStepWriteCheckedBss_004B6380[0x4];

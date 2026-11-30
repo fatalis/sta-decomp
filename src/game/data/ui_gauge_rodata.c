@@ -4,7 +4,7 @@
 /* used by: font_draw, ui_gauge */
 #pragma explicit_zero_data on
 
-const char gStrPoison_001FC980[0x7] __attribute__((aligned(16))) = "Poison\000";
+const char gStrPoison_001FC980[0x7] = "Poison\000";
 const char gMenuProcDrawWeightRodata_001FC988[0x10] __attribute__((aligned(8))) = "Paralyze\000\000\000\000\000\000\000\000";
 const char gMenuProcDrawWeightRodata_001FC998[0x10] __attribute__((aligned(8))) = "Darkness\000\000\000\000\000\000\000\000";
 const char gStrGravity_001FC9A8[0x8] = "Gravity\000";

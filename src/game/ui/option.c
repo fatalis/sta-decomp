@@ -280,10 +280,10 @@ extern u8 gOptionRodata_001FD068[];
 extern u8 gOptionRodata_001FD078[];
 extern u8 gOptionRodata_001FD088[];
 extern u8 gOptionRodata_001FD090[];
-f32 gOptionData_001F2A90[0xc] __attribute__((section(".data"))) __attribute__((aligned(16))) = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f, 5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
-f32 gOptionData_001F2AC0[0x10] __attribute__((section(".data"))) __attribute__((aligned(16))) = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f, 5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
-f32 gOptionData_001F2B00[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f, 5.75e-42f };
-f32 gOptionData_001F2B20[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f, 5.75e-42f };
+f32 gOptionData_001F2A90[0xc] __attribute__((section(".data"))) = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f, 5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
+f32 gOptionData_001F2AC0[0x10] __attribute__((section(".data"))) = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f, 5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
+f32 gOptionData_001F2B00[0x8] __attribute__((section(".data"))) = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f, 5.75e-42f };
+f32 gOptionData_001F2B20[0x8] __attribute__((section(".data"))) = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f, 5.75e-42f };
 
 void Hud_Draw_0_0018E480(void) {
     if (gOptionBss_004A10D4[0]) {
@@ -1108,7 +1108,7 @@ s32 Option_MapKeyTypeF_0_00190770(s32 x)
 /* OptionProc_DrawKeyAssign_1_001907D0 */
 
 void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
-    S_OptionProc_DrawKeyAssign_1_001907D0 t __attribute__((aligned(16)));
+    S_OptionProc_DrawKeyAssign_1_001907D0 t;
     Col_OptionProc_DrawKeyAssign_1_001907D0 col;
     s32 k;
     s32 dx;
@@ -1166,7 +1166,7 @@ void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
 
 void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 unused, u32 kind, B *b) {
     Col_OptionProc_DrawSound_0_00190A50 col;
-    S_OptionProc_DrawSound_0_00190A50 s __attribute__((aligned(16)));
+    S_OptionProc_DrawSound_0_00190A50 s;
     s32 h;
     s32 r;
     E_OptionProc_DrawSound_0_00190A50 *e;
@@ -1236,7 +1236,7 @@ void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 u
 
 void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, B191110 *b) {
     Col_OptionProc_DrawSound_0_00190A50 col;
-    S191110 s __attribute__((aligned(16)));
+    S191110 s;
     s32 h;
     s32 alpha;
     s32 r;
@@ -1306,7 +1306,7 @@ void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *
 
 void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, B191110 *b) {
     Col_OptionProc_DrawSound_0_00190A50 col;
-    S191110 s __attribute__((aligned(16)));
+    S191110 s;
     s32 h;
     s32 alpha;
     s32 r;
@@ -1374,7 +1374,7 @@ void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190D
 /* OptionProc_DrawMain_0_00191420 */
 
 void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unused, u32 kind, B *b) {
-    S_OptionProc_DrawSound_0_00190A50 s __attribute__((aligned(16)));
+    S_OptionProc_DrawSound_0_00190A50 s;
     Col_OptionProc_DrawMain_0_00191420 col;
     s32 h;
 
@@ -1408,7 +1408,7 @@ void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unu
 
 void Option_DrawSliderValue_1_00191580(A191110_Option_DrawSliderValue_1_00191580 *o, u32 kind, s32 alpha) {
     Col_OptionProc_DrawSound_0_00190A50 col;
-    S191110 s __attribute__((aligned(16)));
+    S191110 s;
     Vec v10;
     Vec v0;
     s8 buf[0x400];
@@ -1505,7 +1505,7 @@ extern u8 gOptionRodata_001FD088[];
 extern u8 gOptionRodata_001FD090[];
 /* data twins (src/game/data/option_rodata.c): gStrSoundSetting_001FCE08, gOptionRodata_001FCE18, gOptionRodata_001FCE30, gOptionRodata_001FCE50 */
 u8 gStrSoundSetting_001FCE08[0xe] = "SOUND SETTING\000";
-u8 gOptionRodata_001FCE18[0x18] __attribute__((aligned(8))) = "SCREEN SETTING\000\000\000\000\000\000\000\000\000\000";
+u8 gOptionRodata_001FCE18[0x18] = "SCREEN SETTING\000\000\000\000\000\000\000\000\000\000";
 u8 gOptionRodata_001FCE30[0x1d] __attribute__((aligned(8))) = "CONTROLLER\012          SETTING\000";
 u8 gOptionRodata_001FCE50[0x10] __attribute__((aligned(8))) = "QUIT GAME\000\000\000\000\000\000\000";
 /* data twins (src/game/data/option_rodata2.c): gOptionRodata_001FD118, gOptionRodata_001FD120 */
@@ -1537,25 +1537,25 @@ u8 gStrMono_001FCE60[0x5] = "MONO\000";
 u8 gStrStereo_001FCE68[0x7] = "STEREO\000";
 u8 gOptionRodata_001FCE70[0x18] __attribute__((aligned(8))) = "Dolby ProLogic II\000\000\000\000\000\000\000";
 u8 gStrSound_001FCE88[0x6] = "SOUND\000";
-u8 gOptionRodata_001FCE90[0x10] __attribute__((aligned(8))) = "BGM VOLUME\000\000\000\000\000\000";
-u8 gOptionRodata_001FCEA0[0x10] __attribute__((aligned(8))) = "SE VOLUME\000\000\000\000\000\000\000";
-u8 gOptionRodata_001FCEB0[0x10] __attribute__((aligned(8))) = "MOVE EFFECT\000\000\000\000\000";
+u8 gOptionRodata_001FCE90[0x10] = "BGM VOLUME\000\000\000\000\000\000";
+u8 gOptionRodata_001FCEA0[0x10] = "SE VOLUME\000\000\000\000\000\000\000";
+u8 gOptionRodata_001FCEB0[0x10] = "MOVE EFFECT\000\000\000\000\000";
 u8 gStrScreenRatio_001FCEC0[0xd] = "SCREEN RATIO\000";
-u8 gOptionRodata_001FCED0[0x10] __attribute__((aligned(8))) = "BRIGHTNESS\000\000\000\000\000\000";
-u8 gOptionRodata_001FCEF0[0x30] __attribute__((aligned(8))) = "16:9(LB)\000\000\000\000\000\000\000\000VIBRATION\000\000\000\000\000\000\000KEY ASSIGN\000\000\000\000\000\000";
+u8 gOptionRodata_001FCED0[0x10] = "BRIGHTNESS\000\000\000\000\000\000";
+u8 gOptionRodata_001FCEF0[0x30] = "16:9(LB)\000\000\000\000\000\000\000\000VIBRATION\000\000\000\000\000\000\000KEY ASSIGN\000\000\000\000\000\000";
 /* data twins (src/game/data/option_rodata.c): gOptionRodata_001FCF20 */
-u8 gOptionRodata_001FCF20[0x10] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x50, 0, 0, 0, 0, 0, 0, 0, 0 };
+u8 gOptionRodata_001FCF20[0x10] = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x50, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data twins (src/game/data/option_rodata.c): gOptionRodata_001FCF30 */
-u8 gOptionRodata_001FCF30[0x10] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x51, 0, 0, 0, 0, 0, 0, 0, 0 };
+u8 gOptionRodata_001FCF30[0x10] = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x51, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data twins (src/game/data/option_rodata.c): gOptionRodata_001FCF40 */
-u8 gOptionRodata_001FCF40[0x10] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x52, 0, 0, 0, 0, 0, 0, 0, 0 };
+u8 gOptionRodata_001FCF40[0x10] = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x52, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data group (src/game/data/sdata.c): D_00201D10__grp: gOptionSdata_00201D10@0x0 */
 s32 D_00201D10__grp[0x2] __attribute__((aligned(16))) = { 0, 1 };
 /* data twins (src/game/data/option_rodata.c): gOptionRodata_001FCEE0, gOptionRodata_001FCF50, gOptionRodata_001FCF68, gOptionRodata_001FCF80, gOptionRodata_001FCF98, gOptionRodata_001FCFA0, gOptionRodata_001FCFB0, gOptionRodata_001FCFC0, gOptionRodata_001FCFC8, gOptionRodata_001FCFD8, gStr169_001FCEE8 */
 u8 gOptionRodata_001FCEE0[0x8] = { 0x34, 0x3a, 0x33, 0, 0, 0, 0, 0 };
-u8 gOptionRodata_001FCF50[0x18] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x52, 0x81, 0x45, 0x83, 0x8a, 0x83, 0x6f, 0x81, 0x5b, 0x83, 0x58, 0, 0, 0, 0, 0, 0 };
+u8 gOptionRodata_001FCF50[0x18] = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x52, 0x81, 0x45, 0x83, 0x8a, 0x83, 0x6f, 0x81, 0x5b, 0x83, 0x58, 0, 0, 0, 0, 0, 0 };
 u8 gOptionRodata_001FCF68[0x18] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-u8 gOptionRodata_001FCF80[0x18] __attribute__((aligned(8))) = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x53, 0x81, 0x45, 0x83, 0x8a, 0x83, 0x6f, 0x81, 0x5b, 0x83, 0x58, 0, 0, 0, 0, 0, 0 };
+u8 gOptionRodata_001FCF80[0x18] = { 0x83, 0x5e, 0x83, 0x43, 0x83, 0x76, 0x82, 0x53, 0x81, 0x45, 0x83, 0x8a, 0x83, 0x6f, 0x81, 0x5b, 0x83, 0x58, 0, 0, 0, 0, 0, 0 };
 u8 gOptionRodata_001FCF98[0x8] = { 0x88, 0xda, 0x93, 0xae, 0, 0, 0, 0 };
 u8 gOptionRodata_001FCFA0[0x10] __attribute__((aligned(8))) = { 0x88, 0xda, 0x93, 0xae, 0x81, 0x45, 0x90, 0xf9, 0x89, 0xf1, 0, 0, 0, 0, 0, 0 };
 u8 gOptionRodata_001FCFB0[0x10] __attribute__((aligned(8))) = { 0x88, 0xda, 0x93, 0xae, 0x81, 0x45, 0x8e, 0x8b, 0x93, 0x5f, 0, 0, 0, 0, 0, 0 };
@@ -1568,41 +1568,38 @@ int gOptionRodata_001FCFE8__grp[0x46] __attribute__((aligned(8))) = { 0x5f938b8e
 #endif
 
 /* .bss */
-s32 gOptionBss_004A108C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1088[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1084[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1080[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gOptionBss_004A1078[0x8] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gOptionBss_004A1074[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gOptionBss_004A1070[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A106C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1068[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gOptionBss_004A1060[0x2] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gOptionBss_004A105C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1058[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gOptionBss_004A1054[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gOptionBss_004A1050[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gOptionBss_004A108C[0x1] __attribute__((section(".bss")));
+s32 gOptionBss_004A1088[0x1] __attribute__((section(".bss")));
+s32 gOptionBss_004A1084[0x1] __attribute__((section(".bss")));
+s32 gOptionBss_004A1080[0x1] __attribute__((section(".bss")));
+u8 gOptionBss_004A1078[0x8] __attribute__((section(".bss")));
+u8 gOptionBss_004A1074[0x4] __attribute__((section(".bss")));
+u8 gOptionBss_004A1070[0x4] __attribute__((section(".bss")));
+s32 gOptionBss_004A106C[0x1] __attribute__((section(".bss")));
+s32 gOptionBss_004A1068[0x1] __attribute__((section(".bss")));
+f32 gOptionBss_004A1060[0x2] __attribute__((section(".bss")));
+u8 gOptionBss_004A1050[0x10] __attribute__((section(".bss")));
 
 /* .data */
 #pragma explicit_zero_data on
-s32 gOptionData_001F2B50[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gStrMono_001FCE60, (s32)gStrStereo_001FCE68, (s32)gOptionRodata_001FCE70, 0 };
-s32 gOptionData_001F2B60[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gStrSound_001FCE88, (s32)gOptionRodata_001FCE90, (s32)gOptionRodata_001FCEA0, 0 };
-s32 gOptionData_001F2B70[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gOptionRodata_001FCEB0, (s32)gStrScreenRatio_001FCEC0, (s32)gOptionRodata_001FCED0, 0 };
-s32 gOptionData_001F2B80[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gOptionRodata_001FCEE0, (s32)gStr169_001FCEE8, (s32)gOptionRodata_001FCEF0, 0 };
-s32 gOptionData_001F2B90[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gOptionRodata_001FCF20, (s32)gOptionRodata_001FCF30, (s32)gOptionRodata_001FCF40, (s32)gOptionRodata_001FCF50, (s32)gOptionRodata_001FCF68, (s32)gOptionRodata_001FCF80, 0, 0 };
-s32 gOptionData_001F2BB0[0x18] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)gOptionRodata_001FCF98, (s32)gOptionRodata_001FCFA0, (s32)gOptionRodata_001FCFB0, (s32)gOptionRodata_001FCFC0, (s32)gOptionRodata_001FCFC8, (s32)gOptionRodata_001FCFD8, (s32)gOptionRodata_001FCFE8, (s32)gOptionRodata_001FCFF0, (s32)gOptionRodata_001FCFF8, (s32)gOptionRodata_001FD000, (s32)gOptionRodata_001FD010, (s32)gOptionRodata_001FD020, (s32)gOptionRodata_001FD030, (s32)gOptionRodata_001FD040, (s32)gOptionRodata_001FD048, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD058, (s32)gOptionRodata_001FD068, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD078, (s32)gOptionRodata_001FD088, (s32)gOptionRodata_001FD090, 0, 0 };
-U_gOptionData_001F2C10 gOptionData_001F2C10 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C30 gOptionData_001F2C30 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C50 gOptionData_001F2C50 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C70 gOptionData_001F2C70 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C90 gOptionData_001F2C90 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2CB0 gOptionData_001F2CB0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-s32 gOptionData_001F2CD0[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 1, 2, 3 };
-s32 gOptionData_001F2CE0[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 5, 0, 0, (s32)gOptionData_001F2A90, 5, 0, 0, (s32)OptionProc_DrawMain_0_00191420 };
-s32 gOptionData_001F2D00[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 1, 2, 0 };
-s32 gOptionData_001F2D10[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 5, 1, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawController_0_00191110 };
-s32 gOptionData_001F2D30[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 1, 2, 0 };
-s32 gOptionData_001F2D40[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 5, 3, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawScreen_0_00190DC0 };
-s32 gOptionData_001F2D60[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 5, 2, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawSound_0_00190A50 };
-Q gOptionData_001F2D80[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
-Q gOptionData_001F2D90[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
+s32 gOptionData_001F2B50[0x4] __attribute__((section(".data"))) = { (s32)gStrMono_001FCE60, (s32)gStrStereo_001FCE68, (s32)gOptionRodata_001FCE70, 0 };
+s32 gOptionData_001F2B60[0x4] __attribute__((section(".data"))) = { (s32)gStrSound_001FCE88, (s32)gOptionRodata_001FCE90, (s32)gOptionRodata_001FCEA0, 0 };
+s32 gOptionData_001F2B70[0x4] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCEB0, (s32)gStrScreenRatio_001FCEC0, (s32)gOptionRodata_001FCED0, 0 };
+s32 gOptionData_001F2B80[0x4] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCEE0, (s32)gStr169_001FCEE8, (s32)gOptionRodata_001FCEF0, 0 };
+s32 gOptionData_001F2B90[0x8] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCF20, (s32)gOptionRodata_001FCF30, (s32)gOptionRodata_001FCF40, (s32)gOptionRodata_001FCF50, (s32)gOptionRodata_001FCF68, (s32)gOptionRodata_001FCF80, 0, 0 };
+s32 gOptionData_001F2BB0[0x18] __attribute__((section(".data"))) = { (s32)gOptionRodata_001FCF98, (s32)gOptionRodata_001FCFA0, (s32)gOptionRodata_001FCFB0, (s32)gOptionRodata_001FCFC0, (s32)gOptionRodata_001FCFC8, (s32)gOptionRodata_001FCFD8, (s32)gOptionRodata_001FCFE8, (s32)gOptionRodata_001FCFF0, (s32)gOptionRodata_001FCFF8, (s32)gOptionRodata_001FD000, (s32)gOptionRodata_001FD010, (s32)gOptionRodata_001FD020, (s32)gOptionRodata_001FD030, (s32)gOptionRodata_001FD040, (s32)gOptionRodata_001FD048, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD058, (s32)gOptionRodata_001FD068, (s32)gOptionRodata_001FD050, (s32)gOptionRodata_001FD078, (s32)gOptionRodata_001FD088, (s32)gOptionRodata_001FD090, 0, 0 };
+U_gOptionData_001F2C10 gOptionData_001F2C10 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C30 gOptionData_001F2C30 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C50 gOptionData_001F2C50 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C70 gOptionData_001F2C70 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2C90 gOptionData_001F2C90 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gOptionData_001F2CB0 gOptionData_001F2CB0 __attribute__((section(".data"))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+s32 gOptionData_001F2CD0[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 3 };
+s32 gOptionData_001F2CE0[0x8] __attribute__((section(".data"))) = { 5, 0, 0, (s32)gOptionData_001F2A90, 5, 0, 0, (s32)OptionProc_DrawMain_0_00191420 };
+s32 gOptionData_001F2D00[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
+s32 gOptionData_001F2D10[0x8] __attribute__((section(".data"))) = { 5, 1, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawController_0_00191110 };
+s32 gOptionData_001F2D30[0x4] __attribute__((section(".data"))) = { 0, 1, 2, 0 };
+s32 gOptionData_001F2D40[0x8] __attribute__((section(".data"))) = { 5, 3, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawScreen_0_00190DC0 };
+s32 gOptionData_001F2D60[0x8] __attribute__((section(".data"))) = { 5, 2, 0, (s32)gOptionData_001F2AC0, 8, 0, 0, (s32)OptionProc_DrawSound_0_00190A50 };
+Q gOptionData_001F2D80[0x1] __attribute__((section(".data"))) = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
+Q gOptionData_001F2D90[0x1] __attribute__((section(".data"))) = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };

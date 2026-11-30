@@ -518,6 +518,13 @@ def group_plan(inv):
     return out
 
 
+def align_attr(addr, size, own):
+    """The alignment of a group at addr, '' where CodeWarrior's default is that."""
+    want = min(16, addr & -addr)
+    default = 4 if size <= 4 else 8 if size < 16 else 16
+    return "" if want == default and "/ee/" not in own else f" __attribute__((aligned({want})))"
+
+
 def group_text(own, unit, kind, members, labels):
     """(the owner's new text, blob name) or (None, reason)."""
     root, start = members[0][0], members[0][1]
@@ -527,7 +534,7 @@ def group_text(own, unit, kind, members, labels):
     # a small-data group stays in small data (the gp range) whatever its size
     sec = f" __attribute__((section(\".{kind}\")))" if kind in ("sbss", "sdata") else ""
     if kind in UNINIT:
-        d = f"unsigned char {blob}[{total:#x}]{sec} __attribute__((aligned({min(16, start & -start)})));"
+        d = f"unsigned char {blob}[{total:#x}]{sec}{align_attr(start, total, own)};"
         ext = []
     else:
         items = []
@@ -543,7 +550,7 @@ def group_text(own, unit, kind, members, labels):
         d = data_to_c.define(blob, items, {}, False, need, trim)
         if d is None or len(data_to_c.obj_bytes(items, trim)[0]) != total:
             return None, "bytes"
-        d = d.replace(" = ", f"{sec} __attribute__((aligned({min(16, start & -start)}))) = ", 1)
+        d = d.replace(" = ", f"{sec}{align_attr(start, total, own)} = ", 1)
         # built-in types only: an owner need not have the game's typedefs
         builtin = {"s32": "int", "u32": "unsigned int", "u16": "unsigned short", "s16": "short",
                    "u8": "unsigned char", "s8": "signed char", "f32": "float", "char": "char"}
@@ -554,8 +561,8 @@ def group_text(own, unit, kind, members, labels):
             import struct as _st
             data = data_to_c.obj_bytes(items, trim)[0]
             words = ", ".join(f"{w:#x}" for (w,) in _st.iter_unpack("<I", data))
-            d = (f"unsigned int {blob}[{len(data) // 4:#x}]{sec} "
-                 f"__attribute__((aligned({min(16, start & -start)}))) = {{ {words} }};")
+            d = (f"unsigned int {blob}[{len(data) // 4:#x}]{sec}"
+                 f"{align_attr(start, total, own)} = {{ {words} }};")
             head = None
         if head in builtin:
             d = builtin[head] + d[len(head):]
@@ -864,7 +871,7 @@ def main():
                     sec = f" __attribute__((section(\".{r['section']}\")))" if r["section"] in ("sbss", "sdata") else ""
                     a = sz[n][0]
                     vals = ", ".join(f"{b:#x}" for b in ub[2])
-                    d = f"unsigned char {blob}[{len(ub[2]):#x}]{sec} __attribute__((aligned({min(16, a & -a)}))) = {{ {vals} }};"
+                    d = f"unsigned char {blob}[{len(ub[2]):#x}]{sec}{align_attr(a, len(ub[2]), own)} = {{ {vals} }};"
                     mark = f"/* data group ({r['unit']}): {blob}: {n}@0x0 */"
                     base = (ROOT / own).read_text()
                     t = base.rstrip("\n") + "\n" + "\n".join(["", "#ifdef NONMATCHING", mark, d, "#endif"]) + "\n"

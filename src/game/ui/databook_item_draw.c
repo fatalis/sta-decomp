@@ -155,7 +155,7 @@ s32 Item_GetCategory_0_001AFBD0(s32);
 
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
-    S_DbItemProc_DrawInfo_0_001973F0 t __attribute__((aligned(16))) = gDbItemProcDrawInfoData_001F2F60[0];
+    S_DbItemProc_DrawInfo_0_001973F0 t = gDbItemProcDrawInfoData_001F2F60[0];
     s8 buf[0x100] = {0};
     Col_DbItemProc_DrawInfo_0_001973F0 col;
     Sprite_DbItemProc_DrawInfo_0_001973F0 *q;
@@ -377,7 +377,7 @@ s32 *gDatabookItemDrawSdata_00201D3C = (s32 *)gEquipDrawBss_00495B60;
 /* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_00202198 */
 s32 gDatabookItemDrawSbss_00202198;
 /* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2F60__grp: gDbItemProcDrawInfoData_001F2F60@0x0 */
-f32 D_001F2F60__grp[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 D_001F2F60__grp[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 /* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_0020219C */
 f32 gDatabookItemDrawSbss_0020219C;
 /* data twins (src/game/data/sbss.c): gDatabookItemDrawSbss_002021A0 */
@@ -388,19 +388,18 @@ s32 gDatabookItemDrawSbss_00202194;
 
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gDbItemProcDrawInfoRodata_001FD368[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
-s8 gDbItemProcDrawInfoRodata_001FD370[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
-s8 gDbItemProcDrawInfoRodata_001FD378[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
-s8 gStr31f_001FD380[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%3.1f\000";
+s8 gDbItemProcDrawInfoRodata_001FD368[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
+s8 gDbItemProcDrawInfoRodata_001FD370[0x8] __attribute__((section(".rodata"))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
+s8 gDbItemProcDrawInfoRodata_001FD378[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
+s8 gStr31f_001FD380[0x6] __attribute__((section(".rodata"))) = "%3.1f\000";
 
 /* .bss */
-f32 gDatabookItemDrawBss_004A1440[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-f32 gDatabookItemDrawBss_004A143C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gDatabookItemDrawBss_004A1438[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gDatabookItemDrawBss_004A1434[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s32 gDatabookItemDrawBss_004A1430[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbItemProcDrawInfoBss_004A142C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbItemProcDrawInfoBss_004A1420[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gDbItemProcDrawInfoBss_004A141C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbItemProcDrawInfoBss_004A1404[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gDbItemProcDrawInfoBss_004A13F0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gDatabookItemDrawBss_004A1440[0x4] __attribute__((section(".bss")));
+f32 gDatabookItemDrawBss_004A143C[0x1] __attribute__((section(".bss")));
+s32 gDatabookItemDrawBss_004A1438[0x1] __attribute__((section(".bss")));
+s32 gDatabookItemDrawBss_004A1434[0x1] __attribute__((section(".bss")));
+s32 gDatabookItemDrawBss_004A1430[0x1] __attribute__((section(".bss")));
+u8 gDbItemProcDrawInfoBss_004A142C[0x4] __attribute__((section(".bss")));
+u8 gDbItemProcDrawInfoBss_004A1420[0xc] __attribute__((section(".bss")));
+u8 gDbItemProcDrawInfoBss_004A141C[0x4] __attribute__((section(".bss")));
+u8 gDbItemProcDrawInfoBss_004A13F0[0x2c] __attribute__((section(".bss")));

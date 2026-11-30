@@ -37,7 +37,7 @@ typedef struct { s32 x0; u32 n; } P_DbMap_ResetLayout_0_00198D80;
 extern Q2 gDatabookItemResetData_001F2F40;
 extern s32 gDatabookItemDrawSdata_00201D3C;
 extern u32 gDatabookItemResetSbss_00202190;
-extern S gDatabookItemResetData_001F2FE0 __attribute__((aligned(16)));
+extern S gDatabookItemResetData_001F2FE0;
 extern f32 gDatabookItemResetBss_004A1884[];
 extern f32 D_004A1888[];
 extern Q2 gDatabookItemResetData_001F2FC0;
@@ -287,7 +287,7 @@ static inline s32 any(u32 k) {
 }
 
 void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
-    S s __attribute__((aligned(16)));
+    S s;
     Col_DbMapProc_DrawInfo_1_00198570 col;
     s32 n;
     s32 k;
@@ -547,9 +547,9 @@ u32 gDatabookItemResetSbss_00202190;
 extern u8 gDatabookItemResetData_001F2F00[];
 extern u8 gDatabookItemResetData_001F2F80[];
 /* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2FC0__grp: gDatabookItemResetData_001F2FC0@0x0 */
-s32 D_001F2FC0__grp[0x8] __attribute__((aligned(16))) = { 0, 5, 0, (s32)gDatabookItemResetData_001F2F80, 7, -0x3fc00000, 0, 0 };
+s32 D_001F2FC0__grp[0x8] = { 0, 5, 0, (s32)gDatabookItemResetData_001F2F80, 7, -0x3fc00000, 0, 0 };
 /* data group (src/game/data/databook_item_reset_data_001F2F60.c): D_001F2FE0__grp: gDatabookItemResetData_001F2FE0@0x0 */
-f32 D_001F2FE0__grp[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 D_001F2FE0__grp[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 /* data twins (src/game/data/databook_item_reset_data_001F2F60.c): gDatabookItemResetData_001F2F80 */
 u8 gDatabookItemResetData_001F2F80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data twins (src/game/data/sdata.c): gDatabookItemResetSdata_00201D44 */
@@ -562,29 +562,28 @@ u32 gDatabookItemResetSbss_002021A4;
 
 /* .data */
 #pragma explicit_zero_data on
-u8 gDatabookItemResetData_001F2F00[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookItemResetData_001F2F40 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
+u8 gDatabookItemResetData_001F2F00[0x40] __attribute__((section(".data"))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookItemResetData_001F2F40 __attribute__((section(".data"))) = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
 
 /* .rodata */
 #pragma explicit_zero_data on
 char gDatabookItemResetRodata_001FD388[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD398[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
+s8 gDatabookItemResetRodata_001FD398[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x64, 0x20, -0x7f, -0x6d, 0, 0, 0 };
 s8 gDatabookItemResetRodata_001FD3A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x40, -0x7f, 0x40, -0x6d, 0x47, -0x61, 0x72, -0x6a, -0x3b, -0x69, -0x5a, 0, 0, 0, 0 };
 s8 gDatabookItemResetRodata_001FD3B0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x20, 0x20, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3C0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3C8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0, 0 };
+s8 gDatabookItemResetRodata_001FD3C0[0x8] __attribute__((section(".rodata"))) = { 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0, 0 };
+s8 gDatabookItemResetRodata_001FD3C8[0x8] __attribute__((section(".rodata"))) = { 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0, 0 };
 s8 gDatabookItemResetRodata_001FD3D0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x40, -0x73, -0x3b, -0x73, -0x7e, -0x61, 0x72, -0x6a, -0x3b, -0x69, -0x5a, 0, 0, 0, 0 };
-s8 gDatabookItemResetRodata_001FD3E0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x20, 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0 };
-s8 gDatabookItemResetRodata_001FD3E8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x20, 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0 };
-s8 gDatabookItemResetRodata_001FD3F0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%s\000\000\000\000\000\000";
+s8 gDatabookItemResetRodata_001FD3E0[0x8] __attribute__((section(".rodata"))) = { 0x20, 0x2d, 0x2d, 0x2d, 0x20, -0x7f, -0x6d, 0 };
+s8 gDatabookItemResetRodata_001FD3E8[0x8] __attribute__((section(".rodata"))) = { 0x20, 0x25, 0x33, 0x64, 0x20, -0x7f, -0x6d, 0 };
+s8 gDatabookItemResetRodata_001FD3F0[0x8] __attribute__((section(".rodata"))) = "%s\000\000\000\000\000\000";
 
 /* .bss */
-f32 gDatabookItemResetBss_004A18B8[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-s32 gDatabookItemResetBss_004A18B0[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u32 gDatabookItemResetBss_004A18AC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gDatabookItemResetBss_004A18A0[0x3] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gDatabookItemResetBss_004A189C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gDatabookItemResetBss_004A1884[0x6] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-s8 gDatabookItemResetBss_004A1870[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s8 gDatabookItemResetBss_004A1770[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gDatabookItemResetBss_004A1450[0xc8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gDatabookItemResetBss_004A18B8[0x2] __attribute__((section(".bss")));
+s32 gDatabookItemResetBss_004A18B0[0x2] __attribute__((section(".bss")));
+u32 gDatabookItemResetBss_004A18AC[0x1] __attribute__((section(".bss")));
+f32 gDatabookItemResetBss_004A18A0[0x3] __attribute__((section(".bss")));
+f32 gDatabookItemResetBss_004A189C[0x1] __attribute__((section(".bss")));
+s8 gDatabookItemResetBss_004A1870[0x2c] __attribute__((section(".bss")));
+s8 gDatabookItemResetBss_004A1770[0x100] __attribute__((section(".bss")));
+s32 gDatabookItemResetBss_004A1450[0xc8] __attribute__((section(".bss")));

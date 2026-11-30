@@ -107,4 +107,4 @@ void Dma_ClearBuffer_1_00178DB0(void) {
 }
 
 /* .bss */
-s32 gDmaBss_00483100[0xc00] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gDmaBss_00483100[0xc00] __attribute__((section(".bss")));

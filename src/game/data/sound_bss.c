@@ -42,4 +42,4 @@ u8 gSoundBankLoadBss_00222B5C[0x4];
 s32 gSoundBankLoadBss_00222B58[0x1];
 s32 gSoundBankLoadBss_00222B54[0x1];
 u8 gSoundBankLoadBss_00222B50[0x4];
-u8 gSoundBankLoadBss_00222B20[0x30] __attribute__((aligned(16)));
+u8 gSoundBankLoadBss_00222B20[0x30];

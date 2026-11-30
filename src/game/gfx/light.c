@@ -343,27 +343,24 @@ void Light_Init_1_0015BCA0(void) {
 }
 
 /* .bss */
-u16 gLightBss_0030C3D0[0x8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-f32 gLightBss_0030A3C4[0x803] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gLightBss_0030A3C0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gLightBss_0030A3BC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gLightBss_0030A3B8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gLightBss_0030A3B4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A3B0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-f32 gLightBss_0030A3AC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A3A0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-f32 gLightBss_0030A39C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A390[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gLightBss_0030A378[0x18] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gLightBss_0030A374[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A370[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A368[0x8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
-u8 gLightBss_0030A364[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-u8 gLightBss_0030A360[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
-Vec gLightBss_0030A350 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gLightBss_0030A340[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gLightBss_0030A330 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-Vec gLightBss_0030A320 __attribute__((section(".bss"))) __attribute__((aligned(16)));
-char gLightBss_0030A310[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-s32 gLightBss_0030A2D0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-u8 gLightBss_0030A290[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u16 gLightBss_0030C3D0[0x8] __attribute__((section(".bss")));
+f32 gLightBss_0030A3C0[0x804] __attribute__((section(".bss")));
+f32 gLightBss_0030A3BC[0x1] __attribute__((section(".bss")));
+f32 gLightBss_0030A3B8[0x1] __attribute__((section(".bss")));
+f32 gLightBss_0030A3B4[0x1] __attribute__((section(".bss")));
+u8 gLightBss_0030A3B0[0x4] __attribute__((section(".bss")));
+f32 gLightBss_0030A3AC[0x1] __attribute__((section(".bss")));
+u8 gLightBss_0030A3A0[0xc] __attribute__((section(".bss")));
+f32 gLightBss_0030A39C[0x1] __attribute__((section(".bss")));
+u8 gLightBss_0030A390[0xc] __attribute__((section(".bss")));
+u8 gLightBss_0030A370[0x20] __attribute__((section(".bss")));
+u8 gLightBss_0030A368[0x8] __attribute__((section(".bss")));
+u8 gLightBss_0030A364[0x4] __attribute__((section(".bss")));
+u8 gLightBss_0030A360[0x4] __attribute__((section(".bss")));
+Vec gLightBss_0030A350 __attribute__((section(".bss")));
+u8 gLightBss_0030A340[0x10] __attribute__((section(".bss")));
+Vec gLightBss_0030A330 __attribute__((section(".bss")));
+Vec gLightBss_0030A320 __attribute__((section(".bss")));
+char gLightBss_0030A310[0x10] __attribute__((section(".bss")));
+s32 gLightBss_0030A2D0[0x10] __attribute__((section(".bss")));
+u8 gLightBss_0030A290[0x40] __attribute__((section(".bss")));

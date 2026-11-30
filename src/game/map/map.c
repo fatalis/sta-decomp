@@ -423,7 +423,7 @@ u16 Map_GetGlowIndex_0_001B0C70(s32 arg0, s32 arg1) {
 
 void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     f32 mtx[16];
-    f32 scale[4] __attribute__((aligned(16)));
+    f32 scale[4];
     s32 var_v1;
     s32 var_v1_2;
     s8 *temp_a1;
@@ -475,11 +475,11 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
 /* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BBC */
 s16 gMapBss_004B4BBC[0x2];
 /* data group (src/game/data/pad_get_connected_bss_004AC630.c): gMapBss_004B4B90__grp: gMapBss_004B4B90@0x0, gMapBss_004B4B94@0x4 */
-unsigned char gMapBss_004B4B90__grp[0x8] __attribute__((aligned(16)));
+unsigned char gMapBss_004B4B90__grp[0x8];
 /* data group (src/game/data/sbss.c): gMapSbss_00201E80__grp: gMapSbss_00201E80@0x0, gMapSbss_00201E88@0x8, gMapSbss_00201E8C@0xc */
-unsigned char gMapSbss_00201E80__grp[0x10] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
+unsigned char gMapSbss_00201E80__grp[0x10] __attribute__((section(".sbss")));
 /* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB0 */
-s32 gMapBss_004B4BB0[0x1] __attribute__((aligned(16)));
+s32 gMapBss_004B4BB0[0x1];
 /* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB4 */
 s32 gMapBss_004B4BB4[0x1];
 /* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC0 */

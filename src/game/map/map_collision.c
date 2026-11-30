@@ -306,7 +306,7 @@ s32 MapColl_RayVsObjects_0_001B2180(O_MapColl_RayVsObjects_0_001B2180 *o, H_MapC
 /* MapColl_RayCast_0_001B23E0 */
 
 s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2) {
-    s32 buf[16] __attribute__((aligned(16)));
+    s32 buf[16];
     s8 *g;
     s8 *s3;
     s8 *c;
@@ -478,7 +478,7 @@ s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHi
 /* MapColl_RayCastAll_0_001B2F30 */
 
 s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2) {
-    s32 buf[16] __attribute__((aligned(16)));
+    s32 buf[16];
     s8 *s3;
     s8 *c;
     s32 i;

@@ -278,8 +278,8 @@ void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
 /* ItemMdl_Update_0_001AB690 */
 /* .rodata */
 #pragma explicit_zero_data on
-s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((section(".rodata"))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((section(".rodata"))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 
 static inline void cleanup(void) {
     if (gItemObjectBss_004B4B80[0]) Pool_Free_2_00128580(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);
@@ -519,7 +519,7 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
 
 /* ItemMdl_SetTransform_0_001ABF70 */
 static inline void update(Obj *o) {
-    f32 tmp[16] __attribute__((aligned(16)));
+    f32 tmp[16];
     Bone *bones = gItemObjectSbss_002022B0;
     if (o != NULL && o->bone != -1) {
         if (o->local) {
@@ -580,9 +580,9 @@ s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2) {
 /* ItemObj_TestPickRay_0_001AC200 */
 
 void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_ItemObj_TestPickRay_0_001AC200 **best, f32 *dist) {
-    f32 v[4] __attribute__((aligned(16)));
-    f32 a[4] __attribute__((aligned(16)));
-    f32 b[4] __attribute__((aligned(16)));
+    f32 v[4];
+    f32 a[4];
+    f32 b[4];
     f32 x, y, z, d;
     if (o->x9C != -1 && o->xA8.b0 && !o->xA8.b2 && o->xA4 == 0) {
         if (o->x88 != 0) {
@@ -1259,9 +1259,9 @@ s32 gItemObjectBss_004B4B74[0x1];
 s32 *gItemObjectBss_004B4B80[0x1];
 s32 gItemObjectBss_004B4B88[0x2];
 /* data group (src/game/data/pad_get_connected_bss_004AC630.c): D_004AC970__grp: gItemObjectBss_004AC970@0x0 */
-u8 D_004AC970__grp[0xd00] __attribute__((aligned(16)));
+u8 D_004AC970__grp[0xd00];
 /* data group (src/game/data/pad_get_connected_bss_004AC630.c): D_004AE370__grp: gItemObjectBss_004AE370@0x0 */
-u8 D_004AE370__grp[0x3400] __attribute__((aligned(16)));
+u8 D_004AE370__grp[0x3400];
 /* data group (src/game/data/save_parse_rodata.c): D_001FD99B__grp: gItemObjectRodata_001FD99B@0x0 */
 unsigned char D_001FD99B__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
 /* data group (src/game/data/save_parse_rodata.c): D_001FD9B3__grp: gItemObjectRodata_001FD9B3@0x0 */

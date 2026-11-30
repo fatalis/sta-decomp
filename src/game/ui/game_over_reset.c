@@ -96,7 +96,7 @@ static inline f32 u2f(u32 x) { return x; }
 
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
     Col_GameOverProc_DrawText_0_0019EA60 col;
-    S s __attribute__((aligned(16)));
+    S s;
 
     s = gPauseMenuOpenData_001F31E0;
     s.x = o->x30;
@@ -158,4 +158,4 @@ s32 gGameOverResetSbss_0020221C;
 
 /* .rodata */
 #pragma explicit_zero_data on
-char gGameOverResetRodata_001FD660[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { -0x7e, 0x66, -0x7e, 0x60, -0x7e, 0x6c, -0x7e, 0x64, -0x7f, 0x40, -0x7e, 0x6e, -0x7e, 0x75, -0x7e, 0x64, -0x7e, 0x71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+char gGameOverResetRodata_001FD660[0x20] __attribute__((section(".rodata"))) = { -0x7e, 0x66, -0x7e, 0x60, -0x7e, 0x6c, -0x7e, 0x64, -0x7f, 0x40, -0x7e, 0x6e, -0x7e, 0x75, -0x7e, 0x64, -0x7e, 0x71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
