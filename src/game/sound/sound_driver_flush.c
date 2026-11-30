@@ -1,12 +1,11 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "sdk/eekernel.h"
 typedef struct { s32 a; s32 b; char pad[0x18]; } E;
-extern volatile s32 gSoundDriverFlushSbss_00202308;
 extern s16 gStreamSbss_0020230C;
 extern E gBgmBss_004B9F20[4];
 extern s32 gBgmBss_004B9FA0[];
-void FlushCache(s32 mode);
 void* malloc(u32);
 
 /* SndDrv_FlushEffects_0_001D8E70 */

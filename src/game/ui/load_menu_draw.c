@@ -2,9 +2,11 @@
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/ui_types.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
+/* a view of UiElem, not merged */
 typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; f32 x30; u8 pad34[8]; Col x3C; } Obj;
-typedef struct { u32 n; Obj *e; } L;
+typedef struct { u32 n; UiElem *e; } L;
 typedef struct { s32 x0; L *l; } R;
 typedef struct { s32 x0; s32 x4; u8 x8; } O;
 R *MenuLayout_Get_1_00189050(s32);

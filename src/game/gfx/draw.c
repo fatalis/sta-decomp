@@ -1,6 +1,10 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/gfx.h"
+#include "game/ee.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { s32 x, y, z, w; } V4;
 typedef struct {
     V4 xy[4];
@@ -17,7 +21,6 @@ typedef struct {
     u8 b1 : 1;
     u8 b2 : 1;
 } Src;
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct { s32 x, y, z, w; } V_Draw_Prim_1_00155DB0;
 typedef struct { V_Draw_Prim_1_00155DB0 v[3]; s32 x30[4]; u32 fl; s32 x44[3]; V_Draw_Prim_1_00155DB0 uv[3]; u32 col[3]; } Tri;
 typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing_0_00156450;
@@ -31,19 +34,8 @@ void Draw_Sprite_1_00155BD0(Src *s);
 void Draw_Prim_1_00155DB0(Tri *t);
 void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h);
 void Draw_ShadowDisc_0_00156920(S *s);
-Q* GsPkt_Alloc_3_00154A80(s32);
-void memcpy(void *, void *, s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 void Vu0_LoadMatrixVf1_3_001DC348(void *);
-void Vu0_ProjectToScreen_5_001DC398(void *, Vec *);
-void sceVu0CopyVector(void *, void *);
-f32 cosf(f32);
-f32 sinf(f32);
-void sceVu0UnitMatrix(Mtx_Draw_ShadowDisc_0_00156920);
-void sceVu0MulMatrix(Mtx_Draw_ShadowDisc_0_00156920, Mtx_Draw_ShadowDisc_0_00156920, Mtx_Draw_ShadowDisc_0_00156920);
-void sceVu0OuterProduct(f32 *, f32 *, f32 *);
-f32 sceVu0InnerProduct(f32 *, f32 *);
-void sceVu0Normalize(f32 *, f32 *);
-f32 sqrtf(float);
 
 /* Draw_Rect_1_00155AC0 */
 
@@ -135,8 +127,8 @@ void Draw_Sprite_1_00155BD0(Src *s) {
 
 /* Draw_Prim_1_00155DB0 */
 void Draw_Prim_1_00155DB0(Tri *t) {
-    Q q;
-    Q *p;
+    Qword q;
+    Qword *p;
     u32 fl;
     u32 c;
 

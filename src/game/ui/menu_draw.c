@@ -1,19 +1,19 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
-typedef struct { s32 n; f32 f[4]; s16 h[4]; Col col; } E;
-extern s32 gMenuDrawSbss_002020C0;
+#include "game/ui_types.h"
+#include "game/data.h"
+typedef struct { s32 n; f32 f[4]; s16 h[4]; UiColor col; } E;
 extern E gMenuDrawBss_0048DB60[];
 extern const Vec gMenuDrawRodata_001FCBA0[];
 extern const Vec gMenuDrawRodata_001FCC30[];
 void GsPkt_SetReg_3_001543E0(s32, s32);
-void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, Col *, s32);
+void Ui_DrawSpriteRotated_1_00182080(s32, f32, Vec *, Vec *, UiColor *, s32);
 
 void Menu_DrawBackground_0_00187B20(s32 mode) {
     Vec a;
     Vec b;
-    Col col;
+    UiColor col;
     s32 i;
     s32 k;
     s32 n;
@@ -42,11 +42,11 @@ void Menu_DrawBackground_0_00187B20(s32 mode) {
             b.w = e->h[3];
             col = e->col;
             if (mode == 1) {
-                col.c.a = e->col.c.a / (9 - (s32)((u32)col.c.a >> 4));
+                col.x3 = e->col.x3 / (9 - (s32)((u32)col.x3 >> 4));
             } else if (mode == 2) {
-                col.c.a = e->col.c.a / (9 - (s32)((u32)col.c.a >> 4));
+                col.x3 = e->col.x3 / (9 - (s32)((u32)col.x3 >> 4));
             } else {
-                col.c.a >>= 1;
+                col.x3 >>= 1;
             }
             Ui_DrawSpriteRotated_1_00182080(e->n, 0.0f, &a, &b, &col, 0);
         }
@@ -58,7 +58,7 @@ void Menu_DrawBackground_0_00187B20(s32 mode) {
     GsPkt_Flush_1_001544C0();
     for (i = 0; i < gMenuDrawSbss_002020C0; i++) {
         e = &gMenuDrawBss_0048DB60[i];
-        n = (e->col.c.a > 0x80) ? 1 : 9 - (s32)((u32)e->col.c.a >> 4);
+        n = (e->col.x3 > 0x80) ? 1 : 9 - (s32)((u32)e->col.x3 >> 4);
         for (k = 0; k < n; k++) {
             p = &((Vec *)gMenuDrawRodata_001FCBA0)[k]; q = &((Vec *)gMenuDrawRodata_001FCC30)[k];
             if (mode == 1) {
@@ -83,11 +83,11 @@ void Menu_DrawBackground_0_00187B20(s32 mode) {
             b.w = e->h[3];
             col = e->col;
             if (mode == 1) {
-                col.c.a = e->col.c.a / ((9 - (s32)((u32)col.c.a >> 4)) * 2);
+                col.x3 = e->col.x3 / ((9 - (s32)((u32)col.x3 >> 4)) * 2);
             } else if (mode == 2) {
-                col.c.a = e->col.c.a / ((9 - (s32)((u32)col.c.a >> 4)) * 2);
+                col.x3 = e->col.x3 / ((9 - (s32)((u32)col.x3 >> 4)) * 2);
             } else {
-                col.c.a >>= 1;
+                col.x3 >>= 1;
             }
             Ui_DrawSpriteRotated_1_00182080(e->n, 0.0f, &a, &b, &col, 0);
             if (mode == 0) break;

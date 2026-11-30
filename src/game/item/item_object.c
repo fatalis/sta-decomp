@@ -8,6 +8,12 @@
 #include "game/gfx.h"
 #include "game/item.h"
 #include "game/model.h"
+#include "game/mdl.h"
+#include "game/map_object_records.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; Flags8 f18; } A;
 typedef struct { u8 pad[0x90]; s32 x90; u8 pad2[0x8]; s16 h9C; s16 h9E; u8 pad3[8]; Flags8 fA8; } B;
 typedef struct { u8 a:3; u8 f:3; u8 c:2; } F3b;
@@ -52,11 +58,10 @@ typedef struct {
     u8 padA5[3];
     struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
 } Obj_ItemObj_TestPickRay_0_001AC200;
-typedef struct { f32 v[4]; } Vec_ItemObj_UpdateTransforms_0_001AC4A0;
-typedef struct { u8 pad[0x60]; Vec_ItemObj_UpdateTransforms_0_001AC4A0 a; Vec_ItemObj_UpdateTransforms_0_001AC4A0 b; Vec_ItemObj_UpdateTransforms_0_001AC4A0 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
+typedef struct { u8 pad[0x60]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef struct {
     Mtx m;
-    Vec_ItemObj_UpdateTransforms_0_001AC4A0 v40, v50, v60, v70;
+    Float4 v40, v50, v60, v70;
     u8 pad80[0x1C];
     s16 idx;
     u8 pad9E[0xB];
@@ -64,6 +69,7 @@ typedef struct {
     u8 padAA[0x26];
 } Node_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef union { f32 f; struct { Flags8 b0; Flags8 b1; Flags8 b2; u8 b3; } s; } P;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
     Vec x40;
@@ -91,7 +97,6 @@ typedef struct {
     s8 *xBC;
     s8 *xC0[2][2];
 } O_ItemObj_DrawAll_0_001AC820;
-typedef struct { u8 pad[0x8C]; s16 x8C; s16 x8E; u8 p90[0xC4]; s32 *x154; u8 p158[0x80]; u8 b0:1; } O_ItemObj_TestVisible_0_001ACD90;
 typedef struct { u8 a:4; u8 b:1; u8 c:3; } BF;
 typedef struct { unsigned char : 3; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterOpaque_0_001ACFE0;
 typedef struct { unsigned char : 2; unsigned char f : 1; char pad[3]; } H_ItemObj_FilterTranslucent_0_001AD030;
@@ -111,11 +116,10 @@ typedef struct {
 } Node_ItemObj_SetAnim_0_001AD1C0;
 typedef struct { u8 pad[8]; u16 x8; u16 xA; } E;
 typedef struct { u8 b[0x40]; } Dst;
-typedef struct { u8 pad[0x14]; u16 n14; u16 n16; } Q_ItemObj_Animate_0_001AD4E0;
-typedef struct { Q_ItemObj_Animate_0_001AD4E0 *q; } R_ItemObj_Animate_0_001AD4E0;
-typedef struct { R_ItemObj_Animate_0_001AD4E0 *r; u8 pad4[4]; u16 id; u8 padA[2]; f32 x; f32 y; f32 spd; } Anim_ItemObj_Animate_0_001AD4E0;
+typedef struct { MdlRes *q; } R_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x52]; s8 x52; u8 pad53[9]; s8 x5C[2][2]; u8 pad60[0x30]; } Ent_ItemObj_Animate_0_001AD4E0;
-typedef struct { Anim_ItemObj_Animate_0_001AD4E0 *a; } M84_ItemObj_Animate_0_001AD4E0;
+typedef struct { MdlInst *a; } M84_ItemObj_Animate_0_001AD4E0;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
     Vec v40, v50, v60, v70;
@@ -138,11 +142,11 @@ typedef struct {
     s32 xC0[2][2];
 } Node_ItemObj_Animate_0_001AD4E0;
 typedef struct { u8 pad[0x80]; Vec s; } Ent_ItemObj_GetScale_0_001ADBA0;
-typedef struct { f32 v[4]; } Vec_ItemObj_GetMatrix_0_001ADC60;
-typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Vec_ItemObj_GetMatrix_0_001ADC60 a; Vec_ItemObj_GetMatrix_0_001ADC60 b; Vec_ItemObj_GetMatrix_0_001ADC60 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
+typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x4C]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_GetMatrix_0_001ADC60;
+/* a view of Obj3D, not merged */
 typedef struct {
     Mtx m;
-    Vec_ItemObj_GetMatrix_0_001ADC60 v40, v50, v60, v70;
+    Float4 v40, v50, v60, v70;
     u8 pad80[0x1C];
     s16 idx;
     u8 pad9E[0xB];
@@ -175,14 +179,11 @@ extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
-extern s32 *gItemObjectBss_004B4B84[];
-extern s32 gItemObjectBss_004AD670[];
-extern s32 gItemObjectBss_004B1770[];
 extern Ent *gItemObjectSbss_002022B0;
 extern s8 gGlowInitBss_0030D0E0[];
-extern O_ItemObj_TestVisible_0_001ACD90 **gPlayerSbss_002022BC;
+extern MapObjArea **gPlayerSbss_002022BC;
 extern BF D_00222A50[];
-extern Node_ItemObj_Animate_0_001AD4E0 *D_002022A4;
+extern Obj3D *D_002022A4;
 extern s8 D_001FDA30[];
 extern s32 gMapSbss_00201E80;
 extern Tbl gItemObjectSpawnBss_004AC5A0;
@@ -194,7 +195,7 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
 Obj3D* ItemObj_FindPickTarget_0_001AC3E0(void);
 void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0);
 void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk);
-s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bit);
+s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit);
 void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P));
 s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, H_ItemObj_FilterOpaque_0_001ACFE0 h);
 s32 ItemObj_FilterTranslucent_0_001AD030(void *a, H_ItemObj_FilterTranslucent_0_001AD030 h);
@@ -208,8 +209,6 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
 s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out);
 Obj3D* ItemObj_AllocSlot_1_001AE360(s16 id, u8 side);
 void Pool_Free_2_00128580(A *, s32 *);
-void sprintf(s8 *, const s8 *, s32);
-void strcpy(s8 *, s8 *);
 s32 File_HashName_3_00159D10(s8 *);
 s32 Arc_FindByHash_2_0015ABD0(s32);
 s32 File_GetSectorOrSize_0_0015A300(s32);
@@ -219,9 +218,7 @@ s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s8 *);
 s32 Obj_FreeTimer_0_0014DA70(s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(s32, s8 *, s32);
-void memcpy(s32, void *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);
 s32* Tex_LoadArchive_0_0016F950(s32, s32 *);
@@ -237,7 +234,6 @@ void Mtx_Compose_2_00173FD0(void *, void *, void *, void *);
 void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
-f32 fabsf(f32);
 void Sfx_SetFlag_0_00167640(s8 *, s32);
 void Sfx_SetOwnerFlag_0_0016B200(s8 *, s32);
 s32 Player_IsCrouching_0_001C9A20(void);
@@ -259,15 +255,14 @@ s8* Attack_SpawnSfx_0_001D1F20(s32, s32, s32, s32, E *, s32, s32);
 void Sfx_SetOwner_1_00167600(s8 *, Actor *);
 void Player_InitAttack_0_001C79B0(Dst *);
 void Sfx_GetState_0_001672B0(s8 *, Dst *);
-f32 Mdl_GetMotionLength_0_00173F70(Q_ItemObj_Animate_0_001AD4E0 *, u16);
-void Mdl_AnimateWrap_0_00171B70(Anim_ItemObj_Animate_0_001AD4E0 *, u16, f32);
-void Mdl_RunMotionEvents_0_001717A0(Anim_ItemObj_Animate_0_001AD4E0 *, u16, f32, f32, void *);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
+void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
 void Seg_Init_1_001502A0(Vec *, Vec *, Vec *, f32);
 void Sfx_SetColor_0_00167670(s32, Vec *);
 void ItemObj_Free_1_001AF4A0(Obj3D *);
 void sceVu0MulVector(Vec *, Vec *, Vec *);
 Ch* Node_FindById_2_0014DCD0(s32, s32);
-void memset(void *, s32, s32);
 void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
 
 /* ItemMdl_Update_0_001AB690_ */
@@ -339,7 +334,7 @@ void ItemMdl_Update_0_001AB690(void) {
         r = n - q * 16;
         FlushCache(0);
         Dma_SprCopy_1_001789E0(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0], gLoadBuf_00270F40, q);
-        if (r > 0) memcpy(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16, (gLoadBuf_00270F40 + q * 16), r);
+        if (r > 0) memcpy((void *)(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16), (gLoadBuf_00270F40 + q * 16), r);
         gItemObjectBss_004B4B7C[0] += n;
         Task_RemoveWrap_0_0014DAE0(gItemObjectBss_004B4B74[0]);
         break;
@@ -581,8 +576,8 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
     f32 x, y, z, d;
     if (o->x9C != -1 && o->xA8.b0 && !o->xA8.b2 && o->xA4 == 0) {
         if (o->x88 != 0) {
-            memcpy((s32)a, o->x88, 0x10);
-            memcpy((s32)b, o->x88 + 0x40, 0x10);
+            memcpy((void *)((s32)a), o->x88, 0x10);
+            memcpy((void *)((s32)b), o->x88 + 0x40, 0x10);
             sceVu0InterVector(0.5f, v, a, b);
             v[3] = 1.0f;
             sceVu0ApplyMatrix(v, o, v);
@@ -741,7 +736,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
         v = *(s8 **)(*o->x8C + 0x188) + o->xA6 * 0xA0;
     }
     if (o->xB4 < 1.0f) {
-        memcpy((s32)buf2, v, 0xA0);
+        memcpy((void *)((s32)buf2), v, 0xA0);
         Mtx_ScaleRotation_0_0015CC40(buf2, o->xB4);
         Mdl_DrawLit_0_0016B970(r, buf2, id, r + 0x200, 0, 2, 1);
     } else {
@@ -758,24 +753,24 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
 }
 
 /* ItemObj_TestVisible_0_001ACD90 */
-s32 ItemObj_TestVisible_0_001ACD90(O_ItemObj_TestVisible_0_001ACD90 **a0, s16 bit) {
+s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit) {
     s32 m;
     s16 a;
     s32 *tbl;
-    O_ItemObj_TestVisible_0_001ACD90 *p;
+    MapObjArea *p;
     s32 n;
     s16 idx;
-    O_ItemObj_TestVisible_0_001ACD90 *o;
+    MapObjArea *o;
     m = 0;
     n = 0;
-    if (a0 == 0 || (o = *a0) == 0 || !o->b0) return 0;
+    if (a0 == 0 || (o = *a0) == 0 || !o->x1D8.b0) return 0;
     if (bit == -1) return 1;
     tbl = o->x154;
-    a = o->x8E;
-    idx = o->x8C;
+    a = o->x8Es;
+    idx = o->x8Cs;
     if (a != -2) idx = a;
     if (idx != -1) m = tbl[idx];
-    if (gPlayerSbss_002022BC && (p = *gPlayerSbss_002022BC) && p != o && p->x8C != -1) n = p->x154[p->x8C + 0x20];
+    if (gPlayerSbss_002022BC && (p = *gPlayerSbss_002022BC) && p != o && p->x8Cs != -1) n = p->x154[p->x8Cs + 0x20];
     if (idx == -1) {
         if (!(n & (1 << bit))) return 0;
     } else {
@@ -933,19 +928,19 @@ void ItemObj_ResetAll_0_001AD390(void) {
 }
 
 /* ItemObj_Animate_0_001AD4E0 */
-static inline void upd_ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *n) {
+static inline void upd_ItemObj_Animate_0_001AD4E0(Obj3D *n) {
     Ent_ItemObj_Animate_0_001AD4E0 *tbl = gItemObjectSbss_002022B0;
-    if (n != NULL && n->idx != -1) {
+    if (n != NULL && n->x9C != -1) {
         if (n->xA9.f.b1) {
-            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
         } else {
             Mtx tmp;
-            Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->idx];
+            Ent_ItemObj_Animate_0_001AD4E0 *e = &tbl[n->x9C];
             Mtx_Compose_2_00173FD0(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70), (Vec *)((s8 *)e + 0x80));
-            Mtx_Compose_2_00173FD0(n, &n->v40, &n->v50, &n->v60);
+            Mtx_Compose_2_00173FD0(n, &n->x40, &n->x50, &n->x60);
             sceVu0MulMatrix(n, n, &tmp);
         }
-        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->v70);
+        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->x70);
     }
 }
 static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s16 i) {
@@ -955,7 +950,7 @@ static inline Ent_ItemObj_Animate_0_001AD4E0 *ent_ItemObj_OffsetAll_0_001AC0F0(s
 
 void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     s32 i;
-    Anim_ItemObj_Animate_0_001AD4E0 *a;
+    MdlInst *a;
     Node_ItemObj_Animate_0_001AD4E0 *o;
     Ent_ItemObj_Animate_0_001AD4E0 *en;
     R_ItemObj_Animate_0_001AD4E0 *r;
@@ -971,25 +966,25 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     if (o->idx == -1) return;
     if (!o->xA8.f.b0) return;
     a = o->x84->a;
-    r = a->r;
+    r = ((R_ItemObj_Animate_0_001AD4E0 *)a->res);
     if (r == NULL || r->q == NULL) return;
     if (o->xA4) o->xA4--;
     en = ent_ItemObj_OffsetAll_0_001AC0F0(o->idx);
-    if (r->q->n16 != 0 && (o->xA8.f.b3 || o->xA8.f.b4)) {
-        len = Mdl_GetMotionLength_0_00173F70(r->q, a->id);
-        a->y = a->x;
-        if (!o->xA8.f.b5) a->x = a->x + dt * a->spd;
+    if (r->q->motionCount != 0 && (o->xA8.f.b3 || o->xA8.f.b4)) {
+        len = Mdl_GetMotionLength_0_00173F70(r->q, a->motion);
+        a->prevFrame = a->frame;
+        if (!o->xA8.f.b5) a->frame = a->frame + dt * a->x14;
         played = 1;
         if (o->xA8.f.b3) {
-            if (a->x > len) a->x = a->x - len;
+            if (a->frame > len) a->frame = a->frame - len;
         } else {
             if (o->xA8.f.b5) o->xA8.f.b4 = 0;
-            if (a->x > len) {
-                a->x = len;
+            if (a->frame > len) {
+                a->frame = len;
                 o->xA8.f.b5 = 1;
             }
         }
-        Mdl_AnimateWrap_0_00171B70(a, a->id, a->x);
+        Mdl_AnimateWrap_0_00171B70(a, a->motion, a->frame);
     }
     if (o->xA8.f.b6) {
         o->xA0 += 50.0f * dt;
@@ -1007,7 +1002,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     if (!o->xA9.f.b0) Mdl_UpdateBoneMatricesCur_0_00171540(o->x84->a, o);
     if (played && o->xA8.f.b7) {
         D_002022A4 = o;
-        Mdl_RunMotionEvents_0_001717A0(a, a->id, a->x, a->y, ItemObj_SpawnProjectile_0_001AD2C0);
+        Mdl_RunMotionEvents_0_001717A0(a, a->motion, a->frame, a->prevFrame, ItemObj_SpawnProjectile_0_001AD2C0);
     }
     if (o->xB8) {
         if (o->x88) {
@@ -1019,7 +1014,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         Sfx_SetTransform_1_001677C0((void *)o->xB8, o);
     }
     if (o->xBC) {
-        if (en->x52 > -1 && en->x52 < r->q->n14) {
+        if (en->x52 > -1 && en->x52 < r->q->meshCount) {
             s = Mdl_GetFrameData_0_001715B0(o->x84);
             Sfx_SetTransform_1_001677C0((void *)o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
         } else {
@@ -1033,7 +1028,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         s32 *p = &o->xC0[h][l];
         if (*p) {
             k = &en->x5C[h][l];
-            if (*k > -1 && *k < r->q->n14) {
+            if (*k > -1 && *k < r->q->meshCount) {
                 s = Mdl_GetFrameData_0_001715B0(o->x84);
                 Sfx_SetTransform_1_001677C0((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {

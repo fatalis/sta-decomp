@@ -4,20 +4,18 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
 typedef struct { s32 state; s32 buttons; u8 next; u8 pad[5]; u8 pad_e; } Menu;
-typedef struct { u8 pad[0x10]; s32 count; u8 pad2[0x14]; f32 base; } Info;
-typedef struct { u8 r, g, b, a; } Col;
 typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
 extern s32 D_004A32CC[];
-extern s32 gPauseMenuEntrySbss_00202204;
 void PauseMenu_Update_0_0019E400(Menu *m);
 s32 PauseMenu_GetEntry_0_0019E780(s32 i);
 void Pause_HandleEvent_0_0019E810(Obj *o);
 void Snd_PlaySe_3_00131600(s32, u8);
-void UiAnim_Get_1_0017F840(s32, Info **);
+void UiAnim_Get_1_0017F840(s32, UiAnim **);
 s32 UiAnim_SetTarget_1_0017F470(s32, s32, f32);
 void SndEmit_SetEnabled_0_0012F6E0(s32);
-void Text_Draw_2_001875C0(const void *p, s32 n, Col c, f32 x, f32 y, f32 s);
+void Text_Draw_2_001875C0(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
 
 /* PauseMenu_Update_0_0019E400 */
 /* PauseMenu_Update_0_0019E400 */
@@ -30,7 +28,7 @@ extern s32 gPauseMenuEntryBss_004A32C8[];
 f32 D_004A32B0[0xc];
 
 void PauseMenu_Update_0_0019E400(Menu *m) {
-    Info *info;
+    UiAnim *info;
     s32 i;
     s32 n;
     s32 sel = gPauseMenuEntryBss_004A32C8[0];
@@ -61,9 +59,9 @@ void PauseMenu_Update_0_0019E400(Menu *m) {
         D_004A32CC[0] = 0;
         if (gPauseMenuEntrySbss_00202208 == 0) {
             UiAnim_Get_1_0017F840(0, &info);
-            n = info->count;
+            n = info->x10;
             for (i = 0; i < n; i++) {
-                D_004A32B0[i] = info->base - (f32)i;
+                D_004A32B0[i] = info->x28 - (f32)i;
             }
         }
         gPauseMenuEntrySbss_00202208 = 1;
@@ -112,7 +110,7 @@ s32 PauseMenu_GetEntry_0_0019E780(s32 i)
 /* Pause_DrawText_2_0019E7C0 */
 void Pause_DrawText_2_0019E7C0(void)
 {
-    Col c;
+    Color c;
     *(u32 *)&c = 0x80808080;
     Text_Draw_2_001875C0("\202o\202`\202t\202r\202d", 1, c, 320.0f, 200.0f, 1.0f); /* ＰＡＵＳＥ */
 }

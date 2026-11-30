@@ -3,11 +3,10 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/data.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { u8 pad[8]; u8 x8; } E;
 typedef struct { u16 v[8]; } H;
-typedef struct { f32 v[4]; } F;
-extern f32 gStatusSdata_00201D78;
 void Status_Draw_0_0019DF90(E *e);
 void Status_DrawStats_0_0019E090(f32 f, void *unused);
 s8* Msg_GetText_2_00195B10(s32);
@@ -55,7 +54,7 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     t70 = *PlayerData_Get_2_001C9BA0();
     if (Player_Exists_3_001C9BF0()) {
         a40 = *(H *)(s + 0x460);
-        *(F *)&a30 = *(F *)(s + 0x470);
+        *(Float4 *)&a30 = *(Float4 *)(s + 0x470);
         Player_CalcStats_0_0019A500(&a60, &a50, &r8C, &r88, &r84, -1, 0, 0);
     } else {
         return;

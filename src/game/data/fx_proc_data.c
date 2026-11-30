@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game/effect.h"
 #include "game/enemy.h"
+#include "game/entity.h"
 
 /* data_001F1CD0: the game's data at 0x001F1CD0..., one object per label. */
 /* used by: actor, fx_proc, script_op */
 
-extern u8 gActorBss_002704D0[];
 void EnemyCmd_GetFlag_0_001438B0(void);
 void EnemyCmd_GetGlobal_0_001438F0(void);
 void EnemyCmd_Set5B4b6_1_00143920(void);

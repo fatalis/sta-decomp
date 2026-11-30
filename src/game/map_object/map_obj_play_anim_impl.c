@@ -1,4 +1,5 @@
 #include "game/map_object_records.h"
+#include "sdk/libvu0.h"
 
 typedef enum { AnimationForward, AnimationReverse } AnimationDirection;
 
@@ -6,9 +7,8 @@ s8 *MapObj_Find_1_001B19A0(s32);
 s32 MapState_GetField_0_001A9D50(s32, u16);
 void MapState_SetField_0_001A9E10(s32, u16, u8);
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap_0_00171B70(MapObjModel *, s32, f32);
-void sceVu0CopyVector(Vec *, Vec *);
-void Mdl_UpdateBoneMatricesCur_0_00171540(MapObjModel *, Mtx *);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, s32, f32);
+void Mdl_UpdateBoneMatricesCur_0_00171540(MdlInst *, Mtx *);
 /* This caller passes the entry's signed halfword item ID. */
 void MapObj_SpawnContainedItem_0_001BB760(MapObjArea *, s32, s16, void *, s32);
 
@@ -18,8 +18,8 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, u32 index, s32 reverse) {
     MapObjState *currentState;
     MapObjState *state;
     MapObjNode *currentNode;
-    MapObjModel *model;
-    MapObjModel **handle;
+    MdlInst *model;
+    MdlInst **handle;
     MapObjNode *node;
     MapObjEntry *currentEntry;
 
@@ -43,7 +43,7 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, u32 index, s32 reverse) {
             if (currentNode->flags.f.b2) {
                 MapObj_SetAnimFrame_0_001B87C0(area, index, 1,
                     (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
-                Mdl_AnimateWrap_0_00171B70(model, model->motionId, model->frame);
+                Mdl_AnimateWrap_0_00171B70(model, model->motion, model->frame);
             } else if (currentNode->flags.f.b7) {
                 state->flags.status.value = 2;
                 state->timer = 1.0f;
@@ -51,7 +51,7 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, u32 index, s32 reverse) {
                 state->flags.status.value = 3;
                 state->flags52.f.b4 = 1;
             }
-            sceVu0CopyVector(&model->position, &area->offset);
+            sceVu0CopyVector(&model->x30, &area->offset);
             Mdl_UpdateBoneMatricesCur_0_00171540(model, &state->transform);
             state->flags51.value = 2;
             if (MapState_GetField_0_001A9D50(areaId, index) == 0) {

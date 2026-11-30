@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/ee.h"
+#include "sdk/string.h"
 
 typedef struct { s32 x0; s32 x4; } H;
-void *memset(void *p, s32 c, u32 n);
 
 H *Credits_AllocNode_1_001E3FD8(s32 a)
 {

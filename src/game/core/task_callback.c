@@ -2,7 +2,6 @@
 #include "game/core.h"
 #include "game/data.h"
 typedef struct { u8 *base; s32 stride; u32 n; s32 st; void (**fn)(s32); u32 cnt; u32 cur; u8 fl; Flags8 f; } L;
-typedef struct { f32 x, y, z, w; } V4;
 typedef struct { u16 a:1; u16 b:8; u16 c:1; u16 r:6; } BF;
 typedef struct { u8 a; u8 b; u8 pad2[6]; s32 x8; u16 xC; u8 padE[10]; s32 x18; } Ent;
 typedef s32 (*Fn)(Ent *);
@@ -19,10 +18,9 @@ extern Fn gTaskCallbackBss_004BAC28[];
 extern Fn gTaskCallbackBss_004BAC2C[];
 extern u8 gTaskCallbackBss_004BAC24[];
 void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1);
-void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, V4 *v);
+void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v);
 void Task_Schedule_1_001E0680(void);
 s32 Task_Dispatch_0_001E0AB0(T *p);
-void Task_RunAll_1_001DFCB0(s32);
 
 /* Task_Init_1_001E03C0 */
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
@@ -64,9 +62,9 @@ void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1) {
 }
 
 /* Task_Start_1_001E0590 */
-void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, V4 *v) {
+void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v) {
     if (gTaskCallbackSbss_002023A8 == 0 && a0 != 0 && v != NULL) {
-        ((V4 *)gTaskCallbackBss_004BAC20)[0] = *v;
+        ((Vec *)gTaskCallbackBss_004BAC20)[0] = *v;
         gTaskCallbackBss_004BAC38[0] = a2;
         gTaskCallbackBss_004BAC34[0] = a1;
         ((s32 *)gTaskCallbackBss_004BAC30.b)[0] = a0;

@@ -7,6 +7,7 @@
 // 'if (ee->x0A == 1)' / '== 2' bne delay slots with 'addiu sN,ee,0x3C' (mx); here the block starts with lbu *mx which
 // clobbers the x0A reg, so no fill. Loop2 counter j wants an s-reg (s4), x0A a1, k v1. Changes: i <= 6 (slti at), pa ptr.
 #include "common.h"
+#include "game/map_object.h"
 typedef struct {
     u8 pad[0xA];
     u16 x0A;
@@ -38,7 +39,6 @@ typedef struct {
 void Player_GetBodyState_1_001C9B60(void);
 P *PlayerData_Get_2_001C9BA0(void);
 E *Item_GetTable_1_001AFC90(void);
-s32 Door_CheckOpen_0_001B8F70(s16);
 void Msg_ShowById_1_0018B0E0(s32);
 void Msg_Close_1_0018B0C0(void);
 void Inventory_ChangeCount_1_001CBED0(s16, s32, s32);

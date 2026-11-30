@@ -1,8 +1,10 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/effect.h"
-typedef struct { Vec p; Vec v; u8 pad[0x90]; f32 fB0; f32 fB4; f32 fB8; f32 fBC; Mtx m; } O_FxProc_OrientToVelocity_0_00148120;
-typedef struct { Vec r1; Vec r2; } Ax;
+#include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
+/* FxParticle, its vectors indexed as arrays */
 typedef struct {
     u8 pad0[0x10];
     Vec v;
@@ -32,25 +34,13 @@ typedef struct {
 extern Mtx gMatrixFromData_001F2170;
 extern Vec gMatrixFromData_001F2140;
 extern f32 gMatrixFromData_001F2160[];
-void FxProc_OrientToVelocity_0_00148120(O_FxProc_OrientToVelocity_0_00148120 *o, f32 dt);
+void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt);
 void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 *o);
 void FxProc_FollowEnemy_0_001489B0(s8 *a0);
 void FxProc_SpawnRandomChild_0_00148B30(Obj *arg0);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(void *, void *, void *);
-f32 fabsf(f32);
-void sceVu0RotMatrixY(void *, void *, f32);
-void sceVu0RotMatrixX(void *, void *, f32);
-void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
-f32 sqrtf(f32);
 u16 Rand_Next_3_0015ED20(void);
 s8* ActorList_Next_2_001A5460(s32 *);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
-void sceVu0SubVector(f32 *, f32 *, f32 *);
-void sceVu0CopyVector(f32 *, f32 *);
 void Fx_GetWorldMatrix_1_00163C80(void *, void *);
 void Mtx_LookDir_1_00146020(s8 *, f32, f32, f32);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
@@ -61,7 +51,7 @@ Vec D_001F2000 = { 0.0f, 980.0f };
 
 #define WRAP(a) (((3.1415927f + (a)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (a)))) + ((3.1415927f + (a)) < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f)
 
-void FxProc_OrientToVelocity_0_00148120(O_FxProc_OrientToVelocity_0_00148120 *o, f32 dt) {
+void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
     Vec A;
     Vec D;
     Vec C;
@@ -82,11 +72,11 @@ void FxProc_OrientToVelocity_0_00148120(O_FxProc_OrientToVelocity_0_00148120 *o,
     f32 kE;
     f32 kD;
 
-    spd = sqrtf(sceVu0InnerProduct(&o->v, &o->v));
-    kE = 0.0125663718f * *(volatile f32 *)&o->fB8;
-    kD = 18.849556f * *(volatile f32 *)&o->fB4;
-    kB0 = o->fB0;
-    sceVu0Normalize(&A, &o->v);
+    spd = sqrtf(sceVu0InnerProduct(&o->vel, &o->vel));
+    kE = 0.0125663718f * *(volatile f32 *)&o->xB8;
+    kD = 18.849556f * *(volatile f32 *)&o->xB4;
+    kB0 = o->xB0;
+    sceVu0Normalize(&A, &o->vel);
     B = D_001F2000;
     sceVu0ScaleVector(&C, &B, dt);
     l = spd + sqrtf(sceVu0InnerProduct(&C, &C));
@@ -100,10 +90,10 @@ void FxProc_OrientToVelocity_0_00148120(O_FxProc_OrientToVelocity_0_00148120 *o,
     d = sceVu0InnerProduct(&gMatrixFromData_001F2140, &o->m.m[1]);
     s = (0.0f < d) ? -1.0f : 1.0f;
     rz = s * (kD * fabsf(d));
-    sceVu0AddVector(&o->v, &o->v, &C);
-    sceVu0AddVector(&o->v, &o->v, &D);
-    sceVu0ScaleVector(&E, &o->v, dt);
-    sceVu0AddVector(&o->p, &E, &o->p);
+    sceVu0AddVector(&o->vel, &o->vel, &C);
+    sceVu0AddVector(&o->vel, &o->vel, &D);
+    sceVu0ScaleVector(&E, &o->vel, dt);
+    sceVu0AddVector(&o->pos, &E, &o->pos);
     rx = 0.0f;
     a = rx * dt;
     sceVu0RotMatrixY(&M, &gMatrixFromData_001F2170, WRAP(a));

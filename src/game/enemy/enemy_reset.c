@@ -1,22 +1,12 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/math.h"
-typedef struct { u16 a, b, c, n; u8 pad[0x38]; s8 data[1]; } Hd;
-typedef struct { u8 pad[0x2A]; u8 x2A; } Ent;
-typedef struct { u8 pad[0xB0]; Hd **xB0; } Sub_Enemy_ResetPartAnim_1_001A8670;
-typedef struct { u8 pad[0x4B4]; Ent *x4B4[25]; Sub_Enemy_ResetPartAnim_1_001A8670 *x518; } A_Enemy_ResetPartAnim_1_001A8670;
+#include "actor.h"
+#include "game/enemy.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x1F8]; Flags8 f; u8 rest[0x140 - 0x1F9 + 0x140]; } E_Enemy_ResetPartAnim_1_001A8670;
-typedef struct { u8 pad[0x2A]; u8 x2A; } El;
 typedef struct { u8 pad[6]; u16 h6; } Hdr;
-typedef struct {
-    u8 pad0[0x80];
-    u8 x80;
-    u8 pad81[0x4B4 - 0x81];
-    El *x4B4[25];
-    s8 *x518;
-    u8 *x51C;
-    u8 x520[1];
-} Act;
 typedef struct {
     u8 pad0[0xA0];
     Vec xA0;
@@ -32,42 +22,28 @@ typedef struct {
 } E_Enemy_ScatterPart_0_001A8700;
 typedef struct { u8 b[0x140]; } N;
 typedef Bits8 F;
-typedef struct { u8 pad[6]; u16 m6; u8 pad8[0x38]; u8 m40[1]; } Mdl;
-typedef struct { u8 pad[0xB0]; Mdl **pB0; } Sub_Enemy_HidePart_1_001A8B10;
-typedef struct { u8 pad[0x2A]; u8 m2A; } Src;
-typedef struct { u8 pad[0x4B4]; Src *m4B4[0x19]; Sub_Enemy_HidePart_1_001A8B10 *m518; } A_Enemy_HidePart_1_001A8B10;
 extern Vec gMatrixFromData_001F2130;
 extern Vec gMatrixFromData_001F2140;
 extern Vec gMatrixFromData_001F2150;
 extern Vec gMatrixFromData_001F2160;
-void Enemy_ResetPartAnim_1_001A8670(A_Enemy_ResetPartAnim_1_001A8670 *a, u8 i);
-void Enemy_ScatterPart_0_001A8700(Act *a, u8 idx);
-void Enemy_HidePart_1_001A8B10(A_Enemy_HidePart_1_001A8B10 *a, u8 id);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0CopyMatrix(Mtx *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
 s32 rand(void);
-f32 sqrtf(f32);
 
 /* Enemy_ResetPartAnim_1_001A8670 */
-void Enemy_ResetPartAnim_1_001A8670(A_Enemy_ResetPartAnim_1_001A8670 *a, u8 i) {
-    Hd *h;
+void Enemy_ResetPartAnim_1_001A8670(Actor *a, u8 i) {
+    MdlInst *h;
     s32 off;
     s32 z;
     s8 *v;
-    h = *a->x518->xB0;
-    v = h->data;
-    off = (a->x4B4[i]->x2A + 1) * 0x140;
+    h = *a->body->inst;
+    v = h->datas;
+    off = (a->partDefs[i]->x2A + 1) * 0x140;
     z = 0;
     ((E_Enemy_ResetPartAnim_1_001A8670 *)(v + off))->f.f.b4 = z;
-    ((E_Enemy_ResetPartAnim_1_001A8670 *)(v + (h->n * 0x140 + 0x200) + off))->f.f.b4 = z;
+    ((E_Enemy_ResetPartAnim_1_001A8670 *)(v + (h->boneCount * 0x140 + 0x200) + off))->f.f.b4 = z;
 }
 
 /* Enemy_ScatterPart_0_001A8700 */
-void Enemy_ScatterPart_0_001A8700(Act *a, u8 idx) {
+void Enemy_ScatterPart_0_001A8700(Actor *a, u8 idx) {
     u8 *nb;
     E_Enemy_ScatterPart_0_001A8700 *e;
     u8 *na;
@@ -90,8 +66,8 @@ void Enemy_ScatterPart_0_001A8700(Act *a, u8 idx) {
     Vec t3;
 
     e = (E_Enemy_ScatterPart_0_001A8700 *)(a->x51C + idx * 0x170);
-    k = a->x4B4[idx]->x2A;
-    h = **(Hdr ***)(a->x518 + 0xB0);
+    k = a->partDefs[idx]->x2A;
+    h = **(Hdr ***)&a->body->inst;
     sz = h->h6 * 0x140 + 0x200;
     na = (u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * sz;
     nb = (u8 *)((s32)h + 0x40) + !gSfxAllSbss_00201F2C * sz;
@@ -142,13 +118,13 @@ void Enemy_ScatterPart_0_001A8700(Act *a, u8 idx) {
 }
 
 /* Enemy_HidePart_1_001A8B10 */
-void Enemy_HidePart_1_001A8B10(A_Enemy_HidePart_1_001A8B10 *a, u8 id) {
-    Mdl *m;
+void Enemy_HidePart_1_001A8B10(Actor *a, u8 id) {
+    MdlInst *m;
     s32 o;
     s8 *t;
-    m = *a->m518->pB0;
-    t = (s8 *)m->m40;
-    o = (a->m4B4[id]->m2A + 1) * 0x140;
+    m = *a->body->inst;
+    t = (s8 *)m->data;
+    o = (a->partDefs[id]->x2A + 1) * 0x140;
     ((Flags8 *)(t + o))[0x1F8].f.b4 = 1;
-    ((Flags8 *)(t + (m->m6 * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
+    ((Flags8 *)(t + (m->boneCount * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
 }

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "game/gfx.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; } Ent_PointLight_CalcIntensity_0_0015BDE0;
 typedef struct { u8 pad[0x23]; u8 on; u8 pad2[0xC]; } E_PointLight_Update_0_0015C0C0;
 typedef struct {
@@ -42,16 +45,7 @@ extern U_gPointLightBss_0030C420 gPointLightBss_0030C420;
 f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 *e);
 void PointLight_OffsetAll_0_0015C620(void *arg0);
 s32 PointLight_Add_0_0015C730(s32 idx, Vec *v, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4, f32 f0, f32 f1, f32 f2, f32 f3);
-void sceVu0CopyVector(void *, void *);
-void sceVu0ApplyMatrix(Vec *, Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 powf(f32, f32);
-f32 sqrtf(f32);
-void sceVu0CopyMatrix(Vec *, void *);
 void ScreenFx_SetFlashParams_0_00159340(u8, u8, u8, u8, u16, u8);
-void sceVu0AddVector(void *, void *, void *);
-void* memset(void*, s32, u32);
 
 /* PointLight_CalcIntensity_0_0015BDE0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

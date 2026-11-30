@@ -1,6 +1,5 @@
 #include "m2c.h"
-void strcpy(s8 *, s8 *);
-s32 strlen(s8 *);
+#include "sdk/string.h"
 u32 toupper(u8);
 
 u32 File_HashName_3_00159D10(s8 *s) {

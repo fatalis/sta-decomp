@@ -4,14 +4,16 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_GsPkt_ResetFrame_1_00153770;
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
+#include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
 typedef struct { s32 buf, size, n, cur; s32 stk[16]; s32 x50, x54, x58, x5C, x60, x64, x68, x6C; } G_GsPkt_DrawFadeRect_0_00153B50;
 typedef union { u128 q; u64 d[2]; } Q_GsPkt_AddRegData_1_001541F0;
 typedef union Q_GsPkt_PushTag_1_00154310 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_PushTag_1_00154310 *p; u32 d; } s; } Q_GsPkt_PushTag_1_00154310;
 typedef struct { s32 pad0[2]; s32 n; s32 c; s32 arr[17]; s32 x54; s32 pad58[4]; s32 base; } G_GsPkt_SetLayerRange_0_001547F0;
 typedef struct { s32 pad0[3]; s8 *c; s32 pad10[16]; u32 x50; Q_GsPkt_PushTag_1_00154310 *x54; } G_GsPkt_CloseChain_1_001549D0;
 typedef struct { u32 w0, w1, w2, w3; } T4;
-typedef union { u128 q; u32 w[4]; } Q_Gfx_KickFrame_1_00154B70;
 extern s32 gGsPacketBss_002F1990[];
 extern s32 gGsPacketBss_002F1994[];
 extern volatile s32 gGsPacketBss_002F1998[];
@@ -22,23 +24,11 @@ extern volatile u64 gGsPacketBss_002F1420[];
 typedef union { G_GsPkt_DrawFadeRect_0_00153B50 a; G_GsPkt_SetLayerRange_0_001547F0 b; } U_gGameMainBss_002F1940;
 extern U_gGameMainBss_002F1940 gGameMainBss_002F1940;
 extern s32 gGsPacketSdata_00201C5C;
-extern f32 gGfxBuildViewMatricesSbss_00201F58, gGfxBuildViewMatricesSbss_00201F5C, gGfxBuildViewMatricesSbss_00201F60, gGfxBuildViewMatricesSbss_00201F64, gGfxBuildViewMatricesSbss_00201F68, gGfxBuildViewMatricesSbss_00201F6C, gGfxBuildViewMatricesSbss_00201F70, gGfxBuildViewMatricesSbss_00201F74;
 extern Mtx gGsPacketBss_002F1600;
 extern Mtx gGsPacketBss_002F1640;
-extern Mtx gGameMainBss_002F1900;
-extern Mtx gGameMainBss_002F1680;
-extern Mtx gGameMainBss_002F1740;
 extern Mtx gMatrixFromData_001F2170;
-extern Mtx gMdlDrawWithOverlayBss_002F15C0;
 extern Vec gGfxBuildViewMatricesBss_004B4BD0;
-extern s32 gGfxBuildViewMatricesSbss_002022C0;
-f32 sqrtf(f32);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
-void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
 extern s32 gGsPacketBss_002F19AC[];
-extern f32 gGsPacketSbss_00201F30, gGsPacketSbss_00201F34;
-extern s32 gGsPacketSdata_00201C64, gGsPacketSdata_00201C68, gGsPacketSdata_00201C6C, gGsPacketSdata_00201C70, gGsPacketSdata_00201C74, gGsPacketSdata_00201C78;
 extern s32 gGsPacketBss_002F1120[], gGsPacketBss_002F1124[], gGsPacketBss_002F1128[], gGsPacketBss_002F112C[];
 extern s32 gGsPacketBss_002F1130[], gGsPacketBss_002F1134[], gGsPacketBss_002F1138[], gGsPacketBss_002F113C[];
 extern u64 gGsPacketBss_002F1140[], gGsPacketBss_002F1148[], gGsPacketBss_002F1150[], gGsPacketBss_002F1158[];
@@ -49,8 +39,6 @@ extern volatile u64 gGsPacketBss_002F14E0[];
 extern volatile u64 gGsPacketBss_002F13F0[];
 extern u64 gGsPacketBss_002F1490[];
 extern u64 gGsPacketBss_002F1580[];
-extern f32 gGsPacketSdata_00201C60;
-extern s32 gGsPacketSdata_00201C58;
 extern s8 gGsPacketBss_002F1390[];
 extern s8 gGsPacketBss_002F1160[];
 void GsPkt_ResetFrame_1_00153770(void);
@@ -62,34 +50,32 @@ s32 GsPkt_AllocDirect_1_001543A0(s32 arg0);
 void GsPkt_SetReg_3_001543E0(u32 a, u64 b);
 s32 GsPkt_Alloc_3_00154A80(s32 arg0);
 void GsPkt_SetBaseTex_0_00154B00(s32 arg0);
-void sceVu0CopyVector(f32 *, f32 *);
-void sceVu0ApplyMatrix(f32 *, Mtx *, f32 *);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u32, u32, s32);
 void Gfx_BuildViewMatrices_0_00155090(void);
-void sceGsSyncPath(s32, s32);
-s32 sceGsSyncV(s32);
 void sceGsSwapDBuff(s8 *, s32);
 
 /* GsPkt_ResetFrame_1_00153770 */
 /* .bss */
+/* .bss */
+Mtx gSoundEmitterBss_002F16C0;
+
 Mtx gGameMainBss_002F1680;
 Mtx gGsPacketBss_002F1640;
 Mtx gGsPacketBss_002F1600;
 Mtx gMdlDrawWithOverlayBss_002F15C0;
 
 static inline void push_GsPkt_ResetFrame_1_00153770(u64 v, u64 r) {
-    Q_GsPkt_ResetFrame_1_00153770 q;
+    Qword q;
     s32 p;
     q.d[0] = v;
     q.d[1] = r;
     p = (gGsPacketBss_002F1994[0] += 0x10) - 0x10;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = q;
+    *(Qword *)p = q;
 }
 
 static inline void end(void) {
-    Q_GsPkt_ResetFrame_1_00153770 a;
-    Q_GsPkt_ResetFrame_1_00153770 b;
+    Qword a;
+    Qword b;
     s32 n;
     s32 p;
 
@@ -99,11 +85,11 @@ static inline void end(void) {
     a.w[1] = 0;
     a.w[0] = (n + 1) | 0x10000000;
     a.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = a;
+    *(Qword *)p = a;
     b.q = 0;
     b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
     b.d[1] = 0xE;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)(gGsPacketBss_002F1998[0] + 0x10) = b;
+    *(Qword *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
 void GsPkt_ResetFrame_1_00153770(void) {
@@ -156,8 +142,8 @@ static inline void pop_GsPkt_DrawFadeRect_0_00153B50(void) {
 }
 
 void GsPkt_DrawFadeRect_0_00153B50(s32 a0) {
-    Q_GsPkt_ResetFrame_1_00153770 a;
-    Q_GsPkt_ResetFrame_1_00153770 b;
+    Qword a;
+    Qword b;
     s32 p;
 
     push_GsPkt_DrawFadeRect_0_00153B50(0x1C0);
@@ -170,12 +156,12 @@ void GsPkt_DrawFadeRect_0_00153B50(s32 a0) {
     a.d[1] = 0x47;
     p = gGameMainBss_002F1940.a.x54;
     gGameMainBss_002F1940.a.x54 = p + 0x10;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = a;
+    *(Qword *)p = a;
     b.d[0] = 0x3A000118;
     b.d[1] = 0x4E;
     p = gGameMainBss_002F1940.a.x54;
     gGameMainBss_002F1940.a.x54 = p + 0x10;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = b;
+    *(Qword *)p = b;
     GsPkt_Flush_1_001544C0();
     Draw_Rect_1_00155AC0(0, 0, 0x280, 0x1C0, a0);
     pop_GsPkt_DrawFadeRect_0_00153B50();
@@ -211,11 +197,11 @@ static inline void begin(void) {
     gGameMainBss_002F1940.a.x54 += 0x20;
 }
 static inline void set(s32 reg, u64 data) {
-    Q_GsPkt_ResetFrame_1_00153770 q;
-    Q_GsPkt_ResetFrame_1_00153770 *p;
+    Qword q;
+    Qword *p;
     q.d[0] = data;
     q.d[1] = reg;
-    p = (Q_GsPkt_ResetFrame_1_00153770 *)gGameMainBss_002F1940.a.x54;
+    p = (Qword *)gGameMainBss_002F1940.a.x54;
     gGameMainBss_002F1940.a.x54 = (s32)(p + 1);
     *p = q;
 }
@@ -282,8 +268,8 @@ void GsPkt_AddRegData_1_001541F0(u32 a, u64 b) {
 
 /* GsPkt_EndADDirect_1_00154230 */
 void GsPkt_EndADDirect_1_00154230(void) {
-    Q_GsPkt_ResetFrame_1_00153770 a;
-    Q_GsPkt_ResetFrame_1_00153770 b;
+    Qword a;
+    Qword b;
     s32 n;
     s32 p;
 
@@ -293,11 +279,11 @@ void GsPkt_EndADDirect_1_00154230(void) {
     a.w[1] = 0;
     a.w[0] = (n + 1) | 0x10000000;
     a.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = a;
+    *(Qword *)p = a;
     b.q = 0;
     b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
     b.d[1] = 0xE;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)(gGsPacketBss_002F1998[0] + 0x10) = b;
+    *(Qword *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
 /* GsPkt_BeginADDirect_1_001542D0 */
@@ -354,8 +340,8 @@ void GsPkt_SetReg_3_001543E0(u32 a, u64 b) {
 
 /* GsPkt_EndAD_3_00154420 */
 void GsPkt_EndAD_3_00154420(void) {
-    Q_GsPkt_ResetFrame_1_00153770 a;
-    Q_GsPkt_ResetFrame_1_00153770 b;
+    Qword a;
+    Qword b;
     s32 n;
     s32 p;
 
@@ -365,11 +351,11 @@ void GsPkt_EndAD_3_00154420(void) {
     a.w[1] = 0;
     a.w[0] = (n + 1) | 0x10000000;
     a.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)p = a;
+    *(Qword *)p = a;
     b.q = 0;
     b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
     b.d[1] = 0xE;
-    *(Q_GsPkt_ResetFrame_1_00153770 *)(gGsPacketBss_002F1998[0] + 0x10) = b;
+    *(Qword *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
 /* GsPkt_Flush_1_001544C0 */
@@ -577,7 +563,7 @@ static inline void pop_Gfx_KickFrame_1_00154B70(void) {
 
 void Gfx_KickFrame_1_00154B70(void) {
     u128 *p;
-    Q_Gfx_KickFrame_1_00154B70 t;
+    Qword t;
     gGameMainBss_002F1940.a.x6C = (s32)((u128 *)gGameMainBss_002F1940.a.x68 + 0x1982);
 
     FlushCache(0);

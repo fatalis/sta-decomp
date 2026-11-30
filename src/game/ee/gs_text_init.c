@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/ee.h"
+#include "sdk/string.h"
 extern GsTextState *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;
-void *memset(void *, s32, u32);
 
 void GsText_Init_1_001E2018(s32 arg0, u8 arg1, u16 arg2) {
     gGsTextAllocSdata_00201E58 = arg0;

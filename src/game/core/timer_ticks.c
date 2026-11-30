@@ -1,7 +1,6 @@
 #include "common.h"
 #include "game/core.h"
-extern volatile s32 gTimerTicksSbss_00202020;
-extern volatile s32 gTimerInitSbss_0020201C;
+#include "game/data.h"
 extern volatile s32 gTimerInitSbss_00202024;
 
 /* Timer_Update_3_00178760 */

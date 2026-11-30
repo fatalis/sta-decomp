@@ -5,7 +5,10 @@
 #include "game/collision.h"
 #include "game/core.h"
 #include "game/script.h"
-typedef struct { f32 x, y, z, w; } V;
+#include "game/player.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u8 pad[0x1A]; u16 v; u8 pad2[0x14]; } E30_MapObj_CheckActivate_0_001B1A20;
 typedef struct { u8 pad[0x40]; s32 x40; u8 pad2[0x3C]; } E80_MapObj_CheckActivate_0_001B1A20;
 typedef struct { s32 id; u8 pad[0x6A]; u16 n; u8 pad2[0xC8]; E30_MapObj_CheckActivate_0_001B1A20 *e30; u8 pad3[0x44]; E80_MapObj_CheckActivate_0_001B1A20 *e80; } Obj_MapObj_CheckActivate_0_001B1A20;
@@ -68,7 +71,6 @@ typedef struct {
     Flags8 x1D8;
 } O_MapColl_SphereCast_0_001B2B90;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:6; } BF_MapColl_RayCastAll_0_001B2F30;
-extern u16 gMapCommandBss_00317238[];
 s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 idx, s32 a2);
 s32 MapObj_GetSection_0_001B1CB0(s32 arg0, void *arg1, s32 *arg2);
 E* MapObj_FindCollider_0_001B1D00(A0 *arg0, A1 *arg1);
@@ -79,18 +81,11 @@ s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_CapsuleCast_1_001B2800(s8 *o, CollMeshHit *out, Vec *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2);
 s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2);
-void sceVu0CopyVector(void *, void*);
 void *Mdl_GetFrameData_0_001715B0(s32);
-void sceVu0CopyMatrix(V *, void *);
-void sceVu0SubVector(V *, V *, V *);
-f32 sceVu0InnerProduct(V *, V *);
-f32 atan2f(f32, f32);
 s32 Event_CheckTrigger_0_00179F80(Msg *);
-f32 sqrtf(f32);
 void Mdl_GetSectionPtrs_1_00171050(O *, L *);
 void Coll_QueryMapCells_0_001520E0(Tgt *, Mdl *, s32, u8, s32, s32 *, s32, Ent_MapObj_CheckActivate_0_001B1A20 *, Obj_MapObj_QueryColliders_0_001B1DF0 *, s32);
 s32 Coll_RayVsModel_1_0014FA30(H_MapColl_RayVsObjects_0_001B2180 *, s32 *, Q2 *, void *, O_MapColl_RayVsObjects_0_001B2180 *, s32);
-void memset(void *, s32, s32);
 s32 Coll_RayVsMesh_1_0014DDE0(s32 *, s8 *, s32, f32 *, s8 *, u8, u8);
 f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 
@@ -99,7 +94,7 @@ f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 /* MapObj_CheckActivate_0_001B1A20 */
 /* MapObj_CheckActivate_0_001B1A20 */
 /* MapObj_CheckActivate_0_001B1A20 */
-static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, V *q, f32 yaw, f32 b, f32 a, s32 fl) {
+static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
     if (D_00222A52[0].f.b4) return 0;
     msg->type = a2; msg->a = k; msg->b = id; msg->c = idx;
     msg->x = q->x; msg->y = q->y; msg->z = q->z; msg->w = q->w;
@@ -108,9 +103,9 @@ static inline s32 send(Msg *msg, s32 a2, s32 k, s32 id, s32 idx, V *q, f32 yaw, 
 }
 
 s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 idx, s32 a2) {
-    V p;
-    V m[4];
-    V q;
+    Vec p;
+    Vec m[4];
+    Vec q;
     Msg msg;
     s32 k;
     E80_MapObj_CheckActivate_0_001B1A20 *e;
@@ -123,7 +118,7 @@ s32 MapObj_CheckActivate_0_001B1A20(Obj_MapObj_CheckActivate_0_001B1A20 *o, s32 
     e = &o->e80[idx];
     k = c->v % 100;
     if (k != 0) {
-    s = gPlayerSbss_002022E4->unk518 + 0x180;
+    s = &gPlayerSbss_002022E4->body->ctl;
     sceVu0CopyVector(&p, s + 0x40);
     t = 3.1415927f + (*(H **)(s + 0x18))->x24;
     yaw = 180.0f * ((t - 6.2831855f * (s32)(0.15915494f * t)) + (t < 0.0f ? 6.2831855f : 0.0f) - 3.1415927f) / 3.1415927f;

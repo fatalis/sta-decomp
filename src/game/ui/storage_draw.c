@@ -4,16 +4,13 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef union { u32 w; u8 b[4]; } Col;
 typedef union { u128 q[2]; s32 w[8]; f32 f[8]; void *p[8]; } Q2;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 x0; } O;
 typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
-extern f32 gStorageDrawSdata_00201D90;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 extern Q2 gStorageDrawData_001F32F0;
-extern s32 gStorageDrawData_001F32A0[];
 void Storage_Draw_0_001A30E0(u8 *arg0);
 void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f);
 void Storage_Open_0_001A32A0(O *p);
@@ -37,7 +34,7 @@ void Snd_PlaySe_3_00131600(s32, s32);
 /* Storage_Draw_0_001A30E0 */
 
 void Storage_Draw_0_001A30E0(u8 *arg0) {
-    Col c;
+    ColorWord c;
 
     Menu_SetFlags_0_0018A310(0xC);
     if (!(gStorageDrawSdata_00201D90 <= -2.49f)) {

@@ -1,7 +1,9 @@
 #include "m2c.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
+#include "common.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef union { u32 w; f32 f; struct { u16 a:7; u16 m:4; u16 b11:1; u16 b12:1; } s; } C;
+/* a view of MdlBone, not merged */
 typedef struct { u8 pad[0x100]; f32 v[4]; u8 pad2[0x30]; } E;
 typedef struct { u8 pad[0xB0]; s32 off; u8 pad2[0xC]; E arr[1]; } Base;
 typedef struct { u8 pad[5]; u8 i5; u8 pad2[8]; u8 e; } Obj;
@@ -9,20 +11,19 @@ extern B8 D_00222A50[];
 extern B8 D_00222A51[];
 extern u32 gMdlEmitStripDSbss_00201F54;
 extern f32 gMatrixFromData_001F2110[];
-Q *GsPkt_Alloc_3_00154A80(s32);
+Qword *GsPkt_Alloc_3_00154A80(s32);
 void GsPkt_Commit_1_00154A70(void);
-void sceVu0CopyVector(f32 *, f32 *);
 
 /* q.w[1] and q.w[3] are written through pointer locals taken at their first
  * use; that is what gives retail its saved-register order (p, w1, w3). */
 void Mdl_EmitStripD_0_0016DC70(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
-    Q *p;
+    Qword *p;
     u32 *w1;
     u32 *w3;
     s8 *e;
     C c;
-    Q q;
-    Q q2;
+    Qword q;
+    Qword q2;
     u8 n;
     u32 x;
     s32 m;

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/ee.h"
-void FlushCache(s32);
+#include "sdk/eekernel.h"
 u64 sceGsSyncPath(s32, s32); /* declared u64: frees v0/v1 so the D2_ stores allocate as retail */
 u32 *GifTag_SetAd_1_001E51A8(void *, u16, s32);
 u32 *GifTag_Build_2_001E51D0(void *, s32, s32, s32, s32, s32, u64);

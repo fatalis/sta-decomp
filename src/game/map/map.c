@@ -3,18 +3,23 @@
 #include "actor.h"
 #include "game/core.h"
 #include "game/map.h"
+#include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; u8 b0:1; u8 b1:1; } G2C4;
 typedef struct { u8 lo:3; u8 f3:3; } BF;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
 typedef struct { u8 pad[0x1C]; u16 x1C; u8 p[0xA]; } T_Map_StreamUpdate_0_001B0020;
 typedef struct { s32 x0; s32 x4; } U_Map_StreamUpdate_0_001B0020;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x6E]; u16 x72; u8 p74[0xCC]; T_Map_StreamUpdate_0_001B0020 *x140; u8 p144[0x40]; U_Map_StreamUpdate_0_001B0020 *x184; } O_MapObj_DropItem_0_001B0880;
 typedef struct { s32 *p; } O_MapObj_SpawnItem_0_001B0990;
-typedef struct { char p[0x1D8]; u8 b0:1; } T_Map_FindLoaded_0_001B0AE0;
 typedef struct { s32 x0; char p[0x8A]; s16 x8E; } U_Map_FindLoaded_0_001B0AE0;
 typedef struct { s32 id; } O_Map_GetLightIndex_0_001B0BC0;
 typedef struct { char pad[0x1D8]; u8 b0:1; } O2;
 typedef struct { u8 pad[0x20]; u16 x20; u8 pad2[0x30 - 0x22]; } Ent;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x72]; u16 x76; u8 pad2[0x148 - 0x78]; Ent *x148; u8 pad3[0x18C - 0x14C]; u32 *x18C; u8 pad4[0x1D8 - 0x190]; u8 x1D8; } O_Map_GetGlowIndex_0_001B0C70;
 extern G2C4 *D_002022C4;
 extern BF D_00222A54[];
@@ -38,9 +43,9 @@ s32 gMapBss_004B4BB0[0x4];
 extern f32 D_004B4B98[];
 extern s32 D_004B4B9C[];
 typedef struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } View_Map_StreamGetResult_1_001B0660;
-extern O_MapObj_DropItem_0_001B0880 **gMapSbss_00201E80[2];
-extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E88;
-extern T_Map_FindLoaded_0_001B0AE0 **gMapSbss_00201E8C;
+extern MapObjArea **gMapSbss_00201E80[2];
+extern MapObjArea **gMapSbss_00201E88;
+extern MapObjArea **gMapSbss_00201E8C;
 void Map_StreamUpdate_0_001B0020(void);
 s32 Map_StreamGetResult_1_001B0660(Out *o);
 void Map_RequestArea_1_001B06E0(s32 arg0, f32 *arg1, s32 arg2);
@@ -57,24 +62,19 @@ s32 Map_AllocAreaBuf_1_001B70E0(s32);
 s32 Task_SetPriorityWrap_0_0014DB00(u8 *, s32, u8 *);
 s32 Obj_FreeTimer_0_0014DA70(s32);
 void Task_FlushWrap_0_0014DAC0(s32, s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u8 *, u8 *, s32);
-void memcpy(u8 *, u8 *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
 s32 Obj_SetTimer_0_0014DA80(s32, s32);
 void Map_LoadTextures_0_001B6FC0(s32);
 void Map_SetOrigin_1_001B4BD0(s32, void *);
 void Map_OnAreaLoadedWrap_1_001B6FB0(s32);
-void sceVu0CopyVector(f32 *v0, f32 *v1);
 void Map_FreeArea_1_001B5640(s32);
 void Task_Register_0_0014DB10(void (*)());
-void memset(s32 *, s32, s32);
-void ItemObj_DropToGround_0_001AE0E0(O_MapObj_DropItem_0_001B0880 **, s32, O_MapObj_DropItem_0_001B0880 *);
+void ItemObj_DropToGround_0_001AE0E0(MapObjArea **, s32, MapObjArea *);
 s32 Inventory_CountItem_0_001CC0C0(s32, s32);
 void ItemObj_Drop_0_001AE900(O_MapObj_SpawnItem_0_001B0990 *, s16, s32, s32, s32, s32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);
 s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void sceVu0AddVector(s32, s32, s8 *);
 void Mtx_Compose_2_00173FD0(f32 *, s32, s32, f32 *);
 void Sfx_SetTransform_1_001677C0(s32, f32 *);
 
@@ -357,8 +357,8 @@ s32 *Map_FindLoaded_0_001B0AE0(s32 arg0) {
 /* Map_SetVar_0_001B0B30 */
 void Map_SetVar_0_001B0B30(s32 arg0, s16 arg1) {
     U_Map_FindLoaded_0_001B0AE0 *r = 0;
-    if ((gMapSbss_00201E88 ? (*gMapSbss_00201E88)->b0 != 0 : 0) && ((U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E88)->x0 == arg0) r = (U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E88;
-    if ((gMapSbss_00201E8C ? (*gMapSbss_00201E8C)->b0 != 0 : 0) && ((U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E8C)->x0 == arg0) r = (U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E8C;
+    if ((gMapSbss_00201E88 ? (*gMapSbss_00201E88)->x1D8.b0 != 0 : 0) && ((U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E88)->x0 == arg0) r = (U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E88;
+    if ((gMapSbss_00201E8C ? (*gMapSbss_00201E8C)->x1D8.b0 != 0 : 0) && ((U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E8C)->x0 == arg0) r = (U_Map_FindLoaded_0_001B0AE0 *)*gMapSbss_00201E8C;
     if (r) r->x8E = arg1;
 }
 
@@ -464,7 +464,7 @@ void MapObj_SpawnSfx_0_001B0D60(s16 arg0, s16 arg1, s32 arg2, s32 arg3) {
     h = Sfx_Spawn_2_00169B50(arg1, 0, 0, 0);
     if (h != 0) {
         if (o != NULL) {
-            sceVu0AddVector(arg2, arg2, o + 0x10);
+            sceVu0AddVector((void *)arg2, (void *)arg2, o + 0x10);
         }
         scale[2] = 1.0f;
         scale[1] = 1.0f;

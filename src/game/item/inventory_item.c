@@ -2,6 +2,7 @@
 #include "m2c.h"
 #include "game/item.h"
 #include "game/save.h"
+#include "sdk/string.h"
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x29 - 0xC]; u8 type; u8 cnt; s8 pad3[0x90 - 0x2B]; } A_Inventory_Consume_0_001CBA80;
 typedef struct { u8 x0, x1, hi, lo; } BE;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_Consume_0_001CBA80;
@@ -9,8 +10,7 @@ typedef struct { char p0[0xA]; u16 h; char pc[0x1D]; u8 b29; u8 b2a; char rest[0
 typedef struct { u8 b0, b1, b2, b3; } F;
 typedef struct { char pad[0xA0]; F f[0x400]; } T_Inventory_HasItem_0_001CBC20;
 typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x14]; u16 x20; u8 pad2[0x1A]; u8 x3C; u8 pad3[2]; u8 x3F; u8 pad4[0x50]; } E_Inventory_Give_0_001CBCD0;
-typedef struct { u8 r, g, b, a; } Col;
-typedef struct { u8 pad0[0xA0]; Col col[1]; } V;
+typedef struct { u8 pad0[0xA0]; Color col[1]; } V;
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_CanCarry_0_001CBE40;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_CanCarry_0_001CBE40;
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } A_Inventory_ChangeCount_1_001CBED0;
@@ -19,8 +19,6 @@ typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag_0_001CC060;
 typedef struct { char pad[0xA0]; E_Inventory_GetFlag_0_001CC060 e[0x400]; } T_Inventory_GetFlag_0_001CC060;
 typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x2B-0xC]; u8 x2B; u8 pad3[0x90-0x2C]; } E_Inventory_CountItem_0_001CC0C0;
 typedef struct { u8 a,b,c,d; } T4;
-void Inventory_RemoveOne_1_001CBA60(s16 x);
-s32 Inventory_HasItem_0_001CBC20(s16 i);
 void Inventory_Give_0_001CBCD0(s32 a0);
 s32 Inventory_CanCarry_0_001CBE40(s16 i);
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v);
@@ -30,7 +28,6 @@ void *Item_GetTable_1_001AFC90(void);
 B_Inventory_Consume_0_001CBA80* PlayerData_Get_2_001C9BA0(void);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Save_SetItemBit_1_001A9B90(s32);
-void memset(void *, s32, s32);
 s32 Inventory_GetSlotCount_0_001AA6D0(s16);
 s32 Inventory_GetSlotFlag_0_001AA6B0(s16);
 
@@ -90,7 +87,7 @@ static inline s32 cls(s32 x) {
     }
     return 0;
 }
-static inline Col *getcol(s16 idx) {
+static inline Color *getcol(s16 idx) {
     V *v = PlayerData_Get_2_001C9BA0();
     if (idx >= 0 && idx < 0x400) return &v->col[idx];
     return NULL;
@@ -114,7 +111,7 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
     Inventory_ChangeCount_1_001CBED0(a0, 1, v);
     if (t[idx].xA != 2) return;
     if (cls(t[idx].x20) == 1) {
-        Col *p = getcol(idx);
+        Color *p = getcol(idx);
         p->a = t[idx].x3F;
     }
 }

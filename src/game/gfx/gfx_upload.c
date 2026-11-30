@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
+#include "sdk/eekernel.h"
 typedef struct { u8 b0:6; u8 b6:1; u8 b7:1; } B;
 extern u32 gGameMainBss_002F1940[];
 extern u32 gGameMainBss_002F1944[];
@@ -14,9 +15,6 @@ extern u32 gModelEmitSbss_00201F4C;
 extern u32 gModelDrawSbss_00201F48;
 extern u32 gSfxDrawBillboardSbss_00201F40;
 extern u32 gDrawSbss_00201F3C;
-extern u32 gGfxUploadBss_002F19A4[];
-extern u32 gGfxUploadSbss_00201F44;
-extern u32 gGfxUploadSbss_00201F38;
 extern s8 D_4A0[];
 extern s8 D_4B0[];
 extern s8 D_1B90[];
@@ -24,11 +22,9 @@ extern s8 D_2710[];
 extern s8 D_2770[];
 extern s8 D_3C30[];
 extern s8 D_3C70[];
-extern s8 gGfxUploadData_001F4B80[];
 void Gfx_UploadVu1Program_0_00155460(u32 buf, u32 size);
 B* sceDmaGetChan(s32);
 void sceDmaSend(B *, s8 *);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u32, u32, s32);
 
 /* Gfx_UploadVu1Program_0_00155460 */

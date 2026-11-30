@@ -3,103 +3,32 @@
 #include "actor.h"
 #include "m2c.h"
 #include "game/effect.h"
-typedef struct { u8 pad[0x170]; s32 *x170; } S90;
-typedef struct {
-    Vec p;
-    u8 pad10[0x50];
-    f32 x60;
-    u8 pad64[0x2C];
-    S90 *x90;
-    u16 x94;
-    u8 pad96[0x2A];
-    MtxF xC0;
-} O_Proj_AttachToBone_0_00147510;
+#include "game/fx.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 typedef struct { u8 p[0xA8]; s32 xA8; } S;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:6; } Bits;
 typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
-typedef struct {
-    Vec p;
-    u8 pad10[0x40];
-    f32 x50;
-    f32 x54;
-    f32 x58;
-    u8 pad5C[4];
-    f32 x60;
-    f32 x64;
-    f32 x68;
-    f32 x6C;
-    u8 pad70[4];
-    f32 x74;
-    u8 pad78[0x10];
-    f32 x88;
-    u8 pad8C[4];
-    S90 *x90;
-    u16 x94;
-    u8 pad96[0x12];
-    s8 *xA8;
-    u8 padAC[4];
-    f32 xB0;
-    f32 xB4;
-    u8 padB8[8];
-    MtxF xC0;
-    u8 pad100[0x14];
-    Bits f114;
-} O_Proj_UpdateHoming_0_00147710;
-typedef struct { u8 pad0[0x170]; u8 **x170; } H;
-typedef struct {
-    u8 pad0[0x54];
-    f32 x54;
-    u8 pad58[4];
-    f32 x5C;
-    u8 pad60[4];
-    f32 x64;
-    u8 pad68[0x20];
-    f32 x88;
-    u8 pad8C[4];
-    H *x90;
-    u8 pad94[0x14];
-    s32 xA8;
-    u8 padAC[4];
-    f32 xB0;
-    f32 xB4;
-    u8 padB8[0x5C];
-    u8 b0:1;
-    u8 b1:1;
-} O_Proj_Update_0_00147E90;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
 typedef union { u128 q[4]; f32 f[16]; } T;
 extern Vec gMatrixFromData_001F2160;
 extern MtxF gMatrixFromData_001F2170;
 s8* Proj_FindBestTarget_0_001472A0(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_);
 s8* Proj_FindNearestEnemy_0_00147450(void *pos, f32 d);
-void Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o);
+void Proj_AttachToBone_0_00147510(FxParticle *o);
 void Proj_AttachToBoneB_0_001475F0(s8 *o);
 void Proj_ReleaseEffect_0_001476D0(S *a);
-void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt);
-void Proj_Update_0_00147E90(O_Proj_Update_0_00147E90 *o);
+void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt);
+void Proj_Update_0_00147E90(FxParticle *o);
 s8* ActorList_Next_2_001A5460(s32 *);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 fabsf(f32);
-f32 sqrtf(f32);
-void sceVu0CopyVector(void *, void *);
-void sceVu0ApplyMatrix(void *, void*, void*);
 s32 Actor_GetBoneWorldMatrix_0_001464A0(s32, u8, void *);
 void Sfx_RequestStop_1_00167240(s32);
 void *Actor_GetBone_0_001468F0(s32, u32);
 void Mtx_FromTransform_0_00145FB0(void *, void *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void Vec_GetYawPitchBetween_1_00146310(O_Proj_UpdateHoming_0_00147710 *, Vec *, void *, f32 *, f32 *);
-f32 atan2f(f32, f32);
-void sceVu0RotMatrixX(MtxF *, MtxF *, f32);
-void sceVu0RotMatrixY(MtxF *, MtxF *, f32);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0ScaleVector(Vec *, void *, f32);
-s32 Map_LineTest_1_001470F0(O_Proj_UpdateHoming_0_00147710 *, Vec *, s32, s32, s32, Vec *);
-s32 Proj_FindTarget_0_00146C70(O_Proj_UpdateHoming_0_00147710 *, Vec *, Actor *, s32 *, Vec *, f32);
-void Proj_SpawnAttack_0_00146A70(S90 *, Actor *, u8, s32);
+void Vec_GetYawPitchBetween_1_00146310(FxParticle *, Vec *, void *, f32 *, f32 *);
+s32 Map_LineTest_1_001470F0(FxParticle *, Vec *, s32, s32, s32, Vec *);
+s32 Proj_FindTarget_0_00146C70(FxParticle *, Vec *, Actor *, s32 *, Vec *, f32);
+void Proj_SpawnAttack_0_00146A70(FxInstance *, Actor *, u8, s32);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 void Sfx_SetTransform_1_001677C0(s8 *, void *);
 void Sfx_SetPosition_1_00167710(s8 *, Vec *);
@@ -166,18 +95,18 @@ s8 *Proj_FindNearestEnemy_0_00147450(void *pos, f32 d) {
 }
 
 /* Proj_AttachToBone_0_00147510 */
-static inline s32 cur_Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o) { s32 *p = o->x90->x170; return p ? *p : 0; }
+static inline s32 cur_Proj_AttachToBone_0_00147510(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
 
-void Proj_AttachToBone_0_00147510(O_Proj_AttachToBone_0_00147510 *o) {
+void Proj_AttachToBone_0_00147510(FxParticle *o) {
     Vec v;
     s32 c;
     u8 f = o->x60;
     c = cur_Proj_AttachToBone_0_00147510(o);
-    if (c && Actor_GetBoneWorldMatrix_0_001464A0(c, f, &o->xC0)) {
-        sceVu0CopyVector(&v, (u8 *)o->x90 + o->x94 * 128 + 0x2C0);
+    if (c && Actor_GetBoneWorldMatrix_0_001464A0(c, f, &o->m)) {
+        sceVu0CopyVector(&v, &o->inst->nodes[o->node].x50);
         v.w = 1.0f;
-        sceVu0ApplyMatrix(o, &o->xC0, &v);
-        sceVu0CopyVector(o->xC0.m[3], &gMatrixFromData_001F2160);
+        sceVu0ApplyMatrix(o, &o->m, &v);
+        sceVu0CopyVector(&o->m.m[3], &gMatrixFromData_001F2160);
     }
 }
 
@@ -205,10 +134,10 @@ void Proj_ReleaseEffect_0_001476D0(S *a) {
 
 /* Proj_UpdateHoming_0_00147710 */
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
-static inline s32 cur_Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o) { s32 *p = o->x90->x170; return p ? *p : 0; }
+static inline s32 cur_Proj_UpdateHoming_0_00147710(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
 static inline s32 e10(u16 t) { return t == 0x10; }
 static inline s32 e1031(u16 t) { return t == 0x10 || t == 0x31; }
-static inline s32 chk(O_Proj_UpdateHoming_0_00147710 *o) {
+static inline s32 chk(FxParticle *o) {
     s32 s;
     R *r;
     u16 a;
@@ -228,7 +157,7 @@ static inline s32 chk(O_Proj_UpdateHoming_0_00147710 *o) {
     return !(n1 != 0);
 }
 
-void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
+void Proj_UpdateHoming_0_00147710(FxParticle *o, f32 dt) {
     f32 ang;
     f32 f;
     volatile f32 at;
@@ -250,19 +179,19 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
     s8 *s3;
 
     if (!chk(o)) {
-        o->x88 = o->f114.b1 = 0;
+        o->life = o->b1 = 0;
         return;
     }
-    Mtx_FromTransform_0_00145FB0((Vec *)&o->xC0, Actor_GetBone_0_001468F0(cur_Proj_UpdateHoming_0_00147710(o), (u32)o->x54));
-    sceVu0CopyVector(o, &o->xC0.m[3]);
-    sceVu0CopyVector(&o->xC0.m[3], &gMatrixFromData_001F2160);
-    sceVu0ApplyMatrix(&v110, &o->xC0, (u8 *)o->x90 + o->x94 * 128 + 0x2C0);
-    sceVu0AddVector(&o->p, &o->p, &v110);
-    o->p.w = 1.0f;
+    Mtx_FromTransform_0_00145FB0((Vec *)&o->m, Actor_GetBone_0_001468F0(cur_Proj_UpdateHoming_0_00147710(o), (u32)o->x54));
+    sceVu0CopyVector(o, &o->m.m[3]);
+    sceVu0CopyVector(&o->m.m[3], &gMatrixFromData_001F2160);
+    sceVu0ApplyMatrix(&v110, &o->m, &o->inst->nodes[o->node].x50);
+    sceVu0AddVector(&o->pos, &o->pos, &v110);
+    o->pos.w = 1.0f;
     c = 0;
     if (gPlayerSbss_002022E4 != 0 && gPlayerSbss_002022E4->unk518 != 0) c = 1;
-    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->xC0.m[2], c ? (void *)(gPlayerSbss_002022E4->unk518 + 0x1C0) : &gMatrixFromData_001F2160, &ang, 0);
-    at = atan2f(o->xC0.m[2][0], o->xC0.m[2][2]);
+    Vec_GetYawPitchBetween_1_00146310(o, (Vec *)&o->m.m[2], c ? &gPlayerSbss_002022E4->body->ctl.pos : &gMatrixFromData_001F2160, &ang, 0);
+    at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
     if (3.1415927f < fabsf(ang - o->xB4)) {
         if (ang < o->xB4) k = 6.2831855f;
@@ -279,17 +208,17 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
     f = atan2f(o->xB0, 190.0f);
     sceVu0RotMatrixX(&m, &gMatrixFromData_001F2170, WRAP(f));
     sceVu0RotMatrixY(&m, &m, WRAP(ang));
-    sceVu0CopyMatrix(&o->xC0, &m);
-    sceVu0ScaleVector(&vB0, &o->xC0.m[1], 10000.0f);
-    sceVu0AddVector(&vB0, &vB0, &o->p);
+    sceVu0CopyMatrix(&o->m, &m);
+    sceVu0ScaleVector(&vB0, &o->m.m[1], 10000.0f);
+    sceVu0AddVector(&vB0, &vB0, &o->pos);
     if (Map_LineTest_1_001470F0(o, &vB0, 3, 6, 0, &vC0)) f = Vec_Distance_3_00146940(o, &vC0);
     else f = -1.0f;
-    sceVu0ScaleVector(&vA0, &o->xC0.m[1], f);
-    sceVu0AddVector(&vA0, &vA0, &o->p);
+    sceVu0ScaleVector(&vA0, &o->m.m[1], f);
+    sceVu0AddVector(&vA0, &vA0, &o->pos);
     s0 = gPlayerSbss_002022E4;
     if (Proj_FindTarget_0_00146C70(o, &vA0, s0, &idx, 0, o->x58)) {
-        Proj_SpawnAttack_0_00146A70(o->x90, s0, idx, 0x2B);
-        o->x88 = o->f114.b1 = 0;
+        Proj_SpawnAttack_0_00146A70(o->inst, s0, idx, 0x2B);
+        o->life = o->b1 = 0;
         id = (s32)o->x6C;
         if (id != 0) {
             e = Sfx_Spawn_2_00169B50(id, 0, 1, 0);
@@ -297,13 +226,13 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
             s3 = (s8 *)s0->unk51C + idx * 0x170;
             sceVu0CopyMatrix(&m60, &gMatrixFromData_001F2170);
             sceVu0CopyVector(m60.m[3], s3 + 0xA0);
-            Sfx_SetTransform_1_001677C0(e, s0 ? (void *)(s0->unk518 + 0x60) : &gMatrixFromData_001F2170);
+            Sfx_SetTransform_1_001677C0(e, s0 ? &s0->body->m : &gMatrixFromData_001F2170);
             }
         }
     }
     if (o->xA8 == 0) {
         t1 = (s32)Sfx_Spawn_2_00169B50((s32)o->x68, 0, 0, 0);
-        o->xA8 = (s8 *)t1;
+        o->xA8 = (s32)t1;
     }
     if (o->xA8 != 0) {
         t2 = (s32)o->xA8;
@@ -314,8 +243,8 @@ void Proj_UpdateHoming_0_00147710(O_Proj_UpdateHoming_0_00147710 *o, f32 dt) {
 
 /* Proj_Update_0_00147E90 */
 
-static inline u8 *target(O_Proj_Update_0_00147E90 *o) {
-    u8 **p = o->x90->x170;
+static inline u8 *target(FxParticle *o) {
+    u8 **p = (u8 **)o->inst->owner;
     return p != 0 ? *p : 0;
 }
 
@@ -327,7 +256,7 @@ static inline s32 is10or31(u16 v) {
     return v == 0x10 || v == 0x31;
 }
 
-static inline s32 ok(O_Proj_Update_0_00147E90 *o) {
+static inline s32 ok(FxParticle *o) {
     u8 *s;
     u8 *e;
     u16 type;
@@ -366,13 +295,13 @@ static inline s32 ok(O_Proj_Update_0_00147E90 *o) {
     return !(a + c);
 }
 
-void Proj_Update_0_00147E90(O_Proj_Update_0_00147E90 *o) {
+void Proj_Update_0_00147E90(FxParticle *o) {
     volatile f32 ang;
     T t;
     u8 *e;
 
     if (!ok(o)) {
-        o->x88 = (f32)(u32)(o->b1 = 0);
+        o->life = (f32)(u32)(o->b1 = 0);
         return;
     }
     e = Actor_GetBone_0_001468F0((s32)(target(o)), (u32)o->x54);

@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/player.h"
+#include "sdk/string.h"
 typedef struct { u8 pad0[0x22]; u8 k[2]; u8 v[2]; u8 pad2[0x90-0x26]; } E_Player_GetStat_2_001CD450;
 typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; } S9BA0;
 typedef struct { u8 pad[0x418]; u16 max; u16 hp; } C;
@@ -20,7 +21,6 @@ typedef struct { u8 pad[0x395]; s8 max; u8 p3; s8 cnt; u8 p4[2]; s16 timer; u8 p
 typedef struct { u8 pad0[0x394]; s8 x394; u8 pad1; s8 x396; u8 pad2; s16 x398; } Obj_Player_UpdateEquipModel_0_001CE7D0;
 typedef struct { u8 pad0[0x80]; s16 x80; s16 x82; u8 pad1[0x10]; u8 x94; u8 pad2[0xB]; u8 col[10][4]; } V_Player_UpdateEquipModel_0_001CE7D0;
 typedef struct { u8 pad0[4]; u16 x4; u8 pad1[0x1A]; u16 x20; u8 pad2[0x1D]; u8 x3F; u8 pad3[0x50]; } E_Player_UpdateEquipModel_0_001CE7D0;
-typedef struct { u8 r, g, b, a; } Col;
 typedef struct { s16 x0; s16 x2; s16 x4; } S_Player_GetStat_2_001CD450;
 typedef struct { u8 pad[0x3A2]; Flags8 x3A2; u8 pad3A3[0x7B]; s16 x41E; } O_Player_AddExp_0_001CEAA0;
 typedef struct { char pad[0x70]; u16 t[6]; } T;
@@ -77,7 +77,6 @@ s32 Game_GetBusy_0_0012C020(void);
 void Menu_SetSubMode_0_0018A330(s32);
 u32 Rand_Next_3_0015ED20(void);
 void Snd_PlaySe_3_00131600(s32, s32);
-void memset(void *, s32, s32);
 void Stats_CalcAttack_0_001CF510(u16 *, s32, s8 *, s16 *, BE *, s32, s32);
 void Stats_CalcBase_0_001D08E0(void *, void *, void *, void *);
 void Stats_CalcDefense_0_001D0000(void *, void *, void *, void *, void *, s32);
@@ -529,7 +528,7 @@ void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *
     s32 idx;
     s32 m;
     u16 h;
-    Col c;
+    Color c;
 
     v = PlayerData_Get_2_001C9BA0();
     t = Item_GetTable_1_001AFC90();
@@ -552,7 +551,7 @@ void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *
         return;
     }
     e = &t[idx];
-    c = ((Col *)((u8 *)v + 0xA0))[idx];
+    c = ((Color *)((u8 *)v + 0xA0))[idx];
     m = cls_Player_UpdateEquipModel_0_001CE7D0(e->x20);
     switch (m) {
     case 0:

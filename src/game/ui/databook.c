@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/data.h"
 typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
@@ -20,7 +21,6 @@ typedef struct {
     u8 pad0[8];
     u8 x8;
 } Obj1952B0;
-typedef union { u128 q[2]; u32 w[8]; } Q2;
 typedef UiArg Arg;
 typedef struct { s32 id; s32 o1; s32 o2; } Ent_Databook_Update_0_00195460;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent_Databook_Update_0_00195460 e[1]; } Tbl;
@@ -33,28 +33,16 @@ typedef struct { s16 v; s16 id; } E_DbMap_GetKillRate_0_001959E0;
 typedef struct { s32 id; s32 off; } E_Msg_GetText_2_00195B10;
 typedef struct { char p0[4]; u32 n; char p8[8]; E_Msg_GetText_2_00195B10 e[1]; } T_Msg_GetText_2_00195B10;
 typedef struct { s16 n; s8 v[14]; } E_ItemSort_GetEntry_0_00195B80;
-extern Q2 gDatabookData_001F2E40;
+extern Qword2 gDatabookData_001F2E40;
 extern s32 gDatabookData_001F2E60[];
 extern const s8 gDatabookRodata_001FD268[];
 extern Tbl *gDatabookSbss_0020215C;
 extern u32 gSoundSbss_002022B8;
-extern s32 *gDatabookSbss_00202164;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
-extern s16 *gDatabookSbss_00202174;
-extern s8 * volatile gDatabookSbss_00202158;
 extern u8 gEquipDrawBss_00496B60[];
-extern f32 gDatabookSdata_00201D30;
-extern s32 gDatabookSbss_00202154;
 extern Pack1952B0 **gDatabookSbss_00202180;
-extern s8 *gDatabookSdata_00201D28;
-extern s8 *gDatabookSdata_00201D2C;
-extern u8 gDatabookSdata_00201D20[4];
 extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
-extern s32 *gDatabookSbss_00202160;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
-extern s32 *gDatabookSbss_00202170;
-extern s32 *gDatabookSbss_00202178;
-extern f32 *gDatabookSdata_00201D24;
 void Databook_Draw_0_001952B0(Obj1952B0 *o);
 void Databook_UpdateWrap_0_00195410(s32 arg0);
 s32 Databook_GetTab_0_00195420(s32 i);
@@ -75,7 +63,7 @@ s16 ItemSort_GetCount_0_00195BE0(s32 i);
 void DbCharProc_Layout_0_00195D80(s32 i, f32 *a1, f32 *a2);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Text_Draw_2_001875C0(f32, s32, f32, f32, u32, u32);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
 s8* File_HashName_3_00159D10(const s8 *);
@@ -88,7 +76,7 @@ void UiAnim_Get_1_0017F840(s32, s32 *);
 const s8 gDatabookRodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
 u8 gDatabookData_001F2E00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookData_001F2E40 = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
+Qword2 gDatabookData_001F2E40 = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
 s32 gDatabookData_001F2E60[0x4] = { 0, 1, 2, 0 };
 
 static inline s8 *find(s32 id) {
@@ -177,7 +165,7 @@ static inline s8 *find2_Databook_Update_0_00195460(Tbl *t, s32 id) {
 }
 
 void Databook_Update_0_00195460(Ev *arg0) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     s32 n;
     s32 k;

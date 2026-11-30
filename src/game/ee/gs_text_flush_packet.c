@@ -1,6 +1,5 @@
 #include "common.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
-typedef struct { u64 d; s32 x8; Q *xC; } S;
+typedef struct { u64 d; s32 x8; Qword *xC; } S;
 extern S *gGsText_00201E5C;
 #define BIT 0x1000000000000ULL
 #define BIT2 0x4000000000000ULL

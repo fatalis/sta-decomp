@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "sdk/string.h"
 typedef struct { s32 v[12]; } Buf;
 typedef struct { u8 b[0xF0]; } Ent;
 typedef struct { s32 x0; s32 x4; s8 x8; s8 x9; s8 xA; s8 xB; s8 xC; s8 xD; u8 xE; } A;
@@ -23,7 +24,6 @@ s32 SaveSys_StartRead_0_001E5F30(s32, s32);
 s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void Save_BuildOptions_1_001AB0A0(Ent *);
-void memset(void *, s32, s32);
 void Snd_PlaySe_3_00131600(s32 a, u8 b);
 s8 MenuStack_Pop_1_00189EA0(s32);
 

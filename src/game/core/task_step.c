@@ -9,7 +9,6 @@ extern volatile s32 gTaskCallbackBss_004BAC34[];
 extern volatile u32 gTaskCallbackBss_004BAC38[];
 extern u8 gTaskCallbackBss_004BAC4C[];
 extern Flags8 D_004BAC4D[];
-s32 Task_RunAll_1_001DFCB0(u8 *a);
 s32 Task_Run_1_001DFEE0(u8 *a);
 s32 Task_Step_1_001E0020(u8 *p);
 void Task_SetPriority_0_001E0160(void *arg0, s16 arg1);

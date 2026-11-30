@@ -1,6 +1,6 @@
 #include "common.h"
+#include "sdk/math.h"
 
-f32 atanf(f32 x);
 
 f32 Vec2_Angle_1_00187460(f32 *a, f32 *b)
 {

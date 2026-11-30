@@ -2,6 +2,8 @@
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 typedef struct { u8 pad[6]; u16 m6; u8 pad8[0x38]; u8 m40[1]; } Mdl;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 padD; u16 xE; } S;
 typedef struct { u8 pad[0x10]; s32 x10; } M;
@@ -10,23 +12,19 @@ typedef struct { O *o; u8 pad4[2]; u16 x6; u8 pad8[0x38]; s8 x40[1]; } A0;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 pad2; u16 xE; } E;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; } F;
 typedef union { u16 h; F f; } FU;
-typedef struct { f32 v[4]; } V4;
 typedef struct { f32 m[8]; } V8;
-typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; V4 v; V8 m; } Src;
+typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
 typedef struct { u8 a; u8 b0:1; u8 b1:1; } W;
 typedef union { u32 w; W f; } WU;
-typedef struct { V4 v; V8 m; WU w; u8 pad[0xC]; } Dst;
+typedef struct { Float4 v; V8 m; WU w; u8 pad[0xC]; } Dst;
 void Attack_PlaySe_0_001D1E80(Mdl *m, u8 id, S *s, f32 *tbl);
 s8* Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl);
-void sceVu0CopyVector(Vec *, void *);
 void Snd_PlaySeAt_2_001315A0(s32 a, s32 b, Vec *v);
 s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
 void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
-void sceVu0MulMatrix(void *, void *, void *);
 void Sfx_SetTransform_1_001677C0(s8 *, void *);
 Src* EnemyType_Get_0_001A8360(u16);
-void memset(void *, s32, s32);
 void Sfx_GetState_0_001672B0(s8 *, Dst *);
 void Sfx_AimMatrix_0_00167310(s8 *, f32, f32);
 

@@ -3,18 +3,17 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 lo : 2; u8 rest : 6; u8 pad[3]; } P_Mdl_SetLayerTex_0_0016B2D0;
 typedef union { u32 w; struct { u8 lo:2; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:3; u8 pad[3]; } f; } F;
 typedef struct M { struct M *x0; u16 p4; u16 n; } M;
 typedef struct { M *m; s32 x4; } H_Mdl_SetLayerForMesh_0_0016B360;
 typedef struct { u8 p[0xB0]; s32 xB0; u8 pB4[0x3C]; Vec xF0; } R;
 typedef struct { u8 lo:2; u8 rest:6; u8 pad[3]; } P_Mdl_SetLayerSimple_0_0016B480;
-typedef struct { u8 lo:2; u8 r:6; u8 pad[3]; } P_Mdl_SetLayerForBounds_0_0016B500;
 typedef struct { f32 x, y, z; } V3;
 typedef struct { s16 x, y, z; } S3;
 typedef struct { u8 pad[6]; u16 bits; } H_Mdl_DecodeVerts_0_0016B600;
 typedef struct { s16 x, y, z; } SV;
-typedef union { u128 q; u32 w[4]; } Q;
 typedef struct { Vec amb; Vec dir[4]; Vec col[4]; Vec x90; } L;
 typedef struct {
     u8 pad0[4];
@@ -23,11 +22,6 @@ typedef struct {
     L x10;
 } O;
 extern u8 gGameMainBss_002F1840[];
-extern s32 gModelLayerSbss_00201FF8;
-extern s32 gModelLayerSbss_00201FFC;
-extern s32 gModelLayerSbss_00202000;
-extern s32 gModelLayerSbss_00202004;
-extern s32 gModelLayerSbss_00201FF4;
 void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base, s32 n);
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F f, s32 a2);
 s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b);
@@ -36,16 +30,9 @@ void Mdl_DecodeVerts_0_0016B600(V3 *out, u32 n, s32 mode, H_Mdl_DecodeVerts_0_00
 void Mdl_DecodeVertsScaled_0_0016B730(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f32 scale);
 void Mdl_DrawLitWrap_0_0016B960(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
-void sceVu0AddVector(Vec*, void *, void *);
-void sceVu0CopyVector(Vec*, void *);
-void sceVu0ApplyMatrix(Vec *, void *, Vec *);
-void sceVu0SubVector(Vec *, void *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, void *, f32);
 s32 Glow_FindNear_0_0015DA00(s64, u8, s32 *, Vec *, s32);
 s8* TextColour_Get_1_0015D580(s32);
-Q* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 
 /* Mdl_FlushLayer_0_0016B280 */
 
@@ -255,8 +242,8 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
     s32 buf[12];
     Vec p;
     Vec d;
-    Q tag;
-    Q tag2;
+    Qword tag;
+    Qword tag2;
     L *dst;
     s32 n;
     u32 cnt;
@@ -269,7 +256,7 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
     f32 r;
     f32 f;
     s32 fl;
-    Q *q;
+    Qword *q;
 
     if (t0 != 0 || t1 != 0) {
         sceVu0CopyVector(&p, a3 + 0x30);
@@ -321,16 +308,16 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
             tag.w[0] = 0x1000000A;
             tag.w[3] = 0x6C0A002B;
             q[2].q = tag.q;
-            q[3].q = ((Q *)m)[0].q;
-            q[4].q = ((Q *)m)[1].q;
-            q[5].q = ((Q *)m)[2].q;
-            q[6].q = ((Q *)m)[3].q;
-            q[7].q = ((Q *)m)[4].q;
-            q[8].q = ((Q *)m)[5].q;
-            q[9].q = ((Q *)m)[6].q;
-            q[10].q = ((Q *)m)[7].q;
-            q[11].q = ((Q *)m)[8].q;
-            q[12].q = ((Q *)m)[9].q;
+            q[3].q = ((Qword *)m)[0].q;
+            q[4].q = ((Qword *)m)[1].q;
+            q[5].q = ((Qword *)m)[2].q;
+            q[6].q = ((Qword *)m)[3].q;
+            q[7].q = ((Qword *)m)[4].q;
+            q[8].q = ((Qword *)m)[5].q;
+            q[9].q = ((Qword *)m)[6].q;
+            q[10].q = ((Qword *)m)[7].q;
+            q[11].q = ((Qword *)m)[8].q;
+            q[12].q = ((Qword *)m)[9].q;
         } else {
             tag.w[0] = 0x3000000A;
             tag.w[1] = (u32)m;

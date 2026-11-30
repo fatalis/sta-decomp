@@ -1,9 +1,7 @@
 #include "common.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 u16 *ActorList_Next_2_001A5460(s32 *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-void sceVu0CopyVector(Vec *, Vec *);
-f32 fabsf(f32);
 s32 Enemy_IsBusy_0_0013EE40(u16 *);
 Vec *Enemy_Ptr6F0_1_0013FFA0(u16 *);
 f32 Vec_Distance_3_00146940(Vec *, Vec *);

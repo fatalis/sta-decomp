@@ -1,9 +1,8 @@
 #include "common.h"
+#include "sdk/math.h"
 void Color_Double_0_001878A0(u8 *c);
 void Color_Pulse_1_00187960(u8 *p, f32 f);
 void Color_PulseB_1_00187A20(u8 *c, f32 t);
-f32 fabsf(f32);
-f32 sinf(f32);
 
 /* Color_Double_0_001878A0 */
 void Color_Double_0_001878A0(u8 *c) {

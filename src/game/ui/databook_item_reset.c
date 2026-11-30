@@ -4,29 +4,20 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef union { u128 q[2]; u32 w[8]; } Q2;
+#include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef UiArg Arg;
 typedef struct { u32 id; s32 x; s32 y; } Ent_DbItem_ResetLayout_0_00197DD0;
 typedef struct { s32 h0; u32 n; s32 h8; s32 hC; Ent_DbItem_ResetLayout_0_00197DD0 e[1]; } Tbl;
-typedef union { u32 w; u8 b[4]; } Col_DbItem_ResetLayout_0_00197DD0;
-typedef struct { f32 x, y; } V2;
-typedef struct { u32 idx; s32 f4; u8 pad8[0x24]; f32 x; f32 y; u8 pad34[0xC]; } Ent_DbMap_Draw_0_00198160;
-typedef struct { u32 n; Ent_DbMap_Draw_0_00198160 *p; } L;
-typedef struct { u8 pad[0x1C]; L *l; } O;
-typedef union {
-    u32 w;
-    struct { u8 r, g, b, a; } c;
-} Col_DbMapProc_DrawInfo_1_00198570;
-typedef struct {
-    u64 a, b;
-    f32 x, y;
-} S;
+typedef struct { u8 pad[0x1C]; UiList *l; } O;
 typedef struct {
     Vec v0;
     Vec v10;
     u8 pad20[8];
     s32 x28;
-    Col_DbMapProc_DrawInfo_1_00198570 x2C;
+    UiColor x2C;
     f32 x30, x34, x38, x3C;
 } A;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; Vec x10; Vec x20; } B;
@@ -34,13 +25,12 @@ typedef struct { u8 pad[0x54]; u8 *x54; } P_DbMapProc_DrawInfo_1_00198570;
 typedef struct { u8 pad[0xE]; u8 xE; } G;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } M;
 typedef struct { s32 x0; u32 n; } P_DbMap_ResetLayout_0_00198D80;
-extern Q2 gDatabookItemResetData_001F2F40;
 extern s32 gDatabookItemDrawSdata_00201D3C;
 extern u32 gDatabookItemResetSbss_00202190;
-extern S gDatabookItemResetData_001F2FE0;
+extern SpriteRect gDatabookItemResetData_001F2FE0;
 extern f32 gDatabookItemResetBss_004A1884[];
 extern f32 D_004A1888[];
-extern Q2 gDatabookItemResetData_001F2FC0;
+extern Qword2 gDatabookItemResetData_001F2FC0;
 extern u32 gSoundSbss_002022B8;
 extern s32 gDatabookItemResetBss_004A1450[];
 extern s32 gDatabookItemResetBss_004A18B0[];
@@ -66,11 +56,10 @@ void DbMap_BuildList_1_00199000(void);
 void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2);
 Tbl* DbItem_GetCount_1_001958A0(void);
 s32 Save_TestItemBit_1_001A9B40(s16);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 char* DbItem_Find_1_0019D510(s32 i);
 u8* Item_GetTable_1_001AFC90(void);
-void memset(void *, s32, s32);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Inventory_GetEntry_1_001CC3F0(s16);
 s32 DbMap_GetName_0_00195A30(s32);
@@ -78,14 +67,9 @@ void Text_Draw_2_001875C0(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-f32 Vec2_Angle_1_00187460(V2 *, V2 *);
-f32 sinf(f32);
-f32 cosf(f32);
-f32 sqrtf(f32);
-void Ui_DrawList_1_001829B0(Ent_DbMap_Draw_0_00198160 *, s8 *, void (*)(void), s32);
-void Ui_DrawSprite_2_00181680(s32, Vec *, Vec *, Col_DbMapProc_DrawInfo_1_00198570 *, S *, u32);
-void sprintf(s8 *, const s8 *, ...);
-void strcpy(s8 *, const s8 *);
+f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
+void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
+void Ui_DrawSprite_2_00181680(s32, Vec *, Vec *, UiColor *, SpriteRect *, u32);
 G* PlayerData_Get_2_001C9BA0(void);
 void Ui_DrawWindow_0_00183650(s8 *);
 void Ui_SetOffset_0_001803D0(s32, s32);
@@ -104,7 +88,7 @@ s8* DbMap_GetLocationName_1_00195AA0(s32);
 /* DbItem_ResetLayout_0_00197DD0 */
 
 void DbItem_ResetLayout_0_00197DD0(void) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     Tbl *t;
     Ent_DbItem_ResetLayout_0_00197DD0 *e;
@@ -195,7 +179,7 @@ void DbItemProc_Pos_0_00198100(s32 arg0, void *arg1, void *arg2) {
 /* DbMap_Draw_0_00198160 */
 /* DbMap_Draw_0_00198160 */
 void DbMap_Draw_0_00198160(u8 *arg0) {
-    Col_DbItem_ResetLayout_0_00197DD0 c;
+    ColorWord c;
     s32 s;
 
     s = gDatabookItemResetBss_004A1450[gDatabookItemResetBss_004A18B0[0]];
@@ -220,45 +204,45 @@ void DbMap_Draw_0_00198160(u8 *arg0) {
 /* DbMap_DrawRing_0_001982A0 */
 void DbMap_DrawRing_0_001982A0(s32 arg, f32 ang) {
     u32 i;
-    L *l;
+    UiList *l;
     s8 *base;
-    Ent_DbMap_Draw_0_00198160 e;
-    V2 q;
+    UiElem e;
+    Vec2 q;
 f32 d, a, t, dx, dy;
     l = MenuLayout_Get_1_00189050(2)->l;
     base = MenuLayout_GetSub_1_00189020(2);
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+        e = l->items[i];
         {
-        V2 p = {0};
-        if (e.f4 == 100 || e.f4 == 200) {
+        Vec2 p = {0};
+        if (e.x4 == 100 || e.x4 == 200) {
             p.x = -70.0f;
             p.y = 276.0f;
-        q.x = e.x;
-        q.y = e.y;
-        dx = e.x - -70.0f;
-        dy = e.y - 276.0f;
+        q.x = e.x2C;
+        q.y = e.x30;
+        dx = e.x2C - -70.0f;
+        dy = e.x30 - 276.0f;
         d = sqrtf(dx * dx + dy * dy);
         t = Vec2_Angle_1_00187460(&q, &p);
         a = t + ang;
-        e.x = -70.0f + d * sinf(a);
-        e.y = 276.0f + d * cosf(a);
+        e.x2C = -70.0f + d * sinf(a);
+        e.x30 = 276.0f + d * cosf(a);
         } else {
             p.x = 735.0f;
             p.y = 129.0f;
-        q.x = e.x;
-        q.y = e.y;
-        dx = e.x - 735.0f;
-        dy = e.y - 129.0f;
+        q.x = e.x2C;
+        q.y = e.x30;
+        dx = e.x2C - 735.0f;
+        dy = e.x30 - 129.0f;
         d = sqrtf(dx * dx + dy * dy);
         t = Vec2_Angle_1_00187460(&q, &p);
         a = t + ang;
-        e.x = 735.0f + d * sinf(a);
-        e.y = 129.0f + d * cosf(a);
+        e.x2C = 735.0f + d * sinf(a);
+        e.x30 = 129.0f + d * cosf(a);
         }
         }
-        Ui_DrawList_1_001829B0(&e, base + l->p[i].idx * 8, DbMapProc_DrawInfo_1_00198570, arg);
+        Ui_DrawList_1_001829B0(&e, base + l->items[i].x0 * 8, DbMapProc_DrawInfo_1_00198570, arg);
     }
 }
 
@@ -277,8 +261,8 @@ static inline s32 any(u32 k) {
 }
 
 void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
-    S s;
-    Col_DbMapProc_DrawInfo_1_00198570 col;
+    SpriteRect s;
+    UiColor col;
     s32 n;
     s32 k;
     f32 f;
@@ -292,36 +276,36 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
 
         if (kind < 300) {
             if (PlayerData_Get_2_001C9BA0()->xE == 0 && mode == 200) return;
-            s.x = o->x30;
-            s.y = o->x34;
+            s.x10 = o->x30;
+            s.x14 = o->x34;
             if (kind == 0) {
-                o->x2C.c.r = 0x40;
-                o->x2C.c.g = 0x40;
-                o->x2C.c.b = 0x40;
+                o->x2C.x0b_ = 0x40;
+                o->x2C.x1 = 0x40;
+                o->x2C.x2 = 0x40;
             }
             Ui_DrawSprite_2_00181680(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
             return;
         }
         if (kind == 500) {
             b = (B *)(((P_DbMapProc_DrawInfo_1_00198570 *)MenuLayout_GetSub_1_00189020(0))->x54 + 0x390);
-            col.w = 0x30808080;
-            s.x = o->x38;
-            s.y = o->x3C;
+            col.x0 = 0x30808080;
+            s.x10 = o->x38;
+            s.x14 = o->x3C;
             Ui_DrawSprite_2_00181680(b->x4, &b->x10, &b->x20, &col, &s, kind);
         }
         if (kind == 501) {
-            col.w = 0x80808080;
+            col.x0 = 0x80808080;
             sprintf(buf, "%d \201\223", gDatabookItemResetSbss_002021A4); /* %d ％ */
-            Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 2, col.w);
+            Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 2, col.x0);
         }
         if (mode == 100) {
             if (kind == 400) {
-                col.w = 0x80808080;
+                col.x0 = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
             }
             if (kind == 401) {
-                col.w = 0x80808080;
+                col.x0 = 0x80808080;
                 if (n < 0) {
                     strcpy(gDatabookItemResetBss_004A1770, "  \201H\201H\201H\201H"); /* ？？？？ */
                     strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
@@ -339,17 +323,17 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
             }
         }
         if (PlayerData_Get_2_001C9BA0()->xE != 0 && mode == 200) {
             if (kind == 400) {
-                col.w = 0x80808080;
+                col.x0 = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
             }
             if (kind == 401) {
-                col.w = 0x80808080;
+                col.x0 = 0x80808080;
                 if (n < 0) {
                     strcpy(gDatabookItemResetBss_004A1770, "  \201H\201H\201H\201H"); /* ？？？？ */
                     strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
@@ -367,7 +351,7 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
             }
         }
         if (kind == 10001) {
@@ -433,7 +417,7 @@ void DbMap_Update_0_00198BE0(M *m) {
 /* DbMap_ResetLayout_0_00198D80 */
 
 void DbMap_ResetLayout_0_00198D80(void) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     P_DbMap_ResetLayout_0_00198D80 *p;
     u32 i;
@@ -532,7 +516,7 @@ void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2) {
 
 /* .data */
 u8 gDatabookItemResetData_001F2F00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gDatabookItemResetData_001F2F40 = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
+Qword2 gDatabookItemResetData_001F2F40 = { .w = { 0, 5, 0, (u32)gDatabookItemResetData_001F2F00, 7, 0xc0400000, 0, 0 } };
 
 /* .rodata */
 

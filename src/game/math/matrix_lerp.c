@@ -1,19 +1,13 @@
 #include "common.h"
 #include "game/math.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 extern f32 gMatrixFromData_001F2170[];
 void Mtx_LerpNormalize_1_0015E690(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
 void Mtx_LerpNormalizeB_1_0015E8C0(Mtx *d, Mtx *a, Mtx *b, f32 t);
 void Mtx_LerpScaledB_1_0015E970(Vec *out, Vec *a, Vec *b, f32 t);
 void Mtx_Lerp_2_0015EB20(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
 void Mtx_AxisAngle_2_0015EBB0(f32 *m, Vec *axis, f32 ang);
-void sceVu0InterVector(void *, void *, void *, f32);
-void sceVu0Normalize(void *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-f32 sqrtf(float);
-f32 cosf(f32);
-f32 sinf(f32);
-void sceVu0CopyMatrix(f32 *, f32 *);
 
 /* Mtx_LerpNormalize_1_0015E690 */
 

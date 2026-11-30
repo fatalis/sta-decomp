@@ -1,10 +1,6 @@
 #include "game/collision.h"
+#include "sdk/libvu0.h"
 
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyVector(Vec *, Vec *);
 
 void Seg_ClosestPoints_3_00151B20(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
     Vec spF0;

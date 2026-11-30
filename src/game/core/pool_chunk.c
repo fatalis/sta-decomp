@@ -1,5 +1,7 @@
 #include "common.h"
 #include "m2c.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct Node {
     u8 pad[0x20];
     struct Node *next;
@@ -34,8 +36,6 @@ void Pool_FreeChunk_0_001531A0(Pool *p, u8 *a1);
 void Pool_GrowArray_1_00153360(C *c, C *a1, C *a2);
 void Pool_ArrayAppend_0_001535B0(C *c, s8 *a1);
 void Pool_MarkDead_0_001536F0(s32 x, Obj *o);
-void memcpy(void *, void *, s32);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(void *, void *, s32);
 void Pool_Free_2_00128580(s32, Node *);
 s32 Pool_GetBlockUsable_1_00128830(s8 *);

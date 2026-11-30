@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/ee.h"
-extern const f32 gGsTextResetStateSdata_00201B80;
+#include "game/data.h"
 extern GsTextState *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;
 

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
+#include "actor.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
+/* a view of ActorBody, not merged */
 typedef struct {
     Vec v0;
     Vec v10;
@@ -12,10 +16,12 @@ typedef struct {
     u8 padA0[0x10];
     s32 *xB0;
 } N;
+/* a view of ActorDef, not merged */
 typedef struct {
     u8 pad[0x244];
     u16 x244, x246, x248;
 } I;
+/* a view of ActorCtl, not merged */
 typedef struct {
     f32 x0, x4, x8;
     s32 xC;
@@ -35,6 +41,7 @@ typedef struct {
     u8 padB0[0x44];
     s32 xF4;
 } P;
+/* a view of Actor, not merged */
 typedef struct {
     s32 x0;
     s32 x4;
@@ -48,24 +55,16 @@ typedef struct {
 typedef struct { u8 pad[0x204]; s16 n; s16 a[0x81]; u8 pad2[2]; } T;
 typedef struct { u16 a, b, c, n; u8 pad[0x38]; s8 data[1]; } Hd;
 typedef struct { u8 pad[0xC]; u8 a:6; u8 en:1; u8 b:1; } Fl;
-typedef struct { u8 pad[0x124]; s32 h[8]; } Obj;
-typedef struct { u8 pad[0x18]; Obj *objs; s8 *ents; } O;
 extern Mtx gMatrixFromData_001F2170;
 extern T gEnemyListBss_004A4570;
-extern u8 *gEnemyModelSbss_00202284;
 void Enemy_UpdateModelMatrix_0_001A7E60(A *a);
 void ActorList_Init_1_001A82B0(s32 arg0, s32 arg1);
 void* EnemyType_Get_0_001A8360(s32 i);
 s32 EnemyType_LoadTable_0_001A83A0(void *p);
 void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0);
 s8* Mdl_GetFrameData_0_001715B0(s32 *);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0RotMatrixY(Mtx *, Mtx *, f32);
-void memset(void *, s32, s32);
 void Arc_LoadFile_2_00159DD0(s32 id, void *p, s32 **a, s32 *b);
 void Mtx_Compose_2_00173FD0(void *, s8 *, s8 *, s8 *);
-void sceVu0MulMatrix(void *, void *, void *);
 void Sfx_SetTransform_1_001677C0(s32, void *);
 
 /* Enemy_UpdateModelMatrix_0_001A7E60 */
@@ -149,11 +148,11 @@ void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0) {
     s32 off;
     s32 off4;
     s8 *base;
-    O *o;
+    ActorCtl *o;
     Hd *h;
     if (arg0 != NULL) {
         base = M2C_FIELD(arg0, s8 **, 0x518);
-        o = (O *)(base + 0x180);
+        o = (ActorCtl *)(base + 0x180);
         if (M2C_FIELD(base, Fl **, 0x19C)->en) {
             h = *M2C_FIELD(base, Hd ***, 0xB0);
             i = 0;
@@ -161,13 +160,13 @@ void Enemy_UpdateSfxTransform_0_001A83E0(s8 *arg0) {
             off4 = 0;
             v = (s8 *)((s32)h->data + gSfxAllSbss_00201F2C * (h->n * 0x140 + 0x200));
             do {
-                s8 *t = o->ents + off;
+                s8 *t = ((s8 *)o->def) + off;
                 e = t + 0x2B0;
                 if (M2C_FIELD(t, u16 *, 0x2E0) != 0) {
                     sceVu0CopyMatrix(mtx, v + (M2C_FIELD(e, u8 *, 0x32) + 1) * 0x140 + 0xC0);
                     Mtx_Compose_2_00173FD0(tmp, e, e + 0x10, e + 0x20);
                     sceVu0MulMatrix(mtx, mtx, tmp);
-                    Sfx_SetTransform_1_001677C0(M2C_FIELD((s8 *)o->objs + off4, s32 *, 0x124), mtx);
+                    Sfx_SetTransform_1_001677C0(M2C_FIELD((s8 *)o->body + off4, s32 *, 0x124), mtx);
                 }
                 i++;
                 off += 0x40;

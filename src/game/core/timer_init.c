@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/interrupt.h"
+#include "game/data.h"
+#include "sdk/eekernel.h"
 
-extern s32 gTimerInitSdata_00201CC0;
 extern volatile s32 gTimerTicksSbss_00202020, gTimerInitSbss_0020201C, gTimerInitSbss_00202024;
 s32 AddIntcHandler(s32 cause, void (*f)(void), s32 next);
-void EnableIntc(s32 cause);
 
 void Timer_IntrHandler_2_001787C0(void)
 {

@@ -1,8 +1,6 @@
 #include "common.h"
-void sceVu0SubVector(Vec *, f32 *, f32 *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 atan2f(f32, f32);
-f32 asinf(f32);
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
 
 void Vec_GetYawPitchBetween_1_00146310(f32 *p0, f32 *p1, f32 *p2, f32 *o1, f32 *o2) {
     Vec r;

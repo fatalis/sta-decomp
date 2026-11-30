@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/ee.h"
+#include "sdk/eekernel.h"
 extern GsTextState *gGsText_00201E5C;
-void FlushCache(s32);
 #define D2_CHCR ((volatile int *)0x1000A000)
 #define D2_MADR ((volatile int *)0x1000A010)
 #define D2_QWC ((volatile int *)0x1000A020)

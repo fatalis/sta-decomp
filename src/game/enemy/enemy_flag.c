@@ -1,14 +1,13 @@
 #include "common.h"
 #include "m2c.h"
-typedef struct { char pad[0x2D]; unsigned char : 3; unsigned int f : 1; } Ent;
-typedef struct { char pad[0x4B4]; Ent *ents[1]; } Obj;
-s32 Enemy_GetPartFlagS_0_0013EC80(Obj *o, u8 i);
+#include "actor.h"
+s32 Enemy_GetPartFlagS_0_0013EC80(Actor *o, u8 i);
 u8 Enemy_GetMotionFrame_0_0013ECA0(s8 *arg0);
 
 /* Enemy_GetPartFlagS_0_0013EC80 */
-s32 Enemy_GetPartFlagS_0_0013EC80(Obj *o, u8 i)
+s32 Enemy_GetPartFlagS_0_0013EC80(Actor *o, u8 i)
 {
-    return o->ents[i]->f;
+    return o->partDefs[i]->x2D.f.b3;
 }
 
 /* Enemy_GetMotionFrame_0_0013ECA0 */

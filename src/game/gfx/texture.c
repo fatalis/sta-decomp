@@ -3,6 +3,8 @@
 #include "include_asm.h"
 #include "game/gfx.h"
 #include "game/texture.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct {
     u64 SBP:14; u64 p0:2; u64 SBW:6; u64 p1:2; u64 SPSM:6; u64 p2:2;
     u64 DBP:14; u64 p3:2; u64 DBW:6; u64 p4:2; u64 DPSM:6; u64 p5:2;
@@ -25,6 +27,7 @@ typedef struct {
     u16 h2E;
 } T;
 typedef struct { T *t; s32 x4; s32 x8; } A;
+/* a view of VramBlk, not merged */
 typedef struct { s16 prev, next, fnext, fprev; u16 off, size; void *owner; } Blk_Tex_Upload_0_00175CD0;
 typedef union { u128 q; struct { u32 a; u32 b; u64 c; } s; } Tag;
 typedef struct N { s32 x0; struct N *next; } N;
@@ -49,6 +52,7 @@ typedef struct {
 } Blk_Vram_AllocForTex_0_00176BF0;
 typedef struct { s16 n0; s16 p2; s16 n4; s16 p6; s32 pad8; s32 used; } L;
 typedef struct { u8 pad[0x4C]; s32 x4C; } Q50;
+/* a view of TexHashNode, not merged */
 typedef struct { u8 pad[0x10]; s8 **x10; u8 pad14[8]; s16 x1C; s16 x1E; u16 x20; s16 x22; s32 x24; u8 b0:3; u8 pad29[7]; } E30;
 typedef struct {
     s32 x0;
@@ -97,8 +101,6 @@ u128* GsPkt_AllocDirect_1_001543A0(s32);
 void GsPkt_PushTag_1_00154310(s32);
 u128* GsPkt_Alloc_3_00154A80(s32);
 s32 Vram_AllocBlock_1_00176FB0(s32);
-void FlushCache(s32);
-void memset(s32 *, s32, s32);
 void GsPkt_SetReg_3_001543E0(s32 a, u64 b);
 
 /* Tex_Upload_0_00175CD0 */

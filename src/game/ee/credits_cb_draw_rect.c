@@ -1,6 +1,6 @@
 #include "game/ee.h"
+#include "sdk/string.h"
 
-void *memcpy(void *, const void *, u32);
 
 typedef struct { s32 x, y; } ScreenPoint;
 typedef struct { CreditsPoint first, last; } UvCorners;

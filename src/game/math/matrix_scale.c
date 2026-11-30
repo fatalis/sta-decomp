@@ -1,8 +1,8 @@
 #include "common.h"
+#include "sdk/libvu0.h"
 typedef struct { char pad[0x50]; f32 v[5][4]; } Obj;
 void Mtx_ScaleRotation_0_0015CC40(void *arg0, f32 fparg0);
 void Mtx_LerpRows_0_0015CC80(Obj *o, f32 *b, f32 t);
-void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t);
 
 /* Mtx_ScaleRotation_0_0015CC40 */
 void Mtx_ScaleRotation_0_0015CC40(void *arg0, f32 fparg0) {

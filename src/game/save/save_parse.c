@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/core.h"
+#include "sdk/string.h"
 typedef struct { u32 tag; u32 x4; u32 x8; u32 xC; u32 x10; u32 x14; u32 x18; u32 x1C; } Rec_Save_ParseOptions_1_001A8B90;
 typedef struct { u8 x0[0x20]; u8 x20[0x30]; u8 x50[0x10]; } Big_Save_ParseOptions_1_001A8B90;
 typedef SaveRec Rec_Save_WriteOptions_1_001A8CA0;
@@ -36,7 +37,6 @@ extern PlayerData *gPlayerData_00201DC0;
 void Save_ParseOptions_1_001A8B90(Rec_Save_ParseOptions_1_001A8B90 *p);
 void Save_ParseOptionsB_0_001A8F00(Rec_Save_ParseOptionsB_0_001A8F00 *p);
 s32 Save_GetData_1_001A9400(void);
-void memcpy(void *, void *, s32);
 void Player_SetStartPos_0_001C9630(Vec *, Vec *);
 void PlayerData_Load_1_001C9BB0(u8 *);
 void PlayTime_Load_1_001DFAA0(u8 *);

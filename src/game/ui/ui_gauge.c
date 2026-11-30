@@ -4,9 +4,11 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/math.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { f32 m[4]; f32 x; f32 y; } S_Ui_DrawGauge_0_00182EF0;
 typedef union { f32 raw[0x8]; S_Ui_DrawGauge_0_00182EF0 v; } U_GaugeFrame;
-typedef struct { u8 r; u8 g; u8 b; u8 a; } Col_Ui_DrawGauge_0_00182EF0;
 typedef struct { u8 pad[0x6C]; s8 *p; } O_Ui_DrawCursorB_0_00183090;
 typedef struct 
 {
@@ -16,7 +18,6 @@ typedef struct
 typedef struct { s32 first; s32 x; u8 b0:1; u8 b1:1; u8 b2:1; } O_Ui_LoadItemImageSmall_3_001833E0;
 typedef struct { s32 a; s8 *p; s32 b[2]; f32 f[8]; } Ent;
 typedef struct { u8 b[0x100]; } Buf_Ui_LoadItemImageSmall_3_001833E0;
-typedef struct { u8 r, g, b, a; } Col_Ui_DrawWindow_0_00183650;
 typedef struct { s32 a; void *b; } Buf_Ui_DrawWindow_0_00183650;
 typedef struct { u8 b[256]; } Buf_Ui_LoadMapSheet_3_00183750;
 typedef struct { u8 a:1; u8 b:1; u8 c:1; } BF_Ui_DrawGauge_0_00182EF0;
@@ -50,11 +51,9 @@ typedef struct { u8 pad0[0x7C]; R_MenuProc_DrawGauge_0_00185030 *x7C; } G_MenuPr
 typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; u8 pad30[0x10]; } Elem_Menu_DrawFrame_0_00185390;
 typedef struct { u32 n; Elem_Menu_DrawFrame_0_00185390 *e; } List_Menu_DrawFrame_0_00185390;
 typedef struct { u8 pad[0x1C]; List_Menu_DrawFrame_0_00185390 *list; } Ctx_Menu_DrawFrame_0_00185390;
-typedef union { u128 q; f32 f[4]; } V;
 typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; f32 x30; u8 pad34[0xC]; } Elem_Menu_DrawRingD_0_00185510;
 typedef struct { u32 n; Elem_Menu_DrawRingD_0_00185510 *e; } List_Menu_DrawRingD_0_00185510;
 typedef struct { u8 pad[0x18]; List_Menu_DrawRingD_0_00185510 *list; } Ctx_Menu_DrawRingD_0_00185510;
-typedef struct { f32 x, y; } V2_Menu_DrawRingD_0_00185510;
 typedef struct { u8 a:3; u8 b:5; } BF_Item_GetDurability_0_001848A0;
 typedef struct { f32 x; f32 y; BF_Item_GetDurability_0_001848A0 f8; u8 pad9[0xB]; f32 x14; u8 pad18[8]; f32 x20; f32 x24; u8 pad28[8]; } T_Item_GetDurability_0_001848A0;
 typedef struct { u8 pad[0x20]; List_Menu_DrawRingD_0_00185510 *list; } Ctx_Menu_DrawRingE_0_00185B40;
@@ -84,14 +83,13 @@ typedef struct {
     f32 x3C;
 } O_Menu_DrawStatRing_0_00186440;
 typedef struct { u8 pad0[0x54]; R_MenuProc_DrawGauge_0_00185030 *x54; u8 pad58[4]; R_MenuProc_DrawGauge_0_00185030 *x5C; } G;
-typedef struct { s16 lo; s16 hi; } P;
 extern U_GaugeFrame gUiGaugeData_001F2770;
 extern u8 D_0048D141[];
 extern u8 D_0048D142[];
 extern u8 D_0048D143[];
 extern s8 gUiGaugeBss_0048D170[];
 extern O_Ui_LoadItemImageSmall_3_001833E0 *gUiGaugeBss_0048D110[];
-extern Col_Ui_DrawWindow_0_00183650 gUiGaugeSbss_002020A8;
+extern Color gUiGaugeSbss_002020A8;
 extern s32 gUiGaugeBss_0048D0E0[];
 extern s32 D_0048D0E4[];
 extern s8 *gUiGaugeSbss_002020AC;
@@ -121,7 +119,7 @@ extern f32 gUiGaugeSbss_002020B0;
 extern f32 gUiGaugeSbss_002020B4;
 extern f32 gUiGaugeSbss_002020B8;
 extern f32 gUiGaugeSbss_002020BC;
-extern V gUiGaugeData_001F26F0[];
+extern Qword gUiGaugeData_001F26F0[];
 extern U_GaugeFrame gUiGaugeData_001F26D0;
 extern s32 gUiGaugeSbss_0020207C;
 extern s32 gUiGaugeSbss_00202080;
@@ -149,28 +147,21 @@ void Menu_DrawRingE_0_00185B40(s32 a0, f32 f);
 void Menu_DrawStatRing_0_00186440(s32 a0, s32 a1, s32 a2, s32 a3, f32 f);
 u32 Menu_CalcStatBar_0_001866B0(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);
 void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id, u32 mode, u32 p);
-f32 sinf(f32);
 void *MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, void *, s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, f32 *, s8 *, s32 *, s32);
 void Ui_DrawElem_1_00182C10(void *, void *);
-void sprintf(void *, void *, ...);
 O_Ui_LoadItemImageSmall_3_001833E0* ImageLoader_Request_1_001E1570(void *, s32);
 void Tex_Release_1_00177570(void *);
 void *Tex_Find_1_00177AF0(s32, s32);
 s32 Tex_HashName_2_00177F80(void *);
 void *MenuLayout_Get_1_00189050(s32);
-f32 atanf(f32);
-f32 cosf(f32);
 void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a1, u32 mode, s32 id);
-f32 sqrtf(f32);
 E* Item_GetTable_1_001AFC90(void);
-f32 fabsf(f32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
-u32 strlen(void *);
 void TextParam_Init_1_00187A90(void *, void *, u64);
-s32 Text_Render_2_00188010(void *, Col_Ui_DrawWindow_0_00183650);
+s32 Text_Render_2_00188010(void *, Color);
 typedef struct { u8 pad[0x418]; s16 max; s16 hp; } Stats_MenuProc_DrawWeight_0_00185D70;
 typedef struct { u8 pad[0x360]; R_MenuProc_DrawGauge_0_00185030 r; } Sprites_MenuProc_DrawWeight_0_00185D70;
 typedef struct { u8 pad0[0x54]; Sprites_MenuProc_DrawWeight_0_00185D70 *x54; u8 pad58[4]; Sprites_MenuProc_DrawWeight_0_00185D70 *x5C; } Sub_MenuProc_DrawWeight_0_00185D70;
@@ -191,7 +182,7 @@ U_GaugeFrame gUiGaugeData_001F2670 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 s8 *gMenuProcDrawWeightData_001F2690[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
 U_GaugeFrame gMenuProcDrawWeightData_001F26B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_GaugeFrame gUiGaugeData_001F26D0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-V gUiGaugeData_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
+Qword gUiGaugeData_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 U_GaugeFrame gUiGaugeData_001F2700 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_GaugeFrame gMenuProcDrawItemStatsData_001F2720 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
@@ -199,7 +190,7 @@ s8 gUiGaugeBss_0048D170[0x1e0];
 
 void Ui_DrawGauge_0_00182EF0(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     S_Ui_DrawGauge_0_00182EF0 t;
-    Col_Ui_DrawGauge_0_00182EF0 col;
+    Color col;
     s8 *o;
 
     t = gUiGaugeData_001F2770.v;
@@ -670,7 +661,6 @@ typedef struct { u8 pad0[0x54]; Sprites_MenuProc_DrawItemStats_0_00184280 *x54; 
 typedef struct { u8 pad0[4]; u16 weight; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_MenuProc_DrawItemStats_0_00184280;
 u8 *Inventory_GetEntry_1_001CC3F0(s16);
 s32 Item_GetStatValue_0_00187130(s32, s32);
-void strcpy(s8 *, s8 *);
 s32 Item_GetCategory_0_001AFBD0(s32);
 extern U_GaugeFrame gMenuProcDrawItemStatsData_001F2720;
 extern s8 gUiGaugeBss_0048D0A0[];
@@ -679,7 +669,7 @@ extern f32 gUiGaugeBss_0048D0D0[];
 extern s32 gUiGaugeBss_0048D0DC[];
 extern f32 gUiGaugeBss_0048D0B4[];
 extern f32 D_0048D0B8[];
-static inline void txt_MenuProc_DrawItemStats_0_00184280(s8 *s, f32 x, f32 y, Col_Ui_DrawWindow_0_00183650 *c, T_Item_GetDurability_0_001848A0 *t) {
+static inline void txt_MenuProc_DrawItemStats_0_00184280(s8 *s, f32 x, f32 y, Color *c, T_Item_GetDurability_0_001848A0 *t) {
     if (s == 0) return;
     TextParam_Init_1_00187A90(t, s, strlen(s));
     t->x24 = 1.0f;
@@ -696,9 +686,9 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
     T_Item_GetDurability_0_001848A0 t1;
     T_Item_GetDurability_0_001848A0 t2;
     T_Item_GetDurability_0_001848A0 t3;
-    Col_Ui_DrawWindow_0_00183650 c1;
-    Col_Ui_DrawWindow_0_00183650 c3;
-    Col_Ui_DrawWindow_0_00183650 c2;
+    Color c1;
+    Color c3;
+    Color c2;
     R_MenuProc_DrawGauge_0_00185030 *r;
     E_MenuProc_DrawItemStats_0_00184280 *e;
     s32 k;
@@ -1003,7 +993,7 @@ void MenuProc_DrawGauge_0_00185030(O_Item_GetDurability_0_001848A0 *o, s32 a1, u
 
 void Menu_DrawFrame_0_00185390(s32 a0, s32 a1, s32 a2, f32 f) {
     Elem_Menu_DrawFrame_0_00185390 el;
-    V v;
+    Qword v;
     u32 i;
     List_Menu_DrawFrame_0_00185390 *list;
     s32 base;
@@ -1042,7 +1032,7 @@ void Menu_DrawRingD_0_00185510(s32 a0, f32 f) {
     for (i = 0; i < list->n; i++) {
         el = list->e[i];
         {
-        V2_Menu_DrawRingD_0_00185510 c = {0};
+        Vec2 c = {0};
         c.x = -70.0f;
         c.y = 276.0f;
         px = el.x2C;
@@ -1067,7 +1057,7 @@ void Menu_DrawRingD_0_00185510(s32 a0, f32 f) {
 }
 
 /* MenuProc_DrawHpMp_1_00185740 */
-static inline void draw_Item_GetDurability_0_001848A0(char *s, f32 x, f32 y, Col_Ui_DrawWindow_0_00183650 *c) {
+static inline void draw_Item_GetDurability_0_001848A0(char *s, f32 x, f32 y, Color *c) {
     T_Item_GetDurability_0_001848A0 t;
     if (s) {
         TextParam_Init_1_00187A90(&t, s, strlen(s));
@@ -1082,10 +1072,10 @@ static inline void draw_Item_GetDurability_0_001848A0(char *s, f32 x, f32 y, Col
 }
 
 void MenuProc_DrawHpMp_1_00185740(O_Item_GetDurability_0_001848A0 *o, s32 a1, u32 mode, s16 *a3) {
-    Col_Ui_DrawWindow_0_00183650 c8;
-    Col_Ui_DrawWindow_0_00183650 cb;
-    Col_Ui_DrawWindow_0_00183650 ca;
-    Col_Ui_DrawWindow_0_00183650 c9;
+    Color c8;
+    Color cb;
+    Color ca;
+    Color c9;
     f32 x;
     f32 y;
     s32 v;
@@ -1166,7 +1156,7 @@ void Menu_DrawRingE_0_00185B40(s32 a0, f32 f) {
     for (i = 0; i < list->n; i++) {
         el = list->e[i];
         {
-        V2_Menu_DrawRingD_0_00185510 c = {0};
+        Vec2 c = {0};
         c.x = -70.0f;
         c.y = 276.0f;
         px = el.x2C;
@@ -1211,7 +1201,7 @@ static inline void txt_MenuProc_DrawWeight_0_00185D70(s8 *s, C c, O_Item_GetDura
         t.x24 = 1.0f;
         t.x20 = sc;
         t.x14 = 4096.0f;
-        Text_Render_2_00188010(&t, *(Col_Ui_DrawWindow_0_00183650 *)&c);
+        Text_Render_2_00188010(&t, *(Color *)&c);
     }
 }
 
@@ -1336,7 +1326,7 @@ void Menu_DrawStatRing_0_00186440(s32 a0, s32 a1, s32 a2, s32 a3, f32 f) {
     for (i = 0; i < list->n; i++) {
         el = list->e[i];
         {
-        V2_Menu_DrawRingD_0_00185510 c = {0};
+        Vec2 c = {0};
         c.x = -70.0f;
         c.y = 276.0f;
         px = el.x2C;
@@ -1416,7 +1406,7 @@ static inline void draw_Menu_DrawStatRing_0_00186440(f32 x, f32 y, s8 *str, C co
     t.x14 = 4096.0f;
     t.x0 = x;
     t.x4 = y;
-    Text_Render_2_00188010(&t, *(Col_Ui_DrawWindow_0_00183650 *)&col);
+    Text_Render_2_00188010(&t, *(Color *)&col);
 }
 
 void MenuProc_DrawStatValue_0_00186990(O_Menu_DrawStatRing_0_00186440 *o, s32 id, u32 mode, u32 p) {

@@ -1,18 +1,10 @@
 #include "common.h"
 #include "game/ee.h"
+#include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/libmc.h"
 
-extern s32 gMcStepReadCheckedBss_004B638C[];
-extern s32 gMcStepReadCheckedBss_004B6390[];
-extern s32 gMcStepReadCheckedBss_004B6394[];
-extern s32 gMcStepReadCheckedBss_004B6398[];
-s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
-void *memcpy(void *, void *, s32);
-void memset(void *, s32, s32);
-s32 sceMcOpen(s32, s32, s32, s32);
-s32 sceMcClose(s32);
-s32 sceMcRead(s32, void *, s32);
 s32 sceMcSeek(s32, s32, s32);
-s32 sceMcSync(s32, s32 *, s32 *);
 
 s32 Mc_StepReadChecked_3_001D4A78(void)
 {

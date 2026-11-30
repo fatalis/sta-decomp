@@ -1,17 +1,13 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/math.h"
+#include "sdk/math.h"
 extern f32 gNoiseFbmBss_003141F0[][2];
 typedef union { u8 raw[0x1820]; f32 a[1][3]; } U_gNoiseFbmBss_00315200;
 extern U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200;
-extern s32 gNoiseFbmSdata_00201C94;
-extern f32 gNoiseFbmSdata_00201C8C;
-extern f32 gNoiseFbmSdata_00201C90;
 void Noise_Init_2_0015F250(void);
-f32 powf(f32, f32);
 void srand(s32);
 s32 rand(void);
-f32 sqrtf(f32);
 
 /* Noise_Fbm_1_0015F040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

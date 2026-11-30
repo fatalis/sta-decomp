@@ -1,17 +1,17 @@
 #include "m2c.h"
-typedef struct { f32 v[4]; } V4;
+#include "common.h"
+#include "sdk/string.h"
 typedef struct { f32 v[8]; } V8;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; } BF;
 typedef struct {
-    V4 a;
+    Float4 a;
     V8 b;
     union { u32 w; u8 c[4]; } u;
     u8 pad[0xC];
 } Buf;
-typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; V4 a; V8 b; } Src;
+typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; V8 b; } Src;
 void Proj_SpawnFromSource_0_00146980(s8 *o, s32 a1, u32 id);
 void Proj_SpawnAttack_0_00146A70(s8 *o, s32 a1, s32 a2, u32 id);
-void memset(void *, s32, s32);
 Src* EnemyType_Get_0_001A8360(u16);
 void MapObj_Hit_0_001B85B0(void *, s32);
 s32 Sfx_GetOwner_1_001675D0(s8 *);

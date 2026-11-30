@@ -1,8 +1,7 @@
 #include "common.h"
+#include "sdk/math.h"
 
 s32 Rand_Next_3_0015ED20(void);
-f32 sqrtf(f32);
-f32 powf(f32, f32);
 
 static inline f32 randomOffset(void) {
     return (1.0f / 65535.0f) * (f32)(u32)(Rand_Next_3_0015ED20() & 0xFFFF) - 0.5f;

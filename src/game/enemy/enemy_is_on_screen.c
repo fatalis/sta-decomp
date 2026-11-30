@@ -1,19 +1,12 @@
 #include "game/enemy.h"
+#include "game/map_object_records.h"
+#include "sdk/libvu0.h"
+#include "sdk/math.h"
+
+
 
 typedef struct {
-    u8 pad00[0x22];
-    u16 width;
-    u16 height;
-    u8 pad26[0x54 - 0x26];
-} ScreenSizeEntry;
-
-typedef struct {
-    u8 pad00[0x13C];
-    ScreenSizeEntry *entries;
-} ScreenSizeTable;
-
-typedef struct {
-    ScreenSizeTable *table;
+    MapObjArea *table;
 } ScreenSizeHeader;
 
 typedef struct {
@@ -21,17 +14,13 @@ typedef struct {
     Vec *position;
 } PositionState;
 
-void sceVu0CopyVector(Vec *, void *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-f32 sqrtf(f32);
 
 static inline f32 unsignedToFloat(u32 value) {
     return value;
 }
 
-static inline ScreenSizeEntry *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
-    return header ? &header->table->entries[index] : NULL;
+static inline MapSpawn *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
+    return header ? &header->table->spawns[index] : NULL;
 }
 
 static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
@@ -39,7 +28,7 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     f32 height = 4000.0f;
 
     if (!actor->flags5A1.f.b3) {
-        ScreenSizeEntry *entry = getScreenSizeEntry((ScreenSizeHeader *)actor->unk4A8, actor->unk4AC);
+        MapSpawn *entry = getScreenSizeEntry((ScreenSizeHeader *)actor->unk4A8, actor->unk4AC);
         if (entry) {
             width = unsignedToFloat(entry->width);
             height = unsignedToFloat(entry->height);
@@ -62,7 +51,7 @@ u8 Enemy_IsOnScreen_0_0013FCC0(Actor *actor, f32 *out) {
     f32 heightRatio, widthRatio;
 
     getScreenSize(actor, &width, &height);
-    sceVu0CopyVector(&offset, &actor->pad60C[0x54]);
+    sceVu0CopyVector(&offset, &actor->x660);
     sceVu0SubVector(&offset, ((PositionState *)actor->unk518)->position, &offset);
     vertical = offset.y;
     if (vertical < 0.0f) {

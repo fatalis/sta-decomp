@@ -1,23 +1,21 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/data.h"
+#include "game/ui_types.h"
+#include "sdk/math.h"
 typedef struct { f32 a, b; } P2;
 typedef struct { u8 pad0[0xC]; P2 *xC; s32 x10; f32 x14; } A;
 typedef struct { s32 x0; s32 x4; f32 x8; } B;
-typedef struct { u8 pad0[0x40]; f32 x40; f32 x44; } Info;
 typedef struct { s32 x0; s32 x4; u8 p8[2]; u8 xA; u8 pB[3]; u8 xE; } O;
-extern s32 gOptionLerpSbss_00202134;
-extern s32 gOptionLerpSbss_00202138;
 extern Flags8 gOptionBss_004A10DC[];
 void Option_LerpLayout_0_00191820(s32 i, A *a, B *b);
 void OptionProc_Back_0_00191C40(O *o);
-f32 fabsf(f32);
-void UiAnim_Get_1_0017F840(s32, Info **);
+void UiAnim_Get_1_0017F840(s32, UiAnim **);
 void Snd_PlaySe_3_00131600(s32, s32);
 
 /* Option_LerpLayout_0_00191820 */
 void Option_LerpLayout_0_00191820(s32 i, A *a, B *b) {
-    Info *info;
+    UiAnim *info;
     f32 d;
     f32 h;
     f32 v;

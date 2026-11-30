@@ -5,13 +5,14 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "game/ui_types.h"
+#include "sdk/stdio.h"
 typedef union { u32 w; u8 c[4]; } Col_MenuProc_DrawItemList_0_0018B860;
+/* a view of UiElem, not merged */
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; Col_MenuProc_DrawItemList_0_0018B860 c; } Item_MenuProc_DrawItemList_0_0018B860;
-typedef struct { u32 n; Item_MenuProc_DrawItemList_0_0018B860 *items; } List_MenuProc_DrawItemList_0_0018B860;
-typedef struct { u8 pad[4]; List_MenuProc_DrawItemList_0_0018B860 *list; } Res_MenuProc_DrawItemList_0_0018B860;
+typedef struct { u8 pad[4]; UiList *list; } Res_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 v[8]; } Tbl;
 typedef struct { s32 x0; s32 x4; u8 x8; } Obj_MenuProc_DrawItemList_0_0018B860;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_SaveMenu_DrawSlotInfo_2_0018BCC0;
 typedef struct { s16 x0, x2, x4, x6; u16 x8; u8 xA, xB; u8 padC[2]; u8 xE, xF; } Ent;
 typedef struct { u8 pad0[0x50]; Ent e[10]; } Slot;
@@ -25,7 +26,6 @@ typedef struct {
 } O_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; u8 c[4]; } Item_Menu_LerpLayout_0_0018C140;
 typedef struct { u32 n; Item_Menu_LerpLayout_0_0018C140 *items; } List_Menu_LerpLayout_0_0018C140;
-typedef struct { u8 pad[4]; List_Menu_LerpLayout_0_0018C140 *list; } Res_Menu_LerpLayout_0_0018C140;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -60,16 +60,8 @@ extern s32 gSaveMenuSlotBss_004A0FFC[];
 extern f32 gSaveMenuSlotBss_004A100C[];
 extern s32 gSaveMenuSlotBss_004A0FF8[];
 extern Tbl gSaveMenuSlotData_001F2A30;
-typedef union { f32 raw[0x8]; S v[1]; } U_gSaveMenuSlotData_001F2A10;
+typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuSlotData_001F2A10;
 extern U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10;
-extern f32 gSaveMenuSlotSbss_0020211C;
-extern char gStrSavedataD_001FCD00[];
-extern char gStrHp4d4d_001FCD10[];
-extern char gStrMp4d4d_001FCD20[];
-extern char gSaveMenuSlotRodata_001FCD30[];
-extern char gStrTime2d2d2d_001FCD40[];
-extern char gStrEmpty_001FCD58[];
-extern char gSaveMenuSlotRodata_001FCD60[];
 void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o);
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f);
@@ -80,11 +72,10 @@ void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o);
 void MenuProc_BackOnCancel_0_0018D000(Obj_MenuProc_BackOnCancel_0_0018D000 *o);
 Res_MenuProc_DrawItemList_0_0018B860* MenuLayout_Get_1_00189050(s32);
 s8* MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(Item_MenuProc_DrawItemList_0_0018B860 *, s8 *, void (*)(), s32);
+void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void SaveSys_GetSlotCount_0_001E5E80(void *);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, S *, u32);
-void sprintf(char *, char *, ...);
+void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, char *, s32, u32);
 char* DbMap_GetLocationName_1_00195AA0(s32);
 char* Msg_GetText_2_00195B10(s32);
@@ -111,7 +102,7 @@ void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
     Col_MenuProc_DrawItemList_0_0018B860 c;
     Tbl tbl;
     Item_MenuProc_DrawItemList_0_0018B860 it;
-    List_MenuProc_DrawItemList_0_0018B860 *l;
+    UiList *l;
     s8 *base;
     s32 off;
     u32 j;
@@ -200,7 +191,7 @@ void MenuProc_DrawItemList_0_0018B860(Obj_MenuProc_DrawItemList_0_0018B860 *o) {
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n) {
-    S t = gSaveMenuSlotData_001F2A10.v[0];
+    SpriteRect t = gSaveMenuSlotData_001F2A10.v[0];
     Ent *e = &D_004A0900[SaveSys_GetPort_1_001E8290()].e[n];
     s32 s0 = Save_GetSlotInfo_0_00188FF0(0)[n];
     char buf[0x100] = {0};
@@ -211,8 +202,8 @@ void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32
     col.c.a = o->x2F * 2;
     SaveSys_GetSlotCount_0_001E5E80(&b);
     if (id < 2000) {
-        t.x = o->x30;
-        t.y = o->x34;
+        t.x10 = o->x30;
+        t.x14 = o->x34;
         Ui_DrawSprite_2_00181680(o->x28, o, (u8 *)o + 0x10, (u8 *)o + 0x2C, &t, id);
         return;
     }

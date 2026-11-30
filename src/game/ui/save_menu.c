@@ -3,22 +3,18 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
+#include "sdk/stdio.h"
+#include "sdk/math.h"
 typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } O_SaveMenu_ConfirmLoad_0_0018D060;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
-typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; s32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawFrame_0_0018D1F0;
-typedef struct { s32 idx; u8 pad4[0x3C]; } Item;
-typedef struct { u32 n; Item *items; } List;
 typedef struct { s32 x0; s32 x4; } A;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
-typedef union { u32 w; u8 b[4]; } Col;
 typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawSlot_1_0018D420;
 typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
-typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; s32 x10; s32 x14; E e[2]; } M_SaveMenu_SelectDevice_0_0018D7B0;
 extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
-extern f32 gOptionBss_004A1060[];
-typedef union { f32 raw[0x8]; S v[1]; } U_gSaveMenuData_001F2A50;
+typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuData_001F2A50;
 extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
 void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
 void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o);
@@ -31,14 +27,11 @@ void MenuProc_Run_1_0018B320(s32 *);
 void Snd_PlaySe_3_00131600(s32, s32);
 void MenuProc_BackOnCancel_0_0018D000();
 void Strm_SetFadeStep_1_001304B0(s32);
-List** MenuLayout_Get_1_00189050(s32);
+UiList** MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(Item *, s32, void (*)(), s32);
+void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
 void SaveMenu_UpdateCardFlags_1_0018E120(s32, s32 *);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, S *, s32);
-f32 sinf(f32);
-f32 fabsf(f32);
-void sprintf(s8 *, s8 *, ...);
+void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(s8 *, s32, u32, f32, f32, f32);
 s8 MenuStack_Pop_1_00189EA0(void);
 void SaveMenu_Load_0_0018DA20(s8 *);
@@ -78,7 +71,7 @@ void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o) {
 
 void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
     u32 i;
-    List *l;
+    UiList *l;
     s32 base;
 
 
@@ -95,7 +88,7 @@ void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
     }
     Ui_SetAlphaClamped_0_00182050(gOptionBss_004A1050.xC);
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].idx * 8, SaveMenu_DrawSlot_1_0018D420, gOptionBss_004A1050.sel);
+        Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].x0i * 8, SaveMenu_DrawSlot_1_0018D420, gOptionBss_004A1050.sel);
     }
     Menu_DrawBackground_0_00187B20(0);
     Ui_BeginSprites_1_00181420();
@@ -124,14 +117,14 @@ void SaveMenu_Open_1_0018D360(A *a) {
 /* SaveMenu_DrawSlot_1_0018D420 */
 
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
-    S t;
-    Col col;
+    SpriteRect t;
+    ColorWord col;
     s8 *p;
 
     t = gSaveMenuData_001F2A50.v[0];
     if (id < 500) {
-        t.x = *(f32 *)(o + 0x30);
-        t.y = *(f32 *)(o + 0x34);
+        t.x10 = *(f32 *)(o + 0x30);
+        t.x14 = *(f32 *)(o + 0x34);
         Ui_DrawSprite_2_00181680(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
         return;
     }
@@ -148,18 +141,18 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
             o[0x2F] = 0x40;
         }
         if (gOptionBss_004A1050.e[sel].b0) {
-            t.x = *(f32 *)(o + 0x30);
-            t.y = *(f32 *)(o + 0x34);
+            t.x10 = *(f32 *)(o + 0x30);
+            t.x14 = *(f32 *)(o + 0x34);
             Ui_DrawSprite_2_00181680(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
         }
         break;
     case 0x226:
         p = ((G *)MenuLayout_GetSub_1_00189020(0))->xAC;
         col.w = 0x30808080;
-        t.m[0] = 1.0f;
-        t.m[3] = 1.0f;
-        t.x = *(f32 *)(o + 0x38);
-        t.y = *(f32 *)(o + 0x3C);
+        t.x0[0] = 1.0f;
+        t.x0[3] = 1.0f;
+        t.x10 = *(f32 *)(o + 0x38);
+        t.x14 = *(f32 *)(o + 0x3C);
         col.w = (sel == gOptionBss_004A1050.sel) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite_2_00181680(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, id);
         {
@@ -171,7 +164,7 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
             col.b[3] = col.b[3] * (s32)gOptionBss_004A1050.xC / 128.0f;
         }
         sprintf(buf, "SLOT %d", sel + 1);
-        Text_Draw_2_001875C0(buf, 0, col.w, 8.0f + t.x, 4.0f + t.y, 1.0f);
+        Text_Draw_2_001875C0(buf, 0, col.w, 8.0f + t.x10, 4.0f + t.x14, 1.0f);
         }
         break;
     }

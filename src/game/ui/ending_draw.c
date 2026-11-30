@@ -1,12 +1,13 @@
 #include "common.h"
 #include "game/sound.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
+#include "game/data.h"
 typedef struct { s32 x0; u8 pad[0x3B]; u8 b3F; } E;
 typedef struct { u32 n; E *e; } L;
 typedef struct { u8 pad[0x38]; L *l; } R;
 typedef union { u32 w; s8 b[4]; } Col_Ending_DrawText_0_001ED850;
 typedef struct { s32 x0; s32 x4; s8 x8; } T;
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col_Ending_Draw_0_001EDAD0;
 typedef struct { s32 idx; u8 pad[0x3B]; u8 a; } Elem;
 typedef struct { u32 n; Elem *e; } List;
 typedef struct { u8 pad[0x3C]; List *list; } Ctx;
@@ -15,13 +16,6 @@ void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 extern const s32 gEndingDrawRodata_00201A70[];
-extern f32 gEndingDrawSbss_00202408;
-extern f32 gEndingDrawSbss_0020240C;
-extern s32 gEndingDrawSbss_00202410;
-extern f32 gEndingDrawSbss_00202414;
-extern f32 gEndingDrawSbss_00202418;
-extern f32 gEndingDrawSbss_0020241C;
-extern s32 gEndingDrawSbss_00202420;
 void Ending_Update_0_001ED9A0(T *a);
 void Ending_HandleEvent_0_001EDCC0(A *a);
 void Ui_DrawElemWrap_1_001829A0(void *, void *);
@@ -29,7 +23,7 @@ void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
 void *MenuLayout_GetSub_1_00189020(s32);
 void *MenuLayout_Get_1_00189050(s32);
 s32 Msg_GetText_2_00195B10(s32);
-void Ui_DrawSpriteRotated_1_00182080(f32, s32, s32 *, s32 *, Col_Ending_Draw_0_001EDAD0 *, s32);
+void Ui_DrawSpriteRotated_1_00182080(f32, s32, s32 *, s32 *, UiColor *, s32);
 s32 Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Ending_DrawText_0_001ED850 */
@@ -95,14 +89,14 @@ void Ending_Update_0_001ED9A0(T *a) {
 /* Ending_Draw_0_001EDAD0 */
 
 void Ending_Draw_0_001EDAD0(void) {
-    Col_Ending_Draw_0_001EDAD0 c2;
-    Col_Ending_Draw_0_001EDAD0 c1;
+    UiColor c2;
+    UiColor c1;
     u32 i;
     List *list;
     s32 base;
 
-    c2.w = 0;
-    c2.c.a = gEndingDrawSbss_00202414;
+    c2.x0 = 0;
+    c2.x3 = gEndingDrawSbss_00202414;
     Ui_DrawSpriteRotated_1_00182080(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &c2, 0);
     Ui_BeginSprites_1_00181420();
     list = ((Ctx *)MenuLayout_Get_1_00189050(0))->list;
@@ -111,8 +105,8 @@ void Ending_Draw_0_001EDAD0(void) {
         list->e[i].a = 1.95f * gEndingDrawSbss_00202418;
         Ui_DrawElemWrap_1_001829A0(&list->e[i], (void *)(base + list->e[i].idx * 8));
     }
-    c1.w = 0x80808080;
-    c1.c.a = gEndingDrawSbss_00202418;
+    c1.x0 = 0x80808080;
+    c1.x3 = gEndingDrawSbss_00202418;
     Text_Draw_2_001875C0(Msg_GetText_2_00195B10(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
 }
 

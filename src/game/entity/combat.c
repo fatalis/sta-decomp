@@ -1,21 +1,21 @@
 #include "game/enemy.h"
 #include "m2c.h"
-typedef struct { u8 pad[0x6B0]; u16 x6B0; u16 x6B2; } O_Combat_CalcDamage_1_00132DB0;
-typedef struct { u8 pad[0x5B7]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } A;
-typedef struct { u8 pad0[0x5B5]; Flags8 x5B5; u8 pad5B6[0x5C]; u8 x612; u8 pad613[0x2D]; Vec x640; u8 pad650[0x30]; Vec x680; u8 pad690[0x10]; Vec x6A0; u8 pad6B0[0x10]; u8 x6C0; } O_Enemy_TurnTowardTarget_1_00134180;
-typedef struct { f32 x, y, z, w; } V;
+#include "actor.h"
+#include "common.h"
+#include "game/entity.h"
+#include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
 typedef struct { u8 p:4; u8 v:3; } BF30;
 typedef struct { u8 p:1; u8 v:1; } BF31;
-extern u8 gCombatSdata_00201C48;
 extern Ids gCombatSdata_00201C40;
 extern s32 gMapSbss_00201E80;
-void Combat_CalcDamage_1_00132DB0(O_Combat_CalcDamage_1_00132DB0 *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd);
+void Combat_CalcDamage_1_00132DB0(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd);
 f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3);
-void Combat_RollStatusEffects_2_00133FD0(A *arg0, s8 *arg1, u8 *arg2);
-s32 Enemy_TurnTowardTarget_1_00134180(O_Enemy_TurnTowardTarget_1_00134180 *o, f32 rate);
+void Combat_RollStatusEffects_2_00133FD0(Actor *arg0, s8 *arg1, u8 *arg2);
 void Enemy_CalcAimOffset_1_00134620(s8 *a, Vec *pos, Vec *tgt);
 u8 Enemy_UpdateMovement_1_00134960(s8 *a);
 void Enemy_ExecMoveCmd_1_00134D70(s8 *a0, s32 a1);
@@ -24,44 +24,37 @@ u8 Enemy_SelectAttack_1_00135490(s8 *a, f32 *pl, f32 *pc, f32 *py);
 u8 Enemy_EvalAttackRange_1_00135990(s8 *a, f32 *pl, f32 *pc, f32 *py);
 void Combat_ResolveHit_1_00135E30(s32 a, u8 mm, s8 *b, s8 *c, s8 *d, s8 *e);
 s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
-u16 Enemy_GetSelPartValue_1_0013E410(O_Combat_CalcDamage_1_00132DB0 *);
-f32 Enemy_GetDistSqToPlayer_1_001402A0(O_Combat_CalcDamage_1_00132DB0 *);
-f32 Enemy_GetAngleToPlayer_1_0013FFC0(O_Combat_CalcDamage_1_00132DB0 *);
-f32 Enemy_GetYawToPlayer_1_00140160(O_Combat_CalcDamage_1_00132DB0 *);
+u16 Enemy_GetSelPartValue_1_0013E410(Actor *);
+f32 Enemy_GetAngleToPlayer_1_0013FFC0(Actor *);
 s32 Rand_Range_3_0013D500(s32);
-void EnemyScr_Event2025_1_00140770(O_Combat_CalcDamage_1_00132DB0 *, s8 *, u8, u8, u8);
-s32 Enemy_Get5B4m1_1_0013E6C0(O_Combat_CalcDamage_1_00132DB0 *);
-void Enemy_Set5B4b0_1_0013E6A0(O_Combat_CalcDamage_1_00132DB0 *, s32);
+void EnemyScr_Event2025_1_00140770(Actor *, s8 *, u8, u8, u8);
+s32 Enemy_Get5B4m1_1_0013E6C0(Actor *);
+void Enemy_Set5B4b0_1_0013E6A0(Actor *, s32);
 s32 Enemy_Get5B4b1_1_0013E690(void *);
-void Enemy_Set5B4b1_1_0013E670(O_Combat_CalcDamage_1_00132DB0 *, s32);
-s32 Enemy_Get6B8_1_0013EF40(O_Combat_CalcDamage_1_00132DB0 *);
-s32 Enemy_Get6B9_1_0013EF00(O_Combat_CalcDamage_1_00132DB0 *);
+s32 Enemy_Get6B8_1_0013EF40(Actor *);
+s32 Enemy_Get6B9_1_0013EF00(Actor *);
 u32 Enemy_GetMaxHp_2_0013F700(void *);
-u32 Enemy_GetHp_2_0013F750(O_Combat_CalcDamage_1_00132DB0 *);
+u32 Enemy_GetHp_2_0013F750(Actor *);
 s32 Player_IsCrouching_0_001C9A20(void);
-void Enemy_SelectMotion_0_0013C420(O_Combat_CalcDamage_1_00132DB0 *, u8, u8, s32);
-void Enemy_Set5B1b5_1_0013E920(O_Combat_CalcDamage_1_00132DB0 *, u8);
-void Enemy_Set5B3b7_1_0013E6D0(O_Combat_CalcDamage_1_00132DB0 *, u8);
+void Enemy_SelectMotion_0_0013C420(Actor *, u8, u8, s32);
+void Enemy_Set5B1b5_1_0013E920(Actor *, u8);
+void Enemy_Set5B3b7_1_0013E6D0(Actor *, u8);
 f32 Enemy_Get6BC_1_0013FCB0(s8 *);
 Vec* Enemy_PtrVec660_1_00140340(s8 *);
 Vec* Enemy_GetPositionPtr_2_00140460(void *);
 void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0CopyVector(Vec *, Vec *);
-f32 sqrtf(float);
-void Enemy_AddStatusFlags_1_0013E4F0(A *, s32);
-f32 Enemy_GetTurnRateRad_1_0013DE20(O_Enemy_TurnTowardTarget_1_00134180 *);
-s32 EnemyScr_Event2020_1_00140EF0(O_Enemy_TurnTowardTarget_1_00134180 *);
+void Enemy_AddStatusFlags_1_0013E4F0(Actor *, s32);
+f32 Enemy_GetTurnRateRad_1_0013DE20(Actor *);
+s32 EnemyScr_Event2020_1_00140EF0(Actor *);
 void sceVu0Normalize(Vec *, Vec *);
 void sceVu0InterVector(f32, Vec *, Vec *, Vec *);
 f32 Vec_YawAngle_2_0013FC10(void *);
 Vec* Enemy_GetRotationPtr_1_00140430(void *);
-s32 Enemy_GetModelParam174_1_0013DD10(void *);
 s32 Enemy_GetModelData_1_0013DCE0(void *);
 s32 Enemy_IsWaypointReachable_0_001434F0(s32, s32, Vec *, u8);
 void Enemy_GetForwardVector_2_001403D0(s8 *, Vec *);
-f32 sinf(f32);
-f32 cosf(f32);
 void sceVu0AddVector(void *, void *, s8*);
 void Enemy_CopyRotation_2_00140440(s8*, void *);
 u8 Enemy_PickNearestWaypointToward_1_001435D0(s8 *, s8 *, Vec *);
@@ -96,7 +89,6 @@ s32 Player_IsMoving_0_001C9A80(void);
 s32 Player_GetFlag521b5_1_00145620(void);
 s32 Enemy_Get5B4b2_1_0013E660(s8 *);
 s32 Enemy_Get5B4b4_1_0013E610(s8 *);
-void memset(void *, s32, s32);
 void Enemy_RaycastMapB_0_0013D320(s32, Hit *, Vec *, s32, s32);
 void Combat_ApplyHitEffect_0_00132BA0(s32, u8, s8*, s8*, s8*, s8*);
 s32 Enemy_GetPartFlag_0_0013DCC0(void);
@@ -145,7 +137,7 @@ static inline u8 cls(f32 f) {
     return 3;
 }
 
-void Combat_CalcDamage_1_00132DB0(O_Combat_CalcDamage_1_00132DB0 *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
+void Combat_CalcDamage_1_00132DB0(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
     u8 l120 = 0;
     u8 l110 = 0;
     u16 m;
@@ -356,7 +348,7 @@ f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3) {
 }
 
 /* Combat_RollStatusEffects_2_00133FD0 */
-void Combat_RollStatusEffects_2_00133FD0(A *arg0, s8 *arg1, u8 *arg2) {
+void Combat_RollStatusEffects_2_00133FD0(Actor *arg0, s8 *arg1, u8 *arg2) {
     s32 t;
     t = M2C_FIELD(arg1, s32 *, 0x10) - arg2[0x24];
     if (Rand_Range_3_0013D500(0x63) < t) Enemy_AddStatusFlags_1_0013E4F0(arg0, 1);
@@ -366,10 +358,10 @@ void Combat_RollStatusEffects_2_00133FD0(A *arg0, s8 *arg1, u8 *arg2) {
     if (Rand_Range_3_0013D500(0x63) < t) Enemy_AddStatusFlags_1_0013E4F0(arg0, 4);
     t = M2C_FIELD(arg1, s32 *, 0x24) - arg2[0x27];
     if (Rand_Range_3_0013D500(0x63) < t) Enemy_AddStatusFlags_1_0013E4F0(arg0, 8);
-    if (arg2[0x24] < 0x64 && arg0->b2) Enemy_AddStatusFlags_1_0013E4F0(arg0, 1);
-    if (arg2[0x25] < 0x64 && arg0->b3) Enemy_AddStatusFlags_1_0013E4F0(arg0, 2);
-    if (arg2[0x26] < 0x64 && arg0->b4) Enemy_AddStatusFlags_1_0013E4F0(arg0, 4);
-    if (arg2[0x27] < 0x64 && arg0->b5) Enemy_AddStatusFlags_1_0013E4F0(arg0, 8);
+    if (arg2[0x24] < 0x64 && arg0->flags5B7.f.b2) Enemy_AddStatusFlags_1_0013E4F0(arg0, 1);
+    if (arg2[0x25] < 0x64 && arg0->flags5B7.f.b3) Enemy_AddStatusFlags_1_0013E4F0(arg0, 2);
+    if (arg2[0x26] < 0x64 && arg0->flags5B7.f.b4) Enemy_AddStatusFlags_1_0013E4F0(arg0, 4);
+    if (arg2[0x27] < 0x64 && arg0->flags5B7.f.b5) Enemy_AddStatusFlags_1_0013E4F0(arg0, 8);
 }
 
 /* Enemy_TurnTowardTarget_1_00134180_ */
@@ -380,7 +372,7 @@ void Combat_RollStatusEffects_2_00133FD0(A *arg0, s8 *arg1, u8 *arg2) {
 #define INV 0.15915494f
 #define WRAP(x) ((((x) + PI) - TWOPI * (s32)(INV * ((x) + PI))) + (((x) + PI) < 0.0f ? TWOPI : 0.0f) - PI)
 
-s32 Enemy_TurnTowardTarget_1_00134180(O_Enemy_TurnTowardTarget_1_00134180 *o, f32 rate) {
+s32 Enemy_TurnTowardTarget_1_00134180(Actor *o, f32 rate) {
     Vec d;
     Vec a;
     Vec b;
@@ -397,7 +389,7 @@ s32 Enemy_TurnTowardTarget_1_00134180(O_Enemy_TurnTowardTarget_1_00134180 *o, f3
 
     sp = Enemy_GetTurnRateRad_1_0013DE20(o);
     mult = 0.0f;
-    switch (o->x612) {
+    switch (o->x612u) {
     case 0:
         mult = 0.0f;
         break;
@@ -411,7 +403,7 @@ s32 Enemy_TurnTowardTarget_1_00134180(O_Enemy_TurnTowardTarget_1_00134180 *o, f3
         mult = 1.5f;
         break;
     }
-    if (o->x5B5.f.b6 && EnemyScr_Event2020_1_00140EF0(o)) {
+    if (o->flags5B5.f.b6 && EnemyScr_Event2020_1_00140EF0(o)) {
         sceVu0SubVector(&d, &o->x680, Enemy_GetPositionPtr_2_00140460(o));
     } else {
         sceVu0SubVector(&d, &o->x640, Enemy_GetPositionPtr_2_00140460(o));
@@ -789,7 +781,7 @@ void Enemy_ExecMoveCmdInt_1_00135240(s8 *a0, s32 a1) {
         Enemy_CopyRotation_2_00140440(a0, a0 + 0x630);
         break;
     case 3: {
-        V v;
+        Vec v;
         s8 *p = Player_GetPosition_1_00145730();
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr_2_00140460(a0));
         *(s32 *)&v.y = 0;
@@ -797,7 +789,7 @@ void Enemy_ExecMoveCmdInt_1_00135240(s8 *a0, s32 a1) {
         break;
     }
     case 4: {
-        V v;
+        Vec v;
         sceVu0SubVector(&v, Enemy_GetPositionPtr_2_00140460(a0), Player_GetPosition_1_00145730());
         *(s32 *)&v.y = 0;
         *(f32 *)(a0 + 0x634) = Vec_YawAngle_2_0013FC10(&v);

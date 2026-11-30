@@ -2,16 +2,20 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
+/* a view of UiElem, not merged */
 typedef struct { s32 idx; u8 pad[0x3C]; } Elem;
 typedef struct { u32 n; Elem *e; } List;
 typedef struct { u8 pad[0x34]; List *list; } Ctx;
 typedef struct { u8 p:4; u8 v:1; } BF4;
 typedef struct { s32 type; u8 pad[0x10]; BF4 x14; } Arg;
 typedef union { s32 w; u8 b[4]; } Col_GameOver_Reset_0_0019E8A0;
+/* a view of UiColor, not merged */
 typedef union {
     u32 w;
     struct { u8 r, g, b, a; } c;
 } Col_GameOverProc_DrawText_0_0019EA60;
+/* a view of SpriteRect, not merged */
 typedef struct {
     u64 a, b;
     f32 x, y;
@@ -31,11 +35,11 @@ void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c);
 Ctx* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(Elem *, s32, void (*)(), s32);
-void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, Col_GameOverProc_DrawText_0_0019EA60 *, S *, s32);
+void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
+void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, UiColor *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(f32, const char *, f32, f32, u32, u32);
 char* Msg_GetText_2_00195B10(s32);
-void Color_Pulse_1_00187960(f32, Col_GameOverProc_DrawText_0_0019EA60 *);
+void Color_Pulse_1_00187960(f32, UiColor *);
 
 /* GameOver_Reset_0_0019E8A0 */
 

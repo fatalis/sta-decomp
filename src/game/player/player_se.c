@@ -2,16 +2,13 @@
 #include "m2c.h"
 #include "game/player.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 pad[0x9C]; s16 id; u8 pad2[0xA]; u8 b0:1; u8 b1:1; } O;
 extern s32 gGameMainSbss_00201E94;
-extern s8 *gPlayerSeSbss_002022F0;
-extern s32 gPlayerSeSbss_002022F4;
-extern s32 gPlayerSeSbss_002022F8;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B5DC0[0x4];
 f32 D_004B5DB0[0x4];
 extern s32 gPlayerSbss_002022BC;
-extern u16 gMapCommandBss_00317238[];
 void Player_PlayHurtSe_0_001CA2B0(void);
 s32 Player_PlayStepSe_1_001CA2D0(u32 arg0);
 s32 Player_PlayMoveSe_1_001CA4A0(u32 arg0, s32 arg1);
@@ -28,7 +25,6 @@ void ItemObj_GetScale_0_001ADBA0(s8 *, f32 *);
 void Mtx_Compose_2_00173FD0(f32 *, f32 *, f32 *, f32 *);
 M2C_UNK ItemObj_Free_1_001AF4A0(void *);
 s8* ItemObj_SpawnAt_0_001AE620(s32, s32, s32);
-void sceVu0CopyVector(void *, void *);
 void ItemObj_GetMatrix_0_001ADC60(s8 *, s8 *);
 void Inventory_ChangeCount_1_001CBED0(s32, s32, s32, s32);
 void Inventory_Give_0_001CBCD0(s16);

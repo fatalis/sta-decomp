@@ -1,9 +1,9 @@
 #include "game/vu0.h"
+#include "sdk/libvu0.h"
 
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { u128 q[4]; } Res;
 typedef struct { u8 pad[0x6E]; u16 n; u8 pad70[0x168]; u8 f1D8; } Obj;
-void sceVu0CopyVector(Vec *, Vec *);
 s32 MapColl_CapsuleCast_1_001B2800(Obj *, Res *, Ray *, u16, u8, u8);
 extern s32 gMapSbss_00201E80;
 static inline void vdist(Vec *out, Vec *a, Vec *b) {

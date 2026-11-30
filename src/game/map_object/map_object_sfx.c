@@ -1,8 +1,10 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/map_object.h"
+#include "game/map_object_records.h"
 typedef struct { s8 pad[0x1A]; u16 id; s8 pad2[0x10]; } MapSfxEntry;
 typedef struct { void *effect; s32 flags; } MapSfxSlot;
+/* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
     s8 pad4[0x74];
@@ -15,6 +17,7 @@ typedef struct {
     u8 flags;
 } MapSfxArea;
 typedef struct { s32 a; u8 b0:1; u8 b1:1; } Slot_MapObj_SetSfxFlag_0_001B11F0;
+/* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
     s8 pad4[0x74];
@@ -26,6 +29,7 @@ typedef struct {
     s8 pad194[0x44];
     u8 x1D8;
 } Chr_MapObj_SetSfxFlag_0_001B11F0;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x154]; u8 *p; } Obj_MapObj_GetSfxMatrix_0_001B1050;
 typedef struct { u8 pad[0x1D8]; u8 f; } Inner;
 typedef struct { s8 pad[0xB6]; u8 a, b, c, d; } Sub;
@@ -33,12 +37,12 @@ typedef struct { s32 id; s8 pad[0x154]; Sub *sub; s8 pad2[0x1D8-0x15C]; u8 flags
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[3]; s8 v; s8 pad3[0xE]; } Ent_MapObj_SetNodeFlag_0_001B16E0;
 typedef struct { s32 id; s8 pad[0x68]; u16 n; s8 pad1[0x134-0x6E]; Ent_MapObj_SetNodeFlag_0_001B16E0 *ents; s8 pad2[0x1D8-0x138]; u8 flags; } Obj_MapObj_GetSfxMatrix_0_001B1050_;
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[0x12]; } Ent;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 id; s8 pad[0xA8]; Ent *cur; s8 pad1[0x134 - 0xB0]; Ent *ents; } Obj_MapObj_GetCount_0_001B17E0;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x14]; } E;
 typedef struct { s32 x0; u8 pad4[0xAC]; E *xB0; u8 padB4[0x84]; E *x138; } X;
 extern s32 gMapSbss_00201E80;
-extern Obj_MapObj_GetCount_0_001B17E0 **gPlayerSbss_002022BC;
-void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2);
+extern MapObjArea **gPlayerSbss_002022BC;
 s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
 s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2);
 s32 MapObj_GetCount_0_001B17E0(s32 *out);
@@ -87,23 +91,23 @@ static inline s32 findSfxIndex(MapSfxArea *area, s32 key) {
 
 void MapObj_SetSfxMatrix_0_001B0EB0(s32 id, s32 key, Mtx *matrix) {
     s32 index;
-    MapSfxArea *area;
+    MapObjArea *area;
 
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_SetMatrixOrAim_0_00167740(area->slots[index].effect, matrix);
+        Sfx_SetMatrixOrAim_0_00167740(((MapSfxSlot *)area->x190)[index].effect, matrix);
     }
 }
 
 void MapObj_GetSfxMatrix_0_001B1050(s32 id, s32 key, Mtx *matrix) {
     s32 index;
-    MapSfxArea *area;
+    MapObjArea *area;
 
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_GetMatrix_1_001676E0(area->slots[index].effect, (f32 (*)[4])matrix);
+        Sfx_GetMatrix_1_001676E0(((MapSfxSlot *)area->x190)[index].effect, (f32 (*)[4])matrix);
     }
 }
 
@@ -158,8 +162,8 @@ void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
 /* MapObj_SetCamera_0_001B13B0 */
 #define C (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[2])
 #define D (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[3])
-static inline s32 IS(Obj_MapObj_GetSfxMatrix_0_001B1050 **p) { if (p != NULL) return (((Inner *)*p)->f & 1) != 0; else return 0; }
-static inline s32 IS2(Obj_MapObj_GetSfxMatrix_0_001B1050 **p) { s32 r = 0; if (p != NULL) r = (((Inner *)*p)->f & 1) != 0; return r; }
+static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((Inner *)*p)->f & 1) != 0; else return 0; }
+static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((Inner *)*p)->f & 1) != 0; return r; }
 
 s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
     Obj_MapObj_GetSfxMatrix_0_001B1050 *v0 = NULL;

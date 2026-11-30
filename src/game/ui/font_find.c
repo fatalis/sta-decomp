@@ -1,10 +1,10 @@
 #include "m2c.h"
 #include "game/ui.h"
+#include "game/data.h"
 typedef struct { u16 lo; u16 hi; u16 idx; } R;
 typedef struct { u8 p[0x14]; u16 w; u8 p16[2]; } G;
 typedef struct { u8 p[0x10]; u16 n; u8 p12[2]; R *r; G *g; } H;
 extern H *gFontLoadSbss_002020C8;
-extern f32 gTextRenderSdata_00201CEC;
 static inline f32 u2f(u32 x) { return x; }
 static inline f32 mu(u32 x, f32 k) { f32 f = x; return f * k; }
 

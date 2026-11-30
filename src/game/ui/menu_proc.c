@@ -2,10 +2,11 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
+#include "game/ui_types.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 typedef struct { u32 n; s32 *list; } Lst;
 typedef struct { f32 v[9]; } M;
-typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
-typedef struct { f32 m[4]; f32 x; f32 y; } S;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C; } P;
 extern s32 gMenuProcBss_004A0F90[];
 extern void (*D_004A0F9C[])(s8 *);
@@ -18,12 +19,9 @@ void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3);
 void Ui_DrawList_1_001829B0(s32 *, s32, void (*)(), s32 *);
 s8* MenuLayout_Get_1_00189050(s32);
 s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, Col *, S *, u32);
-void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, Col);
-void sprintf(s8 *, const s8 *, ...);
+void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, UiColor *, SpriteRect *, u32);
+void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, UiColor);
 s8* Msg_GetText_2_00195B10(s32);
-s32 strlen(s8 *);
-void memcpy(s8 *, s8 *, s32);
 
 /* MenuProc_Set_1_0018B150 */
 /* MenuProc_Set_1_0018B150 */
@@ -97,23 +95,23 @@ void MenuProc_Run_1_0018B320(M *m)
 }
 
 /* MenuProc_DrawConfirm_0_0018B380 */
-S D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline void cat(s8 *d, s8 *s) { s32 n = strlen(s); memcpy(d + strlen(d), s, n + 1); }
 
 void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
     s8 buf[0x400];
-    S t;
-    Col col;
+    SpriteRect t;
+    UiColor col;
     s8 *s;
 
-    col.w = 0x80808080;
-    col.c.a = col.c.a * a3->x1C / 127;
+    col.x0 = 0x80808080;
+    col.x3 = col.x3 * a3->x1C / 127;
     if (a2 < 500) {
         t = D_001F29F0;
-        t.x = *(f32 *)(a0 + 0x30);
-        t.y = *(f32 *)(a0 + 0x34);
-        col = *(Col *)(a0 + 0x2C);
-        col.c.a = col.c.a * a3->x1C / 127;
+        t.x10 = *(f32 *)(a0 + 0x30);
+        t.x14 = *(f32 *)(a0 + 0x34);
+        col = *(UiColor *)(a0 + 0x2C);
+        col.x3 = col.x3 * a3->x1C / 127;
         Ui_DrawSprite_2_00181680(*(s32 *)(a0 + 0x28), a0, a0 + 0x10, &col, &t, a2);
         return;
     }

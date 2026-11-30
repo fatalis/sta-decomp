@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "game/ee.h"
-s32 sceMcInit(void);
+#include "sdk/libmc.h"
 
 s32 Mc_Init_3_001D6F80(void)
 {

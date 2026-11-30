@@ -4,6 +4,8 @@
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ee.h"
+#include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
 typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
 typedef struct { u64 pmode; u64 smode2; u64 dispfb; u64 display; u64 bgcolor; } DispEnv;
 typedef struct { u64 r[16]; } DrawEnv1;
@@ -16,25 +18,16 @@ typedef struct {
     u64 testb; u64 testbaddr;
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
-extern s32 *gEndingPlaySbss_00202150;
-extern s32 *gEndingPlaySbss_0020214C;
-extern s32 gEndingPlaySbss_00202148;
-extern s32 gEndingPlaySbss_00202144;
 void Ending_PlayMovie_2_00194EE0(void *arg0);
 void Ending_OpenLoadMenu_0_00194F60(void *arg0);
 void Ending_StaffRoll_2_00194FC0(void);
-s32 sceGsSyncV(s32);
-void sceGsResetGraph(s32, s32, s32, s32);
 void Arc_LoadFile_2_00159DD0(s32, s8 *, void *, s32 *);
 s32 Credits_InitText_0_001E3AF8(s32);
 s32* Pool_Alloc_3_001288C0(s8 *, s32);
 void Credits_Load_1_001E3B48(s32, s32);
 void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
-void FlushCache(s32);
 s32 Strm_PlayFile_2_00130590(const s8 *, s32, s32);
 void sceGsSwapDBuff(DBuff *, s32);
-void sceGsSyncPath(s32, s32);
-s32 Credits_Step_0_001E3CA0(void);
 void Strm_SetFadeStep_1_001304B0(s32);
 void sceGsSetHalfOffset(DrawEnv1 *, s32, s32, s16);
 void Pool_Free_2_00128580(s8 *, s32 *);

@@ -2,6 +2,9 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/gfx.h"
+#include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/math.h"
 typedef union { u64 d[2]; u128 q; } T_TexAnim_InitTables_0_001746A0;
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C;
@@ -67,7 +70,6 @@ typedef struct { u8 pad[8]; Sub_TexAnim_DrawAll_0_00175BB0 s; u8 pad2[0x310 - 8 
 typedef struct { int id; char pad[0x30C]; } Item;
 typedef struct { int a, b; Item item[4]; } Mgr;
 extern s32 gModelDrawSbss_00201F48;
-extern s32 gTextureAnimSbss_00201FEC;
 extern s32 gModelEmitSbss_00202008;
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042D8C0[][2];
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042DDC0[][2];
@@ -80,13 +82,10 @@ void TexAnim_Build_0_001754C0(Obj *arg0, s32 arg1);
 s32 TexAnim_GetFrame_0_00175850(s32 id);
 void TexAnim_Release_0_001758B0(s32 arg0, s32 arg1);
 void TexAnim_Register_0_001759D0(s32 id, u32 n, void *src, s32 key);
-void* memset(void*, s32, s32);
 void GsPkt_SetReg_3_001543E0(s32, u64);
 void Draw_Sprite_1_00155BD0(Buf *);
-f32 sinf(f32);
 Tex* Tex_Find_1_00177AF0(u64, s32);
 void Tex_Release_1_00177570(void *);
-void memcpy(u8 *, void *, u32);
 
 /* TexAnim_InitTables_0_001746A0 */
 #define SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix) \

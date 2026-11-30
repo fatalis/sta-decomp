@@ -1,13 +1,13 @@
 #include "game/map_object_records.h"
 
-void Mdl_SetBoneRotation_0_001710D0(MapObjModel *, s16, f32, f32, f32);
-f32 Mdl_GetMotionLength_0_00173F70(MapObjMotionData *, u16);
+void Mdl_SetBoneRotation_0_001710D0(MdlInst *, s16, f32, f32, f32);
+f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
     MapObjState *state;
-    MapObjModel *model;
-    MapObjMotionData **motion;
-    MapObjModel **modelHandle;
+    MdlInst *model;
+    MdlRes **motion;
+    MdlInst **modelHandle;
     u16 animationIndex;
     u16 nodeIndex;
     MapObjNode *nodes;
@@ -36,7 +36,7 @@ void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *area, u32 index, s32 anim, s32 f
         animationIndex = nodeIndex;
     }
     model = *modelHandle;
-    motion = model->motion;
+    motion = model->res;
     animation = &area->animations[animationIndex];
     if (motion == NULL || *motion == NULL) {
         return;
@@ -67,14 +67,14 @@ void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *area, u32 index, s32 anim, s32 f
     }
     if (!(flags & 1)) {
         model->frame = frame;
-        model->previousFrame = frame;
+        model->prevFrame = frame;
         model->x20 = model->frame;
     } else {
         model->frame = length - frame;
         if (model->frame < 0.0f) {
             model->frame = 0.0f;
         }
-        model->previousFrame = model->frame;
+        model->prevFrame = model->frame;
         model->x20 = model->frame;
     }
 }

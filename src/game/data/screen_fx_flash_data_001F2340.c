@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/script.h"
+#include "game/data.h"
 
 /* data_001F2340: the game's data at 0x001F2340..., one object per label. */
 /* used by: door, input_init, input_update, map_collision, map_command,
@@ -7,8 +9,6 @@
 
 extern u8 gDoorSbss_00202030[];
 extern u8 gMenuBss_00317230[];
-extern u8 gMdlCreateInstanceBss_00486900[];
-extern u8 gMdlCreateInstanceBss_00486940[];
 void MapCmd_AddItem_0_0017CE70(void);
 void MapCmd_CopyVar_0_0017D1C0(void);
 void MapCmd_FadeLight_0_0017C6F0(void);
@@ -23,7 +23,6 @@ void MapCmd_GetEquip_0_0017D130(void);
 void MapCmd_GetFlagWord_0_0017A890(void);
 void MapCmd_GetGlobal_0_0017D930(void);
 void MapCmd_GetGlow_0_0017AF20(void);
-void MapCmd_GetItemName_0_0017ECD0(void);
 void MapCmd_GetLight_0_0017ABD0(void);
 void MapCmd_GetNodePos_0_0017DA60(void);
 void MapCmd_GetObjectAnim_0_0017DEC0(void);

@@ -1,14 +1,14 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/gfx.h"
-typedef union { u128 q; u32 w[4]; } Q;
+#include "common.h"
 void ScreenFx_DrawSprite_0_001323C0(s8 *, u16, u16, s8 *);
 u128 *GsPkt_Alloc_3_00154A80(s32);
 extern s8 D_33C0[];
 
 void ScreenFx_DrawModelOverlay_0_00132A70(s8 *arg0) {
-    Q a;
-    Q b;
+    Qword a;
+    Qword b;
     s8 *e = *(s8 **)(arg0 + 0xC);
     s32 off;
     u128 *p;

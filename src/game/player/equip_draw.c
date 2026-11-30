@@ -6,21 +6,20 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "sdk/string.h"
 typedef union { s32 w; Flags8 f; } FW;
 typedef struct { u16 v[8]; } H;
 typedef struct { u8 pad[8]; u8 x8; } O;
-typedef union { u128 q[2]; u32 w[8]; } Q2;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[3]; u8 xC; u8 xD; u8 xE; } S;
 typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; } P;
 typedef struct { u8 pad[0xA]; u16 xA; u8 padC[0x14]; u16 x20; u8 pad22[0x6E]; } E_Equip_BuildList_0_0019A1D0;
-typedef struct { u8 pad[0x2C]; u16 a[8]; u8 pad2[0x4A-0x3C]; u16 b[6]; } E_Equip_CalcStatBars_0_0019A370;
 typedef struct { s16 v[10]; } Ids;
 typedef struct { u8 b[4]; } Col;
 typedef struct { u8 pad[0x14]; f32 x14; } A;
 typedef struct { u8 pad[8]; f32 x8; } B;
 extern s32 *gEquipDrawSdata_00201D4C;
-extern Q2 gEquipDrawData_001F3040;
+extern Qword2 gEquipDrawData_001F3040;
 extern u8 gEquipDrawBss_00496B60[];
 extern f32 gEquipDrawSdata_00201D5C;
 extern FW gEquipDrawBss_004A28D0[];
@@ -51,7 +50,7 @@ void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawRingB_0_00184960(s8 *, f32);
 s16 Equip_GetSlotItem_1_001CCD90(s32);
 void Menu_DrawItemFrame_0_001DF470(f32, s32);
-void UiAnim_SetColor_0_0017F890(s32, Q2 *, Arg *);
+void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_LoadItemImage_3_00183DC0(s32 *);
 void Ui_LoadItemImageSmall_3_001833E0(s32, s32);
@@ -62,7 +61,6 @@ void Ui_SetOffset_0_001803D0(s32, s32);
 s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
 u8* Inventory_GetEntry_1_001CC3F0(s16);
 void *Item_GetTable_1_001AFC90(void);
-void memset(void *, s32, s32);
 s32 ItemSort_GetCount_0_00195BE0(s32);
 void Equip_Assign_1_001CCF50(Ids *, s32, s16);
 u8* Inventory_GetSlot_1_001A97D0(s16);
@@ -165,7 +163,7 @@ void Equip_DrawStatus_0_00199260(O *o, f32 f) {
 
 /* Equip_Open_0_001997A0 */
 static inline void setup_Equip_Open_0_001997A0(void) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     q = gEquipDrawData_001F3040;
     a.fn = DbItem_Find_1_0019D510;
@@ -230,7 +228,7 @@ void Equip_Open_0_001997A0(s32 *arg0) {
 
 /* Equip_Update_0_00199AD0 */
 static inline void setup_Equip_Update_0_00199AD0(void) {
-    Q2 q;
+    Qword2 q;
     Arg a;
     q = gEquipDrawData_001F3040;
     a.fn = DbItem_Find_1_0019D510;
@@ -248,7 +246,7 @@ static inline void setup_Equip_Update_0_00199AD0(void) {
 static inline void toggle(S *a0, s32 v) {
     UiAnim_SetVisible_1_0017F7C0(gEquipDrawSdata_00201D48, v, 1);
     if (gEquipDrawBss_004A28D0[0].f.f.b3) {
-        Q2 q;
+        Qword2 q;
         Arg a;
         q = gEquipDrawData_001F3040;
         a.fn = DbItem_Find_1_0019D510;
@@ -504,4 +502,4 @@ void EquipProc_Pos_0_0019A6A0(s32 i, A *a, B *b) {
 
 /* .data */
 u8 gEquipDrawData_001F3000[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Q2 gEquipDrawData_001F3040 = { .w = { 0, 5, 0, (u32)gEquipDrawData_001F3000, 7, 0xc0400000, 0, 0 } };
+Qword2 gEquipDrawData_001F3040 = { .w = { 0, 5, 0, (u32)gEquipDrawData_001F3000, 7, 0xc0400000, 0, 0 } };

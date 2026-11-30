@@ -1,5 +1,5 @@
 #include "common.h"
-extern u16 gMapCommandBss_00317238[];
+#include "game/player.h"
 
 s32 Pad_AnyButtonPressed_1_00180F10(void) {
     Input_Poll_2_0015FC10();

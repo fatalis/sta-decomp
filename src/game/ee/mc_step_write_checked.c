@@ -1,15 +1,11 @@
 #include "game/ee.h"
 #include "../../sce/libmc/libmc.h"
+#include "game/data.h"
+#include "sdk/string.h"
 
 extern sceMcTblGetDir gMcDirBuf_004B68C0[];
-extern u32 gMcStepWriteCheckedBss_004B6380[];
-extern u32 gMcStepWriteCheckedBss_004B6384[];
-extern s32 gMcStepWriteCheckedBss_004B6388[];
 extern s32 gMcStepWriteCheckedBss_004B68D0[];
 
-s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
-void *memcpy(void *, const void *, u32);
-void *memset(void *, s32, u32);
 
 #define t (&gMcState_004B63B8)
 

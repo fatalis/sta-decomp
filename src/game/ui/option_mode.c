@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game/ui.h"
-extern u8 *gOptionModeSdata_00201E10;
+#include "game/data.h"
+#include "sdk/string.h"
 u8 Option_GetMoveEffect_2_001A9440(void);
 u8 Option_GetSeVolume_1_001A9480(void);
 void Option_Load_1_001A94B0(s32 arg0);
-void memcpy(s32, s32, s32);
 
 /* Option_GetSoundMode_0_001A9430 */
 u8 Option_GetSoundMode_0_001A9430(void) {
@@ -57,7 +57,7 @@ u8 Option_GetByte2_0_001A94A0(void) {
 
 void Option_Load_1_001A94B0(s32 arg0) {
     if (arg0 != 0) {
-        memcpy((*(s32 *)&gOptionModeSdata_00201E10), arg0, 0x10);
+        memcpy((void *)((*(s32 *)&gOptionModeSdata_00201E10)), (void *)arg0, 0x10);
     }
 }
 
@@ -66,5 +66,5 @@ void Option_Load_1_001A94B0(s32 arg0) {
 void Option_Store_1_001A94E0(void *p)
 {
     if (p)
-        memcpy((s32)p, (*(s32 *)&gOptionModeSdata_00201E10), 0x10);
+        memcpy((void *)((s32)p), (void *)((*(s32 *)&gOptionModeSdata_00201E10)), 0x10);
 }

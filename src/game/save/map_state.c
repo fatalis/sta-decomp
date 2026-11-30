@@ -2,6 +2,7 @@
 #include "common.h"
 #include "game/save.h"
 #include "game/data.h"
+#include "sdk/libvu0.h"
 typedef AreaRec Grp;
 typedef InvSlot Slot;
 typedef struct { u8 pad0[0xA]; u16 type; u8 padC[0x14]; u16 x20; u8 pad22[0x1A]; u8 x3C; u8 pad3D[2]; u8 x3F; u8 pad40[0x50]; } Item;
@@ -38,9 +39,7 @@ extern u8 *gMapStateSdata_00201DC8;
 typedef union { S_MapState_GetKillCount_0_001A9FF0 *a; Rec_MapState_GetKillCount_0_001A9FF0 *b; } U_gSaveByteSdata_00201DC4;
 extern U_gSaveByteSdata_00201DC4 gSaveByteSdata_00201DC4;
 E* Inventory_GetSlot_1_001A97D0(s16 i);
-void MapState_OffsetObjects_0_001A9810(s32 k);
 s16 MapState_GetObjectPos_0_001A9900(s32 id, s32 k, Vec *a, Vec *b);
-void MapState_SetObjectPos_0_001A9A20(s32 id, s32 k, s16 h, Vec *a, Vec *b);
 s32 Save_TestItemBit_1_001A9B40(s16 i);
 void Save_SetItemBit_1_001A9B90(s16 i);
 u32 MapState_GetField_0_001A9D50(s32 id, u16 k);
@@ -53,7 +52,6 @@ u8 Inventory_GetSlotCount_0_001AA6D0(s16 i);
 Item* Item_GetTable_1_001AFC90(void);
 s32 Inventory_GetFlag_0_001CC060(s16);
 s32 ItemType_IsWeapon_0_001D1D50(u16);
-void sceVu0CopyVector(void *, void *);
 
 /* Inventory_AddItem_1_001A95A0 */
 /* Inventory_AddItem_1_001A95A0 */

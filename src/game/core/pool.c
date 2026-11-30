@@ -1,6 +1,8 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/core.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct Node_Pool_Compact_2_00128210 {
     s32 dst;
     s32 src;
@@ -87,10 +89,7 @@ s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n);
 s32 Pool_GetBlockUsable_1_00128830(void *arg0);
 Blk_Pool_Alloc_3_001288C0* Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, s32 sz);
 void Pool_Init_2_00128A60(S *a0, E *a1, E *a2, u32 a3);
-void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(s32, s32, u32);
-void memcpy(s32, s32, u32);
-void memset(s32, s32, s32);
 
 /* Pool_Compact_2_00128210 */
 s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p) {
@@ -124,7 +123,7 @@ s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p) {
                     FlushCache(0);
                     Dma_SprCopy_1_001789E0(n->src, n->dst, n->size >> 4);
                 } else {
-                    memcpy(src, dst, size);
+                    memcpy((void *)src, (void *)dst, size);
                 }
                 n->dst = n->src;
             }
@@ -226,7 +225,7 @@ s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n) {
         FlushCache(0);
         Dma_SprCopy_1_001789E0(c->a, b->a, (s32)sz / 16);
     } else {
-        memcpy(c->a, b->a, sz);
+        memcpy((void *)c->a, (void *)b->a, sz);
     }
     t = b->a; b->a = c->a; c->a = t;
     t = b->b; b->b = c->b; c->b = t;
@@ -311,7 +310,7 @@ Blk_Pool_Alloc_3_001288C0 *Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, 
         Dma_SprInit_1_00178D20();
         Dma_SprClear_1_00178C00(b->addr, sz);
     } else {
-        memset(b->addr, 0, sz);
+        memset((void *)b->addr, 0, sz);
     }
     b->cur = b->addr;
     b->size = sz;

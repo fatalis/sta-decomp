@@ -1,9 +1,13 @@
 #include "common.h"
 #include "game/ui.h"
 typedef Bits8 B8;
+/* a view of MapObjEntry, not merged */
 typedef struct { u8 pad[0xC]; s16 xC, xE, x10; u8 pad12[6]; u16 x18; u8 pad1A[0xE]; s16 x28; u8 pad2A[6]; } A;
+/* a view of MapObjState, not merged */
 typedef struct { u8 pad[0x40]; s32 x40; u8 pad44[0xF]; B8 x53; u8 pad54[0x2C]; } B;
+/* a view of MapObjNode, not merged */
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x3A]; } C;
+/* a view of MapObjArea, not merged */
 typedef struct { s32 x0; u8 pad4[0x6A]; u16 x6E; u8 pad70[0xC8]; A *x138; u8 pad13C[0x34]; C *x170; u8 pad174[0xC]; B *x180; } O;
 typedef struct { u8 pad[0x8C]; O **x8C; u8 pad90[0x19]; B8 xA9; u8 padAA[2]; s16 xAC; } R;
 extern O **gMapSbss_00201E80[2];

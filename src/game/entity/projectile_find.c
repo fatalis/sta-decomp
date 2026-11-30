@@ -1,15 +1,6 @@
 #include "m2c.h"
-typedef struct { u8 pad0[0xA]; u16 w; u16 pad; u16 h; } Dim;
-typedef struct {
-    u16 f0;
-    u8 pad2[0x7A];
-    s32 n;
-    u8 pad80[0x430];
-    Dim *dim;
-    u8 *ent[1];
-    u8 pad4B8[0x64];
-    u8 *tbl;
-} Obj;
+#include "actor.h"
+#include "sdk/libvu0.h"
 typedef struct { u8 pad0[0x2D]; u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1; u8 b4 : 1; u8 b5 : 1; u8 b6 : 1; u8 b7 : 1; } E;
 typedef struct { u8 pad[0xC]; f32 d; u8 pad2[0x20]; s32 flag; u8 pad3[0xC]; } Hit;
 void Seg_Init_1_001502A0(void *, s32, s32);
@@ -18,9 +9,8 @@ void Enemy_CopyPosition_2_00140470(void *, void *);
 s32 Coll_CylinderVsSegment_0_0014EC00(void *, void *, f32, f32);
 s32 Actor_IsFlag1Clear_1_0013BA70(s32, void *, u8 *, u8 *);
 void Seg_ClosestPoints_3_00151B20(void *, void *, u8 *);
-void sceVu0CopyVector(void *, void *);
 static inline f32 u2f(u32 x) { return x; }
-s32 Proj_FindTarget_0_00146C70(s32 a0, s32 a1, Obj *a2, s32 *a3, f32 *t0) {
+s32 Proj_FindTarget_0_00146C70(s32 a0, s32 a1, Actor *a2, s32 *a3, f32 *t0) {
     s32 bi, i;
     u8 *rec;
     u8 *e;
@@ -34,16 +24,16 @@ s32 Proj_FindTarget_0_00146C70(s32 a0, s32 a1, Obj *a2, s32 *a3, f32 *t0) {
     bi = -1;
     if (Enemy_IsBusy_0_0013EE40(a2) != 0) return 0;
     Enemy_CopyPosition_2_00140470(a2, buf1);
-    if (Coll_CylinderVsSegment_0_0014EC00(buf0, buf1, u2f(a2->dim->w), u2f(a2->dim->h)) == 0) {
+    if (Coll_CylinderVsSegment_0_0014EC00(buf0, buf1, u2f(a2->def->radius), u2f(a2->def->height)) == 0) {
         *a3 = 0;
         return 0;
     }
-    for (i = 0; i < a2->n; i++) {
-        rec = a2->tbl + i * 0x170;
+    for (i = 0; i < a2->partCount; i++) {
+        rec = a2->x51C + i * 0x170;
         e = ((u8 **)a2)[i + 0x4B4 / 4];
         if (((E *)e)->b5) {
-            if (a2->f0 != 0 && (e[0x2C] & 7) == 1) continue;
-            if ((e[0x2C] & 7) == 2 && a2->f0 != 0) continue;
+            if (a2->id != 0 && (e[0x2C] & 7) == 1) continue;
+            if ((e[0x2C] & 7) == 2 && a2->id != 0) continue;
             if (Actor_IsFlag1Clear_1_0013BA70(0, a2, rec, e) != 0) {
                 Seg_ClosestPoints_3_00151B20(&cur, buf0, rec);
                 if (cur.flag != 0 && cur.d < d) {

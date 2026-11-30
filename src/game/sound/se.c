@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { s32 x0; s32 x4; s32 x8; u16 xC; u16 xE; } B_Se_SendVoiceParams_0_001DA1D0;
 typedef struct { s8 x0; s8 x1; s8 x2; s8 x3; } C_Se_SendVoiceParams_0_001DA1D0;
 typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } R;
@@ -42,8 +44,6 @@ extern u32 gSeBss_004BA2E8[];
 extern s32 gSeBss_004BA2EC[];
 extern u32 gSeBss_004BA2F4[];
 extern s32 gSeBss_004BA2F0[];
-extern s32 gSeSbss_00202320;
-extern s32 gSeSbss_00202324;
 typedef struct { char pad[0x200]; B_Se_SendVoiceParams_0_001DA1D0 b[8]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_SendVoiceParams_0_001DA1D0;
 extern u8 D_004BA500[];
 typedef struct { char pad[0x280]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_StopVoice_0_001DA530;
@@ -53,22 +53,15 @@ typedef struct { A a[16]; B_Se_BindBank_0_001DA9A0 b[8]; } View_Se_BindBank_0_00
 typedef struct { char pad[0x200]; E_Se_UploadBank_1_001DAA90 e[8]; } View_Se_UploadBank_1_001DAA90;
 void Se_SendVoiceParams_0_001DA1D0(s32 n0, R *r0);
 void Se_CalcVoiceParam_0_001DA340(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
-s32 Se_StopVoice_0_001DA530(s32 i);
 s32 Se_SetVoiceParams_0_001DA620(s32 i, s32 j, u8 x, u8 y, u8 z);
-s32 Se_RegisterBank_0_001DA7D0(s32 i);
-s32 Se_RegisterSfx_0_001DA840(s32 a0, s16 a1, s16 a2, s16 a3, s16 t0, s32 t1);
 s32 Se_FreeBank_1_001DA920(s32 i);
 s32 Se_BindBank_0_001DA9A0(s32 j, s32 i);
 s32 Se_UploadBank_1_001DAA90(s32 i, s32 b, u32 sz);
 s32 Se_FindFreeBank_0_001DAC30(void);
-s32 Se_SetBankSlot_0_001DAC70(s32 i, s32 v);
 s32 Se_UnloadBank_0_001DACB0(s32 arg0);
 s32 Se_SetChannel_0_001DAEF0(s32 v, s32 i, s32 c);
 s32 Se_TransferBank_0_001DB020(s32 arg0, s32 arg1, s32 arg2);
-void memset(void *, s32, s32);
 s32 SndDrv_CallWithData_1_001D8350(s32, s32, s32, s32, s32, void *);
-void Se_QueueCommand_1_001DBDB0(u8, s32, ...);
-void FlushCache(s32 mode);
 s32 sceSifFreeSysMemory(s32);
 s32 sceSifAllocIopHeap(u32);
 s32 sceSifDmaStat(u32 id);

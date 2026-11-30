@@ -1,5 +1,7 @@
 #include "m2c.h"
 #include "game/data.h"
+#include "sdk/string.h"
+#include "sdk/eekernel.h"
 typedef struct { s32 a; s32 b; } H_SndBank_LoadStep_1_0012ED60;
 typedef struct { s32 st; s32 pad[3]; } S;
 typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[]; } H_SndBank_IopTransferA_0_0012EF40;
@@ -12,8 +14,6 @@ s32 SndBank_IopTransferC_0_0012F3A0(H_SndBank_LoadStep_1_0012ED60 *, u32);
 s32 SndBank_IopTransferB_0_0012F0F0(H_SndBank_LoadStep_1_0012ED60 *, u32);
 s32 Se_SetChannel_0_001DAEF0(u32, s8, s32);
 s32 Se_BindBank_0_001DA9A0(s8, s8);
-void FlushCache(s32);
-void memcpy(u8 *, s8 *, u32);
 s32 Se_UploadBank_1_001DAA90(s8, u8 *, u32);
 s8 Se_FindFreeBank_0_001DAC30(void);
 

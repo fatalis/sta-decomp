@@ -2,9 +2,7 @@
 #include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_ScreenFx_DrawBlurPasses_0_00131970;
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q_ScreenFx_DrawCopy_0_00132190;
-typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q_ScreenFx_DrawSprite_0_001323C0;
+#include "sdk/string.h"
 typedef struct { s32 x0; s32 x4; } A0;
 typedef struct { f32 x[4]; f32 f10; f32 f14; f32 f18; f32 f1C; } A3;
 extern u32 gScreenFxDrawSbss_00201F00;
@@ -14,24 +12,21 @@ extern u8 gScreenFxBeginSbss_00201F0C;
 void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c);
 void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h);
 void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3);
-void ScreenFx_DrawLetterbox_0_001325F0(void);
-void ScreenFx_DrawRestore_0_001327B0(void);
 void ScreenFx_Draw_0_00132930(s32 arg0);
 void GsPkt_SetReg_3_001543E0(s32, u64);
-Q_ScreenFx_DrawBlurPasses_0_00131970* GsPkt_Alloc_3_00154A80(s32);
+Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
-void memset(s32, s32, s32);
 
 /* ScreenFx_DrawBlurPasses_0_00131970 */
 static inline s32 wd_ScreenFx_DrawBlurPasses_0_00131970(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
-    Q_ScreenFx_DrawBlurPasses_0_00131970 q1;
-    Q_ScreenFx_DrawBlurPasses_0_00131970 q2;
-    Q_ScreenFx_DrawBlurPasses_0_00131970 q3;
-    Q_ScreenFx_DrawBlurPasses_0_00131970 q4;
-    Q_ScreenFx_DrawBlurPasses_0_00131970 q5;
-    Q_ScreenFx_DrawBlurPasses_0_00131970 *p;
+    Qword q1;
+    Qword q2;
+    Qword q3;
+    Qword q4;
+    Qword q5;
+    Qword *p;
     f32 f;
     GsPkt_BeginAD_3_001545D0();
     GsPkt_SetReg_3_001543E0(0x4C, (u64)gScreenFxDrawSbss_00201EF4 | ((s64)(s32)((u32)(u16)w >> 6) << 16) | 0xA000000);
@@ -205,8 +200,8 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
 /* ScreenFx_DrawCopy_0_00132190 */
 
 void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
-    Q_ScreenFx_DrawCopy_0_00132190 q;
-    Q_ScreenFx_DrawCopy_0_00132190 *p;
+    Qword q;
+    Qword *p;
     GsPkt_BeginAD_3_001545D0();
     GsPkt_SetReg_3_001543E0(0x4C, (u64)gScreenFxDrawSbss_00201F00 | ((s64)(s32)((u32)(u16)w >> 6) << 16) | 0x3A000000);
     GsPkt_SetReg_3_001543E0(0x4E, (u64)gScreenFxDrawSbss_00201EF4 | 0x3A000000);
@@ -261,12 +256,12 @@ void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
 /* ScreenFx_DrawSprite_0_001323C0 */
 
 void ScreenFx_DrawSprite_0_001323C0(A0 *a0, u32 a1, u32 a2, A3 *a3) {
-    Q_ScreenFx_DrawSprite_0_001323C0 *p;
-    Q_ScreenFx_DrawSprite_0_001323C0 q;
+    Qword *p;
+    Qword q;
     f32 f;
 
-    p = (Q_ScreenFx_DrawSprite_0_001323C0 *)GsPkt_Alloc_3_00154A80(0x23);
-    memset((s32)p, 0, 0x230);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(0x23);
+    memset((void *)((s32)p), 0, 0x230);
     q.q = 0;
     q.w[0] = 0x10000022;
     q.w[3] = 0x6C228121;
