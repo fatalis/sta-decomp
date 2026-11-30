@@ -50,15 +50,8 @@ extern s32 D_002022C4;
 extern Mtx gMatrixFromData_001F2170;
 #pragma explicit_zero_data on
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-#ifndef NONMATCHING
 extern s32 gMapAreaLoadSbss_002022B4;
 extern f32 gMapAreaLoadData_001F3850[4];
-#else
-/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
-static s32 gMapAreaLoadSbss_002022B4;
-/* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */
-static f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
-#endif
 extern f32 gPlayerData_001F3860[4];
 extern f32 gPlayerData_001F3870[];
 void Map_OnAreaLoaded_0_001B6800(S *a, s32 a1);
@@ -339,4 +332,8 @@ void Map_SetupAmbient_0_001B7290(void)
 s32 gMapAreaLoadSbss_002022D0;
 /* data group (src/game/data/map_area_load_rodata.c): D_001FDA5C__grp: gMapAreaLoadRodata_001FDA5C@0x0 */
 int D_001FDA5C__grp[0x1] __attribute__((aligned(4))) = { 0 };
+/* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022B4 */
+s32 gMapAreaLoadSbss_002022B4;
+/* data twins (src/game/data/player_data.c): gMapAreaLoadData_001F3850 */
+f32 gMapAreaLoadData_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
 #endif

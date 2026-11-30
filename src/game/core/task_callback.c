@@ -1,3 +1,6 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gTaskCallbackBss_004BAC24 gTaskCallbackBss_004BAC24__as_task_callback
+#define gTaskCallbackBss_004BAC20 gTaskCallbackBss_004BAC20__as_task_callback
 #include "common.h"
 #include "game/core.h"
 #include "game/data.h"
@@ -7,7 +10,7 @@ typedef struct { u16 a:1; u16 b:8; u16 c:1; u16 r:6; } BF;
 typedef struct { u8 a; u8 b; u8 pad2[6]; s32 x8; u16 xC; u8 padE[10]; s32 x18; } Ent;
 typedef s32 (*Fn)(Ent *);
 typedef struct { u8 x0; u8 x1; u8 p2[6]; s32 x8; u8 pC[2]; u16 xE; s32 x10; s32 x14; } T;
-extern L gTaskCallbackBss_004BAC30;
+extern L gTaskCallbackBss_004BAC30__as_task_callback;
 extern s32 gTaskCallbackBss_004BAC40[];
 extern s32 gTaskCallbackBss_004BAC44[];
 extern V4 gTaskCallbackBss_004BAC20[];
@@ -29,30 +32,30 @@ void Task_Dispatch_0_001E0AB0__as_Task_Schedule_1_001E0680(Ent *);
 
 /* Task_Init_1_001E03C0 */
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
-static inline u8 *get_Task_Init_1_001E03C0(u32 i) { L *l = &gTaskCallbackBss_004BAC30; return l->base + l->stride * i; }
+static inline u8 *get_Task_Init_1_001E03C0(u32 i) { L *l = &gTaskCallbackBss_004BAC30__as_task_callback; return l->base + l->stride * i; }
 
 void Task_Init_1_001E03C0(void) {
     u32 i;
     s32 j;
     u32 n;
-    if (!gTaskCallbackBss_004BAC30.f.f.b1) {
-        for (i = 0; i < gTaskCallbackBss_004BAC30.cnt; i++) {
-            gTaskCallbackBss_004BAC30.cur = i;
-            gTaskCallbackBss_004BAC30.fn[i](0);
+    if (!gTaskCallbackBss_004BAC30__as_task_callback.f.f.b1) {
+        for (i = 0; i < gTaskCallbackBss_004BAC30__as_task_callback.cnt; i++) {
+            gTaskCallbackBss_004BAC30__as_task_callback.cur = i;
+            gTaskCallbackBss_004BAC30__as_task_callback.fn[i](0);
         }
-        gTaskCallbackBss_004BAC30.cur = -1;
-    } else if (gTaskCallbackBss_004BAC30.cur != -1) {
-        gTaskCallbackBss_004BAC30.fn[gTaskCallbackBss_004BAC30.cur](0);
+        gTaskCallbackBss_004BAC30__as_task_callback.cur = -1;
+    } else if (gTaskCallbackBss_004BAC30__as_task_callback.cur != -1) {
+        gTaskCallbackBss_004BAC30__as_task_callback.fn[gTaskCallbackBss_004BAC30__as_task_callback.cur](0);
     }
-    gTaskCallbackBss_004BAC30.st = 0; n = gTaskCallbackBss_004BAC30.n;
+    gTaskCallbackBss_004BAC30__as_task_callback.st = 0; n = gTaskCallbackBss_004BAC30__as_task_callback.n;
     for (j = 0; j < n; j++) {
         u8 c = *get_Task_Init_1_001E03C0(j);
-        if (c == 1) { gTaskCallbackBss_004BAC30.st = 1; break; }
-        if (c == 3) gTaskCallbackBss_004BAC30.st = 3;
-        if (c == 6) gTaskCallbackBss_004BAC30.st = 6;
-        if (c == 2 && gTaskCallbackBss_004BAC30.st != 3 && gTaskCallbackBss_004BAC30.st != 6) gTaskCallbackBss_004BAC30.st = 2;
+        if (c == 1) { gTaskCallbackBss_004BAC30__as_task_callback.st = 1; break; }
+        if (c == 3) gTaskCallbackBss_004BAC30__as_task_callback.st = 3;
+        if (c == 6) gTaskCallbackBss_004BAC30__as_task_callback.st = 6;
+        if (c == 2 && gTaskCallbackBss_004BAC30__as_task_callback.st != 3 && gTaskCallbackBss_004BAC30__as_task_callback.st != 6) gTaskCallbackBss_004BAC30__as_task_callback.st = 2;
     }
-    if (!(gTaskCallbackBss_004BAC30.fl & 1)) Task_Schedule_1_001E0680();
+    if (!(gTaskCallbackBss_004BAC30__as_task_callback.fl & 1)) Task_Schedule_1_001E0680();
 }
 
 /* Task_SetCallback_1_001E0560 */
@@ -227,8 +230,24 @@ s32 Task_Dispatch_0_001E0AB0(T *p) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gTaskCallbackSbss_002023A8 */
 s32 gTaskCallbackSbss_002023A8;
-/* data group (src/game/data/save_system_start_bss.c): gTaskCallbackBss_004BAC20__grp: gTaskCallbackBss_004BAC20@0x0, gTaskCallbackBss_004BAC24@0x4, gTaskCallbackBss_004BAC28@0x8, gTaskCallbackBss_004BAC2C@0xc */
-unsigned char gTaskCallbackBss_004BAC20__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/save_system_start_bss.c): gTaskCallbackBss_004BAC30__grp: gTaskCallbackBss_004BAC30@0x0, gTaskCallbackBss_004BAC34@0x4, gTaskCallbackBss_004BAC38@0x8, gTaskCallbackBss_004BAC3C@0xc, gTaskCallbackBss_004BAC40@0x10, gTaskCallbackBss_004BAC44@0x14, gTaskCallbackBss_004BAC48@0x18, gTaskCallbackBss_004BAC4C@0x1c, gGlowFxSlots_004BAC50@0x20, gTaskCallbackBss_004BAC54@0x24, gTaskCallbackBss_004BAC80@0x50, gTaskCallbackBss_004BB010@0x3e0 */
-unsigned char gTaskCallbackBss_004BAC30__grp[0x420] __attribute__((aligned(16)));
 #endif
+
+/* .bss */
+#undef gTaskCallbackBss_004BAC24
+#undef gTaskCallbackBss_004BAC20
+u8 gTaskCallbackBss_004BB010[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTaskCallbackBss_004BAC80[0x390] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gTaskCallbackBss_004BAC54[0x2c] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gGlowFxSlots_004BAC50[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+BF gTaskCallbackBss_004BAC4C[0x4 / sizeof(BF)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gTaskCallbackBss_004BAC48[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gTaskCallbackBss_004BAC44[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gTaskCallbackBss_004BAC40[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+volatile s32 gTaskCallbackBss_004BAC3C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gTaskCallbackBss_004BAC38[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gTaskCallbackBss_004BAC34[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BAC30[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+Fn gTaskCallbackBss_004BAC2C[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+Fn gTaskCallbackBss_004BAC28[0x4 / sizeof(Fn)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BAC24[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gTaskCallbackBss_004BAC20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

@@ -198,10 +198,22 @@ extern u8 D_004A4880[];
 /* data twins (src/game/data/sdata.c): gPlayerData_00201DC0, gSaveParseSdata_00201E00 */
 PlayerData *gPlayerData_00201DC0 = (PlayerData *)D_004A4980;
 Big_Save_ParseOptions_1_001A8B90 *gSaveParseSdata_00201E00 = (Big_Save_ParseOptions_1_001A8B90 *)D_004A4880;
-/* data group (src/game/data/save_parse_rodata.c): gSaveParseRodata_001FD988__grp: gSaveParseRodata_001FD988@0x0, gSaveParseRodata_001FD989@0x1, gSaveParseRodata_001FD98A@0x2, gSaveParseRodata_001FD98B@0x3, gSaveParseRodata_001FD990@0x8, gSaveParseRodata_001FD991@0x9, gSaveParseRodata_001FD992@0xa, gSaveParseRodata_001FD993@0xb, gSaveParseRodata_001FD998@0x10, gSaveParseRodata_001FD999@0x11, gSaveParseRodata_001FD99A@0x12 */
-unsigned char gSaveParseRodata_001FD988__grp[0x13] __attribute__((aligned(8))) = { 0x45, 0x4e, 0x44, 0x5f, 0, 0, 0, 0, 0x4f, 0x50, 0x54, 0x61, 0, 0, 0, 0, 0x53, 0x59, 0x53 };
 /* data group (src/game/data/save_parse_rodata.c): gSaveParseRodata_001FD9A0__grp: gSaveParseRodata_001FD9A0@0x0, gSaveParseRodata_001FD9A1@0x1, gSaveParseRodata_001FD9A2@0x2, gSaveParseRodata_001FD9A3@0x3, gSaveParseRodata_001FD9A8@0x8, gSaveParseRodata_001FD9A9@0x9, gSaveParseRodata_001FD9AA@0xa, gSaveParseRodata_001FD9AB@0xb, gSaveParseRodata_001FD9B0@0x10, gSaveParseRodata_001FD9B1@0x11, gSaveParseRodata_001FD9B2@0x12 */
 unsigned char gSaveParseRodata_001FD9A0__grp[0x13] __attribute__((aligned(16))) = { 0x50, 0x43, 0x53, 0x61, 0, 0, 0, 0, 0x4d, 0x41, 0x50, 0x61, 0, 0, 0, 0, 0x45, 0x4e, 0x45 };
 /* data group (src/game/data/save_parse_rodata.c): gSaveParseRodata_001FD9B8__grp: gSaveParseRodata_001FD9B8@0x0, gSaveParseRodata_001FD9B9@0x1, gSaveParseRodata_001FD9BA@0x2, gSaveParseRodata_001FD9BB@0x3, gSaveParseRodata_001FD9C0@0x8, gSaveParseRodata_001FD9C1@0x9, gSaveParseRodata_001FD9C2@0xa, gSaveParseRodata_001FD9C3@0xb */
 int gSaveParseRodata_001FD9B8__grp[0x6] __attribute__((aligned(8))) = { 0x614d5449, 0, 0x61484353, 0, 0, 0 };
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gSaveParseRodata_001FD988[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0x45 };
+const u8 gSaveParseRodata_001FD989[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x4e };
+const u8 gSaveParseRodata_001FD98A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x44 };
+const u8 gSaveParseRodata_001FD98B[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x5f, 0, 0, 0, 0 };
+s8 gSaveParseRodata_001FD990[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x4f };
+const u8 gSaveParseRodata_001FD991[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x50 };
+const u8 gSaveParseRodata_001FD992[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x54 };
+const u8 gSaveParseRodata_001FD993[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
+s8 gSaveParseRodata_001FD998[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+const u8 gSaveParseRodata_001FD999[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x59 };
+const u8 gSaveParseRodata_001FD99A[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x53 };

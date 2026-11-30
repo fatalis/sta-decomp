@@ -1,3 +1,6 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gCombatRodata_001FABD0 gCombatRodata_001FABD0__as_combat
+#define gCombatRodata_001FABD7 gCombatRodata_001FABD7__as_combat
 #include "game/enemy.h"
 #include "m2c.h"
 typedef struct { u8 pad[0x6B0]; u16 x6B0; u16 x6B2; } O_Combat_CalcDamage_1_00132DB0;
@@ -11,15 +14,8 @@ typedef struct { u8 p:4; u8 v:3; } BF30;
 typedef struct { u8 p:1; u8 v:1; } BF31;
 extern s8 gCombatRodata_001FABD0[4][6][7];
 extern s8 gCombatRodata_001FABD7[4][6][7];
-#ifndef NONMATCHING
 extern u8 gCombatSdata_00201C48;
 extern Ids gCombatSdata_00201C40;
-#else
-/* data twins (src/game/data/sdata.c): gCombatSdata_00201C48 */
-static u8 gCombatSdata_00201C48 = 1;
-/* data twins (src/game/data/sdata.c): gCombatSdata_00201C40 */
-static Ids gCombatSdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
-#endif
 extern s32 gMapSbss_00201E80;
 void Combat_CalcDamage_1_00132DB0(O_Combat_CalcDamage_1_00132DB0 *o, s32 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd);
 f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3);
@@ -158,6 +154,15 @@ Vec* Enemy_GetPositionPtr_2_00140460__as_Combat_CalcDamage_1_00132DB0(s8 *);
 void sceVu0SubVector__as_Combat_CalcDamage_1_00132DB0(Vec *, Vec *, Vec *);
 
 /* Combat_CalcDamage_1_00132DB0 */
+#undef gCombatRodata_001FABD0
+#undef gCombatRodata_001FABD7
+/* .rodata */
+#pragma explicit_zero_data on
+const u8 gCombatRodata_001FABD0[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4 };
+const u8 gCombatRodata_001FABD7[0xa9] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 4, 4, 0xf8, 0xfc, 0xfc, 2, 4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8, 0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
+#define gCombatRodata_001FABD0 gCombatRodata_001FABD0__as_combat
+#define gCombatRodata_001FABD7 gCombatRodata_001FABD7__as_combat
+
 static inline f32 u2f_Combat_CalcDamage_1_00132DB0(u32 x) { return x; }
 static inline u8 cls(f32 f) {
     if (!(f <= -0.3f) && f < 0.3f) return 0;
@@ -1172,6 +1177,8 @@ s32 Combat_ApplyDamage_1_00135E90(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data group (src/game/data/sound_emitter_rodata.c): gCombatRodata_001FABD0__grp: gCombatRodata_001FABD0@0x0, gCombatRodata_001FABD7@0x7 */
-int gCombatRodata_001FABD0__grp[0x2c] __attribute__((aligned(16))) = { -0x1f7f9fe, 0x404f8fe, -0x30307fc, 0x4040402, 0x80404f8, 0x8040404, 0x10606f8, 0x6080404, -0x7fef908, 0x4040802, 0x602fff8, -0x70303f8, -0x3f7f908, 0x1f8fefe, -0x103f7fa, 0x401f8fe, -0x303fdf8, 0x204fef8, 0x8fc06f8, 0x804fcfe, -0x3070304, -0x3f7f9fe, 0x6f8f8fc, -0x10103f8, 0x80601f8, -0x7010104, -0x7fdfbff, -0x1f7f904, -0x3fdf7fc, -0x3010704, -0x303f7fc, 0x602fcf8, -0x70707f8, 0x80806f8, -0x7070708, -0x7fef7fc, 0x4f8f8f8, -0x707fef8, 0x804f8f8, -0x70707ff, 0x10804f8, -0x7070708, 0, 0 };
+/* data twins (src/game/data/sdata.c): gCombatSdata_00201C48 */
+u8 gCombatSdata_00201C48 = 1;
+/* data twins (src/game/data/sdata.c): gCombatSdata_00201C40 */
+Ids gCombatSdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
 #endif

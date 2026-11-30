@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "m2c.h"
 #include "common.h"
 #include "game/data.h"
@@ -135,7 +134,6 @@ extern s32 gUiGaugeBss_0048CF80[];
 extern s32 gUiGaugeBss_0048D000[];
 extern s8 gUiGaugeRodata_001FCA80[];
 extern s8 gUiGaugeRodata_001FCA88[];
-#ifndef NONMATCHING
 extern f32 gUiGaugeSbss_002020A4;
 extern f32 gUiGaugeSbss_002020A0;
 extern u8 gUiGaugeRodata_001FC9C0[];
@@ -168,72 +166,6 @@ extern S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2670 __attribute__((aligned(16
 extern s8 gUiGaugeRodata_001FCB80[];
 extern s8 gUiGaugeRodata_001FCB88[];
 extern s8 gUiGaugeRodata_001FCB90[];
-#else
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020A4 */
-static f32 gUiGaugeSbss_002020A4;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020A0 */
-static f32 gUiGaugeSbss_002020A0;
-/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FC9C0 */
-static u8 gUiGaugeRodata_001FC9C0[0x18] = "item/imgs%04d.tdc\000\000\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FC9D8 */
-static u8 gUiGaugeRodata_001FC9D8[0x18] __attribute__((aligned(8))) = "imgs%04d\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CDC */
-static s32 gUiGaugeSdata_00201CDC = -1;
-/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE0 */
-static s32 gUiGaugeSdata_00201CE0 = -1;
-/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE4 */
-static s32 gUiGaugeSdata_00201CE4 = -1;
-/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE8 */
-static s32 gUiGaugeSdata_00201CE8 = -1;
-/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FCA30 */
-static s8 gUiGaugeRodata_001FCA30[0x18] = "chrimg/cimg%04d.tdc\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FCA48 */
-static s8 gUiGaugeRodata_001FCA48[0x18] __attribute__((aligned(8))) = "cimg%04d\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2700 */
-static S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2700 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202084 */
-static f32 gUiGaugeSbss_00202084;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B0 */
-static f32 gUiGaugeSbss_002020B0;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B4 */
-static f32 gUiGaugeSbss_002020B4;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B8 */
-static f32 gUiGaugeSbss_002020B8;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020BC */
-static f32 gUiGaugeSbss_002020BC;
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F26F0 */
-static V gUiGaugeData_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F26D0 */
-static S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F26D0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020207C */
-static s32 gUiGaugeSbss_0020207C;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202080 */
-static s32 gUiGaugeSbss_00202080;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202088 */
-static f32 gUiGaugeSbss_00202088;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020208C */
-static f32 gUiGaugeSbss_0020208C;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202090 */
-static f32 gUiGaugeSbss_00202090;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202094 */
-static f32 gUiGaugeSbss_00202094;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202098 */
-static f32 gUiGaugeSbss_00202098;
-/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020209C */
-static f32 gUiGaugeSbss_0020209C;
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2630 */
-static S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2630 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2650 */
-static S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2650 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2670 */
-static S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2670 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB80 */
-static s8 gUiGaugeRodata_001FCB80[0x8] __attribute__((aligned(16))) = "%d\000\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB88 */
-static s8 gUiGaugeRodata_001FCB88[0x8] = "+%d\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB90 */
-static s8 gUiGaugeRodata_001FCB90[0x10] = " \000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-#endif
 void Ui_DrawCursorB_0_00183090(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void Ui_DrawElemAt_0_001832D0(s8 *arg0, s32 arg1, s32 arg2);
 void Ui_LoadItemImageSmall_3_001833E0(s32 arg0, s32 arg1);
@@ -625,7 +557,6 @@ void Ui_LoadAreaImage_3_00183970(s32 arg0) {
 
 void Ui_LoadCharImage_3_00183B90(s32 id) {
 
-
     s32 r;
     if (id == -1 || id == 0) {
         if (gUiGaugeSbss_002020AC__as_Ui_LoadCharImage_3_00183B90 && gUiGaugeSbss_002020AC__as_Ui_LoadCharImage_3_00183B90->f8.f.b2 && D_0048D0E4[0]) {
@@ -806,18 +737,9 @@ s32 Text_Render_2_00188010__as_MenuProc_DrawItemStats_0_00184280(T_Item_GetDurab
 void Ui_DrawWindow_0_00183650__as_MenuProc_DrawItemStats_0_00184280(s8 *);
 #define gUiGaugeBss_0048CE40 gUiGaugeBss_0048CE40__as_MenuProc_DrawItemStats_0_00184280
 extern s8 gUiGaugeBss_0048CE40__as_MenuProc_DrawItemStats_0_00184280[];
-#ifndef NONMATCHING
 extern S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawItemStatsData_001F2720 __attribute__((aligned(16)));
 extern s8 gMenuProcDrawItemStatsRodata_001FCA90[];
 extern s8 gStr3d_001FCA98[];
-#else
-/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawItemStatsData_001F2720 */
-static S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawItemStatsData_001F2720 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/ui_gauge_rodata.c): gMenuProcDrawItemStatsRodata_001FCA90 */
-static s8 gMenuProcDrawItemStatsRodata_001FCA90[0x5] = "/---\000";
-/* data twins (src/game/data/ui_gauge_rodata.c): gStr3d_001FCA98 */
-static s8 gStr3d_001FCA98[0x5] = "/%3d\000";
-#endif
 extern s8 gMenuProcDrawItemStatsRodata_001FCAA0[];
 extern s8 gUiGaugeBss_0048D0A0[];
 extern f32 gUiGaugeBss_0048D0CC[];
@@ -1380,37 +1302,21 @@ void TextParam_Init_1_00187A90__as_MenuProc_DrawWeight_0_00185D70(T_Item_GetDura
 s32 Text_Render_2_00188010__as_MenuProc_DrawWeight_0_00185D70(T_Item_GetDurability_0_001848A0 *, C);
 #define sprintf sprintf__as_MenuProc_DrawWeight_0_00185D70
 void sprintf__as_MenuProc_DrawWeight_0_00185D70(s8 *, s8 *, ...);
-#ifndef NONMATCHING
 extern S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawWeightData_001F26B0 __attribute__((aligned(16)));
-#else
-/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawWeightData_001F26B0 */
-static S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawWeightData_001F26B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-#endif
 #define gUiGaugeBss_0048CE40 gUiGaugeBss_0048CE40__as_MenuProc_DrawWeight_0_00185D70
 extern s8 gUiGaugeBss_0048CE40__as_MenuProc_DrawWeight_0_00185D70[];
-#ifdef NONMATCHING
 extern u8 gStrPoison_001FC980[];
 extern u8 gMenuProcDrawWeightRodata_001FC988[];
 extern u8 gMenuProcDrawWeightRodata_001FC998[];
 extern u8 gStrGravity_001FC9A8[];
 extern u8 gStrCurse_001FC9B0[];
 extern u8 gStrSeal_001FC9B8[];
-#endif
 extern f32 gUiGaugeBss_0048D040[];
 #define D_001FCB38 D_001FCB38__as_MenuProc_DrawWeight_0_00185D70
 extern s8 D_001FCB38__as_MenuProc_DrawWeight_0_00185D70[];
-#ifndef NONMATCHING
 extern s8 *gMenuProcDrawWeightData_001F2690[];
 extern s32 gMenuProcDrawWeightSbss_00202078;
 extern s32 gMenuProcDrawWeightSbss_00202074;
-#else
-/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawWeightData_001F2690 */
-static s8 *gMenuProcDrawWeightData_001F2690[0x8] = { (s8 *)gStrPoison_001FC980, (s8 *)gMenuProcDrawWeightRodata_001FC988, (s8 *)gMenuProcDrawWeightRodata_001FC998, (s8 *)gStrGravity_001FC9A8, (s8 *)gStrCurse_001FC9B0, (s8 *)gStrSeal_001FC9B8, 0, 0 };
-/* data twins (src/game/data/sbss.c): gMenuProcDrawWeightSbss_00202078 */
-static s32 gMenuProcDrawWeightSbss_00202078;
-/* data twins (src/game/data/sbss.c): gMenuProcDrawWeightSbss_00202074 */
-static s32 gMenuProcDrawWeightSbss_00202074;
-#endif
 static inline void txt_MenuProc_DrawWeight_0_00185D70(s8 *s, C c, O_Item_GetDurability_0_001848A0 *o, s32 k, f32 sc) {
     T_Item_GetDurability_0_001848A0 t;
     f32 x;
@@ -1774,7 +1680,7 @@ char gStrMapsheetMs04dTdc_001FC9F0__grp[0x18] __attribute__((aligned(16))) = "ma
 char gStrAreaM04dTdc_001FCA10__grp[0xf] __attribute__((aligned(16))) = "area/m%04d.tdc\000";
 /* data group (src/game/data/ui_gauge_rodata.c): gStrMs04d_001FCA08__grp: gStrMs04d_001FCA08@0x0 */
 char gStrMs04d_001FCA08__grp[0x7] __attribute__((aligned(8))) = "ms%04d\000";
-/* data group (src/game/data/ui_anim_bss.c): gUiGaugeBss_00486990__grp: gUiGaugeBss_00486990@0x0, gUiGaugeBss_0048699C@0xc, gUiGaugeBss_004869A0@0x10, gUiGaugeBss_004869B0@0x20, gUiGaugeBss_004869B4@0x24, gUiGaugeBss_004869D0@0x40, gUiGaugeBss_004870B0@0x720, gUiGaugeBss_004880B0@0x1720, gUiGaugeBss_004880B4@0x1724, gUiGaugeBss_004884B0@0x1b20, gUiGaugeBss_0048C4B0@0x5b20, gUiGaugeBss_0048CE40@0x64b0, gUiGaugeBss_0048CF40@0x65b0, gUiGaugeBss_0048CF80@0x65f0, gUiGaugeBss_0048CFC0@0x6630, gUiGaugeBss_0048D000@0x6670, gUiGaugeBss_0048D040@0x66b0, gUiGaugeBss_0048D060@0x66d0, gUiGaugeBss_0048D074@0x66e4, gUiGaugeBss_0048D08C@0x66fc, gUiGaugeBss_0048D090@0x6700, gUiGaugeBss_0048D09C@0x670c, gUiGaugeBss_0048D0A0@0x6710, gUiGaugeBss_0048D0B4@0x6724, gUiGaugeBss_0048D0CC@0x673c, gUiGaugeBss_0048D0D0@0x6740, gUiGaugeBss_0048D0DC@0x674c, gUiGaugeBss_0048D0E0@0x6750, gUiGaugeBss_0048D0F0@0x6760, gUiGaugeBss_0048D0F4@0x6764, gUiGaugeBss_0048D0F8@0x6768, gUiGaugeBss_0048D0FC@0x676c, gUiGaugeBss_0048D100@0x6770, gUiGaugeBss_0048D104@0x6774, gUiGaugeBss_0048D108@0x6778, gUiGaugeBss_0048D10C@0x677c, gUiGaugeBss_0048D110@0x6780 */
+/* data group (src/game/data/ui_anim_bss_00486990.c): gUiGaugeBss_00486990__grp: gUiGaugeBss_00486990@0x0, gUiGaugeBss_0048699C@0xc, gUiGaugeBss_004869A0@0x10, gUiGaugeBss_004869B0@0x20, gUiGaugeBss_004869B4@0x24, gUiGaugeBss_004869D0@0x40, gUiGaugeBss_004870B0@0x720, gUiGaugeBss_004880B0@0x1720, gUiGaugeBss_004880B4@0x1724, gUiGaugeBss_004884B0@0x1b20, gUiGaugeBss_0048C4B0@0x5b20, gUiGaugeBss_0048CE40@0x64b0, gUiGaugeBss_0048CF40@0x65b0, gUiGaugeBss_0048CF80@0x65f0, gUiGaugeBss_0048CFC0@0x6630, gUiGaugeBss_0048D000@0x6670, gUiGaugeBss_0048D040@0x66b0, gUiGaugeBss_0048D060@0x66d0, gUiGaugeBss_0048D074@0x66e4, gUiGaugeBss_0048D08C@0x66fc, gUiGaugeBss_0048D090@0x6700, gUiGaugeBss_0048D09C@0x670c, gUiGaugeBss_0048D0A0@0x6710, gUiGaugeBss_0048D0B4@0x6724, gUiGaugeBss_0048D0CC@0x673c, gUiGaugeBss_0048D0D0@0x6740, gUiGaugeBss_0048D0DC@0x674c, gUiGaugeBss_0048D0E0@0x6750, gUiGaugeBss_0048D0F0@0x6760, gUiGaugeBss_0048D0F4@0x6764, gUiGaugeBss_0048D0F8@0x6768, gUiGaugeBss_0048D0FC@0x676c, gUiGaugeBss_0048D100@0x6770, gUiGaugeBss_0048D104@0x6774, gUiGaugeBss_0048D108@0x6778, gUiGaugeBss_0048D10C@0x677c, gUiGaugeBss_0048D110@0x6780 */
 unsigned char gUiGaugeBss_00486990__grp[0x67b0] __attribute__((aligned(16)));
 /* data twins (src/game/data/ui_gauge_rodata.c): gMenuProcDrawItemStatsRodata_001FCAA0 */
 s8 gMenuProcDrawItemStatsRodata_001FCAA0[0x10] = { 0x25, 0x33, 0x2e, 0x31, 0x66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -1796,4 +1702,82 @@ char gStrCurse_001FC9B0__grp[0x6] __attribute__((aligned(16))) = "Curse\000";
 char gStrPoison_001FC980__grp[0x7] __attribute__((aligned(16))) = "Poison\000";
 /* data group (src/game/data/ui_gauge_rodata.c): gStrSeal_001FC9B8__grp: gStrSeal_001FC9B8@0x0 */
 char gStrSeal_001FC9B8__grp[0x5] __attribute__((aligned(8))) = "Seal\000";
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020A4 */
+f32 gUiGaugeSbss_002020A4;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020A0 */
+f32 gUiGaugeSbss_002020A0;
+/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FC9C0 */
+u8 gUiGaugeRodata_001FC9C0[0x18] = "item/imgs%04d.tdc\000\000\000\000\000\000\000";
+/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FC9D8 */
+u8 gUiGaugeRodata_001FC9D8[0x18] __attribute__((aligned(8))) = "imgs%04d\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CDC */
+s32 gUiGaugeSdata_00201CDC = -1;
+/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE0 */
+s32 gUiGaugeSdata_00201CE0 = -1;
+/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE4 */
+s32 gUiGaugeSdata_00201CE4 = -1;
+/* data twins (src/game/data/sdata.c): gUiGaugeSdata_00201CE8 */
+s32 gUiGaugeSdata_00201CE8 = -1;
+/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FCA30 */
+s8 gUiGaugeRodata_001FCA30[0x18] = "chrimg/cimg%04d.tdc\000\000\000\000\000";
+/* data twins (src/game/data/ui_gauge_rodata.c): gUiGaugeRodata_001FCA48 */
+s8 gUiGaugeRodata_001FCA48[0x18] __attribute__((aligned(8))) = "cimg%04d\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2700 */
+S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2700 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202084 */
+f32 gUiGaugeSbss_00202084;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B0 */
+f32 gUiGaugeSbss_002020B0;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B4 */
+f32 gUiGaugeSbss_002020B4;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020B8 */
+f32 gUiGaugeSbss_002020B8;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_002020BC */
+f32 gUiGaugeSbss_002020BC;
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F26F0 */
+V gUiGaugeData_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F26D0 */
+S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F26D0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020207C */
+s32 gUiGaugeSbss_0020207C;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202080 */
+s32 gUiGaugeSbss_00202080;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202088 */
+f32 gUiGaugeSbss_00202088;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020208C */
+f32 gUiGaugeSbss_0020208C;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202090 */
+f32 gUiGaugeSbss_00202090;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202094 */
+f32 gUiGaugeSbss_00202094;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_00202098 */
+f32 gUiGaugeSbss_00202098;
+/* data twins (src/game/data/sbss.c): gUiGaugeSbss_0020209C */
+f32 gUiGaugeSbss_0020209C;
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2630 */
+S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2630 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2650 */
+S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2650 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/ui_global_data_001F2630.c): gUiGaugeData_001F2670 */
+S_Ui_DrawGauge_0_00182EF0 gUiGaugeData_001F2670 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB80 */
+s8 gUiGaugeRodata_001FCB80[0x8] __attribute__((aligned(16))) = "%d\000\000\000\000\000\000";
+/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB88 */
+s8 gUiGaugeRodata_001FCB88[0x8] = "+%d\000\000\000\000\000";
+/* data twins (src/game/data/ui_gauge_rodata2.c): gUiGaugeRodata_001FCB90 */
+s8 gUiGaugeRodata_001FCB90[0x10] = " \000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawItemStatsData_001F2720 */
+S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawItemStatsData_001F2720 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/ui_gauge_rodata.c): gMenuProcDrawItemStatsRodata_001FCA90 */
+s8 gMenuProcDrawItemStatsRodata_001FCA90[0x5] = "/---\000";
+/* data twins (src/game/data/ui_gauge_rodata.c): gStr3d_001FCA98 */
+s8 gStr3d_001FCA98[0x5] = "/%3d\000";
+/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawWeightData_001F26B0 */
+S_Ui_DrawGauge_0_00182EF0 gMenuProcDrawWeightData_001F26B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+/* data twins (src/game/data/ui_global_data_001F2630.c): gMenuProcDrawWeightData_001F2690 */
+s8 *gMenuProcDrawWeightData_001F2690[0x8] = { (s8 *)gStrPoison_001FC980, (s8 *)gMenuProcDrawWeightRodata_001FC988, (s8 *)gMenuProcDrawWeightRodata_001FC998, (s8 *)gStrGravity_001FC9A8, (s8 *)gStrCurse_001FC9B0, (s8 *)gStrSeal_001FC9B8, 0, 0 };
+/* data twins (src/game/data/sbss.c): gMenuProcDrawWeightSbss_00202078 */
+s32 gMenuProcDrawWeightSbss_00202078;
+/* data twins (src/game/data/sbss.c): gMenuProcDrawWeightSbss_00202074 */
+s32 gMenuProcDrawWeightSbss_00202074;
 #endif

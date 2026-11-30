@@ -147,6 +147,3 @@ extern u8 gTaskCallbackBss_004BAC3C__as_Task_GetState_0_001E02A0[];
 s32 Task_GetState_0_001E02A0(s8 *p) { if (p == NULL) return gTaskCallbackBss_004BAC3C[0]; return *p; }
 #undef gTaskCallbackBss_004BAC3C
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-#endif

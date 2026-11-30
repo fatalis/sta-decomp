@@ -1,24 +1,13 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gNoiseFbmBss_00315200 gNoiseFbmBss_00315200__as_noise_fbm
 #include "m2c.h"
 #include "game/data.h"
 #include "game/math.h"
-#ifndef NONMATCHING
+extern f32 gNoiseFbmBss_003141F0[][2];
+extern f32 gNoiseFbmBss_00315200[][3];
 extern s32 gNoiseFbmSdata_00201C94;
 extern f32 gNoiseFbmSdata_00201C8C;
 extern f32 gNoiseFbmSdata_00201C90;
-extern f32 gNoiseFbmBss_003141F0[][2];
-extern f32 gNoiseFbmBss_00315200[][3];
-#else
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C94 */
-static s32 gNoiseFbmSdata_00201C94 = 1;
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C8C */
-static f32 gNoiseFbmSdata_00201C8C = -1000.0f;
-/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C90 */
-static f32 gNoiseFbmSdata_00201C90 = 1.0f;
-/* data twins (src/game/data/vibration_bss.c): gNoiseFbmBss_003141F0 */
-static f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2];
-/* data twins (src/game/data/vibration_bss.c): gNoiseFbmBss_00315200 */
-static f32 gNoiseFbmBss_00315200[0x1820 / sizeof(f32[3])][3];
-#endif
 void Noise_Init_2_0015F250(void);
 f32 powf(f32, f32);
 void srand(s32);
@@ -27,6 +16,14 @@ f32 sqrtf(f32);
 
 /* Noise_Fbm_1_0015F040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+#undef gNoiseFbmBss_00315200
+/* .bss */
+s32 gNoiseFbmBss_00316A20[0x204] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gNoiseFbmBss_00315200[0x1820] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gNoiseFbmBss_003139E0[0x204] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+#define gNoiseFbmBss_00315200 gNoiseFbmBss_00315200__as_noise_fbm
+
 f32 D_003139B0[0xc];
 
 f32 Noise_Fbm_1_0015F040(f32 x, f32 p, f32 lac, f32 oct) {
@@ -104,7 +101,10 @@ void Noise_Init_2_0015F250(void) {
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/vibration_bss.c): gNoiseFbmBss_003139E0, gNoiseFbmBss_00316A20 */
-f32 gNoiseFbmBss_003139E0[0x204];
-s32 gNoiseFbmBss_00316A20[0x204];
+/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C94 */
+s32 gNoiseFbmSdata_00201C94 = 1;
+/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C8C */
+f32 gNoiseFbmSdata_00201C8C = -1000.0f;
+/* data twins (src/game/data/sdata.c): gNoiseFbmSdata_00201C90 */
+f32 gNoiseFbmSdata_00201C90 = 1.0f;
 #endif

@@ -34,7 +34,6 @@
    text_001E8C50.s, texture, texture_anim, timer_init, timer_ticks, title,
    trap, ui_anim, ui_draw, ui_gauge, ui_global */
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gEndingDrawSbss_00202420[0x60];
 f32 gEndingDrawSbss_0020241C;
 f32 gEndingDrawSbss_00202418;
@@ -359,4 +358,3 @@ f32 gGameMainSbss_00201E90;
 u8 gMapSbss_00201E8C[0x4];
 u8 gMapSbss_00201E88[0x4];
 u8 gMapSbss_00201E80[0x8] __attribute__((aligned(16)));
-#endif

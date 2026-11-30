@@ -22,7 +22,6 @@ extern u8 gLoadBuf_00270F40[];
 extern f32 gMapBss_004B4B90[];
 extern s16 gMapBss_004B4BBC[];
 extern s16 D_004B4BBE[];
-#ifndef NONMATCHING
 extern s32 gMapBss_004B4BB0[];
 extern s32 gMapBss_004B4BB4[];
 extern s32 gMapBss_004B4BC0[];
@@ -30,22 +29,6 @@ extern s32 gMapBss_004B4BC4[];
 extern s32 gMapBss_004B4BC8[];
 extern s32 gMapBss_004B4BCC[];
 extern s32 gMapBss_004B4BB8[];
-#else
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB0 */
-static s32 gMapBss_004B4BB0[0x1] __attribute__((aligned(16)));
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB4 */
-static s32 gMapBss_004B4BB4[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC0 */
-static s32 gMapBss_004B4BC0[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC4 */
-static s32 gMapBss_004B4BC4[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC8 */
-static s32 gMapBss_004B4BC8[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BCC */
-static s32 gMapBss_004B4BCC[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB8 */
-static s32 gMapBss_004B4BB8[0x1];
-#endif
 extern f32 gMapBss_004B4B94[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B4B98[0x6] __attribute__((aligned(8)));
@@ -252,7 +235,6 @@ void Map_StreamStart_0_001B0450(void) {
 }
 
 /* Map_StreamGetResult_1_001B0660 */
-
 
 s32 Map_StreamGetResult_1_001B0660(Out *o)
 {
@@ -510,4 +492,18 @@ s16 gMapBss_004B4BBC[0x2];
 unsigned char gMapBss_004B4B90__grp[0x8] __attribute__((aligned(16)));
 /* data group (src/game/data/sbss.c): gMapSbss_00201E80__grp: gMapSbss_00201E80@0x0, gMapSbss_00201E88@0x8, gMapSbss_00201E8C@0xc */
 unsigned char gMapSbss_00201E80__grp[0x10] __attribute__((section(".sbss"))) __attribute__((aligned(16)));
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB0 */
+s32 gMapBss_004B4BB0[0x1] __attribute__((aligned(16)));
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB4 */
+s32 gMapBss_004B4BB4[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC0 */
+s32 gMapBss_004B4BC0[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC4 */
+s32 gMapBss_004B4BC4[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BC8 */
+s32 gMapBss_004B4BC8[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BCC */
+s32 gMapBss_004B4BCC[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gMapBss_004B4BB8 */
+s32 gMapBss_004B4BB8[0x1];
 #endif

@@ -23,12 +23,7 @@ typedef struct {
     void *x450;
 } P;
 extern s32 gHudWarningSbss_002022E0;
-#ifndef NONMATCHING
 extern B2 gHudWarningSdata_00201E28;
-#else
-/* data twins (src/game/data/sdata.c): gHudWarningSdata_00201E28 */
-static B2 gHudWarningSdata_00201E28 = { 0x40, 0x60 };
-#endif
 extern u64 gGsPacketBss_002F1420[];
 extern Flags8 D_00222A54[];
 void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2);
@@ -170,4 +165,6 @@ void Hud_DrawOverlay_0_001BCB60(void) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gHudWarningSbss_002022E0 */
 s32 gHudWarningSbss_002022E0;
+/* data twins (src/game/data/sdata.c): gHudWarningSdata_00201E28 */
+B2 gHudWarningSdata_00201E28 = { 0x40, 0x60 };
 #endif

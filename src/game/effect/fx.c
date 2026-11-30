@@ -29,15 +29,8 @@ typedef union { struct { u32 n[4]; Entry e[2][64]; } a; Raw r[2][64]; } Tbl;
 extern s32 gSfxSystemSbss_00201FC0;
 extern Tbl gVibrationBss_003174F0;
 extern Entry *gFxSbss_00201F94;
-#ifndef NONMATCHING
 extern s32 gFxSbss_00201F98;
 extern s32 gFxSbss_00201F9C;
-#else
-/* data twins (src/game/data/sbss.c): gFxSbss_00201F98 */
-static s32 gFxSbss_00201F98;
-/* data twins (src/game/data/sbss.c): gFxSbss_00201F9C */
-static s32 gFxSbss_00201F9C;
-#endif
 extern void *gFxSbss_00201FA0;
 s32 Fx_GetParentIdx_0_00163C40(void *arg0);
 void Fx_GetWorldMatrix_1_00163C80(O *o, Mtx *out);
@@ -260,4 +253,8 @@ void Fx_BeginFrame_0_00164350(void)
 /* data twins (src/game/data/sbss.c): gFxSbss_00201F94, gFxSbss_00201FA0 */
 Entry *gFxSbss_00201F94;
 void *gFxSbss_00201FA0;
+/* data twins (src/game/data/sbss.c): gFxSbss_00201F98 */
+s32 gFxSbss_00201F98;
+/* data twins (src/game/data/sbss.c): gFxSbss_00201F9C */
+s32 gFxSbss_00201F9C;
 #endif

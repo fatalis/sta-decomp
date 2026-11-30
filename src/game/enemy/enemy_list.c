@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gEnemyListData_001F33A0 gEnemyListData_001F33A0__as_enemy_list
 #include "m2c.h"
 #include "common.h"
 #include "actor.h"
@@ -296,27 +298,18 @@ extern G **gMapSbss_00201E80[2];
 extern G **gPlayerSbss_002022BC;
 extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
-#ifndef NONMATCHING
-extern s32 gEnemyListSbss_00202274;
-extern f32 gEnemyListSdata_00201DAC;
-extern Vec gEnemyListData_001F37A0;
 extern f32 gEnemyListRodata_001FD910[];
 extern f32 gEnemyListRodata_001FD914[];
 extern f32 gEnemyListRodata_001FD918[];
-#else
-/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202274 */
-static s32 gEnemyListSbss_00202274;
-/* data twins (src/game/data/sdata.c): gEnemyListSdata_00201DAC */
-static f32 gEnemyListSdata_00201DAC __attribute__((aligned(4))) = 1.0f;
-/* data twins (src/game/data/title_nop_data.c): gEnemyListData_001F37A0 */
-static Vec gEnemyListData_001F37A0 = { 128.0f, 128.0f, 128.0f, 1.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD910 */
-static f32 gEnemyListRodata_001FD910[0x1] = { 128.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD914 */
-static f32 gEnemyListRodata_001FD914[0x1] = { 0.0f };
-/* data twins (src/game/data/enemy_list_rodata.c): gEnemyListRodata_001FD918 */
-static f32 gEnemyListRodata_001FD918[0x1] = { 128.0f };
-#endif
+extern Vec gEnemyListData_001F37A0;
+extern s32 gEnemyListSbss_00202274;
+extern f32 gEnemyListSdata_00201DAC;
+/* .rodata */
+#pragma explicit_zero_data on
+f32 gEnemyListRodata_001FD910[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 128.0f };
+f32 gEnemyListRodata_001FD914[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0.0f };
+f32 gEnemyListRodata_001FD918[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 128.0f };
+
 #pragma explicit_zero_data on
 const f32 D_001FD91C[0xd] __attribute__((aligned(4))) = { 100.0f, 0.0f, 0.0f, 0.0f, 100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 const f32 D_001FD950[0x4] __attribute__((aligned(4))) = { 0.3f, 0.4f, 0.3f, 0.3f };
@@ -1402,12 +1395,29 @@ u8 **EnemyData_LoadTextures_0_001A7C70(s32 arg0) {
 s32 gEnemyListSbss_00202278;
 s32 gEnemyListSbss_00202280;
 void Player_LoadModel_1_001C9CD0(void);
-/* data group (src/game/data/title_nop_data.c): D_001F33A0__grp: gEnemyListData_001F33A0@0x0 */
-s32 D_001F33A0__grp[0x100] __attribute__((aligned(16))) = { (s32)Player_LoadModel_1_001C9CD0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data group (src/game/data/save_byte_bss.c): gEnemyListBss_004A4570__grp: gEnemyListBss_004A4570@0x0, gEnemyListBss_004A4774@0x204, gEnemyListBss_004A4878@0x308 */
-unsigned char gEnemyListBss_004A4570__grp[0x310] __attribute__((aligned(16)));
-/* data group (src/game/data/enemy_list_rodata_001FD960.c): gEnemyListRodata_001FD960__grp: gEnemyListRodata_001FD960@0x0, gEnemyListRodata_001FD961@0x1, gEnemyListRodata_001FD962@0x2, gEnemyListRodata_001FD963@0x3 */
-unsigned int gEnemyListRodata_001FD960__grp[0x4] __attribute__((aligned(16))) = { 0x49435453, 0x0, 0x0, 0x0 };
 /* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8C8__grp: gEnemyListRodata_001FD8C8@0x0 */
 int D_001FD8C8__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
+/* data twins (src/game/data/sbss.c): gEnemyListSbss_00202274 */
+s32 gEnemyListSbss_00202274;
+/* data twins (src/game/data/sdata.c): gEnemyListSdata_00201DAC */
+f32 gEnemyListSdata_00201DAC __attribute__((aligned(4))) = 1.0f;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gEnemyListRodata_001FD960[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+const u8 gEnemyListRodata_001FD961[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
+const u8 gEnemyListRodata_001FD962[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x43 };
+const u8 gEnemyListRodata_001FD963[0xd] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+/* .bss */
+s32 gEnemyListBss_004A4878[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+s16 gEnemyListBss_004A4774[0x82] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+A_ActorList_Next_2_001A5460 **gEnemyListBss_004A4570[0x81] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
+/* .data */
+#pragma explicit_zero_data on
+#undef gEnemyListData_001F33A0
+void Player_LoadModel_1_001C9CD0(void);
+s32 gEnemyListData_001F33A0[0x100] __attribute__((section(".data"))) __attribute__((aligned(16))) = { (s32)Player_LoadModel_1_001C9CD0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Vec gEnemyListData_001F37A0 __attribute__((section(".data"))) __attribute__((aligned(16))) = { 128.0f, 128.0f, 128.0f, 1.0f };

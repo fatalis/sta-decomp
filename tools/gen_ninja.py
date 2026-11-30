@@ -259,7 +259,13 @@ def target_text(src: str) -> str:
             # as the C has them (the .L labels are that function's)
             body = JT_ENTRY.sub(lambda m: jt_entry(int(m.group(1), 16)) or m.group(0), body)
         else:
-            body = trailing_fill(raw if src.startswith("src/sce/") else jtbl_fill(raw))
+            # an object tools/own_data.py moved in has its data unit's size,
+            # the zeros up to the next label included
+            last = re.findall(r"^dlabel (\w+)", raw, re.M)[-1:]
+            owned = last and re.search(rf"\b{last[0]}\b[^\n;=]*__attribute__\(\(section\(",
+                                       (ROOT / src).read_text())
+            body = raw if src.startswith("src/sce/") else jtbl_fill(raw)
+            body = body if owned else trailing_fill(body)
         body = body.splitlines(keepends=True)
         text += "".join(l for l in body if l.strip() != '.include "macro.inc"')
     if mwcc and not src.startswith("src/game/data/"):
@@ -506,8 +512,7 @@ def data_twin_sources() -> tuple[list[str], list[str]]:
         t = p.read_text()
         rel = str(p.relative_to(ROOT))
         if rel.startswith("src/game/data/"):
-            if "#ifndef NONMATCHING /* the NONMATCHING build defines these in" in t:
-                units.append(rel)
+            units.append(rel)
         elif "/* data twins (" in t or "/* data group (" in t:
             owners.append(rel)
     return owners, units
@@ -546,7 +551,9 @@ def main() -> None:
     all_srcs = srcs
     if NONMATCHING:
         gone = replaced_chunks(srcs)
-        srcs = [s for s in srcs if s not in gone]
+        # and so do the data-only units: their owners define every object
+        # (tools/check_data_twins.py checks that)
+        srcs = [s for s in srcs if s not in gone and not s.startswith("src/game/data/")]
     objs = [obj_for(s) for s in srcs]
     build = ROOT / "build"
     build.mkdir(exist_ok=True)

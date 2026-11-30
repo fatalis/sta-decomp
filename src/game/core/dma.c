@@ -106,8 +106,5 @@ void Dma_ClearBuffer_1_00178DB0(void) {
     memset(gDmaBss_00483100, 0, 0x3000);
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/texture_bss.c): D_00483100__grp: gDmaBss_00483100@0x0 */
-unsigned char D_00483100__grp[0x3000] __attribute__((aligned(16)));
-#endif
+/* .bss */
+s32 gDmaBss_00483100[0xc00] __attribute__((section(".bss"))) __attribute__((aligned(16)));

@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gMenuData_001F2930 gMenuData_001F2930__as_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/core.h"
@@ -56,81 +58,30 @@ extern s8 D_004A0B2F[];
 extern s8 D_004A0B29[];
 extern s8 D_004A0B2E[];
 extern s32 gMenuBss_004A0B30[];
-#ifndef NONMATCHING
 extern volatile u32 gMenuBss_004A0B0C[];
-extern s32 gMenuSbss_002020E8;
-extern s32 gMenuSbss_002020E0;
 extern s32 gMenuBss_00497B60[];
 extern f32 gMenuBss_004A0B10[];
 extern f32 gMenuBss_004A0B14[];
 extern f32 gMenuBss_004A0B18[];
 extern f32 gMenuBss_004A0B1C[];
-extern s32 gMenuSdata_00201CF0;
-extern f32 gMenuSbss_0020210C;
-extern f32 gMenuSbss_00202110;
-extern f32 gMenuSbss_00202114;
 extern s32 gMenuBss_004A0B24[];
-extern s32 gMenuSbss_002020F0;
-extern s32 gMenuSdata_00201CF4;
-extern f32 gMenuSbss_002020D8;
-extern f32 gMenuSbss_00202108;
 extern f32 gMenuData_001F29E0[];
 extern f32 gMenuData_001F29E4[];
 extern f32 gMenuData_001F29E8[];
 extern f32 gMenuData_001F29EC[];
+extern s32 gMenuSbss_002020E8;
+extern s32 gMenuSbss_002020E0;
+extern s32 gMenuSdata_00201CF0;
+extern f32 gMenuSbss_0020210C;
+extern f32 gMenuSbss_00202110;
+extern f32 gMenuSbss_00202114;
+extern s32 gMenuSbss_002020F0;
+extern s32 gMenuSdata_00201CF4;
+extern f32 gMenuSbss_002020D8;
+extern f32 gMenuSbss_00202108;
 extern f32 gMenuSbss_00202104;
 extern s64 gMenuSbss_002020F8;
 extern s32 gMenuSbss_00202100;
-#else
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B0C */
-static volatile u32 gMenuBss_004A0B0C[0x1];
-/* data twins (src/game/data/sbss.c): gMenuSbss_002020E8 */
-static s32 gMenuSbss_002020E8;
-/* data twins (src/game/data/sbss.c): gMenuSbss_002020E0 */
-static s32 gMenuSbss_002020E0;
-/* data twins (src/game/data/ui_gauge_bss.c): gMenuBss_00497B60 */
-static s32 gMenuBss_00497B60[0x8];
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B10 */
-static f32 gMenuBss_004A0B10[0x1];
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B14 */
-static f32 gMenuBss_004A0B14[0x1];
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B18 */
-static f32 gMenuBss_004A0B18[0x1];
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B1C */
-static f32 gMenuBss_004A0B1C[0x1];
-/* data twins (src/game/data/sdata.c): gMenuSdata_00201CF0 */
-static s32 gMenuSdata_00201CF0 = -1;
-/* data twins (src/game/data/sbss.c): gMenuSbss_0020210C */
-static f32 gMenuSbss_0020210C;
-/* data twins (src/game/data/sbss.c): gMenuSbss_00202110 */
-static f32 gMenuSbss_00202110;
-/* data twins (src/game/data/sbss.c): gMenuSbss_00202114 */
-static f32 gMenuSbss_00202114;
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B24 */
-static s32 gMenuBss_004A0B24[0x1];
-/* data twins (src/game/data/sbss.c): gMenuSbss_002020F0 */
-static s32 gMenuSbss_002020F0;
-/* data twins (src/game/data/sdata.c): gMenuSdata_00201CF4 */
-static s32 gMenuSdata_00201CF4 = -1;
-/* data twins (src/game/data/sbss.c): gMenuSbss_002020D8 */
-static f32 gMenuSbss_002020D8;
-/* data twins (src/game/data/sbss.c): gMenuSbss_00202108 */
-static f32 gMenuSbss_00202108;
-/* data twins (src/game/data/menu_draw_wrap_data.c): gMenuData_001F29E0 */
-static f32 gMenuData_001F29E0[0x1] = { -2.89f };
-/* data twins (src/game/data/menu_draw_wrap_data.c): gMenuData_001F29E4 */
-static f32 gMenuData_001F29E4[0x1] = { -2.89f };
-/* data twins (src/game/data/menu_draw_wrap_data.c): gMenuData_001F29E8 */
-static f32 gMenuData_001F29E8[0x1] = { -2.89f };
-/* data twins (src/game/data/menu_draw_wrap_data.c): gMenuData_001F29EC */
-static f32 gMenuData_001F29EC[0x1] = { -2.89f };
-/* data twins (src/game/data/sbss.c): gMenuSbss_00202104 */
-static f32 gMenuSbss_00202104;
-/* data twins (src/game/data/sbss.c): gMenuSbss_002020F8 */
-static s64 gMenuSbss_002020F8;
-/* data twins (src/game/data/sbss.c): gMenuSbss_00202100 */
-static s32 gMenuSbss_00202100;
-#endif
 extern u16 gMenuBss_00317230[];
 extern u16 gMapCommandBss_00317238[];
 extern u16 D_0031723A[];
@@ -180,6 +131,18 @@ f32 fabsf(f32);
 
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
+/* .bss */
+s32 gMenuBss_004A0B30[0x8] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s8 gMenuBss_004A0B2C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMenuBss_004A0B28[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMenuBss_004A0B24[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s8 gMenuBss_004A0B20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gMenuBss_004A0B1C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gMenuBss_004A0B18[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gMenuBss_004A0B14[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gMenuBss_004A0B10[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+volatile u32 gMenuBss_004A0B0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+
 s16 D_004A0AF0[0xe];
 s32 D_004A0AE0[0x4];      /* also D_004A0AE8, D_004A0AEC */
 u8 D_004A0950[0x190];
@@ -896,11 +859,6 @@ f:
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gMenuSbss_002020DC */
 s32 gMenuSbss_002020DC;
-/* data twins (src/game/data/option_bss.c): gMenuBss_004A0B20, gMenuBss_004A0B28, gMenuBss_004A0B2C, gMenuBss_004A0B30 */
-s8 gMenuBss_004A0B20[0x4];
-u8 gMenuBss_004A0B28[0x4];
-s8 gMenuBss_004A0B2C[0x4];
-s32 gMenuBss_004A0B30[0x8] __attribute__((aligned(4)));
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F27B0__grp: gMenuData_001F27B0@0x0 */
 f32 D_001F27B0__grp[0x4] __attribute__((aligned(16))) = { 0.0f, 0.0f, 640.0f, 448.0f };
 /* data group (src/game/data/menu_draw_wrap_data.c): D_001F27C0__grp: gMenuData_001F27C0@0x0 */
@@ -955,6 +913,43 @@ void Title_PlayPrologue_2_001A4890(void);
 s32 D_001F2880__grp[0x14] __attribute__((aligned(16))) = { (s32)MenuProc_DrawList_0_0018B180, (s32)Title_Nop_2_001A35A0, 0, (s32)Title_DrawLogo_0_001A3CC0, (s32)Title_PlayOpening_2_001A3C10, (s32)Credits_DrawFrame_0_001DC900, (s32)Title_Draw_0_001A3FB0, (s32)Title_PlayPrologue_2_001A4890, 0, (s32)SaveMenu_DrawFrame_0_0018D1F0, (s32)LoadMenu_DrawFrame_0_00193880, (s32)MenuProc_DrawItemList_0_0018B860, (s32)LoadMenu_DrawList_0_00191CB0, (s32)Hud_Draw_0_0018E480, 0, 0, 0, (s32)MapSheet_Draw_0_001ED630, (s32)Hud_DrawMain_0_0019A8B0, (s32)Pause_DrawText_2_0019E7C0 };
 void Credits_DrawBg_0_001DCE70(void);
 void Option_DrawFrame_0_0018E980(void);
-/* data group (src/game/data/menu_draw_wrap_data.c): D_001F2930__grp: gMenuData_001F2930@0x0 */
-s32 D_001F2930__grp[0x2c] __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, (s32)Credits_DrawBg_0_001DCE70, (s32)Credits_DrawBg_0_001DCE70, 0, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, 0, 0, (s32)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+/* data twins (src/game/data/sbss.c): gMenuSbss_002020E8 */
+s32 gMenuSbss_002020E8;
+/* data twins (src/game/data/sbss.c): gMenuSbss_002020E0 */
+s32 gMenuSbss_002020E0;
+/* data twins (src/game/data/sdata.c): gMenuSdata_00201CF0 */
+s32 gMenuSdata_00201CF0 = -1;
+/* data twins (src/game/data/sbss.c): gMenuSbss_0020210C */
+f32 gMenuSbss_0020210C;
+/* data twins (src/game/data/sbss.c): gMenuSbss_00202110 */
+f32 gMenuSbss_00202110;
+/* data twins (src/game/data/sbss.c): gMenuSbss_00202114 */
+f32 gMenuSbss_00202114;
+/* data twins (src/game/data/sbss.c): gMenuSbss_002020F0 */
+s32 gMenuSbss_002020F0;
+/* data twins (src/game/data/sdata.c): gMenuSdata_00201CF4 */
+s32 gMenuSdata_00201CF4 = -1;
+/* data twins (src/game/data/sbss.c): gMenuSbss_002020D8 */
+f32 gMenuSbss_002020D8;
+/* data twins (src/game/data/sbss.c): gMenuSbss_00202108 */
+f32 gMenuSbss_00202108;
+/* data twins (src/game/data/sbss.c): gMenuSbss_00202104 */
+f32 gMenuSbss_00202104;
+/* data twins (src/game/data/sbss.c): gMenuSbss_002020F8 */
+s64 gMenuSbss_002020F8;
+/* data twins (src/game/data/sbss.c): gMenuSbss_00202100 */
+s32 gMenuSbss_00202100;
 #endif
+
+/* .bss */
+s32 gMenuBss_00497B60[0x8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
+/* .data */
+#pragma explicit_zero_data on
+#undef gMenuData_001F2930
+void Option_DrawFrame_0_0018E980(void);
+s32 gMenuData_001F2930[0x2c] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, (s32)Credits_DrawBg_0_001DCE70, (s32)Credits_DrawBg_0_001DCE70, 0, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, (s32)Option_DrawFrame_0_0018E980, 0, 0, 0, (s32)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+f32 gMenuData_001F29E0[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
+f32 gMenuData_001F29E4[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
+f32 gMenuData_001F29E8[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };
+f32 gMenuData_001F29EC[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { -2.89f };

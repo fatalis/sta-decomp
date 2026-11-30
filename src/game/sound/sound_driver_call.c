@@ -4,6 +4,9 @@
 typedef ThreadParam TP;
 typedef char *va_list;
 typedef struct { u8 pad[0x24]; void *serve; u8 pad28[0x8]; } CD;
+/* .bss */
+s32 gSoundDriverCallBss_004B9EF0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #pragma explicit_zero_data on
 const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20, 0x31, 0xa, 0, 0, 0, 0 };
 extern s32 gSoundDriverCallBss_004B9EF0[];
@@ -11,18 +14,9 @@ extern u8 gSoundDriverCallBss_004B7A40[];
 extern u8 gSoundDriverCallBss_004B7CB0[];
 extern s32 _gp;
 extern int gSoundDriverCallBss_004B7EB0[];
-#ifndef NONMATCHING
 extern s32 gSoundDriverCallSdata_00201E38;
 extern s32 gSoundDriverCallSbss_00202300;
 extern s32 gSoundDriverCallSbss_002022FC;
-#else
-/* data twins (src/game/data/sdata.c): gSoundDriverCallSdata_00201E38 */
-static s32 gSoundDriverCallSdata_00201E38 = -1;
-/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_00202300 */
-static s32 gSoundDriverCallSbss_00202300;
-/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_002022FC */
-static s32 gSoundDriverCallSbss_002022FC;
-#endif
 extern s32 gSoundDriverCallBss_004B7C40[];
 extern s32 gSoundDriverCallBss_004B7C90[];
 extern s32 gSoundDriverCallBss_004B7A40__as_SndDrv_GetRecvBuffer_1_001D8340[];
@@ -163,7 +157,6 @@ s32 SndDrv_StartThread_1_001D8210(void) {
 
 /* SndDrv_SetCallback_1_001D8320 */
 /* Store a word into the table at 0x4B7EB0. */
-
 
 void SndDrv_SetCallback_1_001D8320(int index, int value)
 {
@@ -369,10 +362,25 @@ void SndDrv_RpcServerThread_1_001D8BE0(void)
     sceSifRpcLoop(gSoundDriverCallBss_004B7C90);
 }
 
+/* .bss */
+int gSoundDriverCallBss_004B7EB0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundDriverCallBss_004B7CB0[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gSoundDriverCallBss_004B7C90[0x8] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gSoundDriverCallBss_004B7C40[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundDriverCallBss_004B7A40[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+char gSoundDriverCallBss_004B7840[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+volatile s32 gSoundDriverCallBss_004B7740[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundDriverCallBss_004B6A68[0xcd8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gSoundDriverCallBss_004B6A20[0x48] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSoundDriverCallBss_004B6A00[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gPadState_004B6900[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/bgm_bss.c): gSoundDriverCallBss_004B9EF0 */
-s32 gSoundDriverCallBss_004B9EF0[0xc];
-/* data group (src/game/data/pad_get_connected_bss_004B5DD0.c): gPadState_004B6900__grp: gPadState_004B6900@0x0, gSoundDriverCallBss_004B6A00@0x100, gSoundDriverCallBss_004B6A20@0x120, gSoundDriverCallBss_004B6A68@0x168, gSoundDriverCallBss_004B7740@0xe40, gSoundDriverCallBss_004B7840@0xf40, gSoundDriverCallBss_004B7A40@0x1140, gSoundDriverCallBss_004B7C40@0x1340, gSoundDriverCallBss_004B7C90@0x1390, gSoundDriverCallBss_004B7CB0@0x13b0, gSoundDriverCallBss_004B7EB0@0x15b0 */
-u8 gPadState_004B6900__grp[0x15f0] __attribute__((aligned(16)));
+/* data twins (src/game/data/sdata.c): gSoundDriverCallSdata_00201E38 */
+s32 gSoundDriverCallSdata_00201E38 = -1;
+/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_00202300 */
+s32 gSoundDriverCallSbss_00202300;
+/* data twins (src/game/data/sbss.c): gSoundDriverCallSbss_002022FC */
+s32 gSoundDriverCallSbss_002022FC;
 #endif

@@ -47,6 +47,3 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     return idx;
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-#endif

@@ -41,7 +41,6 @@ extern u8 gSaveByteBss_004A5A60[];
 extern u8 gMapStateBss_004AA440[];
 extern u8 gPlayerBss_004B4D10[];
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 f32 gGsTextResetStateSdata_00201B80 __attribute__((aligned(16))) = 0.3333333f;
 s32 gGsTextEmitGlyphSdata_00201B84[0x1] = { 0x3d7fffff };
 f32 gCreditsLoadSdata_00201B88 = 16.666666f;
@@ -166,4 +165,3 @@ u16 gCreditsCbDrawTextSdata_00201E68[0x4] = { 0, 0, 0, 0 };
 s32 gMovieSdata_00201E70 = 1;
 s32 gMovieSdata_00201E74[0x1] = { -0x48ff0000 };
 s32 gMapSheetSdata_00201E78[0x2] = { -1, 0 };
-#endif

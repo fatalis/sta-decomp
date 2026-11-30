@@ -32,47 +32,25 @@ typedef struct {
 } A;
 typedef union { u32 w; u8 b[4]; } Col_TitleProc_DrawPushStart_0_001DD510;
 typedef struct { f32 x, y, z, w; } V4;
-#ifdef NONMATCHING
-extern u8 gCreditsRodata_001FE714[];
-#endif
 extern f32 gCreditsSbss_00202334;
 extern s16 gCreditsSbss_00202350;
 extern s16 D_00202352;
 extern s16 gCreditsSbss_00202354;
 extern s16 D_00202356;
-#ifndef NONMATCHING
+extern u8 gCreditsRodata_001FE714[];
 extern s16 gCreditsSdata_00201E40;
 extern s16 gCreditsSbss_0020233C;
 extern f32 gCreditsSbss_00202338;
 extern s32 gCreditsSbss_00202340;
-#else
-/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E40 */
-static s16 gCreditsSdata_00201E40 = 2;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_0020233C */
-static s16 gCreditsSbss_0020233C;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202338 */
-static f32 gCreditsSbss_00202338;
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202340 */
-static s32 gCreditsSbss_00202340;
-#endif
 extern u8 gCreditsSbss_00202348;
 extern f32 gCreditsSdata_00201E44;
 extern f32 gCreditsSdata_00201E48;
 #pragma explicit_zero_data on
 S gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 S gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-#ifndef NONMATCHING
+extern s32 gCreditsRodata_001FE730[];
 extern f32 gCreditsSbss_00202344;
 extern s32 gCreditsSdata_00201E4C;
-extern s32 gCreditsRodata_001FE730[];
-#else
-/* data twins (src/game/data/sbss.c): gCreditsSbss_00202344 */
-static f32 gCreditsSbss_00202344;
-/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E4C */
-static s32 gCreditsSdata_00201E4C = (s32)((u8 *)gCreditsRodata_001FE714 + 0x4);
-/* data twins (src/game/data/shop_menu_rodata.c): gCreditsRodata_001FE730 */
-static s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
-#endif
 void Credits_Update_0_001DCC30(O *o);
 void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2);
@@ -385,6 +363,21 @@ f32 gCreditsSbss_00202334;
 u8 gCreditsSbss_00202348;
 s16 gCreditsSbss_00202350;
 s16 gCreditsSbss_00202354;
-/* data group (src/game/data/shop_menu_rodata.c): D_001FE714__grp: gCreditsRodata_001FE714@0x0 */
-s32 D_001FE714__grp[0x7] __attribute__((aligned(4))) = { 0, 0x48535550, 0x41545320, 0x5452, 0, 0, 0 };
+/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E40 */
+s16 gCreditsSdata_00201E40 = 2;
+/* data twins (src/game/data/sbss.c): gCreditsSbss_0020233C */
+s16 gCreditsSbss_0020233C;
+/* data twins (src/game/data/sbss.c): gCreditsSbss_00202338 */
+f32 gCreditsSbss_00202338;
+/* data twins (src/game/data/sbss.c): gCreditsSbss_00202340 */
+s32 gCreditsSbss_00202340;
+/* data twins (src/game/data/sbss.c): gCreditsSbss_00202344 */
+f32 gCreditsSbss_00202344;
+/* data twins (src/game/data/sdata.c): gCreditsSdata_00201E4C */
+s32 gCreditsSdata_00201E4C = (s32)((u8 *)gCreditsRodata_001FE714 + 0x4);
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gCreditsRodata_001FE714[0x1c] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s32 gCreditsRodata_001FE730[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };

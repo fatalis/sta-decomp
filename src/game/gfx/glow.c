@@ -211,6 +211,3 @@ void Glow_Enable_0_0015DB60(s32 arg0) {
 #undef gGlowInitBss_0030D180
 #undef gTextColourBss_0030D9A0
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-#endif

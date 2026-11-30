@@ -4,7 +4,6 @@
 /* used by: option */
 #pragma explicit_zero_data on
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 const char gStrSoundSetting_001FCE08[0xe] = "SOUND SETTING\000";
 const char gOptionRodata_001FCE18[0x18] __attribute__((aligned(8))) = "SCREEN SETTING\000\000\000\000\000\000\000\000\000\000";
 const char gOptionRodata_001FCE30[0x1d] __attribute__((aligned(8))) = "CONTROLLER\012          SETTING\000";
@@ -48,4 +47,3 @@ const s32 gOptionRodata_001FD068[0x4] __attribute__((aligned(8))) = { -0x7d73aa7
 const s32 gOptionRodata_001FD078[0x4] __attribute__((aligned(8))) = { -0xe760670, -0x7471ba7f, 0x5f93, 0 };
 const s32 gOptionRodata_001FD088[0x2] = { -0x66f4973, 0xf189 };
 const s32 gOptionRodata_001FD090[0x1c] __attribute__((aligned(8))) = { -0x66fba77, 0xf189, 0x4e4f, 0, 0x46464f, 0, 0, 0, 0x7050604, 0xb0a0908, 0xc0d0101, 0x1506140f, 0xa090807, 0xd00000b, 0x12100f0c, 0x9081211, 0x1010b0a, 0x10020c0d, 0x8121112, 0x10b0a09, 0x20c0d01, 0x12111210, 0xb0a0908, 0xc0d0000, 0x11121013, 0xa090812, 0xd00000b, 0x130c };
-#endif

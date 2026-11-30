@@ -11,7 +11,6 @@ extern u8 gStrGravity_001FC9A8[];
 extern u8 gStrPoison_001FC980[];
 extern u8 gStrSeal_001FC9B8[];
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 f32 gUiGaugeData_001F2630[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gUiGaugeData_001F2650[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gUiGaugeData_001F2670[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
@@ -21,4 +20,3 @@ f32 gUiGaugeData_001F26D0[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0
 f32 gUiGaugeData_001F26F0[0x4] = { 615.0f, 275.0f, 619.0f, 399.0f };
 f32 gUiGaugeData_001F2700[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 f32 gMenuProcDrawItemStatsData_001F2720[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-#endif

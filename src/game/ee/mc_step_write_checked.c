@@ -2,18 +2,9 @@
 #include "../../sce/libmc/libmc.h"
 
 extern sceMcTblGetDir gMcDirBuf_004B68C0[];
-#ifndef NONMATCHING
 extern u32 gMcStepWriteCheckedBss_004B6380[];
 extern u32 gMcStepWriteCheckedBss_004B6384[];
 extern s32 gMcStepWriteCheckedBss_004B6388[];
-#else
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6380 */
-static u32 gMcStepWriteCheckedBss_004B6380[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6384 */
-static u32 gMcStepWriteCheckedBss_004B6384[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6388 */
-static s32 gMcStepWriteCheckedBss_004B6388[0x1];
-#endif
 extern s32 gMcStepWriteCheckedBss_004B68D0[];
 
 s32 Mc_StepGetInfo_3_001D3BF0(s32, s32, s32 *, s32 *, s32 *, s32);
@@ -390,4 +381,10 @@ case 5: {
 u8 gMcDirBuf_004B68C0__grp[0x40] __attribute__((aligned(16)));
 /* data group (src/game/data/mc_step_get_dir_rodata.c): D_001FDE58__grp: gMcStepWriteCheckedRodata_001FDE58@0x0 */
 int D_001FDE58__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6380 */
+u32 gMcStepWriteCheckedBss_004B6380[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6384 */
+u32 gMcStepWriteCheckedBss_004B6384[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004B5DD0.c): gMcStepWriteCheckedBss_004B6388 */
+s32 gMcStepWriteCheckedBss_004B6388[0x1];
 #endif

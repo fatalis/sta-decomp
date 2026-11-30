@@ -8,7 +8,6 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 
 typedef struct { s32 x0[8]; s32 n; u8 p24[0x1C]; E e[14]; u8 pad[0x40]; } S_SaveSys_ClassifyEntry_2_001E8310;
 extern char gSaveSystemStepRodata_00201760[];
 extern char gSaveSystemStepRodata_00201770[];
-#ifndef NONMATCHING
 extern char gSaveSystemStepRodata_00201778[];
 extern char gSaveSystemStepRodata_00201780[];
 extern char gSaveSystemStepRodata_00201788[];
@@ -18,26 +17,6 @@ extern char gSaveSystemStepRodata_002017B8[];
 extern char gSaveSystemStepRodata_002017C8[];
 extern s32 gSaveSystemStepSbss_002023B4;
 extern s32 gSaveSystemStepSbss_002023C0;
-#else
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_00201778 */
-static char gSaveSystemStepRodata_00201778[0x8] __attribute__((aligned(4))) = "%s\000\000\000\000\000\000";
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_00201780 */
-static char gSaveSystemStepRodata_00201780[0x8] __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0, 0 };
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_00201788 */
-static char gSaveSystemStepRodata_00201788[0x10] __attribute__((aligned(4))) = { 0x73, 0x74, 0x61, 0x5f, 0x61, 0x62, 0x79, 0x73, 0x73, 0x2e, 0x69, 0x63, 0x6f, 0, 0, 0 };
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_00201798 */
-static char gSaveSystemStepRodata_00201798[0x10] __attribute__((aligned(4))) = { 0x53, 0x59, 0x53, 0x54, 0x45, 0x4d, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_002017A8 */
-static char gSaveSystemStepRodata_002017A8[0x10] __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0x25, 0x64, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_002017B8 */
-static char gSaveSystemStepRodata_002017B8[0x10] __attribute__((aligned(4))) = { 0x47, 0x41, 0x4d, 0x45, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_002017C8 */
-static char gSaveSystemStepRodata_002017C8[0x15] __attribute__((aligned(4))) = "/%s/icon.sys\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023B4 */
-static s32 gSaveSystemStepSbss_002023B4;
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023C0 */
-static s32 gSaveSystemStepSbss_002023C0;
-#endif
 extern s32 gSaveSystemStepBss_004BC380[];
 extern s32 gSaveSystemStepBss_004BC384[];
 extern s32 gSaveSystemStepBss_004BC388[];
@@ -45,17 +24,29 @@ extern s32 gSaveSystemStepBss_004BC38C[];
 extern s32 gSaveSystemStepBss_004BC394[];
 extern s32 gSaveSystemStepBss_004BC39C[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .rodata */
+/* .bss */
+u8 gSaveSystemStepBss_004BCF40[0x3d0] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gSaveSystemStepBss_004BCBC0[0x380] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
+#pragma explicit_zero_data on
+char gSaveSystemStepRodata_00201760[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { 0x42, 0x49, 0x53, 0x4c, 0x50, 0x53, 0x2d, 0x32, 0x35, 0x32, 0x31, 0x37, 0, 0, 0, 0 };
+char gSaveSystemStepRodata_00201770[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x2a, 0, 0, 0 };
+char gSaveSystemStepRodata_00201778[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "%s\000\000\000\000\000\000";
+char gSaveSystemStepRodata_00201780[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0, 0 };
+char gSaveSystemStepRodata_00201788[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x73, 0x74, 0x61, 0x5f, 0x61, 0x62, 0x79, 0x73, 0x73, 0x2e, 0x69, 0x63, 0x6f, 0, 0, 0 };
+char gSaveSystemStepRodata_00201798[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53, 0x59, 0x53, 0x54, 0x45, 0x4d, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0 };
+char gSaveSystemStepRodata_002017A8[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x25, 0x73, 0x25, 0x64, 0, 0, 0, 0, 0, 0, 0, 0 };
+char gSaveSystemStepRodata_002017B8[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x47, 0x41, 0x4d, 0x45, 0x44, 0x41, 0x54, 0x41, 0, 0, 0, 0, 0, 0, 0, 0 };
+char gSaveSystemStepRodata_002017C8[0x15] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "/%s/icon.sys\000\000\000\000\000\000\000\000\000";
+unsigned char pad_002017DD[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
+
 char D_004BCB80[0x40];
 s32 D_004BC740[0x110];
 s32 D_004BC3A0[0xe8];
 extern u8 gSaveSystemStepBss_004BCBC0[];
 extern u8 gSaveSystemStepBss_004BCF40[];
-#ifndef NONMATCHING
 extern s32 gSaveSystemStepSbss_002023BC;
-#else
-/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023BC */
-static s32 gSaveSystemStepSbss_002023BC;
-#endif
 extern s32 gSaveSystemStepBss_004BC390[];
 extern s32 D_004BC744[];
 void SaveSys_StepScan_1_001E7880(void);
@@ -85,7 +76,6 @@ s32 strcmp(const char *, const char *);
 /* SaveSys_StepSave_2_001E64E0 */
 #define SaveSys_ClassifyEntry_2_001E8310 SaveSys_ClassifyEntry_2_001E8310__as_SaveSys_StepSave_2_001E64E0
 void SaveSys_ClassifyEntry_2_001E8310__as_SaveSys_StepSave_2_001E64E0(s32, void *, void *);
-
 
 #define FAIL() { gSaveSystemStepSbss_002023D8 = -1; gSaveSystemStepBss_004BC39C[gSaveSystemStepSbss_002023E4 << 8] = 1; }
 
@@ -727,16 +717,23 @@ s32 gSaveSystemStepSbss_002023D8;
 s32 gSaveSystemStepSbss_002023E0;
 s32 gSaveSystemStepSbss_002023E4;
 s32 gSaveSystemStepSbss_002023E8;
-/* data twins (src/game/data/save_system_start_bss_004BCBC0.c): gSaveSystemStepBss_004BCBC0, gSaveSystemStepBss_004BCF40 */
-u8 gSaveSystemStepBss_004BCBC0[0x380];
-u8 gSaveSystemStepBss_004BCF40[0x3d0];
-/* data twins (src/game/data/save_system_step_rodata.c): gSaveSystemStepRodata_00201760, gSaveSystemStepRodata_00201770 */
-char gSaveSystemStepRodata_00201760[0x10] __attribute__((aligned(4))) = { 0x42, 0x49, 0x53, 0x4c, 0x50, 0x53, 0x2d, 0x32, 0x35, 0x32, 0x31, 0x37, 0, 0, 0, 0 };
-char gSaveSystemStepRodata_00201770[0x8] __attribute__((aligned(4))) = { 0x2f, 0x25, 0x73, 0x2f, 0x2a, 0, 0, 0 };
-/* data group (src/game/data/save_system_start_bss.c): gSaveSystemStepBss_004BC360__grp: gSaveSystemStepBss_004BC360@0x0, gSaveSystemStepBss_004BC380@0x20, gSaveSystemStepBss_004BC384@0x24, gSaveSystemStepBss_004BC388@0x28, gSaveSystemStepBss_004BC38C@0x2c, gSaveSystemStepBss_004BC390@0x30, gSaveSystemStepBss_004BC394@0x34, gSaveSystemStepBss_004BC398@0x38, gSaveSystemStepBss_004BC39C@0x3c */
-unsigned char gSaveSystemStepBss_004BC360__grp[0x40] __attribute__((aligned(16)));
-/* data group (src/game/data/save_system_step_rodata.c): pad_002017DD__grp: pad_002017DD@0x0 */
-unsigned char pad_002017DD__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
 /* data group (src/game/data/save_system_step_rodata2.c): pad_0020184D__grp: pad_0020184D@0x0 */
 unsigned char pad_0020184D__grp[0x3] __attribute__((aligned(1))) = { 0x0, 0x0, 0x0 };
+/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023B4 */
+s32 gSaveSystemStepSbss_002023B4;
+/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023C0 */
+s32 gSaveSystemStepSbss_002023C0;
+/* data twins (src/game/data/sbss.c): gSaveSystemStepSbss_002023BC */
+s32 gSaveSystemStepSbss_002023BC;
 #endif
+
+/* .bss */
+s32 gSaveSystemStepBss_004BC39C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gSaveSystemStepBss_004BC398[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC394[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC390[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC38C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC388[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC384[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSaveSystemStepBss_004BC380[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gSaveSystemStepBss_004BC360[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));

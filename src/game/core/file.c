@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gFileBss_002F20C0 gFileBss_002F20C0__as_file
 #include "m2c.h"
 #include "common.h"
 #include "game/core.h"
@@ -14,34 +16,18 @@ extern F_File_Read_2_0015A470 *gFileSbss_00201F80__as_File_Read_2_0015A470;
 extern T gFileBss_002F20C0;
 extern s32 D_002F20C8[];
 extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
-#ifndef NONMATCHING
-extern s32 gFileSbss_00201F88;
-extern s32 gFileSbss_00201F8C;
-extern s32 gFileSdata_00201C7C;
 extern s8 gFileRodata_001FB740[];
 extern s8 gFileRodata_001FB748[];
 extern s8 gFileRodata_001FB750[];
 extern s8 gFileRodata_001FB758[];
 extern s8 gFileRodata_001FB760[];
-#else
-/* data twins (src/game/data/sbss.c): gFileSbss_00201F88 */
-static s32 gFileSbss_00201F88;
-/* data twins (src/game/data/sbss.c): gFileSbss_00201F8C */
-static s32 gFileSbss_00201F8C;
-/* data twins (src/game/data/sdata.c): gFileSdata_00201C7C */
-static s32 gFileSdata_00201C7C = 3;
-/* data twins (src/game/data/fx_proc_rodata.c): gFileRodata_001FB740 */
-static s8 gFileRodata_001FB740[0x7] = "%s%s%s\000";
-/* data twins (src/game/data/fx_proc_rodata.c): gFileRodata_001FB748 */
-static s8 gFileRodata_001FB748[0x7] = "host0:\000";
-/* data twins (src/game/data/fx_proc_rodata.c): gFileRodata_001FB750 */
-static s8 gFileRodata_001FB750[0x8] = "S:/STA/\000";
-/* data twins (src/game/data/fx_proc_rodata.c): gFileRodata_001FB758 */
-static s8 gFileRodata_001FB758[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/fx_proc_rodata.c): gFileRodata_001FB760 */
-static s8 gFileRodata_001FB760[0x10] = ";1\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-#endif
+extern s32 gFileSbss_00201F88;
+extern s32 gFileSbss_00201F8C;
+extern s32 gFileSdata_00201C7C;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .bss */
+F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 s32 D_002F20C4[0x6003] __attribute__((aligned(4)));
 extern F_Arc_Mount_2_0015AD00 *gFileSbss_00201F80__as_Arc_Mount_2_0015AD00;
 extern s8 gFileBss_002F20C0__as_Arc_Mount_2_0015AD00[];
@@ -549,8 +535,22 @@ void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gFileSbss_00201F80 */
 s8 *gFileSbss_00201F80;
-/* data twins (src/game/data/screen_fx_bss_0030A0D0.c): gFileBss_0030A0D0 */
-F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10];
-/* data group (src/game/data/screen_fx_bss.c): D_002F20C0__grp: gFileBss_002F20C0@0x0 */
-u8 D_002F20C0__grp[0x4] __attribute__((aligned(16)));
+/* data twins (src/game/data/sbss.c): gFileSbss_00201F88 */
+s32 gFileSbss_00201F88;
+/* data twins (src/game/data/sbss.c): gFileSbss_00201F8C */
+s32 gFileSbss_00201F8C;
+/* data twins (src/game/data/sdata.c): gFileSdata_00201C7C */
+s32 gFileSdata_00201C7C = 3;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gFileRodata_001FB740[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "%s%s%s\000";
+s8 gFileRodata_001FB748[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "host0:\000";
+s8 gFileRodata_001FB750[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "S:/STA/\000";
+s8 gFileRodata_001FB758[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
+s8 gFileRodata_001FB760[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = ";1\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+
+/* .bss */
+#undef gFileBss_002F20C0
+u8 gFileBss_002F20C0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

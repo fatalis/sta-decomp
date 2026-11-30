@@ -374,15 +374,8 @@ extern s8 gMatrixFromData_001F2160__as_FxProc_RandomJitter_0_0014C890__[];
 extern s32 gMatrixFromData_001F2170__as_FxProc_RandomJitter_0_0014C890__[];
 extern s32 gPlayerSbss_002022E4__as_FxProc_InitTowardEnemy_0_0014D410;
 extern s8 gMatrixFromData_001F2160__as_FxProc_MoveToward_0_0014D310_[];
-#ifndef NONMATCHING
 extern f32 gFxProcRodata_001FB738[];
 extern u16 gFxProcData_001F1E60[];
-#else
-/* data twins (src/game/data/fx_proc_rodata.c): gFxProcRodata_001FB738 */
-static f32 gFxProcRodata_001FB738[0x2] = { 100000.0f, 0.0f };
-/* data twins (src/game/data/fx_proc_data.c): gFxProcData_001F1E60 */
-static u16 gFxProcData_001F1E60[0x20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0 };
-#endif
 extern E gFxProcData_001F1EA0[];
 void FxProc_InitChase_0_001493E0(O_FxProc_InitChase_0_001493E0 *o);
 void FxProc_FireAtTarget_0_001494A0(O_FxProc_FireAtTarget_0_001494A0 *o);
@@ -1265,7 +1258,6 @@ void FxProc_HomingProjectile_0_0014B1B0(O_FxProc_SeekNearestEnemy_0_0014AB80_ *o
     ang -= o->xB4;
     u = o->v50.x ? 0.01745f * o->v50.x : 0.0f;
 
-
     lim = k * u;
     if (lim < fabsf(ang)) {
         ang = lim * (f32)(ang < 0.0f ? -1 : 1);
@@ -1621,7 +1613,6 @@ void FxProc_ScaleByDistance_0_0014C6F0(O_FxProc_SpawnTimed_0_0014BE70_ *o) {
 
 /* FxProc_SetDone_0_0014C870 */
 /* Bitfield setter on an object's flag byte at 0x114. */
-
 
 void FxProc_SetDone_0_0014C870(Obj_FxProc_SetDone_0_0014C870 *o)
 {
@@ -2073,4 +2064,10 @@ void Proj_UpdateHoming_0_00147710(void);
 void Proj_Update_0_00147E90(void);
 /* data group (src/game/data/fx_proc_data.c): gFxProcData_001F1EA0__grp: gFxProcData_001F1EA0@0x0, gFxProcData_001F1EA4@0x4, gFxProcData_001F1EA8@0x8 */
 int gFxProcData_001F1EA0__grp[0x58] __attribute__((aligned(16))) = { (int)FxProc_InitAtOrigin_0_0014DA30, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitAtOrigin_0_0014DA30, (int)FxProc_NopB_2_0014DA10, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitSeekCone_0_0014D700, (int)FxProc_SeekEnemyInCone_0_0014D4A0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitTowardEnemy_0_0014D410, (int)FxProc_MoveToward_0_0014D310, (int)FxProc_NopA_2_0014DA00, (int)FxProc_AimAtBestTarget_0_0014D020, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_SlideOnSurface_0_0014CEC0, (int)FxProc_StopAtWall_0_0014CDC0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_AimAtEnemyCone_0_0014CAC0, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_RandomJitter_0_0014C890, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_SetDone_0_0014C870, (int)FxProc_ScaleByDistance_0_0014C6F0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_RandomWander_0_0014C160, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_AttachRotatedB_0_0014C0E0, (int)FxProc_AttachRotated_0_0014C060, (int)FxProc_NopA_2_0014DA00, (int)FxProc_SnapToGround_0_0014BF60, (int)FxProc_SpawnTimed_0_0014BE70, (int)FxProc_NopA_2_0014DA00, (int)FxProc_TrackEnemyBone_0_0014BC90, (int)FxProc_PullTowardEnemy_0_0014BA10, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitHoming_0_0014B9E0, (int)FxProc_HomingProjectile_0_0014B1B0, (int)FxProc_ReleaseChild_0_0014B170, (int)FxProc_AimAlongGround_0_0014AF10, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_RandomRingPos_0_0014AD90, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_SeekNearestEnemy_0_0014AB80, (int)FxProc_FollowPlayer_0_0014AAF0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitLight_0_0014A9C0, (int)FxProc_UpdateLight_0_0014A8A0, (int)FxProc_StopLight_0_0014A860, (int)FxProc_InitAtOrigin_0_0014DA30, (int)FxProc_SplashDamage_0_0014A5F0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_ScatterAround_0_0014A210, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_RandomBounce_0_00149EB0, (int)FxProc_DropToGround_0_00149D20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitAreaDamage_0_00149CC0, (int)FxProc_AreaDamageWrap_0_00149CB0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitAtOrigin_0_0014DA30, (int)FxProc_FireAtTarget_0_001494A0, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitChase_0_001493E0, (int)FxProc_ChaseEnemy_0_00148D00, (int)FxProc_NopA_2_0014DA00, (int)FxProc_InitAtOrigin_0_0014DA30, (int)FxProc_SpawnRandomChild_0_00148B30, (int)FxProc_NopA_2_0014DA00, (int)FxProc_FollowEnemy_0_001489B0, (int)FxProc_NopC_2_0014DA20, (int)FxProc_NopA_2_0014DA00, (int)FxProc_RandomSpin_0_001484D0, (int)FxProc_OrientToVelocity_0_00148120, (int)FxProc_NopA_2_0014DA00, (int)Proj_Update_0_00147E90, (int)Proj_UpdateHoming_0_00147710, (int)Proj_ReleaseEffect_0_001476D0, (int)Proj_AttachToBoneB_0_001475F0, (int)Proj_AttachToBone_0_00147510, (int)FxProc_NopA_2_0014DA00, 0 };
+/* data twins (src/game/data/fx_proc_data.c): gFxProcData_001F1E60 */
+u16 gFxProcData_001F1E60[0x20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0 };
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+f32 gFxProcRodata_001FB738[0x2] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 100000.0f, 0.0f };

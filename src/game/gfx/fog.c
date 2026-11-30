@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gFogData_001F2060 gFogData_001F2060__as_fog
 #include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
@@ -97,8 +99,10 @@ void Fog_UpdatePlanes_0_0015D300(void) {
     sceVu0CopyVector(&gGlowInitBss_0030D0E0.c, gMatrixFromData_001F2100);
 }
 
-#ifdef NONMATCHING
+/* .data */
 #pragma explicit_zero_data on
-/* data group (src/game/data/screen_fx_flash_data_001F2060.c): gFogData_001F2060__grp: gFogData_001F2060@0x0, gFogData_001F2064@0x4, gFogData_001F2068@0x8, gFogData_001F206C@0xc */
-unsigned int gFogData_001F2060__grp[0x4] __attribute__((aligned(16))) = { 0x3f800000, 0x0, 0x0, 0x0 };
-#endif
+#undef gFogData_001F2060
+f32 gFogData_001F2060[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f };
+s32 gFogData_001F2064[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+s32 gFogData_001F2068[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+s32 gFogData_001F206C[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };

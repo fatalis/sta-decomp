@@ -33,9 +33,6 @@ typedef struct { s16 v; s16 id; } E_DbMap_GetKillRate_0_001959E0;
 typedef struct { s32 id; s32 off; } E_Msg_GetText_2_00195B10;
 typedef struct { char p0[4]; u32 n; char p8[8]; E_Msg_GetText_2_00195B10 e[1]; } T_Msg_GetText_2_00195B10;
 typedef struct { s16 n; s8 v[14]; } E_ItemSort_GetEntry_0_00195B80;
-#ifdef NONMATCHING
-extern u8 gEquipDrawBss_00496B60[];
-#endif
 extern Q2 gDatabookData_001F2E40;
 extern s32 gDatabookData_001F2E60[];
 extern s8 gDatabookRodata_001FD268[];
@@ -45,18 +42,9 @@ extern s32 *gDatabookSbss_00202164;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
 extern s16 *gDatabookSbss_00202174;
 extern s8 * volatile gDatabookSbss_00202158;
-#ifndef NONMATCHING
-extern f32 gDatabookSdata_00201D30;
-extern s32 gDatabookSbss_00202154;
-extern Pack1952B0 **gDatabookSbss_00202180;
+extern u8 gEquipDrawBss_00496B60[];
 extern u8 gDatabookRodata_001FD270[];
 extern u8 gDatabookRodata_001FD288[];
-extern s8 *gDatabookSdata_00201D28;
-extern s8 *gDatabookSdata_00201D2C;
-extern u8 gDatabookSdata_00201D20[4];
-extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
-extern s32 *gDatabookSbss_00202160;
-extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
 extern s8 gDatabookRodata_001FD290[];
 extern s8 gDatabookRodata_001FD2A0[];
 extern s8 gDatabookRodata_001FD2B0[];
@@ -65,55 +53,18 @@ extern s8 gDatabookRodata_001FD2D0[];
 extern s8 gDatabookRodata_001FD2E0[];
 extern s8 gDatabookRodata_001FD2F0[];
 extern s8 gDatabookRodata_001FD310[];
+extern f32 gDatabookSdata_00201D30;
+extern s32 gDatabookSbss_00202154;
+extern Pack1952B0 **gDatabookSbss_00202180;
+extern s8 *gDatabookSdata_00201D28;
+extern s8 *gDatabookSdata_00201D2C;
+extern u8 gDatabookSdata_00201D20[4];
+extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
+extern s32 *gDatabookSbss_00202160;
+extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
 extern s32 *gDatabookSbss_00202170;
 extern s32 *gDatabookSbss_00202178;
 extern f32 *gDatabookSdata_00201D24;
-#else
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D30 */
-static f32 gDatabookSdata_00201D30 = -2.99f;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202154 */
-static s32 gDatabookSbss_00202154;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202180 */
-static Pack1952B0 **gDatabookSbss_00202180;
-/* data twins (src/game/data/databook_rodata.c): gDatabookRodata_001FD270 */
-static u8 gDatabookRodata_001FD270[0x8] = "MAP\000\000\000\000\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD288 */
-static u8 gDatabookRodata_001FD288[0x5] = "ITEM\000";
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D28 */
-static s8 *gDatabookSdata_00201D28 = (s8 *)gDatabookRodata_001FD268;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D2C */
-static s8 *gDatabookSdata_00201D2C = (s8 *)gDatabookRodata_001FD268;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D20 */
-static u8 gDatabookSdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202168 */
-static T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202160 */
-static s32 *gDatabookSbss_00202160;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_0020216C */
-static E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD290 */
-static s8 gDatabookRodata_001FD290[0xf] = "menu/dbmap.txm\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2A0 */
-static s8 gDatabookRodata_001FD2A0[0x10] __attribute__((aligned(8))) = "menu/dbchar.txm\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2B0 */
-static s8 gDatabookRodata_001FD2B0[0x10] __attribute__((aligned(8))) = "menu/dbitem.txm\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2C0 */
-static s8 gDatabookRodata_001FD2C0[0xe] = "menu/help.txm\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2D0 */
-static s8 gDatabookRodata_001FD2D0[0x10] __attribute__((aligned(8))) = "menu/dbchar.sta\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2E0 */
-static s8 gDatabookRodata_001FD2E0[0xf] = "menu/dbmap.sta\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD2F0 */
-static s8 gDatabookRodata_001FD2F0[0x20] __attribute__((aligned(8))) = "menu/itemsort.tbl\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookRodata_001FD310 */
-static s8 gDatabookRodata_001FD310[0x18] __attribute__((aligned(8))) = "menu/itemmenu.tbl\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202170 */
-static s32 *gDatabookSbss_00202170;
-/* data twins (src/game/data/sbss.c): gDatabookSbss_00202178 */
-static s32 *gDatabookSbss_00202178;
-/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D24 */
-static f32 *gDatabookSdata_00201D24 = (f32 *)gEquipDrawBss_00496B60;
-#endif
 void Databook_Draw_0_001952B0(Obj1952B0 *o);
 void Databook_UpdateWrap_0_00195410(s32 arg0);
 s32 Databook_GetTab_0_00195420(s32 i);
@@ -142,6 +93,17 @@ void Arc_LoadFile_2_00159DD0(s8 *, s8 *, void *, void *);
 void UiAnim_Get_1_0017F840(s32, s32 *);
 
 /* Databook_Draw_0_001952B0 */
+/* .data */
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gDatabookRodata_001FD268[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
+u8 gDatabookRodata_001FD270[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "MAP\000\000\000\000\000";
+
+#pragma explicit_zero_data on
+u8 gDatabookData_001F2E00[0x40] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Q2 gDatabookData_001F2E40 __attribute__((section(".data"))) __attribute__((aligned(16))) = { .w = { 0, 5, 0, (u32)gDatabookData_001F2E00, 7, 0xc0400000, 0, 0 } };
+s32 gDatabookData_001F2E60[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 1, 2, 0 };
+
 static inline s8 *find(s32 id) {
     u32 i;
     Ent1952B0 *e;
@@ -551,14 +513,42 @@ s32 *gDatabookSbss_00202164;
 s16 *gDatabookSbss_00202174;
 E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
 extern u8 gDatabookData_001F2E00[];
-/* data group (src/game/data/load_menu_draw_data.c): D_001F2E40__grp: gDatabookData_001F2E40@0x0 */
-s32 D_001F2E40__grp[0x8] __attribute__((aligned(16))) = { 0, 5, 0, (s32)gDatabookData_001F2E00, 7, -0x3fc00000, 0, 0 };
 /* data group (src/game/data/sbss.c): D_00202158__grp: gDatabookSbss_00202158@0x0 */
 u8 D_00202158__grp[0x4] __attribute__((aligned(8)));
-/* data twins (src/game/data/load_menu_draw_data.c): gDatabookData_001F2E00 */
-u8 gDatabookData_001F2E00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/databook_rodata.c): gDatabookRodata_001FD268 */
-s8 gDatabookRodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data group (src/game/data/load_menu_draw_data.c): D_001F2E60__grp: gDatabookData_001F2E60@0x0 */
-s32 D_001F2E60__grp[0x4] __attribute__((aligned(16))) = { 0, 1, 2, 0 };
+/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D30 */
+f32 gDatabookSdata_00201D30 = -2.99f;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202154 */
+s32 gDatabookSbss_00202154;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202180 */
+Pack1952B0 **gDatabookSbss_00202180;
+/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D28 */
+s8 *gDatabookSdata_00201D28 = (s8 *)gDatabookRodata_001FD268;
+/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D2C */
+s8 *gDatabookSdata_00201D2C = (s8 *)gDatabookRodata_001FD268;
+/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D20 */
+u8 gDatabookSdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202168 */
+T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202160 */
+s32 *gDatabookSbss_00202160;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_0020216C */
+E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202170 */
+s32 *gDatabookSbss_00202170;
+/* data twins (src/game/data/sbss.c): gDatabookSbss_00202178 */
+s32 *gDatabookSbss_00202178;
+/* data twins (src/game/data/sdata.c): gDatabookSdata_00201D24 */
+f32 *gDatabookSdata_00201D24 = (f32 *)gEquipDrawBss_00496B60;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gDatabookRodata_001FD288[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "ITEM\000";
+s8 gDatabookRodata_001FD290[0xf] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbmap.txm\000";
+s8 gDatabookRodata_001FD2A0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbchar.txm\000";
+s8 gDatabookRodata_001FD2B0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbitem.txm\000";
+s8 gDatabookRodata_001FD2C0[0xe] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/help.txm\000";
+s8 gDatabookRodata_001FD2D0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbchar.sta\000";
+s8 gDatabookRodata_001FD2E0[0xf] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/dbmap.sta\000";
+s8 gDatabookRodata_001FD2F0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/itemsort.tbl\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gDatabookRodata_001FD310[0x18] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "menu/itemmenu.tbl\000\000\000\000\000\000\000";

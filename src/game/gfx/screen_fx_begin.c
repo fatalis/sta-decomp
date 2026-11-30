@@ -1,18 +1,9 @@
 #include "common.h"
 extern s32 gScreenFxBeginSbss_00201EF0;
 extern s32 gScreenFxDrawSbss_00201EF4;
-#ifndef NONMATCHING
 extern s32 gScreenFxBeginSbss_00201EEC;
 extern u32 gScreenFxBeginSbss_00201EF8;
 extern u32 gScreenFxBeginSbss_00201EFC;
-#else
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EEC */
-static s32 gScreenFxBeginSbss_00201EEC;
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EF8 */
-static u32 gScreenFxBeginSbss_00201EF8;
-/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EFC */
-static u32 gScreenFxBeginSbss_00201EFC;
-#endif
 extern u32 gScreenFxDrawSbss_00201F00;
 extern u32 gScreenFxBeginSbss_00201F04;
 extern u32 gScreenFxBeginSbss_00201F08;
@@ -44,4 +35,10 @@ s32 gScreenFxBeginSbss_00201EF0;
 u32 gScreenFxBeginSbss_00201F04;
 u32 gScreenFxBeginSbss_00201F08;
 u8 gScreenFxBeginSbss_00201F0C;
+/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EEC */
+s32 gScreenFxBeginSbss_00201EEC;
+/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EF8 */
+u32 gScreenFxBeginSbss_00201EF8;
+/* data twins (src/game/data/sbss.c): gScreenFxBeginSbss_00201EFC */
+u32 gScreenFxBeginSbss_00201EFC;
 #endif

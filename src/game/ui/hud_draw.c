@@ -1,3 +1,6 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gHudDrawData_001F306C gHudDrawData_001F306C__as_hud_draw
+#define gHudDrawData_001F307C gHudDrawData_001F307C__as_hud_draw
 #include "common.h"
 #include "actor.h"
 #include "m2c.h"
@@ -35,7 +38,6 @@ extern s8 gHudDrawRodata_001FD408[];
 extern s8 gHudDrawRodata_001FD410[];
 extern f32 gHudDrawData_001F3060[];
 extern f32 gHudDrawData_001F3070[];
-#ifndef NONMATCHING
 extern s32 gHudDrawSbss_002021C0;
 extern s32 gHudDrawSbss_002021CC;
 extern s32 gHudDrawSbss_002021D8;
@@ -45,26 +47,6 @@ extern s8 gHudDrawRodata_001FD420[];
 extern s32 gHudDrawSdata_00201D60;
 extern s32 gHudDrawSdata_00201D64;
 extern f32 gHudDrawSbss_002021D0;
-#else
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021C0 */
-static s32 gHudDrawSbss_002021C0;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021CC */
-static s32 gHudDrawSbss_002021CC;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D8 */
-static s32 gHudDrawSbss_002021D8;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021DC */
-static s32 gHudDrawSbss_002021DC;
-/* data twins (src/game/data/databook_item_reset_rodata.c): gHudDrawRodata_001FD418 */
-static s8 gHudDrawRodata_001FD418[0x8] = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/databook_item_reset_rodata.c): gHudDrawRodata_001FD420 */
-static s8 gHudDrawRodata_001FD420[0xd] = "MP\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D60 */
-static s32 gHudDrawSdata_00201D60 = -1;
-/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D64 */
-static s32 gHudDrawSdata_00201D64 = -1;
-/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D0 */
-static f32 gHudDrawSbss_002021D0;
-#endif
 extern K gItemMenuProcDrawInfoBss_004A30E0[];
 extern s16 gHudDrawRodata_001FD3F8[];
 void Hud_Reset_0_0019A7E0(void);
@@ -809,27 +791,45 @@ void Hud_UpdateWeaponSlots_0_0019C560(void) {
 f32 gHudDrawSbss_002020D4;
 s32 gHudDrawSbss_002021C4;
 s32 gHudDrawSbss_002021C8;
-/* data group (src/game/data/databook_item_reset_data.c): D_001F306C__grp: gHudDrawData_001F306C@0x0 */
-s32 D_001F306C__grp[0x1] __attribute__((aligned(4))) = { 0 };
-/* data group (src/game/data/databook_item_reset_data.c): D_001F307C__grp: gHudDrawData_001F307C@0x0 */
-s32 D_001F307C__grp[0x1] __attribute__((aligned(4))) = { 0 };
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A28E0__grp: gHudDrawBss_004A28E0@0x0 */
 u8 D_004A28E0__grp[0x3f0] __attribute__((aligned(16)));
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A2CE0__grp: gHudDrawBss_004A2CE0@0x0 */
 u8 D_004A2CE0__grp[0x3f0] __attribute__((aligned(16)));
-/* data twins (src/game/data/databook_item_reset_data.c): gHudDrawData_001F3060, gHudDrawData_001F3070 */
-f32 gHudDrawData_001F3060[0x1] = { 0.0f };
-f32 gHudDrawData_001F3070[0x1] = { 0.0f };
-/* data group (src/game/data/databook_item_reset_rodata.c): gHudDrawRodata_001FD3F8__grp: gHudDrawRodata_001FD3F8@0x0, gHudDrawRodata_001FD402@0xa, gHudDrawRodata_001FD404@0xc, gHudDrawRodata_001FD408@0x10, gHudDrawRodata_001FD410@0x18 */
+/* data group (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD3F8__grp: gHudDrawRodata_001FD3F8@0x0, gHudDrawRodata_001FD402@0xa, gHudDrawRodata_001FD404@0xc, gHudDrawRodata_001FD408@0x10, gHudDrawRodata_001FD410@0x18 */
 char gHudDrawRodata_001FD3F8__grp[0x20] __attribute__((aligned(8))) = "\002\000\003\000\006\000\005\000\004\000\001\000\000\000\000\000HP\000\000\000\000\000\000%4d/\000\000\000\000";
-/* data group (src/game/data/databook_item_reset_data.c): D_001F3064__grp: gHudDrawData_001F3064@0x0 */
-unsigned int D_001F3064__grp[0x2] __attribute__((aligned(4))) = { 0x41200000, 0x0 };
-/* data group (src/game/data/databook_item_reset_data.c): D_001F3074__grp: gHudDrawData_001F3074@0x0 */
-unsigned int D_001F3074__grp[0x2] __attribute__((aligned(4))) = { 0x41200000, 0x0 };
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A2CD0__grp: gHudDrawBss_004A2CD0@0x0 */
 unsigned char D_004A2CD0__grp[0x10] __attribute__((aligned(16)));
 /* data group (src/game/data/item_menu_draw_bss.c): D_004A30D0__grp: gHudDrawBss_004A30D0@0x0 */
 unsigned char D_004A30D0__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/databook_item_reset_rodata.c): pad_001FD42D__grp: pad_001FD42D@0x0 */
+/* data group (src/game/data/databook_item_reset_rodata_001FD358.c): pad_001FD42D__grp: pad_001FD42D@0x0 */
 unsigned char pad_001FD42D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
+/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021C0 */
+s32 gHudDrawSbss_002021C0;
+/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021CC */
+s32 gHudDrawSbss_002021CC;
+/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D8 */
+s32 gHudDrawSbss_002021D8;
+/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021DC */
+s32 gHudDrawSbss_002021DC;
+/* data twins (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD418 */
+s8 gHudDrawRodata_001FD418[0x8] = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
+/* data twins (src/game/data/databook_item_reset_rodata_001FD358.c): gHudDrawRodata_001FD420 */
+s8 gHudDrawRodata_001FD420[0xd] = "MP\000\000\000\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D60 */
+s32 gHudDrawSdata_00201D60 = -1;
+/* data twins (src/game/data/sdata.c): gHudDrawSdata_00201D64 */
+s32 gHudDrawSdata_00201D64 = -1;
+/* data twins (src/game/data/sbss.c): gHudDrawSbss_002021D0 */
+f32 gHudDrawSbss_002021D0;
 #endif
+
+/* .data */
+#pragma explicit_zero_data on
+#undef gHudDrawData_001F306C
+#undef gHudDrawData_001F307C
+f32 gHudDrawData_001F3060[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0.0f };
+unsigned int gHudDrawData_001F3064[0x2] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0x41200000, 0x0 };
+s32 gHudDrawData_001F306C[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };
+f32 gHudDrawData_001F3070[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0.0f };
+unsigned int gHudDrawData_001F3074[0x2] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0x41200000, 0x0 };
+s32 gHudDrawData_001F307C[0x1] __attribute__((section(".data"))) __attribute__((aligned(4))) = { 0 };

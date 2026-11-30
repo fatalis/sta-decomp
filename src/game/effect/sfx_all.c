@@ -125,24 +125,11 @@ extern S_Sfx_UpdateTransforms_1_00169030 **gPlayerSbss_002022BC;
 extern s32 gSfxSystemBss_0042D850[];
 extern s32 *gSfxSystemSbss_00201FE8;
 extern s32 gSfxSystemBss_003406E0[];
-#ifndef NONMATCHING
+extern s8 gSfxAllRodata_001FB8D0[];
 extern u8 gSfxAllSbss_00201FE0;
 extern s32 gSfxAllSbss_00201FE4;
 extern s32 gSfxAllSdata_00201C98;
 extern s32 gSfxAllSbss_00201FB0;
-extern s8 gSfxAllRodata_001FB8D0[];
-#else
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE0 */
-static u8 gSfxAllSbss_00201FE0;
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE4 */
-static s32 gSfxAllSbss_00201FE4;
-/* data twins (src/game/data/sdata.c): gSfxAllSdata_00201C98 */
-static s32 gSfxAllSdata_00201C98 = 1;
-/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FB0 */
-static s32 gSfxAllSbss_00201FB0;
-/* data twins (src/game/data/sfx_all_rodata.c): gSfxAllRodata_001FB8D0 */
-static s8 gSfxAllRodata_001FB8D0[0x20] __attribute__((aligned(8))) = "SFX(%d) not found from STAM\000\000\000\000\000";
-#endif
 extern const s8 gSfxAllRodata_001FB8F0[];
 extern s8 gSfxAllRodata_001FB8F1[];
 extern s8 gSfxAllRodata_001FB8F2[];
@@ -617,8 +604,23 @@ s32 gSfxAllSbss_00201F2C;
 E_Sfx_UpdateInstance_0_00168D70 *gSfxAllSbss_00201FD0;
 /* data twins (src/game/data/vibration_bss_0033F540.c): gSfxAllBss_0033F6D0 */
 s32 gSfxAllBss_0033F6D0[0x400];
-/* data twins (src/game/data/texture_bss.c): gSfxAllBss_0042D7E0 */
-u8 gSfxAllBss_0042D7E0[0x70];
-/* data group (src/game/data/sfx_all_rodata.c): gSfxAllRodata_001FB8F0__grp: gSfxAllRodata_001FB8F0@0x0, gSfxAllRodata_001FB8F1@0x1, gSfxAllRodata_001FB8F2@0x2, gSfxAllRodata_001FB8F3@0x3 */
-int gSfxAllRodata_001FB8F0__grp[0x2] __attribute__((aligned(16))) = { 0x4d415453, 0 };
+/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE0 */
+u8 gSfxAllSbss_00201FE0;
+/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FE4 */
+s32 gSfxAllSbss_00201FE4;
+/* data twins (src/game/data/sdata.c): gSfxAllSdata_00201C98 */
+s32 gSfxAllSdata_00201C98 = 1;
+/* data twins (src/game/data/sbss.c): gSfxAllSbss_00201FB0 */
+s32 gSfxAllSbss_00201FB0;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gSfxAllRodata_001FB8D0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "SFX(%d) not found from STAM\000\000\000\000\000";
+const s8 gSfxAllRodata_001FB8F0[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0x53 };
+s8 gSfxAllRodata_001FB8F1[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x54 };
+s8 gSfxAllRodata_001FB8F2[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(2))) = { 0x41 };
+s8 gSfxAllRodata_001FB8F3[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0x4d, 0, 0, 0, 0 };
+
+/* .bss */
+u8 gSfxAllBss_0042D7E0[0x70] __attribute__((section(".bss"))) __attribute__((aligned(16)));

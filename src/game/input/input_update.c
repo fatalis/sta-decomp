@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gMenuBss_00317230 gMenuBss_00317230__as_input_update
 #include "game/input_port.h"
 
 void *memset(void *, s32, u32);
@@ -132,7 +134,17 @@ void Input_Update_2_0015F540(s32 port) {
     }
 }
 
-#ifdef NONMATCHING
-/* data group (src/game/data/vibration_bss.c): gMenuBss_00317230__grp: gMenuBss_00317230@0x0, gMapCommandBss_00317238@0x8, gPlayerBss_0031723C@0xc, gPlayerBss_00317240@0x10, gPlayerBss_00317244@0x14, gPlayerBss_00317248@0x18, gPlayerBss_0031724C@0x1c, gPlayerBss_00317250@0x20, gPlayerBss_00317254@0x24, gPlayerBss_0031726C@0x3c, gPlayerBss_00317270@0x40, gPlayerBss_00317274@0x44 */
-InputPort gMenuBss_00317230__grp[2] __attribute__((aligned(16)));
-#endif
+/* .bss */
+#undef gMenuBss_00317230
+u8 gPlayerBss_00317274[0x6c] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_00317270[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_0031726C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gPlayerBss_00317254[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_00317250[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_0031724C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_00317248[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_00317244[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_00317240[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_0031723C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMapCommandBss_00317238[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u16 gMenuBss_00317230[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

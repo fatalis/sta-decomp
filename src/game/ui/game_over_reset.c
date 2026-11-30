@@ -27,12 +27,7 @@ typedef struct {
 extern s32 gGameOverResetSbss_0020221C;
 #pragma explicit_zero_data on
 S gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
-#ifndef NONMATCHING
 extern char gGameOverResetRodata_001FD660[];
-#else
-/* data twins (src/game/data/pause_menu_entry_rodata2.c): gGameOverResetRodata_001FD660 */
-static char gGameOverResetRodata_001FD660[0x20] __attribute__((aligned(8))) = { -0x7e, 0x66, -0x7e, 0x60, -0x7e, 0x6c, -0x7e, 0x64, -0x7f, 0x40, -0x7e, 0x6e, -0x7e, 0x75, -0x7e, 0x64, -0x7e, 0x71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-#endif
 void GameOver_Reset_0_0019E8A0(void);
 void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c);
@@ -166,3 +161,7 @@ s32 gGameOverResetSbss_00202214;
 s32 gGameOverResetSbss_00202218;
 s32 gGameOverResetSbss_0020221C;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+char gGameOverResetRodata_001FD660[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = { -0x7e, 0x66, -0x7e, 0x60, -0x7e, 0x6c, -0x7e, 0x64, -0x7f, 0x40, -0x7e, 0x6e, -0x7e, 0x75, -0x7e, 0x64, -0x7e, 0x71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

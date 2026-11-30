@@ -15,27 +15,12 @@ typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; u8 x4; u8 x5; } Q;
 extern s32 gShopBss_004A3328[];
 extern B gShopBss_004A332C[];
 extern u16 gShopBss_004A3310[];
-#ifndef NONMATCHING
 extern V gPauseMenuOpenData_001F3200[];
 extern V gPauseMenuOpenData_001F3210[];
-extern s32 gNotifyBss_004A3324[];
 extern s8 gNotifyRodata_001FD698[];
 extern s8 gNotifyRodata_001FD6A0[];
 extern s8 gNotifyRodata_001FD6A8[];
-#else
-/* data twins (src/game/data/pause_menu_open_data_001F3200.c): gPauseMenuOpenData_001F3200 */
-static V gPauseMenuOpenData_001F3200[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
-/* data twins (src/game/data/pause_menu_open_data_001F3200.c): gPauseMenuOpenData_001F3210 */
-static V gPauseMenuOpenData_001F3210[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
-/* data twins (src/game/data/shop_bss_004A3310.c): gNotifyBss_004A3324 */
-static s32 gNotifyBss_004A3324[0x1];
-/* data twins (src/game/data/notify_rodata.c): gNotifyRodata_001FD698 */
-static s8 gNotifyRodata_001FD698[0x8] = "%d\000\000\000\000\000\000";
-/* data twins (src/game/data/notify_rodata.c): gNotifyRodata_001FD6A0 */
-static s8 gNotifyRodata_001FD6A0[0x8] = { -0x7f, 0x7e, 0x20, 0x25, 0x64, 0, 0, 0 };
-/* data twins (src/game/data/notify_rodata.c): gNotifyRodata_001FD6A8 */
-static s8 gNotifyRodata_001FD6A8[0x8] = { -0x7e, 0x62, 0x20, 0x25, 0x64, 0, 0, 0 };
-#endif
+extern s32 gNotifyBss_004A3324[];
 void Notify_DrawBackground_0_0019EF60(s8 *arg0);
 void GsPkt_SetReg_3_001543E0(s32, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, V *, V *, C *, s32);
@@ -309,3 +294,20 @@ void Notify_DrawItemGold_0_0019FA00(void) {
 #undef Item_GetTable_1_001AFC90
 #undef Inventory_GetSlot_1_001A97D0
 #undef Inventory_GetEntry_1_001CC3F0
+
+/* .data */
+#pragma explicit_zero_data on
+V gPauseMenuOpenData_001F3200[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
+V gPauseMenuOpenData_001F3210[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
+
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gNotifyRodata_001FD698[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%d\000\000\000\000\000\000";
+s8 gNotifyRodata_001FD6A0[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x7e, 0x20, 0x25, 0x64, 0, 0, 0 };
+s8 gNotifyRodata_001FD6A8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7e, 0x62, 0x20, 0x25, 0x64, 0, 0, 0 };
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/shop_bss_004A3310.c): gNotifyBss_004A3324 */
+s32 gNotifyBss_004A3324[0x1];
+#endif

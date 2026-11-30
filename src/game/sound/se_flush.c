@@ -5,6 +5,9 @@ typedef struct { f32 v[8]; } M;
 extern s32 gSeBss_004BAA28[];
 extern s32 D_004BA044[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .bss */
+u8 gSeFlushBss_004BA0E0[0x200] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 u8 D_004BA040[0xa0];
 s32 SndDrv_CallWithData_1_001D8350(s32, s32, s32, s32, s32, void *);
 s32 SndDrv_GetRecvBuffer_1_001D8340(void);
@@ -63,6 +66,4 @@ s32 Se_ReadStatus_0_001D9F10(void) {
 s32 gSeFlushSdata_00201E3C = 1;
 /* data twins (src/game/data/sbss.c): gSeFlushSbss_00202328 */
 u8 *gSeFlushSbss_00202328;
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeFlushBss_004BA0E0 */
-u8 gSeFlushBss_004BA0E0[0x200];
 #endif

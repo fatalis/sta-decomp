@@ -23,24 +23,11 @@ typedef struct {
     L x10;
 } O;
 extern u8 gGameMainBss_002F1840[];
-#ifndef NONMATCHING
 extern s32 gModelLayerSbss_00201FF8;
 extern s32 gModelLayerSbss_00201FFC;
 extern s32 gModelLayerSbss_00202000;
 extern s32 gModelLayerSbss_00202004;
 extern s32 gModelLayerSbss_00201FF4;
-#else
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF8 */
-static s32 gModelLayerSbss_00201FF8;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FFC */
-static s32 gModelLayerSbss_00201FFC;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202000 */
-static s32 gModelLayerSbss_00202000;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202004 */
-static s32 gModelLayerSbss_00202004;
-/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF4 */
-static s32 gModelLayerSbss_00201FF4;
-#endif
 void Mdl_SetLayerTex_0_0016B2D0(s32 a, P_Mdl_SetLayerTex_0_0016B2D0 p, s32 base, s32 n);
 s32 Mdl_SetLayerForMesh_0_0016B360(H_Mdl_SetLayerForMesh_0_0016B360 *h, F f, s32 a2);
 s32 Mdl_SetLayerSimple_0_0016B480(P_Mdl_SetLayerSimple_0_0016B480 p, s32 b);
@@ -394,4 +381,14 @@ void Mdl_DrawLit_0_0016B970(O *o, L *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) 
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF0 */
 s32 gModelLayerSbss_00201FF0;
+/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF8 */
+s32 gModelLayerSbss_00201FF8;
+/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FFC */
+s32 gModelLayerSbss_00201FFC;
+/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202000 */
+s32 gModelLayerSbss_00202000;
+/* data twins (src/game/data/sbss.c): gModelLayerSbss_00202004 */
+s32 gModelLayerSbss_00202004;
+/* data twins (src/game/data/sbss.c): gModelLayerSbss_00201FF4 */
+s32 gModelLayerSbss_00201FF4;
 #endif

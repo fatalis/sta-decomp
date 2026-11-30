@@ -42,15 +42,8 @@ extern Rec_MapState_SetBit_0_001A9CA0 *gSaveByteSdata_00201DC4__as_MapState_SetB
 extern Rec_MapState_GetField_0_001A9D50 *gSaveByteSdata_00201DC4__as_MapState_GetField_0_001A9D50;
 extern Rec_MapState_SetField_0_001A9E10 *gSaveByteSdata_00201DC4__as_MapState_SetField_0_001A9E10;
 extern G_MapState_TestBit_0_001A9BE0 *gSaveByteSdata_00201DC4__as_MapState_TestBit_0_001A9BE0;
-#ifdef NONMATCHING
 extern u8 gMapStateBss_004AA440[];
-#endif
-#ifndef NONMATCHING
 extern u8 *gMapStateSdata_00201DC8;
-#else
-/* data twins (src/game/data/sdata.c): gMapStateSdata_00201DC8 */
-static u8 *gMapStateSdata_00201DC8 __attribute__((aligned(8))) = (u8 *)gMapStateBss_004AA440;
-#endif
 extern S_MapState_GetKillCount_0_001A9FF0 *gSaveByteSdata_00201DC4__as_MapState_GetBestKillRate_0_001AA090;
 extern Big *gSaveByteSdata_00201DC4__as_MapState_IncVisits_0_001AA130;
 extern E_MapState_GetCounter_0_001AA1E0 *gSaveByteSdata_00201DC4__as_MapState_GetCounter_0_001AA1E0;
@@ -556,4 +549,6 @@ u8 Inventory_GetSlotCount_0_001AA6D0(s16 i) { if (gPlayerData_00201DC0__as_Inven
 extern u8 gMapStateBss_004AA440[];
 /* data group (src/game/data/pad_get_connected_bss.c): D_004AA440__grp: gMapStateBss_004AA440@0x0 */
 u8 D_004AA440__grp[0x2160] __attribute__((aligned(16)));
+/* data twins (src/game/data/sdata.c): gMapStateSdata_00201DC8 */
+u8 *gMapStateSdata_00201DC8 __attribute__((aligned(8))) = (u8 *)gMapStateBss_004AA440;
 #endif

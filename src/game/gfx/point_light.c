@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gPointLightBss_0030C48C gPointLightBss_0030C48C__as_point_light
 #include "common.h"
 #include "game/gfx.h"
 #include "game/data.h"
@@ -30,20 +32,11 @@ typedef struct {
     u8 pad2[0xCC0 - 0xB0];
 } Big;
 extern f32 gPointLightBss_0030C420[];
-#ifndef NONMATCHING
 extern f32 gPointLightBss_0030C424[];
 extern f32 gPointLightBss_0030C428[];
 extern f32 gPointLightBss_0030C42C[];
-#else
-/* data twins (src/game/data/screen_fx_bss_0030A0D0.c): gPointLightBss_0030C424 */
-static f32 gPointLightBss_0030C424[0x1];
-/* data twins (src/game/data/screen_fx_bss_0030A0D0.c): gPointLightBss_0030C428 */
-static f32 gPointLightBss_0030C428[0x1];
-/* data twins (src/game/data/screen_fx_bss_0030A0D0.c): gPointLightBss_0030C42C */
-static f32 gPointLightBss_0030C42C[0x1];
-#endif
 extern f32 D_0030C434[];
-extern Vec gPointLightBss_0030C3E0;
+extern Vec gPointLightBss_0030C3E0__as_point_light;
 extern Vec gMatrixFromData_001F2150;
 extern C gPointLightBss_0030C48C[];
 extern u16 D_0030D0D4[];
@@ -69,6 +62,20 @@ void memset__as_PointLight_Init_0_0015C8D0(void *, s32, s32);
 
 /* PointLight_CalcIntensity_0_0015BDE0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+#undef gPointLightBss_0030C48C
+/* .bss */
+u8 gPointLightBss_0030C4C0[0xc20] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+unsigned char gPointLightBss_0030C4BC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+unsigned char gPointLightBss_0030C4B8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+unsigned char gPointLightBss_0030C4B4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+unsigned char gPointLightBss_0030C4B0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+unsigned char gPointLightBss_0030C4A0[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gPointLightBss_0030C490[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gPointLightBss_0030C48C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+unsigned char gPointLightBss_0030C470[0x1c] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+unsigned char gPointLightBss_0030C440[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+#define gPointLightBss_0030C48C gPointLightBss_0030C48C__as_point_light
+
 f32 D_0030C430[0x4];
 #define sceVu0CopyVector sceVu0CopyVector__as_PointLight_CalcIntensity_0_0015BDE0
 void sceVu0CopyVector__as_PointLight_CalcIntensity_0_0015BDE0(Vec *, Vec *);
@@ -83,7 +90,7 @@ f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 
 
     sceVu0CopyVector(&v, &e->a);
     v.w = 1.0f;
-    sceVu0ApplyMatrix(&v, &gPointLightBss_0030C3E0, &v);
+    sceVu0ApplyMatrix(&v, &gPointLightBss_0030C3E0__as_point_light, &v);
     sceVu0Normalize(&n, &v);
     d = sceVu0InnerProduct(&n, &gMatrixFromData_001F2150);
     d += s;
@@ -252,27 +259,9 @@ void PointLight_Init_0_0015C8D0(void) {
 #undef gPointLightBss_0030C420
 #undef gPointLightBss_0030C3E0
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/screen_fx_bss_0030A0D0.c): gPointLightBss_0030C3E0, gPointLightBss_0030C420 */
-Vec gPointLightBss_0030C3E0;
-f32 gPointLightBss_0030C420[0x1];
-/* data group (src/game/data/point_light_bss.c): D_0030C4C0__grp: gPointLightBss_0030C4C0@0x0 */
-u8 D_0030C4C0__grp[0xc20] __attribute__((aligned(16)));
-/* data group (src/game/data/point_light_bss.c): gPointLightBss_0030C48C__grp: gPointLightBss_0030C48C@0x0, gPointLightBss_0030C490@0x4 */
-unsigned char gPointLightBss_0030C48C__grp[0x14] __attribute__((aligned(4)));
-/* data group (src/game/data/point_light_bss.c): D_0030C440__grp: gPointLightBss_0030C440@0x0 */
-unsigned char D_0030C440__grp[0x30] __attribute__((aligned(16)));
-/* data group (src/game/data/point_light_bss.c): D_0030C470__grp: gPointLightBss_0030C470@0x0 */
-unsigned char D_0030C470__grp[0x1c] __attribute__((aligned(16)));
-/* data group (src/game/data/point_light_bss.c): D_0030C4A0__grp: gPointLightBss_0030C4A0@0x0 */
-unsigned char D_0030C4A0__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/point_light_bss.c): D_0030C4B0__grp: gPointLightBss_0030C4B0@0x0 */
-unsigned char D_0030C4B0__grp[0x4] __attribute__((aligned(16)));
-/* data group (src/game/data/point_light_bss.c): D_0030C4B4__grp: gPointLightBss_0030C4B4@0x0 */
-unsigned char D_0030C4B4__grp[0x4] __attribute__((aligned(4)));
-/* data group (src/game/data/point_light_bss.c): D_0030C4B8__grp: gPointLightBss_0030C4B8@0x0 */
-unsigned char D_0030C4B8__grp[0x4] __attribute__((aligned(8)));
-/* data group (src/game/data/point_light_bss.c): D_0030C4BC__grp: gPointLightBss_0030C4BC@0x0 */
-unsigned char D_0030C4BC__grp[0x4] __attribute__((aligned(4)));
-#endif
+/* .bss */
+f32 gPointLightBss_0030C42C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPointLightBss_0030C428[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPointLightBss_0030C424[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPointLightBss_0030C420[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gPointLightBss_0030C3E0[0x40] __attribute__((section(".bss"))) __attribute__((aligned(16)));

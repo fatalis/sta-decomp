@@ -144,24 +144,11 @@ extern u8 D_0022EC22__as_Snd_SetMasterVolume_1_001313C0[];
 extern E_SndCh_StopNow_1_001314A0 gSoundBankLoadBss_0022CBC0__as_SndCh_StopNow_1_001314A0[];
 extern E_SndCh_Stop_2_00131440 gSoundBankLoadBss_0022CBC0__as_SndCh_Stop_2_00131440[];
 extern void *gSoundEmitterSbss_00201ED0;
-#ifndef NONMATCHING
-extern s32 gSoundEmitterSbss_00201ED8;
-extern s16 gSoundEmitterSbss_00201EE4;
 extern u8 gSoundEmitterRodata_001FABB8[];
 extern u8 gSoundEmitterRodata_001FABC0[];
+extern s32 gSoundEmitterSbss_00201ED8;
+extern s16 gSoundEmitterSbss_00201EE4;
 extern s32 gSoundEmitterSbss_00201EE8;
-#else
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201ED8 */
-static s32 gSoundEmitterSbss_00201ED8;
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE4 */
-static s16 gSoundEmitterSbss_00201EE4;
-/* data twins (src/game/data/sound_emitter_rodata.c): gSoundEmitterRodata_001FABB8 */
-static u8 gSoundEmitterRodata_001FABB8[0x5] = "%s;1\000";
-/* data twins (src/game/data/sound_emitter_rodata.c): gSoundEmitterRodata_001FABC0 */
-static u8 gSoundEmitterRodata_001FABC0[0x10] __attribute__((aligned(8))) = "%s\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE8 */
-static s32 gSoundEmitterSbss_00201EE8;
-#endif
 extern E gSoundBankLoadBss_00222BC0[];
 extern T *volatile gSoundEmitterSbss_00201ED0__as_Snd_PlaySeAt_2_001315A0;
 extern Snd *gSoundEmitterSbss_00201ED0__as_Snd_StartRequest_2_00131640;
@@ -1207,4 +1194,15 @@ void *gSoundEmitterSbss_00201ED0;
 u8 D_00201EE0__grp[0x4] __attribute__((aligned(16)));
 /* data group (src/game/data/gs_packet_bss.c): gSoundEmitterBss_002F16C0__grp: gSoundEmitterBss_002F16C0@0x0, gSoundEmitterBss_002F16C4@0x4, gSoundEmitterBss_002F16C8@0x8, gSoundEmitterBss_002F16D0@0x10, gSoundEmitterBss_002F16D4@0x14, gSoundEmitterBss_002F16D8@0x18, gSoundEmitterBss_002F16E0@0x20, gSoundEmitterBss_002F16E4@0x24 */
 unsigned char gSoundEmitterBss_002F16C0__grp[0x40] __attribute__((aligned(16)));
+/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201ED8 */
+s32 gSoundEmitterSbss_00201ED8;
+/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE4 */
+s16 gSoundEmitterSbss_00201EE4;
+/* data twins (src/game/data/sbss.c): gSoundEmitterSbss_00201EE8 */
+s32 gSoundEmitterSbss_00201EE8;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gSoundEmitterRodata_001FABB8[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%s;1\000";
+u8 gSoundEmitterRodata_001FABC0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "%s\000\000\000\000\000\000\000\000\000\000\000\000\000\000";

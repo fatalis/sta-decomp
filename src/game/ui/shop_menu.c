@@ -1,3 +1,7 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gShopMenuData_001F3A50 gShopMenuData_001F3A50__as_shop_menu
+#define gShopMenuData_001F3A70 gShopMenuData_001F3A70__as_shop_menu
+#define gShopMenuData_001F3A90 gShopMenuData_001F3A90__as_shop_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -63,26 +67,25 @@ extern s8 D_001FE7E0__as_ShopProc_DrawCommand_2_001DED50[];
 extern s8 D_001FE7E8__as_ShopProc_DrawCommand_2_001DED50[];
 extern s8 D_001FE7F0__as_ShopProc_DrawCommand_2_001DED50[];
 extern s8 D_001FE7F8__as_ShopProc_DrawCommand_2_001DED50[];
-#ifndef NONMATCHING
-extern s32 gShopMenuSdata_00201E50;
-extern f32 gShopMenuSbss_00202360;
-extern s32 gShopMenuSbss_00202378;
-extern S gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
-extern s8 gShopMenuRodata_001FE748[];
-extern s8 gShopMenuRodata_001FE750[];
-extern s8 gShopMenuRodata_001FE758[];
-extern s8 gShopMenuRodata_001FE760[];
-extern s8 gShopMenuRodata_001FE768[];
 extern s8 gShopMenuBss_004BABE0[];
 extern f32 gShopMenuBss_004BAC0C[];
 extern f32 gShopMenuBss_004BAC10[];
 extern u32 gShopMenuBss_004BAC1C[];
-extern S gShopMenuData_001F3A70 __attribute__((aligned(16)));
 extern char gShopMenuBss_004BAA70[];
 extern u8 gShopMenuBss_004BAB70[];
 extern f32 gShopMenuBss_004BAB9C[];
 extern f32 gShopMenuBss_004BABA0[];
 extern u32 gShopMenuBss_004BABAC[];
+extern S gShopMenuData_001F3AB0[] __attribute__((aligned(16)));
+extern S gShopMenuData_001F3A70 __attribute__((aligned(16)));
+extern s32 gShopMenuSdata_00201E50;
+extern f32 gShopMenuSbss_00202360;
+extern s32 gShopMenuSbss_00202378;
+extern s8 gShopMenuRodata_001FE748[];
+extern s8 gShopMenuRodata_001FE750[];
+extern s8 gShopMenuRodata_001FE758[];
+extern s8 gShopMenuRodata_001FE760[];
+extern s8 gShopMenuRodata_001FE768[];
 extern s32 gShopMenuSbss_0020237C;
 extern f32 gShopMenuSbss_0020235C;
 extern f32 gShopMenuSbss_00202364;
@@ -90,60 +93,6 @@ extern f32 gShopMenuSbss_00202368;
 extern f32 gShopMenuSbss_0020236C;
 extern f32 gShopMenuSbss_00202370;
 extern s32 gShopMenuSbss_00202358;
-#else
-/* data twins (src/game/data/sdata.c): gShopMenuSdata_00201E50 */
-static s32 gShopMenuSdata_00201E50 = -1;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202360 */
-static f32 gShopMenuSbss_00202360;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202378 */
-static s32 gShopMenuSbss_00202378;
-/* data twins (src/game/data/map_se_stream_data.c): gShopMenuData_001F3AB0 */
-static S gShopMenuData_001F3AB0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE748 */
-static s8 gShopMenuRodata_001FE748[0x8] __attribute__((aligned(4))) = { 0x25, 0x33, 0x64, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE750 */
-static s8 gShopMenuRodata_001FE750[0x8] __attribute__((aligned(4))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE758 */
-static s8 gShopMenuRodata_001FE758[0x8] __attribute__((aligned(4))) = { 0x2f, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0 };
-/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE760 */
-static s8 gShopMenuRodata_001FE760[0x8] __attribute__((aligned(4))) = "/%d\000\000\000\000\000";
-/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE768 */
-static s8 gShopMenuRodata_001FE768[0x8] __attribute__((aligned(4))) = { 0x25, 0x33, 0x2e, 0x31, 0x66, 0, 0, 0 };
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BABE0 */
-static s8 gShopMenuBss_004BABE0[0x14];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAC0C */
-static f32 gShopMenuBss_004BAC0C[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAC10 */
-static f32 gShopMenuBss_004BAC10[0x3];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAC1C */
-static u32 gShopMenuBss_004BAC1C[0x1];
-/* data twins (src/game/data/map_se_stream_data.c): gShopMenuData_001F3A70 */
-static S gShopMenuData_001F3A70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAA70 */
-static char gShopMenuBss_004BAA70[0x100];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAB70 */
-static u8 gShopMenuBss_004BAB70[0x14];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAB9C */
-static f32 gShopMenuBss_004BAB9C[0x1];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BABA0 */
-static f32 gShopMenuBss_004BABA0[0x3];
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BABAC */
-static u32 gShopMenuBss_004BABAC[0x1];
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020237C */
-static s32 gShopMenuSbss_0020237C;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020235C */
-static f32 gShopMenuSbss_0020235C;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202364 */
-static f32 gShopMenuSbss_00202364;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202368 */
-static f32 gShopMenuSbss_00202368;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020236C */
-static f32 gShopMenuSbss_0020236C;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202370 */
-static f32 gShopMenuSbss_00202370;
-/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202358 */
-static s32 gShopMenuSbss_00202358;
-#endif
 void Menu_DrawHelpText_1_001DD700(s32 a0, s32 a1);
 void ShopProc_DrawItemInfo_0_001DDA20(O_ShopProc_DrawItemInfo_0_001DDA20 *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats_0_001DE2D0(O_ShopProc_DrawItemStats_0_001DE2D0 *o, s32 a1, u32 mode, s32 id);
@@ -914,14 +863,61 @@ void MenuProc_DrawLabel_0_001DF580(O *o, s32 a1, u32 mode, Col a3) {
 #undef Text_Draw_2_001875C0
 #undef Msg_GetText_2_00195B10
 
+/* .bss */
+u32 gShopMenuBss_004BAC1C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gShopMenuBss_004BAC10[0x3] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+f32 gShopMenuBss_004BAC0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gShopMenuBss_004BABF4[0x6] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s8 gShopMenuBss_004BABE0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gShopMenuBss_004BABB0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u32 gShopMenuBss_004BABAC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gShopMenuBss_004BABA0[0x3] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+f32 gShopMenuBss_004BAB9C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gShopMenuBss_004BAB84[0x6] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gShopMenuBss_004BAB70[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+char gShopMenuBss_004BAA70[0x100] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
+/* .data */
+#pragma explicit_zero_data on
+#undef gShopMenuData_001F3A50
+#undef gShopMenuData_001F3A70
+#undef gShopMenuData_001F3A90
+f32 gShopMenuData_001F3A50[0x4] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f };
+u16 gShopMenuData_001F3A60[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 0, 0, 0, 0, 0, 0, 0, 0 };
+f32 gShopMenuData_001F3A70[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gShopMenuData_001F3A90[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+S gShopMenuData_001F3AB0[0x1] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/save_system_start_bss.c): gShopMenuBss_004BAB84, gShopMenuBss_004BABB0, gShopMenuBss_004BABF4 */
-f32 gShopMenuBss_004BAB84[0x6] __attribute__((aligned(4)));
-s32 gShopMenuBss_004BABB0[0xc];
-f32 gShopMenuBss_004BABF4[0x6] __attribute__((aligned(4)));
-/* data group (src/game/data/map_se_stream_data.c): D_001F3A90__grp: gShopMenuData_001F3A90@0x0 */
-f32 D_001F3A90__grp[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data group (src/game/data/map_se_stream_data.c): gShopMenuData_001F3A50__grp: gShopMenuData_001F3A50@0x0, gShopMenuData_001F3A60@0x10 */
-unsigned int gShopMenuData_001F3A50__grp[0x8] __attribute__((aligned(16))) = { 0x3f800000, 0x0, 0x0, 0x3f800000, 0x0, 0x0, 0x0, 0x0 };
+/* data twins (src/game/data/sdata.c): gShopMenuSdata_00201E50 */
+s32 gShopMenuSdata_00201E50 = -1;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202360 */
+f32 gShopMenuSbss_00202360;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202378 */
+s32 gShopMenuSbss_00202378;
+/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE748 */
+s8 gShopMenuRodata_001FE748[0x8] __attribute__((aligned(4))) = { 0x25, 0x33, 0x64, 0, 0, 0, 0, 0 };
+/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE750 */
+s8 gShopMenuRodata_001FE750[0x8] __attribute__((aligned(4))) = { 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0 };
+/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE758 */
+s8 gShopMenuRodata_001FE758[0x8] __attribute__((aligned(4))) = { 0x2f, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0 };
+/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE760 */
+s8 gShopMenuRodata_001FE760[0x8] __attribute__((aligned(4))) = "/%d\000\000\000\000\000";
+/* data twins (src/game/data/shop_menu_rodata.c): gShopMenuRodata_001FE768 */
+s8 gShopMenuRodata_001FE768[0x8] __attribute__((aligned(4))) = { 0x25, 0x33, 0x2e, 0x31, 0x66, 0, 0, 0 };
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020237C */
+s32 gShopMenuSbss_0020237C;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020235C */
+f32 gShopMenuSbss_0020235C;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202364 */
+f32 gShopMenuSbss_00202364;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202368 */
+f32 gShopMenuSbss_00202368;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_0020236C */
+f32 gShopMenuSbss_0020236C;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202370 */
+f32 gShopMenuSbss_00202370;
+/* data twins (src/game/data/sbss.c): gShopMenuSbss_00202358 */
+s32 gShopMenuSbss_00202358;
 #endif

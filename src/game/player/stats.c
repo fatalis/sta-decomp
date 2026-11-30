@@ -1,3 +1,7 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gStatsBss_004B6130 gStatsBss_004B6130__as_stats
+#define gStatsBss_004B5E60 gStatsBss_004B5E60__as_stats
+#define gStatsBss_004B5EF0 gStatsBss_004B5EF0__as_stats
 #include "m2c.h"
 #include "common.h"
 #include "game/player.h"
@@ -14,7 +18,7 @@ typedef struct { u16 a, b, c, d; } S_Stats_CalcMaxMp_0_001D1110;
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x8A]; } E_Stats_CalcWeight_0_001D1170;
 typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight_0_001D1170;
-extern E_Stats_CalcAttack_0_001CF510 gStatsBss_004B5DD0[2];
+extern E_Stats_CalcAttack_0_001CF510 gStatsBss_004B5DD0__as_stats[2];
 extern E2 gStatsBss_004B6130;
 extern E_Stats_CalcDefense_0_001D0000 gStatsBss_004B5E60;
 extern E_Stats_CalcBase_0_001D08E0 gStatsBss_004B5EF0[7];
@@ -54,20 +58,20 @@ void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 se
     s32 t;
     memset(a0, 0, 0x10);
     memset(a1, 0, 0x20);
-    Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[0], a3[0], t0[0]);
-    Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[1], a3[1], t0[4]);
+    Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0__as_stats[0], a3[0], t0[0]);
+    Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0__as_stats[1], a3[1], t0[4]);
     Item_GetStatBlock_0_001D1240(&gStatsBss_004B6130, a3[6], t0[0x18]);
-    a0->f = gStatsBss_004B5DD0[sel].f[k];
-    addv(a0, &gStatsBss_004B5DD0[sel], 1.0f);
-    a1[0] += gStatsBss_004B5DD0[sel].b[0];
-    a1[1] += gStatsBss_004B5DD0[sel].b[1];
-    a1[2] += gStatsBss_004B5DD0[sel].b[2];
-    a1[3] += gStatsBss_004B5DD0[sel].b[4];
-    a1[4] += gStatsBss_004B5DD0[sel].b[3];
-    a1[5] += gStatsBss_004B5DD0[sel].b[5];
-    if (!isType_Stats_CalcAttack_0_001CF510(gStatsBss_004B5DD0[sel].type)) {
+    a0->f = gStatsBss_004B5DD0__as_stats[sel].f[k];
+    addv(a0, &gStatsBss_004B5DD0__as_stats[sel], 1.0f);
+    a1[0] += gStatsBss_004B5DD0__as_stats[sel].b[0];
+    a1[1] += gStatsBss_004B5DD0__as_stats[sel].b[1];
+    a1[2] += gStatsBss_004B5DD0__as_stats[sel].b[2];
+    a1[3] += gStatsBss_004B5DD0__as_stats[sel].b[4];
+    a1[4] += gStatsBss_004B5DD0__as_stats[sel].b[3];
+    a1[5] += gStatsBss_004B5DD0__as_stats[sel].b[5];
+    if (!isType_Stats_CalcAttack_0_001CF510(gStatsBss_004B5DD0__as_stats[sel].type)) {
         sel = !sel;
-        addv(a0, &gStatsBss_004B5DD0[sel], 0.1f);
+        addv(a0, &gStatsBss_004B5DD0__as_stats[sel], 0.1f);
     }
     if (a3[6] != -1) {
         t = gStatsBss_004B6130.v[0]; a0->v[0] += t;
@@ -284,10 +288,57 @@ s32 Stats_CalcWeight_0_001D1170(void) {
 }
 #undef PlayerData_Get_2_001C9BA0
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/pad_get_connected_bss_004B5DD0.c): gStatsBss_004B5DD0__grp: gStatsBss_004B5DD0@0x0, gStatsBss_004B5DF0@0x20, gStatsBss_004B5DFC@0x2c, gStatsBss_004B5E00@0x30, gStatsBss_004B5E04@0x34, gStatsBss_004B5E08@0x38, gStatsBss_004B5E60@0x90, gStatsBss_004B5E8C@0xbc, gStatsBss_004B5E90@0xc0, gStatsBss_004B5E94@0xc4, gStatsBss_004B5E98@0xc8 */
-unsigned char gStatsBss_004B5DD0__grp[0x120] __attribute__((aligned(16)));
-/* data group (src/game/data/pad_get_connected_bss_004B5DD0.c): gStatsBss_004B5EF0__grp: gStatsBss_004B5EF0@0x0, gStatsBss_004B5F18@0x28, gStatsBss_004B5F1C@0x2c, gStatsBss_004B5F20@0x30, gStatsBss_004B5F24@0x34, gStatsBss_004B5F28@0x38, gStatsBss_004B5FA8@0xb8, gStatsBss_004B5FAC@0xbc, gStatsBss_004B5FB0@0xc0, gStatsBss_004B5FB4@0xc4, gStatsBss_004B5FB8@0xc8, gStatsBss_004B6038@0x148, gStatsBss_004B603C@0x14c, gStatsBss_004B6040@0x150, gStatsBss_004B6044@0x154, gStatsBss_004B6048@0x158, gStatsBss_004B60C8@0x1d8, gStatsBss_004B60CC@0x1dc, gStatsBss_004B60D0@0x1e0, gStatsBss_004B60D4@0x1e4, gStatsBss_004B60D8@0x1e8, gStatsBss_004B6130@0x240, gStatsBss_004B6158@0x268, gStatsBss_004B615C@0x26c, gStatsBss_004B6160@0x270, gStatsBss_004B6164@0x274, gStatsBss_004B6168@0x278, gStatsBss_004B617C@0x28c, gStatsBss_004B6180@0x290, gStatsBss_004B61E8@0x2f8, gStatsBss_004B61EC@0x2fc, gStatsBss_004B61F0@0x300, gStatsBss_004B61F4@0x304, gStatsBss_004B61F8@0x308, gStatsBss_004B6278@0x388, gStatsBss_004B627C@0x38c, gStatsBss_004B6280@0x390, gStatsBss_004B6284@0x394, gStatsBss_004B6288@0x398 */
-unsigned char gStatsBss_004B5EF0__grp[0x490] __attribute__((aligned(16)));
-#endif
+/* .bss */
+#undef gStatsBss_004B6130
+#undef gStatsBss_004B5EF0
+#undef gStatsBss_004B5E60
+u8 gStatsBss_004B6288[0xf8] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B6284[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6280[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B627C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6278[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B61F8[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B61F4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B61F0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B61EC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B61E8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6180[0x68] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gStatsBss_004B617C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6168[0x14] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B6164[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6160[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B615C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6158[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6130[0x28] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gStatsBss_004B60D8[0x58] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B60D4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B60D0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B60CC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B60C8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6048[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B6044[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6040[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B603C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B6038[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5FB8[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B5FB4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5FB0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5FAC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5FA8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5F28[0x80] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B5F24[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5F20[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5F1C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5F18[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5EF0[0x28] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gStatsBss_004B5E98[0x58] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B5E94[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5E90[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5E8C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5E60[0x2c] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gStatsBss_004B5E08[0x58] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B5E04[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5E00[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5DFC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gStatsBss_004B5DF0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gStatsBss_004B5DD0[0x20] __attribute__((section(".bss"))) __attribute__((aligned(16)));

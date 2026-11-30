@@ -1,3 +1,11 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gEnemyDataTbl_004A43B0 gEnemyDataTbl_004A43B0__as_enemy_manager
+#define gEnemyManagerBss_004A43B4 gEnemyManagerBss_004A43B4__as_enemy_manager
+#define gEnemyManagerBss_004A43B8 gEnemyManagerBss_004A43B8__as_enemy_manager
+#define gEnemyManagerBss_004A43BC gEnemyManagerBss_004A43BC__as_enemy_manager
+#define gEnemyManagerBss_004A43C8 gEnemyManagerBss_004A43C8__as_enemy_manager
+#define gEnemyManagerBss_004A43CC gEnemyManagerBss_004A43CC__as_enemy_manager
+#define gEnemyManagerBss_004A43D0 gEnemyManagerBss_004A43D0__as_enemy_manager
 #include "m2c.h"
 #include "game/core.h"
 #include "game/data.h"
@@ -38,8 +46,21 @@ void EnemyMgr_FreeSlot_0_001A5070(s8 **arg0) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/save_byte_bss.c): gEnemyDataTbl_004A43B0__grp: gEnemyDataTbl_004A43B0@0x0, gEnemyManagerBss_004A43B4@0x4, gEnemyManagerBss_004A43B8@0x8, gEnemyManagerBss_004A43BC@0xc, gEnemyManagerBss_004A43C0@0x10, gEnemyManagerBss_004A43C4@0x14, gEnemyManagerBss_004A43C8@0x18, gEnemyManagerBss_004A43CC@0x1c, gEnemyManagerBss_004A43D0@0x20, gEnemyManagerBss_004A4540@0x190 */
-u8 gEnemyDataTbl_004A43B0__grp[0x1c0] __attribute__((aligned(16)));
-#endif
+/* .bss */
+#undef gEnemyManagerBss_004A43D0
+#undef gEnemyManagerBss_004A43CC
+#undef gEnemyManagerBss_004A43C8
+#undef gEnemyManagerBss_004A43BC
+#undef gEnemyManagerBss_004A43B8
+#undef gEnemyManagerBss_004A43B4
+#undef gEnemyDataTbl_004A43B0
+u8 gEnemyManagerBss_004A4540[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gEnemyManagerBss_004A43D0[0x170] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gEnemyManagerBss_004A43CC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43C8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43C4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43C0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43BC[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43B8[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyManagerBss_004A43B4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gEnemyDataTbl_004A43B0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

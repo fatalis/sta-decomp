@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gMapSheetBss_004BE0E0 gMapSheetBss_004BE0E0__as_map_sheet
 #include "common.h"
 #include "game/core.h"
 #include "game/ui.h"
@@ -16,15 +18,8 @@ typedef struct { s32 x0; s32 x4; s8 x8; s8 p9[3]; s8 xC; } S_MapSheet_Update_0_0
 extern S_MapSheet_Draw_0_001ED630 gMapSheetBss_004BE0E0;
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-#ifndef NONMATCHING
 extern s32 gMapSheetSdata_00201E78;
 extern f32 gMapSheetSbss_00202404;
-#else
-/* data twins (src/game/data/sdata.c): gMapSheetSdata_00201E78 */
-static s32 gMapSheetSdata_00201E78 = -1;
-/* data twins (src/game/data/sbss.c): gMapSheetSbss_00202404 */
-static f32 gMapSheetSbss_00202404;
-#endif
 void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a);
 void Menu_SetSubMode_0_0018A330(s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, void *, void *, void *, s32);
@@ -73,8 +68,18 @@ void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a) {
     }
 }
 
+/* .bss */
+#undef gMapSheetBss_004BE0E0
+u8 gMapSheetBss_004BE11C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMapSheetBss_004BE110[0xc] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMapSheetBss_004BE10C[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMapSheetBss_004BE0F4[0x18] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMapSheetBss_004BE0E0[0x14] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data group (src/game/data/movie_bss.c): gMapSheetBss_004BE0E0__grp: gMapSheetBss_004BE0E0@0x0, gMapSheetBss_004BE0F4@0x14, gMapSheetBss_004BE10C@0x2c, gMapSheetBss_004BE110@0x30, gMapSheetBss_004BE11C@0x3c */
-unsigned char gMapSheetBss_004BE0E0__grp[0x40] __attribute__((aligned(16)));
+/* data twins (src/game/data/sdata.c): gMapSheetSdata_00201E78 */
+s32 gMapSheetSdata_00201E78 = -1;
+/* data twins (src/game/data/sbss.c): gMapSheetSbss_00202404 */
+f32 gMapSheetSbss_00202404;
 #endif

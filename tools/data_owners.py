@@ -76,7 +76,7 @@ def symbols(obj):
             if s["st_shndx"] == "SHN_UNDEF":
                 undef.add(s.name)
             elif s["st_info"]["bind"] == "STB_GLOBAL" and s["st_info"]["type"] in ("STT_OBJECT", "STT_NOTYPE"):
-                if s["st_shndx"] == "SHN_COMMON":
+                if s["st_shndx"] in ("SHN_COMMON", 0xFF03):  # 0xFF03: small common (ee-gcc)
                     defs[s.name] = ("bss", s["st_size"])
                 elif isinstance(s["st_shndx"], int):
                     k = DATA_SECS.get(secs[s["st_shndx"]])
@@ -211,7 +211,9 @@ def escape_roots(objs):
     stat = re.compile(r"^#else\n/\* data twins \([^\n]*\n(?:.*\n)*?#endif\n", re.M)
     for p in glob.glob(str(ROOT / "src/game/**/*.c"), recursive=True):
         if "/src/game/data/" not in p:
-            srcs[p] = stat.sub("#endif\n", block.sub("", Path(p).read_text()))
+            t = stat.sub("#endif\n", block.sub("", Path(p).read_text()))
+            # nor the definitions tools/own_data.py moved in
+            srcs[p] = re.sub(r"^\S[^\n]*__attribute__\(\(section\([^\n]*;$", "", t, flags=re.M)
     for n, r in objs.items():
         if is_string(r):
             continue

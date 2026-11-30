@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gSaveMenuData_001F2A50 gSaveMenuData_001F2A50__as_save_menu
 #include "common.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -18,15 +20,8 @@ typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; s32 x10; s32 x14; E e[2]; } M_
 extern M_SaveMenu_DrawFrame_0_0018D1F0 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
 extern f32 gOptionBss_004A1060[];
-#ifndef NONMATCHING
-extern S gSaveMenuData_001F2A50[] __attribute__((aligned(16)));
 extern s8 gSaveMenuRodata_001FCDC8[];
-#else
-/* data twins (src/game/data/save_menu_data.c): gSaveMenuData_001F2A50 */
-static S gSaveMenuData_001F2A50[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/save_menu_rodata.c): gSaveMenuRodata_001FCDC8 */
-static s8 gSaveMenuRodata_001FCDC8[0x8] = "SLOT %d\000";
-#endif
+extern S gSaveMenuData_001F2A50[] __attribute__((aligned(16)));
 void SaveMenu_ConfirmLoad_0_0018D060(O_SaveMenu_ConfirmLoad_0_0018D060 *o);
 void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o);
 void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0);
@@ -261,10 +256,15 @@ void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
 #undef MenuProc_Set_1_0018B150
 #undef gOptionBss_004A1050
 
-#ifdef NONMATCHING
+
+/* .rodata */
 #pragma explicit_zero_data on
-/* data twins (src/game/data/option_bss.c): gSaveMenuBss_004A1020 */
-s32 gSaveMenuBss_004A1020[0xc] __attribute__((aligned(4)));
-#endif
+s8 gSaveMenuRodata_001FCDC8[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "SLOT %d\000";
 
+/* .bss */
+s32 gSaveMenuBss_004A1020[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
 
+/* .data */
+#pragma explicit_zero_data on
+#undef gSaveMenuData_001F2A50
+f32 gSaveMenuData_001F2A50[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

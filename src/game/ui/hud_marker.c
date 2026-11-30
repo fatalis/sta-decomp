@@ -5,7 +5,7 @@
 typedef struct { s32 a; s32 wait; s32 c; char pc[4]; f32 f; char p14[0x18]; } E;
 typedef struct { s32 x0, x4, x8; f32 xC, x10, x14, x18; s32 x1C, x20, x24; u8 c[4]; } P_Hud_RandomizeMarker_0_001BC170;
 typedef struct { u8 pad[0x18]; s8 *o; u8 pad2[0x3A1 - 0x1C]; u8 r:7; u8 b7:1; } P_Hud_AddMarker_0_001BC320;
-extern E gHudMarkerBss_004B4BE0[2];
+extern E gHudMarkerBss_004B4BE0__as_hud_marker[2];
 void Hud_RandomizeMarker_0_001BC170(u8 *col);
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
 s32 rand(void);
@@ -21,7 +21,7 @@ f32 fabsf(f32);
 void Hud_ResetMarkers_0_001BC0E0(void)
 {
     s32 i;
-    E *e = gHudMarkerBss_004B4BE0;
+    E *e = gHudMarkerBss_004B4BE0__as_hud_marker;
     for (i = 0; i < 2; i++, e++) {
         if (e->wait > 0) {
             e->wait--;
@@ -94,8 +94,5 @@ void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1) {
 }
 #undef Hud_RandomizeMarker_0_001BC170
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gHudMarkerBss_004B4BE0 */
-E gHudMarkerBss_004B4BE0[2];
-#endif
+/* .bss */
+u8 gHudMarkerBss_004B4BE0[0x60] __attribute__((section(".bss"))) __attribute__((aligned(16)));

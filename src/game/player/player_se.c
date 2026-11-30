@@ -5,15 +5,8 @@
 typedef struct { u8 pad[0x9C]; s16 id; u8 pad2[0xA]; u8 b0:1; u8 b1:1; } O;
 extern s32 gGameMainSbss_00201E94;
 extern s8 *gPlayerSeSbss_002022F0;
-#ifndef NONMATCHING
 extern s32 gPlayerSeSbss_002022F4;
 extern s32 gPlayerSeSbss_002022F8;
-#else
-/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F4 */
-static s32 gPlayerSeSbss_002022F4;
-/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F8 */
-static s32 gPlayerSeSbss_002022F8;
-#endif
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B5DC0[0x4];
 f32 D_004B5DB0[0x4];
@@ -458,4 +451,8 @@ void Player_ReleaseHeldItem_0_001CAE90(void) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F0 */
 s8 *gPlayerSeSbss_002022F0;
+/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F4 */
+s32 gPlayerSeSbss_002022F4;
+/* data twins (src/game/data/sbss.c): gPlayerSeSbss_002022F8 */
+s32 gPlayerSeSbss_002022F8;
 #endif

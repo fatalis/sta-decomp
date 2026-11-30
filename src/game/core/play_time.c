@@ -9,12 +9,7 @@ extern Clk gPlayTimeSbss_00202388;
 extern Clk gPlayTimeSbss_00202398;
 extern Pair gPlayTimeSbss_00202380;
 extern Pair gPlayTimeSbss_002023A0;
-#ifndef NONMATCHING
 extern int gPlayTimeSbss_00202390;
-#else
-/* data twins (src/game/data/sbss.c): gPlayTimeSbss_00202390 */
-static int gPlayTimeSbss_00202390;
-#endif
 s32 PlayTime_Update_1_001DF670(void);
 s32 PlayTime_Diff_2_001DF790(Clk a, Clk b);
 void PlayTime_DiffNow_2_001DF910(void);
@@ -191,4 +186,6 @@ Pair gPlayTimeSbss_00202380;
 Clk gPlayTimeSbss_00202388;
 Clk gPlayTimeSbss_00202398;
 Pair gPlayTimeSbss_002023A0;
+/* data twins (src/game/data/sbss.c): gPlayTimeSbss_00202390 */
+int gPlayTimeSbss_00202390;
 #endif

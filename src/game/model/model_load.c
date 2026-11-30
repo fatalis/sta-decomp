@@ -100,7 +100,6 @@ extern s32 * volatile gModelLoadBss_0042D8A4[];
 extern E50 * volatile gModelLoadBss_0042D8A8[];
 extern s32 * volatile gModelLoadBss_0042D8AC[];
 extern E8 * volatile gModelLoadBss_0042D8B0[];
-#ifndef NONMATCHING
 extern volatile s32 gModelLoadBss_0042D880[];
 extern volatile s32 gModelLoadBss_0042D884[];
 extern volatile s32 gModelLoadBss_0042D888[];
@@ -110,26 +109,6 @@ extern volatile s32 gModelLoadBss_0042D894[];
 extern volatile s32 gModelLoadBss_0042D898[];
 extern volatile s32 gModelLoadBss_0042D8B4[];
 extern volatile s32 gModelLoadBss_0042D8B8[];
-#else
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D880 */
-static volatile s32 gModelLoadBss_0042D880[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D884 */
-static volatile s32 gModelLoadBss_0042D884[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D888 */
-static volatile s32 gModelLoadBss_0042D888[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D88C */
-static volatile s32 gModelLoadBss_0042D88C[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D890 */
-static volatile s32 gModelLoadBss_0042D890[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D894 */
-static volatile s32 gModelLoadBss_0042D894[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D898 */
-static volatile s32 gModelLoadBss_0042D898[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D8B4 */
-static volatile s32 gModelLoadBss_0042D8B4[0x1];
-/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D8B8 */
-static volatile s32 gModelLoadBss_0042D8B8[0x2];
-#endif
 Blk* Mdl_LoadChunk_0_00170000(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk_0_00170000 *hdr);
 void Mdl_Free_0_00170250(s32 *a0, H_Mdl_Free_0_00170250 **a1);
 s32 Mdl_Relocate_1_00170380(Ch *c, Obj_Mdl_Relocate_1_00170380 *o);
@@ -562,4 +541,22 @@ u8 D_0042D8A8__grp[0x4] __attribute__((aligned(8)));
 u8 D_0042D8AC__grp[0x4] __attribute__((aligned(4)));
 /* data group (src/game/data/texture_bss.c): D_0042D8B0__grp: gModelLoadBss_0042D8B0@0x0 */
 u8 D_0042D8B0__grp[0x4] __attribute__((aligned(16)));
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D880 */
+volatile s32 gModelLoadBss_0042D880[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D884 */
+volatile s32 gModelLoadBss_0042D884[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D888 */
+volatile s32 gModelLoadBss_0042D888[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D88C */
+volatile s32 gModelLoadBss_0042D88C[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D890 */
+volatile s32 gModelLoadBss_0042D890[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D894 */
+volatile s32 gModelLoadBss_0042D894[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D898 */
+volatile s32 gModelLoadBss_0042D898[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D8B4 */
+volatile s32 gModelLoadBss_0042D8B4[0x1];
+/* data twins (src/game/data/texture_bss.c): gModelLoadBss_0042D8B8 */
+volatile s32 gModelLoadBss_0042D8B8[0x2];
 #endif

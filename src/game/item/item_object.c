@@ -173,30 +173,13 @@ extern B *gItemObjectSbss_00202288;
 extern s32 *gItemObjectBss_004B4B80[];
 extern F3b D_00222A54[];
 extern s8 gLoadBuf_00270F40[];
-#ifndef NONMATCHING
+extern s8 gItemObjectRodata_001FD9D0[];
+extern s8 gItemObjectRodata_001FD9F0[];
 extern s32 gItemObjectBss_004B4B78[];
 extern s32 gItemObjectBss_004B4B7C[];
 extern s32 *gItemObjectBss_004B4B84[];
-extern s8 gItemObjectRodata_001FD9D0[];
-extern s8 gItemObjectRodata_001FD9F0[];
 extern s32 gItemObjectBss_004AD670[];
 extern s32 gItemObjectBss_004B1770[];
-#else
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B78 */
-static s32 gItemObjectBss_004B4B78[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B7C */
-static s32 gItemObjectBss_004B4B7C[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
-static s32 *gItemObjectBss_004B4B84[0x1];
-/* data twins (src/game/data/save_parse_rodata.c): gItemObjectRodata_001FD9D0 */
-static s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((aligned(8))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/save_parse_rodata.c): gItemObjectRodata_001FD9F0 */
-static s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((aligned(8))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */
-static s32 gItemObjectBss_004AD670[0x340];
-/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B1770 */
-static s32 gItemObjectBss_004B1770[0xd00];
-#endif
 extern Ent *gItemObjectSbss_002022B0;
 extern Bone *gItemObjectSbss_002022B0__as_ItemMdl_SetTransform_0_001ABF70;
 extern Obj gItemObjectBss_004AE370__as_ItemMdl_SetTransform_0_001ABF70[2][64];
@@ -337,6 +320,11 @@ void Mdl_UpdateBoneMatricesCur_0_00171540__as_ItemMdl_Update_0_001AB690_(Anim *,
 
 /* ItemMdl_Update_0_001AB690 */
 /* ItemMdl_Update_0_001AB690 */
+/* .rodata */
+#pragma explicit_zero_data on
+s8 gItemObjectRodata_001FD9D0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "equip/e%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+s8 gItemObjectRodata_001FD9F0[0x20] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "item/i%4.04dm.stm\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+
 static inline void cleanup(void) {
     if (gItemObjectBss_004B4B80[0]) Pool_Free_2_00128580(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);
     if (gItemObjectBss_004B4B74[0]) {
@@ -1341,4 +1329,14 @@ u8 D_004AE370__grp[0x3400] __attribute__((aligned(16)));
 unsigned char D_001FD99B__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
 /* data group (src/game/data/save_parse_rodata.c): D_001FD9B3__grp: gItemObjectRodata_001FD9B3@0x0 */
 unsigned char D_001FD9B3__grp[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B78 */
+s32 gItemObjectBss_004B4B78[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B7C */
+s32 gItemObjectBss_004B4B7C[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B4B84 */
+s32 *gItemObjectBss_004B4B84[0x1];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004AD670 */
+s32 gItemObjectBss_004AD670[0x340];
+/* data twins (src/game/data/pad_get_connected_bss_004AC630.c): gItemObjectBss_004B1770 */
+s32 gItemObjectBss_004B1770[0xd00];
 #endif

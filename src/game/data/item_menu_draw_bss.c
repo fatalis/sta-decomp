@@ -1,10 +1,9 @@
 #include "common.h"
 
-/* bss_004A1A4C: the game's .bss from 0x004A1A4C, defined from the top down
+/* bss_004A1A50: the game's .bss from 0x004A1A50, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: equip_draw, equip_reset, hud_draw, item_menu_draw */
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gItemMenuDrawBss_004A32AC[0x4];
 u8 gItemMenuDrawBss_004A32A8[0x4];
 u8 gItemMenuDrawBss_004A32A4[0x4];
@@ -36,5 +35,3 @@ s32 gEquipDrawBss_004A28C8[0x1];
 s32 gEquipDrawBss_004A28C4[0x1];
 s32 gEquipDrawBss_004A28C0[0x1];
 u8 gEquipDrawBss_004A1A50[0xe70] __attribute__((aligned(4)));
-u8 gItemMenuDrawBss_004A1A4C[0x4];
-#endif

@@ -28,8 +28,11 @@ void Glow_Init_0_0015DD90(void) {
     }
 }
 
-#ifdef NONMATCHING
-#pragma explicit_zero_data on
-/* data group (src/game/data/point_light_bss.c): gGlowInitBss_0030D0E0__grp: gGlowInitBss_0030D0E0@0x0, gGlowInitBss_0030D0E4@0x4, gGlowInitBss_0030D0E8@0x8, gGlowInitBss_0030D170@0x90, gGlowInitBss_0030D180@0xa0, gGlowInitBss_0030D184@0xa4, gGlowInitBss_0030D588@0x4a8 */
-unsigned char gGlowInitBss_0030D0E0__grp[0x6b0] __attribute__((aligned(16)));
-#endif
+/* .bss */
+s16 gGlowInitBss_0030D588[0x104] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+s32 gGlowInitBss_0030D184[0x101] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gGlowInitBss_0030D180[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gGlowInitBss_0030D170[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gGlowInitBss_0030D0E8[0x88] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u8 gGlowInitBss_0030D0E4[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gGlowInitBss_0030D0E0[0x4] __attribute__((section(".bss"))) __attribute__((aligned(16)));

@@ -9,21 +9,10 @@ extern B gMessageBss_004A0F5C[];
 extern s8 gMessageBss_004A0F60[];
 extern f32 D_004A0F74[];
 extern u16 gMapCommandBss_00317238[];
-#ifndef NONMATCHING
 extern s32 gMessageBss_004A0F54[];
-extern s32 gMessageSbss_00202118;
 extern u8 gMessageBss_004A0B50[];
 extern s32 gMessageBss_004A0F64[];
-#else
-/* data twins (src/game/data/option_bss.c): gMessageBss_004A0F54 */
-static s32 gMessageBss_004A0F54[0x1];
-/* data twins (src/game/data/sbss.c): gMessageSbss_00202118 */
-static s32 gMessageSbss_00202118;
-/* data twins (src/game/data/option_bss.c): gMessageBss_004A0B50 */
-static u8 gMessageBss_004A0B50[0x404] __attribute__((aligned(4)));
-/* data twins (src/game/data/option_bss.c): gMessageBss_004A0F64 */
-static s32 gMessageBss_004A0F64[0x1];
-#endif
+extern s32 gMessageSbss_00202118;
 extern BF gMessageBss_004A0F68[];
 extern s16 D_004A0F6C[];
 extern s32 gMessageBss_004A0F80[];
@@ -167,12 +156,18 @@ f32 Msg_GetAlpha_0_0018B110(void) {
     return (f32) (*D_004A0FAC);
 }
 
+/* .bss */
+s32 gMessageBss_004A0F80[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+BF gMessageBss_004A0F68[0x18 / sizeof(BF)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMessageBss_004A0F64[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s8 gMessageBss_004A0F60[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+B gMessageBss_004A0F5C[0x4 / sizeof(B)] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gMessageBss_004A0F58[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gMessageBss_004A0F54[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gMessageBss_004A0B50[0x404] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/option_bss.c): gMessageBss_004A0F58, gMessageBss_004A0F5C, gMessageBss_004A0F60, gMessageBss_004A0F68, gMessageBss_004A0F80 */
-f32 gMessageBss_004A0F58[0x1];
-B gMessageBss_004A0F5C[0x4 / sizeof(B)];
-s8 gMessageBss_004A0F60[0x4];
-BF gMessageBss_004A0F68[0x18 / sizeof(BF)] __attribute__((aligned(4)));
-s32 gMessageBss_004A0F80[0x4] __attribute__((aligned(4)));
+/* data twins (src/game/data/sbss.c): gMessageSbss_00202118 */
+s32 gMessageSbss_00202118;
 #endif

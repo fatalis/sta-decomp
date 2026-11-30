@@ -36,33 +36,14 @@ extern s8 D_004BA782[][4];
 extern E_Se_StopVoice_0_001DA530 D_004BA70C[];
 extern u32 gSeBss_004BAA28[];
 extern Dma gSeDmaBss_004BAA60;
-#ifndef NONMATCHING
-extern s32 gSeSbss_00202320;
-extern s32 gSeSbss_00202324;
 extern s32 gSeBss_004BA2F8[];
 extern u32 gSeBss_004BA2E4[];
 extern u32 gSeBss_004BA2E8[];
 extern s32 gSeBss_004BA2EC[];
 extern u32 gSeBss_004BA2F4[];
 extern s32 gSeBss_004BA2F0[];
-#else
-/* data twins (src/game/data/sbss.c): gSeSbss_00202320 */
-static s32 gSeSbss_00202320;
-/* data twins (src/game/data/sbss.c): gSeSbss_00202324 */
-static s32 gSeSbss_00202324;
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2F8 */
-static s32 gSeBss_004BA2F8[0x2];
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2E4 */
-static u32 gSeBss_004BA2E4[0x1];
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2E8 */
-static u32 gSeBss_004BA2E8[0x1];
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2EC */
-static s32 gSeBss_004BA2EC[0x1];
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2F4 */
-static u32 gSeBss_004BA2F4[0x1];
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2F0 */
-static s32 gSeBss_004BA2F0[0x1];
-#endif
+extern s32 gSeSbss_00202320;
+extern s32 gSeSbss_00202324;
 extern struct { char pad[0x200]; B_Se_SendVoiceParams_0_001DA1D0 b[8]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } D_004BA500__as_Se_SendVoiceParams_0_001DA1D0;
 extern struct { char pad[0x280]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } D_004BA500__as_Se_StopVoice_0_001DA530;
 extern struct { char pad[0x200]; B_Se_SetVoiceParams_0_001DA620 b[8]; C_Se_SetVoiceParams_0_001DA620 c[64]; } D_004BA500__as_Se_SetVoiceParams_0_001DA620;
@@ -103,12 +84,11 @@ void Se_QueueCommand_1_001DBDB0__as_Se_SetVoiceParams_0_001DA620(s32, s32, s32, 
 /* Se_SendVoiceParams_0_001DA1D0_ */
 /* .bss from 0x004BA300, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
-#ifdef NONMATCHING
 /* Se_UpdateStatus and Se_ParseVoiceMap address the 8 by 32 voice map
  * at offset 0x420 from D_004BA500. */
-/* data twins (src/game/data/save_system_start_bss.c): gSeBss_004BA920 */
-s8 gSeBss_004BA920[8][32];
-#endif
+/* .bss */
+s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 M_Se_SetPortVolume_0_001DA720 D_004BA900;
 M_Se_SetPortVolume_0_001DA720 D_004BA880[0x4];
 G D_004BA780[0x40];
@@ -578,8 +558,19 @@ s32 Se_PollTransferB_0_001DB4D0(void) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gSeSbss_0020232C */
 s32 gSeSbss_0020232C;
-/* data twins (src/game/data/bgm_bss_004BA0E0.c): gSeBss_004BA2E0 */
-s32 gSeBss_004BA2E0[0x1];
 /* data twins (src/game/data/save_system_start_bss.c): gSeBss_004BAA28 */
 u32 gSeBss_004BAA28[0x1];
+/* data twins (src/game/data/sbss.c): gSeSbss_00202320 */
+s32 gSeSbss_00202320;
+/* data twins (src/game/data/sbss.c): gSeSbss_00202324 */
+s32 gSeSbss_00202324;
 #endif
+
+/* .bss */
+s32 gSeBss_004BA2F8[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+u32 gSeBss_004BA2F4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSeBss_004BA2F0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSeBss_004BA2EC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u32 gSeBss_004BA2E8[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u32 gSeBss_004BA2E4[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gSeBss_004BA2E0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));

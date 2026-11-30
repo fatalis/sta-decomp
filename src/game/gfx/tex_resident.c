@@ -15,12 +15,7 @@ typedef struct {
 extern TextureLists gTextureBss_004830C0;
 extern VramBlock gVramBlocks_0047F0C0[];
 extern ResidentTexture gTextureHashBss_004800C0[];
-#ifndef NONMATCHING
 extern s32 gTexResidentSbss_00202018;
-#else
-/* data twins (src/game/data/sbss.c): gTexResidentSbss_00202018 */
-static s32 gTexResidentSbss_00202018;
-#endif
 u16 Vram_AllocForTex_0_00176BF0(ResidentTexture *, u16);
 
 ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
@@ -69,3 +64,9 @@ ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const
     gTexResidentSbss_00202018 = 0;
     return &gTextureHashBss_004800C0[index];
 }
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/sbss.c): gTexResidentSbss_00202018 */
+s32 gTexResidentSbss_00202018;
+#endif

@@ -135,15 +135,8 @@ extern u8 gDoorSbss_00202030;
 extern s32 **gPlayerSbss_002022BC;
 extern s32 gMapSbss_00201E80;
 extern s32 gGameMainSbss_00201E94;
-#ifndef NONMATCHING
 extern u8 gMapCommandSbss_00202034;
 extern s32 gMapCommandSbss_00202038;
-#else
-/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202034 */
-static u8 gMapCommandSbss_00202034;
-/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202038 */
-static s32 gMapCommandSbss_00202038;
-#endif
 extern s8 **gMapSbss_00201E80__as_MapCmd_PlaySeAtXYZ_1_0017BC00_[2];
 extern S_MapCmd_SetPlayerPos_1_0017CF40 *gPlayerSbss_002022E4__as_MapCmd_SetPlayerPos_1_0017CF40;
 extern Actor_ *gPlayerSbss_002022E4__as_MapCmd_SetPlayerVar3_0_0017CD00;
@@ -2503,7 +2496,6 @@ s32 MapCmd_SetObjectTexture_0_0017E150(s32 arg0, s32 id, s32 v) {
 /* MapCmd_QueryEnemies_0_0017E220 */
 /* cf. KFIV's LinkedPoint_StartDefault (kfiv-decomp src/game/model/linked_point.c). */
 
-
 void MapCmd_QueryEnemies_0_0017E220(Point *p)
 {
     if (p->kind == 1)
@@ -2734,3 +2726,11 @@ void MapCmd_GetSfxParamB_0_0017EAF0(Arg *a) {
 #undef DD
 #undef C
 #undef D
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202034 */
+u8 gMapCommandSbss_00202034;
+/* data twins (src/game/data/sbss.c): gMapCommandSbss_00202038 */
+s32 gMapCommandSbss_00202038;
+#endif

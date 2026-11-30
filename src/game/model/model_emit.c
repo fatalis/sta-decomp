@@ -54,12 +54,7 @@ extern Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[][2];
 extern Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[][2];
 extern u32 gModelEmitSbss_00201F4C;
 extern u32 gModelEmitSbss_00202008;
-#ifndef NONMATCHING
 extern u8 gModelEmitSdata_00201CBC[4];
-#else
-/* data twins (src/game/data/sdata.c): gModelEmitSdata_00201CBC */
-static u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
-#endif
 extern A2_Mdl_BindTexture_0_0016F440 D_00222790[];
 extern s8 gTextureFindRodata_001FB8F8[];
 void Mdl_EmitStrip_1_0016DED0(A0_Mdl_EmitStrip_1_0016DED0 *a0, A1_Mdl_EmitStrip_1_0016DED0 *a1, A2_Mdl_EmitStrip_1_0016DED0 *a2, P4 a3);
@@ -580,9 +575,10 @@ void Mdl_BindTexture_0_0016F440(A0_Mdl_BindTexture_0_0016F440 *a0, A1_Mdl_BindTe
 u32 gModelEmitSbss_00201F4C;
 u32 gModelEmitSbss_00201F50;
 u32 gModelEmitSbss_00202008;
-/* data twins (src/game/data/texture_bss.c): gModelEmitBss_0042D8C0, gModelEmitBss_0042DDC0 */
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];
-Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2];
+/* data twins (src/game/data/sdata.c): gModelEmitSdata_00201CBC */
+u8 gModelEmitSdata_00201CBC[0x4] = { 0, 0x10, 0x20, 0x40 };
 #endif
 
-
+/* .bss */
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042DDC0[0xa000 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Q_Mdl_EmitMeshVu1_1_0016E760 gModelEmitBss_0042D8C0[0x500 / sizeof(Q_Mdl_EmitMeshVu1_1_0016E760[2])][2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

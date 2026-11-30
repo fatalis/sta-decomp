@@ -4,6 +4,4 @@
 /* used by: load_menu */
 #pragma explicit_zero_data on
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 const s8 gLoadMenuRodata_001FD208[0x8] = "SLOT %d\000";
-#endif

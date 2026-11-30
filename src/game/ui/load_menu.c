@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0__as_load_menu
 #include "common.h"
 #include "m2c.h"
 #include "actor.h"
@@ -142,7 +144,6 @@ typedef struct {
 typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } Obj_LoadMenu_SelectSlotB_0_00194150;
 extern S_LoadMenu_DrawSlotInfo_2_00192110 gLoadMenuData_001F2DA0 __attribute__((aligned(16)));
 extern Row D_004A0900[];
-#ifndef NONMATCHING
 extern s8 gLoadMenuRodata_001FD128[];
 extern s8 gLoadMenuRodata_001FD138[];
 extern s8 gLoadMenuRodata_001FD148[];
@@ -150,51 +151,37 @@ extern s8 gLoadMenuRodata_001FD158[];
 extern s8 gLoadMenuRodata_001FD170[];
 extern s8 gLoadMenuRodata_001FD188[];
 extern s8 gLoadMenuRodata_001FD190[];
-#else
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD128 */
-static s8 gLoadMenuRodata_001FD128[0x10] __attribute__((aligned(8))) = "SAVEDATA%d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD138 */
-static s8 gLoadMenuRodata_001FD138[0x10] __attribute__((aligned(8))) = "HP %4d/%4d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD148 */
-static s8 gLoadMenuRodata_001FD148[0x10] __attribute__((aligned(8))) = "MP %4d/%4d\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD158 */
-static s8 gLoadMenuRodata_001FD158[0x18] __attribute__((aligned(8))) = "LOCATION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD170 */
-static s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8))) = "TIME %2d:%2d:%2d\000\000\000\000\000\000\000\000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD188 */
-static s8 gLoadMenuRodata_001FD188[0x8] = " EMPTY \000";
-/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD190 */
-static s8 gLoadMenuRodata_001FD190[0x10] __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-#endif
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .bss */
+s32 gLoadMenuBss_004A119C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1198[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gLoadMenuBss_004A1194[0x4] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gLoadMenuBss_004A1190[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gLoadMenuBss_004A118C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1188[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1184[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1180[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1150[0xc] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gLoadMenuBss_004A113C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gLoadMenuBss_004A1138[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1130[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+s32 gLoadMenuBss_004A112C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1128[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1124[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gLoadMenuBss_004A1120[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 s32 D_004A10F0[0xc];
 extern u8 D_004A0950[];
-extern struct { unsigned char : 1; unsigned char f : 1; char pad[15]; } gLoadMenuBss_004A1194;
+extern struct { unsigned char : 1; unsigned char f : 1; char pad[15]; } gLoadMenuBss_004A1194__as_load_menu;
 extern s32 gLoadMenuBss_004A1180[];
-#ifndef NONMATCHING
+extern S_LoadMenu_DrawSlot_1_00193AF0 gLoadMenuData_001F2DE0 __attribute__((aligned(16)));
 extern s32 gLoadMenuBss_004A1124[];
 extern s32 gLoadMenuBss_004A1128[];
 extern s32 gLoadMenuBss_004A1130[];
-extern s32 gLoadMenuSbss_00202140;
 extern f32 gLoadMenuBss_004A1190[];
-extern S_LoadMenu_DrawSlot_1_00193AF0 gLoadMenuData_001F2DE0 __attribute__((aligned(16)));
+extern s32 gLoadMenuSbss_00202140;
 extern s8 gLoadMenuRodata_001FD208[];
-#else
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gLoadMenuBss_004A1124 */
-static s32 gLoadMenuBss_004A1124[0x1];
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gLoadMenuBss_004A1128 */
-static s32 gLoadMenuBss_004A1128[0x1];
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gLoadMenuBss_004A1130 */
-static s32 gLoadMenuBss_004A1130[0x2];
-/* data twins (src/game/data/sbss.c): gLoadMenuSbss_00202140 */
-static s32 gLoadMenuSbss_00202140;
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gLoadMenuBss_004A1190 */
-static f32 gLoadMenuBss_004A1190[0x1];
-/* data twins (src/game/data/load_menu_draw_data.c): gLoadMenuData_001F2DE0 */
-static S_LoadMenu_DrawSlot_1_00193AF0 gLoadMenuData_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-/* data twins (src/game/data/load_menu_rodata.c): gLoadMenuRodata_001FD208 */
-static s8 gLoadMenuRodata_001FD208[0x8] = "SLOT %d\000";
-#endif
 void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 *o, s32 unused, u32 kind, s32 idx);
 void LoadMenu_HandleEvent_0_00192900(A_LoadMenu_HandleEvent_0_00192900 *a);
 void LoadMenu_SelectSlot_0_001929C0(O_LoadMenu_SelectSlot_0_001929C0 *o);
@@ -699,7 +686,7 @@ void LoadMenu_Retry_0_001937E0(Obj_LoadMenu_Retry_0_001937E0 *o)
 void LoadMenu_SetFromTitle_0_00193850(int v)
 {
     gLoadMenuSbss_00202140 = v != 0;
-    gLoadMenuBss_004A1194.f = 1;
+    gLoadMenuBss_004A1194__as_load_menu.f = 1;
 }
 
 /* LoadMenu_DrawFrame_0_00193880 */
@@ -1052,21 +1039,29 @@ void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/load_menu_bss_004A1120.c): gLoadMenuBss_004A1120, gLoadMenuBss_004A112C, gLoadMenuBss_004A1138, gLoadMenuBss_004A113C, gLoadMenuBss_004A1140, gLoadMenuBss_004A1150, gLoadMenuBss_004A1180, gLoadMenuBss_004A1184, gLoadMenuBss_004A1188, gLoadMenuBss_004A118C, gLoadMenuBss_004A1198, gLoadMenuBss_004A119C */
-s32 gLoadMenuBss_004A1120[0x1] __attribute__((aligned(16)));
-s32 gLoadMenuBss_004A112C[0x1];
-f32 gLoadMenuBss_004A1138[0x1];
-f32 gLoadMenuBss_004A113C[0x1];
-Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)];
-s32 gLoadMenuBss_004A1150[0xc];
-s32 gLoadMenuBss_004A1180[0x1];
-s32 gLoadMenuBss_004A1184[0x1];
-s32 gLoadMenuBss_004A1188[0x1];
-f32 gLoadMenuBss_004A118C[0x1];
-s32 gLoadMenuBss_004A1198[0x1];
-s32 gLoadMenuBss_004A119C[0x1];
 /* data group (src/game/data/option_lerp_data.c): D_001F2DA0__grp: gLoadMenuData_001F2DA0@0x0 */
 f32 D_001F2DA0__grp[0x8] __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-/* data group (src/game/data/load_menu_bss_004A1120.c): D_004A1194__grp: gLoadMenuBss_004A1194@0x0 */
-u8 D_004A1194__grp[0x4] __attribute__((aligned(4)));
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD128 */
+s8 gLoadMenuRodata_001FD128[0x10] __attribute__((aligned(8))) = "SAVEDATA%d\000\000\000\000\000\000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD138 */
+s8 gLoadMenuRodata_001FD138[0x10] __attribute__((aligned(8))) = "HP %4d/%4d\000\000\000\000\000\000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD148 */
+s8 gLoadMenuRodata_001FD148[0x10] __attribute__((aligned(8))) = "MP %4d/%4d\000\000\000\000\000\000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD158 */
+s8 gLoadMenuRodata_001FD158[0x18] __attribute__((aligned(8))) = "LOCATION\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD170 */
+s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8))) = "TIME %2d:%2d:%2d\000\000\000\000\000\000\000\000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD188 */
+s8 gLoadMenuRodata_001FD188[0x8] = " EMPTY \000";
+/* data twins (src/game/data/option_rodata2.c): gLoadMenuRodata_001FD190 */
+s8 gLoadMenuRodata_001FD190[0x10] __attribute__((aligned(8))) = { 0x2d, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+/* data twins (src/game/data/sbss.c): gLoadMenuSbss_00202140 */
+s32 gLoadMenuSbss_00202140;
+/* data twins (src/game/data/load_menu_rodata.c): gLoadMenuRodata_001FD208 */
+s8 gLoadMenuRodata_001FD208[0x8] = "SLOT %d\000";
 #endif
+
+/* .data */
+#pragma explicit_zero_data on
+#undef gLoadMenuData_001F2DE0
+f32 gLoadMenuData_001F2DE0[0x8] __attribute__((section(".data"))) __attribute__((aligned(16))) = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

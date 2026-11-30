@@ -67,16 +67,11 @@ typedef struct { u8 pad[8]; Sub_TexAnim_DrawAll_0_00175BB0 s; u8 pad2[0x310 - 8 
 typedef struct { int id; char pad[0x30C]; } Item;
 typedef struct { int a, b; Item item[4]; } Mgr;
 extern s32 gModelDrawSbss_00201F48;
-#ifndef NONMATCHING
 extern s32 gTextureAnimSbss_00201FEC;
-#else
-/* data twins (src/game/data/sbss.c): gTextureAnimSbss_00201FEC */
-static s32 gTextureAnimSbss_00201FEC;
-#endif
 extern s32 gModelEmitSbss_00202008;
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042D8C0[][2];
 extern T_TexAnim_InitTables_0_001746A0 gModelEmitBss_0042DDC0[][2];
-extern Elem gTextureAnimBss_00437DC0[4];
+extern Elem gTextureAnimBss_00437DC0__as_texture_anim[4];
 void TexAnim_DrawFrame_0_00174980(T_TexAnim_DrawFrame_0_00174980 *t, s32 flag, M *m, P *p);
 void TexAnim_Draw_0_00175150(T_TexAnim_Draw_0_00175150 *a0);
 void TexAnim_Update_0_001752A0(void);
@@ -270,7 +265,7 @@ void TexAnim_Update_0_001752A0(void) {
     f32 *p;
     f32 fw, fh;
     for (k = 0; k < 4; k++) {
-        t = &gTextureAnimBss_00437DC0[k].t;
+        t = &gTextureAnimBss_00437DC0__as_texture_anim[k].t;
         for (i = 0; i < t->n; i++) {
             a = &t->a[i];
             b = &t->b[i];
@@ -532,8 +527,11 @@ void TexAnim_Init_0_00175C80(void)
 #undef memset
 #undef gTextureAnimBss_00437DC0
 
+/* .bss */
+u8 gTextureAnimBss_00437DC0[0xc50] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
-/* data twins (src/game/data/texture_bss.c): gTextureAnimBss_00437DC0 */
-Elem gTextureAnimBss_00437DC0[4];
+/* data twins (src/game/data/sbss.c): gTextureAnimSbss_00201FEC */
+s32 gTextureAnimSbss_00201FEC;
 #endif

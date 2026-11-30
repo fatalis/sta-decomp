@@ -1,12 +1,7 @@
 #include "common.h"
 #include "game/interrupt.h"
 
-#ifndef NONMATCHING
 extern s32 gTimerInitSdata_00201CC0;
-#else
-/* data twins (src/game/data/sdata.c): gTimerInitSdata_00201CC0 */
-static s32 gTimerInitSdata_00201CC0 = -1;
-#endif
 extern volatile s32 gTimerTicksSbss_00202020, gTimerInitSbss_0020201C, gTimerInitSbss_00202024;
 s32 AddIntcHandler(s32 cause, void (*f)(void), s32 next);
 void EnableIntc(s32 cause);
@@ -35,4 +30,6 @@ void Timer_Init_3_001787F0(void)
 /* data twins (src/game/data/sbss.c): gTimerInitSbss_0020201C, gTimerInitSbss_00202024 */
 volatile s32 gTimerInitSbss_0020201C;
 volatile s32 gTimerInitSbss_00202024;
+/* data twins (src/game/data/sdata.c): gTimerInitSdata_00201CC0 */
+s32 gTimerInitSdata_00201CC0 = -1;
 #endif

@@ -1,12 +1,11 @@
 #include "common.h"
 
-/* bss_00222AF0: the game's .bss from 0x00222AF0, defined from the top down
+/* bss_00222B20: the game's .bss from 0x00222B20, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: ending_play, game_main, map_se_load, memory, sfx_system,
    snd_bank_iop_transfer_b, sound, sound_bank_load, sound_bank_step,
    sound_emitter, sound_start, ui_anim */
 
-#ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gSoundBankLoadBss_0022EC48[0x8]; /* also D_0022EC4A */
 s32 gSoundBankLoadBss_0022EC44[0x1];
 u8 gSoundBankLoadBss_0022EC40[0x4]; /* also D_0022EC41, D_0022EC42, D_0022EC43 */
@@ -43,6 +42,4 @@ u8 gSoundBankLoadBss_00222B5C[0x4];
 s32 gSoundBankLoadBss_00222B58[0x1];
 s32 gSoundBankLoadBss_00222B54[0x1];
 u8 gSoundBankLoadBss_00222B50[0x4];
-u8 gSoundBankLoadBss_00222B20[0x30];
-u8 gGameMainBss_00222AF0[0x30];
-#endif
+u8 gSoundBankLoadBss_00222B20[0x30] __attribute__((aligned(16)));

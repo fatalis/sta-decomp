@@ -14,12 +14,7 @@ extern E gTextureHashBss_0047F080[8];
 extern s8 gTextureFindRodata_001FB908[];
 extern s8 gTextureFindRodata_001FB909[];
 extern s8 gTextureFindRodata_001FB90A[];
-#ifndef NONMATCHING
 extern s8 gTextureHashRodata_001FB90B[];
-#else
-/* data twins (src/game/data/sfx_all_rodata.c): gTextureHashRodata_001FB90B */
-static s8 gTextureHashRodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 0, 0 };
-#endif
 extern s8 gTextureHashRodata_001FB910[];
 extern s8 gTextureHashRodata_001FB911[];
 extern s8 gTextureHashRodata_001FB912[];
@@ -223,16 +218,19 @@ void Tex_RegisterTtix_0_00178080(s32 **arg0) {
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sdata.c): gTextureHashSdata_00201CB4 */
 s32 gTextureHashSdata_00201CB4 = 0x43494454;
-/* data twins (src/game/data/texture_bss.c): gTextureHashBss_0047F080 */
-E gTextureHashBss_0047F080[8];
-/* data group (src/game/data/sfx_all_rodata.c): D_001FB910__grp: gTextureHashRodata_001FB910@0x0 */
+/* data group (src/game/data/sfx_all_rodata_001FB8F8.c): D_001FB910__grp: gTextureHashRodata_001FB910@0x0 */
 unsigned char D_001FB910__grp[0x1] __attribute__((aligned(16))) = { 0x54 };
-/* data group (src/game/data/sfx_all_rodata.c): D_001FB911__grp: gTextureHashRodata_001FB911@0x0 */
+/* data group (src/game/data/sfx_all_rodata_001FB8F8.c): D_001FB911__grp: gTextureHashRodata_001FB911@0x0 */
 unsigned char D_001FB911__grp[0x1] __attribute__((aligned(1))) = { 0x58 };
-/* data group (src/game/data/sfx_all_rodata.c): D_001FB912__grp: gTextureHashRodata_001FB912@0x0 */
+/* data group (src/game/data/sfx_all_rodata_001FB8F8.c): D_001FB912__grp: gTextureHashRodata_001FB912@0x0 */
 unsigned char D_001FB912__grp[0x1] __attribute__((aligned(2))) = { 0x4d };
-/* data group (src/game/data/texture_bss.c): gTextureHashBss_004800C0__grp: gTextureHashBss_004800C0@0x0, gTextureHashBss_004800C8@0x8, gTextureHashBss_004800D0@0x10, gTextureHashBss_004800DC@0x1c, gTextureHashBss_00483090@0x2fd0 */
+/* data group (src/game/data/texture_bss_0047F080.c): gTextureHashBss_004800C0__grp: gTextureHashBss_004800C0@0x0, gTextureHashBss_004800C8@0x8, gTextureHashBss_004800D0@0x10, gTextureHashBss_004800DC@0x1c, gTextureHashBss_00483090@0x2fd0 */
 unsigned char gTextureHashBss_004800C0__grp[0x3000] __attribute__((aligned(16)));
 /* data group (src/game/data/sfx_all_rodata.c): D_001FB8C8__grp: gTextureHashRodata_001FB8C8@0x0 */
 int D_001FB8C8__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
+/* data twins (src/game/data/sfx_all_rodata_001FB8F8.c): gTextureHashRodata_001FB90B */
+s8 gTextureHashRodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 0, 0 };
 #endif
+
+/* .bss */
+E gTextureHashBss_0047F080[8] __attribute__((section(".bss"))) __attribute__((aligned(16)));

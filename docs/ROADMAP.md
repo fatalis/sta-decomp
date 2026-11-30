@@ -236,9 +236,9 @@ the object from its owner instead:
   objects): every object of the data units, its users in the NONMATCHING
   link, and a class.
 - `tools/split_data.py --apply`: the owner gets a twin under `#ifdef
-  NONMATCHING` (written in the owner's declared type, `static` when nothing
-  else names it), the data unit's definition goes under `#ifndef
-  NONMATCHING`. The matching build compiles what it did before.
+  NONMATCHING` (written in the owner's declared type, in one block at the end of the
+  file); the NONMATCHING link leaves the data units out. The matching build
+  compiles what it did before.
 - `tools/check_data_twins.py` (ninja, part of the default target in both
   modes; `build/twins/` holds the other build's side): each twin has the
   data unit's bytes, size and relocations.
@@ -268,11 +268,11 @@ the object from its owner instead:
   access reaches past the end of.
 
 <!-- data-owners:start -->
-| objects (2026-11-28) | bss | data | rodata | sbss | sdata | all |
+| objects (2026-11-30) | bss | data | rodata | sbss | sdata | all |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| in its owner in both builds | 0 | 8 | 0 | 0 | 0 | 8 |
-| NONMATCHING twin or group in its owner | 800 | 172 | 390 | 324 | 124 | 1810 |
-| total | 800 | 180 | 390 | 324 | 124 | 1818 |
+| in its owner in both builds | 489 | 103 | 226 | 0 | 0 | 818 |
+| NONMATCHING twin or group in its owner | 311 | 77 | 138 | 324 | 124 | 974 |
+| total | 800 | 180 | 364 | 324 | 124 | 1792 |
 <!-- data-owners:end -->
 
 Every object has an owner in the NONMATCHING build. One nothing in C names
@@ -283,7 +283,16 @@ note), else to the C unit before its data unit in link order. Beyond that:
 1. **Extents** (`config/data_extents.txt`) make groups smaller: a root of
    unknown reach takes the rest of its run with it, so the run moves as
    one blob; read how far the code goes and add a line to split it.
-2. **Real moves**: rerun `tools/move_data.py` as units match; an object it
+2. **Real moves** (`tools/own_data.py`, after `./build.sh` and
+   `tools/data_owners.py --json build/data_owners.json`): moves whole runs,
+   into owners that have the section already too. Each definition stands
+   after the code (before it when it lies ahead of the owner's own objects)
+   with its section as an attribute, so the code does not change. A run is
+   taken only when the code, every address and every byte stay the same;
+   a name the owner declares with
+   another type (a struct over several objects) keeps it under an
+   `__as_OWNER` alias. Rerun it as units match, then `rm -rf asm; ./build.sh --matching`.
+   The older `tools/move_data.py`: rerun `tools/move_data.py` as units match; an object it
    moves loses both copies. 8 objects moved for both builds (with union
    and padded-struct initialisers, and qword typedefs as unions with a
    `u32 w[]` view, which keep their owners' code byte for byte); every

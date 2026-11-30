@@ -6,15 +6,8 @@
 #include "game/save.h"
 typedef union { u32 w; u8 b[4]; } Col;
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-#ifndef NONMATCHING
 extern char gDatabookCharListRodata_001FD358[];
 extern f32 gDatabookCharListSdata_00201D40;
-#else
-/* data twins (src/game/data/databook_item_reset_rodata.c): gDatabookCharListRodata_001FD358 */
-static char gDatabookCharListRodata_001FD358[0x10] __attribute__((aligned(8))) = { -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data twins (src/game/data/sdata.c): gDatabookCharListSdata_00201D40 */
-static f32 gDatabookCharListSdata_00201D40 = -2.99f;
-#endif
 char* DbChar_GetListName_1_00196C50(s32 i);
 void DbCharProc_Pos_0_00196CB0(s32 arg0, void *arg1, void *arg2);
 void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
@@ -89,3 +82,13 @@ void DbItem_Draw_0_00196E20(u8 *arg0) {
         DbItem_DrawStats_0_00196F90(gDatabookCharListSdata_00201D40);
     }
 }
+
+/* .rodata */
+#pragma explicit_zero_data on
+char gDatabookCharListRodata_001FD358[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, -0x7f, 0x48, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/sdata.c): gDatabookCharListSdata_00201D40 */
+f32 gDatabookCharListSdata_00201D40 = -2.99f;
+#endif

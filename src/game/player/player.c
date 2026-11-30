@@ -1,3 +1,5 @@
+/* views: these names have this unit's types under a link alias, their data's own below */
+#define gPlayerBss_004B4CD0 gPlayerBss_004B4CD0__as_player
 #include "actor.h"
 #include "m2c.h"
 #include "common.h"
@@ -559,14 +561,11 @@ typedef struct { char pad[0x518]; u8 *p; } S_Player_IsActionLocked_0_001C9AE0;
 typedef struct { unsigned int : 14; unsigned int f : 4; } B_Player_IsActionLocked_0_001C9AE0;
 typedef struct { char pad[0x25]; unsigned char : 1; unsigned char f : 1; } BF_25_1_1;
 extern Flags8 D_00222A50[];
-extern Big gPlayerBss_004B4C40;
+extern Big gPlayerBss_004B4C40__as_player;
 extern u64 gGsPacketBss_002F1420[];
 extern M_Player_UpdateArea_0_001BD4E0 **gMapSbss_00201E80;
 extern M_Player_UpdateArea_0_001BD4E0 **gPlayerSbss_002022BC;
 extern s32 gSoundSbss_002022B8;
-#ifdef NONMATCHING
-extern u8 gPlayerBss_004B4D10[];
-#endif
 extern u32 gGsPacketSdata_00201C5C;
 extern f32 gPlayerData_001F2080[];
 extern f32 gPlayerData_001F2084[];
@@ -582,7 +581,7 @@ extern f32 gPlayerData_001F20D4[];
 extern f32 gPlayerData_001F20D8[];
 extern f32 gMatrixFromData_001F210C[];
 extern MtxF gMatrixFromData_001F2170;
-extern Vec gPlayerBss_004B4CE0[];
+extern Vec gPlayerBss_004B4CE0__as_player[];
 extern f32 gPlayerBss_004B4CEC[];
 extern Vec gPlayerBss_004B4CD0[];
 extern f32 gPlayerBss_004B4CDC[];
@@ -648,9 +647,11 @@ extern S_Player_IsActionLocked_0_001C9AE0 *gPlayerSbss_002022E4__as_Player_IsAct
 extern void *gPlayerSbss_002022E4__as_Player_GetBodyState_1_001C9B60;
 extern s32 gPlayerSdata_00201E20__as_PlayerData_Get_2_001C9BA0;
 extern M2C_UNK gHudMarkerBss_004B4BE0[];
-#ifndef NONMATCHING
-extern f32 gPlayerSbss_002022DC;
-extern u8 gPlayerSdata_00201E24;
+extern char gStrRifle01_001FDC08[];
+extern char gStrJyo_001FDC10[];
+extern char gStrDm09_001FDC18[];
+extern char gStrDm10_001FDC20[];
+extern char gStrTen_001FDC28[];
 extern Vec gPlayerBss_004B4C50[];
 extern Vec gPlayerBss_004B4C60[];
 extern Vec gPlayerBss_004B4C70[];
@@ -659,6 +660,8 @@ extern Vec gPlayerBss_004B4C90[];
 extern Vec gPlayerBss_004B4CA0[];
 extern Vec gPlayerBss_004B4CB0[];
 extern Vec gPlayerBss_004B4CC0[];
+extern f32 gPlayerSbss_002022DC;
+extern u8 gPlayerSdata_00201E24;
 extern s32 gPlayerSbss_002022EC;
 extern s32 gPlayerSbss_00201EB0;
 extern f32 gPlayerSbss_002022E8;
@@ -668,56 +671,6 @@ extern f32 gPlayerBss_00317250[];
 extern f32 gPlayerBss_0031726C[];
 extern f32 gPlayerBss_00317270[];
 extern s32 gPlayerSbss_002022D8;
-extern char gStrRifle01_001FDC08[];
-extern char gStrJyo_001FDC10[];
-extern char gStrDm09_001FDC18[];
-extern char gStrDm10_001FDC20[];
-extern char gStrTen_001FDC28[];
-#else
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022DC */
-static f32 gPlayerSbss_002022DC;
-/* data twins (src/game/data/sdata.c): gPlayerSdata_00201E24 */
-static u8 gPlayerSdata_00201E24 = 0x80;
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4C50 */
-static Vec gPlayerBss_004B4C50[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4C60 */
-static Vec gPlayerBss_004B4C60[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4C70 */
-static Vec gPlayerBss_004B4C70[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4C80 */
-static Vec gPlayerBss_004B4C80[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4C90 */
-static Vec gPlayerBss_004B4C90[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CA0 */
-static Vec gPlayerBss_004B4CA0[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CB0 */
-static Vec gPlayerBss_004B4CB0[0x1];
-/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CC0 */
-static Vec gPlayerBss_004B4CC0[0x1];
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022EC */
-static s32 gPlayerSbss_002022EC;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_00201EB0 */
-static s32 gPlayerSbss_00201EB0;
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022E8 */
-static f32 gPlayerSbss_002022E8;
-extern f32 gPlayerBss_00317240[];
-extern f32 gPlayerBss_0031724C[];
-extern f32 gPlayerBss_00317250[];
-extern f32 gPlayerBss_0031726C[];
-extern f32 gPlayerBss_00317270[];
-/* data twins (src/game/data/sbss.c): gPlayerSbss_002022D8 */
-static s32 gPlayerSbss_002022D8;
-/* data twins (src/game/data/player_rodata.c): gStrRifle01_001FDC08 */
-static char gStrRifle01_001FDC08[0x8] = "RIFLE01\000";
-/* data twins (src/game/data/player_rodata.c): gStrJyo_001FDC10 */
-static char gStrJyo_001FDC10[0x8] = "JYO\000\000\000\000\000";
-/* data twins (src/game/data/player_rodata.c): gStrDm09_001FDC18 */
-static char gStrDm09_001FDC18[0x6] = "DM_09\000";
-/* data twins (src/game/data/player_rodata.c): gStrDm10_001FDC20 */
-static char gStrDm10_001FDC20[0x6] = "DM_10\000";
-/* data twins (src/game/data/player_rodata.c): gStrTen_001FDC28 */
-static char gStrTen_001FDC28[0x5] = "TEN\000\000";
-#endif
 extern s8 *gPlayerSbss_002022E4__as_Player_Destroy_1_001C9C30;
 extern s8 *gPlayerSbss_002022E4__as_Player_LoadModel_1_001C9CD0;
 extern u8 gHudMarkerBss_004B4BE0__as_Player_LoadModel_1_001C9CD0[];
@@ -1083,7 +1036,7 @@ void Player_DrawWeapon_0_001BCFF0(O *o) {
     o->f5A1.f.b6 = 1;
     if (!h->h->f.f.b1) return;
     D_00222A50[0].f.b3 = 1;
-    *(Big *)(s1 + 0x10) = gPlayerBss_004B4C40;
+    *(Big *)(s1 + 0x10) = gPlayerBss_004B4C40__as_player;
     c = o->x4B0->c;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex_0_0016B2D0(h, c, 5, 0);
@@ -1252,7 +1205,7 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
         sceVu0RotMatrixX__as_Player_DrawWeapon_0_001BCFF0_(&mt, &gMatrixFromData_001F2170, WRAP(-(3.1415927f * (f32)(u32)m->x158->xBE / 180.0f)));
         sceVu0RotMatrixY__as_Player_UpdateArea_0_001BD4E0(&mt, &mt, WRAP(3.1415927f * (f32)(u32)m->x158->xC0 / 180.0f));
         sceVu0ApplyMatrix__as_Player_DrawWeapon_0_001BCFF0(&v, &mt, &v);
-        sceVu0InterVector__as_Player_DrawWeapon_0_001BCFF0_(gPlayerBss_004B4CE0, &v, gPlayerBss_004B4CE0, f);
+        sceVu0InterVector__as_Player_DrawWeapon_0_001BCFF0_(gPlayerBss_004B4CE0__as_player, &v, gPlayerBss_004B4CE0__as_player, f);
         gPlayerBss_004B4CEC[0] = 1.0f;
         gPlayerSdata_00201E24 = Lerpf_3_0015DF90(u2f_Player_DrawWeapon_0_001BCFF0(gPlayerSdata_00201E24), u2f_Player_DrawWeapon_0_001BCFF0(m->x158->xC2), f);
         gPlayerSbss_002022DC += 1.0f;
@@ -4622,7 +4575,6 @@ void Camera_Update_1_001C8F90(void *a0) {
     Vec v;
     Vec t;
 
-
     p = cur();
     if (p == 0) return;
     sceVu0CopyMatrix(&m, &gMatrixFromData_001F2170);
@@ -5145,20 +5097,60 @@ G *gPlayerSdata_00201E20 = (G *)gPlayerBss_004B4D10;
 /* data twins (src/game/data/sbss.c): gPlayerSbss_002022BC, gPlayerSbss_002022E4 */
 M_Player_UpdateArea_0_001BD4E0 **gPlayerSbss_002022BC;
 Actor *gPlayerSbss_002022E4;
-/* data group (src/game/data/pad_get_connected_bss_004B4BB0.c): D_004B4C40__grp: gPlayerBss_004B4C40@0x0 */
-u8 D_004B4C40__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CD0__grp: gPlayerBss_004B4CD0@0x0, gPlayerBss_004B4CDC@0xc */
-unsigned char gPlayerBss_004B4CD0__grp[0x10] __attribute__((aligned(16)));
-/* data group (src/game/data/pad_get_connected_bss_004B4BB0.c): gPlayerBss_004B4CE0__grp: gPlayerBss_004B4CE0@0x0, gPlayerBss_004B4CEC@0xc, gPlayerBss_004B4CF0@0x10, gPlayerBss_004B4D00@0x20, gPlayerBss_004B4D04@0x24, gPlayerBss_004B4D08@0x28, gPlayerBss_004B4D0C@0x2c, gPlayerBss_004B4D10@0x30 */
-unsigned char gPlayerBss_004B4CE0__grp[0x10d0] __attribute__((aligned(16)));
 /* data group (src/game/data/player_data.c): gPlayerData_001F3860__grp: gPlayerData_001F3860@0x0, gPlayerData_001F3870@0x10, gPlayerData_001F3880@0x20 */
 int gPlayerData_001F3860__grp[0x18] __attribute__((aligned(16))) = { 0x447a0000, 0x466a6000, 0, 0x3f800000, 0x3f800000, 0x3dcccccd, 0, 0, 0x708, 0x96, 0xe10, 0x708, 0xa8c, 0x708, 0, 0, 0xa8c, 0x1c2, 0x1518, 0xa8c, 0xe10, 0xa8c, 0, 0 };
-/* data group (src/game/data/player_rodata.c): pad_001FDC2D__grp: pad_001FDC2D@0x0 */
-unsigned char pad_001FDC2D__grp[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2070__grp: gPlayerData_001F2070@0x0, gPlayerData_001F2074@0x4, gPlayerData_001F2078@0x8, gPlayerData_001F207C@0xc */
 unsigned int gPlayerData_001F2070__grp[0x4] __attribute__((aligned(16))) = { 0x40000000, 0x0, 0x3f800000, 0x0 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F2080__grp: gPlayerData_001F2080@0x0, gPlayerData_001F2084@0x4, gPlayerData_001F208C@0xc, gPlayerData_001F2090@0x10, gPlayerData_001F2094@0x14, gPlayerData_001F209C@0x1c */
 unsigned int gPlayerData_001F2080__grp[0x10] __attribute__((aligned(16))) = { 0x0, 0xc2b40000, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0x3f333333, 0x0, 0x0, 0x0, 0xbf800000, 0x0, 0x0, 0x0, 0xbf800000 };
 /* data group (src/game/data/screen_fx_flash_data_001F2060.c): gPlayerData_001F20C0__grp: gPlayerData_001F20C0@0x0, gPlayerData_001F20C4@0x4, gPlayerData_001F20C8@0x8, gPlayerData_001F20D0@0x10, gPlayerData_001F20D4@0x14, gPlayerData_001F20D8@0x18 */
 unsigned int gPlayerData_001F20C0__grp[0x10] __attribute__((aligned(16))) = { 0x43000000, 0x43000000, 0x43000000, 0x43000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x43000000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
+/* data twins (src/game/data/sbss.c): gPlayerSbss_002022DC */
+f32 gPlayerSbss_002022DC;
+/* data twins (src/game/data/sdata.c): gPlayerSdata_00201E24 */
+u8 gPlayerSdata_00201E24 = 0x80;
+/* data twins (src/game/data/sbss.c): gPlayerSbss_002022EC */
+s32 gPlayerSbss_002022EC;
+/* data twins (src/game/data/sbss.c): gPlayerSbss_00201EB0 */
+s32 gPlayerSbss_00201EB0;
+/* data twins (src/game/data/sbss.c): gPlayerSbss_002022E8 */
+f32 gPlayerSbss_002022E8;
+extern f32 gPlayerBss_00317240[];
+extern f32 gPlayerBss_0031724C[];
+extern f32 gPlayerBss_00317250[];
+extern f32 gPlayerBss_0031726C[];
+extern f32 gPlayerBss_00317270[];
+/* data twins (src/game/data/sbss.c): gPlayerSbss_002022D8 */
+s32 gPlayerSbss_002022D8;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+char gStrRifle01_001FDC08[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "RIFLE01\000";
+char gStrJyo_001FDC10[0x8] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "JYO\000\000\000\000\000";
+char gStrDm09_001FDC18[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_09\000";
+char gStrDm10_001FDC20[0x6] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "DM_10\000";
+char gStrTen_001FDC28[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = "TEN\000\000";
+unsigned char pad_001FDC2D[0x3] __attribute__((section(".rodata"))) __attribute__((aligned(1))) = { 0, 0, 0 };
+
+/* .bss */
+#undef gPlayerBss_004B4CD0
+u8 gPlayerBss_004B4D10[0x10a0] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gPlayerBss_004B4D0C[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_004B4D08[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_004B4D04[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+f32 gPlayerBss_004B4D00[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+Vec gPlayerBss_004B4CF0 __attribute__((section(".bss"))) __attribute__((aligned(16)));
+f32 gPlayerBss_004B4CEC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gPlayerBss_004B4CE0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+f32 gPlayerBss_004B4CDC[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+u8 gPlayerBss_004B4CD0[0xc] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+Vec gPlayerBss_004B4CC0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4CB0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4CA0[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4C90[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4C80[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4C70[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4C60[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+Vec gPlayerBss_004B4C50[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+u8 gPlayerBss_004B4C40[0x10] __attribute__((section(".bss"))) __attribute__((aligned(16)));

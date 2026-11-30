@@ -15,36 +15,15 @@ typedef struct { TEX *n; f32 f[4]; s16 h[4]; Col col; } E;
 extern s32 gMenuDrawSbss_002020C0;
 extern E gMenuDrawBss_0048DB60[];
 extern f32 gTextRenderSdata_00201CEC;
-#ifndef NONMATCHING
-extern u16 gTextRenderBss_0048D360[];
-extern s32 gFontLoadSbss_002020C4;
-extern Hdr **gFontLoadSbss_002020CC;
-extern s32 gFontLoadSbss_002020D0;
-extern s32 gFontLoadBss_0048D354[];
-extern s32 gFontLoadBss_0048D358[];
 extern u8 gFontLoadRodata_001FCCC0[];
 extern u8 gFontLoadRodata_001FCCD0[];
 extern u8 gFontLoadRodata_001FCCE0[];
-#else
-/* data twins (src/game/data/ui_gauge_bss.c): gTextRenderBss_0048D360 */
-static u16 gTextRenderBss_0048D360[0x400];
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020C4 */
-static s32 gFontLoadSbss_002020C4;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020CC */
-static Hdr **gFontLoadSbss_002020CC;
-/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020D0 */
-static s32 gFontLoadSbss_002020D0;
-/* data twins (src/game/data/ui_gauge_bss.c): gFontLoadBss_0048D354 */
-static s32 gFontLoadBss_0048D354[0x1];
-/* data twins (src/game/data/ui_gauge_bss.c): gFontLoadBss_0048D358 */
-static s32 gFontLoadBss_0048D358[0x2];
-/* data twins (src/game/data/ui_gauge_rodata2.c): gFontLoadRodata_001FCCC0 */
-static u8 gFontLoadRodata_001FCCC0[0x10] = "sta_font_00\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata2.c): gFontLoadRodata_001FCCD0 */
-static u8 gFontLoadRodata_001FCCD0[0x10] = "sta_font_01\000\000\000\000\000";
-/* data twins (src/game/data/ui_gauge_rodata2.c): gFontLoadRodata_001FCCE0 */
-static u8 gFontLoadRodata_001FCCE0[0x10] = "sta_font_02\000\000\000\000\000";
-#endif
+extern u16 gTextRenderBss_0048D360[];
+extern s32 gFontLoadBss_0048D354[];
+extern s32 gFontLoadBss_0048D358[];
+extern s32 gFontLoadSbss_002020C4;
+extern Hdr **gFontLoadSbss_002020CC;
+extern s32 gFontLoadSbss_002020D0;
 void Font_Load_3_00188830(s32 a0);
 void Arc_LoadFile_2_00159DD0(s32, s32, void *, s32 *);
 s32 Tex_HashName_2_00177F80(void *);
@@ -53,7 +32,6 @@ void Sjis_ToWide_2_001E5C60(u16 *, s32, u16 *, u16);
 f32 Text_MeasureWidth_2_001889E0(u16 *, s16, f32, f32);
 R *Font_FindGlyph_2_00188910(s32, u16);
 u16 *Text_ParseEscape_1_00188AF0(u16 *, Col *);
-
 
 /* Text_Render_2_00188010 */
 /* The glyph's texel size (du, dv) is finished before the entry is written:
@@ -203,6 +181,22 @@ void Font_Load_3_00188830(s32 a0) {
 f32 gTextRenderSdata_00201CEC = 22.0f;
 /* data twins (src/game/data/sbss.c): gFontLoadSbss_002020C8 */
 Hdr *gFontLoadSbss_002020C8;
-/* data twins (src/game/data/ui_gauge_bss.c): gFontLoadBss_0048D350 */
-s32 gFontLoadBss_0048D350[0x1];
+/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020C4 */
+s32 gFontLoadSbss_002020C4;
+/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020CC */
+Hdr **gFontLoadSbss_002020CC;
+/* data twins (src/game/data/sbss.c): gFontLoadSbss_002020D0 */
+s32 gFontLoadSbss_002020D0;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gFontLoadRodata_001FCCC0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_00\000\000\000\000\000";
+u8 gFontLoadRodata_001FCCD0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_01\000\000\000\000\000";
+u8 gFontLoadRodata_001FCCE0[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "sta_font_02\000\000\000\000\000";
+
+/* .bss */
+u16 gTextRenderBss_0048D360[0x400] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+s32 gFontLoadBss_0048D358[0x2] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+s32 gFontLoadBss_0048D354[0x1] __attribute__((section(".bss"))) __attribute__((aligned(4)));
+s32 gFontLoadBss_0048D350[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));

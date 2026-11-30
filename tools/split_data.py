@@ -398,29 +398,8 @@ def compile_to(src_text, owner, out, nonmatching):
 
 
 def unit_edit(unit, names_owner):
-    """The data unit with each twinned definition under #ifndef NONMATCHING
-    (one block per run of consecutive lines with one owner)."""
-    text = (ROOT / unit).read_text()
-    lines = text.split("\n")
-    idx = {}
-    for n, own in names_owner.items():
-        d = def_line(text, n)
-        idx[text[:d[0]].count("\n")] = own
-    out, i = [], 0
-    while i < len(lines):
-        if i in idx:
-            own = idx[i]
-            j = i
-            while j + 1 in idx and idx[j + 1] == own:
-                j += 1
-            out.append(f"#ifndef NONMATCHING /* the NONMATCHING build defines these in {own} */")
-            out += lines[i:j + 1]
-            out.append("#endif")
-            i = j + 1
-        else:
-            out.append(lines[i])
-            i += 1
-    return "\n".join(out)
+    """The data unit as it is: the NONMATCHING link leaves data units out."""
+    return (ROOT / unit).read_text()
 
 
 def unsplit(names_owner, unit_of):
@@ -723,7 +702,7 @@ def main():
     done, texts = {}, {}
     for own in owners:
         cand = by_owner[own]
-        statics_ok = True
+        statics_ok = False      # twins go in one block at the end of the owner
         for attempt in range(4):
             text, took, why = owner_edit(own, cand, hdr_ext, labels, statics_ok)
             if text is None:

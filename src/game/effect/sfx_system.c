@@ -28,12 +28,7 @@ typedef struct { u16 prev; u16 next; u16 sib; } N;
 typedef struct { u8 pad[0x114]; u8 b0:1; u8 b1:1; u8 b2:1; u8 pad115[0xB]; } O;
 typedef struct { char pad[0x94]; unsigned char : 3; unsigned char f : 1; } T;
 typedef struct { char pad[0x210]; T *t; } Obj;
-#ifndef NONMATCHING
 extern s32 gSfxSystemSdata_00201CB0;
-#else
-/* data twins (src/game/data/sdata.c): gSfxSystemSdata_00201CB0 */
-static s32 gSfxSystemSdata_00201CB0 = 0x61495450;
-#endif
 extern s16 gSfxSystemSdata_00201CA0;
 extern void *gSfxSystemSbss_00201FC0;
 extern L *gSfxSystemSbss_00201FD4;
@@ -283,8 +278,11 @@ void *gSfxSystemSbss_00201FC0;
 L *gSfxSystemSbss_00201FD4;
 s16 gSfxSystemSbss_00201FD8;
 s32 gSfxSystemSbss_00201FE8;
-/* data twins (src/game/data/texture_bss.c): gSfxSystemBss_0042D850 */
-s8 gSfxSystemBss_0042D850[0x30];
 /* data group (src/game/data/vibration_bss_0033F540.c): gSfxSystemBss_003406E0__grp: gSfxSystemBss_003406E0@0x0, gSfxSystemBss_003407E0@0x100 */
 unsigned char gSfxSystemBss_003406E0__grp[0xec230] __attribute__((aligned(16)));
+/* data twins (src/game/data/sdata.c): gSfxSystemSdata_00201CB0 */
+s32 gSfxSystemSdata_00201CB0 = 0x61495450;
 #endif
+
+/* .bss */
+s8 gSfxSystemBss_0042D850[0x30] __attribute__((section(".bss"))) __attribute__((aligned(16)));

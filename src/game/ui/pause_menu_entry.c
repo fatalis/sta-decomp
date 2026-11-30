@@ -9,21 +9,10 @@ typedef struct { u8 pad[0x10]; s32 count; u8 pad2[0x14]; f32 base; } Info;
 typedef struct { u8 r, g, b, a; } Col;
 typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
 extern s32 D_004A32CC[];
-#ifndef NONMATCHING
-extern s32 gPauseMenuEntrySbss_00202204;
 extern u8 gPauseMenuEntryRodata_001FD610[];
 extern u8 gPauseMenuEntryRodata_001FD648[];
 extern char gPauseMenuEntryRodata_001FD650[];
-#else
-/* data twins (src/game/data/sbss.c): gPauseMenuEntrySbss_00202204 */
-static s32 gPauseMenuEntrySbss_00202204;
-/* data twins (src/game/data/pause_menu_entry_rodata.c): gPauseMenuEntryRodata_001FD610 */
-static u8 gPauseMenuEntryRodata_001FD610[0x5] = "ITEM\000";
-/* data twins (src/game/data/pause_menu_entry_rodata2.c): gPauseMenuEntryRodata_001FD648 */
-static u8 gPauseMenuEntryRodata_001FD648[0x7] = "OPTION\000";
-/* data twins (src/game/data/pause_menu_entry_rodata2.c): gPauseMenuEntryRodata_001FD650 */
-static char gPauseMenuEntryRodata_001FD650[0x10] __attribute__((aligned(8))) = { -0x7e, 0x6f, -0x7e, 0x60, -0x7e, 0x74, -0x7e, 0x72, -0x7e, 0x64, 0, 0, 0, 0, 0, 0 };
-#endif
+extern s32 gPauseMenuEntrySbss_00202204;
 void PauseMenu_Update_0_0019E400(Menu *m);
 s32 PauseMenu_GetEntry_0_0019E780(s32 i);
 void Pause_HandleEvent_0_0019E810(Obj *o);
@@ -36,6 +25,13 @@ void Text_Draw_2_001875C0(void *p, s32 n, Col c, f32 x, f32 y, f32 s);
 /* PauseMenu_Update_0_0019E400 */
 /* PauseMenu_Update_0_0019E400 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .bss */
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gPauseMenuEntryRodata_001FD610[0x5] __attribute__((section(".rodata"))) __attribute__((aligned(16))) = "ITEM\000";
+
+s32 gPauseMenuEntryBss_004A32C8[0x6] __attribute__((section(".bss"))) __attribute__((aligned(8)));
+
 f32 D_004A32B0[0x6];
 
 void PauseMenu_Update_0_0019E400(Menu *m) {
@@ -148,6 +144,11 @@ void Pause_HandleEvent_0_0019E810(Obj *o)
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gPauseMenuEntrySbss_00202208 */
 s32 gPauseMenuEntrySbss_00202208;
-/* data twins (src/game/data/shop_bss.c): gPauseMenuEntryBss_004A32C8 */
-s32 gPauseMenuEntryBss_004A32C8[0x6] __attribute__((aligned(8)));
+/* data twins (src/game/data/sbss.c): gPauseMenuEntrySbss_00202204 */
+s32 gPauseMenuEntrySbss_00202204;
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+u8 gPauseMenuEntryRodata_001FD648[0x7] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = "OPTION\000";
+char gPauseMenuEntryRodata_001FD650[0x10] __attribute__((section(".rodata"))) __attribute__((aligned(8))) = { -0x7e, 0x6f, -0x7e, 0x60, -0x7e, 0x74, -0x7e, 0x72, -0x7e, 0x64, 0, 0, 0, 0, 0, 0 };

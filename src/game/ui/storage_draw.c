@@ -9,21 +9,11 @@ typedef union { u128 q[2]; s32 w[8]; f32 f[8]; void *p[8]; } Q2;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } Arg;
 typedef struct { s32 x0; } O;
 typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
-#ifndef NONMATCHING
 extern f32 gStorageDrawSdata_00201D90;
-#else
-/* data twins (src/game/data/sdata.c): gStorageDrawSdata_00201D90 */
-static f32 gStorageDrawSdata_00201D90 = -2.99f;
-#endif
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 extern Q2 gStorageDrawData_001F32F0;
-#ifndef NONMATCHING
 extern s32 gStorageDrawData_001F32A0[];
-#else
-/* data twins (src/game/data/title_nop_data.c): gStorageDrawData_001F32A0 */
-static s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
-#endif
 void Storage_Draw_0_001A30E0(u8 *arg0);
 void Storage_DrawStatus_0_001A31E0(f32 f);
 void Storage_Open_0_001A32A0(O *p);
@@ -161,6 +151,12 @@ extern u8 gStorageDrawData_001F32B0[];
 s32 D_001F32F0__grp[0x8] __attribute__((aligned(16))) = { 0, 5, 0, (s32)gStorageDrawData_001F32B0, 7, -0x3fc00000, 0, 0 };
 /* data twins (src/game/data/title_nop_data.c): gStorageDrawData_001F32B0 */
 u8 gStorageDrawData_001F32B0[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* data group (src/game/data/storage_draw_rodata.c): D_001FD82C__grp: gStorageDrawRodata_001FD82C@0x0 */
-int D_001FD82C__grp[0x1] __attribute__((aligned(4))) = { 0 };
+/* data twins (src/game/data/sdata.c): gStorageDrawSdata_00201D90 */
+f32 gStorageDrawSdata_00201D90 = -2.99f;
+/* data twins (src/game/data/title_nop_data.c): gStorageDrawData_001F32A0 */
+s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
 #endif
+
+/* .rodata */
+#pragma explicit_zero_data on
+int gStorageDrawRodata_001FD82C[0x1] __attribute__((section(".rodata"))) __attribute__((aligned(4))) = { 0 };

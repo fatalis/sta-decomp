@@ -7,12 +7,7 @@ typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { u8 pad[8]; u8 x8; } E;
 typedef struct { u16 v[8]; } H;
 typedef struct { f32 v[4]; } F;
-#ifndef NONMATCHING
 extern f32 gStatusSdata_00201D78;
-#else
-/* data twins (src/game/data/sdata.c): gStatusSdata_00201D78 */
-static f32 gStatusSdata_00201D78 = -2.99f;
-#endif
 void Status_Draw_0_0019DF90(E *e);
 void Status_DrawStats_0_0019E090(f32 f);
 s8* Msg_GetText_2_00195B10(s32);
@@ -79,3 +74,9 @@ void Status_DrawStats_0_0019E090(f32 f) {
     UiAnim_UpdateAll_1_0017F5C0();
     Menu_DrawFrame_0_00185390(f, 1, 5, gPauseMenuEntryBss_004A32C8[0]);
 }
+
+#ifdef NONMATCHING
+#pragma explicit_zero_data on
+/* data twins (src/game/data/sdata.c): gStatusSdata_00201D78 */
+f32 gStatusSdata_00201D78 = -2.99f;
+#endif
