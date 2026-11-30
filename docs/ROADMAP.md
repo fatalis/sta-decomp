@@ -31,8 +31,13 @@
 The functions match one by one; the code around them is still what decompiling
 leaves. In order: shared types for the core objects (`tools/type_views.py`),
 one declaration per name (`tools/headers.py`), shared inlines, files, names.
-Nothing changes an object's bytes. `tools/style_report.py --write` counts what
-is left in `src/game` (data/ aside):
+Nothing changes the ROM. `tools/style_report.py --write` counts what
+is left in `src/game` (data/ aside). Shared types are in (effects, actors, scripts,
+models, map areas, menus, sound, small types); of the declarations, the SDK's
+(`include/sdk/`) and those every unit spells alike. Next: the prototypes and externs
+still spelled more than one way (those that are matching knobs stay).
+`headers.py hoist --singles` does not test the unit that defines a name: build
+everything after it.
 
 <!-- style:start -->
 | 2026-11-30 | count |

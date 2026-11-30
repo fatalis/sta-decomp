@@ -202,7 +202,9 @@ keeps its local name as `typedef Canon Local;` (e.g. `ResNode`, `Bits8`, `UiArg`
 clang, so each member access has its real type. `find 0x114:1` lists the local
 records with a field there, `show FILE:TYPE ...` puts them in one offset table,
 `migrate CANON FILE:TYPE ... --write` moves them to a header type, function by
-function, and keeps only what leaves the unit's object byte-identical. Two
+function, and keeps only what leaves the unit's code, data and symbols the same
+(the ROM check follows). `merge NAME FILE:TYPE ...` prints one struct over a group
+of views. A view that stays says `/* a view of X, not merged */`. Two
 records that share a prefix are not one object by that alone: the array stride,
 the allocation or a pointer passed between their users has to say so.
 
