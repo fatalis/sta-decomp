@@ -980,8 +980,6 @@
 002F1640 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1680 gGameMainBss   # owner src/game/core/game_main.c
 002F16C0 gSoundEmitterBss   # owner src/game/sound/sound_emitter.c
-002F16D0 gSoundEmitterBss   # owner src/game/sound/sound_emitter.c
-002F16E0 gSoundEmitterBss   # owner src/game/sound/sound_emitter.c
 002F1700 gGameMainBss   # owner src/game/core/game_main.c
 002F1740 gGameMainBss   # owner src/game/core/game_main.c
 002F1780 gGameMainBss   # owner src/game/core/game_main.c

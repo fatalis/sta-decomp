@@ -1,4 +1,5 @@
 #include "actor.h"
+#include "game/fx.h"
 typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q;
 typedef struct {
     u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
@@ -6,8 +7,7 @@ typedef struct {
 } S;
 typedef struct { u8 pad[7]; u8 g0:7; u8 g7:1; u8 pad8[2]; u8 a0:1; u8 a1:7; u8 padB[0x39]; f32 x44; } M;
 typedef struct { u8 pad[8]; u16 x8; u8 padA[6]; s8 *x10; } Sub;
-typedef struct { u8 pad[0x8C]; f32 x8C; } X210;
-typedef struct { u8 pad[0x17C]; f32 x17C; u8 pad180[8]; u8 g0:2; u8 g2:1; u8 g3:5; u8 pad189[0x87]; X210 *x210; } E;
+typedef struct { u8 pad[0x17C]; f32 x17C; u8 pad180[8]; u8 g0:2; u8 g2:1; u8 g3:5; u8 pad189[0x87]; FxEmitter *x210; } E;
 typedef struct { u8 pad[0x4C]; f32 x4C; u8 pad50[0x120 - 0x50]; } B;
 typedef struct { f32 x, y, z; u8 pad[0x2B - 12]; u8 a; u8 pad2[4]; } C;
 typedef struct { C c[2]; } CC;
@@ -114,7 +114,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             if (1.0f < f) f = 1.0f;
 if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             if (g < 0.05f) g = 0.05f;
-            *pa = e->x17C * (bp->x4C * e->x210->x8C);
+            *pa = e->x17C * (bp->x4C * e->x210->x84.v[2]);
             *pa = mu(*pa, g);
         }
         fl = m->g7;

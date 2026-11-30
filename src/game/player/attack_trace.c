@@ -1,56 +1,47 @@
 #include "common.h"
 #include "game/effect.h"
+#include "game/fx.h"
 typedef union { u128 q[4]; f32 f[16]; s32 w[16]; } M;
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { Vec p; Vec d; } Seg;
 typedef union { u128 q[4]; struct { Vec a; Vec b; Vec c; s32 hit; f32 t1; f32 t2; } s; } Res;
-typedef struct { f32 v[3]; } V3;
-typedef struct { u8 pad[4]; u8 a, b, c; Flags8 f7; u8 pad8[0x108]; f32 t[1][5]; } E_Attack_TraceProjectile_0_001D22E0;
-typedef struct { u8 pad[0x210]; E_Attack_TraceProjectile_0_001D22E0 *e[1]; } T_Attack_TraceProjectile_0_001D22E0;
 typedef struct { u8 pad[0xC]; s32 xC; } C;
 typedef struct { u8 pad[0xA]; u16 xA; u16 xC; u16 xE; } AI_Attack_TraceProjectile_0_001D22E0;
 typedef struct { u8 pad[0x4B0]; AI_Attack_TraceProjectile_0_001D22E0 *x4B0; } A_Attack_TraceProjectile_0_001D22E0;
-typedef struct { Vec v; u8 pad10[0x80]; T_Attack_TraceProjectile_0_001D22E0 *x90; u16 x94; u8 pad96[0x6A]; Vec x100; u8 pad110[4]; Flags8 x114; } O_Attack_TraceProjectile_0_001D22E0;
 typedef struct { u8 pad[0x2C]; u8 kind:3; u8 k3:5; u8 b0:5; u8 en:1; u8 b6:2; } AI_Attack_TestActor_0_001D2890;
 typedef struct { u16 x0; u8 pad2[0x7A]; s32 x7C; u8 pad80[0x434]; AI_Attack_TestActor_0_001D2890 *x4B4[0x1A]; s8 *x51C; } A_Attack_TestActor_0_001D2890;
-typedef struct { u8 pad[0x90]; s32 x90; } O_Attack_TestActor_0_001D2890;
 typedef struct { char pad[0x2AD]; unsigned int : 2; unsigned int f : 1; } Q;
 typedef struct { u16 h; char pad[0x4AE]; Q *q; } Obj;
 typedef struct { u8 pad[0xC]; union { s32 w; Flags8 f; } c; } Ent;
-typedef struct { u8 pad[4]; u8 b4, b5, b6; } T_Attack_GetHitMask_0_001D2A80;
-typedef struct { u8 pad[0x90]; T_Attack_GetHitMask_0_001D2A80 **x90; u16 x94; } O_Attack_GetHitMask_0_001D2A80;
 typedef struct { u8 pad[0xC]; Flags8 c; Flags8 d; } S;
-typedef struct { u8 pad[4]; u8 b4, b5, b6; } E_Attack_GetParams_0_001D2C60;
-typedef struct { u8 pad[0x210]; E_Attack_GetParams_0_001D2C60 *x210[1]; } B;
-typedef struct { u8 pad[0x90]; B *x90; u16 x94; } A_Attack_GetParams_0_001D2C60;
 extern Vec gMatrixFromData_001F2140;
-s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o);
-s32 Attack_TestActor_0_001D2890(O_Attack_TestActor_0_001D2890 *o, A_Attack_TestActor_0_001D2890 *a, Ray *ray, Res *out);
+s32 Attack_TraceProjectile_0_001D22E0(FxParticle *o);
+s32 Attack_TestActor_0_001D2890(FxParticle *o, A_Attack_TestActor_0_001D2890 *a, Ray *ray, Res *out);
 u64 Attack_GetFlagB2_0_001D2A20(void *arg0);
 s32 Attack_IsActive_0_001D2A40(Obj *o);
 s32 Attack_IsNull_1_001D2A70(u16 *arg0);
-u8 Attack_GetHitMask_0_001D2A80(O_Attack_GetHitMask_0_001D2A80 *o);
+u8 Attack_GetHitMask_0_001D2A80(FxParticle *o);
 u8 Attack_GetCollFlags_0_001D2B80(S *a);
-u8* Attack_GetParams_0_001D2C60(A_Attack_GetParams_0_001D2C60 *a);
-void Fx_GetWorldMatrix_1_00163C80(O_Attack_TraceProjectile_0_001D22E0 *, Mtx *);
+u8* Attack_GetParams_0_001D2C60(FxParticle *a);
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void sceVu0CopyVector(Vec *, Vec *);
 void Seg_Init_1_001502A0(Ray *, Vec *, Vec *, f32);
 s32 Map_RaycastCapsule_0_00145D10(Vec *, Vec *, u8, s32, M *);
 s32 Map_RaycastNearest_0_00145840(Ray *, u8, s32, M *);
 A_Attack_TraceProjectile_0_001D22E0* ActorList_NextB_0_001A5710(void);
 A_Attack_TraceProjectile_0_001D22E0* ActorList_NextTargetable_0_001A5660(void);
-s32 Actor_CanTarget_0_0013BA90(T_Attack_TraceProjectile_0_001D22E0 *, A_Attack_TraceProjectile_0_001D22E0 *);
+s32 Actor_CanTarget_0_0013BA90(FxInstance *, A_Attack_TraceProjectile_0_001D22E0 *);
 s32 Enemy_IsBusy_0_0013EE40(A_Attack_TraceProjectile_0_001D22E0 *);
 void Enemy_CopyPosition_2_00140470(A_Attack_TraceProjectile_0_001D22E0 *, Vec *);
 void Seg_ClosestPoints_3_00151B20(Res*, Ray*, void *);
-s32 Attack_Ricochet_0_001D31E0(O_Attack_TraceProjectile_0_001D22E0 *, M *);
-s32 Attack_SpawnHitEffect_1_001D2CB0(O_Attack_TraceProjectile_0_001D22E0 *, A_Attack_TraceProjectile_0_001D22E0 *, u8, Res *, s32);
-s32 Actor_IsFlag1Clear_1_0013BA70(s32, A_Attack_TestActor_0_001D2890 *, s8 *, AI_Attack_TestActor_0_001D2890 *);
+s32 Attack_Ricochet_0_001D31E0(FxParticle *, M *);
+s32 Attack_SpawnHitEffect_1_001D2CB0(FxParticle *, A_Attack_TraceProjectile_0_001D22E0 *, u8, Res *, s32);
+s32 Actor_IsFlag1Clear_1_0013BA70(FxInstance *, A_Attack_TestActor_0_001D2890 *, s8 *, AI_Attack_TestActor_0_001D2890 *);
 
 /* Attack_TraceProjectile_0_001D22E0 */
 static inline f32 u2f(u32 x) { return x; }
-static inline E_Attack_TraceProjectile_0_001D22E0 *ent(T_Attack_TraceProjectile_0_001D22E0 **t, u16 *i) { return (*t)->e[*i]; }
-static inline u8 mask(O_Attack_TraceProjectile_0_001D22E0 *o) {
+static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
+static inline u8 mask(FxParticle *o) {
     u8 m = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -60,7 +51,7 @@ static inline u8 mask(O_Attack_TraceProjectile_0_001D22E0 *o) {
     return m;
 }
 
-s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
+s32 Attack_TraceProjectile_0_001D22E0(FxParticle *o) {
     s32 ret;
     Ray ray;
     M best;
@@ -73,13 +64,13 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
     Res res;
     Seg seg;
     Res r;
-    E_Attack_TraceProjectile_0_001D22E0 *e;
+    FxEmitter *e;
     s32 i1;
     u8 m1;
     s32 r3;
     s32 i2;
     u16 *pi;
-    T_Attack_TraceProjectile_0_001D22E0 **pt;
+    FxInstance **pt;
     u8 m2;
     s32 h;
     f32 min;
@@ -88,18 +79,18 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
     A_Attack_TraceProjectile_0_001D22E0 *a;
     A_Attack_TraceProjectile_0_001D22E0 *ba;
 
-    pi = &o->x94;
-    pt = &o->x90;
-    if (!ent(pt, pi)->f7.f.b1) return 0;
+    pi = &o->node;
+    pt = &o->inst;
+    if (!ent(pt, pi)->b1) return 0;
     ret = 0;
-    if (o->x114.f.b5) {
+    if (o->local) {
         Fx_GetWorldMatrix_1_00163C80(o, &m);
         sceVu0CopyVector(&pos, &m.m[3]);
     } else {
-        sceVu0CopyVector(&pos, &o->v);
+        sceVu0CopyVector(&pos, &o->pos);
     }
     e = ent(pt, pi);
-    Seg_Init_1_001502A0(&ray, &o->x100, &pos, (e->t[e->a] + e->b)[e->c * 3]);
+    Seg_Init_1_001502A0(&ray, &o->x100, &pos, (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
         C *c = (C *)Attack_GetParams_0_001D2C60((void *)o) + i1;
@@ -130,7 +121,7 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
         if (Attack_IsNull_1_001D2A70((void *)a) && !(fl & 1)) continue;
         if (Attack_IsActive_0_001D2A40((void *)a) && !(fl & 2)) continue;
         if (Attack_GetFlagB2_0_001D2A20(a) && !(fl & 8)) continue;
-        if (!Actor_CanTarget_0_0013BA90(o->x90, a)) continue;
+        if (!Actor_CanTarget_0_0013BA90(o->inst, a)) continue;
         if (Enemy_IsBusy_0_0013EE40(a)) continue;
         Enemy_CopyPosition_2_00140470(a, &v160);
         sceVu0CopyVector(&seg.p, &v160);
@@ -165,7 +156,7 @@ s32 Attack_TraceProjectile_0_001D22E0(O_Attack_TraceProjectile_0_001D22E0 *o) {
 
 /* Attack_TestActor_0_001D2890 */
 
-s32 Attack_TestActor_0_001D2890(O_Attack_TestActor_0_001D2890 *o, A_Attack_TestActor_0_001D2890 *a, Ray *ray, Res *out) {
+s32 Attack_TestActor_0_001D2890(FxParticle *o, A_Attack_TestActor_0_001D2890 *a, Ray *ray, Res *out) {
     s32 ret;
     s32 i;
     f32 best;
@@ -181,7 +172,7 @@ s32 Attack_TestActor_0_001D2890(O_Attack_TestActor_0_001D2890 *o, A_Attack_TestA
         if (!ai->en) continue;
         if (a->x0 != 0 && ai->kind == 1) continue;
         if (a->x0 != 0 && ai->kind == 2) continue;
-        if (!Actor_IsFlag1Clear_1_0013BA70(o->x90, a, seg, ai)) continue;
+        if (!Actor_IsFlag1Clear_1_0013BA70(o->inst, a, seg, ai)) continue;
         Seg_ClosestPoints_3_00151B20(&r, ray, seg);
         if (r.s.hit == 0) continue;
         if (r.s.a.w < best) {
@@ -222,15 +213,15 @@ static inline u8 bits(Ent *e) {
     return m;
 }
 
-u8 Attack_GetHitMask_0_001D2A80(O_Attack_GetHitMask_0_001D2A80 *o) {
+u8 Attack_GetHitMask_0_001D2A80(FxParticle *o) {
     u8 r;
     s32 i;
-    T_Attack_GetHitMask_0_001D2A80 *t;
+    FxEmitter *t;
     Ent *e;
 
     r = 0;
-    t = o->x90[o->x94 + 0x84];
-    { s32 a = t->b4 * 20; e = (Ent *)(t->b6 * 12 + (t->b5 * 4 + (a + (s32)t)) + 0x108); }
+    t = o->inst->emitters[o->node];
+    { s32 a = t->x4 * 20; e = (Ent *)(t->x6 * 12 + (t->x5 * 4 + (a + (s32)t)) + 0x108); }
     for (i = 0; i < 4; i++) {
         r |= bits(&e[i]);
     }
@@ -251,7 +242,7 @@ u8 Attack_GetCollFlags_0_001D2B80(S *a) {
 }
 
 /* Attack_GetParams_0_001D2C60 */
-u8 *Attack_GetParams_0_001D2C60(A_Attack_GetParams_0_001D2C60 *a) {
-    E_Attack_GetParams_0_001D2C60 *t = a->x90->x210[a->x94];
-    s32 x = t->b4 * 0x14; return (u8 *)(t->b6 * 0xC + (t->b5 * 4 + (x + (s32)t)) + 0x108);
+u8 *Attack_GetParams_0_001D2C60(FxParticle *a) {
+    FxEmitter *t = a->inst->emitters[a->node];
+    s32 x = t->x4 * 0x14; return (u8 *)(t->x6 * 0xC + (t->x5 * 4 + (x + (s32)t)) + 0x108);
 }

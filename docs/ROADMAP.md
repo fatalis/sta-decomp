@@ -1,6 +1,6 @@
 # Roadmap
 
-## Where things stand (2026-11-24)
+## Where things stand (2026-11-30)
 
 - [x] Disc extraction with SHA-1 checks
 - [x] Compilers identified (`tools/probe_compiler.py`): mwccps2 3.0b38/b50/b52
@@ -17,14 +17,41 @@
       the libraries
 - [x] objdiff progress reports (`ninja build/report.json`, `ninja progress`)
       and the committed summary in `docs/progress/` (`tools/progress.py --write`)
-- [x] 71 library units carved (`tools/carve.py`): they build from ICO's
-      C and hand-written asm in `src/sce/`, with their data, and the ROM
-      still matches
-- [ ] The other library members (SDK 2.5 changes, see step 1)
-- [ ] Split the game's `.text` into translation units
-- [ ] First game function matched in the build (14 already match as probes)
+- [x] The libraries: all 867 functions match, from C or hand-written asm in
+      `src/sce/`
+- [x] The game: 2,218 of 2,223 functions match; data 99.99%. Open: the four in
+      `wip/` (plus Mdl_Animate, which is still asm)
+- [x] One build, matching; the image also links shifted (`ninja shift`)
+- [ ] Reading like source (next section)
 - [ ] Whole-ELF match (mwldps2 output: one PROGBITS blob, `.mwcats`,
       `.comment`, `.reginfo`, the empty second PT_LOAD)
+
+## Reading like source
+
+The functions match one by one; the code around them is still what decompiling
+leaves. In order: shared types for the core objects (`tools/type_views.py`),
+one declaration per name (`tools/headers.py`), shared inlines, files, names.
+Nothing changes an object's bytes. `tools/style_report.py --write` counts what
+is left in `src/game` (data/ aside):
+
+<!-- style:start -->
+| 2026-11-30 | count |
+| --- | ---: |
+| local typedef struct/union | 2,696 |
+| type names with an address | 1,174 |
+| pad members | 2,545 |
+| `*(T *)(p + N)` | 843 |
+| `M2C_FIELD` | 751 |
+| extern variables in .c | 1,849 |
+| prototypes in .c | 4,316 |
+| `static inline` | 530 |
+| `#define` in .c | 196 |
+| goto | 118 |
+| pi literals | 417 |
+| prototypes spelled more than one way | 926 |
+| externs typed more than one way | 153 |
+| code files | 459 |
+<!-- style:end -->
 
 ## Memory map (retail ELF)
 
@@ -87,7 +114,7 @@ bytes at 0x1D6FF0 are one of their functions). The edges are function
 granular: leaf functions with no saved registers on either side still have to
 be assigned.
 
-## Next steps, in order
+## Steps so far, in order
 
 ### 1. The rest of the library units
 
@@ -266,7 +293,7 @@ their retail address:
 
 | objects still in data units | bss | data | rodata | sbss | sdata | all |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-11-30 | 136 | 42 | 110 | 324 | 124 | 736 |
+| 2026-11-30 | 133 | 42 | 110 | 324 | 124 | 733 |
 
 - `tools/own_data.py` (after `./build.sh`; `--apply`) moves whole runs, into
   owners that have the section already too. Each definition stands after the

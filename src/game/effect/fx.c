@@ -2,17 +2,8 @@
 #include "common.h"
 #include "m2c.h"
 #include "game/effect.h"
+#include "game/fx.h"
 #include "game/data.h"
-typedef struct O { Mtx m0; u8 p40[0x50]; Mtx *x90; u8 p94[0xC]; u16 xA0; u8 pA2[2]; f32 xA4; u8 pA8[0x18]; Mtx xC0; u8 p100[0x14]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 p115[0xB]; } O;
-typedef struct B {
-    u8 pad[0x10];
-    Vec x10;
-    u8 pad20[0xA0 - 0x20];
-    u16 xA0;
-    u8 padA2[0x114 - 0xA2];
-    Flags8 f114;
-    u8 pad115[0x120 - 0x115];
-} B;
 typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct {
     s32 x0;
@@ -33,8 +24,8 @@ extern s32 gFxSbss_00201F98;
 extern s32 gFxSbss_00201F9C;
 extern void *gFxSbss_00201FA0;
 s32 Fx_GetParentIdx_0_00163C40(void *arg0);
-void Fx_GetWorldMatrix_1_00163C80(O *o, Mtx *out);
-void Fx_GetWorldPos_1_00163D90(B *o, Vec *out);
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *o, Mtx *out);
+void Fx_GetWorldPos_1_00163D90(FxParticle *o, Vec *out);
 s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2);
 void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1);
 void sceVu0CopyMatrix(Mtx *, Mtx *);
@@ -51,69 +42,69 @@ void Lightning_BuildStrip_0_00164440(Entry *, u8 *, u8 *, u8 *, s32);
 s32 Fx_GetParentIdx_0_00163C40(void *arg0) {
     u16 temp_4;
 
-    temp_4 = M2C_FIELD(arg0, u16 *, 0xA0);
+    temp_4 = ((FxParticle *)arg0)->parent;
     if (temp_4 == 0xFFFF) {
         return 0;
     }
-    return gSfxSystemSbss_00201FC0 + (temp_4 * 0x120);
+    return gSfxSystemSbss_00201FC0 + temp_4 * (s32)sizeof(FxParticle);
 }
 
 /* Fx_GetWorldMatrix_1_00163C80 */
-static inline O *get(u16 id) {
+static inline FxParticle *get(u16 id) {
     if (id == 0xFFFF) return 0;
-    return &((O *)gSfxSystemSbss_00201FC0)[id];
+    return &((FxParticle *)gSfxSystemSbss_00201FC0)[id];
 }
 
-void Fx_GetWorldMatrix_1_00163C80(O *o, Mtx *out) {
+void Fx_GetWorldMatrix_1_00163C80(FxParticle *o, Mtx *out) {
     Vec v;
     Mtx r;
     Mtx p;
-    O *q;
-    sceVu0CopyMatrix(out, &o->xC0);
-    sceVu0CopyVector(&out->m[3], &o->m0.m[0]);
+    FxParticle *q;
+    sceVu0CopyMatrix(out, &o->m);
+    sceVu0CopyVector(&out->m[3], &o->pos);
     out->m[3].w = 1.0f;
-    if (o->xA4 != 0.0f) {
-        sceVu0CopyVector(&v, &o->m0.m[3]);
+    if (o->angle != 0.0f) {
+        sceVu0CopyVector(&v, &o->v30);
         v.w = 0.0f;
-        Mtx_AxisAngle_2_0015EBB0(o->xA4, &r, &v);
+        Mtx_AxisAngle_2_0015EBB0(o->angle, &r, &v);
         sceVu0MulMatrix(out, out, &r);
     }
-    if (o->b5) {
-        q = get(o->xA0);
+    if (o->local) {
+        q = get(o->parent);
         if (q != 0) {
             Fx_GetWorldMatrix_1_00163C80(q, &p);
         } else {
-            sceVu0CopyMatrix(&p, o->x90);
+            sceVu0CopyMatrix(&p, &o->inst->m);
         }
         sceVu0MulMatrix(out, &p, out);
     }
 }
 
 /* Fx_GetWorldPos_1_00163D90 */
-static inline B *parent(B *o) {
-    u16 i = o->xA0;
+static inline FxParticle *parent(FxParticle *o) {
+    u16 i = o->parent;
     if (i == 0xFFFF) return 0;
-    return &((B *)gSfxSystemSbss_00201FC0)[i];
+    return &((FxParticle *)gSfxSystemSbss_00201FC0)[i];
 }
-static inline void G(B *o, Vec *out) {
-    B *p;
+static inline void G(FxParticle *o, Vec *out) {
+    FxParticle *p;
     Vec v;
     Mtx m4;
-    p = (B *)Fx_GetParentIdx_0_00163C40(o);
-    if (o->f114.f.b5 && p) {
+    p = (FxParticle *)Fx_GetParentIdx_0_00163C40(o);
+    if (o->local && p) {
         Fx_GetWorldMatrix_1_00163C80(p, &m4);
         Fx_GetWorldPos_1_00163D90(p, &v);
-        sceVu0ApplyMatrix(out, &m4, &o->x10);
+        sceVu0ApplyMatrix(out, &m4, &o->vel);
         sceVu0AddVector(out, out, &v);
     } else {
-        sceVu0CopyVector(out, &o->x10);
+        sceVu0CopyVector(out, &o->vel);
     }
 }
 
-void Fx_GetWorldPos_1_00163D90(B *o, Vec *out) {
-    B *p3;
-    B *p1;
-    B *p2;
+void Fx_GetWorldPos_1_00163D90(FxParticle *o, Vec *out) {
+    FxParticle *p3;
+    FxParticle *p1;
+    FxParticle *p2;
     Vec w;
     Mtx m1;
     Vec u;
@@ -122,29 +113,29 @@ void Fx_GetWorldPos_1_00163D90(B *o, Vec *out) {
     Mtx m3;
 
     p1 = parent(o);
-    if (o->f114.f.b5 && p1) {
+    if (o->local && p1) {
         Fx_GetWorldMatrix_1_00163C80(p1, &m1);
         p2 = parent(p1);
-        if (p1->f114.f.b5 && p2) {
+        if (p1->local && p2) {
             Fx_GetWorldMatrix_1_00163C80(p2, &m2);
             p3 = parent(p2);
-            if (p2->f114.f.b5 && p3) {
+            if (p2->local && p3) {
                 Fx_GetWorldMatrix_1_00163C80(p3, &m3);
                 G(p3, &t);
-                sceVu0ApplyMatrix(&u, &m3, &p2->x10);
+                sceVu0ApplyMatrix(&u, &m3, &p2->vel);
                 sceVu0AddVector(&u, &u, &t);
             } else {
-                sceVu0CopyVector(&u, &p2->x10);
+                sceVu0CopyVector(&u, &p2->vel);
             }
-            sceVu0ApplyMatrix(&w, &m2, &p1->x10);
+            sceVu0ApplyMatrix(&w, &m2, &p1->vel);
             sceVu0AddVector(&w, &w, &u);
         } else {
-            sceVu0CopyVector(&w, &p1->x10);
+            sceVu0CopyVector(&w, &p1->vel);
         }
-        sceVu0ApplyMatrix(out, &m1, &o->x10);
+        sceVu0ApplyMatrix(out, &m1, &o->vel);
         sceVu0AddVector(out, out, &w);
     } else {
-        sceVu0CopyVector(out, &o->x10);
+        sceVu0CopyVector(out, &o->vel);
     }
 }
 

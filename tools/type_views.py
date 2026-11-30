@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+"""Local struct types: show them side by side, move them to one shared type.
+
+    tools/type_views.py list [FILE ...]               every local record: size, fields
+    tools/type_views.py find OFFSET[:BITS] [FILE ...] local records with a field there
+    tools/type_views.py show FILE:TYPE ...            one offset table over them
+    tools/type_views.py migrate CANON FILE:TYPE ... [-- CANON FILE:TYPE ...] [--write]
+
+Needs libclang and its Python bindings (a developer tool, not the build's): clang
+parses each unit for a 32-bit MIPS ABI, so layouts and the type of every member
+access are the compiler's, not a regex's.
+
+migrate turns TYPE (a typedef in src/game/FILE.c) into CANON (a typedef in an
+include/ header): type names, and each member access through TYPE, renamed by
+offset to CANON's member of the same type there. It is done per function: the
+ones whose unit stays byte-identical are kept (all at once, else one by one),
+the rest keep TYPE and are listed with the reason. Types that point at or hold
+each other go in one run. The typedef goes when nothing
+uses it any more. Without --write it only reports.
+"""
+import collections
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+import clang.cindex as ci
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import objfile  # noqa: E402
+
+ROOT = objfile.ROOT
+K = ci.CursorKind
+# n32: 32-bit pointers and __int128
+ARGS = ["-target", "mips64el-linux-gnuabin32", "-I", str(ROOT / "include"), "-D__MWERKS__", "-std=gnu89",
+        "-w", "-Wno-everything", "-Wno-incompatible-pointer-types", "-Wno-int-conversion",
+        "-Wno-implicit-function-declaration", "-Wno-return-type", "-ferror-limit=0"]
+
+
+def units(files):
+    if files:
+        return [path(f) for f in files]
+    return [p for p in sorted((ROOT / "src/game").rglob("*.c")) if "/data/" not in str(p)]
+
+
+def path(f):
+    return ROOT / "src/game" / (f if f.endswith(".c") else f + ".c")
+
+
+def short(p):
+    return str(p.relative_to(ROOT / "src/game"))[:-2]
+
+
+def parse(p, text=None):
+    tu = ci.Index.create().parse(str(p), args=ARGS, unsaved_files=[(str(p), text)] if text is not None else None)
+    errors = [d for d in tu.diagnostics if d.severity >= 3]
+    return tu, errors
+
+
+def here(c, p):
+    return c.location.file is not None and c.location.file.name == str(p)
+
+
+def flat(t, base=0, prefix="", arrays=False):
+    """[(bit offset, bit width, path, type)] of a record type, aggregates and their members."""
+    out = []
+    for f in t.get_canonical().get_fields():
+        off = base + f.get_field_offsetof()
+        anon = not f.spelling or "(" in f.spelling
+        name = prefix + f.spelling
+        width = f.get_bitfield_width() if f.is_bitfield() else f.type.get_size() * 8
+        if not anon:
+            out.append((off, width, name, f.type))
+        if f.type.get_canonical().kind == ci.TypeKind.RECORD and not f.is_bitfield():
+            out += flat(f.type, off, prefix if anon else name + ".", arrays)
+        elif arrays:
+            ct = f.type.get_canonical()
+            if ct.kind == ci.TypeKind.CONSTANTARRAY and ct.element_count <= 8:
+                el = ct.element_type
+                for i in range(ct.element_count):
+                    o = off + i * el.get_size() * 8
+                    out.append((o, el.get_size() * 8, f"{name}[{i}]", el))
+                    if el.get_canonical().kind == ci.TypeKind.RECORD:
+                        out += flat(el, o, f"{name}[{i}].", arrays)
+    return out
+
+
+def is_pad(name):
+    return re.fullmatch(r"_?(p|pad|rest|unused)_?[0-9A-Fa-fx]*_?", name.split(".")[-1]) is not None
+
+
+def records(tu, p):
+    """typedef name -> (cursor, record type) of the unit's own records."""
+    out = {}
+    for c in tu.cursor.get_children():
+        if c.kind == K.TYPEDEF_DECL and here(c, p):
+            t = c.underlying_typedef_type.get_canonical()
+            if t.kind == ci.TypeKind.RECORD and t.get_declaration().location.file and \
+                    t.get_declaration().location.file.name == str(p):
+                out[c.spelling] = (c, t)
+    return out
+
+
+def spec(f):
+    s = f.spelling
+    return re.sub(r"\bstruct |\bunion ", "", s)
+
+
+def field_text(x):
+    off, w, name, t = x
+    bit = f".{off % 8}" if off % 8 or w % 8 else ""
+    return f"{off // 8:#x}{bit}:{spec(t)}{f':{w}' if bit or w % 8 else ''} {name}"
+
+
+# ---- commands ---------------------------------------------------------------
+
+def cmd_list(files):
+    n = 0
+    for p in units(files):
+        tu, err = parse(p)
+        for name, (_, t) in records(tu, p).items():
+            n += 1
+            print(f"{short(p)}:{name} {t.get_size():#x}:",
+                  "; ".join(field_text(x) for x in flat(t) if not is_pad(x[2])))
+    print(n, "records")
+
+
+def cmd_find(at, files):
+    off, _, w = at.partition(":")
+    off = int(off, 0) * 8
+    w = int(w) if w else None
+    for p in units(files):
+        tu, _ = parse(p)
+        for name, (_, t) in records(tu, p).items():
+            hit = [x for x in flat(t) if x[0] == off and (w is None or x[1] == w) and not is_pad(x[2])]
+            if hit:
+                print(f"{short(p)}:{name} {t.get_size():#x}: {field_text(hit[0])}")
+
+
+def cmd_show(specs):
+    table = collections.defaultdict(lambda: collections.defaultdict(list))
+    sizes = collections.defaultdict(list)
+    for s in specs:
+        f, name = s.split(":")
+        p = path(f)
+        tu, _ = parse(p)
+        t = records(tu, p)[name][1]
+        sizes[t.get_size()].append(name)
+        used = member_uses(tu, p, t)
+        for x in flat(t):
+            if not is_pad(x[2]) or x[2] in used:
+                table[(x[0], x[1])][spec(x[3])].append(x[2])
+    print("sizes:", ", ".join(f"{k:#x} x{len(v)}" for k, v in sorted(sizes.items())))
+    for (off, w), ts in sorted(table.items()):
+        o = f"{off // 8:#05x}" + (f".{off % 8}:{w}" if off % 8 or w % 8 else "")
+        print(f"{o:12}", "; ".join(f"{t} x{len(v)} ({', '.join(sorted(set(v)))})" for t, v in ts.items()))
+
+
+def member_uses(tu, p, t):
+    decl = t.get_declaration()
+    out = set()
+    for c in tu.cursor.walk_preorder():
+        if c.kind == K.MEMBER_REF_EXPR and c.referenced is not None and c.referenced.semantic_parent == decl:
+            out.add(c.spelling)
+    return out
+
+
+# ---- migrate ----------------------------------------------------------------
+
+def find_canon(tu, name):
+    for c in tu.cursor.get_children():
+        if c.kind == K.TYPEDEF_DECL and c.spelling == name:
+            return c.underlying_typedef_type.get_canonical()
+    return None
+
+
+def header_of(canon):
+    for h in sorted((ROOT / "include").rglob("*.h")):
+        if re.search(rf"^(?:typedef\b.*)?\}}[^;\n]*\b{canon};|^typedef [^;{{]*\b{canon};", h.read_text(), re.M):
+            return h.relative_to(ROOT / "include").as_posix()
+    sys.exit(f"{canon}: no typedef in include/")
+
+
+def shape(t, names={}):
+    """A type up to what a member rename keeps: scalars by kind, arrays by element."""
+    t = t.get_canonical()
+    if t.kind in (ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY):
+        return ("[]", shape(t.element_type, names))
+    if t.kind == ci.TypeKind.POINTER:
+        return ("*", shape(t.get_pointee(), names))
+    if t.kind == ci.TypeKind.RECORD:
+        n = t.get_declaration().hash
+        return ("record", names.get(n, n))
+    return (spec(t).replace("const ", "").replace("volatile ", ""),)
+
+
+def pick(cf, off, w, bits, ty, name, hashes):
+    """CANON's path for a member at a bit offset, or (None, what is there)."""
+    at = [x for x in cf if x[0] == off]
+    if bits:
+        same = [x for x in at if x[1] == w and w % 8 | (x[3].get_canonical().get_size() * 8 != w) and
+                x[3].get_canonical().get_size() == ty.get_canonical().get_size()]
+        same = same or [x for x in at if x[1] == w and x[3].get_canonical().get_size() == ty.get_canonical().get_size()]
+    else:
+        want = shape(ty, hashes)
+        same = [x for x in at if x[1] % 8 == 0 and shape(x[3], hashes) == want and
+                (x[1] == w or want[0] == "[]")]
+    if not same and not bits and spec(ty.get_canonical()) in ("int", "unsigned int"):
+        same = [x for x in at if x[1] == 32 and spec(x[3].get_canonical()) in ("int", "unsigned int")]
+    if same:
+        # the one of the same name, else the shallowest
+        same.sort(key=lambda x: (x[2].split(".")[-1] != name, x[2].count(".") + x[2].count("[")))
+        return same[0][2], ""
+    got = ", ".join(field_text(x) for x in at[:3]) or "nothing"
+    return None, f"{name} at {off // 8:#x}: {spec(ty)}{f':{w}' if bits else ''}, {{CANON}} has {got}"
+
+
+def edits(tu, p, text, names, canons):
+    """group (function or declaration) -> ([(start, end, new)], [why not])."""
+    data = text.encode()
+    recs = records(tu, p)
+    todo = {n: recs[n] for n in names if n in recs}
+    decls = {t.get_declaration().hash: n for n, (_, t) in todo.items()}
+    # a local record and its canon have one shape
+    hashes = {t.get_declaration().hash: names[n] for n, (_, t) in todo.items()}
+    hashes.update({canons[n].get_declaration().hash: names[n] for n in todo})
+    flats = {n: flat(canons[n], arrays=True) for n in todo}
+    out = collections.defaultdict(lambda: ([], []))
+
+    def width(f):
+        return f.get_bitfield_width() if f.is_bitfield() else f.type.get_size() * 8
+
+    def base_of(c):
+        k = [x for x in c.get_children() if x.kind.is_expression()]
+        while k and k[0].kind in (K.UNEXPOSED_EXPR,) and len(list(k[0].get_children())) == 1:
+            k = list(k[0].get_children())
+        return k[0] if k else None
+
+    def owner(c):
+        par = c.referenced.semantic_parent if c.referenced is not None else None
+        # members of anonymous records belong to what holds them
+        return par.hash if par is not None else None
+
+    def chain(c):
+        """The member tokens from the local record down to c (a.b.c), or None."""
+        ms, off = [], 0
+        while True:
+            ms.insert(0, c)
+            off += c.referenced.get_field_offsetof()
+            if owner(c) in decls:
+                return ms, off
+            b = base_of(c)
+            if b is None or b.kind != K.MEMBER_REF_EXPR or b.referenced is None or \
+                    b.type.get_canonical().kind != ci.TypeKind.RECORD:
+                return None
+            c = b
+
+    args = set()
+    for x in tu.cursor.walk_preorder():
+        if x.kind == K.CALL_EXPR and here(x, p):
+            for y in x.get_arguments():
+                while y is not None and y.kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR, K.CSTYLE_CAST_EXPR):
+                    k = [z for z in y.get_children() if z.kind.is_expression()]
+                    y = k[0] if len(k) == 1 else None
+                if y is not None and y.kind == K.MEMBER_REF_EXPR:
+                    args.add((y.extent.start.offset, y.extent.end.offset))
+
+    def decays(c):
+        """An array member passed to a call as it stands."""
+        return (c.extent.start.offset, c.extent.end.offset) in args
+
+    def tok(c):
+        o = c.location.offset
+        return (o, o + len(c.spelling)) if data[o:o + len(c.spelling)] == c.spelling.encode() else None
+
+    def ref(c, key):
+        if c.kind == K.TYPE_REF and here(c, p):
+            n = c.referenced.spelling
+            if n in todo and c.referenced == todo[n][0]:
+                o = c.location.offset
+                if data[o:o + len(n)] == n.encode():
+                    out[key][0].append((o, o + len(n), names[n]))
+                else:
+                    out[key][1].append(f"{n} in a macro")
+        if c.kind == K.MEMBER_REF_EXPR and c.referenced is not None and here(c, p):
+            ch = chain(c)
+            if ch:
+                ms, off = ch
+                n = decls[owner(ms[0])]
+                f = c.referenced
+                new, why = pick(flats[n], off, width(f), f.is_bitfield(), f.type, f.spelling, hashes)
+                a, z = tok(ms[0]), tok(ms[-1])
+                if not why and (a is None or z is None):
+                    why = f"{c.spelling} in a macro"
+                adr = None
+                if why and not f.is_bitfield() and f.type.get_canonical().kind == ci.TypeKind.CONSTANTARRAY and \
+                        decays(c) and a and z:
+                    at = [x for x in flats[n] if x[0] == off and x[1] % 8 == 0]
+                    if at:
+                        at.sort(key=lambda x: (x[2].count(".") + x[2].count("["), -x[1]))
+                        adr = at[0]
+                if adr:
+                    new = adr[2]
+                    s = c.extent.start.offset
+                    if adr[3].get_canonical().kind != ci.TypeKind.CONSTANTARRAY:
+                        out[key][0].append((s, s, "&"))
+                    out[key][0].append((a[0], z[1], new))
+                    b = base_of(ms[0])
+                    if b is not None:
+                        ref(b, key)
+                    return
+                if why and len(ms) > 1:
+                    pass                    # its outer members may map on their own
+                elif why:
+                    out[key][1].append(why.replace("{CANON}", names[n]))
+                else:
+                    if data[a[0]:z[1]] != new.encode():
+                        out[key][0].append((a[0], z[1], new))
+                    b = base_of(ms[0])
+                    if b is not None:
+                        ref(b, key)
+                    return
+        for k in c.get_children():
+            ref(k, key)
+
+    for c in tu.cursor.get_children():
+        if not here(c, p):
+            continue
+        if c.kind == K.TYPEDEF_DECL or c.kind in (K.STRUCT_DECL, K.UNION_DECL):
+            if c.kind == K.TYPEDEF_DECL and c.spelling in todo:
+                continue
+            if c.kind == K.TYPEDEF_DECL:
+                ref(c, f"type {c.spelling}")
+            elif not any(c == t.get_declaration() for _, t in todo.values()):
+                for k in c.get_children():
+                    ref(k, f"record {c.hash}")
+            continue
+        ref(c, c.spelling)
+    return out
+
+
+def code_by_function(path):
+    o = objfile.Obj(path)
+    out = {}
+    for name, s in o.byname.items():
+        if s["st_info"]["type"] == "STT_FUNC" and isinstance(s["st_shndx"], int):
+            sec = o.secs[s["st_shndx"]]
+            a, z = s["st_value"], s["st_value"] + s["st_size"]
+            rel = [(x, ty, sy.name if not sy.name.startswith("@") else "@") for x, ty, sy, _ in o.rels[s["st_shndx"]]
+                   if a <= x < z]
+            out[name] = (sec.data()[a:z], rel)
+    return out
+
+
+def apply(text, groups):
+    data = bytearray(text.encode())
+    for s, e, new in sorted({x for g in groups for x in g}, key=lambda x: (x[0], x[1]), reverse=True):
+        data[s:e] = new.encode()
+    return data.decode()
+
+
+def add_include(text, hdr):
+    if f'#include "{hdr}"' in text:
+        return text
+    ms = list(re.finditer(r'^#include [^\n]*\n', text, re.M))
+    at = ms[-1].end() if ms else 0
+    return text[:at] + f'#include "{hdr}"\n' + text[at:]
+
+
+def drop_unused(p, text, names):
+    """Remove the typedefs of names the unit no longer uses."""
+    for n in names:
+        if len(re.findall(rf"\b{n}\b", re.sub(r"/\*.*?\*/", "", text, flags=re.S))) != 1:
+            continue
+        tu, _ = parse(p, text)
+        r = records(tu, p).get(n)
+        if not r:
+            continue
+        data = text.encode()
+        s, e = r[0].extent.start.offset, r[0].extent.end.offset
+        e = data.index(b";", e) + 1
+        if data[e:e + 1] == b"\n":
+            e += 1
+        text = (data[:s] + data[e:]).decode()
+    return text
+
+
+def migrate_unit(p, names, write):
+    """names: local type -> canon. Returns (converted groups, {group: why})."""
+    tmp = Path(tempfile.mkdtemp(dir=ROOT / "build"))
+    rel = str(p.relative_to(ROOT))
+    old = p.read_text()
+    text = old
+    for canon in sorted(set(names.values())):
+        text = add_include(text, header_of(canon))
+    out = tmp / "o.o"
+    last = {}
+
+    def obj(t):
+        e = objfile.compile_err(t, rel, out)
+        last["err"] = e
+        return out.read_bytes() if e is None else None
+
+    want = obj(old)
+    base = code_by_function(out)
+    try:
+        if obj(text) != want:
+            return [], {"*": "the header changes the unit"}
+        tu, err = parse(p, text)
+        # CodeWarrior takes casts as lvalues, clang drops the statement: an access
+        # it did not see is left as it was, and the compiler below says so
+        if [e for e in err if "lvalue" not in e.spelling]:
+            return [], {"*": f"clang: {err[0].spelling}"}
+        canons = {n: find_canon(tu, c) for n, c in names.items()}
+        names = {n: c for n, c in names.items() if n in records(tu, p)}      # the rest are done
+        groups = edits(tu, p, text, names, canons)
+        why = {k: "; ".join(sorted(set(w))) for k, (e, w) in groups.items() if w}
+        ok = [k for k in groups if k not in why and groups[k][0]]
+        # prototypes and externs share a key with the function they declare
+        while ok:
+            got = obj(apply(text, [groups[k][0] for k in ok]))
+            if got == want:
+                break
+            bad = []
+            if got is not None:
+                now = code_by_function(out)
+                bad = [k for k in ok if k in base and base[k] != now.get(k)]
+            if bad:
+                for k in bad:
+                    why[k] = "code differs"
+                ok = [k for k in ok if k not in bad]
+                continue
+            if "-v" in sys.argv:
+                print((last["err"] or "differs outside the functions")[:600])
+            # which of them it is: grow from nothing, until nothing more fits
+            kept, rest, grew = [], ok, True
+            while grew:
+                grew = False
+                for k in list(rest):
+                    if obj(apply(text, [groups[j][0] for j in kept + [k]])) == want:
+                        kept.append(k)
+                        rest = [x for x in rest if x != k]
+                        grew = True
+            for k in rest:
+                why[k] = "does not compile to the same object on its own"
+            ok = kept
+            break
+        new = apply(text, [groups[k][0] for k in ok])
+        new = drop_unused(p, new, list(names))
+        if obj(new) != want:
+            return [], {"*": "differs once its typedefs are dropped"}
+        if write and ok:
+            p.write_text(new)
+        return ok, why
+    finally:
+        for f in tmp.iterdir():
+            f.unlink()
+        tmp.rmdir()
+
+
+def cmd_migrate(args, write):
+    by = collections.defaultdict(dict)
+    while args:
+        n = args.index("--") if "--" in args else len(args)
+        for s in args[1:n]:
+            f, name = s.split(":")
+            by[path(f)][name] = args[0]
+        args = args[n + 1:]
+    done = left = 0
+    for p, names in by.items():
+        ok, why = migrate_unit(p, names, write)
+        done += len(ok)
+        left += len(why)
+        print(f"{short(p)}: {len(ok)} converted, {len(why)} left")
+        for k, w in why.items():
+            print(f"    {k}: {w}")
+    print(f"{done} converted, {left} left" + ("" if write else " (dry run)"))
+
+
+def main():
+    a = sys.argv[1:]
+    write = "--write" in a
+    a = [x for x in a if x != "--write"]
+    if a[:1] == ["list"]:
+        cmd_list(a[1:])
+    elif a[:1] == ["find"] and len(a) > 1:
+        cmd_find(a[1], a[2:])
+    elif a[:1] == ["show"] and len(a) > 1:
+        cmd_show(a[1:])
+    elif a[:1] == ["migrate"] and len(a) > 2:
+        cmd_migrate([x for x in a[1:] if x != "-v"], write)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

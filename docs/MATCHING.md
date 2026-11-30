@@ -196,6 +196,16 @@ that differs per caller) shows up as a conflict and stays local.
 A struct spelled the same in several units goes into a header once; the unit
 keeps its local name as `typedef Canon Local;` (e.g. `ResNode`, `Bits8`, `UiArg`).
 
+### Moving local types to a shared one
+
+`tools/type_views.py` (needs clang's Python bindings) reads every unit with
+clang, so each member access has its real type. `find 0x114:1` lists the local
+records with a field there, `show FILE:TYPE ...` puts them in one offset table,
+`migrate CANON FILE:TYPE ... --write` moves them to a header type, function by
+function, and keeps only what leaves the unit's object byte-identical. Two
+records that share a prefix are not one object by that alone: the array stride,
+the allocation or a pointer passed between their users has to say so.
+
 ## Struct candidates
 
 Globals accessed at many offsets across unmatched code, worth a shared header in `include/` (like `actor.h`):

@@ -73,6 +73,9 @@ void sceGsSwapDBuff(s8 *, s32);
 
 /* GsPkt_ResetFrame_1_00153770 */
 /* .bss */
+/* .bss */
+Mtx gSoundEmitterBss_002F16C0;
+
 Mtx gGameMainBss_002F1680;
 Mtx gGsPacketBss_002F1640;
 Mtx gGsPacketBss_002F1600;

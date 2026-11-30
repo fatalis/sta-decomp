@@ -1,25 +1,6 @@
 #include "common.h"
+#include "game/fx.h"
 typedef union { u32 w; struct { u8 s : 3; u8 r : 5; } f; } ST;
-typedef struct {
-    Vec p;
-    Vec x10;
-    u8 pad20[0x34];
-    f32 x54;
-    u8 pad58[8];
-    f32 x60;
-    u8 pad64[4];
-    f32 x68;
-    f32 x6C;
-    u8 pad70[0x18];
-    f32 x88;
-    u8 pad8C[0x1C];
-    ST xA8;
-    u8 padAC[8];
-    f32 xB4;
-    f32 xB8;
-    u8 padBC[0x58];
-    Flags8 x114;
-} O;
 f32 sqrtf(f32);
 s8 *ActorList_Next_2_001A5460(s32 *);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
@@ -33,7 +14,7 @@ f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0Normalize(Vec *, Vec *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(Vec *, Vec *);
-f32 Vec_Distance_3_00146940(Vec *, O *);
+f32 Vec_Distance_3_00146940(Vec *, FxParticle *);
 void EnemyScr_Event2015_1_00141510(s8 *, u8, s32, s32);
 extern Vec gZeroVec_003139A0;
 extern Mtx gMatrixFromData_001F2170;
@@ -63,7 +44,7 @@ static inline f32 wrapAngle(f32 a) {
     return (remainder + bias) - 3.1415927f;
 }
 
-static inline void orbit(Vec *v, f32 t, s8 *p, O *o) {
+static inline void orbit(Vec *v, f32 t, s8 *p, FxParticle *o) {
     Mtx m;
     f32 a = 3.1415927f * t;
     v->y = 100.0f * Angle_Wrap2PiB_2_00146B90(a);
@@ -78,7 +59,7 @@ static inline void orbit(Vec *v, f32 t, s8 *p, O *o) {
 
 static inline s32 ok(void) { return gPlayerSbss_002022BC && *gPlayerSbss_002022BC; }
 
-void FxProc_ChaseEnemy_0_00148D00(O *o, f32 dt) {
+void FxProc_ChaseEnemy_0_00148D00(FxParticle *o, f32 dt) {
     ST st;
     u16 id;
     s8 *p;
@@ -91,23 +72,23 @@ void FxProc_ChaseEnemy_0_00148D00(O *o, f32 dt) {
     Vec v;
     Vec d;
 
-    st.w = o->xA8.w;
+    st.w = o->xA8;
     id = (u32)o->xB8;
     if (id) p = find(id);
     else p = 0;
     if (p == 0) {
-        o->x88 = (f32)(u32)(o->x114.f.b1 = 0);
+        o->life = (f32)(u32)(o->b1 = 0);
         return;
     }
     s = ((volatile ST *)&st)->f.s;
     switch (s) {
     case 0:
-        o->x10.x = 0.0f;
-        o->x10.y = -100.0f;
-        o->x10.z = 0.0f;
-        o->x10.w = 0.0f;
+        o->vel.x = 0.0f;
+        o->vel.y = -100.0f;
+        o->vel.z = 0.0f;
+        o->vel.w = 0.0f;
         done = 2.0f < o->xB4;
-        if (done) sceVu0CopyVector(&o->x10, &gZeroVec_003139A0);
+        if (done) sceVu0CopyVector(&o->vel, &gZeroVec_003139A0);
         break;
     case 1:
     case 2:
@@ -133,13 +114,13 @@ void FxProc_ChaseEnemy_0_00148D00(O *o, f32 dt) {
             break;
         }
         sp *= dt;
-        sceVu0SubVector(&d, &v, &o->p);
+        sceVu0SubVector(&d, &v, &o->pos);
         if (sp < sqrtf(sceVu0InnerProduct(&d, &d))) {
             sceVu0Normalize(&d, &d);
             sceVu0ScaleVector(&d, &d, sp);
         }
-        sceVu0AddVector(&o->p, &o->p, &d);
-        sceVu0CopyVector(&o->x10, &gZeroVec_003139A0);
+        sceVu0AddVector(&o->pos, &o->pos, &d);
+        sceVu0CopyVector(&o->vel, &gZeroVec_003139A0);
         if (s == 1) done = Vec_Distance_3_00146940(&v, o) < 300.0f;
         if (s == 2) done = h < o->xB4;
         if (s == 3) done = 1.8f * r < Vec_Distance_3_00146940(Enemy_Ptr6F0_1_0013FFA0(p), o);
@@ -147,7 +128,7 @@ void FxProc_ChaseEnemy_0_00148D00(O *o, f32 dt) {
             done = Vec_Distance_3_00146940(Enemy_Ptr6F0_1_0013FFA0(p), o) < 100.0f;
             if (done) {
                 EnemyScr_Event2015_1_00141510(p, ok() ? **gPlayerSbss_002022BC : 0, 3, 0);
-                o->x88 = (f32)(u32)(o->x114.f.b1 = 0);
+                o->life = (f32)(u32)(o->b1 = 0);
             }
         }
         break;
@@ -158,5 +139,5 @@ void FxProc_ChaseEnemy_0_00148D00(O *o, f32 dt) {
     } else {
         o->xB4 += dt;
     }
-    o->xA8.w = st.w;
+    o->xA8 = st.w;
 }
