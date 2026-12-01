@@ -127,7 +127,6 @@ void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
 s32 Snd_PlaySeAt(s32, s32, Vec *);
 s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
-void Enemy_CopyRotation(void *, Vec *);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
 void Inventory_ChangeCount(s32, s32, s32);

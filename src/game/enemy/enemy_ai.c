@@ -96,8 +96,6 @@ s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
 void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
 void Enemy_UpdateModelMatrix(Actor *);
 R *Enemy_GetParamPtr290(Actor *);
-f32 *Enemy_GetPositionPtr(Actor *);
-void Enemy_CopyRotation(Actor *, Vec *);
 u16 Enemy_GetMaxHp(Actor *);
 
 #define B613(a) ((a)->unk_613)
@@ -223,7 +221,7 @@ void Enemy_InitState(Actor *a0) {
     p->x8[6] = 0.0f;
     p->x8[7] = 1.0f;
     p->x8[8] = 0.0f;
-    p->x2C = Enemy_GetPositionPtr(a0)[1];
+    p->x2C = Enemy_GetPositionPtr(a0)->y;
     p->x30[0] = 0;
     ((u8 *)&p->x4C)[0] = 0;
     p->x30[1] = 0;

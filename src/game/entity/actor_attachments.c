@@ -36,7 +36,6 @@ s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
-f32 *Enemy_GetPositionPtr(Actor *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 s32 Enemy_GetCollider(void *, u8, void *, void *);
 void Draw_ShadowDisc(ActorPart *);
@@ -217,9 +216,9 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         sceVu0MulMatrix(&M, &M, &e->unk_E0);
         sceVu0AddVector(&M.m[3], &e->unk_A0, &V);
         sceVu0CopyMatrix(S->frame + (n + 1) * 0x140 + 0x100, &M);
-        if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)[1] <= 5000.0f)) {
+        if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)->y <= 5000.0f)) {
             Enemy_HidePart(a, id);
-            e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)[1];
+            e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)->y;
         }
     }
 }

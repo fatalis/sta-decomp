@@ -118,20 +118,19 @@ s32 Snd_PlaySeAt(s32 a, s32 b, f32 *v);
 void *MapObj_FindById(u16, u16);
 u8 Msg_ShowWrap(void *, s32);
 
-void *Enemy_Ptr700(void *arg0) {
-    return (u8 *)arg0 + 0x700;
+Vec *Enemy_Ptr700(Actor *arg0) {
+    return &arg0->unk_6E0[2];
 }
 
-Vec *Enemy_Ptr6F0(void *arg0) {
-    return (u8 *)arg0 + 0x6F0;
+Vec *Enemy_Ptr6F0(Actor *arg0) {
+    return &arg0->unk_6E0[1];
 }
 
 Vec *Enemy_Ptr6E0(Actor *arg0) {
-    return (u8 *)arg0 + 0x6E0;
+    return arg0->unk_6E0;
 }
 
-f32 Enemy_GetAngleToPlayer(Actor *a0_in) {
-    s8 *a0 = (s8 *)a0_in;
+f32 Enemy_GetAngleToPlayer(Actor *a0) {
     Vec v;
     f32 y;
     f32 d;
@@ -139,7 +138,7 @@ f32 Enemy_GetAngleToPlayer(Actor *a0_in) {
 
     y = Player_GetRotationPtr()->y;
     Player_CopyPosition(&v);
-    sceVu0SubVector(&v, *(Vec **)(*(s8 **)(a0 + 0x518) + 0x198), &v);
+    sceVu0SubVector(&v, &a0->body->ctl.body->pos, &v);
     a = PI + atan2f(v.x, v.z);
     a = WRAP(a);
     y = WRAP(y);
@@ -159,9 +158,9 @@ f32 Enemy_GetYawToPlayer(Actor *a) {
     f32 d;
     Vec v;
 
-    r = *(f32 *)(*(s8 **)&(s8 *)a->body->ctl.body + 0x24);
+    r = a->body->ctl.body->rot.y;
     Player_CopyPosition(&v);
-    sceVu0SubVector(&v, &v, a->body->ctl.body);
+    sceVu0SubVector(&v, &v, &a->body->ctl.body->pos);
     d = PI + atan2f(v.x, v.z);
     d = WRAP(d) - r;
     if (!(d <= PI)) {
@@ -182,67 +181,62 @@ f32 Enemy_GetDistSqToPlayer(Actor *o) {
     return sqrtf(sceVu0InnerProduct(v, v));
 }
 
-void Enemy_CopyVec690(s8 *obj, s8 *v) {
-    sceVu0CopyVector(v, (f32 *)(obj + 0x690));
+void Enemy_CopyVec690(Actor *obj, Vec *v) {
+    sceVu0CopyVector(v, &obj->unk_620[7]);
 }
 
-void Enemy_CopyVec680(s8 *obj, s8 *v) {
-    sceVu0CopyVector(v, (f32 *)(obj + 0x680));
+void Enemy_CopyVec680(Actor *obj, Vec *v) {
+    sceVu0CopyVector(v, &obj->unk_620[6]);
 }
 
-void *Enemy_PtrVec670(void *arg0) {
-    return (u8 *)arg0 + 0x670;
+Vec *Enemy_PtrVec670(Actor *arg0) {
+    return &arg0->unk_620[5];
 }
 
-void Enemy_CopyVec670(s8 *obj, s8 *v) {
-    sceVu0CopyVector(v, (f32 *)(obj + 0x670));
+void Enemy_CopyVec670(Actor *obj, Vec *v) {
+    sceVu0CopyVector(v, &obj->unk_620[5]);
 }
 
-Vec *Enemy_PtrVec660(s8 *arg0) {
-    return (u8 *)arg0 + 0x660;
+Vec *Enemy_PtrVec660(Actor *arg0) {
+    return &arg0->unk_620[4];
 }
 
-void Enemy_CopyVec660(s8 *obj, s8 *v) {
-    sceVu0CopyVector(v, (f32 *)(obj + 0x660));
+void Enemy_CopyVec660(Actor *obj, Vec *v) {
+    sceVu0CopyVector(v, &obj->unk_620[4]);
 }
 
-void Enemy_GetRightVector(s8 *o_in, Vec *v_in) {
-    Actor *o = (Actor *)o_in;
-    f32 *v = (f32 *)v_in;
+void Enemy_GetRightVector(Actor *o, Vec *v) {
     f32 a = o->body->ctl.body->rot.y;
 
     a += 1.5707964f;
-    v[0] = -sinf(a);
-    v[1] = 0.0f;
-    v[2] = -cosf(a);
+    v->x = -sinf(a);
+    v->y = 0.0f;
+    v->z = -cosf(a);
 }
 
-/* Warning: Gap in callee-saved word stack region.
- * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
-void Enemy_GetForwardVector(s8 *arg0, Vec *arg1) {
-    f32 temp_f20;
+void Enemy_GetForwardVector(Actor *arg0, Vec *arg1) {
+    f32 a;
 
-    temp_f20 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), void **, 0x198), f32 *, 0x24);
-    M2C_FIELD(arg1, f32 *, 0) = (f32)-sinf(temp_f20);
-    M2C_FIELD(arg1, s32 *, 4) = 0;
-    M2C_FIELD(arg1, f32 *, 8) = (f32)-cosf(temp_f20);
+    a = arg0->body->ctl.body->rot.y;
+    arg1->x = -sinf(a);
+    arg1->y = 0.0f;
+    arg1->z = -cosf(a);
 }
 
-s32 Enemy_GetRotationPtr(void *arg0) {
-    return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198) + 0x20;
+Vec *Enemy_GetRotationPtr(Actor *arg0) {
+    return &arg0->body->ctl.body->rot;
 }
 
-void Enemy_CopyRotation(void *arg0, s32 arg1) {
-    sceVu0CopyVector((void *)arg1,
-            (void *)(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198) + 0x20));
+void Enemy_CopyRotation(Actor *arg0, Vec *arg1) {
+    sceVu0CopyVector(arg1, &arg0->body->ctl.body->rot);
 }
 
-s32 Enemy_GetPositionPtr(void *arg0) {
-    return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198);
+Vec *Enemy_GetPositionPtr(Actor *arg0) {
+    return &arg0->body->ctl.body->pos;
 }
 
 void Enemy_CopyPosition(Actor *arg0, Vec *arg1) {
-    sceVu0CopyVector(arg1, (void *)(M2C_FIELD(arg0->body, s32 *, 0x198)));
+    sceVu0CopyVector(arg1, &arg0->body->ctl.body->pos);
 }
 
 static inline u32 cv(f32 x) {
@@ -1725,7 +1719,7 @@ void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
         Enemy_GetRightVector(o, &B);
         A_EnemyCmd_Nop.x = A_EnemyCmd_Nop.x + B.x * f3;
         A_EnemyCmd_Nop.z = A_EnemyCmd_Nop.z + B.z * f3;
-        Enemy_CopyRotation(o, (s32)&C_EnemyCmd_Nop);
+        Enemy_CopyRotation(o, &C_EnemyCmd_Nop);
         r = Player_HoldItem(id, k, &A_EnemyCmd_Nop, &C_EnemyCmd_Nop);
     }
     if (r == 0) {
@@ -1772,7 +1766,7 @@ void EnemyCmd_SpawnEffectB(ScriptCmd *a0) {
         Enemy_GetRightVector(pl, &d);
         p.x += d.x * f20;
         p.z += d.z * f20;
-        Enemy_CopyRotation(pl, (s32)&q);
+        Enemy_CopyRotation(pl, &q);
         r = Player_PlaceItem(n, &p, &q, 0);
     }
     if (r == 0) {

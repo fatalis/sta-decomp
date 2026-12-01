@@ -106,7 +106,6 @@ extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
 extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
 s32 Player_GetBody(void);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
-s32 Enemy_GetPositionPtr(void *);
 /* The definition returns u8 (lbu); this unit compares the result at s32, and a u8
    result or a cast or a local changes the code here. */
 s32 Enemy_IsAiDisabled(void);
@@ -123,7 +122,6 @@ void *Player_GetPosition(void);
 s8 *Attack_SpawnSfx(s32, s8 *, s32, f32, u8, Rec10a *, s32, s32);
 void Attack_PlaySe(void *, u8, void *, void *, s32);
 s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);
-s32 Enemy_GetRotationPtr(void *);
 E *MapObj_FindCollider(MapObjArea *, void *);
 Hit_Actor_ProcessHitEvents *MapObj_GetSection(MapObjArea *, void *, Hit_Actor_ProcessHitEvents **);
 
