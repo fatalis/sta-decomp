@@ -44,6 +44,35 @@ typedef struct {
     u8 pad_05[3];
 } MapPartState;
 
+/* A placed effect of an area (MapObjArea.sfx_entries, from the SFX chunk). */
+typedef struct {
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+    u16 effect_id;
+    u16 id; /* scripts address it by id % 100 */
+    u8 grp_bit; /* the bit of MapObjArea.grp's masks that shows it; 0x20 and up: no mask */
+    u8 pad_1D[0xD];
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 pad_2B;
+} MapSfxEntry;
+
+/* The effect spawned for a MapSfxEntry (MapObjArea.sfx_slots, parallel to sfx_entries). */
+typedef struct {
+    FxInstance *effect;
+    u8 loaded : 1; /* the effect was loaded already, not spawned from the area's STAM */
+    u8 b1 : 1;
+    u8 pad_05[3];
+} MapSfxSlot;
+
+/* The enemy spawned for a MapSpawn (MapObjArea.spawn_states, parallel to spawns). */
+typedef struct {
+    struct Actor **enemy;
+    s32 frame; /* Frame_IncCounter() when it was spawned */
+} MapSpawnState;
+
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -211,7 +240,7 @@ typedef struct MapObjArea {
     s8 *ltd;
     s8 *ltp;
     s8 *se;
-    s8 *sfx_entries;
+    MapSfxEntry *sfx_entries;
     s32 *grp;
     s8 *sys;
     s8 *unk_15C;
@@ -222,12 +251,12 @@ typedef struct MapObjArea {
     MapObjNode *nodes;
     s8 *rout;
     MapPartState *part_states;
-    s8 *spawn_states;
+    MapSpawnState *spawn_states;
     MapObjState *states;
     s8 *item_states;
     MdlLights *lights;
     s32 *unk_18C;
-    s8 *sfx_slots;
+    MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
     s32 enemies[16];
     Flags8 flags;

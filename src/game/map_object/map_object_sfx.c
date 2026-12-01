@@ -3,23 +3,6 @@
 #include "game/effect.h"
 
 typedef struct {
-    s8 pad[0x1A];
-    u16 id;
-    s8 pad2[0x10];
-} MapSfxEntry;
-
-typedef struct {
-    void *effect;
-    s32 flags;
-} MapSfxSlot;
-
-typedef struct {
-    s32 a;
-    u8 b0 : 1;
-    u8 b1 : 1;
-} Slot_MapObj_SetSfxFlag;
-
-typedef struct {
     s32 id;
     u8 pad[0x154];
     u8 *p;
@@ -68,7 +51,7 @@ static inline s32 findSfxIndex(MapObjArea *area, s32 key) {
         return -1;
     }
     for (i = 0; i < area->sfx_count; i++) {
-        if (key == ((MapSfxEntry *)area->sfx_entries)[i].id % 100) {
+        if (key == area->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -82,7 +65,7 @@ void MapObj_SetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_SetMatrixOrAim(((MapSfxSlot *)area->sfx_slots)[index].effect, matrix);
+        Sfx_SetMatrixOrAim(area->sfx_slots[index].effect, matrix);
     }
 }
 
@@ -93,7 +76,7 @@ void MapObj_GetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_GetMatrix(((MapSfxSlot *)area->sfx_slots)[index].effect, (f32(*)[4])matrix);
+        Sfx_GetMatrix(area->sfx_slots[index].effect, (f32(*)[4])matrix);
     }
 }
 
@@ -131,7 +114,7 @@ static inline s32 lookup_MapObj_SetSfxFlag(MapObjArea *c, s32 key) {
         return -1;
     }
     for (i = 0; i < c->sfx_count; i++) {
-        if (key == ((MapSfxEntry *)c->sfx_entries)[i].id % 100) {
+        if (key == c->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -145,10 +128,10 @@ void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2) {
     t = find_MapObj_SetSfxFlag(id);
     idx = lookup_MapObj_SetSfxFlag(find_MapObj_SetSfxFlag(id), key);
     if (t != 0 && idx != -1) {
-        Slot_MapObj_SetSfxFlag *s = &((Slot_MapObj_SetSfxFlag *)t->sfx_slots)[idx];
+        MapSfxSlot *s = &t->sfx_slots[idx];
 
         s->b1 = 1;
-        Sfx_SetFlag((void *)(s->a), (int)(a2));
+        Sfx_SetFlag(s->effect, (int)(a2));
     }
 }
 

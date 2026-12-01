@@ -64,18 +64,6 @@ typedef struct {
 } V8;
 
 typedef struct {
-    u8 pad[0x1C];
-    u8 bit;
-    u8 pad2[0xF];
-} E_Map_UpdateSfxVisibility;
-
-typedef struct {
-    s8 *p;
-    u8 b0 : 1;
-    u8 b1 : 1;
-} Slot;
-
-typedef struct {
     u8 t : 2;
     u8 b2 : 1;
     u8 b3 : 1;
@@ -102,11 +90,6 @@ typedef struct {
 } E_Map_UpdateEnemySpawns;
 
 typedef struct {
-    Actor **x0;
-    s32 x4;
-} S_Map_UpdateEnemySpawns;
-
-typedef struct {
     u8 pad[0xC4];
     u8 xC4;
 } P158;
@@ -128,7 +111,6 @@ void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh(void *, Rec4D, s32);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-void Sfx_SetFlag(FxInstance *, int);
 s32 Rand_Next(void);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void sceVu0ScaleVector(f32, f32 *, f32 *);
@@ -516,11 +498,11 @@ void Map_UpdateFog(MapObjArea *a) {
 }
 
 void Map_UpdateSfxVisibility(MapObjArea *o) {
-    E_Map_UpdateSfxVisibility *e;
+    MapSfxEntry *e;
     s32 m1;
     s32 m2;
     s32 i;
-    Slot *s;
+    MapSfxSlot *s;
     s32 off1;
     s32 off2;
     s32 idx;
@@ -549,25 +531,23 @@ void Map_UpdateSfxVisibility(MapObjArea *o) {
             off1 = 0;
             off2 = 0;
             do {
-                e = (E_Map_UpdateSfxVisibility *)((s8 *)((E_Map_UpdateSfxVisibility *)
-                                                                  o->sfx_entries) +
-                                                  off1);
-                s = (Slot *)((s8 *)((Slot *)o->sfx_slots) + off2);
-                if (s->p != NULL && !s->b1) {
-                    Sfx_SetFlag(s->p, 0);
-                    if (e->bit < 0x20) {
+                e = (MapSfxEntry *)((s8 *)o->sfx_entries + off1);
+                s = (MapSfxSlot *)((s8 *)o->sfx_slots + off2);
+                if (s->effect != NULL && !s->b1) {
+                    Sfx_SetFlag(s->effect, 0);
+                    if (e->grp_bit < 0x20) {
                         if (idx == -1) {
-                            if (!(m2 & (1 << e->bit))) {
+                            if (!(m2 & (1 << e->grp_bit))) {
                             } else {
                                 goto on;
                             }
-                        } else if (!(m1 & (1 << e->bit))) {
+                        } else if (!(m1 & (1 << e->grp_bit))) {
                         } else {
                             goto on;
                         }
                     } else if (idx != -1) {
 on:
-                        Sfx_SetFlag(s->p, 1);
+                        Sfx_SetFlag(s->effect, 1);
                     }
                 }
                 i++;
@@ -612,7 +592,7 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
     s32 idx;
     s32 i;
     E_Map_UpdateEnemySpawns *e;
-    S_Map_UpdateEnemySpawns *s;
+    MapSpawnState *s;
     u32 k;
     u32 j;
     u32 mask;
@@ -621,7 +601,7 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
     Actor *a;
     u32 m2;
     u32 j2;
-    S_Map_UpdateEnemySpawns *s2;
+    MapSpawnState *s2;
     u32 *w2;
 
     idx = -1;
@@ -633,30 +613,30 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
     }
     for (i = 0; i < o->spawn_count; i++) {
         e = &((E_Map_UpdateEnemySpawns *)o->spawns)[i];
-        s = &((S_Map_UpdateEnemySpawns *)o->spawn_states)[i];
+        s = &o->spawn_states[i];
         k = e->x1A % 100;
         j = k >> 5;
         mask = 1 << (k & 31);
         if (MapState_GetCounter(o->id, k) < e->x2C) {
             w = &o->unk_90[j];
             if (!(*w & mask) && inr(e, o, &e->x1E)) {
-                s->x4 = Frame_IncCounter();
-                s->x0 = EnemyData_Alloc(e->x18);
-                Enemy_SetPartModel(*s->x0, map_sbss_00201E88[idx], i);
+                s->frame = Frame_IncCounter();
+                s->enemy = EnemyData_Alloc(e->x18);
+                Enemy_SetPartModel(*s->enemy, map_sbss_00201E88[idx], i);
                 *w |= mask;
             }
         }
     }
     for (i = 0; i < o->spawn_count; i++) {
         e2 = &((E_Map_UpdateEnemySpawns *)o->spawns)[i];
-        s2 = &((S_Map_UpdateEnemySpawns *)o->spawn_states)[i];
+        s2 = &o->spawn_states[i];
         k = e2->x1A % 100;
         j2 = k >> 5;
         m2 = 1 << (k & 31);
-        if (s2->x0 == 0) {
+        if (s2->enemy == 0) {
             continue;
         }
-        a = *s2->x0;
+        a = *s2->enemy;
         if (a == 0) {
             continue;
         }
@@ -844,7 +824,7 @@ void Map_ResetArea(MapObjArea *a) {
         a->se = (s8 *)(base + a->se_offset);
     }
     if (a->sfx_count) {
-        a->sfx_entries = (s8 *)(base + a->sfx_offset);
+        a->sfx_entries = (MapSfxEntry *)(base + a->sfx_offset);
     }
     if (a->fog_count) {
         a->fog = (s8 *)(base + a->fog_offset);
@@ -865,7 +845,7 @@ void Map_ResetArea(MapObjArea *a) {
     }
     p += a->part_count * 8;
     if (a->spawn_count) {
-        a->spawn_states = (s8 *)p;
+        a->spawn_states = (MapSpawnState *)p;
     }
     p += a->spawn_count * 8;
     if (a->ite_count) {
@@ -887,7 +867,7 @@ void Map_ResetArea(MapObjArea *a) {
     }
     p += a->ltp_count * 4;
     if (a->sfx_count) {
-        a->sfx_slots = (s8 *)p;
+        a->sfx_slots = (MapSfxSlot *)p;
     }
     p += a->sfx_count * 8;
     if (a->animation_count) {
