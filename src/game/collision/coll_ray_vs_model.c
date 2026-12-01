@@ -2,6 +2,7 @@
 #include "sdk/libvu0.h"
 #include "game/mdl.h"
 #include "game/data.h"
+#include "game/collision.h"
 
 typedef struct {
     s32 off[4];
@@ -21,10 +22,6 @@ typedef struct {
     Vec n;
     u8 p20[0x10];
 } Tri;
-
-typedef struct {
-    u8 b[0x20];
-} Box;
 
 typedef struct {
     Vec a;
@@ -56,7 +53,6 @@ typedef struct {
     u8 p5[3];
 } FE;
 
-s32 Coll_BoxOverlap(Vec *, Vec *, Box *, Mtx *);
 s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
 s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first) {
@@ -71,14 +67,14 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
     u8 *q4;
     s32 j;
     u32 c;
-    Box *bx;
+    CollBounds *bx;
     u8 *e;
     s32 i;
     s32 n;
     Item *it;
     s32 c0;
     Tri *t;
-    Box *q8;
+    CollBounds *q8;
     Vec *v;
     Res res;
     Vec S0;
@@ -149,11 +145,11 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
                 continue;
             }
             cnt = (u16 *)(b160 + hh->off[0]);
-            bx = (Box *)(b160 + hh->x30[k]);
+            bx = (CollBounds *)(b160 + hh->x30[k]);
             q4 = (u8 *)(b160 + hh->off[1]);
             it = (Item *)(b160 + hh->x10[k]);
-            q8 = (Box *)(b160 + hh->off[2]);
-            if (flag && !Coll_BoxOverlap(&S0, &S1, (Box *)((u8 *)&q8[k] + 0x20), &M2)) {
+            q8 = (CollBounds *)(b160 + hh->off[2]);
+            if (flag && !Coll_BoxOverlap(&S0, &S1, &(q8 + 1)[k], &M2)) {
                 continue;
             }
             for (i = 0; i < cnt[k]; i++, it++, bx++) {

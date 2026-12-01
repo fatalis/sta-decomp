@@ -112,45 +112,23 @@ s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *s, f32 r) {
     return v ^ 1;
 }
 
-s32 Coll_RayVsAabb(void *arg0, void *arg1, f32 fparg0, void *arg2) {
-    f32 temp_f4;
-    f32 temp_f3;
-    f32 temp_f2;
-    f32 temp_f1_6;
-    f32 temp_f1_5;
-    f32 temp_f1_4;
-    f32 temp_f1_3;
-    f32 temp_f1_2;
-    f32 temp_f1;
-
-    temp_f4 = M2C_FIELD(arg0, f32 *, 0);
-    temp_f1 = M2C_FIELD(arg2, f32 *, 0);
-    if (((temp_f4 + fparg0) < temp_f1) && ((M2C_FIELD(arg1, f32 *, 0) + fparg0) < temp_f1)) {
+s32 Coll_RayVsAabb(Vec *a, Vec *b, f32 r, CollBounds *box) {
+    if (a->x + r < box->min.x && b->x + r < box->min.x) {
         return 0;
     }
-    temp_f3 = M2C_FIELD(arg0, f32 *, 4);
-    temp_f1_2 = M2C_FIELD(arg2, f32 *, 4);
-    if (((temp_f3 + fparg0) < temp_f1_2) && ((M2C_FIELD(arg1, f32 *, 4) + fparg0) < temp_f1_2)) {
+    if (a->y + r < box->min.y && b->y + r < box->min.y) {
         return 0;
     }
-    temp_f2 = M2C_FIELD(arg0, f32 *, 8);
-    temp_f1_3 = M2C_FIELD(arg2, f32 *, 8);
-    if (((temp_f2 + fparg0) < temp_f1_3) && ((M2C_FIELD(arg1, f32 *, 8) + fparg0) < temp_f1_3)) {
+    if (a->z + r < box->min.z && b->z + r < box->min.z) {
         return 0;
     }
-    temp_f1_4 = M2C_FIELD(arg2, f32 *, 0x10);
-    if (!((temp_f4 - fparg0) <= temp_f1_4) &&
-            !((M2C_FIELD(arg1, f32 *, 0) - fparg0) <= temp_f1_4)) {
+    if (!(a->x - r <= box->max.x) && !(b->x - r <= box->max.x)) {
         return 0;
     }
-    temp_f1_5 = M2C_FIELD(arg2, f32 *, 0x14);
-    if (!((temp_f3 - fparg0) <= temp_f1_5) &&
-            !((M2C_FIELD(arg1, f32 *, 4) - fparg0) <= temp_f1_5)) {
+    if (!(a->y - r <= box->max.y) && !(b->y - r <= box->max.y)) {
         return 0;
     }
-    temp_f1_6 = M2C_FIELD(arg2, f32 *, 0x18);
-    if (!((temp_f2 - fparg0) <= temp_f1_6) &&
-            !((M2C_FIELD(arg1, f32 *, 8) - fparg0) <= temp_f1_6)) {
+    if (!(a->z - r <= box->max.z) && !(b->z - r <= box->max.z)) {
         return 0;
     }
     return 1;
@@ -304,7 +282,7 @@ s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 tw
     return 0;
 }
 
-s32 Coll_BoxOverlap(Vec *p0, Vec *p1, f32 *box, Mtx *mtx) {
+s32 Coll_BoxOverlap(Vec *p0, Vec *p1, CollBounds *box, Mtx *mtx) {
     f32 m[4][4];
     f32 a[4];
     f32 b[4];
@@ -312,22 +290,22 @@ s32 Coll_BoxOverlap(Vec *p0, Vec *p1, f32 *box, Mtx *mtx) {
     sceVu0InversMatrix(m, mtx);
     sceVu0ApplyMatrix(a, m, p0);
     sceVu0ApplyMatrix(b, m, p1);
-    if (a[0] < box[0] && b[0] < box[0]) {
+    if (a[0] < box->min.x && b[0] < box->min.x) {
         return 0;
     }
-    if (a[1] < box[1] && b[1] < box[1]) {
+    if (a[1] < box->min.y && b[1] < box->min.y) {
         return 0;
     }
-    if (a[2] < box[2] && b[2] < box[2]) {
+    if (a[2] < box->min.z && b[2] < box->min.z) {
         return 0;
     }
-    if (!(a[0] <= box[4]) && !(b[0] <= box[4])) {
+    if (!(a[0] <= box->max.x) && !(b[0] <= box->max.x)) {
         return 0;
     }
-    if (!(a[1] <= box[5]) && !(b[1] <= box[5])) {
+    if (!(a[1] <= box->max.y) && !(b[1] <= box->max.y)) {
         return 0;
     }
-    if (!(a[2] <= box[6]) && !(b[2] <= box[6])) {
+    if (!(a[2] <= box->max.z) && !(b[2] <= box->max.z)) {
         return 0;
     }
     return 1;

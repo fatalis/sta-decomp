@@ -9,22 +9,18 @@ typedef struct {
     u8 p20[0x20];
 } Res;
 
-typedef struct {
-    u8 b[0x20];
-} Box;
-
 s32 Coll_TestTriangle(void *, void *, void *, void *, void *, s32, s32);
 
 s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
-    Box *bx;
+    CollBounds *bx;
     CollMeshStrip *it;
     s32 j;
     CollMeshVertex *t;
     s32 i;
     u8 *e;
     u16 *q0;
-    Box *q8;
+    CollBounds *q8;
     u32 k;
     u8 *q4;
     s32 ret;
@@ -46,7 +42,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
         return 0;
     }
     q0 = (u16 *)(base + h[MESH_COUNTS]);
-    q8 = (Box *)(base + h[MESH_BOUNDS]);
+    q8 = (CollBounds *)(base + h[MESH_BOUNDS]);
     q4 = (u8 *)(base + h[MESH_VERTICES]);
     sceVu0CopyVector(&S[0], ray->p);
     S[0].w = 1.0f;
@@ -75,7 +71,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
             continue;
         }
         it = (CollMeshStrip *)(base + h[MESH_STRIP_OFFSETS]);
-        bx = (Box *)(base + h[MESH_STRIP_BOUNDS]);
+        bx = (CollBounds *)(base + h[MESH_STRIP_BOUNDS]);
         for (j = 0; j < cnt[k]; j++, it++, bx++) {
             c0 = 0;
             if (game_settings.only_strip != -1 && j != game_settings.only_strip) {
@@ -134,13 +130,13 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
     s32 x29C;
     u16 *cnt;
     s8 *s4;
-    s8 *s6;
+    CollBounds *s6;
     s32 j;
     s8 *s2;
     s32 k;
     Vec *s0;
     u16 *h;
-    s8 *q;
+    CollBounds *q;
     u32 i;
     u8 *r;
     s32 ret;
@@ -155,7 +151,7 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
         return 0;
     }
     h = (u16 *)(base + lst[MESH_COUNTS]);
-    q = (s8 *)(base + lst[MESH_BOUNDS]);
+    q = (CollBounds *)(base + lst[MESH_BOUNDS]);
     r = base + lst[MESH_VERTICES];
     sceVu0CopyVector(&S[0], o1);
     S[0].w = 1.0f;
@@ -170,9 +166,9 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
     msk = mask;
     for (i = 0; i < 8; i++) {
         if (((1 << i) & msk) && lst[MESH_STRIP_OFFSETS] != 0 && lst[MESH_STRIP_BOUNDS] != 0) {
-            if (!flag || Coll_RayVsAabb(&CD[0], &CD[1], 0.0f, (q + 0x20))) {
+            if (!flag || Coll_RayVsAabb(&CD[0], &CD[1], 0.0f, &q[1])) {
                 s4 = (s8 *)(base + lst[MESH_STRIP_OFFSETS]);
-                s6 = (s8 *)(base + lst[MESH_STRIP_BOUNDS]);
+                s6 = (CollBounds *)(base + lst[MESH_STRIP_BOUNDS]);
                 for (j = 0; j < *cnt; j++) {
                     f2 = 0;
                     if (game_settings.only_strip == -1 || j == game_settings.only_strip) {
@@ -218,12 +214,12 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
                         }
                     }
                     s4 += 0x20;
-                    s6 += 0x20;
+                    s6++;
                 }
             }
         }
         lst++;
-        q += 0x20;
+        q++;
         cnt++;
     }
     sceVu0CopyVector(o1, &S[0]);

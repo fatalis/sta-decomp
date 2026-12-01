@@ -3,12 +3,7 @@
 #include "game/data.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    Vec min;
-    Vec max;
-} MeshBounds;
-
-static inline s32 sphereOverlapsBounds(Vec *p, MeshBounds *b, f32 radius) {
+static inline s32 sphereOverlapsBounds(Vec *p, CollBounds *b, f32 radius) {
     if (p->x + radius < b->min.x || !(p->x - radius <= b->max.x)) {
         return 0;
     }
@@ -24,14 +19,14 @@ static inline s32 sphereOverlapsBounds(Vec *p, MeshBounds *b, f32 radius) {
 s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
         Mtx *transform, u8 mask, u8 checkBounds) {
     u16 *count;
-    MeshBounds *stripBounds;
+    CollBounds *stripBounds;
     CollMeshStrip *strip;
     s32 stripIndex;
     CollMeshVertex *vertex;
     s32 triangleIndex;
     u8 *vertices;
     u16 *counts;
-    MeshBounds *groupBounds;
+    CollBounds *groupBounds;
     u32 group;
     u8 *vertexData;
     s32 hit;
@@ -56,7 +51,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
         return 0;
     }
     counts = (u16 *)(data + offsets[MESH_COUNTS]);
-    groupBounds = (MeshBounds *)(data + offsets[MESH_BOUNDS]);
+    groupBounds = (CollBounds *)(data + offsets[MESH_BOUNDS]);
     vertexData = data + offsets[MESH_VERTICES];
     radius = sphere->w;
     sceVu0CopyVector(&worldSphere, sphere);
@@ -81,7 +76,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
             continue;
         }
         strip = (CollMeshStrip *)(data + offsets[MESH_STRIP_OFFSETS]);
-        stripBounds = (MeshBounds *)(data + offsets[MESH_STRIP_BOUNDS]);
+        stripBounds = (CollBounds *)(data + offsets[MESH_STRIP_BOUNDS]);
         for (stripIndex = 0; stripIndex < *count; stripIndex++, strip++, stripBounds++) {
             flags = 0;
             if (game_settings.only_strip != -1 && stripIndex != game_settings.only_strip) {
