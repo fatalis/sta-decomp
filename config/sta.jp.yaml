@@ -524,13 +524,13 @@ segments:
       - [0x0D7290, c, game/ee/pad_init]
       - [0x0D72F8, c, game/ee/pad_port_open]
       - [0x0D7350, c, game/ee/pad_update_all]
-      - [0x0D7AF0, c, game/ee/pad_get_buttons]
+      - [0x0D7AF0, c, game/ee/pad_get_state]
       - [0x0D7B18, c, game/ee/pad_get_mode]
-      - [0x0D7B40, c, game/ee/pad_get_trigger]
+      - [0x0D7B40, c, game/ee/pad_get_req_state]
       - [0x0D7B68, c, game/ee/pad_get_record]
-      - [0x0D7B90, c, game/ee/pad_get_stick_lx]
-      - [0x0D7BB8, c, game/ee/pad_get_stick_ly]
-      - [0x0D7BE0, c, game/ee/pad_get_stick_r]
+      - [0x0D7B90, c, game/ee/pad_get_held]
+      - [0x0D7BB8, c, game/ee/pad_get_pressed]
+      - [0x0D7BE0, c, game/ee/pad_get_repeated]
       - [0x0D7C08, c, game/ee/pad_set_repeat]
       - [0x0D7C80, c, game/ee/pad_clear_repeat]
       - [0x0D7CB8, c, game/ee/pad_set_act_buffer]
@@ -539,7 +539,7 @@ segments:
       - [0x0D7D90, c, game/ee/pad_set_enabled]
       - [0x0D7DB8, c, game/ee/pad_request_digital]
       - [0x0D7DE8, c, game/ee/pad_request_analog]
-      - [0x0D7E38, c, game/ee/pad_is_analog]
+      - [0x0D7E38, c, game/ee/pad_request_pressure]
       - [0x0D7E90, c, game/ee/pad_get_connected]
       - [0x0D7EC0, c, game/sound/sound_driver_call]
       - [0x0D8C50, c, game/sound/stream]
@@ -556,11 +556,11 @@ segments:
       - [0x0E02C0, c, game/core/task_find]
       - [0x0E03C0, c, game/core/task_callback]
       - [0x0E0C10, c, game/gfx/glow_fx]
-      - [0x0E1250, c, game/sound/map_se_stream]
+      - [0x0E1250, c, game/core/image_loader]
       - [0x0E19A0, c, game/sound/map_se_load]
       - [0x0E1E08, c, game/ee/gs_text_alloc]
       - [0x0E1E50, c, game/ee/align_up]
-      - [0x0E1E70, c, game/ee/gs_text_set_buffer]
+      - [0x0E1E70, c, game/ee/gs_text_set_font]
       - [0x0E1E80, c, game/ee/gs_text_set_qword]
       - [0x0E1EA8, c, game/ee/gs_text_set_flag]
       - [0x0E1EE0, c, game/ee/gs_text_pack_color]
@@ -842,7 +842,7 @@ segments:
       - [0x0FE6F0, .rodata, game/sound/se]
       - [0x0FE714, .rodata, game/ui/credits]
       - [0x0FE748, .rodata, game/ui/shop_menu]
-      - [0x0FE870, .rodata, game/sound/map_se_stream]
+      - [0x0FE870, .rodata, game/core/image_loader]
       - [0x0FE8A0, .rodata, game/sound/map_se_load]
       - [0x0FE8D0, .rodata, game/ee/gs_text_parse_escape]
       - [0x0FE994, .rodata, game/data/save_system_step_rodata]
@@ -893,7 +893,7 @@ segments:
       - [0x101E3C, .sdata, game/sound/se_update_status]
       - [0x101E40, .sdata, game/ui/credits]
       - [0x101E50, .sdata, game/ui/shop_menu]
-      - [0x101E54, .sdata, game/sound/map_se_stream]
+      - [0x101E54, .sdata, game/core/image_loader]
       - [0x101E58, .sdata, game/data/sdata_201C98_201E58]
       - [0x101E70, .sdata, game/core/movie]
       - [0x101E78, .sdata, game/core/map_sheet]
@@ -968,7 +968,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00202380, name: game/core/play_time }
       - { start: 0x101E80, type: .sbss, vram: 0x002023A8, name: game/core/task_callback }
       - { start: 0x101E80, type: .sbss, vram: 0x002023AC, name: game/gfx/glow_fx }
-      - { start: 0x101E80, type: .sbss, vram: 0x002023B0, name: game/sound/map_se_stream }
+      - { start: 0x101E80, type: .sbss, vram: 0x002023B0, name: game/core/image_loader }
       - { start: 0x101E80, type: .sbss, vram: 0x002023B4, name: game/save/save_system_step }
       - { start: 0x101E80, type: .sbss, vram: 0x002023DC, name: game/save/save_system_update }
       - { start: 0x101E80, type: .sbss, vram: 0x002023EC, name: game/core/movie }
@@ -1078,7 +1078,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004BAA20, name: game/sound/se_dma }
       - { start: 0x101E80, type: .bss, vram: 0x004BAA70, name: game/ui/shop_menu }
       - { start: 0x101E80, type: .bss, vram: 0x004BAC20, name: game/core/task_callback }
-      - { start: 0x101E80, type: .bss, vram: 0x004BB050, name: game/sound/map_se_stream }
+      - { start: 0x101E80, type: .bss, vram: 0x004BB050, name: game/core/image_loader }
       - { start: 0x101E80, type: .bss, vram: 0x004BC2D0, name: game/sound/map_se_load }
       - { start: 0x101E80, type: .bss, vram: 0x004BC2F0, name: game/data/save_system_start_bss_004BC2F0 }
       - { start: 0x101E80, type: .bss, vram: 0x004BC360, name: game/save/save_system_step }
