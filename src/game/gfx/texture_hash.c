@@ -43,15 +43,14 @@ extern const s8 texture_hash_rodata_001FB90B[];
 extern const s8 texture_hash_rodata_001FB911[];
 extern const s8 texture_hash_rodata_001FB912[];
 
-const s8 texture_find_rodata_001FB908[0x1] = { 0x54 };
-const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1))) = { 0x54 };
-const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2))) = { 0x49 };
-const s8 texture_hash_rodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 0, 0 };
-const s8 texture_hash_rodata_001FB910[0x1] = { 0x54 };
-const s8 texture_hash_rodata_001FB911[0x1] __attribute__((aligned(1))) = { 0x58 };
-const s8 texture_hash_rodata_001FB912[0x1] __attribute__((aligned(2))) = { 0x4d };
-const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const s8 texture_find_rodata_001FB908[0x8] = "TTIX";
 
+extern const s8 texture_find_rodata_001FB909[];
+extern const s8 texture_find_rodata_001FB90A[];
+
+const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
+
+extern const s8 D_001FB913[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 extern TexHashNode texture_hash_bss_004800C0[];
 extern s16 texture_hash_bss_004800DC[];

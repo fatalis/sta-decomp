@@ -232,7 +232,4 @@ s32 Save_GetData(void) {
 /* .rodata */
 const s8 save_parse_rodata_001FD988[8] = "END_";
 const s8 save_parse_rodata_001FD990[8] = "OPTa";
-const s8 save_parse_rodata_001FD998[0x1] = { 0x53 };
-const u8 save_parse_rodata_001FD999[0x1] __attribute__((aligned(1))) = { 0x59 };
-const u8 save_parse_rodata_001FD99A[0x1] __attribute__((aligned(2))) = { 0x53 };
-const u8 item_object_rodata_001FD99B[0x5] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0 };
+const s8 save_parse_rodata_001FD998[0x8] = "SYSa";

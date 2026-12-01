@@ -740,8 +740,7 @@ const s8 D_001FE7D8[0x5] = "SELL\000";
 const s8 D_001FE7E0[0x8] = "PUT\000\000\000\000\000";
 const s8 D_001FE7E8[0x5] = "DRAW\000";
 const s8 D_001FE7F0[0x8] = "HEALING\000";
-const s8 D_001FE7F8[0x7] = "REPAIR\000";
-static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
+const s8 D_001FE7F8[0x8] = "REPAIR";
 
 void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
     ColorWord c1;
