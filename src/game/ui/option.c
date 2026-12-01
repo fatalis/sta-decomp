@@ -23,16 +23,6 @@ typedef struct {
 } O_Option_Update;
 
 typedef struct {
-    s32 *p;
-    s32 n;
-    f32 f;
-    void *fn;
-    void *a;
-    s32 b;
-    void *cb;
-} Arg_Option_MainMenu;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;
@@ -41,29 +31,6 @@ typedef struct {
     u8 b5 : 1;
     u8 r : 2;
 } F_Option_MainMenu;
-
-typedef union {
-    u128 q[2];
-    s32 w[8];
-    void *p[8];
-} Q2_Option_ResetLayoutA;
-
-typedef union {
-    u128 q[2];
-    s32 w[8];
-    void *p[8];
-    f32 f[8];
-} Q2_Option_ResetLayoutB;
-
-typedef struct {
-    void *p;
-    s32 n;
-    f32 f;
-    void *fn;
-    void *cb;
-    s32 a;
-    s32 b;
-} Arg_Option_ResetLayoutB;
 
 extern s32 option_bss_004A10D4[];
 extern s32 option_bss_004A10E4[];
@@ -83,16 +50,16 @@ extern u8 D_004A1072[];
 extern u8 option_bss_004A1078[];
 extern u8 D_004A1071[];
 extern u8 option_bss_004A1074[];
-extern s32 option_data_001F2D10[0x8];
+extern UiAnimDraw option_data_001F2D10;
 extern s32 option_data_001F2D00[0x4];
 extern s32 option_bss_004A1080[0x4];
 extern s32 option_bss_004A1084[];
 extern s32 option_bss_004A1088[];
 extern s32 option_bss_004A108C[];
-extern s32 option_data_001F2CE0[0x8];
+extern UiAnimDraw option_data_001F2CE0;
 extern s32 option_data_001F2CD0[0x4];
-extern s32 option_data_001F2D60[0x8];
-extern s32 option_data_001F2D40[0x8];
+extern UiAnimDraw option_data_001F2D60;
+extern UiAnimDraw option_data_001F2D40;
 extern s32 option_data_001F2D30[0x4];
 extern s32 option_data_001F2B70[0x4];
 extern s32 option_data_001F2B60[0x4];
@@ -742,9 +709,9 @@ static inline void fill(void) {
     s32 n;
 
     UiAnim_Get(13, &p);
-    n = p->x10;
+    n = p->draw.key_count;
     for (i = 0; i < n; i++) {
-        option_lerp_bss_004A10B0[i] = p->x28 - i;
+        option_lerp_bss_004A10B0[i] = p->list.pos - i;
     }
 }
 
@@ -753,8 +720,8 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
     s32 nxt;
     s32 flags;
     s32 v;
-    Rec20a q;
-    Arg_Option_MainMenu a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     option_bss_004A1088[0] = 0;
     option_bss_004A1080[0] = 0x2B;
@@ -771,15 +738,15 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             case 0:
                 option_bss_004A10D4[0] = 1;
                 option_bss_004A10E0[0] = 0;
-                q = (*(Rec20a *)option_data_001F2D10);
-                a.p = option_data_001F2D00;
-                a.n = 3;
-                a.fn = Option_MapKeyTypeE;
-                a.a = Option_MapKeyTypeB;
-                a.b = 0;
-                a.cb = 0;
-                a.f = option_data_001F2AC0[0];
-                UiAnim_SetColor(11, &q, &a);
+                q = option_data_001F2D10;
+                a.keys = option_data_001F2D00;
+                a.count = 3;
+                a.lookup = Option_MapKeyTypeE;
+                a.elem_of = Option_MapKeyTypeB;
+                a.step = 0;
+                a.place = 0;
+                a.pos = option_data_001F2AC0[0];
+                UiAnim_Set(11, &q, &a);
                 UiAnim_SetTargetTo(0.0f, 11, 0);
                 UiAnim_SetVisible(11, 0, 0);
                 ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 1;
@@ -858,8 +825,8 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
 }
 
 void Option_Open(O_Option_Open *p) {
-    Rec20a q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     switch (p->x0) {
     case 0x19:
@@ -874,16 +841,16 @@ void Option_Open(O_Option_Open *p) {
         ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 0;
         ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
         option_sbss_00202128 = 0;
-        q = (*(Rec20a *)option_data_001F2CE0);
-        q.f[5] = option_data_001F2A90[0];
-        a.p = option_data_001F2CD0;
-        a.n = 4 - option_sbss_00202130;
-        a.fn = Option_MapKeyTypeF;
-        a.f = option_data_001F2A90[0];
-        a.a = 0;
-        a.b = 0;
-        a.cb = Option_LerpLayout;
-        UiAnim_SetColor(13, &q, &a);
+        q = option_data_001F2CE0;
+        q.t = option_data_001F2A90[0];
+        a.keys = option_data_001F2CD0;
+        a.count = 4 - option_sbss_00202130;
+        a.lookup = Option_MapKeyTypeF;
+        a.pos = option_data_001F2A90[0];
+        a.elem_of = 0;
+        a.step = 0;
+        a.place = Option_LerpLayout;
+        UiAnim_Set(13, &q, &a);
         UiAnim_SetTargetTo(0.0f, 13, 0);
         UiAnim_SetVisible(13, 0, 1);
         if (option_sbss_00202130) {
@@ -921,60 +888,60 @@ void Option_Open(O_Option_Open *p) {
 }
 
 void Option_ResetLayoutA(void) {
-    Q2_Option_ResetLayoutA q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
-    q = (*(Q2_Option_ResetLayoutA *)option_data_001F2D60);
-    a.p = &option_sdata_00201D10;
-    a.n = 2;
-    a.fn = Option_MapKeyTypeC;
-    a.f = option_data_001F2AC0[0];
-    a.a = 0;
-    a.b = 0;
-    a.cb = 0;
-    UiAnim_SetColor(11, &q, &a);
+    q = option_data_001F2D60;
+    a.keys = &option_sdata_00201D10;
+    a.count = 2;
+    a.lookup = Option_MapKeyTypeC;
+    a.pos = option_data_001F2AC0[0];
+    a.elem_of = 0;
+    a.step = 0;
+    a.place = 0;
+    UiAnim_Set(11, &q, &a);
     UiAnim_SetTargetTo(0.0f, 11, 0);
     UiAnim_SetVisible(11, 0, 0);
-    q.w[5] = 0;
-    q.p[7] = OptionProc_DrawKeyAssign;
-    q.w[2] = 8;
-    q.p[3] = option_data_001F2B00;
-    q.w[4] = 4;
-    a.p = &option_sdata_00201D18;
-    a.n = 1;
-    a.fn = 0;
-    a.f = option_data_001F2B00[0];
-    a.a = 0;
-    UiAnim_SetColor(12, &q, &a);
+    q.t = 0;
+    q.proc = OptionProc_DrawKeyAssign;
+    q.elem = 8;
+    q.keys = option_data_001F2B00;
+    q.key_count = 4;
+    a.keys = &option_sdata_00201D18;
+    a.count = 1;
+    a.lookup = 0;
+    a.pos = option_data_001F2B00[0];
+    a.elem_of = 0;
+    UiAnim_Set(12, &q, &a);
     UiAnim_SetTargetTo(1.0f, 12, 0);
     UiAnim_SetVisible(12, 0, 0);
 }
 
 void Option_ResetLayoutB(void) {
-    Q2_Option_ResetLayoutB q;
-    Arg_Option_ResetLayoutB a;
+    UiAnimDraw q;
+    UiAnimList a;
 
-    q = (*(Q2_Option_ResetLayoutB *)option_data_001F2D40);
-    a.p = option_data_001F2D30;
-    a.n = 3;
-    a.fn = Option_MapKeyTypeD;
-    a.f = option_data_001F2AC0[0];
-    a.cb = Option_MapKeyTypeA;
-    a.a = 0;
-    a.b = 0;
-    UiAnim_SetColor(11, &q, &a);
+    q = option_data_001F2D40;
+    a.keys = option_data_001F2D30;
+    a.count = 3;
+    a.lookup = Option_MapKeyTypeD;
+    a.pos = option_data_001F2AC0[0];
+    a.elem_of = Option_MapKeyTypeA;
+    a.step = 0;
+    a.place = 0;
+    UiAnim_Set(11, &q, &a);
     UiAnim_SetTargetTo(0.0f, 11, 0);
     UiAnim_SetVisible(11, 0, 0);
-    q.w[2] = 8;
-    q.f[5] = 1.0f;
-    q.p[3] = option_data_001F2B20;
-    q.w[4] = 4;
-    a.p = &option_sdata_00201D08;
-    a.n = 1;
-    a.fn = 0;
-    a.f = option_data_001F2B20[0];
-    a.cb = 0;
-    UiAnim_SetColor(12, &q, &a);
+    q.elem = 8;
+    q.t = 1.0f;
+    q.keys = option_data_001F2B20;
+    q.key_count = 4;
+    a.keys = &option_sdata_00201D08;
+    a.count = 1;
+    a.lookup = 0;
+    a.pos = option_data_001F2B20[0];
+    a.elem_of = 0;
+    UiAnim_Set(12, &q, &a);
     UiAnim_SetTargetTo(1.0f, 12, 0);
     UiAnim_SetVisible(12, 0, 0);
 }
@@ -1430,21 +1397,21 @@ U_gOptionData_001F2C90 option_data_001F2C90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.
 U_gOptionData_001F2CB0 option_data_001F2CB0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 s32 option_data_001F2CD0[0x4] = { 0, 1, 2, 3 };
 
-s32 option_data_001F2CE0[0x8] = { 5, 0, 0, (s32)option_data_001F2A90, 5, 0, 0,
-    (s32)OptionProc_DrawMain };
+UiAnimDraw option_data_001F2CE0 = { 5, 0, 0, option_data_001F2A90, 5, 0.0f, 0,
+    OptionProc_DrawMain };
 
 s32 option_data_001F2D00[0x4] = { 0, 1, 2, 0 };
 
-s32 option_data_001F2D10[0x8] = { 5, 1, 0, (s32)option_data_001F2AC0, 8, 0, 0,
-    (s32)OptionProc_DrawController };
+UiAnimDraw option_data_001F2D10 = { 5, 1, 0, option_data_001F2AC0, 8, 0.0f, 0,
+    OptionProc_DrawController };
 
 s32 option_data_001F2D30[0x4] = { 0, 1, 2, 0 };
 
-s32 option_data_001F2D40[0x8] = { 5, 3, 0, (s32)option_data_001F2AC0, 8, 0, 0,
-    (s32)OptionProc_DrawScreen };
+UiAnimDraw option_data_001F2D40 = { 5, 3, 0, option_data_001F2AC0, 8, 0.0f, 0,
+    OptionProc_DrawScreen };
 
-s32 option_data_001F2D60[0x8] = { 5, 2, 0, (s32)option_data_001F2AC0, 8, 0, 0,
-    (s32)OptionProc_DrawSound };
+UiAnimDraw option_data_001F2D60 = { 5, 2, 0, option_data_001F2AC0, 8, 0.0f, 0,
+    OptionProc_DrawSound };
 
 Qword option_data_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
 Qword option_data_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };

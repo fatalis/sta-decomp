@@ -445,16 +445,6 @@ typedef struct {
     u8 x8;
 } Byte9;
 
-typedef struct {
-    s32 *p;
-    s32 n;
-    f32 f;
-    void *fn;
-    s32 a;
-    s32 b;
-    void *cb;
-} Rec1ca;
-
 typedef union {
     u32 w;
     struct {

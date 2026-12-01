@@ -38,7 +38,7 @@ typedef struct {
     f32 x8;
 } B;
 
-extern Qword2 equip_draw_data_001F3040;
+extern UiAnimDraw equip_draw_data_001F3040;
 extern FW equip_draw_bss_004A28D0[];
 extern s32 equip_draw_bss_004A28C4[];
 extern s32 equip_draw_bss_004A28C8[];
@@ -171,18 +171,18 @@ void Equip_DrawStatus(Byte9 *o, f32 f) {
 }
 
 static inline void setup_Equip_Open(void) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = equip_draw_data_001F3040;
-    a.fn = DbItem_Find;
-    a.f = -3.0f;
-    a.cb = EquipProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = (s32 *)((s32 **)equip_draw_sdata_00201D4C);
-    a.n = equip_draw_sbss_002021B4;
-    UiAnim_SetColor(equip_draw_sdata_00201D48, &q, &a);
+    a.lookup = DbItem_Find;
+    a.pos = -3.0f;
+    a.place = EquipProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = (s32 *)((s32 **)equip_draw_sdata_00201D4C);
+    a.count = equip_draw_sbss_002021B4;
+    UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
     UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
     equip_draw_sbss_002021AC = 2;
     UiAnim_SetTarget(equip_draw_bss_004A28C0[0], equip_draw_sdata_00201D48, 1);
@@ -236,18 +236,18 @@ void Equip_Open(s32 *arg0) {
 }
 
 static inline void setup_Equip_Update(void) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = equip_draw_data_001F3040;
-    a.fn = DbItem_Find;
-    a.f = -3.0f;
-    a.cb = EquipProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = (s32 *)equip_draw_sdata_00201D4C;
-    a.n = equip_draw_sbss_002021B4;
-    UiAnim_SetColor(equip_draw_sdata_00201D48, &q, &a);
+    a.lookup = DbItem_Find;
+    a.pos = -3.0f;
+    a.place = EquipProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = (s32 *)equip_draw_sdata_00201D4C;
+    a.count = equip_draw_sbss_002021B4;
+    UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
     UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
     equip_draw_sbss_002021AC = 2;
     UiAnim_SetTarget(equip_draw_bss_004A28C0[0], equip_draw_sdata_00201D48, 1);
@@ -256,18 +256,18 @@ static inline void setup_Equip_Update(void) {
 static inline void toggle(S *a0, s32 v) {
     UiAnim_SetVisible(equip_draw_sdata_00201D48, v, 1);
     if (equip_draw_bss_004A28D0[0].f.f.b3) {
-        Qword2 q;
-        Rec1ca a;
+        UiAnimDraw q;
+        UiAnimList a;
 
         q = equip_draw_data_001F3040;
-        a.fn = DbItem_Find;
-        a.f = -3.0f;
-        a.cb = EquipProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        a.p = (s32 *)equip_draw_sdata_00201D4C;
-        a.n = equip_draw_sbss_002021B4;
-        UiAnim_SetColor(equip_draw_sdata_00201D48, &q, &a);
+        a.lookup = DbItem_Find;
+        a.pos = -3.0f;
+        a.place = EquipProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        a.keys = (s32 *)equip_draw_sdata_00201D4C;
+        a.count = equip_draw_sbss_002021B4;
+        UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
         UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
         equip_draw_sbss_002021AC = 2;
         UiAnim_SetTarget(equip_draw_bss_004A28C0[0], equip_draw_sdata_00201D48, 1);
@@ -526,9 +526,7 @@ u8 equip_draw_data_001F3000[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0
     0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0 };
 
-Qword2 equip_draw_data_001F3040 = { .w = { 0, 5, 0, (u32)equip_draw_data_001F3000, 7, 0xc0400000, 0,
-                                            0 } };
-
+UiAnimDraw equip_draw_data_001F3040 = { 0, 5, 0, equip_draw_data_001F3000, 7, -3.0f, 0, 0 };
 s32 equip_draw_sdata_00201D48 = 6;
 s32 *equip_draw_sdata_00201D4C = (s32 *)equip_draw_bss_00495B60;
 f32 *equip_draw_sdata_00201D50 = (f32 *)equip_draw_bss_00496B60;

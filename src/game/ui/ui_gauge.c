@@ -1589,10 +1589,7 @@ u8 ui_gauge_bss_0048C4B0[0x990];
 u8 ui_gauge_bss_004884B0[0x4000];
 u8 ui_gauge_bss_004880B0[0x400];
 s8 ui_gauge_bss_004870B0[0x1000];
-u8 ui_gauge_bss_004869D0[0x6e0];
-u8 ui_gauge_bss_004869B0[0x20];
-s32 ui_gauge_bss_004869A0[0x4];
-u8 ui_gauge_bss_00486990[0x10];
+UiAnim ui_anims[24];
 /* .data */
 U_GaugeFrame ui_gauge_data_001F2770 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 

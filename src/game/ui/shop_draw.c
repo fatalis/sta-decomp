@@ -23,8 +23,8 @@ u8 pause_menu_open_data_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0,
     0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0 };
 
-Qword2 pause_menu_open_data_001F3260 = { .w = { 0, 5, 0, (u32)pause_menu_open_data_001F3220, 7,
-                                                 0xc0400000, 0, 0 } };
+UiAnimDraw pause_menu_open_data_001F3260 = { 0, 5, 0, pause_menu_open_data_001F3220, 7, -3.0f, 0,
+    0 };
 
 extern Flags8 shop_bss_004A332C[];
 extern f32 shop_draw_bss_004A433C[];
@@ -319,36 +319,36 @@ static inline s32 nx(s32 x) {
 }
 
 static inline void setupn(s32 n) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.fn = DbItem_Find;
-    a.n = n;
-    a.f = -3.0f;
-    a.cb = ShopProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = shop_draw_sdata_00201D7C;
-    UiAnim_SetColor(shop_draw_sbss_00202238, &q, &a);
+    a.lookup = DbItem_Find;
+    a.count = n;
+    a.pos = -3.0f;
+    a.place = ShopProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = shop_draw_sdata_00201D7C;
+    UiAnim_Set(shop_draw_sbss_00202238, &q, &a);
     UiAnim_SetVisible(shop_draw_sbss_00202238, 1, 1);
     shop_draw_sbss_00202230 = 2;
     UiAnim_SetTarget(shop_draw_bss_004A4330[0], shop_draw_sbss_00202238, 1);
 }
 
 static inline void setup(void) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.fn = DbItem_Find;
-    a.f = -3.0f;
-    a.cb = ShopProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = shop_draw_sdata_00201D7C;
-    a.n = shop_draw_sbss_00202224;
-    UiAnim_SetColor(shop_draw_sbss_00202238, &q, &a);
+    a.lookup = DbItem_Find;
+    a.pos = -3.0f;
+    a.place = ShopProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = shop_draw_sdata_00201D7C;
+    a.count = shop_draw_sbss_00202224;
+    UiAnim_Set(shop_draw_sbss_00202238, &q, &a);
     UiAnim_SetVisible(shop_draw_sbss_00202238, 1, 1);
     shop_draw_sbss_00202230 = 2;
     UiAnim_SetTarget(shop_draw_bss_004A4330[0], shop_draw_sbss_00202238, 1);

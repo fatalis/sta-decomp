@@ -9,8 +9,6 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 
-typedef UiArg Arg;
-
 typedef struct {
     u32 id;
     s32 x;
@@ -30,7 +28,7 @@ typedef struct {
     u32 n;
 } P_DbMap_ResetLayout;
 
-extern s32 databook_item_draw_sdata_00201D3C;
+extern s32 *databook_item_draw_sdata_00201D3C;
 extern s32 databook_item_reset_sbss_00202190;
 extern f32 databook_item_reset_bss_004A1884[];
 extern f32 D_004A1888[];
@@ -74,8 +72,8 @@ u32 databook_item_reset_sbss_002021A4;
 /* DbItem_ResetLayout__ */
 
 void DbItem_ResetLayout(void) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
     Tbl *t;
     Ent_DbItem_ResetLayout *e;
     u32 i;
@@ -97,14 +95,14 @@ void DbItem_ResetLayout(void) {
         }
         databook_item_reset_sbss_00202190 = (u32)(hit * 100) / cnt;
         q = databook_item_reset_data_001F2F40;
-        a.fn = DbItem_GetListName;
-        a.f = -3.0f;
-        a.cb = DbItemProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        a.p = databook_item_draw_sdata_00201D3C;
-        a.n = databook_item_draw_sbss_00202198;
-        UiAnim_SetColor(databook_item_draw_sdata_00201D38, &q, &a);
+        a.lookup = DbItem_GetListName;
+        a.pos = -3.0f;
+        a.place = DbItemProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        a.keys = databook_item_draw_sdata_00201D3C;
+        a.count = databook_item_draw_sbss_00202198;
+        UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
         UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
         UiAnim_SetTarget(databook_item_draw_bss_004A1430[0], databook_item_draw_sdata_00201D38, 1);
     }
@@ -129,7 +127,7 @@ void DbItem_LoadEntry(s32 a0) {
 
     base = Item_GetTable();
     databook_item_draw_sbss_00202198 = 0;
-    memset(((s32 *)databook_item_draw_sdata_00201D3C), -1, 4);
+    memset(databook_item_draw_sdata_00201D3C, -1, 4);
     for (i = 100; i < 0x400; i++) {
         Inventory_GetEntry(ItemSort_GetCount(i));
         e = &base[ItemSort_GetCount(i)];
@@ -142,11 +140,9 @@ void DbItem_LoadEntry(s32 a0) {
                     r = Save_TestItemBit(v);
                 }
                 if (r != 0) {
-                    ((s32 *)databook_item_draw_sdata_00201D3C)[databook_item_draw_sbss_00202198] =
-                            v;
+                    databook_item_draw_sdata_00201D3C[databook_item_draw_sbss_00202198] = v;
                 } else {
-                    ((s32 *)databook_item_draw_sdata_00201D3C)[databook_item_draw_sbss_00202198] =
-                            -1;
+                    databook_item_draw_sdata_00201D3C[databook_item_draw_sbss_00202198] = -1;
                 }
                 databook_item_draw_sbss_00202198++;
             }
@@ -402,8 +398,8 @@ void DbMap_Update(Rec10c *m) {
 }
 
 void DbMap_ResetLayout(void) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
     P_DbMap_ResetLayout *p;
     u32 i;
     u32 j;
@@ -427,14 +423,14 @@ void DbMap_ResetLayout(void) {
         }
         databook_item_reset_sbss_002021A4 = (u32)(cnt * 100) / p->n;
         q = databook_item_reset_data_001F2FC0;
-        a.p = (s32)databook_item_reset_bss_004A1450;
-        a.fn = DbMap_GetListName;
-        a.f = -3.0f;
-        a.cb = DbMapProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        a.n = databook_item_reset_sbss_002021A8;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = databook_item_reset_bss_004A1450;
+        a.lookup = DbMap_GetListName;
+        a.pos = -3.0f;
+        a.place = DbMapProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        a.count = databook_item_reset_sbss_002021A8;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
         UiAnim_SetTarget(databook_item_reset_bss_004A18B0[0], 0, 1);
     }
@@ -501,7 +497,7 @@ u8 databook_item_reset_data_001F2F00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0
     0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0 };
 
-Qword2 databook_item_reset_data_001F2F40 = { .w = { 0, 5, 0, (u32)databook_item_reset_data_001F2F00,
-                                                     7, 0xc0400000, 0, 0 } };
+UiAnimDraw databook_item_reset_data_001F2F40 = { 0, 5, 0, databook_item_reset_data_001F2F00, 7,
+    -3.0f, 0, 0 };
 
 f32 databook_item_reset_sdata_00201D44 = -2.99f;

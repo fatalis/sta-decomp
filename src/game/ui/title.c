@@ -25,8 +25,6 @@ typedef struct {
     u8 r : 5;
 } F;
 
-typedef UiArg Arg;
-
 typedef struct {
     u8 p : 3;
     u8 v : 1;
@@ -48,7 +46,7 @@ extern u8 title_bss_004A43AC[];
 extern u8 D_004A43A2[];
 extern char str_new_game_001F3380[0x10];
 extern char str_load_game_001F3390[0x10];
-extern Qword2 title_data_001F3360;
+extern UiAnimDraw title_data_001F3360;
 extern s16 title_bss_004A43A0[0x8];
 extern s32 title_rodata_001FD8D0[];
 extern Vec title_data_001F3310;
@@ -485,8 +483,8 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
 }
 
 void TitleMenu_Open(s32 *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     switch (*arg0) {
     case 25:
@@ -499,14 +497,14 @@ void TitleMenu_Open(s32 *arg0) {
         }
         ((BF3 *)title_bss_004A43AC)[0].v = 0;
         q = title_data_001F3360;
-        a.p = (s32)&title_sdata_00201DA0;
-        a.n = 2;
-        a.fn = TitleMenu_GetLabel;
-        a.f = -3.0f;
-        a.a = 0;
-        a.b = 0;
-        a.cb = 0;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = &title_sdata_00201DA0;
+        a.count = 2;
+        a.lookup = TitleMenu_GetLabel;
+        a.pos = -3.0f;
+        a.elem_of = 0;
+        a.step = 0;
+        a.place = 0;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
         Strm_PlayFile((s32)title_rodata_001FD890, 0, 1);
         break;
@@ -654,7 +652,7 @@ u8 title_data_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc
     0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0,
     0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-Qword2 title_data_001F3360 = { .w = { 0, 5, 0, (u32)title_data_001F3320, 7, 0xc0400000, 0, 0 } };
+UiAnimDraw title_data_001F3360 = { 0, 5, 0, title_data_001F3320, 7, -3.0f, 0, 0 };
 char str_new_game_001F3380[0x10] = "NEW GAME";
 char str_load_game_001F3390[0x10] = "LOAD GAME";
 const s32 enemy_list_rodata_001FD8C8[0x2] = { 0, 0 };

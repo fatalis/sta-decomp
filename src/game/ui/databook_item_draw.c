@@ -9,8 +9,6 @@
 #include "game/player.h"
 #include "game/save.h"
 
-typedef UiArg Arg;
-
 typedef struct {
     s32 state;
     s32 btn;
@@ -240,8 +238,8 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
 void DbItem_Update();
 
 void DbItem_Open(s32 arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     if (!(databook_item_draw_bss_004A143C[0] <= 0.0f)) {
         databook_item_draw_bss_004A143C[0] -= 1.0f;
@@ -253,14 +251,14 @@ void DbItem_Open(s32 arg0) {
             databook_item_draw_sdata_00201D38 = databook_item_draw_bss_004A1438[0];
             DbItem_LoadEntry(databook_item_draw_sdata_00201D38);
             q = databook_item_reset_data_001F2F40;
-            a.fn = DbItem_GetListName;
-            a.f = -3.0f;
-            a.cb = DbItemProc_Pos;
-            a.a = 0;
-            a.b = 0;
-            a.p = (s32)databook_item_draw_sdata_00201D3C;
-            a.n = databook_item_draw_sbss_00202198;
-            UiAnim_SetColor(databook_item_draw_sdata_00201D38, &q, &a);
+            a.lookup = DbItem_GetListName;
+            a.pos = -3.0f;
+            a.place = DbItemProc_Pos;
+            a.elem_of = 0;
+            a.step = 0;
+            a.keys = databook_item_draw_sdata_00201D3C;
+            a.count = databook_item_draw_sbss_00202198;
+            UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
             UiAnim_SetTarget(
                     databook_item_draw_bss_004A1430[0], databook_item_draw_sdata_00201D38, 1);

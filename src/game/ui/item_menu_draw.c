@@ -13,7 +13,6 @@ extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
 
 typedef void (*Fn)(void);
-typedef UiArg Arg;
 
 typedef struct {
     u8 b0 : 1;
@@ -38,7 +37,7 @@ typedef union {
 
 extern U_gItemMenuDrawData_001F3100 item_menu_draw_data_001F3100;
 extern u8 item_menu_draw_bss_004A329C[];
-extern Qword2 item_menu_draw_data_001F30C0;
+extern UiAnimDraw item_menu_draw_data_001F30C0;
 extern s32 item_menu_draw_bss_004A3294[];
 extern f32 item_menu_draw_bss_004A3298[];
 
@@ -308,21 +307,21 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
 /* func_0019D290_ */
 
 void ItemMenu_Open(s32 *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     if (*arg0 == 0x19) {
         item_menu_draw_bss_004A3290[0] = 0;
         ItemMenu_BuildList();
         q = item_menu_draw_data_001F30C0;
-        a.fn = DbItem_Find;
-        a.f = -3.0f;
-        a.cb = ItemMenuProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        a.p = (s32)item_menu_draw_sdata_00201D68;
-        a.n = item_menu_draw_sbss_002021F8;
-        UiAnim_SetColor(1, &q, &a);
+        a.lookup = DbItem_Find;
+        a.pos = -3.0f;
+        a.place = ItemMenuProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        a.keys = item_menu_draw_sdata_00201D68;
+        a.count = item_menu_draw_sbss_002021F8;
+        UiAnim_Set(1, &q, &a);
         UiAnim_SetVisible(1, 1, 1);
         item_menu_draw_sbss_002021F4 = 2;
         UiAnim_SetTarget(item_menu_draw_bss_004A3290[0], 1, 1);
@@ -664,8 +663,7 @@ u8 item_menu_draw_data_001F3080[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 
     0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0 };
 
-Qword2 item_menu_draw_data_001F30C0 = { .w = { 0, 5, 0, (u32)item_menu_draw_data_001F3080, 7,
-                                                0xc0400000, 0, 0 } };
+UiAnimDraw item_menu_draw_data_001F30C0 = { 0, 5, 0, item_menu_draw_data_001F3080, 7, -3.0f, 0, 0 };
 
 U_gItemMenuProcDrawInfoData_001F30E0 item_menu_proc_draw_info_data_001F30E0 = { 1.0f, 0.0f, 0.0f,
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

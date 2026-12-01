@@ -60,9 +60,9 @@ void Option_LerpLayout(s32 i, A *a, B *b) {
                 a->x14 = option_lerp_bss_004A10B0[i];
             }
         } else {
-            info->x44 = 0.5f * (info->x40 - b->x8);
-            if (!(fabsf(info->x40 - b->x8) <= 0.01f)) {
-                b->x8 = b->x8 + info->x44;
+            info->delta = 0.5f * (info->target - b->x8);
+            if (!(fabsf(info->target - b->x8) <= 0.01f)) {
+                b->x8 = b->x8 + info->delta;
             }
             option_lerp_bss_004A10B0[i] = a->x14 = b->x8 - (f32)i;
         }
@@ -107,7 +107,7 @@ void Option_LerpLayout(s32 i, A *a, B *b) {
         if (i == b->x4 - 1 && option_lerp_sbss_00202138) {
             option_sbss_00202128 = 0;
             b->x8 = v;
-            info->x40 = v;
+            info->target = v;
         }
     } else {
         a->x14 = b->x8 - (f32)i;

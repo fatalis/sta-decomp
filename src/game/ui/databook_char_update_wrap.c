@@ -6,8 +6,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef UiArg Arg;
-
 typedef struct {
     s32 x0;
     u32 n;
@@ -16,7 +14,7 @@ typedef struct {
     Word3B e[1];
 } Tbl;
 
-extern Qword2 databook_char_update_wrap_data_001F2EC0;
+extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
 
 void DbChar_Update(Rec10c *arg0);
 s32 UiAnim_SetTarget(f32, s32, s32);
@@ -160,8 +158,8 @@ void DbChar_UpdateWrap(s32 arg0) {
 }
 
 void DbChar_Update(Rec10c *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
     Tbl *t2;
     Word3B *e2;
     u32 i2;
@@ -204,14 +202,14 @@ void DbChar_Update(Rec10c *arg0) {
         }
         databook_char_update_wrap_sbss_00202184 = (u32)(cnt * 100) / j;
         q = databook_char_update_wrap_data_001F2EC0;
-        a.p = (s32)databook_char_update_wrap_bss_004A11A0;
-        a.fn = DbChar_GetListName;
-        a.f = -3.0f;
-        a.cb = DbCharProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        a.n = databook_char_update_wrap_sbss_0020218C;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = databook_char_update_wrap_bss_004A11A0;
+        a.lookup = DbChar_GetListName;
+        a.pos = -3.0f;
+        a.place = DbCharProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        a.count = databook_char_update_wrap_sbss_0020218C;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 0);
         UiAnim_SetTarget(databook_char_update_wrap_bss_004A13E0[0], 0, 1);
         break;
@@ -255,9 +253,8 @@ u8 databook_char_update_wrap_data_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf
     0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0 };
 
-Qword2 databook_char_update_wrap_data_001F2EC0 = {
-    .w = { 0, 5, 0, (u32)databook_char_update_wrap_data_001F2E80, 7, 0xc0400000, 0, 0 }
-};
+UiAnimDraw databook_char_update_wrap_data_001F2EC0 = { 0, 5, 0,
+    databook_char_update_wrap_data_001F2E80, 7, -3.0f, 0, 0 };
 
 U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f,
     0.0f, 0.0f, 0.0f, 0.0f };

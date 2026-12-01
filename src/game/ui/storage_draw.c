@@ -17,7 +17,7 @@ typedef struct {
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 
-extern Rec20a storage_draw_data_001F32F0;
+extern UiAnimDraw storage_draw_data_001F32F0;
 
 void Storage_DrawStatus(u8 *unused, f32 f);
 void Storage_Update(S *arg0);
@@ -73,21 +73,21 @@ void Storage_DrawStatus(u8 *unused, f32 f) {
 }
 
 void Storage_Open(Word1 *p) {
-    Rec20a q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     switch (p->x0) {
     case 0x19:
         D_004A4350[0] = 0;
         q = storage_draw_data_001F32F0;
-        a.p = storage_draw_data_001F32A0;
-        a.n = 4;
-        a.fn = Storage_GetEntry;
-        a.f = -3.0f;
-        a.cb = StorageProc_Pos;
-        a.a = 0;
-        a.b = 0;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = storage_draw_data_001F32A0;
+        a.count = 4;
+        a.lookup = Storage_GetEntry;
+        a.pos = -3.0f;
+        a.place = StorageProc_Pos;
+        a.elem_of = 0;
+        a.step = 0;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
         UiAnim_SetTarget(D_004A4350[0], 0, 1);
         break;
