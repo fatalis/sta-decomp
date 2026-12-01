@@ -156,20 +156,6 @@ typedef struct {
 } S;
 
 typedef struct {
-    s32 x0, x4, x8, xC, x10, x14, x18, x1C;
-    s32 pad20[9];
-    s32 x44;
-    s32 x48;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 5;
-    } f4C;
-    u8 pad4D[3];
-} Buf;
-
-typedef struct {
     s32 pad[4];
     s32 x10;
     u8 x14;
@@ -563,7 +549,7 @@ void RenderState_Init(S *p) {
 }
 
 void Frame_RenderGame(void) {
-    Buf b;
+    SpriteRect b;
     s32 z;
     f32 d;
     s32 t;
@@ -593,20 +579,20 @@ void Frame_RenderGame(void) {
     GsPkt_BeginFrame();
     memset(&b, 0, 0x50);
     z = 0;
-    b.f4C.b0 = z;
-    b.f4C.b1 = z;
-    b.f4C.b2 = z;
+    b.gouraud = z;
+    b.textured = z;
+    b.blend = z;
     GsPkt_BeginAD();
     GsPkt_SetReg(0x47, 0x30000);
     GsPkt_Flush();
     b.x0 = 0x6C00;
-    b.x8 = 0;
-    b.x18 = 0;
+    b.z0 = 0;
+    b.z1 = 0;
     d = 224.0f - game_main_sbss_00201E90;
-    b.x4 = (s32)(2048.0f - d) << 4;
-    b.x10 = 0x9400;
-    b.x44 = gs_packet_sdata_00201C5C;
-    b.x14 = (s32)(2048.0f + d) << 4;
+    b.y0 = (s32)(2048.0f - d) << 4;
+    b.x1 = 0x9400;
+    b.color = gs_packet_sdata_00201C5C;
+    b.y1 = (s32)(2048.0f + d) << 4;
     Draw_Sprite(&b);
     GsPkt_EndLayer();
     if (!game_main_sbss_00201EB8) {
@@ -1068,7 +1054,7 @@ void Frame_Flush(void) {
 }
 
 void Frame_RenderLoading(void) {
-    Buf b;
+    SpriteRect b;
     s32 z;
     f32 d;
 
@@ -1093,20 +1079,20 @@ void Frame_RenderLoading(void) {
     GsPkt_BeginFrame();
     memset(&b, 0, 0x50);
     z = 0;
-    b.f4C.b0 = z;
-    b.f4C.b1 = z;
-    b.f4C.b2 = z;
+    b.gouraud = z;
+    b.textured = z;
+    b.blend = z;
     GsPkt_BeginAD();
     GsPkt_SetReg(0x47, 0x30000);
     GsPkt_Flush();
     b.x0 = 0x6C00;
-    b.x8 = 0;
-    b.x18 = 0;
+    b.z0 = 0;
+    b.z1 = 0;
     d = 224.0f - game_main_sbss_00201E90;
-    b.x4 = (s32)(2048.0f - d) << 4;
-    b.x10 = 0x9400;
-    b.x44 = 0x80000000;
-    b.x14 = (s32)(2048.0f + d) << 4;
+    b.y0 = (s32)(2048.0f - d) << 4;
+    b.x1 = 0x9400;
+    b.color = 0x80000000;
+    b.y1 = (s32)(2048.0f + d) << 4;
     Draw_Sprite(&b);
     GsPkt_EndLayer();
     GsPkt_SetLayer(5, -2);

@@ -22,19 +22,6 @@ typedef union {
 } U_WeatherState;
 
 typedef struct {
-    s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40;
-    s32 col;
-    s32 x48;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 5;
-    } f4C;
-    u8 pad4D[3];
-} Buf;
-
-typedef struct {
     u32 x0;
     u16 w, h;
     u8 r, g, b, a;
@@ -49,18 +36,6 @@ typedef struct {
     s16 x8;
     u8 xA, xB;
 } Arg;
-
-typedef Bits8 B8;
-
-typedef struct {
-    s32 x0, x4, x8, xC;
-    s32 x10, x14, x18, x1C;
-    u8 pad20[0x24];
-    u32 col;
-    u8 pad48[4];
-    B8 f;
-    u8 pad4D[3];
-} S;
 
 /* .bss */
 
@@ -374,7 +349,7 @@ void Weather_RespawnParticle(s32 a0_in) {
 }
 
 void ScreenFx_DrawRadialBlur(P *p) {
-    Buf b;
+    SpriteRect b;
     u64 tex, frame, sc;
     s32 k;
     u32 v;
@@ -387,9 +362,9 @@ void ScreenFx_DrawRadialBlur(P *p) {
 
     if (p->x1A) {
         memset(&b, 0, 0x50);
-        b.f4C.b0 = 1;
-        b.f4C.b1 = 1;
-        b.f4C.b2 = 1;
+        b.gouraud = 1;
+        b.textured = 1;
+        b.blend = 1;
         k = p->x1C ? sfx_all_sbss_00201F2C : !(sfx_all_sbss_00201F2C != 0);
         if (k == 0) {
             v = 0;
@@ -413,19 +388,19 @@ void ScreenFx_DrawRadialBlur(P *p) {
         GsPkt_SetReg(6, tex);
         GsPkt_SetReg(0x14, 0x60);
         GsPkt_Flush();
-        b.f4C.b1 = 1;
-        b.f4C.b2 = 0;
-        b.col = 0x80808080;
+        b.textured = 1;
+        b.blend = 0;
+        b.color = 0x80808080;
         b.x0 = 0x8000;
-        b.x4 = 0x8000;
-        b.x8 = -1;
-        b.x10 = (p->w + 0x800) << 4;
-        b.x14 = (p->h + 0x800) << 4;
-        b.x18 = -1;
-        b.x20 = 0;
-        b.x24 = 0;
-        b.x30 = 0x2800;
-        b.x34 = 0x1C00;
+        b.y0 = 0x8000;
+        b.z0 = -1;
+        b.x1 = (p->w + 0x800) << 4;
+        b.y1 = (p->h + 0x800) << 4;
+        b.z1 = -1;
+        b.u0 = 0;
+        b.v0 = 0;
+        b.u1 = 0x2800;
+        b.v1 = 0x1C00;
         Draw_Sprite(&b);
         if (p->x1D) {
             dx = 0x1400 / p->w;
@@ -433,36 +408,36 @@ void ScreenFx_DrawRadialBlur(P *p) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x64 | ((u64)0x40 << 32));
             GsPkt_Flush();
-            b.f4C.b1 = 1;
-            b.f4C.b2 = 1;
-            b.col = 0x80808080;
+            b.textured = 1;
+            b.blend = 1;
+            b.color = 0x80808080;
             b.x0 = 0x8000;
-            b.x4 = 0x8000;
-            b.x8 = -1;
-            b.x10 = (p->w + 0x800) << 4;
-            b.x14 = (p->h + 0x800) << 4;
-            b.x18 = -1;
-            b.x20 = dx;
-            b.x24 = dx;
-            b.x30 = dy + 0x2800;
-            b.x34 = dy + 0x1C00;
+            b.y0 = 0x8000;
+            b.z0 = -1;
+            b.x1 = (p->w + 0x800) << 4;
+            b.y1 = (p->h + 0x800) << 4;
+            b.z1 = -1;
+            b.u0 = dx;
+            b.v0 = dx;
+            b.u1 = dy + 0x2800;
+            b.v1 = dy + 0x1C00;
             Draw_Sprite(&b);
         }
         if (p->r | p->g | p->b) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x62 | ((u64)0x80 << 32));
             GsPkt_Flush();
-            b.f4C.b1 = 0;
-            b.f4C.b2 = 1;
-            b.col = p->r | 0x80000000 | (p->g << 8) | (p->b << 16);
+            b.textured = 0;
+            b.blend = 1;
+            b.color = p->r | 0x80000000 | (p->g << 8) | (p->b << 16);
             Draw_Sprite(&b);
         }
         GsPkt_BeginFrame();
         if (p->x1A && p->x18) {
             tex = (u64)(p->x0 << 5) | ((s64)(s32)((u32)p->w >> 6) << 14) |
                   (0x68A00000 | ((u64)2 << 32));
-            b.f4C.b1 = 1;
-            b.f4C.b2 = 1;
+            b.textured = 1;
+            b.blend = 1;
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_SetReg(6, tex);
@@ -471,14 +446,14 @@ void ScreenFx_DrawRadialBlur(P *p) {
             }
             GsPkt_Flush();
             b.x0 = 0x6C00;
-            b.x4 = 0x7200;
-            b.x10 = 0x9400;
-            b.x14 = 0x8E00;
-            b.x20 = p->xC;
-            b.x24 = p->xE + 8;
-            b.x30 = (p->w << 4) + p->x10;
-            b.x34 = (p->h << 4) + p->x12;
-            b.col = (p->a << 24) | 0x808080;
+            b.y0 = 0x7200;
+            b.x1 = 0x9400;
+            b.y1 = 0x8E00;
+            b.u0 = p->xC;
+            b.v0 = p->xE + 8;
+            b.u1 = (p->w << 4) + p->x10;
+            b.v1 = (p->h << 4) + p->x12;
+            b.color = (p->a << 24) | 0x808080;
             Draw_Sprite(&b);
             p->x16 += p->x1E;
             while (p->x16 >= p->x18) {
@@ -487,16 +462,16 @@ void ScreenFx_DrawRadialBlur(P *p) {
             a = p->a;
             for (i = 1; i < p->x1A; i++) {
                 a = (a * p->x1B) >> 7;
-                b.col &= 0xFFFFFF;
-                b.col |= a << 24;
+                b.color &= 0xFFFFFF;
+                b.color |= a << 24;
                 for (ang = p->x16; ang < 360; ang += p->x18) {
                     f = 3.1415f * ang / 180.0f;
                     c = (s32)(i * (p->x14 * cosf(f)));
                     s = (s32)(i * (p->x14 * sinf(f)));
                     b.x0 = c + 0x6C00;
-                    b.x4 = s + 0x7200;
-                    b.x10 = c + 0x9400;
-                    b.x14 = s + 0x8E00;
+                    b.y0 = s + 0x7200;
+                    b.x1 = c + 0x9400;
+                    b.y1 = s + 0x8E00;
                     Draw_Sprite(&b);
                 }
             }
@@ -506,7 +481,7 @@ void ScreenFx_DrawRadialBlur(P *p) {
 }
 
 void ScreenFx_DrawMotionBlur(Arg *a0) {
-    Buf b;
+    SpriteRect b;
     u32 fbp;
     s32 i;
     s32 sel;
@@ -527,48 +502,48 @@ void ScreenFx_DrawMotionBlur(Arg *a0) {
     GsPkt_SetReg(0x14, 0);
     GsPkt_Flush();
     memset(&b, 0, 0x50);
-    b.f4C.b0 = 1;
-    b.f4C.b1 = 1;
-    b.f4C.b2 = 1;
+    b.gouraud = 1;
+    b.textured = 1;
+    b.blend = 1;
     b.x0 = 0x7000;
-    b.x4 = 0x8E10;
-    b.x8 = -1;
-    b.x10 = 0x6C00;
-    b.x14 = 0x7210;
-    b.x18 = -1;
-    b.x20 = 0x400;
-    b.x24 = 0x1C00;
-    b.x30 = 0;
-    b.x34 = 0;
+    b.y0 = 0x8E10;
+    b.z0 = -1;
+    b.x1 = 0x6C00;
+    b.y1 = 0x7210;
+    b.z1 = -1;
+    b.u0 = 0x400;
+    b.v0 = 0x1C00;
+    b.u1 = 0;
+    b.v1 = 0;
     if (a0->xA) {
         b.x0 += a0->x0;
-        b.x4 += a0->x4;
-        b.col = (a0->xA << 24) | 0x808080;
+        b.y0 += a0->x4;
+        b.color = (a0->xA << 24) | 0x808080;
         for (i = 0; i < 0x280; i += 0x40) {
             Draw_Sprite(&b);
             b.x0 += 0x400;
-            b.x10 += 0x400;
-            b.x20 += 0x400;
-            b.x30 += 0x400;
+            b.x1 += 0x400;
+            b.u0 += 0x400;
+            b.u1 += 0x400;
         }
     }
     if (a0->xB) {
         b.x0 -= a0->x0;
-        b.x4 -= a0->x4;
-        b.col = (a0->xB << 24) | 0x808080;
+        b.y0 -= a0->x4;
+        b.color = (a0->xB << 24) | 0x808080;
         for (i = 0; i < 0x280; i += 0x40) {
             Draw_Sprite(&b);
             b.x0 += 0x400;
-            b.x10 += 0x400;
-            b.x20 += 0x400;
-            b.x30 += 0x400;
+            b.x1 += 0x400;
+            b.u0 += 0x400;
+            b.u1 += 0x400;
         }
     }
     Tex_FlushAll();
 }
 
 void ScreenFx_DrawShift(s32 dx, s32 dy) {
-    Buf b;
+    SpriteRect b;
     u32 w;
     s32 step;
     s32 i;
@@ -592,37 +567,37 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
     GsPkt_SetReg(0x22, 3);
     GsPkt_Flush();
     memset(&b, 0, 0x50);
-    b.col = 0xFF808080;
+    b.color = 0xFF808080;
     if (dx <= 0) {
         b.x0 = 0x6C00;
         b.x0 -= 8;
-        b.x10 = 0x6E00;
-        b.x20 = 0;
-        b.x30 = 0x200;
+        b.x1 = 0x6E00;
+        b.u0 = 0;
+        b.u1 = 0x200;
     } else {
         b.x0 = 0x9400;
-        b.x10 = 0x9200;
-        b.x10 -= 8;
-        b.x20 = 0x2800;
-        b.x30 = 0x2600;
+        b.x1 = 0x9200;
+        b.x1 -= 8;
+        b.u0 = 0x2800;
+        b.u1 = 0x2600;
     }
     if (dy <= 0) {
-        b.x4 = 0x7200;
-        b.x4 -= 8;
-        b.x14 = 0x8E00;
-        b.x34 = 0x1C00;
-        b.x24 = 0;
+        b.y0 = 0x7200;
+        b.y0 -= 8;
+        b.y1 = 0x8E00;
+        b.v1 = 0x1C00;
+        b.v0 = 0;
     } else {
-        b.x4 = 0x8E00;
-        b.x14 = 0x7200;
-        b.x14 -= 8;
-        b.x24 = 0x1C00;
-        b.x34 = 0;
+        b.y0 = 0x8E00;
+        b.y1 = 0x7200;
+        b.y1 -= 8;
+        b.v0 = 0x1C00;
+        b.v1 = 0;
     }
     b.x0 += dx;
-    b.x10 += dx;
-    b.x4 += dy;
-    b.x14 += dy;
+    b.x1 += dx;
+    b.y0 += dy;
+    b.y1 += dy;
     if (dx <= 0) {
         step = 0x200;
     } else {
@@ -630,14 +605,14 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
     }
     for (i = 0; i < 20; i++) {
         z = 0;
-        b.f4C.b0 = z;
-        b.f4C.b1 = 1;
-        b.f4C.b2 = z;
+        b.gouraud = z;
+        b.textured = 1;
+        b.blend = z;
         Draw_Sprite(&b);
         b.x0 += step;
-        b.x10 += step;
-        b.x20 += step;
-        b.x30 += step;
+        b.x1 += step;
+        b.u0 += step;
+        b.u1 += step;
     }
     GsPkt_BeginAD();
     GsPkt_SetReg(0x22, 0);
@@ -646,7 +621,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
 }
 
 void ScreenFx_DrawColorFilter(f32 *c) {
-    S s;
+    SpriteRect s;
 
     GsPkt_BeginAD();
     GsPkt_SetReg(0x47, 0x31001);
@@ -654,17 +629,17 @@ void ScreenFx_DrawColorFilter(f32 *c) {
     GsPkt_SetReg(0x40, 0x2800000 | ((u64)0x1C00000 << 32));
     GsPkt_Flush();
     memset(&s, 0, 0x50);
-    s.f.b0 = 1;
-    s.f.b1 = 0;
-    s.f.b2 = 1;
+    s.gouraud = 1;
+    s.textured = 0;
+    s.blend = 1;
     s.x0 = 0x6C00;
-    s.x4 = 0x7200;
-    s.x8 = -1;
-    s.x10 = 0x9400;
-    s.x14 = 0x8E00;
-    s.x18 = -1;
-    s.col = ((u32)(255.0f * c[3] / 255.0f) << 24) | ((u32)(255.0f * c[2] / 255.0f) << 16) |
-            ((u32)(255.0f * c[1] / 255.0f) << 8) | (u32)(255.0f * c[0] / 255.0f);
+    s.y0 = 0x7200;
+    s.z0 = -1;
+    s.x1 = 0x9400;
+    s.y1 = 0x8E00;
+    s.z1 = -1;
+    s.color = ((u32)(255.0f * c[3] / 255.0f) << 24) | ((u32)(255.0f * c[2] / 255.0f) << 16) |
+              ((u32)(255.0f * c[1] / 255.0f) << 8) | (u32)(255.0f * c[0] / 255.0f);
     Draw_Sprite(&s);
 }
 

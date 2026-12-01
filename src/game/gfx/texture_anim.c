@@ -11,20 +11,6 @@ typedef union {
     u128 q;
 } T_TexAnim_InitTables;
 
-typedef struct {
-    s32 x0, x4, x8, xC, x10, x14, x18, x1C;
-    s32 x20, x24, x28, x2C, x30, x34, x38, x3C, x40;
-    s32 x44;
-    s32 x48;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 5;
-    } f4C;
-    u8 pad4D[3];
-} Buf;
-
 extern s32 model_draw_sbss_00201F48;
 extern s32 model_emit_sbss_00202008;
 extern T_TexAnim_InitTables model_emit_bss_0042D8C0[][2];
@@ -90,7 +76,7 @@ void TexAnim_InitTables(void) {
 }
 
 void TexAnim_DrawFrame(TexAnim *t, s32 flag, TexAnimFrame *m, TexAnimLayer *p) {
-    Buf b;
+    SpriteRect b;
     s32 im;
     f32 sx, sy, ox, oy;
     f32 c0, c1, c2, c3;
@@ -101,21 +87,21 @@ void TexAnim_DrawFrame(TexAnim *t, s32 flag, TexAnimFrame *m, TexAnimLayer *p) {
 
     fog = m->pabe;
     memset(&b, 0, 0x50);
-    b.f4C.b0 = 1;
-    b.f4C.b1 = 1;
+    b.gouraud = 1;
+    b.textured = 1;
     al = (u64)m->alpha.a | ((u64)m->alpha.b << 2) | ((u64)m->alpha.c << 4) |
          ((u64)m->alpha.d << 6) | ((u64)m->alpha_fix << 32);
     if (flag == 0) {
-        b.f4C.b2 = 0;
+        b.blend = 0;
     } else {
-        b.f4C.b2 = 1;
+        b.blend = 1;
     }
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, al);
     GsPkt_SetReg(0x49, fog);
     GsPkt_Flush();
     Tex_BindFlush(p->texture);
-    b.x44 = m->color;
+    b.color = m->color;
     if (p->wave != 0) {
         sx = u2f(t->width) / 4.0f;
         sy = u2f(t->height) / 4.0f;
@@ -143,29 +129,29 @@ void TexAnim_DrawFrame(TexAnim *t, s32 flag, TexAnimFrame *m, TexAnimLayer *p) {
                 c1 *= m->wave_v;
                 c3 *= m->wave_v;
                 b.x0 = (s32)((0x800 - (s32)((u32)t->width >> 1)) + u0) << 4;
-                b.x4 = (s32)((0x800 - (s32)((u32)t->height >> 1)) + sy * j) << 4;
-                b.x8 = 0;
-                b.x10 = (s32)((0x800 - (s32)((u32)t->width >> 1)) + u1) << 4;
-                b.x14 = (s32)((0x800 - (s32)((u32)t->height >> 1)) + sy * (j + 1)) << 4;
-                b.x18 = 0;
-                b.x20 = c0 + (p->u + x0);
-                b.x24 = c1 + (p->v + oy * j);
-                b.x30 = c2 + (p->u + x1);
-                b.x34 = c3 + (p->v + oy * (j + 1));
+                b.y0 = (s32)((0x800 - (s32)((u32)t->height >> 1)) + sy * j) << 4;
+                b.z0 = 0;
+                b.x1 = (s32)((0x800 - (s32)((u32)t->width >> 1)) + u1) << 4;
+                b.y1 = (s32)((0x800 - (s32)((u32)t->height >> 1)) + sy * (j + 1)) << 4;
+                b.z1 = 0;
+                b.u0 = c0 + (p->u + x0);
+                b.v0 = c1 + (p->v + oy * j);
+                b.u1 = c2 + (p->u + x1);
+                b.v1 = c3 + (p->v + oy * (j + 1));
                 Draw_Sprite(&b);
             }
         }
     } else {
         b.x0 = (0x800 - (s32)((u32)t->width >> 1)) << 4;
-        b.x4 = (0x800 - (s32)((u32)t->height >> 1)) << 4;
-        b.x8 = 0;
-        b.x10 = ((s32)((u32)t->width >> 1) + 0x800) << 4;
-        b.x14 = ((s32)((u32)t->height >> 1) + 0x800) << 4;
-        b.x18 = 0;
-        b.x20 = p->u;
-        b.x24 = p->v;
-        b.x30 = p->u + p->size_u;
-        b.x34 = p->v + p->size_v;
+        b.y0 = (0x800 - (s32)((u32)t->height >> 1)) << 4;
+        b.z0 = 0;
+        b.x1 = ((s32)((u32)t->width >> 1) + 0x800) << 4;
+        b.y1 = ((s32)((u32)t->height >> 1) + 0x800) << 4;
+        b.z1 = 0;
+        b.u0 = p->u;
+        b.v0 = p->v;
+        b.u1 = p->u + p->size_u;
+        b.v1 = p->v + p->size_v;
         Draw_Sprite(&b);
     }
 }
