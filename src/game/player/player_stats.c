@@ -8,8 +8,6 @@
 
 extern u32 game_main_sbss_00201E94;
 
-s32 Rand_Next(void);
-
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     PlayerData *p = PlayerData_Get();
     ItemDefinition *base = Item_GetTable();

@@ -10,14 +10,6 @@
 #include "game/math.h"
 #include "game/effect.h"
 
-typedef struct {
-    f32 v[4];
-    s32 x10;
-    u8 b14;
-    char p15[3];
-    s32 x18;
-} Out;
-
 extern u8 load_buf_00270F40[0x80000];
 extern f32 map_bss_004B4B90[0x8];
 extern s16 map_bss_004B4BBC[];
@@ -43,7 +35,7 @@ typedef struct {
     s32 x24;
     char p28[8];
     s32 h;
-    s32 x34;
+    MapObjArea **x34;
 } View_Map_StreamGetResult;
 
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
@@ -207,17 +199,17 @@ void Map_StreamStart(void) {
     }
 }
 
-s32 Map_StreamGetResult(Out *o) {
+s32 Map_StreamGetResult(MapStreamResult *o) {
     s32 r = 0;
 
     if (((View_Map_StreamGetResult *)map_bss_004B4B90)->h) {
         r = Task_KillWrap(((View_Map_StreamGetResult *)map_bss_004B4B90)->h);
     }
     if (o) {
-        sceVu0CopyVector(o->v, ((View_Map_StreamGetResult *)map_bss_004B4B90)->v);
-        o->x10 = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x24;
-        o->b14 = r;
-        o->x18 = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x34;
+        sceVu0CopyVector(o->unk_00, ((View_Map_StreamGetResult *)map_bss_004B4B90)->v);
+        o->area_id = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x24;
+        o->state = r;
+        o->area = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x34;
     }
     return r;
 }

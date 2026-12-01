@@ -16,7 +16,6 @@ s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
 struct Obj3D *player_se_sbss_002022F0;
 
-s32 Rand_Next();
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 Obj3D *ItemObj_SpawnAt(s32 id, Vec *pos, Vec *rot);
 void Mtx_Lerp(f32, void *, void *, void *);

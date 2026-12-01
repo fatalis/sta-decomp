@@ -181,7 +181,6 @@ void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Player_UpdateEquipModel(ActorCtl *, s32);
 u16 Enemy_GetMaxHp(Actor *);
-u16 Rand_Next(u32);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
 
@@ -3776,7 +3775,7 @@ s32 Player_RollStatusEffect(u32 *arg0) {
         if (arg0[i] != 0 && pb[i] == 0) {
             g = (1.0f - 0.01f * (f32)s6->resist[i]) *
                 ((1.0f - 0.0005f * (f32)(u32)s6->stats[6]) * (f32)arg0[i]);
-            if (100.0f * (0.000015259022f * (f32)(u32)Rand_Next(arg0[i])) <= g) {
+            if (100.0f * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) <= g) {
                 lvl = pa[i] >> 24;
                 if (lvl < 2) {
                     f = (1.0f - 0.0005f * (f32)(u32)s6->stats[7]) *

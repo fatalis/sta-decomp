@@ -35,8 +35,6 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up);
 void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step(s32 i);
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
-void Tex_UploadQueuedWrap(void);
-void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
 void Color_PulseB(f32, u8 *, s32);
 
 UiAnim ui_anims[24];

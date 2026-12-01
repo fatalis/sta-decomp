@@ -45,6 +45,7 @@ void FxProc_StopLight(FxParticle *);
 void FxProc_TrackEnemyBone(FxParticle *);
 void FxProc_UpdateLight(FxParticle *, f32);
 void Fx_BeginFrame(void);
+void Fx_FreeSpriteBuffer(void);
 void Fx_RandomInSphere(Vec *, f32, f32);
 void Fx_ResetSpriteCount(void);
 s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt);

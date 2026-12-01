@@ -9,7 +9,6 @@ extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
 
 void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
-u16 Rand_Next(void);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_GetWorldPos(FxParticle *, Vec *);
 void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
@@ -54,7 +53,7 @@ static inline f32 radB(f32 x) {
         }                                                                                      \
         if (m->b15) {                                                                          \
             CollSegment *l = &m->line;                                                         \
-            t = 1.5259022e-05f * (f32)(u32)Rand_Next();                                        \
+            t = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);                             \
             sceVu0ScaleVector(&v260, l->d, l->d[3] * t);                                       \
             sceVu0AddVector(&v260, &v260, l->p);                                               \
             Fx_RandomInSphere(RR, l->p[3], 1.0f);                                              \
@@ -69,7 +68,7 @@ static inline f32 radB(f32 x) {
                 RR->z += p->x40.z;                                                             \
                 break;                                                                         \
             case 1:                                                                            \
-                TV = 1.5259022e-05f * (f32)(u32)Rand_Next();                                   \
+                TV = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);                        \
                 v250.x = p->x40.x + TV * (p->x50.x - p->x40.x);                                \
                 v250.y = p->x40.y + TV * (p->x50.y - p->x40.y);                                \
                 v250.z = p->x40.z + TV * (p->x50.z - p->x40.z);                                \
@@ -78,9 +77,9 @@ static inline f32 radB(f32 x) {
                 sceVu0AddVector(RR, RR, &v250);                                                \
                 break;                                                                         \
             case 2:                                                                            \
-                ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
-                rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
-                rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
+                ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));       \
+                rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));       \
+                rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));       \
                 sceVu0CopyVector(&v230, &p->r[0]);                                             \
                 sceVu0CopyVector(&v220, &p->r[1]);                                             \
                 sceVu0CopyVector(&v210, &p->r[2]);                                             \
@@ -213,13 +212,13 @@ s32 Fx_SpawnParticle(
     o->life = v->values[0];
     w = v->values[1];
     k = v->v[1].w;
-    v330.x = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
-    v330.y = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
-    v330.z = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
+    v330.x = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
+    v330.y = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
+    v330.z = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
     v330.w = 0.0f;
     sceVu0Normalize(&v330, &v330);
     sceVu0OuterProduct(&v330, &v330, &v->v[1]);
-    s = 1.5259022e-05f * (f32)(u32)Rand_Next();
+    s = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);
     if (1.0f != w && !(s <= 0.01f)) {
         s = powf(s, w);
     }
@@ -238,7 +237,7 @@ s32 Fx_SpawnParticle(
         x = 0.0f;
         if (x < o->unk_30[1]) {
             x = radA(o->unk_30[1]);
-            o->angle = o->angle + x * (1.5259022e-05f * (f32)(u32)Rand_Next());
+            o->angle = o->angle + x * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));
         }
     } else {
         o->angle = 0.0f;

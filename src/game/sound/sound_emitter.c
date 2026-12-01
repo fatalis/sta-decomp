@@ -39,7 +39,6 @@ void SndEmit_Update3D(SndEmitter *o);
 void SndEmit_UpdateAmbientRandom(SndEmitter *o);
 void SndEmit_UpdateLooping(SndEmitter *o);
 s32 Snd_StartRequest(void);
-s32 Rand_Next(void);
 
 s32 SndBank_IopTransferC(StamBlock *arg0, u32 arg1) {
     s32 r = -1;

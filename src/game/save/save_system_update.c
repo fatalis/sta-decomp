@@ -47,7 +47,7 @@ s32 SaveSys_Update(void) {
     return 0;
 }
 
-s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
+s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s8 *arg3, s32 arg4) {
     s32 var_4_2;
     s32 *var_4;
     s32 var_3;

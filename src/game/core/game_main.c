@@ -132,15 +132,6 @@ typedef struct {
 
 typedef f32 Mtx_Mtx_BuildProjection[4][4];
 
-typedef struct {
-    s32 pad[4];
-    s32 x10;
-    u8 x14;
-    u8 pad15[3];
-    s32 *x18;
-    s32 pad1C;
-} Info;
-
 extern s32 game_main_sdata_00201C00;
 extern MemPool game_main_bss_00222700;
 extern s8 *sound_bank_load_bss_00222B50[];
@@ -201,11 +192,8 @@ extern s32 sound_bank_load_bss_00222B58[];
 extern s32 game_main_sdata_00201C30;
 extern void *sound_bank_load_bss_00222B68[];
 
-void Frame_FlushN(s32 arg0);
-void Frame_RenderLoading(void);
-void Tex_UploadQueuedWrap(void);
-void Fx_FreeSpriteBuffer(void);
-s32 Map_StreamGetResult(Info *);
+static void Frame_FlushN(s32 arg0);
+static void Frame_RenderLoading(void);
 
 s32 sound_bank_load_bss_00222B80[0x10];
 s32 sound_bank_load_bss_00222B70[0x4];
@@ -328,7 +316,7 @@ void Gfx_InitDisplay(void) {
     Vram_Clear(0, 0x4000);
 }
 
-void Sys_InitHardware(s32 arg0, s32 arg1, s32 arg2) {
+void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
     s32 temp_2;
 
     sceDevVif0Reset();
@@ -339,7 +327,7 @@ void Sys_InitHardware(s32 arg0, s32 arg1, s32 arg2) {
     *(s32 *)0x1000E000 = temp_2;
     *(s32 *)0x1000E000 = temp_2;
     Iop_Reboot();
-    Arc_Mount((s32 *)arg0, arg1, arg2);
+    Arc_Mount(path, arg1, arg2);
     Iop_LoadModulesFromArc(-0x14CD88B5);
     sceMcInit();
     sceSdRemoteInit();
@@ -751,7 +739,7 @@ void Game_Shutdown(void) {
     }
 }
 
-void Frame_FlushN(s32 arg0) {
+static void Frame_FlushN(s32 arg0) {
     s32 i;
 
     for (i = 0; i < arg0; i++) {
@@ -770,7 +758,7 @@ void Frame_FlushN(s32 arg0) {
 }
 
 void Loading_Loop(s32 arg0) {
-    Info info;
+    MapStreamResult info;
     Mtx v;
     Rec10C a;
     Rec10C b;
@@ -817,10 +805,10 @@ void Loading_Loop(s32 arg0) {
             break;
         case 4:
             Map_StreamGetResult(&info);
-            if (info.x10 == arg0 && info.x14 == 3) {
+            if (info.area_id == arg0 && info.state == 3) {
                 Map_StreamStart();
                 i = map_slot;
-                map_areas[i] = info.x18;
+                map_areas[i] = info.area;
                 Map_SetupLights(*map_areas[i], i);
                 Map_SetupPointLights(*map_areas[map_slot], map_slot);
                 if (game_main_sbss_00201EA4 == 1) {
@@ -848,7 +836,7 @@ void Loading_Loop(s32 arg0) {
             if (Snd_UpdateBgm()) {
                 map_slot = !(map_slot != 0);
                 Snd_LoadBankWrap(*map_areas[!(map_slot != 0)]);
-                SndEmit_SpawnFromMap((MapObjArea *)*info.x18);
+                SndEmit_SpawnFromMap(*info.area);
                 SndEmit_SetEnabled(1);
                 if (game_main_sbss_00201EA4 == 1) {
                     Snd_SetMuteFlag();
@@ -1010,7 +998,7 @@ void Frame_Flush(void) {
     Pool_Compact(&sound_bank_load_bss_00222B20);
 }
 
-void Frame_RenderLoading(void) {
+static void Frame_RenderLoading(void) {
     SpriteRect b;
     s32 z;
     f32 d;
@@ -1135,7 +1123,7 @@ s32 Game_RunSubLoop(s32 arg0) {
 }
 
 void Game_Boot(void) {
-    Sys_InitHardware((s32) "\\TARGET\\STAZ.STZ", 0x100, 0);
+    Sys_InitHardware("\\TARGET\\STAZ.STZ", 0x100, 0);
     Gfx_InitDisplay();
     Snd_InitWrap();
     Input_Init();

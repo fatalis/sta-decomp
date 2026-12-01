@@ -190,6 +190,7 @@ Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
 u64 Tex_HashName(const char *s);
 void Tex_Bind(Texture *tex);
+void Tex_UploadQueuedWrap(void);
 void Tex_BindFlush(Texture *tex);
 s16 Tex_Release(Texture *tex);
 Texture *TexAnim_GetFrame(s32 id);

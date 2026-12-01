@@ -65,7 +65,6 @@ u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
 s32 Map_GetGlowIndex(s32, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
-s32 Rand_Next(void);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);

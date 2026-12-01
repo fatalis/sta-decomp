@@ -16,7 +16,7 @@ extern Rec8a play_time_sbss_00202398;
 extern Rec8a play_time_sbss_00202380;
 extern Rec8a play_time_sbss_002023A0;
 
-s32 PlayTime_DiffNow(void);
+static s32 PlayTime_DiffNow(void);
 
 Rec8a play_time_sbss_002023A0;
 Rec8a play_time_sbss_00202398;
@@ -69,7 +69,7 @@ s32 PlayTime_Diff(Rec8a a, Rec8a b) {
            ((b.minute - a.minute) + ((b.hour - a.hour) + (d2 - d1) * 24) * 60) * 60;
 }
 
-s32 PlayTime_DiffNow(void) {
+static s32 PlayTime_DiffNow(void) {
     return PlayTime_Diff(*(Rec8a *)&(*(Rec8 *)&play_time_sbss_00202380),
             *(Rec8a *)&(*(Rec8 *)&play_time_sbss_002023A0));
 }

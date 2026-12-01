@@ -81,7 +81,7 @@ s32 save_system_step_sbss_002023D8;
 s32 save_system_step_sbss_002023D4;
 s32 save_system_start_sbss_002023D0;
 s32 save_system_start_sbss_002023CC;
-s32 save_system_step_sbss_002023C8;
+s8 *save_system_step_sbss_002023C8;
 s32 save_system_step_sbss_002023C4;
 s32 save_system_step_sbss_002023C0;
 s32 save_system_step_sbss_002023BC;
@@ -262,8 +262,7 @@ void SaveSys_StepSave(s32 arg0) {
         if (!f4) {
             sprintf(D_004BCB80, "/%s/%s", "BISLPS-25217", "sta_abyss.ico");
             Mc_StartWrite(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, (void *)save_system_step_sbss_002023C8,
-                    save_system_step_sbss_002023C4);
+                    D_004BCB80, save_system_step_sbss_002023C8, save_system_step_sbss_002023C4);
             while (0 < (r = Mc_Update())) {
             }
             if (r < 0) {

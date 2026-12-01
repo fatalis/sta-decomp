@@ -72,6 +72,7 @@ void PlayerData_ClearStatus(s32 i);
 void PlayerData_TickBuffs(void);
 void PlayerData_TickStatus(void);
 void Player_AddHp(s32);
+void Player_Destroy(void);
 f32 Player_ClampPitch(f32);
 void Player_DrawWeapon(Actor *);
 s32 Player_DropItem(void);

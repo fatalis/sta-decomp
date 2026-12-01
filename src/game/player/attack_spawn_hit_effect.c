@@ -41,7 +41,6 @@ typedef struct {
 
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Attack_HandleSfxEvent(FxParticle *, u8, E2 *, Mtx *, Actor *, s32, s32);
-s32 Rand_Next(void);
 
 static inline u8 flags(Ent *e) {
     u8 r = 0;

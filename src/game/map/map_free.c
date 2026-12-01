@@ -12,19 +12,10 @@
 #include "game/math.h"
 #include "game/texture.h"
 
-typedef struct {
-    f32 v[4];
-    s32 x10;
-    u8 b14;
-    char p15[3];
-    s32 x18;
-} Out;
-
 extern u32 sound_sbss_002022B8;
 
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
-s32 Map_StreamGetResult(Out *o);
 void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
 
 MapObjArea **player_sbss_002022BC;
@@ -95,11 +86,11 @@ void Map_FreeArea(MapObjArea **a0) {
 }
 
 void Map_FreeAll(void) {
-    Out t;
+    MapStreamResult t;
 
     Map_StreamGetResult(&t);
-    if (t.x18) {
-        Map_FreeArea((void *)t.x18);
+    if (t.area) {
+        Map_FreeArea(t.area);
     }
     Map_StreamFlush();
     if (map_areas[0]) {

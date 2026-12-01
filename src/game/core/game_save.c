@@ -1,14 +1,13 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/core.h"
+#include "game/save.h"
 
 typedef struct {
     s32 a;
     s32 b;
     s32 c;
 } V3;
-
-void SaveSys_Init(s32, s32, void *, s8 *, s32);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 D_00209700[0x470];

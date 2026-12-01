@@ -41,7 +41,6 @@ extern u32 sound_sbss_002022B8;
 void MapObj_DrawAll(MapObjArea *, s32 (*)(MdlInst **, MdlDrawMode), u32, u32, s16);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-s32 Rand_Next(void);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 
 static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {

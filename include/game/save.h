@@ -184,7 +184,7 @@ s32 MapState_GetField(u32 id, u16 k);
 void MapState_SetField(s32 id, u16 k, u8 v);
 int SaveSys_GetResult(s32 *third);
 s32 SaveSys_GetSlotCount(s32 *o);
-s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4);
+s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s8 *arg3, s32 arg4);
 s32 SaveSys_StartFormat(s32 unused0);
 s32 SaveSys_StartLoad(s32 a0, void *a1_in, s32 a2);
 s32 SaveSys_StartRead(s32 arg0_in, s32 arg1_in);

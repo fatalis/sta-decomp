@@ -381,7 +381,7 @@ void Vram_Reset(void) {
     }
 }
 
-void Tex_UploadQueuedWrap(s32 arg0, s32 arg1) {
+void Tex_UploadQueuedWrap(void) {
     texture_bss_004830C0.unk_30 = 0;
     texture_bss_004830C0.unk_34 = 0;
     Tex_UploadQueued();

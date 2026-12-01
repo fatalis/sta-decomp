@@ -6,8 +6,6 @@
 #include "game/core.h"
 #include "sdk/stdlib.h"
 
-s32 Rand_Next(void);
-
 void Hud_ResetMarkers(void) {
     s32 i;
     HudMarker *e = hud_marker_bss_004B4BE0;

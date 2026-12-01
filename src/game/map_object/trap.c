@@ -9,7 +9,6 @@ typedef struct {
 extern u8 *map_object_all_sbss_002022D4;
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-s32 Rand_Next(void);
 void Attack_PlaySe(s32, s32, AttackRec *, s32, s32);
 void Attack_SpawnSfx(s32, u8 *, s32, s32, AttackRec *, s32, s32);
 

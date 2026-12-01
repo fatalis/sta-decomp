@@ -117,6 +117,7 @@ void Inventory_RemoveOne(s16 x);
 void ItemMdl_Update(void);
 Obj3D *ItemObj_AllocSlot(s16 id, u8 side);
 void ItemObj_BindCaps(void);
+void ItemObj_FreeAll(void);
 void ItemObj_Draw(void);
 Obj3D *ItemObj_FindPickTarget(void);
 void ItemObj_Init(void);

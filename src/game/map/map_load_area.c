@@ -3,22 +3,12 @@
 #include "game/gfx.h"
 #include "game/map.h"
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 x10;
-    u8 pad14[4];
-    MapObjArea **x18;
-    u8 pad1C[4];
-} Info;
-
-s32 Map_StreamGetResult(void *);
-
 /* o, i and e each have one live range: the already-loaded branch reads the
  * area through *map_areas[n] instead of reusing o. Reusing o there turns the
  * loader's o into a late temporary and rotates the saved registers.
  * cur is declared last. */
 void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2) {
-    Info info;
+    MapStreamResult info;
     Vec v;
     Vec b0;
     Vec t;
@@ -82,12 +72,12 @@ void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2) {
         map_areas[n] = 0;
         return;
     }
-    r = Map_StreamGetResult((void *)(&info));
-    if (info.x10 != -1) {
-        if (info.x10 == k->id) {
+    r = Map_StreamGetResult(&info);
+    if (info.area_id != -1) {
+        if (info.area_id == k->id) {
             if (a2 != 0 && (u8)r != 0 && (u8)r != 2) {
                 Map_StreamStart();
-                map_areas[n] = info.x18;
+                map_areas[n] = info.area;
                 o = *map_areas[n];
                 sceVu0CopyVector(&b0, &o->offset);
                 LightGroup_Clear(cur);
@@ -114,8 +104,8 @@ void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2) {
                 }
             }
         } else {
-            Map_FreeArea((void *)(info.x18));
-            info.x18 = 0;
+            Map_FreeArea(info.area);
+            info.area = 0;
             Map_StreamFlush();
         }
     } else {

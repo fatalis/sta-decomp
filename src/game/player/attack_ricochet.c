@@ -1,6 +1,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
+#include "game/core.h"
 
 typedef struct {
     u8 b0 : 1;
@@ -58,7 +59,6 @@ typedef struct {
 
 void Fx_GetWorldMatrix(void *, void *);
 void Attack_HandleSfxEvent(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
-s32 Rand_Next(void);
 
 static inline H *getH(s8 **pb, u16 *pi) {
     return ((H **)(*pb + 0x210))[*pi];

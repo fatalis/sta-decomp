@@ -10,7 +10,6 @@ extern Mtx matrix_from_data_001F2170;
 extern Vec matrix_from_data_001F2140;
 extern f32 matrix_from_data_001F2160[0x4];
 
-u16 Rand_Next(void);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 
 Vec D_001F2000 = { 0.0f, 980.0f };
@@ -69,7 +68,7 @@ void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     sceVu0MulMatrix(&o->m, &o->m, &M);
 }
 
-#define RND() (0.000015259022f * (f32)(u32)(Rand_Next)())
+#define RND() (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF))
 
 void FxProc_RandomSpin(FxParticle *o) {
     f32 a;
@@ -134,7 +133,7 @@ void FxProc_SpawnRandomChild(FxParticle *o, f32 dt) {
             if (o->unk_60[1]) {
                 e = o->inst->emitters[o->node];
                 {
-                    f32 a = o->unk_60[1] * (0.000015259022f * (f32)(u32)Rand_Next());
+                    f32 a = o->unk_60[1] * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF));
 
                     o->unk_B0.x = 0.033333335f * (a * (f32)(u32)e->period);
                 }

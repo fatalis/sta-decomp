@@ -42,7 +42,6 @@ void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Proj_SpawnAttack(void *, void *, u8, u32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
-u16 Rand_Next(void);
 f64 dpadd(f64, f64);
 void GlowFx_Stop(f32, s32);
 void *Player_GetPosition(void);
@@ -301,7 +300,7 @@ void FxProc_DropToGround(FxParticle *o, f32 dt) {
 }
 
 static inline f32 jit(f32 a) {
-    f32 t = 0.5f - 0.000015259022f * (f32)(u32)Rand_Next();
+    f32 t = 0.5f - 0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF);
 
     return t * a;
 }
@@ -369,11 +368,11 @@ void FxProc_ScatterAround(FxParticle *o) {
     ang = o->unk_60[1];
     r = o->unk_50.x;
     yr = o->unk_50.y;
-    a = TWO_PI * (1.5259022e-05f * (f32)(u32)Rand_Next());
-    r *= 1.5259022e-05f * (f32)(u32)Rand_Next();
+    a = TWO_PI * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));
+    r *= 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);
     d.x = r * cosf(a);
     d.z = r * sinf(a);
-    d.y = yr * (1.0f - 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()));
+    d.y = yr * (1.0f - 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF)));
     d.w = 0.0f;
     sceVu0AddVector(&o->pos, &o->pos, &d);
     b = o->inst;
@@ -970,8 +969,8 @@ void FxProc_RandomWander(FxParticle *o) {
     f32 a;
     f32 rx;
 
-    o->pos.x += o->unk_50.x * ((0.000015259022f * (f32)(u32)Rand_Next()) - 0.5f);
-    o->pos.z += o->unk_50.z * ((0.000015259022f * (f32)(u32)Rand_Next()) - 0.5f);
+    o->pos.x += o->unk_50.x * ((0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
+    o->pos.z += o->unk_50.z * ((0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
     if (o->unk_60[2]) {
         ok = 1;
     } else {
@@ -998,9 +997,9 @@ void FxProc_RandomWander(FxParticle *o) {
     }
     rx = (o->unk_60[0] != rx) ? 0.01745f * o->unk_60[0] : rx;
     a = 0.5f * rx;
-    sceVu0RotMatrixZ(
-            &m, &matrix_from_data_001F2170, WRAP(a * (0.000015259022f * (f32)(u32)Rand_Next())));
-    sceVu0RotMatrixY(&m, &m, WRAP(TWO_PI * (0.000015259022f * (f32)(u32)Rand_Next())));
+    sceVu0RotMatrixZ(&m, &matrix_from_data_001F2170,
+            WRAP(a * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF))));
+    sceVu0RotMatrixY(&m, &m, WRAP(TWO_PI * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF))));
     sceVu0CopyMatrix(&o->m, &m);
 }
 
@@ -1065,7 +1064,7 @@ void FxProc_RandomJitter(FxParticle *o) {
     q = p;
     r = (f32 *)o;
     for (i = 0; i < 3; i++) {
-        *q++ = r[0x18] * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
+        *q++ = r[0x18] * (0.000015259022f * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f);
         r++;
     }
     v[3] = 0.0f;
@@ -1076,10 +1075,10 @@ void FxProc_RandomJitter(FxParticle *o) {
     o->vel.z += v[2];
     if (o->unk_60[3] != -1.0f) {
         for (i = 0; i < 3; i++) {
-            o->unk_30[i] = 0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF);
+            o->unk_30[i] = 0.000015259022f * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF);
         }
-        o->unk_30[3] +=
-                (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f) * DEG(o->unk_60[3]);
+        o->unk_30[3] += (0.000015259022f * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f) *
+                        DEG(o->unk_60[3]);
     }
 }
 

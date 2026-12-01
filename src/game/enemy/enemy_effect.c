@@ -5,7 +5,6 @@
 #include "game/model.h"
 #include "game/map.h"
 
-s32 Rand_Next(void);
 u8 EnemyScr_Event2005Turn(Actor *, s16);
 u8 EnemyScr_Event2003React(Actor *, s16);
 void Enemy_Set5B3b7(Actor *, int);

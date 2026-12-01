@@ -20,6 +20,15 @@ typedef union {
     Vec v[2];
 } Q2;
 
+/* The area being streamed in, as Map_StreamGetResult reports it: state is the request state
+   (Task_KillWrap). */
+typedef struct {
+    sceVu0FVECTOR unk_00;
+    s32 area_id;
+    u8 state;
+    MapObjArea **area;
+} MapStreamResult;
+
 extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
 extern s32 map_slot; /* the slot of map_areas the last area was loaded into */
 extern Vec gfx_build_view_matrices_bss_004B4BD0; /* the offset the world is drawn shifted by */
@@ -30,8 +39,11 @@ s16 Map_GetLightIndex(s32 id, s32 base);
 void Map_RecenterWorld(void);
 void Map_SetupAmbient(void);
 void Map_StreamFlush(void);
+void Map_FreeAll(void);
+void Map_FreeAll(void);
 void Map_StreamInit(void);
 void Map_StreamStart(void);
+s32 Map_StreamGetResult(MapStreamResult *o);
 void Map_UpdateBones(MapObjArea *);
 void Map_UpdateFog(MapObjArea *);
 f32 Vec_DistXZ(Vec *, void *);
@@ -73,6 +85,7 @@ void Map_SpawnItems(MapObjArea *a, MapObjArea **h);
 void Map_SpawnSfx(MapObjArea *s);
 void Map_StreamFlush(void);
 void Map_StreamStart(void);
+s32 Map_StreamGetResult(MapStreamResult *o);
 void Map_UpdateArea(MapObjArea *arg0_in, f32 f);
 void Map_ApplyFogScale(MapObjArea *o);
 /* Functions the game's units call across files. */

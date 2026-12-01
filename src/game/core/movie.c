@@ -217,14 +217,14 @@ extern volatile u32 movie_bss_004BE004[];
 extern volatile u32 movie_bss_004BE008[];
 extern s32 movie_bss_004BE034[];
 
-s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out);
-s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1);
-s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s);
-s32 MovieVideo_Reset(S_MovieVideo_Reset *s);
-s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f);
-void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
-s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
-s32 MovieAudio_Send(S_MovieAudio_Send *s);
+static s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out);
+static s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1);
+static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s);
+static s32 MovieVideo_Reset(S_MovieVideo_Reset *s);
+static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f);
+static void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
+static s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
+static s32 MovieAudio_Send(S_MovieAudio_Send *s);
 
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -882,7 +882,7 @@ s32 MovieVideo_PutData(P_MovieVideo_PutData *p) {
     return 1;
 }
 
-s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out) {
+static s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out) {
     s32 madr;
     s32 a;
     u32 ctrl;
@@ -988,7 +988,7 @@ s32 MovieVideo_FindTimestamp(O_MovieVideo_FindTimestamp *o, B_MovieVideo_FindTim
     return 0;
 }
 
-s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
+static s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
     s32 n;
     s32 r;
     s32 sz;
@@ -1017,7 +1017,7 @@ s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
 #define R(a) (*(volatile u32 *)(a))
 #define OR(a, b) ((a) | (b))
 
-s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
+static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
     s32 v;
     u32 cmd;
     u32 madr;
@@ -1119,7 +1119,7 @@ s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
 
 #define R(a) (*(volatile u32 *)(a))
 
-s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
+static s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
     WaitSema(s->sema);
     s->x44 = 0;
     DIntr();
@@ -1149,7 +1149,7 @@ s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
 
 #define R(a) (*(volatile u32 *)(a))
 
-s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
+static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     u32 chcr, madr;
     s32 isNew = 0;
     u64 hi;
@@ -1208,7 +1208,7 @@ s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     return 1;
 }
 
-void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
+static void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     s32 b, a, r, n;
 
     WaitSema(s->x40);
@@ -1230,7 +1230,7 @@ void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s3
     SignalSema(s->x40);
 }
 
-s32 MovieVideo_Clear(S_MovieVideo_Clear *p) {
+static s32 MovieVideo_Clear(S_MovieVideo_Clear *p) {
     s32 i;
 
     p->xC = 0;
@@ -1368,7 +1368,7 @@ s32 MovieAudio_Transfer(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, 
     return l1 + l2;
 }
 
-s32 MovieAudio_Send(S_MovieAudio_Send *s) {
+static s32 MovieAudio_Send(S_MovieAudio_Send *s) {
     s32 r;
     s32 src, n1, src2, n2;
     s32 b, t, d, m1, m2, q;
@@ -1911,12 +1911,12 @@ check:
     return 1;
 }
 
-s32 Movie_PlayFile(s32 a, s32 b) {
+s32 Movie_PlayFile(s32 a, s32 (*b)(void)) {
     s32 r;
 
     Movie_Init(a);
-    r = Movie_ReadLoop((void *)movie_bss_004BDF40, (void *)movie_bss_004BE038[0],
-            (void *)D_004BE04C, (void *)b);
+    r = Movie_ReadLoop(
+            (void *)movie_bss_004BDF40, (void *)movie_bss_004BE038[0], (void *)D_004BE04C, b);
     Movie_Shutdown();
     return r;
 }
@@ -1932,7 +1932,8 @@ static inline s32 al(u32 size) {
     return (s32)p;
 }
 
-s32 Movie_Start(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 arg6, s16 arg7) {
+s32 Movie_Start(
+        s32 arg0, s32 arg1, s32 arg2, s32 (*arg3)(void), s32 arg4, s16 arg5, s16 arg6, s16 arg7) {
     *movie_bss_004BE000 = arg1;
     *movie_bss_004BE004 = arg1;
     *movie_bss_004BE008 = arg1 + arg2 - 1;
@@ -1974,7 +1975,7 @@ s32 Movie_Start(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 
     *D_004BE0D6 = arg6;
     Movie_InitDisplay((void *)movie_bss_004BE080, 0, 0, 0x280, 0x1C0, 0x280, 0x1C0);
     Movie_ClearScreen((void *)movie_bss_004BE080, 0);
-    if (arg4 > 0x3FFF) {
+    if ((u32)arg4 > 0x3FFF) {
         arg4 = 0x3FFF;
     }
     *movie_bss_004BE0D0 = arg4;

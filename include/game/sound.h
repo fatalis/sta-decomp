@@ -104,6 +104,8 @@ void SndEmit_StopAllA(void);
 void SndEmit_StopAllB(void);
 void SndEmit_Update(void);
 s32 Snd_BindMapSe(void);
+s32 Snd_Init(void);
+void Snd_Shutdown(void);
 s32 Snd_CountActiveVoices(void);
 void Snd_LoadBankWrap(struct MapObjArea *a);
 void Snd_RequestStopAll(void);

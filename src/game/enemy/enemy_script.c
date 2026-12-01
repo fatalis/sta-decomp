@@ -68,7 +68,6 @@ u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
 s32 Script_GetResultU8(void *, u8, s32);
 u8 Ent_GetTypeByte(u16 *);
-s32 Rand_Next(void);
 void *Script_GetArgPtr(void *, s32);
 u64 Player_GetFlag521b5(void);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
