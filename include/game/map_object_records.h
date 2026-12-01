@@ -114,7 +114,7 @@ typedef struct {
         u8 b6 : 2;
     } flags;
     Flags8 unk_25;
-    u8 pad_26[2];
+    s16 area_link; /* as MapPart.area_link */
     s16 item_id;
     u16 unk_2A;
     u8 pad_2C[4];

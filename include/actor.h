@@ -246,9 +246,9 @@ typedef struct ActorBody {
     u8 unk_B7;
     u8 pad_B8[0x8];
     MapObjArea *area; /* 0x0C0 the area MapObj_FindCollider found it in */
-    void *unk_C4;
-    void *unk_C8;
-    void *unk_CC;
+    MapPart *floor_part; /* 0x0C4 the area part the ground ray (ctl.unk_D0) hit, */
+    MapObjEntry *floor_entry; /* 0x0C8 or the placed object */
+    MapObjState *floor_state; /* 0x0CC and its state (Actor_ProcessHitEvents) */
     u8 pad_D0[0x30];
     Vec unk_100;
     s32 unk_110;

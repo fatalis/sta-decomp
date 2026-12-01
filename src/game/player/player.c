@@ -40,11 +40,6 @@ typedef struct {
 } T158;
 
 typedef struct {
-    u8 pad0[0x26];
-    s16 x26;
-} C8;
-
-typedef struct {
     u8 pad0[0xC];
     u8 lo : 4;
     u8 hi : 4;
@@ -501,12 +496,12 @@ void Player_UpdateArea(Actor *a) {
         if (e != 0) {
             Map_LoadArea((void *)(*h), (void *)(e), n->flags.f.b3);
         }
-    } else if (((C8 *)p->base->unk_C8) != 0) {
+    } else if (p->base->floor_entry != 0) {
         mm = (MapObjArea *)p->base->area;
         e = 0;
         (*(MapObjArea ***)&player_sbss_002022BC) = (MapObjArea **)Map_FindLoaded((s32)mm);
-        if (((C8 *)p->base->unk_C8)->x26 != -1) {
-            e = &((T158 *)mm->sys)->x36[((C8 *)p->base->unk_C8)->x26 * 8];
+        if (p->base->floor_entry->area_link != -1) {
+            e = &((T158 *)mm->sys)->x36[p->base->floor_entry->area_link * 8];
         }
         if (e != 0) {
             Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
@@ -772,7 +767,7 @@ static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
     Vec d;
     Vec r;
 
-    if (((s32)s1->base->unk_C8) != 0) {
+    if (s1->base->floor_entry != 0) {
         Enemy_GetAttachMatrix((u16 *)a0, s1, &m);
         sceVu0SubVector(&d, v, &s1->base->unk_100);
         d.w = 1.0f;

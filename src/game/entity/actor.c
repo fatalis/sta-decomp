@@ -1215,9 +1215,9 @@ void Actor_ProcessHitEvents(Actor *a) {
     }
     if (obj) {
         (*(ActorBody **)(b + 0x10))->area = obj;
-        (*(ActorBody **)(b + 0x10))->unk_C4 = r1;
-        (*(ActorBody **)(b + 0x10))->unk_C8 = r2;
-        (*(ActorBody **)(b + 0x10))->unk_CC = hit;
+        (*(ActorBody **)(b + 0x10))->floor_part = r1;
+        (*(ActorBody **)(b + 0x10))->floor_entry = r2;
+        (*(ActorBody **)(b + 0x10))->floor_state = hit;
         if (r2) {
             (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
             (*(ActorBody **)(b + 0x10))->unk_114 = hit->unk_48;
