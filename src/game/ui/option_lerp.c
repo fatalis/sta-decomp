@@ -3,15 +3,6 @@
 #include "game/ui.h"
 #include "game/sound.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 p8[2];
-    u8 xA;
-    u8 pB[3];
-    u8 xE;
-} O;
-
 extern Flags8 option_bss_004A10DC[];
 
 s32 option_lerp_sbss_00202138;
@@ -96,13 +87,13 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
     }
 }
 
-void OptionProc_Back(O *o) {
-    if (o->x4 & 0x2000) {
+void OptionProc_Back(MenuEvent *o) {
+    if (o->buttons & 0x2000) {
         option_bss_004A10DC[0].f.b3 = 0;
-        o->xA = 2;
-        o->x0 = 0x16;
-        o->x4 = 0;
-        Snd_PlaySe(0x67, o->xE);
+        o->unk_A = 2;
+        o->event = 0x16;
+        o->buttons = 0;
+        Snd_PlaySe(0x67, o->se_volume);
     }
 }
 

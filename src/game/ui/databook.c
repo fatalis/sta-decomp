@@ -72,7 +72,7 @@ extern Pack1952B0 **databook_sbss_00202180;
 extern T_DbChar_Find **databook_sbss_00202168;
 extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 
-void Databook_Update(Rec10c *arg0);
+void Databook_Update(MenuEvent *arg0);
 void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
@@ -115,11 +115,11 @@ static inline s8 *find(s32 id) {
     return NULL;
 }
 
-void Databook_Draw(Obj1952B0 *o) {
+void Databook_Draw(MenuEvent *o) {
     UiColor col;
 
     Menu_SetFlags(4);
-    if (o->x8 == 0x18) {
+    if (o->unk_8 == 0x18) {
         databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -0.02f, 3.5f);
     } else {
         databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -2.99f, 3.5f);
@@ -134,8 +134,8 @@ void Databook_Draw(Obj1952B0 *o) {
     Menu_DrawFrame(databook_sdata_00201D30, 1, 3, databook_sbss_00202154);
 }
 
-void Databook_UpdateWrap(s32 arg0) {
-    Databook_Update((void *)arg0);
+void Databook_UpdateWrap(MenuEvent *ev) {
+    Databook_Update(ev);
 }
 
 s32 D_001F2E70[0x4] = { (s32) "MAP", (s32) "CREATURE", (s32) "ITEM" };
@@ -186,7 +186,7 @@ static inline s8 *find2_Databook_Update(Tbl *t, s32 id) {
     return (s8 *)databook_rodata_001FD268;
 }
 
-void Databook_Update(Rec10c *arg0) {
+void Databook_Update(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
     s32 n;
@@ -194,7 +194,7 @@ void Databook_Update(Rec10c *arg0) {
     Tbl *t;
     u32 id;
 
-    if (arg0->x0 == 0x19) {
+    if (arg0->event == 0x19) {
         id = sound_sbss_002022B8 / 10;
         t = get_Databook_Update();
         if (t != 0) {
@@ -214,32 +214,32 @@ void Databook_Update(Rec10c *arg0) {
             UiAnim_SetTarget(3, 1, databook_sbss_00202154);
         }
     }
-    if (arg0->x0 == 0x16) {
+    if (arg0->event == 0x16) {
         n = databook_sbss_00202154;
         k = n;
-        if (arg0->x4 & 0x2000) {
+        if (arg0->buttons & 0x2000) {
             UiAnim_SetVisible(3, 0, 1);
-            arg0->x4 &= ~0x2000;
-            arg0->x8 = databook_sdata_00201D20[n];
-            arg0->x4 = 0;
-            arg0->x0 = 0x1F;
-            Snd_PlaySe(0x69, arg0->xE);
-        } else if (arg0->x4 & 0x4000) {
+            arg0->buttons &= ~0x2000;
+            arg0->unk_8 = databook_sdata_00201D20[n];
+            arg0->buttons = 0;
+            arg0->event = 0x1F;
+            Snd_PlaySe(0x69, arg0->se_volume);
+        } else if (arg0->buttons & 0x4000) {
             UiAnim_SetVisible(3, 0, 1);
-            arg0->x8 = 0x14;
-            arg0->x4 = 0;
-            arg0->x0 = 0x1F;
-            Snd_PlaySe(0x69, arg0->xE);
+            arg0->unk_8 = 0x14;
+            arg0->buttons = 0;
+            arg0->event = 0x1F;
+            Snd_PlaySe(0x69, arg0->se_volume);
         } else {
-            if (arg0->x4 & 0x10) {
+            if (arg0->buttons & 0x10) {
                 k = n - 1;
-            } else if (arg0->x4 & 0x40) {
+            } else if (arg0->buttons & 0x40) {
                 k = n + 1;
             }
             k = (k + 3) % 3;
             if (UiAnim_SetTarget(3, 0, n)) {
                 if (k != databook_sbss_00202154) {
-                    Snd_PlaySe(0x66, arg0->xE);
+                    Snd_PlaySe(0x66, arg0->se_volume);
                 }
                 databook_sbss_00202154 = k;
             }

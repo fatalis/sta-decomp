@@ -8,18 +8,6 @@
 #include "game/sound.h"
 
 typedef struct {
-    char pad[0x14];
-    unsigned char : 3;
-    unsigned char f : 1;
-} BF_14_3_1;
-
-typedef struct {
-    s32 st;
-    s32 fl;
-    s8 x8;
-} S;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;
@@ -30,11 +18,6 @@ typedef struct {
     u8 p : 3;
     u8 v : 1;
 } BF3;
-
-typedef struct {
-    u8 p : 5;
-    u8 v : 1;
-} BF5;
 
 typedef struct {
     s32 pad[4];
@@ -55,10 +38,10 @@ extern s32 title_bss_004A4394[];
 extern f32 title_bss_004A4398[];
 
 void TitleProc_Back(MenuEvent *o);
-void Title_HandleEvent(S *s);
+void Title_HandleEvent(MenuEvent *s);
 void Title_Reset(void);
-void TitleMenu_Select(P_TitleMenu_Update *p);
-void TitleMenu_Open(s32 *arg0);
+void TitleMenu_Select(MenuEvent *p);
+void TitleMenu_Open(MenuEvent *ev);
 
 const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x54, 0x5c, 0x53, 0x54,
     0x41, 0x5f, 0x54, 0x49, 0x2e, 0x41, 0x44, 0x58, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -263,25 +246,25 @@ void TitleProc_Back(MenuEvent *o) {
     o->buttons = 0;
 }
 
-void Title_PlayOpening(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0) {
+void Title_PlayOpening(MenuEvent *ev) {
+    if (ev->event == 0) {
         GsPkt_EndLayer();
         Movie_Play((s32)str_cdrom0_target_opening_pss1_001FD870);
         GsPkt_SetLayer(5, 0);
-        ((BF_14_3_1 *)arg0)->f = 1;
+        ev->unk_14.f.b3 = 1;
     }
 }
 
-void Title_ResetOnEvent(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
+void Title_ResetOnEvent(MenuEvent *ev) {
+    if (ev->event == 0x16) {
         Title_Reset();
-        M2C_FIELD(arg0, s8 *, 8) = 5;
-        M2C_FIELD(arg0, s32 *, 4) = 0;
-        M2C_FIELD(arg0, s32 *, 0) = 0x1F;
+        ev->unk_8 = 5;
+        ev->buttons = 0;
+        ev->event = 0x1F;
     }
 }
 
-void Title_DrawLogo(void) {
+void Title_DrawLogo(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
@@ -314,12 +297,12 @@ void Title_DrawLogo(void) {
     }
 }
 
-void Title_UpdateWrap(s32 arg0) {
-    Title_HandleEvent((void *)arg0);
+void Title_UpdateWrap(MenuEvent *ev) {
+    Title_HandleEvent(ev);
 }
 
-void Title_HandleEvent(S *s) {
-    switch (s->st) {
+void Title_HandleEvent(MenuEvent *s) {
+    switch (s->event) {
     case 25:
         title_sbss_00202264 = 0.0f;
         break;
@@ -328,9 +311,9 @@ void Title_HandleEvent(S *s) {
         break;
     case 22:
         if (!(title_sbss_00202264 < 150.0f)) {
-            s->x8 = 4;
-            s->fl = 0;
-            s->st = 26;
+            s->unk_8 = 4;
+            s->buttons = 0;
+            s->event = 26;
         }
         title_sbss_00202264 += 1.0f;
         break;
@@ -339,10 +322,10 @@ void Title_HandleEvent(S *s) {
     case 30:
         break;
     }
-    if (s->fl & 8) {
-        s->x8 = 4;
-        s->fl = 0;
-        s->st = 26;
+    if (s->buttons & 8) {
+        s->unk_8 = 4;
+        s->buttons = 0;
+        s->event = 26;
     }
 }
 
@@ -351,7 +334,7 @@ void Title_Reset(void) {
     ((Rec10 *)title_bss_004A43AC)->f = 1;
 }
 
-void Title_Draw(void) {
+void Title_Draw(MenuEvent *ev) {
     if ((*title_bss_004A4394) == 2) {
         if ((*D_004A43A2) == 0xD) {
             goto block_3;
@@ -364,10 +347,10 @@ block_3:
     Menu_DrawBackground(0);
 }
 
-void TitleMenu_Update(s32 *arg0) {
-    TitleMenu_Open(arg0);
-    if (*arg0 == 0x16) {
-        TitleMenu_Select(arg0);
+void TitleMenu_Update(MenuEvent *ev) {
+    TitleMenu_Open(ev);
+    if (ev->event == 0x16) {
+        TitleMenu_Select(ev);
     }
 }
 
@@ -382,7 +365,7 @@ s32 *TitleMenu_GetLabel(s32 arg0) {
     }
 }
 
-void TitleMenu_Select(P_TitleMenu_Update *p) {
+void TitleMenu_Select(MenuEvent *p) {
     s32 cur;
     s32 old;
     s32 r;
@@ -413,19 +396,19 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
     }
     if (title_bss_004A4394[0] == 1) {
         old = cur = title_bss_004A4390[0];
-        if (!(title_bss_004A4398[0] <= 30.0f) && (p->x4 & 0x2008)) {
+        if (!(title_bss_004A4398[0] <= 30.0f) && (p->buttons & 0x2008)) {
             switch (cur) {
             case 0:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     ((F *)title_bss_004A43AC)[0].b1 = 1;
-                    Snd_PlaySe(0x69, p->xE);
+                    Snd_PlaySe(0x69, p->se_volume);
                     D_004A43A2[0] = 7;
                     title_bss_004A4394[0] = 2;
                 }
                 break;
             case 1:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
-                    Snd_PlaySe(0x69, p->xE);
+                    Snd_PlaySe(0x69, p->se_volume);
                     D_004A43A2[0] = 9;
                     title_bss_004A4394[0] = 2;
                     Loading_SetVisible(1);
@@ -435,18 +418,18 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
             title_bss_004A4398[0] = 0.0f;
             return;
         }
-        if (p->x4 & 0x10) {
+        if (p->buttons & 0x10) {
             cur--;
-            p->x4 &= ~0x10;
-        } else if (p->x4 & 0x40) {
+            p->buttons &= ~0x10;
+        } else if (p->buttons & 0x40) {
             cur++;
-            p->x4 &= ~0x40;
+            p->buttons &= ~0x40;
         }
         if (!UiAnim_SetTarget(0, 0, title_bss_004A4390[0])) {
             title_bss_004A4390[0] = old;
         } else {
             if (cur != title_bss_004A4390[0]) {
-                Snd_PlaySe(0x66, p->xE);
+                Snd_PlaySe(0x66, p->se_volume);
             }
             title_bss_004A4390[0] = (cur + 2) % 2;
         }
@@ -457,28 +440,28 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
         if (title_bss_004A4398[0] < 5.0f) {
             return;
         }
-        p->x8 = c;
+        p->unk_8 = c;
         if (*(volatile u8 *)D_004A43A2 == 7) {
             Loading_SetVisible(1);
             MenuStack_Push(7);
-            p->x8 = 0xD;
+            p->unk_8 = 0xD;
         } else {
             MenuStack_Push(6);
         }
-        p->x4 = 0;
-        p->x0 = 0x1A;
+        p->buttons = 0;
+        p->event = 0x1A;
     }
 }
 
-void TitleMenu_Open(s32 *arg0) {
+void TitleMenu_Open(MenuEvent *ev) {
     UiAnimDraw q;
     UiAnimList a;
 
-    switch (*arg0) {
+    switch (ev->event) {
     case 25:
         title_bss_004A4398[0] = 0;
         title_bss_004A4394[0] = 0;
-        if (((BF5 *)((s8 *)arg0 + 0x14))->v) {
+        if (ev->unk_14.f.b5) {
             title_bss_004A43A0[0] = 0;
         } else {
             title_bss_004A43A0[0] = 0x7F;
@@ -605,29 +588,29 @@ s32 Title_CheckSaveData(void) {
     return r;
 }
 
-void Title_PlayPrologue(void *arg0) {
+void Title_PlayPrologue(MenuEvent *ev) {
     s32 temp_4;
 
-    temp_4 = M2C_FIELD(arg0, s32 *, 0);
+    temp_4 = ev->event;
     if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
         Movie_Play((s32)title_rodata_001FD8D0);
         GsPkt_SetLayer(5, 0);
-        ((BF_14_3_1 *)arg0)->f = 1;
+        ev->unk_14.f.b3 = 1;
         title_sbss_00202270 = 0;
     }
 }
 
-void Title_StartNewGame(Obj_Title_CheckSaveData *o) {
-    o->bC = 0;
-    if (o->x0 == 25) {
+void Title_StartNewGame(MenuEvent *o) {
+    o->unk_C = 0;
+    if (o->event == 25) {
         title_sbss_00202270 = 1;
     }
-    if (o->x0 == 22 && !title_sbss_00202270) {
-        o->b8 = 18;
-        o->x4 = 0;
-        o->x0 = 31;
+    if (o->event == 22 && !title_sbss_00202270) {
+        o->unk_8 = 18;
+        o->buttons = 0;
+        o->event = 31;
         Game_RequestMode12B();
     }
 }

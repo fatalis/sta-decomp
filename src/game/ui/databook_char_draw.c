@@ -18,14 +18,14 @@ void DbChar_DrawRing(s32 arg, f32 ang);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
 
-void DbChar_Draw(u8 *arg0) {
+void DbChar_Draw(MenuEvent *ev) {
     UiColor c;
     char *h;
     s32 id;
 
     id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
     Menu_SetFlags(0xE);
-    if (arg0[8] == 0x1A) {
+    if (ev->unk_8 == 0x1A) {
         databook_char_draw_sdata_00201D34 =
                 Approachf(databook_char_draw_sdata_00201D34, -0.02f, 3.5f);
     } else {

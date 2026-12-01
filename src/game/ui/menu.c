@@ -10,16 +10,8 @@
 #include "game/player.h"
 #include "sdk/math.h"
 
-typedef struct {
-    u8 pad[0x14];
-    Rec1e x14;
-} Arg;
-
 extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
-
-extern void (*menu_data_001F2930[])(void *);
-
 extern volatile u32 menu_bss_004A0B0C[];
 extern s32 menu_bss_00497B60[0x8];
 extern f32 menu_bss_004A0B14[];
@@ -35,11 +27,11 @@ extern u16 D_0031723A[];
 s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
 void Menu_Update(void);
 void Menu_SetPool(MemPool *pool);
-void Menu_HandleEvent(s32 *a0);
+void Menu_HandleEvent(MenuEvent *ev);
 void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
-void Pause_Update(Arg *arg0);
+void Pause_Update(MenuEvent *arg0);
 void Menu_UpdateFades(void);
-void Menu_WaitLoad(s32 *arg0);
+void Menu_WaitLoad(MenuEvent *ev);
 void Menu_SaveOptions(void);
 void Menu_RestoreOptions(void);
 
@@ -465,25 +457,25 @@ void Menu_Draw(void) {
     Menu_DrawSlider(menu_sdata_00201CF0 != 0x12 && menu_sdata_00201CF0 != 0x28, &menu_sbss_0020210C,
             0.0f, 64.0f, 4.0f);
     Menu_DrawSlider(menu_bss_004A0B20.unk_14.f.b4, &menu_sbss_00202114, 0.0f, 128.0f, 2.0f);
-    if (menu_data_001F2930[menu_sdata_00201CF0] != NULL) {
+    if (menu_bg_handlers_001F2930[menu_sdata_00201CF0] != NULL) {
         D_004A0AE8[0] = 0;
         D_004A0AEC[0] = 0;
-        menu_data_001F2930[menu_sdata_00201CF0](&menu_bss_004A0B20);
+        menu_bg_handlers_001F2930[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
     Menu_UpdateFades();
     Menu_DrawHelpText(menu_sdata_00201CF0, menu_bss_004A0B20.unk_C);
     Ui_BeginSprites();
-    if (menu_data_001F2880[menu_sdata_00201CF0] != NULL) {
+    if (menu_draw_handlers_001F2880[menu_sdata_00201CF0] != NULL) {
         D_004A0AE8[0] = 0;
         D_004A0AEC[0] = 0;
-        menu_data_001F2880[menu_sdata_00201CF0](&menu_bss_004A0B20);
+        menu_draw_handlers_001F2880[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
     if (!menu_bss_004A0B20.unk_14.f.b3) {
         Menu_DrawSlider(menu_bss_004A0B20.unk_A, &menu_sbss_00202110, 0.0f, 64.0f, 4.0f);
         if (menu_bss_004A0B20.unk_A) {
-            menu_data_001F2880[0](&menu_bss_004A0B20);
+            menu_draw_handlers_001F2880[0](&menu_bss_004A0B20);
             Menu_DrawBackground(0);
             Ui_BeginSprites();
         }
@@ -522,10 +514,10 @@ void Menu_Update(void) {
         break;
     }
     if (menu_bss_004A0B20.unk_B == 0) {
-        menu_data_001F27D0[menu_sdata_00201CF0](&menu_bss_004A0B20);
+        menu_update_handlers_001F27D0[menu_sdata_00201CF0](&menu_bss_004A0B20);
     }
     if (menu_bss_004A0B20.unk_A != 0) {
-        menu_data_001F27D0[0](&menu_bss_004A0B20);
+        menu_update_handlers_001F27D0[0](&menu_bss_004A0B20);
     }
     menu_bss_004A0B20.buttons = 0;
     Menu_HandleEvent(&menu_bss_004A0B20);
@@ -573,26 +565,26 @@ void Menu_SetPool(MemPool *pool) {
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-void Menu_HandleEvent(s32 *a0) {
-    switch (*a0) {
+void Menu_HandleEvent(MenuEvent *ev) {
+    switch (ev->event) {
     case 0:
-        *a0 = 0x16;
+        ev->event = 0x16;
         break;
     case 0x19:
-        if (menu_sdata_00201CF4 != *a0) {
+        if (menu_sdata_00201CF4 != ev->event) {
             D_004A0AE0[0] = 0;
             D_004A0AF0[0] = 3;
             menu_sbss_002020D8 = hud_draw_sbss_002020D4;
         }
-        *a0 = 0x1B;
+        ev->event = 0x1B;
         break;
     case 0x1A:
-        *a0 = 0x1C;
+        ev->event = 0x1C;
         break;
     case 0x1B:
         if (!(menu_sbss_00202108 <= 5.0f)) {
             menu_sbss_00202108 = 0.0f;
-            *a0 = 0;
+            ev->event = 0;
         } else {
             menu_sbss_00202108 += 1.0f;
         }
@@ -600,22 +592,22 @@ void Menu_HandleEvent(s32 *a0) {
     case 0x1C:
         if (!(menu_sbss_00202108 <= 12.0f)) {
             menu_sbss_00202108 = 0.0f;
-            *a0 = 0x1E;
+            ev->event = 0x1E;
         } else {
             menu_sbss_00202108 += 1.0f;
         }
         break;
     case 0x1E:
-        *a0 = 0x1F;
+        ev->event = 0x1F;
         break;
     case 0x21:
         menu_sbss_002020D8 = hud_draw_sbss_002020D4;
-        *a0 = 0x16;
+        ev->event = 0x16;
         break;
     case 0x20:
         break;
     }
-    menu_sdata_00201CF4 = *a0;
+    menu_sdata_00201CF4 = ev->event;
 }
 
 void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
@@ -641,10 +633,10 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     }
 }
 
-void Pause_Update(Arg *arg0) {
+void Pause_Update(MenuEvent *arg0) {
     UiColor s = { 0 };
 
-    if (arg0->x14.b2) {
+    if (arg0->unk_14.f.b2) {
         menu_sbss_00202104 += 4.0f;
         if (menu_sbss_00202104 > 128.0f) {
             MenuStack_Clear();
@@ -725,17 +717,17 @@ void Menu_UpdateFades(void) {
     menu_sbss_002020F0 = 0;
 }
 
-void Menu_WaitLoad(s32 *arg0) {
+void Menu_WaitLoad(MenuEvent *ev) {
     s64 v;
 
-    if (arg0[0] == 0x1F) {
+    if (ev->event == 0x1F) {
         if (Ui_IsImageLoading() != 0) {
             return;
         }
-        arg0[0] = 0x19;
-        menu_sdata_00201CF0 = ((u8 *)arg0)[8];
+        ev->event = 0x19;
+        menu_sdata_00201CF0 = ev->unk_8;
     }
-    arg0[1] = D_0031723A[0] | map_command_bss_00317238[0];
+    ev->buttons = D_0031723A[0] | map_command_bss_00317238[0];
     v = 0;
     if (player_bss_00317244[0] < -0.9f && !(menu_bss_00317230[0] & 0x80)) {
         v |= 0x80;
@@ -763,7 +755,7 @@ void Menu_WaitLoad(s32 *arg0) {
         } else {
 f:
             if (menu_sbss_00202100 % 4 == 0) {
-                arg0[1] |= (s32)v;
+                ev->buttons |= v;
             }
         }
     } else {
@@ -772,10 +764,9 @@ f:
 }
 
 /* .data */
-void (*menu_data_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg,
-    (void *)Credits_DrawBg, 0, 0, (void *)Option_DrawFrame, 0, (void *)Option_DrawFrame, 0,
-    (void *)Option_DrawFrame, 0, 0, 0, (void *)Hud_DrawMain, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+MenuHandler menu_bg_handlers_001F2930[44] = { 0, 0, 0, 0, 0, Credits_DrawBg, Credits_DrawBg, 0, 0,
+    Option_DrawFrame, 0, Option_DrawFrame, 0, Option_DrawFrame, 0, 0, 0, Hud_DrawMain, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 f32 menu_data_001F29E0[4] = { -2.89f, -2.89f, -2.89f, -2.89f };
 s32 menu_sdata_00201CF0 = -1;

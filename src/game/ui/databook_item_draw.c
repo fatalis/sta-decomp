@@ -10,14 +10,6 @@
 #include "game/save.h"
 #include "game/sound.h"
 
-typedef struct {
-    s32 state;
-    s32 btn;
-    s8 x8;
-    s8 pad[5];
-    u8 xE;
-} P;
-
 extern s32 *databook_item_draw_sdata_00201D3C;
 extern Flags8 D_004A1444[];
 extern s32 databook_item_draw_bss_004A1434[];
@@ -234,7 +226,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
 
 void DbItem_Update();
 
-void DbItem_Open(s32 arg0) {
+void DbItem_Open(MenuEvent *ev) {
     UiAnimDraw q;
     UiAnimList a;
 
@@ -269,14 +261,14 @@ void DbItem_Open(s32 arg0) {
         }
     }
     if (D_004A1444[0].f.b1) {
-        DbItem_Update(arg0);
+        DbItem_Update(ev);
     }
 }
 
-void DbItem_Update(P *p) {
+void DbItem_Update(MenuEvent *p) {
     s32 sel;
 
-    switch (p->state) {
+    switch (p->event) {
     case 25:
         databook_item_draw_sdata_00201D38 = 6;
         databook_item_draw_bss_004A1430[0] = 0;
@@ -286,19 +278,19 @@ void DbItem_Update(P *p) {
         break;
     case 22:
         sel = databook_item_draw_bss_004A1430[0];
-        if (p->btn & 0x4000) {
-            Snd_PlaySe(0x69, p->xE);
-            p->x8 = 0x18;
-            p->btn = 0;
-            p->state = 0x1A;
+        if (p->buttons & 0x4000) {
+            Snd_PlaySe(0x69, p->se_volume);
+            p->unk_8 = 0x18;
+            p->buttons = 0;
+            p->event = 0x1A;
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 0, 1);
             return;
         }
-        if (p->btn & 0x10) {
+        if (p->buttons & 0x10) {
             sel--;
-        } else if (p->btn & 0x40) {
+        } else if (p->buttons & 0x40) {
             sel++;
-        } else if (p->btn & 0x480) {
+        } else if (p->buttons & 0x480) {
             databook_item_draw_bss_004A1430[0] = 0;
             databook_item_draw_bss_004A1434[0] = 1;
             databook_item_draw_sbss_00202194--;
@@ -306,9 +298,9 @@ void DbItem_Update(P *p) {
                     ItemSort_GetEntry(7, &databook_item_draw_sbss_00202194);
             *(s32 *)databook_item_draw_bss_004A1440 = 0;
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 0, 1);
-            Snd_PlaySe(0x66, p->xE);
-            p->btn = 0;
-        } else if (p->btn & 0x820) {
+            Snd_PlaySe(0x66, p->se_volume);
+            p->buttons = 0;
+        } else if (p->buttons & 0x820) {
             databook_item_draw_bss_004A1430[0] = 0;
             databook_item_draw_bss_004A1434[0] = 1;
             databook_item_draw_sbss_00202194++;
@@ -316,8 +308,8 @@ void DbItem_Update(P *p) {
                     ItemSort_GetEntry(7, &databook_item_draw_sbss_00202194);
             *(s32 *)databook_item_draw_bss_004A1440 = 0;
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 0, 1);
-            Snd_PlaySe(0x66, p->xE);
-            p->btn = 0;
+            Snd_PlaySe(0x66, p->se_volume);
+            p->buttons = 0;
         }
         if (databook_item_draw_sbss_00202198 != 0) {
             sel = (sel + databook_item_draw_sbss_00202198) % databook_item_draw_sbss_00202198;
@@ -325,11 +317,11 @@ void DbItem_Update(P *p) {
         if (UiAnim_SetTarget(databook_item_draw_sdata_00201D38, 0,
                     databook_item_draw_bss_004A1430[0]) != 0) {
             if (databook_item_draw_bss_004A1430[0] != sel) {
-                Snd_PlaySe(0x66, p->xE);
+                Snd_PlaySe(0x66, p->se_volume);
             }
             databook_item_draw_bss_004A1430[0] = sel;
         }
-        p->btn = 0;
+        p->buttons = 0;
         break;
     }
     Ui_LoadItemImage(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);

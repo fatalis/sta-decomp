@@ -4,25 +4,13 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-    s8 x9;
-    s8 xA;
-    s8 xB;
-    s8 xC;
-    s8 xD;
-    u8 xE;
-} A;
-
 extern f32 D_004A1168[];
 
 void LoadMenu_CheckCardB(MenuEvent *o);
 s8 *Save_GetSlotInfo(s32);
 s8 MenuStack_Pop(s32);
 
-void LoadMenu_LoadB(s8 *arg0) {
+void LoadMenu_LoadB(MenuEvent *ev) {
     s32 r = 0;
     Word12 buf = { 0 };
     s32 idx;
@@ -36,8 +24,8 @@ void LoadMenu_LoadB(s8 *arg0) {
     if (st == 1) {
         MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
         MenuProc_Run(&load_menu_bss_004A1150);
-        arg0[0xA] = 1;
-        arg0[0xB] = 1;
+        ev->unk_A = 1;
+        ev->unk_B = 1;
         load_menu_bss_004A1184[0] = 0;
         load_menu_bss_004A1188[0] = 0;
         done = 1;
@@ -63,8 +51,8 @@ void LoadMenu_LoadB(s8 *arg0) {
         if (r == 1) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
+            ev->unk_A = 1;
+            ev->unk_B = 1;
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         }
@@ -91,10 +79,10 @@ void LoadMenu_LoadB(s8 *arg0) {
             load_menu_bss_004A1188[0] = 0;
             load_menu_bss_004A118C[0] = 128.0f;
             MenuStack_Push(10);
-            arg0[8] = 12;
-            *(s32 *)(arg0 + 4) = 0;
-            *(s32 *)arg0 = 0x1A;
-            arg0[0xA] = 2;
+            ev->unk_8 = 12;
+            ev->buttons = 0;
+            ev->event = 0x1A;
+            ev->unk_A = 2;
         }
         break;
     case 3:
@@ -108,8 +96,8 @@ void LoadMenu_LoadB(s8 *arg0) {
         if (r == 1) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
+            ev->unk_A = 1;
+            ev->unk_B = 1;
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         }
@@ -138,8 +126,8 @@ void LoadMenu_LoadB(s8 *arg0) {
         if (r == 1) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
+            ev->unk_A = 1;
+            ev->unk_B = 1;
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         }
@@ -149,32 +137,32 @@ void LoadMenu_LoadB(s8 *arg0) {
         load_menu_bss_004A118C[0] = 128.0f;
         load_menu_bss_004A1184[0] = 0;
         MenuStack_Push(10);
-        arg0[8] = 12;
-        *(s32 *)(arg0 + 4) = 0;
-        *(s32 *)arg0 = 0x1A;
-        arg0[0xA] = 2;
+        ev->unk_8 = 12;
+        ev->buttons = 0;
+        ev->event = 0x1A;
+        ev->unk_A = 2;
         break;
     case 7:
-        if (*(s32 *)arg0 == 0x1E) {
+        if (ev->event == 0x1E) {
             load_menu_bss_004A1188[0] = 0;
         }
         break;
     }
 }
 
-void LoadMenu_BackB(A *a) {
-    s32 f = a->x4;
+void LoadMenu_BackB(MenuEvent *a) {
+    s32 f = a->buttons;
 
     if (f & 0x2000) {
-        a->x8 = MenuStack_Pop(f);
-        a->x4 = 0;
-        a->x0 = 0x1A;
+        a->unk_8 = MenuStack_Pop(f);
+        a->buttons = 0;
+        a->event = 0x1A;
         load_menu_bss_004A118C[0] = 128.0f;
-        a->xA = 2;
-        Snd_PlaySe(0x69, a->xE);
+        a->unk_A = 2;
+        Snd_PlaySe(0x69, a->se_volume);
     } else if (f & 0x4000) {
-        a->xA = 2;
-        Snd_PlaySe(0x68, a->xE);
+        a->unk_A = 2;
+        Snd_PlaySe(0x68, a->se_volume);
     }
 }
 
@@ -203,12 +191,12 @@ void LoadMenu_CheckCardB(MenuEvent *o) {
     }
 }
 
-void LoadMenu_RetryB(s8 *arg0) {
+void LoadMenu_RetryB(MenuEvent *ev) {
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
     LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
-    if (M2C_FIELD(arg0, s32 *, 4) & 0x2000) {
-        M2C_FIELD(arg0, s8 *, 0xA) = 2;
-        Snd_PlaySe(0x67, (s32)M2C_FIELD(arg0, u8 *, 0xE));
+    if (ev->buttons & 0x2000) {
+        ev->unk_A = 2;
+        Snd_PlaySe(0x67, ev->se_volume);
     }
 }
 

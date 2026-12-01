@@ -18,7 +18,7 @@ static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, UiColor 
 
 void *Msg_GetText(int);
 
-void Notify_DrawBackground(u8 *arg0) {
+void Notify_DrawBackground(MenuEvent *ev) {
     UiColor col;
     Qword a;
     Qword b;
@@ -31,7 +31,7 @@ void Notify_DrawBackground(u8 *arg0) {
         notify_bss_004A3324[0] = 0;
         shop_bss_004A3328[0] = 0x41200000;
         shop_bss_004A331C[0] = 0;
-        arg0[0xA] = 2;
+        ev->unk_A = 2;
     }
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x46);
@@ -43,7 +43,7 @@ void Notify_DrawBackground(u8 *arg0) {
     GsPkt_Flush();
 }
 
-void Notify_DrawItemGet(void) {
+void Notify_DrawItemGet(MenuEvent *ev) {
     UiColor c;
     s8 buf[0x100] = { 0 };
     s32 id;

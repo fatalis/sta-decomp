@@ -10,12 +10,6 @@
 #include "game/core.h"
 
 typedef struct {
-    char pad[0x14];
-    unsigned char : 3;
-    unsigned char f : 1;
-} BF_14_3_1;
-
-typedef struct {
     u64 pmode;
     u64 smode2;
     u64 dispfb;
@@ -60,25 +54,25 @@ s32 *ending_play_sbss_0020214C;
 s32 ending_play_sbss_00202148;
 s32 ending_play_sbss_00202144;
 
-void Ending_PlayMovie(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0) {
+void Ending_PlayMovie(MenuEvent *ev) {
+    if (ev->event == 0) {
         GsPkt_EndLayer();
         Movie_Play((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer(5, 0);
         GsPkt_EndLayer();
         Ending_StaffRoll();
         GsPkt_SetLayer(5, 0);
-        ((BF_14_3_1 *)arg0)->f = 1;
+        ev->unk_14.f.b3 = 1;
     }
 }
 
-void Ending_OpenLoadMenu(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
-        M2C_FIELD(arg0, s8 *, 8) = 0xA;
+void Ending_OpenLoadMenu(MenuEvent *ev) {
+    if (ev->event == 0x16) {
+        ev->unk_8 = 0xA;
         MenuStack_Push(5);
         LoadMenu_SetFromTitle(1);
-        M2C_FIELD(arg0, s32 *, 4) = 0;
-        M2C_FIELD(arg0, s32 *, 0) = 0x1A;
+        ev->buttons = 0;
+        ev->event = 0x1A;
     }
 }
 

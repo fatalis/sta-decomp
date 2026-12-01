@@ -13,11 +13,11 @@ f32 D_004A32B0[0xc];
 s32 pause_menu_entry_sbss_00202208;
 s32 pause_menu_entry_sbss_00202204;
 
-void PauseMenu_Open(Word1 *arg0) {
+void PauseMenu_Open(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
 
-    switch (arg0->x0) {
+    switch (arg0->event) {
     case 0x19:
         pause_menu_entry_bss_004A32C8[0] = 0;
         pause_menu_entry_sbss_00202208 = 0;
@@ -43,48 +43,31 @@ void PauseMenu_Open(Word1 *arg0) {
     }
 }
 
-typedef struct {
-    s32 state;
-    s32 buttons;
-    u8 next;
-    u8 pad[5];
-    u8 pad_e;
-} Menu;
-
-typedef struct {
-    s32 x0;
-    u32 x4;
-    u8 b8;
-    char p9[5];
-    u8 bE;
-} Obj;
-
-void PauseMenu_Update(Word1 *m_in) {
-    Menu *m = (Menu *)m_in;
+void PauseMenu_Update(MenuEvent *ev) {
     UiAnim *info;
     s32 i;
     s32 n;
     s32 sel = pause_menu_entry_bss_004A32C8[0];
 
-    if (m->buttons & 0x2000) {
-        Snd_PlaySe(0x69, m->pad_e);
+    if (ev->buttons & 0x2000) {
+        Snd_PlaySe(0x69, ev->se_volume);
         switch (pause_menu_entry_bss_004A32C8[0]) {
         case 0:
-            m->next = 0x15;
+            ev->unk_8 = 0x15;
             break;
         case 1:
-            m->next = 0x16;
+            ev->unk_8 = 0x16;
             break;
         case 2:
-            m->next = 0x18;
+            ev->unk_8 = 0x18;
             break;
         case 3:
-            m->next = 9;
+            ev->unk_8 = 9;
             MenuStack_Push(0x14);
             Loading_SetVisible(0);
             break;
         case 4:
-            m->next = 0xD;
+            ev->unk_8 = 0xD;
             MenuStack_Push(0x14);
             Loading_SetVisible(0);
             break;
@@ -98,32 +81,32 @@ void PauseMenu_Update(Word1 *m_in) {
             }
         }
         pause_menu_entry_sbss_00202208 = 1;
-        m->buttons = 0;
-        m->state = 0x1A;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_entry_sbss_00202204 = 0;
         return;
     }
-    if (m->buttons & 0x4000) {
-        m->next = 0x12;
-        m->buttons = 0;
-        m->state = 0x1A;
+    if (ev->buttons & 0x4000) {
+        ev->unk_8 = 0x12;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_entry_sbss_00202204 = 0;
         pause_menu_entry_sbss_00202208 = 3;
-        Snd_PlaySe(0x65, m->pad_e);
+        Snd_PlaySe(0x65, ev->se_volume);
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
         return;
     }
-    if (m->buttons & 0x10) {
+    if (ev->buttons & 0x10) {
         sel = pause_menu_entry_bss_004A32C8[0] - 1;
-    } else if (m->buttons & 0x40) {
+    } else if (ev->buttons & 0x40) {
         sel = pause_menu_entry_bss_004A32C8[0] + 1;
     }
     if (UiAnim_SetTarget(0, 0, pause_menu_entry_bss_004A32C8[0]) != 0) {
         if (pause_menu_entry_bss_004A32C8[0] != sel) {
-            Snd_PlaySe(0x66, m->pad_e);
+            Snd_PlaySe(0x66, ev->se_volume);
         }
         pause_menu_entry_sbss_00202208 = 0;
         pause_menu_entry_bss_004A32C8[0] = (sel + 5) % 5;
@@ -140,22 +123,22 @@ s32 PauseMenu_GetEntry(s32 i) {
     return D_001F3140[i];
 }
 
-void Pause_DrawText(void) {
+void Pause_DrawText(MenuEvent *ev) {
     UiColor c;
 
     *(u32 *)&c = 0x80808080;
     Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", 1, c, 1.0f); /* ＰＡＵＳＥ */
 }
 
-void Pause_HandleEvent(Obj *o) {
-    if (o->x0 == 25) {
+void Pause_HandleEvent(MenuEvent *o) {
+    if (o->event == 25) {
         PlayTime_Pause();
     }
-    if (o->x0 == 22 && ((o->x4 & 1) || (o->x4 & 0x4000))) {
-        Snd_PlaySe(0x65, o->bE);
-        o->b8 = 18;
-        o->x4 = 0;
-        o->x0 = 31;
+    if (o->event == 22 && ((o->buttons & 1) || (o->buttons & 0x4000))) {
+        Snd_PlaySe(0x65, o->se_volume);
+        o->unk_8 = 18;
+        o->buttons = 0;
+        o->event = 31;
         PlayTime_Resume();
     }
 }

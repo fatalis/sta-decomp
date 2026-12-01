@@ -352,11 +352,6 @@ typedef struct {
     u16 v[8];
 } Half8;
 
-typedef struct {
-    u8 pad[8];
-    u8 x8;
-} Byte9;
-
 typedef union {
     u32 w;
     struct {

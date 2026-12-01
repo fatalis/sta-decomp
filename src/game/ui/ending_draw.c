@@ -2,18 +2,6 @@
 #include "game/ui.h"
 #include "game/data.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-} T;
-
-typedef struct {
-    s32 x0;
-    u8 pad[0x10];
-    Flags8 f14;
-} A;
-
 void func_00100000(void);
 
 extern const s32 ending_draw_rodata_00201A70[0x44];
@@ -28,7 +16,7 @@ s32 ending_draw_sbss_00202410;
 f32 ending_draw_sbss_0020240C;
 f32 ending_draw_sbss_00202408;
 
-void Ending_DrawText(void) {
+void Ending_DrawText(MenuEvent *ev) {
     UiColor col;
     u32 i;
     UiList *l;
@@ -47,13 +35,13 @@ void Ending_DrawText(void) {
     Ui_BeginSprites();
 }
 
-void Ending_Update(T *a) {
-    if (a->x0 == 0x19) {
+void Ending_Update(MenuEvent *a) {
+    if (a->event == 0x19) {
         ending_draw_sbss_00202408 = 0.0f;
         ending_draw_sbss_0020240C = 0.0f;
         ending_draw_sbss_00202410 = 0;
     }
-    if (a->x0 == 0x16) {
+    if (a->event == 0x16) {
         switch (ending_draw_sbss_00202410) {
         case 0:
             ending_draw_sbss_00202408 += 4.0f;
@@ -78,15 +66,15 @@ void Ending_Update(T *a) {
             }
             break;
         case 5:
-            a->x8 = 4;
-            a->x4 = 0;
-            a->x0 = 0x1A;
+            a->unk_8 = 4;
+            a->buttons = 0;
+            a->event = 0x1A;
             break;
         }
     }
 }
 
-void Ending_Draw(void) {
+void Ending_Draw(MenuEvent *ev) {
     UiColor c2;
     UiColor c1;
     u32 i;
@@ -108,8 +96,8 @@ void Ending_Draw(void) {
     Text_Draw(320.0f, 200.0f, Msg_GetText(0x191), 1, c1, 1.1f);
 }
 
-void Ending_HandleEvent(A *a) {
-    if (a->x0 == 0x19) {
+void Ending_HandleEvent(MenuEvent *a) {
+    if (a->event == 0x19) {
         ending_draw_sbss_00202414 = 0.0f;
         ending_draw_sbss_00202418 = 0.0f;
         ending_draw_sbss_0020241C = 0.0f;
@@ -117,7 +105,7 @@ void Ending_HandleEvent(A *a) {
         Snd_StopAll();
         Strm_PlayFile(ending_draw_rodata_00201A70, 0, 0);
     }
-    if (a->x0 == 0x16) {
+    if (a->event == 0x16) {
         switch (ending_draw_sbss_00202420) {
         case 0:
             ending_draw_sbss_00202414 += 4.0f;
@@ -148,7 +136,7 @@ void Ending_HandleEvent(A *a) {
             break;
         case 5:
             Strm_Stop();
-            a->f14.f.b1 = 1;
+            a->unk_14.f.b1 = 1;
             break;
         }
     }

@@ -40,7 +40,7 @@ extern f32 databook_item_reset_bss_004A18B8[];
 
 void DbMap_DrawRing(s32 arg, f32 ang);
 void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
-void DbMap_Update(Rec10c *m);
+void DbMap_Update(MenuEvent *m);
 void DbMap_ResetLayout(void);
 s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
@@ -150,13 +150,13 @@ void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
     arg1->t = (f32)(arg2->pos - (f32)arg0);
 }
 
-void DbMap_Draw(u8 *arg0) {
+void DbMap_Draw(MenuEvent *ev) {
     UiColor c;
     s32 s;
 
     s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]];
     Menu_SetFlags(0xE);
-    if (arg0[8] == 0x19) {
+    if (ev->unk_8 == 0x19) {
         databook_item_reset_sdata_00201D44 =
                 Approachf(databook_item_reset_sdata_00201D44, -0.02f, 3.5f);
     } else {
@@ -343,15 +343,15 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
     }
 }
 
-void DbMap_UpdateWrap(s32 arg0) {
-    DbMap_Update((void *)arg0);
+void DbMap_UpdateWrap(MenuEvent *ev) {
+    DbMap_Update(ev);
 }
 
-void DbMap_Update(Rec10c *m) {
+void DbMap_Update(MenuEvent *m) {
     s32 sel;
     s32 old;
 
-    switch (m->x0) {
+    switch (m->event) {
     case 0x19:
         databook_item_reset_bss_004A18B0[0] = 0;
         DbMap_BuildList();
@@ -360,18 +360,18 @@ void DbMap_Update(Rec10c *m) {
     case 0x16:
         old = databook_item_reset_bss_004A18B0[0];
         sel = old;
-        if (m->x4 & 0x4000) {
+        if (m->buttons & 0x4000) {
             Ui_SetOffset(-2, -2);
-            Snd_PlaySe(0x69, m->xE);
-            m->x8 = 0x18;
-            m->x4 = 0;
-            m->x0 = 0x1A;
+            Snd_PlaySe(0x69, m->se_volume);
+            m->unk_8 = 0x18;
+            m->buttons = 0;
+            m->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
             return;
         }
-        if (m->x4 & 0x10) {
+        if (m->buttons & 0x10) {
             sel = old - 1;
-        } else if (m->x4 & 0x40) {
+        } else if (m->buttons & 0x40) {
             sel = old + 1;
         }
         if (databook_item_reset_sbss_002021A8 != 0) {
@@ -379,7 +379,7 @@ void DbMap_Update(Rec10c *m) {
         }
         if (UiAnim_SetTarget(0, 0, old)) {
             if (databook_item_reset_bss_004A18B0[0] != sel) {
-                Snd_PlaySe(0x66, m->xE);
+                Snd_PlaySe(0x66, m->se_volume);
             }
             databook_item_reset_bss_004A18B0[0] = sel;
         } else {

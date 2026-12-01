@@ -12,21 +12,10 @@
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
 
-typedef void (*Fn)(void);
-
 typedef struct {
     u8 b0 : 1;
 } F;
 
-typedef struct {
-    s32 state;
-    s32 buttons;
-    u8 next;
-    u8 pad[5];
-    u8 pad_e;
-} Menu;
-
-extern Fn item_menu_draw_data_001F28D0[];
 extern Qword item_menu_draw_data_001F3120[0x1];
 extern Qword item_menu_draw_data_001F3130[0x1];
 extern UiXform item_menu_draw_data_001F3100;
@@ -36,11 +25,11 @@ extern s32 item_menu_draw_bss_004A3294[];
 extern f32 item_menu_draw_bss_004A3298[];
 
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
-void ItemMenu_DrawStats(u8 *unused, f32 f);
+void ItemMenu_DrawStats(MenuEvent *ev, f32 f);
 void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2);
 void ItemMenu_DrawRing(f32 ang, s32 arg);
-void ItemMenu_Update(Menu *m);
-void ItemMenu_UseItem(Menu *m);
+void ItemMenu_Update(MenuEvent *m);
+void ItemMenu_UseItem(MenuEvent *m);
 void ItemMenu_BuildList(void);
 void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
@@ -77,7 +66,7 @@ static inline char *get(s32 id) {
     return (char *)DbTable_FindA(t, id);
 }
 
-void ItemMenu_Draw(u8 *arg0) {
+void ItemMenu_Draw(MenuEvent *ev) {
     UiColor c;
     UiColor col;
     Qword a;
@@ -86,9 +75,9 @@ void ItemMenu_Draw(u8 *arg0) {
     s32 k;
     f32 f;
 
-    item_menu_draw_data_001F28D0[0]();
+    menu_draw_handlers_001F2880[20](ev);
     Menu_SetFlags(0xC);
-    if (arg0[8] == 0x15) {
+    if (ev->unk_8 == 0x15) {
         item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -0.02f, 3.5f);
         id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290[0]];
         if (id > 0) {
@@ -125,10 +114,10 @@ void ItemMenu_Draw(u8 *arg0) {
     col.w = 0;
     col.b[3] = item_menu_draw_sbss_00202200;
     Ui_DrawSpriteRotated(0, a.f, b.f, &col, 0.0f, 0);
-    ItemMenu_DrawStats(arg0, item_menu_draw_sdata_00201D74);
+    ItemMenu_DrawStats(ev, item_menu_draw_sdata_00201D74);
 }
 
-void ItemMenu_DrawStats(u8 *unused, f32 f) {
+void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
     UiElem a;
     UiElem b;
     UiList *lb;
@@ -291,11 +280,11 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
 
 /* func_0019D290_ */
 
-void ItemMenu_Open(s32 *arg0) {
+void ItemMenu_Open(MenuEvent *ev) {
     UiAnimDraw q;
     UiAnimList a;
 
-    if (*arg0 == 0x19) {
+    if (ev->event == 0x19) {
         item_menu_draw_bss_004A3290[0] = 0;
         ItemMenu_BuildList();
         q = item_menu_draw_data_001F30C0;
@@ -315,10 +304,10 @@ void ItemMenu_Open(s32 *arg0) {
     if (((F *)item_menu_draw_bss_004A329C)[0].b0) {
         switch (item_menu_draw_sbss_002021E8) {
         case 0:
-            ItemMenu_UseItem(arg0);
+            ItemMenu_UseItem(ev);
             break;
         case 1:
-            ItemMenu_Update(arg0);
+            ItemMenu_Update(ev);
             break;
         }
     }
@@ -374,7 +363,7 @@ char *DbItem_Find(s32 id) {
     return NULL;
 }
 
-void ItemMenu_Update(Menu *m) {
+void ItemMenu_Update(MenuEvent *m) {
     s32 n;
 
     PlayerData_Get();
@@ -384,7 +373,7 @@ void ItemMenu_Update(Menu *m) {
         if (item_menu_draw_sbss_002021E0 < 0) {
             item_menu_draw_sbss_002021E0 = 0;
         } else {
-            Snd_PlaySe(0x66, m->pad_e);
+            Snd_PlaySe(0x66, m->se_volume);
         }
     } else if (m->buttons & 0x40) {
         item_menu_draw_sbss_002021E0++;
@@ -392,7 +381,7 @@ void ItemMenu_Update(Menu *m) {
         if (item_menu_draw_sbss_002021E0 > 7) {
             item_menu_draw_sbss_002021E0 = 7;
         } else {
-            Snd_PlaySe(0x66, m->pad_e);
+            Snd_PlaySe(0x66, m->se_volume);
         }
     } else if (m->buttons & 0x20) {
         if (item_menu_draw_sbss_002021EC > 0) {
@@ -423,7 +412,7 @@ void ItemMenu_Update(Menu *m) {
                 break;
             }
             item_menu_draw_sbss_002021EC--;
-            Snd_PlaySe(0x6A, m->pad_e);
+            Snd_PlaySe(0x6A, m->se_volume);
         }
     } else if (m->buttons & 0x80) {
         n = item_menu_draw_sbss_002021EC;
@@ -433,56 +422,56 @@ void ItemMenu_Update(Menu *m) {
                 if (item_menu_draw_bss_004A32A0[0] > 0) {
                     item_menu_draw_bss_004A32A0[0]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 1:
                 if (item_menu_draw_bss_004A32A0[1] > 0) {
                     item_menu_draw_bss_004A32A0[1]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 2:
                 if (item_menu_draw_bss_004A32A0[2] > 0) {
                     item_menu_draw_bss_004A32A0[2]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 3:
                 if (item_menu_draw_bss_004A32A0[3] > 0) {
                     item_menu_draw_bss_004A32A0[3]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 4:
                 if (item_menu_draw_bss_004A32A0[4] > 0) {
                     item_menu_draw_bss_004A32A0[4]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 5:
                 if (item_menu_draw_bss_004A32A0[5] > 0) {
                     item_menu_draw_bss_004A32A0[5]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 6:
                 if (item_menu_draw_bss_004A32A0[6] > 0) {
                     item_menu_draw_bss_004A32A0[6]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             case 7:
                 if (item_menu_draw_bss_004A32A0[7] > 0) {
                     item_menu_draw_bss_004A32A0[7]--;
                     item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->pad_e);
+                    Snd_PlaySe(0x6A, m->se_volume);
                 }
                 break;
             }
@@ -499,22 +488,22 @@ void ItemMenu_Update(Menu *m) {
             Inventory_ChangeCount(
                     item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290[0]], -1, -1);
             ItemMenu_BuildList();
-            Snd_PlaySe(0x67, m->pad_e);
+            Snd_PlaySe(0x67, m->se_volume);
         } else {
-            Snd_PlaySe(0x68, m->pad_e);
+            Snd_PlaySe(0x68, m->se_volume);
         }
     } else if (m->buttons & 0x4000) {
         item_menu_draw_sbss_002021E8 = 0;
-        Snd_PlaySe(0x68, m->pad_e);
+        Snd_PlaySe(0x68, m->se_volume);
     }
     m->buttons = 0;
 }
 
-void ItemMenu_UseItem(Menu *m) {
+void ItemMenu_UseItem(MenuEvent *m) {
     s32 sel = item_menu_draw_bss_004A3290[0];
     s32 v;
 
-    if (m->state != 0x16) {
+    if (m->event != 0x16) {
         return;
     }
     if (m->buttons & 0x10) {
@@ -542,20 +531,20 @@ void ItemMenu_UseItem(Menu *m) {
             } else {
                 Player_UseItem(v);
                 ItemMenu_BuildList();
-                m->next = 0x12;
+                m->unk_8 = 0x12;
                 m->buttons = 0;
-                m->state = 0x1A;
+                m->event = 0x1A;
                 UiAnim_SetVisible(1, 0, 0);
                 SndEmit_SetEnabled(1);
                 SndCh_ResumePaused();
             }
-            Snd_PlaySe(0x67, m->pad_e);
+            Snd_PlaySe(0x67, m->se_volume);
         }
     } else if (m->buttons & 0x4000) {
-        Snd_PlaySe(0x69, m->pad_e);
-        m->next = 0x14;
+        Snd_PlaySe(0x69, m->se_volume);
+        m->unk_8 = 0x14;
         m->buttons = 0;
-        m->state = 0x1A;
+        m->event = 0x1A;
         UiAnim_SetVisible(1, 0, 0);
         return;
     }
@@ -571,7 +560,7 @@ void ItemMenu_UseItem(Menu *m) {
     }
     if (UiAnim_SetTarget(1, 0, item_menu_draw_bss_004A3290[0]) != 0) {
         if (item_menu_draw_bss_004A3290[0] != sel) {
-            Snd_PlaySe(0x66, m->pad_e);
+            Snd_PlaySe(0x66, m->se_volume);
         }
         item_menu_draw_bss_004A3290[0] = sel;
         item_menu_draw_sbss_002021F4 = 0;

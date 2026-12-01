@@ -5,7 +5,7 @@
 void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Color_Pulse(f32, UiColor *);
 
-void Loading_DrawFrame(void) {
+void Loading_DrawFrame(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *b;

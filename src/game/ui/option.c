@@ -58,8 +58,8 @@ void Option_QuitGame(MenuEvent *o);
 void Option_ScreenSetting(MenuEvent *o);
 void Option_ControllerSetting(MenuEvent *o);
 void Option_SoundSetting(MenuEvent *o);
-void Option_MainMenu(O_Option_MainMenu *a0);
-void Option_Open(O_Option_Open *p);
+void Option_MainMenu(MenuEvent *a0);
+void Option_Open(MenuEvent *p);
 void Option_ResetLayoutA(void);
 void Option_ResetLayoutB(void);
 s32 Option_MapKeyTypeA(s32 x);
@@ -73,7 +73,6 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
 void Menu_DrawFrame(s32, s32, s32, f32);
 s32 MenuStack_Pop(void);
-void OptionProc_Back(void);
 
 /* .data */
 extern u8 option_rodata_001FCEF0[];
@@ -104,7 +103,7 @@ s32 option_sbss_00202130;
 UiColor option_sbss_0020212C;
 s32 option_sbss_00202128;
 
-void Hud_Draw(void) {
+void Hud_Draw(MenuEvent *ev) {
     if (option_bss_004A10D4[0]) {
         option_sdata_00201D1C += 0.25f * (-1.0f - option_sdata_00201D1C);
     } else {
@@ -215,7 +214,7 @@ void Hud_Draw(void) {
     Menu_DrawBackground(0);
 }
 
-void Option_DrawFrame(u8 *arg0) {
+void Option_DrawFrame(MenuEvent *ev) {
     Qword a;
     Qword b;
     u32 i;
@@ -231,7 +230,7 @@ void Option_DrawFrame(u8 *arg0) {
             Ui_DrawList(&l->elems[i], &base[l->elems[i].group], CreditsProc_DrawText, (s32)(0));
         }
         Menu_DrawBackground(0);
-        if (arg0[8] == 6) {
+        if (ev->unk_8 == 6) {
             if (D_0020212F < 0xC) {
                 D_0020212F = 0;
             } else {
@@ -649,7 +648,7 @@ static inline void fill(void) {
     }
 }
 
-void Option_MainMenu(O_Option_MainMenu *a0) {
+void Option_MainMenu(MenuEvent *a0) {
     s32 cur;
     s32 nxt;
     s32 flags;
@@ -665,9 +664,9 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
     cur = option_bss_004A10D0[0];
     nxt = cur;
     if (!((F_Option_MainMenu *)option_bss_004A10DC)[0].b3) {
-        flags = a0->x4;
+        flags = a0->buttons;
         if (flags & 0x2000) {
-            Snd_PlaySe(0x67, a0->xE);
+            Snd_PlaySe(0x67, a0->se_volume);
             switch (option_bss_004A10D0[0]) {
             case 0:
                 option_bss_004A10D4[0] = 1;
@@ -705,7 +704,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             case 3:
                 option_bss_004A10D4[0] = 4;
                 MenuProc_Run(&option_bss_004A1080);
-                a0->xA = 1;
+                a0->unk_A = 1;
                 break;
             }
             option_bss_004A10D8[0] = 0.0f;
@@ -715,7 +714,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             option_sbss_00202128 = 1;
             return;
         } else if (flags & 0x4000) {
-            Snd_PlaySe(0x69, a0->xE);
+            Snd_PlaySe(0x69, a0->se_volume);
             option_bss_004A10D8[0] = 0.0f;
             option_bss_004A10D4[0] = 5;
             if (option_sbss_00202128 == 0) {
@@ -738,12 +737,12 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
         } else if (flags & 0x10) {
             if (option_sbss_00202128 == 0) {
                 nxt = cur - 1;
-                a0->x4 = flags & ~0x10;
+                a0->buttons = flags & ~0x10;
             }
         } else if (flags & 0x40) {
             if (option_sbss_00202128 == 0) {
                 nxt = cur + 1;
-                a0->x4 = flags & ~0x40;
+                a0->buttons = flags & ~0x40;
             }
         }
     }
@@ -752,17 +751,17 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
         return;
     }
     if (nxt != option_bss_004A10D0[0]) {
-        Snd_PlaySe(0x66, a0->xE);
+        Snd_PlaySe(0x66, a0->se_volume);
     }
     v = 4 - option_sbss_00202130;
     option_bss_004A10D0[0] = (nxt + v) % v;
 }
 
-void Option_Open(O_Option_Open *p) {
+void Option_Open(MenuEvent *p) {
     UiAnimDraw q;
     UiAnimList a;
 
-    switch (p->x0) {
+    switch (p->event) {
     case 0x19:
         option_bss_004A10D8[0] = 0.0f;
         option_bss_004A10D4[0] = 0;
@@ -791,12 +790,12 @@ void Option_Open(O_Option_Open *p) {
             MenuProc_Set(&option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0, 1.0f);
             MenuProc_Run(&option_bss_004A1080);
             ((F_Option_MainMenu *)option_bss_004A10DC)[0].b3 = 1;
-            p->xA = 1;
+            p->unk_A = 1;
         }
         if (option_sbss_00202130) {
-            p->xC = 4;
+            p->unk_C = 4;
         } else {
-            p->xC = 0;
+            p->unk_C = 0;
         }
         break;
     case 0x1B:

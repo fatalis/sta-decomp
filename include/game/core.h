@@ -387,7 +387,10 @@ void Game_RequestMode12A(void);
 void Game_RequestMode12B(void);
 s32 Game_SetBusy(s32);
 s32 Game_TryRequestEvent(s32);
-void MapSheet_Draw(void);
+
+struct MenuEvent;
+
+void MapSheet_Draw(struct MenuEvent *ev);
 void MapSheet_Open(s32 arg0);
 void PlayTime_Pause(void);
 void PlayTime_Resume(void);

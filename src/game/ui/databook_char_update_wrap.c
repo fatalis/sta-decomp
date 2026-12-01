@@ -17,7 +17,7 @@ typedef struct {
 
 extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
 
-void DbChar_Update(Rec10c *arg0);
+void DbChar_Update(MenuEvent *arg0);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
@@ -145,11 +145,11 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     }
 }
 
-void DbChar_UpdateWrap(s32 arg0) {
-    DbChar_Update((void *)arg0);
+void DbChar_UpdateWrap(MenuEvent *ev) {
+    DbChar_Update(ev);
 }
 
-void DbChar_Update(Rec10c *arg0) {
+void DbChar_Update(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
     Tbl *t2;
@@ -163,7 +163,7 @@ void DbChar_Update(Rec10c *arg0) {
     s32 n;
     s32 k;
 
-    switch (arg0->x0) {
+    switch (arg0->event) {
     case 0x19:
         databook_char_update_wrap_bss_004A13E0[0] = 0;
         t = (Tbl *)DbChar_GetCount();
@@ -208,17 +208,17 @@ void DbChar_Update(Rec10c *arg0) {
     case 0x16:
         n = databook_char_update_wrap_bss_004A13E0[0];
         k = n;
-        if (arg0->x4 & 0x4000) {
-            Snd_PlaySe(0x69, arg0->xE);
-            arg0->x8 = 0x18;
-            arg0->x4 = 0;
-            arg0->x0 = 0x1A;
+        if (arg0->buttons & 0x4000) {
+            Snd_PlaySe(0x69, arg0->se_volume);
+            arg0->unk_8 = 0x18;
+            arg0->buttons = 0;
+            arg0->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
             return;
         }
-        if (arg0->x4 & 0x10) {
+        if (arg0->buttons & 0x10) {
             k = n - 1;
-        } else if (arg0->x4 & 0x40) {
+        } else if (arg0->buttons & 0x40) {
             k = n + 1;
         }
         if (databook_char_update_wrap_sbss_0020218C != 0) {
@@ -227,7 +227,7 @@ void DbChar_Update(Rec10c *arg0) {
         }
         if (UiAnim_SetTarget(0, 0, n)) {
             if (databook_char_update_wrap_bss_004A13E0[0] != k) {
-                Snd_PlaySe(0x66, arg0->xE);
+                Snd_PlaySe(0x66, arg0->se_volume);
             }
             databook_char_update_wrap_bss_004A13E0[0] = k;
         }

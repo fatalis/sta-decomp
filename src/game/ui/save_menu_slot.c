@@ -49,7 +49,7 @@ MenuDialog save_menu_slot_bss_004A0FC0;
 s32 menu_proc_sbss_00202120[0x2];
 f32 save_menu_slot_sbss_0020211C;
 
-void MenuProc_DrawItemList(Recca *o) {
+void MenuProc_DrawItemList(MenuEvent *o) {
     f32 x;
     f32 y;
     UiColor c;
@@ -70,7 +70,7 @@ void MenuProc_DrawItemList(Recca *o) {
     base = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
-    if (o->x0 == 0x16) {
+    if (o->event == 0x16) {
         save_menu_slot_bss_004A1008[0] += 8.0f;
     }
     Ui_SetAlphaClamped((s32)save_menu_slot_bss_004A1008[0]);
@@ -142,7 +142,7 @@ void MenuProc_DrawItemList(Recca *o) {
             j++;
         } while (j < l->count);
     }
-    Ui_DrawItemIconEx(o->x8 == 0xB, save_menu_slot_bss_004A1010[0].f.b1, 1, 7,
+    Ui_DrawItemIconEx(o->unk_8 == 0xB, save_menu_slot_bss_004A1010[0].f.b1, 1, 7,
             save_menu_slot_bss_004A0FF0[0]);
     Ui_BeginSprites();
     Ui_SetAlphaClamped(0x80);
@@ -259,8 +259,8 @@ void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     }
 }
 
-void SaveMenu_HandleEvent(s32 *a) {
-    switch (a[0]) {
+void SaveMenu_HandleEvent(MenuEvent *ev) {
+    switch (ev->event) {
     case 0x19:
         save_menu_slot_sbss_0020211C = 0.0f;
         save_menu_slot_bss_004A0FF0[0] = menu_proc_sbss_00202120[SaveSys_GetPort()];
@@ -270,8 +270,8 @@ void SaveMenu_HandleEvent(s32 *a) {
         break;
     case 0x16:
         if (save_menu_slot_bss_004A1010[0].f.b0) {
-            SaveMenu_SelectSlot(a);
-            a[1] = 0;
+            SaveMenu_SelectSlot(ev);
+            ev->buttons = 0;
         }
         break;
     }

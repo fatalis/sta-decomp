@@ -6,25 +6,16 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 xB;
-} Obj;
-
 extern f32 option_bss_004A105C[];
 
 s8 *Save_GetSlotInfo(s32);
 
-static inline s32 start_SaveMenu_Load(Obj *o, s32 r) {
+static inline s32 start_SaveMenu_Load(MenuEvent *o, s32 r) {
     if (r == 1) {
         MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
         MenuProc_Run(&save_menu_bss_004A1020);
-        o->xA = 1;
-        o->xB = 1;
+        o->unk_A = 1;
+        o->unk_B = 1;
         option_bss_004A1054[0] = 0;
         option_bss_004A1058[0] = 0;
         return 1;
@@ -32,8 +23,7 @@ static inline s32 start_SaveMenu_Load(Obj *o, s32 r) {
     return 0;
 }
 
-void SaveMenu_Load(s8 *o_in) {
-    Obj *o = (Obj *)o_in;
+void SaveMenu_Load(MenuEvent *ev) {
     s32 s = 0;
     Rec30e buf = { 0 };
     s32 n;
@@ -43,7 +33,7 @@ void SaveMenu_Load(s8 *o_in) {
     r = SaveSys_IsCardReady();
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
     SaveMenu_UpdateCardFlags(1, option_bss_004A106C);
-    if (start_SaveMenu_Load(o, r)) {
+    if (start_SaveMenu_Load(ev, r)) {
         return;
     }
     switch (option_bss_004A1058[0]) {
@@ -59,7 +49,7 @@ void SaveMenu_Load(s8 *o_in) {
         if (s == 0) {
             option_bss_004A1058[0]++;
         }
-        start_SaveMenu_Load(o, s);
+        start_SaveMenu_Load(ev, s);
         break;
     case 2:
         SaveSys_GetSlotCount(&buf);
@@ -74,10 +64,10 @@ void SaveMenu_Load(s8 *o_in) {
                 option_bss_004A1058[0] = 0;
                 option_bss_004A105C[0] = 128.0f;
                 MenuStack_Push(9);
-                o->x8 = 0xB;
-                o->x4 = 0;
-                o->x0 = 0x1A;
-                o->xA = 2;
+                ev->unk_8 = 0xB;
+                ev->buttons = 0;
+                ev->event = 0x1A;
+                ev->unk_A = 2;
             }
         } else {
             MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
@@ -94,7 +84,7 @@ void SaveMenu_Load(s8 *o_in) {
         if (s == 0) {
             option_bss_004A1058[0]++;
         }
-        start_SaveMenu_Load(o, s);
+        start_SaveMenu_Load(ev, s);
         break;
     case 4:
         SaveSys_GetSlotCount(&buf);
@@ -117,32 +107,32 @@ void SaveMenu_Load(s8 *o_in) {
         if (s == 0) {
             option_bss_004A1058[0]++;
         }
-        start_SaveMenu_Load(o, s);
+        start_SaveMenu_Load(ev, s);
         break;
     case 6:
         option_bss_004A1058[0]++;
         option_bss_004A105C[0] = 128.0f;
         option_bss_004A1054[0] = 0;
         MenuStack_Push(9);
-        o->x8 = 0xB;
-        o->x4 = 0;
-        o->x0 = 0x1A;
-        o->xA = 2;
+        ev->unk_8 = 0xB;
+        ev->buttons = 0;
+        ev->event = 0x1A;
+        ev->unk_A = 2;
         break;
     case 7:
-        if (o->x0 == 0x1E) {
+        if (ev->event == 0x1E) {
             option_bss_004A1058[0] = 0;
         }
         break;
     }
 }
 
-static inline s32 start_SaveMenu_CheckCard(Obj *o, s32 r) {
+static inline s32 start_SaveMenu_CheckCard(MenuEvent *o, s32 r) {
     if (r == 1) {
         MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
         MenuProc_Run(&save_menu_bss_004A1020);
-        o->xA = 1;
-        o->xB = 1;
+        o->unk_A = 1;
+        o->unk_B = 1;
         option_bss_004A1054[0] = 0;
         option_bss_004A1058[0] = 0;
         return 1;
@@ -150,8 +140,7 @@ static inline s32 start_SaveMenu_CheckCard(Obj *o, s32 r) {
     return 0;
 }
 
-void SaveMenu_CheckCard(s8 *o_in) {
-    Obj *o = (Obj *)o_in;
+void SaveMenu_CheckCard(MenuEvent *ev) {
     s32 r;
 
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
@@ -159,17 +148,17 @@ void SaveMenu_CheckCard(s8 *o_in) {
     r = SaveSys_IsCardReady();
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
     SaveMenu_UpdateCardFlags(1, option_bss_004A106C);
-    if (!start_SaveMenu_CheckCard(o, r) && (o->x4 & 0x2000)) {
-        o->xA = 2;
+    if (!start_SaveMenu_CheckCard(ev, r) && (ev->buttons & 0x2000)) {
+        ev->unk_A = 2;
     }
 }
 
-void SaveMenu_Retry(s8 *arg0) {
+void SaveMenu_Retry(MenuEvent *ev) {
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
     SaveMenu_UpdateCardFlags(1, option_bss_004A106C);
-    if (M2C_FIELD(arg0, s32 *, 4) & 0x2000) {
-        M2C_FIELD(arg0, s8 *, 0xA) = 2;
-        Snd_PlaySe(0x67, (s32)M2C_FIELD(arg0, u8 *, 0xE));
+    if (ev->buttons & 0x2000) {
+        ev->unk_A = 2;
+        Snd_PlaySe(0x67, ev->se_volume);
     }
 }
 

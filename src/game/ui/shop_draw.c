@@ -28,7 +28,7 @@ UiAnimDraw pause_menu_open_data_001F3260 = { 0, 5, 0, pause_menu_open_data_001F3
 extern Flags8 shop_bss_004A332C[];
 extern f32 shop_draw_bss_004A433C[];
 
-void Shop_DrawStatus(u8 *a0, f32 f);
+void Shop_DrawStatus(MenuEvent *ev, f32 f);
 void Shop_Update(MenuEvent *in);
 void Shop_BuildList(s32 a0, s32 a1);
 void Shop_LoadIcons(u32 a0);
@@ -54,9 +54,9 @@ f32 shop_draw_sbss_00202228;
 s32 shop_draw_sbss_00202224;
 s32 shop_draw_sbss_00202220;
 
-void Shop_Draw(u8 *a) {
+void Shop_Draw(MenuEvent *ev) {
     Menu_SetFlags(-1);
-    if (a[8] == 0x22) {
+    if (ev->unk_8 == 0x22) {
         shop_draw_sdata_00201D8C = Approachf(shop_draw_sdata_00201D8C, -0.02f, 3.5f);
     } else {
         shop_draw_sdata_00201D8C = Approachf(shop_draw_sdata_00201D8C, -2.99f, 3.5f);
@@ -65,12 +65,12 @@ void Shop_Draw(u8 *a) {
         UiAnim_UpdateAll();
     }
     if (!(shop_draw_sdata_00201D8C <= -2.99f)) {
-        Shop_DrawStatus(a, shop_draw_sdata_00201D8C);
+        Shop_DrawStatus(ev, shop_draw_sdata_00201D8C);
     }
     Ui_BeginSprites();
     Menu_DrawBackground(0);
     if (shop_bss_004A331C[0]) {
-        Notify_DrawBackground(a);
+        Notify_DrawBackground(ev);
     }
 }
 
@@ -116,7 +116,7 @@ static inline s32 mp(s32 x) {
     return x;
 }
 
-void Shop_DrawStatus(u8 *a0, f32 f) {
+void Shop_DrawStatus(MenuEvent *ev, f32 f) {
     s32 rFC;
     s32 rF8;
     s32 rF4;
@@ -146,7 +146,7 @@ void Shop_DrawStatus(u8 *a0, f32 f) {
     if (shop_draw_sbss_00202224 <= 0) {
         id = -1;
     }
-    if (a0[8] == 0x22) {
+    if (ev->unk_8 == 0x22) {
         if (((Flags8 *)shop_draw_bss_004A4340)[0].f.b2) {
             hi = 3.5f;
             shop_draw_sdata_00201D84 = Approachf(shop_draw_sdata_00201D84, -0.02f, hi);

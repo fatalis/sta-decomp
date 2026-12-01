@@ -3,21 +3,21 @@
 #include "game/math.h"
 #include "game/data.h"
 
-void Status_DrawStats(f32 f, void *unused);
+void Status_DrawStats(f32 f, MenuEvent *ev);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, PlayerSummary *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
-void Status_Draw(Byte9 *e) {
+void Status_Draw(MenuEvent *e) {
     UiColor c;
 
     Menu_SetFlags(0xC);
     if (!(status_sdata_00201D78 <= -2.49f)) {
         Status_DrawStats(status_sdata_00201D78, e);
     }
-    if (e->x8 == 0x14) {
+    if (e->unk_8 == 0x14) {
         status_sdata_00201D78 = Approachf(status_sdata_00201D78, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (pause_menu_entry_bss_004A32C8[0] >= 0) {
@@ -29,7 +29,7 @@ void Status_Draw(Byte9 *e) {
     }
 }
 
-void Status_DrawStats(f32 f, void *unused) {
+void Status_DrawStats(f32 f, MenuEvent *ev) {
     s32 r8C;
     s32 r88;
     s32 r84;

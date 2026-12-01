@@ -47,12 +47,12 @@ void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void 
     }
 }
 
-void DbItem_Draw(u8 *arg0) {
+void DbItem_Draw(MenuEvent *ev) {
     UiColor c;
     char *h;
 
     Menu_SetFlags(0xE);
-    if (arg0[8] == 0x1B) {
+    if (ev->unk_8 == 0x1B) {
         databook_char_list_sdata_00201D40 =
                 Approachf(databook_char_list_sdata_00201D40, -0.02f, 3.5f);
     } else {

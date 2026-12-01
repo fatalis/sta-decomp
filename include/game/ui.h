@@ -33,67 +33,6 @@ typedef struct {
 } Stats_MenuProc_DrawWeight;
 
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad[5];
-    u8 xE;
-} P_TitleMenu_Update;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 b8;
-    char p9[3];
-    u8 bC;
-} Obj_Title_CheckSaveData;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-    u8 p9;
-    s8 xA;
-    u8 pB;
-    s8 xC;
-    u8 xD;
-    u8 xE;
-} O_Option_MainMenu;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-    u8 p9;
-    s8 xA;
-    u8 pB;
-    s8 xC;
-} O_Option_Open;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[2];
-    u8 xA;
-    u8 xB;
-} Obj1939B0;
-
-typedef struct {
-    s32 state;
-    s32 x4;
-    u8 x8;
-    u8 x9;
-    u8 pad[4];
-    u8 xE;
-    u8 xF;
-} P_Hud_HandleInput;
-
-typedef struct {
-    u8 pad0[8];
-    u8 x8;
-} Obj1952B0;
-
-typedef struct {
     s32 id;
     char p[0x2C];
 } E_DbChar_Find;
@@ -108,18 +47,6 @@ typedef struct {
     s32 a[4];
     s32 arr[8];
 } Word12B;
-
-typedef struct {
-    s32 x0;
-} Word1;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9[5];
-    u8 xE;
-} Rec10c;
 
 typedef struct {
     u8 x0;
@@ -140,12 +67,6 @@ typedef struct {
     s32 xC;
     s32 arr[8];
 } Rec30e;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-} Recca;
 
 typedef struct {
     u8 b[256];
@@ -170,35 +91,35 @@ extern UiAnim ui_anims[24];
 extern s32 ui_gauge_bss_004869A0[];
 extern s8 ui_gauge_bss_004870B0[];
 
-void Credits_DrawBg(void);
-void Credits_DrawFrame(void);
+void Credits_DrawBg(MenuEvent *ev);
+void Credits_DrawFrame(MenuEvent *ev);
 void Databook_LoadRes(MemPool *pool);
-void Databook_UpdateWrap(s32);
-void DbChar_UpdateWrap(s32);
+void Databook_UpdateWrap(MenuEvent *ev);
+void DbChar_UpdateWrap(MenuEvent *ev);
 void DbItem_DrawRing(s32, f32);
 void DbItem_DrawStats(f32);
 void DbItem_LoadEntry(s32);
-void DbItem_Open(s32);
+void DbItem_Open(MenuEvent *ev);
 void DbItem_ResetLayout(void);
 s32 DbMap_GetKillRate(s32 id);
-void DbMap_UpdateWrap(s32);
-void Ending_DrawText(void);
-void Ending_Draw(void);
+void DbMap_UpdateWrap(MenuEvent *ev);
+void Ending_DrawText(MenuEvent *ev);
+void Ending_Draw(MenuEvent *ev);
 void Font_DrawDebugText(void);
 void Font_UploadTexture(void);
 void Hud_ClearTimers(void);
 void Hud_DrawCompass(void);
-void Hud_DrawMain(void);
+void Hud_DrawMain(MenuEvent *ev);
 void Hud_DrawOverlay(void);
-void Hud_Draw(void);
+void Hud_Draw(MenuEvent *ev);
 s32 Hud_IsHidden(void);
 void Hud_ResetMarkers(void);
-void Hud_Update(void *);
+void Hud_Update(MenuEvent *ev);
 s32 ItemMenu_IsUsable(s32);
 s32 Item_GetDurability(s32);
 void LoadMenu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 t);
 void LoadMenu_SetFromTitle(s32);
-void Loading_DrawFrame(void);
+void Loading_DrawFrame(MenuEvent *ev);
 void Loading_SetVisible(s32);
 void MenuProc_CheckReady(MenuEvent *ev);
 void MenuStack_Push(s32);
@@ -227,7 +148,7 @@ void Msg_ShowById(s32);
 void Notify_DrawGold(void);
 void Notify_DrawItemCountB(void);
 void Notify_DrawItemCount(void);
-void Notify_DrawItemGet(void);
+void Notify_DrawItemGet(MenuEvent *ev);
 void Notify_DrawItemGold(void);
 void Notify_DrawItemName(void);
 u8 Option_GetBgmVolume(void);
@@ -239,7 +160,7 @@ u8 Option_GetBrightness(void);
 void Option_Store(GameOptions *o);
 void Option_Load(GameOptions *o);
 s32 PauseMenu_GetEntry(s32 i);
-void Pause_DrawText(void);
+void Pause_DrawText(MenuEvent *ev);
 void SaveMenu_UpdateCardFlags(s32, Flags8 *);
 void ShopMenu_DrawRingA(s32, s32, f32);
 void ShopMenu_DrawRingB(s32, f32);
@@ -249,10 +170,10 @@ void Shop_RecalcPrices(void);
 void Shop_ResetPrices(void);
 s32 Storage_GetEntry(s32);
 Glow *Glow_Get(int);
-void Title_DrawLogo(void);
-void Title_Draw(void);
-void Title_Nop(void);
-void Title_UpdateWrap(s32);
+void Title_DrawLogo(MenuEvent *ev);
+void Title_Draw(MenuEvent *ev);
+void Title_Nop(MenuEvent *ev);
+void Title_UpdateWrap(MenuEvent *ev);
 void UiAnim_Get(s32, UiAnim **);
 s32 UiAnim_IsDone(s32);
 void UiAnim_SetVisible(s32, s32, s32);
@@ -270,35 +191,44 @@ void Ui_SetAlphaClamped(s32);
 void Ui_SetOffsetA(s32, s32);
 void Ui_SetScrollSpeed(f32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void Databook_Draw(Obj1952B0 *o);
-void DbChar_Draw(u8 *arg0);
+void Databook_Draw(MenuEvent *o);
+void DbChar_Draw(MenuEvent *ev);
 char *DbChar_GetName(s32 id);
-void DbItem_Draw(u8 *arg0);
-void DbMap_Draw(u8 *arg0);
-void Ending_OpenLoadMenu(void *arg0);
-void Ending_PlayMovie(void *arg0);
+void DbItem_Draw(MenuEvent *ev);
+void DbMap_Draw(MenuEvent *ev);
+void Ending_OpenLoadMenu(MenuEvent *ev);
+void Ending_PlayMovie(MenuEvent *ev);
 void Font_Load(MemPool *pool);
 void Hud_AddMarker(f32 *a0, s32 a1);
-void ItemMenu_Draw(u8 *arg0);
-void ItemMenu_Open(s32 *arg0);
-void LoadMenu_DrawFrame(Recca *o);
-void LoadMenu_DrawList(Recca *o);
-void LoadMenu_HandleEvent(Word2 *a);
-void LoadMenu_Open(Obj1939B0 *o);
-void Loading_Nop(s32 *state);
-void MenuProc_DrawItemList(Recca *o);
+void ItemMenu_Draw(MenuEvent *ev);
+void ItemMenu_Open(MenuEvent *ev);
+void LoadMenu_DrawFrame(MenuEvent *o);
+void LoadMenu_DrawList(MenuEvent *o);
+void LoadMenu_HandleEvent(MenuEvent *ev);
+void LoadMenu_Open(MenuEvent *o);
+void Loading_Nop(MenuEvent *ev);
+void MenuProc_DrawItemList(MenuEvent *o);
 void MenuProc_DrawList(MenuEvent *ev);
 void Menu_DrawWrap(void);
 void Menu_Open(u8 arg0);
 s32 Option_GetMoveEffect(void);
-void PauseMenu_Open(Word1 *arg0);
-void SaveMenu_DrawFrame(u8 *a0);
-void SaveMenu_HandleEvent(s32 *a);
-void SaveMenu_Open(Word2 *a);
-void Shop_Draw(u8 *a);
-void Status_Draw(Byte9 *e);
-void Storage_Draw(u8 *arg0);
-void Storage_Open(Word1 *p);
+void PauseMenu_Open(MenuEvent *arg0);
+void SaveMenu_DrawFrame(MenuEvent *ev);
+void SaveMenu_HandleEvent(MenuEvent *ev);
+void SaveMenu_Open(MenuEvent *ev);
+void Shop_Draw(MenuEvent *ev);
+void Status_Draw(MenuEvent *e);
+void Option_Update(MenuEvent *ev);
+void Pause_HandleEvent(MenuEvent *ev);
+void GameOver_DrawFrame(MenuEvent *ev);
+void GameOver_Update(MenuEvent *ev);
+void Credits_Update(MenuEvent *ev);
+void Ending_Update(MenuEvent *ev);
+void Ending_HandleEvent(MenuEvent *ev);
+void OptionProc_Back(MenuEvent *ev);
+void LoadMenu_BackB(MenuEvent *ev);
+void Storage_Draw(MenuEvent *ev);
+void Storage_Open(MenuEvent *p);
 Glow *Glow_Get(int i);
 void TextParam_Init(TextParam *t, const void *text, u64 len);
 s32 Text_Render(TextParam *t, UiColor col);
@@ -361,13 +291,13 @@ void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent
 void MenuProc_BackOnCancel(MenuEvent *o);
 void SaveMenu_ConfirmLoad(MenuEvent *o);
 void SaveMenu_Exit(MenuEvent *o);
-void SaveMenu_Load(s8 *o_in);
-void SaveMenu_CheckCard(s8 *o_in);
-void SaveMenu_Retry(s8 *arg0);
-void Option_DrawFrame(u8 *arg0);
+void SaveMenu_Load(MenuEvent *ev);
+void SaveMenu_CheckCard(MenuEvent *ev);
+void SaveMenu_Retry(MenuEvent *ev);
+void Option_DrawFrame(MenuEvent *ev);
 void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx);
-void LoadMenu_LoadB(s8 *arg0);
-void LoadMenu_RetryB(s8 *arg0);
+void LoadMenu_LoadB(MenuEvent *ev);
+void LoadMenu_RetryB(MenuEvent *ev);
 void LoadMenu_UpdateCardFlags(s32 a, s32 *f_in);
 E_DbChar_Find *DbChar_Find(s32 id);
 s8 *DbTable_FindA(s32 t_in, s32 id);
@@ -386,13 +316,13 @@ void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void 
 char *DbItem_GetListName(s32 i);
 void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b);
-void Hud_Reset(s32 *unused0);
+void Hud_Reset(MenuEvent *ev);
 void *DbItem_FindA(s32 id);
 char *DbItem_Find(s32 id);
-void ItemMenu_Reset(s32 *unused0);
-void PauseMenu_Update(Word1 *m_in);
-void GameOver_Reset(s32 *unused0);
-void Notify_DrawBackground(u8 *arg0);
+void ItemMenu_Reset(MenuEvent *ev);
+void PauseMenu_Update(MenuEvent *ev);
+void GameOver_Reset(MenuEvent *ev);
+void Notify_DrawBackground(MenuEvent *ev);
 void Shop_ConfirmRepair(MenuEvent *ev);
 void Shop_ConfirmHeal(MenuEvent *ev);
 void Shop_WithdrawQuantity(MenuEvent *ev);
@@ -400,11 +330,11 @@ void Shop_DepositQuantity(MenuEvent *ev);
 void Shop_ConfirmSell(MenuEvent *ev);
 void Shop_BuyQuantity(MenuEvent *ev);
 void Title_LoadGame(MenuEvent *p);
-void Title_PlayOpening(void *arg0);
-void Title_ResetOnEvent(void *arg0);
-void TitleMenu_Update(s32 *arg0);
-void Title_PlayPrologue(void *arg0);
-void Title_StartNewGame(Obj_Title_CheckSaveData *o);
+void Title_PlayOpening(MenuEvent *ev);
+void Title_ResetOnEvent(MenuEvent *ev);
+void TitleMenu_Update(MenuEvent *ev);
+void Title_PlayPrologue(MenuEvent *ev);
+void Title_StartNewGame(MenuEvent *o);
 u8 Option_GetSeVolume(void);
 void Menu_DrawHelpText(s32 a0, s32 a1);
 void Menu_DrawItemFrame(f32 f, s32 a0);
@@ -458,6 +388,9 @@ extern const char hud_draw_rodata_001FD418[];
 extern const char hud_draw_rodata_001FD420[];
 extern const char str_cdrom0_target_opening_pss1_001FD870[];
 extern const char title_rodata_001FD8D0[];
+extern MenuHandler menu_update_handlers_001F27D0[44];
+extern MenuHandler menu_draw_handlers_001F2880[44];
+extern MenuHandler menu_bg_handlers_001F2930[44];
 /* A full-screen rectangle and its uv, for Ui_DrawSpriteRotated. */
 extern f32 menu_data_001F27B0[4];
 extern f32 menu_data_001F27C0[4];

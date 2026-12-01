@@ -394,6 +394,4 @@ extern Vec zero_vec_003139A0;
 void EnemyMgr_Update(void);
 s32 Mc_StepWriteChecked(void);
 extern UiXform db_item_proc_draw_info_data_001F2F60 __attribute__((aligned(16)));
-extern void (*menu_data_001F27D0[])(void *);
-extern void (*menu_data_001F2880[])(void *);
 #endif

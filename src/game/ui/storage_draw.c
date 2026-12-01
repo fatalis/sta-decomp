@@ -6,22 +6,13 @@
 #include "common.h"
 #include "game/sound.h"
 
-typedef struct {
-    s32 state;
-    s32 input;
-    s8 b8;
-    s8 b9;
-    u8 pad[4];
-    u8 bE;
-} S;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 
 extern UiAnimDraw storage_draw_data_001F32F0;
 
-void Storage_DrawStatus(u8 *unused, f32 f);
-void Storage_Update(S *arg0);
+void Storage_DrawStatus(MenuEvent *ev, f32 f);
+void Storage_Update(MenuEvent *arg0);
 void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
@@ -29,14 +20,14 @@ void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
-void Storage_Draw(u8 *arg0) {
+void Storage_Draw(MenuEvent *ev) {
     UiColor c;
 
     Menu_SetFlags(0xC);
     if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
-        Storage_DrawStatus(arg0, storage_draw_sdata_00201D90);
+        Storage_DrawStatus(ev, storage_draw_sdata_00201D90);
     }
-    if (arg0[8] == 0x1F) {
+    if (ev->unk_8 == 0x1F) {
         storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (D_004A4350[0] >= 0) {
@@ -47,7 +38,7 @@ void Storage_Draw(u8 *arg0) {
     }
 }
 
-void Storage_DrawStatus(u8 *unused, f32 f) {
+void Storage_DrawStatus(MenuEvent *ev, f32 f) {
     u16 *p;
     u16 *q;
     ActorCtl *a;
@@ -70,11 +61,11 @@ void Storage_DrawStatus(u8 *unused, f32 f) {
     Menu_DrawFrame(f, 1, 4, D_004A4350[0]);
 }
 
-void Storage_Open(Word1 *p) {
+void Storage_Open(MenuEvent *p) {
     UiAnimDraw q;
     UiAnimList a;
 
-    switch (p->x0) {
+    switch (p->event) {
     case 0x19:
         D_004A4350[0] = 0;
         q = storage_draw_data_001F32F0;
@@ -95,11 +86,11 @@ void Storage_Open(Word1 *p) {
     }
 }
 
-void Storage_Update(S *arg0) {
+void Storage_Update(MenuEvent *arg0) {
     s32 temp_v1;
     s32 var_s0;
 
-    temp_v1 = arg0->input;
+    temp_v1 = arg0->buttons;
     var_s0 = D_004A4350[0];
     if (temp_v1 & 0x10) {
         var_s0 -= 1;
@@ -113,30 +104,30 @@ void Storage_Update(S *arg0) {
         }
     } else if (temp_v1 & 0x2000) {
         shop_draw_bss_004A3320[0] = var_s0 + 1;
-        arg0->b9 = shop_draw_bss_004A3320[0];
-        arg0->b8 = 0x22;
+        arg0->unk_9 = shop_draw_bss_004A3320[0];
+        arg0->unk_8 = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
-        arg0->input = 0;
-        arg0->state = 0x1A;
-        Snd_PlaySe(0x69, arg0->bE);
+        arg0->buttons = 0;
+        arg0->event = 0x1A;
+        Snd_PlaySe(0x69, arg0->se_volume);
     } else if (temp_v1 & 0x4000) {
         D_004A4350[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
-        arg0->b8 = 0x12;
-        arg0->input = 0;
-        arg0->state = 0x1A;
+        arg0->unk_8 = 0x12;
+        arg0->buttons = 0;
+        arg0->event = 0x1A;
         Shop_ResetPrices();
         Shop_RecalcPrices();
-        Snd_PlaySe(0x65, arg0->bE);
+        Snd_PlaySe(0x65, arg0->se_volume);
     }
     if (UiAnim_SetTarget(0, 0, D_004A4350[0]) != 0) {
         if (D_004A4350[0] != var_s0) {
-            Snd_PlaySe(0x66, arg0->bE);
+            Snd_PlaySe(0x66, arg0->se_volume);
         }
         D_004A4350[0] = var_s0;
     }
-    arg0->input = 0;
+    arg0->buttons = 0;
 }
 
 void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {

@@ -9,7 +9,7 @@ void MapSheet_Open(s32 arg0) {
     Menu_SetSubMode(0x11);
 }
 
-void MapSheet_Draw(void) {
+void MapSheet_Draw(MenuEvent *ev) {
     UiColor s;
 
     s.w = 0;

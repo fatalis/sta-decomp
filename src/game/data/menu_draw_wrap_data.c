@@ -7,34 +7,22 @@
 /* used by: ending_draw, item_menu_draw, map_sheet, menu, ui_draw_elem,
    ui_gauge */
 
-void Option_Update(void);
-void Pause_HandleEvent(void);
-void GameOver_DrawFrame(void);
-void GameOver_Update(void);
-void Credits_Update(void);
-void Ending_Update(void);
-void Ending_HandleEvent(void);
-
 M2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f } };
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_data_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 
-s32 menu_data_001F27D0[0x2c] = { (s32)MenuProc_CheckReady, (s32)Title_LoadGame, 0,
-    (s32)Title_UpdateWrap, (s32)Title_ResetOnEvent, (s32)Credits_Update, (s32)TitleMenu_Update,
-    (s32)Title_StartNewGame, 0, (s32)SaveMenu_Open, (s32)LoadMenu_Open, (s32)SaveMenu_HandleEvent,
-    (s32)LoadMenu_HandleEvent, (s32)Option_Update, 0, 0, 0, (s32)MapSheet_Update, (s32)Hud_Update,
-    (s32)Pause_HandleEvent, (s32)PauseMenu_Open, (s32)ItemMenu_Open, (s32)Equip_Open, 0,
-    (s32)Databook_UpdateWrap, (s32)DbMap_UpdateWrap, (s32)DbChar_UpdateWrap, (s32)DbItem_Open, 0, 0,
-    0, (s32)Storage_Open, 0, 0, (s32)Shop_Open, 0, (s32)Ending_Update, (s32)Ending_HandleEvent, 0,
-    (s32)Loading_Nop, (s32)GameOver_Update, (s32)Ending_OpenLoadMenu, 0, 0 };
+MenuHandler menu_update_handlers_001F27D0[44] = { MenuProc_CheckReady, Title_LoadGame, 0,
+    Title_UpdateWrap, Title_ResetOnEvent, Credits_Update, TitleMenu_Update, Title_StartNewGame, 0,
+    SaveMenu_Open, LoadMenu_Open, SaveMenu_HandleEvent, LoadMenu_HandleEvent, Option_Update, 0, 0,
+    0, MapSheet_Update, Hud_Update, Pause_HandleEvent, PauseMenu_Open, ItemMenu_Open, Equip_Open, 0,
+    Databook_UpdateWrap, DbMap_UpdateWrap, DbChar_UpdateWrap, DbItem_Open, 0, 0, 0, Storage_Open, 0,
+    0, Shop_Open, 0, Ending_Update, Ending_HandleEvent, 0, Loading_Nop, GameOver_Update,
+    Ending_OpenLoadMenu, 0, 0 };
 
-s32 menu_data_001F2880[0x14] = { (s32)MenuProc_DrawList, (s32)Title_Nop, 0, (s32)Title_DrawLogo,
-    (s32)Title_PlayOpening, (s32)Credits_DrawFrame, (s32)Title_Draw, (s32)Title_PlayPrologue, 0,
-    (s32)SaveMenu_DrawFrame, (s32)LoadMenu_DrawFrame, (s32)MenuProc_DrawItemList,
-    (s32)LoadMenu_DrawList, (s32)Hud_Draw, 0, 0, 0, (s32)MapSheet_Draw, (s32)Hud_DrawMain,
-    (s32)Pause_DrawText };
-
-s32 item_menu_draw_data_001F28D0[0x18] = { (s32)Status_Draw, (s32)ItemMenu_Draw, (s32)Equip_Draw, 0,
-    (s32)Databook_Draw, (s32)DbMap_Draw, (s32)DbChar_Draw, (s32)DbItem_Draw, 0, 0, 0,
-    (s32)Storage_Draw, 0, 0, (s32)Shop_Draw, 0, (s32)Ending_DrawText, (s32)Ending_Draw, 0,
-    (s32)Loading_DrawFrame, (s32)GameOver_DrawFrame, (s32)Ending_PlayMovie, 0, 0 };
+MenuHandler menu_draw_handlers_001F2880[44] = { MenuProc_DrawList, Title_Nop, 0, Title_DrawLogo,
+    Title_PlayOpening, Credits_DrawFrame, Title_Draw, Title_PlayPrologue, 0, SaveMenu_DrawFrame,
+    LoadMenu_DrawFrame, MenuProc_DrawItemList, LoadMenu_DrawList, Hud_Draw, 0, 0, 0, MapSheet_Draw,
+    Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw, Equip_Draw, 0, Databook_Draw,
+    DbMap_Draw, DbChar_Draw, DbItem_Draw, 0, 0, 0, Storage_Draw, 0, 0, Shop_Draw, 0,
+    Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame, Ending_PlayMovie, 0,
+    0 };

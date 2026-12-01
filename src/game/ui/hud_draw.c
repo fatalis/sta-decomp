@@ -55,7 +55,7 @@ extern T_Hud_UpdateGauges hud_draw_data_001F3070;
 extern K item_menu_proc_draw_info_bss_004A30E0[];
 
 void Hud_DrawStatus(UiList *l, UiSpriteGroup *t);
-void Hud_HandleInput(P_Hud_HandleInput *p);
+void Hud_HandleInput(MenuEvent *p);
 void Hud_UpdateGauges(void);
 void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 void Hud_UpdateShortcuts(void);
@@ -80,7 +80,7 @@ s32 Hud_IsHidden(void) {
     return r;
 }
 
-void Hud_Reset(s32 *unused0) {
+void Hud_Reset(MenuEvent *ev) {
     hud_draw_sbss_002021D8 = -1;
     hud_draw_sbss_002021DC = -1;
     hud_draw_sbss_002021CC = 1;
@@ -99,7 +99,7 @@ void Hud_ClearTimers(void) {
     }
 }
 
-void Hud_DrawMain(void) {
+void Hud_DrawMain(MenuEvent *ev) {
     s32 a = *(s32 *)MenuLayout_Get(1);
     UiSpriteGroup *b = MenuLayout_GetGroups(1);
 
@@ -268,130 +268,130 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
 
 #undef O
 
-void Hud_Update(void *p) {
-    Hud_HandleInput(p);
+void Hud_Update(MenuEvent *ev) {
+    Hud_HandleInput(ev);
     Hud_UpdateWeaponSlots();
     Hud_UpdateShortcuts();
 }
 
-void Hud_HandleInput(P_Hud_HandleInput *p) {
+void Hud_HandleInput(MenuEvent *p) {
     PlayerData *b;
 
     b = PlayerData_Get();
-    if (p->state == 0x19) {
+    if (p->event == 0x19) {
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
     }
-    if (p->state == 0) {
+    if (p->event == 0) {
         Ui_SetScrollSpeed(90.0f);
         hud_draw_sbss_002021D8 = b->summary.hp;
         hud_draw_sbss_002021DC = b->summary.mp;
     }
     hud_draw_sbss_002021C0 = 0;
-    if (p->state == 0x16) {
+    if (p->event == 0x16) {
         hud_draw_sbss_002021C0 = 1;
-        if (p->xF) {
+        if (p->unk_F) {
             SndEmit_StopAllA();
             SndEmit_SetEnabled(0);
             SndCh_PauseAll();
             SndCh_StopAllUnlooped();
         }
-        switch (p->xF) {
+        switch (p->unk_F) {
         case 0x1F:
-            p->x8 = p->xF;
-            p->xF = 0;
+            p->unk_8 = p->unk_F;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x4 = 0;
-            p->state = 0x1F;
-            Snd_PlaySe(0x2BD, p->xE);
+            p->buttons = 0;
+            p->event = 0x1F;
+            Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x28:
-            p->x8 = p->xF;
-            p->xF = 0;
+            p->unk_8 = p->unk_F;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x4 = 0;
-            p->state = 0x1F;
+            p->buttons = 0;
+            p->event = 0x1F;
             break;
         case 0xA:
-            p->x8 = p->xF;
-            p->xF = 0;
+            p->unk_8 = p->unk_F;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
             LoadMenu_SetFromTitle(0);
             MenuStack_Push(0x12);
-            p->x4 = 0;
-            p->state = 0x1F;
-            Snd_PlaySe(0x2BC, p->xE);
+            p->buttons = 0;
+            p->event = 0x1F;
+            Snd_PlaySe(0x2BC, p->se_volume);
             break;
         case 0x14:
-            p->x8 = p->xF;
-            p->xF = 0;
+            p->unk_8 = p->unk_F;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x4 = 0;
-            p->state = 0x1F;
-            Snd_PlaySe(0x64, p->xE);
+            p->buttons = 0;
+            p->event = 0x1F;
+            Snd_PlaySe(0x64, p->se_volume);
             break;
         case 0x80:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
+            p->unk_9 = 0;
             shop_draw_bss_004A3320[0] = 5;
-            p->x8 = 0x22;
+            p->unk_8 = 0x22;
             MenuStack_Push(0x12);
-            p->x4 = 0;
-            p->state = 0x1F;
-            Snd_PlaySe(0x2BD, p->xE);
+            p->buttons = 0;
+            p->event = 0x1F;
+            Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x81:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
+            p->unk_9 = 0;
             shop_draw_bss_004A3320[0] = 6;
-            p->x8 = 0x22;
+            p->unk_8 = 0x22;
             MenuStack_Push(0x12);
-            p->x4 = 0;
-            p->state = 0x1F;
-            Snd_PlaySe(0x2BD, p->xE);
+            p->buttons = 0;
+            p->event = 0x1F;
+            Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x29:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
-            p->x8 = 0x29;
+            p->unk_9 = 0;
+            p->unk_8 = 0x29;
             MenuStack_Push(1);
-            p->x4 = 0;
-            p->state = 0x1A;
+            p->buttons = 0;
+            p->event = 0x1A;
             break;
         case 0x13:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
-            p->x8 = 0x13;
-            p->x4 = 0;
-            p->state = 0x1F;
+            p->unk_9 = 0;
+            p->unk_8 = 0x13;
+            p->buttons = 0;
+            p->event = 0x1F;
             break;
         case 0x11:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
-            p->x8 = 0x11;
-            p->x4 = 0;
-            p->state = 0x1F;
+            p->unk_9 = 0;
+            p->unk_8 = 0x11;
+            p->buttons = 0;
+            p->event = 0x1F;
             break;
         case 0x25:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
-            p->x8 = 0x25;
-            p->x4 = 0;
-            p->state = 0x1F;
+            p->unk_9 = 0;
+            p->unk_8 = 0x25;
+            p->buttons = 0;
+            p->event = 0x1F;
             break;
         case 0x24:
-            p->xF = 0;
+            p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->x9 = 0;
-            p->x8 = 0x24;
-            p->x4 = 0;
-            p->state = 0x1F;
+            p->unk_9 = 0;
+            p->unk_8 = 0x24;
+            p->buttons = 0;
+            p->event = 0x1F;
             break;
         }
     }

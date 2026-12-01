@@ -100,13 +100,13 @@ void Player_UpdateStatusEffects(void);
 s32 Stats_CalcWeight(void);
 s32 func_00120570(s32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void Equip_Draw(u8 *arg0);
+void Equip_Draw(MenuEvent *ev);
 InventoryEntry *Equip_GetSlotEntry(s32 slot);
 InventoryEntry *Inventory_GetEntry(s16 id);
 StockEntry *Inventory_GetSlot(s16 i);
 s32 Equip_GetSlotItem(s32 slot);
-void Equip_Open(s32 *arg0);
-void Equip_Reset(s32 *unused0);
+void Equip_Open(MenuEvent *ev);
+void Equip_Reset(MenuEvent *ev);
 PlayerData *PlayerData_Get(void);
 s32 PlayerData_GetCunes(void);
 void Player_CopyRotation(Vec *v);

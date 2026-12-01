@@ -8,7 +8,7 @@ typedef struct {
 
 T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
 
-void LoadMenu_DrawList(Recca *o) {
+void LoadMenu_DrawList(MenuEvent *o) {
     f32 x;
     f32 y;
     UiColor z;
@@ -27,7 +27,7 @@ void LoadMenu_DrawList(Recca *o) {
     t = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
-    if (o->x0 == 0x16) {
+    if (o->event == 0x16) {
         load_menu_bss_004A1138[0] += 8.0f;
     }
     Ui_SetAlphaClamped((s32)load_menu_bss_004A1138[0]);
@@ -101,7 +101,7 @@ void LoadMenu_DrawList(Recca *o) {
         } while (j < l->count);
     }
     Ui_DrawItemIconEx(
-            o->x8 == 0xC, load_menu_bss_004A1140[0].f.b1, 1, 7, load_menu_bss_004A1120[0]);
+            o->unk_8 == 0xC, load_menu_bss_004A1140[0].f.b1, 1, 7, load_menu_bss_004A1120[0]);
     Menu_DrawBackground(0);
     Ui_SetAlphaClamped(0x80);
 }

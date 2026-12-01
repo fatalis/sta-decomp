@@ -2,17 +2,6 @@
 #include "game/data.h"
 #include "game/ui.h"
 
-typedef struct {
-    u8 p : 4;
-    u8 v : 1;
-} BF4;
-
-typedef struct {
-    s32 type;
-    u8 pad[0x10];
-    BF4 x14;
-} Arg;
-
 /* a view of UiColor, not merged */
 
 extern s32 game_over_reset_sbss_0020221C;
@@ -27,12 +16,12 @@ s32 game_over_reset_sbss_00202214;
 s32 game_over_reset_sbss_00202210;
 s32 game_over_update_sbss_0020220C;
 
-void GameOver_Reset(s32 *unused0) {
+void GameOver_Reset(MenuEvent *ev) {
     game_over_reset_sbss_0020221C = 0;
     game_over_reset_sbss_00202210 = 0;
 }
 
-void GameOver_DrawFrame(Arg *arg0) {
+void GameOver_DrawFrame(MenuEvent *arg0) {
     Rec4d col;
     u32 i;
     UiList *list;
@@ -40,10 +29,10 @@ void GameOver_DrawFrame(Arg *arg0) {
 
     list = MenuLayout_Get(0)->lists[13];
     base = MenuLayout_GetGroups(0);
-    if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
+    if (arg0->event != 0x1C && arg0->event != 0x1E && arg0->event != 0x1F) {
         switch (game_over_reset_sbss_00202210) {
         case 0:
-            arg0->x14.v = 1;
+            arg0->unk_14.f.b4 = 1;
             game_over_reset_sbss_00202214 += 2;
             if (game_over_reset_sbss_00202214 > 0x80) {
                 game_over_reset_sbss_00202214 = 0x80;

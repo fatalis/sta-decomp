@@ -4,16 +4,6 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9[5];
-    u8 xE;
-    u8 padF[5];
-    Flags8 f14;
-} O;
-
 extern s16 D_00202352;
 extern s16 D_00202356;
 
@@ -21,7 +11,7 @@ UiXform credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
-void Credits_HandleEvent(s32 *arg0);
+void Credits_HandleEvent(MenuEvent *ev);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
@@ -34,7 +24,7 @@ f32 credits_sbss_00202334;
 
 /* Credits_DrawFrame__ */
 
-void Credits_DrawFrame(void) {
+void Credits_DrawFrame(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
@@ -89,50 +79,50 @@ void Credits_DrawFrame(void) {
     }
 }
 
-void Credits_Update(O *o) {
+void Credits_Update(MenuEvent *o) {
     s16 v;
 
     Credits_HandleEvent(o);
-    if (o->x0 != 0x16) {
+    if (o->event != 0x16) {
         return;
     }
     if (credits_sbss_00202348 != 5) {
         D_00202356 = (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
         if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
-            o->x8 = credits_sbss_00202348;
-            o->x4 = 0;
-            o->x0 = 0x1A;
+            o->unk_8 = credits_sbss_00202348;
+            o->buttons = 0;
+            o->event = 0x1A;
         }
     } else {
-        if (!(credits_sbss_00202334 <= 100.0f) && (o->x4 & 0x6008)) {
-            Snd_PlaySe(0x69, o->xE);
+        if (!(credits_sbss_00202334 <= 100.0f) && (o->buttons & 0x6008)) {
+            Snd_PlaySe(0x69, o->se_volume);
             credits_sbss_00202348 = 6;
             credits_sbss_00202338 = credits_sbss_00202334;
-            o->x8 = 6;
-            o->f14.f.b5 = 0;
+            o->unk_8 = 6;
+            o->unk_14.f.b5 = 0;
             credits_sbss_00202340 = 0;
-            o->x4 = 0;
-            o->x0 = 0x1F;
+            o->buttons = 0;
+            o->event = 0x1F;
             return;
         }
-        if (o->x4 & 0x6008) {
-            Snd_PlaySe(0x69, o->xE);
+        if (o->buttons & 0x6008) {
+            Snd_PlaySe(0x69, o->se_volume);
             credits_sbss_00202348 = 6;
             credits_sbss_00202338 = credits_sbss_00202334;
-            o->x8 = 6;
-            o->f14.f.b5 = 1;
+            o->unk_8 = 6;
+            o->unk_14.f.b5 = 1;
             credits_sbss_00202340 = 0;
-            o->x4 = 0;
-            o->x0 = 0x1F;
+            o->buttons = 0;
+            o->event = 0x1F;
             return;
         }
         if (!(credits_sbss_00202334 < 1800.0f)) {
             Strm_SetFadeStep(-0x444);
             credits_sdata_00201E40 = -2;
             if (!(credits_sbss_00202334 < 1830.0f)) {
-                o->x8 = 4;
-                o->x4 = 0;
-                o->x0 = 0x1E;
+                o->unk_8 = 4;
+                o->buttons = 0;
+                o->event = 0x1E;
                 Strm_Stop();
             } else {
                 v = (127.0f * (1830.0f - credits_sbss_00202334)) / 30.0f;
@@ -146,7 +136,7 @@ void Credits_Update(O *o) {
     credits_sbss_00202334 += 1.0f;
 }
 
-void Credits_DrawBg(void) {
+void Credits_DrawBg(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
@@ -263,8 +253,8 @@ void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     }
 }
 
-void Credits_HandleEvent(s32 *arg0) {
-    switch (*arg0) {
+void Credits_HandleEvent(MenuEvent *ev) {
+    switch (ev->event) {
     case 25:
         credits_sbss_00202340 = 1;
         (*(s32 *)&credits_sdata_00201E44) = 0xC3000000;

@@ -21,7 +21,6 @@ typedef struct {
     };
 } UiColor;
 
-/* What a menu handler gets each frame (the shop's confirm procs, MenuProc callbacks). */
 /* What a menu handler gets each frame (menu_bss_004A0B20, passed to the menu's update and draw
  * functions, the shop's confirm procs and the MenuDialog callbacks). */
 typedef struct MenuEvent {
@@ -51,6 +50,9 @@ typedef struct MenuEvent {
     } unk_14;
     u8 pad_18[0x18];
 } MenuEvent;
+
+/* A menu's update, draw or background function (the tables indexed by menu id). */
+typedef void (*MenuHandler)(MenuEvent *ev);
 
 /* A message box a menu runs (MenuProc_Set fills one, MenuProc_Run makes it the current one):
  * the message, its button prompt and what is called once it has faded in and each frame. */

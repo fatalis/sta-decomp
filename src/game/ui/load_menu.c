@@ -60,11 +60,10 @@ void LoadMenu_Back(MenuEvent *o);
 void LoadMenu_Retry(MenuEvent *o);
 void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
 void LoadMenu_SelectDevice(MenuEvent *o);
-void LoadMenu_WaitCard(s8 *arg0);
+void LoadMenu_WaitCard(MenuEvent *ev);
 void *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
-void LoadMenu_BackB(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
@@ -194,8 +193,8 @@ void LoadMenu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     }
 }
 
-void LoadMenu_HandleEvent(Word2 *a) {
-    switch (a->x0) {
+void LoadMenu_HandleEvent(MenuEvent *ev) {
+    switch (ev->event) {
     case 25:
         load_menu_draw_sbss_0020213C = 0.0f;
         load_menu_bss_004A1120[0] = Menu_GetCursor(SaveSys_GetPort());
@@ -205,8 +204,8 @@ void LoadMenu_HandleEvent(Word2 *a) {
         break;
     case 22:
         if (load_menu_bss_004A1140[0].f.b0) {
-            LoadMenu_SelectSlot(a);
-            a->x4 = 0;
+            LoadMenu_SelectSlot(ev);
+            ev->buttons = 0;
         }
         break;
     }
@@ -476,14 +475,14 @@ void LoadMenu_SetFromTitle(int v) {
     ((Rec10H *)load_menu_bss_004A1194)->f = 1;
 }
 
-void LoadMenu_DrawFrame(Recca *o) {
+void LoadMenu_DrawFrame(MenuEvent *o) {
     u32 i;
     UiList *l;
     UiSpriteGroup *b;
 
     l = *(UiList **)MenuLayout_Get(4);
     b = MenuLayout_GetGroups(4);
-    if (o->x8 == 10) {
+    if (o->unk_8 == 10) {
         load_menu_bss_004A118C[0] += 16.0f;
     } else {
         load_menu_bss_004A118C[0] -= 16.0f;
@@ -498,10 +497,10 @@ void LoadMenu_DrawFrame(Recca *o) {
     Ui_SetAlphaClamped(0x80);
 }
 
-void LoadMenu_Open(Obj1939B0 *o) {
+void LoadMenu_Open(MenuEvent *o) {
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
     LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
-    switch (o->x0) {
+    switch (o->event) {
     case 0x19:
         load_menu_bss_004A1190[0] = 0.0f;
         load_menu_bss_004A118C[0] = 0;
@@ -510,15 +509,15 @@ void LoadMenu_Open(Obj1939B0 *o) {
         if (load_menu_sbss_00202140 != 0 && ((Flags8 *)load_menu_bss_004A1194)[0].f.b1) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x2E, 2, LoadMenu_RetryB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            o->xA = 1;
-            o->xB = 1;
+            o->unk_A = 1;
+            o->unk_B = 1;
             ((Flags8 *)load_menu_bss_004A1194)[0].f.b1 = 0;
         }
         break;
     case 0x16:
         LoadMenu_SelectDevice(o);
         load_menu_bss_004A1190[0] += 0.1f;
-        o->x4 = 0;
+        o->buttons = 0;
         break;
     }
 }
@@ -685,7 +684,7 @@ void LoadMenu_SelectSlotB(MenuEvent *o) {
     }
 }
 
-void LoadMenu_Format(s8 *arg0) {
+void LoadMenu_Format(MenuEvent *ev) {
     s32 r = 0;
 
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
@@ -710,8 +709,8 @@ void LoadMenu_Format(s8 *arg0) {
         if (r == 1) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
+            ev->unk_A = 1;
+            ev->unk_B = 1;
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         }
@@ -719,7 +718,7 @@ void LoadMenu_Format(s8 *arg0) {
     }
 }
 
-void LoadMenu_WaitCard(s8 *arg0) {
+void LoadMenu_WaitCard(MenuEvent *ev) {
     s32 st;
     s32 done;
     s32 b;
@@ -732,8 +731,8 @@ void LoadMenu_WaitCard(s8 *arg0) {
     if (st == 1) {
         MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
         MenuProc_Run(&load_menu_bss_004A1150);
-        arg0[0xA] = 1;
-        arg0[0xB] = 1;
+        ev->unk_A = 1;
+        ev->unk_B = 1;
         load_menu_bss_004A1184[0] = 0;
         load_menu_bss_004A1188[0] = 0;
         done = 1;
@@ -741,16 +740,16 @@ void LoadMenu_WaitCard(s8 *arg0) {
         done = 0;
     }
     if (done == 0) {
-        b = *(s32 *)(arg0 + 4);
+        b = ev->buttons;
         if (b & 0x2000) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x75, 0, LoadMenu_Format, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
-            Snd_PlaySe(0x67, *(u8 *)(arg0 + 0xE));
+            ev->unk_A = 1;
+            ev->unk_B = 1;
+            Snd_PlaySe(0x67, ev->se_volume);
         } else if (b & 0x4000) {
-            arg0[0xA] = 2;
-            Snd_PlaySe(0x68, *(u8 *)(arg0 + 0xE));
+            ev->unk_A = 2;
+            Snd_PlaySe(0x68, ev->se_volume);
         }
     }
 }

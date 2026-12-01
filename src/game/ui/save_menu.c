@@ -27,7 +27,7 @@ extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
-void SaveMenu_SelectDevice(s8 *arg0);
+void SaveMenu_SelectDevice(MenuEvent *ev);
 s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(MenuEvent *o) {
@@ -57,18 +57,18 @@ void SaveMenu_Exit(MenuEvent *o) {
     }
 }
 
-void SaveMenu_DrawFrame(u8 *a0) {
+void SaveMenu_DrawFrame(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
 
     l = MenuLayout_Get(4)->lists[0];
     base = MenuLayout_GetGroups(4);
-    if (*(s32 *)a0 == 0x19) {
+    if (ev->event == 0x19) {
         option_bss_004A1050.e[0].b0 = 0;
         option_bss_004A1050.e[1].b0 = 0;
     }
-    if (a0[8] == 9) {
+    if (ev->unk_8 == 9) {
         option_bss_004A1050.xC += 16.0f;
     } else {
         option_bss_004A1050.xC -= 16.0f;
@@ -83,10 +83,10 @@ void SaveMenu_DrawFrame(u8 *a0) {
     Ui_SetAlphaClamped(0x80);
 }
 
-void SaveMenu_Open(Word2 *a) {
+void SaveMenu_Open(MenuEvent *ev) {
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
     SaveMenu_UpdateCardFlags(1, option_bss_004A106C);
-    switch (a->x0) {
+    switch (ev->event) {
     case 25:
         option_bss_004A1060[0] = 0.0f;
         option_bss_004A105C[0] = 0;
@@ -94,9 +94,9 @@ void SaveMenu_Open(Word2 *a) {
         ((s32 *)&option_bss_004A1050)[0] = SaveSys_GetPort();
         break;
     case 22:
-        SaveMenu_SelectDevice(a);
+        SaveMenu_SelectDevice(ev);
         option_bss_004A1060[0] += 0.1f;
-        a->x4 = 0;
+        ev->buttons = 0;
         break;
     }
 }
@@ -155,24 +155,24 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     }
 }
 
-void SaveMenu_SelectDevice(s8 *arg0) {
+void SaveMenu_SelectDevice(MenuEvent *ev) {
     s32 b;
 
-    b = *(s32 *)(arg0 + 4);
+    b = ev->buttons;
     if (b & 0x80) {
         option_bss_004A1050.sel--;
         if (option_bss_004A1050.sel < 0) {
             option_bss_004A1050.sel = 1;
         }
         option_bss_004A1050.x10 = 0;
-        Snd_PlaySe(0x66, *(u8 *)(arg0 + 0xE));
+        Snd_PlaySe(0x66, ev->se_volume);
     } else if (b & 0x20) {
         option_bss_004A1050.sel++;
         if (option_bss_004A1050.sel > 1) {
             option_bss_004A1050.sel = 0;
         }
         option_bss_004A1050.x10 = 0;
-        Snd_PlaySe(0x66, *(u8 *)(arg0 + 0xE));
+        Snd_PlaySe(0x66, ev->se_volume);
     } else if (b & 0x2000) {
         if (option_bss_004A1050.e[option_bss_004A1050.sel].b0) {
             SaveSys_SetPort(option_bss_004A1050.sel);
@@ -180,31 +180,31 @@ void SaveMenu_SelectDevice(s8 *arg0) {
                 MenuProc_Set(&save_menu_bss_004A1020, 0x7A, 0, SaveMenu_Load, 0, 1.0f);
                 MenuProc_Run(&save_menu_bss_004A1020);
                 option_bss_004A1050.x8 = 0;
-                arg0[0xA] = 1;
-                arg0[0xB] = 1;
+                ev->unk_A = 1;
+                ev->unk_B = 1;
             } else {
                 MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
                 MenuProc_Run(&save_menu_bss_004A1020);
                 option_bss_004A1050.x8 = 0;
-                arg0[0xA] = 1;
-                arg0[0xB] = 1;
+                ev->unk_A = 1;
+                ev->unk_B = 1;
             }
         } else {
             MenuProc_Set(&save_menu_bss_004A1020, option_bss_004A1050.sel + 0x81, 2, SaveMenu_Retry,
                     0, 1.0f);
             MenuProc_Run(&save_menu_bss_004A1020);
-            arg0[0xA] = 1;
-            arg0[0xB] = 1;
+            ev->unk_A = 1;
+            ev->unk_B = 1;
         }
-        Snd_PlaySe(0x67, *(u8 *)(arg0 + 0xE));
+        Snd_PlaySe(0x67, ev->se_volume);
     } else if (b & 0x4000) {
         option_bss_004A1050.xC = 128.0f;
-        arg0[8] = MenuStack_Pop();
-        *(s32 *)(arg0 + 4) = 0;
-        *(s32 *)(arg0 + 0) = 0x1A;
-        Snd_PlaySe(0x69, *(u8 *)(arg0 + 0xE));
+        ev->unk_8 = MenuStack_Pop();
+        ev->buttons = 0;
+        ev->event = 0x1A;
+        Snd_PlaySe(0x69, ev->se_volume);
     }
-    *(s32 *)(arg0 + 4) = 0;
+    ev->buttons = 0;
 }
 
 /* .rodata */
