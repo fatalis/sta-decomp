@@ -229,6 +229,7 @@ src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
 src/game/data/sdata_201C38.c
 src/game/enemy/enemy_script.c
+src/game/data/sdata_201C38_201C58.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
@@ -281,12 +282,9 @@ src/game/gfx/screen_fx_update.c
 src/game/core/file_hash.c
 src/game/core/archive.c
 src/game/core/file.c
-src/game/core/cd.c
 src/game/gfx/light.c
 src/game/gfx/point_light.c
-src/game/data/sdata_201C38_201C58.c
 src/game/core/frame_inc.c
-src/game/data/sbss_201EC0_201F80.c
 src/game/core/iop.c
 src/game/math/matrix_scale.c
 src/game/gfx/fog.c

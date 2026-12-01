@@ -325,7 +325,6 @@ segments:
       - [0x059D10, c, game/core/file_hash]
       - [0x059DD0, c, game/core/archive]
       - [0x05A080, c, game/core/file]
-      - [0x05B040, c, game/core/cd]
       - [0x05B110, c, game/gfx/light]
       - [0x05BDE0, c, game/gfx/point_light]
       - [0x05C9E0, c, game/core/frame_inc]
@@ -873,6 +872,7 @@ segments:
       - [0x101C38, .sdata, game/data/sdata_201C38]
       - [0x101C50, .sdata, game/enemy/enemy_script]
       - [0x101C58, .sdata, game/data/sdata_201C38_201C58]
+      - [0x101C7C, .sdata, game/core/file]
       - [0x101C80, .sdata, game/core/frame_inc]
       - [0x101C84, .sdata, game/core/random_next]
       - [0x101C8C, .sdata, game/math/noise_fbm]
@@ -926,7 +926,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201F24, name: game/collision/coll_sweep_segments_init }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F28, name: game/data/sbss_201EC0_201F28 }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F78, name: game/gfx/screen_fx }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201F80, name: game/data/sbss_201EC0_201F80 }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201F80, name: game/core/file }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F90, name: game/core/iop }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F94, name: game/effect/fx }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FA4, name: game/script/script }
