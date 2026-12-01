@@ -455,6 +455,33 @@ u32 Pool_GetBlockUsable(MemPool *pool);
    is the data pointer, which Pool_Compact and Pool_Realloc keep current). */
 void *Pool_Alloc(MemPool *pool, s32 size);
 void Pool_Free(MemPool *pool, void *handle);
+
+/* A slot of the image loader: the image file it streamed into the pool. */
+typedef struct {
+    MemPoolBlock *image;
+    s32 unk_04;
+    u8 ready : 1; /* the whole file is in image */
+    u8 loading : 1; /* requested, not finished */
+    u8 used : 1; /* the UI made its texture from the image */
+    u8 freed : 1; /* a previous image was freed by the request */
+    u8 unk_08_4 : 4;
+} ImageSlot;
+
+/* The image loader's job per slot: the file it streams, 0x80000 bytes per step. */
+typedef struct {
+    s32 done;
+    s32 task;
+    s32 size;
+    s32 loaded;
+    MemPoolBlock *block;
+    s32 unk_14;
+    s32 requested;
+    char name[0x100];
+} ImageLoadJob;
+
+void ImageLoader_Init(void);
+void ImageLoader_SetPool(MemPool *pool);
+ImageSlot *ImageLoader_Request(const char *name, s32 idx);
 s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
 void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
 s32 Game_GetBusy(void);

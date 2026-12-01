@@ -12,14 +12,6 @@
 __attribute__((aligned(16)));
 
 typedef struct {
-    MemPoolBlock *first;
-    s32 x;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-} O_Ui_LoadItemImageSmall;
-
-typedef struct {
     u8 b[0x100];
 } Buf_Ui_LoadItemImageSmall;
 
@@ -36,7 +28,7 @@ typedef struct {
 } Res;
 
 extern UiXform ui_gauge_data_001F2770;
-extern O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[];
+extern ImageSlot *ui_gauge_bss_0048D110[];
 extern UiColor ui_gauge_sbss_002020A8;
 extern UiSprite ui_gauge_bss_0048D0E0;
 extern s8 *ui_gauge_sbss_002020AC;
@@ -69,7 +61,6 @@ extern f32 ui_gauge_sbss_0020209C;
 void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
-void *ImageLoader_Request(void *, s32);
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
 
@@ -197,21 +188,21 @@ void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
 
 s32 D_001F2740[0xc] = { -0x1 };
 
-static inline O_Ui_LoadItemImageSmall **getp(s32 i) {
+static inline ImageSlot **getp(s32 i) {
     return &ui_gauge_bss_0048D110[i];
 }
 
 void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     UiSprite *e;
-    O_Ui_LoadItemImageSmall *o;
+    ImageSlot *o;
     MemPoolBlock *x;
     s32 *cur;
-    O_Ui_LoadItemImageSmall **pp;
+    ImageSlot **pp;
 
     e = &ui_gauge_bss_0048D170[arg1];
     if (arg0 <= 0) {
         pp = getp(arg1);
-        if (*pp != NULL && (*pp)->b2) {
+        if (*pp != NULL && (*pp)->used) {
             if (e->tex != 0) {
                 Tex_Release(e->tex);
                 e->tex = 0;
@@ -225,11 +216,11 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     if (arg0 != *cur) {
         pp = getp(arg1);
         o = *pp;
-        if (o != NULL && o->b1) {
+        if (o != NULL && o->loading) {
             return;
         }
         *cur = arg0;
-        if (o != NULL && o->b2) {
+        if (o != NULL && o->used) {
             if (e->tex != 0) {
                 Tex_Release(e->tex);
                 e->tex = 0;
@@ -239,7 +230,7 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
             Buf_Ui_LoadItemImageSmall s = { 0 };
 
             sprintf(&s, ("item/imgs%04d.tdc"), *cur);
-            *pp = (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(&s), arg1);
+            *pp = ImageLoader_Request((char *)s.b, arg1);
         }
         e->rect[0] = 4.0f;
         e->rect[1] = 4.0f;
@@ -252,13 +243,13 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     }
     pp = getp(arg1);
     o = *pp;
-    if (o != NULL && !o->b1 && !o->b2 && o->b0) {
+    if (o != NULL && !o->loading && !o->used && o->ready) {
         u8 buf2[16];
 
         sprintf(buf2, ("imgs%04d"), *cur);
-        if ((x = (*pp)->first) != 0) {
+        if ((x = (*pp)->image) != 0) {
             e->tex = Tex_Find(Tex_HashName(buf2), x);
-            (*(O_Ui_LoadItemImageSmall **)((s8 *)ui_gauge_bss_0048D110 + arg1 * 4))->b2 = 1;
+            (*(ImageSlot **)((s8 *)ui_gauge_bss_0048D110 + arg1 * 4))->used = 1;
         }
     }
 }
@@ -322,8 +313,7 @@ void Ui_LoadMapSheet(s32 arg0) {
             Byte256 s = { 0 };
 
             sprintf(s.b, "mapsheet/ms%04d.tdc", ui_gauge_sdata_00201CE8);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
+            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -386,8 +376,7 @@ void Ui_LoadAreaImage(s32 arg0) {
             Byte256 s = { 0 };
 
             sprintf(s.b, "area/m%04d.tdc", ui_gauge_sdata_00201CE4);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
+            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -446,8 +435,7 @@ void Ui_LoadCharImage(s32 id) {
             s8 buf[0x100] = { 0 };
 
             sprintf(buf, ("chrimg/cimg%04d.tdc"), ui_gauge_sdata_00201CE0);
-            ((Res *)ui_gauge_sbss_002020AC) =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(buf), (s32)(10));
+            ((Res *)ui_gauge_sbss_002020AC) = ImageLoader_Request((char *)buf, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -505,8 +493,7 @@ void Ui_LoadItemImage(s32 arg0) {
             Byte256 s = { 0 };
 
             sprintf(s.b, "item/img%04d.tdc", ui_gauge_sdata_00201CDC);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
+            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -1511,7 +1498,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
 }
 
 /* .bss */
-O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[0xc];
+ImageSlot *ui_gauge_bss_0048D110[0xc];
 UiSprite ui_gauge_bss_0048D0E0;
 UiElem ui_gauge_bss_0048D0A0;
 UiElem ui_gauge_bss_0048D060;
