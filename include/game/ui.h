@@ -463,7 +463,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1);
 void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode);
 void Ui_SetGlobalFlag(s32 *arg0_in);
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
-void Ui_DrawWindow(void *arg0_in);
+void Ui_DrawWindow(UiElem *e);
 void Menu_DrawRingB(s8 *a0_in, f32 ang);
 u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);
 void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p);

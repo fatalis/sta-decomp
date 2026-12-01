@@ -36,22 +36,10 @@ typedef struct {
 } Res;
 
 extern UiXform ui_gauge_data_001F2770;
-extern u8 D_0048D141[];
-extern u8 D_0048D142[];
-extern u8 D_0048D143[];
 extern O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[];
-extern Color ui_gauge_sbss_002020A8;
-extern s32 ui_gauge_bss_0048D0E0[0x4];
-extern s32 D_0048D0E4[];
+extern UiColor ui_gauge_sbss_002020A8;
+extern UiSprite ui_gauge_bss_0048D0E0;
 extern s8 *ui_gauge_sbss_002020AC;
-extern s32 ui_gauge_bss_0048D0F0[0x4];
-extern s32 ui_gauge_bss_0048D0F4[];
-extern s32 ui_gauge_bss_0048D0F8[];
-extern s32 ui_gauge_bss_0048D0FC[];
-extern s32 ui_gauge_bss_0048D100[0x4];
-extern s32 ui_gauge_bss_0048D104[];
-extern s32 ui_gauge_bss_0048D108[];
-extern s32 ui_gauge_bss_0048D10C[];
 extern UiElem ui_gauge_bss_0048D060;
 extern char ui_gauge_bss_0048CE40[0x100];
 extern s32 ui_gauge_bss_0048CF40[0x10];
@@ -106,7 +94,7 @@ UiXform ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 UiXform ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 UiXform menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s8 ui_gauge_bss_0048D170[0x1e0];
+UiSprite ui_gauge_bss_0048D170[10];
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     UiXform t;
@@ -181,35 +169,33 @@ void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-u8 D_0048D140[0x30];
+UiColor D_0048D140[12];
 
-void Ui_DrawElemAt(s8 *arg0, s32 arg1, s32 arg2) {
+void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
     UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
-    s8 *t1;
-    u8 *a3;
-    u8 *a1;
+    UiSprite *sp;
+    UiColor *c;
 
-    t1 = ui_gauge_bss_0048D170 + (arg1 * 0x30);
-    *((s32 *)t1) = arg2;
+    sp = &ui_gauge_bss_0048D170[i];
+    sp->mode = mode;
     s.count = 1;
-    a3 = D_0048D140 + (arg1 * 4);
-    s.sprites = t1;
-    *((f32 *)(((s8 *)arg0) + 0x34)) = 1.0f;
-    *((f32 *)(((s8 *)arg0) + 0x38)) = 1.0f;
-    *a3 = 0xFF;
-    D_0048D141[arg1 * 4] = 0xFF;
-    D_0048D142[arg1 * 4] = 0xFF;
-    a1 = D_0048D143 + (arg1 * 4);
-    if ((*a1) > 0xD0) {
-        *a1 = 0xFF;
+    c = &D_0048D140[i];
+    s.sprites = sp;
+    e->zoom_x = 1.0f;
+    e->zoom_y = 1.0f;
+    c->c.r = 0xFF;
+    D_0048D140[i].c.g = 0xFF;
+    D_0048D140[i].c.b = 0xFF;
+    if (D_0048D140[i].c.a > 0xD0) {
+        D_0048D140[i].c.a = 0xFF;
     } else {
-        *a1 += 0x20;
+        D_0048D140[i].c.a += 0x20;
     }
-    *((f32 *)(((s8 *)arg0) + 0x3C)) = *((f32 *)(D_0048D140 + (arg1 * 4)));
-    if ((*((s32 *)(((s8 *)t1) + 4))) != 0) {
-        Ui_DrawElem(arg0, &s);
+    e->color = D_0048D140[i];
+    if (sp->tex != 0) {
+        Ui_DrawElem(e, &s);
     } else {
-        *((s32 *)(D_0048D140 + (arg1 * 4))) = 0;
+        D_0048D140[i].w = 0;
     }
 }
 
@@ -226,7 +212,7 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     s32 *cur;
     O_Ui_LoadItemImageSmall **pp;
 
-    e = &((UiSprite *)ui_gauge_bss_0048D170)[arg1];
+    e = &ui_gauge_bss_0048D170[arg1];
     if (arg0 <= 0) {
         pp = getp(arg1);
         if (*pp != NULL && (*pp)->b2) {
@@ -281,31 +267,30 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     }
 }
 
-void Ui_DrawWindow(void *arg0_in) {
-    s8 *arg0 = (s8 *)arg0_in;
+void Ui_DrawWindow(UiElem *e) {
     UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
 
-    if (D_0048D0E4[0] != 0) {
-        if (ui_gauge_sbss_002020A8.a > 0xD0) {
-            ui_gauge_sbss_002020A8.a = 0xFF;
+    if (ui_gauge_bss_0048D0E0.tex != 0) {
+        if (ui_gauge_sbss_002020A8.c.a > 0xD0) {
+            ui_gauge_sbss_002020A8.c.a = 0xFF;
         } else {
-            ui_gauge_sbss_002020A8.a += 0x20;
+            ui_gauge_sbss_002020A8.c.a += 0x20;
         }
         s.count = 1;
-        s.sprites = ui_gauge_bss_0048D0E0;
-        *(s32 *)(arg0 + 0x34) = 0x3F800000;
-        *(s32 *)(arg0 + 0x38) = 0x3F800000;
-        ui_gauge_sbss_002020A8.r = 0xFF;
-        ui_gauge_sbss_002020A8.g = 0xFF;
-        ui_gauge_sbss_002020A8.b = 0xFF;
-        arg0[0x3C] = ui_gauge_sbss_002020A8.r;
-        arg0[0x3D] = ui_gauge_sbss_002020A8.g;
-        arg0[0x3E] = ui_gauge_sbss_002020A8.b;
-        arg0[0x3F] = (ui_gauge_sbss_002020A8.a * (u8)arg0[0x3F]) / 128;
-        Ui_DrawElem(arg0, &s);
+        s.sprites = &ui_gauge_bss_0048D0E0;
+        e->zoom_x = 1.0f;
+        e->zoom_y = 1.0f;
+        ui_gauge_sbss_002020A8.c.r = 0xFF;
+        ui_gauge_sbss_002020A8.c.g = 0xFF;
+        ui_gauge_sbss_002020A8.c.b = 0xFF;
+        e->color.c.r = ui_gauge_sbss_002020A8.c.r;
+        e->color.c.g = ui_gauge_sbss_002020A8.c.g;
+        e->color.c.b = ui_gauge_sbss_002020A8.c.b;
+        e->color.c.a = (ui_gauge_sbss_002020A8.c.a * e->color.c.a) / 128;
+        Ui_DrawElem(e, &s);
         return;
     }
-    *(u32 *)&ui_gauge_sbss_002020A8 = 0;
+    ui_gauge_sbss_002020A8.w = 0;
 }
 
 void Ui_LoadMapSheet(s32 arg0) {
@@ -315,9 +300,9 @@ void Ui_LoadMapSheet(s32 arg0) {
     if (arg0 <= 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE8 = -1;
         }
         return;
@@ -329,9 +314,9 @@ void Ui_LoadMapSheet(s32 arg0) {
         }
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE8 = arg0;
         ui_gauge_sdata_00201CE0 = -1;
@@ -343,15 +328,15 @@ void Ui_LoadMapSheet(s32 arg0) {
             sprintf(s.b, "mapsheet/ms%04d.tdc", ui_gauge_sdata_00201CE8);
             ui_gauge_sbss_002020AC =
                     (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0F0[0] = 0;
-            ui_gauge_bss_0048D0F4[0] = 0;
-            (*(s32 *)&ui_gauge_sbss_002020A8) = 0;
-            ui_gauge_bss_0048D0F8[0] = 0x43800000;
-            ui_gauge_bss_0048D0FC[0] = 0x43800000;
-            ui_gauge_bss_0048D100[0] = 0;
-            ui_gauge_bss_0048D104[0] = 0;
-            ui_gauge_bss_0048D108[0] = 0x43800000;
-            ui_gauge_bss_0048D10C[0] = 0x43800000;
+            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
+            ui_gauge_sbss_002020A8.w = 0;
+            ui_gauge_bss_0048D0E0.rect[2] = 256.0f;
+            ui_gauge_bss_0048D0E0.rect[3] = 256.0f;
+            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[2] = 256.0f;
+            ui_gauge_bss_0048D0E0.uv.v[3] = 256.0f;
         }
     }
     {
@@ -364,7 +349,7 @@ void Ui_LoadMapSheet(s32 arg0) {
                 sprintf(name, "ms%04d", ui_gauge_sdata_00201CE8);
                 temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
-                    ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }
@@ -379,9 +364,9 @@ void Ui_LoadAreaImage(s32 arg0) {
     if (arg0 <= 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE4 = -1;
         }
         return;
@@ -393,9 +378,9 @@ void Ui_LoadAreaImage(s32 arg0) {
         }
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE4 = arg0;
         ui_gauge_sdata_00201CE0 = -1;
@@ -407,15 +392,15 @@ void Ui_LoadAreaImage(s32 arg0) {
             sprintf(s.b, "area/m%04d.tdc", ui_gauge_sdata_00201CE4);
             ui_gauge_sbss_002020AC =
                     (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0F0[0] = 0;
-            ui_gauge_bss_0048D0F4[0] = 0;
-            (*(s32 *)&ui_gauge_sbss_002020A8) = 0;
-            ui_gauge_bss_0048D0F8[0] = 0x43000000;
-            ui_gauge_bss_0048D0FC[0] = 0x43000000;
-            ui_gauge_bss_0048D100[0] = 0;
-            ui_gauge_bss_0048D104[0] = 0;
-            ui_gauge_bss_0048D108[0] = 0x43000000;
-            ui_gauge_bss_0048D10C[0] = 0x43000000;
+            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
+            ui_gauge_sbss_002020A8.w = 0;
+            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
         }
     }
     {
@@ -428,7 +413,7 @@ void Ui_LoadAreaImage(s32 arg0) {
                 sprintf(name, "m%04d", ui_gauge_sdata_00201CE4);
                 temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
-                    ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }
@@ -441,9 +426,9 @@ void Ui_LoadCharImage(s32 id) {
 
     if (id == -1 || id == 0) {
         if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                D_0048D0E4[0]) {
-            Tex_Release((void *)((void *)D_0048D0E4[0]));
-            D_0048D0E4[0] = 0;
+                ui_gauge_bss_0048D0E0.tex) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE0 = -1;
         }
         return;
@@ -453,9 +438,9 @@ void Ui_LoadCharImage(s32 id) {
             return;
         }
         if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                D_0048D0E4[0]) {
-            Tex_Release((void *)((void *)D_0048D0E4[0]));
-            D_0048D0E4[0] = 0;
+                ui_gauge_bss_0048D0E0.tex) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE0 = id;
         ui_gauge_sdata_00201CE4 = -1;
@@ -467,15 +452,15 @@ void Ui_LoadCharImage(s32 id) {
             sprintf(buf, ("chrimg/cimg%04d.tdc"), ui_gauge_sdata_00201CE0);
             ((Res *)ui_gauge_sbss_002020AC) =
                     (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(buf), (s32)(10));
-            ui_gauge_bss_0048D0F0[0] = 0.0f;
-            ui_gauge_bss_0048D0F4[0] = 0.0f;
-            (*(s32 *)&ui_gauge_sbss_002020A8) = 0;
-            ((f32 *)ui_gauge_bss_0048D0F8)[0] = 128.0f;
-            ((f32 *)ui_gauge_bss_0048D0FC)[0] = 128.0f;
-            ui_gauge_bss_0048D100[0] = 0.0f;
-            ui_gauge_bss_0048D104[0] = 0.0f;
-            ((f32 *)ui_gauge_bss_0048D108)[0] = 128.0f;
-            ((f32 *)ui_gauge_bss_0048D10C)[0] = 128.0f;
+            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
+            ui_gauge_sbss_002020A8.w = 0;
+            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
         }
     }
     if (((Res *)ui_gauge_sbss_002020AC) && !((Res *)ui_gauge_sbss_002020AC)->f8.f.b1 &&
@@ -485,7 +470,7 @@ void Ui_LoadCharImage(s32 id) {
         sprintf(name, ("cimg%04d"), ui_gauge_sdata_00201CE0);
         r = ((Res *)ui_gauge_sbss_002020AC)->x0;
         if (r) {
-            D_0048D0E4[0] = (s32)Tex_Find(Tex_HashName(name), r);
+            ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), r);
             ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 = 1;
         }
     }
@@ -498,9 +483,9 @@ void Ui_LoadItemImage(s32 arg0) {
     if (arg0 == -1 || arg0 == 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CDC = -1;
         }
         return;
@@ -512,9 +497,9 @@ void Ui_LoadItemImage(s32 arg0) {
         }
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (((s8 **)D_0048D0E4)[0] != NULL)) {
-            Tex_Release((void *)(((s8 **)D_0048D0E4)[0]));
-            ((s8 **)D_0048D0E4)[0] = NULL;
+                (ui_gauge_bss_0048D0E0.tex != 0)) {
+            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CDC = arg0;
         ui_gauge_sdata_00201CE4 = -1;
@@ -526,15 +511,15 @@ void Ui_LoadItemImage(s32 arg0) {
             sprintf(s.b, "item/img%04d.tdc", ui_gauge_sdata_00201CDC);
             ui_gauge_sbss_002020AC =
                     (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0F0[0] = 0;
-            ui_gauge_bss_0048D0F4[0] = 0;
-            (*(s32 *)&ui_gauge_sbss_002020A8) = 0;
-            ui_gauge_bss_0048D0F8[0] = 0x43000000;
-            ui_gauge_bss_0048D0FC[0] = 0x43000000;
-            ui_gauge_bss_0048D100[0] = 0;
-            ui_gauge_bss_0048D104[0] = 0;
-            ui_gauge_bss_0048D108[0] = 0x43000000;
-            ui_gauge_bss_0048D10C[0] = 0x43000000;
+            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
+            ui_gauge_sbss_002020A8.w = 0;
+            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
+            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
+            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
         }
     }
     {
@@ -547,7 +532,7 @@ void Ui_LoadItemImage(s32 arg0) {
                 sprintf(name, "img%04d", ui_gauge_sdata_00201CDC);
                 temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
                 if (temp_s0 != 0) {
-                    ((s8 **)D_0048D0E4)[0] = (s8 *)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }
@@ -1536,9 +1521,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
 
 /* .bss */
 O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[0xc];
-s32 ui_gauge_bss_0048D100[0x4];
-s32 ui_gauge_bss_0048D0F0[0x4];
-s32 ui_gauge_bss_0048D0E0[0x4];
+UiSprite ui_gauge_bss_0048D0E0;
 f32 ui_gauge_bss_0048D0D0[0x4];
 s8 ui_gauge_bss_0048D0A0[0x30];
 UiElem ui_gauge_bss_0048D060;
