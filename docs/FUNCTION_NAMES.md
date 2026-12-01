@@ -35,6 +35,7 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
+| 2026-12-01 | `00163C40` | `Fx_GetParentIdx` 0 -> `Fx_GetParent` 3 | returns NULL when the particle's parent index is 0xFFFF, else that particle of the pool sfx_system_sbss_00201FC0; Fx_GetWorldMatrix and Fx_GetWorldPos use the result as a particle |
 | 2026-12-01 | `00178870` | `Display_BuildProjection`, 4 -> 3 | builds a perspective matrix: unit matrix, x/y scale = screen_scale / 1024, z = (f+n)/(f-n), w = -2fn/(f-n); game_main calls it with (640, 1, 65536) |
 | 2026-12-01 | `001D3DA8` | `Mc_SetErrorStatus`, 4 -> 2 | maps an sceMcSync result to an error code in McState (0x4B6450 is McState + 0x98, the field the step functions set); called by the read and write steps after a failed sync |
 | 2026-12-01 | `001D3E30` | `Mc_StepCheck`, 4 -> 3 | state machine over sceMcGetInfo + sceMcSync that fills McState's type, free and format slots of the port/slot; command 3 of Mc_Update |
@@ -856,7 +857,7 @@ A certainty change without a rename is logged the same way.
 | `001631E0` | Fx_EvalCurveVec | 1 |  |
 | `00163700` | Fx_EvalCurve | 1 |  |
 | `00163A10` | Fx_RandomInSphere | 0 |  |
-| `00163C40` | Fx_GetParentIdx | 0 |  |
+| `00163C40` | Fx_GetParent | 3 |  |
 | `00163C80` | Fx_GetWorldMatrix | 1 |  |
 | `00163D90` | Fx_GetWorldPos | 1 |  |
 | `00163FF0` | Fx_DrawSprites | 0 |  |

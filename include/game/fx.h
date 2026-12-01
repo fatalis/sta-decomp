@@ -247,81 +247,49 @@ typedef struct {
     u8 xE80[0x40];
     Vec xEC0;
 } FxInstance;
+/* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
+ * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
+ * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */
 typedef struct {
-    Vec pos; /* 0x00 */
-    Vec vel; /* 0x10 */
-    f32 x20, x24, x28, x2C;
+    Vec pos; /* 0x000 */
+    Vec vel; /* 0x010 */
+    Vec accel; /* 0x020 added to vel every frame */
+    f32 unk_30[4]; /* [3] the speed of angle */
+    Vec color; /* 0x040 r, g, b, a: the draw record's colour */
+    Vec unk_50;
+    f32 unk_60[4];
+    Vec scale; /* 0x070 a sprite's width and height, a model's scale */
+    f32 drag; /* 0x080 vel loses this percentage of itself every frame */
+    f32 frame; /* 0x084 the sprite sheet cell, a model's motion frame */
+    f32 life; /* 0x088 0 ends it */
+    f32 time; /* 0x08C */
+    FxInstance *inst; /* 0x090 */
+    u16 node; /* 0x094 index into inst->nodes and emitters */
+    u8 emitted[8]; /* 0x096 per child node */
+    u16 id; /* 0x09E own index in the pool */
+    u16 parent; /* 0x0A0 index, 0xFFFF none */
+    u8 pad_A2[2];
+    f32 angle; /* 0x0A4 about unk_30 */
+    s32 unk_A8;
+    u8 pad_AC[4];
     union {
-        Vec v30;
-        struct {
-            f32 x30, x34, x38, x3C;
-        };
+        Vec unk_B0;
+        u16 hit_ids[8]; /* 0x0B0 FxProc_AreaDamage: enemies already hit, 0xFFFF free */
     };
-    union {
-        Vec v40;
-        struct {
-            f32 x40, x44, x48, x4C;
-        };
-    };
-    union {
-        Vec v50;
-        struct {
-            f32 x50, x54, x58, x5C;
-        };
-    };
-    union {
-        Vec v60;
-        struct {
-            f32 x60, x64, x68, x6C;
-        };
-    };
-    union {
-        Vec v70;
-        struct {
-            f32 x70, x74, x78, x7C;
-        };
-    };
-    f32 x80, x84;
-    f32 life; /* 0x88 0 ends it */
-    f32 time; /* 0x8C */
-    FxInstance *inst; /* 0x90 */
-    u16 node; /* 0x94 index into inst->nodes and emitters */
-    u8 emitted[8]; /* 0x96 per child node */
-    u16 id; /* 0x9E own index in the pool */
-    u16 parent; /* 0xA0 index, 0xFFFF none */
-    u8 xA2[2];
-    f32 angle; /* 0xA4 about v30 */
-    union { /* 0xA8 the FxTable procs' own */
-        u8 work[0x18];
-        struct {
-            f32 xA8f, xACf, xB0, xB4, xB8, xBC;
-        };
-        struct {
-            s32 xA8, xAC;
-            union {
-                u16 xB0h[8];
-                Vec vB0;
-            };
-        };
-    };
-    Mtx m; /* 0xC0 */
-    Vec x100;
+    Mtx m; /* 0x0C0 */
+    Vec unk_100;
     s32 sound; /* 0x110 channel, -1 none */
-    union { /* 0x114 */
-        struct {
-            u8 active : 1;
-            u8 b1 : 1;
-            u8 dead : 1;
-            u8 b3 : 1;
-            u8 b4 : 1;
-            u8 local : 1;
-            u8 b6 : 1;
-            u8 b7 : 1;
-        };
-        u8 flags;
-    };
-    u8 x115[0xB];
+    u8 active : 1; /* 0x114 */
+    u8 b1 : 1;
+    u8 dead : 1;
+    u8 b3 : 1;
+    u8 b4 : 1;
+    u8 local : 1;
+    u8 b6 : 1;
+    u8 b7 : 1;
+    u8 pad_115[0xB];
 } FxParticle;
+extern FxParticle *sfx_system_sbss_00201FC0;
 /* The particle pool's lists (sfx_system_sbss_00201FD4), by particle index; 0xFFFF ends one. */
 typedef struct {
     u16 prev;

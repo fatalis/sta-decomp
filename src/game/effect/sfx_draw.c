@@ -52,7 +52,6 @@ typedef struct {
 } R;
 
 extern N *sfx_all_sbss_00201FD0;
-extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
 extern s8 matrix_from_data_001F2160[];
@@ -183,12 +182,12 @@ body: {
         pk[1].q = tag.q;
         GsPkt_Commit();
         if (n->xC && (***n->xC)->x16) {
-            Mdl_AnimateWrap(*n->xC, 0.033333335f * b->x84, 0);
+            Mdl_AnimateWrap(*n->xC, 0.033333335f * b->frame, 0);
         }
         sceVu0UnitMatrix(&m1);
-        m1.m[0].x = b->x70 * e->x180;
-        m1.m[1].y = b->x74 * e->x180;
-        m1.m[2].z = b->x78 * e->x180;
+        m1.m[0].x = b->scale.x * e->x180;
+        m1.m[1].y = b->scale.y * e->x180;
+        m1.m[2].z = b->scale.z * e->x180;
         Fx_GetWorldMatrix(b, &m2);
         sceVu0MulMatrix(&m2, &m2, &m1);
         Mdl_UpdateBoneMatricesCur(*n->xC, &m2);

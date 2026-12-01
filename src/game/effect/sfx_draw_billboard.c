@@ -49,12 +49,6 @@ typedef struct {
 } E;
 
 typedef struct {
-    u8 pad[0x4C];
-    f32 x4C;
-    u8 pad50[0x120 - 0x50];
-} B;
-
-typedef struct {
     f32 x, y, z;
     u8 pad[0x2B - 12];
     u8 a;
@@ -75,7 +69,6 @@ typedef struct {
 
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
-extern B *sfx_system_sbss_00201FC0;
 extern CC *sfx_all_sbss_00201FD0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern f32 matrix_from_data_001F2160[0x4];
@@ -96,7 +89,7 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     u8 th;
     u8 ab;
     u16 idx;
-    B *bp;
+    FxParticle *bp;
     CC *cp;
     C *c;
     u8 *pa;
@@ -175,7 +168,7 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
             if (g < 0.05f) {
                 g = 0.05f;
             }
-            *pa = e->x17C * (bp->x4C * e->x210->x84.v[2]);
+            *pa = e->x17C * (bp->color.w * e->x210->x84.v[2]);
             *pa = u2fScale(*pa, g);
         }
         fl = m->g7;

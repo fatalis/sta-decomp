@@ -34,7 +34,6 @@ typedef struct {
     u8 pad[0x1C];
 } G;
 
-extern FxParticle *sfx_system_sbss_00201FC0;
 extern E *sfx_all_sbss_00201FD0;
 extern G sfx_all_bss_0042D7E0;
 extern Vec matrix_from_data_001F2160;
@@ -163,34 +162,34 @@ s32 Fx_SpawnParticle(
     if (a->type == 2 && sfx_all_bss_0042D7E0.x0[4] < 2) {
         return 0;
     }
-    o->x20 = a->xC4.v[0];
-    o->x24 = a->xC4.v[1];
-    o->x28 = a->xC4.v[2];
-    o->x2C = 0.0f;
-    o->x30 = a->x84.v[0];
-    o->x34 = a->x84.v[1];
-    o->x38 = a->x84.v[2];
-    o->x3C = 0.0f;
-    o->x3C = radA(a->x94.v);
-    o->x40 = a->x9C.v[0];
-    o->x44 = a->x9C.v[1];
-    o->x48 = a->x9C.v[2];
-    o->x4C = 0.0f;
-    o->x4C = a->xAC.v;
-    o->x50 = a->xD4.v[0];
-    o->x54 = a->xD4.v[1];
-    o->x58 = a->xD4.v[2];
-    o->x5C = 0.0f;
-    o->x60 = a->xE4.v;
-    o->x64 = a->xEC.v;
-    o->x68 = a->xF4.v;
-    o->x6C = a->xFC.v;
-    o->x70 = a->x74.v[0];
-    o->x74 = a->x74.v[1];
-    o->x78 = a->x74.v[2];
-    o->x7C = 0.0f;
-    o->x80 = a->xB4.v;
-    o->x84 = a->xBC.v;
+    o->accel.x = a->xC4.v[0];
+    o->accel.y = a->xC4.v[1];
+    o->accel.z = a->xC4.v[2];
+    o->accel.w = 0.0f;
+    o->unk_30[0] = a->x84.v[0];
+    o->unk_30[1] = a->x84.v[1];
+    o->unk_30[2] = a->x84.v[2];
+    o->unk_30[3] = 0.0f;
+    o->unk_30[3] = radA(a->x94.v);
+    o->color.x = a->x9C.v[0];
+    o->color.y = a->x9C.v[1];
+    o->color.z = a->x9C.v[2];
+    o->color.w = 0.0f;
+    o->color.w = a->xAC.v;
+    o->unk_50.x = a->xD4.v[0];
+    o->unk_50.y = a->xD4.v[1];
+    o->unk_50.z = a->xD4.v[2];
+    o->unk_50.w = 0.0f;
+    o->unk_60[0] = a->xE4.v;
+    o->unk_60[1] = a->xEC.v;
+    o->unk_60[2] = a->xF4.v;
+    o->unk_60[3] = a->xFC.v;
+    o->scale.x = a->x74.v[0];
+    o->scale.y = a->x74.v[1];
+    o->scale.z = a->x74.v[2];
+    o->scale.w = 0.0f;
+    o->drag = a->xB4.v;
+    o->frame = a->xBC.v;
     o->life = a->rate.v;
     o->emitted[0] = 0;
     o->emitted[1] = 0;
@@ -266,10 +265,10 @@ s32 Fx_SpawnParticle(
         sceVu0AddVector(&o->vel, &v380, &o->vel);
     }
     if (a->type == 1) {
-        o->angle = radA(o->x38);
+        o->angle = radA(o->unk_30[2]);
         x = 0.0f;
-        if (x < o->x34) {
-            x = radA(o->x34);
+        if (x < o->unk_30[1]) {
+            x = radA(o->unk_30[1]);
             o->angle = o->angle + x * (1.5259022e-05f * (f32)(u32)Rand_Next());
         }
     } else {
@@ -280,9 +279,9 @@ s32 Fx_SpawnParticle(
     }
     if (o->local) {
         Fx_GetWorldMatrix(o, &m2F0);
-        sceVu0CopyVector(&o->x100, &m2F0.m[3]);
+        sceVu0CopyVector(&o->unk_100, &m2F0.m[3]);
     } else {
-        sceVu0CopyVector(&o->x100, o);
+        sceVu0CopyVector(&o->unk_100, o);
     }
     if (a->type == 2) {
         ret = (s32)Mdl_CreateInstance(
@@ -296,13 +295,13 @@ s32 Fx_SpawnParticle(
             e->x18 = 0;
             e->x14 = 0;
             e->x10 = 0;
-            e->x20 = o->x70;
-            e->x22 = o->x74;
-            e->x24 = o->x78;
-            e->x28 = o->x40;
-            e->x29 = o->x44;
-            e->x2A = o->x48;
-            e->x2B = o->x4C * m->header->values[4].v;
+            e->x20 = o->scale.x;
+            e->x22 = o->scale.y;
+            e->x24 = o->scale.z;
+            e->x28 = o->color.x;
+            e->x29 = o->color.y;
+            e->x2A = o->color.z;
+            e->x2B = o->color.w * m->header->values[4].v;
             e->f2C_a = 1;
             e->e0 = 1;
             e->xC = ret;

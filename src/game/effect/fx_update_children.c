@@ -1,7 +1,4 @@
-#include "game/fx.h"
-
-void Fx_EvalTrackB(s8 *, FxEmitter *, f32);
-s32 Fx_SpawnBurst(FxParticle *, s32, FxInstance *, FxEmitter *, FxSample *, FxNode *, s32);
+#include "game/effect.h"
 
 static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emitted) {
     s32 count;

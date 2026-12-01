@@ -15,42 +15,6 @@ typedef struct {
     Rec8 p[8];
 } Q_Sfx_GetState;
 
-typedef struct {
-    u8 pad0[0x10];
-    Vec v;
-    u8 pad20[0x30];
-    f32 x50[3];
-    u8 pad5C[4];
-    f32 x60[3];
-    f32 x6C;
-    u8 pad70[0x40];
-    f32 xB0[3];
-    u8 padBC[4];
-    u8 xC0[0x20];
-    Vec xE0;
-} O_FxProc_RandomSpin;
-
-typedef struct {
-    char pad[0x60];
-    f32 f60;
-    f32 f64;
-    char p68[8];
-    f32 v[4];
-    char p80[0x30];
-    f32 fb0;
-} Obj_FxProc_StopLight;
-
-typedef struct {
-    u8 pad[0x10];
-    f32 pos[3];
-    u8 pad1C[0x14];
-    f32 rot[3];
-    f32 rz;
-    u8 pad40[0x20];
-    f32 range[3];
-    f32 ang;
-} O_FxProc_RandomJitter;
-
 void Attack_TriggerSfxEvent(void *, s32);
 void FxProc_AimAlongGround(FxParticle *);
 void FxProc_AimAtBestTarget(FxParticle *);
@@ -110,19 +74,20 @@ void Sfx_SortByDepth(u16);
 void Sfx_UpdateAll(f32);
 f32 Vec_Distance(void *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void FxProc_AreaDamageWrap(u16 *arg0, f32 arg1);
-void FxProc_FollowEnemy(s8 *a0);
-void FxProc_FollowPlayer(Obj_FxProc_StopLight *o);
-void FxProc_RandomJitter(O_FxProc_RandomJitter *o);
-void FxProc_RandomRingPos(f32 *a0);
-void FxProc_RandomSpin(O_FxProc_RandomSpin *o);
-void FxProc_SnapToGround(f32 *o);
-void FxProc_SplashDamage(s8 *a0);
+void FxProc_AreaDamageWrap(FxParticle *o, f32 dt);
+void FxProc_FollowEnemy(FxParticle *o);
+void FxProc_FollowPlayer(FxParticle *o);
+void FxProc_RandomJitter(FxParticle *o);
+void FxProc_RandomRingPos(FxParticle *o);
+void FxProc_RandomSpin(FxParticle *o);
+void FxProc_SnapToGround(FxParticle *o);
+void FxProc_SplashDamage(FxParticle *o);
 s32 FxTable_CallB(u16 i, s32 v);
 s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in);
 void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f);
 u32 Fx_HashKey(u32 hash, u8 *block_in, s32 tail_in);
-s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6);
+s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxSample *sample,
+        FxNode *h, s32 node);
 s32 Fx_SpawnParticle(
         s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt);

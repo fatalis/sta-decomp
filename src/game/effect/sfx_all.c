@@ -77,7 +77,6 @@ typedef struct Node_Sfx_SpawnFromStam {
 
 typedef ResNode Node_Sfx_LoadStam;
 
-extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern BF D_00222A50[];
 extern FxInstance sfx_system_bss_003407E0[];
@@ -368,7 +367,7 @@ void Sfx_CullFinished(void) {
         idx = h[i];
         while (idx != 0xFFFF) {
             next = sfx_system_sbss_00201FD4[idx].next;
-            if (((FxParticle *)sfx_system_sbss_00201FC0)[idx].active) {
+            if (sfx_system_sbss_00201FC0[idx].active) {
                 *(M3_Sfx_CullFinished *)((s32)&sfx_all_sbss_00201FD0[idx] +
                                          sfx_all_sbss_00201F2C * 0x30) =
                         *(M3_Sfx_CullFinished *)((s32)&sfx_all_sbss_00201FD0[idx] +
