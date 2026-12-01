@@ -85,18 +85,16 @@ void Mtx_ToQuat(f32 *out, f32 (*a)[4]) {
     sceVu0CopyVector(out, q);
 }
 
-/* Warning: Gap in callee-saved word stack region.
- * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x34], gap at: 0x8. */
-void Quat_FromAxisAngle(void *arg0, void *arg1, f32 fparg0) {
-    f32 temp_f0;
-    f32 temp_f20;
+void Quat_FromAxisAngle(Vec *q, Vec *axis, f32 angle) {
+    f32 s;
+    f32 half;
 
-    temp_f20 = 0.5f * fparg0;
-    temp_f0 = sinf(temp_f20);
-    M2C_FIELD(arg0, f32 *, 0) = (f32)(M2C_FIELD(arg1, f32 *, 0) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 4) = (f32)(M2C_FIELD(arg1, f32 *, 4) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 0xC) = cosf(temp_f20);
+    half = 0.5f * angle;
+    s = sinf(half);
+    q->x = axis->x * s;
+    q->y = axis->y * s;
+    q->z = axis->z * s;
+    q->w = cosf(half);
 }
 
 void Quat_ToMatrixB(f32 *m, Vec *q) {

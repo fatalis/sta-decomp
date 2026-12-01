@@ -232,7 +232,7 @@ typedef struct {
 
 /* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and
  * their colours. Each frame carries a copy (the area's, or glow_init_bss_0030D0E0). */
-typedef struct {
+typedef struct MdlLights {
     sceVu0FVECTOR amb; /* 0x00 */
     f32 dir[4][4]; /* 0x10 */
     f32 col[4][4]; /* 0x50 */

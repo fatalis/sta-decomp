@@ -131,7 +131,6 @@ void Enemy_InitBody(Actor *a0);
 void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
-void Mtx_LerpRows(Obj *, Vec *, f32);
 
 /* .bss */
 Actor **enemy_list_bss_004A4570[0xc4];
@@ -621,7 +620,7 @@ void Enemy_Draw(Actor *o) {
         cv.x *= enemy_list_sdata_00201DAC;
         cv.y *= enemy_list_sdata_00201DAC;
         cv.z *= enemy_list_sdata_00201DAC;
-        Mtx_LerpRows((Obj *)&r->lights, &cv, 1.0f);
+        Mtx_LerpRows(&r->lights, &cv, 1.0f);
         enemy_list_sdata_00201DAC -= 0.05f;
         if (enemy_list_sdata_00201DAC < 0.0f) {
             enemy_list_sdata_00201DAC = 1.0f;

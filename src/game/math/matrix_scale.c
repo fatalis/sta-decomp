@@ -1,29 +1,25 @@
 #include "sdk/libvu0.h"
 #include "game/math.h"
+#include "game/mdl.h"
 
-typedef struct {
-    char pad[0x50];
-    f32 v[5][4];
-} Obj;
-
-void Mtx_ScaleRotation(void *arg0, f32 fparg0) {
-    M2C_FIELD(arg0, f32 *, 0x5C) = (f32)(M2C_FIELD(arg0, f32 *, 0x5C) * fparg0);
-    M2C_FIELD(arg0, f32 *, 0x6C) = (f32)(M2C_FIELD(arg0, f32 *, 0x6C) * fparg0);
-    M2C_FIELD(arg0, f32 *, 0x7C) = (f32)(M2C_FIELD(arg0, f32 *, 0x7C) * fparg0);
-    M2C_FIELD(arg0, f32 *, 0x8C) = (f32)(M2C_FIELD(arg0, f32 *, 0x8C) * fparg0);
-    M2C_FIELD(arg0, f32 *, 0x9C) = (f32)(M2C_FIELD(arg0, f32 *, 0x9C) * fparg0);
+void Mtx_ScaleRotation(MdlLights *l, f32 a) {
+    l->col[0][3] = l->col[0][3] * a;
+    l->col[1][3] = l->col[1][3] * a;
+    l->col[2][3] = l->col[2][3] * a;
+    l->col[3][3] = l->col[3][3] * a;
+    l->unk_90[3] = l->unk_90[3] * a;
 }
 
-void Mtx_LerpRows(Obj *o, Vec *b, f32 t) {
+void Mtx_LerpRows(MdlLights *l, Vec *c, f32 t) {
     s32 i;
     f32 w;
 
     for (i = 0; i < 4; i++) {
-        w = o->v[i][3];
-        sceVu0InterVector(o->v[i], b, o->v[i], t);
-        o->v[i][3] = w;
+        w = l->col[i][3];
+        sceVu0InterVector(l->col[i], c, l->col[i], t);
+        l->col[i][3] = w;
     }
-    w = o->v[4][3];
-    sceVu0InterVector(o->v[4], b, o->v[4], t);
-    o->v[4][3] = w;
+    w = l->unk_90[3];
+    sceVu0InterVector(l->unk_90, c, l->unk_90, t);
+    l->unk_90[3] = w;
 }

@@ -4,6 +4,8 @@
 
 #include "common.h"
 
+struct MdlLights;
+
 /* Noise_Eval's parameters. */
 typedef struct {
     u8 idx[4];
@@ -40,7 +42,7 @@ void Mtx_LerpScaled(Vec *, Vec *, Vec *, f32);
 void Noise_Eval(Noise *p, u32 n, f32 *out, f32 x, f32 lo, f32 hi);
 f32 Noise_Fbm(f32, f32, f32, f32);
 void Noise_InitWrap(void);
-void Quat_FromAxisAngle(void *arg0, void *arg1, f32 fparg0);
+void Quat_FromAxisAngle(Vec *q, Vec *axis, f32 angle);
 void Quat_Slerp(Vec *, Vec *, Vec *, f32);
 void Quat_ToMatrix(Mtx *out, Vec *q);
 f32 Vec_YawAngle(Vec *);
@@ -55,7 +57,8 @@ void Mtx_LerpNormalizeB(Mtx *d, Mtx *a, Mtx *b, f32 t);
 void Mtx_LerpScaledB(Vec *out, Vec *a, Vec *b, f32 t);
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z);
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z);
-void Mtx_ScaleRotation(void *arg0, f32 fparg0);
+void Mtx_ScaleRotation(struct MdlLights *l, f32 a);
+void Mtx_LerpRows(struct MdlLights *l, Vec *c, f32 t);
 void Quat_ToMatrixB(f32 *m, Vec *q);
 f32 Vec2_Angle(f32 *a, f32 *b);
 f32 Vec_DistSqXZ(Vec *a, Vec *b);
