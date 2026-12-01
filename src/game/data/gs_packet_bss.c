@@ -6,13 +6,13 @@
    hud_warning, lightning, mdl_clip_frustum, model_layer, player, screen_fx,
    sound_emitter, text_0016C350.s */
 
-u8 gGameMainBss_002F1940[0x10];
-Mtx gGameMainBss_002F1900;
-Mtx gGameMainBss_002F18C0;
-Mtx gGameMainBss_002F1880;
-Mtx gGameMainBss_002F1840;
-Mtx gGameMainBss_002F1800;
-Mtx gGameMainBss_002F17C0;
-Mtx gGameMainBss_002F1780;
-Mtx gGameMainBss_002F1740;
-Mtx gGameMainBss_002F1700;
+u8 game_main_bss_002F1940[0x10];
+Mtx game_main_bss_002F1900;
+Mtx game_main_bss_002F18C0;
+Mtx game_main_bss_002F1880;
+Mtx game_main_bss_002F1840;
+Mtx game_main_bss_002F1800;
+Mtx game_main_bss_002F17C0;
+Mtx game_main_bss_002F1780;
+Mtx game_main_bss_002F1740;
+Mtx game_main_bss_002F1700;

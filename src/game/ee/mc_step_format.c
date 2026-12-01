@@ -3,9 +3,9 @@
 typedef struct { char pad[0x80]; s32 a; s32 b; s32 state; s32 step; char p90[8]; s32 err; s32 retry; } S;
 s32 sceMcFormat(s32, s32);
 
-s32 Mc_StepFormat_4_001D6428(void)
+s32 Mc_StepFormat(void)
 {
-    S *p = &gMcState_004B63B8;
+    S *p = &mc_state_004B63B8;
     s32 a = p->a;
     s32 b = p->b;
     s32 res;

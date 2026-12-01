@@ -1,7 +1,7 @@
 #include "game/math.h"
 #include "sdk/math.h"
 
-M2 *Mtx2_Rotate_1_00182860(M2 *o, f32 x)
+M2 *Mtx2_Rotate(M2 *o, f32 x)
 {
     M2 t;
     f32 s = sinf(x);
@@ -14,7 +14,7 @@ M2 *Mtx2_Rotate_1_00182860(M2 *o, f32 x)
     return o;
 }
 
-M2 *Mtx2_Mul_1_001828F0(M2 *o, M2 *a, M2 *b)
+M2 *Mtx2_Mul(M2 *o, M2 *a, M2 *b)
 {
     M2 t;
     t.a[0] = a->a[0] * b->a[0] + a->a[1] * b->a[2];

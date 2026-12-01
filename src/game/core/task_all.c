@@ -1,23 +1,23 @@
 #include "game/data.h"
 #include "game/core.h"
 
-extern Qword gTaskAllData_001F2010;
+extern Qword task_all_data_001F2010;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 char D_002F0F60[0x1c0];
 
-void Task_InitAll_1_0014DB60(void)
+void Task_InitAll(void)
 {
-    Qword q = gTaskAllData_001F2010;
+    Qword q = task_all_data_001F2010;
     s32 i;
     for (i = 7; i >= 0; i--)
-        gTaskRunBss_002F0F40[i] = 0;
-    gTaskRunSbss_00201F20 = 0;
-    Task_SetCallback_1_001E0560(gTaskRunBss_002F0F40, 0);
-    Task_Start_1_001E0590(D_002F0F60, 0x38, 8, &q);
+        task_run_bss_002F0F40[i] = 0;
+    task_run_sbss_00201F20 = 0;
+    Task_SetCallback(task_run_bss_002F0F40, 0);
+    Task_Start(D_002F0F60, 0x38, 8, &q);
 }
 
-s32 Res_Free_0_0014DC10(void);
-s32 Res_Open_0_0014DC70(void);
+s32 Res_Free(void);
+s32 Res_Open(void);
 
 /* .data */
-Qword gTaskAllData_001F2010 = { .w = { (u32)Res_Open_0_0014DC70, (u32)Res_Read_1_0014DC50, (u32)Res_Free_0_0014DC10, (u32)Res_ReleaseHandle_0_0014DC00 } };
+Qword task_all_data_001F2010 = { .w = { (u32)Res_Open, (u32)Res_Read, (u32)Res_Free, (u32)Res_ReleaseHandle } };

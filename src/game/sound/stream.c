@@ -1,53 +1,53 @@
 #include "game/sound.h"
 #include "sdk/string.h"
-extern u16 gStreamSbss_0020230C;
+extern u16 stream_sbss_0020230C;
 
-s32 Strm_DrvGetStatus_1_001D8C50(void) {
-    SndDrv_Call_2_001D85D0(5, 1, 0x03030000);
+s32 Strm_DrvGetStatus(void) {
+    SndDrv_Call(5, 1, 0x03030000);
 }
 
-void Strm_DrvSetParamA_0_001D8C60(s32 arg0) {
-    SndDrv_Call1_1_001D84F0(5, 1, 0x03040000, arg0);
+void Strm_DrvSetParamA(s32 arg0) {
+    SndDrv_Call1(5, 1, 0x03040000, arg0);
 }
 
-void Strm_DrvStop_0_001D8C80(s32 arg0) {
-    SndDrv_Call1_1_001D84F0(5, 1, 0x03070000, arg0);
+void Strm_DrvStop(s32 arg0) {
+    SndDrv_Call1(5, 1, 0x03070000, arg0);
 }
 
-void Strm_DrvSetVolume_1_001D8CA0(s32 a, u16 b, u16 c)
+void Strm_DrvSetVolume(s32 a, u16 b, u16 c)
 {
-    SndDrv_CallArgs_2_001D8680(5, 1, 0x3090000, a, b, c);
+    SndDrv_CallArgs(5, 1, 0x3090000, a, b, c);
 }
 
 
-s32 Strm_DrvSetMode_1_001D8CC0(s32 d, s32 e) {
-    SndDrv_CallArgs_2_001D8680(5, 1, 0x3060000, d, e);
+s32 Strm_DrvSetMode(s32 d, s32 e) {
+    SndDrv_CallArgs(5, 1, 0x3060000, d, e);
 }
 
 
-s32 Strm_DrvOpen_0_001D8CE0(s32 x, s32 y, s32 z)
+s32 Strm_DrvOpen(s32 x, s32 y, s32 z)
 {
-    return SndDrv_CallArgs_2_001D8680(5, 1, 0x3020000, x, y, z) != 0;
+    return SndDrv_CallArgs(5, 1, 0x3020000, x, y, z) != 0;
 }
 
-s32 Strm_DrvOpenFile_1_001D8D20(s32 a0, void * s, s32 a2) {
+s32 Strm_DrvOpenFile(s32 a0, void * s, s32 a2) {
     s32 n = strlen(s);
-    if (!SndDrv_CallArgs_2_001D8680(5, 1, 0x3010000, a0, a2)) {
-        SndDrv_CallArgs_2_001D8680(5, 1, 0x3040000, a0);
+    if (!SndDrv_CallArgs(5, 1, 0x3010000, a0, a2)) {
+        SndDrv_CallArgs(5, 1, 0x3040000, a0);
         return 0;
     }
-    if (!SndDrv_CallWithData_1_001D8350(5, 1, n + 1, 0, a0 | 0x30C0000, s)) {
-        SndDrv_Call1_1_001D84F0(5, 1, 0x3040000, a0);
+    if (!SndDrv_CallWithData(5, 1, n + 1, 0, a0 | 0x30C0000, s)) {
+        SndDrv_Call1(5, 1, 0x3040000, a0);
         return 0;
     }
     return 1;
 }
 
 
-void Strm_DrvClose_1_001D8DF0(void) {
-    if (gStreamSbss_0020230C != 0) {
-        SndDrv_Call_2_001D85D0(5, 1, 0x40000);
-        gStreamSbss_0020230C = 0;
+void Strm_DrvClose(void) {
+    if (stream_sbss_0020230C != 0) {
+        SndDrv_Call(5, 1, 0x40000);
+        stream_sbss_0020230C = 0;
     }
 }
 
@@ -57,10 +57,10 @@ void Strm_DrvClose_1_001D8DF0(void) {
 
 
 
-void Strm_DrvInit_0_001D8E30(void)
+void Strm_DrvInit(void)
 {
-    if (gStreamSbss_0020230C != 1) {
-        SndDrv_Call_2_001D85D0(5, 1, 0x30000);
-        gStreamSbss_0020230C = 1;
+    if (stream_sbss_0020230C != 1) {
+        SndDrv_Call(5, 1, 0x30000);
+        stream_sbss_0020230C = 1;
     }
 }

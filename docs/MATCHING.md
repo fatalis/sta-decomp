@@ -35,9 +35,9 @@ Function names point at examples in `src/`.
 - Bitfield value of an assignment is reused: `o->f88 = o->b1 = 0;` gives the dsll/dsrl extract + unsigned->float conversion of the stored byte.
 - Order of pointer computations from the same base (t, e, s) decides temp registers; try permuting statement order before locals.
 - Re-using an existing local (e.g. `b = idx;` then `b & 0xFFFF`) can shift register allocation in the right direction (permuter-found).
-- Unrolled loops that come out in reverse index order: index with `[7 - i]` in an ascending for-loop (Status_DrawStats_0_0019E090).
-- A condition var read into a local BEFORE an earlier struct copy (`on = p->x8; t = D; if (on)`) gets the load hoisted into the copy sequence (OptionProc_DrawKeyAssign_1_001907D0).
-- Accessing a global array directly by index (`D[idx] = i + 1`) instead of through a `u16 *cur = &D[idx]` pointer changed which temps got a2/a3 (Light_Add_0_0015B980).
+- Unrolled loops that come out in reverse index order: index with `[7 - i]` in an ascending for-loop (Status_DrawStats).
+- A condition var read into a local BEFORE an earlier struct copy (`on = p->x8; t = D; if (on)`) gets the load hoisted into the copy sequence (OptionProc_DrawKeyAssign).
+- Accessing a global array directly by index (`D[idx] = i + 1`) instead of through a `u16 *cur = &D[idx]` pointer changed which temps got a2/a3 (Light_Add).
 - `0 > x` gives `slt at,x,zero`; `x < 0` gives bltz and `x <= -1` gives `slti at,x,0`.
 - Float add operand order ignores source order; put the product in a temp first (`t = a*b; r = t + c;`) to get `add.s d,t,c`.
 - A 4-byte colour copied with lwc1/swc1 needs a 4-aligned type: `union { u32 w; struct { u8 r,g,b,a; } c; }` (a plain u8 struct copies bytewise and shifts register allocation).
@@ -49,7 +49,7 @@ Function names point at examples in `src/`.
 - `x > 0xFF` (not `>= 0x100`) gives slti $at+bnez for early-return range checks; `*++s` keeps separate addiu+lhu 0 instead of folded offsets.
 - Constants with bit31 set built as `ori; dsll 16; ori` (zero-extended) mean the parameter is 64-bit (u64/s64), not u32.
 - Each loop with its own s-reg assignment wants its own counter/pointer variables (declared in the order of the regs, highest first); reusing one set across loops shares regs.
-- Shared-struct globals: splat names each field address (gOptionBss_004A1058...), but one struct extern at the base matches too; table accesses folded as `lbu 0x18(base+idx*4)` reveal the base.
+- Shared-struct globals: splat names each field address (option_bss_004A1058...), but one struct extern at the base matches too; table accesses folded as `lbu 0x18(base+idx*4)` reveal the base.
 - A bitfield's assigned value is reused without reloading when written as an expression: `o->x = (f32)(u32)(o->b1 = 0);` (separate statements reload the byte).
 - When all s-regs are used, params spill to the stack at entry: a u8 param spills with sb, an int with sw; the callee's prototype param types (u8) decide lbu reloads at the call instead of hoisted andi.
 - if/else assigning two constants to a local union becomes movz (select); storing via `*(u32 *)&col = K;` in each branch keeps the branches and separate sw.
@@ -72,9 +72,9 @@ Function names point at examples in `src/`.
 - Values passed to u8/u16 params from int locals get andi masks; load them into s32 locals (not u8) to reproduce `lbu` + `andi 0xFF`.
 - A for-loop walking `(&a0->arr)[i]` from the object base becomes an IV on a0 itself: write `((T **)a0)[i + OFF/4]` to get `lw X, OFF(s1)` with s1 = a0 + 4i.
 - `if (a0 != 0 && ...) { body }` (single return path) avoids the bnez/b early-exit shape that `if (...) return;` gives.
-- Unrolled xyz stores: `for (k = 0; k < 3; k++) { pos[k] = (&e->x)[k]; ... }` unrolls with direct sp offsets; written out by hand, MWCC routes non-zero stack offsets through an address register (Map_SpawnSfx_0_001B5CA0).
+- Unrolled xyz stores: `for (k = 0; k < 3; k++) { pos[k] = (&e->x)[k]; ... }` unrolls with direct sp offsets; written out by hand, MWCC routes non-zero stack offsets through an address register (Map_SpawnSfx).
 - Shared angle-wrap `(ang + π)`: repeat the expression inline (macro-style) instead of a temp; the temp flips `add.s` operand order. Likewise `u = 200.0f; lo = p - u; hi = p + u;` fixes operand order.
-- Float-arg prototype position also moves float-constant `lui` loads: if a `lui` (e.g. 1.0f) lands before/after the wrong instruction, try the f32 param first, middle, or last (MenuProc_Set_1_0018B150 takes it last).
+- Float-arg prototype position also moves float-constant `lui` loads: if a `lui` (e.g. 1.0f) lands before/after the wrong instruction, try the f32 param first, middle, or last (MenuProc_Set takes it last).
 - `if ((u8)(x == 0))` gives the `xor`/`sltiu` + `beqz` shape.
 - A second `= {0}` clear in its own nested block (`{ Vec E = {0}; ... }`) gets its own stack slot; an unexplained stack gap often means an array local (`Vec C[2]`).
 - `*(s32 *)w = 0; *w = 0.0f;` lets MWCC drop a store; assign `0.0f` twice to keep both.
@@ -128,58 +128,58 @@ check on every game unit; `wip/` files are not checked.
 
 ## Floats, sqrt, switches, inline asm
 
-- `c1 0x...4` / `c1 0x...84` in the disassembly is a misdecoded `sqrt.s`. Declare `f32 sqrtf(f32);` (no math.h) and call it: it inlines to `sqrt.s` (with `mula.s/madd.s` when fed `x*x + z*z`). The result is dropped if unused, but a call feeding it stays (dot-product calls with no visible use, Combat_CalcHitAngle_0_00133D00). Fx_RandomInSphere_0_00163A10 matches when `sqrtf` takes the squared length saved by the rejection-sampling loop.
+- `c1 0x...4` / `c1 0x...84` in the disassembly is a misdecoded `sqrt.s`. Declare `f32 sqrtf(f32);` (no math.h) and call it: it inlines to `sqrt.s` (with `mula.s/madd.s` when fed `x*x + z*z`). The result is dropped if unused, but a call feeding it stays (dot-product calls with no visible use, Combat_CalcHitAngle). Fx_RandomInSphere matches when `sqrtf` takes the squared length saved by the rejection-sampling loop.
 - Double math goes through the game's own helpers; plain `double` makes MWCC call `fptodp`/`dpadd`, which don't exist. Call `func_0011F8C0` (f32->double), `func_0011DB78` (pow), `func_0011FCF8` (add), `func_00120478` (double->f32) explicitly. Nested helper calls in one expression are evaluated left to right; use a temp to force the order.
-- Float temp/constant order: pre-subtract into locals (`ox = fx - 735.0f; oz = fz - 129.0f; d = sqrtf(ox*ox + oz*oz);`) after loading fields into locals; or move the math into an inline helper with its own locals (Menu_DrawRingA_0_00184040, Menu_DrawRingD_0_00185510). `aa = a*a; ... while (d > aa + 0.01f)` beat ~90 permutations (ScreenFx_DrawDistort_0_00156CE0).
-- `d = call(); d += k; if (d < 0.0f) return 0.0f;` keeps the operand order and returns the zero reg; folded `d = call() + k` flips both (Light_CalcIntensity_0_0015B720). `r = s / sqrtf(...)` (own local) puts `div.s` in a fresh reg.
+- Float temp/constant order: pre-subtract into locals (`ox = fx - 735.0f; oz = fz - 129.0f; d = sqrtf(ox*ox + oz*oz);`) after loading fields into locals; or move the math into an inline helper with its own locals (Menu_DrawRingA, Menu_DrawRingD). `aa = a*a; ... while (d > aa + 0.01f)` beat ~90 permutations (ScreenFx_DrawDistort).
+- `d = call(); d += k; if (d < 0.0f) return 0.0f;` keeps the operand order and returns the zero reg; folded `d = call() + k` flips both (Light_CalcIntensity). `r = s / sqrtf(...)` (own local) puts `div.s` in a fresh reg.
 - Float abs/clamp with no pad nop: ternary (`y = y < 0.0f ? -y : y;`); an `if` adds the pad. float->u16 with `andi 0xFFFF`: `q = (z < 30000.0f) ? (u16)(u32)z : 30000;`.
-- Constants a target keeps in registers after storing them to a local struct: use the literal again in later math instead of reading the struct back (DbChar_DrawRing_0_00196070). `3.141592f` = 0x40490FD8, `3.1415925f` = 0x40490FDA.
+- Constants a target keeps in registers after storing them to a local struct: use the literal again in later math instead of reading the struct back (DbChar_DrawRing). `3.141592f` = 0x40490FD8, `3.1415925f` = 0x40490FDA.
 - Two float variables sharing one register in the target: reuse one variable (`dy = ang + f;`).
-- Switch jump tables (`jtbl_` in the asm): `batch.py` links the table and compares it. A table spanning 0..N-1 needs every missing case written as an empty `case X: break;`, or MWCC emits a compare chain (Player_SpawnStepSfx_0_001BE510). Fallthrough state machines need an explicit `case N:` label for every state (SndBank_LoadStep_1_0012ED60).
-- Inline asm works (game code: only under the policy above): GCC-style `asm("..." : outs : ins)` and MW-style `asm { sync; L: nop; bc0f L; nop }` (labels are function-scoped, unique per site). VU0 `lqc2/vmul/sqc2` in a `static inline` must be non-volatile with no `"memory"` clobber, or scheduling and saved regs change (Map_RaycastSegment_0_00145A80).
-- Fields loaded in strict source order against normal scheduling = a `volatile` struct pointer parameter (MapCmd_FadeLight_0_0017C6F0). u8 params reloaded from their home slot (`lbu` from sp): `*(volatile u8 *)&param`.
-- Linear search with lazily reloaded key and a `bne` + `b found` shape = `static inline` helper taking `(s32 *it, K *k)`; declare the iterator in the caller (MapCmd_FadeLight_0_0017C6F0).
-- 4-byte stack struct copied with `lw/sw`: copy the union's `u32` member; whole-union copy gives `lwc1/swc1`. 12-byte `ld`+`lwc1` copy: 8-aligned struct, whole-struct assignment (Game_InitSaveIcon_1_00128D10). Whole-struct copy from a global materializes both addresses (`lq 0(a1)/sq 0(a0)`); member copy folds the address.
+- Switch jump tables (`jtbl_` in the asm): `batch.py` links the table and compares it. A table spanning 0..N-1 needs every missing case written as an empty `case X: break;`, or MWCC emits a compare chain (Player_SpawnStepSfx). Fallthrough state machines need an explicit `case N:` label for every state (SndBank_LoadStep).
+- Inline asm works (game code: only under the policy above): GCC-style `asm("..." : outs : ins)` and MW-style `asm { sync; L: nop; bc0f L; nop }` (labels are function-scoped, unique per site). VU0 `lqc2/vmul/sqc2` in a `static inline` must be non-volatile with no `"memory"` clobber, or scheduling and saved regs change (Map_RaycastSegment).
+- Fields loaded in strict source order against normal scheduling = a `volatile` struct pointer parameter (MapCmd_FadeLight). u8 params reloaded from their home slot (`lbu` from sp): `*(volatile u8 *)&param`.
+- Linear search with lazily reloaded key and a `bne` + `b found` shape = `static inline` helper taking `(s32 *it, K *k)`; declare the iterator in the caller (MapCmd_FadeLight).
+- 4-byte stack struct copied with `lw/sw`: copy the union's `u32` member; whole-union copy gives `lwc1/swc1`. 12-byte `ld`+`lwc1` copy: 8-aligned struct, whole-struct assignment (Game_InitSaveIcon). Whole-struct copy from a global materializes both addresses (`lq 0(a1)/sq 0(a0)`); member copy folds the address.
 - Float globals that overflow small data at link ("small-data section too large"): `extern f32 D_X[];` and use `D_X[0]`.
 - Callee-saved reg used where a temp is expected: the value may be a compiler temp from right-to-left evaluation of one big expression; writing it with an explicit local gives a t-reg instead.
 - A callee whose `a3` is never set before the call has a 3-arg prototype; a 4th param makes MWCC hoist a bogus `move a3`.
 - `goto cond; body: ...; cond: if (x > K) goto body;` gives the `b cond` loop entry with constants hoisted ahead; `do { f(o); j++; } while (j < (o = **q)->n);` reuses the loop-bottom load as the next call arg.
 - `return a || b;` with `a` read into a local earlier gives `sltu/bnez/sltu` without padding; pointer select without padding: `p = &h[0]; if (c) p = &h[1];`.
-- Long runs of independent bitfield writes: random-search the statement order (keep each byte's writes in sequence), then local swaps from the best; 1500 orders took ~2 min (Game_Boot_2_0012BC80).
+- Long runs of independent bitfield writes: random-search the statement order (keep each byte's writes in sequence), then local swaps from the best; 1500 orders took ~2 min (Game_Boot).
 - Checker gotcha: the function name is taken from the first `func_X(` line without `;`, so a `#define` calling `func_X()` confuses it; write `(func_X)()`.
 
-- Unrolled `mula.s/madd.s` runs at constant offsets: write each statement out (`d[i] = p[i]*u + q[i]*t`); a for-loop isn't unrolled (MapCmd_SpawnSfxOnObject_0_0017BD70). `neg.s`+`add.s` = literal `(-j + k)`; `k - j` gives `sub.s` (Mtx_BuildProjection_2_001294A0).
-- Float products: name each product temp (`xy = x*y`) and write `t * xy` inline; temps already containing `t` don't match. Declare the product temps before x/y/z (Mtx_AxisAngle_2_0015EBB0).
-- gp-relative globals: declare with a size (`extern u8 D_X[4];`) or as a scalar indexed via `((T *)&D_X)[i]`; `extern T D_X[];` gives lui/absolute addressing. Many globals near one base that overflow small data: one big struct extern (ScreenFx_Init_1_00159A60).
-- `andi rN,zero,1` + shifted copies for several bitfield stores = separate `bf = 0;` statements (or one `z = 0` local), not a chained assignment (ItemObj_SpawnThrown_0_001AEC00, Frame_RenderLoading_0_0012B600).
-- `daddiu v0,zero,K` returns without a u8 variable: body in `static inline u8 inner()`, real function `return inner(...);` (Enemy_FindWaypointDir_0_001432F0).
-- Stack-struct stores scheduled around float math: interleave the constant stores between the float->int stores in source (Frame_RenderLoading_0_0012B600). Bitfield runs that need a saved reg: try natural per-element order before random search (ScreenFx_Init_1_00159A60).
-- `dsll` for a shift feeding an s64 param needs `(u64)` on the operand; `(a.b5 ? 2 : 0) | (a.b6 ? 1 : 0)` gives sltu+or (Mdl_SetBlendMode_1_0016F280).
+- Unrolled `mula.s/madd.s` runs at constant offsets: write each statement out (`d[i] = p[i]*u + q[i]*t`); a for-loop isn't unrolled (MapCmd_SpawnSfxOnObject). `neg.s`+`add.s` = literal `(-j + k)`; `k - j` gives `sub.s` (Mtx_BuildProjection).
+- Float products: name each product temp (`xy = x*y`) and write `t * xy` inline; temps already containing `t` don't match. Declare the product temps before x/y/z (Mtx_AxisAngle).
+- gp-relative globals: declare with a size (`extern u8 D_X[4];`) or as a scalar indexed via `((T *)&D_X)[i]`; `extern T D_X[];` gives lui/absolute addressing. Many globals near one base that overflow small data: one big struct extern (ScreenFx_Init).
+- `andi rN,zero,1` + shifted copies for several bitfield stores = separate `bf = 0;` statements (or one `z = 0` local), not a chained assignment (ItemObj_SpawnThrown, Frame_RenderLoading).
+- `daddiu v0,zero,K` returns without a u8 variable: body in `static inline u8 inner()`, real function `return inner(...);` (Enemy_FindWaypointDir).
+- Stack-struct stores scheduled around float math: interleave the constant stores between the float->int stores in source (Frame_RenderLoading). Bitfield runs that need a saved reg: try natural per-element order before random search (ScreenFx_Init).
+- `dsll` for a shift feeding an s64 param needs `(u64)` on the operand; `(a.b5 ? 2 : 0) | (a.b6 ? 1 : 0)` gives sltu+or (Mdl_SetBlendMode).
 
-- `addi` (not `addiu`) marked "handwritten instruction" at a switch range check: `static inline s32 cls(s32 x) { s32 t; asm("addi %0, %1, -7" : "=r"(t) : "r"(x)); switch ((u32)t) {...} }` (Player_UpdateEquipModel_0_001CE7D0; same `addi` in Inventory_HasItem_0_001CBC20, Player_ApplyEquipVisualB_0_001CE4B0, ItemType_IsWeapon_0_001D1D50).
-- Compare result kept in v0 (`slti v0` + `bnez v0`): `if (!(x < K)) return NULL;` instead of `x > K-1` (ItemObj_SpawnFromMap_0_001AEE80). Branch with the failure store in the delay slot: write the failure case first, `if (x <= 0) { fail } else { ok }` (MapCmd_WaitEvent_0_0017C2A0).
-- Early null-check returns followed by an `andi 0xFF` later = an `s32` param copied into a `u8` local after the checks (MapColl_RayVsObjects_0_001B2180). u8 param masked again at each use: plain param in the first use, `(u8)p` cast in later ones (Combat_UpdateAttack_0_00139330).
-- `sd` of -1 built with `pcpyld` = `u64` field. Pointer sum stuck on `addu` order: integer sum with `* 16` instead of `<< 4` (MapColl_RayCastAll_0_001B2F30). Byte pair to u16: inline `u16 mk(u16 lo, u16 hi) { return (u8)lo | ((u8)hi << 8); }` (EnemyScr_Event2024GetMove_1_001409A0).
-- Float accumulator that should end in f0: `sum *= g; return sum;`, not `return sum * g;` (Noise_Fbm_1_0015F040). u16 arg `base + expr` in the wrong temp: `base += expr; f(base);` (Player_StartSwitchMotion_1_001C6D40).
-- Saved regs can follow statement order rather than declaration order: move the statement that first computes the value (Combat_UpdateAttack_0_00139330).
+- `addi` (not `addiu`) marked "handwritten instruction" at a switch range check: `static inline s32 cls(s32 x) { s32 t; asm("addi %0, %1, -7" : "=r"(t) : "r"(x)); switch ((u32)t) {...} }` (Player_UpdateEquipModel; same `addi` in Inventory_HasItem, Player_ApplyEquipVisualB, ItemType_GetRangedKind).
+- Compare result kept in v0 (`slti v0` + `bnez v0`): `if (!(x < K)) return NULL;` instead of `x > K-1` (ItemObj_SpawnFromMap). Branch with the failure store in the delay slot: write the failure case first, `if (x <= 0) { fail } else { ok }` (MapCmd_WaitEvent).
+- Early null-check returns followed by an `andi 0xFF` later = an `s32` param copied into a `u8` local after the checks (MapColl_RayVsObjects). u8 param masked again at each use: plain param in the first use, `(u8)p` cast in later ones (Combat_UpdateAttack).
+- `sd` of -1 built with `pcpyld` = `u64` field. Pointer sum stuck on `addu` order: integer sum with `* 16` instead of `<< 4` (MapColl_RayCastAll). Byte pair to u16: inline `u16 mk(u16 lo, u16 hi) { return (u8)lo | ((u8)hi << 8); }` (EnemyScr_Event2024GetMove).
+- Float accumulator that should end in f0: `sum *= g; return sum;`, not `return sum * g;` (Noise_Fbm). u16 arg `base + expr` in the wrong temp: `base += expr; f(base);` (Player_StartSwitchMotion).
+- Saved regs can follow statement order rather than declaration order: move the statement that first computes the value (Combat_UpdateAttack).
 
 - Jump table contents (cases that share code): read the table from the exe, file offset = vaddr - 0xFFF80 (`xxd -s $((0x1FDB60-0xFFF80)) -l 32 -e SLPS_252.17`).
-- Static inlines nest only one level; an inline called from an inline is emitted out of line (FxProc_PullTowardEnemy_0_0014BA10).
-- Stack layout: aggregates of <= 8 bytes and scalars always go at the top of the frame; an aggregate at the bottom is > 8 bytes (Coll_SweepSegmentsInit_1_00151E50).
+- Static inlines nest only one level; an inline called from an inline is emitted out of line (FxProc_PullTowardEnemy).
+- Stack layout: aggregates of <= 8 bytes and scalars always go at the top of the frame; an aggregate at the bottom is > 8 bytes (Coll_SweepSegmentsInit).
 - `c ? 1 : 0` always becomes sltu; `li 1; movz` only appears for other constants. `daddiu r,zero,K` for a constant = assignment to a `u16` variable; s32/u32 give `li`.
-- Call result in a u8 compare without an `andi` after the jal: s32 callee/inline, cast at the compare `(u8)f() != 3` (Map_StreamStart_0_001B0450).
+- Call result in a u8 compare without an `andi` after the jal: s32 callee/inline, cast at the compare `(u8)f() != 3` (Map_StreamStart).
 - A param store before a `= {0}` clear: thin wrapper doing the store, then a `static inline` holding the body (C89 has no mixed declarations).
-- `0 < x` gives `slt at,zero,x` + `beqz`; `x > 0` gives `blez` (Attack_HandleSfxEvent_1_001D3810). `(base - K)[idx]` instead of `base[idx - K]` fixes addu order (Enemy_AttachEffect_1_0013C0D0).
-- Max of two floats with `bc1t`: `if (!(a <= b)) x = a; else x = b;` (Coll_SweepCapsules_0_00151900). FOURCC from bytes: `D[0] | D[1]<<8 | D[2]<<16 | D[3]<<24` with `extern s8 D[]`.
-- WRAP-style macros repeat their argument: put a call result in a temp first (Hud_AddMarker_0_001BC320).
-- Copy float params into locals declared in the target's register order to fix float regalloc (Proj_FindBestTarget_0_001472A0).
+- `0 < x` gives `slt at,zero,x` + `beqz`; `x > 0` gives `blez` (Attack_HandleSfxEvent). `(base - K)[idx]` instead of `base[idx - K]` fixes addu order (Enemy_AttachEffect).
+- Max of two floats with `bc1t`: `if (!(a <= b)) x = a; else x = b;` (Coll_SweepCapsules). FOURCC from bytes: `D[0] | D[1]<<8 | D[2]<<16 | D[3]<<24` with `extern s8 D[]`.
+- WRAP-style macros repeat their argument: put a call result in a temp first (Hud_AddMarker).
+- Copy float params into locals declared in the target's register order to fix float regalloc (Proj_FindBestTarget).
 
-- Stack slots overlapping a live matrix: the original passed its rows (`(Vec *)m.m[2]`); separate locals never share space (Camera_Update_1_001C8F90). A static inline used twice gets one stack local per copy; pass a caller-declared scratch pointer to share it (Player_CheckLadder_0_001BE050).
+- Stack slots overlapping a live matrix: the original passed its rows (`(Vec *)m.m[2]`); separate locals never share space (Camera_Update). A static inline used twice gets one stack local per copy; pass a caller-declared scratch pointer to share it (Player_CheckLadder).
 - Unexplained 16-byte gap next to a Vec: `Vec c[2]`. Pointer out-params in 16-byte slots: `T *p[4]` (top of frame) or a struct typedef with `aligned(16)` (bottom of frame).
-- Two locals holding copies of one value with swapped saved regs: make one `u32`, the other `s32` (Option_ScreenSetting_1_0018EDA0). When all s-regs are used, declaration order decides which local spills (Script_OpCompare_1_00165DF0).
-- Global reloaded after a store through a pointer: `*(volatile T *)&D_X` at that one use (TitleMenu_Select_1_001A40A0). Element pointer whose fields reload: `volatile B *b` (Sfx_DrawAll_1_00168A40).
-- u32->float of a call result that must come first: wrap call+conversion in a `static inline f32` (a temp gets copy-propagated) (Player_OnHitEnemy_0_001C73C0).
-- `u8 = (s32)(float expr)` gives cvt.w + sb; a plain assignment adds the unsigned 0x4F000000 path (Menu_LerpLayout_0_0018C140).
+- Two locals holding copies of one value with swapped saved regs: make one `u32`, the other `s32` (Option_ScreenSetting). When all s-regs are used, declaration order decides which local spills (Script_OpCompare).
+- Global reloaded after a store through a pointer: `*(volatile T *)&D_X` at that one use (TitleMenu_Select). Element pointer whose fields reload: `volatile B *b` (Sfx_DrawAll).
+- u32->float of a call result that must come first: wrap call+conversion in a `static inline f32` (a temp gets copy-propagated) (Player_OnHitEnemy).
+- `u8 = (s32)(float expr)` gives cvt.w + sb; a plain assignment adds the unsigned 0x4F000000 path (Menu_LerpLayout).
 
 ## Game headers
 
@@ -220,11 +220,11 @@ the allocation or a pointer passed between their users has to say so.
 
 Globals accessed at many offsets across unmatched code, worth a shared header in `include/` (like `actor.h`):
 
-- Done: `gPlayerData_00201DC0` is `PlayerData *` (include/game/save.h); `gMcState_004B63B8` is `McState`, `gGsText_00201E5C` `GsTextState *`, `gGsTextStyle_00201E60` `GsTextStyle *` (include/game/ee.h); `gZeroVec_003139A0` is `Vec`. Units still on their own view: `tools/struct_views.py show GLOBAL`; move them with `tools/struct_views.py migrate GLOBAL TYPE`.
-- Done: `gItemObjectSpawnBss_004AC630`, `gItemObjectBss_004AC970`, `gItemObjectBss_004AE370` (0xD0-byte objects) are `Obj3D` in `include/obj3d.h`. Several matched files still carry local partial copies; migrate them when touched.
-- `gSoundBankLoadBss_0022CBC0`: 63 elements of 0x80 bytes.
-- `gSfxSystemBss_003407E0`: elements of 0xED0 bytes.
-- `gSoundBankLoadBss_0022F080`: struct `{ off, state, n, left, buf }` (SndBank_IopTransferB_0_0012F0F0 near-miss).
+- Done: `player_data_00201DC0` is `PlayerData *` (include/game/save.h); `mc_state_004B63B8` is `McState`, `gs_text_00201E5C` `GsTextState *`, `gs_text_style_00201E60` `GsTextStyle *` (include/game/ee.h); `zero_vec_003139A0` is `Vec`. Units still on their own view: `tools/struct_views.py show GLOBAL`; move them with `tools/struct_views.py migrate GLOBAL TYPE`.
+- Done: `item_object_spawn_bss_004AC630`, `item_object_bss_004AC970`, `item_object_bss_004AE370` (0xD0-byte objects) are `Obj3D` in `include/obj3d.h`. Several matched files still carry local partial copies; migrate them when touched.
+- `sound_bank_load_bss_0022CBC0`: 63 elements of 0x80 bytes.
+- `sfx_system_bss_003407E0`: elements of 0xED0 bytes.
+- `sound_bank_load_bss_0022F080`: struct `{ off, state, n, left, buf }` (SndBank_IopTransferB near-miss).
 - `Actor->unk518`: sub-object; +0x180, +0x190 used.
 
 ## Compiler builds
@@ -251,22 +251,22 @@ matched files, so they are not the game's compiler. Padding differences are fixe
 - **Struct-array indexing stops address-sum CSE** (`m[idx].x130`); `off + m` vs `m + off` does not. `(Mtx *)((s32)na + off + 0x100)` also stops reuse of `na + off`.
 - **Array/global used as `s32` pins its address in an s-reg**; declaring the callee param as a pointer gets `lui/addiu` at each use.
 - **Force a reload without volatile**: read through a pointer local (`s32 *z = &D[k]; (f32)*z` twice). Angle-wrap that reloads x: use a different lvalue (or `*(volatile f32 *)&x`) inside the `< 0` ternary.
-- **`rsqrt.s`**: the CodeWarrior intrinsic `f32 __rsqrt(f32 n, f32 d);` (n / sqrt(d); Mdl_DrawWithOverlay_0_0016C350). 0x3EFAE147 is 0.48999998f (0.7f*0.7f).
+- **`rsqrt.s`**: the CodeWarrior intrinsic `f32 __rsqrt(f32 n, f32 d);` (n / sqrt(d); Mdl_DrawWithOverlay). 0x3EFAE147 is 0.48999998f (0.7f*0.7f).
 - **12/20-byte local initialised from rodata (`ld`/`lq` + `lwc1`)**: struct copy from an extern with `aligned(8/16)` after the typedef name; a literal initializer goes to .data, which batch.py discards.
-- **FOURCC built from `&D[1..3]` in s-regs with `D[0]` via `lui; lb`** means a string literal; batch.py can't link literals (see wip/ItemObj_BindCaps_1_001ADD30.c).
-- **Relocation against a symbol at address 0** not in the ELF: `(u32)(D_4A0 - 0x4A0)` gives the same bytes (Gfx_UploadVu1Program_0_00155460).
+- **FOURCC built from `&D[1..3]` in s-regs with `D[0]` via `lui; lb`** means a string literal; batch.py can't link literals (see wip/ItemObj_BindCaps.c).
+- **Relocation against a symbol at address 0** not in the ELF: `(u32)(D_4A0 - 0x4A0)` gives the same bytes (Gfx_UploadVu1Program).
 - **`if (flag) {...}` whose `beqz` lands on `b end`**: write `if (!flag) return;`.
 - **Brute-force permutations** of declaration lines or statement groups (`perm.py` in the agent kit): 720 variants take ~1-3 minutes and fixed several functions.
 
 ### More tricks (round X, 0x4A0-0x5D0 functions)
 
-- **A call that reuses a0/t0 or other temps across a jal** means the callee is a `static` function defined earlier in the same file (MWCC tracks the registers it preserves). batch.py can't check that layout yet (wip/Enemy_UpdateMotion_1_0013CBC0.c, Lz_DecompressB_1_001797E0.c).
+- **A call that reuses a0/t0 or other temps across a jal** means the callee is a `static` function defined earlier in the same file (MWCC tracks the registers it preserves). batch.py can't check that layout yet (wip/Enemy_UpdateMotion.c, Lz_DecompressB.c).
 - **Non-static functions defined earlier in the same file are auto-inlined at -O4**; code that looks like a known function's body is a static inline copy.
 - **Trailing `move v0,zero` plus v0/v1 swaps mid-function**: the function returns `s32 0`, not void.
 - **Unexplained s-reg swap around `&local.field`**: add an explicit pointer local for it. Gp-relative `&D_X` in an s-reg: `extern T *D_X[2];` and index past the end.
 - **Stuck `addu` operand order on `base + idx*K`**: repeat the expression that computes `base` inside the index expression, or load the table value into an `s32` temp first (`t = D.v[i]; x += t;`).
 - **Switch case blocks follow source case order**; reorder cases to match the target layout. `switch ((s32)u16field)` swaps value/constant registers.
-- **Block layout first**: when diffs start with delay slots/nops, try gotos so an else-path's setup sits after the return (File_Read_2_0015A470).
+- **Block layout first**: when diffs start with delay slots/nops, try gotos so an else-path's setup sits after the return (File_Read).
 - **Shared final `return 0;`** gives `beq ... ret0`; inline `return 0` gives `b end; move v0,zero`.
 - **Self-recursive function with arg setup out of order**: permute where the f32 params sit in its own signature.
 - **`while (!(x <= k))` materialises a bool**; `while (x > k)` gives the clean c.le.s loop. Float loop guard: `if (x < 0) do {...} while (x < 0);`.
@@ -285,8 +285,8 @@ matched files, so they are not the game's compiler. Padding differences are fixe
 - **4-byte union `sw` before a call and `lw` before a later one**: pass it by value in the callee prototype.
 - **`x * 1.0f` / `x - 0.0f` kept in the target**: pass the constant through a local or an inline param; literals get folded.
 - **Two identical calls in if/else get merged**: make one argument opaque (`on - on`).
-- **Multi-table switch functions**: MWCC emits one .rodata per switch in code order; some originals have them reversed (wip/Shop_Update_0_001A1C80.c, code bytes match).
-- **Static callee earlier in the same file** (temps kept live across the jal): see wip/Text_MeasureWidth_2_001889E0.c (pair with Font_FindGlyph_2_00188910); batch.py can't check it yet.
+- **Multi-table switch functions**: MWCC emits one .rodata per switch in code order; some originals have them reversed (wip/Shop_Update.c, code bytes match).
+- **Static callee earlier in the same file** (temps kept live across the jal): see wip/Text_MeasureWidth.c (pair with Font_FindGlyph); batch.py can't check it yet.
 
 ### More tricks (round 2 of the merged repo: 0x100-0x200 functions, 76 of 83 matched)
 
@@ -305,7 +305,7 @@ MWCC:
 - **Float globals**: operate on the global itself (`D -= 8.0f; if (D > 128.0f)`); temps change the code.
 - **A global reloaded after a store**: declare it volatile.
 - **Busy-wait loops**: `while (!f() != 0) {}`. **The gp value stored in a field** (`addiu rX,$gp,0`): `extern s32 _gp; x = &_gp;`.
-- **Variadic functions** (no stdarg header): `__builtin_args_info(2)` is the count of named int-register args (the unfolded `li 3; slti 8`; args 0 and 1 crash the compiler). va_start: `ap = (char *)__builtin_next_arg(last) - ((__builtin_args_info(2) >= 8) ? 0 : (8 - __builtin_args_info(2)) * 8)`; va_arg: `(ap += 8, *(T *)(ap - 8))`. See src/game/SndDrv_CallArgs_2_001D8680.c.
+- **Variadic functions** (no stdarg header): `__builtin_args_info(2)` is the count of named int-register args (the unfolded `li 3; slti 8`; args 0 and 1 crash the compiler). va_start: `ap = (char *)__builtin_next_arg(last) - ((__builtin_args_info(2) >= 8) ? 0 : (8 - __builtin_args_info(2)) * 8)`; va_arg: `(ap += 8, *(T *)(ap - 8))`. See src/game/SndDrv_CallArgs.c.
 - **The last switch case falls into the epilogue without a `b`**: end it with `break`, not `return`.
 
 ee-gcc 2.96:
@@ -345,9 +345,9 @@ MWCC:
 - **Commutative `mul.s` order for u32->float * float**: inline `mu(u32 x, f32 k) { f32 t = x; return t * k; }`.
 - **`%` operands loaded first but stored last**: write the modulo statement first. `D.a = D.a + D.b` loads in source order; `+=` loads the right-hand side first.
 - **Frame layout**: spilled named locals get 4-byte slots in a 16-byte area at the top of the frame with the param homes; copy-propagated and loop-invariant temps get 16-aligned slots below. An unexplained 16-byte slot means the original variable was a temp; making it an inline parameter makes it one.
-- **A switch range check using `addi` (not `addiu`)**: the unit was built with mwccps2 3.0b38. Write a plain `switch (x)` with the real case values and add `src/game/func_X.c -O4,p mwcc=mwcps2-3.0b38-030307` to config/game_cflags.txt (try it with `MWCC=mwcps2-3.0b38-030307 tools/match.py diff ...`). b38 is not the default because it reverses some 4-float struct copies (Combat_CalcDamage_1_00132DB0, MapCmd_TranslateNode_0_0017D810, MapCmd_TranslateNodeRel_0_0017D960).
-- **`sync; nop...; bc0f`**: a labelled asm wait in a `static inline` (game/dma.h), not a block pasted per site; that also fixes the constants and dead updates around it (Dma_SprCopy_1_001789E0).
-- **`sync; ei`**: `ExitHandler()` of `game/interrupt.h` (Movie_DisplayHandler_0_001E8CB0). Inlined VU0 `lqc2/vmula*/sqc2` (Mdl_Animate_2_00171BB0) may use header macros (see the policy above).
+- **A switch range check using `addi` (not `addiu`)**: the unit was built with mwccps2 3.0b38. Write a plain `switch (x)` with the real case values and add `src/game/func_X.c -O4,p mwcc=mwcps2-3.0b38-030307` to config/game_cflags.txt (try it with `MWCC=mwcps2-3.0b38-030307 tools/match.py diff ...`). b38 is not the default because it reverses some 4-float struct copies (Combat_CalcDamage, MapCmd_TranslateNode, MapCmd_TranslateNodeRel).
+- **`sync; nop...; bc0f`**: a labelled asm wait in a `static inline` (game/dma.h), not a block pasted per site; that also fixes the constants and dead updates around it (Dma_SprCopy).
+- **`sync; ei`**: `ExitHandler()` of `game/interrupt.h` (Movie_DisplayHandler). Inlined VU0 `lqc2/vmula*/sqc2` (Mdl_Animate) may use header macros (see the policy above).
 
 ee-gcc 2.96:
 - **Struct address rebuilt in every case** (`%hi` kept in an s-reg, `addiu rX,sHI,%lo` per use): use `D_X.field` or `#define t (&D_X)`; a `T *t = &D_X` local pins the full address.
@@ -360,7 +360,7 @@ ee-gcc 2.96:
 - **Field reloaded where gcc would reuse a load**: read the first use through `*(volatile u64 *)&s->f` and extract with shifts. An unfolded extern array base re-read after a store: `extern volatile s32 D[]`.
 - **Value passed to a short param without extension**: declare the local `s16`.
 - **`andi 0xFF` after a byte store**: read the field again after storing it. Adjacent byte tests `a == 2 && (b & 4)` get merged into one `lw`; nest them for two `lbu`.
-- **Unsolved**: retail switch trees that test ranges with no code behind them (Pad_UpdateAll_3_001D7350); gcc drops empty cases.
+- **Unsolved**: retail switch trees that test ranges with no code behind them (Pad_UpdateAll); gcc drops empty cases.
 
 Tools:
 - When the instruction count differs, align your build against retail with difflib on normalized opcodes; chk's positional word count is useless then.
@@ -370,85 +370,85 @@ Tools:
 
 - **A call that skips an argument reload is a static callee in the same file**
   (MWCC). Merge the callee and its callers into one TU and make the callee
-  `static`. A global definition is not enough (Enemy_StartIdleMotion_1_0013C740, Enemy_UpdateMotion_1_0013CBC0).
+  `static`. A global definition is not enough (Enemy_StartIdleMotion, Enemy_UpdateMotion).
 - **ee-gcc register swaps next to a call**: try the callee's return type.
-  `void` -> `u64` fixed Gs_DrawSpriteDirect_0_001E52D0.
+  `void` -> `u64` fixed Gs_DrawSpriteDirect.
 - **ee-gcc: a `T **p = &G.f` local vs `*(&G.f)`** gives different
-  allocation (Credits_Load_1_001E3B48).
+  allocation (Credits_Load).
 
 ### More tricks (round 5: near-miss pass, 25 of 30 matched)
 
 mwccps2 compiler state (config/game_cflags.txt `prime=`, tools/mwcc_state.py):
-- **mwccps2 leaks state from one source to the next within a compiler run.** It keeps one set of "integer argument registers of a runtime helper call" that only grows: clean -> {a0} -> {a0,a1}. A helper with two integer-register arguments (dpadd, dpdiv, the double compares such as `_dpfgt`, `__muldi3`, `__divdi3`) adds a0 and a1; a one-argument helper (litodp, dptofp, dptoli, ...) adds a0. A later helper that takes a float register (an implicit fptodp for a `%f` argument, `__fixunssfdi`) is generated with the stale set as its arguments: temporaries skip a0/a1 up to the conversion, and a parameter in a0/a1 stays live that long (which can also reorder float loads). Retail compiled glow.c .. item_menu_draw.c (0x15D5A0-0x19D290) in one run, so Quat_Slerp_2_0015DFA0, MenuProc_DrawItemStats_0_00184280, MenuProc_DrawWeight_0_00185D70, DbCharProc_DrawInfo_0_00196330, DbItemProc_DrawInfo_0_001973F0 and ItemMenuProc_DrawInfo_0_0019CEF0 match only in the state the units before them left.
+- **mwccps2 leaks state from one source to the next within a compiler run.** It keeps one set of "integer argument registers of a runtime helper call" that only grows: clean -> {a0} -> {a0,a1}. A helper with two integer-register arguments (dpadd, dpdiv, the double compares such as `_dpfgt`, `__muldi3`, `__divdi3`) adds a0 and a1; a one-argument helper (litodp, dptofp, dptoli, ...) adds a0. A later helper that takes a float register (an implicit fptodp for a `%f` argument, `__fixunssfdi`) is generated with the stale set as its arguments: temporaries skip a0/a1 up to the conversion, and a parameter in a0/a1 stays live that long (which can also reorder float loads). Retail compiled glow.c .. item_menu_draw.c (0x15D5A0-0x19D290) in one run, so Quat_Slerp, MenuProc_DrawItemStats, MenuProc_DrawWeight, DbCharProc_DrawInfo, DbItemProc_DrawInfo and ItemMenuProc_DrawInfo match only in the state the units before them left.
 - **`prime=<unit source>`** on a unit's line in config/game_cflags.txt compiles the unit in one mwccps2 run after that source (and after the source's own primer). Name the nearest real unit before it in link order that leaves the state, as `tools/mwcc_state.py` reports it (glow.c for quat_slerp.c, quat_slerp.c for the menu units); never a synthetic source. The primer has to be C in both builds. `MWCC_PRIME=src/game/<unit>.c tools/match.py diff wip/X.c` tries a wip file in that state.
 - **`tools/mwcc_state.py`** lists the helper calls that can show the state, what the retail code before each one shows, and the unit each inherits it from, and checks the `prime=` lines. `--sweep` compiles every CodeWarrior unit clean, after an {a0} setter and after an {a0,a1} setter and lists the units whose code changes: the five primed units, and shop_menu.c, which builds as clean.
 - **Write conversions implicitly.** An explicit `fptodp()` call (the m2c form) neither leaves nor shows the state. `u16field / 10.0f` already gives the unsigned conversion pattern.
-- **m2c's double helpers** (`fptodp`, `__gtdf2`, `fabs` on a u64): write real `double` C (`fabs()` of the float, compare with a double constant). It also changes the saved-register order (Quat_Slerp_2_0015DFA0). The compare at 0x1001E0 is `_dpfgt`, the name mwccps2 generates.
+- **m2c's double helpers** (`fptodp`, `__gtdf2`, `fabs` on a u64): write real `double` C (`fabs()` of the float, compare with a double constant). It also changes the saved-register order (Quat_Slerp). The compare at 0x1001E0 is `_dpfgt`, the name mwccps2 generates.
 
 MWCC register colouring (inferred; it predicted three functions):
-- **Temporaries are coloured in reverse creation order**, each taking the lowest free of v0, v1, a0-a3, t0-t9. Creation order: (1) user locals in declaration order (the first declared gets the highest register), (2) strength-reduction pointers, (3) CSE temporaries (shared addresses and loads, the int promotion of a u16, `(s32)` of a u32), (4) the second and later live ranges of a reused variable, (5) hoisted loop invariants by first use. So a counter coloured below the row pointers is a reused variable (Se_UpdateStatus_0_001D9FC0), and a "local" coloured below a parameter's masked copy is not a variable at all: write the expression at each use (Script_FindLabel_1_00166970).
+- **Temporaries are coloured in reverse creation order**, each taking the lowest free of v0, v1, a0-a3, t0-t9. Creation order: (1) user locals in declaration order (the first declared gets the highest register), (2) strength-reduction pointers, (3) CSE temporaries (shared addresses and loads, the int promotion of a u16, `(s32)` of a u32), (4) the second and later live ranges of a reused variable, (5) hoisted loop invariants by first use. So a counter coloured below the row pointers is a reused variable (Se_UpdateStatus), and a "local" coloured below a parameter's masked copy is not a variable at all: write the expression at each use (Script_FindLabel).
 - **Saved registers**: params, then locals in declaration order, then CSE temporaries (numbered by their second occurrence), handed out from s0 upward to the most recently created first, so params end highest. Short-lived variables (few interferences) are set aside and get the highest register.
-- **Operands are created right to left**: in `n * 2 + (s32)base` base is created last and gets the lowest register (Glow_Add_0_0015DBF0). Conversions at store statements are created last (f0/f1). A value loaded early but coloured late: write the whole expression as one early statement (`du = tw * (r->x8 - u0) - 0.5f;`, Text_Render_2_00188010).
-- **One live range per local**: a local reused in two disjoint places is a late temporary for its second range and rotates the saved registers; split it (Map_LoadArea_1_001B51F0). `c -= n` splits c into live ranges, the later ones coloured first; a use after the join merges them.
-- **`&local.field` temporaries that need a high s-reg**: an explicit pointer local assigned right before its first use, not at the top (Mdl_EmitStripD_0_0016DC70).
-- **Two reused variables in the wrong order**: route one through an inline helper parameter of the other signedness (`s32 off` parameter, `(u32)off >> 2` inside; Script_FindLabel_1_00166970).
-- **Xor/or result in the wrong operand's register**: update one variable in two statements (`h = rot; h ^= w;`), ideally inside an inline taking `h` by value (Fx_HashKey_1_00164A60).
-- **A skipped register means something is live in it**, even invisibly. In a void function v0 counts as live at the exit, so it is unusable until every path reaches a call (Enemy_UpdateTimers_0_0013D8A0).
-- **Float colouring follows variable structure, not declaration order**: split reused float locals (s/s2, d1/d2 against e1/e2) and use a `Vec` struct local instead of three f32 locals (Mdl_ClipFrustum_0_0016BD00). The float colouring decides the float schedule (anti-dependencies), so fix it first; swapping `mul.s` operands in C changed nothing (Text_Render_2_00188010).
+- **Operands are created right to left**: in `n * 2 + (s32)base` base is created last and gets the lowest register (Glow_Add). Conversions at store statements are created last (f0/f1). A value loaded early but coloured late: write the whole expression as one early statement (`du = tw * (r->x8 - u0) - 0.5f;`, Text_Render).
+- **One live range per local**: a local reused in two disjoint places is a late temporary for its second range and rotates the saved registers; split it (Map_LoadArea). `c -= n` splits c into live ranges, the later ones coloured first; a use after the join merges them.
+- **`&local.field` temporaries that need a high s-reg**: an explicit pointer local assigned right before its first use, not at the top (Mdl_EmitStripD).
+- **Two reused variables in the wrong order**: route one through an inline helper parameter of the other signedness (`s32 off` parameter, `(u32)off >> 2` inside; Script_FindLabel).
+- **Xor/or result in the wrong operand's register**: update one variable in two statements (`h = rot; h ^= w;`), ideally inside an inline taking `h` by value (Fx_HashKey).
+- **A skipped register means something is live in it**, even invisibly. In a void function v0 counts as live at the exit, so it is unusable until every path reaches a call (Enemy_UpdateTimers).
+- **Float colouring follows variable structure, not declaration order**: split reused float locals (s/s2, d1/d2 against e1/e2) and use a `Vec` struct local instead of three f32 locals (Mdl_ClipFrustum). The float colouring decides the float schedule (anti-dependencies), so fix it first; swapping `mul.s` operands in C changed nothing (Text_Render).
 
 MWCC scheduling and statement order:
 - **Independent instructions are ordered by last use**; whether a value stays live (as a call argument, say) can decide the order. Check callee prototypes: extra fake arguments pin registers.
-- **Accumulate in place to keep a statement order**: a multi-assigned variable (`x = a; x <<= 4; x += b;`, or `p = base; p = f(p, idx);`) is not forward-substituted, so its order survives; single-assignment locals, inline params and out-params are folded back (Attack_Ricochet_0_001D31E0).
-- **Ternary store vs if-clamp**: `G.x = c ? A : B;` stores in both arms and merges late; loads held back behind a clamp's store mean the ternary form (SndBank_IopTransferB_0_0012F0F0).
-- **`f = 0.0f; ... f = c ? K : f;`** stays `beqz; load K; join` only when 0.0f is not a propagatable constant (store f into fields first; Sfx_DrawBillboard_0_00168480).
-- **`r = a || b;` as a value followed by break/return/goto**: the outer compiler-generated branch is retargeted through the following `b`, which puts the whole function in a conservative delay-slot mode (fall-through slots left nop, a dead duplicate after a copied slot instruction). Function-wide unfilled delay slots are the symptom (Attack_SpawnHitEffect_1_001D2CB0).
+- **Accumulate in place to keep a statement order**: a multi-assigned variable (`x = a; x <<= 4; x += b;`, or `p = base; p = f(p, idx);`) is not forward-substituted, so its order survives; single-assignment locals, inline params and out-params are folded back (Attack_Ricochet).
+- **Ternary store vs if-clamp**: `G.x = c ? A : B;` stores in both arms and merges late; loads held back behind a clamp's store mean the ternary form (SndBank_IopTransferB).
+- **`f = 0.0f; ... f = c ? K : f;`** stays `beqz; load K; join` only when 0.0f is not a propagatable constant (store f into fields first; Sfx_DrawBillboard).
+- **`r = a || b;` as a value followed by break/return/goto**: the outer compiler-generated branch is retargeted through the following `b`, which puts the whole function in a conservative delay-slot mode (fall-through slots left nop, a dead duplicate after a copied slot instruction). Function-wide unfilled delay slots are the symptom (Attack_SpawnHitEffect).
 - **Inline s32 parameters** force byte/short loads before the caller's stores.
 - **`-O4,p` pad nops** are 8-byte alignment of branch targets; one instruction earlier moves them.
 
 MWCC globals, branches and loops:
-- **A struct pointer loaded from a table and used several times**, with the wrong address registers: re-read it through a `static inline` accessor at every use instead of keeping a local (Attack_TriggerSfxEvent_0_001D21E0).
-- **Adjacent word globals** stuck on register choice, or needing volatile for their reloads, may be fields of one struct global a matched sibling already uses (GsPkt_Flush_1_001544C0). A global hoisted out of a loop that retail reloads: make it a field of the struct the loop reads (Weather_Draw_0_00157630).
-- **`addu rd,rs,$zero` after lui/addiu, the address rebuilt at each use**: the global is volatile (SndDrv_RpcServerFunc_1_001D8AB0).
-- **A coefficient loaded once across later branches** was read into a local in the source (Mdl_ClipFrustum_0_0016BD00).
+- **A struct pointer loaded from a table and used several times**, with the wrong address registers: re-read it through a `static inline` accessor at every use instead of keeping a local (Attack_TriggerSfxEvent).
+- **Adjacent word globals** stuck on register choice, or needing volatile for their reloads, may be fields of one struct global a matched sibling already uses (GsPkt_Flush). A global hoisted out of a loop that retail reloads: make it a field of the struct the loop reads (Weather_Draw).
+- **`addu rd,rs,$zero` after lui/addiu, the address rebuilt at each use**: the global is volatile (SndDrv_RpcServerFunc).
+- **A coefficient loaded once across later branches** was read into a local in the source (Mdl_ClipFrustum).
 - **A redundant same-type cast changes strength reduction**: the original pointer had another type.
-- **`bnez c,L; nop; b join` with an empty arm**: `(c == 0) ? a : b`; `!c ?` gives one `beqz` (Script_OpArith_1_00165A30).
-- **`andi a0,s0,0xFF; movn v0(0),v1(2),a0`**: an s32 function returning `c == 0 ? 0 : 2` from a u8 (Mdl_ClipFrustum_0_0016BD00).
+- **`bnez c,L; nop; b join` with an empty arm**: `(c == 0) ? a : b`; `!c ?` gives one `beqz` (Script_OpArith).
+- **`andi a0,s0,0xFF; movn v0(0),v1(2),a0`**: an s32 function returning `c == 0 ? 0 : 2` from a u8 (Mdl_ClipFrustum).
 - **`i < sizeof(...)`** gives an unsigned bound (`sltiu`, 8x unroll plus remainder) on an s32 counter.
-- **Two IVs for one product**: a second counter stepped with the first gives a second induction variable initialised as a copy (`daddu t4,t5,zero`) (Weather_Draw_0_00157630).
-- **A sibling of a matched function**: start from the sibling's C and types, even if the old wip is far off (Mdl_DrawMeshes_1_0016C7E0 from Mdl_DrawMeshesB_1_0016CD80).
+- **Two IVs for one product**: a second counter stepped with the first gives a second induction variable initialised as a copy (`daddu t4,t5,zero`) (Weather_Draw).
+- **A sibling of a matched function**: start from the sibling's C and types, even if the old wip is far off (Mdl_DrawMeshes from Mdl_DrawMeshesB).
 
 ee-gcc 2.96:
-- **Explain store-order near-misses** with `-da -fsched-verbose=6` and the .sched/.sched2/.lreg dumps instead of permuting (Credits_BindCallbacks_1_001E4080).
-- **Read the RTL dumps to find the pass that differs**: `-da` writes one dump per pass (.rtl, .cse, .gcse, .loop, .cse2, .combine, .lreg, .greg, .sched, .sched2, ...); compare what each pass does with what the retail code implies and see where they part, instead of permuting sources (GsText_SetVertex_0_001E3758, Sjis_DecodeChar_2_001E5B18).
-- **Duplicate address arithmetic for stores into one element**: an array member indexed at every use. Declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` each time: gcc keeps the constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`) and a struct field as a constant on top, so cse sees separate sums; combine then splits `p + (off + 4)` into `(off + p) + 4`, and reload's cse turns the second `off + p` into a register copy. The struct's 8-byte alignment keeps the last field at `(p + off + 16) + 8` (GsText_SetVertex_0_001E3758).
-- **A register copy with both ends live that gcc always folds** (retail keeps the parameter in a1 for some cases and a cursor copy in a2 for the rest) is what cse's first pass alone leaves; gcse's copy propagation and the second cse pass fold it in every source form (550 tried). Sjis_DecodeChar_2_001E5B18 matches as the plain source only with `-fno-gcse -fno-rerun-cse-after-loop` for that one object; whether per-unit ee-gcc options are accepted is still open.
+- **Explain store-order near-misses** with `-da -fsched-verbose=6` and the .sched/.sched2/.lreg dumps instead of permuting (Credits_BindCallbacks).
+- **Read the RTL dumps to find the pass that differs**: `-da` writes one dump per pass (.rtl, .cse, .gcse, .loop, .cse2, .combine, .lreg, .greg, .sched, .sched2, ...); compare what each pass does with what the retail code implies and see where they part, instead of permuting sources (GsText_SetVertex, Sjis_DecodeChar).
+- **Duplicate address arithmetic for stores into one element**: an array member indexed at every use. Declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` each time: gcc keeps the constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`) and a struct field as a constant on top, so cse sees separate sums; combine then splits `p + (off + 4)` into `(off + p) + 4`, and reload's cse turns the second `off + p` into a register copy. The struct's 8-byte alignment keeps the last field at `(p + off + 16) + 8` (GsText_SetVertex).
+- **A register copy with both ends live that gcc always folds** (retail keeps the parameter in a1 for some cases and a cursor copy in a2 for the rest) is what cse's first pass alone leaves; gcse's copy propagation and the second cse pass fold it in every source form (550 tried). Sjis_DecodeChar matches as the plain source only with `-fno-gcse -fno-rerun-cse-after-loop` for that one object; whether per-unit ee-gcc options are accepted is still open.
 
 ### More tricks (round 6: last near-misses)
 
 MWCC loops and inline asm:
-- **An unoptimised loop around optimised inner loops is an empty loop in its body.** `IRO_RemoveAllEmptyLoops` deletes the empty loop, and the loop around it then skips IRO_DoCommonLoopTransformations: no rotation, invariant motion or strength reduction, bounds re-read from their home slots, while the inner loops are still optimised (Mdl_Animate_2_00171BB0, an empty loop over the track events at the end of the bone loop).
+- **An unoptimised loop around optimised inner loops is an empty loop in its body.** `IRO_RemoveAllEmptyLoops` deletes the empty loop, and the loop around it then skips IRO_DoCommonLoopTransformations: no rotation, invariant motion or strength reduction, bounds re-read from their home slots, while the inner loops are still optimised (Mdl_Animate, an empty loop over the track events at the end of the bone loop).
 - **Volatile asm (GCC or MW style) turns loop optimisation off for the whole function**, inlined loops included. Use a non-volatile VU0 macro without a "memory" clobber (VU0_VECTOR_BLEND4 in game/vu0.h). The asm constraint "j" is a compiler-allocated VU0 register, moved with qmtc2.ni/qmfc2.ni.
 
 MWCC registers and CSE:
-- **A volatile register avoided before a call is a `static` callee defined earlier in the same file**: MWCC tracks the registers such a callee leaves alone, a global definition does not count. In a void function v0 shows it. That is translation-unit evidence: Mdl_DecodeVerts_0_0016B600 made model_layer.c span 0x16B600-0x173F68 (13 units merged).
+- **A volatile register avoided before a call is a `static` callee defined earlier in the same file**: MWCC tracks the registers such a callee leaves alone, a global definition does not count. In a void function v0 shows it. That is translation-unit evidence: Mdl_DecodeVerts made model_layer.c span 0x16B600-0x173F68 (13 units merged).
 - **The front end reorders operands by cost**: `ptr + i*K` puts the product on the right, a hand shift on an integer sum keeps the written order; `X[v].f * c` with a variable index becomes (c, load), through a pointer the order is kept; `(s32)ptr + h->off` loads first, `(u8 *)ptr + h->off` puts the pointer first.
 - **`lui rA; ori rB,rA` for one constant**: a variable defined just before is still live at the mtc1.
-- **`p += 1` / `p += 3` and `p++` are different IR**; try both for a stepped pointer (the morph sources of Mdl_Animate_2_00171BB0 step by 3).
+- **`p += 1` / `p += 3` and `p++` are different IR**; try both for a stepped pointer (the morph sources of Mdl_Animate step by 3).
 - **Spill slot order tells a CSE temporary from a named local**: compiler temporaries sit below the loop-invariant ones, named locals follow declaration order.
-- **An inline s16 parameter fed an s32 local from an `lh`** creates a distinct `(s16)n` expression with no code of its own: it is CSE'd with the other inline uses, not with plain n (Vram_BlockGrow in Vram_AllocBlock_1_00176FB0). Explicit casts, or s32 parameters fed s16 values, emit sign extensions.
-- **Breaking an unwanted address CSE between `blk[i].f` reads**: `*(T *)((char *)&base->f + i * 16)` keeps the `(&base + off) + i*16` shape and so a fresh `i*16` (Vram_AllocBlock_1_00176FB0).
+- **An inline s16 parameter fed an s32 local from an `lh`** creates a distinct `(s16)n` expression with no code of its own: it is CSE'd with the other inline uses, not with plain n (Vram_BlockGrow in Vram_AllocBlock). Explicit casts, or s32 parameters fed s16 values, emit sign extensions.
+- **Breaking an unwanted address CSE between `blk[i].f` reads**: `*(T *)((char *)&base->f + i * 16)` keeps the `(&base + off) + i*16` shape and so a fresh `i*16` (Vram_AllocBlock).
 
 One declaration per name (views of a callee or a global without `__as_` aliases):
-- **No sign extension at the calls of an s16 function defined later in the same file**: the calls had no prototype in scope. Declare it old-style (`void f();`) and define it K&R (`void f(i) s16 i; {`): callers pass the int as it is and the callee extends it (Vram_FreeBlock_0_00177380). A cast to a function pointer type calls through jalr.
-- **A cast of an indexed global array, `((T *)arr)[i].f`, is a pointer expression**: it loses the `lui/addiu arr+off; addu i*16` addressing a real array access gives. Keep the array's declared type and convert what is read from it (Vram_AllocBlock_1_00176FB0 reads the void * owner field through a typed inline). `((T *)arr)[0]` is safe.
-- **A by-value struct passed as `*(T *)&x` makes x address-taken**: locals and struct parameters move to memory and the frame grows (Mdl_DrawMeshes_1_0016C7E0). Inside one unit give caller and callee one type, a union with each part's view as a member (MdlDrawMode, MdlDrawFlags in model_layer.c); where only the caller's own copy is involved the cast can stay.
-- **A 4-byte struct passed on the stack (past the eighth argument) is copied with lwc1/swc1 only when it is word-aligned**: a struct of u8 fields is copied byte by byte, a union with a u32 member keeps the word copy (Mdl_EmitMeshVu1_1_0016E760's flag word).
+- **No sign extension at the calls of an s16 function defined later in the same file**: the calls had no prototype in scope. Declare it old-style (`void f();`) and define it K&R (`void f(i) s16 i; {`): callers pass the int as it is and the callee extends it (Vram_FreeBlock). A cast to a function pointer type calls through jalr.
+- **A cast of an indexed global array, `((T *)arr)[i].f`, is a pointer expression**: it loses the `lui/addiu arr+off; addu i*16` addressing a real array access gives. Keep the array's declared type and convert what is read from it (Vram_AllocBlock reads the void * owner field through a typed inline). `((T *)arr)[0]` is safe.
+- **A by-value struct passed as `*(T *)&x` makes x address-taken**: locals and struct parameters move to memory and the frame grows (Mdl_DrawMeshes). Inside one unit give caller and callee one type, a union with each part's view as a member (MdlDrawMode, MdlDrawFlags in model_layer.c); where only the caller's own copy is involved the cast can stay.
+- **A 4-byte struct passed on the stack (past the eighth argument) is copied with lwc1/swc1 only when it is word-aligned**: a struct of u8 fields is copied byte by byte, a union with a u32 member keeps the word copy (Mdl_EmitMeshVu1's flag word).
 - **`tools/merge_tu.py` and `tools/tidy_tu.py` still write and keep `__as_` views**: replace the kept ones by hand as above, then check the unit with `tools/match.py diff`. merge_tu.py also stops on a `const` definition after a non-const `extern` of it in an earlier part: make the externs const first.
 
 Carving and tools:
 - **The carve `size:` excludes trailing alignment nops**, or objdiff shows less than 100%.
 - **`tools/mwcc_irodump.sh FILE.c`** compiles with a byte-patched copy of mwccps2 (under build/mwdiag; its object is the stock one) that writes CodeWarrior's IR optimiser log: propagations, CSEs, each loop's members, exits and induction variables, why a loop is or is not removed, and which loops get IRO_DoCommonLoopTransformations. `#pragma opt_alwaysdumpopts on` at the top of the file adds the whole IR after every pass ("Dumping function F after IRO_<pass>"); the log is huge, grep it.
-- **decomp-permuter works on MWCC near-misses given a behaviour-preserving base**: overnight it found Vram_AllocBlock_1_00176FB0's base (the inline owner accessor). Check every candidate by hand: relocations are masked in its scores.
+- **decomp-permuter works on MWCC near-misses given a behaviour-preserving base**: overnight it found Vram_AllocBlock's base (the inline owner accessor). Check every candidate by hand: relocations are masked in its scores.
 
 ### Data-only units (src/game/data/, tools/data_to_c.py)
 
@@ -520,7 +520,7 @@ moves them. An object stays in src/game/data/ when:
   units come in the same order in every section.
 
 The last is common. Retail's data is not in the order of the one-function
-files: the tables of Option_DrawFrame_0_0018E980..LoadMenu_DrawSlot_1_00193AF0 sit in reverse function
+files: the tables of Option_DrawFrame..LoadMenu_DrawSlot sit in reverse function
 order, so that run is one translation unit (with an asm function,
 text_00192110, inside). Its data moves when the unit is merged.
 
@@ -623,7 +623,7 @@ back to its base name, and each `NAME__as_<part>` alias is dropped where the
 unit still matches without it (all at once, then by halves). On the 36
 merged units: 60 types unified, 400 aliases dropped, 244 kept (the parts'
 declarations that really differ). Grouped .bss objects keep their separate
-names until the code indexes them: Menu_ResetTimers_0_00188F80's six 0x250-byte records
+names until the code indexes them: Menu_ResetTimers's six 0x250-byte records
 (0x0049F8E0) are noted in its source.
 
 ### Merging by function name
@@ -636,11 +636,11 @@ units. This is naming evidence, not data evidence: every merged unit
 matches and the ROM checks, but a boundary between two prefixes is not
 proven. Ten same-prefix boundaries stay split because adding the next part
 changes earlier parts' code or clashes on a declaration: before
-Enemy_GetPartFlagS_0_0013EC80, Enemy_GetMotionId_0_0013ED20,
-Arc_LoadFileTo_1_0015A080, MapCmd_GetItemName_0_0017ECD0,
-MapCmd_GetObjectName_0_0017ED20, MapObj_Find_1_001B19A0,
-MapObj_CheckActivate_0_001B1A20, PlayerProc_Update_0_001BEFA0,
-Player_UpdateStatusEffects_0_001C9FF0 and Se_UploadBankB_1_001DB510.
+Enemy_GetPartFlagS, Enemy_GetMotionId,
+Arc_LoadFileTo, MapCmd_GetItemName,
+MapCmd_GetObjectName, MapObj_Find,
+MapObj_CheckActivate, PlayerProc_Update,
+Player_UpdateStatusEffects and Se_UploadBankB.
 merge_tu.py now makes per-part renames unique when a part is itself a
 merged unit, and renames duplicated non-static `inline` helpers like
 statics.
@@ -653,6 +653,6 @@ a unit of another name between two of one family (`Combat` inside `Enemy`,
 `Seg_Init` inside `Coll`, `Mtx_ToQuat` inside `Quat`), except when X is a
 generic helper (`Vec`, `Mtx2`, `Pad`, `Font`, `Msg`, `Model`). 86 merges,
 574 game units to 467. Failed: the ten boundaries above, plus
-MenuProc_Set_1_0018B150 | MenuProc_DrawItemList_0_0018B860 and
-Player_Warp_0_001C92C0 | Player_PlayLevelUpSe_0_001C9FB0 (earlier parts'
+MenuProc_Set | MenuProc_DrawItemList and
+Player_Warp | Player_PlayLevelUpSe (earlier parts'
 code changes).

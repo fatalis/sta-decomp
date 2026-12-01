@@ -11,14 +11,14 @@ typedef struct {
     u8 pad[0x50];
     Rec10d e[10];
 } Row;
-typedef struct { u8 pad[0x2C]; f32 x2C; f32 x30; u8 pad34[8]; u8 c[4]; } Ent_LoadMenu_LerpLayout_0_00192580;
-typedef struct { u32 n; Ent_LoadMenu_LerpLayout_0_00192580 *tbl; } Tbl;
+typedef struct { u8 pad[0x2C]; f32 x2C; f32 x30; u8 pad34[8]; u8 c[4]; } Ent_LoadMenu_LerpLayout;
+typedef struct { u32 n; Ent_LoadMenu_LerpLayout *tbl; } Tbl;
 typedef struct { s32 x0; Tbl *t; } Res;
-typedef struct { s16 v[8]; } P_LoadMenu_Load_0_00193070;
+typedef struct { s16 v[8]; } P_LoadMenu_Load;
 typedef struct {
     u8 pad0[0xAC];
     Rec30f *xAC;
-} P_LoadMenu_DrawSlot_1_00193AF0;
+} P_LoadMenu_DrawSlot;
 typedef struct {
     s32 idx;
     u8 pad4[0x14];
@@ -29,73 +29,73 @@ typedef struct {
     u8 pad4[0x14];
     Rec4b e[1];
 } Menu193E80;
-extern Rec18a gLoadMenuData_001F2DA0;
+extern Rec18a load_menu_data_001F2DA0;
 extern Row D_004A0900[];
-extern const s8 gLoadMenuRodata_001FD128[0x10] __attribute__((aligned(8)));
-extern const s8 gLoadMenuRodata_001FD138[0x10] __attribute__((aligned(8)));
-extern const s8 gLoadMenuRodata_001FD148[0x10] __attribute__((aligned(8)));
-extern s8 gLoadMenuRodata_001FD158[];
-extern const s8 gLoadMenuRodata_001FD170[0x18] __attribute__((aligned(8)));
-extern s8 gLoadMenuRodata_001FD190[];
+extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
+extern const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8)));
+extern const s8 load_menu_rodata_001FD148[0x10] __attribute__((aligned(8)));
+extern s8 load_menu_rodata_001FD158[];
+extern const s8 load_menu_rodata_001FD170[0x18] __attribute__((aligned(8)));
+extern s8 load_menu_rodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-extern u8 gLoadMenuBss_004A1194[];
-f32 gLoadMenuBss_004A1190[0x4];
-s32 gLoadMenuBss_004A1180[0x4];
-s32 gLoadMenuBss_004A1150[0xc];
-Flags8 gLoadMenuBss_004A1140[0x10 / sizeof(Flags8)];
-s32 gLoadMenuBss_004A1130[0x4];
-extern s32 gLoadMenuBss_004A1128[];
-extern s32 gLoadMenuBss_004A1124[];
-s32 gLoadMenuBss_004A1120[0x4];
+extern u8 load_menu_bss_004A1194[];
+f32 load_menu_bss_004A1190[0x4];
+s32 load_menu_bss_004A1180[0x4];
+s32 load_menu_bss_004A1150[0xc];
+Flags8 load_menu_bss_004A1140[0x10 / sizeof(Flags8)];
+s32 load_menu_bss_004A1130[0x4];
+extern s32 load_menu_bss_004A1128[];
+extern s32 load_menu_bss_004A1124[];
+s32 load_menu_bss_004A1120[0x4];
 
 s32 D_004A10F0[0xc];
 typedef union { f32 raw[0x8]; Float6 v; } U_gLoadMenuData_001F2DE0;
-extern U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0;
-void LoadMenu_SelectSlot_0_001929C0(Rec10e *o);
-void LoadMenu_CheckCard_1_00192E90(Rec10e *o, s32 a1);
-void LoadMenu_ConfirmLoad_0_00192F70(Rec10e *o);
-void LoadMenu_Load_0_00193070(O_LoadMenu_Load_0_00193070 *o);
-void LoadMenu_Back_0_00193780(Rec10f *o);
-void LoadMenu_Retry_0_001937E0(Rec10g *o);
-void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u32 kind);
-void LoadMenu_SelectDevice_0_00193E80(Rec10h *o);
-void LoadMenu_WaitCard_0_00194440(s8 *arg0);
-void Text_Draw_2_001875C0(f32, void *, f32, f32, s32, u32);
-void *Save_GetSlotInfo_0_00188FF0(s32);
-void * Msg_GetText_2_00195B10(int);
-E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
-s32 MenuStack_Pop_1_00189EA0(void);
-void MenuProc_Set_1_0018B150(void *, s32, s32, void *, s32, f32);
-void Snd_PlaySe_3_00131600(s32, u8);
-void * PlayerData_Get_2_001C9BA0(void);
-void *MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
-void LoadMenu_BackB_0_00194B90(void);
+extern U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0;
+void LoadMenu_SelectSlot(Rec10e *o);
+void LoadMenu_CheckCard(Rec10e *o, s32 a1);
+void LoadMenu_ConfirmLoad(Rec10e *o);
+void LoadMenu_Load(O_LoadMenu_Load *o);
+void LoadMenu_Back(Rec10f *o);
+void LoadMenu_Retry(Rec10g *o);
+void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind);
+void LoadMenu_SelectDevice(Rec10h *o);
+void LoadMenu_WaitCard(s8 *arg0);
+void Text_Draw(f32, void *, f32, f32, s32, u32);
+void *Save_GetSlotInfo(s32);
+void * Msg_GetText(int);
+E_MenuLayout_Get * MenuLayout_Get(s32);
+s32 MenuStack_Pop(void);
+void MenuProc_Set(void *, s32, s32, void *, s32, f32);
+void Snd_PlaySe(s32, u8);
+void * PlayerData_Get(void);
+void *MenuLayout_GetSub(s32);
+void Ui_DrawList(UiElem *, s8 *, void (*)(), s32);
+void LoadMenu_BackB(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
-void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 * o, s32 unused, u32 kind, s32 idx) {
+void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo * o, s32 unused, u32 kind, s32 idx) {
     Rec18a s;
     UiColor col;
     Rec10d *e;
     s32 c;
     s32 f;
 
-    s = gLoadMenuData_001F2DA0;
-    e = &D_004A0900[SaveSys_GetPort_1_001E8290()].e[idx];
-    c = ((s8 *)Save_GetSlotInfo_0_00188FF0(0))[idx];
+    s = load_menu_data_001F2DA0;
+    e = &D_004A0900[SaveSys_GetPort()].e[idx];
+    c = ((s8 *)Save_GetSlotInfo(0))[idx];
     {
         s8 buf[0x100] = {0};
         Rec30e b = {0};
 
-        SaveSys_GetSlotCount_0_001E5E80(&b);
+        SaveSys_GetSlotCount(&b);
         col.x0 = 0x80808080;
         col.x3 = o->x2C.x3 * 2;
         if (kind < 2000) {
             s.x = o->x30;
             s.y = o->x34;
-            Ui_DrawSprite_2_00181680(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
+            Ui_DrawSprite(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
             return;
         }
         f = e->xF;
@@ -108,26 +108,26 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 * o, s3
                     col.x0b_ = 0x20;
                     col.x1 = 0x20;
                 }
-                sprintf(buf, gLoadMenuRodata_001FD128, idx + 1);
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 1.0f, 0, col.x0);
+                sprintf(buf, load_menu_rodata_001FD128, idx + 1);
+                Text_Draw(o->x38, buf, o->x3C, 1.0f, 0, col.x0);
                 break;
             case 2003:
-                sprintf(buf, gLoadMenuRodata_001FD138, e->x4, e->x0);
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                sprintf(buf, load_menu_rodata_001FD138, e->x4, e->x0);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
                 break;
             case 2004:
-                sprintf(buf, gLoadMenuRodata_001FD148, e->x6, e->x2);
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                sprintf(buf, load_menu_rodata_001FD148, e->x6, e->x2);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
                 break;
             case 2005:
-                Text_Draw_2_001875C0(o->x38, gLoadMenuRodata_001FD158, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, load_menu_rodata_001FD158, o->x3C, 0.9f, 0, col.x0);
                 break;
             case 2006:
-                sprintf(buf, gLoadMenuRodata_001FD170, e->x8, e->xA, e->xB);
-                Text_Draw_2_001875C0(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                sprintf(buf, load_menu_rodata_001FD170, e->x8, e->xA, e->xB);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
                 break;
             case 2007:
-                Text_Draw_2_001875C0(o->x38, (DbMap_GetLocationName_1_00195AA0((u8)f / 10)), o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, (DbMap_GetLocationName((u8)f / 10)), o->x3C, 0.9f, 0, col.x0);
                 break;
             }
         } else {
@@ -138,19 +138,19 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 * o, s3
                 if (b.arr[idx] == 2 || b.xC == 2 || c != 0) {
                     col.x0 = 0x80404080;
                     col.x3 = o->x2C.x3 * 2;
-                    Text_Draw_2_001875C0(o->x38, ((s8 *)Msg_GetText_2_00195B10(0x69)), o->x3C, 1.0f, 0, col.x0);
+                    Text_Draw(o->x38, ((s8 *)Msg_GetText(0x69)), o->x3C, 1.0f, 0, col.x0);
                 } else {
-                    Text_Draw_2_001875C0(o->x38, gLoadMenuRodata_001FD188, o->x3C, 1.0f, 0, col.x0);
+                    Text_Draw(o->x38, load_menu_rodata_001FD188, o->x3C, 1.0f, 0, col.x0);
                 }
                 break;
             case 2005:
-                Text_Draw_2_001875C0(o->x38, gLoadMenuRodata_001FD190, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, load_menu_rodata_001FD190, o->x3C, 0.9f, 0, col.x0);
                 break;
             case 2003:
             case 2004:
             case 2006:
             case 2007:
-                Text_Draw_2_001875C0(o->x38, gLoadMenuRodata_001FD190, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, load_menu_rodata_001FD190, o->x3C, 0.9f, 0, col.x0);
                 break;
             }
         }
@@ -158,18 +158,18 @@ void LoadMenu_DrawSlotInfo_2_00192110(A_LoadMenu_DrawSlotInfo_2_00192110 * o, s3
 }
 
 
-void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t) {
+void LoadMenu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     s32 i;
     Tbl *tb;
-    Ent_LoadMenu_LerpLayout_0_00192580 a;
-    Ent_LoadMenu_LerpLayout_0_00192580 b;
+    Ent_LoadMenu_LerpLayout a;
+    Ent_LoadMenu_LerpLayout b;
     f32 f;
     f32 g;
     f32 x;
     f32 y;
 
     i = (s32)t;
-    tb = ((Res *)MenuLayout_Get_1_00189050(4))->t;
+    tb = ((Res *)MenuLayout_Get(4))->t;
     a = tb->tbl[i % tb->n];
     b = tb->tbl[(i + 1) % tb->n];
     f = t - (f32)i;
@@ -186,19 +186,19 @@ void LoadMenu_LerpLayout_0_00192580(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     if (a2[3] == 0x7F) a2[3] = 0x80;
 }
 
-void LoadMenu_HandleEvent_0_00192900(Word2 * a) {
+void LoadMenu_HandleEvent(Word2 * a) {
 
     switch (a->x0) {
     case 25:
-        gLoadMenuDrawSbss_0020213C = 0.0f;
-        gLoadMenuBss_004A1120[0] = Menu_GetCursor_1_0018B820(SaveSys_GetPort_1_001E8290());
-        gLoadMenuBss_004A1138[0] = 0.0f;
-        gLoadMenuDrawSbss_0020213C = gLoadMenuBss_004A1120[0] + 1;
-        gLoadMenuBss_004A1140[0].f.b0 = 1;
+        load_menu_draw_sbss_0020213C = 0.0f;
+        load_menu_bss_004A1120[0] = Menu_GetCursor(SaveSys_GetPort());
+        load_menu_bss_004A1138[0] = 0.0f;
+        load_menu_draw_sbss_0020213C = load_menu_bss_004A1120[0] + 1;
+        load_menu_bss_004A1140[0].f.b0 = 1;
         break;
     case 22:
-        if (gLoadMenuBss_004A1140[0].f.b0) {
-            LoadMenu_SelectSlot_0_001929C0(a);
+        if (load_menu_bss_004A1140[0].f.b0) {
+            LoadMenu_SelectSlot(a);
             a->x4 = 0;
         }
         break;
@@ -206,320 +206,320 @@ void LoadMenu_HandleEvent_0_00192900(Word2 * a) {
 }
 
 
-void LoadMenu_SelectSlot_0_001929C0(Rec10e *o) {
+void LoadMenu_SelectSlot(Rec10e *o) {
     Word12B buf = {0};
     s32 fl;
     s32 c;
     s32 k;
 
-    LoadMenu_CheckCard_1_00192E90(o, 0);
-    gLoadMenuBss_004A1140[0].f.b1 = 1;
+    LoadMenu_CheckCard(o, 0);
+    load_menu_bss_004A1140[0].f.b1 = 1;
     fl = o->x4;
     if (fl & 0x10) {
-        gLoadMenuBss_004A1120[0]--;
-        Snd_PlaySe_3_00131600(0x66, o->xE);
-        if (gLoadMenuBss_004A1120[0] < 0) {
-            gLoadMenuBss_004A113C[0] = 10.0f;
-            gLoadMenuBss_004A112C[0] = 1;
-            gLoadMenuBss_004A1140[0].f.b0 = 0;
+        load_menu_bss_004A1120[0]--;
+        Snd_PlaySe(0x66, o->xE);
+        if (load_menu_bss_004A1120[0] < 0) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_bss_004A112C[0] = 1;
+            load_menu_bss_004A1140[0].f.b0 = 0;
         }
     } else if (fl & 0x40) {
-        gLoadMenuBss_004A1120[0]++;
-        Snd_PlaySe_3_00131600(0x66, o->xE);
-        if (gLoadMenuBss_004A1120[0] > 6) {
-            gLoadMenuBss_004A113C[0] = 10.0f;
-            gLoadMenuBss_004A112C[0] = 3;
-            gLoadMenuBss_004A1140[0].f.b0 = 0;
+        load_menu_bss_004A1120[0]++;
+        Snd_PlaySe(0x66, o->xE);
+        if (load_menu_bss_004A1120[0] > 6) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_bss_004A112C[0] = 3;
+            load_menu_bss_004A1140[0].f.b0 = 0;
         }
     } else if (fl & 0x2000) {
-        Snd_PlaySe_3_00131600(0x67, o->xE);
-        SaveSys_GetSlotCount_0_001E5E80(&buf);
-        switch (buf.arr[gLoadMenuBss_004A1120[0]]) {
+        Snd_PlaySe(0x67, o->xE);
+        SaveSys_GetSlotCount(&buf);
+        switch (buf.arr[load_menu_bss_004A1120[0]]) {
         case 2:
             if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
-                c = (u32)SaveSys_GetCurSlotState_0_001E6060() < 0x24;
+                c = (u32)SaveSys_GetCurSlotState() < 0x24;
                 k = 0x89;
             } else {
-                c = SaveSys_GetCurSlotState_0_001E6060() < 0x6F;
+                c = SaveSys_GetCurSlotState() < 0x6F;
                 k = 0x7C;
             }
             if (c) {
-                MenuProc_Set_1_0018B150(D_004A10F0, k, 2, LoadMenu_Retry_0_001937E0, 0, 1.0f);
-                MenuProc_Run_1_0018B320(D_004A10F0);
+                MenuProc_Set(D_004A10F0, k, 2, LoadMenu_Retry, 0, 1.0f);
+                MenuProc_Run(D_004A10F0);
                 o->xA = 1;
-                gLoadMenuBss_004A1140[0].f.b0 = 0;
+                load_menu_bss_004A1140[0].f.b0 = 0;
                 break;
             }
         case 1:
-            MenuProc_Set_1_0018B150(D_004A10F0, 0x72, 3, LoadMenu_ConfirmLoad_0_00192F70, 0, 1.0f);
-            MenuProc_Run_1_0018B320(D_004A10F0);
+            MenuProc_Set(D_004A10F0, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+            MenuProc_Run(D_004A10F0);
             o->xA = 1;
-            gLoadMenuBss_004A1140[0].f.b0 = 0;
+            load_menu_bss_004A1140[0].f.b0 = 0;
             break;
         case 0:
             if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
-                c = (u32)SaveSys_GetCurSlotState_0_001E6060() < 0x24;
+                c = (u32)SaveSys_GetCurSlotState() < 0x24;
                 k = 0x89;
             } else {
-                c = SaveSys_GetCurSlotState_0_001E6060() < 0x6F;
+                c = SaveSys_GetCurSlotState() < 0x6F;
                 k = 0x7C;
             }
             if (c) {
-                MenuProc_Set_1_0018B150(D_004A10F0, k, 2, LoadMenu_Retry_0_001937E0, 0, 0.9f);
-                MenuProc_Run_1_0018B320(D_004A10F0);
+                MenuProc_Set(D_004A10F0, k, 2, LoadMenu_Retry, 0, 0.9f);
+                MenuProc_Run(D_004A10F0);
                 o->xA = 1;
-                gLoadMenuBss_004A1140[0].f.b0 = 0;
-            } else if (((s8 *)Save_GetSlotInfo_0_00188FF0(0))[gLoadMenuBss_004A1120[0]]) {
-                MenuProc_Set_1_0018B150(D_004A10F0, 0x72, 3, LoadMenu_ConfirmLoad_0_00192F70, 0, 1.0f);
-                MenuProc_Run_1_0018B320(D_004A10F0);
+                load_menu_bss_004A1140[0].f.b0 = 0;
+            } else if (((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]]) {
+                MenuProc_Set(D_004A10F0, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+                MenuProc_Run(D_004A10F0);
                 o->xA = 1;
-                gLoadMenuBss_004A1140[0].f.b0 = 0;
+                load_menu_bss_004A1140[0].f.b0 = 0;
             } else {
-                MenuProc_Set_1_0018B150(D_004A10F0, 0x73, 3, LoadMenu_ConfirmLoad_0_00192F70, 0, 1.0f);
-                MenuProc_Run_1_0018B320(D_004A10F0);
+                MenuProc_Set(D_004A10F0, 0x73, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+                MenuProc_Run(D_004A10F0);
                 o->xA = 1;
-                gLoadMenuBss_004A1140[0].f.b0 = 0;
+                load_menu_bss_004A1140[0].f.b0 = 0;
             }
             break;
         }
     } else if (fl & 0x4000) {
-        o->x8 = MenuStack_Pop_1_00189EA0();
+        o->x8 = MenuStack_Pop();
         o->x4 = 0;
         o->x0 = 0x1A;
-        Snd_PlaySe_3_00131600(0x69, o->xE);
+        Snd_PlaySe(0x69, o->xE);
     }
 }
 
 
-void LoadMenu_CheckCard_1_00192E90(Rec10e *o, s32 a1) {
+void LoadMenu_CheckCard(Rec10e *o, s32 a1) {
     s32 k;
 
     k = 0;
-    if (SaveSys_IsCardReady_0_001E6110() != 0) {
+    if (SaveSys_IsCardReady() != 0) {
         if (a1 == 0) {
             k = 0x79;
         } else if (a1 == 1) {
             k = 0x7B;
         }
-        MenuProc_Set_1_0018B150(D_004A10F0, k, 2, LoadMenu_Back_0_00193780, 0, 1.0f);
-        MenuProc_Run_1_0018B320(D_004A10F0);
+        MenuProc_Set(D_004A10F0, k, 2, LoadMenu_Back, 0, 1.0f);
+        MenuProc_Run(D_004A10F0);
         o->xA = 1;
-        gLoadMenuBss_004A1124[0] = 0;
-        gLoadMenuBss_004A1130[0] = 0;
-        gLoadMenuBss_004A1140[0].f.b0 = 0;
+        load_menu_bss_004A1124[0] = 0;
+        load_menu_bss_004A1130[0] = 0;
+        load_menu_bss_004A1140[0].f.b0 = 0;
     }
 }
 
 
-void LoadMenu_ConfirmLoad_0_00192F70(Rec10e *o) {
-    LoadMenu_CheckCard_1_00192E90(o, 0);
+void LoadMenu_ConfirmLoad(Rec10e *o) {
+    LoadMenu_CheckCard(o, 0);
     if (o->x4 & 0x2000) {
-        MenuProc_Set_1_0018B150(D_004A10F0, 0x6E, 0, LoadMenu_Load_0_00193070, 0, 1.0f);
-        MenuProc_Run_1_0018B320(D_004A10F0);
+        MenuProc_Set(D_004A10F0, 0x6E, 0, LoadMenu_Load, 0, 1.0f);
+        MenuProc_Run(D_004A10F0);
         o->xA = 1;
-        gLoadMenuBss_004A1124[0] = 0;
-        gLoadMenuBss_004A1128[0] = 0;
-        gLoadMenuBss_004A1130[0] = 0;
-        gLoadMenuBss_004A1140[0].f.b0 = 0;
-        Snd_PlaySe_3_00131600(0x67, o->xE);
+        load_menu_bss_004A1124[0] = 0;
+        load_menu_bss_004A1128[0] = 0;
+        load_menu_bss_004A1130[0] = 0;
+        load_menu_bss_004A1140[0].f.b0 = 0;
+        Snd_PlaySe(0x67, o->xE);
     } else if (o->x4 & 0x4000) {
-        gLoadMenuBss_004A1140[0].f.b0 = 1;
+        load_menu_bss_004A1140[0].f.b0 = 1;
         o->xA = 2;
-        Snd_PlaySe_3_00131600(0x68, o->xE);
+        Snd_PlaySe(0x68, o->xE);
     }
 }
 
-static inline void start(O_LoadMenu_Load_0_00193070 *o, s32 s) {
+static inline void start(O_LoadMenu_Load *o, s32 s) {
     if (s == 1) {
-        MenuProc_Set_1_0018B150(D_004A10F0, 0x7B, 2, LoadMenu_Back_0_00193780, 0, 1.0f);
-        MenuProc_Run_1_0018B320(D_004A10F0);
+        MenuProc_Set(D_004A10F0, 0x7B, 2, LoadMenu_Back, 0, 1.0f);
+        MenuProc_Run(D_004A10F0);
         o->xA = 1;
-        gLoadMenuBss_004A1124[0] = 0;
-        gLoadMenuBss_004A1130[0] = 0;
-        gLoadMenuBss_004A1140[0].f.b0 = 0;
+        load_menu_bss_004A1124[0] = 0;
+        load_menu_bss_004A1130[0] = 0;
+        load_menu_bss_004A1140[0].f.b0 = 0;
     }
 }
-static inline void ok(O_LoadMenu_Load_0_00193070 *o) {
-    MenuProc_Set_1_0018B150(D_004A10F0, 0x6F, 2, LoadMenu_Retry_0_001937E0, 0, 1.0f);
-    MenuProc_Run_1_0018B320(D_004A10F0);
+static inline void ok(O_LoadMenu_Load *o) {
+    MenuProc_Set(D_004A10F0, 0x6F, 2, LoadMenu_Retry, 0, 1.0f);
+    MenuProc_Run(D_004A10F0);
     o->xA = 1;
 }
 
-void LoadMenu_Load_0_00193070(O_LoadMenu_Load_0_00193070 *o) {
+void LoadMenu_Load(O_LoadMenu_Load *o) {
     s32 n;
     s32 s;
-    P_LoadMenu_Load_0_00193070 *src;
-    P_LoadMenu_Load_0_00193070 *dst;
+    P_LoadMenu_Load *src;
+    P_LoadMenu_Load *dst;
     s32 off;
     u8 *p;
 
-    n = SaveSys_GetPort_1_001E8290();
-    LoadMenu_CheckCard_1_00192E90(o, 1);
-    gLoadMenuBss_004A1140[0].f.b1 = 0;
-    switch (gLoadMenuBss_004A1128[0]) {
+    n = SaveSys_GetPort();
+    LoadMenu_CheckCard(o, 1);
+    load_menu_bss_004A1140[0].f.b1 = 0;
+    switch (load_menu_bss_004A1128[0]) {
     case 0:
-        if (SaveSys_StartRead_0_001E5F30(0, 0) == 0) gLoadMenuBss_004A1128[0]++;
+        if (SaveSys_StartRead(0, 0) == 0) load_menu_bss_004A1128[0]++;
         break;
     case 1:
-        SaveSys_GetResult_0_001E6080(&s);
-        if (s == 0) gLoadMenuBss_004A1128[0]++;
+        SaveSys_GetResult(&s);
+        if (s == 0) load_menu_bss_004A1128[0]++;
         start(o, s);
         break;
     case 2:
-        ((s8 *)Save_GetSlotInfo_0_00188FF0(0))[gLoadMenuBss_004A1120[0]] = 1;
-        if (SaveSys_StartLoad_0_001E62A0(7, Save_GetSlotInfo_0_00188FF0(0), 8) == 0) {
-            gLoadMenuBss_004A1128[0]++;
+        ((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]] = 1;
+        if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
+            load_menu_bss_004A1128[0]++;
             break;
         }
         ok(o);
         break;
     case 3:
         do {
-            SaveSys_Update_2_001E8500();
-            SaveSys_GetResult_0_001E6080(&s);
+            SaveSys_Update();
+            SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) gLoadMenuBss_004A1128[0]++;
+        if (s == 0) load_menu_bss_004A1128[0]++;
         start(o, s);
         break;
     case 4:
-        Save_WriteOptions_1_001A8CA0();
-        Save_ParseGame_1_001A9080();
-        if (SaveSys_StartLoad_0_001E62A0(gLoadMenuBss_004A1120[0], (void *)Save_GetData_1_001A9400(), 0x7C20) == 0) {
-            gLoadMenuBss_004A1128[0]++;
+        Save_WriteOptions();
+        Save_ParseGame();
+        if (SaveSys_StartLoad(load_menu_bss_004A1120[0], (void *)Save_GetData(), 0x7C20) == 0) {
+            load_menu_bss_004A1128[0]++;
             break;
         }
         ok(o);
         break;
     case 5:
         do {
-            SaveSys_Update_2_001E8500();
-            SaveSys_GetResult_0_001E6080(&s);
+            SaveSys_Update();
+            SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) gLoadMenuBss_004A1128[0]++;
+        if (s == 0) load_menu_bss_004A1128[0]++;
         start(o, s);
         break;
     case 6:
         off = n * 0xF0;
         p = (u8 *)D_004A0900 + off;
-        Option_Store_1_001A94E0(p + 0x20);
-        src = PlayerData_Get_2_001C9BA0();
-        dst = (P_LoadMenu_Load_0_00193070 *)(gLoadMenuBss_004A1120[0] * 16 + ((u8 *)D_004A0950 + off));
+        Option_Store(p + 0x20);
+        src = PlayerData_Get();
+        dst = (P_LoadMenu_Load *)(load_menu_bss_004A1120[0] * 16 + ((u8 *)D_004A0950 + off));
         *dst = *src;
-        if (SaveSys_StartLoad_0_001E62A0(-1, p, 0xF0) == 0) {
-            gLoadMenuBss_004A1128[0]++;
+        if (SaveSys_StartLoad(-1, p, 0xF0) == 0) {
+            load_menu_bss_004A1128[0]++;
             break;
         }
         ok(o);
         break;
     case 7:
         do {
-            SaveSys_Update_2_001E8500();
-            SaveSys_GetResult_0_001E6080(&s);
+            SaveSys_Update();
+            SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) gLoadMenuBss_004A1128[0]++;
+        if (s == 0) load_menu_bss_004A1128[0]++;
         start(o, s);
         break;
     case 8:
-        ((s8 *)Save_GetSlotInfo_0_00188FF0(0))[gLoadMenuBss_004A1120[0]] = 0;
-        if (SaveSys_StartLoad_0_001E62A0(7, Save_GetSlotInfo_0_00188FF0(0), 8) == 0) {
-            gLoadMenuBss_004A1128[0]++;
+        ((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]] = 0;
+        if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
+            load_menu_bss_004A1128[0]++;
             break;
         }
         ok(o);
         break;
     case 9:
         do {
-            SaveSys_Update_2_001E8500();
-            SaveSys_GetResult_0_001E6080(&s);
+            SaveSys_Update();
+            SaveSys_GetResult(&s);
         } while (s == 2);
         if (s == 0) {
-            MenuProc_Set_1_0018B150(D_004A10F0, 0x70, 2, LoadMenu_Retry_0_001937E0, 0, 1.0f);
-            MenuProc_Run_1_0018B320(D_004A10F0);
+            MenuProc_Set(D_004A10F0, 0x70, 2, LoadMenu_Retry, 0, 1.0f);
+            MenuProc_Run(D_004A10F0);
             o->xA = 1;
-            Menu_SetCursor_1_0018B840(SaveSys_GetPort_1_001E8290(), gLoadMenuBss_004A1120[0]);
+            Menu_SetCursor(SaveSys_GetPort(), load_menu_bss_004A1120[0]);
         }
         start(o, s);
         break;
     }
 }
 
-void LoadMenu_Back_0_00193780(Rec10f *o)
+void LoadMenu_Back(Rec10f *o)
 {
     if (o->flags & 0x2000) {
         o->bA = 2;
-        o->b8 = MenuStack_Pop_1_00189EA0();
+        o->b8 = MenuStack_Pop();
         o->flags = 0;
         o->x0 = 0x1A;
-        Snd_PlaySe_3_00131600(0x67, o->bE);
+        Snd_PlaySe(0x67, o->bE);
     }
 }
 
 
-void LoadMenu_Retry_0_001937E0(Rec10g *o)
+void LoadMenu_Retry(Rec10g *o)
 {
-    LoadMenu_CheckCard_1_00192E90(o, 0);
+    LoadMenu_CheckCard(o, 0);
     if (o->flags & 0x2000) {
         o->bA = 2;
-        ((Rec10B *)gLoadMenuBss_004A1140)->f = 1;
-        Snd_PlaySe_3_00131600(0x67, o->bE);
+        ((Rec10B *)load_menu_bss_004A1140)->f = 1;
+        Snd_PlaySe(0x67, o->bE);
     }
 }
 
-void LoadMenu_SetFromTitle_0_00193850(int v)
+void LoadMenu_SetFromTitle(int v)
 {
-    gLoadMenuSbss_00202140 = v != 0;
-    ((Rec10H *)gLoadMenuBss_004A1194)->f = 1;
+    load_menu_sbss_00202140 = v != 0;
+    ((Rec10H *)load_menu_bss_004A1194)->f = 1;
 }
 
 
-void LoadMenu_DrawFrame_0_00193880(Recca * o) {
+void LoadMenu_DrawFrame(Recca * o) {
     u32 i;
     UiList *l;
     s8 *b;
-    l = *(UiList **)MenuLayout_Get_1_00189050(4);
-    b = MenuLayout_GetSub_1_00189020(4);
+    l = *(UiList **)MenuLayout_Get(4);
+    b = MenuLayout_GetSub(4);
     if (o->x8 == 10) {
-        gLoadMenuBss_004A118C[0] += 16.0f;
+        load_menu_bss_004A118C[0] += 16.0f;
     } else {
-        gLoadMenuBss_004A118C[0] -= 16.0f;
+        load_menu_bss_004A118C[0] -= 16.0f;
     }
-    Ui_SetAlphaClamped_0_00182050(gLoadMenuBss_004A118C[0]);
+    Ui_SetAlphaClamped(load_menu_bss_004A118C[0]);
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList_1_001829B0(&l->items[i], b + l->items[i].x0i * 8, LoadMenu_DrawSlot_1_00193AF0, gLoadMenuBss_004A1180[0]);
+        Ui_DrawList(&l->items[i], b + l->items[i].x0i * 8, LoadMenu_DrawSlot, load_menu_bss_004A1180[0]);
     }
-    Menu_DrawBackground_0_00187B20(0);
-    Ui_BeginSprites_1_00181420();
-    Ui_SetAlphaClamped_0_00182050(0x80);
+    Menu_DrawBackground(0);
+    Ui_BeginSprites();
+    Ui_SetAlphaClamped(0x80);
 }
 
 
-void LoadMenu_Open_0_001939B0(Obj1939B0 * o) {
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
+void LoadMenu_Open(Obj1939B0 * o) {
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     switch (o->x0) {
     case 0x19:
-        gLoadMenuBss_004A1190[0] = 0.0f;
-        gLoadMenuBss_004A118C[0] = 0;
-        gLoadMenuBss_004A1184[0] = 0;
-        gLoadMenuBss_004A1180[0] = SaveSys_GetPort_1_001E8290();
-        if (gLoadMenuSbss_00202140 != 0 && ((Flags8 *)gLoadMenuBss_004A1194)[0].f.b1) {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x2E, 2, LoadMenu_RetryB_0_00194D20, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+        load_menu_bss_004A1190[0] = 0.0f;
+        load_menu_bss_004A118C[0] = 0;
+        load_menu_bss_004A1184[0] = 0;
+        load_menu_bss_004A1180[0] = SaveSys_GetPort();
+        if (load_menu_sbss_00202140 != 0 && ((Flags8 *)load_menu_bss_004A1194)[0].f.b1) {
+            MenuProc_Set(load_menu_bss_004A1150, 0x2E, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
             o->xA = 1;
             o->xB = 1;
-            ((Flags8 *)gLoadMenuBss_004A1194)[0].f.b1 = 0;
+            ((Flags8 *)load_menu_bss_004A1194)[0].f.b1 = 0;
         }
         break;
     case 0x16:
-        LoadMenu_SelectDevice_0_00193E80(o);
-        gLoadMenuBss_004A1190[0] += 0.1f;
+        LoadMenu_SelectDevice(o);
+        load_menu_bss_004A1190[0] += 0.1f;
         o->x4 = 0;
         break;
     }
 }
 
 
-void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u32 kind) {
+void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
     f32 *py;
     f32 *px;
     Rec30f *e;
@@ -527,33 +527,33 @@ void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u3
     Float6 s;
     UiColor col;
 
-    s = gLoadMenuData_001F2DE0.v;
+    s = load_menu_data_001F2DE0.v;
     if (kind < 500) {
         s.x = o->x30;
         s.y = o->x34;
-        Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
+        Ui_DrawSprite(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
         return;
     }
     switch (kind) {
     case 500:
-        if (idx == ((Menu *)gLoadMenuBss_004A1180)[0].idx) {
-            o->x2C.x0b_ = (s32)(64.0f + fabsf(64.0f * sinf(gLoadMenuBss_004A1190[0])));
-            o->x2C.x1 = (s32)(64.0f + fabsf(64.0f * sinf(gLoadMenuBss_004A1190[0])));
-            o->x2C.x2 = (s32)(64.0f + fabsf(64.0f * sinf(gLoadMenuBss_004A1190[0])));
+        if (idx == ((Menu *)load_menu_bss_004A1180)[0].idx) {
+            o->x2C.x0b_ = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
+            o->x2C.x1 = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
+            o->x2C.x2 = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
         } else {
             o->x2C.x0b_ = 0x40;
             o->x2C.x1 = 0x40;
             o->x2C.x2 = 0x40;
             o->x2C.x3 = 0x40;
         }
-        if (((Menu *)gLoadMenuBss_004A1180)[0].e[idx].f.f.b0) {
+        if (((Menu *)load_menu_bss_004A1180)[0].e[idx].f.f.b0) {
             s.x = o->x30;
             s.y = o->x34;
-            Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
+            Ui_DrawSprite(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
         }
         break;
     case 0x226:
-        e = ((P_LoadMenu_DrawSlot_1_00193AF0 *)MenuLayout_GetSub_1_00189020(0))->xAC;
+        e = ((P_LoadMenu_DrawSlot *)MenuLayout_GetSub(0))->xAC;
         px = &s.x;
         py = &s.y;
         col.x0 = 0x30808080;
@@ -561,175 +561,175 @@ void LoadMenu_DrawSlot_1_00193AF0(A_LoadMenu_DrawSlot_1_00193AF0 *o, s32 idx, u3
         s.m[3] = 1.0f;
         *px = o->x38;
         *py = o->x3C;
-        col.x0 = (idx == ((Menu *)gLoadMenuBss_004A1180)[0].idx) ? 0x40808000 : 0x30808080;
-        Ui_DrawSprite_2_00181680(e->x4, e->v10, e->v20, &col, &s, kind);
+        col.x0 = (idx == ((Menu *)load_menu_bss_004A1180)[0].idx) ? 0x40808000 : 0x30808080;
+        Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, kind);
         {
         s8 buf[16] = {0};
         col.x0 = 0x80808080;
-        f = gLoadMenuBss_004A118C[0];
+        f = load_menu_bss_004A118C[0];
         if (f <= 0.0f) {
             col.x3 = 0;
         } else if (f < 128.0f) {
             col.x3 = col.x3 * (s32)f / 128.0f;
         }
-        sprintf(buf, gLoadMenuRodata_001FD208, idx + 1);
-        Text_Draw_2_001875C0(8.0f + *px, buf, 4.0f + *py, 1.0f, 0, col.x0);
+        sprintf(buf, load_menu_rodata_001FD208, idx + 1);
+        Text_Draw(8.0f + *px, buf, 4.0f + *py, 1.0f, 0, col.x0);
         }
         break;
     }
 }
 
 
-void LoadMenu_SelectDevice_0_00193E80(Rec10h *o) {
+void LoadMenu_SelectDevice(Rec10h *o) {
     s32 fl;
 
     fl = o->x4;
     if (fl & 0x80) {
-        ((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx--;
-        if (((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx < 0) {
-            ((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx = 1;
+        ((Menu193E80 *)load_menu_bss_004A1180)[0].idx--;
+        if (((Menu193E80 *)load_menu_bss_004A1180)[0].idx < 0) {
+            ((Menu193E80 *)load_menu_bss_004A1180)[0].idx = 1;
         }
-        gLoadMenuBss_004A1190[0] = 0.0f;
-        Snd_PlaySe_3_00131600(0x66, o->xE);
+        load_menu_bss_004A1190[0] = 0.0f;
+        Snd_PlaySe(0x66, o->xE);
     } else if (fl & 0x20) {
-        ((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx++;
-        if (((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx > 1) {
-            ((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx = 0;
+        ((Menu193E80 *)load_menu_bss_004A1180)[0].idx++;
+        if (((Menu193E80 *)load_menu_bss_004A1180)[0].idx > 1) {
+            ((Menu193E80 *)load_menu_bss_004A1180)[0].idx = 0;
         }
-        gLoadMenuBss_004A1190[0] = 0.0f;
-        Snd_PlaySe_3_00131600(0x66, o->xE);
+        load_menu_bss_004A1190[0] = 0.0f;
+        Snd_PlaySe(0x66, o->xE);
     } else if (fl & 0x2000) {
-        if (((Menu193E80 *)gLoadMenuBss_004A1180)[0].e[((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx].f.f.b0) {
-            SaveSys_SetPort_1_001E82A0(((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx);
-            if (((Menu193E80 *)gLoadMenuBss_004A1180)[0].e[((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx].f.f.b1) {
-                MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x7A, 0, LoadMenu_LoadB_0_001945B0, 0, 1.0f);
-                MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
-                gLoadMenuBss_004A1188[0] = 0;
+        if (((Menu193E80 *)load_menu_bss_004A1180)[0].e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx].f.f.b0) {
+            SaveSys_SetPort(((Menu193E80 *)load_menu_bss_004A1180)[0].idx);
+            if (((Menu193E80 *)load_menu_bss_004A1180)[0].e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx].f.f.b1) {
+                MenuProc_Set(load_menu_bss_004A1150, 0x7A, 0, LoadMenu_LoadB, 0, 1.0f);
+                MenuProc_Run(load_menu_bss_004A1150);
+                load_menu_bss_004A1188[0] = 0;
                 o->xA = 1;
                 o->xB = 1;
             } else {
-                MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x76, 3, LoadMenu_WaitCard_0_00194440, 0, 1.0f);
-                MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
-                gLoadMenuBss_004A1188[0] = 0;
+                MenuProc_Set(load_menu_bss_004A1150, 0x76, 3, LoadMenu_WaitCard, 0, 1.0f);
+                MenuProc_Run(load_menu_bss_004A1150);
+                load_menu_bss_004A1188[0] = 0;
                 o->xA = 1;
                 o->xB = 1;
             }
         } else {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, ((Menu193E80 *)gLoadMenuBss_004A1180)[0].idx + 0x81, 2, LoadMenu_RetryB_0_00194D20, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+            MenuProc_Set(load_menu_bss_004A1150, ((Menu193E80 *)load_menu_bss_004A1180)[0].idx + 0x81, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
             o->xA = 1;
             o->xB = 1;
         }
-        Snd_PlaySe_3_00131600(0x67, o->xE);
+        Snd_PlaySe(0x67, o->xE);
     } else if (fl & 0x4000) {
-        if (gLoadMenuSbss_00202140 != 0) {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x2D, 3, LoadMenu_BackB_0_00194B90, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+        if (load_menu_sbss_00202140 != 0) {
+            MenuProc_Set(load_menu_bss_004A1150, 0x2D, 3, LoadMenu_BackB, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
             o->xA = 1;
             o->xB = 1;
-            Snd_PlaySe_3_00131600(0x67, o->xE);
+            Snd_PlaySe(0x67, o->xE);
         } else {
-            Snd_PlaySe_3_00131600(0x69, o->xE);
-            o->x8 = MenuStack_Pop_1_00189EA0();
+            Snd_PlaySe(0x69, o->xE);
+            o->x8 = MenuStack_Pop();
             o->x4 = 0;
             o->x0 = 0x1A;
-            gLoadMenuBss_004A118C[0] = 128.0f;
+            load_menu_bss_004A118C[0] = 128.0f;
         }
     }
     o->x4 = 0;
 }
 
 
-void LoadMenu_SelectSlotB_0_00194150(Rec10i *o) {
+void LoadMenu_SelectSlotB(Rec10i *o) {
     s32 idx;
     s32 st;
     s32 r;
 
-    idx = SaveSys_GetPort_1_001E8290();
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
-    st = SaveSys_IsCardReady_0_001E6110();
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
+    idx = SaveSys_GetPort();
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
+    st = SaveSys_IsCardReady();
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     if (st == 1) {
-        MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x79, 2, LoadMenu_RetryB_0_00194D20, 0, 1.0f);
-        MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+        MenuProc_Set(load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuProc_Run(load_menu_bss_004A1150);
         r = 1;
         o->xA = 1;
         o->xB = 1;
-        gLoadMenuBss_004A1184[0] = 0;
-        gLoadMenuBss_004A1188[0] = 0;
+        load_menu_bss_004A1184[0] = 0;
+        load_menu_bss_004A1188[0] = 0;
     } else {
         r = 0;
     }
     if (r == 0 && (o->x4 & 0x2000)) {
-        Save_BuildOptions_1_001AB0A0(((s8 *)D_004A0900) + idx * 0xF0);
-        memset((void *)((s32)Save_GetSlotInfo_0_00188FF0(0)), 0, 8);
-        gLoadMenuBss_004A1184[0] = 0;
-        gLoadMenuBss_004A118C[0] = 128.0f;
-        gLoadMenuBss_004A1188[0] = 0;
-        MenuStack_Push_1_00189ED0(0xA);
+        Save_BuildOptions(((s8 *)D_004A0900) + idx * 0xF0);
+        memset((void *)((s32)Save_GetSlotInfo(0)), 0, 8);
+        load_menu_bss_004A1184[0] = 0;
+        load_menu_bss_004A118C[0] = 128.0f;
+        load_menu_bss_004A1188[0] = 0;
+        MenuStack_Push(0xA);
         o->x8 = 0xC;
         o->x4 = 0;
         o->x0 = 0x1A;
         o->xA = 2;
-        Snd_PlaySe_3_00131600(0x67, o->xE);
+        Snd_PlaySe(0x67, o->xE);
     }
 }
 
 
-void LoadMenu_Format_0_001942E0(s8 *arg0) {
+void LoadMenu_Format(s8 *arg0) {
     s32 r = 0;
 
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
-    switch (gLoadMenuBss_004A1188[0]) {
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
+    switch (load_menu_bss_004A1188[0]) {
     case 0:
-        gLoadMenuBss_004A1188[0]++;
+        load_menu_bss_004A1188[0]++;
         break;
     case 1:
-        if (SaveSys_StartFormat_0_001E6410(gLoadMenuBss_004A1188[0]) != -1) {
-            gLoadMenuBss_004A1188[0]++;
+        if (SaveSys_StartFormat(load_menu_bss_004A1188[0]) != -1) {
+            load_menu_bss_004A1188[0]++;
         }
         break;
     case 2:
-        SaveSys_GetResult_0_001E6080(&r);
+        SaveSys_GetResult(&r);
         if (r == 0) {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x74, 2, LoadMenu_SelectSlotB_0_00194150, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
-            gLoadMenuBss_004A1184[0] = 0;
-            gLoadMenuBss_004A1188[0] = 0;
+            MenuProc_Set(load_menu_bss_004A1150, 0x74, 2, LoadMenu_SelectSlotB, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
+            load_menu_bss_004A1184[0] = 0;
+            load_menu_bss_004A1188[0] = 0;
         }
         if (r == 1) {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x79, 2, LoadMenu_RetryB_0_00194D20, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+            MenuProc_Set(load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
-            gLoadMenuBss_004A1184[0] = 0;
-            gLoadMenuBss_004A1188[0] = 0;
+            load_menu_bss_004A1184[0] = 0;
+            load_menu_bss_004A1188[0] = 0;
         }
         break;
     }
 }
 
 
-void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
+void LoadMenu_WaitCard(s8 *arg0) {
     s32 st;
     s32 done;
     s32 b;
 
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
-    st = SaveSys_IsCardReady_0_001E6110();
-    LoadMenu_UpdateCardFlags_1_00194D90(0, gLoadMenuBss_004A1198);
-    LoadMenu_UpdateCardFlags_1_00194D90(1, gLoadMenuBss_004A119C);
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
+    st = SaveSys_IsCardReady();
+    LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
+    LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     if (st == 1) {
-        MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x79, 2, LoadMenu_RetryB_0_00194D20, 0, 1.0f);
-        MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+        MenuProc_Set(load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuProc_Run(load_menu_bss_004A1150);
         arg0[0xA] = 1;
         arg0[0xB] = 1;
-        gLoadMenuBss_004A1184[0] = 0;
-        gLoadMenuBss_004A1188[0] = 0;
+        load_menu_bss_004A1184[0] = 0;
+        load_menu_bss_004A1188[0] = 0;
         done = 1;
     } else {
         done = 0;
@@ -737,17 +737,17 @@ void LoadMenu_WaitCard_0_00194440(s8 *arg0) {
     if (done == 0) {
         b = *(s32 *)(arg0 + 4);
         if (b & 0x2000) {
-            MenuProc_Set_1_0018B150(gLoadMenuBss_004A1150, 0x75, 0, LoadMenu_Format_0_001942E0, 0, 1.0f);
-            MenuProc_Run_1_0018B320(gLoadMenuBss_004A1150);
+            MenuProc_Set(load_menu_bss_004A1150, 0x75, 0, LoadMenu_Format, 0, 1.0f);
+            MenuProc_Run(load_menu_bss_004A1150);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
-            Snd_PlaySe_3_00131600(0x67, *(u8 *)(arg0 + 0xE));
+            Snd_PlaySe(0x67, *(u8 *)(arg0 + 0xE));
         } else if (b & 0x4000) {
             arg0[0xA] = 2;
-            Snd_PlaySe_3_00131600(0x68, *(u8 *)(arg0 + 0xE));
+            Snd_PlaySe(0x68, *(u8 *)(arg0 + 0xE));
         }
     }
 }
 
 /* .data */
-U_gLoadMenuData_001F2DE0 gLoadMenuData_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

@@ -4,7 +4,7 @@
 /* used by: model_emit, sfx_all, tex_load_animated, texture_find,
    texture_hash */
 
-const s8 gTextureHashRodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 0, 0 };
-const s8 gTextureHashRodata_001FB910[0x1] = { 0x54 };
-const s8 gTextureHashRodata_001FB911[0x1] __attribute__((aligned(1))) = { 0x58 };
-const s8 gTextureHashRodata_001FB912[0x1] __attribute__((aligned(2))) = { 0x4d };
+const s8 texture_hash_rodata_001FB90B[0x5] __attribute__((aligned(1))) = { 0x58, 0, 0, 0, 0 };
+const s8 texture_hash_rodata_001FB910[0x1] = { 0x54 };
+const s8 texture_hash_rodata_001FB911[0x1] __attribute__((aligned(1))) = { 0x58 };
+const s8 texture_hash_rodata_001FB912[0x1] __attribute__((aligned(2))) = { 0x4d };

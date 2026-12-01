@@ -3,7 +3,7 @@
 typedef struct { u8 name[6]; char rest[0x1BA]; } E;
 extern E D_004B6A74[];
 
-void Pad_SetActBuffer_1_001D7CB8(s32 i, s32 j, u8 *src)
+void Pad_SetActBuffer(s32 i, s32 j, u8 *src)
 {
     s32 k;
     u8 *d = D_004B6A74[i * 4 + j].name;

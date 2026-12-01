@@ -4,16 +4,16 @@
 #include "game/data.h"
 #include "sdk/math.h"
 typedef struct { u8 c[2]; } B2;
-extern B2 gHudWarningSdata_00201E28;
+extern B2 hud_warning_sdata_00201E28;
 extern Flags8 D_00222A54[];
 
 static inline s8 *getp(void) {
-    if (gPlayerSbss_002022E4 == 0) return 0;
-    if (gPlayerSbss_002022E4->unk518 == 0) return 0;
-    return gPlayerSbss_002022E4->unk518 + 0x180;
+    if (player_sbss_002022E4 == 0) return 0;
+    if (player_sbss_002022E4->unk518 == 0) return 0;
+    return player_sbss_002022E4->unk518 + 0x180;
 }
 
-void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
+void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     u8 lo;
     s32 amp;
     s8 *p;
@@ -24,7 +24,7 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
     u8 hi;
     s32 per;
 
-    if (gPlayerSbss_002022E4 == 0) p = 0; else if (gPlayerSbss_002022E4->unk518 == 0) p = 0; else p = gPlayerSbss_002022E4->unk518 + 0x180;
+    if (player_sbss_002022E4 == 0) p = 0; else if (player_sbss_002022E4->unk518 == 0) p = 0; else p = player_sbss_002022E4->unk518 + 0x180;
     if (p == 0) return;
     if (a1 <= 0 || a1 > 2) return;
     switch (a0) {
@@ -54,15 +54,15 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
     }
     amp = (u8)((hi - lo) / 2);
     amp = (u8)((f32)(lo + (u8)amp) + u2f(amp) * sinf(TWO_PI * (f32)(a2 % (u8)per) / u2f(per)));
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x42, 0x44);
-    GsPkt_Flush_1_001544C0();
-    Hud_DrawQuad_1_001BC610(-320, -224.0f + gHudWarningSbss_002022E0, 320, 224.0f - gHudWarningSbss_002022E0, a << 24 | b << 16 | g << 8 | r, 1, 0);
-    Hud_DrawQuad_1_001BC610(-320, -224.0f + gHudWarningSbss_002022E0, 320, 224.0f - gHudWarningSbss_002022E0, (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x42, 0x44);
+    GsPkt_Flush();
+    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0, a << 24 | b << 16 | g << 8 | r, 1, 0);
+    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0, (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
 }
 
 
-void Hud_DrawOverlay_0_001BCB60(void) {
+void Hud_DrawOverlay(void) {
     ActorCtl *p;
     ActorCtl *q;
     u32 c;
@@ -73,28 +73,28 @@ void Hud_DrawOverlay_0_001BCB60(void) {
 
     p = Player_GetCtl();
     if (p == 0) return;
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x40, gGsPacketBss_002F1420[0]);
-    GsPkt_SetReg_3_001543E0(0x41, gGsPacketBss_002F1420[0]);
-    GsPkt_Flush_1_001544C0();
-    gHudWarningSbss_002022E0 = (Option_GetByte2_0_001A94A0() == 2) ? 0x2C : 0;
-    Hud_DrawCompass_0_001BBCC0();
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
+    GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
+    GsPkt_Flush();
+    hud_warning_sbss_002022E0 = (Option_GetByte2() == 2) ? 0x2C : 0;
+    Hud_DrawCompass();
     if (p->i5 == 1) {
         q = Player_GetCtl();
         if (q != 0 && (q->x3D5 == 3 || q->x3D5 == 4) && D_00222A54[0].f.b2) {
-            GsPkt_BeginAD_3_001545D0();
-            GsPkt_SetReg_3_001543E0(0x42, 0x48);
-            GsPkt_Flush_1_001544C0();
-            Hud_DrawQuad_1_001BC610(-8, -8, 8, 8, -0x8000, 1, q->x450);
+            GsPkt_BeginAD();
+            GsPkt_SetReg(0x42, 0x48);
+            GsPkt_Flush();
+            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, q->x450);
         }
     } else if (p->i5 == 2) {
         q = Player_GetCtl();
         if (q != 0) {
             c = (u32)(128.0f * (-1.0f * (q->x3D0 / -0.17453293f))) << 24;
-            GsPkt_BeginAD_3_001545D0();
-            GsPkt_SetReg_3_001543E0(0x42, 0x44);
-            GsPkt_Flush_1_001544C0();
-            Hud_DrawQuad_1_001BC610(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->x3B0);
+            GsPkt_BeginAD();
+            GsPkt_SetReg(0x42, 0x44);
+            GsPkt_Flush();
+            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->x3B0);
         }
     }
     i = p->x3BE;
@@ -105,19 +105,19 @@ void Hud_DrawOverlay_0_001BCB60(void) {
         } else {
             k = (f32)(n * 96) / 12.0f;
         }
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x42, 0x48);
-        GsPkt_Flush_1_001544C0();
-        Hud_DrawQuad_1_001BC610(-0x140, -224.0f + (f32)gHudWarningSbss_002022E0, 0x140, 224.0f - (f32)gHudWarningSbss_002022E0, (k << 24) | 0x80, 1, 0);
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x48);
+        GsPkt_Flush();
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140, 224.0f - (f32)hud_warning_sbss_002022E0, (k << 24) | 0x80, 1, 0);
     }
-    i = PlayerData_GetStatusTimer_0_001CE200(2);
+    i = PlayerData_GetStatusLevel(2);
     if (i != 0) {
-        t = gHudWarningSdata_00201E28;
+        t = hud_warning_sdata_00201E28;
         c = t.c[i - 1] << 24;
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x42, 0x44);
-        GsPkt_Flush_1_001544C0();
-        Hud_DrawQuad_1_001BC610(-0x140, -224.0f + (f32)gHudWarningSbss_002022E0, 0x140, 224.0f - (f32)gHudWarningSbss_002022E0, c, 1, 0);
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x44);
+        GsPkt_Flush();
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140, 224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
     }
-    Hud_DrawWarning_0_001BC7A0(p->x420, p->x421, p->x422);
+    Hud_DrawWarning(p->x420, p->x421, p->x422);
 }

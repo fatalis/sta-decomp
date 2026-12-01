@@ -6,72 +6,72 @@
 typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
-extern Rec20a gStorageDrawData_001F32F0;
-void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f);
-void Storage_Update_0_001A3380(S *arg0);
-void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2);
-void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
-void * Msg_GetText_2_00195B10(int);
-void * PlayerData_Get_2_001C9BA0(void);
-void Menu_DrawStatRing_0_00186440(f32, s8 *, s8 *, s8 *, s8 *);
-void Menu_DrawRingD_0_00185510(f32, s8 *);
-void Menu_DrawRingE_0_00185B40(f32, s8 *);
-void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
-s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-void Snd_PlaySe_3_00131600(s32, s32);
+extern Rec20a storage_draw_data_001F32F0;
+void Storage_DrawStatus(u8 *unused, f32 f);
+void Storage_Update(S *arg0);
+void StorageProc_Pos(s32 arg0, void *arg1, void *arg2);
+void Text_Draw(s32, s32, u32, f32, f32, f32);
+void * Msg_GetText(int);
+void * PlayerData_Get(void);
+void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
+void Menu_DrawRingD(f32, s8 *);
+void Menu_DrawRingE(f32, s8 *);
+void Menu_DrawFrame(f32, s32, s32, s32);
+s32 UiAnim_SetTarget(f32, s32, s32);
+void Snd_PlaySe(s32, s32);
 
 
 
-void Storage_Draw_0_001A30E0(u8 * arg0) {
+void Storage_Draw(u8 * arg0) {
     ColorWord c;
 
-    Menu_SetFlags_0_0018A310(0xC);
-    if (!(gStorageDrawSdata_00201D90 <= -2.49f)) {
-        Storage_DrawStatus_0_001A31E0(arg0, gStorageDrawSdata_00201D90);
+    Menu_SetFlags(0xC);
+    if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
+        Storage_DrawStatus(arg0, storage_draw_sdata_00201D90);
     }
     if (arg0[8] == 0x1F) {
-        gStorageDrawSdata_00201D90 = Approachf_3_00187770(gStorageDrawSdata_00201D90, -0.02f, 3.5f);
+        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (D_004A4350[0] >= 0) {
-            Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
+            Text_Draw((s32)Msg_GetText(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
         }
     } else {
-        gStorageDrawSdata_00201D90 = Approachf_3_00187770(gStorageDrawSdata_00201D90, -2.99f, 3.5f);
+        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -2.99f, 3.5f);
     }
 }
 
-void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get_2_001C9BA0(); a = (s8 *)Player_GetBodyState_1_001C9B60(); b = PlayerData_Get_2_001C9BA0(); if (Player_Exists_3_001C9BF0()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing_0_00186440(f, p, q, 0, 0); Menu_DrawRingD_0_00185510(f, b); Menu_SetOffset_0_00185B30(0, 0); Menu_DrawRingE_0_00185B40(f, a); UiAnim_UpdateAll_1_0017F5C0(); Menu_DrawFrame_0_00185390(f, 1, 4, D_004A4350[0]); }
+void Storage_DrawStatus(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get(); a = (s8 *)Player_GetBodyState(); b = PlayerData_Get(); if (Player_Exists()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing(f, p, q, 0, 0); Menu_DrawRingD(f, b); Menu_SetOffset(0, 0); Menu_DrawRingE(f, a); UiAnim_UpdateAll(); Menu_DrawFrame(f, 1, 4, D_004A4350[0]); }
 
 
-void Storage_Open_0_001A32A0(Word1 * p) {
+void Storage_Open(Word1 * p) {
     Rec20a q;
     Rec1ca a;
 
     switch (p->x0) {
     case 0x19:
         D_004A4350[0] = 0;
-        q = gStorageDrawData_001F32F0;
-        a.p = gStorageDrawData_001F32A0;
+        q = storage_draw_data_001F32F0;
+        a.p = storage_draw_data_001F32A0;
         a.n = 4;
-        a.fn = Storage_GetEntry_0_001A3560;
+        a.fn = Storage_GetEntry;
         a.f = -3.0f;
-        a.cb = StorageProc_Pos_0_001A3500;
+        a.cb = StorageProc_Pos;
         a.a = 0;
         a.b = 0;
-        UiAnim_SetColor_0_0017F890(0, &q, &a);
-        UiAnim_SetVisible_1_0017F7C0(0, 1, 1);
-        UiAnim_SetTarget_1_0017F470(D_004A4350[0], 0, 1);
+        UiAnim_SetColor(0, &q, &a);
+        UiAnim_SetVisible(0, 1, 1);
+        UiAnim_SetTarget(D_004A4350[0], 0, 1);
         break;
     case 0x16:
-        Storage_Update_0_001A3380(p);
+        Storage_Update(p);
         break;
     }
 }
 
-static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget_1_0017F470(v, i, k); }
+static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget(v, i, k); }
 
 
-void Storage_Update_0_001A3380(S *arg0) {
+void Storage_Update(S *arg0) {
     s32 temp_v1;
     s32 var_s0;
 
@@ -88,39 +88,39 @@ void Storage_Update_0_001A3380(S *arg0) {
             var_s0 = 0;
         }
     } else if (temp_v1 & 0x2000) {
-        gShopDrawBss_004A3320[0] = var_s0 + 1;
-        arg0->b9 = gShopDrawBss_004A3320[0];
+        shop_draw_bss_004A3320[0] = var_s0 + 1;
+        arg0->b9 = shop_draw_bss_004A3320[0];
         arg0->b8 = 0x22;
-        MenuStack_Push_1_00189ED0(0x1F);
-        UiAnim_SetVisible_1_0017F7C0(0, 0, 0);
+        MenuStack_Push(0x1F);
+        UiAnim_SetVisible(0, 0, 0);
         arg0->input = 0;
         arg0->state = 0x1A;
-        Snd_PlaySe_3_00131600(0x69, arg0->bE);
+        Snd_PlaySe(0x69, arg0->bE);
     } else if (temp_v1 & 0x4000) {
         D_004A4350[0] = 0;
-        UiAnim_SetVisible_1_0017F7C0(0, 0, 0);
+        UiAnim_SetVisible(0, 0, 0);
         arg0->b8 = 0x12;
         arg0->input = 0;
         arg0->state = 0x1A;
-        Shop_ResetPrices_0_001A2DE0();
-        Shop_RecalcPrices_0_001A2EA0();
-        Snd_PlaySe_3_00131600(0x65, arg0->bE);
+        Shop_ResetPrices();
+        Shop_RecalcPrices();
+        Snd_PlaySe(0x65, arg0->bE);
     }
     if (UiAnim_SetTargetTo(0, 0, D_004A4350[0]) != 0) {
         if (D_004A4350[0] != var_s0) {
-            Snd_PlaySe_3_00131600(0x66, arg0->bE);
+            Snd_PlaySe(0x66, arg0->bE);
         }
         D_004A4350[0] = var_s0;
     }
     arg0->input = 0;
 }
 
-void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2) {
+void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
     void *sp4C;
 
-    UiAnim_Get_1_0017F840(0, &sp4C);
+    UiAnim_Get(0, &sp4C);
     M2C_FIELD(arg1, f32 *, 0x14) = (f32) (M2C_FIELD(arg2, f32 *, 8) - (f32) arg0);
 }
 
 /* .rodata */
-const int gStorageDrawRodata_001FD82C[0x1] = { 0 };
+const int storage_draw_rodata_001FD82C[0x1] = { 0 };

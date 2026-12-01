@@ -11,22 +11,22 @@ typedef struct { char p0[8]; u8 idx; char p9[7]; s32 type; char p14[4]; union { 
 typedef struct { s32 v; char rest[0x254]; } E;
 /* a view of ScriptMgr, not merged */
 typedef struct { char p0[4]; s32 n; char p8[0x28C]; E e[1]; } S;
-extern B *gEnemyScriptSbss_00201FA8;
-extern S *gScriptEventSbss_00201FA4;
-void *Script_GetArgPtr_2_00165130(void *, u8);
+extern B *enemy_script_sbss_00201FA8;
+extern S *script_event_sbss_00201FA4;
+void *Script_GetArgPtr(void *, u8);
 
-void ScrCmd_GetArg0_2_00164CC0(ScriptCmd *arg0) {
-    Script_GetArgPtr_2_00165130((void *)arg0, 0);
+void ScrCmd_GetArg0(ScriptCmd *arg0) {
+    Script_GetArgPtr((void *)arg0, 0);
 }
 
-void ScrCmd_Nop_2_00164CD0(void) {
+void ScrCmd_Nop(void) {
 
 }
 
-void ScrCmd_GetVar_1_00164CE0(ScriptCmd *a0) {
-    ScrVar *e = (ScrVar *)(((s8 *)gEnemyScriptSbss_00201FA8) + a0->args[0].v.i * 8 + 0xD8);
+void ScrCmd_GetVar(ScriptCmd *a0) {
+    ScrVar *e = (ScrVar *)(((s8 *)enemy_script_sbss_00201FA8) + a0->args[0].v.i * 8 + 0xD8);
     s32 t = e->type;
-    Val *d = Script_GetArgPtr_2_00165130(a0, 2);
+    Val *d = Script_GetArgPtr(a0, 2);
     switch (t) {
     case 0: d->c = e->v.c; break;
     case 1: d->uc = e->v.uc; break;
@@ -38,8 +38,8 @@ void ScrCmd_GetVar_1_00164CE0(ScriptCmd *a0) {
     }
 }
 
-void ScrCmd_SetVar_1_00164DC0(A * a) {
-    Rec8c *e = &gEnemyScriptSbss_00201FA8->e[a->idx];
+void ScrCmd_SetVar(A * a) {
+    Rec8c *e = &enemy_script_sbss_00201FA8->e[a->idx];
     e->type = a->type;
     switch (e->type) {
     case 0: e->v.i = a->v.c; break;
@@ -52,30 +52,30 @@ void ScrCmd_SetVar_1_00164DC0(A * a) {
     }
 }
 
-void ScrCmd_ResetAllSlots_0_00164E80(void)
+void ScrCmd_ResetAllSlots(void)
 {
     s32 i;
-    for (i = 0; i < gScriptEventSbss_00201FA4->n; i++)
-        gScriptEventSbss_00201FA4->e[i].v = 0;
+    for (i = 0; i < script_event_sbss_00201FA4->n; i++)
+        script_event_sbss_00201FA4->e[i].v = 0;
 }
 
-void ScrCmd_NopB_2_00164EC0(void) {
-
-}
-
-void ScrCmd_NopC_2_00164ED0(void) {
+void ScrCmd_NopB(void) {
 
 }
 
-
-void ScrCmd_SendEvent_1_00164EE0(ScriptCmd *arg0) {
-    Script_SendEventImpl_1_00166DA0(gScriptEventSbss_00201FA4, arg0->args[0].v.i, 0);
-}
-
-void ScrCmd_NopD_2_00164EF0(void) {
+void ScrCmd_NopC(void) {
 
 }
 
-void ScrCmd_NopE_2_00164F00(void) {
+
+void ScrCmd_SendEvent(ScriptCmd *arg0) {
+    Script_SendEventImpl(script_event_sbss_00201FA4, arg0->args[0].v.i, 0);
+}
+
+void ScrCmd_NopD(void) {
+
+}
+
+void ScrCmd_NopE(void) {
 
 }

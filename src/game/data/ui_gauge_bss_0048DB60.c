@@ -4,6 +4,6 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: font_load, menu, menu_draw, ui_gauge */
 
-u8 gEquipDrawBss_00496B60[0x1000];
-u8 gEquipDrawBss_00495B60[0x1000];
-u8 gMenuDrawBss_0048DB60[0x8000];
+u8 equip_draw_bss_00496B60[0x1000];
+u8 equip_draw_bss_00495B60[0x1000];
+u8 menu_draw_bss_0048DB60[0x8000];

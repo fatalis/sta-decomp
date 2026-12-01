@@ -22,17 +22,17 @@ typedef struct {
     u8 b2 : 1;
 } Src;
 typedef struct { Rec10E v[3]; s32 x30[4]; u32 fl; s32 x44[3]; Rec10E uv[3]; u32 col[3]; } Tri;
-typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing_0_00156450;
-typedef f32 Mtx_Draw_ShadowDisc_0_00156920[4][4];
-typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc_0_00156920 x20; s32 x60; } S;
-extern s32 gDrawSbss_00201F3C;
-extern f32 gMatrixFromData_001F2140[0x4];
-extern f32 gMatrixFromData_001F2130[0x4];
-extern u8 gGameMainBss_002F1840[];
-void Draw_Prim_1_00155DB0(Tri *t);
+typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing;
+typedef f32 Mtx_Draw_ShadowDisc[4][4];
+typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc x20; s32 x60; } S;
+extern s32 draw_sbss_00201F3C;
+extern f32 matrix_from_data_001F2140[0x4];
+extern f32 matrix_from_data_001F2130[0x4];
+extern u8 game_main_bss_002F1840[];
+void Draw_Prim(Tri *t);
 
 
-void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
+void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Pkt p;
     s32 x0, y0, x1, y1;
     p.prim = 0x46;
@@ -58,18 +58,18 @@ void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     p.xy[1].y = y0;
     p.xy[2].x = x0;
     p.xy[2].y = y1;
-    Draw_Prim_1_00155DB0(&p);
+    Draw_Prim(&p);
     p.xy[0].x = x1;
     p.xy[0].y = y0;
     p.xy[1].x = x1;
     p.xy[1].y = y1;
     p.xy[2].x = x0;
     p.xy[2].y = y1;
-    Draw_Prim_1_00155DB0(&p);
+    Draw_Prim(&p);
 }
 
 
-void Draw_Sprite_1_00155BD0(void * s_in) {
+void Draw_Sprite(void * s_in) {
     Src * s = (Src *)s_in;
 
     Pkt p;
@@ -101,7 +101,7 @@ void Draw_Sprite_1_00155BD0(void * s_in) {
         p.uv[2].x = s->x20;
         p.uv[2].y = s->x34;
     }
-    Draw_Prim_1_00155DB0(&p);
+    Draw_Prim(&p);
     p.xy[0].x = s->x10;
     p.xy[0].y = s->x4;
     p.xy[1].x = s->x10;
@@ -116,10 +116,10 @@ void Draw_Sprite_1_00155BD0(void * s_in) {
         p.uv[2].x = s->x20;
         p.uv[2].y = s->x34;
     }
-    Draw_Prim_1_00155DB0(&p);
+    Draw_Prim(&p);
 }
 
-void Draw_Prim_1_00155DB0(Tri *t) {
+void Draw_Prim(Tri *t) {
     Qword q;
     Qword *p;
     u32 fl;
@@ -131,7 +131,7 @@ void Draw_Prim_1_00155DB0(Tri *t) {
     q.q = 0;
     fl = t->fl;
     if (fl & 0x10) {
-        p = (Qword *)GsPkt_Alloc_3_00154A80(12);
+        p = (Qword *)GsPkt_Alloc(12);
         q.w[0] = 0x1000000B;
         q.w[3] = 0x6C0AC000;
         p[0] = q;
@@ -240,7 +240,7 @@ void Draw_Prim_1_00155DB0(Tri *t) {
             p += 11;
         }
     } else {
-        p = (Qword *)GsPkt_Alloc_3_00154A80(9);
+        p = (Qword *)GsPkt_Alloc(9);
         q.w[0] = 0x10000008;
         q.w[3] = 0x6C07C000;
         p[0] = q;
@@ -283,16 +283,16 @@ void Draw_Prim_1_00155DB0(Tri *t) {
         p += 8;
     }
     q.q = 0;
-    q.w[3] = gDrawSbss_00201F3C | 0x15000000;
+    q.w[3] = draw_sbss_00201F3C | 0x15000000;
     p[0] = q;
-    GsPkt_CloseChain_1_001549D0();
+    GsPkt_CloseChain();
 }
 
 
-void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
-    V_Draw_SelectionRing_0_00156450 v180;
-    V_Draw_SelectionRing_0_00156450 v150;
-    V_Draw_SelectionRing_0_00156450 v120;
+void Draw_SelectionRing(void *p, u32 col, f32 h) {
+    V_Draw_SelectionRing v180;
+    V_Draw_SelectionRing v150;
+    V_Draw_SelectionRing v120;
     f32 sn[4];
     f32 cs[4];
     Vec f0;
@@ -316,7 +316,7 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
     v180.mode = ((u64)x << 6) | 2;
     memcpy(&v120, &v180, 0x30);
     memcpy(&v150, &v180, 0x30);
-    Vu0_LoadMatrixVf1_3_001DC348(p);
+    Vu0_LoadMatrixVf1(p);
     for (i = 0, a = 0.39269908f; i < 4; i++, a += 0.39269908f) {
         sn[i] = sinf(a);
         cs[i] = cosf(a);
@@ -331,7 +331,7 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
             f0.y = ty;
             f0.z = 0.0f;
             f0.w = 1.0f;
-            Vu0_ProjectToScreen_5_001DC398(&v180, &f0);
+            Vu0_ProjectToScreen(&v180, &f0);
         }
         b = 0.8975979f + a;
         tx = cosf(b);
@@ -340,7 +340,7 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
         e0.y = ty;
         e0.z = 0.0f;
         e0.w = 1.0f;
-        Vu0_ProjectToScreen_5_001DC398(&v180.b, &e0);
+        Vu0_ProjectToScreen(&v180.b, &e0);
         for (j = 0; j < 4; j++) {
             if (j == 0) {
                 memcpy(&v150, &v180.b, 0x10);
@@ -352,7 +352,7 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
             if (h < 0.0f) d0.z = sn[j];
             else d0.z = -sn[j];
             d0.w = 1.0f;
-            Vu0_ProjectToScreen_5_001DC398(&v150.b, &d0);
+            Vu0_ProjectToScreen(&v150.b, &d0);
         }
         if (h != 0.0f) {
             if (i != 0) {
@@ -360,11 +360,11 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
             } else {
                 sceVu0CopyVector(&c0, &f0);
                 c0.z = h;
-                Vu0_ProjectToScreen_5_001DC398(&v120, &c0);
+                Vu0_ProjectToScreen(&v120, &c0);
             }
             sceVu0CopyVector(&b0, &e0);
             b0.z = h;
-            Vu0_ProjectToScreen_5_001DC398(&v120.b, &b0);
+            Vu0_ProjectToScreen(&v120.b, &b0);
             memcpy(&v150, &v180, 0x10);
             memcpy(&v150.b, &v120, 0x10);
             for (j = 0; j < 4; j++) {
@@ -378,7 +378,7 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
                 if (h < 0.0f) d0.z = b0.z - sn[j];
                 else d0.z = b0.z + sn[j];
                 d0.w = 1.0f;
-                Vu0_ProjectToScreen_5_001DC398(&v150.b, &d0);
+                Vu0_ProjectToScreen(&v150.b, &d0);
             }
         } else {
             for (j = 0; j < 4; j++) {
@@ -391,18 +391,18 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
                 d0.y = e0.y * cs[j];
                 d0.z = sn[j];
                 d0.w = 1.0f;
-                Vu0_ProjectToScreen_5_001DC398(&v150.b, &d0);
+                Vu0_ProjectToScreen(&v150.b, &d0);
             }
         }
     }
 }
 
 
-void Draw_ShadowDisc_0_00156920(S *s) {
-    Mtx_Draw_ShadowDisc_0_00156920 a;
-    Mtx_Draw_ShadowDisc_0_00156920 b;
-    Mtx_Draw_ShadowDisc_0_00156920 d;
-    Mtx_Draw_ShadowDisc_0_00156920 c;
+void Draw_ShadowDisc(S *s) {
+    Mtx_Draw_ShadowDisc a;
+    Mtx_Draw_ShadowDisc b;
+    Mtx_Draw_ShadowDisc d;
+    Mtx_Draw_ShadowDisc c;
     sceVu0UnitMatrix(a);
     a[0][0] = s->xC;
     a[1][1] = s->xC;
@@ -413,16 +413,16 @@ void Draw_ShadowDisc_0_00156920(S *s) {
     b[2][2] = 1.0f;
     sceVu0CopyVector(b[2], s->x10);
     b[2][3] = 0.0f;
-    sceVu0CopyVector(b[1], gMatrixFromData_001F2140);
+    sceVu0CopyVector(b[1], matrix_from_data_001F2140);
     sceVu0OuterProduct(b[0], b[1], b[2]);
     if (sqrtf(sceVu0InnerProduct(b[0], b[0])) < 1e-5f) {
-        sceVu0CopyVector(b[0], gMatrixFromData_001F2130);
+        sceVu0CopyVector(b[0], matrix_from_data_001F2130);
     } else {
         sceVu0Normalize(b[0], b[0]);
     }
     sceVu0OuterProduct(b[1], b[2], b[0]);
     if (sqrtf(sceVu0InnerProduct(b[1], b[1])) < 1e-5f) {
-        sceVu0CopyVector(b[0], gMatrixFromData_001F2140);
+        sceVu0CopyVector(b[0], matrix_from_data_001F2140);
     } else {
         sceVu0Normalize(b[1], b[1]);
     }
@@ -430,6 +430,6 @@ void Draw_ShadowDisc_0_00156920(S *s) {
     sceVu0CopyVector(a[3], s->x0);
     a[3][3] = 1.0f;
     sceVu0MulMatrix(c, s->x20, a);
-    sceVu0MulMatrix(d, gGameMainBss_002F1840, c);
-    Draw_SelectionRing_0_00156450(d, s->x60, s->x1C / s->xC);
+    sceVu0MulMatrix(d, game_main_bss_002F1840, c);
+    Draw_SelectionRing(d, s->x60, s->x1C / s->xC);
 }

@@ -14,7 +14,7 @@ typedef struct {
     s8 pad194[0x44];
     u8 flags;
 } MapSfxArea;
-typedef struct { s32 a; u8 b0:1; u8 b1:1; } Slot_MapObj_SetSfxFlag_0_001B11F0;
+typedef struct { s32 a; u8 b0:1; u8 b1:1; } Slot_MapObj_SetSfxFlag;
 typedef struct {
     s32 id;
     s8 pad4[0x74];
@@ -22,22 +22,22 @@ typedef struct {
     s8 pad7A[0xD6];
     MapSfxEntry *ents;
     s8 pad154[0x3C];
-    Slot_MapObj_SetSfxFlag_0_001B11F0 *x190;
+    Slot_MapObj_SetSfxFlag *x190;
     s8 pad194[0x44];
     u8 x1D8;
-} Chr_MapObj_SetSfxFlag_0_001B11F0;
-typedef struct { s32 id; u8 pad[0x154]; u8 *p; } Obj_MapObj_GetSfxMatrix_0_001B1050;
+} Chr_MapObj_SetSfxFlag;
+typedef struct { s32 id; u8 pad[0x154]; u8 *p; } Obj_MapObj_GetSfxMatrix;
 typedef struct { s8 pad[0xB6]; u8 a, b, c, d; } Sub;
-typedef struct { s32 id; s8 pad[0x154]; Sub *sub; s8 pad2[0x1D8-0x15C]; u8 flags; } Obj_MapObj_GetCamera_0_001B1560;
-typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[3]; s8 v; s8 pad3[0xE]; } Ent_MapObj_SetNodeFlag_0_001B16E0;
-typedef struct { s32 id; s8 pad[0x68]; u16 n; s8 pad1[0x134-0x6E]; Ent_MapObj_SetNodeFlag_0_001B16E0 *ents; s8 pad2[0x1D8-0x138]; u8 flags; } Obj_MapObj_GetSfxMatrix_0_001B1050_;
+typedef struct { s32 id; s8 pad[0x154]; Sub *sub; s8 pad2[0x1D8-0x15C]; u8 flags; } Obj_MapObj_GetCamera;
+typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[3]; s8 v; s8 pad3[0xE]; } Ent_MapObj_SetNodeFlag;
+typedef struct { s32 id; s8 pad[0x68]; u16 n; s8 pad1[0x134-0x6E]; Ent_MapObj_SetNodeFlag *ents; s8 pad2[0x1D8-0x138]; u8 flags; } Obj_MapObj_GetSfxMatrix_;
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[0x12]; } Ent;
-typedef struct { s32 id; s8 pad[0xA8]; Ent *cur; s8 pad1[0x134 - 0xB0]; Ent *ents; } Obj_MapObj_GetCount_0_001B17E0;
+typedef struct { s32 id; s8 pad[0xA8]; Ent *cur; s8 pad1[0x134 - 0xB0]; Ent *ents; } Obj_MapObj_GetCount;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x14]; } E;
 typedef struct { s32 x0; u8 pad4[0xAC]; E *xB0; u8 padB4[0x84]; E *x138; } X;
-extern s32 gMapSbss_00201E80;
-extern MapObjArea **gPlayerSbss_002022BC;
-void Sfx_SetFlag_0_00167640(void *, int);
+extern s32 map_sbss_00201E80;
+extern MapObjArea **player_sbss_002022BC;
+void Sfx_SetFlag(void *, int);
 
 static inline s32 isActiveSfxSlot(MapSfxArea **slot) {
     s32 active;
@@ -50,7 +50,7 @@ static inline s32 isActiveSfxSlot(MapSfxArea **slot) {
 }
 
 static inline MapSfxArea **getMapAreaSlot(s32 index) {
-    return ((MapSfxArea ***)&gMapSbss_00201E80)[index];
+    return ((MapSfxArea ***)&map_sbss_00201E80)[index];
 }
 
 static inline MapSfxArea *findSfxArea(s32 id) {
@@ -78,31 +78,31 @@ static inline s32 findSfxIndex(MapSfxArea *area, s32 key) {
     return -1;
 }
 
-void MapObj_SetSfxMatrix_0_001B0EB0(s32 id, s32 key, Mtx *matrix) {
+void MapObj_SetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     s32 index;
     MapObjArea *area;
 
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_SetMatrixOrAim_0_00167740(((MapSfxSlot *)area->x190)[index].effect, matrix);
+        Sfx_SetMatrixOrAim(((MapSfxSlot *)area->x190)[index].effect, matrix);
     }
 }
 
-void MapObj_GetSfxMatrix_0_001B1050(s32 id, s32 key, Mtx *matrix) {
+void MapObj_GetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     s32 index;
     MapObjArea *area;
 
     area = findSfxArea(id);
     index = findSfxIndex(findSfxArea(id), key);
     if (area != NULL && index != -1) {
-        Sfx_GetMatrix_1_001676E0(((MapSfxSlot *)area->x190)[index].effect, (f32 (*)[4])matrix);
+        Sfx_GetMatrix(((MapSfxSlot *)area->x190)[index].effect, (f32 (*)[4])matrix);
     }
 }
 
-#define C (((Chr_MapObj_SetSfxFlag_0_001B11F0 ***)&gMapSbss_00201E80)[2])
-#define D (((Chr_MapObj_SetSfxFlag_0_001B11F0 ***)&gMapSbss_00201E80)[3])
-static inline s32 ok_MapObj_SetSfxFlag_0_001B11F0(Chr_MapObj_SetSfxFlag_0_001B11F0 **p) {
+#define C (((Chr_MapObj_SetSfxFlag ***)&map_sbss_00201E80)[2])
+#define D (((Chr_MapObj_SetSfxFlag ***)&map_sbss_00201E80)[3])
+static inline s32 ok_MapObj_SetSfxFlag(Chr_MapObj_SetSfxFlag **p) {
     s32 r;
     if (p != 0) {
         r = ((*p)->x1D8 & 1) != 0;
@@ -111,14 +111,14 @@ static inline s32 ok_MapObj_SetSfxFlag_0_001B11F0(Chr_MapObj_SetSfxFlag_0_001B11
     }
     return r;
 }
-static inline Chr_MapObj_SetSfxFlag_0_001B11F0 *find_MapObj_SetSfxFlag_0_001B11F0(s32 id) {
-    Chr_MapObj_SetSfxFlag_0_001B11F0 **c = C;
-    Chr_MapObj_SetSfxFlag_0_001B11F0 *r = 0;
-    if (ok_MapObj_SetSfxFlag_0_001B11F0(c) && (*c)->id == id) r = *c;
-    if (ok_MapObj_SetSfxFlag_0_001B11F0(c = D) && (*c)->id == id) r = *c;
+static inline Chr_MapObj_SetSfxFlag *find_MapObj_SetSfxFlag(s32 id) {
+    Chr_MapObj_SetSfxFlag **c = C;
+    Chr_MapObj_SetSfxFlag *r = 0;
+    if (ok_MapObj_SetSfxFlag(c) && (*c)->id == id) r = *c;
+    if (ok_MapObj_SetSfxFlag(c = D) && (*c)->id == id) r = *c;
     return r;
 }
-static inline s32 lookup_MapObj_SetSfxFlag_0_001B11F0(Chr_MapObj_SetSfxFlag_0_001B11F0 *c, s32 key) {
+static inline s32 lookup_MapObj_SetSfxFlag(Chr_MapObj_SetSfxFlag *c, s32 key) {
     s32 i;
     if (c == 0) {
         return -1;
@@ -131,15 +131,15 @@ static inline s32 lookup_MapObj_SetSfxFlag_0_001B11F0(Chr_MapObj_SetSfxFlag_0_00
     return -1;
 }
 
-void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
+void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2) {
     s32 idx;
-    Chr_MapObj_SetSfxFlag_0_001B11F0 *t;
-    t = find_MapObj_SetSfxFlag_0_001B11F0(id);
-    idx = lookup_MapObj_SetSfxFlag_0_001B11F0(find_MapObj_SetSfxFlag_0_001B11F0(id), key);
+    Chr_MapObj_SetSfxFlag *t;
+    t = find_MapObj_SetSfxFlag(id);
+    idx = lookup_MapObj_SetSfxFlag(find_MapObj_SetSfxFlag(id), key);
     if (t != 0 && idx != -1) {
-        Slot_MapObj_SetSfxFlag_0_001B11F0 *s = &t->x190[idx];
+        Slot_MapObj_SetSfxFlag *s = &t->x190[idx];
         s->b1 = 1;
-        Sfx_SetFlag_0_00167640((void *)(s->a), (int)(a2));
+        Sfx_SetFlag((void *)(s->a), (int)(a2));
     }
 }
 #undef C
@@ -147,13 +147,13 @@ void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
 #undef C
 #undef D
 
-#define C (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[2])
-#define D (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[3])
+#define C (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[2])
+#define D (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[3])
 static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((MapObjArea *)*p)->x1D8b & 1) != 0; else return 0; }
 static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((MapObjArea *)*p)->x1D8b & 1) != 0; return r; }
 
-s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
-    Obj_MapObj_GetSfxMatrix_0_001B1050 *v0 = NULL;
+s32 MapObj_SetCamera(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
+    Obj_MapObj_GetSfxMatrix *v0 = NULL;
     s32 v1;
     if (C != NULL) {
         v1 = (((MapObjArea *)*C)->x1D8b & 1) != 0;
@@ -177,21 +177,21 @@ s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
 #undef C
 #undef D
 
-#define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera_0_001B1560 ***, 8)
-#define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera_0_001B1560 ***, 0xC)
-static inline s32 isAct_MapObj_GetSfxMatrix_0_001B1050(Obj_MapObj_GetCamera_0_001B1560 **p) {
+#define P8 M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetCamera ***, 8)
+#define PC M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetCamera ***, 0xC)
+static inline s32 isAct_MapObj_GetSfxMatrix(Obj_MapObj_GetCamera **p) {
     if (p != NULL) return ((*p)->flags & 1) != 0;
     return 0;
 }
-static inline Obj_MapObj_GetCamera_0_001B1560 *findObj_MapObj_GetSfxMatrix_0_001B1050(s32 id) {
-    Obj_MapObj_GetCamera_0_001B1560 *r = NULL;
-    if (isAct_MapObj_GetSfxMatrix_0_001B1050(P8) && (*P8)->id == id) r = *P8;
-    if (isAct_MapObj_GetSfxMatrix_0_001B1050(PC) && (*PC)->id == id) r = *PC;
+static inline Obj_MapObj_GetCamera *findObj_MapObj_GetSfxMatrix(s32 id) {
+    Obj_MapObj_GetCamera *r = NULL;
+    if (isAct_MapObj_GetSfxMatrix(P8) && (*P8)->id == id) r = *P8;
+    if (isAct_MapObj_GetSfxMatrix(PC) && (*PC)->id == id) r = *PC;
     return r;
 }
 
-s32 MapObj_GetCamera_0_001B1560(s32 id, f32 * a, f32 * b, f32 * c, f32 * d) {
-    Obj_MapObj_GetCamera_0_001B1560 *o = findObj_MapObj_GetSfxMatrix_0_001B1050(id);
+s32 MapObj_GetCamera(s32 id, f32 * a, f32 * b, f32 * c, f32 * d) {
+    Obj_MapObj_GetCamera *o = findObj_MapObj_GetSfxMatrix(id);
     if (o == NULL) return -1;
     *a = o->sub->a;
     *b = o->sub->b;
@@ -206,19 +206,19 @@ s32 MapObj_GetCamera_0_001B1560(s32 id, f32 * a, f32 * b, f32 * c, f32 * d) {
 #undef P8
 #undef PC
 
-#define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_0_001B1050_ ***, 8)
-#define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_0_001B1050_ ***, 0xC)
-static inline s32 isAct_MapObj_SetNodeFlag_0_001B16E0(Obj_MapObj_GetSfxMatrix_0_001B1050_ **p) {
+#define P8 M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 8)
+#define PC M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 0xC)
+static inline s32 isAct_MapObj_SetNodeFlag(Obj_MapObj_GetSfxMatrix_ **p) {
     if (p != NULL) return ((*p)->flags & 1) != 0;
     return 0;
 }
-static inline Obj_MapObj_GetSfxMatrix_0_001B1050_ *findObj_MapObj_SetNodeFlag_0_001B16E0(s32 id) {
-    Obj_MapObj_GetSfxMatrix_0_001B1050_ *r = NULL;
-    if (isAct_MapObj_SetNodeFlag_0_001B16E0(P8) && (*P8)->id == id) r = *P8;
-    if (isAct_MapObj_SetNodeFlag_0_001B16E0(PC) && (*PC)->id == id) r = *PC;
+static inline Obj_MapObj_GetSfxMatrix_ *findObj_MapObj_SetNodeFlag(s32 id) {
+    Obj_MapObj_GetSfxMatrix_ *r = NULL;
+    if (isAct_MapObj_SetNodeFlag(P8) && (*P8)->id == id) r = *P8;
+    if (isAct_MapObj_SetNodeFlag(PC) && (*PC)->id == id) r = *PC;
     return r;
 }
-static inline Ent_MapObj_SetNodeFlag_0_001B16E0 *findE(Obj_MapObj_GetSfxMatrix_0_001B1050_ *obj, s32 key) {
+static inline Ent_MapObj_SetNodeFlag *findE(Obj_MapObj_GetSfxMatrix_ *obj, s32 key) {
     s32 i;
     if (obj == NULL) return NULL;
     for (i = 0; i < obj->n; i++) {
@@ -227,8 +227,8 @@ static inline Ent_MapObj_SetNodeFlag_0_001B16E0 *findE(Obj_MapObj_GetSfxMatrix_0
     return NULL;
 }
 
-s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2) {
-    Ent_MapObj_SetNodeFlag_0_001B16E0 *e = findE(findObj_MapObj_SetNodeFlag_0_001B16E0(arg0), arg1);
+s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s8 arg2) {
+    Ent_MapObj_SetNodeFlag *e = findE(findObj_MapObj_SetNodeFlag(arg0), arg1);
     if (e == NULL) return -1;
     e->v = arg2;
     return 1;
@@ -241,13 +241,13 @@ s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2) {
 #undef PC
 
 static inline s32 idx(s32 *out) {
-    Obj_MapObj_GetCount_0_001B17E0 *o;
-    if (gPlayerSbss_002022BC != NULL) {
-        o = (Obj_MapObj_GetCount_0_001B17E0 *)*(s32 *)gPlayerSbss_002022BC;
+    Obj_MapObj_GetCount *o;
+    if (player_sbss_002022BC != NULL) {
+        o = (Obj_MapObj_GetCount *)*(s32 *)player_sbss_002022BC;
     } else {
         return -1;
     }
-    if (gPlayerSbss_002022BC == NULL) {
+    if (player_sbss_002022BC == NULL) {
         if (out) *out = -1;
         return -1;
     }
@@ -255,11 +255,11 @@ static inline s32 idx(s32 *out) {
     if (o->cur) return o->cur - o->ents;
     return -1;
 }
-s32 MapObj_GetCount_0_001B17E0(int * out) {
-    Obj_MapObj_GetCount_0_001B17E0 *o;
+s32 MapObj_GetCount(int * out) {
+    Obj_MapObj_GetCount *o;
     s32 i;
-    if (gPlayerSbss_002022BC != NULL) {
-        o = *gPlayerSbss_002022BC;
+    if (player_sbss_002022BC != NULL) {
+        o = *player_sbss_002022BC;
     } else {
         return -1;
     }
@@ -281,15 +281,15 @@ static inline s32 cur(X **pp, X *x, s32 *out) {
     return -1;
 }
 
-s32 MapObj_GetCountB_0_001B18D0(s32 *out) {
+s32 MapObj_GetCountB(s32 *out) {
     X *x;
     s32 i;
-    if (gPlayerSbss_002022BC) {
-        x = *gPlayerSbss_002022BC;
+    if (player_sbss_002022BC) {
+        x = *player_sbss_002022BC;
     } else {
         return -1;
     }
-    i = cur(gPlayerSbss_002022BC, x, out);
+    i = cur(player_sbss_002022BC, x, out);
     if (i == -1) return -1;
     return x->x138[i].x1A;
 }

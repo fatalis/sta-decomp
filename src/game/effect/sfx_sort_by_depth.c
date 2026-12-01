@@ -5,27 +5,27 @@
 
 typedef struct { Vec position; u8 pad10[0x110]; } SfxInstance;
 
-extern FxLink * gSfxSystemSbss_00201FD4;
-extern SfxInstance *gSfxSystemSbss_00201FC0;
+extern FxLink * sfx_system_sbss_00201FD4;
+extern SfxInstance *sfx_system_sbss_00201FC0;
 
 static inline void finishSwap(u16 left, u16 right) {
-    gSfxSystemSbss_00201FD4[left].next = gSfxSystemSbss_00201FD4[right].next;
-    gSfxSystemSbss_00201FD4[left].prev = right;
-    gSfxSystemSbss_00201FD4[right].next = left;
+    sfx_system_sbss_00201FD4[left].next = sfx_system_sbss_00201FD4[right].next;
+    sfx_system_sbss_00201FD4[left].prev = right;
+    sfx_system_sbss_00201FD4[right].next = left;
 }
 
 static inline void swapAdjacent(u16 left, u16 right) {
-    if (gSfxSystemSbss_00201FD4[left].prev != 0xFFFF) {
-        gSfxSystemSbss_00201FD4[gSfxSystemSbss_00201FD4[left].prev].next = right;
+    if (sfx_system_sbss_00201FD4[left].prev != 0xFFFF) {
+        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[left].prev].next = right;
     }
-    gSfxSystemSbss_00201FD4[right].prev = gSfxSystemSbss_00201FD4[left].prev;
-    if (gSfxSystemSbss_00201FD4[right].next != 0xFFFF) {
-        gSfxSystemSbss_00201FD4[gSfxSystemSbss_00201FD4[right].next].prev = left;
+    sfx_system_sbss_00201FD4[right].prev = sfx_system_sbss_00201FD4[left].prev;
+    if (sfx_system_sbss_00201FD4[right].next != 0xFFFF) {
+        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[right].next].prev = left;
     }
     finishSwap(left, right);
 }
 
-void Sfx_SortByDepth_0_001679E0(u16 id) {
+void Sfx_SortByDepth(u16 id) {
     u16 cursor;
     s32 swapped;
     u16 left;
@@ -37,22 +37,22 @@ void Sfx_SortByDepth_0_001679E0(u16 id) {
     Vec rightPosition;
 
     if (id == 0xFFFF) return;
-    Actor_BuildRotMatrix_0_00146600(gPlayerSbss_002022E4, &inverseRotation);
+    Actor_BuildRotMatrix(player_sbss_002022E4, &inverseRotation);
     sceVu0InversMatrix(&inverseRotation, &inverseRotation);
     sceVu0MulMatrix(&transform, &D_002229D0, &inverseRotation);
-    cursor = gSfxAllSdata_00201CA4;
+    cursor = sfx_all_sdata_00201CA4;
     do {
         swapped = 0;
-        while ((next = gSfxSystemSbss_00201FD4[cursor].next) != 0xFFFF) {
+        while ((next = sfx_system_sbss_00201FD4[cursor].next) != 0xFFFF) {
             right = next;
             left = (u16)cursor;
-            sceVu0CopyVector(&leftPosition, &gSfxSystemSbss_00201FC0[left].position);
-            sceVu0CopyVector(&rightPosition, &gSfxSystemSbss_00201FC0[right].position);
+            sceVu0CopyVector(&leftPosition, &sfx_system_sbss_00201FC0[left].position);
+            sceVu0CopyVector(&rightPosition, &sfx_system_sbss_00201FC0[right].position);
             sceVu0ApplyMatrix(&leftPosition, &transform, &leftPosition);
             sceVu0ApplyMatrix(&rightPosition, &transform, &rightPosition);
             if (rightPosition.z / rightPosition.w < leftPosition.z / leftPosition.w) {
-                if (gSfxSystemSbss_00201FD4[left].prev == 0xFFFF) {
-                    gSfxAllSdata_00201CA4 = right;
+                if (sfx_system_sbss_00201FD4[left].prev == 0xFFFF) {
+                    sfx_all_sdata_00201CA4 = right;
                 }
                 swapAdjacent((u16)left, (u16)right);
                 swapped = 1;

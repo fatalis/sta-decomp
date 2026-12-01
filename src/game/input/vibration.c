@@ -13,19 +13,19 @@ typedef struct {
     u8 f19;
     u8 pad[6];
 } Ent;
-extern s32 gVibrationBss_003172E0[0x80];
-extern Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)];
+extern s32 vibration_bss_003172E0[0x80];
+extern Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
 
-void Vibe_StartA_0_0015FD90(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
+void Vibe_StartA(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     u8 *var_4_2;
     s32 var_5;
     s32 *var_4;
 
     var_5 = 0;
-    var_4 = (s32 *) (gVibrationBss_003172E0);
+    var_4 = (s32 *) (vibration_bss_003172E0);
 loop_1:
     if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *) ((s32 *)((u8 *)gVibrationBss_003172E0 + (var_5 << 5)));
+        var_4_2 = (u8 *) ((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
     } else {
         var_5 += 1;
         var_4 = (s32*)((u8 *)var_4 + 0x20);
@@ -47,16 +47,16 @@ loop_1:
     }
 }
 
-void Vibe_StartB_0_0015FE20(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
+void Vibe_StartB(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     u8 *var_4_2;
     s32 var_5;
     s32 *var_4;
 
     var_5 = 0;
-    var_4 = (s32 *) (gVibrationBss_003172E0);
+    var_4 = (s32 *) (vibration_bss_003172E0);
 loop_1:
     if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *) ((s32 *)((u8 *)gVibrationBss_003172E0 + (var_5 << 5)));
+        var_4_2 = (u8 *) ((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
     } else {
         var_5 += 1;
         var_4 = (s32*)((u8 *)var_4 + 0x20);
@@ -78,35 +78,35 @@ loop_1:
     }
 }
 
-static inline s32 en_Vibe_Update_1_0015FEB0(void) {
-    return !gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0;
+static inline s32 en_Vibe_Update(void) {
+    return !vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0;
 }
 
-void Vibe_Update_1_0015FEB0(s32 on, f32 dt) {
+void Vibe_Update(s32 on, f32 dt) {
     f32 r;
     f32 acc[2] = {0};
     Noise nz;
     s32 i;
     f32 v;
 
-    gVibrationBss_003174E0[0].f.b0 = on != 0;
+    vibration_bss_003174E0[0].f.b0 = on != 0;
     nz.f4 = 1;
     nz.f5 = 1;
     nz.idx[0] = 0;
     nz.base = 0;
     for (i = 0; i < 16; i++) {
-        if (((Ent *)gVibrationBss_003172E0)[i].f19 != 0) {
-            nz.w1 = 0.25f * ((Ent *)gVibrationBss_003172E0)[i].fC;
-            nz.w2 = 0.25f * ((Ent *)gVibrationBss_003172E0)[i].fC;
-            nz.amp = ((Ent *)gVibrationBss_003172E0)[i].f4;
-            nz.base = ((Ent *)gVibrationBss_003172E0)[i].f8;
-            nz.scale = ((Ent *)gVibrationBss_003172E0)[i].f0;
-            nz.f1C = ((Ent *)gVibrationBss_003172E0)[i].f10;
-            Noise_Eval_1_0015ED80(&nz, 1, &r, ((Ent *)gVibrationBss_003172E0)[i].f14, 0.0f, ((Ent *)gVibrationBss_003172E0)[i].fC);
-            acc[((Ent *)gVibrationBss_003172E0)[i].f18] += r;
-            ((Ent *)gVibrationBss_003172E0)[i].f14 += dt;
-            if (!(((Ent *)gVibrationBss_003172E0)[i].f14 <= ((Ent *)gVibrationBss_003172E0)[i].fC)) {
-                ((Ent *)gVibrationBss_003172E0)[i].f19 = 0;
+        if (((Ent *)vibration_bss_003172E0)[i].f19 != 0) {
+            nz.w1 = 0.25f * ((Ent *)vibration_bss_003172E0)[i].fC;
+            nz.w2 = 0.25f * ((Ent *)vibration_bss_003172E0)[i].fC;
+            nz.amp = ((Ent *)vibration_bss_003172E0)[i].f4;
+            nz.base = ((Ent *)vibration_bss_003172E0)[i].f8;
+            nz.scale = ((Ent *)vibration_bss_003172E0)[i].f0;
+            nz.f1C = ((Ent *)vibration_bss_003172E0)[i].f10;
+            Noise_Eval(&nz, 1, &r, ((Ent *)vibration_bss_003172E0)[i].f14, 0.0f, ((Ent *)vibration_bss_003172E0)[i].fC);
+            acc[((Ent *)vibration_bss_003172E0)[i].f18] += r;
+            ((Ent *)vibration_bss_003172E0)[i].f14 += dt;
+            if (!(((Ent *)vibration_bss_003172E0)[i].f14 <= ((Ent *)vibration_bss_003172E0)[i].fC)) {
+                ((Ent *)vibration_bss_003172E0)[i].f19 = 0;
             }
         }
     }
@@ -116,51 +116,51 @@ void Vibe_Update_1_0015FEB0(s32 on, f32 dt) {
     if (acc[1] < 0.0f) {
         acc[1] = 0.0f;
     }
-    if (!gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0) {
-        if (en_Vibe_Update_1_0015FEB0()) {
-            Pad_SetRumbleLarge_2_001D7D58(0, 0, (s32)acc[0]);
+    if (!vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0) {
+        if (en_Vibe_Update()) {
+            Pad_SetRumbleLarge(0, 0, (s32)acc[0]);
         } else {
-            Pad_SetRumbleLarge_2_001D7D58(0, 0, 0);
+            Pad_SetRumbleLarge(0, 0, 0);
         }
         v = (f32)(s32)acc[1] / 255.0f;
-        if (gVibrationBss_003174E0[0].f.b1 || !gVibrationBss_003174E0[0].f.b0) {
-            Pad_SetRumble_3_001D7D08(0, 0, 0);
+        if (vibration_bss_003174E0[0].f.b1 || !vibration_bss_003174E0[0].f.b0) {
+            Pad_SetRumble(0, 0, 0);
         }
-        Pad_SetRumble_3_001D7D08(0, 0, 255.0f * powf(v, 0.5f));
+        Pad_SetRumble(0, 0, 255.0f * powf(v, 0.5f));
     }
 }
 
-static inline s32 en_Vibe_Enable_1_001601C0(void) {
-    return !gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0;
+static inline s32 en_Vibe_Enable(void) {
+    return !vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0;
 }
 
-void Vibe_Enable_1_001601C0(s32 on) {
-    gVibrationBss_003174E0[0].f.b1 = on != 0;
+void Vibe_Enable(s32 on) {
+    vibration_bss_003174E0[0].f.b1 = on != 0;
     if (on) {
-        if (en_Vibe_Enable_1_001601C0()) {
-            Pad_SetRumbleLarge_2_001D7D58(0, 0, 0);
+        if (en_Vibe_Enable()) {
+            Pad_SetRumbleLarge(0, 0, 0);
         } else {
-            Pad_SetRumbleLarge_2_001D7D58(0, 0, on - on);
+            Pad_SetRumbleLarge(0, 0, on - on);
         }
-        if (gVibrationBss_003174E0[0].f.b1 || !gVibrationBss_003174E0[0].f.b0) {
-            Pad_SetRumble_3_001D7D08(0, 0, 0);
+        if (vibration_bss_003174E0[0].f.b1 || !vibration_bss_003174E0[0].f.b0) {
+            Pad_SetRumble(0, 0, 0);
         }
-        Pad_SetRumble_3_001D7D08(0, 0, 255.0f * powf(0.0f, 0.5f));
+        Pad_SetRumble(0, 0, 255.0f * powf(0.0f, 0.5f));
     }
 }
 
 
-void Vibe_StopAll_1_00160300(void) {
-    Pad_SetRumbleLarge_2_001D7D58(0, 0, 0);
-    Pad_SetRumble_3_001D7D08(0, 0, 0);
-    memset(gVibrationBss_003172E0, 0, 0x200);
+void Vibe_StopAll(void) {
+    Pad_SetRumbleLarge(0, 0, 0);
+    Pad_SetRumble(0, 0, 0);
+    memset(vibration_bss_003172E0, 0, 0x200);
 }
 
-void Vibe_Clear_1_00160350(void) {
-    memset(gVibrationBss_003172E0, 0, 0x204);
+void Vibe_Clear(void) {
+    memset(vibration_bss_003172E0, 0, 0x204);
 }
 
 /* .bss */
-u8 gVibrationBss_003174F0[0x27010];
-Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)];
-s32 gVibrationBss_003172E0[0x80];
+u8 vibration_bss_003174F0[0x27010];
+Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
+s32 vibration_bss_003172E0[0x80];

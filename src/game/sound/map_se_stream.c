@@ -5,79 +5,79 @@ typedef struct { s32 x0; s32 h; s32 x8; s32 xC; s32 *x10; s32 x14; s32 x18; char
 typedef struct { s32 x0; s32 x4; u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1; u8 b4 : 4; } S;
 typedef struct { u8 p0[0x14]; s32 x14; u8 b0 : 1; u8 b1 : 1; u8 b2 : 6; } P;
 typedef struct { u8 b0 : 3; u8 b3 : 3; u8 b6 : 2; } G;
-typedef struct { s32 x0; s32 h; char p8[0x114]; } E_ImageLoader_Init_0_001E1770;
+typedef struct { s32 x0; s32 h; char p8[0x114]; } E_ImageLoader_Init;
 typedef struct Ch { s32 x0; s32 x4; u32 type : 8; u32 off : 24; u16 xC; u16 xE; } Ch;
-extern E gMapSeStreamBss_004BB110[16];
-extern S gMapSeStreamBss_004BB050[];
-extern P *gMapSeStreamSbss_002023B0;
-extern s32 gMapSeStreamSdata_00201E54;
+extern E map_se_stream_bss_004BB110[16];
+extern S map_se_stream_bss_004BB050[];
+extern P *map_se_stream_sbss_002023B0;
+extern s32 map_se_stream_sdata_00201E54;
 extern G D_00222A54[];
-extern s32 gLoadBuf_00270F40[];
-void * Pool_Alloc_3_001288C0(void *, s32);
-s32 Task_KillWrap_0_0014DAF0(s32);
-s32 Task_SetPriorityWrap_0_0014DB00(char *, s32, s32 *);
-void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
-F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
-void Pool_Free_2_00128580(void *, void *);
-void Task_Register_0_0014DB10(void (*f)(void));
+extern s32 load_buf_00270F40[];
+void * Pool_Alloc(void *, s32);
+s32 Task_KillWrap(s32);
+s32 Task_SetPriorityWrap(char *, s32, s32 *);
+void File_Close(F_File_Close *);
+F_Arc_FindByHash * Arc_FindByHash(s32);
+void Pool_Free(void *, void *);
+void Task_Register(void (*f)(void));
 
-void MapSe_StreamUpdate_0_001E1250(void) {
+void MapSe_StreamUpdate(void) {
     S *s;
     E *e;
     s32 i;
     s32 h;
     u32 n;
 
-    if (gMapSeStreamSbss_002023B0 != NULL && (!gMapSeStreamSbss_002023B0->b1 || gMapSeStreamSbss_002023B0->x14 == 0)) {
-        if (gMapSeStreamSdata_00201E54 == -1) {
+    if (map_se_stream_sbss_002023B0 != NULL && (!map_se_stream_sbss_002023B0->b1 || map_se_stream_sbss_002023B0->x14 == 0)) {
+        if (map_se_stream_sdata_00201E54 == -1) {
             for (i = 0; i < 16; i++) {
-                if (gMapSeStreamBss_004BB110[i].x0 == 0 && gMapSeStreamBss_004BB110[i].x18 != 0) {
-                    gMapSeStreamSdata_00201E54 = i;
+                if (map_se_stream_bss_004BB110[i].x0 == 0 && map_se_stream_bss_004BB110[i].x18 != 0) {
+                    map_se_stream_sdata_00201E54 = i;
                     return;
                 }
             }
             return;
         }
-        e = &gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54];
-        s = &gMapSeStreamBss_004BB050[gMapSeStreamSdata_00201E54];
+        e = &map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54];
+        s = &map_se_stream_bss_004BB050[map_se_stream_sdata_00201E54];
         if (e->x10 == NULL) {
             if (&e->x8 != NULL) {
-                h = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(e->name)));
-                e->x8 = File_GetSectorOrSize_0_0015A300((void *)(h));
-                File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(h));
+                h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
+                e->x8 = File_GetSectorOrSize((void *)(h));
+                File_Close((F_File_Close *)(h));
             }
-            e->h = Task_SetPriorityWrap_0_0014DB00(e->name, 0xFE, gLoadBuf_00270F40);
-            e->x10 = (s32 *)Pool_Alloc_3_001288C0((void *)(gMapSeStreamSbss_002023B0), e->x8);
-            Task_FlushWrap_0_0014DAC0(e->h, 0);
+            e->h = Task_SetPriorityWrap(e->name, 0xFE, load_buf_00270F40);
+            e->x10 = (s32 *)Pool_Alloc((void *)(map_se_stream_sbss_002023B0), e->x8);
+            Task_FlushWrap(e->h, 0);
             e->xC = 0;
             s->b1 = 1;
             return;
         }
-        switch ((u8)Task_KillWrap_0_0014DAF0(e->h)) {
+        switch ((u8)Task_KillWrap(e->h)) {
         case 0:
             break;
         case 5:
             n = e->x8 - e->xC;
             n = (n > 0x80000) ? 0x80000 : n;
-            memcpy((void *)(*e->x10 + e->xC), gLoadBuf_00270F40, n);
+            memcpy((void *)(*e->x10 + e->xC), load_buf_00270F40, n);
             e->xC += n;
-            Task_RemoveWrap_0_0014DAE0(e->h);
+            Task_RemoveWrap(e->h);
             break;
         case 3:
         case 6:
             if (e->x0 == 0) {
-                s->x0 = (s32)gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54].x10;
+                s->x0 = (s32)map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54].x10;
                 s->b1 = 0;
                 s->b0 = 1;
-                i = gMapSeStreamSdata_00201E54;
-                if (gMapSeStreamBss_004BB110[i].h) {
-                    Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110[i].h);
-                    gMapSeStreamBss_004BB110[i].h = 0;
+                i = map_se_stream_sdata_00201E54;
+                if (map_se_stream_bss_004BB110[i].h) {
+                    Task_RunWrap(map_se_stream_bss_004BB110[i].h);
+                    map_se_stream_bss_004BB110[i].h = 0;
                 }
-                memset(&gMapSeStreamBss_004BB110[i], 0, 0x11C);
+                memset(&map_se_stream_bss_004BB110[i], 0, 0x11C);
                 e->x0 = 1;
                 e->x18 = 0;
-                gMapSeStreamSdata_00201E54 = -1;
+                map_se_stream_sdata_00201E54 = -1;
             }
             break;
         case 1:
@@ -90,14 +90,14 @@ void MapSe_StreamUpdate_0_001E1250(void) {
 }
 
 
-S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
+S *ImageLoader_Request(const char *name, s32 idx)
 {
     S *s;
 
-    s = &gMapSeStreamBss_004BB050[idx];
+    s = &map_se_stream_bss_004BB050[idx];
     if (s->x0) {
         if (s->x0 && s->b0) {
-            Pool_Free_2_00128580((void *)((*(s32 *)&gMapSeStreamSbss_002023B0)), (void *)(s->x0));
+            Pool_Free((void *)((*(s32 *)&map_se_stream_sbss_002023B0)), (void *)(s->x0));
             s->x0 = 0;
             s->b0 = 0;
             s->b1 = 0;
@@ -105,47 +105,47 @@ S *ImageLoader_Request_1_001E1570(const char *name, s32 idx)
             s->b3 = 1;
         }
         if (s->x0) {
-            Pool_Free_2_00128580((void *)((*(s32 *)&gMapSeStreamSbss_002023B0)), (void *)(s->x0));
+            Pool_Free((void *)((*(s32 *)&map_se_stream_sbss_002023B0)), (void *)(s->x0));
         }
-        if (gMapSeStreamBss_004BB110[idx].h) {
-            Task_RunWrap_0_0014DAB0(gMapSeStreamBss_004BB110[idx].h);
-            gMapSeStreamBss_004BB110[idx].h = 0;
+        if (map_se_stream_bss_004BB110[idx].h) {
+            Task_RunWrap(map_se_stream_bss_004BB110[idx].h);
+            map_se_stream_bss_004BB110[idx].h = 0;
         }
-        memset(&gMapSeStreamBss_004BB110[idx], 0, 0x11C);
+        memset(&map_se_stream_bss_004BB110[idx], 0, 0x11C);
     }
-    strcpy(gMapSeStreamBss_004BB110[idx].name, name);
+    strcpy(map_se_stream_bss_004BB110[idx].name, name);
     s->b0 = 0;
     s->b1 = 1;
     s->b2 = 0;
-    gMapSeStreamBss_004BB110[idx].x18 = 1;
+    map_se_stream_bss_004BB110[idx].x18 = 1;
     return s;
 }
 
-void ImageLoader_SetFlag_0_001E1760(s32 * arg0_in) {
+void ImageLoader_SetFlag(s32 * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
-    (*(s32 *)&gMapSeStreamSbss_002023B0) = arg0;
+    (*(s32 *)&map_se_stream_sbss_002023B0) = arg0;
 }
 
 
-void ImageLoader_Init_0_001E1770(void)
+void ImageLoader_Init(void)
 {
     s32 i;
-    E_ImageLoader_Init_0_001E1770 *e;
-    memset((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110, 0, 0x11C0);
-    memset(gMapSeStreamBss_004BB050, 0, 0xC0);
-    Task_Register_0_0014DB10(MapSe_StreamUpdate_0_001E1250);
-    e = ((E_ImageLoader_Init_0_001E1770 *)gMapSeStreamBss_004BB110);
+    E_ImageLoader_Init *e;
+    memset((E_ImageLoader_Init *)map_se_stream_bss_004BB110, 0, 0x11C0);
+    memset(map_se_stream_bss_004BB050, 0, 0xC0);
+    Task_Register(MapSe_StreamUpdate);
+    e = ((E_ImageLoader_Init *)map_se_stream_bss_004BB110);
     for (i = 0; i < 16; i++, e++) {
         if (e->h) {
-            Task_RunWrap_0_0014DAB0(e->h);
+            Task_RunWrap(e->h);
             e->h = 0;
         }
         memset(e, 0, 0x11C);
     }
 }
 
-void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
+void MapSe_BindBank(Ch *a0, s32 a1) {
     u32 i;
     u32 j;
     Ch *c;
@@ -159,10 +159,10 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
             for (j = 0; j < c->xE; j++) {
                 switch (d->x0) {
                 case 0x61444E53:
-                    Snd_SetStreamParamF054_0_0012C7B0((u8 *)d - (u8 *)a1, 0);
+                    Snd_SetStreamParamF054((u8 *)d - (u8 *)a1, 0);
                     break;
                 case 0x62444E53:
-                    Snd_SetStreamParamF064_0_0012C7A0((u8 *)d - (u8 *)a1, 0);
+                    Snd_SetStreamParamF064((u8 *)d - (u8 *)a1, 0);
                     break;
                 }
                 d = (Ch *)((u8 *)d + d->x4);
@@ -174,8 +174,8 @@ void MapSe_BindBank_0_001E1810(Ch *a0, s32 a1) {
 }
 
 /* .rodata */
-const char gMapSeStreamRodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
+const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 
 /* .bss */
-E gMapSeStreamBss_004BB110[16];
-S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)];
+E map_se_stream_bss_004BB110[16];
+S map_se_stream_bss_004BB050[0xc0 / sizeof(S)];

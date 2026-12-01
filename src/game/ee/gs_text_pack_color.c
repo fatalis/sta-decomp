@@ -1,5 +1,5 @@
 #include "common.h"
-s32 GsText_PackColor_0_001E1EE0(s32 arg0, s32 arg1) {
+s32 GsText_PackColor(s32 arg0, s32 arg1) {
     s32 t;
     arg0 &= 0xFF;
     if (arg1 == 0) return 0;

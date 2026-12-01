@@ -2,10 +2,10 @@
 #include "sdk/string.h"
 
 
-extern s32 gEnemyListSbss_00202278;
-extern Actor **gEnemyListBss_004A4570[0xc4];
+extern s32 enemy_list_sbss_00202278;
+extern Actor **enemy_list_bss_004A4570[0xc4];
 
-void * Pool_Alloc_3_001288C0(void *, s32);
+void * Pool_Alloc(void *, s32);
 
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
@@ -16,19 +16,19 @@ static inline s32 registerEnemyData(Actor ***handle) {
     }
     data = **handle;
     memset(data, 0, sizeof(Actor));
-    slot = D_004A4776[--gEnemyListBss_004A4774[0]];
+    slot = D_004A4776[--enemy_list_bss_004A4774[0]];
     data->slot = slot;
-    gEnemyListBss_004A4570[slot] = *handle;
+    enemy_list_bss_004A4570[slot] = *handle;
     return 1;
 }
 
-Actor ** EnemyData_Alloc_0_001A7D90(u16 id) {
-    Actor **handle = (Actor **)Pool_Alloc_3_001288C0((void *)(gEnemyListSbss_00202278), sizeof(Actor));
+Actor ** EnemyData_Alloc(u16 id) {
+    Actor **handle = (Actor **)Pool_Alloc((void *)(enemy_list_sbss_00202278), sizeof(Actor));
 
     if (!registerEnemyData(&handle)) {
         return NULL;
     }
     (*handle)->ids = id;
-    EnemyMgr_ReleaseData_0_001A51E0(handle);
+    EnemyMgr_ReleaseData(handle);
     return handle;
 }

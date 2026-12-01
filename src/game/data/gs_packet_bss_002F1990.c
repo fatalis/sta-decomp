@@ -5,8 +5,8 @@
 /* used by: gfx_upload, gs_packet, gs_packet_end, screen_fx,
    screen_fx_update */
 
-u8 gGsPacketBss_002F19AC[0x4];
-u8 gGsPacketBss_002F19A8[0x4];
-u32 gGfxUploadBss_002F19A4[0x1];
-u32 gGsPacketBss_002F19A0[0x1];
-u8 gGsPacketBss_002F1990[0x10];
+u8 gs_packet_bss_002F19AC[0x4];
+u8 gs_packet_bss_002F19A8[0x4];
+u32 gfx_upload_bss_002F19A4[0x1];
+u32 gs_packet_bss_002F19A0[0x1];
+u8 gs_packet_bss_002F1990[0x10];

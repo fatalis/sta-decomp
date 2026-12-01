@@ -14,12 +14,12 @@ typedef struct { u8 pad[0x178]; u8 *x178; } F;
 typedef struct { u8 p[4]; Flags8 f; u8 p5[3]; } FE;
 extern s16 D_00222A18[];
 extern s16 D_00222A16[];
-extern s32 gSfxAllSbss_00201F2C;
-extern Vec gZeroVec_003139A0;
-s32 Coll_BoxOverlap_0_0014F8C0(Vec *, Vec *, Box *, Mtx *);
-s32 Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
+extern s32 sfx_all_sbss_00201F2C;
+extern Vec zero_vec_003139A0;
+s32 Coll_BoxOverlap(Vec *, Vec *, Box *, Mtx *);
+s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
-s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
+s32 Coll_RayVsModel(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
     u8 *headerStart;
     u8 *base190;
     G *g;
@@ -57,7 +57,7 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
     hd = (Hdr *)(headerStart + g->x16 * 8);
     hd = (Hdr *)((u8 *)hd + g->x18 * 4);
     b160 = *g->x10;
-    base190 = (u8 *)((s32)h->data + gSfxAllSbss_00201F2C * (h->x6 * 320 + 0x200));
+    base190 = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->x6 * 320 + 0x200));
     if (g->x1C == 0) return 0;
     sceVu0CopyVector(&S0, ray);
     S0.w = 1.0f;
@@ -76,7 +76,7 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
             if (c >= g->x1C) continue;
             sceVu0CopyMatrix(&M2, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
             sceVu0CopyMatrix(&M1, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
-            sceVu0CopyVector(&M1.m[3], &gZeroVec_003139A0);
+            sceVu0CopyVector(&M1.m[3], &zero_vec_003139A0);
             hh = &hd[c];
             if (!hh->off[0]) continue;
             if (!hh->off[2]) continue;
@@ -87,10 +87,10 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
             q4 = (u8 *)(b160 + hh->off[1]);
             it = (Item *)(b160 + hh->x10[k]);
             q8 = (Box *)(b160 + hh->off[2]);
-            if (flag && !Coll_BoxOverlap_0_0014F8C0(&S0, &S1, (Box *)((u8 *)&q8[k] + 0x20), &M2)) continue;
+            if (flag && !Coll_BoxOverlap(&S0, &S1, (Box *)((u8 *)&q8[k] + 0x20), &M2)) continue;
             for (i = 0; i < cnt[k]; i++, it++, bx++) {
                 c0 = 0;
-                if (flag && !Coll_BoxOverlap_0_0014F8C0(&S0, &S1, bx, &M2)) continue;
+                if (flag && !Coll_BoxOverlap(&S0, &S1, bx, &M2)) continue;
                 if (D_00222A18[0] != -1 && i != D_00222A18[0]) continue;
                 e = q4 + it->off;
                 t = (Tri *)(e + 0x20);
@@ -110,7 +110,7 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
                     sceVu0Normalize(&N, &N);
                     N.w = 0.0f;
                     if (D_00222A16[0] != -1 && n != D_00222A16[0]) continue;
-                    if (Coll_SweptVsTriangle_1_0014F520((Vec *)(&res), (Vec *)(&S0), (Vec *)(&S1), (Vec *)(tri), (Vec *)(&N), n, c0, (f32 *)(&res.d))) {
+                    if (Coll_SweptVsTriangle((Vec *)(&res), (Vec *)(&S0), (Vec *)(&S1), (Vec *)(tri), (Vec *)(&N), n, c0, (f32 *)(&res.d))) {
                         sceVu0CopyVector(&S1, &res.a);
                         S1.w = 1.0f;
                         sceVu0CopyVector(&out->a, &res.a);

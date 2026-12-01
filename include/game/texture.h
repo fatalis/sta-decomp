@@ -31,6 +31,6 @@ typedef struct {
     u16 paletteSize;
 } ResidentTexture;
 
-ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
+ResidentTexture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 
 #endif

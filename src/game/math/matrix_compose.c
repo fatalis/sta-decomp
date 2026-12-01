@@ -1,9 +1,9 @@
 #include "common.h"
 #include "sdk/libvu0.h"
-extern Mtx gMdlCreateInstanceData_001F2340[];
+extern Mtx mdl_create_instance_data_001F2340[];
 
-void Mtx_Compose_2_00173FD0(Mtx *m, Vec *t, Vec *r, Vec *s) {
-    sceVu0CopyMatrix(m, &gMdlCreateInstanceData_001F2340);
+void Mtx_Compose(Mtx *m, Vec *t, Vec *r, Vec *s) {
+    sceVu0CopyMatrix(m, &mdl_create_instance_data_001F2340);
     m->m[0].x = s->x;
     m->m[1].y = s->y;
     m->m[2].z = s->z;

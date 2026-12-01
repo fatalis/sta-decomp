@@ -5,13 +5,13 @@
 
 typedef enum { AnimationForward, AnimationReverse } AnimationDirection;
 
-void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
-void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
+void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
+void Mdl_AnimateWrap(MdlInst *, u16, f32);
+void Mdl_UpdateBoneMatricesCur(void *, void *);
 /* This caller passes the entry's signed halfword item ID. */
-void MapObj_SpawnContainedItem_0_001BB760(MapObjArea *, s32, s16, void *, s32);
+void MapObj_SpawnContainedItem(MapObjArea *, s32, s16, void *, s32);
 
-void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, s32 index, s32 reverse) {
+void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
     MapObjArea *area;
     MapObjEntry *entry;
     MapObjState *currentState;
@@ -22,7 +22,7 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, s32 index, s32 reverse) {
     MapObjNode *node;
     MapObjEntry *currentEntry;
 
-    area = (MapObjArea *)MapObj_Find_1_001B19A0(areaId);
+    area = (MapObjArea *)MapObj_Find(areaId);
     if (area != NULL) {
         entry = &area->entries[index];
         state = &area->states[(s32)index];
@@ -40,9 +40,9 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, s32 index, s32 reverse) {
             }
             model = *handle;
             if (currentNode->flags.f.b2) {
-                MapObj_SetAnimFrame_0_001B87C0(area, index, 1,
+                MapObj_SetAnimFrame(area, index, 1,
                     (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
-                Mdl_AnimateWrap_0_00171B70(model, model->motion, model->frame);
+                Mdl_AnimateWrap(model, model->motion, model->frame);
             } else if (currentNode->flags.f.b7) {
                 state->flags.status.value = 2;
                 state->timer = 1.0f;
@@ -51,12 +51,12 @@ void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, s32 index, s32 reverse) {
                 state->flags52.f.b4 = 1;
             }
             sceVu0CopyVector(&model->x30, &area->offset);
-            Mdl_UpdateBoneMatricesCur_0_00171540(model, &state->transform);
+            Mdl_UpdateBoneMatricesCur(model, &state->transform);
             state->flags51.value = 2;
-            if (MapState_GetField_0_001A9D50(areaId, index) == 0) {
-                MapObj_SpawnContainedItem_0_001BB760(area, index, entry->itemId, entry, 0);
+            if (MapState_GetField(areaId, index) == 0) {
+                MapObj_SpawnContainedItem(area, index, entry->itemId, entry, 0);
             }
-            MapState_SetField_0_001A9E10(areaId, index, 1);
+            MapState_SetField(areaId, index, 1);
         }
     }
 }

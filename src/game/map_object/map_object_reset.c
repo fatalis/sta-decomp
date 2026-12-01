@@ -1,8 +1,8 @@
 #include "common.h"
 typedef Bits8 BF8;
-void Mdl_ResetBones_0_00171610(s8 *, s8 *);
+void Mdl_ResetBones(s8 *, s8 *);
 
-void MapObj_ResetBones_0_001BAAA0(s8 * p) {
+void MapObj_ResetBones(s8 * p) {
     s32 i;
     s8 *e;
     s8 *t;
@@ -16,6 +16,6 @@ void MapObj_ResetBones_0_001BAAA0(s8 * p) {
         } else {
             m = *(s8 **)(e + 0x40);
         }
-        Mdl_ResetBones_0_00171610(m, e);
+        Mdl_ResetBones(m, e);
     }
 }

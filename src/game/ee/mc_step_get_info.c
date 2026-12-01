@@ -2,7 +2,7 @@
 #include "sdk/libmc.h"
 s32 sceMcGetInfo(s32, s32);
 
-s32 Mc_StepGetInfo_3_001D3BF0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st) {
+s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st) {
     s32 v;
 
     switch (st) {

@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-/* gGlowFxSlots_004BAC50. */
+/* glow_fx_slots_004BAC50. */
 typedef struct {
     s32 x0;
     union {             /* 0x004 */
@@ -15,7 +15,7 @@ typedef struct {
     };
 } GlowFxSlot;
 
-/* gTextColourBss_0030D9A0. */
+/* text_colour_bss_0030D9A0. */
 typedef struct {
     union {             /* 0x000 */
         s8 x0[0x60];
@@ -25,7 +25,7 @@ typedef struct {
     };
 } TextColourSlot;
 
-/* gVramBlocks_0047F0C0. */
+/* vram_blocks_0047F0C0. */
 typedef struct {
     s16 x0;
     s16 x2;
@@ -42,7 +42,7 @@ typedef struct {
     s8 *xC;
 } VramBlk;
 
-/* gTextureHashBss_004800C0. */
+/* texture_hash_bss_004800C0. */
 typedef struct {
     u8 pad0[0x10];
     union {             /* 0x010 */

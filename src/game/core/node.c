@@ -1,7 +1,7 @@
 #include "game/core.h"
 typedef ResNode Node;
 
-Node *Node_FindById_2_0014DCD0(Node *n, s32 id) {
+Node *Node_FindById(Node *n, s32 id) {
     u32 j;
     Node *c;
     Node *r;
@@ -17,7 +17,7 @@ Node *Node_FindById_2_0014DCD0(Node *n, s32 id) {
         r = (Node *)((s8 *)r + r->size);
     }
     for (j = 0; j < n->count; j++) {
-        r = Node_FindById_2_0014DCD0(c, id);
+        r = Node_FindById(c, id);
         if (r != NULL) return r;
         c = (Node *)((s8 *)c + c->size);
     }

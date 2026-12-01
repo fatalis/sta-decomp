@@ -2,7 +2,7 @@
 #include "sdk/libvu0.h"
 
 
-void Seg_ClosestPoints_3_00151B20(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
+void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
     Vec spF0;
     Vec spE0;
     Vec spD0;

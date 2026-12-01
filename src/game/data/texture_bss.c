@@ -6,15 +6,15 @@
    tex_resident, text_00176FB0.s, text_001789E0.s, texture, texture_anim,
    texture_hash, vram_init */
 
-s32 gModelLoadBss_0042D8B8[0x2];
-s32 gModelLoadBss_0042D8B4[0x1];
-u8 gModelLoadBss_0042D8B0[0x4];
-u8 gModelLoadBss_0042D8AC[0x4];
-u8 gModelLoadBss_0042D8A8[0x4];
-u8 gModelLoadBss_0042D8A4[0x4];
-u8 gModelLoadBss_0042D8A0[0x4];
-u8 gModelLoadBss_0042D89C[0x4];
-s32 gModelLoadBss_0042D898[0x1];
-s32 gModelLoadBss_0042D894[0x1];
-s32 gModelLoadBss_0042D890[0x1];
-s32 gModelLoadBss_0042D880[0x4];
+s32 model_load_bss_0042D8B8[0x2];
+s32 model_load_bss_0042D8B4[0x1];
+u8 model_load_bss_0042D8B0[0x4];
+u8 model_load_bss_0042D8AC[0x4];
+u8 model_load_bss_0042D8A8[0x4];
+u8 model_load_bss_0042D8A4[0x4];
+u8 model_load_bss_0042D8A0[0x4];
+u8 model_load_bss_0042D89C[0x4];
+s32 model_load_bss_0042D898[0x1];
+s32 model_load_bss_0042D894[0x1];
+s32 model_load_bss_0042D890[0x1];
+s32 model_load_bss_0042D880[0x4];

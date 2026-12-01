@@ -1,6 +1,6 @@
-/* Actors: the player (id 0) and the enemies. EnemyData_Alloc_0_001A7D90 allocates
- * one (0x750) and puts its handle in a slot of gEnemyListBss_004A4570; the player's
- * is also gPlayerSbss_002022E4. Members named by offset are not understood. */
+/* Actors: the player (id 0) and the enemies. EnemyData_Alloc allocates
+ * one (0x750) and puts its handle in a slot of enemy_list_bss_004A4570; the player's
+ * is also player_sbss_002022E4. Members named by offset are not understood. */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -35,7 +35,7 @@ typedef struct {
 /* Motion/collision state inside ActorBody. The player's goes on from 0x360. */
 typedef struct {
     f32 x0, x4, x8;         /* scale */
-    s8 *model;              /* 0x0C the actor's x4; Enemy_UpdateModelMatrix_0_001A7E60 sets up to x2C */
+    s8 *model;              /* 0x0C the actor's x4; Enemy_UpdateModelMatrix sets up to x2C */
     struct ActorBody *base; /* 0x10 */
     struct ActorPart *parts;
     struct ActorBody *body; /* 0x18 the same as base */
@@ -277,7 +277,7 @@ typedef struct Actor {
     s32 x78;
     s32 partCount;                      /* 0x07C */
     u8 x80;
-    u8 unk81;           /* count; 0 means none (Enemy_GetCollider_0_0013FB90) */
+    u8 unk81;           /* count; 0 means none (Enemy_GetCollider) */
     u8 unk82[0x18];     /* indexed by u8 into the unk51C table */
     u8 x9A[4][0x100];
     u8 x49A[2];
@@ -373,8 +373,8 @@ typedef struct Actor {
     u8 x714[0x3C];
 } Actor;
 
-extern Actor *gPlayerSbss_002022E4;
+extern Actor *player_sbss_002022E4;
 
-static inline ActorCtl *Player_GetCtl(void) { if (gPlayerSbss_002022E4 == 0) return 0; if (gPlayerSbss_002022E4->unk518 == 0) return 0; return &gPlayerSbss_002022E4->body->ctl; }
+static inline ActorCtl *Player_GetCtl(void) { if (player_sbss_002022E4 == 0) return 0; if (player_sbss_002022E4->unk518 == 0) return 0; return &player_sbss_002022E4->body->ctl; }
 
 #endif

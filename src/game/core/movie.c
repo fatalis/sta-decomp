@@ -35,34 +35,34 @@ typedef struct {
     s32 f40;
     s32 f44;
 } Env;
-typedef struct { u64 a, b; u64 pad[2]; } T_MovieCb_Image_0_001E9DC0;
+typedef struct { u64 a, b; u64 pad[2]; } T_MovieCb_Image;
 typedef struct { u8 pad[0xA8]; s32 xA8; } M;
-typedef union { u32 w; f32 f; } T_MovieVideo_PutData_0_001EA0D0;
-typedef struct { s32 x0; s32 p4; s32 x8; u8 pC[0x2C]; s32 x38; s32 p3C; s32 x40; u8 p44[0xC]; E_MovieVideo_GetFrame_0_001EA2E0 *x50; s32 x54; s32 x58; s32 x5C; } P_MovieVideo_GetFrame_0_001EA2E0;
-typedef struct { s64 a; s64 b; s32 pos; s32 len; } E_MovieVideo_FindTimestamp_0_001EA4D0;
-typedef struct { char p0[8]; s32 x8; char pc[0x44]; E_MovieVideo_FindTimestamp_0_001EA4D0 *ents; s32 n; s32 cnt; s32 head; } O_MovieVideo_FindTimestamp_0_001EA4D0;
-typedef struct { s32 a, b, c, d, x10, x14; } E_MovieVideo_CheckTs_0_001EA690;
-typedef struct { s32 x0, x4, x8; u8 p[0x44]; E_MovieVideo_CheckTs_0_001EA690 *x50; s32 x54; s32 x58; s32 x5C; } S_MovieVideo_CheckTs_0_001EA690;
+typedef union { u32 w; f32 f; } T_MovieVideo_PutData;
+typedef struct { s32 x0; s32 p4; s32 x8; u8 pC[0x2C]; s32 x38; s32 p3C; s32 x40; u8 p44[0xC]; E_MovieVideo_GetFrame *x50; s32 x54; s32 x58; s32 x5C; } P_MovieVideo_GetFrame;
+typedef struct { s64 a; s64 b; s32 pos; s32 len; } E_MovieVideo_FindTimestamp;
+typedef struct { char p0[8]; s32 x8; char pc[0x44]; E_MovieVideo_FindTimestamp *ents; s32 n; s32 cnt; s32 head; } O_MovieVideo_FindTimestamp;
+typedef struct { s32 a, b, c, d, x10, x14; } E_MovieVideo_CheckTs;
+typedef struct { s32 x0, x4, x8; u8 p[0x44]; E_MovieVideo_CheckTs *x50; s32 x54; s32 x58; s32 x5C; } S_MovieVideo_CheckTs;
 typedef struct { s32 count; s32 max_count; s32 init_count; s32 wait_threads; u32 attr; u32 option; } SemaParam;
-typedef struct { u32 x0; u32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; u8 pad[0x24]; s32 x40; s32 x44; s64 x48; E_MovieVideo_GetFrame_0_001EA2E0 *x50; s32 x54; s32 x58; s32 x5C; } O_MovieVideo_Create_0_001EB1A0;
-typedef struct { s32 src; s32 dst; s32 size; s32 attr; } Dma_MovieAudio_Transfer_0_001EB540;
-typedef struct { void *src; s32 dst; s32 size; s32 attr; } Dma_MovieAudio_Create_1_001EBCC0;
-typedef struct { s32 x0; u8 pad[0x28]; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; s32 x40; } S_MovieCb_AudioStream_0_001EBE10;
+typedef struct { u32 x0; u32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; u8 pad[0x24]; s32 x40; s32 x44; s64 x48; E_MovieVideo_GetFrame *x50; s32 x54; s32 x58; s32 x5C; } O_MovieVideo_Create;
+typedef struct { s32 src; s32 dst; s32 size; s32 attr; } Dma_MovieAudio_Transfer;
+typedef struct { void *src; s32 dst; s32 size; s32 attr; } Dma_MovieAudio_Create;
+typedef struct { s32 x0; u8 pad[0x28]; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; s32 x40; } S_MovieCb_AudioStream;
 typedef struct { s32 x0; s32 x4; u8 *x8; s32 xC; } H;
-typedef struct { s32 x0; u8 p4[0x10]; s32 x14; u8 p18[0x28]; s32 sema; u8 p44[4]; s64 tot; E_MovieVideo_FindTimestamp_0_001EA4D0 *ents; s32 n; s32 cnt; s32 head; } O_MovieCb_VideoStream_0_001EC070;
+typedef struct { s32 x0; u8 p4[0x10]; s32 x14; u8 p18[0x28]; s32 sema; u8 p44[4]; s64 tot; E_MovieVideo_FindTimestamp *ents; s32 n; s32 cnt; s32 head; } O_MovieCb_VideoStream;
 typedef ThreadParam TP;
-extern u8 gMovieBss_004BD310[];
+extern u8 movie_bss_004BD310[];
 extern u8 D_004BD311[];
 extern u8 D_004BD312[];
 extern u8 D_004BD313[];
-extern Q_Movie_BuildUploadPacket_0_001E9020 *gMovieParamsBss_004BD31C[][2];
-extern s16 gMovieBss_004BE0D4[];
+extern Q_Movie_BuildUploadPacket *movie_params_bss_004BD31C[][2];
+extern s16 movie_bss_004BE0D4[];
 extern s16 D_004BE0D6[];
-extern O_MovieCb_VideoStream_0_001EC070 D_004BDF88;
+extern O_MovieCb_VideoStream D_004BDF88;
 extern u8 *D_004BDEC4[];
 extern volatile s32 D_004BDEC8[];
 extern s32 D_004BDECC[];
-extern T_MovieVideo_PutData_0_001EA0D0 gMovieSdata_00201E74;
+extern T_MovieVideo_PutData movie_sdata_00201E74;
 extern s32 D_004BDF9C[];
 extern volatile s32 D_004BDF0C[];
 extern s32 D_004BDF18[];
@@ -73,31 +73,31 @@ extern s32 D_004BDFF4[];
 extern s32 D_004BE044[];
 extern s32 D_004BE04C[];
 extern s32 _gp;
-extern u8 *gMovieBss_004BE02C[];
-extern u8 *gMovieBss_004BE038[];
-extern s16 gMovieBss_004BE0D8[];
-extern s32 gMovieBss_004BDFC8[];
-extern s32 gMovieBss_004BDF38[];
-extern s32 gMovieBss_004BE078[];
-extern s32 gMovieBss_004BE07C[];
-extern s32 gMovieBss_004BDFE8[];
-extern s32 gMovieBss_004BE014[];
-extern s32 gMovieBss_004BE018[];
-extern s32 gMovieBss_004BE01C[];
-extern s32 gMovieBss_004BE024[];
-extern s32 gMovieBss_004BE028[];
-extern s32 gMovieBss_004BDF34[];
-extern volatile u32 gMovieBss_004BE004[];
-extern volatile u32 gMovieBss_004BE008[];
-extern s32 gMovieBss_004BE034[];
-s32 MovieVideo_GetFrame_0_001EA2E0(P_MovieVideo_GetFrame_0_001EA2E0 *p, O_MovieVideo_GetFrame_0_001EA2E0 *out);
-s32 MovieVideo_CheckTs_0_001EA690(S_MovieVideo_CheckTs_0_001EA690 *a0, s32 a1);
-s32 MovieVideo_DmaHandler_0_001EA750(S_MovieVideo_DmaHandler_0_001EA750 *s);
-s32 MovieVideo_Reset_0_001EAB10(S_MovieVideo_Reset_0_001EAB10 *s);
-s32 MovieVideo_IpuHandler_0_001EAC70(S_MovieVideo_IpuHandler_0_001EAC70 *f);
-void MovieVideo_GetSpace_0_001EAF60(S_MovieVideo_GetSpace_0_001EAF60 *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
-s32 MovieVideo_Clear_0_001EB060(S_MovieVideo_Clear_0_001EB060 *p);
-s32 MovieAudio_Send_0_001EB8B0(S_MovieAudio_Send_0_001EB8B0 *s);
+extern u8 *movie_bss_004BE02C[];
+extern u8 *movie_bss_004BE038[];
+extern s16 movie_bss_004BE0D8[];
+extern s32 movie_bss_004BDFC8[];
+extern s32 movie_bss_004BDF38[];
+extern s32 movie_bss_004BE078[];
+extern s32 movie_bss_004BE07C[];
+extern s32 movie_bss_004BDFE8[];
+extern s32 movie_bss_004BE014[];
+extern s32 movie_bss_004BE018[];
+extern s32 movie_bss_004BE01C[];
+extern s32 movie_bss_004BE024[];
+extern s32 movie_bss_004BE028[];
+extern s32 movie_bss_004BDF34[];
+extern volatile u32 movie_bss_004BE004[];
+extern volatile u32 movie_bss_004BE008[];
+extern s32 movie_bss_004BE034[];
+s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out);
+s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1);
+s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s);
+s32 MovieVideo_Reset(S_MovieVideo_Reset *s);
+s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f);
+void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
+s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
+s32 MovieAudio_Send(S_MovieAudio_Send *s);
 char* index(const char *, s32);
 s32 toupper(s32);
 void strncpy(char *, const char *, s32);
@@ -138,34 +138,34 @@ void sceMpegCreate(void *, s32, s32);
 s32 AddIntcHandler(s32, s32 (*)(), s32);
 void sceMpegAddCallback(void *, s32, s32 (*)(), s32);
 void sceMpegAddStrCallback(void *, s32, s32, s32 (*)(), u8 *);
-s32 sceMpegDemuxPssRing(P_Movie_ReadLoop_1_001ECAB0 *, u8 *, s32, B_Movie_ReadLoop_1_001ECAB0 *, s32);
-s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop_1_001ECAB0 *);
+s32 sceMpegDemuxPssRing(P_Movie_ReadLoop *, u8 *, s32, B_Movie_ReadLoop *, s32);
+s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop *);
 
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .rodata */
 /* .bss */
-s32 gMovieBss_004BE0D0[0x4];
-unsigned char gMovieBss_004BE090[0x40 / sizeof(unsigned char)];
-u8 gMovieBss_004BE080[0x10];
-s32 gMovieBss_004BE040[0x10];
-s32 gMovieBss_004BE030[0x4];
-s32 gMovieBss_004BE020[0x4];
-s32 gMovieBss_004BE010[0x4];
-u32 gMovieBss_004BE000[0x4];
-s32 gMovieBss_004BDFF0[0x4];
-unsigned char gMovieBss_004BDFE0[0x10 / sizeof(unsigned char)];
-s64 gMovieBss_004BDFD0[0x10 / sizeof(s64)];
-s32 gMovieBss_004BDF40[0x24];
+s32 movie_bss_004BE0D0[0x4];
+unsigned char movie_bss_004BE090[0x40 / sizeof(unsigned char)];
+u8 movie_bss_004BE080[0x10];
+s32 movie_bss_004BE040[0x10];
+s32 movie_bss_004BE030[0x4];
+s32 movie_bss_004BE020[0x4];
+s32 movie_bss_004BE010[0x4];
+u32 movie_bss_004BE000[0x4];
+s32 movie_bss_004BDFF0[0x4];
+unsigned char movie_bss_004BDFE0[0x10 / sizeof(unsigned char)];
+s64 movie_bss_004BDFD0[0x10 / sizeof(s64)];
+s32 movie_bss_004BDF40[0x24];
 
-const char gMovieRodata_00201920[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
-const char gMovieRodata_00201940[0x10] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
-const char gStrCdrom0_00201950[0x7] = "cdrom0\000";
-const char gMovieRodata_00201958[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-const char gStr1_00201960[0x8] = ";1\000\000\000\000\000\000";
-const char gStrSS_00201968[0x5] = "%s%s\000";
-const char gMovieRodata_00201970[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
-const char gStrHost0_00201978[0x6] = "host0\000";
+const char movie_rodata_00201920[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
+const char movie_rodata_00201940[0x10] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0, 0, 0, 0, 0 };
+const char str_cdrom0_00201950[0x7] = "cdrom0\000";
+const char movie_rodata_00201958[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char str1_00201960[0x8] = ";1\000\000\000\000\000\000";
+const char str_ss_00201968[0x5] = "%s%s\000";
+const char movie_rodata_00201970[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
+const char str_host0_00201978[0x6] = "host0\000";
 
 extern s32 D_004BDF28[];
 extern s32 D_004BDF14[];
@@ -177,7 +177,7 @@ u32 D_004BD540[0x60];
 u32 D_004BD380[0x70];
 
 
-s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
+s32 MovieFile_Open(s32 *a0, char *name) {
     RMode mode;
     char path[0x10C];
     char dev[0x40];
@@ -191,7 +191,7 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
     if (colon != NULL) {
         strncpy(dev, name, len);
         dev[len] = 0;
-        if (strcmp(dev, gStrCdrom0_00201950) == 0) {
+        if (strcmp(dev, str_cdrom0_00201950) == 0) {
             n = strlen(colon + 1);
             a0[0] = 1;
             for (i = 0; i < n; i++) {
@@ -199,15 +199,15 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
                 if (*p == '/') *p = 0x5C;
                 *p = toupper(*p);
             }
-            sprintf(path, gStrSS_00201968, colon + 1, index(name, ';') ? gMovieRodata_00201958 : gStr1_00201960);
+            sprintf(path, str_ss_00201968, colon + 1, index(name, ';') ? movie_rodata_00201958 : str1_00201960);
         } else {
             a0[0] = 0;
-            sprintf(path, gMovieRodata_00201970, dev, colon + 1);
+            sprintf(path, movie_rodata_00201970, dev, colon + 1);
         }
     } else {
-        strcpy(dev, gStrHost0_00201978);
+        strcpy(dev, str_host0_00201978);
         a0[0] = 0;
-        sprintf(path, gMovieRodata_00201970, dev, name);
+        sprintf(path, movie_rodata_00201970, dev, name);
     }
     if (a0[0] != 0) {
         sceCdDiskReady(0);
@@ -219,7 +219,7 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
         if (sceCdStInit(0x50, 5, (a0[11] + 0xF) & ~0xF) != 1) {
             printf("sceCdStInit Error \n");
             if (sceSifFreeSysMemory(a0[11]) < 0) {
-                printf(gMovieRodata_00201920, gMovieRodata_00201940, 0xF1A);
+                printf(movie_rodata_00201920, movie_rodata_00201940, 0xF1A);
             }
             return 0;
         }
@@ -228,7 +228,7 @@ s32 MovieFile_Open_3_001E88C0(s32 *a0, char *name) {
             while (!sceCdStStop() != 0) {
             }
             if (sceSifFreeSysMemory(a0[11]) < 0) {
-                printf(gMovieRodata_00201920, gMovieRodata_00201940, 0xF22);
+                printf(movie_rodata_00201920, movie_rodata_00201940, 0xF22);
             }
             return 0;
         }
@@ -263,32 +263,32 @@ typedef struct { s32 status; u8 pad[0x3C]; u8 v0[0x1AB00]; u8 v1[0x1AB00]; } VoT
 /* the decoded-frame ring: D_004BDEC0 and D_004BDED0 */
 typedef struct { u8 *data; VoTag *tag; volatile s32 write; volatile s32 count; s32 size; } VoBuf;
 
-s32 Movie_VblankHandler_0_001E8C50(void) {
-    if (gMovieSbss_002023EC) {
-        if (gMovieSbss_002023F4) {
+s32 Movie_VblankHandler(void) {
+    if (movie_sbss_002023EC) {
+        if (movie_sbss_002023F4) {
             if (((VoBuf *)D_004BDEC0)->count > 0) {
                 ((VoBuf *)D_004BDEC0)->count--;
             }
-            gMovieSbss_002023F4 = 0;
+            movie_sbss_002023F4 = 0;
         }
     }
     ExitHandler();
     return 0;
 }
 
-static inline void setreg_Movie_DisplayHandler_0_001E8CB0(Q_Movie_BuildUploadPacket_0_001E9020 *p, u64 v, s32 r) {
+static inline void setreg_Movie_DisplayHandler(Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
     p->w[0] = v & 0xFFFFFFFF;
     p->w[1] = v >> 32;
     p->w[2] = r;
     p->w[3] = 0;
 }
 
-static inline u64 rgba_Movie_DisplayHandler_0_001E8CB0(u8 r, u8 g, u8 b, u8 a) {
+static inline u64 rgba_Movie_DisplayHandler(u8 r, u8 g, u8 b, u8 a) {
     return (u64)r | ((u64)g << 8) | ((u64)b << 16) | ((u64)a << 24);
 }
 
-static inline u64 color_Movie_DisplayHandler_0_001E8CB0(void) {
-    return rgba_Movie_DisplayHandler_0_001E8CB0(gMovieBss_004BD310[0], D_004BD311[0], D_004BD312[0], D_004BD313[0]);
+static inline u64 color_Movie_DisplayHandler(void) {
+    return rgba_Movie_DisplayHandler(movie_bss_004BD310[0], D_004BD311[0], D_004BD312[0], D_004BD313[0]);
 }
 
 static inline u8 VoBuf_IsEmpty(VoBuf *b) { return b->count == 0; }
@@ -306,35 +306,35 @@ static inline void VoTag_StartDma(u8 *p) {
     *(volatile u32 *)0x1000A000 = 0x105;
 }
 
-s32 Movie_DisplayHandler_0_001E8CB0(void) {
+s32 Movie_DisplayHandler(void) {
     VoTag *t;
     s32 i;
-    gMovieSbss_002023F8 = (*(volatile u64 *)0x12001000 >> 13) & 1;
+    movie_sbss_002023F8 = (*(volatile u64 *)0x12001000 >> 13) & 1;
     for (i = 0; i < 5; i++) {
-        if (gMovieParamsBss_004BD31C[i][0]) setreg_Movie_DisplayHandler_0_001E8CB0(gMovieParamsBss_004BD31C[i][0], color_Movie_DisplayHandler_0_001E8CB0(), 1);
-        if (gMovieParamsBss_004BD31C[i][1]) setreg_Movie_DisplayHandler_0_001E8CB0(gMovieParamsBss_004BD31C[i][1], color_Movie_DisplayHandler_0_001E8CB0(), 1);
+        if (movie_params_bss_004BD31C[i][0]) setreg_Movie_DisplayHandler(movie_params_bss_004BD31C[i][0], color_Movie_DisplayHandler(), 1);
+        if (movie_params_bss_004BD31C[i][1]) setreg_Movie_DisplayHandler(movie_params_bss_004BD31C[i][1], color_Movie_DisplayHandler(), 1);
     }
-    if (gMovieSbss_002023EC) {
-        gMovieSbss_002023F0++;
-        (*(volatile s32 *)&gMovieSbss_002023FC) = sceGsSyncPath(1, 0);
-        if ((*(volatile s32 *)&gMovieSbss_002023FC) == 0) {
+    if (movie_sbss_002023EC) {
+        movie_sbss_002023F0++;
+        (*(volatile s32 *)&movie_sbss_002023FC) = sceGsSyncPath(1, 0);
+        if ((*(volatile s32 *)&movie_sbss_002023FC) == 0) {
             t = VoBuf_GetTag((VoBuf *)D_004BDEC0);
             if (t == 0) {
-                gMovieSbss_00202400++;
+                movie_sbss_00202400++;
                 ExitHandler();
                 return 0;
             }
-            if (gMovieSbss_002023F8 == 0 && t->status == 2) {
-                ((Env *)gMovieBss_004BE080)->dispfb.FBP = ((Env *)gMovieBss_004BE080)->f2C;
-                sceGsPutDispEnv((Env *)gMovieBss_004BE080);
+            if (movie_sbss_002023F8 == 0 && t->status == 2) {
+                ((Env *)movie_bss_004BE080)->dispfb.FBP = ((Env *)movie_bss_004BE080)->f2C;
+                sceGsPutDispEnv((Env *)movie_bss_004BE080);
                 VoTag_StartDma(t->v0);
                 t->status = 1;
-            } else if (gMovieSbss_002023F8 != 0 && t->status == 1) {
-                ((Env *)gMovieBss_004BE080)->dispfb.FBP = ((Env *)gMovieBss_004BE080)->f28;
-                sceGsPutDispEnv((Env *)gMovieBss_004BE080);
+            } else if (movie_sbss_002023F8 != 0 && t->status == 1) {
+                ((Env *)movie_bss_004BE080)->dispfb.FBP = ((Env *)movie_bss_004BE080)->f28;
+                sceGsPutDispEnv((Env *)movie_bss_004BE080);
                 VoTag_StartDma(t->v1);
                 t->status = 0;
-                gMovieSbss_002023F4 = 1;
+                movie_sbss_002023F4 = 1;
             }
         }
     }
@@ -342,13 +342,13 @@ s32 Movie_DisplayHandler_0_001E8CB0(void) {
     return 0;
 }
 
-Q_Movie_BuildUploadPacket_0_001E9020 *Movie_BuildUploadPacket_0_001E9020(Q_Movie_BuildUploadPacket_0_001E9020 *p, R *r, s32 i, s32 j) {
+Q_Movie_BuildUploadPacket *Movie_BuildUploadPacket(Q_Movie_BuildUploadPacket *p, R *r, s32 i, s32 j) {
     u64 v;
-    Q_Movie_BuildUploadPacket_0_001E9020 *a;
-    Q_Movie_BuildUploadPacket_0_001E9020 *b;
-    Q_Movie_BuildUploadPacket_0_001E9020 *c;
-    Q_Movie_BuildUploadPacket_0_001E9020 *d;
-    Q_Movie_BuildUploadPacket_0_001E9020 *e;
+    Q_Movie_BuildUploadPacket *a;
+    Q_Movie_BuildUploadPacket *b;
+    Q_Movie_BuildUploadPacket *c;
+    Q_Movie_BuildUploadPacket *d;
+    Q_Movie_BuildUploadPacket *e;
     p->w[0] = 0x146;
     p->w[1] = 0;
     p->w[2] = 0;
@@ -365,8 +365,8 @@ Q_Movie_BuildUploadPacket_0_001E9020 *Movie_BuildUploadPacket_0_001E9020(Q_Movie
     b->w[2] = 5;
     b->w[3] = 0;
     c = b + 1;
-    gMovieParamsBss_004BD31C[j][i] = c;
-    v = (u64)gMovieBss_004BD310[0] | ((u64)D_004BD311[0] << 8) | ((u64)D_004BD312[0] << 16) | ((u64)D_004BD313[0] << 24);
+    movie_params_bss_004BD31C[j][i] = c;
+    v = (u64)movie_bss_004BD310[0] | ((u64)D_004BD311[0] << 8) | ((u64)D_004BD312[0] << 16) | ((u64)D_004BD313[0] << 24);
     c->w[0] = v & 0xFFFFFFFF;
     c->w[1] = v >> 32;
     c->w[2] = 1;
@@ -381,35 +381,35 @@ Q_Movie_BuildUploadPacket_0_001E9020 *Movie_BuildUploadPacket_0_001E9020(Q_Movie
     return e;
 }
 
-static inline Q_Movie_BuildUploadPacket_0_001E9020 *put_Movie_BuildClearPacket_0_001E9190(Q_Movie_BuildUploadPacket_0_001E9020 *p, u64 v, s32 r)
+static inline Q_Movie_BuildUploadPacket *put_Movie_BuildClearPacket(Q_Movie_BuildUploadPacket *p, u64 v, s32 r)
 {
     p->w[0] = v & 0xFFFFFFFF; p->w[1] = v >> 32; p->w[2] = r; p->w[3] = 0;
     return p + 1;
 }
 
-Q_Movie_BuildUploadPacket_0_001E9020 *Movie_BuildClearPacket_0_001E9190(Q_Movie_BuildUploadPacket_0_001E9020 *p, R *r, u32 c)
+Q_Movie_BuildUploadPacket *Movie_BuildClearPacket(Q_Movie_BuildUploadPacket *p, R *r, u32 c)
 {
-    p = put_Movie_BuildClearPacket_0_001E9190(p, 0x106, 0);
-    p = put_Movie_BuildClearPacket_0_001E9190(p, (u64)r->x | ((u64)r->y << 16), 5);
-    p = put_Movie_BuildClearPacket_0_001E9190(p, (u64)(c & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)((c >> 16) & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24), 1);
-    p = put_Movie_BuildClearPacket_0_001E9190(p, (u64)(r->x + r->w) | ((u64)(r->y + r->h) << 16), 5);
+    p = put_Movie_BuildClearPacket(p, 0x106, 0);
+    p = put_Movie_BuildClearPacket(p, (u64)r->x | ((u64)r->y << 16), 5);
+    p = put_Movie_BuildClearPacket(p, (u64)(c & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)((c >> 16) & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24), 1);
+    p = put_Movie_BuildClearPacket(p, (u64)(r->x + r->w) | ((u64)(r->y + r->h) << 16), 5);
     return p;
 }
 
-static inline Q_Movie_BuildCopyPacket_0_001E92C0 *set_Movie_BuildCopyPacket_0_001E92C0(Q_Movie_BuildCopyPacket_0_001E92C0 *p, u64 v, s32 r) { p->lo = v & 0xFFFFFFFF; p->hi = v >> 32; p->reg = r; p->pad = 0; return p + 1; }
-static inline Q_Movie_BuildCopyPacket_0_001E92C0 *hdr(Q_Movie_BuildCopyPacket_0_001E92C0 *p) { p->lo = 0x116; p->hi = 0; p->reg = 0; p->pad = 0; return p + 1; }
-Q_Movie_BuildCopyPacket_0_001E92C0 *Movie_BuildCopyPacket_0_001E92C0(Q_Movie_BuildCopyPacket_0_001E92C0 *p, R *b, R *a) {
+static inline Q_Movie_BuildCopyPacket *set_Movie_BuildCopyPacket(Q_Movie_BuildCopyPacket *p, u64 v, s32 r) { p->lo = v & 0xFFFFFFFF; p->hi = v >> 32; p->reg = r; p->pad = 0; return p + 1; }
+static inline Q_Movie_BuildCopyPacket *hdr(Q_Movie_BuildCopyPacket *p) { p->lo = 0x116; p->hi = 0; p->reg = 0; p->pad = 0; return p + 1; }
+Q_Movie_BuildCopyPacket *Movie_BuildCopyPacket(Q_Movie_BuildCopyPacket *p, R *b, R *a) {
     p = hdr(p);
-    p = set_Movie_BuildCopyPacket_0_001E92C0(p, (u64)a->x | ((u64)a->y << 16), 3);
-    p = set_Movie_BuildCopyPacket_0_001E92C0(p, (u64)b->x | ((u64)b->y << 16), 5);
-    p = set_Movie_BuildCopyPacket_0_001E92C0(p, (u64)(a->x + a->w) | ((u64)(a->y + a->h) << 16), 3);
-    p = set_Movie_BuildCopyPacket_0_001E92C0(p, (u64)(b->x + b->w) | ((u64)(b->y + b->h) << 16), 5);
+    p = set_Movie_BuildCopyPacket(p, (u64)a->x | ((u64)a->y << 16), 3);
+    p = set_Movie_BuildCopyPacket(p, (u64)b->x | ((u64)b->y << 16), 5);
+    p = set_Movie_BuildCopyPacket(p, (u64)(a->x + a->w) | ((u64)(a->y + a->h) << 16), 3);
+    p = set_Movie_BuildCopyPacket(p, (u64)(b->x + b->w) | ((u64)(b->y + b->h) << 16), 5);
     return p;
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-static inline u32 *setreg_Movie_ClearScreen_1_001E9420(u32 *p, u64 v, s32 reg) {
+static inline u32 *setreg_Movie_ClearScreen(u32 *p, u64 v, s32 reg) {
     p[0] = v & 0xFFFFFFFF;
     p[1] = v >> 32;
     p[2] = reg;
@@ -417,7 +417,7 @@ static inline u32 *setreg_Movie_ClearScreen_1_001E9420(u32 *p, u64 v, s32 reg) {
     return p + 4;
 }
 
-static inline u32 *tag_Movie_ClearScreen_1_001E9420(u32 *p) {
+static inline u32 *tag_Movie_ClearScreen(u32 *p) {
     p[0] = 0x8006;
     p[1] = 0x10000000;
     p[2] = 0xE;
@@ -425,7 +425,7 @@ static inline u32 *tag_Movie_ClearScreen_1_001E9420(u32 *p) {
     return p + 4;
 }
 
-void Movie_ClearScreen_1_001E9420(O_Movie_ClearScreen_1_001E9420 *o, s32 n) {
+void Movie_ClearScreen(O_Movie_ClearScreen *o, s32 n) {
     Rec10D s;
     u32 a;
     u32 *p;
@@ -435,10 +435,10 @@ void Movie_ClearScreen_1_001E9420(O_Movie_ClearScreen_1_001E9420 *o, s32 n) {
     s.d = ((o->h * 2 + 31) / 32) << 9;
     a = (u32)D_004BD380 & 0x0FFFFFFF;
     p = (u32 *)(a | 0x20000000);
-    p = tag_Movie_ClearScreen_1_001E9420(p);
-    p = setreg_Movie_ClearScreen_1_001E9420(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)o->w << 16), 0x40);
-    p = (u32 *)Movie_BuildClearPacket_0_001E9190((void *)p, (void *)&s, n);
-    setreg_Movie_ClearScreen_1_001E9420(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
+    p = tag_Movie_ClearScreen(p);
+    p = setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)o->w << 16), 0x40);
+    p = (u32 *)Movie_BuildClearPacket((void *)p, (void *)&s, n);
+    setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
     *(volatile u32 *)0x1000A010 = a;
     *(volatile u32 *)0x1000A020 = 7;
     *(volatile u32 *)0x1000A000 = 0x101;
@@ -446,15 +446,15 @@ void Movie_ClearScreen_1_001E9420(O_Movie_ClearScreen_1_001E9420 *o, s32 n) {
 }
 
 
-static inline Q_Movie_BuildUploadPacket_0_001E9020 *dma_Movie_SetupDisplayPackets_1_001E95B0(Q_Movie_BuildUploadPacket_0_001E9020 *p, u64 v) { *(u64 *)p = v; return p + 1; }
-static inline Q_Movie_BuildUploadPacket_0_001E9020 *tag_Movie_SetupDisplayPackets_1_001E95B0(Q_Movie_BuildUploadPacket_0_001E9020 *p, s32 a, s32 b, s32 c, s32 d) { p->w[0] = a; p->w[1] = b; p->w[2] = c; p->w[3] = d; return p + 1; }
-static inline Q_Movie_BuildUploadPacket_0_001E9020 *ref(Q_Movie_BuildUploadPacket_0_001E9020 *p, u32 addr, s32 n) { *(u64 *)p = ((u64)(u32)((s32)addr & ~0xF) << 32) | 0x30000000 | n; return p + 1; }
-static inline Q_Movie_BuildUploadPacket_0_001E9020 *set_Movie_SetupDisplayPackets_1_001E95B0(Q_Movie_BuildUploadPacket_0_001E9020 *p, u64 v, s32 r) { p->w[0] = v & 0xFFFFFFFF; p->w[1] = v >> 32; p->w[2] = r; p->w[3] = 0; return p + 1; }
+static inline Q_Movie_BuildUploadPacket *dma_Movie_SetupDisplayPackets(Q_Movie_BuildUploadPacket *p, u64 v) { *(u64 *)p = v; return p + 1; }
+static inline Q_Movie_BuildUploadPacket *tag_Movie_SetupDisplayPackets(Q_Movie_BuildUploadPacket *p, s32 a, s32 b, s32 c, s32 d) { p->w[0] = a; p->w[1] = b; p->w[2] = c; p->w[3] = d; return p + 1; }
+static inline Q_Movie_BuildUploadPacket *ref(Q_Movie_BuildUploadPacket *p, u32 addr, s32 n) { *(u64 *)p = ((u64)(u32)((s32)addr & ~0xF) << 32) | 0x30000000 | n; return p + 1; }
+static inline Q_Movie_BuildUploadPacket *set_Movie_SetupDisplayPackets(Q_Movie_BuildUploadPacket *p, u64 v, s32 r) { p->w[0] = v & 0xFFFFFFFF; p->w[1] = v >> 32; p->w[2] = r; p->w[3] = 0; return p + 1; }
 
-void Movie_SetupDisplayPackets_1_001E95B0(O_Movie_SetupDisplayPackets_1_001E95B0 *o, u32 buf, u32 src, s32 i, s32 j) {
+void Movie_SetupDisplayPackets(O_Movie_SetupDisplayPackets *o, u32 buf, u32 src, s32 i, s32 j) {
     R a;
     R b;
-    Q_Movie_BuildUploadPacket_0_001E9020 *p;
+    Q_Movie_BuildUploadPacket *p;
     s32 tbp;
     s32 tbw;
     s32 ny;
@@ -465,7 +465,7 @@ void Movie_SetupDisplayPackets_1_001E95B0(O_Movie_SetupDisplayPackets_1_001E95B0
     u32 ad;
     u64 v;
 
-    p = (Q_Movie_BuildUploadPacket_0_001E9020 *)((buf & 0x0FFFFFFF) | 0x20000000);
+    p = (Q_Movie_BuildUploadPacket *)((buf & 0x0FFFFFFF) | 0x20000000);
     ny = o->x40 >> 4;
     nx = o->x44 >> 4;
     w = (o->x38 + 63) / 64 * 64;
@@ -491,37 +491,37 @@ void Movie_SetupDisplayPackets_1_001E95B0(O_Movie_SetupDisplayPackets_1_001E95B0
         b.h = o->x44 * 16;
     }
     if (i == 0) {
-        p = dma_Movie_SetupDisplayPackets_1_001E95B0(p, 0x10000003);
-        p = tag_Movie_SetupDisplayPackets_1_001E95B0(p, 2, 0x10000000, 0xE, 0);
-        p = set_Movie_SetupDisplayPackets_1_001E95B0(p, ((u64)(u32)tbp << 32) | ((u64)(u32)tbw << 48), 0x50);
-        p = set_Movie_SetupDisplayPackets_1_001E95B0(p, 0x0000001000000010ULL, 0x52);
+        p = dma_Movie_SetupDisplayPackets(p, 0x10000003);
+        p = tag_Movie_SetupDisplayPackets(p, 2, 0x10000000, 0xE, 0);
+        p = set_Movie_SetupDisplayPackets(p, ((u64)(u32)tbp << 32) | ((u64)(u32)tbw << 48), 0x50);
+        p = set_Movie_SetupDisplayPackets(p, 0x0000001000000010ULL, 0x52);
         for (y = 0; y < ny; y++) {
             for (x = 0; x < nx; x++) {
-                p = dma_Movie_SetupDisplayPackets_1_001E95B0(p, 0x10000004);
-                p = tag_Movie_SetupDisplayPackets_1_001E95B0(p, 2, 0x10000000, 0xE, 0);
+                p = dma_Movie_SetupDisplayPackets(p, 0x10000004);
+                p = tag_Movie_SetupDisplayPackets(p, 2, 0x10000000, 0xE, 0);
                 v = ((u64)(u32)(y * 16) << 32) | ((u64)(u32)(x * 16) << 48);
-                p = set_Movie_SetupDisplayPackets_1_001E95B0(p, v, 0x51);
-                p = set_Movie_SetupDisplayPackets_1_001E95B0(p, 0, 0x53);
-                p = tag_Movie_SetupDisplayPackets_1_001E95B0(p, 0x40, 0x08000000, 0, 0);
+                p = set_Movie_SetupDisplayPackets(p, v, 0x51);
+                p = set_Movie_SetupDisplayPackets(p, 0, 0x53);
+                p = tag_Movie_SetupDisplayPackets(p, 0x40, 0x08000000, 0, 0);
                                 ad = src & 0x0FFFFFFF; p = ref(p, ad, 0x40);
                 src += 0x400;
             }
         }
     }
-    p = dma_Movie_SetupDisplayPackets_1_001E95B0(p, 0x10000009);
-    p = tag_Movie_SetupDisplayPackets_1_001E95B0(p, 8, 0x10000000, 0xE, 0);
-    p = set_Movie_SetupDisplayPackets_1_001E95B0(p, 0, 0x3F);
-    p = set_Movie_SetupDisplayPackets_1_001E95B0(p, (u64)(u32)tbp | ((u64)(u32)tbw << 14) | 0xAA8000000ULL, 6);
-    p = set_Movie_SetupDisplayPackets_1_001E95B0(p, 0x60, 0x14);
-    p = (Q_Movie_BuildUploadPacket_0_001E9020 *)Movie_BuildCopyPacket_0_001E92C0((void *)p, &a, &b);
-    p = dma_Movie_SetupDisplayPackets_1_001E95B0(p, 0x70000006);
-    p = tag_Movie_SetupDisplayPackets_1_001E95B0(p, 0x8005, 0x10000000, 0xE, 0);
-    Movie_BuildUploadPacket_0_001E9020(p, &a, i, j);
+    p = dma_Movie_SetupDisplayPackets(p, 0x10000009);
+    p = tag_Movie_SetupDisplayPackets(p, 8, 0x10000000, 0xE, 0);
+    p = set_Movie_SetupDisplayPackets(p, 0, 0x3F);
+    p = set_Movie_SetupDisplayPackets(p, (u64)(u32)tbp | ((u64)(u32)tbw << 14) | 0xAA8000000ULL, 6);
+    p = set_Movie_SetupDisplayPackets(p, 0x60, 0x14);
+    p = (Q_Movie_BuildUploadPacket *)Movie_BuildCopyPacket((void *)p, &a, &b);
+    p = dma_Movie_SetupDisplayPackets(p, 0x70000006);
+    p = tag_Movie_SetupDisplayPackets(p, 0x8005, 0x10000000, 0xE, 0);
+    Movie_BuildUploadPacket(p, &a, i, j);
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-static inline u32 *setreg_Movie_InitDisplay_1_001E9AA0(u32 *p, u64 v, s32 reg) {
+static inline u32 *setreg_Movie_InitDisplay(u32 *p, u64 v, s32 reg) {
     p[0] = v & 0xFFFFFFFF;
     p[1] = v >> 32;
     p[2] = reg;
@@ -529,7 +529,7 @@ static inline u32 *setreg_Movie_InitDisplay_1_001E9AA0(u32 *p, u64 v, s32 reg) {
     return p + 4;
 }
 
-static inline u32 *tag_Movie_InitDisplay_1_001E9AA0(u32 *p) {
+static inline u32 *tag_Movie_InitDisplay(u32 *p) {
     p[0] = 0x8007;
     p[1] = 0x10000000;
     p[2] = 0xE;
@@ -537,17 +537,17 @@ static inline u32 *tag_Movie_InitDisplay_1_001E9AA0(u32 *p) {
     return p + 4;
 }
 
-void Movie_InitDisplay_1_001E9AA0(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
+void Movie_InitDisplay(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
     s32 h2;
     s32 w64;
     u32 a;
     u32 *p;
 
-    gMovieSbss_002023EC = 0;
-    gMovieSbss_002023F0 = 0;
-    gMovieSbss_002023F4 = 0;
-    gMovieSbss_002023F8 = 0;
-    gMovieSbss_002023FC = 0;
+    movie_sbss_002023EC = 0;
+    movie_sbss_002023F0 = 0;
+    movie_sbss_002023F4 = 0;
+    movie_sbss_002023F8 = 0;
+    movie_sbss_002023FC = 0;
     o->f28 = 0;
     h2 = h / 2;
     w64 = (w + 63) / 64 * 64;
@@ -559,22 +559,22 @@ void Movie_InitDisplay_1_001E9AA0(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, 
     o->f40 = a5;
     o->f44 = a6;
     sceGsSyncV(0);
-    sceGsResetGraph(0, 1, gMovieBss_004BE0D4[0], 1);
-    sceGsSetDefDispEnv(o, 0, w, h2, D_004BE0D6[0], gMovieBss_004BE0D8[0]);
+    sceGsResetGraph(0, 1, movie_bss_004BE0D4[0], 1);
+    sceGsSetDefDispEnv(o, 0, w, h2, D_004BE0D6[0], movie_bss_004BE0D8[0]);
     o->dispfb.FBW = w64 / 64;
     FlushCache(0);
     sceGsSyncV(0);
     sceGsPutDispEnv(o);
     a = (u32)D_004BD540 & 0x0FFFFFFF;
     p = (u32 *)(((u32)D_004BD540 & 0x0FFFFFFF) | 0x20000000);
-    p = tag_Movie_InitDisplay_1_001E9AA0(p);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, 1, 0x1A);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, (u64)o->f28 | ((u64)(u32)((o->f38 + 63) / 64 * 64 / 64) << 16), 0x4C);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, (u64)o->f28 | ((u64)0x3A << 24) | ((u64)1 << 32), 0x4E);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, 0x30000, 0x47);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, 0, 0x18);
-    p = setreg_Movie_InitDisplay_1_001E9AA0(p, ((u64)(u32)(o->f3C - 1) << 48) | ((u64)(u32)(o->f38 - 1) << 16), 0x40);
-    setreg_Movie_InitDisplay_1_001E9AA0(p, 5, 8);
+    p = tag_Movie_InitDisplay(p);
+    p = setreg_Movie_InitDisplay(p, 1, 0x1A);
+    p = setreg_Movie_InitDisplay(p, (u64)o->f28 | ((u64)(u32)((o->f38 + 63) / 64 * 64 / 64) << 16), 0x4C);
+    p = setreg_Movie_InitDisplay(p, (u64)o->f28 | ((u64)0x3A << 24) | ((u64)1 << 32), 0x4E);
+    p = setreg_Movie_InitDisplay(p, 0x30000, 0x47);
+    p = setreg_Movie_InitDisplay(p, 0, 0x18);
+    p = setreg_Movie_InitDisplay(p, ((u64)(u32)(o->f3C - 1) << 48) | ((u64)(u32)(o->f38 - 1) << 16), 0x40);
+    setreg_Movie_InitDisplay(p, 5, 8);
     *(volatile u32 *)0x1000A010 = a;
     *(volatile u32 *)0x1000A020 = 8;
     *(volatile u32 *)0x1000A000 = 0x101;
@@ -582,42 +582,42 @@ void Movie_InitDisplay_1_001E9AA0(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, 
 }
 
 
-s32 MovieCb_Image_0_001E9DC0(void *unused, Obj_MovieCb_Image_0_001E9DC0 *o)
+s32 MovieCb_Image(void *unused, Obj_MovieCb_Image *o)
 {
-    T_MovieCb_Image_0_001E9DC0 t;
-    MovieVideo_GetFrame_0_001EA2E0((void *)&D_004BDF88, (void *)&t);
+    T_MovieCb_Image t;
+    MovieVideo_GetFrame((void *)&D_004BDF88, (void *)&t);
     o->a = t.a;
     o->b = t.b;
     return 1;
 }
 
 
-s32 MovieCb_Audio_0_001E9E10(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    MovieAudio_Send_0_001EB8B0((void *)D_004BDEE0);
+s32 MovieCb_Audio(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    MovieAudio_Send((void *)D_004BDEE0);
     return 1;
 }
 
 
-s32 MovieCb_Nodata_0_001E9E40(void) {
-    MovieVideo_DmaHandler_0_001EA750((void *)&D_004BDF88);
+s32 MovieCb_Nodata(void) {
+    MovieVideo_DmaHandler((void *)&D_004BDF88);
     return 1;
 }
 
 
-s32 MovieCb_Error_0_001E9E70(void) {
-    MovieVideo_Reset_0_001EAB10((void *)&D_004BDF88);
+s32 MovieCb_Error(void) {
+    MovieVideo_Reset((void *)&D_004BDF88);
     return 1;
 }
 
 
-s32 MovieCb_AudioYield_0_001E9EA0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    MovieAudio_Send_0_001EB8B0((void *)D_004BDEE0);
+s32 MovieCb_AudioYield(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    MovieAudio_Send((void *)D_004BDEE0);
     RotateThreadReadyQueue(1);
-    MovieVideo_IpuHandler_0_001EAC70((void *)&D_004BDF88);
+    MovieVideo_IpuHandler((void *)&D_004BDF88);
     return 1;
 }
 
-s32 MovieCb_Nop_2_001E9EE0(void) {
+s32 MovieCb_Nop(void) {
     return 1;
 }
 
@@ -625,7 +625,7 @@ static inline u8 *getbuf(void) {
     if ((u8)(D_004BDECC[0] == D_004BDED0[0]) == 0) return D_004BDEC0[0] + D_004BDEC8[0] * 0x118000; return 0;
 }
 
-s32 Movie_DecodeFrame_1_001E9EF0(M *mp) {
+s32 Movie_DecodeFrame(M *mp) {
     s32 r = 1;
     u8 *p;
     while (!sceMpegIsEnd(mp)) {
@@ -644,19 +644,19 @@ s32 Movie_DecodeFrame_1_001E9EF0(M *mp) {
 }
 
 
-void Movie_DecodeWrap_0_001EA060(Obj_Movie_DecodeWrap_0_001EA060 *o)
+void Movie_DecodeWrap(Obj_Movie_DecodeWrap *o)
 {
-    MovieVideo_Clear_0_001EB060((void *)o->sub);
+    MovieVideo_Clear((void *)o->sub);
     ((volatile s32 *)D_004BDECC)[0] = 0;
     D_004BDEC8[0] = 0;
-    Movie_DecodeFrame_1_001E9EF0((void *)o);
+    Movie_DecodeFrame((void *)o);
     while (((volatile s32 *)D_004BDECC)[0]) {
     }
     o->xa8 = 3;
 }
 
 
-static inline s32 put_MovieVideo_PutData_0_001EA0D0(u8 *p1, s32 n1, u8 *p2, s32 n2, u8 *s1, s32 l1, u8 *s2, s32 l2) {
+static inline s32 put_MovieVideo_PutData(u8 *p1, s32 n1, u8 *p2, s32 n2, u8 *s1, s32 l1, u8 *s2, s32 l2) {
     if (n1 + n2 < l1 + l2) return 0;
     if (n1 <= l1) {
         memcpy(p1, s1, n1);
@@ -673,25 +673,25 @@ static inline s32 put_MovieVideo_PutData_0_001EA0D0(u8 *p1, s32 n1, u8 *p2, s32 
     return l1 + l2;
 }
 
-s32 MovieVideo_PutData_0_001EA0D0(P_MovieVideo_PutData_0_001EA0D0 *p) {
+s32 MovieVideo_PutData(P_MovieVideo_PutData *p) {
     s32 a1;
     s32 a2;
-    T_MovieVideo_PutData_0_001EA0D0 v;
+    T_MovieVideo_PutData v;
     s32 n1;
     s32 n2;
     s32 r;
     u8 *p1;
     u8 *p2;
-    v = gMovieSdata_00201E74;
-    MovieVideo_GetSpace_0_001EAF60((void *)p->x48, &a1, &n1, &a2, &n2);
+    v = movie_sdata_00201E74;
+    MovieVideo_GetSpace((void *)p->x48, &a1, &n1, &a2, &n2);
     if (n1 + n2 < 4) return 0;
     p1 = (u8 *)(((u32)a1 & 0x0FFFFFFF) | 0x20000000);
     p2 = (u8 *)(((u32)a2 & 0x0FFFFFFF) | 0x20000000);
-    r = put_MovieVideo_PutData_0_001EA0D0(p1, n1, p2, n2, (u8 *)&v, 4, NULL, 0);
-    WaitSema(*gMovieBss_004BDFC8);
+    r = put_MovieVideo_PutData(p1, n1, p2, n2, (u8 *)&v, 4, NULL, 0);
+    WaitSema(*movie_bss_004BDFC8);
     *D_004BDF9C += r;
-    *gMovieBss_004BDFD0 += r;
-    SignalSema(*gMovieBss_004BDFC8);
+    *movie_bss_004BDFD0 += r;
+    SignalSema(*movie_bss_004BDFC8);
     WaitSema(p->x88);
     p->x5C = (p->x5C + 0x7FF) / 0x800 * 0x800;
     SignalSema(p->x88);
@@ -699,7 +699,7 @@ s32 MovieVideo_PutData_0_001EA0D0(P_MovieVideo_PutData_0_001EA0D0 *p) {
     return 1;
 }
 
-s32 MovieVideo_GetFrame_0_001EA2E0(P_MovieVideo_GetFrame_0_001EA2E0 *p, O_MovieVideo_GetFrame_0_001EA2E0 *out) {
+s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out) {
     s32 madr;
     s32 a;
     u32 ctrl;
@@ -754,7 +754,7 @@ s32 MovieVideo_GetFrame_0_001EA2E0(P_MovieVideo_GetFrame_0_001EA2E0 *p, O_MovieV
 }
 
 
-static inline void rel(E_MovieVideo_FindTimestamp_0_001EA4D0 *e) {
+static inline void rel(E_MovieVideo_FindTimestamp *e) {
     if (e->a >= 0) {
         e->a = -1;
         e->b = -1;
@@ -763,13 +763,13 @@ static inline void rel(E_MovieVideo_FindTimestamp_0_001EA4D0 *e) {
     }
 }
 
-static inline void dec(O_MovieVideo_FindTimestamp_0_001EA4D0 *o) {
+static inline void dec(O_MovieVideo_FindTimestamp *o) {
     s32 c = o->cnt - 1;
     o->cnt = c < 0 ? 0 : c;
 }
 
-s32 MovieVideo_FindTimestamp_0_001EA4D0(O_MovieVideo_FindTimestamp_0_001EA4D0 *o, B_MovieVideo_FindTimestamp_0_001EA4D0 *b) {
-    E_MovieVideo_FindTimestamp_0_001EA4D0 *e;
+s32 MovieVideo_FindTimestamp(O_MovieVideo_FindTimestamp *o, B_MovieVideo_FindTimestamp *b) {
+    E_MovieVideo_FindTimestamp *e;
     s32 i;
     s32 sz;
     s32 go = 1;
@@ -781,7 +781,7 @@ s32 MovieVideo_FindTimestamp_0_001EA4D0(O_MovieVideo_FindTimestamp_0_001EA4D0 *o
             e = &o->ents[i];
             if (e->len == 0 || b->len == 0)
                 break;
-            if (MovieVideo_CheckTs_0_001EA690((void *)o, b->pos)) {
+            if (MovieVideo_CheckTs((void *)o, b->pos)) {
                 rel(e);
                 dec(o);
             } else if ((e->pos + sz - b->pos) % sz < b->len) {
@@ -801,14 +801,14 @@ s32 MovieVideo_FindTimestamp_0_001EA4D0(O_MovieVideo_FindTimestamp_0_001EA4D0 *o
     return 0;
 }
 
-s32 MovieVideo_CheckTs_0_001EA690(S_MovieVideo_CheckTs_0_001EA690 *a0, s32 a1) {
+s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
     s32 n;
     s32 r;
     s32 sz;
     s32 found;
     s32 last;
     s32 i;
-    E_MovieVideo_CheckTs_0_001EA690 *e;
+    E_MovieVideo_CheckTs *e;
     found = 0;
     n = a0->x58;
     r = 0;
@@ -829,7 +829,7 @@ s32 MovieVideo_CheckTs_0_001EA690(S_MovieVideo_CheckTs_0_001EA690 *a0, s32 a1) {
 #define R(a) (*(volatile u32 *)(a))
 #define OR(a, b) ((a) | (b))
 
-s32 MovieVideo_DmaHandler_0_001EA750(S_MovieVideo_DmaHandler_0_001EA750 *s) {
+s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
     s32 v;
     u32 cmd;
     u32 madr;
@@ -924,7 +924,7 @@ s32 MovieVideo_DmaHandler_0_001EA750(S_MovieVideo_DmaHandler_0_001EA750 *s) {
 
 #define R(a) (*(volatile u32 *)(a))
 
-s32 MovieVideo_Reset_0_001EAB10(S_MovieVideo_Reset_0_001EAB10 *s) {
+s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
     WaitSema(s->sema);
     s->x44 = 0;
     DIntr();
@@ -953,7 +953,7 @@ s32 MovieVideo_Reset_0_001EAB10(S_MovieVideo_Reset_0_001EAB10 *s) {
 
 #define R(a) (*(volatile u32 *)(a))
 
-s32 MovieVideo_IpuHandler_0_001EAC70(S_MovieVideo_IpuHandler_0_001EAC70 *f) {
+s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     u32 chcr, madr;
     s32 isNew = 0;
     u64 hi;
@@ -1003,7 +1003,7 @@ s32 MovieVideo_IpuHandler_0_001EAC70(S_MovieVideo_IpuHandler_0_001EAC70 *f) {
     return 1;
 }
 
-void MovieVideo_GetSpace_0_001EAF60(S_MovieVideo_GetSpace_0_001EAF60 *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
+void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     s32 b, a, r, n;
     WaitSema(s->x40);
     a = s->x10; b = s->x14;
@@ -1023,7 +1023,7 @@ void MovieVideo_GetSpace_0_001EAF60(S_MovieVideo_GetSpace_0_001EAF60 *s, s32 *a1
     SignalSema(s->x40);
 }
 
-s32 MovieVideo_Clear_0_001EB060(S_MovieVideo_Clear_0_001EB060 *p) {
+s32 MovieVideo_Clear(S_MovieVideo_Clear *p) {
     s32 i;
     p->xC = 0;
     p->x10 = 0;
@@ -1049,9 +1049,9 @@ s32 MovieVideo_Clear_0_001EB060(S_MovieVideo_Clear_0_001EB060 *p) {
     return 1;
 }
 
-s32 MovieVideo_Create_0_001EB1A0(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetFrame_0_001EA2E0 *e, s32 cnt) {
+s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetFrame *e, s32 cnt) {
     u32 t;
-    O_MovieVideo_Create_0_001EB1A0 *o;
+    O_MovieVideo_Create *o;
     s32 addr;
     Dword2 *tags;
     s32 i;
@@ -1103,8 +1103,8 @@ s32 MovieVideo_Create_0_001EB1A0(void *o0, u32 addr0, void *tags0, s32 n, E_Movi
 }
 
 
-static inline void dma_MovieAudio_Transfer_0_001EB540(s32 src, s32 dst, s32 size) {
-    Dma_MovieAudio_Transfer_0_001EB540 d;
+static inline void dma_MovieAudio_Transfer(s32 src, s32 dst, s32 size) {
+    Dma_MovieAudio_Transfer d;
     s32 id;
     d.src = src;
     d.dst = dst;
@@ -1115,7 +1115,7 @@ static inline void dma_MovieAudio_Transfer_0_001EB540(s32 src, s32 dst, s32 size
     while (sceSifDmaStat(id) >= 0) {}
 }
 
-s32 MovieAudio_Transfer_0_001EB540(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, s32 l2) {
+s32 MovieAudio_Transfer(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, s32 l2) {
     s32 e;
     if (n1 + n2 < l1 + l2) {
         e = (l1 + l2) - (n1 + n2);
@@ -1127,21 +1127,21 @@ s32 MovieAudio_Transfer_0_001EB540(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l
         }
     }
     if (l1 >= n1) {
-        if (n1 > 0) dma_MovieAudio_Transfer_0_001EB540(s1, p1, n1);
-        if (l1 - n1 > 0) dma_MovieAudio_Transfer_0_001EB540(s1 + n1, p2, l1 - n1);
-        if (l2 > 0) dma_MovieAudio_Transfer_0_001EB540(s2, p2 + l1 - n1, l2);
+        if (n1 > 0) dma_MovieAudio_Transfer(s1, p1, n1);
+        if (l1 - n1 > 0) dma_MovieAudio_Transfer(s1 + n1, p2, l1 - n1);
+        if (l2 > 0) dma_MovieAudio_Transfer(s2, p2 + l1 - n1, l2);
     } else if (l2 >= n1 - l1) {
-        if (l1 > 0) dma_MovieAudio_Transfer_0_001EB540(s1, p1, l1);
-        if (n1 - l1 > 0) dma_MovieAudio_Transfer_0_001EB540(s2, p1 + l1, n1 - l1);
-        if (l2 - (n1 - l1) > 0) dma_MovieAudio_Transfer_0_001EB540(s2 + n1 - l1, p2, l2 - (n1 - l1));
+        if (l1 > 0) dma_MovieAudio_Transfer(s1, p1, l1);
+        if (n1 - l1 > 0) dma_MovieAudio_Transfer(s2, p1 + l1, n1 - l1);
+        if (l2 - (n1 - l1) > 0) dma_MovieAudio_Transfer(s2 + n1 - l1, p2, l2 - (n1 - l1));
     } else {
-        if (l1 > 0) dma_MovieAudio_Transfer_0_001EB540(s1, p1, l1);
-        if (l2 > 0) dma_MovieAudio_Transfer_0_001EB540(s2, p1 + l1, l2);
+        if (l1 > 0) dma_MovieAudio_Transfer(s1, p1, l1);
+        if (l2 > 0) dma_MovieAudio_Transfer(s2, p1 + l1, l2);
     }
     return l1 + l2;
 }
 
-s32 MovieAudio_Send_0_001EB8B0(S_MovieAudio_Send_0_001EB8B0 *s)
+s32 MovieAudio_Send(S_MovieAudio_Send *s)
 {
     s32 r;
     s32 src, n1, src2, n2;
@@ -1184,14 +1184,14 @@ s32 MovieAudio_Send_0_001EB8B0(S_MovieAudio_Send_0_001EB8B0 *s)
     if (q < m1) m1 = q;
     m2 = q - m1;
     if (n1 + n2 >= 0x400 && m1 + m2 >= 0x400)
-        r = MovieAudio_Transfer_0_001EB540(src, n1, src2, n2, d, m1, s->x30, m2);
+        r = MovieAudio_Transfer(src, n1, src2, n2, d, m1, s->x30, m2);
     s->x38 -= r;
     s->x54 += r;
     s->pos = (s->pos + r) % s->size;
     return r;
 }
 
-void MovieAudio_GetSpace_0_001EBAB0(S_MovieAudio_GetSpace_0_001EBAB0 *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
+void MovieAudio_GetSpace(S_MovieAudio_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     s32 n;
     if (s->x0 == 0) {
         *a1 = s->x2C + (s32)s + 4;
@@ -1214,7 +1214,7 @@ void MovieAudio_GetSpace_0_001EBAB0(S_MovieAudio_GetSpace_0_001EBAB0 *s, s32 *a1
     }
 }
 
-s32 MovieAudio_Reset_3_001EBB70(s32 *p)
+s32 MovieAudio_Reset(s32 *p)
 {
     sceSdRemote(1, 0x8010, 0xF80, 0);
     sceSdRemote(1, 0x8010, 0x1080, 0);
@@ -1241,8 +1241,8 @@ s32 MovieAudio_Reset_3_001EBB70(s32 *p)
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-s32 MovieAudio_Create_1_001EBCC0(S_MovieAudio_Create_1_001EBCC0 *a, s32 a1, s32 a2, s32 a3) {
-    Dma_MovieAudio_Create_1_001EBCC0 d;
+s32 MovieAudio_Create(S_MovieAudio_Create *a, s32 a1, s32 a2, s32 a3) {
+    Dma_MovieAudio_Create d;
     s32 id;
     s32 v;
     a->x0 = 0;
@@ -1269,7 +1269,7 @@ s32 MovieAudio_Create_1_001EBCC0(S_MovieAudio_Create_1_001EBCC0 *a, s32 a1, s32 
     FlushCache(0);
     id = sceSifSetDma(&d, 1);
     while (sceSifDmaStat(id) >= 0) {}
-    v = gMovieBss_004BE0D0[0];
+    v = movie_bss_004BE0D0[0];
     for (id = 0; id < 2; id++) {
         sceSdRemote(1, 0x8010, id | 0x980, v);
         sceSdRemote(1, 0x8010, id | 0xA80, v);
@@ -1277,7 +1277,7 @@ s32 MovieAudio_Create_1_001EBCC0(S_MovieAudio_Create_1_001EBCC0 *a, s32 a1, s32 
     return 1;
 }
 
-s32 MovieCb_AudioStream_0_001EBE10(s32 a0, H *h, u8 *buf0) {
+s32 MovieCb_AudioStream(s32 a0, H *h, u8 *buf0) {
     u8 *D2;
     s32 t;
     u8 *buf;
@@ -1305,7 +1305,7 @@ s32 MovieCb_AudioStream_0_001EBE10(s32 a0, H *h, u8 *buf0) {
     m = h->xC - 4;
     n = (m < n) ? m : n;
     rest = m - n;
-    MovieAudio_GetSpace_0_001EBAB0((void *)&(*(volatile S_MovieCb_AudioStream_0_001EBE10 *)D_004BDEE0), (void *)&d1, &n1, (void *)&d2, &n2);
+    MovieAudio_GetSpace((void *)&(*(volatile S_MovieCb_AudioStream *)D_004BDEE0), (void *)&d1, &n1, (void *)&d2, &n2);
     total = n + rest;
     D2 = d2;
     N1 = n1;
@@ -1328,11 +1328,11 @@ s32 MovieCb_AudioStream_0_001EBE10(s32 a0, H *h, u8 *buf0) {
         }
     }
     left = total;
-    if (((volatile S_MovieCb_AudioStream_0_001EBE10 *)D_004BDEE0)->x0 == 0) {
+    if (((volatile S_MovieCb_AudioStream *)D_004BDEE0)->x0 == 0) {
         k = 0x28 - D_004BDF0C[0];
         k = (k < (u32)total) ? k : total;
         D_004BDF0C[0] += k;
-        if ((u32)D_004BDF0C[0] >= 0x28U) ((volatile S_MovieCb_AudioStream_0_001EBE10 *)D_004BDEE0)->x0 = 1;
+        if ((u32)D_004BDF0C[0] >= 0x28U) ((volatile S_MovieCb_AudioStream *)D_004BDEE0)->x0 = 1;
         left -= k;
     }
     D_004BDF14[0] = (D_004BDF14[0] + left) % D_004BDF1C[0];
@@ -1342,7 +1342,7 @@ s32 MovieCb_AudioStream_0_001EBE10(s32 a0, H *h, u8 *buf0) {
 }
 
 
-s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, u8 *buf) {
+s32 MovieCb_VideoStream(s32 a0, P_MovieCb_VideoStream *p, u8 *buf) {
     s32 pb;
     s32 r;
     u8 *bb;
@@ -1357,7 +1357,7 @@ s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, 
     s32 b;
     s32 an;
     s32 bn;
-    E_MovieVideo_FindTimestamp_0_001EA4D0 e;
+    E_MovieVideo_FindTimestamp e;
 
     src = p->src;
     len = p->len;
@@ -1365,7 +1365,7 @@ s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, 
     n1 = bb + *(s32 *)(bb + 0x50008) - src;
     n1 = len < n1 ? len : n1;
     n2 = len - n1;
-    MovieVideo_GetSpace_0_001EAF60((void *)&D_004BDF88, &a, &an, &b, &bn);
+    MovieVideo_GetSpace((void *)&D_004BDF88, &a, &an, &b, &bn);
     n = an;
     total = n1 + n2;
     pa = ((u32)a & 0x0FFFFFFF) | 0x20000000;
@@ -1393,7 +1393,7 @@ s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, 
         e.len = total;
         WaitSema(D_004BDF88.sema);
         if (D_004BDF88.cnt < D_004BDF88.n) {
-            MovieVideo_FindTimestamp_0_001EA4D0((void *)&D_004BDF88, (void *)&e);
+            MovieVideo_FindTimestamp((void *)&D_004BDF88, (void *)&e);
             D_004BDF88.ents[D_004BDF88.head].a = e.a;
             D_004BDF88.ents[D_004BDF88.head].b = e.b;
             D_004BDF88.ents[D_004BDF88.head].pos = e.pos;
@@ -1411,24 +1411,24 @@ s32 MovieCb_VideoStream_0_001EC070(s32 a0, P_MovieCb_VideoStream_0_001EC070 *p, 
 }
 
 
-void Movie_IdleThread_1_001EC3C0(void) {
+void Movie_IdleThread(void) {
 loop_1:
     RotateThreadReadyQueue(1);
     goto loop_1;
 }
 
 
-void Movie_Shutdown_1_001EC3E0(void) {
+void Movie_Shutdown(void) {
     s32 temp_4;
     s32 temp_5;
     s32 var_16;
 
-    TerminateThread((*gMovieBss_004BE040));
-    DeleteThread((*gMovieBss_004BE040));
+    TerminateThread((*movie_bss_004BE040));
+    DeleteThread((*movie_bss_004BE040));
     TerminateThread((*D_004BE044));
     DeleteThread((*D_004BE044));
     DisableDmac(2);
-    RemoveDmacHandler(2, (*gMovieBss_004BDFF0));
+    RemoveDmacHandler(2, (*movie_bss_004BDFF0));
     DisableIntc(2);
     RemoveIntcHandler(2, (*D_004BDFF4));
     DIntr();
@@ -1441,13 +1441,13 @@ void Movie_Shutdown_1_001EC3E0(void) {
     *(s32 *)0x1000B420 = 0;
     *(s32 *)0x1000B410 = 0;
     *(s32 *)0x1000B430 = 0;
-    DeleteSema((*gMovieBss_004BDFC8));
-    sceMpegDelete(gMovieBss_004BDF40);
+    DeleteSema((*movie_bss_004BDFC8));
+    sceMpegDelete(movie_bss_004BDF40);
     if (sceSifFreeSysMemory((*D_004BDF24)) < 0) {
-        printf(gMovieRodata_00201920, gMovieRodata_00201940, 0x407);
+        printf(movie_rodata_00201920, movie_rodata_00201940, 0x407);
     }
-    if (sceSifFreeSysMemory((*gMovieBss_004BDF38)) < 0) {
-        printf(gMovieRodata_00201920, gMovieRodata_00201940, 0x409);
+    if (sceSifFreeSysMemory((*movie_bss_004BDF38)) < 0) {
+        printf(movie_rodata_00201920, movie_rodata_00201940, 0x409);
     }
     var_16 = 0;
     do {
@@ -1459,16 +1459,16 @@ void Movie_Shutdown_1_001EC3E0(void) {
         do {
 
         } while (!sceCdStStop() != 0);
-        if (sceSifFreeSysMemory((*gMovieBss_004BE078)) < 0) {
-            printf(gMovieRodata_00201920, gMovieRodata_00201940, 0xF6F);
+        if (sceSifFreeSysMemory((*movie_bss_004BE078)) < 0) {
+            printf(movie_rodata_00201920, movie_rodata_00201940, 0xF6F);
         }
     } else {
-        sceClose((*gMovieBss_004BE07C));
+        sceClose((*movie_bss_004BE07C));
     }
 }
 
 
-void Movie_Init_1_001EC5E0(s32 arg0) {
+void Movie_Init(s32 arg0) {
     s32 c;
     s32 b;
     s32 a;
@@ -1476,62 +1476,62 @@ void Movie_Init_1_001EC5E0(s32 arg0) {
     TP tp;
     *(volatile s32 *)0x1000E000 |= 3;
     *(volatile s32 *)0x1000E010 = 4;
-    *(s32 *)(gMovieBss_004BE038[0] + 0x50004) = 0;
-    *(s32 *)(gMovieBss_004BE038[0] + 0x50000) = 0;
-    *(s32 *)(gMovieBss_004BE038[0] + 0x50008) = 0x50000;
-    a = gMovieBss_004BE030[0];
-    b = gMovieBss_004BE024[0];
-    c = gMovieBss_004BE020[0];
-    sceMpegCreate(gMovieBss_004BDF40, gMovieBss_004BE018[0], 0x13C768);
-    sceMpegAddCallback(gMovieBss_004BDF40, 0, MovieCb_Nop_2_001E9EE0, 0);
-    sceMpegAddCallback(gMovieBss_004BDF40, 1, MovieCb_AudioYield_0_001E9EA0, 0);
-    sceMpegAddCallback(gMovieBss_004BDF40, 2, MovieCb_Error_0_001E9E70, 0);
-    sceMpegAddCallback(gMovieBss_004BDF40, 3, MovieCb_Nodata_0_001E9E40, 0);
-    sceMpegAddCallback(gMovieBss_004BDF40, 4, MovieCb_Audio_0_001E9E10, 0);
-    sceMpegAddCallback(gMovieBss_004BDF40, 5, MovieCb_Image_0_001E9DC0, 0);
-    gMovieBss_004BDFE8[0] = 0;
-    MovieVideo_Create_0_001EB1A0((char *)&D_004BDF88, c, (void *)b, 0x80, (void *)a, 0x280);
-    MovieAudio_Create_1_001EBCC0((void *)D_004BDEE0, gMovieBss_004BE01C[0], 0xC000, 0x6000);
-    sceMpegAddStrCallback(gMovieBss_004BDF40, 0, 0, MovieCb_VideoStream_0_001EC070, gMovieBss_004BE038[0]);
-    if (gMovieSdata_00201E70 != 0) {
-        sceMpegAddStrCallback(gMovieBss_004BDF40, 2, 0, MovieCb_AudioStream_0_001EBE10, gMovieBss_004BE038[0]);
+    *(s32 *)(movie_bss_004BE038[0] + 0x50004) = 0;
+    *(s32 *)(movie_bss_004BE038[0] + 0x50000) = 0;
+    *(s32 *)(movie_bss_004BE038[0] + 0x50008) = 0x50000;
+    a = movie_bss_004BE030[0];
+    b = movie_bss_004BE024[0];
+    c = movie_bss_004BE020[0];
+    sceMpegCreate(movie_bss_004BDF40, movie_bss_004BE018[0], 0x13C768);
+    sceMpegAddCallback(movie_bss_004BDF40, 0, MovieCb_Nop, 0);
+    sceMpegAddCallback(movie_bss_004BDF40, 1, MovieCb_AudioYield, 0);
+    sceMpegAddCallback(movie_bss_004BDF40, 2, MovieCb_Error, 0);
+    sceMpegAddCallback(movie_bss_004BDF40, 3, MovieCb_Nodata, 0);
+    sceMpegAddCallback(movie_bss_004BDF40, 4, MovieCb_Audio, 0);
+    sceMpegAddCallback(movie_bss_004BDF40, 5, MovieCb_Image, 0);
+    movie_bss_004BDFE8[0] = 0;
+    MovieVideo_Create((char *)&D_004BDF88, c, (void *)b, 0x80, (void *)a, 0x280);
+    MovieAudio_Create((void *)D_004BDEE0, movie_bss_004BE01C[0], 0xC000, 0x6000);
+    sceMpegAddStrCallback(movie_bss_004BDF40, 0, 0, MovieCb_VideoStream, movie_bss_004BE038[0]);
+    if (movie_sdata_00201E70 != 0) {
+        sceMpegAddStrCallback(movie_bss_004BDF40, 2, 0, MovieCb_AudioStream, movie_bss_004BE038[0]);
     }
     D_004BDECC[0] = 0;
     D_004BDEC8[0] = 0;
-    ((s32 *)D_004BDEC0)[0] = (gMovieBss_004BE028[0] & 0x0FFFFFFF) | 0x20000000;
+    ((s32 *)D_004BDEC0)[0] = (movie_bss_004BE028[0] & 0x0FFFFFFF) | 0x20000000;
     D_004BDED0[0] = 5;
-    ((u8 *volatile *)D_004BDEC4)[0] = gMovieBss_004BE02C[0];
+    ((u8 *volatile *)D_004BDEC4)[0] = movie_bss_004BE02C[0];
     *(s32 *)(((u8 *volatile *)D_004BDEC4)[0] + 0) = 0;
     *(s32 *)(((u8 *volatile *)D_004BDEC4)[0] + 0x35640) = 0;
     *(s32 *)(((u8 *volatile *)D_004BDEC4)[0] + 0x6AC80) = 0;
     *(s32 *)(((u8 *volatile *)D_004BDEC4)[0] + 0xA02C0) = 0;
     *(s32 *)(((u8 *volatile *)D_004BDEC4)[0] + 0xD5900) = 0;
     for (i = 0; i < D_004BDED0[0]; i++) {
-        Movie_SetupDisplayPackets_1_001E95B0((void *)gMovieBss_004BE080, (u32)(((u8 *volatile *)D_004BDEC4)[0] + i * 0x35640 + 0x40), (((s32 *)D_004BDEC0)[0] + i * 0x118000), 0, i);
-        Movie_SetupDisplayPackets_1_001E95B0((void *)gMovieBss_004BE080, (u32)(((u8 *volatile *)D_004BDEC4)[0] + i * 0x35640 + 0x1AB40), (((s32 *)D_004BDEC0)[0] + i * 0x118000), 1, i);
+        Movie_SetupDisplayPackets((void *)movie_bss_004BE080, (u32)(((u8 *volatile *)D_004BDEC4)[0] + i * 0x35640 + 0x40), (((s32 *)D_004BDEC0)[0] + i * 0x118000), 0, i);
+        Movie_SetupDisplayPackets((void *)movie_bss_004BE080, (u32)(((u8 *volatile *)D_004BDEC4)[0] + i * 0x35640 + 0x1AB40), (((s32 *)D_004BDEC0)[0] + i * 0x118000), 1, i);
     }
-    tp.entry = Movie_IdleThread_1_001EC3C0;
-    tp.stack = (void *)gMovieBss_004BE010[0];
+    tp.entry = Movie_IdleThread;
+    tp.stack = (void *)movie_bss_004BE010[0];
     tp.stackSize = 0x800;
     tp.initPriority = 1;
     tp.gpReg = &_gp;
     tp.option = 0;
     D_004BE044[0] = CreateThread(&tp);
     StartThread(D_004BE044[0], NULL);
-    tp.entry = Movie_DecodeWrap_0_001EA060;
-    tp.stack = (void *)gMovieBss_004BE014[0];
+    tp.entry = Movie_DecodeWrap;
+    tp.stack = (void *)movie_bss_004BE014[0];
     tp.stackSize = 0x4000;
     tp.initPriority = 1;
     tp.gpReg = &_gp;
     tp.option = 0;
-    gMovieBss_004BE040[0] = CreateThread(&tp);
-    StartThread(gMovieBss_004BE040[0], gMovieBss_004BDF40);
-    while (!MovieFile_Open_3_001E88C0(D_004BE04C, (void *)arg0) != 0) {
+    movie_bss_004BE040[0] = CreateThread(&tp);
+    StartThread(movie_bss_004BE040[0], movie_bss_004BDF40);
+    while (!MovieFile_Open(D_004BE04C, (void *)arg0) != 0) {
         printf("Can't Open file %s\n", arg0);
     }
-    D_004BDFF4[0] = AddIntcHandler(2, Movie_DisplayHandler_0_001E8CB0, 0);
+    D_004BDFF4[0] = AddIntcHandler(2, Movie_DisplayHandler, 0);
     EnableIntc(2);
-    gMovieBss_004BDFF0[0] = AddDmacHandler(2, Movie_VblankHandler_0_001E8C50, 0);
+    movie_bss_004BDFF0[0] = AddDmacHandler(2, Movie_VblankHandler, 0);
     EnableDmac(2);
 }
 
@@ -1542,7 +1542,7 @@ static inline s32 imin(s32 a, s32 b) {
     return b;
 }
 
-s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1_001ECAB0 *buf, MovieRead *q, s32 (*cb)(void)) {
+s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32 (*cb)(void)) {
     u8 *src;
     s32 started;
     s32 rem2;
@@ -1564,26 +1564,26 @@ s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1
     while (rem2 > 4 && p->xA8 != 3) {
         if (cb != NULL && trig == 0 && p->x8 > 10 && cb() != 0) {
             trig = 1;
-            *gMovieBss_004BD318 = p->x8;
+            *movie_bss_004BD318 = p->x8;
         }
         if (trig != 0 && p->x8 > 10) {
-            d = p->x8 - *gMovieBss_004BD318;
-            if (*gMovieBss_004BD314 == 0 || d >= *gMovieBss_004BD314) {
-                *gMovieBss_004BDFE8 = 1;
+            d = p->x8 - *movie_bss_004BD318;
+            if (*movie_bss_004BD314 == 0 || d >= *movie_bss_004BD314) {
+                *movie_bss_004BDFE8 = 1;
             } else {
-                *D_004BD313 = d * 127 / *gMovieBss_004BD314;
-                if (gMovieSdata_00201E70 != 0) {
-                    v = *gMovieBss_004BE0D0 - (u32)(*gMovieBss_004BE0D0 * d) / (u32)*gMovieBss_004BD314;
+                *D_004BD313 = d * 127 / *movie_bss_004BD314;
+                if (movie_sdata_00201E70 != 0) {
+                    v = *movie_bss_004BE0D0 - (u32)(*movie_bss_004BE0D0 * d) / (u32)*movie_bss_004BD314;
                     if (v > 0x3FFF) v = 0;
-                    SndDrv_SetPan_0_001D87F0(0, v, v);
-                    SndDrv_SetPan_0_001D87F0(1, v, v);
+                    SndDrv_SetPan(0, v, v);
+                    SndDrv_SetPan(1, v, v);
                 }
             }
         }
         c = buf->size - buf->cnt;
         if (c != 0) src = buf->data + buf->rd;
         if (rem > 0 && c >= 0x10000) {
-            n = MovieFile_Read_3_001E8710((s32 *)(q), (void *)(src), (s32)(0x10000), q->x8 + (q->x4 - rem) / 0x800);
+            n = MovieFile_Read((s32 *)(q), (void *)(src), (s32)(0x10000), q->x8 + (q->x4 - rem) / 0x800);
             m = imin(n, buf->size - buf->cnt);
             rem -= n;
             buf->rd = (buf->rd + m) % buf->size;
@@ -1599,13 +1599,13 @@ s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1
             buf->cnt -= m;
         }
         if (started == 0 && *D_004BDECC == *D_004BDED0) {
-            if (gMovieSdata_00201E70 != 0) ok = !(*gMovieBss_004BDF34 < *D_004BDF28); else ok = 1;
+            if (movie_sdata_00201E70 != 0) ok = !(*movie_bss_004BDF34 < *D_004BDF28); else ok = 1;
             if (ok) {
                 while (sceGsSyncV(0) == 1) {}
-                gMovieSbss_002023EC = 1;
-                gMovieSbss_00202400 = 0;
-                gMovieSbss_002023F0 = 0;
-                if (gMovieSdata_00201E70 != 0) {
+                movie_sbss_002023EC = 1;
+                movie_sbss_00202400 = 0;
+                movie_sbss_002023F0 = 0;
+                if (movie_sdata_00201E70 != 0) {
                     sceSdRemote(1, 0x8010, 0x800, 0xC0);
                     sceSdRemote(1, 0x8010, 0x801, 0xC);
                     sceSdRemote(1, 0x80E0, 0, 0x10, *D_004BDF24, *D_004BDF28 / 1024 * 1024);
@@ -1615,17 +1615,17 @@ s32 Movie_ReadLoop_1_001ECAB0(P_Movie_ReadLoop_1_001ECAB0 *p, B_Movie_ReadLoop_1
                     sceSdRemote(1, 0x8010, 0x1081, 0x7FFF);
                     sceSdRemote(1, 0x8010, 0xD81, 0x7FFF);
                     sceSdRemote(1, 0x8010, 0xE81, 0x7FFF);
-                    sceSdRemote(1, 0x8010, 0x980, *gMovieBss_004BE0D0);
-                    sceSdRemote(1, 0x8010, 0xA80, *gMovieBss_004BE0D0);
-                    sceSdRemote(1, 0x8010, 0x981, *gMovieBss_004BE0D0);
-                    sceSdRemote(1, 0x8010, 0xA81, *gMovieBss_004BE0D0);
+                    sceSdRemote(1, 0x8010, 0x980, *movie_bss_004BE0D0);
+                    sceSdRemote(1, 0x8010, 0xA80, *movie_bss_004BE0D0);
+                    sceSdRemote(1, 0x8010, 0x981, *movie_bss_004BE0D0);
+                    sceSdRemote(1, 0x8010, 0xA81, *movie_bss_004BE0D0);
                     *D_004BDEE0 = 2;
                 }
                 started = 1;
             }
         }
     }
-    while (isZero(MovieVideo_PutData_0_001EA0D0((void *)p))) {
+    while (isZero(MovieVideo_PutData((void *)p))) {
         RotateThreadReadyQueue(1);
     }
     goto check;
@@ -1638,62 +1638,62 @@ check:
         SignalSema(p->x88);
         if (rem == 0 && sceMpegIsRefBuffEmpty(p) != 0) v = 1;
     } while (v == 0 && p->xA8 != 3);
-    gMovieSbss_002023EC = 0;
-    gMovieSbss_00202400 = 0;
-    if (gMovieSdata_00201E70 != 0) MovieAudio_Reset_3_001EBB70(D_004BDEE0);
+    movie_sbss_002023EC = 0;
+    movie_sbss_00202400 = 0;
+    if (movie_sdata_00201E70 != 0) MovieAudio_Reset(D_004BDEE0);
     return 1;
 }
 
 
-s32 Movie_PlayFile_2_001ED070(s32 a, s32 b)
+s32 Movie_PlayFile(s32 a, s32 b)
 {
     s32 r;
-    Movie_Init_1_001EC5E0(a);
-    r = Movie_ReadLoop_1_001ECAB0((void *)gMovieBss_004BDF40, (void *)gMovieBss_004BE038[0], (void *)D_004BE04C, (void *)b);
-    Movie_Shutdown_1_001EC3E0();
+    Movie_Init(a);
+    r = Movie_ReadLoop((void *)movie_bss_004BDF40, (void *)movie_bss_004BE038[0], (void *)D_004BE04C, (void *)b);
+    Movie_Shutdown();
     return r;
 }
 
 
 static inline s32 al(u32 size) {
-    u8 *p = (u8 *)((*gMovieBss_004BE004 + 0x3F) & ~0x3F);
-    if (*gMovieBss_004BE008 < (u32)(p + size)) { p = 0; } else { *gMovieBss_004BE004 = (u32)(p + size); }
+    u8 *p = (u8 *)((*movie_bss_004BE004 + 0x3F) & ~0x3F);
+    if (*movie_bss_004BE008 < (u32)(p + size)) { p = 0; } else { *movie_bss_004BE004 = (u32)(p + size); }
     return (s32)p;
 }
 
-s32 Movie_Start_2_001ED0C0(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 arg6, s16 arg7) {
-    *gMovieBss_004BE000 = arg1;
-    *gMovieBss_004BE004 = arg1;
-    *gMovieBss_004BE008 = arg1 + arg2 - 1;
-    if ((*gMovieBss_004BE010 = al(0x800)) == 0) return -1;
-    if ((*gMovieBss_004BE014 = al(0x4000)) == 0) return -1;
-    if ((*gMovieBss_004BE018 = al(0x13C768)) == 0) return -1;
-    if ((*gMovieBss_004BE01C = al(0xC000)) == 0) return -1;
-    if ((*gMovieBss_004BE020 = al(0x40000)) == 0) return -1;
-    if ((*gMovieBss_004BE024 = al(0x810)) == 0) return -1;
-    if ((*gMovieBss_004BE028 = al(0x578000)) == 0) return -1;
-    if ((*((s32 *)gMovieBss_004BE02C) = al(0x10AF40)) == 0) return -1;
-    if ((*gMovieBss_004BE030 = al(0x3C00)) == 0) return -1;
-    if ((*gMovieBss_004BE034 = al(0x100)) == 0) return -1;
-    if ((*((s32 *)gMovieBss_004BE038) = al(0x5000C)) == 0) return -1;
-    *gMovieBss_004BE0D8 = arg7;
-    *gMovieBss_004BE0D4 = arg5;
+s32 Movie_Start(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 arg6, s16 arg7) {
+    *movie_bss_004BE000 = arg1;
+    *movie_bss_004BE004 = arg1;
+    *movie_bss_004BE008 = arg1 + arg2 - 1;
+    if ((*movie_bss_004BE010 = al(0x800)) == 0) return -1;
+    if ((*movie_bss_004BE014 = al(0x4000)) == 0) return -1;
+    if ((*movie_bss_004BE018 = al(0x13C768)) == 0) return -1;
+    if ((*movie_bss_004BE01C = al(0xC000)) == 0) return -1;
+    if ((*movie_bss_004BE020 = al(0x40000)) == 0) return -1;
+    if ((*movie_bss_004BE024 = al(0x810)) == 0) return -1;
+    if ((*movie_bss_004BE028 = al(0x578000)) == 0) return -1;
+    if ((*((s32 *)movie_bss_004BE02C) = al(0x10AF40)) == 0) return -1;
+    if ((*movie_bss_004BE030 = al(0x3C00)) == 0) return -1;
+    if ((*movie_bss_004BE034 = al(0x100)) == 0) return -1;
+    if ((*((s32 *)movie_bss_004BE038) = al(0x5000C)) == 0) return -1;
+    *movie_bss_004BE0D8 = arg7;
+    *movie_bss_004BE0D4 = arg5;
     *D_004BE0D6 = arg6;
-    Movie_InitDisplay_1_001E9AA0((void *)gMovieBss_004BE080, 0, 0, 0x280, 0x1C0, 0x280, 0x1C0);
-    Movie_ClearScreen_1_001E9420((void *)gMovieBss_004BE080, 0);
+    Movie_InitDisplay((void *)movie_bss_004BE080, 0, 0, 0x280, 0x1C0, 0x280, 0x1C0);
+    Movie_ClearScreen((void *)movie_bss_004BE080, 0);
     if (arg4 > 0x3FFF) {
         arg4 = 0x3FFF;
     }
-    *gMovieBss_004BE0D0 = arg4;
-    Movie_PlayFile_2_001ED070(arg0, arg3);
-    Movie_ClearScreen_1_001E9420((void *)gMovieBss_004BE080, 0);
-    *gMovieBss_004BD310 = 0;
+    *movie_bss_004BE0D0 = arg4;
+    Movie_PlayFile(arg0, arg3);
+    Movie_ClearScreen((void *)movie_bss_004BE080, 0);
+    *movie_bss_004BD310 = 0;
     *D_004BD311 = 0;
     *D_004BD312 = 0;
     *D_004BD313 = 0;
-    *gMovieBss_004BD314 = 0;
-    *gMovieBss_004BD318 = 0;
-    memset(gMovieParamsBss_004BD31C, 0, 0x28);
+    *movie_bss_004BD314 = 0;
+    *movie_bss_004BD318 = 0;
+    memset(movie_params_bss_004BD31C, 0, 0x28);
     return 0;
 }
 

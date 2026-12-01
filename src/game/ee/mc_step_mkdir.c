@@ -3,9 +3,9 @@
 s32 sceMcMkdir(s32, s32, s32);
 typedef struct { char pad[0x80]; s32 a; s32 b; s32 x88; s32 state; s32 p90[2]; s32 x98; s32 retry; s32 xa0; } MC;
 
-s32 Mc_StepMkdir_5_001D6688(void)
+s32 Mc_StepMkdir(void)
 {
-    MC *m = &gMcState_004B63B8;
+    MC *m = &mc_state_004B63B8;
     s32 res;
     s32 a = m->a;
     s32 b = m->b;

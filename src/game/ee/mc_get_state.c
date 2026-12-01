@@ -1,5 +1,5 @@
 #include "game/data.h"
 
-s32 Mc_GetState_1_001D70A8(void) {
-    return (*gMcSetErrorStatusBss_004B6450);
+s32 Mc_GetState(void) {
+    return (*mc_set_error_status_bss_004B6450);
 }

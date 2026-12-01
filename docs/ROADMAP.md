@@ -52,7 +52,7 @@ that differs, such as `0.01745f` or `3.141592f`, stays one). The copies of the
 decompiler's helper bodies are one each: `u2f`, `umin`, `isZero`, `clamp`,
 `u2fScale` (common.h), `Player_GetCtl` (actor.h), and the table search
 `MapState_FindSlot` (save/map_state.c). Duplicate records: the item table (the `Item_GetTable` return value, the global
-`gItemObjectSbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
+`item_object_sbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
 (42 units; the rest of its views still local, since the merged struct has no fields
 at 0x08-0x80 for them). Records whose bodies are identical under different names
 become one shared record in common.h, named by shape (`Word2`, `Byte4`, `Rec20`; a
@@ -214,11 +214,11 @@ in C) under every candidate and compares them with the retail bytes:
 | ee-gcc 2.96 `-O2 -G 8` | | 3 |
 | ee-gcc 2.9 `-O2 -G 8` | | 1 |
 
-What separates them: 2.x fills a delay slot differently (Enemy_GetModelData_1_0013DCE0);
-3.0.1b44 and later schedule loads and stores differently (PlayTime_Resume_1_001DF960);
-3.0 to 3.0.3 allocate registers differently (MapCmd_GetObjectVar_0_0017DC70); only `-O4,p`
-unrolls TexAnim_Init_0_00175C80's loop that way. The gcc modules reload a global
-pointer after every store through it (GsText_SetScaleVec_0_001E2A48), which only
+What separates them: 2.x fills a delay slot differently (Enemy_GetModelData);
+3.0.1b44 and later schedule loads and stores differently (PlayTime_Resume);
+3.0 to 3.0.3 allocate registers differently (MapCmd_GetObjectVar); only `-O4,p`
+unrolls TexAnim_Init's loop that way. The gcc modules reload a global
+pointer after every store through it (GsText_SetScaleVec), which only
 `-fno-strict-aliasing` gives.
 
 b38, b50 and b52 are not told apart. On 46 objects of kfiv-decomp's C, b50
@@ -297,7 +297,7 @@ How well that works, measured (2026-11-24):
   Mc_StepRead, Mc_StepCheck, Mc_StepGetDir, Mc_Update, ...); the other nine
   differ in a few lines. Also shared: the VU0 distance/transform routines
   (inline asm in holyland; C with header macros here), Display_BuildProjection
-  (Display_BuildProjection_4_00178870, now in C, one operation changed), and fragments of KFIV's
+  (Display_BuildProjection, now in C, one operation changed), and fragments of KFIV's
   VU1 microprograms in sta's game data.
 
 So the method is worth running per subsystem, not per function: a large
@@ -366,7 +366,7 @@ true now:
   and `data_aliases.txt` as `OWNER + offset`. It drops what an object
   defines or nothing uses, and keeps sizes, out-of-image addresses and the
   load address absolute. Biased bases are written by hand in
-  `linker_syms.txt` (`D_001FE918 = gGfxUploadRodata_001FE994 - 0x7C`).
+  `linker_syms.txt` (`D_001FE918 = gfx_upload_rodata_001FE994 - 0x7C`).
 - **Data is C.** Pointers in `src/game/data/` are relocated `(s32)SYM`
   initialisers, jump tables of asm functions are function + offset, and
   folded `.bss` fields are aliases of their object. Each data-only unit is

@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-/* Ui_DrawSprite_2_00181680's texture and size. */
+/* Ui_DrawSprite's texture and size. */
 typedef struct {
     union {             /* 0x000 */
         f32 x0[4];
@@ -15,7 +15,7 @@ typedef struct {
     f32 x14;
 } SpriteRect;
 
-/* One sprite of a Ui_DrawList_1_001829B0 list. */
+/* One sprite of a Ui_DrawList list. */
 typedef struct {
     union {             /* 0x000 */
         u32 x0;
@@ -52,7 +52,7 @@ typedef struct {
     };
 } UiColor;
 
-/* A menu animation (gUiGaugeBss_00486990). */
+/* A menu animation (ui_gauge_bss_00486990). */
 typedef struct {
     union {             /* 0x000 */
         s8 x0[0x4c];
@@ -61,7 +61,7 @@ typedef struct {
     };
 } UiAnim;
 
-/* A compass marker (gHudMarkerBss_004B4BE0). */
+/* A compass marker (hud_marker_bss_004B4BE0). */
 typedef struct {
     s32 x0;
     s32 x4;
@@ -76,7 +76,7 @@ typedef struct {
     u8 x28[4];
 } HudMarkerSlot;
 
-/* What Ui_DrawList_1_001829B0 draws. */
+/* What Ui_DrawList draws. */
 typedef struct { u32 n; UiElem *items; } UiList;
 
 #endif

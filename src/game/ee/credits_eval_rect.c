@@ -3,11 +3,11 @@
 typedef struct { f32 x, y, w, h; } R4;
 typedef struct { f32 x, y, w, h; } __attribute__((aligned(8))) R;
 typedef struct { f32 x, y, z, w; u8 pad[0xC]; } V;
-R4 Credits_InterpRect_0_001E4BB8(s32, s32);
+R4 Credits_InterpRect(s32, s32);
 
-void Credits_EvalRect_1_001E4A18(s32 a, s32 b, V * v, u8 flags) {
+void Credits_EvalRect(s32 a, s32 b, V * v, u8 flags) {
     R4 t; R r;
-    t = Credits_InterpRect_0_001E4BB8(a, b); r = (R){ t.x, t.y, t.w, t.h };
+    t = Credits_InterpRect(a, b); r = (R){ t.x, t.y, t.w, t.h };
     switch (flags & 0xF) {
     case 0: default: r.x -= r.w * 0.5f; break;
     case 1: break;

@@ -1,13 +1,13 @@
 #include "game/item.h"
-ItemDefinition *Item_GetTable_1_001AFC90(void);
+ItemDefinition *Item_GetTable(void);
 
-s32 Equip_CheckAmmo_0_001CC250(s32 arg0) {
+s32 Equip_CheckAmmo(s32 arg0) {
     ItemDefinition *base;
     u16 m;
     s32 r;
     s16 i;
 
-    base = Item_GetTable_1_001AFC90();
+    base = Item_GetTable();
     m = 0;
     i = arg0;
     r = 0;

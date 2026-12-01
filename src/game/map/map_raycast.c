@@ -1,7 +1,7 @@
 #include "game/map.h"
-extern s32 gMapSbss_00201E80;
+extern s32 map_sbss_00201E80;
 
-s32 Map_RaycastNearest_0_00145840(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
+s32 Map_RaycastNearest(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
     s32 found[2];
     Rec40c best[2];
     Rec40c cur;
@@ -14,7 +14,7 @@ s32 Map_RaycastNearest_0_00145840(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
     f32 min;
     Rec40c *p;
 
-    for (i = 0, pp = (u8 ***)(&gMapSbss_00201E80 + 2), pf = found, pb = best; i < 2; i++, pp++, pf++, pb++) {
+    for (i = 0, pp = (u8 ***)(&map_sbss_00201E80 + 2), pf = found, pb = best; i < 2; i++, pp++, pf++, pb++) {
         if (*pp == 0 || ((**pp)[0x1D8] & 1) == 0) {
             *pf = 0;
             continue;
@@ -22,7 +22,7 @@ s32 Map_RaycastNearest_0_00145840(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
         min = 100000.0f;
         n = 0;
         for (j = 0; j < *(u16 *)(**pp + 0x6E); j++) {
-            if (MapColl_RayCast_0_001B23E0(**pp, &cur, ray, j, a1, a2) != 0 && cur.f[3] < min) {
+            if (MapColl_RayCast(**pp, &cur, ray, j, a1, a2) != 0 && cur.f[3] < min) {
                 n++;
                 min = cur.f[3];
                 *pb = cur;

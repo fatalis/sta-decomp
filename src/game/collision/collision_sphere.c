@@ -13,7 +13,7 @@ void sceVu0InversMatrix(f32 (*)[4], s32);
 void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
 
 
-s32 Coll_CylinderVsSegment_0_0014EC00(void * c_in, void * v_in, f32 r, f32 h) {
+s32 Coll_CylinderVsSegment(void * c_in, void * v_in, f32 r, f32 h) {
     Rec20 * c = (Rec20 *)c_in;
     Vec * v = (Vec *)v_in;
 
@@ -33,7 +33,7 @@ s32 Coll_CylinderVsSegment_0_0014EC00(void * c_in, void * v_in, f32 r, f32 h) {
     t = c->p.w + r;
     r2 = t * t;
     if (l <= 0.0f) {
-        return Vec_DistSqXZ_2_0015DEB0(v, c) <= r2;
+        return Vec_DistSqXZ(v, c) <= r2;
     }
     sceVu0ScaleVector(&sc, &c->d, l);
     if (!(fabsf(h) <= 1.0f)) {
@@ -71,7 +71,7 @@ s32 Coll_CylinderVsSegment_0_0014EC00(void * c_in, void * v_in, f32 r, f32 h) {
 }
 
 
-s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
+s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1) {
     f32 d[4];
     f32 e[4];
     f32 r;
@@ -81,7 +81,7 @@ s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
     t = M2C_FIELD(arg0, f32 *, 0xC) + M2C_FIELD(arg1, f32 *, 0xC);
     r = t * t;
     if (M2C_FIELD(arg0, f32 *, 0x1C) <= 0.0f) {
-        return Vec_DistSq_3_0015DF20(arg1, arg0) <= r;
+        return Vec_DistSq(arg1, arg0) <= r;
     }
     sceVu0SubVector(d, arg0, arg1);
     d[3] = 0;
@@ -94,7 +94,7 @@ s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
 }
 
 
-s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
+s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *s, f32 r) {
     Vec p;
     Vec d;
     f32 len;
@@ -106,23 +106,23 @@ s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
     t = s->w + r;
     r = t * t;
     if (len <= 0.0f) {
-        return Vec_DistSq_3_0015DF20(s, a) <= r;
+        return Vec_DistSq(s, a) <= r;
     }
     sceVu0SubVector(&p, s, a);
     t = sceVu0InnerProduct(&p, &d);
     if (!(t < 0.0f) && t <= len) {
         sceVu0ScaleVector(&p, &d, t / len);
         sceVu0AddVector(&p, &p, a);
-        return Vec_DistSq_3_0015DF20(s, &p) <= r;
+        return Vec_DistSq(s, &p) <= r;
     }
-    if (!(Vec_DistSq_3_0015DF20(s, a) <= r)) {
+    if (!(Vec_DistSq(s, a) <= r)) {
         return 0;
     }
-    v = Vec_DistSq_3_0015DF20(s, b) > r;
+    v = Vec_DistSq(s, b) > r;
     return v ^ 1;
 }
 
-s32 Coll_RayVsAabb_1_0014F0C0(void * arg0, void * arg1, f32 fparg0, void * arg2) {
+s32 Coll_RayVsAabb(void * arg0, void * arg1, f32 fparg0, void * arg2) {
     f32 temp_f4;
     f32 temp_f3;
     f32 temp_f2;
@@ -164,7 +164,7 @@ s32 Coll_RayVsAabb_1_0014F0C0(void * arg0, void * arg1, f32 fparg0, void * arg2)
 }
 
 
-s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, f32 *dist) {
+s32 Coll_SphereVsTriangle(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, f32 *dist) {
     Vec p;
     Vec d;
     Vec e0;
@@ -232,7 +232,7 @@ s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a
 }
 
 
-s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
+s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
     Vec h;
     Vec hn;
     Vec d;
@@ -313,7 +313,7 @@ s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s3
     return 0;
 }
 
-s32 Coll_BoxOverlap_0_0014F8C0(s32 arg0, s32 arg1, f32 *box, s32 arg3) {
+s32 Coll_BoxOverlap(s32 arg0, s32 arg1, f32 *box, s32 arg3) {
     f32 m[4][4];
     f32 a[4];
     f32 b[4];

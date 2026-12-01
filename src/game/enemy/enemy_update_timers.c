@@ -1,6 +1,6 @@
 #include "game/enemy.h"
 
-void Enemy_UpdateTimers_0_0013D8A0(Actor *actor, f32 dt) {
+void Enemy_UpdateTimers(Actor *actor, f32 dt) {
     f32 time;
     u32 ticks;
     s32 damage;
@@ -52,7 +52,7 @@ void Enemy_UpdateTimers_0_0013D8A0(Actor *actor, f32 dt) {
                         *hpSlot = (u16)hp;
                         actor->unk6BA = -remainingDamage;
                     }
-                    Enemy_StartIdleMotion_1_0013C740(actor);
+                    Enemy_StartIdleMotion(actor);
                 }
             }
         }

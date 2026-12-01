@@ -1,10 +1,10 @@
 #include "m2c.h"
 #include "common.h"
 #include "game/player.h"
-s32 Player_UpdateEquipModel_0_001CE7D0(s32, s32);
-s32 Player_RecalcStats_1_001CEDC0(s32, u16, s32);
+s32 Player_UpdateEquipModel(s32, s32);
+s32 Player_RecalcStats(s32, u16, s32);
 
-void Player_OnEnemyKilled_1_001CB980(void * arg0) {
+void Player_AddBaseStats(void * arg0) {
   s32 temp_v0;
   s32 var_v0;
   s32 var_a2;
@@ -12,7 +12,7 @@ void Player_OnEnemyKilled_1_001CB980(void * arg0) {
   u16 *var_s0;
   u16 temp_a1;
   var_s0 = arg0;
-  var_v0 = PlayerData_Get_2_001C9BA0();
+  var_v0 = PlayerData_Get();
   var_a2 = 0;
   do
   {
@@ -32,15 +32,15 @@ void Player_OnEnemyKilled_1_001CB980(void * arg0) {
     var_v0 += 2;
   }
   while (var_a2 < 8);
-  Player_RecalcStats_1_001CEDC0(3, temp_a1, var_a2);
-  temp_v0 = Player_GetBodyState_1_001C9B60();
+  Player_RecalcStats(3, temp_a1, var_a2);
+  temp_v0 = Player_GetBodyState();
   if (temp_v0 != 0)
   {
-    Player_UpdateEquipModel_0_001CE7D0(temp_v0, 0);
-    Player_UpdateEquipModelA_1_001CE660((s8 *) temp_v0, 0);
+    Player_UpdateEquipModel(temp_v0, 0);
+    Player_UpdateEquipModelA((s8 *) temp_v0, 0);
   }
 }
 
-s64 PlayerData_GetGold_0_001CBA30(void) {
-    return (s64) ((s64) M2C_FIELD(PlayerData_Get_2_001C9BA0(), u8 *, 0xA6) << 0x30) >> 0x30;
+s64 PlayerData_GetCunes(void) {
+    return (s64) ((s64) M2C_FIELD(PlayerData_Get(), u8 *, 0xA6) << 0x30) >> 0x30;
 }

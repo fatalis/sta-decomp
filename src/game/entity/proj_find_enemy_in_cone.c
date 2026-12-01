@@ -3,11 +3,11 @@
 #include "game/map.h"
 #include "game/math.h"
 #include "game/enemy.h"
-void * ActorList_Next_2_001A5460(void *);
-s32 Enemy_IsBusy_0_0013EE40(u16 *);
-f32 Vec_Distance_3_00146940(Vec *, Vec *);
+void * ActorList_Next(void *);
+s32 Enemy_IsBusy(u16 *);
+f32 Vec_Distance(Vec *, Vec *);
 
-u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
+u16 *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
     f32 yawError;
     f32 pitchError;
     s32 iterator;
@@ -31,17 +31,17 @@ u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f
     target = NULL;
     bestScore = 65535.0f;
     iterator = 0;
-    enemy = (u16 *)ActorList_Next_2_001A5460((void *)(&iterator));
+    enemy = (u16 *)ActorList_Next((void *)(&iterator));
     sceVu0Normalize(&normalizedDir, dir);
     if (enemy != NULL) {
         do {
-            if (*enemy != 0 && Enemy_IsBusy_0_0013EE40(enemy) == 0) {
-                sceVu0CopyVector(&enemyPos, Enemy_Ptr6F0_1_0013FFA0(enemy));
-                distance = Vec_Distance_3_00146940(&enemyPos, pos);
+            if (*enemy != 0 && Enemy_IsBusy(enemy) == 0) {
+                sceVu0CopyVector(&enemyPos, Enemy_Ptr6F0(enemy));
+                distance = Vec_Distance(&enemyPos, pos);
                 if (!(range < distance)) {
                     sceVu0SubVector(&toEnemy, &enemyPos, pos);
                     sceVu0Normalize(&toEnemy, &toEnemy);
-                    Vec_GetYawPitchBetween_1_00146310(pos, dir, &enemyPos, &yawError, &pitchError);
+                    Vec_GetYawPitchBetween(pos, dir, &enemyPos, &yawError, &pitchError);
                     yawError = fabsf(yawError);
                     pitchError = fabsf(pitchError);
                     if (!(0.5f * pitchLimit < pitchError) && !(0.5f * yawLimit < yawError)) {
@@ -51,7 +51,7 @@ u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f
                         }
                         if (score < bestScore) {
                             if (checkLineOfSight != 0) {
-                                visible = !Map_LineTest_1_001470F0(pos, &enemyPos, 3, 0x26, 0, &hitPos);
+                                visible = !Map_LineTest(pos, &enemyPos, 3, 0x26, 0, &hitPos);
                             } else {
                                 visible = 1;
                             }
@@ -63,7 +63,7 @@ u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f
                     }
                 }
             }
-            enemy = (u16 *)ActorList_Next_2_001A5460((void *)(&iterator));
+            enemy = (u16 *)ActorList_Next((void *)(&iterator));
         } while (enemy != NULL);
     }
     return target;

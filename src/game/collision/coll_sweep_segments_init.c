@@ -3,7 +3,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
+void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
                                       CollSegment *b0, CollSegment *b1) {
     out->hit = 0;
     {
@@ -21,9 +21,9 @@ void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollS
         CollClosestPoints *endResult;
 
         hit = 0;
-        Seg_ClosestPoints_3_00151B20(&start, a.segments[0], b.segments[0]);
+        Seg_ClosestPoints(&start, a.segments[0], b.segments[0]);
         if (start.hit) {
-            sceVu0CopyVector(&out->point, &gZeroVec_003139A0);
+            sceVu0CopyVector(&out->point, &zero_vec_003139A0);
             sceVu0ScaleVector(&halfA, &start.a, 0.5f);
             sceVu0AddVector(&out->point, &halfA, &out->point);
             sceVu0ScaleVector(&halfB, &start.b, 0.5f);
@@ -36,7 +36,7 @@ void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollS
         }
 
         endResult = &end;
-        Seg_ClosestPoints_3_00151B20(endResult, a.segments[1], b.segments[1]);
+        Seg_ClosestPoints(endResult, a.segments[1], b.segments[1]);
         if (endResult->hit) {
             hit = 1;
         }
@@ -57,8 +57,8 @@ void Coll_SweepSegmentsInit_1_00151E50(CollSweepHit *out, CollSegment *a0, CollS
                 step = 0.1f;
             }
             bestTime = 1.0f;
-            gCollSweepSegmentsInitSbss_00201F24 = 0;
-            Coll_SweepRecursive_0_00150730(out, &a, &b, 0.0f, 1.0f, &endpoints, &hit, &bestTime, step);
+            coll_sweep_segments_init_sbss_00201F24 = 0;
+            Coll_SweepRecursive(out, &a, &b, 0.0f, 1.0f, &endpoints, &hit, &bestTime, step);
             if (hit) {
                 out->hit = 1;
             }

@@ -4,42 +4,42 @@
 #include "sdk/string.h"
 
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } Rec90a;
-typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x29 - 0xC]; u8 type; u8 cnt; s8 pad3[0x90 - 0x2B]; } A_Inventory_Consume_0_001CBA80;
+typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x29 - 0xC]; u8 type; u8 cnt; s8 pad3[0x90 - 0x2B]; } A_Inventory_Consume;
 typedef struct { u8 x0, x1, hi, lo; } BE;
-typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_Consume_0_001CBA80;
-typedef struct { char p0[0xA]; u16 h; char pc[0x1D]; u8 b29; u8 b2a; char rest[0x65]; } E_Inventory_HasItem_0_001CBC20;
+typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_Consume;
+typedef struct { char p0[0xA]; u16 h; char pc[0x1D]; u8 b29; u8 b2a; char rest[0x65]; } E_Inventory_HasItem;
 typedef struct { u8 b0, b1, b2, b3; } F;
-typedef struct { char pad[0xA0]; F f[0x400]; } T_Inventory_HasItem_0_001CBC20;
-typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x14]; u16 x20; u8 pad2[0x1A]; u8 x3C; u8 pad3[2]; u8 x3F; u8 pad4[0x50]; } E_Inventory_Give_0_001CBCD0;
+typedef struct { char pad[0xA0]; F f[0x400]; } T_Inventory_HasItem;
+typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x14]; u16 x20; u8 pad2[0x1A]; u8 x3C; u8 pad3[2]; u8 x3F; u8 pad4[0x50]; } E_Inventory_Give;
 typedef struct { u8 pad0[0xA0]; Color col[1]; } V;
-typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_CanCarry_0_001CBE40;
-typedef struct { s8 pad[0xC]; u16 xC; s8 padE[0xA0 - 0xE]; BE e[1]; } B_Inventory_ChangeCount_1_001CBED0;
-typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag_0_001CC060;
-typedef struct { char pad[0xA0]; E_Inventory_GetFlag_0_001CC060 e[0x400]; } T_Inventory_GetFlag_0_001CC060;
-typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x2B-0xC]; u8 x2B; u8 pad3[0x90-0x2C]; } E_Inventory_CountItem_0_001CC0C0;
+typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_CanCarry;
+typedef struct { s8 pad[0xC]; u16 xC; s8 padE[0xA0 - 0xE]; BE e[1]; } B_Inventory_ChangeCount;
+typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag;
+typedef struct { char pad[0xA0]; E_Inventory_GetFlag e[0x400]; } T_Inventory_GetFlag;
+typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x2B-0xC]; u8 x2B; u8 pad3[0x90-0x2C]; } E_Inventory_CountItem;
 typedef struct { u8 a,b,c,d; } T4;
-ItemDefinition * Item_GetTable_1_001AFC90(void);
-void * PlayerData_Get_2_001C9BA0(void);
-void Player_RecalcStats_1_001CEDC0(s32);
-void Save_SetItemBit_1_001A9B90(s32);
+ItemDefinition * Item_GetTable(void);
+void * PlayerData_Get(void);
+void Player_RecalcStats(s32);
+void Save_SetItemBit(s32);
 
 
-void Inventory_RemoveOne_1_001CBA60(s16 x)
+void Inventory_RemoveOne(s16 x)
 {
-    Inventory_ChangeCount_1_001CBED0(1, x, 0);
+    Inventory_ChangeCount(1, x, 0);
 }
 
 static inline s32 getVal(s16 idx) {
-    A_Inventory_Consume_0_001CBA80 *a = Item_GetTable_1_001AFC90();
-    B_Inventory_Consume_0_001CBA80 *b = PlayerData_Get_2_001C9BA0();
+    A_Inventory_Consume *a = Item_GetTable();
+    B_Inventory_Consume *b = PlayerData_Get();
     if (idx < 0 || idx >= 0x400) return 0;
     if (a[idx].xA == 0 && a[idx].type == 5) return b->e[idx].lo + b->e[idx].hi * a[idx].cnt;
     return 0;
 }
 
-void Inventory_Consume_0_001CBA80(s16 idx, u8 n) {
-    A_Inventory_Consume_0_001CBA80 *a = Item_GetTable_1_001AFC90();
-    B_Inventory_Consume_0_001CBA80 *b = PlayerData_Get_2_001C9BA0();
+void Inventory_Consume(s16 idx, u8 n) {
+    A_Inventory_Consume *a = Item_GetTable();
+    B_Inventory_Consume *b = PlayerData_Get();
     s32 v;
     if (idx < 0 || idx >= 0x400) return;
     if (a[idx].xA == 0 && a[idx].type == 5 && a[idx].cnt > 0) {
@@ -48,16 +48,16 @@ void Inventory_Consume_0_001CBA80(s16 idx, u8 n) {
             if (v < 0) v = 0;
             b->e[idx].hi = v / a[idx].cnt;
             b->e[idx].lo = v % a[idx].cnt;
-            Inventory_Recount_0_001CCE30();
+            Inventory_Recount();
         }
     }
 }
 
 
-s32 Inventory_HasItem_0_001CBC20(s16 i)
+s32 Inventory_HasItem(s16 i)
 {
-    E_Inventory_HasItem_0_001CBC20 *e = Item_GetTable_1_001AFC90();
-    T_Inventory_HasItem_0_001CBC20 *t = PlayerData_Get_2_001C9BA0();
+    E_Inventory_HasItem *e = Item_GetTable();
+    T_Inventory_HasItem *t = PlayerData_Get();
     if (i < 0 || i >= 0x400)
         return 0;
     if (e[i].h == 0 && e[i].b29 == 5)
@@ -76,13 +76,13 @@ static inline s32 cls(s32 x) {
     return 0;
 }
 static inline Color *getcol(s16 idx) {
-    V *v = PlayerData_Get_2_001C9BA0();
+    V *v = PlayerData_Get();
     if (idx >= 0 && idx < 0x400) return &v->col[idx];
     return NULL;
 }
 
-void Inventory_Give_0_001CBCD0(s32 a0) {
-    E_Inventory_Give_0_001CBCD0 *t = Item_GetTable_1_001AFC90();
+void Inventory_Give(s32 a0) {
+    E_Inventory_Give *t = Item_GetTable();
     s16 idx = a0;
     s32 v = 0;
     if (idx < 0 || idx >= 0x400) return;
@@ -96,7 +96,7 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
         v = t[idx].x3C;
         break;
     }
-    Inventory_ChangeCount_1_001CBED0(a0, 1, v);
+    Inventory_ChangeCount(a0, 1, v);
     if (t[idx].xA != 2) return;
     if (cls(t[idx].x20) == 1) {
         Color *p = getcol(idx);
@@ -105,26 +105,26 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
 }
 
 static inline s32 get(s16 i) {
-    B_Inventory_CanCarry_0_001CBE40 *b = PlayerData_Get_2_001C9BA0();
+    B_Inventory_CanCarry *b = PlayerData_Get();
     s32 t;
     if (i < 0 || i >= 0x400) return 0;
     t = b->e[i].hi + 1;
     return !(t < 0) && t < 100;
 }
-s32 Inventory_CanCarry_0_001CBE40(s32 i_in) {
+s32 Inventory_CanCarry(s32 i_in) {
     s16 i = (s16)i_in;
 
-    Rec90a *a = Item_GetTable_1_001AFC90();
+    Rec90a *a = Item_GetTable();
     if (i < 0 || i >= 0x400) return 0;
     return get(i);
 }
 
 
-void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
-    B_Inventory_ChangeCount_1_001CBED0 *b; Rec90a *a; s16 i;
-    b = PlayerData_Get_2_001C9BA0(); a = Item_GetTable_1_001AFC90(); i = idx;
+void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
+    B_Inventory_ChangeCount *b; Rec90a *a; s16 i;
+    b = PlayerData_Get(); a = Item_GetTable(); i = idx;
     if (i < 0 || i >= 0x400) return;
-    Save_SetItemBit_1_001A9B90(idx);
+    Save_SetItemBit(idx);
     b->e[i].x0 = v;
     b->e[i].hi += (u8)n;
     if (b->e[i].hi <= 0) b->e[i].hi = 0;
@@ -138,30 +138,30 @@ void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
     if (a[i].xA == 1 || a[i].xA == 2) {
         if (b->e[i].hi > 1) b->e[i].hi = 1;
     }
-    Inventory_Recount_0_001CCE30();
-    Player_RecalcStats_1_001CEDC0(3);
+    Inventory_Recount();
+    Player_RecalcStats(3);
     if (i == 1) b->xC = ((u8 *)b)[0xA6];
 }
 
 
-s32 Inventory_GetFlag_0_001CC060(s16 i) {
-    T_Inventory_GetFlag_0_001CC060 *t = PlayerData_Get_2_001C9BA0();
+s32 Inventory_GetFlag(s16 i) {
+    T_Inventory_GetFlag *t = PlayerData_Get();
     if (i < 0 || i >= 0x400)
         return 0;
     return t->e[i].b;
 }
 
-static inline E_Inventory_CountItem_0_001CC0C0 *gt(E_Inventory_CountItem_0_001CC0C0 *b, s32 i) { return &b[i]; }
+static inline E_Inventory_CountItem *gt(E_Inventory_CountItem *b, s32 i) { return &b[i]; }
 
-s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {
+s32 Inventory_CountItem(s32 arg0, s32 arg1) {
     s8 *a;
-    E_Inventory_CountItem_0_001CC0C0 *b;
-    E_Inventory_CountItem_0_001CC0C0 *e;
+    E_Inventory_CountItem *b;
+    E_Inventory_CountItem *e;
     s32 sum;
     u8 *lim;
 
-    a = PlayerData_Get_2_001C9BA0();
-    b = Item_GetTable_1_001AFC90();
+    a = PlayerData_Get();
+    b = Item_GetTable();
     sum = 0;
     if (arg0 <= 0 || !(arg0 < 0x400)) {
         return 0;
@@ -173,10 +173,10 @@ s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {
             return 1;
         }
         sum += ((T4 *)(a + 0xA0))[arg0].c;
-        sum += Inventory_GetSlotCount_0_001AA6D0(arg0);
-        sum += Inventory_GetSlotFlag_0_001AA6B0(arg0);
+        sum += Inventory_GetSlotCount(arg0);
+        sum += Inventory_GetSlotFlag(arg0);
         if (arg1) {
-            sum += Inventory_FindItem_0_001AA650(arg0);
+            sum += Inventory_FindItem(arg0);
         }
         if (sum < *lim) {
             return 1;
@@ -186,13 +186,13 @@ s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {
     if (((T4 *)(a + 0xA0))[arg0].c > 0) {
         return 0;
     }
-    if (Inventory_GetSlotCount_0_001AA6D0(arg0)) {
+    if (Inventory_GetSlotCount(arg0)) {
         return 0;
     }
-    if (Inventory_GetSlotFlag_0_001AA6B0(arg0)) {
+    if (Inventory_GetSlotFlag(arg0)) {
         return 0;
     }
-    if (arg1 && Inventory_FindItem_0_001AA650(arg0)) {
+    if (arg1 && Inventory_FindItem(arg0)) {
         return 0;
     }
     return 1;

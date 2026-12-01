@@ -1,5 +1,5 @@
 #include "game/data.h"
 
-s32 Mc_GetResult_1_001D7098(void) {
-    return (*gMcGetResultBss_004B644C);
+s32 Mc_GetResult(void) {
+    return (*mc_get_result_bss_004B644C);
 }

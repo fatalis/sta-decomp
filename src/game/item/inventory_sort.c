@@ -1,14 +1,14 @@
 #include "game/item.h"
 #include "game/ui.h"
 #include "game/player.h"
-InventoryEntry *Inventory_GetEntry_1_001CC3F0(s16);
+InventoryEntry *Inventory_GetEntry(s16);
 
 typedef struct { s16 h0; s16 h2; s16 h4; s16 h6; } PlayerVitals;
-ItemDefinition *Item_GetTable_1_001AFC90(void);
-Byte6 *Inventory_GetSlot_1_001A97D0(s16);
-void Save_SetItemBit_1_001A9B90(s16);
-void Player_RecalcStats_1_001CEDC0(s32);
-PlayerVitals *PlayerData_Get_2_001C9BA0(void);
+ItemDefinition *Item_GetTable(void);
+Byte6 *Inventory_GetSlot(s16);
+void Save_SetItemBit(s16);
+void Player_RecalcStats(s32);
+PlayerVitals *PlayerData_Get(void);
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;
@@ -16,8 +16,8 @@ static inline s16 equipmentCost(u32 id) {
     InventoryEntry *q;
 
     v = 0;
-    e = Item_GetTable_1_001AFC90();
-    q = Inventory_GetEntry_1_001CC3F0(id);
+    e = Item_GetTable();
+    q = Inventory_GetEntry(id);
     if (id == -1) return -1;
     switch (e[id].xA) {
     case 1:
@@ -33,7 +33,7 @@ static inline s16 equipmentCost(u32 id) {
     return (100 - q->x0) * (v / 5);
 }
 
-void Inventory_Sort_0_0019FD00(void) {
+void Inventory_Sort(void) {
     s16 n;
     s32 id;
     ItemDefinition *e;
@@ -42,7 +42,7 @@ void Inventory_Sort_0_0019FD00(void) {
     s16 v;
     s32 k;
 
-    switch (gShopBss_004A3318[0]) {
+    switch (shop_bss_004A3318[0]) {
     case 0:
         break;
     case 1: {
@@ -52,16 +52,16 @@ void Inventory_Sort_0_0019FD00(void) {
         requested = D_004A3312[0];
         if (requested == 0) break;
         quantity = (s16)requested;
-        id = gShopBss_004A3310[0];
-        e = &Item_GetTable_1_001AFC90()[id];
-        Inventory_GetSlot_1_001A97D0(id);
-        Inventory_GetEntry_1_001CC3F0(id)->x0 = Inventory_GetSlot_1_001A97D0(id)->x0;
-        Inventory_GetEntry_1_001CC3F0(id)->x3 = Inventory_GetSlot_1_001A97D0(id)->x3;
-        Inventory_GetEntry_1_001CC3F0(id)->x1 = Inventory_GetSlot_1_001A97D0(id)->x1;
-        Save_SetItemBit_1_001A9B90(id);
-        Inventory_RemoveOne_1_001CBA60(-e->x6 * quantity);
+        id = shop_bss_004A3310[0];
+        e = &Item_GetTable()[id];
+        Inventory_GetSlot(id);
+        Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
+        Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
+        Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
+        Save_SetItemBit(id);
+        Inventory_RemoveOne(-e->x6 * quantity);
         k = -quantity;
-        q = Inventory_GetSlot_1_001A97D0(id);
+        q = Inventory_GetSlot(id);
         if (k > 0) {
             q->x2 += k;
             n = k;
@@ -76,59 +76,59 @@ void Inventory_Sort_0_0019FD00(void) {
                 n = k;
             }
         }
-        Inventory_GetEntry_1_001CC3F0(id)->x2 += n;
+        Inventory_GetEntry(id)->x2 += n;
         break;
     }
     case 2:
-        Player_RecalcStats_1_001CEDC0(3);
-        id = gShopBss_004A3310[0];
-        Inventory_GetSlot_1_001A97D0(id)->x0 = Inventory_GetEntry_1_001CC3F0(id)->x0;
-        Inventory_GetSlot_1_001A97D0(id)->x3 = Inventory_GetEntry_1_001CC3F0(id)->x3;
-        Inventory_GetSlot_1_001A97D0(id)->x1 = Inventory_GetEntry_1_001CC3F0(id)->x1;
-        Inventory_GetSlot_1_001A97D0(id)->x2 = 1;
-        Inventory_GetSlot_1_001A97D0(id)->x5 = 1;
-        Inventory_GetEntry_1_001CC3F0(id)->x2 = 0;
-        e = Item_GetTable_1_001AFC90();
-        if (Inventory_GetSlot_1_001A97D0(id)->x5 == 2) {
+        Player_RecalcStats(3);
+        id = shop_bss_004A3310[0];
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
+        Inventory_GetSlot(id)->x2 = 1;
+        Inventory_GetSlot(id)->x5 = 1;
+        Inventory_GetEntry(id)->x2 = 0;
+        e = Item_GetTable();
+        if (Inventory_GetSlot(id)->x5 == 2) {
             v = 5;
-        } else if (Inventory_GetEntry_1_001CC3F0(id)->x0 <= 0) {
+        } else if (Inventory_GetEntry(id)->x0 <= 0) {
             v = 1;
         } else {
             v = e[id].x7;
         }
-        Inventory_RemoveOne_1_001CBA60(v);
+        Inventory_RemoveOne(v);
         break;
     case 3:
         n = D_004A3312[0];
-        id = gShopBss_004A3310[0];
-        Inventory_GetSlot_1_001A97D0(id)->x0 = Inventory_GetEntry_1_001CC3F0(id)->x0;
-        Inventory_GetSlot_1_001A97D0(id)->x3 = Inventory_GetEntry_1_001CC3F0(id)->x3;
-        Inventory_GetSlot_1_001A97D0(id)->x1 = Inventory_GetEntry_1_001CC3F0(id)->x1;
-        Inventory_GetEntry_1_001CC3F0(id)->x2 -= n;
-        Inventory_GetSlot_1_001A97D0(id)->x4 += n;
+        id = shop_bss_004A3310[0];
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
+        Inventory_GetEntry(id)->x2 -= n;
+        Inventory_GetSlot(id)->x4 += n;
         break;
     case 4:
         n = D_004A3312[0];
-        id = gShopBss_004A3310[0];
-        Inventory_GetEntry_1_001CC3F0(id)->x0 = Inventory_GetSlot_1_001A97D0(id)->x0;
-        Inventory_GetEntry_1_001CC3F0(id)->x3 = Inventory_GetSlot_1_001A97D0(id)->x3;
-        Inventory_GetEntry_1_001CC3F0(id)->x1 = Inventory_GetSlot_1_001A97D0(id)->x1;
-        Save_SetItemBit_1_001A9B90(id);
-        Inventory_GetEntry_1_001CC3F0(id)->x2 += n;
-        Inventory_GetSlot_1_001A97D0(id)->x4 -= n;
+        id = shop_bss_004A3310[0];
+        Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
+        Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
+        Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
+        Save_SetItemBit(id);
+        Inventory_GetEntry(id)->x2 += n;
+        Inventory_GetSlot(id)->x4 -= n;
         break;
     case 5:
-        p = Inventory_GetEntry_1_001CC3F0(*(s16 *)gShopBss_004A3310);
-        id = gShopBss_004A3310[0];
-        Inventory_GetSlot_1_001A97D0(id)->x0 = Inventory_GetEntry_1_001CC3F0(id)->x0;
-        Inventory_GetSlot_1_001A97D0(id)->x3 = Inventory_GetEntry_1_001CC3F0(id)->x3;
-        Inventory_GetSlot_1_001A97D0(id)->x1 = Inventory_GetEntry_1_001CC3F0(id)->x1;
-        Inventory_GetSlot_1_001A97D0(id)->x2 = 1;
-        Inventory_GetSlot_1_001A97D0(id)->x5 = 1;
-        Inventory_GetEntry_1_001CC3F0(id)->x2 = 0;
+        p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
+        id = shop_bss_004A3310[0];
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
+        Inventory_GetSlot(id)->x2 = 1;
+        Inventory_GetSlot(id)->x5 = 1;
+        Inventory_GetEntry(id)->x2 = 0;
         p->x2 = 0;
-        PlayerData_Get_2_001C9BA0()->h4 = PlayerData_Get_2_001C9BA0()->h0;
-        PlayerData_Get_2_001C9BA0()->h6 = PlayerData_Get_2_001C9BA0()->h2;
+        PlayerData_Get()->h4 = PlayerData_Get()->h0;
+        PlayerData_Get()->h6 = PlayerData_Get()->h2;
         break;
     case 6: {
         InventoryEntry *p;
@@ -136,18 +136,18 @@ void Inventory_Sort_0_0019FD00(void) {
         u16 u;
         s32 id;
 
-        p = Inventory_GetEntry_1_001CC3F0(*(s16 *)gShopBss_004A3310);
-        u = gShopBss_004A3310[0];
-        e3 = &Item_GetTable_1_001AFC90()[id = u];
-        PlayerData_Get_2_001C9BA0()->h4 -= equipmentCost(id);
+        p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
+        u = shop_bss_004A3310[0];
+        e3 = &Item_GetTable()[id = u];
+        PlayerData_Get()->h4 -= equipmentCost(id);
         if (e3->xA == 1) {
             p->x0 = e3->x3C;
         } else if (e3->xA == 2) {
             p->x0 = e3->x3C;
         }
-        Equip_SelectBest_0_0019A0D0(0);
+        Equip_SelectBest(0);
         break;
     }
     }
-    gShopBss_004A3318[0] = 0;
+    shop_bss_004A3318[0] = 0;
 }

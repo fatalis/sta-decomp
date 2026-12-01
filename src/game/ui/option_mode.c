@@ -2,55 +2,55 @@
 #include "sdk/string.h"
 #include "game/ui.h"
 
-u8 Option_GetSoundMode_0_001A9430(void) {
-    return *gOptionModeSdata_00201E10;
+u8 Option_GetSoundMode(void) {
+    return *option_mode_sdata_00201E10;
 }
 
 
-s32 Option_GetMoveEffect_2_001A9440(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 8);
+s32 Option_GetMoveEffect(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 8);
 }
 
 
-u8 Option_GetControlType_1_001A9450(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 7);
+u8 Option_GetControlType(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 7);
 }
 
 
-u8 Option_GetOutputMode_0_001A9460(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 1);
+u8 Option_GetOutputMode(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 1);
 }
 
 
-u8 Option_GetBgmVolume_1_001A9470(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 5);
+u8 Option_GetBgmVolume(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 5);
 }
 
 
-u8 Option_GetSeVolume_1_001A9480(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 4);
+u8 Option_GetSeVolume(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 4);
 }
 
 
-u8 Option_GetByte3_0_001A9490(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 3);
+u8 Option_GetByte3(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 3);
 }
 
 
-u8 Option_GetByte2_0_001A94A0(void) {
-    return M2C_FIELD(gOptionModeSdata_00201E10, u8 *, 2);
+u8 Option_GetByte2(void) {
+    return M2C_FIELD(option_mode_sdata_00201E10, u8 *, 2);
 }
 
 
-void Option_Load_1_001A94B0(s32 arg0) {
+void Option_Load(s32 arg0) {
     if (arg0 != 0) {
-        memcpy((void *)((*(s32 *)&gOptionModeSdata_00201E10)), (void *)arg0, 0x10);
+        memcpy((void *)((*(s32 *)&option_mode_sdata_00201E10)), (void *)arg0, 0x10);
     }
 }
 
 
-void Option_Store_1_001A94E0(void *p)
+void Option_Store(void *p)
 {
     if (p)
-        memcpy((void *)((s32)p), (void *)((*(s32 *)&gOptionModeSdata_00201E10)), 0x10);
+        memcpy((void *)((s32)p), (void *)((*(s32 *)&option_mode_sdata_00201E10)), 0x10);
 }

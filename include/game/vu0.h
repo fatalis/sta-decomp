@@ -504,7 +504,7 @@
 
 /* the same sum, d.xyz = a * v.x + b * v.y + c * v.z + e * v.w, for CodeWarrior code that has it
  * in line: not volatile and no "memory", which would turn loop optimisation off for the whole
- * function around it (Mdl_Animate_2_00171BB0) */
+ * function around it (Mdl_Animate) */
 #define VU0_VECTOR_BLEND4(d, a, b, c, e, v) \
     asm( \
         "lqc2 $vf16, 0x0(%5)\n" \

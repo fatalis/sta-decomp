@@ -3,7 +3,7 @@ typedef struct { u8 b[0x24]; } PadData;
 typedef struct { u8 p0[0x100]; PadData d; u8 p124[0x58]; u8 x17C; } PadRec;
 s32 scePadRead(s32 port, s32 slot, u8 *rdata);
 
-s32 Pad_Read_4_001D7110(PadRec *s, s32 port, s32 slot) {
+s32 Pad_Read(PadRec *s, s32 port, s32 slot) {
     PadData r;
     s32 id;
     id = s->x17C;

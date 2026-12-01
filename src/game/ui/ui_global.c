@@ -7,17 +7,17 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; f32 r[4]; Float4 b; } Item;
 typedef struct { u32 n; Item *items; } List;
 typedef struct { Qword a; Float4 b; f32 c0; f32 c4; s32 c8; Word1b cc; f32 d0; f32 d4; f32 d8; f32 dc; } P;
 
-void Ui_SetGlobalFlag_0_00182990(s32 * arg0_in) {
+void Ui_SetGlobalFlag(s32 * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
-    gUiGlobalSbss_00202070 = arg0;
+    ui_global_sbss_00202070 = arg0;
 }
 
-void Ui_DrawElemWrap_1_001829A0(void * arg0, void * arg1) {
-    Ui_DrawElem_1_00182C10((void *) arg0, (void *) arg1);
+void Ui_DrawElemWrap(void * arg0, void * arg1) {
+    Ui_DrawElem((void *) arg0, (void *) arg1);
 }
 
-void Ui_DrawList_1_001829B0(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg) {
+void Ui_DrawList(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg) {
     Word1b c;
     Qword r;
     P p;

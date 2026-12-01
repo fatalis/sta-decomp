@@ -4,10 +4,10 @@
 #include "sdk/string.h"
 /* one list of glow indices per kind */
 typedef struct { u16 n; u16 l[0x40]; } GlowList;
-extern GlowList gGlowInitBss_0030D588[];
-extern TextColourSlot gTextColourBss_0030D9A0[];
+extern GlowList glow_init_bss_0030D588[];
+extern TextColourSlot text_colour_bss_0030D9A0[];
 
-s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
+s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     f32 v80[4];
     f32 v70[4];
     TextColourSlot *o;
@@ -15,8 +15,8 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     s32 idx;
     s32 n;
 
-    idx = D_0030D188[--gGlowInitBss_0030D184[0]];
-    o = &gTextColourBss_0030D9A0[idx];
+    idx = D_0030D188[--glow_init_bss_0030D184[0]];
+    o = &text_colour_bss_0030D9A0[idx];
     memset(o, 0, 0x60);
     sceVu0CopyVector(v80, a);
     sceVu0CopyVector(v70, b);
@@ -27,9 +27,9 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     o->x50 = 0;
     o->b50_0 = 1;
     o->b50_2w6 = kind;
-    n = gGlowInitBss_0030D588[kind].n++;
-    /* gGlowInitBss_0030D588[kind].l[n], summed slot offset first */
-    *(u16 *)(n * 2 + ((s32)gGlowInitBss_0030D588[0].l + kind * (s32)sizeof(GlowList))) = idx;
+    n = glow_init_bss_0030D588[kind].n++;
+    /* glow_init_bss_0030D588[kind].l[n], summed slot offset first */
+    *(u16 *)(n * 2 + ((s32)glow_init_bss_0030D588[0].l + kind * (s32)sizeof(GlowList))) = idx;
     for (i = 0; i < 2; i++) {
         sceVu0CopyVector(o->x0f[i][0], v80);
         sceVu0CopyVector(o->x0f[i][1], v70);

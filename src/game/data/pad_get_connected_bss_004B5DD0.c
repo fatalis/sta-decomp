@@ -18,22 +18,22 @@
    pad_set_rumble, pad_set_rumble_large, pad_update_all, sound_driver_call,
    stats */
 
-s32 gMcStepWriteCheckedBss_004B68D0[0xc];
-u8 gMcDirBuf_004B68C0[0x10];
-u8 gMcStepReadCheckedBss_004B6474[0x44c] __attribute__((aligned(4))); /* also D_004B6478 */
-s32 gMcSetErrorStatusBss_004B6450[0x9];
-s32 gMcGetResultBss_004B644C[0x1];
-u8 gMcStepReadBss_004B63B4[0x98] __attribute__((aligned(4))); /* also gMcState_004B63B8, D_004B6418 */
-s32 gMcStepCopyFileBss_004B63B0[0x1];
-s32 gMcStepCopyFileBss_004B63AC[0x1];
-s32 gMcStepCopyFileBss_004B63A8[0x1];
-s32 gMcStepCopyFileBss_004B63A4[0x1];
-s32 gMcStepWriteBss_004B63A0[0x1];
-u32 gMcStepWriteBss_004B639C[0x1];
-s32 gMcStepReadCheckedBss_004B6398[0x1];
-s32 gMcStepReadCheckedBss_004B6394[0x1];
-s32 gMcStepReadCheckedBss_004B6390[0x1];
-s32 gMcStepReadCheckedBss_004B638C[0x1];
-u8 gMcStepWriteCheckedBss_004B6388[0x4];
-u8 gMcStepWriteCheckedBss_004B6384[0x4];
-u8 gMcStepWriteCheckedBss_004B6380[0x4];
+s32 mc_step_write_checked_bss_004B68D0[0xc];
+u8 mc_dir_buf_004B68C0[0x10];
+u8 mc_step_read_checked_bss_004B6474[0x44c] __attribute__((aligned(4))); /* also D_004B6478 */
+s32 mc_set_error_status_bss_004B6450[0x9];
+s32 mc_get_result_bss_004B644C[0x1];
+u8 mc_step_read_bss_004B63B4[0x98] __attribute__((aligned(4))); /* also mc_state_004B63B8, D_004B6418 */
+s32 mc_step_copy_file_bss_004B63B0[0x1];
+s32 mc_step_copy_file_bss_004B63AC[0x1];
+s32 mc_step_copy_file_bss_004B63A8[0x1];
+s32 mc_step_copy_file_bss_004B63A4[0x1];
+s32 mc_step_write_bss_004B63A0[0x1];
+u32 mc_step_write_bss_004B639C[0x1];
+s32 mc_step_read_checked_bss_004B6398[0x1];
+s32 mc_step_read_checked_bss_004B6394[0x1];
+s32 mc_step_read_checked_bss_004B6390[0x1];
+s32 mc_step_read_checked_bss_004B638C[0x1];
+u8 mc_step_write_checked_bss_004B6388[0x4];
+u8 mc_step_write_checked_bss_004B6384[0x4];
+u8 mc_step_write_checked_bss_004B6380[0x4];

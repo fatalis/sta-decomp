@@ -9,10 +9,10 @@ typedef struct {
     u8 pad[0xC];
 } Buf;
 typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; Float8a b; } Src;
-Src* EnemyType_Get_0_001A8360(u16);
-void Combat_ProcessHitWrap_0_0013BA60(s32, void *, s32, s32);
+Src* EnemyType_Get(u16);
+void Combat_ProcessHitWrap(s32, void *, s32, s32);
 
-void Proj_SpawnFromSource_0_00146980(void * o_in, Quad4 * a1_in, s32 id_in) {
+void Proj_SpawnFromSource(void * o_in, Quad4 * a1_in, s32 id_in) {
     s8 * o = (s8 *)o_in;
     s32 a1 = (s32)a1_in;
     u32 id = (u32)id_in;
@@ -23,7 +23,7 @@ void Proj_SpawnFromSource_0_00146980(void * o_in, Quad4 * a1_in, s32 id_in) {
     if (((Rec1b *)(o + 0x18A))->b1) {
         p = o + 0xE80;
     } else {
-        s = EnemyType_Get_0_001A8360(id);
+        s = EnemyType_Get(id);
         memset(&buf, 0, 0x40);
         if (s) {
             buf.a = s->a;
@@ -32,17 +32,17 @@ void Proj_SpawnFromSource_0_00146980(void * o_in, Quad4 * a1_in, s32 id_in) {
         }
         p = &buf;
     }
-    MapObj_Hit_0_001B85B0((void *)(p), (void *)(a1));
+    MapObj_Hit((void *)(p), (void *)(a1));
 }
 
-void Proj_SpawnAttack_0_00146A70(s8 *o, s32 a1, s32 a2, u32 id) {
+void Proj_SpawnAttack(s8 *o, s32 a1, s32 a2, u32 id) {
     Src *s;
     void *p;
     Buf buf;
     if (((Rec1b *)(o + 0x18A))->b1) {
         p = o + 0xE80;
     } else {
-        s = EnemyType_Get_0_001A8360(id);
+        s = EnemyType_Get(id);
         memset(&buf, 0, 0x40);
         if (s) {
             buf.a = s->a;
@@ -51,5 +51,5 @@ void Proj_SpawnAttack_0_00146A70(s8 *o, s32 a1, s32 a2, u32 id) {
         }
         p = &buf;
     }
-    Combat_ProcessHitWrap_0_0013BA60(Sfx_GetOwner_1_001675D0(o), p, a1, a2);
+    Combat_ProcessHitWrap(Sfx_GetOwner(o), p, a1, a2);
 }

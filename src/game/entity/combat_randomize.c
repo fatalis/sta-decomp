@@ -4,7 +4,7 @@ typedef struct { u16 v[6]; f32 xC; } P;
 s32 rand(void);
 
 
-s32 Combat_RandomizeDamage_0_001AB2C0(s8 * a0_in, u16 * a1, s32 a2) {
+s32 Combat_RandomizeDamage(s8 * a0_in, u16 * a1, s32 a2) {
     P * a0 = (P *)a0_in;
 
     s32 i;
@@ -27,13 +27,13 @@ s32 Combat_RandomizeDamage_0_001AB2C0(s8 * a0_in, u16 * a1, s32 a2) {
     else s2 *= 0.3f;
     r = s1 + s2;
     if (!a2) r *= a0->xC;
-    if (Player_GetStat_2_001CD450(0xE, &b, 1, 1)) {
+    if (Player_GetEquipEffect(0xE, &b, 1, 1)) {
         if (rand() % 100 < b) r *= 1.5f;
     }
     return r;
 }
 
-s32 Combat_SumResist_0_001AB500(void * a_in, void * b_in) {
+s32 Combat_SumResist(void * a_in, void * b_in) {
     u16 * a = (u16 *)a_in;
     u16 * b = (u16 *)b_in;
 

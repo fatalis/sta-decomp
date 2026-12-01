@@ -10,7 +10,7 @@ typedef struct {
     u8 lastBit : 1;
 } PartFlags;
 
-extern s32 gSfxAllSbss_00201F2C;
+extern s32 sfx_all_sbss_00201F2C;
 
 enum { PART_STRIDE = 0x140, BANK_HEADER_SIZE = 0x200, PART_FLAGS_OFFSET = 0x1F8 };
 
@@ -22,7 +22,7 @@ static inline PartFlags *partFlags(u8 *bank, s32 index) {
     return (PartFlags *)(bank + index * PART_STRIDE + PART_FLAGS_OFFSET);
 }
 
-void Enemy_InitPartState_1_001A8510(Actor *actor, u8 index) {
+void Enemy_InitPartState(Actor *actor, u8 index) {
     s32 currentIndex;
     u8 *currentData;
     s32 currentOffset;
@@ -33,11 +33,11 @@ void Enemy_InitPartState_1_001A8510(Actor *actor, u8 index) {
 
     currentIndex = actor->partDefs[index]->x2A + 1;
     currentData = (*actor->body->inst)->data;
-    currentOffset = gSfxAllSbss_00201F2C * bankSize(*actor->body->inst);
+    currentOffset = sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
 
     otherData = (*actor->body->inst)->data;
     otherIndex = actor->partDefs[index]->x2A + 1;
-    otherBase = otherData + !gSfxAllSbss_00201F2C * bankSize(*actor->body->inst);
+    otherBase = otherData + !sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
 
     if (partFlags(currentData + currentOffset, currentIndex)->active ||
         partFlags(otherBase, otherIndex)->active) {

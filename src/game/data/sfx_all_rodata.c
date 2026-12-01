@@ -4,4 +4,4 @@
 /* used by: model_emit, sfx_all, tex_load_animated, texture_find,
    texture_hash */
 
-const s32 gTextureHashRodata_001FB8C8[0x2] = { 0, 0 };
+const s32 texture_hash_rodata_001FB8C8[0x2] = { 0, 0 };
