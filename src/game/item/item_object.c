@@ -21,10 +21,6 @@ typedef struct {
     u8 c : 2;
 } F3b;
 
-typedef struct {
-    MdlInst *a;
-} M84;
-
 typedef union {
     f32 f;
     struct {
@@ -58,16 +54,8 @@ typedef struct {
 } O_ItemObj_SetRotation;
 
 typedef struct {
-    MdlRes *q;
-} R_ItemObj_SetAnim;
-
-typedef struct {
-    MdlInst *a;
-} M84_ItemObj_SetAnim;
-
-typedef struct {
     u8 pad[0x84];
-    M84_ItemObj_SetAnim *x84;
+    MdlInst **x84;
     u8 pad88[8];
     s32 x90;
     u8 pad94[0x14];
@@ -79,14 +67,6 @@ typedef struct {
     u16 x8;
     u16 xA;
 } E;
-
-typedef struct {
-    MdlRes *q;
-} R_ItemObj_Animate;
-
-typedef struct {
-    MdlInst *a;
-} M84_ItemObj_Animate;
 
 typedef struct {
     f32 p0[4];
@@ -317,7 +297,7 @@ void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
     s32 i;
 
     e = ent_ItemMdl_Update(o->item_id);
-    o->mdl = (M84 *)Mdl_CreateInstance(
+    o->mdl = Mdl_CreateInstance(
             (s32 *)(item_object_sbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
     (*o->mdl)->b2 = 0;
     save = sfx_all_sbss_00201F2C;
@@ -527,7 +507,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
     Flags8 *f;
     s8 **pp;
     s8 *q;
-    s8 **h;
+    MdlInst **h;
     s32 id;
     s8 *r;
     s8 *v;
@@ -596,7 +576,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             }
             h = o->mdl;
             id = ***(s32 ***)h;
-            r = (s8 *)Mdl_GetFrameData((void *)(h));
+            r = (s8 *)Mdl_GetFrameData(h);
             if (o->unk_A8.f.b2 && o->item_id == 0x14A) {
                 ((Flags8 *)(r + 0x5B8))->f.b3 = 1;
                 ((Flags8 *)(r + 0x1738))->f.b3 = 1;
@@ -739,7 +719,7 @@ static inline u8 get(Node_ItemObj_SetAnim *o, s32 a1) {
     if (o->x90 != 0) {
         return a1;
     }
-    return (*(*o->x84->a->res)->base + o->x90 * 16)[a1];
+    return (*(*(*o->x84)->res)->base + o->x90 * 16)[a1];
 }
 
 void ItemObj_SetAnim(s32 o_in, s32 a1) {
@@ -749,7 +729,7 @@ void ItemObj_SetAnim(s32 o_in, s32 a1) {
 
     if (o != NULL && o->xA8.f.b0) {
         v = get(o, a1);
-        a = o->x84->a;
+        a = *o->x84;
         if ((*a->res)->motion_count != 0) {
             Mdl_SetBoneRotation(a, v, 1.0f, 0.0f, 0.0f);
             o->xA8.f.b3 = 0;
@@ -843,7 +823,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     MdlInst *a;
     Obj3D *o;
     ItemDefinition *en;
-    R_ItemObj_Animate *r;
+    MdlRes **r;
     s32 played;
     Vec e[2];
     Vec d;
@@ -860,16 +840,16 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         return;
     }
     a = *o->mdl;
-    r = ((R_ItemObj_Animate *)a->res);
-    if (r == NULL || r->q == NULL) {
+    r = a->res;
+    if (r == NULL || *r == NULL) {
         return;
     }
     if (o->unk_A4) {
         o->unk_A4--;
     }
     en = ent_ItemObj_OffsetAll(o->item_id);
-    if (r->q->motion_count != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
-        len = Mdl_GetMotionLength(r->q, a->motion);
+    if ((*r)->motion_count != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
+        len = Mdl_GetMotionLength(*r, a->motion);
         a->prev_frame = a->frame;
         if (!o->unk_A8.f.b5) {
             a->frame = a->frame + dt * a->unk_14;
@@ -920,8 +900,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         Sfx_SetTransform((void *)o->sfx, o);
     }
     if (o->sfx_weapon) {
-        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < r->q->mesh_count) {
-            s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
+        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < (*r)->mesh_count) {
+            s = (s8 *)Mdl_GetFrameData(o->mdl);
             Sfx_SetTransform(
                     (void *)o->sfx_weapon, s + (en->weapon_ex.sfx_mesh + 1) * 0x140 + 0xC0);
         } else {
@@ -936,8 +916,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
 
         if (*p) {
             k = &en->armour_ex.sfx_mesh[h][l];
-            if (*k > -1 && *k < r->q->mesh_count) {
-                s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
+            if (*k > -1 && *k < (*r)->mesh_count) {
+                s = (s8 *)Mdl_GetFrameData(o->mdl);
                 Sfx_SetTransform((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {
                 Sfx_SetTransform((void *)(*p), o);

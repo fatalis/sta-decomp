@@ -44,7 +44,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     if (p->inst_handle != NULL) {
         p->inst = *p->inst_handle;
     }
-    p->frame = (s8 *)Mdl_GetFrameData((void *)(p->inst_handle));
+    p->frame = (s8 *)Mdl_GetFrameData(p->inst_handle);
     r = &p->base->rot.x;
     *r = WRAPV(p->base->rot.x, *r);
     r = &p->base->rot.y;

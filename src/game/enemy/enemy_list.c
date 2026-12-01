@@ -51,10 +51,6 @@ typedef struct {
 } Arg;
 
 typedef struct {
-    MdlInst *h;
-} H_Enemy_Draw;
-
-typedef struct {
     u8 pad[0xBC];
     u8 xBC;
 } G2;
@@ -87,10 +83,6 @@ typedef struct {
 typedef struct {
     MapObjArea *t;
 } B_Enemy_SetPartModel;
-
-typedef struct {
-    Rec14 *m;
-} MP;
 
 typedef Bits8 Bits;
 
@@ -169,7 +161,7 @@ void Task_Register(void (*)());
 s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
-s32 Mdl_SetLayerForMesh(H_Enemy_Draw *, ActorColor, u8);
+s32 Mdl_SetLayerForMesh(MdlInst **, ActorColor, u8);
 void Mdl_SetLayerSimple(ActorColor, u8);
 void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, ActorColor, u8);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
@@ -177,7 +169,7 @@ void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
-s32 Sfx_LoadStam(s32 *, Blk **, u32);
+s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Enemy_UpdateModelMatrix(Actor *);
 
@@ -413,7 +405,7 @@ u8 Enemy_GetAttachMatrix(u16 *flag, Arg *a, Mtx_Enemy_GetAttachMatrix out) {
 
     sceVu0CopyMatrix(out, matrix_from_data_001F2170);
     if (a->obj->cur != NULL) {
-        p = Mdl_GetFrameData((void *)(a->obj->inf->id));
+        p = Mdl_GetFrameData((void *)a->obj->inf->id);
         sceVu0CopyMatrix(m1, a->obj->m);
         sceVu0CopyMatrix(m2, (f32(*)[4])(p + 0x200));
         sceVu0CopyMatrix(a->obj->m, m2);
@@ -500,7 +492,7 @@ void Enemy_Draw(Actor *o) {
     s32 i;
     ActorPartDef *p;
     u8 low;
-    H_Enemy_Draw *h;
+    MdlInst **h;
     s8 *r;
     ActorPart *ee;
     ActorCtl *b;
@@ -532,10 +524,10 @@ void Enemy_Draw(Actor *o) {
         return;
     }
     h = o->body->inst;
-    x = *((u16 **)h->h->res);
-    r = Mdl_GetFrameData((void *)((s32)h));
+    x = *((u16 **)(*h)->res);
+    r = Mdl_GetFrameData(h);
     b = &o->body->ctl;
-    if (!h->h->b1) {
+    if (!(*h)->b1) {
         return;
     }
     g = NULL;
@@ -625,7 +617,7 @@ void Enemy_Draw(Actor *o) {
                 Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
             }
             if (c.f8.f.b2) {
-                Mdl_DrawMeshesC(*((u16 **)h->h->res), h->h, r, i, c, 0);
+                Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c, 0);
             }
         }
         GsPkt_CloseChain();
@@ -690,7 +682,7 @@ void Enemy_Draw(Actor *o) {
             Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
         }
         if (!c2.f8.f.b3) {
-            Mdl_DrawMeshesC(*((u16 **)h->h->res), h->h, r, i, c2, fl);
+            Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c2, fl);
         }
         k = o->unk_9A[2][i];
         p = o->part_defs[k];
@@ -714,7 +706,7 @@ void Enemy_Draw(Actor *o) {
         c3.f8.f.b4 = 0;
         Mdl_SetLayerSimple(c3, 4);
         Player_CopyLightPos((f32 *)&buf);
-        Mdl_DrawWithOverlay(*((u16 **)h->h->res), h->h, r, &buf);
+        Mdl_DrawWithOverlay(*((u16 **)(*h)->res), *h, r, &buf);
         GsPkt_CloseChain();
     }
     D_00222A50[0].f.b3 = sv;
@@ -993,7 +985,7 @@ void Enemy_LoadSfx(Actor *o) {
     ActorBody *q;
     u16 id1;
 
-    Sfx_LoadStam((s32 *)((*o->model)->base_i), (Blk **)(o->unk_580), 8);
+    Sfx_LoadStam((s32 *)((*o->model)->base_i), (MdlRes ***)o->unk_580, 8);
     for (i = 0; i < o->part_count; i++) {
         ActorPartDef *d = o->part_defs[i];
 

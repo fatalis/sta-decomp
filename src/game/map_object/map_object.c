@@ -96,7 +96,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     j = 0;
     do {
         sfx_all_sbss_00201F2C = j;
-        m = (u8 *)Mdl_GetFrameData((void *)(a->part_states[0].model));
+        m = (u8 *)Mdl_GetFrameData(a->part_states[0].model);
         sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
         sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
         m[0x1F0] = 0xFF;
@@ -550,7 +550,7 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
         if (**m == NULL || (c = **(MdlRes ***)*m) == NULL) {
             return;
         }
-        v = Mdl_GetFrameData((void *)(m));
+        v = Mdl_GetFrameData(m);
         if (arg2 < c->mesh_count) {
             sceVu0CopyMatrix((void *)arg3, (v + (arg2 + 1) * 0x140 + 0xC0));
         }
@@ -729,7 +729,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
         return;
     }
     e = &v->nodes[a0->node_index];
-    r = Mdl_GetFrameData((void *)((void *)a1[0x10]));
+    r = Mdl_GetFrameData((void *)a1[0x10]);
     Player_GetPos(&d);
     sceVu0SubVector(&d, &d, (Vec *)(r + 0x230));
     if (!e->unk_13.f.b3) {
@@ -787,7 +787,7 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
             Mdl_UpdateBoneMatricesCur(*m, e);
             e->unk_9 = 2;
             if (e->sfx != NULL) {
-                r = Mdl_GetFrameData((void *)(m));
+                r = Mdl_GetFrameData(m);
                 if (s->unk_02 < *(u16 *)(*q + 0x14)) {
                     Sfx_SetTransform((s8 *)e->sfx, r + (s->unk_02 + 1) * 0x140 + 0xC0);
                     return;
