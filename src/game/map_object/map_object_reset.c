@@ -1,8 +1,7 @@
 #include "common.h"
+#include "game/model.h"
 
 typedef Bits8 BF8;
-
-void Mdl_ResetBones(s8 *, s8 *);
 
 void MapObj_ResetBones(s8 *p) {
     s32 i;
@@ -18,6 +17,6 @@ void MapObj_ResetBones(s8 *p) {
         } else {
             m = *(s8 **)(e + 0x40);
         }
-        Mdl_ResetBones(m, e);
+        Mdl_ResetBones((MdlInst **)m);
     }
 }

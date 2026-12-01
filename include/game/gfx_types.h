@@ -43,4 +43,6 @@ typedef struct {
     f32 height; /* 0x58 */
     s32 unk_5C;
 } Glow;
+
+Glow *Glow_Get(int i);
 #endif
