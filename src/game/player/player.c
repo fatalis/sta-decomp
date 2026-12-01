@@ -1742,7 +1742,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
                     if (c != 0) {
                         memset(&x, 0, 0x40);
                         Player_CalcAttack(&x, x.hit.inflict, c->unk_3CD);
-                        x.kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+                        x.kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
                     }
                     if (s3->unk_39C == 11) {
                         x.hit.damage[0] >>= 2;
@@ -3552,7 +3552,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
             k = 8;
         }
         t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + a2;
-        Equip_DamageOnHit(k, (*t)->k3);
+        Equip_WearWeaponOnHit(k, (*t)->k3);
         Player_PlayHitEnemySe(s->unk_3CD, (*t)->k3);
     }
     s = get_Player_OnHitEnemy();
@@ -3593,7 +3593,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
                 m = 8;
             }
             r = MapObj_IsSame(a->x30, a->x34);
-            Equip_DamageOnHit(m, r);
+            Equip_WearWeaponOnHit(m, r);
         } else {
             r = 2;
         }
@@ -3653,7 +3653,7 @@ void Player_InitAttack(Attack *x) {
     if (c != 0) {
         memset(x, 0, 0x40);
         Player_CalcAttack(x, x->hit.inflict, c->unk_3CD);
-        x->kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+        x->kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
     }
 }
 
@@ -3816,7 +3816,7 @@ s32 Player_TakeMagicHit(Attack *a0) {
     } else {
         v = 9999;
     }
-    Equip_DamageArmor(v, a0->hit.damage[4], 0, a0->part);
+    Equip_WearArmor(v, a0->hit.damage[4], 0, a0->part);
     Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(v, 1, 1, 1);
     return v;
@@ -3889,7 +3889,7 @@ s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
+    Equip_WearArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
     Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;

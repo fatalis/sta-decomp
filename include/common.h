@@ -355,8 +355,8 @@ typedef struct Attack {
     union { /* 0x030 */
         u32 flags;
         struct {
-            u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_DamageArmor) */
-            u8 kind : 3; /* the main damage type (Equip_CheckAmmo for the player's weapon) */
+            u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_WearArmor) */
+            u8 kind : 3; /* the main damage type (Equip_GetMainDamageType for the player's weapon) */
             u8 unk_30_7 : 1;
             u8 unk_31_0 : 1;
             u8 magic : 1; /* Player_TakeMagicHit, not Player_TakePhysicalHit */
@@ -365,7 +365,7 @@ typedef struct Attack {
             u8 unk_31_4 : 4;
         };
     };
-    u16 unk_34; /* EnemyCmd_FindSpawnPoint: the script's argument must be in [unk_34, unk_36) */
+    u16 unk_34; /* EnemyCmd_ChooseAttack: the script's argument must be in [unk_34, unk_36) */
     u16 unk_36;
     u8 angle; /* degrees: the cone the script's cosine is tested against */
     u8 priority; /* the lowest of the attacks that pass is chosen */

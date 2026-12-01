@@ -246,7 +246,7 @@ void Shop_Open(s32 a0) {
         Shop_WithdrawQuantity(a0);
         break;
     case 5:
-        Shop_Confirm(a0);
+        Shop_ConfirmHeal(a0);
         break;
     case 6:
         Shop_ConfirmRepair(a0);
@@ -373,7 +373,7 @@ void Shop_Update(In *in) {
         Ui_SetOffset((s16)Equip_GetSlotItem(t), -2);
     }
     if (shop_bss_004A332C[0].f.b2) {
-        Inventory_Sort();
+        Shop_ApplyTransaction();
         Shop_BuildList(shop_draw_sbss_00202238, cls_Shop_Update(mode));
         shop_draw_bss_004A4340[0].f.b5 = shop_draw_sbss_00202234 != shop_draw_sbss_00202224;
         if (shop_draw_bss_004A4340[0].f.b5) {

@@ -85,7 +85,7 @@ void Shop_ConfirmRepair(s32 arg0_in) {
     }
 }
 
-void Shop_Confirm(s32 a0_in) {
+void Shop_ConfirmHeal(s32 a0_in) {
     s8 *a0 = (s8 *)a0_in;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {

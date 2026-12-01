@@ -28,7 +28,7 @@ static inline s16 equipmentCost(u32 id) {
     return (100 - q->durability) * (v / 5);
 }
 
-void Inventory_Sort(void) {
+void Shop_ApplyTransaction(void) {
     s16 n;
     s32 id;
     ItemDefinition *e;

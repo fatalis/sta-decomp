@@ -67,10 +67,10 @@ typedef union {
 extern u16 map_command_bss_00317238[];
 
 void Camera_SetParams(f32, f32, f32, f32);
-s32 Equip_CheckAmmo(s32);
+s32 Equip_GetMainDamageType(s32);
 void Equip_WearActiveWeapon(void);
-void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3);
-void Equip_DamageOnHit(s32 a0, s32 a1);
+void Equip_WearArmor(s32 a0, u32 a1, s32 a2, s32 a3);
+void Equip_WearWeaponOnHit(s32 a0, s32 a1);
 s32 Equip_IsStatusImmune(s32 a0);
 void Equip_SelectBest(s32 arg0);
 void Equip_SetSlot(s32, s16);
