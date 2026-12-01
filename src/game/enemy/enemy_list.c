@@ -169,7 +169,7 @@ typedef struct {
 
 extern EnemyDataEntry enemy_data_tbl_004A43B0[];
 extern EnemyDataEntry enemy_manager_bss_004A43B8[];
-extern s32 enemy_list_bss_004A4878[];
+extern Actor *enemy_list_bss_004A4878[];
 extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
 extern Flags8 D_00222A50[];
@@ -232,13 +232,12 @@ void EnemyMgr_Init(void) {
     enemy_mgr_update_sdata_00201DA8 = -1;
 }
 
-s32 ActorList_GetCount(void) {
+Actor *ActorList_GetCount(void) {
     return (*enemy_list_bss_004A4878);
 }
 
-s32 ActorList_SetCount(Actor *arg0_in) {
-    s32 arg0 = (s32)arg0_in;
-    s32 temp_2;
+Actor *ActorList_SetCount(Actor *arg0) {
+    Actor *temp_2;
 
     temp_2 = (*enemy_list_bss_004A4878);
     (*enemy_list_bss_004A4878) = arg0;

@@ -146,7 +146,7 @@ void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0);
 void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n);
 u8 Player_IsHitTarget(u16 *a0);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
-s32 Player_TraceAttack(s8 *a0, s32 a1);
+s32 Player_TraceAttack(ActorPart *a0, s32 a1);
 void Player_InitAttack(f32 *x_in);
 s32 Player_GetWeaponSegment(Vec *out_in);
 s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0);

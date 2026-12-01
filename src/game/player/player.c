@@ -3675,7 +3675,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     }
 }
 
-s32 Player_TraceAttack(s8 *a0, s32 a1) {
+s32 Player_TraceAttack(ActorPart *a0, s32 a1) {
     Word16 res;
     Rec20E ray;
     s8 *o;
@@ -3684,7 +3684,7 @@ s32 Player_TraceAttack(s8 *a0, s32 a1) {
     s8 ***pp;
     s32 **q;
 
-    Coll_ClosestPointB(&ray, a0 + 0x60, a0 + 0x40);
+    Coll_ClosestPointB(&ray, &a0->unk_60, &a0->unk_20.m[2]);
     for (i = 0, pp = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, pp++) {
         if (*pp != 0) {
             o = **pp;
@@ -3697,7 +3697,7 @@ s32 Player_TraceAttack(s8 *a0, s32 a1) {
             }
         }
     }
-    ray = *(Rec20E *)(a0 + 0x40);
+    ray = *(Rec20E *)&a0->unk_20.m[2];
     for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
         if (*q != 0 && **q != 0 &&
                 MapColl_RayCastAll((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
