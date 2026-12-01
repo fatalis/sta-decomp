@@ -63,7 +63,6 @@ void Hud_UpdateWeaponSlots(void);
 void Text_Draw(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
 void Snd_PlaySe(s32, u8);
-s16 Equip_GetSlotItem(s32);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
@@ -138,7 +137,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
     for (i = 0; i < l->count; i++) {
         id = l->elems[i].id;
         if (id == 5000) {
-            for (j = 0; j < s->unk_394; j++) {
+            for (j = 0; j < s->attack_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -146,7 +145,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 8]));
             }
-            for (j = 0; j < s->unk_396; j++) {
+            for (j = 0; j < s->attack_gauge; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -159,7 +158,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 5]));
             }
-            for (; j < s->unk_394; j++) {
+            for (; j < s->attack_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -174,7 +173,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             }
         }
         if (id == 6000) {
-            for (j = 0; j < s->unk_395; j++) {
+            for (j = 0; j < s->magic_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -182,7 +181,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 14]));
             }
-            for (j = 0; j < s->unk_397; j++) {
+            for (j = 0; j < s->magic_gauge; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -195,7 +194,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 11]));
             }
-            for (; j < s->unk_395; j++) {
+            for (; j < s->magic_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;

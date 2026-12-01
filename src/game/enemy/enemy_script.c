@@ -15,8 +15,6 @@
 #include "game/sound.h"
 #include "game/effect.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef struct {
     u8 pad[0x10];
     u8 tbl[1][0x100];
@@ -1972,17 +1970,17 @@ void EnemyCmd_Set609(ScriptCmd *arg0) {
 
 void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
     u8 m = o->args[0].v.uc;
-    s16 *p = PlayerData_Get();
+    PlayerData *p = PlayerData_Get();
     u8 fl = 0;
     u8 i;
 
     if (m & 1) {
         fl |= 1;
-        p[2] = p[0];
+        p->hp = p->hp_max;
     }
     if (m & 2) {
         fl |= 2;
-        p[3] = p[1];
+        p->mp = p->mp_max;
     }
     if (fl) {
         Player_PlayLevelUpSe(0);

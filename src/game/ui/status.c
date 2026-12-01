@@ -6,7 +6,6 @@
 void Status_DrawStats(f32 f, void *unused);
 void *Msg_GetText(int);
 void Text_Draw(s8 *, s32, Word1b, f32, f32, f32);
-void Player_CalcStats(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);
 void Menu_DrawRingE(f32, s8 *);
@@ -49,7 +48,7 @@ void Status_DrawStats(f32 f, void *unused) {
     if (Player_Exists()) {
         a40 = *(Half8 *)(s + 0x460);
         *(Float4 *)&a30 = *(Float4 *)(s + 0x470);
-        Player_CalcStats(&a60, &a50, &r8C, &r88, &r84, -1, 0, 0);
+        Player_CalcStats(a60.v, a50.v, &r8C, &r88, &r84, -1, 0, 0);
     } else {
         return;
     }
