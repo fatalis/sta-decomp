@@ -7,8 +7,6 @@
 extern f32 D_004A1168[];
 
 static void LoadMenu_CheckCardB(MenuEvent *o);
-s8 *Save_GetSlotInfo(s32);
-s8 MenuStack_Pop(s32);
 
 void LoadMenu_LoadB(MenuEvent *ev) {
     s32 r = 0;
@@ -154,7 +152,7 @@ void LoadMenu_BackB(MenuEvent *a) {
     s32 f = a->buttons;
 
     if (f & 0x2000) {
-        a->unk_8 = MenuStack_Pop(f);
+        a->unk_8 = MenuStack_Pop();
         a->buttons = 0;
         a->event = 0x1A;
         load_menu_bss_004A118C[0] = 128.0f;

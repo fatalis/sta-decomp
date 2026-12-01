@@ -189,7 +189,6 @@ extern s32 menu_proc_sbss_00202120[2];
 extern f32 menu_sbss_002020D8;
 extern struct MemPool *menu_sbss_002020DC;
 extern s32 menu_sbss_002020E0;
-extern s32 menu_sbss_002020E8[2];
 extern s32 menu_sbss_002020F0;
 extern s64 menu_sbss_002020F8;
 extern s32 menu_sbss_00202100;

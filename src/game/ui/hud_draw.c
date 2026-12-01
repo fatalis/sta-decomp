@@ -6,6 +6,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/stdio.h"
+#include "game/gfx.h"
 
 typedef struct {
     char p[8];
@@ -60,8 +61,6 @@ static void Hud_UpdateGauges(void);
 static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 static void Hud_UpdateShortcuts(void);
 static void Hud_UpdateWeaponSlots(void);
-void Color_Pulse(f32, UiColor *);
-void Color_Double(f32, UiColor *);
 
 u8 item_menu_proc_draw_info_bss_004A3140[0x10]; /* also D_004A3144 */
 u8 item_menu_proc_draw_info_bss_004A3130[0x10]; /* also D_004A3134 */
@@ -506,7 +505,7 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
                 buf.col.b[3] = buf.col.b[3] * 48 / 128;
             } else if (k->t8 == 1) {
                 buf.col.w = 0x80101080;
-                Color_Pulse(hud_draw_sbss_002020D4, &buf.col);
+                Color_Pulse(hud_draw_sbss_002020D4, buf.col.b);
             }
             idx = (s16)Equip_GetSlotItem(0);
             e = &Item_GetTable()[idx];
@@ -515,7 +514,7 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
                 break;
             case 1:
                 if (i == 6 && !(p->flags.b & 1)) {
-                    Color_Double(hud_draw_sbss_002020D4, &buf.col);
+                    Color_Double(hud_draw_sbss_002020D4, buf.col.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -528,7 +527,7 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
                 break;
             case 2:
                 if (i == 6 || i == 5) {
-                    Color_Double(hud_draw_sbss_002020D4, &buf.col);
+                    Color_Double(hud_draw_sbss_002020D4, buf.col.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -540,7 +539,7 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
             switch (kind(idx, e)) {
             case 1:
                 if (i == 5 && (p->flags.b & 1) == 1) {
-                    Color_Double(hud_draw_sbss_002020D4, &buf.col);
+                    Color_Double(hud_draw_sbss_002020D4, buf.col.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }

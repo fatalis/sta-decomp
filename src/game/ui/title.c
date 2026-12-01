@@ -43,9 +43,6 @@ static void Title_Reset(void);
 static void TitleMenu_Select(MenuEvent *p);
 static void TitleMenu_Open(MenuEvent *ev);
 static s32 Title_CheckSaveData(void);
-void Menu_SaveOptions(void);
-s32 Strm_PlayFile(s32, s32, s32);
-s8 *Save_GetSlotInfo(s32);
 
 /* Title_LoadGame__ */
 
@@ -472,7 +469,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
         a.place = 0;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
-        Strm_PlayFile((s32) "\\TARGET\\STA_TI.ADX", 0, 1);
+        Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case 27:
     case 0:

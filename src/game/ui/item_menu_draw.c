@@ -33,7 +33,6 @@ static void ItemMenu_UseItem(MenuEvent *m);
 static void ItemMenu_BuildList(void);
 static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
-void Ui_LoadItemImage(s32);
 s16 Player_UseItem(s16);
 
 s8 item_menu_proc_draw_info_bss_004A3150[0x100];

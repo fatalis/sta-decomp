@@ -3,9 +3,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 
-s32 Strm_PlayFile(s32, s32, s32);
-
-const s8 D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
+const char D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
 
 extern f32 game_over_reset_sbss_0020221C;
 
@@ -18,7 +16,7 @@ void GameOver_Update(MenuEvent *arg0) {
         game_over_reset_sbss_00202214 = 0;
         game_over_reset_sbss_00202218 = 0;
         Snd_StopAll();
-        Strm_PlayFile((s32)D_001FD680, 0, 0);
+        Strm_PlayFile(D_001FD680, 0, 0);
     }
     if (game_over_reset_sbss_00202210 == 2 && arg0->event == 0x16) {
         if (!arg0->unk_14.f.b0) {

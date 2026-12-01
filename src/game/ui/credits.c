@@ -4,16 +4,15 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 
+extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
+
 extern s16 D_00202352;
 extern s16 D_00202356;
 
 Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 static void Credits_HandleEvent(MenuEvent *ev);
-void Color_Pulse(f32, UiColor *);
-void Strm_PlayFile(const s32 *, s32, s32);
 
 s16 credits_sbss_00202354;
 s16 credits_sbss_00202350;
@@ -246,7 +245,7 @@ static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
         v.z = a0->rect.f[2];
         v.y = a0->rect.f[1];
         v.w = a0->rect.f[3];
-        Color_Pulse(hud_draw_sbss_002020D4, &col);
+        Color_Pulse(hud_draw_sbss_002020D4, col.b);
         Ui_DrawSprite(a0->tex, &v.x, a0->uv.v, &col, &t, a2);
         break;
     case 0xC9:
@@ -269,7 +268,7 @@ static void Credits_HandleEvent(MenuEvent *ev) {
         credits_sbss_00202354 = 0;
         D_00202352 = 0;
         credits_sbss_00202350 = 0;
-        Strm_PlayFile(credits_rodata_001FE730, 0, 1);
+        Strm_PlayFile((const char *)credits_rodata_001FE730, 0, 1);
         break;
     case 27:
     case 0:

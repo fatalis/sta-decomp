@@ -70,7 +70,6 @@ static const char *Option_MapKeyTypeE(s32 x);
 static const char *Option_MapKeyTypeF(s32 x);
 static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
-s32 MenuStack_Pop(void);
 
 /* .data */
 extern u8 option_rodata_001FCEF0[];

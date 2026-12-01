@@ -7,6 +7,7 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/math.h"
+#include "game/gfx.h"
 
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
@@ -26,7 +27,6 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
 static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
 f64 fptodp(f32);
-void Color_Pulse(f32, void *);
 
 /* .bss */
 UiElem shop_menu_bss_004BABE0;
@@ -618,7 +618,7 @@ static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         t.y = o->top;
         t.m[3] = 1.0f;
         t.m[0] = 1.0f;
-        Color_Pulse(hud_draw_sbss_002020D4, &o->color);
+        Color_Pulse(hud_draw_sbss_002020D4, o->color.b);
         Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
     }
     if (n == id - 500) {
@@ -653,7 +653,7 @@ static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         t.y = o->top;
         t.m[3] = 1.0f;
         t.m[0] = 1.0f;
-        Color_Pulse(hud_draw_sbss_002020D4, &o->color);
+        Color_Pulse(hud_draw_sbss_002020D4, o->color.b);
         Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
     }
     if (id == 5000) {

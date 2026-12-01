@@ -93,7 +93,6 @@ extern s32 databook_item_draw_bss_004A1438[];
 extern f32 databook_item_draw_bss_004A143C[];
 
 static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
-void Ui_LoadItemImage(s32);
 
 void DbItem_DrawStats(f32 arg0) {
     u16 a[8];

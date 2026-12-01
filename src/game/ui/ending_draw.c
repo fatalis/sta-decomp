@@ -6,8 +6,6 @@ void func_00100000(void);
 
 extern const s32 ending_draw_rodata_00201A70[0x44];
 
-s32 Strm_PlayFile(const s32 *, s32, s32);
-
 s32 ending_draw_sbss_00202420;
 f32 ending_draw_sbss_0020241C;
 f32 ending_draw_sbss_00202418;
@@ -103,7 +101,7 @@ void Ending_HandleEvent(MenuEvent *a) {
         ending_draw_sbss_0020241C = 0.0f;
         ending_draw_sbss_00202420 = 0;
         Snd_StopAll();
-        Strm_PlayFile(ending_draw_rodata_00201A70, 0, 0);
+        Strm_PlayFile((const char *)ending_draw_rodata_00201A70, 0, 0);
     }
     if (a->event == 0x16) {
         switch (ending_draw_sbss_00202420) {

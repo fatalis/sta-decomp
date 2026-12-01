@@ -33,9 +33,6 @@ static void Shop_Update(MenuEvent *in);
 static void Shop_BuildList(s32 a0, s32 a1);
 static void Shop_LoadIcons(u32 a0);
 static void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
-void Ui_LoadItemImage(s32);
-s32 MenuStack_Pop(void);
-void Ui_LoadItemImageSmall(s16, s32);
 
 Flags8_6x2 shop_draw_bss_004A4340[0x10 / sizeof(Flags8_6x2)];
 s32 shop_draw_bss_004A4330[0x4];
@@ -637,7 +634,7 @@ static void Shop_LoadIcons(u32 a0) {
         break;
     }
     for (i = 0; i < n; i++) {
-        Ui_LoadItemImageSmall(Equip_GetSlotItem(i), i);
+        Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
     for (; n < 10; n++) {
         Ui_LoadItemImageSmall(-1, n);

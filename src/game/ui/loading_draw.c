@@ -1,9 +1,9 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
+#include "game/gfx.h"
 
 static void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
-void Color_Pulse(f32, UiColor *);
 
 void Loading_DrawFrame(MenuEvent *ev) {
     u32 i;
@@ -35,7 +35,7 @@ static void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
     } else if (a1 != 0) {
         col.w = 0x80808080;
         col.b[3] = 0x30;
-        Color_Pulse(hud_draw_sbss_002020D4, &col);
+        Color_Pulse(hud_draw_sbss_002020D4, col.b);
         Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &col, &t, a2);
     } else {
         Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);

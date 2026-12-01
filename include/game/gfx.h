@@ -283,7 +283,9 @@ void Tex_BeginFrame(void);
 void Tex_FlushAll(void);
 void Vram_Reset(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void Color_Double(u8 *c);
+void Color_Double(f32 unused, u8 *c);
+void Color_Pulse(f32 t, u8 *c);
+void Color_PulseB(f32 t, u8 *c);
 void Fog_SetReg(Vec *params, Vec *color);
 s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h);
 void GsPkt_BeginAD(void);

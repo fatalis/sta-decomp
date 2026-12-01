@@ -8,8 +8,6 @@
 
 extern f32 option_bss_004A105C[];
 
-s8 *Save_GetSlotInfo(s32);
-
 static inline s32 start_SaveMenu_Load(MenuEvent *o, s32 r) {
     if (r == 1) {
         MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);

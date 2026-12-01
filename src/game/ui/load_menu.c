@@ -154,8 +154,6 @@ static void LoadMenu_Retry(MenuEvent *o);
 static void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
 static void LoadMenu_SelectDevice(MenuEvent *o);
 static void LoadMenu_WaitCard(MenuEvent *ev);
-void *Save_GetSlotInfo(s32);
-s32 MenuStack_Pop(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
@@ -168,7 +166,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
 
     s = load_menu_data_001F2DA0;
     e = &card_options_004A0900[SaveSys_GetPort()].slots[idx];
-    c = ((s8 *)Save_GetSlotInfo(0))[idx];
+    c = Save_GetSlotInfo(0)[idx];
     {
         s8 buf[0x100] = { 0 };
         Rec30e b = { 0 };
@@ -366,7 +364,7 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
                 MenuProc_Run(&D_004A10F0);
                 o->unk_A = 1;
                 load_menu_bss_004A1140[0].f.b0 = 0;
-            } else if (((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]]) {
+            } else if (Save_GetSlotInfo(0)[load_menu_bss_004A1120[0]]) {
                 MenuProc_Set(&D_004A10F0, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
                 MenuProc_Run(&D_004A10F0);
                 o->unk_A = 1;
@@ -463,7 +461,7 @@ static void LoadMenu_Load(MenuEvent *o) {
         start(o, s);
         break;
     case 2:
-        ((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]] = 1;
+        Save_GetSlotInfo(0)[load_menu_bss_004A1120[0]] = 1;
         if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
             load_menu_bss_004A1128[0]++;
             break;
@@ -520,7 +518,7 @@ static void LoadMenu_Load(MenuEvent *o) {
         start(o, s);
         break;
     case 8:
-        ((s8 *)Save_GetSlotInfo(0))[load_menu_bss_004A1120[0]] = 0;
+        Save_GetSlotInfo(0)[load_menu_bss_004A1120[0]] = 0;
         if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
             load_menu_bss_004A1128[0]++;
             break;
@@ -763,7 +761,7 @@ void LoadMenu_SelectSlotB(MenuEvent *o) {
     }
     if (r == 0 && (o->buttons & 0x2000)) {
         Save_BuildOptions(&card_options_004A0900[idx]);
-        memset((void *)((s32)Save_GetSlotInfo(0)), 0, 8);
+        memset(Save_GetSlotInfo(0), 0, 8);
         load_menu_bss_004A1184[0] = 0;
         load_menu_bss_004A118C[0] = 128.0f;
         load_menu_bss_004A1188[0] = 0;

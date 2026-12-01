@@ -47,7 +47,6 @@ typedef struct {
 } DBuff;
 
 static void Ending_StaffRoll(void);
-s32 Strm_PlayFile(const s8 *, s32, s32);
 
 s32 *ending_play_sbss_00202150;
 s32 *ending_play_sbss_0020214C;

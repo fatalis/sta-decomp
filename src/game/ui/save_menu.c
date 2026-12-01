@@ -28,7 +28,6 @@ extern s32 option_bss_004A105C[];
 
 static void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 static void SaveMenu_SelectDevice(MenuEvent *ev);
-s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(MenuEvent *o) {
     if (SaveSys_IsCardReady() != 0) {

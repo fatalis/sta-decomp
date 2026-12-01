@@ -35,7 +35,6 @@ static void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up);
 static void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void UiAnim_Step(s32 i);
 static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
-void Color_PulseB(f32, u8 *, s32);
 
 UiAnim ui_anims[24];
 /* .bss */
@@ -704,7 +703,7 @@ static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
         o->color.b[0] = 0x50;
         o->color.b[1] = 0x80;
         o->color.b[2] = 0x40;
-        Color_PulseB(hud_draw_sbss_002020D4, &o->color.b[0], 0x50);
+        Color_PulseB(hud_draw_sbss_002020D4, o->color.b);
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, mode);
         return;
     }

@@ -52,8 +52,6 @@ static void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 static void Pause_Update(MenuEvent *arg0);
 static void Menu_UpdateFades(void);
 static void Menu_WaitLoad(MenuEvent *ev);
-void Menu_SaveOptions(void);
-void Menu_RestoreOptions(void);
 
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -78,7 +76,7 @@ f32 menu_sbss_00202104;
 s32 menu_sbss_00202100;
 s64 menu_sbss_002020F8;
 s32 menu_sbss_002020F0;
-s32 menu_sbss_002020E8[2];
+s8 menu_sbss_002020E8[8];
 s32 menu_sbss_002020E0;
 MemPool *menu_sbss_002020DC;
 f32 menu_sbss_002020D8;
@@ -90,7 +88,7 @@ void Menu_ResetTimers(void) {
     Menu_Update();
 }
 
-s32 *Save_GetSlotInfo(void) {
+s8 *Save_GetSlotInfo(s32 unused) {
     return menu_sbss_002020E8;
 }
 

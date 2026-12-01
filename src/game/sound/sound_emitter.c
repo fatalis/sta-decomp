@@ -497,7 +497,7 @@ void Strm_Update(void) {
     }
 }
 
-s32 Strm_PlayFile(s32 arg0, s32 arg1, s32 arg2) {
+s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
     s32 i = 0;
     s32 info[12];
     u8 name[0x100];
@@ -509,13 +509,13 @@ s32 Strm_PlayFile(s32 arg0, s32 arg1, s32 arg2) {
     Strm_DrvInit();
     sound_emitter_sbss_00201EE0.vol = (snd_state_0022EBC0.bgm_volume * 0x3FFF) / 127;
     Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
-    if (arg2) {
+    if (loop) {
         sound_emitter_sbss_00201EE0.b2 = 1;
     } else {
         sound_emitter_sbss_00201EE0.b2 = 0;
     }
-    if (arg1 == 0) {
-        sprintf(name, "%s;1", arg0);
+    if (mode == 0) {
+        sprintf(name, "%s;1", path);
         while (sceCdSearchFile(info, name) == 0) {
             s32 r = sceCdGetError();
 
@@ -533,7 +533,7 @@ s32 Strm_PlayFile(s32 arg0, s32 arg1, s32 arg2) {
         Strm_DrvOpen(1, info[0], 0x10000);
         sound_emitter_sbss_00201EE0.b0 = 1;
     } else {
-        sprintf(name, "%s", arg0);
+        sprintf(name, "%s", path);
         Strm_DrvOpenFile(1, name, 0x10000);
         while (Strm_DrvGetStatus() == 0) {
         }

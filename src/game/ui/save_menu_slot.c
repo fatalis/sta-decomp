@@ -37,8 +37,6 @@ static void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
 static void SaveMenu_SelectSlot(MenuEvent *o);
 static void SaveMenu_ConfirmOverwrite(MenuEvent *o);
 static void SaveMenu_Save(MenuEvent *o);
-s8 *Save_GetSlotInfo(s32);
-s32 MenuStack_Pop(void);
 
 /* .bss */
 Flags8 save_menu_slot_bss_004A1010[0x10 / sizeof(Flags8)];

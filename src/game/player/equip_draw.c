@@ -29,8 +29,6 @@ void Equip_DrawStatus(MenuEvent *o, f32 f);
 void Equip_Update(MenuEvent *a0);
 void Equip_BuildList(s32 arg0);
 void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b);
-void Ui_LoadItemImage(s32 *);
-void Ui_LoadItemImageSmall(s32, s32);
 
 FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
 s32 equip_draw_bss_004A28C0[0x4];
@@ -163,10 +161,10 @@ static inline void setup_Equip_Open(void) {
 }
 
 void Equip_Open(MenuEvent *ev) {
-    s32 *p;
+    s32 p;
     s32 i;
 
-    p = ((s32 **)equip_draw_sdata_00201D4C)[equip_draw_bss_004A28C0[0]];
+    p = equip_draw_sdata_00201D4C[equip_draw_bss_004A28C0[0]];
     if (equip_draw_bss_004A28CC[0] > 0.0f) {
         equip_draw_bss_004A28CC[0] -= 1.0f;
         equip_draw_bss_004A28D0[0].f.f.b1 = 0;

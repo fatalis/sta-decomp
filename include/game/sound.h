@@ -187,4 +187,6 @@ s32 Se_SetVoiceParams(s32 i, s32 j, u8 x, u8 y, u8 z);
 s32 Se_FindFreeSlot(void);
 
 extern const char map_se_stream_rodata_001FE8A0[0x10];
+
+s32 Strm_PlayFile(const char *path, s32 mode, s32 loop);
 #endif
