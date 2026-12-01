@@ -2,7 +2,7 @@
 #include "game/data.h"
 #include "game/ui.h"
 
-void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
+static void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Color_Pulse(f32, UiColor *);
 
 void Loading_DrawFrame(MenuEvent *ev) {
@@ -19,7 +19,7 @@ void Loading_DrawFrame(MenuEvent *ev) {
     Ui_BeginSprites();
 }
 
-void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
+static void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 

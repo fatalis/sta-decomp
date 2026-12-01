@@ -145,15 +145,15 @@ extern u8 load_menu_bss_004A1194[];
 extern s32 load_menu_bss_004A1128[];
 extern s32 load_menu_bss_004A1124[];
 
-void LoadMenu_SelectSlot(MenuEvent *o);
-void LoadMenu_CheckCard(MenuEvent *o, s32 a1);
-void LoadMenu_ConfirmLoad(MenuEvent *o);
-void LoadMenu_Load(MenuEvent *o);
-void LoadMenu_Back(MenuEvent *o);
-void LoadMenu_Retry(MenuEvent *o);
-void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
-void LoadMenu_SelectDevice(MenuEvent *o);
-void LoadMenu_WaitCard(MenuEvent *ev);
+static void LoadMenu_SelectSlot(MenuEvent *o);
+static void LoadMenu_CheckCard(MenuEvent *o, s32 a1);
+static void LoadMenu_ConfirmLoad(MenuEvent *o);
+static void LoadMenu_Load(MenuEvent *o);
+static void LoadMenu_Back(MenuEvent *o);
+static void LoadMenu_Retry(MenuEvent *o);
+static void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
+static void LoadMenu_SelectDevice(MenuEvent *o);
+static void LoadMenu_WaitCard(MenuEvent *ev);
 void *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
@@ -304,7 +304,7 @@ void LoadMenu_HandleEvent(MenuEvent *ev) {
     }
 }
 
-void LoadMenu_SelectSlot(MenuEvent *o) {
+static void LoadMenu_SelectSlot(MenuEvent *o) {
     Word12B buf = { 0 };
     s32 fl;
     s32 c;
@@ -388,7 +388,7 @@ void LoadMenu_SelectSlot(MenuEvent *o) {
     }
 }
 
-void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
+static void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
     s32 k;
 
     k = 0;
@@ -407,7 +407,7 @@ void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
     }
 }
 
-void LoadMenu_ConfirmLoad(MenuEvent *o) {
+static void LoadMenu_ConfirmLoad(MenuEvent *o) {
     LoadMenu_CheckCard(o, 0);
     if (o->buttons & 0x2000) {
         MenuProc_Set(&D_004A10F0, 0x6E, 0, LoadMenu_Load, 0, 1.0f);
@@ -442,7 +442,7 @@ static inline void ok(MenuEvent *o) {
     o->unk_A = 1;
 }
 
-void LoadMenu_Load(MenuEvent *o) {
+static void LoadMenu_Load(MenuEvent *o) {
     s32 n;
     s32 s;
     PlayerData *src;
@@ -544,7 +544,7 @@ void LoadMenu_Load(MenuEvent *o) {
     }
 }
 
-void LoadMenu_Back(MenuEvent *o) {
+static void LoadMenu_Back(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         o->unk_A = 2;
         o->unk_8 = MenuStack_Pop();
@@ -554,7 +554,7 @@ void LoadMenu_Back(MenuEvent *o) {
     }
 }
 
-void LoadMenu_Retry(MenuEvent *o) {
+static void LoadMenu_Retry(MenuEvent *o) {
     LoadMenu_CheckCard(o, 0);
     if (o->buttons & 0x2000) {
         o->unk_A = 2;
@@ -615,7 +615,7 @@ void LoadMenu_Open(MenuEvent *o) {
     }
 }
 
-void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
+static void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 *py;
     f32 *px;
     UiSprite *e;
@@ -675,7 +675,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     }
 }
 
-void LoadMenu_SelectDevice(MenuEvent *o) {
+static void LoadMenu_SelectDevice(MenuEvent *o) {
     s32 fl;
 
     fl = o->buttons;
@@ -811,7 +811,7 @@ void LoadMenu_Format(MenuEvent *ev) {
     }
 }
 
-void LoadMenu_WaitCard(MenuEvent *ev) {
+static void LoadMenu_WaitCard(MenuEvent *ev) {
     s32 st;
     s32 done;
     s32 b;

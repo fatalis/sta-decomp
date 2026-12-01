@@ -157,11 +157,11 @@ extern f32 ui_gauge_sbss_00202094;
 extern f32 ui_gauge_sbss_00202098;
 extern f32 ui_gauge_sbss_0020209C;
 
-void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
-void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
-void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
-void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
+static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
+static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
+static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
+static void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
+static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
 
 Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -687,7 +687,7 @@ static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, T
     Text_Render(t, *c);
 }
 
-void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
+static void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     Mtx2 buf;
     TextParam t1;
     TextParam t2;
@@ -886,7 +886,7 @@ void Menu_DrawRingB(s8 *a0_in, f32 ang) {
     GsPkt_Flush();
 }
 
-void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n) {
+static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n) {
     if (n >= 500) {
         ui_gauge_bss_0048D060.x = a0->left;
         ui_gauge_bss_0048D060.y = a0->top;
@@ -973,7 +973,7 @@ static inline void glow(UiSpriteDraw *o, UiSprite *r, Mtx2 *buf, u32 mode) {
     Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, buf, mode);
 }
 
-void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
+static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
     Mtx2 buf;
     UiSprite *r;
     s32 n;
@@ -1113,7 +1113,7 @@ static inline void draw_Item_GetDurability(char *s, f32 x, f32 y, UiColor *c) {
     }
 }
 
-void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
+static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
     UiColor c8;
     UiColor cb;
     UiColor ca;
@@ -1255,7 +1255,7 @@ static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s3
     }
 }
 
-void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
+static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
     Mtx2 buf;
     UiColor col;
     s32 i;

@@ -44,14 +44,14 @@ extern f32 menu_data_001F29EC[];
 extern u16 menu_bss_00317230[];
 extern u16 D_0031723A[];
 
-s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
-void Menu_Update(void);
-void Menu_SetPool(MemPool *pool);
-void Menu_HandleEvent(MenuEvent *ev);
-void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
-void Pause_Update(MenuEvent *arg0);
-void Menu_UpdateFades(void);
-void Menu_WaitLoad(MenuEvent *ev);
+static s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
+static void Menu_Update(void);
+static void Menu_SetPool(MemPool *pool);
+static void Menu_HandleEvent(MenuEvent *ev);
+static void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
+static void Pause_Update(MenuEvent *arg0);
+static void Menu_UpdateFades(void);
+static void Menu_WaitLoad(MenuEvent *ev);
 void Menu_SaveOptions(void);
 void Menu_RestoreOptions(void);
 
@@ -431,7 +431,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     ImageLoader_SetPool(menu_sbss_002020DC);
 }
 
-s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file) {
+static s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file) {
     u32 i, j;
 
     if (l == 0) {
@@ -527,7 +527,7 @@ void Menu_Draw(void) {
     GsPkt_EndLayer();
 }
 
-void Menu_Update(void) {
+static void Menu_Update(void) {
     Menu_SaveOptions();
     Menu_WaitLoad(&menu_bss_004A0B20);
     switch (menu_bss_004A0B20.event) {
@@ -589,13 +589,13 @@ void Menu_Open(u8 arg0) {
     (*menu_bss_004A0B1C) = 0;
 }
 
-void Menu_SetPool(MemPool *pool) {
+static void Menu_SetPool(MemPool *pool) {
     menu_bss_004A0B20.pool = pool;
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-void Menu_HandleEvent(MenuEvent *ev) {
+static void Menu_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
     case 0:
         ev->event = 0x16;
@@ -640,7 +640,7 @@ void Menu_HandleEvent(MenuEvent *ev) {
     menu_sdata_00201CF4 = ev->event;
 }
 
-void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
+static void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     f32 v = *arg1;
     UiColor s = { 0 };
 
@@ -663,7 +663,7 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     }
 }
 
-void Pause_Update(MenuEvent *arg0) {
+static void Pause_Update(MenuEvent *arg0) {
     UiColor s = { 0 };
 
     if (arg0->unk_14.f.b2) {
@@ -717,7 +717,7 @@ void Pause_Update(MenuEvent *arg0) {
     }
 }
 
-void Menu_UpdateFades(void) {
+static void Menu_UpdateFades(void) {
     s32 bit;
     f32 *p;
 
@@ -747,7 +747,7 @@ void Menu_UpdateFades(void) {
     menu_sbss_002020F0 = 0;
 }
 
-void Menu_WaitLoad(MenuEvent *ev) {
+static void Menu_WaitLoad(MenuEvent *ev) {
     s64 v;
 
     if (ev->event == 0x1F) {

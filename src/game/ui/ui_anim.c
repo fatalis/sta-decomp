@@ -29,12 +29,12 @@ extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];
 extern f32 D_004869D4[];
 
-void UiAnim_Bind(UiAnimDraw *o, UiAnimList *d);
-void UiAnim_Draw(UiAnimDraw *s);
-void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up);
-void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void UiAnim_Step(s32 i);
-void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
+static void UiAnim_Bind(UiAnimDraw *o, UiAnimList *d);
+static void UiAnim_Draw(UiAnimDraw *s);
+static void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up);
+static void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+static void UiAnim_Step(s32 i);
+static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
 void Color_PulseB(f32, u8 *, s32);
 
 UiAnim ui_anims[24];
@@ -188,7 +188,7 @@ void UiAnim_UpdateAll(void) {
     } while (i < 24);
 }
 
-void UiAnim_Bind(UiAnimDraw *o, UiAnimList *d) {
+static void UiAnim_Bind(UiAnimDraw *o, UiAnimList *d) {
     UiAnimEntry *old;
     s32 i;
     s32 key;
@@ -270,7 +270,7 @@ void UiAnim_Set(s32 i, UiAnimDraw *draw, UiAnimList *list) {
     }
 }
 
-void UiAnim_Draw(UiAnimDraw *s) {
+static void UiAnim_Draw(UiAnimDraw *s) {
     UiElem it;
     UiColor c;
     UiList *l;
@@ -493,7 +493,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
     ui_anim_sdata_00201CCC = arg1;
 }
 
-void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
+static void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     Mtx2 t;
     UiColor col;
     UiSprite *p;
@@ -537,7 +537,7 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     }
 }
 
-void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     UiColor col;
     f32 c[4];
     f32 b[4];
@@ -587,7 +587,7 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Ui_DrawSpriteRotated(n, a, s0[13].sprites[2].uv.v, &col, 0.0f, 0);
 }
 
-void UiAnim_Step(s32 i) {
+static void UiAnim_Step(s32 i) {
     f32 *cur;
     f32 *dst;
     f32 d;
@@ -680,7 +680,7 @@ static inline s32 get(s32 *tbl, s32 i) {
     return 0;
 }
 
-void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
+static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
     Mtx2 buf;
     UiColor col;
     s8 *str;

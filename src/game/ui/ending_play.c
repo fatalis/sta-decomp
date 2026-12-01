@@ -46,7 +46,7 @@ typedef struct {
     Clear clear1;
 } DBuff;
 
-void Ending_StaffRoll(void);
+static void Ending_StaffRoll(void);
 s32 Strm_PlayFile(const s8 *, s32, s32);
 
 s32 *ending_play_sbss_00202150;
@@ -76,7 +76,7 @@ void Ending_OpenLoadMenu(MenuEvent *ev) {
     }
 }
 
-void Ending_StaffRoll(void) {
+static void Ending_StaffRoll(void) {
     DBuff db;
     u32 x;
     s32 fr;

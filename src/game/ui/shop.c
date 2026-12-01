@@ -20,8 +20,8 @@ u16 shop_bss_004A3310[0x8];
 extern s32 shop_bss_004A3328[];
 extern B shop_bss_004A332C[];
 
-void ShopProc_BackA(MenuEvent *o);
-void ShopProc_BackB(MenuEvent *o);
+static void ShopProc_BackA(MenuEvent *o);
+static void ShopProc_BackB(MenuEvent *o);
 
 void Shop_ConfirmRepair(MenuEvent *ev) {
     s32 id;
@@ -354,7 +354,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
     }
 }
 
-void ShopProc_BackA(MenuEvent *o) {
+static void ShopProc_BackA(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         Snd_PlaySe(0x68, o->se_volume);
         o->unk_A = 2;
@@ -363,7 +363,7 @@ void ShopProc_BackA(MenuEvent *o) {
     o->buttons = 0;
 }
 
-void ShopProc_BackB(MenuEvent *o) {
+static void ShopProc_BackB(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         Snd_PlaySe(0x68, o->se_volume);
         o->unk_A = 2;

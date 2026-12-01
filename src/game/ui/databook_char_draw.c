@@ -13,8 +13,8 @@ typedef struct {
 extern f32 databook_char_draw_sdata_00201D34;
 extern s32 db_char_proc_draw_info_sbss_00202188;
 
-void DbChar_DrawStats(f32 f);
-void DbChar_DrawRing(s32 arg, f32 ang);
+static void DbChar_DrawStats(f32 f);
+static void DbChar_DrawRing(s32 arg, f32 ang);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
 
@@ -44,7 +44,7 @@ void DbChar_Draw(MenuEvent *ev) {
     }
 }
 
-void DbChar_DrawStats(f32 f) {
+static void DbChar_DrawStats(f32 f) {
     Float4 a;
     Float4 b;
     Float4 c;
@@ -68,7 +68,7 @@ void DbChar_DrawStats(f32 f) {
             databook_char_update_wrap_bss_004A13E0[0]);
 }
 
-void DbChar_DrawRing(s32 arg, f32 ang) {
+static void DbChar_DrawRing(s32 arg, f32 ang) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;

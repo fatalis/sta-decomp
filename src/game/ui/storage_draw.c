@@ -11,9 +11,9 @@ s32 D_004A4350[0x4];
 
 extern UiAnimDraw storage_draw_data_001F32F0;
 
-void Storage_DrawStatus(MenuEvent *ev, f32 f);
-void Storage_Update(MenuEvent *arg0);
-void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
+static void Storage_DrawStatus(MenuEvent *ev, f32 f);
+static void Storage_Update(MenuEvent *arg0);
+static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
@@ -38,7 +38,7 @@ void Storage_Draw(MenuEvent *ev) {
     }
 }
 
-void Storage_DrawStatus(MenuEvent *ev, f32 f) {
+static void Storage_DrawStatus(MenuEvent *ev, f32 f) {
     u16 *p;
     u16 *q;
     ActorCtl *a;
@@ -86,7 +86,7 @@ void Storage_Open(MenuEvent *p) {
     }
 }
 
-void Storage_Update(MenuEvent *arg0) {
+static void Storage_Update(MenuEvent *arg0) {
     s32 temp_v1;
     s32 var_s0;
 
@@ -130,7 +130,7 @@ void Storage_Update(MenuEvent *arg0) {
     arg0->buttons = 0;
 }
 
-void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
     UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);

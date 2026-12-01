@@ -72,8 +72,8 @@ extern Pack1952B0 **databook_sbss_00202180;
 extern T_DbChar_Find **databook_sbss_00202168;
 extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 
-void Databook_Update(MenuEvent *arg0);
-void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
+static void Databook_Update(MenuEvent *arg0);
+static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
 /* .data */
@@ -186,7 +186,7 @@ static inline s8 *find2_Databook_Update(Tbl *t, s32 id) {
     return (s8 *)databook_rodata_001FD268;
 }
 
-void Databook_Update(MenuEvent *arg0) {
+static void Databook_Update(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
     s32 n;
@@ -513,7 +513,7 @@ void Databook_LoadRes(MemPool *pool) {
     }
 }
 
-void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
+static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
     UiAnim *sp;
     f32 f;
 

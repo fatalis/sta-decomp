@@ -17,7 +17,7 @@ typedef struct {
 
 extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
 
-void DbChar_Update(MenuEvent *arg0);
+static void DbChar_Update(MenuEvent *arg0);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
@@ -149,7 +149,7 @@ void DbChar_UpdateWrap(MenuEvent *ev) {
     DbChar_Update(ev);
 }
 
-void DbChar_Update(MenuEvent *arg0) {
+static void DbChar_Update(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
     Tbl *t2;

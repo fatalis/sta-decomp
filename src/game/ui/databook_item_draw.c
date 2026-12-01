@@ -94,7 +94,7 @@ extern f32 databook_item_draw_bss_004A143C[];
 
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, f32 *, f32 *, f32 *, f32 *);
-void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
+static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
 void Ui_LoadItemImage(s32);
 
 void DbItem_DrawStats(f32 arg0) {
@@ -189,7 +189,7 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
 extern s32 databook_item_reset_sbss_00202190;
 extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
-void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
+static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
     Mtx2 t = db_item_proc_draw_info_data_001F2F60;
     s8 buf[0x100] = { 0 };
@@ -300,7 +300,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     }
 }
 
-void DbItem_Update();
+static void DbItem_Update(MenuEvent *p);
 
 void DbItem_Open(MenuEvent *ev) {
     UiAnimDraw q;
@@ -341,7 +341,7 @@ void DbItem_Open(MenuEvent *ev) {
     }
 }
 
-void DbItem_Update(MenuEvent *p) {
+static void DbItem_Update(MenuEvent *p) {
     s32 sel;
 
     switch (p->event) {

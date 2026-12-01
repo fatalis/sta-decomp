@@ -26,8 +26,8 @@ typedef struct {
 extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
 
-void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
-void SaveMenu_SelectDevice(MenuEvent *ev);
+static void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
+static void SaveMenu_SelectDevice(MenuEvent *ev);
 s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(MenuEvent *o) {
@@ -101,7 +101,7 @@ void SaveMenu_Open(MenuEvent *ev) {
     }
 }
 
-void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
+static void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
     UiSprite *p;
@@ -155,7 +155,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     }
 }
 
-void SaveMenu_SelectDevice(MenuEvent *ev) {
+static void SaveMenu_SelectDevice(MenuEvent *ev) {
     s32 b;
 
     b = ev->buttons;

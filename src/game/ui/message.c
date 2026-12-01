@@ -11,7 +11,7 @@ extern TextParam message_bss_004A0F60;
 extern s32 message_bss_004A0F54[];
 extern u8 message_bss_004A0B50[0x410];
 
-s32 Msg_Show(s32 arg0, s32 arg1);
+static s32 Msg_Show(s32 arg0, s32 arg1);
 
 void Msg_ShowWrap(s32 arg0, s32 arg1) {
     Msg_Show(arg0, arg1);
@@ -59,7 +59,7 @@ void Msg_SetParam(s32 *arg0_in) {
     message_sbss_00202118 = arg0;
 }
 
-s32 Msg_Show(s32 arg0, s32 arg1) {
+static s32 Msg_Show(s32 arg0, s32 arg1) {
     switch (message_bss_004A0F54[0]) {
     case 0:
         strcpy(message_bss_004A0B50, (void *)arg0);

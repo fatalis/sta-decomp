@@ -6,7 +6,7 @@
 
 extern f32 D_004A1168[];
 
-void LoadMenu_CheckCardB(MenuEvent *o);
+static void LoadMenu_CheckCardB(MenuEvent *o);
 s8 *Save_GetSlotInfo(s32);
 s8 MenuStack_Pop(s32);
 
@@ -166,7 +166,7 @@ void LoadMenu_BackB(MenuEvent *a) {
     }
 }
 
-void LoadMenu_CheckCardB(MenuEvent *o) {
+static void LoadMenu_CheckCardB(MenuEvent *o) {
     s32 st;
     s32 r;
 

@@ -38,13 +38,13 @@ extern s8 databook_item_reset_bss_004A1770[0x100];
 extern UiElem databook_item_reset_bss_004A1870;
 extern f32 databook_item_reset_bss_004A18B8[];
 
-void DbMap_DrawRing(s32 arg, f32 ang);
-void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
-void DbMap_Update(MenuEvent *m);
-void DbMap_ResetLayout(void);
-s8 *DbMap_GetListName(s32 a);
-void DbMap_BuildList(void);
-void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
+static void DbMap_DrawRing(s32 arg, f32 ang);
+static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
+static void DbMap_Update(MenuEvent *m);
+static void DbMap_ResetLayout(void);
+static s8 *DbMap_GetListName(s32 a);
+static void DbMap_BuildList(void);
+static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
 /* .rodata */
@@ -177,7 +177,7 @@ void DbMap_Draw(MenuEvent *ev) {
             databook_item_reset_bss_004A18B0[0]);
 }
 
-void DbMap_DrawRing(s32 arg, f32 ang) {
+static void DbMap_DrawRing(s32 arg, f32 ang) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
@@ -234,7 +234,7 @@ static inline s32 any(u32 k) {
     return 0;
 }
 
-void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
+static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
     Mtx2 s;
     UiColor col;
     s32 n;
@@ -347,7 +347,7 @@ void DbMap_UpdateWrap(MenuEvent *ev) {
     DbMap_Update(ev);
 }
 
-void DbMap_Update(MenuEvent *m) {
+static void DbMap_Update(MenuEvent *m) {
     s32 sel;
     s32 old;
 
@@ -390,7 +390,7 @@ void DbMap_Update(MenuEvent *m) {
     Ui_LoadAreaImage(databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]] * 10);
 }
 
-void DbMap_ResetLayout(void) {
+static void DbMap_ResetLayout(void) {
     UiAnimDraw q;
     UiAnimList a;
     P_DbMap_ResetLayout *p;
@@ -429,7 +429,7 @@ void DbMap_ResetLayout(void) {
     }
 }
 
-s8 *DbMap_GetListName(s32 a) {
+static s8 *DbMap_GetListName(s32 a) {
     s32 i;
     s32 found;
     s32 k;
@@ -450,7 +450,7 @@ s8 *DbMap_GetListName(s32 a) {
     return "  \201H\201H\201H\201H"; /* ？？？？ */
 }
 
-void DbMap_BuildList(void) {
+static void DbMap_BuildList(void) {
     s32 *p;
     u32 i;
     u32 j;
@@ -477,7 +477,7 @@ void DbMap_BuildList(void) {
     }
 }
 
-void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
     UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);

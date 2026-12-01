@@ -1,6 +1,6 @@
 #include "game/ui.h"
 
-const u16 *Text_ParseColorCode(const u16 *s, u8 *out);
+static const u16 *Text_ParseColorCode(const u16 *s, u8 *out);
 
 #define STEP_I                               \
     if (*s != '#' || *s == 0)                \
@@ -49,7 +49,7 @@ static inline s32 hexval(s32 c) {
     return -1;
 }
 
-const u16 *Text_ParseColorCode(const u16 *s, u8 *out) {
+static const u16 *Text_ParseColorCode(const u16 *s, u8 *out) {
     s32 v;
 
     v = *s - 0x100;

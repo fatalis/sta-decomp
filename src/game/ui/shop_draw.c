@@ -28,11 +28,11 @@ UiAnimDraw pause_menu_open_data_001F3260 = { 0, 5, 0, pause_menu_open_data_001F3
 extern Flags8 shop_bss_004A332C[];
 extern f32 shop_draw_bss_004A433C[];
 
-void Shop_DrawStatus(MenuEvent *ev, f32 f);
-void Shop_Update(MenuEvent *in);
-void Shop_BuildList(s32 a0, s32 a1);
-void Shop_LoadIcons(u32 a0);
-void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
+static void Shop_DrawStatus(MenuEvent *ev, f32 f);
+static void Shop_Update(MenuEvent *in);
+static void Shop_BuildList(s32 a0, s32 a1);
+static void Shop_LoadIcons(u32 a0);
+static void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);
 void Menu_DrawRingE(f32, s8 *);
@@ -116,7 +116,7 @@ static inline s32 mp(s32 x) {
     return x;
 }
 
-void Shop_DrawStatus(MenuEvent *ev, f32 f) {
+static void Shop_DrawStatus(MenuEvent *ev, f32 f) {
     s32 rFC;
     s32 rF8;
     s32 rF4;
@@ -350,7 +350,7 @@ static inline void setup(void) {
     UiAnim_SetTarget(shop_draw_sbss_00202238, 1, shop_draw_bss_004A4330[0]);
 }
 
-void Shop_Update(MenuEvent *in) {
+static void Shop_Update(MenuEvent *in) {
     s32 mode;
     u8 k;
     s32 sel;
@@ -553,7 +553,7 @@ void Shop_Update(MenuEvent *in) {
     }
 }
 
-void Shop_BuildList(s32 a0, s32 a1) {
+static void Shop_BuildList(s32 a0, s32 a1) {
     ItemDefinition *e;
     s32 i;
     ItemDefinition *base;
@@ -622,7 +622,7 @@ void Shop_RecalcPrices(void) {
     }
 }
 
-void Shop_LoadIcons(u32 a0) {
+static void Shop_LoadIcons(u32 a0) {
     s32 n = 10;
     s32 i;
 
@@ -648,7 +648,7 @@ void Shop_LoadIcons(u32 a0) {
     }
 }
 
-void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p) {
+static void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p) {
     UiAnim *info;
 
     UiAnim_Get(shop_draw_sbss_00202238, &info);

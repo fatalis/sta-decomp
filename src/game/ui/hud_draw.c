@@ -54,12 +54,12 @@ extern T_Hud_UpdateGauges hud_draw_data_001F3060;
 extern T_Hud_UpdateGauges hud_draw_data_001F3070;
 extern K item_menu_proc_draw_info_bss_004A30E0[];
 
-void Hud_DrawStatus(UiList *l, UiSpriteGroup *t);
-void Hud_HandleInput(MenuEvent *p);
-void Hud_UpdateGauges(void);
-void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
-void Hud_UpdateShortcuts(void);
-void Hud_UpdateWeaponSlots(void);
+static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t);
+static void Hud_HandleInput(MenuEvent *p);
+static void Hud_UpdateGauges(void);
+static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
+static void Hud_UpdateShortcuts(void);
+static void Hud_UpdateWeaponSlots(void);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
@@ -127,7 +127,7 @@ void Hud_DrawMain(MenuEvent *ev) {
 
 #define O o
 
-void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
+static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
     f32 o = 0.0f;
     PlayerData *fp;
     ActorCtl *s;
@@ -289,7 +289,7 @@ void Hud_Update(MenuEvent *ev) {
     Hud_UpdateShortcuts();
 }
 
-void Hud_HandleInput(MenuEvent *p) {
+static void Hud_HandleInput(MenuEvent *p) {
     PlayerData *b;
 
     b = PlayerData_Get();
@@ -444,7 +444,7 @@ static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
     t->t += 1.0f;
 }
 
-void Hud_UpdateGauges(void) {
+static void Hud_UpdateGauges(void) {
     PlayerData *g = PlayerData_Get();
 
     upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->summary.hp);
@@ -482,7 +482,7 @@ static inline s32 kind(s32 idx, ItemDefinition *e) {
     return -1;
 }
 
-void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
+static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
     u32 i;
     PlayerData *p;
     s32 idx;
@@ -584,7 +584,7 @@ static inline void sub5(ItemDefinition *e1) {
     }
 }
 
-void Hud_UpdateShortcuts(void) {
+static void Hud_UpdateShortcuts(void) {
     s32 i1;
     InventoryEntry *c1;
     InventoryEntry *c0;
@@ -776,7 +776,7 @@ void Hud_UpdateShortcuts(void) {
     }
 }
 
-void Hud_UpdateWeaponSlots(void) {
+static void Hud_UpdateWeaponSlots(void) {
     s32 i;
     s32 idx;
     s32 max;

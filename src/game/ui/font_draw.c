@@ -31,7 +31,7 @@ D40 font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x803
 
 extern const u8 font_draw_rodata_001FB980[0x1000];
 
-void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
+static void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 
 Rec4B ui_gauge_bss_004884B0[0x4000 / sizeof(Rec4B)];
 Ent ui_gauge_bss_004880B0[0x400 / sizeof(Ent)];
@@ -125,7 +125,7 @@ void Font_UploadTexture(void) {
     sceGsSyncPath(0, 0);
 }
 
-void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp) {
+static void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp) {
     s32 *p = *pp;
     s8 k = ch - 0x21;
     s32 u = (k % 21) * 6 + 1;

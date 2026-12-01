@@ -32,11 +32,11 @@ extern f32 save_menu_slot_bss_004A100C[];
 extern s32 save_menu_slot_bss_004A0FF8[];
 extern Tbl save_menu_slot_data_001F2A30;
 
-void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
-void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
-void SaveMenu_SelectSlot(MenuEvent *o);
-void SaveMenu_ConfirmOverwrite(MenuEvent *o);
-void SaveMenu_Save(MenuEvent *o);
+static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
+static void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
+static void SaveMenu_SelectSlot(MenuEvent *o);
+static void SaveMenu_ConfirmOverwrite(MenuEvent *o);
+static void SaveMenu_Save(MenuEvent *o);
 s8 *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
@@ -150,7 +150,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
-void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
+static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
@@ -225,7 +225,7 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     }
 }
 
-void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f) {
+static void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     s32 i;
     UiList *l;
     UiElem A;
@@ -277,7 +277,7 @@ void SaveMenu_HandleEvent(MenuEvent *ev) {
     }
 }
 
-void SaveMenu_SelectSlot(MenuEvent *o) {
+static void SaveMenu_SelectSlot(MenuEvent *o) {
     Buf18C590 buf = { 0 };
     s32 i;
     s32 fl;
@@ -329,7 +329,7 @@ void SaveMenu_SelectSlot(MenuEvent *o) {
     }
 }
 
-void SaveMenu_ConfirmOverwrite(MenuEvent *o) {
+static void SaveMenu_ConfirmOverwrite(MenuEvent *o) {
     if (SaveSys_IsCardReady() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
@@ -363,7 +363,7 @@ static inline s32 diff(PlayerSummary *a, PlayerSummary *b) {
     return 0;
 }
 
-void SaveMenu_Save(MenuEvent *o) {
+static void SaveMenu_Save(MenuEvent *o) {
     Buf_SaveMenu_HandleEvent buf = { 0 };
     SaveData *s1;
     SaveOptions *s0;

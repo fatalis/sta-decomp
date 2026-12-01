@@ -3,7 +3,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 
-void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3);
+static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3);
 void *Msg_GetText(int);
 
 void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
@@ -79,7 +79,7 @@ static inline void cat(s8 *d, s8 *s) {
     memcpy(d + strlen(d), s, n + 1);
 }
 
-void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
+static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
     s8 buf[0x400];
     Mtx2 t;
     UiColor col;

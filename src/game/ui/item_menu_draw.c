@@ -25,15 +25,15 @@ extern s32 item_menu_draw_bss_004A3294[];
 extern f32 item_menu_draw_bss_004A3298[];
 
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
-void ItemMenu_DrawStats(MenuEvent *ev, f32 f);
-void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2);
-void ItemMenu_DrawRing(f32 ang, s32 arg);
-void ItemMenu_Update(MenuEvent *m);
-void ItemMenu_UseItem(MenuEvent *m);
-void ItemMenu_BuildList(void);
-void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
+static void ItemMenu_DrawStats(MenuEvent *ev, f32 f);
+static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2);
+static void ItemMenu_DrawRing(f32 ang, s32 arg);
+static void ItemMenu_Update(MenuEvent *m);
+static void ItemMenu_UseItem(MenuEvent *m);
+static void ItemMenu_BuildList(void);
+static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
+static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
 void Ui_LoadItemImage(s32);
 s16 Player_UseItem(s16);
 
@@ -117,7 +117,7 @@ void ItemMenu_Draw(MenuEvent *ev) {
     ItemMenu_DrawStats(ev, item_menu_draw_sdata_00201D74);
 }
 
-void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
+static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
     UiElem a;
     UiElem b;
     UiList *lb;
@@ -148,7 +148,7 @@ void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
     }
 }
 
-void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
+static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
     Mtx2 t;
     UiColor col;
 
@@ -169,7 +169,7 @@ void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
     }
 }
 
-void ItemMenu_DrawRing(f32 ang, s32 arg) {
+static void ItemMenu_DrawRing(f32 ang, s32 arg) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
@@ -211,7 +211,7 @@ static inline s32 isStackable(ItemDefinition *e) {
     return 0;
 }
 
-void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
+static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
     Mtx2 t;
     UiColor col;
     UiColor col2;
@@ -363,7 +363,7 @@ char *DbItem_Find(s32 id) {
     return NULL;
 }
 
-void ItemMenu_Update(MenuEvent *m) {
+static void ItemMenu_Update(MenuEvent *m) {
     s32 n;
 
     PlayerData_Get();
@@ -499,7 +499,7 @@ void ItemMenu_Update(MenuEvent *m) {
     m->buttons = 0;
 }
 
-void ItemMenu_UseItem(MenuEvent *m) {
+static void ItemMenu_UseItem(MenuEvent *m) {
     s32 sel = item_menu_draw_bss_004A3290[0];
     s32 v;
 
@@ -576,7 +576,7 @@ static inline s32 is5(s32 id) {
     return 0;
 }
 
-void ItemMenu_BuildList(void) {
+static void ItemMenu_BuildList(void) {
     s32 i;
     ItemDefinition *t;
     InventoryEntry *c;
@@ -605,7 +605,7 @@ s32 ItemMenu_IsUsable(s32 i) {
     return 0;
 }
 
-void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
+static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
     UiAnim *t;
     f32 f;
 

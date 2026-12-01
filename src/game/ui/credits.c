@@ -10,8 +10,8 @@ extern s16 D_00202356;
 Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
-void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
-void Credits_HandleEvent(MenuEvent *ev);
+static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
+static void Credits_HandleEvent(MenuEvent *ev);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
@@ -230,7 +230,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     }
 }
 
-void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
+static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     Mtx2 t;
     Vec v;
     UiColor col;
@@ -257,7 +257,7 @@ void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     }
 }
 
-void Credits_HandleEvent(MenuEvent *ev) {
+static void Credits_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
     case 25:
         credits_sbss_00202340 = 1;

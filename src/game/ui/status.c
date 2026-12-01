@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "game/data.h"
 
-void Status_DrawStats(f32 f, MenuEvent *ev);
+static void Status_DrawStats(f32 f, MenuEvent *ev);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, PlayerSummary *);
@@ -29,7 +29,7 @@ void Status_Draw(MenuEvent *e) {
     }
 }
 
-void Status_DrawStats(f32 f, MenuEvent *ev) {
+static void Status_DrawStats(f32 f, MenuEvent *ev) {
     s32 r8C;
     s32 r88;
     s32 r84;

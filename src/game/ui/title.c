@@ -37,12 +37,12 @@ extern s32 title_bss_004A4390[0x4];
 extern s32 title_bss_004A4394[];
 extern f32 title_bss_004A4398[];
 
-void TitleProc_Back(MenuEvent *o);
-void Title_HandleEvent(MenuEvent *s);
-void Title_Reset(void);
-void TitleMenu_Select(MenuEvent *p);
-void TitleMenu_Open(MenuEvent *ev);
-s32 Title_CheckSaveData(void);
+static void TitleProc_Back(MenuEvent *o);
+static void Title_HandleEvent(MenuEvent *s);
+static void Title_Reset(void);
+static void TitleMenu_Select(MenuEvent *p);
+static void TitleMenu_Open(MenuEvent *ev);
+static s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 s32 Strm_PlayFile(s32, s32, s32);
 s8 *Save_GetSlotInfo(s32);
@@ -222,7 +222,7 @@ void Title_LoadGame(MenuEvent *p) {
     }
 }
 
-void TitleProc_Back(MenuEvent *o) {
+static void TitleProc_Back(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         title_sbss_00202250 = 0;
         title_sbss_0020225C = 1;
@@ -296,7 +296,7 @@ void Title_UpdateWrap(MenuEvent *ev) {
     Title_HandleEvent(ev);
 }
 
-void Title_HandleEvent(MenuEvent *s) {
+static void Title_HandleEvent(MenuEvent *s) {
     switch (s->event) {
     case 25:
         title_sbss_00202264 = 0.0f;
@@ -324,7 +324,7 @@ void Title_HandleEvent(MenuEvent *s) {
     }
 }
 
-void Title_Reset(void) {
+static void Title_Reset(void) {
     title_bss_004A4390[0] = 0;
     ((Rec10 *)title_bss_004A43AC)->f = 1;
 }
@@ -360,7 +360,7 @@ s32 *TitleMenu_GetLabel(s32 arg0) {
     }
 }
 
-void TitleMenu_Select(MenuEvent *p) {
+static void TitleMenu_Select(MenuEvent *p) {
     s32 cur;
     s32 old;
     s32 r;
@@ -448,7 +448,7 @@ void TitleMenu_Select(MenuEvent *p) {
     }
 }
 
-void TitleMenu_Open(MenuEvent *ev) {
+static void TitleMenu_Open(MenuEvent *ev) {
     UiAnimDraw q;
     UiAnimList a;
 
@@ -484,7 +484,7 @@ void TitleMenu_Open(MenuEvent *ev) {
     }
 }
 
-s32 Title_CheckSaveData(void) {
+static s32 Title_CheckSaveData(void) {
     s32 r = 0;
     St st = { 0 };
     s32 s;

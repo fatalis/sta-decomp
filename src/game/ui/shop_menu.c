@@ -21,10 +21,10 @@ extern UiElem shop_menu_bss_004BAB70;
 extern Mtx2 shop_menu_data_001F3AB0;
 extern Mtx2 shop_menu_data_001F3A70;
 
-void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
-void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
-void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
+static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
+static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
+static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
+static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
 void *Msg_GetText(int);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
@@ -111,7 +111,7 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
 // mwcc=mwcps2-3.0b38-030307
 /* MATCH with mwccps2 3.0b38 (addi range check) */
 
-void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
+static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
     s8 buf[256];
     Mtx2 t;
     UiColor col;
@@ -306,7 +306,7 @@ void ShopMenu_DrawRingB(s32 arg, f32 ang) {
 
 /* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats stack arg) vs lwc1 f12 order before Text_Draw, 3 sites */
 
-void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
+static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     Mtx2 buf;
     UiColor c0;
     UiColor cA;
@@ -550,7 +550,7 @@ void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
     }
 }
 
-void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
+static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
     UiColor c1;
     UiColor c2;
     Mtx2 t;
@@ -747,7 +747,7 @@ void Menu_DrawItemFrame(f32 f, s32 a0) {
 
 Mtx2 D_001F3A30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
+static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
     Mtx2 buf;
     UiColor col;
     s32 id = a3.w;

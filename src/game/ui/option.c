@@ -54,22 +54,22 @@ extern Mtx2 option_data_001F2C50;
 extern Mtx2 option_data_001F2C30;
 extern Mtx2 option_data_001F2C10;
 
-void Option_QuitGame(MenuEvent *o);
-void Option_ScreenSetting(MenuEvent *o);
-void Option_ControllerSetting(MenuEvent *o);
-void Option_SoundSetting(MenuEvent *o);
-void Option_MainMenu(MenuEvent *a0);
-void Option_Open(MenuEvent *p);
-void Option_ResetLayoutA(void);
-void Option_ResetLayoutB(void);
-s32 Option_MapKeyTypeA(s32 x);
-s32 Option_MapKeyTypeB(s32 x);
-const char *Option_MapKeyTypeC(s32 x);
-const char *Option_MapKeyTypeD(s32 x);
-const char *Option_MapKeyTypeE(s32 x);
-const char *Option_MapKeyTypeF(s32 x);
-void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
-void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
+static void Option_QuitGame(MenuEvent *o);
+static void Option_ScreenSetting(MenuEvent *o);
+static void Option_ControllerSetting(MenuEvent *o);
+static void Option_SoundSetting(MenuEvent *o);
+static void Option_MainMenu(MenuEvent *a0);
+static void Option_Open(MenuEvent *p);
+static void Option_ResetLayoutA(void);
+static void Option_ResetLayoutB(void);
+static s32 Option_MapKeyTypeA(s32 x);
+static s32 Option_MapKeyTypeB(s32 x);
+static const char *Option_MapKeyTypeC(s32 x);
+static const char *Option_MapKeyTypeD(s32 x);
+static const char *Option_MapKeyTypeE(s32 x);
+static const char *Option_MapKeyTypeF(s32 x);
+static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
+static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
 void Menu_DrawFrame(s32, s32, s32, f32);
 s32 MenuStack_Pop(void);
@@ -318,7 +318,7 @@ void Option_Update(MenuEvent *arg0) {
     }
 }
 
-void Option_QuitGame(MenuEvent *o) {
+static void Option_QuitGame(MenuEvent *o) {
     s32 fl;
     s32 v;
 
@@ -355,7 +355,7 @@ void Option_QuitGame(MenuEvent *o) {
     UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
 }
 
-void Option_ScreenSetting(MenuEvent *o) {
+static void Option_ScreenSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -435,7 +435,7 @@ void Option_ScreenSetting(MenuEvent *o) {
     UiAnim_SetTarget(0xC, 0, option_bss_004A10E8[0]);
 }
 
-void Option_ControllerSetting(MenuEvent *o) {
+static void Option_ControllerSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -524,7 +524,7 @@ void Option_ControllerSetting(MenuEvent *o) {
     UiAnim_SetTarget(0xC, 0, option_bss_004A10E4[0]);
 }
 
-void Option_SoundSetting(MenuEvent *o) {
+static void Option_SoundSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -648,7 +648,7 @@ static inline void fill(void) {
     }
 }
 
-void Option_MainMenu(MenuEvent *a0) {
+static void Option_MainMenu(MenuEvent *a0) {
     s32 cur;
     s32 nxt;
     s32 flags;
@@ -757,7 +757,7 @@ void Option_MainMenu(MenuEvent *a0) {
     option_bss_004A10D0[0] = (nxt + v) % v;
 }
 
-void Option_Open(MenuEvent *p) {
+static void Option_Open(MenuEvent *p) {
     UiAnimDraw q;
     UiAnimList a;
 
@@ -820,7 +820,7 @@ void Option_Open(MenuEvent *p) {
     ((f32 *)option_bss_004A10C8)[0] = -10.0f * sinf(PI * option_bss_004A10C0[0] / 180.0f);
 }
 
-void Option_ResetLayoutA(void) {
+static void Option_ResetLayoutA(void) {
     UiAnimDraw q;
     UiAnimList a;
 
@@ -850,7 +850,7 @@ void Option_ResetLayoutA(void) {
     UiAnim_SetVisible(12, 0, 0);
 }
 
-void Option_ResetLayoutB(void) {
+static void Option_ResetLayoutB(void) {
     UiAnimDraw q;
     UiAnimList a;
 
@@ -879,7 +879,7 @@ void Option_ResetLayoutB(void) {
     UiAnim_SetVisible(12, 0, 0);
 }
 
-s32 Option_MapKeyTypeA(s32 x) {
+static s32 Option_MapKeyTypeA(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -890,7 +890,7 @@ s32 Option_MapKeyTypeA(s32 x) {
     return 0;
 }
 
-s32 Option_MapKeyTypeB(s32 x) {
+static s32 Option_MapKeyTypeB(s32 x) {
     switch (x) {
     case 0:
         return 0;
@@ -901,7 +901,7 @@ s32 Option_MapKeyTypeB(s32 x) {
     return 0;
 }
 
-const char *Option_MapKeyTypeC(s32 x) {
+static const char *Option_MapKeyTypeC(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -910,7 +910,7 @@ const char *Option_MapKeyTypeC(s32 x) {
     return 0;
 }
 
-const char *Option_MapKeyTypeD(s32 x) {
+static const char *Option_MapKeyTypeD(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -920,7 +920,7 @@ const char *Option_MapKeyTypeD(s32 x) {
     return 0;
 }
 
-const char *Option_MapKeyTypeE(s32 x) {
+static const char *Option_MapKeyTypeE(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -933,7 +933,7 @@ const char *Option_MapKeyTypeE(s32 x) {
 const char *D_001F2B40[0x4] = { str_sound_setting_001FCE08, option_rodata_001FCE18,
     option_rodata_001FCE30, option_rodata_001FCE50 };
 
-const char *Option_MapKeyTypeF(s32 x) {
+static const char *Option_MapKeyTypeF(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -944,7 +944,7 @@ const char *Option_MapKeyTypeF(s32 x) {
     return 0;
 }
 
-void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
+static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
     Mtx2 t;
     UiColor col;
     s32 k;
@@ -1241,7 +1241,7 @@ void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     }
 }
 
-void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
+static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
     UiColor col;
     Mtx2 s;
     Float4 v10;
