@@ -56,7 +56,6 @@ typedef ResNode Node_Sfx_LoadStam;
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern BF D_00222A50[];
-extern FxInstance sfx_system_bss_003407E0[];
 extern u8 sfx_all_bss_0042D7E0[0x70];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
@@ -118,7 +117,7 @@ void Sfx_DrawAll(void) {
             } else {
                 GsPkt_SetLayerB(5, 0);
             }
-            for (j = 1; j < e->nodeCount; j++) {
+            for (j = 1; j < e->node_count; j++) {
                 FxNode *sub = &e->nodes[j];
                 FxEmitter *m = e->emitters[j];
                 S_Sfx_DrawAll *s = (S_Sfx_DrawAll *)&m->x10;
@@ -198,7 +197,7 @@ static inline s32 busy(FxInstance *e) {
     u32 j;
     s32 found = 0;
 
-    n = e->nodeCount;
+    n = e->node_count;
     for (j = 1; j < n; j++) {
         if (0 < e->nodes[j].count) {
             found = 1;
@@ -214,8 +213,8 @@ static inline void reloc(FxInstance *e) {
         s8 *base;
         s32 j;
 
-        n = e->nodeCount;
-        base = *e->xE70 + e->xE7C;
+        n = e->node_count;
+        base = *e->file + e->offset;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
@@ -277,7 +276,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
             if (Sfx_UpdateNode(e, f)) {
                 e->h3 = 1;
             }
-            sceVu0CopyVector(&e->xEC0, &e->m.m[3]);
+            sceVu0CopyVector(&e->unk_EC0, &e->m.m[3]);
         }
     }
     return n;
@@ -419,11 +418,11 @@ void Sfx_ResetTree(FxInstance *t, FxNode *n) {
     }
 }
 
-s32 Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
+FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
     if (id == 0) {
-        return 0;
+        return NULL;
     }
-    return (s32)Sfx_Create((s8 **)(sfx_system_sbss_00201FE8), sfx_all_bss_0033F6D0[id],
+    return Sfx_Create((s8 **)(sfx_system_sbss_00201FE8), sfx_all_bss_0033F6D0[id],
             (s32 *)((s32)sfx_system_bss_003406E0), a1, a2, a3, id);
 }
 

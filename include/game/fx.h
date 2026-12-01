@@ -64,6 +64,11 @@ typedef struct {
     u8 x95[3];
     FxMod mods[1]; /* 0x98 */
 } FxHeader;
+/* Two points (Sfx_SetLine copies them with lq/sq). */
+typedef struct {
+    f32 a[4];
+    f32 b[4];
+} __attribute__((aligned(16))) FxLine;
 /* Where particles start. */
 typedef struct {
     union {
@@ -197,17 +202,18 @@ typedef struct {
     FxPrim prim; /* 0x20 what its particles start from */
     FxSample sample; /* 0x50 */
 } __attribute__((aligned(16))) FxNode;
+/* A running effect: one of the 0x100 in sfx_system_bss_003407E0, made by Sfx_Create from an
+ * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
 typedef struct {
     Mtx m; /* 0x000 */
-    u8 x40[0x110];
-    Vec x150;
-    Vec x160;
+    u8 pad_40[0x110];
+    FxLine line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
     s32 *owner; /* 0x170 an actor's list slot */
     f32 time; /* 0x174 */
-    f32 x178;
-    f32 x17C;
-    f32 x180;
-    f32 rateScale; /* 0x184 */
+    f32 unk_178;
+    f32 alpha; /* 0x17C multiplies its particles' alpha */
+    f32 scale; /* 0x180 multiplies its sprites' size and its models' scale */
+    f32 rate_scale; /* 0x184 */
     union { /* 0x188 */
         struct {
             u8 active : 1;
@@ -227,7 +233,7 @@ typedef struct {
             u8 b14 : 1;
             u8 b15 : 1;
             u8 b16 : 1;
-            u8 b17 : 1;
+            u8 b17 : 1; /* attack is set (Sfx_SetAttack) */
             u8 b18 : 1;
             u8 b19 : 1;
             u8 b20 : 1;
@@ -243,32 +249,32 @@ typedef struct {
             u16 h4 : 1;
             u16 h5 : 1;
             u16 h6 : 1;
-            u16 nodeCount : 8;
+            u16 node_count : 8;
             u16 h15 : 1;
             u16 g0 : 1;
             u16 g1 : 1;
             u16 g2 : 10;
             u16 g12 : 4;
         };
-        struct {
-            u8 x188, x189, x18A;
-        };
-        s32 flags;
+        u32 flags;
     };
-    u8 x18C[4];
+    u8 pad_18C[4];
     FxShape shape; /* 0x190 */
     union { /* 0x210 by node; [0] is the header */
         FxHeader *header;
         FxEmitter *emitters[24];
     };
     FxNode nodes[24]; /* 0x270 */
-    s8 **xE70;
-    s8 **xE74;
-    s32 xE78;
-    s32 xE7C;
-    u8 xE80[0x40];
-    Vec xEC0;
+    s8 **file; /* 0xE70 handle of the file holding the effect */
+    s8 **textures; /* 0xE74 the archive Sfx_Create looks its textures up in */
+    s32 unk_E78;
+    s32 offset; /* 0xE7C of the effect in the file */
+    Word16 attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
+    Vec unk_EC0;
 } FxInstance;
+/* One array of 0x100, carved in two at the .bss split of sfx.c (config/sta.jp.yaml). */
+extern FxInstance sfx_system_bss_003407E0[0xFF];
+extern char D_0042C910[0xED0];
 /* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
  * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */

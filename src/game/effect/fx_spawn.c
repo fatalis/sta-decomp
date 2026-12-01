@@ -59,7 +59,7 @@ static inline f32 radB(f32 x) {
             p = &m->shape;                                                                     \
         }                                                                                      \
         if (m->b15) {                                                                          \
-            p = (FxShape *)&m->x150;                                                           \
+            p = (FxShape *)&m->line;                                                           \
             t = 1.5259022e-05f * (f32)(u32)Rand_Next();                                        \
             sceVu0ScaleVector(&v260, &p->r[1], p->r[1].w * t);                                 \
             sceVu0AddVector(&v260, &v260, p);                                                  \

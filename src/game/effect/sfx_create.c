@@ -21,7 +21,6 @@ void *Tex_Find(u64, s32 **);
 
 extern s8 matrix_from_data_001F2170[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
-extern FxInstance sfx_system_bss_003407E0[];
 
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
@@ -29,8 +28,8 @@ static inline void reloc(FxInstance *e) {
         s8 *base;
         s32 j;
 
-        n = e->nodeCount;
-        base = *e->xE70 + e->xE7C;
+        n = e->node_count;
+        base = *e->file + e->offset;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
@@ -63,8 +62,8 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, FxPrim *l) {
     if (h->type == 1) {
         s32 v = 0;
 
-        if (e->xE74 != NULL) {
-            v = (s32)Tex_Find(h->x8.d, (s32 **)(e->xE74));
+        if (e->textures != NULL) {
+            v = (s32)Tex_Find(h->x8.d, (s32 **)(e->textures));
         }
         if (v == 0) {
             v = (s32)Tex_FindByHash(h->x8.d);
@@ -121,9 +120,9 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     }
     memset(e, 0, 0xED0);
     e->time = 0.0f;
-    e->x178 = 1.0f;
-    e->xE70 = a0;
-    e->xE7C = a1;
+    e->unk_178 = 1.0f;
+    e->file = a0;
+    e->offset = a1;
     e->h0 = 1;
     e->h1 = 1;
     e->h2 = !(a3 != 0);
@@ -135,18 +134,18 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
         e->nodes[k].head = 0xFFFF;
     }
     if (c != 0) {
-        e->xE74 = a0;
+        e->textures = a0;
     }
     if (b != 0) {
-        e->xE78 = b - (s32)e->xE70;
+        e->unk_E78 = b - (s32)e->file;
     }
     sceVu0CopyMatrix(e, matrix_from_data_001F2170);
-    memset(e->xE80, 0, 0x40);
-    e->x17C = 1.0f;
-    e->x180 = 1.0f;
-    e->rateScale = 1.0f;
+    memset(&e->attack, 0, sizeof(e->attack));
+    e->alpha = 1.0f;
+    e->scale = 1.0f;
+    e->rate_scale = 1.0f;
     r = Sfx_BuildNodeTree((void *)(*a0 + a1), (void *)(a), 0, (void *)(e->nodes));
-    e->nodeCount = r;
+    e->node_count = r;
     reloc(e);
     m0 = e->header;
     for (k = 0; k < 6; k++) {

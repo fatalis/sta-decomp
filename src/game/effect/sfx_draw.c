@@ -166,9 +166,9 @@ body: {
             Mdl_AnimateWrap(*n->inst, 0.033333335f * b->frame, 0);
         }
         sceVu0UnitMatrix(&m1);
-        m1.m[0].x = b->scale.x * e->x180;
-        m1.m[1].y = b->scale.y * e->x180;
-        m1.m[2].z = b->scale.z * e->x180;
+        m1.m[0].x = b->scale.x * e->scale;
+        m1.m[1].y = b->scale.y * e->scale;
+        m1.m[2].z = b->scale.z * e->scale;
         Fx_GetWorldMatrix(b, &m2);
         sceVu0MulMatrix(&m2, &m2, &m1);
         Mdl_UpdateBoneMatricesCur(*n->inst, &m2);

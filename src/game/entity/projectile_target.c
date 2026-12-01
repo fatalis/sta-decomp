@@ -151,7 +151,7 @@ void Proj_ReleaseEffect(S *a) {
     t = a->xA8;
     x = t;
     if (x != 0) {
-        Sfx_RequestStop(x);
+        Sfx_RequestStop((FxInstance *)x);
         a->xA8 = 0;
     }
 }

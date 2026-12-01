@@ -195,11 +195,11 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
         o->unk_30[3] = DegToRad(o->unk_30[3]);
     }
     FxTable_CallB(a->proc, o, dt);
-    if (!(t->x18A & 1)) {
+    if (!t->b16) {
         return 0;
     }
     if (!fl.f.f.b1 && a->type != 2) {
-        c = t->x180;
+        c = t->scale;
         r->size[0] = o->scale.x * c;
         r->size[1] = o->scale.y * c;
     }
@@ -258,8 +258,8 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
         kk = kq;
         uv(r, o, a, kk);
     }
-    if (!(t->x17C == 1.0f) || o->b3 || (a->x2A & 0x18)) {
-        packedColor = cv(t->x17C * (o->color.w * *(f32 *)((u8 *)t->emitters[0] + 0x8C)), 24);
+    if (!(t->alpha == 1.0f) || o->b3 || (a->x2A & 0x18)) {
+        packedColor = cv(t->alpha * (o->color.w * t->header->values[4].v), 24);
         packedColor |= cv(o->color.z, 16);
         channel = cv(o->color.y, 8);
         packedColor = channel | packedColor;

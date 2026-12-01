@@ -31,17 +31,6 @@ typedef struct {
 } M;
 
 typedef struct {
-    u8 pad[0x17C];
-    f32 x17C;
-    u8 pad180[8];
-    u8 g0 : 2;
-    u8 g2 : 1;
-    u8 g3 : 5;
-    u8 pad189[0x87];
-    FxEmitter *x210;
-} E;
-
-typedef struct {
     u8 pad[0x20];
     f32 x20;
     f32 x24;
@@ -56,7 +45,7 @@ extern f32 matrix_from_data_001F2160[0x4];
 
 f32 Vec_Distance(Vec *, Vec *);
 
-void Sfx_DrawBillboard(E *e, FxNode *sub, M *m, S *s) {
+void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
     Vec t;
     Qword tag;
     u64 tes;
@@ -91,7 +80,7 @@ void Sfx_DrawBillboard(E *e, FxNode *sub, M *m, S *s) {
         GsPkt_CloseChain();
     }
     alt = 0;
-    if (m->x44 == 0.0f && !(e->g2 != 0) != 0) {
+    if (m->x44 == 0.0f && !(e->b2 != 0) != 0) {
         alt = 1;
     }
     ab = s->e5 ? 1 : 3;
@@ -149,7 +138,7 @@ void Sfx_DrawBillboard(E *e, FxNode *sub, M *m, S *s) {
             if (g < 0.05f) {
                 g = 0.05f;
             }
-            *pa = e->x17C * (bp->color.w * e->x210->x84.v[2]);
+            *pa = e->alpha * (bp->color.w * e->header->values[4].v);
             *pa = u2fScale(*pa, g);
         }
         fl = m->g7;

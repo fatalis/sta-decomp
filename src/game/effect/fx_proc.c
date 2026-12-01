@@ -281,7 +281,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                 if (Vec_Distance(a ? &a->body->m.m[3].x : matrix_from_data_001F2160, &pos) <
                         o->unk_60[0]) {
                     if (o->inst->b17) {
-                        e = (MapObjArea *)((s8 *)o->inst + 0xE80);
+                        e = (MapObjArea *)&o->inst->attack;
                     } else {
                         e = (MapObjArea *)EnemyType_Get((s32)o->unk_60[2]);
                         memset(&d, 0, 0x40);
@@ -692,7 +692,7 @@ void FxProc_ReleaseChild(FxParticle *arg0) {
     sp2C = arg0->unk_A8;
     v = sp2C;
     if (v != 0) {
-        Sfx_RequestStop(v);
+        Sfx_RequestStop((FxInstance *)v);
         arg0->unk_A8 = 0;
     }
 }

@@ -11,10 +11,6 @@ typedef struct {
     Rec24 *obj;
 } Blk;
 
-typedef struct {
-    Rec8 p[8];
-} Q_Sfx_GetState;
-
 void Attack_TriggerSfxEvent(void *, s32);
 void FxProc_AimAlongGround(FxParticle *);
 void FxProc_AimAtBestTarget(FxParticle *);
@@ -92,25 +88,28 @@ s32 Fx_SpawnParticle(
         s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt);
 void Lightning_Init(void *p_in);
-s32 Sfx_GetDataPtr(s8 *arg0_in);
-f32 Sfx_GetParam17C(s32 arg0);
-f32 Sfx_GetParam180(s32 arg0);
-void Sfx_SetOwner(void *a, void *p);
-void Sfx_SetParam17C(void *arg0, f32 fparg0);
-void Sfx_SetParam180(void *arg0, f32 fparg0);
+Word16 *Sfx_GetAttack(FxInstance *o);
+f32 Sfx_GetAlpha(FxInstance *o);
+f32 Sfx_GetScale(FxInstance *o);
+void Sfx_SetOwner(void *o, struct Actor *p);
+void Sfx_SetAlpha(FxInstance *o, f32 alpha);
+void Sfx_SetScale(FxInstance *o, f32 scale);
 /* Functions the game's units call across files. */
 s32 FxTable_CallA(u16 i, FxParticle *v_in);
 s32 FxTable_CallC(u16 i, FxParticle *v_in);
-s32 Sfx_Release(s32 p_in);
-void Sfx_RequestStop(s32 o_in);
+s32 Sfx_Release(void *o);
+void Sfx_RequestStop(FxInstance *o);
 void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my);
-s32 Sfx_GetOwner(void *arg0);
-void Sfx_SetColor(s32 o_in, Rec20C *q_in);
-void Sfx_GetMatrix(void *src, f32 (*dst)[4]);
-void Sfx_SetPosition(s8 *arg0, void *arg1);
-void Sfx_SetMatrixOrAim(s8 *a, void *b);
-void Sfx_SetTransform(s8 *arg0, s8 *unused);
-s32 Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
+s32 Sfx_GetOwner(FxInstance *o);
+void Sfx_SetLine(FxInstance *o, FxLine *line);
+s32 Sfx_SetAttack(FxInstance *o, Word16 *attack);
+void Sfx_SetFlag(FxInstance *o, int v);
+void Sfx_ReleaseOwned(struct Actor *p);
+void Sfx_GetMatrix(void *o, Mtx *dst);
+void Sfx_SetPosition(FxInstance *o, Vec *pos);
+void Sfx_SetMatrixOrAim(void *o, void *m);
+void Sfx_SetTransform(FxInstance *o, Mtx *src);
+FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);
 
