@@ -31,17 +31,17 @@ void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
     p = base + a1->x4 * 0x14;
     p = a1->b1 ? p + 0x40 : p;
     p = a1->b2 ? p + 0xA0 : p;
-    flag = (0.0f < a1->rate.v) ^ 1;
+    flag = (0.0f < a1->life.v) ^ 1;
     t = 0.033333335f * (u32)a1->period;
     if (a1->curveMask & 1) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x20), (void *)(&a1->x2C), base, p, flag, t);
+        Fx_EvalCurve(f, (void *)(a0 + 0x20), (void *)(&a1->rate), base, p, flag, t);
     }
     if (a1->curveMask & 2) {
         Fx_EvalCurveVec(f, (void *)(a0), (void *)(&a1->x34), base, p, flag, t);
         *(f32 *)(a0 + 0xC) = 1.0f;
     }
     if (a1->curveMask & 4) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x24), (void *)(&a1->rate.v), base, p, flag, t);
+        Fx_EvalCurve(f, (void *)(a0 + 0x24), (void *)(&a1->life.v), base, p, flag, t);
     }
     if (a1->curveMask & 8) {
         Fx_EvalCurveVec(f, (void *)(a0 + 0x10), (void *)(&a1->x4C), base, p, flag, t);
@@ -70,7 +70,7 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxS
     if (n == 0) {
         return 0;
     }
-    if (a->rate.v == 0.0f && 0 < h->count) {
+    if (a->life.v == 0.0f && 0 < h->count) {
         return 0;
     }
     if (sfx_system_sbss_00201FD8 < n) {
@@ -99,13 +99,13 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxS
         }
     }
     while (m != 0) {
-        id = Sfx_ListAlloc(h->head, a->x14b4);
+        id = Sfx_ListAlloc(h->head, a->draw.mode.depth_sort);
         if (id == 0xFFFF) {
             rest = m;
             break;
         }
         if (Fx_SpawnParticle(id, node, parent, inst, a, h, sample) == 0) {
-            Sfx_ListInsert(h->head, id, a->x14b4);
+            Sfx_ListInsert(h->head, id, a->draw.mode.depth_sort);
             rest = m;
             break;
         }

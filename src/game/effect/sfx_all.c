@@ -14,15 +14,6 @@
 #include "game/player.h"
 
 typedef struct {
-    u8 t : 3;
-    u8 r : 5;
-    u8 pad[3];
-    u8 c0 : 4;
-    u8 c4 : 1;
-    u8 c5 : 3;
-} S_Sfx_DrawAll;
-
-typedef struct {
     u8 a : 2;
     u8 b : 1;
     u8 c : 5;
@@ -40,8 +31,6 @@ extern s8 matrix_from_data_001F2170[];
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 void Sfx_ResetTree(FxInstance *t, FxNode *n);
-void Sfx_DrawBillboard(void *, void *, void *, void *);
-void Sfx_DrawMesh(void *, void *, void *, void *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
 
@@ -65,18 +54,17 @@ void Sfx_DrawAll(void) {
     for (idx = sfx_all_sdata_00201CA4; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].next) {
         volatile FxParticle *b = &sfx_system_sbss_00201FC0[idx];
         FxEmitter *m = b->inst->emitters[b->node];
-        S_Sfx_DrawAll *s = (S_Sfx_DrawAll *)&m->x10;
+        FxDraw *s = &m->draw;
         FxInstance *be = b->inst;
 
         if (be->h1 && be->b16) {
-            switch (s->t) {
+            switch (s->type) {
             case 0:
             case 1:
-                Sfx_DrawBillboard(
-                        (void *)(be), (void *)(&be->nodes[b->node]), (void *)(m), (void *)(s));
+                Sfx_DrawBillboard(be, &be->nodes[b->node], m, s);
                 break;
             case 2:
-                Sfx_DrawMesh((void *)(be), (void *)(&be->nodes[b->node]), (void *)(m), (void *)(s));
+                Sfx_DrawMesh(be, &be->nodes[b->node], m, s);
                 break;
             }
         }
@@ -92,16 +80,16 @@ void Sfx_DrawAll(void) {
             for (j = 1; j < e->node_count; j++) {
                 FxNode *sub = &e->nodes[j];
                 FxEmitter *m = e->emitters[j];
-                S_Sfx_DrawAll *s = (S_Sfx_DrawAll *)&m->x10;
+                FxDraw *s = &m->draw;
 
-                if (e->h1 && e->b16 && !s->c4) {
-                    switch (s->t) {
+                if (e->h1 && e->b16 && !s->mode.depth_sort) {
+                    switch (s->type) {
                     case 0:
                     case 1:
-                        Sfx_DrawBillboard((void *)(e), (void *)(sub), (void *)(m), (void *)(s));
+                        Sfx_DrawBillboard(e, sub, m, s);
                         break;
                     case 2:
-                        Sfx_DrawMesh((void *)(e), (void *)(sub), (void *)(m), (void *)(s));
+                        Sfx_DrawMesh(e, sub, m, s);
                         break;
                     }
                 }
@@ -124,7 +112,7 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
 
     d = o->inst->emitters[o->node];
     x->b11 = 0;
-    if ((d->x10 & 7) == 2) {
+    if (d->draw.type == 2) {
         sfx_all_sbss_00201FD0[id][0].b10 = 0;
         fx_spawn_sbss_00201FDC--;
     }
@@ -137,7 +125,7 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
         if (id == ch->head) {
             ch->head = (*(FxLink **)&sfx_system_sbss_00201FD4)[ch->head].sibling;
         }
-        Sfx_ListInsert(ch->head, id, d->x14b4);
+        Sfx_ListInsert(ch->head, id, d->draw.mode.depth_sort);
         return 0;
     }
     FxTable_CallEnd(d->proc, o);
@@ -154,7 +142,7 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
     Attack_TriggerSfxEvent(o, 1);
     o->dead = 1;
     o->life = (u32)(o->b1 = 0);
-    if ((d->x10 & 7) == 2) {
+    if (d->draw.type == 2) {
         e = sfx_all_sbss_00201FD0[id];
         if (e->inst) {
             Mdl_DestroyInstance(&sfx_all_bss_0042D7E0, e->inst);

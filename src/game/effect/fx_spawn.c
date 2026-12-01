@@ -128,7 +128,7 @@ s32 Fx_SpawnParticle(
 
     id = id0;
     o = &sfx_system_sbss_00201FC0[id];
-    if (a->type == 2 && sfx_all_bss_0042D7E0.pool->free_count < 2) {
+    if (a->draw.type == 2 && sfx_all_bss_0042D7E0.pool->free_count < 2) {
         return 0;
     }
     o->accel.x = a->xC4.v[0];
@@ -159,7 +159,7 @@ s32 Fx_SpawnParticle(
     o->scale.w = 0.0f;
     o->drag = a->xB4.v;
     o->frame = a->xBC.v;
-    o->life = a->rate.v;
+    o->life = a->life.v;
     o->emitted[0] = 0;
     o->emitted[1] = 0;
     o->emitted[2] = 0;
@@ -172,7 +172,7 @@ s32 Fx_SpawnParticle(
     o->b1 = 1;
     o->dead = 0;
     o->b3 = 0;
-    o->b4 = m->emitters[a1]->rate.v == 0.0f;
+    o->b4 = m->emitters[a1]->life.v == 0.0f;
     o->local = a->local;
     o->b6 = a->b5;
     o->b7 = a->b6;
@@ -233,7 +233,7 @@ s32 Fx_SpawnParticle(
         sceVu0ScaleVector(&v380, &v390, 0.01f * v->values[2]);
         sceVu0AddVector(&o->vel, &v380, &o->vel);
     }
-    if (a->type == 1) {
+    if (a->draw.type == 1) {
         o->angle = radA(o->unk_30[2]);
         x = 0.0f;
         if (x < o->unk_30[1]) {
@@ -252,7 +252,7 @@ s32 Fx_SpawnParticle(
     } else {
         sceVu0CopyVector(&o->unk_100, o);
     }
-    if (a->type == 2) {
+    if (a->draw.type == 2) {
         ret = Mdl_CreateInstance(&sfx_all_bss_0042D7E0, h->model, -1, -1);
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {

@@ -4,29 +4,7 @@
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "game/map_object.h"
-
-typedef struct {
-    u8 pad[0xA];
-    u8 b0 : 1;
-    u8 pad0B;
-    f32 pad0C[14];
-    f32 x44;
-} M;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 rest : 3;
-    u8 pad[3];
-} F4;
-
-typedef struct {
-    u8 pad[4];
-    F4 x4;
-} S;
+#include "game/model.h"
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
@@ -35,11 +13,7 @@ extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 
-void Mdl_SetLayerForBounds(Vec *, u32, s32);
-void Mdl_AnimateWrap(Rec18 ***, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Mdl_DrawMeshesB(Rec18 *, Rec18 ***, MdlFrame *, u32);
 
 static inline MdlFrame *getO(FxPrim *n) {
     if (n) {
@@ -48,7 +22,7 @@ static inline MdlFrame *getO(FxPrim *n) {
     return 0;
 }
 
-void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
+void Sfx_DrawMesh(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     u16 idx;
     s32 k;
     FxPrim *n;
@@ -57,10 +31,7 @@ void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
     MdlFrame *o;
     f32 f;
     f32 lo, hi, a, c;
-    union {
-        u32 w;
-        F4 f;
-    } w;
+    MdlDrawMode w;
     Vec v;
     MdlLights lt;
     Vec q;
@@ -70,8 +41,8 @@ void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
     Qword *pk;
     f32 d, t, g;
 
-    idx = sub->x8;
-    if (m->x44 == 0.0f && !e->b2) {
+    idx = sub->head;
+    if (m->life.v == 0.0f && !e->b2) {
         return;
     }
     goto cond;
@@ -82,10 +53,10 @@ body: {
     ns = n + sfx_all_sbss_00201F2C;
     o = getO(n);
     if (o && n->inst && ns->inst && o && n->b10) {
-        w.w = *(u32 *)&s->x4;
-        if (w.f.b4) {
+        w.w = s->mode.w;
+        if (w.depth_sort) {
             sceVu0AddVector(&v, *(*n->inst)->res, &o->bones[0].m.m[3]);
-            Mdl_SetLayerForBounds(&v, w.w, 5);
+            Mdl_SetLayerForBounds(&v, w, 5);
         }
         GsPkt_BeginAD();
         GsPkt_SetReg(0, 0x5D);
@@ -95,7 +66,7 @@ body: {
         GsPkt_SetReg(0x49, 0);
         GsPkt_Flush();
         f = u2f(ns->a) / 127.0f;
-        if (!m->b0) {
+        if (!m->no_fog) {
             MapFog *r;
 
             q.x = ns->x;
@@ -157,7 +128,7 @@ body: {
         pk[1].q = tag.q;
         GsPkt_Commit();
         if (n->inst && (*(*n->inst)->res)->motion_count) {
-            Mdl_AnimateWrap(*n->inst, 0.033333335f * b->frame, 0);
+            Mdl_AnimateWrap(*n->inst, 0, 0.033333335f * b->frame);
         }
         sceVu0UnitMatrix(&m1);
         m1.m[0].x = b->scale.x * e->scale;
@@ -167,7 +138,7 @@ body: {
         sceVu0MulMatrix(&m2, &m2, &m1);
         Mdl_UpdateBoneMatricesCur(*n->inst, &m2);
         Mdl_DrawLitWrap(o, NULL, &(*(*n->inst)->res)->center, &o->bones[0].m, 0, 0);
-        Mdl_DrawMeshesB(*(*n->inst)->res, *n->inst, o, *(u32 *)&s->x4);
+        Mdl_DrawMeshesB(*(*n->inst)->res, *n->inst, o, s->mode);
         GsPkt_CloseChain();
     }
     idx = sfx_system_sbss_00201FD4[k].sibling;

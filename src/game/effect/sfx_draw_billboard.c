@@ -4,33 +4,6 @@
 #include "game/texture.h"
 #include "game/map_object.h"
 
-typedef struct {
-    u32 t : 3;
-    u32 b3 : 1;
-    u32 A : 2;
-    u32 B : 2;
-    u32 C : 2;
-    u32 D : 2;
-    u32 fix : 8;
-    u32 b20 : 1;
-    u32 r : 11;
-    u8 e0 : 5;
-    u8 e5 : 1;
-    u8 e6 : 1;
-    u8 e7 : 1;
-} S;
-
-typedef struct {
-    u8 pad[7];
-    u8 g0 : 7;
-    u8 g7 : 1;
-    u8 pad8[2];
-    u8 a0 : 1;
-    u8 a1 : 7;
-    u8 padB[0x39];
-    f32 x44;
-} M;
-
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern FxLink *sfx_system_sbss_00201FD4;
@@ -38,7 +11,7 @@ extern f32 matrix_from_data_001F2160[0x4];
 
 f32 Vec_Distance(Vec *, Vec *);
 
-void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
+void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     Vec t;
     Qword tag;
     u64 tes;
@@ -68,23 +41,23 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
     s32 fl;
     s32 ofs;
 
-    if (s->t == 1 && sub->tex) {
+    if (s->type == 1 && sub->tex) {
         Tex_Bind(sub->tex);
         GsPkt_CloseChain();
     }
     alt = 0;
-    if (m->x44 == 0.0f && !(e->b2 != 0) != 0) {
+    if (m->life.v == 0.0f && !(e->b2 != 0) != 0) {
         alt = 1;
     }
-    ab = s->e5 ? 1 : 3;
+    ab = s->mode.no_depth_test ? 1 : 3;
     tes = ((u64)ab << 17) | 0x11011;
-    tst = ((u64)s->e6 << 32) | 0x3A000118;
-    ca = s->A;
-    b = s->B;
-    cc = s->C;
-    d = s->D;
-    fix = s->fix;
-    th = s->b20;
+    tst = ((u64)s->mode.no_depth_write << 32) | 0x3A000118;
+    ca = s->alpha_a;
+    b = s->alpha_b;
+    cc = s->alpha_c;
+    d = s->alpha_d;
+    fix = s->alpha_fix;
+    th = s->pabe;
     if (alt) {
         cc = 2;
         fix = 0;
@@ -98,7 +71,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
     for (idx = sub->head; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
         bp = &sfx_system_sbss_00201FC0[idx];
         cp = sfx_all_sbss_00201FD0[idx];
-        if (!m->a0) {
+        if (!m->no_fog) {
             pa = &cp[sfx_all_sbss_00201F2C].a;
             t.x = cp[sfx_all_sbss_00201F2C].x;
             t.y = cp[sfx_all_sbss_00201F2C].y;
@@ -134,7 +107,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
             *pa = e->alpha * (bp->color.w * e->header->values[4].v);
             *pa = u2fScale(*pa, g);
         }
-        fl = m->g7;
+        fl = m->b7;
         ofs = sfx_draw_billboard_sbss_00201F40;
         c = &cp[sfx_all_sbss_00201F2C];
         {

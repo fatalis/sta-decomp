@@ -79,6 +79,24 @@ typedef struct {
     f32 x60, x64, x68, x6C, x70, x74;
     u8 x78[8];
 } __attribute__((aligned(16))) FxShape;
+/* How an emitter's particles are drawn (FxEmitter.draw, handed to the drawers on its own): what
+ * they are, a billboard's GS alpha blend and texture size, and the draw mode of a model's (its
+ * depth_sort also sorts billboards, its depth bits set a billboard's TEST and ZBUF). */
+typedef struct {
+    u32 type : 3; /* 0 sprite, 1 textured sprite, 2 model */
+    u32 unk_0_3 : 1;
+    u32 alpha_a : 2; /* the GS ALPHA register's fields */
+    u32 alpha_b : 2;
+    u32 alpha_c : 2;
+    u32 alpha_d : 2;
+    u32 alpha_fix : 8;
+    u32 pabe : 1; /* the GS PABE register */
+    u32 tex_anim : 2; /* Fx_UpdateEmitter: how the texture cells are stepped, 0 none */
+    u32 tex_w_log2 : 4; /* the texture's width, log2 */
+    u32 tex_h_log2 : 4;
+    u32 unk_3_7 : 1;
+    MdlDrawMode mode; /* 0x04 */
+} FxDraw;
 /* Emitter record in the effect's file data. */
 typedef struct {
     u16 period; /* 0x00 in frames */
@@ -98,36 +116,22 @@ typedef struct {
         };
     };
     u16 proc; /* 0x08 FxTable index */
-    u16 xA;
-    u8 xC[4];
-    union { /* 0x10 */
+    union { /* 0x0A */
+        u16 xA;
         struct {
-            u8 type : 3;
-            u8 x10hi : 5;
-        }; /* 0, 1 billboard, 2 model */
-        u8 x10;
-    };
-    u8 x11;
-    u16 x12a : 5;
-    u16 x12k : 2;
-    u16 x12w : 4;
-    u16 x12h : 4;
-    u16 x12b15 : 1;
-    union { /* 0x14 */
-        u8 x14;
-        struct {
-            u8 x14lo : 4;
-            u8 x14b4 : 1;
-            u8 x14hi : 3;
+            u8 no_fog : 1; /* not faded with the distance to the player */
+            u8 unk_A_1 : 7;
         };
     };
-    u8 x15[0xB];
+    u8 xC[4];
+    FxDraw draw; /* 0x10 */
+    u8 x18[8];
     u16 x20, x22, x24, x26;
     u16 curveMask; /* 0x28 */
     u16 x2A;
-    FxCurve x2C; /* curves, in Fx_EvalTrackB's order from here */
+    FxCurve rate; /* 0x2C its emission rate (FxSample.rate); the curves follow in Fx_EvalTrackB's order */
     FxCurveVec x34;
-    FxCurve rate; /* 0x44 0 means one shot */
+    FxCurve life; /* 0x44 its particles' life (FxSample.values[0]); 0: one particle at a time */
     FxCurveVec x4C;
     FxCurve x5C;
     FxCurve x64;

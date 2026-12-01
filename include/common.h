@@ -233,11 +233,6 @@ typedef struct {
 } Byte4;
 
 typedef struct {
-    u8 pad[8];
-    u16 x8;
-} Reca;
-
-typedef struct {
     u8 a, b, c, d;
 } Rec4a;
 

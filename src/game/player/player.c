@@ -194,7 +194,6 @@ void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Player_UpdateEquipModel(ActorCtl *, s32);
 s32 Enemy_IsDead(Actor *);

@@ -166,7 +166,7 @@ FxInstance *Sfx_Create(
     for (k = 1; k < r; k++) {
         mk = e->emitters[k];
         sub = &e->nodes[k];
-        h = (Hd *)&mk->x10;
+        h = (Hd *)&mk->draw;
         sub->sample.v[0].x = mk->x34.v[0];
         sub->sample.v[0].y = mk->x34.v[1];
         sub->sample.v[0].z = mk->x34.v[2];
@@ -175,8 +175,8 @@ FxInstance *Sfx_Create(
         sub->sample.v[1].y = mk->x4C.v[1];
         sub->sample.v[1].z = mk->x4C.v[2];
         *(s32 *)&sub->sample.v[1].w = 0;
-        sub->sample.rate = mk->x2C.v;
-        sub->sample.values[0] = mk->rate.v;
+        sub->sample.rate = mk->rate.v;
+        sub->sample.values[0] = mk->life.v;
         sub->sample.v[1].w = mk->x5C.v;
         sub->sample.values[1] = mk->x64.v;
         sub->sample.values[2] = mk->x6C.v;

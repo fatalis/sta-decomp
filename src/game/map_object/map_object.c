@@ -271,7 +271,6 @@ typedef struct {
 void MapObj_StopAnimImpl(s32 a0, u32 a1);
 s32 Event_CheckTrigger(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
 
 MapFog *Map_GetDefaultFog(void) {
     return &map_default_fog;

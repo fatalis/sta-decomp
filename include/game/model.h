@@ -46,6 +46,7 @@ f32 Mtx_MaxAxisScale(Vec *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Mdl_AnimateCur(MdlInst *a, u16 b, u8 c_in, u8 d_in, f32 f);
 void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f);
+void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f);
 void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
 void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
 void Mdl_ResetBones(MdlInst **h);

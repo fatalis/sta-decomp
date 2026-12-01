@@ -2,6 +2,7 @@
 #include "sdk/libvu0.h"
 #include "game/save.h"
 #include "game/map_object.h"
+#include "game/model.h"
 
 typedef enum {
     AnimationForward,
@@ -9,7 +10,6 @@ typedef enum {
 } AnimationDirection;
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 /* This caller passes the entry's signed halfword item ID. */
 void MapObj_SpawnContainedItem(MapObjArea *, s32, s16, void *, s32);

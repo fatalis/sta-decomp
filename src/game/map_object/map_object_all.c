@@ -54,7 +54,6 @@ void Trap_SetState(f32, f32, MapObjArea *, s32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
 void Trap_Update(MapObjArea *, s32, f32, f32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void (*)(void));
 void Trap_Attack(s32, s32, s32, void *, s32, s32);

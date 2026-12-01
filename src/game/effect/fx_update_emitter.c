@@ -36,8 +36,8 @@ static inline void uv(FxPrim *r, FxParticle *o, FxEmitter *a, u8 kk) {
     tw = a->x20;
     th = a->x22;
     nf = a->x24;
-    cols = (u16)(1 << a->x12w) / tw;
-    rows = (u16)(1 << a->x12h) / th;
+    cols = (u16)(1 << a->draw.tex_w_log2) / tw;
+    rows = (u16)(1 << a->draw.tex_h_log2) / th;
     n = o->frame;
     if (nf) {
         n %= nf * 2;
@@ -144,7 +144,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     fr = a->b1 ? fr + 0x40 : fr;
     fr = a->b2 ? fr + 0xA0 : fr;
     tm = o->time;
-    neg = !(0.0f < a->rate.v);
+    neg = !(0.0f < a->life.v);
     tot = u2f(a->period);
     bits = a->x2A;
     if (bits & 0x1) {
@@ -191,7 +191,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     if (!t->b16) {
         return 0;
     }
-    if (!fl.sizes && a->type != 2) {
+    if (!fl.sizes && a->draw.type != 2) {
         c = t->scale;
         r->size[0] = o->scale.x * c;
         r->size[1] = o->scale.y * c;
@@ -236,7 +236,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     r->x = pos.x;
     r->y = pos.y;
     r->z = pos.z;
-    if (a->type != 2) {
+    if (a->draw.type != 2) {
         ang = TWO_PI - o->angle;
         if ((s32)(0.31830987f * ang) % 2) {
             r->angle = -Angle_Wrap2PiB(ang);
@@ -246,7 +246,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
             r->b12 = 1;
         }
     }
-    kq = a->x12k;
+    kq = a->draw.tex_anim;
     if (kq) {
         kk = kq;
         uv(r, o, a, kk);

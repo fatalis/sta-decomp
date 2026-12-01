@@ -29,7 +29,6 @@ typedef struct {
 } F7;
 extern Mtx matrix_from_data_001F2170;
 extern F7 D_00222A51[];
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);

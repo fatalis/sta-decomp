@@ -43,7 +43,7 @@ void Sfx_Free(FxInstance *o) {
             n = o->node_count;
             for (i = 1; i < n; i++) {
                 s = &o->nodes[i];
-                switch (o->emitters[i]->type) {
+                switch (o->emitters[i]->draw.type) {
                 case 1:
                     if (s->tex) {
                         Tex_Release(s->tex);
