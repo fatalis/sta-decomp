@@ -122,39 +122,36 @@ typedef union MdlDrawMode {
     };
 } MdlDrawMode;
 
+/* A bone's flag word. Mdl_UpdateBoneMatrices recomputes unk_0_2 and tree_hidden from the bit
+ * before each and the parent's copy; the drawers skip a hidden or tree_hidden bone's mesh. */
+typedef union {
+    u64 w;
+    struct {
+        u8 unk_0_0 : 1;
+        u8 unk_0_1 : 1;
+        u8 unk_0_2 : 1; /* unk_0_1, or the parent's unk_0_2 */
+        u8 hidden : 1;
+        u8 hide_tree : 1; /* hides the bone and all its children */
+        u8 tree_hidden : 1; /* hide_tree, or the parent's tree_hidden */
+        u8 detached : 1; /* parented to detached_parent, not to the parent bone */
+        u8 unk_0_7 : 1;
+    };
+} MdlBoneFlags;
+
 typedef struct {
     Mtx m; /* 0x000 */
-    Mtx x40;
+    Mtx detached_parent; /* 0x040 */
     Mtx base; /* 0x080 */
-    Mtx xC0;
-    Vec x100;
-    Vec x110;
-    Vec x120;
+    Mtx blend_pose; /* 0x0C0 Mdl_Animate blends from this pose while the instance's frame < 0 */
+    Vec unk_100;
+    Vec unk_110;
+    Vec unk_120;
     u8 index; /* 0x130 its own number, 0xFF for the root */
     u8 parent; /* 0x131 0 is the root */
-    u8 x132;
-    u8 x133;
+    u8 coll_mesh; /* 0x132 the mesh the collision tests use, 0xFF for none */
+    u8 unk_133;
     f32 scale; /* 0x134 */
-    union {
-        u64 x138;
-        struct {
-            u8 f0 : 1;
-            u8 f1 : 1;
-            u8 f2 : 1;
-            u8 f3 : 1;
-            u8 f4 : 1;
-            u8 f5 : 1;
-            u8 f6 : 1;
-            u8 f7 : 1;
-        };
-        struct {
-            u8 f03 : 3;
-            u8 f031 : 1;
-            u8 f041 : 1;
-            u8 f051 : 1;
-            u8 f062 : 2;
-        };
-    };
+    MdlBoneFlags flags; /* 0x138 */
 } MdlBone;
 
 /* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and

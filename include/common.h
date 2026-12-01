@@ -228,10 +228,6 @@ typedef struct {
 
 /* Plain records the units spelled alike, named by their shape (rename when the use is clear). */
 typedef struct {
-    u8 pad[0x140];
-} Byte320;
-
-typedef struct {
     f32 a[4];
     f32 b[4];
 } Float8;

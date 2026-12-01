@@ -54,8 +54,7 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     s32 j;
     s32 i;
     s32 k;
-    u8 *m;
-    u8 *b;
+    MdlFrame *m;
     MapPart *e;
     s32 *o;
     MapGlow *f;
@@ -77,12 +76,12 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     j = 0;
     do {
         sfx_all_sbss_00201F2C = j;
-        m = (u8 *)Mdl_GetFrameData(a->part_states[0].model);
-        sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
-        sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
-        m[0x1F0] = 0xFF;
-        *(s32 *)m = ((MdlRes *)*a->res)->kind;
-        *(s32 *)(m + 4) = 0;
+        m = Mdl_GetFrameData(a->part_states[0].model);
+        sceVu0CopyMatrix(&m->bones[0].base, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&m->bones[0].m, &matrix_from_data_001F2170);
+        m->bones[0].index = 0xFF;
+        m->kind = (*a->res)->kind;
+        m->unk_4 = 0;
         for (i = 0; i < a->part_count; i++) {
             e = &a->parts[i];
             for (k = 0; k < 3; k++) {
@@ -93,8 +92,7 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
-            b = (u8 *)&((Byte320 *)m)[i + 1];
-            Mtx_Compose((Mtx *)(b + 0x140), (Vec *)(pos), (Vec *)(rot), (Vec *)(scl));
+            Mtx_Compose(&m->bones[i + 1].base, (Vec *)(pos), (Vec *)(rot), (Vec *)(scl));
             e = &a->parts[i];
             for (k = 0; k < 3; k++) {
                 pos2[k] = e->pos[k];
@@ -104,18 +102,18 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
             pos2[3] = 1.0f;
             rot2[3] = 0.0f;
             scl2[3] = 1.0f;
-            Mtx_Compose((Mtx *)(b + 0xC0), (Vec *)(pos2), (Vec *)(rot2), (Vec *)(scl2));
+            Mtx_Compose(&m->bones[i + 1].m, (Vec *)(pos2), (Vec *)(rot2), (Vec *)(scl2));
             if (a->parts[i].unk_18 == -1) {
-                m[i * 0x140 + 0x330] = 0xFF;
+                m->bones[i + 1].index = 0xFF;
             } else {
-                m[i * 0x140 + 0x330] = a->parts[i].unk_18;
+                m->bones[i + 1].index = a->parts[i].unk_18;
             }
             if (a->parts[i].coll_mesh == -1) {
-                m[i * 0x140 + 0x332] = 0xFF;
+                m->bones[i + 1].coll_mesh = 0xFF;
             } else {
-                m[i * 0x140 + 0x332] = a->parts[i].coll_mesh;
+                m->bones[i + 1].coll_mesh = a->parts[i].coll_mesh;
             }
-            m[i * 0x140 + 0x331] = 0;
+            m->bones[i + 1].parent = 0;
         }
         Mdl_UpdateBoneMatricesCur(*a->part_states[0].model, &matrix_from_data_001F2170);
         j++;

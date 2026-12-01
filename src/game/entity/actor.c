@@ -14,20 +14,6 @@
 #include "game/map_object.h"
 #include "game/entity.h"
 
-typedef union {
-    u64 d;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 1;
-        u8 b5 : 1;
-        u8 b6 : 1;
-        u8 b7 : 1;
-    } b;
-} F;
-
 typedef struct {
     Vec a;
     Vec b;
@@ -142,9 +128,9 @@ void Actor_BuildLookMatrix(Actor *a0, Vec *mat) {
 }
 
 void Actor_UpdateBones(Actor *a) {
-    F f0;
-    F pf;
-    F f;
+    MdlBoneFlags f0;
+    MdlBoneFlags pf;
+    MdlBoneFlags f;
     MdlBone *bones;
     u8 done;
     u8 i;
@@ -166,40 +152,40 @@ void Actor_UpdateBones(Actor *a) {
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->unk_30);
     sceVu0CopyVector(Enemy_Ptr6E0(a), &bones->m.m[3]);
     sceVu0CopyVector(Enemy_Ptr6F0(a), &bones->m.m[3]);
-    f0.d = bones->x138;
-    f0.b.b5 = 0;
-    f0.b.b2 = 0;
-    if (f0.b.b4) {
-        f0.b.b5 = 1;
+    f0.w = bones->flags.w;
+    f0.tree_hidden = 0;
+    f0.unk_0_2 = 0;
+    if (f0.hide_tree) {
+        f0.tree_hidden = 1;
     }
-    if (f0.b.b1) {
-        f0.b.b2 = 1;
+    if (f0.unk_0_1) {
+        f0.unk_0_2 = 1;
     }
-    bones->x138 = f0.d;
+    bones->flags.w = f0.w;
     for (i = 1; i < h->bone_count + 1; i++) {
         b = &bones[i];
-        f.d = b->x138;
-        pf.d = bones[b->parent].x138;
-        f.b.b5 = 0;
-        f.b.b2 = 0;
-        if (f.b.b4) {
-            f.b.b5 = 1;
+        f.w = b->flags.w;
+        pf.w = bones[b->parent].flags.w;
+        f.tree_hidden = 0;
+        f.unk_0_2 = 0;
+        if (f.hide_tree) {
+            f.tree_hidden = 1;
         }
-        if (f.b.b1) {
-            f.b.b2 = 1;
+        if (f.unk_0_1) {
+            f.unk_0_2 = 1;
         }
-        if (!f.b.b6) {
+        if (!f.detached) {
             u8 k;
             ActorPartDef *r;
 
             sceVu0MulMatrix(b, &bones[b->parent], &b->base);
-            if (pf.b.b5) {
-                f.b.b5 = 1;
+            if (pf.tree_hidden) {
+                f.tree_hidden = 1;
             }
-            if (pf.b.b2) {
-                f.b.b2 = 1;
+            if (pf.unk_0_2) {
+                f.unk_0_2 = 1;
             }
-            b->x138 = f.d;
+            b->flags.w = f.w;
             k = b->index;
             r = Enemy_GetPartValue(a, a->unk_9A[0][k]);
             if (r->unk_2A == k) {
@@ -221,8 +207,8 @@ void Actor_UpdateBones(Actor *a) {
             u8 k;
             ActorPartDef *r;
 
-            sceVu0MulMatrix(b, &b->x40, &b->base);
-            b->x138 = f.d;
+            sceVu0MulMatrix(b, &b->detached_parent, &b->base);
+            b->flags.w = f.w;
             k = b->index;
             r = Enemy_GetPartValue(a, a->unk_9A[0][k]);
             if (r->unk_2A == k && r->kind == 5) {
@@ -301,7 +287,7 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
     u8 i;
     u8 n;
     MdlInst *h;
-    s8 *e;
+    MdlBone *e;
 
     n = Enemy_Get81(a);
     m->w = 0.0f;
@@ -313,16 +299,17 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
         }
     }
     h = a->body->ctl.inst;
-    e = (s8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0;
-    sceVu0AddVector(((Vec *)(e + 0x1F0)), ((Vec *)(e + 0x1F0)), m);
+    e = (MdlBone *)((s8 *)((s32)h + 0x40) +
+                    sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0);
+    sceVu0AddVector(&e[1].base.m[3], &e[1].base.m[3], m);
     i = 1;
     if (i < h->bone_count + 1) {
-        e += 0x140;
+        e++;
         do {
-            if (!((Flags8 *)(e + 0x138))->f.b6) {
-                sceVu0AddVector(((Vec *)(e + 0x30)), ((Vec *)(e + 0x30)), m);
+            if (!e->flags.detached) {
+                sceVu0AddVector(&e->m.m[3], &e->m.m[3], m);
             }
-            e += 0x140;
+            e++;
             i++;
         } while (i < h->bone_count + 1);
     }

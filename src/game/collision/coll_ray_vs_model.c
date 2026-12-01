@@ -65,7 +65,7 @@ s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
 s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first) {
     u8 *headerStart;
-    u8 *base190;
+    MdlFrame *frame;
     MdlRes *g;
     Hdr *hd;
     u8 *b160;
@@ -107,7 +107,7 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
     hd = (Hdr *)(headerStart + g->motion_count * 8);
     hd = (Hdr *)((u8 *)hd + g->track_count * 4);
     b160 = g->file->addr;
-    base190 = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 320 + 0x200));
+    frame = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 320 + 0x200));
     if (g->hitg_count == 0) {
         return 0;
     }
@@ -129,15 +129,15 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
                     continue;
                 }
             }
-            c = ((u8 *)&((Byte320 *)base190)[j])[0x332];
+            c = frame->bones[j + 1].coll_mesh;
             if (c == 0xFF) {
                 continue;
             }
             if (c >= g->hitg_count) {
                 continue;
             }
-            sceVu0CopyMatrix(&M2, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
-            sceVu0CopyMatrix(&M1, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
+            sceVu0CopyMatrix(&M2, &frame->bones[j + 1].m);
+            sceVu0CopyMatrix(&M1, &frame->bones[j + 1].m);
             sceVu0CopyVector(&M1.m[3], &zero_vec_003139A0);
             hh = &hd[c];
             if (!hh->off[0]) {

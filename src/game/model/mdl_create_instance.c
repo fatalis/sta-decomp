@@ -67,7 +67,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
             sceVu0CopyMatrix(&blk->bones[0].base, &mtx_identity_001F2340);
             sceVu0CopyMatrix(&blk->bones[0].m, &mtx_identity_001F2340);
             blk->bones[0].index = 0xFF;
-            blk->bones[0].x132 = 0xFF;
+            blk->bones[0].coll_mesh = 0xFF;
             blk->bones[0].scale = 1.0f;
             blk->kind = src->kind;
             blk->unk_4 = 0;
@@ -89,7 +89,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
                     }
                 }
                 blk->bones[j + 1].index = j;
-                blk->bones[j + 1].x132 = j;
+                blk->bones[j + 1].coll_mesh = j;
                 blk->bones[j + 1].parent = v;
                 blk->bones[j + 1].scale = 1.0f;
             }

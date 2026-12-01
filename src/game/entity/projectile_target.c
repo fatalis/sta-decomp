@@ -7,28 +7,6 @@
 #include "game/entity.h"
 #include "game/enemy.h"
 
-typedef struct {
-    u8 pad[0x138];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} R;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 1;
-} F;
-
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
 
@@ -166,7 +144,7 @@ static inline s32 e1031(u16 t) {
 
 static inline s32 chk(FxParticle *o) {
     s32 s;
-    R *r;
+    MdlBone *r;
     u16 a;
     u16 t;
     s32 n1, n2, n3;
@@ -175,8 +153,8 @@ static inline s32 chk(FxParticle *o) {
     if (s == 0) {
         return 0;
     }
-    r = (void *)Actor_GetBone(s, (u32)o->unk_50.y);
-    if (r == 0 || r->b6) {
+    r = Actor_GetBone(s, (u32)o->unk_50.y);
+    if (r == 0 || r->flags.detached) {
         return 0;
     }
     a = *(u16 *)s;
@@ -308,7 +286,7 @@ static inline s32 is10or31(u16 v) {
 
 static inline s32 ok(FxParticle *o) {
     u8 *s;
-    u8 *e;
+    MdlBone *e;
     u16 type;
     s32 a;
     s32 c;
@@ -319,8 +297,8 @@ static inline s32 ok(FxParticle *o) {
     if (s == 0) {
         return 0;
     }
-    e = (void *)Actor_GetBone((s32)s, (u32)o->unk_50.y);
-    if (e == 0 || ((F *)(e + 0x138))->b6) {
+    e = Actor_GetBone((s32)s, (u32)o->unk_50.y);
+    if (e == 0 || e->flags.detached) {
         return 0;
     }
     type = *(u16 *)s;

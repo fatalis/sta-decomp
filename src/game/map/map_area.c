@@ -28,11 +28,6 @@ typedef struct {
     Ent t[1];
 } H_Map_GetNodeTransform;
 
-/* a view of MdlBone, not merged */
-typedef struct {
-    Mtx m[5];
-} El_Map_DrawArea;
-
 typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
@@ -90,7 +85,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
         if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
-            meshIndex = frames->bones[part + 1].x132;
+            meshIndex = frames->bones[part + 1].coll_mesh;
             if (meshIndex != 0xFF && meshIndex < model->hitg_count) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
@@ -141,7 +136,7 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
         if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
-            meshIndex = frames->bones[part + 1].x132;
+            meshIndex = frames->bones[part + 1].coll_mesh;
             if (meshIndex != 0xFF && meshIndex < model->hitg_count) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
@@ -205,7 +200,7 @@ struct O_Map_DrawArea {
     Flags8 f1D8;
 };
 
-static inline void mk(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
+static inline void mk(MapPart *e, Mtx *m) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -219,10 +214,10 @@ static inline void mk(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
-    Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
+    Mtx_Compose(m, pos, rot, scl);
 }
 
-static inline void mk2(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
+static inline void mk2(MapPart *e, Mtx *m) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -236,7 +231,7 @@ static inline void mk2(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
-    Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
+    Mtx_Compose(m, pos, rot, scl);
 }
 
 void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
@@ -257,7 +252,6 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     u32 bit;
     MapFog *r;
     s32 s4;
-    El_Map_DrawArea *b;
     MdlDrawMode key;
     Vec V;
     Vec X;
@@ -329,14 +323,13 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
             continue;
         }
         if (e->flags.f.b2) {
-            mk(e, s1, i, 5);
-            mk2(e, s1, i, 3);
-            b = &((El_Map_DrawArea *)s1)[i + 1];
+            mk(e, &s1->bones[i + 1].base);
+            mk2(e, &s1->bones[i + 1].m);
             Player_GetHeadPos(&V);
-            sceVu0AddVector(&(&b[1].m[0])->m[3], &(&b[1].m[0])->m[3], &V);
-            sceVu0AddVector(&(&b->m[3])->m[3], &(&b->m[3])->m[3], &V);
-            ((El_Map_DrawArea *)s1)[i + 2].m[0].m[3].w = 1.0f;
-            ((El_Map_DrawArea *)s1)[i + 1].m[3].m[3].w = 1.0f;
+            sceVu0AddVector(&s1->bones[i + 1].base.m[3], &s1->bones[i + 1].base.m[3], &V);
+            sceVu0AddVector(&s1->bones[i + 1].m.m[3], &s1->bones[i + 1].m.m[3], &V);
+            s1->bones[i + 1].base.m[3].w = 1.0f;
+            s1->bones[i + 1].m.m[3].w = 1.0f;
         }
         r = e->flags.f.b5 ? Map_FindFog(o, e->fog_id) : 0;
         if (r != 0) {

@@ -551,8 +551,8 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
             res = *(*h)->res;
             r = Mdl_GetFrameData(h);
             if (o->unk_A8.f.b2 && o->item_id == 0x14A) {
-                r->bones[3].f3 = 1;
-                r->bones[17].f3 = 1;
+                r->bones[3].flags.hidden = 1;
+                r->bones[17].flags.hidden = 1;
             }
             if (o->unk_A8.f.b2) {
                 if (o->area != NULL && *o->area != NULL && o->unk_A6 != -1) {
