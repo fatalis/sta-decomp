@@ -5,15 +5,6 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 
-typedef struct {
-    s32 x0, x4, x8;
-    f32 xC, x10, x14, x18;
-    s32 x1C, x20, x24;
-    u8 rgba[4];
-} HudMarker;
-
-extern HudMarker hud_marker_bss_004B4BE0[];
-
 static inline ActorCtl *getCompassState(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
@@ -51,15 +42,15 @@ void Hud_DrawCompass(void) {
         return;
     }
     for (i = 0, marker = hud_marker_bss_004B4BE0; i < 2; i++, marker++) {
-        if (marker->x4 != 0) {
+        if (marker->delay != 0) {
             continue;
         }
-        if (marker->x0 <= 0) {
+        if (marker->life <= 0) {
             continue;
         }
-        fade = marker->x0 / 55.0f;
+        fade = marker->life / 55.0f;
         fade = fade * (fade * fade);
-        if (marker->x0 < 0x38) {
+        if (marker->life < 0x38) {
             opacity = u2f(marker->rgba[3]);
             alpha = opacity * fade;
         } else {
@@ -69,23 +60,23 @@ void Hud_DrawCompass(void) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
-        if (i == 0 && marker->x0 > 0x39) {
+        if (i == 0 && marker->life > 0x39) {
             Hud_DrawQuad(-0x140, (s32)(-224.0f + hud_warning_sbss_002022E0), 0x140,
                     (s32)(224.0f - hud_warning_sbss_002022E0),
-                    ((3 - (60 - marker->x0)) * 16 / 3) << 24 | marker->rgba[2] << 16 |
+                    ((3 - (60 - marker->life)) * 16 / 3) << 24 | marker->rgba[2] << 16 |
                             marker->rgba[1] << 8 | marker->rgba[0],
                     1, 0);
         }
-        texture = state->tex[marker->x24];
-        halfWidth = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->x14));
-        halfHeight = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->x18));
-        xOffset = marker->x1C * halfWidth;
-        x0 = (s16)(s32)(marker->xC - xOffset);
-        yOffset = marker->x20 * halfHeight;
-        y0 = (s16)(s32)(marker->x10 - yOffset);
-        x1 = (s16)(s32)(marker->xC + xOffset);
+        texture = state->tex[marker->tex];
+        halfWidth = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->scale_x));
+        halfHeight = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->scale_y));
+        xOffset = marker->flip_x * halfWidth;
+        x0 = (s16)(s32)(marker->x - xOffset);
+        yOffset = marker->flip_y * halfHeight;
+        y0 = (s16)(s32)(marker->y - yOffset);
+        x1 = (s16)(s32)(marker->x + xOffset);
         top = -224.0f + hud_warning_sbss_002022E0;
-        y1 = (s16)(s32)(marker->x10 + yOffset);
+        y1 = (s16)(s32)(marker->y + yOffset);
         if (y0 < top) {
             y0 = (s16)(s32)top;
         }

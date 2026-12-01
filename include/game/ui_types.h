@@ -233,18 +233,19 @@ typedef struct {
     u8 pad_49[3];
 } UiAnim;
 
-/* A compass marker (hud_marker_bss_004B4BE0). */
+/* A compass marker (hud_marker_bss_004B4BE0, two of them): Hud_RandomizeMarker starts one,
+ * Hud_ResetMarkers counts it down, Hud_DrawCompass draws it. */
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    f32 xC;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    s32 x1C;
-    s32 x20;
-    s32 x24;
-    u8 x28[4];
-} HudMarkerSlot;
+    s32 life; /* 0x00 counts down from 60; the marker fades out below 56 */
+    s32 delay; /* 0x04 counts down first; nothing is drawn until it is 0 */
+    s32 drift_start; /* 0x08 below this life the marker sinks by life / drift_start a frame */
+    f32 x; /* 0x0C screen position of its centre */
+    f32 y;
+    f32 scale_x; /* 0x14 times the texture's width and height */
+    f32 scale_y;
+    s32 flip_x; /* 0x1C 1 or -1, mirrors the quad */
+    s32 flip_y;
+    s32 tex; /* 0x24 which of the compass textures */
+    u8 rgba[4]; /* 0x28 */
+} HudMarker;
 #endif

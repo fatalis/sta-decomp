@@ -6,44 +6,42 @@
 #include "game/core.h"
 #include "sdk/stdlib.h"
 
-extern u8 hud_marker_bss_004B4BE0[0x60];
-
 s32 Rand_Next(void);
 
 void Hud_ResetMarkers(void) {
     s32 i;
-    HudMarkerSlot *e = ((HudMarkerSlot *)hud_marker_bss_004B4BE0);
+    HudMarker *e = hud_marker_bss_004B4BE0;
 
     for (i = 0; i < 2; i++, e++) {
-        if (e->x4 > 0) {
-            e->x4--;
-        } else if (e->x0 > 0) {
-            if (e->x0 < e->x8) {
-                e->x10 += (f32)e->x0 / (f32)e->x8;
+        if (e->delay > 0) {
+            e->delay--;
+        } else if (e->life > 0) {
+            if (e->life < e->drift_start) {
+                e->y += (f32)e->life / (f32)e->drift_start;
             }
-            e->x0--;
+            e->life--;
         }
     }
 }
 
 void Hud_RandomizeMarker(u8 *col) {
     s32 i;
-    HudMarkerSlot *p;
+    HudMarker *p;
 
-    for (i = 0, p = ((HudMarkerSlot *)hud_marker_bss_004B4BE0); i < 2; i++, p++) {
-        p->x0 = 60;
-        p->x4 = i * 2;
-        p->x8 = 55 - (1 - i) * 2;
-        p->xC = rand() % 100 - 50;
-        p->x10 = rand() % 60 - 30;
-        p->x14 = p->x18 = 1.5f + (u16)Rand_Next() * 1.5259022e-05f;
-        p->x1C = rand() % 2 ? 1 : -1;
-        p->x20 = rand() % 2 ? 1 : -1;
-        p->x24 = i;
-        p->x28[0] = col[0];
-        p->x28[1] = col[1];
-        p->x28[2] = col[2];
-        p->x28[3] = col[3];
+    for (i = 0, p = hud_marker_bss_004B4BE0; i < 2; i++, p++) {
+        p->life = 60;
+        p->delay = i * 2;
+        p->drift_start = 55 - (1 - i) * 2;
+        p->x = rand() % 100 - 50;
+        p->y = rand() % 60 - 30;
+        p->scale_x = p->scale_y = 1.5f + (u16)Rand_Next() * 1.5259022e-05f;
+        p->flip_x = rand() % 2 ? 1 : -1;
+        p->flip_y = rand() % 2 ? 1 : -1;
+        p->tex = i;
+        p->rgba[0] = col[0];
+        p->rgba[1] = col[1];
+        p->rgba[2] = col[2];
+        p->rgba[3] = col[3];
     }
 }
 
@@ -86,4 +84,4 @@ void Hud_AddMarker(f32 *a0, s32 a1) {
 }
 
 /* .bss */
-u8 hud_marker_bss_004B4BE0[0x60];
+HudMarker hud_marker_bss_004B4BE0[2];

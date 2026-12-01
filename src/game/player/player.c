@@ -146,7 +146,6 @@ extern f32 player_bss_00317254[];
 extern f32 D_00317258[];
 extern f32 player_bss_00317274[];
 extern f32 D_00317278[];
-extern s32 hud_marker_bss_004B4BE0[];
 extern Vec player_bss_004B4C50[0x1];
 extern Vec player_bss_004B4C60[0x1];
 extern Vec player_bss_004B4C70[0x1];
@@ -4415,7 +4414,7 @@ void Player_Destroy(void) {
 
     if (player_sbss_002022E4 != NULL) {
         temp_s0 = &player_sbss_002022E4->body->ctl;
-        memset(hud_marker_bss_004B4BE0, 0, 0x58);
+        memset(hud_marker_bss_004B4BE0, 0, sizeof(hud_marker_bss_004B4BE0));
         Tex_Release(temp_s0->tex[0]);
         Tex_Release(temp_s0->tex[1]);
         Tex_Release(temp_s0->unk_3B0);
@@ -4452,7 +4451,7 @@ void Player_LoadModel(Actor *a) {
     o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->unk_3A8);
     o->tex[1] = Tex_Find(Tex_HashName("DM_10"), o->unk_3A8);
     o->unk_450 = Tex_Find(Tex_HashName("TEN"), o->unk_3A8);
-    memset(hud_marker_bss_004B4BE0, 0, 0x58);
+    memset(hud_marker_bss_004B4BE0, 0, sizeof(hud_marker_bss_004B4BE0));
 }
 
 void Player_Respawn(void) {

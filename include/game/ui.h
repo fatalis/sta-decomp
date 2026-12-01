@@ -88,6 +88,7 @@ extern s32 save_menu_slot_bss_004A1000[];
 extern Flags8 save_menu_slot_bss_004A1010[];
 extern s32 shop_bss_004A3318[];
 extern UiAnim ui_anims[24];
+extern HudMarker hud_marker_bss_004B4BE0[2];
 extern s32 ui_gauge_bss_004869A0[];
 extern s8 ui_gauge_bss_004870B0[];
 
