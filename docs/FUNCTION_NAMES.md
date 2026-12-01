@@ -98,6 +98,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001C7DC0` | `Player_TakeHit` -> `Player_TakeMagicHit`, 1 -> 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
 | 2026-12-01 | `001C8070` | `Player_TakeHitB` -> `Player_TakePhysicalHit`, 1 -> 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
 | 2026-12-01 | `0014DCD0` | `Node_FindById` 2 -> `Stam_FindChunk` 2 | walks a STAM file's chunk tree (StamChunk: child_offset, child_count, size to the next sibling) depth-first for a chunk tag; callers pass tags such as `STSI`, `TDIC`, `CAPS`, `TANI` |
+| 2026-12-01 | `00131180` | `SndCh_GetPosition` 1 -> `SndCh_SetRadius` 2 | copies its two floats into SndCh.inner_radius and SndCh.falloff and gets nothing |
+| 2026-12-01 | `001311E0` | `SndCh_SetPosition` 2 -> `SndCh_SetDir` 2 | copies the vector into SndCh.dir, not the position |
+| 2026-12-01 | `00131250` | `SndCh_SetRange` 0 -> `SndCh_SetDirPower` 2 | stores the float, clamped at 0, in SndCh.dir_power, the exponent of the direction term |
+| 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
 
 ## Functions
 
@@ -199,9 +203,9 @@ A certainty change without a rename is logged the same way.
 | `00131060` | SndCh_IsPlaying | 1 |  |
 | `001310B0` | SndCh_SetVolume | 2 |  |
 | `00131130` | SndCh_SetPitch | 1 |  |
-| `00131180` | SndCh_GetPosition | 1 |  |
-| `001311E0` | SndCh_SetPosition | 2 |  |
-| `00131250` | SndCh_SetRange | 0 |  |
+| `00131180` | SndCh_SetRadius | 2 |  |
+| `001311E0` | SndCh_SetDir | 2 |  |
+| `00131250` | SndCh_SetDirPower | 2 |  |
 | `001312C0` | SndCh_SetFalloff | 0 |  |
 | `00131330` | SndCh_SetPositionStatic | 1 |  |
 | `001313A0` | Snd_RequestStopAll | 1 |  |
@@ -2062,7 +2066,7 @@ A certainty change without a rename is logged the same way.
 | `001DA530` | Se_StopVoice | 0 |  |
 | `001DA620` | Se_SetVoiceParams | 0 |  |
 | `001DA720` | Se_SetPortVolume | 0 |  |
-| `001DA7D0` | Se_RegisterBank | 0 |  |
+| `001DA7D0` | Se_FreeSfx | 2 |  |
 | `001DA840` | Se_RegisterSfx | 0 |  |
 | `001DA8F0` | Se_SetPortParam | 0 |  |
 | `001DA920` | Se_FreeBank | 1 |  |

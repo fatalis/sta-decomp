@@ -450,11 +450,11 @@ void SndEmit_UpdateLooping(SndEmitter *o) {
             o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->pos);
             if (o->ch != -1) {
                 SndCh_SetFalloff(o->ch, o->unk_14);
-                SndCh_SetRange(o->ch, o->unk_18);
+                SndCh_SetDirPower(o->ch, o->unk_18);
                 t[0] = o->radius;
                 t[1] = o->falloff;
-                SndCh_GetPosition(o->ch, t);
-                SndCh_SetPosition(o->ch, o->unk_30);
+                SndCh_SetRadius(o->ch, t);
+                SndCh_SetDir(o->ch, o->unk_30);
             }
         }
     }
@@ -768,7 +768,7 @@ s32 SndCh_SetPitch(s32 i, s16 v) {
     return 0;
 }
 
-s32 SndCh_GetPosition(s32 arg0, f32 *arg1) {
+s32 SndCh_SetRadius(s32 arg0, f32 *arg1) {
     SndCh *s = SndCh_Get(arg0);
 
     if (s == 0) {
@@ -779,7 +779,7 @@ s32 SndCh_GetPosition(s32 arg0, f32 *arg1) {
     return 0;
 }
 
-s32 SndCh_SetPosition(s32 a, Vec *b) {
+s32 SndCh_SetDir(s32 a, Vec *b) {
     SndCh *s = SndCh_Get(a);
 
     if (s == 0) {
@@ -789,7 +789,7 @@ s32 SndCh_SetPosition(s32 a, Vec *b) {
     return 0;
 }
 
-s32 SndCh_SetRange(s32 arg0, f32 f) {
+s32 SndCh_SetDirPower(s32 arg0, f32 f) {
     SndCh *s = SndCh_Get(arg0);
 
     if (s == 0) {

@@ -875,7 +875,7 @@ void Snd_LoadBank(void *request_in) {
                         params.param4 = *(s16 *)(payload + 4);
                         params.param6 = (s8)payload[6];
                         params.param7 = (s8)payload[7];
-                        Se_RegisterBank(sound_bank_load_bss_0022EC3C[0]);
+                        Se_FreeSfx(sound_bank_load_bss_0022EC3C[0]);
                         result = Se_RegisterSfx(params.bank, params.param2, params.param4,
                                 params.param6, params.param7, params.active);
                         if (result < 0) {
