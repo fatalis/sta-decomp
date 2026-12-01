@@ -15,6 +15,10 @@ typedef struct {
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
 #include "sdk/libcdvd.h"
+#include "sdk/libsdr.h"
+#include "sdk/libgraph.h"
+#include "sdk/libmpeg.h"
+#include "sdk/sifrpc.h"
 
 typedef struct {
     u32 x, y, w, h;
@@ -105,15 +109,6 @@ typedef struct {
     s32 x58;
     s32 x5C;
 } S_MovieVideo_CheckTs;
-
-typedef struct {
-    s32 count;
-    s32 max_count;
-    s32 init_count;
-    s32 wait_threads;
-    u32 attr;
-    u32 option;
-} SemaParam;
 
 typedef struct {
     u32 x0;
@@ -229,24 +224,6 @@ s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f);
 void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
 s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
 s32 MovieAudio_Send(S_MovieAudio_Send *s);
-char *index(const char *, s32);
-s32 sceGsSyncPath(s32, s32);
-s32 sceGsSyncV(s32);
-void sceGsResetGraph(s16, s16, s16, s16);
-void sceGsSetDefDispEnv(Env *, s16, s16, s16, s16, s16);
-void sceGsPutDispEnv(Env *);
-void sceMpegReset(void *);
-s32 sceMpegGetPicture(void *, u8 *, s32);
-s32 sceMpegIsEnd(void *);
-s32 sceSifDmaStat(s32);
-s32 sceSifSetDma(void *, s32);
-s32 sceSdRemote(s32, s32, s32, ...);
-void sceMpegDelete(s32 *);
-void sceMpegCreate(void *, s32, s32);
-void sceMpegAddCallback(void *, s32, s32 (*)(), s32);
-void sceMpegAddStrCallback(void *, s32, s32, s32 (*)(), u8 *);
-s32 sceMpegDemuxPssRing(P_Movie_ReadLoop *, u8 *, s32, B_Movie_ReadLoop *, s32);
-s32 sceMpegIsRefBuffEmpty(P_Movie_ReadLoop *);
 
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -831,7 +808,7 @@ s32 Movie_DecodeFrame(M *mp) {
         while ((p = getbuf()) == 0) {
             RotateThreadReadyQueue(1);
         }
-        sceMpegGetPicture(mp, p, 0x460);
+        sceMpegGetPicture(mp, (u32)p, 0x460);
         DIntr();
         *(s32 *)(D_004BDEC4[0] + D_004BDEC8[0] * 0x35640) = 2;
         D_004BDECC[0]++;
@@ -1285,7 +1262,7 @@ s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetF
     s32 addr;
     Dword2 *tags;
     s32 i;
-    SemaParam sp;
+    struct SemaParam sp;
     s32 a;
     s32 b;
 
@@ -1312,8 +1289,8 @@ s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetF
         o->x50[i].x10 = 0;
         o->x50[i].x14 = 0;
     }
-    sp.init_count = 1;
-    sp.max_count = 1;
+    sp.initCount = 1;
+    sp.maxCount = 1;
     o->x40 = CreateSema(&sp);
     for (i = 0; i < o->x8; i++) {
         tags[i].a = ((u64)(u32)addr << 32) | 0x30000080;
@@ -1748,7 +1725,7 @@ void Movie_Init(s32 arg0) {
     a = movie_bss_004BE030[0];
     b = movie_bss_004BE024[0];
     c = movie_bss_004BE020[0];
-    sceMpegCreate(movie_bss_004BDF40, movie_bss_004BE018[0], 0x13C768);
+    sceMpegCreate(movie_bss_004BDF40, (void *)movie_bss_004BE018[0], 0x13C768);
     sceMpegAddCallback(movie_bss_004BDF40, 0, MovieCb_Nop, 0);
     sceMpegAddCallback(movie_bss_004BDF40, 1, MovieCb_AudioYield, 0);
     sceMpegAddCallback(movie_bss_004BDF40, 2, MovieCb_Error, 0);
@@ -1873,7 +1850,7 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
             dst = buf->data + (buf->size + (buf->rd - c)) % buf->size;
         }
         if (c > 0) {
-            n = sceMpegDemuxPssRing(p, dst, c, buf, buf->size);
+            n = sceMpegDemuxPssRing(p, dst, c, (s32)buf, buf->size);
             m = imin(n, buf->cnt);
             rem2 -= n;
             buf->cnt -= m;

@@ -69,7 +69,6 @@ extern f32 light_bss_0030A3C4[];
 extern Rec1c D_0030A3C8[];
 
 f32 Light_CalcIntensity(void *a0, u8 *a1);
-u64 __fixunssfdi(f32);
 
 void Light_OffsetAll(f32 *arg0) {
     s32 j;
@@ -113,7 +112,7 @@ void Fog_SetReg(Vec *src_in, s8 *c_in) {
     p[1].q = src->q;
     GsPkt_Commit();
     GsPkt_BeginAD();
-    GsPkt_SetReg(0x3D, __fixunssfdi(c[0]) | __fixunssfdi(c[1]) << 8 | __fixunssfdi(c[2]) << 16);
+    GsPkt_SetReg(0x3D, (u64)c[0] | (u64)c[1] << 8 | (u64)c[2] << 16);
     GsPkt_EndAD();
 }
 
@@ -134,10 +133,10 @@ void Fog_ApplyDefault(void) {
     GsPkt_Commit();
     sceVu0CopyVector(&c, ((u8 *)light_bss_0030A2D0) + sfx_all_sbss_00201F2C * 32 + 0x10);
     GsPkt_BeginAD();
-    r = __fixunssfdi(255.0f * c.x);
-    g = __fixunssfdi(255.0f * c.y);
+    r = (u64)(255.0f * c.x);
+    g = (u64)(255.0f * c.y);
     r |= g << 8;
-    b = __fixunssfdi(255.0f * c.z);
+    b = (u64)(255.0f * c.z);
     GsPkt_SetReg(0x3D, (b << 16) | r);
     GsPkt_EndAD();
 }

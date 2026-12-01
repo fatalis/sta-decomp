@@ -1,5 +1,7 @@
 #include "game/data.h"
 #include "game/core.h"
+#include "sdk/time.h"
+#include "sdk/libcdvd.h"
 
 typedef struct {
     s8 a, b;
@@ -15,8 +17,6 @@ extern Rec8a play_time_sbss_00202380;
 extern Rec8a play_time_sbss_002023A0;
 
 s32 PlayTime_DiffNow(void);
-s32 mktime(struct tm *);
-void sceCdReadClock(void *);
 
 Rec8a play_time_sbss_00202388;
 Rec8a play_time_sbss_00202380;
@@ -34,10 +34,6 @@ s32 PlayTime_Update(void) {
     play_time_sbss_00202398.day = r / 356400;
     return 1;
 }
-
-struct tm {
-    s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_wday, tm_yday, tm_isdst;
-};
 
 static inline s32 yday(Rec8a c) {
     struct tm t;

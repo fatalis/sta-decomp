@@ -46,10 +46,7 @@ void Proj_SpawnAttack(void *, void *, u8, u32);
 s32 Enemy_IsBusy(s8 *);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 u16 Rand_Next(void);
-f64 pow(double, double);
-f64 fptodp(f32);
-f64 dpadd(double, double);
-f32 dptofp(double);
+f64 dpadd(f64, f64);
 void GlowFx_Stop(f32, s32);
 void GlowFx_SetParams(f32, f32, s32, Vec *, Vec *);
 void *Player_GetPosition(void);
@@ -424,8 +421,8 @@ void FxProc_SplashDamage(FxParticle *o, f32 dt) {
             if (p->id != 0 && !Enemy_IsBusy(p)) {
                 pos = POS(p);
                 q = POS(p);
-                dz = pow(fptodp(pos[2] - o->pos.z), 2.0);
-                n += sqrtf(dptofp(dpadd(pow(fptodp(q[0] - o->pos.x), 2.0), dz))) < o->unk_50.x;
+                dz = pow(pos[2] - o->pos.z, 2.0);
+                n += sqrtf(dpadd(pow(q[0] - o->pos.x, 2.0), dz)) < o->unk_50.x;
                 ok = 0;
                 if (o->pos.y + o->unk_50.y <= POS(p)[1] && POS(p)[1] <= o->pos.y + o->unk_50.z) {
                     ok = 1;

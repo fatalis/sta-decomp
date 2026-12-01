@@ -2,12 +2,7 @@
 #include "sdk/eekernel.h"
 #include "game/gfx.h"
 #include "game/core.h"
-
-typedef struct {
-    u8 b0 : 6;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} B;
+#include "sdk/libdma.h"
 
 extern u32 model_emit_sbss_00201F4C;
 extern s32 model_draw_sbss_00201F48;
@@ -20,9 +15,6 @@ extern s8 D_2710[];
 extern s8 D_2770[];
 extern s8 D_3C30[];
 extern s8 D_3C70[];
-
-B *sceDmaGetChan(s32);
-void sceDmaSend(B *, s8 *);
 
 static inline void chain(u32 *p) {
     s32 i;
@@ -43,7 +35,7 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     u32 size = (u32)size_in;
     s32 i;
     u32 *p;
-    B *b;
+    sceDmaChan *ch;
 
     gs_packet_002F1940.buf = buf;
     gs_packet_002F1940.size = size;
@@ -56,9 +48,9 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     gs_packet_002F1940.bufs[1] = (buf + 0x33040 + gs_packet_002F1940.unk_64 * 32) | 0x20000000;
     gs_packet_002F1940.depth = -1;
     gs_packet_002F1940.base = gs_packet_002F1940.bufs[1];
-    b = sceDmaGetChan(1);
-    b->b6 = 1;
-    sceDmaSend(b, gfx_upload_data_001F4B80);
+    ch = sceDmaGetChan(1);
+    ch->chcr.TTE = 1;
+    sceDmaSend(ch, gfx_upload_data_001F4B80);
     while (*(volatile u32 *)0x10009000 & 0x100) {
     }
     mdl_emit_strip_d_sbss_00201F54 = (u32)(D_4A0 - 0x4A0) >> 3;
