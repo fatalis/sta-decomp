@@ -480,6 +480,7 @@ extern s32 shop_draw_bss_004A3320[];
 
 /* Functions the game's units call across files. */
 void UiAnim_Set(s32 i, UiAnimDraw *draw, UiAnimList *list);
+s32 UiAnim_SetTarget(s32 i, s32 direct, f32 target);
 void Ui_SetOffsetB(s32 *arg0_in, s32 arg1);
 void Ui_SetOffset(s32 arg0, s32 arg1);
 void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode);
@@ -520,10 +521,11 @@ char *DbMap_GetLocationName(s32 id);
 s32 ItemSort_GetEntry(s32 i, s32 *p);
 s32 ItemSort_GetCount(s32 i);
 char *DbChar_GetListName(s32 i);
-void DbCharProc_Pos(s32 arg0, void *arg1, void *arg2);
+void DbCharProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void *arg4);
 char *DbItem_GetListName(s32 i);
-void DbItemProc_Pos(s32 arg0, void *arg1, void *arg2);
+void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
+void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b);
 void Hud_Reset(s32 *unused0);
 void *DbItem_FindA(s32 id);
 char *DbItem_Find(s32 id);

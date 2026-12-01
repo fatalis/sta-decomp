@@ -26,7 +26,6 @@ extern f32 databook_item_draw_bss_004A143C[];
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, f32 *, f32 *, f32 *, f32 *);
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32);
 void Snd_PlaySe(s32, u8);
 
@@ -261,7 +260,7 @@ void DbItem_Open(s32 arg0) {
             UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
             UiAnim_SetTarget(
-                    databook_item_draw_bss_004A1430[0], databook_item_draw_sdata_00201D38, 1);
+                    databook_item_draw_sdata_00201D38, 1, databook_item_draw_bss_004A1430[0]);
         }
         databook_item_draw_bss_004A1434[0] = 0;
         databook_item_draw_bss_004A1438[0] = 0;
@@ -325,8 +324,8 @@ void DbItem_Update(P *p) {
         if (databook_item_draw_sbss_00202198 != 0) {
             sel = (sel + databook_item_draw_sbss_00202198) % databook_item_draw_sbss_00202198;
         }
-        if (UiAnim_SetTarget(databook_item_draw_bss_004A1430[0], databook_item_draw_sdata_00201D38,
-                    0) != 0) {
+        if (UiAnim_SetTarget(databook_item_draw_sdata_00201D38, 0,
+                    databook_item_draw_bss_004A1430[0]) != 0) {
             if (databook_item_draw_bss_004A1430[0] != sel) {
                 Snd_PlaySe(0x66, p->xE);
             }

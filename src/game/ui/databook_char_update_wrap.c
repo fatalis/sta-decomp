@@ -17,7 +17,6 @@ typedef struct {
 extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
 
 void DbChar_Update(Rec10c *arg0);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, u8);
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
 
@@ -211,7 +210,7 @@ void DbChar_Update(Rec10c *arg0) {
         a.count = databook_char_update_wrap_sbss_0020218C;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 0);
-        UiAnim_SetTarget(databook_char_update_wrap_bss_004A13E0[0], 0, 1);
+        UiAnim_SetTarget(0, 1, databook_char_update_wrap_bss_004A13E0[0]);
         break;
     case 0x16:
         n = databook_char_update_wrap_bss_004A13E0[0];
@@ -233,7 +232,7 @@ void DbChar_Update(Rec10c *arg0) {
             k = (k + databook_char_update_wrap_sbss_0020218C) %
                 databook_char_update_wrap_sbss_0020218C;
         }
-        if (UiAnim_SetTarget(n, 0, 0)) {
+        if (UiAnim_SetTarget(0, 0, n)) {
             if (databook_char_update_wrap_bss_004A13E0[0] != k) {
                 Snd_PlaySe(0x66, arg0->xE);
             }

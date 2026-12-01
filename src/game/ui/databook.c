@@ -72,10 +72,9 @@ extern T_DbChar_Find **databook_sbss_00202168;
 extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 
 void Databook_Update(Rec10c *arg0);
-void DbCharProc_Layout(s32 i, f32 *a1, f32 *a2);
+void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Text_Draw(f32, s32, f32, f32, u32, u32);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, u8);
 void Arc_LoadFile(s8 *, s8 *, void *, void *);
 
@@ -217,7 +216,7 @@ void Databook_Update(Rec10c *arg0) {
             a.step = 0;
             UiAnim_Set(3, &q, &a);
             UiAnim_SetVisible(3, 1, 1);
-            UiAnim_SetTarget(databook_sbss_00202154, 3, 1);
+            UiAnim_SetTarget(3, 1, databook_sbss_00202154);
         }
     }
     if (arg0->x0 == 0x16) {
@@ -243,7 +242,7 @@ void Databook_Update(Rec10c *arg0) {
                 k = n + 1;
             }
             k = (k + 3) % 3;
-            if (UiAnim_SetTarget(n, 3, 0)) {
+            if (UiAnim_SetTarget(3, 0, n)) {
                 if (k != databook_sbss_00202154) {
                     Snd_PlaySe(0x66, arg0->xE);
                 }
@@ -519,19 +518,19 @@ void Databook_LoadRes(s8 *arg0) {
     }
 }
 
-void DbCharProc_Layout(s32 i, f32 *a1, f32 *a2) {
-    s32 sp;
+void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
+    UiAnim *sp;
     f32 f;
 
     UiAnim_Get(3, &sp);
     if (i >= databook_sbss_00202154 - 3 && i <= databook_sbss_00202154 + 3) {
-        f = a2[2] - (f32)i;
+        f = a2->pos - (f32)i;
         databook_sdata_00201D24[i] = f;
-        a1[5] = f;
+        a1->t = f;
         return;
     }
     databook_sdata_00201D24[i] = -5.0f;
-    a1[5] = -5.0f;
+    a1->t = -5.0f;
 }
 
 /* .rodata */

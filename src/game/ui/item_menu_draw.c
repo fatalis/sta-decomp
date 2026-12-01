@@ -48,12 +48,11 @@ void ItemMenu_DrawRing(f32 ang, s32 arg);
 void ItemMenu_Update(Menu *m);
 void ItemMenu_UseItem(Menu *m);
 void ItemMenu_BuildList(void);
-void ItemMenuProc_Pos(s32 i, s8 *a1, s8 *a2);
+void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Text_Draw(f32, f32, f32, void *, s32, Color);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32);
 void Snd_PlaySe(s32, u8);
 s16 Player_UseItem(s16);
@@ -324,7 +323,7 @@ void ItemMenu_Open(s32 *arg0) {
         UiAnim_Set(1, &q, &a);
         UiAnim_SetVisible(1, 1, 1);
         item_menu_draw_sbss_002021F4 = 2;
-        UiAnim_SetTarget(item_menu_draw_bss_004A3290[0], 1, 1);
+        UiAnim_SetTarget(1, 1, item_menu_draw_bss_004A3290[0]);
     }
     Ui_LoadItemImage(item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290[0]]);
     if (((F *)item_menu_draw_bss_004A329C)[0].b0) {
@@ -525,10 +524,6 @@ void ItemMenu_Update(Menu *m) {
     m->buttons = 0;
 }
 
-static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) {
-    return UiAnim_SetTarget(v, i, k);
-}
-
 void ItemMenu_UseItem(Menu *m) {
     s32 sel = item_menu_draw_bss_004A3290[0];
     s32 v;
@@ -588,7 +583,7 @@ void ItemMenu_UseItem(Menu *m) {
     if (sel >= item_menu_draw_sbss_002021F8) {
         sel = 0;
     }
-    if (UiAnim_SetTargetTo(1, 0, item_menu_draw_bss_004A3290[0]) != 0) {
+    if (UiAnim_SetTarget(1, 0, item_menu_draw_bss_004A3290[0]) != 0) {
         if (item_menu_draw_bss_004A3290[0] != sel) {
             Snd_PlaySe(0x66, m->pad_e);
         }
@@ -635,23 +630,23 @@ s32 ItemMenu_IsUsable(s32 i) {
     return 0;
 }
 
-void ItemMenuProc_Pos(s32 i, s8 *a1, s8 *a2) {
-    s32 t;
+void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
+    UiAnim *t;
     f32 f;
 
     UiAnim_Get(1, &t);
     switch (item_menu_draw_sbss_002021F4) {
     case 0:
-        *(f32 *)(a1 + 0x14) = *(f32 *)(a2 + 8) - (f32)i;
+        a1->t = a2->pos - (f32)i;
         break;
     case 2:
         if (i >= item_menu_draw_bss_004A3290[0] - 3 && i <= item_menu_draw_bss_004A3290[0] + 3) {
-            f = *(f32 *)(a2 + 8) - (f32)i;
+            f = a2->pos - (f32)i;
             item_menu_draw_sdata_00201D6C[i] = f;
-            *(f32 *)(a1 + 0x14) = f;
+            a1->t = f;
         } else {
             item_menu_draw_sdata_00201D6C[i] = -5.0f;
-            *(f32 *)(a1 + 0x14) = -5.0f;
+            a1->t = -5.0f;
         }
         break;
     }

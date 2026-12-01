@@ -3,8 +3,6 @@
 #include "game/core.h"
 #include "game/sound.h"
 
-s32 UiAnim_SetTarget(s32, s32, f32);
-
 extern f32 D_004A32CC[];
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

@@ -48,8 +48,7 @@ void DbMap_Update(Rec10c *m);
 void DbMap_ResetLayout(void);
 s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
-void DbMapProc_Pos(s32 arg0, void *arg1, void *arg2);
-s32 UiAnim_SetTarget(f32, s32, s32);
+void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Text_Draw(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Snd_PlaySe(s32, s32);
@@ -104,7 +103,7 @@ void DbItem_ResetLayout(void) {
         a.count = databook_item_draw_sbss_00202198;
         UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
         UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
-        UiAnim_SetTarget(databook_item_draw_bss_004A1430[0], databook_item_draw_sdata_00201D38, 1);
+        UiAnim_SetTarget(databook_item_draw_sdata_00201D38, 1, databook_item_draw_bss_004A1430[0]);
     }
 }
 
@@ -150,11 +149,11 @@ void DbItem_LoadEntry(s32 a0) {
     }
 }
 
-void DbItemProc_Pos(s32 arg0, void *arg1, void *arg2) {
-    void *sp4C;
+void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+    UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);
-    M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
+    arg1->t = (f32)(arg2->pos - (f32)arg0);
 }
 
 void DbMap_Draw(u8 *arg0) {
@@ -384,7 +383,7 @@ void DbMap_Update(Rec10c *m) {
         if (databook_item_reset_sbss_002021A8 != 0) {
             sel = (sel + databook_item_reset_sbss_002021A8) % databook_item_reset_sbss_002021A8;
         }
-        if (UiAnim_SetTarget(old, 0, 0)) {
+        if (UiAnim_SetTarget(0, 0, old)) {
             if (databook_item_reset_bss_004A18B0[0] != sel) {
                 Snd_PlaySe(0x66, m->xE);
             }
@@ -432,7 +431,7 @@ void DbMap_ResetLayout(void) {
         a.count = databook_item_reset_sbss_002021A8;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(databook_item_reset_bss_004A18B0[0], 0, 1);
+        UiAnim_SetTarget(0, 1, databook_item_reset_bss_004A18B0[0]);
     }
 }
 
@@ -484,11 +483,11 @@ void DbMap_BuildList(void) {
     }
 }
 
-void DbMapProc_Pos(s32 arg0, void *arg1, void *arg2) {
-    void *sp4C;
+void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+    UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);
-    M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
+    arg1->t = (f32)(arg2->pos - (f32)arg0);
 }
 
 /* .data */

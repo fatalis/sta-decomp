@@ -134,10 +134,8 @@ void Text_Draw(f32, s32, f32, f32, u32, u32);
 void Menu_DrawFrame(s32, s32, s32, f32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, void *, s32);
 s32 MenuStack_Pop(void);
-s32 UiAnim_SetTarget(s32 arg0, s32 arg1, f32 val);
 void Snd_PlaySe(s32, u8);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(), s32);
-void Option_LerpLayout(void);
 void OptionProc_Back(void);
 void Text_DrawScaledH(f32, f32, f32, s32, void *, s32, u32);
 
@@ -699,10 +697,6 @@ void Option_SoundSetting(Rec10e *o) {
     option_bss_004A10E0[0] = (cur + 3) % 3;
 }
 
-static inline s32 UiAnim_SetTargetTo(f32 v, s32 i, s32 k) {
-    return UiAnim_SetTarget(i, k, v);
-}
-
 static inline void fill(void) {
     UiAnim *p;
     s32 i;
@@ -747,7 +741,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
                 a.place = 0;
                 a.pos = option_data_001F2AC0[0];
                 UiAnim_Set(11, &q, &a);
-                UiAnim_SetTargetTo(0.0f, 11, 0);
+                UiAnim_SetTarget(11, 0, 0.0f);
                 UiAnim_SetVisible(11, 0, 0);
                 ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 1;
                 ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
@@ -813,7 +807,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             }
         }
     }
-    if (!UiAnim_SetTargetTo(*(volatile s32 *)option_bss_004A10D0, 13, 0)) {
+    if (!UiAnim_SetTarget(13, 0, *(volatile s32 *)option_bss_004A10D0)) {
         option_bss_004A10D0[0] = cur;
         return;
     }
@@ -851,7 +845,7 @@ void Option_Open(O_Option_Open *p) {
         a.step = 0;
         a.place = Option_LerpLayout;
         UiAnim_Set(13, &q, &a);
-        UiAnim_SetTargetTo(0.0f, 13, 0);
+        UiAnim_SetTarget(13, 0, 0.0f);
         UiAnim_SetVisible(13, 0, 1);
         if (option_sbss_00202130) {
             MenuProc_Set(1.0f, option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0);
@@ -900,7 +894,7 @@ void Option_ResetLayoutA(void) {
     a.step = 0;
     a.place = 0;
     UiAnim_Set(11, &q, &a);
-    UiAnim_SetTargetTo(0.0f, 11, 0);
+    UiAnim_SetTarget(11, 0, 0.0f);
     UiAnim_SetVisible(11, 0, 0);
     q.t = 0;
     q.proc = OptionProc_DrawKeyAssign;
@@ -913,7 +907,7 @@ void Option_ResetLayoutA(void) {
     a.pos = option_data_001F2B00[0];
     a.elem_of = 0;
     UiAnim_Set(12, &q, &a);
-    UiAnim_SetTargetTo(1.0f, 12, 0);
+    UiAnim_SetTarget(12, 0, 1.0f);
     UiAnim_SetVisible(12, 0, 0);
 }
 
@@ -930,7 +924,7 @@ void Option_ResetLayoutB(void) {
     a.step = 0;
     a.place = 0;
     UiAnim_Set(11, &q, &a);
-    UiAnim_SetTargetTo(0.0f, 11, 0);
+    UiAnim_SetTarget(11, 0, 0.0f);
     UiAnim_SetVisible(11, 0, 0);
     q.elem = 8;
     q.t = 1.0f;
@@ -942,7 +936,7 @@ void Option_ResetLayoutB(void) {
     a.pos = option_data_001F2B20[0];
     a.elem_of = 0;
     UiAnim_Set(12, &q, &a);
-    UiAnim_SetTargetTo(1.0f, 12, 0);
+    UiAnim_SetTarget(12, 0, 1.0f);
     UiAnim_SetVisible(12, 0, 0);
 }
 

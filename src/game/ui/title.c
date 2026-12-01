@@ -73,7 +73,6 @@ s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 void Snd_PlaySe(s32 a, u8 b);
 void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
-s32 UiAnim_SetTarget(f32, s32, s32);
 s32 Strm_PlayFile(s32, s32, s32);
 s8 *Save_GetSlotInfo(s32);
 s64 Strm_GetParam(s32);
@@ -417,10 +416,10 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
                 title_bss_004A4390[0] = 1;
             }
             SaveSys_SetPort(0);
-            UiAnim_SetTarget(0.0f, 0, 1);
+            UiAnim_SetTarget(0, 1, 0.0f);
         } else {
             title_bss_004A4394[0] = 1;
-            UiAnim_SetTarget(0.0f, 0, 1);
+            UiAnim_SetTarget(0, 1, 0.0f);
         }
     }
     if (title_bss_004A4394[0] == 1) {
@@ -428,7 +427,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
         if (!(title_bss_004A4398[0] <= 30.0f) && (p->x4 & 0x2008)) {
             switch (cur) {
             case 0:
-                if (UiAnim_SetTarget(-3.0f, 0, 1)) {
+                if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     ((F *)title_bss_004A43AC)[0].b1 = 1;
                     Snd_PlaySe(0x69, p->xE);
                     D_004A43A2[0] = 7;
@@ -436,7 +435,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
                 }
                 break;
             case 1:
-                if (UiAnim_SetTarget(-3.0f, 0, 1)) {
+                if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     Snd_PlaySe(0x69, p->xE);
                     D_004A43A2[0] = 9;
                     title_bss_004A4394[0] = 2;
@@ -454,7 +453,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
             cur++;
             p->x4 &= ~0x40;
         }
-        if (!UiAnim_SetTarget(*(volatile s32 *)title_bss_004A4390, 0, 0)) {
+        if (!UiAnim_SetTarget(0, 0, *(volatile s32 *)title_bss_004A4390)) {
             title_bss_004A4390[0] = old;
         } else {
             if (cur != title_bss_004A4390[0]) {

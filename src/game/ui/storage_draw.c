@@ -21,14 +21,13 @@ extern UiAnimDraw storage_draw_data_001F32F0;
 
 void Storage_DrawStatus(u8 *unused, f32 f);
 void Storage_Update(S *arg0);
-void StorageProc_Pos(s32 arg0, void *arg1, void *arg2);
+void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Text_Draw(s32, s32, u32, f32, f32, f32);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, s32);
 
 void Storage_Draw(u8 *arg0) {
@@ -89,16 +88,12 @@ void Storage_Open(Word1 *p) {
         a.step = 0;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(D_004A4350[0], 0, 1);
+        UiAnim_SetTarget(0, 1, D_004A4350[0]);
         break;
     case 0x16:
         Storage_Update(p);
         break;
     }
-}
-
-static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) {
-    return UiAnim_SetTarget(v, i, k);
 }
 
 void Storage_Update(S *arg0) {
@@ -136,7 +131,7 @@ void Storage_Update(S *arg0) {
         Shop_RecalcPrices();
         Snd_PlaySe(0x65, arg0->bE);
     }
-    if (UiAnim_SetTargetTo(0, 0, D_004A4350[0]) != 0) {
+    if (UiAnim_SetTarget(0, 0, D_004A4350[0]) != 0) {
         if (D_004A4350[0] != var_s0) {
             Snd_PlaySe(0x66, arg0->bE);
         }
@@ -145,11 +140,11 @@ void Storage_Update(S *arg0) {
     arg0->input = 0;
 }
 
-void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
-    void *sp4C;
+void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+    UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);
-    M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
+    arg1->t = (f32)(arg2->pos - (f32)arg0);
 }
 
 const u8 D_001FD830[0x10] = "BUY ITEM\000\000\000\000\000\000\000\000";
