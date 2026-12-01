@@ -3,6 +3,7 @@
 #define GAME_GFX_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     f32 x[4];
@@ -12,18 +13,35 @@ typedef struct {
     f32 f1C;
 } A3;
 
+/* A point light of the area's two groups (PointLight_Add). Its colour and the two words after
+ * it are blended over the lights near the camera into the radial blur (PointLight_Update). */
 typedef struct {
-    Vec a;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    u16 h20;
-    u8 b22;
-} Ent_PointLight_CalcIntensity;
+    sceVu0FVECTOR pos; /* 0x00 w: its reach */
+    f32 intensity; /* 0x10 percent */
+    f32 exponent; /* 0x14 of the falloff over the reach */
+    f32 unk_18; /* 0x18 added to the facing term */
+    u8 alpha; /* 0x1C */
+    u8 r;
+    u8 g;
+    u8 b;
+    u16 radius; /* 0x20 */
+    u8 angle_step; /* 0x22 */
+    u8 used; /* 0x23 */
+    u8 pad_24[0xC];
+} PointLight;
+
+/* The point lights and their blend. */
+typedef struct {
+    f32 sum[6]; /* 0x000 alpha, r, g, b, radius, angle_step, each weighted by intensity */
+    u8 pad_18[8];
+    PointLight unk_20; /* 0x020 */
+    PointLight blend; /* 0x050 the blended values */
+    PointLight base; /* 0x080 PointLight_Init's defaults */
+    PointLight lights[2][32]; /* 0x0B0 */
+    u8 pad_CB0[4];
+    u16 count[2]; /* 0xCB4 */
+    u8 pad_CB8[8];
+} PointLightState;
 
 typedef union {
     u128 q;

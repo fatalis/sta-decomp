@@ -345,21 +345,6 @@ typedef struct {
 } Byte64;
 
 typedef struct {
-    Vec a;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    u16 h20;
-    u8 b22;
-    u8 used;
-    u8 pad[0xC];
-} Rec30;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;

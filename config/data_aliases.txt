@@ -208,14 +208,6 @@ D_004B6157 = stats_bss_004B5DD0 + 0x387;
 D_004B5F16 = stats_bss_004B5DD0 + 0x146;
 D_004B5F17 = stats_bss_004B5DD0 + 0x147;
 /* point_light */
-D_0030C434 = point_light_bss_0030C420 + 0x14;
-/* point_light_bss */
-D_0030C4BD = point_light_bss_0030C420 + 0x9D;
-D_0030C4BE = point_light_bss_0030C420 + 0x9E;
-D_0030C4BF = point_light_bss_0030C420 + 0x9F;
-D_0030C4C2 = point_light_bss_0030C420 + 0xA2;
-D_0030C4C3 = point_light_bss_0030C420 + 0xA3;
-D_0030D0D4 = point_light_bss_0030C420 + 0xCB4;
 D_0030D0EC = glow_init_bss_0030D0E0 + 0xC;
 D_0030D188 = glow_init_bss_0030D180 + 0x8;
 D_0030D58A = glow_init_bss_0030D180 + 0x40A;
@@ -365,12 +357,6 @@ save_system_step_bss_004BC394 = save_system_step_bss_004BC380 + 0x14;
 save_system_step_bss_004BC39C = save_system_step_bss_004BC380 + 0x1C;
 D_004BC3A0 = save_system_step_bss_004BC380 + 0x20;
 D_004BC740 = save_system_step_bss_004BC380 + 0x3C0;
-/* point_light_bss_0030C420 */
-point_light_bss_0030C424 = point_light_bss_0030C420 + 0x4;
-point_light_bss_0030C428 = point_light_bss_0030C420 + 0x8;
-point_light_bss_0030C42C = point_light_bss_0030C420 + 0xC;
-D_0030C430 = point_light_bss_0030C420 + 0x10;
-point_light_bss_0030C48C = point_light_bss_0030C420 + 0x6C;
 /* menu_bss_00317230 */
 map_command_bss_00317238 = menu_bss_00317230 + 0x8;
 player_bss_0031723C = menu_bss_00317230 + 0xC;
