@@ -106,8 +106,9 @@ typedef struct {
     u16 off;
 } ScriptLabel;
 
-/* A script's context; an actor has the handle of one (Actor.script). */
-typedef struct {
+/* A script's context; an actor and a map area have the handle of one (Actor.script,
+   MapObjArea.script). */
+typedef struct ScriptMgr {
     s32 id;
     u32 count; /* of slots */
     s32 *file; /* handle of the loaded script file; labels and pcs are offsets from it */
@@ -246,6 +247,8 @@ void Script_StoreGlobal(void *a0_in, ScrVar *a1_in, s32 a2, s32 a3);
 void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2);
 void Script_FetchOperand(void *a0, void *a1, void *a2_in, void *a3_in);
 s32 Script_RunEvent(ScriptMgr *o, s32 i);
+u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner);
+u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner);
 void MapCmd_GetGlow(s32 *a0);
 void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o);
 #endif

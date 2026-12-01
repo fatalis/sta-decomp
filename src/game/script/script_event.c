@@ -60,7 +60,7 @@ s32 Script_RunAll(s32 o_in) {
     return 0;
 }
 
-u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
+u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, void *owner) {
     u32 i;
     u32 n;
     ScriptSlot *s;
@@ -83,7 +83,7 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
         }
     }
     s->event = arg1;
-    s->owneri = arg2;
+    s->owner = owner;
     s->label = Script_FindLabel(arg0, arg1 & 0xFFFF);
     s->pc = *arg0->file + s->label;
     s->stack_base = 0;
@@ -101,8 +101,8 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
     return i;
 }
 
-void Script_SendEvent(s32 arg0, s32 arg1, s32 arg2) {
-    Script_SendEventImpl((void *)arg0, arg1, arg2);
+u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner) {
+    return Script_SendEventImpl(mgr, event, owner);
 }
 
 void Script_InitContext(ScriptMgr **arg0, s32 *arg1, s32 arg2, u32 arg3) {

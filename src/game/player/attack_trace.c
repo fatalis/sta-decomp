@@ -35,7 +35,6 @@ u8 Attack_GetHitMask(FxParticle *o);
 u8 Attack_GetCollFlags(S *a);
 u8 *Attack_GetParams(FxParticle *a);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-void Seg_Init(Float8 *, f32 *, f32 *, f32);
 u8 Enemy_IsBusy(Actor *);
 s32 Attack_Ricochet(void *, void *);
 s32 Attack_SpawnHitEffect(FxParticle *, Actor *, u8, AttackHit *, s32);
@@ -100,8 +99,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         sceVu0CopyVector(&pos, &o->pos);
     }
     e = ent(pt, pi);
-    Seg_Init((Float8 *)(&ray), (f32 *)(&o->unk_100), (f32 *)(&pos),
-            (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
+    Seg_Init(&ray, &o->unk_100, &pos, (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
         C *c = (C *)Attack_GetParams((void *)o) + i1;

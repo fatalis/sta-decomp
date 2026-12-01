@@ -21,25 +21,6 @@
 typedef void (*Fn)(ScriptCmd *);
 
 typedef struct {
-    s16 id;
-    s16 pad;
-    s32 off;
-} Ent_MapObj_FindById;
-
-typedef struct {
-    u8 pad[6];
-    s16 n;
-    u8 pad8[8];
-    Ent_MapObj_FindById e[1];
-} Tbl;
-
-typedef struct {
-    s32 id;
-    u8 pad[0x160];
-    Tbl *x164;
-} Mdl;
-
-typedef struct {
     s32 i;
     s32 pad;
 } W_MapCmd_SetLight;
@@ -78,7 +59,6 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
-s32 Script_SendEvent(s32, s32, s32);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
@@ -102,23 +82,23 @@ s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;
 u8 door_sbss_00202030[4];
 
-u8 *MapObj_FindById(s32 id, s32 key) {
-    Tbl *t;
-    Ent_MapObj_FindById *e;
+u8 *Map_FindMessage(s32 area_id, s32 msg_id) {
+    MapMsgTable *t;
+    MapMsgEntry *e;
     s32 i;
-    Mdl **q;
+    MapObjArea **q;
     s32 j;
-    Mdl ***pp;
+    MapObjArea ***pp;
 
     for (i = 0, pp = map_areas; i < 2; i++, pp++) {
         q = *pp;
-        if (q != NULL && *q != NULL && (*q)->id == id) {
-            t = (*q)->x164;
+        if (q != NULL && *q != NULL && (*q)->id == area_id) {
+            t = (*q)->msg;
             if (t != NULL) {
-                e = t->e;
-                for (j = 0; j < t->n; j++, e++) {
-                    if (e->id == key) {
-                        return (u8 *)t + e->off;
+                e = t->entries;
+                for (j = 0; j < t->count; j++, e++) {
+                    if (e->id == msg_id) {
+                        return (u8 *)t + e->offset;
                     }
                 }
             }
@@ -581,61 +561,61 @@ void MapCmd_MoveObject(ScriptCmd *s) {
     s32 b = s->args[2].v.i;
     s32 c = s->args[3].v.i;
     s32 fl = s->args[5].v.i;
-    f32 *d;
-    f32 *q, *p;
+    MapLightDef *d;
+    MapLightDef *q, *p;
     s32 h = s->args[0].v.i;
     f32 u = 1.0f - t;
 
-    d = (void *)Map_GetFogEntry((MapObj_Find(h)), s->args[1].v.i);
-    p = (void *)Map_GetFogEntry((MapObj_Find(h)), b);
-    q = (void *)Map_GetFogEntry((MapObj_Find(h)), c);
+    d = Map_GetLightDef(MapObj_Find(h), s->args[1].v.i);
+    p = Map_GetLightDef(MapObj_Find(h), b);
+    q = Map_GetLightDef(MapObj_Find(h), c);
     if (d != 0 && p != 0 && q != 0) {
         if (fl & 0x1) {
-            d[16] = p[16] * u + q[16] * t;
-            d[17] = p[17] * u + q[17] * t;
-            d[18] = p[18] * u + q[18] * t;
-            d[19] = p[19] * u + q[19] * t;
+            d->v[4].x = p->v[4].x * u + q->v[4].x * t;
+            d->v[4].y = p->v[4].y * u + q->v[4].y * t;
+            d->v[4].z = p->v[4].z * u + q->v[4].z * t;
+            d->v[4].w = p->v[4].w * u + q->v[4].w * t;
         }
         if (fl & 0x2) {
-            d[4] = p[4] * u + q[4] * t;
-            d[5] = p[5] * u + q[5] * t;
-            d[6] = p[6] * u + q[6] * t;
-            d[7] = p[7] * u + q[7] * t;
-            d[0] = p[0] * u + q[0] * t;
-            d[1] = p[1] * u + q[1] * t;
-            d[2] = p[2] * u + q[2] * t;
-            d[3] = p[3] * u + q[3] * t;
+            d->v[1].x = p->v[1].x * u + q->v[1].x * t;
+            d->v[1].y = p->v[1].y * u + q->v[1].y * t;
+            d->v[1].z = p->v[1].z * u + q->v[1].z * t;
+            d->v[1].w = p->v[1].w * u + q->v[1].w * t;
+            d->v[0].x = p->v[0].x * u + q->v[0].x * t;
+            d->v[0].y = p->v[0].y * u + q->v[0].y * t;
+            d->v[0].z = p->v[0].z * u + q->v[0].z * t;
+            d->v[0].w = p->v[0].w * u + q->v[0].w * t;
         }
         if (fl & 0x4) {
-            d[12] = p[12] * u + q[12] * t;
-            d[13] = p[13] * u + q[13] * t;
-            d[14] = p[14] * u + q[14] * t;
-            d[15] = p[15] * u + q[15] * t;
-            d[8] = p[8] * u + q[8] * t;
-            d[9] = p[9] * u + q[9] * t;
-            d[10] = p[10] * u + q[10] * t;
-            d[11] = p[11] * u + q[11] * t;
+            d->v[3].x = p->v[3].x * u + q->v[3].x * t;
+            d->v[3].y = p->v[3].y * u + q->v[3].y * t;
+            d->v[3].z = p->v[3].z * u + q->v[3].z * t;
+            d->v[3].w = p->v[3].w * u + q->v[3].w * t;
+            d->v[2].x = p->v[2].x * u + q->v[2].x * t;
+            d->v[2].y = p->v[2].y * u + q->v[2].y * t;
+            d->v[2].z = p->v[2].z * u + q->v[2].z * t;
+            d->v[2].w = p->v[2].w * u + q->v[2].w * t;
         }
         if (fl & 0x8) {
-            d[20] = p[20] * u + q[20] * t;
+            d->v[5].x = p->v[5].x * u + q->v[5].x * t;
         }
         if (fl & 0x10) {
-            d[21] = p[21] * u + q[21] * t;
+            d->v[5].y = p->v[5].y * u + q->v[5].y * t;
         }
         if (fl & 0x20) {
-            d[22] = p[22] * u + q[22] * t;
+            d->v[5].z = p->v[5].z * u + q->v[5].z * t;
         }
         if (fl & 0x40) {
-            d[23] = p[23] * u + q[23] * t;
+            d->v[5].w = p->v[5].w * u + q->v[5].w * t;
         }
-        Map_UpdateFog((MapObj_Find(h)));
+        Map_UpdateFog(MapObj_Find(h));
     }
 }
 
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x4, 0x8, 0xc, 0x10, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x34, 0x38, 0x3c, 0x40, 0x44], gap at: 0x18. */
 void MapCmd_RotateObject(ScriptCmd *arg0) {
-    u8 *temp_2;
+    MapLightDef *temp_2;
     s32 temp_16;
     f32 temp_f24;
     f32 temp_f23;
@@ -649,82 +629,82 @@ void MapCmd_RotateObject(ScriptCmd *arg0) {
     temp_f22 = arg0->args[4].v.f;
     temp_f21 = arg0->args[5].v.f;
     temp_f20 = arg0->args[6].v.f;
-    temp_2 = (u8 *)((void *)Map_GetFogEntry((MapObj_Find(temp_16)), arg0->args[1].v.i));
+    temp_2 = Map_GetLightDef(MapObj_Find(temp_16), arg0->args[1].v.i);
     if (temp_2 != NULL) {
-        M2C_FIELD(temp_2, f32 *, 0x40) = temp_f24;
-        M2C_FIELD(temp_2, f32 *, 0x44) = temp_f23;
-        M2C_FIELD(temp_2, f32 *, 0x48) = temp_f22;
-        M2C_FIELD(temp_2, f32 *, 0x4C) = temp_f21;
+        temp_2->v[4].x = temp_f24;
+        temp_2->v[4].y = temp_f23;
+        temp_2->v[4].z = temp_f22;
+        temp_2->v[4].w = temp_f21;
         if (temp_f20 != -100.0f) {
-            M2C_FIELD(temp_2, f32 *, 0x50) = temp_f20;
+            temp_2->v[5].x = temp_f20;
         }
-        Map_UpdateFog((MapObj_Find(temp_16)));
+        Map_UpdateFog(MapObj_Find(temp_16));
     }
 }
 
 void MapCmd_StopObject(ScriptCmd *arg0) {
     s32 temp_s0;
-    s8 *temp_v0;
+    MapLightDef *temp_v0;
 
     temp_s0 = arg0->args[0].v.i;
-    temp_v0 = (void *)Map_GetFogEntry((void *)((s32)MapObj_Find(temp_s0)), arg0->args[1].v.i);
+    temp_v0 = Map_GetLightDef(MapObj_Find(temp_s0), arg0->args[1].v.i);
     if (temp_v0 != NULL) {
-        M2C_FIELD(temp_v0, f32 *, 0x10) = (f32)arg0->args[2].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x14) = (f32)arg0->args[3].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x18) = (f32)arg0->args[4].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x1C) = (f32)arg0->args[5].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x30) = (f32)arg0->args[6].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x34) = (f32)arg0->args[7].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x38) = (f32)arg0->args[8].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x3C) = (f32)arg0->args[9].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x40) = (f32)arg0->args[10].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x44) = (f32)arg0->args[11].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x48) = (f32)arg0->args[12].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x4C) = (f32)arg0->args[13].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x50) = (f32)arg0->args[14].v.f;
-        M2C_FIELD(temp_v0, f32 *, 0x54) = (f32)arg0->args[15].v.f;
-        Map_UpdateFog((void *)((s32)MapObj_Find(temp_s0)));
+        temp_v0->v[1].x = (f32)arg0->args[2].v.f;
+        temp_v0->v[1].y = (f32)arg0->args[3].v.f;
+        temp_v0->v[1].z = (f32)arg0->args[4].v.f;
+        temp_v0->v[1].w = (f32)arg0->args[5].v.f;
+        temp_v0->v[3].x = (f32)arg0->args[6].v.f;
+        temp_v0->v[3].y = (f32)arg0->args[7].v.f;
+        temp_v0->v[3].z = (f32)arg0->args[8].v.f;
+        temp_v0->v[3].w = (f32)arg0->args[9].v.f;
+        temp_v0->v[4].x = (f32)arg0->args[10].v.f;
+        temp_v0->v[4].y = (f32)arg0->args[11].v.f;
+        temp_v0->v[4].z = (f32)arg0->args[12].v.f;
+        temp_v0->v[4].w = (f32)arg0->args[13].v.f;
+        temp_v0->v[5].x = (f32)arg0->args[14].v.f;
+        temp_v0->v[5].y = (f32)arg0->args[15].v.f;
+        Map_UpdateFog(MapObj_Find(temp_s0));
     }
 }
 
 void MapCmd_GetObjectState(ScriptCmd *a0) {
-    s8 *p;
+    MapLightDef *p;
     s32 s0;
 
     s0 = a0->args[0].v.i;
-    p = (void *)Map_GetFogEntry((void *)((s32)MapObj_Find(s0)), a0->args[1].v.i);
+    p = Map_GetLightDef(MapObj_Find(s0), a0->args[1].v.i);
     if (p != 0) {
         f32 f;
 
-        f = *(f32 *)(p + 0x10);
+        f = p->v[1].x;
         *(f32 *)Script_GetArgPtr(a0, 2) = f;
-        f = *(f32 *)(p + 0x14);
+        f = p->v[1].y;
         *(f32 *)Script_GetArgPtr(a0, 3) = f;
-        f = *(f32 *)(p + 0x18);
+        f = p->v[1].z;
         *(f32 *)Script_GetArgPtr(a0, 4) = f;
-        f = *(f32 *)(p + 0x1C);
+        f = p->v[1].w;
         *(f32 *)Script_GetArgPtr(a0, 5) = f;
-        f = *(f32 *)(p + 0x30);
+        f = p->v[3].x;
         *(f32 *)Script_GetArgPtr(a0, 6) = f;
-        f = *(f32 *)(p + 0x34);
+        f = p->v[3].y;
         *(f32 *)Script_GetArgPtr(a0, 7) = f;
-        f = *(f32 *)(p + 0x38);
+        f = p->v[3].z;
         *(f32 *)Script_GetArgPtr(a0, 8) = f;
-        f = *(f32 *)(p + 0x3C);
+        f = p->v[3].w;
         *(f32 *)Script_GetArgPtr(a0, 9) = f;
-        f = *(f32 *)(p + 0x40);
+        f = p->v[4].x;
         *(f32 *)Script_GetArgPtr(a0, 10) = f;
-        f = *(f32 *)(p + 0x44);
+        f = p->v[4].y;
         *(f32 *)Script_GetArgPtr(a0, 11) = f;
-        f = *(f32 *)(p + 0x48);
+        f = p->v[4].z;
         *(f32 *)Script_GetArgPtr(a0, 12) = f;
-        f = *(f32 *)(p + 0x4C);
+        f = p->v[4].w;
         *(f32 *)Script_GetArgPtr(a0, 13) = f;
-        f = *(f32 *)(p + 0x50);
+        f = p->v[5].x;
         *(f32 *)Script_GetArgPtr(a0, 14) = f;
-        f = *(f32 *)(p + 0x54);
+        f = p->v[5].y;
         *(f32 *)Script_GetArgPtr(a0, 15) = f;
-        Map_UpdateFog((void *)((s32)MapObj_Find(s0)));
+        Map_UpdateFog(MapObj_Find(s0));
     }
 }
 

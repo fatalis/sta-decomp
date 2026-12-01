@@ -82,7 +82,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m
         }
         s2 = NULL;
         if (a->flags.b5) {
-            s2 = Map_FindFog(o, a->unk_22);
+            s2 = Map_FindFog(o, a->fog_id);
         }
         if (s2 != NULL) {
             Light_CopyColor(&q, &s2->range);
@@ -125,7 +125,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m
     }
 }
 
-u8 MapObj_IsSame(MapObjArea *area, MapObjEntry *entry) {
+u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry) {
     if ((area == NULL) || (entry == NULL)) {
         return 0;
     }

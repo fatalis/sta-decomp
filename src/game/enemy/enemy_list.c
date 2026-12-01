@@ -147,7 +147,6 @@ void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
 void Mdl_SetLayerSimple(MdlDrawMode, u8);
 void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, MdlDrawMode, u8);
-void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
@@ -583,8 +582,8 @@ void Enemy_Draw(Actor *o) {
     if (low) {
         Mdl_SetLayerForMesh(h, o->def->draw_mode, 0);
         Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
-        Light_CopyColor(&v, &o->unk_560);
-        Fog_SetReg(&v, &o->unk_550);
+        Light_CopyColor(&v, &o->fog_range);
+        Fog_SetReg(&v, &o->fog_color);
         for (i = 0; i < o->unk_78; i++) {
             k = o->unk_9A[1][i];
             if (k == 0xFF) {
@@ -615,19 +614,19 @@ void Enemy_Draw(Actor *o) {
         }
         u = 1.0f - f;
         jj = j;
-        q.x = lp(enemy_list_rodata_001FD910[jj * 4], o->unk_550.x, f, u);
-        q.y = lp(enemy_list_rodata_001FD914[jj * 4], o->unk_550.y, f, u);
-        q.z = lp(enemy_list_rodata_001FD918[jj * 4], o->unk_550.z, f, u);
-        q.w = lp(D_001FD91C[jj * 4], o->unk_550.w, f, u);
-        pv.x = o->unk_560.x;
-        pv.y = o->unk_560.y;
-        pv.z = lp(D_001FD950[jj], o->unk_560.z, f, u);
-        pv.w = lp(D_001FD950[jj], o->unk_560.w, f, u);
+        q.x = lp(enemy_list_rodata_001FD910[jj * 4], o->fog_color.x, f, u);
+        q.y = lp(enemy_list_rodata_001FD914[jj * 4], o->fog_color.y, f, u);
+        q.z = lp(enemy_list_rodata_001FD918[jj * 4], o->fog_color.z, f, u);
+        q.w = lp(D_001FD91C[jj * 4], o->fog_color.w, f, u);
+        pv.x = o->fog_range.x;
+        pv.y = o->fog_range.y;
+        pv.z = lp(D_001FD950[jj], o->fog_range.z, f, u);
+        pv.w = lp(D_001FD950[jj], o->fog_range.w, f, u);
         Light_CopyColor(&pv, &pv);
         Fog_SetReg(&pv, &q);
     } else {
-        Light_CopyColor(&pv, &o->unk_560);
-        sceVu0CopyVector(&q, &o->unk_550);
+        Light_CopyColor(&pv, &o->fog_range);
+        sceVu0CopyVector(&q, &o->fog_color);
         Fog_SetReg(&pv, &q);
     }
     if (Enemy_Get5B7b7(o)) {

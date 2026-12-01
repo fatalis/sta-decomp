@@ -483,9 +483,10 @@ typedef struct Actor {
     ActorProc update_move;
     void *attack;
     u8 pad_54C[0x4];
-    Vec unk_550;
-    Vec unk_560;
-    f32 unk_570[4];
+    Vec fog_color; /* the fog Actor_UpdateFog takes from where the actor stands */
+    Vec fog_range;
+    f32 fog_intensity;
+    u8 pad_574[0xC];
     u8 unk_580[0x20];
     union { /* 0x5A0 */
         struct {

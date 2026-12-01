@@ -36,6 +36,7 @@ void Map_UpdateBones(MapObjArea *);
 void Map_UpdateFog(MapObjArea *);
 f32 Vec_DistXZ(Vec *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
+u8 *Map_FindMessage(s32 area_id, s32 msg_id);
 void MapColl_ClampIndex(MapObjArea *a, CollHit *b, CollSegment *c, u8 d, s32 e);
 s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 f2);
 s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f1, u8 f2);
@@ -74,5 +75,5 @@ void Map_UpdateArea(MapObjArea *arg0_in, f32 f);
 void Map_ApplyFogScale(MapObjArea *o);
 /* Functions the game's units call across files. */
 void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *pos, Vec *rot);
-s32 Map_GetFogEntry(void *arg0, s32 arg1);
+MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
 #endif

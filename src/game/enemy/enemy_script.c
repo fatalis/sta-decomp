@@ -72,7 +72,6 @@ extern Float2 enemy_script_sdata_00201C50;
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
 u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
-s32 Script_SendEvent(void *, s32, void *);
 s32 Script_GetResultU8(void *, u8, s32);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsDead(Actor *);
@@ -85,7 +84,6 @@ s8 Player_HoldItem(s16, u8, Vec *, Vec *);
 s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
 u16 Enemy_GetCurrentParamIdx(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
-void *MapObj_FindById(u16, u16);
 u8 Msg_ShowWrap(void *, s32);
 
 Vec *Enemy_Ptr700(Actor *arg0) {
@@ -334,28 +332,28 @@ void EnemyScr_Event2023(Actor *a0, u8 *pa, f32 *pb, f32 *pc) {
 }
 
 void EnemyScr_Event2022(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2022, o);
+    s32 h = Script_SendEvent(*o->script, 0x2022, o);
 
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
 s32 EnemyScr_Event2021(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2021, o);
+    s32 h = Script_SendEvent(*o->script, 0x2021, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, 0);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, 0);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 s32 EnemyScr_Event2020(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2020, o);
+    s32 h = Script_SendEvent(*o->script, 0x2020, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, 0);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, 0);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 void EnemyScr_BroadcastMotionEvent(u8 a, u8 b, u32 c, u32 d) {
@@ -401,27 +399,27 @@ void EnemyScr_BroadcastFrameEvent(u8 a0, u8 a1, u32 a2, u32 a3) {
 }
 
 void EnemyScr_Event2018(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2018, o);
+    s32 h = Script_SendEvent(*o->script, 0x2018, o);
 
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
 void EnemyScr_Event2017OnDeath(Actor *o, s32 d) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2017, o);
+    s32 h = Script_SendEvent(*o->script, 0x2017, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, d);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, d);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
 u32 EnemyScr_Event2016(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2016, o);
+    s32 h = Script_SendEvent(*o->script, 0x2016, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, 0);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, 0);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
@@ -471,12 +469,12 @@ u8 EnemyScr_Event2015(Actor *a0, u32 a1, u32 a2, u32 a3) {
 }
 
 u8 EnemyScr_Event2014(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2014, o);
+    s32 h = Script_SendEvent(*o->script, 0x2014, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, 0);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, 0);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 static inline u16 mk_EnemyScr_Event2013GetMove(u16 lo, u16 hi) {
@@ -575,9 +573,9 @@ void EnemyScr_Event2011GetWeights(Actor *a0, f32 *p0, f32 *p1, f32 *p2, f32 *p3,
 }
 
 void EnemyScr_Event2010(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2010, o);
+    s32 h = Script_SendEvent(*o->script, 0x2010, o);
 
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
@@ -586,23 +584,23 @@ void EnemyScr_Event200F(Actor *a, s32 a1, f32 x, f32 y, f32 z, f32 w) {
     u16 p;
     s32 q;
 
-    h = Script_SendEvent((void *)(*a->script), 0x200F, a);
+    h = Script_SendEvent(*a->script, 0x200F, a);
     p = (x < 30000.0f) ? (u16)(u32)x : 30000;
     q = (z < 30000.0f) ? (u16)(u32)z : 30000;
-    Script_SetArgU8((void *)(*a->script), h, 0, a1);
-    Script_SetArgU16((void *)*a->script, h, 1, p);
-    Script_SetArgF32((void *)(*a->script), h, 2, y);
-    Script_SetArgF32((void *)(*a->script), h, 3, w);
-    Script_SetArgU16((void *)*a->script, h, 4, q);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*a->script), h)) {
+    Script_SetArgU8(*a->script, h, 0, a1);
+    Script_SetArgU16(*a->script, h, 1, p);
+    Script_SetArgF32(*a->script, h, 2, y);
+    Script_SetArgF32(*a->script, h, 3, w);
+    Script_SetArgU16(*a->script, h, 4, q);
+    while ((s8)(s32)(s8)Script_RunEvent(*a->script, h)) {
     }
 }
 
 void EnemyScr_Event200E(Actor *o, s32 d) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x200E, o);
+    s32 h = Script_SendEvent(*o->script, 0x200E, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, d);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, d);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
@@ -648,10 +646,10 @@ void EnemyScr_Event200COnHit(Actor *a0, s32 a1, s32 a2) {
 }
 
 void EnemyScr_Event200B(Actor *o, s32 d) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x200B, o);
+    s32 h = Script_SendEvent(*o->script, 0x200B, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, d);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, d);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
     Enemy_IncCounter6B9(o);
 }
@@ -702,27 +700,27 @@ u8 EnemyScr_Event2003React(Actor *a0, s32 a1) {
 }
 
 u32 EnemyScr_Event2002(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2002, o);
+    s32 h = Script_SendEvent(*o->script, 0x2002, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, 0);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, 0);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 u8 EnemyScr_Event2001(Actor *o, s32 d) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x2001, o);
+    s32 h = Script_SendEvent(*o->script, 0x2001, o);
 
-    Script_SetArgU8((void *)(*o->script), h, 0, d);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    Script_SetArgU8(*o->script, h, 0, d);
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
-    return (u8)Script_GetResultU8((void *)(*o->script), h, 0);
+    return (u8)Script_GetResultU8(*o->script, h, 0);
 }
 
 void EnemyScr_EventInit(Actor *o) {
-    s32 h = Script_SendEvent((void *)(*o->script), 0x7FFF, o);
+    s32 h = Script_SendEvent(*o->script, 0x7FFF, o);
 
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->script), h)) {
+    while ((s8)(s32)(s8)Script_RunEvent(*o->script, h)) {
     }
 }
 
@@ -2012,7 +2010,7 @@ void EnemyCmd_SpawnItem(ScriptCmd *a) {
     u32 v = a->args[0].v.u;
     u8 *p = Script_GetArgPtr(a, 1);
     u8 k = a->args[2].v.u;
-    void *o = MapObj_FindById(v / 1000, v % 1000);
+    void *o = Map_FindMessage((u16)(v / 1000), (u16)(v % 1000));
 
     if (o) {
         if (k == 0) {

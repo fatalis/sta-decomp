@@ -233,7 +233,7 @@ void Actor_UpdateBones(Actor *a) {
     }
 }
 
-void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
+void Actor_UpdateFog(Actor *arg0, MapObjArea *arg1, MapPart *arg2, MapObjEntry *arg3) {
     MapFog *v;
     s32 id;
     f32 k;
@@ -247,14 +247,14 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
         id = -1;
         if (Ent_IsNull0(arg0)) {
             if (arg2 != NULL) {
-                id = M2C_FIELD(arg2, s8 *, 0x25);
+                id = arg2->fog_id;
             } else if (arg3 != NULL) {
-                id = M2C_FIELD(arg3, s8 *, 0x22);
+                id = arg3->fog_id;
             }
-        } else if (arg2 != NULL && ((u64)((s64)M2C_FIELD(arg2, u8 *, 0x28) << 58) >> 63)) {
-            id = M2C_FIELD(arg2, s8 *, 0x25);
-        } else if (arg3 != NULL && ((u64)((s64)M2C_FIELD(arg3, u8 *, 0x24) << 58) >> 63)) {
-            id = M2C_FIELD(arg3, s8 *, 0x22);
+        } else if (arg2 != NULL && arg2->flags.f.b5) {
+            id = arg2->fog_id;
+        } else if (arg3 != NULL && arg3->flags.b5) {
+            id = arg3->fog_id;
         }
         v = Map_FindFog(arg1, id);
         if (v == NULL) {
@@ -263,25 +263,34 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
     }
     if (v != NULL) {
         if ((arg0->unk_5B3.b & 3) < 3) {
-            arg0->unk_550.x = v->color.x;
-            arg0->unk_550.y = v->color.y;
-            arg0->unk_550.z = v->color.z;
-            arg0->unk_550.w = v->color.w;
-            arg0->unk_560.x = v->range.x;
-            arg0->unk_560.y = v->range.y;
-            arg0->unk_560.z = v->range.z;
-            arg0->unk_560.w = v->range.w;
-            arg0->unk_570[0] = v->intensity;
+            arg0->fog_color.x = v->color.x;
+            arg0->fog_color.y = v->color.y;
+            arg0->fog_color.z = v->color.z;
+            arg0->fog_color.w = v->color.w;
+            arg0->fog_range.x = v->range.x;
+            arg0->fog_range.y = v->range.y;
+            arg0->fog_range.z = v->range.z;
+            arg0->fog_range.w = v->range.w;
+            arg0->fog_intensity = v->intensity;
         } else {
-            arg0->unk_550.x = arg0->unk_550.x + D_00222A48[0] * (v->color.x - arg0->unk_550.x);
-            arg0->unk_550.y = arg0->unk_550.y + D_00222A48[0] * (v->color.y - arg0->unk_550.y);
-            arg0->unk_550.z = arg0->unk_550.z + D_00222A48[0] * (v->color.z - arg0->unk_550.z);
-            arg0->unk_550.w = arg0->unk_550.w + D_00222A48[0] * (v->color.w - arg0->unk_550.w);
-            arg0->unk_560.x = arg0->unk_560.x + D_00222A48[0] * (v->range.x - arg0->unk_560.x);
-            arg0->unk_560.y = arg0->unk_560.y + D_00222A48[0] * (v->range.y - arg0->unk_560.y);
-            arg0->unk_560.z = arg0->unk_560.z + D_00222A48[0] * (v->range.z - arg0->unk_560.z);
-            arg0->unk_560.w = arg0->unk_560.w + D_00222A48[0] * (v->range.w - arg0->unk_560.w);
-            arg0->unk_570[0] = arg0->unk_570[0] + D_00222A48[0] * (v->intensity - arg0->unk_570[0]);
+            arg0->fog_color.x =
+                    arg0->fog_color.x + D_00222A48[0] * (v->color.x - arg0->fog_color.x);
+            arg0->fog_color.y =
+                    arg0->fog_color.y + D_00222A48[0] * (v->color.y - arg0->fog_color.y);
+            arg0->fog_color.z =
+                    arg0->fog_color.z + D_00222A48[0] * (v->color.z - arg0->fog_color.z);
+            arg0->fog_color.w =
+                    arg0->fog_color.w + D_00222A48[0] * (v->color.w - arg0->fog_color.w);
+            arg0->fog_range.x =
+                    arg0->fog_range.x + D_00222A48[0] * (v->range.x - arg0->fog_range.x);
+            arg0->fog_range.y =
+                    arg0->fog_range.y + D_00222A48[0] * (v->range.y - arg0->fog_range.y);
+            arg0->fog_range.z =
+                    arg0->fog_range.z + D_00222A48[0] * (v->range.z - arg0->fog_range.z);
+            arg0->fog_range.w =
+                    arg0->fog_range.w + D_00222A48[0] * (v->range.w - arg0->fog_range.w);
+            arg0->fog_intensity =
+                    arg0->fog_intensity + D_00222A48[0] * (v->intensity - arg0->fog_intensity);
         }
     }
 }
@@ -1189,7 +1198,7 @@ void Actor_ProcessHitEvents(Actor *a) {
             (*(ActorBody **)(b + 0x10))->unk_114 = 0;
         }
     }
-    Actor_SpawnEffect(a, obj, r1, r2);
+    Actor_UpdateFog(a, obj, r1, r2);
     if (Ent_IsNull0(a)) {
         if (map_areas[0]) {
             MapObjArea *o = *map_areas[0];

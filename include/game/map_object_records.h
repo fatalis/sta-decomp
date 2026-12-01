@@ -22,7 +22,7 @@ typedef struct {
     s8 unk_22;
     u8 pad_23;
     u8 unk_24;
-    s8 unk_25;
+    s8 fog_id; /* its MapFog (Map_FindFog) when flags b5 is set */
     u8 pad_26[2];
     Flags8 flags;
     u8 pad_29[3];
@@ -96,7 +96,7 @@ typedef struct {
     u8 pad_1C[4];
     u8 unk_20;
     s8 unk_21;
-    s8 unk_22;
+    s8 fog_id; /* its MapFog (Map_FindFog) when flags.b5 is set */
     u8 pad_23;
     struct {
         u8 b0 : 1;
@@ -280,13 +280,28 @@ typedef struct {
     u8 enemy_limit; /* Map_UpdateEnemySpawns spawns no counted enemy beyond it */
 } MapSys;
 
+/* An entry of an area's message table: the message's id and its offset from the table. */
+typedef struct {
+    s16 id;
+    s16 pad_02;
+    s32 offset;
+} MapMsgEntry;
+
+/* An area's message table (MapObjArea.msg, the MSG chunk's data). */
+typedef struct {
+    u8 pad_00[6];
+    s16 count;
+    u8 pad_08[8];
+    MapMsgEntry entries[1];
+} MapMsgTable;
+
 /* A loaded map area (MapObj_Find). The chunk offsets and counts are what Map_FindChunk reads
    from the area's STAM chunks, named for the chunk tag. */
 typedef struct MapObjArea {
     s32 id;
     MdlRes **res;
     s8 **work;
-    s32 *script;
+    struct ScriptMgr **script;
     Vec offset;
     s32 unk_20;
     s32 *file; /* the area's STAM file (Map_AllocAreaBuf); res and the script are made from it */
@@ -344,7 +359,7 @@ typedef struct MapObjArea {
     MapSys *sys;
     MapAreaLink *links; /* sys->links */
     s8 *scr;
-    s8 *msg;
+    MapMsgTable *msg;
     MapFog *fog;
     MapPointLight *eff;
     MapObjNode *nodes;

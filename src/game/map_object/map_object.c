@@ -2,6 +2,7 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/map.h"
+#include "game/script.h"
 #include "game/mdl.h"
 #include "game/model.h"
 #include "game/map_object_records.h"
@@ -44,7 +45,6 @@ MapFog map_default_fog = {
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-void Script_SendEvent(s32, s32, s32);
 
 void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     f32 v[4];
@@ -156,7 +156,7 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     }
     if (a->scr_offset) {
         a->script = Pool_Alloc(D_002022C4, 0x963C);
-        Script_InitContext((ScriptMgr **)a->script, a->file, a->scr_offset, 0x3F);
+        Script_InitContext(a->script, a->file, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
     sfx_all_sbss_00201F2C = saved;

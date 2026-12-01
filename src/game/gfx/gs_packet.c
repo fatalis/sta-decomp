@@ -2,6 +2,7 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
+#include "game/map.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
@@ -25,7 +26,6 @@ extern volatile u64 gs_packet_bss_002F1500[0x2];
 extern volatile u64 gs_packet_bss_002F1410[0x2];
 extern s32 gs_packet_sdata_00201C5C;
 extern Mtx matrix_from_data_001F2170;
-extern Vec gfx_build_view_matrices_bss_004B4BD0;
 extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
         gs_packet_bss_002F112C[];
 extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002F1138[],

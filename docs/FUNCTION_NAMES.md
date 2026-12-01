@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 232 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 236 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
-| 0 | best guess from shape and callees | 1164 |
+| 0 | best guess from shape and callees | 1160 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -163,6 +163,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B13B0` | `MapObj_SetCamera` -> `MapObj_SetBgColor`, 0 -> 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 | 2026-12-01 | `0015D580` | `TextColour_Get` -> `Glow_Get`, 1 -> 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | 2026-12-01 | `0018A410` | `Menu_SetParam` -> `Menu_SetPool`, 0 -> 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
+| 2026-12-01 | `00179DB0` | `MapObj_FindById` -> `Map_FindMessage`, 0 -> 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
+| 2026-12-01 | `001B40F0` | `Map_GetFogEntry` -> `Map_GetLightDef`, 0 -> 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Fog_BuildPlanes); the script commands that edit a light definition take it from here |
+| 2026-12-01 | `001B8F30` | `MapObj_IsSame` -> `MapObj_GetMaterial`, 0 -> 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
+| 2026-12-01 | `001374E0` | `Actor_SpawnEffect` -> `Actor_UpdateFog`, 0 -> 2 | takes the MapFog of the part or placed object the actor stands on (Map_FindFog by its fog_id, Map_GetDefaultFog otherwise) and copies its colour, range and intensity into the actor's fog_color / fog_range / fog_intensity, or blends towards them; it spawns nothing |
 
 ## Functions
 
@@ -303,7 +307,7 @@ A certainty change without a rename is logged the same way.
 | `00136700` | Enemy_InitState | 1 |  |
 | `00136DB0` | Actor_BuildLookMatrix | 0 |  |
 | `001370A0` | Actor_UpdateBones | 0 |  |
-| `001374E0` | Actor_SpawnEffect | 0 |  |
+| `001374E0` | Actor_UpdateFog | 2 | takes the MapFog of the part or placed object the actor stands on (Map_FindFog by its fog_id, Map_GetDefaultFog otherwise) and copies its colour, range and intensity into the actor's fog_color / fog_range / fog_intensity, or blends towards them; it spawns nothing |
 | `00137730` | Actor_OffsetColliders | 1 |  |
 | `00137870` | Actor_CollideCapsules | 0 |  |
 | `00137E60` | Actor_CollideCapsulesB | 0 |  |
@@ -1129,7 +1133,7 @@ A certainty change without a rename is logged the same way.
 | `00179040` | Lz_Decompress | 2 |  |
 | `00179720` | Bits_Read | 2 |  |
 | `001797E0` | Lz_DecompressB | 1 |  |
-| `00179DB0` | MapObj_FindById | 0 |  |
+| `00179DB0` | Map_FindMessage | 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
 | `00179E50` | Event_FindEnemyByMotion | 0 |  |
 | `00179F10` | Event_CheckTalk | 0 |  |
 | `00179F80` | Event_CheckTrigger | 0 |  |
@@ -1762,7 +1766,7 @@ A certainty change without a rename is logged the same way.
 | `001B3F80` | Map_FilterTranslucent | 0 |  |
 | `001B3FD0` | Map_Draw | 1 |  |
 | `001B40B0` | Map_ApplyFogScale | 2 | passes the area's SYS fog_scale to Gfx_SetFogScale and does nothing else |
-| `001B40F0` | Map_GetFogEntry | 0 |  |
+| `001B40F0` | Map_GetLightDef | 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Fog_BuildPlanes); the script commands that edit a light definition take it from here |
 | `001B4100` | Map_UpdateFog | 0 |  |
 | `001B41C0` | Map_UpdateSfxVisibility | 0 |  |
 | `001B43A0` | Map_UpdateEnemySpawns | 0 |  |
@@ -1788,7 +1792,7 @@ A certainty change without a rename is logged the same way.
 | `001B70E0` | Map_AllocAreaBuf | 1 |  |
 | `001B7190` | Map_SetupPointLights | 0 |  |
 | `001B7290` | Map_SetupAmbient | 0 |  |
-| `001B72F0` | Map_GetDefaultFog | 2 | returns the fog record callers use when Map_FindFog finds none (Actor_SpawnEffect), whose colour and range Map_SetupAmbient writes |
+| `001B72F0` | Map_GetDefaultFog | 2 | returns the fog record callers use when Map_FindFog finds none (Actor_UpdateFog), whose colour and range Map_SetupAmbient writes |
 | `001B7300` | Map_FindFog | 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
 | `001B7380` | Map_SetupLights | 0 |  |
 | `001B7470` | Map_SetPools | 0 |  |
@@ -1811,7 +1815,7 @@ A certainty change without a rename is logged the same way.
 | `001B85B0` | MapObj_Hit | 0 |  |
 | `001B87C0` | MapObj_SetAnimFrame | 0 |  |
 | `001B8A60` | MapObj_DrawAll | 0 |  |
-| `001B8F30` | MapObj_IsSame | 0 |  |
+| `001B8F30` | MapObj_GetMaterial | 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | `001B8F70` | Door_CheckOpen | 0 |  |
 | `001B90F0` | Door_UpdateLocked | 0 |  |
 | `001B9360` | Chest_CheckOpen | 0 |  |

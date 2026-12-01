@@ -106,7 +106,6 @@ void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
-void Seg_Init(Float8 *, f32 *, f32 *, f32);
 s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 
 /* .rodata */

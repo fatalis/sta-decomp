@@ -24,7 +24,7 @@ void MapObj_UpdateAll(MapObjArea *, f32);
 void MapObj_Create(struct MdlPool *a0, MapObjArea *o, s32 a2);
 s32 MapObj_Hit(u16 *attack, CollHit *hit);
 s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r);
-u8 MapObj_IsSame(MapObjArea *area, MapObjEntry *entry);
+u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry);
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
 MapFog *Map_GetDefaultFog(void);

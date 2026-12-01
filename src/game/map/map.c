@@ -4,6 +4,7 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/map.h"
+#include "game/script.h"
 #include "game/item.h"
 #include "game/math.h"
 #include "game/effect.h"
@@ -56,7 +57,6 @@ s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Task_Register(void (*)());
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
-void Script_SendEvent(s32, s32, s32);
 
 void Map_StreamUpdate(void) {
     u8 buf[0x100];
@@ -326,7 +326,7 @@ void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
 }
 
 void MapObj_SendEvent(MapObjArea *arg0, s32 arg1) {
-    s32 *temp_6;
+    ScriptMgr **temp_6;
 
     if (arg0 != NULL) {
         temp_6 = arg0->script;

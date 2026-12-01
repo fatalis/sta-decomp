@@ -340,7 +340,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
             ((El_Map_DrawArea *)s1)[i + 2].m[0].m[3].w = 1.0f;
             ((El_Map_DrawArea *)s1)[i + 1].m[3].m[3].w = 1.0f;
         }
-        r = e->flags.f.b5 ? Map_FindFog(o, e->unk_25) : 0;
+        r = e->flags.f.b5 ? Map_FindFog(o, e->fog_id) : 0;
         if (r != 0) {
             Light_CopyColor(&X, &r->range);
             Fog_SetReg(&X, &r->color);
@@ -411,8 +411,8 @@ void Map_ApplyFogScale(MapObjArea *o) {
     Gfx_SetFogScale(v);
 }
 
-s32 Map_GetFogEntry(void *arg0, s32 arg1) {
-    return M2C_FIELD(arg0, s32 *, 0x144) + (arg1 << 7);
+MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i) {
+    return &area->ltd[i];
 }
 
 void Map_UpdateFog(MapObjArea *a) {
@@ -762,7 +762,7 @@ void Map_ResetArea(MapObjArea *a) {
         a->eff = (MapPointLight *)(base + a->eff_offset);
     }
     a->scr = a->scr_offset ? (s8 *)(base + a->scr_offset) : 0;
-    a->msg = a->msg_offset ? (s8 *)(base + a->msg_offset) : 0;
+    a->msg = a->msg_offset ? (MapMsgTable *)(base + a->msg_offset) : 0;
     a->grp = (u32 *)(base + a->grp_offset);
     a->sys = (MapSys *)(base + a->sys_offset);
     a->nodes = (MapObjNode *)(base + a->node_offset);

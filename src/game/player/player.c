@@ -188,7 +188,6 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
 void Mdl_SetLayerTex(s32, MdlDrawMode, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, MdlDrawMode, s32);
-void Seg_Init(Float8 *, f32 *, f32 *, f32);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
@@ -356,8 +355,8 @@ void Player_UpdateArea(Actor *a) {
     MapObjArea *m;
     MapObjArea *mm;
     MapAreaLink *link;
-    u8 *e;
-    f32 *k;
+    MdlLights *e;
+    MapLightDef *k;
     f32 f;
     Word1b col;
     MtxF mt;
@@ -428,21 +427,21 @@ void Player_UpdateArea(Actor *a) {
         col.c.b = Lerpf(u2f(col.c.b), u2f(m->sys->bg_color[2]), f);
         col.c.a = Lerpf(u2f(col.c.a), u2f(m->sys->bg_color[3]), f);
         gs_packet_sdata_00201C5C = col.w;
-        k = (f32 *)Map_GetFogEntry(m, 0);
-        player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k[0], f);
-        player_data_001F2084[0] = Lerpf(player_data_001F2084[0], k[1], f);
-        player_data_001F208C[0] = Lerpf(player_data_001F208C[0], k[3], f);
-        player_data_001F2090[0] = Lerpf(player_data_001F2090[0], k[8], f);
-        player_data_001F2094[0] = Lerpf(player_data_001F2094[0], k[9], f);
-        player_data_001F209C[0] = Lerpf(player_data_001F209C[0], k[11], f);
-        player_data_001F20C0[0] = Lerpf(player_data_001F20C0[0], k[4], f);
-        player_data_001F20C4[0] = Lerpf(player_data_001F20C4[0], k[5], f);
-        player_data_001F20C8[0] = Lerpf(player_data_001F20C8[0], k[6], f);
-        player_data_001F20D0[0] = Lerpf(player_data_001F20D0[0], k[4], f);
-        player_data_001F20D4[0] = Lerpf(player_data_001F20D4[0], k[5], f);
-        player_data_001F20D8[0] = Lerpf(player_data_001F20D8[0], k[6], f);
-        sceVu0InterVector(player_data_001F2070, k + 0x14, player_data_001F2070, f);
-        sceVu0InterVector(matrix_from_data_001F2100, k + 0x10, matrix_from_data_001F2100, f);
+        k = Map_GetLightDef(m, 0);
+        player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k->v[0].x, f);
+        player_data_001F2084[0] = Lerpf(player_data_001F2084[0], k->v[0].y, f);
+        player_data_001F208C[0] = Lerpf(player_data_001F208C[0], k->v[0].w, f);
+        player_data_001F2090[0] = Lerpf(player_data_001F2090[0], k->v[2].x, f);
+        player_data_001F2094[0] = Lerpf(player_data_001F2094[0], k->v[2].y, f);
+        player_data_001F209C[0] = Lerpf(player_data_001F209C[0], k->v[2].w, f);
+        player_data_001F20C0[0] = Lerpf(player_data_001F20C0[0], k->v[1].x, f);
+        player_data_001F20C4[0] = Lerpf(player_data_001F20C4[0], k->v[1].y, f);
+        player_data_001F20C8[0] = Lerpf(player_data_001F20C8[0], k->v[1].z, f);
+        player_data_001F20D0[0] = Lerpf(player_data_001F20D0[0], k->v[1].x, f);
+        player_data_001F20D4[0] = Lerpf(player_data_001F20D4[0], k->v[1].y, f);
+        player_data_001F20D8[0] = Lerpf(player_data_001F20D8[0], k->v[1].z, f);
+        sceVu0InterVector(player_data_001F2070, &k->v[5], player_data_001F2070, f);
+        sceVu0InterVector(matrix_from_data_001F2100, &k->v[4], matrix_from_data_001F2100, f);
         matrix_from_data_001F210C[0] = 127.9f;
         v.x = 0.0f;
         v.y = 0.0f;
@@ -458,23 +457,23 @@ void Player_UpdateArea(Actor *a) {
         player_sbss_002022DC += 1.0f;
         if (n != 0) {
             if (n->unk_22 != -1) {
-                e = ((s8 *)m->lights) + n->unk_22 * 0xA0;
+                e = &m->lights[n->unk_22];
             } else if (n->unk_21 != -1) {
-                e = ((s8 *)m->lights) + n->unk_21 * 0xA0;
+                e = &m->lights[n->unk_21];
             } else {
-                e = (u8 *)&glow_init_bss_0030D0E0;
+                e = &glow_init_bss_0030D0E0;
             }
-            sceVu0InterVector((Vec *)player_bss_004B4C40, e, (Vec *)player_bss_004B4C40, 0.2f);
-            sceVu0InterVector(player_bss_004B4C50, e + 0x10, player_bss_004B4C50, 0.2f);
-            sceVu0InterVector(player_bss_004B4C60, e + 0x20, player_bss_004B4C60, 0.2f);
-            sceVu0InterVector(player_bss_004B4C70, e + 0x30, player_bss_004B4C70, 0.2f);
-            sceVu0InterVector(player_bss_004B4C80, e + 0x40, player_bss_004B4C80, 0.2f);
-            sceVu0InterVector(player_bss_004B4C90, e + 0x50, player_bss_004B4C90, 0.2f);
-            sceVu0InterVector(player_bss_004B4CA0, e + 0x60, player_bss_004B4CA0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CB0, e + 0x70, player_bss_004B4CB0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CC0, e + 0x80, player_bss_004B4CC0, 0.2f);
+            sceVu0InterVector((Vec *)player_bss_004B4C40, e->amb, (Vec *)player_bss_004B4C40, 0.2f);
+            sceVu0InterVector(player_bss_004B4C50, e->dir[0], player_bss_004B4C50, 0.2f);
+            sceVu0InterVector(player_bss_004B4C60, e->dir[1], player_bss_004B4C60, 0.2f);
+            sceVu0InterVector(player_bss_004B4C70, e->dir[2], player_bss_004B4C70, 0.2f);
+            sceVu0InterVector(player_bss_004B4C80, e->dir[3], player_bss_004B4C80, 0.2f);
+            sceVu0InterVector(player_bss_004B4C90, e->col[0], player_bss_004B4C90, 0.2f);
+            sceVu0InterVector(player_bss_004B4CA0, e->col[1], player_bss_004B4CA0, 0.2f);
+            sceVu0InterVector(player_bss_004B4CB0, e->col[2], player_bss_004B4CB0, 0.2f);
+            sceVu0InterVector(player_bss_004B4CC0, e->col[3], player_bss_004B4CC0, 0.2f);
             sceVu0InterVector(
-                    (Vec *)player_bss_004B4CD0, e + 0x90, (Vec *)player_bss_004B4CD0, 0.2f);
+                    (Vec *)player_bss_004B4CD0, e->unk_90, (Vec *)player_bss_004B4CD0, 0.2f);
             player_bss_004B4CDC[0] = 127.9f;
         }
     }
@@ -3517,7 +3516,7 @@ void Player_OnHitObject(CollHit *a, Attack *b) {
             } else {
                 m = 8;
             }
-            r = MapObj_IsSame(a->object, a->entry);
+            r = MapObj_GetMaterial(a->object, a->entry);
             Equip_WearWeaponOnHit(m, r);
         } else {
             r = 2;

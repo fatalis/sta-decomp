@@ -53,15 +53,15 @@ void Coll_ClosestPointB(Vec *o, Vec *a, Vec *b) {
     o->w = 1.2f * b->w;
 }
 
-void Seg_Init(Float8 *r, f32 *from, f32 *to, f32 w) {
+void Seg_Init(CollSegment *seg, Vec *from, Vec *to, f32 radius) {
     f32 len;
 
-    sceVu0CopyVector(r->a, from);
-    sceVu0SubVector(r->b, to, from);
-    len = sqrtf(sceVu0InnerProduct(r->b, r->b));
-    sceVu0ScaleVector(r->b, r->b, 1.0f / len);
-    r->a[3] = w;
-    r->b[3] = len;
+    sceVu0CopyVector(seg->p, from);
+    sceVu0SubVector(seg->d, to, from);
+    len = sqrtf(sceVu0InnerProduct(seg->d, seg->d));
+    sceVu0ScaleVector(seg->d, seg->d, 1.0f / len);
+    seg->p[3] = radius;
+    seg->d[3] = len;
 }
 
 s32 Coll_SweepSegments(
