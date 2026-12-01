@@ -423,8 +423,7 @@ segments:
       - [0x08E470, c, game/ui/loading_visible]
       - [0x08E480, c, game/ui/option]
       - [0x091820, c, game/ui/option_lerp]
-      - [0x091CB0, c, game/ui/load_menu_draw]
-      - [0x092110, c, game/ui/load_menu]
+      - [0x091CB0, c, game/ui/load_menu]
       - [0x0945B0, c, game/ui/load_menu_card]
       - [0x094EE0, c, game/ui/ending_play]
       - [0x0952B0, c, game/ui/databook]
@@ -701,9 +700,7 @@ segments:
       - [0x0F2A50, .data, game/ui/save_menu]
       - [0x0F2A70, .data, game/ui/loading_draw]
       - [0x0F2A90, .data, game/ui/option]
-      - [0x0F2DA0, .data, game/data/option_lerp_data]
-      - [0x0F2DC0, .data, game/ui/load_menu_draw]
-      - [0x0F2DE0, .data, game/ui/load_menu]
+      - [0x0F2DA0, .data, game/ui/load_menu]
       - [0x0F2E00, .data, game/ui/databook]
       - [0x0F2E80, .data, game/ui/databook_char_update_wrap]
       - [0x0F2F00, .data, game/ui/databook_item_reset]
@@ -805,9 +802,7 @@ segments:
       - [0x0FCDF0, .rodata, game/ui/loading_draw]
       - [0x0FCE08, .rodata, game/data/option_rodata]
       - [0x0FD000, .rodata, game/ui/option]
-      - [0x0FD128, .rodata, game/data/option_rodata2]
-      - [0x0FD1A0, .rodata, game/ui/load_menu]
-      - [0x0FD208, .rodata, game/data/load_menu_rodata]
+      - [0x0FD128, .rodata, game/ui/load_menu]
       - [0x0FD210, .rodata, game/ui/load_menu_card]
       - [0x0FD230, .rodata, game/ui/ending_play]
       - [0x0FD268, .rodata, game/ui/databook]
@@ -942,7 +937,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x0020211C, name: game/ui/save_menu_slot }
       - { start: 0x101E80, type: .sbss, vram: 0x00202128, name: game/ui/option }
       - { start: 0x101E80, type: .sbss, vram: 0x00202134, name: game/ui/option_lerp }
-      - { start: 0x101E80, type: .sbss, vram: 0x0020213C, name: game/data/sbss_201EC0_20213C }
+      - { start: 0x101E80, type: .sbss, vram: 0x0020213C, name: game/ui/load_menu }
       - { start: 0x101E80, type: .sbss, vram: 0x00202144, name: game/ui/ending_play }
       - { start: 0x101E80, type: .sbss, vram: 0x00202154, name: game/ui/databook }
       - { start: 0x101E80, type: .sbss, vram: 0x00202184, name: game/ui/databook_char_update_wrap }

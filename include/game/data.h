@@ -171,8 +171,6 @@ extern struct MdlPool *item_object_sbss_002022A0;
 extern struct Obj3D *D_002022A4;
 extern s32 item_object_spawn_sbss_0020228C;
 extern f32 load_menu_draw_sbss_0020213C;
-extern s8 load_menu_rodata_001FD188[];
-extern s8 load_menu_rodata_001FD208[];
 extern s32 load_menu_sbss_00202140;
 extern u8 lz_decompress_b_sbss_00202028;
 extern u32 lz_decompress_b_sbss_0020202C;

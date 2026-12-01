@@ -7,6 +7,121 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/sound.h"
+#include "game/math.h"
+
+typedef struct {
+    s32 v[5];
+} T5;
+
+Mtx2 load_menu_data_001F2DA0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
+f32 load_menu_bss_004A1190[0x4];
+s32 load_menu_bss_004A1180[0x4];
+MenuDialog load_menu_bss_004A1150;
+Flags8 load_menu_bss_004A1140[0x10 / sizeof(Flags8)];
+s32 load_menu_bss_004A1130[0x4];
+s32 load_menu_bss_004A1120[0x4];
+MenuDialog D_004A10F0;
+s32 load_menu_sbss_00202140;
+f32 load_menu_draw_sbss_0020213C;
+
+void LoadMenu_DrawList(MenuEvent *o) {
+    f32 x;
+    f32 y;
+    UiColor z;
+    T5 tbl;
+    UiElem ob;
+    UiList *l;
+    UiSpriteGroup *t;
+    s32 off;
+    u32 j;
+    s32 i;
+    s32 n;
+    s32 v;
+
+    tbl = D_001F2DC0;
+    l = MenuLayout_Get(4)->lists[1];
+    t = MenuLayout_GetGroups(4);
+    Menu_SetFlags(8);
+    Ui_BeginSprites();
+    if (o->event == 0x16) {
+        load_menu_bss_004A1138[0] += 8.0f;
+    }
+    Ui_SetAlphaClamped((s32)load_menu_bss_004A1138[0]);
+    switch (load_menu_bss_004A112C[0]) {
+    case 1:
+        load_menu_draw_sbss_0020213C = Approachf(load_menu_draw_sbss_0020213C, 2.0f, 2.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_bss_004A112C[0] = 10;
+            load_menu_bss_004A1120[0] = 6;
+            load_menu_draw_sbss_0020213C = 15.0f;
+        } else {
+            load_menu_bss_004A113C[0] -= 1.0f;
+        }
+        break;
+    case 3:
+        load_menu_draw_sbss_0020213C = Approachf(load_menu_draw_sbss_0020213C, 13.0f, 2.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_draw_sbss_0020213C = 0.0f;
+            load_menu_bss_004A112C[0] = 10;
+            load_menu_bss_004A1120[0] = 0;
+        } else {
+            load_menu_bss_004A113C[0] -= 1.0f;
+        }
+        break;
+    case 10:
+        load_menu_draw_sbss_0020213C =
+                Approachf(load_menu_draw_sbss_0020213C, load_menu_bss_004A1120[0] + 4, 5.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A112C[0] = 0;
+            load_menu_bss_004A1140[0].f.b0 = 1;
+        } else {
+            load_menu_bss_004A113C[0] -= 1.0f;
+        }
+        break;
+    default:
+        load_menu_draw_sbss_0020213C =
+                load_menu_draw_sbss_0020213C -
+                (load_menu_draw_sbss_0020213C - (f32)(load_menu_bss_004A1120[0] + 4)) / 4.0f;
+        break;
+    }
+    n = (s32)load_menu_draw_sbss_0020213C;
+    for (i = 0; i < 5; i++) {
+        v = n - 5;
+        if (v >= 0 && v < 7) {
+            tbl.v[i] = v;
+        } else {
+            tbl.v[i] = -1;
+        }
+        n++;
+    }
+    j = 0;
+    if (j < l->count) {
+        off = 0;
+        do {
+            {
+                u32 k;
+
+                ob = *(UiElem *)((u8 *)l->elems + off);
+                LoadMenu_LerpLayout(&x, &y, &z.c.r, load_menu_draw_sbss_0020213C + (f32)(s32)j);
+                ob.x = x;
+                ob.y = y;
+                ob.color = z;
+                if (tbl.v[k = ((s32)load_menu_draw_sbss_0020213C + j) % l->count] != -1) {
+                    Ui_DrawList(&ob, &t[ob.group], LoadMenu_DrawSlotInfo, tbl.v[k]);
+                }
+            }
+            j++;
+            off += 0x40;
+        } while (j < l->count);
+    }
+    Ui_DrawItemIconEx(
+            o->unk_8 == 0xC, load_menu_bss_004A1140[0].f.b1, 1, 7, load_menu_bss_004A1120[0]);
+    Menu_DrawBackground(0);
+    Ui_SetAlphaClamped(0x80);
+}
 
 typedef struct {
     Flags8 f;
@@ -26,31 +141,9 @@ typedef struct {
 } Menu193E80;
 
 extern Mtx2 load_menu_data_001F2DA0;
-
-extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
-extern const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8)));
-extern const s8 load_menu_rodata_001FD148[0x10] __attribute__((aligned(8)));
-
-extern s8 load_menu_rodata_001FD158[];
-
-extern const s8 load_menu_rodata_001FD170[0x18] __attribute__((aligned(8)));
-
-extern s8 load_menu_rodata_001FD190[];
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
 extern u8 load_menu_bss_004A1194[];
-
-f32 load_menu_bss_004A1190[0x4];
-s32 load_menu_bss_004A1180[0x4];
-MenuDialog load_menu_bss_004A1150;
-Flags8 load_menu_bss_004A1140[0x10 / sizeof(Flags8)];
-s32 load_menu_bss_004A1130[0x4];
-
 extern s32 load_menu_bss_004A1128[];
 extern s32 load_menu_bss_004A1124[];
-
-s32 load_menu_bss_004A1120[0x4];
-MenuDialog D_004A10F0;
 
 void LoadMenu_SelectSlot(MenuEvent *o);
 void LoadMenu_CheckCard(MenuEvent *o, s32 a1);
@@ -100,22 +193,22 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
                     col.b[0] = 0x20;
                     col.b[1] = 0x20;
                 }
-                sprintf(buf, load_menu_rodata_001FD128, idx + 1);
+                sprintf(buf, "SAVEDATA%d", idx + 1);
                 Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
                 break;
             case 2003:
-                sprintf(buf, load_menu_rodata_001FD138, e->hp, e->hp_max);
+                sprintf(buf, "HP %4d/%4d", e->hp, e->hp_max);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2004:
-                sprintf(buf, load_menu_rodata_001FD148, e->mp, e->mp_max);
+                sprintf(buf, "MP %4d/%4d", e->mp, e->mp_max);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2005:
-                Text_Draw(o->left, o->top, load_menu_rodata_001FD158, 0, col, 0.9f);
+                Text_Draw(o->left, o->top, "LOCATION", 0, col, 0.9f);
                 break;
             case 2006:
-                sprintf(buf, load_menu_rodata_001FD170, e->time_h, e->time_m, e->time_s);
+                sprintf(buf, "TIME %2d:%2d:%2d", e->time_h, e->time_m, e->time_s);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2007:
@@ -132,17 +225,17 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
                     col.b[3] = o->color.b[3] * 2;
                     Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
                 } else {
-                    Text_Draw(o->left, o->top, load_menu_rodata_001FD188, 0, col, 1.0f);
+                    Text_Draw(o->left, o->top, " EMPTY ", 0, col, 1.0f);
                 }
                 break;
             case 2005:
-                Text_Draw(o->left, o->top, load_menu_rodata_001FD190, 0, col, 0.9f);
+                Text_Draw(o->left, o->top, "----", 0, col, 0.9f);
                 break;
             case 2003:
             case 2004:
             case 2006:
             case 2007:
-                Text_Draw(o->left, o->top, load_menu_rodata_001FD190, 0, col, 0.9f);
+                Text_Draw(o->left, o->top, "----", 0, col, 0.9f);
                 break;
             }
         }
@@ -575,7 +668,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
             } else if (f < 128.0f) {
                 col.b[3] = col.b[3] * (s32)f / 128.0f;
             }
-            sprintf(buf, load_menu_rodata_001FD208, idx + 1);
+            sprintf(buf, "SLOT %d", idx + 1);
             Text_Draw(8.0f + *px, 4.0f + *py, buf, 0, col, 1.0f);
         }
         break;

@@ -388,13 +388,8 @@ src/game/ui/loading_visible.c
 src/game/data/option_rodata.c
 src/game/ui/option.c
 src/game/ui/option_lerp.c
-src/game/data/option_lerp_data.c
-src/game/ui/load_menu_draw.c
-src/game/data/option_rodata2.c
 src/game/ui/load_menu.c
-src/game/data/load_menu_rodata.c
 src/game/ui/load_menu_card.c
-src/game/data/sbss_201EC0_20213C.c
 src/game/ui/ending_play.c
 src/game/ui/databook.c
 src/game/ui/databook_char_draw.c
