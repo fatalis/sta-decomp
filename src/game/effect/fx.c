@@ -1,5 +1,6 @@
 #include "game/texture.h"
 #include "common.h"
+#include "game/math.h"
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/fx.h"
@@ -35,7 +36,6 @@ extern Tbl vibration_bss_003174F0;
 extern Entry *fx_sbss_00201F94;
 
 void Fx_GetWorldPos(FxParticle *o, Vec *out);
-void Mtx_AxisAngle(f32, Mtx *, Vec *);
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
 
 Tbl vibration_bss_003174F0;
@@ -73,7 +73,7 @@ void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
     if (o->angle != 0.0f) {
         sceVu0CopyVector(&v, o->unk_30);
         v.w = 0.0f;
-        Mtx_AxisAngle(o->angle, &r, &v);
+        Mtx_AxisAngle(&r, &v, o->angle);
         sceVu0MulMatrix(out, out, &r);
     }
     if (o->local) {

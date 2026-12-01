@@ -16,6 +16,7 @@
 #include "game/item.h"
 #include "sdk/math.h"
 #include "game/math.h"
+#include "sdk/libvu0.h"
 
 typedef void (*Fn)(ScriptCmd *);
 
@@ -87,8 +88,6 @@ s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
 s32 Script_SendEvent(s32, s32, s32);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
 void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
@@ -97,17 +96,11 @@ void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
-void sceVu0CopyVector(Vec *, void *);
-void sceVu0CopyMatrix(Mtx *, void *);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
-void sceVu0MulMatrix(void *, void *, void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
-void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
-void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
-void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void Sfx_SetAlpha(s32, f32, MapObjArea *, s32);
 f32 Sfx_GetAlpha(s32);
 void Sfx_SetScale(f32, s32, MapObjArea *, s32);
@@ -2258,9 +2251,9 @@ void MapCmd_SetSfxTransform(ScriptCmd *o) {
     Mtx m;
 
     sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
-    sceVu0RotMatrixZ(WRAP(DEG(o->args[5].v.f)), &m, &m);
-    sceVu0RotMatrixX(WRAP(DEG(o->args[6].v.f)), &m, &m);
-    sceVu0RotMatrixY(WRAP(DEG(o->args[7].v.f)), &m, &m);
+    sceVu0RotMatrixZ(&m, &m, WRAP(DEG(o->args[5].v.f)));
+    sceVu0RotMatrixX(&m, &m, WRAP(DEG(o->args[6].v.f)));
+    sceVu0RotMatrixY(&m, &m, WRAP(DEG(o->args[7].v.f)));
     m.m[3].x = o->args[2].v.f;
     m.m[3].y = o->args[3].v.f;
     m.m[3].z = o->args[4].v.f;

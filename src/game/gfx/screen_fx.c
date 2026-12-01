@@ -3,6 +3,8 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
+#include "sdk/libvu0.h"
+#include "sdk/string.h"
 /* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
 typedef struct {
     u8 pad[0x130];
@@ -123,15 +125,7 @@ typedef struct {
     char pad[15];
 } View_ScreenFx_GetParamsA;
 
-u64 __fixunssfdi(f32);
-void memcpy(Rec4B (*)[11], Rec4B (*)[11], s32);
 s32 Rand_Next(void);
-void memset(void *, s32, s32);
-void sceVu0ApplyMatrix(f32 *, f32 *, f32 *);
-void sceVu0InversMatrix(f32 *, f32 *);
-void sceVu0CopyMatrix(f32 *, f32 *);
-void sceVu0CopyVector(void *, void *);
-s32 sceVu0InterVector(f32, s8 *, s32 *, s32 *);
 
 static inline s32 wd(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;
@@ -150,8 +144,8 @@ void ScreenFx_DrawTint(s32 a0) {
     GsPkt_SetReg(0x4C, (s64)(wd() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
     f = game_main_sbss_00201E90;
-    v = (__fixunssfdi(f) << 32) | 0x27F0000;
-    GsPkt_SetReg(0x40, v | (__fixunssfdi(448.0f - f - 1.0f) << 48));
+    v = ((u64)f << 32) | 0x27F0000;
+    GsPkt_SetReg(0x40, v | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x32001);
     GsPkt_EndAD();
     p = (Qword *)GsPkt_Alloc(0x20);
@@ -265,8 +259,8 @@ void Weather_Draw(void) {
     GsPkt_SetReg(0x4C, (s64)(wd() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
     f = game_main_sbss_00201E90;
-    v = (__fixunssfdi(f) << 32) | 0x27F0000;
-    GsPkt_SetReg(0x40, v | (__fixunssfdi(448.0f - f - 1.0f) << 48));
+    v = ((u64)f << 32) | 0x27F0000;
+    GsPkt_SetReg(0x40, v | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(6, ((u64)6 << 32) | 0xA802A300);
     GsPkt_SetReg(0x14, 0x60);
@@ -831,8 +825,9 @@ void ScreenFx_DrawAll(void) {
         if (D_002F1AD4[0] == 0.0f) {
             sceVu0CopyVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AB0);
         } else {
-            sceVu0InterVector(1.0f - (((f32 *)screen_fx_bss_002F1AD0)[0] / D_002F1AD4[0]),
-                    screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0, screen_fx_bss_002F1AB0);
+            sceVu0InterVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0,
+                    screen_fx_bss_002F1AB0,
+                    1.0f - (((f32 *)screen_fx_bss_002F1AD0)[0] / D_002F1AD4[0]));
         }
         GsPkt_SetLayer(weather_state_002F19B0.layer[0], 0);
         screen_fx_bss_002F19DC[0] = 0;

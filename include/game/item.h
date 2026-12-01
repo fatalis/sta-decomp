@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "obj3d.h"
+#include "sdk/libvu0.h"
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
@@ -74,9 +75,9 @@ typedef struct ItemDefinition {
             s8 sfx_mesh[2][2];
         } armour_ex;
     };
-    f32 model_pos[4] __attribute__((aligned(16)));
-    f32 model_rot[4];
-    f32 model_scale[4];
+    sceVu0FVECTOR model_pos;
+    sceVu0FVECTOR model_rot;
+    sceVu0FVECTOR model_scale;
 } ItemDefinition;
 
 /* A record of the item overlay file, copied over the matching ItemDefinition (Item_LoadTables). */
@@ -129,9 +130,9 @@ void Item_LoadTables(struct MemPool *pool);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s32 Inventory_CountItem(s32 arg0, s32 arg1);
 s32 Inventory_GetFlag(s16 i);
-s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec *arg2_in);
+s32 ItemMdl_SetTransform(s32 key, u16 arg1, Vec *pos);
 void ItemObj_FreeOwned(s32 *a0);
-s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *arg2_in);
+s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *out);
 void ItemObj_SetPools(struct MemPool *pool, s32 arg1);
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b);
 void ItemObj_Free(Obj3D *o);

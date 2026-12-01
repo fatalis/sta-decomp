@@ -42,6 +42,41 @@ typedef struct Texture {
     u16 palette_size; /* 0x2E */
 } Texture;
 
+/* GS BITBLTBUF: where an image goes in VRAM. */
+typedef struct {
+    u64 SBP : 14, pad14 : 2, SBW : 6, pad22 : 2, SPSM : 6, pad30 : 2;
+    u64 DBP : 14, pad46 : 2, DBW : 6, pad54 : 2, DPSM : 6, pad62 : 2;
+} GsBitbltbuf;
+
+/* One texture of a TTIX table: its image and palette in the file, their transfers, the GS
+ * registers and the Texture made from it while it is in use. */
+typedef struct {
+    u64 hash; /* 0x00 Tex_Find's name hash */
+    s32 level_off[7]; /* 0x08 each mip level's image, from the table; 0 ends the list */
+    s32 palette_off; /* 0x24 0 when there is no palette */
+    GsBitbltbuf image_bitbltbuf; /* 0x28 */
+    GsBitbltbuf palette_bitbltbuf; /* 0x30 */
+    Texture *tex; /* 0x38 */
+    s32 refs; /* 0x3C */
+    GsTexture0 tex0; /* 0x40 */
+    GsTexture1 tex1; /* 0x48 */
+} TtixEntry;
+
+/* A TTIX chunk: a texture table in a model or effect file (Texture.offset). */
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    u32 count; /* 0x08 */
+    u8 pad_0C[4];
+    TtixEntry entries[1]; /* 0x10 */
+} TtixTable;
+
+/* A file whose TTIX table Tex_FindByHash searches (Tex_RegisterTtix). */
+typedef struct {
+    struct MemPoolBlock *file;
+    s32 offset; /* of its TTIX table */
+} TtixFile;
+
 /* A run of VRAM: on the address-ordered chain and on the free or the in-use ring. */
 typedef struct {
     s16 next; /* 0x0 the chain */
@@ -146,6 +181,7 @@ typedef struct {
 extern Texture texture_hash_bss_004800C0[0x100];
 extern VramBlock vram_blocks_0047F0C0[0x100];
 extern TexManager texture_bss_004830C0;
+extern TtixFile texture_hash_bss_0047F080[8];
 
 Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
@@ -156,4 +192,7 @@ Texture *TexAnim_GetFrame(s32 id);
 void TexAnim_Release(s32 id, struct MemPoolBlock *file);
 void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, struct MemPoolBlock *file);
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
+void Tex_RegisterTtix(struct MemPoolBlock *file);
+void Tex_ReleaseList(struct MemPoolBlock *file);
+void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e);
 #endif

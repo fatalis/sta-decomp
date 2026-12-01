@@ -2,16 +2,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/collision.h"
-
-void sceVu0SubVector(void *, void *, void *);
-f32 sceVu0InnerProduct(void *, void *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyVector(void *, void *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0InversMatrix(f32 (*)[4], s32);
-void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
+#include "sdk/libvu0.h"
 
 s32 Coll_CylinderVsSegment(void *c_in, void *v_in, f32 r, f32 h) {
     Rec20 *c = (Rec20 *)c_in;
@@ -313,14 +304,14 @@ s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 tw
     return 0;
 }
 
-s32 Coll_BoxOverlap(s32 arg0, s32 arg1, f32 *box, s32 arg3) {
+s32 Coll_BoxOverlap(Vec *p0, Vec *p1, f32 *box, Mtx *mtx) {
     f32 m[4][4];
     f32 a[4];
     f32 b[4];
 
-    sceVu0InversMatrix(m, arg3);
-    sceVu0ApplyMatrix(a, m, arg0);
-    sceVu0ApplyMatrix(b, m, arg1);
+    sceVu0InversMatrix(m, mtx);
+    sceVu0ApplyMatrix(a, m, p0);
+    sceVu0ApplyMatrix(b, m, p1);
     if (a[0] < box[0] && b[0] < box[0]) {
         return 0;
     }

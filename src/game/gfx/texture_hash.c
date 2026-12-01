@@ -5,32 +5,6 @@
 #include "game/model.h"
 #include "game/texture.h"
 
-typedef struct {
-    void *p;
-    s32 x;
-} E;
-
-typedef struct {
-    u64 key;
-    u8 p8[0x30];
-    Texture *x38;
-    s32 x3C;
-    u8 p40[0x10];
-} Ent_Tex_Lookup;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u32 n;
-    u8 pC[4];
-    Ent_Tex_Lookup e[1];
-} Tbl;
-
-typedef struct {
-    s32 **a;
-    s32 b;
-} Ent_Tex_RegisterTtix;
-
 extern const s8 texture_hash_rodata_001FB90B[];
 extern const s8 texture_hash_rodata_001FB911[];
 extern const s8 texture_hash_rodata_001FB912[];
@@ -45,15 +19,7 @@ const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
 extern const s8 D_001FB913[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 
-typedef union {
-    E a;
-    Ent_Tex_RegisterTtix b;
-} U_gTextureHashBss_0047F080;
-
-extern U_gTextureHashBss_0047F080 texture_hash_bss_0047F080[8];
-
 Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
-void Tex_SetTex0(Texture *, Tbl *, Ent_Tex_Lookup *);
 s32 toupper(s32);
 
 Texture *Tex_Find(u64 hash, MemPoolBlock *file) {
@@ -73,9 +39,9 @@ Texture *Tex_FindByHash(u64 hash) {
         return r;
     }
     for (i = 0; i < 8; i++) {
-        if (texture_hash_bss_0047F080[i].a.p != NULL &&
-                (r = Tex_Lookup(hash, texture_hash_bss_0047F080[i].a.p,
-                         texture_hash_bss_0047F080[i].a.x)) != NULL) {
+        if (texture_hash_bss_0047F080[i].file != NULL &&
+                (r = Tex_Lookup(hash, texture_hash_bss_0047F080[i].file,
+                         texture_hash_bss_0047F080[i].offset)) != NULL) {
             break;
         }
     }
@@ -139,8 +105,8 @@ static inline Texture *unlink(s16 idx) {
 }
 
 Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
-    Ent_Tex_Lookup *e;
-    Tbl *t;
+    TtixEntry *e;
+    TtixTable *t;
     u32 i;
     Texture *nd;
     s32 idx;
@@ -159,10 +125,10 @@ Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     if (off == -1) {
         return 0;
     }
-    t = (Tbl *)(file->addr + off);
-    e = t->e;
-    for (i = 0; i < t->n; i++) {
-        if (key == e[i].key) {
+    t = (TtixTable *)(file->addr + off);
+    e = t->entries;
+    for (i = 0; i < t->count; i++) {
+        if (key == e[i].hash) {
             break;
         }
     }
@@ -175,10 +141,10 @@ Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
         nd = (Texture *)TexAnim_GetFrame(n);
     } else {
         e = &e[i];
-        if (i != t->n) {
-            if (e->x3C) {
-                e->x3C++;
-                nd = e->x38;
+        if (i != t->count) {
+            if (e->refs) {
+                e->refs++;
+                nd = e->tex;
             } else {
                 idx = texture_bss_004830C0.free_head;
                 nd = unlink(idx);
@@ -188,7 +154,7 @@ Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
                 nd->index = i;
                 nd->kind = 1;
                 Tex_SetTex0(nd, t, e);
-                e->x3C++;
+                e->refs++;
             }
         } else {
             return 0;
@@ -215,16 +181,15 @@ u64 Tex_HashName(u8 *s) {
     return h;
 }
 
-void Tex_ReleaseList(s32 p_in) {
-    void *p = (void *)p_in;
+void Tex_ReleaseList(MemPoolBlock *file) {
     s32 i;
 
-    if (!p) {
+    if (!file) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        if (texture_hash_bss_0047F080[i].a.p == p) {
-            texture_hash_bss_0047F080[i].a.p = NULL;
+        if (texture_hash_bss_0047F080[i].file == file) {
+            texture_hash_bss_0047F080[i].file = NULL;
             return;
         }
     }
@@ -246,16 +211,16 @@ static inline s32 getsz_Tex_RegisterTtix(s32 *s) {
     return -1;
 }
 
-void Tex_RegisterTtix(s32 **arg0) {
+void Tex_RegisterTtix(MemPoolBlock *file) {
     s32 n;
     s32 i;
 
-    n = getsz_Tex_RegisterTtix(*arg0);
+    n = getsz_Tex_RegisterTtix((s32 *)file->addr);
     if (n != -1) {
         for (i = 0; i < 8; i++) {
-            if (texture_hash_bss_0047F080[i].b.a == NULL) {
-                texture_hash_bss_0047F080[i].b.a = arg0;
-                texture_hash_bss_0047F080[i].b.b = n;
+            if (texture_hash_bss_0047F080[i].file == NULL) {
+                texture_hash_bss_0047F080[i].file = file;
+                texture_hash_bss_0047F080[i].offset = n;
                 return;
             }
         }
@@ -263,5 +228,5 @@ void Tex_RegisterTtix(s32 **arg0) {
 }
 
 /* .bss */
-U_gTextureHashBss_0047F080 texture_hash_bss_0047F080[8];
+TtixFile texture_hash_bss_0047F080[8];
 s32 texture_hash_sdata_00201CB4 = 0x43494454;

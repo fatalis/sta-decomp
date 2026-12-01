@@ -2,6 +2,7 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/string.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     u8 lo : 3;
@@ -48,9 +49,6 @@ extern f32 screen_fx_bss_002F1AD0[];
 extern G weather_state_002F19B0;
 extern B8 screen_fx_update_sbss_00201F78[8];
 
-s32 sceVu0InterVector(f32, s32 *, s32 *, s32 *);
-s32 sceVu0CopyVector(void *, void *);
-
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14], gap at: 0x8. */
 
@@ -65,8 +63,8 @@ void ScreenFx_Update(f32 arg0) {
     if (D_002F1AD4[0] == 0.0f) {
         sceVu0CopyVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AB0);
     } else {
-        sceVu0InterVector(1.0f - (screen_fx_bss_002F1AD0[0] / D_002F1AD4[0]),
-                screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0, screen_fx_bss_002F1AB0);
+        sceVu0InterVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0, screen_fx_bss_002F1AB0,
+                1.0f - (screen_fx_bss_002F1AD0[0] / D_002F1AD4[0]));
     }
     if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x39) >> 0x3F) != 0) {
         Weather_Update(arg0);

@@ -22,6 +22,11 @@
 #include "sdk/libgraph.h"
 #include "sdk/libmc.h"
 #include "game/map_object.h"
+#include "sdk/stdlib.h"
+#include "sdk/libdev.h"
+#include "sdk/libsdr.h"
+#include "sdk/libdma.h"
+#include "sdk/libcdvd.h"
 
 typedef struct {
     u64 FBP : 9;
@@ -259,13 +264,6 @@ extern void *sound_bank_load_bss_00222B68[];
 
 void Frame_FlushN(s32 arg0);
 void Frame_RenderLoading(void);
-s32 memalign(s32, s32);
-void sceDevVif0Reset();
-void sceSdRemoteInit();
-void sceDevVu0Pause();
-void sceDmaReset(s32);
-void sceGsResetPath();
-u64 __fixunssfdi(f32);
 void Tex_UploadQueuedWrap(void);
 void Fx_FreeSpriteBuffer(void);
 s32 Map_StreamGetResult(Out *);
@@ -273,7 +271,6 @@ void Map_SetupLights(void *, s32);
 void Map_SetupPointLights(MapObjArea *, s32);
 void ScreenFx_SetFadeTarget(f32, void *);
 void Sfx_InitSystem(s32, s32, s32);
-s32 sceCdSync(s32);
 
 s32 sound_bank_load_bss_00222B80[0x10];
 s32 sound_bank_load_bss_00222B70[0x4];
@@ -323,7 +320,7 @@ void Mem_Init(void) {
     if (game_main_sdata_00201C00 > 0x06000000) {
         game_main_sdata_00201C00 = 0x06000000;
     }
-    map_sbss_00201E80.a = memalign(0x80, game_main_sdata_00201C00);
+    map_sbss_00201E80.a = (s32)memalign(0x80, game_main_sdata_00201C00);
     Dma_SprInit();
     Dma_SprClear((void *)map_sbss_00201E80.a, (u32)game_main_sdata_00201C00);
     sound_bank_load_bss_00222B78[0] = 0x400000;
@@ -516,8 +513,7 @@ void Camera_UpdateView(void) {
     }
     fov = game_main_sbss_00201E90;
     gs_packet_bss_002F1510[0] = gs_packet_bss_002F1420[0] =
-            0x27F0000 | ((u64)__fixunssfdi(fov) << 32) |
-            ((u64)__fixunssfdi(448.0f - fov - 1.0f) << 48);
+            0x27F0000 | ((u64)(fov) << 32) | ((u64)(448.0f - fov - 1.0f) << 48);
     sceVu0CopyMatrix(&game_main_bss_002F18C0, &D_00222950);
     sceVu0CopyMatrix(&game_main_bss_002F1900, &D_002229D0);
     sceVu0CopyMatrix(&game_main_bss_002F1700, &D_00222990);

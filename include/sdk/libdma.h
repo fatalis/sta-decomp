@@ -2,6 +2,18 @@
 #define LIBDMA_H
 
 typedef struct {
+    unsigned DIR : 1;
+    unsigned p0 : 1;
+    unsigned MOD : 2;
+    unsigned ASP : 2;
+    unsigned TTE : 1;
+    unsigned TIE : 1;
+    unsigned STR : 1;
+    unsigned p1 : 7;
+    unsigned TAG : 16;
+} tD_CHCR;
+
+typedef struct {
     unsigned char sts;
     unsigned char std;
     unsigned char mfd;
@@ -15,7 +27,7 @@ typedef struct {
 } sceDmaEnv;
 
 typedef struct {
-    volatile int chcr;
+    tD_CHCR chcr;
     unsigned int p0[3];
     unsigned int madr;
     unsigned int p1[3];
@@ -38,7 +50,7 @@ int sceDmaReset(int mode);
 int sceDmaPutEnv(sceDmaEnv *env);
 sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env);
 int sceDmaPutStallAddr(unsigned int addr);
-void sceDmaSend(sceDmaChan *d, unsigned int addr);
+void sceDmaSend(sceDmaChan *d, void *tag);
 void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size);
 void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size);
 void sceDmaRecv(sceDmaChan *d);

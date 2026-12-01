@@ -144,8 +144,6 @@ void ScreenFx_Draw(Vec *arg0);
 s32 *ScreenFx_EnableWeather(s32 on);
 void ScreenFx_SetFadeColor(f32 *arg0);
 void ScreenFx_SetFlashParams(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5);
-void Tex_RegisterTtix(s32 **arg0);
-void Tex_ReleaseList(s32 p_in);
 void Weather_RespawnParticle(s32 a0_in);
 
 extern Vec player_data_001F2070[];

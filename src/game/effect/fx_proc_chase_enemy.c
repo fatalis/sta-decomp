@@ -3,6 +3,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/enemy.h"
+#include "sdk/libvu0.h"
 
 typedef union {
     u32 w;
@@ -13,14 +14,6 @@ typedef union {
 } ST;
 
 u16 Enemy_GetCurrentParamIdx(Actor *);
-void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
-void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0SubVector(Vec *, Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, Vec *, f32);
-void sceVu0CopyVector(Vec *, Vec *);
 f32 Vec_Distance(Vec *, Vec *);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
 
@@ -61,7 +54,7 @@ static inline void orbit(Vec *v, f32 t, Actor *p, FxParticle *o) {
     v->y = 100.0f * Angle_Wrap2PiB(a);
     v->z = 0.0f;
     v->w = 1.0f;
-    sceVu0RotMatrixY(wrapAngle(a), &m, &matrix_from_data_001F2170);
+    sceVu0RotMatrixY(&m, &matrix_from_data_001F2170, wrapAngle(a));
     sceVu0ApplyMatrix(v, &m, v);
     sceVu0AddVector(v, Enemy_Ptr6F0(p), v);
     v->y += o->unk_50.y;

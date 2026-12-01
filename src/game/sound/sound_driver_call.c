@@ -2,25 +2,21 @@
 #include "game/sound.h"
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
+#include "sdk/sifrpc.h"
+#include "sdk/sifdev.h"
 
 typedef ThreadParam TP;
 typedef char *va_list;
 
-typedef struct {
-    u8 pad[0x24];
-    void *serve;
-    u8 pad28[0x8];
-} CD;
-
 /* .bss */
-CD sound_driver_call_bss_004B9EF0;
+sceSifRpcClientData sound_driver_call_bss_004B9EF0;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u8 D_004B7EF0[0x2000];
 /* .bss */
 int sound_driver_call_bss_004B7EB0[0x10];
 u8 sound_driver_call_bss_004B7CB0[0x200];
-s32 sound_driver_call_bss_004B7C90[0x8];
-s32 sound_driver_call_bss_004B7C40[0x14];
+sceSifQueueData sound_driver_call_bss_004B7C90;
+sceSifServeData sound_driver_call_bss_004B7C40;
 u8 sound_driver_call_bss_004B7A40[0x200];
 char sound_driver_call_bss_004B7840[0x200];
 volatile s32 sound_driver_call_bss_004B7740[0x40];
@@ -39,25 +35,10 @@ extern int sound_driver_call_bss_004B7EB0[0x10];
 extern s32 sound_driver_call_sdata_00201E38;
 extern s32 sound_driver_call_sbss_00202300[2];
 extern s32 sound_driver_call_sbss_002022FC;
-extern s32 sound_driver_call_bss_004B7C40[0x14];
-extern s32 sound_driver_call_bss_004B7C90[0x8];
 extern char sound_driver_call_bss_004B7840[0x200];
 
 s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e);
 void SndDrv_RpcServerThread(void);
-s32 sceSifCheckStatRpc(void *);
-s32 sceSifAllocIopHeap(s32);
-s32 StartThread(s32, void *);
-void sceSifRemoveRpc(s32 *, s32 *);
-void sceSifRemoveRpcQueue(s32 *);
-s32 sceSifBindRpc(CD *, u32, s32);
-void sceSifCallRpc(void *, u32, u32, void *, s32, void *, s32, void *, void *);
-void sceSifInitRpc(u32 mode);
-s32 GetThreadId(void);
-void sceSifSetRpcQueue(void *q, s32 thread);
-void sceSifRegisterRpc(void *serve, s32 cmd, void *(*func)(s32, void *, s32), void *buf,
-        void *cfunc, void *cbuf, void *q);
-void *sceSifRpcLoop(void *q);
 
 /* func_001D7EC0_ */
 void SndDrv_CallRpcSyncWait(void) {
@@ -77,7 +58,7 @@ loop:
     }
     n--;
 check:
-    t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
     r = 1;
     if (t == r) {
         goto loop;
@@ -109,7 +90,7 @@ loop:
     }
     n--;
 check:
-    t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
     r = 1;
     if (t == r) {
         goto loop;
@@ -143,7 +124,7 @@ loop:
     }
     n--;
 check:
-    t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
     r = 1;
     if (t == r) {
         goto loop;
@@ -167,7 +148,7 @@ loop2:
         }
         n--;
 check2:
-        t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+        t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
         r = 1;
         if (t == r) {
             goto loop2;
@@ -214,7 +195,7 @@ loop:
             }
             n--;
 check:
-            t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+            t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
             r = 1;
             if (t == r) {
                 goto loop;
@@ -255,7 +236,7 @@ body:
     }
     n--;
 cond: {
-    s32 t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    s32 t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
 
     r = 1;
     if (t == 1) {
@@ -287,7 +268,7 @@ body:
     }
     n--;
 cond: {
-    s32 t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    s32 t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
 
     r = 1;
     if (t == 1) {
@@ -316,7 +297,7 @@ loop:
     }
     n--;
 check:
-    t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
     r = 1;
     if (t == r) {
         goto loop;
@@ -350,7 +331,7 @@ top:
     }
     cnt--;
 chk:
-    if (sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0) == 1) {
+    if (sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0) == 1) {
         goto top;
     }
     r = 1;
@@ -382,8 +363,8 @@ s32 SndDrv_Shutdown(void) {
     if ((sound_driver_call_sbss_002022FC != 0) && (sound_driver_call_sbss_00202300[0] != 0)) {
         TerminateThread(sound_driver_call_sdata_00201E38);
         DeleteThread(sound_driver_call_sdata_00201E38);
-        sceSifRemoveRpc(sound_driver_call_bss_004B7C40, sound_driver_call_bss_004B7C90);
-        sceSifRemoveRpcQueue(sound_driver_call_bss_004B7C90);
+        sceSifRemoveRpc(&sound_driver_call_bss_004B7C40, &sound_driver_call_bss_004B7C90);
+        sceSifRemoveRpcQueue(&sound_driver_call_bss_004B7C90);
     }
     sound_driver_call_sbss_002022FC = 0;
     sound_driver_call_sbss_00202300[0] = 0;
@@ -449,7 +430,7 @@ body:
     }
     n--;
 cond: {
-    s32 t = sceSifCheckStatRpc((s32 *)&sound_driver_call_bss_004B9EF0);
+    s32 t = sceSifCheckStatRpc(&sound_driver_call_bss_004B9EF0);
 
     r = 1;
     if (t == 1) {
@@ -460,8 +441,8 @@ out:
     if (r < 0) {
         return -1;
     }
-    sceSifCallRpc((s32 *)&sound_driver_call_bss_004B9EF0,
-            ((a << 28) & 0xF0000000) | (e & 0x0FFFFFFF), m, buf, c, buf, d, 0, 0);
+    sceSifCallRpc(&sound_driver_call_bss_004B9EF0, ((a << 28) & 0xF0000000) | (e & 0x0FFFFFFF), m,
+            buf, c, buf, d, 0, 0);
     return buf[0];
 }
 
@@ -498,10 +479,10 @@ void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
 
 void SndDrv_RpcServerThread(void) {
     sceSifInitRpc(0);
-    sceSifSetRpcQueue(sound_driver_call_bss_004B7C90, GetThreadId());
-    sceSifRegisterRpc(sound_driver_call_bss_004B7C40, 0x102A, SndDrv_RpcServerFunc,
-            sound_driver_call_bss_004B7840, NULL, NULL, sound_driver_call_bss_004B7C90);
-    sceSifRpcLoop(sound_driver_call_bss_004B7C90);
+    sceSifSetRpcQueue(&sound_driver_call_bss_004B7C90, GetThreadId());
+    sceSifRegisterRpc(&sound_driver_call_bss_004B7C40, 0x102A, SndDrv_RpcServerFunc,
+            sound_driver_call_bss_004B7840, NULL, NULL, &sound_driver_call_bss_004B7C90);
+    sceSifRpcLoop(&sound_driver_call_bss_004B7C90);
 }
 
 s32 sound_driver_call_sdata_00201E38 = -1;

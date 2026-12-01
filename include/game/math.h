@@ -51,14 +51,14 @@ void Mtx_FromTransform(void *out_in, void *in_in);
 void Mtx_LerpNormalizeB(Mtx *d, Mtx *a, Mtx *b, f32 t);
 void Mtx_LerpScaledB(Vec *out, Vec *a, Vec *b, f32 t);
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z);
-void Mtx_RotateToward(void *arg0_in, f32 x, f32 z);
+void Mtx_RotateToward(Mtx *m, f32 x, f32 z);
 void Mtx_ScaleRotation(void *arg0, f32 fparg0);
 void Quat_ToMatrixB(f32 *m, Vec *q);
 f32 Vec2_Angle(f32 *a, f32 *b);
 f32 Vec_DistSqXZ(Vec *a, Vec *b);
 f32 Vec_DistSq(Vec *a, Vec *b);
 void Vec_GetYawPitchBetween(Vec *p0_in, Vec *p1_in, Vec *p2_in, f32 *o1, f32 *o2);
-void Vec_Reflect(Vec *arg0_in, Vec *arg1_in, Vec *arg2_in);
+void Vec_Reflect(Vec *n, Vec *v, Vec *out);
 
 extern f32 noise_fbm_bss_003139E0[];
 extern s32 noise_fbm_bss_00316A20[];

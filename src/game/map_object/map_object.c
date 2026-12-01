@@ -15,6 +15,7 @@
 #include "game/save.h"
 #include "game/player.h"
 #include "game/effect.h"
+#include "game/texture.h"
 
 typedef struct {
     Vec p;

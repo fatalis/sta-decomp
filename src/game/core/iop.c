@@ -1,5 +1,8 @@
 #include "game/core.h"
 #include "game/data.h"
+#include "sdk/stdlib.h"
+#include "sdk/sifdev.h"
+#include "sdk/sifrpc.h"
 
 typedef struct {
     s32 next;
@@ -8,28 +11,7 @@ typedef struct {
     s32 dsz;
 } Ent;
 
-typedef struct {
-    s8 *src;
-    s8 *dst;
-    s32 len;
-    s32 z;
-} Req;
-
 extern u8 _end[];
-
-s32 *memalign(s32, s32);
-s8 *sceSifAllocIopHeap(s32);
-void sceSifSetDma(Req *, s32);
-void sceSifLoadModuleBuffer(s8 *, s32, s32);
-void sceSifFreeSysMemory(s8 *);
-void free(s32 *);
-void sceSifInitRpc(s32);
-s32 sceSifRebootIop(const void *);
-s32 sceSifSyncIop(void);
-void sceSifInitIopHeap(void);
-void sceSifLoadFileReset(void);
-void sceFsReset(void);
-s32 *malloc(s32);
 
 void Iop_LoadModulesFromArc(s32 a0) {
     s32 *buf;
@@ -38,10 +20,10 @@ void Iop_LoadModulesFromArc(s32 a0) {
     s32 i;
     s8 *src;
     s32 len;
-    s8 *mem;
+    s32 mem;
     FileHandle *h;
     s32 sz;
-    Req r;
+    sceSifDmaData r;
 
     h = Arc_FindByHash(a0);
     sz = File_GetBufSize(h);
@@ -56,12 +38,12 @@ void Iop_LoadModulesFromArc(s32 a0) {
             src = (s8 *)((s32)(e + 1) + ((e->dsz + 15) & ~15));
             len = e->len;
             mem = sceSifAllocIopHeap((len + 63) & ~63);
-            r.src = src;
-            r.dst = mem;
-            r.len = len;
-            r.z = 0;
+            r.src = (u32)src;
+            r.dest = mem;
+            r.size = len;
+            r.u.attr = 0;
             sceSifSetDma(&r, 1);
-            sceSifLoadModuleBuffer(mem, 0, 0);
+            sceSifLoadModuleBuffer((void *)mem, 0, 0);
             sceSifFreeSysMemory(mem);
             e = (Ent *)((s8 *)e + e->next);
         }

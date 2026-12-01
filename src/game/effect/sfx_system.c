@@ -7,6 +7,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/model.h"
+#include "game/texture.h"
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;

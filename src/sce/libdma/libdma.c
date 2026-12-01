@@ -3,6 +3,8 @@
 #include <libdma.h>
 #include <eekernel.h>
 
+#define CHCR(d) (*(volatile int *)&(d)->chcr)
+
 static char sceDmaVersion[16] = "PsIIlibdma  2500";
 
 sceDmaChan *dch[10] = {
@@ -23,7 +25,7 @@ static sceDmaEnv sceDmaCurrentEnv;
 static void _sceDmaWait(sceDmaChan *d) {
     int n = 0x1000000;
 
-    while (d->chcr & 0x100) {
+    while (CHCR(d) & 0x100) {
         if (--n < 0) {
             scePrintf("libdma: sync timeout\n");
             sceDmaPause(d);
@@ -80,7 +82,7 @@ int sceDmaReset(int mode) {
         if (resetChan[i] != 0) {
             sceDmaChan *d = dch[i];
 
-            d->chcr = 0;
+            CHCR(d) = 0;
             d->tadr = 0;
             d->madr = 0;
             d->as1 = 0;
@@ -151,14 +153,15 @@ int sceDmaPutStallAddr(unsigned int addr) {
     return old;
 }
 
-void sceDmaSend(sceDmaChan *d, unsigned int addr) {
-    addr = _sceDmaAddr(addr);
+void sceDmaSend(sceDmaChan *d, void *tag) {
+    unsigned int addr = _sceDmaAddr((unsigned int)tag);
+
     _sceDmaWait(d);
     if (d->tadr != 0xFFFFFFFF) {
         d->tadr = addr;
     }
     d->qwc = 0;
-    d->chcr = (d->chcr & ~0xC) | 0x105;
+    CHCR(d) = (CHCR(d) & ~0xC) | 0x105;
 }
 
 void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size) {
@@ -168,7 +171,7 @@ void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size) {
         d->madr = addr;
     }
     d->qwc = size;
-    d->chcr = (d->chcr & ~0xC) | 0x101;
+    CHCR(d) = (CHCR(d) & ~0xC) | 0x101;
 }
 
 void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size) {
@@ -178,13 +181,13 @@ void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size) {
         d->madr = addr;
     }
     d->qwc = size;
-    d->chcr = (d->chcr & ~0xC) | 0x109;
+    CHCR(d) = (CHCR(d) & ~0xC) | 0x109;
 }
 
 void sceDmaRecv(sceDmaChan *d) {
     _sceDmaWait(d);
     d->qwc = 0;
-    d->chcr = ((((d->chcr & ~0xC) | 4) & ~1) | 0x100);
+    CHCR(d) = ((((CHCR(d) & ~0xC) | 4) & ~1) | 0x100);
 }
 
 void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size) {
@@ -196,11 +199,11 @@ void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size) {
         d->madr = addr;
     }
     d->qwc = size;
-    c = d->chcr;
+    c = CHCR(d);
     c &= ~0xC;
     c &= ~1;
     c |= 0x100;
-    d->chcr = c;
+    CHCR(d) = c;
 }
 
 void sceDmaRecvI(sceDmaChan *d, unsigned int addr, int size) {
@@ -210,12 +213,12 @@ void sceDmaRecvI(sceDmaChan *d, unsigned int addr, int size) {
         d->madr = addr;
     }
     d->qwc = size;
-    d->chcr = (((d->chcr & ~0xC) | 8) & ~1) | 0x100;
+    CHCR(d) = (((CHCR(d) & ~0xC) | 8) & ~1) | 0x100;
 }
 
 int sceDmaSync(sceDmaChan *d, int mode, int timeout) {
     if (mode == 1) {
-        return ((unsigned int)d->chcr >> 8) & 1;
+        return ((unsigned int)CHCR(d) >> 8) & 1;
     }
     _sceDmaWait(d);
     return 0;
@@ -240,8 +243,8 @@ int sceDmaPause(sceDmaChan *d) {
         *D_ENABLEW = en | 0x10000;
     }
     *D_CTRL;
-    chcr = d->chcr;
-    d->chcr = chcr & 0xFFFFFEFF;
+    chcr = CHCR(d);
+    CHCR(d) = chcr & 0xFFFFFEFF;
     *D_ENABLEW = en;
     if (intr) {
         EIntr();
@@ -250,8 +253,8 @@ int sceDmaPause(sceDmaChan *d) {
 }
 
 int sceDmaRestart(sceDmaChan *d, int chcr) {
-    int old = d->chcr;
+    int old = CHCR(d);
 
-    d->chcr = chcr;
+    CHCR(d) = chcr;
     return ((unsigned int)old >> 8) & 1;
 }
