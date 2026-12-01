@@ -50,12 +50,6 @@ typedef struct {
     Obj *obj;
 } Arg;
 
-/* a view of ActorDef, not merged */
-typedef struct {
-    u8 pad[0x240];
-    ActorColor c;
-} C;
-
 typedef struct {
     MdlInst *h;
 } H_Enemy_Draw;
@@ -124,7 +118,7 @@ typedef struct {
     G **x4A8;
     u8 pad4AC[2];
     s16 x4AE;
-    C *x4B0;
+    ActorDef *x4B0;
     ActorPartDef *tbl[0x19];
     S_Enemy_Draw *x518;
     ActorPart *x51C;
@@ -205,15 +199,6 @@ typedef struct {
 typedef struct {
     Rec14 *m;
 } MP;
-
-typedef struct {
-    u8 pad[0xC];
-    u8 c0 : 6;
-    u8 c6 : 1;
-    u8 pad2[0x2E0 - 0xD];
-    u16 id;
-    u8 pad3[0x3E];
-} T0;
 
 /* a view of ActorBody, not merged */
 typedef struct {
@@ -853,14 +838,14 @@ void Enemy_Draw(O_Enemy_Draw *o) {
     Enemy_SetVisible(o, 1, 0);
     o->f5A1.f.b6 = 1;
     if (low) {
-        Mdl_SetLayerForMesh(h, o->x4B0->c, 0);
+        Mdl_SetLayerForMesh(h, o->x4B0->unk_240, 0);
         Mdl_DrawLitWrap(r, 0, x, r + 0x280, 0, 2);
         Light_CopyColor(&v, &o->x560);
         Fog_SetReg(&v, &o->x550);
         for (i = 0; i < o->n; i++) {
             k = o->a[i];
             if (k == 0xFF) {
-                c = o->x4B0->c;
+                c = o->x4B0->unk_240;
             } else {
                 c = o->tbl[k]->unk_60;
             }
@@ -873,7 +858,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
         }
         GsPkt_CloseChain();
     }
-    c2 = o->x4B0->c;
+    c2 = o->x4B0->unk_240;
     Mdl_SetLayerForMesh(h, c2, 3);
     Mdl_DrawLitWrap(r, 0, x, r + 0x280, 0, 2);
     if (Enemy_Get5B5mF(o)) {
@@ -923,7 +908,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
         k = o->a[i];
         p = o->tbl[k];
         if (k == 0xFF) {
-            c2 = o->x4B0->c;
+            c2 = o->x4B0->unk_240;
         } else {
             c2 = p->unk_60;
         }
@@ -1073,7 +1058,7 @@ void Enemy_Destroy(s32 a0_in) {
         }
         Pool_Free((void *)(enemy_list_sbss_00202278), (void *)((void *)p->x8i));
     }
-    if (p->def != NULL && (s = p->body) != NULL && p->def->xCb.b6) {
+    if (p->def != NULL && (s = p->body) != NULL && p->def->unk_C_bits.b6) {
         for (i = 0; i < 8; i++) {
             if (s->x124[i] != 0) {
                 Sfx_Release(s->x124[i]);
@@ -1247,11 +1232,11 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
             e->unk_160.f.b1 = flag;
         }
     }
-    if (((T0 *)o->t)->c6) {
+    if (((ActorDef *)o->t)->unk_C_bits.b6) {
         q = o->q;
         q->m = 0;
         for (i = 0; i < 8; i++) {
-            id = ((T0 *)(o->t + i * 0x40))->id;
+            id = ((ActorDef *)(o->t + i * 0x40))->id;
             if (id) {
                 s32 r = 0;
 

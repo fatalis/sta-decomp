@@ -55,12 +55,6 @@ typedef struct {
 } A;
 
 typedef struct {
-    u8 pad[0x2AD];
-    u8 lo : 3;
-    u8 b3 : 1;
-} Q_Actor_UpdateBones;
-
-typedef struct {
     u8 pad[6];
     u16 n;
 } H;
@@ -143,16 +137,6 @@ typedef struct {
     u8 hi : 4;
     u8 t : 3;
 } Ev;
-
-typedef struct {
-    u8 pad[0x2AC];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-} Sub4B0;
 
 /* a view of ActorBody, not merged */
 typedef struct {
@@ -351,7 +335,7 @@ void Actor_UpdateBones(Actor *a_in) {
                     sceVu0CopyVector(Enemy_Ptr6F0(a), &b->m.m[3]);
                 }
                 if (r->kind == 5) {
-                    if (((Q_Actor_UpdateBones *)*(s8 **)(s7 + 0x1C))->b3) {
+                    if (((ActorDef *)*(s8 **)(s7 + 0x1C))->unk_2AD.b3) {
                         Actor_BuildLookMatrix(a, b);
                     }
                     sceVu0CopyVector(Enemy_Ptr6E0(a), &b->m.m[3]);
@@ -1478,7 +1462,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
     Vec A = { 0 };
 
     sceVu0CopyVector(&a->x6A0, &A);
-    if (((Sub4B0 *)a->unk4B0)->b5 && !Enemy_Get5B2b1(a)) {
+    if (((ActorDef *)a->unk4B0)->unk_2AC.f.b5 && !Enemy_Get5B2b1(a)) {
         if (!Enemy_Get5B1b7(a)) {
             m1 |= 2;
         }

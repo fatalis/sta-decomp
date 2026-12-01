@@ -470,7 +470,7 @@ void Player_DrawWeapon(Actor *o) {
     }
     D_00222A50[0].f.b3 = 1;
     *(Big *)(s1 + 0x10) = (*(Big *)player_bss_004B4C40);
-    c = o->def->x240;
+    c = o->def->unk_240;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex((s32)h, c, 5, 0);
     GsPkt_BeginAD();
@@ -486,7 +486,7 @@ void Player_DrawWeapon(Actor *o) {
             continue;
         }
         if (v == 0xFF) {
-            c2 = o->def->x240;
+            c2 = o->def->unk_240;
         } else {
             c2 = p->unk_60;
         }
@@ -4056,7 +4056,7 @@ s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->x8, a1->def->xCk, a0->p30);
+    Equip_DamageArmor(n, a0->x8, a1->def->unk_C_lo, a0->p30);
     Player_RollStatusEffect(a0->x10);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;

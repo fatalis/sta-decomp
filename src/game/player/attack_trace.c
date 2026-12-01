@@ -244,7 +244,7 @@ u64 Attack_GetFlagB2(void *arg0) {
 }
 
 s32 Attack_IsActive(Actor *o) {
-    return o->id != 0 && !o->def->x2AD.b2;
+    return o->id != 0 && !o->def->unk_2AD.b2;
 }
 
 s32 Attack_IsNull(u16 *arg0) {

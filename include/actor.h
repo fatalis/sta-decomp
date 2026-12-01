@@ -412,28 +412,36 @@ typedef union {
 
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
-    u16 x0;
-    u8 x2[8];
+    u16 unk_0;
+    u8 unk_2[8];
     u16 radius; /* 0x00A */
     union {
-        u16 xC;
+        u16 unk_C;
         struct {
-            u8 xCk : 3;
-            u8 xC3 : 5;
+            u8 unk_C_lo : 3;
+            u8 unk_C_hi : 5;
         };
-        Bits8 xCb;
+        Bits8 unk_C_bits;
     };
     u16 height; /* 0x00E */
-    u8 x10[0x230];
-    ActorColor x240;
-    u16 x244, x246, x248;
-    u8 x24A[0x46];
-    f32 x290;
-    f32 x294;
-    u8 x298[0x15];
-    Bits8 x2AD;
-    u8 x2AE[0x34];
-    u8 x2E2;
+    u8 unk_10[0x230];
+    ActorColor unk_240;
+    u16 unk_244;
+    u16 unk_246;
+    u16 unk_248;
+    u8 unk_24A[6];
+    u16 stat_gain[8]; /* 0x250 added to the base stats on a kill */
+    u16 drop_item[4]; /* 0x260 */
+    u8 unk_268[0x28];
+    f32 unk_290;
+    f32 unk_294;
+    u8 unk_298[0x14];
+    Flags8 unk_2AC;
+    Bits8 unk_2AD;
+    u8 unk_2AE[0x32];
+    u16 id;
+    u8 unk_2E2;
+    u8 pad_2E3[0x3D];
 } ActorDef;
 
 typedef struct {
