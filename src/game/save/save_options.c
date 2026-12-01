@@ -1,9 +1,9 @@
-#include "common.h"
+#include "game/save.h"
 
-u8 option_mode_bss_004A48A0[0xe0];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 D_004A4880[0x8];
+u8 save_options_bss_004A4970[0x10];
+SaveOptions option_image_004A4880;
 
 void Save_InitOptions(void) {
-    Save_BuildOptions(D_004A4880);
+    Save_BuildOptions(&option_image_004A4880);
 }

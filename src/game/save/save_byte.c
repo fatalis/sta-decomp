@@ -3,14 +3,6 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
-typedef struct {
-    SaveChunk r0;
-    u8 x20[0x10];
-    SaveChunk r1;
-    u8 pad[0x80];
-    SaveChunk r2;
-} Big_Save_BuildOptions;
-
 s32 Save_GetByte2E(void) {
     return save_data_00201DC0->player.unk_E;
 }
@@ -194,23 +186,21 @@ static inline void init_Save_BuildOptions(SaveChunk *p, const s8 *s, u32 x4, u32
     p->unk_1C = 0;
 }
 
-void Save_BuildOptions(s8 *b_in) {
-    Big_Save_BuildOptions *b = (Big_Save_BuildOptions *)b_in;
-
-    memset(b, 0, 0xF0);
-    b->x20[0] = 0x20;
-    b->x20[1] = 1;
-    b->x20[2] = 0;
-    b->x20[3] = 1;
-    b->x20[4] = 0x40;
-    b->x20[5] = 0x40;
-    b->x20[6] = 0x40;
-    b->x20[7] = 0;
-    b->x20[8] = 1;
-    b->x20[9] = 1;
-    init_Save_BuildOptions(&b->r0, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
-    init_Save_BuildOptions(&b->r1, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
-    init_Save_BuildOptions(&b->r2, save_parse_rodata_001FD988, 0x20, 0x10, 0);
+void Save_BuildOptions(SaveOptions *o) {
+    memset(o, 0, sizeof(SaveOptions));
+    o->options.brightness = 0x20;
+    o->options.output_mode = 1;
+    o->options.screen_ratio = 0;
+    o->options.vibration = 1;
+    o->options.se_volume = 0x40;
+    o->options.bgm_volume = 0x40;
+    o->options.unk_6 = 0x40;
+    o->options.control_type = 0;
+    o->options.move_effect = 1;
+    o->options.unk_9 = 1;
+    init_Save_BuildOptions(&o->options_chunk, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
+    init_Save_BuildOptions(&o->system_chunk, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
+    init_Save_BuildOptions(&o->end_chunk, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }
 
 const s8 save_parse_rodata_001FD9A0[0x8] = "PCSa";

@@ -762,8 +762,8 @@ void Frame_UpdateGame(f32 dt) {
         TexAnim_Tick(dt);
         ScreenFx_SetEnabled(0);
         Vibe_Enable(0);
-        Vibe_Update(Option_GetByte3(), dt);
-        D_00222A10.raw[0] = Option_GetByte2();
+        Vibe_Update(Option_GetVibration(), dt);
+        D_00222A10.raw[0] = Option_GetScreenRatio();
     } else {
         t = Timer_GetTicks();
         if (IS_Frame_UpdateGame(C)) {
@@ -1209,7 +1209,7 @@ s32 Game_RunSubLoop(s32 arg0) {
         Menu_ResetTimers();
         Pool_PlanCompact(&game_main_bss_00222AF0, -1);
         Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
-        D_00222A10.raw[0] = Option_GetByte2();
+        D_00222A10.raw[0] = Option_GetScreenRatio();
         Frame_RenderLoading();
         game_main_sbss_00201E94++;
     }

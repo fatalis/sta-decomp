@@ -35,8 +35,6 @@ extern u8 option_rodata_001FCEF0[];
 extern u8 option_rodata_001FD090[];
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
-extern u8 D_004A4880[];
-extern u8 option_mode_bss_004A48A0[0xe0];
 
 f32 gs_text_reset_state_sdata_00201B80 = 0.3333333f;
 s32 gs_text_emit_glyph_sdata_00201B84[0x1] = { 0x3d7fffff };

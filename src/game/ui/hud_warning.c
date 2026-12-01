@@ -123,7 +123,7 @@ void Hud_DrawOverlay(void) {
     GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
     GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
     GsPkt_Flush();
-    hud_warning_sbss_002022E0 = (Option_GetByte2() == 2) ? 0x2C : 0;
+    hud_warning_sbss_002022E0 = (Option_GetScreenRatio() == 2) ? 0x2C : 0;
     Hud_DrawCompass();
     if (p->i5 == 1) {
         q = Player_GetCtl();

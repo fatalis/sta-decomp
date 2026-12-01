@@ -1,11 +1,11 @@
-#include "common.h"
+#include "game/ui.h"
 
-extern s32 option_bss_004A1070[];
+extern GameOptions option_bss_004A1070;
 
 void Menu_RestoreOptions(void) {
-    Option_Load((s32)option_bss_004A1070);
+    Option_Load(&option_bss_004A1070);
 }
 
 void Menu_SaveOptions(void) {
-    Option_Store((s32)option_bss_004A1070);
+    Option_Store(&option_bss_004A1070);
 }

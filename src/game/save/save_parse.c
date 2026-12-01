@@ -5,22 +5,6 @@
 #include "sdk/string.h"
 #include "game/player.h"
 
-typedef struct {
-    u8 x0[0x20];
-    u8 x20[0x30];
-    u8 x50[0x10];
-} Big_Save_ParseOptions;
-
-typedef struct {
-    SaveChunk r0;
-    u8 x20[0x10];
-    SaveChunk r1;
-    u8 pad[0x80];
-    SaveChunk r2;
-} Big_Save_WriteOptions;
-
-extern Big_Save_ParseOptions *save_parse_sdata_00201E00;
-
 void Save_ParseOptions(s32 p_in) {
     SaveChunk *p = (SaveChunk *)p_in;
     s32 *d;
@@ -38,10 +22,10 @@ void Save_ParseOptions(s32 p_in) {
         }
         switch (p->tag) {
         case 0x6154504F:
-            memcpy(save_parse_sdata_00201E00->x20, s, *d);
+            memcpy(&save_options_00201E00->options, s, *d);
             break;
         case 0x61535953:
-            memcpy(save_parse_sdata_00201E00->x50, s, *d);
+            memcpy(save_options_00201E00->system, s, *d);
             break;
         }
         p = (SaveChunk *)((u8 *)p + p->size);
@@ -64,13 +48,13 @@ static inline void init_Save_WriteOptions(SaveChunk *p, const s8 *s, u32 x4, u32
 }
 
 void Save_WriteOptions(void) {
-    Big_Save_WriteOptions *b = save_parse_sdata_00201E00;
+    SaveOptions *o = save_options_00201E00;
 
-    init_Save_WriteOptions(&b->r0, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
-    b = save_parse_sdata_00201E00;
-    init_Save_WriteOptions(&b->r1, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
-    b = save_parse_sdata_00201E00;
-    init_Save_WriteOptions(&b->r2, save_parse_rodata_001FD988, 0x20, 0x10, 0);
+    init_Save_WriteOptions(&o->options_chunk, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
+    o = save_options_00201E00;
+    init_Save_WriteOptions(&o->system_chunk, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
+    o = save_options_00201E00;
+    init_Save_WriteOptions(&o->end_chunk, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }
 
 void Save_ApplyLoaded(void) {

@@ -20,6 +20,21 @@ typedef struct {
     };
 } UiColor;
 
+/* The options (Option_Get*; Save_BuildOptions sets the defaults). */
+typedef struct {
+    u8 brightness; /* 0..0x40, 0x20 neutral: ScreenFx_DrawBars brightens or darkens by it */
+    u8 output_mode; /* Snd_SetOutputMode */
+    u8 screen_ratio; /* 4:3, 16:9, 16:9 letterboxed */
+    u8 vibration; /* on/off, Vibe_Update */
+    u8 se_volume; /* 0..0x40 */
+    u8 bgm_volume; /* 0..0x40 */
+    u8 unk_6;
+    u8 control_type; /* 0..5, the key map */
+    u8 move_effect; /* on/off */
+    u8 unk_9;
+    u8 pad_A[6];
+} GameOptions;
+
 /* One string for Text_Render (TextParam_Init sets the defaults). */
 typedef struct {
     f32 x;

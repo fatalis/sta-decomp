@@ -105,11 +105,6 @@ D_004A0B2F = menu_bss_004A0B20 + 0xF;
 D_004A0B34 = menu_bss_004A0B30 + 0x4;
 D_004A0F9C = menu_proc_bss_004A0F90 + 0xC;
 D_004A0FAC = menu_proc_bss_004A0F90 + 0x1C;
-D_004A1071 = option_bss_004A1070 + 0x1;
-D_004A1072 = option_bss_004A1070 + 0x2;
-D_004A1073 = option_bss_004A1070 + 0x3;
-D_004A1075 = option_bss_004A1070 + 0x5;
-D_004A1077 = option_bss_004A1070 + 0x7;
 /* pad_get_connected_bss */
 D_004AC5A2 = item_object_spawn_bss_004AC5A0 + 0x2;
 /* pad_get_connected_bss_004AC630 */
@@ -564,9 +559,6 @@ save_menu_slot_bss_004A100C = save_menu_slot_bss_004A1000 + 0xC;
 /* option_bss_004A1060 */
 option_bss_004A1068 = option_bss_004A1060 + 0x8;
 option_bss_004A106C = option_bss_004A1060 + 0xC;
-/* option_bss_004A1070 */
-option_bss_004A1074 = option_bss_004A1070 + 0x4;
-option_bss_004A1078 = option_bss_004A1070 + 0x8;
 /* option_bss_004A1080 */
 option_bss_004A1084 = option_bss_004A1080 + 0x4;
 option_bss_004A1088 = option_bss_004A1080 + 0x8;

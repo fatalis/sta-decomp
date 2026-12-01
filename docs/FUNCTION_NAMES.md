@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 219 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 222 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
-| 0 | best guess from shape and callees | 1176 |
+| 0 | best guess from shape and callees | 1173 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -150,6 +150,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A9FF0` | `MapState_GetKillCount` -> `MapState_GetBestKills`, 0 -> 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
 | 2026-12-01 | `001AA090` | `MapState_GetBestKillRate` -> `MapState_GetKills`, 0 -> 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
 | 2026-12-01 | `001B77A0` | `MapObj_GetNode` -> `MapObj_FindEntry`, 0 -> 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
+| 2026-12-01 | `001A9430` | `Option_GetSoundMode` -> `Option_GetBrightness`, 0 -> 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
+| 2026-12-01 | `001A94A0` | `Option_GetByte2` -> `Option_GetScreenRatio`, 0 -> 2 | returns GameOptions byte 2, which the option screen shows as SCREEN RATIO with the labels 4:3, 16:9, 16:9(LB); hud_warning moves the HUD by 0x2C when it is 2 |
+| 2026-12-01 | `001A9490` | `Option_GetByte3` -> `Option_GetVibration`, 0 -> 2 | returns GameOptions byte 3, which the option screen shows as VIBRATION on/off; game_main passes it to Vibe_Update as its on flag |
 
 ## Functions
 
@@ -1615,14 +1618,14 @@ A certainty change without a rename is logged the same way.
 | `001A9080` | Save_ParseGame | 1 |  |
 | `001A9400` | Save_GetData | 1 |  |
 | `001A9410` | Game_GetFlag54b6 | 0 |  |
-| `001A9430` | Option_GetSoundMode | 0 |  |
+| `001A9430` | Option_GetBrightness | 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
 | `001A9440` | Option_GetMoveEffect | 2 |  |
 | `001A9450` | Option_GetControlType | 1 |  |
 | `001A9460` | Option_GetOutputMode | 0 |  |
 | `001A9470` | Option_GetBgmVolume | 1 |  |
 | `001A9480` | Option_GetSeVolume | 1 |  |
-| `001A9490` | Option_GetByte3 | 0 |  |
-| `001A94A0` | Option_GetByte2 | 0 |  |
+| `001A9490` | Option_GetVibration | 2 | returns GameOptions byte 3, which the option screen shows as VIBRATION on/off; game_main passes it to Vibe_Update as its on flag |
+| `001A94A0` | Option_GetScreenRatio | 2 | returns GameOptions byte 2, which the option screen shows as SCREEN RATIO with the labels 4:3, 16:9, 16:9(LB); hud_warning moves the HUD by 0x2C when it is 2 |
 | `001A94B0` | Option_Load | 1 |  |
 | `001A94E0` | Option_Store | 1 |  |
 | `001A9510` | Item_ClearNewFlag | 0 |  |

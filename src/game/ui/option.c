@@ -40,16 +40,9 @@ extern Qword option_data_001F2D90[0x1];
 extern u8 D_0020212F;
 extern f32 option_bss_004A10D8[];
 extern Rec1b option_bss_004A10DC[];
-extern u8 D_004A1075[];
 extern s32 option_bss_004A10C4[];
 extern s32 option_bss_004A10C8[];
-extern u8 D_004A1073[];
-extern u8 D_004A1077[];
-extern u8 option_bss_004A1070[0x10];
-extern u8 D_004A1072[];
-extern u8 option_bss_004A1078[];
-extern u8 D_004A1071[];
-extern u8 option_bss_004A1074[];
+extern GameOptions option_bss_004A1070;
 extern UiAnimDraw option_data_001F2D10;
 extern s32 option_data_001F2D00[0x4];
 extern s32 option_bss_004A1080[0x4];
@@ -61,8 +54,8 @@ extern s32 option_data_001F2CD0[0x4];
 extern UiAnimDraw option_data_001F2D60;
 extern UiAnimDraw option_data_001F2D40;
 extern s32 option_data_001F2D30[0x4];
-extern s32 option_data_001F2B70[0x4];
-extern s32 option_data_001F2B60[0x4];
+extern char *option_data_001F2B70[0x4];
+extern char *option_data_001F2B60[0x4];
 extern u8 option_rodata_001FCE18[];
 extern u8 option_rodata_001FCE30[];
 extern u8 option_rodata_001FCE50[];
@@ -87,10 +80,10 @@ void Option_ResetLayoutA(void);
 void Option_ResetLayoutB(void);
 s32 Option_MapKeyTypeA(s32 x);
 s32 Option_MapKeyTypeB(s32 x);
-s32 Option_MapKeyTypeC(s32 x);
-s32 Option_MapKeyTypeD(s32 x);
-s32 Option_MapKeyTypeE(s32 x);
-s32 Option_MapKeyTypeF(s32 x);
+char *Option_MapKeyTypeC(s32 x);
+char *Option_MapKeyTypeD(s32 x);
+char *Option_MapKeyTypeE(s32 x);
+char *Option_MapKeyTypeF(s32 x);
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
@@ -124,7 +117,7 @@ f32 option_lerp_bss_004A10B0[0x4];
 f32 D_004A1090[0x8];
 /* .bss */
 s32 option_bss_004A1080[0x4];
-u8 option_bss_004A1070[0x10];
+GameOptions option_bss_004A1070;
 f32 option_bss_004A1060[0x4];
 u8 option_bss_004A1050[0x10];
 s32 option_sbss_00202130;
@@ -354,7 +347,7 @@ void Option_QuitGame(Rec10h *o) {
         option_bss_004A10D8[0] = 0;
         ((Flags8 *)option_bss_004A10DC)[0].f.b1 = 1;
         if (((Flags8 *)option_bss_004A10DC)[0].f.b4) {
-            v = D_004A1075[0] * 2;
+            v = option_bss_004A1070.bgm_volume * 2;
             if (v > 0x7F) {
                 v = 0x7F;
             }
@@ -392,28 +385,28 @@ void Option_ScreenSetting(Rec10e *o) {
         switch (option_bss_004A10E8[0]) {
         case 0:
             if (b & 0x20) {
-                D_004A1073[0] = !D_004A1073[0];
+                option_bss_004A1070.vibration = !option_bss_004A1070.vibration;
                 Snd_PlaySe(0x6A, o->xE);
             }
             if (o->x4 & 0x80) {
-                D_004A1073[0] = !D_004A1073[0];
+                option_bss_004A1070.vibration = !option_bss_004A1070.vibration;
                 Snd_PlaySe(0x6A, o->xE);
             }
             break;
         case 1:
             if (b & 0x20) {
-                if (D_004A1077[0] < 5) {
-                    D_004A1077[0]++;
+                if (option_bss_004A1070.control_type < 5) {
+                    option_bss_004A1070.control_type++;
                 } else {
-                    D_004A1077[0] = 0;
+                    option_bss_004A1070.control_type = 0;
                 }
                 Snd_PlaySe(0x6A, o->xE);
             }
             if (o->x4 & 0x80) {
-                if (D_004A1077[0] > 0) {
-                    D_004A1077[0]--;
+                if (option_bss_004A1070.control_type > 0) {
+                    option_bss_004A1070.control_type--;
                 } else {
-                    D_004A1077[0] = 5;
+                    option_bss_004A1070.control_type = 5;
                 }
                 Snd_PlaySe(0x6A, o->xE);
             }
@@ -471,40 +464,40 @@ void Option_ControllerSetting(Rec10e *o) {
         switch (option_bss_004A10E4[0]) {
         case 0:
             if (o->x4 & 0x20) {
-                option_bss_004A1078[0] = !option_bss_004A1078[0];
+                option_bss_004A1070.move_effect = !option_bss_004A1070.move_effect;
                 Snd_PlaySe(0x6A, o->xE);
             }
             if (o->x4 & 0x80) {
-                option_bss_004A1078[0] = !option_bss_004A1078[0];
+                option_bss_004A1070.move_effect = !option_bss_004A1070.move_effect;
                 Snd_PlaySe(0x6A, o->xE);
             }
             break;
         case 1:
             if (o->x4 & 0x20) {
-                if (D_004A1072[0] < 2) {
-                    D_004A1072[0]++;
+                if (option_bss_004A1070.screen_ratio < 2) {
+                    option_bss_004A1070.screen_ratio++;
                 } else {
-                    D_004A1072[0] = 0;
+                    option_bss_004A1070.screen_ratio = 0;
                 }
                 Snd_PlaySe(0x6A, o->xE);
             }
             if (o->x4 & 0x80) {
-                if (D_004A1072[0] > 0) {
-                    D_004A1072[0]--;
+                if (option_bss_004A1070.screen_ratio > 0) {
+                    option_bss_004A1070.screen_ratio--;
                 } else {
-                    D_004A1072[0] = 2;
+                    option_bss_004A1070.screen_ratio = 2;
                 }
                 Snd_PlaySe(0x6A, o->xE);
             }
             break;
         case 2:
-            if ((o->x4 & 0x20) && option_bss_004A1070[0] < 0x40) {
+            if ((o->x4 & 0x20) && option_bss_004A1070.brightness < 0x40) {
                 Snd_PlaySe(0x6A, o->xE);
-                option_bss_004A1070[0]++;
+                option_bss_004A1070.brightness++;
             }
-            if ((o->x4 & 0x80) && option_bss_004A1070[0] > 0) {
+            if ((o->x4 & 0x80) && option_bss_004A1070.brightness > 0) {
                 Snd_PlaySe(0x6A, o->xE);
-                option_bss_004A1070[0]--;
+                option_bss_004A1070.brightness--;
             }
             break;
         }
@@ -566,19 +559,19 @@ void Option_SoundSetting(Rec10e *o) {
         switch (option_bss_004A10E0[0]) {
         case 0:
             if (o->x4 & 0x20) {
-                D_004A1071[0]++;
+                option_bss_004A1070.output_mode++;
                 Snd_PlaySe(0x6A, o->xE);
             }
             if (o->x4 & 0x80) {
-                if (D_004A1071[0] > 0) {
-                    D_004A1071[0]--;
+                if (option_bss_004A1070.output_mode > 0) {
+                    option_bss_004A1070.output_mode--;
                 } else {
-                    D_004A1071[0] = 2;
+                    option_bss_004A1070.output_mode = 2;
                 }
                 Snd_PlaySe(0x6A, o->xE);
             }
-            D_004A1071[0] = D_004A1071[0] % 3u;
-            switch (D_004A1071[0]) {
+            option_bss_004A1070.output_mode = option_bss_004A1070.output_mode % 3u;
+            switch (option_bss_004A1070.output_mode) {
             case 0:
                 Snd_SetOutputMode(0);
                 break;
@@ -591,30 +584,30 @@ void Option_SoundSetting(Rec10e *o) {
             }
             break;
         case 1:
-            if ((o->x4 & 0x20) && option_bss_004A1074[0] < 0x40) {
+            if ((o->x4 & 0x20) && option_bss_004A1070.se_volume < 0x40) {
                 Snd_PlaySe(0x6A, o->xE);
-                option_bss_004A1074[0]++;
+                option_bss_004A1070.se_volume++;
             }
-            if ((o->x4 & 0x80) && option_bss_004A1074[0] > 0) {
+            if ((o->x4 & 0x80) && option_bss_004A1070.se_volume > 0) {
                 Snd_PlaySe(0x6A, o->xE);
-                option_bss_004A1074[0]--;
+                option_bss_004A1070.se_volume--;
             }
-            v = option_bss_004A1074[0] * 2;
+            v = option_bss_004A1070.se_volume * 2;
             if (v > 0x7F) {
                 v = 0x7F;
             }
             Snd_SetBgmVolume(v);
             break;
         case 2:
-            if ((o->x4 & 0x20) && D_004A1075[0] < 0x40) {
+            if ((o->x4 & 0x20) && option_bss_004A1070.bgm_volume < 0x40) {
                 Snd_PlaySe(0x6A, o->xE);
-                D_004A1075[0]++;
+                option_bss_004A1070.bgm_volume++;
             }
-            if ((o->x4 & 0x80) && D_004A1075[0] > 0) {
+            if ((o->x4 & 0x80) && option_bss_004A1070.bgm_volume > 0) {
                 Snd_PlaySe(0x6A, o->xE);
-                D_004A1075[0]--;
+                option_bss_004A1070.bgm_volume--;
             }
-            v = D_004A1075[0] * 2;
+            v = option_bss_004A1070.bgm_volume * 2;
             if (v > 0x7F) {
                 v = 0x7F;
             }
@@ -702,7 +695,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
                 UiAnim_SetVisible(11, 0, 0);
                 ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 1;
                 ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
-                v = D_004A1075[0] * 2;
+                v = option_bss_004A1070.bgm_volume * 2;
                 if (v > 0x7F) {
                     v = 0x7F;
                 }
@@ -742,7 +735,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             UiAnim_SetVisible(13, 0, 1);
             Strm_SetFadeStep(-0x666);
             if (((F_Option_MainMenu *)option_bss_004A10DC)[0].b4) {
-                v = D_004A1075[0] * 2;
+                v = option_bss_004A1070.bgm_volume * 2;
                 if (v > 0x7F) {
                     v = 0x7F;
                 }
@@ -919,7 +912,7 @@ s32 Option_MapKeyTypeB(s32 x) {
     return 0;
 }
 
-s32 Option_MapKeyTypeC(s32 x) {
+char *Option_MapKeyTypeC(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -928,7 +921,7 @@ s32 Option_MapKeyTypeC(s32 x) {
     return 0;
 }
 
-s32 Option_MapKeyTypeD(s32 x) {
+char *Option_MapKeyTypeD(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -938,7 +931,7 @@ s32 Option_MapKeyTypeD(s32 x) {
     return 0;
 }
 
-s32 Option_MapKeyTypeE(s32 x) {
+char *Option_MapKeyTypeE(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -948,10 +941,10 @@ s32 Option_MapKeyTypeE(s32 x) {
     return 0;
 }
 
-s32 D_001F2B40[0x4] = { (s32)str_sound_setting_001FCE08, (s32)option_rodata_001FCE18,
-    (s32)option_rodata_001FCE30, (s32)option_rodata_001FCE50 };
+char *D_001F2B40[0x4] = { (char *)str_sound_setting_001FCE08, (char *)option_rodata_001FCE18,
+    (char *)option_rodata_001FCE30, (char *)option_rodata_001FCE50 };
 
-s32 Option_MapKeyTypeF(s32 x) {
+char *Option_MapKeyTypeF(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -979,19 +972,20 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
             t.y = o->y;
             Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
         } else if (id == 301) {
-            if (D_004A1077[0] == 0 || D_004A1077[0] == 1) {
+            if (option_bss_004A1070.control_type == 0 || option_bss_004A1070.control_type == 1) {
                 t.x = o->x;
                 t.y = o->y;
                 Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
             }
         } else if (id == 300) {
-            if ((u32)(D_004A1077[0] - 2) <= 2 || D_004A1077[0] == 5) {
+            if ((u32)(option_bss_004A1070.control_type - 2) <= 2 ||
+                    option_bss_004A1070.control_type == 5) {
                 t.x = o->x;
                 t.y = o->y;
                 Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
             }
         } else {
-            k = option_rodata_001FCFE8[D_004A1077[0]][id];
+            k = option_rodata_001FCFE8[option_bss_004A1070.control_type][id];
             dx = -2;
             if (k == 16) {
                 sc = 0.95f;
@@ -1055,11 +1049,11 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
             if (b->x0 == 0) {
-                Text_Draw(o->left, o->top, option_sdata_00201D00[!D_004A1073[0]], 1, col,
-                        0.83333331f);
+                Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1070.vibration], 1,
+                        col, 0.83333331f);
             } else if (b->x0 == 1) {
-                Text_Draw(
-                        o->left, o->top, option_data_001F2B90[D_004A1077[0]], 1, col, 0.83333331f);
+                Text_Draw(o->left, o->top, option_data_001F2B90[option_bss_004A1070.control_type],
+                        1, col, 0.83333331f);
             }
             break;
         case 0xCB:
@@ -1108,7 +1102,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
             return;
         }
         if (b->x0 == 2) {
-            alpha = option_bss_004A1070[0];
+            alpha = option_bss_004A1070.brightness;
         }
         r = UiAnim_IsDone(0xB);
         switch (kind) {
@@ -1129,11 +1123,11 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
             if (b->x0 == 0) {
-                Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1078[0]], 1, col,
-                        0.83333331f);
+                Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1070.move_effect],
+                        1, col, 0.83333331f);
             } else if (b->x0 == 1) {
-                Text_Draw(
-                        o->left, o->top, option_data_001F2B80[D_004A1072[0]], 1, col, 0.83333331f);
+                Text_Draw(o->left, o->top, option_data_001F2B80[option_bss_004A1070.screen_ratio],
+                        1, col, 0.83333331f);
             }
             break;
         case 0xCB:
@@ -1178,10 +1172,10 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
             return;
         }
         if (b->x0 == 1) {
-            alpha = option_bss_004A1074[0];
+            alpha = option_bss_004A1070.se_volume;
         }
         if (b->x0 == 2) {
-            alpha = D_004A1075[0];
+            alpha = option_bss_004A1070.bgm_volume;
         }
         r = UiAnim_IsDone(0xB);
         switch (kind) {
@@ -1201,7 +1195,8 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            Text_Draw(o->left, o->top, option_data_001F2B50[D_004A1071[0]], 1, col, 0.83333331f);
+            Text_Draw(o->left, o->top, option_data_001F2B50[option_bss_004A1070.output_mode], 1,
+                    col, 0.83333331f);
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
@@ -1318,11 +1313,11 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
 char *option_data_001F2B50[0x4] = { (char *)str_mono_001FCE60, (char *)str_stereo_001FCE68,
     (char *)option_rodata_001FCE70, 0 };
 
-s32 option_data_001F2B60[0x4] = { (s32)str_sound_001FCE88, (s32)option_rodata_001FCE90,
-    (s32)option_rodata_001FCEA0, 0 };
+char *option_data_001F2B60[0x4] = { (char *)str_sound_001FCE88, (char *)option_rodata_001FCE90,
+    (char *)option_rodata_001FCEA0, 0 };
 
-s32 option_data_001F2B70[0x4] = { (s32)option_rodata_001FCEB0, (s32)str_screen_ratio_001FCEC0,
-    (s32)option_rodata_001FCED0, 0 };
+char *option_data_001F2B70[0x4] = { (char *)option_rodata_001FCEB0,
+    (char *)str_screen_ratio_001FCEC0, (char *)option_rodata_001FCED0, 0 };
 
 char *option_data_001F2B80[0x4] = { (char *)option_rodata_001FCEE0, (char *)str169_001FCEE8,
     (char *)option_rodata_001FCEF0, 0 };
@@ -1369,8 +1364,8 @@ Qword option_data_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
 const s8 option_rodata_001FD118[0x8] = "%d\000\000\000\000\000\000";
 const s8 option_rodata_001FD120[0x8] = "MAX\000\000\000\000\000";
 
-s32 option_sdata_00201CF8[0x2] = { (s32)((u8 *)option_rodata_001FCEF0 + 0x10),
-    (s32)((u8 *)option_rodata_001FCEF0 + 0x20) };
+char *option_sdata_00201CF8[0x2] = { ((char *)option_rodata_001FCEF0 + 0x10),
+    ((char *)option_rodata_001FCEF0 + 0x20) };
 
 char *option_sdata_00201D00[0x2] = { (char *)option_rodata_001FD090 + 0x8,
     (char *)option_rodata_001FD090 + 0x10 };

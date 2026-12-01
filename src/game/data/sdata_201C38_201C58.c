@@ -35,8 +35,6 @@ extern u8 option_rodata_001FCEF0[];
 extern u8 option_rodata_001FD090[];
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
-extern u8 D_004A4880[];
-extern u8 option_mode_bss_004A48A0[0xe0];
 
 s32 gs_packet_sdata_00201C58 = -1;
 s32 gs_packet_sdata_00201C5C[0x1] = { -0x80000000 };
