@@ -273,9 +273,7 @@ typedef struct FxInstance {
     Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
-/* One array of 0x100, carved in two at the .bss split of sfx.c (config/sta.jp.yaml). */
-extern FxInstance sfx_system_bss_003407E0[0xFF];
-extern char D_0042C910[0xED0];
+extern FxInstance sfx_system_bss_003407E0[0x100];
 /* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
  * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */
