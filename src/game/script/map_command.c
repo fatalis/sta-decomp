@@ -104,31 +104,23 @@ u8 *Map_FindMessage(s32 area_id, s32 msg_id) {
     return NULL;
 }
 
-s32 Event_FindEnemyByMotion(s32 arg0, s32 arg1) {
-    u8 *var_16;
-    s32 temp_3;
-    s32 temp_19;
-    s32 sp5C;
+Actor *Event_FindEnemyByMotion(s32 handle, s32 motion) {
+    Actor *a;
+    s32 h;
+    s32 m;
+    s32 it;
 
-    sp5C = 0;
-    var_16 = (u8 *)(ActorList_Next(&sp5C));
-    if (var_16 != NULL) {
-loop_1:
-        if (Ent_IsNull0(var_16) == 0) {
-            temp_19 = Enemy_GetMotionId(var_16) & 0xFF;
-            temp_3 = Enemy_GetTargetHandle(var_16) & 0xFF;
-            if (((temp_19 & 0xFF) == arg1) && ((temp_3 & 0xFF) == arg0)) {
-                return (s32)var_16;
+    it = 0;
+    for (a = ActorList_Next(&it); a != NULL; a = ActorList_Next(&it)) {
+        if (Ent_IsNull0(a) == 0) {
+            m = Enemy_GetMotionId(a) & 0xFF;
+            h = Enemy_GetTargetHandle(a) & 0xFF;
+            if ((m & 0xFF) == motion && (h & 0xFF) == handle) {
+                return a;
             }
         }
-        var_16 = (u8 *)(ActorList_Next(&sp5C));
-        if (var_16 == NULL) {
-            goto block_7;
-        }
-        goto loop_1;
     }
-block_7:
-    return 0;
+    return NULL;
 }
 
 s32 Event_CheckTalk(void) {
@@ -1153,7 +1145,7 @@ void MapCmd_GetEnemyRotation(ScriptCmd *a) {
     void *o;
     Vec v;
 
-    if ((o = (void *)Event_FindEnemyByMotion(a->args[0].v.uc, a->args[1].v.uc)) == 0) {
+    if ((o = Event_FindEnemyByMotion(a->args[0].v.uc, a->args[1].v.uc)) == 0) {
         *p2 = 0.0f;
         *p3 = 0.0f;
         *p4 = 0.0f;
@@ -1172,7 +1164,7 @@ void MapCmd_GetEnemyPosition(ScriptCmd *o) {
     Actor *p;
     Vec v;
 
-    if (!(p = (Actor *)Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
+    if (!(p = Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
         *x = 0.0f;
         *y = 0.0f;
         *z = 0.0f;
