@@ -186,8 +186,8 @@ void Player_StartSwitchMotion(u8 a0);
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
 s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
-void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
-void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
+void Mdl_SetLayerTex(s32, MdlDrawMode, s32, s32);
+void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, MdlDrawMode, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
@@ -227,8 +227,8 @@ void Player_DrawWeapon(Actor *o) {
     ActorPartDef *p;
     u8 k;
     u8 v;
-    ActorColor c;
-    ActorColor c2;
+    MdlDrawMode c;
+    MdlDrawMode c2;
     Rec20C m;
 
     sv = D_00222A50[0].f.b3;
@@ -247,7 +247,7 @@ void Player_DrawWeapon(Actor *o) {
     }
     D_00222A50[0].f.b3 = 1;
     *(MdlLights *)(s1 + 0x10) = (*(MdlLights *)player_bss_004B4C40);
-    c = o->def->unk_240;
+    c = o->def->draw_mode;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex((s32)h, c, 5, 0);
     GsPkt_BeginAD();
@@ -263,11 +263,11 @@ void Player_DrawWeapon(Actor *o) {
             continue;
         }
         if (v == 0xFF) {
-            c2 = o->def->unk_240;
+            c2 = o->def->draw_mode;
         } else {
-            c2 = p->unk_60;
+            c2 = p->draw_mode;
         }
-        if (!c2.f8.f.b3) {
+        if (!c2.unk_0_3) {
             Mdl_DrawMeshesC((void *)*((s32 *)(*h)->res), *h, s1, i, c2, 0);
         }
         k = o->unk_9A[2][i];

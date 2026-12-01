@@ -61,6 +61,47 @@ typedef struct {
     MdlMesh meshes[1]; /* 0x40 */
 } MdlRes;
 
+/* The third byte of a draw mode: mostly how the model blends. */
+typedef struct {
+    u8 unk_0_0 : 1;
+    u8 alpha_ref : 2; /* index of Mdl_SetBlendMode's alpha test reference */
+    u8 skip_mesh_0 : 1; /* mesh 0 is neither drawn nor collided with */
+    u8 translucent : 1; /* Mdl_DrawMeshesB: no alpha reference, no depth write */
+    u8 unk_0_5 : 1;
+    u8 unk_0_6 : 2;
+} MdlBlend;
+
+/* How a model is drawn (Obj3D.draw_mode, from ItemDefinition.draw_mode, MapPart.draw_mode,
+ * MapObjNode.draw_mode, ActorDef.draw_mode, ActorPartDef.draw_mode), passed by value to the mesh
+ * drawers and the layer filters. The 4-bit field at bit 7 and the two bits after it are read as
+ * halfword bitfields. */
+typedef union MdlDrawMode {
+    u32 w;
+    struct {
+        u8 layer : 2; /* added to the caller's layer base (Mdl_SetLayerForMesh) */
+        u8 unk_0_2 : 1;
+        u8 unk_0_3 : 1;
+        u8 depth_sort : 1; /* layer from the depth of the model's centre (Mdl_SetLayerForBounds) */
+        u8 no_depth_test : 1; /* Mdl_SetBlendMode: ZTST always */
+        u8 no_depth_write : 1; /* Mdl_SetBlendMode: alpha test fails to the frame buffer only */
+        u8 : 1;
+        u8 : 5;
+        u8 unk_1_5 : 1;
+        u8 unk_1_6 : 1;
+        u8 unk_1_7 : 1; /* Mdl_DrawMeshes, else Mdl_DrawMeshesB */
+        MdlBlend blend;
+        u8 unk_3;
+    };
+    struct {
+        u16 : 7;
+        u16 unk_0_7 : 4;
+        u16 unk_1_3 : 1;
+        u16 unk_1_4 : 1;
+        u16 : 3;
+        u16 : 16;
+    };
+} MdlDrawMode;
+
 typedef struct {
     Mtx m; /* 0x000 */
     Mtx x40;

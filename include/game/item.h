@@ -19,7 +19,7 @@ typedef struct ItemDefinition {
     u16 category; /* 0 consumable or key, 1 armour, ring or accessory, 2 weapon */
     u16 sfx;
     u8 pad_0E[2];
-    s32 unk_10;
+    MdlDrawMode draw_mode;
     u8 pad_14[0xC];
     u16 type;
     union {

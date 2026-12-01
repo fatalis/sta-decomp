@@ -181,10 +181,10 @@ void MapObj_QueryColliders(
                     if (x->x1C) {
                         if (t->group_counts) {
                             Coll_QueryMapCells(&buf, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
-                                    d->unk_1C.f.c.f.b3);
+                                    d->draw_mode.blend.skip_mesh_0);
                         } else {
                             Coll_QueryMapCells(t, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
-                                    d->unk_1C.f.c.f.b3);
+                                    d->draw_mode.blend.skip_mesh_0);
                             if (t->group_counts) {
                                 t->object = o;
                                 t->state = e;
@@ -270,7 +270,7 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
         if (!e->b19) {
             continue;
         }
-        if (Coll_RayVsModel(h, *e->model, &buf, a3, 0, t->unk_1C.f.c.f.b3)) {
+        if (Coll_RayVsModel(h, *e->model, &buf, a3, 0, t->draw_mode.blend.skip_mesh_0)) {
             sceVu0CopyVector(&buf.v[1], h);
             h->object = o;
             h->state = e;
@@ -342,7 +342,7 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
     if (!(ray->d.w <= 0.0f)) {
         best += ray->p.w / ray->d.w;
     }
-    for (i = g->unk_1C.f.c.f.b3 != 0; i < h->bone_count; i++) {
+    for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->unk_1C) {
             ent = tbl[k];
@@ -425,7 +425,7 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
     if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
-    for (i = g->unk_1C.f.c.f.b3 != 0; i < h->bone_count; i++) {
+    for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->unk_1C) {
             ent = tbl[k];
@@ -501,7 +501,7 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
     if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
-    for (i = t->unk_1C.f.c.f.b3 != 0; i < h->bone_count; i++) {
+    for (i = t->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->unk_1C) {
             ent = tbl[k];

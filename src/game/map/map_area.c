@@ -43,9 +43,8 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern u32 sound_sbss_002022B8;
 
-void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
-void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
-void Mdl_SetLayerForMesh(void *, Rec4D, s32);
+void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, MdlDrawMode);
+void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, MdlDrawMode), u32, u32, s16);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 s32 Rand_Next(void);
@@ -241,7 +240,7 @@ static inline void mk2(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
 }
 
-void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
+void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
     u32 *tb;
     u32 m1;
     u32 m2;
@@ -260,7 +259,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     MapFog *r;
     s32 s4;
     El_Map_DrawArea *b;
-    Key key;
+    MdlDrawMode key;
     Vec V;
     Vec X;
     Vec D;
@@ -298,7 +297,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     p = o->part_states;
     c0 = **(s32 **)*fp;
     for (i = 0; i < o->part_count; i++, e++, p++) {
-        key.w = e->unk_2C.w;
+        key.w = e->draw_mode.w;
         if (e->unk_18 == -1) {
             continue;
         }
@@ -310,7 +309,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
         }
         e->flags.f.b4 = 0;
         if (k == -1) {
-            if (!key.f.b.f.b5) {
+            if (!key.unk_1_5) {
                 continue;
             }
             if (e->unk_24 != 0 && sound_sbss_002022B8 != e->unk_24) {
@@ -374,19 +373,19 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     MapObj_DrawAll(o, cb, m1, m3, id);
 }
 
-s32 Map_FilterOpaque(void *a, Rec4D h) {
-    if (!h.f) {
+s32 Map_FilterOpaque(MdlInst **a, MdlDrawMode h) {
+    if (!h.unk_0_2) {
         return 1;
     }
     Mdl_SetLayerForMesh(a, h, 0);
     return 0;
 }
 
-s32 Map_FilterTranslucent(void *a, Rec4C h) {
-    if (h.f) {
+s32 Map_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
+    if (h.unk_0_3) {
         return 1;
     }
-    Mdl_SetLayerForMesh(a, *(Rec4D *)&h, 3);
+    Mdl_SetLayerForMesh(a, h, 3);
     return 0;
 }
 

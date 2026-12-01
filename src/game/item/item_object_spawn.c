@@ -83,7 +83,7 @@ Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
     s->unk_A8.f.b0 = 0;
     s->unk_A8.f.b1 = 0;
     s->unk_A8.f.b2 = 1;
-    s->draw_mode.w = t[id].unk_10;
+    s->draw_mode.w = t[id].draw_mode.w;
     s->alpha = 1.0f;
     sceVu0CopyVector(&s->pos, a);
     sceVu0CopyVector(&s->rot, b);
@@ -119,7 +119,7 @@ Obj3D *ItemObj_Spawn(s16 id) {
     s->unk_A8.f.b0 = 0;
     s->unk_A8.f.b1 = 0;
     s->unk_A8.f.b2 = 1;
-    s->draw_mode.w = t[id].unk_10;
+    s->draw_mode.w = t[id].draw_mode.w;
     s->alpha = 1.0f;
     sceVu0CopyMatrix(s, matrix_from_data_001F2170);
     if (item_object_sbss_00202288 == 0) {
@@ -175,7 +175,7 @@ Obj3D *ItemObj_Drop(
     s->unk_A8.f.b0 = 0;
     s->unk_A8.f.b1 = 0;
     s->unk_A8.f.b6 = ground;
-    s->draw_mode.w = t[id].unk_10;
+    s->draw_mode.w = t[id].draw_mode.w;
     s->area = owner;
     s->alpha = 1.0f;
     sceVu0CopyVector(&s->pos, a);
@@ -261,7 +261,7 @@ Obj3D *ItemObj_SpawnThrown(
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A8.f.b6 = 0;
-    o->draw_mode.w = ents[id].unk_10;
+    o->draw_mode.w = ents[id].draw_mode.w;
     o->area = arg0;
     o->alpha = 1.0f;
     sceVu0CopyVector(&o->pos, a);
@@ -333,7 +333,7 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A9.f.b2 = 1;
-    o->draw_mode.w = ents[id].unk_10;
+    o->draw_mode.w = ents[id].draw_mode.w;
     o->area = arg0;
     o->alpha = 1.0f;
     o->unk_A4 = 0x2D;
@@ -409,7 +409,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A9.f.b1 = arg1->b1;
-    o->draw_mode.w = ents[arg1->item_id].unk_10;
+    o->draw_mode.w = ents[arg1->item_id].draw_mode.w;
     o->area = arg0;
     o->alpha = 1.0f;
     Map_DecodeTransform(arg1, &o->pos, &o->rot, &o->scale);

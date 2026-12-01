@@ -152,9 +152,8 @@ void Task_Register(void (*)());
 s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
-s32 Mdl_SetLayerForMesh(MdlInst **, ActorColor, u8);
-void Mdl_SetLayerSimple(ActorColor, u8);
-void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, ActorColor, u8);
+void Mdl_SetLayerSimple(MdlDrawMode, u8);
+void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, MdlDrawMode, u8);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
@@ -474,9 +473,9 @@ static inline f32 lp(f32 a, f32 b, f32 f, f32 u) {
 }
 
 void Enemy_Draw(Actor *o) {
-    ActorColor c;
-    ActorColor c3;
-    ActorColor c2;
+    MdlDrawMode c;
+    MdlDrawMode c3;
+    MdlDrawMode c2;
     u32 sv;
     u8 fl;
     u16 *x;
@@ -549,7 +548,7 @@ void Enemy_Draw(Actor *o) {
         }
         if (sel == -1) {
             if (a3 != NULL) {
-                if (!a3->unk_2C.f.b.f.b5) {
+                if (!a3->draw_mode.unk_1_5) {
                     return;
                 }
                 if (a3->unk_24 != 0 && sound_sbss_002022B8 != a3->unk_24) {
@@ -591,27 +590,27 @@ void Enemy_Draw(Actor *o) {
     Enemy_SetVisible(o, 1, 0);
     o->unk_5A1.f.b6 = 1;
     if (low) {
-        Mdl_SetLayerForMesh(h, o->def->unk_240, 0);
+        Mdl_SetLayerForMesh(h, o->def->draw_mode, 0);
         Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
         Light_CopyColor(&v, &o->unk_560);
         Fog_SetReg(&v, &o->unk_550);
         for (i = 0; i < o->unk_78; i++) {
             k = o->unk_9A[1][i];
             if (k == 0xFF) {
-                c = o->def->unk_240;
+                c = o->def->draw_mode;
             } else {
-                c = o->part_defs[k]->unk_60;
+                c = o->part_defs[k]->draw_mode;
             }
             if (Mdl_SetLayerForMesh(h, c, 0)) {
                 Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
             }
-            if (c.f8.f.b2) {
+            if (c.unk_0_2) {
                 Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c, 0);
             }
         }
         GsPkt_CloseChain();
     }
-    c2 = o->def->unk_240;
+    c2 = o->def->draw_mode;
     Mdl_SetLayerForMesh(h, c2, 3);
     Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
     if (Enemy_Get5B5mF(o)) {
@@ -661,16 +660,16 @@ void Enemy_Draw(Actor *o) {
         k = o->unk_9A[1][i];
         p = o->part_defs[k];
         if (k == 0xFF) {
-            c2 = o->def->unk_240;
+            c2 = o->def->draw_mode;
         } else {
-            c2 = p->unk_60;
+            c2 = p->draw_mode;
         }
-        c2.f8.f.b4 |= fl;
+        c2.depth_sort |= fl;
         if (Mdl_SetLayerForMesh(h, c2, 3)) {
             Fog_SetReg(&pv, &q);
             Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
         }
-        if (!c2.f8.f.b3) {
+        if (!c2.unk_0_3) {
             Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c2, fl);
         }
         k = o->unk_9A[2][i];
@@ -692,7 +691,7 @@ void Enemy_Draw(Actor *o) {
     GsPkt_CloseChain();
     if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x[0xF] != 0) {
         c3 = c2;
-        c3.f8.f.b4 = 0;
+        c3.depth_sort = 0;
         Mdl_SetLayerSimple(c3, 4);
         Player_CopyLightPos((f32 *)&buf);
         Mdl_DrawWithOverlay(*((u16 **)(*h)->res), *h, r, &buf);

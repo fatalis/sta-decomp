@@ -6,14 +6,6 @@
 #include "game/fx.h"
 #include "game/sound_types.h"
 
-/* A draw key: four flag bytes. */
-typedef union {
-    u32 w;
-    struct {
-        Flags8 a, b, c, d;
-    } f;
-} Key;
-
 /* placeholder */
 /* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
    model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
@@ -34,7 +26,7 @@ typedef struct {
     u8 pad_26[2];
     Flags8 flags;
     u8 pad_29[3];
-    Key unk_2C;
+    MdlDrawMode draw_mode;
 } MapPart;
 
 /* The runtime state of a part (MapObjArea.part_states, parallel to parts). The first one holds
@@ -137,7 +129,7 @@ typedef struct {
     Flags8 unk_13;
     u16 threshold;
     u8 resistance[6];
-    Key unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
+    MdlDrawMode draw_mode;
     Vec unk_20;
     u8 pad_30[0x10];
 } MapObjNode;

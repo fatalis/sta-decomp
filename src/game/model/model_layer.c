@@ -94,30 +94,11 @@ typedef struct {
     s32 pad;
 } Rec;
 
-typedef struct {
-    s32 x;
-} Z;
-
 /* The material flag word Mdl_BindTexture fills, passed on by value. */
 typedef union {
     F_Mdl_BindTexture f;
     u32 w;
 } MdlDrawFlags;
-
-/* The draw mode word the mesh drawers pass by value, read through several views. */
-typedef struct {
-    u16 x0 : 7;
-    u16 x7 : 4;
-    u16 x11 : 1;
-    u16 x12 : 1;
-    u16 x13 : 3;
-    u8 pad[2];
-} Arg2;
-
-typedef union {
-    MdlDrawMode a;
-    Arg2 b;
-} AU_mdl_draw_meshes;
 
 typedef struct {
     u16 x0;
@@ -127,11 +108,6 @@ typedef struct {
     u8 xF;
     Vec v10;
 } Hd_mdl_draw_meshes;
-
-typedef union {
-    MdlDrawMode a;
-    Arg2 b;
-} AU_model_draw;
 
 typedef struct {
     u16 x0;
@@ -415,8 +391,8 @@ void Mdl_FlushLayer(void) {
     model_layer_sbss_00202000 = 0;
 }
 
-void Mdl_SetLayerTex(s32 a, P_Mdl_SetLayerTex p, s32 base, s32 n) {
-    s32 v = p.lo + base;
+void Mdl_SetLayerTex(s32 a, MdlDrawMode p, s32 base, s32 n) {
+    s32 v = p.layer + base;
 
     if (model_layer_sbss_00201FFC != v || model_layer_sbss_00202004 != n + 8 ||
             model_layer_sbss_00202000 != 0) {
@@ -430,16 +406,16 @@ void Mdl_SetLayerTex(s32 a, P_Mdl_SetLayerTex p, s32 base, s32 n) {
     model_layer_sbss_00202000 = 0;
 }
 
-s32 Mdl_SetLayerForMesh(MdlInst **h, F_model_layer f, s32 a2) {
+s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2) {
     Vec v;
-    F_model_layer g;
+    MdlDrawMode g;
     s32 k;
     s32 ret;
     s32 d;
     MdlInst *m;
     R *r;
 
-    if (f.f.b4) {
+    if (f.depth_sort) {
         d = sfx_all_sbss_00201F2C;
         if (h == NULL || (m = *h) == NULL) {
             r = NULL;
@@ -451,7 +427,7 @@ s32 Mdl_SetLayerForMesh(MdlInst **h, F_model_layer f, s32 a2) {
         return Mdl_SetLayerForBounds(&v, f, a2);
     }
     g = f;
-    k = (g.f.lo) + a2;
+    k = g.layer + a2;
     ret = 0;
     if (model_layer_sbss_00201FFC != k || model_layer_sbss_00202004 != 0 ||
             model_layer_sbss_00202000 != 0) {
@@ -467,8 +443,8 @@ s32 Mdl_SetLayerForMesh(MdlInst **h, F_model_layer f, s32 a2) {
     return ret;
 }
 
-s32 Mdl_SetLayerSimple(P_Mdl_SetLayerSimple p, s32 b) {
-    s32 t = p.lo + b;
+s32 Mdl_SetLayerSimple(MdlDrawMode p, s32 b) {
+    s32 t = p.layer + b;
     s32 r = 0;
 
     if (model_layer_sbss_00201FFC != t || model_layer_sbss_00202004 != 0 ||
@@ -485,13 +461,13 @@ s32 Mdl_SetLayerSimple(P_Mdl_SetLayerSimple p, s32 b) {
     return r;
 }
 
-s32 Mdl_SetLayerForBounds(void *a0, F_model_layer a1, s32 a2) {
+s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2) {
     f32 *w;
     s32 n;
     s32 k;
     Vec v;
 
-    n = a1.f.lo + a2;
+    n = a1.layer + a2;
     sceVu0CopyVector(&v, a0);
     w = &v.w;
     *w = 1.0f;
@@ -928,7 +904,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     f32 k2;
     f32 s;
     f32 s2;
-    Z z;
+    MdlDrawMode z;
     Vec u;
     Fr_mdl_draw_with_overlay fr;
     Vec v;
@@ -1006,8 +982,8 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
                 a = u.w * fr.x110;
                 b = u.w * fr.x114;
             }
-            z.x = 0;
-            Mdl_EmitStrip((void *)t, (void *)oth, ctx, *(MdlDrawMode *)&z);
+            z.w = 0;
+            Mdl_EmitStrip((void *)t, (void *)oth, ctx, z);
             Tex_FlushAll();
             rec.o = obj;
             rec.p = oth;
@@ -1034,7 +1010,7 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     Vec W;
     MdlDrawFlags fl;
     MdlDrawMode sv;
-    AU_mdl_draw_meshes b;
+    MdlDrawMode b;
     MdlDrawFlags g;
     s8 *base;
     MdlMesh *ents;
@@ -1067,13 +1043,13 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     fl.f.b5 = 0;
     fl.f.b6 = 0;
     fl.f.b7 = 0;
-    fl.f.c0 = a.c5;
+    fl.f.c0 = a.blend.unk_0_5;
     if (s1->b6) {
         return;
     }
-    b.a = a;
+    b = a;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!D_00222A50[0].f.b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->b6) {
+    if (!D_00222A50[0].f.b1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
         model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!s1->b1) {
@@ -1097,7 +1073,7 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     if (i < o->mesh_count) {
         do {
             if (i == 1) {
-                a.a6 = 1;
+                a.no_depth_write = 1;
                 Mdl_SetBlendMode(a);
             } else {
                 a = sv;
@@ -1157,7 +1133,7 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     Vec V;
     Vec W;
     MdlDrawFlags fl;
-    AU_model_draw b;
+    MdlDrawMode b;
     MdlDrawFlags g;
     s8 *base;
     MdlMesh *ents;
@@ -1190,11 +1166,11 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     fl.f.b5 = 0;
     fl.f.b6 = D_00222A50[0].f.b4;
     fl.f.b7 = 0;
-    fl.f.c0 = a.c5;
+    fl.f.c0 = a.blend.unk_0_5;
     if (s1->b6 == 0) {
-        b.a = a;
+        b = a;
         model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-        if (!D_00222A50[0].f.b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->b6) {
+        if (!D_00222A50[0].f.b1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
             model_emit_sbss_00202008 = model_draw_sbss_00201F48;
         }
         if (!s1->b1) {
@@ -1214,15 +1190,15 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
                 return;
             }
         }
-        if (a.c4) {
-            a.c1 = 0;
-            a.a6 = 1;
+        if (a.blend.translucent) {
+            a.blend.alpha_ref = 0;
+            a.no_depth_write = 1;
             fl.f.b7 = 1;
         }
         Mdl_SetBlendMode(a);
         i = 0;
         if (i < o->mesh_count) {
-            on = a.c3;
+            on = a.blend.skip_mesh_0;
             do {
                 if (i == 0 && on) {
                     continue;
@@ -1277,7 +1253,7 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
 }
 
 static inline s32 chk(MdlDrawMode q) {
-    return q.f.b | q.f.c | q.f.d;
+    return q.unk_0_7 | q.unk_1_3 | q.unk_1_4;
 }
 
 void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 flag) {
@@ -1322,7 +1298,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     }
     q = p;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!D_00222A50[0].f.b1 && !(q.f.b | q.f.c | q.f.d) && o->b6) {
+    if (!D_00222A50[0].f.b1 && !(q.unk_0_7 | q.unk_1_3 | q.unk_1_4) && o->b6) {
         model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!b->b1) {
@@ -1330,7 +1306,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     }
     if (flag) {
         sv = p;
-        p.f.g1 = 0;
+        p.blend.alpha_ref = 0;
         Mdl_SetBlendMode(p);
         p = sv;
     } else {
@@ -1382,7 +1358,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     }
 }
 
-void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u) {
+void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
     s32 size;
     s32 x0;
     MdlBone *m;
@@ -1399,7 +1375,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u) {
     s32 w;
     Vec v;
     MdlDrawFlags fl;
-    U u2;
+    MdlDrawMode u2;
     MdlDrawFlags fl2;
 
     tbl = o->meshes;
@@ -1424,7 +1400,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u) {
     u2 = u;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
     if (!D_00222A50[0].f.b1) {
-        if ((u2.s.f | u2.s.g | u2.s.h) == 0 && o->b6) {
+        if ((u2.unk_0_7 | u2.unk_1_3 | u2.unk_1_4) == 0 && o->b6) {
             model_emit_sbss_00202008 = model_draw_sbss_00201F48;
         }
     }
@@ -1593,11 +1569,11 @@ void Mdl_EmitStrip(A0 *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3) {
     q.w[0] = 0x10000001;
     q.w[3] = 0x6C010028;
     s = a3;
-    t = s.s.a & 3;
+    t = s.unk_0_7 & 3;
     if (t == 0) {
-        t = s.s.b11 ? 0x100 : (s.s.b12 ? 0x200 : 0);
+        t = s.unk_1_3 ? 0x100 : (s.unk_1_4 ? 0x200 : 0);
     }
-    t |= ((s.s.a >> 2) & 3) << 4;
+    t |= ((s.unk_0_7 >> 2) & 3) << 4;
     r.w[0] = t;
     r.w[1] = a0->f.lo;
     r.w[2] = a0->f.mid;
@@ -1861,10 +1837,10 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
 }
 
 void Mdl_SetBlendMode(MdlDrawMode a) {
-    switch ((a.a5 ? 2 : 0) | (a.a6 ? 1 : 0)) {
+    switch ((a.no_depth_test ? 2 : 0) | (a.no_depth_write ? 1 : 0)) {
     case 0:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.c1] << 4) | 0x5000D);
+        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.blend.alpha_ref] << 4) | 0x5000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1876,7 +1852,7 @@ void Mdl_SetBlendMode(MdlDrawMode a) {
         break;
     case 2:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.c1] << 4) | 0x3000D);
+        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.blend.alpha_ref] << 4) | 0x3000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;

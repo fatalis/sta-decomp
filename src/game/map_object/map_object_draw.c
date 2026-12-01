@@ -9,10 +9,10 @@
 
 void Sfx_SetFlag(FxInstance *, int);
 void Map_BuildNodeMatrix(void *, void *);
-void Mdl_DrawMeshes(s32 *, s32 *, s8 *, Key);
-void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, Key);
+void Mdl_DrawMeshes(s32 *, s32 *, s8 *, MdlDrawMode);
+void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, MdlDrawMode);
 
-void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
+void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {
     s32 i;
     s32 *hh;
     s32 *s7;
@@ -24,7 +24,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     MapObjEntry *a;
     s32 k;
     MdlLights *src;
-    Key key;
+    MdlDrawMode key;
     Mtx m;
     Vec v;
     Vec q;
@@ -42,7 +42,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
             h = b->model;
         }
         hh = *h;
-        key.w = c->unk_1C.w;
+        key.w = c->draw_mode.w;
         if (b->sfx != NULL) {
             Sfx_SetFlag(b->sfx, 0);
         }
@@ -61,8 +61,8 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
             continue;
         }
         if (b->alpha < 1.0f) {
-            key.f.a.f.b4 = 1;
-            key.f.c.f.b4 = 1;
+            key.depth_sort = 1;
+            key.blend.translucent = 1;
         }
         if (cb(h, key) != 0) {
             continue;
@@ -115,7 +115,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
             }
             Mdl_DrawLitWrap(s3, src, &v2, s3 + 0x200, 0xC, 0);
         }
-        if (key.f.b.f.b7) {
+        if (key.unk_1_7) {
             Mdl_DrawMeshes(s7, hh, s3, key);
         } else {
             Mdl_DrawMeshesB(s7, hh, s3, key);

@@ -8,30 +8,6 @@
 #include "game/mdl.h"
 
 typedef struct {
-    u8 lo : 2;
-    u8 rest : 6;
-    u8 pad[3];
-} P_Mdl_SetLayerTex;
-
-typedef union {
-    u32 w;
-    struct {
-        u8 lo : 2;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 1;
-        u8 b5 : 3;
-        u8 pad[3];
-    } f;
-} F_model_layer;
-
-typedef struct {
-    u8 lo : 2;
-    u8 rest : 6;
-    u8 pad[3];
-} P_Mdl_SetLayerSimple;
-
-typedef struct {
     f32 t0;
     f32 t1;
     f32 n;
@@ -50,59 +26,6 @@ typedef struct {
     u8 c0 : 1;
     u8 c1 : 7;
 } F_Mdl_BindTexture;
-
-typedef union {
-    u32 w;
-    struct {
-        u8 a0 : 1;
-        u8 a1 : 1;
-        u8 a2 : 1;
-        u8 a3 : 1;
-        u8 a4 : 1;
-        u8 a5 : 1;
-        u8 a6 : 1;
-        u8 a7 : 1;
-        u8 pad1;
-        u8 c0 : 1;
-        u8 c1 : 2;
-        u8 c3 : 1;
-        u8 c4 : 1;
-        u8 c5 : 1;
-        u8 c6 : 2;
-        u8 pad3;
-    };
-    struct {
-        u16 a : 7;
-        u16 b : 4;
-        u16 c : 1;
-        u16 d : 1;
-        u16 e : 3;
-        u8 g0 : 1;
-        u8 g1 : 2;
-        u8 g3 : 5;
-        u8 pad3;
-    } f;
-    struct {
-        u16 p0 : 7;
-        u16 a : 4;
-        u16 b11 : 1;
-        u16 b12 : 1;
-        u16 p1 : 3;
-        u16 hi;
-    } s;
-} MdlDrawMode;
-
-typedef union {
-    u32 w;
-    struct {
-        u16 a : 7;
-        u16 f : 4;
-        u16 g : 1;
-        u16 h : 1;
-        u16 r : 3;
-        u16 hi;
-    } s;
-} U;
 
 typedef struct {
     u8 pad[0xF];
@@ -145,7 +68,8 @@ void Mdl_GetSectionPtrs(u8 *arg0, u8 *arg1);
 s32 Mdl_InitPool(void *o_in, void *x_in);
 void Mdl_ResetBones(MdlInst **h);
 void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in);
-s32 Mdl_SetLayerForBounds(void *a0, F_model_layer a1, s32 a2);
+s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2);
+s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2);
 u16 Model_GetMotionFrames(s8 *model_in, u8 index);
 /* Functions the game's units call across files. */
 void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src);

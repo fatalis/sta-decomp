@@ -22,16 +22,6 @@ typedef struct {
     u8 c : 2;
 } F3b;
 
-typedef union {
-    f32 f;
-    struct {
-        Flags8 b0;
-        Flags8 b1;
-        Flags8 b2;
-        u8 b3;
-    } s;
-} P;
-
 typedef struct {
     u8 a : 4;
     u8 b : 1;
@@ -110,9 +100,8 @@ u8 Task_KillWrap(s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Sfx_SetFlag(FxInstance *, int);
-void Mdl_DrawMeshes(s32, s8 *, s8 *, P);
-void Mdl_DrawMeshesB(s32, s8 *, s8 *, P);
-void Mdl_SetLayerForMesh(void *, Rec4C, s32);
+void Mdl_DrawMeshes(s32, s8 *, s8 *, MdlDrawMode);
+void Mdl_DrawMeshesB(s32, s8 *, s8 *, MdlDrawMode);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -489,9 +478,9 @@ void ItemObj_UpdateTransforms(f32 *arg0) {
     }
 }
 
-void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
+void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
     s32 i;
-    Flags8 *f;
+    MdlBlend *f;
     s8 **pp;
     MapFog *q;
     MdlInst **h;
@@ -500,7 +489,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
     s8 *v;
     Vec buf;
     u8 buf2[0xA0];
-    P p;
+    MdlDrawMode p;
 
     if (o->item_id != -1 && o->unk_A8.f.b0) {
         if (o->sfx != NULL) {
@@ -514,17 +503,17 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
                 Sfx_SetFlag(o->sfx_armour[i / 2][i % 2], 0);
             }
         }
-        if (o->unk_A8.f.b7 && !cb(o->mdl, *(P *)&o->draw_mode) &&
+        if (o->unk_A8.f.b7 && !cb(o->mdl, o->draw_mode) &&
                 (chk == 0 || ItemObj_TestVisible(o->area, o->unk_AE))) {
             if (o->area != NULL && *o->area != NULL) {
                 Map_ApplyFogScale(*o->area);
             }
-            p = *(P *)&o->draw_mode;
-            f = &p.s.b2;
-            f->f.b4 = 0;
+            p = o->draw_mode;
+            f = &p.blend;
+            f->translucent = 0;
             if (o->alpha < 1.0f) {
-                p.s.b0.f.b4 = 1;
-                f->f.b4 = 1;
+                p.depth_sort = 1;
+                f->translucent = 1;
             }
             if (o->sfx != NULL) {
                 Sfx_SetFlag(o->sfx, 1);
@@ -548,7 +537,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             if (o->unk_A8.f.b2) {
                 GsPkt_SetLayer(5, 0);
                 if (o->item_id / 100 == 3) {
-                    f->f.b5 = 1;
+                    f->unk_0_5 = 1;
                 }
             }
             q = NULL;
@@ -587,7 +576,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             } else {
                 Mdl_DrawLitWrap(r, v, (Vec *)id, r + 0x200, 0, 2);
             }
-            if (((P *)&o->draw_mode)->s.b1.f.b7) {
+            if (o->draw_mode.unk_1_7) {
                 Mdl_DrawMeshes(id, *h, r, p);
             } else {
                 Mdl_DrawMeshesB(id, *h, r, p);
@@ -640,7 +629,7 @@ s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
     return 1;
 }
 
-void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, P)) {
+void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, MdlDrawMode)) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
@@ -659,19 +648,19 @@ void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, P)) {
     GsPkt_CloseChain();
 }
 
-s32 ItemObj_FilterOpaque(void *a, Rec4C h) {
-    if (h.f) {
+s32 ItemObj_FilterOpaque(MdlInst **a, MdlDrawMode h) {
+    if (h.unk_0_3) {
         return 1;
     }
     Mdl_SetLayerForMesh(a, h, 3);
     return 0;
 }
 
-s32 ItemObj_FilterTranslucent(void *a, Rec4D h) {
-    if (!h.f) {
+s32 ItemObj_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
+    if (!h.unk_0_2) {
         return 1;
     }
-    Mdl_SetLayerForMesh(a, *(Rec4C *)&h, 0);
+    Mdl_SetLayerForMesh(a, h, 0);
     return 0;
 }
 

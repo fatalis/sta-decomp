@@ -308,15 +308,6 @@ typedef struct ActorPart {
     u8 unk_168[0x8];
 } ActorPart;
 
-typedef union {
-    u32 w;
-    f32 f;
-    Flags8 f8;
-    struct {
-        u8 r, g, b, a;
-    } c;
-} ActorColor;
-
 /* One record of the enemy type table (EnemyType_Get; GAME.md, Files: 0x03F114AF, 64 bytes each):
  * the attack that spell and projectile effects started from it carry. */
 typedef struct EnemyType {
@@ -400,7 +391,7 @@ typedef struct ActorDef {
     u16 height; /* 0x00E */
     Attack attacks[8]; /* 0x010 */
     ActorStats stats; /* 0x210 */
-    ActorColor unk_240;
+    MdlDrawMode draw_mode;
     u16 unk_244;
     u16 unk_246;
     u16 unk_248;
@@ -451,7 +442,7 @@ typedef struct {
         };
     };
     ActorStats stats; /* 0x030 */
-    ActorColor unk_60;
+    MdlDrawMode draw_mode;
     u8 unk_64[0x3C];
     Vec unk_A0;
 } ActorPartDef;

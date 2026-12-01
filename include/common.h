@@ -210,18 +210,6 @@ typedef struct {
 } Rec10H;
 
 typedef struct {
-    unsigned char : 3;
-    unsigned char f : 1;
-    char pad[3];
-} Rec4C;
-
-typedef struct {
-    unsigned char : 2;
-    unsigned char f : 1;
-    char pad[3];
-} Rec4D;
-
-typedef struct {
     s32 a;
     s32 b;
 } Word2B;
