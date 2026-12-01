@@ -29,7 +29,7 @@ static inline void reloc(FxInstance *e) {
         s32 j;
 
         n = e->node_count;
-        base = *e->file + e->offset;
+        base = (s8 *)e->file->addr + e->offset;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
@@ -60,15 +60,15 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, FxPrim *l) {
     s32 t = 0;
 
     if (h->type == 1) {
-        s32 v = 0;
+        Texture *v = NULL;
 
         if (e->textures != NULL) {
-            v = (s32)Tex_Find(h->x8.d, (s32 **)(e->textures));
+            v = Tex_Find(h->x8.d, e->textures);
         }
-        if (v == 0) {
-            v = (s32)Tex_FindByHash(h->x8.d);
+        if (v == NULL) {
+            v = Tex_FindByHash(h->x8.d);
         }
-        sub->res = (void *)v;
+        sub->tex = v;
         setTextureCoordinates(l, h);
         t = 1;
     }
@@ -96,7 +96,8 @@ static inline FxInstance *alloc(void) {
     return e;
 }
 
-FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7) {
+FxInstance *Sfx_Create(
+        MemPoolBlock *file, s32 offset, MdlRes ***models, s32 a3, s32 f5, s32 f6, u16 id) {
     FxInstance *e;
     s32 a, b, c;
     s8 r;
@@ -109,9 +110,9 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     FxPrim l;
 
     e = alloc();
-    a = (s32)Stam_FindChunk((StamChunk *)(*a0 + a1), sfx_create_sdata_00201CAC);
-    b = (s32)Stam_FindChunk((StamChunk *)*a0, sfx_all_sdata_00201CB8);
-    c = (s32)Stam_FindChunk((StamChunk *)*a0, texture_hash_sdata_00201CB4);
+    a = (s32)Stam_FindChunk((StamChunk *)(file->addr + offset), sfx_create_sdata_00201CAC);
+    b = (s32)Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CB8);
+    c = (s32)Stam_FindChunk((StamChunk *)file->addr, texture_hash_sdata_00201CB4);
     if (a == 0) {
         return NULL;
     }
@@ -121,20 +122,20 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     memset(e, 0, 0xED0);
     e->time = 0.0f;
     e->unk_178 = 1.0f;
-    e->file = a0;
-    e->offset = a1;
+    e->file = file;
+    e->offset = offset;
     e->h0 = 1;
     e->h1 = 1;
     e->h2 = !(a3 != 0);
     e->h5 = f5;
     e->h6 = f6;
     e->g0 = 1;
-    e->g2 = f7;
+    e->g2 = id;
     for (k = 0; k < 24; k++) {
         e->nodes[k].head = 0xFFFF;
     }
     if (c != 0) {
-        e->textures = a0;
+        e->textures = file;
     }
     if (b != 0) {
         e->unk_E78 = b - (s32)e->file;
@@ -144,7 +145,7 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     e->alpha = 1.0f;
     e->scale = 1.0f;
     e->rate_scale = 1.0f;
-    r = Sfx_BuildNodeTree((void *)(*a0 + a1), (void *)(a), 0, (void *)(e->nodes));
+    r = Sfx_BuildNodeTree((void *)(file->addr + offset), (void *)(a), 0, (void *)(e->nodes));
     e->node_count = r;
     reloc(e);
     m0 = e->header;
@@ -204,7 +205,7 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
             tex(e, sub, h, &l);
             break;
         case 2:
-            sub->res = (void *)tbl[h->x8.h];
+            sub->model = models[h->x8.h];
             break;
         }
     }

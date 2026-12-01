@@ -37,8 +37,6 @@ extern FxLink *sfx_system_sbss_00201FD4;
 extern BF D_00222A50[];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
-extern s32 *sfx_system_sbss_00201FE8;
-extern s32 sfx_system_bss_003406E0[];
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 void Sfx_ResetTree(FxInstance *t, FxNode *n);
@@ -188,7 +186,7 @@ static inline void reloc(FxInstance *e) {
         s32 j;
 
         n = e->node_count;
-        base = *e->file + e->offset;
+        base = (s8 *)e->file->addr + e->offset;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
@@ -396,15 +394,16 @@ FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
     if (id == 0) {
         return NULL;
     }
-    return Sfx_Create((s8 **)(sfx_system_sbss_00201FE8), sfx_all_bss_0033F6D0[id],
-            (s32 *)((s32)sfx_system_bss_003406E0), a1, a2, a3, id);
+    return Sfx_Create(sfx_system_sbss_00201FE8, sfx_all_bss_0033F6D0[id], sfx_system_bss_003406E0,
+            a1, a2, a3, id);
 }
 
 s32 Sfx_IsLoaded(s32 i) {
     return sfx_all_bss_0033F6D0[i] != 0;
 }
 
-FxInstance *Sfx_SpawnFromStam(s32 id, MemPoolBlock *file, s32 *tbl, s32 a3, s32 a4, s32 a5) {
+FxInstance *Sfx_SpawnFromStam(
+        s32 id, MemPoolBlock *file, MdlRes ***models, s32 a3, s32 a4, s32 a5) {
     StamChunk *h;
     StamChunk *p;
     u32 i;
@@ -420,7 +419,7 @@ FxInstance *Sfx_SpawnFromStam(s32 id, MemPoolBlock *file, s32 *tbl, s32 a3, s32 
     p = (StamChunk *)((s8 *)h + h->child_offset);
     for (i = 0; i < h->child_count; i++) {
         if (p->tag == sfx_create_sdata_00201CAC && p->block.count == id) {
-            return Sfx_Create((s8 **)file, (u8 *)p - file->addr, tbl, a3, a4, a5, id);
+            return Sfx_Create(file, (u8 *)p - file->addr, models, a3, a4, a5, id);
         }
         p = (StamChunk *)((s8 *)p + p->size);
     }
@@ -428,20 +427,18 @@ FxInstance *Sfx_SpawnFromStam(s32 id, MemPoolBlock *file, s32 *tbl, s32 a3, s32 
     return NULL;
 }
 
-void Sfx_RegisterList(void *p_in, s32 n_in) {
-    s32 *p = (s32 *)p_in;
-    u32 n = (u32)n_in;
+void Sfx_FreeStam(MdlRes ***models, u32 n) {
     u32 i;
 
     for (i = 0; i < n; i++) {
-        if (p[i]) {
-            Mdl_Free(&sfx_all_bss_0042D7E0, (MdlRes **)(p[i]));
-            p[i] = 0;
+        if (models[i]) {
+            Mdl_Free(&sfx_all_bss_0042D7E0, models[i]);
+            models[i] = NULL;
         }
     }
 }
 
-s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
+s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
     StamChunk *h;
     s32 cnt;
     StamChunk *p;
@@ -450,7 +447,7 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
 
     h = Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CB8);
     for (i = 0; i < n; i++) {
-        a1[i] = 0;
+        models[i] = NULL;
     }
     if (h == NULL) {
         return 0;
@@ -462,7 +459,7 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
                 ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
             b = Mdl_LoadChunk(&sfx_all_bss_0042D7E0, file, p);
             (*b)->ref_count++;
-            *a1++ = b;
+            *models++ = b;
             cnt++;
         }
         p = (StamChunk *)((s8 *)p + p->size);

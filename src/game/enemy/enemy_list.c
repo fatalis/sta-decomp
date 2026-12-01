@@ -805,7 +805,7 @@ void Enemy_Destroy(s32 a0_in) {
             }
         }
     }
-    Sfx_RegisterList(p->unk_580, 8);
+    Sfx_FreeStam(p->sfx_list, 8);
     if (p->data_slot != 0xFF) {
         EnemyMgr_FreeSlot(a0);
     }
@@ -945,7 +945,7 @@ static inline FxInstance *load(Actor *o, u16 id, volatile s32 *flag) {
             r = Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
-            r = Sfx_SpawnFromStam(id, (*o->model)->file, o->unk_580, 1, 0, 0);
+            r = Sfx_SpawnFromStam(id, (*o->model)->file, o->sfx_list, 1, 0, 0);
             *flag = 0;
         }
     }
@@ -960,7 +960,7 @@ void Enemy_LoadSfx(Actor *o) {
     ActorBody *q;
     u16 id1;
 
-    Sfx_LoadStam((*o->model)->file, (MdlRes ***)o->unk_580, 8);
+    Sfx_LoadStam((*o->model)->file, o->sfx_list, 8);
     for (i = 0; i < o->part_count; i++) {
         ActorPartDef *d = o->part_defs[i];
 
@@ -983,7 +983,7 @@ void Enemy_LoadSfx(Actor *o) {
                         r = Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
-                        r = Sfx_SpawnFromStam(id, (*o->model)->file, o->unk_580, 1, 0, 0);
+                        r = Sfx_SpawnFromStam(id, (*o->model)->file, o->sfx_list, 1, 0, 0);
                         flag = 0;
                     }
                 }

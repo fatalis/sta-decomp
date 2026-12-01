@@ -198,7 +198,10 @@ typedef struct {
     s8 child; /* 0x0C node index */
     s8 next; /* 0x0D node index */
     u8 pad_E[2];
-    void *res; /* 0x10 the texture (Sfx_Create: Tex_Find) or the model it draws */
+    union { /* 0x10 what its particles draw */
+        struct Texture *tex; /* a billboard's (Sfx_Create: Tex_Find) */
+        MdlRes **model; /* a model emitter's, from the effect's model list */
+    };
     u8 pad_14[0xC];
     FxPrim prim; /* 0x20 what its particles start from */
     FxSample sample; /* 0x50 */
@@ -266,14 +269,17 @@ typedef struct FxInstance {
         FxEmitter *emitters[24];
     };
     FxNode nodes[24]; /* 0x270 */
-    s8 **file; /* 0xE70 handle of the file holding the effect */
-    s8 **textures; /* 0xE74 the archive Sfx_Create looks its textures up in */
+    MemPoolBlock *file; /* 0xE70 the file holding the effect */
+    MemPoolBlock *textures; /* 0xE74 the archive Sfx_Create looks its textures up in */
     s32 unk_E78;
     s32 offset; /* 0xE7C of the effect in the file */
     Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
 extern FxInstance sfx_system_bss_003407E0[0x100];
+/* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
+extern MemPoolBlock *sfx_system_sbss_00201FE8;
+extern MdlRes **sfx_system_bss_003406E0[0x40];
 /* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
  * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */

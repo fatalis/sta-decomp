@@ -13,8 +13,6 @@ extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 extern u8 sfx_bss_003406D0[0x10];
 extern s32 sound_bank_load_bss_00222B64[];
-extern s32 *sfx_system_sbss_00201FE8;
-extern s32 sfx_system_bss_003406E0[];
 
 void Sfx_LoadSystemStam(void);
 
@@ -102,7 +100,7 @@ void Sfx_LoadSystemStam(void) {
     u32 i;
     u32 j;
 
-    b = *((StamChunk **)sfx_system_sbss_00201FE8);
+    b = (StamChunk *)sfx_system_sbss_00201FE8->addr;
     memset(sfx_all_bss_0033F6D0, 0, 0x1000);
     p = (StamChunk *)((u8 *)b + b->child_offset);
     for (i = 0; i < b->child_count; i++) {
@@ -114,13 +112,12 @@ void Sfx_LoadSystemStam(void) {
     b = (StamChunk *)((u8 *)p + p->child_offset);
     for (j = 0; j < p->child_count; j++) {
         if (b->tag == sfx_create_sdata_00201CAC) {
-            sfx_all_bss_0033F6D0[b->block.count] =
-                    (u8 *)b - (u8 *)*((StamChunk **)sfx_system_sbss_00201FE8);
+            sfx_all_bss_0033F6D0[b->block.count] = (u8 *)b - sfx_system_sbss_00201FE8->addr;
         }
         b = (StamChunk *)((u8 *)b + b->size);
     }
-    Sfx_LoadStam(((StamChunk **)sfx_system_sbss_00201FE8), sfx_system_bss_003406E0, 0x40);
-    Tex_RegisterTtix(((StamChunk **)sfx_system_sbss_00201FE8));
+    Sfx_LoadStam(sfx_system_sbss_00201FE8, sfx_system_bss_003406E0, 0x40);
+    Tex_RegisterTtix(sfx_system_sbss_00201FE8);
 }
 
 void Sfx_ListInsert(u16 a0, u16 id, s32 which) {
@@ -195,4 +192,4 @@ MemPool sfx_system_bss_0042D850;
 s32 sfx_all_sdata_00201CA8 = 0x49535453;
 s32 sfx_create_sdata_00201CAC = 0x61545452;
 s32 sfx_system_sdata_00201CB0 = 0x61495450;
-s32 *sfx_system_sbss_00201FE8;
+MemPoolBlock *sfx_system_sbss_00201FE8;

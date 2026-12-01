@@ -1076,10 +1076,10 @@ void Combat_UpdateProjectile(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, 
             memcpy(&h, e, 0x10);
             g.v[0] = k;
             h.xE = 0;
-            obj = Attack_SpawnSfx(a0, a->unk_580, a1, f, a2, (Rec10a *)&h, (s32)g.v, t1);
+            obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, (Rec10a *)&h, (s32)g.v, t1);
         }
     } else {
-        obj = Attack_SpawnSfx(a0, a->unk_580, a1, f, a2, e, (s32)tbl, t1);
+        obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, e, (s32)tbl, t1);
     }
     if (obj) {
         Sfx_SetOwner(obj, a);

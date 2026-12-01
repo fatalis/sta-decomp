@@ -346,7 +346,7 @@ typedef struct MapObjArea {
     u32 unk_A8;
     MapPart *unk_AC;
     MapObjEntry *unk_B0;
-    s8 *sfx_list[32];
+    struct MdlRes **sfx_list[32]; /* its effects' models (Sfx_LoadStam) */
     MapPart *parts;
     MapObjEntry *entries;
     MapSpawn *spawns;

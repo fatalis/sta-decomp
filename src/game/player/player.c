@@ -4417,7 +4417,7 @@ void Player_Destroy(void) {
         Tex_Release(temp_s0->unk_3B0);
         Tex_Release(temp_s0->unk_3B4);
         Tex_Release(temp_s0->unk_450);
-        Pool_Free(enemy_list_sbss_00202278, temp_s0->unk_3A8);
+        Pool_Free(enemy_list_sbss_00202278, temp_s0->textures);
         Enemy_Destroy(ActorList_FromHandle(player_sbss_002022E4));
         player_sbss_002022E4 = NULL;
     }
@@ -4442,12 +4442,12 @@ void Player_LoadModel(Actor *a) {
     o->body->ctl.unk_3B8 = -1;
     o->body->ctl.unk_3BA = -1;
     o->unk_39C = 0;
-    Arc_LoadFile(0x374169A, enemy_list_sbss_00202278, &o->unk_3A8, (u32 *)&tmp);
-    o->unk_3B0 = Tex_Find(Tex_HashName("RIFLE01"), o->unk_3A8);
-    o->unk_3B4 = Tex_Find(Tex_HashName("JYO"), o->unk_3A8);
-    o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->unk_3A8);
-    o->tex[1] = Tex_Find(Tex_HashName("DM_10"), o->unk_3A8);
-    o->unk_450 = Tex_Find(Tex_HashName("TEN"), o->unk_3A8);
+    Arc_LoadFile(0x374169A, enemy_list_sbss_00202278, &o->textures, (u32 *)&tmp);
+    o->unk_3B0 = Tex_Find(Tex_HashName("RIFLE01"), o->textures);
+    o->unk_3B4 = Tex_Find(Tex_HashName("JYO"), o->textures);
+    o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->textures);
+    o->tex[1] = Tex_Find(Tex_HashName("DM_10"), o->textures);
+    o->unk_450 = Tex_Find(Tex_HashName("TEN"), o->textures);
     memset(hud_marker_bss_004B4BE0, 0, sizeof(hud_marker_bss_004B4BE0));
 }
 

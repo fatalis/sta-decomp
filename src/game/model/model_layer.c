@@ -1920,7 +1920,7 @@ void Mdl_BindTexture(
         if (a2->x28 != (u64)-1) {
             if (a2->x38 == 0) {
                 if (a0->textures) {
-                    a2->x38 = Tex_Find(a2->x28, (s32 **)(a0->textures));
+                    a2->x38 = Tex_Find(a2->x28, a0->textures);
                 }
                 if (a2->x38 == 0 && a0->b4) {
                     a2->x38 = Tex_Find(a2->x28, a0->file);

@@ -165,7 +165,7 @@ typedef struct {
     };
     u8 unk_3A3;
     f32 unk_3A4;
-    s32 **unk_3A8; /* the texture archive Player_LoadModel loads */
+    struct MemPoolBlock *textures; /* 0x3A8 the texture archive Player_LoadModel loads */
     u8 unk_3AC;
     s8 unk_3AD;
     s8 unk_3AE;
@@ -487,7 +487,7 @@ typedef struct Actor {
     Vec fog_range;
     f32 fog_intensity;
     u8 pad_574[0xC];
-    u8 unk_580[0x20];
+    struct MdlRes **sfx_list[8]; /* 0x580 its effects' models (Sfx_LoadStam) */
     union { /* 0x5A0 */
         struct {
             u16 h0 : 1;

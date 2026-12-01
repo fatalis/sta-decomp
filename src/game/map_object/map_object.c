@@ -61,7 +61,7 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     MapGlow *f;
 
     r = (s32)Map_FindChunk(a, (s32)(*a->res)->file->addr, (s32)(*a->res)->file->addr);
-    Sfx_LoadStam((*a->res)->file, (MdlRes ***)a->sfx_list, 0x20);
+    Sfx_LoadStam((*a->res)->file, a->sfx_list, 0x20);
     sz = ((a->part_count + a->spawn_count + a->ite_count) * 8 + 15) & ~15;
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;

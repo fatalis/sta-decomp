@@ -16,7 +16,7 @@ s32 ActorList_FromHandle(u16 *p);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 FxInstance sfx_system_bss_003407E0[0x100];
-u8 sfx_system_bss_003406E0[0x100];
+MdlRes **sfx_system_bss_003406E0[0x40];
 u8 sfx_bss_003406D0[0x10];
 u32 sfx_system_sbss_00201FAC;
 
@@ -45,9 +45,9 @@ void Sfx_Free(FxInstance *o) {
                 s = &o->nodes[i];
                 switch (o->emitters[i]->type) {
                 case 1:
-                    if (s->res) {
-                        Tex_Release(s->res);
-                        s->res = NULL;
+                    if (s->tex) {
+                        Tex_Release(s->tex);
+                        s->tex = NULL;
                     }
                     break;
                 case 2:

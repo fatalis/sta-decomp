@@ -22,7 +22,7 @@ typedef struct {
     u16 track_count;
 } MdlMotion;
 
-typedef struct {
+typedef struct MdlRes {
     Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
     MemPoolBlock *file; /* 0x10 the STAM file the model was made from */
     u16 mesh_count; /* 0x14 */
@@ -35,7 +35,7 @@ typedef struct {
     s16 ref_count; /* 0x22 instances */
     s32 materials; /* 0x24 offset */
     s32 unk_28;
-    s32 **textures; /* 0x2C the archive Mdl_BindTexture looks textures up in, if any */
+    MemPoolBlock *textures; /* 0x2C the archive Mdl_BindTexture looks textures up in, if any */
     u8 pad_30[0xC];
     union { /* 0x3C */
         u32 flags;

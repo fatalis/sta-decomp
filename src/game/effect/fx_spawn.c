@@ -253,7 +253,7 @@ s32 Fx_SpawnParticle(
         sceVu0CopyVector(&o->unk_100, o);
     }
     if (a->type == 2) {
-        ret = Mdl_CreateInstance(&sfx_all_bss_0042D7E0, h->res, (s32)(-1), (s32)(-1));
+        ret = Mdl_CreateInstance(&sfx_all_bss_0042D7E0, h->model, -1, -1);
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
             e = &sfx_all_sbss_00201FD0[id][i];

@@ -68,8 +68,8 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
     s32 fl;
     s32 ofs;
 
-    if (s->t == 1 && sub->res) {
-        Tex_Bind(sub->res);
+    if (s->t == 1 && sub->tex) {
+        Tex_Bind(sub->tex);
         GsPkt_CloseChain();
     }
     alt = 0;

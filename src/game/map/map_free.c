@@ -70,7 +70,7 @@ void Map_FreeArea(MapObjArea **a0) {
                 Sfx_Release(s->sfx_slots[i].effect);
             }
         }
-        Sfx_RegisterList(s->sfx_list, 0x20);
+        Sfx_FreeStam(s->sfx_list, 0x20);
         for (i = 0; i < s->ltp_count; i++) {
             Glow_Enable(s->glows[i]);
         }
