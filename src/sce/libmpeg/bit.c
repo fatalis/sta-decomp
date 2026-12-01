@@ -5,7 +5,6 @@
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
-#include <libipu_internal.h>
 
 /* the bitstream reader state: the 64 bit accumulator this file shifts bits out
  * of, the ring of bytes the IPU feeds it from, and the bit position */
