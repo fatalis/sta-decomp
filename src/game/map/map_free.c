@@ -95,7 +95,7 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Sfx_RegisterList(s->sfx_list, 0x20);
         for (i = 0; i < s->ltp_count; i++) {
-            Glow_Enable(s->unk_18C[i]);
+            Glow_Enable(s->glows[i]);
         }
         Mdl_ReleaseTexAnims(o);
         if (o->m->b4) {

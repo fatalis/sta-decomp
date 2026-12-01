@@ -73,6 +73,22 @@ typedef struct {
     s32 frame; /* Frame_IncCounter() when it was spawned */
 } MapSpawnState;
 
+/* A glow of an area (MapObjArea.ltp, from the LTP chunk); Map_OnAreaLoaded passes it to Glow_Add. */
+typedef struct {
+    Vec pos; /* w: Glow_Add's radius */
+    f32 unk_10[3];
+    f32 unk_1C;
+    u16 id; /* scripts address it by id % 100 */
+    u8 kind;
+    u8 pad_23[0xD];
+} MapGlow;
+
+/* What an area's light set is built from (MapObjArea.ltd, from the LTD chunk): Map_OnAreaLoaded
+   passes its vectors to Fog_BuildPlanes for MapObjArea.lights. */
+typedef struct {
+    Vec v[8];
+} MapLightDef;
+
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -237,11 +253,11 @@ typedef struct MapObjArea {
     MapObjEntry *entries;
     MapSpawn *spawns;
     s8 *items;
-    s8 *ltd;
-    s8 *ltp;
+    MapLightDef *ltd;
+    MapGlow *ltp;
     s8 *se;
     MapSfxEntry *sfx_entries;
-    s32 *grp;
+    u32 *grp;
     s8 *sys;
     s8 *unk_15C;
     s8 *scr;
@@ -255,7 +271,7 @@ typedef struct MapObjArea {
     MapObjState *states;
     s8 *item_states;
     MdlLights *lights;
-    s32 *unk_18C;
+    s32 *glows; /* Glow_Add's handle per ltp record */
     MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
     s32 enemies[16];

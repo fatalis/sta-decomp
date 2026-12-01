@@ -12,19 +12,6 @@
 #include "game/core.h"
 
 typedef struct {
-    f32 x, y, z, w;
-    f32 x10[3];
-    f32 x1C;
-    u8 pad20[2];
-    u8 x22;
-    u8 pad23[0xD];
-} E2;
-
-typedef struct {
-    Vec v[8];
-} V8;
-
-typedef struct {
     Vec p;
     f32 x10;
     f32 x14;
@@ -85,7 +72,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     u8 *b;
     MapPart *e;
     s32 *o;
-    E2 *f;
+    MapGlow *f;
 
     r = (s32)Map_FindChunk(a, *(*a->res)->base_w, *(*a->res)->base_w);
     Sfx_LoadStam((void *)((*a->res)->base_w), (void *)(a->sfx_list), 0x20);
@@ -159,15 +146,15 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     Map_SpawnSfx(a);
     sceVu0CopyVector(v, &a->offset);
     for (i = 0; i < a->ltp_count; i++) {
-        f = &((E2 *)a->ltp)[i];
-        o = &a->unk_18C[i];
+        f = &a->ltp[i];
+        o = &a->glows[i];
         sceVu0CopyVector(w, f);
         sceVu0AddVector(w, w, v);
-        w[3] = f->w;
-        *o = Glow_Add(f->x22, w, f->x10, w[3], f->x1C);
+        w[3] = f->pos.w;
+        *o = Glow_Add(f->kind, w, f->unk_10, w[3], f->unk_1C);
     }
     for (i = 0; i < a->ltd_count; i++) {
-        V8 *q = &((V8 *)a->ltd)[i];
+        MapLightDef *q = &a->ltd[i];
 
         Fog_BuildPlanes(&a->lights[i], (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
                 (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[1]),

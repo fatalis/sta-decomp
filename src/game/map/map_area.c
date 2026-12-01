@@ -60,10 +60,6 @@ typedef struct {
 } Obj;
 
 typedef struct {
-    Vec v[8];
-} V8;
-
-typedef struct {
     u8 t : 2;
     u8 b2 : 1;
     u8 b3 : 1;
@@ -335,7 +331,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     Vec A;
     Vec C;
 
-    tb = ((u32 *)o->grp);
+    tb = o->grp;
     m1 = 0;
     m2 = 0;
     m3 = 0;
@@ -490,7 +486,7 @@ void Map_UpdateFog(MapObjArea *a) {
     s32 i;
 
     for (i = 0; i < a->ltd_count; i++) {
-        V8 *q = &((V8 *)a->ltd)[i];
+        MapLightDef *q = &a->ltd[i];
 
         Fog_BuildPlanes(&a->lights[i], &q->v[0], &q->v[2], &zero_vec_003139A0, &zero_vec_003139A0,
                 &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0, &q->v[5], &q->v[4]);
@@ -815,10 +811,10 @@ void Map_ResetArea(MapObjArea *a) {
         a->items = (s8 *)(base + a->ite_offset);
     }
     if (a->ltd_count) {
-        a->ltd = (s8 *)(base + a->ltd_offset);
+        a->ltd = (MapLightDef *)(base + a->ltd_offset);
     }
     if (a->ltp_count) {
-        a->ltp = (s8 *)(base + a->ltp_offset);
+        a->ltp = (MapGlow *)(base + a->ltp_offset);
     }
     if (a->se_count) {
         a->se = (s8 *)(base + a->se_offset);
@@ -834,7 +830,7 @@ void Map_ResetArea(MapObjArea *a) {
     }
     a->scr = a->scr_offset ? (s8 *)(base + a->scr_offset) : 0;
     a->msg = a->msg_offset ? (s8 *)(base + a->msg_offset) : 0;
-    a->grp = (s32 *)(base + a->grp_offset);
+    a->grp = (u32 *)(base + a->grp_offset);
     a->sys = (s8 *)(base + a->sys_offset);
     a->nodes = (MapObjNode *)(base + a->node_offset);
     a->rout = a->rout_offset ? (s8 *)(base + a->rout_offset) : 0;
@@ -863,7 +859,7 @@ void Map_ResetArea(MapObjArea *a) {
     }
     p += a->ltd_count * 0xA0;
     if (a->ltp_count) {
-        a->unk_18C = (s32 *)p;
+        a->glows = (s32 *)p;
     }
     p += a->ltp_count * 4;
     if (a->sfx_count) {
