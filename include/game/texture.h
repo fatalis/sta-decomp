@@ -38,14 +38,17 @@ typedef struct Texture {
     u8 flags : 5;
     u8 pad_29;
     u16 image_size; /* 0x2A in quadwords, mipmaps included (Tex_CalcVramSize) */
-    u16 unk_2C; /* 0x2C */
+    u16 level0_size; /* 0x2C the first mip level alone */
     u16 palette_size; /* 0x2E */
 } Texture;
 
 /* GS BITBLTBUF: where an image goes in VRAM. */
-typedef struct {
-    u64 SBP : 14, pad14 : 2, SBW : 6, pad22 : 2, SPSM : 6, pad30 : 2;
-    u64 DBP : 14, pad46 : 2, DBW : 6, pad54 : 2, DPSM : 6, pad62 : 2;
+typedef union {
+    struct {
+        u64 SBP : 14, pad14 : 2, SBW : 6, pad22 : 2, SPSM : 6, pad30 : 2;
+        u64 DBP : 14, pad46 : 2, DBW : 6, pad54 : 2, DPSM : 6, pad62 : 2;
+    };
+    u64 word; /* as written to the GS */
 } GsBitbltbuf;
 
 /* One texture of a TTIX table: its image and palette in the file, their transfers, the GS

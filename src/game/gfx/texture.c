@@ -7,12 +7,6 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-typedef struct {
-    Texture *t;
-    s32 x4;
-    s32 x8;
-} A;
-
 typedef union {
     u128 q;
     struct {
@@ -22,70 +16,56 @@ typedef union {
     } s;
 } Tag;
 
-typedef struct N {
-    s32 x0;
-    struct N *next;
-} N;
+/* One entry of the frame's upload queue (Tex_FlushLayer): the texture to send to VRAM, if any,
+ * and the DMA tag the layer's packets continue from. */
+typedef struct TexUpload {
+    Texture *tex; /* 0x0 */
+    struct TexUpload *next; /* 0x4 */
+    u128 *tag; /* 0x8 */
+    u8 pad_0C[4];
+} TexUpload;
 
+/* The queue of one packet layer. */
 typedef struct {
-    N *head;
-    s32 x4;
-} B_Tex_UploadQueued;
+    TexUpload *head;
+    TexUpload *tail;
+} TexUploadList;
 
-typedef struct E {
-    s32 a;
-    struct E *next;
-    u128 *pkt;
-    s32 pad;
-} E;
-
+/* A texture's VRAM footprint as Tex_CalcVramSize works it out; sizes in quadwords. */
 typedef struct {
-    E *head;
-    E *tail;
-} B_Tex_FlushLayer;
-
-typedef struct {
-    u32 a10;
-    u32 a14;
-    u32 a18;
-    u16 a1C;
-    u16 a1E;
-    u16 a20;
-    u16 a22;
-    s32 a24;
-} TexInfo;
-
-typedef union {
-    u8 raw[0x20];
-    TexInfo t;
-} U_TexInfo;
+    u32 image_size; /* 0x00 mip levels included */
+    u32 level0_size; /* 0x04 */
+    u32 palette_size; /* 0x08 */
+    u16 width; /* 0x0C */
+    u16 height; /* 0x0E */
+    u16 palette_width; /* 0x10 */
+    u16 palette_height; /* 0x12 */
+    s32 bpp; /* 0x14 */
+    u8 pad_18[8];
+} TexSize;
 
 extern s16 D_00222A1A[];
-extern U_TexInfo texture_bss_00438A10;
+extern TexSize texture_bss_00438A10;
 extern u8 texture_bss_00438A30[0x40];
-extern B_Tex_UploadQueued texture_bss_00438A70[];
-extern E texture_bss_0043F080[];
-extern s32 texture_bss_00438A14[];
-extern s32 texture_bss_00438A18[];
+extern TexUploadList texture_bss_00438A70[];
+extern TexUpload texture_bss_0043F080[];
 extern s32 texture_sbss_0020200C;
 extern u64 texture_sbss_00202010;
-extern volatile u16 texture_bss_00438A1C[];
 
 void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 u16 Vram_AllocForTex(Texture *arg0, u16 arg1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
-void GsPkt_AddRegData(s32, GsBitbltbuf);
 s16 Vram_AllocBlock(s32);
 
 /* .bss */
-E texture_bss_0043F080[0x40000 / sizeof(E)];
-B_Tex_UploadQueued texture_bss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued)];
+TexUpload texture_bss_0043F080[0x40000 / sizeof(TexUpload)];
+TexUploadList texture_bss_00438A70[0x6610 / sizeof(TexUploadList)];
 u8 texture_bss_00438A30[0x40];
-U_TexInfo texture_bss_00438A10;
+TexSize texture_bss_00438A10;
 u64 texture_sbss_00202010;
 s32 texture_sbss_0020200C;
 
-void Tex_Upload(A *a0) {
+void Tex_Upload(TexUpload *a0) {
     s32 h;
     s32 d;
     Texture *t;
@@ -104,7 +84,7 @@ void Tex_Upload(A *a0) {
     Tag tag;
     Tag *p;
 
-    t = a0->t;
+    t = a0->tex;
     if (t == NULL) {
         return;
     }
@@ -120,8 +100,8 @@ void Tex_Upload(A *a0) {
             texture_bss_004830C0.unk_28++;
             texture_bss_004830C0.unk_2C++;
             GsPkt_BeginADDirect();
-            GsPkt_AddRegData(0x14, *(GsBitbltbuf *)&t->tex1);
-            GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
+            GsPkt_AddRegData(0x14, t->tex1_word);
+            GsPkt_AddRegData(6, t->tex0_word);
             GsPkt_EndADDirect();
             n = t->block;
             if (n != texture_bss_004830C0.busy_head) {
@@ -159,13 +139,13 @@ void Tex_Upload(A *a0) {
             m = (TtixEntry *)(t->index * sizeof(TtixEntry) + ((s32)t->file->addr + t->offset) +
                               0x10);
             d = t->file->dest - t->file->addr;
-            h = (t->unk_2C + 15) >> 4;
+            h = (t->level0_size + 15) >> 4;
             dbp = off + ((t->palette_size + 15) >> 4);
             bb1 = m->image_bitbltbuf;
             GsPkt_BeginADDirect();
             bb1.DBP = dbp;
             dbw = bb1.DBW;
-            GsPkt_AddRegData(0x50, bb1);
+            GsPkt_AddRegData(0x50, bb1.word);
             GsPkt_EndADDirect();
             p = (Tag *)GsPkt_AllocDirect(1);
             tag.s.a = 0x50000000;
@@ -187,7 +167,7 @@ void Tex_Upload(A *a0) {
                 GsPkt_BeginADDirect();
                 bb2.DBP = dbp;
                 bb2.DBW = dbw;
-                GsPkt_AddRegData(0x50, bb2);
+                GsPkt_AddRegData(0x50, bb2.word);
                 GsPkt_EndADDirect();
                 p = (Tag *)GsPkt_AllocDirect(1);
                 tag.s.a = 0x50000000;
@@ -200,7 +180,7 @@ void Tex_Upload(A *a0) {
                 bb3 = m->palette_bitbltbuf;
                 GsPkt_BeginADDirect();
                 bb3.DBP = off;
-                GsPkt_AddRegData(0x50, bb3);
+                GsPkt_AddRegData(0x50, bb3.word);
                 GsPkt_EndADDirect();
                 p = (Tag *)GsPkt_AllocDirect(1);
                 tag.s.a = 0x50000000;
@@ -210,16 +190,16 @@ void Tex_Upload(A *a0) {
                 GsPkt_Nop();
             }
             GsPkt_BeginADDirect();
-            GsPkt_AddRegData(0x14, *(GsBitbltbuf *)&t->tex1);
+            GsPkt_AddRegData(0x14, t->tex1_word);
             t->tex0.TBP0 = off + ((t->palette_size + 15) >> 4);
             t->tex0.CBP = off;
             if (m->palette_off != 0) {
                 t->tex0.CLD = 2;
-                GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
+                GsPkt_AddRegData(6, t->tex0_word);
                 t->tex0.CLD = 4;
             } else {
                 t->tex0.CLD = 0;
-                GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
+                GsPkt_AddRegData(6, t->tex0_word);
             }
             GsPkt_EndADDirect();
             texture_bss_004830C0.unk_28++;
@@ -228,13 +208,13 @@ void Tex_Upload(A *a0) {
             texture_bss_004830C0.unk_24++;
         }
     }
-    GsPkt_PushTag(a0->x8);
+    GsPkt_PushTag(a0->tag);
 }
 
 void Tex_UploadQueued(void) {
     u32 i;
     u32 j;
-    N *p;
+    TexUpload *p;
 
     GsPkt_CloseChain();
     for (i = 0; i < 0x33; i++) {
@@ -250,12 +230,12 @@ void Tex_UploadQueued(void) {
     }
 }
 
-void Tex_FlushLayer(u32 a) {
+void Tex_FlushLayer(Texture *tex) {
     u32 v = GsPkt_GetLayerCount();
-    u64 key = (u64)a + ((u64)v << 32);
-    E *e;
-    E **t;
-    B_Tex_FlushLayer *b;
+    u64 key = (u64)(u32)tex + ((u64)v << 32);
+    TexUpload *e;
+    TexUpload **t;
+    TexUploadList *b;
     Rec10F *p;
     Rec10F q;
 
@@ -266,12 +246,12 @@ void Tex_FlushLayer(u32 a) {
         e = &texture_bss_0043F080[texture_sbss_0020200C];
         texture_bss_00438A30[v >> 6] = 1;
         GsPkt_CloseChain();
-        p = (Rec10F *)(u128 *)GsPkt_Alloc(1);
+        p = (Rec10F *)GsPkt_Alloc(1);
         q.q = 0;
         q.d[0] = 0x10000000;
         *p = q;
-        e->a = a;
-        e->pkt = (u128 *)p;
+        e->tex = tex;
+        e->tag = &p->q;
         if (*t) {
             (*t)->next = e;
         }
@@ -288,13 +268,13 @@ void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e) {
     tex->tex1 = e->tex1;
     Tex_CalcVramSize(tex->tex0, tex->tex1);
     if (e->palette_off == 0) {
-        texture_bss_00438A18[0] = 0;
+        texture_bss_00438A10.palette_size = 0;
     }
-    tex->image_size = texture_bss_00438A10.t.a10;
-    tex->unk_2C = texture_bss_00438A14[0];
-    tex->palette_size = texture_bss_00438A18[0];
+    tex->image_size = texture_bss_00438A10.image_size;
+    tex->level0_size = texture_bss_00438A10.level0_size;
+    tex->palette_size = texture_bss_00438A10.palette_size;
     e->tex = tex;
-    e->image_bitbltbuf.DBW = texture_bss_00438A1C[0] >> 6;
+    e->image_bitbltbuf.DBW = texture_bss_00438A10.width >> 6;
     if (e->image_bitbltbuf.DBW <= 0) {
         e->image_bitbltbuf.DBW = 1;
     }
@@ -303,7 +283,7 @@ void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e) {
             e->image_bitbltbuf.DBW = 2;
         }
     }
-    tex->tex0.TBW = texture_bss_00438A1C[0] >> 6;
+    tex->tex0.TBW = texture_bss_00438A10.width >> 6;
     if (tex->tex0.TBW == 0) {
         tex->tex0.TBW = 1;
     }
@@ -318,69 +298,69 @@ void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1) {
     u32 s;
     u32 n;
 
-    texture_bss_00438A10.t.a1E = t0.TH;
-    texture_bss_00438A10.t.a1E = 1 << texture_bss_00438A10.t.a1E;
-    texture_bss_00438A10.t.a1C = 1 << t0.TW;
+    texture_bss_00438A10.height = t0.TH;
+    texture_bss_00438A10.height = 1 << texture_bss_00438A10.height;
+    texture_bss_00438A10.width = 1 << t0.TW;
     switch (t0.PSM) {
     case 0:
     case 0x30:
-        texture_bss_00438A10.t.a24 = 32;
+        texture_bss_00438A10.bpp = 32;
         break;
     case 1:
     case 0x31:
-        texture_bss_00438A10.t.a24 = 24;
+        texture_bss_00438A10.bpp = 24;
         break;
     case 2:
     case 0xA:
     case 0x32:
     case 0x3A:
-        texture_bss_00438A10.t.a24 = 16;
+        texture_bss_00438A10.bpp = 16;
         break;
     case 0x13:
-        texture_bss_00438A10.t.a24 = 8;
+        texture_bss_00438A10.bpp = 8;
         break;
     case 0x1B:
     case 0x14:
-        texture_bss_00438A10.t.a24 = 4;
+        texture_bss_00438A10.bpp = 4;
         break;
     case 0x24:
     case 0x2C:
         break;
     }
-    texture_bss_00438A10.t.a14 =
-            (texture_bss_00438A10.t.a24 *
-                            (texture_bss_00438A10.t.a1C * texture_bss_00438A10.t.a1E) / 8 +
+    texture_bss_00438A10.level0_size =
+            (texture_bss_00438A10.bpp * (texture_bss_00438A10.width * texture_bss_00438A10.height) /
+                            8 +
                     15) /
             16;
-    s = texture_bss_00438A10.t.a14;
-    texture_bss_00438A10.t.a10 = s;
+    s = texture_bss_00438A10.level0_size;
+    texture_bss_00438A10.image_size = s;
     if (t1.MXL != 0) {
         n = t1.MXL;
         while (n--) {
             s >>= 2;
-            texture_bss_00438A10.t.a10 += s;
+            texture_bss_00438A10.image_size += s;
         }
     }
-    if (texture_bss_00438A10.t.a24 == 4) {
+    if (texture_bss_00438A10.bpp == 4) {
         if (t0.CPSM == 0) {
-            texture_bss_00438A10.t.a18 = 4;
+            texture_bss_00438A10.palette_size = 4;
         } else {
-            texture_bss_00438A10.t.a18 = 2;
+            texture_bss_00438A10.palette_size = 2;
         }
-        texture_bss_00438A10.t.a20 = 8;
-        texture_bss_00438A10.t.a22 = 2;
-    } else if (texture_bss_00438A10.t.a24 == 8) {
+        texture_bss_00438A10.palette_width = 8;
+        texture_bss_00438A10.palette_height = 2;
+    } else if (texture_bss_00438A10.bpp == 8) {
         if (t0.CPSM == 0) {
-            texture_bss_00438A10.t.a18 = 0x40;
+            texture_bss_00438A10.palette_size = 0x40;
         } else {
-            texture_bss_00438A10.t.a18 = 0x20;
+            texture_bss_00438A10.palette_size = 0x20;
         }
-        texture_bss_00438A10.t.a20 = 16;
-        texture_bss_00438A10.t.a22 = 16;
+        texture_bss_00438A10.palette_width = 16;
+        texture_bss_00438A10.palette_height = 16;
     } else {
-        texture_bss_00438A10.t.a18 = 0;
-        texture_bss_00438A10.t.a20 = 0;
-        texture_bss_00438A10.t.a22 = 0;
+        texture_bss_00438A10.palette_size = 0;
+        texture_bss_00438A10.palette_width = 0;
+        texture_bss_00438A10.palette_height = 0;
     }
 }
 
@@ -417,7 +397,7 @@ void Tex_BeginFrame(void) {
 }
 
 void Tex_FlushAll(void) {
-    Tex_FlushLayer(0);
+    Tex_FlushLayer(NULL);
     GsPkt_CloseChain();
 }
 
@@ -436,7 +416,7 @@ void Tex_Bind(Texture *o) {
         texture_bss_004830C0.unk_34 = 1;
     } else {
         texture_bss_004830C0.unk_34 = 2;
-        Tex_FlushLayer((u32)o);
+        Tex_FlushLayer(o);
     }
 }
 

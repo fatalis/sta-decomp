@@ -334,8 +334,6 @@ D_0022EC15 = sound_bank_load_bss_0022EC10 + 0x5;
 D_0022EC16 = sound_bank_load_bss_0022EC10 + 0x6;
 D_0022EC17 = sound_bank_load_bss_0022EC10 + 0x7;
 /* texture_bss */
-D_00438A22 = texture_bss_00438A10 + 0x12;
-D_00438A24 = texture_bss_00438A10 + 0x14;
 D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;
 D_0047F0CA = vram_blocks_0047F0C0 + 0xA;
 D_0047F0CC = vram_blocks_0047F0C0 + 0xC;
@@ -343,7 +341,6 @@ D_00437DC8 = texture_anim_bss_00437DC0 + 0x8;
 D_004380D8 = texture_anim_bss_00437DC0 + 0x318;
 D_004383E8 = texture_anim_bss_00437DC0 + 0x628;
 D_004386F8 = texture_anim_bss_00437DC0 + 0x938;
-D_00438A1E = texture_bss_00438A10 + 0xE;
 texture_hash_bss_004800DC = texture_hash_bss_004800C0 + 0x1C;
 D_0047F0C2 = vram_blocks_0047F0C0 + 0x2;
 D_0047F084 = texture_hash_bss_0047F080 + 0x4;
@@ -430,10 +427,6 @@ player_bss_00317274 = menu_bss_00317230 + 0x44;
 D_004AC5A4 = item_object_spawn_bss_004AC5A0 + 0x4;
 /* D_00222A10 */
 D_00222A50 = D_00222A10 + 0x40;
-/* texture_bss_00438A10 */
-texture_bss_00438A14 = texture_bss_00438A10 + 0x4;
-texture_bss_00438A18 = texture_bss_00438A10 + 0x8;
-texture_bss_00438A1C = texture_bss_00438A10 + 0xC;
 /* sound_bank_load_bss_0022F040 */
 sound_bank_load_bss_0022F044 = sound_bank_load_bss_0022F040 + 0x4;
 sound_bank_load_bss_0022F048 = sound_bank_load_bss_0022F040 + 0x8;

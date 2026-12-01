@@ -272,12 +272,12 @@ void Gfx_SetFogScale(f32 fparg0) {
     gs_packet_sdata_00201C60 = fparg0;
 }
 
-void GsPkt_AddRegData(u32 a, u64 b) {
+void GsPkt_AddRegData(u32 reg, u64 data) {
     Rec10F t;
     Rec10F *p;
 
-    t.d[0] = b;
-    t.d[1] = a;
+    t.d[0] = data;
+    t.d[1] = reg;
     p = (*(Rec10F **)&gs_packet_002F1940.wp);
     (*(Rec10F **)&gs_packet_002F1940.wp) = p + 1;
     *p = t;
@@ -310,8 +310,8 @@ void GsPkt_BeginADDirect(void) {
     gs_packet_002F1940.wp += 0x20;
 }
 
-void GsPkt_PushTag(s32 a_in) {
-    Q_GsPkt_PushTag *a = (Q_GsPkt_PushTag *)a_in;
+void GsPkt_PushTag(u128 *pkt) {
+    Q_GsPkt_PushTag *a = (Q_GsPkt_PushTag *)pkt;
     Q_GsPkt_PushTag tag;
 
     tag.q = 0;
