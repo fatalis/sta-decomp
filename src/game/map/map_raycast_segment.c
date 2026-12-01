@@ -48,7 +48,7 @@ s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, CollHit *out_) {
             if (0 < o->entry_count) {
                 do {
                     if (MapColl_CapsuleCast(o, &res, ray, j, m, n)) {
-                        vdist(&dv, a, &res.contact[0]);
+                        vdist(&dv, a, res.contact[0]);
                         if (dv.x < min) {
                             min = dv.x;
                             cnt++;

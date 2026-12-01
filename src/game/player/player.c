@@ -491,7 +491,7 @@ static inline void hit(ActorCtl *p, CollHit *r, MtxF *mp) {
         if (o != 0) {
             sceVu0RotMatrixY(
                     mp, &matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
-            sceVu0CopyVector((Vec *)mp->m[3], &r->contact[0]);
+            sceVu0CopyVector((Vec *)mp->m[3], r->contact[0]);
             Sfx_SetTransform((s8 *)((s32)o), (s8 *)(mp));
             Player_PlayStepSe(0x10);
         }
@@ -713,10 +713,10 @@ void PlayerProc_UpdateMove(Actor *a0) {
     if (s1->unk_154 != 0 && s1->unk_D0.group_counts != 0) {
         sceVu0ScaleVector(&v, &s1->unk_140, 100.0f);
         sceVu0AddVector(&v, &v, &s1->unk_130);
-        v.y = s1->unk_D0.contact[0].y;
+        v.y = s1->unk_D0.contact[0][1];
         tail(a0, s1, &v);
     } else if (s1->unk_D0.group_counts != 0) {
-        sceVu0CopyVector(&v, &s1->unk_D0.contact[0]);
+        sceVu0CopyVector(&v, s1->unk_D0.contact[0]);
         tail(a0, s1, &v);
     } else if (s1->unk_154 != 0) {
         sceVu0ScaleVector(&s1->pos, &s1->unk_140, 100.0f);
@@ -1494,7 +1494,7 @@ s32 Player_CheckFrontWall(void) {
                     player_bss_004B4D04[0] = res.vertex->normal.y;
                     player_bss_004B4D08[0] = res.vertex->normal.z;
                     player_bss_004B4D0C[0] = 1.0f;
-                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, &res.contact[0]);
+                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, res.contact[0]);
                     p->f6 = 1;
                     p->b12 = 1;
                     p->f13 = 0;
@@ -1542,18 +1542,18 @@ s32 Player_CheckLedge(void) {
         V[0].y = 0.0f;
         sceVu0Normalize(&V[0], &V[0]);
         if (sceVu0InnerProduct(&V[1], &V[0]) > 0.8f) {
-            if (hit.contact[0].y < ((Vec *)p->body)->y + 234.99998f) {
-                sceVu0SubVector(&d, &hit.contact[0], &p->body->pos);
+            if (hit.contact[0][1] < ((Vec *)p->body)->y + 234.99998f) {
+                sceVu0SubVector(&d, hit.contact[0], &p->body->pos);
                 if (!(sqrtf(sceVu0InnerProduct(&d, &d)) <= 200.0f)) {
                     return 0;
                 }
-                hit.contact[0].y = ((Vec *)p->body)->y - 20.0f;
+                hit.contact[0][1] = ((Vec *)p->body)->y - 20.0f;
             }
             p->e6 = 1;
             p->e12 = 0;
             p->e13 = 0;
             sceVu0CopyVector(&player_bss_004B4D00, &V[1]);
-            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), &hit.contact[0]);
+            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), hit.contact[0]);
             return 1;
         }
     }

@@ -23,12 +23,12 @@ void Coll_SweepSegmentsInit(
         hit = 0;
         Seg_ClosestPoints(&start, a.segments[0], b.segments[0]);
         if (start.hit) {
-            sceVu0CopyVector(&out->point, &zero_vec_003139A0);
+            sceVu0CopyVector(out->point, &zero_vec_003139A0);
             sceVu0ScaleVector(&halfA, &start.a, 0.5f);
-            sceVu0AddVector(&out->point, &halfA, &out->point);
+            sceVu0AddVector(out->point, &halfA, out->point);
             sceVu0ScaleVector(&halfB, &start.b, 0.5f);
-            sceVu0AddVector(&out->point, &halfB, &out->point);
-            sceVu0CopyVector(&out->separation, &start.separation);
+            sceVu0AddVector(out->point, &halfB, out->point);
+            sceVu0CopyVector(out->separation, &start.separation);
             out->t1 = 0.0f;
             out->t2 = 0.0f;
             out->hit = 2;

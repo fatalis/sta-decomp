@@ -115,11 +115,11 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
                 normal.w = 0.0f;
                 if (Coll_SphereVsTriangle(triangleHit.contact, &worldSphere, triangle, &normal,
                             triangleIndex, flags, &distance)) {
-                    sceVu0ScaleVector(&push, &triangleHit.contact[1], radius);
-                    sceVu0AddVector(&worldSphere, &push, &triangleHit.contact[0]);
+                    sceVu0ScaleVector(&push, triangleHit.contact[1], radius);
+                    sceVu0AddVector(&worldSphere, &push, triangleHit.contact[0]);
                     worldSphere.w = radius;
-                    sceVu0CopyVector(&out->contact[0], &triangleHit.contact[0]);
-                    sceVu0CopyVector(&out->contact[1], &triangleHit.contact[1]);
+                    sceVu0CopyVector(out->contact[0], triangleHit.contact[0]);
+                    sceVu0CopyVector(out->contact[1], triangleHit.contact[1]);
                     out->group_counts = counts;
                     hit = 1;
                     out->strip = strip;

@@ -328,8 +328,8 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
     }
     memset(&buf, 0, 0x40);
     best = 1.0f;
-    if (!(ray->d.w <= 0.0f)) {
-        best += ray->p.w / ray->d.w;
+    if (!(ray->d[3] <= 0.0f)) {
+        best += ray->p[3] / ray->d[3];
     }
     for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
@@ -338,10 +338,10 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
                     Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
                             !(s3->unk_60 > 1.0f)) != 0 &&
-                    buf.contact[0].w < best) {
-                best = buf.contact[0].w;
-                sceVu0CopyVector(&out->contact[0], &buf.contact[0]);
-                sceVu0CopyVector(&out->contact[1], &buf.contact[1]);
+                    buf.contact[0][3] < best) {
+                best = buf.contact[0][3];
+                sceVu0CopyVector(out->contact[0], buf.contact[0]);
+                sceVu0CopyVector(out->contact[1], buf.contact[1]);
                 out->model = c;
                 out->group_counts = buf.group_counts;
                 out->strip = buf.strip;
@@ -547,8 +547,8 @@ s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 
     }
     memset(&buf, 0, 0x40);
     best = 1.0f;
-    if (!(ray->d.w <= 0.0f)) {
-        best += ray->p.w / ray->d.w;
+    if (!(ray->d[3] <= 0.0f)) {
+        best += ray->p[3] / ray->d[3];
     }
     for (i = 0; i < o->part_count; i++, e++, s3++) {
         if (e->coll_mesh != -1 && s3->flags.f.b0 && !s3->flags.f.b1) {
@@ -558,10 +558,10 @@ s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 
                 if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
                         Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
                                 1) != 0 &&
-                        buf.contact[0].w < best) {
-                    best = buf.contact[0].w;
-                    sceVu0CopyVector(&out->contact[0], &buf.contact[0]);
-                    sceVu0CopyVector(&out->contact[1], &buf.contact[1]);
+                        buf.contact[0][3] < best) {
+                    best = buf.contact[0][3];
+                    sceVu0CopyVector(out->contact[0], buf.contact[0]);
+                    sceVu0CopyVector(out->contact[1], buf.contact[1]);
                     out->model = c;
                     out->group_counts = buf.group_counts;
                     out->strip = buf.strip;

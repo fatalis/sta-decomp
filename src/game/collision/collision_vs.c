@@ -48,17 +48,17 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
     q0 = (u16 *)(base + h[MESH_COUNTS]);
     q8 = (Box *)(base + h[MESH_BOUNDS]);
     q4 = (u8 *)(base + h[MESH_VERTICES]);
-    sceVu0CopyVector(&S[0], &ray->p);
+    sceVu0CopyVector(&S[0], ray->p);
     S[0].w = 1.0f;
-    sceVu0ScaleVector(&S[1], &ray->d, ray->d.w);
+    sceVu0ScaleVector(&S[1], ray->d, ray->d[3]);
     sceVu0AddVector(&S[1], &S[1], &S[0]);
     S[1].w = 1.0f;
     sceVu0InversMatrix(&M, m);
     sceVu0ApplyMatrix(&C, &M, &S[0]);
     sceVu0ApplyMatrix(&D, &M, &S[1]);
     best = 1.0f;
-    if (!(ray->d.w <= 0.0f)) {
-        best += ray->p.w / ray->d.w;
+    if (!(ray->d[3] <= 0.0f)) {
+        best += ray->p[3] / ray->d[3];
     }
     cnt = q0;
     for (k = 0; k < 8; h++, q8++, k++) {
@@ -71,7 +71,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
         if (!h[MESH_STRIP_BOUNDS]) {
             continue;
         }
-        if (flag && !Coll_RayVsAabb(&C, &D, ray->p.w, &q8[1])) {
+        if (flag && !Coll_RayVsAabb(&C, &D, ray->p[3], &q8[1])) {
             continue;
         }
         it = (CollMeshStrip *)(base + h[MESH_STRIP_OFFSETS]);
@@ -81,7 +81,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
             if (D_00222A18[0] != -1 && j != D_00222A18[0]) {
                 continue;
             }
-            if (flag && !Coll_RayVsAabb(&C, &D, ray->p.w, bx)) {
+            if (flag && !Coll_RayVsAabb(&C, &D, ray->p[3], bx)) {
                 continue;
             }
             e = q4 + it->vertexOffset;
@@ -107,8 +107,8 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
                             (void *)(m), i, c0) &&
                         res.a.w < best) {
                     best = res.a.w;
-                    sceVu0CopyVector(&out->contact[0], &res.a);
-                    sceVu0CopyVector(&out->contact[1], &res.b);
+                    sceVu0CopyVector(out->contact[0], &res.a);
+                    sceVu0CopyVector(out->contact[1], &res.b);
                     out->group_counts = q0;
                     ret = 1;
                     out->strip = it;
@@ -202,8 +202,8 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
                                                 (f32 *)(&x29C))) {
                                         sceVu0CopyVector(&S[1], &hit[0]);
                                         S[1].w = 1.0f;
-                                        sceVu0CopyVector(&out->contact[0], &hit[0]);
-                                        sceVu0CopyVector(&out->contact[1], &hit[1]);
+                                        sceVu0CopyVector(out->contact[0], &hit[0]);
+                                        sceVu0CopyVector(out->contact[1], &hit[1]);
                                         out->group_counts = h;
                                         ret = 1;
                                         out->strip = (CollMeshStrip *)s4;

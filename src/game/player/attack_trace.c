@@ -121,8 +121,8 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     }
     h = Map_RaycastNearest(&ray, m2, 0, &h1);
     if (h && r3) {
-        min = Vec_Distance(&h1.contact[0], &o->unk_100);
-        best = *(min < Vec_Distance(&h2.contact[0], &o->unk_100) ? &h1 : &h2);
+        min = Vec_Distance(h1.contact[0], &o->unk_100);
+        best = *(min < Vec_Distance(h2.contact[0], &o->unk_100) ? &h1 : &h2);
     } else if (r3) {
         best = h2;
     } else if (h) {
@@ -171,7 +171,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         }
     }
     if (idx != -1) {
-        if (best.group_counts && best.contact[0].w < min) {
+        if (best.group_counts && best.contact[0][3] < min) {
             if (Attack_Ricochet((void *)(o), (void *)(&best))) {
                 ret = 1;
             }

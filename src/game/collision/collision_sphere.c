@@ -67,14 +67,14 @@ s32 Coll_SphereVsSphere(CollSegment *arg0, Vec *arg1) {
     f32 len;
     f32 t;
 
-    t = arg0->p.w + arg1->w;
+    t = arg0->p[3] + arg1->w;
     r = t * t;
-    if (arg0->d.w <= 0.0f) {
-        return Vec_DistSq(arg1, &arg0->p) <= r;
+    if (arg0->d[3] <= 0.0f) {
+        return Vec_DistSq(arg1, arg0->p) <= r;
     }
-    sceVu0SubVector(d, &arg0->p, arg1);
+    sceVu0SubVector(d, arg0->p, arg1);
     d[3] = 0;
-    sceVu0CopyVector(e, &arg0->d);
+    sceVu0CopyVector(e, arg0->d);
     e[3] = 0;
     len = sceVu0InnerProduct(e, e);
     if (len <= 0.0f) {

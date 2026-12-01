@@ -24,7 +24,7 @@ s32 Map_RaycastCapsule(Vec *a0, Vec *a1, u8 a2, s32 a3, CollHit *out) {
     }
     if (res[0] && res[1]) {
         p = &m[0];
-        if (m[1].contact[0].w < m[0].contact[0].w) {
+        if (m[1].contact[0][3] < m[0].contact[0][3]) {
             p = &m[1];
         }
         *out = *p;

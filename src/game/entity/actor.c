@@ -749,7 +749,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, CollSweepHit *a3)
     n = a2->part_count;
     r.hit = 0;
     a3->hit = 0;
-    a3->point.w = 2.0f;
+    a3->point[3] = 2.0f;
     if (Enemy_IsAiDisabled()) {
         return best;
     }
@@ -792,10 +792,10 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, CollSweepHit *a3)
             continue;
         }
         Coll_SweepCapsules(&r, &a1->unk_60, &a1->unk_20.m[2], &q->unk_20, q, 0.95f);
-        if (r.hit && i != 0xFF && r.point.w < a3->point.w) {
+        if (r.hit && i != 0xFF && r.point[3] < a3->point[3]) {
             best = i;
             *a3 = r;
-            a3->point.w = r.point.w;
+            a3->point[3] = r.point[3];
         }
     }
     return best;
@@ -885,10 +885,10 @@ void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, Attack *arg2) {
                 res = Combat_TraceWeaponHit(arg0, arg1, cur, &r);
             }
             if (res != -1) {
-                if (!(best <= r.point.w)) {
+                if (!(best <= r.point[3])) {
                     bestObj = cur;
                     bestRes = res;
-                    best = r.point.w;
+                    best = r.point[3];
                 }
             }
             cur = ActorList_Next(&it);
@@ -1417,20 +1417,20 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         if (p->unk_D0.group_counts == 0) {
             Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->unk_D0),
                     (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
-        } else if (!(p->unk_D0.contact[0].y < p->unk_B0.end.y - 1000.0f)) {
+        } else if (!(p->unk_D0.contact[0][1] < p->unk_B0.end.y - 1000.0f)) {
             *(SegQ *)&seg = *(SegQ *)&p->unk_B0;
             *(Quad4 *)&hit = *(Quad4 *)&p->unk_D0;
             hit.group_counts = 0;
             Enemy_RaycastMapC(
                     (s8 *)(*q), (Word16 *)(&hit), (Ray_Enemy_RaycastMapC *)(&seg), (s32)(4), fl);
-            if (hit.group_counts != 0 && hit.contact[0].y < p->unk_D0.contact[0].y) {
+            if (hit.group_counts != 0 && hit.contact[0][1] < p->unk_D0.contact[0][1]) {
                 *(SegQ *)&p->unk_B0 = *(SegQ *)&seg;
                 *(Quad4 *)&p->unk_D0 = *(Quad4 *)&hit;
             }
         }
     }
     if (p->unk_D0.group_counts != 0) {
-        if (p->unk_D0.contact[0].y < p->unk_B0.end.y - 1000.0f) {
+        if (p->unk_D0.contact[0][1] < p->unk_B0.end.y - 1000.0f) {
             sceVu0SubVector(&v, &p->unk_D0, &p->pos);
             v.x = 0.0f;
             v.z = 0.0f;

@@ -3,6 +3,7 @@
 #define GAME_COLLISION_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     Vec p;
@@ -18,17 +19,20 @@ typedef struct {
 
 /* A segment or ray: its start (w: a radius around it) and unit direction (w: length). */
 typedef struct {
-    Vec p;
-    Vec d;
-} __attribute__((aligned(16))) CollSegment;
+    sceVu0FVECTOR p;
+    sceVu0FVECTOR d;
+} CollSegment;
+
 typedef struct {
     CollSegment *segments[2];
 } CollSegmentPair;
+
 /* A line between two points (a capsule cast's end points). */
 typedef struct {
     Vec start;
     Vec end;
 } CollLine;
+
 typedef struct {
     Vec a;
     Vec b;
@@ -43,13 +47,13 @@ typedef struct {
     CollClosestPoints *b;
 } CollClosestPair __attribute__((aligned(16)));
 typedef struct {
-    Vec point; /* w: the distance */
-    Vec separation;
+    sceVu0FVECTOR point; /* w: the distance */
+    sceVu0FVECTOR separation;
     f32 t1;
     f32 t2;
     s32 hit;
     f32 pad_2C;
-} __attribute__((aligned(16))) CollSweepHit;
+} CollSweepHit;
 void Seg_ClosestPoints(CollClosestPoints *, CollSegment *, CollSegment *);
 void Coll_SweepSegmentsInit(
         CollSweepHit *, CollSegment *, CollSegment *, CollSegment *, CollSegment *);

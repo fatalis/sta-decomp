@@ -74,13 +74,13 @@ s32 Coll_SweepSegments(
     s32 r;
     f32 h;
 
-    sceVu0CopyVector(&av[0], &a->segments[0]->d);
+    sceVu0CopyVector(&av[0], a->segments[0]->d);
     av[0].w = 0.0f;
-    sceVu0CopyVector(&av[1], &a->segments[1]->d);
+    sceVu0CopyVector(&av[1], a->segments[1]->d);
     av[1].w = 0.0f;
-    sceVu0CopyVector(&bv[0], &b->segments[0]->d);
+    sceVu0CopyVector(&bv[0], b->segments[0]->d);
     bv[0].w = 0.0f;
-    sceVu0CopyVector(&bv[1], &b->segments[1]->d);
+    sceVu0CopyVector(&bv[1], b->segments[1]->d);
     bv[1].w = 0.0f;
     d1 = sceVu0InnerProduct(&av[0], &av[1]);
     d2 = sceVu0InnerProduct(&bv[0], &bv[1]);
@@ -104,20 +104,20 @@ s32 Coll_SweepSegments(
 
                     p4.segments[0] = &m[1];
                     p4.segments[1] = b->segments[1];
-                    sceVu0AddVector(&m[0].p, &a->segments[0]->p, &a->segments[1]->p);
-                    sceVu0AddVector(&m[0].d, &a->segments[0]->d, &a->segments[1]->d);
-                    m[0].d.w = 0.0f;
-                    sceVu0ScaleVector(&m[0].p, &m[0].p, 0.5f);
-                    sceVu0Normalize(&m[0].d, &m[0].d);
-                    m[0].p.w = a->segments[0]->p.w;
-                    m[0].d.w = 0.5f * (a->segments[0]->d.w + a->segments[1]->d.w);
-                    sceVu0AddVector(&m[1].p, &b->segments[0]->p, &b->segments[1]->p);
-                    sceVu0AddVector(&m[1].d, &b->segments[0]->d, &b->segments[1]->d);
-                    m[1].d.w = 0.0f;
-                    sceVu0ScaleVector(&m[1].p, &m[1].p, 0.5f);
-                    sceVu0Normalize(&m[1].d, &m[1].d);
-                    m[1].p.w = b->segments[0]->p.w;
-                    m[1].d.w = 0.5f * (b->segments[0]->d.w + b->segments[1]->d.w);
+                    sceVu0AddVector(m[0].p, a->segments[0]->p, a->segments[1]->p);
+                    sceVu0AddVector(m[0].d, a->segments[0]->d, a->segments[1]->d);
+                    m[0].d[3] = 0.0f;
+                    sceVu0ScaleVector(m[0].p, m[0].p, 0.5f);
+                    sceVu0Normalize(m[0].d, m[0].d);
+                    m[0].p[3] = a->segments[0]->p[3];
+                    m[0].d[3] = 0.5f * (a->segments[0]->d[3] + a->segments[1]->d[3]);
+                    sceVu0AddVector(m[1].p, b->segments[0]->p, b->segments[1]->p);
+                    sceVu0AddVector(m[1].d, b->segments[0]->d, b->segments[1]->d);
+                    m[1].d[3] = 0.0f;
+                    sceVu0ScaleVector(m[1].p, m[1].p, 0.5f);
+                    sceVu0Normalize(m[1].d, m[1].d);
+                    m[1].p[3] = b->segments[0]->p[3];
+                    m[1].d[3] = 0.5f * (b->segments[0]->d[3] + b->segments[1]->d[3]);
                     h = 0.5f * len;
                     if ((r = Coll_SweepSegments(t, &p1, &p2, s, h, f)) != 0) {
                         return r;
@@ -134,11 +134,11 @@ s32 Coll_SweepSegments(
     } else {
         Coll_SweepSegmentsInit(t, a->segments[0], a->segments[1], b->segments[0], b->segments[1]);
         if (t->hit == 2) {
-            t->point.w = s;
+            t->point[3] = s;
             return 2;
         }
         if (t->hit == 1) {
-            t->point.w = s + t->point.w * len;
+            t->point[3] = s + t->point[3] * len;
             return 1;
         }
     }
@@ -160,14 +160,14 @@ s32 Coll_SweepRecursive(CollSweepHit *o, CollSegmentPair *p1, CollSegmentPair *p
 
     ret = 0;
     flags = 0;
-    sceVu0InterVector(&m1.p, &p1->segments[0]->p, &p1->segments[1]->p, 0.5f);
-    sceVu0InterVector(&m2.p, &p2->segments[0]->p, &p2->segments[1]->p, 0.5f);
-    sceVu0InterVector(&m1.d, &p1->segments[0]->d, &p1->segments[1]->d, 0.5f);
-    sceVu0InterVector(&m2.d, &p2->segments[0]->d, &p2->segments[1]->d, 0.5f);
-    sceVu0Normalize(&m1.d, &m1.d);
-    sceVu0Normalize(&m2.d, &m2.d);
-    m1.d.w = p1->segments[0]->d.w;
-    m2.d.w = p2->segments[0]->d.w;
+    sceVu0InterVector(m1.p, p1->segments[0]->p, p1->segments[1]->p, 0.5f);
+    sceVu0InterVector(m2.p, p2->segments[0]->p, p2->segments[1]->p, 0.5f);
+    sceVu0InterVector(m1.d, p1->segments[0]->d, p1->segments[1]->d, 0.5f);
+    sceVu0InterVector(m2.d, p2->segments[0]->d, p2->segments[1]->d, 0.5f);
+    sceVu0Normalize(m1.d, m1.d);
+    sceVu0Normalize(m2.d, m2.d);
+    m1.d[3] = p1->segments[0]->d[3];
+    m2.d[3] = p2->segments[0]->d[3];
     coll_sweep_segments_init_sbss_00201F24++;
     Seg_ClosestPoints(&r, &m1, &m2);
     if (r.hit) {
@@ -175,21 +175,21 @@ s32 Coll_SweepRecursive(CollSweepHit *o, CollSegmentPair *p1, CollSegmentPair *p
         v = t0 + 0.5f * dt;
         if (v < *best) {
             *best = v;
-            sceVu0InterVector(&o->point, &r.a, &r.b, r.b.w);
-            o->point.w = *best;
+            sceVu0InterVector(o->point, &r.a, &r.b, r.b.w);
+            o->point[3] = *best;
             o->t1 = r.a.w;
             o->t2 = r.b.w;
-            sceVu0SubVector(&o->separation, &r.b, &r.a);
+            sceVu0SubVector(o->separation, &r.b, &r.a);
         }
     }
     h = 0.5f * dt;
     if (h < eps) {
         if (*state == 1) {
-            sceVu0InterVector(&o->point, &r.a, &r.b, r.b.w);
-            o->point.w = *best;
+            sceVu0InterVector(o->point, &r.a, &r.b, r.b.w);
+            o->point[3] = *best;
             o->t1 = r.a.w;
             o->t2 = r.b.w;
-            sceVu0SubVector(&o->separation, &r.b, &r.a);
+            sceVu0SubVector(o->separation, &r.b, &r.a);
         }
         return 1;
     }
@@ -561,25 +561,25 @@ void Coll_SweepCapsules(CollSweepHit *t, CollCapsuleEnd *a1, CollCapsuleEnd *a2,
     f32 len;
 
     t->hit = 0;
-    sceVu0CopyVector(&A.p, &a1->pos);
-    sceVu0SubVector(&A.d, &a2->pos, &a1->pos);
-    len = sqrtf(sceVu0InnerProduct(&A.d, &A.d));
-    sceVu0ScaleVector(&A.d, &A.d, 1.0f / len);
-    A.d.w = len;
+    sceVu0CopyVector(A.p, &a1->pos);
+    sceVu0SubVector(A.d, &a2->pos, &a1->pos);
+    len = sqrtf(sceVu0InnerProduct(A.d, A.d));
+    sceVu0ScaleVector(A.d, A.d, 1.0f / len);
+    A.d[3] = len;
     if (!(a1->radius <= a2->radius)) {
-        A.p.w = a1->radius;
+        A.p[3] = a1->radius;
     } else {
-        A.p.w = a2->radius;
+        A.p[3] = a2->radius;
     }
-    sceVu0CopyVector(&B.p, &b1->pos);
-    sceVu0SubVector(&B.d, &b2->pos, &b1->pos);
-    len = sqrtf(sceVu0InnerProduct(&B.d, &B.d));
-    sceVu0ScaleVector(&B.d, &B.d, 1.0f / len);
-    B.d.w = len;
+    sceVu0CopyVector(B.p, &b1->pos);
+    sceVu0SubVector(B.d, &b2->pos, &b1->pos);
+    len = sqrtf(sceVu0InnerProduct(B.d, B.d));
+    sceVu0ScaleVector(B.d, B.d, 1.0f / len);
+    B.d[3] = len;
     if (!(b1->radius <= b2->radius)) {
-        B.p.w = b1->radius;
+        B.p[3] = b1->radius;
     } else {
-        B.p.w = b2->radius;
+        B.p[3] = b2->radius;
     }
     Seg_ClosestPoints(&r, &A, &B);
     if (r.hit) {
