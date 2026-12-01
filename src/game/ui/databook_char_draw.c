@@ -77,7 +77,7 @@ void DbChar_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[9];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];

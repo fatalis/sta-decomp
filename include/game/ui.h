@@ -29,7 +29,7 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void 
 #include "game/ui_types.h"
 
 MenuLayout *MenuLayout_Get(s32 i);
-UiSpriteGroup *MenuLayout_GetSub(s32 i);
+UiSpriteGroup *MenuLayout_GetGroups(s32 i);
 void Ui_DrawElem(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawList(UiElem *e, UiSpriteGroup *g, UiDrawProc *fn, s32 arg);
 

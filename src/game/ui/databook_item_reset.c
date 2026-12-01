@@ -191,7 +191,7 @@ void DbMap_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[7];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -268,7 +268,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             return;
         }
         if (kind == 500) {
-            b = &MenuLayout_GetSub(0)[10].sprites[19];
+            b = &MenuLayout_GetGroups(0)[10].sprites[19];
             col.w = 0x30808080;
             s.x10 = o->left;
             s.x14 = o->top;

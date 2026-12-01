@@ -147,7 +147,7 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[10];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     if (arg1 == -1) {
         shop_menu_sbss_00202378 = -1;
@@ -205,7 +205,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
         SpriteRect t2;
 
         t2 = shop_menu_data_001F3AB0[0];
-        q = &MenuLayout_GetSub(0)[10].sprites[kind + 15];
+        q = &MenuLayout_GetGroups(0)[10].sprites[kind + 15];
         col.w = 0x30808080;
         t2.x10 = o->left;
         t2.x14 = o->top;
@@ -213,7 +213,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
         break;
     }
     case 301:
-        q = &MenuLayout_GetSub(0)[11].sprites[kind + 15];
+        q = &MenuLayout_GetGroups(0)[11].sprites[kind + 15];
         col.w = 0x30808080U;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;
@@ -348,7 +348,7 @@ void ShopMenu_DrawRingB(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(6)->lists[1];
-    base = MenuLayout_GetSub(6);
+    base = MenuLayout_GetGroups(6);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -421,7 +421,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         break;
     case 0x25B: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetSub(0)[10].sprites;
+        UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
 
         buf.x10 = o->left;
         buf.x14 = o->top;
@@ -431,7 +431,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     }
     case 0x25C: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetSub(0)[11].sprites;
+        UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
 
         buf.x10 = o->left;
         buf.x14 = o->top;
@@ -518,7 +518,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         break;
     case 0x25F: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetSub(0)[10].sprites;
+        UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
 
         buf.x10 = o->left;
         buf.x14 = o->top;
@@ -528,7 +528,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     }
     case 0x260: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetSub(0)[11].sprites;
+        UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
 
         buf.x10 = o->left;
         buf.x14 = o->top;
@@ -597,7 +597,7 @@ void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
     s32 c;
 
     l = MenuLayout_Get(6)->lists[0];
-    base = MenuLayout_GetSub(6);
+    base = MenuLayout_GetGroups(6);
     Menu_DrawBackground(0);
     shop_menu_sbss_00202378 = arg1;
     shop_menu_sbss_0020237C = arg;
@@ -706,7 +706,7 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
     if (n == id - 1500) {
         shop_menu_sbss_00202368 = 32.0f + o->left + 75.0f * sinf(0.1f * shop_menu_sbss_0020235C);
         shop_menu_sbss_00202364 = 32.0f + o->top + 75.0f * cosf(0.1f * shop_menu_sbss_0020235C);
-        e = MenuLayout_GetSub(6)[6].sprites;
+        e = MenuLayout_GetGroups(6)[6].sprites;
         t.x10 = o->left;
         t.x14 = o->top;
         t.x0[3] = 1.0f;
@@ -741,7 +741,7 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
             k = 1;
             break;
         }
-        e = &MenuLayout_GetSub(6)[6].sprites[k];
+        e = &MenuLayout_GetGroups(6)[6].sprites[k];
         t.x10 = o->left;
         t.x14 = o->top;
         t.x0[3] = 1.0f;
@@ -829,7 +829,7 @@ void Menu_DrawItemFrame(f32 f, s32 a0) {
     UiSpriteGroup *base;
 
     l = MenuLayout_Get(0)->lists[9];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < l->count; i++) {
         it = l->elems[i];
         it.x -= 80.0f * f;

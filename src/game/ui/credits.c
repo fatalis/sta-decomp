@@ -42,7 +42,7 @@ void Credits_DrawFrame(void) {
     UiSpriteGroup *base;
 
     l = MenuLayout_Get(3)->lists[0];
-    base = MenuLayout_GetSub(3);
+    base = MenuLayout_GetGroups(3);
     if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
         credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
@@ -155,7 +155,7 @@ void Credits_DrawBg(void) {
     UiElem *it;
 
     l = MenuLayout_Get(3)->lists[1];
-    base = MenuLayout_GetSub(3);
+    base = MenuLayout_GetGroups(3);
     credits_sdata_00201E48 += 4.0f;
     if (!(credits_sdata_00201E48 <= 128.0f)) {
         credits_sdata_00201E48 = 128.0f;

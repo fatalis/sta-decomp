@@ -54,7 +54,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
         return;
     }
     if (mode == 500) {
-        r = &MenuLayout_GetSub(0)[10].sprites[19];
+        r = &MenuLayout_GetGroups(0)[10].sprites[19];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
@@ -76,14 +76,14 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     }
     switch (mode) {
     case 300:
-        r = &MenuLayout_GetSub(0)[10].sprites[a1 + 15];
+        r = &MenuLayout_GetGroups(0)[10].sprites[a1 + 15];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     case 301:
-        r = &MenuLayout_GetSub(0)[11].sprites[a1 + 15];
+        r = &MenuLayout_GetGroups(0)[11].sprites[a1 + 15];
         col.w = 0x30808080;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;

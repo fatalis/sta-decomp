@@ -72,7 +72,7 @@ void SaveMenu_DrawFrame(u8 *a0) {
     UiSpriteGroup *base;
 
     l = MenuLayout_Get(4)->lists[0];
-    base = MenuLayout_GetSub(4);
+    base = MenuLayout_GetGroups(4);
     if (*(s32 *)a0 == 0x19) {
         option_bss_004A1050.e[0].b0 = 0;
         option_bss_004A1050.e[1].b0 = 0;
@@ -141,7 +141,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
         }
         break;
     case 0x226:
-        p = MenuLayout_GetSub(0)[21].sprites;
+        p = MenuLayout_GetGroups(0)[21].sprites;
         col.w = 0x30808080;
         t.x0[0] = 1.0f;
         t.x0[3] = 1.0f;

@@ -11,9 +11,9 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 102 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 103 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 200 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 716 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 715 |
 | 0 | best guess from shape and callees | 1205 |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 197 |
@@ -119,6 +119,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001CC6F0` | `Equip_DamageOnHit` -> `Equip_WearWeaponOnHit`, 0 -> 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
 | 2026-12-01 | `001CC830` | `Equip_DamageArmor` -> `Equip_WearArmor`, 0 -> 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
 | 2026-12-01 | `001E1E70` | `GsText_SetBuffer` -> `GsText_SetFont`, 0 -> 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
+| 2026-12-01 | `00189020` | `MenuLayout_GetSub` -> `MenuLayout_GetGroups`, 1 -> 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
 
 ## Functions
 
@@ -1279,7 +1280,7 @@ A certainty change without a rename is logged the same way.
 | `00188F80` | Menu_ResetTimers | 0 |  |
 | `00188FF0` | Save_GetSlotInfo | 0 |  |
 | `00189000` | Menu_GetStateBuf | 0 |  |
-| `00189020` | MenuLayout_GetSub | 1 |  |
+| `00189020` | MenuLayout_GetGroups | 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
 | `00189050` | MenuLayout_Get | 1 |  |
 | `00189080` | Menu_FreeSystemRes | 0 |  |
 | `001891C0` | Menu_LoadSystemRes | 0 |  |

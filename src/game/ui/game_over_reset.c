@@ -41,7 +41,7 @@ void GameOver_DrawFrame(Arg *arg0) {
     UiSpriteGroup *base;
 
     list = MenuLayout_Get(0)->lists[13];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
         switch (game_over_reset_sbss_00202210) {
         case 0:

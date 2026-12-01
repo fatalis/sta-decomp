@@ -81,7 +81,7 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[8];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -142,7 +142,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
         return;
     }
     if (id == 500) {
-        q = &MenuLayout_GetSub(0)[10].sprites[19];
+        q = &MenuLayout_GetGroups(0)[10].sprites[19];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
@@ -155,14 +155,14 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     }
     switch (id) {
     case 0x12C:
-        q = &MenuLayout_GetSub(0)[10].sprites[sel + 15];
+        q = &MenuLayout_GetGroups(0)[10].sprites[sel + 15];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
         Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
         break;
     case 0x12D:
-        q = &MenuLayout_GetSub(0)[11].sprites[sel + 15];
+        q = &MenuLayout_GetGroups(0)[11].sprites[sel + 15];
         col.w = 0x30808080;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;

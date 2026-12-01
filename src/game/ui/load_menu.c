@@ -506,7 +506,7 @@ void LoadMenu_DrawFrame(Recca *o) {
     UiSpriteGroup *b;
 
     l = *(UiList **)MenuLayout_Get(4);
-    b = MenuLayout_GetSub(4);
+    b = MenuLayout_GetGroups(4);
     if (o->x8 == 10) {
         load_menu_bss_004A118C[0] += 16.0f;
     } else {
@@ -581,7 +581,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
         }
         break;
     case 0x226:
-        e = MenuLayout_GetSub(0)[21].sprites;
+        e = MenuLayout_GetGroups(0)[21].sprites;
         px = &s.x;
         py = &s.y;
         col.w = 0x30808080;

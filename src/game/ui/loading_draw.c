@@ -13,7 +13,7 @@ void Loading_DrawFrame(void) {
     UiSpriteGroup *b;
 
     l = MenuLayout_Get(0)->lists[12];
-    b = MenuLayout_GetSub(0);
+    b = MenuLayout_GetGroups(0);
     for (i = 0; i < l->count; i++) {
         Ui_DrawList(&l->elems[i], &b[l->elems[i].group], Loading_DrawText, 0);
     }

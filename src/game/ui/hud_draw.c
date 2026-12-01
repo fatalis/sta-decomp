@@ -102,7 +102,7 @@ void Hud_ClearTimers(void) {
 
 void Hud_DrawMain(void) {
     s32 a = *(s32 *)MenuLayout_Get(1);
-    UiSpriteGroup *b = MenuLayout_GetSub(1);
+    UiSpriteGroup *b = MenuLayout_GetGroups(1);
 
     Msg_Draw();
     Ui_BeginSprites();

@@ -103,7 +103,7 @@ void MenuProc_DrawItemList(Recca *o) {
 
     tbl = save_menu_slot_data_001F2A30;
     l = MenuLayout_Get(4)->lists[1];
-    base = MenuLayout_GetSub(4);
+    base = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
     if (o->x0 == 0x16) {

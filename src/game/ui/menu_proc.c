@@ -48,7 +48,7 @@ void MenuProc_DrawList(s8 *arg0) {
     UiElem *e;
 
     l = MenuLayout_Get(0)->lists[10];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     if (*(u8 *)(arg0 + 0xA) == 2) {
         D_004A0FAC[0] -= 0xC;
         if (D_004A0FAC[0] < 0) {

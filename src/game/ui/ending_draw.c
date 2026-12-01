@@ -40,7 +40,7 @@ void Ending_DrawText(void) {
     col.w = 0x80808080;
     col.b[3] = (s32)ending_draw_sbss_00202408;
     l = MenuLayout_Get(0)->lists[14];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < l->count; i++) {
         l->elems[i].color.b[3] = 1.95f * (f32)(s32)ending_draw_sbss_00202408;
         Ui_DrawElemWrap(&l->elems[i], &base[l->elems[i].group]);
@@ -101,7 +101,7 @@ void Ending_Draw(void) {
     Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &c2, 0);
     Ui_BeginSprites();
     list = MenuLayout_Get(0)->lists[15];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
         list->elems[i].color.b[3] = 1.95f * ending_draw_sbss_00202418;
         Ui_DrawElemWrap(&list->elems[i], &base[list->elems[i].group]);
