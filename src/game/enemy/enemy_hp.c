@@ -138,7 +138,7 @@ s32 Enemy_CheckReachable(Actor *a) {
     if (a->flags5B2.f.b6 == 0 && !a->flags5B2.f.b5) {
         return 0;
     }
-    if (a->body->ctl.base->x120 & 1) {
+    if (a->body->ctl.base->unk_120.b & 1) {
         return 0;
     }
     if (EnemyScr_Event2021(a)) {

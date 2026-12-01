@@ -9,16 +9,6 @@ typedef struct {
     Flags8 f;
 } S2;
 
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0xB0];
-    s32 **xB0;
-    u8 padB4[0xB8];
-    u32 x16C;
-    u8 pad170[0x3C];
-    u8 *x1AC;
-} Sub;
-
 typedef struct {
     u8 pad[6];
     u16 h6;
@@ -32,7 +22,7 @@ typedef struct {
     u8 x9A[0x416];
     u16 *x4B0;
     ActorPartDef *tbl[0x19];
-    Sub *x518;
+    ActorBody *x518;
     ActorPart *x51C;
     u8 pad520[0x90];
     Flags8 f5B0;
@@ -92,7 +82,7 @@ s32 Ent_IsNull0(void *arg0_in) {
 u8 Enemy_IsBusy(Actor *o) {
     u8 r = 0;
 
-    r |= ((Actor *)o)->body->ctl.base->m0;
+    r |= ((Actor *)o)->body->ctl.base->unk_120.f.b0;
     r |= o->flags5A1.f.b5;
     r |= o->flags5B6.f.b3;
     return r;
@@ -105,7 +95,7 @@ void Enemy_Set5A1b5(Actor *o, u8 v) {
 }
 
 void Enemy_SetDeadFlag(Actor *o, u8 v) {
-    o->body->ctl.base->m1 = v;
+    o->body->ctl.base->unk_120.f.b1 = v;
 }
 
 s32 Enemy_IsDead(Actor *arg0) {
@@ -240,7 +230,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     a->f5B4.f.b7 = 1;
     e->unk_160.f.b0 = 1;
     e->unk_160.f.b2 = 1;
-    base = a->x518->x1AC + 0xC0;
+    base = a->x518->ctl.frame + 0xC0;
     for (i = 1; i < a->x78 + 1; i++) {
         t = base + i * 0x140;
         m = a->x9A[t[0x130]];
@@ -255,7 +245,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     if (flag) {
         upd3(a, k);
         neg = -(*pp)->value;
-        f = &a->x518->x16C;
+        f = &a->x518->unk_16C;
         {
             s32 v = *(u16 *)f + neg;
             s32 hi = *a->x4B0;
@@ -275,7 +265,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             EnemyScr_Event2010(a);
         }
     } else {
-        h = (Hdr *)*a->x518->xB0;
+        h = (Hdr *)*a->x518->inst;
         b0 = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
         b1 = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
         Hud_AddMarker(b1 + (b0 + (*pp)->unk_2A * 0x140)[0x331] * 0x140 + 0xF0, a->x609);

@@ -4,33 +4,7 @@
 #include "sdk/libvu0.h"
 #include "game/model.h"
 
-typedef struct {
-    u8 id;
-    u8 spd;
-    u16 x : 5;
-    u16 y : 5;
-} Rec;
-
 /* a view of MdlInst, not merged */
-typedef struct {
-    u8 pad[8];
-    u32 id;
-    f32 f;
-    u8 pad10[0xC];
-    f32 x1C;
-} Mdl;
-
-/* a view of ActorCtl, not merged */
-typedef struct {
-    u8 pad[0xC];
-    s32 *pC;
-    u8 pad10[8];
-    s8 *p18;
-    u8 pad1C[4];
-    Rec *p20;
-    u8 pad24[4];
-    Mdl *p28;
-} Sub;
 
 typedef struct {
     u8 pad0[0xC];
@@ -54,10 +28,10 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;
     f32 x;
     f32 y;
-    Sub *s;
-    Mdl *m;
+    ActorCtl *s;
+    MdlInst *m;
     ActorPart *e;
-    Rec *r;
+    ActorMotion *r;
     u32 i;
 
     scale = 1.0f;
@@ -77,21 +51,23 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     }
     i = (u16)id;
     s = &a->body->ctl;
-    r = &s->p20[i];
-    x = 0.033333335f * (f32)(dx + r->x);
-    y = 0.033333335f * (f32)(dy + r->y);
+    r = &s->motions[i];
+    x = 0.033333335f * (f32)(dx + r->unk_2.unk_0);
+    y = 0.033333335f * (f32)(dy + r->unk_2.unk_5);
     if (flags & 2) {
         x = 0.0f;
-        s->p28->x1C = 0;
+        s->inst->x1C = 0;
     } else if (flags & 1) {
-        m = s->p28;
-        if (m->id == r->id && !(m->f < Mdl_GetMotionLength((void *)(*s->pC), r->id))) {
+        m = s->inst;
+        if (m->x8 == r->motion &&
+                !(m->frame < Mdl_GetMotionLength((void *)(*s->model), r->motion))) {
             x = 0.0f;
             m->x1C = 0;
         }
     }
-    Mdl_SetBoneRotation(s->p28, s->p20[i].id, scale * (u2f(s->p20[i].spd) * 0.0078125f), x, y);
-    sceVu0CopyVector(s->p18 + 0xA0, &zero_vec_003139A0);
+    Mdl_SetBoneRotation(
+            s->inst, s->motions[i].motion, scale * (u2f(s->motions[i].unk_1) * 0.0078125f), x, y);
+    sceVu0CopyVector(&s->body->unk_A0, &zero_vec_003139A0);
 }
 
 /* Enemy_SetMotion through Enemy_UpdateMotion: one translation unit. Enemy_SetMotion
@@ -254,8 +230,8 @@ static inline void jump(Actor *a, f32 dt) {
     Vec t;
     ActorCtl *p = &a->body->ctl;
 
-    p->x50.y = 333.2f * (u2f(*(u16 *)(a->unk4B0 + 0x246)) / 4096.0f);
-    sceVu0ScaleVector(&t, &p->x50, dt);
+    p->unk_50.y = 333.2f * (u2f(*(u16 *)(a->unk4B0 + 0x246)) / 4096.0f);
+    sceVu0ScaleVector(&t, &p->unk_50, dt);
     sceVu0AddVector(&p->pos, &t, &p->pos);
     Enemy_Set5B2b6w2(a, 1);
 }
@@ -352,7 +328,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
     for (j = 0; j < a->partCount; j++) {
         e = Enemy_GetPart(a, j);
         if (e->unk_150 != 0.0f) {
-            lim = Mdl_GetMotionLength((void *)(**(s32 **)&a->body->ctl.model), e->id);
+            lim = Mdl_GetMotionLength((void *)(*a->body->ctl.model), e->id);
             t = e->unk_144;
             t += dt * e->unk_148;
             if (!(t <= lim)) {

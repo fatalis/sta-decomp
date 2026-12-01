@@ -85,28 +85,6 @@ typedef struct {
     Big *x188;
 } G;
 
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0xC0];
-    G *xC0;
-    A_Enemy_Draw *xC4;
-    A_Enemy_Draw *xC8;
-} X;
-
-/* a view of ActorCtl, not merged */
-typedef struct {
-    u8 pad[0x10];
-    ActorBody *x10;
-} B_Enemy_Draw;
-
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0xB0];
-    H_Enemy_Draw *xB0;
-    u8 padB4[0x180 - 0xB4];
-    B_Enemy_Draw x180;
-} S_Enemy_Draw;
-
 /* a view of Actor, not merged */
 typedef struct {
     u8 pad0[0x78];
@@ -120,7 +98,7 @@ typedef struct {
     s16 x4AE;
     ActorDef *x4B0;
     ActorPartDef *tbl[0x19];
-    S_Enemy_Draw *x518;
+    ActorBody *x518;
     ActorPart *x51C;
     u8 pad520[0x30];
     Vec x550;
@@ -166,17 +144,6 @@ typedef struct {
 } Q_Enemy_Destroy;
 
 typedef struct {
-    u8 pad[0xB0];
-    s32 *pB0;
-    u8 padB4[0xC];
-    u8 mC0[0x60];
-    Flags8 f120;
-    u8 pad121[0x23];
-    u8 m144[0x28];
-    s32 m16C;
-} Sub_Enemy_InitBody;
-
-typedef struct {
     u8 m00[0x20];
     u8 m20[0x20];
     u8 m40[0x20];
@@ -200,16 +167,6 @@ typedef struct {
     Rec14 *m;
 } MP;
 
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0x120];
-    u16 a : 2;
-    u16 m : 8;
-    u16 pad1 : 6;
-    u16 pad2;
-    s32 x124[8];
-} Q_Enemy_LoadSfx;
-
 /* a view of Actor, not merged */
 typedef struct {
     u8 pad[4];
@@ -219,7 +176,7 @@ typedef struct {
     u8 pad80[0x4B0 - 0x80];
     u8 *t;
     ActorPartDef *defs[(0x518 - 0x4B4) / 4];
-    Q_Enemy_LoadSfx *q;
+    ActorBody *q;
     ActorPart *ents;
     u8 pad520[0x60];
     u8 buf[1];
@@ -236,25 +193,6 @@ typedef struct {
     u8 pad25[0x1B];
     u8 m40[1];
 } Mdl;
-
-/* a view of ActorBody, not merged */
-typedef struct {
-    Vec m0;
-    Vec m10;
-    Vec m20;
-    Vec m30;
-    Vec m40;
-    Vec m50;
-    u8 pad60[0x50];
-    Mdl **pB0;
-    u8 mB4;
-    u8 mB5;
-    u8 mB6;
-    u8 mB7;
-    u8 padB8[0xB4];
-    s32 m16C;
-    f32 m170;
-} Sub_Enemy_Spawn;
 
 typedef struct {
     u8 pad0[0x8C];
@@ -291,7 +229,7 @@ typedef struct A_Enemy_Spawn {
     s32 m4B0;
     ActorPartDef *m4B4[0x18];
     s32 m514;
-    Sub_Enemy_Spawn *m518;
+    ActorBody *m518;
     s32 m51C;
     u8 pad520[0x80];
     Bits f5A0;
@@ -731,9 +669,9 @@ void Enemy_Draw(O_Enemy_Draw *o) {
     H_Enemy_Draw *h;
     s8 *r;
     ActorPart *ee;
-    B_Enemy_Draw *b;
+    ActorCtl *b;
     G *g;
-    X *e;
+    ActorBody *e;
     A_Enemy_Draw *a3;
     A_Enemy_Draw *a2;
     G **pp;
@@ -759,10 +697,10 @@ void Enemy_Draw(O_Enemy_Draw *o) {
     if (o == NULL) {
         return;
     }
-    h = o->x518->xB0;
+    h = o->x518->inst;
     x = *((u16 **)h->h->res);
     r = Mdl_GetFrameData((void *)((s32)h));
-    b = &o->x518->x180;
+    b = &o->x518->ctl;
     if (!h->h->x24.f.b1) {
         return;
     }
@@ -771,17 +709,17 @@ void Enemy_Draw(O_Enemy_Draw *o) {
     if (o->x4A8 != NULL) {
         g = *o->x4A8;
         m0 = 0;
-        e = b->x10;
-        a3 = e->xC4;
-        a2 = e->xC8;
+        e = b->base;
+        a3 = e->unk_C4;
+        a2 = e->unk_C8;
         m1 = 0;
         if (map_sbss_00201E80[2] != NULL && *map_sbss_00201E80[2] != NULL &&
-                *map_sbss_00201E80[2] == e->xC0) {
-            g = e->xC0;
+                *map_sbss_00201E80[2] == e->area) {
+            g = e->area;
         }
         if (map_sbss_00201E80[3] != NULL && *map_sbss_00201E80[3] != NULL &&
-                *map_sbss_00201E80[3] == e->xC0) {
-            g = e->xC0;
+                *map_sbss_00201E80[3] == e->area) {
+            g = e->area;
         }
         tb = g->x154;
         sel = g->x8C;
@@ -1060,8 +998,8 @@ void Enemy_Destroy(s32 a0_in) {
     }
     if (p->def != NULL && (s = p->body) != NULL && p->def->unk_C_bits.b6) {
         for (i = 0; i < 8; i++) {
-            if (s->x124[i] != 0) {
-                Sfx_Release(s->x124[i]);
+            if (s->unk_124[i] != 0) {
+                Sfx_Release(s->unk_124[i]);
             }
         }
     }
@@ -1115,7 +1053,7 @@ void Enemy_Respawn(Actor *arg0) {
 }
 
 void Enemy_InitBody(Actor *a0) {
-    Sub_Enemy_InitBody *b;
+    ActorBody *b;
     u32 i;
     ActorPartDef *e;
     Ent_Enemy_InitBody *ent;
@@ -1123,12 +1061,12 @@ void Enemy_InitBody(Actor *a0) {
 
     if (a0 != 0 && *(u16 *)a0 != 0) {
         t = (u16 *)a0->unk4B0;
-        b = (Sub_Enemy_InitBody *)a0->unk518;
-        b->m16C = *t;
-        b->f120.f.b0 = 0;
-        b->f120.f.b1 = 0;
-        memset(b->mC0, 0, 0x60);
-        memset(b->m144, 0, 0x28);
+        b = (ActorBody *)a0->unk518;
+        b->unk_16C = *t;
+        b->unk_120.f.b0 = 0;
+        b->unk_120.f.b1 = 0;
+        memset(&b->area, 0, 0x60);
+        memset(b->unk_144, 0, 0x28);
         for (i = 0; i < (u32)a0->partCount; i++) {
             e = ((ActorPartDef **)a0)[i + 0x12D];
             ent = &((Ent_Enemy_InitBody *)a0->unk51C)[i];
@@ -1150,8 +1088,8 @@ void Enemy_InitBody(Actor *a0) {
         a0->x80 = 0;
         a0->flags5A1.f.b5 = 0;
         Script_InitContext((void *)(a0->x4A4), a0->xCi, a0->x4A0, 8);
-        Mdl_UpdateBoneMatrices((MdlInst *)(*b->pB0), (Mtx *)(matrix_from_data_001F2170), (s32)(0));
-        Mdl_UpdateBoneMatrices((MdlInst *)(*b->pB0), (Mtx *)(matrix_from_data_001F2170), (s32)(1));
+        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), (Mtx *)(matrix_from_data_001F2170), (s32)(0));
+        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), (Mtx *)(matrix_from_data_001F2170), (s32)(1));
     }
 }
 
@@ -1219,7 +1157,7 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
     ActorPart *e;
     volatile s32 flag;
     s32 id;
-    Q_Enemy_LoadSfx *q;
+    ActorBody *q;
     u16 id1;
 
     Sfx_LoadStam((s32 *)(o->mp->m->x10), (Blk **)(o->buf), 8);
@@ -1234,7 +1172,7 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
     }
     if (((ActorDef *)o->t)->unk_C_bits.b6) {
         q = o->q;
-        q->m = 0;
+        q->unk_120_mid = 0;
         for (i = 0; i < 8; i++) {
             id = ((ActorDef *)(o->t + i * 0x40))->id;
             if (id) {
@@ -1249,8 +1187,8 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
                         flag = 0;
                     }
                 }
-                q->x124[i] = r;
-                q->m |= (u16)(flag << i);
+                q->unk_124[i] = r;
+                q->unk_120_mid |= (u16)(flag << i);
             }
         }
     }
@@ -1261,7 +1199,7 @@ void Enemy_Spawn(Actor **pp) {
     Vec v1;
     u8 buf[0x100];
     A_Enemy_Spawn *a;
-    Sub_Enemy_Spawn *b;
+    ActorBody *b;
     s8 *base;
     s32 ***p4;
     s32 i;
@@ -1278,29 +1216,29 @@ void Enemy_Spawn(Actor **pp) {
     for (i = 0; i < a->m7C; i++) {
         a->m4B4[i] = (ActorPartDef *)(bs + a->m18[i]);
     }
-    a->m518 = (Sub_Enemy_Spawn *)a->m8[0];
+    a->m518 = (ActorBody *)a->m8[0];
     a->m51C = (s32)a->m518 + 0x640;
     b = a->m518;
-    a->m518->pB0 = (MdlInst **)Mdl_CreateInstance(
+    a->m518->inst = (MdlInst **)Mdl_CreateInstance(
             (s32 *)(enemy_list_sbss_00202280), (MdlRes **)(p4), (s32)(-1), (s32)(-1));
-    a->m518->pB0[0]->f24.b2 = 0;
-    a->m518->pB0[0]->f24.b5 = 1;
-    a->m518->m0.y = -170.0f;
-    b->m16C = *(u16 *)a->m4B0;
+    a->m518->inst[0]->x24.f.b2 = 0;
+    a->m518->inst[0]->x24.f.b5 = 1;
+    a->m518->pos.y = -170.0f;
+    b->unk_16C = *(u16 *)a->m4B0;
     a->m81 = 0;
-    b->mB4 = 0xFF;
-    b->mB5 = 0xFF;
+    b->unk_B4 = 0xFF;
+    b->unk_B5 = 0xFF;
     for (i = 0; i < a->m7C; i++) {
         e = ((ActorPartDef **)a)[i + 0x12D];
         ent = &((Ent_Enemy_Spawn *)a->m51C)[i];
         switch (e->unk_2C & 7) {
         case 1:
-            b->mB4 = e->unk_2A;
-            b->mB6 = i;
+            b->unk_B4 = e->unk_2A;
+            b->unk_B6 = i;
             break;
         case 2:
-            b->mB5 = e->unk_2A;
-            b->mB7 = i;
+            b->unk_B5 = e->unk_2A;
+            b->unk_B7 = i;
             break;
         }
         ent->m15C = e->value;
@@ -1312,26 +1250,26 @@ void Enemy_Spawn(Actor **pp) {
             ent->m9C = 0xC2C80000;
         }
     }
-    m = b->pB0[0];
+    m = b->inst[0];
     base = (s8 *)(sfx_all_sbss_00201F2C * (m->m6 * 0x140 + 0x200) + (s32)m->m40);
     Mdl_UpdateBoneMatricesCur(m, matrix_from_data_001F2170);
-    sceVu0CopyVector(&v0, base + (b->mB5 + 1) * 0x140 + 0xF0);
-    sceVu0CopyVector(&v1, base + (b->mB4 + 1) * 0x140 + 0xF0);
-    b->m170 = v0.y - v1.y;
+    sceVu0CopyVector(&v0, base + (b->unk_B5 + 1) * 0x140 + 0xF0);
+    sceVu0CopyVector(&v1, base + (b->unk_B4 + 1) * 0x140 + 0xF0);
+    b->height = v0.y - v1.y;
     if (((Fn *)enemy_list_data_001F33A0)[a->m0] != 0) {
         ((Fn *)enemy_list_data_001F33A0)[a->m0](a, 0.0f);
     }
-    if (a->m518->m50.x == 0.0f) {
-        sceVu0CopyVector(&a->m518->m50, &matrix_from_data_001F2120);
+    if (a->m518->scale.x == 0.0f) {
+        sceVu0CopyVector(&a->m518->scale, &matrix_from_data_001F2120);
     }
     if (a->m4A8 != 0) {
         s8 *s = (s8 *)*a->m4A8;
-        Sub_Enemy_Spawn *t = a->m518;
+        ActorBody *t = a->m518;
 
-        Map_DecodeTransform((*(s8 **)(s + 0x13C) + a->m4AC * 0x54), &t->m0, &t->m20, &t->m50);
-        sceVu0AddVector(&t->m0, &t->m0, (void *)((s32)(s + 0x10)));
-        sceVu0CopyVector(&t->m10, &t->m0);
-        sceVu0CopyVector(&t->m30, &t->m20);
+        Map_DecodeTransform((*(s8 **)(s + 0x13C) + a->m4AC * 0x54), &t->pos, &t->rot, &t->scale);
+        sceVu0AddVector(&t->pos, &t->pos, (void *)((s32)(s + 0x10)));
+        sceVu0CopyVector(&t->unk_10, &t->pos);
+        sceVu0CopyVector(&t->unk_30, &t->rot);
     }
     a->m49C = 0;
     a->m4A4 = 0;

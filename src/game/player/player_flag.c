@@ -1,16 +1,12 @@
 #include "common.h"
+#include "actor.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-/* a view of ActorBody, not merged */
-typedef struct {
-    char pad[0x24];
-    f32 yaw;
-} B;
 
 /* a view of Actor, not merged */
 typedef struct {
     char pad[0x518];
-    B *b;
+    ActorBody *b;
 } S_Player_GetRightVector;
 
 /* a view of Actor, not merged */
@@ -25,8 +21,6 @@ typedef struct {
     f32 *v;
 } S_Player_CopyVec;
 
-extern void *player_sbss_002022E4;
-
 u64 Player_GetFlag521b5(void) {
     return (u64)((s64)M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), u8 *, 0x521)
                    << 0x3A) >>
@@ -34,7 +28,7 @@ u64 Player_GetFlag521b5(void) {
 }
 
 void Player_GetRightVector(f32 *v) {
-    f32 a = ((S_Player_GetRightVector *)player_sbss_002022E4)->b->yaw;
+    f32 a = ((S_Player_GetRightVector *)player_sbss_002022E4)->b->rot.y;
 
     a += 1.5707964f;
     v[0] = -sinf(a);

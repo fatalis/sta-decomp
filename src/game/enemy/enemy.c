@@ -6,16 +6,6 @@
 #include "sdk/math.h"
 
 typedef struct {
-    u8 pad[0x120];
-    Flags8 x120;
-} C_Enemy_UpdateBlend5CC;
-
-typedef struct {
-    u8 pad[0x190];
-    C_Enemy_UpdateBlend5CC *x190;
-} B_Enemy_UpdateBlend5CC;
-
-typedef struct {
     u8 b : 7;
     u8 flag : 1;
 } BF;
@@ -29,7 +19,7 @@ extern u8 D_00222A53[];
 void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
     f32 v = a->unk5CC;
 
-    if (((B_Enemy_UpdateBlend5CC *)a->unk518)->x190->x120.f.b1) {
+    if (((ActorBody *)a->unk518)->ctl.base->unk_120.f.b1) {
         v += d;
         if (!(v < 1.0f)) {
             v = 1.0f;

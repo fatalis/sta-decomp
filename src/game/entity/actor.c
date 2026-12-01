@@ -28,30 +28,12 @@ typedef union {
 } F;
 
 /* a view of MdlInst, not merged */
-typedef struct {
-    u8 pad[6];
-    u16 h6;
-    u8 pad8[0x1C];
-    u8 lo : 6;
-    u8 c : 2;
-    u8 pad25[0xB];
-    Vec x30;
-} Hdr;
-
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0x180];
-    u8 x180[0x1C];
-    s8 *x19C;
-    u8 pad1A0[8];
-    Hdr *x1A8;
-} Sub;
 
 /* a view of Actor, not merged */
 typedef struct {
     u8 pad[0x9A];
     u8 x9A[0x47E];
-    Sub *x518;
+    ActorBody *x518;
 } A;
 
 typedef struct {
@@ -121,48 +103,15 @@ typedef struct {
 } Obj;
 
 typedef struct {
-    u8 pad[0xC0];
-    MapObjArea *xC0;
-    Hit_Actor_ProcessHitEvents *xC4;
-    Hit_Actor_ProcessHitEvents *xC8;
-    Hit_Actor_ProcessHitEvents *xCC;
-    u8 padD0[0x40];
-    s32 x110;
-    s32 x114;
-} St;
-
-typedef struct {
     u8 pad[0xC];
     u8 lo : 4;
     u8 hi : 4;
     u8 t : 3;
 } Ev;
 
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0xB4];
-    u8 xB4;
-    u8 xB5;
-} Q_Actor_ResolveGround;
-
 typedef struct {
     u128 q[2];
 } SegQ;
-
-/* a view of ActorCtl, not merged */
-typedef struct {
-    u8 pad0[0x10];
-    f32 *x10;
-    u8 pad14[4];
-    Q_Actor_ResolveGround *x18;
-    u8 pad1C[0x10];
-    s8 *x2C;
-    u8 pad30[0x10];
-    Vec x40;
-    u8 pad50[0x60];
-    Rec20D xB0;
-    Rec40b xD0;
-} P;
 
 typedef struct {
     f32 f;
@@ -276,16 +225,16 @@ void Actor_UpdateBones(Actor *a_in) {
     MdlBone *b;
     u8 *s7;
     u8 c;
-    Hdr *h;
+    MdlInst *h;
 
     done = 0;
-    h = a->x518->x1A8;
-    s7 = a->x518->x180;
-    bones = (MdlBone *)((u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200) +
-                        0xC0);
-    c = h->c;
+    h = a->x518->ctl.inst;
+    s7 = (u8 *)a->x518 + 0x180;
+    bones = (MdlBone *)((u8 *)((s32)h + 0x40) +
+                        sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0);
+    c = h->x24hi;
     if (c) {
-        h->c--;
+        h->x24hi--;
     }
     sceVu0CopyMatrix(bones, &matrix_from_data_001F2170);
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->x30);
@@ -301,7 +250,7 @@ void Actor_UpdateBones(Actor *a_in) {
         f0.b.b2 = 1;
     }
     bones->x138 = f0.d;
-    for (i = 1; i < h->h6 + 1; i++) {
+    for (i = 1; i < h->boneCount + 1; i++) {
         b = &bones[i];
         f.d = b->x138;
         pf.d = bones[b->parent].x138;
@@ -1280,7 +1229,7 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
         Actor_OffsetColliders(arg0, spA0);
     }
     if (Enemy_Get5B2b5(arg0) != 0) {
-        s0->x50i[1] = 0;
+        s0->unk_50.y = 0;
     }
 }
 
@@ -1326,16 +1275,16 @@ void Actor_ProcessHitEvents(Actor *a) {
         }
     }
     if (obj) {
-        (*(St **)(b + 0x10))->xC0 = obj;
-        (*(St **)(b + 0x10))->xC4 = r1;
-        (*(St **)(b + 0x10))->xC8 = r2;
-        (*(St **)(b + 0x10))->xCC = hit;
+        (*(ActorBody **)(b + 0x10))->area = obj;
+        (*(ActorBody **)(b + 0x10))->unk_C4 = r1;
+        (*(ActorBody **)(b + 0x10))->unk_C8 = r2;
+        (*(ActorBody **)(b + 0x10))->unk_CC = hit;
         if (r2) {
-            (*(St **)(b + 0x10))->x110 = (*(St **)(b + 0x10))->x114;
-            (*(St **)(b + 0x10))->x114 = hit->x48;
+            (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
+            (*(ActorBody **)(b + 0x10))->unk_114 = hit->x48;
         } else {
-            (*(St **)(b + 0x10))->x110 = (*(St **)(b + 0x10))->x114;
-            (*(St **)(b + 0x10))->x114 = 0;
+            (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
+            (*(ActorBody **)(b + 0x10))->unk_114 = 0;
         }
     }
     Actor_SpawnEffect(a, obj, r1, r2);
@@ -1522,7 +1471,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
 }
 
 void Actor_ResolveGround(Actor *a, f32 unused1) {
-    P *p;
+    ActorCtl *p;
     s32 fl;
     s32 h;
     s32 *q;
@@ -1541,56 +1490,56 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     if (!Enemy_Get5B1b7(a)) {
         fl |= 2;
     }
-    sceVu0CopyVector(&p->xB0.s, &p->x40);
-    p->xB0.s.w = 1.0f;
-    sceVu0CopyVector(&p->xB0.e, &p->x40);
-    p->xB0.e.w = 1.0f;
-    p->xB0.s.y = p->x10[5];
-    if (!(p->xB0.s.y <= p->xB0.e.y)) {
-        sceVu0CopyVector(&tmp, &p->xB0.s);
-        sceVu0CopyVector(&p->xB0.s, &p->xB0.e);
-        sceVu0CopyVector(&p->xB0.e, &tmp);
+    sceVu0CopyVector(&p->unk_B0.s, &p->pos);
+    p->unk_B0.s.w = 1.0f;
+    sceVu0CopyVector(&p->unk_B0.e, &p->pos);
+    p->unk_B0.e.w = 1.0f;
+    p->unk_B0.s.y = p->base->unk_10.y;
+    if (!(p->unk_B0.s.y <= p->unk_B0.e.y)) {
+        sceVu0CopyVector(&tmp, &p->unk_B0.s);
+        sceVu0CopyVector(&p->unk_B0.s, &p->unk_B0.e);
+        sceVu0CopyVector(&p->unk_B0.e, &tmp);
     }
     {
-        Tb *tb = (Tb *)p->x2C;
-        f32 d = tb->e[p->x18->xB5].f - tb->e[p->x18->xB4].f;
+        Tb *tb = (Tb *)p->frame;
+        f32 d = tb->e[p->body->unk_B5].f - tb->e[p->body->unk_B4].f;
 
         if (d < -80.0f) {
-            p->xB0.s.y += d;
+            p->unk_B0.s.y += d;
         } else {
-            p->xB0.s.y += -80.0f;
+            p->unk_B0.s.y += -80.0f;
         }
     }
-    p->xB0.e.y += 1000.0f;
-    memset(&p->xD0, 0, 0x40);
+    p->unk_B0.e.y += 1000.0f;
+    memset(&p->unk_D0, 0, 0x40);
     if (((s32 **)&map_sbss_00201E80)[2] != NULL) {
-        Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&p->xD0),
-                (Ray_Enemy_RaycastMapC *)(&p->xB0), (s32)(4), fl);
+        Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&p->unk_D0),
+                (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
     }
     q = ((s32 **)&map_sbss_00201E80)[3];
     if (q != NULL) {
-        if (p->xD0.hit == 0) {
-            Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->xD0), (Ray_Enemy_RaycastMapC *)(&p->xB0),
-                    (s32)(4), fl);
-        } else if (!(p->xD0.p.y < p->xB0.e.y - 1000.0f)) {
-            *(SegQ *)&seg = *(SegQ *)&p->xB0;
-            *(Quad4 *)&hit = *(Quad4 *)&p->xD0;
+        if (p->unk_D0.hit == 0) {
+            Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->unk_D0),
+                    (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
+        } else if (!(p->unk_D0.p.y < p->unk_B0.e.y - 1000.0f)) {
+            *(SegQ *)&seg = *(SegQ *)&p->unk_B0;
+            *(Quad4 *)&hit = *(Quad4 *)&p->unk_D0;
             hit.hit = 0;
             Enemy_RaycastMapC(
                     (s8 *)(*q), (Word16 *)(&hit), (Ray_Enemy_RaycastMapC *)(&seg), (s32)(4), fl);
-            if (hit.hit != 0 && hit.p.y < p->xD0.p.y) {
-                *(SegQ *)&p->xB0 = *(SegQ *)&seg;
-                *(Quad4 *)&p->xD0 = *(Quad4 *)&hit;
+            if (hit.hit != 0 && hit.p.y < p->unk_D0.p.y) {
+                *(SegQ *)&p->unk_B0 = *(SegQ *)&seg;
+                *(Quad4 *)&p->unk_D0 = *(Quad4 *)&hit;
             }
         }
     }
-    if (p->xD0.hit != 0) {
-        if (p->xD0.p.y < p->xB0.e.y - 1000.0f) {
-            sceVu0SubVector(&v, &p->xD0, &p->x40);
+    if (p->unk_D0.hit != 0) {
+        if (p->unk_D0.p.y < p->unk_B0.e.y - 1000.0f) {
+            sceVu0SubVector(&v, &p->unk_D0, &p->pos);
             v.x = 0.0f;
             v.z = 0.0f;
             v.w = 0.0f;
-            sceVu0AddVector(&p->x40, &p->x40, &v);
+            sceVu0AddVector(&p->pos, &p->pos, &v);
             Enemy_Set5B2b5(a, 1);
             if (!(Enemy_GetHeightAboveFloor(a) <= 100.0f)) {
                 r = Enemy_Get608(a);
@@ -1600,7 +1549,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
                         h = Sfx_Spawn(h, 0, 0, 0);
                         if (h != 0) {
                             sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
-                            sceVu0CopyVector(&m.m[3], &p->x40);
+                            sceVu0CopyVector(&m.m[3], &p->pos);
                             Sfx_SetTransform((s8 *)(h), (s8 *)(&m));
                             Sfx_SetOwner((void *)h, a);
                         }

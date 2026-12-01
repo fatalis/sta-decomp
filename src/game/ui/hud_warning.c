@@ -127,23 +127,23 @@ void Hud_DrawOverlay(void) {
     Hud_DrawCompass();
     if (p->i5 == 1) {
         q = Player_GetCtl();
-        if (q != 0 && (q->x3D5 == 3 || q->x3D5 == 4) && D_00222A54[0].f.b2) {
+        if (q != 0 && (q->unk_3D5 == 3 || q->unk_3D5 == 4) && D_00222A54[0].f.b2) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_Flush();
-            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, q->x450);
+            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, q->unk_450);
         }
     } else if (p->i5 == 2) {
         q = Player_GetCtl();
         if (q != 0) {
-            c = (u32)(128.0f * (-1.0f * (q->x3D0 / -0.17453293f))) << 24;
+            c = (u32)(128.0f * (-1.0f * (q->unk_3D0 / -0.17453293f))) << 24;
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x44);
             GsPkt_Flush();
-            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->x3B0);
+            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->unk_3B0);
         }
     }
-    i = p->x3BE;
+    i = p->unk_3BE;
     if (i != 0) {
         n = i;
         if (n > 12) {
@@ -167,5 +167,5 @@ void Hud_DrawOverlay(void) {
         Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140,
                 224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
     }
-    Hud_DrawWarning(p->x420, p->x421, p->x422);
+    Hud_DrawWarning(p->unk_420, p->unk_421, p->unk_422);
 }

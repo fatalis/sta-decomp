@@ -6,11 +6,6 @@ typedef struct {
     MapObjArea *table;
 } ScreenSizeHeader;
 
-typedef struct {
-    u8 pad00[0x198];
-    Vec *position;
-} PositionState;
-
 static inline MapSpawn *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
     return header ? &header->table->spawns[index] : NULL;
 }
@@ -45,7 +40,7 @@ u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
 
     getScreenSize(actor, &width, &height);
     sceVu0CopyVector(&offset, &actor->x660);
-    sceVu0SubVector(&offset, ((PositionState *)actor->unk518)->position, &offset);
+    sceVu0SubVector(&offset, &((ActorBody *)actor->unk518)->ctl.body->pos, &offset);
     vertical = offset.y;
     if (vertical < 0.0f) {
         vertical = -vertical;
