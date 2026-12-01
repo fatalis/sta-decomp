@@ -330,15 +330,15 @@ void Player_DrawWeapon(Actor *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (e->sfx == 0) {
+        if (e->sfx == NULL) {
             continue;
         }
         if (e->unk_160.f.b2) {
             continue;
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetLine((FxInstance *)e->sfx, &m);
-        Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Sfx_SetLine(e->sfx, &m);
+        Sfx_SetTransform(e->sfx, (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
     GsPkt_CloseChain();

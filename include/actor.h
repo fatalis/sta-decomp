@@ -266,7 +266,7 @@ typedef struct ActorBody {
         };
     };
     u8 pad_122[0x2];
-    s32 unk_124[8];
+    struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
     s32 unk_16C; /* the def's unk_0 at the start */
     f32 height; /* 0x170 between bones unk_B5 and unk_B4 */
@@ -303,7 +303,7 @@ typedef struct ActorPart {
     u8 unk_15E[0x2];
     Flags8 unk_160;
     u8 unk_161[0x3];
-    s32 sfx;
+    struct FxInstance *sfx; /* 0x164 the part definition's effect (Enemy_LoadSfx) */
     u8 unk_168[0x8];
 } ActorPart;
 
@@ -368,6 +368,17 @@ typedef struct ActorMoveParams {
     u8 pad_1E[2];
 } ActorMoveParams;
 
+/* An effect the actor carries on one of its parts (Enemy_LoadSfx spawns it into
+ * ActorBody.effects, Enemy_UpdateSfxTransform places it every frame). */
+typedef struct ActorEffectDef {
+    Vec pos; /* Mtx_Compose's translate, rotate and scale, from the part's bone */
+    Vec rot;
+    Vec scale;
+    u16 sfx_id; /* 0 for none */
+    u8 part;
+    u8 pad_33[0xD];
+} ActorEffectDef;
+
 /* What killing the actor gives: stats added to the base stats, and up to four drops. */
 typedef struct {
     u16 stats[8];
@@ -399,10 +410,7 @@ typedef struct ActorDef {
     ActorReward reward; /* 0x250 */
     ActorSenses senses; /* 0x270 */
     ActorMoveParams move; /* 0x290 */
-    u8 unk_2B0[0x30];
-    u16 id;
-    u8 unk_2E2;
-    u8 pad_2E3[0x3D];
+    ActorEffectDef effects[8]; /* 0x2B0, while unk_C bit 6 is set */
 } ActorDef;
 
 typedef struct {

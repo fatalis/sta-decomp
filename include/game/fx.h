@@ -204,7 +204,7 @@ typedef struct {
 } __attribute__((aligned(16))) FxNode;
 /* A running effect: one of the 0x100 in sfx_system_bss_003407E0, made by Sfx_Create from an
  * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
-typedef struct {
+typedef struct FxInstance {
     Mtx m; /* 0x000 */
     u8 pad_40[0x110];
     FxLine line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
