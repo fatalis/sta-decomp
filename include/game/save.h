@@ -4,6 +4,14 @@
 
 #include "common.h"
 
+/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+typedef struct InventoryEntry {
+    u8 durability;
+    u8 wear; /* the wear remainder */
+    u8 count;
+    u8 rounds; /* rounds loaded */
+} InventoryEntry;
+
 /* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
  * player. GAME.md: Stats, Status effects, Equipment and items. */
 typedef struct PlayerData {

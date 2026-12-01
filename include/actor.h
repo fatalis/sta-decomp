@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "game/mdl.h"
+#include "game/combat.h"
 #include "game/ui.h"
 #include "game/script.h"
 #include "game/map_object_records.h"

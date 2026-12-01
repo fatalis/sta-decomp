@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "game/mdl.h"
+#include "game/combat.h"
 
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
