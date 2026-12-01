@@ -243,8 +243,8 @@ typedef struct {
     Vec pos;
     Vec color;
     Vec range; /* x, y: near and far distance; z, w: the fog amount at each */
-    f32 unk_30;
-    f32 unk_34;
+    f32 intensity; /* a light's, as Light_CalcIntensity reads it */
+    f32 exponent;
     u8 kind;
     s8 id;
     u8 pad_3A[6];

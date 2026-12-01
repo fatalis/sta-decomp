@@ -973,8 +973,8 @@ void MapCmd_LerpFog(ScriptCmd *arg0) {
         d->range.y = p->range.y * u + q->range.y * t;
         d->range.z = p->range.z * u + q->range.z * t;
         d->range.w = p->range.w * u + q->range.w * t;
-        d->unk_30 = p->unk_30 * u + q->unk_30 * t;
-        d->unk_34 = p->unk_34 * u + q->unk_34 * t;
+        d->intensity = p->intensity * u + q->intensity * t;
+        d->exponent = p->exponent * u + q->exponent * t;
     }
 }
 
@@ -1010,8 +1010,8 @@ void MapCmd_GetFog(ScriptCmd *arg0) {
         *p11 = d->range.y;
         *p12 = d->range.z;
         *p13 = d->range.w;
-        *p14 = d->unk_30;
-        *p15 = d->unk_34;
+        *p14 = d->intensity;
+        *p15 = d->exponent;
     }
 }
 
@@ -1057,8 +1057,8 @@ void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o) {
         p->range.y = h;
         p->range.z = i;
         p->range.w = j;
-        p->unk_30 = k;
-        p->unk_34 = l;
+        p->intensity = k;
+        p->exponent = l;
     }
 }
 

@@ -265,7 +265,7 @@ void Map_SetupAmbient(void) {
 
     sceVu0CopyVector(&map_default_fog.range, t->b);
     sceVu0ScaleVector(&map_default_fog.color, t->a, 255.0f);
-    map_default_fog.unk_30 = t->f;
+    map_default_fog.intensity = t->f;
 }
 
 typedef struct {
@@ -322,7 +322,7 @@ void Map_SetupLights(MapObjArea *o, s32 idx) {
             sceVu0CopyVector(&p, &e->pos);
             sceVu0AddVector(&p, &p, &c);
             p.w = e->pos.w;
-            Light_Add(idx, &p, &e->color, &e->range, p.w, e->color.w, e->unk_30, e->unk_34);
+            Light_Add(idx, &p, &e->color, &e->range, p.w, e->color.w, e->intensity, e->exponent);
         }
     }
 }

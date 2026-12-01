@@ -271,7 +271,7 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
             arg0->unk_560.y = v->range.y;
             arg0->unk_560.z = v->range.z;
             arg0->unk_560.w = v->range.w;
-            arg0->unk_570[0] = v->unk_30;
+            arg0->unk_570[0] = v->intensity;
         } else {
             arg0->unk_550.x = arg0->unk_550.x + D_00222A48[0] * (v->color.x - arg0->unk_550.x);
             arg0->unk_550.y = arg0->unk_550.y + D_00222A48[0] * (v->color.y - arg0->unk_550.y);
@@ -281,7 +281,7 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
             arg0->unk_560.y = arg0->unk_560.y + D_00222A48[0] * (v->range.y - arg0->unk_560.y);
             arg0->unk_560.z = arg0->unk_560.z + D_00222A48[0] * (v->range.z - arg0->unk_560.z);
             arg0->unk_560.w = arg0->unk_560.w + D_00222A48[0] * (v->range.w - arg0->unk_560.w);
-            arg0->unk_570[0] = arg0->unk_570[0] + D_00222A48[0] * (v->unk_30 - arg0->unk_570[0]);
+            arg0->unk_570[0] = arg0->unk_570[0] + D_00222A48[0] * (v->intensity - arg0->unk_570[0]);
         }
     }
 }

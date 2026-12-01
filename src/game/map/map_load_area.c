@@ -99,8 +99,8 @@ void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2) {
                         sceVu0CopyVector(&t, &e->pos);
                         sceVu0AddVector(&t, &t, &b0);
                         t.w = e->pos.w;
-                        Light_Add(cur, &t, &e->color, &e->range, t.w, e->color.w, e->unk_30,
-                                e->unk_34);
+                        Light_Add(cur, &t, &e->color, &e->range, t.w, e->color.w, e->intensity,
+                                e->exponent);
                     }
                 }
                 o2 = *map_areas[n];
