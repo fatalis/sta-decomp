@@ -18,9 +18,7 @@ typedef struct {
 
 extern Qword item_menu_draw_data_001F3120[0x1];
 extern Qword item_menu_draw_data_001F3130[0x1];
-extern Mtx2 item_menu_draw_data_001F3100;
 extern u8 item_menu_draw_bss_004A329C[];
-extern UiAnimDraw item_menu_draw_data_001F30C0;
 extern s32 item_menu_draw_bss_004A3294[];
 extern f32 item_menu_draw_bss_004A3298[];
 
@@ -198,9 +196,6 @@ static void ItemMenu_DrawRing(f32 ang, s32 arg) {
         Ui_DrawList(&e, &base[l->elems[i].group], ItemMenuProc_DrawInfo, arg);
     }
 }
-
-extern Mtx2 item_menu_proc_draw_info_data_001F30E0;
-extern UiElem item_menu_proc_draw_info_bss_004A3250;
 
 static inline s32 isStackable(ItemDefinition *e) {
     if (e->category == 0 && e->use.use_type == 5) {

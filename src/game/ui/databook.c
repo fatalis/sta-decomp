@@ -4,6 +4,7 @@
 #include "game/data.h"
 #include "game/core.h"
 #include "game/sound.h"
+#include "game/map.h"
 
 extern u8 equip_draw_bss_00496B60[0x1000];
 
@@ -66,7 +67,6 @@ typedef struct {
 } E_ItemSort_GetEntry;
 
 extern Tbl *databook_sbss_0020215C;
-extern u32 sound_sbss_002022B8;
 extern E_ItemSort_GetEntry *databook_sbss_0020217C;
 extern Pack1952B0 **databook_sbss_00202180;
 extern T_DbChar_Find **databook_sbss_00202168;

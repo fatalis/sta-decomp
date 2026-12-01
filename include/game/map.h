@@ -91,4 +91,6 @@ void Map_ApplyFogScale(MapObjArea *o);
 /* Functions the game's units call across files. */
 void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *pos, Vec *rot);
 MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
+
+extern u32 sound_sbss_002022B8;
 #endif

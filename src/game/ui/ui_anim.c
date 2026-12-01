@@ -23,7 +23,6 @@ extern f32 ui_anim_bss_00486984[];
 extern f32 ui_anim_bss_00486988[];
 extern Qword ui_anim_data_001F25E0[0x1];
 extern Qword ui_anim_data_001F25D0[0x1];
-extern Mtx2 ui_anim_data_001F25B0;
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];

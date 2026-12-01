@@ -10,9 +10,6 @@ typedef struct {
     u16 x4;
 } R;
 
-extern f32 databook_char_draw_sdata_00201D34;
-extern s32 db_char_proc_draw_info_sbss_00202188;
-
 static void DbChar_DrawStats(f32 f);
 static void DbChar_DrawRing(s32 arg, f32 ang);
 

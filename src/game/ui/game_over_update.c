@@ -5,8 +5,6 @@
 
 const char D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
 
-extern f32 game_over_reset_sbss_0020221C;
-
 void GameOver_Update(MenuEvent *arg0) {
     s32 b;
 

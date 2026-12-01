@@ -333,4 +333,6 @@ void Gfx_EndScene(void);
 void Vram_Init(s32 a0, s32 a1);
 void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane, f32 far_plane);
 void Vram_Clear(s32 y, s32 end);
+
+extern s32 draw_sbss_00201F3C;
 #endif

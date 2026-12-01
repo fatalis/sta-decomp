@@ -20,7 +20,6 @@ typedef union {
 } D40;
 
 extern Ent *font_draw_sbss_00202068;
-extern s32 draw_sbss_00201F3C;
 extern Ent ui_gauge_bss_004880B0[];
 extern Rec4B ui_gauge_bss_004884B0[];
 

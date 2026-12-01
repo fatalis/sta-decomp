@@ -4,10 +4,10 @@
 #include "game/player.h"
 #include "game/data.h"
 #include "sdk/string.h"
+#include "game/input_port.h"
 
 extern f32 message_bss_004A0F58[];
 extern Rec1c message_bss_004A0F5C[];
-extern TextParam message_bss_004A0F60;
 extern s32 message_bss_004A0F54[];
 extern u8 message_bss_004A0B50[0x410];
 
@@ -86,12 +86,12 @@ static s32 Msg_Show(const char *text, s32 time) {
         }
         break;
     case 5:
-        if ((map_command_bss_00317238[0] & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
+        if ((menu_bss_00317230[0].pressed & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
             return 3;
         }
         break;
     case 2:
-        if ((map_command_bss_00317238[0] & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
+        if ((menu_bss_00317230[0].pressed & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
             message_bss_004A0F54[0] = 3;
             message_bss_004A0F58[0] = 8.0f;
         }

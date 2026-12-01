@@ -9,6 +9,7 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/sound.h"
+#include "game/map.h"
 
 typedef struct {
     u32 id;
@@ -29,13 +30,9 @@ typedef struct {
     u32 n;
 } P_DbMap_ResetLayout;
 
-extern s32 *databook_item_draw_sdata_00201D3C;
-extern s32 databook_item_reset_sbss_00202190;
-extern u32 sound_sbss_002022B8;
 extern s32 databook_item_reset_bss_004A1450[0xc8];
 extern s32 databook_item_reset_bss_004A18B0[0x4];
 extern s8 databook_item_reset_bss_004A1770[0x100];
-extern UiElem databook_item_reset_bss_004A1870;
 extern f32 databook_item_reset_bss_004A18B8[];
 
 static void DbMap_DrawRing(s32 arg, f32 ang);

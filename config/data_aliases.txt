@@ -31,7 +31,6 @@ D_002F1504 = gs_packet_bss_002F1500 + 0x4;
 D_004A3124 = item_menu_proc_draw_info_bss_004A3120 + 0x4;
 D_004A3134 = item_menu_proc_draw_info_bss_004A3130 + 0x4;
 D_004A3144 = item_menu_proc_draw_info_bss_004A3140 + 0x4;
-D_004A3268 = item_menu_proc_draw_info_bss_004A3250 + 0x18;
 /* item_object */
 /* item_object_spawn */
 D_004AC5A6 = item_object_spawn_bss_004AC5A0 + 0x6;

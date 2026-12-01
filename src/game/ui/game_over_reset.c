@@ -5,18 +5,16 @@
 
 /* a view of UiColor, not merged */
 
-extern s32 game_over_reset_sbss_0020221C;
-
 static void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c);
 
-s32 game_over_reset_sbss_0020221C;
+f32 game_over_reset_sbss_0020221C;
 s32 game_over_reset_sbss_00202218;
 s32 game_over_reset_sbss_00202214;
 s32 game_over_reset_sbss_00202210;
 s32 game_over_update_sbss_0020220C;
 
 void GameOver_Reset(MenuEvent *ev) {
-    game_over_reset_sbss_0020221C = 0;
+    game_over_reset_sbss_0020221C = 0.0f;
     game_over_reset_sbss_00202210 = 0;
 }
 
@@ -88,7 +86,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         }
         if (kind == 0 && game_over_update_sbss_0020220C == 0) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
+            col.c.a = (s32)(game_over_reset_sbss_0020221C * u2f(o->color.c.a));
             Color_Pulse(hud_draw_sbss_002020D4, col.b);
             Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         }
@@ -100,7 +98,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         }
         if (kind == 0 && game_over_update_sbss_0020220C == 1) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
+            col.c.a = (s32)(game_over_reset_sbss_0020221C * u2f(o->color.c.a));
             Color_Pulse(hud_draw_sbss_002020D4, col.b);
             Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         }

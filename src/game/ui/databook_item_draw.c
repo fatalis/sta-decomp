@@ -11,7 +11,6 @@
 #include "game/sound.h"
 
 extern u8 equip_draw_bss_00495B60[0x1000];
-extern s32 *databook_item_draw_sdata_00201D3C;
 
 /* .bss */
 f32 databook_item_draw_bss_004A1440[0x4];
@@ -183,7 +182,6 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
     }
 }
 
-extern s32 databook_item_reset_sbss_00202190;
 extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
 static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {

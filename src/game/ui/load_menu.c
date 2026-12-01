@@ -140,7 +140,6 @@ typedef struct {
     Rec4b e[1];
 } Menu193E80;
 
-extern Mtx2 load_menu_data_001F2DA0;
 extern u8 load_menu_bss_004A1194[];
 extern s32 load_menu_bss_004A1128[];
 extern s32 load_menu_bss_004A1124[];

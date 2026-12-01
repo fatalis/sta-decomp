@@ -9,6 +9,7 @@
 #include "game/math.h"
 #include "game/player.h"
 #include "sdk/math.h"
+#include "game/input_port.h"
 
 extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
@@ -37,12 +38,9 @@ MenuHandler menu_draw_handlers_001F2880[44] = { MenuProc_DrawList, Title_Nop, 0,
     Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame, Ending_PlayMovie, 0,
     0 };
 
-extern f32 menu_data_001F29E0[4];
 extern f32 menu_data_001F29E4[];
 extern f32 menu_data_001F29E8[];
 extern f32 menu_data_001F29EC[];
-extern u16 menu_bss_00317230[];
-extern u16 D_0031723A[];
 
 static s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
 static void Menu_Update(void);
@@ -755,18 +753,18 @@ static void Menu_WaitLoad(MenuEvent *ev) {
         ev->event = 0x19;
         menu_sdata_00201CF0 = ev->unk_8;
     }
-    ev->buttons = D_0031723A[0] | map_command_bss_00317238[0];
+    ev->buttons = menu_bss_00317230[0].repeated | menu_bss_00317230[0].pressed;
     v = 0;
-    if (player_bss_00317244[0] < -0.9f && !(menu_bss_00317230[0] & 0x80)) {
+    if (menu_bss_00317230[0].leftX < -0.9f && !(menu_bss_00317230[0].buttons & 0x80)) {
         v |= 0x80;
     }
-    if (!(player_bss_00317244[0] <= 0.9f) && !(menu_bss_00317230[0] & 0x20)) {
+    if (!(menu_bss_00317230[0].leftX <= 0.9f) && !(menu_bss_00317230[0].buttons & 0x20)) {
         v |= 0x20;
     }
-    if (player_bss_00317248[0] < -0.9f && !(menu_bss_00317230[0] & 0x10)) {
+    if (menu_bss_00317230[0].leftY < -0.9f && !(menu_bss_00317230[0].buttons & 0x10)) {
         v |= 0x10;
     }
-    if (!(player_bss_00317248[0] <= 0.9f) && !(menu_bss_00317230[0] & 0x40)) {
+    if (!(menu_bss_00317230[0].leftY <= 0.9f) && !(menu_bss_00317230[0].buttons & 0x40)) {
         v |= 0x40;
     }
     if (v != 0) {

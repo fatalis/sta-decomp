@@ -9,8 +9,6 @@
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 
-extern UiAnimDraw storage_draw_data_001F32F0;
-
 static void Storage_DrawStatus(MenuEvent *ev, f32 f);
 static void Storage_Update(MenuEvent *arg0);
 static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);

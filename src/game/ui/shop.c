@@ -11,8 +11,6 @@ typedef struct {
     u8 b4 : 1;
 } B;
 
-extern MenuDialog shop_bss_004A32E0;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 u16 shop_bss_004A3310[0x8];

@@ -13,15 +13,9 @@ InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 s32 PlayerData_GetCunes(void);
 
-extern Mtx2 shop_menu_data_001F3A90;
 extern s32 shop_menu_bss_004BABB0[0xc];
 extern s32 D_004BABC8[];
-extern Mtx2 shop_menu_data_001F3A50;
-extern UiElem shop_menu_bss_004BABE0;
 extern char shop_menu_bss_004BAA70[0x100];
-extern UiElem shop_menu_bss_004BAB70;
-extern Mtx2 shop_menu_data_001F3AB0;
-extern Mtx2 shop_menu_data_001F3A70;
 
 static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);

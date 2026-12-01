@@ -9,8 +9,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-extern Mtx2 ui_draw_elem_data_001F2790;
-
 #define PACK_CHANNEL(channel, index)                            \
     do {                                                        \
         if ((channel) < 0)                                      \
@@ -127,35 +125,11 @@ typedef struct {
     Flags8 f8;
 } Res;
 
-extern ImageSlot *ui_gauge_bss_0048D110[];
-extern UiColor ui_gauge_sbss_002020A8;
-extern UiSprite ui_gauge_bss_0048D0E0;
-extern s8 *ui_gauge_sbss_002020AC;
-extern UiElem ui_gauge_bss_0048D060;
 extern char ui_gauge_bss_0048CE40[0x100];
 extern s32 ui_gauge_bss_0048CF40[0x10];
 extern s32 ui_gauge_bss_0048CFC0[0x10];
 extern s32 ui_gauge_bss_0048CF80[0x10];
 extern s32 ui_gauge_bss_0048D000[0x10];
-extern f32 ui_gauge_sbss_002020A4;
-extern f32 ui_gauge_sbss_002020A0;
-extern s32 ui_gauge_sdata_00201CDC;
-extern s32 ui_gauge_sdata_00201CE0;
-extern s32 ui_gauge_sdata_00201CE4;
-extern s32 ui_gauge_sdata_00201CE8;
-extern f32 ui_gauge_sbss_00202084;
-extern f32 ui_gauge_sbss_002020B0;
-extern f32 ui_gauge_sbss_002020B4;
-extern f32 ui_gauge_sbss_002020B8;
-extern f32 ui_gauge_sbss_002020BC;
-extern s32 ui_gauge_sbss_0020207C;
-extern s32 ui_gauge_sbss_00202080;
-extern f32 ui_gauge_sbss_00202088;
-extern f32 ui_gauge_sbss_0020208C;
-extern f32 ui_gauge_sbss_00202090;
-extern f32 ui_gauge_sbss_00202094;
-extern f32 ui_gauge_sbss_00202098;
-extern f32 ui_gauge_sbss_0020209C;
 
 static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
@@ -670,8 +644,6 @@ void Menu_DrawRingA(s32 a0, f32 ang) {
         Ui_DrawList(&o, &t[l->elems[i].group], MenuProc_DrawItemStats, a0);
     }
 }
-
-extern UiElem ui_gauge_bss_0048D0A0;
 
 static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, TextParam *t) {
     if (s == 0) {
@@ -1233,8 +1205,6 @@ void Menu_DrawRingE(f32 f, Stats_MenuProc_DrawWeight *w) {
 }
 
 extern f32 ui_gauge_bss_0048D040[0x8];
-extern s32 menu_proc_draw_weight_sbss_00202078;
-extern s32 menu_proc_draw_weight_sbss_00202074;
 
 static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s32 k, f32 sc) {
     TextParam t;

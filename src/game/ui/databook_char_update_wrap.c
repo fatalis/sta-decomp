@@ -15,13 +15,9 @@ typedef struct {
     Word3B e[1];
 } Tbl;
 
-extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
-
 static void DbChar_Update(MenuEvent *arg0);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
-extern s32 db_char_proc_draw_info_sbss_00202188;
-extern Mtx2 db_char_proc_draw_info_data_001F2EE0;
 
 /* .bss */
 s32 databook_char_update_wrap_bss_004A13E0[0x4];
