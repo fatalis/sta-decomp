@@ -8,6 +8,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/sound.h"
 
 typedef struct {
     u32 id;
@@ -50,7 +51,6 @@ s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
 void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Snd_PlaySe(s32, s32);
 
 /* .rodata */
 

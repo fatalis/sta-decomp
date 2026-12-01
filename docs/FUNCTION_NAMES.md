@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 105 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 208 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 713 |
-| 0 | best guess from shape and callees | 1197 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 209 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 711 |
+| 0 | best guess from shape and callees | 1185 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -139,6 +139,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E2A18` | `GsText_SetSpacing` -> `GsText_SetLineSpacing`, 0 -> 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
 | 2026-12-01 | `001E2610` | `GsText_PrintId` -> `GsText_Print`, 0 -> 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
 | 2026-12-01 | `001E26F8` | `GsText_PrintIdAt` -> `GsText_PrintAt`, 0 -> 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
+| 2026-12-01 | `00131520` | `Snd_PlaySeVolPan` -> `Snd_PlaySeAtHandle`, 1 -> 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
 
 ## Functions
 
@@ -249,7 +250,7 @@ A certainty change without a rename is logged the same way.
 | `001313C0` | Snd_SetMasterVolume | 1 |  |
 | `00131440` | SndCh_Stop | 2 |  |
 | `001314A0` | SndCh_StopNow | 1 |  |
-| `00131520` | Snd_PlaySeVolPan | 1 |  |
+| `00131520` | Snd_PlaySeAtHandle | 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
 | `00131560` | Snd_PlaySeAttached | 1 |  |
 | `001315A0` | Snd_PlaySeAt | 2 |  |
 | `00131600` | Snd_PlaySe | 3 |  |

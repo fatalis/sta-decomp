@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/data.h"
 #include "game/core.h"
+#include "game/sound.h"
 
 extern u8 equip_draw_bss_00496B60[0x1000];
 
@@ -74,7 +75,6 @@ extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 void Databook_Update(Rec10c *arg0);
 void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Snd_PlaySe(s32, u8);
 void Arc_LoadFile(s8 *, s8 *, void *, void *);
 
 /* .data */

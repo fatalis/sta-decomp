@@ -25,7 +25,7 @@ typedef struct {
     f32 falloff;
     f32 prev_dist;
     s32 sound_id;
-    s32 *pos_base;
+    u8 **pos_base;
     s32 pos_offset;
     s16 pitch;
     s16 base_pitch;
