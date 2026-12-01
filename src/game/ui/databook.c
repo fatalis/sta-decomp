@@ -95,7 +95,7 @@ T_DbChar_Find **databook_sbss_00202168;
 s32 *databook_sbss_00202164;
 s32 *databook_sbss_00202160;
 Tbl *databook_sbss_0020215C;
-s8 *volatile databook_sbss_00202158;
+MemPool *volatile databook_sbss_00202158;
 s32 databook_sbss_00202154;
 
 static inline s8 *find(s32 id) {
@@ -473,10 +473,10 @@ s32 ItemSort_GetCount(s32 i) {
     return databook_sbss_00202174[i];
 }
 
-void Databook_LoadRes(s8 *arg0) {
+void Databook_LoadRes(MemPool *pool) {
     u32 sp1C;
 
-    databook_sbss_00202158 = arg0;
+    databook_sbss_00202158 = pool;
     if (databook_sbss_0020215C == NULL) {
         Arc_LoadFile(File_HashName("menu/dbmap.txm"), databook_sbss_00202158,
                 &databook_sbss_0020215C, &sp1C);

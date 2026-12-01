@@ -19,7 +19,7 @@ void Ui_BeginSprites(void) {
 
     if (ui_draw_sbss_0020206C > 0) {
         if (ui_draw_sdata_00201CD4 != 0) {
-            Tex_BindFlush((Texture *)ui_draw_sdata_00201CD4);
+            Tex_BindFlush(ui_draw_sdata_00201CD4);
         }
         p = (Qword *)(s32)GsPkt_Alloc(ui_draw_sbss_0020206C * 9 + 3);
         q.q = 0;
@@ -39,7 +39,7 @@ void Ui_BeginSprites(void) {
             p[1] = q;
             p += 2;
         }
-        ui_draw_sdata_00201CD4 = -1;
+        ui_draw_sdata_00201CD4 = (Texture *)-1;
         for (i = 0; i < ui_draw_sbss_0020206C * 9; i++) {
             *p++ = ui_gauge_bss_0048C4B0[i];
         }
@@ -60,7 +60,7 @@ static inline void rot(Vec2 *p, f32 *m) {
     *p = t;
 }
 
-void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode) {
+void Ui_DrawSprite(Texture *tex, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode) {
     f32 *r = (f32 *)r_in;
     f32 *uv = (f32 *)uv_in;
     u8 *col = (u8 *)col_in;
@@ -126,9 +126,9 @@ void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s3
     p2.y += m[5];
     p3.x += m[4];
     p3.y += m[5];
-    if (ui_draw_sdata_00201CD4 != id || ui_draw_sbss_0020206C >= 16) {
+    if (ui_draw_sdata_00201CD4 != tex || ui_draw_sbss_0020206C >= 16) {
         Ui_BeginSprites();
-        ui_draw_sdata_00201CD4 = id;
+        ui_draw_sdata_00201CD4 = tex;
     }
     p = ((Qword(*)[9])ui_gauge_bss_0048C4B0)[ui_draw_sbss_0020206C];
     q.w[0] = (((col[3] * ui_draw_sdata_00201CD8) / 128) << 24) | (col[2] << 16) | (col[1] << 8) |
@@ -190,7 +190,7 @@ void Ui_SetAlphaClamped(s32 v) {
     ui_draw_sdata_00201CD8 = v;
 }
 
-void Ui_DrawSpriteRotated(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
+void Ui_DrawSpriteRotated(Texture *tex, f32 *r, f32 *uv, u8 *col, f32 ang) {
     f32 cx, cy, hw, hh, s, c;
     E *e;
     Qword q;
@@ -198,9 +198,9 @@ void Ui_DrawSpriteRotated(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     if (col[3] < 2) {
         return;
     }
-    if (ui_draw_sdata_00201CD4 != a0 || ui_draw_sbss_0020206C >= 16) {
+    if (ui_draw_sdata_00201CD4 != tex || ui_draw_sbss_0020206C >= 16) {
         Ui_BeginSprites();
-        ui_draw_sdata_00201CD4 = a0;
+        ui_draw_sdata_00201CD4 = tex;
     }
     e = ((E *)ui_gauge_bss_0048C4B0) + ui_draw_sbss_0020206C;
     hw = 0.5f * (r[2] - r[0]);
@@ -258,6 +258,6 @@ void Ui_DrawSpriteRotated(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     ui_draw_sbss_0020206C++;
 }
 
-s32 ui_draw_sdata_00201CD4 = -1;
+Texture *ui_draw_sdata_00201CD4 = (Texture *)-1;
 s32 ui_draw_sdata_00201CD8 = 0x80;
 s32 ui_draw_sbss_0020206C;

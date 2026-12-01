@@ -11,7 +11,6 @@ typedef struct {
 } Hdr;
 
 extern Hdr *font_load_sbss_002020C8;
-extern Texture *font_load_bss_0048D350[4];
 
 typedef struct {
     f32 x0, x4, x8, xC;
@@ -21,14 +20,6 @@ typedef struct {
     u16 x16;
 } R;
 
-typedef struct {
-    Texture *n;
-    f32 f[4];
-    s16 h[4];
-    Word1b col;
-} E;
-
-extern E menu_draw_bss_0048DB60[];
 extern u16 text_render_bss_0048D360[0x400];
 extern Hdr **font_load_sbss_002020CC;
 
@@ -36,22 +27,22 @@ R *Font_FindGlyph(s32, u16);
 
 u8 equip_draw_bss_00496B60[0x1000];
 u8 equip_draw_bss_00495B60[0x1000];
-E menu_draw_bss_0048DB60[0x8000 / sizeof(E)];
+TextGlyph menu_draw_bss_0048DB60[0x400];
 /* .rodata */
 
 /* .bss */
 u16 text_render_bss_0048D360[0x400];
-Texture *font_load_bss_0048D350[4];
-struct MemPoolBlock *font_load_sbss_002020D0;
+Texture *font_load_bss_0048D350[0x4];
+MemPoolBlock *font_load_sbss_002020D0;
 Hdr **font_load_sbss_002020CC;
 Hdr *font_load_sbss_002020C8;
-s32 font_load_sbss_002020C4;
+MemPool *font_load_sbss_002020C4;
 s32 menu_draw_sbss_002020C0;
 
 /* The glyph's texel size (du, dv) is finished before the entry is written:
- * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->n /
- * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
- * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
+ * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->tex /
+ * e->rect[] stores. Kept as separate subtract / multiply / bias steps at the
+ * e->uv[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
 
 s32 Text_Render(TextParam *t, UiColor col) {
@@ -66,7 +57,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
     R *r;
     f32 f;
     Texture *g;
-    E *e;
+    TextGlyph *e;
 
     y = x = 0.0f;
     ret = 0;
@@ -178,16 +169,16 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 tw = 1 << g->tex0.TW;
                 du = tw * (r->x8 - u0) - 0.5f;
                 dv = th * (r->xC - v0) - 0.5f;
-                e->n = g;
-                e->f[0] = v.x;
-                e->f[1] = v.y;
-                e->f[2] = v.z;
-                e->f[3] = v.w;
-                e->h[0] = u0 * tw;
-                e->h[1] = v0 * th;
-                e->h[2] = du;
-                e->h[3] = dv;
-                e->col.w = col.w;
+                e->tex = g;
+                e->rect[0] = v.x;
+                e->rect[1] = v.y;
+                e->rect[2] = v.z;
+                e->rect[3] = v.w;
+                e->uv[0] = u0 * tw;
+                e->uv[1] = v0 * th;
+                e->uv[2] = du;
+                e->uv[3] = dv;
+                e->color.w = col.w;
                 menu_draw_sbss_002020C0++;
                 if (t->fixed_pitch) {
                     x += (f32)t->spacing;
@@ -219,13 +210,12 @@ next:
     return ret;
 }
 
-void Font_Load(void *a0_in) {
-    s32 a0 = (s32)a0_in;
+void Font_Load(MemPool *pool) {
     u32 x;
 
-    font_load_sbss_002020C4 = a0;
-    Arc_LoadFile(0x84A34CE9, (MemPool *)a0, &font_load_sbss_002020D0, &x);
-    Arc_LoadFile(0x84A23D27, (MemPool *)a0, &font_load_sbss_002020CC, &x);
+    font_load_sbss_002020C4 = pool;
+    Arc_LoadFile(0x84A34CE9, pool, &font_load_sbss_002020D0, &x);
+    Arc_LoadFile(0x84A23D27, pool, &font_load_sbss_002020CC, &x);
     font_load_bss_0048D350[0] = Tex_Find(Tex_HashName("sta_font_00"), font_load_sbss_002020D0);
     font_load_bss_0048D350[1] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
     font_load_bss_0048D350[2] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);

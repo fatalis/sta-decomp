@@ -12,7 +12,7 @@
 __attribute__((aligned(16)));
 
 typedef struct {
-    s32 first;
+    MemPoolBlock *first;
     s32 x;
     u8 b0 : 1;
     u8 b1 : 1;
@@ -30,7 +30,7 @@ typedef struct {
 } BF_Ui_DrawGauge;
 
 typedef struct {
-    s32 x0;
+    MemPoolBlock *x0;
     s32 x4;
     Flags8 f8;
 } Res;
@@ -69,11 +69,8 @@ extern f32 ui_gauge_sbss_0020209C;
 void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
-void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
+void Ui_DrawSpriteRotated(f32, Texture *, f32 *, s8 *, s32 *, s32);
 void *ImageLoader_Request(void *, s32);
-s16 Tex_Release(void *);
-void *Tex_Find(s32, s32);
-s32 Tex_HashName(void *);
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
 
@@ -99,10 +96,10 @@ UiSprite ui_gauge_bss_0048D170[10];
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     UiXform t;
     Color col;
-    s8 *o;
+    UiSprite *o;
 
     t = ui_gauge_data_001F2770;
-    o = *(s8 **)((s8 *)MenuLayout_GetGroups(0) + 0x84);
+    o = MenuLayout_GetGroups(0)[16].sprites;
     col.r = 0x80;
     col.g = 0x80;
     col.b = 0x80;
@@ -110,10 +107,10 @@ void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     col.a = alpha / 2.0f;
     t.x = (f32)x0 + 6.0f * sinf(ui_gauge_sbss_002020A4);
     t.y = (f32)y0;
-    Ui_DrawSprite(*(s32 *)(o + 4), o + 0x10, o + 0x20, &col, &t, 0);
+    Ui_DrawSprite(o->tex, o->rect, o->uv.v, &col, &t, 0);
     t.x = (f32)x1 - 6.0f * sinf(ui_gauge_sbss_002020A4);
     t.y = (f32)y1;
-    Ui_DrawSprite(*(s32 *)(o + 4), o + 0x10, o + 0x20, &col, &t, 1);
+    Ui_DrawSprite(o->tex, o->rect, o->uv.v, &col, &t, 1);
 }
 
 void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -123,7 +120,7 @@ void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 a[4];
     f32 h, step, d;
     UiSpriteGroup *s0;
-    s32 n;
+    Texture *n;
 
     s0 = MenuLayout_GetGroups(0);
     col = 0x80404040;
@@ -208,7 +205,7 @@ static inline O_Ui_LoadItemImageSmall **getp(s32 i) {
 void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
     UiSprite *e;
     O_Ui_LoadItemImageSmall *o;
-    s32 x;
+    MemPoolBlock *x;
     s32 *cur;
     O_Ui_LoadItemImageSmall **pp;
 
@@ -217,7 +214,7 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
         pp = getp(arg1);
         if (*pp != NULL && (*pp)->b2) {
             if (e->tex != 0) {
-                Tex_Release((void *)(e->tex));
+                Tex_Release(e->tex);
                 e->tex = 0;
                 D_001F2740[arg1] = -1;
                 *pp = NULL;
@@ -235,7 +232,7 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
         *cur = arg0;
         if (o != NULL && o->b2) {
             if (e->tex != 0) {
-                Tex_Release((void *)(e->tex));
+                Tex_Release(e->tex);
                 e->tex = 0;
             }
         }
@@ -261,7 +258,7 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
 
         sprintf(buf2, ("imgs%04d"), *cur);
         if ((x = (*pp)->first) != 0) {
-            e->tex = (s32)Tex_Find(Tex_HashName(buf2), x);
+            e->tex = Tex_Find(Tex_HashName(buf2), x);
             (*(O_Ui_LoadItemImageSmall **)((s8 *)ui_gauge_bss_0048D110 + arg1 * 4))->b2 = 1;
         }
     }
@@ -294,14 +291,14 @@ void Ui_DrawWindow(UiElem *e) {
 }
 
 void Ui_LoadMapSheet(s32 arg0) {
-    s32 temp_s0;
+    MemPoolBlock *temp_s0;
     u8 temp_a0;
 
     if (arg0 <= 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE8 = -1;
         }
@@ -315,7 +312,7 @@ void Ui_LoadMapSheet(s32 arg0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE8 = arg0;
@@ -347,9 +344,9 @@ void Ui_LoadMapSheet(s32 arg0) {
             if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
                     (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
                 sprintf(name, "ms%04d", ui_gauge_sdata_00201CE8);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
+                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
                 if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }
@@ -358,14 +355,14 @@ void Ui_LoadMapSheet(s32 arg0) {
 }
 
 void Ui_LoadAreaImage(s32 arg0) {
-    s32 temp_s0;
+    MemPoolBlock *temp_s0;
     u8 temp_a0;
 
     if (arg0 <= 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE4 = -1;
         }
@@ -379,7 +376,7 @@ void Ui_LoadAreaImage(s32 arg0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE4 = arg0;
@@ -411,9 +408,9 @@ void Ui_LoadAreaImage(s32 arg0) {
             if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
                     (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
                 sprintf(name, "m%04d", ui_gauge_sdata_00201CE4);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
+                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
                 if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }
@@ -422,12 +419,12 @@ void Ui_LoadAreaImage(s32 arg0) {
 }
 
 void Ui_LoadCharImage(s32 id) {
-    s32 r;
+    MemPoolBlock *r;
 
     if (id == -1 || id == 0) {
         if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
                 ui_gauge_bss_0048D0E0.tex) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE0 = -1;
         }
@@ -439,7 +436,7 @@ void Ui_LoadCharImage(s32 id) {
         }
         if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
                 ui_gauge_bss_0048D0E0.tex) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CE0 = id;
@@ -470,21 +467,21 @@ void Ui_LoadCharImage(s32 id) {
         sprintf(name, ("cimg%04d"), ui_gauge_sdata_00201CE0);
         r = ((Res *)ui_gauge_sbss_002020AC)->x0;
         if (r) {
-            ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), r);
+            ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), r);
             ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 = 1;
         }
     }
 }
 
 void Ui_LoadItemImage(s32 arg0) {
-    s32 temp_s0;
+    MemPoolBlock *temp_s0;
     u8 temp_a0;
 
     if (arg0 == -1 || arg0 == 0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CDC = -1;
         }
@@ -498,7 +495,7 @@ void Ui_LoadItemImage(s32 arg0) {
         if ((ui_gauge_sbss_002020AC != NULL) &&
                 (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
+            Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
         }
         ui_gauge_sdata_00201CDC = arg0;
@@ -530,9 +527,9 @@ void Ui_LoadItemImage(s32 arg0) {
             if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
                     (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
                 sprintf(name, "img%04d", ui_gauge_sdata_00201CDC);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
+                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
                 if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
+                    ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
                     ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
                 }
             }

@@ -41,7 +41,7 @@ extern f32 menu_data_001F29EC[];
 extern u16 menu_bss_00317230[];
 extern u16 D_0031723A[];
 
-s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k);
+s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
 void Menu_Update(void);
 void Menu_SetParam(s32 arg0);
 void Menu_HandleEvent(s32 *a0);
@@ -120,7 +120,7 @@ void Menu_FreeSystemRes(void) {
                     g = &grps[l->elems[j].group];
                     for (k = 0; k < g->count; k++) {
                         if (g->sprites[k].tex != 0) {
-                            Tex_Release((void *)g->sprites[k].tex);
+                            Tex_Release(g->sprites[k].tex);
                         }
                     }
                 }
@@ -129,19 +129,19 @@ void Menu_FreeSystemRes(void) {
             pl++;
         } while (i < menu_layouts[3].list_count);
     }
-    Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[3].tex_file);
+    Pool_Free(menu_sbss_002020DC, menu_layouts[3].tex_file);
 }
 
 void Menu_LoadSystemRes(void) {
     u32 i;
     UiList **pl;
     UiSpriteGroup *g;
-    s32 a;
-    s32 b;
+    MemPoolBlock *a;
+    u32 b;
 
     a = 0;
     b = 0;
-    Arc_LoadFile(0x45E87010, menu_sbss_002020DC, &a, (u32 *)&b);
+    Arc_LoadFile(0x45E87010, menu_sbss_002020DC, &a, &b);
     i = 0;
     if (i < menu_layouts[3].list_count) {
         pl = menu_layouts->lists;
@@ -177,7 +177,7 @@ void Menu_FreeRes(void) {
                         g = &grps[l->elems[j].group];
                         for (k = 0; k < g->count; k++) {
                             if (g->sprites[k].tex != 0) {
-                                Tex_Release((void *)g->sprites[k].tex);
+                                Tex_Release(g->sprites[k].tex);
                             }
                         }
                     }
@@ -186,7 +186,7 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[2].list_count);
         }
-        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[2].tex_file);
+        Pool_Free(menu_sbss_002020DC, menu_layouts[2].tex_file);
     }
     {
         UiList **pl;
@@ -208,7 +208,7 @@ void Menu_FreeRes(void) {
                         g = &grps[l->elems[j].group];
                         for (k = 0; k < g->count; k++) {
                             if (g->sprites[k].tex != 0) {
-                                Tex_Release((void *)g->sprites[k].tex);
+                                Tex_Release(g->sprites[k].tex);
                             }
                         }
                     }
@@ -217,7 +217,7 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[1].list_count);
         }
-        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[1].tex_file);
+        Pool_Free(menu_sbss_002020DC, menu_layouts[1].tex_file);
     }
     {
         UiList **pl;
@@ -239,7 +239,7 @@ void Menu_FreeRes(void) {
                         g = &grps[l->elems[j].group];
                         for (k = 0; k < g->count; k++) {
                             if (g->sprites[k].tex != 0) {
-                                Tex_Release((void *)g->sprites[k].tex);
+                                Tex_Release(g->sprites[k].tex);
                             }
                         }
                     }
@@ -248,24 +248,24 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[6].list_count);
         }
-        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[6].tex_file);
+        Pool_Free(menu_sbss_002020DC, menu_layouts[6].tex_file);
     }
 }
 
 void Menu_LoadTitleRes(void) {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 e;
-    s32 f;
+    MemPoolBlock *a;
+    u32 b;
+    MemPoolBlock *c;
+    u32 d;
+    MemPoolBlock *e;
+    u32 f;
     u32 i;
     UiList **pl;
     UiSpriteGroup *g;
 
     a = 0;
     b = 0;
-    Arc_LoadFile(0x0EBC6141, menu_sbss_002020DC, &a, (u32 *)&b);
+    Arc_LoadFile(0x0EBC6141, menu_sbss_002020DC, &a, &b);
     i = 0;
     if (i < menu_layouts[2].list_count) {
         pl = menu_layouts->lists;
@@ -280,7 +280,7 @@ void Menu_LoadTitleRes(void) {
     menu_layouts[2].tex_size = b;
     c = 0;
     d = 0;
-    Arc_LoadFile(0xF732041D, menu_sbss_002020DC, &c, (u32 *)&d);
+    Arc_LoadFile(0xF732041D, menu_sbss_002020DC, &c, &d);
     i = 0;
     if (i < menu_layouts[1].list_count) {
         pl = menu_layouts->lists;
@@ -295,7 +295,7 @@ void Menu_LoadTitleRes(void) {
     menu_layouts[1].tex_size = d;
     e = 0;
     f = 0;
-    Arc_LoadFile(0x90BC19D0, menu_sbss_002020DC, &e, (u32 *)&f);
+    Arc_LoadFile(0x90BC19D0, menu_sbss_002020DC, &e, &f);
     i = 0;
     if (i < menu_layouts[6].list_count) {
         pl = menu_layouts->lists;
@@ -349,12 +349,12 @@ void Menu_LoadLayout(MenuLayout *t, u64 key) {
 }
 
 void Menu_LoadGameRes(MemPool *pool) {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 e;
-    s32 f;
+    MemPoolBlock *a;
+    u32 b;
+    MemPoolBlock *c;
+    u32 d;
+    MemPoolBlock *e;
+    u32 f;
     u32 i;
     UiList **pl;
     UiList **pl2;
@@ -365,7 +365,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[0], 0x13BCC6E4);
     a = 0;
     b = 0;
-    Arc_LoadFile(0x13BD5472, menu_sbss_002020DC, &a, (u32 *)&b);
+    Arc_LoadFile(0x13BD5472, menu_sbss_002020DC, &a, &b);
     i = 0;
     if (i < menu_layouts[0].list_count) {
         pl = menu_layouts->lists;
@@ -380,7 +380,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[5], 0x9D2D9756);
     c = 0;
     d = 0;
-    Arc_LoadFile(0x9D2C05C0, menu_sbss_002020DC, &c, (u32 *)&d);
+    Arc_LoadFile(0x9D2C05C0, menu_sbss_002020DC, &c, &d);
     j = 0;
     if (j < menu_layouts[5].list_count) {
         pl2 = menu_layouts->lists;
@@ -396,7 +396,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[4], 0x0178F67D);
     e = 0;
     f = 0;
-    Arc_LoadFile(0x017964EB, menu_sbss_002020DC, &e, (u32 *)&f);
+    Arc_LoadFile(0x017964EB, menu_sbss_002020DC, &e, &f);
     j = 0;
     if (j < menu_layouts[4].list_count) {
         pl2 = menu_layouts->lists;
@@ -420,7 +420,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     ImageLoader_SetPool(menu_sbss_002020DC);
 }
 
-s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k) {
+s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file) {
     u32 i, j;
 
     if (l == 0) {
@@ -434,10 +434,10 @@ s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k) {
 
             e->tex = 0;
             if (e->hash != -1 && e->hash != 0) {
-                if (k) {
-                    e->tex = (s32)Tex_Find(e->hash, (s32 **)k);
+                if (file) {
+                    e->tex = Tex_Find(e->hash, file);
                 } else {
-                    e->tex = (s32)Tex_FindByHash(e->hash);
+                    e->tex = Tex_FindByHash(e->hash);
                 }
             }
         }

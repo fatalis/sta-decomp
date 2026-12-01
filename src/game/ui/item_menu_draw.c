@@ -227,7 +227,7 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
     UiXform t;
     UiColor col;
     UiColor col2;
-    s8 *q;
+    UiSprite *q;
     ItemDefinition *e;
 
     t = item_menu_proc_draw_info_data_001F30E0;
@@ -282,10 +282,10 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
         }
         break;
     case 500:
-        q = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x54) + 0x330;
+        q = &MenuLayout_GetGroups(0)[10].sprites[17];
         t.x = a0->left;
         t.y = a0->top;
-        Ui_DrawSprite(*(s32 *)(q + 4), q + 0x10, q + 0x20, &a0->color, &t, 0);
+        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &a0->color, &t, 0);
         break;
     }
 }

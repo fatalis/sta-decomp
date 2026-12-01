@@ -4,6 +4,7 @@
 #define GAME_UI_TYPES_H
 
 #include "common.h"
+#include "game/texture.h"
 
 /* The 2D transform Ui_DrawSprite takes: a 2x2 matrix and a translation. */
 typedef struct {
@@ -70,10 +71,18 @@ typedef struct {
     u8 pad2C[4];
 } TextParam;
 
+/* A glyph Text_Render queued: the font texture, the screen rectangle, the texel rectangle. */
+typedef struct {
+    Texture *tex;
+    f32 rect[4];
+    s16 uv[4];
+    UiColor color;
+} TextGlyph;
+
 /* One sprite of a layout group: the part of a texture drawn into a rectangle. */
 typedef struct {
     s32 mode; /* 0x00 Ui_DrawSprite's mode; Ui_DrawList passes it to the proc */
-    s32 tex; /* 0x04 Tex_Find(hash) */
+    Texture *tex; /* 0x04 Tex_Find(hash) */
     u64 hash; /* 0x08 */
     f32 rect[4]; /* 0x10 left, top, right, bottom */
     Float4 uv; /* 0x20 */
@@ -117,7 +126,7 @@ typedef struct {
     Float4 uv; /* 0x10 */
     f32 unk_20; /* 0x20 1.0 */
     f32 unk_24; /* 0x24 1.0 */
-    s32 tex; /* 0x28 */
+    Texture *tex; /* 0x28 */
     UiColor color; /* 0x2C the element's colour in the GS range */
     f32 x; /* 0x30 the element's position */
     f32 y;
@@ -134,9 +143,9 @@ typedef struct {
     UiList *lists[16]; /* 0x000 */
     UiSpriteGroup groups[64]; /* 0x040 */
     u8 **file; /* 0x240 the layout file */
-    s32 tex_file; /* 0x244 its texture archive */
+    struct MemPoolBlock *tex_file; /* 0x244 its texture archive */
     u32 list_count; /* 0x248 */
-    s32 tex_size; /* 0x24C */
+    u32 tex_size; /* 0x24C */
 } MenuLayout;
 
 /* An entry of a list animation as UiAnim_Bind hands it to the draw: the entry's key, the id of

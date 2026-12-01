@@ -37,7 +37,7 @@ void UiAnim_Step(s32 i);
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
 void Tex_UploadQueuedWrap(void);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
-void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
+void Ui_DrawSpriteRotated(f32, Texture *, f32 *, s8 *, s32 *, s32);
 void Color_PulseB(f32, u8 *, s32);
 
 /* .bss */
@@ -498,7 +498,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
 void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     UiXform t;
     Color col;
-    s8 *p;
+    UiSprite *p;
 
     t = ui_anim_data_001F25B0;
     col.b = 0x80;
@@ -525,16 +525,16 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     col.a = ui_anim_sbss_00202054;
     switch (id) {
     case 200:
-        p = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x8C) + 0x30;
+        p = &MenuLayout_GetGroups(0)[17].sprites[1];
         t.x = o->left;
         t.y = o->top + ui_anim_bss_00486988[0];
-        Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
+        Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, 1);
         break;
     case 201:
-        p = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x8C);
+        p = MenuLayout_GetGroups(0)[17].sprites;
         t.x = o->left;
         t.y = o->top + ui_anim_bss_00486984[0];
-        Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
+        Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, 1);
         break;
     }
 }
@@ -546,7 +546,7 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 a[4];
     f32 inv, h, step, d;
     UiSpriteGroup *s0;
-    s32 n;
+    Texture *n;
 
     s0 = MenuLayout_GetGroups(0);
     col = 0x80404040;

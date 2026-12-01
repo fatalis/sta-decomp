@@ -170,8 +170,8 @@ typedef struct {
     s8 unk_3AD;
     s8 unk_3AE;
     u8 unk_3AF;
-    void *unk_3B0;
-    void *unk_3B4;
+    struct Texture *unk_3B0;
+    struct Texture *unk_3B4;
     s16 unk_3B8;
     s16 unk_3BA;
     s16 unk_3BC;
@@ -222,7 +222,7 @@ typedef struct {
     f32 unk_434;
     f32 unk_438[4];
     struct Texture *tex[2]; /* 0x448 Player_LoadModel's Tex_Find results */
-    void *unk_450;
+    struct Texture *unk_450;
     f32 unk_454;
     u8 pad_458[0x8];
     u16 stats[8]; /* 0x460 the base stats with the equipment's added */

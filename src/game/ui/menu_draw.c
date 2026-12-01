@@ -2,18 +2,10 @@
 #include "game/gfx.h"
 #include "game/data.h"
 
-typedef struct {
-    s32 n;
-    f32 f[4];
-    s16 h[4];
-    UiColor col;
-} E;
-
-extern E menu_draw_bss_0048DB60[];
 extern const Vec menu_draw_rodata_001FCBA0[0x9];
 extern const Vec menu_draw_rodata_001FCC30[0x9];
 
-void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
+void Ui_DrawSpriteRotated(Texture *, f32, Vec *, Vec *, UiColor *, s32);
 
 void Menu_DrawBackground(s32 mode) {
     Vec a;
@@ -22,7 +14,7 @@ void Menu_DrawBackground(s32 mode) {
     s32 i;
     s32 k;
     s32 n;
-    E *e;
+    TextGlyph *e;
     Vec *p;
     Vec *q;
 
@@ -39,23 +31,23 @@ void Menu_DrawBackground(s32 mode) {
     case 2:
         for (i = 0; i < menu_draw_sbss_002020C0; i++) {
             e = &menu_draw_bss_0048DB60[i];
-            a.x = 1.0f + e->f[0];
-            a.y = 1.0f + e->f[1];
-            a.z = 1.0f + e->f[2];
-            a.w = 1.0f + e->f[3];
-            b.x = e->h[0];
-            b.y = e->h[1];
-            b.z = e->h[2];
-            b.w = e->h[3];
-            col = e->col;
+            a.x = 1.0f + e->rect[0];
+            a.y = 1.0f + e->rect[1];
+            a.z = 1.0f + e->rect[2];
+            a.w = 1.0f + e->rect[3];
+            b.x = e->uv[0];
+            b.y = e->uv[1];
+            b.z = e->uv[2];
+            b.w = e->uv[3];
+            col = e->color;
             if (mode == 1) {
-                col.b[3] = e->col.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
+                col.b[3] = e->color.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
             } else if (mode == 2) {
-                col.b[3] = e->col.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
+                col.b[3] = e->color.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
             } else {
                 col.b[3] >>= 1;
             }
-            Ui_DrawSpriteRotated(e->n, 0.0f, &a, &b, &col, 0);
+            Ui_DrawSpriteRotated(e->tex, 0.0f, &a, &b, &col, 0);
         }
         break;
     }
@@ -65,39 +57,39 @@ void Menu_DrawBackground(s32 mode) {
     GsPkt_Flush();
     for (i = 0; i < menu_draw_sbss_002020C0; i++) {
         e = &menu_draw_bss_0048DB60[i];
-        n = (e->col.b[3] > 0x80) ? 1 : 9 - (s32)((u32)e->col.b[3] >> 4);
+        n = (e->color.b[3] > 0x80) ? 1 : 9 - (s32)((u32)e->color.b[3] >> 4);
         for (k = 0; k < n; k++) {
             p = &((Vec *)menu_draw_rodata_001FCBA0)[k];
             q = &((Vec *)menu_draw_rodata_001FCC30)[k];
             if (mode == 1) {
-                a.x = e->f[0] + p->x;
-                a.y = e->f[1] + p->y;
-                a.z = e->f[2] + p->z;
-                a.w = e->f[3] + p->w;
+                a.x = e->rect[0] + p->x;
+                a.y = e->rect[1] + p->y;
+                a.z = e->rect[2] + p->z;
+                a.w = e->rect[3] + p->w;
             } else if (mode == 2) {
-                a.x = e->f[0] + q->x;
-                a.y = e->f[1] + q->y;
-                a.z = e->f[2] + q->z;
-                a.w = e->f[3] + q->w;
+                a.x = e->rect[0] + q->x;
+                a.y = e->rect[1] + q->y;
+                a.z = e->rect[2] + q->z;
+                a.w = e->rect[3] + q->w;
             } else {
-                a.x = e->f[0];
-                a.y = e->f[1];
-                a.z = e->f[2];
-                a.w = e->f[3];
+                a.x = e->rect[0];
+                a.y = e->rect[1];
+                a.z = e->rect[2];
+                a.w = e->rect[3];
             }
-            b.x = e->h[0];
-            b.y = e->h[1];
-            b.z = e->h[2];
-            b.w = e->h[3];
-            col = e->col;
+            b.x = e->uv[0];
+            b.y = e->uv[1];
+            b.z = e->uv[2];
+            b.w = e->uv[3];
+            col = e->color;
             if (mode == 1) {
-                col.b[3] = e->col.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
+                col.b[3] = e->color.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
             } else if (mode == 2) {
-                col.b[3] = e->col.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
+                col.b[3] = e->color.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
             } else {
                 col.b[3] >>= 1;
             }
-            Ui_DrawSpriteRotated(e->n, 0.0f, &a, &b, &col, 0);
+            Ui_DrawSpriteRotated(e->tex, 0.0f, &a, &b, &col, 0);
             if (mode == 0) {
                 break;
             }
