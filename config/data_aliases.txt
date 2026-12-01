@@ -305,7 +305,6 @@ D_0022EBD2 = sound_bank_load_bss_0022EBD0 + 0x2;
 D_0022EBD3 = sound_bank_load_bss_0022EBD0 + 0x3;
 D_0022EBD9 = sound_bank_load_bss_0022EBD0 + 0x9;
 D_0022EBDA = sound_bank_load_bss_0022EBD0 + 0xA;
-D_00222BC5 = sound_bank_load_bss_00222BC0 + 0x5;
 /* sound_bank_step */
 D_0022EBC1 = sound_bank_load_bss_0022EBC0 + 0x1;
 D_0022EBC2 = sound_bank_load_bss_0022EBC0 + 0x2;
@@ -328,7 +327,6 @@ D_004B9F64 = bgm_bss_004B9F20 + 0x44;
 D_004B9F84 = bgm_bss_004B9F20 + 0x64;
 /* sound_emitter */
 D_00201EC4 = sound_bank_load_sbss_00201EC0 + 0x4;
-D_00222BC1 = sound_bank_load_bss_00222BC0 + 0x1;
 D_00201ED5 = sound_sbss_00201ED4 + 0x1;
 D_00201ED6 = sound_sbss_00201ED4 + 0x2;
 D_00201ED7 = sound_sbss_00201ED4 + 0x3;
@@ -674,8 +672,6 @@ sound_bank_load_bss_0022EBD8 = sound_bank_load_bss_0022EBD0 + 0x8;
 sound_bank_load_bss_0022EBDC = sound_bank_load_bss_0022EBD0 + 0xC;
 /* sound_bank_load_bss_0022EBC0 */
 sound_bank_load_bss_0022EBC8 = sound_bank_load_bss_0022EBC0 + 0x8;
-/* sound_bank_load_bss_00222BC0 */
-sound_bank_load_bss_00222BC4 = sound_bank_load_bss_00222BC0 + 0x4;
 /* sound_bank_load_bss_00222B80 */
 sound_bank_load_bss_00222B84 = sound_bank_load_bss_00222B80 + 0x4;
 /* sound_bank_load_bss_00222B70 */

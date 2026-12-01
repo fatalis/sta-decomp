@@ -42,6 +42,21 @@ typedef struct {
     u8 pad_6F[0x11];
 } SndCh;
 
+/* An entry of the sound table (sound_bank_load_bss_00222BC0, indexed by sound id, -1 when no
+ * bank defines it), copied from a bank's header by SndBank_ParseHeader. Snd_StartRequest gives a
+ * channel unk_00 and unk_01 (Se_SetVoiceParams' bank indices), the group (its port and the
+ * stream flag), loop and the pitch offset. */
+typedef union {
+    s32 word;
+    struct {
+        s8 unk_00;
+        s8 unk_01;
+        s8 group;
+        s8 loop : 2;
+        s8 pitch : 6;
+    };
+} SndSeDef;
+
 /* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
 typedef struct {
     f32 pos[4]; /* w: the emitter's radius */

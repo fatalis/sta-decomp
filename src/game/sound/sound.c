@@ -44,7 +44,7 @@ s32 sound_bank_load_bss_0022EBE0[0x8];
 s8 sound_bank_load_bss_0022EBD0[0x10];
 s8 sound_bank_load_bss_0022EBC0[0x10];
 SndCh snd_ch_0022CBC0[64];
-s32 sound_bank_load_bss_00222BC0[0x2800];
+SndSeDef sound_bank_load_bss_00222BC0[0x2800];
 u8 **sound_start_sbss_00201EBC;
 
 void Snd_LoadBankWrap(s32 arg0) {
@@ -690,7 +690,6 @@ typedef struct {
     u8 pD[3];
 } S_SndBank_ParseHeader;
 
-extern s32 sound_bank_load_bss_00222BC0[0x2800];
 extern s8 sound_bank_load_bss_0022EBD0[];
 extern u8 sound_bank_load_bss_0022EBD8[];
 extern u32 sound_bank_load_bss_0022EBDC[];
@@ -702,9 +701,6 @@ extern s32 sound_bank_load_bss_0022F048[];
 extern Flags8 sound_bank_load_bss_0022F04C[];
 extern u32 sound_bank_load_bss_0022F088[];
 extern u32 sound_bank_load_bss_0022F08C[];
-extern s8 D_00222BC1[];
-extern s8 sound_bank_load_bss_00222BC4[];
-extern s8 D_00222BC5[];
 
 s32 SndBank_ParseHeader(StamBlock *a0, s32 idx);
 s32 Bgm_Play(void *, void *, void *, s32, s8, s8, Rec10b *);
@@ -794,7 +790,7 @@ s32 Snd_Init(void) {
         p++;
     }
     for (i = 0x27FF; i >= 0; i--) {
-        sound_bank_load_bss_00222BC0[i] = -1;
+        sound_bank_load_bss_00222BC0[i].word = -1;
     }
     sound_bank_load_bss_0022F084[0] = 0;
     sound_bank_load_bss_0022F08C[0] = 0;
@@ -974,7 +970,7 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
             if (!(v < 0x2800)) {
                 return -1;
             }
-            sound_bank_load_bss_00222BC0[v] = -1;
+            sound_bank_load_bss_00222BC0[v].word = -1;
             i++;
             d += 2;
         } while (i < n);
@@ -1007,7 +1003,7 @@ s32 SndBank_ParseHeader(StamBlock *a0, s32 idx) {
         if (k >= 0x2800) {
             return -1;
         }
-        sound_bank_load_bss_00222BC0[k] = p[1];
+        sound_bank_load_bss_00222BC0[k].word = p[1];
         p += 2;
     }
     FlushCache(0);
@@ -1039,7 +1035,8 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
     switch (s0->st) {
     case 0:
         if (Bgm_Play(Stam_GetData(s2), Stam_GetData(a0), Stam_GetData(s3), x1,
-                    sound_bank_load_bss_00222BC0[0], D_00222BC1[0], &b) == 0) {
+                    sound_bank_load_bss_00222BC0[0].unk_00, sound_bank_load_bss_00222BC0[0].unk_01,
+                    &b) == 0) {
             s0->st = 0;
             break;
         }
@@ -1069,7 +1066,8 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
         }
     case 3:
         if (Bgm_Play(Stam_GetData(s2), Stam_GetData(a0), Stam_GetData(s3), x1,
-                    sound_bank_load_bss_00222BC4[0], D_00222BC5[0], &b) == 0) {
+                    sound_bank_load_bss_00222BC0[1].unk_00, sound_bank_load_bss_00222BC0[1].unk_01,
+                    &b) == 0) {
             s0->st = 0;
             break;
         }

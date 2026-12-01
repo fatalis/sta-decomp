@@ -19,14 +19,6 @@ typedef struct {
     s16 vol;
 } St_Strm_Update;
 
-typedef struct {
-    s8 a;
-    s8 b;
-    s8 c;
-    s8 lo : 2;
-    s8 hi : 6;
-} E;
-
 extern u32 sound_bank_load_bss_0022F088[];
 extern u32 sound_bank_load_bss_0022F08C[];
 extern u8 sound_sbss_00201ED4[4];
@@ -44,7 +36,6 @@ extern St_Strm_Update sound_emitter_sbss_00201EE0;
 extern Vec matrix_from_data_001F2150;
 extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
-extern s32 sound_bank_load_bss_00222BC0[0x2800];
 
 void SndEmit_Update3D(SndEmitter *o);
 void SndEmit_UpdateAmbientRandom(SndEmitter *o);
@@ -908,7 +899,7 @@ s32 Snd_PlaySe(u32 id, s32 volume) {
 }
 
 s32 Snd_StartRequest(void) {
-    E *e;
+    SndSeDef *e;
     SndCh *s;
     s32 i;
     s32 id;
@@ -922,7 +913,7 @@ s32 Snd_StartRequest(void) {
         return -1;
     }
     e = &sound_bank_load_bss_00222BC0[id];
-    if (!Snd_GetStreamFlag(e->c)) {
+    if (!Snd_GetStreamFlag(e->group)) {
         return -1;
     }
     st = sound_emitter_sbss_00201EE8;
@@ -959,10 +950,10 @@ s32 Snd_StartRequest(void) {
     s->pan = -0x100;
     s->inner_radius = D_00201EC4;
     s->falloff = sound_bank_load_sbss_00201EC0;
-    s->unk_04 = e->a;
-    s->unk_06 = e->b;
-    s->group = e->c;
-    s->looped = e->lo;
+    s->unk_04 = e->unk_00;
+    s->unk_06 = e->unk_01;
+    s->group = e->group;
+    s->looped = e->loop;
     s->restart = 0;
     s->pitch = 0x100;
     s->base_pitch = 0x100;
@@ -972,7 +963,7 @@ s32 Snd_StartRequest(void) {
     s->box_z = 0;
     s->box_y = 0;
     s->box_x = 0;
-    s->base_pitch += e->hi;
+    s->base_pitch += e->pitch;
     s->pitch = s->base_pitch;
     if (s->pos_base == 0 && s->attach_pos == 0) {
         sceVu0CopyVector(&a, &s->pos);
