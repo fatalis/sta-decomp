@@ -218,8 +218,6 @@ D_0030D70E = glow_init_bss_0030D180 + 0x58E;
 D_004A43A2 = title_bss_004A43A0 + 0x2;
 D_004A4776 = enemy_list_bss_004A4570 + 0x206;
 /* save_system_start_bss */
-D_004BAC58 = glow_fx_slots_004BAC50 + 0x8;
-D_004BAC84 = task_callback_bss_004BAC80 + 0x4;
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;

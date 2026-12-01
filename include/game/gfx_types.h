@@ -4,29 +4,20 @@
 #define GAME_GFX_TYPES_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
-/* glow_fx_slots_004BAC50. */
+/* A glow that fades out over a time (GlowFx_Start / GlowFx_Stop): its Glow_Add handle and the
+ * values GlowFx_Update scales down by the time left. */
 typedef struct {
-    s32 x0;
-    union { /* 0x004 */
-        s8 x4[0x3c];
-        struct {
-            s32 x4i;
-            s32 x8;
-            s32 xC;
-            s8 x10[0x20];
-            f32 x30;
-            f32 x34;
-            s8 x38[8];
-        };
-        struct {
-            f32 x4f;
-            f32 x8f;
-            u8 qB_C[0x4];
-            u8 x10b[0x10];
-            u8 x20[0x10];
-        };
-    };
+    s32 glow; /* 0x00 -1 free */
+    f32 time; /* 0x04 left */
+    f32 duration; /* 0x08 0: no fade */
+    u8 pad_0C[4];
+    sceVu0FVECTOR pos; /* 0x10 Glow_SetParams' arguments */
+    sceVu0FVECTOR color; /* 0x20 */
+    f32 radius; /* 0x30 */
+    f32 height; /* 0x34 */
+    u8 pad_38[8];
 } GlowFxSlot;
 
 /* text_colour_bss_0030D9A0. */
