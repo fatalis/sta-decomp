@@ -473,10 +473,10 @@ void Player_UpdateArea(Actor *a) {
 
     p = &a->body->ctl;
     n = 0;
-    if (a->body->ctl.unk_D0.hit == 0) {
+    if (a->body->ctl.unk_D0.group_counts == 0) {
         return;
     }
-    s1 = (S1 *)p->unk_D0.hit_tri;
+    s1 = (S1 *)p->unk_D0.vertex;
     (*(MapObjArea ***)&player_sbss_002022BC) = 0;
     if (E80[2] != 0) {
         n = MapObj_FindCollider(*E80[2], &p->unk_D0);
@@ -829,13 +829,13 @@ void PlayerProc_UpdateMove(Actor *a0) {
     t = a0->body;
     (&t->ctl.unk_3A2)->f.b0 = 0;
     s1 = &t->ctl;
-    if (s1->unk_154 != 0 && s1->unk_D0.hit != 0) {
+    if (s1->unk_154 != 0 && s1->unk_D0.group_counts != 0) {
         sceVu0ScaleVector(&v, &s1->unk_140, 100.0f);
         sceVu0AddVector(&v, &v, &s1->unk_130);
-        v.y = s1->unk_D0.p.y;
+        v.y = s1->unk_D0.contact[0].y;
         tail(a0, s1, &v);
-    } else if (s1->unk_D0.hit != 0) {
-        sceVu0CopyVector(&v, &s1->unk_D0.p);
+    } else if (s1->unk_D0.group_counts != 0) {
+        sceVu0CopyVector(&v, &s1->unk_D0.contact[0]);
         tail(a0, s1, &v);
     } else if (s1->unk_154 != 0) {
         sceVu0ScaleVector(&s1->pos, &s1->unk_140, 100.0f);
@@ -846,7 +846,7 @@ void PlayerProc_UpdateMove(Actor *a0) {
         if (n < 15) {
             push(s1);
         } else if (!s1->e12) {
-            if (s1->unk_D0.hit != 0) {
+            if (s1->unk_D0.group_counts != 0) {
                 s1->e6 = 0;
             } else if (s1->unk_154 != 0) {
                 if ((((Q15C *)s1->unk_15C)->xD & 7) == 1 &&

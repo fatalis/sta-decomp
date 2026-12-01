@@ -1151,7 +1151,7 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
 
     v0 = arg0->body;
     s0 = &v0->ctl;
-    if (v0->ctl.unk_D0.hit != 0 && Enemy_GetAttachMatrix(arg0, s0, sp70) != 0 &&
+    if (v0->ctl.unk_D0.group_counts != 0 && Enemy_GetAttachMatrix(arg0, s0, sp70) != 0 &&
             Enemy_Get5B2b5(arg0) != 0) {
         sceVu0SubVector(&sp60, &s0->pos, (void *)(((s32)s0->base) + 0x100));
         sp60.w = 1.0f;
@@ -1181,7 +1181,7 @@ void Actor_ProcessHitEvents(Actor *a) {
     MapObjArea *obj;
     MapPart *r1;
     MapObjEntry *r2;
-    void *pos;
+    CollHit *pos;
     MapObjState *hit;
 
     obj = 0;
@@ -1190,8 +1190,8 @@ void Actor_ProcessHitEvents(Actor *a) {
     u = a->body;
     b = &u->ctl;
     hit = 0;
-    ev = u->ctl.unk_D0.hit_tri;
-    pos = b + 0xD0;
+    ev = (Ev *)u->ctl.unk_D0.vertex;
+    pos = (CollHit *)(b + 0xD0);
     Enemy_Set608(a, -1);
     if (DE[2]) {
         obj = *DE[2];
@@ -1415,7 +1415,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     s32 r;
     Vec tmp;
     Rec20D seg;
-    Rec40b hit;
+    CollHit hit;
     Vec v;
     Mtx m;
 
@@ -1455,23 +1455,23 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     }
     q = ((s32 **)&map_sbss_00201E80)[3];
     if (q != NULL) {
-        if (p->unk_D0.hit == 0) {
+        if (p->unk_D0.group_counts == 0) {
             Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->unk_D0),
                     (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
-        } else if (!(p->unk_D0.p.y < p->unk_B0.e.y - 1000.0f)) {
+        } else if (!(p->unk_D0.contact[0].y < p->unk_B0.e.y - 1000.0f)) {
             *(SegQ *)&seg = *(SegQ *)&p->unk_B0;
             *(Quad4 *)&hit = *(Quad4 *)&p->unk_D0;
-            hit.hit = 0;
+            hit.group_counts = 0;
             Enemy_RaycastMapC(
                     (s8 *)(*q), (Word16 *)(&hit), (Ray_Enemy_RaycastMapC *)(&seg), (s32)(4), fl);
-            if (hit.hit != 0 && hit.p.y < p->unk_D0.p.y) {
+            if (hit.group_counts != 0 && hit.contact[0].y < p->unk_D0.contact[0].y) {
                 *(SegQ *)&p->unk_B0 = *(SegQ *)&seg;
                 *(Quad4 *)&p->unk_D0 = *(Quad4 *)&hit;
             }
         }
     }
-    if (p->unk_D0.hit != 0) {
-        if (p->unk_D0.p.y < p->unk_B0.e.y - 1000.0f) {
+    if (p->unk_D0.group_counts != 0) {
+        if (p->unk_D0.contact[0].y < p->unk_B0.e.y - 1000.0f) {
             sceVu0SubVector(&v, &p->unk_D0, &p->pos);
             v.x = 0.0f;
             v.z = 0.0f;

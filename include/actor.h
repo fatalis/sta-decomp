@@ -9,6 +9,7 @@
 #include "game/ui.h"
 #include "game/script.h"
 #include "game/map_object_records.h"
+#include "game/collision_mesh.h"
 
 struct ActorBody;
 struct ActorPart;
@@ -60,7 +61,7 @@ typedef struct {
     Mtx unk_60;
     Vec unk_A0;
     Rec20D unk_B0;
-    Rec40b unk_D0;
+    CollHit unk_D0;
     Vec unk_110;
     Vec unk_120;
     Vec unk_130;

@@ -111,16 +111,15 @@ s32 Rand_Next(void);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void sceVu0ScaleVector(f32, f32 *, f32 *);
 
-static inline void recordCastHit(CollMeshHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
+static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
     hit->model = model;
     hit->part = part;
     hit->object = object;
-    hit->element = NULL;
-    hit->section = NULL;
+    hit->state = NULL;
+    hit->entry = NULL;
 }
 
-s32 MapColl_CapsuleCastAll(
-        MapObjArea *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
+s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
     MapPartState *element;
     MdlRes *model;
     s32 part;
@@ -172,7 +171,7 @@ s32 MapColl_CapsuleCastAll(
     return found;
 }
 
-s32 MapColl_SphereCastAll(MapObjArea *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
+s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
     MapPartState *element;
     MdlRes *model;
     s32 part;
