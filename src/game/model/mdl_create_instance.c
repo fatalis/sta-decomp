@@ -4,7 +4,6 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
-
 MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
     s8 *entry;
     s32 nodeCount;

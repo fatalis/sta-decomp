@@ -19,7 +19,6 @@ s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(s8 *, s32, s32 *);
 void File_Close(F_File_Close *);
 F_Arc_FindByHash *Arc_FindByHash(s32);
-void MapSe_BindBank(void *, s32);
 void Task_Register(void (*)());
 
 const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
