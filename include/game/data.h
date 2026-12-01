@@ -96,7 +96,6 @@ extern s32 font_draw_sbss_00202064;
 extern s32 font_load_sbss_002020C4;
 extern s32 font_load_sbss_002020D0;
 extern s32 frame_inc_sdata_00201C80;
-extern u16 fx_proc_data_001F1E60[];
 extern s32 fx_sbss_00201F98;
 extern s32 fx_sbss_00201F9C;
 extern void *fx_sbss_00201FA0;
