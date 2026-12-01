@@ -167,7 +167,7 @@ void Enemy_IncCounter6B8(Actor *);
 void Enemy_IncCounter6B9(Actor *o);
 void Enemy_InitPartState(void *, u8);
 void Enemy_InitPart(Actor *arg0, u8 arg1);
-void Enemy_LoadPartWrap(s32, u8);
+void Enemy_LoadPartWrap(Actor *, u8);
 void Enemy_ResetPartAnim(Actor *, u8);
 void Enemy_ScatterPart(Actor *a, u8 idx);
 void Enemy_Set5B0b6(Actor *o, int v);

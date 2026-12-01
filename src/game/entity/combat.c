@@ -1164,19 +1164,14 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
 #undef C
 #undef D
 
-void Combat_ResolveHit(s32 a, u8 mm, void *b_in, void *c_in, void *d_in, void *e_in) {
-    s8 *b = (s8 *)b_in;
-    s8 *c = (s8 *)c_in;
-    s8 *d = (s8 *)d_in;
-    s8 *e = (s8 *)e_in;
-
+void Combat_ResolveHit(Actor *a, u8 mm, u8 *b, u8 *c, u8 *d, u8 *e) {
     *b = 0;
     *c = 0;
     *d = 0;
     *e = 0;
     switch (mm) {
     case 0:
-        Combat_CalcDamage((void *)a, mm, (u8 *)b, (u8 *)c, (u8 *)d, (u8 *)e);
+        Combat_CalcDamage(a, mm, b, c, d, e);
         break;
     case 1:
         Combat_ApplyHitEffect(a, mm, b, c, d, e);
