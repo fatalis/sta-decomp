@@ -737,7 +737,7 @@ static void LoadMenu_SelectDevice(MenuEvent *o) {
     o->buttons = 0;
 }
 
-void LoadMenu_SelectSlotB(MenuEvent *o) {
+static void LoadMenu_SelectSlotB(MenuEvent *o) {
     s32 idx;
     s32 st;
     s32 r;
@@ -774,7 +774,7 @@ void LoadMenu_SelectSlotB(MenuEvent *o) {
     }
 }
 
-void LoadMenu_Format(MenuEvent *ev) {
+static void LoadMenu_Format(MenuEvent *ev) {
     s32 r = 0;
 
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);

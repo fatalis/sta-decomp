@@ -27,7 +27,6 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
 static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
-f64 fptodp(f32);
 
 /* .bss */
 UiElem shop_menu_bss_004BABE0;
@@ -464,7 +463,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             ItemDefinition *e = &Item_GetTable()[id];
 
             c1.w = 0x80808080;
-            sprintf(shop_menu_bss_004BAA70, "%3.1f", fptodp(u2f(e->weight) / 10.0f));
+            sprintf(shop_menu_bss_004BAA70, "%3.1f", e->weight / 10.0f);
             Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, c1, 0.9f);
             return;
         }

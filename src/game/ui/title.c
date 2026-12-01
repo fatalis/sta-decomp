@@ -347,7 +347,7 @@ void TitleMenu_Update(MenuEvent *ev) {
     }
 }
 
-s32 *TitleMenu_GetLabel(s32 arg0) {
+static s32 *TitleMenu_GetLabel(s32 arg0) {
     switch (arg0) { /* irregular */
     case 0:
         return ((s32 *)str_new_game_001F3380);

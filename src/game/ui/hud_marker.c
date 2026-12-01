@@ -22,7 +22,7 @@ void Hud_ResetMarkers(void) {
     }
 }
 
-void Hud_RandomizeMarker(u8 *col) {
+static void Hud_RandomizeMarker(u8 *col) {
     s32 i;
     HudMarker *p;
 

@@ -139,7 +139,7 @@ void Databook_UpdateWrap(MenuEvent *ev) {
 
 s32 D_001F2E70[0x4] = { (s32) "MAP", (s32) "CREATURE", (s32) "ITEM" };
 
-s32 Databook_GetTab(s32 i) {
+static s32 Databook_GetTab(s32 i) {
     if (i < 0 || i > 3) {
         return 0;
     }

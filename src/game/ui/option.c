@@ -997,7 +997,7 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p)
     }
 }
 
-void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
     Mtx2 s;
     char *h;
@@ -1067,7 +1067,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     }
 }
 
-void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
     Mtx2 s;
     char *h;
@@ -1137,7 +1137,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
     }
 }
 
-void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
     Mtx2 s;
     char *h;
@@ -1205,7 +1205,7 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
     }
 }
 
-void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     Mtx2 s;
     UiColor col;
     char *h;

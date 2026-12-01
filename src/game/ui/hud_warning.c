@@ -20,7 +20,7 @@ static inline ActorCtl *getp(void) {
     return &player_sbss_002022E4->body->ctl;
 }
 
-void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
+static void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     u8 lo;
     s32 amp;
     ActorCtl *p;

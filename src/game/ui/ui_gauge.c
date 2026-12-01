@@ -196,7 +196,7 @@ void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     Ui_DrawSprite(o->tex, o->rect, o->uv.v, &col, &t, 1);
 }
 
-void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     UiColor col;
     f32 c[4];
     f32 b[4];
@@ -248,7 +248,7 @@ void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
+static void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
     UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
     UiSprite *sp;
     UiColor *c;

@@ -328,7 +328,7 @@ static inline u8 *link_list(MenuLayout *t, u32 j, u8 *p) {
     return q + t->lists[j]->count * sizeof(UiElem);
 }
 
-void Menu_LoadLayout(MenuLayout *t, u64 key) {
+static void Menu_LoadLayout(MenuLayout *t, u64 key) {
     s32 b;
     u8 **a;
     u32 i;
@@ -454,7 +454,7 @@ static s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBloc
     return 0;
 }
 
-void MenuStack_Clear(void) {
+static void MenuStack_Clear(void) {
     menu_sbss_002020E0 = 0;
 }
 
