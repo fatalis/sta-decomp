@@ -46,10 +46,6 @@ typedef struct {
     s32 x34;
 } View_Map_StreamGetResult;
 
-s32 Task_KillWrap(s32);
-s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
-s32 Obj_SetTimerEx(s32, s32, s32, s32);
-void Task_Register(void (*)());
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 
 void Map_StreamUpdate(void) {
@@ -58,7 +54,7 @@ void Map_StreamUpdate(void) {
     s32 q;
     s32 off;
     s32 r;
-    s32 x;
+    u8 *x;
 
     if (D_002022C4 == 0) {
         return;
@@ -118,7 +114,7 @@ void Map_StreamUpdate(void) {
         case 3:
         case 6:
             if (map_bss_004B4BBC[0] == 0) {
-                x = **(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24);
+                x = **(u8 ***)(*(s32 *)map_bss_004B4BC4[0] + 0x24);
                 if (D_004B4BBE[0] == 0) {
                     if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
                         D_004B4BBE[0] = 1;
@@ -183,7 +179,7 @@ static inline s32 status(void) {
 
 void Map_StreamStart(void) {
     MapObjArea *p;
-    s32 x;
+    u8 *x;
 
     if (map_bss_004B4BB4[0] != -1) {
         if ((u8)status() != 3 && (u8)status() != 6) {
@@ -191,7 +187,7 @@ void Map_StreamStart(void) {
                 Task_InitWrap();
             }
         } else if (map_bss_004B4BBC[0] == 0) {
-            x = **(s32 **)(*(s8 **)map_bss_004B4BC4[0] + 0x24);
+            x = **(u8 ***)(*(s8 **)map_bss_004B4BC4[0] + 0x24);
             if (D_004B4BBE[0] == 0) {
                 if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
                     D_004B4BBE[0] = 1;

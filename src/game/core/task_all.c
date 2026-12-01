@@ -1,23 +1,17 @@
 #include "game/data.h"
 #include "game/core.h"
 
-extern Qword task_all_data_001F2010;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-char D_002F0F60[0x1c0];
+ResTask res_tasks[8];
 
 void Task_InitAll(void) {
-    Qword q = task_all_data_001F2010;
+    ResIo io = { Res_Open, Res_Read, Res_Free, Res_ReleaseHandle };
     s32 i;
 
     for (i = 7; i >= 0; i--) {
-        task_run_bss_002F0F40[i] = 0;
+        res_pollers[i] = NULL;
     }
-    task_run_sbss_00201F20 = 0;
-    Task_SetCallback(task_run_bss_002F0F40, 0);
-    Task_Start(D_002F0F60, 0x38, 8, &q);
+    res_poller_count = 0;
+    Task_SetCallback(res_pollers, 0);
+    Task_Start(res_tasks, sizeof(ResTask), 8, &io);
 }
-
-/* .data */
-Qword task_all_data_001F2010 = { .w = { (u32)Res_Open, (u32)Res_Read, (u32)Res_Free,
-                                         (u32)Res_ReleaseHandle } };

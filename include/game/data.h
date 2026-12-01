@@ -331,8 +331,6 @@ extern u8 **sound_start_sbss_00201EBC;
 extern f32 status_sdata_00201D78;
 extern s32 storage_draw_data_001F32A0[];
 extern f32 storage_draw_sdata_00201D90;
-extern s32 task_callback_sbss_002023A8;
-extern s32 task_run_sbss_00201F20;
 extern s32 tex_resident_sbss_00202018;
 extern f32 text_render_sdata_00201CEC;
 extern s32 texture_anim_sbss_00201FEC;

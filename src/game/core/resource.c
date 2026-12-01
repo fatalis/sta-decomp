@@ -3,8 +3,8 @@
 
 extern s32 game_main_sbss_00201E94;
 
-void Res_ReleaseHandle(ResTask *o) {
-    File_WaitRead(o->file, 0);
+s32 Res_ReleaseHandle(ResTask *o) {
+    return File_WaitRead(o->file, 0);
 }
 
 s32 Res_Free(ResTask *o) {
@@ -15,8 +15,8 @@ s32 Res_Free(ResTask *o) {
     return 1;
 }
 
-void Res_Read(ResTask *o) {
-    File_Read(o->file, o->buf, 0x80000, 0);
+s32 Res_Read(ResTask *o, s32 size) {
+    return File_Read(o->file, o->buf, 0x80000, 0);
 }
 
 s32 Res_Open(ResTask *o, s8 *name) {
@@ -24,8 +24,8 @@ s32 Res_Open(ResTask *o, s8 *name) {
 
     o->file = h;
     o->size = File_GetSize(h);
-    o->unk_08 = o->size;
+    o->remaining = o->size;
     o->unk_34 = game_main_sbss_00201E94;
-    File_GetEntry(o->file, &o->entry);
+    File_GetEntry(o->file, &o->lz.entry);
     return 1;
 }

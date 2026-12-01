@@ -407,7 +407,7 @@ FileHandle *Arc_FindByHash(s32 key) {
     f->entry = e;
     f->flags = file_sbss_00201F80->flags;
     f->flags &= 0x300;
-    f->compression = e->tag[3] - 0x30;
+    f->compression = (u8)e->tag[3] - '0';
     f->fd = -1;
     f->size = e->packed_size;
     return f;

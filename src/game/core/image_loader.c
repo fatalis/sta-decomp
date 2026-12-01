@@ -8,10 +8,6 @@ extern MemPool *map_se_stream_sbss_002023B0;
 extern s32 map_se_stream_sdata_00201E54;
 extern s32 load_buf_00270F40[];
 
-s32 Task_KillWrap(s32);
-s32 Task_SetPriorityWrap(char *, s32, s32 *);
-void Task_Register(void (*f)(void));
-
 void ImageLoader_Update(void) {
     ImageSlot *s;
     ImageLoadJob *e;

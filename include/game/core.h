@@ -259,7 +259,7 @@ typedef struct {
    Lz_DecompressB, '2' Lz_Decompress); size is the unpacked size, buf_size the buffer it needs
    (Arc_LoadFileTo puts the packed data at the end of it and unpacks in place). */
 typedef struct ArcEntry {
-    u8 tag[4];
+    s8 tag[4];
     u32 size;
     u32 packed_size;
     u32 buf_size;
@@ -292,19 +292,106 @@ typedef struct FileHandle {
     s32 size;
 } FileHandle;
 
-/* A task that streams one archive file (Res_Open, Res_Read, Res_ReleaseHandle, Res_Free). */
-typedef struct ResTask {
-    s32 unk_00;
-    s32 size;
-    s32 unk_08;
-    u8 pad_0C[8];
-    u8 *buf;
-    u8 pad_18[4];
-    FileHandle *file;
+/* Unpacking a loaded archive file in steps (Lz_StreamInit, Lz_StreamStep): total bytes of output,
+   pos of them written so far; src walks the packed chunks (a u16 output length and a u16 packed
+   length each, LzChunk). */
+typedef struct {
+    u16 size;
+    u16 packed_size;
+} LzChunk;
+
+typedef struct {
     ArcEntry *entry;
-    u8 pad_24[0x10];
+    u8 *dst;
+    LzChunk *src;
+    u32 total;
+    u32 pos;
+} LzStream;
+
+/* A request of the resource queue: one archive file streamed into buf (Res_Open, Res_Read,
+   Res_ReleaseHandle, Res_Free through ResIo), then unpacked by lz. Callers hold it as an s32
+   handle (Task_SetPriorityWrap). state and request take the values 0 (free) to 6; the waiting
+   request with the lowest priority is read first (Task_Schedule). */
+typedef struct ResTask {
+    u8 state;
+    u8 request;
+    u8 pad_02[2];
+    s32 size;
+    s32 remaining;
+    u16 priority;
+    u16 unk_0E;
+    u8 *buf_start;
+    u8 *buf;
+    s32 owner;
+    FileHandle *file;
+    LzStream lz;
     s32 unk_34;
 } ResTask;
+
+/* The file operations of the resource queue (Task_InitAll: Res_Open, Res_Read, Res_Free,
+   Res_ReleaseHandle). */
+typedef struct {
+    s32 (*open)(ResTask *task, s8 *name);
+    s32 (*read)(ResTask *task, s32 size);
+    s32 (*close)(ResTask *task);
+    s32 (*wait)(ResTask *task);
+} ResIo;
+
+/* The resource queue: count requests of stride bytes from tasks (Task_Start), the state of the
+   queue (the most urgent request state), and the pollers called once per Task_Init (Task_Register;
+   current is the one running, -1 between them). */
+typedef struct {
+    u8 *tasks;
+    s32 stride;
+    u32 count;
+    s32 state;
+    void (**pollers)(s32);
+    u32 poller_count;
+    s32 poller_current;
+    u16 no_schedule : 1;
+    u16 unk_1C_1 : 8;
+    u16 current_only : 1;
+    u16 unk_1C_10 : 6;
+} ResQueue;
+
+extern ResQueue res_queue;
+extern ResIo res_io;
+extern s32 res_queue_started;
+extern ResTask res_tasks[8];
+
+extern void (*res_pollers[8])(s32);
+
+extern s32 res_poller_count;
+
+s32 Lz_StreamStep(LzStream *c, s32 n);
+s32 Lz_StreamInit(LzStream *a, u8 *dst, u8 *src);
+s32 Lz_StreamDone(LzStream *p);
+s32 Obj_FreeTimer(s32 handle);
+s32 Obj_SetTimer(s32 handle, s32 steps);
+s32 Obj_SetTimerEx(s32 handle, void *dst, void *src, s32 unused);
+s32 Res_ReleaseHandle(ResTask *o);
+s32 Res_Free(ResTask *o);
+s32 Res_Read(ResTask *o, s32 size);
+s32 Res_Open(ResTask *o, s8 *name);
+void Task_InitAll(void);
+void Task_Init(void);
+void Task_SetCallback(void (**pollers)(s32), s32 count);
+void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io);
+ResTask *Task_Find(s8 *name, s16 priority, u8 *buf);
+void Task_InitWrap(void);
+void Task_RunWrap(s32 handle);
+void Task_FlushWrap(s32 handle, s32 value);
+void Task_AddWrap(s32 handle);
+void Task_RemoveWrap(s32 handle);
+s32 Task_KillWrap(s32 handle);
+s32 Task_SetPriorityWrap(s8 *name, s16 priority, void *buf);
+void Task_Register(void (*poller)(s32));
+s32 Task_RunAll(ResTask *a);
+s32 Task_Run(ResTask *a);
+void Task_SetPriority(ResTask *task, s32 value);
+void Task_Add(ResTask *a);
+void Task_Remove(ResTask *a);
+s32 Task_GetState(ResTask *p);
 
 /* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
    16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
@@ -444,13 +531,6 @@ void MapSheet_Open(s32 arg0);
 void PlayTime_Pause(void);
 void PlayTime_Resume(void);
 s32 PlayTime_Tick(void);
-void Task_AddWrap(s32);
-struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value);
-void Task_InitWrap(void);
-void Task_Init(void);
-void Task_RemoveWrap(s32);
-s32 Task_RunAll(u8 *a);
-void Task_RunWrap(s32);
 s32 Timer_GetTicks(void);
 void Timer_Update(void);
 void func_00100000(void);
@@ -487,19 +567,9 @@ void Pool_ListRemove(MemPoolBlock *list, void *elem);
 s32 Pool_Compact(MemPool *p);
 void Pool_InitList(MemPool *pool, MemPoolBlock *list);
 u32 Rand_Range(s32 arg0);
-void Res_Read(ResTask *o);
-void Res_ReleaseHandle(ResTask *o);
-s32 Res_Open(ResTask *o, s8 *name);
-s32 Res_Free(ResTask *o);
-void Task_InitAll(void);
-void Task_RemoveWrap(s32 arg0);
-void Task_RunWrap(s32 arg0);
-void Task_Start(void *a0_in, s32 a1, s32 a2, Qword *v_in);
 void Timer_Init(void);
 
 extern MemPool game_main_bss_00222AF0;
-extern volatile s32 task_callback_bss_004BAC3C[];
-extern s32 task_callback_bss_004BAC48[];
 
 /* Functions the game's units call across files. */
 void Pool_PlanCompact(MemPool *o, u32 limit);
@@ -538,14 +608,9 @@ ImageSlot *ImageLoader_Request(const char *name, s32 idx);
 s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
 void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
 s32 Game_GetBusy(void);
-s32 Obj_FreeTimer(s32 arg0);
-s32 Obj_SetTimer(s32 arg0, s32 arg1);
-void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
 StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
 s32 File_GetBufSize(FileHandle *f);
-void Task_SetCallback(s32 *arg0_in, s32 arg1);
 
 extern struct MdlPool D_00222A80;
-extern s32 task_run_bss_002F0F40[0x4];
 #endif

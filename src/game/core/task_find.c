@@ -1,35 +1,17 @@
 #include "game/core.h"
 
-struct TaskRecord {
-    u8 state;
-    u8 nextState;
-    u8 pad02[0xA];
-    s16 id;
-    s16 priority;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-};
-
-extern s32 (*task_callback_bss_004BAC20[])(struct TaskRecord *, s32);
-
-extern u8 *task_callback_bss_004BAC30[];
-extern s32 task_callback_bss_004BAC34[];
-extern u32 task_callback_bss_004BAC38[];
-
-struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value) {
+ResTask *Task_Find(s8 *name, s16 priority, u8 *buf) {
     s32 i;
-    struct TaskRecord *record;
+    ResTask *record;
     s32 accepted;
 
     record = NULL;
-    for (i = 0; i < task_callback_bss_004BAC38[0]; i++) {
-        record = (struct TaskRecord *)((u32)task_callback_bss_004BAC30[0] +
-                                       (u32)task_callback_bss_004BAC34[0] * i);
+    for (i = 0; i < res_queue.count; i++) {
+        record = (ResTask *)((u32)res_queue.tasks + (u32)res_queue.stride * i);
         if (record->state == 0) {
-            record->x14 = value;
-            if (task_callback_bss_004BAC20[0] != NULL) {
-                accepted = task_callback_bss_004BAC20[0](record, arg);
+            record->buf = buf;
+            if (res_io.open != NULL) {
+                accepted = res_io.open(record, name);
             } else {
                 accepted = 0;
             }
@@ -37,12 +19,12 @@ struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value) {
                 record = NULL;
             } else {
                 record->state = 2;
-                record->nextState = 2;
-                record->id = id;
-                record->priority = 0;
-                record->x14 = value;
-                record->x10 = value;
-                record->x18 = task_callback_bss_004BAC48[0];
+                record->request = 2;
+                record->priority = priority;
+                record->unk_0E = 0;
+                record->buf = buf;
+                record->buf_start = buf;
+                record->owner = res_queue.poller_current;
             }
             break;
         }

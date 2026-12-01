@@ -2,72 +2,14 @@
 #include "game/core.h"
 #include "game/data.h"
 
-typedef struct {
-    u8 *base;
-    s32 stride;
-    u32 n;
-    s32 st;
-    void (**fn)(s32);
-    u32 cnt;
-    u32 cur;
-    u8 fl;
-    Flags8 f;
-} L;
-
-typedef struct {
-    u16 a : 1;
-    u16 b : 8;
-    u16 c : 1;
-    u16 r : 6;
-} BF;
-
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 pad2[6];
-    s32 x8;
-    u16 xC;
-    u8 padE[10];
-    s32 x18;
-} Ent;
-
-typedef s32 (*Fn)(Ent *);
-
-typedef struct {
-    u8 x0;
-    u8 x1;
-    u8 p2[6];
-    s32 x8;
-    u8 pC[2];
-    u16 xE;
-    s32 x10;
-    s32 x14;
-} T;
-
-typedef union {
-    L a;
-    u8 b[1];
-} U_gTaskCallbackBss_004BAC30;
-
-extern U_gTaskCallbackBss_004BAC30 task_callback_bss_004BAC30;
-extern s32 task_callback_bss_004BAC40[];
-extern s32 task_callback_bss_004BAC44[];
-extern u8 task_callback_bss_004BAC20[0x10];
-extern s32 task_callback_bss_004BAC34[];
-extern s32 task_callback_bss_004BAC38[];
-extern BF task_callback_bss_004BAC4C[];
-extern Fn task_callback_bss_004BAC28[];
-extern Fn task_callback_bss_004BAC2C[];
-extern u8 task_callback_bss_004BAC24[];
-
-void Task_Schedule(void);
-s32 Task_Dispatch(T *p);
+static void Task_Schedule(void);
+static s32 Task_Dispatch(ResTask *p);
 
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
 static inline u8 *get_Task_Init(u32 i) {
-    L *l = &task_callback_bss_004BAC30.a;
+    ResQueue *l = &res_queue;
 
-    return l->base + l->stride * i;
+    return l->tasks + l->stride * i;
 }
 
 void Task_Init(void) {
@@ -75,87 +17,81 @@ void Task_Init(void) {
     s32 j;
     u32 n;
 
-    if (!task_callback_bss_004BAC30.a.f.f.b1) {
-        for (i = 0; i < task_callback_bss_004BAC30.a.cnt; i++) {
-            task_callback_bss_004BAC30.a.cur = i;
-            task_callback_bss_004BAC30.a.fn[i](0);
+    if (!res_queue.current_only) {
+        for (i = 0; i < res_queue.poller_count; i++) {
+            res_queue.poller_current = i;
+            res_queue.pollers[i](0);
         }
-        task_callback_bss_004BAC30.a.cur = -1;
-    } else if (task_callback_bss_004BAC30.a.cur != -1) {
-        task_callback_bss_004BAC30.a.fn[task_callback_bss_004BAC30.a.cur](0);
+        res_queue.poller_current = -1;
+    } else if (res_queue.poller_current != -1) {
+        res_queue.pollers[res_queue.poller_current](0);
     }
-    task_callback_bss_004BAC30.a.st = 0;
-    n = task_callback_bss_004BAC30.a.n;
+    res_queue.state = 0;
+    n = res_queue.count;
     for (j = 0; j < n; j++) {
         u8 c = *get_Task_Init(j);
 
         if (c == 1) {
-            task_callback_bss_004BAC30.a.st = 1;
+            res_queue.state = 1;
             break;
         }
         if (c == 3) {
-            task_callback_bss_004BAC30.a.st = 3;
+            res_queue.state = 3;
         }
         if (c == 6) {
-            task_callback_bss_004BAC30.a.st = 6;
+            res_queue.state = 6;
         }
-        if (c == 2 && task_callback_bss_004BAC30.a.st != 3 &&
-                task_callback_bss_004BAC30.a.st != 6) {
-            task_callback_bss_004BAC30.a.st = 2;
+        if (c == 2 && res_queue.state != 3 && res_queue.state != 6) {
+            res_queue.state = 2;
         }
     }
-    if (!(task_callback_bss_004BAC30.a.fl & 1)) {
+    if (!res_queue.no_schedule) {
         Task_Schedule();
     }
 }
 
-void Task_SetCallback(s32 *arg0_in, s32 arg1) {
-    s32 arg0 = (s32)arg0_in;
-
-    if (arg0 != 0) {
-        (*task_callback_bss_004BAC40) = arg0;
-        (*task_callback_bss_004BAC44) = arg1;
-        (*task_callback_bss_004BAC48) = -1;
+void Task_SetCallback(void (**pollers)(s32), s32 count) {
+    if (pollers != NULL) {
+        res_queue.pollers = pollers;
+        res_queue.poller_count = count;
+        res_queue.poller_current = -1;
     }
 }
 
-void Task_Start(void *a0_in, s32 a1, s32 a2, Qword *v_in) {
-    s32 a0 = (s32)a0_in;
-    Vec *v = (Vec *)v_in;
-
-    if (task_callback_sbss_002023A8 == 0 && a0 != 0 && v != NULL) {
-        ((Vec *)task_callback_bss_004BAC20)[0] = *v;
-        task_callback_bss_004BAC38[0] = a2;
-        task_callback_bss_004BAC34[0] = a1;
-        ((s32 *)task_callback_bss_004BAC30.b)[0] = a0;
-        task_callback_bss_004BAC4C[0].a = 0;
-        task_callback_bss_004BAC4C[0].b = 0;
-        task_callback_bss_004BAC4C[0].c = 0;
-        Task_RunAll(0);
-        task_callback_sbss_002023A8 = 1;
+void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io) {
+    if (res_queue_started == 0 && tasks != NULL && io != NULL) {
+        res_io = *io;
+        res_queue.count = count;
+        res_queue.stride = stride;
+        res_queue.tasks = (u8 *)tasks;
+        res_queue.no_schedule = 0;
+        res_queue.unk_1C_1 = 0;
+        res_queue.current_only = 0;
+        Task_RunAll(NULL);
+        res_queue_started = 1;
     }
 }
 
-static inline s32 cb(Ent *e) {
-    Fn f = task_callback_bss_004BAC2C[0];
+static inline s32 cb(ResTask *e) {
+    s32 (*f)(ResTask *) = res_io.wait;
 
     return f ? f(e) : 0;
 }
 
-static inline void get3(Ent **pe, u32 i) {
-    *pe = (Ent *)(((u8 **)task_callback_bss_004BAC30.b)[0] + task_callback_bss_004BAC34[0] * i);
+static inline void get3(ResTask **pe, u32 i) {
+    *pe = (ResTask *)(res_queue.tasks + res_queue.stride * i);
 }
 
-static inline Ent *get_Task_SetCallback(u32 i) {
-    return (Ent *)(((u8 **)task_callback_bss_004BAC30.b)[0] + task_callback_bss_004BAC34[0] * i);
+static inline ResTask *get_Task_SetCallback(u32 i) {
+    return (ResTask *)(res_queue.tasks + res_queue.stride * i);
 }
 
-void Task_Schedule(void) {
+static void Task_Schedule(void) {
     u32 i;
-    Ent *p;
+    ResTask *p;
     u32 k;
-    Ent *q;
-    Ent *e;
+    ResTask *q;
+    ResTask *e;
     s32 j;
     s32 foundv;
     s32 minv;
@@ -165,16 +101,16 @@ void Task_Schedule(void) {
     minv = foundv = 0x10000;
     mi = found = -1;
     {
-        for (j = 0; j < ((u32 *)task_callback_bss_004BAC38)[0]; j++) {
+        for (j = 0; j < res_queue.count; j++) {
             get3(&e, j);
-            if (e->a == 1 || e->a == 4) {
+            if (e->state == 1 || e->state == 4) {
                 if (found != -1) {
                     return;
                 }
-                foundv = e->xC;
+                foundv = e->priority;
                 found = j;
-            } else if (e->b == 2 && e->xC < minv) {
-                minv = e->xC;
+            } else if (e->request == 2 && e->priority < minv) {
+                minv = e->priority;
                 mi = j;
             }
         }
@@ -182,119 +118,119 @@ void Task_Schedule(void) {
     if (mi != -1 && minv < foundv) {
         if (found == -1) {
             e = get_Task_SetCallback(mi);
-            e->a = 1;
-            Task_Dispatch((void *)e);
+            e->state = 1;
+            Task_Dispatch(e);
         } else {
             e = get_Task_SetCallback(found);
-            if (e->b == 2) {
-                e->b = 3;
+            if (e->request == 2) {
+                e->request = 3;
             }
         }
     } else if (found != -1) {
         e = get_Task_SetCallback(found);
-        if (cb(e) == 0 && e->b == 2) {
-            Task_Dispatch((void *)e);
+        if (cb(e) == 0 && e->request == 2) {
+            Task_Dispatch(e);
         }
     }
-    for (i = 0; i < ((u32 *)task_callback_bss_004BAC38)[0]; i++) {
+    for (i = 0; i < res_queue.count; i++) {
         q = get_Task_SetCallback(i);
-        if (q->b == 1) {
-            if (q->a == 1 || q->a == 4) {
+        if (q->request == 1) {
+            if (q->state == 1 || q->state == 4) {
                 if (cb(q) == 0) {
-                    q->a = 0;
-                    q->b = 0;
-                    q->x18 = -1;
-                    if (task_callback_bss_004BAC28[0]) {
-                        task_callback_bss_004BAC28[0](q);
+                    q->state = 0;
+                    q->request = 0;
+                    q->owner = -1;
+                    if (res_io.close) {
+                        res_io.close(q);
                     }
                 }
             } else {
-                q->a = 0;
-                q->b = 0;
-                q->x18 = -1;
-                if (task_callback_bss_004BAC28[0]) {
-                    task_callback_bss_004BAC28[0](q);
+                q->state = 0;
+                q->request = 0;
+                q->owner = -1;
+                if (res_io.close) {
+                    res_io.close(q);
                 }
             }
         }
     }
-    for (k = 0; k < ((u32 *)task_callback_bss_004BAC38)[0]; k++) {
+    for (k = 0; k < res_queue.count; k++) {
         p = get_Task_SetCallback(k);
-        if (p->b == 3) {
-            if (p->a == 1) {
+        if (p->request == 3) {
+            if (p->state == 1) {
                 if (cb(p) == 0) {
-                    p->a = 2;
-                    p->b = 0;
+                    p->state = 2;
+                    p->request = 0;
                 }
-            } else if (p->a == 4) {
+            } else if (p->state == 4) {
                 if (cb(p) == 0) {
-                    p->a = 5;
+                    p->state = 5;
                 }
             } else {
-                p->b = 0;
+                p->request = 0;
             }
         }
     }
-    for (k = 0; k < ((u32 *)task_callback_bss_004BAC38)[0]; k++) {
+    for (k = 0; k < res_queue.count; k++) {
         p = get_Task_SetCallback(k);
-        if (p->b == 4) {
-            if (p->a == 6) {
-                if (task_callback_bss_004BAC28[0]) {
-                    task_callback_bss_004BAC28[0](p);
+        if (p->request == 4) {
+            if (p->state == 6) {
+                if (res_io.close) {
+                    res_io.close(p);
                 }
-                p->a = 3;
-                p->b = 0;
-                p->x8 = 0;
+                p->state = 3;
+                p->request = 0;
+                p->remaining = 0;
             } else {
-                p->b = 0;
+                p->request = 0;
             }
         }
     }
 }
 
-s32 Task_Dispatch(T *p) {
+static s32 Task_Dispatch(ResTask *p) {
     if (p == NULL) {
         return -1;
     }
-    if (p->x14 == 0) {
+    if (p->buf == NULL) {
         return -1;
     }
-    if (p->x0 != 1) {
+    if (p->state != 1) {
         return -1;
     }
-    if (p->x1 != 2) {
+    if (p->request != 2) {
         return -1;
     }
-    if (((s32(**)(T *, s32))task_callback_bss_004BAC24)[0] != NULL) {
-        if (((s32(**)(T *, s32))task_callback_bss_004BAC24)[0](p, 0x20000) != 0) {
-            if (p->xE != 0) {
-                p->x14 += 0x20000;
-                p->x8 -= 0x20000;
+    if (res_io.read != NULL) {
+        if (res_io.read(p, 0x20000) != 0) {
+            if (p->unk_0E != 0) {
+                p->buf += 0x20000;
+                p->remaining -= 0x20000;
             } else {
-                p->x14 = p->x10;
-                p->x8 -= 0x20000;
-                p->x0 = 4;
-                p->x1 = 3;
+                p->buf = p->buf_start;
+                p->remaining -= 0x20000;
+                p->state = 4;
+                p->request = 3;
             }
             return 0;
         }
-        if (((s32(**)(T *))task_callback_bss_004BAC28)[0] != NULL) {
-            if (((s32(**)(T *))task_callback_bss_004BAC28)[0](p) != 0) {
-                p->x0 = 3;
+        if (res_io.close != NULL) {
+            if (res_io.close(p) != 0) {
+                p->state = 3;
             } else {
-                p->x0 = 6;
+                p->state = 6;
             }
         } else {
-            p->x0 = 6;
+            p->state = 6;
         }
-        p->x1 = 0;
-        p->x8 = 0;
+        p->request = 0;
+        p->remaining = 0;
         return 1;
     }
     return -1;
 }
 
 /* .bss */
-U_gTaskCallbackBss_004BAC30 task_callback_bss_004BAC30;
-u8 task_callback_bss_004BAC20[0x10];
-s32 task_callback_sbss_002023A8;
+ResQueue res_queue;
+ResIo res_io;
+s32 res_queue_started;

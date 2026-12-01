@@ -189,7 +189,6 @@ D_004A4776 = enemy_list_bss_004A4570 + 0x206;
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;
-D_004BAC4D = task_callback_bss_004BAC30 + 0x1D;
 /* save_system_start_bss_004BCBC0 */
 D_004BD311 = movie_bss_004BD310 + 0x1;
 D_004BD312 = movie_bss_004BD310 + 0x2;
@@ -268,14 +267,6 @@ D_00317278 = menu_bss_00317230 + 0x48;
 hud_draw_data_001F306C = hud_draw_data_001F3060 + 0xC;
 /* hud_draw_data_001F3070 */
 hud_draw_data_001F307C = hud_draw_data_001F3070 + 0xC;
-/* task_callback_bss_004BAC30 */
-task_callback_bss_004BAC34 = task_callback_bss_004BAC30 + 0x4;
-task_callback_bss_004BAC38 = task_callback_bss_004BAC30 + 0x8;
-task_callback_bss_004BAC3C = task_callback_bss_004BAC30 + 0xC;
-task_callback_bss_004BAC40 = task_callback_bss_004BAC30 + 0x10;
-task_callback_bss_004BAC44 = task_callback_bss_004BAC30 + 0x14;
-task_callback_bss_004BAC48 = task_callback_bss_004BAC30 + 0x18;
-task_callback_bss_004BAC4C = task_callback_bss_004BAC30 + 0x1C;
 /* bgm_bss_004B9FA0 */
 bgm_bss_004B9FA4 = bgm_bss_004B9FA0 + 0x4;
 bgm_bss_004B9FA8 = bgm_bss_004B9FA0 + 0x8;
@@ -340,10 +331,6 @@ enemy_list_bss_004A4774 = enemy_list_bss_004A4570 + 0x204;
 se_bss_004BA2E4 = se_bss_004BA2E0 + 0x4;
 se_bss_004BA2E8 = se_bss_004BA2E0 + 0x8;
 se_bss_004BA2EC = se_bss_004BA2E0 + 0xC;
-/* task_callback_bss_004BAC20 */
-task_callback_bss_004BAC24 = task_callback_bss_004BAC20 + 0x4;
-task_callback_bss_004BAC28 = task_callback_bss_004BAC20 + 0x8;
-task_callback_bss_004BAC2C = task_callback_bss_004BAC20 + 0xC;
 /* map_se_load_bss_004BC2D0 */
 map_se_load_bss_004BC2D4 = map_se_load_bss_004BC2D0 + 0x4;
 map_se_load_bss_004BC2D8 = map_se_load_bss_004BC2D0 + 0x8;

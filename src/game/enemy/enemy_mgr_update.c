@@ -17,9 +17,6 @@ extern u8 load_buf_00270F40[LOAD_BUFFER_SIZE];
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
 
 void EnemyData_ParseWrap(Actor **, s32);
-s32 Task_SetPriorityWrap(char *, s32, u8 *);
-u8 Task_KillWrap(s32);
-s32 Obj_SetTimerEx(s32, void *, void *, s32);
 
 static inline void bindActors(u32 index) {
     Actor **actorHandle;
@@ -105,7 +102,7 @@ void EnemyMgr_Update(void) {
         Task_FlushWrap(CURRENT_ENTRY.task, 0);
         return;
     }
-    switch (Task_KillWrap(CURRENT_ENTRY.task)) {
+    switch ((u8)Task_KillWrap(CURRENT_ENTRY.task)) {
     case 0:
         break;
     case 5: {

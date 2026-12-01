@@ -14,10 +14,6 @@ extern s32 map_se_load_bss_004BC2E0[0x4];
 extern u32 map_se_load_bss_004BC2E4[];
 extern u32 map_se_load_bss_004BC2E8[];
 
-s32 Task_KillWrap(s32);
-s32 Task_SetPriorityWrap(s8 *, s32, s32 *);
-void Task_Register(void (*)());
-
 const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 
 void MapSe_LoadTask(void) {

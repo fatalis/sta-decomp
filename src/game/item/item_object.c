@@ -71,7 +71,7 @@ typedef struct {
 } Tbl;
 
 extern Obj3D *item_object_sbss_00202288;
-extern s32 *item_object_bss_004B4B80[];
+extern u8 **item_object_bss_004B4B80[];
 extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
@@ -80,9 +80,6 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 void *ItemMdl_NextRequest(void);
 void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
-u8 Task_KillWrap(s32);
-s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Sfx_SetFlag(FxInstance *, int);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
@@ -115,7 +112,7 @@ void ItemMdl_Update(void) {
     u32 n;
     s32 r;
     s32 q;
-    s32 p;
+    u8 *p;
     Obj3D *b;
     s32 c;
     s32 k;
@@ -159,7 +156,7 @@ void ItemMdl_Update(void) {
         Task_FlushWrap(item_object_bss_004B4B74[0], 0);
         item_object_sbss_00202288->unk_A8.f.b1 = 1;
     }
-    switch (Task_KillWrap(item_object_bss_004B4B74[0])) {
+    switch ((u8)Task_KillWrap(item_object_bss_004B4B74[0])) {
     case 0:
         break;
     case 5:
