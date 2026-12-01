@@ -272,11 +272,6 @@ typedef struct {
 } Reccb;
 
 typedef struct {
-    u8 a : 3;
-    u8 b : 5;
-} Rec1g;
-
-typedef struct {
     u8 b[256];
 } Byte256;
 
@@ -293,13 +288,6 @@ typedef struct {
     u8 pad[5];
     u8 kind;
 } Byte6a;
-
-typedef struct {
-    u8 a : 3;
-    u8 c : 1;
-    u8 d : 1;
-    u8 e : 3;
-} Rec1h;
 
 extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
@@ -394,7 +382,6 @@ void Shop_RecalcPrices(void);
 void Shop_ResetPrices(void);
 s32 Storage_GetEntry(s32);
 TextColourSlot *TextColour_Get(int);
-u16 *Text_ParseEscape(u16 *s, u8 *out);
 void Title_DrawLogo(void);
 void Title_Draw(void);
 void Title_Nop(void);
@@ -446,6 +433,8 @@ void Status_Draw(Byte9 *e);
 void Storage_Draw(u8 *arg0);
 void Storage_Open(Word1 *p);
 TextColourSlot *TextColour_Get(int colour);
+void TextParam_Init(TextParam *t, void *text, u64 len);
+s32 Text_Render(TextParam *t, UiColor col);
 void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale);
 void Text_DrawCentered(f32 x, f32 y, char *str, u32 mode, s32 h, UiColor color, f32 scale);
 void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f32 scale);

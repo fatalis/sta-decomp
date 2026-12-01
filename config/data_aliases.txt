@@ -106,9 +106,6 @@ D_004A0B2B = menu_bss_004A0B20 + 0xB;
 D_004A0B2E = menu_bss_004A0B20 + 0xE;
 D_004A0B2F = menu_bss_004A0B20 + 0xF;
 D_004A0B34 = menu_bss_004A0B30 + 0x4;
-D_004A0F6C = message_bss_004A0F60 + 0xC;
-D_004A0F74 = message_bss_004A0F60 + 0x14;
-D_004A0F84 = message_bss_004A0F80 + 0x4;
 D_004A0F9C = menu_proc_bss_004A0F90 + 0xC;
 D_004A0FAC = menu_proc_bss_004A0F90 + 0x1C;
 D_004A1071 = option_bss_004A1070 + 0x1;
@@ -488,9 +485,6 @@ ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
 /* font_load_bss_0048D350 */
 font_load_bss_0048D354 = font_load_bss_0048D350 + 0x4;
 font_load_bss_0048D358 = font_load_bss_0048D350 + 0x8;
-/* message_bss_004A0F60 */
-message_bss_004A0F64 = message_bss_004A0F60 + 0x4;
-message_bss_004A0F68 = message_bss_004A0F60 + 0x8;
 /* menu_proc_bss_004A0F90 */
 menu_proc_bss_004A0F98 = menu_proc_bss_004A0F90 + 0x8;
 /* option_bss_004A1050 */

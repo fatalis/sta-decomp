@@ -40,30 +40,6 @@ typedef struct {
     Flags8 f8;
 } Res;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    Rec1g f8;
-    u8 pad9[0xB];
-    f32 x14;
-    u8 pad18[8];
-    f32 x20;
-    f32 x24;
-    u8 pad28[8];
-} T_Item_GetDurability;
-
-typedef struct {
-    f32 x0;
-    f32 x4;
-    Rec1g x8;
-    u8 pad9[0xB];
-    f32 x14;
-    u8 pad18[8];
-    f32 x20;
-    f32 x24;
-    s8 *x28;
-} T_Menu_DrawStatRing;
-
 extern U_GaugeFrame ui_gauge_data_001F2770;
 extern u8 D_0048D141[];
 extern u8 D_0048D142[];
@@ -116,8 +92,6 @@ s16 Tex_Release(void *);
 void *Tex_Find(s32, s32);
 s32 Tex_HashName(void *);
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-void TextParam_Init(void *, void *, u64);
-s32 Text_Render(void *, Color);
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
 
 /* .bss */
@@ -658,16 +632,15 @@ extern s32 ui_gauge_bss_0048D0DC[];
 extern f32 ui_gauge_bss_0048D0B4[];
 extern f32 D_0048D0B8[];
 
-static inline void txt_MenuProc_DrawItemStats(
-        s8 *s, f32 x, f32 y, Color *c, T_Item_GetDurability *t) {
+static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, TextParam *t) {
     if (s == 0) {
         return;
     }
     TextParam_Init(t, s, strlen(s));
-    t->x24 = 1.0f;
-    t->f8.a = 0;
-    t->x20 = 0.9f;
-    t->x14 = 4096.0f;
+    t->width_scale = 1.0f;
+    t->align = 0;
+    t->scale = 0.9f;
+    t->fade_time = 4096.0f;
     t->x = x;
     t->y = y;
     Text_Render(t, *c);
@@ -675,12 +648,12 @@ static inline void txt_MenuProc_DrawItemStats(
 
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     Float6 buf;
-    T_Item_GetDurability t1;
-    T_Item_GetDurability t2;
-    T_Item_GetDurability t3;
-    Color c1;
-    Color c3;
-    Color c2;
+    TextParam t1;
+    TextParam t2;
+    TextParam t3;
+    UiColor c1;
+    UiColor c3;
+    UiColor c2;
     UiSprite *r;
     ItemDefinition *e;
     s32 k;
@@ -719,9 +692,9 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             Item_GetDurability(id);
             (u8 *)Inventory_GetEntry(id);
             if (Item_GetStatValue(id, 0)) {
-                *(u32 *)&c1 = 0x80404080;
+                c1.w = 0x80404080;
             } else {
-                *(u32 *)&c1 = 0x80808080;
+                c1.w = 0x80808080;
             }
             sprintf(ui_gauge_bss_0048CE40, ("%3d"), Inventory_GetEntry(id)->durability);
             k = (s16)id;
@@ -740,7 +713,7 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x25E:
         if (id > 0) {
             k = Item_GetDurability(id);
-            *(u32 *)&c2 = 0x80808080;
+            c2.w = 0x80808080;
             if (k == 0) {
                 strcpy(ui_gauge_bss_0048CE40, ("/---"));
             } else {
@@ -764,7 +737,7 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x261:
         if (id > 0) {
             e = &Item_GetTable()[id];
-            *(u32 *)&c3 = 0x80808080;
+            c3.w = 0x80808080;
             /* float to double: an fptodp call generated with stale argument
              * registers (tools/mwcc_state.py, config/game_cflags.txt) */
             sprintf(ui_gauge_bss_0048CE40, ("%3.1f"), e->weight / 10.0f);
@@ -1084,15 +1057,15 @@ void Menu_DrawRingD(s32 a0, f32 f) {
     }
 }
 
-static inline void draw_Item_GetDurability(char *s, f32 x, f32 y, Color *c) {
-    T_Item_GetDurability t;
+static inline void draw_Item_GetDurability(char *s, f32 x, f32 y, UiColor *c) {
+    TextParam t;
 
     if (s) {
         TextParam_Init(&t, s, strlen(s));
-        t.f8.a = 0;
-        t.x24 = 1.0f;
-        t.x20 = 0.9f;
-        t.x14 = 4096.0f;
+        t.align = 0;
+        t.width_scale = 1.0f;
+        t.scale = 0.9f;
+        t.fade_time = 4096.0f;
         t.x = x;
         t.y = y;
         Text_Render(&t, *c);
@@ -1100,10 +1073,10 @@ static inline void draw_Item_GetDurability(char *s, f32 x, f32 y, Color *c) {
 }
 
 void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
-    Color c8;
-    Color cb;
-    Color ca;
-    Color c9;
+    UiColor c8;
+    UiColor cb;
+    UiColor ca;
+    UiColor c9;
     f32 x;
     f32 y;
     s32 v;
@@ -1119,13 +1092,13 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
     }
     switch (mode) {
     case 200:
-        *(u32 *)&c8 = 0x80808080;
+        c8.w = 0x80808080;
         sprintf(ui_gauge_bss_0048CE40, "HP %4d/%4d", a3[2], a3[0]);
         *(f32 *)((s32)o + 0x38) += 4.0f;
         draw_Item_GetDurability(ui_gauge_bss_0048CE40, o->left, o->top, &c8);
         break;
     case 201:
-        *(u32 *)&c9 = 0x80808080;
+        c9.w = 0x80808080;
         sprintf(ui_gauge_bss_0048CE40, "MP %4d/%4d", a3[3], a3[1]);
         draw_Item_GetDurability(ui_gauge_bss_0048CE40, o->left, o->top, &c9);
         break;
@@ -1135,10 +1108,10 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
             break;
         }
         if (v < 0) {
-            *(u32 *)&ca = 0x80404080;
+            ca.w = 0x80404080;
             sprintf(ui_gauge_bss_0048CE40, " %d", v);
         } else {
-            *(u32 *)&ca = 0x80804040;
+            ca.w = 0x80804040;
             sprintf(ui_gauge_bss_0048CE40, " +%d", v);
         }
         x = o->left + 10.0f;
@@ -1151,10 +1124,10 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
             break;
         }
         if (v < 0) {
-            *(u32 *)&cb = 0x80404080;
+            cb.w = 0x80404080;
             sprintf(ui_gauge_bss_0048CE40, " %d", v);
         } else {
-            *(u32 *)&cb = 0x80804040;
+            cb.w = 0x80804040;
             sprintf(ui_gauge_bss_0048CE40, " +%d", v);
         }
         x = o->left + 10.0f;
@@ -1222,8 +1195,8 @@ extern f32 ui_gauge_bss_0048D040[0x8];
 extern s32 menu_proc_draw_weight_sbss_00202078;
 extern s32 menu_proc_draw_weight_sbss_00202074;
 
-static inline void txt_MenuProc_DrawWeight(s8 *s, Word1b c, UiSpriteDraw *o, s32 k, f32 sc) {
-    T_Item_GetDurability t;
+static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s32 k, f32 sc) {
+    TextParam t;
     f32 x;
     f32 y;
 
@@ -1233,17 +1206,17 @@ static inline void txt_MenuProc_DrawWeight(s8 *s, Word1b c, UiSpriteDraw *o, s32
         TextParam_Init(&t, s, strlen(s));
         t.x = x;
         t.y = y;
-        t.f8.a = k;
-        t.x24 = 1.0f;
-        t.x20 = sc;
-        t.x14 = 4096.0f;
-        Text_Render(&t, *(Color *)&c);
+        t.align = k;
+        t.width_scale = 1.0f;
+        t.scale = sc;
+        t.fade_time = 4096.0f;
+        Text_Render(&t, c);
     }
 }
 
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
     Float6 buf;
-    Word1b col;
+    UiColor col;
     s32 i;
     s32 r;
     UiSprite *g;
@@ -1461,25 +1434,25 @@ u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0) {
     }
 }
 
-static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, Word1b col, f32 sc) {
-    T_Menu_DrawStatRing t;
+static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, UiColor col, f32 sc) {
+    TextParam t;
 
     if (str == 0) {
         return;
     }
     TextParam_Init(&t, str, strlen(str));
-    t.x8.a = 0;
-    t.x24 = 1.0f;
-    t.x20 = sc;
-    t.x14 = 4096.0f;
-    t.x0 = x;
-    t.x4 = y;
-    Text_Render(&t, *(Color *)&col);
+    t.align = 0;
+    t.width_scale = 1.0f;
+    t.scale = sc;
+    t.fade_time = 4096.0f;
+    t.x = x;
+    t.y = y;
+    Text_Render(&t, col);
 }
 
 void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     Float6 buf;
-    Word1b col;
+    UiColor col;
     s32 lo;
     s32 hi;
     s32 idx;

@@ -11,35 +11,6 @@
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 
-typedef struct {
-    f32 x0;
-    f32 x4;
-    Rec1h x8;
-    u8 pad9[3];
-    s16 xC;
-    u8 padE[6];
-    f32 x14;
-    u8 pad18[8];
-    f32 x20;
-    f32 x24;
-    s8 *x28;
-    u8 pad2C[0x10];
-} T_Menu_DrawHelpText;
-
-typedef struct {
-    f32 x0;
-    f32 x4;
-    Rec1g x8;
-    u8 p9[5];
-    s16 xE;
-    u8 p10[4];
-    f32 x14;
-    u8 p18[8];
-    f32 x20;
-    f32 x24;
-    u8 p28[0x14];
-} T_Menu_DrawItemDesc;
-
 typedef union {
     f32 raw[0x8];
     SpriteRect v[1];
@@ -94,8 +65,6 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
 void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
-void TextParam_Init(void *, void *, u64);
-s32 Text_Render(void *, Word1b);
 void *Msg_GetText(int);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
@@ -113,8 +82,8 @@ f32 shop_menu_sbss_0020235C;
 s32 shop_menu_sbss_00202358;
 
 void Menu_DrawHelpText(s32 a0, s32 a1) {
-    Word1b col;
-    T_Menu_DrawHelpText t;
+    UiColor col;
+    TextParam t;
     s8 *s;
 
     col.w = 0x80808080;
@@ -128,13 +97,13 @@ void Menu_DrawHelpText(s32 a0, s32 a1) {
         return;
     }
     TextParam_Init(&t, s, strlen(s));
-    t.x0 = 622.0f;
-    t.x4 = 415.0f;
-    t.x8.a = 2;
-    t.x24 = 1.0f;
-    t.x20 = 0.7f;
-    t.x14 = 3.0f * (hud_draw_sbss_002020D4 - shop_menu_sbss_00202360);
-    Text_Render((void *)(&t), col);
+    t.x = 622.0f;
+    t.y = 415.0f;
+    t.align = 2;
+    t.width_scale = 1.0f;
+    t.scale = 0.7f;
+    t.fade_time = 3.0f * (hud_draw_sbss_002020D4 - shop_menu_sbss_00202360);
+    Text_Render(&t, col);
     Menu_DrawBackground(1);
 }
 
@@ -790,21 +759,21 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
 }
 
 void Menu_DrawItemDesc(s32 on, s32 id) {
-    T_Menu_DrawItemDesc t;
-    Word1b col;
+    TextParam t;
+    UiColor col;
     s8 *s = (s8 *)DbItem_FindA(id);
 
     if (s == NULL) {
         return;
     }
     TextParam_Init(&t, s, strlen(s));
-    t.x0 = 598.0f;
-    t.x4 = 286.0f;
-    t.x8.a = 2;
-    t.x24 = 1.0f;
-    t.x20 = 1.1f;
-    t.x14 = 4096.0f;
-    t.xE = 100;
+    t.x = 598.0f;
+    t.y = 286.0f;
+    t.align = 2;
+    t.width_scale = 1.0f;
+    t.scale = 1.1f;
+    t.fade_time = 4096.0f;
+    t.wrap_width = 100;
     col.w = 0x80808080;
     if (on) {
         shop_menu_sbss_00202358 += 0x10;
@@ -815,7 +784,7 @@ void Menu_DrawItemDesc(s32 on, s32 id) {
         shop_menu_sbss_00202358 = 0;
     }
     col.c.a = shop_menu_sbss_00202358;
-    Text_Render((void *)(&t), col);
+    Text_Render(&t, col);
 }
 
 void Menu_ResetDescScroll(void) {
