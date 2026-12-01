@@ -5,7 +5,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-int _printf_r(Reent *ptr, const char *fmt, ...) {
+int _printf_r(struct _reent *ptr, const char *fmt, ...) {
     char *ap = (char *)__builtin_next_arg(fmt) - 0x30;
 
     return _vfprintf_r(ptr, ptr->out, fmt, ap);

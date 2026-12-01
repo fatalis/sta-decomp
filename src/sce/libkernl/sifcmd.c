@@ -11,46 +11,30 @@
 
 /* the two system commands sceSifInitCmd installs handlers for: the IOP moving
    its command buffer, and the IOP setting one of the software registers */
-typedef struct { /* field names derived */
-    SifCmdHeader header;
-    int newaddr; /* the IOP buffer address, the number iopbuf holds */
-} SifCmdChangeAddrData; /* derived name */
-
-typedef struct { /* field names derived */
-    SifCmdHeader header;
-    int rno;
-    int value;
-} SifCmdSRegData; /* derived name */
-
 /* The 32-entry SIF command handler table, a
    handler function and the data pointer handed to it. */
-typedef struct { /* field names derived */
-    void (*fn)();
-    void *data;
-} SifCmdEntry; /* derived name */
-
 /* The SIF command data record (fields 3/4 and 5/6
    are what sceSifSetSysCmdBuffer and sceSifSetCmdBuffer swap). */
 typedef struct { /* field names derived */
     int sendbuf; /* the uncached alias of cmdSendBuf, its address OR 0x20000000 */
     int ackbuf; /* the same for cmdAckBuf */
     int iopbuf; /* the IOP's buffer address, read from and written to a SIF register */
-    SifCmdEntry *systbl;
+    sceSifCmdData *systbl;
     int nsys;
-    SifCmdEntry *usrtbl;
+    sceSifCmdData *usrtbl;
     int nusr;
     int *sreg;
 } SifCmdData; /* derived name */
 
 void _set_sreg(void *pkt, void *data) {
-    SifCmdSRegData *sr = pkt;
+    sceSifCmdSRData *sr = pkt;
     SifCmdData *cd = data;
 
     cd->sreg[sr->rno] = sr->value;
 }
 
 void _change_addr(void *pkt, void *data) {
-    SifCmdChangeAddrData *ca = pkt;
+    sceSifCmdCSData *ca = pkt;
     SifCmdData *cd = data;
 
     cd->iopbuf = ca->newaddr;
@@ -66,7 +50,7 @@ static int cmdInitPkt[5] __attribute__((aligned(64))); /* derived name */
 static int cmdDmacId; /* derived name */
 static SifCmdData cmdData; /* derived name */
 
-static SifCmdEntry sysCmdTable[32] __attribute__((aligned(16))); /* derived name */
+static sceSifCmdData sysCmdTable[32] __attribute__((aligned(16))); /* derived name */
 
 static int cmdSreg[32]; /* derived name */
 
@@ -87,7 +71,7 @@ void *sceSifGetDataTable(void) {
 static int cmd_inited = 0; /* derived name */
 
 void sceSifInitCmd(void) {
-    SifCmdEntry *h;
+    sceSifCmdData *h;
     int i;
 
     DIntr();
@@ -108,16 +92,16 @@ void sceSifInitCmd(void) {
        status write below. */
     h = sysCmdTable;
     for (i = 0; i < 32; i++) {
-        h->fn = 0;
+        h->func = 0;
         h->data = 0;
         h++;
     }
     for (i = 0; i < 32; i++) {
         cmdSreg[i] = 0;
     }
-    (sysCmdTable)[0].fn = _change_addr;
+    (sysCmdTable)[0].func = _change_addr;
     (sysCmdTable)[0].data = &cmdData;
-    (sysCmdTable)[1].fn = _set_sreg;
+    (sysCmdTable)[1].func = _set_sreg;
     (sysCmdTable)[1].data = &cmdData;
     EIntr();
     FlushCache(0);
@@ -152,16 +136,16 @@ void sceSifExitCmd(void) {
     cmd_inited = 0;
 }
 
-SifCmdEntry *sceSifSetCmdBuffer(SifCmdEntry *tbl, int n) {
-    SifCmdEntry *old = cmdData.usrtbl;
+sceSifCmdData *sceSifSetCmdBuffer(sceSifCmdData *tbl, int n) {
+    sceSifCmdData *old = cmdData.usrtbl;
 
     cmdData.usrtbl = tbl;
     cmdData.nusr = n;
     return old;
 }
 
-SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n) {
-    SifCmdEntry *old = cmdData.systbl;
+sceSifCmdData *sceSifSetSysCmdBuffer(sceSifCmdData *tbl, int n) {
+    sceSifCmdData *old = cmdData.systbl;
 
     cmdData.systbl = tbl;
     cmdData.nsys = n;
@@ -170,9 +154,9 @@ SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n) {
 
 /* The handler slot's address is worked as a byte offset into the table the
    id's sign selects, and cid itself then carries that table's address. */
-void sceSifAddCmdHandler(int cid, void (*fn)(), void *data) {
+void sceSifAddCmdHandler(int cid, void (*func)(), void *data) {
     int off = cid * 8;
-    SifCmdEntry *h;
+    sceSifCmdData *h;
 
     if (cid >= 0) {
         goto pos;
@@ -183,8 +167,8 @@ pos:
     cid = (int)cmdData.usrtbl;
 done:
     off += cid;
-    h = (SifCmdEntry *)off;
-    h->fn = fn;
+    h = (sceSifCmdData *)off;
+    h->func = func;
     h->data = data;
 }
 
@@ -197,12 +181,12 @@ void sceSifRemoveCmdHandler(int cid) {
         cid = (int)cmdData.usrtbl;
     }
     off += cid;
-    ((SifCmdEntry *)off)->fn = 0;
+    ((sceSifCmdData *)off)->func = 0;
 }
 
 int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *dest, int size) {
     sceSifDmaData dmat[2];
-    SifCmdHeader *header;
+    sceSifCmdHdr *header;
     int count;
 
     if (pktsize < 16 || pktsize > 112) {

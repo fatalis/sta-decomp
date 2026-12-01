@@ -1,5 +1,4 @@
 /* libmpeg.a(csc.o): the IPU colour space conversion and its DMA feeders. */
-#define LIBMPEG25 /* STA: SDK 2.5 */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>

@@ -74,7 +74,7 @@
         }                                             \
     }
 
-void _free_r(Reent *self, void *mem) {
+void _free_r(struct _reent *self, void *mem) {
     mchunkptr p;
     INTERNAL_SIZE_T hd;
     INTERNAL_SIZE_T sz;
@@ -140,7 +140,7 @@ void _free_r(Reent *self, void *mem) {
     __malloc_unlock(self);
 }
 
-int _malloc_trim_r(Reent *reent_ptr, unsigned int pad) {
+int _malloc_trim_r(struct _reent *reent_ptr, unsigned int pad) {
     long top_size; /* Amount of top-most memory */
     long extra; /* Amount to release */
     char *current_brk; /* address returned by pre-check sbrk call */

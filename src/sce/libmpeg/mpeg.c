@@ -1,4 +1,3 @@
-#define LIBMPEG25 /* STA: SDK 2.5 */
 /* libmpeg.a(mpeg.o): the sceMpeg entry points, the callback dispatch, the
  * arena allocator and the picture loop. */
 #include <libmpeg.h>

@@ -5,14 +5,14 @@
 #include <errno.h>
 #include <sys/stat.h>
 
-int _fstat_r(Reent *ptr, int fd, struct stat *pstat) {
+int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) {
     int ret;
 
     errno = 0;
     ret = fstat(fd, pstat);
     if (ret == -1) {
         if (errno != 0) {
-            ptr->err = errno;
+            ptr->_errno = errno;
         }
     }
     return ret;

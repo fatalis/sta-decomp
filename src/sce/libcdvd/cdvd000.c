@@ -8,10 +8,16 @@
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
+/* the file entry the search fills in: the first sector, the byte size, the
+   name and the date, copied as bytes */
+struct sceCdlFILE {
+    unsigned char b[0x24];
+};
+
 /* the search RPC's request record: the 0x24-byte file entry the reply fills,
    the 256-byte name, then the request's own address. */
-typedef struct { /* field names derived */
-    unsigned char file[0x24];
+typedef struct {
+    sceCdlFILE file;
     char name[0x100];
     void *addr;
     int layer; /* STA: SDK 2.5 */
@@ -317,14 +323,6 @@ int PowerOffCB(void) {
     poff_bind = 1;
     return 1;
 }
-
-/* the file entry the call fills in, libcdvd's sceCdlFILE: the first sector,
-   the byte length, the name and the date.  This member copies it whole as
-   0x24 bytes and reads its words by offset; the copy's lwl/lwr pairs show the
-   record it copies is byte-aligned here, so its body is the bytes. */
-typedef struct sceCdlFILE {
-    unsigned char b[0x24];
-} sceCdlFILE;
 
 /* The bind block is PowerOffCB's (bound flag cleared in the serve arm); the
    semaphore-handle loads are the per-site volatile accesses described above

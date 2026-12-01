@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <sifrpc.h>
 #include <sifcmd.h>
+#include <libsdr.h>
 
 /* the member's .data in link order: the build stamp, the end function
    asynchronous calls hand the RPC, and the callbacks the IOP's interrupt

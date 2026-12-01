@@ -32,7 +32,7 @@ struct __suio {
         iov++;              \
     }
 
-int __sfvwrite(Fil *fp, struct __suio *uio) {
+int __sfvwrite(FILE *fp, struct __suio *uio) {
     unsigned int len;
     const char *p;
     struct __siov *iov;

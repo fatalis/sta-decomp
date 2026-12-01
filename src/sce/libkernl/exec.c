@@ -7,14 +7,6 @@
 #include <string.h>
 #include <libkernl_internal.h>
 
-extern int _kEntry3;
-
-void InitTLB(void);
-int _ExecPS2(void *entry, void *gp, int argc, char **argv);
-void _LoadExecPS2(const char *name, int argc, char **argv);
-void _Exit(int status);
-void _ExecOSD(int argc, char **argv);
-
 /* syscall 90 is Copy(dst, src, len); the leaf ignores its arguments, the
    kernel reads them out of $a0..$a2. */
 static int Copy(void *dst, void *src, int len) {

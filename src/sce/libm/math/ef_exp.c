@@ -8,18 +8,6 @@
 
 /* STA: macros: this game's libm emits no .rodata for these constants (the
    code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
 
 /* the member's .rodata, in declaration order. newlib's `one` is emitted
    (unused: the code below builds 1.0f with lui), then the 8-aligned arrays */

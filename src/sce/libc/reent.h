@@ -8,48 +8,50 @@
 #ifndef SCE_LIBC_REENT_H
 #define SCE_LIBC_REENT_H
 
-typedef struct {
+#include <stdio.h>
+
+struct __sbuf {
     unsigned char *base; /* 0x0 */
     int size; /* 0x4 */
-} Sbuf;
+};
 
 /* The reentrancy record every member
  * of this archive reaches through the stream record's data field, defined after
  * the stream record it holds three of. */
-struct Reent;
+struct _reent;
 
 /* The chain of stream record blocks
  * the reentrancy record heads. */
-typedef struct Glue {
-    struct Glue *next; /* 0x0 */
+struct _glue {
+    struct _glue *next; /* 0x0 */
     int niobs; /* 0x4 */
-    struct Fil *iobs; /* 0x8 */
-} Glue;
+    struct __sFILE *iobs; /* 0x8 */
+};
 
 /* The stream record the archive's stdio members share. */
-typedef struct Fil {
+struct __sFILE {
     unsigned char *p; /* 0x00 */
     int r; /* 0x04 */
     int w; /* 0x08 */
     short flags; /* 0x0C */
     short file; /* 0x0E */
-    Sbuf bf; /* 0x10 */
+    struct __sbuf bf; /* 0x10 */
     int lbfsize; /* 0x18 */
     void *cookie; /* 0x1C, the argument the four stream calls below take */
     int (*read)(void *cookie, char *buf, int n); /* 0x20 */
     int (*write)(void *cookie, const char *buf, int n); /* 0x24 */
     long (*seek)(void *cookie, long off, int whence); /* 0x28 */
     int (*close)(void *cookie); /* 0x2C */
-    Sbuf ub; /* 0x30 */
+    struct __sbuf ub; /* 0x30 */
     unsigned char *up; /* 0x38 */
     int ur; /* 0x3C */
     unsigned char ubuf[3]; /* 0x40 */
     unsigned char nbuf[1]; /* 0x43 */
-    Sbuf lb; /* 0x44 */
+    struct __sbuf lb; /* 0x44 */
     int blksize; /* 0x4C */
     int offset; /* 0x50 */
-    struct Reent *data; /* 0x54 */
-} Fil;
+    struct _reent *data; /* 0x54 */
+};
 
 /* newlib's big integer (sys/reent.h): mprec's Balloc keeps a free list of
  * them per size k in the reentrancy record, dtoa caches its result string in
@@ -73,9 +75,9 @@ struct _atexit {
     void (*fns[32])(void); /* 0x08 */
 };
 
-typedef struct Reent {
-    int err; /* 0x000, the errno this reentrancy record carries */
-    Fil *in, *out, *errs; /* 0x004, the standard streams, &sf[0..2] */
+struct _reent {
+    int _errno; /* 0x000, the errno this reentrancy record carries */
+    FILE *in, *out, *errs; /* 0x004, the standard streams, &sf[0..2] */
     int inc; /* 0x010 */
     char emergency[25]; /* 0x014 */
     int current_category; /* 0x030 */
@@ -93,21 +95,21 @@ typedef struct Reent {
     char pad060[0xE8]; /* 0x060 */
     struct _atexit *atexit; /* 0x148, exit's handler lists */
     char pad14C[0x8C]; /* 0x14C */
-    Glue glue; /* 0x1D8 */
-    Fil sf[3]; /* 0x1E4 */
-} Reent;
+    struct _glue glue; /* 0x1D8 */
+    FILE sf[3]; /* 0x1E4 */
+};
 
-extern Reent *_impure_ptr; /* definition in sce/ (reent/impure.c) */
+extern struct _reent *_impure_ptr; /* definition in sce/ (reent/impure.c) */
 
-int _close_r(Reent *ptr, int fd); /* definition in sce/ */
-long _read_r(Reent *ptr, int fd, void *buf, int cnt); /* definition in sce/ */
-long _write_r(Reent *ptr, int fd, const void *buf, int cnt); /* definition in sce/ */
-long _lseek_r(Reent *ptr, int fd, long pos, int whence); /* definition in sce/ */
+int _close_r(struct _reent *ptr, int fd); /* definition in sce/ */
+long _read_r(struct _reent *ptr, int fd, void *buf, int cnt); /* definition in sce/ */
+long _write_r(struct _reent *ptr, int fd, const void *buf, int cnt); /* definition in sce/ */
+long _lseek_r(struct _reent *ptr, int fd, long pos, int whence); /* definition in sce/ */
 
 struct stat;
 
-int _fstat_r(Reent *ptr, int fd, struct stat *pstat); /* definition in sce/ */
-void *_sbrk_r(Reent *ptr, int incr); /* definition in sce/ */
-int _kill_r(Reent *ptr, int pid, int sig); /* definition in sce/ */
-int _getpid_r(Reent *ptr); /* definition in sce/ */
+int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat); /* definition in sce/ */
+void *_sbrk_r(struct _reent *ptr, int incr); /* definition in sce/ */
+int _kill_r(struct _reent *ptr, int pid, int sig); /* definition in sce/ */
+int _getpid_r(struct _reent *ptr); /* definition in sce/ */
 #endif /* SCE_LIBC_REENT_H */

@@ -33,7 +33,7 @@ static const struct lconv lconv = {
     127,
 };
 
-char *_setlocale_r(struct Reent *data, int category, const char *locale) {
+char *_setlocale_r(struct _reent *data, int category, const char *locale) {
     if (locale == 0) {
         goto no_check;
     }
@@ -50,7 +50,7 @@ no_check:
     return "C";
 }
 
-struct lconv *_localeconv_r(struct Reent *data) {
+struct lconv *_localeconv_r(struct _reent *data) {
     return (struct lconv *)&lconv;
 }
 

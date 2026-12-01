@@ -3,7 +3,7 @@
 #include <string.h>
 #include <reent.h>
 
-int _mbtowc_r(struct Reent *r, int *pwc, const char *s, int n, int *state) {
+int _mbtowc_r(struct _reent *r, int *pwc, const char *s, int n, int *state) {
     int dummy;
     int *p = &dummy;
     unsigned char *t = (unsigned char *)s;

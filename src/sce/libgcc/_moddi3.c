@@ -1,26 +1,6 @@
 /* libgcc.a member _moddi3.o */
 #include "libgcc2.h"
 
-typedef int SItype;
-typedef unsigned int USItype;
-typedef long long DItype;
-typedef unsigned long long UDItype;
-
-struct DIstruct {
-    SItype low, high;
-};
-
-typedef union {
-    struct DIstruct s;
-    DItype ll;
-} DIunion;
-
-#define SI_TYPE_SIZE 32
-#define __BITS4 (SI_TYPE_SIZE / 4)
-#define __ll_B ((USItype)1 << (SI_TYPE_SIZE / 2)) /* STA: gcc 2.96's longlong.h */
-#define __ll_lowpart(t) ((USItype)(t) % __ll_B)
-#define __ll_highpart(t) ((USItype)(t) / __ll_B)
-
 /* the leading-zero byte table libgcc2 shares between the division members */
 /* longlong.h's count-leading-zeros table.  Each 64-bit division member carries
    its own copy: the file is compiled from libgcc2.c once per entry point, so the

@@ -514,7 +514,7 @@ int sceMcUdCheckNewCard(void) {
     return *(int *)mcRdata;
 }
 
-int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, struct sceMcTblGetDir *table) {
+int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, sceMcTblGetDir *table) {
     sceSifRpcClientData *dev;
     int r;
 

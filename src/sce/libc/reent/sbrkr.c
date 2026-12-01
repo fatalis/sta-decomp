@@ -8,14 +8,14 @@
  * so the linker puts it in the small common section. */
 int errno;
 
-void *_sbrk_r(Reent *ptr, int incr) {
+void *_sbrk_r(struct _reent *ptr, int incr) {
     char *ret;
 
     errno = 0;
     ret = sbrk(incr);
     if (ret == (void *)-1) {
         if (errno != 0) {
-            ptr->err = errno;
+            ptr->_errno = errno;
         }
     }
     return ret;

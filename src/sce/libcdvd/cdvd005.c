@@ -18,9 +18,8 @@ typedef struct { /* field names derived */
 } CdReadCmd; /* derived name */
 
 /* volatile here; cdvd000 defines it plain and releases it with plain stores */
-extern volatile int _sceCd_c_cb_sem;
 
-int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode) {
+int sceCdRead(int lsn, int sectors, void *buf, sceCdRMode *mode) {
     CdReadCmd *sd = (CdReadCmd *)_sceCd_ncmdsdata;
     int size;
 
@@ -63,11 +62,11 @@ int sceCdRead(int lsn, int sectors, void *buf, CdRMode *mode) {
         scePrintf("call cdread cmd\n");
     }
     sceCdCbfunc_num = 1;
-    _sceCd_c_cb_sem = 1;
+    *(volatile int *)&_sceCd_c_cb_sem = 1;
     if (sceSifCallRpc(&_sceCd_cd_ncmd, 1, 1, sd, 24, 0, 0, _sceCd_cd_read_intr,
                 _sceCd_rd_intr_data) < 0) {
         sceCdCbfunc_num = 0;
-        _sceCd_c_cb_sem = 0;
+        *(volatile int *)&_sceCd_c_cb_sem = 0;
         SignalSema(*(volatile int *)&_sceCd_ncmd_semid);
         return 0;
     }

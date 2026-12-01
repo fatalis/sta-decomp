@@ -1,6 +1,5 @@
 /* libmpeg.a(pack.o): the PSS demultiplexer and its pack, system and PES
  * header parsers. */
-#define LIBMPEG25 /* STA: SDK 2.5 */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 
@@ -251,7 +250,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
     return ret;
 }
 
-int sceMpegDemuxPss(void *mp, void *buf, int size) {
+int sceMpegDemuxPss(sceMpeg *mp, void *buf, int size) {
     return sceMpegDemuxPssRing(mp, buf, size, 0, -1);
 }
 

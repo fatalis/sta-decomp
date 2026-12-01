@@ -137,7 +137,7 @@ struct mallinfo __malloc_current_mallinfo = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 #define MORECORE(size) _sbrk_r(reent_ptr, (size))
 #define MORECORE_FAILURE -1
 
-static void malloc_extend_top(Reent *reent_ptr, INTERNAL_SIZE_T nb) {
+static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
     char *brk;
     INTERNAL_SIZE_T front_misalign;
     INTERNAL_SIZE_T correction;
@@ -204,7 +204,7 @@ static void malloc_extend_top(Reent *reent_ptr, INTERNAL_SIZE_T nb) {
     }
 }
 
-void *_malloc_r(Reent *reent_ptr, int bytes) {
+void *_malloc_r(struct _reent *reent_ptr, int bytes) {
     mchunkptr victim;
     INTERNAL_SIZE_T victim_size;
     int idx;

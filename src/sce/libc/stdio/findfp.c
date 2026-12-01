@@ -5,7 +5,7 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-void std(Fil *fp, int flags, int file, Reent *data) {
+void std(FILE *fp, int flags, int file, struct _reent *data) {
     fp->p = 0;
     fp->r = 0;
     fp->w = 0;
@@ -43,10 +43,10 @@ void *__sfmoreglue(void *ptr, int n) {
 #define ENOMEM 12
 #define NDYNAMIC 4
 
-Fil *__sfp(Reent *d) {
-    Fil *fp;
+FILE *__sfp(struct _reent *d) {
+    FILE *fp;
     int n;
-    Glue *g;
+    struct _glue *g;
 
     if (!d->sdidinit) {
         __sinit(d);
@@ -57,11 +57,11 @@ Fil *__sfp(Reent *d) {
                 goto found;
             }
         }
-        if (g->next == 0 && (g->next = (Glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
+        if (g->next == 0 && (g->next = (struct _glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
             break;
         }
     }
-    d->err = ENOMEM;
+    d->_errno = ENOMEM;
     return 0;
 found:
     fp->flags = 1;
@@ -80,7 +80,7 @@ found:
     return fp;
 }
 
-void _cleanup_r(Reent *ptr) {
+void _cleanup_r(struct _reent *ptr) {
     _fwalk(ptr, fflush);
 }
 
@@ -88,7 +88,7 @@ void _cleanup(void) {
     _cleanup_r(_impure_ptr);
 }
 
-void __sinit(Reent *s) {
+void __sinit(struct _reent *s) {
     s->cleanup = _cleanup_r;
     s->sdidinit = 1;
     std(&s->sf[0], 4, 0, s);

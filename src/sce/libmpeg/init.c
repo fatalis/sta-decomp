@@ -2,7 +2,6 @@
  * bitstream DMA and the sequence-level header parsers.  STA: SDK 2.5: every
  * function takes the decoder record, which holds what SDK 2.2 kept in
  * globals, and the member has no data of its own. */
-#define LIBMPEG25
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>

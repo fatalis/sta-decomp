@@ -5,14 +5,14 @@
 #include <unistd.h>
 #include <errno.h>
 
-long _write_r(Reent *ptr, int fd, const void *buf, int cnt) {
+long _write_r(struct _reent *ptr, int fd, const void *buf, int cnt) {
     long ret;
 
     errno = 0;
     ret = write(fd, buf, cnt);
     if (ret == -1) {
         if (errno != 0) {
-            ptr->err = errno;
+            ptr->_errno = errno;
         }
     }
     return ret;

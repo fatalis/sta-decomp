@@ -8,18 +8,6 @@
 
 /* STA: macros: this game's libm emits no .rodata for these constants (the
    code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
 
 #define one ((float)1.0000000000e+00) /* 0x3F800000 */
 #define pi ((float)3.1415925026e+00) /* 0x40490fda */
@@ -35,8 +23,6 @@
 #define qS2 ((float)2.0209457874e+00) /* 0x4001572d */
 #define qS3 ((float)-6.8828397989e-01) /* 0xbf303361 */
 #define qS4 ((float)7.7038154006e-02) /* 0x3d9dc62e */
-
-float __ieee754_sqrtf(float x);
 
 float __ieee754_acosf(float x) {
     float z, p, q, r, w, s, c, df;

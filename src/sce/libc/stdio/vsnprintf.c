@@ -9,7 +9,7 @@
 
 int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     int ret;
-    Fil f;
+    FILE f;
 
     f.flags = __SWR | __SSTR;
     f.bf.base = f.p = (unsigned char *)str;
@@ -22,9 +22,9 @@ int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     return ret;
 }
 
-int _vsnprintf_r(Reent *ptr, char *str, unsigned int size, const char *fmt, char *ap) {
+int _vsnprintf_r(struct _reent *ptr, char *str, unsigned int size, const char *fmt, char *ap) {
     int ret;
-    Fil f;
+    FILE f;
 
     f.flags = __SWR | __SSTR;
     f.bf.base = f.p = (unsigned char *)str;

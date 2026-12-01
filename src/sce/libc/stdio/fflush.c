@@ -9,7 +9,7 @@
 #define __SERR 0x0040
 #define EOF (-1)
 
-int fflush(Fil *fp) {
+int fflush(FILE *fp) {
     register unsigned char *p;
     register int n, t;
 

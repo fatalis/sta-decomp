@@ -3,6 +3,7 @@
 #include <sifrpc.h>
 #include <string.h>
 #include <sifcmd.h>
+#include <libkernl_internal.h>
 
 /* eeloadfile.o's .data: -1 until _lf_bind has bound the loadfile server, then
    the stamp _lf_version accepts besides the library's own (its four dots are

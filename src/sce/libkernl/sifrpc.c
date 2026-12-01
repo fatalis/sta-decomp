@@ -9,15 +9,15 @@
 /* sifrpc.o's .data: set once sceSifInitRpc has run, cleared by sceSifExitRpc */
 static int rpc_inited __attribute__((aligned(8))) = 0; /* derived name; .data 8-aligned in retail */
 
-/* The words every RPC packet carries after the command header. */
+/* The words every RPC packet carries after the command chdr. */
 typedef struct { /* field names derived */
-    SifCmdHeader header; /* 0x00 */
+    sceSifCmdHdr chdr; /* 0x00 */
     int recId; /* 0x10, the slot index << 16 | 5; bit 0 marks the slot taken */
     void *pktAddr; /* 0x14, the packet's own address on the sending side */
     int rpcId; /* 0x18 */
 } SifRpcPktHeader; /* derived name */
 
-/* a 64-byte packet slot: the header, then the command's own words (the
+/* a 64-byte packet slot: the chdr, then the command's own words (the
    records below) */
 typedef struct { /* field names derived */
     SifRpcPktHeader rpch;
@@ -79,7 +79,7 @@ static int rpc_client_table[512] __attribute__((aligned(64))); /* derived name *
 static SifRpcData rpc_data; /* derived name */
 
 void sceSifInitRpc(int mode) {
-    SifCmdHeader *hdr;
+    sceSifCmdHdr *hdr;
 
     DIntr();
     if (rpc_inited != 0) {
@@ -108,7 +108,7 @@ void sceSifInitRpc(int mode) {
     if (sceSifGetReg(0x80000002) != 0) {
         return;
     }
-    hdr = &rpc_pkt_table[1].rpch.header;
+    hdr = &rpc_pkt_table[1].rpch.chdr;
     hdr->opt = 1;
     sceSifSendCmd(0x80000002, hdr, 0x10, 0, 0, 0);
     while (sceSifGetSreg(0) == 0) {

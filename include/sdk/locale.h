@@ -12,7 +12,7 @@
 #ifndef SCE_LIBC_LOCALE_H
 #define SCE_LIBC_LOCALE_H
 
-struct Reent;
+struct _reent;
 
 struct lconv {
     char *decimal_point;
@@ -36,5 +36,5 @@ struct lconv {
 };
 
 struct lconv *localeconv(void); /* definition in sce/ */
-struct lconv *_localeconv_r(struct Reent *data); /* definition in sce/ */
+struct lconv *_localeconv_r(struct _reent *data); /* definition in sce/ */
 #endif /* SCE_LIBC_LOCALE_H */

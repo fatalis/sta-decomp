@@ -9,7 +9,6 @@
 
 /* the hand-written TLB refill and exception trap code (tlbtrap.s), which
    follows this member; the syscall table and the handlers point into it */
-extern char _kTLBTrap[];
 
 /* The member's .data: the kernel-mode TLB handler InitTLBFunctions copies to
    0x80075000 (0x330 B of R5900 code and its tables, linked at that address,
@@ -441,7 +440,6 @@ int ExpandScratchPad(unsigned int page) {
 }
 
 int _InitTLB(void);
-int InitTLB32MB(void);
 
 /* STA: SDK 2.5 resets the TLB itself on a 32 MB machine */
 int InitTLB(void) {

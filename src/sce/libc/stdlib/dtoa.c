@@ -101,7 +101,8 @@ union double_union {
 #define Sign_bit 0x80000000
 #define n_bigtens 5
 
-char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve) {
+char *_dtoa_r(
+        struct _reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve) {
     int bbits, b2, b5, be, dig, i, ieps, ilim, ilim0, ilim1, j, j1, k, k0, k_check, leftright, m2,
             m5, s2, s5, spec_case, try_quick;
     union double_union d, d2, eps;

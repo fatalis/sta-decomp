@@ -9,7 +9,7 @@
 
 /* the reset command packet sceSifSendCmd DMAs to the IOP, on its own 64-byte
    line */
-static SifCmdResetData resetData __attribute__((aligned(64))); /* derived name */
+static sceSifCmdResetData resetData __attribute__((aligned(64))); /* derived name */
 
 int sceSifResetIop(char *arg, int mode) {
     sceSifDmaData dma;
@@ -22,11 +22,11 @@ int sceSifResetIop(char *arg, int mode) {
     for (i = 0; arg[i] != 0; i++) {
         resetData.arg[i] = arg[i];
     }
-    resetData.arglen = i;
-    resetData.header.dest = 0;
-    resetData.header.cid = 0x80000003;
-    resetData.header.dsize = 0;
-    resetData.header.psize = sizeof(resetData);
+    resetData.size = i;
+    resetData.chdr.dest = 0;
+    resetData.chdr.cid = 0x80000003;
+    resetData.chdr.dsize = 0;
+    resetData.chdr.psize = sizeof(resetData);
     dma.src = (unsigned int)&resetData;
     dma.dest = addr;
     dma.size = sizeof(resetData);

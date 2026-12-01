@@ -29,7 +29,7 @@ struct __suio {
 /* __sprint, a file static (sce/libc/stdio/vfiprintf.c holds the global of
    the same name). */
 static int __sprint(fp, uio)
-Fil *fp;
+FILE *fp;
 register struct __suio *uio;
 {
     register int err;
@@ -46,9 +46,9 @@ register struct __suio *uio;
 
 /* __sbprintf, a file static (sce/libc/stdio/vfiprintf.c holds the global of
    the same name). */
-static int __sbprintf(Fil *fp, const char *fmt, void *ap) {
+static int __sbprintf(FILE *fp, const char *fmt, void *ap) {
     int ret;
-    Fil fake;
+    FILE fake;
     unsigned char buf[BUFSIZ];
 
     /* copy the important variables */
@@ -133,12 +133,12 @@ union double_union {
 #define word0(x) (x.i[1])
 #define Sign_bit ((unsigned int)0x80000000L)
 
-static char *cvt(Reent *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch,
-        int *length);
+static char *cvt(struct _reent *data, double value, int ndigits, int flags, char *sign, int *decpt,
+        int ch, int *length);
 static int exponent(char *p0, int exp, int fmtch);
 
 int vfprintf(fp, fmt0, ap)
-Fil *fp;
+FILE *fp;
 const char *fmt0;
 va_list ap;
 {
@@ -152,9 +152,9 @@ va_list ap;
  * same bytes.  tools/asm2inline.py generated the block. */
 #if 0
 int _vfprintf_r(data, fp, fmt0, ap)
-Reent *data;
+struct _reent *data;
 
-Fil *fp;
+FILE *fp;
 
 const char *fmt0;
 
@@ -2401,7 +2401,7 @@ __asm__(".section .text\n"
         "    .set at\n");
 
 static char *cvt(data, value, ndigits, flags, sign, decpt, ch, length)
-Reent *data;
+struct _reent *data;
 double value;
 int ndigits, flags, *decpt, ch, *length;
 char *sign;

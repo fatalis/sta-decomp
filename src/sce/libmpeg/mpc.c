@@ -1,4 +1,3 @@
-#define LIBMPEG25 /* STA: SDK 2.5 */
 /* libmpeg.a(mpc.o): motion compensation, the macroblock and slice decoder,
  * the IPU command and bit reader layer, the picture-level header parsers and
  * the output path.  The member's .text is 16-aligned by _copyRefImage's

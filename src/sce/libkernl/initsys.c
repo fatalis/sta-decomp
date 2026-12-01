@@ -7,10 +7,6 @@
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-void InitAlarm(void);
-void InitOsd(void);
-void InitTLBFunctions(void);
-
 static int *syscall_table = 0; /* derived name */
 
 static int *FindAddress(int *p, int *end, int val);

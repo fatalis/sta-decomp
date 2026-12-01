@@ -6,26 +6,8 @@
  * headers of the newlib install are not part of this tree.
  */
 
-typedef long time_t;
-
-struct tm {
-    int tm_sec;
-    int tm_min;
-    int tm_hour;
-    int tm_mday;
-    int tm_mon;
-    int tm_year;
-    int tm_wday;
-    int tm_yday;
-    int tm_isdst;
-};
-
-typedef struct {
-    int quot;
-    int rem;
-} div_t;
-
-extern div_t div(int numer, int denom);
+#include <stdlib.h>
+#include <time.h>
 
 #define _CONST const
 

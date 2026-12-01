@@ -134,12 +134,12 @@ case "${SRC}" in
                 NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
             done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
             rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -str readonly ${INCS} -o "${OUT}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${OUT}" "${SRC}"
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"
