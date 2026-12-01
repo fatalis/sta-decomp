@@ -155,17 +155,6 @@ typedef struct {
 } Out;
 
 typedef struct {
-    u8 pad0[0x280];
-    Vec v280;
-    u8 pad290[0x3C0 - 0x290];
-    Vec v3C0;
-    u8 pad3D0[0x20];
-    f32 x3F0;
-    f32 x3F4;
-    f32 x3F8;
-} PlayerFrame;
-
-typedef struct {
     u8 b0 : 1;
     u8 f1 : 2;
     u8 r : 5;
@@ -308,7 +297,6 @@ void Player_StartSwitchMotion(u8 a0);
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
 s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
-void *Mdl_GetFrameData(void *);
 void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
 void Mdl_DrawLitWrap(void *, s32, s32, void *, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
@@ -2874,10 +2862,10 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         p->unk_3AE = r * -(rand() % 2);
     }
     Mdl_AnimateWrap(p->inst, p->inst->motion, p->inst->frame);
-    ((PlayerFrame *)p->frame)->x3F4 += 25.0f;
-    ((PlayerFrame *)p->frame)->x3F8 += -5.0f;
-    ((PlayerFrame *)p->frame)->x3F0 += p->unk_3AD;
-    ((PlayerFrame *)p->frame)->x3F4 += p->unk_3AE;
+    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += 25.0f;
+    ((MdlFrame *)p->frame)->bones[2].base.m[3].z += -5.0f;
+    ((MdlFrame *)p->frame)->bones[2].base.m[3].x += p->unk_3AD;
+    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += p->unk_3AE;
     sceVu0RotMatrixX(&m1, &matrix_from_data_001F2170, WRAP(WRAP(-1.0f * p->body->unk_30.x)));
     m1.m[3].w = 1.0f;
     sceVu0CopyMatrix(&m2, &matrix_from_data_001F2170);
@@ -2889,11 +2877,13 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         }
     }
     if (p->status->p0) {
-        ((PlayerFrame *)p->frame)->v3C0.x *= -1.0f;
+        ((MdlFrame *)p->frame)->bones[2].base.m[0].x *= -1.0f;
     }
-    sceVu0MulMatrix(&((PlayerFrame *)p->frame)->v3C0, &m1, &((PlayerFrame *)p->frame)->v3C0);
-    sceVu0MulMatrix(&((PlayerFrame *)p->frame)->v3C0, &m2, &((PlayerFrame *)p->frame)->v3C0);
-    sceVu0CopyMatrix(&((PlayerFrame *)p->frame)->v280, &p->body->m.m[0]);
+    sceVu0MulMatrix(
+            &((MdlFrame *)p->frame)->bones[2].base, &m1, &((MdlFrame *)p->frame)->bones[2].base);
+    sceVu0MulMatrix(
+            &((MdlFrame *)p->frame)->bones[2].base, &m2, &((MdlFrame *)p->frame)->bones[2].base);
+    sceVu0CopyMatrix(&((MdlFrame *)p->frame)->bones[1].base, &p->body->m.m[0]);
     Mdl_UpdateBoneMatricesCur(p->inst, &matrix_from_data_001F2170);
     if (ItemType_GetRangedKind(p->unk_39C)) {
         if (ItemType_IsBow(p->unk_39C)) {

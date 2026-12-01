@@ -162,7 +162,6 @@ void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
 void Sfx_SetFlag(FxInstance *, int);
-void *Mdl_GetFrameData(void *);
 void Mdl_DrawLit(void *, void *, void *, void *, s32, s32, s32);
 void Mdl_DrawLitWrap(s8 *, void *, s32, s8 *, s32, s32);
 void Mdl_DrawMeshes(s32, s8 *, s8 *, P);

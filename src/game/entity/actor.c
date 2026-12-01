@@ -99,16 +99,6 @@ typedef struct {
     u128 q[2];
 } SegQ;
 
-typedef struct {
-    f32 f;
-    u8 pe[316];
-} El_Actor_ResolveGround;
-
-typedef struct {
-    u8 pd[564];
-    El_Actor_ResolveGround e[4];
-} Tb;
-
 typedef union {
     s32 raw[0x14];
     Rec10C v;
@@ -1487,8 +1477,8 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         sceVu0CopyVector(&p->unk_B0.e, &tmp);
     }
     {
-        Tb *tb = (Tb *)p->frame;
-        f32 d = tb->e[p->body->unk_B5].f - tb->e[p->body->unk_B4].f;
+        MdlFrame *tb = (MdlFrame *)p->frame;
+        f32 d = tb->bones[p->body->unk_B5 + 1].m.m[3].y - tb->bones[p->body->unk_B4 + 1].m.m[3].y;
 
         if (d < -80.0f) {
             p->unk_B0.s.y += d;

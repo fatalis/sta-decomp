@@ -24,7 +24,6 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern T enemy_list_bss_004A4570;
 
-void *Mdl_GetFrameData(void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
 #define WRAPV(x, y)                                            \

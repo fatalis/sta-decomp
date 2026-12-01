@@ -73,8 +73,8 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
             blk->bones[0].index = 0xFF;
             blk->bones[0].x132 = 0xFF;
             blk->bones[0].scale = 1.0f;
-            blk->x0 = src->kind;
-            blk->x4 = 0;
+            blk->kind = src->kind;
+            blk->unk_4 = 0;
             for (j = 0; j < nodeCount; j++) {
                 e = (MdlMesh *)(entries + (firstNode + j) * 16);
                 if (e->worldMtx == 0) {

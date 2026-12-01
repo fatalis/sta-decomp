@@ -208,7 +208,6 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
 void Task_Register(void (*)());
 s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
-void *Mdl_GetFrameData(void *);
 s32 MapObj_CheckActivate(void *, s32, s32);
 s32 Mdl_SetLayerForMesh(H_Enemy_Draw *, ActorColor, u8);
 void Mdl_SetLayerSimple(ActorColor, u8);

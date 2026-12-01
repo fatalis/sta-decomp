@@ -70,13 +70,6 @@ typedef struct {
 } SV;
 
 typedef struct {
-    u8 pad0[4];
-    s32 x4;
-    u8 pad8[8];
-    MdlLights x10;
-} O;
-
-typedef struct {
     s32 x0;
     u8 p4[0xB];
     u8 xF;
@@ -182,19 +175,6 @@ typedef union {
 } C;
 
 typedef struct {
-    u8 pad[0x100];
-    f32 v[4];
-    u8 pad2[0x30];
-} E;
-
-typedef struct {
-    u8 pad[0xB0];
-    s32 off;
-    u8 pad2[0xC];
-    E arr[1];
-} Base;
-
-typedef struct {
     u8 pad[5];
     u8 i5;
     u8 pad2[8];
@@ -213,21 +193,6 @@ typedef struct {
     u8 list[8];
     BF_Mdl_EmitStrip f;
 } A0;
-
-typedef struct {
-    u8 pad[0x100];
-    u8 m[0x10];
-    u8 x110[0x28];
-    Flags8 x138;
-    u8 pad2[7];
-} E_Mdl_EmitStrip;
-
-typedef struct {
-    u8 pad[0xB0];
-    u32 base;
-    u8 pad2[0x200 - 0xB4];
-    E_Mdl_EmitStrip e[1];
-} A2_Mdl_EmitStrip;
 
 typedef struct {
     u16 x0, x2, x4, x6, x8;
@@ -447,11 +412,6 @@ typedef struct {
 } FrameStep;
 
 typedef struct {
-    MdlInst *h;
-    u8 *p;
-} O_Mdl_GetFrameData;
-
-typedef struct {
     MdlInst *o;
     s32 base;
 } H_Mdl_ResetBones;
@@ -488,9 +448,9 @@ extern volatile s32 model_load_bss_0042D88C[];
 
 void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
-void Mdl_DrawLit(O *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
-void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0);
-void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3);
+void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
+void Mdl_EmitStripD(Obj *o, s32 a1, MdlFrame *bb, s32 idx, C c0);
+void Mdl_EmitStrip(A0 *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3);
 void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *mtx, s32 mode,
         s32 off, u8 *tex, s32 a8, s32 a9, MdlDrawFlags f);
 void Mdl_EmitMeshVu1B(
@@ -749,7 +709,7 @@ void Mdl_DrawLitWrap(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
     Mdl_DrawLit(((void *)arg0), ((void *)arg1), (void *)arg2, (void *)arg3, arg4, arg5, 1);
 }
 
-void Mdl_DrawLit(O *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
+void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
     s32 buf[12];
     Vec p;
     Vec d;
@@ -774,19 +734,19 @@ void Mdl_DrawLit(O *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
         p.w = 0.0f;
         sceVu0AddVector(&p, &p, v);
         if (t0) {
-            cnt = o->x4 = Glow_FindNear(0xFFFF, t0, buf, &p, 0);
+            cnt = o->unk_4 = Glow_FindNear(0xFFFF, t0, buf, &p, 0);
         } else {
-            cnt = o->x4 = Glow_FindNear(0xFFFF, t1, buf, &p, 0);
+            cnt = o->unk_4 = Glow_FindNear(0xFFFF, t1, buf, &p, 0);
         }
         if (cnt != 0) {
             if (t0) {
                 Glow_DrawList(cnt, buf);
             } else {
-                dst = m ? m : &o->x10;
+                dst = m ? m : &o->lights;
                 if ((u8)t1 < cnt) {
                     cnt = (u8)t1;
                 }
-                o->x4 = 0;
+                o->unk_4 = 0;
                 for (k = 0; k < (n = cnt); k++) {
                     e = TextColour_Get(buf[k]);
                     r = *(f32 *)(e + 0x54);
@@ -1616,7 +1576,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u) {
 
 /* q.w[1] and q.w[3] are written through pointer locals taken at their first
  * use; that is what gives retail its saved-register order (p, w1, w3). */
-void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
+void Mdl_EmitStripD(Obj *o, s32 a1, MdlFrame *bb, s32 idx, C c0) {
     Qword *p;
     u32 *w1;
     u32 *w3;
@@ -1632,7 +1592,7 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     q.q = 0;
     q.w[0] = 0x30000004;
     w1 = &q.w[1];
-    *w1 = (s32)&bb->arr[idx] + bb->off;
+    *w1 = (s32)&bb->bones[idx] + bb->unk_B0;
     w3 = &q.w[3];
     *w3 = 0x6C040018;
     p[0].q = q.q;
@@ -1640,7 +1600,7 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     if (o->e & 7) {
         n = o->e & 7;
         q.w[0] = ((n >> 2) + 1) | 0x30000000;
-        *w1 = (s32)((s8 *)&bb->arr[o->i5] + 0x250) + bb->off;
+        *w1 = (s32)((s8 *)&bb->bones[o->i5] + 0x250) + bb->unk_B0;
         *w3 = (((n >> 2) + 1) << 16) | 0x6C000038;
         p[0].q = q.q;
         p++;
@@ -1661,11 +1621,11 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     q2.w[3] = (D_00222A51[0].f.b3 ? 0 : 4) | (D_00222A50[0].f.b1 ? 8 : 0);
     p[0].q = q.q;
     p[1].q = q2.q;
-    e = (s8 *)bb->arr[idx].v;
+    e = (s8 *)&bb->bones[idx].x100;
     sceVu0CopyVector((f32 *)e, matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
-    *w1 = (s32)e + bb->off;
+    *w1 = (s32)e + bb->unk_B0;
     *w3 = 0x6C010029;
     p[2].q = q.q;
     q.q = 0;
@@ -1678,7 +1638,7 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
 /* model_emit */
 /* a view of MdlFrame, not merged */
 
-void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3) {
+void Mdl_EmitStrip(A0 *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3) {
     Qword q;
     Qword r;
     MdlDrawMode s;
@@ -1695,14 +1655,14 @@ void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3) {
     p = (u32)(Qword *)GsPkt_Alloc(n + 5 + (a0->f.lo != 0));
     q.q = 0;
     q.w[0] = 0x30000004;
-    q.w[1] = (u32)&a2->e[a0->idx] + a2->base;
+    q.w[1] = (u32) & (a2->bones + 1)[a0->idx] + a2->unk_B0;
     q.w[3] = (0 * 4 + 0x18) | 0x6C040000;
     *(u128 *)p = q.q;
     p += 16;
-    if (a2->e[a0->idx].x138.f.b6) {
+    if ((a2->bones + 1)[a0->idx].f6) {
         for (i = 0; i < n; i++) {
             q.w[0] = 0x30000004;
-            q.w[1] = (u32)&a2->e[a0->idx] + a2->base;
+            q.w[1] = (u32) & (a2->bones + 1)[a0->idx] + a2->unk_B0;
             q.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
             *(u128 *)p = q.q;
             p += 16;
@@ -1710,7 +1670,7 @@ void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3) {
     } else {
         for (i = 0; i < n; i++) {
             q.w[0] = 0x30000004;
-            q.w[1] = (u32)&a2->e[a0->list[i]] + a2->base;
+            q.w[1] = (u32) & (a2->bones + 1)[a0->list[i]] + a2->unk_B0;
             q.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
             *(u128 *)p = q.q;
             p += 16;
@@ -1718,7 +1678,7 @@ void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3) {
     }
     if ((c = a0->f.lo) != 0) {
         q.w[0] = ((c >> 2) + 1) | 0x30000000;
-        q.w[1] = (u32)a2->e[a0->idx].x110 + a2->base;
+        q.w[1] = (u32) & (a2->bones + 1)[a0->idx].x110 + a2->unk_B0;
         q.w[3] = (((a0->f.lo >> 2) + 1) << 16) | 0x6C000038;
         *(u128 *)p = q.q;
         p += 16;
@@ -1738,10 +1698,10 @@ void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3) {
     r.w[3] = n | (D_00222A51[0].f.b3 ? 0 : 4) | (D_00222A50[0].f.b1 ? 8 : 0);
     ((u128 *)p)[0] = q.q;
     ((u128 *)p)[1] = r.q;
-    sceVu0CopyVector(a2->e[a0->idx].m, matrix_from_data_001F2110);
+    sceVu0CopyVector(&(a2->bones + 1)[a0->idx].x100, matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
-    q.w[1] = (u32)a2->e[a0->idx].m + a2->base;
+    q.w[1] = (u32) & (a2->bones + 1)[a0->idx].x100 + a2->unk_B0;
     q.w[3] = 0x6C010029;
     ((u128 *)p)[2] = q.q;
     q.q = 0;
@@ -2746,16 +2706,16 @@ f32 Mtx_MaxAxisScale(Vec *m) {
 /* model_animate */
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 
-E_Mdl_GetFrameData *Mdl_GetFrameData(O_Mdl_GetFrameData *o) {
+MdlFrame *Mdl_GetFrameData(MdlInstBlock *blk) {
     s32 k = sfx_all_sbss_00201F2C;
     MdlInst *h;
-    E_Mdl_GetFrameData *e;
+    MdlFrame *e;
 
-    if (o == NULL || (h = o->h) == NULL) {
+    if (blk == NULL || (h = blk->inst) == NULL) {
         return NULL;
     }
-    e = (E_Mdl_GetFrameData *)((s32)h + 0x40 + k * (h->bone_count * 0x140 + 0x200));
-    e->off = o->p - (u8 *)h;
+    e = (MdlFrame *)((s32)h + 0x40 + k * (h->bone_count * 0x140 + 0x200));
+    e->unk_B0 = blk->cur - (u8 *)h;
     return e;
 }
 

@@ -187,7 +187,6 @@ typedef struct {
 extern s32 D_002022C4;
 
 void MapObj_StopAnimImpl(s32 a0, u32 a1);
-void *Mdl_GetFrameData(void *);
 s32 Event_CheckTrigger(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);

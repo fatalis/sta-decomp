@@ -191,7 +191,6 @@ typedef struct {
     u8 b2 : 6;
 } BF_MapColl_RayCastAll;
 
-void *Mdl_GetFrameData(void *);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Coll_QueryMapCells(Tgt *, Mdl *, s32, u8, s32, s32 *, s32, Ent_MapObj_CheckActivate *,
         Obj_MapObj_QueryColliders *, s32);

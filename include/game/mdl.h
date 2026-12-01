@@ -107,11 +107,16 @@ typedef struct {
 extern MdlLights glow_init_bss_0030D0E0;
 
 /* One of an instance's two frames; bone 0 is the root. */
+/* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
+ * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8[0xB8];
-    MdlBone bones[1]; /* 0xC0 */
+    s32 kind; /* 0x00 MdlRes.kind, copied by Mdl_CreateInstance */
+    s32 unk_4;
+    u8 pad_8[8];
+    MdlLights lights; /* 0x10 */
+    s32 unk_B0;
+    u8 pad_B4[0xC];
+    MdlBone bones[1]; /* 0xC0 bone_count + 1 */
 } MdlFrame;
 
 /* An instance of a model: its motion state and two frames (MdlFrame) of boneCount + 1 bones,
@@ -154,6 +159,13 @@ typedef struct {
     u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
 
+/* What an instance handle points at: the pool block (core.h's Blk_Pool_Alloc) that holds it. */
+typedef struct {
+    MdlInst *inst;
+    u8 *cur;
+} MdlInstBlock;
+
 MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **res, s32 first_mesh, s32 count);
 f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
+MdlFrame *Mdl_GetFrameData(MdlInstBlock *blk);
 #endif

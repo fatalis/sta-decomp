@@ -85,7 +85,6 @@ extern f32 player_data_001F3870[0x4];
 
 s32 Sfx_LoadStam(void *, void *, u32);
 void *Pool_Alloc(void *, s32);
-void *Mdl_GetFrameData(void *);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(O *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_InitContext(void *, s32, s32, u32);

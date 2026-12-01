@@ -131,11 +131,6 @@ typedef struct {
     u8 f4[1];
 } Pool;
 
-typedef struct {
-    u8 pad[0xB0];
-    s32 off;
-} E_Mdl_GetFrameData;
-
 void Mdl_FlushLayer(void);
 void Mdl_Nop(void);
 void Mdl_ReleaseTexAnims(MdlRes **);
