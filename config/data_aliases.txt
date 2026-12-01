@@ -190,9 +190,6 @@ D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;
 /* save_system_start_bss_004BCBC0 */
-D_004BD311 = movie_bss_004BD310 + 0x1;
-D_004BD312 = movie_bss_004BD310 + 0x2;
-D_004BD313 = movie_bss_004BD310 + 0x3;
 /* save_system_step */
 D_004BC744 = save_system_step_bss_004BC380 + 0x3C4;
 /* sbss */
@@ -557,7 +554,6 @@ save_parse_rodata_001FD9C2 = save_parse_rodata_001FD9C0 + 0x2;
 save_parse_rodata_001FD9C3 = save_parse_rodata_001FD9C0 + 0x3;
 item_menu_draw_bss_004A32A4 = item_menu_draw_bss_004A32A0 + 0x4;
 item_menu_draw_bss_004A32AC = item_menu_draw_bss_004A32A8 + 0x4;
-movie_params_bss_004BD31C = movie_bss_004BD318 + 0x4;
 /* ui_anims, UiAnim_Step's words */
 ui_gauge_bss_0048699C = ui_anims + 0xC;
 ui_gauge_bss_004869A0 = ui_anims + 0x10;

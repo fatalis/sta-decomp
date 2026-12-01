@@ -177,11 +177,6 @@ typedef struct {
 
 typedef ThreadParam TP;
 
-extern u8 movie_bss_004BD310[];
-extern u8 D_004BD311[];
-extern u8 D_004BD312[];
-extern u8 D_004BD313[];
-extern Q_Movie_BuildUploadPacket *movie_params_bss_004BD31C[][2];
 extern s16 movie_bss_004BE0D4[];
 extern s16 D_004BE0D6[];
 extern O_MovieCb_VideoStream D_004BDF88;
@@ -248,6 +243,7 @@ u8 *D_004BDEC0[0x4]; /* also D_004BDEC4, D_004BDEC8, D_004BDECC */
 s32 D_004BD6C0[0x200];
 u32 D_004BD540[0x60];
 u32 D_004BD380[0x70];
+MovieFade movie_fade;
 s32 movie_sbss_00202400;
 s32 movie_sbss_002023FC;
 s32 movie_sbss_002023F8;
@@ -399,8 +395,7 @@ static inline u64 rgba_Movie_DisplayHandler(u8 r, u8 g, u8 b, u8 a) {
 }
 
 static inline u64 color_Movie_DisplayHandler(void) {
-    return rgba_Movie_DisplayHandler(
-            movie_bss_004BD310[0], D_004BD311[0], D_004BD312[0], D_004BD313[0]);
+    return rgba_Movie_DisplayHandler(movie_fade.r, movie_fade.g, movie_fade.b, movie_fade.alpha);
 }
 
 static inline u8 VoBuf_IsEmpty(VoBuf *b) {
@@ -429,13 +424,13 @@ s32 Movie_DisplayHandler(void) {
 
     movie_sbss_002023F8 = (*(volatile u64 *)0x12001000 >> 13) & 1;
     for (i = 0; i < 5; i++) {
-        if (movie_params_bss_004BD31C[i][0]) {
+        if (movie_fade.colour_regs[i][0]) {
             setreg_Movie_DisplayHandler(
-                    movie_params_bss_004BD31C[i][0], color_Movie_DisplayHandler(), 1);
+                    movie_fade.colour_regs[i][0], color_Movie_DisplayHandler(), 1);
         }
-        if (movie_params_bss_004BD31C[i][1]) {
+        if (movie_fade.colour_regs[i][1]) {
             setreg_Movie_DisplayHandler(
-                    movie_params_bss_004BD31C[i][1], color_Movie_DisplayHandler(), 1);
+                    movie_fade.colour_regs[i][1], color_Movie_DisplayHandler(), 1);
         }
     }
     if (movie_sbss_002023EC) {
@@ -491,9 +486,9 @@ Q_Movie_BuildUploadPacket *Movie_BuildUploadPacket(
     b->w[2] = 5;
     b->w[3] = 0;
     c = b + 1;
-    movie_params_bss_004BD31C[j][i] = c;
-    v = (u64)movie_bss_004BD310[0] | ((u64)D_004BD311[0] << 8) | ((u64)D_004BD312[0] << 16) |
-        ((u64)D_004BD313[0] << 24);
+    movie_fade.colour_regs[j][i] = c;
+    v = (u64)movie_fade.r | ((u64)movie_fade.g << 8) | ((u64)movie_fade.b << 16) |
+        ((u64)movie_fade.alpha << 24);
     c->w[0] = v & 0xFFFFFFFF;
     c->w[1] = v >> 32;
     c->w[2] = 1;
@@ -1814,17 +1809,17 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
     while (rem2 > 4 && p->xA8 != 3) {
         if (cb != NULL && trig == 0 && p->x8 > 10 && cb() != 0) {
             trig = 1;
-            *movie_bss_004BD318 = p->x8;
+            movie_fade.start_frame = p->x8;
         }
         if (trig != 0 && p->x8 > 10) {
-            d = p->x8 - *movie_bss_004BD318;
-            if (*movie_bss_004BD314 == 0 || d >= *movie_bss_004BD314) {
+            d = p->x8 - movie_fade.start_frame;
+            if (movie_fade.frames == 0 || d >= movie_fade.frames) {
                 *movie_bss_004BDFE8 = 1;
             } else {
-                *D_004BD313 = d * 127 / *movie_bss_004BD314;
+                movie_fade.alpha = d * 127 / movie_fade.frames;
                 if (movie_sdata_00201E70 != 0) {
                     v = *movie_bss_004BE0D0 -
-                        (u32)(*movie_bss_004BE0D0 * d) / (u32)*movie_bss_004BD314;
+                        (u32)(*movie_bss_004BE0D0 * d) / (u32)movie_fade.frames;
                     if (v > 0x3FFF) {
                         v = 0;
                     }
@@ -1981,13 +1976,13 @@ s32 Movie_Start(
     *movie_bss_004BE0D0 = arg4;
     Movie_PlayFile(arg0, arg3);
     Movie_ClearScreen((void *)movie_bss_004BE080, 0);
-    *movie_bss_004BD310 = 0;
-    *D_004BD311 = 0;
-    *D_004BD312 = 0;
-    *D_004BD313 = 0;
-    *movie_bss_004BD314 = 0;
-    *movie_bss_004BD318 = 0;
-    memset(movie_params_bss_004BD31C, 0, 0x28);
+    movie_fade.r = 0;
+    movie_fade.g = 0;
+    movie_fade.b = 0;
+    movie_fade.alpha = 0;
+    movie_fade.frames = 0;
+    movie_fade.start_frame = 0;
+    memset(movie_fade.colour_regs, 0, 0x28);
     return 0;
 }
 

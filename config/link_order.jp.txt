@@ -607,7 +607,6 @@ src/game/save/save_system_start.c
 src/game/data/sjis_table.c
 src/game/data/credits_bss.c
 src/game/save/save_system_step.c
-src/game/data/movie_bss.c
 src/game/save/save_system_update.c
 src/game/core/movie_file.c
 src/game/data/gs_text_sdata.c

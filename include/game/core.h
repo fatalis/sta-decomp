@@ -70,6 +70,22 @@ typedef struct {
     s32 w[4];
 } Q_Movie_BuildUploadPacket;
 
+/* The movie's clear colour and fade-out (Movie_SetParams): once the cancel callback fires at
+   movie frame start_frame, alpha rises to 127 over frames frames; colour_regs are the packets'
+   RGBA register words Movie_DisplayHandler rewrites. */
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 alpha;
+    s32 frames;
+    s32 start_frame;
+    Q_Movie_BuildUploadPacket *colour_regs[5][2];
+    u8 pad_34[0x3C];
+} MovieFade;
+
+extern MovieFade movie_fade;
+
 typedef struct {
     s32 lo, hi, reg, pad;
 } Q_Movie_BuildCopyPacket;

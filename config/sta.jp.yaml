@@ -1077,8 +1077,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004BC2D0, name: game/sound/map_se_load }
       - { start: 0x101E80, type: .bss, vram: 0x004BC2F0, name: game/data/credits_bss }
       - { start: 0x101E80, type: .bss, vram: 0x004BC360, name: game/save/save_system_step }
-      - { start: 0x101E80, type: .bss, vram: 0x004BD310, name: game/data/movie_bss }
-      - { start: 0x101E80, type: .bss, vram: 0x004BD380, name: game/core/movie }
+      - { start: 0x101E80, type: .bss, vram: 0x004BD310, name: game/core/movie }
       - { start: 0x101E80, type: .bss, vram: 0x004BE0E0, name: game/core/map_sheet }
       # --- tools/carve.py: generated up to here ---
   - [0x101E80]

@@ -209,8 +209,6 @@ extern s32 model_layer_sbss_00201FF8;
 extern s32 model_layer_sbss_00201FFC;
 extern s32 model_layer_sbss_00202000;
 extern s32 model_layer_sbss_00202004;
-extern s32 movie_bss_004BD314[];
-extern s32 movie_bss_004BD318[];
 extern s32 movie_sbss_002023EC;
 extern s32 movie_sbss_002023F0;
 extern s32 movie_sbss_002023F4;
