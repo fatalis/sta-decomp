@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/map.h"
 #include "game/map_object.h"
 #include "game/effect.h"
 
@@ -14,7 +15,6 @@ typedef struct {
 } Sub;
 
 extern s32 map_sbss_00201E80;
-extern MapObjArea **player_sbss_002022BC;
 
 static inline s32 isActiveSfxSlot(MapObjArea **slot) {
     s32 active;

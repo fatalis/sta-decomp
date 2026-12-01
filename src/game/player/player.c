@@ -184,14 +184,8 @@ typedef struct {
     f32 x24;
 } R;
 
-typedef struct {
-    u8 pad[0x10];
-    f32 x, y, z;
-} P_Player_UpdateFrame;
-
 extern Flags8 D_00222A50[];
 extern u8 player_bss_004B4C40[0x10];
-extern s32 player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
 extern s32 gs_packet_sdata_00201C5C;
 extern f32 player_data_001F2080[];
@@ -472,24 +466,24 @@ void Player_UpdateArea(Actor *a) {
         return;
     }
     s1 = (S1 *)p->unk_D0.vertex;
-    (*(MapObjArea ***)&player_sbss_002022BC) = 0;
+    player_sbss_002022BC = 0;
     if (E80[2] != 0) {
         n = MapObj_FindCollider(*E80[2], &p->unk_D0);
         if (n != 0) {
-            (*(MapObjArea ***)&player_sbss_002022BC) = E80[2];
+            player_sbss_002022BC = E80[2];
         }
     }
     if (E80[3] != 0 && n == 0) {
         n = MapObj_FindCollider(*E80[3], &p->unk_D0);
         if (n != 0) {
-            (*(MapObjArea ***)&player_sbss_002022BC) = E80[3];
+            player_sbss_002022BC = E80[3];
         }
     }
     if (n != 0) {
         MapObjArea **h;
 
         e = 0;
-        h = (*(MapObjArea ***)&player_sbss_002022BC);
+        h = player_sbss_002022BC;
         if (n->area_link != -1) {
             e = &((T158 *)(*h)->sys)->x36[n->area_link * 8];
         }
@@ -499,7 +493,7 @@ void Player_UpdateArea(Actor *a) {
     } else if (p->base->floor_entry != 0) {
         mm = (MapObjArea *)p->base->area;
         e = 0;
-        (*(MapObjArea ***)&player_sbss_002022BC) = (MapObjArea **)Map_FindLoaded((s32)mm);
+        player_sbss_002022BC = (MapObjArea **)Map_FindLoaded((s32)mm);
         if (p->base->floor_entry->area_link != -1) {
             e = &((T158 *)mm->sys)->x36[p->base->floor_entry->area_link * 8];
         }
@@ -507,13 +501,12 @@ void Player_UpdateArea(Actor *a) {
             Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
         }
     }
-    if ((*(MapObjArea ***)&player_sbss_002022BC) != 0 &&
-            (m = *(*(MapObjArea ***)&player_sbss_002022BC)) != 0) {
+    if (player_sbss_002022BC != 0 && (m = *player_sbss_002022BC) != 0) {
         if (sound_sbss_002022B8 != m->id) {
-            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != (*(MapObjArea ***)&player_sbss_002022BC)) {
+            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != player_sbss_002022BC) {
                 MapObj_SendEvent(*E80[2], 0);
             }
-            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != (*(MapObjArea ***)&player_sbss_002022BC)) {
+            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != player_sbss_002022BC) {
                 MapObj_SendEvent(*E80[3], 0);
             }
             MapObj_SendEvent(m, 1);
@@ -1423,13 +1416,12 @@ go:
             }
             ItemObj_Free((void *)(o));
         } else if (!s->w13) {
-            if (o->pool == 0 && (k = o->unk_AA) != 0 &&
-                    ((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL &&
-                    *((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL) {
+            if (o->pool == 0 && (k = o->unk_AA) != 0 && player_sbss_002022BC != NULL &&
+                    *player_sbss_002022BC != NULL) {
                 memset(&msg, 0, 0x30);
                 msg.type = 5;
                 msg.a = k;
-                msg.b = **((s32 **)(*(MapObjArea ***)&player_sbss_002022BC));
+                msg.b = (*player_sbss_002022BC)->id;
                 Event_CheckTrigger(&msg);
             }
             ItemObj_PickUp(o);
@@ -2655,10 +2647,10 @@ void PlayerProc_Collide(Actor *a) {
     Vec dir;
 
     p = &a->body->ctl;
-    if (player_sbss_002022BC == (&map_sbss_00201E80.b)[2]) {
+    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[2]) {
         player_sbss_002022D8 = 0;
     }
-    if (player_sbss_002022BC == (&map_sbss_00201E80.b)[3]) {
+    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[3]) {
         player_sbss_002022D8 = 1;
     }
     memset(&p->unk_130, 0, 0x40);
@@ -4396,20 +4388,13 @@ void Player_UpdateFrame(void) {
     }
     if (v != NULL) {
         ((PlayerData *)player_sdata_00201E20)->unk_F = sound_sbss_002022B8;
-        if (((P_Player_UpdateFrame **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL &&
-                *((P_Player_UpdateFrame **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL) {
+        if (player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL) {
             ((PlayerData *)player_sdata_00201E20)->pos[0] =
-                    (s32)(v->pos.x -
-                            (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&player_sbss_002022BC)))
-                                    ->x);
+                    (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
             ((PlayerData *)player_sdata_00201E20)->pos[1] =
-                    (s32)(((f32 *)&v->pos)[1] -
-                            (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&player_sbss_002022BC)))
-                                    ->y);
+                    (s32)(((f32 *)&v->pos)[1] - (*player_sbss_002022BC)->offset.y);
             ((PlayerData *)player_sdata_00201E20)->pos[2] =
-                    (s32)(((f32 *)&v->pos)[2] -
-                            (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&player_sbss_002022BC)))
-                                    ->z);
+                    (s32)(((f32 *)&v->pos)[2] - (*player_sbss_002022BC)->offset.z);
         } else {
             ((PlayerData *)player_sdata_00201E20)->pos[0] = (s32)v->pos.x;
             ((PlayerData *)player_sdata_00201E20)->pos[1] = (s32)v->pos.y;

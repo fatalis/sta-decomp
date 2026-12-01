@@ -34,7 +34,6 @@ typedef struct {
     u8 pad21[7];
 } E28;
 
-extern MapObjArea **player_sbss_002022BC;
 extern s32 D_002022C4;
 extern s32 map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;

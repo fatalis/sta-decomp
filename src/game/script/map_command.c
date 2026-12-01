@@ -79,7 +79,6 @@ typedef struct {
 
 extern MapObjArea **map_sbss_00201E88[2];
 extern u8 door_sbss_00202030[4];
-extern s32 **player_sbss_002022BC;
 extern s32 map_sbss_00201E80;
 extern s32 game_main_sbss_00201E94;
 extern Mtx matrix_from_data_001F2170;
@@ -777,7 +776,7 @@ void MapCmd_GetValue(ScriptCmd *a) {
         }
         var_3 = 0;
         if (var_5 != 0) {
-            var_3 = **player_sbss_002022BC;
+            var_3 = (*player_sbss_002022BC)->id;
         }
         *temp_2 = var_3;
     }

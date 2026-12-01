@@ -91,7 +91,6 @@ typedef struct {
 } P158;
 
 extern Mtx matrix_from_data_001F2170;
-extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
 extern MapObjArea **map_sbss_00201E88[2];
 extern s32 map_sbss_00201E80;

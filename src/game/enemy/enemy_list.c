@@ -164,7 +164,6 @@ extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
 extern Flags8 D_00222A50[];
 extern MapObjArea **map_sbss_00201E80[2];
-extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];

@@ -28,6 +28,9 @@ typedef union {
     Vec v[2];
 } Q2;
 
+extern MapObjArea *
+        *player_sbss_002022BC; /* the loaded area the player stands in (Player_UpdateArea) */
+
 s16 Map_GetLightIndex(s32 id, s32 base);
 void Map_RecenterWorld(void);
 void Map_SetupAmbient(void);
