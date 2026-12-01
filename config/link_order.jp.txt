@@ -552,7 +552,6 @@ src/game/sound/sound_driver_call.c
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c
 src/game/sound/bgm.c
-src/game/sound/se_flush.c
 src/game/sound/se_update_status.c
 src/game/sound/se.c
 src/game/sound/se_dma.c

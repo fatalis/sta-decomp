@@ -551,7 +551,6 @@ segments:
       - [0x0D8C50, c, game/sound/stream]
       - [0x0D8E70, c, game/sound/sound_driver_flush]
       - [0x0D8FA0, c, game/sound/bgm]
-      - [0x0D9E30, c, game/sound/se_flush]
       - [0x0D9FC0, c, game/sound/se_update_status]
       - [0x0DA1D0, c, game/sound/se]
       - [0x0DB510, c, game/sound/se_dma]
@@ -907,6 +906,7 @@ segments:
       - [0x101DC4, .sdata, game/data/sdata_201C98_201DC4]
       - [0x101E38, .sdata, game/sound/sound_driver_call]
       - [0x101E3C, .sdata, game/data/sdata_201C98_201E3C]
+      - [0x101E3C, .sdata, game/sound/se_update_status]
       - [0x101E44, .sdata, game/ui/credits]
       - [0x101E50, .sdata, game/ui/shop_menu]
       - [0x101E54, .sdata, game/sound/map_se_stream]
@@ -1094,7 +1094,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/data/pad_state }
       - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/sound/sound_driver_call }
       - { start: 0x101E80, type: .bss, vram: 0x004B9F20, name: game/sound/bgm }
-      - { start: 0x101E80, type: .bss, vram: 0x004BA040, name: game/sound/se_flush }
+      - { start: 0x101E80, type: .bss, vram: 0x004BA000, name: game/sound/se_update_status }
       - { start: 0x101E80, type: .bss, vram: 0x004BA2E0, name: game/sound/se }
       - { start: 0x101E80, type: .bss, vram: 0x004BAA20, name: game/sound/se_dma }
       - { start: 0x101E80, type: .bss, vram: 0x004BAA70, name: game/ui/shop_menu }
