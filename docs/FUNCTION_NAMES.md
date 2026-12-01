@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 102 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 200 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 716 |
-| 0 | best guess from shape and callees | 1206 |
+| 0 | best guess from shape and callees | 1205 |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 197 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 717 |
@@ -118,6 +118,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A06B0` | `Shop_Confirm` -> `Shop_ConfirmHeal`, 0 -> 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
 | 2026-12-01 | `001CC6F0` | `Equip_DamageOnHit` -> `Equip_WearWeaponOnHit`, 0 -> 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
 | 2026-12-01 | `001CC830` | `Equip_DamageArmor` -> `Equip_WearArmor`, 0 -> 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
+| 2026-12-01 | `001E1E70` | `GsText_SetBuffer` -> `GsText_SetFont`, 0 -> 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
 
 ## Functions
 
@@ -2194,7 +2195,7 @@ A certainty change without a rename is logged the same way.
 | `001E1D70` | MapSe_Init | 0 |  |
 | `001E1E08` | GsText_Alloc | 0 |  |
 | `001E1E50` | AlignUp | 3 |  |
-| `001E1E70` | GsText_SetBuffer | 0 |  |
+| `001E1E70` | GsText_SetFont | 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
 | `001E1E80` | GsText_SetQword | 0 |  |
 | `001E1EA8` | GsText_SetFlag | 0 |  |
 | `001E1EE0` | GsText_PackColor | 0 |  |
