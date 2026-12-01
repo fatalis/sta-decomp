@@ -180,7 +180,6 @@ void Player_StartAttackMotion(u8 a0);
 void Player_StartMagicMotion(u8 a0);
 void Player_StartSwitchMotion(u8 a0);
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
-s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);

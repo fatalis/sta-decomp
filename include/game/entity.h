@@ -48,6 +48,7 @@ MdlBone *Actor_GetBone(s32 a_in, u32 idx_in);
 void Actor_ResolveActorCollisionB(Actor *arg0_in, f32 unused1);
 void Actor_ResolveActorCollision(Actor *arg0_in, f32 unused1);
 void Actor_ResolveGround(Actor *a, f32 unused1);
+void Combat_ProcessHit(Actor *a0, Attack *a1, Actor *a2, s32 a3);
 void Actor_ResolveWallCollision(Actor *a, f32 unused1);
 void Actor_Translate(Actor *arg0, Vec *arg1);
 void Actor_UpdateAttachedColliders(Actor *arg0);

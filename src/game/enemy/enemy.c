@@ -301,7 +301,7 @@ f32 Enemy_GetHeightAboveFloor(Actor *arg0) {
     return var_f0;
 }
 
-void Enemy_SetPartValue(Actor *s, u8 i, s16 v) {
+void Enemy_SetPartValue(Actor *s, u8 i, s32 v) {
     s->unk_6B4[i] = v;
 }
 

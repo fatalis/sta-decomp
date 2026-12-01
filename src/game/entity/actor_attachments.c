@@ -404,8 +404,8 @@ void Actor_Translate(Actor *arg0, Vec *arg1) {
     }
 }
 
-void Combat_ProcessHitWrap(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Combat_ProcessHit(arg0, (void *)arg1, arg2, arg3);
+void Combat_ProcessHitWrap(Actor *arg0, Attack *arg1, Actor *arg2, s32 arg3) {
+    Combat_ProcessHit(arg0, arg1, arg2, arg3);
 }
 
 u8 Actor_IsFlag1Clear(s32 arg0, s32 arg1, ActorPart *s) {

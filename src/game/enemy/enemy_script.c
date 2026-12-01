@@ -1307,7 +1307,7 @@ void EnemyCmd_ResolveHit(ScriptCmd *o) {
 }
 
 void EnemyCmd_SetPartValue(ScriptCmd *arg0) {
-    Enemy_SetPartValue(enemy_script_sbss_00201FA8->owner, (s32)arg0->args[0].v.uc,
+    Enemy_SetPartValue(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc,
             (arg0->args[1].v.uc |
                     ((arg0->args[2].v.uc * 8) |
                             ((arg0->args[3].v.uc << 6) |
