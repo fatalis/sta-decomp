@@ -1,7 +1,6 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-
 s32 Mc_StepMkdir(void) {
     McState *m = &mc_state_004B63B8;
     s32 res;
