@@ -11,7 +11,6 @@ extern Vec matrix_from_data_001F2140;
 extern f32 matrix_from_data_001F2160[0x4];
 
 u16 Rand_Next(void);
-Actor *ActorList_Next(s32 *);
 u16 Enemy_GetCurrentParamIdx(Actor *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 

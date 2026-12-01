@@ -15,8 +15,6 @@ typedef struct {
     u8 xC3;
 } Stat;
 
-void Player_GetForwardVector(Vec *);
-
 u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
     ActorPart *e = &a->parts[i];
     s32 v = e->value + d;

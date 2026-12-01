@@ -83,7 +83,6 @@ extern E fx_proc_data_001F1EA0[];
 
 u32 Enemy_GetCurrentParamIdx(Actor *);
 void sceVu0CopyVector(void *, void *);
-Actor *ActorList_Next(s32 *);
 void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void sceVu0ApplyMatrix(void *, void *, void *);

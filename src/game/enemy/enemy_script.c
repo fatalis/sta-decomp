@@ -89,14 +89,11 @@ extern Float2 enemy_script_sdata_00201C50;
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
 u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
-Vec *Player_GetRotationPtr(void);
-void Player_CopyPosition(s8 *);
 void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(void *, void *);
 void sceVu0CopyVector(void *, void *);
 s32 Script_SendEvent(void *, s32, void *);
 s32 Script_GetResultU8(void *, u8, s32);
-Actor *ActorList_Next(s32 *);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsDead(Actor *);
 s32 Rand_Next(void);
@@ -108,7 +105,6 @@ u64 Player_GetFlag521b5(void);
 void sceVu0ScaleVector(f32, Vec *, Vec *);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
 void Enemy_Kill(void *arg0, u8 arg1);
-s32 Player_GetBody(void);
 s8 Player_HoldItem(s16, u8, Vec *, Vec *);
 s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
 u16 Enemy_GetCurrentParamIdx(Actor *);
@@ -174,11 +170,11 @@ f32 Enemy_GetYawToPlayer(Actor *a) {
 }
 
 f32 Enemy_GetDistSqToPlayer(Actor *o) {
-    f32 v[4];
+    Vec v;
 
-    Player_CopyPosition(v);
-    sceVu0SubVector(v, v, &o->body->ctl.body->pos.x);
-    return sqrtf(sceVu0InnerProduct(v, v));
+    Player_CopyPosition(&v);
+    sceVu0SubVector(&v, &v, &o->body->ctl.body->pos);
+    return sqrtf(sceVu0InnerProduct(&v, &v));
 }
 
 void Enemy_CopyVec690(Actor *obj, Vec *v) {
@@ -1660,7 +1656,7 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     sceVu0CopyVector(&A_EnemyCmd_Nop, (Vec *)Enemy_GetPositionPtr(o));
     A_EnemyCmd_Nop.y -= 100.0f;
     A_EnemyCmd_Nop.w = 1.0f;
-    sceVu0CopyVector(&B, (Vec *)Player_GetBody());
+    sceVu0CopyVector(&B, &Player_GetBody()->pos);
     B.w = 1.0f;
     memset(&buf, 0, 0x40);
     if ((&map_sbss_00201E80)[2]) {

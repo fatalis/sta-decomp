@@ -488,31 +488,30 @@ u8 Enemy_GetAttachMatrix(u16 *flag, Arg *a, Mtx_Enemy_GetAttachMatrix out) {
     return changed;
 }
 
-void ActorList_TranslateAll(f32 *arg0_in) {
-    s32 arg0 = (s32)arg0_in;
+void ActorList_TranslateAll(Vec *arg0) {
     s32 i;
-    s8 **o;
-    s8 ***pp;
-    s8 *a;
-    s8 *t;
+    Actor **o;
+    Actor ***pp;
+    Actor *a;
+    ActorBody *t;
+    Vec *v;
 
     pp = enemy_list_bss_004A4570;
     for (i = 0; i < 0x81; i++) {
         o = *pp;
         if (o != NULL) {
             a = *o;
-            if ((M2C_FIELD(a, u8 *, 0x5A0) & 1) &&
-                    ((u64)((s64)M2C_FIELD(a, u8 *, 0x5A0) << 61) >> 63)) {
-                t = M2C_FIELD(a, s8 **, 0x518);
-                sceVu0AddVector(t, t, (void *)arg0);
-                a = M2C_FIELD(*o, s8 **, 0x518) + 0x10;
-                sceVu0AddVector(a, a, (void *)arg0);
-                a = M2C_FIELD(*o, s8 **, 0x518) + 0x1C0;
-                sceVu0AddVector(a, a, (void *)arg0);
-                a = M2C_FIELD(t, s8 **, 0x190) + 0x100;
-                sceVu0AddVector(a, a, (void *)arg0);
-                a = M2C_FIELD(*o, s8 **, 0x518) + 0x90;
-                sceVu0AddVector(a, a, (void *)arg0);
+            if ((a->unk_5A0.b & 1) && a->unk_5A0.f.b2) {
+                t = a->body;
+                sceVu0AddVector(&t->pos, &t->pos, arg0);
+                v = &(*o)->body->unk_10;
+                sceVu0AddVector(v, v, arg0);
+                v = &(*o)->body->ctl.pos;
+                sceVu0AddVector(v, v, arg0);
+                v = &t->ctl.base->unk_100;
+                sceVu0AddVector(v, v, arg0);
+                v = &(*o)->body->m.m[3];
+                sceVu0AddVector(v, v, arg0);
                 Actor_Translate(*o, arg0);
             }
         }

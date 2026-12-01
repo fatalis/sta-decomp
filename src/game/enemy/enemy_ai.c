@@ -134,8 +134,8 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
             Enemy_ExecMoveCmdInt(a, 0);
         }
         if (!Enemy_IsDead(a) && !(u8)busy) {
-            Enemy_CopyVec660(a, (s8 *)a + 0x620);
-            Enemy_CopyVec670(a, (s8 *)a + 0x630);
+            Enemy_CopyVec660(a, &a->unk_620[0]);
+            Enemy_CopyVec670(a, &a->unk_620[1]);
             B613(a) = 0xFA;
         }
         Enemy_UpdateMovement(a);

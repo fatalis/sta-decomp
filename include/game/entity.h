@@ -56,7 +56,7 @@ void Actor_ResolveActorCollisionB(Actor *arg0_in, f32 unused1);
 void Actor_ResolveActorCollision(Actor *arg0_in, f32 unused1);
 void Actor_ResolveGround(Actor *a, f32 unused1);
 void Actor_ResolveWallCollision(Actor *a, f32 unused1);
-void Actor_Translate(s8 *arg0, s32 arg1_in);
+void Actor_Translate(Actor *arg0, Vec *arg1);
 void Actor_UpdateAttachedColliders(Actor *arg0);
 void Actor_UpdateBones(Actor *a_in);
 void Actor_UpdateTransform(Actor *a, f32 f, s32 flag);

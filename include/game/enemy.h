@@ -198,7 +198,7 @@ void Enemy_UpdateTimers(Actor *, f32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s32 ActorList_FromHandle(u16 *p);
 void ActorList_Init(void *arg0_in, s32 arg1);
-void ActorList_TranslateAll(f32 *arg0_in);
+void ActorList_TranslateAll(Vec *arg0);
 Actor **EnemyData_Alloc(u16 id);
 void EnemyMgr_FreeSlot(Actor **arg0);
 s32 EnemyType_LoadTable(s8 *p);
@@ -344,6 +344,7 @@ u8 Enemy_PickNearestWaypointToward(s8 *a, s8 *b, Vec *c);
 u8 Waypoint_GetLink(s8 *arg0_in, u8 arg1_in, u8 arg2_in);
 s32 Waypoint_Get(s8 *arg0_in, u8 arg1_in);
 void EnemyCmd_StopEffect(u16 *a0);
+Actor *ActorList_Next(s32 *it);
 Actor *ActorList_GetCount(void);
 Actor *ActorList_SetCount(Actor *arg0);
 Actor **ActorList_FindFree(void);

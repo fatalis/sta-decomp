@@ -104,7 +104,6 @@ extern s16 script_data_001F1C50[];
 
 extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
 extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
-s32 Player_GetBody(void);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 /* The definition returns u8 (lbu); this unit compares the result at s32, and a u8
    result or a cast or a local changes the code here. */
@@ -115,7 +114,6 @@ u8 EnemyScr_Event2001(Actor *, u8);
 void EnemyScr_Event200B(s8 *, u8);
 void EnemyScr_Event200COnHit(s8 *, u8, u8);
 void Player_OnHitEnemy(s8 *, s32, s32, u8);
-Actor *ActorList_Next(s32 *);
 void Actor_ClosestOnSegment(f32, f32 *, f32 *, Vec *, Vec *);
 void Draw_ShadowDisc(void *);
 void *Player_GetPosition(void);
@@ -147,7 +145,7 @@ void Actor_BuildLookMatrix(Actor *a0, Vec *mat) {
     f32 r;
 
     up = actor_data_001F1C80.v;
-    sceVu0SubVector(&m[2], &mat[3], ((Vec *)Player_GetBody()));
+    sceVu0SubVector(&m[2], &mat[3], &Player_GetBody()->pos);
     sceVu0Normalize(&m[2], &m[2]);
     sceVu0Normalize(&e, &mat[2]);
     d = sceVu0InnerProduct(&e, &m[2]);

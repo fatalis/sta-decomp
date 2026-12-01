@@ -307,7 +307,6 @@ void Map_LoadArea(void *, void *, s32);
 s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
-void Player_GetForwardVector(Vec *);
 void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
