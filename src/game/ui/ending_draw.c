@@ -19,7 +19,6 @@ void func_00100000(void);
 extern const s32 ending_draw_rodata_00201A70[0x44];
 
 void *Msg_GetText(int);
-void Ui_DrawSpriteRotated(f32, s32, s32 *, s32 *, UiColor *, s32);
 s32 Strm_PlayFile(const s32 *, s32, s32);
 
 f32 ending_draw_sbss_0020241C;
@@ -96,7 +95,7 @@ void Ending_Draw(void) {
 
     c2.w = 0;
     c2.b[3] = ending_draw_sbss_00202414;
-    Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &c2, 0);
+    Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &c2, 0.0f, 0);
     Ui_BeginSprites();
     list = MenuLayout_Get(0)->lists[15];
     base = MenuLayout_GetGroups(0);

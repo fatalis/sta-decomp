@@ -259,7 +259,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 o->color.b[1] = 0x40;
                 o->color.b[2] = 0x40;
             }
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
             return;
         }
         if (kind == 500) {
@@ -267,7 +267,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             col.w = 0x30808080;
             s.x = o->left;
             s.y = o->top;
-            Ui_DrawSprite(b->tex, &b->rect, &b->uv.v, &col, &s, kind);
+            Ui_DrawSprite(b->tex, b->rect, b->uv.v, &col, &s, kind);
         }
         if (kind == 501) {
             col.w = 0x80808080;

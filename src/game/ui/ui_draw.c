@@ -52,7 +52,7 @@ void Ui_BeginSprites(void) {
     }
 }
 
-static inline void rot(Vec2 *p, f32 *m) {
+static inline void rot(Vec2 *p, const f32 *m) {
     Vec2 t;
 
     t.x = p->x * m[0] + p->y * m[1];
@@ -60,16 +60,13 @@ static inline void rot(Vec2 *p, f32 *m) {
     *p = t;
 }
 
-void Ui_DrawSprite(Texture *tex, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode) {
-    f32 *r = (f32 *)r_in;
-    f32 *uv = (f32 *)uv_in;
-    u8 *col = (u8 *)col_in;
-    f32 *m = (f32 *)m_in;
+void Ui_DrawSprite(Texture *tex, const f32 *r, const f32 *uv, const UiColor *color,
+        const UiXform *m, s32 mode) {
     Vec2 p0, p1, p2, p3;
     Qword q;
     Qword *p;
 
-    if (col[3] < 2) {
+    if (color->b[3] < 2) {
         return;
     }
     switch (mode) {
@@ -114,25 +111,25 @@ void Ui_DrawSprite(Texture *tex, void *r_in, void *uv_in, void *col_in, void *m_
         p3.y = r[1];
         break;
     }
-    rot(&p0, m);
-    rot(&p1, m);
-    rot(&p2, m);
-    rot(&p3, m);
-    p0.x += m[4];
-    p0.y += m[5];
-    p1.x += m[4];
-    p1.y += m[5];
-    p2.x += m[4];
-    p2.y += m[5];
-    p3.x += m[4];
-    p3.y += m[5];
+    rot(&p0, m->m);
+    rot(&p1, m->m);
+    rot(&p2, m->m);
+    rot(&p3, m->m);
+    p0.x += m->x;
+    p0.y += m->y;
+    p1.x += m->x;
+    p1.y += m->y;
+    p2.x += m->x;
+    p2.y += m->y;
+    p3.x += m->x;
+    p3.y += m->y;
     if (ui_draw_sdata_00201CD4 != tex || ui_draw_sbss_0020206C >= 16) {
         Ui_BeginSprites();
         ui_draw_sdata_00201CD4 = tex;
     }
     p = ((Qword(*)[9])ui_gauge_bss_0048C4B0)[ui_draw_sbss_0020206C];
-    q.w[0] = (((col[3] * ui_draw_sdata_00201CD8) / 128) << 24) | (col[2] << 16) | (col[1] << 8) |
-             col[0];
+    q.w[0] = (((color->b[3] * ui_draw_sdata_00201CD8) / 128) << 24) | (color->b[2] << 16) |
+             (color->b[1] << 8) | color->b[0];
     q.w[1] = 0;
     q.w[2] = 1;
     q.w[3] = 0;
@@ -190,12 +187,13 @@ void Ui_SetAlphaClamped(s32 v) {
     ui_draw_sdata_00201CD8 = v;
 }
 
-void Ui_DrawSpriteRotated(Texture *tex, f32 *r, f32 *uv, u8 *col, f32 ang) {
+void Ui_DrawSpriteRotated(
+        Texture *tex, const f32 *r, const f32 *uv, const UiColor *color, f32 ang, s32 unused) {
     f32 cx, cy, hw, hh, s, c;
     E *e;
     Qword q;
 
-    if (col[3] < 2) {
+    if (color->b[3] < 2) {
         return;
     }
     if (ui_draw_sdata_00201CD4 != tex || ui_draw_sbss_0020206C >= 16) {
@@ -209,8 +207,9 @@ void Ui_DrawSpriteRotated(Texture *tex, f32 *r, f32 *uv, u8 *col, f32 ang) {
     cy = r[1] + hh;
     s = sinf(ang);
     c = cosf(ang);
-    q.w[0] = col[0] |
-             ((col[1] << 8) | ((col[2] << 16) | ((col[3] * ui_draw_sdata_00201CD8 / 128) << 24)));
+    q.w[0] = color->b[0] |
+             ((color->b[1] << 8) |
+                     ((color->b[2] << 16) | ((color->b[3] * ui_draw_sdata_00201CD8 / 128) << 24)));
     q.w[1] = 0;
     q.w[2] = 1;
     q.w[3] = 0;

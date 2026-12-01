@@ -36,8 +36,8 @@ void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
         col.w = 0x80808080;
         col.b[3] = 0x30;
         Color_Pulse(hud_draw_sbss_002020D4, &col);
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &col, &t, a2);
     } else {
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &a0->color, &t, a2);
+        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);
     }
 }

@@ -166,7 +166,7 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     if (id < 2000) {
         t.x = o->x;
         t.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         return;
     }
     if ((f = e->location) != 0 && s0 == 0) {

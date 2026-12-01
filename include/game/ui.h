@@ -401,7 +401,10 @@ void UiAnim_Set(s32 i, UiAnimDraw *draw, UiAnimList *list);
 s32 UiAnim_SetTarget(s32 i, s32 direct, f32 target);
 void Ui_SetOffsetB(s32 *arg0_in, s32 arg1);
 void Ui_SetOffset(s32 arg0, s32 arg1);
-void Ui_DrawSprite(Texture *tex, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode);
+void Ui_DrawSpriteRotated(
+        Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color, f32 angle, s32 unused);
+void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color,
+        const UiXform *m, s32 mode);
 void Ui_SetGlobalFlag(s32 *arg0_in);
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawWindow(UiElem *e);

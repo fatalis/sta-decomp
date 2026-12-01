@@ -4,19 +4,17 @@
 
 extern UiElem map_sheet_bss_004BE0E0;
 
-void Ui_DrawSpriteRotated(f32, s32, void *, void *, void *, s32);
-
 void MapSheet_Open(s32 arg0) {
     map_sheet_sdata_00201E78 = arg0;
     Menu_SetSubMode(0x11);
 }
 
 void MapSheet_Draw(void) {
-    ColorWord s;
+    UiColor s;
 
     s.w = 0;
     s.b[3] = (s32)map_sheet_sbss_00202404 / 2.0f;
-    Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &s, 0);
+    Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &s, 0.0f, 0);
     Ui_BeginSprites();
     map_sheet_bss_004BE0E0.x = 150.0f;
     map_sheet_bss_004BE0E0.y = 50.0f;

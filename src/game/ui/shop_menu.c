@@ -126,7 +126,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
             o->color.b[1] = 0x40;
             o->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         return;
     }
     switch (id) {
@@ -340,7 +340,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             o->color.b[1] = 0x40;
             o->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
         return;
     }
     switch (mode) {
@@ -355,7 +355,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         buf.x = o->left;
         buf.y = o->top;
         r = &q[16];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->color.b, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
         return;
     }
     case 0x25C: {
@@ -365,7 +365,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         buf.x = o->left;
         buf.y = o->top;
         r = &q[16];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->color.b, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
         return;
     }
     case 0x25D:
@@ -450,7 +450,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         buf.x = o->left;
         buf.y = o->top;
         r = &q[17];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->color.b, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
         return;
     }
     case 0x260: {
@@ -460,7 +460,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         buf.x = o->left;
         buf.y = o->top;
         r = &q[17];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->color.b, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
         return;
     }
     case 0x261:
@@ -484,7 +484,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x3E8:
         buf.x = o->x;
         buf.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
         return;
     case 0x3E9: {
         c9.w = 0x80808080;
@@ -625,7 +625,7 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
             }
             break;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
     }
     if (n == id - 1500) {
         shop_menu_sbss_00202368 = 32.0f + o->left + 75.0f * sinf(0.1f * shop_menu_sbss_0020235C);
@@ -772,7 +772,7 @@ void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
         buf = D_001F3A30;
         buf.x = o->x;
         buf.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
         return;
     }
     switch (mode) {

@@ -138,7 +138,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
             o->color.b[1] = 0x40;
             o->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         return;
     }
     if (id == 500) {

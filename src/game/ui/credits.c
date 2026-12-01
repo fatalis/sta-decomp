@@ -186,7 +186,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     if (kind < 100) {
         col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         return;
     }
     switch (kind) {
@@ -199,7 +199,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
         col.w = o->color.w;
         f = f < 0.0f ? 0.0f : f;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         return;
     case 0x66:
         Ui_BeginSprites();
@@ -222,7 +222,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
         col.c.r = 0x96;
         col.c.g = 0xAA;
         col.c.b = 0x96;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         Ui_BeginSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
@@ -231,7 +231,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     default:
         col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         return;
     }
 }
@@ -249,12 +249,12 @@ void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     case 0xC8:
         col.w = a0->color.w;
         col.b[3] = col.b[3] * D_00202356 / 127;
-        v.x = *(f32 *)(a0 + 0x0);
+        v.x = a0->rect.f[0];
         v.z = a0->rect.f[2];
         v.y = a0->rect.f[1];
         v.w = a0->rect.f[3];
         Color_Pulse(hud_draw_sbss_002020D4, &col);
-        Ui_DrawSprite(a0->tex, &v, &a0->uv, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, &v.x, a0->uv.v, &col, &t, a2);
         break;
     case 0xC9:
         col.b[3] = D_00202356;

@@ -225,7 +225,7 @@ extern s32 option_bss_004A10E0[];
 extern s32 option_lerp_sbss_00202134;
 extern s32 option_lerp_sbss_00202138;
 extern s32 option_sbss_00202128;
-extern s32 option_sbss_0020212C;
+extern UiColor option_sbss_0020212C;
 extern s32 option_sbss_00202130;
 extern const char *option_sdata_00201CF8[2];
 extern const char *option_sdata_00201D00[2];

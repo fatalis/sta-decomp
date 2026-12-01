@@ -85,7 +85,6 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
 void Menu_DrawFrame(s32, s32, s32, f32);
-void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, void *, s32);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(), s32);
 void OptionProc_Back(void);
@@ -117,7 +116,7 @@ GameOptions option_bss_004A1070;
 f32 option_bss_004A1060[0x4];
 u8 option_bss_004A1050[0x10];
 s32 option_sbss_00202130;
-s32 option_sbss_0020212C;
+UiColor option_sbss_0020212C;
 s32 option_sbss_00202128;
 
 void Hud_Draw(void) {
@@ -259,7 +258,7 @@ void Option_DrawFrame(u8 *arg0) {
                 D_0020212F = 0x60;
             }
         }
-        Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &option_sbss_0020212C, 0);
+        Ui_DrawSpriteRotated(0, a.f, b.f, &option_sbss_0020212C, 0.0f, 0);
         Ui_BeginSprites();
     }
 }
@@ -976,19 +975,19 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
         if (id < 200) {
             t.x = o->x;
             t.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, 0);
         } else if (id == 301) {
             if (option_bss_004A1070.control_type == 0 || option_bss_004A1070.control_type == 1) {
                 t.x = o->x;
                 t.y = o->y;
-                Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
+                Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, 0);
             }
         } else if (id == 300) {
             if ((u32)(option_bss_004A1070.control_type - 2) <= 2 ||
                     option_bss_004A1070.control_type == 5) {
                 t.x = o->x;
                 t.y = o->y;
-                Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
+                Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, 0);
             }
         } else {
             k = option_key_map_001FD0B0[option_bss_004A1070.control_type][id - 200];
@@ -1033,7 +1032,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
             s.x = o->x;
             s.y = o->y;
             col = o->color;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, 0);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, 0);
             return;
         }
         r = UiAnim_IsDone(0xB);
@@ -1081,7 +1080,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
         case 0x190:
             s.x = o->x;
             s.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, 0);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
             break;
         }
     }
@@ -1104,7 +1103,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
         if (kind < 0xC8) {
             s.x = o->x;
             s.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, 0);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
             return;
         }
         if (b->x0 == 2) {
@@ -1174,7 +1173,7 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
         if (kind < 0xC8) {
             s.x = o->x;
             s.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, 0);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
             return;
         }
         if (b->x0 == 1) {
@@ -1242,7 +1241,7 @@ void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
         if (option_bss_004A10D4[0] != 0 && b->x4 == 0xFA2) {
             col.c.r = col.c.g = col.c.b = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         return;
     }
     switch (kind) {
@@ -1285,7 +1284,7 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         v0 = o->rect.v;
         o->uv.v[2] = o->uv.v[2] * f;
         o->rect.f[2] = v0.x + f * (v0.z - v0.x);
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, 0);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, 0);
         o->uv = v10;
         o->rect.v = v0;
         Menu_DrawBackground(0);
@@ -1297,7 +1296,7 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
     case 0xCE:
         s.x = o->x;
         s.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, 0);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
         break;
     case 0xCF:
         col.c.r = 0x80 - alpha;

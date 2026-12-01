@@ -44,7 +44,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
         if (mode == 0) {
             o->color.b[2] = o->color.b[1] = o->color.b[0] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, mode);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, mode);
         return;
     }
     if (mode == 500) {

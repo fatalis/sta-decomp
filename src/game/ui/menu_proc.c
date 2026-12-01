@@ -116,7 +116,7 @@ void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
         t.y = a0->y;
         col = a0->color;
         col.b[3] = col.b[3] * a3->x1C / 127;
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &col, &t, a2);
         return;
     }
     if (a3->x1C < 64) {

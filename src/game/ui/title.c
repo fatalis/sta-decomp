@@ -71,7 +71,6 @@ const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x5
 
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
-void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
 s32 Strm_PlayFile(s32, s32, s32);
 s8 *Save_GetSlotInfo(s32);
 
@@ -305,7 +304,7 @@ void Title_DrawLogo(void) {
 
         col.b[0] = col.b[1] = col.b[2] = 2;
         col.b[3] = 0xFF;
-        Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
+        Ui_DrawSpriteRotated(0, &a.x, &b.x, &col, 0.0f, 0);
     }
     for (i = 0; i < l->count; i++) {
         l->elems[i].color.b[2] = 0xFF;

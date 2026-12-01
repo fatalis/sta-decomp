@@ -12,8 +12,6 @@ extern Rec1f shop_bss_004A332C[];
 extern Qword pause_menu_open_data_001F3200[0x1];
 extern Qword pause_menu_open_data_001F3210[0x1];
 
-void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
-
 static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, UiColor *c) {
     Text_Draw(x, y, s, k, *c, z);
 }
@@ -38,7 +36,7 @@ void Notify_DrawBackground(u8 *arg0) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x46);
     GsPkt_Flush();
-    Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
+    Ui_DrawSpriteRotated(0, a.f, b.f, &col, 0.0f, 0);
     Ui_BeginSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);

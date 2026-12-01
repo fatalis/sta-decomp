@@ -5,8 +5,6 @@
 extern const Vec menu_draw_rodata_001FCBA0[0x9];
 extern const Vec menu_draw_rodata_001FCC30[0x9];
 
-void Ui_DrawSpriteRotated(Texture *, f32, Vec *, Vec *, UiColor *, s32);
-
 void Menu_DrawBackground(s32 mode) {
     Vec a;
     Vec b;
@@ -47,7 +45,7 @@ void Menu_DrawBackground(s32 mode) {
             } else {
                 col.b[3] >>= 1;
             }
-            Ui_DrawSpriteRotated(e->tex, 0.0f, &a, &b, &col, 0);
+            Ui_DrawSpriteRotated(e->tex, &a.x, &b.x, &col, 0.0f, 0);
         }
         break;
     }
@@ -89,7 +87,7 @@ void Menu_DrawBackground(s32 mode) {
             } else {
                 col.b[3] >>= 1;
             }
-            Ui_DrawSpriteRotated(e->tex, 0.0f, &a, &b, &col, 0);
+            Ui_DrawSpriteRotated(e->tex, &a.x, &b.x, &col, 0.0f, 0);
             if (mode == 0) {
                 break;
             }

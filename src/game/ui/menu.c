@@ -49,7 +49,6 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 void Pause_Update(Arg *arg0);
 void Menu_UpdateFades(void);
 void Menu_WaitLoad(s32 *arg0);
-void Ui_DrawSpriteRotated(f32, s32, void *, void *, void *, s32);
 void Menu_SaveOptions(void);
 void Menu_RestoreOptions(void);
 
@@ -467,7 +466,7 @@ void Camera_SetShake(void *arg0) {
 }
 
 void Menu_Draw(void) {
-    Byte4 s;
+    UiColor s;
 
     GsPkt_SetLayer(5, 0);
     GsPkt_BeginAD();
@@ -507,7 +506,7 @@ void Menu_Draw(void) {
             s.b[1] = (s32)(menu_bss_004A0B14[0] / 2.0f);
             s.b[2] = (s32)(menu_bss_004A0B18[0] / 2.0f);
             s.b[3] = (s32)(menu_bss_004A0B1C[0] / 2.0f);
-            Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &s, 0);
+            Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &s, 0.0f, 0);
             Ui_BeginSprites();
         }
     } else {
@@ -631,7 +630,7 @@ void Menu_HandleEvent(s32 *a0) {
 
 void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     f32 v = *arg1;
-    Byte4 s = { 0 };
+    UiColor s = { 0 };
 
     if (arg0 != 0) {
         v += step;
@@ -647,13 +646,13 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     s.b[3] = (s32)v;
     *arg1 = v;
     if (s.b[3] > 0) {
-        Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &s, 0);
+        Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &s, 0.0f, 0);
         Ui_BeginSprites();
     }
 }
 
 void Pause_Update(Arg *arg0) {
-    Byte4 s = { 0 };
+    UiColor s = { 0 };
 
     if (arg0->x14.b2) {
         menu_sbss_00202104 += 4.0f;
@@ -701,7 +700,7 @@ void Pause_Update(Arg *arg0) {
     }
     s.b[3] = (s32)menu_sbss_00202104;
     if (s.b[3] > 0) {
-        Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &s, 0);
+        Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &s, 0.0f, 0);
         Ui_BeginSprites();
     }
 }

@@ -44,7 +44,6 @@ void ItemMenu_UseItem(Menu *m);
 void ItemMenu_BuildList(void);
 void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
 void Ui_LoadItemImage(s32);
 s16 Player_UseItem(s16);
@@ -125,7 +124,7 @@ void ItemMenu_Draw(u8 *arg0) {
     }
     col.w = 0;
     col.b[3] = item_menu_draw_sbss_00202200;
-    Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
+    Ui_DrawSpriteRotated(0, a.f, b.f, &col, 0.0f, 0);
     ItemMenu_DrawStats(arg0, item_menu_draw_sdata_00201D74);
 }
 
@@ -168,7 +167,7 @@ void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
         t = item_menu_draw_data_001F3100;
         t.x = a0->x;
         t.y = a0->y;
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &a0->color, &t, a2);
+        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);
         return;
     }
     if ((item_menu_draw_bss_004A329C[0] & 1) && item_menu_draw_sbss_002021E0 + 300 == a2) {
@@ -239,7 +238,7 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
             a0->color.b[1] = 0x40;
             a0->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &a0->color, &t, a2);
+        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);
         return;
     }
     switch (a2) {

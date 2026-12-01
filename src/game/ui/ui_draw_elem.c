@@ -3,17 +3,17 @@
 
 extern M2 ui_draw_elem_data_001F2790;
 
-#define PACK_CHANNEL(channel, index)                          \
-    do {                                                      \
-        if ((channel) < 0)                                    \
-            (channel) = 0;                                    \
-        if ((channel) > 255)                                  \
-            (channel) = 255;                                  \
-        color[index] = ((channel) >> 1) | ((channel) >= 128); \
+#define PACK_CHANNEL(channel, index)                            \
+    do {                                                        \
+        if ((channel) < 0)                                      \
+            (channel) = 0;                                      \
+        if ((channel) > 255)                                    \
+            (channel) = 255;                                    \
+        color.b[index] = ((channel) >> 1) | ((channel) >= 128); \
     } while (0)
 
 void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
-    u8 color[4];
+    UiColor color;
     f32 pos[4];
     M2 identity;
     M2 rotation;
@@ -61,7 +61,7 @@ void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
             transform.a[4] = e->x;
             transform.a[5] = e->y;
             Ui_DrawSprite(((UiSprite *)((u8 *)g->sprites + offset))->tex, pos,
-                    ((UiSprite *)((u8 *)g->sprites + offset))->uv.v, color, transform.a,
+                    ((UiSprite *)((u8 *)g->sprites + offset))->uv.v, &color, (UiXform *)&transform,
                     ((UiSprite *)((u8 *)g->sprites + offset))->mode);
             i++;
             offset += sizeof(UiSprite);

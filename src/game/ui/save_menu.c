@@ -110,7 +110,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     if (id < 500) {
         t.x = o->x;
         t.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         return;
     }
     switch (id) {
@@ -128,7 +128,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
         if (option_bss_004A1050.e[sel].b0) {
             t.x = o->x;
             t.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         }
         break;
     case 0x226:

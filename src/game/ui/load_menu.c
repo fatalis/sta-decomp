@@ -89,7 +89,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
         if (kind < 2000) {
             s.x = o->x;
             s.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
             return;
         }
         f = e->location;
@@ -535,7 +535,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     if (kind < 500) {
         s.x = o->x;
         s.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
         return;
     }
     switch (kind) {
@@ -553,7 +553,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
         if (((Menu *)load_menu_bss_004A1180)[0].e[idx].f.f.b0) {
             s.x = o->x;
             s.y = o->y;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
         }
         break;
     case 0x226:

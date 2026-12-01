@@ -37,7 +37,6 @@ void UiAnim_Step(s32 i);
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
 void Tex_UploadQueuedWrap(void);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
-void Ui_DrawSpriteRotated(f32, Texture *, f32 *, s8 *, s32 *, s32);
 void Color_PulseB(f32, u8 *, s32);
 
 /* .bss */
@@ -497,18 +496,18 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
 
 void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     UiXform t;
-    Color col;
+    UiColor col;
     UiSprite *p;
 
     t = ui_anim_data_001F25B0;
-    col.b = 0x80;
-    col.g = 0x80;
-    col.r = 0x80;
-    col.a = 0x40;
+    col.c.b = 0x80;
+    col.c.g = 0x80;
+    col.c.r = 0x80;
+    col.c.a = 0x40;
     if (id < 200) {
         t.x = o->x;
         t.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
         return;
     }
     if (up) {
@@ -522,7 +521,7 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
             ui_anim_sbss_00202054 = 0.0f;
         }
     }
-    col.a = ui_anim_sbss_00202054;
+    col.c.a = ui_anim_sbss_00202054;
     switch (id) {
     case 200:
         p = &MenuLayout_GetGroups(0)[17].sprites[1];
@@ -540,7 +539,7 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
 }
 
 void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 col;
+    UiColor col;
     f32 c[4];
     f32 b[4];
     f32 a[4];
@@ -549,7 +548,7 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Texture *n;
 
     s0 = MenuLayout_GetGroups(0);
-    col = 0x80404040;
+    col.w = 0x80404040;
     inv = 1.0f / (f32)(arg2 - (arg1 - 1));
     d = arg0[3] - arg0[1];
     h = inv * d;
@@ -584,9 +583,9 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     a[3] = (f32)(s32)h + (4.0f + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]));
     Menu_DrawBackground(0);
     n = s0[13].sprites[0].tex;
-    Ui_DrawSpriteRotated(0.0f, n, b, s0[13].sprites[0].uv.v, &col, 0);
-    Ui_DrawSpriteRotated(0.0f, n, c, s0[13].sprites[1].uv.v, &col, 0);
-    Ui_DrawSpriteRotated(0.0f, n, a, s0[13].sprites[2].uv.v, &col, 0);
+    Ui_DrawSpriteRotated(n, b, s0[13].sprites[0].uv.v, &col, 0.0f, 0);
+    Ui_DrawSpriteRotated(n, c, s0[13].sprites[1].uv.v, &col, 0.0f, 0);
+    Ui_DrawSpriteRotated(n, a, s0[13].sprites[2].uv.v, &col, 0.0f, 0);
 }
 
 void UiAnim_Step(s32 i) {
@@ -696,7 +695,7 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
     if (mode < 200) {
         buf.x = o->x;
         buf.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
         if (get(((s32 *)ui_anim_sbss_00202040), p->key) == 0) {
             return;
         }
@@ -707,7 +706,7 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
         o->color.b[1] = 0x80;
         o->color.b[2] = 0x40;
         Color_PulseB(hud_draw_sbss_002020D4, &o->color.b[0], 0x50);
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, mode);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, mode);
         return;
     }
     switch (mode) {
@@ -716,7 +715,7 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
             r = MenuLayout_GetGroups(0)[19].sprites;
             buf.x = o->left;
             buf.y = o->top;
-            Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, mode);
+            Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, mode);
         }
         break;
     case 201:

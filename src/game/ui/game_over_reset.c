@@ -86,7 +86,7 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         if (kind < 100) {
             col.w = 0x80303030;
             col.c.a = o->color.c.a;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
@@ -102,7 +102,7 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
             col.w = 0x80303030;
             col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
             Color_Pulse(hud_draw_sbss_002020D4, &col);
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         }
     } else if (mode == 3) {
         if (kind == 100 && mode == 3) {
@@ -114,11 +114,11 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
             col.w = 0x80303030;
             col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
             Color_Pulse(hud_draw_sbss_002020D4, &col);
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         }
     } else {
         if (kind < 100) {
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
+            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
