@@ -1,10 +1,8 @@
-/* libm.a member e_sqrt.o (KFIV: not in ICO) */
 #include <math.h>
 #include <math_private.h>
 
 /* fdlibm e_sqrt.c, double __ieee754_sqrt(double x): correctly rounded square root. */
 
-/* STA: macros: this member has no .rodata */
 #define one 1.0
 #define tiny 1.0e-300
 

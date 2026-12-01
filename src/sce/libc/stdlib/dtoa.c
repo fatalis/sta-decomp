@@ -1,4 +1,3 @@
-/* libc.a member dtoa.o */
 #include <stdlib.h>
 #include <reent.h>
 #include <string.h>
@@ -90,7 +89,6 @@ union double_union {
 #define P 53
 #define Bias 1023
 #define Exp_11 0x3ff00000
-#define Frac_mask 0xfffff
 #define Frac_mask1 0xfffff
 #define Ten_pmax 22
 #define Bletch 0x10
@@ -199,7 +197,7 @@ char *_dtoa_r(
         try_quick = 0;
     }
     leftright = 1;
-    ilim = ilim1 = -1; /* STA: this newlib sets these before the switch */
+    ilim = ilim1 = -1;
     switch (mode) {
     case 0:
     case 1:
@@ -422,7 +420,7 @@ bump_up:
     }
     /* Check for special case that d is a normalized power of 2. */
 
-    spec_case = 0; /* STA: this newlib clears it first */
+    spec_case = 0;
     if (mode < 2) {
         if (!word1(d) && !(word0(d) & Bndry_mask) && word0(d) & Exp_mask) {
             /* The special case */

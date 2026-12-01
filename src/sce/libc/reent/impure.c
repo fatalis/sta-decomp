@@ -1,4 +1,3 @@
-/* libc.a member impure.o */
 #include <reent.h>
 
 /* newlib's _REENT_INIT: the three standard streams are the record's own

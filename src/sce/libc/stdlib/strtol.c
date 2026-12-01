@@ -1,12 +1,7 @@
-/* libc.a member strtol.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
 #include <ctype.h>
-
-/* libc.a member strtol.o: this is the reentrant worker `strtol` calls, i.e.
-   newlib's _strtol_r; the ELF has no symbol for it.  _strtoul_r sits in the
-   strtoul.o member. */
 
 #define ERANGE 34
 #define LONG_MAX 0x7FFFFFFFFFFFFFFFL

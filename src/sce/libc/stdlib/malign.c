@@ -1,5 +1,3 @@
-/* libc.a member malign.o (STA: not in kfiv-decomp): memalign, under the
- * per-thread malloc lock like this libc's malloc and free */
 #include <stdlib.h>
 #include <reent.h>
 #include <libc_internal.h>

@@ -1,4 +1,3 @@
-/* libgcc.a member _df_to_usi.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 unsigned int dptoul(long arg_a) {

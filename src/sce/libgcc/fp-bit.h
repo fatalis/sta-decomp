@@ -1,6 +1,3 @@
-/* STA: the parts of libgcc's fp-bit.c (FLOAT: single) the fp-bit members
- * share.  This libgcc's single-precision build has no NaNs or infinities:
- * the largest exponent is a number. */
 #ifndef FP_BIT_H
 #define FP_BIT_H
 #include "libgcc2.h"

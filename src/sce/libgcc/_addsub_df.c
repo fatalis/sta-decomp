@@ -1,4 +1,3 @@
-/* libgcc.a member _addsub_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp) {

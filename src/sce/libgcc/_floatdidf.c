@@ -1,4 +1,3 @@
-/* libgcc.a member _floatdidf.o */
 #include "libgcc2.h"
 
 #define HIGH_HALFWORD_COEFF (((unsigned long long)1) << (WORD_SIZE / 2))

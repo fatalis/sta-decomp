@@ -1,4 +1,3 @@
-/* libgcc.a member _fixunssfdi.o (STA: libgcc2.c's __fixunssfdi; not in kfiv-decomp) */
 #include "libgcc2.h"
 
 DItype __fixunssfdi(SFtype original_a) {

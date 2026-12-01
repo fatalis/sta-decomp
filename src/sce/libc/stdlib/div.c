@@ -1,4 +1,3 @@
-/* libc.a member div.o (newlib libc/stdlib/div.c) (KFIV: not in ICO) */
 #include <stdlib.h>
 
 div_t div(int numer, int denom) {

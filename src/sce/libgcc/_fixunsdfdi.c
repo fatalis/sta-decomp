@@ -1,4 +1,3 @@
-/* libgcc.a member _fixunsdfdi.o */
 #include "libgcc2.h"
 
 DItype __fixunsdfdi(DFtype a) {

@@ -1,4 +1,3 @@
-/* libc.a member callocr.o */
 #include <string.h>
 #include <reent.h>
 #include <stdlib.h>

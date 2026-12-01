@@ -1,13 +1,5 @@
-/* libm.a member sf_tan.o (STA: not in kfiv-decomp; newlib's sf_tan.c, built
-   for the R5900 FPU like the rest of this libm) */
 #include <math.h>
 #include <math_private.h>
-
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-/* STA: macros: this game's libm emits no .rodata for these constants (the
-   code loads them as immediates) */
 
 float tanf(float x) {
     float y[2], z = 0.0;

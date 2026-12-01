@@ -5,7 +5,7 @@
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
-typedef struct { /* field names derived */
+typedef struct {
     int lsn;
     int sectors;
     void *buf;
@@ -15,9 +15,7 @@ typedef struct { /* field names derived */
     unsigned char pad;
     int *intr_data;
     int *cur_pos;
-} CdReadCmd; /* derived name */
-
-/* volatile here; cdvd000 defines it plain and releases it with plain stores */
+} CdReadCmd;
 
 int sceCdRead(int lsn, int sectors, void *buf, sceCdRMode *mode) {
     CdReadCmd *sd = (CdReadCmd *)_sceCd_ncmdsdata;

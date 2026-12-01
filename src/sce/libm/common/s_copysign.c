@@ -1,9 +1,5 @@
-/* libm.a member s_copysign.o (KFIV: not in ICO) */
 #include <math_private.h>
 #include <math.h>
-
-/* Double sign transfer on the high word, the fdlibm idiom (netlib's fdlibm,
-   math_private.h): the member's own word access, no other member's helper. */
 
 double copysign(double x, double y) {
     unsigned int hx, hy;

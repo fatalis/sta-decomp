@@ -1,4 +1,3 @@
-/* libc.a member mprec.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
@@ -398,9 +397,6 @@ _Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
     return c;
 }
 
-/* newlib mprec.c ulp(): the double is one 64-bit register here, and the
-   word0/word1 halves of the newlib source are a union, so gcc rewrites the
-   halves as shifts and masks instead of a stack home. */
 typedef union {
     double d;
     unsigned int i[2];

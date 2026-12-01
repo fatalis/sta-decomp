@@ -1,4 +1,3 @@
-/* libc.a member sbrkr.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>

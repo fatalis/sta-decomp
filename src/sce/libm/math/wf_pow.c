@@ -1,5 +1,3 @@
-/* libm.a member wf_pow.o (STA: this game's libm is built with _IEEE_LIBM: the
- * wrapper only calls the kernel) */
 #include <math.h>
 #include <math_private.h>
 

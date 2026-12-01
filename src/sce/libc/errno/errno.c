@@ -1,4 +1,3 @@
-/* libc.a member errno.o */
 #include <reent.h>
 #include <errno.h>
 

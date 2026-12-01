@@ -1,13 +1,12 @@
-/* libm.a member s_scalbn.o (KFIV: not in ICO) */
 #include <math.h>
 #include <math_private.h>
 
 /* fdlibm s_scalbn.c, double scalbn(double x, int n): x * 2**n. */
 
-double copysign(double x, double y); /* definition in sce/ */
+double copysign(double x, double y);
 
-static const double two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
-static const double twom54 = 5.55111512312578270212e-17; /* 0x3C900000, 0x00000000 */
+static const double two54 = 1.80143985094819840000e+16;
+static const double twom54 = 5.55111512312578270212e-17;
 static const double huge = 1.0e+300;
 static const double tiny = 1.0e-300;
 

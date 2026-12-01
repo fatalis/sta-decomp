@@ -1,9 +1,5 @@
-/* libm.a member sf_copysign.o */
 #include <math_private.h>
 #include <math.h>
-
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
 
 float copysignf(float x, float y) {
     unsigned int ix, iy;

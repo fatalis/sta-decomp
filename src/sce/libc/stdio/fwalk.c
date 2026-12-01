@@ -1,4 +1,3 @@
-/* libc.a member fwalk.o */
 #include <reent.h>
 #include <libc_internal.h>
 

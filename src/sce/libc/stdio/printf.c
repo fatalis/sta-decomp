@@ -1,4 +1,3 @@
-/* libc.a member printf.o */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

@@ -1,4 +1,3 @@
-/* libm.a member s_fabs.o (KFIV: not in ICO) */
 #include <math_private.h>
 #include <math.h>
 

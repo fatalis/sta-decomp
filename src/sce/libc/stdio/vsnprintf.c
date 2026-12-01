@@ -1,5 +1,3 @@
-/* libc.a member vsnprintf.o (STA: not in kfiv-decomp; newlib's vsnprintf
- * and _vsnprintf_r, a string FILE handed to vfprintf) */
 #include <stdio.h>
 #include <reent.h>
 #include <libc_internal.h>

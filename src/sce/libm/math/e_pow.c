@@ -1,4 +1,3 @@
-/* libm.a member e_pow.o (STA: not in kfiv-decomp; fdlibm/newlib e_pow.c) */
 #include <math.h>
 #include <math_private.h>
 

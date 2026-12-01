@@ -1,4 +1,3 @@
-/* libc.a member fflush.o */
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
@@ -25,7 +24,6 @@ int fflush(FILE *fp) {
             __sinit(fp->data);
         }
     } while (0);
-    /* STA: this newlib's version: one test, a while loop */
     t = fp->flags;
     if ((t & __SWR) == 0 || (p = fp->bf.base) == 0) {
         return 0;

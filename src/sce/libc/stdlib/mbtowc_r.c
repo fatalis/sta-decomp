@@ -1,4 +1,3 @@
-/* libc.a member mbtowc_r.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>

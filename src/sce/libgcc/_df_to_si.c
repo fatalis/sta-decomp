@@ -1,4 +1,3 @@
-/* libgcc.a member _df_to_si.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 int dptoli(long arg_a) {

@@ -1,4 +1,3 @@
-/* libgcc.a member _muldi3.o */
 #include "libgcc2.h"
 
 #define umul_ppmm(w1, w0, u, v)                        \

@@ -1,11 +1,3 @@
-/*
- * KFIV: not in ICO.
- * sce/libc/time/mktime.c  (newlib libc/time/mktime.c, ~1999)
- *
- * struct tm, time_t and div_t are declared here because the public
- * headers of the newlib install are not part of this tree.
- */
-
 #include <stdlib.h>
 #include <time.h>
 

@@ -1,4 +1,3 @@
-/* libc.a member exit.o (STA: not in kfiv-decomp; newlib's exit) */
 #include <stdlib.h>
 #include <unistd.h>
 #include <reent.h>

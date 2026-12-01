@@ -1,5 +1,3 @@
-/* libkernl.a(iopreset.o) */
-
 #include <stdio.h>
 #include <sifrpc.h>
 #include <string.h>
@@ -9,7 +7,7 @@
 
 /* the reset command packet sceSifSendCmd DMAs to the IOP, on its own 64-byte
    line */
-static sceSifCmdResetData resetData __attribute__((aligned(64))); /* derived name */
+static sceSifCmdResetData resetData __attribute__((aligned(64)));
 
 int sceSifResetIop(char *arg, int mode) {
     sceSifDmaData dma;
@@ -32,7 +30,7 @@ int sceSifResetIop(char *arg, int mode) {
     dma.size = sizeof(resetData);
     dma.u.attr = 0x44;
     sceSifWriteBackDCache(&resetData, sizeof(resetData));
-    sceSifSetReg(4, 0x40000); /* STA: SDK 2.5 */
+    sceSifSetReg(4, 0x40000);
     if (sceSifSetDma(&dma, 1) != 0) {
         sceSifSetReg(4, 0x10000);
         sceSifSetReg(4, 0x20000);
@@ -51,7 +49,7 @@ int sceSifIsAliveIop(void) {
 
 int sceSifSyncIop(void) {
     if (sceSifGetReg(4) & 0x40000) {
-        sceResetttyinit(); /* STA: SDK 2.5 no longer clears the bit here */
+        sceResetttyinit();
         return 1;
     }
     return 0;

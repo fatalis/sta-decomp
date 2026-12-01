@@ -1,4 +1,3 @@
-/* libc.a member writer.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>

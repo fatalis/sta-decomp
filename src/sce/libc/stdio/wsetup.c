@@ -1,4 +1,3 @@
-/* libc.a member wsetup.o */
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>

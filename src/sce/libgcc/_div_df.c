@@ -1,8 +1,5 @@
-/* libgcc.a member _div_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-/* STA: gcc's fp-bit.c _fpdiv_parts and divide; this libgcc does no
-   guard-bit rounding */
 static __inline__ fp_number_type_d *_fpdiv_parts(fp_number_type_d *a, fp_number_type_d *b) {
     unsigned long long bit;
     unsigned long long numerator;

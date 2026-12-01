@@ -1,4 +1,3 @@
-/* libgcc.a member _mul_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 static __inline__ fp_number_type_d *_fpmul_parts(
@@ -87,7 +86,6 @@ static __inline__ fp_number_type_d *_fpmul_parts(
         tmp->normal_exp--;
         low <<= 1;
     }
-    /* STA: this libgcc does no guard-bit rounding */
     tmp->fraction.ll = high;
     tmp->class = CLASS_NUMBER;
     return tmp;
