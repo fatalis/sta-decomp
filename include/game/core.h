@@ -274,14 +274,6 @@ typedef struct {
     s32 size;
 } F_Arc_FindByHash;
 
-/* The SDK's sceCdRMode. */
-typedef struct {
-    u8 trycount;
-    u8 spindlctrl;
-    u8 datapattern;
-    u8 pad;
-} CdRMode;
-
 /* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
    16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
    record count (Map_FindChunk), an id in some chunks. */
