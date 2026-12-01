@@ -3,23 +3,12 @@
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "game/model.h"
-
-typedef struct {
-    u8 pad0[0xC];
-    f32 xC;
-    f32 x10;
-    f32 x14;
-} Q_0013CBC0;
+#include "game/map.h"
 
 s32 Rand_Next(void);
 u8 EnemyScr_Event2005Turn(Actor *, s16);
 u8 EnemyScr_Event2003React(Actor *, s16);
-s32 Enemy_IsDead(Actor *);
 void Enemy_Set5B3b7(Actor *, int);
-s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
-s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
-s32 MapColl_CapsuleCastAll(void *, void *, void *, s32, s32);
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, s32, s32);
 
 void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;
@@ -241,7 +230,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
     f32 over;
     f32 lim;
     f32 t;
-    Q_0013CBC0 **s;
+    MdlInst **s;
     f32 *pc;
 
     rem = dt;
@@ -286,12 +275,12 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
             over = 0.0f;
             lim = Enemy_PlayModelAnim(a, Enemy_GetModelField8(a));
             s = &a->body->ctl.inst;
-            (*s)->x10 = (*s)->xC;
-            (*s)->xC = (*s)->xC + rem * (*s)->x14;
-            pc = &(*s)->xC;
-            if (!((*s)->xC <= lim)) {
-                over = (*s)->xC - lim;
-                (*s)->xC = lim;
+            (*s)->prev_frame = (*s)->frame;
+            (*s)->frame = (*s)->frame + rem * (*s)->unk_14;
+            pc = &(*s)->frame;
+            if (!((*s)->frame <= lim)) {
+                over = (*s)->frame - lim;
+                (*s)->frame = lim;
             }
             rem = over;
             Enemy_Set5B5b7(a, 0);
@@ -359,56 +348,56 @@ void Enemy_ResetVectors(void *o_in, u8 unused1) {
     sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
 }
 
-s32 Enemy_RaycastMapA(MapObjArea *o, Out *out, Rec20B *v, u8 m2, u8 m1) {
-    Rec20B c;
+s32 Enemy_RaycastMapA(MapObjArea *o, CollHit *out, CollSegment *v, u8 m2, u8 m1) {
+    CollSegment c;
     u16 i;
 
     c = *v;
     if (m1 & 1) {
-        MapColl_SphereCastAll((void *)(o), (void *)(out), (void *)(&c), m2, 0);
+        MapColl_SphereCastAll(o, out, c.p, m2, 0);
     }
     if ((m1 & 2) && o != 0) {
         for (i = 0; i < o->entry_count; i++) {
-            MapColl_SphereCast((void *)(o), (void *)(out), (void *)(&c), i, m2, 0);
+            MapColl_SphereCast(o, out, c.p, i, m2, 0);
         }
     }
-    return out->x24;
+    return (s32)out->group_counts;
 }
 
-s32 Enemy_RaycastMapB(MapObjArea *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f) {
-    Rec20B r;
+s32 Enemy_RaycastMapB(MapObjArea *o, CollHit *res, CollLine *ray, u8 a3, u8 f) {
+    CollLine r;
     u16 j;
 
     r = *ray;
     if (f & 1) {
-        MapColl_CapsuleCastAll(o, res, &r, a3, 1);
-        if (res->hit) {
-            return res->hit;
+        MapColl_CapsuleCastAll(o, res, r.start, a3, 1);
+        if (res->group_counts) {
+            return (s32)res->group_counts;
         }
     }
     if ((f & 2) && o) {
         for (j = 0; j < o->entry_count; j++) {
-            MapColl_CapsuleCast(o, res, &r, j, a3, 1);
-            if (!(res->hit != 0) == 0) {
-                return res->hit;
+            MapColl_CapsuleCast(o, res, r.start, j, a3, 1);
+            if (!(res->group_counts != 0) == 0) {
+                return (s32)res->group_counts;
             }
         }
     }
-    return res->hit;
+    return (s32)res->group_counts;
 }
 
-s32 Enemy_RaycastMapC(s8 *o, Word16 *res, Ray_Enemy_RaycastMapC *src, s32 mode, u8 fl) {
-    Ray_Enemy_RaycastMapC ray;
+s32 Enemy_RaycastMapC(MapObjArea *o, CollHit *res, CollLine *src, u8 mode, u8 fl) {
+    CollLine ray;
     u16 i;
 
     ray = *src;
     if (fl & 1) {
-        MapColl_CapsuleCastAll(o, res, &ray, mode, 0);
+        MapColl_CapsuleCastAll(o, res, ray.start, mode, 0);
     }
     if ((fl & 2) && o != NULL) {
-        for (i = 0; i < *(u16 *)(o + 0x6E); i++) {
-            MapColl_CapsuleCast(o, res, &ray, i, mode, 0);
+        for (i = 0; i < o->entry_count; i++) {
+            MapColl_CapsuleCast(o, res, ray.start, i, mode, 0);
         }
     }
-    return res->w[9];
+    return (s32)res->group_counts;
 }

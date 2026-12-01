@@ -86,7 +86,6 @@ typedef struct {
     Vec x130[3];
 } S;
 
-s32 Enemy_IsDead(Actor *);
 s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
 void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
 void Enemy_UpdateModelMatrix(Actor *);

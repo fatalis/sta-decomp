@@ -246,7 +246,7 @@ void Frame_FlushN(s32 arg0);
 void Frame_RenderLoading(void);
 void Tex_UploadQueuedWrap(void);
 void Fx_FreeSpriteBuffer(void);
-s32 Map_StreamGetResult(Out *);
+s32 Map_StreamGetResult(Info *);
 
 s32 sound_bank_load_bss_00222B80[0x10];
 s32 sound_bank_load_bss_00222B70[0x4];

@@ -29,8 +29,8 @@ typedef struct {
 
 /* A line between two points (a capsule cast's end points). */
 typedef struct {
-    Vec start;
-    Vec end;
+    sceVu0FVECTOR start;
+    sceVu0FVECTOR end;
 } CollLine;
 
 typedef struct {

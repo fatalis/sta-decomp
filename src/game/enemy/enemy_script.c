@@ -43,12 +43,6 @@ typedef struct {
 } QP __attribute__((aligned(16)));
 
 typedef struct {
-    u8 pad0[0x24];
-    s32 x24;
-    u8 pad28[0x18];
-} Buf;
-
-typedef struct {
     u8 pad[2];
     u8 x2;
 } C_EnemyCmd_Nop;
@@ -74,7 +68,6 @@ u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
 s32 Script_GetResultU8(void *, u8, s32);
 u8 Ent_GetTypeByte(u16 *);
-s32 Enemy_IsDead(Actor *);
 s32 Rand_Next(void);
 void *Script_GetArgPtr(void *, s32);
 u64 Player_GetFlag521b5(void);
@@ -1378,24 +1371,22 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                 p.x -= m.z * a3;
                 p.z += m.x * a3;
                 p.y -= t0;
-                sceVu0CopyVector(&b.start, (Vec *)Enemy_GetPositionPtr(a0));
-                b.start.y -= 100.0f;
-                b.start.w = 1.0f;
-                sceVu0CopyVector(&b.end, &p);
-                b.end.w = 1.0f;
+                sceVu0CopyVector(b.start, (Vec *)Enemy_GetPositionPtr(a0));
+                b.start[1] -= 100.0f;
+                b.start[3] = 1.0f;
+                sceVu0CopyVector(b.end, &p);
+                b.end[3] = 1.0f;
                 memset(&r, 0, 0x40);
                 if (map_areas[0] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*map_areas[0]), (Word16 *)(&r),
-                            (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
+                    Enemy_RaycastMapC(*map_areas[0], &r, &b, 6, 3);
                 }
                 if (r.group_counts == 0 && map_areas[1] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*map_areas[1]), (Word16 *)(&r),
-                            (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
+                    Enemy_RaycastMapC(*map_areas[1], &r, &b, 6, 3);
                 }
                 if (r.group_counts != 0) {
-                    sceVu0SubVector(&p, &r, &b);
+                    sceVu0SubVector(&p, r.contact[0], b.start);
                     sceVu0ScaleVector(&p, &p, 0.9f);
-                    sceVu0AddVector(&p, &p, &b);
+                    sceVu0AddVector(&p, &p, b.start);
                 }
                 n = Enemy_Get81(cur);
                 for (i = 0; i < n; i++) {
@@ -1520,9 +1511,8 @@ void EnemyCmd_Set5B1b4(void) {
 
 void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     u8 list[8];
-    Buf buf;
-    Vec B;
-    Vec A_EnemyCmd_Nop;
+    CollHit buf;
+    CollLine seg;
     f32 f20;
     u8 mask;
     f32 f21;
@@ -1623,21 +1613,19 @@ void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     if (!Enemy_Get5B6b4(o)) {
         return;
     }
-    sceVu0CopyVector(&A_EnemyCmd_Nop, (Vec *)Enemy_GetPositionPtr(o));
-    A_EnemyCmd_Nop.y -= 100.0f;
-    A_EnemyCmd_Nop.w = 1.0f;
-    sceVu0CopyVector(&B, &Player_GetBody()->pos);
-    B.w = 1.0f;
+    sceVu0CopyVector(seg.start, (Vec *)Enemy_GetPositionPtr(o));
+    seg.start[1] -= 100.0f;
+    seg.start[3] = 1.0f;
+    sceVu0CopyVector(seg.end, &Player_GetBody()->pos);
+    seg.end[3] = 1.0f;
     memset(&buf, 0, 0x40);
     if (map_areas[0]) {
-        Enemy_RaycastMapB(*map_areas[0], (Res_Enemy_RaycastMapB *)(&buf),
-                (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+        Enemy_RaycastMapB(*map_areas[0], &buf, &seg, 6, 7);
     }
-    if (buf.x24 == 0 && map_areas[1]) {
-        Enemy_RaycastMapB(*map_areas[1], (Res_Enemy_RaycastMapB *)(&buf),
-                (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+    if (buf.group_counts == 0 && map_areas[1]) {
+        Enemy_RaycastMapB(*map_areas[1], &buf, &seg, 6, 7);
     }
-    if (buf.x24) {
+    if (buf.group_counts) {
         *res = 0xFF;
     }
 }

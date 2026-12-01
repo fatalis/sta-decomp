@@ -65,7 +65,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     sceVu0CopyVector(&p->pos, &p->base->pos);
     sceVu0CopyVector(&p->unk_50, &p->base->unk_40);
     sceVu0CopyVector(&p->unk_A0, &zero_vec_003139A0);
-    p->unk_D0.group_counts = 0;
+    p->ground_hit.group_counts = 0;
 }
 
 void ActorList_Init(MemPool *pool, struct MdlPool *models) {

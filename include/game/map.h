@@ -42,6 +42,8 @@ s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 
 s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 mask, u8 firstHit);
+s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f2);
+s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask, u8 firstHit);
 MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **state);
 MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit);
 void MapObj_SendEvent(MapObjArea *arg0, s32 arg1);

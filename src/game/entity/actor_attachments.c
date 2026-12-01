@@ -29,7 +29,6 @@ typedef struct {
 } F7;
 extern Mtx matrix_from_data_001F2170;
 extern F7 D_00222A51[];
-s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
@@ -263,7 +262,7 @@ void Actor_UpdateCollision(Actor *a, s32 skip, f32 dt) {
             a->collide(a, dt);
         }
         b->base->area = 0;
-        if (b->unk_D0.group_counts) {
+        if (b->ground_hit.group_counts) {
             Actor_ProcessHitEvents(a);
         }
         if (a->update_move) {

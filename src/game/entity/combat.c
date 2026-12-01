@@ -16,12 +16,6 @@ typedef struct {
     u16 v[4];
 } Ids;
 
-typedef struct {
-    u8 pad[0x24];
-    s32 x24;
-    u8 pad28[0x18];
-} Hit;
-
 extern Ids combat_sdata_00201C40;
 
 u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
@@ -31,7 +25,6 @@ void Enemy_Set5B3b7(Actor *, u8);
 u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
 void *Player_GetPosition(void);
 u16 Enemy_GetCurrentParamIdx(Actor *);
-s32 Enemy_IsDead(Actor *);
 u8 Ent_GetTypeByte(u16 *);
 u64 Player_GetFlag521b5(void);
 u8 Enemy_GetPartFlag(void);
@@ -1057,8 +1050,8 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     f32 v11C;
     Vec d;
     Vec m;
-    Hit h;
-    Vec seg[2];
+    CollHit h;
+    CollLine seg;
     u8 r;
     ActorSenses *p;
     f32 full;
@@ -1096,22 +1089,20 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     if (r == 0 && Enemy_Get5B4b2(a)) {
         if (len < u2fScale(p->sight_range, v12C) && dy < u2f(p->sight_height) &&
                 !(cs <= cosf(PI * u2f(p->sight_angle) / 180.0f))) {
-            sceVu0CopyVector(&seg[0], Enemy_GetPositionPtr(a));
-            seg[0].y -= 100.0f;
-            seg[0].w = 1.0f;
-            sceVu0CopyVector(&seg[1], Player_GetPosition());
-            seg[1].y -= 100.0f;
-            seg[1].w = 1.0f;
+            sceVu0CopyVector(seg.start, Enemy_GetPositionPtr(a));
+            seg.start[1] -= 100.0f;
+            seg.start[3] = 1.0f;
+            sceVu0CopyVector(seg.end, Player_GetPosition());
+            seg.end[1] -= 100.0f;
+            seg.end[3] = 1.0f;
             memset(&h, 0, 0x40);
             if (map_areas[0]) {
-                Enemy_RaycastMapB(
-                        *map_areas[0], (Res_Enemy_RaycastMapB *)(&h), (Rec20B *)(seg), (s32)(6), 7);
+                Enemy_RaycastMapB(*map_areas[0], &h, &seg, 6, 7);
             }
-            if (h.x24 == 0 && map_areas[1]) {
-                Enemy_RaycastMapB(
-                        *map_areas[1], (Res_Enemy_RaycastMapB *)(&h), (Rec20B *)(seg), (s32)(6), 7);
+            if (h.group_counts == 0 && map_areas[1]) {
+                Enemy_RaycastMapB(*map_areas[1], &h, &seg, 6, 7);
             }
-            if (h.x24 == 0) {
+            if (h.group_counts == 0) {
                 r = 1;
             }
         }

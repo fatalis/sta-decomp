@@ -23,6 +23,7 @@
 #include "sdk/math.h"
 #include "game/entity.h"
 #include "game/effect.h"
+#include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "sdk/stdlib.h"
 
@@ -188,15 +189,12 @@ R *Chest_CheckOpen(void);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 s16 Player_UseItem(s32);
 s32 Player_PlayMoveSe(u8, u8);
-s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
-s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
 void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Player_UpdateEquipModel(ActorCtl *, s32);
-s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
 s32 ActorList_FromHandle(u16 *);
@@ -346,19 +344,19 @@ void Player_UpdateArea(Actor *a) {
 
     p = &a->body->ctl;
     n = 0;
-    if (a->body->ctl.unk_D0.group_counts == 0) {
+    if (a->body->ctl.ground_hit.group_counts == 0) {
         return;
     }
-    s1 = (S1 *)p->unk_D0.vertex;
+    s1 = (S1 *)p->ground_hit.vertex;
     player_sbss_002022BC = 0;
     if (map_areas[0] != 0) {
-        n = MapObj_FindCollider(*map_areas[0], &p->unk_D0);
+        n = MapObj_FindCollider(*map_areas[0], &p->ground_hit);
         if (n != 0) {
             player_sbss_002022BC = map_areas[0];
         }
     }
     if (map_areas[1] != 0 && n == 0) {
-        n = MapObj_FindCollider(*map_areas[1], &p->unk_D0);
+        n = MapObj_FindCollider(*map_areas[1], &p->ground_hit);
         if (n != 0) {
             player_sbss_002022BC = map_areas[1];
         }
@@ -664,9 +662,9 @@ static inline void push(ActorCtl *s1) {
         sceVu0ScaleVector(&w, &w, 200.0f);
         sceVu0AddVector(&s1->unk_50, &s1->unk_50, &w);
         s1->unk_50.y -= 196.0f;
-        if (s1->unk_154 != 0 && (((Q15C *)s1->unk_15C)->xD & 7) == 1 &&
-                ((((Q15C *)s1->unk_15C)->xC & 0xF) == 12 ||
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) == 13)) {
+        if (s1->probe_hit.group_counts != 0 && (((Q15C *)s1->probe_hit.vertex)->xD & 7) == 1 &&
+                ((((Q15C *)s1->probe_hit.vertex)->xC & 0xF) == 12 ||
+                        (((Q15C *)s1->probe_hit.vertex)->xC & 0xF) == 13)) {
             s1->e6 += 3;
         }
     }
@@ -681,29 +679,29 @@ void PlayerProc_UpdateMove(Actor *a0) {
     t = a0->body;
     (&t->ctl.unk_3A2)->f.b0 = 0;
     s1 = &t->ctl;
-    if (s1->unk_154 != 0 && s1->unk_D0.group_counts != 0) {
-        sceVu0ScaleVector(&v, &s1->unk_140, 100.0f);
-        sceVu0AddVector(&v, &v, &s1->unk_130);
-        v.y = s1->unk_D0.contact[0][1];
+    if (s1->probe_hit.group_counts != 0 && s1->ground_hit.group_counts != 0) {
+        sceVu0ScaleVector(&v, s1->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&v, &v, s1->probe_hit.contact[0]);
+        v.y = s1->ground_hit.contact[0][1];
         tail(a0, s1, &v);
-    } else if (s1->unk_D0.group_counts != 0) {
-        sceVu0CopyVector(&v, s1->unk_D0.contact[0]);
+    } else if (s1->ground_hit.group_counts != 0) {
+        sceVu0CopyVector(&v, s1->ground_hit.contact[0]);
         tail(a0, s1, &v);
-    } else if (s1->unk_154 != 0) {
-        sceVu0ScaleVector(&s1->pos, &s1->unk_140, 100.0f);
-        sceVu0AddVector(&s1->pos, &s1->pos, &s1->unk_130);
+    } else if (s1->probe_hit.group_counts != 0) {
+        sceVu0ScaleVector(&s1->pos, s1->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&s1->pos, &s1->pos, s1->probe_hit.contact[0]);
         s1->pos.y -= 120.0f;
     }
     if ((n = s1->e6) != 0) {
         if (n < 15) {
             push(s1);
         } else if (!s1->e12) {
-            if (s1->unk_D0.group_counts != 0) {
+            if (s1->ground_hit.group_counts != 0) {
                 s1->e6 = 0;
-            } else if (s1->unk_154 != 0) {
-                if ((((Q15C *)s1->unk_15C)->xD & 7) == 1 &&
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) != 12 &&
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) != 13) {
+            } else if (s1->probe_hit.group_counts != 0) {
+                if ((((Q15C *)s1->probe_hit.vertex)->xD & 7) == 1 &&
+                        (((Q15C *)s1->probe_hit.vertex)->xC & 0xF) != 12 &&
+                        (((Q15C *)s1->probe_hit.vertex)->xC & 0xF) != 13) {
                     s1->e13++;
                 }
             } else {
@@ -2321,8 +2319,8 @@ void Player_UpdateSlide(Actor *a, In_Player_UpdateFall *in, f32 dt) {
             }
         }
     }
-    if (p->unk_154 != 0 && ((PlayerSlide *)p->unk_15C)->d0 == 1) {
-        k = ((PlayerSlide *)p->unk_15C)->c0;
+    if (p->probe_hit.group_counts != 0 && ((PlayerSlide *)p->probe_hit.vertex)->d0 == 1) {
+        k = ((PlayerSlide *)p->probe_hit.vertex)->c0;
         if (k == 12 || k == 13) {
             player_sbss_002022E8 = player_sbss_002022E8 + fabsf(p->unk_50.y);
             if (player_sbss_002022E8 > 10000.0f) {
@@ -2491,7 +2489,7 @@ void PlayerProc_Collide(Actor *a) {
     if (player_sbss_002022BC == map_areas[1]) {
         player_sbss_002022D8 = 1;
     }
-    memset(&p->unk_130, 0, 0x40);
+    memset(&p->probe_hit, 0, 0x40);
     close = 0;
     sceVu0SubVector(&dir, &p->pos, ((s8 *)p->body) + 0x10);
     sceVu0Normalize(&dir, &dir);
@@ -2509,23 +2507,21 @@ void PlayerProc_Collide(Actor *a) {
             t = d;
         }
         sceVu0ScaleVector(&v, &dir, t);
-        sceVu0AddVector(&p->unk_110, ((s8 *)p->body) + 0x10, &v);
-        p->unk_110.y = p->unk_110.y + 220.0f;
-        p->unk_110.y = p->unk_110.y - 100.0f;
-        p->unk_110.w = 100.0f;
+        sceVu0AddVector(&p->probe, ((s8 *)p->body) + 0x10, &v);
+        p->probe.y = p->probe.y + 220.0f;
+        p->probe.y = p->probe.y - 100.0f;
+        p->probe.w = 100.0f;
         hit = 0;
         for (i1 = 0, q1 = map_areas; i1 < 2; i1++, q1++) {
             if (*q1 != 0 && **q1 != 0 &&
-                    MapColl_SphereCastAll(
-                            (void *)(**q1), (void *)(&p->unk_130), (void *)(&p->unk_110), 3, 0)) {
+                    MapColl_SphereCastAll(**q1, &p->probe_hit, &p->probe, 3, 0)) {
                 hit = 1;
             }
         }
         for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
             if (*q2 != 0 && (n2 = **q2) != 0) {
                 for (j2 = 0; j2 < n2->entry_count; j2++) {
-                    if (MapColl_SphereCast((void *)(n2), (void *)(&p->unk_130),
-                                (void *)(&p->unk_110), j2, 3, 0)) {
+                    if (MapColl_SphereCast(n2, &p->probe_hit, &p->probe, j2, 3, 0)) {
                         hit = 1;
                     }
                 }
@@ -2535,35 +2531,35 @@ void PlayerProc_Collide(Actor *a) {
             break;
         }
     }
-    if (p->unk_154) {
-        sceVu0ScaleVector(&p->unk_B0.start, &p->unk_140, 100.0f);
-        sceVu0AddVector(&p->unk_B0.start, &p->unk_B0.start, &p->unk_130);
-        p->unk_B0.start.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.end, &p->unk_B0.start);
-        p->unk_B0.start.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.start.y = p->unk_B0.start.y + 220.0f;
-        p->unk_B0.start.y = p->unk_B0.start.y - 80.0f;
-        p->unk_B0.end.y = p->unk_B0.end.y + 103.0f;
+    if (p->probe_hit.group_counts) {
+        sceVu0ScaleVector(p->ground_ray.start, p->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(p->ground_ray.start, p->ground_ray.start, p->probe_hit.contact[0]);
+        p->ground_ray.start[3] = 1.0f;
+        sceVu0CopyVector(p->ground_ray.end, p->ground_ray.start);
+        p->ground_ray.start[1] = *(f32 *)(((s8 *)p->base) + 0x14);
+        p->ground_ray.start[1] = p->ground_ray.start[1] + 220.0f;
+        p->ground_ray.start[1] = p->ground_ray.start[1] - 80.0f;
+        p->ground_ray.end[1] = p->ground_ray.end[1] + 103.0f;
     } else {
-        sceVu0CopyVector(&p->unk_B0.start, &p->pos);
-        p->unk_B0.start.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.end, &p->pos);
-        p->unk_B0.end.w = 1.0f;
-        p->unk_B0.start.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.start.y = p->unk_B0.start.y + 220.0f;
-        p->unk_B0.start.y = p->unk_B0.start.y - 80.0f;
-        p->unk_B0.end.y = p->unk_B0.end.y + 223.0f;
+        sceVu0CopyVector(p->ground_ray.start, &p->pos);
+        p->ground_ray.start[3] = 1.0f;
+        sceVu0CopyVector(p->ground_ray.end, &p->pos);
+        p->ground_ray.end[3] = 1.0f;
+        p->ground_ray.start[1] = *(f32 *)(((s8 *)p->base) + 0x14);
+        p->ground_ray.start[1] = p->ground_ray.start[1] + 220.0f;
+        p->ground_ray.start[1] = p->ground_ray.start[1] - 80.0f;
+        p->ground_ray.end[1] = p->ground_ray.end[1] + 223.0f;
     }
-    memset(&p->unk_D0, 0, 0x40);
+    memset(&p->ground_hit, 0, 0x40);
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(**q3, &p->unk_D0, &p->unk_B0.start, 4, 0);
+            MapColl_CapsuleCastAll(**q3, &p->ground_hit, p->ground_ray.start, 4, 0);
         }
     }
     for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < n4->entry_count; j4++) {
-                MapColl_CapsuleCast(n4, &p->unk_D0, &p->unk_B0.start, j4, 4, 0);
+                MapColl_CapsuleCast(n4, &p->ground_hit, p->ground_ray.start, j4, 4, 0);
             }
         }
     }

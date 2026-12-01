@@ -61,17 +61,12 @@ typedef struct {
     Vec unk_50;
     Mtx unk_60;
     Vec unk_A0;
-    CollLine unk_B0;
-    CollHit unk_D0;
-    Vec unk_110;
+    CollLine ground_ray;
+    CollHit ground_hit;
+    Vec probe; /* a sphere (w: radius) cast against the map while moving */
     Vec unk_120;
-    Vec unk_130;
-    Vec unk_140;
-    u8 pad_150[0x4];
-    s32 unk_154;
-    u8 pad_158[0x4];
-    s8 *unk_15C;
-    u8 pad_160[0x120];
+    CollHit probe_hit;
+    u8 pad_170[0x110];
     Vec unk_280;
     u8 pad_290[0xD4];
     s32 unk_364;

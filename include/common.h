@@ -149,10 +149,6 @@ typedef struct {
 } Quad4;
 
 typedef struct {
-    u128 a, b;
-} Rec20B;
-
-typedef struct {
     s32 w[16];
 } Word16;
 
