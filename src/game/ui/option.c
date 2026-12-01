@@ -45,10 +45,7 @@ extern s32 option_bss_004A10C8[];
 extern GameOptions option_bss_004A1070;
 extern UiAnimDraw option_data_001F2D10;
 extern s32 option_data_001F2D00[0x4];
-extern s32 option_bss_004A1080[0x4];
-extern s32 option_bss_004A1084[];
-extern s32 option_bss_004A1088[];
-extern s32 option_bss_004A108C[];
+extern MenuDialog option_bss_004A1080;
 extern UiAnimDraw option_data_001F2CE0;
 extern s32 option_data_001F2CD0[0x4];
 extern UiAnimDraw option_data_001F2D60;
@@ -86,7 +83,6 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
 void Menu_DrawFrame(s32, s32, s32, f32);
 s32 MenuStack_Pop(void);
-void MenuProc_Set(f32, s32 *, s32, s32, void (*)(), s32);
 void OptionProc_Back(void);
 
 /* .data */
@@ -109,9 +105,8 @@ s32 option_bss_004A10D0[0x4];
 s32 option_bss_004A10C0[0x4];
 f32 option_lerp_bss_004A10B0[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-f32 D_004A1090[0x8];
 /* .bss */
-s32 option_bss_004A1080[0x4];
+MenuDialog option_bss_004A1080;
 GameOptions option_bss_004A1070;
 f32 option_bss_004A1060[0x4];
 u8 option_bss_004A1050[0x10];
@@ -672,11 +667,11 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
     UiAnimDraw q;
     UiAnimList a;
 
-    option_bss_004A1088[0] = 0;
-    option_bss_004A1080[0] = 0x2B;
-    option_bss_004A1084[0] = 3;
-    D_004A1090[0] = 1.0f;
-    option_bss_004A108C[0] = 0;
+    option_bss_004A1080.on_ready = 0;
+    option_bss_004A1080.msg = 0x2B;
+    option_bss_004A1080.prompt = 3;
+    option_bss_004A1080.scale = 1.0f;
+    option_bss_004A1080.on_draw = 0;
     cur = option_bss_004A10D0[0];
     nxt = cur;
     if (!((F_Option_MainMenu *)option_bss_004A10DC)[0].b3) {
@@ -719,7 +714,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
                 break;
             case 3:
                 option_bss_004A10D4[0] = 4;
-                MenuProc_Run(option_bss_004A1080);
+                MenuProc_Run(&option_bss_004A1080);
                 a0->xA = 1;
                 break;
             }
@@ -803,8 +798,8 @@ void Option_Open(O_Option_Open *p) {
         UiAnim_SetTarget(13, 0, 0.0f);
         UiAnim_SetVisible(13, 0, 1);
         if (option_sbss_00202130) {
-            MenuProc_Set(1.0f, option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0);
-            MenuProc_Run(option_bss_004A1080);
+            MenuProc_Set(&option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0, 1.0f);
+            MenuProc_Run(&option_bss_004A1080);
             ((F_Option_MainMenu *)option_bss_004A10DC)[0].b3 = 1;
             p->xA = 1;
         }

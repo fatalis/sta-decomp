@@ -11,22 +11,17 @@ typedef struct {
     u8 b4 : 1;
 } B;
 
-extern s32 shop_bss_004A32E0[0x4];
-extern s32 shop_bss_004A32E4[];
-extern s32 shop_bss_004A32E8[];
-extern void *shop_bss_004A32EC[];
+extern MenuDialog shop_bss_004A32E0;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 u16 shop_bss_004A3310[0x8];
-s32 D_004A32F0[0x8];
 
 extern s32 shop_bss_004A3328[];
 extern B shop_bss_004A332C[];
 
 void ShopProc_BackA(MenuEvent *o);
 void ShopProc_BackB(MenuEvent *o);
-void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 
 void Shop_ConfirmRepair(MenuEvent *ev) {
     s32 id;
@@ -36,12 +31,12 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
     s16 r;
 
     if (shop_bss_004A332C[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = Notify_DrawItemGet;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = Notify_DrawItemGet;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         shop_bss_004A332C[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -72,8 +67,8 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             shop_bss_004A332C[0].v = 1;
             Snd_PlaySe(0x67, ev->se_volume);
         } else {
-            MenuProc_Set(shop_bss_004A32E0, 0xA4, 2, ShopProc_BackA, 0, 1.0f);
-            MenuProc_Run(shop_bss_004A32E0);
+            MenuProc_Set(&shop_bss_004A32E0, 0xA4, 2, ShopProc_BackA, 0, 1.0f);
+            MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
             ev->unk_B = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
@@ -86,12 +81,12 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
 
 void Shop_ConfirmHeal(MenuEvent *ev) {
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = (void *)Notify_DrawItemName;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemName;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -120,12 +115,12 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
     u8 c;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = (void *)Notify_DrawItemCount;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCount;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -154,8 +149,8 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         n = D_004A3312[0];
         c = Inventory_GetEntry(shop_bss_004A3310[0])->count;
         if ((s16)n + c > 99) {
-            MenuProc_Set(shop_bss_004A32E0, 0xA2, 2, ShopProc_BackB, 0, 1.0f);
-            MenuProc_Run(shop_bss_004A32E0);
+            MenuProc_Set(&shop_bss_004A32E0, 0xA2, 2, ShopProc_BackB, 0, 1.0f);
+            MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
             ev->unk_B = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
@@ -182,12 +177,12 @@ void Shop_DepositQuantity(MenuEvent *ev) {
     u8 c;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = (void *)Notify_DrawItemCountB;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCountB;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -216,8 +211,8 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         n = D_004A3312[0];
         c = Inventory_GetSlot(shop_bss_004A3310[0])->deposit;
         if ((s16)n + c > 99) {
-            MenuProc_Set(shop_bss_004A32E0, 0xA1, 2, ShopProc_BackB, 0, 1.0f);
-            MenuProc_Run(shop_bss_004A32E0);
+            MenuProc_Set(&shop_bss_004A32E0, 0xA1, 2, ShopProc_BackB, 0, 1.0f);
+            MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
             ev->unk_B = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
@@ -245,12 +240,12 @@ void Shop_ConfirmSell(MenuEvent *ev) {
     s16 r;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = (void *)Notify_DrawGold;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = (void *)Notify_DrawGold;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -268,8 +263,8 @@ void Shop_ConfirmSell(MenuEvent *ev) {
         }
         r = PlayerData_GetCunes();
         if (r + D_004A3312[0] * m > 99) {
-            MenuProc_Set(shop_bss_004A32E0, 0xA5, 2, ShopProc_BackB, 0, 1.0f);
-            MenuProc_Run(shop_bss_004A32E0);
+            MenuProc_Set(&shop_bss_004A32E0, 0xA5, 2, ShopProc_BackB, 0, 1.0f);
+            MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
             ev->unk_B = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
@@ -294,12 +289,12 @@ void Shop_BuyQuantity(MenuEvent *ev) {
     s16 r;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
-        shop_bss_004A32E0[0] = 0;
-        shop_bss_004A32E4[0] = 3;
-        shop_bss_004A32EC[0] = (void *)Notify_DrawItemGold;
-        D_004A32F0[0] = 0x3F800000;
-        shop_bss_004A32E8[0] = 0;
-        MenuProc_Run(shop_bss_004A32E0);
+        shop_bss_004A32E0.msg = 0;
+        shop_bss_004A32E0.prompt = 3;
+        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemGold;
+        shop_bss_004A32E0.scale = 1.0f;
+        shop_bss_004A32E0.on_ready = 0;
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -327,8 +322,8 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         }
     } else if (ev->buttons & 0x2000) {
         if (D_004A3312[0] + Inventory_GetEntry(shop_bss_004A3310[0])->count > 99) {
-            MenuProc_Set(shop_bss_004A32E0, 0xA0, 2, ShopProc_BackB, 0, 1.0f);
-            MenuProc_Run(shop_bss_004A32E0);
+            MenuProc_Set(&shop_bss_004A32E0, 0xA0, 2, ShopProc_BackB, 0, 1.0f);
+            MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
             ev->unk_B = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
@@ -348,8 +343,8 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             Snd_PlaySe(0x67, ev->se_volume);
             return;
         }
-        MenuProc_Set(shop_bss_004A32E0, 0xA3, 2, ShopProc_BackB, 0, 1.0f);
-        MenuProc_Run(shop_bss_004A32E0);
+        MenuProc_Set(&shop_bss_004A32E0, 0xA3, 2, ShopProc_BackB, 0, 1.0f);
+        MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
         ev->unk_B = 1;
         Snd_PlaySe(0x6B, ev->se_volume);
@@ -378,4 +373,4 @@ void ShopProc_BackB(MenuEvent *o) {
 }
 
 /* .bss */
-s32 shop_bss_004A32E0[0x4];
+MenuDialog shop_bss_004A32E0;

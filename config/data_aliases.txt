@@ -99,8 +99,6 @@ D_004A0B2B = menu_bss_004A0B20 + 0xB;
 D_004A0B2E = menu_bss_004A0B20 + 0xE;
 D_004A0B2F = menu_bss_004A0B20 + 0xF;
 D_004A0B34 = menu_bss_004A0B30 + 0x4;
-D_004A0F9C = menu_proc_bss_004A0F90 + 0xC;
-D_004A0FAC = menu_proc_bss_004A0F90 + 0x1C;
 /* pad_get_connected_bss */
 D_004AC5A2 = item_object_spawn_bss_004AC5A0 + 0x2;
 /* pad_get_connected_bss_004AC630 */
@@ -316,7 +314,6 @@ D_0047F0C2 = vram_blocks_0047F0C0 + 0x2;
 D_0047F084 = texture_hash_bss_0047F080 + 0x4;
 D_004860FE = dma_bss_00483100 + 0x2FFE;
 /* title */
-D_004A4378 = title_bss_004A4370 + 0x8;
 /* ui_anim_bss */
 D_004880B5 = ui_gauge_bss_004880B0 + 0x5;
 D_004880B6 = ui_gauge_bss_004880B0 + 0x6;
@@ -382,8 +379,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 /* ui_anim_bss_00486980 */
 ui_anim_bss_00486984 = ui_anim_bss_00486980 + 0x4;
 ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
-/* menu_proc_bss_004A0F90 */
-menu_proc_bss_004A0F98 = menu_proc_bss_004A0F90 + 0x8;
 /* option_bss_004A1050 */
 option_bss_004A1054 = option_bss_004A1050 + 0x4;
 option_bss_004A1058 = option_bss_004A1050 + 0x8;
@@ -394,19 +389,9 @@ load_menu_bss_004A1128 = load_menu_bss_004A1120 + 0x8;
 load_menu_bss_004A112C = load_menu_bss_004A1120 + 0xC;
 /* D_004A32B0 */
 pause_menu_entry_bss_004A32C8 = D_004A32B0 + 0x18;
-/* shop_bss_004A32E0 */
-shop_bss_004A32E4 = shop_bss_004A32E0 + 0x4;
-shop_bss_004A32E8 = shop_bss_004A32E0 + 0x8;
-shop_bss_004A32EC = shop_bss_004A32E0 + 0xC;
 /* shop_bss_004A3310 */
 shop_bss_004A3318 = shop_bss_004A3310 + 0x8;
 shop_bss_004A331C = shop_bss_004A3310 + 0xC;
-/* title_bss_004A4360 */
-title_bss_004A4364 = title_bss_004A4360 + 0x4;
-title_bss_004A4368 = title_bss_004A4360 + 0x8;
-title_bss_004A436C = title_bss_004A4360 + 0xC;
-/* title_bss_004A4370 */
-D_004A4374 = title_bss_004A4370 + 0x4;
 /* title_bss_004A4390 */
 title_bss_004A4394 = title_bss_004A4390 + 0x4;
 title_bss_004A4398 = title_bss_004A4390 + 0x8;
@@ -478,10 +463,6 @@ save_menu_slot_bss_004A100C = save_menu_slot_bss_004A1000 + 0xC;
 /* option_bss_004A1060 */
 option_bss_004A1068 = option_bss_004A1060 + 0x8;
 option_bss_004A106C = option_bss_004A1060 + 0xC;
-/* option_bss_004A1080 */
-option_bss_004A1084 = option_bss_004A1080 + 0x4;
-option_bss_004A1088 = option_bss_004A1080 + 0x8;
-option_bss_004A108C = option_bss_004A1080 + 0xC;
 /* load_menu_bss_004A1130 */
 load_menu_bss_004A1138 = load_menu_bss_004A1130 + 0x8;
 load_menu_bss_004A113C = load_menu_bss_004A1130 + 0xC;

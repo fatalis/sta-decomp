@@ -19,7 +19,6 @@ typedef struct {
 extern f32 D_004A1168[];
 
 void LoadMenu_CheckCardB(Reccb *o);
-void MenuProc_Set(f32, s32 *, s32, s32, void (*)(s8 *), s32);
 s8 *Save_GetSlotInfo(s32);
 s8 MenuStack_Pop(s32);
 
@@ -35,8 +34,8 @@ void LoadMenu_LoadB(s8 *arg0) {
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
     LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     if (st == 1) {
-        MenuProc_Set(1.0f, load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0);
-        MenuProc_Run(load_menu_bss_004A1150);
+        MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuProc_Run(&load_menu_bss_004A1150);
         arg0[0xA] = 1;
         arg0[0xB] = 1;
         load_menu_bss_004A1184[0] = 0;
@@ -62,8 +61,8 @@ void LoadMenu_LoadB(s8 *arg0) {
             load_menu_bss_004A1188[0]++;
         }
         if (r == 1) {
-            MenuProc_Set(1.0f, load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0);
-            MenuProc_Run(load_menu_bss_004A1150);
+            MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(&load_menu_bss_004A1150);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
             load_menu_bss_004A1184[0] = 0;
@@ -76,9 +75,9 @@ void LoadMenu_LoadB(s8 *arg0) {
                     (buf.v[4] != 0) | (buf.v[5] != 0) | (buf.v[6] != 0) | (buf.v[7] != 0) |
                     (buf.v[8] != 0) | (buf.v[9] != 0) | (buf.v[10] != 0)) &&
                 SaveSys_GetCurSlotState() < 0x6F) {
-            MenuProc_Set(0.9f, load_menu_bss_004A1150, idx + 0x85, 2, LoadMenu_CheckCardB, 0);
+            MenuProc_Set(&load_menu_bss_004A1150, idx + 0x85, 2, LoadMenu_CheckCardB, 0, 0.9f);
             D_004A1168[0] = -20.0f;
-            MenuProc_Run(load_menu_bss_004A1150);
+            MenuProc_Run(&load_menu_bss_004A1150);
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         } else if (buf.v[3] == 1) {
@@ -107,8 +106,8 @@ void LoadMenu_LoadB(s8 *arg0) {
             load_menu_bss_004A1188[0]++;
         }
         if (r == 1) {
-            MenuProc_Set(1.0f, load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0);
-            MenuProc_Run(load_menu_bss_004A1150);
+            MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(&load_menu_bss_004A1150);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
             load_menu_bss_004A1184[0] = 0;
@@ -137,8 +136,8 @@ void LoadMenu_LoadB(s8 *arg0) {
             load_menu_bss_004A1188[0]++;
         }
         if (r == 1) {
-            MenuProc_Set(1.0f, load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0);
-            MenuProc_Run(load_menu_bss_004A1150);
+            MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Run(&load_menu_bss_004A1150);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
             load_menu_bss_004A1184[0] = 0;
@@ -189,8 +188,8 @@ void LoadMenu_CheckCardB(Reccb *o) {
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
     LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     if (st == 1) {
-        MenuProc_Set(1.0f, load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0);
-        MenuProc_Run(load_menu_bss_004A1150);
+        MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuProc_Run(&load_menu_bss_004A1150);
         r = 1;
         o->xA = 1;
         o->xB = 1;

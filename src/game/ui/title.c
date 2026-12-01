@@ -42,7 +42,6 @@ typedef struct {
     s32 pad2[1];
 } St;
 
-extern f32 D_004A4378[];
 extern u8 title_bss_004A43AC[];
 extern u8 D_004A43A2[];
 extern char str_new_game_001F3380[0x10];
@@ -50,11 +49,7 @@ extern char str_load_game_001F3390[0x10];
 extern UiAnimDraw title_data_001F3360;
 extern s16 title_bss_004A43A0[0x8];
 extern Vec title_data_001F3310;
-extern s32 title_bss_004A4360[0x4];
-extern s32 title_bss_004A4364[];
-extern void *title_bss_004A4368[];
-extern s32 title_bss_004A436C[];
-extern f32 title_bss_004A4370[0x8];
+extern MenuDialog title_bss_004A4360;
 extern s32 title_bss_004A4390[0x4];
 extern s32 title_bss_004A4394[];
 extern f32 title_bss_004A4398[];
@@ -81,8 +76,7 @@ s8 *Save_GetSlotInfo(s32);
 s16 title_bss_004A43A0[0x8];
 s32 title_bss_004A4390[0x4];
 /* .bss */
-f32 title_bss_004A4370[0x8];
-s32 title_bss_004A4360[0x4];
+MenuDialog title_bss_004A4360;
 s32 title_sbss_00202270;
 s32 title_sbss_0020226C;
 s32 title_sbss_00202268;
@@ -97,8 +91,6 @@ s32 title_sbss_00202248;
 s32 title_sbss_00202244;
 s32 title_sbss_00202240;
 s32 title_sbss_0020223C;
-
-extern s32 D_004A4374[];
 
 static inline void go(void) {
     title_sbss_0020223C = 0x1E;
@@ -204,27 +196,27 @@ void Title_LoadGame(Reccb *p) {
         }
         break;
     case 10:
-        title_bss_004A436C[0] = 0;
-        D_004A4374[0] = 0;
-        title_bss_004A4360[0] = 0x7D;
-        title_bss_004A4364[0] = 4;
-        title_bss_004A4368[0] = TitleProc_Back;
-        title_bss_004A4370[0] = 0.7916667f;
-        D_004A4378[0] = -20.0f;
-        MenuProc_Run(title_bss_004A4360);
+        title_bss_004A4360.on_draw = 0;
+        title_bss_004A4360.x = 0;
+        title_bss_004A4360.msg = 0x7D;
+        title_bss_004A4360.prompt = 4;
+        title_bss_004A4360.on_ready = TitleProc_Back;
+        title_bss_004A4360.scale = 0.7916667f;
+        title_bss_004A4360.y = -20.0f;
+        MenuProc_Run(&title_bss_004A4360);
         p->xB = 1;
         p->xA = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x14:
-        title_bss_004A436C[0] = 0;
-        D_004A4374[0] = 0;
-        title_bss_004A4364[0] = 4;
-        title_bss_004A4360[0] = title_sdata_00201D94;
-        title_bss_004A4368[0] = TitleProc_Back;
-        title_bss_004A4370[0] = 0.8f;
-        D_004A4378[0] = title_sdata_00201D98;
-        MenuProc_Run(title_bss_004A4360);
+        title_bss_004A4360.on_draw = 0;
+        title_bss_004A4360.x = 0;
+        title_bss_004A4360.prompt = 4;
+        title_bss_004A4360.msg = title_sdata_00201D94;
+        title_bss_004A4360.on_ready = TitleProc_Back;
+        title_bss_004A4360.scale = 0.8f;
+        title_bss_004A4360.y = title_sdata_00201D98;
+        MenuProc_Run(&title_bss_004A4360);
         p->xB = 1;
         p->xA = 1;
         title_sbss_00202258 = 5;

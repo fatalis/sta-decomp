@@ -28,13 +28,12 @@ extern s32 option_bss_004A105C[];
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
-void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(Rec10j *o) {
     if (SaveSys_IsCardReady() != 0) {
-        MenuProc_Set(save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
-        MenuProc_Run(save_menu_slot_bss_004A0FC0);
+        MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
+        MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->xA = 1;
         save_menu_slot_bss_004A0FF4[0] = 0;
         save_menu_slot_bss_004A1000[0] = 0;
@@ -178,22 +177,22 @@ void SaveMenu_SelectDevice(s8 *arg0) {
         if (option_bss_004A1050.e[option_bss_004A1050.sel].b0) {
             SaveSys_SetPort(option_bss_004A1050.sel);
             if (option_bss_004A1050.e[option_bss_004A1050.sel].b1) {
-                MenuProc_Set(save_menu_bss_004A1020, 0x7A, 0, SaveMenu_Load, 0, 1.0f);
-                MenuProc_Run(save_menu_bss_004A1020);
+                MenuProc_Set(&save_menu_bss_004A1020, 0x7A, 0, SaveMenu_Load, 0, 1.0f);
+                MenuProc_Run(&save_menu_bss_004A1020);
                 option_bss_004A1050.x8 = 0;
                 arg0[0xA] = 1;
                 arg0[0xB] = 1;
             } else {
-                MenuProc_Set(save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
-                MenuProc_Run(save_menu_bss_004A1020);
+                MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
+                MenuProc_Run(&save_menu_bss_004A1020);
                 option_bss_004A1050.x8 = 0;
                 arg0[0xA] = 1;
                 arg0[0xB] = 1;
             }
         } else {
-            MenuProc_Set(save_menu_bss_004A1020, option_bss_004A1050.sel + 0x81, 2, SaveMenu_Retry,
+            MenuProc_Set(&save_menu_bss_004A1020, option_bss_004A1050.sel + 0x81, 2, SaveMenu_Retry,
                     0, 1.0f);
-            MenuProc_Run(save_menu_bss_004A1020);
+            MenuProc_Run(&save_menu_bss_004A1020);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
         }
@@ -211,4 +210,4 @@ void SaveMenu_SelectDevice(s8 *arg0) {
 /* .rodata */
 
 /* .bss */
-s32 save_menu_bss_004A1020[0xc];
+MenuDialog save_menu_bss_004A1020;

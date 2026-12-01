@@ -35,6 +35,20 @@ typedef struct {
     u8 pad_F;
 } MenuEvent;
 
+/* A message box a menu runs (MenuProc_Set fills one, MenuProc_Run makes it the current one):
+ * the message, its button prompt and what is called once it has faded in and each frame. */
+typedef struct {
+    s32 msg; /* 0x00 Msg_GetText id */
+    s32 prompt; /* 0x04 MenuProc_DrawConfirm's button line: 1, 2, 3 or 4 */
+    void (*on_ready)(MenuEvent *ev); /* 0x08 MenuProc_CheckReady, once alpha passes 0x74 */
+    void (*on_draw)(MenuEvent *ev); /* 0x0C MenuProc_DrawList, each frame */
+    f32 scale; /* 0x10 the message's text scale */
+    f32 x; /* 0x14 added to the message's position */
+    f32 y;
+    s32 alpha; /* 0x1C 0..0x7F, MenuProc_DrawList fades it in and out */
+    s32 unk_20;
+} MenuDialog;
+
 /* The options (Option_Get*; Save_BuildOptions sets the defaults). */
 typedef struct {
     u8 brightness; /* 0..0x40, 0x20 neutral: ScreenFx_DrawBars brightens or darkens by it */

@@ -3,70 +3,49 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 
-typedef struct {
-    f32 v[9];
-} M;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[8];
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    s32 x1C;
-} P;
-
-extern s32 menu_proc_bss_004A0F90[0xc];
-
-extern void (*D_004A0F9C[])(s8 *);
-
-extern u8 menu_proc_bss_004A0F98[];
-
-void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3);
+void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3);
 void *Msg_GetText(int);
 
-void MenuProc_Set(void *arg0, s32 arg1, s32 arg2, void *arg3_in, s32 arg4, f32 fparg0) {
-    s32 arg3 = (s32)arg3_in;
-
-    M2C_FIELD(arg0, s32 *, 0) = arg1;
-    M2C_FIELD(arg0, s32 *, 4) = arg2;
-    M2C_FIELD(arg0, s32 *, 8) = arg3;
-    M2C_FIELD(arg0, s32 *, 0xC) = arg4;
-    M2C_FIELD(arg0, f32 *, 0x10) = fparg0;
-    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s32 *, 0x14) = 0;
-    M2C_FIELD(arg0, s32 *, 0x18) = 0;
+void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
+        void (*on_draw)(MenuEvent *), f32 scale) {
+    d->msg = msg;
+    d->prompt = prompt;
+    d->on_ready = on_ready;
+    d->on_draw = on_draw;
+    d->scale = scale;
+    d->alpha = 0;
+    d->x = 0;
+    d->y = 0;
 }
 
-void MenuProc_DrawList(s8 *arg0) {
+void MenuProc_DrawList(MenuEvent *ev) {
     u32 i;
     UiList *l;
     UiSpriteGroup *base;
     s32 off;
-    s32 *d;
+    MenuDialog *d;
     UiElem *e;
 
     l = MenuLayout_Get(0)->lists[10];
     base = MenuLayout_GetGroups(0);
-    if (*(u8 *)(arg0 + 0xA) == 2) {
-        D_004A0FAC[0] -= 0xC;
-        if (D_004A0FAC[0] < 0) {
-            *(u8 *)(arg0 + 0xA) = 0;
-            *(u8 *)(arg0 + 0xB) = 0;
+    if (ev->unk_A == 2) {
+        menu_proc_bss_004A0F90.alpha -= 0xC;
+        if (menu_proc_bss_004A0F90.alpha < 0) {
+            ev->unk_A = 0;
+            ev->unk_B = 0;
         }
     } else {
-        D_004A0FAC[0] += 0xC;
+        menu_proc_bss_004A0F90.alpha += 0xC;
     }
-    if ((s16)D_004A0FAC[0] < 0) {
-        D_004A0FAC[0] = 0;
+    if ((s16)menu_proc_bss_004A0F90.alpha < 0) {
+        menu_proc_bss_004A0F90.alpha = 0;
     }
-    if ((s16)D_004A0FAC[0] > 0x7F) {
-        D_004A0FAC[0] = 0x7F;
+    if ((s16)menu_proc_bss_004A0F90.alpha > 0x7F) {
+        menu_proc_bss_004A0F90.alpha = 0x7F;
     }
     i = 0;
     if (i < l->count) {
-        d = menu_proc_bss_004A0F90;
+        d = &menu_proc_bss_004A0F90;
         off = 0;
         do {
             e = (UiElem *)((s8 *)l->elems + off);
@@ -75,22 +54,20 @@ void MenuProc_DrawList(s8 *arg0) {
             off += 0x40;
         } while (i < l->count);
     }
-    if (D_004A0F9C[0] != NULL) {
-        D_004A0F9C[0](arg0);
+    if (menu_proc_bss_004A0F90.on_draw != NULL) {
+        menu_proc_bss_004A0F90.on_draw(ev);
     }
 }
 
-void MenuProc_CheckReady(s32 a) {
-    if (((void (**)(s32))menu_proc_bss_004A0F98)[0] && D_004A0FAC[0] > 0x74) {
-        ((void (**)(s32))menu_proc_bss_004A0F98)[0](a);
+void MenuProc_CheckReady(MenuEvent *ev) {
+    if (menu_proc_bss_004A0F90.on_ready && menu_proc_bss_004A0F90.alpha > 0x74) {
+        menu_proc_bss_004A0F90.on_ready(ev);
     }
 }
 
-void MenuProc_Run(s32 *m_in) {
-    M *m = (M *)m_in;
-
-    if (m) {
-        (*(M *)menu_proc_bss_004A0F90) = *m;
+void MenuProc_Run(MenuDialog *d) {
+    if (d) {
+        menu_proc_bss_004A0F90 = *d;
     }
 }
 
@@ -102,61 +79,61 @@ static inline void cat(s8 *d, s8 *s) {
     memcpy(d + strlen(d), s, n + 1);
 }
 
-void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
+void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
     s8 buf[0x400];
     UiXform t;
     UiColor col;
     s8 *s;
 
     col.w = 0x80808080;
-    col.b[3] = col.b[3] * a3->x1C / 127;
+    col.b[3] = col.b[3] * a3->alpha / 127;
     if (a2 < 500) {
         t = D_001F29F0;
         t.x = a0->x;
         t.y = a0->y;
         col = a0->color;
-        col.b[3] = col.b[3] * a3->x1C / 127;
+        col.b[3] = col.b[3] * a3->alpha / 127;
         Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &col, &t, a2);
         return;
     }
-    if (a3->x1C < 64) {
+    if (a3->alpha < 64) {
         return;
     }
     switch (a2) {
     case 500:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        s = (s8 *)Msg_GetText(a3->x0);
+        s = (s8 *)Msg_GetText(a3->msg);
         if (s != 0) {
             cat(buf, s);
         }
-        Text_Draw(a0->left + a3->x14, a0->top + a3->x18, s, 1, col, a3->x10);
+        Text_Draw(a0->left + a3->x, a0->top + a3->y, s, 1, col, a3->scale);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        if (a3->x4 == 1) {
+        if (a3->prompt == 1) {
             cat(buf, (s8 *)Msg_GetText(100));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
-        } else if (a3->x4 == 3 || a3->x4 == 4) {
+        } else if (a3->prompt == 3 || a3->prompt == 4) {
             cat(buf, (s8 *)Msg_GetText(0x67));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
-        if (a3->x4 == 1) {
+        if (a3->prompt == 1) {
             cat(buf, (s8 *)Msg_GetText(0x65));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
-        } else if (a3->x4 == 3) {
+        } else if (a3->prompt == 3) {
             cat(buf, (s8 *)Msg_GetText(0x66));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
-        if (a3->x4 == 4) {
+        if (a3->prompt == 4) {
             cat(buf, (s8 *)Msg_GetText(0x68));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 503:
-        if (a3->x4 == 2) {
+        if (a3->prompt == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
             cat(buf, (s8 *)Msg_GetText(0x67));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
@@ -176,4 +153,4 @@ void Menu_SetCursor(s32 i, s32 v) {
 /* .rodata */
 
 /* .bss */
-s32 menu_proc_bss_004A0F90[0xc];
+MenuDialog menu_proc_bss_004A0F90;

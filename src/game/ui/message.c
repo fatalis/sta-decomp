@@ -116,10 +116,10 @@ void Msg_ShowById(s32 arg0) {
 }
 
 f32 Msg_GetAlpha(void) {
-    if ((*D_004A0FAC) < 0x40) {
+    if (menu_proc_bss_004A0F90.alpha < 0x40) {
         return 0.0f;
     }
-    return (f32)(*D_004A0FAC);
+    return (f32)menu_proc_bss_004A0F90.alpha;
 }
 
 /* .bss */

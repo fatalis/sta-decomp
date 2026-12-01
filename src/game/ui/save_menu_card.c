@@ -18,12 +18,11 @@ typedef struct {
 extern f32 option_bss_004A105C[];
 
 s8 *Save_GetSlotInfo(s32);
-void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 
 static inline s32 start_SaveMenu_Load(Obj *o, s32 r) {
     if (r == 1) {
-        MenuProc_Set(save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuProc_Run(save_menu_bss_004A1020);
+        MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
+        MenuProc_Run(&save_menu_bss_004A1020);
         o->xA = 1;
         o->xB = 1;
         option_bss_004A1054[0] = 0;
@@ -81,8 +80,8 @@ void SaveMenu_Load(s8 *o_in) {
                 o->xA = 2;
             }
         } else {
-            MenuProc_Set(save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
-            MenuProc_Run(save_menu_bss_004A1020);
+            MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
+            MenuProc_Run(&save_menu_bss_004A1020);
             option_bss_004A1054[0] = 0;
             option_bss_004A1058[0] = 0;
         }
@@ -140,8 +139,8 @@ void SaveMenu_Load(s8 *o_in) {
 
 static inline s32 start_SaveMenu_CheckCard(Obj *o, s32 r) {
     if (r == 1) {
-        MenuProc_Set(save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuProc_Run(save_menu_bss_004A1020);
+        MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
+        MenuProc_Run(&save_menu_bss_004A1020);
         o->xA = 1;
         o->xB = 1;
         option_bss_004A1054[0] = 0;
