@@ -13,6 +13,36 @@ typedef struct {
     f32 f1C;
 } A3;
 
+/* A light of the area's two groups, or the ambient one: a copy of a kind-0 MapFog (Light_Add).
+ * Light_UpdateModel blends the colours and fog ranges of the lights near the camera. */
+typedef struct {
+    sceVu0FVECTOR pos; /* 0x00 w: its reach */
+    sceVu0FVECTOR color; /* 0x10 0..1; w: added to the facing term */
+    sceVu0FVECTOR range; /* 0x20 the fog range, as MapFog.range */
+    f32 intensity; /* 0x30 percent */
+    f32 exponent; /* 0x34 of the falloff over the reach */
+    u8 used : 1; /* 0x38 */
+    u8 pad_39[7];
+} Light;
+
+/* The fog registers of one frame buffer (Fog_ApplyDefault): the VU1 fog parameters and FOGCOL. */
+typedef struct {
+    Vec params; /* 0x00 */
+    Vec color; /* 0x10 */
+} FogRegs;
+
+/* The lights and the fog they make. */
+typedef struct {
+    FogRegs fog[2]; /* 0x0000 per frame buffer */
+    Light current; /* 0x0040 the blend, smoothed (LightGroup_Get(-1)) */
+    Light accum; /* 0x0080 the blend being summed (Light_CalcIntensity) */
+    Light ambient; /* 0x00C0 Light_SetAmbient (LightGroup_Get(-2)) */
+    Light lights[2][64]; /* 0x0100 */
+    u16 next[2]; /* 0x2100 where Light_Add starts looking */
+    u16 count[2]; /* 0x2104 */
+    u8 pad_2108[8];
+} LightState;
+
 /* A point light of the area's two groups (PointLight_Add). Its colour and the two words after
  * it are blended over the lights near the camera into the radial blur (PointLight_Update). */
 typedef struct {
@@ -250,13 +280,13 @@ void Tex_FlushAll(void);
 void Vram_Reset(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Color_Double(u8 *c);
-void Fog_SetReg(Vec *src_in, s8 *c_in);
+void Fog_SetReg(Vec *params, Vec *color);
 s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h);
 void GsPkt_BeginAD(void);
 void GsPkt_Flush(void);
 void LightGroup_Clear(s32 i);
 s32 Light_Add(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3);
-void Light_CopyColor(Vec *arg0, s8 *arg1);
+void Light_CopyColor(Vec *dst, Vec *range);
 void Light_OffsetAll(f32 *arg0);
 void PointLightGroup_Clear(s32 i);
 s32 PointLight_Add(
@@ -290,7 +320,7 @@ ScreenFxBlur *ScreenFx_GetParamsA(int v);
 ScreenFxBlur *ScreenFx_GetParamsB(int v);
 ScreenFxEcho *ScreenFx_GetParamsC(int v);
 ScreenFxEcho *ScreenFx_GetParamsD(int v);
-void *LightGroup_Get(s32 i);
+Light *LightGroup_Get(s32 i);
 void Glow_Init(void);
 void Gfx_EndScene(void);
 void Vram_Init(s32 a0, s32 a1);

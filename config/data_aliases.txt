@@ -248,10 +248,6 @@ D_002023A6 = play_time_sbss_002023A0 + 0x6;
 D_002023A7 = play_time_sbss_002023A0 + 0x7;
 /* screen_fx_bss */
 /* screen_fx_bss_0030A0D0 */
-D_0030A33C = light_bss_0030A330 + 0xC;
-D_0030A37C = light_bss_0030A370 + 0xC;
-D_0030C3D4 = light_bss_0030C3D0 + 0x4;
-D_0030A3C8 = light_bss_0030A3C0 + 0x8;
 /* se */
 D_004BA4F8 = D_004BA300 + 0x1F8;
 /* se_dma */
@@ -382,8 +378,6 @@ gs_packet_bss_002F1124 = gs_packet_bss_002F1120 + 0x4;
 gs_packet_bss_002F1128 = gs_packet_bss_002F1120 + 0x8;
 gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* file_bss_002F20C0 */
-/* light_bss_0030A3C0 */
-light_bss_0030A3C4 = light_bss_0030A3C0 + 0x4;
 /* glow_init_bss_0030D180 */
 glow_init_bss_0030D184 = glow_init_bss_0030D180 + 0x4;
 glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
@@ -462,14 +456,6 @@ gs_packet_bss_002F113C = gs_packet_bss_002F1130 + 0xC;
 gs_packet_bss_002F1148 = gs_packet_bss_002F1140 + 0x8;
 /* gs_packet_bss_002F1150 */
 gs_packet_bss_002F1158 = gs_packet_bss_002F1150 + 0x8;
-/* light_bss_0030A390 */
-light_bss_0030A39C = light_bss_0030A390 + 0xC;
-/* light_bss_0030A3A0 */
-light_bss_0030A3AC = light_bss_0030A3A0 + 0xC;
-/* light_bss_0030A3B0 */
-light_bss_0030A3B4 = light_bss_0030A3B0 + 0x4;
-light_bss_0030A3B8 = light_bss_0030A3B0 + 0x8;
-light_bss_0030A3BC = light_bss_0030A3B0 + 0xC;
 /* D_004A0AF0 */
 menu_bss_004A0B0C = D_004A0AF0 + 0x1C;
 /* menu_bss_004A0B10 */
