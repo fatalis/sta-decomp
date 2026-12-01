@@ -2,6 +2,7 @@
 #include "actor.h"
 #include "game/data.h"
 #include "game/effect.h"
+#include "game/math.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 #include "game/texture.h"
@@ -12,8 +13,6 @@ extern u8 sfx_bss_003406D0[0x10];
 
 void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
 s32 ActorList_FromHandle(u16 *p);
-void Mtx_RotateToward(void *, f32, f32);
-void Mtx_FromTransform(Mtx *, Mtx *);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 FxInstance sfx_system_bss_003407E0[0x100];

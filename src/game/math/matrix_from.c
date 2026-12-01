@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 
@@ -14,8 +15,6 @@ extern s8 matrix_from_data_001F2170[];
 extern f32 matrix_from_data_001F2150[];
 extern f32 matrix_from_data_001F2154[];
 extern f32 matrix_from_data_001F2158[];
-
-void Mtx_AxisAngle(f32 (*m)[4], f32 *axis, f32 a);
 
 void Mtx_FromTransform(void *out_in, void *in_in) {
     X *out = (X *)out_in;

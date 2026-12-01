@@ -1,5 +1,6 @@
 #include "game/data.h"
 #include "game/entity.h"
+#include "game/math.h"
 #include "sdk/libvu0.h"
 
 typedef struct {
@@ -9,8 +10,6 @@ typedef struct {
 } T;
 
 extern Mtx matrix_from_data_001F2170;
-
-void Mtx_AxisAngle(f32, Mtx *, Vec *);
 
 s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
     Actor *a = (Actor *)a_in;
@@ -25,7 +24,7 @@ s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
                       sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
     if (b != 0) {
         sceVu0CopyVector(&v, &b->m.m[3]);
-        Mtx_AxisAngle(PI, &m, &b->m.m[1]);
+        Mtx_AxisAngle(&m, &b->m.m[1], PI);
         sceVu0MulMatrix(out, &m, b);
         sceVu0CopyVector(&out->m[3], &v);
         return 1;
