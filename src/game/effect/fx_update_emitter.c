@@ -14,13 +14,6 @@ typedef struct {
     u8 q[3];
 } TE;
 
-typedef struct {
-    f32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24;
-    u32 x28;
-    u8 p2C;
-    Flags8 x2D;
-} R;
-
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
@@ -43,7 +36,7 @@ static inline u32 cv(f32 x, s32 s) {
     return (u32)x << s;
 }
 
-static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
+static inline void uv(FxPrim *r, FxParticle *o, FxEmitter *a, u8 kk) {
     u16 cols;
     u16 rows;
     u16 col;
@@ -67,13 +60,13 @@ static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
     }
     col = n % cols;
     row = (n / cols) % rows;
-    r->x10 = 0.5f + col * tw;
-    r->x14 = 0.5f + row * th;
-    r->x18 = (col + 1) * tw - 0.5f;
-    r->x1C = (row + 1) * th - 0.5f;
+    r->uv[0] = 0.5f + col * tw;
+    r->uv[1] = 0.5f + row * th;
+    r->uv[2] = (col + 1) * tw - 0.5f;
+    r->uv[3] = (row + 1) * th - 0.5f;
 }
 
-s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
+s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     Vec prev;
     Mtx m1;
     Vec v1C0;
@@ -213,8 +206,8 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     }
     if (!fl.f.f.b1 && a->type != 2) {
         c = t->x180;
-        r->x20 = o->scale.x * c;
-        r->x24 = o->scale.y * c;
+        r->size[0] = o->scale.x * c;
+        r->size[1] = o->scale.y * c;
     }
     k = fl.f.f.b0;
     if (!k && o->unk_30[3] != 0.0f) {
@@ -253,17 +246,17 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     } else {
         sceVu0CopyVector(&pos, &o->pos);
     }
-    r->x0 = pos.x;
-    r->x4 = pos.y;
-    r->x8 = pos.z;
+    r->x = pos.x;
+    r->y = pos.y;
+    r->z = pos.z;
     if (a->type != 2) {
         ang = TWO_PI - o->angle;
         if ((s32)(0.31830987f * ang) % 2) {
-            r->xC = -Angle_Wrap2PiB(ang);
-            r->x2D.f.b4 = 0;
+            r->angle = -Angle_Wrap2PiB(ang);
+            r->b12 = 0;
         } else {
-            r->xC = Angle_Wrap2PiB(ang);
-            r->x2D.f.b4 = 1;
+            r->angle = Angle_Wrap2PiB(ang);
+            r->b12 = 1;
         }
     }
     kq = a->x12k;
@@ -277,7 +270,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
         channel = cv(o->color.y, 8);
         packedColor = channel | packedColor;
         channel = cv(o->color.x, 0);
-        r->x28 = channel | packedColor;
+        r->rgba = channel | packedColor;
     }
     if (t->b2) {
         ch = ((TE *)((u8 *)t + 0x200))[o->node].c;

@@ -55,7 +55,7 @@ void FxProc_UpdateLight(FxParticle *);
 void Fx_BeginFrame(void);
 void Fx_RandomInSphere(Vec *, f32, f32);
 void Fx_ResetSpriteCount(void);
-s32 Fx_UpdateEmitter(void *, void *, f32);
+s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt);
 void Lightning_InitAll(void);
 s32 Map_RaycastSegment(void *, Vec *, s32, s32, void *);
 void Sfx_ClearAll(void);

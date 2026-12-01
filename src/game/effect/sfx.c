@@ -40,19 +40,9 @@ typedef struct {
     f32 v[4];
 } S;
 
-typedef struct {
-    f32 x, y, z;
-    u8 pad[0x30 - 12];
-} C;
-
-typedef struct {
-    C c[2];
-} CC;
-
 extern FxInstance sfx_system_bss_003407E0[];
 extern s8 matrix_from_data_001F2160[];
 extern f32 matrix_from_data_001F2170[0x10];
-extern CC *sfx_all_sbss_00201FD0;
 extern u8 sfx_bss_003406D0[0x10];
 
 s16 Tex_Release(void *);
@@ -318,9 +308,9 @@ void Sfx_OffsetAll(f32 *arg0) {
             sceVu0AddVector(&sfx_system_sbss_00201FC0[i], &sfx_system_sbss_00201FC0[i], arg0);
             sceVu0AddVector(&sfx_system_sbss_00201FC0[i].unk_100,
                     &sfx_system_sbss_00201FC0[i].unk_100, arg0);
-            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].x += arg0[0];
-            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].y += arg0[1];
-            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].z += arg0[2];
+            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].x += arg0[0];
+            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].y += arg0[1];
+            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].z += arg0[2];
         }
     }
 }

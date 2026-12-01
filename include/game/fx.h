@@ -6,6 +6,7 @@
 #define GAME_FX_H
 
 #include "common.h"
+#include "game/mdl.h"
 
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
@@ -155,6 +156,42 @@ typedef struct {
     u8 x104[4];
     FxMod mods[1]; /* 0x108 x4 of them, then x7's tables and the keys */
 } FxEmitter;
+/* What a particle draws: two per particle in sfx_all_sbss_00201FD0, the one
+ * sfx_all_sbss_00201F2C picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
+ * to VU1 as three quadwords; a model particle keeps its instance in it. */
+typedef struct {
+    f32 x, y, z; /* 0x00 */
+    union {
+        f32 angle; /* 0x0C a sprite's rotation */
+        MdlInst **inst; /* a model's instance */
+    };
+    f32 uv[4]; /* 0x10 the texture rectangle: u0, v0, u1, v1 */
+    union {
+        f32 size[2]; /* 0x20 a sprite's width and height */
+        u16 scale[3]; /* a model's */
+    };
+    union {
+        u32 rgba; /* 0x28 */
+        struct {
+            u8 r, g, b, a;
+        };
+    };
+    union {
+        u16 prim : 11; /* 0x2C GS PRIM: primitive, shading, texture, fog, blending, uv */
+        struct {
+            u16 prim_lo : 10; /* Fx_SpawnParticle clears the fog bit of a model's */
+            u16 b10 : 1;
+            u16 b11 : 1;
+            u16 b12 : 1; /* Fx_UpdateEmitter: angle is in an odd half turn */
+            u16 b13 : 1;
+            u16 b14 : 2;
+        };
+    };
+    u8 c0 : 1; /* 0x2E */
+    u8 c1 : 1;
+    u8 c2 : 6;
+    u8 pad_2F;
+} __attribute__((aligned(16))) FxPrim;
 typedef struct {
     s32 off; /* 0x00 of its record in the file data */
     f32 emitted; /* 0x04 */
@@ -165,9 +202,7 @@ typedef struct {
     u8 xE[2];
     s32 x10; /* 0x10 texture or model */
     u8 x14[0xC];
-    Vec x20; /* 0x20..0x4F draw record the particles start from */
-    Vec x30;
-    Vec x40;
+    FxPrim prim; /* 0x20 what its particles start from */
     union { /* 0x50 */
         FxSample sample;
         struct {
@@ -290,6 +325,7 @@ typedef struct {
     u8 pad_115[0xB];
 } FxParticle;
 extern FxParticle *sfx_system_sbss_00201FC0;
+extern FxPrim (*sfx_all_sbss_00201FD0)[2];
 /* The particle pool's lists (sfx_system_sbss_00201FD4), by particle index; 0xFFFF ends one. */
 typedef struct {
     u16 prev;

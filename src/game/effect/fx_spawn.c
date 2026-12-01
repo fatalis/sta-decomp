@@ -6,35 +6,10 @@
 #include "game/math.h"
 
 typedef struct {
-    u128 a, b, c;
-} Q3;
-
-typedef struct {
-    f32 x0, x4, x8;
-    s32 xC;
-    s32 x10, x14, x18;
-    u8 pad1C[4];
-    u16 x20, x22, x24;
-    u8 pad26[2];
-    u8 x28, x29, x2A, x2B;
-    u16 f2C : 10;
-    u16 f2C_a : 1;
-    u16 f2C_b : 1;
-    u16 f2C_c : 1;
-    u16 f2C_d : 1;
-    u16 f2C_e : 2;
-    u8 e0 : 1;
-    u8 e1 : 1;
-    u8 e2 : 6;
-    u8 pad2F;
-} E;
-
-typedef struct {
     s32 *x0;
     u8 pad[0x1C];
 } G;
 
-extern E *sfx_all_sbss_00201FD0;
 extern G sfx_all_bss_0042D7E0;
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
@@ -144,8 +119,8 @@ s32 Fx_SpawnParticle(
     Mtx m2F0;
     FxParticle *o;
     s32 i;
-    E *e;
-    s32 ret;
+    FxPrim *e;
+    MdlInst **ret;
     f32 s;
     f32 k;
     f32 w;
@@ -284,42 +259,42 @@ s32 Fx_SpawnParticle(
         sceVu0CopyVector(&o->unk_100, o);
     }
     if (a->type == 2) {
-        ret = (s32)Mdl_CreateInstance(
+        ret = Mdl_CreateInstance(
                 (s32 *)(&sfx_all_bss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
-            e = &((E(*)[2])sfx_all_sbss_00201FD0)[id][i];
-            e->x0 = o->pos.x;
-            e->x4 = o->pos.y;
-            e->x8 = o->pos.z;
-            e->x18 = 0;
-            e->x14 = 0;
-            e->x10 = 0;
-            e->x20 = o->scale.x;
-            e->x22 = o->scale.y;
-            e->x24 = o->scale.z;
-            e->x28 = o->color.x;
-            e->x29 = o->color.y;
-            e->x2A = o->color.z;
-            e->x2B = o->color.w * m->header->values[4].v;
-            e->f2C_a = 1;
-            e->e0 = 1;
-            e->xC = ret;
-            e->f2C &= ~0x20;
+            e = &sfx_all_sbss_00201FD0[id][i];
+            e->x = o->pos.x;
+            e->y = o->pos.y;
+            e->z = o->pos.z;
+            e->uv[2] = 0;
+            e->uv[1] = 0;
+            e->uv[0] = 0;
+            e->scale[0] = o->scale.x;
+            e->scale[1] = o->scale.y;
+            e->scale[2] = o->scale.z;
+            e->r = o->color.x;
+            e->g = o->color.y;
+            e->b = o->color.z;
+            e->a = o->color.w * m->header->values[4].v;
+            e->b10 = 1;
+            e->c0 = 1;
+            e->inst = ret;
+            e->prim_lo &= ~0x20;
         }
     } else {
         for (i = 0; i < 2; i++) {
-            e = &((E(*)[2])sfx_all_sbss_00201FD0)[id][i];
-            *(Q3 *)e = *(Q3 *)&h->x20;
+            e = &sfx_all_sbss_00201FD0[id][i];
+            *e = h->prim;
             if (i != sfx_all_sbss_00201F2C) {
-                e->e1 = 1;
-                e->f2C_b = 0;
+                e->c1 = 1;
+                e->b11 = 0;
             } else {
-                e->e1 = 0;
-                e->f2C_b = 1;
+                e->c1 = 0;
+                e->b11 = 1;
                 Fx_UpdateEmitter(o, e, 0.0f);
             }
-            e->e0 = 0;
+            e->c0 = 0;
         }
     }
     if (a->b2) {

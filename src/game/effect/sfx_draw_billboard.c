@@ -49,17 +49,6 @@ typedef struct {
 } E;
 
 typedef struct {
-    f32 x, y, z;
-    u8 pad[0x2B - 12];
-    u8 a;
-    u8 pad2[4];
-} C;
-
-typedef struct {
-    C c[2];
-} CC;
-
-typedef struct {
     u8 pad[0x20];
     f32 x20;
     f32 x24;
@@ -69,7 +58,6 @@ typedef struct {
 
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
-extern CC *sfx_all_sbss_00201FD0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern f32 matrix_from_data_001F2160[0x4];
 
@@ -90,8 +78,8 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     u8 ab;
     u16 idx;
     FxParticle *bp;
-    CC *cp;
-    C *c;
+    FxPrim *cp;
+    FxPrim *c;
     u8 *pa;
     R *r;
     f32 lo;
@@ -134,12 +122,12 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     GsPkt_Flush();
     for (idx = sub->x8; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
         bp = &sfx_system_sbss_00201FC0[idx];
-        cp = &sfx_all_sbss_00201FD0[idx];
+        cp = sfx_all_sbss_00201FD0[idx];
         if (!m->a0) {
-            pa = &cp->c[sfx_all_sbss_00201F2C].a;
-            t.x = cp->c[sfx_all_sbss_00201F2C].x;
-            t.y = cp->c[sfx_all_sbss_00201F2C].y;
-            t.z = cp->c[sfx_all_sbss_00201F2C].z;
+            pa = &cp[sfx_all_sbss_00201F2C].a;
+            t.x = cp[sfx_all_sbss_00201F2C].x;
+            t.y = cp[sfx_all_sbss_00201F2C].y;
+            t.z = cp[sfx_all_sbss_00201F2C].z;
             t.w = 1.0f;
             r = (R *)Map_GetDefaultLight();
             lo = r->x20;
@@ -173,7 +161,7 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
         }
         fl = m->g7;
         ofs = sfx_draw_billboard_sbss_00201F40;
-        c = &cp->c[sfx_all_sbss_00201F2C];
+        c = &cp[sfx_all_sbss_00201F2C];
         {
             Qword *q = (Qword *)GsPkt_Alloc(6);
 

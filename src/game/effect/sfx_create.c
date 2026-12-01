@@ -15,24 +15,14 @@ typedef struct {
     u16 x10, x12, x14, x16;
 } Hd;
 
-typedef struct {
-    f32 x, y, z, w;
-    f32 uv[4];
-    union {
-        f32 f[2];
-        u16 h[3];
-    } n;
-    u32 col;
-    u16 prim : 11;
-    u16 pr : 5;
-    u16 pad2E;
-} __attribute__((aligned(16))) L;
 void *Node_FindById(void *, s32);
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 void *Tex_Find(u64, s32 **);
+
 extern s8 matrix_from_data_001F2170[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 extern FxInstance sfx_system_bss_003407E0[];
+
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
         s32 n;
@@ -51,7 +41,7 @@ static inline u32 rgba(u32 r, u32 g, u32 b, u32 a) {
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
 
-static inline void setTextureCoordinates(L *layer, const volatile Hd *header) {
+static inline void setTextureCoordinates(FxPrim *layer, const volatile Hd *header) {
     u16 u0;
     u16 v0;
     u16 u1;
@@ -67,7 +57,7 @@ static inline void setTextureCoordinates(L *layer, const volatile Hd *header) {
     layer->uv[3] = v1;
 }
 
-static inline void tex(FxInstance *e, FxNode *sub, Hd *h, L *l) {
+static inline void tex(FxInstance *e, FxNode *sub, Hd *h, FxPrim *l) {
     s32 t = 0;
 
     if (h->type == 1) {
@@ -84,7 +74,7 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, L *l) {
         t = 1;
     }
     l->prim = ((u64)t << 4) | 0x148;
-    *(L *)&sub->x20 = *l;
+    sub->prim = *l;
 }
 
 static inline FxInstance *alloc(void) {
@@ -117,7 +107,7 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     FxEmitter *mk;
     FxNode *sub;
     Hd *h;
-    L l;
+    FxPrim l;
 
     e = alloc();
     a = (s32)Node_FindById((void *)(*a0 + a1), sfx_create_sdata_00201CAC);
@@ -195,17 +185,17 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
         l.x = mk->x34.v[0];
         l.y = mk->x34.v[1];
         l.z = mk->x34.v[2];
-        l.col = col;
+        l.rgba = col;
         switch (h->type) {
         case 0:
         case 1:
-            l.n.f[0] = mk->x74.v[0];
-            l.n.f[1] = mk->x74.v[1];
+            l.size[0] = mk->x74.v[0];
+            l.size[1] = mk->x74.v[1];
             break;
         case 2:
-            l.n.h[0] = (u32)(100.0f * mk->x74.v[0]);
-            l.n.h[1] = (u32)(100.0f * mk->x74.v[1]);
-            l.n.h[2] = (u32)(100.0f * mk->x74.v[2]);
+            l.scale[0] = (u32)(100.0f * mk->x74.v[0]);
+            l.scale[1] = (u32)(100.0f * mk->x74.v[1]);
+            l.scale[2] = (u32)(100.0f * mk->x74.v[2]);
             break;
         }
         switch (h->type) {
