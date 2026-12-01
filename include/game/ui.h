@@ -219,6 +219,8 @@ void Loading_Nop(MenuEvent *ev);
 void MenuProc_DrawItemList(MenuEvent *o);
 void MenuProc_DrawList(MenuEvent *ev);
 void Menu_DrawWrap(void);
+void Menu_Draw(void);
+void Movie_Play(const char *path);
 void Menu_Open(u8 arg0);
 s32 Option_GetMoveEffect(void);
 void PauseMenu_Open(MenuEvent *arg0);

@@ -1,9 +1,7 @@
 #include "game/input_port.h"
 #include "game/ee.h"
 #include "sdk/string.h"
-
-/* Call the out-of-line abs implementation used by the retail code. */
-s32 func_00120570(s32);
+#include "sdk/stdlib.h"
 
 static inline void clearInput(InputPort *state) {
     if (state) {

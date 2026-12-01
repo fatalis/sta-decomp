@@ -6,6 +6,7 @@
 #include "game/ui_types.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "game/gfx.h"
 
 typedef struct {
     u8 b0 : 1;
@@ -241,7 +242,7 @@ static void TitleProc_Back(MenuEvent *o) {
 void Title_PlayOpening(MenuEvent *ev) {
     if (ev->event == 0) {
         GsPkt_EndLayer();
-        Movie_Play((s32) "cdrom0:\\TARGET\\OPENING.PSS;1");
+        Movie_Play("cdrom0:\\TARGET\\OPENING.PSS;1");
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
     }
@@ -587,7 +588,7 @@ void Title_PlayPrologue(MenuEvent *ev) {
     if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
-        Movie_Play((s32) "cdrom0:\\TARGET\\PROLOGUE.PSS;1");
+        Movie_Play("cdrom0:\\TARGET\\PROLOGUE.PSS;1");
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
         title_sbss_00202270 = 0;

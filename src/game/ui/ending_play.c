@@ -56,7 +56,7 @@ s32 ending_play_sbss_00202144;
 void Ending_PlayMovie(MenuEvent *ev) {
     if (ev->event == 0) {
         GsPkt_EndLayer();
-        Movie_Play((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
+        Movie_Play("cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer(5, 0);
         GsPkt_EndLayer();
         Ending_StaffRoll();

@@ -11,6 +11,7 @@
 
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
+s32 PlayerData_GetCunes(void);
 
 extern Mtx2 shop_menu_data_001F3A90;
 extern s32 shop_menu_bss_004BABB0[0xc];
