@@ -13,23 +13,69 @@ typedef struct {
     u64 L : 2, pad21 : 11, K : 12, pad44 : 20;
 } GsTexture1;
 
-typedef struct {
-    GsTexture0 tex0;
-    GsTexture1 tex1;
-    u32 vramBase;
-    u16 size;
-    u8 pad16[6];
-    s16 next, prev;
-    u16 index20;
-    u16 block;
-    s32 offset24;
-    u8 kind : 3;
+/* A texture: its GS registers, where its image comes from, the ring it is on and its VRAM. */
+typedef struct Texture {
+    union {
+        GsTexture0 tex0; /* 0x00 */
+        u64 tex0_word; /* as written to the GS */
+    };
+    union {
+        GsTexture1 tex1; /* 0x08 */
+        u64 tex1_word;
+    };
+    union {
+        struct MemPoolBlock *file; /* 0x10 kind 1: the file holding the image (Tex_Lookup) */
+        u32 vram_base; /* kind 3: Tex_Resident */
+    };
+    u16 size; /* 0x14 */
+    u8 pad_16[6];
+    s16 next; /* 0x1C the ring it is on (free, in use) */
+    s16 prev; /* 0x1E */
+    u16 index; /* 0x20 its entry in the file's TTIX table */
+    s16 block; /* 0x22 its VRAM block, -1 none */
+    s32 offset; /* 0x24 the TTIX table's offset in the file */
+    u8 kind : 3; /* 0x28 1 from a file, 3 resident */
     u8 flags : 5;
-    u8 pad29;
-    u16 imageSize;
-    u16 pad2C;
-    u16 paletteSize;
-} ResidentTexture;
+    u8 pad_29;
+    u16 image_size; /* 0x2A in quadwords, mipmaps included (Tex_CalcVramSize) */
+    u16 unk_2C; /* 0x2C */
+    u16 palette_size; /* 0x2E */
+} Texture;
+
+/* A run of VRAM: on the address-ordered chain and on the free or the in-use ring. */
+typedef struct {
+    s16 next; /* 0x0 the chain */
+    s16 prev; /* 0x2 */
+    s16 ring_next; /* 0x4 the free or in-use ring */
+    s16 ring_prev; /* 0x6 */
+    u16 off; /* 0x8 in 256-byte blocks */
+    u16 size; /* 0xA */
+    Texture *owner; /* 0xC NULL when free */
+} VramBlock;
+
+/* The texture and VRAM manager: each ring is a head index and a count. */
+typedef struct {
+    s32 vram_base; /* 0x00 Vram_Init */
+    s32 vram_size; /* 0x04 */
+    s16 free_head; /* 0x08 unused textures */
+    s16 free_count;
+    s16 used_head; /* 0x0C textures in use */
+    s16 used_count;
+    s16 spare_head; /* 0x10 unused VRAM blocks */
+    s16 spare_count;
+    s16 chain_head; /* 0x14 the VRAM blocks in address order */
+    s16 chain_count;
+    s16 hole_head; /* 0x18 free VRAM blocks */
+    s16 hole_count;
+    s16 busy_head; /* 0x1C VRAM blocks holding a texture, the last one used first */
+    s16 busy_count;
+    s32 unk_20;
+    s32 unk_24;
+    s32 unk_28;
+    s32 unk_2C;
+    s32 unk_30;
+    s32 unk_34;
+} TexManager;
 
 /* One frame of a texture animation as the model file stores it (TexAnim_Register copies them):
  * the texture, its scroll step and wave, the sprite's rectangle and its GS blend. */
@@ -67,7 +113,7 @@ typedef struct {
     f32 phase_v;
     f32 size_u; /* 0x18 */
     f32 size_v;
-    ResidentTexture *texture; /* 0x20 */
+    Texture *texture; /* 0x20 */
     u16 width; /* 0x24 */
     u16 height;
     u16 wave; /* 0x28 the frame has a wave */
@@ -85,8 +131,8 @@ typedef struct {
     u8 pad_14[4];
     GsTexture0 tex0; /* 0x018 */
     GsTexture1 tex1; /* 0x020 */
-    ResidentTexture *texture; /* 0x028 the texture drawn into */
-    s32 **file; /* 0x02C the model file holding the frames' textures */
+    Texture *texture; /* 0x028 the texture drawn into */
+    struct MemPoolBlock *file; /* 0x02C the model file holding the frames' textures */
     TexAnimFrame frames[8]; /* 0x030 */
     TexAnimLayer layers[8]; /* 0x1B0 */
 } TexAnim;
@@ -97,8 +143,17 @@ typedef struct {
     TexAnim anims[4]; /* 0x008 */
 } TexAnimState;
 
-ResidentTexture *TexAnim_GetFrame(s32 id);
-void TexAnim_Release(s32 id, s32 **file);
-void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, s32 **file);
-ResidentTexture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
+extern Texture texture_hash_bss_004800C0[0x100];
+extern VramBlock vram_blocks_0047F0C0[0x100];
+extern TexManager texture_bss_004830C0;
+
+Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
+Texture *Tex_FindByHash(u64 hash);
+void Tex_Bind(Texture *tex);
+void Tex_BindFlush(Texture *tex);
+s16 Tex_Release(Texture *tex);
+Texture *TexAnim_GetFrame(s32 id);
+void TexAnim_Release(s32 id, struct MemPoolBlock *file);
+void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, struct MemPoolBlock *file);
+Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 #endif

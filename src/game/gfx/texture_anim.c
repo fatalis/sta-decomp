@@ -1,4 +1,5 @@
 #include "game/texture.h"
+#include "game/core.h"
 #include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
@@ -29,9 +30,6 @@ extern s32 model_emit_sbss_00202008;
 extern T_TexAnim_InitTables model_emit_bss_0042D8C0[][2];
 extern T_TexAnim_InitTables model_emit_bss_0042DDC0[][2];
 extern TexAnimState texture_anim_bss_00437DC0;
-
-ResidentTexture *Tex_Find(u64, s32 **);
-s16 Tex_Release(ResidentTexture *);
 
 #define SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                    \
     ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | ((u64)(fge) << 5) | ((u64)(abe) << 6) | \
@@ -116,7 +114,7 @@ void TexAnim_DrawFrame(TexAnim *t, s32 flag, TexAnimFrame *m, TexAnimLayer *p) {
     GsPkt_SetReg(0x42, al);
     GsPkt_SetReg(0x49, fog);
     GsPkt_Flush();
-    Tex_BindFlush((s32)p->texture);
+    Tex_BindFlush(p->texture);
     b.x44 = m->color;
     if (p->wave != 0) {
         sx = u2f(t->width) / 4.0f;
@@ -260,7 +258,7 @@ void TexAnim_Build(TexAnim *arg0, s32 arg1) {
             b->wave = 1;
         }
         if (i == 0) {
-            ResidentTexture *t = b->texture;
+            Texture *t = b->texture;
             s32 h = 1 << t->tex0.TH;
             s32 w = 1 << t->tex0.TW;
 
@@ -314,13 +312,13 @@ static inline TexAnim *find_TexAnim_GetFrame(s32 id) {
     return NULL;
 }
 
-ResidentTexture *TexAnim_GetFrame(s32 id) {
+Texture *TexAnim_GetFrame(s32 id) {
     TexAnim *s = find_TexAnim_GetFrame(id);
 
     return s ? s->texture : NULL;
 }
 
-static inline TexAnim *find_TexAnim_Release(s32 a0, s32 **a1) {
+static inline TexAnim *find_TexAnim_Release(s32 a0, MemPoolBlock *a1) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -339,7 +337,7 @@ static inline TexAnim *find_TexAnim_Release(s32 a0, s32 **a1) {
     return NULL;
 }
 
-void TexAnim_Release(s32 id, s32 **file) {
+void TexAnim_Release(s32 id, MemPoolBlock *file) {
     TexAnim *e = find_TexAnim_Release(id, file);
     u32 i;
 
@@ -372,7 +370,7 @@ static inline TexAnim *findfree(void) {
     return NULL;
 }
 
-void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, s32 **file) {
+void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, MemPoolBlock *file) {
     TexAnim *e = find_TexAnim_Release(id, file);
 
     if (e != NULL) {
