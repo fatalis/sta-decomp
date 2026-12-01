@@ -1,12 +1,9 @@
 #include "game/gfx.h"
+#include "sdk/libvu0.h"
 /* Build a perspective projection matrix.
  * The same function as KFIV's Display_BuildProjection (kfiv-decomp
  * src/game/core/display.c); here the scale is divided by 1024 rather than
  * multiplied by 1/1024. */
-
-typedef float f32;
-
-void sceVu0UnitMatrix(f32 (*matrix)[4]);
 
 void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane, f32 far_plane) {
     sceVu0UnitMatrix(matrix);

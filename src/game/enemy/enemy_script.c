@@ -14,6 +14,7 @@
 #include "game/core.h"
 #include "game/sound.h"
 #include "game/effect.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     u8 pad[0x10];
@@ -71,19 +72,13 @@ extern Float2 enemy_script_sdata_00201C50;
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
 u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
-void sceVu0SubVector(void *, void *, void *);
-f32 sceVu0InnerProduct(void *, void *);
-void sceVu0CopyVector(void *, void *);
 s32 Script_SendEvent(void *, s32, void *);
 s32 Script_GetResultU8(void *, u8, s32);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsDead(Actor *);
 s32 Rand_Next(void);
-void sceVu0Normalize(Vec *, Vec *);
 void *Script_GetArgPtr(void *, s32);
-void sceVu0AddVector(Vec *, Vec *, void *);
 u64 Player_GetFlag521b5(void);
-void sceVu0ScaleVector(f32, Vec *, Vec *);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
 void Enemy_Kill(void *arg0, u8 arg1);
 s8 Player_HoldItem(s16, u8, Vec *, Vec *);
@@ -1403,7 +1398,7 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                 }
                 if (r.group_counts != 0) {
                     sceVu0SubVector(&p, &r, &b);
-                    sceVu0ScaleVector(0.9f, &p, &p);
+                    sceVu0ScaleVector(&p, &p, 0.9f);
                     sceVu0AddVector(&p, &p, &b);
                 }
                 n = Enemy_Get81(cur);

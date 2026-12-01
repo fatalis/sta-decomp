@@ -14,6 +14,7 @@
 #include "game/item.h"
 #include "game/save.h"
 #include "game/player.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     s32 off;
@@ -92,10 +93,6 @@ extern MapObjArea **map_sbss_00201E88[2];
 extern s32 map_sbss_00201E80;
 extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
 
-void sceVu0CopyVector(void *, void *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0AddVector(Vec *, Vec *, Vec *);
-void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh(void *, Rec4D, s32);
@@ -103,7 +100,6 @@ void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 s32 Rand_Next(void);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void sceVu0ScaleVector(f32, f32 *, f32 *);
 
 static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
     hit->model = model;
@@ -758,7 +754,7 @@ void Map_RecenterWorld(void) {
                 sceVu0CopyVector(&(*o->part_states->model)->unk_30, &o->offset);
             }
         }
-        sceVu0ScaleVector(-1.0f, v, v);
+        sceVu0ScaleVector(v, v, -1.0f);
         pp = ((MapObjArea ***)(&map_sbss_00201E80 + 2))[!side];
         if (pp != 0) {
             o = *pp;

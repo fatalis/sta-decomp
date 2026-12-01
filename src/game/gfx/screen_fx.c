@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
+#include "sdk/libvu0.h"
 /* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
 typedef struct {
     u8 pad[0x130];
@@ -127,11 +128,6 @@ u64 __fixunssfdi(f32);
 void memcpy(Rec4B (*)[11], Rec4B (*)[11], s32);
 s32 Rand_Next(void);
 void memset(void *, s32, s32);
-void sceVu0ApplyMatrix(f32 *, f32 *, f32 *);
-void sceVu0InversMatrix(f32 *, f32 *);
-void sceVu0CopyMatrix(f32 *, f32 *);
-void sceVu0CopyVector(void *, void *);
-s32 sceVu0InterVector(f32, s8 *, s32 *, s32 *);
 
 static inline s32 wd(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;
@@ -831,8 +827,9 @@ void ScreenFx_DrawAll(void) {
         if (D_002F1AD4[0] == 0.0f) {
             sceVu0CopyVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AB0);
         } else {
-            sceVu0InterVector(1.0f - (((f32 *)screen_fx_bss_002F1AD0)[0] / D_002F1AD4[0]),
-                    screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0, screen_fx_bss_002F1AB0);
+            sceVu0InterVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0,
+                    screen_fx_bss_002F1AB0,
+                    1.0f - (((f32 *)screen_fx_bss_002F1AD0)[0] / D_002F1AD4[0]));
         }
         GsPkt_SetLayer(weather_state_002F19B0.layer[0], 0);
         screen_fx_bss_002F19DC[0] = 0;

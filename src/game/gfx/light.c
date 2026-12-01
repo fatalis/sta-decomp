@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     u8 d[0x40];
@@ -68,15 +69,7 @@ extern f32 light_bss_0030A3C4[];
 extern Rec1c D_0030A3C8[];
 
 f32 Light_CalcIntensity(void *a0, u8 *a1);
-void sceVu0AddVector(void *, void *, void *);
 u64 __fixunssfdi(f32);
-void sceVu0CopyVector(void *, void *);
-void sceVu0CopyMatrix(Vec *, void *);
-void sceVu0InterVector(f32, Vec *, Vec *, Vec *);
-void sceVu0ApplyMatrix(Vec *, Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0ScaleVector(Vec *, void *, f32);
 
 void Light_OffsetAll(f32 *arg0) {
     s32 j;
@@ -184,8 +177,8 @@ void Light_UpdateModel(void *a0, s32 mask) {
     c.y = ((Vec *)light_bss_0030A370)->y * inv;
     c.z = ((Vec *)light_bss_0030A370)->z * inv;
     c.w = ((Vec *)light_bss_0030A370)->w * inv;
-    sceVu0InterVector(0.85f, &light_bss_0030A320, &light_bss_0030A320, &d);
-    sceVu0InterVector(0.85f, &light_bss_0030A330, &light_bss_0030A330, &c);
+    sceVu0InterVector(&light_bss_0030A320, &light_bss_0030A320, &d, 0.85f);
+    sceVu0InterVector(&light_bss_0030A330, &light_bss_0030A330, &c, 0.85f);
     if (h && &light_bss_0030A330) {
         h->x = light_bss_0030A330.x;
         h->y = light_bss_0030A330.y;

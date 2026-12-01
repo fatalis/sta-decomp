@@ -61,7 +61,7 @@ s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1);
 s32 Coll_SphereVsTriangle(Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 f32 Vec_DistB(Vec *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-s32 Coll_BoxOverlap(s32 arg0, s32 arg1, f32 *box, s32 arg3);
+s32 Coll_BoxOverlap(Vec *p0, Vec *p1, f32 *box, Mtx *mtx);
 s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
 s32 Coll_RayVsAabb(void *arg0, void *arg1, f32 fparg0, void *arg2);
 s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);

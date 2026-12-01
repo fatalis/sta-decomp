@@ -9,6 +9,7 @@
 #include "game/entity.h"
 #include "game/core.h"
 #include "game/model.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     u16 v[4];
@@ -27,13 +28,7 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Set5B3b7(Actor *, u8);
-void sceVu0SubVector(void *, void *, void *);
-f32 sceVu0InnerProduct(Vec *, Vec *);
-void sceVu0CopyVector(Vec *, Vec *);
-void sceVu0Normalize(Vec *, Vec *);
-void sceVu0InterVector(f32, Vec *, Vec *, Vec *);
 u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
-void sceVu0AddVector(void *, void *, s8 *);
 void *Player_GetPosition(void);
 u16 Enemy_GetCurrentParamIdx(Actor *);
 s32 Enemy_IsDead(Actor *);
@@ -488,7 +483,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
         if (!(sceVu0InnerProduct(&o->unk_6A0, &o->unk_6A0) <= 0.1f)) {
             sceVu0Normalize(&a, &d);
             sceVu0Normalize(&b, &o->unk_6A0);
-            sceVu0InterVector(0.7f, &a, &a, &b);
+            sceVu0InterVector(&a, &a, &b, 0.7f);
             ang = Vec_YawAngle(&a);
         } else {
             ang = Vec_YawAngle(&d);

@@ -14,6 +14,7 @@
 #include "game/map.h"
 #include "game/player.h"
 #include "game/map_object.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     u8 a : 3;
@@ -110,12 +111,6 @@ s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
 u8 Task_KillWrap(s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void sceVu0MulMatrix(void *, void *, void *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(void *, s32, void *, u32);
-void sceVu0CopyVector(s32, void *);
-void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
-void sceVu0ApplyMatrix(f32 *, void *, f32 *);
 void Sfx_SetFlag(FxInstance *, int);
 void Mdl_DrawMeshes(s32, s8 *, s8 *, P);
 void Mdl_DrawMeshesB(s32, s8 *, s8 *, P);
@@ -125,7 +120,6 @@ s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
-void sceVu0MulVector(Vec *, Vec *, Vec *);
 s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 
 /* .rodata */
@@ -357,13 +351,11 @@ static inline void update(Obj3D *o) {
     }
 }
 
-s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec *arg2_in) {
-    s32 arg1 = (s32)arg1_in;
-    s32 arg2 = (s32)arg2_in;
-    u32 id = arg1 & 0xFFFF;
+s32 ItemMdl_SetTransform(s32 key, u16 arg1, Vec *pos) {
     s32 j, i;
     Obj3D *o;
     Obj3D *row;
+    u32 id = arg1;
 
     if (id == 0) {
         return 0;
@@ -372,7 +364,7 @@ s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec *arg2_in) {
         for (o = row, j = 0; j < 64; j++, o++) {
             if (o->pool == 0 && o->unk_A9.f.b2 == 0 && o->area != NULL && *o->area != NULL &&
                     o->item_id != -1 && (*o->area)->id == key && o->unk_AA == id) {
-                sceVu0SubVector(&o->pos, arg2, &o->offset, id);
+                sceVu0SubVector(&o->pos, pos, &o->offset);
                 update(o);
                 return 1;
             }
@@ -381,14 +373,13 @@ s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec *arg2_in) {
     return 0;
 }
 
-s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *arg2_in) {
-    s32 arg2 = (s32)arg2_in;
+s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *out) {
     Obj3D *p;
     s32 j;
     s32 i;
     Obj3D *row;
 
-    sceVu0CopyVector(arg2, &zero_vec_003139A0);
+    sceVu0CopyVector(out, &zero_vec_003139A0);
     if (arg1 == 0) {
         return 0;
     }
@@ -396,7 +387,7 @@ s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *arg2_in) {
         for (p = row, j = 0; j < 0x40; j++, p++) {
             if (p->pool == 0 && p->unk_A9.f.b2 == 0 && p->area != NULL && *p->area != NULL &&
                     p->item_id != -1 && (*p->area)->id == arg0 && p->unk_AA == arg1) {
-                sceVu0AddVector((void *)arg2, &p->pos, &p->offset);
+                sceVu0AddVector(out, &p->pos, &p->offset);
                 return 1;
             }
         }
@@ -414,11 +405,11 @@ void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
         if (o->unk_88 != 0) {
             memcpy((void *)((s32)a), o->unk_88, 0x10);
             memcpy((void *)((s32)b), o->unk_88 + 0x40, 0x10);
-            sceVu0InterVector(0.5f, v, a, b);
+            sceVu0InterVector(v, a, b, 0.5f);
             v[3] = 1.0f;
             sceVu0ApplyMatrix(v, o, v);
         } else {
-            sceVu0CopyVector((s32)v, &o->m.m[3]);
+            sceVu0CopyVector(v, &o->m.m[3]);
         }
         sceVu0ApplyMatrix(v, D_00222850, v);
         z = v[2];
@@ -890,8 +881,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     }
     if (o->sfx) {
         if (o->unk_88) {
-            sceVu0CopyVector((s32)&d, o->unk_88 + 0x60);
-            sceVu0CopyVector((s32)&c, o->unk_88 + 0x70);
+            sceVu0CopyVector(&d, o->unk_88 + 0x60);
+            sceVu0CopyVector(&c, o->unk_88 + 0x70);
             Seg_Init(e, &d, &c, d.w);
             Sfx_SetLine(o->sfx, e);
         }
@@ -960,10 +951,10 @@ void ItemObj_GetScale(Obj3D *n, Vec *out) {
     out->w = 0.0f;
     if (n != NULL && n->item_id != -1) {
         if (n->unk_A9.f.b1) {
-            sceVu0CopyVector((s32)out, &n->scale);
+            sceVu0CopyVector(out, &n->scale);
             return;
         }
-        sceVu0CopyVector((s32)out, (&tbl[n->item_id].model_scale));
+        sceVu0CopyVector(out, (&tbl[n->item_id].model_scale));
         sceVu0MulVector(out, out, &n->scale);
     }
 }
@@ -1030,9 +1021,9 @@ void ItemObj_DropToGround(MapObjArea **arg0_in, s32 obj_in, MapObjArea *unused2)
     if (obj->item_id == -1) {
         return;
     }
-    sceVu0CopyVector((s32)ray.p0, &obj->m.m[3]);
+    sceVu0CopyVector(ray.p0, &obj->m.m[3]);
     ray.p0[3] = 1.0f;
-    sceVu0CopyVector((s32)ray.p1, &obj->m.m[3]);
+    sceVu0CopyVector(ray.p1, &obj->m.m[3]);
     ray.p1[3] = 1.0f;
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
@@ -1069,9 +1060,9 @@ s32 ItemObj_FindGround(s32 arg0, f32 *pos, f32 *out) {
     s32 side;
 
     side = 0;
-    sceVu0CopyVector((s32)ray.p0, pos);
+    sceVu0CopyVector(ray.p0, pos);
     ray.p0[3] = 1.0f;
-    sceVu0CopyVector((s32)ray.p1, ray.p0);
+    sceVu0CopyVector(ray.p1, ray.p0);
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
     if (arg0 == (&map_sbss_00201E80)[2]) {

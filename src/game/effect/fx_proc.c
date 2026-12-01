@@ -10,6 +10,7 @@
 #include "game/map.h"
 #include "game/math.h"
 #include "game/player.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     f32 m[4][4];
@@ -39,21 +40,12 @@ extern s8 matrix_from_data_001F2150[];
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
 u32 Enemy_GetCurrentParamIdx(Actor *);
-void sceVu0CopyVector(void *, void *);
 void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-void sceVu0ApplyMatrix(void *, void *, void *);
 void Proj_SpawnAttack(void *, void *, u8, u32);
 s32 Enemy_IsBusy(s8 *);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
-f32 sceVu0InnerProduct(void *, void *);
 u16 Rand_Next(void);
-void sceVu0RotMatrixY(f32, void *, void *);
-void sceVu0RotMatrixX(f32, void *, void *);
-void sceVu0MulMatrix(void *, void *, Mtx *);
-void sceVu0ScaleVector(void *, void *, f32);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(void *, void *, void *);
 f64 pow(double, double);
 f64 fptodp(f32);
 f64 dpadd(double, double);
@@ -61,10 +53,7 @@ f32 dptofp(double);
 void GlowFx_Stop(f32, s32);
 void GlowFx_SetParams(f32, f32, s32, Vec *, Vec *);
 void *Player_GetPosition(void);
-void sceVu0CopyMatrix(void *, void *);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
-void sceVu0Normalize(void *, void *);
-void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
 
 /* FxProc_InitChase____ */
 /* FxProc_InitChase____ */
@@ -342,8 +331,8 @@ void FxProc_RandomBounce(FxParticle *o) {
     ry = (o->unk_50.y != ry) ? 0.01745f * o->unk_50.y : ry;
     ry = jit(ry);
     o->unk_B0.x = 0;
-    sceVu0RotMatrixY(WRAP(ry), &m, &matrix_from_data_001F2170);
-    sceVu0RotMatrixX(WRAP(rx), &m, &m);
+    sceVu0RotMatrixY(&m, &matrix_from_data_001F2170, WRAP(ry));
+    sceVu0RotMatrixX(&m, &m, WRAP(rx));
     Mtx_RotateToward(&o->m, o->vel.x, o->vel.z);
     sceVu0MulMatrix(&o->m, &o->m, &m);
     sceVu0ScaleVector(&o->vel, &o->m.m[2], sqrtf(sceVu0InnerProduct(&o->vel, &o->vel)));
@@ -407,9 +396,9 @@ void FxProc_ScatterAround(FxParticle *o) {
     o->pos.z += w.z * o->unk_60[2];
     if (ang < 0.0f) {
         Actor_GetYawPitch(player_sbss_002022E4, &ang, NULL);
-        sceVu0RotMatrixY(WRAP(ang), &o->m, &matrix_from_data_001F2170);
+        sceVu0RotMatrixY(&o->m, &matrix_from_data_001F2170, WRAP(ang));
     } else {
-        sceVu0RotMatrixY(WRAP(DEG(ang)), &o->m, &matrix_from_data_001F2170);
+        sceVu0RotMatrixY(&o->m, &matrix_from_data_001F2170, WRAP(DEG(ang)));
     }
 }
 
@@ -618,7 +607,7 @@ void FxProc_AimAlongGround(FxParticle *o) {
     v[2] = o->unk_50.z;
     v[3] = 1.0f;
     Actor_GetYawPitch(player_sbss_002022E4, &ang, NULL);
-    sceVu0RotMatrixY(WRAP(ang), &m, &matrix_from_data_001F2170);
+    sceVu0RotMatrixY(&m, &matrix_from_data_001F2170, WRAP(ang));
     sceVu0ApplyMatrix(v, &m, v);
     sceVu0AddVector(v, v,
             has_FxProc_SeekNearestEnemy_() ? &player_sbss_002022E4->body->ctl.pos
@@ -730,8 +719,8 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     o->pos.y += o->unk_50.y;
     o->unk_B0.x += t * k;
     t = atan2f(o->unk_B0.x, 190.0f);
-    sceVu0RotMatrixX(WRAP(t), &m, &matrix_from_data_001F2170);
-    sceVu0RotMatrixY(WRAP(ang), &m, &m);
+    sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(t));
+    sceVu0RotMatrixY(&m, &m, WRAP(ang));
     sceVu0CopyMatrix(&o->m, &m);
     sceVu0ScaleVector(&vB0, &o->m.m[1], 10000.0f);
     sceVu0AddVector(&vB0, &vB0, &o->pos);
@@ -1018,7 +1007,7 @@ void FxProc_RandomWander(FxParticle *o) {
     a = 0.5f * rx;
     sceVu0RotMatrixZ(
             &m, &matrix_from_data_001F2170, WRAP(a * (0.000015259022f * (f32)(u32)Rand_Next())));
-    sceVu0RotMatrixY(WRAP(TWO_PI * (0.000015259022f * (f32)(u32)Rand_Next())), &m, &m);
+    sceVu0RotMatrixY(&m, &m, WRAP(TWO_PI * (0.000015259022f * (f32)(u32)Rand_Next())));
     sceVu0CopyMatrix(&o->m, &m);
 }
 
@@ -1141,9 +1130,9 @@ void FxProc_AimAtEnemyCone(FxParticle *a) {
         e.w = 1.0f;
         Actor_GetYawPitch(player_sbss_002022E4, &ang, 0);
         Player_GetPos(&d);
-        sceVu0RotMatrixY((PI + ang) - TWO_PI * (f32)(s32)((PI + ang) * INV_TWO_PI) +
-                                 ((PI + ang) < 0.0f ? TWO_PI : 0.0f) - PI,
-                &m, (s32 *)&matrix_from_data_001F2170);
+        sceVu0RotMatrixY(&m, (s32 *)&matrix_from_data_001F2170,
+                (PI + ang) - TWO_PI * (f32)(s32)((PI + ang) * INV_TWO_PI) +
+                        ((PI + ang) < 0.0f ? TWO_PI : 0.0f) - PI);
         sceVu0ApplyMatrix(&e, &m, &e);
         sceVu0AddVector(&e, &e, &d);
         sceVu0CopyVector(&p, &e);
@@ -1247,9 +1236,9 @@ void FxProc_AimAtBestTarget(FxParticle *a) {
         sceVu0CopyVector(&e, &a->unk_50);
         e.w = 1.0f;
         Actor_GetYawPitch(player_sbss_002022E4, &ang, 0);
-        sceVu0RotMatrixY((PI + ang) - (f32)(s32)((PI + ang) * INV_TWO_PI) * TWO_PI +
-                                 ((PI + ang) < 0.0f ? TWO_PI : 0.0f) - PI,
-                &m, (s32 *)&matrix_from_data_001F2170);
+        sceVu0RotMatrixY(&m, (s32 *)&matrix_from_data_001F2170,
+                (PI + ang) - (f32)(s32)((PI + ang) * INV_TWO_PI) * TWO_PI +
+                        ((PI + ang) < 0.0f ? TWO_PI : 0.0f) - PI);
         sceVu0ApplyMatrix(&e, &m, &e);
         ok = 0;
         if (player_sbss_002022E4 && player_sbss_002022E4->body) {

@@ -1,5 +1,6 @@
 #include "game/data.h"
 #include "game/entity.h"
+#include "sdk/libvu0.h"
 
 typedef struct {
     f32 a[8];
@@ -9,13 +10,7 @@ typedef struct {
 
 extern Mtx matrix_from_data_001F2170;
 
-void sceVu0CopyVector(void *, void *);
 void Mtx_AxisAngle(f32, Mtx *, Vec *);
-void sceVu0MulMatrix(Mtx *, Mtx *, MdlBone *);
-void sceVu0Normalize(f32 *v0, f32 *v1);
-void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
-void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
-void sceVu0CopyMatrix(Mtx *, Mtx *);
 
 s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
     Actor *a = (Actor *)a_in;
@@ -59,8 +54,8 @@ void Actor_BuildRotMatrix(Actor *a, Mtx *m) {
 
     if (a != NULL) {
         s = &a->body->ctl;
-        sceVu0RotMatrixX(WRAP(WRAP(s->body->rot.x)), m, &matrix_from_data_001F2170);
-        sceVu0RotMatrixY(WRAP(WRAP(PI + s->body->rot.y)), m, m);
+        sceVu0RotMatrixX(m, &matrix_from_data_001F2170, WRAP(WRAP(s->body->rot.x)));
+        sceVu0RotMatrixY(m, m, WRAP(WRAP(PI + s->body->rot.y)));
         sceVu0CopyVector(&m->m[3], s->body);
         m->m[3].w = 1.0f;
     } else {
