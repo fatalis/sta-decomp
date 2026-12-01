@@ -600,7 +600,6 @@ save_parse_rodata_001FD9BB = save_parse_rodata_001FD9B8 + 0x3;
 save_parse_rodata_001FD9C1 = save_parse_rodata_001FD9C0 + 0x1;
 save_parse_rodata_001FD9C2 = save_parse_rodata_001FD9C0 + 0x2;
 save_parse_rodata_001FD9C3 = save_parse_rodata_001FD9C0 + 0x3;
-pad_001FE7FF = D_001FE7F8 + 0x7;
 item_menu_draw_bss_004A32A4 = item_menu_draw_bss_004A32A0 + 0x4;
 item_menu_draw_bss_004A32AC = item_menu_draw_bss_004A32A8 + 0x4;
 movie_params_bss_004BD31C = movie_bss_004BD318 + 0x4;

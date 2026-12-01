@@ -300,14 +300,6 @@ void ShopMenu_DrawRingB(s32 arg, f32 ang) {
     }
 }
 
-/* rodata_001FE790 */
-/* rodata_001FE790: the game's data at 0x001FE790..., one object per label. */
-/* used by: ShopProc_DrawItemStats, ShopProc_DrawCommand, text_001DE2D0.s */
-
-const char D_001FE790[0x5] = "/%3d\000";
-const s32 D_001FE798[0x2] = { 0x43, 0 };
-const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
-
 /* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats stack arg) vs lwc1 f12 order before Text_Draw, 3 sites */
 
 void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
@@ -436,7 +428,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
                 if (v == 0) {
                     strcpy(shop_menu_bss_004BAA70, "/---");
                 } else {
-                    sprintf(shop_menu_bss_004BAA70, (void *)D_001FE790, v);
+                    sprintf(shop_menu_bss_004BAA70, "/%3d", v);
                 }
                 Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, cE, 0.9f);
                 return;
@@ -488,7 +480,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         return;
     case 0x3E9: {
         c9.w = 0x80808080;
-        Text_Draw(o->left, o->top, D_001FE798, 2, c9, 0.9f);
+        Text_Draw(o->left, o->top, "C", 2, c9, 0.9f);
         return;
     }
     case 0x3EA:
@@ -498,9 +490,9 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
 
             cA.w = 0x80808080;
             if (r->state == 2) {
-                sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, 5);
+                sprintf(shop_menu_bss_004BAA70, "%d", 5);
             } else {
-                sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, e->unk_06);
+                sprintf(shop_menu_bss_004BAA70, "%d", e->unk_06);
             }
             Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, cA, 0.9f);
             return;
@@ -553,18 +545,6 @@ void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
         Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawCommand, arg);
     }
 }
-
-/* rodata_001FE7CC */
-/* rodata_001FE7CC: the game's data at 0x001FE7CC..., one object per label. */
-/* used by: ShopProc_DrawCommand */
-
-const s32 D_001FE7CC[0x1] = { 0 };
-const s8 D_001FE7D0[0x8] = "BUY\000\000\000\000\000";
-const s8 D_001FE7D8[0x5] = "SELL\000";
-const s8 D_001FE7E0[0x8] = "PUT\000\000\000\000\000";
-const s8 D_001FE7E8[0x5] = "DRAW\000";
-const s8 D_001FE7F0[0x8] = "HEALING\000";
-const s8 D_001FE7F8[0x8] = "REPAIR";
 
 void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
     UiColor c1;
@@ -680,22 +660,22 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         case 0:
             break;
         case 1:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7D0);
+            strcpy(shop_menu_bss_004BAA70, "BUY");
             break;
         case 2:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7D8);
+            strcpy(shop_menu_bss_004BAA70, "SELL");
             break;
         case 3:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7E0);
+            strcpy(shop_menu_bss_004BAA70, "PUT");
             break;
         case 4:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7E8);
+            strcpy(shop_menu_bss_004BAA70, "DRAW");
             break;
         case 5:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7F0);
+            strcpy(shop_menu_bss_004BAA70, "HEALING");
             break;
         case 6:
-            strcpy(shop_menu_bss_004BAA70, (s8 *)D_001FE7F8);
+            strcpy(shop_menu_bss_004BAA70, "REPAIR");
             break;
         }
         Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, c1, 0.9f);
@@ -704,10 +684,10 @@ void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         c2.w = 0x80808080;
         c2.b[3] = o->color.b[3] * 2;
         if (id == 100) {
-            Text_Draw(o->left, o->top, D_001FE798, 0, c2, 0.9f);
+            Text_Draw(o->left, o->top, "C", 0, c2, 0.9f);
         }
         if (id == 0x65) {
-            sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, (s16)PlayerData_GetCunes());
+            sprintf(shop_menu_bss_004BAA70, "%d", (s16)PlayerData_GetCunes());
             Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, c2, 0.9f);
         }
     }
