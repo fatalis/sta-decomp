@@ -515,9 +515,9 @@ void Player_ApplyEquipVisualA(ActorCtl *arg0_in) {
     if (idx != -1) {
         e = &b[idx];
         if (arg0->cnt < arg0->max && arg0->f <= 0.0f) {
-            if (arg0->timer > (s32)(30.0f * (0.03f * (f32)e->armour_ex.unk_42 -
+            if (arg0->timer > (s32)(30.0f * (0.03f * (f32)e->armour_ex.mp_cost -
                                                     0.00003f * (f32)(M2C_FIELD(q, u16 *, 0xA) *
-                                                                       e->armour_ex.unk_42)))) {
+                                                                       e->armour_ex.mp_cost)))) {
                 arg0->cnt++;
                 arg0->timer = 0;
             }
@@ -593,13 +593,13 @@ void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
         return;
     }
     e = &b[idx];
-    if (e->armour_ex.unk_40 == 0) {
+    if (e->armour_ex.spell == 0) {
         arg0->unk_39A = 0;
         arg0->unk_395 = 0;
         arg0->unk_397 = 0;
         return;
     }
-    v = e->armour_ex.unk_42;
+    v = e->armour_ex.mp_cost;
     if (v >= 100) {
         arg0->unk_395 = 1;
     } else if (v >= 50) {

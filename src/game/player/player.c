@@ -1298,15 +1298,15 @@ void Player_FireWeapon(Actor *a) {
     tbl = Item_GetTable();
     j = i = (s16)Equip_GetSlotItem(6);
     if (i != -1 && p->unk_397 > 0) {
-        c = &((u16(*)[0x48]) & tbl->armour_ex.unk_42)[j][0];
+        c = &((u16(*)[0x48]) & tbl->armour_ex.mp_cost)[j][0];
         if (*c <= p->status->x6 && p->unk_374 <= 0.0f) {
-            p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.unk_40, 0, 0, 0);
+            p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.spell, 0, 0, 0);
             if (p->unk_378 != NULL) {
                 Equip_WearRing(p->stats[5]);
                 p->status->x6 -= *c;
                 p->unk_397--;
                 p->unk_39A = 0;
-                p->unk_374 = u2f(tbl[i].armour_ex.unk_56);
+                p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
                 sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
                 sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
                 sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
@@ -1321,12 +1321,12 @@ void Player_FireWeapon(Actor *a) {
                 d.h[3] = p->unk_470[3] / tbl[i].armour_ex.unk_57;
                 d.h[4] = p->unk_470[4] / tbl[i].armour_ex.unk_57;
                 d.h[5] = p->unk_470[5] / tbl[i].armour_ex.unk_57;
-                d.w[0] = tbl[i].armour_ex.unk_44[0];
-                d.w[1] = tbl[i].armour_ex.unk_44[1];
-                d.w[2] = tbl[i].armour_ex.unk_44[2];
-                d.w[3] = tbl[i].armour_ex.unk_44[4];
-                d.w[4] = tbl[i].armour_ex.unk_44[3];
-                d.w[5] = tbl[i].armour_ex.unk_44[5];
+                d.w[0] = tbl[i].armour_ex.spell_inflict[0];
+                d.w[1] = tbl[i].armour_ex.spell_inflict[1];
+                d.w[2] = tbl[i].armour_ex.spell_inflict[2];
+                d.w[3] = tbl[i].armour_ex.spell_inflict[4];
+                d.w[4] = tbl[i].armour_ex.spell_inflict[3];
+                d.w[5] = tbl[i].armour_ex.spell_inflict[5];
                 d.f31.b1 = 1;
                 Sfx_GetState((void *)(p->unk_378), (void *)(&d));
                 p->unk_3A2.f.b3 = 1;

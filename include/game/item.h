@@ -69,11 +69,11 @@ typedef struct ItemDefinition {
             s16 unk_56;
         } weapon_ex;
         struct {
-            u16 unk_40;
-            u16 unk_42;
-            u8 unk_44[6];
+            u16 spell; /* rings: the effect cast */
+            u16 mp_cost;
+            u8 spell_inflict[6];
             u16 defense[6];
-            u8 unk_56;
+            u8 cast_delay;
             u8 unk_57;
             s16 sfx[2];
             s8 sfx_mesh[2][2];
@@ -94,12 +94,12 @@ typedef struct {
     u8 wear_divisor;
     u8 magazine_size;
     u8 unk_0C;
-    u8 unk_0D;
-    u16 unk_0E;
+    u8 cast_delay;
+    u16 mp_cost;
     u8 status[6]; /* armour resist or weapon inflict */
     u8 pad_16[2];
     u16 unk_18[8];
-    u8 unk_28[6];
+    u8 spell_inflict[6];
     u8 pad_2E[2];
     u16 defense[6];
     u8 unk_3C;
