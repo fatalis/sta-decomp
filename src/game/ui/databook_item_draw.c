@@ -10,7 +10,83 @@
 #include "game/save.h"
 #include "game/sound.h"
 
+extern u8 equip_draw_bss_00495B60[0x1000];
 extern s32 *databook_item_draw_sdata_00201D3C;
+
+/* .bss */
+f32 databook_item_draw_bss_004A1440[0x4];
+s32 databook_item_draw_bss_004A1430[0x4];
+u8 db_item_proc_draw_info_bss_004A13F0[0x40];
+f32 databook_item_draw_sbss_002021A0;
+f32 databook_item_draw_sbss_0020219C;
+s32 databook_item_draw_sbss_00202198;
+s32 databook_item_draw_sbss_00202194;
+s32 databook_item_reset_sbss_00202190;
+
+char *DbChar_GetListName(s32 i) {
+    if (i < 0) {
+        return "\201H\201H\201H\201H"; /* ？？？？ */
+    }
+    if (Bestiary_IsSeen(i)) {
+        return DbChar_GetName(i);
+    }
+    return "\201H\201H\201H\201H"; /* ？？？？ */
+}
+
+void DbCharProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+    UiAnim *sp4C;
+
+    UiAnim_Get(0, &sp4C);
+    arg1->t = (f32)(arg2->pos - (f32)arg0);
+}
+
+void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void *arg4) {
+    memset(arg1, 0, 0x10);
+    memset(arg0, 0, 0x10);
+    memset(arg3, 0, 0x10);
+    memset(arg2, 0, 0x10);
+    if (arg4 != NULL) {
+        M2C_FIELD(arg0, u16 *, 0) = (u16)M2C_FIELD(arg4, u16 *, 8);
+        M2C_FIELD(arg0, u16 *, 2) = (u16)M2C_FIELD(arg4, u16 *, 0xA);
+        M2C_FIELD(arg0, u16 *, 4) = (u16)M2C_FIELD(arg4, u16 *, 0xC);
+        M2C_FIELD(arg0, u16 *, 6) = (u16)M2C_FIELD(arg4, u16 *, 0xE);
+        M2C_FIELD(arg0, u16 *, 8) = (u16)M2C_FIELD(arg4, u16 *, 0x10);
+        M2C_FIELD(arg0, u16 *, 0xA) = (u16)M2C_FIELD(arg4, u16 *, 0x12);
+        M2C_FIELD(arg0, u16 *, 0xC) = (u16)M2C_FIELD(arg4, u16 *, 0x14);
+        M2C_FIELD(arg0, u16 *, 0xE) = (u16)M2C_FIELD(arg4, u16 *, 0x16);
+        M2C_FIELD(arg1, u16 *, 0) = (u16)M2C_FIELD(arg4, u16 *, 0x18);
+        M2C_FIELD(arg1, u16 *, 2) = (u16)M2C_FIELD(arg4, u16 *, 0x1A);
+        M2C_FIELD(arg1, u16 *, 4) = (u16)M2C_FIELD(arg4, u16 *, 0x1C);
+        M2C_FIELD(arg1, u16 *, 6) = (u16)M2C_FIELD(arg4, u16 *, 0x1E);
+        M2C_FIELD(arg1, u16 *, 8) = (u16)M2C_FIELD(arg4, u16 *, 0x20);
+        M2C_FIELD(arg1, u16 *, 0xA) = (u16)M2C_FIELD(arg4, u16 *, 0x22);
+    }
+}
+
+void DbItem_Draw(MenuEvent *ev) {
+    UiColor c;
+    char *h;
+
+    Menu_SetFlags(0xE);
+    if (ev->unk_8 == 0x1B) {
+        databook_char_list_sdata_00201D40 =
+                Approachf(databook_char_list_sdata_00201D40, -0.02f, 3.5f);
+    } else {
+        databook_char_list_sdata_00201D40 =
+                Approachf(databook_char_list_sdata_00201D40, -2.99f, 3.5f);
+    }
+    h = DbItem_FindA(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);
+    c.w = 0x80FFFFFF;
+    c.b[3] = databook_item_draw_bss_004A1440[0];
+    Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
+    UiAnim_UpdateAll();
+    if (!(databook_char_list_sdata_00201D40 <= -2.99f)) {
+        DbItem_DrawRing(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]],
+                databook_char_list_sdata_00201D40);
+        DbItem_DrawStats(databook_char_list_sdata_00201D40);
+    }
+}
+
 extern Flags8 D_004A1444[];
 extern s32 databook_item_draw_bss_004A1434[];
 extern s32 databook_item_draw_bss_004A1438[];
@@ -327,9 +403,6 @@ void DbItem_Update(MenuEvent *p) {
     Ui_LoadItemImage(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);
 }
 
-/* .rodata */
-
-/* .bss */
-f32 databook_item_draw_bss_004A1440[0x4];
-s32 databook_item_draw_bss_004A1430[0x4];
-u8 db_item_proc_draw_info_bss_004A13F0[0x40];
+s32 databook_item_draw_sdata_00201D38 = 6;
+s32 *databook_item_draw_sdata_00201D3C = (s32 *)equip_draw_bss_00495B60;
+f32 databook_char_list_sdata_00201D40 = -2.99f;

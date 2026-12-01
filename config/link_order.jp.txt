@@ -394,10 +394,7 @@ src/game/ui/ending_play.c
 src/game/ui/databook.c
 src/game/ui/databook_char_draw.c
 src/game/ui/databook_char_update_wrap.c
-src/game/ui/databook_char_list.c
 src/game/ui/databook_item_draw.c
-src/game/data/sbss_201EC0_202190.c
-src/game/data/sdata_201C98_201D38.c
 src/game/ui/databook_item_reset.c
 src/game/player/equip_reset.c
 src/game/data/databook_item_reset_rodata_001FD358.c
