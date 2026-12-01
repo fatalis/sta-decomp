@@ -71,7 +71,7 @@ void MenuProc_Run(MenuDialog *d) {
     }
 }
 
-UiXform D_001F29F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 D_001F29F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline void cat(s8 *d, s8 *s) {
     s32 n = strlen(s);
@@ -81,7 +81,7 @@ static inline void cat(s8 *d, s8 *s) {
 
 void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
     s8 buf[0x400];
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     s8 *s;
 

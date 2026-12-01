@@ -151,7 +151,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
-    UiXform t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };

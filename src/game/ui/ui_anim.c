@@ -23,7 +23,7 @@ extern f32 ui_anim_bss_00486984[];
 extern f32 ui_anim_bss_00486988[];
 extern Qword ui_anim_data_001F25E0[0x1];
 extern Qword ui_anim_data_001F25D0[0x1];
-extern UiXform ui_anim_data_001F25B0;
+extern Mtx2 ui_anim_data_001F25B0;
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];
@@ -495,7 +495,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
 }
 
 void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     UiSprite *p;
 
@@ -672,7 +672,7 @@ void UiAnim_Step(s32 i) {
     }
 }
 
-UiXform D_001F2590 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 D_001F2590 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
@@ -682,7 +682,7 @@ static inline s32 get(s32 *tbl, s32 i) {
 }
 
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
-    UiXform buf;
+    Mtx2 buf;
     UiColor col;
     s8 *str;
     UiSprite *r;
@@ -732,7 +732,7 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
 }
 
 /* .data */
-UiXform ui_anim_data_001F25B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_anim_data_001F25B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_anim_data_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
 Qword ui_anim_data_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
 s32 ui_anim_sdata_00201CC8 = -2;

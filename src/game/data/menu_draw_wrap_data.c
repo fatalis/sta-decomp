@@ -7,7 +7,7 @@
 /* used by: ending_draw, item_menu_draw, map_sheet, menu, ui_draw_elem,
    ui_gauge */
 
-M2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f } };
+Mtx2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_data_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 

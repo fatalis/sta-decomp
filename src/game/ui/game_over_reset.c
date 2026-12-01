@@ -66,7 +66,7 @@ void GameOver_DrawFrame(MenuEvent *arg0) {
 
 void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
     UiColor col;
-    UiXform s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    Mtx2 s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
     s.x = o->x;
     s.y = o->y;

@@ -43,16 +43,16 @@ extern UiAnimDraw option_data_001F2D40;
 extern s32 option_data_001F2D30[0x4];
 extern const char *option_data_001F2B70[0x4];
 extern const char *option_data_001F2B60[0x4];
-extern UiXform option_data_001F2CB0;
+extern Mtx2 option_data_001F2CB0;
 extern const char *option_data_001F2BB0[0x18];
 extern const char *option_data_001F2B90[0x8];
-extern UiXform option_data_001F2C90;
+extern Mtx2 option_data_001F2C90;
 extern const char *option_data_001F2B80[0x4];
-extern UiXform option_data_001F2C70;
+extern Mtx2 option_data_001F2C70;
 extern const char *option_data_001F2B50[0x4];
-extern UiXform option_data_001F2C50;
-extern UiXform option_data_001F2C30;
-extern UiXform option_data_001F2C10;
+extern Mtx2 option_data_001F2C50;
+extern Mtx2 option_data_001F2C30;
+extern Mtx2 option_data_001F2C10;
 
 void Option_QuitGame(MenuEvent *o);
 void Option_ScreenSetting(MenuEvent *o);
@@ -945,7 +945,7 @@ const char *Option_MapKeyTypeF(s32 x) {
 }
 
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     s32 k;
     s32 dx;
@@ -1002,7 +1002,7 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
 
 void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    UiXform s;
+    Mtx2 s;
     char *h;
     s32 r;
     UiSprite *e;
@@ -1072,7 +1072,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
 
 void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    UiXform s;
+    Mtx2 s;
     char *h;
     s32 alpha;
     s32 r;
@@ -1142,7 +1142,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
 
 void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    UiXform s;
+    Mtx2 s;
     char *h;
     s32 alpha;
     s32 r;
@@ -1209,7 +1209,7 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
 }
 
 void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
-    UiXform s;
+    Mtx2 s;
     UiColor col;
     char *h;
 
@@ -1243,7 +1243,7 @@ void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
 
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
     UiColor col;
-    UiXform s;
+    Mtx2 s;
     Float4 v10;
     Vec v0;
     s8 buf[0x400];
@@ -1323,12 +1323,12 @@ const char *option_data_001F2BB0[0x18] = { option_rodata_001FCF98, option_rodata
     option_rodata_001FD050, option_rodata_001FD078, option_rodata_001FD088, option_rodata_001FD090,
     0, 0 };
 
-UiXform option_data_001F2C10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform option_data_001F2C30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform option_data_001F2C50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform option_data_001F2C70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform option_data_001F2C90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform option_data_001F2CB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2C10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2C30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2C50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2C70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2C90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 option_data_001F2CB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 option_data_001F2CD0[0x4] = { 0, 1, 2, 3 };
 
 UiAnimDraw option_data_001F2CE0 = { 5, 0, 0, option_data_001F2A90, 5, 0.0f, 0,

@@ -11,15 +11,15 @@
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 
-extern UiXform shop_menu_data_001F3A90;
+extern Mtx2 shop_menu_data_001F3A90;
 extern s32 shop_menu_bss_004BABB0[0xc];
 extern s32 D_004BABC8[];
-extern UiXform shop_menu_data_001F3A50;
+extern Mtx2 shop_menu_data_001F3A50;
 extern UiElem shop_menu_bss_004BABE0;
 extern char shop_menu_bss_004BAA70[0x100];
 extern UiElem shop_menu_bss_004BAB70;
-extern UiXform shop_menu_data_001F3AB0;
-extern UiXform shop_menu_data_001F3A70;
+extern Mtx2 shop_menu_data_001F3AB0;
+extern Mtx2 shop_menu_data_001F3A70;
 
 void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
@@ -109,7 +109,7 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
 
 void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
     s8 buf[256];
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     s32 n = (s16)a3;
     UiSprite *q;
@@ -131,7 +131,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
     }
     switch (id) {
     case 300: {
-        UiXform t2;
+        Mtx2 t2;
 
         t2 = shop_menu_data_001F3AB0;
         q = &MenuLayout_GetGroups(0)[10].sprites[kind + 15];
@@ -311,7 +311,7 @@ const s32 D_001FE7A0[0x4] = { 0x6425, 0, 0, 0 };
 /* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats stack arg) vs lwc1 f12 order before Text_Draw, 3 sites */
 
 void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
-    UiXform buf;
+    Mtx2 buf;
     UiColor c0;
     UiColor cA;
     UiColor c9;
@@ -569,7 +569,7 @@ const s8 D_001FE7F8[0x8] = "REPAIR";
 void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
     UiColor c1;
     UiColor c2;
-    UiXform t;
+    Mtx2 t;
     UiSprite *e;
     s32 k;
 
@@ -761,10 +761,10 @@ void Menu_DrawItemFrame(f32 f, s32 a0) {
     }
 }
 
-UiXform D_001F3A30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 D_001F3A30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
-    UiXform buf;
+    Mtx2 buf;
     UiColor col;
     s32 id = a3.w;
 
@@ -789,8 +789,8 @@ void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
 }
 
 /* .data */
-UiXform shop_menu_data_001F3A50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform shop_menu_data_001F3A70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform shop_menu_data_001F3A90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform shop_menu_data_001F3AB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_menu_data_001F3A50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_menu_data_001F3A70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_menu_data_001F3A90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_menu_data_001F3AB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 shop_menu_sdata_00201E50 = -1;

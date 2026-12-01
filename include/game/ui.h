@@ -271,7 +271,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1);
 void Ui_DrawSpriteRotated(
         Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color, f32 angle, s32 unused);
 void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color,
-        const UiXform *m, s32 mode);
+        const Mtx2 *m, s32 mode);
 void Ui_SetGlobalFlag(s32 *arg0_in);
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawWindow(UiElem *e);

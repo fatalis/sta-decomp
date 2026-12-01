@@ -18,7 +18,7 @@ typedef struct {
 
 extern Qword item_menu_draw_data_001F3120[0x1];
 extern Qword item_menu_draw_data_001F3130[0x1];
-extern UiXform item_menu_draw_data_001F3100;
+extern Mtx2 item_menu_draw_data_001F3100;
 extern u8 item_menu_draw_bss_004A329C[];
 extern UiAnimDraw item_menu_draw_data_001F30C0;
 extern s32 item_menu_draw_bss_004A3294[];
@@ -149,7 +149,7 @@ void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
 }
 
 void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
-    UiXform t;
+    Mtx2 t;
     UiColor col;
 
     if (a2 < 300) {
@@ -201,7 +201,7 @@ void ItemMenu_DrawRing(f32 ang, s32 arg) {
     }
 }
 
-extern UiXform item_menu_proc_draw_info_data_001F30E0;
+extern Mtx2 item_menu_proc_draw_info_data_001F30E0;
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
 
 static inline s32 isStackable(ItemDefinition *e) {
@@ -212,7 +212,7 @@ static inline s32 isStackable(ItemDefinition *e) {
 }
 
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     UiColor col2;
     UiSprite *q;
@@ -632,8 +632,8 @@ UiAnimKey item_menu_draw_data_001F3080[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, 
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw item_menu_draw_data_001F30C0 = { 0, 5, 0, item_menu_draw_data_001F3080, 7, -3.0f, 0, 0 };
-UiXform item_menu_proc_draw_info_data_001F30E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform item_menu_draw_data_001F3100 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 item_menu_proc_draw_info_data_001F30E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 item_menu_draw_data_001F3100 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword item_menu_draw_data_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 Qword item_menu_draw_data_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 /* .bss */

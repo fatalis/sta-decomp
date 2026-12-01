@@ -21,7 +21,7 @@ void DbChar_Update(MenuEvent *arg0);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
-extern UiXform db_char_proc_draw_info_data_001F2EE0;
+extern Mtx2 db_char_proc_draw_info_data_001F2EE0;
 
 /* .bss */
 s32 databook_char_update_wrap_bss_004A13E0[0x4];
@@ -32,7 +32,7 @@ s32 db_char_proc_draw_info_sbss_00202188;
 u32 databook_char_update_wrap_sbss_00202184;
 
 void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
-    UiXform t = db_char_proc_draw_info_data_001F2EE0;
+    Mtx2 t = db_char_proc_draw_info_data_001F2EE0;
     s8 buf[0x100] = { 0 };
     UiColor col;
     UiSprite *r;
@@ -246,4 +246,4 @@ UiAnimKey databook_char_update_wrap_data_001F2E80[8] = { { -3.0f, 4006 }, { -2.0
 UiAnimDraw databook_char_update_wrap_data_001F2EC0 = { 0, 5, 0,
     databook_char_update_wrap_data_001F2E80, 7, -3.0f, 0, 0 };
 
-UiXform db_char_proc_draw_info_data_001F2EE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 db_char_proc_draw_info_data_001F2EE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

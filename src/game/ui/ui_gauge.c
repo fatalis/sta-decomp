@@ -27,7 +27,7 @@ typedef struct {
     Flags8 f8;
 } Res;
 
-extern UiXform ui_gauge_data_001F2770;
+extern Mtx2 ui_gauge_data_001F2770;
 extern ImageSlot *ui_gauge_bss_0048D110[];
 extern UiColor ui_gauge_sbss_002020A8;
 extern UiSprite ui_gauge_bss_0048D0E0;
@@ -69,22 +69,22 @@ void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawW
 /* .rodata */
 /* .rodata */
 
-UiXform ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 s8 *menu_proc_draw_weight_data_001F2690[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity",
     "Curse", "Seal", 0, 0 };
 
-UiXform menu_proc_draw_weight_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 menu_proc_draw_weight_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
-UiXform ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 UiSprite ui_gauge_bss_0048D170[10];
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
-    UiXform t;
+    Mtx2 t;
     UiColor col;
     UiSprite *o;
 
@@ -600,7 +600,7 @@ static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, T
 }
 
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
-    UiXform buf;
+    Mtx2 buf;
     TextParam t1;
     TextParam t2;
     TextParam t3;
@@ -871,7 +871,7 @@ void Menu_DrawRingC(s32 a0, f32 ang) {
     }
 }
 
-static inline void glow(UiSpriteDraw *o, UiSprite *r, UiXform *buf, u32 mode) {
+static inline void glow(UiSpriteDraw *o, UiSprite *r, Mtx2 *buf, u32 mode) {
     s32 k;
 
     buf->x = o->left;
@@ -886,7 +886,7 @@ static inline void glow(UiSpriteDraw *o, UiSprite *r, UiXform *buf, u32 mode) {
 }
 
 void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
-    UiXform buf;
+    Mtx2 buf;
     UiSprite *r;
     s32 n;
 
@@ -1035,7 +1035,7 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
     s32 v;
 
     if (mode < 200) {
-        UiXform buf;
+        Mtx2 buf;
 
         buf = ui_gauge_data_001F26D0;
         buf.x = o->x;
@@ -1168,7 +1168,7 @@ static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s3
 }
 
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
-    UiXform buf;
+    Mtx2 buf;
     UiColor col;
     s32 i;
     s32 r;
@@ -1404,7 +1404,7 @@ static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, UiColor col, f3
 }
 
 void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
-    UiXform buf;
+    Mtx2 buf;
     UiColor col;
     s32 lo;
     s32 hi;
@@ -1416,7 +1416,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     hi = (s16)((p >> 16) & 0xFFFF);
     idx = id - 0xBB9;
     if (mode < 100) {
-        UiXform b2;
+        Mtx2 b2;
 
         b2 = ui_gauge_data_001F2650;
         b2.x = o->x;
@@ -1426,7 +1426,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     }
     switch (mode) {
     case 100: {
-        UiXform b3;
+        Mtx2 b3;
         UiSprite *r;
 
         b3 = ui_gauge_data_001F2670;
@@ -1514,6 +1514,6 @@ u8 ui_gauge_bss_004880B0[0x400];
 s8 ui_gauge_bss_004870B0[0x1000];
 UiAnim ui_anims[24];
 /* .data */
-UiXform ui_gauge_data_001F2770 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2770 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 /* .rodata */

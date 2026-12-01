@@ -25,7 +25,7 @@ typedef struct {
     Rec4b e[1];
 } Menu193E80;
 
-extern UiXform load_menu_data_001F2DA0;
+extern Mtx2 load_menu_data_001F2DA0;
 
 extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
 extern const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8)));
@@ -68,7 +68,7 @@ s32 MenuStack_Pop(void);
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
-    UiXform s;
+    Mtx2 s;
     UiColor col;
     PlayerSummary *e;
     s32 c;
@@ -527,7 +527,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 *px;
     UiSprite *e;
     f32 f;
-    UiXform s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    Mtx2 s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
     if (kind < 500) {

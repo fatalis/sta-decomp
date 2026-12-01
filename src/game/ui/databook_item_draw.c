@@ -115,7 +115,7 @@ extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
-    UiXform t = db_item_proc_draw_info_data_001F2F60;
+    Mtx2 t = db_item_proc_draw_info_data_001F2F60;
     s8 buf[0x100] = { 0 };
     UiColor col;
     UiSprite *q;

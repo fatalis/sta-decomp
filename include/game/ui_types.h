@@ -5,12 +5,7 @@
 
 #include "common.h"
 #include "game/texture.h"
-
-/* The 2D transform Ui_DrawSprite takes: a 2x2 matrix and a translation. */
-typedef struct {
-    f32 m[4];
-    f32 x, y;
-} UiXform;
+#include "game/math.h"
 
 /* A colour as a word, as bytes and as channels. */
 typedef struct {

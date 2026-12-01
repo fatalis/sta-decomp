@@ -1,7 +1,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 
-extern M2 ui_draw_elem_data_001F2790;
+extern Mtx2 ui_draw_elem_data_001F2790;
 
 #define PACK_CHANNEL(channel, index)                            \
     do {                                                        \
@@ -15,9 +15,9 @@ extern M2 ui_draw_elem_data_001F2790;
 void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
     UiColor color;
     f32 pos[4];
-    M2 identity;
-    M2 rotation;
-    M2 transform;
+    Mtx2 identity;
+    Mtx2 rotation;
+    Mtx2 transform;
     u32 i;
     u32 offset;
     s16 r, gr, b, a;
@@ -58,10 +58,10 @@ void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
             identity = ui_draw_elem_data_001F2790;
             Mtx2_Rotate(&rotation, e->angle);
             Mtx2_Mul(&transform, &identity, &rotation);
-            transform.a[4] = e->x;
-            transform.a[5] = e->y;
+            transform.x = e->x;
+            transform.y = e->y;
             Ui_DrawSprite(((UiSprite *)((u8 *)g->sprites + offset))->tex, pos,
-                    ((UiSprite *)((u8 *)g->sprites + offset))->uv.v, &color, (UiXform *)&transform,
+                    ((UiSprite *)((u8 *)g->sprites + offset))->uv.v, &color, &transform,
                     ((UiSprite *)((u8 *)g->sprites + offset))->mode);
             i++;
             offset += sizeof(UiSprite);

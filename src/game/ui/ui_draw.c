@@ -60,8 +60,8 @@ static inline void rot(Vec2 *p, const f32 *m) {
     *p = t;
 }
 
-void Ui_DrawSprite(Texture *tex, const f32 *r, const f32 *uv, const UiColor *color,
-        const UiXform *m, s32 mode) {
+void Ui_DrawSprite(
+        Texture *tex, const f32 *r, const f32 *uv, const UiColor *color, const Mtx2 *m, s32 mode) {
     Vec2 p0, p1, p2, p3;
     Qword q;
     Qword *p;

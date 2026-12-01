@@ -102,7 +102,7 @@ void SaveMenu_Open(MenuEvent *ev) {
 }
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
-    UiXform t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
     UiSprite *p;
 

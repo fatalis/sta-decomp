@@ -235,7 +235,7 @@ static inline s32 any(u32 k) {
 }
 
 void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
-    UiXform s;
+    Mtx2 s;
     UiColor col;
     s32 n;
     s32 k;

@@ -20,7 +20,7 @@ void Loading_DrawFrame(MenuEvent *ev) {
 }
 
 void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
-    UiXform t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
     t.x = a0->x;
