@@ -5,6 +5,45 @@
 #include "game/mdl.h"
 #include "game/fx.h"
 
+/* A draw key: four flag bytes. */
+typedef union {
+    u32 w;
+    struct {
+        Flags8 a, b, c, d;
+    } f;
+} Key;
+
+/* placeholder */
+/* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
+   model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
+typedef struct {
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+    s16 unk_18;
+    s16 coll_mesh;
+    u16 id;
+    s16 area_link; /* entry of MapObjArea.sys's area table to load when stood on, or -1 */
+    u8 group; /* becomes MapObjArea.unk_8C when hit */
+    s8 unk_21;
+    s8 unk_22;
+    u8 pad_23;
+    u8 unk_24;
+    s8 unk_25;
+    u8 pad_26[2];
+    Flags8 flags;
+    u8 pad_29[3];
+    Key unk_2C;
+} MapPart;
+
+/* The runtime state of a part (MapObjArea.part_states, parallel to parts). The first one holds
+   the instance of the whole area model. */
+typedef struct {
+    MdlInst **model;
+    Flags8 flags;
+    u8 pad_05[3];
+} MapPartState;
+
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -52,12 +91,7 @@ typedef struct {
     Flags8 unk_13;
     u16 threshold;
     u8 resistance[6];
-    union {
-        u32 w;
-        struct {
-            Flags8 a, b, c, d;
-        } f;
-    } unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
+    Key unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
     Vec unk_20;
     u8 pad_30[0x10];
 } MapObjNode;
@@ -167,10 +201,10 @@ typedef struct MapObjArea {
     u32 unk_98[2];
     u32 unk_A0[2];
     u32 unk_A8;
-    s8 *unk_AC;
-    s8 *unk_B0;
+    MapPart *unk_AC;
+    MapObjEntry *unk_B0;
     s8 *sfx_list[32];
-    s8 *parts;
+    MapPart *parts;
     MapObjEntry *entries;
     MapSpawn *spawns;
     s8 *items;
@@ -187,7 +221,7 @@ typedef struct MapObjArea {
     s8 *eff;
     MapObjNode *nodes;
     s8 *rout;
-    s8 *part_states;
+    MapPartState *part_states;
     s8 *spawn_states;
     MapObjState *states;
     s8 *item_states;

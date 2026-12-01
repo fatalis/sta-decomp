@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/input.h"
@@ -68,18 +69,6 @@ typedef struct {
 } F7;
 
 typedef struct {
-    u8 pad[0xE];
-    u16 xE;
-} E;
-
-typedef struct {
-    u8 pad[0x20];
-    u8 x20;
-    u8 pad21[0x27];
-    s32 x48;
-} Hit_Actor_ProcessHitEvents;
-
-typedef struct {
     u8 pad[0xC];
     u8 lo : 4;
     u8 hi : 4;
@@ -120,8 +109,6 @@ void *Player_GetPosition(void);
 s8 *Attack_SpawnSfx(s32, s8 *, s32, f32, u8, Rec10a *, s32, s32);
 void Attack_PlaySe(void *, u8, void *, void *, s32);
 s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);
-E *MapObj_FindCollider(MapObjArea *, void *);
-Hit_Actor_ProcessHitEvents *MapObj_GetSection(MapObjArea *, void *, Hit_Actor_ProcessHitEvents **);
 
 /* .data */
 s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
@@ -1192,10 +1179,10 @@ void Actor_ProcessHitEvents(Actor *a) {
     ActorBody *u;
     Ev *ev;
     MapObjArea *obj;
-    Hit_Actor_ProcessHitEvents *r1;
-    Hit_Actor_ProcessHitEvents *r2;
+    MapPart *r1;
+    MapObjEntry *r2;
     void *pos;
-    Hit_Actor_ProcessHitEvents *hit;
+    MapObjState *hit;
 
     obj = 0;
     r1 = 0;
@@ -1208,7 +1195,7 @@ void Actor_ProcessHitEvents(Actor *a) {
     Enemy_Set608(a, -1);
     if (DE[2]) {
         obj = *DE[2];
-        r1 = (Hit_Actor_ProcessHitEvents *)MapObj_FindCollider(obj, pos);
+        r1 = MapObj_FindCollider(obj, pos);
         if (!r1) {
             r2 = MapObj_GetSection(obj, pos, &hit);
             if (!r2) {
@@ -1218,7 +1205,7 @@ void Actor_ProcessHitEvents(Actor *a) {
     }
     if (!obj && DE[3]) {
         obj = *DE[3];
-        r1 = (Hit_Actor_ProcessHitEvents *)MapObj_FindCollider(obj, pos);
+        r1 = MapObj_FindCollider(obj, pos);
         if (!r1) {
             r2 = MapObj_GetSection(obj, pos, &hit);
             if (!r2) {
@@ -1233,7 +1220,7 @@ void Actor_ProcessHitEvents(Actor *a) {
         (*(ActorBody **)(b + 0x10))->unk_CC = hit;
         if (r2) {
             (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
-            (*(ActorBody **)(b + 0x10))->unk_114 = hit->x48;
+            (*(ActorBody **)(b + 0x10))->unk_114 = hit->unk_48;
         } else {
             (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
             (*(ActorBody **)(b + 0x10))->unk_114 = 0;
@@ -1245,25 +1232,25 @@ void Actor_ProcessHitEvents(Actor *a) {
             MapObjArea *o = *DE[2];
 
             o->unk_8C = -1;
-            ((Hit_Actor_ProcessHitEvents *)o->unk_AC) = 0;
-            ((Hit_Actor_ProcessHitEvents *)o->unk_B0) = 0;
+            o->unk_AC = 0;
+            o->unk_B0 = 0;
         }
         if (DE[3]) {
             MapObjArea *o = *DE[3];
 
             o->unk_8C = -1;
-            ((Hit_Actor_ProcessHitEvents *)o->unk_AC) = 0;
-            ((Hit_Actor_ProcessHitEvents *)o->unk_B0) = 0;
+            o->unk_AC = 0;
+            o->unk_B0 = 0;
         }
         if (obj) {
             if (r1) {
-                obj->unk_8C = r1->x20;
+                obj->unk_8C = r1->group;
             }
             if (r2) {
-                obj->unk_8C = r2->x20;
+                obj->unk_8C = r2->unk_20;
             }
-            ((Hit_Actor_ProcessHitEvents *)obj->unk_AC) = r1;
-            ((Hit_Actor_ProcessHitEvents *)obj->unk_B0) = r2;
+            obj->unk_AC = r1;
+            obj->unk_B0 = r2;
         }
     }
     if (ev) {

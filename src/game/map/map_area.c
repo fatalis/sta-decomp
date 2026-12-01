@@ -20,18 +20,6 @@ typedef struct {
 } MapCastResource;
 
 typedef struct {
-    u8 pad00[0x1A];
-    s16 index;
-    u8 pad1C[0x14];
-} MapCastSection;
-
-typedef struct {
-    s32 frameHandle;
-    Flags8 flags;
-    u8 pad05[3];
-} MapCastElement;
-
-typedef struct {
     s32 off;
     s32 pad[3];
 } Ent;
@@ -42,29 +30,6 @@ typedef struct {
     u8 pad14[0x2C];
     Ent t[1];
 } H_Map_GetNodeTransform;
-
-typedef struct {
-    f32 x, y, z;
-    s16 rx, ry, rz;
-    u16 sx, sy, sz;
-    s16 x18;
-    u8 pad1A[6];
-    u8 x20;
-    s8 x21;
-    u8 pad22[2];
-    u8 x24;
-    s8 x25;
-    u8 pad26[2];
-    Flags8 f28;
-    u8 pad29[3];
-    Key x2C;
-} E_Map_DrawArea;
-
-typedef struct {
-    s32 **h;
-    Flags8 f;
-    u8 pad[3];
-} P8_Map_DrawArea;
 
 /* a view of MdlBone, not merged */
 typedef struct {
@@ -146,10 +111,6 @@ typedef struct {
     u8 xC4;
 } P158;
 
-typedef struct {
-    s32 **obj;
-} P8_Map_UpdateBones;
-
 extern Mtx matrix_from_data_001F2170;
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
@@ -182,12 +143,12 @@ static inline void recordCastHit(CollMeshHit *hit, MapObjArea *object, MdlRes *m
 
 s32 MapColl_CapsuleCastAll(
         MapObjArea *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
-    MapCastElement *element;
+    MapPartState *element;
     MdlRes *model;
     s32 part;
     s32 found;
     MdlFrame *frames;
-    MapCastSection *section;
+    MapPart *section;
     CollMeshOffsets *meshes;
     u8 *data;
     s32 *offsets;
@@ -204,17 +165,17 @@ s32 MapColl_CapsuleCastAll(
             (model = ((MapCastResource *)object->res)->model) == NULL) {
         return 0;
     }
-    section = ((MapCastSection *)object->parts);
-    element = ((MapCastElement *)object->part_states);
+    section = object->parts;
+    element = object->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->unk_18 * 4);
     data = *model->base;
-    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->frameHandle));
+    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->model));
     if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
-        if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
+        if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->bones[part + 1].x132;
             if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
@@ -234,12 +195,12 @@ s32 MapColl_CapsuleCastAll(
 }
 
 s32 MapColl_SphereCastAll(MapObjArea *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
-    MapCastElement *element;
+    MapPartState *element;
     MdlRes *model;
     s32 part;
     s32 found;
     MdlFrame *frames;
-    MapCastSection *section;
+    MapPart *section;
     CollMeshOffsets *meshes;
     u8 *data;
     s32 *offsets;
@@ -256,17 +217,17 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollMeshHit *hit, Vec *sphere, u8 
             (model = ((MapCastResource *)object->res)->model) == NULL) {
         return 0;
     }
-    section = ((MapCastSection *)object->parts);
-    element = ((MapCastElement *)object->part_states);
+    section = object->parts;
+    element = object->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->unk_18 * 4);
     data = *model->base;
-    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->frameHandle));
+    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->model));
     if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
-        if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
+        if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->bones[part + 1].x132;
             if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
@@ -320,18 +281,18 @@ struct O_Map_DrawArea {
     s16 x8C;
     s16 x8E;
     u8 pad90[0x134 - 0x90];
-    E_Map_DrawArea *x134;
+    MapPart *x134;
     u8 pad138[0x154 - 0x138];
     u32 *x154;
     u8 pad158[0x178 - 0x158];
-    P8_Map_DrawArea *x178;
+    MapPartState *x178;
     u8 pad17C[0x188 - 0x17C];
     MdlLights *x188;
     u8 pad18C[0x1D8 - 0x18C];
     Flags8 f1D8;
 };
 
-static inline void mk(E_Map_DrawArea *e, MdlFrame *s1, s32 i, s32 j) {
+static inline void mk(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -348,16 +309,16 @@ static inline void mk(E_Map_DrawArea *e, MdlFrame *s1, s32 i, s32 j) {
     Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
 }
 
-static inline void mk2(E_Map_DrawArea *e, MdlFrame *s1, s32 i, s32 j) {
+static inline void mk2(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
     s32 k;
 
     for (k = 0; k < 3; k++) {
-        pos[k] = (&e->x)[k];
-        rot[k] = 0.00024414062f * (&e->rx)[k];
-        scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
+        pos[k] = e->pos[k];
+        rot[k] = 0.00024414062f * e->rot[k];
+        scl[k] = 0.00024414062f * u2f(e->scale[k]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
@@ -376,8 +337,8 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     s32 **fp;
     s32 i;
     MdlFrame *s1;
-    E_Map_DrawArea *e;
-    P8_Map_DrawArea *p;
+    MapPart *e;
+    MapPartState *p;
     MapObjArea *a;
     s16 j;
     u32 bit;
@@ -416,46 +377,46 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
             m2 = a->grp[j + 0x20];
         }
     }
-    fp = ((P8_Map_DrawArea *)o->part_states)->h;
+    fp = ((s32 **)o->part_states->model);
     s1 = (MdlFrame *)Mdl_GetFrameData((void *)((s32)fp));
-    e = ((E_Map_DrawArea *)o->parts);
-    p = ((P8_Map_DrawArea *)o->part_states);
+    e = o->parts;
+    p = o->part_states;
     c0 = **(s32 **)*fp;
     for (i = 0; i < o->part_count; i++, e++, p++) {
-        key.w = e->x2C.w;
-        if (e->x18 == -1) {
+        key.w = e->unk_2C.w;
+        if (e->unk_18 == -1) {
             continue;
         }
-        if (e->f28.f.b0) {
+        if (e->flags.f.b0) {
             continue;
         }
-        if (!p->f.f.b0) {
+        if (!p->flags.f.b0) {
             continue;
         }
-        e->f28.f.b4 = 0;
+        e->flags.f.b4 = 0;
         if (k == -1) {
             if (!key.f.b.f.b5) {
                 continue;
             }
-            if (e->x24 != 0 && sound_sbss_002022B8 != e->x24) {
+            if (e->unk_24 != 0 && sound_sbss_002022B8 != e->unk_24) {
                 continue;
             }
-            bit = 1 << e->x20;
+            bit = 1 << e->group;
             if (!(m2 & bit)) {
                 continue;
             }
         } else {
-            bit = 1 << e->x20;
+            bit = 1 << e->group;
             if (!(m1 & bit)) {
                 continue;
             }
         }
         m3 |= bit;
-        e->f28.f.b4 = 1;
+        e->flags.f.b4 = 1;
         if (cb(fp, key) != 0) {
             continue;
         }
-        if (e->f28.f.b2) {
+        if (e->flags.f.b2) {
             mk(e, s1, i, 5);
             mk2(e, s1, i, 3);
             b = &((El_Map_DrawArea *)s1)[i + 1];
@@ -465,14 +426,14 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
             ((El_Map_DrawArea *)s1)[i + 2].m[0].m[3].w = 1.0f;
             ((El_Map_DrawArea *)s1)[i + 1].m[3].m[3].w = 1.0f;
         }
-        r = e->f28.f.b5 ? Map_FindSfxEntry(o, e->x25) : 0;
+        r = e->flags.f.b5 ? Map_FindSfxEntry(o, e->unk_25) : 0;
         if (r != 0) {
             Light_CopyColor(&X, r + 0x20);
             Fog_SetReg(&X, r + 0x10);
         } else {
             Fog_ApplyDefault();
         }
-        s4 = e->x21;
+        s4 = e->unk_21;
         Map_GetNodeTransform((void *)c0, s1, i + 1, &A, B);
         sceVu0CopyVector(&C, &D);
         sceVu0CopyVector(&D, &zero_vec_003139A0);
@@ -749,11 +710,11 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
 }
 
 void Map_UpdateBones(MapObjArea *a) {
-    if (a == NULL || ((P8_Map_UpdateBones *)a->part_states) == NULL) {
+    if (a == NULL || a->part_states == NULL) {
         return;
     }
     Mdl_UpdateBoneMatricesCur(
-            (*((P8_Map_UpdateBones *)a->part_states)->obj), (s32 *)&matrix_from_data_001F2170);
+            (*((s32 **)a->part_states->model)), (s32 *)&matrix_from_data_001F2170);
     MapObj_ResetBones(a);
 }
 
@@ -794,7 +755,7 @@ void Map_SetOrigin(s32 o_in, void *v_in) {
         o->offset.w = 0.0f;
         o->unk_20 = 2;
         if (o->flags.f.b0) {
-            sceVu0CopyVector(&(**(MdlInst ***)o->part_states)->unk_30, &o->offset);
+            sceVu0CopyVector(&(*o->part_states->model)->unk_30, &o->offset);
         }
     }
 }
@@ -827,7 +788,7 @@ void Map_RecenterWorld(void) {
             o->offset.w = 0.0f;
             o->unk_20 = 2;
             if (o->flags.b & 1) {
-                sceVu0CopyVector(&(**(MdlInst ***)o->part_states)->unk_30, &o->offset);
+                sceVu0CopyVector(&(*o->part_states->model)->unk_30, &o->offset);
             }
         }
         sceVu0ScaleVector(-1.0f, v, v);
@@ -839,7 +800,7 @@ void Map_RecenterWorld(void) {
                 o->offset.w = 0.0f;
                 o->unk_20 = 2;
                 if (o->flags.b & 1) {
-                    sceVu0CopyVector(&(**(MdlInst ***)o->part_states)->unk_30, &o->offset);
+                    sceVu0CopyVector(&(*o->part_states->model)->unk_30, &o->offset);
                 }
             }
         }
@@ -862,7 +823,7 @@ void Map_ResetArea(MapObjArea *a) {
 
     base = *(*a->res)->base_w;
     if (a->part_count) {
-        a->parts = (s8 *)(base + a->par_offset);
+        a->parts = (MapPart *)(base + a->par_offset);
     }
     if (a->entry_count) {
         a->entries = (MapObjEntry *)(base + a->obj_offset);
@@ -900,7 +861,7 @@ void Map_ResetArea(MapObjArea *a) {
     a->unk_15C = a->sys + 0x36;
     p = (s32)*a->work;
     if (a->part_count) {
-        a->part_states = (s8 *)p;
+        a->part_states = (MapPartState *)p;
     }
     p += a->part_count * 8;
     if (a->spawn_count) {

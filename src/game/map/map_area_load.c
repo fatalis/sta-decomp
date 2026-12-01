@@ -10,18 +10,6 @@
 #include "game/map_object.h"
 #include "game/math.h"
 #include "game/core.h"
-/* A MdlFrame in steps of a bone, from its start (not from its bones). */
-typedef struct {
-    f32 x, y, z;
-    s16 rx, ry, rz;
-    u16 sx, sy, sz;
-    s16 x18;
-    s16 x1A;
-    f32 x1C;
-    u8 pad20[2];
-    u8 x22;
-    u8 pad23[0xD];
-} E_Map_OnAreaLoaded;
 
 typedef struct {
     f32 x, y, z, w;
@@ -31,12 +19,6 @@ typedef struct {
     u8 x22;
     u8 pad23[0xD];
 } E2;
-
-typedef struct {
-    MdlInst **obj;
-    Flags8 f;
-    u8 pad[3];
-} P8;
 
 typedef struct {
     Vec v[8];
@@ -101,7 +83,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     s32 k;
     u8 *m;
     u8 *b;
-    E_Map_OnAreaLoaded *e;
+    MapPart *e;
     s32 *o;
     E2 *f;
 
@@ -115,61 +97,61 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
-    ((P8 *)a->part_states)[0].obj = Mdl_CreateInstance(
+    a->part_states[0].model = Mdl_CreateInstance(
             (s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(a->res), (s32)(-1), a->part_count);
-    sceVu0CopyVector((u8 *)*((P8 *)a->part_states)[0].obj + 0x30, &a->offset);
-    (*((P8 *)a->part_states)[0].obj)->b2 = 0;
+    sceVu0CopyVector((u8 *)*a->part_states[0].model + 0x30, &a->offset);
+    (*a->part_states[0].model)->b2 = 0;
     j = 0;
     do {
         sfx_all_sbss_00201F2C = j;
-        m = (u8 *)Mdl_GetFrameData((void *)(((P8 *)a->part_states)[0].obj));
+        m = (u8 *)Mdl_GetFrameData((void *)(a->part_states[0].model));
         sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
         sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
         m[0x1F0] = 0xFF;
         *(s32 *)m = ((MdlRes *)*a->res)->kind;
         *(s32 *)(m + 4) = 0;
         for (i = 0; i < a->part_count; i++) {
-            e = &((E_Map_OnAreaLoaded *)a->parts)[i];
+            e = &a->parts[i];
             for (k = 0; k < 3; k++) {
-                pos[k] = (&e->x)[k];
-                rot[k] = 0.00024414062f * (&e->rx)[k];
-                scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
+                pos[k] = e->pos[k];
+                rot[k] = 0.00024414062f * e->rot[k];
+                scl[k] = 0.00024414062f * u2f(e->scale[k]);
             }
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
             b = (u8 *)&((Byte320 *)m)[i + 1];
             Mtx_Compose((Mtx *)(b + 0x140), (Vec *)(pos), (Vec *)(rot), (Vec *)(scl));
-            e = &((E_Map_OnAreaLoaded *)a->parts)[i];
+            e = &a->parts[i];
             for (k = 0; k < 3; k++) {
-                pos2[k] = (&e->x)[k];
-                rot2[k] = 0.00024414062f * (&e->rx)[k];
-                scl2[k] = 0.00024414062f * u2f((&e->sx)[k]);
+                pos2[k] = e->pos[k];
+                rot2[k] = 0.00024414062f * e->rot[k];
+                scl2[k] = 0.00024414062f * u2f(e->scale[k]);
             }
             pos2[3] = 1.0f;
             rot2[3] = 0.0f;
             scl2[3] = 1.0f;
             Mtx_Compose((Mtx *)(b + 0xC0), (Vec *)(pos2), (Vec *)(rot2), (Vec *)(scl2));
-            if (((E_Map_OnAreaLoaded *)a->parts)[i].x18 == -1) {
+            if (a->parts[i].unk_18 == -1) {
                 m[i * 0x140 + 0x330] = 0xFF;
             } else {
-                m[i * 0x140 + 0x330] = ((E_Map_OnAreaLoaded *)a->parts)[i].x18;
+                m[i * 0x140 + 0x330] = a->parts[i].unk_18;
             }
-            if (((E_Map_OnAreaLoaded *)a->parts)[i].x1A == -1) {
+            if (a->parts[i].coll_mesh == -1) {
                 m[i * 0x140 + 0x332] = 0xFF;
             } else {
-                m[i * 0x140 + 0x332] = ((E_Map_OnAreaLoaded *)a->parts)[i].x1A;
+                m[i * 0x140 + 0x332] = a->parts[i].coll_mesh;
             }
             m[i * 0x140 + 0x331] = 0;
         }
-        Mdl_UpdateBoneMatricesCur(*((P8 *)a->part_states)[0].obj, &matrix_from_data_001F2170);
+        Mdl_UpdateBoneMatricesCur(*a->part_states[0].model, &matrix_from_data_001F2170);
         j++;
     } while (j < 2);
     for (k = 0; k < a->part_count; k++) {
-        P8 *p = &((P8 *)a->part_states)[k];
+        MapPartState *p = &a->part_states[k];
 
-        p->f.f.b0 = 1;
-        p->f.f.b1 = 0;
+        p->flags.f.b0 = 1;
+        p->flags.f.b1 = 0;
     }
     Map_InitObjects(a);
     MapObj_Create(map_area_load_sbss_002022D0, a, r);

@@ -36,13 +36,6 @@ typedef struct {
     void *x38;
 } H_MapColl_RayVsObjects;
 
-typedef union {
-    u32 w;
-    struct {
-        Flags8 a, b, c, d;
-    } f;
-} Key;
-
 s16 Map_GetLightIndex(s32 id, s32 base);
 void Map_RecenterWorld(void);
 void Map_SetupAmbient(void);
@@ -56,7 +49,8 @@ f32 Vec_DistXZ(Vec *, void *);
 void MapColl_ClampIndex(void *a, s32 *b, s32 *c, u8 d, s32 e);
 s32 MapColl_RayCastAll(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2);
 s32 MapColl_RayCast(u8 *o_in, Rec40c *out_in, Rec20E *ray_in, u16 idx, u8 f1, u8 f2);
-s32 MapObj_GetSection(s32 arg0, void *arg1, s32 *arg2);
+MapObjEntry *MapObj_GetSection(MapObjArea *arg0, void *arg1, MapObjState **arg2);
+MapPart *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in);
 void MapObj_SendEvent(void *arg0, s32 arg1);
 s32 **Map_AllocAreaBuf(s32 n);
 void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e);

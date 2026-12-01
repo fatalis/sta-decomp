@@ -40,17 +40,6 @@ typedef struct {
 } T158;
 
 typedef struct {
-    u8 pad0[0x1E];
-    s16 x1E;
-    u8 pad20;
-    s8 x21;
-    s8 x22;
-    u8 pad23[5];
-    u8 b0 : 3;
-    u8 b3 : 1;
-} N;
-
-typedef struct {
     u8 pad0[0x26];
     s16 x26;
 } C8;
@@ -296,7 +285,6 @@ void Mdl_DrawLitWrap(void *, s32, s32, void *, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 s32 Equip_GetSlotItem(s32);
-void *MapObj_FindCollider(MapObjArea *, void *);
 void Map_LoadArea(void *, void *, s32);
 s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
@@ -472,7 +460,7 @@ static inline f32 rad(u32 d) {
 
 void Player_UpdateArea(Actor *a) {
     ActorCtl *p;
-    N *n;
+    MapPart *n;
     S1 *s1;
     MapObjArea *m;
     MapObjArea *mm;
@@ -491,13 +479,13 @@ void Player_UpdateArea(Actor *a) {
     s1 = (S1 *)p->unk_D0.hit_tri;
     (*(MapObjArea ***)&player_sbss_002022BC) = 0;
     if (E80[2] != 0) {
-        n = (N *)MapObj_FindCollider(*E80[2], &p->unk_D0);
+        n = MapObj_FindCollider(*E80[2], &p->unk_D0);
         if (n != 0) {
             (*(MapObjArea ***)&player_sbss_002022BC) = E80[2];
         }
     }
     if (E80[3] != 0 && n == 0) {
-        n = (N *)MapObj_FindCollider(*E80[3], &p->unk_D0);
+        n = MapObj_FindCollider(*E80[3], &p->unk_D0);
         if (n != 0) {
             (*(MapObjArea ***)&player_sbss_002022BC) = E80[3];
         }
@@ -507,11 +495,11 @@ void Player_UpdateArea(Actor *a) {
 
         e = 0;
         h = (*(MapObjArea ***)&player_sbss_002022BC);
-        if (n->x1E != -1) {
-            e = &((T158 *)(*h)->sys)->x36[n->x1E * 8];
+        if (n->area_link != -1) {
+            e = &((T158 *)(*h)->sys)->x36[n->area_link * 8];
         }
         if (e != 0) {
-            Map_LoadArea((void *)(*h), (void *)(e), n->b3);
+            Map_LoadArea((void *)(*h), (void *)(e), n->flags.f.b3);
         }
     } else if (((C8 *)p->base->unk_C8) != 0) {
         mm = (MapObjArea *)p->base->area;
@@ -578,10 +566,10 @@ void Player_UpdateArea(Actor *a) {
         player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(((T158 *)m->sys)->xC2), f);
         player_sbss_002022DC += 1.0f;
         if (n != 0) {
-            if (n->x22 != -1) {
-                e = ((s8 *)m->lights) + n->x22 * 0xA0;
-            } else if (n->x21 != -1) {
-                e = ((s8 *)m->lights) + n->x21 * 0xA0;
+            if (n->unk_22 != -1) {
+                e = ((s8 *)m->lights) + n->unk_22 * 0xA0;
+            } else if (n->unk_21 != -1) {
+                e = ((s8 *)m->lights) + n->unk_21 * 0xA0;
             } else {
                 e = (u8 *)&glow_init_bss_0030D0E0;
             }

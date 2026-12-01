@@ -17,12 +17,6 @@ typedef struct {
 } T;
 
 typedef struct {
-    u8 pad[0x1A];
-    s16 f1A;
-    u8 pad2[0x14];
-} E;
-
-typedef struct {
     s32 pad[3];
     T *tbl;
     s32 pad2[4];
@@ -145,32 +139,32 @@ s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
     return r;
 }
 
-s32 MapObj_GetSection(s32 arg0, void *arg1, s32 *arg2) {
-    s32 temp_2;
+MapObjEntry *MapObj_GetSection(MapObjArea *arg0, void *arg1, MapObjState **arg2) {
+    MapObjEntry *temp_2;
 
-    temp_2 = M2C_FIELD(arg1, s32 *, 0x34);
+    temp_2 = M2C_FIELD(arg1, MapObjEntry **, 0x34);
     if (temp_2 == 0) {
         return 0;
     }
-    if (M2C_FIELD(arg1, s32 *, 0x30) != arg0) {
+    if (M2C_FIELD(arg1, MapObjArea **, 0x30) != arg0) {
         return 0;
     }
     if (arg2 != NULL) {
-        *arg2 = M2C_FIELD(arg1, s32 *, 0x38);
+        *arg2 = M2C_FIELD(arg1, MapObjState **, 0x38);
     }
     return temp_2;
 }
 
-E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
+MapPart *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
     MapObjArea *arg0 = (MapObjArea *)arg0_in;
     A1 *arg1 = (A1 *)arg1_in;
     L l;
-    E *r = NULL;
+    MapPart *r = NULL;
     MdlRes *o;
     s32 t;
     s32 base;
     s32 idx;
-    E *e;
+    MapPart *e;
 
     if (arg1->f24 == 0) {
         return NULL;
@@ -183,8 +177,8 @@ E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
     Mdl_GetSectionPtrs(o, &l);
     idx = arg1->f3C;
     if (idx != -1) {
-        e = (E *)((u8 *)(idx * sizeof(E)) + (s32)((E *)arg0->parts));
-        t = base + l.tbl[e->f1A].v;
+        e = (MapPart *)((u8 *)(idx * sizeof(MapPart)) + (s32)arg0->parts);
+        t = base + l.tbl[e->coll_mesh].v;
         if (t == arg1->f24) {
             r = e;
         }
@@ -207,7 +201,7 @@ void MapObj_QueryColliders(MapObjArea *o, Tgt *t, s32 a2, u8 a3, s32 t0, s32 *ou
 
     cnt = 0;
     if (o->flags.f.b0) {
-        Coll_QueryMapCells(t, **((Mdl ***)o->part_states), a2, a3, t0, &cnt, n, ents, o, 0);
+        Coll_QueryMapCells(t, (Mdl *)*o->part_states->model, a2, a3, t0, &cnt, n, ents, o, 0);
         for (j = 0; j < n; j++) {
             ents[j].o = o;
         }
@@ -292,7 +286,7 @@ s32 MapColl_RayVsObjects(MapObjArea *o, H_MapColl_RayVsObjects *h, Q2 *src, void
     buf = *src;
     f = flags;
     if (f & 1) {
-        if (Coll_RayVsModel(h, **((s32 ***)o->part_states), &buf, a3, o, 0)) {
+        if (Coll_RayVsModel(h, (s32 *)*o->part_states->model, &buf, a3, o, 0)) {
             sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             if (f & 4) {

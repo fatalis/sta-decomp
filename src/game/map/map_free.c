@@ -126,7 +126,7 @@ void Map_FreeArea(MapObjArea **a0) {
         if (o->m->b4) {
             Tex_ReleaseList(o->m->base_i);
         }
-        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*((s32 *)s->part_states)));
+        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
             Pool_Free((void *)(D_002022C4), (void *)((void *)s->script));
         }

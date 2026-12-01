@@ -30,26 +30,6 @@ typedef struct {
     u8 a, b, c, d;
 } Sub;
 
-typedef struct {
-    s8 pad[0x1C];
-    u16 key;
-    s8 pad2[3];
-    s8 v;
-    s8 pad3[0xE];
-} Ent_MapObj_SetNodeFlag;
-
-typedef struct {
-    s8 pad[0x1C];
-    u16 key;
-    s8 pad2[0x12];
-} Ent;
-
-/* MapObj_GetCount only matches reading MapObjArea.parts through a typed pointer. */
-typedef struct {
-    s8 pad[0x134];
-    Ent *parts;
-} AreaParts;
-
 extern s32 map_sbss_00201E80;
 extern MapObjArea **player_sbss_002022BC;
 
@@ -296,27 +276,27 @@ static inline MapObjArea *findObj_MapObj_SetNodeFlag(s32 id) {
     return r;
 }
 
-static inline Ent_MapObj_SetNodeFlag *findE(MapObjArea *obj, s32 key) {
+static inline MapPart *findE(MapObjArea *obj, s32 key) {
     s32 i;
 
     if (obj == NULL) {
         return NULL;
     }
     for (i = 0; i < obj->part_count; i++) {
-        if (key == ((Ent_MapObj_SetNodeFlag *)obj->parts)[i].key) {
-            return &((Ent_MapObj_SetNodeFlag *)obj->parts)[i];
+        if (key == obj->parts[i].id) {
+            return &obj->parts[i];
         }
     }
     return NULL;
 }
 
 s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s8 arg2) {
-    Ent_MapObj_SetNodeFlag *e = findE(findObj_MapObj_SetNodeFlag(arg0), arg1);
+    MapPart *e = findE(findObj_MapObj_SetNodeFlag(arg0), arg1);
 
     if (e == NULL) {
         return -1;
     }
-    e->v = arg2;
+    e->unk_21 = arg2;
     return 1;
 }
 
@@ -344,14 +324,14 @@ static inline s32 idx(s32 *out) {
     if (out) {
         *out = o->id;
     }
-    if (((Ent *)o->unk_AC)) {
-        return ((Ent *)o->unk_AC) - ((Ent *)o->parts);
+    if (o->unk_AC) {
+        return o->unk_AC - o->parts;
     }
     return -1;
 }
 
 s32 MapObj_GetCount(int *out) {
-    AreaParts *o;
+    MapObjArea *o;
     s32 i;
 
     if (player_sbss_002022BC != NULL) {
@@ -363,7 +343,7 @@ s32 MapObj_GetCount(int *out) {
     if (i == -1) {
         return -1;
     } else {
-        return o->parts[i].key;
+        return o->parts[i].id;
     }
 }
 
@@ -377,8 +357,8 @@ static inline s32 cur(MapObjArea **pp, MapObjArea *x, s32 *out) {
     if (out) {
         *out = x->id;
     }
-    if (((MapObjEntry *)x->unk_B0)) {
-        return ((MapObjEntry *)x->unk_B0) - x->entries;
+    if (x->unk_B0) {
+        return x->unk_B0 - x->entries;
     }
     return -1;
 }
