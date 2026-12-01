@@ -1554,7 +1554,7 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     id = m->args[1].v.us;
     o = enemy_script_sbss_00201FA8->owner;
     res = Script_GetArgPtr(m, 4);
-    e = Enemy_GetParamPtr10(o);
+    e = Enemy_GetAttacks(o);
     best = 0xFFFF;
     n = 0;
     *res = 0xFF;

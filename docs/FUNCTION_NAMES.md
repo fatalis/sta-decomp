@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 96 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 184 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 722 |
-| 0 | best guess from shape and callees | 1221 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 98 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 195 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 716 |
+| 0 | best guess from shape and callees | 1214 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -102,6 +102,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001311E0` | `SndCh_SetPosition` 2 -> `SndCh_SetDir` 2 | copies the vector into SndCh.dir, not the position |
 | 2026-12-01 | `00131250` | `SndCh_SetRange` 0 -> `SndCh_SetDirPower` 2 | stores the float, clamped at 0, in SndCh.dir_power, the exponent of the direction term |
 | 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
+| 2026-12-01 | `0013DE50` | `Enemy_GetParamPtr290` -> `Enemy_GetMoveParams`, 1 -> 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| 2026-12-01 | `0013DE60` | `Enemy_GetParamPtr270` -> `Enemy_GetSenses`, 1 -> 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
+| 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| 2026-12-01 | `0013E070` | `Enemy_GetParamPtr10` -> `Enemy_GetAttacks`, 1 -> 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 
 ## Functions
 
@@ -310,11 +314,11 @@ A certainty change without a rename is logged the same way.
 | `0013DD40` | Enemy_GetParam298 | 1 |  |
 | `0013DD50` | Enemy_GetParamAngles | 0 |  |
 | `0013DE20` | Enemy_GetTurnRateRad | 1 |  |
-| `0013DE50` | Enemy_GetParamPtr290 | 1 |  |
-| `0013DE60` | Enemy_GetParamPtr270 | 1 |  |
+| `0013DE50` | Enemy_GetMoveParams | 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| `0013DE60` | Enemy_GetSenses | 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
 | `0013DE70` | Enemy_ScaleStats | 0 |  |
-| `0013E060` | Enemy_GetParamPtr210 | 1 |  |
-| `0013E070` | Enemy_GetParamPtr10 | 1 |  |
+| `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | `0013E080` | Enemy_GetParamByte6 | 1 |  |
 | `0013E090` | Enemy_PlayModelAnim | 0 |  |
 | `0013E0B0` | Enemy_GetModelField8 | 0 |  |
