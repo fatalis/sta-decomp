@@ -97,6 +97,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A1000` | `Shop_Heal` -> `Shop_BuyQuantity`, 0 -> 2 | quantity up to the stock and 99; refuses with message 160 (cannot buy more) past 99 held and 163 (not enough Cunes) |
 | 2026-12-01 | `001C7DC0` | `Player_TakeHit` -> `Player_TakeMagicHit`, 1 -> 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
 | 2026-12-01 | `001C8070` | `Player_TakeHitB` -> `Player_TakePhysicalHit`, 1 -> 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
+| 2026-12-01 | `0014DCD0` | `Node_FindById` 2 -> `Stam_FindChunk` 2 | walks a STAM file's chunk tree (StamChunk: child_offset, child_count, size to the next sibling) depth-first for a chunk tag; callers pass tags such as `STSI`, `TDIC`, `CAPS`, `TANI` |
 
 ## Functions
 
@@ -681,7 +682,7 @@ A certainty change without a rename is logged the same way.
 | `0014DC10` | Res_Free | 0 |  |
 | `0014DC50` | Res_Read | 1 |  |
 | `0014DC70` | Res_Open | 0 |  |
-| `0014DCD0` | Node_FindById | 2 |  |
+| `0014DCD0` | Stam_FindChunk | 2 |  |
 | `0014DDE0` | Coll_RayVsMesh | 1 |  |
 | `0014E230` | Coll_CapsuleVsMesh | 1 |  |
 | `0014E680` | Coll_SphereVsMesh | 1 |  |

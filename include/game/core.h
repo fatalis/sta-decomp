@@ -263,15 +263,37 @@ typedef struct {
     u8 pad;
 } CdRMode;
 
-/* Resource tree node: off is the offset of the first child, size the step to the next sibling (Node_FindById). */
+/* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
+   16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
+   record count (Map_FindChunk), an id in some chunks. */
 typedef struct {
-    s32 id;
+    s32 next;
     s32 size;
-    u32 lo : 8;
-    u32 off : 24;
-    u16 pad;
-    u16 count;
-} ResNode;
+    s32 count;
+    s32 header_size;
+} StamBlock;
+
+/* A chunk of a STAM file: a four-character tag, size the step to the next sibling, child_offset
+   the offset of the first of child_count children; leaf chunks carry a data block. */
+typedef struct {
+    s32 tag;
+    s32 size;
+    u32 flags : 8;
+    u32 child_offset : 24;
+    u16 unk_0C;
+    u16 child_count;
+    StamBlock block;
+} StamChunk;
+
+static inline u8 *Stam_GetData(StamBlock *b) {
+    return (u8 *)((s32)(b + 1) + ((b->header_size + 15) & ~15));
+}
+
+static inline u8 *Stam_GetChunkData(StamChunk *c) {
+    StamBlock *b = &c->block;
+
+    return Stam_GetData(b);
+}
 
 /* The SDK's struct ThreadParam (eekernel.h). */
 typedef struct {
@@ -392,6 +414,7 @@ s32 Obj_FreeTimer(s32 arg0);
 s32 Obj_SetTimer(s32 arg0, s32 arg1);
 void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
+StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
 s32 File_GetSectorOrSize(void *arg0);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 
