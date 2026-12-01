@@ -38,6 +38,12 @@ void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 
+struct MdlPool *map_area_load_sbss_002022D0;
+s32 map_object_sbss_002022CC;
+s32 map_object_sbss_002022C8;
+struct MemPool *D_002022C4;
+s32 gfx_build_view_matrices_sbss_002022C0;
+
 void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     f32 v[4];
     f32 w[4];

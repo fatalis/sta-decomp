@@ -147,3 +147,6 @@ s32 pause_menu_open_data_001F3160[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
 
 UiAnimKey pause_menu_open_data_001F3180[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw pause_menu_open_data_001F31C0 = { 0, 5, 0, pause_menu_open_data_001F3180, 7, -3.0f, 0,
+    0 };

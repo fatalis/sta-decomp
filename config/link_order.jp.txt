@@ -405,7 +405,6 @@ src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/item_menu_reset.c
 src/game/ui/status.c
 src/game/ui/pause_menu_entry.c
-src/game/data/pause_menu_open_data.c
 src/game/ui/game_over_reset.c
 src/game/ui/game_over_update.c
 src/game/ui/notify.c
@@ -414,7 +413,6 @@ src/game/ui/shop.c
 src/game/ui/shop_draw.c
 src/game/ui/storage_draw.c
 src/game/ui/title_nop.c
-src/game/data/title_nop_data.c
 src/game/ui/title.c
 src/game/enemy/enemy_mgr_update.c
 src/game/enemy/enemy_manager.c
@@ -463,7 +461,6 @@ src/game/map_object/trap_update.c
 src/game/map_object/trap.c
 src/game/map_object/map_object_reset.c
 src/game/data/player_data.c
-src/game/data/sbss_201EC0_2022C0.c
 src/game/map_object/map_object_all.c
 src/game/ui/hud_draw_compass.c
 src/game/ui/hud_marker.c

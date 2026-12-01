@@ -156,3 +156,4 @@ UiAnimKey storage_draw_data_001F32B0[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { 
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 f32 storage_draw_sdata_00201D90 = -2.99f;
+UiAnimDraw storage_draw_data_001F32F0 = { 0, 5, 0, storage_draw_data_001F32B0, 7, -3.0f, 0, 0 };

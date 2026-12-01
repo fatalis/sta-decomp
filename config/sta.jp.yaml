@@ -707,12 +707,10 @@ segments:
       - [0x0F3060, .data, game/ui/hud_draw]
       - [0x0F3080, .data, game/ui/item_menu_draw]
       - [0x0F3140, .data, game/ui/pause_menu_entry]
-      - [0x0F31C0, .data, game/data/pause_menu_open_data]
       - [0x0F31E0, .data, game/ui/game_over_reset]
       - [0x0F3200, .data, game/ui/notify]
       - [0x0F3220, .data, game/ui/shop_draw]
       - [0x0F3280, .data, game/ui/storage_draw]
-      - [0x0F32F0, .data, game/data/title_nop_data]
       - [0x0F3310, .data, game/ui/title]
       - [0x0F33A0, .data, game/enemy/enemy_list]
       - [0x0F37B0, .data, game/save/map_state]
@@ -954,7 +952,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00202288, name: game/item/item_object_spawn }
       - { start: 0x101E80, type: .sbss, vram: 0x002022B4, name: game/data/sbss_201EC0_202290 }
       - { start: 0x101E80, type: .sbss, vram: 0x002022B8, name: game/map/map_free }
-      - { start: 0x101E80, type: .sbss, vram: 0x002022C0, name: game/data/sbss_201EC0_2022C0 }
+      - { start: 0x101E80, type: .sbss, vram: 0x002022C0, name: game/map_object/map_object }
       - { start: 0x101E80, type: .sbss, vram: 0x002022D4, name: game/map_object/map_object_all }
       - { start: 0x101E80, type: .sbss, vram: 0x002022D8, name: game/data/sbss_201EC0_2022D8 }
       - { start: 0x101E80, type: .sbss, vram: 0x002022F0, name: game/player/player_se }
