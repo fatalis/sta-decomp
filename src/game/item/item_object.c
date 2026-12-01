@@ -106,8 +106,6 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 void *ItemMdl_NextRequest(void);
 void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-F_Arc_FindByHash *Arc_FindByHash(s32);
-void File_Close(F_File_Close *);
 s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
 u8 Task_KillWrap(s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
@@ -151,7 +149,7 @@ static inline void cleanup(void) {
 void ItemMdl_Update(void) {
     s8 buf2[0x100];
     s8 buf1[0x100];
-    s32 s;
+    FileHandle *s;
     u32 n;
     s32 r;
     s32 q;
@@ -186,9 +184,9 @@ void ItemMdl_Update(void) {
         }
         strcpy(buf2, buf1);
         if (item_object_bss_004B4B78) {
-            s = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
-            item_object_bss_004B4B78[0] = File_GetSectorOrSize((void *)(s));
-            File_Close((F_File_Close *)(s));
+            s = Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
+            item_object_bss_004B4B78[0] = File_GetSectorOrSize(s);
+            File_Close(s);
         }
         item_object_bss_004B4B80[0] =
                 Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B78[0]);

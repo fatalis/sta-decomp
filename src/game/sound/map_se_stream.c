@@ -44,15 +44,13 @@ extern s32 load_buf_00270F40[];
 
 s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(char *, s32, s32 *);
-void File_Close(F_File_Close *);
-F_Arc_FindByHash *Arc_FindByHash(s32);
 void Task_Register(void (*f)(void));
 
 void MapSe_StreamUpdate(void) {
     S *s;
     E *e;
     s32 i;
-    s32 h;
+    FileHandle *h;
     u32 n;
 
     if (map_se_stream_sbss_002023B0 != NULL &&
@@ -72,9 +70,9 @@ void MapSe_StreamUpdate(void) {
         s = &map_se_stream_bss_004BB050[map_se_stream_sdata_00201E54];
         if (e->x10 == NULL) {
             if (&e->x8 != NULL) {
-                h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
-                e->x8 = File_GetSectorOrSize((void *)(h));
-                File_Close((F_File_Close *)(h));
+                h = Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
+                e->x8 = File_GetSectorOrSize(h);
+                File_Close(h);
             }
             e->h = Task_SetPriorityWrap(e->name, 0xFE, load_buf_00270F40);
             e->x10 = Pool_Alloc(map_se_stream_sbss_002023B0, e->x8);

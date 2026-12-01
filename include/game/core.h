@@ -249,33 +249,57 @@ typedef struct {
     s8 xC;
 } S_MapSheet_Update;
 
-typedef struct {
-    s32 x0;
-    volatile u32 x4;
-    s32 x8;
-    s32 xC;
-    u16 flags;
+/* An entry of the archive directory (ArcDir). The file is stored packed_size bytes long at sector
+   (2048-byte sectors from the archive start); tag[3] is its compression as a digit ('0' none, '1'
+   Lz_DecompressB, '2' Lz_Decompress); size is the unpacked size, buf_size the buffer it needs
+   (Arc_LoadFileTo puts the packed data at the end of it and unpacks in place). */
+typedef struct ArcEntry {
+    u8 tag[4];
+    u32 size;
+    u32 packed_size;
+    u32 buf_size;
+    s32 unk_10;
+    s32 hash;
+    s32 sector;
+    s32 unk_1C;
+} ArcEntry;
+
+/* The archive directory Arc_Mount reads from the start of the archive (count entries). */
+typedef struct ArcDir {
+    s32 unk_00;
+    s32 size;
+    s32 count;
+    s32 unk_0C;
+    ArcEntry entries[0xC00];
+} ArcDir;
+
+/* An open file (Arc_FindByHash, Arc_Mount; sixteen in file_bss_0030A0D0, a free one has size 0).
+   start and pos are byte offsets on the disc or in the host archive file. flags bit 0: the
+   archive is read through the host file system (fd), else through sceCd; 0x300: the CD mode. */
+typedef struct FileHandle {
+    s32 start;
+    volatile u32 pos;
+    s32 hash;
+    ArcEntry *entry;
+    volatile u16 flags;
+    u16 compression;
     s32 fd;
     s32 size;
-} F_File_Read;
+} FileHandle;
 
-typedef struct {
-    s32 x0;
-    char p4[0x10];
-    s32 fd;
-    s32 x18;
-} F_File_Close;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    u16 flags;
-    s16 x12;
-    s32 fd;
+/* A task that streams one archive file (Res_Open, Res_Read, Res_ReleaseHandle, Res_Free). */
+typedef struct ResTask {
+    s32 unk_00;
     s32 size;
-} F_Arc_FindByHash;
+    s32 unk_08;
+    u8 pad_0C[8];
+    u8 *buf;
+    u8 pad_18[4];
+    FileHandle *file;
+    ArcEntry *entry;
+    u8 pad_24[0x10];
+    s32 unk_34;
+} ResTask;
 
 /* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
    16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
@@ -388,9 +412,12 @@ void Timer_Update(void);
 void func_00100000(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Dma_ClearBuffer(void);
-s32 File_GetOffset(s32 arg0);
-void File_GetSize(s32 arg0_in, void *arg1_in);
-s32 File_Read(void *f_in, s8 *buf_in, u32 n_in, s32 mode);
+s32 File_GetOffset(FileHandle *f);
+void File_GetSize(FileHandle *f, ArcEntry **out);
+s32 File_Read(FileHandle *f, void *buf, u32 n, s32 mode);
+s32 File_WaitRead(FileHandle *f, s32 wait);
+void File_Close(FileHandle *f);
+FileHandle *Arc_FindByHash(s32 hash);
 u16 GameFlag_GetHalf(s32 a, u8 b);
 void GameFlag_GetWordWrap(u8 a, u8 b, u16 unused2);
 void GameFlag_SetBit(u8 a, u8 b);
@@ -409,8 +436,10 @@ void Pool_ArrayAppend(void *c_in, void *a1_in);
 s32 Pool_Compact(MemPool *p);
 void Pool_MarkDead(s32 x, u8 *o_in);
 u32 Rand_Range(s32 arg0);
-void Res_Read(void *arg0);
-void Res_ReleaseHandle(void *arg0);
+void Res_Read(ResTask *o);
+void Res_ReleaseHandle(ResTask *o);
+s32 Res_Open(ResTask *o, s8 *name);
+s32 Res_Free(ResTask *o);
 void Task_InitAll(void);
 void Task_RemoveWrap(s32 arg0);
 void Task_RunWrap(s32 arg0);
@@ -436,7 +465,7 @@ s32 Obj_SetTimer(s32 arg0, s32 arg1);
 void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
 StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
-s32 File_GetSectorOrSize(void *arg0);
+s32 File_GetSectorOrSize(FileHandle *f);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 
 extern s8 D_00222790[0x40];

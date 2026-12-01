@@ -7,7 +7,6 @@ D_004B9FAA = bgm_bss_004B9FA0 + 0xA;
 /* collision_vs */
 D_00222A1A = D_00222A18 + 0x2;
 /* file */
-D_002F20C8 = file_bss_002F20C0 + 0x8;
 /* game_main */
 D_00222A68 = D_00222A60 + 0x8;
 D_00222A70 = D_00222A60 + 0x10;
@@ -478,7 +477,6 @@ gs_packet_bss_002F1124 = gs_packet_bss_002F1120 + 0x4;
 gs_packet_bss_002F1128 = gs_packet_bss_002F1120 + 0x8;
 gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* file_bss_002F20C0 */
-D_002F20C4 = file_bss_002F20C0 + 0x4;
 /* light_bss_0030A3C0 */
 light_bss_0030A3C4 = light_bss_0030A3C0 + 0x4;
 /* glow_init_bss_0030D180 */

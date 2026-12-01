@@ -55,8 +55,6 @@ void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_SendEvent(s32, s32, s32);
-void *Arc_FindByHash(s32);
-void File_Close(void *);
 
 void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     f32 v[4];
@@ -207,28 +205,28 @@ void Map_LoadTextures(s32 arg0_in) {
 
 void Map_GetFile(s32 n, u8 *name, s32 *size) {
     char buf[0x100];
-    s32 h;
+    FileHandle *h;
 
     sprintf(buf, D_001FDA80, n);
     if (name) {
         strcpy(name, buf);
     }
     if (size) {
-        h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize((void *)(h));
-        File_Close((void *)(h));
+        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        *size = File_GetSectorOrSize(h);
+        File_Close(h);
     }
 }
 
 static inline void ld(s32 n, s32 *size) {
     char buf[0x100];
-    s32 h;
+    FileHandle *h;
 
     sprintf(buf, D_001FDA80, n);
     if (size) {
-        h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize((void *)(h));
-        File_Close((void *)(h));
+        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        *size = File_GetSectorOrSize(h);
+        File_Close(h);
     }
 }
 

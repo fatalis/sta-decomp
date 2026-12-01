@@ -87,7 +87,7 @@ extern f32 *equip_draw_sdata_00201D50;
 extern f32 equip_draw_sdata_00201D54;
 extern f32 equip_draw_sdata_00201D58;
 extern f32 equip_draw_sdata_00201D5C;
-extern s8 *file_sbss_00201F80;
+extern struct FileHandle *file_sbss_00201F80;
 extern s32 file_sbss_00201F88;
 extern s32 file_sbss_00201F8C;
 extern s32 file_sdata_00201C7C;
