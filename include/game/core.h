@@ -4,28 +4,47 @@
 
 #include "common.h"
 
-typedef struct Blk_Pool_Realloc {
-    s32 a;
-    s32 b;
-    u32 size;
-    struct Blk_Pool_Realloc *next;
-    s32 x10;
-    union {
-        s32 w;
-        struct {
-            u32 st : 2;
-        } f;
-    } x14;
-} Blk_Pool_Realloc;
-
-typedef struct Blk_Pool_Alloc {
+/* A block of a MemPool (0x30, Pool_Init's stride). addr is the data a handle (a pointer to the
+   block) reaches; dest is where Pool_PlanCompact moves it and Pool_Compact copies it. state: 0 in
+   use, 1 freed (Pool_Free), 2 dropped at the next compaction. */
+typedef struct MemPoolBlock {
     s32 addr;
-    s32 cur;
+    s32 dest;
     u32 size;
-    struct Blk_Pool_Alloc *next;
-    s32 pad;
-    u8 bf : 2;
-} Blk_Pool_Alloc;
+    struct MemPoolBlock *next;
+    s32 unk_10;
+    union {
+        u8 state : 2;
+        s32 word_14;
+    };
+    u8 pad_18[0x18];
+} MemPoolBlock;
+
+/* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
+   covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
+   Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
+typedef struct MemPool {
+    MemPoolBlock *blocks;
+    s32 size;
+    s32 free;
+    s32 block_count;
+    s32 free_count;
+    s32 dead_count;
+    union {
+        u8 flags;
+        struct {
+            u8 compactable : 1;
+            u8 planned : 1;
+            u8 plan_done : 1;
+            u8 unk_18_3 : 1;
+            u8 unk_18_4 : 1;
+        };
+    };
+    MemPoolBlock *head;
+    MemPoolBlock *tail;
+    MemPoolBlock *dead;
+    MemPoolBlock *free_block;
+} MemPool;
 
 typedef struct {
     u8 stat, second, minute, hour, pad, day, month, year;
@@ -391,7 +410,7 @@ void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
 void PlayTime_CopyClock(u8 *p_in);
 void PlayTime_Load(u8 *a_in);
 void Pool_ArrayAppend(void *c_in, void *a1_in);
-s32 Pool_Compact(void *p_in);
+s32 Pool_Compact(MemPool *p);
 void Pool_MarkDead(s32 x, u8 *o_in);
 u32 Rand_Range(s32 arg0);
 void Res_Read(void *arg0);
@@ -407,8 +426,8 @@ extern volatile s32 task_callback_bss_004BAC3C[];
 extern s32 task_callback_bss_004BAC48[];
 
 /* Functions the game's units call across files. */
-void Pool_PlanCompact(s32 *o_in, s32 limit_in);
-u32 Pool_GetBlockUsable(void *arg0);
+void Pool_PlanCompact(MemPool *o, u32 limit);
+u32 Pool_GetBlockUsable(MemPool *pool);
 s32 Game_GetBusy(void);
 s32 Obj_FreeTimer(s32 arg0);
 s32 Obj_SetTimer(s32 arg0, s32 arg1);
