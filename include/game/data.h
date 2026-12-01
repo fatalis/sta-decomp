@@ -121,12 +121,10 @@ extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_0
         gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
         gfx_build_view_matrices_sbss_00201F70, gfx_build_view_matrices_sbss_00201F74;
 extern s32 gfx_build_view_matrices_sbss_002022C0;
-extern u32 gfx_upload_bss_002F19A4[];
 extern s8 gfx_upload_data_001F4B80[];
 extern u32 gfx_upload_sbss_00201F38;
 extern u32 gfx_upload_sbss_00201F44;
 extern u8 glow_fx_sbss_002023AC;
-extern u32 gs_packet_bss_002F19A0[];
 extern s32 gs_packet_sbss_00201F28;
 extern f32 gs_packet_sbss_00201F30, gs_packet_sbss_00201F34;
 extern s32 gs_packet_sdata_00201C58;
