@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 237 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
-| 0 | best guess from shape and callees | 1159 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 241 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
+| 0 | best guess from shape and callees | 1156 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -168,6 +168,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B8F30` | `MapObj_IsSame` -> `MapObj_GetMaterial`, 0 -> 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | 2026-12-01 | `001374E0` | `Actor_SpawnEffect` -> `Actor_UpdateFog`, 0 -> 2 | takes the MapFog of the part or placed object the actor stands on (Map_FindFog by its fog_id, Map_GetDefaultFog otherwise) and copies its colour, range and intensity into the actor's fog_color / fog_range / fog_intensity, or blends towards them; it spawns nothing |
 | 2026-12-01 | `00169D00` | `Sfx_RegisterList` -> `Sfx_FreeStam`, 0 -> 2 | calls Mdl_Free on each non-null entry of the list Sfx_LoadStam fills (MapObjArea.sfx_list, Actor.sfx_list) and clears it; its callers are the area and enemy release paths |
+| 2026-12-01 | `001536F0` | `Pool_MarkDead` -> `Pool_InitList`, 0 -> 2 | sets a list block's list words to an empty ring (kind 2, count 0, next and prev the block itself) on a pool; Mdl_InitPool calls it for MdlPool's model and instance lists |
+| 2026-12-01 | `001531A0` | `Pool_FreeChunk` -> `Pool_ListRemove`, 0 -> 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and Pool_Frees it; count drops by one |
+| 2026-12-01 | `001535B0` | `Pool_ArrayAppend` -> `Pool_ListAppend`, 0 -> 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
+| 2026-12-01 | `00153360` | `Pool_GrowArray` -> `Pool_ListInsertAfter`, 1 -> 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
 
 ## Functions
 
@@ -777,10 +781,10 @@ A certainty change without a rename is logged the same way.
 | `001520E0` | Coll_QueryMapCells | 0 |  |
 | `00152700` | Coll_TestCellTriangles | 1 |  |
 | `00152D90` | Coll_TestTriangle | 1 |  |
-| `001531A0` | Pool_FreeChunk | 0 |  |
-| `00153360` | Pool_GrowArray | 1 |  |
-| `001535B0` | Pool_ArrayAppend | 0 |  |
-| `001536F0` | Pool_MarkDead | 0 |  |
+| `001531A0` | Pool_ListRemove | 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and Pool_Frees it; count drops by one |
+| `00153360` | Pool_ListInsertAfter | 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
+| `001535B0` | Pool_ListAppend | 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
+| `001536F0` | Pool_InitList | 2 | sets a list block's list words to an empty ring (kind 2, count 0, next and prev the block itself) on a pool; Mdl_InitPool calls it for MdlPool's model and instance lists |
 | `00153740` | GsPkt_BeginFrame | 1 |  |
 | `00153770` | GsPkt_ResetFrame | 1 |  |
 | `00153B50` | GsPkt_DrawFadeRect | 0 |  |

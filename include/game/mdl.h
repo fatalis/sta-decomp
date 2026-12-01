@@ -52,11 +52,11 @@ typedef struct MdlRes {
 } MdlRes;
 
 /* A model pool (Mdl_InitPool): the memory pool its models and instances are allocated from,
- * and the lists (pool_chunk.c's record) of the MdlRes and MdlInst handles made in it. */
+ * and the lists (rings of pool blocks) of the MdlRes and MdlInst handles made in it. */
 typedef struct MdlPool {
     MemPool *pool;
-    u8 models[0x30]; /* 0x04 */
-    u8 instances[0x30]; /* 0x34 */
+    MemPoolBlock models; /* 0x04 */
+    MemPoolBlock instances; /* 0x34 */
     u8 pad_64[0xC];
 } MdlPool;
 

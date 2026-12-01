@@ -3,58 +3,17 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
-typedef struct Node {
-    u8 pad[0x20];
-    struct Node *next;
-    struct Node *prev;
-} Node;
-
-typedef struct {
-    u8 *base;
-    u8 pad4[0x14];
-    u32 state : 8;
-    u32 count : 24;
-    MemPool *pool;
-    s32 pad20;
-    Node *head;
-    s32 pad28;
-    s32 size;
-} Pool;
-
-typedef struct C {
-    s8 *base;
-    s32 p4;
-    s32 size;
-    u8 padC[0xC];
-    u32 type : 8;
-    u32 cnt : 24;
-    MemPool *pool;
-    struct C *next;
-    struct C *prev;
-    s32 p28;
-    u32 esz;
-} C;
-
-typedef struct {
-    char pad[0x18];
-    u32 a : 8;
-    u32 b : 24;
-    MemPool *x1c;
-    void *p20;
-    void *p24;
-} Obj;
-
 static inline void rm1(s32 qq, u8 *a1) {
-    Pool *q = (Pool *)qq;
+    MemPoolBlock *q = (MemPoolBlock *)qq;
     s32 total;
     s32 sz;
     s32 off;
     s32 n;
     u8 *base;
 
-    sz = q->size;
-    base = q->base;
-    n = q->count;
+    sz = q->list.elem_size;
+    base = q->addr;
+    n = q->list.count;
     off = a1 - base;
     n = n - off / sz - 1;
     if (n != 0) {
@@ -62,7 +21,7 @@ static inline void rm1(s32 qq, u8 *a1) {
             total = sz * n;
             if (total > 0x1400) {
                 FlushCache(0);
-                Dma_SprCopy(q->base + off, q->base + off + sz, total / 16);
+                Dma_SprCopy(q->addr + off, q->addr + off + sz, total / 16);
             } else {
                 memcpy(base + off, base + off + sz, total);
             }
@@ -70,33 +29,33 @@ static inline void rm1(s32 qq, u8 *a1) {
             memcpy(base + off, base + off + sz, n * sz);
         }
     }
-    q->count--;
+    q->list.count--;
 }
 
-static inline void rm2(s32 qq, Node *a1) {
-    Pool *q = (Pool *)qq;
+static inline void rm2(s32 qq, MemPoolBlock *a1) {
+    MemPoolBlock *q = (MemPoolBlock *)qq;
 
-    if (q->head == a1) {
-        q->head = a1->next;
+    if (q->list.prev == a1) {
+        q->list.prev = a1->list.next;
     }
-    a1->next->prev = a1->prev;
-    a1->prev->next = a1->next;
-    Pool_Free(q->pool, a1);
-    q->count--;
+    a1->list.next->list.prev = a1->list.prev;
+    a1->list.prev->list.next = a1->list.next;
+    Pool_Free(q->list.pool, a1);
+    q->list.count--;
 }
 
-void Pool_FreeChunk(Pool *p, u8 *a1) {
-    switch (p->state) {
+void Pool_ListRemove(MemPoolBlock *list, void *elem) {
+    switch (list->list.kind) {
     case 1:
-        rm1((s32)p, a1);
+        rm1((s32)list, elem);
         break;
     case 2:
-        rm2((s32)p, (Node *)a1);
+        rm2((s32)list, elem);
         break;
     }
 }
 
-void Pool_GrowArray(C *c, C *a1, C *a2) {
+void Pool_ListInsertAfter(MemPoolBlock *c, MemPoolBlock *a1, MemPoolBlock *a2) {
     u32 esz;
     s32 off;
     MemPool *h;
@@ -104,35 +63,35 @@ void Pool_GrowArray(C *c, C *a1, C *a2) {
     u32 n;
     s32 v;
     s32 k;
-    s8 *b;
+    u8 *b;
 
-    switch (c->type) {
+    switch (c->list.kind) {
     case 1:
-        esz = c->esz;
-        h = c->pool;
-        off = (s8 *)a1 - c->base;
+        esz = c->list.elem_size;
+        h = c->list.pool;
+        off = (u8 *)a1 - c->addr;
         n = c->size / esz;
-        if (n == c->cnt) {
+        if (n == c->list.count) {
             n *= 2;
             sz = n * esz;
             v = Pool_GetBlockUsable(h);
             if (v < sz) {
                 sz = v;
-                if (v < (s32)(c->size + c->esz)) {
+                if (v < (s32)(c->size + c->list.elem_size)) {
                     goto skip;
                 }
             }
             Pool_Realloc(h, c, sz);
         }
 skip:
-        k = c->cnt - off / (s32)esz;
+        k = c->list.count - off / (s32)esz;
         if (k != 0) {
-            b = c->base;
+            b = c->addr;
             if (!(((s32)b | esz) & 0xF)) {
                 sz = esz * k;
                 if (sz > 0x1400) {
                     FlushCache(0);
-                    Dma_SprCopy(c->base + off + esz, c->base + off, sz / 16);
+                    Dma_SprCopy(c->addr + off + esz, c->addr + off, sz / 16);
                 } else {
                     memcpy(b + off + esz, b + off, sz);
                 }
@@ -140,66 +99,62 @@ skip:
                 memcpy(b + off + esz, b + off, k * esz);
             }
         }
-        memcpy(c->base + off, (s8 *)a2, esz);
-        c->cnt++;
+        memcpy(c->addr + off, a2, esz);
+        c->list.count++;
         break;
     case 2:
-        a2->type = 2;
-        a2->next = a1->next;
-        a2->prev = a1;
-        if (a1->next == c) {
-            c->prev = a2;
+        a2->list.kind = 2;
+        a2->list.next = a1->list.next;
+        a2->list.prev = a1;
+        if (a1->list.next == c) {
+            c->list.prev = a2;
         } else {
-            a1->next->prev = a2;
+            a1->list.next->list.prev = a2;
         }
-        a1->next = a2;
-        c->cnt++;
+        a1->list.next = a2;
+        c->list.count++;
         break;
     }
 }
 
-void Pool_ArrayAppend(void *c_in, void *a1_in) {
-    C *c = (C *)c_in;
-    s8 *a1 = (s8 *)a1_in;
+void Pool_ListAppend(MemPoolBlock *c, void *a1) {
     u32 esz;
     MemPool *h;
     s32 sz;
     u32 n;
     s32 v;
 
-    switch (c->type) {
+    switch (c->list.kind) {
     case 1:
-        esz = c->esz;
-        h = c->pool;
+        esz = c->list.elem_size;
+        h = c->list.pool;
         n = c->size / esz;
-        if (n == c->cnt) {
+        if (n == c->list.count) {
             n *= 2;
             sz = n * esz;
             v = Pool_GetBlockUsable(h);
             if (v < sz) {
                 sz = v;
-                if (v < (s32)(c->size + c->esz)) {
+                if (v < (s32)(c->size + c->list.elem_size)) {
                     goto skip;
                 }
             }
             Pool_Realloc(h, c, sz);
         }
 skip:
-        memcpy(c->base + c->cnt * c->esz, a1, c->esz);
-        c->cnt++;
+        memcpy(c->addr + c->list.count * c->list.elem_size, a1, c->list.elem_size);
+        c->list.count++;
         break;
     case 2:
-        Pool_GrowArray(c, c, a1);
+        Pool_ListInsertAfter(c, c, a1);
         break;
     }
 }
 
-void Pool_MarkDead(MemPool *x, u8 *o_in) {
-    Obj *o = (Obj *)o_in;
-
-    o->a = 2;
-    o->b = 0;
-    o->p20 = o;
-    o->p24 = o;
-    o->x1c = x;
+void Pool_InitList(MemPool *pool, MemPoolBlock *list) {
+    list->list.kind = 2;
+    list->list.count = 0;
+    list->list.next = list;
+    list->list.prev = list;
+    list->list.pool = pool;
 }

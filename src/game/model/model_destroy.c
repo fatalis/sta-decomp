@@ -5,7 +5,7 @@
 
 void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst) {
     Mdl_Free(mp, (*inst)->res);
-    Pool_FreeChunk(mp->instances, inst);
+    Pool_ListRemove(&mp->instances, inst);
 }
 
 s32 Mdl_InitPool(MdlPool *mp, MemPool *pool) {
@@ -16,8 +16,8 @@ s32 Mdl_InitPool(MdlPool *mp, MemPool *pool) {
         return 0;
     }
     mp->pool = pool;
-    Pool_MarkDead(pool, mp->models);
-    Pool_MarkDead(pool, mp->instances);
+    Pool_InitList(pool, &mp->models);
+    Pool_InitList(pool, &mp->instances);
     TexAnim_InitTables();
     return 1;
 }

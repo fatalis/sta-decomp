@@ -347,7 +347,6 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, A2_Mdl_BindTexture *a2, s32 a3, F_
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 f32 __rsqrt(f32, f32);
 s32 Fx_DrawSprites(u32, s32, Vec *);
-void Pool_FreeChunk(void *, void *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
 /* .bss */
@@ -1982,7 +1981,7 @@ MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
     if (h == 0) {
         return 0;
     }
-    Pool_ArrayAppend(p->models, h);
+    Pool_ListAppend(&p->models, h);
     memset(*h, 0, size);
     (*h)->file = (MemPoolBlock *)r;
     (*h)->mesh_count = hdr->x0;
@@ -2058,7 +2057,7 @@ void Tex_LoadAnimated(
                                info->xA * 0x50 + info->xE * 4;
                         texture = Pool_Alloc(pool->pool, size);
                         entry = (s8 *)texture;
-                        Pool_ArrayAppend(pool->models, entry);
+                        Pool_ListAppend(&pool->models, entry);
                         memset((*texture), 0, size);
                         (*texture)->file = (MemPoolBlock *)sourceAddress;
                         (*texture)->mesh_count = info->x0;
@@ -2144,7 +2143,7 @@ MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *hdr) {
         info = (Info *)Stam_GetChunkData(hdr);
         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
         b = Pool_Alloc(mp->pool, size);
-        Pool_ArrayAppend(mp->models, b);
+        Pool_ListAppend(&mp->models, b);
         memset((*b), 0, size);
         (*b)->file = file;
         (*b)->mesh_count = info->x0;
@@ -2190,7 +2189,7 @@ void Mdl_Free(MdlPool *mp, MdlRes **a1) {
                 Tex_Release((void *)(p->x3C));
             }
         }
-        Pool_FreeChunk(mp->models, a1);
+        Pool_ListRemove(&mp->models, a1);
         if (!(*a1)->b5) {
             Pool_Free(mp->pool, q);
         }

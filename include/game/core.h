@@ -4,6 +4,19 @@
 
 #include "common.h"
 
+/* The list words of a pool block (MemPoolBlock.list). A block used as a list head (MdlPool's
+   lists) is either an array of elem_size records kept in its own data, grown by Pool_Realloc
+   (kind 1), or a ring of other blocks linked through their own list words (kind 2). */
+typedef struct {
+    u32 kind : 8; /* 0x00 1 array, 2 ring */
+    u32 count : 24;
+    struct MemPool *pool; /* 0x04 the pool the elements come from */
+    struct MemPoolBlock *next; /* 0x08 kind 2 */
+    struct MemPoolBlock *prev; /* 0x0C kind 2 */
+    s32 unk_10;
+    u32 elem_size; /* 0x14 kind 1 */
+} PoolList;
+
 /* A block of a MemPool (0x30, Pool_Init's stride). addr is the data a handle (a pointer to the
    block) reaches; dest is where Pool_PlanCompact moves it and Pool_Compact copies it. state: 0 in
    use, 1 freed (Pool_Free), 2 dropped at the next compaction. */
@@ -17,7 +30,7 @@ typedef struct MemPoolBlock {
         u8 state : 2;
         s32 word_14;
     };
-    u8 pad_18[0x18];
+    PoolList list; /* 0x18 */
 } MemPoolBlock;
 
 /* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
@@ -433,9 +446,10 @@ s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
 void PlayTime_CopyClock(u8 *p_in);
 void PlayTime_Load(u8 *a_in);
-void Pool_ArrayAppend(void *c_in, void *a1_in);
+void Pool_ListAppend(MemPoolBlock *list, void *elem);
+void Pool_ListRemove(MemPoolBlock *list, void *elem);
 s32 Pool_Compact(MemPool *p);
-void Pool_MarkDead(MemPool *x, u8 *o_in);
+void Pool_InitList(MemPool *pool, MemPoolBlock *list);
 u32 Rand_Range(s32 arg0);
 void Res_Read(ResTask *o);
 void Res_ReleaseHandle(ResTask *o);

@@ -38,7 +38,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
     if (instanceHandle == NULL) {
         return NULL;
     }
-    Pool_ArrayAppend(pool->instances, entry);
+    Pool_ListAppend(&pool->instances, entry);
     memset(*instanceHandle, 0, size);
     instance = *instanceHandle;
     instance->res = sourceHandle;
