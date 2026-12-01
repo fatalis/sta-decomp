@@ -7,8 +7,7 @@
 #include "game/player.h"
 #include "game/map_object.h"
 #include "game/effect.h"
-
-void Map_BuildNodeMatrix(void *, void *);
+#include "game/map.h"
 
 void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {
     s32 i;
@@ -72,7 +71,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
         s7 = *hh->res;
         s3 = Mdl_GetFrameData(h);
         if (a->flags.b1) {
-            Map_BuildNodeMatrix((void *)(&m), (void *)(a));
+            Map_BuildNodeMatrix(&m, (MapTransform *)a);
             Player_GetPosB(&v);
             sceVu0AddVector(&m.m[3], &m.m[3], &v);
             m.m[3].w = 1.0f;

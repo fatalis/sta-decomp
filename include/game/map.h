@@ -9,11 +9,13 @@
 #include "game/map_object_records.h"
 #include "game/collision_mesh.h"
 
+/* The placement a placed record of an area starts with (MapPart, MapSfxEntry, MapObjEntry,
+   MapSpawn, MapItem): position, then rotation and scale in 1/4096 units. */
 typedef struct {
-    f32 x, y, z;
-    s16 rx, ry, rz;
-    u16 sx, sy, sz;
-} E_Map_BuildNodeMatrix;
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+} MapTransform;
 
 typedef union {
     u128 q[2];
@@ -60,9 +62,9 @@ MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **sta
 MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit);
 void MapObj_SendEvent(MapObjArea *arg0, s32 arg1);
 s32 **Map_AllocAreaBuf(s32 n);
-void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e);
+void Map_BuildNodeMatrix(Mtx *m, MapTransform *t);
 void Map_CopyOrigin(MapObjArea *obj, void *v);
-void Map_DecodeTransform(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
+void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale);
 void Map_Draw(MapObjArea *o);
 StamChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base);
 MapObjArea **Map_FindLoaded(MapObjArea *arg0);

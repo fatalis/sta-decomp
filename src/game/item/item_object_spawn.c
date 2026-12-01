@@ -419,7 +419,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *
     o->draw_mode.w = ents[arg1->item_id].draw_mode.w;
     o->area = arg0;
     o->alpha = 1.0f;
-    Map_DecodeTransform(arg1, &o->pos, &o->rot, &o->scale);
+    Map_DecodeTransform((MapTransform *)arg1, &o->pos, &o->rot, &o->scale);
     sceVu0CopyVector(&o->offset, arg3);
     update_ItemObj_SpawnFromSource(o);
     if (item_object_sbss_00202288 == NULL) {

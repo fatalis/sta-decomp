@@ -345,7 +345,7 @@ void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, vo
     if (!Inventory_CountItem(id, 0)) {
         return;
     }
-    Map_DecodeTransform(m, &a, &b, &d);
+    Map_DecodeTransform((MapTransform *)m, &a, &b, &d);
     if (lift) {
         a.y -= 20.0f;
     }
@@ -393,7 +393,7 @@ void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
         e->b19 = 1;
         e->unk_9 = 2;
         e->alpha = 1.0f;
-        Map_DecodeTransform(s, &v0, &v1, &v2);
+        Map_DecodeTransform((MapTransform *)s, &v0, &v1, &v2);
         Mtx_Compose(e, &v0, &v1, &v2);
         e->unk_60 = MAX(MAX(v2.x, v2.y), v2.z);
         e->model = Mdl_CreateInstance(

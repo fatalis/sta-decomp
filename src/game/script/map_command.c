@@ -56,7 +56,6 @@ extern Mtx matrix_from_data_001F2170;
 
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
-Rec10a *MapObj_GetNodeFlags(s32, s32);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void *Script_GetArgPtr(void *, s32);
 s32 Map_GetGlowIndex(s32, s32);
@@ -169,7 +168,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
     switch (q->x0) {
     case 0:
         f = q->x1C;
-        if (lt(f, MapObj_GetNodeFlags(q->x8, q->x4)->xE)) {
+        if (lt(f, MapObj_GetNodeFlags(q->x8, q->x4)->unk_0E)) {
             r = chk(q->x8, q->x4, 2, 0xC8);
         }
         break;

@@ -108,36 +108,36 @@ void Map_FreeAll(void) {
     MapSe_Flush();
 }
 
-void Map_DecodeTransform(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
-    M2C_FIELD(arg1, f32 *, 0) = M2C_FIELD(arg0, f32 *, 0);
-    M2C_FIELD(arg2, f32 *, 0) = 0.00024414062f * M2C_FIELD(arg0, s16 *, 0xC);
-    M2C_FIELD(arg3, f32 *, 0) = 0.00024414062f * (u32)M2C_FIELD(arg0, u16 *, 0x12);
-    M2C_FIELD(arg1, f32 *, 4) = M2C_FIELD(arg0, f32 *, 4);
-    M2C_FIELD(arg2, f32 *, 4) = 0.00024414062f * M2C_FIELD(arg0, s16 *, 0xE);
-    M2C_FIELD(arg3, f32 *, 4) = 0.00024414062f * (u32)M2C_FIELD(arg0, u16 *, 0x14);
-    M2C_FIELD(arg1, f32 *, 8) = M2C_FIELD(arg0, f32 *, 8);
-    M2C_FIELD(arg2, f32 *, 8) = 0.00024414062f * M2C_FIELD(arg0, s16 *, 0x10);
-    M2C_FIELD(arg3, f32 *, 8) = 0.00024414062f * (u32)M2C_FIELD(arg0, u16 *, 0x16);
-    M2C_FIELD(arg1, f32 *, 0xC) = 1.0f;
-    M2C_FIELD(arg2, f32 *, 0xC) = 0.0f;
-    M2C_FIELD(arg3, f32 *, 0xC) = 1.0f;
+void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale) {
+    pos->x = t->pos[0];
+    rot->x = 0.00024414062f * t->rot[0];
+    scale->x = 0.00024414062f * (u32)t->scale[0];
+    pos->y = t->pos[1];
+    rot->y = 0.00024414062f * t->rot[1];
+    scale->y = 0.00024414062f * (u32)t->scale[1];
+    pos->z = t->pos[2];
+    rot->z = 0.00024414062f * t->rot[2];
+    scale->z = 0.00024414062f * (u32)t->scale[2];
+    pos->w = 1.0f;
+    rot->w = 0.0f;
+    scale->w = 1.0f;
 }
 
-void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e) {
+void Map_BuildNodeMatrix(Mtx *m, MapTransform *t) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
     s32 k;
 
     for (k = 0; k < 3; k++) {
-        pos[k] = (&e->x)[k];
-        rot[k] = 0.00024414062f * (&e->rx)[k];
-        scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
+        pos[k] = t->pos[k];
+        rot[k] = 0.00024414062f * t->rot[k];
+        scl[k] = 0.00024414062f * u2f(t->scale[k]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
-    Mtx_Compose(o, pos, rot, scl);
+    Mtx_Compose(m, pos, rot, scl);
 }
 
 void Map_SpawnSfx(MapObjArea *s) {

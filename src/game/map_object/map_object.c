@@ -423,7 +423,7 @@ static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
     return NULL;
 }
 
-s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
+MapObjNode *MapObj_GetNodeFlags(s32 a0, s32 a1) {
     MapObjArea *s;
     MapObjEntry *r;
 
@@ -432,7 +432,7 @@ s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
     if (s == NULL || r == NULL) {
         return 0;
     }
-    return M2C_FIELD(s, s32 *, 0x170) + (r->node_index << 6);
+    return &s->nodes[r->node_index];
 }
 
 MapObjEntry *MapObj_FindEntry(s32 a, s32 k) {
