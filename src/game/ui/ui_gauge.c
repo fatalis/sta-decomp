@@ -27,7 +27,6 @@ typedef struct {
     Flags8 f8;
 } Res;
 
-extern Mtx2 ui_gauge_data_001F2770;
 extern ImageSlot *ui_gauge_bss_0048D110[];
 extern UiColor ui_gauge_sbss_002020A8;
 extern UiSprite ui_gauge_bss_0048D0E0;
@@ -81,14 +80,14 @@ Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s32 D_001F2740[0xc] = { -0x1 };
 UiSprite ui_gauge_bss_0048D170[10];
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
-    Mtx2 t;
+    Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
     UiSprite *o;
 
-    t = ui_gauge_data_001F2770;
     o = MenuLayout_GetGroups(0)[16].sprites;
     col.c.r = 0x80;
     col.c.g = 0x80;
@@ -185,8 +184,6 @@ void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
         D_0048D140[i].w = 0;
     }
 }
-
-s32 D_001F2740[0xc] = { -0x1 };
 
 static inline ImageSlot **getp(s32 i) {
     return &ui_gauge_bss_0048D110[i];
@@ -1513,7 +1510,7 @@ u8 ui_gauge_bss_004884B0[0x4000];
 u8 ui_gauge_bss_004880B0[0x400];
 s8 ui_gauge_bss_004870B0[0x1000];
 UiAnim ui_anims[24];
+
 /* .data */
-Mtx2 ui_gauge_data_001F2770 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 /* .rodata */

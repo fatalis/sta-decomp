@@ -2798,7 +2798,6 @@ ui_gauge_data_001F26F0 = 0x001F26F0; // size:0x10
 ui_gauge_data_001F2700 = 0x001F2700; // size:0x18
 menu_proc_draw_item_stats_data_001F2720 = 0x001F2720; // size:0x18
 D_001F2740 = 0x001F2740; // size:0x30
-ui_gauge_data_001F2770 = 0x001F2770; // size:0x18
 ui_draw_elem_data_001F2790 = 0x001F2790; // size:0x18
 menu_data_001F27B0 = 0x001F27B0; // size:0x10
 menu_data_001F27C0 = 0x001F27C0; // size:0x10
