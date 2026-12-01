@@ -15,15 +15,6 @@ typedef struct {
 } O_Map_FreeArea;
 
 typedef struct {
-    u8 pad[0x40];
-    s32 x40;
-    s32 x44;
-    u8 pad48[0xC];
-    s32 x54;
-    u8 pad58[0x28];
-} E_Map_FreeArea;
-
-typedef struct {
     s32 p;
     s32 pad;
 } P8_Map_FreeArea;
@@ -48,7 +39,7 @@ typedef struct {
     u8 xB4[0xC4];
     s32 *x178;
     P8_Map_FreeArea *x17C;
-    E_Map_FreeArea *x180;
+    MapObjState *x180;
     u8 pad184[8];
     s32 *x18C;
     P8_Map_FreeArea *x190;
@@ -131,7 +122,7 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
     S_Map_FreeArea *s;
     O_Map_FreeArea *o;
     s32 i;
-    E_Map_FreeArea *e;
+    MapObjState *e;
 
     if (a0 == NULL || (s = *a0) == NULL) {
         return;
@@ -144,12 +135,12 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
         Map_ResetArea(*a0);
         for (i = 0; i < s->n6E; i++) {
             e = &s->x180[i];
-            if (e->x54) {
-                Sfx_Release(e->x54);
+            if (e->sfx) {
+                Sfx_Release((s32)e->sfx);
             }
-            Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x40));
-            if (e->x44) {
-                Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x44));
+            Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->model);
+            if (e->alternate_model) {
+                Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->alternate_model);
             }
         }
         for (i = 0; i < s->n82; i++) {

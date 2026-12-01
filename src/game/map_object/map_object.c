@@ -69,35 +69,21 @@ typedef struct {
 } E30;
 
 typedef struct {
-    u8 pad[0x40];
-    void ***m;
-    u8 pad2[0x3C];
-} E80_MapObj_SetNodeMatrix;
-
-typedef struct {
     u8 pad[0x6E];
     u16 count;
     u8 pad2[0x138 - 0x70];
     E30 *arr;
     u8 pad3[0x180 - 0x13C];
-    E80_MapObj_SetNodeMatrix *ent;
+    MapObjState *ent;
 } Obj_MapObj_SetNodeMatrix;
 
 typedef struct {
-    u8 pad[0x51];
-    u8 b0 : 1;
-    u8 b1 : 2;
-    u8 b3 : 5;
-    u8 pad2[0x2E];
-} E80_MapObj_SetNodeMatrixB;
-
-typedef struct {
     u8 pad[0x6E];
     u16 count;
     u8 pad2[0x138 - 0x70];
     E30 *arr;
     u8 pad3[0x180 - 0x13C];
-    E80_MapObj_SetNodeMatrixB *ent;
+    MapObjState *ent;
 } Obj_MapObj_SetNodeMatrixB;
 
 typedef struct {
@@ -167,22 +153,6 @@ typedef struct {
     f32 x1C;
     s32 pad2[4];
 } S_MapObj_GetAnimFrame;
-
-typedef struct {
-    u8 b0 : 2;
-} BF50;
-
-typedef struct {
-    u8 p : 1;
-    u8 v : 2;
-} BF51;
-
-typedef Bits8 BF8;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 2;
-} BF24;
 
 extern s32 D_002022C4;
 
@@ -413,7 +383,7 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
     s8 *v;
 
     if (o != NULL && i < o->count) {
-        m = ((E80_MapObj_SetNodeMatrix *)((s8 *)o->ent + (i << 7)))->m;
+        m = ((MapObjState *)((s8 *)o->ent + (i << 7)))->model;
         if (m == NULL || *m == NULL) {
             return;
         }
@@ -445,12 +415,12 @@ static inline s32 find_MapObj_SetNodeMatrixB(s32 a0, s32 a1) {
 void MapObj_SetNodeMatrixB(s32 arg0, s32 arg1, void *arg2) {
     Obj_MapObj_SetNodeMatrixB *o = MapObj_Find(arg0);
     u32 i = find_MapObj_SetNodeMatrixB(arg0, arg1);
-    E80_MapObj_SetNodeMatrixB *e;
+    MapObjState *e;
 
     if (o != NULL && i < o->count) {
-        e = (E80_MapObj_SetNodeMatrixB *)((s8 *)o->ent + (i << 7));
+        e = &o->ent[i];
         sceVu0CopyMatrix((void *)((s32)e), arg2);
-        e->b1 = 2;
+        e->unk_9 = 2;
     }
 }
 
@@ -615,10 +585,10 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
 }
 
 void MapObj_StopAnimImpl(s32 a0, u32 a1) {
-    s8 *p;
-    s8 *t;
-    s8 *e;
-    s8 *s;
+    MapObjArea *p;
+    MapObjEntry *t;
+    MapObjState *e;
+    MapObjNode *s;
     s8 **q;
     s8 **m;
     s8 *r;
@@ -626,16 +596,16 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
 
     p = MapObj_Find(a0);
     if (p != NULL) {
-        t = *(s8 **)(p + 0x138) + a1 * 0x30;
-        e = *(s8 **)(p + 0x180) + (a1 << 7);
-        s = *(s8 **)(p + 0x170) + (*(u16 *)(t + 0x18) << 6);
-        if (*(u16 *)(s + 4) == 2 && (*(u8 *)(e + 0x50) & 3)) {
-            MapState_SetField(*(s32 *)p, a1, MapState_GetField(*(s32 *)p, a1) & ~1);
-            ((BF50 *)(e + 0x50))->b0 = 0;
-            ((BF8 *)(e + 0x52))->b3 = 1;
-            ((BF8 *)(e + 0x52))->b4 = 0;
-            *(f32 *)(e + 0x58) = 1.0f;
-            m = *(s8 ***)(e + 0x40);
+        t = &p->entries[a1];
+        e = &p->states[a1];
+        s = &p->nodes[t->node_index];
+        if (s->type == 2 && e->status) {
+            MapState_SetField(p->id, a1, MapState_GetField(p->id, a1) & ~1);
+            e->status = 0;
+            e->b19 = 1;
+            e->b20 = 0;
+            e->alpha = 1.0f;
+            m = (s8 **)e->model;
             if (m == NULL || *m == NULL) {
                 return;
             }
@@ -643,26 +613,26 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
             if (q == NULL || *q == NULL) {
                 return;
             }
-            if (((BF8 *)(s + 0x12))->b0 && *(u16 *)(*q + 0x16) != 0) {
-                mode = ((BF24 *)(t + 0x24))->v;
+            if (s->flags.f.b0 && *(u16 *)(*q + 0x16) != 0) {
+                mode = t->flags.mode;
                 if (mode == 1) {
                     MapObj_SetAnimFrame(p, a1, 0, 0x80, 0.0f, 1.0f);
                 } else if (mode == 2) {
                     MapObj_SetAnimFrame(p, a1, 0, 0, 0.0f, 1.0f);
-                    ((BF8 *)(e + 0x52))->b7 = 1;
+                    e->b23 = 1;
                 }
                 Mdl_AnimateWrap(*m, *(u16 *)(*m + 8), *(f32 *)(*m + 0xC));
             }
-            sceVu0CopyVector(*m + 0x30, p + 0x10);
+            sceVu0CopyVector(*m + 0x30, &p->offset);
             Mdl_UpdateBoneMatricesCur(*m, e);
-            ((BF51 *)(e + 0x51))->v = 2;
-            if (*(s8 **)(e + 0x54) != NULL) {
+            e->unk_9 = 2;
+            if (e->sfx != NULL) {
                 r = Mdl_GetFrameData((void *)(m));
-                if (*(u8 *)(s + 2) < *(u16 *)(*q + 0x14)) {
-                    Sfx_SetTransform(*(s8 **)(e + 0x54), r + (*(u8 *)(s + 2) + 1) * 0x140 + 0xC0);
+                if (s->unk_02 < *(u16 *)(*q + 0x14)) {
+                    Sfx_SetTransform((s8 *)e->sfx, r + (s->unk_02 + 1) * 0x140 + 0xC0);
                     return;
                 }
-                Sfx_SetTransform(*(s8 **)(e + 0x54), r + 0x200);
+                Sfx_SetTransform((s8 *)e->sfx, r + 0x200);
             }
         }
     }

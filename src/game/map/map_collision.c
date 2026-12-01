@@ -73,16 +73,6 @@ typedef struct {
 } Mdl;
 
 typedef struct {
-    u8 pad[0x40];
-    Mdl **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0x2D];
-} E80_MapObj_QueryColliders;
-
-typedef struct {
     u8 pad[0x1E];
     Flags8 x1E;
     u8 pad1F[0x21];
@@ -98,7 +88,7 @@ typedef struct {
     u8 pad174[4];
     Mdl ***x178;
     u8 pad17C[4];
-    E80_MapObj_QueryColliders *e80;
+    MapObjState *e80;
     u8 pad184[0x54];
     Flags8 x1D8;
 } Obj_MapObj_QueryColliders;
@@ -107,7 +97,7 @@ typedef struct {
     u8 pad[0x30];
     Obj_MapObj_QueryColliders *o;
     MapObjEntry *c;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     u8 pad3C[4];
 } Ent_MapObj_CheckActivate;
 
@@ -117,19 +107,9 @@ typedef struct {
     u8 pad28[8];
     Obj_MapObj_QueryColliders *o;
     MapObjEntry *c;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     u8 pad3C[0xC];
 } Tgt;
-
-typedef struct {
-    u8 pad0[0x40];
-    s32 **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0x2D];
-} E_MapColl_RayVsObjects;
 
 typedef struct {
     u8 pad0[0x1E];
@@ -147,7 +127,7 @@ typedef struct {
     u8 pad174[4];
     s32 ***x178;
     u8 pad17C[4];
-    E_MapColl_RayVsObjects *x180;
+    MapObjState *x180;
     u8 pad184[0x54];
     u8 x1D8;
 } O_MapColl_RayVsObjects;
@@ -160,19 +140,6 @@ typedef struct {
 } H_MapColl_CapsuleCast;
 
 typedef struct {
-    u8 pad0[0x40];
-    MdlInst **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0xD];
-    f32 x60;
-    u8 pad64[0xC];
-    Vec x70;
-} E_MapColl_SphereCast;
-
-typedef struct {
     u8 pad0[0x6E];
     u16 x6E;
     u8 pad70[0xC8];
@@ -180,7 +147,7 @@ typedef struct {
     u8 pad13C[0x34];
     MapObjNode *x170;
     u8 pad174[0xC];
-    E_MapColl_SphereCast *x180;
+    MapObjState *x180;
     u8 pad184[0x54];
     Flags8 x1D8;
 } O_MapColl_SphereCast;
@@ -310,7 +277,7 @@ void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, 
     s32 got;
     Tgt buf;
     s32 i;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     MapObjEntry *c;
     E40 *d;
     Mdl **pp;
@@ -334,8 +301,8 @@ void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, 
                 e = &o->e80[i];
                 c = &o->e30[i];
                 d = &o->e40[c->node_index];
-                if (!(e->x50 & 3) && !e->x52.f.b4 && e->x52.f.b3) {
-                    pp = e->x40;
+                if (!(e->status) && !e->b20 && e->b19) {
+                    pp = e->model;
                     x = **(X ***)*pp;
                     got = 0;
                     if (x->x1C) {
@@ -378,7 +345,7 @@ s32 MapColl_RayVsObjects(
         O_MapColl_RayVsObjects *o, H_MapColl_RayVsObjects *h, Q2 *src, void *a3, s32 flags) {
     Q2 buf;
     s32 i;
-    E_MapColl_RayVsObjects *e;
+    MapObjState *e;
     MapObjEntry *s;
     T_MapColl_RayVsObjects *t;
     u8 f;
@@ -422,16 +389,16 @@ s32 MapColl_RayVsObjects(
         e = &o->x180[i];
         s = &o->x138[i];
         t = &o->x170[s->node_index];
-        if (e->x50 & 3) {
+        if (e->status) {
             continue;
         }
-        if (e->x52.f.b4) {
+        if (e->b20) {
             continue;
         }
-        if (!e->x52.f.b3) {
+        if (!e->b19) {
             continue;
         }
-        if (Coll_RayVsModel(h, *e->x40, &buf, a3, 0, t->x1E.f.b3)) {
+        if (Coll_RayVsModel(h, *e->model, &buf, a3, 0, t->x1E.f.b3)) {
             sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             h->x38 = e;
@@ -618,7 +585,7 @@ s32 MapColl_CapsuleCast(s8 *o, CollMeshHit *out, Vec *ray, u16 idx, u8 f1, u8 f2
 
 s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
     s8 *v;
-    E_MapColl_SphereCast *e;
+    MapObjState *e;
     MdlRes *c;
     MapObjNode *t;
     s32 i;
@@ -650,14 +617,14 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     if (!t->flags.f.b6) {
         return 0;
     }
-    if ((e->x50 & 3) || e->x52.f.b4 || !e->x52.f.b3) {
+    if ((e->status) || e->b20 || !e->b19) {
         return 0;
     }
-    r = e->x70.w + p->w;
-    if (!(Vec_DistSq(p, &e->x70) <= r * r)) {
+    r = e->unk_70.w + p->w;
+    if (!(Vec_DistSq(p, &e->unk_70) <= r * r)) {
         return 0;
     }
-    if (e->x40 == NULL || (h = *e->x40) == NULL) {
+    if (e->model == NULL || (h = *e->model) == NULL) {
         return 0;
     }
     if (h->res == NULL || (c = (MdlRes *)*h->res) == NULL) {
@@ -666,7 +633,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
                               c->unk_18 * 4);
     data = (u8 *)*c->base_w;
-    v = Mdl_GetFrameData((void *)((s32)e->x40));
+    v = Mdl_GetFrameData((void *)((s32)e->model));
     if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
@@ -676,7 +643,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
                     Coll_SphereVsMesh(out, ent, data, p, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                            !(e->x60 > 1.0f)) != 0) {
+                            !(e->unk_60 > 1.0f)) != 0) {
                 out->model = c;
                 out->part = i;
                 out->object = o;

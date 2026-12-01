@@ -70,15 +70,8 @@ typedef struct {
 } BF_50_3_1;
 
 typedef struct {
-    char pad[0x52];
-    unsigned char : 7;
-    unsigned char f : 1;
-    char rest[0x2D];
-} E_MapCmd_SetLight;
-
-typedef struct {
     char pad[0x180];
-    E_MapCmd_SetLight *e;
+    MapObjState *e;
 } T;
 
 typedef struct {
@@ -123,25 +116,13 @@ typedef struct {
 } X;
 
 typedef struct {
-    u8 p[0x58];
-    f32 x58;
-    u8 p5c[0x24];
-} N_MapCmd_GetEquip;
-
-typedef struct {
     u8 p[0x180];
-    N_MapCmd_GetEquip *n;
+    MapObjState *n;
 } Obj_MapCmd_SetObjectAlpha;
 
 typedef struct {
-    u8 p[0x52];
-    Flags8 f;
-    u8 p53[0x2D];
-} N_MapCmd_SetObjectsAlpha;
-
-typedef struct {
     u8 p[0x180];
-    N_MapCmd_SetObjectsAlpha *n;
+    MapObjState *n;
 } Obj_MapCmd_GetEquip_;
 
 typedef struct {
@@ -921,7 +902,7 @@ void MapCmd_HideObject(ScriptCmd *o) {
     s32 f = o->args[2].v.i;
     s32 k = MapObj_GetNodeIndex(a, o->args[1].v.i);
     T *t;
-    E_MapCmd_SetLight *e;
+    MapObjState *e;
 
     if (k < 0) {
         return;
@@ -932,7 +913,7 @@ void MapCmd_HideObject(ScriptCmd *o) {
     }
     e = &t->e[k];
     if (e) {
-        e->f = f;
+        e->b23 = f;
     }
 }
 
@@ -1826,7 +1807,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *a) {
     s32 id;
     s32 i;
     Obj_MapCmd_SetObjectAlpha *o;
-    N_MapCmd_GetEquip *n;
+    MapObjState *n;
 
     f = a->args[2].v.f;
     id = a->args[0].v.i;
@@ -1839,7 +1820,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *a) {
                 if (f < 0.0f || f > 255.0f) {
                     return;
                 }
-                n->x58 = f / 255.0f;
+                n->alpha = f / 255.0f;
             }
         }
     }
@@ -1848,7 +1829,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *a) {
 void MapCmd_SetObjectsAlpha(ScriptCmd *a) {
     s32 i;
     Obj_MapCmd_GetEquip_ *o;
-    N_MapCmd_SetObjectsAlpha *n;
+    MapObjState *n;
 
     i = MapObj_GetNodeIndex(a->args[0].v.uc, a->args[1].v.us);
     if (i >= 0) {
@@ -1857,16 +1838,16 @@ void MapCmd_SetObjectsAlpha(ScriptCmd *a) {
             n = &o->n[i];
             if (n != NULL) {
                 if (a->args[2].v.uc == 0) {
-                    n->f.f.b3 = 0;
-                    n->f.f.b4 = 0;
+                    n->b19 = 0;
+                    n->b20 = 0;
                 }
                 if (a->args[2].v.uc == 1) {
-                    n->f.f.b3 = 1;
-                    n->f.f.b4 = 0;
+                    n->b19 = 1;
+                    n->b20 = 0;
                 }
                 if (a->args[2].v.uc == 2) {
-                    n->f.f.b3 = 1;
-                    n->f.f.b4 = 1;
+                    n->b19 = 1;
+                    n->b20 = 1;
                 }
             }
         }

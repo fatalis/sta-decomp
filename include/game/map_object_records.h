@@ -3,10 +3,8 @@
 
 #include "common.h"
 #include "game/mdl.h"
+#include "game/fx.h"
 
-/* One placed object of an area (MapObjArea.entries). */
-/* One placed object of an area (MapObjArea.entries). */
-/* One placed object of an area (MapObjArea.entries). */
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -64,26 +62,42 @@ typedef struct {
     u8 pad_30[0x10];
 } MapObjNode;
 
+/* The runtime state of a placed object (MapObjArea.states, parallel to MapObjArea.entries). */
 typedef struct {
     Mtx transform;
     MdlInst **model;
-    MdlInst **alternateModel;
-    u8 pad48[8];
-    union {
-        u8 b;
-        Bits8 f;
-        struct {
-            u8 value : 2;
-        } status;
-    } flags;
-    struct {
-        u8 b0 : 1;
-        u8 value : 2;
-    } flags51;
-    Flags8 flags52;
-    u8 pad53[9];
+    MdlInst **alternate_model;
+    s32 unk_48;
+    s32 unk_4C;
+    u32 status : 2;
+    u32 b2 : 1;
+    u32 b3 : 1;
+    u32 b4 : 1;
+    u32 b5 : 1;
+    u32 b6 : 1;
+    u32 b7 : 1;
+    u32 b8 : 1;
+    u32 unk_9 : 2;
+    u32 light_index : 8; /* 0xFF: MapObjEntry.unk_21 */
+    u32 b19 : 1;
+    u32 b20 : 1;
+    u32 b21 : 1;
+    u32 b22 : 1;
+    u32 b23 : 1;
+    u32 drawn : 1;
+    u32 b25 : 1;
+    u32 b26 : 1;
+    u32 b27 : 1;
+    u32 b28 : 1;
+    u32 b29 : 1;
+    u32 b30 : 1;
+    u32 b31 : 1;
+    FxInstance *sfx;
+    f32 alpha;
     f32 timer;
-    u8 pad60[0x20];
+    f32 unk_60;
+    u8 pad_64[0xC];
+    Vec unk_70;
 } MapObjState;
 
 typedef struct {

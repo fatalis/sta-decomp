@@ -8,22 +8,12 @@
 #include "game/player.h"
 
 typedef struct {
-    u8 pad[0x40];
-    s32 x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 f52;
-    u8 pad53[0x2D];
-} E80;
-
-typedef struct {
     u8 pad[0x138];
     MapObjEntry *x138;
     u8 pad13C[0x34];
     MapObjNode *x170;
     u8 pad174[0xC];
-    E80 *x180;
+    MapObjState *x180;
 } S;
 
 extern Mtx matrix_from_data_001F2170;
@@ -37,7 +27,7 @@ s32 MapObj_CheckFacing(S *a, s32 idx) {
     MtxF m;
     Word16 res;
     Float8 ray;
-    E80 *s5;
+    MapObjState *s5;
     MapObjNode *s4;
     u8 *s2;
     ActorCtl *p;
@@ -45,15 +35,15 @@ s32 MapObj_CheckFacing(S *a, s32 idx) {
 
     s5 = &a->x180[idx];
     s4 = &a->x170[*(u16 *)((u8 *)a->x138 + idx * 0x30 + 0x18)];
-    s2 = (u8 *)Mdl_GetFrameData((void *)(s5->x40));
+    s2 = (u8 *)Mdl_GetFrameData((void *)(s5->model));
     p = (ActorCtl *)Player_GetBodyState();
     if (p == 0) {
         return 0;
     }
-    if (!s5->f52.f.b3) {
+    if (!s5->b19) {
         return 0;
     }
-    if (s5->x50 & 3) {
+    if (s5->status) {
         return 0;
     }
     Player_GetPos(v140);
