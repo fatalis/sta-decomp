@@ -67,9 +67,9 @@ typedef struct {
 } FxHeader;
 /* Two points (Sfx_SetLine copies them with lq/sq). */
 typedef struct {
-    f32 a[4];
-    f32 b[4];
-} __attribute__((aligned(16))) FxLine;
+    sceVu0FVECTOR a;
+    sceVu0FVECTOR b;
+} FxLine;
 /* Where particles start. */
 typedef struct {
     union {
@@ -161,7 +161,7 @@ typedef struct {
         f32 angle; /* 0x0C a sprite's rotation */
         MdlInst **inst; /* a model's instance */
     };
-    f32 uv[4]; /* 0x10 the texture rectangle: u0, v0, u1, v1 */
+    sceVu0FVECTOR uv; /* 0x10 the texture rectangle: u0, v0, u1, v1 */
     union {
         f32 size[2]; /* 0x20 a sprite's width and height */
         u16 scale[3]; /* a model's */
@@ -187,7 +187,7 @@ typedef struct {
     u8 c1 : 1;
     u8 c2 : 6;
     u8 pad_2F;
-} __attribute__((aligned(16))) FxPrim;
+} FxPrim;
 /* One node of an instance's effect (FxInstance.nodes): the emitter of the same index, the list of
  * its live particles and the record they start from. */
 typedef struct {
@@ -202,7 +202,7 @@ typedef struct {
     u8 pad_14[0xC];
     FxPrim prim; /* 0x20 what its particles start from */
     FxSample sample; /* 0x50 */
-} __attribute__((aligned(16))) FxNode;
+} FxNode;
 /* A running effect: one of the 0x100 in sfx_system_bss_003407E0, made by Sfx_Create from an
  * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
 typedef struct FxInstance {

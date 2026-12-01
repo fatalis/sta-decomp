@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "obj3d.h"
+#include "sdk/libvu0.h"
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
@@ -74,9 +75,9 @@ typedef struct ItemDefinition {
             s8 sfx_mesh[2][2];
         } armour_ex;
     };
-    f32 model_pos[4] __attribute__((aligned(16)));
-    f32 model_rot[4];
-    f32 model_scale[4];
+    sceVu0FVECTOR model_pos;
+    sceVu0FVECTOR model_rot;
+    sceVu0FVECTOR model_scale;
 } ItemDefinition;
 
 /* A record of the item overlay file, copied over the matching ItemDefinition (Item_LoadTables). */

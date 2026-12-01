@@ -4,6 +4,7 @@
 #define GAME_MDL_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
 /* What a file handle points at. */
 typedef struct {
@@ -98,7 +99,7 @@ typedef struct {
 /* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and
  * their colours. Each frame carries a copy (the area's, or glow_init_bss_0030D0E0). */
 typedef struct {
-    f32 amb[4] __attribute__((aligned(16))); /* 0x00 */
+    sceVu0FVECTOR amb; /* 0x00 */
     f32 dir[4][4]; /* 0x10 */
     f32 col[4][4]; /* 0x50 */
     f32 unk_90[4];
