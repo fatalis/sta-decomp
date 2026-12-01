@@ -38,13 +38,6 @@ typedef struct {
     Vec x30;
 } Hdr;
 
-typedef struct {
-    u8 pad[0x2A];
-    u8 x2A;
-    u8 pad2B;
-    u8 t : 3;
-} Res_Actor_UpdateBones;
-
 /* a view of ActorBody, not merged */
 typedef struct {
     u8 pad[0x180];
@@ -83,14 +76,6 @@ typedef struct {
 typedef struct {
     u128 q[3];
 } R3;
-
-typedef struct {
-    u8 pad[0x2C];
-    u8 lo : 3;
-    u8 x2Cr : 5;
-    u8 b0 : 5;
-    u8 b5 : 1;
-} El_Combat_TraceWeaponHit;
 
 typedef struct {
     u8 b0 : 1;
@@ -346,7 +331,7 @@ void Actor_UpdateBones(Actor *a_in) {
         }
         if (!f.b.b6) {
             u8 k;
-            Res_Actor_UpdateBones *r;
+            ActorPartDef *r;
 
             sceVu0MulMatrix(b, &bones[b->parent], &b->base);
             if (pf.b.b5) {
@@ -357,15 +342,15 @@ void Actor_UpdateBones(Actor *a_in) {
             }
             b->x138 = f.d;
             k = b->index;
-            r = (Res_Actor_UpdateBones *)Enemy_GetPartValue(a, a->x9A[k]);
-            if (r->x2A == k) {
-                if (r->t == 2) {
+            r = Enemy_GetPartValue(a, a->x9A[k]);
+            if (r->unk_2A == k) {
+                if (r->kind == 2) {
                     if (done == 0) {
                         sceVu0CopyVector(Enemy_Ptr6E0(a), &b->m.m[3]);
                     }
                     sceVu0CopyVector(Enemy_Ptr6F0(a), &b->m.m[3]);
                 }
-                if (r->t == 5) {
+                if (r->kind == 5) {
                     if (((Q_Actor_UpdateBones *)*(s8 **)(s7 + 0x1C))->b3) {
                         Actor_BuildLookMatrix(a, b);
                     }
@@ -375,13 +360,13 @@ void Actor_UpdateBones(Actor *a_in) {
             }
         } else {
             u8 k;
-            Res_Actor_UpdateBones *r;
+            ActorPartDef *r;
 
             sceVu0MulMatrix(b, &b->x40, &b->base);
             b->x138 = f.d;
             k = b->index;
-            r = (Res_Actor_UpdateBones *)Enemy_GetPartValue(a, a->x9A[k]);
-            if (r->x2A == k && r->t == 5) {
+            r = Enemy_GetPartValue(a, a->x9A[k]);
+            if (r->unk_2A == k && r->kind == 5) {
                 sceVu0CopyVector(Enemy_Ptr6E0(a), &bones[b->parent].m.m[3]);
                 done = 1;
             }
@@ -918,7 +903,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHi
     s32 best;
     s32 n;
     s32 i;
-    El_Combat_TraceWeaponHit *e;
+    ActorPartDef *e;
     ActorPart *q;
     u8 ok;
     u8 c;
@@ -954,15 +939,15 @@ s32 Combat_TraceWeaponHit(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHi
         return -1;
     }
     for (i = 0; i < n; i++) {
-        e = (Res_Actor_UpdateBones *)Enemy_GetPartValue(a2, i);
-        if (!e->b5) {
+        e = Enemy_GetPartValue(a2, i);
+        if (!e->unk_2D.f.b5) {
             continue;
         }
-        if (e->lo == 2) {
+        if (e->kind == 2) {
             continue;
         }
         c = Ent_IsNull0(a2);
-        if (c != (e->lo == 1)) {
+        if (c != (e->kind == 1)) {
             continue;
         }
         q = Enemy_GetPart(a2, i);

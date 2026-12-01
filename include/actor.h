@@ -437,19 +437,19 @@ typedef struct ActorDef {
 } ActorDef;
 
 typedef struct {
-    Vec p;
-    Vec r;
+    Vec unk_0;
+    Vec unk_10;
     u16 value; /* 0x20 */
-    u16 x22;
-    s16 x24;
-    u16 x26;
-    u8 x28[2];
-    u8 x2A;
-    u8 x2B;
+    u16 unk_22;
+    s16 unk_24;
+    u16 unk_26;
+    u8 unk_28[2];
+    u8 unk_2A;
+    u8 unk_2B;
     union {
         struct {
             union {
-                u8 x2C;
+                u8 unk_2C;
                 struct {
                     u8 kind : 3;
                     u8 k3 : 3;
@@ -461,7 +461,7 @@ typedef struct {
                 };
             };
             union {
-                Flags8 x2D;
+                Flags8 unk_2D;
                 struct {
                     u8 l0 : 5;
                     u8 l5 : 1;
@@ -475,10 +475,10 @@ typedef struct {
             u32 y24 : 8;
         };
     };
-    u8 x30[0x30];
-    ActorColor x60;
-    u8 x64[0x48];
-    f32 xAC;
+    u8 unk_30[0x30];
+    ActorColor unk_60;
+    u8 unk_64[0x3C];
+    Vec unk_A0;
 } ActorPartDef;
 
 typedef void (*ActorProc)(struct Actor *, f32);

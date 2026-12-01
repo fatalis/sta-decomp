@@ -9,18 +9,6 @@ typedef struct {
     Flags8 f;
 } S2;
 
-/* a view of ActorPartDef, not merged */
-typedef struct {
-    u8 pad[0x20];
-    u16 x20;
-    u8 pad22[8];
-    u8 x2A;
-    u8 pad2B[2];
-    Flags8 x2D;
-} Part_Enemy_BreakPart;
-
-/* a view of ActorPart, not merged */
-
 /* a view of ActorBody, not merged */
 typedef struct {
     u8 pad[0xB0];
@@ -43,7 +31,7 @@ typedef struct {
     u8 pad7C[0x1E];
     u8 x9A[0x416];
     u16 *x4B0;
-    Part_Enemy_BreakPart *tbl[0x19];
+    ActorPartDef *tbl[0x19];
     Sub *x518;
     ActorPart *x51C;
     u8 pad520[0x90];
@@ -168,7 +156,7 @@ f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     u8 *cur = (u8 *)((s32)o->datas + sfx_all_sbss_00201F2C * (o->boneCount * 0x140 + 0x200));
     u8 *oth = (u8 *)((s32)o->datas + !sfx_all_sbss_00201F2C * (o->boneCount * 0x140 + 0x200));
 
-    return (s8 *)(oth + (a->partDefs[i]->x2A * 0x140 + cur)[0x331] * 0x140 + 0xF0);
+    return (s8 *)(oth + (a->partDefs[i]->unk_2A * 0x140 + cur)[0x331] * 0x140 + 0xF0);
 }
 
 void Enemy_LoadPartWrap(s32 arg0, u8 arg1) {
@@ -207,7 +195,7 @@ void Enemy_UpdatePartStat(Actor *a, u8 k) {
 void Enemy_InitPart(Actor *o, u8 i) {
     Enemy_InitPartState(o, i);
     Enemy_ResetPartAnim(o, i);
-    Enemy_UpdatePartStat(o, o->x9A[3][o->partDefs[i]->x2A]);
+    Enemy_UpdatePartStat(o, o->x9A[3][o->partDefs[i]->unk_2A]);
 }
 
 /* Enemy_BreakPart: matched. upd3 passes the limit twice through a 3-param inline (upd5_Enemy_BreakPart), which avoids CSE of tbl[k] with pp. */
@@ -225,14 +213,14 @@ static inline void upd5_Enemy_BreakPart(ActorPart *e, s32 l1, s32 l2) {
 }
 
 static inline void upd3(A_Enemy_BreakPart *a, u8 k) {
-    upd5_Enemy_BreakPart(&a->x51C[k], a->tbl[k]->x20, a->tbl[k]->x20);
+    upd5_Enemy_BreakPart(&a->x51C[k], a->tbl[k]->value, a->tbl[k]->value);
 }
 
 void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     A_Enemy_BreakPart *a = (A_Enemy_BreakPart *)a_in;
     u8 k;
-    Part_Enemy_BreakPart *p;
-    Part_Enemy_BreakPart **pp;
+    ActorPartDef *p;
+    ActorPartDef **pp;
     ActorPart *e;
     u8 i;
     u8 *base;
@@ -245,7 +233,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     u8 *b0;
     u8 *b1;
 
-    k = a->x9A[0x300 + a->tbl[idx]->x2A];
+    k = a->x9A[0x300 + a->tbl[idx]->unk_2A];
     p = a->tbl[k];
     pp = &a->tbl[k];
     e = &a->x51C[k];
@@ -261,12 +249,12 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             e = &a->x51C[m];
             e->unk_160.f.b0 = 1;
             e->unk_160.f.b2 = 1;
-            upd(&a->x51C[m], a->tbl[m]->x20);
+            upd(&a->x51C[m], a->tbl[m]->value);
         }
     }
     if (flag) {
         upd3(a, k);
-        neg = -(*pp)->x20;
+        neg = -(*pp)->value;
         f = &a->x518->x16C;
         {
             s32 v = *(u16 *)f + neg;
@@ -282,7 +270,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
         }
         a->x6BA = neg;
         Enemy_HidePart(a, k);
-        if ((*pp)->x2D.f.b1) {
+        if ((*pp)->unk_2D.f.b1) {
             a->f5B0.f.b0 = 1;
             EnemyScr_Event2010(a);
         }
@@ -290,8 +278,8 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
         h = (Hdr *)*a->x518->xB0;
         b0 = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
         b1 = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
-        Hud_AddMarker(b1 + (b0 + (*pp)->x2A * 0x140)[0x331] * 0x140 + 0xF0, a->x609);
-        if (p->x2D.f.b2) {
+        Hud_AddMarker(b1 + (b0 + (*pp)->unk_2A * 0x140)[0x331] * 0x140 + 0xF0, a->x609);
+        if (p->unk_2D.f.b2) {
             Enemy_ScatterPart(a, k);
         } else {
             Enemy_HidePart(a, k);

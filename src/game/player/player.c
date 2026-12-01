@@ -488,7 +488,7 @@ void Player_DrawWeapon(Actor *o) {
         if (v == 0xFF) {
             c2 = o->def->x240;
         } else {
-            c2 = p->x60;
+            c2 = p->unk_60;
         }
         if (!c2.f8.f.b3) {
             Mdl_DrawMeshesC((void *)*((s32 *)h->h->res), h->h, s1, i, c2, 0);
@@ -505,7 +505,7 @@ void Player_DrawWeapon(Actor *o) {
         if (e->unk_160.f.b2) {
             continue;
         }
-        Seg_Init(&m, p, &p->r, p->p.w);
+        Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
         Sfx_SetColor(e->sfx, &m);
         Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }

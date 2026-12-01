@@ -235,7 +235,7 @@ s32 Enemy_RaycastMapB(
         Obj_Enemy_RaycastMapB *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f);
 s32 Enemy_RaycastMapC(s8 *o, Word16 *res, Ray_Enemy_RaycastMapC *src, s32 mode, u8 fl);
 ActorPart *Enemy_GetPart(Actor *a, u8 i);
-s32 Enemy_GetPartValue(Actor *s, u8 i);
+ActorPartDef *Enemy_GetPartValue(Actor *a, u8 i);
 int *Enemy_GetModelData(Actor *h);
 f32 Enemy_GetParam298(Actor *arg0);
 void Enemy_GetParamAngles(char *a0, f32 *a1, f32 *a2);

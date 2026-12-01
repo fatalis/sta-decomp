@@ -10,17 +10,6 @@
 #include "game/math.h"
 #include "game/effect.h"
 
-typedef struct {
-    u8 pad[0x2A];
-    u8 a;
-    u8 b;
-} Pt_Actor_UpdateAttachments;
-
-typedef struct {
-    u8 pad[0x2A];
-    u8 x2A;
-} Pt_Actor_UpdatePhysics;
-
 /* a view of MdlInst, not merged */
 typedef struct {
     u8 pad[8];
@@ -72,18 +61,6 @@ typedef struct {
 } Buf;
 
 typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad[0xA];
-    u8 x2A;
-    u8 x2B;
-    u8 x2C;
-    Flags8 f2D;
-    u8 pad2[0x72];
-    Vec vA0;
-} Pt_Actor_UpdateTransform;
-
-typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
 typedef struct {
@@ -116,7 +93,7 @@ void Mdl_ResetBones(MdlInst *);
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
     ActorCtl *s;
     u32 i;
-    Pt_Actor_UpdateAttachments *pt;
+    ActorPartDef *pt;
     ActorPart *e;
     s8 *b;
     Vec v;
@@ -139,7 +116,7 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
     Enemy_UpdateMotion(a0, f);
     Mdl_AnimateWrap(s->inst, s->inst->motion, s->inst->frame);
     for (i = 0; i < (u32)a0->partCount; i++) {
-        pt = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a0, i);
+        pt = Enemy_GetPartValue(a0, i);
         e = Enemy_GetPart(a0, i);
         {
             f32 w = e->unk_150;
@@ -151,8 +128,8 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
             if (w != 0.0f) {
                 id = e->id;
                 g = e->unk_144;
-                a = pt->a;
-                b2 = pt->b;
+                a = pt->unk_2A;
+                b2 = pt->unk_2B;
                 if (w == 1.0f) {
                     Mdl_AnimateCur(s->inst, id, a, b2, g);
                 } else {
@@ -260,16 +237,16 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         u8 id;
         ActorPart *e;
         u8 n;
-        Pt_Actor_UpdatePhysics *p;
+        ActorPartDef *p;
         Vec v;
         Mtx M;
         Mtx M2;
         Vec V;
 
         id = a->x520[i];
-        p = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, id);
+        p = Enemy_GetPartValue(a, id);
         e = Enemy_GetPart(a, id);
-        n = p->x2A;
+        n = p->unk_2A;
         e->unk_D0.y += k * 0.25f;
         sceVu0ScaleVector(&v, &e->unk_D0, g);
         sceVu0AddVector(&e->unk_A0, &v, &e->unk_A0);
@@ -383,7 +360,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
     ActorCtl *s;
     u8 i;
     u8 n;
-    Pt_Actor_UpdateTransform *e;
+    ActorPartDef *e;
     u32 j;
     ActorPart *g;
     Vec *b;
@@ -402,13 +379,13 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
         P.p = 0;
         Q.p = 0;
         if ((u8)Enemy_GetCollider(a, i, &P.p, &Q.p)) {
-            e = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, a->unk82[i]);
-            sceVu0CopyMatrix(&M, s->frame + (e->x2A + 1) * 0x140 + 0xC0);
+            e = Enemy_GetPartValue(a, a->unk82[i]);
+            sceVu0CopyMatrix(&M, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
             sceVu0CopyVector(Q.p, P.p);
-            sceVu0CopyVector(&V, &e->vA0);
+            sceVu0CopyVector(&V, &e->unk_A0);
             V.w = 1.0f;
             sceVu0ApplyMatrix(P.p, &M, &V);
-            P.p->w = e->vA0.w * s->x4;
+            P.p->w = e->unk_A0.w * s->x4;
             Q.p->w < 0.0f ? sceVu0CopyVector(Q.p, P.p) : (void)0;
             if (D_00222A51[0].b7 && !Ent_IsNull0(a)) {
                 sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
@@ -429,16 +406,16 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
         }
     }
     for (j = 0; j < (u32)a->partCount; j++) {
-        e = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, j);
-        if (e->f2D.f.b5) {
+        e = Enemy_GetPartValue(a, j);
+        if (e->unk_2D.f.b5) {
             sceVu0CopyVector(&s->parts[j].unk_20.m[0], &s->parts[j].unk_0);
             sceVu0CopyVector(&s->parts[j].unk_20.m[1], &s->parts[j].unk_10);
             g = &s->parts[j];
             b = &g->unk_10;
-            sceVu0CopyMatrix(&M3, s->frame + (e->x2A + 1) * 0x140 + 0xC0);
-            sceVu0CopyVector(&g->unk_0, &e->v0);
+            sceVu0CopyMatrix(&M3, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
+            sceVu0CopyVector(&g->unk_0, &e->unk_0);
             g->unk_0.w = 1.0f;
-            sceVu0CopyVector(b, &e->v10);
+            sceVu0CopyVector(b, &e->unk_10);
             b->w = 1.0f;
             sceVu0ApplyMatrix(&g->unk_0, &M3, &g->unk_0);
             sceVu0ApplyMatrix(b, &M3, b);
@@ -446,7 +423,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             b->w = 0.0f;
             f = sqrtf(sceVu0InnerProduct(b, b));
             sceVu0Normalize(b, b);
-            g->unk_0.w = e->v0.w * s->x4;
+            g->unk_0.w = e->unk_0.w * s->x4;
             b->w = f;
             if (D_00222A51[0].b7 && !Ent_IsNull0(a) && !(Enemy_GetPart(a, j)->unk_160.b & 1) &&
                     j != s->body->xB7 && j != s->body->xB6) {

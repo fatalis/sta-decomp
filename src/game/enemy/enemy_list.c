@@ -50,26 +50,10 @@ typedef struct {
     Obj *obj;
 } Arg;
 
-/* a view of ActorColor, not merged */
-typedef union {
-    f32 f;
-    Flags8 f8;
-} Col;
-
-/* a view of ActorPartDef, not merged */
-typedef struct {
-    Vec p;
-    Vec r;
-    u8 pad[0x40];
-    Col c;
-} P_Enemy_Draw;
-
-/* a view of ActorPart, not merged */
-
 /* a view of ActorDef, not merged */
 typedef struct {
     u8 pad[0x240];
-    Col c;
+    ActorColor c;
 } C;
 
 typedef struct {
@@ -141,7 +125,7 @@ typedef struct {
     u8 pad4AC[2];
     s16 x4AE;
     C *x4B0;
-    P_Enemy_Draw *tbl[0x19];
+    ActorPartDef *tbl[0x19];
     S_Enemy_Draw *x518;
     ActorPart *x51C;
     u8 pad520[0x30];
@@ -215,28 +199,12 @@ typedef struct {
 } Ent_Enemy_InitBody;
 
 typedef struct {
-    u8 pad[0x20];
-    u16 m20;
-    u8 pad22[0x8A];
-    f32 mAC;
-} Src_Enemy_InitBody;
-
-typedef struct {
     MapObjArea *t;
 } B_Enemy_SetPartModel;
 
 typedef struct {
     Rec14 *m;
 } MP;
-
-/* a view of ActorPartDef, not merged */
-typedef struct {
-    u8 pad[0x2C];
-    u32 pad2 : 14;
-    u32 id : 10;
-} Def;
-
-/* a view of ActorPart, not merged */
 
 typedef struct {
     u8 pad[0xC];
@@ -265,7 +233,7 @@ typedef struct {
     s32 n;
     u8 pad80[0x4B0 - 0x80];
     u8 *t;
-    Def *defs[(0x518 - 0x4B4) / 4];
+    ActorPartDef *defs[(0x518 - 0x4B4) / 4];
     Q_Enemy_LoadSfx *q;
     ActorPart *ents;
     u8 pad520[0x60];
@@ -315,18 +283,6 @@ typedef struct {
     u8 pad168[8];
 } Ent_Enemy_Spawn;
 
-/* a view of ActorPartDef, not merged */
-typedef struct {
-    u8 pad[0x20];
-    u16 m20;
-    u8 pad22[8];
-    u8 m2A;
-    u8 pad2B;
-    u8 m2C;
-    u8 pad2D[0x7F];
-    f32 mAC;
-} Src_Enemy_Spawn;
-
 /* a view of Actor, not merged */
 typedef struct A_Enemy_Spawn {
     u16 m0;
@@ -348,7 +304,7 @@ typedef struct A_Enemy_Spawn {
     u16 m4AC;
     u8 pad4AE[2];
     s32 m4B0;
-    Src_Enemy_Spawn *m4B4[0x18];
+    ActorPartDef *m4B4[0x18];
     s32 m514;
     Sub_Enemy_Spawn *m518;
     s32 m51C;
@@ -445,10 +401,10 @@ s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 void *Mdl_GetFrameData(void *);
 s32 MapObj_CheckActivate(void *, s32, s32);
-s32 Mdl_SetLayerForMesh(H_Enemy_Draw *, Col, u8);
-void Mdl_SetLayerSimple(Col, u8);
+s32 Mdl_SetLayerForMesh(H_Enemy_Draw *, ActorColor, u8);
+void Mdl_SetLayerSimple(ActorColor, u8);
 void Mdl_DrawLitWrap(s8 *, s32, u16 *, s8 *, s32, s32);
-void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, Col, u8);
+void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, ActorColor, u8);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
@@ -778,14 +734,14 @@ static inline f32 lp(f32 a, f32 b, f32 f, f32 u) {
 }
 
 void Enemy_Draw(O_Enemy_Draw *o) {
-    Col c;
-    Col c3;
-    Col c2;
+    ActorColor c;
+    ActorColor c3;
+    ActorColor c2;
     u32 sv;
     u8 fl;
     u16 *x;
     s32 i;
-    P_Enemy_Draw *p;
+    ActorPartDef *p;
     u8 low;
     H_Enemy_Draw *h;
     s8 *r;
@@ -906,7 +862,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
             if (k == 0xFF) {
                 c = o->x4B0->c;
             } else {
-                c = o->tbl[k]->c;
+                c = o->tbl[k]->unk_60;
             }
             if (Mdl_SetLayerForMesh(h, c, 0)) {
                 Mdl_DrawLitWrap(r, 0, x, r + 0x280, 0, 2);
@@ -969,7 +925,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
         if (k == 0xFF) {
             c2 = o->x4B0->c;
         } else {
-            c2 = p->c;
+            c2 = p->unk_60;
         }
         c2.f8.f.b4 |= fl;
         if (Mdl_SetLayerForMesh(h, c2, 3)) {
@@ -991,7 +947,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
         if (ee->unk_160.f.b2) {
             continue;
         }
-        Seg_Init(&m, p, &p->r, p->p.w);
+        Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
         Sfx_SetColor(ee->sfx, &m);
         Sfx_SetTransform((s8 *)(ee->sfx), (s8 *)((r + (i + 1) * 0x140) + 0xC0));
     }
@@ -1176,7 +1132,7 @@ void Enemy_Respawn(Actor *arg0) {
 void Enemy_InitBody(Actor *a0) {
     Sub_Enemy_InitBody *b;
     u32 i;
-    Src_Enemy_InitBody *e;
+    ActorPartDef *e;
     Ent_Enemy_InitBody *ent;
     u16 *t;
 
@@ -1189,16 +1145,16 @@ void Enemy_InitBody(Actor *a0) {
         memset(b->mC0, 0, 0x60);
         memset(b->m144, 0, 0x28);
         for (i = 0; i < (u32)a0->partCount; i++) {
-            e = ((Src_Enemy_InitBody **)a0)[i + 0x12D];
+            e = ((ActorPartDef **)a0)[i + 0x12D];
             ent = &((Ent_Enemy_InitBody *)a0->unk51C)[i];
-            ent->m15C = e->m20;
+            ent->m15C = e->value;
             ent->f160.f.b0 = 0;
             ent->f160.f.b2 = 0;
             memset(ent->m00, 0, 0x20);
             memset(ent->m20, 0, 0x20);
             memset(ent->m40, 0, 0x20);
             memset(ent->m60, 0, 0x20);
-            if (!(e->mAC <= 0.0f)) {
+            if (!(e->unk_A0.w <= 0.0f)) {
                 ent->m8C = 0xC2C80000;
                 ent->m9C = 0xC2C80000;
             }
@@ -1283,11 +1239,11 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
 
     Sfx_LoadStam((s32 *)(o->mp->m->x10), (Blk **)(o->buf), 8);
     for (i = 0; i < o->n; i++) {
-        Def *d = o->defs[i];
+        ActorPartDef *d = o->defs[i];
 
         e = &o->ents[i];
-        if (d->id) {
-            e->sfx = load(o, d->id, &flag);
+        if (d->sfxId) {
+            e->sfx = load(o, d->sfxId, &flag);
             e->unk_160.f.b1 = flag;
         }
     }
@@ -1325,7 +1281,7 @@ void Enemy_Spawn(Actor **pp) {
     s32 ***p4;
     s32 i;
     s32 bs;
-    Src_Enemy_Spawn *e;
+    ActorPartDef *e;
     Ent_Enemy_Spawn *ent;
     Mdl *m;
 
@@ -1335,7 +1291,7 @@ void Enemy_Spawn(Actor **pp) {
     a->m4B0 = bs + a->m10;
     a->m514 = bs + a->m14;
     for (i = 0; i < a->m7C; i++) {
-        a->m4B4[i] = (Src_Enemy_Spawn *)(bs + a->m18[i]);
+        a->m4B4[i] = (ActorPartDef *)(bs + a->m18[i]);
     }
     a->m518 = (Sub_Enemy_Spawn *)a->m8[0];
     a->m51C = (s32)a->m518 + 0x640;
@@ -1350,21 +1306,21 @@ void Enemy_Spawn(Actor **pp) {
     b->mB4 = 0xFF;
     b->mB5 = 0xFF;
     for (i = 0; i < a->m7C; i++) {
-        e = ((Src_Enemy_Spawn **)a)[i + 0x12D];
+        e = ((ActorPartDef **)a)[i + 0x12D];
         ent = &((Ent_Enemy_Spawn *)a->m51C)[i];
-        switch (e->m2C & 7) {
+        switch (e->unk_2C & 7) {
         case 1:
-            b->mB4 = e->m2A;
+            b->mB4 = e->unk_2A;
             b->mB6 = i;
             break;
         case 2:
-            b->mB5 = e->m2A;
+            b->mB5 = e->unk_2A;
             b->mB7 = i;
             break;
         }
-        ent->m15C = e->m20;
+        ent->m15C = e->value;
         ent->m164 = 0;
-        if (!(e->mAC <= 0.0f)) {
+        if (!(e->unk_A0.w <= 0.0f)) {
             a->m82[a->m81] = i;
             a->m81++;
             ent->m8C = 0xC2C80000;
