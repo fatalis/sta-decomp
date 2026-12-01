@@ -125,7 +125,7 @@ void Enemy_IncCounter6B8(Actor *o)
 }
 
 void Enemy_Kill(Actor *a, s32 d) {
-    Flags8 *f = &(*(S2 **)&a->body->ctl.base)->f; if (!f->f.b0) { f->f.b0 = 1; EnemyScr_Event2017OnDeath(a, d); if ((*(S2 **)&a->body->ctl.base)->f.f.b0) { if (!a->flags5B3.f.b6) Enemy_DropItems(a); if (!a->flags5B6.f.b1) Player_OnEnemyKilled(a->unk4B0 + 0x250); } }
+    Flags8 *f = &(*(S2 **)&a->body->ctl.base)->f; if (!f->f.b0) { f->f.b0 = 1; EnemyScr_Event2017OnDeath(a, d); if ((*(S2 **)&a->body->ctl.base)->f.f.b0) { if (!a->flags5B3.f.b6) Enemy_DropItems(a); if (!a->flags5B6.f.b1) Player_AddBaseStats(a->unk4B0 + 0x250); } }
 }
 
 f32 * Enemy_GetBoneMatrix(Actor * a, u8 i) {

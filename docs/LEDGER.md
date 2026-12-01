@@ -148,7 +148,7 @@ Game functions are matched smallest first.
 - **Float compare operand order is the C order**: `c.eq.s $f0(zero), $fX`
   comes from `0.0f != x` (FxProc_FollowPlayer, Vec2_Angle).
 - **A switch's compare chain runs in reverse source order**: retail testing
-  19, 18, ... 2 (ItemType_GetCategory) or 2, 1, 0 (Option_MapKeyTypeA family) comes from
+  19, 18, ... 2 (ItemType_IsTwoHanded) or 2, 1, 0 (Option_MapKeyTypeA family) comes from
   cases written ascending.
 - **`D_X + 0x8` in a gp-relative splat operand is a separate small global**
   (gMapSbss_00201E88, Map_FreeAll); declaring one struct makes CodeWarrior
@@ -225,7 +225,7 @@ Game functions are matched smallest first.
   tried test in another order.
 - Waypoint_Get: returns &o->e[i] unless its float <= 0; retail recomputes
   the field address with a second `lui $at`, forms tried fold it.
-- ItemType_IsWeapon: SOLVED, the `addi` range check comes from mwccps2 3.0b38
+- ItemType_GetRangedKind: SOLVED, the `addi` range check comes from mwccps2 3.0b38
   (b50/b52 emit `addiu`); now built with it via config/game_cflags.txt.
 - GsText_PackColor (ee-gcc): compares a u8 with -6 and -1, which gcc 2.96
   folds away for every declaration tried.- Sfx_ReleaseOwned: `if (D[i].v == v) D[i].v = 0` over 256 records; `bne`
@@ -262,7 +262,7 @@ Game functions are matched smallest first.
 - GameFlag_SetBit (bit set through two calls), EnemyCmd_ClampHpFromFlag (u16 compare
   of two call results): register order differs.
 - SndBank_RegisterSet, Enemy_GetCollider, Bgm_Poll: not matched in one try.
-- PlayerData_GetStatusTimer: guarded read of a top byte; branch layout differs.
+- PlayerData_GetStatusLevel: guarded read of a top byte; branch layout differs.
 - Item_LoadTableB (resource header check + aligned pointer): not matched in one try.
 - Enemy_GetMotionFrame (an inlined record getter evaluated twice; a static
   function is CSE'd to one call), MapCmd_CopyVar: not matched.

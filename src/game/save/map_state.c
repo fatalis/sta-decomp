@@ -100,7 +100,7 @@ void Inventory_AddItem(s16 id, u8 n) {
         slot->b3 = 0;
         slot->b4 = 0;
         slot->b5 = 3;
-        if (ItemType_IsWeapon(base[id].x20) == 1) {
+        if (ItemType_GetRangedKind(base[id].x20) == 1) {
             slot->b3 = base[id].x3F;
         }
         break;

@@ -9,8 +9,8 @@ typedef struct { u8 pad[0x20]; u16 type; u8 pad22[8]; u8 b[6]; u16 v[6]; } E_Sta
 typedef struct { u16 v[6]; } A;
 typedef struct { u8 pad[0x26]; u8 b[6]; u16 h[8]; u8 pad3C[0x54]; } E_Stats_CalcBase;
 typedef struct { u8 v; u8 pad[3]; } B4;
-typedef struct { char pad[8]; u16 a, b, c, d; } S_Stats_CalcMaxHp;
-typedef struct { u16 a, b, c, d; } S_Stats_CalcMaxMp;
+typedef struct { char pad[8]; u16 a, b, c, d; } S_Stats_CalcMaxMp;
+typedef struct { u16 a, b, c, d; } S_Stats_CalcMaxHp;
 typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight;
 typedef union { u8 raw[0x90]; E_Stats_CalcAttack atk; E_Stats_CalcDefense def; E_Stats_CalcBase base; } U_StatBlock;
@@ -218,8 +218,8 @@ void Stats_CalcBase(void * out_in, void * st_in, void * a_in, void * b_in) {
     }
 }
 
-u16 Stats_CalcMaxHp(s32 s_in) {
-    S_Stats_CalcMaxHp * s = (S_Stats_CalcMaxHp *)s_in;
+u16 Stats_CalcMaxMp(s32 s_in) {
+    S_Stats_CalcMaxMp * s = (S_Stats_CalcMaxMp *)s_in;
 
     u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
     if ((s16)v < 0)
@@ -229,8 +229,8 @@ u16 Stats_CalcMaxHp(s32 s_in) {
     return v;
 }
 
-u16 Stats_CalcMaxMp(s32 s_in) {
-    S_Stats_CalcMaxMp * s = (S_Stats_CalcMaxMp *)s_in;
+u16 Stats_CalcMaxHp(s32 s_in) {
+    S_Stats_CalcMaxHp * s = (S_Stats_CalcMaxHp *)s_in;
 
     u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
     if ((s16)v < 0)

@@ -681,7 +681,7 @@ void PlayerProc_UpdateMove(Actor *a0) {
     if (s1->pos.y < -29000.0f) s1->pos.y = -29000.0f;
     if (!(s1->pos.z <= 29000.0f)) s1->pos.z = 29000.0f;
     if (s1->pos.z < -29000.0f) s1->pos.z = -29000.0f;
-    if (!(s1->pos.y < 18000.0f) || Player_CheckCeiling(a0)) Player_AddExp(-9999);
+    if (!(s1->pos.y < 18000.0f) || Player_CheckCeiling(a0)) Player_AddHp(-9999);
 }
 #undef E80
 
@@ -762,13 +762,13 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     }
     if (!Game_GetBusy() && !mode()) {
         PlayerData_TickStatus();
-        Player_UpdateMp();
-        PlayerData_ResetCounters();
-        Player_UpdateRegen();
+        Player_UpdateStatusDamage();
+        PlayerData_TickBuffs();
+        Player_UpdateEquipEffects();
     }
     s->x420 = -1;
     s->x421 = -1;
-    if (Player_GetLevelInfo(&s->x420, &s->x421)) {
+    if (Player_GetWorstStatus(&s->x420, &s->x421)) {
         s->x422++;
     } else {
         s->x422 = 0;
@@ -832,7 +832,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
             s->x374 -= 1.0f;
         }
     }
-    if (s->x3D4 && ItemType_IsMagic(s->w0) && !flag1()) {
+    if (s->x3D4 && ItemType_IsSniperRifle(s->w0) && !flag1()) {
         s->x3D0 = s->x3D0 + 0.1f * (0.17453294f - s->x3D0);
     } else {
         s->x3D0 = s->x3D0 + 0.1f * -s->x3D0;
@@ -845,8 +845,8 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         s->x3BE--;
     }
     s->x3A1.f.b6 = 0;
-    if (ItemType_IsWeapon(s->w0)) {
-        v = ItemType_IsMagic(s->w0) ? 2 : 1;
+    if (ItemType_GetRangedKind(s->w0)) {
+        v = ItemType_IsSniperRifle(s->w0) ? 2 : 1;
     } else {
         v = 0;
     }
@@ -898,7 +898,7 @@ void Player_UpdateEquipSounds(Actor *a0) {
         p->xA9.f.b3 = 0;
     }
     s->x39C = Item_GetType(Equip_GetSlotItem(s->status->p0));
-    if (ItemType_IsWeapon(s->x39C)) {
+    if (ItemType_GetRangedKind(s->x39C)) {
         s->x396u = ((u8 *)PlayerData_GetEquipEntry())[3];
     }
 }
@@ -958,7 +958,7 @@ s32 Player_UpdateHeldItem(Actor *a0) {
         if (!s->status->p0) reset_Player_UpdateEquipSounds();
     }
     n = s->status->x82;
-    if (ItemType_GetCategory(Item_GetType(s->status->x80))) {
+    if (ItemType_IsTwoHanded(Item_GetType(s->status->x80))) {
         if (s->x3C4 != NULL) {
             Snd_StopStream3();
             ItemObj_Free((void *)(s->x3C4));
@@ -1020,7 +1020,7 @@ void Player_FireWeapon(Actor *a) {
     if (*c <= p->status->x6 && p->x374 <= 0.0f) {
     p->x378 = (void *)Sfx_Spawn(tbl[j].x40uh, 0, 0, 0);
     if (p->x378 != NULL) {
-    Equip_DamageWeapon(p->x460[5]);
+    Equip_WearRing(p->x460[5]);
     p->status->x6 -= *c;
     p->x397--;
     p->x39A = 0;
@@ -1280,7 +1280,7 @@ void Player_HandleAction(Actor *a, Rec34 *e) {
         }
         if (fl & 0x1000) {
             if (!s->x3D6.f.b3) {
-                if (ItemType_GetCategory(s->x39C)) {
+                if (ItemType_IsTwoHanded(s->x39C)) {
                     s->status->p0 = 0;
                     s->x3D6.f.b3 = 0;
                 } else {
@@ -1433,8 +1433,8 @@ void Player_UpdateInput(s8 *arg0, s8 *arg1) {
         }
         if (v->xA8.f.b1) goto ret; if (v->xA8.f.b0) goto go; ret: return; go: {
             if (Snd_GetStreamFlag(3) != 0) {
-                if (ItemType_IsWeapon(s->x39C) != 0) {
-                    if (ItemType_IsShield(s->x39C) != 0) {
+                if (ItemType_GetRangedKind(s->x39C) != 0) {
+                    if (ItemType_IsBow(s->x39C) != 0) {
                         Player_HandleMagicInput(arg0, arg1);
                     } else {
                         Player_HandleAttackInput(arg0, arg1);
@@ -1495,8 +1495,8 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
         }
         return;
     }
-    if (ItemType_IsMagic(s3->x39C) && s3->x3D0 <= 0.17f) m2 = 0;
-    if ((a1->x30 & m2) || (ItemType_IsGun(s3->x39C) && (a1->x34 & m2))) {
+    if (ItemType_IsSniperRifle(s3->x39C) && s3->x3D0 <= 0.17f) m2 = 0;
+    if ((a1->x30 & m2) || (ItemType_IsFullAuto(s3->x39C) && (a1->x34 & m2))) {
         k = t->x56;
         if (k != 0) {
         o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
@@ -1687,14 +1687,14 @@ f32 Player_CalcMoveSpeed(s8 *arg0) {
     temp_v1 = M2C_FIELD(arg0, s8 **, 0x518);
     p = temp_v1 + 0x180;
     var_f20 = 1.0f;
-    if ((((u64) ((s64) M2C_FIELD(temp_v1, u8 *, 0x521) << 0x38) >> 0x3F) != 0) && (Player_GetStat(0x10, NULL, 0, 1) == 0)) {
+    if ((((u64) ((s64) M2C_FIELD(temp_v1, u8 *, 0x521) << 0x38) >> 0x3F) != 0) && (Player_GetEquipEffect(0x10, NULL, 0, 1) == 0)) {
         var_f20 = 0.5f;
     }
     if ((M2C_FIELD(p, u8 *, 0x3BF) == 7) && !(var_f20 <= 0.5f)) {
         var_f20 = 0.5f;
     }
     if (!(D_00222A54[0] & 1)) {
-        temp_v0 = Player_GetWeight();
+        temp_v0 = Player_GetOverweightStage();
         if (temp_v0 >= 2) {
             if (!(var_f20 <= 0.33333334f)) {
                 var_f20 = 0.33333334f;
@@ -1703,7 +1703,7 @@ f32 Player_CalcMoveSpeed(s8 *arg0) {
             var_f20 = 0.6666667f;
         }
     }
-    temp_v0_2 = PlayerData_GetStatusTimer(3);
+    temp_v0_2 = PlayerData_GetStatusLevel(3);
     if (temp_v0_2 >= 2) {
         if (!(var_f20 <= 0.33333334f)) {
             var_f20 = 0.33333334f;
@@ -2242,14 +2242,14 @@ void Player_MapControls(Actor *a, Out *o) {
     }
     o->x30 = gMapCommandBss_00317238[0];
     o->x34 = gMenuBss_00317230[0];
-    if (PlayerData_GetStatusTimer(1)) {
+    if (PlayerData_GetStatusLevel(1)) {
         memset(o, 0, 0x30);
         m = 0x9000;
         if (s->w14 == 0) m |= 0x2000;
         o->x30 &= ~m;
         o->x34 &= ~m;
     }
-    if (PlayerData_GetStatusTimer(5)) {
+    if (PlayerData_GetStatusLevel(5)) {
         o->x30 &= ~0x8000;
         o->x34 &= ~0x8000;
     }
@@ -2409,7 +2409,7 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
             }
         }
     }
-    if (ItemType_IsGun(p->x39C) && p->x3D5 == 4) {
+    if (ItemType_IsFullAuto(p->x39C) && p->x3D5 == 4) {
         r = rand() % 2;
         p->x3ADs = r * -(rand() % 2);
         r = rand() % 2;
@@ -2437,8 +2437,8 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
     sceVu0MulMatrix(&((PlayerFrame *)p->frame)->v3C0, &m2, &((PlayerFrame *)p->frame)->v3C0);
     sceVu0CopyMatrix(&((PlayerFrame *)p->frame)->v280, &p->body->m.m[0]);
     Mdl_UpdateBoneMatricesCur(p->inst, &gMatrixFromData_001F2170);
-    if (ItemType_IsWeapon(p->x39C)) {
-        if (ItemType_IsShield(p->x39C)) {
+    if (ItemType_GetRangedKind(p->x39C)) {
+        if (ItemType_IsBow(p->x39C)) {
             Player_UpdateMagicState(a);
         } else {
             Player_UpdateAttackState(a);
@@ -2568,7 +2568,7 @@ void Player_UpdateAttackState(Actor *a) {
     case 4:
         p->x3D6.f.b0 = 1;
         if (p->k1) {
-            Equip_DamageAmmo();
+            Equip_WearActiveWeapon();
             if (p->x39C == 0x12) {
                 Player_StartAttackMotion(0);
                 p->x3D4 = 0;
@@ -2631,7 +2631,7 @@ void Player_UpdateMagicState(Actor *a) {
         case 4:
             s->m3D6.b0 = 1;
             if (s->m3D7.f1) {
-                Equip_DamageAmmo();
+                Equip_WearActiveWeapon();
                 Player_StartMagicMotion(0);
             }
             break;
@@ -3102,19 +3102,19 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
             Player_ApplyDamage((s32)(0.01f * (f32)r[0]), 0, 0, 0);
         }
     }
-    if (Player_GetStat(10, &b, 1, 1)) {
+    if (Player_GetEquipEffect(10, &b, 1, 1)) {
         ((s16 *)s->status)[2] += (s16)((a1 * b) / 100);
         r = (s16 *)s->status;
         p = &r[2];
         if (r[0] < *p) *p = r[0];
     }
-    if (Player_GetStat(13, &b, 1, 1)) {
+    if (Player_GetEquipEffect(13, &b, 1, 1)) {
         ((s16 *)s->status)[3] += (s16)((a1 * b) / 100);
         r = (s16 *)s->status;
         p = &r[3];
         if (r[1] < *p) *p = r[1];
     }
-    if (ItemType_IsWeapon(s->x39C) == 0) {
+    if (ItemType_GetRangedKind(s->x39C) == 0) {
         if (Enemy_IsDead(a0)) {
             k = 1;
         } else {
@@ -3309,12 +3309,12 @@ f32 Player_ClampPitch(f32 a) {
     return a;
 }
 
-/* Player_TakeHit___ */
+/* Player_TakeMagicHit___ */
 
-/* Player_TakeHit__ */
+/* Player_TakeMagicHit__ */
 
 
-static inline ActorCtl *get_Player_TakeHit(void) {
+static inline ActorCtl *get_Player_TakeMagicHit(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3326,7 +3326,7 @@ static inline ActorCtl *get_Player_TakeHit(void) {
     }
     return r;
 }
-static inline s32 calc_Player_TakeHit(X_Player_TakeHit_ *a0, s32 k) {
+static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
     ActorCtl *s;
     s32 v;
     s16 *r;
@@ -3356,7 +3356,7 @@ static inline s32 calc_Player_TakeHit(X_Player_TakeHit_ *a0, s32 k) {
     return Combat_SumResist(a0, &buf);
 }
 
-s32 Player_TakeHit(X_Player_TakeHit_ * a0) {
+s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ * a0) {
     ActorCtl *s;
     s32 v;
     s16 *r;
@@ -3364,11 +3364,11 @@ s32 Player_TakeHit(X_Player_TakeHit_ * a0) {
     u8 b;
     s32 k;
 
-    if (get_Player_TakeHit() == NULL) return 0;
+    if (get_Player_TakeMagicHit() == NULL) return 0;
     if (!a0->b3) {
         k = a0->b2;
-        v = calc_Player_TakeHit(a0, k);
-        if (!a0->b2 && Player_GetStat(0x12, &b, 0, 1)) {
+        v = calc_Player_TakeMagicHit(a0, k);
+        if (!a0->b2 && Player_GetEquipEffect(0x12, &b, 0, 1)) {
             v -= v * b / 100;
             if (v < 0) v = 0;
         }
@@ -3381,7 +3381,7 @@ s32 Player_TakeHit(X_Player_TakeHit_ * a0) {
     return v;
 }
 
-static inline ActorCtl *get_Player_TakeHitB(void) {
+static inline ActorCtl *get_Player_TakePhysicalHit(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3393,7 +3393,7 @@ static inline ActorCtl *get_Player_TakeHitB(void) {
     }
     return r;
 }
-static inline s32 calc_Player_TakeHitB(B_Player_TakeHit_ *a0, s32 bit) {
+static inline s32 calc_Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, s32 bit) {
     ActorCtl *s;
     s32 n;
     u16 buf[8];
@@ -3424,14 +3424,14 @@ static inline s32 calc_Player_TakeHitB(B_Player_TakeHit_ *a0, s32 bit) {
     return n;
 }
 
-s32 Player_TakeHitB(B_Player_TakeHit_ * a0, Actor * a1) {
+s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ * a0, Actor * a1) {
     s32 n;
     u8 k;
 
-    if (get_Player_TakeHitB() == NULL) return 1;
+    if (get_Player_TakePhysicalHit() == NULL) return 1;
     if (a1 == NULL) return 1;
-    n = calc_Player_TakeHitB(a0, a0->v);
-    if (!a0->v && Player_GetStat(0x11, &k, 0, 1)) {
+    n = calc_Player_TakePhysicalHit(a0, a0->v);
+    if (!a0->v && Player_GetEquipEffect(0x11, &k, 0, 1)) {
         n -= n * k / 100;
         if (n < 0) n = 0;
     }
@@ -3441,7 +3441,7 @@ s32 Player_TakeHitB(B_Player_TakeHit_ * a0, Actor * a1) {
     return 1;
 }
 
-static inline ActorCtl *get_Player_TakeHit_(void) {
+static inline ActorCtl *get_Player_ApplyDamage(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3458,11 +3458,11 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     ActorCtl *s;
     ActorCtl *t;
 
-    s = get_Player_TakeHit_();
+    s = get_Player_ApplyDamage();
     if (s == NULL) return 0;
     if (s->status->x4 <= 0) return 0;
     if (Game_GetBusy()) return 0;
-    Player_AddExp(-n);
+    Player_AddHp(-n);
     s->x3A1.f.b6 = 1;
     s->x410 = n;
     if (a1) s->x3BE = 15;
@@ -3472,7 +3472,7 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     }
     if (a3) Player_PlayHurtSe(n);
     if (n * 100 / s->status->x0 >= 30) {
-        t = get_Player_TakeHit_();
+        t = get_Player_ApplyDamage();
         if (t != NULL) {
             t->x438 = 10.0f;
             t->x43C = 30.0f;
@@ -3509,7 +3509,7 @@ s32 Player_RollStatusEffect(u32 *arg0) {
     ret = 0;
     if (s6 == NULL) return 0;
     if (((u64)((s64)((u8 *)D_00222A53)[0] << 0x38) >> 0x3F) != 0) return 0;
-    if (Player_GetStat(7, NULL, 0, 1) != 0) return 0;
+    if (Player_GetEquipEffect(7, NULL, 0, 1) != 0) return 0;
     r = s6->status;
     pa = r->x30;
     pb = r->x50;
@@ -3536,7 +3536,7 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
     g = gPlayerSdata_00201E20;
     if (a < 0 || a > 5) return;
     if (b == 1 || b == 2) {
-        if (!D_00222A53[0].f.b7 && !Player_GetStat(7, 0, 0, 1) && !Equip_FindSlot(a)) {
+        if (!D_00222A53[0].f.b7 && !Player_GetEquipEffect(7, 0, 0, 1) && !Equip_IsStatusImmune(a)) {
             v = g->x30[a] >> 24;
             if (v < 2 && v < b) {
                 v = gPlayerData_001F3860[b][a];
@@ -3670,7 +3670,7 @@ void Camera_Update(Mtx * a0) {
     sceVu0ApplyMatrix(&t, &m, &t);
     sceVu0AddVector(&v, &v, &t);
     sceVu0CameraMatrix(a0, &v, (Vec *)m.m[2], (Vec *)m.m[1]);
-    if (ItemType_IsMagic(p->x39C)) {
+    if (ItemType_IsSniperRifle(p->x39C)) {
         D_00222A40[0] = 75.0f * (1.0f - -0.6f * (p->x3D0 / -0.17453294f));
     } else {
         D_00222A40[0] = 75.0f;

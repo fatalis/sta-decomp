@@ -3,29 +3,29 @@
 #include "game/player.h"
 
 typedef struct { u8 hp; u8 rem; u8 c; u8 pad1; } Byte4a;
-typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; s16 h8C; u8 pad2[0x12]; Byte4a t[1]; } X_Equip_DamageWeapon;
-typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[10]; u8 pad2[0x0C]; Byte4a t[1]; } X_Equip_DamageAmmo;
+typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; s16 h8C; u8 pad2[0x12]; Byte4a t[1]; } X_Equip_WearRing;
+typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[10]; u8 pad2[0x0C]; Byte4a t[1]; } X_Equip_WearActiveWeapon;
 typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; s16 h8C; u8 pad8E[6]; u8 x94; u8 pad95[0xB]; Byte4a t[1]; } X_Equip_DamageOnHit;
 typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; u8 pad2[0x14]; Byte4a t[1]; } X_Equip_DamageArmor;
-typedef struct { u8 pad[0xA]; u16 a; u8 pad2[0x32]; u8 div; u8 pad3[0x90-0x3F]; } S_Equip_GetDurability;
-typedef struct { u8 pad[0xA0]; Byte4a t[1]; } X_Equip_GetDurability;
+typedef struct { u8 pad[0xA]; u16 a; u8 pad2[0x32]; u8 div; u8 pad3[0x90-0x3F]; } S_Equip_AddWear;
+typedef struct { u8 pad[0xA0]; Byte4a t[1]; } X_Equip_AddWear;
 typedef struct { char p[4]; } E;
 typedef struct { char pad[0x80]; s16 idx[10]; char p94[0xC]; E e[1]; } T_Equip_GetSlotEntry;
 typedef struct { char pad[0x80]; s16 v[10]; } T_Equip_GetSlotItem;
-s32 Equip_GetDurability(s16 id, s32 arg1);
-X_Equip_DamageWeapon* PlayerData_Get(void);
+s32 Equip_AddWear(s16 id, s32 arg1);
+X_Equip_WearRing* PlayerData_Get(void);
 ItemDefinition* Item_GetTable(void);
 void Player_RecalcStats(s32);
 s32 Snd_PlaySe(s32, s8);
 s32 rand(void);
 
-static inline Byte4a *getT_Equip_DamageWeapon(s32 i) {
-    X_Equip_DamageWeapon *x = PlayerData_Get();
+static inline Byte4a *getT_Equip_WearRing(s32 i) {
+    X_Equip_WearRing *x = PlayerData_Get();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
     return 0;
 }
 
-void Equip_DamageWeapon(u32 a0) {
+void Equip_WearRing(u32 a0) {
     ItemDefinition *s;
     s32 n;
     s32 i;
@@ -34,9 +34,9 @@ void Equip_DamageWeapon(u32 a0) {
     s = Item_GetTable();
     n = PlayerData_Get()->h8C;
     if (n > 0) {
-        if (Equip_GetDurability(n, (1.0f - 0.0007f * u2f(a0)) * u2f(s[n].x3F))) Snd_PlaySe(0x141, 0x7F);
+        if (Equip_AddWear(n, (1.0f - 0.0007f * u2f(a0)) * u2f(s[n].x3F))) Snd_PlaySe(0x141, 0x7F);
         for (i = 0; i <= 6; i++) {
-            t = getT_Equip_DamageWeapon(i);
+            t = getT_Equip_WearRing(i);
             if (t && t->hp <= 0) {
                 Equip_Assign(PlayerData_Get()->h80, i, -1);
                 Player_RecalcStats(3);
@@ -46,23 +46,23 @@ void Equip_DamageWeapon(u32 a0) {
 }
 
 static inline s16 slot(s32 i) {
-    X_Equip_DamageAmmo *x = PlayerData_Get();
+    X_Equip_WearActiveWeapon *x = PlayerData_Get();
     if (i >= 0 && i < 10) return x->h80[i];
     return -1;
 }
-static inline Byte4a *getT_Equip_DamageAmmo(s32 i) {
-    X_Equip_DamageAmmo *x = PlayerData_Get();
+static inline Byte4a *getT_Equip_WearActiveWeapon(s32 i) {
+    X_Equip_WearActiveWeapon *x = PlayerData_Get();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
     return 0;
 }
 
-void Equip_DamageAmmo(void) {
+void Equip_WearActiveWeapon(void) {
     s32 i;
     Byte4a *t;
 
-    if (Equip_GetDurability(slot(((u8 *)PlayerData_Get())[0x94] & 1), 1)) Snd_PlaySe(0x141, 0x7F);
+    if (Equip_AddWear(slot(((u8 *)PlayerData_Get())[0x94] & 1), 1)) Snd_PlaySe(0x141, 0x7F);
     for (i = 0; i <= 6; i++) {
-        t = getT_Equip_DamageAmmo(i);
+        t = getT_Equip_WearActiveWeapon(i);
         if (t && t->hp <= 0) {
             Equip_Assign(PlayerData_Get()->h80, i, -1);
             Player_RecalcStats(3);
@@ -92,7 +92,7 @@ void Equip_DamageOnHit(s32 a0, s32 a1) {
     else if (a1 == 0) k = 2;
     else k = 4;
     a0 *= k;
-    if (Equip_GetDurability(getH(x->x94 & 1), a0)) Snd_PlaySe(0x141, 0x7F);
+    if (Equip_AddWear(getH(x->x94 & 1), a0)) Snd_PlaySe(0x141, 0x7F);
     for (i = 0; i <= 6; i++) {
         t = getT_Equip_DamageOnHit(i);
         if (t && t->hp <= 0) {
@@ -126,16 +126,16 @@ void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
     else k = 4;
     if (a3 == 3) v = a1 * 0.01f + m * 3 * k;
     else v = a1 * 0.01f + m * k;
-    if (Equip_GetDurability(PlayerData_Get()->h84, v)) hit = 1;
+    if (Equip_AddWear(PlayerData_Get()->h84, v)) hit = 1;
     if (a3 == 0) v = a1 * 0.01f + m * 3 * k;
     else v = a1 * 0.01f + m * k;
-    if (Equip_GetDurability(PlayerData_Get()->h86, v)) hit = 1;
+    if (Equip_AddWear(PlayerData_Get()->h86, v)) hit = 1;
     if (a3 == 2) v = a1 * 0.01f + m * 3 * k;
     else v = a1 * 0.01f + m * k;
-    if (Equip_GetDurability(PlayerData_Get()->h88, v)) hit = 1;
+    if (Equip_AddWear(PlayerData_Get()->h88, v)) hit = 1;
     if (a3 == 1) v = a1 * 0.01f + m * 3 * k;
     else v = a1 * 0.01f + m * k;
-    if (Equip_GetDurability(PlayerData_Get()->h8A, v)) hit = 1;
+    if (Equip_AddWear(PlayerData_Get()->h8A, v)) hit = 1;
     for (i = 0; i <= 6; i++) {
         t = getT_Equip_DamageArmor(i);
         if (t && t->hp <= 0) {
@@ -147,9 +147,9 @@ void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
 }
 
 
-s32 Equip_GetDurability(s16 id, s32 arg1) {
-    X_Equip_GetDurability *x;
-    S_Equip_GetDurability *s;
+s32 Equip_AddWear(s16 id, s32 arg1) {
+    X_Equip_AddWear *x;
+    S_Equip_AddWear *s;
     s32 sum;
     s32 d;
     s32 q;

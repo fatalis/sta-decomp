@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 88 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 165 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 729 |
-| 0 | best guess from shape and callees | 1241 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 96 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 184 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 722 |
+| 0 | best guess from shape and callees | 1221 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -60,6 +60,34 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001DC858` | `Vector_Scale3`, 4 -> 3 | VU0: xyz times a float |
 | 2026-12-01 | `001DC870` | `Vector_Scale4`, 5 -> 3 | VU0: xyzw times a float |
 | 2026-12-01 | `001DC888` | `Vector_Cross`, 5 -> 3 | VU0: vopmula/vopmsub, the cross product |
+| 2026-12-01 | `001CEAA0` | `Player_AddExp` -> `Player_AddHp`, 0 -> 3 | adds to PlayerData + 4 (HP), clamped to 0 and to + 0 (max HP); at 0 starts the death sequence; the game has no experience |
+| 2026-12-01 | `001CDF80` | `Player_UpdateMp` -> `Player_UpdateStatusDamage`, 1 -> 2 | every 30 frames: Poison (status 0) costs 3 or 6 HP by level, Curse level 2 (status 4) 1 HP and 1 MP, overweight stage 2 at least 5 HP |
+| 2026-12-01 | `001CD6C0` | `Player_UpdateRegen` -> `Player_UpdateEquipEffects`, 1 -> 2 | per frame, applies the equipped special effects 8, 9, 11, 12 (HP/MP regen and loss every N frames) and 1-6 (inflict a status on the wearer) |
+| 2026-12-01 | `001CD450` | `Player_GetStat` -> `Player_GetEquipEffect`, 2 | scans the equipped items' special effect ids (ItemDefinition + 0x22/0x23) for an id and returns the largest or smallest value (+ 0x24/0x25) |
+| 2026-12-01 | `001CD980` | `Player_GetLevelInfo` -> `Player_GetWorstStatus`, 0 -> 2 | returns the status index and level to show, level 2 effects first, then level 1; 7 is the overweight stage |
+| 2026-12-01 | `001CDEC0` | `Player_GetWeight` -> `Player_GetOverweightStage`, 1 -> 3 | compares the weight carried (ctl + 0x418) with the limit (+ 0x41A): 0 under, 1 over, 2 at least 10% over |
+| 2026-12-01 | `001CEBA0` | `PlayerData_ResetCounters` -> `PlayerData_TickBuffs`, 0 -> 2 | counts down the six u16 timers at PlayerData + 0x70, which Player_CalcAttack and Player_RecalcStats read as +50% attack and defense per damage type |
+| 2026-12-01 | `001CBA30` | `PlayerData_GetGold` -> `PlayerData_GetCunes`, 0 -> 3 | returns the count of inventory entry 1 (PlayerData + 0xA6), item 1 being the Cune; the shop compares it with prices |
+| 2026-12-01 | `001CE200` | `PlayerData_GetStatusTimer` -> `PlayerData_GetStatusLevel`, 0 -> 3 | returns the level (the top byte of the status word) of a status, 0 while the status's immunity timer runs |
+| 2026-12-01 | `001D10B0` | `Stats_CalcMaxHp` -> `Stats_CalcMaxMp`, 0 -> 3 | swapped with 001D1110: 500 + 4*s4 + 2*(s5+s6+s7) capped at 9999, the max MP formula Player_RecalcStats stores at PlayerData + 2 |
+| 2026-12-01 | `001D1110` | `Stats_CalcMaxMp` -> `Stats_CalcMaxHp`, 0 -> 3 | swapped with 001D10B0: 500 + 4*s0 + 2*(s1+s2+s3) capped at 9999, the max HP formula Player_RecalcStats stores at PlayerData + 0 |
+| 2026-12-01 | `001CB980` | `Player_OnEnemyKilled` -> `Player_AddBaseStats`, 1 -> 3 | adds eight u16 to the base stats at PlayerData + 0x20 (clamped 0-999) and recalculates; called on an enemy's death and by the Soul Pot in the item menu |
+| 2026-12-01 | `001D1CB0` | `ItemType_GetCategory` -> `ItemType_IsTwoHanded`, 0 -> 2 | true for weapon types 2, 4, 6, 9, 11-13, 15-19: the two-handed swords, hammers and axes, bows, crossbows and long guns |
+| 2026-12-01 | `001D1D50` | `ItemType_IsWeapon` -> `ItemType_GetRangedKind`, 0 -> 2 | 1 for the gun types 7, 8, 10-18, 2 for the bow and crossbow (9, 19), 0 for melee weapons |
+| 2026-12-01 | `001D1DA0` | `ItemType_IsShield` -> `ItemType_IsBow`, 0 -> 2 | true for weapon types 9 (bow) and 19 (crossbow); the game has no shields |
+| 2026-12-01 | `001D1DD0` | `ItemType_IsGun` -> `ItemType_IsFullAuto`, 0 -> 2 | true for weapon types 15 (submachine gun) and 16 (machine gun) |
+| 2026-12-01 | `001D1E00` | `ItemType_IsMagic` -> `ItemType_IsSniperRifle`, 0 -> 2 | true for weapon type 12, the sniper rifle |
+| 2026-12-01 | `001CD2D0` | `Equip_FindSlot` -> `Equip_IsStatusImmune`, 0 -> 2 | true when an equipped armour piece (slots 2-8) has a resist byte of 100 or more for the status (item order, hence the 3/4 swap); Player_AddStatus checks it before applying a status |
+| 2026-12-01 | `001CCC10` | `Equip_GetDurability` -> `Equip_AddWear`, 1 -> 3 | adds wear to an item, takes one durability point per ItemDefinition + 0x3E of it, keeps the remainder, returns whether the item broke |
+| 2026-12-01 | `001CC450` | `Equip_DamageWeapon` -> `Equip_WearRing`, 0 -> 2 | wears the item in slot 6 (the ring) by + 0x3F * (1 - 0.0007 * Concentration) and unequips broken items |
+| 2026-12-01 | `001CC5E0` | `Equip_DamageAmmo` -> `Equip_WearActiveWeapon`, 0 -> 2 | wears the weapon in the active hand (slot by bit 0 of PlayerData + 0x94) by 1 and unequips broken items |
+| 2026-12-01 | `001A03C0` | `Shop_SelectItem` -> `Shop_ConfirmRepair`, 0 -> 2 | prices the repair from the durability lost (doubled for a broken item) and checks it against the player's HP; message 164 (not enough HP) |
+| 2026-12-01 | `001A0850` | `Shop_BuyQuantity` -> `Shop_WithdrawQuantity`, 0 -> 2 | quantity up to the stored count; refuses with message 162 (cannot receive more) past 99 held |
+| 2026-12-01 | `001A0B00` | `Shop_SellQuantity` -> `Shop_DepositQuantity`, 0 -> 2 | quantity up to the held count; refuses with message 161 (cannot deposit more) past 99 stored |
+| 2026-12-01 | `001A0DB0` | `Shop_Repair` -> `Shop_ConfirmSell`, 0 -> 2 | prices the sale (ItemDefinition + 7 per unit, 5 or 1 in special cases) and refuses with message 165 (too many Cunes) past 99 |
+| 2026-12-01 | `001A1000` | `Shop_Heal` -> `Shop_BuyQuantity`, 0 -> 2 | quantity up to the stock and 99; refuses with message 160 (cannot buy more) past 99 held and 163 (not enough Cunes) |
+| 2026-12-01 | `001C7DC0` | `Player_TakeHit` -> `Player_TakeMagicHit`, 1 -> 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
+| 2026-12-01 | `001C8070` | `Player_TakeHitB` -> `Player_TakePhysicalHit`, 1 -> 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
 
 ## Functions
 
@@ -1436,12 +1464,12 @@ A certainty change without a rename is logged the same way.
 | `0019F890` | Notify_DrawGold | 0 |  |
 | `0019FA00` | Notify_DrawItemGold | 0 |  |
 | `0019FD00` | Inventory_Sort | 0 |  |
-| `001A03C0` | Shop_SelectItem | 0 |  |
+| `001A03C0` | Shop_ConfirmRepair | 2 | prices the repair from the durability lost (doubled for a broken item) and checks it against the player's HP; message 164 (not enough HP) |
 | `001A06B0` | Shop_Confirm | 0 |  |
-| `001A0850` | Shop_BuyQuantity | 0 |  |
-| `001A0B00` | Shop_SellQuantity | 0 |  |
-| `001A0DB0` | Shop_Repair | 0 |  |
-| `001A1000` | Shop_Heal | 0 |  |
+| `001A0850` | Shop_WithdrawQuantity | 2 | quantity up to the stored count; refuses with message 162 (cannot receive more) past 99 held |
+| `001A0B00` | Shop_DepositQuantity | 2 | quantity up to the held count; refuses with message 161 (cannot deposit more) past 99 stored |
+| `001A0DB0` | Shop_ConfirmSell | 2 | prices the sale (ItemDefinition + 7 per unit, 5 or 1 in special cases) and refuses with message 165 (too many Cunes) past 99 |
+| `001A1000` | Shop_BuyQuantity | 2 | quantity up to the stock and 99; refuses with message 160 (cannot buy more) past 99 held and 163 (not enough Cunes) |
 | `001A1380` | ShopProc_BackA | 0 |  |
 | `001A13F0` | ShopProc_BackB | 0 |  |
 | `001A1460` | Shop_Draw | 0 |  |
@@ -1780,8 +1808,8 @@ A certainty change without a rename is logged the same way.
 | `001C79B0` | Player_InitAttack | 0 |  |
 | `001C7A70` | Player_GetWeaponSegment | 0 |  |
 | `001C7CA0` | Player_ClampPitch | 0 |  |
-| `001C7DC0` | Player_TakeHit | 1 |  |
-| `001C8070` | Player_TakeHitB | 1 |  |
+| `001C7DC0` | Player_TakeMagicHit | 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
+| `001C8070` | Player_TakePhysicalHit | 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
 | `001C8320` | Player_ApplyDamage | 2 |  |
 | `001C8570` | Player_RollStatusEffect | 1 |  |
 | `001C88E0` | Player_AddStatus | 1 |  |
@@ -1836,8 +1864,8 @@ A certainty change without a rename is logged the same way.
 | `001CADF0` | Player_PlaceItem | 0 |  |
 | `001CAE90` | Player_ReleaseHeldItem | 0 |  |
 | `001CAEF0` | Player_UseItem | 1 |  |
-| `001CB980` | Player_OnEnemyKilled | 1 |  |
-| `001CBA30` | PlayerData_GetGold | 0 |  |
+| `001CB980` | Player_AddBaseStats | 3 | adds eight u16 to the base stats at PlayerData + 0x20 (clamped 0-999) and recalculates; called on an enemy's death and by the Soul Pot in the item menu |
+| `001CBA30` | PlayerData_GetCunes | 3 | returns the count of inventory entry 1 (PlayerData + 0xA6), item 1 being the Cune; the shop compares it with prices |
 | `001CBA60` | Inventory_RemoveOne | 1 |  |
 | `001CBA80` | Inventory_Consume | 0 |  |
 | `001CBC20` | Inventory_HasItem | 0 |  |
@@ -1849,24 +1877,24 @@ A certainty change without a rename is logged the same way.
 | `001CC250` | Equip_CheckAmmo | 0 |  |
 | `001CC390` | Item_GetMotionId | 0 |  |
 | `001CC3F0` | Inventory_GetEntry | 1 |  |
-| `001CC450` | Equip_DamageWeapon | 0 |  |
-| `001CC5E0` | Equip_DamageAmmo | 0 |  |
+| `001CC450` | Equip_WearRing | 2 | wears the item in slot 6 (the ring) by + 0x3F * (1 - 0.0007 * Concentration) and unequips broken items |
+| `001CC5E0` | Equip_WearActiveWeapon | 2 | wears the weapon in the active hand (slot by bit 0 of PlayerData + 0x94) by 1 and unequips broken items |
 | `001CC6F0` | Equip_DamageOnHit | 0 |  |
 | `001CC830` | Equip_DamageArmor | 0 |  |
-| `001CCC10` | Equip_GetDurability | 1 |  |
+| `001CCC10` | Equip_AddWear | 3 | adds wear to an item, takes one durability point per ItemDefinition + 0x3E of it, keeps the remainder, returns whether the item broke |
 | `001CCD30` | Equip_GetSlotEntry | 0 |  |
 | `001CCD90` | Equip_GetSlotItem | 1 |  |
 | `001CCDE0` | Item_GetType | 0 |  |
 | `001CCE30` | Inventory_Recount | 0 |  |
 | `001CCF00` | Equip_SetSlot | 0 |  |
 | `001CCF50` | Equip_Assign | 1 |  |
-| `001CD2D0` | Equip_FindSlot | 0 |  |
-| `001CD450` | Player_GetStat | 2 |  |
-| `001CD6C0` | Player_UpdateRegen | 1 |  |
-| `001CD980` | Player_GetLevelInfo | 0 |  |
-| `001CDEC0` | Player_GetWeight | 1 |  |
-| `001CDF80` | Player_UpdateMp | 1 |  |
-| `001CE200` | PlayerData_GetStatusTimer | 0 |  |
+| `001CD2D0` | Equip_IsStatusImmune | 2 | true when an equipped armour piece (slots 2-8) has a resist byte of 100 or more for the status (item order, hence the 3/4 swap); Player_AddStatus checks it before applying a status |
+| `001CD450` | Player_GetEquipEffect | 2 | scans the equipped items' special effect ids (ItemDefinition + 0x22/0x23) for an id and returns the largest or smallest value (+ 0x24/0x25) |
+| `001CD6C0` | Player_UpdateEquipEffects | 2 | per frame, applies the equipped special effects 8, 9, 11, 12 (HP/MP regen and loss every N frames) and 1-6 (inflict a status on the wearer) |
+| `001CD980` | Player_GetWorstStatus | 2 | returns the status index and level to show, level 2 effects first, then level 1; 7 is the overweight stage |
+| `001CDEC0` | Player_GetOverweightStage | 3 | compares the weight carried (ctl + 0x418) with the limit (+ 0x41A): 0 under, 1 over, 2 at least 10% over |
+| `001CDF80` | Player_UpdateStatusDamage | 2 | every 30 frames: Poison (status 0) costs 3 or 6 HP by level, Curse level 2 (status 4) 1 HP and 1 MP, overweight stage 2 at least 5 HP |
+| `001CE200` | PlayerData_GetStatusLevel | 3 | returns the level (the top byte of the status word) of a status, 0 while the status's immunity timer runs |
 | `001CE270` | PlayerData_ClearStatus | 0 |  |
 | `001CE2D0` | PlayerData_TickStatus | 0 |  |
 | `001CE370` | Player_ApplyEquipVisualA | 0 |  |
@@ -1874,8 +1902,8 @@ A certainty change without a rename is logged the same way.
 | `001CE660` | Player_UpdateEquipModelA | 1 |  |
 | `001CE7D0` | Player_UpdateEquipModel | 0 |  |
 | `001CEA50` | Player_RefreshEquipModel | 0 |  |
-| `001CEAA0` | Player_AddExp | 0 |  |
-| `001CEBA0` | PlayerData_ResetCounters | 0 |  |
+| `001CEAA0` | Player_AddHp | 3 | adds to PlayerData + 4 (HP), clamped to 0 and to + 0 (max HP); at 0 starts the death sequence; the game has no experience |
+| `001CEBA0` | PlayerData_TickBuffs | 2 | counts down the six u16 timers at PlayerData + 0x70, which Player_CalcAttack and Player_RecalcStats read as +50% attack and defense per damage type |
 | `001CEBF0` | Player_CalcAttack | 1 |  |
 | `001CEDC0` | Player_RecalcStats | 1 |  |
 | `001CF480` | Player_CalcStatsFor | 0 |  |
@@ -1883,15 +1911,15 @@ A certainty change without a rename is logged the same way.
 | `001D0000` | Stats_CalcDefense | 0 |  |
 | `001D0610` | Stats_AddWeighted | 1 |  |
 | `001D08E0` | Stats_CalcBase | 0 |  |
-| `001D10B0` | Stats_CalcMaxHp | 0 |  |
-| `001D1110` | Stats_CalcMaxMp | 0 |  |
+| `001D10B0` | Stats_CalcMaxMp | 3 | swapped with 001D1110: 500 + 4*s4 + 2*(s5+s6+s7) capped at 9999, the max MP formula Player_RecalcStats stores at PlayerData + 2 |
+| `001D1110` | Stats_CalcMaxHp | 3 | swapped with 001D10B0: 500 + 4*s0 + 2*(s1+s2+s3) capped at 9999, the max HP formula Player_RecalcStats stores at PlayerData + 0 |
 | `001D1170` | Stats_CalcWeight | 0 |  |
 | `001D1240` | Item_GetStatBlock | 0 |  |
-| `001D1CB0` | ItemType_GetCategory | 0 |  |
-| `001D1D50` | ItemType_IsWeapon | 0 |  |
-| `001D1DA0` | ItemType_IsShield | 0 |  |
-| `001D1DD0` | ItemType_IsGun | 0 |  |
-| `001D1E00` | ItemType_IsMagic | 0 |  |
+| `001D1CB0` | ItemType_IsTwoHanded | 2 | true for weapon types 2, 4, 6, 9, 11-13, 15-19: the two-handed swords, hammers and axes, bows, crossbows and long guns |
+| `001D1D50` | ItemType_GetRangedKind | 2 | 1 for the gun types 7, 8, 10-18, 2 for the bow and crossbow (9, 19), 0 for melee weapons |
+| `001D1DA0` | ItemType_IsBow | 2 | true for weapon types 9 (bow) and 19 (crossbow); the game has no shields |
+| `001D1DD0` | ItemType_IsFullAuto | 2 | true for weapon types 15 (submachine gun) and 16 (machine gun) |
+| `001D1E00` | ItemType_IsSniperRifle | 2 | true for weapon type 12, the sniper rifle |
 | `001D1E10` | PlayerData_GetEquipEntry | 0 |  |
 | `001D1E80` | Attack_PlaySe | 0 |  |
 | `001D1F20` | Attack_SpawnSfx | 0 |  |

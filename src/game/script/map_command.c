@@ -1332,7 +1332,7 @@ void MapCmd_GetPlayerStat2(ScriptCmd *o)
 {
     s32 v = o->args[0].v.i;
     s32 *p = Script_GetArgPtr(o, 1);
-    *p = PlayerData_GetStatusTimer(v);
+    *p = PlayerData_GetStatusLevel(v);
 }
 
 void MapCmd_SetPlayerFlags(ScriptCmd *a0) {

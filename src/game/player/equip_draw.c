@@ -439,8 +439,8 @@ void Player_CalcStats(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2,
     }
     Player_CalcStatsFor(a0, 0, a1, 0, &ids, col, 3);
     *a2 = Stats_CalcWeight();
-    *a3 = Stats_CalcMaxMp(a0);
-    *t0 = Stats_CalcMaxHp(a0);
+    *a3 = Stats_CalcMaxHp(a0);
+    *t0 = Stats_CalcMaxMp(a0);
 }
 
 void EquipProc_Pos(s32 i, A *a, B *b) {

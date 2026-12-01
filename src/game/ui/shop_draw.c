@@ -178,12 +178,12 @@ void Shop_Open(s32 a0) {
     }
     switch (gShopBss_004A331C[0]) {
     case 0: Shop_Update((void *)a0); break;
-    case 1: Shop_Heal(a0); break;
-    case 2: Shop_Repair(a0); break;
-    case 3: Shop_SellQuantity(a0); break;
-    case 4: Shop_BuyQuantity(a0); break;
+    case 1: Shop_BuyQuantity(a0); break;
+    case 2: Shop_ConfirmSell(a0); break;
+    case 3: Shop_DepositQuantity(a0); break;
+    case 4: Shop_WithdrawQuantity(a0); break;
     case 5: Shop_Confirm(a0); break;
-    case 6: Shop_SelectItem(a0); break;
+    case 6: Shop_ConfirmRepair(a0); break;
     }
 }
 

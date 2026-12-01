@@ -2,7 +2,7 @@
 #include "game/item.h"
 #include "game/player.h"
 typedef struct { char pad[0x80]; char sub[1]; } T;
-typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x1A]; u8 s[6]; u8 pad2[0x90-0x2C]; } E_Equip_FindSlot;
+typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x1A]; u8 s[6]; u8 pad2[0x90-0x2C]; } E_Equip_IsStatusImmune;
 void * PlayerData_Get(void);
 void Player_RecalcStats(s32 v);
 ItemDefinition* Item_GetTable(void);
@@ -88,8 +88,8 @@ static inline s16 slot(s32 arg0) {
     return -1;
 }
 
-s32 Equip_FindSlot(s32 a0) {
-    E_Equip_FindSlot *base = (E_Equip_FindSlot *)Item_GetTable();
+s32 Equip_IsStatusImmune(s32 a0) {
+    E_Equip_IsStatusImmune *base = (E_Equip_IsStatusImmune *)Item_GetTable();
     s32 i;
     s16 idx;
     for (i = 2; i <= 8; i++) {

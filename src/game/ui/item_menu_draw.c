@@ -393,7 +393,7 @@ void ItemMenu_Update(Menu *m) {
         }
     } else if (m->buttons & 0x2000) {
         if (gItemMenuDrawSbss_002021EC == 0) {
-            Player_OnEnemyKilled(gItemMenuDrawBss_004A32A0);
+            Player_AddBaseStats(gItemMenuDrawBss_004A32A0);
             memset(gItemMenuDrawBss_004A32A0, 0, 0x10);
             Player_RecalcStats(3);
             Player_RefreshEquipModel(1);

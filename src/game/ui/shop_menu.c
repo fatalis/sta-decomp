@@ -80,7 +80,7 @@ ItemDefinition* Item_GetTable(void);
 void *Inventory_GetEntry(s32);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
-s16 PlayerData_GetGold(void);
+s16 PlayerData_GetCunes(void);
 
 
 void Menu_DrawHelpText(s32 a0, s32 a1) {
@@ -703,7 +703,7 @@ void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
             Text_Draw(o->x38, o->x3C, 0.9f, (void *)D_001FE798, 0, c2);
         }
         if (id == 0x65) {
-            sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, PlayerData_GetGold());
+            sprintf(gShopMenuBss_004BAA70, (void *)D_001FE7A0, PlayerData_GetCunes());
             Text_Draw(o->x38, o->x3C, 0.9f, gShopMenuBss_004BAA70, 2, c2);
         }
     }

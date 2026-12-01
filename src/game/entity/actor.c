@@ -787,9 +787,9 @@ void Combat_ProcessHit(s8 *a0, A2 *a1, s8 *a2, s32 a3) {
         r = 1;
         if (Player_IsBusy()) return;
         if (a1->f31.b1) {
-            Player_TakeHit(a1);
+            Player_TakeMagicHit(a1);
         } else {
-            r = (u8)Player_TakeHitB(a1, a0);
+            r = (u8)Player_TakePhysicalHit(a1, a0);
         }
         if (a0 == 0) return;
         if (Ent_IsNull0(a0)) return;

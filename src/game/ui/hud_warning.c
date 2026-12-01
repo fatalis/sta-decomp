@@ -110,7 +110,7 @@ void Hud_DrawOverlay(void) {
         GsPkt_Flush();
         Hud_DrawQuad(-0x140, -224.0f + (f32)gHudWarningSbss_002022E0, 0x140, 224.0f - (f32)gHudWarningSbss_002022E0, (k << 24) | 0x80, 1, 0);
     }
-    i = PlayerData_GetStatusTimer(2);
+    i = PlayerData_GetStatusLevel(2);
     if (i != 0) {
         t = gHudWarningSdata_00201E28;
         c = t.c[i - 1] << 24;

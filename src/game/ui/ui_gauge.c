@@ -1144,7 +1144,7 @@ void MenuProc_DrawWeight(Rec40h *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight 
         if (a3 == NULL) break;
         gUiGaugeBss_0048CE40[0] = 0;
         for (i = 0; i < 6; i++) {
-            r = PlayerData_GetStatusTimer(i);
+            r = PlayerData_GetStatusLevel(i);
             if (r == 0) {
                 gUiGaugeBss_0048D040[i] = 0.0f;
                 if (gMenuProcDrawWeightSbss_00202078 == i) {

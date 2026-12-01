@@ -5,10 +5,10 @@
 InventoryEntry *Inventory_GetEntry(s16);
 typedef struct { u8 p:2; u8 v:1; u8 b3:1; u8 b4:1; } B;
 typedef struct { u8 pad[4]; s16 x4; } R;
-typedef struct { u8 pad[4]; u8 max; } K_Shop_BuyQuantity;
-typedef struct { u8 pad[7]; u8 lv; u8 pad8[0x88]; } E_Shop_Repair;
-typedef struct { u8 pad[6]; u8 lv; u8 pad7[0x89]; } E_Shop_Heal;
-typedef struct { u8 pad[2]; u8 n; u8 p3[2]; u8 kind; } K_Shop_Heal;
+typedef struct { u8 pad[4]; u8 max; } K_Shop_WithdrawQuantity;
+typedef struct { u8 pad[7]; u8 lv; u8 pad8[0x88]; } E_Shop_ConfirmSell;
+typedef struct { u8 pad[6]; u8 lv; u8 pad7[0x89]; } E_Shop_BuyQuantity;
+typedef struct { u8 pad[2]; u8 n; u8 p3[2]; u8 kind; } K_Shop_BuyQuantity;
 extern s32 gShopBss_004A32E0[0x4];
 extern s32 gShopBss_004A32E4[];
 extern s32 gShopBss_004A32E8[];
@@ -29,7 +29,7 @@ void Snd_PlaySe(s32, u8);
 void * Inventory_GetSlot(s16);
 
 
-void Shop_SelectItem(s32 arg0_in) {
+void Shop_ConfirmRepair(s32 arg0_in) {
     Rec10i * arg0 = (Rec10i *)arg0_in;
 
     s32 id;
@@ -120,7 +120,7 @@ void Shop_Confirm(s32 a0_in) {
 }
 
 
-void Shop_BuyQuantity(s32 a0_in) {
+void Shop_WithdrawQuantity(s32 a0_in) {
     s8 * a0 = (s8 *)a0_in;
 
     s16 n; s32 m; u8 c;
@@ -149,8 +149,8 @@ void Shop_BuyQuantity(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x20) {
         D_004A3312[0]++;
         m = D_004A3312[0];
-        if (((K_Shop_BuyQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max < m) {
-            D_004A3312[0] = ((K_Shop_BuyQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max;
+        if (((K_Shop_WithdrawQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max < m) {
+            D_004A3312[0] = ((K_Shop_WithdrawQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max;
             return;
         }
         Snd_PlaySe(0x6A, *(u8 *)(a0 + 0xE));
@@ -183,7 +183,7 @@ void Shop_BuyQuantity(s32 a0_in) {
 }
 
 
-void Shop_SellQuantity(s32 a0_in) {
+void Shop_DepositQuantity(s32 a0_in) {
     s8 * a0 = (s8 *)a0_in;
 
     s16 n; s32 m; u8 c;
@@ -221,7 +221,7 @@ void Shop_SellQuantity(s32 a0_in) {
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
         n = D_004A3312[0];
-        c = ((K_Shop_BuyQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max;
+        c = ((K_Shop_WithdrawQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->max;
         if ((s16)n + c > 99) {
             MenuProc_Set(gShopBss_004A32E0, 0xA1, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(gShopBss_004A32E0);
@@ -246,11 +246,11 @@ void Shop_SellQuantity(s32 a0_in) {
 }
 
 
-void Shop_Repair(s32 a0_in) {
+void Shop_ConfirmSell(s32 a0_in) {
     s8 * a0 = (s8 *)a0_in;
 
     s32 id;
-    E_Shop_Repair *t;
+    E_Shop_ConfirmSell *t;
     s16 m;
     s16 r;
 
@@ -276,7 +276,7 @@ void Shop_Repair(s32 a0_in) {
         } else {
             m = t[id].lv;
         }
-        r = PlayerData_GetGold();
+        r = PlayerData_GetCunes();
         if (r + D_004A3312[0] * m > 99) {
             MenuProc_Set(gShopBss_004A32E0, 0xA5, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(gShopBss_004A32E0);
@@ -297,12 +297,12 @@ void Shop_Repair(s32 a0_in) {
 }
 
 
-void Shop_Heal(s32 a0_in) {
+void Shop_BuyQuantity(s32 a0_in) {
     s8 * a0 = (s8 *)a0_in;
 
     s32 m;
     s32 id;
-    E_Shop_Heal *t;
+    E_Shop_BuyQuantity *t;
     s16 k;
     s16 r;
 
@@ -330,8 +330,8 @@ void Shop_Heal(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x20) {
         D_004A3312[0]++;
         m = D_004A3312[0];
-        if (((K_Shop_Heal *)Inventory_GetSlot(gShopBss_004A3310[0]))->n < m) {
-            D_004A3312[0] = ((K_Shop_Heal *)Inventory_GetSlot(gShopBss_004A3310[0]))->n;
+        if (((K_Shop_BuyQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->n < m) {
+            D_004A3312[0] = ((K_Shop_BuyQuantity *)Inventory_GetSlot(gShopBss_004A3310[0]))->n;
         } else {
             Snd_PlaySe(0x6A, *(u8 *)(a0 + 0xE));
         }
@@ -350,12 +350,12 @@ void Shop_Heal(s32 a0_in) {
         }
         id = (u16)gShopBss_004A3310[0];
         t = Item_GetTable();
-        if (((K_Shop_Heal *)Inventory_GetSlot(id))->kind == 2) {
+        if (((K_Shop_BuyQuantity *)Inventory_GetSlot(id))->kind == 2) {
             k = 5;
         } else {
             k = t[id].lv;
         }
-        r = PlayerData_GetGold();
+        r = PlayerData_GetCunes();
         if (!(r < D_004A3312[0] * k)) {
             gShopBss_004A3318[0] = gShopBss_004A331C[0];
             ((Rec1d *)gShopBss_004A332C)[0].b2 = 1;

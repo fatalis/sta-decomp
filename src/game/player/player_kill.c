@@ -4,7 +4,7 @@
 s32 Player_UpdateEquipModel(s32, s32);
 s32 Player_RecalcStats(s32, u16, s32);
 
-void Player_OnEnemyKilled(void * arg0) {
+void Player_AddBaseStats(void * arg0) {
   s32 temp_v0;
   s32 var_v0;
   s32 var_a2;
@@ -41,6 +41,6 @@ void Player_OnEnemyKilled(void * arg0) {
   }
 }
 
-s64 PlayerData_GetGold(void) {
+s64 PlayerData_GetCunes(void) {
     return (s64) ((s64) M2C_FIELD(PlayerData_Get(), u8 *, 0xA6) << 0x30) >> 0x30;
 }

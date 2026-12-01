@@ -55,10 +55,10 @@ void Item_GetStatBlock(void * d_in, s16 idx, u8 k) {
     }
 }
 
-s32 ItemType_GetCategory(s32 x) { switch (x) { case 2: case 4: case 6: case 9: case 11: case 12: case 13: case 15: case 16: case 17: case 18: case 19: return 1; } return 0; }
+s32 ItemType_IsTwoHanded(s32 x) { switch (x) { case 2: case 4: case 6: case 9: case 11: case 12: case 13: case 15: case 16: case 17: case 18: case 19: return 1; } return 0; }
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-s32 ItemType_IsWeapon(s32 x) {
+s32 ItemType_GetRangedKind(s32 x) {
     switch (x) {
     case 7: case 8: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18:
         return 1;
@@ -68,10 +68,10 @@ s32 ItemType_IsWeapon(s32 x) {
     return 0;
 }
 
-s32 ItemType_IsShield(s32 v) { if (v == 9 || v == 19) return 1; return 0; }
+s32 ItemType_IsBow(s32 v) { if (v == 9 || v == 19) return 1; return 0; }
 
-s32 ItemType_IsGun(s32 v) { if (v == 15 || v == 16) return 1; return 0; }
+s32 ItemType_IsFullAuto(s32 v) { if (v == 15 || v == 16) return 1; return 0; }
 
-s32 ItemType_IsMagic(s32 arg0) {
+s32 ItemType_IsSniperRifle(s32 arg0) {
     return arg0 == 0xC;
 }

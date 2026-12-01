@@ -27,7 +27,7 @@ s32 Combat_RandomizeDamage(s8 * a0_in, u16 * a1, s32 a2) {
     else s2 *= 0.3f;
     r = s1 + s2;
     if (!a2) r *= a0->xC;
-    if (Player_GetStat(0xE, &b, 1, 1)) {
+    if (Player_GetEquipEffect(0xE, &b, 1, 1)) {
         if (rand() % 100 < b) r *= 1.5f;
     }
     return r;
