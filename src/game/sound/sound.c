@@ -12,6 +12,7 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/libsdr.h"
+#include "game/core.h"
 
 extern u8 sound_sbss_00201ED4[4];
 extern u8 D_0022EC17[];
@@ -452,8 +453,6 @@ extern s32 sound_bank_load_bss_0022F050[];
 extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
-
 void Snd_Update(void) {
     s32 i;
     SndCh *s;
@@ -659,7 +658,7 @@ s32 Snd_LoadSystemBank(MemPool *pool) {
 
     sound_sbss_00201ED4[0] = 1;
     SndCh_StopGroup(0);
-    Arc_LoadFile(0xE728760E, (s8 *)pool, (s8 ***)(&sound_start_sbss_00201EBC), (u32 *)(&sz));
+    Arc_LoadFile(0xE728760E, pool, &sound_start_sbss_00201EBC, (u32 *)(&sz));
     p = *sound_start_sbss_00201EBC;
     switch (*(s32 *)p) {
     case 0x4D415453:

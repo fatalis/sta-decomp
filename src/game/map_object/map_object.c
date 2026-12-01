@@ -213,7 +213,7 @@ void Map_GetFile(s32 n, u8 *name, s32 *size) {
     }
     if (size) {
         h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize(h);
+        *size = File_GetBufSize(h);
         File_Close(h);
     }
 }
@@ -225,7 +225,7 @@ static inline void ld(s32 n, s32 *size) {
     sprintf(buf, D_001FDA80, n);
     if (size) {
         h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize(h);
+        *size = File_GetBufSize(h);
         File_Close(h);
     }
 }

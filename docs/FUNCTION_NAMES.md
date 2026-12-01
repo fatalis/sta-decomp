@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 209 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 711 |
-| 0 | best guess from shape and callees | 1185 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 214 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
+| 0 | best guess from shape and callees | 1181 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -140,6 +140,11 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E2610` | `GsText_PrintId` -> `GsText_Print`, 0 -> 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
 | 2026-12-01 | `001E26F8` | `GsText_PrintIdAt` -> `GsText_PrintAt`, 0 -> 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
 | 2026-12-01 | `00131520` | `Snd_PlaySeVolPan` -> `Snd_PlaySeAtHandle`, 1 -> 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
+| 2026-12-01 | `0015A2F0` | `File_GetSize` -> `File_GetEntry`, 1 -> 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| 2026-12-01 | `0015A350` | `File_GetOffset` -> `File_GetSize`, 0 -> 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
+| 2026-12-01 | `0015A300` | `File_GetSectorOrSize` -> `File_GetBufSize`, 0 -> 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
+| 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 
 ## Functions
 
@@ -824,9 +829,9 @@ A certainty change without a rename is logged the same way.
 | `00159D10` | File_HashName | 3 |  |
 | `00159DD0` | Arc_LoadFile | 2 |  |
 | `0015A080` | Arc_LoadFileTo | 1 |  |
-| `0015A2F0` | File_GetSize | 1 |  |
-| `0015A300` | File_GetSectorOrSize | 0 |  |
-| `0015A350` | File_GetOffset | 0 |  |
+| `0015A2F0` | File_GetEntry | 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| `0015A300` | File_GetBufSize | 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| `0015A350` | File_GetSize | 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
 | `0015A3A0` | File_WaitRead | 1 |  |
 | `0015A470` | File_Read | 2 |  |
 | `0015AB80` | File_Close | 2 |  |
@@ -2204,9 +2209,9 @@ A certainty change without a rename is logged the same way.
 | `001E0F30` | GlowFx_SetParams | 0 |  |
 | `001E1050` | GlowFx_Start | 0 |  |
 | `001E1200` | GlowFx_Init | 0 |  |
-| `001E1250` | MapSe_StreamUpdate | 0 |  |
+| `001E1250` | ImageLoader_Update | 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 | `001E1570` | ImageLoader_Request | 1 |  |
-| `001E1760` | ImageLoader_SetFlag | 0 |  |
+| `001E1760` | ImageLoader_SetPool | 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | `001E1770` | ImageLoader_Init | 0 |  |
 | `001E1810` | MapSe_BindBank | 0 |  |
 | `001E19A0` | MapSe_LoadTask | 1 |  |

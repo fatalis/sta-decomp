@@ -141,7 +141,7 @@ void Strm_Update(void);
 s32 Bgm_DrvGetStatus(void);
 s32 Bgm_GetState(void);
 s32 Bgm_SetTrackParam(s32 i, void *p1_in, s32 p2, s32 p3, u16 p4, u16 p5);
-void ImageLoader_SetFlag(MemPool *pool);
+void ImageLoader_SetPool(MemPool *pool);
 s32 Snd_LoadSystemBank(MemPool *pool);
 s32 Se_BindBank(s32 j, s32 i);
 s32 Se_FindFreeBank(void);
