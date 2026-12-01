@@ -8,35 +8,6 @@
 #include "game/sound_types.h"
 
 typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    f32 pad0C;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s8 s1C;
-    f32 pos[4];
-    f32 v[4];
-} Rec40e;
-
-typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    s32 xC;
-    f32 f10;
-    s32 id2;
-    s32 h2;
-    s8 s1C;
-    u8 pad1D;
-    s16 x1E;
-    f32 pos[4];
-    f32 pad30[4];
-    f32 box[4];
-} S_SndEmit_Update3D;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
@@ -183,7 +154,7 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1);
 s32 SndCh_SetPositionStatic(s32 arg0, f32 *v);
 s32 SndDrv_CallWithData(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 *SndDrv_GetRecvBuffer(void);
-void SndEmit_SpawnFromMap(s32 arg0);
+void SndEmit_SpawnFromMap(struct MapObjArea *area);
 void Snd_LoadBank(void *request_in);
 void Snd_SetMasterVolume(s32 v);
 void Snd_SetStreamParamF054(s32 arg0, s32 unused1);

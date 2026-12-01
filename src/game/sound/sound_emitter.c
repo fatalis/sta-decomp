@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/sound.h"
+#include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
@@ -10,95 +11,11 @@
 
 typedef struct {
     s32 a;
-    s32 b;
-    char p8[0x10];
-    s32 x18;
-    char p1c;
-    u8 b1d;
-    s16 h1e;
-    char p20[0x30];
-} Rec50;
-
-typedef struct {
-    s32 a;
     u32 size;
     s32 b;
     s32 c;
     s8 data[1];
 } H;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    char p8[0x10];
-    s32 x18;
-    char p1c[2];
-    s16 h1e;
-    char p20[0x30];
-} E_SndEmit_StopAllA;
-
-typedef struct {
-    u8 pad[0x1D];
-    s8 b1D;
-    s16 h1E;
-    u8 pad2[0x30];
-} S_SndEmit_Update;
-
-typedef struct {
-    char p0[0x1D];
-    s8 b1d;
-    s16 h1e;
-    f32 v20[4];
-    f32 v30[4];
-    char p40[0x10];
-} E_SndEmit_OffsetPositions;
-
-typedef struct {
-    Vec a;
-    Vec b;
-    u16 id;
-    u16 type;
-    f32 f24;
-    s32 f28;
-    s32 pad2c;
-    u8 f30;
-    u8 f31;
-    u16 f32_;
-    f32 s34, s38, s3c;
-} Src;
-
-typedef struct {
-    s32 id;
-    s32 m1;
-    f32 f8;
-    s32 fc;
-    f32 f10;
-    s32 f14;
-    s32 f18;
-    u8 f1c;
-    s8 used;
-    u16 type;
-    Vec v20;
-    Vec v30;
-    f32 s40, s44, s48;
-    s32 pad4c;
-} Obj;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 x8;
-    char pc[4];
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    u8 b1c;
-    u8 b1d;
-    s16 h1e;
-    f32 v20[4];
-    f32 v30[4];
-    char p40[0x10];
-} E_SndEmit_Init;
 
 typedef struct {
     u8 b0 : 1;
@@ -124,7 +41,7 @@ extern Flags8 sound_bank_load_bss_0022EC40[];
 extern s32 sound_bank_load_bss_0022F040[0x4];
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-E_SndEmit_StopAllA D_0026F0D0[0x40];
+SndEmitter snd_emit_0026F0D0[0x40];
 f32 D_0026F090[0x10];
 
 extern f32 sound_emitter_bss_002F16C0[];
@@ -136,9 +53,9 @@ extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
 extern s32 sound_bank_load_bss_00222BC0[0x2800];
 
-void SndEmit_Update3D(S_SndEmit_Update3D *o);
-void SndEmit_UpdateAmbientRandom(Rec40e *o);
-void SndEmit_UpdateLooping(Rec40e *o);
+void SndEmit_Update3D(SndEmitter *o);
+void SndEmit_UpdateAmbientRandom(SndEmitter *o);
+void SndEmit_UpdateLooping(SndEmitter *o);
 s32 Snd_PlaySeAttached(s32 arg0, s8 arg1, f32 *arg2);
 s32 Snd_PlaySe(s32 arg0, s8 arg1);
 s32 Snd_StartRequest(void);
@@ -226,16 +143,16 @@ s32 Snd_StopStream(s32 i) {
 
 void SndEmit_StopAllA(void) {
     s32 n = 64;
-    E_SndEmit_StopAllA *e = D_0026F0D0;
+    SndEmitter *e = snd_emit_0026F0D0;
 
     while (n--) {
-        if (e->b != -1) {
-            SndCh_Stop(e->b);
-            e->b = -1;
+        if (e->ch != -1) {
+            SndCh_Stop(e->ch);
+            e->ch = -1;
         }
-        if (e->h1e == 2 || e->h1e == 3) {
-            SndCh_Stop(e->x18);
-            e->x18 = -1;
+        if (e->type == 2 || e->type == 3) {
+            SndCh_Stop(e->ch2);
+            e->ch2 = -1;
         }
         e++;
     }
@@ -246,7 +163,7 @@ void SndEmit_SetEnabled(s32 arg0) {
 }
 
 void SndEmit_Update(void) {
-    S_SndEmit_Update *p;
+    SndEmitter *p;
     s32 n;
 
     if (sound_emitter_sbss_00201ED8 != 0) {
@@ -256,14 +173,14 @@ void SndEmit_Update(void) {
     if ((*(u8 *)&sound_emitter_sdata_00201C38) != 0) {
         sceVu0InversMatrix(D_0026F090, sound_emitter_bss_002F16C0);
         n = 0x40;
-        p = D_0026F0D0;
+        p = snd_emit_0026F0D0;
         while (n--) {
-            if (p->b1D) {
-                if (p->h1E == 0) {
+            if (p->active) {
+                if (p->type == 0) {
                     SndEmit_UpdateLooping(p);
-                } else if (p->h1E == 1) {
+                } else if (p->type == 1) {
                     SndEmit_UpdateAmbientRandom(p);
-                } else if (p->h1E == 2 || p->h1E == 3) {
+                } else if (p->type == 2 || p->type == 3) {
                     SndEmit_Update3D(p);
                 }
             }
@@ -274,13 +191,13 @@ void SndEmit_Update(void) {
 
 void SndEmit_OffsetPositions(f32 *v) {
     s32 n = 64;
-    E_SndEmit_OffsetPositions *e = D_0026F0D0;
+    SndEmitter *e = snd_emit_0026F0D0;
 
     while (n--) {
-        if (e->b1d) {
-            sceVu0AddVector(e->v20, e->v20, v);
-            if (e->h1e == 1) {
-                sceVu0AddVector(e->v30, e->v30, v);
+        if (e->active) {
+            sceVu0AddVector(e->pos, e->pos, v);
+            if (e->type == 1) {
+                sceVu0AddVector(e->unk_30, e->unk_30, v);
             }
         }
         e++;
@@ -291,105 +208,105 @@ void SndEmit_OffsetPositions(f32 *v) {
 
 void SndEmit_StopAllB(void) {
     s32 n = 64;
-    Rec50 *e = D_0026F0D0;
+    SndEmitter *e = snd_emit_0026F0D0;
 
     while (n--) {
-        if (e->b != -1) {
-            SndCh_Stop(e->b);
-            e->b = -1;
+        if (e->ch != -1) {
+            SndCh_Stop(e->ch);
+            e->ch = -1;
         }
-        if (e->h1e == 2 || e->h1e == 3) {
-            SndCh_Stop(e->x18);
-            e->x18 = -1;
+        if (e->type == 2 || e->type == 3) {
+            SndCh_Stop(e->ch2);
+            e->ch2 = -1;
         }
-        e->b1d = 0;
+        e->active = 0;
         e++;
     }
 }
 
 void SndEmit_KillAll(void) {
     s32 n = 64;
-    Rec50 *e = D_0026F0D0;
+    SndEmitter *e = snd_emit_0026F0D0;
 
     while (n--) {
-        if (e->b != -1) {
-            SndCh_StopNow(e->b);
-            e->b = -1;
+        if (e->ch != -1) {
+            SndCh_StopNow(e->ch);
+            e->ch = -1;
         }
-        if ((e->h1e == 2 || e->h1e == 3) && e->h1e != -1) {
-            SndCh_StopNow(e->x18);
-            e->x18 = -1;
+        if ((e->type == 2 || e->type == 3) && e->type != -1) {
+            SndCh_StopNow(e->ch2);
+            e->ch2 = -1;
         }
-        e->b1d = 0;
+        e->active = 0;
         e++;
     }
 }
 
-void SndEmit_SpawnFromMap(s32 arg0) {
-    Src *s;
-    Obj *o;
+void SndEmit_SpawnFromMap(MapObjArea *area) {
+    MapSeSource *s;
+    SndEmitter *o;
     s32 i;
     s32 j;
 
-    for (i = 0; i < *(u16 *)(arg0 + 0x7A); i++) {
-        s = &(*(Src **)(arg0 + 0x14C))[i];
+    for (i = 0; i < area->se_count; i++) {
+        s = &((MapSeSource *)area->se)[i];
         o = NULL;
         for (j = 0; j < 0x40; j++) {
-            if (((Obj *)D_0026F0D0)[j].used == 0) {
-                o = &((Obj *)D_0026F0D0)[j];
+            if (snd_emit_0026F0D0[j].active == 0) {
+                o = &snd_emit_0026F0D0[j];
                 break;
             }
         }
         if (o == NULL) {
             return;
         }
-        o->id = s->id;
-        o->m1 = -1;
-        o->f8 = s->a.w;
+        o->sound_id = s->sound_id;
+        o->ch = -1;
+        o->radius = s->pos[3];
         if (s->type == 2 || s->type == 3) {
-            o->f14 = s->f32_;
-            o->f18 = -1;
+            o->sound_id2 = s->sound_id2;
+            o->ch2 = -1;
         } else {
-            *(f32 *)&o->f18 = *(f32 *)&s->f28;
-            *(f32 *)&o->f14 = s->b.w;
+            o->unk_18 = s->unk_28;
+            o->unk_14 = s->unk_10[3];
         }
-        o->f10 = s->f24;
-        o->f1c = s->f30;
-        sceVu0CopyVector(&o->v20, &s->a);
-        sceVu0AddVector(&o->v20, &o->v20, (Vec *)(arg0 + 0x10));
-        sceVu0CopyVector(&o->v30, &s->b);
-        o->v20.w = 1.0f;
-        o->v30.w = 1.0f;
+        o->falloff = s->falloff;
+        o->volume = s->volume;
+        sceVu0CopyVector(o->pos, s->pos);
+        sceVu0AddVector(o->pos, o->pos, &area->offset);
+        sceVu0CopyVector(o->unk_30, s->unk_10);
+        o->pos[3] = 1.0f;
+        o->unk_30[3] = 1.0f;
         o->type = s->type;
-        o->fc = s->f31;
-        o->s40 = 0.5f * s->s34;
-        o->s44 = 0.5f * s->s38;
-        o->s48 = 0.5f * s->s3c;
-        o->used = 1;
+        o->use_box = s->use_box;
+        o->box[0] = 0.5f * s->size[0];
+        o->box[1] = 0.5f * s->size[1];
+        o->box[2] = 0.5f * s->size[2];
+        o->active = 1;
     }
 }
 
 void SndEmit_Init(void) {
     s32 n = 64;
-    E_SndEmit_Init *e = D_0026F0D0;
+    SndEmitter *e = snd_emit_0026F0D0;
 
     while (n--) {
-        e->a = -1;
-        e->b = -1;
-        e->x18 = 0;
-        e->x14 = 0;
-        e->x10 = 0;
-        e->x8 = 0;
-        e->b1c = 0;
-        e->b1d = 0;
-        e->h1e = 0;
-        sceVu0CopyVector(e->v20, matrix_from_data_001F2160);
-        sceVu0CopyVector(e->v30, matrix_from_data_001F2160);
+        e->sound_id = -1;
+        e->ch = -1;
+        e->ch2 = 0;
+        e->sound_id2 = 0;
+        e->falloff = 0;
+        e->radius = 0;
+        e->volume = 0;
+        e->active = 0;
+        e->type = 0;
+        sceVu0CopyVector(e->pos, matrix_from_data_001F2160);
+        sceVu0CopyVector(e->unk_30, matrix_from_data_001F2160);
         e++;
     }
 }
 
-void SndEmit_Update3D(S_SndEmit_Update3D *o) {
+void SndEmit_Update3D(SndEmitter *o) {
     f32 d[4];
     f32 e[4];
     f32 w[4];
@@ -402,36 +319,36 @@ void SndEmit_Update3D(S_SndEmit_Update3D *o) {
     f32 dd;
 
     sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
-    if (o->xC == 0) {
+    if (o->use_box == 0) {
         dist = sceVu0InnerProduct(d, d);
-        g = o->r + o->f10;
+        g = o->radius + o->falloff;
         in = dist < g * g;
     } else {
         sceVu0ApplyMatrix(e, D_0026F090, matrix_from_data_001F2160);
         d[0] = fabsf(o->pos[0] - e[0]);
         d[1] = fabsf(o->pos[1] - e[1]);
         d[2] = fabsf(o->pos[2] - e[2]);
-        if (d[0] <= o->box[0] + o->f10 && d[1] <= o->box[1] + o->f10 &&
-                d[2] <= o->box[2] + o->f10) {
+        if (d[0] <= o->box[0] + o->falloff && d[1] <= o->box[1] + o->falloff &&
+                d[2] <= o->box[2] + o->falloff) {
             in = 1;
         } else {
             in = 0;
         }
     }
-    if (o->x1E == 3) {
-        if (o->xC == 0) {
+    if (o->type == 3) {
+        if (o->use_box == 0) {
             if (in) {
                 dist = sqrtf(sceVu0InnerProduct(d, d));
-                ex = o->r;
+                ex = o->radius;
                 if (!(dist <= ex)) {
                     ex = dist - ex;
                     g = 0.0f;
-                    if (!(o->f10 <= g)) {
-                        g = expf(-4.84418678f / o->f10 * ex);
+                    if (!(o->falloff <= g)) {
+                        g = expf(-4.84418678f / o->falloff * ex);
                     }
-                    vol = (s32)(o->s1C * g);
+                    vol = (s32)(o->volume * g);
                 } else {
-                    vol = o->s1C;
+                    vol = o->volume;
                 }
             }
         } else {
@@ -441,109 +358,110 @@ void SndEmit_Update3D(S_SndEmit_Update3D *o) {
                 w[2] = d[2] > o->box[2] ? d[2] - o->box[2] : 0.0f;
                 w[3] = 1.0f;
                 dd = sqrtf(sceVu0InnerProduct(w, w));
-                if (!(o->f10 <= dd)) {
-                    if (!(o->f10 <= 0.0f)) {
-                        expf(-4.84418678f / o->f10 * dd);
+                if (!(o->falloff <= dd)) {
+                    if (!(o->falloff <= 0.0f)) {
+                        expf(-4.84418678f / o->falloff * dd);
                     }
                 } else {
-                    vol = o->s1C;
+                    vol = o->volume;
                 }
             }
         }
     }
-    if (o->h == -1) {
+    if (o->ch == -1) {
         if (in) {
-            o->h = Snd_PlaySe(o->id, o->s1C);
-            if (o->x1E == 2) {
-                SndCh_SetPitch(o->h, 0);
-                SndCh_SetVolume(o->h, -1);
+            o->ch = Snd_PlaySe(o->sound_id, o->volume);
+            if (o->type == 2) {
+                SndCh_SetPitch(o->ch, 0);
+                SndCh_SetVolume(o->ch, -1);
             } else {
-                SndCh_SetVolume(o->h, vol);
+                SndCh_SetVolume(o->ch, vol);
             }
         }
     } else {
         if (!in) {
-            SndCh_Stop(o->h);
-            o->h = -1;
+            SndCh_Stop(o->ch);
+            o->ch = -1;
         }
-        if (SndCh_IsPlaying(o->h) == 0) {
-            o->h = -1;
+        if (SndCh_IsPlaying(o->ch) == 0) {
+            o->ch = -1;
         } else {
-            SndCh_SetVolume(o->h, vol);
+            SndCh_SetVolume(o->ch, vol);
         }
     }
-    if (o->h2 == -1) {
+    if (o->ch2 == -1) {
         if (in) {
-            o->h2 = Snd_PlaySe(o->id2, o->s1C);
-            if (o->x1E == 2) {
-                SndCh_SetPitch(o->h2, 0);
-                SndCh_SetVolume(o->h2, -1);
+            o->ch2 = Snd_PlaySe(o->sound_id2, o->volume);
+            if (o->type == 2) {
+                SndCh_SetPitch(o->ch2, 0);
+                SndCh_SetVolume(o->ch2, -1);
             } else {
-                SndCh_SetVolume(o->h2, vol);
+                SndCh_SetVolume(o->ch2, vol);
             }
         }
     } else {
         if (!in) {
-            SndCh_Stop(o->h2);
-            o->h2 = -1;
+            SndCh_Stop(o->ch2);
+            o->ch2 = -1;
         }
-        if (SndCh_IsPlaying(o->h2) == 0) {
-            o->h2 = -1;
+        if (SndCh_IsPlaying(o->ch2) == 0) {
+            o->ch2 = -1;
         } else {
-            SndCh_SetVolume(o->h2, vol);
+            SndCh_SetVolume(o->ch2, vol);
         }
     }
 }
 
-void SndEmit_UpdateAmbientRandom(Rec40e *o) {
+void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
     f32 d[4];
     f32 a;
 
-    if (o->h == -1) {
+    if (o->ch == -1) {
         sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
-        if (a < o->r * o->r) {
-            if (!(o->f10 <= 0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) +
-                                    o->f14 * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) -
-                                                     0.5f))) {
+        if (a < o->radius * o->radius) {
+            if (!(o->falloff <=
+                        0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) +
+                                o->unk_14 * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) -
+                                                    0.5f))) {
                 a = 6.283184f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
-                o->v[0] = o->f18 * cosf(a);
-                o->v[1] = o->pos[1];
-                o->v[2] = o->f18 * sinf(a);
-                o->v[3] = 1.0f;
-                sceVu0ApplyMatrix(o->v, D_0026F090, o->v);
-                o->h = Snd_PlaySeAttached(o->id, o->s1C, o->v);
+                o->unk_30[0] = o->unk_18 * cosf(a);
+                o->unk_30[1] = o->pos[1];
+                o->unk_30[2] = o->unk_18 * sinf(a);
+                o->unk_30[3] = 1.0f;
+                sceVu0ApplyMatrix(o->unk_30, D_0026F090, o->unk_30);
+                o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->unk_30);
             }
         }
-    } else if (SndCh_IsPlaying(o->h) == 0) {
-        o->h = -1;
+    } else if (SndCh_IsPlaying(o->ch) == 0) {
+        o->ch = -1;
     }
 }
 
-void SndEmit_UpdateLooping(Rec40e *o) {
+void SndEmit_UpdateLooping(SndEmitter *o) {
     f32 d[4];
     f32 t[2];
     f32 a;
 
-    if (o->h != -1) {
+    if (o->ch != -1) {
         sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
-        if (!(a <= (o->r + o->f10) * (o->r + o->f10))) {
-            SndCh_StopNow(o->h);
-            o->h = -1;
+        if (!(a <= (o->radius + o->falloff) * (o->radius + o->falloff))) {
+            SndCh_StopNow(o->ch);
+            o->ch = -1;
         }
     } else {
         sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
-        if (a < (o->r + o->f10) * (o->r + o->f10)) {
-            o->h = Snd_PlaySeAttached(o->id, o->s1C, o->pos);
-            if (o->h != -1) {
-                SndCh_SetFalloff(o->h, o->f14);
-                SndCh_SetRange(o->h, o->f18);
-                t[0] = o->r;
-                t[1] = o->f10;
-                SndCh_GetPosition(o->h, t);
-                SndCh_SetPosition(o->h, o->v);
+        if (a < (o->radius + o->falloff) * (o->radius + o->falloff)) {
+            o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->pos);
+            if (o->ch != -1) {
+                SndCh_SetFalloff(o->ch, o->unk_14);
+                SndCh_SetRange(o->ch, o->unk_18);
+                t[0] = o->radius;
+                t[1] = o->falloff;
+                SndCh_GetPosition(o->ch, t);
+                SndCh_SetPosition(o->ch, o->unk_30);
             }
         }
     }

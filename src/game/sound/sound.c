@@ -195,7 +195,7 @@ skip:
             } else {
                 SndEmit_StopAllB();
             }
-            SndEmit_SpawnFromMap((s32)*player_sbss_002022BC);
+            SndEmit_SpawnFromMap(*player_sbss_002022BC);
         }
         sound_bank_load_bss_0022EC1C[0] = sound_sbss_002022B8;
         ret = (ret > 0) ? ret : 2;

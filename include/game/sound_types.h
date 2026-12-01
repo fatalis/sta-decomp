@@ -42,6 +42,47 @@ typedef struct {
     u8 pad_6F[0x11];
 } SndCh;
 
+/* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
+typedef struct {
+    f32 pos[4]; /* w: the emitter's radius */
+    f32 unk_10[4];
+    u16 sound_id;
+    u16 type;
+    f32 falloff;
+    f32 unk_28;
+    s32 unk_2C;
+    u8 volume;
+    u8 use_box;
+    u16 sound_id2;
+    f32 size[3];
+} MapSeSource;
+
+/* A map sound emitter (snd_emit_0026F0D0, 64 of them), spawned from the area's se records
+ * (MapSeSource). type 0 loops while the listener is in range, 1 plays at random spots
+ * around it, 2 and 3 play sound_id and sound_id2 inside a sphere or box. */
+typedef struct {
+    s32 sound_id;
+    s32 ch;
+    f32 radius;
+    s32 use_box;
+    f32 falloff;
+    union {
+        s32 sound_id2;
+        f32 unk_14;
+    };
+    union {
+        s32 ch2;
+        f32 unk_18;
+    };
+    s8 volume;
+    s8 active;
+    s16 type;
+    f32 pos[4];
+    f32 unk_30[4];
+    f32 box[3];
+    u8 pad_4C[4];
+} SndEmitter;
+
 /* A sound-effect bank: its data in IOP memory and its place in sound RAM. */
 typedef struct {
     u32 iop_addr;
