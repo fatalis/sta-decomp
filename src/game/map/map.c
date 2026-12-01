@@ -188,7 +188,7 @@ static inline s32 status(void) {
 }
 
 void Map_StreamStart(void) {
-    s8 *p;
+    MapObjArea *p;
     s32 x;
 
     if (map_bss_004B4BB4[0] != -1) {
@@ -210,9 +210,9 @@ void Map_StreamStart(void) {
             Map_LoadTextures(map_bss_004B4BC4[0]);
             Map_SetOrigin(*(s32 *)map_bss_004B4BC4[0], map_bss_004B4B90);
         }
-        p = *(s8 **)map_bss_004B4BC4[0];
+        p = *(MapObjArea **)map_bss_004B4BC4[0];
         Map_OnAreaLoadedWrap(map_bss_004B4BC4[0]);
-        ((Flags8_6x2 *)(**(s8 ***)*(s8 **)(p + 0x178) + 0x24))->f.b6 = 1;
+        (*p->part_states->model)->b6 = 1;
         reset();
     }
 }
@@ -325,12 +325,12 @@ void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
     }
 }
 
-void MapObj_SendEvent(void *arg0, s32 arg1) {
+void MapObj_SendEvent(MapObjArea *arg0, s32 arg1) {
     s32 *temp_6;
 
     if (arg0 != NULL) {
-        temp_6 = M2C_FIELD(arg0, s32 **, 0xC);
-        if ((temp_6 != NULL) && (M2C_FIELD(arg0, u8 *, 0x1D8) & 1)) {
+        temp_6 = arg0->script;
+        if ((temp_6 != NULL) && (arg0->flags.b & 1)) {
             Script_SendEvent(*temp_6, (arg1 != 0) ? 0x7FFE : 0x7FFD, 0);
         }
     }
@@ -424,54 +424,52 @@ u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
-    s32 arg2 = (s32)arg2_in;
-    s32 arg3 = (s32)arg3_in;
-    f32 mtx[16];
-    f32 scale[4];
-    s32 var_v1;
-    s32 var_v1_2;
-    s8 *temp_a1;
-    s8 *temp_a1_2;
-    s8 *o;
-    s32 h;
+void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *pos, Vec *rot) {
+    Mtx mtx;
+    Vec scale;
+    s32 loaded0;
+    s32 loaded1;
+    MapObjArea *a0;
+    MapObjArea *a1;
+    MapObjArea *o;
+    FxInstance *h;
 
     o = NULL;
     if (map_areas[0] != NULL) {
-        var_v1 = (M2C_FIELD(*map_areas[0], u8 *, 0x1D8) & 1) != 0;
+        loaded0 = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
-        var_v1 = 0;
+        loaded0 = 0;
     }
-    if (var_v1 != 0) {
-        temp_a1 = *map_areas[0];
-        if (M2C_FIELD(temp_a1, s32 *, 0) == arg0) {
-            o = temp_a1;
+    if (loaded0 != 0) {
+        a0 = *map_areas[0];
+        if (a0->id == arg0) {
+            o = a0;
         }
     }
     if (map_areas[1] != NULL) {
-        var_v1_2 = (M2C_FIELD(*map_areas[1], u8 *, 0x1D8) & 1) != 0;
+        loaded1 = ((*map_areas[1])->flags.b & 1) != 0;
     } else {
-        var_v1_2 = 0;
+        loaded1 = 0;
     }
-    if (var_v1_2 != 0) {
-        temp_a1_2 = *map_areas[1];
-        if (M2C_FIELD(temp_a1_2, s32 *, 0) == arg0) {
-            o = temp_a1_2;
+    if (loaded1 != 0) {
+        a1 = *map_areas[1];
+        if (a1->id == arg0) {
+            o = a1;
         }
     }
     if (arg1 <= 0 || arg1 > 0x3FF) {
         return;
     }
-    h = (s32)Sfx_Spawn(arg1, 0, 0, 0);
-    if (h != 0) {
+    h = Sfx_Spawn(arg1, 0, 0, 0);
+    if (h != NULL) {
         if (o != NULL) {
-            sceVu0AddVector((void *)arg2, (void *)arg2, o + 0x10);
+            sceVu0AddVector(pos, pos, &o->offset);
         }
-        scale[2] = 1.0f;
-        scale[1] = 1.0f;
-        scale[0] = 1.0f;
-        Mtx_Compose((Mtx *)(mtx), (Vec *)(arg2), (Vec *)(arg3), (Vec *)(scale));
-        Sfx_SetTransform((s8 *)(h), (s8 *)(mtx));
+        scale.z = 1.0f;
+        scale.y = 1.0f;
+        scale.x = 1.0f;
+        Mtx_Compose(&mtx, pos, rot, &scale);
+        Sfx_SetTransform(h, &mtx);
     }
 }
 

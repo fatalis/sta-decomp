@@ -269,11 +269,6 @@ void Map_SetupAmbient(void) {
 }
 
 typedef struct {
-    u8 p : 3;
-    u8 v : 1;
-} BF3;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
@@ -338,48 +333,48 @@ void Map_SetPools(MemPool *pool, s32 arg1) {
 }
 
 f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
-    s8 ****pp;
-    s8 **q;
+    MdlInst **pp;
+    MdlRes **q;
     u16 k;
-    s8 *e;
+    MapObjState *e;
     u16 idx;
-    s8 *p;
-    s8 *tbl;
-    s8 *t;
-    s8 *o;
-    s8 *s;
+    MapObjArea *p;
+    MapObjNode *tbl;
+    MapObjNode *t;
+    MdlRes *o;
+    MapObjAnimationMap *s;
     s32 c;
 
     p = MapObj_Find(a0);
     if (p == NULL) {
         return 0.0f;
     }
-    e = *(s8 **)(p + 0x180) + (a1 << 7);
-    idx = *(u16 *)(*(s8 **)(p + 0x138) + a1 * 0x30 + 0x18);
-    tbl = *(s8 **)(p + 0x170);
-    t = tbl + (idx << 6);
-    if ((*(u8 *)(e + 0x50) & 3) && ((BF3 *)(t + 0x12))->v) {
-        k = *(u16 *)(tbl + (*(u16 *)(t + 6) << 6));
-        pp = *(s8 *****)(e + 0x44);
+    e = &p->states[a1];
+    idx = ((MapObjEntry *)((u8 *)p->entries + a1 * sizeof(MapObjEntry)))->node_index;
+    tbl = p->nodes;
+    t = &tbl[idx];
+    if (e->status && t->flags.f.b3) {
+        k = tbl[t->alternate_node_index].id;
+        pp = e->alternate_model;
     } else {
-        pp = *(s8 *****)(e + 0x40);
+        pp = e->model;
         k = idx;
     }
     if (pp == NULL || *pp == NULL) {
         return 0.0f;
     }
-    q = **pp;
-    s = *(s8 **)(p + 0x194) + k * 0x10;
+    q = (*pp)->res;
+    s = &p->animations[k];
     if (q == NULL || (o = *q) == NULL) {
         return 0.0f;
     }
-    if (*(u16 *)(o + 0x16) <= 0) {
+    if (o->motion_count <= 0) {
         return 0.0f;
     }
-    if (a2 >= *(u32 *)(s + 4)) {
+    if (a2 >= s->count) {
         return 0.0f;
     }
-    c = (*(u8 **)(s + 8))[a2];
+    c = s->motion_ids[a2];
     if (c == 0xFF) {
         return 0.0f;
     }

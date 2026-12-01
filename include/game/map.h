@@ -42,7 +42,7 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
 s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 mask, u8 firstHit);
 MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **state);
 MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit);
-void MapObj_SendEvent(void *arg0, s32 arg1);
+void MapObj_SendEvent(MapObjArea *arg0, s32 arg1);
 s32 **Map_AllocAreaBuf(s32 n);
 void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e);
 void Map_CopyOrigin(MapObjArea *obj, void *v);
@@ -72,6 +72,6 @@ void Map_StreamStart(void);
 void Map_UpdateArea(MapObjArea *arg0_in, f32 f);
 void Map_ApplyFogScale(MapObjArea *o);
 /* Functions the game's units call across files. */
-void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in);
+void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *pos, Vec *rot);
 s32 Map_GetFogEntry(void *arg0, s32 arg1);
 #endif
