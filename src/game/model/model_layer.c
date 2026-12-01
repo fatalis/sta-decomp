@@ -393,7 +393,6 @@ extern const s8 texture_find_rodata_001FB903[];
 
 void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
-void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Mdl_EmitStripD(Obj *o, s32 a1, MdlFrame *bb, s32 idx, C c0);
 void Mdl_EmitStrip(A0 *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3);
 void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *mtx, s32 mode,
@@ -635,11 +634,11 @@ void Mdl_DecodeVertsScaled(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f
     }
 }
 
-void Mdl_DrawLitWrap(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    Mdl_DrawLit(((void *)arg0), ((void *)arg1), (void *)arg2, (void *)arg3, arg4, arg5, 1);
+void Mdl_DrawLitWrap(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1) {
+    Mdl_DrawLit(o, lights, center, at, t0, t1, 1);
 }
 
-void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
+void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32 t2) {
     s32 buf[12];
     Vec p;
     Vec d;
@@ -660,7 +659,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 
     Qword *q;
 
     if (t0 != 0 || t1 != 0) {
-        sceVu0CopyVector(&p, a3 + 0x30);
+        sceVu0CopyVector(&p, &at->m[3]);
         p.w = 0.0f;
         sceVu0AddVector(&p, &p, v);
         if (t0) {

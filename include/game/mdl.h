@@ -169,4 +169,6 @@ typedef struct {
 MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **res, s32 first_mesh, s32 count);
 f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
 MdlFrame *Mdl_GetFrameData(MdlInstBlock *blk);
+void Mdl_DrawLit(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1, s32 t2);
+void Mdl_DrawLitWrap(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1);
 #endif
