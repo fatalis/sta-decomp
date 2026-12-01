@@ -409,15 +409,6 @@ typedef struct {
 } Rec30;
 
 typedef struct {
-    u8 x0;
-    u8 x1;
-    u8 x2;
-    u8 x3;
-    u8 x4;
-    u8 x5;
-} Byte6;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;

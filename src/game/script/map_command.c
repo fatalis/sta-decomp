@@ -92,7 +92,6 @@ f32 sceVu0InnerProduct(Vec *, Vec *);
 void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
-u32 MapState_GetWord(u8 a, s16 b);
 s32 Map_GetGlowIndex(s32, s32);
 void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
@@ -105,7 +104,6 @@ void sceVu0CopyMatrix(Mtx *, void *);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
 void sceVu0MulMatrix(void *, void *, void *);
-u8 Save_GetByte2E(void);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
@@ -396,7 +394,7 @@ void MapCmd_GetFlagWord(ScriptCmd *o) {
     if (a <= 200) {
         b = o->args[1].v.uc;
         if (b <= 32) {
-            *p = MapState_GetWord(a, (u32)b >> 2) >> ((b % 4) * 8);
+            *p = (u32)MapState_GetWord(a, (u32)b >> 2) >> ((b % 4) * 8);
         }
     }
 }
@@ -425,8 +423,8 @@ void MapCmd_SetFlagBits(ScriptCmd *p) {
             m = 0x00FFFFFF;
             break;
         }
-        MapState_SetWord(
-                p->args[0].v.uc, q, (m & MapState_GetWord(a, q)) | (p->args[2].v.uc << (r * 8)));
+        MapState_SetWord(p->args[0].v.uc, q,
+                (m & MapState_GetWord((u8)a, q)) | (p->args[2].v.uc << (r * 8)));
     }
 }
 

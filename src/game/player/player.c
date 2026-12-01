@@ -191,7 +191,6 @@ typedef union {
 } U_gMapSbss_00201E80;
 
 extern U_gMapSbss_00201E80 map_sbss_00201E80;
-extern u32 player_data_001F3860[][8];
 extern s32 hud_marker_bss_004B4BE0[];
 extern Vec player_bss_004B4C50[0x1];
 extern Vec player_bss_004B4C60[0x1];
@@ -4015,7 +4014,7 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
         if (!D_00222A53[0].f.b7 && !Player_GetEquipEffect(7, 0, 0, 1) && !Equip_IsStatusImmune(a)) {
             v = g->status[a] >> 24;
             if (v < 2 && v < b) {
-                v = player_data_001F3860[b][a];
+                v = player_data_001F3880[b - 1][a];
                 g->status[a] = v | (b << 24);
                 g->immunity[a] = 0;
             }
@@ -4472,7 +4471,7 @@ PlayerData *PlayerData_Get(void) {
 }
 
 void PlayerData_Load(PlayerData *arg0) {
-    memcpy(player_sdata_00201E20, arg0, 0x10A0);
+    memcpy(player_sdata_00201E20, arg0, sizeof(PlayerData));
     Player_RecalcStats(3);
     Player_RefreshEquipModel(0);
 }
@@ -4550,7 +4549,7 @@ void Player_Respawn(void) {
 void PlayerData_InitNew(void) {
     s32 i;
 
-    memset(player_sdata_00201E20, 0, 0x10A0);
+    memset(player_sdata_00201E20, 0, sizeof(PlayerData));
     player_sdata_00201E20->stats[0] = 15;
     player_sdata_00201E20->stats[1] = 12;
     player_sdata_00201E20->stats[2] = 12;

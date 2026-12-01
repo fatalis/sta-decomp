@@ -81,7 +81,6 @@ s32 Enemy_IsDead(Actor *);
 s32 Rand_Next(void);
 void sceVu0Normalize(Vec *, Vec *);
 void *Script_GetArgPtr(void *, s32);
-u8 Save_GetByte2E(void);
 void sceVu0AddVector(Vec *, Vec *, void *);
 u64 Player_GetFlag521b5(void);
 void sceVu0ScaleVector(f32, Vec *, Vec *);
