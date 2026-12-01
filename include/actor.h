@@ -392,14 +392,11 @@ typedef struct ActorDef {
     u16 unk_0;
     u8 unk_2[8];
     u16 radius; /* 0x00A */
-    union {
-        u16 unk_C;
-        struct {
-            u8 unk_C_lo : 3;
-            u8 unk_C_hi : 5;
-        };
-        Bits8 unk_C_bits;
-    };
+    u8 unk_C_0 : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
+    u8 unk_C_3 : 3;
+    u8 has_effects : 1; /* effects[] are spawned, placed and released */
+    u8 unk_C_7 : 1;
+    u8 unk_D;
     u16 height; /* 0x00E */
     Attack attacks[8]; /* 0x010 */
     ActorStats stats; /* 0x210 */
@@ -411,7 +408,7 @@ typedef struct ActorDef {
     ActorReward reward; /* 0x250 */
     ActorSenses senses; /* 0x270 */
     ActorMoveParams move; /* 0x290 */
-    ActorEffectDef effects[8]; /* 0x2B0, while unk_C bit 6 is set */
+    ActorEffectDef effects[8]; /* 0x2B0, used while has_effects */
 } ActorDef;
 
 typedef struct {

@@ -3889,7 +3889,7 @@ s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
             n = 0;
         }
     }
-    Equip_WearArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
+    Equip_WearArmor(n, a0->hit.damage[4], a1->def->unk_C_0, a0->part);
     Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;

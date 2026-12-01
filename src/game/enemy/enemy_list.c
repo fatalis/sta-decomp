@@ -833,7 +833,7 @@ void Enemy_Destroy(s32 a0_in) {
         }
         Pool_Free((void *)(enemy_list_sbss_00202278), (void *)p->body_handle);
     }
-    if (p->def != NULL && (s = p->body) != NULL && p->def->unk_C_bits.b6) {
+    if (p->def != NULL && (s = p->body) != NULL && p->def->has_effects) {
         for (i = 0; i < 8; i++) {
             if (s->effects[i] != NULL) {
                 Sfx_Release(s->effects[i]);
@@ -1006,7 +1006,7 @@ void Enemy_LoadSfx(Actor *o) {
             e->unk_160.f.b1 = flag;
         }
     }
-    if (((ActorDef *)o->def)->unk_C_bits.b6) {
+    if (o->def->has_effects) {
         q = o->body;
         q->unk_120_mid = 0;
         for (i = 0; i < 8; i++) {

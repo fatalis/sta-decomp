@@ -116,7 +116,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     if (arg0 != NULL) {
         base = arg0->body;
         o = &base->ctl;
-        if (base->ctl.def->unk_C_bits.b6) {
+        if (base->ctl.def->has_effects) {
             h = *base->inst;
             i = 0;
             off = 0;
