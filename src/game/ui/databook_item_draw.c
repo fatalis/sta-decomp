@@ -121,13 +121,11 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
 extern s32 databook_item_reset_sbss_00202190;
 extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
-void Text_Draw(f32, f32, f32, s8 *, s32, u32);
-
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
     SpriteRect t = db_item_proc_draw_info_data_001F2F60[0];
     s8 buf[0x100] = { 0 };
-    ColorWord col;
+    UiColor col;
     UiSprite *q;
     ItemDefinition *e;
     ItemDefinition *r;
@@ -153,7 +151,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     if (id == 0x1F5) {
         col.w = 0x80808080;
         sprintf(buf, "%d \201\223", databook_item_reset_sbss_00202190); /* %d ％ */
-        Text_Draw(o->left, o->top, 0.9f, buf, 2, col.w);
+        Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
     }
     switch (id) {
     case 0x12C:
@@ -206,7 +204,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
                     sprintf(buf, "%d", e->max_durability);
                 }
                 col.w = 0x80808080;
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 0, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 0, col, 0.9f);
             }
             break;
         case 0x130:
@@ -222,11 +220,11 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
                 sprintf(buf, "%3.1f", e->weight / 10.0f);
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
             } else {
                 col.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
             }
             break;
         }

@@ -37,7 +37,6 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 void Snd_PlaySe(s32, s32);
-void Text_Draw(s8 *, s32, u32, f32, f32, f32);
 s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(Rec10j *o) {
@@ -113,7 +112,7 @@ void SaveMenu_Open(Word2 *a) {
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     SpriteRect t;
-    ColorWord col;
+    UiColor col;
     UiSprite *p;
 
     t = save_menu_data_001F2A50.v[0];
@@ -160,7 +159,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
                 col.b[3] = col.b[3] * (s32)option_bss_004A1050.xC / 128.0f;
             }
             sprintf(buf, "SLOT %d", sel + 1);
-            Text_Draw(buf, 0, col.w, 8.0f + t.x10, 4.0f + t.x14, 1.0f);
+            Text_Draw(8.0f + t.x10, 4.0f + t.x14, buf, 0, col, 1.0f);
         }
         break;
     }

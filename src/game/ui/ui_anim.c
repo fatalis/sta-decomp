@@ -45,7 +45,6 @@ void *Pool_Alloc(void *, s32);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
 void Pool_Free(void *, void *);
 void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
-void Text_Draw(f32, f32, f32, s8 *, s32, u32);
 void Color_PulseB(f32, u8 *, s32);
 
 /* .bss */
@@ -692,7 +691,7 @@ static inline s32 get(s32 *tbl, s32 i) {
 
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
     SpriteRect buf;
-    Color col;
+    UiColor col;
     s8 *str;
     UiSprite *r;
 
@@ -733,9 +732,9 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
         } else {
             *(u32 *)&col = 0x80808080;
         }
-        col.a = o->color.b[3] * 2;
+        col.c.a = o->color.b[3] * 2;
         o->left += 96.0f;
-        Text_Draw(o->left, o->top, 1.0f, str, 1, *(u32 *)&col);
+        Text_Draw(o->left, o->top, str, 1, col, 1.0f);
         break;
     }
 }
