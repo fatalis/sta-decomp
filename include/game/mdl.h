@@ -22,6 +22,69 @@ typedef struct {
     u16 track_count;
 } MdlMotion;
 
+/* A mesh's geometry header (at MdlMesh.geom). Its bounds follow if has_bounds is set, then its
+ * batch_count batches (MdlBatch, or MdlBoundedBatch if batch_bounds is set). */
+typedef struct {
+    u16 batch_count; /* 0x00 */
+    u8 parent; /* 0x02 the parent mesh, 0xFF for none */
+    u8 unk_3;
+    u8 unk_4;
+    u8 bone; /* 0x05 the bone whose matrix and morph weights the mesh is drawn with */
+    u8 bones[4]; /* 0x06 the bones a skinned mesh blends, bone_count of them */
+    u16 material; /* 0x0A 0xFFFF for none */
+    u8 unk_C;
+    u8 unk_D;
+    u8 morph_count : 3; /* 0x0E the morph weights sent with the mesh */
+    u8 unk_E_3 : 3;
+    u8 bone_count : 2;
+    u8 has_bounds : 1; /* 0x0F */
+    u8 batch_bounds : 1;
+    u8 unk_F_2 : 6;
+    Vec bounds; /* 0x10 centre and radius, if has_bounds */
+} MdlMeshHeader;
+
+/* One draw batch of a mesh: a material and a run of vertex data. */
+typedef struct {
+    u16 material; /* 0x00 0xFFFF for none */
+    u16 unk_2;
+    u16 vertex_offset; /* 0x04 in quadwords from the mesh's vertex data */
+    u16 unk_6;
+    u16 vertex_qwc; /* 0x08 quadword count of its vertex data */
+    u16 unk_A;
+    u16 unk_C;
+    u16 unk_E;
+} MdlBatch;
+
+/* A batch with its bounding sphere (MdlMeshHeader.batch_bounds). */
+typedef struct {
+    MdlBatch batch;
+    Vec bounds; /* 0x10 centre and radius */
+} MdlBoundedBatch;
+
+/* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindTexture sends its
+ * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
+typedef struct MdlMaterial {
+    u8 pad_0[0x18];
+    s16 sprite_x; /* 0x18 where the sprite effect is drawn, 1/4096 units */
+    s16 sprite_y;
+    s16 sprite_z;
+    u8 pad_1E[6];
+    u32 unk_24_0 : 1;
+    u32 unk_24_1 : 1;
+    u32 blend : 1; /* sets the GS ALPHA register from the alpha fields */
+    u32 pabe : 1; /* the GS PABE register */
+    u32 alpha_a : 2;
+    u32 alpha_b : 2;
+    u32 alpha_c : 2;
+    u32 alpha_d : 2;
+    u32 alpha_fix : 8;
+    u32 unk_24_20 : 12;
+    u64 texture_hash; /* 0x28 -1 for none */
+    u64 sprite_name; /* 0x30 "TXFN" and four digits, the sprite effect drawn with it; -1 for none */
+    struct Texture *texture; /* 0x38 found on first use */
+    struct Texture *unk_3C;
+} MdlMaterial;
+
 typedef struct MdlRes {
     Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
     MemPoolBlock *file; /* 0x10 the STAM file the model was made from */
@@ -71,6 +134,14 @@ typedef struct {
     s32 hbbx_offsets[8]; /* 0x30 */
 } MdlHitGroup;
 
+/* A model's texture animation (MXTa chunk; MdlSections.tex_anims, tex_anim_count of them):
+ * Mdl_RegisterTexAnims registers it as animation id. */
+typedef struct {
+    s32 frames; /* 0x00 offset of its TexAnimFrame records in the model's file */
+    u16 id; /* 0x04 */
+    u16 frame_count; /* 0x06 */
+} MdlTexAnim;
+
 /* The record tables after a MdlRes's meshes (Mdl_GetSectionPtrs), in Mdl_Relocate's order. */
 typedef struct {
     MdlMesh *meshes; /* mesh_count */
@@ -78,7 +149,7 @@ typedef struct {
     s32 *tracks; /* track_count */
     MdlHitGroup *hitgs; /* hitg_count */
     s32 *kaggs; /* kagg_count */
-    void *tex_anims; /* tex_anim_count */
+    MdlTexAnim *tex_anims; /* tex_anim_count */
 } MdlSections;
 
 /* The third byte of a draw mode: mostly how the model blends. */
@@ -144,8 +215,7 @@ typedef struct {
     Mtx base; /* 0x080 */
     Mtx blend_pose; /* 0x0C0 Mdl_Animate blends from this pose while the instance's frame < 0 */
     Vec unk_100;
-    Vec unk_110;
-    Vec unk_120;
+    f32 morph_weights[8]; /* 0x110 the base shape's weight, then one per morph target */
     u8 index; /* 0x130 its own number, 0xFF for the root */
     u8 parent; /* 0x131 0 is the root */
     u8 coll_mesh; /* 0x132 the mesh the collision tests use, 0xFF for none */
