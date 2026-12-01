@@ -37,7 +37,7 @@ typedef struct {
     f32 f;
 } T;
 
-extern s32 D_002022C4;
+extern MemPool *D_002022C4;
 extern Mtx matrix_from_data_001F2170;
 
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
@@ -51,7 +51,6 @@ f32 player_data_001F3860[0x4] = { 1000.0f, 15000.0f, 0.0f, 1.0f };
 f32 player_data_001F3870[0x4] = { 1.0f, 0.1f, 0.0f, 0.0f };
 
 s32 Sfx_LoadStam(void *, void *, u32);
-void *Pool_Alloc(void *, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
@@ -86,7 +85,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;
     sz += a->animation_count * 0x10 + (a->ltp_count * 4 + a->sfx_count * 8);
-    ((s32 *)((s8 *)a->work)) = Pool_Alloc((void *)(D_002022C4), sz);
+    ((s32 *)((s8 *)a->work)) = Pool_Alloc(D_002022C4, sz);
     memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
@@ -168,7 +167,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
                 (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->scr_offset) {
-        a->script = Pool_Alloc((void *)(D_002022C4), (s32)(0x963C));
+        a->script = Pool_Alloc(D_002022C4, 0x963C);
         Script_InitContext((ScriptMgr **)a->script, (s32 *)a->unk_24, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
@@ -240,10 +239,10 @@ s32 **Map_AllocAreaBuf(s32 n) {
 
     ld(n, &size);
     map_area_load_sbss_002022B4 = n;
-    r = Pool_Alloc((void *)(D_002022C4), (s32)(0x1E0));
+    r = Pool_Alloc(D_002022C4, 0x1E0);
     p = *r;
     memset(p, 0, 0x1E0);
-    p[9] = (s32)Pool_Alloc((void *)(D_002022C4), size);
+    p[9] = (s32)Pool_Alloc(D_002022C4, size);
     p[0] = n;
     return r;
 }
@@ -371,10 +370,8 @@ void Map_SetupLights(O_Map_SetupLights *o, s32 idx) {
     }
 }
 
-void Map_SetPools(void *arg0_in, s32 arg1) {
-    s32 arg0 = (s32)arg0_in;
-
-    D_002022C4 = arg0;
+void Map_SetPools(MemPool *pool, s32 arg1) {
+    D_002022C4 = pool;
     map_area_load_sbss_002022D0 = arg1;
 }
 

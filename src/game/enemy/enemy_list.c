@@ -175,12 +175,10 @@ void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, ActorColor, u8);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
-void Pool_Free(void *, void *);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
 s32 Sfx_LoadStam(s32 *, Blk **, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void *Pool_Alloc(void *, s32);
 void Enemy_UpdateModelMatrix(Actor *);
 
 void EnemyMgr_Init(void) {
@@ -825,12 +823,12 @@ void Enemy_Destroy(s32 a0_in) {
             Mdl_DestroyInstance(enemy_list_sbss_00202280, (s32 **)(((s32)p->body->inst)));
         }
         if (p->unk_49C != 0) {
-            Pool_Free((void *)(enemy_list_sbss_00202278), (void *)((void *)p->unk_49C));
+            Pool_Free(enemy_list_sbss_00202278, (void *)p->unk_49C);
         }
         if (p->script != 0) {
-            Pool_Free((void *)(enemy_list_sbss_00202278), (void *)p->script);
+            Pool_Free(enemy_list_sbss_00202278, p->script);
         }
-        Pool_Free((void *)(enemy_list_sbss_00202278), (void *)p->body_handle);
+        Pool_Free(enemy_list_sbss_00202278, p->body_handle);
     }
     if (p->def != NULL && (s = p->body) != NULL && p->def->has_effects) {
         for (i = 0; i < 8; i++) {
@@ -843,7 +841,7 @@ void Enemy_Destroy(s32 a0_in) {
     if (p->data_slot != 0xFF) {
         EnemyMgr_FreeSlot(a0);
     }
-    Pool_Free((void *)(enemy_list_sbss_00202278), (void *)(a0));
+    Pool_Free(enemy_list_sbss_00202278, a0);
 }
 
 void Enemy_Despawn(Actor *a) {
@@ -1110,7 +1108,7 @@ void Enemy_Spawn(Actor **pp) {
     a->script = 0;
     if (a->id != 0) {
         EnemyScr_GetScriptPath(a->id, buf);
-        a->script = Pool_Alloc((void *)(enemy_list_sbss_00202278), (s32)(0x1554));
+        a->script = Pool_Alloc(enemy_list_sbss_00202278, 0x1554);
         Script_InitContext(a->script, a->data_handle, a->unk_4A0, 8);
     }
     if (a->id != 0) {
@@ -1180,7 +1178,7 @@ void EnemyData_Parse(Obj_EnemyData_Parse **a0, Src **a1) {
         }
         break;
     }
-    o->x8 = (void *)(s32)Pool_Alloc((void *)(enemy_list_sbss_00202278), (s32)(n * 0x170 + 0x640));
+    o->x8 = Pool_Alloc(enemy_list_sbss_00202278, (s32)(n * 0x170 + 0x640));
     o->x4 = a1;
     o->x10 = dbc1;
     o->x14 = dbc2;

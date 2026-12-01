@@ -257,7 +257,6 @@ void Player_UpdateEquipModel(ActorCtl *, s32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
-void Pool_Free(void *, void *);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
@@ -4497,7 +4496,7 @@ void Player_Destroy(void) {
         Tex_Release(temp_s0->unk_3B0);
         Tex_Release(temp_s0->unk_3B4);
         Tex_Release(temp_s0->unk_450);
-        Pool_Free((void *)((void *)enemy_list_sbss_00202278), temp_s0->unk_3A8);
+        Pool_Free(enemy_list_sbss_00202278, temp_s0->unk_3A8);
         Enemy_Destroy(ActorList_FromHandle(player_sbss_002022E4));
         player_sbss_002022E4 = NULL;
     }

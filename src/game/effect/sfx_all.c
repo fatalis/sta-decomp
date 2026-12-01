@@ -339,11 +339,11 @@ void Sfx_CullFinished(void) {
 }
 
 void Sfx_CompactPool(void) {
-    Pool_Compact(sfx_system_bss_0042D850);
+    Pool_Compact(&sfx_system_bss_0042D850);
 }
 
 void Sfx_PlanCompactPool(void) {
-    Pool_PlanCompact(sfx_system_bss_0042D850, -1U);
+    Pool_PlanCompact(&sfx_system_bss_0042D850, -1U);
 }
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {

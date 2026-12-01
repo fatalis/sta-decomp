@@ -5,15 +5,7 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 
-typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    u64 b0 : 1;
-    u64 b1 : 1;
-    u64 rest : 62;
-} S22C4;
-
-extern S22C4 *D_002022C4;
+extern MemPool *D_002022C4;
 extern s32 load_buf_00270F40[];
 extern s32 map_se_load_bss_004BC2D0[0x4];
 extern s32 map_se_load_bss_004BC2D4[];
@@ -27,7 +19,6 @@ s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(s8 *, s32, s32 *);
 void File_Close(F_File_Close *);
 F_Arc_FindByHash *Arc_FindByHash(s32);
-void Dma_SprCopy(s32, s32 *, s32);
 void MapSe_BindBank(void *, s32);
 void Task_Register(void (*)());
 
@@ -45,7 +36,7 @@ void MapSe_LoadTask(void) {
     if (D_002022C4 == 0) {
         return;
     }
-    if (D_002022C4->b1 && D_002022C4->x14 != 0) {
+    if (D_002022C4->planned && D_002022C4->dead_count != 0) {
         return;
     }
     if (*map_se_load_bss_004BC2D0 != -1) {
@@ -93,7 +84,7 @@ void MapSe_LoadTask(void) {
             off = q << 4;
             rem = n - off;
             FlushCache(0);
-            Dma_SprCopy(*sound_bank_load_bss_00222B54 + *map_se_load_bss_004BC2E8,
+            Dma_SprCopy((void *)(*sound_bank_load_bss_00222B54 + *map_se_load_bss_004BC2E8),
                     load_buf_00270F40, q);
             if (rem > 0) {
                 memcpy((void *)(*sound_bank_load_bss_00222B54 + off),

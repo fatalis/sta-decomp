@@ -112,5 +112,5 @@ FxInstance *Sfx_SpawnFromStam(s32 id, u8 **file, s32 *tbl, s32 a3, s32 a4, s32 a
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);
 
-extern s8 sfx_system_bss_0042D850[0x30];
+extern struct MemPool sfx_system_bss_0042D850;
 #endif

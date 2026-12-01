@@ -34,12 +34,11 @@ typedef struct {
     u8 pad21[7];
 } E28;
 
-extern s32 D_002022C4;
+extern MemPool *D_002022C4;
 extern s32 map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;
 extern u32 sound_sbss_002022B8;
 
-void Pool_Free(void *, void *);
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
@@ -100,9 +99,9 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
-            Pool_Free((void *)(D_002022C4), (void *)((void *)s->script));
+            Pool_Free(D_002022C4, s->script);
         }
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->work));
+        Pool_Free(D_002022C4, s->work);
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
         if (o->m->b4) {
@@ -110,9 +109,9 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(o));
     } else if (s->unk_24) {
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->unk_24));
+        Pool_Free(D_002022C4, (void *)s->unk_24);
     }
-    Pool_Free((void *)(D_002022C4), (void *)(a0));
+    Pool_Free(D_002022C4, a0);
 }
 
 void Map_FreeAll(void) {

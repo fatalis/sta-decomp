@@ -8,8 +8,8 @@
    block) reaches; dest is where Pool_PlanCompact moves it and Pool_Compact copies it. state: 0 in
    use, 1 freed (Pool_Free), 2 dropped at the next compaction. */
 typedef struct MemPoolBlock {
-    s32 addr;
-    s32 dest;
+    u8 *addr;
+    u8 *dest;
     u32 size;
     struct MemPoolBlock *next;
     s32 unk_10;
@@ -20,6 +20,9 @@ typedef struct MemPoolBlock {
     u8 pad_18[0x18];
 } MemPoolBlock;
 
+/* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
+   covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
+   Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
 /* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
    covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
    Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
@@ -358,7 +361,8 @@ extern Flags8 D_00222A52[];
 extern s32 sound_bank_load_bss_00222B84[];
 
 void Cd_Init(s32, s32);
-void Dma_SprClear(s32, u32);
+void Dma_SprClear(void *dst, u32 size);
+void Dma_SprCopy(void *dst, const void *src, u32 qwc);
 void Dma_SprInit(void);
 s32 Frame_IncCounter(void);
 s32 Game_IsNotFlag19A790(void);
@@ -413,13 +417,19 @@ void Task_RunWrap(s32 arg0);
 void Task_Start(void *a0_in, s32 a1, s32 a2, Qword *v_in);
 void Timer_Init(void);
 
-extern s8 game_main_bss_00222AF0[];
+extern MemPool game_main_bss_00222AF0;
 extern volatile s32 task_callback_bss_004BAC3C[];
 extern s32 task_callback_bss_004BAC48[];
 
 /* Functions the game's units call across files. */
 void Pool_PlanCompact(MemPool *o, u32 limit);
 u32 Pool_GetBlockUsable(MemPool *pool);
+/* A handle is the block Pool_Alloc returns; its owner holds it as T ** (the block's first member
+   is the data pointer, which Pool_Compact and Pool_Realloc keep current). */
+void *Pool_Alloc(MemPool *pool, s32 size);
+void Pool_Free(MemPool *pool, void *handle);
+s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
+void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
 s32 Game_GetBusy(void);
 s32 Obj_FreeTimer(s32 arg0);
 s32 Obj_SetTimer(s32 arg0, s32 arg1);

@@ -20,7 +20,6 @@ typedef struct {
 } H;
 
 F_Arc_FindByHash *Arc_FindByHash(s32);
-void *Pool_Alloc(void *, s32);
 
 void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     H *h;
@@ -69,7 +68,7 @@ void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
         break;
     }
     done = 0;
-    res = (s8 **)Pool_Alloc((void *)(arg1), total);
+    res = Pool_Alloc(arg1, total);
     dst = *res;
     src = dst;
     if (h->mode != 0) {

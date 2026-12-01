@@ -407,8 +407,6 @@ s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
 void *Tex_Find(u64, s32 **);
 s32 Fx_DrawSprites(u32, s32, Vec *);
-void *Pool_Alloc(void *, s32);
-void Pool_Free(void *, void *);
 s16 Tex_Release(void *);
 void Pool_FreeChunk(Pool *, u8 *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
@@ -2045,7 +2043,7 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
     hdr = (Info *)Stam_GetChunkData(*r);
     size = hdr->xB * 8 +
            (hdr->xE * 4 + (hdr->xA * 0x50 + (hdr->x6 * 4 + (hdr->x0 * 16 + 0x40 + hdr->x2 * 8))));
-    h = (MdlRes **)Pool_Alloc((void *)(p->f0), size);
+    h = Pool_Alloc((MemPool *)p->f0, size);
     if (h == 0) {
         return 0;
     }
@@ -2118,7 +2116,7 @@ void Tex_LoadAnimated(PoolContext pool, StamChunk **sourceHandle, Blk ***a2, s32
                         info = (Info *)Stam_GetChunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
                                info->xA * 0x50 + info->xE * 4;
-                        texture = (MdlRes **)Pool_Alloc((void *)(pool->poolId), size);
+                        texture = Pool_Alloc((MemPool *)pool->poolId, size);
                         entry = (s8 *)texture;
                         Pool_ArrayAppend(pool->textures, entry);
                         memset(texture->obj, 0, size);
@@ -2205,7 +2203,7 @@ Blk *Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
     case 0x4D415453:
         info = (Info *)Stam_GetChunkData(hdr);
         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
-        b = (MdlRes **)Pool_Alloc((void *)(*a0), size);
+        b = Pool_Alloc((MemPool *)*a0, size);
         Pool_ArrayAppend(a0 + 1, b);
         memset(b->obj, 0, size);
         b->obj->base_i = a1;
@@ -2242,7 +2240,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
     h->ref_count--;
     if ((*a1)->ref_count <= 0) {
         if ((*a1)->textures && (*a1)->b3) {
-            Pool_Free((void *)(*a0), (void *)((*a1)->textures));
+            Pool_Free((MemPool *)*a0, (*a1)->textures);
         }
         for (i = 0; i < (*a1)->unk_1A; i++, p++) {
             if (p->x38) {
@@ -2254,7 +2252,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
         }
         Pool_FreeChunk(a0 + 1, a1);
         if (!(*a1)->b5) {
-            Pool_Free((void *)(*a0), (void *)(q));
+            Pool_Free((MemPool *)*a0, q);
         }
     }
 }

@@ -16,12 +16,6 @@
 #include "game/map_object.h"
 
 typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    Flags8 f18;
-} A;
-
-typedef struct {
     u8 a : 3;
     u8 f : 3;
     u8 c : 2;
@@ -117,7 +111,7 @@ typedef struct {
     Obj3D *t[2][16];
 } Tbl;
 
-extern A *item_object_sbss_00202290;
+extern MemPool *item_object_sbss_00202290;
 extern Obj3D *item_object_sbss_00202288;
 extern s32 *item_object_bss_004B4B80[];
 extern F3b D_00222A54[];
@@ -132,13 +126,10 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 void *ItemMdl_NextRequest(void);
 void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-void Pool_Free(A *, Obj3D *);
 F_Arc_FindByHash *Arc_FindByHash(s32);
 void File_Close(F_File_Close *);
-void *Pool_Alloc(void *, s32);
 s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
 u8 Task_KillWrap(s32);
-void Dma_SprCopy(s32, s8 *, s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
@@ -192,7 +183,7 @@ void ItemMdl_Update(void) {
     if (item_object_sbss_00202290 == NULL) {
         return;
     }
-    if (item_object_sbss_00202290->f18.f.b1 && item_object_sbss_00202290->x14 != 0) {
+    if (item_object_sbss_00202290->planned && item_object_sbss_00202290->dead_count != 0) {
         return;
     }
     if (item_object_spawn_sbss_0020228C != 0) {
@@ -220,7 +211,7 @@ void ItemMdl_Update(void) {
             File_Close((F_File_Close *)(s));
         }
         item_object_bss_004B4B80[0] =
-                (s32 *)Pool_Alloc((void *)(item_object_sbss_00202290), item_object_bss_004B4B78[0]);
+                Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B78[0]);
         item_object_bss_004B4B84[0] = 0;
         item_object_bss_004B4B7C[0] = 0;
         item_object_bss_004B4B74[0] = Task_SetPriorityWrap(buf2, 0x102, load_buf_00270F40);
@@ -237,8 +228,8 @@ void ItemMdl_Update(void) {
         q = (s32)n >> 4;
         r = n - q * 16;
         FlushCache(0);
-        Dma_SprCopy(
-                *item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0], load_buf_00270F40, q);
+        Dma_SprCopy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0]),
+                load_buf_00270F40, q);
         if (r > 0) {
             memcpy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0] + q * 16),
                     (load_buf_00270F40 + q * 16), r);
