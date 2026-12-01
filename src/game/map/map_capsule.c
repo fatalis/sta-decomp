@@ -1,16 +1,14 @@
 #include "sdk/libvu0.h"
 #include "game/map.h"
 
-s32 MapColl_CapsuleCastAll(MapObjArea *, Rec40c *, Vec *, s32, u8);
-
-s32 Map_RaycastCapsule(Vec *a0, Vec *a1, s32 a2, s32 a3, Rec40c *out) {
+s32 Map_RaycastCapsule(Vec *a0, Vec *a1, u8 a2, s32 a3, CollHit *out) {
     s32 res[2];
-    Rec40c m[2];
+    CollHit m[2];
     Vec seg[2];
     s32 i;
-    Rec40c *p;
+    CollHit *p;
 
-    if ((u8)a2 == 0) {
+    if (a2 == 0) {
         return 0;
     }
     sceVu0CopyVector(&seg[0], a0);
@@ -26,7 +24,7 @@ s32 Map_RaycastCapsule(Vec *a0, Vec *a1, s32 a2, s32 a3, Rec40c *out) {
     }
     if (res[0] && res[1]) {
         p = &m[0];
-        if (m[1].f[3] < m[0].f[3]) {
+        if (m[1].contact[0].w < m[0].contact[0].w) {
             p = &m[1];
         }
         *out = *p;

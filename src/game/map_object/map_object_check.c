@@ -6,18 +6,17 @@
 #include "sdk/math.h"
 #include "game/enemy.h"
 #include "game/player.h"
+#include "game/map.h"
 
 extern Mtx matrix_from_data_001F2170;
-
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 
 s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     f32 v140[4];
     f32 v130[4];
     f32 v120[4];
     MtxF m;
-    Word16 res;
-    Float8 ray;
+    CollHit res;
+    Vec ray[2];
     MapObjState *s5;
     MapObjNode *s4;
     u8 *s2;
@@ -25,7 +24,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     f32 d;
 
     s5 = &a->states[idx];
-    s4 = &a->nodes[*(u16 *)((u8 *)a->entries + idx * 0x30 + 0x18)];
+    s4 = &a->nodes[((MapObjEntry *)((u8 *)a->entries + idx * sizeof(MapObjEntry)))->node_index];
     s2 = (u8 *)Mdl_GetFrameData(s5->model);
     p = Player_GetBodyState();
     if (p == 0) {
@@ -70,10 +69,10 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
         v130[2] = u2f(s4->unk_0E);
         v130[3] = 1.0f;
         sceVu0ApplyMatrix(v130, &m, v130);
-        sceVu0CopyVector(ray.a, p->body);
-        sceVu0AddVector(ray.b, p->body, v130);
+        sceVu0CopyVector(&ray[0], p->body);
+        sceVu0AddVector(&ray[1], p->body, v130);
         memset(&res, 0, 0x40);
-        if (MapColl_CapsuleCast((void *)(a), (void *)(&res), (void *)(&ray), idx, 6, 1)) {
+        if (MapColl_CapsuleCast(a, &res, ray, idx, 6, 1)) {
             return 1;
         }
     }

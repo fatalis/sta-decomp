@@ -3,43 +3,36 @@
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    Vec a;
-    Vec b;
-} Ray;
-
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
-
 static inline void vdist(Vec *out, Vec *a, Vec *b) {
     VU0_DIST(out, a, b);
 }
 
-s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
+s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, CollHit *out_) {
     f32 best[2];
     s32 ok[2];
-    Quad4 hit[2];
-    Ray ray;
-    Quad4 res;
+    CollHit hit[2];
+    Vec ray[2];
+    CollHit res;
     Vec dv;
-    Quad4 *out;
+    CollHit *out;
     s32 i;
     Vec *a;
     s32 j;
     s32 cnt;
     MapObjArea ***q;
     s32 *okp;
-    Quad4 *hp;
+    CollHit *hp;
     f32 *bp;
     f32 min;
-    Quad4 *p;
+    CollHit *p;
     MapObjArea *o;
     s32 o0;
     s32 r;
 
     out = out_;
     a = a_;
-    sceVu0CopyVector(&ray.a, a);
-    sceVu0CopyVector(&ray.b, b);
+    sceVu0CopyVector(&ray[0], a);
+    sceVu0CopyVector(&ray[1], b);
     i = 0;
     q = map_areas;
     okp = ok;
@@ -54,8 +47,8 @@ s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
             j = 0;
             if (0 < o->entry_count) {
                 do {
-                    if (MapColl_CapsuleCast((void *)(o), (void *)(&res), (void *)(&ray), j, m, n)) {
-                        vdist(&dv, a, (Vec *)&res);
+                    if (MapColl_CapsuleCast(o, &res, ray, j, m, n)) {
+                        vdist(&dv, a, &res.contact[0]);
                         if (dv.x < min) {
                             min = dv.x;
                             cnt++;

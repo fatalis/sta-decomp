@@ -16,15 +16,19 @@ typedef struct {
     f32 radius;
 } CollCapsuleEnd;
 
+/* A segment or ray: its start (w: a radius around it) and unit direction (w: length). */
 typedef struct {
     Vec p;
     Vec d;
-} CollSegment;
-
+} __attribute__((aligned(16))) CollSegment;
 typedef struct {
     CollSegment *segments[2];
 } CollSegmentPair;
-
+/* A line between two points (a capsule cast's end points). */
+typedef struct {
+    Vec start;
+    Vec end;
+} CollLine;
 typedef struct {
     Vec a;
     Vec b;
@@ -39,12 +43,13 @@ typedef struct {
     CollClosestPoints *b;
 } CollClosestPair __attribute__((aligned(16)));
 typedef struct {
-    Vec point;
+    Vec point; /* w: the distance */
     Vec separation;
     f32 t1;
     f32 t2;
     s32 hit;
-} CollSweepHit;
+    f32 pad_2C;
+} __attribute__((aligned(16))) CollSweepHit;
 void Seg_ClosestPoints(CollClosestPoints *, CollSegment *, CollSegment *);
 void Coll_SweepSegmentsInit(
         CollSweepHit *, CollSegment *, CollSegment *, CollSegment *, CollSegment *);
@@ -57,7 +62,7 @@ extern s16 D_00222A18[];
 void Coll_ClosestPointA(Vec *o, Vec *p, Vec *q);
 void Coll_ClosestPointB(Vec *o, Vec *a, Vec *b);
 s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *s, f32 r);
-s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1);
+s32 Coll_SphereVsSphere(CollSegment *seg, Vec *sph);
 s32 Coll_SphereVsTriangle(Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 f32 Vec_DistB(Vec *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */

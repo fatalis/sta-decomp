@@ -35,29 +35,9 @@ typedef struct {
     Y *y;
 } Mdl;
 
-typedef struct {
-    u8 pad[0x24];
-    s32 x24;
-    u8 pad28[8];
-    MapObjArea *o;
-    MapObjEntry *c;
-    MapObjState *e;
-    u8 pad3C[0xC];
-} Tgt;
-
-typedef Bits8 BF_MapColl_RayCast;
-typedef Bits8 BF_MapColl_CapsuleCast;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 6;
-} BF_MapColl_RayCastAll;
-
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
-void Coll_QueryMapCells(Tgt *, Mdl *, s32, u8, s32, s32 *, s32, CollHit *, MapObjArea *, s32);
+void Coll_QueryMapCells(CollHit *, Mdl *, s32, u8, s32, s32 *, s32, CollHit *, MapObjArea *, s32);
 s32 Coll_RayVsModel(CollHit *, s32 *, Q2 *, void *, MapObjArea *, s32);
-s32 Coll_RayVsMesh(void *, void *, s32, void *, void *, u8, u8);
 
 static inline s32 send(
         MapObjMsg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
@@ -164,11 +144,11 @@ MapPart *MapObj_FindCollider(MapObjArea *arg0, CollHit *arg1) {
 }
 
 void MapObj_QueryColliders(
-        MapObjArea *o, Tgt *t, s32 a2, u8 a3, s32 t0, s32 *out, s32 n, CollHit *ents) {
+        MapObjArea *o, CollHit *t, s32 a2, u8 a3, s32 t0, s32 *out, s32 n, CollHit *ents) {
     s32 j;
     s32 cnt;
     s32 got;
-    Tgt buf;
+    CollHit buf;
     s32 i;
     MapObjState *e;
     MapObjEntry *c;
@@ -182,7 +162,7 @@ void MapObj_QueryColliders(
         for (j = 0; j < n; j++) {
             ents[j].object = o;
         }
-        t->o = o;
+        t->object = o;
         if (t0 >= 0 && cnt != 0) {
             if (out) {
                 *out = cnt;
@@ -199,16 +179,16 @@ void MapObj_QueryColliders(
                     x = **(X ***)*pp;
                     got = 0;
                     if (x->x1C) {
-                        if (t->x24) {
+                        if (t->group_counts) {
                             Coll_QueryMapCells(&buf, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
                                     d->unk_1C.f.c.f.b3);
                         } else {
                             Coll_QueryMapCells(t, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
                                     d->unk_1C.f.c.f.b3);
-                            if (t->x24) {
-                                t->o = o;
-                                t->e = e;
-                                t->c = c;
+                            if (t->group_counts) {
+                                t->object = o;
+                                t->state = e;
+                                t->entry = c;
                             }
                         }
                         for (j = 0; j < got; j++) {
@@ -227,11 +207,11 @@ void MapObj_QueryColliders(
     }
 }
 
-void MapColl_ClampIndex(void *a, s32 *b, s32 *c, u8 d, s32 e) {
+void MapColl_ClampIndex(MapObjArea *a, CollHit *b, CollSegment *c, u8 d, s32 e) {
     if (e < -1) {
         e = -1;
     }
-    MapObj_QueryColliders(a, (Tgt *)b, (s32)c, d, e, NULL, 0, NULL);
+    MapObj_QueryColliders(a, b, (s32)c, d, e, NULL, 0, NULL);
 }
 
 s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags) {
@@ -303,89 +283,84 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
     return (s32)h->group_counts;
 }
 
-s32 MapColl_RayCast(u8 *o_in, Rec40c *out_in, Rec20E *ray_in, u16 idx, u8 f1, u8 f2) {
-    s8 *o = (s8 *)o_in;
-    s8 *out = (s8 *)out_in;
-    f32 *ray = (f32 *)ray_in;
-    s32 buf[16];
-    s8 *g;
-    s8 *s3;
-    s8 *c;
+s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f1, u8 f2) {
+    CollHit buf;
+    MapObjNode *g;
+    MapObjState *s3;
+    MdlRes *c;
     s32 i;
     s32 found;
     s8 *v;
-    s8 *e;
-    s8 *h;
-    s8 *tbl;
+    MapObjEntry *e;
+    MdlInst *h;
+    CollMeshOffsets *tbl;
     s32 a2;
-    s8 *ent;
+    s32 *ent;
     u32 k;
     f32 best;
 
     found = 0;
-    if (((BF_MapColl_RayCast *)D_00222A52)[0].b4) {
+    if (D_00222A52[0].f.b4) {
         return 0;
     }
     if (!f1 || o == NULL) {
         return 0;
     }
-    if (((BF_MapColl_RayCast *)(o + 0x1D8))->b1 || !((BF_MapColl_RayCast *)(o + 0x1D8))->b0) {
+    if (o->flags.f.b1 || !o->flags.f.b0) {
         return 0;
     }
-    if (idx >= *(u16 *)(o + 0x6E)) {
+    if (idx >= o->entry_count) {
         return 0;
     }
-    e = *(s8 **)(o + 0x138) + idx * 0x30;
-    s3 = *(s8 **)(o + 0x180) + idx * 0x80;
-    g = *(s8 **)(o + 0x170) + *(u16 *)(e + 0x18) * 0x40;
-    if (!((BF_MapColl_RayCast *)(g + 0x12))->b6) {
+    e = &o->entries[idx];
+    s3 = &o->states[idx];
+    g = &o->nodes[e->node_index];
+    if (!g->flags.f.b6) {
         return 0;
     }
-    if ((*(u8 *)(s3 + 0x50) & 3) || ((BF_MapColl_RayCast *)(s3 + 0x52))->b4 ||
-            !((BF_MapColl_RayCast *)(s3 + 0x52))->b3) {
+    if ((s3->status) || s3->b20 || !s3->b19) {
         return 0;
     }
-    if (!Coll_SphereVsSphere(ray, s3 + 0x70)) {
+    if (!Coll_SphereVsSphere(ray, &s3->unk_70)) {
         return 0;
     }
-    if (*(s8 **)(s3 + 0x40) == NULL || (h = **(s8 ***)(s3 + 0x40)) == NULL) {
+    if (s3->model == NULL || (h = *s3->model) == NULL) {
         return 0;
     }
-    if (*(s8 **)h == NULL || (c = **(s8 ***)h) == NULL) {
+    if (h->res == NULL || (c = *h->res) == NULL) {
         return 0;
     }
-    tbl = (s8 *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 +
-                 *(u16 *)(c + 0x18) * 4);
-    a2 = **(s32 **)(c + 0x10);
-    v = Mdl_GetFrameData((void *)(*(s32 *)(s3 + 0x40)));
-    if (v == NULL || *(u16 *)(c + 0x1C) == 0) {
+    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
+                              c->unk_18 * 4);
+    a2 = *c->base_w;
+    v = Mdl_GetFrameData(s3->model);
+    if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
-    memset(buf, 0, 0x40);
+    memset(&buf, 0, 0x40);
     best = 1.0f;
-    if (!(ray[7] <= 0.0f)) {
-        best += ray[3] / ray[7];
+    if (!(ray->d.w <= 0.0f)) {
+        best += ray->p.w / ray->d.w;
     }
-    for (i = ((BF_MapColl_RayCast *)(g + 0x1E))->b3 != 0; i < *(u16 *)(h + 6); i++) {
+    for (i = g->unk_1C.f.c.f.b3 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
-        if (k != 0xFF && k < *(u16 *)(c + 0x1C)) {
-            ent = tbl + k * 0x50;
-            if (*(s32 *)ent != 0 && *(s32 *)(ent + 8) != 0 &&
-                    Coll_RayVsMesh((void *)(buf), (void *)(ent), a2, (void *)(ray),
-                            (void *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                            !(*(f32 *)(s3 + 0x60) > 1.0f)) != 0 &&
-                    *(f32 *)&buf[3] < best) {
-                best = *(f32 *)&buf[3];
-                sceVu0CopyVector(out, buf);
-                sceVu0CopyVector(out + 0x10, buf + 4);
-                *(s8 **)(out + 0x20) = c;
-                *(s32 *)(out + 0x24) = buf[9];
-                *(s32 *)(out + 0x28) = buf[10];
-                *(s32 *)(out + 0x2C) = buf[11];
-                *(s32 *)(out + 0x3C) = i;
-                *(s8 **)(out + 0x30) = o;
-                *(s8 **)(out + 0x38) = s3;
-                *(s8 **)(out + 0x34) = e;
+        if (k != 0xFF && k < c->unk_1C) {
+            ent = tbl[k];
+            if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
+                    Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
+                            !(s3->unk_60 > 1.0f)) != 0 &&
+                    buf.contact[0].w < best) {
+                best = buf.contact[0].w;
+                sceVu0CopyVector(&out->contact[0], &buf.contact[0]);
+                sceVu0CopyVector(&out->contact[1], &buf.contact[1]);
+                out->model = c;
+                out->group_counts = buf.group_counts;
+                out->strip = buf.strip;
+                out->vertex = buf.vertex;
+                out->part = i;
+                out->object = o;
+                out->state = s3;
+                out->entry = e;
                 found = 1;
                 if (f2) {
                     return found;
@@ -396,15 +371,15 @@ s32 MapColl_RayCast(u8 *o_in, Rec40c *out_in, Rec20E *ray_in, u16 idx, u8 f1, u8
     return found;
 }
 
-s32 MapColl_CapsuleCast(s8 *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
-    s8 *g;
-    s8 *s2;
-    s8 *c;
+s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
+    MapObjNode *g;
+    MapObjState *s2;
+    MdlRes *c;
     s32 found;
     s32 i;
     s8 *v;
     s32 off;
-    s8 *e;
+    MapObjEntry *e;
     MdlInst **p;
     MdlInst *h;
     CollMeshOffsets *tbl;
@@ -419,47 +394,44 @@ s32 MapColl_CapsuleCast(s8 *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
     if (!f1 || o == NULL) {
         return 0;
     }
-    if (((BF_MapColl_CapsuleCast *)(o + 0x1D8))->b1 ||
-            !((BF_MapColl_CapsuleCast *)(o + 0x1D8))->b0) {
+    if (o->flags.f.b1 || !o->flags.f.b0) {
         return 0;
     }
-    if (!(idx < *(u16 *)(o + 0x6E))) {
+    if (!(idx < o->entry_count)) {
         return 0;
     }
-    e = *(s8 **)(o + 0x138) + idx * 0x30;
-    s2 = *(s8 **)(o + 0x180) + idx * 0x80;
-    g = *(s8 **)(o + 0x170) + *(u16 *)(e + 0x18) * 64;
-    if (!((BF_MapColl_CapsuleCast *)(g + 0x12))->b6) {
+    e = &o->entries[idx];
+    s2 = &o->states[idx];
+    g = &o->nodes[e->node_index];
+    if (!g->flags.f.b6) {
         return 0;
     }
-    if ((*(u8 *)(s2 + 0x50) & 3) || ((BF_MapColl_CapsuleCast *)(s2 + 0x52))->b4 ||
-            !((BF_MapColl_CapsuleCast *)(s2 + 0x52))->b3) {
+    if ((s2->status) || s2->b20 || !s2->b19) {
         return 0;
     }
-    if (!Coll_SegmentVsSphere(ray, ray + 1, (Vec *)(s2 + 0x70), 0.0f)) {
+    if (!Coll_SegmentVsSphere(ray, ray + 1, &s2->unk_70, 0.0f)) {
         return 0;
     }
-    if ((p = *(MdlInst ***)(s2 + 0x40)) == NULL || (h = *p) == NULL) {
+    if ((p = s2->model) == NULL || (h = *p) == NULL) {
         return 0;
     }
     if (h->res == NULL || (c = *h->res) == NULL) {
         return 0;
     }
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 +
-                              *(u16 *)(c + 0x18) * 4);
-    data = **(u8 ***)(c + 0x10);
+    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
+                              c->unk_18 * 4);
+    data = *c->base;
     v = Mdl_GetFrameData(p);
-    if (v == NULL || *(u16 *)(c + 0x1C) == 0) {
+    if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
-    for (i = ((BF_MapColl_CapsuleCast *)(g + 0x1E))->b3 != 0; i < h->bone_count; i++) {
+    for (i = g->unk_1C.f.c.f.b3 != 0; i < h->bone_count; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
-        if (k != 0xFF && k < *(u16 *)(c + 0x1C)) {
+        if (k != 0xFF && k < c->unk_1C) {
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
                     Coll_CapsuleVsMesh(out, ent, data, ray, ray + 1,
-                            (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                            !(*(f32 *)(s2 + 0x60) > 1.0f)) != 0) {
+                            (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1, !(s2->unk_60 > 1.0f)) != 0) {
                 out->model = c;
                 out->part = i;
                 out->object = o;
@@ -551,17 +523,17 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
     return found;
 }
 
-s32 MapColl_RayCastAll(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2) {
-    s32 buf[16];
-    s8 *s3;
-    s8 *c;
+s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 f2) {
+    CollHit buf;
+    MapPartState *s3;
+    MdlRes *c;
     s32 i;
     s32 found;
     s8 *v;
-    s8 *e;
-    s8 *tbl;
+    MapPart *e;
+    CollMeshOffsets *tbl;
     s32 a2;
-    s8 *ent;
+    s32 *ent;
     u32 k;
     f32 best;
 
@@ -569,47 +541,46 @@ s32 MapColl_RayCastAll(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2) {
     if (!f1 || o == NULL) {
         return 0;
     }
-    if (((BF_MapColl_RayCastAll *)(o + 0x1D8))->b1 || !((BF_MapColl_RayCastAll *)(o + 0x1D8))->b0) {
+    if (o->flags.f.b1 || !o->flags.f.b0) {
         return 0;
     }
-    if (*(s8 ***)(o + 4) == NULL || (c = **(s8 ***)(o + 4)) == NULL) {
+    if (o->res == NULL || (c = *o->res) == NULL) {
         return 0;
     }
-    e = *(s8 **)(o + 0x134);
-    s3 = *(s8 **)(o + 0x178);
-    tbl = (s8 *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 +
-                 *(u16 *)(c + 0x18) * 4);
-    a2 = **(s32 **)(c + 0x10);
-    v = Mdl_GetFrameData((void *)(*(s32 *)s3));
-    if (v == NULL || *(u16 *)(c + 0x1C) == 0) {
+    e = o->parts;
+    s3 = o->part_states;
+    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
+                              c->unk_18 * 4);
+    a2 = *c->base_w;
+    v = Mdl_GetFrameData(s3->model);
+    if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
-    memset(buf, 0, 0x40);
+    memset(&buf, 0, 0x40);
     best = 1.0f;
-    if (!(ray[7] <= 0.0f)) {
-        best += ray[3] / ray[7];
+    if (!(ray->d.w <= 0.0f)) {
+        best += ray->p.w / ray->d.w;
     }
-    for (i = 0; i < *(u16 *)(o + 0x6C); i++, e += 0x30, s3 += 8) {
-        if (*(s16 *)(e + 0x1A) != -1 && ((BF_MapColl_RayCastAll *)(s3 + 4))->b0 &&
-                !((BF_MapColl_RayCastAll *)(s3 + 4))->b1) {
+    for (i = 0; i < o->part_count; i++, e++, s3++) {
+        if (e->coll_mesh != -1 && s3->flags.f.b0 && !s3->flags.f.b1) {
             k = *(u8 *)(v + i * 0x140 + 0x332);
-            if (k != 0xFF && k < *(u16 *)(c + 0x1C)) {
-                ent = tbl + k * 0x50;
-                if (*(s32 *)ent != 0 && *(s32 *)(ent + 8) != 0 &&
-                        Coll_RayVsMesh((void *)(buf), (void *)(ent), a2, (void *)(ray),
-                                (void *)(v + (i + 1) * 0x140 + 0xC0), f1, 1) != 0 &&
-                        *(f32 *)&buf[3] < best) {
-                    best = *(f32 *)&buf[3];
-                    sceVu0CopyVector(out, buf);
-                    sceVu0CopyVector(out + 0x10, buf + 4);
-                    *(s8 **)(out + 0x20) = c;
-                    *(s32 *)(out + 0x24) = buf[9];
-                    *(s32 *)(out + 0x28) = buf[10];
-                    *(s32 *)(out + 0x2C) = buf[11];
-                    *(s32 *)(out + 0x3C) = i;
-                    *(s8 **)(out + 0x30) = o;
-                    *(s32 *)(out + 0x38) = 0;
-                    *(s32 *)(out + 0x34) = 0;
+            if (k != 0xFF && k < c->unk_1C) {
+                ent = tbl[k];
+                if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
+                        Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
+                                1) != 0 &&
+                        buf.contact[0].w < best) {
+                    best = buf.contact[0].w;
+                    sceVu0CopyVector(&out->contact[0], &buf.contact[0]);
+                    sceVu0CopyVector(&out->contact[1], &buf.contact[1]);
+                    out->model = c;
+                    out->group_counts = buf.group_counts;
+                    out->strip = buf.strip;
+                    out->vertex = buf.vertex;
+                    out->part = i;
+                    out->object = o;
+                    out->state = NULL;
+                    out->entry = NULL;
                     found = 1;
                     if (f2) {
                         return found;

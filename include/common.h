@@ -186,11 +186,6 @@ typedef struct {
 } Rec20C;
 
 typedef struct {
-    Vec s;
-    Vec e;
-} Rec20D;
-
-typedef struct {
     s32 *p;
 } Rec4;
 
@@ -230,11 +225,6 @@ typedef struct {
     s32 a;
     s32 b;
 } Word2B;
-
-typedef struct {
-    Qword a;
-    Qword b;
-} Rec20E;
 
 typedef struct {
     s32 x0;
@@ -330,11 +320,6 @@ typedef struct {
     u8 b1 : 1;
     u8 r : 6;
 } Rec1b;
-
-typedef union {
-    u128 q[4];
-    f32 f[16];
-} Rec40c;
 
 typedef struct {
     u8 b0 : 1;

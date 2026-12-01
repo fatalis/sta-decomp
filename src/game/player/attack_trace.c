@@ -4,17 +4,7 @@
 #include "game/entity.h"
 #include "game/player.h"
 #include "game/collision.h"
-
-typedef union {
-    u128 q[4];
-    f32 f[16];
-    s32 w[16];
-} M;
-
-typedef struct {
-    Vec a;
-    Vec b;
-} Ray;
+#include "game/map.h"
 
 typedef struct {
     u8 pad[0xC];
@@ -37,7 +27,7 @@ typedef struct {
 
 extern Vec matrix_from_data_001F2140;
 
-s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out);
+s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
 u64 Attack_GetFlagB2(Actor *arg0);
 s32 Attack_IsActive(Actor *o);
 s32 Attack_IsNull(u16 *arg0);
@@ -46,8 +36,6 @@ u8 Attack_GetCollFlags(S *a);
 u8 *Attack_GetParams(FxParticle *a);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
-s32 Map_RaycastCapsule(Vec *, Vec *, u8, s32, M *);
-s32 Map_RaycastNearest(Rec20E *, u8, s32, Rec40c *);
 u8 Enemy_IsBusy(Actor *);
 s32 Attack_Ricochet(void *, void *);
 s32 Attack_SpawnHitEffect(FxParticle *, Actor *, u8, AttackHit *, s32);
@@ -73,11 +61,11 @@ static inline u8 mask(FxParticle *o) {
 
 s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     s32 ret;
-    Ray ray;
-    M best;
+    CollSegment ray;
+    CollHit best;
     Vec pos;
-    M h2;
-    M h1;
+    CollHit h2;
+    CollHit h1;
     AttackHit bres;
     Mtx m;
     Vec v160;
@@ -131,16 +119,16 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             m2 |= Attack_GetCollFlags((void *)c);
         }
     }
-    h = Map_RaycastNearest((Rec20E *)(&ray), m2, (s32)(0), (Rec40c *)(&h1));
+    h = Map_RaycastNearest(&ray, m2, 0, &h1);
     if (h && r3) {
-        min = Vec_Distance(&h1, &o->unk_100);
-        best = *(min < Vec_Distance(&h2, &o->unk_100) ? &h1 : &h2);
+        min = Vec_Distance(&h1.contact[0], &o->unk_100);
+        best = *(min < Vec_Distance(&h2.contact[0], &o->unk_100) ? &h1 : &h2);
     } else if (r3) {
         best = h2;
     } else if (h) {
         best = h1;
     } else {
-        best.w[9] = 0;
+        best.group_counts = 0;
     }
     min = 5.0f;
     idx = -1;
@@ -183,7 +171,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         }
     }
     if (idx != -1) {
-        if (best.w[9] && best.f[3] < min) {
+        if (best.group_counts && best.contact[0].w < min) {
             if (Attack_Ricochet((void *)(o), (void *)(&best))) {
                 ret = 1;
             }
@@ -192,7 +180,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
                 ret = 1;
             }
         }
-    } else if (best.w[9]) {
+    } else if (best.group_counts) {
         if (Attack_Ricochet((void *)(o), (void *)(&best))) {
             ret = 1;
         }
@@ -200,7 +188,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     return ret;
 }
 
-s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out) {
+s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out) {
     s32 ret;
     s32 i;
     f32 best;

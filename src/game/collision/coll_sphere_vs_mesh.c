@@ -104,7 +104,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
             for (triangleIndex = 0; triangleIndex < strip->vertexCount - 2;
                     triangleIndex++, vertex++) {
                 corner = &triangle[(triangleIndex + 2) % 3];
-                sceVu0CopyVector(corner, &vertex->position);
+                sceVu0CopyVector(corner, &vertex->x);
                 corner->w = 1.0f;
                 sceVu0ApplyMatrix(corner, transform, corner);
                 if (D_00222A16[0] != -1 && triangleIndex != D_00222A16[0]) {

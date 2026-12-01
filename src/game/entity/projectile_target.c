@@ -347,7 +347,7 @@ static inline s32 ok(FxParticle *o) {
 
 void Proj_Update(FxParticle *o) {
     volatile f32 ang;
-    Rec40c t;
+    Mtx t;
     u8 *e;
 
     if (!ok(o)) {
@@ -359,6 +359,6 @@ void Proj_Update(FxParticle *o) {
     o->unk_B0.x = o->unk_60[1];
     o->unk_A8 = 0;
     Mtx_FromTransform(&t, e);
-    o->unk_B0.y = ang = atan2f(t.f[8], t.f[10]);
+    o->unk_B0.y = ang = atan2f(t.m[2].x, t.m[2].z);
     Proj_UpdateHoming(o, 0.0f);
 }

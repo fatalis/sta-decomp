@@ -1359,7 +1359,7 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
     Vec m;
     Vec p;
     CollHit r;
-    Rec20D b;
+    CollLine b;
     QP q1;
     QP q2;
     f32 t;
@@ -1382,11 +1382,11 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                 p.x -= m.z * a3;
                 p.z += m.x * a3;
                 p.y -= t0;
-                sceVu0CopyVector(&b.s, (Vec *)Enemy_GetPositionPtr(a0));
-                b.s.y -= 100.0f;
-                b.s.w = 1.0f;
-                sceVu0CopyVector(&b.e, &p);
-                b.e.w = 1.0f;
+                sceVu0CopyVector(&b.start, (Vec *)Enemy_GetPositionPtr(a0));
+                b.start.y -= 100.0f;
+                b.start.w = 1.0f;
+                sceVu0CopyVector(&b.end, &p);
+                b.end.w = 1.0f;
                 memset(&r, 0, 0x40);
                 if (map_areas[0] != NULL) {
                     Enemy_RaycastMapC((s8 *)(*map_areas[0]), (Word16 *)(&r),

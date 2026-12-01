@@ -61,7 +61,7 @@ typedef struct {
     Vec unk_50;
     Mtx unk_60;
     Vec unk_A0;
-    Rec20D unk_B0;
+    CollLine unk_B0;
     CollHit unk_D0;
     Vec unk_110;
     Vec unk_120;

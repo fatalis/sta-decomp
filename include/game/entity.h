@@ -9,14 +9,6 @@
 #include "game/fx.h"
 
 typedef struct {
-    Vec a;
-    Vec b;
-    f32 c[2];
-    s32 hit;
-    f32 pad;
-} Res_Combat_TraceWeaponHit;
-
-typedef struct {
     u8 pad[0xA];
     u16 hA;
     u8 bC;

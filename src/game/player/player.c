@@ -40,14 +40,6 @@ typedef struct {
 } Q15C;
 
 typedef struct {
-    s32 w[9];
-    s32 hit;
-    s32 pad;
-    u8 *tri;
-    s32 w2[4];
-} Res_Player_UpdateEquipSounds;
-
-typedef struct {
     u8 pad[0x18];
     s8 *m18;
     u8 pad1C[0x382];
@@ -58,23 +50,6 @@ typedef struct {
     u8 m3A0[0x1F];
     u8 m3BF;
 } P_Player_CheckFrontWall;
-
-typedef struct {
-    u8 pad[0xC];
-    u8 t : 4;
-    u8 r : 4;
-    u8 padD[3];
-    f32 x, y, z;
-} Tri;
-
-typedef struct {
-    Vec p;
-    u8 pad10[0x14];
-    s32 x24;
-    u8 pad28[4];
-    Tri *x2C;
-    u8 pad30[0x10];
-} Hit;
 
 typedef struct {
     u8 pad[0x2C];
@@ -215,8 +190,6 @@ void Camera_LookAt(Vec *dir, f32 t);
 void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
-s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
@@ -511,7 +484,7 @@ void Player_UpdateArea(Actor *a) {
     }
 }
 
-static inline void hit(ActorCtl *p, MtxF *r, MtxF *mp) {
+static inline void hit(ActorCtl *p, CollHit *r, MtxF *mp) {
     s8 *o;
 
     if (!p->unk_3A1.f.b7 && p->g7 > 10) {
@@ -519,7 +492,7 @@ static inline void hit(ActorCtl *p, MtxF *r, MtxF *mp) {
         if (o != 0) {
             sceVu0RotMatrixY(
                     mp, &matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
-            sceVu0CopyVector((Vec *)mp->m[3], (Vec *)r);
+            sceVu0CopyVector((Vec *)mp->m[3], &r->contact[0]);
             Sfx_SetTransform((s8 *)((s32)o), (s8 *)(mp));
             Player_PlayStepSe(0x10);
         }
@@ -534,21 +507,19 @@ s32 Player_CheckLadder(Actor *a) {
     MapObjArea ***q;
     MapObjArea ***q2;
     s32 i2;
-    Vec f;
-    Vec e;
-    MtxF m;
+    Vec e[2];
+    CollHit m;
     MtxF t;
 
     p = &a->body->ctl;
-    sceVu0CopyVector(&e, &p->pos);
-    e.w = 1.0f;
-    sceVu0CopyVector(&f, &p->pos);
-    f.w = 1.0f;
-    e.y = -29000.0f;
+    sceVu0CopyVector(&e[0], &p->pos);
+    e[0].w = 1.0f;
+    sceVu0CopyVector(&e[1], &p->pos);
+    e[1].w = 1.0f;
+    e[0].y = -29000.0f;
     memset(&m, 0, 0x40);
     for (i = 0, q = map_areas; i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_CapsuleCastAll((void *)((**q)), (void *)(&m), (void *)(&e), 0x80, 1)) {
+        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll(**q, &m, e, 0x80, 1)) {
             hit(p, &m, &t);
             return 1;
         }
@@ -556,8 +527,7 @@ s32 Player_CheckLadder(Actor *a) {
     for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
         if (*q2 != 0 && (n = **q2) != 0) {
             for (j = 0; j < n->entry_count; j++) {
-                if (!MapColl_CapsuleCast((void *)(n), (void *)(&m), (void *)(&e), j, 0x80, 1) ==
-                        0) {
+                if (!MapColl_CapsuleCast(n, &m, e, j, 0x80, 1) == 0) {
                     hit(p, &m, &t);
                     return 1;
                 }
@@ -568,8 +538,8 @@ s32 Player_CheckLadder(Actor *a) {
 }
 
 s32 Player_CheckCeiling(Actor *a0) {
-    Float8 ray;
-    Word16 res;
+    Vec ray[2];
+    CollHit res;
     s32 j;
     MapObjArea *o;
     s32 i;
@@ -578,17 +548,15 @@ s32 Player_CheckCeiling(Actor *a0) {
     ActorCtl *p;
 
     p = &a0->body->ctl;
-    sceVu0CopyVector(ray.a, &p->pos);
-    ray.a[3] = 1.0f;
-    sceVu0CopyVector(ray.b, &p->pos);
-    ray.b[3] = 1.0f;
-    ray.a[1] = p->base->unk_10.y;
-    ray.b[1] += 220.0f;
+    sceVu0CopyVector(&ray[0], &p->pos);
+    ray[0].w = 1.0f;
+    sceVu0CopyVector(&ray[1], &p->pos);
+    ray[1].w = 1.0f;
+    ray[0].y = p->base->unk_10.y;
+    ray[1].y += 220.0f;
     memset(&res, 0, 0x40);
     for (i = 0, q = map_areas; i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_CapsuleCastAll(
-                        (void *)((void *)(**q)), (void *)(&res), (void *)(&ray), 8, 1) != 0) {
+        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll(**q, &res, ray, 8, 1) != 0) {
             return 1;
         }
     }
@@ -597,8 +565,7 @@ s32 Player_CheckCeiling(Actor *a0) {
             o = **pp;
             if (o != 0) {
                 for (j = 0; j < o->entry_count; j++) {
-                    if (!MapColl_CapsuleCast(
-                                (void *)(o), (void *)(&res), (void *)(&ray), j, 8, 1) == 0) {
+                    if (!MapColl_CapsuleCast(o, &res, ray, j, 8, 1) == 0) {
                         return 1;
                     }
                 }
@@ -1494,8 +1461,8 @@ inline ActorCtl *get_Player_UpdatePickup_(void) {
 }
 
 s32 Player_CheckFrontWall(void) {
-    Res_Player_UpdateEquipSounds res;
-    Float8 ray;
+    CollHit res;
+    CollSegment ray;
     f32 a[4];
     f32 b[4];
     s32 i;
@@ -1520,15 +1487,15 @@ s32 Player_CheckFrontWall(void) {
     for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
             memset(&res, 0, 0x40);
-            MapColl_ClampIndex((void *)(**q), (s32 *)(&res), (s32 *)(&ray), 2, (s32)(-2));
-            if (res.hit != 0) {
-                t = res.tri[0xC] & 0xF;
+            MapColl_ClampIndex(**q, &res, &ray, 2, -2);
+            if (res.group_counts != 0) {
+                t = res.vertex->type;
                 if (t == 0xC || t == 0xD) {
-                    player_bss_004B4D00[0] = *(f32 *)(res.tri + 0x10);
-                    player_bss_004B4D04[0] = *(f32 *)(res.tri + 0x14);
-                    player_bss_004B4D08[0] = *(f32 *)(res.tri + 0x18);
+                    player_bss_004B4D00[0] = res.vertex->normal.x;
+                    player_bss_004B4D04[0] = res.vertex->normal.y;
+                    player_bss_004B4D08[0] = res.vertex->normal.z;
                     player_bss_004B4D0C[0] = 1.0f;
-                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, (s8 *)&res);
+                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, &res.contact[0]);
                     p->f6 = 1;
                     p->b12 = 1;
                     p->f13 = 0;
@@ -1544,8 +1511,8 @@ s32 Player_CheckLedge(void) {
     MapObjArea ***q;
     ActorCtl *p;
     s32 i;
-    Tri *t;
-    Hit hit;
+    CollMeshVertex *t;
+    CollHit hit;
     Vec V[2];
     MtxF m;
     Vec d;
@@ -1561,33 +1528,33 @@ s32 Player_CheckLedge(void) {
     memset(&hit, 0, 0x40);
     for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
-            MapColl_CapsuleCastAll((void *)((**q)), (void *)(&hit), (void *)(&V[0]), 2, 0);
+            MapColl_CapsuleCastAll(**q, &hit, V, 2, 0);
         }
     }
-    if (hit.x24 == 0) {
+    if (hit.group_counts == 0) {
         return 0;
     }
-    if (hit.x2C->t == 12 || hit.x2C->t == 13) {
-        V[1].x = hit.x2C->x;
-        V[1].y = hit.x2C->y;
-        V[1].z = hit.x2C->z;
+    if (hit.vertex->type == 12 || hit.vertex->type == 13) {
+        V[1].x = hit.vertex->normal.x;
+        V[1].y = hit.vertex->normal.y;
+        V[1].z = hit.vertex->normal.z;
         V[1].w = 1.0f;
         sceVu0CopyVector(&V[0], &((Vec *)p->body)[8]);
         V[0].y = 0.0f;
         sceVu0Normalize(&V[0], &V[0]);
         if (sceVu0InnerProduct(&V[1], &V[0]) > 0.8f) {
-            if (hit.p.y < ((Vec *)p->body)->y + 234.99998f) {
-                sceVu0SubVector(&d, &hit.p, &p->body->pos);
+            if (hit.contact[0].y < ((Vec *)p->body)->y + 234.99998f) {
+                sceVu0SubVector(&d, &hit.contact[0], &p->body->pos);
                 if (!(sqrtf(sceVu0InnerProduct(&d, &d)) <= 200.0f)) {
                     return 0;
                 }
-                hit.p.y = ((Vec *)p->body)->y - 20.0f;
+                hit.contact[0].y = ((Vec *)p->body)->y - 20.0f;
             }
             p->e6 = 1;
             p->e12 = 0;
             p->e13 = 0;
             sceVu0CopyVector(&player_bss_004B4D00, &V[1]);
-            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), &hit.p);
+            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), &hit.contact[0]);
             return 1;
         }
     }
@@ -2552,12 +2519,12 @@ void PlayerProc_Collide(Actor *a) {
     s32 i1;
     MapObjArea ***q1;
     s32 j2;
-    s8 *n2;
+    MapObjArea *n2;
     MapObjArea ***q2;
     s32 i2;
     MapObjArea ***q3;
     s32 i3;
-    s8 *n4;
+    MapObjArea *n4;
     MapObjArea ***q4;
     s32 i4;
     s32 j4;
@@ -2606,7 +2573,7 @@ void PlayerProc_Collide(Actor *a) {
         }
         for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
             if (*q2 != 0 && (n2 = **q2) != 0) {
-                for (j2 = 0; j2 < *(u16 *)(n2 + 0x6E); j2++) {
+                for (j2 = 0; j2 < n2->entry_count; j2++) {
                     if (MapColl_SphereCast((void *)(n2), (void *)(&p->unk_130),
                                 (void *)(&p->unk_110), j2, 3, 0)) {
                         hit = 1;
@@ -2619,36 +2586,34 @@ void PlayerProc_Collide(Actor *a) {
         }
     }
     if (p->unk_154) {
-        sceVu0ScaleVector(&p->unk_B0.s, &p->unk_140, 100.0f);
-        sceVu0AddVector(&p->unk_B0.s, &p->unk_B0.s, &p->unk_130);
-        p->unk_B0.s.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.e, &p->unk_B0.s);
-        p->unk_B0.s.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.s.y = p->unk_B0.s.y + 220.0f;
-        p->unk_B0.s.y = p->unk_B0.s.y - 80.0f;
-        p->unk_B0.e.y = p->unk_B0.e.y + 103.0f;
+        sceVu0ScaleVector(&p->unk_B0.start, &p->unk_140, 100.0f);
+        sceVu0AddVector(&p->unk_B0.start, &p->unk_B0.start, &p->unk_130);
+        p->unk_B0.start.w = 1.0f;
+        sceVu0CopyVector(&p->unk_B0.end, &p->unk_B0.start);
+        p->unk_B0.start.y = *(f32 *)(((s8 *)p->base) + 0x14);
+        p->unk_B0.start.y = p->unk_B0.start.y + 220.0f;
+        p->unk_B0.start.y = p->unk_B0.start.y - 80.0f;
+        p->unk_B0.end.y = p->unk_B0.end.y + 103.0f;
     } else {
-        sceVu0CopyVector(&p->unk_B0.s, &p->pos);
-        p->unk_B0.s.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.e, &p->pos);
-        p->unk_B0.e.w = 1.0f;
-        p->unk_B0.s.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.s.y = p->unk_B0.s.y + 220.0f;
-        p->unk_B0.s.y = p->unk_B0.s.y - 80.0f;
-        p->unk_B0.e.y = p->unk_B0.e.y + 223.0f;
+        sceVu0CopyVector(&p->unk_B0.start, &p->pos);
+        p->unk_B0.start.w = 1.0f;
+        sceVu0CopyVector(&p->unk_B0.end, &p->pos);
+        p->unk_B0.end.w = 1.0f;
+        p->unk_B0.start.y = *(f32 *)(((s8 *)p->base) + 0x14);
+        p->unk_B0.start.y = p->unk_B0.start.y + 220.0f;
+        p->unk_B0.start.y = p->unk_B0.start.y - 80.0f;
+        p->unk_B0.end.y = p->unk_B0.end.y + 223.0f;
     }
     memset(&p->unk_D0, 0, 0x40);
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(
-                    (void *)((**q3)), (void *)((Vec *)&p->unk_D0), (void *)(&p->unk_B0.s), 4, 0);
+            MapColl_CapsuleCastAll(**q3, &p->unk_D0, &p->unk_B0.start, 4, 0);
         }
     }
     for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
-            for (j4 = 0; j4 < *(u16 *)(n4 + 0x6E); j4++) {
-                MapColl_CapsuleCast((void *)(n4), (void *)((Vec *)&p->unk_D0),
-                        (void *)(&p->unk_B0.s), j4, 4, 0);
+            for (j4 = 0; j4 < n4->entry_count; j4++) {
+                MapColl_CapsuleCast(n4, &p->unk_D0, &p->unk_B0.start, j4, 4, 0);
             }
         }
     }
@@ -3528,7 +3493,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     }
 }
 
-void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
+void Player_OnHitObject(CollHit *a, Attack *b) {
     s32 r;
     ActorBody *t;
     s32 m;
@@ -3546,14 +3511,14 @@ void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
     }
     if (s != NULL) {
         s->unk_3D6.f.b5 = 1;
-        if (a->x34 != 0) {
+        if (a->entry != 0) {
             if (MapObj_Hit(b, a) != 0) {
                 m = 1;
                 s->unk_3D6.f.b5 = 0;
             } else {
                 m = 8;
             }
-            r = MapObj_IsSame(a->x30, a->x34);
+            r = MapObj_IsSame(a->object, a->entry);
             Equip_WearWeaponOnHit(m, r);
         } else {
             r = 2;
@@ -3565,8 +3530,8 @@ void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
 }
 
 s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
-    Word16 res;
-    Rec20E ray;
+    CollHit res;
+    CollSegment ray;
     MapObjArea *o;
     s32 j;
     s32 i;
@@ -3586,10 +3551,9 @@ s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
             }
         }
     }
-    ray = *(Rec20E *)&a0->unk_20.m[2];
+    ray = *(CollSegment *)&a0->unk_20.m[2];
     for (i = 0, q = map_areas; i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_RayCastAll((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
+        if (*q != 0 && **q != 0 && MapColl_RayCastAll(**q, &res, &ray, 2, 1) != 0) {
             Player_OnHitObject(&res, a1);
             return 1;
         }

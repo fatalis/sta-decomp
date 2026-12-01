@@ -125,11 +125,10 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     }
 }
 
-u8 MapObj_IsSame(s32 arg0, s32 arg1) {
-    if ((arg0 == NULL) || (arg1 == NULL)) {
+u8 MapObj_IsSame(MapObjArea *area, MapObjEntry *entry) {
+    if ((area == NULL) || (entry == NULL)) {
         return 0;
     }
-    return M2C_FIELD((M2C_FIELD(arg0, s32 *, 0x170) + (M2C_FIELD(arg1, u16 *, 0x18) << 6)), u8 *,
-                   0x13) &
+    return ((MapObjNode *)((u8 *)area->nodes + entry->node_index * sizeof(MapObjNode)))->unk_13.b &
            7;
 }

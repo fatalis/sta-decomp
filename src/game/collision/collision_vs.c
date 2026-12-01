@@ -4,30 +4,6 @@
 #include "sdk/libvu0.h"
 
 typedef struct {
-    u8 p0[0xC];
-    f32 r;
-    Vec dir;
-} Ray;
-
-typedef struct {
-    s32 off[4];
-    s32 x10[8];
-    s32 x30[8];
-} Hdr;
-
-typedef struct {
-    u16 n;
-    u16 pad;
-    s32 off;
-    u8 p8[0x18];
-} Item;
-
-typedef struct {
-    Vec v;
-    u8 p10[0x20];
-} Tri;
-
-typedef struct {
     Vec a;
     Vec b;
     u8 p20[0x20];
@@ -39,12 +15,12 @@ typedef struct {
 
 s32 Coll_TestTriangle(void *, void *, void *, void *, void *, s32, s32);
 
-s32 Coll_RayVsMesh(CollHit *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag) {
+s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
     Box *bx;
-    Item *it;
+    CollMeshStrip *it;
     s32 j;
-    Tri *t;
+    CollMeshVertex *t;
     s32 i;
     u8 *e;
     u16 *q0;
@@ -63,53 +39,53 @@ s32 Coll_RayVsMesh(CollHit *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8
     Vec *v;
 
     ret = 0;
-    if (h->off[0] == 0) {
+    if (h[MESH_COUNTS] == 0) {
         return 0;
     }
-    if (h->off[2] == 0) {
+    if (h[MESH_BOUNDS] == 0) {
         return 0;
     }
-    q0 = (u16 *)(base + h->off[0]);
-    q8 = (Box *)(base + h->off[2]);
-    q4 = (u8 *)(base + h->off[1]);
-    sceVu0CopyVector(&S[0], ray);
+    q0 = (u16 *)(base + h[MESH_COUNTS]);
+    q8 = (Box *)(base + h[MESH_BOUNDS]);
+    q4 = (u8 *)(base + h[MESH_VERTICES]);
+    sceVu0CopyVector(&S[0], &ray->p);
     S[0].w = 1.0f;
-    sceVu0ScaleVector(&S[1], &ray->dir, ray->dir.w);
+    sceVu0ScaleVector(&S[1], &ray->d, ray->d.w);
     sceVu0AddVector(&S[1], &S[1], &S[0]);
     S[1].w = 1.0f;
     sceVu0InversMatrix(&M, m);
     sceVu0ApplyMatrix(&C, &M, &S[0]);
     sceVu0ApplyMatrix(&D, &M, &S[1]);
     best = 1.0f;
-    if (!(ray->dir.w <= 0.0f)) {
-        best += ray->r / ray->dir.w;
+    if (!(ray->d.w <= 0.0f)) {
+        best += ray->p.w / ray->d.w;
     }
     cnt = q0;
-    for (k = 0; k < 8; h = (Hdr *)&h->off[1], q8++, k++) {
+    for (k = 0; k < 8; h++, q8++, k++) {
         if (!((1 << k) & mask)) {
             continue;
         }
-        if (!h->x10[0]) {
+        if (!h[MESH_STRIP_OFFSETS]) {
             continue;
         }
-        if (!h->x30[0]) {
+        if (!h[MESH_STRIP_BOUNDS]) {
             continue;
         }
-        if (flag && !Coll_RayVsAabb(&C, &D, ray->r, &q8[1])) {
+        if (flag && !Coll_RayVsAabb(&C, &D, ray->p.w, &q8[1])) {
             continue;
         }
-        it = (Item *)(base + h->x10[0]);
-        bx = (Box *)(base + h->x30[0]);
+        it = (CollMeshStrip *)(base + h[MESH_STRIP_OFFSETS]);
+        bx = (Box *)(base + h[MESH_STRIP_BOUNDS]);
         for (j = 0; j < cnt[k]; j++, it++, bx++) {
             c0 = 0;
             if (D_00222A18[0] != -1 && j != D_00222A18[0]) {
                 continue;
             }
-            if (flag && !Coll_RayVsAabb(&C, &D, ray->r, bx)) {
+            if (flag && !Coll_RayVsAabb(&C, &D, ray->p.w, bx)) {
                 continue;
             }
-            e = q4 + it->off;
-            t = (Tri *)(e + 0x20);
+            e = q4 + it->vertexOffset;
+            t = (CollMeshVertex *)(e + 0x20);
             if (e[0xC] & 1) {
                 c0 = 1;
             }
@@ -119,7 +95,7 @@ s32 Coll_RayVsMesh(CollHit *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8
             tri[1].w = 1.0f;
             sceVu0ApplyMatrix(&tri[0], m, &tri[0]);
             sceVu0ApplyMatrix(&tri[1], m, &tri[1]);
-            for (i = 0; i < it->n - 2; i++, t++) {
+            for (i = 0; i < it->vertexCount - 2; i++, t++) {
                 v = &tri[(i + 2) % 3];
                 sceVu0CopyVector(v, t);
                 v->w = 1.0f;
@@ -135,8 +111,8 @@ s32 Coll_RayVsMesh(CollHit *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8
                     sceVu0CopyVector(&out->contact[1], &res.b);
                     out->group_counts = q0;
                     ret = 1;
-                    out->strip = (CollMeshStrip *)it;
-                    out->vertex = (CollMeshVertex *)t;
+                    out->strip = it;
+                    out->vertex = t;
                     out->state = 0;
                     out->entry = 0;
                 }

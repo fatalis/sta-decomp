@@ -60,21 +60,21 @@ s32 Coll_CylinderVsSegment(void *c_in, void *v_in, f32 r, f32 h) {
     return sceVu0InnerProduct(&dv, &dv) - t <= r2;
 }
 
-s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1) {
+s32 Coll_SphereVsSphere(CollSegment *arg0, Vec *arg1) {
     f32 d[4];
     f32 e[4];
     f32 r;
     f32 len;
     f32 t;
 
-    t = M2C_FIELD(arg0, f32 *, 0xC) + M2C_FIELD(arg1, f32 *, 0xC);
+    t = arg0->p.w + arg1->w;
     r = t * t;
-    if (M2C_FIELD(arg0, f32 *, 0x1C) <= 0.0f) {
-        return Vec_DistSq(arg1, arg0) <= r;
+    if (arg0->d.w <= 0.0f) {
+        return Vec_DistSq(arg1, &arg0->p) <= r;
     }
-    sceVu0SubVector(d, arg0, arg1);
+    sceVu0SubVector(d, &arg0->p, arg1);
     d[3] = 0;
-    sceVu0CopyVector(e, arg0 + 0x10);
+    sceVu0CopyVector(e, &arg0->d);
     e[3] = 0;
     len = sceVu0InnerProduct(e, e);
     if (len <= 0.0f) {

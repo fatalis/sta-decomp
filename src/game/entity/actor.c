@@ -37,16 +37,6 @@ typedef struct {
 } Big;
 
 typedef struct {
-    u128 q[3];
-} R3;
-
-typedef struct {
-    s32 a, b, c;
-    f32 dist;
-    s8 pad[0x3C - 0x10];
-} R;
-
-typedef struct {
     Vec a, b;
     f32 m[4][4];
     Vec pad;
@@ -743,8 +733,8 @@ static inline u8 can(Actor *a0, Actor *a2) {
     return EnemyScr_Event2001(a0, Ent_GetTypeByte(a2));
 }
 
-s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, Res_Combat_TraceWeaponHit *a3) {
-    Res_Combat_TraceWeaponHit r;
+s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, CollSweepHit *a3) {
+    CollSweepHit r;
     Rec20 sg;
     Vec v;
     s32 best;
@@ -759,7 +749,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, Res_Combat_TraceW
     n = a2->part_count;
     r.hit = 0;
     a3->hit = 0;
-    a3->a.w = 2.0f;
+    a3->point.w = 2.0f;
     if (Enemy_IsAiDisabled()) {
         return best;
     }
@@ -802,10 +792,10 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, Res_Combat_TraceW
             continue;
         }
         Coll_SweepCapsules(&r, &a1->unk_60, &a1->unk_20.m[2], &q->unk_20, q, 0.95f);
-        if (r.hit && i != 0xFF && r.a.w < a3->a.w) {
+        if (r.hit && i != 0xFF && r.point.w < a3->point.w) {
             best = i;
-            *(R3 *)a3 = *(R3 *)&r;
-            a3->a.w = r.a.w;
+            *a3 = r;
+            a3->point.w = r.point.w;
         }
     }
     return best;
@@ -869,7 +859,7 @@ void Combat_ProcessHit(Actor *a0, Attack *a1, Actor *a2, s32 a3) {
 
 void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, Attack *arg2) {
     s32 it;
-    R r;
+    CollSweepHit r;
     f32 best;
     Actor *bestObj;
     s32 bestRes;
@@ -895,10 +885,10 @@ void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, Attack *arg2) {
                 res = Combat_TraceWeaponHit(arg0, arg1, cur, &r);
             }
             if (res != -1) {
-                if (!(best <= r.dist)) {
+                if (!(best <= r.point.w)) {
                     bestObj = cur;
                     bestRes = res;
-                    best = r.dist;
+                    best = r.point.w;
                 }
             }
             cur = ActorList_Next(&it);
@@ -1383,7 +1373,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     MapObjArea **q;
     s32 r;
     Vec tmp;
-    Rec20D seg;
+    CollLine seg;
     CollHit hit;
     Vec v;
     Mtx m;
@@ -1396,27 +1386,27 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     if (!Enemy_Get5B1b7(a)) {
         fl |= 2;
     }
-    sceVu0CopyVector(&p->unk_B0.s, &p->pos);
-    p->unk_B0.s.w = 1.0f;
-    sceVu0CopyVector(&p->unk_B0.e, &p->pos);
-    p->unk_B0.e.w = 1.0f;
-    p->unk_B0.s.y = p->base->unk_10.y;
-    if (!(p->unk_B0.s.y <= p->unk_B0.e.y)) {
-        sceVu0CopyVector(&tmp, &p->unk_B0.s);
-        sceVu0CopyVector(&p->unk_B0.s, &p->unk_B0.e);
-        sceVu0CopyVector(&p->unk_B0.e, &tmp);
+    sceVu0CopyVector(&p->unk_B0.start, &p->pos);
+    p->unk_B0.start.w = 1.0f;
+    sceVu0CopyVector(&p->unk_B0.end, &p->pos);
+    p->unk_B0.end.w = 1.0f;
+    p->unk_B0.start.y = p->base->unk_10.y;
+    if (!(p->unk_B0.start.y <= p->unk_B0.end.y)) {
+        sceVu0CopyVector(&tmp, &p->unk_B0.start);
+        sceVu0CopyVector(&p->unk_B0.start, &p->unk_B0.end);
+        sceVu0CopyVector(&p->unk_B0.end, &tmp);
     }
     {
         MdlFrame *tb = (MdlFrame *)p->frame;
         f32 d = tb->bones[p->body->unk_B5 + 1].m.m[3].y - tb->bones[p->body->unk_B4 + 1].m.m[3].y;
 
         if (d < -80.0f) {
-            p->unk_B0.s.y += d;
+            p->unk_B0.start.y += d;
         } else {
-            p->unk_B0.s.y += -80.0f;
+            p->unk_B0.start.y += -80.0f;
         }
     }
-    p->unk_B0.e.y += 1000.0f;
+    p->unk_B0.end.y += 1000.0f;
     memset(&p->unk_D0, 0, 0x40);
     if (map_areas[0] != NULL) {
         Enemy_RaycastMapC((s8 *)(*map_areas[0]), (Word16 *)(&p->unk_D0),
@@ -1427,7 +1417,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         if (p->unk_D0.group_counts == 0) {
             Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->unk_D0),
                     (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
-        } else if (!(p->unk_D0.contact[0].y < p->unk_B0.e.y - 1000.0f)) {
+        } else if (!(p->unk_D0.contact[0].y < p->unk_B0.end.y - 1000.0f)) {
             *(SegQ *)&seg = *(SegQ *)&p->unk_B0;
             *(Quad4 *)&hit = *(Quad4 *)&p->unk_D0;
             hit.group_counts = 0;
@@ -1440,7 +1430,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         }
     }
     if (p->unk_D0.group_counts != 0) {
-        if (p->unk_D0.contact[0].y < p->unk_B0.e.y - 1000.0f) {
+        if (p->unk_D0.contact[0].y < p->unk_B0.end.y - 1000.0f) {
             sceVu0SubVector(&v, &p->unk_D0, &p->pos);
             v.x = 0.0f;
             v.z = 0.0f;

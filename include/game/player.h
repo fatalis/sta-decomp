@@ -46,12 +46,6 @@ typedef struct {
     u16 mode;
 } Arg_PlayerProc_Collide;
 
-typedef struct {
-    u8 p[0x30];
-    s32 x30;
-    s32 x34;
-} A_Player_OnHitObject;
-
 typedef union {
     u128 q[4];
     struct {
