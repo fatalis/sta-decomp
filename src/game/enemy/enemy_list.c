@@ -195,7 +195,6 @@ void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
 void Pool_Free(void *, void *);
 void Sfx_ReleaseOwned(Actor *);
-void Script_InitContext(void *, u8 **, s32, u32);
 void Sfx_SetFlag(FxInstance *, int);
 s32 Sfx_LoadStam(s32 *, Blk **, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
