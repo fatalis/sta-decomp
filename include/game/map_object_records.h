@@ -4,13 +4,38 @@
 #include "common.h"
 #include "game/mdl.h"
 
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
 typedef struct {
-    u8 pad0[0x18];
-    u16 nodeIndex;
+    u8 pad_00[0xC];
+    s16 unk_0C;
+    s16 unk_0E;
+    s16 unk_10;
+    u16 scale_x;
+    u16 scale_y;
+    u16 scale_z;
+    u16 node_index;
     u16 id;
-    u8 pad1C[0xC];
-    s16 itemId;
-    u8 pad2A[6];
+    u8 pad_1C[4];
+    u8 unk_20;
+    s8 unk_21;
+    s8 unk_22;
+    u8 pad_23;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 mode : 2;
+        u8 b4 : 1;
+        u8 b5 : 1;
+        u8 b6 : 2;
+    } flags;
+    Flags8 unk_25;
+    u8 pad_26[2];
+    s16 item_id;
+    u16 unk_2A;
+    u8 pad_2C[4];
 } MapObjEntry;
 
 typedef struct {

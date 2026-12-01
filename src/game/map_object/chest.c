@@ -5,17 +5,6 @@
 
 typedef Bits8 B8;
 
-/* a view of MapObjEntry, not merged */
-typedef struct {
-    u8 pad[0xC];
-    s16 xC, xE, x10;
-    u8 pad12[6];
-    u16 x18;
-    u8 pad1A[0xE];
-    s16 x28;
-    u8 pad2A[6];
-} A;
-
 /* a view of MapObjState, not merged */
 typedef struct {
     u8 pad[0x40];
@@ -32,7 +21,7 @@ typedef struct {
     u8 pad4[0x6A];
     u16 x6E;
     u8 pad70[0xC8];
-    A *x138;
+    MapObjEntry *x138;
     u8 pad13C[0x34];
     Rec40d *x170;
     u8 pad174[0xC];
@@ -49,7 +38,7 @@ Obj3D *Chest_CheckOpen(void) {
     O *o;
     s32 i;
     s32 k;
-    A *a;
+    MapObjEntry *a;
     B *b;
     Rec40d *c;
     s8 *p;
@@ -68,7 +57,7 @@ Obj3D *Chest_CheckOpen(void) {
         for (i = 0; i < o->x6E; i++) {
             a = &o->x138[i];
             b = &o->x180[i];
-            c = &o->x170[a->x18];
+            c = &o->x170[a->node_index];
             p = (s8 *)Mdl_GetFrameData((void *)(b->x40));
             if (c->x4 != 5) {
                 continue;
@@ -88,19 +77,19 @@ Obj3D *Chest_CheckOpen(void) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }
-            if (!Inventory_CountItem(a->x28, 0)) {
+            if (!Inventory_CountItem(a->item_id, 0)) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }
-            if (!Inventory_CanCarry(a->x28)) {
+            if (!Inventory_CanCarry(a->item_id)) {
                 Msg_ShowById(0xCC);
                 return NULL;
             }
-            v.x = 0.00024414062f * a->xC;
-            v.y = 0.00024414062f * a->xE;
-            v.z = 0.00024414062f * a->x10;
+            v.x = 0.00024414062f * a->unk_0C;
+            v.y = 0.00024414062f * a->unk_0E;
+            v.z = 0.00024414062f * a->unk_10;
             v.w = 0.0f;
-            r = ItemObj_SpawnAt(a->x28, (void *)(p + 0x230), (void *)(&v));
+            r = ItemObj_SpawnAt(a->item_id, (void *)(p + 0x230), (void *)(&v));
             if (r == NULL) {
                 return NULL;
             }

@@ -29,7 +29,7 @@ typedef struct {
 
 typedef struct {
     u8 pad[0x138];
-    Rec30b *x138;
+    MapObjEntry *x138;
     u8 pad13C[0x34];
     E40 *x170;
     u8 pad174[0xC];

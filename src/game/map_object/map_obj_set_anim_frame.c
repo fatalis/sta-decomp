@@ -25,7 +25,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     state = &states[index];
     status = state->flags.b & 3;
     entry = &area->entries[index];
-    nodeIndex = entry->nodeIndex;
+    nodeIndex = entry->node_index;
     nodes = area->nodes;
     node = &nodes[nodeIndex];
     if (status && node->flags.f.b3) {

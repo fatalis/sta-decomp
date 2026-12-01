@@ -12,13 +12,6 @@ typedef union {
 } ObjectStatus;
 
 typedef struct {
-    u8 pad0[0x12];
-    u16 scaleX, scaleY, scaleZ;
-    u16 definitionIndex;
-    u8 pad1A[0x16];
-} ObjectPlacement;
-
-typedef struct {
     u8 pad0[4];
     u16 type;
     u16 alternateIndex;
@@ -53,7 +46,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     MapObjArea *area;
     s32 index;
     MapObject *object;
-    ObjectPlacement *placement;
+    MapObjEntry *placement;
     s8 *frame;
     s8 *model;
     s8 **modelHandle;
@@ -82,9 +75,9 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             continue;
         }
         for (index = 0; index < area->entryCount; index++) {
-            placement = &((ObjectPlacement *)area->entries)[index];
+            placement = &area->entries[index];
             object = &((MapObject *)area->states)[index];
-            definition = &((ObjectDefinition *)area->nodes)[placement->definitionIndex];
+            definition = &((ObjectDefinition *)area->nodes)[placement->node_index];
             frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
             if (definition->type != 4) {
                 continue;
@@ -98,8 +91,8 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             if (object->flags53.b2) {
                 continue;
             }
-            scaleX = (1.0f / 4096.0f) * u2f(placement->scaleX);
-            objectScale = (1.0f / 4096.0f) * u2f(placement->scaleZ);
+            scaleX = (1.0f / 4096.0f) * u2f(placement->scale_x);
+            objectScale = (1.0f / 4096.0f) * u2f(placement->scale_z);
             /* Keep the retail branch layout for the maximum of the X and Z scales. */
             if (scaleX < objectScale) {
                 objectScale = objectScale;
@@ -125,8 +118,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             }
             object->status.bits.state = 1;
             currentObject = &((MapObject *)area->states)[index];
-            currentDefinition = &((ObjectDefinition *)
-                            area->nodes)[((ObjectPlacement *)area->entries)[index].definitionIndex];
+            currentDefinition = &((ObjectDefinition *)area->nodes)[area->entries[index].node_index];
             if ((currentObject->status.raw & 3) && currentDefinition->flags.b3) {
                 currentDefinition =
                         &((ObjectDefinition *)area->nodes)[currentDefinition->alternateIndex];

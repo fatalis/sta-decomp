@@ -19,18 +19,6 @@ typedef struct {
 } Big;
 
 typedef struct {
-    u8 pad0[0x18];
-    u16 x18;
-    u8 pad1A[6];
-    u8 x20;
-    s8 x21;
-    s8 x22;
-    u8 pad23;
-    Flags8 f24;
-    u8 pad25[0xB];
-} A;
-
-typedef struct {
     u8 pad0[0x40];
     s32 **x40;
     s32 **x44;
@@ -78,7 +66,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     s32 **h;
     s8 *s2;
     B *b;
-    A *a;
+    MapObjEntry *a;
     s32 k;
     Big *src;
     Key key;
@@ -89,9 +77,9 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     Big buf;
 
     for (i = 0; i < o->entryCount; i++) {
-        a = &((A *)o->entries)[i];
+        a = &o->entries[i];
         b = &((B *)o->states)[i];
-        c = &((C *)o->nodes)[a->x18];
+        c = &((C *)o->nodes)[a->node_index];
         if (b->a && c->f12.f.b3) {
             c = &((C *)o->nodes)[c->x6];
             h = b->x44;
@@ -111,10 +99,10 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
             continue;
         }
         if (sel == -1) {
-            if (!(m0 & (1 << a->x20))) {
+            if (!(m0 & (1 << a->unk_20))) {
                 continue;
             }
-        } else if (!(m1 & (1 << a->x20))) {
+        } else if (!(m1 & (1 << a->unk_20))) {
             continue;
         }
         if (b->x58 < 1.0f) {
@@ -130,7 +118,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         b->b24 = 1;
         s7 = *(s32 **)*hh;
         s3 = (s8 *)Mdl_GetFrameData((void *)(h));
-        if (a->f24.f.b1) {
+        if (a->flags.b1) {
             Map_BuildNodeMatrix((void *)(&m), (void *)(a));
             Player_GetPosB(&v);
             sceVu0AddVector(&m.m[3], &m.m[3], &v);
@@ -138,8 +126,8 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
             sceVu0CopyMatrix(b, &m);
         }
         s2 = NULL;
-        if (a->f24.f.b5) {
-            s2 = Map_FindSfxEntry(o, a->x22);
+        if (a->flags.b5) {
+            s2 = Map_FindSfxEntry(o, a->unk_22);
         }
         if (s2 != NULL) {
             Light_CopyColor(&q, s2 + 0x20);
@@ -149,7 +137,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         }
         sceVu0CopyVector(&v2, s7);
         v2.w *= b->x60;
-        k = a->x21;
+        k = a->unk_21;
         if (b->idx != 0xFF) {
             k = (s8)b->idx;
         }

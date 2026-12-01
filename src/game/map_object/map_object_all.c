@@ -10,17 +10,6 @@
 #include "game/player.h"
 
 typedef struct {
-    u8 pad0[0x18];
-    u16 x18;
-    u8 pad1A[0xA];
-    Flags8_6x2 f24;
-    Flags8 f25;
-    u8 pad26[4];
-    u16 x2A;
-    u8 pad2C[4];
-} A;
-
-typedef struct {
     u8 st : 2;
     u8 b2 : 1;
     u8 b3 : 1;
@@ -113,12 +102,6 @@ typedef struct {
 } E;
 
 typedef struct {
-    u8 pad0[0x18];
-    u16 x18;
-    u8 pad1A[0x16];
-} S;
-
-typedef struct {
     u16 x0;
     u8 pad2[4];
     u16 x6;
@@ -139,7 +122,7 @@ extern MapObjArea **map_sbss_00201E80[2];
 
 void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
-void MapObj_CheckProximity(A *, s32 *, s32, s32);
+void MapObj_CheckProximity(MapObjEntry *, s32 *, s32, s32);
 void Trap_SetState(f32, f32, MapObjArea *, s32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
 void Trap_Update(MapObjArea *, s32, f32, f32);
@@ -161,9 +144,9 @@ MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 
 static inline C_MapObj_UpdateAll *getc(MapObjArea *o, s32 i, s32 ***hp) {
     B *e = &((B *)o->states)[i];
-    A *e30 = &((A *)o->entries)[i];
+    MapObjEntry *e30 = &o->entries[i];
     C_MapObj_UpdateAll *base = ((C_MapObj_UpdateAll *)o->nodes);
-    C_MapObj_UpdateAll *t = &base[e30->x18];
+    C_MapObj_UpdateAll *t = &base[e30->node_index];
 
     if (e->f50.st && t->f12.f.b3) {
         *hp = e->x44;
@@ -175,7 +158,7 @@ static inline C_MapObj_UpdateAll *getc(MapObjArea *o, s32 i, s32 ***hp) {
 
 void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     s32 i;
-    A *a;
+    MapObjEntry *a;
     B *b;
     C_MapObj_UpdateAll *c;
     s32 **h;
@@ -183,27 +166,27 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     MdlRes **x;
     s32 flag;
     B *b2;
-    A *a2;
+    MapObjEntry *a2;
     s8 *sk;
     f32 r;
     u8 t;
     u16 id;
     Vec v;
     B *e;
-    A *e30;
+    MapObjEntry *e30;
     C_MapObj_UpdateAll *base;
 
     for (i = 0; i < o->entryCount; i++) {
-        a = &((A *)o->entries)[i];
+        a = &o->entries[i];
         b = &((B *)o->states)[i];
         flag = 0;
         if (!o->x1D8.b4) {
             MapObj_InitAnim(o, i);
         }
         e = &((B *)o->states)[i];
-        e30 = &((A *)o->entries)[i];
+        e30 = &o->entries[i];
         base = ((C_MapObj_UpdateAll *)o->nodes);
-        c = &base[e30->x18];
+        c = &base[e30->node_index];
         if (e->f50.st && c->f12.f.b3) {
             c = &base[c->x6];
             h = e->x44;
@@ -222,15 +205,15 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             Trap_SetState(dt, 0.0f, o, i);
             break;
         case 1:
-            a2 = &((A *)o->entries)[i];
+            a2 = &o->entries[i];
             b2 = &((B *)o->states)[i];
             if (b2->f52.f.b6) {
                 break;
             }
-            if (a2->f24.f.b6 == 2) {
+            if (a2->flags.b6 == 2) {
                 sk = (s8 *)Mdl_GetFrameData((void *)(b2->x40));
                 Player_GetPos(&v);
-                if (Vec_DistB(&v, sk + 0x230) <= (f32)a2->x2A) {
+                if (Vec_DistB(&v, sk + 0x230) <= (f32)a2->unk_2A) {
                     MapObj_SetAnimFrame(o, i, 0xB, 0, 0.0f, 1.0f);
                     b2->f52.f.b6 = 1;
                     MapState_SetField(o->id, i, 1);
@@ -256,7 +239,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             }
             break;
         }
-        if ((a->f25.f.b0 || (!a->f25.f.b0 && b->f52.f.b3 && b->f53.f.b0)) &&
+        if ((a->unk_25.f.b0 || (!a->unk_25.f.b0 && b->f52.f.b3 && b->f53.f.b0)) &&
                 (*x)->motionCount != 0 && b->f50.b2) {
             r = Mdl_GetMotionLength(*x, hh->motion);
             hh->prevFrame = hh->frame;
@@ -313,7 +296,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             sceVu0ApplyMatrix(&b->x70, sk + 0x200, &b->x70);
             b->x70.w = c->x20.w * b->x60;
         }
-        if (!o->x1D8.b4 && a->f24.f.b4 && (id = c->x8) != 0) {
+        if (!o->x1D8.b4 && a->flags.b4 && (id = c->x8) != 0) {
             if (Sfx_IsLoaded(id)) {
                 b->x54 = (void *)Sfx_Spawn(c->x8, 0, 0, 0);
             } else {
@@ -467,7 +450,7 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
     s32 *B[256];
     s32 *C[256];
     s32 i;
-    S *s;
+    MapObjEntry *s;
     s32 k;
     E *e;
     T *t;
@@ -485,10 +468,10 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
         }
     }
     for (i = 0; i < o->entryCount; i++) {
-        s = &((S *)o->entries)[i];
+        s = &o->entries[i];
         e = &((E *)o->states)[i];
-        t = &((T *)o->nodes)[s->x18];
-        id = s->x18;
+        t = &((T *)o->nodes)[s->node_index];
+        id = s->node_index;
         e->x48 = Frame_IncCounter();
         e->x4C = t->x14;
         e->a = t->x12.f.b1;
