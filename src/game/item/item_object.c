@@ -100,8 +100,6 @@ u8 Task_KillWrap(s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Sfx_SetFlag(FxInstance *, int);
-void Mdl_DrawMeshes(s32, s8 *, s8 *, MdlDrawMode);
-void Mdl_DrawMeshesB(s32, s8 *, s8 *, MdlDrawMode);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -483,11 +481,11 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
     s8 **pp;
     MapFog *q;
     MdlInst **h;
-    s32 id;
-    s8 *r;
-    s8 *v;
+    MdlRes *res;
+    MdlFrame *r;
+    MdlLights *v;
     Vec buf;
-    u8 buf2[0xA0];
+    MdlLights buf2;
     MdlDrawMode p;
 
     if (o->item_id != -1 && o->unk_A8.f.b0) {
@@ -550,35 +548,34 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
                 Fog_ApplyDefault();
             }
             h = o->mdl;
-            id = ***(s32 ***)h;
-            r = (s8 *)Mdl_GetFrameData(h);
+            res = *(*h)->res;
+            r = Mdl_GetFrameData(h);
             if (o->unk_A8.f.b2 && o->item_id == 0x14A) {
-                ((Flags8 *)(r + 0x5B8))->f.b3 = 1;
-                ((Flags8 *)(r + 0x1738))->f.b3 = 1;
+                r->bones[3].f3 = 1;
+                r->bones[17].f3 = 1;
             }
             if (o->unk_A8.f.b2) {
                 if (o->area != NULL && *o->area != NULL && o->unk_A6 != -1) {
-                    v = ((s8 *)(*o->area)->lights) + o->unk_A6 * 0xA0;
+                    v = &(*o->area)->lights[o->unk_A6];
                 } else {
-                    v = Player_GetCameraData();
+                    v = (MdlLights *)Player_GetCameraData();
                 }
             } else if (o->unk_A6 == -1 || o->area == NULL) {
-                v = (s8 *)&glow_init_bss_0030D0E0;
+                v = &glow_init_bss_0030D0E0;
             } else {
-                v = ((s8 *)(*o->area)->lights) + o->unk_A6 * 0xA0;
+                v = &(*o->area)->lights[o->unk_A6];
             }
             if (o->alpha < 1.0f) {
-                memcpy((void *)((s32)buf2), v, 0xA0);
-                Mtx_ScaleRotation(buf2, o->alpha);
-                Mdl_DrawLit((void *)(r), (void *)(buf2), (void *)(id), (void *)(r + 0x200),
-                        (s32)(0), (s32)(2), (s32)(1));
+                memcpy(&buf2, v, sizeof(MdlLights));
+                Mtx_ScaleRotation(&buf2, o->alpha);
+                Mdl_DrawLit(r, &buf2, &res->center, &r->bones[1].m, 0, 2, 1);
             } else {
-                Mdl_DrawLitWrap(r, v, (Vec *)id, r + 0x200, 0, 2);
+                Mdl_DrawLitWrap(r, v, &res->center, &r->bones[1].m, 0, 2);
             }
             if (o->draw_mode.unk_1_7) {
-                Mdl_DrawMeshes(id, *h, r, p);
+                Mdl_DrawMeshes(res, *h, r, p);
             } else {
-                Mdl_DrawMeshesB(id, *h, r, p);
+                Mdl_DrawMeshesB(res, *h, r, p);
             }
             if (o->unk_A8.f.b2) {
                 GsPkt_EndLayer();

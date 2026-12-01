@@ -62,10 +62,17 @@ void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
 void Mdl_ResetBones(MdlInst **h);
 void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in);
 s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2);
+void Mdl_SetLayerTex(MdlInst **h, MdlDrawMode mode, s32 base, s32 n);
+s32 Mdl_SetLayerSimple(MdlDrawMode mode, s32 base);
+void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
+void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
+void Mdl_DrawMeshesC(
+        MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 mesh, MdlDrawMode mode, u8 flag);
+void Mdl_DrawMeshesD(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode);
 s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2);
 u16 Model_GetMotionFrames(s8 *model_in, u8 index);
 /* Functions the game's units call across files. */
-void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src);
+void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src);
 MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in);
 s32 Tex_FindAnim(s32 arg0_in);
 void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2);

@@ -9,16 +9,14 @@
 
 void Sfx_SetFlag(FxInstance *, int);
 void Map_BuildNodeMatrix(void *, void *);
-void Mdl_DrawMeshes(s32 *, s32 *, s8 *, MdlDrawMode);
-void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, MdlDrawMode);
 
-void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {
+void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {
     s32 i;
-    s32 *hh;
-    s32 *s7;
+    MdlInst *hh;
+    MdlRes *s7;
     MapObjNode *c;
-    s8 *s3;
-    s32 **h;
+    MdlFrame *s3;
+    MdlInst **h;
     MapFog *s2;
     MapObjState *b;
     MapObjEntry *a;
@@ -71,8 +69,8 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m
             Sfx_SetFlag(b->sfx, 1);
         }
         b->drawn = 1;
-        s7 = *(s32 **)*hh;
-        s3 = (s8 *)Mdl_GetFrameData(h);
+        s7 = *hh->res;
+        s3 = Mdl_GetFrameData(h);
         if (a->flags.b1) {
             Map_BuildNodeMatrix((void *)(&m), (void *)(a));
             Player_GetPosB(&v);
@@ -90,7 +88,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m
         } else {
             Fog_ApplyDefault();
         }
-        sceVu0CopyVector(&v2, s7);
+        sceVu0CopyVector(&v2, &s7->center);
         v2.w *= b->unk_60;
         k = a->unk_21;
         if (b->light_index != 0xFF) {
@@ -102,18 +100,18 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode), u32 m1, u32 m
             src = &o->lights[(s8)k];
         }
         if (c->flags.f.b5) {
-            *(MdlLights *)(s3 + 0x10) = *src;
+            s3->lights = *src;
             if (b->alpha < 1.0f) {
-                Mtx_ScaleRotation(s3 + 0x10, b->alpha);
+                Mtx_ScaleRotation(&s3->lights, b->alpha);
             }
-            Mdl_DrawLitWrap(s3, NULL, &v2, s3 + 0x200, 0, 2);
+            Mdl_DrawLitWrap(s3, NULL, &v2, &s3->bones[1].m, 0, 2);
         } else {
             if (b->alpha < 1.0f) {
                 memcpy(&buf, src, 0xA0);
                 Mtx_ScaleRotation(&buf, b->alpha);
                 src = &buf;
             }
-            Mdl_DrawLitWrap(s3, src, &v2, s3 + 0x200, 0xC, 0);
+            Mdl_DrawLitWrap(s3, src, &v2, &s3->bones[1].m, 0xC, 0);
         }
         if (key.unk_1_7) {
             Mdl_DrawMeshes(s7, hh, s3, key);

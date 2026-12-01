@@ -375,7 +375,7 @@ void Mdl_FlushLayer(void) {
     model_layer_sbss_00202000 = 0;
 }
 
-void Mdl_SetLayerTex(s32 a, MdlDrawMode p, s32 base, s32 n) {
+void Mdl_SetLayerTex(MdlInst **h, MdlDrawMode p, s32 base, s32 n) {
     s32 v = p.layer + base;
 
     if (model_layer_sbss_00201FFC != v || model_layer_sbss_00202004 != n + 8 ||
@@ -685,7 +685,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
  * outside, 2 when it was clipped, 0 when untouched. Then-branches clip p, else-
  * branches q, each with its own scale (s / s2); side planes 3-4 use e1/e2. */
 
-s32 Mdl_ClipFrustum(u8 *m, Vec *o, Vec *u, f32 *pl, Fr_mdl_clip_frustum *fr) {
+s32 Mdl_ClipFrustum(Mtx *m, Vec *o, Vec *u, f32 *pl, Fr_mdl_clip_frustum *fr) {
     Vec p;
     Vec q;
     u8 c;
@@ -871,7 +871,7 @@ s32 Mdl_ClipFrustum(u8 *m, Vec *o, Vec *u, f32 *pl, Fr_mdl_clip_frustum *fr) {
 
 /* mdl_draw_with_overlay */
 
-void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
+void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
     u32 n;
     s32 j;
     u8 *base;
@@ -880,7 +880,6 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     Ent_mdl_draw_with_overlay *t;
     MdlMesh *pe;
     s32 *pp;
-    u8 *e;
     s8 r;
     f32 a;
     f32 b;
@@ -934,7 +933,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     if (D_00222A50[0].f.b3) {
         m = 2;
     } else {
-        m = Mdl_ClipFrustum(ctx + 0x200, obj, &u, (f32 *)((u8 *)&fr + 0x10), &fr);
+        m = Mdl_ClipFrustum(&ctx->bones[1].m, &obj->center, &u, (f32 *)((u8 *)&fr + 0x10), &fr);
         if (m < 0) {
             return;
         }
@@ -950,17 +949,17 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     for (; i < n; i++, pe++, pp++) {
         b = u.w;
         a = 0.0f;
-        e = ctx + (i + 1) * 0x140;
-        if (((Flags8 *)(e + 0x1F8))->f.b3) {
+        if (ctx->bones[i + 1].f3) {
             continue;
         }
-        if (((Flags8 *)(e + 0x1F8))->f.b5) {
+        if (ctx->bones[i + 1].f5) {
             continue;
         }
         {
             t = (Ent_mdl_draw_with_overlay *)(base + pe->geom);
             if ((t->xF & 1) && m == 2) {
-                r = Mdl_ClipFrustum(e + 0xC0, (u8 *)t + 0x10, &u, (f32 *)((u8 *)&fr + 0x10), &fr);
+                r = Mdl_ClipFrustum(&ctx->bones[i + 1].m, (Vec *)((u8 *)t + 0x10), &u,
+                        (f32 *)((u8 *)&fr + 0x10), &fr);
                 if (r < 0) {
                     continue;
                 }
@@ -968,7 +967,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
                 b = u.w * fr.x114;
             }
             z.w = 0;
-            Mdl_EmitStrip((void *)t, (void *)oth, ctx, z);
+            Mdl_EmitStrip((void *)t, oth, ctx, z);
             Tex_FlushAll();
             rec.o = obj;
             rec.p = oth;
@@ -1241,17 +1240,16 @@ static inline s32 chk(MdlDrawMode q) {
     return q.unk_0_7 | q.unk_1_3 | q.unk_1_4;
 }
 
-void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 flag) {
+void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u8 flag) {
     s8 *base;
     MdlMesh *e;
     MdlMesh *ep;
     s8 *tbl;
-    s8 *cc;
+    MdlBone *cc;
     s8 *fp;
     u32 d0;
     u8 idx;
     s32 len;
-    s8 *ce;
     s32 r;
     s8 *s0;
     Ent *h;
@@ -1266,7 +1264,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     ep = o->meshes;
     tbl = base + o->materials;
     len = (s8 *)o->file->dest - base;
-    cc = c + 0xC0;
+    cc = c->bones;
     r = 2;
     l.w = 0;
     l.f.b0 = 1;
@@ -1299,15 +1297,14 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     }
     idx = n;
     e = ep + idx;
-    ce = c + (idx + 1) * 0x140;
     s0 = base + e->geom;
     fp = base + e->material;
     d0 = *(u16 *)s0;
     h = (Ent *)s0;
-    if (((Flags8 *)(ce + 0x1F8))->f.b3) {
+    if (c->bones[idx + 1].f3) {
         return;
     }
-    if (((Flags8 *)(ce + 0x1F8))->f.b5) {
+    if (c->bones[idx + 1].f5) {
         return;
     }
     s0 += 0x10;
@@ -1317,8 +1314,8 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
         } else {
             sceVu0CopyVector(&v, &h->x10);
             v.w = 1.0f;
-            sceVu0ApplyMatrix(&v, ce + 0xC0, &v);
-            v.w = h->x10.w * *(f32 *)((u8 *)(idx * 0x140) + (s32)c + 0x334);
+            sceVu0ApplyMatrix(&v, &c->bones[idx + 1].m, &v);
+            v.w = h->x10.w * c->bones[idx + 1].scale;
             r = Gfx_SphereInFrustum(&v);
         }
         if (r < 0) {
@@ -1326,7 +1323,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
         }
         s0 += 0x10;
     }
-    Mdl_EmitStrip((void *)h, (void *)b, (void *)c, p);
+    Mdl_EmitStrip((void *)h, b, c, p);
     k = h->xA;
     if (k != 0xFFFF || !b->b3) {
         Mdl_BindTexture(o, b, tbl + (u16)k * 64, len, &l.f);
@@ -1334,16 +1331,15 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
         if (r < 2 && !l2.f.b5) {
             Mdl_EmitPolys((void *)h, (void *)s0, (void *)fp, d0, len, l2);
         } else {
-            Mdl_EmitMeshVu1B((void *)h, s0, (void *)fp, d0, (MdlBone *)(cc + idx * 0x140 + 0x140),
-                    r, len, l2);
+            Mdl_EmitMeshVu1B((void *)h, s0, (void *)fp, d0, cc + idx + 1, r, len, l2);
         }
     } else {
-        Mdl_EmitMeshVu1((void *)h, (void *)s0, (void *)fp, d0, (void *)(cc + idx * 0x140 + 0x140),
-                r, len, (void *)tbl, (s32)o, (s32)b, l);
+        Mdl_EmitMeshVu1((void *)h, (void *)s0, (void *)fp, d0, cc + idx + 1, r, len, (void *)tbl,
+                (s32)o, (s32)b, l);
     }
 }
 
-void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
+void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u) {
     s32 size;
     s32 x0;
     MdlBone *m;
@@ -1365,7 +1361,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
 
     tbl = o->meshes;
     h = o->file;
-    m = (MdlBone *)(a2 + 0xC0);
+    m = a2->bones;
     x0 = (s32)h->addr;
     size = (s32)h->dest - x0;
     base = x0 + o->materials;
@@ -1400,10 +1396,10 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
     if (j == 0xFF) {
         return;
     }
-    if (((Flags8 *)(a2 + idx * 0x140 + 0x1F8))->f.b3) {
+    if (a2->bones[idx].f3) {
         return;
     }
-    if (((Flags8 *)(a2 + idx * 0x140 + 0x1F8))->f.b5) {
+    if (a2->bones[idx].f5) {
         return;
     }
     Mdl_SetBlendMode(*(MdlDrawMode *)&u);
@@ -1423,7 +1419,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
         }
         q += 0x10;
     }
-    Mdl_EmitStripD((void *)e, (s32)p, (void *)a2, idx, *(C *)&u);
+    Mdl_EmitStripD((void *)e, (s32)p, a2, idx, *(C *)&u);
     if ((hv = e->hA) != 0xFFFF || !p->b3) {
         Mdl_BindTexture(o, p, (void *)(base + hv * 64), size, &fl);
         fl2 = fl;

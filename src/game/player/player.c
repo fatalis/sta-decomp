@@ -186,8 +186,6 @@ void Player_StartSwitchMotion(u8 a0);
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
 s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
-void Mdl_SetLayerTex(s32, MdlDrawMode, s32, s32);
-void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, MdlDrawMode, s32);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
@@ -219,8 +217,8 @@ void Enemy_UpdateModelMatrix(Actor *);
 void Player_DrawWeapon(Actor *o) {
     u32 sv;
     MdlInst **h;
-    s32 x;
-    s8 *s1;
+    MdlRes *x;
+    MdlFrame *s1;
     s32 i;
     ActorPart *e;
     ActorPartDef *p;
@@ -238,22 +236,22 @@ void Player_DrawWeapon(Actor *o) {
         return;
     }
     h = o->body->inst;
-    x = *((s32 *)(*h)->res);
+    x = *(*h)->res;
     s1 = Mdl_GetFrameData(h);
     o->unk_5A1.f.b6 = 1;
     if (!(*h)->b1) {
         return;
     }
     D_00222A50[0].f.b3 = 1;
-    *(MdlLights *)(s1 + 0x10) = (*(MdlLights *)player_bss_004B4C40);
+    s1->lights = *(MdlLights *)player_bss_004B4C40;
     c = o->def->draw_mode;
     D_00222A50[0].f.b4 = 1;
-    Mdl_SetLayerTex((s32)h, c, 5, 0);
+    Mdl_SetLayerTex(h, c, 5, 0);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
     GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
     GsPkt_Flush();
-    Mdl_DrawLitWrap(s1, NULL, (Vec *)x, s1 + 0x280, 0, 2);
+    Mdl_DrawLitWrap(s1, NULL, &x->center, &s1->bones[1].base, 0, 2);
     Fog_ApplyDefault();
     for (i = 0; i < o->unk_78; i++) {
         v = o->unk_9A[1][i];
@@ -267,7 +265,7 @@ void Player_DrawWeapon(Actor *o) {
             c2 = p->draw_mode;
         }
         if (!c2.unk_0_3) {
-            Mdl_DrawMeshesC((void *)*((s32 *)(*h)->res), *h, s1, i, c2, 0);
+            Mdl_DrawMeshesC(*(*h)->res, *h, s1, i, c2, 0);
         }
         k = o->unk_9A[2][i];
         p = o->part_defs[k];
@@ -283,7 +281,7 @@ void Player_DrawWeapon(Actor *o) {
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
         Sfx_SetLine(e->sfx, &m);
-        Sfx_SetTransform(e->sfx, (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Sfx_SetTransform(e->sfx, &s1->bones[i + 1].m);
     }
     D_00222A50[0].f.b4 = 0;
     GsPkt_CloseChain();

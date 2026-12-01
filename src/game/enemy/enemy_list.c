@@ -145,8 +145,6 @@ void Task_Register(void (*)());
 s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
-void Mdl_SetLayerSimple(MdlDrawMode, u8);
-void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, MdlDrawMode, u8);
 void Mtx_LerpRows(Obj *, Vec *, f32);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
@@ -468,12 +466,12 @@ void Enemy_Draw(Actor *o) {
     MdlDrawMode c2;
     u32 sv;
     u8 fl;
-    u16 *x;
+    MdlRes *x;
     s32 i;
     ActorPartDef *p;
     u8 low;
     MdlInst **h;
-    s8 *r;
+    MdlFrame *r;
     ActorPart *ee;
     ActorCtl *b;
     MapObjArea *g;
@@ -504,7 +502,7 @@ void Enemy_Draw(Actor *o) {
         return;
     }
     h = o->body->inst;
-    x = *((u16 **)(*h)->res);
+    x = *(*h)->res;
     r = Mdl_GetFrameData(h);
     b = &o->body->ctl;
     if (!(*h)->b1) {
@@ -573,15 +571,15 @@ void Enemy_Draw(Actor *o) {
         }
     }
     if (idx == -1 || g == NULL) {
-        *(MdlLights *)(r + 0x10) = glow_init_bss_0030D0E0;
+        r->lights = glow_init_bss_0030D0E0;
     } else {
-        *(MdlLights *)(r + 0x10) = g->lights[idx];
+        r->lights = g->lights[idx];
     }
     Enemy_SetVisible(o, 1, 0);
     o->unk_5A1.f.b6 = 1;
     if (low) {
         Mdl_SetLayerForMesh(h, o->def->draw_mode, 0);
-        Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
+        Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
         Light_CopyColor(&v, &o->fog_range);
         Fog_SetReg(&v, &o->fog_color);
         for (i = 0; i < o->unk_78; i++) {
@@ -592,17 +590,17 @@ void Enemy_Draw(Actor *o) {
                 c = o->part_defs[k]->draw_mode;
             }
             if (Mdl_SetLayerForMesh(h, c, 0)) {
-                Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
+                Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
             }
             if (c.unk_0_2) {
-                Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c, 0);
+                Mdl_DrawMeshesC(*(*h)->res, *h, r, i, c, 0);
             }
         }
         GsPkt_CloseChain();
     }
     c2 = o->def->draw_mode;
     Mdl_SetLayerForMesh(h, c2, 3);
-    Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
+    Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
     if (Enemy_Get5B5mF(o)) {
         u8 j;
         s32 jj;
@@ -634,7 +632,7 @@ void Enemy_Draw(Actor *o) {
         cv.x *= enemy_list_sdata_00201DAC;
         cv.y *= enemy_list_sdata_00201DAC;
         cv.z *= enemy_list_sdata_00201DAC;
-        Mtx_LerpRows(r + 0x10, &cv, 1.0f);
+        Mtx_LerpRows((Obj *)&r->lights, &cv, 1.0f);
         enemy_list_sdata_00201DAC -= 0.05f;
         if (enemy_list_sdata_00201DAC < 0.0f) {
             enemy_list_sdata_00201DAC = 1.0f;
@@ -642,7 +640,7 @@ void Enemy_Draw(Actor *o) {
         Enemy_Clear5B7b7(o);
     }
     f = Enemy_CalcSpeedScale(o);
-    Mtx_ScaleRotation(r + 0x10, f);
+    Mtx_ScaleRotation(&r->lights, f);
     if (f < 1.0f) {
         fl = 1;
     }
@@ -657,10 +655,10 @@ void Enemy_Draw(Actor *o) {
         c2.depth_sort |= fl;
         if (Mdl_SetLayerForMesh(h, c2, 3)) {
             Fog_SetReg(&pv, &q);
-            Mdl_DrawLitWrap(r, NULL, x, r + 0x280, 0, 2);
+            Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
         }
         if (!c2.unk_0_3) {
-            Mdl_DrawMeshesC(*((u16 **)(*h)->res), *h, r, i, c2, fl);
+            Mdl_DrawMeshesC(*(*h)->res, *h, r, i, c2, fl);
         }
         k = o->unk_9A[2][i];
         p = o->part_defs[k];
@@ -676,15 +674,15 @@ void Enemy_Draw(Actor *o) {
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
         Sfx_SetLine(ee->sfx, &m);
-        Sfx_SetTransform(ee->sfx, (s8 *)((r + (i + 1) * 0x140) + 0xC0));
+        Sfx_SetTransform(ee->sfx, &r->bones[i + 1].m);
     }
     GsPkt_CloseChain();
-    if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x[0xF] != 0) {
+    if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x->kagg_count != 0) {
         c3 = c2;
         c3.depth_sort = 0;
         Mdl_SetLayerSimple(c3, 4);
         Player_CopyLightPos((f32 *)&buf);
-        Mdl_DrawWithOverlay(*((u16 **)(*h)->res), *h, r, &buf);
+        Mdl_DrawWithOverlay(*(*h)->res, *h, r, &buf);
         GsPkt_CloseChain();
     }
     D_00222A50[0].f.b3 = sv;

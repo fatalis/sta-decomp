@@ -43,8 +43,7 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern u32 sound_sbss_002022B8;
 
-void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, MdlDrawMode);
-void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, MdlDrawMode), u32, u32, s16);
+void MapObj_DrawAll(MapObjArea *, s32 (*)(MdlInst **, MdlDrawMode), u32, u32, s16);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 s32 Rand_Next(void);
@@ -240,7 +239,7 @@ static inline void mk2(MapPart *e, MdlFrame *s1, s32 i, s32 j) {
     Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
 }
 
-void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
+void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     u32 *tb;
     u32 m1;
     u32 m2;
@@ -262,8 +261,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
     MdlDrawMode key;
     Vec V;
     Vec X;
-    Vec D;
-    f32 B[12];
+    Mtx B;
     Vec A;
     Vec C;
 
@@ -292,7 +290,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
         }
     }
     fp = o->part_states->model;
-    s1 = (MdlFrame *)Mdl_GetFrameData(fp);
+    s1 = Mdl_GetFrameData(fp);
     e = o->parts;
     p = o->part_states;
     c0 = **(s32 **)*fp;
@@ -348,25 +346,25 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, MdlDrawMode)) {
             Fog_ApplyDefault();
         }
         s4 = e->unk_21;
-        Map_GetNodeTransform((void *)c0, s1, i + 1, &A, B);
-        sceVu0CopyVector(&C, &D);
-        sceVu0CopyVector(&D, &zero_vec_003139A0);
+        Map_GetNodeTransform((void *)c0, s1, i + 1, &A, &B);
+        sceVu0CopyVector(&C, &B.m[3]);
+        sceVu0CopyVector(&B.m[3], &zero_vec_003139A0);
         {
             f32 w;
 
-            D.w = 1.0f;
+            B.m[3].w = 1.0f;
             w = A.w;
             A.w = 1.0f;
-            sceVu0ApplyMatrix(&A, B, &A);
+            sceVu0ApplyMatrix(&A, &B, &A);
             A.w = w;
         }
-        sceVu0CopyVector(&D, &C);
+        sceVu0CopyVector(&B.m[3], &C);
         if ((s8)s4 == -1) {
-            Mdl_DrawLitWrap((s8 *)s1, &glow_init_bss_0030D0E0, &A, B, 0xC, 0);
+            Mdl_DrawLitWrap(s1, &glow_init_bss_0030D0E0, &A, &B, 0xC, 0);
         } else {
-            Mdl_DrawLitWrap((s8 *)s1, &o->lights[(s8)s4], &A, B, 0xC, 0);
+            Mdl_DrawLitWrap(s1, &o->lights[(s8)s4], &A, &B, 0xC, 0);
         }
-        Mdl_DrawMeshesD(**(s32 **)*fp, *fp, (s8 *)s1, i + 1, key);
+        Mdl_DrawMeshesD(*(*fp)->res, *fp, s1, i + 1, key);
         o->unk_88++;
     }
     GsPkt_CloseChain();
