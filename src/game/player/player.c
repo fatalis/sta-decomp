@@ -30,10 +30,6 @@ typedef struct {
 } H_Player_DrawWeapon;
 
 typedef struct {
-    u128 q[10];
-} Big;
-
-typedef struct {
     u8 pad0[0x36];
     u8 x36[0xB6 - 0x36];
     u8 xB6, xB7, xB8, xB9;
@@ -249,7 +245,6 @@ extern u8 player_bss_004B4CE0[0x10];
 extern f32 player_bss_004B4CEC[];
 extern u8 player_bss_004B4CD0[0x10];
 extern f32 player_bss_004B4CDC[];
-extern u8 glow_init_bss_0030D0E0[0x90];
 extern Vec player_bss_004B4CF0;
 extern Flags8 D_00222A53[];
 extern f32 player_bss_004B4D00[0x4];
@@ -390,7 +385,7 @@ void Player_DrawWeapon(Actor *o) {
         return;
     }
     D_00222A50[0].f.b3 = 1;
-    *(Big *)(s1 + 0x10) = (*(Big *)player_bss_004B4C40);
+    *(MdlLights *)(s1 + 0x10) = (*(MdlLights *)player_bss_004B4C40);
     c = o->def->unk_240;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex((s32)h, c, 5, 0);
@@ -608,7 +603,7 @@ void Player_UpdateArea(Actor *a) {
             } else if (n->x21 != -1) {
                 e = m->x188 + n->x21 * 0xA0;
             } else {
-                e = glow_init_bss_0030D0E0;
+                e = (u8 *)&glow_init_bss_0030D0E0;
             }
             sceVu0InterVector((Vec *)player_bss_004B4C40, e, (Vec *)player_bss_004B4C40, 0.2f);
             sceVu0InterVector(player_bss_004B4C50, e + 0x10, player_bss_004B4C50, 0.2f);

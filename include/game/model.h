@@ -32,13 +32,6 @@ typedef struct {
 } P_Mdl_SetLayerSimple;
 
 typedef struct {
-    Vec amb;
-    Vec dir[4];
-    Vec col[4];
-    Vec x90;
-} L_model_layer;
-
-typedef struct {
     f32 t0;
     f32 t1;
     f32 n;

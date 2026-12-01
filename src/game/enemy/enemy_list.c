@@ -55,10 +55,6 @@ typedef struct {
 } H_Enemy_Draw;
 
 typedef struct {
-    u128 q[10];
-} Big;
-
-typedef struct {
     u8 pad[0x20];
     u8 x20;
     s8 x21;
@@ -82,7 +78,7 @@ typedef struct {
     s32 *x154;
     G2 *x158;
     u8 pad15C[0x188 - 0x15C];
-    Big *x188;
+    MdlLights *x188;
 } G;
 
 typedef Bits8 B8;
@@ -192,7 +188,6 @@ extern Flags8 D_00222A50[];
 extern MapObjArea **map_sbss_00201E80[2];
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
-extern Big glow_init_bss_0030D0E0;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
@@ -656,9 +651,9 @@ void Enemy_Draw(Actor *o) {
         }
     }
     if (idx == -1 || g == NULL) {
-        *(Big *)(r + 0x10) = glow_init_bss_0030D0E0;
+        *(MdlLights *)(r + 0x10) = glow_init_bss_0030D0E0;
     } else {
-        *(Big *)(r + 0x10) = g->x188[idx];
+        *(MdlLights *)(r + 0x10) = g->x188[idx];
     }
     Enemy_SetVisible(o, 1, 0);
     o->unk_5A1.f.b6 = 1;

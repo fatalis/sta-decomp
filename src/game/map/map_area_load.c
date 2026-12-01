@@ -43,10 +43,6 @@ typedef struct {
 } V8;
 
 typedef struct {
-    u8 pad[0xA0];
-} A0;
-
-typedef struct {
     Vec p;
     f32 x10;
     f32 x14;
@@ -200,7 +196,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
 
-        Fog_BuildPlanes((O *)(&((A0 *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
+        Fog_BuildPlanes((O *)(&((MdlLights *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
                 (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[1]),
                 (Vec *)(&q->v[3]), (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0),
                 (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));

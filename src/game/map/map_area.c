@@ -75,10 +75,6 @@ typedef struct {
 } H_Map_GetNodeTransform;
 
 typedef struct {
-    u128 q[10];
-} Big;
-
-typedef struct {
     f32 x, y, z;
     s16 rx, ry, rz;
     u16 sx, sy, sz;
@@ -154,10 +150,6 @@ typedef struct {
 typedef struct {
     Vec v[8];
 } V8;
-
-typedef struct {
-    u8 pad[0xA0];
-} A0;
 
 typedef struct {
     u8 pad[0x1C];
@@ -291,7 +283,6 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
-extern Big glow_init_bss_0030D0E0;
 extern MapObjArea **map_sbss_00201E88[2];
 extern s32 map_sbss_00201E80;
 extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
@@ -301,7 +292,7 @@ void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
-void Mdl_DrawLitWrap(s8 *, Big *, Vec *, f32 *, s32, s32);
+void Mdl_DrawLitWrap(s8 *, MdlLights *, Vec *, f32 *, s32, s32);
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh(void *, Rec4D, s32);
@@ -464,7 +455,7 @@ struct O_Map_DrawArea {
     u8 pad158[0x178 - 0x158];
     P8_Map_DrawArea *x178;
     u8 pad17C[0x188 - 0x17C];
-    Big *x188;
+    MdlLights *x188;
     u8 pad18C[0x1D8 - 0x18C];
     Flags8 f1D8;
 };
@@ -687,7 +678,7 @@ void Map_UpdateFog(MapObjArea *a) {
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
 
-        Fog_BuildPlanes(&((A0 *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0,
+        Fog_BuildPlanes(&((MdlLights *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0,
                 &zero_vec_003139A0, &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0,
                 &q->v[5], &q->v[4]);
     }

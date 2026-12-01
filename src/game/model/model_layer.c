@@ -73,7 +73,7 @@ typedef struct {
     u8 pad0[4];
     s32 x4;
     u8 pad8[8];
-    L_model_layer x10;
+    MdlLights x10;
 } O;
 
 typedef struct {
@@ -488,7 +488,7 @@ extern volatile s32 model_load_bss_0042D88C[];
 
 void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
-void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
+void Mdl_DrawLit(O *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0);
 void Mdl_EmitStrip(A0 *a0, MdlInst *a1, A2_Mdl_EmitStrip *a2, MdlDrawMode a3);
 void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *mtx, s32 mode,
@@ -749,13 +749,13 @@ void Mdl_DrawLitWrap(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
     Mdl_DrawLit(((void *)arg0), ((void *)arg1), (void *)arg2, (void *)arg3, arg4, arg5, 1);
 }
 
-void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
+void Mdl_DrawLit(O *o, MdlLights *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2) {
     s32 buf[12];
     Vec p;
     Vec d;
     Qword tag;
     Qword tag2;
-    L_model_layer *dst;
+    MdlLights *dst;
     s32 n;
     u32 cnt;
     s32 k;
@@ -804,7 +804,7 @@ void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2)
                     f = f * f;
                     f = f * f;
                     sceVu0ScaleVector(&dst->col[idx], e + (sfx_all_sbss_00201F2C << 5) + 0x10, f);
-                    dst->dir[idx].w = *(f32 *)(e + 0x58);
+                    dst->dir[idx][3] = *(f32 *)(e + 0x58);
                 }
             }
         }

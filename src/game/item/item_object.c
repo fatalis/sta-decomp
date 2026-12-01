@@ -137,7 +137,6 @@ extern F3b D_00222A54[];
 extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
-extern s8 glow_init_bss_0030D0E0[];
 extern MapObjArea **player_sbss_002022BC;
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
@@ -637,7 +636,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
                     v = Player_GetCameraData();
                 }
             } else if (o->unk_A6 == -1 || o->area == NULL) {
-                v = glow_init_bss_0030D0E0;
+                v = (s8 *)&glow_init_bss_0030D0E0;
             } else {
                 v = (*o->area)->x188 + o->unk_A6 * 0xA0;
             }
