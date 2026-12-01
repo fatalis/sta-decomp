@@ -1252,19 +1252,19 @@ void MapCmd_GetEnemyPosition(ScriptCmd *o) {
     f32 *x = Script_GetArgPtr(o, 2);
     f32 *y = Script_GetArgPtr(o, 3);
     f32 *z = Script_GetArgPtr(o, 4);
-    void *p;
-    f32 v[4];
+    Actor *p;
+    Vec v;
 
-    if (!(p = (void *)Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
+    if (!(p = (Actor *)Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
         *x = 0.0f;
         *y = 0.0f;
         *z = 0.0f;
         return;
     }
-    Enemy_CopyPosition(p, v);
-    *x = v[0];
-    *y = v[1];
-    *z = v[2];
+    Enemy_CopyPosition(p, &v);
+    *x = v.x;
+    *y = v.y;
+    *z = v.z;
 }
 
 #undef C
