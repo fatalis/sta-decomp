@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 214 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 215 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
-| 0 | best guess from shape and callees | 1181 |
+| 0 | best guess from shape and callees | 1180 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -145,6 +145,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0015A300` | `File_GetSectorOrSize` -> `File_GetBufSize`, 0 -> 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
 | 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
+| 2026-12-01 | `001D9EA0` | `Se_SetMode` -> `Se_SetSpuBase`, 0 -> 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
 
 ## Functions
 
@@ -2097,7 +2098,7 @@ A certainty change without a rename is logged the same way.
 | `001D9BC0` | Bgm_DmaChunk | 0 |  |
 | `001D9DC0` | Bgm_RpcCallback | 0 |  |
 | `001D9E30` | Se_FlushQueue | 0 |  |
-| `001D9EA0` | Se_SetMode | 0 |  |
+| `001D9EA0` | Se_SetSpuBase | 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
 | `001D9EC0` | Se_SetMasterVolume | 0 |  |
 | `001D9EE0` | Se_StopGroup | 0 |  |
 | `001D9F00` | Se_GetFlag | 0 |  |

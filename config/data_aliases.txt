@@ -290,7 +290,6 @@ D_0030A3C8 = light_bss_0030A3C0 + 0x8;
 /* se */
 D_004BA4F8 = D_004BA300 + 0x1F8;
 /* se_dma */
-D_004BAA36 = se_dma_bss_004BAA30 + 0x6;
 /* se_flush */
 D_004BA044 = D_004BA040 + 0x4;
 D_004BA0E1 = se_flush_bss_004BA0E0 + 0x1;
@@ -507,8 +506,6 @@ enemy_list_bss_004A4774 = enemy_list_bss_004A4570 + 0x204;
 se_bss_004BA2E4 = se_bss_004BA2E0 + 0x4;
 se_bss_004BA2E8 = se_bss_004BA2E0 + 0x8;
 se_bss_004BA2EC = se_bss_004BA2E0 + 0xC;
-/* se_dma_bss_004BAA20 */
-se_dma_bss_004BAA24 = se_dma_bss_004BAA20 + 0x4;
 /* shop_menu_bss_004BAB70 */
 shop_menu_bss_004BAB84 = shop_menu_bss_004BAB70 + 0x14;
 /* shop_menu_bss_004BABE0 */
@@ -725,19 +722,6 @@ map_bss_004B4BCC = map_bss_004B4BC0 + 0xC;
 map_bss_004B4BB4 = map_bss_004B4BB0 + 0x4;
 map_bss_004B4BB8 = map_bss_004B4BB0 + 0x8;
 map_bss_004B4BBC = map_bss_004B4BB0 + 0xC;
-/* se_dma_bss_004BAA60 */
-se_dma_bss_004BAA64 = se_dma_bss_004BAA60 + 0x4;
-se_dma_bss_004BAA68 = se_dma_bss_004BAA60 + 0x8;
-se_dma_bss_004BAA6C = se_dma_bss_004BAA60 + 0xC;
-/* se_dma_bss_004BAA50 */
-se_dma_bss_004BAA54 = se_dma_bss_004BAA50 + 0x4;
-se_dma_bss_004BAA58 = se_dma_bss_004BAA50 + 0x8;
-/* se_dma_bss_004BAA40 */
-se_dma_bss_004BAA44 = se_dma_bss_004BAA40 + 0x4;
-se_dma_bss_004BAA48 = se_dma_bss_004BAA40 + 0x8;
-se_dma_bss_004BAA4C = se_dma_bss_004BAA40 + 0xC;
-/* se_dma_bss_004BAA30 */
-se_dma_bss_004BAA34 = se_dma_bss_004BAA30 + 0x4;
 /* movie_bss_004BE0D0 */
 movie_bss_004BE0D4 = movie_bss_004BE0D0 + 0x4;
 movie_bss_004BE0D8 = movie_bss_004BE0D0 + 0x8;
@@ -789,8 +773,6 @@ matrix_from_data_001F2158 = matrix_from_data_001F2150 + 0x8;
 notify_bss_004A3324 = shop_draw_bss_004A3320 + 0x4;
 shop_bss_004A3328 = shop_draw_bss_004A3320 + 0x8;
 shop_bss_004A332C = shop_draw_bss_004A3320 + 0xC;
-se_bss_004BAA28 = se_dma_bss_004BAA20 + 0x8;
-se_dma_bss_004BAA2C = se_dma_bss_004BAA20 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 texture_find_rodata_001FB909 = texture_find_rodata_001FB908 + 0x1;
 texture_find_rodata_001FB90A = texture_find_rodata_001FB908 + 0x2;

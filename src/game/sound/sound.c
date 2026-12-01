@@ -729,7 +729,7 @@ s32 Snd_Init(void) {
     SndDrv_SetParam(10, 0x800);
     Se_Stop();
     Se_SetMasterVolume(0x3FFF);
-    Se_SetMode(0xD010);
+    Se_SetSpuBase(0xD010);
     Se_SendCommand(1, 0);
     Se_SendCommand(1, 1);
     SndDrv_FlushEffects();
