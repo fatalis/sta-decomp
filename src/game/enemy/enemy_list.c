@@ -932,7 +932,7 @@ void Enemy_Despawn(Actor *a) {
 void Enemy_Respawn(Actor *arg0) {
     u8 *temp_17;
     u8 **temp_2;
-    u8 *temp_16;
+    ActorBody *temp_16;
 
     if (arg0 != NULL) {
         if (!(arg0->unk_5A0.b & 1)) {
@@ -946,10 +946,10 @@ void Enemy_Respawn(Actor *arg0) {
             temp_17 = *temp_2;
             temp_16 = arg0->body;
             Map_DecodeTransform((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) + (arg0->unk_4AC * 0x54)),
-                    temp_16, (temp_16 + 0x20), (temp_16 + 0x50));
+                    temp_16, (&temp_16->rot), (&temp_16->scale));
             sceVu0AddVector(temp_16, temp_16, (void *)((s32)(temp_17 + 0x10)));
-            sceVu0CopyVector(temp_16 + 0x10, temp_16);
-            sceVu0CopyVector(temp_16 + 0x30, temp_16 + 0x20);
+            sceVu0CopyVector(&temp_16->unk_10, temp_16);
+            sceVu0CopyVector(&temp_16->unk_30, &temp_16->rot);
         }
         Enemy_InitBody(arg0);
         if (arg0->id != 0) {

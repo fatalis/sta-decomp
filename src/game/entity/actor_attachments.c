@@ -53,13 +53,13 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
     u32 i;
     ActorPartDef *pt;
     ActorPart *e;
-    s8 *b;
+    ActorBody *b;
     Vec v;
     void (*cb)(Actor *, f32);
 
     b = a0->body;
-    s = (ActorCtl *)(b + 0x180);
-    if (*(u16 *)(**(s8 ***)(b + 0x18C) + 0x16) == 0) {
+    s = &b->ctl;
+    if (*(u16 *)(*((s8 **)b->ctl.model) + 0x16) == 0) {
         return;
     }
     if (a0->unk_5B7.f.b6) {

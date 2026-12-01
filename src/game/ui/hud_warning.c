@@ -11,20 +11,20 @@ typedef struct {
 extern B2 hud_warning_sdata_00201E28;
 extern Flags8 D_00222A54[];
 
-static inline s8 *getp(void) {
+static inline ActorCtl *getp(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
     if (player_sbss_002022E4->body == 0) {
         return 0;
     }
-    return (s8 *)&player_sbss_002022E4->body->ctl;
+    return &player_sbss_002022E4->body->ctl;
 }
 
 void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     u8 lo;
     s32 amp;
-    s8 *p;
+    ActorCtl *p;
     u8 r;
     u8 g;
     u8 b;
@@ -37,7 +37,7 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     } else if (player_sbss_002022E4->body == 0) {
         p = 0;
     } else {
-        p = (s8 *)&player_sbss_002022E4->body->ctl;
+        p = &player_sbss_002022E4->body->ctl;
     }
     if (p == 0) {
         return;
@@ -103,7 +103,7 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
             a << 24 | b << 16 | g << 8 | r, 1, 0);
     Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
-            (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
+            (u8)amp << 24 | b << 16 | g << 8 | r, 1, p->unk_3B4);
 }
 
 void Hud_DrawOverlay(void) {

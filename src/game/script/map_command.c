@@ -1717,7 +1717,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
     s8 *o;
     s8 *e;
     s8 *mm;
-    s8 *p;
+    ActorCtl *p;
 
     out = Script_GetArgPtr(a0, 2);
     idx = MapObj_GetNodeIndex(a0->args[0].v.i, a0->args[1].v.i);
@@ -1730,7 +1730,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
                 if (mm != NULL) {
                     p = &player_sbss_002022E4->body->ctl;
                     if (p != NULL) {
-                        sceVu0CopyVector(&b, p + 0x40);
+                        sceVu0CopyVector(&b, &p->pos);
                         sceVu0CopyMatrix(&m, mm + 0x200);
                         sceVu0SubVector(&a, &m.m[3], &b);
                         *out = sqrtf(sceVu0InnerProduct(&a, &a));

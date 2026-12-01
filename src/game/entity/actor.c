@@ -1199,11 +1199,11 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
     Vec sp60;
     Vec sp50;
     ActorCtl *s0;
-    s8 *v0;
+    ActorBody *v0;
 
     v0 = arg0->body;
-    s0 = (ActorCtl *)(v0 + 0x180);
-    if (M2C_FIELD(v0, s32 *, 0x274) != 0 && Enemy_GetAttachMatrix(arg0, s0, sp70) != 0 &&
+    s0 = &v0->ctl;
+    if (v0->ctl.unk_D0.hit != 0 && Enemy_GetAttachMatrix(arg0, s0, sp70) != 0 &&
             Enemy_Get5B2b5(arg0) != 0) {
         sceVu0SubVector(&sp60, &s0->pos, (void *)(((s32)s0->base) + 0x100));
         sp60.w = 1.0f;
@@ -1228,7 +1228,7 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
 
 void Actor_ProcessHitEvents(Actor *a) {
     s8 *b;
-    s8 *u;
+    ActorBody *u;
     Ev *ev;
     Obj *obj;
     Hit_Actor_ProcessHitEvents *r1;
@@ -1240,9 +1240,9 @@ void Actor_ProcessHitEvents(Actor *a) {
     r1 = 0;
     r2 = 0;
     u = a->body;
-    b = u + 0x180;
+    b = &u->ctl;
     hit = 0;
-    ev = *(Ev **)(u + 0x27C);
+    ev = u->ctl.unk_D0.hit_tri;
     pos = b + 0xD0;
     Enemy_Set608(a, -1);
     if (DE[2]) {

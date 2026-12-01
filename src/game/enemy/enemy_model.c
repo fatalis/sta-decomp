@@ -123,15 +123,15 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     s8 *e;
     s32 off;
     s32 off4;
-    s8 *base;
+    ActorBody *base;
     ActorCtl *o;
     Hd *h;
 
     if (arg0 != NULL) {
         base = arg0->body;
-        o = (ActorCtl *)(base + 0x180);
-        if (M2C_FIELD(base, Fl **, 0x19C)->en) {
-            h = *M2C_FIELD(base, Hd ***, 0xB0);
+        o = &base->ctl;
+        if (((Fl *)base->ctl.def)->en) {
+            h = *base->inst;
             i = 0;
             off = 0;
             off4 = 0;
