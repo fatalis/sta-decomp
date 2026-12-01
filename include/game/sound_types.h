@@ -146,6 +146,73 @@ typedef struct {
     s32 pitch;
 } SeVoiceParam;
 
+/* A bank's SEEa record (Snd_LoadBank), the arguments of its Se_RegisterSfx call. */
+typedef struct {
+    s32 active;
+    s32 bank;
+    s16 param2;
+    s16 param4;
+    s32 param6;
+    s32 param7;
+} SndSfxParams;
+
+/* The sound system's state (snd_state_0022EBC0). The arrays of eight are per sound group (four in
+ * use: 0 the resident bank, 1 the map's, 2 the music, 3 the one Snd_BindMapSe finds in a model). */
+typedef struct {
+    s8 bank[8]; /* the SeState.banks entry the group's bank is in, -1 when none */
+    s8 port[8]; /* the SeState.ports entry it plays through, -1 when none */
+    s8 unk_10[8];
+    u8 unk_18;
+    u8 bgm_volume; /* Snd_SetBgmVolume */
+    u8 se_volume; /* Snd_SetSeVolume; scales every channel in Snd_Update */
+    u8 pad_1B;
+    u32 unk_1C;
+    s32 spu_addr[8]; /* where the group's bank goes in sound RAM */
+    Vec unk_40;
+    s32 unk_50;
+    u8 output_mode; /* Snd_SetOutputMode; 0 centres every pan */
+    u8 unk_55;
+    u8 sfx_pending; /* set when Snd_LoadBank registers sfx, cleared once Snd_Update applied it */
+    u8 unk_57;
+    s32 unk_58;
+    s32 unk_5C;
+    u8 bgm_playing;
+    s8 bgm_fade_volume; /* what the music plays at; bgm_fading lowers it by 4 a frame */
+    s8 bgm_fading;
+    u8 pad_63[5];
+    SndSfxParams sfx_params;
+    s32 sfx; /* the Se_RegisterSfx handle of sfx_params */
+} SndState;
+
+/* The sound groups' load requests (snd_load_0022EC40), worked through by Snd_UpdateBgm. */
+typedef struct {
+    Flags8 flags[4]; /* per group: b0 load requested, b1 header registered, b2 channels stopped */
+    s32 reset_pending; /* a load was cut off: Snd_UpdateBgm waits for the transfers first */
+    s16 pending; /* some group has b0 set */
+    s16 loading; /* the requested group's header is registered, its data loading */
+    u8 pad_0C[4];
+} SndLoadCtl;
+
+/* A sound group's bank load (snd_bank_load_0022F040[group]): the step SndBank_LoadStep or
+ * SndBank_TransferStep is at, the offset of the group's bank chunk in its source data, and flags
+ * (b0: SndBank_ParseHeader has entered its sounds in the sound table). */
+typedef struct {
+    s32 state;
+    s32 offset;
+    s32 unk_08;
+    Flags8 flags;
+    u8 pad_0D[3];
+} SndBankLoad;
+
+/* A bank block on its way to the IOP through snd_upload_buf_0022F090 (snd_upload_0022F080), used
+ * by SndBank_IopTransferA/B/C: offset into the block, step, size of this piece, bytes left. */
+typedef struct {
+    u32 offset;
+    s32 state;
+    u32 size;
+    u32 remaining;
+} SndBankUpload;
+
 /* Sound RAM allocation (se_dma_bss_004BAA20): Se_TransferBank places a bank at next and moves it
  * on; Se_Init and Se_SetSpuBase set start and next. iop_buf is the IOP buffer driver command 0xA00
  * returns, the destination of every upload. */
@@ -186,6 +253,16 @@ typedef struct {
     SeSfx sfx[5];
     s8 voice_map[8][32]; /* voice index per port and status bit, or -1 */
 } SeState;
+
+/* A track Bgm_Play found: its sample data and size, unk_04 (from the track record), and the right
+ * and left volumes it worked out from the bank's, entry's and record's volume and pan. */
+typedef struct {
+    u8 *data;
+    s32 unk_04;
+    s32 size;
+    u16 vol_r;
+    u16 vol_l;
+} BgmTrack;
 
 /* Streamed music (bgm_bss_004B9FA0). */
 typedef struct {

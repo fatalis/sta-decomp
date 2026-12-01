@@ -5,23 +5,6 @@
 
 s32 Se_TransferBank(s8, s32 *, u32);
 
-typedef struct {
-    s8 ch[0x20];
-    s32 addr[4];
-} Tb;
-
-extern Tb sound_bank_load_bss_0022EBC0;
-
-typedef struct {
-    u32 off;
-    s32 state;
-    u32 n;
-    u32 left;
-    s32 buf[1];
-} Ld;
-
-extern Ld sound_bank_load_bss_0022F080;
-
 s32 SndBank_IopTransferB(StamBlock *arg0, u32 arg1) {
     s32 r;
     s32 ret;
@@ -29,63 +12,60 @@ s32 SndBank_IopTransferB(StamBlock *arg0, u32 arg1) {
     s8 *p;
 
     ret = -1;
-    switch (sound_bank_load_bss_0022F080.state) {
+    switch (snd_upload_0022F080.state) {
     case 0:
-        if (arg1 >= 4 || sound_bank_load_bss_0022EBC0.ch[arg1] == -1) {
+        if (arg1 >= 4 || snd_state_0022EBC0.bank[arg1] == -1) {
             break;
         }
-        sound_bank_load_bss_0022F080.left = arg0->size;
-        sound_bank_load_bss_0022F080.state = 1;
-        sound_bank_load_bss_0022F080.off = 0;
-        sound_bank_load_bss_0022F080.n = 0;
+        snd_upload_0022F080.remaining = arg0->size;
+        snd_upload_0022F080.state = 1;
+        snd_upload_0022F080.offset = 0;
+        snd_upload_0022F080.size = 0;
     case 1:
-        p = (s8 *)Stam_GetData(arg0) + sound_bank_load_bss_0022F080.off;
-        sound_bank_load_bss_0022F080.n = (sound_bank_load_bss_0022F080.left > 0x40000)
-                                                 ? 0x40000
-                                                 : sound_bank_load_bss_0022F080.left;
-        Se_SetBankSlot(sound_bank_load_bss_0022EBC0.ch[arg1],
-                sound_bank_load_bss_0022EBC0.addr[arg1] + sound_bank_load_bss_0022F080.off);
-        if (sound_bank_load_bss_0022F080.n > 0x1000) {
+        p = (s8 *)Stam_GetData(arg0) + snd_upload_0022F080.offset;
+        snd_upload_0022F080.size =
+                (snd_upload_0022F080.remaining > 0x40000) ? 0x40000 : snd_upload_0022F080.remaining;
+        Se_SetBankSlot(snd_state_0022EBC0.bank[arg1],
+                snd_state_0022EBC0.spu_addr[arg1] + snd_upload_0022F080.offset);
+        if (snd_upload_0022F080.size > 0x1000) {
             FlushCache(0);
-            Dma_SprCopy(sound_bank_load_bss_0022F080.buf, p,
-                    ((sound_bank_load_bss_0022F080.n + 0xF) & ~0xF) >> 4);
+            Dma_SprCopy(snd_upload_buf_0022F090, p, ((snd_upload_0022F080.size + 0xF) & ~0xF) >> 4);
         } else {
-            memcpy(sound_bank_load_bss_0022F080.buf, p, sound_bank_load_bss_0022F080.n);
+            memcpy(snd_upload_buf_0022F090, p, snd_upload_0022F080.size);
         }
         FlushCache(0);
         ret = 0;
-        sound_bank_load_bss_0022F080.state = 2;
+        snd_upload_0022F080.state = 2;
         break;
     case 2:
-        r = Se_TransferBank(sound_bank_load_bss_0022EBC0.ch[arg1], sound_bank_load_bss_0022F080.buf,
-                sound_bank_load_bss_0022F080.n);
+        r = Se_TransferBank(
+                snd_state_0022EBC0.bank[arg1], snd_upload_buf_0022F090, snd_upload_0022F080.size);
         if (r == 1) {
-            sound_bank_load_bss_0022F080.state = 3;
+            snd_upload_0022F080.state = 3;
             goto three;
         }
         if (r == 0) {
             ret = 0;
             break;
         }
-        sound_bank_load_bss_0022F080.state = 0;
+        snd_upload_0022F080.state = 0;
         break;
     case 3:
 three:
-        sound_bank_load_bss_0022F080.left =
-                sound_bank_load_bss_0022F080.left - (n = sound_bank_load_bss_0022F080.n);
-        sound_bank_load_bss_0022F080.off += n;
-        if (sound_bank_load_bss_0022F080.left != 0) {
+        snd_upload_0022F080.remaining =
+                snd_upload_0022F080.remaining - (n = snd_upload_0022F080.size);
+        snd_upload_0022F080.offset += n;
+        if (snd_upload_0022F080.remaining != 0) {
             ret = 0;
-            sound_bank_load_bss_0022F080.state = 1;
+            snd_upload_0022F080.state = 1;
         } else {
-            sound_bank_load_bss_0022F080.state = 0;
+            snd_upload_0022F080.state = 0;
             ret = 1;
-            Se_SetBankSlot(
-                    sound_bank_load_bss_0022EBC0.ch[arg1], sound_bank_load_bss_0022EBC0.addr[arg1]);
+            Se_SetBankSlot(snd_state_0022EBC0.bank[arg1], snd_state_0022EBC0.spu_addr[arg1]);
         }
         break;
     default:
-        sound_bank_load_bss_0022F080.state = 0;
+        snd_upload_0022F080.state = 0;
         break;
     }
     FlushCache(0);

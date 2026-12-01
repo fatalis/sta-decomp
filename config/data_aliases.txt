@@ -250,20 +250,8 @@ D_004A32CC = D_004A32B0 + 0x1C;
 D_004A3312 = shop_bss_004A3310 + 0x2;
 D_004A4334 = shop_draw_bss_004A4330 + 0x4;
 /* sound_bank_load */
-D_0022EBD1 = sound_bank_load_bss_0022EBD0 + 0x1;
-D_0022EBD2 = sound_bank_load_bss_0022EBD0 + 0x2;
-D_0022EBD3 = sound_bank_load_bss_0022EBD0 + 0x3;
-D_0022EBD9 = sound_bank_load_bss_0022EBD0 + 0x9;
-D_0022EBDA = sound_bank_load_bss_0022EBD0 + 0xA;
 /* sound_bank_step */
-D_0022EBC1 = sound_bank_load_bss_0022EBC0 + 0x1;
-D_0022EBC2 = sound_bank_load_bss_0022EBC0 + 0x2;
-D_0022EBC3 = sound_bank_load_bss_0022EBC0 + 0x3;
-D_0022EBC9 = sound_bank_load_bss_0022EBC0 + 0x9;
-D_0022EBCA = sound_bank_load_bss_0022EBC0 + 0xA;
-D_0022EBCB = sound_bank_load_bss_0022EBC0 + 0xB;
 /* sound_bss */
-D_0022EBEC = sound_bank_load_bss_0022EBE0 + 0xC;
 D_00222B88 = sound_bank_load_bss_00222B80 + 0x8;
 /* sound_driver_call */
 D_004B7EAF = sound_driver_call_bss_004B7CB0 + 0x1FF;
@@ -280,21 +268,8 @@ D_00201EC4 = sound_bank_load_sbss_00201EC0 + 0x4;
 D_00201ED5 = sound_sbss_00201ED4 + 0x1;
 D_00201ED6 = sound_sbss_00201ED4 + 0x2;
 D_00201ED7 = sound_sbss_00201ED4 + 0x3;
-D_0022EC41 = sound_bank_load_bss_0022EC40 + 0x1;
-D_0022EC42 = sound_bank_load_bss_0022EC40 + 0x2;
-D_0022EC43 = sound_bank_load_bss_0022EC40 + 0x3;
-D_0022EC4A = sound_bank_load_bss_0022EC40 + 0xA;
 D_00201EE2 = sound_emitter_sbss_00201EE0 + 0x2;
-D_0022EC21 = sound_bank_load_bss_0022EC20 + 0x1;
-D_0022EC22 = sound_bank_load_bss_0022EC20 + 0x2;
-D_0022EC28 = sound_bank_load_bss_0022EC20 + 0x8;
 /* sound_start */
-D_0022F074 = sound_bank_load_bss_0022F070 + 0x4;
-D_0022F054 = sound_bank_load_bss_0022F050 + 0x4;
-D_0022F064 = sound_bank_load_bss_0022F060 + 0x4;
-D_0022EC15 = sound_bank_load_bss_0022EC10 + 0x5;
-D_0022EC16 = sound_bank_load_bss_0022EC10 + 0x6;
-D_0022EC17 = sound_bank_load_bss_0022EC10 + 0x7;
 /* texture_bss */
 D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;
 D_0047F0CA = vram_blocks_0047F0C0 + 0xA;
@@ -358,10 +333,6 @@ player_bss_00317274 = menu_bss_00317230 + 0x44;
 D_004AC5A4 = item_object_spawn_bss_004AC5A0 + 0x4;
 /* D_00222A10 */
 D_00222A50 = D_00222A10 + 0x40;
-/* sound_bank_load_bss_0022F040 */
-sound_bank_load_bss_0022F044 = sound_bank_load_bss_0022F040 + 0x4;
-sound_bank_load_bss_0022F048 = sound_bank_load_bss_0022F040 + 0x8;
-sound_bank_load_bss_0022F04C = sound_bank_load_bss_0022F040 + 0xC;
 /* gs_packet_bss_002F1120 */
 gs_packet_bss_002F1124 = gs_packet_bss_002F1120 + 0x4;
 gs_packet_bss_002F1128 = gs_packet_bss_002F1120 + 0x8;
@@ -421,10 +392,6 @@ game_main_bss_0022273C = game_main_bss_00222730 + 0xC;
 /* game_main_bss_00222740 */
 game_main_bss_00222744 = game_main_bss_00222740 + 0x4;
 game_main_bss_00222748 = game_main_bss_00222740 + 0x8;
-/* sound_bank_load_bss_0022F080 */
-sound_bank_load_bss_0022F084 = sound_bank_load_bss_0022F080 + 0x4;
-sound_bank_load_bss_0022F088 = sound_bank_load_bss_0022F080 + 0x8;
-sound_bank_load_bss_0022F08C = sound_bank_load_bss_0022F080 + 0xC;
 /* gs_packet_bss_002F1130 */
 gs_packet_bss_002F1134 = gs_packet_bss_002F1130 + 0x4;
 gs_packet_bss_002F1138 = gs_packet_bss_002F1130 + 0x8;
@@ -507,20 +474,6 @@ D_001FD91C = enemy_list_rodata_001FD910 + 0xC;
 texture_find_rodata_001FB901 = texture_find_rodata_001FB900 + 0x1;
 texture_find_rodata_001FB902 = texture_find_rodata_001FB900 + 0x2;
 texture_find_rodata_001FB903 = texture_find_rodata_001FB900 + 0x3;
-/* sound_bank_load_bss_0022EC40 */
-sound_bank_load_bss_0022EC44 = sound_bank_load_bss_0022EC40 + 0x4;
-sound_bank_load_bss_0022EC48 = sound_bank_load_bss_0022EC40 + 0x8;
-/* sound_bank_load_bss_0022EC20 */
-sound_bank_load_bss_0022EC3C = sound_bank_load_bss_0022EC20 + 0x1C;
-/* sound_bank_load_bss_0022EC10 */
-sound_bank_load_bss_0022EC14 = sound_bank_load_bss_0022EC10 + 0x4;
-sound_bank_load_bss_0022EC18 = sound_bank_load_bss_0022EC10 + 0x8;
-sound_bank_load_bss_0022EC1C = sound_bank_load_bss_0022EC10 + 0xC;
-/* sound_bank_load_bss_0022EBD0 */
-sound_bank_load_bss_0022EBD8 = sound_bank_load_bss_0022EBD0 + 0x8;
-sound_bank_load_bss_0022EBDC = sound_bank_load_bss_0022EBD0 + 0xC;
-/* sound_bank_load_bss_0022EBC0 */
-sound_bank_load_bss_0022EBC8 = sound_bank_load_bss_0022EBC0 + 0x8;
 /* sound_bank_load_bss_00222B80 */
 sound_bank_load_bss_00222B84 = sound_bank_load_bss_00222B80 + 0x4;
 /* sound_bank_load_bss_00222B70 */

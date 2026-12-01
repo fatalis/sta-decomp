@@ -5,19 +5,15 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-extern Word4C sound_bank_load_bss_0022F040[];
-extern u32 sound_bank_load_bss_0022F088[];
-extern u32 sound_bank_load_bss_0022F08C[];
-
 s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
     StamBlock *s3;
     StamBlock *s2;
     s32 ret;
     s32 r;
-    Word4C *s0;
+    SndBankLoad *s0;
     s32 x0, x1, x2;
 
-    s0 = &sound_bank_load_bss_0022F040[idx];
+    s0 = &snd_bank_load_0022F040[idx];
     s3 = (StamBlock *)((u8 *)a0 + a0->next);
     s2 = (StamBlock *)((u8 *)s3 + s3->next);
     x0 = a0->size;
@@ -27,11 +23,11 @@ s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
         return -1;
     }
     ret = -1;
-    switch (s0->st) {
+    switch (s0->state) {
     case 0:
         r = SndBank_IopTransferC(a0, idx);
         if (r == 1) {
-            s0->st = 1;
+            s0->state = 1;
         } else if (r == 0) {
             ret = 0;
             break;
@@ -41,7 +37,7 @@ s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
     case 1:
         r = SndBank_IopTransferB(s3, idx);
         if (r == 1) {
-            s0->st = 2;
+            s0->state = 2;
         } else if (r == 0) {
             ret = 0;
             break;
@@ -49,14 +45,14 @@ s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
             break;
         }
     case 2:
-        if (Se_SetChannel(idx, sound_bank_load_bss_0022EBC0[idx], 0) == -1) {
+        if (Se_SetChannel(idx, snd_state_0022EBC0.bank[idx], 0) == -1) {
             break;
         }
-        s0->st = 3;
+        s0->state = 3;
     case 3:
         r = SndBank_IopTransferA(s2, idx);
         if (r == 1) {
-            s0->st = 4;
+            s0->state = 4;
         } else if (r == 0) {
             ret = 0;
             break;
@@ -64,17 +60,16 @@ s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
             break;
         }
     case 4:
-        if (Se_BindBank(sound_bank_load_bss_0022EBC8[idx], sound_bank_load_bss_0022EBC0[idx]) ==
-                -1) {
+        if (Se_BindBank(snd_state_0022EBC0.port[idx], snd_state_0022EBC0.bank[idx]) == -1) {
             break;
         }
-        s0->st = 5;
+        s0->state = 5;
     case 5:
-        s0->st = 0;
+        s0->state = 0;
         ret = 1;
         break;
     default:
-        s0->st = 0;
+        s0->state = 0;
         break;
     }
     return ret;
@@ -83,51 +78,49 @@ s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
 s32 SndBank_IopTransferA(StamBlock *arg0, u32 arg1) {
     s32 ret;
     s32 r;
-    s8 *p;
     s8 *q;
 
     ret = -1;
-    switch (sound_bank_load_bss_0022F084[0]) {
+    switch (snd_upload_0022F080.state) {
     case 0:
         if (arg1 >= 4) {
             break;
         }
-        p = &sound_bank_load_bss_0022EBC8[arg1];
-        *p = Se_FindFreeBank();
-        if (*p == -1) {
+        snd_state_0022EBC0.port[arg1] = Se_FindFreeBank();
+        if (snd_state_0022EBC0.port[arg1] == -1) {
             break;
         }
         if ((u32)arg0->size > 0x40000) {
             break;
         }
-        sound_bank_load_bss_0022F08C[0] = arg0->size;
-        sound_bank_load_bss_0022F084[0] = 1;
-        sound_bank_load_bss_0022F080[0] = 0;
-        sound_bank_load_bss_0022F088[0] = 0;
+        snd_upload_0022F080.remaining = arg0->size;
+        snd_upload_0022F080.state = 1;
+        snd_upload_0022F080.offset = 0;
+        snd_upload_0022F080.size = 0;
     case 1:
         q = (s8 *)Stam_GetData(arg0);
-        sound_bank_load_bss_0022F088[0] = sound_bank_load_bss_0022F08C[0];
-        memcpy(sound_bank_load_bss_0022F090, q, sound_bank_load_bss_0022F088[0]);
+        snd_upload_0022F080.size = snd_upload_0022F080.remaining;
+        memcpy(snd_upload_buf_0022F090, q, snd_upload_0022F080.size);
         FlushCache(0);
-        sound_bank_load_bss_0022F084[0] = 2;
+        snd_upload_0022F080.state = 2;
     case 2:
-        r = Se_UploadBank(sound_bank_load_bss_0022EBC8[arg1], sound_bank_load_bss_0022F090,
-                sound_bank_load_bss_0022F088[0]);
+        r = Se_UploadBank(
+                snd_state_0022EBC0.port[arg1], snd_upload_buf_0022F090, snd_upload_0022F080.size);
         if (r == 1) {
-            sound_bank_load_bss_0022F084[0] = 3;
+            snd_upload_0022F080.state = 3;
         } else if (r == 0) {
             ret = 0;
             break;
         } else {
-            sound_bank_load_bss_0022F084[0] = 0;
+            snd_upload_0022F080.state = 0;
             break;
         }
     case 3:
-        sound_bank_load_bss_0022F084[0] = 0;
+        snd_upload_0022F080.state = 0;
         ret = 1;
         break;
     default:
-        sound_bank_load_bss_0022F084[0] = 0;
+        snd_upload_0022F080.state = 0;
         break;
     }
     FlushCache(0);

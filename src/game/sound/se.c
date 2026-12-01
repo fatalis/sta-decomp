@@ -5,7 +5,6 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
-extern sceSifDmaData se_dma_bss_004BAA60;
 extern s32 D_004BA4F8[];
 extern s32 se_bss_004BA2F8[];
 extern u32 se_bss_004BA2E4[];

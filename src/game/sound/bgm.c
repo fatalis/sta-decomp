@@ -38,12 +38,6 @@ typedef struct {
 
 typedef struct {
     u8 pad[0xC];
-    s16 r;
-    s16 l;
-} Out;
-
-typedef struct {
-    u8 pad[0xC];
     u32 n;
     s32 off[1];
 } Tbl_Bgm_FindTrack;
@@ -137,7 +131,7 @@ extern s32 bgm_bss_004B9FA4[];
 extern u8 bgm_bss_004B9FC0[0x40];
 extern s32 bgm_sbss_0020231C;
 
-s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out);
+s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
 void Bgm_Tick(void);
 s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
 void SndDrv_SetCallback(s32, void (*)(void));
@@ -160,7 +154,7 @@ s32 Bgm_GetState(void) {
     return (*bgm_bss_004B9FAC);
 }
 
-s32 Bgm_Play(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) {
+s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *out) {
     s32 ch = -1;
     s32 b1 = -1;
     s32 b2 = -1;
@@ -176,10 +170,10 @@ s32 Bgm_Play(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) {
     s32 v;
     s8 pan;
 
-    if (isZero(a2 & (a0 & a1))) {
+    if (isZero((s32)data & ((s32)bank & (s32)index))) {
         return 0;
     }
-    t = (Tbl_Bgm_Play *)(a0 + ((Hdr_Bgm_Play *)a0)->off);
+    t = (Tbl_Bgm_Play *)(bank + ((Hdr_Bgm_Play *)bank)->off);
     if (t->n < i) {
         return 0;
     }
@@ -295,12 +289,12 @@ s32 Bgm_Play(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) {
     rr = R * R2;
     fr = R3 * rr / 16129;
     fl = L3 * lr / 16129;
-    out->r = fr < 0 ? ((-fr & 0x3FFF) | 0x4000) : (fr & 0x3FFF);
-    out->l = fl < 0 ? ((-fl & 0x3FFF) | 0x4000) : (fl & 0x3FFF);
-    return Bgm_FindTrack((void *)a1, a2, a3, ch, b1, b2, (void *)out);
+    out->vol_r = fr < 0 ? ((-fr & 0x3FFF) | 0x4000) : (fr & 0x3FFF);
+    out->vol_l = fl < 0 ? ((-fl & 0x3FFF) | 0x4000) : (fl & 0x3FFF);
+    return Bgm_FindTrack((Hdr_Bgm_FindTrack *)index, data, size, ch, b1, b2, out);
 }
 
-s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out) {
+s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
     Sub *h;
     Tbl_Bgm_FindTrack *t;
     Ent_Bgm_FindTrack *e;
@@ -309,7 +303,7 @@ s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, s32 base, s32 end, u32 i, u32 j, u32 k, 
     Tbl_Bgm_FindTrack *t2;
     Snd *s;
 
-    if (isZero((s32)a & base)) {
+    if (isZero((s32)a & (s32)base)) {
         return 0;
     }
     t = (Tbl_Bgm_FindTrack *)((u8 *)a + a->off1);
@@ -331,12 +325,12 @@ s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, s32 base, s32 end, u32 i, u32 j, u32 k, 
         return 0;
     }
     s = (Snd *)((u8 *)t2 + t2->off[*kp]);
-    out[0] = base + s->x0;
-    out[1] = s->x4;
+    out->data = base + s->x0;
+    out->unk_04 = s->x4;
     if (t2->n >= *kp + 1) {
-        out[2] = *(s32 *)((u8 *)t2 + t2->off[*kp + 1]) - s->x0;
+        out->size = *(s32 *)((u8 *)t2 + t2->off[*kp + 1]) - s->x0;
     } else {
-        out[2] = end - s->x0;
+        out->size = end - s->x0;
     }
     return 1;
 }
