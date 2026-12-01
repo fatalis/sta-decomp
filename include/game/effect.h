@@ -104,6 +104,9 @@ void Sfx_SetMatrixOrAim(void *o, void *m);
 void Sfx_SetTransform(FxInstance *o, Mtx *src);
 FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
 FxInstance *Sfx_SpawnFromStam(s32 id, MemPoolBlock *file, s32 *tbl, s32 a3, s32 a4, s32 a5);
+
+extern MdlPool sfx_all_bss_0042D7E0;
+
 s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***out, u32 n);
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);

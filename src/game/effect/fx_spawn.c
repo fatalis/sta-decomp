@@ -5,12 +5,6 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
-typedef struct {
-    s32 *x0;
-    u8 pad[0x1C];
-} G;
-
-extern G sfx_all_bss_0042D7E0;
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
 
@@ -134,7 +128,7 @@ s32 Fx_SpawnParticle(
 
     id = id0;
     o = &sfx_system_sbss_00201FC0[id];
-    if (a->type == 2 && sfx_all_bss_0042D7E0.x0[4] < 2) {
+    if (a->type == 2 && sfx_all_bss_0042D7E0.pool->free_count < 2) {
         return 0;
     }
     o->accel.x = a->xC4.v[0];
@@ -259,7 +253,7 @@ s32 Fx_SpawnParticle(
         sceVu0CopyVector(&o->unk_100, o);
     }
     if (a->type == 2) {
-        ret = Mdl_CreateInstance((s32 *)(&sfx_all_bss_0042D7E0), h->res, (s32)(-1), (s32)(-1));
+        ret = Mdl_CreateInstance(&sfx_all_bss_0042D7E0, h->res, (s32)(-1), (s32)(-1));
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
             e = &sfx_all_sbss_00201FD0[id][i];

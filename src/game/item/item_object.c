@@ -277,7 +277,7 @@ void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
 
     e = ent_ItemMdl_Update(o->item_id);
     o->mdl = Mdl_CreateInstance(
-            (s32 *)(item_object_sbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
+            item_object_sbss_002022A0, (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
     (*o->mdl)->b2 = 0;
     save = sfx_all_sbss_00201F2C;
     for (i = 0; i < 2; i++) {

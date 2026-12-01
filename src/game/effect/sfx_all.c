@@ -35,7 +35,6 @@ typedef struct {
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern BF D_00222A50[];
-extern u8 sfx_all_bss_0042D7E0[0x70];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
 extern s32 *sfx_system_sbss_00201FE8;
@@ -46,9 +45,7 @@ void Sfx_ResetTree(FxInstance *t, FxNode *n);
 void Sfx_DrawBillboard(void *, void *, void *, void *);
 void Sfx_DrawMesh(void *, void *, void *, void *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-void Mdl_DestroyInstance(void *, s8 *);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
-MdlRes **Mdl_LoadChunk(u8 *, MemPoolBlock *, StamChunk *);
 
 void Sfx_DrawAll(void) {
     s32 i;
@@ -162,7 +159,7 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
     if ((d->x10 & 7) == 2) {
         e = sfx_all_sbss_00201FD0[id];
         if (e->inst) {
-            Mdl_DestroyInstance(sfx_all_bss_0042D7E0, e->inst);
+            Mdl_DestroyInstance(&sfx_all_bss_0042D7E0, e->inst);
             e->inst = NULL;
         }
     }
@@ -438,7 +435,7 @@ void Sfx_RegisterList(void *p_in, s32 n_in) {
 
     for (i = 0; i < n; i++) {
         if (p[i]) {
-            Mdl_Free((s32 *)(sfx_all_bss_0042D7E0), (MdlRes **)(p[i]));
+            Mdl_Free(&sfx_all_bss_0042D7E0, (MdlRes **)(p[i]));
             p[i] = 0;
         }
     }
@@ -463,7 +460,7 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
     for (i = 0; i < h->child_count; i++) {
         if (p->tag ==
                 ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
-            b = Mdl_LoadChunk(sfx_all_bss_0042D7E0, file, p);
+            b = Mdl_LoadChunk(&sfx_all_bss_0042D7E0, file, p);
             (*b)->ref_count++;
             *a1++ = b;
             cnt++;
@@ -476,5 +473,5 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
 /* .rodata */
 
 /* .bss */
-u8 sfx_all_bss_0042D7E0[0x70];
+MdlPool sfx_all_bss_0042D7E0;
 s32 sfx_all_sdata_00201C98 = 1;

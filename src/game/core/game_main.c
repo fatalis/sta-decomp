@@ -260,7 +260,7 @@ s8 *sound_bank_load_bss_00222B50[0x10 / sizeof(s8 *)];
 /* .bss */
 MemPool sound_bank_load_bss_00222B20;
 MemPool game_main_bss_00222AF0;
-s8 D_00222A80[0x70];
+MdlPool D_00222A80;
 u64 D_00222A60[0x4]; /* also D_00222A68, D_00222A70, D_00222A78 */
 U_GameFlags D_00222A10;
 Mtx D_002229D0;
@@ -950,7 +950,7 @@ void Game_StartSession(s32 arg0) {
     gs_packet_sdata_00201C5C = 0x80000000;
     Pool_Init(&game_main_bss_00222AF0, (void *)sound_bank_load_bss_00222B5C[0],
             sound_bank_load_bss_00222B7C[0], 0x400);
-    Mdl_InitPool(D_00222A80, &game_main_bss_00222AF0);
+    Mdl_InitPool(&D_00222A80, &game_main_bss_00222AF0);
     if (game_main_sbss_00201EAC == 0) {
         Sfx_InitSystem(
                 sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0], 0x52BC6CE4);
@@ -960,9 +960,9 @@ void Game_StartSession(s32 arg0) {
     Pool_PlanCompact(&game_main_bss_00222AF0, -1);
     Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
     Sfx_PlanCompactPool();
-    Map_SetPools(&game_main_bss_00222AF0, game_main_sdata_00201C10);
-    ActorList_Init(&game_main_bss_00222AF0, game_main_sdata_00201C10);
-    ItemObj_SetPools(&game_main_bss_00222AF0, game_main_sdata_00201C10);
+    Map_SetPools(&game_main_bss_00222AF0, (MdlPool *)game_main_sdata_00201C10);
+    ActorList_Init(&game_main_bss_00222AF0, (MdlPool *)game_main_sdata_00201C10);
+    ItemObj_SetPools(&game_main_bss_00222AF0, (MdlPool *)game_main_sdata_00201C10);
     if (game_main_sbss_00201EA4 == 0) {
         Save_StartNewGame(game_main_sdata_00201C34);
     } else {
@@ -1330,7 +1330,7 @@ s32 Game_TryRequestEvent(s32 arg0) {
 }
 
 s32 game_main_sdata_00201C00 = 0x1900000;
-s32 game_main_sdata_00201C10 __attribute__((aligned(16))) = (s32)D_00222A80;
+s32 game_main_sdata_00201C10 __attribute__((aligned(16))) = (s32)&D_00222A80;
 f32 game_main_sdata_00201C14 = 450.0f;
 f32 game_main_sdata_00201C18 = 1.0f;
 f32 game_main_sdata_00201C1C = 655500.0f;

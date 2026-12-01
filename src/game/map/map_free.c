@@ -25,7 +25,6 @@ extern u32 sound_sbss_002022B8;
 
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
-void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
 void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
 
@@ -79,7 +78,7 @@ void Map_FreeArea(MapObjArea **a0) {
         if ((*o)->b4) {
             Tex_ReleaseList((*o)->file);
         }
-        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
+        Mdl_DestroyInstance(map_area_load_sbss_002022D0, s->part_states->model);
         if (s->script) {
             Pool_Free(D_002022C4, s->script);
         }
@@ -89,7 +88,7 @@ void Map_FreeArea(MapObjArea **a0) {
         if ((*o)->b4) {
             Tex_ReleaseList((*o)->file);
         }
-        Mdl_Free((s32 *)(map_area_load_sbss_002022D0), o);
+        Mdl_Free(map_area_load_sbss_002022D0, o);
     } else if (s->file) {
         Pool_Free(D_002022C4, s->file);
     }

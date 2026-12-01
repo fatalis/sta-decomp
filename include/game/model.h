@@ -49,11 +49,6 @@ typedef struct {
     u16 xE;
 } E16;
 
-typedef struct {
-    s32 f0;
-    u8 f4[1];
-} Pool;
-
 void Mdl_FlushLayer(void);
 void Mdl_Nop(void);
 void Mdl_ReleaseTexAnims(MdlRes **);
@@ -63,9 +58,7 @@ f32 Mtx_MaxAxisScale(Vec *);
 void Mdl_AnimateCur(MdlInst *a, u16 b, u8 c_in, u8 d_in, f32 f);
 void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f);
 void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
-void Mdl_Free(s32 *a0, MdlRes **a1);
 void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
-s32 Mdl_InitPool(void *o_in, void *x_in);
 void Mdl_ResetBones(MdlInst **h);
 void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in);
 s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2);
@@ -73,7 +66,7 @@ s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2);
 u16 Model_GetMotionFrames(s8 *model_in, u8 index);
 /* Functions the game's units call across files. */
 void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src);
-MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in);
+MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in);
 s32 Tex_FindAnim(s32 arg0_in);
 void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2);
 extern const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1)));

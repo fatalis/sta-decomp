@@ -21,14 +21,14 @@ void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2);
 void MapObj_SetSfxMatrix(s32, s32, Mtx *);
 void MapObj_UpdateAll(MapObjArea *, f32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void MapObj_Create(s32 a0, MapObjArea *o, s32 a2);
+void MapObj_Create(struct MdlPool *a0, MapObjArea *o, s32 a2);
 s32 MapObj_Hit(u16 *attack, CollHit *hit);
 s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r);
 u8 MapObj_IsSame(MapObjArea *area, MapObjEntry *entry);
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
 MapFog *Map_GetDefaultFog(void);
-void Map_SetPools(struct MemPool *pool, s32 arg1);
+void Map_SetPools(struct MemPool *pool, struct MdlPool *models);
 void Trap_SetState(MapObjArea *p, u32 i, f32 dt);
 void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3);
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);

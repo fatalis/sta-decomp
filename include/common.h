@@ -280,11 +280,6 @@ typedef struct {
 } Rec18;
 
 typedef struct {
-    u8 pad[0x10];
-    s32 x10;
-} Rec14;
-
-typedef struct {
     u8 pad[2];
     u8 x2;
 } Byte3;

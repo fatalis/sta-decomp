@@ -51,6 +51,15 @@ typedef struct {
     MdlMesh meshes[1]; /* 0x40 */
 } MdlRes;
 
+/* A model pool (Mdl_InitPool): the memory pool its models and instances are allocated from,
+ * and the lists (pool_chunk.c's record) of the MdlRes and MdlInst handles made in it. */
+typedef struct MdlPool {
+    MemPool *pool;
+    u8 models[0x30]; /* 0x04 */
+    u8 instances[0x30]; /* 0x34 */
+    u8 pad_64[0xC];
+} MdlPool;
+
 /* A model's hit group (HITG and HBBX chunks, 0x50): offsets into the model's file that
  * Mdl_Relocate fills from the chunks. */
 typedef struct {
@@ -213,7 +222,11 @@ typedef struct {
     u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
 
-MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **res, s32 first_mesh, s32 count);
+s32 Mdl_InitPool(MdlPool *mp, MemPool *pool);
+MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk);
+void Mdl_Free(MdlPool *mp, MdlRes **res);
+MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res, s32 first_mesh, s32 count);
+void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst);
 f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
 MdlFrame *Mdl_GetFrameData(MdlInst **handle);
 void Mdl_DrawLit(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1, s32 t2);

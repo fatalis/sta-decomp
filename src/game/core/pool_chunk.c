@@ -39,7 +39,7 @@ typedef struct {
     char pad[0x18];
     u32 a : 8;
     u32 b : 24;
-    s32 x1c;
+    MemPool *x1c;
     void *p20;
     void *p24;
 } Obj;
@@ -194,7 +194,7 @@ skip:
     }
 }
 
-void Pool_MarkDead(s32 x, u8 *o_in) {
+void Pool_MarkDead(MemPool *x, u8 *o_in) {
     Obj *o = (Obj *)o_in;
 
     o->a = 2;

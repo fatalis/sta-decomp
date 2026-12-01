@@ -44,11 +44,6 @@ typedef struct {
 /* a view of MapObjArea, not merged */
 typedef struct C_MapObj_SpawnContainedItem C_MapObj_SpawnContainedItem;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 x10;
-} C10;
-
 extern MapObjArea *map_object_all_sbss_002022D4;
 
 void MapObj_InitAnim(s8 *p, u32 i);
@@ -66,7 +61,7 @@ void Mdl_AnimateSel(s8 *, u16, f32, s32);
 void Mdl_ResetBones(MdlInst **);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
-void Tex_LoadAnimated(s32, s32, s32 **, s32 **, s32 **);
+void Tex_LoadAnimated(MdlPool *, MemPoolBlock *, s32 **, s32 **, s32 **);
 void Mdl_SetDrawFlag(s32, s32, s32);
 
 static inline MapObjNode *getc(MapObjArea *o, s32 i, s32 ***hp) {
@@ -227,8 +222,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             if (Sfx_IsLoaded(id)) {
                 b->sfx = (void *)Sfx_Spawn(c->unk_08, 0, 0, 0);
             } else {
-                b->sfx = Sfx_SpawnFromStam(
-                        c->unk_08, (u8 **)(*((Rec14 **)o->res))->x10, o->sfx_list, 0, 0, 0);
+                b->sfx = Sfx_SpawnFromStam(c->unk_08, (*o->res)->file, o->sfx_list, 0, 0, 0);
             }
         }
         if (b->sfx != 0) {
@@ -364,7 +358,7 @@ void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, vo
 
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 
-void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
+void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
     Vec v0;
     Vec v1;
     Vec v2;
@@ -384,7 +378,7 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
             B[i] = &((Word4B *)o->animations)[i].x4;
             C[i] = &((Word4B *)o->animations)[i].xC;
         }
-        Tex_LoadAnimated(a0, (*((C10 **)o->res))->x10, A, B, C);
+        Tex_LoadAnimated(a0, (*o->res)->file, A, B, C);
         for (i = 0; i < o->animation_count; i++) {
             Mdl_SetDrawFlag(*(s32 *)*A[i], (s32)o->file, 0);
         }
@@ -407,14 +401,14 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
         Mtx_Compose(e, &v0, &v1, &v2);
         e->unk_60 = MAX(MAX(v2.x, v2.y), v2.z);
         e->model = Mdl_CreateInstance(
-                (s32 *)(a0), (MdlRes **)(((Word4B *)o->animations)[id].x0), (s32)(-1), (s32)(-1));
+                a0, (MdlRes **)(((Word4B *)o->animations)[id].x0), (s32)(-1), (s32)(-1));
         (*e->model)->b2 = 0;
         for (k = 0; k < 2; k++) {
             sfx_all_sbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur(*e->model, e);
         }
         if (t->flags.f.b3 && o->nodes[t->alternate_node_index].id < o->animation_count) {
-            e->alternate_model = Mdl_CreateInstance((s32 *)(a0),
+            e->alternate_model = Mdl_CreateInstance(a0,
                     (MdlRes **)(((Word4B *)o->animations)[o->nodes[t->alternate_node_index].id].x0),
                     (s32)(-1), (s32)(-1));
             (*e->alternate_model)->b2 = 0;

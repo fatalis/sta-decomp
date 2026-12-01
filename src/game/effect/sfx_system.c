@@ -13,7 +13,6 @@ extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 extern u8 sfx_bss_003406D0[0x10];
 extern s32 sound_bank_load_bss_00222B64[];
-extern s8 sfx_all_bss_0042D7E0[];
 extern s32 *sfx_system_sbss_00201FE8;
 extern s32 sfx_system_bss_003406E0[];
 
@@ -81,7 +80,7 @@ s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
 
     Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
             sound_bank_load_bss_00222B84[0], 0x200);
-    if (!(s32)Mdl_InitPool(sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
+    if (!Mdl_InitPool(&sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
         return 0;
     }
     sfx_system_sbss_00201FC0 = (FxParticle *)a0;

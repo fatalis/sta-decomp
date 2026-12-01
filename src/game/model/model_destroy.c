@@ -3,24 +3,21 @@
 #include "game/core.h"
 #include "game/model.h"
 
-void Mdl_DestroyInstance(s32 arg0, s32 **arg1) {
-    Mdl_Free((s32 *)arg0, (MdlRes **)**arg1);
-    Pool_FreeChunk(arg0 + 0x34, arg1);
+void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst) {
+    Mdl_Free(mp, (*inst)->res);
+    Pool_FreeChunk(mp->instances, inst);
 }
 
-s32 Mdl_InitPool(void *o_in, void *x_in) {
-    u8 *o = (u8 *)o_in;
-    s32 x = (s32)x_in;
-
-    if (x == 0) {
+s32 Mdl_InitPool(MdlPool *mp, MemPool *pool) {
+    if (pool == NULL) {
         return 0;
     }
-    if (o == NULL) {
+    if (mp == NULL) {
         return 0;
     }
-    *(s32 *)o = x;
-    Pool_MarkDead(x, o + 4);
-    Pool_MarkDead(x, o + 0x34);
+    mp->pool = pool;
+    Pool_MarkDead(pool, mp->models);
+    Pool_MarkDead(pool, mp->instances);
     TexAnim_InitTables();
     return 1;
 }

@@ -68,11 +68,11 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     p->unk_D0.group_counts = 0;
 }
 
-void ActorList_Init(MemPool *pool, s32 arg1) {
+void ActorList_Init(MemPool *pool, struct MdlPool *models) {
     u16 i;
 
     enemy_list_sbss_00202278 = pool;
-    enemy_list_sbss_00202280 = arg1;
+    enemy_list_sbss_00202280 = models;
     memset(&enemy_list_bss_004A4570, 0, 0x30C);
     for (i = 0; i < 0x81; i++) {
         enemy_list_bss_004A4570.a[i] = i;

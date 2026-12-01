@@ -252,15 +252,6 @@ typedef struct {
 } Info;
 
 typedef struct {
-    s32 poolId;
-    s32 textures[0x30 / sizeof(s32)];
-    s32 instances[0x30 / sizeof(s32)];
-    u8 pad64[0xC];
-} ModelPool;
-
-typedef ModelPool PoolContext[1] __attribute__((aligned(16)));
-
-typedef struct {
     u8 pad[0x10];
     s32 *p;
 } S;
@@ -357,7 +348,7 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
 s32 Fx_DrawSprites(u32, s32, Vec *);
-void Pool_FreeChunk(Pool *, u8 *);
+void Pool_FreeChunk(void *, void *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
 /* .bss */
@@ -1983,8 +1974,7 @@ void Mdl_BindTexture(
 
 /* texture_load */
 
-MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
-    Pool *p = (Pool *)p_in;
+MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
     StamChunk **r = (StamChunk **)r_in;
     s32 size;
     MdlRes **h;
@@ -1993,11 +1983,11 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
     hdr = (Info *)Stam_GetChunkData(*r);
     size = hdr->xB * 8 +
            (hdr->xE * 4 + (hdr->xA * 0x50 + (hdr->x6 * 4 + (hdr->x0 * 16 + 0x40 + hdr->x2 * 8))));
-    h = Pool_Alloc((MemPool *)p->f0, size);
+    h = Pool_Alloc(p->pool, size);
     if (h == 0) {
         return 0;
     }
-    Pool_ArrayAppend(p->f4, h);
+    Pool_ArrayAppend(p->models, h);
     memset(*h, 0, size);
     (*h)->file = (MemPoolBlock *)r;
     (*h)->mesh_count = hdr->x0;
@@ -2022,8 +2012,12 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
 
 /* tex_load_animated */
 
+/* Only matches with the pool parameter spilled to a 16-byte aligned slot, as the type below
+   gives it. */
+typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
+
 void Tex_LoadAnimated(
-        PoolContext pool, StamChunk **sourceHandle, MdlRes ****a2, s32 **a3, s32 **a4) {
+        MdlPoolArg pool, StamChunk **sourceHandle, MdlRes ****a2, s32 **a3, s32 **a4) {
     s8 *entry;
     s32 sourceAddress;
     u32 i;
@@ -2067,9 +2061,9 @@ void Tex_LoadAnimated(
                         info = (Info *)Stam_GetChunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
                                info->xA * 0x50 + info->xE * 4;
-                        texture = Pool_Alloc((MemPool *)pool->poolId, size);
+                        texture = Pool_Alloc(pool->pool, size);
                         entry = (s8 *)texture;
-                        Pool_ArrayAppend(pool->textures, entry);
+                        Pool_ArrayAppend(pool->models, entry);
                         memset((*texture), 0, size);
                         (*texture)->file = (MemPoolBlock *)sourceAddress;
                         (*texture)->mesh_count = info->x0;
@@ -2144,7 +2138,7 @@ typedef union {
     } f;
 } F;
 
-MdlRes **Mdl_LoadChunk(s32 *a0, MemPoolBlock *file, StamChunk *hdr) {
+MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *hdr) {
     MdlRes **b;
     Info *info;
     s32 size;
@@ -2154,8 +2148,8 @@ MdlRes **Mdl_LoadChunk(s32 *a0, MemPoolBlock *file, StamChunk *hdr) {
     case 0x4D415453:
         info = (Info *)Stam_GetChunkData(hdr);
         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
-        b = Pool_Alloc((MemPool *)*a0, size);
-        Pool_ArrayAppend(a0 + 1, b);
+        b = Pool_Alloc(mp->pool, size);
+        Pool_ArrayAppend(mp->models, b);
         memset((*b), 0, size);
         (*b)->file = file;
         (*b)->mesh_count = info->x0;
@@ -2179,7 +2173,7 @@ MdlRes **Mdl_LoadChunk(s32 *a0, MemPoolBlock *file, StamChunk *hdr) {
     return b;
 }
 
-void Mdl_Free(s32 *a0, MdlRes **a1) {
+void Mdl_Free(MdlPool *mp, MdlRes **a1) {
     MdlRes *h;
     MemPoolBlock *q;
     El *p;
@@ -2191,7 +2185,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
     h->ref_count--;
     if ((*a1)->ref_count <= 0) {
         if ((*a1)->textures && (*a1)->b3) {
-            Pool_Free((MemPool *)*a0, (*a1)->textures);
+            Pool_Free(mp->pool, (*a1)->textures);
         }
         for (i = 0; i < (*a1)->material_count; i++, p++) {
             if (p->x38) {
@@ -2201,9 +2195,9 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
                 Tex_Release((void *)(p->x3C));
             }
         }
-        Pool_FreeChunk(a0 + 1, a1);
+        Pool_FreeChunk(mp->models, a1);
         if (!(*a1)->b5) {
-            Pool_Free((MemPool *)*a0, q);
+            Pool_Free(mp->pool, q);
         }
     }
 }

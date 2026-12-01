@@ -435,7 +435,7 @@ void PlayTime_CopyClock(u8 *p_in);
 void PlayTime_Load(u8 *a_in);
 void Pool_ArrayAppend(void *c_in, void *a1_in);
 s32 Pool_Compact(MemPool *p);
-void Pool_MarkDead(s32 x, u8 *o_in);
+void Pool_MarkDead(MemPool *x, u8 *o_in);
 u32 Rand_Range(s32 arg0);
 void Res_Read(ResTask *o);
 void Res_ReleaseHandle(ResTask *o);
@@ -497,6 +497,6 @@ s32 File_GetBufSize(FileHandle *f);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 
 extern s8 D_00222790[0x40];
-extern s8 D_00222A80[0x70];
+extern struct MdlPool D_00222A80;
 extern s32 task_run_bss_002F0F40[0x4];
 #endif

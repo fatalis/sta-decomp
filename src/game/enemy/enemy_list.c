@@ -149,7 +149,6 @@ void Mdl_SetLayerSimple(MdlDrawMode, u8);
 void Mdl_DrawMeshesC(u16 *, MdlInst *, s8 *, s32, MdlDrawMode, u8);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
-void Mdl_DestroyInstance(s32, s32 **);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
@@ -792,7 +791,7 @@ void Enemy_Destroy(s32 a0_in) {
             Tex_ReleaseList((*q)->file);
         }
         if (((s32)p->body->inst) != 0) {
-            Mdl_DestroyInstance(enemy_list_sbss_00202280, (s32 **)(((s32)p->body->inst)));
+            Mdl_DestroyInstance(enemy_list_sbss_00202280, p->body->inst);
         }
         if (p->unk_49C != 0) {
             Pool_Free(enemy_list_sbss_00202278, (void *)p->unk_49C);
@@ -1023,8 +1022,8 @@ void Enemy_Spawn(Actor **pp) {
     a->body = a->body_handle[0];
     a->parts = (ActorPart *)(a->body + 1);
     b = a->body;
-    a->body->inst = (MdlInst **)Mdl_CreateInstance(
-            (s32 *)(enemy_list_sbss_00202280), p4, (s32)(-1), (s32)(-1));
+    a->body->inst =
+            (MdlInst **)Mdl_CreateInstance(enemy_list_sbss_00202280, p4, (s32)(-1), (s32)(-1));
     a->body->inst[0]->b2 = 0;
     a->body->inst[0]->b5 = 1;
     a->body->pos.y = -170.0f;

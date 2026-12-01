@@ -135,7 +135,7 @@ s32 Inventory_GetFlag(s16 i);
 s32 ItemMdl_SetTransform(s32 key, u16 arg1, Vec *pos);
 void ItemObj_FreeOwned(s32 *a0);
 s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *out);
-void ItemObj_SetPools(struct MemPool *pool, s32 arg1);
+void ItemObj_SetPools(struct MemPool *pool, struct MdlPool *models);
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b);
 void ItemObj_Free(Obj3D *o);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
