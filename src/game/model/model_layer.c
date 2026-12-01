@@ -2113,8 +2113,8 @@ void Tex_LoadAnimated(PoolContext pool, StamChunk **sourceHandle, Blk ***a2, s32
                     switch (child->tag) {
                     case 0x4D415453: /* STAM */
                         animation = Stam_FindChunk(
-                                (void *)(child), (s32)(texture_find_rodata_001FB900[0] |
-                                                         (*d1 << 8) | (*d2 << 16) | (*d3 << 24)));
+                                child, (s32)(texture_find_rodata_001FB900[0] | (*d1 << 8) |
+                                               (*d2 << 16) | (*d3 << 24)));
                         info = (Info *)Stam_GetChunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
                                info->xA * 0x50 + info->xE * 4;
