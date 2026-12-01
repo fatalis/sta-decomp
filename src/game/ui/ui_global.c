@@ -10,7 +10,7 @@ typedef struct { Qword a; Float4 b; f32 c0; f32 c4; s32 c8; Word1b cc; f32 d0; f
 void Ui_SetGlobalFlag(s32 * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
-    gUiGlobalSbss_00202070 = arg0;
+    ui_global_sbss_00202070 = arg0;
 }
 
 void Ui_DrawElemWrap(void * arg0, void * arg1) {

@@ -19,9 +19,9 @@ typedef struct {
 } S;
 typedef struct { u8 pad0[0x10]; s32 x10; u8 pad14[4]; S **x18; u8 pad1C[4]; } Info;
 typedef struct { u16 key; s16 x; s16 y; s16 z; } K;
-extern s32 gMapSbss_00201E80;
-#define PP(i) (((S ***)(&gMapSbss_00201E80 + 2))[i])
-extern Vec gGfxBuildViewMatricesBss_004B4BD0;
+extern s32 map_sbss_00201E80;
+#define PP(i) (((S ***)(&map_sbss_00201E80 + 2))[i])
+extern Vec gfx_build_view_matrices_bss_004B4BD0;
 s32 Map_StreamGetResult(void *);
 void Map_FreeArea(void *);
 
@@ -50,21 +50,21 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
 
     side = -1;
     if (a0->id == k->key) return;
-    if (((S **)(&gMapSbss_00201E80)[2]) && *((S **)(&gMapSbss_00201E80)[2]) == a0) side = 0;
-    if (((S **)(&gMapSbss_00201E80)[3]) && *((S **)(&gMapSbss_00201E80)[3]) == a0) side = 1;
+    if (((S **)(&map_sbss_00201E80)[2]) && *((S **)(&map_sbss_00201E80)[2]) == a0) side = 0;
+    if (((S **)(&map_sbss_00201E80)[3]) && *((S **)(&map_sbss_00201E80)[3]) == a0) side = 1;
     n = !side;
-    if ((&gMapSbss_00201E80)[1] != n && PP(side)) {
+    if ((&map_sbss_00201E80)[1] != n && PP(side)) {
         sceVu0CopyVector(&v, &(*PP(side))->pos);
         if (v.x != 0.0f || v.y != 0.0f || v.z != 0.0f) {
-            gGfxBuildViewMatricesSbss_002022C0 = 1;
+            gfx_build_view_matrices_sbss_002022C0 = 1;
             v.w = 0.0f;
-            sceVu0CopyVector(&gGfxBuildViewMatricesBss_004B4BD0, &v);
+            sceVu0CopyVector(&gfx_build_view_matrices_bss_004B4BD0, &v);
         }
     }
-    if (((S **)(&gMapSbss_00201E80)[2])) sceVu0CopyVector(&v, &(*((S **)(&gMapSbss_00201E80)[2]))->pos);
-    if (((S **)(&gMapSbss_00201E80)[3])) sceVu0CopyVector(&v, &(*((S **)(&gMapSbss_00201E80)[3]))->pos);
+    if (((S **)(&map_sbss_00201E80)[2])) sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[2]))->pos);
+    if (((S **)(&map_sbss_00201E80)[3])) sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[3]))->pos);
     cur = n;
-    (&gMapSbss_00201E80)[1] = cur;
+    (&map_sbss_00201E80)[1] = cur;
     v.x = -1.0f * k->x;
     v.y = -1.0f * k->y;
     v.z = -1.0f * k->z;

@@ -22,7 +22,7 @@ loop:
             *p = a.q;
             GsPkt_Commit();
             Tex_FlushAll();
-            ScreenFx_DrawSprite((Word2 *)(e), gScreenFxBeginSbss_00201F04, gScreenFxBeginSbss_00201F08, (A3 *)(arg0));
+            ScreenFx_DrawSprite((Word2 *)(e), screen_fx_begin_sbss_00201F04, screen_fx_begin_sbss_00201F08, (A3 *)(arg0));
             p = (u128 *)GsPkt_Alloc(1); *p = b.q;
             GsPkt_Commit();
             Tex_FlushAll();

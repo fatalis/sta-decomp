@@ -143,7 +143,7 @@ void ItemObj_UpdateTransforms(f32 * arg0);
 void Item_GetStatBlock(void * d_in, s16 idx, u8 k);
 s32 Item_LoadTableB(s8 * a);
 
-extern s32 gItemObjectBss_004B4B74[];
+extern s32 item_object_bss_004B4B74[];
 
 
 /* Functions the game's units call across files. */

@@ -22,9 +22,9 @@ typedef struct {
 void * Node_FindById(void *, s32);
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 void * Tex_Find(u64, s32 **);
-extern s8 gMatrixFromData_001F2170[];
-extern s32 gSfxCreateSdata_00201CAC, gSfxAllSdata_00201CB8, gTextureHashSdata_00201CB4;
-extern FxInstance gSfxSystemBss_003407E0[];
+extern s8 matrix_from_data_001F2170[];
+extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
+extern FxInstance sfx_system_bss_003407E0[];
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
         s32 n; s8 *base; s32 j;
@@ -69,7 +69,7 @@ static inline FxInstance *alloc(void) {
     u32 i;
     FxInstance *e;
     for (i = 0; i < 0x100; i++) {
-        e = &gSfxSystemBss_003407E0[i];
+        e = &sfx_system_bss_003407E0[i];
         if (!e->h0) {
             e->flags = 0;
             e->h0 = 1;
@@ -94,9 +94,9 @@ FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16
     Hd *h;
     L l;
     e = alloc();
-    a = (s32)Node_FindById((void *)(*a0 + a1), gSfxCreateSdata_00201CAC);
-    b = (s32)Node_FindById((void *)(*a0), gSfxAllSdata_00201CB8);
-    c = (s32)Node_FindById((void *)(*a0), gTextureHashSdata_00201CB4);
+    a = (s32)Node_FindById((void *)(*a0 + a1), sfx_create_sdata_00201CAC);
+    b = (s32)Node_FindById((void *)(*a0), sfx_all_sdata_00201CB8);
+    c = (s32)Node_FindById((void *)(*a0), texture_hash_sdata_00201CB4);
     if (a == 0) return NULL;
     if (e == NULL) return NULL;
     memset(e, 0, 0xED0);
@@ -116,7 +116,7 @@ FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16
     }
     if (c != 0) e->xE74 = a0;
     if (b != 0) e->xE78 = b - (s32)e->xE70;
-    sceVu0CopyMatrix(e, gMatrixFromData_001F2170);
+    sceVu0CopyMatrix(e, matrix_from_data_001F2170);
     memset(e->xE80, 0, 0x40);
     e->x17C = 1.0f;
     e->x180 = 1.0f;

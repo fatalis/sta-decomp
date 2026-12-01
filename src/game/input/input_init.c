@@ -4,13 +4,13 @@
 
 
 static inline InputPort *getPort(s32 port) {
-    return &gMenuBss_00317230[port];
+    return &menu_bss_00317230[port];
 }
 
 void Input_Init(void) {
     u32 port;
 
-    memset(gMenuBss_00317230, 0, sizeof(gMenuBss_00317230));
+    memset(menu_bss_00317230, 0, sizeof(menu_bss_00317230));
     Pad_Init(0);
     Pad_UpdateAll();
     for (port = 0; port < 2; port++) {

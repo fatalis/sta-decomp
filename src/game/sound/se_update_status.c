@@ -15,7 +15,7 @@ typedef struct {
 #define SE_STATUS_SIZE (8 * sizeof(u32))
 
 extern SeTables D_004BA500;
-extern u32 gBgmBss_004BA000[];
+extern u32 bgm_bss_004BA000[];
 
 /* Fetch the driver's voice status and mark every voice that was playing
  * (state 1) and whose status bit has dropped as finished (-1). */
@@ -31,14 +31,14 @@ void Se_UpdateStatus(void) {
     /* The counter is shared with the loops below; a copy helper with its
      * own counter changes the registers of the port loop. */
     for (i = 0; i < SE_STATUS_SIZE; i++) {
-        ((u8 *)gBgmBss_004BA000)[i] = ((u8 *)reply)[i];
+        ((u8 *)bgm_bss_004BA000)[i] = ((u8 *)reply)[i];
     }
     for (i = 0; i < 8; i++) {
         for (bit = 0; bit < 32; bit++) {
             voice = D_004BA500.voiceMap[i][bit];
             if (!(0 > voice) && voice < 0x40) {
                 if (D_004BA500.voices[voice].state == 1
-                    && !((1 << bit) & gBgmBss_004BA000[D_004BA500.ports[i].statusWord])) {
+                    && !((1 << bit) & bgm_bss_004BA000[D_004BA500.ports[i].statusWord])) {
                     D_004BA500.voices[voice].state = -1;
                     D_004BA500.voiceMap[i][bit] = -1;
                 }
@@ -47,7 +47,7 @@ void Se_UpdateStatus(void) {
     }
     for (i = 0; i < 0x40; i++) {
         v = &D_004BA500.voices[i];
-        if (v->state == 1 && !((1 << v->bit) & gBgmBss_004BA000[D_004BA500.ports[v->port].statusWord])) {
+        if (v->state == 1 && !((1 << v->bit) & bgm_bss_004BA000[D_004BA500.ports[v->port].statusWord])) {
             v->state = -1;
         }
     }

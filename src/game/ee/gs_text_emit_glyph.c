@@ -42,8 +42,8 @@ typedef struct {
 /* a view of Vec2, not merged */
 typedef struct { f32 x, y; } GlyphPoint __attribute__((aligned(8)));
 
-extern GlyphState *gGsText_00201E5C;
-extern GlyphStyle *gGsTextStyle_00201E60;
+extern GlyphState *gs_text_00201E5C;
+extern GlyphStyle *gs_text_style_00201E60;
 
 
 s32 GsText_EmitGlyph(void *data)
@@ -63,21 +63,21 @@ s32 GsText_EmitGlyph(void *data)
     memset(&bottomRight, 0, sizeof(Vec));
     bottomRight.w = 1.0f;
     offset = 0.0f;
-    if (gGsText_00201E5C->font->format == 0x200 && glyph->tag != gGsText_00201E5C->tag) {
-        gGsText_00201E5C->tag = glyph->tag;
+    if (gs_text_00201E5C->font->format == 0x200 && glyph->tag != gs_text_00201E5C->tag) {
+        gs_text_00201E5C->tag = glyph->tag;
     }
 
-    if (gGsTextStyle_00201E60->doubleStrike != 0) {
-        Vu0_CopyQword(&savedPosition, &gGsTextStyle_00201E60->position);
-        gGsTextStyle_00201E60->doubleStrike = 0;
+    if (gs_text_style_00201E60->doubleStrike != 0) {
+        Vu0_CopyQword(&savedPosition, &gs_text_style_00201E60->position);
+        gs_text_style_00201E60->doubleStrike = 0;
         GsText_EmitGlyph(glyph);
-        gGsTextStyle_00201E60->doubleStrike = 1;
-        Vu0_CopyQword(&gGsTextStyle_00201E60->position, &savedPosition);
-        if (gGsTextStyle_00201E60->scaled != 0) {
-            gGsTextStyle_00201E60->scaledPosition.x +=
-                gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
+        gs_text_style_00201E60->doubleStrike = 1;
+        Vu0_CopyQword(&gs_text_style_00201E60->position, &savedPosition);
+        if (gs_text_style_00201E60->scaled != 0) {
+            gs_text_style_00201E60->scaledPosition.x +=
+                gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
         } else {
-            gGsTextStyle_00201E60->position.x += gGsTextStyle_00201E60->scaleX;
+            gs_text_style_00201E60->position.x += gs_text_style_00201E60->scaleX;
         }
     }
 
@@ -88,37 +88,37 @@ s32 GsText_EmitGlyph(void *data)
 
     /* GsText_Init starts with the unscaled path. The hint lets ee-gcc put
      * its coordinate-bias load in the branch-likely delay slot. */
-    if (__builtin_expect(gGsTextStyle_00201E60->scaled, 0)) {
+    if (__builtin_expect(gs_text_style_00201E60->scaled, 0)) {
         bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
-        gGsTextStyle_00201E60->scaledPosition.x +=
-            (f32)bearing * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
-        topLeft.x = gGsTextStyle_00201E60->scaledPosition.x - gGsTextEmitGlyphSdata_00201B84;
-        bottomRight.x = (gGsTextStyle_00201E60->scaledPosition.x - gGsTextEmitGlyphSdata_00201B84)
-                      + (f32)glyph->width * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
-        topLeft.y = gGsTextStyle_00201E60->scaledPosition.y - gGsTextEmitGlyphSdata_00201B84;
-        bottomRight.y = (gGsTextStyle_00201E60->scaledPosition.y - gGsTextEmitGlyphSdata_00201B84)
-                      + (f32)gGsText_00201E5C->font->height * gGsTextStyle_00201E60->scaleY
-                      * gGsTextStyle_00201E60->scaledY;
-        gGsTextStyle_00201E60->scaledPosition.x +=
-            (f32)glyph->advance * gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
+        gs_text_style_00201E60->scaledPosition.x +=
+            (f32)bearing * gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
+        topLeft.x = gs_text_style_00201E60->scaledPosition.x - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.x = (gs_text_style_00201E60->scaledPosition.x - gs_text_emit_glyph_sdata_00201B84)
+                      + (f32)glyph->width * gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
+        topLeft.y = gs_text_style_00201E60->scaledPosition.y - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.y = (gs_text_style_00201E60->scaledPosition.y - gs_text_emit_glyph_sdata_00201B84)
+                      + (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scaleY
+                      * gs_text_style_00201E60->scaledY;
+        gs_text_style_00201E60->scaledPosition.x +=
+            (f32)glyph->advance * gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
     } else {
-        gGsTextStyle_00201E60->scaledPosition.x = gGsTextStyle_00201E60->position.x;
-        gGsTextStyle_00201E60->scaledPosition.y =
-            gGsTextStyle_00201E60->position.y - (f32)gGsText_00201E5C->font->height
-            * gGsTextStyle_00201E60->scaleY * gGsTextStyle_00201E60->scaledY;
+        gs_text_style_00201E60->scaledPosition.x = gs_text_style_00201E60->position.x;
+        gs_text_style_00201E60->scaledPosition.y =
+            gs_text_style_00201E60->position.y - (f32)gs_text_00201E5C->font->height
+            * gs_text_style_00201E60->scaleY * gs_text_style_00201E60->scaledY;
         bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
-        gGsTextStyle_00201E60->position.x += (f32)bearing * gGsTextStyle_00201E60->scaleX;
-        topLeft.x = gGsTextStyle_00201E60->position.x - gGsTextEmitGlyphSdata_00201B84;
-        bottomRight.x = (gGsTextStyle_00201E60->position.x - gGsTextEmitGlyphSdata_00201B84)
-                      + (f32)glyph->width * gGsTextStyle_00201E60->scaleX;
-        topLeft.y = gGsTextStyle_00201E60->position.y - gGsTextEmitGlyphSdata_00201B84;
-        bottomRight.y = (gGsTextStyle_00201E60->position.y - gGsTextEmitGlyphSdata_00201B84)
-                      + (f32)gGsText_00201E5C->font->height * gGsTextStyle_00201E60->scaleY;
-        gGsTextStyle_00201E60->position.x += (f32)glyph->advance * gGsTextStyle_00201E60->scaleX;
+        gs_text_style_00201E60->position.x += (f32)bearing * gs_text_style_00201E60->scaleX;
+        topLeft.x = gs_text_style_00201E60->position.x - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.x = (gs_text_style_00201E60->position.x - gs_text_emit_glyph_sdata_00201B84)
+                      + (f32)glyph->width * gs_text_style_00201E60->scaleX;
+        topLeft.y = gs_text_style_00201E60->position.y - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.y = (gs_text_style_00201E60->position.y - gs_text_emit_glyph_sdata_00201B84)
+                      + (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scaleY;
+        gs_text_style_00201E60->position.x += (f32)glyph->advance * gs_text_style_00201E60->scaleX;
     }
 
     {
-        GlyphStyle *style = gGsTextStyle_00201E60;
+        GlyphStyle *style = gs_text_style_00201E60;
         GlyphPoint corners[2] = {
             { topLeft.x + offset, topLeft.y },
             { bottomRight.x + offset, bottomRight.y }
@@ -135,22 +135,22 @@ s32 GsText_EmitGlyph(void *data)
         return 0;
     }
 
-    offset = (f32)gGsTextStyle_00201E60->slant * gGsTextStyle_00201E60->slantWidth
-           * gGsTextStyle_00201E60->scaleX;
+    offset = (f32)gs_text_style_00201E60->slant * gs_text_style_00201E60->slantWidth
+           * gs_text_style_00201E60->scaleX;
     GsText_SetVertex(&packet, 0, topLeft.x + offset, topLeft.y, uv0.x, uv0.y);
     GsText_SetVertex(&packet, 1, bottomRight.x + offset, topLeft.y, uv1.x, uv0.y);
     GsText_SetVertex(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);
     GsText_SetVertex(&packet, 3, bottomRight.x, bottomRight.y, uv1.x, uv1.y);
-    packet.tag = gGsText_00201E5C->tag;
-    if (gGsText_00201E5C->packetBase != 0) {
+    packet.tag = gs_text_00201E5C->tag;
+    if (gs_text_00201E5C->packetBase != 0) {
         GsText_EmitQuad(&packet);
     }
-    if (gGsText_00201E5C->queueCursor != 0) {
-        *gGsText_00201E5C->queueCursor++ = packet;
-        gGsText_00201E5C->queued++;
-        if ((u32)gGsText_00201E5C->queueCursor >=
-            gGsText_00201E5C->queueBase + gGsText_00201E5C->queueBytes) {
-            gGsText_00201E5C->queueCursor = 0;
+    if (gs_text_00201E5C->queueCursor != 0) {
+        *gs_text_00201E5C->queueCursor++ = packet;
+        gs_text_00201E5C->queued++;
+        if ((u32)gs_text_00201E5C->queueCursor >=
+            gs_text_00201E5C->queueBase + gs_text_00201E5C->queueBytes) {
+            gs_text_00201E5C->queueCursor = 0;
         }
     }
     return 1;

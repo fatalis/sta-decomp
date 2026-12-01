@@ -5,7 +5,7 @@ typedef struct { u8 p:3; u8 v:1; } BF3;
 typedef struct { u8 p:7; u8 v:1; } BF7;
 typedef struct { u8 p:2; u8 v:2; } BF2_2;
 typedef struct { u8 pad[8]; u16 h8; } Key;
-extern u8 *gMapObjectAllSbss_002022D4;
+extern u8 *map_object_all_sbss_002022D4;
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 s32 Rand_Next(void);
 void Attack_PlaySe(s32, s32, Key *, s32, s32);
@@ -105,7 +105,7 @@ void Trap_Attack(s32 a0, s32 a1, s32 a2, Key * a3, s32 t0, s32 t1) {
             Attack_PlaySe(a0, a2, a3, t0, t1);
             break;
         case 1:
-            Attack_SpawnSfx(a0, gMapObjectAllSbss_002022D4 + 0xB4, a1, a2, a3, t0, t1);
+            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4 + 0xB4, a1, a2, a3, t0, t1);
             break;
         }
     }

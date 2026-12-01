@@ -21,11 +21,11 @@ void PauseMenu_Update(Word1 * m_in) {
     UiAnim *info;
     s32 i;
     s32 n;
-    s32 sel = gPauseMenuEntryBss_004A32C8[0];
+    s32 sel = pause_menu_entry_bss_004A32C8[0];
 
     if (m->buttons & 0x2000) {
         Snd_PlaySe(0x69, m->pad_e);
-        switch (gPauseMenuEntryBss_004A32C8[0]) {
+        switch (pause_menu_entry_bss_004A32C8[0]) {
         case 0:
             m->next = 0x15;
             break;
@@ -47,18 +47,18 @@ void PauseMenu_Update(Word1 * m_in) {
             break;
         }
         D_004A32CC[0] = 0;
-        if (gPauseMenuEntrySbss_00202208 == 0) {
+        if (pause_menu_entry_sbss_00202208 == 0) {
             UiAnim_Get(0, &info);
             n = info->x10;
             for (i = 0; i < n; i++) {
                 D_004A32B0[i] = info->x28 - (f32)i;
             }
         }
-        gPauseMenuEntrySbss_00202208 = 1;
+        pause_menu_entry_sbss_00202208 = 1;
         m->buttons = 0;
         m->state = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
-        gPauseMenuEntrySbss_00202204 = 0;
+        pause_menu_entry_sbss_00202204 = 0;
         return;
     }
     if (m->buttons & 0x4000) {
@@ -66,24 +66,24 @@ void PauseMenu_Update(Word1 * m_in) {
         m->buttons = 0;
         m->state = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
-        gPauseMenuEntrySbss_00202204 = 0;
-        gPauseMenuEntrySbss_00202208 = 3;
+        pause_menu_entry_sbss_00202204 = 0;
+        pause_menu_entry_sbss_00202208 = 3;
         Snd_PlaySe(0x65, m->pad_e);
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
         return;
     }
     if (m->buttons & 0x10) {
-        sel = gPauseMenuEntryBss_004A32C8[0] - 1;
+        sel = pause_menu_entry_bss_004A32C8[0] - 1;
     } else if (m->buttons & 0x40) {
-        sel = gPauseMenuEntryBss_004A32C8[0] + 1;
+        sel = pause_menu_entry_bss_004A32C8[0] + 1;
     }
-    if (UiAnim_SetTarget(0, 0, gPauseMenuEntryBss_004A32C8[0]) != 0) {
-        if (gPauseMenuEntryBss_004A32C8[0] != sel) {
+    if (UiAnim_SetTarget(0, 0, pause_menu_entry_bss_004A32C8[0]) != 0) {
+        if (pause_menu_entry_bss_004A32C8[0] != sel) {
             Snd_PlaySe(0x66, m->pad_e);
         }
-        gPauseMenuEntrySbss_00202208 = 0;
-        gPauseMenuEntryBss_004A32C8[0] = (sel + 5) % 5;
+        pause_menu_entry_sbss_00202208 = 0;
+        pause_menu_entry_bss_004A32C8[0] = (sel + 5) % 5;
     }
 }
 

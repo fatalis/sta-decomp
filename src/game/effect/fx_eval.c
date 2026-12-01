@@ -4,10 +4,10 @@
 #include "sdk/math.h"
 typedef struct { f32 t; f32 v[3]; } Key_Fx_EvalCurveVec;
 typedef struct { f32 t; f32 v; } Key_Fx_EvalCurve;
-extern FxParticle *gSfxSystemSbss_00201FC0;
-extern FxLink *gSfxSystemSbss_00201FD4;
-extern u16 gSfxSystemSbss_00201FD8;
-extern u32 gGameMainSbss_00201E94;
+extern FxParticle *sfx_system_sbss_00201FC0;
+extern FxLink *sfx_system_sbss_00201FD4;
+extern u16 sfx_system_sbss_00201FD8;
+extern u32 game_main_sbss_00201E94;
 void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 s32 Rand_Next(void);
@@ -59,9 +59,9 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
     u16 nx;
     if (n == 0) return 0;
     if (a->rate.v == 0.0f && 0 < h->count) return 0;
-    if (gSfxSystemSbss_00201FD8 < n) {
-        rest = n - gSfxSystemSbss_00201FD8;
-        n = gSfxSystemSbss_00201FD8;
+    if (sfx_system_sbss_00201FD8 < n) {
+        rest = n - sfx_system_sbss_00201FD8;
+        n = sfx_system_sbss_00201FD8;
     }
     if (Sfx_GetFreeSlots() < n) {
         rest += n - Sfx_GetFreeSlots();
@@ -69,19 +69,19 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
     }
     k = h->head;
     while (k != 0xFFFF) {
-        if (gSfxSystemSbss_00201FC0[k].dead) {
+        if (sfx_system_sbss_00201FC0[k].dead) {
             o = (u16)k * sizeof(FxLink);
-            nx = ((FxLink *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sibling;
+            nx = ((FxLink *)((u8 *)sfx_system_sbss_00201FD4 + o))->sibling;
             if (prev != 0xFFFF) {
-                gSfxSystemSbss_00201FD4[prev].sibling = nx;
+                sfx_system_sbss_00201FD4[prev].sibling = nx;
             } else {
                 h->head = nx;
             }
-            ((FxLink *)((u8 *)gSfxSystemSbss_00201FD4 + o))->sibling = 0xFFFF;
+            ((FxLink *)((u8 *)sfx_system_sbss_00201FD4 + o))->sibling = 0xFFFF;
             k = nx;
         } else {
             prev = k;
-            k = gSfxSystemSbss_00201FD4[k].sibling;
+            k = sfx_system_sbss_00201FD4[k].sibling;
         }
     }
     while (m != 0) {
@@ -97,7 +97,7 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
         }
         h->head = id;
         h->count++;
-        gSfxSystemSbss_00201FC0[id].active = 1;
+        sfx_system_sbss_00201FC0[id].active = 1;
         m--;
     }
     return rest;
@@ -174,7 +174,7 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
             p.idx[1] = b + 1;
             p.idx[2] = b + 2;
             if (m->f.b2) {
-                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval(&p, 3, res, t, 0.0f, 1000000.0f);
             }
@@ -194,7 +194,7 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
         } else {
             p.idx[0] = b;
             if (m->f.b2) {
-                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval(&p, 1, res, t, 0.0f, 1000000.0f);
             }
@@ -292,7 +292,7 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop,
         p.f1C = m->xC;
         p.base = m->x10;
         if (m->f.b2) {
-            Noise_Eval(&p, 1, &res, t + 0.033333335f * u2f(gGameMainSbss_00201E94), 0.0f, 1000000.0f);
+            Noise_Eval(&p, 1, &res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
         } else {
             Noise_Eval(&p, 1, &res, t, 0.0f, 1000000.0f);
         }

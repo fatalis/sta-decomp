@@ -151,7 +151,7 @@ s32 Coll_SweepRecursive(CollSweepHit *o, CollSegmentPair *p1, CollSegmentPair *p
     sceVu0Normalize(&m2.d, &m2.d);
     m1.d.w = p1->segments[0]->d.w;
     m2.d.w = p2->segments[0]->d.w;
-    gCollSweepSegmentsInitSbss_00201F24++;
+    coll_sweep_segments_init_sbss_00201F24++;
     Seg_ClosestPoints(&r, &m1, &m2);
     if (r.hit) {
         *state = 2;

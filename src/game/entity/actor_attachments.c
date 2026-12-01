@@ -44,8 +44,8 @@ typedef struct { u8 pad[0x160]; u8 x160; } Ent_Actor_UpdateTransform;
 typedef struct { Vec *p; } __attribute__((aligned(16))) PV;
 typedef struct { u8 r:7; u8 b7:1; } F7;
 typedef struct { char pad[0x160]; u8 flags; } S;
-extern Mtx gMatrixFromData_001F2170;
-extern s32 gMapSbss_00201E80;
+extern Mtx matrix_from_data_001F2170;
+extern s32 map_sbss_00201E80;
 extern F7 D_00222A51[];
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_AnimateCur(MdlInst *, u16, u8, u8, f32);
@@ -203,7 +203,7 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         e->xD0.y += k * 0.25f;
         sceVu0ScaleVector(&v, &e->xD0, g);
         sceVu0AddVector(&e->xA0, &v, &e->xA0);
-        sceVu0CopyMatrix(&M, &gMatrixFromData_001F2170);
+        sceVu0CopyMatrix(&M, &matrix_from_data_001F2170);
         M.m[0].x = e->xC0.x;
         M.m[1].y = e->xC0.y;
         M.m[2].z = e->xC0.z;
@@ -250,7 +250,7 @@ void Actor_UpdateCollision(Obj_Actor_UpdateAttachments *a, s32 skip, f32 dt) {
         Actor_OffsetColliders(a, &b->vA0);
         Actor_ResolveActorCollision(a, dt);
     }
-    if (!Ent_IsNull0(a) && ((&gMapSbss_00201E80)[2] || (&gMapSbss_00201E80)[3])) {
+    if (!Ent_IsNull0(a) && ((&map_sbss_00201E80)[2] || (&map_sbss_00201E80)[3])) {
         if (a->f53C) {
             a->f53C(a, dt);
         } else {
@@ -338,7 +338,7 @@ void Actor_UpdateTransform(Actor * a, f32 f, s32 flag) {
             P.p->w = e->vA0.w * s->x4;
             Q.p->w < 0.0f ? sceVu0CopyVector(Q.p, P.p) : (void)0;
             if (D_00222A51[0].b7 && !Ent_IsNull0(a)) {
-                sceVu0CopyMatrix(&L1.m, &gMatrixFromData_001F2170);
+                sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
                 L1.col = 0x4000FF00;
                 sceVu0CopyVector(&L1.a, Q.p);
                 sceVu0SubVector(&L1.b, P.p, Q.p);
@@ -373,7 +373,7 @@ void Actor_UpdateTransform(Actor * a, f32 f, s32 flag) {
                 b->w = f;
                 if (D_00222A51[0].b7 && !Ent_IsNull0(a) && !(((Ent_Actor_UpdateTransform *)(void *)Enemy_GetPart(a, j))->x160 & 1) &&
                     j != s->body->xB7 && j != s->body->xB6) {
-                    sceVu0CopyMatrix(&L2.m, &gMatrixFromData_001F2170);
+                    sceVu0CopyMatrix(&L2.m, &matrix_from_data_001F2170);
                     L2.col = 0x40FFFFFF;
                     sceVu0CopyVector(&L2.a, &g->x0);
                     sceVu0CopyVector(&L2.b, b);

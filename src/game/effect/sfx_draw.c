@@ -13,14 +13,14 @@ typedef struct { u8 pad[0x10]; V10 v; u8 padB0[0x10]; u8 xC0[0x30]; Vec xF0; } O
 typedef struct { u8 pad[0x20]; f32 x20, x24, x28, x2C; } R;
 /* a view of Actor, not merged */
 typedef struct { u8 pad[0x518]; s8 *x518; } Act;
-extern N *gSfxAllSbss_00201FD0;
-extern FxParticle *gSfxSystemSbss_00201FC0;
-extern FxLink *gSfxSystemSbss_00201FD4;
-extern Act *gPlayerSbss_002022E4;
-extern s8 gMatrixFromData_001F2160[];
-extern Vec gMatrixFromData_001F2130;
-extern Vec gMatrixFromData_001F2140;
-extern Vec gMatrixFromData_001F2150;
+extern N *sfx_all_sbss_00201FD0;
+extern FxParticle *sfx_system_sbss_00201FC0;
+extern FxLink *sfx_system_sbss_00201FD4;
+extern Act *player_sbss_002022E4;
+extern s8 matrix_from_data_001F2160[];
+extern Vec matrix_from_data_001F2130;
+extern Vec matrix_from_data_001F2140;
+extern Vec matrix_from_data_001F2150;
 void * Mdl_GetFrameData(void *);
 void Mdl_SetLayerForBounds(Vec *, u32, s32);
 void Mdl_AnimateWrap(Rec18 ***, f32, s32);
@@ -56,9 +56,9 @@ void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
 body:
     {
         k = idx;
-        n = &gSfxAllSbss_00201FD0[k];
-        b = &gSfxSystemSbss_00201FC0[k];
-        ns = (NS *)n + gSfxAllSbss_00201F2C;
+        n = &sfx_all_sbss_00201FD0[k];
+        b = &sfx_system_sbss_00201FC0[k];
+        ns = (NS *)n + sfx_all_sbss_00201F2C;
         o = getO(n);
         if (o && n->xC && ns->xC && o && n->b2) {
             w.w = *(u32 *)&s->x4;
@@ -85,7 +85,7 @@ body:
                 hi = r->x24;
                 a = r->x28;
                 c = r->x2C;
-                d = Vec_Distance((gPlayerSbss_002022E4 != 0 && gPlayerSbss_002022E4->x518 != 0) ? gPlayerSbss_002022E4->x518 + 0x1C0 : gMatrixFromData_001F2160, &q);
+                d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->x518 != 0) ? player_sbss_002022E4->x518 + 0x1C0 : matrix_from_data_001F2160, &q);
                 t = (d - lo) / (hi - lo);
                 if (1.0f < t) t = 1.0f;
                 if (0.0f < t) { g = c - a; g = a + t * g; g = 1.0f - g; }
@@ -97,14 +97,14 @@ body:
             lt.v[0].y = 0.0f;
             lt.v[0].z = f;
             lt.v[0].w = 0.0f;
-            sceVu0CopyVector(&lt.v[1], &gMatrixFromData_001F2130);
-            sceVu0CopyVector(&lt.v[2], &gMatrixFromData_001F2140);
-            sceVu0CopyVector(&lt.v[3], &gMatrixFromData_001F2150);
-            sceVu0CopyVector(&lt.v[4], &gZeroVec_003139A0);
-            sceVu0CopyVector(&lt.v[5], &gZeroVec_003139A0);
-            sceVu0CopyVector(&lt.v[6], &gZeroVec_003139A0);
-            sceVu0CopyVector(&lt.v[7], &gZeroVec_003139A0);
-            sceVu0CopyVector(&lt.v[8], &gZeroVec_003139A0);
+            sceVu0CopyVector(&lt.v[1], &matrix_from_data_001F2130);
+            sceVu0CopyVector(&lt.v[2], &matrix_from_data_001F2140);
+            sceVu0CopyVector(&lt.v[3], &matrix_from_data_001F2150);
+            sceVu0CopyVector(&lt.v[4], &zero_vec_003139A0);
+            sceVu0CopyVector(&lt.v[5], &zero_vec_003139A0);
+            sceVu0CopyVector(&lt.v[6], &zero_vec_003139A0);
+            sceVu0CopyVector(&lt.v[7], &zero_vec_003139A0);
+            sceVu0CopyVector(&lt.v[8], &zero_vec_003139A0);
             lt.v[9].x = 1.0f;
             lt.v[9].y = 1.0f;
             lt.v[9].z = 1.0f;
@@ -136,7 +136,7 @@ body:
             Mdl_DrawMeshesB(***n->xC, *n->xC, o, *(u32 *)&s->x4);
             GsPkt_CloseChain();
         }
-        idx = gSfxSystemSbss_00201FD4[k].sibling;
+        idx = sfx_system_sbss_00201FD4[k].sibling;
     }
 cond:
     if (idx != 0xFFFF) goto body;

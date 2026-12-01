@@ -34,12 +34,12 @@ void Task_SetPriorityWrap(s32 arg0, s16 arg1, s32 arg2)
 
 void Task_Register(s32 arg0) {
     if (arg0 != 0) {
-        gTaskRunBss_002F0F40[gTaskRunSbss_00201F20] = arg0;
-        gTaskRunSbss_00201F20 += 1;
-        Task_SetCallback(gTaskRunBss_002F0F40, gTaskRunSbss_00201F20);
+        task_run_bss_002F0F40[task_run_sbss_00201F20] = arg0;
+        task_run_sbss_00201F20 += 1;
+        Task_SetCallback(task_run_bss_002F0F40, task_run_sbss_00201F20);
     }
 }
 
 /* .bss */
-u8 gTaskRunBss_002F0F50[0x10];
-s32 gTaskRunBss_002F0F40[0x4];
+u8 task_run_bss_002F0F50[0x10];
+s32 task_run_bss_002F0F40[0x4];

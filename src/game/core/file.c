@@ -9,11 +9,11 @@ typedef struct { s32 x0; s32 x4; s32 x8; Inf *pC; volatile u16 flags; u16 mode; 
 typedef struct { u8 c[4]; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; } E;
 typedef struct { s32 a, b, n, c; E e[1]; } T;
 typedef struct { s32 x0; volatile s32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_Arc_Mount;
-extern u8 gFileBss_002F20C0[0x18010];
+extern u8 file_bss_002F20C0[0x18010];
 extern s32 D_002F20C8[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-F_Arc_FindByHash gFileBss_0030A0D0[0x10];
+F_Arc_FindByHash file_bss_0030A0D0[0x10];
 
 extern s32 D_002F20C4[];
 F_Arc_FindByHash* Arc_FindByHash(s32 key);
@@ -133,17 +133,17 @@ s32 File_GetOffset(s32 arg0) {
 
 s32 File_WaitRead(s8 *a0, s32 a1) {
     s32 r = 1;
-    if (gFileSbss_00201F88) {
-        if (!(*(u16 *)(a0 + 0x10) & 1)) a0 = gFileSbss_00201F80;
+    if (file_sbss_00201F88) {
+        if (!(*(u16 *)(a0 + 0x10) & 1)) a0 = file_sbss_00201F80;
         if (a1 == 0) {
             sceIoctl(*(s32 *)(a0 + 0x14), 1, &r);
-            if (a0 == gFileSbss_00201F80 && r == 0) gFileSbss_00201F8C = 0;
+            if (a0 == file_sbss_00201F80 && r == 0) file_sbss_00201F8C = 0;
         } else {
             do {
                 sceIoctl(*(s32 *)(a0 + 0x14), 1, &r);
                 sceGsSyncV(0);
             } while (r);
-            if (a0 == gFileSbss_00201F80) gFileSbss_00201F8C = 0;
+            if (a0 == file_sbss_00201F80) file_sbss_00201F8C = 0;
         }
     } else {
         r = sceCdSync(a1 != 1);
@@ -159,7 +159,7 @@ static inline void seek(F_File_Read *f) {
     case 0x201:
         break;
     case 0:
-        sceLseek(((F_File_Read *)gFileSbss_00201F80)->fd, f->x4, 0);
+        sceLseek(((F_File_Read *)file_sbss_00201F80)->fd, f->x4, 0);
         break;
     case 1:
         sceLseek(f->fd, f->x4, 0);
@@ -174,7 +174,7 @@ static inline void seek2(F_File_Read *f) {
     case 0x201:
         break;
     case 0:
-        sceLseek(((F_File_Read *)gFileSbss_00201F80)->fd, f->x4, 0);
+        sceLseek(((F_File_Read *)file_sbss_00201F80)->fd, f->x4, 0);
         break;
     case 1:
         sceLseek(f->fd, f->x4, 0);
@@ -217,20 +217,20 @@ s32 File_Read(void * f_in, s8 * buf_in, u32 n_in, s32 mode) {
         }
         return rem;
     }
-    if (gFileSbss_00201F88) {
-        if (gFileSbss_00201F8C) {
+    if (file_sbss_00201F88) {
+        if (file_sbss_00201F8C) {
             return rem;
         }
-        if (((F_File_Read *)gFileSbss_00201F80)->fd >= 0) {
+        if (((F_File_Read *)file_sbss_00201F80)->fd >= 0) {
             if (mode) {
                 seek2(f);
-                sceRead(((F_File_Read *)gFileSbss_00201F80)->fd, buf, n);
+                sceRead(((F_File_Read *)file_sbss_00201F80)->fd, buf, n);
                 File_WaitRead(f, mode);
                 f->x4 += n;
             } else {
                 seek2(f);
-                gFileSbss_00201F8C = 1;
-                sceRead(((F_File_Read *)gFileSbss_00201F80)->fd, buf, (cnt + 0x7FF) & ~0x7FF);
+                file_sbss_00201F8C = 1;
+                sceRead(((F_File_Read *)file_sbss_00201F80)->fd, buf, (cnt + 0x7FF) & ~0x7FF);
                 f->x4 += cnt;
             }
         }
@@ -352,8 +352,8 @@ void File_Close(F_File_Close *f)
 static inline F_Arc_FindByHash *findFree_Arc_FindByHash(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (gFileBss_0030A0D0[i].size == 0) {
-            return &gFileBss_0030A0D0[i];
+        if (file_bss_0030A0D0[i].size == 0) {
+            return &file_bss_0030A0D0[i];
         }
     }
     return NULL;
@@ -367,22 +367,22 @@ F_Arc_FindByHash *Arc_FindByHash(s32 key) {
 
     n = D_002F20C8[0];
     e = NULL;
-    if (gFileSdata_00201C7C == 3 && gFileSbss_00201F88 == 0) {
+    if (file_sdata_00201C7C == 3 && file_sbss_00201F88 == 0) {
         return NULL;
     }
     for (i = 0; i < n; i++) {
-        e = &((T *)gFileBss_002F20C0)->e[i];
+        e = &((T *)file_bss_002F20C0)->e[i];
         if (key == e->x14) break;
     }
     if (i == n) {
         return NULL;
     }
     f = findFree_Arc_FindByHash();
-    f->x0 = ((F_Arc_FindByHash *)gFileSbss_00201F80)->x0 + (e->x18 << 11);
+    f->x0 = ((F_Arc_FindByHash *)file_sbss_00201F80)->x0 + (e->x18 << 11);
     f->x4 = f->x0;
     f->x8 = e->x14;
     f->xC = (s32)e;
-    f->flags = ((F_Arc_FindByHash *)gFileSbss_00201F80)->flags;
+    f->flags = ((F_Arc_FindByHash *)file_sbss_00201F80)->flags;
     f->flags &= 0x300;
     f->x12 = e->c[3] - 0x30;
     f->fd = -1;
@@ -393,8 +393,8 @@ F_Arc_FindByHash *Arc_FindByHash(s32 key) {
 static inline F_Arc_Mount *findFree_Arc_Mount(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (gFileBss_0030A0D0[i].size == 0) {
-            return &gFileBss_0030A0D0[i];
+        if (file_bss_0030A0D0[i].size == 0) {
+            return &file_bss_0030A0D0[i];
         }
     }
     return NULL;
@@ -410,11 +410,11 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
     F_Arc_Mount *f;
 
     mode = arg1 & 0x300;
-    gFileSbss_00201F88 = mode == 0;
-    gFileSdata_00201C7C = arg1 & 3;
+    file_sbss_00201F88 = mode == 0;
+    file_sdata_00201C7C = arg1 & 3;
     Cd_Init(mode, 0);
-    ((F_Arc_FindByHash *)gFileSbss_00201F80) = findFree_Arc_Mount();
-    if (gFileSbss_00201F88 != 0) {
+    ((F_Arc_FindByHash *)file_sbss_00201F80) = findFree_Arc_Mount();
+    if (file_sbss_00201F88 != 0) {
         strcpy(name, arg0);
         c = name[0];
         p = name;
@@ -428,14 +428,14 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
             } while (c != 0);
         }
         sprintf(path, "%s%s%s", "host0:", "S:/STA/", name + 1);
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x0 = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x4 = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x8 = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->xC = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->flags = 1;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->fd = sceOpen(path, 0x8001, 0x124);
-        if (gFileSdata_00201C7C != 0) {
-            ((F_Arc_FindByHash *)gFileSbss_00201F80)->size = 0x800;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x0 = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x4 = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x8 = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->xC = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->flags = 1;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->fd = sceOpen(path, 0x8001, 0x124);
+        if (file_sdata_00201C7C != 0) {
+            ((F_Arc_FindByHash *)file_sbss_00201F80)->size = 0x800;
         }
     } else {
         strcpy(path, "");
@@ -443,17 +443,17 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
         strcat(path, ";1");
         memset(st, 0, 0x24);
         sceCdSearchFile(st, path);
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x0 = st[0] << 11;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x4 = ((F_Arc_FindByHash *)gFileSbss_00201F80)->x0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->x8 = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->xC = 0;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->flags = mode | 1;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->fd = -1;
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->size = 0x800;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x0 = st[0] << 11;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x4 = ((F_Arc_FindByHash *)file_sbss_00201F80)->x0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->x8 = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->xC = 0;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->flags = mode | 1;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->fd = -1;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->size = 0x800;
     }
     if (arg2 == 0) {
-        File_Read(((F_Arc_FindByHash *)gFileSbss_00201F80), (s8 *)gFileBss_002F20C0, 0x800, 1);
-        f = ((F_Arc_FindByHash *)gFileSbss_00201F80);
+        File_Read(((F_Arc_FindByHash *)file_sbss_00201F80), (s8 *)file_bss_002F20C0, 0x800, 1);
+        f = ((F_Arc_FindByHash *)file_sbss_00201F80);
         switch (f->flags) {
         case 0x100:
         case 0x200:
@@ -465,7 +465,7 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
             break;
         case 0:
             f->x4 = f->x0;
-            sceLseek(((F_Arc_FindByHash *)gFileSbss_00201F80)->fd, f->x4, 0);
+            sceLseek(((F_Arc_FindByHash *)file_sbss_00201F80)->fd, f->x4, 0);
             break;
         case 1:
             f->x4 = 0;
@@ -473,13 +473,13 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
             break;
         }
         arg2 = D_002F20C8[0];
-        ((F_Arc_FindByHash *)gFileSbss_00201F80)->size = (arg2 << 5) + 0x10;
+        ((F_Arc_FindByHash *)file_sbss_00201F80)->size = (arg2 << 5) + 0x10;
     }
-    File_Read(((F_Arc_FindByHash *)gFileSbss_00201F80), (s8 *)gFileBss_002F20C0, (arg2 << 5) + 0x10, 1);
-    ((F_Arc_FindByHash *)gFileSbss_00201F80)->size = D_002F20C4[0];
+    File_Read(((F_Arc_FindByHash *)file_sbss_00201F80), (s8 *)file_bss_002F20C0, (arg2 << 5) + 0x10, 1);
+    ((F_Arc_FindByHash *)file_sbss_00201F80)->size = D_002F20C4[0];
 }
 
 /* .rodata */
 
 /* .bss */
-u8 gFileBss_002F20C0[0x18010];
+u8 file_bss_002F20C0[0x18010];

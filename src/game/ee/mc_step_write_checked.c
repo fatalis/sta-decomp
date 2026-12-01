@@ -3,10 +3,10 @@
 #include "game/data.h"
 #include "sdk/string.h"
 
-extern sceMcTblGetDir gMcDirBuf_004B68C0[];
+extern sceMcTblGetDir mc_dir_buf_004B68C0[];
 
 
-#define t (&gMcState_004B63B8)
+#define t (&mc_state_004B63B8)
 
 s32 Mc_StepWriteChecked(void)
 {
@@ -28,11 +28,11 @@ s32 Mc_StepWriteChecked(void)
 
     switch (t->step) {
     case 0:
-        gMcStepReadCheckedBss_004B6474[0] = 0;
-        gMcStepWriteCheckedBss_004B6384[0] = 0;
+        mc_step_read_checked_bss_004B6474[0] = 0;
+        mc_step_write_checked_bss_004B6384[0] = 0;
         t->step++;
         t->retry = 0;
-        gMcStepWriteCheckedBss_004B6388[0] = 0;
+        mc_step_write_checked_bss_004B6388[0] = 0;
         break;
     case 1:
         t->x90 = Mc_StepGetInfo(port, slot, &t->type[port * 4 + slot], &t->free[port * 4 + slot], &t->format[port * 4 + slot], t->x90);
@@ -59,7 +59,7 @@ s32 Mc_StepWriteChecked(void)
         t->step++;
         break;
     case 3:
-        if (sceMcGetDir(port, slot, (char *)t->name, 0, 1, gMcDirBuf_004B68C0) != 0) {
+        if (sceMcGetDir(port, slot, (char *)t->name, 0, 1, mc_dir_buf_004B68C0) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 100;
@@ -76,7 +76,7 @@ s32 Mc_StepWriteChecked(void)
             if (t->retry == 2) {
                 if (result == -2) t->err = 3;
                 else if (result == -4) {
-                    gMcStepWriteCheckedBss_004B68D0[0] = 0;
+                    mc_step_write_checked_bss_004B68D0[0] = 0;
                     t->step++;
                     break;
                 } else t->err = 100;
@@ -86,7 +86,7 @@ s32 Mc_StepWriteChecked(void)
             t->step--;
             break;
         }
-        if (result == 0) gMcStepWriteCheckedBss_004B68D0[0] = 0;
+        if (result == 0) mc_step_write_checked_bss_004B68D0[0] = 0;
         t->step++;
         break;
 case 5: {
@@ -94,7 +94,7 @@ case 5: {
         s32 reservedClusters;
 
         k = t->size;
-        fileSize = gMcDirBuf_004B68C0[0].FileSizeByte;
+        fileSize = mc_dir_buf_004B68C0[0].FileSizeByte;
         freeClusters = ((fileSize + 0x3FF) >> 10) + t->free[port * 4 + slot];
         if (fileSize == 0 && freeClusters < 3) {
             t->err = 0x1F;
@@ -103,14 +103,14 @@ case 5: {
         }
         /* First block: 4-byte length and 1,019 data bytes. Each later
          * block holds 1,023 data bytes and another checksum byte. */
-        gMcStepWriteCheckedBss_004B6380[0] = t->size + 6;
+        mc_step_write_checked_bss_004B6380[0] = t->size + 6;
         k -= 0x3FB;
         if (k > 0) {
-            gMcStepWriteCheckedBss_004B6380[0] += (k + 0x3FE) / 0x3FF;
+            mc_step_write_checked_bss_004B6380[0] += (k + 0x3FE) / 0x3FF;
         }
-        gMcStepWriteCheckedBss_004B6380[0] = (gMcStepWriteCheckedBss_004B6380[0] + 31) & ~31;
-        k = (gMcStepWriteCheckedBss_004B6380[0] + 1023) / 1024;
-        reservedClusters = gMcDirBuf_004B68C0[0].FileSizeByte ? 0 : 2;
+        mc_step_write_checked_bss_004B6380[0] = (mc_step_write_checked_bss_004B6380[0] + 31) & ~31;
+        k = (mc_step_write_checked_bss_004B6380[0] + 1023) / 1024;
+        reservedClusters = mc_dir_buf_004B68C0[0].FileSizeByte ? 0 : 2;
         if (k > freeClusters - reservedClusters) {
             t->cmd = 0;
             t->err = 0x1F;
@@ -123,7 +123,7 @@ case 5: {
         t->retry = 0;
         t->step++;
     case 10:
-        if (sceMcOpen(port, slot, (char *)t->name, gMcStepWriteCheckedBss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
+        if (sceMcOpen(port, slot, (char *)t->name, mc_step_write_checked_bss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 0x3D;
@@ -147,12 +147,12 @@ case 5: {
             t->step--;
             break;
         }
-        gMcStepReadCheckedBss_004B6474[0] = result;
+        mc_step_read_checked_bss_004B6474[0] = result;
         t->retry = 0;
         t->step++;
         break;
     case 12:
-        status = sceMcSeek(gMcStepReadCheckedBss_004B6474[0], gMcStepWriteCheckedBss_004B6380[0] - 0x20, 0);
+        status = sceMcSeek(mc_step_read_checked_bss_004B6474[0], mc_step_write_checked_bss_004B6380[0] - 0x20, 0);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -183,7 +183,7 @@ case 5: {
         memset(D_004B6478, 0, 0x20);
         t->step++;
     case 15:
-        status = sceMcWrite(gMcStepReadCheckedBss_004B6474[0], D_004B6478, 0x20);
+        status = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478, 0x20);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -211,7 +211,7 @@ case 5: {
         t->step++;
         break;
     case 17:
-        status = sceMcSeek(gMcStepReadCheckedBss_004B6474[0], 0, 0);
+        status = sceMcSeek(mc_step_read_checked_bss_004B6474[0], 0, 0);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -238,10 +238,10 @@ case 5: {
         t->step++;
         break;
     case 19:
-        if ((u32)t->size >= gMcStepWriteCheckedBss_004B6384[0]) {
+        if ((u32)t->size >= mc_step_write_checked_bss_004B6384[0]) {
             memset(D_004B6478, 0, 0x420);
-            bytes = t->size - gMcStepWriteCheckedBss_004B6384[0];
-            if (gMcStepWriteCheckedBss_004B6384[0] == 0) {
+            bytes = t->size - mc_step_write_checked_bss_004B6384[0];
+            if (mc_step_write_checked_bss_004B6384[0] == 0) {
                 *(u32 *)D_004B6478 = t->size;
                 if (bytes > 0x3FA) bytes = 0x3FB;
                 dataStart = 4;
@@ -252,7 +252,7 @@ case 5: {
             used = bytes + dataStart;
             checksum = 0;
             if (bytes != 0) {
-                sourceOffset = gMcStepWriteCheckedBss_004B6384[0];
+                sourceOffset = mc_step_write_checked_bss_004B6384[0];
                 source = (u8 *)t->xB8;
                 data = D_004B6478 + dataStart;
                 memcpy(data, source + sourceOffset, bytes);
@@ -267,18 +267,18 @@ case 5: {
                 }
                 D_004B6478[used++] = checksum;
             }
-            if (gMcStepWriteCheckedBss_004B6384[0] == 0) {
+            if (mc_step_write_checked_bss_004B6384[0] == 0) {
                 if (bytes < 0x3FB) {
                     D_004B6478[used++] = 1;
-                    gMcStepWriteCheckedBss_004B6384[0] = 1;
+                    mc_step_write_checked_bss_004B6384[0] = 1;
                 }
             } else if (bytes < 0x3FF) {
                 D_004B6478[used++] = 1;
-                gMcStepWriteCheckedBss_004B6384[0]++;
+                mc_step_write_checked_bss_004B6384[0]++;
             }
-            gMcStepWriteCheckedBss_004B6384[0] += bytes;
+            mc_step_write_checked_bss_004B6384[0] += bytes;
             if (used & 0x1F) used = (used & ~0x1F) + 0x20;
-            gMcStepWriteCheckedBss_004B6388[0] = used;
+            mc_step_write_checked_bss_004B6388[0] = used;
             t->retry = 0;
             t->step++;
         } else {
@@ -286,7 +286,7 @@ case 5: {
         }
         break;
     case 20:
-        status = sceMcWrite(gMcStepReadCheckedBss_004B6474[0], D_004B6478, gMcStepWriteCheckedBss_004B6388[0]);
+        status = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478, mc_step_write_checked_bss_004B6388[0]);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -314,7 +314,7 @@ case 5: {
         t->retry = 0;
         break;
     case 22:
-        status = sceMcClose(gMcStepReadCheckedBss_004B6474[0]);
+        status = sceMcClose(mc_step_read_checked_bss_004B6474[0]);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -342,12 +342,12 @@ case 5: {
         return 1;
     case 100:
         if (sceMcSync(1, 0, &result) == 0) break;
-        if (gMcStepReadCheckedBss_004B6474[0] < 0) goto fail;
+        if (mc_step_read_checked_bss_004B6474[0] < 0) goto fail;
         t->retry = 0;
         t->step++;
         break;
     case 101:
-        if (sceMcClose(gMcStepReadCheckedBss_004B6474[0]) != 0) {
+        if (sceMcClose(mc_step_read_checked_bss_004B6474[0]) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 0x3D;

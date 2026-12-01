@@ -19,16 +19,16 @@ typedef struct {
     u8 pad10[8];
     s32 x18;
 } Chk;
-extern FxParticle * gSfxSystemSbss_00201FC0;
-extern FxLink *gSfxSystemSbss_00201FD4;
-extern u16 gSfxSystemSbss_00201FD8;
-extern u8 gSfxBss_003406D0[0x10];
-extern FxInstance gSfxSystemBss_003407E0[];
-extern s32 gSoundBankLoadBss_00222B64[];
-extern s8 gSfxAllBss_0042D7E0[];
-extern s8 *gSfxAllSbss_00201FD0;
-extern s32 * gSfxSystemSbss_00201FE8;
-extern s32 gSfxSystemBss_003406E0[];
+extern FxParticle * sfx_system_sbss_00201FC0;
+extern FxLink *sfx_system_sbss_00201FD4;
+extern u16 sfx_system_sbss_00201FD8;
+extern u8 sfx_bss_003406D0[0x10];
+extern FxInstance sfx_system_bss_003407E0[];
+extern s32 sound_bank_load_bss_00222B64[];
+extern s8 sfx_all_bss_0042D7E0[];
+extern s8 *sfx_all_sbss_00201FD0;
+extern s32 * sfx_system_sbss_00201FE8;
+extern s32 sfx_system_bss_003406E0[];
 void Sfx_LoadSystemStam(void);
 void Pool_Init(void *, void *, void *, u32);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
@@ -40,7 +40,7 @@ s8 Sfx_BuildNodeTree(s8 *base, Node *n, s8 idx, FxNode *tbl) {
     s32 i;
     s8 cur;
 
-    if (n->id != gSfxCreateSdata_00201CAC && n->id != gSfxSystemSdata_00201CB0) {
+    if (n->id != sfx_create_sdata_00201CAC && n->id != sfx_system_sdata_00201CB0) {
         return idx;
     }
     if (n->cnt != 0) {
@@ -53,7 +53,7 @@ s8 Sfx_BuildNodeTree(s8 *base, Node *n, s8 idx, FxNode *tbl) {
         idx = Sfx_BuildNodeTree(base, c, idx, tbl);
         if (i != n->cnt - 1) {
             c = (Node *)((s8 *)c + c->next);
-            if (c->id != gSfxSystemSdata_00201CB0) {
+            if (c->id != sfx_system_sdata_00201CB0) {
                 return idx;
             }
             tbl[cur].next = idx;
@@ -67,8 +67,8 @@ void Sfx_ClearAll(void) {
     FxInstance *e;
     u32 j;
 
-    for (i = 0, e = gSfxSystemBss_003407E0; i < 0x100; i++, e++) {
-        if (e >= gSfxSystemBss_003407E0 && !(&gSfxSystemBss_003407E0[0xFF] < e)) {
+    for (i = 0, e = sfx_system_bss_003407E0; i < 0x100; i++, e++) {
+        if (e >= sfx_system_bss_003407E0 && !(&sfx_system_bss_003407E0[0xFF] < e)) {
             Sfx_Free(e);
             e->active = 1;
             e->b4 = 1;
@@ -78,34 +78,34 @@ void Sfx_ClearAll(void) {
     Sfx_UpdateAll(1.0f);
     Sfx_UpdateAll(1.0f);
     GlowFx_StopAll();
-    sceVu0CopyVector(gSfxBss_003406D0, &gZeroVec_003139A0);
-    memset(gSfxSystemSbss_00201FC0, 0, gSfxSystemSbss_00201FAC * 0x120);
-    gSfxSystemSbss_00201FD8 = gSfxSystemSbss_00201FAC;
-    for (j = 0; j < gSfxSystemSbss_00201FAC; j++) {
-        ((FxLink *)gSfxSystemSbss_00201FD4)[j].prev = j - 1;
-        ((FxLink *)gSfxSystemSbss_00201FD4)[j].next = j + 1;
-        ((FxLink *)gSfxSystemSbss_00201FD4)[j].sibling = 0xFFFF;
+    sceVu0CopyVector(sfx_bss_003406D0, &zero_vec_003139A0);
+    memset(sfx_system_sbss_00201FC0, 0, sfx_system_sbss_00201FAC * 0x120);
+    sfx_system_sbss_00201FD8 = sfx_system_sbss_00201FAC;
+    for (j = 0; j < sfx_system_sbss_00201FAC; j++) {
+        ((FxLink *)sfx_system_sbss_00201FD4)[j].prev = j - 1;
+        ((FxLink *)sfx_system_sbss_00201FD4)[j].next = j + 1;
+        ((FxLink *)sfx_system_sbss_00201FD4)[j].sibling = 0xFFFF;
     }
-    ((FxLink *)gSfxSystemSbss_00201FD4)[0].prev = 0xFFFF;
-    (*(FxLink **)&gSfxSystemSbss_00201FD4)[gSfxSystemSbss_00201FAC - 1].next = 0xFFFF;
-    (*(s16 *)&gSfxSystemSdata_00201CA0) = 0;
-    memset(gSfxSystemBss_003407E0, 0, sizeof(FxInstance) * 0x100);
+    ((FxLink *)sfx_system_sbss_00201FD4)[0].prev = 0xFFFF;
+    (*(FxLink **)&sfx_system_sbss_00201FD4)[sfx_system_sbss_00201FAC - 1].next = 0xFFFF;
+    (*(s16 *)&sfx_system_sdata_00201CA0) = 0;
+    memset(sfx_system_bss_003407E0, 0, sizeof(FxInstance) * 0x100);
 }
 
 
 s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
     s32 t;
-    Pool_Init((void *)(gSfxSystemBss_0042D850), (void *)(gSoundBankLoadBss_00222B64[0]), (void *)(gSoundBankLoadBss_00222B84[0]), 0x200);
-    if (!(s32)Mdl_InitPool(gSfxAllBss_0042D7E0, gSfxSystemBss_0042D850)) {
+    Pool_Init((void *)(sfx_system_bss_0042D850), (void *)(sound_bank_load_bss_00222B64[0]), (void *)(sound_bank_load_bss_00222B84[0]), 0x200);
+    if (!(s32)Mdl_InitPool(sfx_all_bss_0042D7E0, sfx_system_bss_0042D850)) {
         return 0;
     }
-    ((s8 *)gSfxSystemSbss_00201FC0) = (s8 *)a0;
-    gSfxSystemSbss_00201FAC = a1 / 390;
-    gSfxAllSbss_00201FD0 = ((s8 *)gSfxSystemSbss_00201FC0) + gSfxSystemSbss_00201FAC * 0x120;
-    ((FxLink *)gSfxSystemSbss_00201FD4) = gSfxAllSbss_00201FD0 + gSfxSystemSbss_00201FAC * 0x60;
+    ((s8 *)sfx_system_sbss_00201FC0) = (s8 *)a0;
+    sfx_system_sbss_00201FAC = a1 / 390;
+    sfx_all_sbss_00201FD0 = ((s8 *)sfx_system_sbss_00201FC0) + sfx_system_sbss_00201FAC * 0x120;
+    ((FxLink *)sfx_system_sbss_00201FD4) = sfx_all_sbss_00201FD0 + sfx_system_sbss_00201FAC * 0x60;
     Noise_InitWrap();
     CosTable_Init();
-    Arc_LoadFile(a2, gSfxSystemBss_0042D850, &gSfxSystemSbss_00201FE8, &t);
+    Arc_LoadFile(a2, sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
     Sfx_LoadSystemStam();
     GlowFx_Init();
     Sfx_ClearAll();
@@ -118,20 +118,20 @@ void Sfx_LoadSystemStam(void) {
     Chk * p;
     u32 i;
     u32 j;
-    b = *((Chk **)gSfxSystemSbss_00201FE8);
-    memset(gSfxAllBss_0033F6D0, 0, 0x1000);
+    b = *((Chk **)sfx_system_sbss_00201FE8);
+    memset(sfx_all_bss_0033F6D0, 0, 0x1000);
     p = (Chk *)((u8 *)b + b->off);
     for (i = 0; i < b->xE; i++) {
-        if (p->x0 == gSfxAllSdata_00201CA8) break;
+        if (p->x0 == sfx_all_sdata_00201CA8) break;
         p = (Chk *)((u8 *)p + p->x4);
     }
     b = (Chk *)((u8 *)p + p->off);
     for (j = 0; j < p->xE; j++) {
-        if (b->x0 == gSfxCreateSdata_00201CAC) gSfxAllBss_0033F6D0[b->x18] = (u8 *)b - (u8 *)*((Chk **)gSfxSystemSbss_00201FE8);
+        if (b->x0 == sfx_create_sdata_00201CAC) sfx_all_bss_0033F6D0[b->x18] = (u8 *)b - (u8 *)*((Chk **)sfx_system_sbss_00201FE8);
         b = (Chk *)((u8 *)b + b->x4);
     }
-    Sfx_LoadStam(((Chk **)gSfxSystemSbss_00201FE8), gSfxSystemBss_003406E0, 0x40);
-    Tex_RegisterTtix(((Chk **)gSfxSystemSbss_00201FE8));
+    Sfx_LoadStam(((Chk **)sfx_system_sbss_00201FE8), sfx_system_bss_003406E0, 0x40);
+    Tex_RegisterTtix(((Chk **)sfx_system_sbss_00201FE8));
 }
 
 
@@ -139,32 +139,32 @@ void Sfx_ListInsert(u16 a0, u16 id, s32 which) {
     u16 *h;
     u16 k;
 
-    h = which ? &gSfxAllSdata_00201CA4 : &gSfxAllSdata_00201C9C;
-    if (gSfxSystemSbss_00201FD4[id].prev != 0xFFFF) {
-        gSfxSystemSbss_00201FD4[gSfxSystemSbss_00201FD4[id].prev].next = gSfxSystemSbss_00201FD4[id].next;
+    h = which ? &sfx_all_sdata_00201CA4 : &sfx_all_sdata_00201C9C;
+    if (sfx_system_sbss_00201FD4[id].prev != 0xFFFF) {
+        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[id].prev].next = sfx_system_sbss_00201FD4[id].next;
     }
-    if (gSfxSystemSbss_00201FD4[id].next != 0xFFFF) {
-        gSfxSystemSbss_00201FD4[gSfxSystemSbss_00201FD4[id].next].prev = gSfxSystemSbss_00201FD4[id].prev;
+    if (sfx_system_sbss_00201FD4[id].next != 0xFFFF) {
+        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[id].next].prev = sfx_system_sbss_00201FD4[id].prev;
     }
-    if (gSfxSystemSbss_00201FD4[id].prev == 0xFFFF) {
-        *h = gSfxSystemSbss_00201FD4[id].next;
+    if (sfx_system_sbss_00201FD4[id].prev == 0xFFFF) {
+        *h = sfx_system_sbss_00201FD4[id].next;
     }
-    if ((*(u16 *)&(*(s16 *)&gSfxSystemSdata_00201CA0)) != 0xFFFF) {
-        gSfxSystemSbss_00201FD4[(*(u16 *)&(*(s16 *)&gSfxSystemSdata_00201CA0))].prev = id;
+    if ((*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) != 0xFFFF) {
+        sfx_system_sbss_00201FD4[(*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0))].prev = id;
     }
-    gSfxSystemSbss_00201FD4[id].next = (*(u16 *)&(*(s16 *)&gSfxSystemSdata_00201CA0));
-    gSfxSystemSbss_00201FD4[id].prev = 0xFFFF;
-    (*(u16 *)&(*(s16 *)&gSfxSystemSdata_00201CA0)) = id;
-    (*(u16 *)&gSfxSystemSbss_00201FD8)++;
-    for (k = a0; k != 0xFFFF; k = gSfxSystemSbss_00201FD4[k].sibling) {
-        if (id == gSfxSystemSbss_00201FD4[k].sibling) {
-            gSfxSystemSbss_00201FD4[k].sibling = gSfxSystemSbss_00201FD4[id].sibling;
+    sfx_system_sbss_00201FD4[id].next = (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0));
+    sfx_system_sbss_00201FD4[id].prev = 0xFFFF;
+    (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) = id;
+    (*(u16 *)&sfx_system_sbss_00201FD8)++;
+    for (k = a0; k != 0xFFFF; k = sfx_system_sbss_00201FD4[k].sibling) {
+        if (id == sfx_system_sbss_00201FD4[k].sibling) {
+            sfx_system_sbss_00201FD4[k].sibling = sfx_system_sbss_00201FD4[id].sibling;
             break;
         }
     }
-    gSfxSystemSbss_00201FD4[id].sibling = 0xFFFF;
-    ((FxParticle *)gSfxSystemSbss_00201FC0)[id].active = 0;
-    ((FxParticle *)gSfxSystemSbss_00201FC0)[id].dead = 0;
+    sfx_system_sbss_00201FD4[id].sibling = 0xFFFF;
+    ((FxParticle *)sfx_system_sbss_00201FC0)[id].active = 0;
+    ((FxParticle *)sfx_system_sbss_00201FC0)[id].dead = 0;
 }
 
 
@@ -172,22 +172,22 @@ u16 Sfx_ListAlloc(u16 a0, s32 which) {
     u16 *h;
     u16 id;
 
-    h = which ? &gSfxAllSdata_00201CA4 : &gSfxAllSdata_00201C9C;
-    if ((*(u16 *)&gSfxSystemSbss_00201FD8) == 0) return 0xFFFF;
-    id = gSfxSystemSdata_00201CA0;
-    gSfxSystemSdata_00201CA0 = (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].next;
-    if (gSfxSystemSdata_00201CA0 != 0xFFFF) {
-        ((FxLink *)gSfxSystemSbss_00201FD4)[gSfxSystemSdata_00201CA0].prev = 0xFFFF;
+    h = which ? &sfx_all_sdata_00201CA4 : &sfx_all_sdata_00201C9C;
+    if ((*(u16 *)&sfx_system_sbss_00201FD8) == 0) return 0xFFFF;
+    id = sfx_system_sdata_00201CA0;
+    sfx_system_sdata_00201CA0 = (*(FxLink **)&sfx_system_sbss_00201FD4)[id].next;
+    if (sfx_system_sdata_00201CA0 != 0xFFFF) {
+        ((FxLink *)sfx_system_sbss_00201FD4)[sfx_system_sdata_00201CA0].prev = 0xFFFF;
     }
-    ((FxLink *)gSfxSystemSbss_00201FD4)[id].prev = 0xFFFF;
-    (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].next = *h;
+    ((FxLink *)sfx_system_sbss_00201FD4)[id].prev = 0xFFFF;
+    (*(FxLink **)&sfx_system_sbss_00201FD4)[id].next = *h;
     if (*h != 0xFFFF) {
-        ((FxLink *)gSfxSystemSbss_00201FD4)[*h].prev = id;
+        ((FxLink *)sfx_system_sbss_00201FD4)[*h].prev = id;
     }
     *h = id;
-    (*(u16 *)&gSfxSystemSbss_00201FD8)--;
-    (*(FxLink **)&gSfxSystemSbss_00201FD4)[id].sibling = a0;
-    ((FxParticle *)gSfxSystemSbss_00201FC0)[id].active = 1;
+    (*(u16 *)&sfx_system_sbss_00201FD8)--;
+    (*(FxLink **)&sfx_system_sbss_00201FD4)[id].sibling = a0;
+    ((FxParticle *)sfx_system_sbss_00201FC0)[id].active = 1;
     return id;
 }
 
@@ -199,8 +199,8 @@ void Sfx_SetOwnerFlag(FxInstance *o, int v)
 
 u16 Sfx_GetFreeSlots(void)
 {
-    return Pool_GetBlockUsable(gSfxSystemBss_0042D850) / 1728;
+    return Pool_GetBlockUsable(sfx_system_bss_0042D850) / 1728;
 }
 
 /* .bss */
-s8 gSfxSystemBss_0042D850[0x30];
+s8 sfx_system_bss_0042D850[0x30];

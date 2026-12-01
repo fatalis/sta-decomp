@@ -7,12 +7,12 @@ typedef struct { u8 p0[0x14]; s32 x14; u8 b0 : 1; u8 b1 : 1; u8 b2 : 6; } P;
 typedef struct { u8 b0 : 3; u8 b3 : 3; u8 b6 : 2; } G;
 typedef struct { s32 x0; s32 h; char p8[0x114]; } E_ImageLoader_Init;
 typedef struct Ch { s32 x0; s32 x4; u32 type : 8; u32 off : 24; u16 xC; u16 xE; } Ch;
-extern E gMapSeStreamBss_004BB110[16];
-extern S gMapSeStreamBss_004BB050[];
-extern P *gMapSeStreamSbss_002023B0;
-extern s32 gMapSeStreamSdata_00201E54;
+extern E map_se_stream_bss_004BB110[16];
+extern S map_se_stream_bss_004BB050[];
+extern P *map_se_stream_sbss_002023B0;
+extern s32 map_se_stream_sdata_00201E54;
 extern G D_00222A54[];
-extern s32 gLoadBuf_00270F40[];
+extern s32 load_buf_00270F40[];
 void * Pool_Alloc(void *, s32);
 s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(char *, s32, s32 *);
@@ -28,26 +28,26 @@ void MapSe_StreamUpdate(void) {
     s32 h;
     u32 n;
 
-    if (gMapSeStreamSbss_002023B0 != NULL && (!gMapSeStreamSbss_002023B0->b1 || gMapSeStreamSbss_002023B0->x14 == 0)) {
-        if (gMapSeStreamSdata_00201E54 == -1) {
+    if (map_se_stream_sbss_002023B0 != NULL && (!map_se_stream_sbss_002023B0->b1 || map_se_stream_sbss_002023B0->x14 == 0)) {
+        if (map_se_stream_sdata_00201E54 == -1) {
             for (i = 0; i < 16; i++) {
-                if (gMapSeStreamBss_004BB110[i].x0 == 0 && gMapSeStreamBss_004BB110[i].x18 != 0) {
-                    gMapSeStreamSdata_00201E54 = i;
+                if (map_se_stream_bss_004BB110[i].x0 == 0 && map_se_stream_bss_004BB110[i].x18 != 0) {
+                    map_se_stream_sdata_00201E54 = i;
                     return;
                 }
             }
             return;
         }
-        e = &gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54];
-        s = &gMapSeStreamBss_004BB050[gMapSeStreamSdata_00201E54];
+        e = &map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54];
+        s = &map_se_stream_bss_004BB050[map_se_stream_sdata_00201E54];
         if (e->x10 == NULL) {
             if (&e->x8 != NULL) {
                 h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
                 e->x8 = File_GetSectorOrSize((void *)(h));
                 File_Close((F_File_Close *)(h));
             }
-            e->h = Task_SetPriorityWrap(e->name, 0xFE, gLoadBuf_00270F40);
-            e->x10 = (s32 *)Pool_Alloc((void *)(gMapSeStreamSbss_002023B0), e->x8);
+            e->h = Task_SetPriorityWrap(e->name, 0xFE, load_buf_00270F40);
+            e->x10 = (s32 *)Pool_Alloc((void *)(map_se_stream_sbss_002023B0), e->x8);
             Task_FlushWrap(e->h, 0);
             e->xC = 0;
             s->b1 = 1;
@@ -59,25 +59,25 @@ void MapSe_StreamUpdate(void) {
         case 5:
             n = e->x8 - e->xC;
             n = (n > 0x80000) ? 0x80000 : n;
-            memcpy((void *)(*e->x10 + e->xC), gLoadBuf_00270F40, n);
+            memcpy((void *)(*e->x10 + e->xC), load_buf_00270F40, n);
             e->xC += n;
             Task_RemoveWrap(e->h);
             break;
         case 3:
         case 6:
             if (e->x0 == 0) {
-                s->x0 = (s32)gMapSeStreamBss_004BB110[gMapSeStreamSdata_00201E54].x10;
+                s->x0 = (s32)map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54].x10;
                 s->b1 = 0;
                 s->b0 = 1;
-                i = gMapSeStreamSdata_00201E54;
-                if (gMapSeStreamBss_004BB110[i].h) {
-                    Task_RunWrap(gMapSeStreamBss_004BB110[i].h);
-                    gMapSeStreamBss_004BB110[i].h = 0;
+                i = map_se_stream_sdata_00201E54;
+                if (map_se_stream_bss_004BB110[i].h) {
+                    Task_RunWrap(map_se_stream_bss_004BB110[i].h);
+                    map_se_stream_bss_004BB110[i].h = 0;
                 }
-                memset(&gMapSeStreamBss_004BB110[i], 0, 0x11C);
+                memset(&map_se_stream_bss_004BB110[i], 0, 0x11C);
                 e->x0 = 1;
                 e->x18 = 0;
-                gMapSeStreamSdata_00201E54 = -1;
+                map_se_stream_sdata_00201E54 = -1;
             }
             break;
         case 1:
@@ -94,10 +94,10 @@ S *ImageLoader_Request(const char *name, s32 idx)
 {
     S *s;
 
-    s = &gMapSeStreamBss_004BB050[idx];
+    s = &map_se_stream_bss_004BB050[idx];
     if (s->x0) {
         if (s->x0 && s->b0) {
-            Pool_Free((void *)((*(s32 *)&gMapSeStreamSbss_002023B0)), (void *)(s->x0));
+            Pool_Free((void *)((*(s32 *)&map_se_stream_sbss_002023B0)), (void *)(s->x0));
             s->x0 = 0;
             s->b0 = 0;
             s->b1 = 0;
@@ -105,26 +105,26 @@ S *ImageLoader_Request(const char *name, s32 idx)
             s->b3 = 1;
         }
         if (s->x0) {
-            Pool_Free((void *)((*(s32 *)&gMapSeStreamSbss_002023B0)), (void *)(s->x0));
+            Pool_Free((void *)((*(s32 *)&map_se_stream_sbss_002023B0)), (void *)(s->x0));
         }
-        if (gMapSeStreamBss_004BB110[idx].h) {
-            Task_RunWrap(gMapSeStreamBss_004BB110[idx].h);
-            gMapSeStreamBss_004BB110[idx].h = 0;
+        if (map_se_stream_bss_004BB110[idx].h) {
+            Task_RunWrap(map_se_stream_bss_004BB110[idx].h);
+            map_se_stream_bss_004BB110[idx].h = 0;
         }
-        memset(&gMapSeStreamBss_004BB110[idx], 0, 0x11C);
+        memset(&map_se_stream_bss_004BB110[idx], 0, 0x11C);
     }
-    strcpy(gMapSeStreamBss_004BB110[idx].name, name);
+    strcpy(map_se_stream_bss_004BB110[idx].name, name);
     s->b0 = 0;
     s->b1 = 1;
     s->b2 = 0;
-    gMapSeStreamBss_004BB110[idx].x18 = 1;
+    map_se_stream_bss_004BB110[idx].x18 = 1;
     return s;
 }
 
 void ImageLoader_SetFlag(s32 * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
-    (*(s32 *)&gMapSeStreamSbss_002023B0) = arg0;
+    (*(s32 *)&map_se_stream_sbss_002023B0) = arg0;
 }
 
 
@@ -132,10 +132,10 @@ void ImageLoader_Init(void)
 {
     s32 i;
     E_ImageLoader_Init *e;
-    memset((E_ImageLoader_Init *)gMapSeStreamBss_004BB110, 0, 0x11C0);
-    memset(gMapSeStreamBss_004BB050, 0, 0xC0);
+    memset((E_ImageLoader_Init *)map_se_stream_bss_004BB110, 0, 0x11C0);
+    memset(map_se_stream_bss_004BB050, 0, 0xC0);
     Task_Register(MapSe_StreamUpdate);
-    e = ((E_ImageLoader_Init *)gMapSeStreamBss_004BB110);
+    e = ((E_ImageLoader_Init *)map_se_stream_bss_004BB110);
     for (i = 0; i < 16; i++, e++) {
         if (e->h) {
             Task_RunWrap(e->h);
@@ -174,8 +174,8 @@ void MapSe_BindBank(Ch *a0, s32 a1) {
 }
 
 /* .rodata */
-const char gMapSeStreamRodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
+const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 
 /* .bss */
-E gMapSeStreamBss_004BB110[16];
-S gMapSeStreamBss_004BB050[0xc0 / sizeof(S)];
+E map_se_stream_bss_004BB110[16];
+S map_se_stream_bss_004BB050[0xc0 / sizeof(S)];

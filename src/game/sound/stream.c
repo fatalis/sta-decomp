@@ -1,6 +1,6 @@
 #include "game/sound.h"
 #include "sdk/string.h"
-extern u16 gStreamSbss_0020230C;
+extern u16 stream_sbss_0020230C;
 
 s32 Strm_DrvGetStatus(void) {
     SndDrv_Call(5, 1, 0x03030000);
@@ -45,9 +45,9 @@ s32 Strm_DrvOpenFile(s32 a0, void * s, s32 a2) {
 
 
 void Strm_DrvClose(void) {
-    if (gStreamSbss_0020230C != 0) {
+    if (stream_sbss_0020230C != 0) {
         SndDrv_Call(5, 1, 0x40000);
-        gStreamSbss_0020230C = 0;
+        stream_sbss_0020230C = 0;
     }
 }
 
@@ -59,8 +59,8 @@ void Strm_DrvClose(void) {
 
 void Strm_DrvInit(void)
 {
-    if (gStreamSbss_0020230C != 1) {
+    if (stream_sbss_0020230C != 1) {
         SndDrv_Call(5, 1, 0x30000);
-        gStreamSbss_0020230C = 1;
+        stream_sbss_0020230C = 1;
     }
 }

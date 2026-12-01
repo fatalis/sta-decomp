@@ -16,7 +16,7 @@ typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x38]; s8 x40[1]; } Arg0;
 
 typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack;
 
-extern u8 gActorBss_002704D0[];
+extern u8 actor_bss_002704D0[];
 
 void Actor_BuildRotMatrix(Actor *a, Mtx *m);
 void Actor_OffsetColliders(Actor *a, Vec *m);

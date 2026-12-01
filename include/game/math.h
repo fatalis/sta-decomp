@@ -46,15 +46,15 @@ f32 Vec_DistSq(Vec * a, Vec * b);
 void Vec_GetYawPitchBetween(Vec * p0_in, Vec * p1_in, Vec * p2_in, f32 * o1, f32 * o2);
 void Vec_Reflect(Vec * arg0_in, Vec * arg1_in, Vec * arg2_in);
 
-extern f32 gNoiseFbmBss_003139E0[];
-extern s32 gNoiseFbmBss_00316A20[];
-extern f32 gNoiseFbmSdata_00201C8C;
-extern f32 gNoiseFbmSdata_00201C90;
-extern s32 gNoiseFbmSdata_00201C94;
+extern f32 noise_fbm_bss_003139E0[];
+extern s32 noise_fbm_bss_00316A20[];
+extern f32 noise_fbm_sdata_00201C8C;
+extern f32 noise_fbm_sdata_00201C90;
+extern s32 noise_fbm_sdata_00201C94;
 
 
 /* Functions the game's units call across files. */
 void Mtx_ToQuat(f32 *out, f32 (*a)[4]);
 void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
-extern f32 gAngleBBss_00270560[0x278];
+extern f32 angle_b_bss_00270560[0x278];
 #endif

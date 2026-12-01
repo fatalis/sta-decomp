@@ -5,7 +5,7 @@
    matrix_compose, mdl_create_instance, menu, message, pad, player,
    player_se, script_op, text_00171BB0.s */
 
-extern u8 gDoorSbss_00202030[0x4];
-extern u8 gMenuBss_00317230[];
+extern u8 door_sbss_00202030[0x4];
+extern u8 menu_bss_00317230[];
 
-s32 gMdlCreateInstanceData_001F2340[0x30] = { 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, (s32)gMdlCreateInstanceBss_00486940, (s32)gMdlCreateInstanceBss_00486900, (s32)(gMenuBss_00317230 + 0xC), (s32)(gMenuBss_00317230 + 8), (s32)gMenuBss_00317230, (s32)gDoorSbss_00202030, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s32 mdl_create_instance_data_001F2340[0x30] = { 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, (s32)mdl_create_instance_bss_00486940, (s32)mdl_create_instance_bss_00486900, (s32)(menu_bss_00317230 + 0xC), (s32)(menu_bss_00317230 + 8), (s32)menu_bss_00317230, (s32)door_sbss_00202030, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

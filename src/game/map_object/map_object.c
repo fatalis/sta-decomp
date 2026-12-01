@@ -100,7 +100,7 @@ void Map_SetPools(void * arg0_in, s32 arg1) {
     s32 arg0 = (s32)arg0_in;
 
     D_002022C4 = arg0;
-    gMapAreaLoadSbss_002022D0 = arg1;
+    map_area_load_sbss_002022D0 = arg1;
 }
 
 

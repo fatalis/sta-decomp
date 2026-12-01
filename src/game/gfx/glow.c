@@ -6,13 +6,13 @@
 #include "game/math.h"
 typedef struct { u16 n; u16 idx[64]; } G;
 typedef struct { char pad[0x50]; unsigned char b0 : 1; unsigned char b1 : 1; char pad2[0xF]; } BF;
-extern TextColourSlot gTextColourBss_0030D9A0[];
-extern s8 gGlowInitBss_0030D180[];
+extern TextColourSlot text_colour_bss_0030D9A0[];
+extern s8 glow_init_bss_0030D180[];
 
 void Glow_OffsetAll(f32 *d)
 {
     s32 i;
-    TextColourSlot *e = gTextColourBss_0030D9A0;
+    TextColourSlot *e = text_colour_bss_0030D9A0;
     for (i = 0; i < 256; i++, e++) {
         if (e->b50_0) {
             f32 s = e->x54;
@@ -31,20 +31,20 @@ void Glow_Reset(void) {
     s8 *e;
 
     for (i = 0; i < 8; i++) {
-        g = (G *)(gGlowInitBss_0030D180 + i * 0x82 + 0x408);
+        g = (G *)(glow_init_bss_0030D180 + i * 0x82 + 0x408);
         k = 0;
         for (j = 0; j < g->n; j++) {
             u16 v = g->idx[j];
-            e = ((s8 *)gTextColourBss_0030D9A0) + v * 0x60;
+            e = ((s8 *)text_colour_bss_0030D9A0) + v * 0x60;
             if (k != j) g->idx[k] = v;
             if (((u64)((s64)M2C_FIELD(e, u8 *, 0x50) << 0x3E) >> 0x3F) == 0) k++;
         }
         g->n = k;
     }
     for (i = 0; i < 0x100; i++) {
-        e = ((s8 *)gTextColourBss_0030D9A0) + i * 0x60;
+        e = ((s8 *)text_colour_bss_0030D9A0) + i * 0x60;
         if (M2C_FIELD(e, u8 *, 0x50) & 1) {
-            sceVu0CopyVector((e + (gSfxAllSbss_00201F2C << 5)), (e + 0x40));
+            sceVu0CopyVector((e + (sfx_all_sbss_00201F2C << 5)), (e + 0x40));
         }
     }
 }
@@ -53,9 +53,9 @@ void Glow_Reset(void) {
 void Glow_GetParams(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
     u8 *temp_16;
 
-    temp_16 = (u8 *) ((s32 *)((u8 *)gTextColourBss_0030D9A0 + (arg0 * 0x60)));
+    temp_16 = (u8 *) ((s32 *)((u8 *)text_colour_bss_0030D9A0 + (arg0 * 0x60)));
     sceVu0CopyVector((void *)arg1, (temp_16 + 0x40));
-    sceVu0CopyVector((void *)arg2, (temp_16 + (gSfxAllSbss_00201F2C << 5) + 0x10));
+    sceVu0CopyVector((void *)arg2, (temp_16 + (sfx_all_sbss_00201F2C << 5) + 0x10));
     if (arg3 != NULL) {
         *arg3 = M2C_FIELD(temp_16, f32 *, 0x54);
     }
@@ -71,7 +71,7 @@ void Glow_SetParams(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1) {
     u8 *temp_16;
     u8 *var_19;
 
-    temp_16 = (u8 *) ((s32 *)((u8 *)gTextColourBss_0030D9A0 + (arg0 * 0x60)));
+    temp_16 = (u8 *) ((s32 *)((u8 *)text_colour_bss_0030D9A0 + (arg0 * 0x60)));
     var_f21 = fparg1;
     if (!(M2C_FIELD(temp_16, u8 *, 0x50) & 1)) {
         var_f21 = -1.0f;
@@ -109,11 +109,11 @@ s32 Glow_DrawList(s32 n, s32 *ids) {
         m = n;
         k = 0x3C;
         do {
-            base = ((u8 *)gTextColourBss_0030D9A0) + *q * 0x60;
+            base = ((u8 *)text_colour_bss_0030D9A0) + *q * 0x60;
             p = (Qword *)GsPkt_Alloc(1);
             t.q = 0;
             t.w[0] = 0x30000002;
-            t.w[1] = (u32)(base + gSfxAllSbss_00201F2C * 0x20);
+            t.w[1] = (u32)(base + sfx_all_sbss_00201F2C * 0x20);
             t.w[3] = k | 0x6C020000;
             p->q = t.q;
             i++;
@@ -139,15 +139,15 @@ s32 Glow_FindNear(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     f32 r;
 
     n = 0;
-    s1 = gGlowInitBss_0030D180;
+    s1 = glow_init_bss_0030D180;
     for (i = 0; i < 8; i++, s1 += 0x82) {
         cnt = (u16 *)(s1 + 0x408);
         if (arg0 & (1 << i)) {
             for (j = 0, fp = cnt; j < *cnt; j++, fp++) {
                 id = fp[1];
-                e = ((s8 *)gTextColourBss_0030D9A0) + id * 0x60;
+                e = ((s8 *)text_colour_bss_0030D9A0) + id * 0x60;
                 r = M2C_FIELD(e, f32 *, 0x54) + arg3[3];
-                if (Vec_DistSq(e + (gSfxAllSbss_00201F2C << 5), arg3) < r * r) {
+                if (Vec_DistSq(e + (sfx_all_sbss_00201F2C << 5), arg3) < r * r) {
                     arg2[n++] = id;
                     if (n == arg1) return n;
                 }
@@ -159,13 +159,13 @@ s32 Glow_FindNear(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
 
 
 void Glow_Enable(s32 arg0) {
-    BF *t = &gTextColourBss_0030D9A0[arg0];
+    BF *t = &text_colour_bss_0030D9A0[arg0];
     s32 temp_5;
     t->b1 = 1;
     t->b0 = 0;
-    temp_5 = *gGlowInitBss_0030D184;
-    (*gGlowInitBss_0030D184) += 1;
+    temp_5 = *glow_init_bss_0030D184;
+    (*glow_init_bss_0030D184) += 1;
     D_0030D188[temp_5] = arg0;
-    (*((s32 *)gGlowInitBss_0030D180)) -= 1;
+    (*((s32 *)glow_init_bss_0030D180)) -= 1;
 }
 

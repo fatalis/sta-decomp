@@ -103,26 +103,26 @@ typedef struct { s16 a[2]; s16 n[2]; Obj3D *list[2][16]; } G_ItemObj_Free;
 typedef union { s16 raw[0x48]; volatile G_ItemObj_Free g; } U_SpawnLists;
 typedef struct { char b[0x90]; } E;
 typedef struct { s32 a; u32 count; s32 b; s32 c; } Hdr;
-extern Obj3D *gItemObjectSbss_00202288;
-extern ItemDefinition *gItemObjectSbss_002022B0;
-extern f32 gMatrixFromData_001F2170[0x10];
-extern s32 gMapSbss_00201E80;
-extern Vec gItemObjectSpawnData_001F3820;
-extern Vec gItemObjectSpawnData_001F3830;
-extern s32 gPlayerSbss_002022BC;
+extern Obj3D *item_object_sbss_00202288;
+extern ItemDefinition *item_object_sbss_002022B0;
+extern f32 matrix_from_data_001F2170[0x10];
+extern s32 map_sbss_00201E80;
+extern Vec item_object_spawn_data_001F3820;
+extern Vec item_object_spawn_data_001F3830;
+extern s32 player_sbss_002022BC;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-Obj3D gItemObjectSpawnBss_004AC630[4];
+Obj3D item_object_spawn_bss_004AC630[4];
 
 extern s16 D_004AC5A4[];
 /* Keep both banks in the same .bss block as their header when the data
  * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
 extern Node *D_004AC5A8[][16];
-extern volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0;
-extern s32 gItemObjectSbss_00202290;
+extern volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
+extern s32 item_object_sbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
-extern s32 * gItemObjectBss_004B4B80[];
+extern s32 * item_object_bss_004B4B80[];
 void ItemObj_Free(O *o);
 void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(s32 *, Vec_ItemObj_Drop *, f32 *);
@@ -134,12 +134,12 @@ void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
     Obj3D *s = 0;
-    Rec90 *t = gItemObjectSbss_002022B0;
+    Rec90 *t = item_object_sbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (((Obj3D *)gItemObjectSpawnBss_004AC630)[i].x9C == -1) {
-            s = &((Obj3D *)gItemObjectSpawnBss_004AC630)[i];
+        if (((Obj3D *)item_object_spawn_bss_004AC630)[i].x9C == -1) {
+            s = &((Obj3D *)item_object_spawn_bss_004AC630)[i];
             break;
         }
     }
@@ -162,8 +162,8 @@ Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
     s->x60.x = 1.0f;
     s->x60.w = 0.0f;
     Mtx_Compose(s, a, b, t[id].x80);
-    if (gItemObjectSbss_00202288 == 0) {
-        gItemObjectSbss_00202288 = s;
+    if (item_object_sbss_00202288 == 0) {
+        item_object_sbss_00202288 = s;
     }
     return s;
 }
@@ -171,12 +171,12 @@ Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
 
 Obj3D *ItemObj_Spawn(s16 id) {
     Obj3D *s = 0;
-    Rec90 *t = gItemObjectSbss_002022B0;
+    Rec90 *t = item_object_sbss_002022B0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (((Obj3D *)gItemObjectSpawnBss_004AC630)[i].x9C == -1) {
-            s = &((Obj3D *)gItemObjectSpawnBss_004AC630)[i];
+        if (((Obj3D *)item_object_spawn_bss_004AC630)[i].x9C == -1) {
+            s = &((Obj3D *)item_object_spawn_bss_004AC630)[i];
             break;
         }
     }
@@ -192,15 +192,15 @@ Obj3D *ItemObj_Spawn(s16 id) {
     s->xA8.f.b2 = 1;
     s->x80 = t[id].x10;
     s->xB4 = 1.0f;
-    sceVu0CopyMatrix(s, gMatrixFromData_001F2170);
-    if (gItemObjectSbss_00202288 == 0) {
-        gItemObjectSbss_00202288 = s;
+    sceVu0CopyMatrix(s, matrix_from_data_001F2170);
+    if (item_object_sbss_00202288 == 0) {
+        item_object_sbss_00202288 = s;
     }
     return s;
 }
 
 static inline void upd(Node *n) {
-    Ent_ItemObj_Drop *tbl = gItemObjectSbss_002022B0;
+    Ent_ItemObj_Drop *tbl = item_object_sbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
             Mtx_Compose(n, &n->v40, &n->v50, &n->v60);
@@ -221,13 +221,13 @@ Node *ItemObj_Drop(s32 *owner, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b,
     Node *s;
     s32 side;
 
-    t = gItemObjectSbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&gItemObjectSpawnData_001F3830);
+    t = item_object_sbss_002022B0;
+    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3830);
     side = -1;
-    if (((s32 **)&gMapSbss_00201E80)[2] == owner) {
+    if (((s32 **)&map_sbss_00201E80)[2] == owner) {
         side = 0;
     }
-    if (((s32 **)&gMapSbss_00201E80)[3] == owner) {
+    if (((s32 **)&map_sbss_00201E80)[3] == owner) {
         side = 1;
     }
     s = ItemObj_AllocSlot(id, side);
@@ -270,8 +270,8 @@ Node *ItemObj_Drop(s32 *owner, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b,
     }
     D_004AC5A8[side][D_004AC5A4[side]++] = s;
     ItemObj_SaveState();
-    if (gItemObjectSbss_00202288 == 0) {
-        gItemObjectSbss_00202288 = s;
+    if (item_object_sbss_00202288 == 0) {
+        item_object_sbss_00202288 = s;
     }
     return s;
 }
@@ -279,7 +279,7 @@ Node *ItemObj_Drop(s32 *owner, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b,
 static inline void update_ItemObj_Drop(Obj_ItemObj_Drop *o) {
     Mtx m;
     Ent_ItemObj_Drop *e;
-    Ent_ItemObj_Drop *ents = gItemObjectSbss_002022B0;
+    Ent_ItemObj_Drop *ents = item_object_sbss_002022B0;
     if (o == NULL) return;
     if (o->f9C == -1) return;
     if (o->c1) {
@@ -299,11 +299,11 @@ Obj_ItemObj_Drop *ItemObj_SpawnThrown(s32 arg0, s16 id, Vec_ItemObj_Drop *a, Vec
     Obj_ItemObj_Drop *o;
     s32 k;
     Vec_ItemObj_Drop c;
-    ents = gItemObjectSbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&gItemObjectSpawnData_001F3820);
+    ents = item_object_sbss_002022B0;
+    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3820);
     side = -1;
-    if ((&gMapSbss_00201E80)[2] == gPlayerSbss_002022BC) side = 0;
-    if ((&gMapSbss_00201E80)[3] == gPlayerSbss_002022BC) side = 1;
+    if ((&map_sbss_00201E80)[2] == player_sbss_002022BC) side = 0;
+    if ((&map_sbss_00201E80)[3] == player_sbss_002022BC) side = 1;
     k = !side;
     o = ItemObj_AllocSlot(id, k);
     if (o == NULL) return NULL;
@@ -325,7 +325,7 @@ Obj_ItemObj_Drop *ItemObj_SpawnThrown(s32 arg0, s16 id, Vec_ItemObj_Drop *a, Vec
     sceVu0CopyVector(&o->d, d);
     update_ItemObj_Drop(o);
     D_004AC5A8[k][D_004AC5A4[k]++] = o;
-    if (gItemObjectSbss_00202288 == NULL) gItemObjectSbss_00202288 = o;
+    if (item_object_sbss_00202288 == NULL) item_object_sbss_00202288 = o;
     return o;
 }
 
@@ -333,7 +333,7 @@ Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
 static inline void update_ItemObj_SpawnFromMap(Obj_ItemObj_SpawnFromMap *o) {
     Rec40 m;
     Rec90b *e;
-    Rec90b *ents = gItemObjectSbss_002022B0;
+    Rec90b *ents = item_object_sbss_002022B0;
     if (o == NULL) return;
     if (o->f9C == -1) return;
     if (o->c1) {
@@ -353,14 +353,14 @@ Obj_ItemObj_SpawnFromMap *ItemObj_SpawnFromMap(s32 *arg0, s16 id, Vec *a, Vec *b
     Obj_ItemObj_SpawnFromMap *o;
     s16 *cnt;
     Vec c;
-    ents = gItemObjectSbss_002022B0;
+    ents = item_object_sbss_002022B0;
     c = D_001F3810;
     side = -1;
-    if ((&gMapSbss_00201E80)[2] == (s32)arg0) side = 0;
-    if ((&gMapSbss_00201E80)[3] == (s32)arg0) side = 1;
-    cnt = (s16 *)&gItemObjectSpawnBss_004AC5A0.raw[side];
+    if ((&map_sbss_00201E80)[2] == (s32)arg0) side = 0;
+    if ((&map_sbss_00201E80)[3] == (s32)arg0) side = 1;
+    cnt = (s16 *)&item_object_spawn_bss_004AC5A0.raw[side];
     if (!(*(volatile s16 *)cnt < 0x40)) return NULL;
-    o = &gItemObjectBss_004AE370[side][*(volatile s16 *)cnt];
+    o = &item_object_bss_004AE370[side][*(volatile s16 *)cnt];
     if (o->f9C != -1) ItemObj_Free(o);
     o->f9C = id;
     o->fAA = 0;
@@ -383,14 +383,14 @@ Obj_ItemObj_SpawnFromMap *ItemObj_SpawnFromMap(s32 *arg0, s16 id, Vec *a, Vec *b
     if (arg0 != NULL) Map_CopyOrigin(*arg0, &o->d);
     update_ItemObj_SpawnFromMap(o);
     (*cnt)++;
-    if (gItemObjectSbss_00202288 == NULL) gItemObjectSbss_00202288 = o;
+    if (item_object_sbss_00202288 == NULL) item_object_sbss_00202288 = o;
     return o;
 }
 
 static inline void update_ItemObj_SpawnFromSource(Obj_ItemObj_SpawnFromSource *o) {
     Rec40 m;
     Rec90b *e;
-    Rec90b *ents = gItemObjectSbss_002022B0;
+    Rec90b *ents = item_object_sbss_002022B0;
     if (o == NULL) return;
     if (o->f9C == -1) return;
     if (o->c1) {
@@ -409,14 +409,14 @@ Obj_ItemObj_SpawnFromSource *ItemObj_SpawnFromSource(s32 arg0, Src *arg1, u16 ar
     s32 side;
     s32 k;
     Obj_ItemObj_SpawnFromSource *o;
-    ents = gItemObjectSbss_002022B0;
+    ents = item_object_sbss_002022B0;
     side = -1;
-    if ((&gMapSbss_00201E80)[2] == gPlayerSbss_002022BC) side = 0;
-    if ((&gMapSbss_00201E80)[3] == gPlayerSbss_002022BC) side = 1;
+    if ((&map_sbss_00201E80)[2] == player_sbss_002022BC) side = 0;
+    if ((&map_sbss_00201E80)[3] == player_sbss_002022BC) side = 1;
     k = !side;
     if (arg2 >= 0x40) return NULL;
-    if (arg2 >= gItemObjectSpawnBss_004AC5A0.raw[k]) gItemObjectSpawnBss_004AC5A0.raw[k] = arg2 + 1;
-    o = &gItemObjectBss_004AE370[k][arg2];
+    if (arg2 >= item_object_spawn_bss_004AC5A0.raw[k]) item_object_spawn_bss_004AC5A0.raw[k] = arg2 + 1;
+    o = &item_object_bss_004AE370[k][arg2];
     if (o->f9C != -1) ItemObj_Free(o);
     o->f9C = arg1->f18;
     o->fAA = arg1->f1C;
@@ -433,7 +433,7 @@ Obj_ItemObj_SpawnFromSource *ItemObj_SpawnFromSource(s32 arg0, Src *arg1, u16 ar
     Map_DecodeTransform(arg1, &o->a, &o->b, &o->c);
     sceVu0CopyVector(&o->d, arg3);
     update_ItemObj_SpawnFromSource(o);
-    if (gItemObjectSbss_00202288 == NULL) gItemObjectSbss_00202288 = o;
+    if (item_object_sbss_00202288 == NULL) item_object_sbss_00202288 = o;
     return o;
 }
 
@@ -457,8 +457,8 @@ void ItemObj_Free(O *o) {
 
     if (o == 0) return;
     if (o->m9C == -1) return;
-    if (o == gItemObjectSbss_00202288) {
-        gItemObjectSpawnSbss_0020228C = 1;
+    if (o == item_object_sbss_00202288) {
+        item_object_spawn_sbss_0020228C = 1;
     }
     if (o->mA8.b & 1) {
         if (o->mB8 != 0) {
@@ -472,7 +472,7 @@ void ItemObj_Free(O *o) {
                 Sfx_Release(o->mC0[k / 2][k % 2]);
             }
         }
-        Mdl_DestroyInstance(gItemObjectSbss_002022A0, o->m84);
+        Mdl_DestroyInstance(item_object_sbss_002022A0, o->m84);
         o->m84 = 0;
     }
     o->m9C = -1;
@@ -488,17 +488,17 @@ void ItemObj_Free(O *o) {
         o->m9C = -1;
         o->m9E = 1;
         for (t = 0; t < 2; t++) {
-            for (k = 0; k < gItemObjectSpawnBss_004AC5A0.g.n[t]; k++) {
-                if (gItemObjectSpawnBss_004AC5A0.g.list[t][k] == o) break;
+            for (k = 0; k < item_object_spawn_bss_004AC5A0.g.n[t]; k++) {
+                if (item_object_spawn_bss_004AC5A0.g.list[t][k] == o) break;
             }
-            if (k >= gItemObjectSpawnBss_004AC5A0.g.n[t]) continue;
+            if (k >= item_object_spawn_bss_004AC5A0.g.n[t]) continue;
             goto cond;
         body:
-            gItemObjectSpawnBss_004AC5A0.g.list[t][k] = gItemObjectSpawnBss_004AC5A0.g.list[t][k + 1];
+            item_object_spawn_bss_004AC5A0.g.list[t][k] = item_object_spawn_bss_004AC5A0.g.list[t][k + 1];
             k++;
         cond:
-            if (k < gItemObjectSpawnBss_004AC5A0.g.n[t] - 1) goto body;
-            gItemObjectSpawnBss_004AC5A0.g.n[t]--;
+            if (k < item_object_spawn_bss_004AC5A0.g.n[t] - 1) goto body;
+            item_object_spawn_bss_004AC5A0.g.n[t]--;
             break;
         }
         break;
@@ -519,11 +519,11 @@ void ItemObj_FreeOwned(s32 * a0) {
     s32 i;
     Obj3D *o;
     k = -1;
-    if (((s32 **)&gMapSbss_00201E80)[2] == a0) k = 0;
-    if (((s32 **)&gMapSbss_00201E80)[3] == a0) k = 1;
-    for (i = 0, o = gItemObjectBss_004AE370[k]; i < 64; i++, o++) ItemObj_Free(o);
-    for (i = 0, o = gItemObjectBss_004AC970[k]; i < 16; i++, o++) ItemObj_Free(o);
-    gItemObjectSpawnBss_004AC5A0.raw[k] = 0;
+    if (((s32 **)&map_sbss_00201E80)[2] == a0) k = 0;
+    if (((s32 **)&map_sbss_00201E80)[3] == a0) k = 1;
+    for (i = 0, o = item_object_bss_004AE370[k]; i < 64; i++, o++) ItemObj_Free(o);
+    for (i = 0, o = item_object_bss_004AC970[k]; i < 16; i++, o++) ItemObj_Free(o);
+    item_object_spawn_bss_004AC5A0.raw[k] = 0;
     D_004AC5A4[k] = 0;
 }
 
@@ -536,21 +536,21 @@ void ItemObj_FreeAll(void) {
     s32 var_16_3;
     s32 var_16_2;
 
-    if ((*gItemObjectBss_004B4B80) != 0) {
-        Pool_Free((void *)(gItemObjectSbss_00202290), (void *)((*gItemObjectBss_004B4B80)));
+    if ((*item_object_bss_004B4B80) != 0) {
+        Pool_Free((void *)(item_object_sbss_00202290), (void *)((*item_object_bss_004B4B80)));
     }
-    if ((*gItemObjectBss_004B4B74) != 0) {
-        Task_RunWrap((*gItemObjectBss_004B4B74));
-        (*gItemObjectBss_004B4B74) = 0;
+    if ((*item_object_bss_004B4B74) != 0) {
+        Task_RunWrap((*item_object_bss_004B4B74));
+        (*item_object_bss_004B4B74) = 0;
     }
-    (*gItemObjectBss_004B4B80) = 0;
+    (*item_object_bss_004B4B80) = 0;
     var_17 = 0;
-    (*gItemObjectBss_004B4B74) = 0;
-    var_16 = (u8 *) (gItemObjectBss_004AE370);
-    gItemObjectSbss_00202288 = 0;
-    (*gItemObjectBss_004B4B70) = 0;
-    gItemObjectSpawnSbss_0020228C = 0;
-    (*gItemObjectBss_004B4B88) = 0;
+    (*item_object_bss_004B4B74) = 0;
+    var_16 = (u8 *) (item_object_bss_004AE370);
+    item_object_sbss_00202288 = 0;
+    (*item_object_bss_004B4B70) = 0;
+    item_object_spawn_sbss_0020228C = 0;
+    (*item_object_bss_004B4B88) = 0;
     do {
         ItemObj_Free(var_16);
         ItemObj_Free(var_16 + 0x3400);
@@ -558,7 +558,7 @@ void ItemObj_FreeAll(void) {
         var_16 += 0xD0;
     } while (var_17 < 0x40);
     var_16_2 = 0;
-    var_17_2 = (u8 *) (gItemObjectBss_004AC970);
+    var_17_2 = (u8 *) (item_object_bss_004AC970);
     do {
         ItemObj_Free(var_17_2);
         ItemObj_Free(var_17_2 + 0xD00);
@@ -566,13 +566,13 @@ void ItemObj_FreeAll(void) {
         var_17_2 += 0xD0;
     } while (var_16_2 < 0x10);
     var_16_3 = 0;
-    var_17_3 = (u8 *) (gItemObjectSpawnBss_004AC630);
+    var_17_3 = (u8 *) (item_object_spawn_bss_004AC630);
     do {
         ItemObj_Free(var_17_3);
         var_16_3 += 1;
         var_17_3 += 0xD0;
     } while (var_16_3 < 4);
-    gItemObjectSpawnBss_004AC5A0.raw[0] = 0;
+    item_object_spawn_bss_004AC5A0.raw[0] = 0;
     (*D_004AC5A2) = 0;
     (*D_004AC5A4) = 0;
     (*D_004AC5A6) = 0;
@@ -582,42 +582,42 @@ void ItemObj_FreeAll(void) {
 void ItemObj_SetPools(void * arg0_in, s32 arg1) {
     s32 arg0 = (s32)arg0_in;
 
-    gItemObjectSbss_00202290 = arg0;
-    gItemObjectSbss_002022A0 = arg1;
+    item_object_sbss_00202290 = arg0;
+    item_object_sbss_002022A0 = arg1;
     ItemObj_ClearTables();
 }
 
 
 void ItemObj_Init(void) {
     ItemObj_ClearTables();
-    memset(gItemObjectBss_004B4B70, 0, 0x1C);
+    memset(item_object_bss_004B4B70, 0, 0x1C);
     Task_Register(ItemMdl_Update);
-    if ((*gItemObjectBss_004B4B80) != 0) {
-        Pool_Free((void *)(gItemObjectSbss_00202290), (void *)((*gItemObjectBss_004B4B80)));
+    if ((*item_object_bss_004B4B80) != 0) {
+        Pool_Free((void *)(item_object_sbss_00202290), (void *)((*item_object_bss_004B4B80)));
     }
-    if ((*gItemObjectBss_004B4B74) != 0) {
-        Task_RunWrap((*gItemObjectBss_004B4B74));
-        (*gItemObjectBss_004B4B74) = 0;
+    if ((*item_object_bss_004B4B74) != 0) {
+        Task_RunWrap((*item_object_bss_004B4B74));
+        (*item_object_bss_004B4B74) = 0;
     }
-    (*gItemObjectBss_004B4B80) = 0;
-    gItemObjectSbss_00202288 = 0;
-    (*gItemObjectBss_004B4B74) = 0;
-    gItemObjectSpawnSbss_0020228C = 0;
-    (*gItemObjectBss_004B4B70) = 0;
-    (*gItemObjectBss_004B4B88) = 0;
+    (*item_object_bss_004B4B80) = 0;
+    item_object_sbss_00202288 = 0;
+    (*item_object_bss_004B4B74) = 0;
+    item_object_spawn_sbss_0020228C = 0;
+    (*item_object_bss_004B4B70) = 0;
+    (*item_object_bss_004B4B88) = 0;
 }
 
 static inline void init(Obj3D *e, s16 t) { e->x9C = -1; e->x9E = t; e->xB4 = 1.0f; e->xAE = -1; e->xA7 = -1; }
 
 void ItemObj_ClearTables(void) {
     u32 i;
-    memset((void *)&gItemObjectSpawnBss_004AC5A0, 0, 0x88);
-    memset(gItemObjectBss_004AE370, 0, 0x6800);
-    memset(gItemObjectBss_004AC970, 0, 0x1A00);
-    memset(gItemObjectSpawnBss_004AC630, 0, 0x340);
-    for (i = 0; i < 64; i++) { init(&gItemObjectBss_004AE370[0][i], 0); init(&gItemObjectBss_004AE370[1][i], 0); }
-    for (i = 0; i < 16; i++) { init(&gItemObjectBss_004AC970[0][i], 1); init(&gItemObjectBss_004AC970[1][i], 1); }
-    init(&gItemObjectSpawnBss_004AC630[0], 2); init(&gItemObjectSpawnBss_004AC630[1], 2); init(&gItemObjectSpawnBss_004AC630[2], 2); init(&gItemObjectSpawnBss_004AC630[3], 2);
+    memset((void *)&item_object_spawn_bss_004AC5A0, 0, 0x88);
+    memset(item_object_bss_004AE370, 0, 0x6800);
+    memset(item_object_bss_004AC970, 0, 0x1A00);
+    memset(item_object_spawn_bss_004AC630, 0, 0x340);
+    for (i = 0; i < 64; i++) { init(&item_object_bss_004AE370[0][i], 0); init(&item_object_bss_004AE370[1][i], 0); }
+    for (i = 0; i < 16; i++) { init(&item_object_bss_004AC970[0][i], 1); init(&item_object_bss_004AC970[1][i], 1); }
+    init(&item_object_spawn_bss_004AC630[0], 2); init(&item_object_spawn_bss_004AC630[1], 2); init(&item_object_spawn_bss_004AC630[2], 2); init(&item_object_spawn_bss_004AC630[3], 2);
 }
 
 
@@ -635,19 +635,19 @@ s32 Item_GetCategory(s32 arg0) {
 }
 
 E * Item_GetData(s16 i) {
-    if (gItemObjectSbss_002022B0 && i > 0 && i <= 0x3FF)
-        return &gItemObjectSbss_002022B0[i];
+    if (item_object_sbss_002022B0 && i > 0 && i <= 0x3FF)
+        return &item_object_sbss_002022B0[i];
     return NULL;
 }
 
 
 ItemDefinition *Item_GetTable(void) {
-    return (ItemDefinition *)(*(s32 *)&gItemObjectSbss_002022B0);
+    return (ItemDefinition *)(*(s32 *)&item_object_sbss_002022B0);
 }
 
 #define B(d, s) M2C_FIELD(p, u8 *, d) = M2C_FIELD(e, u8 *, s)
 #define H(d, s) M2C_FIELD(p, u16 *, d) = M2C_FIELD(e, u16 *, s)
-static inline u8 *lookup(s16 id) { if (((u8 *)gItemObjectSbss_002022B0) != NULL && id > 0 && id < 0x400) return ((u8 *)gItemObjectSbss_002022B0) + id * 0x90; return NULL; }
+static inline u8 *lookup(s16 id) { if (((u8 *)item_object_sbss_002022B0) != NULL && id > 0 && id < 0x400) return ((u8 *)item_object_sbss_002022B0) + id * 0x90; return NULL; }
 
 void Item_LoadTables(s8 *arg0) {
     u32 sz;
@@ -707,15 +707,15 @@ s32 Item_LoadTableB(s8 * a) {
     switch (p[0]) {
     case 0x4D505449:
         q = (s32)p + 0x10;
-        gItemObjectSbss_002022B0 = (u8 *)(q + 0x10 + ((*(u32 *)(q + 0xC) + 0xF) & ~0xF));
+        item_object_sbss_002022B0 = (u8 *)(q + 0x10 + ((*(u32 *)(q + 0xC) + 0xF) & ~0xF));
         break;
     }
     return 0;
 }
 
 /* .data */
-Vec gItemObjectSpawnData_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec gItemObjectSpawnData_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 /* .bss */
-volatile U_SpawnLists gItemObjectSpawnBss_004AC5A0;
+volatile U_SpawnLists item_object_spawn_bss_004AC5A0;

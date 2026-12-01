@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-/* Sound channel (gSoundBankLoadBss_0022CBC0, 63 of them). */
+/* Sound channel (sound_bank_load_bss_0022CBC0, 63 of them). */
 typedef struct {
     s8 x0;
     s8 x1;
@@ -56,7 +56,7 @@ typedef struct {
     u8 pad6F[0x11];
 } SndCh;
 
-/* Streamed music (gBgmBss_004B9FA0). */
+/* Streamed music (bgm_bss_004B9FA0). */
 typedef struct {
     s32 x0;
     s32 x4;

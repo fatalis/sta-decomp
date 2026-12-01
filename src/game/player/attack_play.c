@@ -25,7 +25,7 @@ void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
     f32 *p;
     s8 *base;
     p = tbl + s->xE + s->xC;
-    base = (s8 *)(gSfxAllSbss_00201F2C * (m->m6 * 0x140 + 0x200) + (s32)m->m40);
+    base = (s8 *)(sfx_all_sbss_00201F2C * (m->m6 * 0x140 + 0x200) + (s32)m->m40);
     sceVu0CopyVector(&v, base + (id + 1) * 0x140 + 0xF0);
     Snd_PlaySeAt(s->xA, (s32)*p, &v);
 }
@@ -45,7 +45,7 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
     Src *src;
     s32 k;
 
-    s4 = (s8 *)((s32)a0 + 0x40) + gSfxAllSbss_00201F2C * (a0->x6 * 0x140 + 0x200);
+    s4 = (s8 *)((s32)a0 + 0x40) + sfx_all_sbss_00201F2C * (a0->x6 * 0x140 + 0x200);
     base = &tbl[e->xE];
     s5 = (f32 *)&base[e->xC];
     id = base[0];

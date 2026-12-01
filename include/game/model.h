@@ -76,6 +76,6 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src);
 MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in);
 s32 Tex_FindAnim(s32 arg0_in);
 void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2);
-extern const s8 gTextureFindRodata_001FB909[0x1] __attribute__((aligned(1)));
-extern const s8 gTextureFindRodata_001FB90A[0x1] __attribute__((aligned(2)));
+extern const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1)));
+extern const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2)));
 #endif

@@ -134,7 +134,7 @@ s32 Coll_CapsuleVsMesh(CollMeshHit *out, CollMeshOffsets lst, u8 *base, Collisio
     sceVu0ApplyMatrix(&CD[0], &m250, &S[0]);
     sceVu0ApplyMatrix(&CD[1], &m250, &S[1]);
     sceVu0CopyMatrix(&m210, m);
-    sceVu0CopyVector(&m210.m[3], &gZeroVec_003139A0);
+    sceVu0CopyVector(&m210.m[3], &zero_vec_003139A0);
     cnt = h;
     msk = mask;
     for (i = 0; i < 8; i++) {

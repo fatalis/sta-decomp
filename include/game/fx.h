@@ -1,6 +1,6 @@
-/* Effects: instances (gSfxSystemBss_003407E0, 0x100 of 0xED0 bytes), the nodes of
+/* Effects: instances (sfx_system_bss_003407E0, 0x100 of 0xED0 bytes), the nodes of
  * their data (24 of 0x80 in each) and the particles of all of them (the pool
- * gSfxSystemSbss_00201FC0, 0x120 each; Fx_SpawnParticle fills one).
+ * sfx_system_sbss_00201FC0, 0x120 each; Fx_SpawnParticle fills one).
  * Members named xNN are not understood. */
 #ifndef GAME_FX_H
 #define GAME_FX_H
@@ -231,7 +231,7 @@ typedef struct {
     u8 x115[0xB];
 } FxParticle;
 
-/* The particle pool's lists (gSfxSystemSbss_00201FD4), by particle index; 0xFFFF ends one. */
+/* The particle pool's lists (sfx_system_sbss_00201FD4), by particle index; 0xFFFF ends one. */
 typedef struct { u16 prev; u16 next; u16 sibling; } FxLink;
 
 #endif

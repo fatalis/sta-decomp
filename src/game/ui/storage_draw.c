@@ -6,7 +6,7 @@
 typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
-extern Rec20a gStorageDrawData_001F32F0;
+extern Rec20a storage_draw_data_001F32F0;
 void Storage_DrawStatus(u8 *unused, f32 f);
 void Storage_Update(S *arg0);
 void StorageProc_Pos(s32 arg0, void *arg1, void *arg2);
@@ -26,17 +26,17 @@ void Storage_Draw(u8 * arg0) {
     ColorWord c;
 
     Menu_SetFlags(0xC);
-    if (!(gStorageDrawSdata_00201D90 <= -2.49f)) {
-        Storage_DrawStatus(arg0, gStorageDrawSdata_00201D90);
+    if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
+        Storage_DrawStatus(arg0, storage_draw_sdata_00201D90);
     }
     if (arg0[8] == 0x1F) {
-        gStorageDrawSdata_00201D90 = Approachf(gStorageDrawSdata_00201D90, -0.02f, 3.5f);
+        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (D_004A4350[0] >= 0) {
             Text_Draw((s32)Msg_GetText(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
         }
     } else {
-        gStorageDrawSdata_00201D90 = Approachf(gStorageDrawSdata_00201D90, -2.99f, 3.5f);
+        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -2.99f, 3.5f);
     }
 }
 
@@ -50,8 +50,8 @@ void Storage_Open(Word1 * p) {
     switch (p->x0) {
     case 0x19:
         D_004A4350[0] = 0;
-        q = gStorageDrawData_001F32F0;
-        a.p = gStorageDrawData_001F32A0;
+        q = storage_draw_data_001F32F0;
+        a.p = storage_draw_data_001F32A0;
         a.n = 4;
         a.fn = Storage_GetEntry;
         a.f = -3.0f;
@@ -88,8 +88,8 @@ void Storage_Update(S *arg0) {
             var_s0 = 0;
         }
     } else if (temp_v1 & 0x2000) {
-        gShopDrawBss_004A3320[0] = var_s0 + 1;
-        arg0->b9 = gShopDrawBss_004A3320[0];
+        shop_draw_bss_004A3320[0] = var_s0 + 1;
+        arg0->b9 = shop_draw_bss_004A3320[0];
         arg0->b8 = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
@@ -123,4 +123,4 @@ void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
 }
 
 /* .rodata */
-const int gStorageDrawRodata_001FD82C[0x1] = { 0 };
+const int storage_draw_rodata_001FD82C[0x1] = { 0 };

@@ -28,7 +28,7 @@ typedef struct {
     u8 pad64[0x1C];
 } B;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 f12; u8 pad13[9]; Key x1C; u8 pad20[0x20]; } C;
-extern Big gGlowInitBss_0030D0E0;
+extern Big glow_init_bss_0030D0E0;
 void Sfx_SetFlag(FxInstance *, int);
 void * Mdl_GetFrameData(void *);
 void Map_BuildNodeMatrix(void *, void *);
@@ -103,7 +103,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         k = a->x21;
         if (b->idx != 0xFF) k = (s8)b->idx;
         if ((s8)k == -1) {
-            src = &gGlowInitBss_0030D0E0;
+            src = &glow_init_bss_0030D0E0;
         } else {
             src = &((Big *)o->x188)[(s8)k];
         }

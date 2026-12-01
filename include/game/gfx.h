@@ -16,14 +16,14 @@ typedef union { u128 q; u64 d[2]; } Rec10F;
 
 extern f32 D_002F1AD4[];
 extern s32 D_0030D188[];
-extern Mtx gGameMainBss_002F1680;
-extern s32 gGlowInitBss_0030D184[];
-extern volatile u64 gGsPacketBss_002F1420[0xe];
-extern volatile u64 gGsPacketBss_002F1510[0xe];
-extern Mtx gMdlDrawWithOverlayBss_002F15C0;
-extern u8 gScreenFxBss_002F2078[];
-extern const s8 gTextureFindRodata_001FB8F8[];
-extern const s8 gTextureFindRodata_001FB908[];
+extern Mtx game_main_bss_002F1680;
+extern s32 glow_init_bss_0030D184[];
+extern volatile u64 gs_packet_bss_002F1420[0xe];
+extern volatile u64 gs_packet_bss_002F1510[0xe];
+extern Mtx mdl_draw_with_overlay_bss_002F15C0;
+extern u8 screen_fx_bss_002F2078[];
+extern const s8 texture_find_rodata_001FB8F8[];
+extern const s8 texture_find_rodata_001FB908[];
 
 void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col);
 void Fog_ApplyDefault(void);
@@ -113,9 +113,9 @@ void Tex_RegisterTtix(s32 ** arg0);
 void Tex_ReleaseList(s32 p_in);
 void Weather_RespawnParticle(s32 a0_in);
 
-extern s32 gGameMainBss_002F1948[];
-extern u32 gGsPacketBss_002F199C[];
-extern Vec gPlayerData_001F2070[];
+extern s32 game_main_bss_002F1948[];
+extern u32 gs_packet_bss_002F199C[];
+extern Vec player_data_001F2070[];
 
 
 /* Functions the game's units call across files. */

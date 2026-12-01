@@ -24,9 +24,9 @@ typedef struct {
 } A;
 extern s16 D_00202352;
 extern s16 D_00202356;
-SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-extern const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4)));
+SpriteRect credits_data_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect credits_data_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void CreditsProc_DrawText(A * o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
@@ -51,47 +51,47 @@ void Credits_DrawFrame(void) {
 
     l = *MenuLayout_Get(3);
     base = (s32)MenuLayout_GetSub((s32)(3));
-    if (gCreditsSbss_00202334 > 45.0f && gCreditsSbss_00202334 < 75.0f) {
-        gCreditsSbss_00202350 = 127.0f * (gCreditsSbss_00202334 - 45.0f) / 30.0f;
+    if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
+        credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
-    if (gCreditsSbss_00202334 > 30.0f && gCreditsSbss_00202334 < 60.0f) {
-        D_00202352 = 127.0f * (gCreditsSbss_00202334 - 30.0f) / 30.0f;
+    if (credits_sbss_00202334 > 30.0f && credits_sbss_00202334 < 60.0f) {
+        D_00202352 = 127.0f * (credits_sbss_00202334 - 30.0f) / 30.0f;
     }
-    if (gCreditsSbss_00202334 > 75.0f && gCreditsSbss_00202334 < 105.0f) {
-        gCreditsSbss_00202354 = 127.0f * (gCreditsSbss_00202334 - 75.0f) / 30.0f;
+    if (credits_sbss_00202334 > 75.0f && credits_sbss_00202334 < 105.0f) {
+        credits_sbss_00202354 = 127.0f * (credits_sbss_00202334 - 75.0f) / 30.0f;
     }
-    if (gCreditsSbss_00202334 > 90.0f && gCreditsSbss_00202334 < 120.0f) {
-        D_00202356 = 127.0f * (gCreditsSbss_00202334 - 90.0f) / 30.0f;
+    if (credits_sbss_00202334 > 90.0f && credits_sbss_00202334 < 120.0f) {
+        D_00202356 = 127.0f * (credits_sbss_00202334 - 90.0f) / 30.0f;
     }
-    if (gCreditsSbss_00202334 < 30.0f) {
-        gCreditsSbss_0020233C = 127.0f * gCreditsSbss_00202334 / 30.0f;
-    } else if (gCreditsSbss_00202334 <= 60.0f) {
-        gCreditsSbss_0020233C += gCreditsSdata_00201E40;
-        if (gCreditsSbss_0020233C <= 0) {
-            gCreditsSbss_0020233C = 0;
-            gCreditsSdata_00201E40 = 1;
+    if (credits_sbss_00202334 < 30.0f) {
+        credits_sbss_0020233C = 127.0f * credits_sbss_00202334 / 30.0f;
+    } else if (credits_sbss_00202334 <= 60.0f) {
+        credits_sbss_0020233C += credits_sdata_00201E40;
+        if (credits_sbss_0020233C <= 0) {
+            credits_sbss_0020233C = 0;
+            credits_sdata_00201E40 = 1;
         }
-        if (gCreditsSbss_0020233C >= 0x7F) {
-            gCreditsSbss_0020233C = 0x7F;
-            gCreditsSdata_00201E40 = -1;
+        if (credits_sbss_0020233C >= 0x7F) {
+            credits_sbss_0020233C = 0x7F;
+            credits_sdata_00201E40 = -1;
         }
-    } else if (gCreditsSbss_00202334 < 1800.0f) {
-        gCreditsSbss_0020233C += gCreditsSdata_00201E40;
-        if (gCreditsSbss_0020233C <= 0) {
-            gCreditsSbss_0020233C = 0;
-            gCreditsSdata_00201E40 = 1;
+    } else if (credits_sbss_00202334 < 1800.0f) {
+        credits_sbss_0020233C += credits_sdata_00201E40;
+        if (credits_sbss_0020233C <= 0) {
+            credits_sbss_0020233C = 0;
+            credits_sdata_00201E40 = 1;
         }
-        if (gCreditsSbss_0020233C >= 0x7F) {
-            gCreditsSbss_0020233C = 0x7F;
-            gCreditsSdata_00201E40 = -1;
+        if (credits_sbss_0020233C >= 0x7F) {
+            credits_sbss_0020233C = 0x7F;
+            credits_sdata_00201E40 = -1;
         }
     } else {
-        gCreditsSbss_0020233C += gCreditsSdata_00201E40;
-        if (gCreditsSbss_0020233C <= 0) {
-            gCreditsSbss_0020233C = 0;
+        credits_sbss_0020233C += credits_sdata_00201E40;
+        if (credits_sbss_0020233C <= 0) {
+            credits_sbss_0020233C = 0;
         }
-        if (gCreditsSbss_0020233C >= 0x7F) {
-            gCreditsSbss_0020233C = 0x7F;
+        if (credits_sbss_0020233C >= 0x7F) {
+            credits_sbss_0020233C = 0x7F;
         }
     }
     for (i = 0; i < l->n; i++) {
@@ -104,54 +104,54 @@ void Credits_Update(O * o) {
 
     Credits_HandleEvent(o);
     if (o->x0 != 0x16) return;
-    if (gCreditsSbss_00202348 != 5) {
-        D_00202356 = (127.0f * (15.0f - (gCreditsSbss_00202334 - gCreditsSbss_00202338))) / 15.0f;
-        if (!(gCreditsSbss_00202334 < 15.0f + gCreditsSbss_00202338)) {
-            o->x8 = gCreditsSbss_00202348;
+    if (credits_sbss_00202348 != 5) {
+        D_00202356 = (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
+        if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
+            o->x8 = credits_sbss_00202348;
             o->x4 = 0;
             o->x0 = 0x1A;
         }
     } else {
-        if (!(gCreditsSbss_00202334 <= 100.0f) && (o->x4 & 0x6008)) {
+        if (!(credits_sbss_00202334 <= 100.0f) && (o->x4 & 0x6008)) {
             Snd_PlaySe(0x69, o->xE);
-            gCreditsSbss_00202348 = 6;
-            gCreditsSbss_00202338 = gCreditsSbss_00202334;
+            credits_sbss_00202348 = 6;
+            credits_sbss_00202338 = credits_sbss_00202334;
             o->x8 = 6;
             o->f14.f.b5 = 0;
-            gCreditsSbss_00202340 = 0;
+            credits_sbss_00202340 = 0;
             o->x4 = 0;
             o->x0 = 0x1F;
             return;
         }
         if (o->x4 & 0x6008) {
             Snd_PlaySe(0x69, o->xE);
-            gCreditsSbss_00202348 = 6;
-            gCreditsSbss_00202338 = gCreditsSbss_00202334;
+            credits_sbss_00202348 = 6;
+            credits_sbss_00202338 = credits_sbss_00202334;
             o->x8 = 6;
             o->f14.f.b5 = 1;
-            gCreditsSbss_00202340 = 0;
+            credits_sbss_00202340 = 0;
             o->x4 = 0;
             o->x0 = 0x1F;
             return;
         }
-        if (!(gCreditsSbss_00202334 < 1800.0f)) {
+        if (!(credits_sbss_00202334 < 1800.0f)) {
             Strm_SetFadeStep(-0x444);
-            gCreditsSdata_00201E40 = -2;
-            if (!(gCreditsSbss_00202334 < 1830.0f)) {
+            credits_sdata_00201E40 = -2;
+            if (!(credits_sbss_00202334 < 1830.0f)) {
                 o->x8 = 4;
                 o->x4 = 0;
                 o->x0 = 0x1E;
                 Strm_Stop();
             } else {
-                v = (127.0f * (1830.0f - gCreditsSbss_00202334)) / 30.0f;
+                v = (127.0f * (1830.0f - credits_sbss_00202334)) / 30.0f;
                 D_00202356 = v;
-                gCreditsSbss_00202354 = v;
+                credits_sbss_00202354 = v;
                 D_00202352 = v;
-                gCreditsSbss_00202350 = v;
+                credits_sbss_00202350 = v;
             }
         }
     }
-    gCreditsSbss_00202334 += 1.0f;
+    credits_sbss_00202334 += 1.0f;
 }
 
 
@@ -163,10 +163,10 @@ void Credits_DrawBg(void) {
 
     l = MenuLayout_Get(3)[1];
     base = (s32)MenuLayout_GetSub((s32)(3));
-    gCreditsSdata_00201E48 += 4.0f;
-    if (!(gCreditsSdata_00201E48 <= 128.0f)) gCreditsSdata_00201E48 = 128.0f;
-    gCreditsSdata_00201E44 += 4.0f;
-    if (!(gCreditsSdata_00201E44 <= 128.0f)) gCreditsSdata_00201E44 = 128.0f;
+    credits_sdata_00201E48 += 4.0f;
+    if (!(credits_sdata_00201E48 <= 128.0f)) credits_sdata_00201E48 = 128.0f;
+    credits_sdata_00201E44 += 4.0f;
+    if (!(credits_sdata_00201E44 <= 128.0f)) credits_sdata_00201E44 = 128.0f;
     for (i = 0; i < l->n; i++) {
         it = &l->items[i];
         Ui_DrawList(it, base + it->idx * 8, CreditsProc_DrawText, 0);
@@ -182,8 +182,8 @@ void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
     SpriteRect s;
     Word1b col;
 
-    s = gCreditsData_001F3A10;
-    f = gCreditsSdata_00201E44;
+    s = credits_data_001F3A10;
+    f = credits_sdata_00201E44;
     s.x10 = o->x30;
     s.x14 = o->x34;
     col.w = 0x80808080;
@@ -200,7 +200,7 @@ void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
         Text_DrawScaledH(o->x38, -1, (s8 *)Msg_GetText(0x80), 0, col, o->x3C, 0.75f);
         return;
     case 0x64:
-        f = gCreditsSdata_00201E48;
+        f = credits_sdata_00201E48;
         col.w = o->x2C;
         f = f < 0.0f ? 0.0f : f;
         col.c.a = mu(col.c.a, f);
@@ -212,17 +212,17 @@ void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
         col.w = o->x2C;
-        col.c.a = col.c.a * gCreditsSbss_0020233C / 127;
-        if (gCreditsSbss_00202334 < 30.0f) {
+        col.c.a = col.c.a * credits_sbss_0020233C / 127;
+        if (credits_sbss_00202334 < 30.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
-        } else if (gCreditsSbss_00202334 <= 60.0f) {
+        } else if (credits_sbss_00202334 <= 60.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
         }
-        if (gCreditsSbss_00202340 == 0) {
-            gCreditsSbss_00202344 = gCreditsSbss_00202344 - (gCreditsSbss_00202344 - 32.0f) / 15.0f;
-            col.c.a = gCreditsSbss_00202344;
+        if (credits_sbss_00202340 == 0) {
+            credits_sbss_00202344 = credits_sbss_00202344 - (credits_sbss_00202344 - 32.0f) / 15.0f;
+            col.c.a = credits_sbss_00202344;
         } else {
-            gCreditsSbss_00202344 = u2f(col.c.a);
+            credits_sbss_00202344 = u2f(col.c.a);
         }
         col.c.r = 0x96;
         col.c.g = 0xAA;
@@ -247,7 +247,7 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
     Vec v;
     UiColor col;
 
-    t = gCreditsData_001F39F0[0];
+    t = credits_data_001F39F0[0];
     t.x10 = *(f32 *)(a0 + 0x30);
     t.x14 = *(f32 *)(a0 + 0x34);
     col.x0 = 0x80808080;
@@ -259,12 +259,12 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
         v.z = *(f32 *)(a0 + 0x8);
         v.y = *(f32 *)(a0 + 0x4);
         v.w = *(f32 *)(a0 + 0xC);
-        Color_Pulse(gHudDrawSbss_002020D4, &col);
+        Color_Pulse(hud_draw_sbss_002020D4, &col);
         Ui_DrawSprite(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
         break;
     case 0xC9:
         col.x0b[3] = D_00202356;
-        Text_Draw(gCreditsSdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
+        Text_Draw(credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
         break;
     }
 }
@@ -273,17 +273,17 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
 void Credits_HandleEvent(s32 *arg0) {
     switch (*arg0) {
     case 25:
-        gCreditsSbss_00202340 = 1;
-        (*(s32 *)&gCreditsSdata_00201E44) = 0xC3000000;
-        (*(s32 *)&gCreditsSdata_00201E48) = 0xC3000000;
-        gCreditsSbss_00202348 = 5;
-        gCreditsSbss_00202334 = 0;
-        gCreditsSbss_0020233C = 0;
+        credits_sbss_00202340 = 1;
+        (*(s32 *)&credits_sdata_00201E44) = 0xC3000000;
+        (*(s32 *)&credits_sdata_00201E48) = 0xC3000000;
+        credits_sbss_00202348 = 5;
+        credits_sbss_00202334 = 0;
+        credits_sbss_0020233C = 0;
         D_00202356 = 0;
-        gCreditsSbss_00202354 = 0;
+        credits_sbss_00202354 = 0;
         D_00202352 = 0;
-        gCreditsSbss_00202350 = 0;
-        Strm_PlayFile(gCreditsRodata_001FE730, 0, 1);
+        credits_sbss_00202350 = 0;
+        Strm_PlayFile(credits_rodata_001FE730, 0, 1);
         break;
     case 27:
     case 0:
@@ -296,5 +296,5 @@ void Credits_HandleEvent(s32 *arg0) {
 }
 
 /* .rodata */
-const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };

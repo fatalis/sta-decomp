@@ -4,14 +4,14 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/core.h"
-extern u8 gHudMarkerBss_004B4BE0[0x60];
+extern u8 hud_marker_bss_004B4BE0[0x60];
 s32 rand(void);
 s32 Rand_Next(void);
 
 void Hud_ResetMarkers(void)
 {
     s32 i;
-    HudMarkerSlot *e = ((HudMarkerSlot *)gHudMarkerBss_004B4BE0);
+    HudMarkerSlot *e = ((HudMarkerSlot *)hud_marker_bss_004B4BE0);
     for (i = 0; i < 2; i++, e++) {
         if (e->x4 > 0) {
             e->x4--;
@@ -27,7 +27,7 @@ void Hud_ResetMarkers(void)
 void Hud_RandomizeMarker(u8 *col) {
     s32 i;
     HudMarkerSlot *p;
-    for (i = 0, p = ((HudMarkerSlot *)gHudMarkerBss_004B4BE0); i < 2; i++, p++) {
+    for (i = 0, p = ((HudMarkerSlot *)hud_marker_bss_004B4BE0); i < 2; i++, p++) {
         p->x0 = 60;
         p->x4 = i * 2;
         p->x8 = 55 - (1 - i) * 2;
@@ -71,4 +71,4 @@ void Hud_AddMarker(f32 *a0, s32 a1) {
 }
 
 /* .bss */
-u8 gHudMarkerBss_004B4BE0[0x60];
+u8 hud_marker_bss_004B4BE0[0x60];

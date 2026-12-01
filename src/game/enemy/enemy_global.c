@@ -5,21 +5,21 @@ typedef struct { u8 b0 : 3; u8 b3 : 1; u8 b4 : 4; } F;
 extern F D_00222A53[];
 
 void Enemy_SetGlobalFlagF1C(s32 arg0) {
-    gEnemyGlobalSbss_00201F1C = arg0;
+    enemy_global_sbss_00201F1C = arg0;
 }
 
 
 u8 Enemy_GetGlobalFlagF1C(void) {
-    return gEnemyGlobalSbss_00201F1C;
+    return enemy_global_sbss_00201F1C;
 }
 
 void Enemy_SetAiDisabled(s32 arg0) {
-    gEnemyGlobalSbss_00201F18 = arg0;
+    enemy_global_sbss_00201F18 = arg0;
 }
 
 
 u8 Enemy_IsAiDisabled(void) {
-    return gEnemyGlobalSbss_00201F18;
+    return enemy_global_sbss_00201F18;
 }
 
 f32 Enemy_CalcSpeedScale(Actor *a) {

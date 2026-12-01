@@ -15,9 +15,9 @@ void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(Vec *, Vec *);
 f32 Vec_Distance(Vec *, Vec *);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
-extern Vec gZeroVec_003139A0;
-extern Mtx gMatrixFromData_001F2170;
-extern s32 **gPlayerSbss_002022BC;
+extern Vec zero_vec_003139A0;
+extern Mtx matrix_from_data_001F2170;
+extern s32 **player_sbss_002022BC;
 
 static inline s8 *find(u16 id) {
     s32 it = 0;
@@ -49,14 +49,14 @@ static inline void orbit(Vec *v, f32 t, s8 *p, FxParticle *o) {
     v->y = 100.0f * Angle_Wrap2PiB(a);
     v->z = 0.0f;
     v->w = 1.0f;
-    sceVu0RotMatrixY(wrapAngle(a), &m, &gMatrixFromData_001F2170);
+    sceVu0RotMatrixY(wrapAngle(a), &m, &matrix_from_data_001F2170);
     sceVu0ApplyMatrix(v, &m, v);
     sceVu0AddVector(v, Enemy_Ptr6F0(p), v);
     v->y += o->x54;
     v->w = 1.0f;
 }
 
-static inline s32 ok(void) { return gPlayerSbss_002022BC && *gPlayerSbss_002022BC; }
+static inline s32 ok(void) { return player_sbss_002022BC && *player_sbss_002022BC; }
 
 void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     ST st;
@@ -87,7 +87,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         o->vel.z = 0.0f;
         o->vel.w = 0.0f;
         done = 2.0f < o->xB4;
-        if (done) sceVu0CopyVector(&o->vel, &gZeroVec_003139A0);
+        if (done) sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
         break;
     case 1:
     case 2:
@@ -119,14 +119,14 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
             sceVu0ScaleVector(&d, &d, sp);
         }
         sceVu0AddVector(&o->pos, &o->pos, &d);
-        sceVu0CopyVector(&o->vel, &gZeroVec_003139A0);
+        sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
         if (s == 1) done = Vec_Distance((Vec *)(&v), (Vec *)(o)) < 300.0f;
         if (s == 2) done = h < o->xB4;
         if (s == 3) done = 1.8f * r < Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), (Vec *)(o));
         if (s == 4) {
             done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), (Vec *)(o)) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(p, ok() ? **gPlayerSbss_002022BC : 0, 3, 0);
+                EnemyScr_Event2015(p, ok() ? **player_sbss_002022BC : 0, 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);
             }
         }

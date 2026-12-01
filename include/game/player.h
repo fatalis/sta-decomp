@@ -33,7 +33,7 @@ typedef union { u128 q[4]; struct { Vec a; Vec b; Vec c; s32 hit; f32 t1; f32 t2
 
 typedef struct { u8 pad[0x30]; u32 x30[8]; s32 x50[8]; } Rec70;
 
-extern u16 gMapCommandBss_00317238[];
+extern u16 map_command_bss_00317238[];
 
 void Camera_SetParams(f32, f32, f32, f32);
 s32 Equip_CheckAmmo(s32);
@@ -135,5 +135,5 @@ void Player_ApplyEquipVisualB(ActorCtl *a0);
 u16 Stats_CalcMaxMp(s32 s_in);
 u16 Stats_CalcMaxHp(s32 s_in);
 void *PlayerData_GetEquipEntry(void);
-extern u8 gPlayerBss_004B4D10[0x10a0];
+extern u8 player_bss_004B4D10[0x10a0];
 #endif

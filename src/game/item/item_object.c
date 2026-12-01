@@ -141,20 +141,20 @@ typedef struct {
 } Obj_ItemObj_DropToGround;
 typedef struct { u8 pad[8]; u16 x8; u8 padA[0x90 - 0xA]; } Ent_ItemObj_AllocSlot;
 typedef struct { u8 pad[8]; Obj3D *t[2][16]; } Tbl;
-extern A *gItemObjectSbss_00202290;
-extern B *gItemObjectSbss_00202288;
-extern s32 *gItemObjectBss_004B4B80[];
+extern A *item_object_sbss_00202290;
+extern B *item_object_sbss_00202288;
+extern s32 *item_object_bss_004B4B80[];
 extern F3b D_00222A54[];
-extern s8 gLoadBuf_00270F40[];
-extern s32 gItemObjectBss_004B4B78[];
-extern s32 gItemObjectBss_004B4B7C[];
-extern ItemDefinition *gItemObjectSbss_002022B0;
-extern s8 gGlowInitBss_0030D0E0[];
-extern MapObjArea **gPlayerSbss_002022BC;
+extern s8 load_buf_00270F40[];
+extern s32 item_object_bss_004B4B78[];
+extern s32 item_object_bss_004B4B7C[];
+extern ItemDefinition *item_object_sbss_002022B0;
+extern s8 glow_init_bss_0030D0E0[];
+extern MapObjArea **player_sbss_002022BC;
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
-extern s32 gMapSbss_00201E80;
-extern Tbl gItemObjectSpawnBss_004AC5A0;
+extern s32 map_sbss_00201E80;
+extern Tbl item_object_spawn_bss_004AC5A0;
 void* ItemMdl_NextRequest(void);
 void ItemMdl_Spawn(Node *o, s32 *a1);
 s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
@@ -197,17 +197,17 @@ s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 /* .rodata */
 
 static inline void cleanup(void) {
-    if (gItemObjectBss_004B4B80[0]) Pool_Free(gItemObjectSbss_00202290, gItemObjectBss_004B4B80[0]);
-    if (gItemObjectBss_004B4B74[0]) {
-        Task_RunWrap(gItemObjectBss_004B4B74[0]);
-        gItemObjectBss_004B4B74[0] = 0;
+    if (item_object_bss_004B4B80[0]) Pool_Free(item_object_sbss_00202290, item_object_bss_004B4B80[0]);
+    if (item_object_bss_004B4B74[0]) {
+        Task_RunWrap(item_object_bss_004B4B74[0]);
+        item_object_bss_004B4B74[0] = 0;
     }
-    gItemObjectBss_004B4B80[0] = 0;
-    gItemObjectSbss_00202288 = 0;
-    gItemObjectBss_004B4B74[0] = 0;
-    gItemObjectSpawnSbss_0020228C = 0;
-    gItemObjectBss_004B4B70[0] = 0;
-    gItemObjectBss_004B4B88[0] = 0;
+    item_object_bss_004B4B80[0] = 0;
+    item_object_sbss_00202288 = 0;
+    item_object_bss_004B4B74[0] = 0;
+    item_object_spawn_sbss_0020228C = 0;
+    item_object_bss_004B4B70[0] = 0;
+    item_object_bss_004B4B88[0] = 0;
 }
 
 void ItemMdl_Update(void) {
@@ -222,62 +222,62 @@ void ItemMdl_Update(void) {
     s32 c;
     s32 k;
 
-    if (gItemObjectSbss_00202290 == NULL) return;
-    if (gItemObjectSbss_00202290->f18.f.b1 && gItemObjectSbss_00202290->x14 != 0) return;
-    if (gItemObjectSpawnSbss_0020228C != 0) {
+    if (item_object_sbss_00202290 == NULL) return;
+    if (item_object_sbss_00202290->f18.f.b1 && item_object_sbss_00202290->x14 != 0) return;
+    if (item_object_spawn_sbss_0020228C != 0) {
         cleanup();
         return;
     }
-    if (gItemObjectSbss_00202288 == 0) gItemObjectSbss_00202288 = ItemMdl_NextRequest();
-    if (gItemObjectSbss_00202288 == 0) return;
-    if (!gItemObjectSbss_00202288->fA8.f.b1) {
-        c = gItemObjectSbss_00202288->h9E == 2 && gItemObjectSbss_00202288->h9C >= 800;
-        k = gItemObjectSbss_00202288->h9C;
+    if (item_object_sbss_00202288 == 0) item_object_sbss_00202288 = ItemMdl_NextRequest();
+    if (item_object_sbss_00202288 == 0) return;
+    if (!item_object_sbss_00202288->fA8.f.b1) {
+        c = item_object_sbss_00202288->h9E == 2 && item_object_sbss_00202288->h9C >= 800;
+        k = item_object_sbss_00202288->h9C;
         if (c) sprintf(buf1, "equip/e%4.04dm.stm", k);
         else sprintf(buf1, "item/i%4.04dm.stm", k);
         strcpy(buf2, buf1);
-        if (gItemObjectBss_004B4B78) {
+        if (item_object_bss_004B4B78) {
             s = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
-            gItemObjectBss_004B4B78[0] = File_GetSectorOrSize((void *)(s));
+            item_object_bss_004B4B78[0] = File_GetSectorOrSize((void *)(s));
             File_Close((F_File_Close *)(s));
         }
-        gItemObjectBss_004B4B80[0] = (s32 *)Pool_Alloc((void *)(gItemObjectSbss_00202290), gItemObjectBss_004B4B78[0]);
-        gItemObjectBss_004B4B84[0] = 0;
-        gItemObjectBss_004B4B7C[0] = 0;
-        gItemObjectBss_004B4B74[0] = Task_SetPriorityWrap(buf2, 0x102, gLoadBuf_00270F40);
-        gItemObjectBss_004B4B7C[0] = Obj_FreeTimer(gItemObjectBss_004B4B74[0]);
-        Task_FlushWrap(gItemObjectBss_004B4B74[0], 0);
-        gItemObjectSbss_00202288->fA8.f.b1 = 1;
+        item_object_bss_004B4B80[0] = (s32 *)Pool_Alloc((void *)(item_object_sbss_00202290), item_object_bss_004B4B78[0]);
+        item_object_bss_004B4B84[0] = 0;
+        item_object_bss_004B4B7C[0] = 0;
+        item_object_bss_004B4B74[0] = Task_SetPriorityWrap(buf2, 0x102, load_buf_00270F40);
+        item_object_bss_004B4B7C[0] = Obj_FreeTimer(item_object_bss_004B4B74[0]);
+        Task_FlushWrap(item_object_bss_004B4B74[0], 0);
+        item_object_sbss_00202288->fA8.f.b1 = 1;
     }
-    switch (Task_KillWrap(gItemObjectBss_004B4B74[0])) {
+    switch (Task_KillWrap(item_object_bss_004B4B74[0])) {
     case 0:
         break;
     case 5:
-        n = gItemObjectBss_004B4B78[0] - gItemObjectBss_004B4B7C[0];
+        n = item_object_bss_004B4B78[0] - item_object_bss_004B4B7C[0];
         n = (n > 0x80000) ? 0x80000 : n;
         q = (s32)n >> 4;
         r = n - q * 16;
         FlushCache(0);
-        Dma_SprCopy(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0], gLoadBuf_00270F40, q);
-        if (r > 0) memcpy((void *)(*gItemObjectBss_004B4B80[0] + gItemObjectBss_004B4B7C[0] + q * 16), (gLoadBuf_00270F40 + q * 16), r);
-        gItemObjectBss_004B4B7C[0] += n;
-        Task_RemoveWrap(gItemObjectBss_004B4B74[0]);
+        Dma_SprCopy(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0], load_buf_00270F40, q);
+        if (r > 0) memcpy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0] + q * 16), (load_buf_00270F40 + q * 16), r);
+        item_object_bss_004B4B7C[0] += n;
+        Task_RemoveWrap(item_object_bss_004B4B74[0]);
         break;
     case 3:
     case 6:
-        if (gItemObjectBss_004B4B70[0] != 0) break;
-        p = *gItemObjectBss_004B4B80[0];
-        if (gItemObjectBss_004B4B88[0] == 0) {
-            if (Obj_SetTimerEx(gItemObjectBss_004B4B74[0], p, p, gItemObjectBss_004B4B78[0])) gItemObjectBss_004B4B88[0] = 1;
+        if (item_object_bss_004B4B70[0] != 0) break;
+        p = *item_object_bss_004B4B80[0];
+        if (item_object_bss_004B4B88[0] == 0) {
+            if (Obj_SetTimerEx(item_object_bss_004B4B74[0], p, p, item_object_bss_004B4B78[0])) item_object_bss_004B4B88[0] = 1;
         }
-        if (gItemObjectBss_004B4B88[0] != 0 && Obj_SetTimer(gItemObjectBss_004B4B74[0], 8) != 0) break;
-        gItemObjectBss_004B4B88[0] = 0;
-        gItemObjectBss_004B4B84[0] = (s32 *)Tex_LoadArchive(gItemObjectSbss_002022A0, gItemObjectBss_004B4B80[0]);
-        b = gItemObjectSbss_00202288;
-        b->x90 = Tex_FindAnim(*gItemObjectBss_004B4B84[0]);
-        ItemMdl_Spawn(gItemObjectSbss_00202288, gItemObjectBss_004B4B84[0]);
-        gItemObjectBss_004B4B80[0] = 0;
-        gItemObjectBss_004B4B70[0] = 1;
+        if (item_object_bss_004B4B88[0] != 0 && Obj_SetTimer(item_object_bss_004B4B74[0], 8) != 0) break;
+        item_object_bss_004B4B88[0] = 0;
+        item_object_bss_004B4B84[0] = (s32 *)Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B80[0]);
+        b = item_object_sbss_00202288;
+        b->x90 = Tex_FindAnim(*item_object_bss_004B4B84[0]);
+        ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B84[0]);
+        item_object_bss_004B4B80[0] = 0;
+        item_object_bss_004B4B70[0] = 1;
         cleanup();
         break;
     case 1:
@@ -307,7 +307,7 @@ void *ItemMdl_NextRequest(void) {
     s32 *var_2;
 
     var_6 = 0;
-    var_2_5 = (s32 *) (gItemObjectSpawnBss_004AC630);
+    var_2_5 = (s32 *) (item_object_spawn_bss_004AC630);
 loop_1:
     if (M2C_FIELD(var_2_5, s16 *, 0x9C) != -1) {
         temp_4 = M2C_FIELD(var_2_5, u8 *, 0xA8);
@@ -319,7 +319,7 @@ loop_1:
     var_2_5 = (s32*)((u8 *)var_2_5 + 0xD0);
     if (var_6 >= 4) {
         var_6_2 = 0;
-        var_2_4 = (s32 *) (gItemObjectBss_004AC970);
+        var_2_4 = (s32 *) (item_object_bss_004AC970);
 loop_7:
         if (M2C_FIELD(var_2_4, s16 *, 0x9C) != -1) {
             temp_4_2 = M2C_FIELD(var_2_4, u8 *, 0xA8);
@@ -331,7 +331,7 @@ loop_7:
         var_2_4 = (s32*)((u8 *)var_2_4 + 0xD0);
         if (var_6_2 >= 0x10) {
             var_6_3 = 0;
-            var_2_3 = (s32 *) (gItemObjectBss_004AD670);
+            var_2_3 = (s32 *) (item_object_bss_004AD670);
 loop_13:
             if (M2C_FIELD(var_2_3, s16 *, 0x9C) != -1) {
                 temp_4_3 = M2C_FIELD(var_2_3, u8 *, 0xA8);
@@ -343,7 +343,7 @@ loop_13:
             var_2_3 = (s32*)((u8 *)var_2_3 + 0xD0);
             if (var_6_3 >= 0x10) {
                 var_6_4 = 0;
-                var_2_2 = (s32 *) (gItemObjectBss_004AE370);
+                var_2_2 = (s32 *) (item_object_bss_004AE370);
 loop_19:
                 if (M2C_FIELD(var_2_2, s16 *, 0x9C) != -1) {
                     temp_4_4 = M2C_FIELD(var_2_2, u8 *, 0xA8);
@@ -355,7 +355,7 @@ loop_19:
                 var_2_2 = (s32*)((u8 *)var_2_2 + 0xD0);
                 if (var_6_4 >= 0x40) {
                     var_6_5 = 0;
-                    var_2 = (s32 *) (gItemObjectBss_004B1770);
+                    var_2 = (s32 *) (item_object_bss_004B1770);
 loop_25:
                     if (M2C_FIELD(var_2, s16 *, 0x9C) != -1) {
                         temp_4_5 = M2C_FIELD(var_2, u8 *, 0xA8);
@@ -380,7 +380,7 @@ loop_25:
 }
 
 static inline ItemDefinition *ent_ItemMdl_Update(s16 i) {
-    if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
+    if (item_object_sbss_002022B0 != NULL && i > 0 && i < 0x400) return &item_object_sbss_002022B0[i];
     return NULL;
 }
 
@@ -393,14 +393,14 @@ void ItemMdl_Spawn(Node *o, s32 *a1) {
     s32 i;
 
     e = ent_ItemMdl_Update(o->idx);
-    o->x84 = (M84 *)Mdl_CreateInstance((s32 *)(gItemObjectSbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
+    o->x84 = (M84 *)Mdl_CreateInstance((s32 *)(item_object_sbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
     o->x84->a->x24.f.b2 = 0;
-    save = gSfxAllSbss_00201F2C;
+    save = sfx_all_sbss_00201F2C;
     for (i = 0; i < 2; i++) {
-        gSfxAllSbss_00201F2C = i;
+        sfx_all_sbss_00201F2C = i;
         Mdl_UpdateBoneMatricesCur(o->x84->a, o);
     }
-    gSfxAllSbss_00201F2C = save;
+    sfx_all_sbss_00201F2C = save;
     o->xA8.f.b1 = 0;
     o->xA8.f.b0 = 1;
     o->xA8.f.b7 = 1;
@@ -432,7 +432,7 @@ void ItemMdl_Spawn(Node *o, s32 *a1) {
 
 static inline void update(Obj *o) {
     f32 tmp[16];
-    Bone *bones = gItemObjectSbss_002022B0;
+    Bone *bones = item_object_sbss_002022B0;
     if (o != NULL && o->bone != -1) {
         if (o->local) {
             Mtx_Compose(o, o->m[4], o->m[5], o->m[6]);
@@ -455,7 +455,7 @@ s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec * arg2_in) {
     Obj *o;
     Obj *row;
     if (id == 0) return 0;
-    for (i = 0, row = gItemObjectBss_004AE370[0]; i < 2; i++, row += 64) {
+    for (i = 0, row = item_object_bss_004AE370[0]; i < 2; i++, row += 64) {
         for (o = row, j = 0; j < 64; j++, o++) {
             if (o->busy == 0 && o->hide == 0 && o->pp != NULL && *o->pp != NULL && o->bone != -1 && **o->pp == key && o->id == id) {
                 sceVu0SubVector(o->m[4], arg2, o->m[7], id);
@@ -476,11 +476,11 @@ s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec * arg2_in) {
     s32 i;
     Obj3D *row;
 
-    sceVu0CopyVector(arg2, &gZeroVec_003139A0);
+    sceVu0CopyVector(arg2, &zero_vec_003139A0);
     if (arg1 == 0) {
         return 0;
     }
-    for (i = 0, row = gItemObjectBss_004AE370[0]; i < 2; i++, row += 64) {
+    for (i = 0, row = item_object_bss_004AE370[0]; i < 2; i++, row += 64) {
         for (p = row, j = 0; j < 0x40; j++, p++) {
             if (p->x9E == 0 && p->xA9.f.b2 == 0 && p->x8C != NULL && *p->x8C != NULL
                 && p->x9C != -1 && **p->x8C == arg0 && p->xAA == arg1) {
@@ -531,12 +531,12 @@ Obj3D *ItemObj_FindPickTarget(void) {
     best = NULL;
     dist = 1e8f;
     for (i = 0; i < 64; i++) {
-        ItemObj_TestPickRay(&gItemObjectBss_004AE370[0][i], &best, &dist);
-        ItemObj_TestPickRay(&gItemObjectBss_004AE370[1][i], &best, &dist);
+        ItemObj_TestPickRay(&item_object_bss_004AE370[0][i], &best, &dist);
+        ItemObj_TestPickRay(&item_object_bss_004AE370[1][i], &best, &dist);
     }
     for (i = 0; i < 16; i++) {
-        ItemObj_TestPickRay(&gItemObjectBss_004AC970[0][i], &best, &dist);
-        ItemObj_TestPickRay(&gItemObjectBss_004AC970[1][i], &best, &dist);
+        ItemObj_TestPickRay(&item_object_bss_004AC970[0][i], &best, &dist);
+        ItemObj_TestPickRay(&item_object_bss_004AC970[1][i], &best, &dist);
     }
     return best;
 }
@@ -545,7 +545,7 @@ static inline void upd_ItemObj_UpdateTransforms(Recd0 *n, void *m) {
     if (n->idx != -1) {
         sceVu0AddVector(&n->v70, &n->v70, m);
         {
-        Ent_ItemObj_UpdateTransforms *tbl = gItemObjectSbss_002022B0;
+        Ent_ItemObj_UpdateTransforms *tbl = item_object_sbss_002022B0;
         if (n != NULL && n->idx != -1) {
             if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
                 Mtx_Compose(n, &n->v40, &n->v50, &n->v60);
@@ -566,14 +566,14 @@ void ItemObj_UpdateTransforms(f32 * arg0) {
     s32 i;
     Recd0 *n;
 
-    n = gItemObjectBss_004AE370;
+    n = item_object_bss_004AE370;
     for (i = 0; i < 0x40; i++) {
         upd_ItemObj_UpdateTransforms(n, arg0);
         upd_ItemObj_UpdateTransforms(n + 0x40, arg0);
         n++;
     }
     {
-    Recd0 *m = gItemObjectBss_004AC970;
+    Recd0 *m = item_object_bss_004AC970;
     for (i = 0; i < 0x10; i++) {
         upd_ItemObj_UpdateTransforms(m, arg0);
         upd_ItemObj_UpdateTransforms(m + 0x10, arg0);
@@ -652,7 +652,7 @@ void ItemObj_DrawAll(O_ItemObj_DrawAll *o, s32 (*cb)(s8 **, P), s32 chk) {
             v = Player_GetCameraData();
         }
     } else if (o->xA6 == -1 || o->x8C == NULL) {
-        v = gGlowInitBss_0030D0E0;
+        v = glow_init_bss_0030D0E0;
     } else {
         v = *(s8 **)(*o->x8C + 0x188) + o->xA6 * 0xA0;
     }
@@ -690,7 +690,7 @@ s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
     idx = o->x8Cs;
     if (a != -2) idx = a;
     if (idx != -1) m = tbl[idx];
-    if (gPlayerSbss_002022BC && (p = *gPlayerSbss_002022BC) && p != o && p->x8Cs != -1) n = p->x154[p->x8Cs + 0x20];
+    if (player_sbss_002022BC && (p = *player_sbss_002022BC) && p != o && p->x8Cs != -1) n = p->x154[p->x8Cs + 0x20];
     if (idx == -1) {
         if (!(n & (1 << bit))) return 0;
     } else {
@@ -707,16 +707,16 @@ void ItemObj_DrawPass(s32 (*arg0)(s8 **, P)) {
     s32 j;
     u8 *r;
     s32 k;
-    for (i = 0, p = gItemObjectBss_004AE370; i < 0x40; i++, p += 0xD0) {
+    for (i = 0, p = item_object_bss_004AE370; i < 0x40; i++, p += 0xD0) {
         ItemObj_DrawAll(p, arg0, 1);
         ItemObj_DrawAll((void *)(p + 0x3400), arg0, 1);
     }
-    for (j = 0, q = gItemObjectBss_004AC970; j < 0x10; j++, q += 0xD0) {
+    for (j = 0, q = item_object_bss_004AC970; j < 0x10; j++, q += 0xD0) {
         ItemObj_DrawAll(q, arg0, 0);
         ItemObj_DrawAll((void *)(q + 0xD00), arg0, 0);
     }
     D_00222A50[0].b = 1;
-    for (k = 0, r = gItemObjectSpawnBss_004AC630; k < 4; k++, r += 0xD0) {
+    for (k = 0, r = item_object_spawn_bss_004AC630; k < 4; k++, r += 0xD0) {
         ItemObj_DrawAll(r, arg0, 0);
     }
     D_00222A50[0].b = 0;
@@ -806,7 +806,7 @@ void ItemObj_SpawnProjectile(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
         case 1:
             o = Attack_SpawnSfx(a0, 0, a1, a2, e, t0, t1);
             if (o) {
-                Sfx_SetOwner(o, gPlayerSbss_002022E4);
+                Sfx_SetOwner(o, player_sbss_002022E4);
                 if (e->xA == 0xFFFF) {
                     Player_InitAttack(&d);
                     Sfx_GetState((void *)(o), (void *)(&d));
@@ -821,30 +821,30 @@ void ItemObj_ResetAll(void) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
-        if (gItemObjectBss_004AE370[0][i].x9C != -1 && (gItemObjectBss_004AE370[0][i].xA8.b & 1)) {
-            Mdl_ResetBones(gItemObjectBss_004AE370[0][i].x84);
+        if (item_object_bss_004AE370[0][i].x9C != -1 && (item_object_bss_004AE370[0][i].xA8.b & 1)) {
+            Mdl_ResetBones(item_object_bss_004AE370[0][i].x84);
         }
-        if (gItemObjectBss_004AE370[1][i].x9C != -1 && (gItemObjectBss_004AE370[1][i].xA8.b & 1)) {
-            Mdl_ResetBones(gItemObjectBss_004AE370[1][i].x84);
+        if (item_object_bss_004AE370[1][i].x9C != -1 && (item_object_bss_004AE370[1][i].xA8.b & 1)) {
+            Mdl_ResetBones(item_object_bss_004AE370[1][i].x84);
         }
     }
     for (i = 0; i < 0x10; i++) {
-        if (gItemObjectBss_004AC970[0][i].x9C != -1 && (gItemObjectBss_004AC970[0][i].xA8.b & 1)) {
-            Mdl_ResetBones(gItemObjectBss_004AC970[0][i].x84);
+        if (item_object_bss_004AC970[0][i].x9C != -1 && (item_object_bss_004AC970[0][i].xA8.b & 1)) {
+            Mdl_ResetBones(item_object_bss_004AC970[0][i].x84);
         }
-        if (gItemObjectBss_004AC970[1][i].x9C != -1 && (gItemObjectBss_004AC970[1][i].xA8.b & 1)) {
-            Mdl_ResetBones(gItemObjectBss_004AC970[1][i].x84);
+        if (item_object_bss_004AC970[1][i].x9C != -1 && (item_object_bss_004AC970[1][i].xA8.b & 1)) {
+            Mdl_ResetBones(item_object_bss_004AC970[1][i].x84);
         }
     }
     for (i = 0; i < 4; i++) {
-        if (gItemObjectSpawnBss_004AC630[i].x9C != -1 && (gItemObjectSpawnBss_004AC630[i].xA8.b & 1)) {
-            Mdl_ResetBones(gItemObjectSpawnBss_004AC630[i].x84);
+        if (item_object_spawn_bss_004AC630[i].x9C != -1 && (item_object_spawn_bss_004AC630[i].xA8.b & 1)) {
+            Mdl_ResetBones(item_object_spawn_bss_004AC630[i].x84);
         }
     }
 }
 
 static inline void upd_ItemObj_Animate(Obj3D *n) {
-    ItemDefinition *tbl = gItemObjectSbss_002022B0;
+    ItemDefinition *tbl = item_object_sbss_002022B0;
     if (n != NULL && n->x9C != -1) {
         if (n->xA9.f.b1) {
             Mtx_Compose(n, &n->x40, &n->x50, &n->x60);
@@ -859,7 +859,7 @@ static inline void upd_ItemObj_Animate(Obj3D *n) {
     }
 }
 static inline ItemDefinition *ent_ItemObj_OffsetAll(s16 i) {
-    if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
+    if (item_object_sbss_002022B0 != NULL && i > 0 && i < 0x400) return &item_object_sbss_002022B0[i];
     return NULL;
 }
 
@@ -958,23 +958,23 @@ void ItemObj_UpdateAll(f32 arg0) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
-        ItemObj_Animate(&gItemObjectBss_004AE370[0][i], arg0);
-        ItemObj_Animate(&gItemObjectBss_004AE370[1][i], arg0);
+        ItemObj_Animate(&item_object_bss_004AE370[0][i], arg0);
+        ItemObj_Animate(&item_object_bss_004AE370[1][i], arg0);
     }
     for (i = 0; i < 0x10; i++) {
-        ItemObj_Animate(&gItemObjectBss_004AC970[0][i], arg0);
-        ItemObj_Animate(&gItemObjectBss_004AC970[1][i], arg0);
+        ItemObj_Animate(&item_object_bss_004AC970[0][i], arg0);
+        ItemObj_Animate(&item_object_bss_004AC970[1][i], arg0);
     }
     for (i = 0; i < 4; i++) {
-        ItemObj_Animate(&gItemObjectSpawnBss_004AC630[i], arg0);
+        ItemObj_Animate(&item_object_spawn_bss_004AC630[i], arg0);
     }
     for (i = 0; i < 0x10; i++) {
-        if (gItemObjectBss_004AC970[0][i].x9C != -1 && !(gItemObjectBss_004AC970[0][i].x40.y < 29000.0f)) {
-            ItemObj_Free((void *)(&gItemObjectBss_004AC970[0][i]));
+        if (item_object_bss_004AC970[0][i].x9C != -1 && !(item_object_bss_004AC970[0][i].x40.y < 29000.0f)) {
+            ItemObj_Free((void *)(&item_object_bss_004AC970[0][i]));
             ItemObj_SaveState();
         }
-        if (gItemObjectBss_004AC970[1][i].x9C != -1 && !(gItemObjectBss_004AC970[1][i].x40.y < 29000.0f)) {
-            ItemObj_Free((void *)(&gItemObjectBss_004AC970[1][i]));
+        if (item_object_bss_004AC970[1][i].x9C != -1 && !(item_object_bss_004AC970[1][i].x40.y < 29000.0f)) {
+            ItemObj_Free((void *)(&item_object_bss_004AC970[1][i]));
             ItemObj_SaveState();
         }
     }
@@ -982,7 +982,7 @@ void ItemObj_UpdateAll(f32 arg0) {
 }
 
 void ItemObj_GetScale(Obj3D *n, Vec *out) {
-    Ent_ItemObj_GetScale *tbl = gItemObjectSbss_002022B0;
+    Ent_ItemObj_GetScale *tbl = item_object_sbss_002022B0;
     out->x = out->y = out->z = 1.0f;
     out->w = 0.0f;
     if (n != NULL && n->x9C != -1) {
@@ -1000,7 +1000,7 @@ void ItemObj_GetMatrix(s8 * n_in, s8 * out_in) {
     Recd0 * n = (Recd0 *)n_in;
     Mtx * out = (Mtx *)out_in;
 
-    Ent_ItemObj_GetMatrix *tbl = gItemObjectSbss_002022B0;
+    Ent_ItemObj_GetMatrix *tbl = item_object_sbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
             Mtx_Compose(out, &n->v40, &n->v50, &n->v60);
@@ -1033,15 +1033,15 @@ void ItemObj_BindCaps(void) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
-        fix(&gItemObjectBss_004AE370[0][i]);
-        fix(&gItemObjectBss_004AE370[1][i]);
+        fix(&item_object_bss_004AE370[0][i]);
+        fix(&item_object_bss_004AE370[1][i]);
     }
     for (i = 0; i < 0x10; i++) {
-        fix(&gItemObjectBss_004AC970[0][i]);
-        fix(&gItemObjectBss_004AC970[1][i]);
+        fix(&item_object_bss_004AC970[0][i]);
+        fix(&item_object_bss_004AC970[1][i]);
     }
     for (i = 0; i < 4; i++) {
-        fix(&gItemObjectSpawnBss_004AC630[i]);
+        fix(&item_object_spawn_bss_004AC630[i]);
     }
 }
 
@@ -1068,14 +1068,14 @@ void ItemObj_DropToGround(MapObjArea ** arg0_in, s32 obj_in, MapObjArea * unused
     ray.p1[3] = 1.0f;
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
-    if (arg0 == (&gMapSbss_00201E80)[2]) {
+    if (arg0 == (&map_sbss_00201E80)[2]) {
         side = 0;
     }
-    if (arg0 == (&gMapSbss_00201E80)[3]) {
+    if (arg0 == (&map_sbss_00201E80)[3]) {
         side = 1;
     }
     for (i = 0; i < 2; i++) {
-        s32 *p = ((s32 **)(&gMapSbss_00201E80 + 2))[side];
+        s32 *p = ((s32 **)(&map_sbss_00201E80 + 2))[side];
         if (p != 0) {
             MapColl_RayVsObjects((void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
             if (res.hit != 0) {
@@ -1105,14 +1105,14 @@ s32 ItemObj_FindGround(s32 arg0, f32 *pos, f32 *out) {
     sceVu0CopyVector((s32)ray.p1, ray.p0);
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
-    if (arg0 == (&gMapSbss_00201E80)[2]) {
+    if (arg0 == (&map_sbss_00201E80)[2]) {
         side = 0;
     }
-    if (arg0 == (&gMapSbss_00201E80)[3]) {
+    if (arg0 == (&map_sbss_00201E80)[3]) {
         side = 1;
     }
     for (i = 0; i < 2; i++) {
-        s32 *p = ((s32 **)(&gMapSbss_00201E80 + 2))[side];
+        s32 *p = ((s32 **)(&map_sbss_00201E80 + 2))[side];
         if (p != 0) {
             MapColl_RayVsObjects((void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
             if (res.hit != 0) {
@@ -1132,16 +1132,16 @@ Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
     s32 i;
     s32 m;
 
-    ents = gItemObjectSbss_002022B0;
+    ents = item_object_sbss_002022B0;
     for (i = 0; i < 16; i++) {
-        if (gItemObjectBss_004AC970[side][i].x9C == -1) return &gItemObjectBss_004AC970[side][i];
+        if (item_object_bss_004AC970[side][i].x9C == -1) return &item_object_bss_004AC970[side][i];
     }
     for (k = 0; k < ents[id].x8; k++) {
         for (i = 0; i < 16; i++) {
-            if (ents[gItemObjectSpawnBss_004AC5A0.t[side][i]->x9C].x8 <= k) {
-                ItemObj_Free((void *)(*(Obj3D *volatile *)&gItemObjectSpawnBss_004AC5A0.t[side][i]));
+            if (ents[item_object_spawn_bss_004AC5A0.t[side][i]->x9C].x8 <= k) {
+                ItemObj_Free((void *)(*(Obj3D *volatile *)&item_object_spawn_bss_004AC5A0.t[side][i]));
                 for (m = 0; m < 16; m++) {
-                    if (gItemObjectBss_004AC970[side][m].x9C == -1) return &gItemObjectBss_004AC970[side][m];
+                    if (item_object_bss_004AC970[side][m].x9C == -1) return &item_object_bss_004AC970[side][m];
                 }
             }
         }

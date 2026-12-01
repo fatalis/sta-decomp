@@ -57,8 +57,8 @@ typedef struct {
 typedef struct { u8 pad[0x204]; s16 n; s16 a[0x81]; u8 pad2[2]; } T;
 typedef struct { u16 a, b, c, n; u8 pad[0x38]; s8 data[1]; } Hd;
 typedef struct { u8 pad[0xC]; u8 a:6; u8 en:1; u8 b:1; } Fl;
-extern Mtx gMatrixFromData_001F2170;
-extern T gEnemyListBss_004A4570;
+extern Mtx matrix_from_data_001F2170;
+extern T enemy_list_bss_004A4570;
 void * Mdl_GetFrameData(void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
@@ -93,7 +93,7 @@ void Enemy_UpdateModelMatrix(Actor * a_in) {
     *r = WRAPV(p->x10->rot.z, *r);
     sceVu0CopyVector(&p->x10->v10, &p->x10->v0);
     sceVu0CopyVector(&p->x10->v30, &p->x10->rot);
-    sceVu0CopyMatrix(&p->x18->m, &gMatrixFromData_001F2170);
+    sceVu0CopyMatrix(&p->x18->m, &matrix_from_data_001F2170);
     p->x0 = (f32)(u32)a->x4B0->x244 * p->x18->s50 / 4096.0f;
     p->x4 = (f32)(u32)a->x4B0->x246 * p->x18->s54 / 4096.0f;
     p->x8 = (f32)(u32)a->x4B0->x248 * p->x18->s58 / 4096.0f;
@@ -106,25 +106,25 @@ void Enemy_UpdateModelMatrix(Actor * a_in) {
     p->x18->m.m[3].w = 1.0f;
     sceVu0CopyVector(&p->v40, &p->x10->v0);
     sceVu0CopyVector(&p->v50, &p->x10->v40);
-    sceVu0CopyVector(&p->vA0, &gZeroVec_003139A0);
+    sceVu0CopyVector(&p->vA0, &zero_vec_003139A0);
     p->xF4 = 0;
 }
 
 void ActorList_Init(void * arg0_in, s32 arg1) {
     s32 arg0 = (s32)arg0_in;
 
-    u16 i; gEnemyListSbss_00202278 = arg0; gEnemyListSbss_00202280 = arg1; memset(&gEnemyListBss_004A4570, 0, 0x30C); for (i = 0; i < 0x81; i++) gEnemyListBss_004A4570.a[i] = i; gEnemyListBss_004A4570.n = 0x81;
+    u16 i; enemy_list_sbss_00202278 = arg0; enemy_list_sbss_00202280 = arg1; memset(&enemy_list_bss_004A4570, 0, 0x30C); for (i = 0; i < 0x81; i++) enemy_list_bss_004A4570.a[i] = i; enemy_list_bss_004A4570.n = 0x81;
 }
 
 
-void *EnemyType_Get(s32 i) { if (i < 0 || i > 0xFF) return NULL; if (!gEnemyModelSbss_00202284) return NULL; return (u8 *)(i * 64) + (s32)gEnemyModelSbss_00202284 + 16; }
+void *EnemyType_Get(s32 i) { if (i < 0 || i > 0xFF) return NULL; if (!enemy_model_sbss_00202284) return NULL; return (u8 *)(i * 64) + (s32)enemy_model_sbss_00202284 + 16; }
 
 
 s32 EnemyType_LoadTable(s8 * p) {
     s32 b;
     s32 *a;
     Arc_LoadFile(0x3F114AF, p, &a, &b);
-    (*(s32 *)&gEnemyModelSbss_00202284) = *a;
+    (*(s32 *)&enemy_model_sbss_00202284) = *a;
     return 0;
 }
 
@@ -147,7 +147,7 @@ void Enemy_UpdateSfxTransform(Actor * arg0) {
             i = 0;
             off = 0;
             off4 = 0;
-            v = (s8 *)((s32)h->data + gSfxAllSbss_00201F2C * (h->n * 0x140 + 0x200));
+            v = (s8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->n * 0x140 + 0x200));
             do {
                 s8 *t = ((s8 *)o->def) + off;
                 e = t + 0x2B0;

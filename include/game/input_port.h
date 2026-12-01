@@ -38,7 +38,7 @@ typedef struct {
     u8 pad24[0x1C0 - 0x24];
 } InputPadRecord;
 
-extern InputPort gMenuBss_00317230[2];
+extern InputPort menu_bss_00317230[2];
 void Input_Update(s32 port);
 InputPadRecord *Pad_GetRecord(s32 port, s32 slot);
 

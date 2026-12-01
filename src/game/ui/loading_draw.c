@@ -3,7 +3,7 @@
 #include "game/ui.h"
 typedef struct { u32 n; UiElem *e; } L;
 typedef struct { L *l[13]; } G;
-SpriteRect gLoadingDrawData_001F2A70[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+SpriteRect loading_draw_data_001F2A70[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 void Loading_DrawText(s8 *a0, s32 a1, s32 a2);
 G* MenuLayout_Get(s32 i);
 void * MenuLayout_GetSub(s32);
@@ -31,7 +31,7 @@ void Loading_DrawText(s8 *a0, s32 a1, s32 a2) {
     SpriteRect t;
     UiColor col;
 
-    t = gLoadingDrawData_001F2A70[0];
+    t = loading_draw_data_001F2A70[0];
     t.x10 = *(f32 *)(a0 + 0x30);
     t.x14 = *(f32 *)(a0 + 0x34);
     *(u32 *)(a0 + 0x2C) = 0xA0A0A0A0;
@@ -42,7 +42,7 @@ void Loading_DrawText(s8 *a0, s32 a1, s32 a2) {
     } else if (a1 != 0) {
         col.x0 = 0x80808080;
         col.x0c[3] = 0x30;
-        Color_Pulse(gHudDrawSbss_002020D4, &col);
+        Color_Pulse(hud_draw_sbss_002020D4, &col);
         Ui_DrawSprite(*(s32 *)(a0 + 0x28), a0, a0 + 0x10, &col, &t, a2);
     } else {
         Ui_DrawSprite(*(s32 *)(a0 + 0x28), a0, a0 + 0x10, a0 + 0x2C, &t, a2);

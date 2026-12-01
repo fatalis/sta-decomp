@@ -22,12 +22,12 @@ typedef struct { Vec p; f32 x10; f32 x14; f32 x18; u8 x1C; u8 x1D; u8 x1E; u8 x1
 typedef struct { u8 p[0x10]; Vec x10; u8 p20[0x5E]; u16 n; u8 p80[0xEC]; E_Map_SetupPointLights *e; } O;
 typedef struct { char p[0x10]; f32 a[4]; f32 b[4]; f32 f; } T;
 extern s32 D_002022C4;
-extern Mtx gMatrixFromData_001F2170;
+extern Mtx matrix_from_data_001F2170;
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-extern s32 gMapAreaLoadSbss_002022B4;
-extern f32 gMapAreaLoadData_001F3850[4];
-extern f32 gPlayerData_001F3860[4];
-extern f32 gPlayerData_001F3870[0x4];
+extern s32 map_area_load_sbss_002022B4;
+extern f32 map_area_load_data_001F3850[4];
+extern f32 player_data_001F3860[4];
+extern f32 player_data_001F3870[0x4];
 s32 Sfx_LoadStam(void *, void *, u32);
 void * Pool_Alloc(void *, s32);
 MdlInst ** Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
@@ -69,16 +69,16 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     ((s32 *)a->x8) = Pool_Alloc((void *)(D_002022C4), sz);
     memset((void *)*((s32 *)a->x8), 0, sz);
     Map_ResetArea(a);
-    saved = gSfxAllSbss_00201F2C;
-    ((P8 *)a->x178)[0].obj = Mdl_CreateInstance((s32 *)(gMapAreaLoadSbss_002022D0), (MdlRes **)(a->res), (s32)(-1), a->x6C);
+    saved = sfx_all_sbss_00201F2C;
+    ((P8 *)a->x178)[0].obj = Mdl_CreateInstance((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(a->res), (s32)(-1), a->x6C);
     sceVu0CopyVector((u8 *)*((P8 *)a->x178)[0].obj + 0x30, &a->offset);
     (*((P8 *)a->x178)[0].obj)->x24.f.b2 = 0;
     j = 0;
     do {
-        gSfxAllSbss_00201F2C = j;
+        sfx_all_sbss_00201F2C = j;
         m = (u8 *)Mdl_GetFrameData((void *)(((P8 *)a->x178)[0].obj));
-        sceVu0CopyMatrix(m + 0x140, &gMatrixFromData_001F2170);
-        sceVu0CopyMatrix(m + 0xC0, &gMatrixFromData_001F2170);
+        sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
         m[0x1F0] = 0xFF;
         *(s32 *)m = ((O4 *)*a->res)->x3C & 7;
         *(s32 *)(m + 4) = 0;
@@ -108,7 +108,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
             if (((E_Map_OnAreaLoaded *)a->x134)[i].x1A == -1) m[i * 0x140 + 0x332] = 0xFF; else m[i * 0x140 + 0x332] = ((E_Map_OnAreaLoaded *)a->x134)[i].x1A;
             m[i * 0x140 + 0x331] = 0;
         }
-        Mdl_UpdateBoneMatricesCur(*((P8 *)a->x178)[0].obj, &gMatrixFromData_001F2170);
+        Mdl_UpdateBoneMatricesCur(*((P8 *)a->x178)[0].obj, &matrix_from_data_001F2170);
         j++;
     } while (j < 2);
     for (k = 0; k < a->x6C; k++) {
@@ -117,7 +117,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
         p->f.f.b1 = 0;
     }
     Map_InitObjects(a);
-    MapObj_Create(gMapAreaLoadSbss_002022D0, a, r);
+    MapObj_Create(map_area_load_sbss_002022D0, a, r);
     Map_SpawnItems((s8 *)(a), a1);
     Map_SpawnSfx(a);
     sceVu0CopyVector(v, &a->offset);
@@ -131,14 +131,14 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     }
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
-        Fog_BuildPlanes((O *)(&((A0 *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]), (Vec *)(&gZeroVec_003139A0), (Vec *)(&gZeroVec_003139A0), (Vec *)(&q->v[1]), (Vec *)(&q->v[3]), (Vec *)(&gZeroVec_003139A0), (Vec *)(&gZeroVec_003139A0), (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
+        Fog_BuildPlanes((O *)(&((A0 *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]), (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[1]), (Vec *)(&q->v[3]), (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->x64) {
         a->xC = Pool_Alloc((void *)(D_002022C4), (s32)(0x963C));
         Script_InitContext((void *)(a->xC), a->x24, a->x64, 0x3F);
         Script_SendEvent(*a->xC, 0x7FFF, 0);
     }
-    gSfxAllSbss_00201F2C = saved;
+    sfx_all_sbss_00201F2C = saved;
     a->x1D8.b0 = 1;
     a->x8Cs = 0;
     a->x8Es = -2;
@@ -160,9 +160,9 @@ void Map_LoadTextures(s32 arg0_in) {
     s32 **temp_4;
 
     temp_17 = (u8 *) (*arg0);
-    temp_2 = (u8 **) (Tex_LoadArchive(gMapAreaLoadSbss_002022D0, M2C_FIELD(temp_17, u8 ***, 0x24)));
+    temp_2 = (u8 **) (Tex_LoadArchive(map_area_load_sbss_002022D0, M2C_FIELD(temp_17, u8 ***, 0x24)));
     M2C_FIELD(temp_17, u8 ***, 4) = temp_2;
-    sceVu0CopyVector(temp_17 + 0x10, (s32 *)&gZeroVec_003139A0);
+    sceVu0CopyVector(temp_17 + 0x10, (s32 *)&zero_vec_003139A0);
     temp_3 = (u8 *) (*temp_2);
     if (((BF_3C_4_1 *)temp_3)->f != 0) {
         temp_4 = (s32 **) (M2C_FIELD(temp_3, s32 ***, 0x10));
@@ -203,7 +203,7 @@ s32 ** Map_AllocAreaBuf(s32 n) {
     s32 **r;
     s32 *p;
     ld(n, &size);
-    gMapAreaLoadSbss_002022B4 = n;
+    map_area_load_sbss_002022B4 = n;
     r = Pool_Alloc((void *)(D_002022C4), (s32)(0x1E0));
     p = *r;
     memset(p, 0, 0x1E0);
@@ -240,7 +240,7 @@ void Map_SetupPointLights(O *o, s32 a) {
 void Map_SetupAmbient(void)
 {
     T *t = LightGroup_Get(-1);
-    sceVu0CopyVector(gPlayerData_001F3860, t->b);
-    sceVu0ScaleVector(gMapAreaLoadData_001F3850, t->a, 255.0f);
-    gPlayerData_001F3870[0] = t->f;
+    sceVu0CopyVector(player_data_001F3860, t->b);
+    sceVu0ScaleVector(map_area_load_data_001F3850, t->a, 255.0f);
+    player_data_001F3870[0] = t->f;
 }

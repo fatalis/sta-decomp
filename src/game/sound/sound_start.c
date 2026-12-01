@@ -13,18 +13,18 @@ typedef struct Ch {
     Word4 h;
 } Ch;
 typedef struct { u8 pad0[0x10]; u8 **x10; } Src;
-extern s32 gSoundBankLoadBss_0022F060[];
-extern s32 gSoundBankLoadBss_0022F070[];
-extern s32 gSoundBankLoadBss_0022F050[];
-extern SndCh gSoundBankLoadBss_0022CBC0[];
+extern s32 sound_bank_load_bss_0022F060[];
+extern s32 sound_bank_load_bss_0022F070[];
+extern s32 sound_bank_load_bss_0022F050[];
+extern SndCh sound_bank_load_bss_0022CBC0[];
 extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EBDA[];
 extern u8 D_0022EC15[];
 extern s8 D_00201ED7;
 extern u8 D_0022EC17[];
-extern u32 gSoundSbss_002022B8;
-extern s8 gSoundSbss_00201ED4;
+extern u32 sound_sbss_002022B8;
+extern s8 sound_sbss_00201ED4;
 void Pool_Free(void *, void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
@@ -41,10 +41,10 @@ void Snd_Update(void) {
 
     Se_ReadStatus();
     Se_UpdateStatus();
-    if (gSoundBankLoadBss_0022EC20[0]) {
+    if (sound_bank_load_bss_0022EC20[0]) {
         if (D_0022EC22[0] == 1) {
             if (!Bgm_Poll()) {
-                gSoundBankLoadBss_0022EC20[0] = 0;
+                sound_bank_load_bss_0022EC20[0] = 0;
             } else {
                 D_0022EC21[0] -= 4;
                 if (D_0022EC21[0] < 0) D_0022EC21[0] = 0;
@@ -53,18 +53,18 @@ void Snd_Update(void) {
                 if (D_0022EC21[0] <= 0) Bgm_Update();
             }
         } else if (!Bgm_Poll()) {
-            gSoundBankLoadBss_0022EC20[0] = 0;
+            sound_bank_load_bss_0022EC20[0] = 0;
         }
     }
     Bgm_UpdateWrap();
-    s = gSoundBankLoadBss_0022CBC0;
+    s = sound_bank_load_bss_0022CBC0;
     i = 0;
     o = D_0022EC50;
     for (; i < 0x3F; i++) {
         if (s->x0 == 1 && s->xF == 0 && Se_IsVoiceActive(s->x1) != 1) s->x0 = 0;
         if (s->x0) {
             if (s->xF && s->x3 && Se_IsVoiceActive(s->x1) == 0) {
-                Se_SetVoiceParams(s->x1, gSoundBankLoadBss_0022EBC0[s->x2 + 8], s->x4, s->x6, s->xF);
+                Se_SetVoiceParams(s->x1, sound_bank_load_bss_0022EBC0[s->x2 + 8], s->x4, s->x6, s->xF);
                 s->x3 = 0;
             }
             switch (s->xE) {
@@ -99,7 +99,7 @@ void Snd_Update(void) {
                 break;
             }
             o[0] = s->x8 * D_0022EBDA[0] / 127;
-            if (!gSoundBankLoadBss_0022EC14[0]) {
+            if (!sound_bank_load_bss_0022EC14[0]) {
                 o[1] = -0x100;
             } else {
                 o[1] = s->xC;
@@ -117,7 +117,7 @@ void Snd_Update(void) {
         for (j = 0; j < 4; j++) Se_SetPortParam(j, w);
         D_0022EBDA[0] = 0x7F;
     }
-    if (D_0022EC16[0] && !Se_GetFlag() && !gSoundBankLoadBss_0022EC20[0] && Se_SetPortVolume(gSoundBankLoadBss_0022EC3C[0])) {
+    if (D_0022EC16[0] && !Se_GetFlag() && !sound_bank_load_bss_0022EC20[0] && Se_SetPortVolume(sound_bank_load_bss_0022EC3C[0])) {
         D_0022EC16[0] = 0;
     }
     if (!D_0022EC15[0]) SndEmit_Update();
@@ -126,7 +126,7 @@ void Snd_Update(void) {
 
 
 void Snd_SetOutputMode(s32 arg0) {
-    (*gSoundBankLoadBss_0022EC14) = (s8) (arg0 % 3);
+    (*sound_bank_load_bss_0022EC14) = (s8) (arg0 % 3);
 }
 
 void Snd_StopStream3(void) {
@@ -136,7 +136,7 @@ void Snd_StopStream3(void) {
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 Snd_BindMapSe(void) {
-    ActorCtl *s = &gPlayerSbss_002022E4->body->ctl;
+    ActorCtl *s = &player_sbss_002022E4->body->ctl;
     Obj3D *o;
     Src ****p;
     u8 *base;
@@ -181,11 +181,11 @@ s32 Snd_BindMapSe(void) {
     D_00201ED7 = 0;
     Se_StopGroup(3);
     if (D_0022EC43[0].f.b1) {
-        gSoundBankLoadBss_0022F070[0] = 0;
-        gSoundBankLoadBss_0022EC44[0] = 1;
+        sound_bank_load_bss_0022F070[0] = 0;
+        sound_bank_load_bss_0022EC44[0] = 1;
         D_0022EC43[0].f.b1 = 0;
     }
-    gSoundBankLoadBss_0022EC48[0] = 1;
+    sound_bank_load_bss_0022EC48[0] = 1;
     D_0022EC43[0].f.b0 = 1;
     D_0022EC43[0].f.b2 = 0;
     return 0;
@@ -195,26 +195,26 @@ void Snd_StartStream1(s32 a0) {
     D_00201ED5 = 0;
     Se_StopGroup(1);
     if (D_0022EC41[0].f.b1) {
-        gSoundBankLoadBss_0022F050[0] = 0;
-        gSoundBankLoadBss_0022EC44[0] = 1;
+        sound_bank_load_bss_0022F050[0] = 0;
+        sound_bank_load_bss_0022EC44[0] = 1;
         D_0022EC41[0].f.b1 = 0;
     }
-    gSoundBankLoadBss_0022EC48[0] = 1;
+    sound_bank_load_bss_0022EC48[0] = 1;
     D_0022EC41[0].f.b0 = 1;
     D_0022EC41[0].f.b2 = 0;
-    gSoundBankLoadBss_0022EC18[0] = a0 / 10;
+    sound_bank_load_bss_0022EC18[0] = a0 / 10;
 }
 
 void Snd_StartStream2(void) {
-    if (D_0022EC17[0] == 0 && gSoundSbss_002022B8 == gSoundBankLoadBss_0022EC10[0]) {
+    if (D_0022EC17[0] == 0 && sound_sbss_002022B8 == sound_bank_load_bss_0022EC10[0]) {
         D_00201ED6 = 0;
         Se_StopGroup(2);
         if (D_0022EC42[0].f.b1) {
-            gSoundBankLoadBss_0022F060[0] = 0;
-            gSoundBankLoadBss_0022EC44[0] = 1;
+            sound_bank_load_bss_0022F060[0] = 0;
+            sound_bank_load_bss_0022EC44[0] = 1;
             D_0022EC42[0].f.b1 = 0;
         }
-        gSoundBankLoadBss_0022EC48[0] = 1;
+        sound_bank_load_bss_0022EC48[0] = 1;
         D_0022EC17[0] = 1;
         D_0022EC42[0].f.b0 = 1;
         D_0022EC42[0].f.b2 = 0;
@@ -224,18 +224,18 @@ void Snd_StartStream2(void) {
 s32 Snd_LoadSystemBank(s32 a) {
     s32 sz;
     u8 *p;
-    gSoundSbss_00201ED4 = 1;
+    sound_sbss_00201ED4 = 1;
     SndCh_StopGroup(0);
-    Arc_LoadFile(0xE728760E, (s8 *)(a), (s8 ***)(&gSoundStartSbss_00201EBC), (u32 *)(&sz));
-    p = *gSoundStartSbss_00201EBC;
+    Arc_LoadFile(0xE728760E, (s8 *)(a), (s8 ***)(&sound_start_sbss_00201EBC), (u32 *)(&sz));
+    p = *sound_start_sbss_00201EBC;
     switch (*(s32 *)p) {
     case 0x4D415453:
         if (SndBank_LoadStam(p) == -1) {
-            Pool_Free((void *)(a), (void *)(gSoundStartSbss_00201EBC));
+            Pool_Free((void *)(a), (void *)(sound_start_sbss_00201EBC));
             return -1;
         }
     }
-    Pool_Free((void *)(a), (void *)(gSoundStartSbss_00201EBC));
+    Pool_Free((void *)(a), (void *)(sound_start_sbss_00201EBC));
     return 0;
 }
 

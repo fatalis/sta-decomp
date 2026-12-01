@@ -11,12 +11,12 @@ typedef struct { char p[0x20]; f32 x20; f32 x24; f32 x28; char p2[4]; Vec t; } M
 typedef struct { f32 pad[8]; f32 x; f32 p1; f32 z; f32 p2; f32 v[4]; } S;
 typedef struct { f32 x, y, z; u8 pad[0x30-12]; } C;
 typedef struct { C c[2]; } CC;
-extern FxInstance gSfxSystemBss_003407E0[];
-extern s8 gMatrixFromData_001F2160[];
-extern f32 gMatrixFromData_001F2170[0x10];
-extern FxParticle *gSfxSystemSbss_00201FC0;
-extern CC *gSfxAllSbss_00201FD0;
-extern u8 gSfxBss_003406D0[0x10];
+extern FxInstance sfx_system_bss_003407E0[];
+extern s8 matrix_from_data_001F2160[];
+extern f32 matrix_from_data_001F2170[0x10];
+extern FxParticle *sfx_system_sbss_00201FC0;
+extern CC *sfx_all_sbss_00201FD0;
+extern u8 sfx_bss_003406D0[0x10];
 s16 Tex_Release(void *);
 void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
 void sceVu0RotMatrixX(f32 (*)[4], f32 *, f32);
@@ -36,7 +36,7 @@ s32 Sfx_Release(s32 p_in) {
     char * p = (char *)p_in;
 
     FxInstance *o = (FxInstance *)p;
-    if (p < gSfxSystemBss_003407E0 || p > D_0042C910)
+    if (p < sfx_system_bss_003407E0 || p > D_0042C910)
         return 0;
     Sfx_Free(o);
     o->active = 1;
@@ -118,7 +118,7 @@ s32 Sfx_GetState(Obj_Sfx_GetState *o, Q_Sfx_GetState *q)
 
 inline s32 has(void) {
     s32 r = 0;
-    if (gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) {
+    if (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk518 != NULL) {
         r = 1;
     }
     return r;
@@ -144,15 +144,15 @@ void Sfx_AimMatrix(s8 * m0, f32 mx, f32 my) {
 
     if (m0 != NULL) {
         m = m0;
-        Vec_GetYawPitchBetween(m + 12, m + 8, has() ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160, &a, &b);
+        Vec_GetYawPitchBetween(m + 12, m + 8, has() ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160, &a, &b);
         x = a;
         x = fabsf(x) < mx ? x : mx * (f32)(x < 0.0f ? -1 : 1);
         y = b;
         y = fabsf(y) < my ? y : my * (f32)(y < 0.0f ? -1 : 1);
-        sceVu0RotMatrixX(r, gMatrixFromData_001F2170, WRAP(y));
+        sceVu0RotMatrixX(r, matrix_from_data_001F2170, WRAP(y));
         sceVu0RotMatrixY(r, r, WRAP(x));
         sceVu0CopyMatrix(t, m);
-        sceVu0CopyVector(t[3], (f32 *)gMatrixFromData_001F2160);
+        sceVu0CopyVector(t[3], (f32 *)matrix_from_data_001F2160);
         sceVu0MulMatrix(t, t, r);
         sceVu0CopyVector(m, t[0]);
         sceVu0CopyVector(m + 4, t[1]);
@@ -163,7 +163,7 @@ void Sfx_AimMatrix(s8 * m0, f32 mx, f32 my) {
 void Sfx_ReleaseOwned(Actor * p) {
     s32 id = ActorList_FromHandle(p);
     s32 i = 0;
-    FxInstance *e = gSfxSystemBss_003407E0;
+    FxInstance *e = sfx_system_bss_003407E0;
     do {
         if ((s32)e->owner == (s32)id) {
             e->owner = 0;
@@ -252,21 +252,21 @@ void Sfx_OffsetAll(f32 *arg0) {
     s32 i;
     FxInstance *a;
 
-    a = gSfxSystemBss_003407E0;
+    a = sfx_system_bss_003407E0;
     for (i = 0; i < 0x100; i++, a++) {
         if (a->x188 & 1) {
             sceVu0AddVector(&a->m.m[3], &a->m.m[3], arg0);
             a->m.m[3].w = 1.0f;
         }
     }
-    sceVu0CopyVector(gSfxBss_003406D0, arg0);
-    for (i = 0; i < gSfxSystemSbss_00201FAC; i++) {
-        if (gSfxSystemSbss_00201FC0[i].active && !gSfxSystemSbss_00201FC0[i].local) {
-            sceVu0AddVector(&gSfxSystemSbss_00201FC0[i], &gSfxSystemSbss_00201FC0[i], arg0);
-            sceVu0AddVector(&gSfxSystemSbss_00201FC0[i].x100, &gSfxSystemSbss_00201FC0[i].x100, arg0);
-            gSfxAllSbss_00201FD0[i].c[gSfxAllSbss_00201F2C].x += arg0[0];
-            gSfxAllSbss_00201FD0[i].c[gSfxAllSbss_00201F2C].y += arg0[1];
-            gSfxAllSbss_00201FD0[i].c[gSfxAllSbss_00201F2C].z += arg0[2];
+    sceVu0CopyVector(sfx_bss_003406D0, arg0);
+    for (i = 0; i < sfx_system_sbss_00201FAC; i++) {
+        if (sfx_system_sbss_00201FC0[i].active && !sfx_system_sbss_00201FC0[i].local) {
+            sceVu0AddVector(&sfx_system_sbss_00201FC0[i], &sfx_system_sbss_00201FC0[i], arg0);
+            sceVu0AddVector(&sfx_system_sbss_00201FC0[i].x100, &sfx_system_sbss_00201FC0[i].x100, arg0);
+            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].x += arg0[0];
+            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].y += arg0[1];
+            sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].z += arg0[2];
         }
     }
 }

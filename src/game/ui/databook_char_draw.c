@@ -6,8 +6,8 @@
 #include "sdk/math.h"
 typedef struct { u8 pad[4]; u16 x4; } R;
 typedef struct { u8 pad[0x24]; UiList *l; } O;
-extern f32 gDatabookCharDrawSdata_00201D34;
-extern s32 gDbCharProcDrawInfoSbss_00202188;
+extern f32 databook_char_draw_sdata_00201D34;
+extern s32 db_char_proc_draw_info_sbss_00202188;
 void DbChar_DrawStats(f32 f);
 void DbChar_DrawRing(s32 arg, f32 ang);
 void Text_Draw(s32, s32, ColorWord, f32, f32, f32);
@@ -23,17 +23,17 @@ void DbChar_Draw(u8 * arg0) {
     s32 h;
     s32 id;
 
-    id = gDatabookCharUpdateWrapBss_004A11A0[gDatabookCharUpdateWrapBss_004A13E0[0]];
+    id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
     Menu_SetFlags(0xE);
     if (arg0[8] == 0x1A) {
-        gDatabookCharDrawSdata_00201D34 = Approachf(gDatabookCharDrawSdata_00201D34, -0.02f, 3.5f);
+        databook_char_draw_sdata_00201D34 = Approachf(databook_char_draw_sdata_00201D34, -0.02f, 3.5f);
     } else {
-        gDatabookCharDrawSdata_00201D34 = Approachf(gDatabookCharDrawSdata_00201D34, -2.99f, 3.5f);
+        databook_char_draw_sdata_00201D34 = Approachf(databook_char_draw_sdata_00201D34, -2.99f, 3.5f);
     }
     UiAnim_UpdateAll();
-    if (!(gDatabookCharDrawSdata_00201D34 <= -2.99f)) {
-        DbChar_DrawRing(id, gDatabookCharDrawSdata_00201D34);
-        DbChar_DrawStats(gDatabookCharDrawSdata_00201D34);
+    if (!(databook_char_draw_sdata_00201D34 <= -2.99f)) {
+        DbChar_DrawRing(id, databook_char_draw_sdata_00201D34);
+        DbChar_DrawStats(databook_char_draw_sdata_00201D34);
     }
     h = (s32)DbChar_FindEntry(id);
     c.w = 0x80FFFFFF;
@@ -49,19 +49,19 @@ void DbChar_DrawStats(f32 f) {
     Float4 d;
     R *r;
     s32 id;
-    id = gDatabookCharUpdateWrapBss_004A11A0[gDatabookCharUpdateWrapBss_004A13E0[0]];
+    id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
     r = (R *)DbChar_Find(id);
     DbChar_CalcStatBars(&a, &b, &c, &d, r);
     if (Bestiary_IsSeen(id)) {
         Menu_DrawStatRing(f, &a, &b, &c, &d);
-        gDbCharProcDrawInfoSbss_00202188 = r->x4;
+        db_char_proc_draw_info_sbss_00202188 = r->x4;
     } else {
         memset(&a, -1, 0x10);
         memset(&b, -1, 0x10);
         Menu_DrawStatRing(f, &a, &b, 0, 0);
-        gDbCharProcDrawInfoSbss_00202188 = 0;
+        db_char_proc_draw_info_sbss_00202188 = 0;
     }
-    Menu_DrawFrame(f, 1, gDatabookCharUpdateWrapSbss_0020218C, gDatabookCharUpdateWrapBss_004A13E0[0]);
+    Menu_DrawFrame(f, 1, databook_char_update_wrap_sbss_0020218C, databook_char_update_wrap_bss_004A13E0[0]);
 }
 
 void DbChar_DrawRing(s32 arg, f32 ang) {

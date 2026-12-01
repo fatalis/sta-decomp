@@ -134,25 +134,25 @@ typedef struct { O_Mdl_ResetBones *o; s32 base; } H_Mdl_ResetBones;
 typedef struct { u8 pad[0x10]; s32 *base; u16 n14; u16 n16; u8 pad18[0x28]; } Q_model_animate;
 typedef struct { u16 a; u16 b; u16 n; u16 c; u16 d; } E_Mdl_RunMotionEvents;
 typedef void (*CB)(MdlInst *, s32, u8, u8 *, f32, u8 *, u8);
-extern u8 gGameMainBss_002F1840[];
+extern u8 game_main_bss_002F1840[];
 extern Flags8 D_00222A50[];
-extern s32 gModelEmitSbss_00202008;
-extern u32 gModelEmitSbss_00201F4C;
-extern s32 gModelDrawSbss_00201F48;
+extern s32 model_emit_sbss_00202008;
+extern u32 model_emit_sbss_00201F4C;
+extern s32 model_draw_sbss_00201F48;
 extern Flags8 D_00222A51[];
-extern Vec gMatrixFromData_001F2110[];
-extern Qword gModelEmitBss_0042DDC0[][2];
-extern Qword gModelEmitBss_0042D8C0[][2];
-extern const s8 gTextureFindRodata_001FB900[];
-extern const s8 gTextureFindRodata_001FB901[];
-extern const s8 gTextureFindRodata_001FB902[];
-extern const s8 gTextureFindRodata_001FB903[];
-extern E8 * volatile gModelLoadBss_0042D8A0[];
-extern E50 * volatile gModelLoadBss_0042D8A8[];
-extern E8 * volatile gModelLoadBss_0042D8B0[];
-extern volatile s32 gModelLoadBss_0042D884[];
-extern volatile s32 gModelLoadBss_0042D888[];
-extern volatile s32 gModelLoadBss_0042D88C[];
+extern Vec matrix_from_data_001F2110[];
+extern Qword model_emit_bss_0042DDC0[][2];
+extern Qword model_emit_bss_0042D8C0[][2];
+extern const s8 texture_find_rodata_001FB900[];
+extern const s8 texture_find_rodata_001FB901[];
+extern const s8 texture_find_rodata_001FB902[];
+extern const s8 texture_find_rodata_001FB903[];
+extern E8 * volatile model_load_bss_0042D8A0[];
+extern E50 * volatile model_load_bss_0042D8A8[];
+extern E8 * volatile model_load_bss_0042D8B0[];
+extern volatile s32 model_load_bss_0042D884[];
+extern volatile s32 model_load_bss_0042D888[];
+extern volatile s32 model_load_bss_0042D88C[];
 void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
 void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2);
@@ -178,27 +178,27 @@ void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 /* model_layer */
 
 void Mdl_FlushLayer(void) {
-    if (gModelLayerSbss_00201FF8 != 0) {
+    if (model_layer_sbss_00201FF8 != 0) {
         GsPkt_CloseChain();
         GsPkt_EndLayer();
         GsPkt_SetLayerTop(0);
-        gModelLayerSbss_00201FF8 = 0;
+        model_layer_sbss_00201FF8 = 0;
     }
-    gModelLayerSbss_00201FFC = 0;
-    gModelLayerSbss_00202000 = 0;
+    model_layer_sbss_00201FFC = 0;
+    model_layer_sbss_00202000 = 0;
 }
 
 void Mdl_SetLayerTex(s32 a, P_Mdl_SetLayerTex p, s32 base, s32 n) {
     s32 v = p.lo + base;
-    if (gModelLayerSbss_00201FFC != v || gModelLayerSbss_00202004 != n + 8 || gModelLayerSbss_00202000 != 0) {
-        gModelLayerSbss_00201FFC = v;
+    if (model_layer_sbss_00201FFC != v || model_layer_sbss_00202004 != n + 8 || model_layer_sbss_00202000 != 0) {
+        model_layer_sbss_00201FFC = v;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayer(gModelLayerSbss_00201FFC, n);
-        gModelLayerSbss_00201FF8 = 1;
+        GsPkt_SetLayer(model_layer_sbss_00201FFC, n);
+        model_layer_sbss_00201FF8 = 1;
     }
-    gModelLayerSbss_00202004 = n + 8;
-    gModelLayerSbss_00202000 = 0;
+    model_layer_sbss_00202004 = n + 8;
+    model_layer_sbss_00202000 = 0;
 }
 
 
@@ -212,7 +212,7 @@ s32 Mdl_SetLayerForMesh(H_Mdl_SetLayerForMesh *h, F_model_layer f, s32 a2) {
     R *r;
 
     if (f.f.b4) {
-        d = gSfxAllSbss_00201F2C;
+        d = sfx_all_sbss_00201F2C;
         if (h == NULL || (m = h->m) == NULL) {
             r = NULL;
         } else {
@@ -225,32 +225,32 @@ s32 Mdl_SetLayerForMesh(H_Mdl_SetLayerForMesh *h, F_model_layer f, s32 a2) {
     g = f;
     k = (g.f.lo) + a2;
     ret = 0;
-    if (gModelLayerSbss_00201FFC != k || gModelLayerSbss_00202004 != 0 || gModelLayerSbss_00202000 != 0) {
-        gModelLayerSbss_00201FFC = k;
+    if (model_layer_sbss_00201FFC != k || model_layer_sbss_00202004 != 0 || model_layer_sbss_00202000 != 0) {
+        model_layer_sbss_00201FFC = k;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayerTop(gModelLayerSbss_00201FFC);
+        GsPkt_SetLayerTop(model_layer_sbss_00201FFC);
         ret = 1;
-        gModelLayerSbss_00201FF8 = 1;
+        model_layer_sbss_00201FF8 = 1;
     }
-    gModelLayerSbss_00202000 = 0;
-    gModelLayerSbss_00202004 = 0;
+    model_layer_sbss_00202000 = 0;
+    model_layer_sbss_00202004 = 0;
     return ret;
 }
 
 s32 Mdl_SetLayerSimple(P_Mdl_SetLayerSimple p, s32 b) {
     s32 t = p.lo + b;
     s32 r = 0;
-    if (gModelLayerSbss_00201FFC != t || gModelLayerSbss_00202004 != 0 || gModelLayerSbss_00202000 != 0) {
-        gModelLayerSbss_00201FFC = t;
+    if (model_layer_sbss_00201FFC != t || model_layer_sbss_00202004 != 0 || model_layer_sbss_00202000 != 0) {
+        model_layer_sbss_00201FFC = t;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayerTop(gModelLayerSbss_00201FFC);
+        GsPkt_SetLayerTop(model_layer_sbss_00201FFC);
         r = 1;
-        gModelLayerSbss_00201FF8 = r;
+        model_layer_sbss_00201FF8 = r;
     }
-    gModelLayerSbss_00202000 = 0;
-    gModelLayerSbss_00202004 = 0;
+    model_layer_sbss_00202000 = 0;
+    model_layer_sbss_00202004 = 0;
     return r;
 }
 
@@ -263,16 +263,16 @@ s32 Mdl_SetLayerForBounds(void *a0, F_model_layer a1, s32 a2) {
     sceVu0CopyVector(&v, a0);
     w = &v.w;
     *w = 1.0f;
-    sceVu0ApplyMatrix(&v, gGameMainBss_002F1840, &v);
+    sceVu0ApplyMatrix(&v, game_main_bss_002F1840, &v);
     if (*w < 0.0f) *w = 0.0f;
     if (!(*w <= 32000.0f)) *w = 32000.0f;
     k = 511.0f - 512.0f * *w / 32000.0f;
-    gModelLayerSbss_00201FFC = n;
+    model_layer_sbss_00201FFC = n;
     GsPkt_CloseChain();
     GsPkt_EndLayer();
-    GsPkt_SetLayerB(gModelLayerSbss_00201FFC, k);
-    gModelLayerSbss_00201FF8 = 1;
-    gModelLayerSbss_00202000 = 1;
+    GsPkt_SetLayerB(model_layer_sbss_00201FFC, k);
+    model_layer_sbss_00201FF8 = 1;
+    model_layer_sbss_00202000 = 1;
     return 1;
 }
 
@@ -322,8 +322,8 @@ void Mdl_DecodeVertsScaled(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f
     Vec *o;
     s32 m;
     u16 bits = hdr[3];
-    if (gModelLayerSbss_00201FF4 != bits) {
-        gModelLayerSbss_00201FF4 = bits;
+    if (model_layer_sbss_00201FF4 != bits) {
+        model_layer_sbss_00201FF4 = bits;
     }
     for (i = 0, o = out; i < 7; i++, o++) {
         m = bits;
@@ -412,8 +412,8 @@ void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2)
                 for (k = 0; k < (n = cnt); k++) {
                     e = TextColour_Get(buf[k]);
                     r = *(f32 *)(e + 0x54);
-                    w = -((Vec *)(e + (gSfxAllSbss_00201F2C << 5)))->w;
-                    sceVu0SubVector(&d, e + (gSfxAllSbss_00201F2C << 5), &p);
+                    w = -((Vec *)(e + (sfx_all_sbss_00201F2C << 5)))->w;
+                    sceVu0SubVector(&d, e + (sfx_all_sbss_00201F2C << 5), &p);
                     d.w = 0.0f;
                     dot = sceVu0InnerProduct(&d, &d);
                     sceVu0Normalize(&d, &d);
@@ -423,7 +423,7 @@ void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2)
                     if (f < 0.0f) f = 0.0f;
                     f = f * f;
                     f = f * f;
-                    sceVu0ScaleVector(&dst->col[idx], e + (gSfxAllSbss_00201F2C << 5) + 0x10, f);
+                    sceVu0ScaleVector(&dst->col[idx], e + (sfx_all_sbss_00201F2C << 5) + 0x10, f);
                     dst->dir[idx].w = *(f32 *)(e + 0x58);
                 }
             }
@@ -460,7 +460,7 @@ void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2)
             tag.w[3] = 0x6C0A002B;
             q[2].q = tag.q;
         }
-        gModelLayerSbss_00201FF0 = (s32)m;
+        model_layer_sbss_00201FF0 = (s32)m;
     } else {
         q = (Qword *)GsPkt_Alloc(1);
         tag2.w[0] = 0x3000000B;
@@ -468,7 +468,7 @@ void Mdl_DrawLit(O *o, L_model_layer *m, Vec *v, s8 *a3, s32 t0, s32 t1, s32 t2)
         tag2.w[2] = 0x10000000;
         tag2.w[3] = 0x6C0B002A;
         q[0].q = tag2.q;
-        gModelLayerSbss_00201FF0 = tag2.w[1] + 0x10;
+        model_layer_sbss_00201FF0 = tag2.w[1] + 0x10;
     }
 }
 
@@ -512,7 +512,7 @@ s32 Mdl_ClipFrustum(u8 *m, Vec *o, Vec *u, f32 *pl, Fr_mdl_clip_frustum *fr) {
     sceVu0CopyVector(&p, o);
     p.w = 1.0f;
     sceVu0ApplyMatrix(&p, m, &p);
-    sceVu0ApplyMatrix(&p, &gMdlDrawWithOverlayBss_002F15C0, &p);
+    sceVu0ApplyMatrix(&p, &mdl_draw_with_overlay_bss_002F15C0, &p);
     q.x = p.x + -u->x * len;
     q.y = p.y + -u->y * len;
     q.z = p.z + -u->z * len;
@@ -682,9 +682,9 @@ void Mdl_DrawWithOverlay(MdlRes * obj, MdlInst * oth, s8 * ctx, Vec * src) {
     v.z = src->z;
     v.w = 0.0f;
     sceVu0Normalize(&v, &v);
-    u.x = gMdlDrawWithOverlayBss_002F15C0.m[0].x * v.x + gMdlDrawWithOverlayBss_002F15C0.m[1].x * v.y + gMdlDrawWithOverlayBss_002F15C0.m[2].x * v.z;
-    u.y = gMdlDrawWithOverlayBss_002F15C0.m[0].y * v.x + gMdlDrawWithOverlayBss_002F15C0.m[1].y * v.y + gMdlDrawWithOverlayBss_002F15C0.m[2].y * v.z;
-    u.z = gMdlDrawWithOverlayBss_002F15C0.m[0].z * v.x + gMdlDrawWithOverlayBss_002F15C0.m[1].z * v.y + gMdlDrawWithOverlayBss_002F15C0.m[2].z * v.z;
+    u.x = mdl_draw_with_overlay_bss_002F15C0.m[0].x * v.x + mdl_draw_with_overlay_bss_002F15C0.m[1].x * v.y + mdl_draw_with_overlay_bss_002F15C0.m[2].x * v.z;
+    u.y = mdl_draw_with_overlay_bss_002F15C0.m[0].y * v.x + mdl_draw_with_overlay_bss_002F15C0.m[1].y * v.y + mdl_draw_with_overlay_bss_002F15C0.m[2].y * v.z;
+    u.z = mdl_draw_with_overlay_bss_002F15C0.m[0].z * v.x + mdl_draw_with_overlay_bss_002F15C0.m[1].z * v.y + mdl_draw_with_overlay_bss_002F15C0.m[2].z * v.z;
     sceVu0Normalize(&u, &u);
     u.w = 2.0f * (D_00222A50[0].f.b3 ? 500.0f : obj->v.w);
     s = tanf(1.5f * (3.1415927f * D_00222A40[0]) / 360.0f);
@@ -695,10 +695,10 @@ void Mdl_DrawWithOverlay(MdlRes * obj, MdlInst * oth, s8 * ctx, Vec * src) {
     s = __rsqrt(1.0f, 1.0f + k2);
     fr.x120 = k * s;
     fr.x128 = k * s2;
-    fr.x118 = gGameMainSdata_00201C18;
+    fr.x118 = game_main_sdata_00201C18;
     fr.x124 = s;
     fr.x12C = 0.7f * s2;
-    fr.x11C = gGameMainSdata_00201C1C;
+    fr.x11C = game_main_sdata_00201C1C;
     if (D_00222A50[0].f.b3) {
         m = 2;
     } else {
@@ -790,9 +790,9 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     fl.f.c0 = a.c5;
     if (s1->g6) return;
     b.a = a;
-    gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
+    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
     if (!D_00222A50[0].f.b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->b6) {
-        gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
+        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!s1->g1) return;
     if (o->motionCount == 0) {
@@ -901,9 +901,9 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     fl.f.c0 = a.c5;
     if (s1->g6 == 0) {
         b.a = a;
-        gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
+        model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
         if (!D_00222A50[0].f.b1 && !(b.b.x7 | b.b.x11 | b.b.x12) && o->b6) {
-            gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
+            model_emit_sbss_00202008 = model_draw_sbss_00201F48;
         }
         if (!s1->g1) return;
         if (o->motionCount == 0 && !s1->h0) {
@@ -1004,9 +1004,9 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     l.w = 0; l.f.b0 = 1; l.f.b1 = 0; l.f.b2 = 0; l.f.b3 = 0; l.f.b4 = 1; l.f.b5 = 0; l.f.b6 = D_00222A50[0].f.b4; idx = flag; l.f.b7 = idx;
     if (b->x24hi) return;
     q = p;
-    gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
+    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
     if (!D_00222A50[0].f.b1 && !(q.f.b | q.f.c | q.f.d) && o->b6) {
-        gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
+        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!b->x24.f.b1) return;
     if (flag) {
@@ -1094,9 +1094,9 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, U u) {
     k = 2;
     if (p->x24hi != 0) return;
     u2 = u;
-    gModelEmitSbss_00202008 = gModelEmitSbss_00201F4C;
+    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
     if (!D_00222A50[0].f.b1) {
-        if ((u2.s.f | u2.s.g | u2.s.h) == 0 && o->b6) gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
+        if ((u2.s.f | u2.s.g | u2.s.h) == 0 && o->b6) model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!p->x24.f.b1) return;
     j = m[idx].index;
@@ -1186,7 +1186,7 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     p[0].q = q.q;
     p[1].q = q2.q;
     e = (s8 *)bb->arr[idx].v;
-    sceVu0CopyVector((f32 *)e, gMatrixFromData_001F2110);
+    sceVu0CopyVector((f32 *)e, matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
     *w1 = (s32)e + bb->off;
@@ -1194,7 +1194,7 @@ void Mdl_EmitStripD(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     p[2].q = q.q;
     q.q = 0;
     q.w[0] = 0x10000000;
-    *w3 = gMdlEmitStripDSbss_00201F54 | 0x15000000;
+    *w3 = mdl_emit_strip_d_sbss_00201F54 | 0x15000000;
     p[3].q = q.q;
     GsPkt_Commit();
 }
@@ -1262,7 +1262,7 @@ void Mdl_EmitStrip(A0 *a0, A1_Mdl_EmitStrip *a1, A2_Mdl_EmitStrip *a2, MdlDrawMo
     r.w[3] = n | (D_00222A51[0].f.b3 ? 0 : 4) | (D_00222A50[0].f.b1 ? 8 : 0);
     ((u128 *)p)[0] = q.q;
     ((u128 *)p)[1] = r.q;
-    sceVu0CopyVector(a2->e[a0->idx].m, gMatrixFromData_001F2110);
+    sceVu0CopyVector(a2->e[a0->idx].m, matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
     q.w[1] = (u32)a2->e[a0->idx].m + a2->base;
@@ -1270,7 +1270,7 @@ void Mdl_EmitStrip(A0 *a0, A1_Mdl_EmitStrip *a1, A2_Mdl_EmitStrip *a2, MdlDrawMo
     ((u128 *)p)[2] = q.q;
     q.q = 0;
     q.w[0] = 0x10000000;
-    q.w[3] = gMdlEmitStripDSbss_00201F54 | 0x15000000;
+    q.w[3] = mdl_emit_strip_d_sbss_00201F54 | 0x15000000;
     ((u128 *)p)[3] = q.q;
     GsPkt_Commit();
 }
@@ -1314,12 +1314,12 @@ void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *m
             p = (Qword *)GsPkt_Alloc(4);
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&gModelEmitBss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
             q.w[3] = 0x6C028000;
             p[0].q = q.q;
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&gModelEmitBss_0042D8C0[e->x2];
+            q.w[1] = (u32)&model_emit_bss_0042D8C0[e->x2];
             q.w[3] = 0x6C0200A6;
             p[1].q = q.q;
             q.q = 0;
@@ -1329,14 +1329,14 @@ void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *m
             q.q = 0;
             q.w[0] = 0x10000000;
             q.w[3] = 0x10000000;
-            q.w[2] = gModelEmitSbss_00201F50 | 0x15000000;
+            q.w[2] = model_emit_sbss_00201F50 | 0x15000000;
             p[3].q = q.q;
             GsPkt_Commit();
         } else {
             p = (Qword *)GsPkt_Alloc(3);
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&gModelEmitBss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
             q.w[3] = 0x6C028000;
             p[0].q = q.q;
             q.q = 0;
@@ -1347,10 +1347,10 @@ void Mdl_EmitMeshVu1(H_Mdl_EmitMeshVu1 *h, E2 *arr, u8 *verts, u32 n, MdlBone *m
             q.w[0] = 0x10000000;
             if (m < 2) {
                 q.w[3] = 0x10000000;
-                q.w[2] = gModelEmitSbss_00202008 | 0x15000000;
+                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
             } else {
                 q.w[3] = 0x10000000;
-                q.w[2] = gModelEmitSbss_00201F4C | 0x15000000;
+                q.w[2] = model_emit_sbss_00201F4C | 0x15000000;
             }
             p[2].q = q.q;
             GsPkt_Commit();
@@ -1395,12 +1395,12 @@ void Mdl_EmitMeshVu1B(P_model_emit *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32
             q = (Qword *)GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)gModelEmitBss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            tag.w[1] = (u32)model_emit_bss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
             tag.w[3] = 0x6C028000;
             q[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)gModelEmitBss_0042D8C0[e->x2];
+            tag.w[1] = (u32)model_emit_bss_0042D8C0[e->x2];
             tag.w[3] = 0x6C0200A6;
             q[1].q = tag.q;
             tag.q = 0;
@@ -1410,7 +1410,7 @@ void Mdl_EmitMeshVu1B(P_model_emit *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32
             tag.q = 0;
             tag.w[0] = 0x10000000;
             tag.w[3] = 0x10000000;
-            tag.w[2] = gModelEmitSbss_00201F50 | 0x15000000;
+            tag.w[2] = model_emit_sbss_00201F50 | 0x15000000;
             q[3].q = tag.q;
             GsPkt_Commit();
         } else {
@@ -1418,7 +1418,7 @@ void Mdl_EmitMeshVu1B(P_model_emit *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32
             q = (Qword *)GsPkt_Alloc(3);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)gModelEmitBss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            tag.w[1] = (u32)model_emit_bss_0042DDC0[(e->x2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) | (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
             tag.w[3] = 0x6C028000;
             q[0].q = tag.q;
             tag.q = 0;
@@ -1429,10 +1429,10 @@ void Mdl_EmitMeshVu1B(P_model_emit *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32
             tag.w[0] = 0x10000000;
             if (cur < 2) {
                 tag.w[3] = 0x10000000;
-                tag.w[2] = gModelEmitSbss_00202008 | 0x15000000;
+                tag.w[2] = model_emit_sbss_00202008 | 0x15000000;
             } else {
                 tag.w[3] = 0x10000000;
-                tag.w[2] = gModelEmitSbss_00201F4C | 0x15000000;
+                tag.w[2] = model_emit_sbss_00201F4C | 0x15000000;
             }
             q[2].q = tag.q;
             GsPkt_Commit();
@@ -1455,9 +1455,9 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
             ad = a2 + e->x4 * 16;
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&gModelEmitBss_0042DDC0[e->x2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 | f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
+            q.w[1] = (u32)&model_emit_bss_0042DDC0[e->x2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 | f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
             if (i != 0) {
-                q.w[2] = gModelEmitSbss_00202008 | 0x15000000;
+                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
             }
             q.w[3] = 0x6C028000;
             p[0].q = q.q;
@@ -1470,7 +1470,7 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
                 q.q = 0;
                 q.w[0] = 0x10000000;
                 q.w[3] = 0x10000000;
-                q.w[2] = gModelEmitSbss_00202008 | 0x15000000;
+                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
                 p[0].q = q.q;
                 p++;
             }
@@ -1482,7 +1482,7 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
         ad = a2 + e->x4 * 16;
         q.q = 0;
         q.w[0] = 0x30000002;
-        q.w[1] = (u32)&gModelEmitBss_0042DDC0[e->x2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 | f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
+        q.w[1] = (u32)&model_emit_bss_0042DDC0[e->x2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 | f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
         q.w[3] = 0x6C028000;
         p[0].q = q.q;
         q.q = 0;
@@ -1492,7 +1492,7 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
         q.q = 0;
         q.w[0] = 0x10000000;
         q.w[3] = 0x10000000;
-        q.w[2] = gModelEmitSbss_00202008 | 0x15000000;
+        q.w[2] = model_emit_sbss_00202008 | 0x15000000;
         p[2].q = q.q;
         GsPkt_Commit();
     }
@@ -1502,7 +1502,7 @@ void Mdl_SetBlendMode(MdlDrawMode a) {
     switch ((a.a5 ? 2 : 0) | (a.a6 ? 1 : 0)) {
     case 0:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)gModelEmitSdata_00201CBC[a.c1] << 4) | 0x5000D);
+        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.c1] << 4) | 0x5000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1514,7 +1514,7 @@ void Mdl_SetBlendMode(MdlDrawMode a) {
         break;
     case 2:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)gModelEmitSdata_00201CBC[a.c1] << 4) | 0x3000D);
+        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.c1] << 4) | 0x3000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1613,7 +1613,7 @@ void Mdl_BindTexture(MdlRes *a0, A1_Mdl_BindTexture *a1, A2_Mdl_BindTexture *a2,
         if (!f->c0) {
             if (a2->x30 != (u64)-1) {
                 n.d = a2->x30;
-                if (n.w[0] == (gTextureFindRodata_001FB8F8[0] | (gTextureFindRodata_001FB8F8[1] << 8) | (gTextureFindRodata_001FB8F8[2] << 16) | (gTextureFindRodata_001FB8F8[3] << 24))) {
+                if (n.w[0] == (texture_find_rodata_001FB8F8[0] | (texture_find_rodata_001FB8F8[1] << 8) | (texture_find_rodata_001FB8F8[2] << 16) | (texture_find_rodata_001FB8F8[3] << 24))) {
                     p.x = 0.000244140625f * a2->x;
                     p.y = 0.000244140625f * a2->y;
                     p.z = 0.000244140625f * a2->z;
@@ -1622,7 +1622,7 @@ void Mdl_BindTexture(MdlRes *a0, A1_Mdl_BindTexture *a1, A2_Mdl_BindTexture *a2,
                     m.b[2] = n.b[5] - '0';
                     m.b[1] = n.b[6] - '0';
                     m.b[0] = n.b[7] - '0';
-                    if (Fx_DrawSprites(m.w, gModelLayerSbss_00201FF0, &p)) {
+                    if (Fx_DrawSprites(m.w, model_layer_sbss_00201FF0, &p)) {
                         f->b5 = 1;
                     }
                 }
@@ -1638,8 +1638,8 @@ void Mdl_BindTexture(MdlRes *a0, A1_Mdl_BindTexture *a1, A2_Mdl_BindTexture *a2,
 }
 
 /* .bss */
-Qword gModelEmitBss_0042DDC0[0xa000 / sizeof(Qword[2])][2];
-Qword gModelEmitBss_0042D8C0[0x500 / sizeof(Qword[2])][2];
+Qword model_emit_bss_0042DDC0[0xa000 / sizeof(Qword[2])][2];
+Qword model_emit_bss_0042D8C0[0x500 / sizeof(Qword[2])][2];
 
 /* texture_load */
 
@@ -1716,9 +1716,9 @@ void Tex_LoadAnimated(PoolContext pool, Hdr_tex_load_animated **sourceHandle, Bl
         o0 = a2;
         o1 = a3;
         o2 = a4;
-        d1 = gTextureFindRodata_001FB901;
-        d2 = gTextureFindRodata_001FB902;
-        d3 = gTextureFindRodata_001FB903;
+        d1 = texture_find_rodata_001FB901;
+        d2 = texture_find_rodata_001FB902;
+        d3 = texture_find_rodata_001FB903;
         do {
             switch (chunk->magic) {
             case 0x494F5453: /* STOI */
@@ -1726,7 +1726,7 @@ void Tex_LoadAnimated(PoolContext pool, Hdr_tex_load_animated **sourceHandle, Bl
                 for (j = 0; j < chunk->cnt; j++, child = (Hdr_tex_load_animated *)((s8 *)child + child->next)) {
                     switch (child->magic) {
                     case 0x4D415453: /* STAM */
-                        animation = (Hdr_tex_load_animated *)Node_FindById((void *)(child), (s32)(gTextureFindRodata_001FB900[0] | (*d1 << 8) | (*d2 << 16) | (*d3 << 24)));
+                        animation = (Hdr_tex_load_animated *)Node_FindById((void *)(child), (s32)(texture_find_rodata_001FB900[0] | (*d1 << 8) | (*d2 << 16) | (*d3 << 24)));
                         info = (Info *)chunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
                         texture = (MdlRes **)Pool_Alloc((void *)(pool->poolId), size);
@@ -1776,7 +1776,7 @@ void Tex_LoadAnimated(PoolContext pool, Hdr_tex_load_animated **sourceHandle, Bl
 s32 Tex_FindAnim(s32 arg0_in) {
     S * arg0 = (S *)arg0_in;
 
-    s32 v = (s32)(Hdr_tex_load_animated *)Node_FindById((void *)((void *)*arg0->p), (s32)(gTextureFindRodata_001FB900[0] | (gTextureFindRodata_001FB901[0] << 8) | (gTextureFindRodata_001FB902[0] << 0x10) | (gTextureFindRodata_001FB903[0] << 0x18)));
+    s32 v = (s32)(Hdr_tex_load_animated *)Node_FindById((void *)((void *)*arg0->p), (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB901[0] << 8) | (texture_find_rodata_001FB902[0] << 0x10) | (texture_find_rodata_001FB903[0] << 0x18)));
     if (v == 0) {
         return 0;
     }
@@ -1784,11 +1784,11 @@ s32 Tex_FindAnim(s32 arg0_in) {
 }
 
 /* .rodata */
-const s8 gTextureFindRodata_001FB8F8[8] = "TXFN";
-const s8 gTextureFindRodata_001FB900[8] = "TANI";
-const s8 gTextureFindRodata_001FB908[0x1] = { 0x54 };
-const s8 gTextureFindRodata_001FB909[0x1] __attribute__((aligned(1))) = { 0x54 };
-const s8 gTextureFindRodata_001FB90A[0x1] __attribute__((aligned(2))) = { 0x49 };
+const s8 texture_find_rodata_001FB8F8[8] = "TXFN";
+const s8 texture_find_rodata_001FB900[8] = "TANI";
+const s8 texture_find_rodata_001FB908[0x1] = { 0x54 };
+const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1))) = { 0x54 };
+const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2))) = { 0x49 };
 
 /* model_load */
 /* a view of MdlRes, not merged */
@@ -1878,22 +1878,22 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         h = &c->h;
         sub = (Ch *)((u8 *)c + c->off);
         sceVu0CopyVector(&o->v, (Vec *)(DATA(h) + 0x10));
-        gModelLoadBss_0042D8B4[0] = *o->basep;
-        gModelLoadBss_0042D89C[0] = (MdlMesh *)((s32)o + 0x40);
-        gModelLoadBss_0042D880[0] = 0;
-        gModelLoadBss_0042D884[0] = 0;
-        gModelLoadBss_0042D888[0] = 0;
-        gModelLoadBss_0042D88C[0] = 0;
-        gModelLoadBss_0042D890[0] = 0;
-        gModelLoadBss_0042D894[0] = 0;
-        gModelLoadBss_0042D898[0] = 0;
-        gModelLoadBss_0042D8A0[0] = (E8 *)(gModelLoadBss_0042D89C[0] + o->meshCount);
-        gModelLoadBss_0042D8A4[0] = (s32 *)(gModelLoadBss_0042D8A0[0] + o->motionCount);
-        gModelLoadBss_0042D8A8[0] = (E50 *)(gModelLoadBss_0042D8A4[0] + o->x18);
-        gModelLoadBss_0042D8AC[0] = (s32 *)(gModelLoadBss_0042D8A8[0] + o->x1C);
-        d = (u8 *)(gModelLoadBss_0042D8AC[0] + o->x1E);
-        gModelLoadBss_0042D8B8[0] = 0;
-        gModelLoadBss_0042D8B0[0] = (E8 *)d;
+        model_load_bss_0042D8B4[0] = *o->basep;
+        model_load_bss_0042D89C[0] = (MdlMesh *)((s32)o + 0x40);
+        model_load_bss_0042D880[0] = 0;
+        model_load_bss_0042D884[0] = 0;
+        model_load_bss_0042D888[0] = 0;
+        model_load_bss_0042D88C[0] = 0;
+        model_load_bss_0042D890[0] = 0;
+        model_load_bss_0042D894[0] = 0;
+        model_load_bss_0042D898[0] = 0;
+        model_load_bss_0042D8A0[0] = (E8 *)(model_load_bss_0042D89C[0] + o->meshCount);
+        model_load_bss_0042D8A4[0] = (s32 *)(model_load_bss_0042D8A0[0] + o->motionCount);
+        model_load_bss_0042D8A8[0] = (E50 *)(model_load_bss_0042D8A4[0] + o->x18);
+        model_load_bss_0042D8AC[0] = (s32 *)(model_load_bss_0042D8A8[0] + o->x1C);
+        d = (u8 *)(model_load_bss_0042D8AC[0] + o->x1E);
+        model_load_bss_0042D8B8[0] = 0;
+        model_load_bss_0042D8B0[0] = (E8 *)d;
         for (i = 0; i < c->xE; i++) {
             Mdl_Relocate(sub, o);
             sub = (Ch *)((u8 *)sub + sub->x4);
@@ -1901,29 +1901,29 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         break;
     case 0x4C54414D:
         h = &c->h;
-        o->materials = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
+        o->materials = (s32)DATA(h) - model_load_bss_0042D8B4[0];
         break;
     case 0x4C444F4D:
         sub = (Ch *)((u8 *)c + c->off);
-        gModelLoadBss_0042D8B8[0] = 1;
+        model_load_bss_0042D8B8[0] = 1;
         for (i = 0; i < c->xE; i++) {
             Mdl_Relocate(sub, o);
             sub = (Ch *)((u8 *)sub + sub->x4);
         }
-        gModelLoadBss_0042D8B8[0] = 0;
+        model_load_bss_0042D8B8[0] = 0;
         break;
     case 0x58524D57:
         h = &c->h;
         d = DATA(h);
-        if (gModelLoadBss_0042D8B8[0]) {
-            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->worldMtx = (s32)d - gModelLoadBss_0042D8B4[0];
+        if (model_load_bss_0042D8B8[0]) {
+            (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->worldMtx = (s32)d - model_load_bss_0042D8B4[0];
         }
         break;
     case 0x58524D4C:
         h = &c->h;
         d = DATA(h);
-        if (gModelLoadBss_0042D8B8[0]) {
-            (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->localMtx = (s32)d - gModelLoadBss_0042D8B4[0];
+        if (model_load_bss_0042D8B8[0]) {
+            (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->localMtx = (s32)d - model_load_bss_0042D8B4[0];
         }
         break;
     case 0x4D4F4547:
@@ -1931,9 +1931,9 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         h2 = (H_Mdl_Relocate *)((u8 *)h + h->a);
         d = DATA(h);
         d2 = DATA(h2);
-        (*(MdlMesh **)gModelLoadBss_0042D89C)[gModelLoadBss_0042D880[0]].geom = (s32)d - gModelLoadBss_0042D8B4[0];
-        (&gModelLoadBss_0042D89C[0][gModelLoadBss_0042D880[0]])->material = (s32)d2 - gModelLoadBss_0042D8B4[0];
-        gModelLoadBss_0042D880[0]++;
+        (*(MdlMesh **)model_load_bss_0042D89C)[model_load_bss_0042D880[0]].geom = (s32)d - model_load_bss_0042D8B4[0];
+        (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->material = (s32)d2 - model_load_bss_0042D8B4[0];
+        model_load_bss_0042D880[0]++;
         break;
     case 0x4D494E41:
         sub = (Ch *)((u8 *)c + c->off);
@@ -1945,22 +1945,22 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
     case 0x51455341:
         h = &c->h;
         sub = (Ch *)((u8 *)c + c->off);
-        (*(E8 **)gModelLoadBss_0042D8A0)[gModelLoadBss_0042D884[0]].x0 = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
-        (&gModelLoadBss_0042D8A0[0][gModelLoadBss_0042D884[0]])->x4 = gModelLoadBss_0042D888[0];
+        (*(E8 **)model_load_bss_0042D8A0)[model_load_bss_0042D884[0]].x0 = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        (&model_load_bss_0042D8A0[0][model_load_bss_0042D884[0]])->x4 = model_load_bss_0042D888[0];
         for (i = 0; i < c->xE; i++) {
             Mdl_Relocate(sub, o);
             sub = (Ch *)((u8 *)sub + sub->x4);
         }
-        gModelLoadBss_0042D884[0]++;
+        model_load_bss_0042D884[0]++;
         break;
     case 0x5F4B5254:
         h = &c->h;
-        (*(s32 **)gModelLoadBss_0042D8A4)[gModelLoadBss_0042D888[0]] = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
-        gModelLoadBss_0042D888[0]++;
+        (*(s32 **)model_load_bss_0042D8A4)[model_load_bss_0042D888[0]] = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        model_load_bss_0042D888[0]++;
         break;
     case 0x4C425441:
         h = &c->h;
-        o->x28 = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
+        o->x28 = (s32)DATA(h) - model_load_bss_0042D8B4[0];
         break;
     case 0x494D5453:
     case 0x49435453:
@@ -1981,10 +1981,10 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         break;
     case 0x6154584D:
         h = &c->h;
-        (*(E8 **)gModelLoadBss_0042D8B0)[gModelLoadBss_0042D898[0]].x0 = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
-        (&gModelLoadBss_0042D8B0[0][gModelLoadBss_0042D898[0]])->x4 = (u32)c->h.c8 >> 16;
-        (&gModelLoadBss_0042D8B0[0][gModelLoadBss_0042D898[0]])->x6 = c->h.c8 & 0xFFF;
-        gModelLoadBss_0042D898[0]++;
+        (*(E8 **)model_load_bss_0042D8B0)[model_load_bss_0042D898[0]].x0 = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x4 = (u32)c->h.c8 >> 16;
+        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x6 = c->h.c8 & 0xFFF;
+        model_load_bss_0042D898[0]++;
         break;
     case 0x43494454:
         o->b4 = 1;
@@ -2001,33 +2001,33 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         d = DATA(h);
         h2 = (H_Mdl_Relocate *)((u8 *)h + h->a);
         d2 = DATA(h2);
-        (*(E50 **)gModelLoadBss_0042D8A8)[gModelLoadBss_0042D88C[0]].x0 = (s32)d - gModelLoadBss_0042D8B4[0];
-        (&gModelLoadBss_0042D8A8[0][gModelLoadBss_0042D88C[0]])->x4 = (s32)d2 - gModelLoadBss_0042D8B4[0];
+        (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D88C[0]].x0 = (s32)d - model_load_bss_0042D8B4[0];
+        (&model_load_bss_0042D8A8[0][model_load_bss_0042D88C[0]])->x4 = (s32)d2 - model_load_bss_0042D8B4[0];
         p = (u16 *)d;
         for (k = 0; k < 8; k++) {
             if (*p == 0) {
-                (*(E50 **)gModelLoadBss_0042D8A8)[gModelLoadBss_0042D88C[0]].x10[k] = 0;
+                (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D88C[0]].x10[k] = 0;
             } else {
-                (*(E50 **)gModelLoadBss_0042D8A8)[gModelLoadBss_0042D88C[0]].x10[k] = (s32)(d + 0xA0) - gModelLoadBss_0042D8B4[0] + p[8] * 32;
+                (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D88C[0]].x10[k] = (s32)(d + 0xA0) - model_load_bss_0042D8B4[0] + p[8] * 32;
             }
             p++;
         }
-        gModelLoadBss_0042D88C[0]++;
+        model_load_bss_0042D88C[0]++;
         break;
     case 0x58424248:
         h = &c->h;
         d = DATA(h);
-        (&gModelLoadBss_0042D8A8[0][gModelLoadBss_0042D890[0]])->x8 = (s32)d - gModelLoadBss_0042D8B4[0];
+        (&model_load_bss_0042D8A8[0][model_load_bss_0042D890[0]])->x8 = (s32)d - model_load_bss_0042D8B4[0];
         q = (u16 *)d;
         for (j = 0; j < 8; j++) {
             if (*q == 0) {
-                (*(E50 **)gModelLoadBss_0042D8A8)[gModelLoadBss_0042D890[0]].x30[j] = 0;
+                (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D890[0]].x30[j] = 0;
             } else {
-                (*(E50 **)gModelLoadBss_0042D8A8)[gModelLoadBss_0042D890[0]].x30[j] = (s32)(d + 0x120) - gModelLoadBss_0042D8B4[0] + q[8] * 32;
+                (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D890[0]].x30[j] = (s32)(d + 0x120) - model_load_bss_0042D8B4[0] + q[8] * 32;
             }
             q++;
         }
-        gModelLoadBss_0042D890[0]++;
+        model_load_bss_0042D890[0]++;
         break;
     case 0x4547414B:
     case 0x4D47414B:
@@ -2039,8 +2039,8 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         break;
     case 0x4747414B:
         h = &c->h;
-        (*(s32 **)gModelLoadBss_0042D8AC)[gModelLoadBss_0042D894[0]] = (s32)DATA(h) - gModelLoadBss_0042D8B4[0];
-        gModelLoadBss_0042D894[0]++;
+        (*(s32 **)model_load_bss_0042D8AC)[model_load_bss_0042D894[0]] = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        model_load_bss_0042D894[0]++;
         break;
     }
     return 1;
@@ -2095,10 +2095,10 @@ void Mdl_SetBoneRotation(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c) {
     v = -1.0f * (obj->x1C + b);
     if (v < 0.0f) {
         p = obj->datas;
-        Mdl_Animate(p + gSfxAllSbss_00201F2C * (obj->boneCount * 0x140 + 0x200), obj, obj->x4b, obj->boneCount, obj->motion, obj->frame);
+        Mdl_Animate(p + sfx_all_sbss_00201F2C * (obj->boneCount * 0x140 + 0x200), obj, obj->x4b, obj->boneCount, obj->motion, obj->frame);
         stride = obj->boneCount * 0x140 + 0x200;
         q = p + stride;
-        r = p + gSfxAllSbss_00201F2C * stride;
+        r = p + sfx_all_sbss_00201F2C * stride;
         for (i = 0; i < obj->boneCount + 1; i++) {
             sceVu0CopyMatrix(p + 0x180, r + 0x140);
             sceVu0CopyMatrix(q + 0x180, r + 0x140);
@@ -2166,7 +2166,7 @@ void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2) {
 
 
 void Mdl_UpdateBoneMatricesCur(void * arg0, void * arg1) {
-    Mdl_UpdateBoneMatrices(((void *) arg0), (void *)arg1, gSfxAllSbss_00201F2C);
+    Mdl_UpdateBoneMatrices(((void *) arg0), (void *)arg1, sfx_all_sbss_00201F2C);
 }
 
 /* mtx_max_axis_scale */
@@ -2182,7 +2182,7 @@ f32 Mtx_MaxAxisScale(Vec *m) {
 /* a view of MdlInst, not merged */
 
 E_Mdl_GetFrameData *Mdl_GetFrameData(O_Mdl_GetFrameData *o) {
-    s32 k = gSfxAllSbss_00201F2C; Hd_model_animate *h; E_Mdl_GetFrameData *e; if (o == NULL || (h = o->h) == NULL) return NULL;
+    s32 k = sfx_all_sbss_00201F2C; Hd_model_animate *h; E_Mdl_GetFrameData *e; if (o == NULL || (h = o->h) == NULL) return NULL;
     e = (E_Mdl_GetFrameData *)((s32)h + 0x40 + k * (h->n * 0x140 + 0x200)); e->off = o->p - (u8 *)h; return e;
 }
 
@@ -2203,8 +2203,8 @@ void Mdl_ResetBones(MdlInst *h) {
     s8 *b;
     s8 *a;
 
-    a = get(h, gSfxAllSbss_00201F2C);
-    b = get(h, !gSfxAllSbss_00201F2C);
+    a = get(h, sfx_all_sbss_00201F2C);
+    b = get(h, !sfx_all_sbss_00201F2C);
     if (a == NULL || b == NULL) {
         return;
     }
@@ -2279,10 +2279,10 @@ void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g) {
     s32 i;
 
     if (g == 1.0f) {
-        Mdl_Animate((void *)((s32)obj->datas + gSfxAllSbss_00201F2C * (obj->boneCount * 0x140 + 0x200)), obj, start, count, a1, f);
+        Mdl_Animate((void *)((s32)obj->datas + sfx_all_sbss_00201F2C * (obj->boneCount * 0x140 + 0x200)), obj, start, count, a1, f);
         return;
     }
-    src = (FrameStep *)((s32)obj->datas + gSfxAllSbss_00201F2C * (obj->boneCount * 0x140 + 0x200));
+    src = (FrameStep *)((s32)obj->datas + sfx_all_sbss_00201F2C * (obj->boneCount * 0x140 + 0x200));
     memcpy(buf, src, obj->boneCount * 0x140 + 0x200);
     Mdl_Animate(buf, obj, start, count, a1, f);
     for (i = start; i < start + count; i++) {
@@ -2294,7 +2294,7 @@ void Mdl_AnimateCur(MdlInst * a, u16 b, u8 c_in, u8 d_in, f32 f) {
     s32 c = (s32)c_in;
     s32 d = (s32)d_in;
 
-    Mdl_Animate((u8 *)((s32)a + 0x40) + gSfxAllSbss_00201F2C * (a->boneCount * 0x140 + 0x200), a, c, d, b, f);
+    Mdl_Animate((u8 *)((s32)a + 0x40) + sfx_all_sbss_00201F2C * (a->boneCount * 0x140 + 0x200), a, c, d, b, f);
 }
 
 void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f) {
@@ -2302,10 +2302,10 @@ void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f) {
 }
 
 void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f) {
-    Mdl_Animate((void *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200)), h, h->x4b, h->boneCount, a, f);
+    Mdl_Animate((void *)((u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200)), h, h->x4b, h->boneCount, a, f);
 }
 
-extern Mtx gMdlCreateInstanceData_001F2340[];
+extern Mtx mdl_create_instance_data_001F2340[];
 
 #define WRAP(x) ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) - 3.1415927f)
 #define BONE(i) (&((MdlFrame *)out)->bones[(i) + 1])
@@ -2588,7 +2588,7 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
                 sceVu0CopyVector(&rot, &key[1].v[3]);
                 sceVu0CopyVector(&scl, &key[1].v[6]);
             }
-            sceVu0CopyMatrix(&m, gMdlCreateInstanceData_001F2340);
+            sceVu0CopyMatrix(&m, mdl_create_instance_data_001F2340);
             m.m[0].x = scl.x;
             m.m[1].y = scl.y;
             m.m[2].z = scl.z;
@@ -2635,8 +2635,8 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
             flags2 = 0;
             for (j = 0; j < nm; j++) {
                 w = (f32 *)&BONE(i)->x110;
-                sceVu0CopyVector(&BONE(i)->x110, gMdlCreateInstanceData_001F2340);
-                sceVu0CopyVector(&BONE(i)->x120, gMdlCreateInstanceData_001F2340);
+                sceVu0CopyVector(&BONE(i)->x110, mdl_create_instance_data_001F2340);
+                sceVu0CopyVector(&BONE(i)->x120, mdl_create_instance_data_001F2340);
                 w[4] = 0.0f;
                 switch (rec->type) {
                 case 0:

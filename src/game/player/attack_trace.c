@@ -9,7 +9,7 @@ typedef struct { Vec a; Vec b; } Ray;
 typedef struct { u8 pad[0xC]; s32 xC; } C;
 typedef struct { u8 pad[0xC]; union { s32 w; Flags8 f; } c; } Ent;
 typedef struct { u8 pad[0xC]; Flags8 c; Flags8 d; } S;
-extern Vec gMatrixFromData_001F2140;
+extern Vec matrix_from_data_001F2140;
 s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out);
 u64 Attack_GetFlagB2(void *arg0);
 s32 Attack_IsActive(Actor *o);
@@ -113,7 +113,7 @@ s32 Attack_TraceProjectile(FxParticle * o, f32 unused1) {
         sceVu0CopyVector(&seg.p, &v160);
         seg.p.y -= u2f(a->def->height);
         seg.p.w = u2f(a->def->radius);
-        sceVu0CopyVector(&seg.d, &gMatrixFromData_001F2140);
+        sceVu0CopyVector(&seg.d, &matrix_from_data_001F2140);
         seg.d.w = u2f(a->def->height);
         Seg_ClosestPoints((void *)(&res), (void *)(&ray), (void *)(&seg));
         if (res.s.hit) {

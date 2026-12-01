@@ -5,8 +5,8 @@ typedef struct { s32 type; s32 a; s32 b; s32 c; u8 pad[0x20]; } Msg;
 typedef struct { u8 pad[0x53]; u8 f; u8 pad2[0x2C]; } E80_Door_CheckOpen;
 typedef struct { u8 pad[0x18]; u16 x18; u16 v; u8 pad1C[8]; u8 p24:6; u8 k24:2; u8 pad25[3]; s16 x28; u8 pad2A[6]; } E30_Door_UpdateLocked;
 typedef struct { u8 pad[0x52]; u8 a0:5; u8 b5:1; u8 b6:1; u8 b7:1; u8 c0:1; u8 c1:1; u8 c2:6; u8 pad2[0x2C]; } E80_Door_UpdateLocked;
-extern s32 gMapSbss_00201E80;
-extern s8 gDoorSbss_00202030;
+extern s32 map_sbss_00201E80;
+extern s8 door_sbss_00202030;
 s32 Event_CheckTrigger(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
@@ -25,7 +25,7 @@ s32 Door_CheckOpen(s16 arg0) {
     s32 id;
     MapObjArea ***pp;
 
-    pp = (MapObjArea ***)&gMapSbss_00201E80 + 2;
+    pp = (MapObjArea ***)&map_sbss_00201E80 + 2;
     ret = 0;
     j = 0;
     do {
@@ -40,7 +40,7 @@ s32 Door_CheckOpen(s16 arg0) {
                         if (m == 0) {
                             r = 0;
                         } else {
-                            gDoorSbss_00202030 = arg0;
+                            door_sbss_00202030 = arg0;
                             memset(&msg, 0, 0x30);
                             msg.type = 3;
                             msg.a = m;
@@ -72,7 +72,7 @@ s32 Door_UpdateLocked(void) {
     s32 m;
     s32 id;
 
-    pp = (MapObjArea ***)&gMapSbss_00201E80 + 2;
+    pp = (MapObjArea ***)&map_sbss_00201E80 + 2;
     j = 0;
     do {
         if (*pp != NULL) {

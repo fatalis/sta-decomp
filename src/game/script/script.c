@@ -11,9 +11,9 @@ typedef struct { char pad[0x36C]; E_Script_SetArgF32 e[1][75]; } Obj_Script_SetA
 typedef struct { u8 pad[0x258]; } S_Script_SetArgU8;
 typedef struct { u8 type; u8 pad[3]; s32 val; } Ent;
 typedef ScrVal Val;
-extern s32 gScriptEventSbss_00201FA4;
-extern ScriptSlot *gEnemyScriptSbss_00201FA8;
-extern s8 * gScriptData_001F1C50[];
+extern s32 script_event_sbss_00201FA4;
+extern ScriptSlot *enemy_script_sbss_00201FA8;
+extern s8 * script_data_001F1C50[];
 s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE };
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 *D_0033F500[0x10];
@@ -101,13 +101,13 @@ void Script_SetArgU16(void * o_in, u8 i, s32 j_in, u16 v) {
 
 
 void Script_GetArgPtr(s32 arg0, s32 arg1) {
-    Script_ResolveOperand(gScriptEventSbss_00201FA4, gEnemyScriptSbss_00201FA8, (void *)(arg0 + ((arg1 & 0xFF) * 8) + 4));
+    Script_ResolveOperand(script_event_sbss_00201FA4, enemy_script_sbss_00201FA8, (void *)(arg0 + ((arg1 & 0xFF) * 8) + 4));
 }
 
 static inline s8 *get(u8 i, s32 v) {
     s8 *r = NULL;
     if (i < 0x40) {
-        if (i >= 0x20) r = (s8 *)(D_001F2300[i] + v); else if (i >= 0x10) r = (s8 *)(gScriptData_001F1C50[i] + v); else r = (s8 *)(D_0033F500[i] + v);
+        if (i >= 0x20) r = (s8 *)(D_001F2300[i] + v); else if (i >= 0x10) r = (s8 *)(script_data_001F1C50[i] + v); else r = (s8 *)(D_0033F500[i] + v);
     }
     return r;
 }
@@ -180,7 +180,7 @@ void Script_LoadLocal(Rec8c * a0_in, s32 a1, s32 a2) {
     k = (a1 & 0xFFFF00) >> 8;
     t = a1 & 0xFF;
     if (t >= 0x40) {
-        p = ((u8 *)gScriptEventSbss_00201FA4);
+        p = ((u8 *)script_event_sbss_00201FA4);
         if (p != 0) {
             i = 0;
             if (i < *(u32 *)(p + 4)) {
@@ -197,7 +197,7 @@ void Script_LoadLocal(Rec8c * a0_in, s32 a1, s32 a2) {
     } else if (t >= 0x20) {
         dst = D_001F2300[t] + a2;
     } else if (t >= 0x10) {
-        dst = gScriptData_001F1C50[t] + a2;
+        dst = script_data_001F1C50[t] + a2;
     } else {
         dst = D_0033F500[t] + a2;
     }
@@ -264,7 +264,7 @@ void Script_LoadLocalB(u8 *a0, s32 a1, s32 a2) {
     k = (a1 & 0xFFFF00) >> 8;
     t = a1 & 0xFF;
     if (t >= 0x40) {
-        p = ((u8 *)gScriptEventSbss_00201FA4);
+        p = ((u8 *)script_event_sbss_00201FA4);
         if (p != 0) {
             i = 0;
             if (i < *(u32 *)(p + 4)) {
@@ -281,7 +281,7 @@ void Script_LoadLocalB(u8 *a0, s32 a1, s32 a2) {
     } else if (t >= 0x20) {
         src = D_001F2300[t] + a2;
     } else if (t >= 0x10) {
-        src = gScriptData_001F1C50[t] + a2;
+        src = script_data_001F1C50[t] + a2;
     } else {
         src = D_0033F500[t] + a2;
     }

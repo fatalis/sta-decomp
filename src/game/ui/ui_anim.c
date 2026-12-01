@@ -30,18 +30,18 @@ typedef struct { s32 pad[3]; s32 f0C; s32 f10[7]; s32 pad2[1]; } St;
 typedef struct { u8 p0 : 1; u8 b1 : 1; u8 st : 4; } BF_UiAnim_Step;
 typedef struct { s32 x0; s32 x4; s8 *x8; } P;
 typedef struct { u8 pad0[0x9C]; Rec30d *x9C; u8 padA0[0x24]; Rec30d *xC4; } G;
-extern f32 gUiGaugeBss_004869D0[];
-extern s32 gUiAnimBss_00486980[0x4];
-extern f32 gUiAnimBss_00486984[];
-extern f32 gUiAnimBss_00486988[];
-extern Qword gUiAnimData_001F25E0[0x1];
-extern Qword gUiAnimData_001F25D0[0x1];
+extern f32 ui_gauge_bss_004869D0[];
+extern s32 ui_anim_bss_00486980[0x4];
+extern f32 ui_anim_bss_00486984[];
+extern f32 ui_anim_bss_00486988[];
+extern Qword ui_anim_data_001F25E0[0x1];
+extern Qword ui_anim_data_001F25D0[0x1];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gUiAnimData_001F25B0;
-extern U_gUiAnimData_001F25B0 gUiAnimData_001F25B0;
+extern U_gUiAnimData_001F25B0 ui_anim_data_001F25B0;
 typedef union { UiAnim a; E_UiAnim_SetTarget b; E_UiAnim_SetColor c; } U_gUiGaugeBss_00486990;
-extern U_gUiGaugeBss_00486990 gUiGaugeBss_00486990[];
-extern Float2 *gUiGaugeBss_0048699C[];
-extern s32 gUiGaugeBss_004869B4[];
+extern U_gUiGaugeBss_00486990 ui_gauge_bss_00486990[];
+extern Float2 *ui_gauge_bss_0048699C[];
+extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];
 extern f32 D_004869D4[];
 void UiAnim_Bind(Obj_UiAnim_Bind *o, Desc *d);
@@ -78,33 +78,33 @@ void Ui_DrawItemIconEx(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     if (a0) {
         t = 1.0f;
     } else {
-        gUiAnimBss_00486980[0] = 0;
+        ui_anim_bss_00486980[0] = 0;
         t = 0.0f;
-        gUiAnimBss_00486988[0] = 0.0f;
-        gUiAnimBss_00486984[0] = 0.0f;
+        ui_anim_bss_00486988[0] = 0.0f;
+        ui_anim_bss_00486984[0] = 0.0f;
     }
-    d = 0.25f * (t - gUiAnimSbss_0020205C);
-    gUiAnimBss_00486980[0] += 5;
-    gUiAnimBss_00486980[0] %= 180;
-    gUiAnimBss_00486984[0] = 10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
-    gUiAnimBss_00486988[0] = -10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
+    d = 0.25f * (t - ui_anim_sbss_0020205C);
+    ui_anim_bss_00486980[0] += 5;
+    ui_anim_bss_00486980[0] %= 180;
+    ui_anim_bss_00486984[0] = 10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
+    ui_anim_bss_00486988[0] = -10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
     Menu_DrawBackground(0);
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
-        it.f2C -= 80.0f * (1.0f - gUiAnimSbss_0020205C);
+        it.f2C -= 80.0f * (1.0f - ui_anim_sbss_0020205C);
         it.f30 = 166.0f;
         Ui_DrawList((void *)(&it), (void *)(base + l->items[i].idx * 8), (void *)(UiProc_DrawIcon), a1);
     }
-    v = gUiAnimData_001F25E0[0];
-    v.f[0] -= 80.0f * (1.0f - gUiAnimSbss_0020205C);
-    v.f[2] -= 80.0f * (1.0f - gUiAnimSbss_0020205C);
+    v = ui_anim_data_001F25E0[0];
+    v.f[0] -= 80.0f * (1.0f - ui_anim_sbss_0020205C);
+    v.f[2] -= 80.0f * (1.0f - ui_anim_sbss_0020205C);
     Ui_DrawCursor(&v, a2, a3, a4);
-    gUiAnimSbss_0020205C += d;
-    if (gUiAnimSbss_0020205C > 1.0f) {
-        gUiAnimSbss_0020205C = 1.0f;
+    ui_anim_sbss_0020205C += d;
+    if (ui_anim_sbss_0020205C > 1.0f) {
+        ui_anim_sbss_0020205C = 1.0f;
     }
-    if (gUiAnimSbss_0020205C < 0.0f) {
-        gUiAnimSbss_0020205C = 0.0f;
+    if (ui_anim_sbss_0020205C < 0.0f) {
+        ui_anim_sbss_0020205C = 0.0f;
     }
 }
 
@@ -123,53 +123,53 @@ void Ui_DrawItemIcon(s32 a0, s32 a1, s32 a2, s32 a3) {
     if (a0) {
         t = 1.0f;
     } else {
-        gUiAnimBss_00486980[0] = 0;
+        ui_anim_bss_00486980[0] = 0;
         t = 0.0f;
-        gUiAnimBss_00486988[0] = 0.0f;
-        gUiAnimBss_00486984[0] = 0.0f;
+        ui_anim_bss_00486988[0] = 0.0f;
+        ui_anim_bss_00486984[0] = 0.0f;
     }
-    d = 0.25f * (t - gUiAnimSbss_00202058);
-    gUiAnimBss_00486980[0] += 5;
-    gUiAnimBss_00486980[0] %= 180;
-    gUiAnimBss_00486984[0] = 10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
-    gUiAnimBss_00486988[0] = -10.0f * sinf(PI * gUiAnimBss_00486980[0] / 180.0f);
+    d = 0.25f * (t - ui_anim_sbss_00202058);
+    ui_anim_bss_00486980[0] += 5;
+    ui_anim_bss_00486980[0] %= 180;
+    ui_anim_bss_00486984[0] = 10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
+    ui_anim_bss_00486988[0] = -10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
     Menu_DrawBackground(0);
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
-        it.f2C -= 80.0f * (1.0f - gUiAnimSbss_00202058);
+        it.f2C -= 80.0f * (1.0f - ui_anim_sbss_00202058);
         Ui_DrawList((void *)(&it), (void *)(base + l->items[i].idx * 8), (void *)(UiProc_DrawIcon), (s32)(1));
     }
-    v = gUiAnimData_001F25D0[0];
-    v.f[0] -= 80.0f * (1.0f - gUiAnimSbss_00202058);
-    v.f[2] -= 80.0f * (1.0f - gUiAnimSbss_00202058);
+    v = ui_anim_data_001F25D0[0];
+    v.f[0] -= 80.0f * (1.0f - ui_anim_sbss_00202058);
+    v.f[2] -= 80.0f * (1.0f - ui_anim_sbss_00202058);
     Ui_DrawCursor(&v, a1, a2, a3);
-    gUiAnimSbss_00202058 += d;
-    if (gUiAnimSbss_00202058 > 1.0f) {
-        gUiAnimSbss_00202058 = 1.0f;
+    ui_anim_sbss_00202058 += d;
+    if (ui_anim_sbss_00202058 > 1.0f) {
+        ui_anim_sbss_00202058 = 1.0f;
     }
-    if (gUiAnimSbss_00202058 < 0.0f) {
-        gUiAnimSbss_00202058 = 0.0f;
+    if (ui_anim_sbss_00202058 < 0.0f) {
+        ui_anim_sbss_00202058 = 0.0f;
     }
 }
 
 s32 UiAnim_IsDone(s32 i) {
-    s32 r = fabsf(gUiGaugeBss_00486990[i].a.x40 - gUiGaugeBss_00486990[i].a.x28) < 0.01f;
-    if (r) { UiAnim *e = &gUiGaugeBss_00486990[i].a; r = (e->x48 & 1) != 0; }
+    s32 r = fabsf(ui_gauge_bss_00486990[i].a.x40 - ui_gauge_bss_00486990[i].a.x28) < 0.01f;
+    if (r) { UiAnim *e = &ui_gauge_bss_00486990[i].a; r = (e->x48 & 1) != 0; }
     return r;
 }
 
 
 s32 UiAnim_SetTarget(s32 arg0, s32 arg1, f32 val) {
     s32 i = arg0 % 24;
-    BF_Ui_DrawItemIconEx *p = &gUiGaugeBss_00486990[i].b.bf;
+    BF_Ui_DrawItemIconEx *p = &ui_gauge_bss_00486990[i].b.bf;
     if (p->st == 0) {
-        gUiGaugeBss_00486990[i].b.d0 = val;
-        gUiGaugeBss_00486990[i].b.d4 = 0.25f * (val - gUiGaugeBss_00486990[i].b.b8);
+        ui_gauge_bss_00486990[i].b.d0 = val;
+        ui_gauge_bss_00486990[i].b.d4 = 0.25f * (val - ui_gauge_bss_00486990[i].b.b8);
         p->b1 |= arg1 & 1;
         return 1;
     } else if (p->st == 3) {
-        gUiGaugeBss_00486990[i].b.d0 = val;
-        gUiGaugeBss_00486990[i].b.d4 = 0.25f * (val - gUiGaugeBss_00486990[i].b.b8);
+        ui_gauge_bss_00486990[i].b.d0 = val;
+        ui_gauge_bss_00486990[i].b.d4 = 0.25f * (val - ui_gauge_bss_00486990[i].b.b8);
         p->b1 |= arg1 & 1;
         return 0;
     }
@@ -183,7 +183,7 @@ void UiAnim_UpdateAll(void) {
     u8 *var_16;
 
     var_17 = 0;
-    var_16 = (UiAnim *)gUiGaugeBss_00486990;
+    var_16 = (UiAnim *)ui_gauge_bss_00486990;
     do {
         if (M2C_FIELD(var_16, u8 *, 0x48) & 1) {
             temp_2 = M2C_FIELD(var_16, s32 (**)(s32), 0x34);
@@ -265,7 +265,7 @@ void UiAnim_Bind(Obj_UiAnim_Bind *o, Desc *d) {
 void UiAnim_SetVisible(s32 i, s32 on, s32 f) {
     B *b;
     i %= 24;
-    b = &((E_UiAnim_SetVisible *)gUiGaugeBss_00486990)[i].b;
+    b = &((E_UiAnim_SetVisible *)ui_gauge_bss_00486990)[i].b;
     b->b0 = on & 1;
     if (f) b->b2 = 3;
 }
@@ -275,7 +275,7 @@ void UiAnim_Get(s32 i, UiAnim **out)
 {
     i %= 24;
     if (out)
-        *out = &gUiGaugeBss_00486990[i].a;
+        *out = &ui_gauge_bss_00486990[i].a;
 }
 
 
@@ -285,11 +285,11 @@ void UiAnim_SetColor(s32 arg0, void * a1_in, void * a2_in) {
 
     arg0 %= 24;
     if (a1 != NULL) {
-        gUiGaugeBss_00486990[arg0].c.a = *a1;
+        ui_gauge_bss_00486990[arg0].c.a = *a1;
     }
     if (a2 != NULL) {
-        gUiGaugeBss_00486990[arg0].c.b = *a2;
-        gUiGaugeBss_00486990[arg0].c.c = a2->v[2];
+        ui_gauge_bss_00486990[arg0].c.b = *a2;
+        ui_gauge_bss_00486990[arg0].c.c = a2->v[2];
     }
 }
 
@@ -377,11 +377,11 @@ void Movie_Play(s32 arg0) {
     }
     SndDrv_CallRpcSyncWaitB();
     DisableIntc(9);
-    blk = (s32 *)Pool_Alloc((void *)(gGameMainBss_00222AF0), (s32)(0xA00000));
+    blk = (s32 *)Pool_Alloc((void *)(game_main_bss_00222AF0), (s32)(0xA00000));
     Movie_SetParams(0, 0, 0, 0x1E);
     Movie_Start(arg0, *blk, 0xA00000, Pad_AnyButtonPressed, vol * 129, 2, 0, 0);
     EnableIntc(9);
-    Pool_Free((void *)(gGameMainBss_00222AF0), (void *)(blk));
+    Pool_Free((void *)(game_main_bss_00222AF0), (void *)(blk));
     SndDrv_CallRpcSyncWait();
     Gfx_Nop();
     Gfx_KickFrame();
@@ -417,10 +417,10 @@ s32 Movie_Update(s32 arg0) {
     s32 r;
 
     r = -1;
-    switch (gUiAnimSbss_0020203C) {
+    switch (ui_anim_sbss_0020203C) {
     case 0:
         if (SaveSys_SetPort(arg0) != 0) {
-            gUiAnimSbss_0020203C++;
+            ui_anim_sbss_0020203C++;
         } else {
             r = 0;
             break;
@@ -428,14 +428,14 @@ s32 Movie_Update(s32 arg0) {
     case 1:
         if (SaveSys_StartRead(0, 0) == 0) {
             r = 0;
-            gUiAnimSbss_0020203C++;
+            ui_anim_sbss_0020203C++;
         } else {
-            gUiAnimSbss_0020203C = 0;
+            ui_anim_sbss_0020203C = 0;
         }
         break;
     case 2:
         if (arg0 != SaveSys_GetPort()) {
-            gUiAnimSbss_0020203C = 0;
+            ui_anim_sbss_0020203C = 0;
             break;
         }
         SaveSys_GetResult(&s);
@@ -452,34 +452,34 @@ s32 Movie_Update(s32 arg0) {
             if (st.f0C == 1) {
                 r |= 4;
             }
-            gUiAnimSbss_0020203C = 0;
+            ui_anim_sbss_0020203C = 0;
 } else {
-            gUiAnimSbss_0020203C = 0;
+            ui_anim_sbss_0020203C = 0;
             r = 0x40000000;
         }
         break;
     default:
-        gUiAnimSbss_0020203C = 0;
+        ui_anim_sbss_0020203C = 0;
         break;
     }
     return r;
 }
 
 void Ui_SetOffsetA(s32 arg0, s32 arg1) {
-    gUiAnimSbss_00202048 = arg0;
-    gUiAnimSbss_0020204C = arg1;
+    ui_anim_sbss_00202048 = arg0;
+    ui_anim_sbss_0020204C = arg1;
 }
 
 void Ui_SetOffsetB(s32 * arg0_in, s32 arg1) {
     s32 arg0 = (s32)arg0_in;
 
-    gUiAnimSbss_00202040 = arg0;
-    gUiAnimSbss_00202044 = arg1;
+    ui_anim_sbss_00202040 = arg0;
+    ui_anim_sbss_00202044 = arg1;
 }
 
 void Ui_SetOffset(s32 arg0, s32 arg1) {
-    gUiAnimSdata_00201CC8 = arg0;
-    gUiAnimSdata_00201CCC = arg1;
+    ui_anim_sdata_00201CC8 = arg0;
+    ui_anim_sdata_00201CCC = arg1;
 }
 
 
@@ -488,7 +488,7 @@ void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up) {
     Color col;
     s8 *p;
 
-    t = gUiAnimData_001F25B0.v[0];
+    t = ui_anim_data_001F25B0.v[0];
     col.b = 0x80;
     col.g = 0x80;
     col.r = 0x80;
@@ -500,28 +500,28 @@ void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up) {
         return;
     }
     if (up) {
-        gUiAnimSbss_00202054 += 4.0f;
-        if (!(gUiAnimSbss_00202054 <= 64.0f)) {
-            gUiAnimSbss_00202054 = 64.0f;
+        ui_anim_sbss_00202054 += 4.0f;
+        if (!(ui_anim_sbss_00202054 <= 64.0f)) {
+            ui_anim_sbss_00202054 = 64.0f;
         }
     } else {
-        gUiAnimSbss_00202054 -= 4.0f;
-        if (gUiAnimSbss_00202054 < 0.0f) {
-            gUiAnimSbss_00202054 = 0.0f;
+        ui_anim_sbss_00202054 -= 4.0f;
+        if (ui_anim_sbss_00202054 < 0.0f) {
+            ui_anim_sbss_00202054 = 0.0f;
         }
     }
-    col.a = gUiAnimSbss_00202054;
+    col.a = ui_anim_sbss_00202054;
     switch (id) {
     case 200:
         p = *(s8 **)((s32)MenuLayout_GetSub((s32)(0)) + 0x8C) + 0x30;
         t.x10 = *(f32 *)(o + 0x38);
-        t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486988[0];
+        t.x14 = *(f32 *)(o + 0x3C) + ui_anim_bss_00486988[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     case 201:
         p = *(s8 **)((s32)MenuLayout_GetSub((s32)(0)) + 0x8C);
         t.x10 = *(f32 *)(o + 0x38);
-        t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486984[0];
+        t.x14 = *(f32 *)(o + 0x3C) + ui_anim_bss_00486984[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     }
@@ -543,7 +543,7 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     d = arg0[3] - arg0[1];
     h = inv * d;
     if (arg1 == arg2) {
-        gUiAnimSbss_00202050 = 0.0f;
+        ui_anim_sbss_00202050 = 0.0f;
     } else {
         step = h;
         if (h < 10.0f) {
@@ -551,24 +551,24 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             h = 10.0f;
         }
         if (arg2 < arg3 + arg1) {
-            gUiAnimSbss_00202050 = step * (f32)(arg2 - arg1);
+            ui_anim_sbss_00202050 = step * (f32)(arg2 - arg1);
         } else {
             if (arg3 < 0) arg3 = 0;
-            gUiAnimSbss_00202050 = (f32)arg3 * step;
+            ui_anim_sbss_00202050 = (f32)arg3 * step;
         }
     }
     b[0] = arg0[0];
-    b[1] = (f32)(s32)gUiAnimSbss_00202050 + arg0[1];
+    b[1] = (f32)(s32)ui_anim_sbss_00202050 + arg0[1];
     b[2] = arg0[2];
-    b[3] = 4.0f + ((f32)(s32)gUiAnimSbss_00202050 + arg0[1]);
+    b[3] = 4.0f + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]);
     c[0] = arg0[0];
-    c[1] = 4.0f + ((f32)(s32)gUiAnimSbss_00202050 + arg0[1]);
+    c[1] = 4.0f + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]);
     c[2] = arg0[2];
-    c[3] = (f32)(s32)h + ((f32)(s32)gUiAnimSbss_00202050 + arg0[1]);
+    c[3] = (f32)(s32)h + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]);
     a[0] = arg0[0];
-    a[1] = (f32)(s32)h + ((f32)(s32)gUiAnimSbss_00202050 + arg0[1]);
+    a[1] = (f32)(s32)h + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]);
     a[2] = arg0[2];
-    a[3] = (f32)(s32)h + (4.0f + ((f32)(s32)gUiAnimSbss_00202050 + arg0[1]));
+    a[3] = (f32)(s32)h + (4.0f + ((f32)(s32)ui_anim_sbss_00202050 + arg0[1]));
     Menu_DrawBackground(0);
     n = M2C_FIELD(s0->p, s32 *, 4);
     Ui_DrawSpriteRotated(0.0f, n, b, s0->p + 0x20, &col, 0);
@@ -586,17 +586,17 @@ void UiAnim_Step(s32 i) {
     s32 k = i * 19;
 
     cur = &D_004869B8[k];
-    dst = &gUiGaugeBss_004869D0[k];
+    dst = &ui_gauge_bss_004869D0[k];
     d = fabsf(*dst - *cur);
     D_004869D4[k] = 0.25f * (*dst - *cur);
-    fl = (BF_UiAnim_Step *)((u8 *)&((s32 *)gUiGaugeBss_00486990)[k] + 0x48);
+    fl = (BF_UiAnim_Step *)((u8 *)&((s32 *)ui_gauge_bss_00486990)[k] + 0x48);
     switch (fl->st) {
     case 0:
-        if (!(d <= gUiGaugeBss_004869A0[k] / 2.0f) && !fl->b1) {
+        if (!(d <= ui_gauge_bss_004869A0[k] / 2.0f) && !fl->b1) {
             if (D_004869D4[k] < 0.0f) {
-                *dst = (f32)gUiGaugeBss_004869B4[k] + gUiGaugeBss_0048699C[k][gUiGaugeBss_004869A0[k] - 1].a - 1.0f;
+                *dst = (f32)ui_gauge_bss_004869B4[k] + ui_gauge_bss_0048699C[k][ui_gauge_bss_004869A0[k] - 1].a - 1.0f;
             } else {
-                gUiGaugeBss_004869D0[k] = gUiGaugeBss_004869D0[k] = gUiGaugeBss_0048699C[k][0].a;
+                ui_gauge_bss_004869D0[k] = ui_gauge_bss_004869D0[k] = ui_gauge_bss_0048699C[k][0].a;
             }
             fl->st = 1;
         } else if (!(d <= 0.01f)) {
@@ -620,10 +620,10 @@ void UiAnim_Step(s32 i) {
             }
         } else {
             if (!(*cur <= 0.0f)) {
-                *cur = gUiGaugeBss_0048699C[k][0].a;
+                *cur = ui_gauge_bss_0048699C[k][0].a;
                 *dst = 0.0f;
-            } else { s32 *z = &gUiGaugeBss_004869B4[k];
-                *cur = (f32)*z + gUiGaugeBss_0048699C[k][gUiGaugeBss_004869A0[k] - 1].a - 1.0f;
+            } else { s32 *z = &ui_gauge_bss_004869B4[k];
+                *cur = (f32)*z + ui_gauge_bss_0048699C[k][ui_gauge_bss_004869A0[k] - 1].a - 1.0f;
                 *dst = (f32)*z - 1.0f;
             }
             fl->st = 2;
@@ -681,7 +681,7 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
         buf.x10 = o->x30;
         buf.x14 = o->x34;
         Ui_DrawSprite(o->x28, o, o->x10, &o->x2C, &buf, mode);
-        if (get(((s32 *)gUiAnimSbss_00202040), p->x0) == 0) {
+        if (get(((s32 *)ui_anim_sbss_00202040), p->x0) == 0) {
             return;
         }
         r = ((G *)(s32)MenuLayout_GetSub((s32)(0)))->xC4;
@@ -690,13 +690,13 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
         o->x2C = 0x50;
         o->x2D = 0x80;
         o->x2E = 0x40;
-        Color_PulseB(gHudDrawSbss_002020D4, &o->x2C, 0x50);
+        Color_PulseB(hud_draw_sbss_002020D4, &o->x2C, 0x50);
         Ui_DrawSprite(r->x4, r->x10, r->x20, &o->x2C, &buf, mode);
         return;
     }
     switch (mode) {
     case 200:
-        if (p->x0 == gUiAnimSdata_00201CC8 || p->x0 == gUiAnimSdata_00201CCC) {
+        if (p->x0 == ui_anim_sdata_00201CC8 || p->x0 == ui_anim_sdata_00201CCC) {
             r = ((G *)(s32)MenuLayout_GetSub((s32)(0)))->x9C;
             buf.x10 = o->x38;
             buf.x14 = o->x3C;
@@ -704,7 +704,7 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
         }
         break;
     case 201:
-        if (get(((s32 *)gUiAnimSbss_00202048), p->x0) != 0) {
+        if (get(((s32 *)ui_anim_sbss_00202048), p->x0) != 0) {
             *(u32 *)&col = 0x80404080;
         } else {
             *(u32 *)&col = 0x80808080;
@@ -717,9 +717,9 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
 }
 
 /* .bss */
-s32 gUiAnimBss_00486980[0x4];
+s32 ui_anim_bss_00486980[0x4];
 
 /* .data */
-U_gUiAnimData_001F25B0 gUiAnimData_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-Qword gUiAnimData_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
-Qword gUiAnimData_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+U_gUiAnimData_001F25B0 ui_anim_data_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Qword ui_anim_data_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
+Qword ui_anim_data_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };

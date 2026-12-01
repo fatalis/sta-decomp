@@ -17,9 +17,9 @@ typedef struct {
     u8 pad96[0xB0 - 0x96];
     f32 fb0, fb4;
 } Obj;
-extern Mtx gMatrixFromData_001F2170;
-extern Vec gMatrixFromData_001F2140;
-extern f32 gMatrixFromData_001F2160[0x4];
+extern Mtx matrix_from_data_001F2170;
+extern Vec matrix_from_data_001F2140;
+extern f32 matrix_from_data_001F2160[0x4];
 u16 Rand_Next(void);
 Actor *ActorList_Next(s32 *);
 u16 Enemy_GetCurrentParamIdx(s8 *);
@@ -64,7 +64,7 @@ void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     d = sceVu0InnerProduct(&A, &o->m.m[2]);
     s = (0.0f < d) ? 1.0f : -1.0f;
     ry = s * (l * kE);
-    d = sceVu0InnerProduct(&gMatrixFromData_001F2140, &o->m.m[1]);
+    d = sceVu0InnerProduct(&matrix_from_data_001F2140, &o->m.m[1]);
     s = (0.0f < d) ? -1.0f : 1.0f;
     rz = s * (kD * fabsf(d));
     sceVu0AddVector(&o->vel, &o->vel, &C);
@@ -73,12 +73,12 @@ void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     sceVu0AddVector(&o->pos, &E, &o->pos);
     rx = 0.0f;
     a = rx * dt;
-    sceVu0RotMatrixY(&M, &gMatrixFromData_001F2170, WRAP(a));
+    sceVu0RotMatrixY(&M, &matrix_from_data_001F2170, WRAP(a));
     sceVu0MulMatrix(&o->m, &o->m, &M);
     y = ry + rz;
-    sceVu0RotMatrixX(&M, &gMatrixFromData_001F2170, WRAP(y * dt));
+    sceVu0RotMatrixX(&M, &matrix_from_data_001F2170, WRAP(y * dt));
     sceVu0MulMatrix(&o->m, &o->m, &M);
-    sceVu0RotMatrixZ(&M, &gMatrixFromData_001F2170, WRAP(a));
+    sceVu0RotMatrixZ(&M, &matrix_from_data_001F2170, WRAP(a));
     sceVu0MulMatrix(&o->m, &o->m, &M);
 }
 
@@ -98,7 +98,7 @@ void FxProc_RandomSpin(O_FxProc_RandomSpin * o) {
     b = o->x60[2];
     o->xB0[2] = b + b * (-a + (a + a) * RND());
     if (o->x6C == 1.0f) {
-        sceVu0RotMatrixX(o->xC0, &gMatrixFromData_001F2170, WRAP(TWO_PI * RND()));
+        sceVu0RotMatrixX(o->xC0, &matrix_from_data_001F2170, WRAP(TWO_PI * RND()));
         sceVu0RotMatrixY(o->xC0, o->xC0, WRAP(TWO_PI * RND()));
         sceVu0ScaleVector(&o->v, &o->xE0, sqrtf(sceVu0InnerProduct(&o->v, &o->v)));
     }
@@ -124,7 +124,7 @@ void FxProc_FollowEnemy(s8 * a0) {
     } else {
         *(f32 *)(a0 + 0xB8) = 0.0f;
     }
-    sceVu0AddVector(a, p != NULL ? (f32 *)(*(s32 *)(p + 0x518) + 0x90) : gMatrixFromData_001F2160, (f32 *)(a0 + 0x50));
+    sceVu0AddVector(a, p != NULL ? (f32 *)(*(s32 *)(p + 0x518) + 0x90) : matrix_from_data_001F2160, (f32 *)(a0 + 0x50));
     if (((BF_FxProc_FollowEnemy *)(a0 + 0x114))->v) {
         Fx_GetWorldMatrix(a0, m);
         sceVu0CopyVector(b, m + 12);

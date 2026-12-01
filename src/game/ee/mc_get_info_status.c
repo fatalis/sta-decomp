@@ -1,6 +1,6 @@
 #include "game/ee.h"
 typedef struct { s32 a[4][4]; s32 b[4][4]; s32 i; s32 j; } T;
-#define G gMcState_004B63B8
+#define G mc_state_004B63B8
 s32 Mc_GetInfoStatus(s32 n) {
     T *t = &G;
     s32 i = t->i;

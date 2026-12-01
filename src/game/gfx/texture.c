@@ -49,39 +49,39 @@ typedef struct {
     s16 x8, xA, xC, xE;
 } G;
 extern s16 D_00222A1A[];
-extern s32 gTextureBss_004830E0[0x4];
-extern s32 gTextureBss_004830E4[];
-extern s32 gTextureBss_004830E8[];
-extern s32 gTextureBss_004830EC[];
-extern volatile s16 gTextureBss_004830DC[];
+extern s32 texture_bss_004830E0[0x4];
+extern s32 texture_bss_004830E4[];
+extern s32 texture_bss_004830E8[];
+extern s32 texture_bss_004830EC[];
+extern volatile s16 texture_bss_004830DC[];
 extern s16 D_004830DE[];
-extern Blk_Tex_Upload gVramBlocks_0047F0C0[];
-extern U_TexInfo gTextureBss_00438A10;
-extern u8 gTextureBss_00438A30[0x40];
-extern B_Tex_UploadQueued gTextureBss_00438A70[];
-extern E gTextureBss_0043F080[];
-extern s32 gTextureBss_00438A14[];
-extern s32 gTextureBss_00438A18[];
-extern s32 gTextureSbss_0020200C;
-extern u64 gTextureSbss_00202010;
-extern volatile u16 gTextureBss_00438A1C[];
-extern s32 gTextureBss_004830F0[];
+extern Blk_Tex_Upload vram_blocks_0047F0C0[];
+extern U_TexInfo texture_bss_00438A10;
+extern u8 texture_bss_00438A30[0x40];
+extern B_Tex_UploadQueued texture_bss_00438A70[];
+extern E texture_bss_0043F080[];
+extern s32 texture_bss_00438A14[];
+extern s32 texture_bss_00438A18[];
+extern s32 texture_sbss_0020200C;
+extern u64 texture_sbss_00202010;
+extern volatile u16 texture_bss_00438A1C[];
+extern s32 texture_bss_004830F0[];
 extern s32 D_004830F4[];
-extern s16 gTextureBss_004830D0[];
+extern s16 texture_bss_004830D0[];
 extern s16 D_004830D2[];
-extern s16 gTextureBss_004830D4[];
+extern s16 texture_bss_004830D4[];
 extern s16 D_004830D6[];
-extern s16 gTextureBss_004830D8[];
+extern s16 texture_bss_004830D8[];
 extern s16 D_004830DA[];
-extern G gTextureBss_004830C0;
-extern E30 gTextureHashBss_004800C0[];
+extern G texture_bss_004830C0;
+extern E30 texture_hash_bss_004800C0[];
 void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 u16 Vram_AllocForTex(ResidentTexture * arg0, u16 arg1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
 void GsPkt_AddRegData(s32, Bbuf);
 s16 Vram_AllocBlock(s32);
 
-#define gTextureBss_004830DC gTextureBss_004830DC[0]
+#define texture_bss_004830DC texture_bss_004830DC[0]
 #define D_004830DE D_004830DE[0]
 
 void Tex_Upload(A *a0) {
@@ -114,40 +114,40 @@ void Tex_Upload(A *a0) {
     }
     if ((t->x28 & 7) == 1) {
         if (t->h22 != -1) {
-            gTextureBss_004830E8[0]++;
-            gTextureBss_004830EC[0]++;
+            texture_bss_004830E8[0]++;
+            texture_bss_004830EC[0]++;
             GsPkt_BeginADDirect();
             GsPkt_AddRegData(0x14, *(Bbuf *)&t->t1);
             GsPkt_AddRegData(6, *(Bbuf *)&t->t0);
             GsPkt_EndADDirect();
             n = t->h22;
-            if (n != gTextureBss_004830DC) {
+            if (n != texture_bss_004830DC) {
                 D_004830DE--;
-                if (n == gVramBlocks_0047F0C0[n].fnext) {
-                    gTextureBss_004830DC = -1;
+                if (n == vram_blocks_0047F0C0[n].fnext) {
+                    texture_bss_004830DC = -1;
                 } else {
-                    gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fnext].fprev = gVramBlocks_0047F0C0[n].fprev;
-                    gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fprev].fnext = gVramBlocks_0047F0C0[n].fnext;
-                    if (gTextureBss_004830DC == n) gTextureBss_004830DC = gVramBlocks_0047F0C0[n].fnext;
+                    vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fnext].fprev = vram_blocks_0047F0C0[n].fprev;
+                    vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fprev].fnext = vram_blocks_0047F0C0[n].fnext;
+                    if (texture_bss_004830DC == n) texture_bss_004830DC = vram_blocks_0047F0C0[n].fnext;
                 }
                 D_004830DE++;
-                f = gTextureBss_004830DC;
+                f = texture_bss_004830DC;
                 if (f == -1) {
-                    gTextureBss_004830DC = n;
-                    gVramBlocks_0047F0C0[n].fnext = n;
-                    gVramBlocks_0047F0C0[n].fprev = n;
+                    texture_bss_004830DC = n;
+                    vram_blocks_0047F0C0[n].fnext = n;
+                    vram_blocks_0047F0C0[n].fprev = n;
                 } else {
-                    gVramBlocks_0047F0C0[n].fnext = f;
-                    gVramBlocks_0047F0C0[n].fprev = gVramBlocks_0047F0C0[f].fprev;
-                    gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fnext].fprev = n;
-                    gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fprev].fnext = n;
-                    gTextureBss_004830DC = n;
+                    vram_blocks_0047F0C0[n].fnext = f;
+                    vram_blocks_0047F0C0[n].fprev = vram_blocks_0047F0C0[f].fprev;
+                    vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fnext].fprev = n;
+                    vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fprev].fnext = n;
+                    texture_bss_004830DC = n;
                 }
             }
         } else {
             v = Vram_AllocForTex(t, (u32)(t->h2A + t->h2E + 15) >> 4);
             t->h22 = v;
-            off = gVramBlocks_0047F0C0[v].off;
+            off = vram_blocks_0047F0C0[v].off;
             base = t->x10->x0 + t->x24;
             m = (M *)(t->h20 * 0x50 + (t->x10->x0 + t->x24) + 0x10);
             d = t->x10->x4 - t->x10->x0;
@@ -210,15 +210,15 @@ void Tex_Upload(A *a0) {
                 GsPkt_AddRegData(6, *(Bbuf *)&t->t0);
             }
             GsPkt_EndADDirect();
-            gTextureBss_004830E8[0]++;
-            gTextureBss_004830EC[0]++;
-            gTextureBss_004830E0[0]++;
-            gTextureBss_004830E4[0]++;
+            texture_bss_004830E8[0]++;
+            texture_bss_004830EC[0]++;
+            texture_bss_004830E0[0]++;
+            texture_bss_004830E4[0]++;
         }
     }
     GsPkt_PushTag(a0->x8);
 }
-#undef gTextureBss_004830DC
+#undef texture_bss_004830DC
 #undef D_004830DE
 
 
@@ -229,9 +229,9 @@ void Tex_UploadQueued(void) {
 
     GsPkt_CloseChain();
     for (i = 0; i < 0x33; i++) {
-        if (gTextureBss_00438A30[i] != 0) {
+        if (texture_bss_00438A30[i] != 0) {
             for (j = i * 0x40; j < i * 0x40 + 0x40; j++) {
-                p = gTextureBss_00438A70[j].head;
+                p = texture_bss_00438A70[j].head;
                 while (p != NULL) {
                     Tex_Upload(p);
                     p = p->next;
@@ -251,12 +251,12 @@ void Tex_FlushLayer(u32 a) {
     Rec10F *p;
     Rec10F q;
 
-    if (gTextureSbss_00202010 != key) {
-        gTextureSbss_00202010 = key;
-        b = &gTextureBss_00438A70[v];
+    if (texture_sbss_00202010 != key) {
+        texture_sbss_00202010 = key;
+        b = &texture_bss_00438A70[v];
         t = &b->tail;
-        e = &gTextureBss_0043F080[gTextureSbss_0020200C];
-        gTextureBss_00438A30[v >> 6] = 1;
+        e = &texture_bss_0043F080[texture_sbss_0020200C];
+        texture_bss_00438A30[v >> 6] = 1;
         GsPkt_CloseChain();
         p = (Rec10F *)(u128 *)GsPkt_Alloc(1);
         q.q = 0;
@@ -267,7 +267,7 @@ void Tex_FlushLayer(u32 a) {
         if (*t) (*t)->next = e;
         *t = e;
         if (b->head == 0) b->head = e;
-        gTextureSbss_0020200C++;
+        texture_sbss_0020200C++;
     }
 }
 
@@ -277,13 +277,13 @@ void Tex_SetTex0(s8 *arg0, s32 arg1, s8 *arg2) {
     M2C_FIELD(arg0, u64 *, 8) = M2C_FIELD(arg2, u64 *, 0x48);
     Tex_CalcVramSize(M2C_FIELD(arg0, GsTexture0 *, 0), M2C_FIELD(arg0, GsTexture1 *, 8));
     if (M2C_FIELD(arg2, s32 *, 0x24) == 0) {
-        gTextureBss_00438A18[0] = 0;
+        texture_bss_00438A18[0] = 0;
     }
-    M2C_FIELD(arg0, s16 *, 0x2A) = (s32)gTextureBss_00438A10.t.a10;
-    M2C_FIELD(arg0, s16 *, 0x2C) = gTextureBss_00438A14[0];
-    M2C_FIELD(arg0, s16 *, 0x2E) = gTextureBss_00438A18[0];
+    M2C_FIELD(arg0, s16 *, 0x2A) = (s32)texture_bss_00438A10.t.a10;
+    M2C_FIELD(arg0, s16 *, 0x2C) = texture_bss_00438A14[0];
+    M2C_FIELD(arg0, s16 *, 0x2E) = texture_bss_00438A18[0];
     M2C_FIELD(arg2, s8 **, 0x38) = arg0;
-    ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = gTextureBss_00438A1C[0] >> 6;
+    ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = texture_bss_00438A1C[0] >> 6;
     if (((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv <= 0) {
         ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = 1;
     }
@@ -292,7 +292,7 @@ void Tex_SetTex0(s8 *arg0, s32 arg1, s8 *arg2) {
             ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = 2;
         }
     }
-    ((A0 *)arg0)->lv = gTextureBss_00438A1C[0] >> 6;
+    ((A0 *)arg0)->lv = texture_bss_00438A1C[0] >> 6;
     if (((A0 *)arg0)->lv == 0) {
         ((A0 *)arg0)->lv = 1;
     }
@@ -308,84 +308,84 @@ void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1) {
     u32 s;
     u32 n;
 
-    gTextureBss_00438A10.t.a1E = t0.TH;
-    gTextureBss_00438A10.t.a1E = 1 << gTextureBss_00438A10.t.a1E;
-    gTextureBss_00438A10.t.a1C = 1 << t0.TW;
+    texture_bss_00438A10.t.a1E = t0.TH;
+    texture_bss_00438A10.t.a1E = 1 << texture_bss_00438A10.t.a1E;
+    texture_bss_00438A10.t.a1C = 1 << t0.TW;
     switch (t0.PSM) {
     case 0:
     case 0x30:
-        gTextureBss_00438A10.t.a24 = 32;
+        texture_bss_00438A10.t.a24 = 32;
         break;
     case 1:
     case 0x31:
-        gTextureBss_00438A10.t.a24 = 24;
+        texture_bss_00438A10.t.a24 = 24;
         break;
     case 2:
     case 0xA:
     case 0x32:
     case 0x3A:
-        gTextureBss_00438A10.t.a24 = 16;
+        texture_bss_00438A10.t.a24 = 16;
         break;
     case 0x13:
-        gTextureBss_00438A10.t.a24 = 8;
+        texture_bss_00438A10.t.a24 = 8;
         break;
     case 0x1B:
     case 0x14:
-        gTextureBss_00438A10.t.a24 = 4;
+        texture_bss_00438A10.t.a24 = 4;
         break;
     case 0x24:
     case 0x2C:
         break;
     }
-    gTextureBss_00438A10.t.a14 = (gTextureBss_00438A10.t.a24 * (gTextureBss_00438A10.t.a1C * gTextureBss_00438A10.t.a1E) / 8 + 15) / 16;
-    s = gTextureBss_00438A10.t.a14;
-    gTextureBss_00438A10.t.a10 = s;
+    texture_bss_00438A10.t.a14 = (texture_bss_00438A10.t.a24 * (texture_bss_00438A10.t.a1C * texture_bss_00438A10.t.a1E) / 8 + 15) / 16;
+    s = texture_bss_00438A10.t.a14;
+    texture_bss_00438A10.t.a10 = s;
     if (t1.MXL != 0) {
         n = t1.MXL;
         while (n--) {
             s >>= 2;
-            gTextureBss_00438A10.t.a10 += s;
+            texture_bss_00438A10.t.a10 += s;
         }
     }
-    if (gTextureBss_00438A10.t.a24 == 4) {
+    if (texture_bss_00438A10.t.a24 == 4) {
         if (t0.CPSM == 0) {
-            gTextureBss_00438A10.t.a18 = 4;
+            texture_bss_00438A10.t.a18 = 4;
         } else {
-            gTextureBss_00438A10.t.a18 = 2;
+            texture_bss_00438A10.t.a18 = 2;
         }
-        gTextureBss_00438A10.t.a20 = 8;
-        gTextureBss_00438A10.t.a22 = 2;
-    } else if (gTextureBss_00438A10.t.a24 == 8) {
+        texture_bss_00438A10.t.a20 = 8;
+        texture_bss_00438A10.t.a22 = 2;
+    } else if (texture_bss_00438A10.t.a24 == 8) {
         if (t0.CPSM == 0) {
-            gTextureBss_00438A10.t.a18 = 0x40;
+            texture_bss_00438A10.t.a18 = 0x40;
         } else {
-            gTextureBss_00438A10.t.a18 = 0x20;
+            texture_bss_00438A10.t.a18 = 0x20;
         }
-        gTextureBss_00438A10.t.a20 = 16;
-        gTextureBss_00438A10.t.a22 = 16;
+        texture_bss_00438A10.t.a20 = 16;
+        texture_bss_00438A10.t.a22 = 16;
     } else {
-        gTextureBss_00438A10.t.a18 = 0;
-        gTextureBss_00438A10.t.a20 = 0;
-        gTextureBss_00438A10.t.a22 = 0;
+        texture_bss_00438A10.t.a18 = 0;
+        texture_bss_00438A10.t.a20 = 0;
+        texture_bss_00438A10.t.a22 = 0;
     }
 }
 
 void Vram_Reset(void) {
     s32 b;
-    gTextureBss_004830E8[0] = 0;
-    gTextureBss_004830E0[0] = 0;
-    b = gTextureBss_004830DC[0];
+    texture_bss_004830E8[0] = 0;
+    texture_bss_004830E0[0] = 0;
+    b = texture_bss_004830DC[0];
     if (b != -1) {
         do {
-            ((Blk_Vram_Reset *)gVramBlocks_0047F0C0)[b].owner->x22 = -1;
+            ((Blk_Vram_Reset *)vram_blocks_0047F0C0)[b].owner->x22 = -1;
             Vram_AllocBlock(b);
-        } while ((b = gTextureBss_004830DC[0]) != -1);
+        } while ((b = texture_bss_004830DC[0]) != -1);
     }
 }
 
 
 void Tex_UploadQueuedWrap(s32 arg0, s32 arg1) {
-    (*gTextureBss_004830F0) = 0;
+    (*texture_bss_004830F0) = 0;
     (*D_004830F4) = 0;
     Tex_UploadQueued();
 }
@@ -393,14 +393,14 @@ void Tex_UploadQueuedWrap(s32 arg0, s32 arg1) {
 
 void Tex_BeginFrame(void) {
     (*D_004830F4) = 0;
-    (*gTextureBss_004830F0) = 1;
+    (*texture_bss_004830F0) = 1;
     FlushCache(0);
     Dma_SprInit();
-    Dma_SprClear((s32) gTextureBss_00438A70, 0x6610U);
-    Dma_SprClear((s32) gTextureBss_0043F080, 0x40000U);
-    gTextureSbss_0020200C = 0;
-    gTextureSbss_00202010 = 0;
-    memset(gTextureBss_00438A30, 0, 0x33);
+    Dma_SprClear((s32) texture_bss_00438A70, 0x6610U);
+    Dma_SprClear((s32) texture_bss_0043F080, 0x40000U);
+    texture_sbss_0020200C = 0;
+    texture_sbss_00202010 = 0;
+    memset(texture_bss_00438A30, 0, 0x33);
 }
 
 void Tex_FlushAll(void) {
@@ -415,13 +415,13 @@ void Tex_Bind(s8 * o_in) {
     if (!o)
         return;
     if ((o->kind & 7) == 3) {
-        gTextureBss_004830E8[0]++;
-        gTextureBss_004830EC[0]++;
+        texture_bss_004830E8[0]++;
+        texture_bss_004830EC[0]++;
         GsPkt_BeginAD();
         GsPkt_SetReg(0x14, o->b);
         GsPkt_SetReg(6, o->a);
         GsPkt_EndAD();
-        gTextureSbss_00202010 = 0;
+        texture_sbss_00202010 = 0;
         D_004830F4[0] = 1;
     } else {
         D_004830F4[0] = 2;
@@ -434,12 +434,12 @@ void Tex_BindFlush(s32 arg0) {
     GsPkt_CloseChain();
 }
 
-#define gTextureBss_004830D0 (*(volatile s16 *)gTextureBss_004830D0)
+#define texture_bss_004830D0 (*(volatile s16 *)texture_bss_004830D0)
 #define D_004830D2 D_004830D2[0]
-#define gTextureBss_004830D4 gTextureBss_004830D4[0]
+#define texture_bss_004830D4 texture_bss_004830D4[0]
 #define D_004830D6 D_004830D6[0]
-#define gTextureBss_004830D8 gTextureBss_004830D8[0]
-#define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)[0]
+#define texture_bss_004830D8 texture_bss_004830D8[0]
+#define texture_bss_004830DC ((s16 *)texture_bss_004830DC)[0]
 #define D_004830DE D_004830DE[0]
 
 u16 Vram_AllocForTex(ResidentTexture * arg0, u16 arg1) {
@@ -452,89 +452,89 @@ u16 Vram_AllocForTex(ResidentTexture * arg0, u16 arg1) {
     s16 h;
 
     size = (arg1 + 0x1F) & ~0x1F;
-    b = gTextureBss_004830D8;
+    b = texture_bss_004830D8;
     first = b;
     if (first != -1) {
         do {
-            if (!(gVramBlocks_0047F0C0[b].size < size)) goto found;
-            b = gVramBlocks_0047F0C0[b].fnext;
+            if (!(vram_blocks_0047F0C0[b].size < size)) goto found;
+            b = vram_blocks_0047F0C0[b].fnext;
         } while (b != first);
     }
-    b = gTextureBss_004830DC;
+    b = texture_bss_004830DC;
     if (b != -1) {
         do {
             s = b;
-            b = gVramBlocks_0047F0C0[b].fprev;
-            if ((((Owner_Vram_AllocForTex *)gVramBlocks_0047F0C0[b].owner)->type & 7) != 3) {
+            b = vram_blocks_0047F0C0[b].fprev;
+            if ((((Owner_Vram_AllocForTex *)vram_blocks_0047F0C0[b].owner)->type & 7) != 3) {
                 t = Vram_AllocBlock((s16)b);
-                b = gVramBlocks_0047F0C0[s].fprev;
-                if (size < gVramBlocks_0047F0C0[t].size) {
+                b = vram_blocks_0047F0C0[s].fprev;
+                if (size < vram_blocks_0047F0C0[t].size) {
                     b = t;
                     goto found;
                 }
             }
-            if (gTextureBss_004830DC == -1) break;
-        } while (b != gTextureBss_004830DC || (((Owner_Vram_AllocForTex *)gVramBlocks_0047F0C0[b].owner)->type & 7) != 3);
+            if (texture_bss_004830DC == -1) break;
+        } while (b != texture_bss_004830DC || (((Owner_Vram_AllocForTex *)vram_blocks_0047F0C0[b].owner)->type & 7) != 3);
     }
 found:
-    n = gTextureBss_004830D0;
+    n = texture_bss_004830D0;
     D_004830D2--;
-    if (n == gVramBlocks_0047F0C0[n].prev) {
-        gTextureBss_004830D0 = -1;
+    if (n == vram_blocks_0047F0C0[n].prev) {
+        texture_bss_004830D0 = -1;
     } else {
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].prev].next = gVramBlocks_0047F0C0[n].next;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].next].prev = gVramBlocks_0047F0C0[n].prev;
-        if (gTextureBss_004830D0 == n) gTextureBss_004830D0 = gVramBlocks_0047F0C0[n].prev;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].prev].next = vram_blocks_0047F0C0[n].next;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].next].prev = vram_blocks_0047F0C0[n].prev;
+        if (texture_bss_004830D0 == n) texture_bss_004830D0 = vram_blocks_0047F0C0[n].prev;
     }
     D_004830D6++;
-    h = gTextureBss_004830D4;
+    h = texture_bss_004830D4;
     if (h == -1) {
-        gTextureBss_004830D4 = n;
-        gVramBlocks_0047F0C0[n].prev = n;
-        gVramBlocks_0047F0C0[n].next = n;
+        texture_bss_004830D4 = n;
+        vram_blocks_0047F0C0[n].prev = n;
+        vram_blocks_0047F0C0[n].next = n;
     } else {
-        gVramBlocks_0047F0C0[n].prev = b;
-        gVramBlocks_0047F0C0[n].next = gVramBlocks_0047F0C0[b].next;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].prev].next = n;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].next].prev = n;
-        if (h == b) gTextureBss_004830D4 = n;
+        vram_blocks_0047F0C0[n].prev = b;
+        vram_blocks_0047F0C0[n].next = vram_blocks_0047F0C0[b].next;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].prev].next = n;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].next].prev = n;
+        if (h == b) texture_bss_004830D4 = n;
     }
-    gVramBlocks_0047F0C0[n].off = gVramBlocks_0047F0C0[b].off;
-    gVramBlocks_0047F0C0[n].size = size;
-    gVramBlocks_0047F0C0[b].off += size;
-    gVramBlocks_0047F0C0[b].size -= size;
+    vram_blocks_0047F0C0[n].off = vram_blocks_0047F0C0[b].off;
+    vram_blocks_0047F0C0[n].size = size;
+    vram_blocks_0047F0C0[b].off += size;
+    vram_blocks_0047F0C0[b].size -= size;
     D_004830DE++;
-    h = gTextureBss_004830DC;
+    h = texture_bss_004830DC;
     if (h == -1) {
-        gTextureBss_004830DC = n;
-        gVramBlocks_0047F0C0[n].fnext = n;
-        gVramBlocks_0047F0C0[n].fprev = n;
+        texture_bss_004830DC = n;
+        vram_blocks_0047F0C0[n].fnext = n;
+        vram_blocks_0047F0C0[n].fprev = n;
     } else {
-        gVramBlocks_0047F0C0[n].fnext = h;
-        gVramBlocks_0047F0C0[n].fprev = gVramBlocks_0047F0C0[h].fprev;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fnext].fprev = n;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[n].fprev].fnext = n;
-        gTextureBss_004830DC = n;
+        vram_blocks_0047F0C0[n].fnext = h;
+        vram_blocks_0047F0C0[n].fprev = vram_blocks_0047F0C0[h].fprev;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fnext].fprev = n;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[n].fprev].fnext = n;
+        texture_bss_004830DC = n;
     }
-    gVramBlocks_0047F0C0[n].owner = arg0;
+    vram_blocks_0047F0C0[n].owner = arg0;
     return n;
 }
-#undef gTextureBss_004830DC
-#undef gTextureBss_004830D0
+#undef texture_bss_004830DC
+#undef texture_bss_004830D0
 #undef D_004830D2
-#undef gTextureBss_004830D4
+#undef texture_bss_004830D4
 #undef D_004830D6
-#undef gTextureBss_004830D8
+#undef texture_bss_004830D8
 #undef D_004830DE
 
-#define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)
+#define texture_bss_004830DC ((s16 *)texture_bss_004830DC)
 
 static inline Rec24 *Vram_BlockOwner(s16 b) {
-    return gVramBlocks_0047F0C0[b].owner;
+    return vram_blocks_0047F0C0[b].owner;
 }
 
 static inline void Vram_BlockGrow(s16 dst, s16 src) {
-    gVramBlocks_0047F0C0[dst].size += gVramBlocks_0047F0C0[src].size;
+    vram_blocks_0047F0C0[dst].size += vram_blocks_0047F0C0[src].size;
 }
 
 /* Releases block x: takes it off the used list, then merges it with a free
@@ -552,97 +552,97 @@ s16 Vram_AllocBlock(s32 x) {
     self = x;
     owner = Vram_BlockOwner(i);
     D_004830DE[0]--;
-    if (i == gVramBlocks_0047F0C0[i].fnext) {
-        gTextureBss_004830DC[0] = -1;
+    if (i == vram_blocks_0047F0C0[i].fnext) {
+        texture_bss_004830DC[0] = -1;
     } else {
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fnext].fprev = gVramBlocks_0047F0C0[i].fprev;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = gVramBlocks_0047F0C0[i].fnext;
-        if (gTextureBss_004830DC[0] == i) gTextureBss_004830DC[0] = gVramBlocks_0047F0C0[i].fnext;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fnext].fprev = vram_blocks_0047F0C0[i].fprev;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fprev].fnext = vram_blocks_0047F0C0[i].fnext;
+        if (texture_bss_004830DC[0] == i) texture_bss_004830DC[0] = vram_blocks_0047F0C0[i].fnext;
     }
-    next = gVramBlocks_0047F0C0[i].next;
+    next = vram_blocks_0047F0C0[i].next;
     nextOwner = Vram_BlockOwner(next);
-    if ((nextOwner != NULL || next == 0) && (Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) != NULL || i == gVramBlocks_0047F0C0[i].prev)) {
+    if ((nextOwner != NULL || next == 0) && (Vram_BlockOwner(vram_blocks_0047F0C0[i].prev) != NULL || i == vram_blocks_0047F0C0[i].prev)) {
         D_004830DA[0]++;
-        head = gTextureBss_004830D8[0];
+        head = texture_bss_004830D8[0];
         if (head == -1) {
-            gTextureBss_004830D8[0] = self;
-            gVramBlocks_0047F0C0[i].fnext = self;
-            gVramBlocks_0047F0C0[i].fprev = self;
+            texture_bss_004830D8[0] = self;
+            vram_blocks_0047F0C0[i].fnext = self;
+            vram_blocks_0047F0C0[i].fprev = self;
         } else {
-            gVramBlocks_0047F0C0[i].fnext = head;
-            gVramBlocks_0047F0C0[i].fprev = gVramBlocks_0047F0C0[head].fprev;
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fnext].fprev = self;
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = self;
-            gTextureBss_004830D8[0] = self;
+            vram_blocks_0047F0C0[i].fnext = head;
+            vram_blocks_0047F0C0[i].fprev = vram_blocks_0047F0C0[head].fprev;
+            vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fnext].fprev = self;
+            vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fprev].fnext = self;
+            texture_bss_004830D8[0] = self;
         }
-        gVramBlocks_0047F0C0[i].owner = NULL;
+        vram_blocks_0047F0C0[i].owner = NULL;
         i = self;
-    } else if (nextOwner == NULL && next != 0 && Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) == NULL && i != gVramBlocks_0047F0C0[i].prev) {
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[i].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[i].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[next].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[next].size;
-        i = gVramBlocks_0047F0C0[i].prev;
+    } else if (nextOwner == NULL && next != 0 && Vram_BlockOwner(vram_blocks_0047F0C0[i].prev) == NULL && i != vram_blocks_0047F0C0[i].prev) {
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].off -= vram_blocks_0047F0C0[i].size;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].size += vram_blocks_0047F0C0[i].size;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].off -= vram_blocks_0047F0C0[next].size;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].size += vram_blocks_0047F0C0[next].size;
+        i = vram_blocks_0047F0C0[i].prev;
         Vram_FreeBlock(next);
         Vram_FreeBlock(self);
     } else if (nextOwner == NULL && next != 0) {
         Vram_BlockGrow(next, i);
         /* the successor is read through a byte offset: retail recomputes this
          * address here instead of reusing the one `next` was read from */
-        i = *(s16 *)((char *)&gVramBlocks_0047F0C0->next + i * 16);
+        i = *(s16 *)((char *)&vram_blocks_0047F0C0->next + i * 16);
         Vram_FreeBlock(self);
-    } else if (Vram_BlockOwner(gVramBlocks_0047F0C0[i].prev) == NULL && i != gVramBlocks_0047F0C0[i].prev) {
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].off -= gVramBlocks_0047F0C0[i].size;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].size += gVramBlocks_0047F0C0[i].size;
-        i = gVramBlocks_0047F0C0[i].prev;
+    } else if (Vram_BlockOwner(vram_blocks_0047F0C0[i].prev) == NULL && i != vram_blocks_0047F0C0[i].prev) {
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].off -= vram_blocks_0047F0C0[i].size;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].size += vram_blocks_0047F0C0[i].size;
+        i = vram_blocks_0047F0C0[i].prev;
         Vram_FreeBlock(self);
     }
     owner->x22 = -1;
     return i;
 }
-#undef gTextureBss_004830DC
+#undef texture_bss_004830DC
 
 /* An old-style definition: its callers pass an int with no sign extension
  * (no prototype), and the s16 is made here. */
 void Vram_FreeBlock(i)
     s16 i;
 {
-    if (gVramBlocks_0047F0C0[i].owner == NULL) {
+    if (vram_blocks_0047F0C0[i].owner == NULL) {
         D_004830DA[0]--;
-        if (i == gVramBlocks_0047F0C0[i].fnext) {
-            gTextureBss_004830D8[0] = -1;
+        if (i == vram_blocks_0047F0C0[i].fnext) {
+            texture_bss_004830D8[0] = -1;
         } else {
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fnext].fprev = gVramBlocks_0047F0C0[i].fprev;
-            gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].fprev].fnext = gVramBlocks_0047F0C0[i].fnext;
-            if (gTextureBss_004830D8[0] == i) gTextureBss_004830D8[0] = gVramBlocks_0047F0C0[i].fnext;
+            vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fnext].fprev = vram_blocks_0047F0C0[i].fprev;
+            vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].fprev].fnext = vram_blocks_0047F0C0[i].fnext;
+            if (texture_bss_004830D8[0] == i) texture_bss_004830D8[0] = vram_blocks_0047F0C0[i].fnext;
         }
     }
     D_004830D6[0]--;
-    if (i == gVramBlocks_0047F0C0[i].prev) {
-        gTextureBss_004830D4[0] = -1;
+    if (i == vram_blocks_0047F0C0[i].prev) {
+        texture_bss_004830D4[0] = -1;
     } else {
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].next = gVramBlocks_0047F0C0[i].next;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].next].prev = gVramBlocks_0047F0C0[i].prev;
-        if (gTextureBss_004830D4[0] == i) gTextureBss_004830D4[0] = gVramBlocks_0047F0C0[i].prev;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].next = vram_blocks_0047F0C0[i].next;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].next].prev = vram_blocks_0047F0C0[i].prev;
+        if (texture_bss_004830D4[0] == i) texture_bss_004830D4[0] = vram_blocks_0047F0C0[i].prev;
     }
     D_004830D2[0]++;
-    if (gTextureBss_004830D0[0] == -1) {
-        gTextureBss_004830D0[0] = i;
-        gVramBlocks_0047F0C0[i].prev = i;
-        gVramBlocks_0047F0C0[i].next = i;
+    if (texture_bss_004830D0[0] == -1) {
+        texture_bss_004830D0[0] = i;
+        vram_blocks_0047F0C0[i].prev = i;
+        vram_blocks_0047F0C0[i].next = i;
     } else {
-        gVramBlocks_0047F0C0[i].prev = gTextureBss_004830D0[0];
-        gVramBlocks_0047F0C0[i].next = gVramBlocks_0047F0C0[gTextureBss_004830D0[0]].next;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].prev].next = i;
-        gVramBlocks_0047F0C0[gVramBlocks_0047F0C0[i].next].prev = i;
-        gTextureBss_004830D0[0] = i;
+        vram_blocks_0047F0C0[i].prev = texture_bss_004830D0[0];
+        vram_blocks_0047F0C0[i].next = vram_blocks_0047F0C0[texture_bss_004830D0[0]].next;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].prev].next = i;
+        vram_blocks_0047F0C0[vram_blocks_0047F0C0[i].next].prev = i;
+        texture_bss_004830D0[0] = i;
     }
-    gVramBlocks_0047F0C0[i].owner = NULL;
+    vram_blocks_0047F0C0[i].owner = NULL;
 }
 
 
 s16 Tex_Release(E30 *p) {
-    s16 idx = p - gTextureHashBss_004800C0;
+    s16 idx = p - texture_hash_bss_004800C0;
     Q50 *q;
     if (p->b0 == 1) {
         { u32 t = p->x20 * 0x50; q = (Q50 *)(t + (s32)(*p->x10 + p->x24)); }
@@ -651,24 +651,24 @@ s16 Tex_Release(E30 *p) {
             return q->x4C;
         }
     }
-    gTextureBss_004830C0.xE--;
-    if (idx == gTextureHashBss_004800C0[idx].x1C) {
-        gTextureBss_004830C0.xC = -1;
+    texture_bss_004830C0.xE--;
+    if (idx == texture_hash_bss_004800C0[idx].x1C) {
+        texture_bss_004830C0.xC = -1;
     } else {
-        gTextureHashBss_004800C0[gTextureHashBss_004800C0[idx].x1C].x1E = gTextureHashBss_004800C0[idx].x1E;
-        gTextureHashBss_004800C0[gTextureHashBss_004800C0[idx].x1E].x1C = gTextureHashBss_004800C0[idx].x1C;
-        if (gTextureBss_004830C0.xC == idx) gTextureBss_004830C0.xC = gTextureHashBss_004800C0[idx].x1C;
+        texture_hash_bss_004800C0[texture_hash_bss_004800C0[idx].x1C].x1E = texture_hash_bss_004800C0[idx].x1E;
+        texture_hash_bss_004800C0[texture_hash_bss_004800C0[idx].x1E].x1C = texture_hash_bss_004800C0[idx].x1C;
+        if (texture_bss_004830C0.xC == idx) texture_bss_004830C0.xC = texture_hash_bss_004800C0[idx].x1C;
     }
-    gTextureBss_004830C0.xA++;
-    if (gTextureBss_004830C0.x8 == -1) {
-        gTextureBss_004830C0.x8 = idx;
-        gTextureHashBss_004800C0[idx].x1C = idx;
-        gTextureHashBss_004800C0[idx].x1E = idx;
+    texture_bss_004830C0.xA++;
+    if (texture_bss_004830C0.x8 == -1) {
+        texture_bss_004830C0.x8 = idx;
+        texture_hash_bss_004800C0[idx].x1C = idx;
+        texture_hash_bss_004800C0[idx].x1E = idx;
     } else {
-        gTextureHashBss_004800C0[idx].x1C = gTextureBss_004830C0.x8;
-        gTextureHashBss_004800C0[idx].x1E = gTextureHashBss_004800C0[gTextureBss_004830C0.x8].x1E;
-        gTextureHashBss_004800C0[gTextureHashBss_004800C0[idx].x1C].x1E = idx;
-        gTextureHashBss_004800C0[gTextureHashBss_004800C0[idx].x1E].x1C = idx;
+        texture_hash_bss_004800C0[idx].x1C = texture_bss_004830C0.x8;
+        texture_hash_bss_004800C0[idx].x1E = texture_hash_bss_004800C0[texture_bss_004830C0.x8].x1E;
+        texture_hash_bss_004800C0[texture_hash_bss_004800C0[idx].x1C].x1E = idx;
+        texture_hash_bss_004800C0[texture_hash_bss_004800C0[idx].x1E].x1C = idx;
     }
     p->b0 = 0;
     if (p->x22 != -1) Vram_AllocBlock(p->x22);
@@ -676,7 +676,7 @@ s16 Tex_Release(E30 *p) {
 }
 
 /* .bss */
-E gTextureBss_0043F080[0x40000 / sizeof(E)];
-B_Tex_UploadQueued gTextureBss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued)];
-u8 gTextureBss_00438A30[0x40];
-U_TexInfo gTextureBss_00438A10;
+E texture_bss_0043F080[0x40000 / sizeof(E)];
+B_Tex_UploadQueued texture_bss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued)];
+u8 texture_bss_00438A30[0x40];
+U_TexInfo texture_bss_00438A10;

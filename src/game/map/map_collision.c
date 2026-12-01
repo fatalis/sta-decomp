@@ -99,7 +99,7 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
     e = &o->e80[idx];
     k = c->v % 100;
     if (k != 0) {
-    s = &gPlayerSbss_002022E4->body->ctl;
+    s = &player_sbss_002022E4->body->ctl;
     sceVu0CopyVector(&p, s + 0x40);
     t = PI + (*(H **)(s + 0x18))->x24;
     yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) / PI;
@@ -107,7 +107,7 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
     sceVu0SubVector(&q, &m[3], &p);
     { f32 d = sqrtf(sceVu0InnerProduct(&q, &q)); q.w = d; } a = 180.0f * atan2f(-q.x, -q.z) / PI;
     b = 180.0f * atan2f(m[2].x, m[2].z) / PI;
-    fl = (gMapCommandBss_00317238[0] & 0x2000) != 0;
+    fl = (map_command_bss_00317238[0] & 0x2000) != 0;
     r = send(&msg, a2, k, o->id, idx, &q, yaw, b, a, fl);
     } else {
         r = 0;

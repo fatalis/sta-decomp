@@ -4,6 +4,6 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: option, option_lerp */
 
-s32 gOptionBss_004A10E0[0x4];
-s32 gOptionBss_004A10D0[0x4];
-s32 gOptionBss_004A10C0[0x4];
+s32 option_bss_004A10E0[0x4];
+s32 option_bss_004A10D0[0x4];
+s32 option_bss_004A10C0[0x4];

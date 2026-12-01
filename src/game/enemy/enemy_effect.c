@@ -73,7 +73,7 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
         }
     }
     Mdl_SetBoneRotation(s->p28, s->p20[i].id, scale * (u2f(s->p20[i].spd) * 0.0078125f), x, y);
-    sceVu0CopyVector(s->p18 + 0xA0, &gZeroVec_003139A0);
+    sceVu0CopyVector(s->p18 + 0xA0, &zero_vec_003139A0);
 }
 
 /* Enemy_SetMotion through Enemy_UpdateMotion: one translation unit. Enemy_SetMotion

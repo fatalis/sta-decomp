@@ -23,7 +23,7 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
         hit = 0;
         Seg_ClosestPoints(&start, a.segments[0], b.segments[0]);
         if (start.hit) {
-            sceVu0CopyVector(&out->point, &gZeroVec_003139A0);
+            sceVu0CopyVector(&out->point, &zero_vec_003139A0);
             sceVu0ScaleVector(&halfA, &start.a, 0.5f);
             sceVu0AddVector(&out->point, &halfA, &out->point);
             sceVu0ScaleVector(&halfB, &start.b, 0.5f);
@@ -57,7 +57,7 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
                 step = 0.1f;
             }
             bestTime = 1.0f;
-            gCollSweepSegmentsInitSbss_00201F24 = 0;
+            coll_sweep_segments_init_sbss_00201F24 = 0;
             Coll_SweepRecursive(out, &a, &b, 0.0f, 1.0f, &endpoints, &hit, &bestTime, step);
             if (hit) {
                 out->hit = 1;

@@ -5,9 +5,9 @@
 typedef struct { u32 n; s32 *list; } Lst;
 typedef struct { f32 v[9]; } M;
 typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C; } P;
-extern s32 gMenuProcBss_004A0F90[0xc];
+extern s32 menu_proc_bss_004A0F90[0xc];
 extern void (*D_004A0F9C[])(s8 *);
-extern u8 gMenuProcBss_004A0F98[];
+extern u8 menu_proc_bss_004A0F98[];
 void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3);
 void Ui_DrawList(s32 *, s32, void (*)(), s32 *);
 E_MenuLayout_Get * MenuLayout_Get(s32);
@@ -56,7 +56,7 @@ void MenuProc_DrawList(s8 * arg0) {
     }
     i = 0;
     if (i < l->n) {
-        d = gMenuProcBss_004A0F90;
+        d = menu_proc_bss_004A0F90;
         off = 0;
         do {
             e = (s32 *)((s8 *)l->list + off);
@@ -72,8 +72,8 @@ void MenuProc_DrawList(s8 * arg0) {
 
 void MenuProc_CheckReady(s32 a)
 {
-    if (((void (**)(s32))gMenuProcBss_004A0F98)[0] && D_004A0FAC[0] > 0x74)
-        ((void (**)(s32))gMenuProcBss_004A0F98)[0](a);
+    if (((void (**)(s32))menu_proc_bss_004A0F98)[0] && D_004A0FAC[0] > 0x74)
+        ((void (**)(s32))menu_proc_bss_004A0F98)[0](a);
 }
 
 
@@ -81,7 +81,7 @@ void MenuProc_Run(s32 * m_in) {
     M * m = (M *)m_in;
 
     if (m)
-        (*(M *)gMenuProcBss_004A0F90) = *m;
+        (*(M *)menu_proc_bss_004A0F90) = *m;
 }
 
 SpriteRect D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
@@ -148,15 +148,15 @@ void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3) {
 
 s32 Menu_GetCursor(s32 i)
 {
-    return gMenuProcSbss_00202120[i];
+    return menu_proc_sbss_00202120[i];
 }
 
 void Menu_SetCursor(s32 i, s32 v)
 {
-    gMenuProcSbss_00202120[i] = v;
+    menu_proc_sbss_00202120[i] = v;
 }
 
 /* .rodata */
 
 /* .bss */
-s32 gMenuProcBss_004A0F90[0xc];
+s32 menu_proc_bss_004A0F90[0xc];

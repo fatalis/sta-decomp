@@ -37,7 +37,7 @@ typedef struct {
 } MapObject;
 
 
-extern MapObjArea **gMapSbss_00201E88[2];
+extern MapObjArea **map_sbss_00201E88[2];
 void * Mdl_GetFrameData(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -66,7 +66,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     f32 angleDiff;
     Vec delta;
 
-    for (slot = 0, areaHandle = gMapSbss_00201E88; slot < 2; slot++, areaHandle++) {
+    for (slot = 0, areaHandle = map_sbss_00201E88; slot < 2; slot++, areaHandle++) {
         if (*areaHandle == NULL) continue;
         area = **areaHandle;
         if (area == NULL) continue;

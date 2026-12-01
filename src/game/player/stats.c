@@ -14,7 +14,7 @@ typedef struct { u16 a, b, c, d; } S_Stats_CalcMaxHp;
 typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight;
 typedef union { u8 raw[0x90]; E_Stats_CalcAttack atk; E_Stats_CalcDefense def; E_Stats_CalcBase base; } U_StatBlock;
-extern U_StatBlock gStatsBss_004B5DD0[];
+extern U_StatBlock stats_bss_004B5DD0[];
 void Stats_AddWeighted(A *a, Half8 *b);
 void * PlayerData_Get(void);
 ItemDefinition* Item_GetTable(void);
@@ -40,28 +40,28 @@ void Stats_CalcAttack(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k) {
     s32 t;
     memset(a0, 0, 0x10);
     memset(a1, 0, 0x20);
-    Item_GetStatBlock(&gStatsBss_004B5DD0[0].atk, a3[0], t0[0]);
-    Item_GetStatBlock(&gStatsBss_004B5DD0[1].atk, a3[1], t0[4]);
-    Item_GetStatBlock((E2 *)&gStatsBss_004B5DD0[6], a3[6], t0[0x18]);
-    a0->f = gStatsBss_004B5DD0[sel].atk.f[k];
-    addv(a0, &gStatsBss_004B5DD0[sel].atk, 1.0f);
-    a1[0] += gStatsBss_004B5DD0[sel].atk.b[0];
-    a1[1] += gStatsBss_004B5DD0[sel].atk.b[1];
-    a1[2] += gStatsBss_004B5DD0[sel].atk.b[2];
-    a1[3] += gStatsBss_004B5DD0[sel].atk.b[4];
-    a1[4] += gStatsBss_004B5DD0[sel].atk.b[3];
-    a1[5] += gStatsBss_004B5DD0[sel].atk.b[5];
-    if (!isType_Stats_CalcAttack(gStatsBss_004B5DD0[sel].atk.type)) {
+    Item_GetStatBlock(&stats_bss_004B5DD0[0].atk, a3[0], t0[0]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[1].atk, a3[1], t0[4]);
+    Item_GetStatBlock((E2 *)&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
+    a0->f = stats_bss_004B5DD0[sel].atk.f[k];
+    addv(a0, &stats_bss_004B5DD0[sel].atk, 1.0f);
+    a1[0] += stats_bss_004B5DD0[sel].atk.b[0];
+    a1[1] += stats_bss_004B5DD0[sel].atk.b[1];
+    a1[2] += stats_bss_004B5DD0[sel].atk.b[2];
+    a1[3] += stats_bss_004B5DD0[sel].atk.b[4];
+    a1[4] += stats_bss_004B5DD0[sel].atk.b[3];
+    a1[5] += stats_bss_004B5DD0[sel].atk.b[5];
+    if (!isType_Stats_CalcAttack(stats_bss_004B5DD0[sel].atk.type)) {
         sel = !sel;
-        addv(a0, &gStatsBss_004B5DD0[sel].atk, 0.1f);
+        addv(a0, &stats_bss_004B5DD0[sel].atk, 0.1f);
     }
     if (a3[6] != -1) {
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[0]; a0->v[0] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[1]; a0->v[1] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[2]; a0->v[2] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[3]; a0->v[3] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[4]; a0->v[4] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[5]; a0->v[5] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[0]; a0->v[0] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[1]; a0->v[1] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[2]; a0->v[2] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[3]; a0->v[3] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[4]; a0->v[4] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[5]; a0->v[5] += t;
     }
     Stats_AddWeighted(a0, (void *)a2);
     if ((s16)a1[0] < 0) a1[0] = 0;
@@ -92,69 +92,69 @@ void Stats_CalcDefense(u16 * a0, s32 * a1, void * a2, s16 * a3, u8 * t0, u32 f) 
     s32 t;
 
     memset(a0, 0, 0x10);
-    Item_GetStatBlock(&gStatsBss_004B5DD0[0].def, a3[0], t0[0]);
-    Item_GetStatBlock((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1], a3[1], t0[4]);
-    Item_GetStatBlock((E2 *)&gStatsBss_004B5DD0[6], a3[6], t0[0x18]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[0].def, a3[0], t0[0]);
+    Item_GetStatBlock((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1], a3[1], t0[4]);
+    Item_GetStatBlock((E2 *)&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
     f1 = f & 1;
     if (f1) {
-        t = gStatsBss_004B5DD0[0].def.v[0]; a0[0] += t;
-        t = gStatsBss_004B5DD0[0].def.v[1]; a0[1] += t;
-        t = gStatsBss_004B5DD0[0].def.v[2]; a0[2] += t;
-        t = gStatsBss_004B5DD0[0].def.v[3]; a0[3] += t;
-        t = gStatsBss_004B5DD0[0].def.v[4]; a0[4] += t;
-        t = gStatsBss_004B5DD0[0].def.v[5]; a0[5] += t;
+        t = stats_bss_004B5DD0[0].def.v[0]; a0[0] += t;
+        t = stats_bss_004B5DD0[0].def.v[1]; a0[1] += t;
+        t = stats_bss_004B5DD0[0].def.v[2]; a0[2] += t;
+        t = stats_bss_004B5DD0[0].def.v[3]; a0[3] += t;
+        t = stats_bss_004B5DD0[0].def.v[4]; a0[4] += t;
+        t = stats_bss_004B5DD0[0].def.v[5]; a0[5] += t;
     }
     f2 = f & 2;
     if (f2) {
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[0]; a0[0] += t;
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[1]; a0[1] += t;
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[2]; a0[2] += t;
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[3]; a0[3] += t;
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[4]; a0[4] += t;
-        t = ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->v[5]; a0[5] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[0]; a0[0] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[1]; a0[1] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[2]; a0[2] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[3]; a0[3] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[4]; a0[4] += t;
+        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[5]; a0[5] += t;
     }
-    if (isType_Stats_CalcDefense(gStatsBss_004B5DD0[0].def.type)) {
-        a0[0] = gStatsBss_004B5DD0[0].def.v[0];
-        a0[1] = gStatsBss_004B5DD0[0].def.v[1];
-        a0[2] = gStatsBss_004B5DD0[0].def.v[2];
-        a0[3] = gStatsBss_004B5DD0[0].def.v[3];
-        a0[4] = gStatsBss_004B5DD0[0].def.v[4];
-        a0[5] = gStatsBss_004B5DD0[0].def.v[5];
+    if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].def.type)) {
+        a0[0] = stats_bss_004B5DD0[0].def.v[0];
+        a0[1] = stats_bss_004B5DD0[0].def.v[1];
+        a0[2] = stats_bss_004B5DD0[0].def.v[2];
+        a0[3] = stats_bss_004B5DD0[0].def.v[3];
+        a0[4] = stats_bss_004B5DD0[0].def.v[4];
+        a0[5] = stats_bss_004B5DD0[0].def.v[5];
     }
     if (a3[6] != -1) {
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[0]; a0[0] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[1]; a0[1] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[2]; a0[2] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[3]; a0[3] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[4]; a0[4] += t;
-        t = ((E2 *)&gStatsBss_004B5DD0[6])->v[5]; a0[5] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[0]; a0[0] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[1]; a0[1] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[2]; a0[2] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[3]; a0[3] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[4]; a0[4] += t;
+        t = ((E2 *)&stats_bss_004B5DD0[6])->v[5]; a0[5] += t;
     }
     Stats_AddWeighted(a0, (void *)a2);
     if (a1 != NULL) {
         memset(a1, 0, 0x20);
         if (f1) {
-            a1[0] += gStatsBss_004B5DD0[0].def.b[0];
-            a1[1] += gStatsBss_004B5DD0[0].def.b[1];
-            a1[2] += gStatsBss_004B5DD0[0].def.b[2];
-            a1[3] += gStatsBss_004B5DD0[0].def.b[4];
-            a1[4] += gStatsBss_004B5DD0[0].def.b[3];
-            a1[5] += gStatsBss_004B5DD0[0].def.b[5];
+            a1[0] += stats_bss_004B5DD0[0].def.b[0];
+            a1[1] += stats_bss_004B5DD0[0].def.b[1];
+            a1[2] += stats_bss_004B5DD0[0].def.b[2];
+            a1[3] += stats_bss_004B5DD0[0].def.b[4];
+            a1[4] += stats_bss_004B5DD0[0].def.b[3];
+            a1[5] += stats_bss_004B5DD0[0].def.b[5];
         }
         if (f2) {
-            a1[0] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[0];
-            a1[1] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[1];
-            a1[2] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[2];
-            a1[3] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[4];
-            a1[4] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[3];
-            a1[5] += ((E_Stats_CalcDefense *)&gStatsBss_004B5DD0[1])->b[5];
+            a1[0] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[0];
+            a1[1] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[1];
+            a1[2] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[2];
+            a1[3] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[4];
+            a1[4] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[3];
+            a1[5] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[5];
         }
-        if (isType_Stats_CalcDefense(gStatsBss_004B5DD0[0].def.type)) {
-            a1[0] = gStatsBss_004B5DD0[0].def.b[0];
-            a1[1] = gStatsBss_004B5DD0[0].def.b[1];
-            a1[2] = gStatsBss_004B5DD0[0].def.b[2];
-            a1[3] = gStatsBss_004B5DD0[0].def.b[4];
-            a1[4] = gStatsBss_004B5DD0[0].def.b[3];
-            a1[5] = gStatsBss_004B5DD0[0].def.b[5];
+        if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].def.type)) {
+            a1[0] = stats_bss_004B5DD0[0].def.b[0];
+            a1[1] = stats_bss_004B5DD0[0].def.b[1];
+            a1[2] = stats_bss_004B5DD0[0].def.b[2];
+            a1[3] = stats_bss_004B5DD0[0].def.b[4];
+            a1[4] = stats_bss_004B5DD0[0].def.b[3];
+            a1[5] = stats_bss_004B5DD0[0].def.b[5];
         }
         if ((s16)a1[0] < 0) a1[0] = 0;
         if ((s16)a1[0] > 100) a1[0] = 100;
@@ -192,8 +192,8 @@ void Stats_AddWeighted(A *a, Half8 *b) {
     if ((s16)a->v[5] > 999) a->v[5] = 999;
 }
 
-#define SH(i) out[i] = base[i] + (((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[0].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[1].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[2].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[3].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[4].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[5].h[i] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[6].h[i])
-#define SB(i, k) st[i] = ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[0].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[1].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[2].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[3].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[4].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[5].b[k] + ((E_Stats_CalcBase *)&gStatsBss_004B5DD0[2])[6].b[k]
+#define SH(i) out[i] = base[i] + (((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[0].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[1].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[2].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[3].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[4].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[5].h[i] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[6].h[i])
+#define SB(i, k) st[i] = ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[0].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[1].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[2].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[3].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[4].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[5].b[k] + ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[6].b[k]
 #define CH(i) if (out[i] < 0) out[i] = 0; if (out[i] > 999) out[i] = 999
 #define CB(i) if (*(s16 *)&st[i] < 0) st[i] = 0; if (*(s16 *)&st[i] > 100) st[i] = 100
 
@@ -208,7 +208,7 @@ void Stats_CalcBase(void * out_in, void * st_in, void * a_in, void * b_in) {
 
     base = (u16 *)((u8 *)PlayerData_Get() + 0x20);
     memset(out, 0, 0x10);
-    for (i = 2; i < 9; i++) { Item_GetStatBlock(&gStatsBss_004B5DD0[i].base, a[i], b[i].v); }
+    for (i = 2; i < 9; i++) { Item_GetStatBlock(&stats_bss_004B5DD0[i].base, a[i], b[i].v); }
     SH(0); SH(1); SH(2); SH(3); SH(4); SH(5); SH(6); SH(7);
     CH(0); CH(1); CH(2); CH(3); CH(4); CH(5); CH(6); CH(7);
     if (st != 0) {
@@ -256,5 +256,5 @@ s32 Stats_CalcWeight(void) {
 }
 
 /* .bss */
-u8 gStatsBss_004B62E0[0xa0];
-U_StatBlock gStatsBss_004B5DD0[9];
+u8 stats_bss_004B62E0[0xa0];
+U_StatBlock stats_bss_004B5DD0[9];

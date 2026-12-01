@@ -113,7 +113,7 @@ Game functions are matched smallest first.
   `if (out of range) return 0; return v;` (Item_GetMotionId, Inventory_GetEntry).
 - **A global pointer reloaded before every store is `T *volatile`**
   (Snd_PlaySeAt).
-- **The player-record getter** (gPlayerSbss_002022E4 -> +0x518 -> +0x180, NULL at
+- **The player-record getter** (player_sbss_002022E4 -> +0x518 -> +0x180, NULL at
   each step) is inlined everywhere: write it as m2c's nested if/else into a
   local, then `if (t == NULL) return 0; return t->...;` (Player_GetPosB,
   Player_GetHpS16, Player_IsCrouching, Player_IsMoving).
@@ -151,7 +151,7 @@ Game functions are matched smallest first.
   19, 18, ... 2 (ItemType_IsTwoHanded) or 2, 1, 0 (Option_MapKeyTypeA family) comes from
   cases written ascending.
 - **`D_X + 0x8` in a gp-relative splat operand is a separate small global**
-  (gMapSbss_00201E88, Map_FreeAll); declaring one struct makes CodeWarrior
+  (map_sbss_00201E88, Map_FreeAll); declaring one struct makes CodeWarrior
   address it with lui/%lo.
 - **`fptodp` ... `dptofp` around a call is double arithmetic**: CodeWarrior
   does doubles in software (dpmul at 0x120040): `x = -1.0 * (s * s);`
@@ -184,7 +184,7 @@ Game functions are matched smallest first.
   following hardware-register stores, so they came out in retail's
   registers (Gs_DrawSpriteDirect, found by the permuter).
 - **ee-gcc: `*(&G.f)` instead of a pointer local.** `u8 **pd = &G.data;
-  *pd + b` was the near-miss; `*(&gCreditsLoadBss_004BC2F0.data) + b` matched
+  *pd + b` was the near-miss; `*(&credits_load_bss_004BC2F0.data) + b` matched
   (Credits_Load, found by the permuter).
 
 ## Aborted

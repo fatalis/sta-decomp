@@ -75,7 +75,7 @@ void Actors_UpdateAll(f32 dt) {
                 Enemy_UpdateTimers(o, dt);
                 Enemy_UpdateFade(o, dt);
                 Enemy_UpdateLerp(o, dt);
-                if (gActorsSbss_00201F14 == cnt % 8) {
+                if (actors_sbss_00201F14 == cnt % 8) {
                     Enemy_Set5B4b2(o, 1);
                 } else {
                     Enemy_Set5B4b2(o, 0);
@@ -86,9 +86,9 @@ void Actors_UpdateAll(f32 dt) {
             o = ActorList_Next(&it3);
             if (sel != NULL) break;
         }
-        gActorsSbss_00201F14++;
-        if (gActorsSbss_00201F14 >= 8) {
-            gActorsSbss_00201F14 = 0;
+        actors_sbss_00201F14++;
+        if (actors_sbss_00201F14 >= 8) {
+            actors_sbss_00201F14 = 0;
         }
     }
     if (flag || (u64)Player_IsActionLocked()) {

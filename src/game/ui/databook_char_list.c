@@ -4,7 +4,7 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "sdk/string.h"
-extern s32 *gDatabookItemDrawSdata_00201D3C;
+extern s32 *databook_item_draw_sdata_00201D3C;
 void Text_Draw(s32, s32, u32, f32, f32, f32);
 
 char * DbChar_GetListName(s32 i) {
@@ -51,18 +51,18 @@ void DbItem_Draw(u8 * arg0) {
 
     Menu_SetFlags(0xE);
     if (arg0[8] == 0x1B) {
-        gDatabookCharListSdata_00201D40 = Approachf(gDatabookCharListSdata_00201D40, -0.02f, 3.5f);
+        databook_char_list_sdata_00201D40 = Approachf(databook_char_list_sdata_00201D40, -0.02f, 3.5f);
     } else {
-        gDatabookCharListSdata_00201D40 = Approachf(gDatabookCharListSdata_00201D40, -2.99f, 3.5f);
+        databook_char_list_sdata_00201D40 = Approachf(databook_char_list_sdata_00201D40, -2.99f, 3.5f);
     }
-    h = (s32)DbItem_FindA(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]]);
+    h = (s32)DbItem_FindA(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);
     c.w = 0x80FFFFFF;
-    c.b[3] = gDatabookItemDrawBss_004A1440[0];
+    c.b[3] = databook_item_draw_bss_004A1440[0];
     Text_Draw(h, 2, c.w, 622.0f, 17.0f, 1.0f);
     UiAnim_UpdateAll();
-    if (!(gDatabookCharListSdata_00201D40 <= -2.99f)) {
-        DbItem_DrawRing(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]], gDatabookCharListSdata_00201D40);
-        DbItem_DrawStats(gDatabookCharListSdata_00201D40);
+    if (!(databook_char_list_sdata_00201D40 <= -2.99f)) {
+        DbItem_DrawRing(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]], databook_char_list_sdata_00201D40);
+        DbItem_DrawStats(databook_char_list_sdata_00201D40);
     }
 }
 

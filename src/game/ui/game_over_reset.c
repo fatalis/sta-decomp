@@ -16,8 +16,8 @@ typedef struct {
     Word1b x2C;
     f32 x30, x34, x38, x3C;
 } A;
-extern s32 gGameOverResetSbss_0020221C;
-Rec18a gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
+extern s32 game_over_reset_sbss_0020221C;
+Rec18a pause_menu_open_data_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
 void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c);
 Ctx* MenuLayout_Get(s32);
 void * MenuLayout_GetSub(s32);
@@ -28,8 +28,8 @@ void Color_Pulse(f32, UiColor *);
 
 
 void GameOver_Reset(s32 * unused0) {
-    gGameOverResetSbss_0020221C = 0;
-    gGameOverResetSbss_00202210 = 0;
+    game_over_reset_sbss_0020221C = 0;
+    game_over_reset_sbss_00202210 = 0;
 }
 
 void GameOver_DrawFrame(Arg * arg0) {
@@ -41,33 +41,33 @@ void GameOver_DrawFrame(Arg * arg0) {
     list = MenuLayout_Get(0)->list;
     base = (s32)MenuLayout_GetSub((s32)(0));
     if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
-        switch (gGameOverResetSbss_00202210) {
+        switch (game_over_reset_sbss_00202210) {
         case 0:
             arg0->x14.v = 1;
-            gGameOverResetSbss_00202214 += 2;
-            if (gGameOverResetSbss_00202214 > 0x80) {
-                gGameOverResetSbss_00202214 = 0x80;
-                gGameOverResetSbss_00202210 += 1;
+            game_over_reset_sbss_00202214 += 2;
+            if (game_over_reset_sbss_00202214 > 0x80) {
+                game_over_reset_sbss_00202214 = 0x80;
+                game_over_reset_sbss_00202210 += 1;
             }
             break;
         case 1:
-            gGameOverResetSbss_00202218 += 4;
-            if (gGameOverResetSbss_00202218 > 0x80) {
-                gGameOverResetSbss_00202218 = 0x80;
-                gGameOverResetSbss_00202210 += 1;
+            game_over_reset_sbss_00202218 += 4;
+            if (game_over_reset_sbss_00202218 > 0x80) {
+                game_over_reset_sbss_00202218 = 0x80;
+                game_over_reset_sbss_00202210 += 1;
             }
             break;
         case 2:
             break;
         }
     } else {
-        gGameOverResetSbss_00202218 -= 0x10;
-        if (gGameOverResetSbss_00202218 < 0) {
-            gGameOverResetSbss_00202218 = 0;
+        game_over_reset_sbss_00202218 -= 0x10;
+        if (game_over_reset_sbss_00202218 < 0) {
+            game_over_reset_sbss_00202218 = 0;
         }
     }
     col.w = 0x80505050;
-    col.b[3] = gGameOverResetSbss_00202218;
+    col.b[3] = game_over_reset_sbss_00202218;
     for (i = 0; i < list->n; i++) {
         Ui_DrawList(&list->e[i], base + list->e[i].idx * 8, GameOverProc_DrawText, col.w);
     }
@@ -80,7 +80,7 @@ void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c) {
     Word1b col;
     Rec18a s;
 
-    s = gPauseMenuOpenData_001F31E0;
+    s = pause_menu_open_data_001F31E0;
     s.x = o->x30;
     s.y = o->x34;
     o->x2C.w = c;
@@ -100,10 +100,10 @@ void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c) {
             col.c.a = o->x2C.c.a;
             Text_Draw(o->x38, (char *)Msg_GetText(0x4C), o->x3C, 1.0f, 1, col.w);
         }
-        if (kind == 0 && gGameOverUpdateSbss_0020220C == 0) {
+        if (kind == 0 && game_over_update_sbss_0020220C == 0) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&gGameOverResetSbss_0020221C) * u2f(o->x2C.c.a));
-            Color_Pulse(gHudDrawSbss_002020D4, &col);
+            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->x2C.c.a));
+            Color_Pulse(hud_draw_sbss_002020D4, &col);
             Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
         }
     } else if (mode == 3) {
@@ -112,10 +112,10 @@ void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c) {
             col.c.a = o->x2C.c.a;
             Text_Draw(o->x38, (char *)Msg_GetText(0x4D), o->x3C, 1.0f, 1, col.w);
         }
-        if (kind == 0 && gGameOverUpdateSbss_0020220C == 1) {
+        if (kind == 0 && game_over_update_sbss_0020220C == 1) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&gGameOverResetSbss_0020221C) * u2f(o->x2C.c.a));
-            Color_Pulse(gHudDrawSbss_002020D4, &col);
+            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->x2C.c.a));
+            Color_Pulse(hud_draw_sbss_002020D4, &col);
             Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
         }
     } else {

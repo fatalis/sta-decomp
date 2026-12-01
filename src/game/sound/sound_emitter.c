@@ -56,23 +56,23 @@ typedef struct { u8 pad[0xE]; s8 xE; u8 rest[0x71]; } E_SndCh_Stop;
 typedef struct { s8 b0; s8 b1; char rest[0x7E]; } E_SndCh_StopNow;
 typedef struct { char p0[0xA]; u16 hA; char pc[2]; u8 bE; char pf; f32 v[4]; s32 x20; char p24[0xC]; s32 x30; s32 x34; } T;
 typedef struct { s8 a; s8 b; s8 c; s8 lo:2; s8 hi:6; } E;
-extern u32 gSoundBankLoadBss_0022F088[];
-extern u32 gSoundBankLoadBss_0022F08C[];
-extern u8 gSoundSbss_00201ED4[4];
-extern Flags8 gSoundBankLoadBss_0022EC40[];
-extern s32 gSoundBankLoadBss_0022F040[0x4];
+extern u32 sound_bank_load_bss_0022F088[];
+extern u32 sound_bank_load_bss_0022F08C[];
+extern u8 sound_sbss_00201ED4[4];
+extern Flags8 sound_bank_load_bss_0022EC40[];
+extern s32 sound_bank_load_bss_0022F040[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 E_SndEmit_StopAllA D_0026F0D0[0x40];
 f32 D_0026F090[0x10];
-extern f32 gSoundEmitterBss_002F16C0[];
-extern f32 gMatrixFromData_001F2160[4];
+extern f32 sound_emitter_bss_002F16C0[];
+extern f32 matrix_from_data_001F2160[4];
 extern s16 D_00201EE2;
-extern St_Strm_Update gSoundEmitterSbss_00201EE0;
-extern Vec gMatrixFromData_001F2150;
-extern SndCh gSoundBankLoadBss_0022CBC0[];
+extern St_Strm_Update sound_emitter_sbss_00201EE0;
+extern Vec matrix_from_data_001F2150;
+extern SndCh sound_bank_load_bss_0022CBC0[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
-extern s32 gSoundBankLoadBss_00222BC0[0x2800];
+extern s32 sound_bank_load_bss_00222BC0[0x2800];
 void SndEmit_Update3D(S_SndEmit_Update3D *o);
 void SndEmit_UpdateAmbientRandom(Rec40e *o);
 void SndEmit_UpdateLooping(Rec40e *o);
@@ -95,40 +95,40 @@ s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
     s32 r = -1;
     s32 ret;
     s8 *p;
-    switch (gSoundBankLoadBss_0022F084[0]) {
+    switch (sound_bank_load_bss_0022F084[0]) {
     case 0:
         if (arg1 >= 4) break;
-        p = &gSoundBankLoadBss_0022EBC0[arg1];
+        p = &sound_bank_load_bss_0022EBC0[arg1];
         *p = Se_FindFreeSlot();
         if (*p == -1) break;
         if (arg0->size > 0x40000) break;
-        gSoundBankLoadBss_0022F08C[0] = arg0->size;
-        gSoundBankLoadBss_0022F084[0] = 1;
-        gSoundBankLoadBss_0022F080[0] = 0;
-        gSoundBankLoadBss_0022F088[0] = 0;
+        sound_bank_load_bss_0022F08C[0] = arg0->size;
+        sound_bank_load_bss_0022F084[0] = 1;
+        sound_bank_load_bss_0022F080[0] = 0;
+        sound_bank_load_bss_0022F088[0] = 0;
     case 1:
-        { s8 *p = (s8 *)((s32)arg0->data + ((arg0->c + 0xF) & ~0xF)); gSoundBankLoadBss_0022F088[0] = gSoundBankLoadBss_0022F08C[0]; memcpy(gSoundBankLoadBss_0022F090, p, gSoundBankLoadBss_0022F088[0]); }
+        { s8 *p = (s8 *)((s32)arg0->data + ((arg0->c + 0xF) & ~0xF)); sound_bank_load_bss_0022F088[0] = sound_bank_load_bss_0022F08C[0]; memcpy(sound_bank_load_bss_0022F090, p, sound_bank_load_bss_0022F088[0]); }
         FlushCache(0);
-        gSoundBankLoadBss_0022F084[0] = 2;
+        sound_bank_load_bss_0022F084[0] = 2;
     case 2:
-        ret = Se_UploadBankB(gSoundBankLoadBss_0022EBC0[arg1], gSoundBankLoadBss_0022F090, gSoundBankLoadBss_0022F088[0]);
+        ret = Se_UploadBankB(sound_bank_load_bss_0022EBC0[arg1], sound_bank_load_bss_0022F090, sound_bank_load_bss_0022F088[0]);
         if (ret == 1) {
-            gSoundBankLoadBss_0022F084[0] = 3;
+            sound_bank_load_bss_0022F084[0] = 3;
             goto st3;
         }
         if (ret == 0) {
             r = 0;
             break;
         }
-        gSoundBankLoadBss_0022F084[0] = 0;
+        sound_bank_load_bss_0022F084[0] = 0;
         break;
     case 3:
     st3:
-        gSoundBankLoadBss_0022F084[0] = 0;
+        sound_bank_load_bss_0022F084[0] = 0;
         r = 1;
         break;
     default:
-        gSoundBankLoadBss_0022F084[0] = 0;
+        sound_bank_load_bss_0022F084[0] = 0;
         break;
     }
     FlushCache(0);
@@ -138,19 +138,19 @@ s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
 s32 Snd_StopStream(s32 i) {
     Flags8 *f;
     s32 j;
-    gSoundSbss_00201ED4[i] = 0;
-    f = &gSoundBankLoadBss_0022EC40[i];
+    sound_sbss_00201ED4[i] = 0;
+    f = &sound_bank_load_bss_0022EC40[i];
     if (f->f.b1) {
-        gSoundBankLoadBss_0022EC44[0] = 1;
+        sound_bank_load_bss_0022EC44[0] = 1;
         f->f.b1 = 0;
-        gSoundBankLoadBss_0022F040[i * 4] = 0;
+        sound_bank_load_bss_0022F040[i * 4] = 0;
     }
     f->f.b0 = 0;
     f->f.b2 = 0;
-    gSoundBankLoadBss_0022EC48[0] = 0;
+    sound_bank_load_bss_0022EC48[0] = 0;
     for (j = 0; j < 4; j++) {
-        if (!(gSoundBankLoadBss_0022EC40[j].f.b0 != 0) == 0) {
-            gSoundBankLoadBss_0022EC48[0] = 1;
+        if (!(sound_bank_load_bss_0022EC40[j].f.b0 != 0) == 0) {
+            sound_bank_load_bss_0022EC48[0] = 1;
             break;
         }
     }
@@ -175,7 +175,7 @@ void SndEmit_StopAllA(void)
 }
 
 void SndEmit_SetEnabled(s32 arg0) {
-    gSoundEmitterSdata_00201C38 = arg0;
+    sound_emitter_sdata_00201C38 = arg0;
 }
 
 
@@ -183,12 +183,12 @@ void SndEmit_Update(void) {
     S_SndEmit_Update *p;
     s32 n;
 
-    if (gSoundEmitterSbss_00201ED8 != 0) {
-        gSoundEmitterSbss_00201ED8 = 0;
+    if (sound_emitter_sbss_00201ED8 != 0) {
+        sound_emitter_sbss_00201ED8 = 0;
         return;
     }
-    if ((*(u8 *)&gSoundEmitterSdata_00201C38) != 0) {
-        sceVu0InversMatrix(D_0026F090, gSoundEmitterBss_002F16C0);
+    if ((*(u8 *)&sound_emitter_sdata_00201C38) != 0) {
+        sceVu0InversMatrix(D_0026F090, sound_emitter_bss_002F16C0);
         n = 0x40;
         p = D_0026F0D0;
         while (n--) {
@@ -216,7 +216,7 @@ void SndEmit_OffsetPositions(f32 *v)
         e++;
     }
     SndCh_OffsetPositions(v);
-    gSoundEmitterSbss_00201ED8 = 1;
+    sound_emitter_sbss_00201ED8 = 1;
 }
 
 
@@ -312,8 +312,8 @@ void SndEmit_Init(void)
         e->b1c = 0;
         e->b1d = 0;
         e->h1e = 0;
-        sceVu0CopyVector(e->v20, gMatrixFromData_001F2160);
-        sceVu0CopyVector(e->v30, gMatrixFromData_001F2160);
+        sceVu0CopyVector(e->v20, matrix_from_data_001F2160);
+        sceVu0CopyVector(e->v30, matrix_from_data_001F2160);
         e++;
     }
 }
@@ -330,13 +330,13 @@ void SndEmit_Update3D(S_SndEmit_Update3D *o) {
     f32 v;
     f32 dd;
 
-    sceVu0ApplyMatrix(d, gSoundEmitterBss_002F16C0, o->pos);
+    sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
     if (o->xC == 0) {
         dist = sceVu0InnerProduct(d, d);
         g = o->r + o->f10;
         in = dist < g * g;
     } else {
-        sceVu0ApplyMatrix(e, D_0026F090, gMatrixFromData_001F2160);
+        sceVu0ApplyMatrix(e, D_0026F090, matrix_from_data_001F2160);
         d[0] = fabsf(o->pos[0] - e[0]);
         d[1] = fabsf(o->pos[1] - e[1]);
         d[2] = fabsf(o->pos[2] - e[2]);
@@ -424,7 +424,7 @@ void SndEmit_UpdateAmbientRandom(Rec40e *o) {
     f32 a;
 
     if (o->h == -1) {
-        sceVu0ApplyMatrix(d, gSoundEmitterBss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (a < o->r * o->r) {
             if (!(o->f10 <= 0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) + o->f14 * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f))) {
@@ -448,14 +448,14 @@ void SndEmit_UpdateLooping(Rec40e *o) {
     f32 a;
 
     if (o->h != -1) {
-        sceVu0ApplyMatrix(d, gSoundEmitterBss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (!(a <= (o->r + o->f10) * (o->r + o->f10))) {
             SndCh_StopNow(o->h);
             o->h = -1;
         }
     } else {
-        sceVu0ApplyMatrix(d, gSoundEmitterBss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (a < (o->r + o->f10) * (o->r + o->f10)) {
             o->h = Snd_PlaySeAttached(o->id, o->s1C, o->pos);
@@ -472,26 +472,26 @@ void SndEmit_UpdateLooping(Rec40e *o) {
 }
 
 s16 Strm_GetParam(void) {
-    return gSoundEmitterSbss_00201EE4;
+    return sound_emitter_sbss_00201EE4;
 }
 
 void Strm_SetVolume(u16 v) {
     if (v < 0) v = 0;
     if (v > 0x7FFF) v = 0x7FFF;
-    gSoundEmitterSbss_00201EE0.vol = v;
-    if (gSoundEmitterSbss_00201EE0.b1) Strm_DrvSetVolume(1, gSoundEmitterSbss_00201EE0.vol, gSoundEmitterSbss_00201EE0.vol);
+    sound_emitter_sbss_00201EE0.vol = v;
+    if (sound_emitter_sbss_00201EE0.b1) Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
 }
 
 
 void Strm_Stop(void)
 {
-    if (((Rec1 *)&gSoundEmitterSbss_00201EE0)->f) {
+    if (((Rec1 *)&sound_emitter_sbss_00201EE0)->f) {
         int v = 0;
         Strm_DrvStop(1);
         Strm_DrvSetParamA(1);
         Strm_DrvClose();
         SndDrv_CallRpcSyncWait();
-        ((Rec1 *)&gSoundEmitterSbss_00201EE0)->f = v;
+        ((Rec1 *)&sound_emitter_sbss_00201EE0)->f = v;
     }
 }
 
@@ -500,17 +500,17 @@ void Strm_SetFadeStep(s32 arg0) {
 }
 
 void Strm_Update(void) {
-    if (!gSoundEmitterSbss_00201EE0.b1) return;
+    if (!sound_emitter_sbss_00201EE0.b1) return;
     if (Strm_DrvGetStatus() == 0) return;
-    if (gSoundEmitterSbss_00201EE0.b0) {
-        Strm_DrvSetMode(1, gSoundEmitterSbss_00201EE0.b2 != 0);
-        gSoundEmitterSbss_00201EE0.b0 = 0;
+    if (sound_emitter_sbss_00201EE0.b0) {
+        Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.b2 != 0);
+        sound_emitter_sbss_00201EE0.b0 = 0;
     }
-    if (gSoundEmitterSbss_00201EE0.h != 0) {
-        gSoundEmitterSbss_00201EE0.vol += gSoundEmitterSbss_00201EE0.h;
-        if (gSoundEmitterSbss_00201EE0.vol < 0) gSoundEmitterSbss_00201EE0.vol = 0;
-        if (gSoundEmitterSbss_00201EE0.vol > 0x7FFF) gSoundEmitterSbss_00201EE0.vol = 0x7FFF;
-        Strm_DrvSetVolume(1, gSoundEmitterSbss_00201EE0.vol, gSoundEmitterSbss_00201EE0.vol);
+    if (sound_emitter_sbss_00201EE0.h != 0) {
+        sound_emitter_sbss_00201EE0.vol += sound_emitter_sbss_00201EE0.h;
+        if (sound_emitter_sbss_00201EE0.vol < 0) sound_emitter_sbss_00201EE0.vol = 0;
+        if (sound_emitter_sbss_00201EE0.vol > 0x7FFF) sound_emitter_sbss_00201EE0.vol = 0x7FFF;
+        Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
     }
 }
 
@@ -519,12 +519,12 @@ s32 Strm_PlayFile(s32 arg0, s32 arg1, s32 arg2) {
     s32 i = 0;
     s32 info[12];
     u8 name[0x100];
-    if (gSoundEmitterSbss_00201EE0.b1) return -1;
+    if (sound_emitter_sbss_00201EE0.b1) return -1;
     SndDrv_CallRpcSyncWaitB();
     Strm_DrvInit();
-    gSoundEmitterSbss_00201EE0.vol = (D_0022EBD9[0] * 0x3FFF) / 127;
-    Strm_DrvSetVolume(1, gSoundEmitterSbss_00201EE0.vol, gSoundEmitterSbss_00201EE0.vol);
-    if (arg2) gSoundEmitterSbss_00201EE0.b2 = 1; else gSoundEmitterSbss_00201EE0.b2 = 0;
+    sound_emitter_sbss_00201EE0.vol = (D_0022EBD9[0] * 0x3FFF) / 127;
+    Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
+    if (arg2) sound_emitter_sbss_00201EE0.b2 = 1; else sound_emitter_sbss_00201EE0.b2 = 0;
     if (arg1 == 0) {
         sprintf(name, "%s;1", arg0);
         while (sceCdSearchFile(info, name) == 0) {
@@ -541,19 +541,19 @@ s32 Strm_PlayFile(s32 arg0, s32 arg1, s32 arg2) {
         }
         FlushCache(0);
         Strm_DrvOpen(1, info[0], 0x10000);
-        gSoundEmitterSbss_00201EE0.b0 = 1;
+        sound_emitter_sbss_00201EE0.b0 = 1;
     } else {
         sprintf(name, "%s", arg0);
         Strm_DrvOpenFile(1, name, 0x10000);
         while (Strm_DrvGetStatus() == 0) {}
-        if (Strm_DrvSetMode(1, gSoundEmitterSbss_00201EE0.b2 != 0) == 0) {
+        if (Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.b2 != 0) == 0) {
             Strm_DrvClose();
             return -1;
         }
-        gSoundEmitterSbss_00201EE0.b0 = 0;
+        sound_emitter_sbss_00201EE0.b0 = 0;
     }
-    gSoundEmitterSbss_00201EE0.h = 0;
-    gSoundEmitterSbss_00201EE0.b1 = 1;
+    sound_emitter_sbss_00201EE0.h = 0;
+    sound_emitter_sbss_00201EE0.b1 = 1;
     return 0;
 }
 
@@ -581,9 +581,9 @@ void SndCh_Update3D(SndCh *s) {
     } else if (s->x20 != 0) {
         sceVu0CopyVector(&pos, (Vec *)s->x20);
     }
-    sceVu0ApplyMatrix(&v, &gSoundEmitterBss_002F16C0, &pos);
+    sceVu0ApplyMatrix(&v, &sound_emitter_bss_002F16C0, &pos);
     ang = atan2f(v.z, v.x);
-    switch (gSoundBankLoadBss_0022EC14[0]) {
+    switch (sound_bank_load_bss_0022EC14[0]) {
     case 0:
         pan = -256.0f;
         break;
@@ -684,15 +684,15 @@ void SndCh_Update3D(SndCh *s) {
     s->x2C = dist;
     if (!(s->x44f <= 0.0f)) {
         sceVu0Normalize(&a, &s->x50);
-        sceVu0ApplyMatrix(&a, &gSoundEmitterBss_002F16C0, &a);
-        f = sceVu0InnerProduct(&a, &gMatrixFromData_001F2150);
+        sceVu0ApplyMatrix(&a, &sound_emitter_bss_002F16C0, &a);
+        f = sceVu0InnerProduct(&a, &matrix_from_data_001F2150);
         f = 1.0f - f;
         s->x8 = s->x8 * powf(0.5f * f, s->x44f);
     }
     s->xC = pan;
 }
 
-static inline SndCh *get_SndCh_IsPlaying(s32 i) { if (0 <= i && i < 63) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
+static inline SndCh *get_SndCh_IsPlaying(s32 i) { if (0 <= i && i < 63) return &sound_bank_load_bss_0022CBC0[i]; return 0; }
 s32 SndCh_IsPlaying(s32 i)
 {
     SndCh *e = get_SndCh_IsPlaying(i);
@@ -700,7 +700,7 @@ s32 SndCh_IsPlaying(s32 i)
     return 0;
 }
 
-static inline Rec80a *get_SndCh_SetVolume(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
+static inline Rec80a *get_SndCh_SetVolume(s32 i) { if (!(0 > i) && i < 0x3F) return &sound_bank_load_bss_0022CBC0[i]; return 0; }
 s32 SndCh_SetVolume(s32 a, s16 v) {
     Rec80a *s = get_SndCh_SetVolume(a);
     if (s == 0) return -1;
@@ -711,7 +711,7 @@ s32 SndCh_SetVolume(s32 a, s16 v) {
 }
 
 static inline Snd_SndCh_SetPitch *get_SndCh_SetPitch(s32 i) {
-    if (0 <= i && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i];
+    if (0 <= i && i < 0x3F) return &sound_bank_load_bss_0022CBC0[i];
     return 0;
 }
 s32 SndCh_SetPitch(s32 i, s16 v) {
@@ -725,7 +725,7 @@ s32 SndCh_SetPitch(s32 i, s16 v) {
 s32 SndCh_GetPosition(s32 arg0, f32 * arg1) {
     S_SndCh_GetPosition *s;
     if (!(0 > arg0) && arg0 < 0x3F) {
-        s = &gSoundBankLoadBss_0022CBC0[arg0];
+        s = &sound_bank_load_bss_0022CBC0[arg0];
     } else {
         s = 0;
     }
@@ -737,7 +737,7 @@ s32 SndCh_GetPosition(s32 arg0, f32 * arg1) {
     return 0;
 }
 
-static inline Rec80a *get_SndCh_SetPosition(s32 i) { if (!(0 > i) && i < 0x3F) return &gSoundBankLoadBss_0022CBC0[i]; return 0; }
+static inline Rec80a *get_SndCh_SetPosition(s32 i) { if (!(0 > i) && i < 0x3F) return &sound_bank_load_bss_0022CBC0[i]; return 0; }
 s32 SndCh_SetPosition(s32 a, Vec *b) {
     Rec80a *s = get_SndCh_SetPosition(a);
     if (s == 0) return -1;
@@ -749,7 +749,7 @@ s32 SndCh_SetPosition(s32 a, Vec *b) {
 s32 SndCh_SetRange(s32 arg0, f32 f) {
     S_SndCh_SetRange *s;
     if (!(0 > arg0) && arg0 < 0x3F) {
-        s = &gSoundBankLoadBss_0022CBC0[arg0];
+        s = &sound_bank_load_bss_0022CBC0[arg0];
     } else {
         s = 0;
     }
@@ -765,7 +765,7 @@ s32 SndCh_SetRange(s32 arg0, f32 f) {
 
 static inline Snd_SndCh_SetFalloff *get_SndCh_SetFalloff(s32 i) {
     if (0 <= i && i < 0x3F) {
-        return &gSoundBankLoadBss_0022CBC0[i];
+        return &sound_bank_load_bss_0022CBC0[i];
     }
     return NULL;
 }
@@ -779,7 +779,7 @@ s32 SndCh_SetFalloff(s32 i, f32 v) {
 
 static inline E_SndCh_SetPositionStatic *get_SndCh_SetPositionStatic(s32 i) {
     E_SndCh_SetPositionStatic *p;
-if (0 <= i && i < 0x3F) p = &gSoundBankLoadBss_0022CBC0[i]; else p = NULL;
+if (0 <= i && i < 0x3F) p = &sound_bank_load_bss_0022CBC0[i]; else p = NULL;
     return p;
 }
 s32 SndCh_SetPositionStatic(s32 arg0, f32 * v) {
@@ -792,7 +792,7 @@ s32 SndCh_SetPositionStatic(s32 arg0, f32 * v) {
 }
 
 void Snd_RequestStopAll(void) {
-    if ((*gSoundBankLoadBss_0022EC20) != 0) {
+    if ((*sound_bank_load_bss_0022EC20) != 0) {
         (*D_0022EC22) = 1;
     }
 }
@@ -806,14 +806,14 @@ void Snd_SetMasterVolume(s32 v) {
     Bgm_SetVolume(v * 129, v * 129);
     Bgm_Resume();
     D_0022EC21[0] = v;
-    gSoundBankLoadBss_0022EC20[0] = 1;
+    sound_bank_load_bss_0022EC20[0] = 1;
     D_0022EC22[0] = 0;
 }
 
 
 s32 SndCh_Stop(s32 arg0) {
     E_SndCh_Stop *e;
-    if (!(0 > arg0) && arg0 < 0x3F) e = &gSoundBankLoadBss_0022CBC0[arg0]; else e = NULL;
+    if (!(0 > arg0) && arg0 < 0x3F) e = &sound_bank_load_bss_0022CBC0[arg0]; else e = NULL;
     if (e != NULL) {
         e->xE = 1;
         return 0;
@@ -823,7 +823,7 @@ s32 SndCh_Stop(s32 arg0) {
 
 static inline E_SndCh_StopNow *get(s32 i) {
     E_SndCh_StopNow *p;
-    if (0 <= i && i < 0x3F) p = &gSoundBankLoadBss_0022CBC0[i]; else p = NULL;
+    if (0 <= i && i < 0x3F) p = &sound_bank_load_bss_0022CBC0[i]; else p = NULL;
     return p;
 }
 s32 SndCh_StopNow(s32 arg0) {
@@ -834,46 +834,46 @@ if (p == NULL) return -1; if (Se_StopVoice(p->b1) == -1) return -1; p->b0 = 0; r
 
 
 void Snd_PlaySeVolPan(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x30) = arg0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x20) = 0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x34) = arg2;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x38) = arg3;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s8 *, 0xE) = 4;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s16 *, 0xA) = (s16) (arg1 & 0xFF);
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x30) = arg0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x20) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x34) = arg2;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x38) = arg3;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s8 *, 0xE) = 4;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s16 *, 0xA) = (s16) (arg1 & 0xFF);
     Snd_StartRequest();
 }
 
 
 s32 Snd_PlaySeAttached(s32 arg0, s8 arg1, f32 *arg2) {
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x30) = arg0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x20) = (s32)arg2;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x34) = 0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x38) = 0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s8 *, 0xE) = 4;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s16 *, 0xA) = (s16) (u8)arg1;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x30) = arg0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x20) = (s32)arg2;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x34) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x38) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s8 *, 0xE) = 4;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s16 *, 0xA) = (s16) (u8)arg1;
     return Snd_StartRequest();
 }
 
 
 void Snd_PlaySeAt(s32 a, u8 b, f32 *v)
 {
-    ((T *volatile)gSoundEmitterSbss_00201ED0)->x30 = a;
-    ((T *volatile)gSoundEmitterSbss_00201ED0)->bE = 4;
-    ((T *volatile)gSoundEmitterSbss_00201ED0)->hA = b;
-    ((T *volatile)gSoundEmitterSbss_00201ED0)->x20 = 0;
-    ((T *volatile)gSoundEmitterSbss_00201ED0)->x34 = 0;
-    sceVu0CopyVector(((T *volatile)gSoundEmitterSbss_00201ED0)->v, v);
+    ((T *volatile)sound_emitter_sbss_00201ED0)->x30 = a;
+    ((T *volatile)sound_emitter_sbss_00201ED0)->bE = 4;
+    ((T *volatile)sound_emitter_sbss_00201ED0)->hA = b;
+    ((T *volatile)sound_emitter_sbss_00201ED0)->x20 = 0;
+    ((T *volatile)sound_emitter_sbss_00201ED0)->x34 = 0;
+    sceVu0CopyVector(((T *volatile)sound_emitter_sbss_00201ED0)->v, v);
     Snd_StartRequest();
 }
 
 
 s32 Snd_PlaySe(s32 arg0, s8 arg1) {
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x30) = arg0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s8 *, 0xE) = 0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s16 *, 0xA) = (s16) (u8)arg1;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s16 *, 8) = (s16) M2C_FIELD((gSoundEmitterSbss_00201ED0), s16 *, 0xA);
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x20) = 0;
-    M2C_FIELD((gSoundEmitterSbss_00201ED0), s32 *, 0x34) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x30) = arg0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s8 *, 0xE) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s16 *, 0xA) = (s16) (u8)arg1;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s16 *, 8) = (s16) M2C_FIELD((sound_emitter_sbss_00201ED0), s16 *, 0xA);
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x20) = 0;
+    M2C_FIELD((sound_emitter_sbss_00201ED0), s32 *, 0x34) = 0;
     return Snd_StartRequest();
 }
 
@@ -888,40 +888,40 @@ s32 Snd_StartRequest(void) {
     Vec a;
 
     s = 0;
-    id = gSoundEmitterSbss_00201ED0->x30;
+    id = sound_emitter_sbss_00201ED0->x30;
     if (id < 0 || id >= 0x2800) return -1;
-    e = &gSoundBankLoadBss_00222BC0[id];
+    e = &sound_bank_load_bss_00222BC0[id];
     if (!Snd_GetStreamFlag(e->c)) return -1;
-    st = gSoundEmitterSbss_00201EE8;
+    st = sound_emitter_sbss_00201EE8;
     for (i = st; i < 0x3F; i++) {
-        if (((SndCh *)gSoundBankLoadBss_0022CBC0)[i].x0 == 0) {
-            s = &((SndCh *)gSoundBankLoadBss_0022CBC0)[i];
+        if (((SndCh *)sound_bank_load_bss_0022CBC0)[i].x0 == 0) {
+            s = &((SndCh *)sound_bank_load_bss_0022CBC0)[i];
             break;
         }
     }
     if (s == 0) {
         for (i = 0; i < st; i++) {
-            if (((SndCh *)gSoundBankLoadBss_0022CBC0)[i].x0 == 0) {
-                s = &((SndCh *)gSoundBankLoadBss_0022CBC0)[i];
+            if (((SndCh *)sound_bank_load_bss_0022CBC0)[i].x0 == 0) {
+                s = &((SndCh *)sound_bank_load_bss_0022CBC0)[i];
                 break;
             }
         }
     }
-    gSoundEmitterSbss_00201EE8 = (st + 1) % 0x3F;
+    sound_emitter_sbss_00201EE8 = (st + 1) % 0x3F;
     if (s == 0) return -1;
     if (i == 0x3F) return -1;
     s->x1 = i;
-    s->x30 = gSoundEmitterSbss_00201ED0->x30;
-    sceVu0CopyVector(&s->x10, &gSoundEmitterSbss_00201ED0->x10);
-    s->x20 = gSoundEmitterSbss_00201ED0->x20;
-    s->x34 = gSoundEmitterSbss_00201ED0->x34;
-    s->x38 = gSoundEmitterSbss_00201ED0->x38;
-    s->xE = gSoundEmitterSbss_00201ED0->xE;
-    s->xA = gSoundEmitterSbss_00201ED0->xA;
-    s->x8 = gSoundEmitterSbss_00201ED0->x8;
+    s->x30 = sound_emitter_sbss_00201ED0->x30;
+    sceVu0CopyVector(&s->x10, &sound_emitter_sbss_00201ED0->x10);
+    s->x20 = sound_emitter_sbss_00201ED0->x20;
+    s->x34 = sound_emitter_sbss_00201ED0->x34;
+    s->x38 = sound_emitter_sbss_00201ED0->x38;
+    s->xE = sound_emitter_sbss_00201ED0->xE;
+    s->xA = sound_emitter_sbss_00201ED0->xA;
+    s->x8 = sound_emitter_sbss_00201ED0->x8;
     s->xC = -0x100;
     s->x24 = D_00201EC4;
-    s->x28 = gSoundBankLoadSbss_00201EC0;
+    s->x28 = sound_bank_load_sbss_00201EC0;
     s->x4 = e->a;
     s->x6 = e->b;
     s->x2 = e->c;
@@ -944,10 +944,10 @@ s32 Snd_StartRequest(void) {
     } else if (s->x20 != 0) {
         sceVu0CopyVector(&a, (Vec *)s->x20);
     }
-    sceVu0ApplyMatrix(&b, &gSoundEmitterBss_002F16C0, &a);
+    sceVu0ApplyMatrix(&b, &sound_emitter_bss_002F16C0, &a);
     s->x2C = sqrtf(sceVu0InnerProduct(&b, &b));
     FlushCache(0);
-    if (Se_SetVoiceParams(i, gSoundBankLoadBss_0022EBC8[s->x2], s->x4, s->x6, s->xF) < 0) return -1;
+    if (Se_SetVoiceParams(i, sound_bank_load_bss_0022EBC8[s->x2], s->x4, s->x6, s->xF) < 0) return -1;
     s->x0 = 1;
     return i;
 }

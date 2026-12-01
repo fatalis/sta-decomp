@@ -13,8 +13,8 @@ typedef struct { u16 v[4]; } Ids;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; u16 x8; u8 pada[0xA]; u16 x14; } Prm;
 typedef struct { u8 pad[0x24]; s32 x24; u8 pad28[0x18]; } Hit;
 typedef struct { u8 p:4; u8 v:3; } BF30;
-extern Ids gCombatSdata_00201C40;
-extern s32 gMapSbss_00201E80;
+extern Ids combat_sdata_00201C40;
+extern s32 map_sbss_00201E80;
 u8 Enemy_EvalAttackRange(s8 *a, f32 *pl, f32 *pc, f32 *py);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u16 Enemy_GetMaxHp(Actor *);
@@ -43,8 +43,8 @@ void Enemy_Kill(s8 *, u8);
 
 
 /* .rodata */
-extern const u8 gCombatRodata_001FABD7[];
-const u8 gCombatRodata_001FABD0[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2, 4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8, 0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
+extern const u8 combat_rodata_001FABD7[];
+const u8 combat_rodata_001FABD0[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2, 4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8, 0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 static inline u8 cls(f32 f) {
     if (!(f <= -0.3f) && f < 0.3f) return 0;
@@ -87,17 +87,17 @@ void Combat_CalcDamage(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
     a = cls(f23);
     b = cls(f22);
     if (!(f24 <= f20)) {
-        t = ((s8 (*)[6][7])gCombatRodata_001FABD0)[a][0];
+        t = ((s8 (*)[6][7])combat_rodata_001FABD0)[a][0];
         v[0] += t[0];
         for (i = 1; i < 7; i++) v[i] += t[i];
         mode = 2;
     } else if (!(f24 <= (f21 + f20) / 2.0f)) {
-        t = ((s8 (*)[6][7])gCombatRodata_001FABD7)[a][0];
+        t = ((s8 (*)[6][7])combat_rodata_001FABD7)[a][0];
         v[0] += t[0];
         for (i = 1; i < 7; i++) v[i] += t[i];
         mode = 1;
     } else {
-        t = ((s8 (*)[7])(s8 (*)[6][7])gCombatRodata_001FABD0)[a * 6 + 2 + b];
+        t = ((s8 (*)[7])(s8 (*)[6][7])combat_rodata_001FABD0)[a * 6 + 2 + b];
         v[0] += t[0];
         for (i = 1; i < 7; i++) v[i] += t[i];
         mode = 0;
@@ -375,22 +375,22 @@ void Enemy_CalcAimOffset(s8 *a, Vec *pos, Vec *tgt) {
         d.z /= len;
     }
     Enemy_GetForwardVector(a, &m);
-    if (gCombatSdata_00201C48 == 0) {
+    if (combat_sdata_00201C48 == 0) {
         r.x = sinf(tgt->y);
         r.y = 0.0f;
         r.z = cosf(tgt->y);
     }
-    if (gCombatSdata_00201C48 == 1) {
+    if (combat_sdata_00201C48 == 1) {
         r.x = -sinf(tgt->y);
         r.y = 0.0f;
         r.z = -cosf(tgt->y);
     }
-    if (gCombatSdata_00201C48 == 2) {
+    if (combat_sdata_00201C48 == 2) {
         r.x = cosf(tgt->y);
         r.y = 0.0f;
         r.z = -sinf(tgt->y);
     }
-    if (gCombatSdata_00201C48 == 3) {
+    if (combat_sdata_00201C48 == 3) {
         r.x = -cosf(tgt->y);
         r.y = 0.0f;
         r.z = sinf(tgt->y);
@@ -740,7 +740,7 @@ u8 Enemy_SelectAttack(s8 *a, f32 *pl, f32 *pc, f32 *py) {
     Enemy_Set5B6b4(a, 0);
     if (t == 1) {
         id = Enemy_GetCurrentParamIdx(a);
-        ids = gCombatSdata_00201C40;
+        ids = combat_sdata_00201C40;
         switch (id) {
         case 0x1068:
         case 0x1069:
@@ -831,8 +831,8 @@ u8 Enemy_SelectAttack(s8 *a, f32 *pl, f32 *pc, f32 *py) {
     return Enemy_EvalAttackRange(a, pl, pc, py);
 }
 
-#define C (((s32 **)&gMapSbss_00201E80)[2])
-#define D (((s32 **)&gMapSbss_00201E80)[3])
+#define C (((s32 **)&map_sbss_00201E80)[2])
+#define D (((s32 **)&map_sbss_00201E80)[3])
 
 u8 Enemy_EvalAttackRange(s8 *a, f32 *pl, f32 *pc, f32 *py) {
     f32 v12C;

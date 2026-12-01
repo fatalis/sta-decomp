@@ -56,7 +56,7 @@ s32 Coll_SphereVsMesh(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, Colli
     sceVu0InversMatrix(&inverse, transform);
     sceVu0ApplyMatrix(&localCenter, &inverse, &localCenter);
     sceVu0CopyMatrix(&rotation, transform);
-    sceVu0CopyVector(&rotation.m[3], &gZeroVec_003139A0);
+    sceVu0CopyVector(&rotation.m[3], &zero_vec_003139A0);
 
     count = counts;
     for (group = 0; group < 8; offsets++, groupBounds++, group++, count++) {

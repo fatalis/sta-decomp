@@ -35,8 +35,8 @@ typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[0x12]; } Ent;
 typedef struct { s32 id; s8 pad[0xA8]; Ent *cur; s8 pad1[0x134 - 0xB0]; Ent *ents; } Obj_MapObj_GetCount;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x14]; } E;
 typedef struct { s32 x0; u8 pad4[0xAC]; E *xB0; u8 padB4[0x84]; E *x138; } X;
-extern s32 gMapSbss_00201E80;
-extern MapObjArea **gPlayerSbss_002022BC;
+extern s32 map_sbss_00201E80;
+extern MapObjArea **player_sbss_002022BC;
 void Sfx_SetFlag(void *, int);
 
 static inline s32 isActiveSfxSlot(MapSfxArea **slot) {
@@ -50,7 +50,7 @@ static inline s32 isActiveSfxSlot(MapSfxArea **slot) {
 }
 
 static inline MapSfxArea **getMapAreaSlot(s32 index) {
-    return ((MapSfxArea ***)&gMapSbss_00201E80)[index];
+    return ((MapSfxArea ***)&map_sbss_00201E80)[index];
 }
 
 static inline MapSfxArea *findSfxArea(s32 id) {
@@ -100,8 +100,8 @@ void MapObj_GetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     }
 }
 
-#define C (((Chr_MapObj_SetSfxFlag ***)&gMapSbss_00201E80)[2])
-#define D (((Chr_MapObj_SetSfxFlag ***)&gMapSbss_00201E80)[3])
+#define C (((Chr_MapObj_SetSfxFlag ***)&map_sbss_00201E80)[2])
+#define D (((Chr_MapObj_SetSfxFlag ***)&map_sbss_00201E80)[3])
 static inline s32 ok_MapObj_SetSfxFlag(Chr_MapObj_SetSfxFlag **p) {
     s32 r;
     if (p != 0) {
@@ -147,8 +147,8 @@ void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2) {
 #undef C
 #undef D
 
-#define C (((Obj_MapObj_GetSfxMatrix ***)&gMapSbss_00201E80)[2])
-#define D (((Obj_MapObj_GetSfxMatrix ***)&gMapSbss_00201E80)[3])
+#define C (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[2])
+#define D (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[3])
 static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((MapObjArea *)*p)->x1D8b & 1) != 0; else return 0; }
 static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((MapObjArea *)*p)->x1D8b & 1) != 0; return r; }
 
@@ -177,8 +177,8 @@ s32 MapObj_SetCamera(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
 #undef C
 #undef D
 
-#define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera ***, 8)
-#define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera ***, 0xC)
+#define P8 M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetCamera ***, 8)
+#define PC M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetCamera ***, 0xC)
 static inline s32 isAct_MapObj_GetSfxMatrix(Obj_MapObj_GetCamera **p) {
     if (p != NULL) return ((*p)->flags & 1) != 0;
     return 0;
@@ -206,8 +206,8 @@ s32 MapObj_GetCamera(s32 id, f32 * a, f32 * b, f32 * c, f32 * d) {
 #undef P8
 #undef PC
 
-#define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 8)
-#define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 0xC)
+#define P8 M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 8)
+#define PC M2C_FIELD(&map_sbss_00201E80, Obj_MapObj_GetSfxMatrix_ ***, 0xC)
 static inline s32 isAct_MapObj_SetNodeFlag(Obj_MapObj_GetSfxMatrix_ **p) {
     if (p != NULL) return ((*p)->flags & 1) != 0;
     return 0;
@@ -242,12 +242,12 @@ s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s8 arg2) {
 
 static inline s32 idx(s32 *out) {
     Obj_MapObj_GetCount *o;
-    if (gPlayerSbss_002022BC != NULL) {
-        o = (Obj_MapObj_GetCount *)*(s32 *)gPlayerSbss_002022BC;
+    if (player_sbss_002022BC != NULL) {
+        o = (Obj_MapObj_GetCount *)*(s32 *)player_sbss_002022BC;
     } else {
         return -1;
     }
-    if (gPlayerSbss_002022BC == NULL) {
+    if (player_sbss_002022BC == NULL) {
         if (out) *out = -1;
         return -1;
     }
@@ -258,8 +258,8 @@ static inline s32 idx(s32 *out) {
 s32 MapObj_GetCount(int * out) {
     Obj_MapObj_GetCount *o;
     s32 i;
-    if (gPlayerSbss_002022BC != NULL) {
-        o = *gPlayerSbss_002022BC;
+    if (player_sbss_002022BC != NULL) {
+        o = *player_sbss_002022BC;
     } else {
         return -1;
     }
@@ -284,12 +284,12 @@ static inline s32 cur(X **pp, X *x, s32 *out) {
 s32 MapObj_GetCountB(s32 *out) {
     X *x;
     s32 i;
-    if (gPlayerSbss_002022BC) {
-        x = *gPlayerSbss_002022BC;
+    if (player_sbss_002022BC) {
+        x = *player_sbss_002022BC;
     } else {
         return -1;
     }
-    i = cur(gPlayerSbss_002022BC, x, out);
+    i = cur(player_sbss_002022BC, x, out);
     if (i == -1) return -1;
     return x->x138[i].x1A;
 }

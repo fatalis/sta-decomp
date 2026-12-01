@@ -129,5 +129,5 @@ void Sfx_SetTransform(s8 *arg0, s8 *unused);
 s32 Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);
-extern s8 gSfxSystemBss_0042D850[0x30];
+extern s8 sfx_system_bss_0042D850[0x30];
 #endif

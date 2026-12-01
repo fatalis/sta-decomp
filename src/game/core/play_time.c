@@ -3,10 +3,10 @@
 
 typedef struct { s8 a, b; } P;
 typedef struct { P p[4]; } Q;
-extern Rec8a gPlayTimeSbss_00202388;
-extern Rec8a gPlayTimeSbss_00202398;
-extern Rec8a gPlayTimeSbss_00202380;
-extern Rec8a gPlayTimeSbss_002023A0;
+extern Rec8a play_time_sbss_00202388;
+extern Rec8a play_time_sbss_00202398;
+extern Rec8a play_time_sbss_00202380;
+extern Rec8a play_time_sbss_002023A0;
 s32 PlayTime_DiffNow(void);
 s32 mktime(struct tm *);
 void sceCdReadClock(void *);
@@ -16,12 +16,12 @@ s32 PlayTime_Update(void) {
     s32 r;
     Rec8a t;
     r = PlayTime_DiffNow();
-    t = gPlayTimeSbss_00202388;
+    t = play_time_sbss_00202388;
     r += t.second + (t.minute + (t.hour + t.day * 99) * 60) * 60;
-    gPlayTimeSbss_00202398.second = r % 60;
-    gPlayTimeSbss_00202398.minute = (r / 60) % 60;
-    gPlayTimeSbss_00202398.hour = (r / 3600) % 99;
-    gPlayTimeSbss_00202398.day = r / 356400;
+    play_time_sbss_00202398.second = r % 60;
+    play_time_sbss_00202398.minute = (r / 60) % 60;
+    play_time_sbss_00202398.hour = (r / 3600) % 99;
+    play_time_sbss_00202398.day = r / 356400;
     return 1;
 }
 
@@ -49,39 +49,39 @@ s32 PlayTime_Diff(Rec8a a, Rec8a b) {
 
 s32 PlayTime_DiffNow(void)
 {
-    return PlayTime_Diff(*(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_00202380), *(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_002023A0));
+    return PlayTime_Diff(*(Rec8a *)&(*(Rec8 *)&play_time_sbss_00202380), *(Rec8a *)&(*(Rec8 *)&play_time_sbss_002023A0));
 }
 
 void PlayTime_CopyClock(u8 * p_in) {
     Q * p = (Q *)p_in;
- *p = (*(Q *)&gPlayTimeSbss_00202398); }
+ *p = (*(Q *)&play_time_sbss_00202398); }
 
 /* Commit a pending pair of 64-bit values. */
 
 
 void PlayTime_Resume(void)
 {
-    if (gPlayTimeSbss_00202390) {
-        (*(long long *)&gPlayTimeSbss_00202388) = (*(long long *)&gPlayTimeSbss_00202398);
-        (*(long long *)&(*(Rec8 *)&gPlayTimeSbss_00202380)) = (*(long long *)&(*(Rec8 *)&gPlayTimeSbss_002023A0));
-        gPlayTimeSbss_00202390 = 0;
+    if (play_time_sbss_00202390) {
+        (*(long long *)&play_time_sbss_00202388) = (*(long long *)&play_time_sbss_00202398);
+        (*(long long *)&(*(Rec8 *)&play_time_sbss_00202380)) = (*(long long *)&(*(Rec8 *)&play_time_sbss_002023A0));
+        play_time_sbss_00202390 = 0;
     }
 }
 
 void PlayTime_Pause(void) {
-    gPlayTimeSbss_00202390 = 1;
+    play_time_sbss_00202390 = 1;
 }
 
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
 s32 PlayTime_Tick(void) {
-    if (gPlayTimeSbss_00202390 != 0) return 0;
-    sceCdReadClock(&gPlayTimeSbss_002023A0);
-    gPlayTimeSbss_002023A0.second = BCD(gPlayTimeSbss_002023A0.second);
-    gPlayTimeSbss_002023A0.minute = BCD(gPlayTimeSbss_002023A0.minute);
-    gPlayTimeSbss_002023A0.hour = BCD(gPlayTimeSbss_002023A0.hour);
-    gPlayTimeSbss_002023A0.day = BCD(gPlayTimeSbss_002023A0.day);
-    gPlayTimeSbss_002023A0.month = BCD(gPlayTimeSbss_002023A0.month);
-    gPlayTimeSbss_002023A0.year = BCD(gPlayTimeSbss_002023A0.year);
+    if (play_time_sbss_00202390 != 0) return 0;
+    sceCdReadClock(&play_time_sbss_002023A0);
+    play_time_sbss_002023A0.second = BCD(play_time_sbss_002023A0.second);
+    play_time_sbss_002023A0.minute = BCD(play_time_sbss_002023A0.minute);
+    play_time_sbss_002023A0.hour = BCD(play_time_sbss_002023A0.hour);
+    play_time_sbss_002023A0.day = BCD(play_time_sbss_002023A0.day);
+    play_time_sbss_002023A0.month = BCD(play_time_sbss_002023A0.month);
+    play_time_sbss_002023A0.year = BCD(play_time_sbss_002023A0.year);
     PlayTime_Update();
     return 1;
 }
@@ -90,36 +90,36 @@ s32 PlayTime_Tick(void) {
 void PlayTime_Load(u8 * a_in) {
     Rec8a * a = (Rec8a *)a_in;
 
-    gPlayTimeSbss_00202390 = 0;
-    gPlayTimeSbss_00202388.second = a->second;
-    gPlayTimeSbss_00202388.minute = a->minute;
-    gPlayTimeSbss_00202388.hour = a->hour;
-    gPlayTimeSbss_00202388.day = a->day;
-    gPlayTimeSbss_00202388.month = a->month;
-    gPlayTimeSbss_00202388.year = a->year;
-    sceCdReadClock(&gPlayTimeSbss_00202380);
-    gPlayTimeSbss_00202380.second = BCD(gPlayTimeSbss_00202380.second);
-    gPlayTimeSbss_00202380.minute = BCD(gPlayTimeSbss_00202380.minute);
-    gPlayTimeSbss_00202380.hour = BCD(gPlayTimeSbss_00202380.hour);
-    gPlayTimeSbss_00202380.day = BCD(gPlayTimeSbss_00202380.day);
-    gPlayTimeSbss_00202380.month = BCD(gPlayTimeSbss_00202380.month);
-    gPlayTimeSbss_00202380.year = BCD(gPlayTimeSbss_00202380.year);
+    play_time_sbss_00202390 = 0;
+    play_time_sbss_00202388.second = a->second;
+    play_time_sbss_00202388.minute = a->minute;
+    play_time_sbss_00202388.hour = a->hour;
+    play_time_sbss_00202388.day = a->day;
+    play_time_sbss_00202388.month = a->month;
+    play_time_sbss_00202388.year = a->year;
+    sceCdReadClock(&play_time_sbss_00202380);
+    play_time_sbss_00202380.second = BCD(play_time_sbss_00202380.second);
+    play_time_sbss_00202380.minute = BCD(play_time_sbss_00202380.minute);
+    play_time_sbss_00202380.hour = BCD(play_time_sbss_00202380.hour);
+    play_time_sbss_00202380.day = BCD(play_time_sbss_00202380.day);
+    play_time_sbss_00202380.month = BCD(play_time_sbss_00202380.month);
+    play_time_sbss_00202380.year = BCD(play_time_sbss_00202380.year);
 }
 
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
 void PlayTime_Reset(void) {
-    gPlayTimeSbss_00202390 = 0;
-    gPlayTimeSbss_00202388.second = 0;
-    gPlayTimeSbss_00202388.minute = 0;
-    gPlayTimeSbss_00202388.hour = 0;
-    gPlayTimeSbss_00202388.day = 0;
-    gPlayTimeSbss_00202388.month = 0;
-    gPlayTimeSbss_00202388.year = 0;
-    sceCdReadClock(&gPlayTimeSbss_00202380);
-    gPlayTimeSbss_00202380.second = BCD(gPlayTimeSbss_00202380.second);
-    gPlayTimeSbss_00202380.minute = BCD(gPlayTimeSbss_00202380.minute);
-    gPlayTimeSbss_00202380.hour = BCD(gPlayTimeSbss_00202380.hour);
-    gPlayTimeSbss_00202380.day = BCD(gPlayTimeSbss_00202380.day);
-    gPlayTimeSbss_00202380.month = BCD(gPlayTimeSbss_00202380.month);
-    gPlayTimeSbss_00202380.year = BCD(gPlayTimeSbss_00202380.year);
+    play_time_sbss_00202390 = 0;
+    play_time_sbss_00202388.second = 0;
+    play_time_sbss_00202388.minute = 0;
+    play_time_sbss_00202388.hour = 0;
+    play_time_sbss_00202388.day = 0;
+    play_time_sbss_00202388.month = 0;
+    play_time_sbss_00202388.year = 0;
+    sceCdReadClock(&play_time_sbss_00202380);
+    play_time_sbss_00202380.second = BCD(play_time_sbss_00202380.second);
+    play_time_sbss_00202380.minute = BCD(play_time_sbss_00202380.minute);
+    play_time_sbss_00202380.hour = BCD(play_time_sbss_00202380.hour);
+    play_time_sbss_00202380.day = BCD(play_time_sbss_00202380.day);
+    play_time_sbss_00202380.month = BCD(play_time_sbss_00202380.month);
+    play_time_sbss_00202380.year = BCD(play_time_sbss_00202380.year);
 }

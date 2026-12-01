@@ -66,12 +66,12 @@ typedef struct {
     s8 pad194[0x44];
     u8 x1D8;
 } Chr;
-extern MapObjArea ** gMapSbss_00201E88[2];
-extern u8 gDoorSbss_00202030;
-extern s32 **gPlayerSbss_002022BC;
-extern s32 gMapSbss_00201E80;
-extern s32 gGameMainSbss_00201E94;
-extern Mtx gMatrixFromData_001F2170;
+extern MapObjArea ** map_sbss_00201E88[2];
+extern u8 door_sbss_00202030;
+extern s32 **player_sbss_002022BC;
+extern s32 map_sbss_00201E80;
+extern s32 game_main_sbss_00201E94;
+extern Mtx matrix_from_data_001F2170;
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
 s32 Event_IsPlayerFacing(char *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
@@ -122,7 +122,7 @@ u8 *MapObj_FindById(s32 id, s32 key) {
     Mdl **q;
     s32 j;
     Mdl ***pp;
-    for (i = 0, pp = gMapSbss_00201E88; i < 2; i++, pp++) {
+    for (i = 0, pp = map_sbss_00201E88; i < 2; i++, pp++) {
         q = *pp;
         if (q != NULL && *q != NULL && (*q)->id == id) {
             t = (*q)->x164;
@@ -179,7 +179,7 @@ s32 Event_CheckTalk(void) {
     msg.z = 0.0f;
     msg.y = 0.0f;
     msg.x = 0.0f;
-    msg.f = (gMapCommandBss_00317238[0] & 0x2000) != 0;
+    msg.f = (map_command_bss_00317238[0] & 0x2000) != 0;
     Event_CheckTrigger(&msg);
     return 0;
 }
@@ -224,7 +224,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
         if (chk(q->x8, q->x4, 0x10, 0x640) != -1) r = 1;
         break;
     case 3: {
-        s32 c = gDoorSbss_00202030;
+        s32 c = door_sbss_00202030;
         if ((c >= 31 && c <= 49) || (q->x4 == 99 && c == 1)) {
             if (chk(q->x8, q->x4, 0x20, 0xC80) != -1) r = 1;
         }
@@ -303,7 +303,7 @@ s32 Event_IsPlayerFacing(char *a0, f32 *a1, f32 *a2) {
 
 
 void MapCmd_SetFlag2034(ScriptCmd *arg0) {
-    gMapCommandSbss_00202034 = arg0->args[0].v.uc;
+    map_command_sbss_00202034 = arg0->args[0].v.uc;
 }
 
 
@@ -379,18 +379,18 @@ void MapCmd_GetPlayerStat(ScriptCmd *a0) {
     s32 v = a0->args[0].v.i;
     if (v < 12) {
         switch (v) {
-        case 0: *p = gMapCommandBss_00317238[0] & 0x10; break;
-        case 1: *p = gMapCommandBss_00317238[0] & 0x40; break;
-        case 2: *p = gMapCommandBss_00317238[0] & 0x80; break;
-        case 3: *p = gMapCommandBss_00317238[0] & 0x20; break;
-        case 4: *p = gMapCommandBss_00317238[0] & 0x1000; break;
-        case 5: *p = gMapCommandBss_00317238[0] & 0x4000; break;
-        case 6: *p = gMapCommandBss_00317238[0] & 0x8000; break;
-        case 7: *p = gMapCommandBss_00317238[0] & 0x2000; break;
-        case 8: *p = gMapCommandBss_00317238[0] & 0x400; break;
-        case 9: *p = gMapCommandBss_00317238[0] & 0x800; break;
-        case 10: *p = gMapCommandBss_00317238[0] & 0x100; break;
-        case 11: *p = gMapCommandBss_00317238[0] & 0x200; break;
+        case 0: *p = map_command_bss_00317238[0] & 0x10; break;
+        case 1: *p = map_command_bss_00317238[0] & 0x40; break;
+        case 2: *p = map_command_bss_00317238[0] & 0x80; break;
+        case 3: *p = map_command_bss_00317238[0] & 0x20; break;
+        case 4: *p = map_command_bss_00317238[0] & 0x1000; break;
+        case 5: *p = map_command_bss_00317238[0] & 0x4000; break;
+        case 6: *p = map_command_bss_00317238[0] & 0x8000; break;
+        case 7: *p = map_command_bss_00317238[0] & 0x2000; break;
+        case 8: *p = map_command_bss_00317238[0] & 0x400; break;
+        case 9: *p = map_command_bss_00317238[0] & 0x800; break;
+        case 10: *p = map_command_bss_00317238[0] & 0x100; break;
+        case 11: *p = map_command_bss_00317238[0] & 0x200; break;
         }
     }
 }
@@ -678,12 +678,12 @@ void MapCmd_GetValue(ScriptCmd *a) {
     temp_2 = Script_GetArgPtr((void *)a, 0);
     if (temp_2 != NULL) {
         var_5 = 0;
-        if ((gPlayerSbss_002022BC != NULL) && (*gPlayerSbss_002022BC != NULL)) {
+        if ((player_sbss_002022BC != NULL) && (*player_sbss_002022BC != NULL)) {
             var_5 = 1;
         }
         var_3 = 0;
         if (var_5 != 0) {
-            var_3 = **gPlayerSbss_002022BC;
+            var_3 = **player_sbss_002022BC;
         }
         *temp_2 = var_3;
     }
@@ -776,8 +776,8 @@ void MapCmd_PlaySeAt(ScriptCmd *o)
     *p = Snd_PlaySeAt(o->args[0].v.i, o->args[1].v.i, &v);
 }
 
-#define CC (((C ***)&gMapSbss_00201E80)[2])
-#define DD (((C ***)&gMapSbss_00201E80)[3])
+#define CC (((C ***)&map_sbss_00201E80)[2])
+#define DD (((C ***)&map_sbss_00201E80)[3])
 
 void MapCmd_PlaySeOnObject(ScriptCmd *o) {
     C **s;
@@ -829,8 +829,8 @@ void MapCmd_PlaySeAtXYZ(ScriptCmd *o)
     Snd_PlaySeAt(o->args[0].v.i, o->args[1].v.i, &v);
 }
 
-#define C (((s8 ***)&gMapSbss_00201E80)[2])
-#define D (((s8 ***)&gMapSbss_00201E80)[3])
+#define C (((s8 ***)&map_sbss_00201E80)[2])
+#define D (((s8 ***)&map_sbss_00201E80)[3])
 
 void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
     s8 **h;
@@ -982,7 +982,7 @@ void MapCmd_SetObjectAnim(O_MapCmd_PlaySeAtXYZ * o) {
 void MapCmd_GetTimer(ScriptCmd *a)
 {
     s32 *p = Script_GetArgPtr((void *)a, 0);
-    *p = gGameMainSbss_00201E94;
+    *p = game_main_sbss_00201E94;
 }
 #undef C
 #undef D
@@ -1013,20 +1013,20 @@ void MapCmd_WaitEvent(ScriptCmd *p) {
     case 0:
         switch (mode) {
         case 0:
-            if (gMapCommandSbss_00202038 <= 0) { *r = 0; } else { gMapCommandSbss_00202038--; *r = 1; }
+            if (map_command_sbss_00202038 <= 0) { *r = 0; } else { map_command_sbss_00202038--; *r = 1; }
             break;
         case 1:
-            if (gMapCommandSbss_00202038 >= 0xFF) { *r = 0; } else { gMapCommandSbss_00202038++; *r = 1; }
+            if (map_command_sbss_00202038 >= 0xFF) { *r = 0; } else { map_command_sbss_00202038++; *r = 1; }
             break;
         }
         break;
     case 1:
         switch (mode) {
         case 0:
-            if (gMapCommandSbss_00202038 <= 0) { *r = 0; } else { gMapCommandSbss_00202038--; *r = 1; }
+            if (map_command_sbss_00202038 <= 0) { *r = 0; } else { map_command_sbss_00202038--; *r = 1; }
             break;
         case 1:
-            if (gMapCommandSbss_00202038 != 0) { *r = 0; } else { gMapCommandSbss_00202038++; *r = 1; }
+            if (map_command_sbss_00202038 != 0) { *r = 0; } else { map_command_sbss_00202038++; *r = 1; }
             break;
         }
         break;
@@ -1035,7 +1035,7 @@ void MapCmd_WaitEvent(ScriptCmd *p) {
         case 0:
             break;
         case 1:
-            if (gMapCommandSbss_00202038 >= 0xFF) { *r = 0; } else { gMapCommandSbss_00202038++; *r = 1; }
+            if (map_command_sbss_00202038 >= 0xFF) { *r = 0; } else { map_command_sbss_00202038++; *r = 1; }
             break;
         }
         break;
@@ -1043,9 +1043,9 @@ void MapCmd_WaitEvent(ScriptCmd *p) {
         *r = 0;
         break;
     }
-    if (gMapCommandSbss_00202038 == 0) {
+    if (map_command_sbss_00202038 == 0) {
         Game_SetBusy(0);
-    } else if (gMapCommandSbss_00202038 > 0) {
+    } else if (map_command_sbss_00202038 > 0) {
         Game_SetBusy(1);
     }
 }
@@ -1370,7 +1370,7 @@ void MapCmd_AddItem(ScriptCmd *arg0) {
 }
 
 void MapCmd_GetPlayerPos(ScriptCmd *a) {
-    ActorCtl *q = (ActorCtl *)(gPlayerSbss_002022E4->unk518 + 0x180);
+    ActorCtl *q = (ActorCtl *)(player_sbss_002022E4->unk518 + 0x180);
     f32 *px = Script_GetArgPtr((void *)a, 0);
     f32 *py = Script_GetArgPtr((void *)a, 1);
     f32 *pz = Script_GetArgPtr((void *)a, 2);
@@ -1384,7 +1384,7 @@ void MapCmd_GetPlayerPos(ScriptCmd *a) {
 
 void MapCmd_SetPlayerPos(ScriptCmd *o)
 {
-    T_MapCmd_SetPlayerVar3 *t = (T_MapCmd_SetPlayerVar3 *)(gPlayerSbss_002022E4->unk518 + 0x180);
+    T_MapCmd_SetPlayerVar3 *t = (T_MapCmd_SetPlayerVar3 *)(player_sbss_002022E4->unk518 + 0x180);
     if (t) {
         t->r->r[0] = PI * o->args[0].v.f / 180.0f;
         t->r->r[1] = PI * o->args[1].v.f / 180.0f;
@@ -1424,7 +1424,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
             if (e != NULL) {
                 mm = (s8 *)Mdl_GetFrameData((void *)(*(s32 *)(e + 0x40)));
                 if (mm != NULL) {
-                    p = &gPlayerSbss_002022E4->body->ctl;
+                    p = &player_sbss_002022E4->body->ctl;
                     if (p != NULL) {
                         sceVu0CopyVector(&b, p + 0x40);
                         sceVu0CopyMatrix(&m, mm + 0x200);
@@ -1480,7 +1480,7 @@ void MapCmd_CopyVar(ScriptCmd *a0) {
 }
 
 void MapCmd_GetPlayerRot(ScriptCmd *a) {
-    R *s = &((S_MapCmd_GetEquip *)gPlayerSbss_002022E4)->x518->r;
+    R *s = &((S_MapCmd_GetEquip *)player_sbss_002022E4)->x518->r;
     f32 *p = (f32 *)Script_GetArgPtr((void *)a, 0);
     f32 t;
     if (s != NULL) {
@@ -2037,7 +2037,7 @@ void MapCmd_SetSfx(ScriptCmd *arg0) {
 void MapCmd_SetSfxTransform(ScriptCmd *o) {
     Mtx m;
 
-    sceVu0CopyMatrix(&m, &gMatrixFromData_001F2170);
+    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
     sceVu0RotMatrixZ(WRAP(DEG(o->args[5].v.f)), &m, &m);
     sceVu0RotMatrixX(WRAP(DEG(o->args[6].v.f)), &m, &m);
     sceVu0RotMatrixY(WRAP(DEG(o->args[7].v.f)), &m, &m);
@@ -2059,11 +2059,11 @@ static inline s32 ok_MapCmd_SetObjectTexture(Chr **p) {
 }
 static inline Chr *find_MapCmd_SetObjectTexture(s32 id) {
     Chr *r = 0;
-    if (ok_MapCmd_SetObjectTexture(((Chr ***)&gMapSbss_00201E80)[2]) && (*((Chr ***)&gMapSbss_00201E80)[2])->id == id) {
-        r = *((Chr ***)&gMapSbss_00201E80)[2];
+    if (ok_MapCmd_SetObjectTexture(((Chr ***)&map_sbss_00201E80)[2]) && (*((Chr ***)&map_sbss_00201E80)[2])->id == id) {
+        r = *((Chr ***)&map_sbss_00201E80)[2];
     }
-    if (ok_MapCmd_SetObjectTexture(((Chr ***)&gMapSbss_00201E80)[3]) && (*((Chr ***)&gMapSbss_00201E80)[3])->id == id) {
-        r = *((Chr ***)&gMapSbss_00201E80)[3];
+    if (ok_MapCmd_SetObjectTexture(((Chr ***)&map_sbss_00201E80)[3]) && (*((Chr ***)&map_sbss_00201E80)[3])->id == id) {
+        r = *((Chr ***)&map_sbss_00201E80)[3];
     }
     return r;
 }
@@ -2101,8 +2101,8 @@ static inline s32 ok_MapCmd_GetSfxParamA(Chr **p) {
 static inline Chr *find_MapCmd_GetSfxParamA(s32 id) {
     Chr *r = 0;
     Chr **p;
-    p = ((Chr ***)&gMapSbss_00201E80)[2]; if (ok_MapCmd_GetSfxParamA(p) && (*p)->id == id) r = *p;
-    if (ok_MapCmd_GetSfxParamA(((Chr ***)&gMapSbss_00201E80)[3]) && (*((Chr ***)&gMapSbss_00201E80)[3])->id == id) r = *((Chr ***)&gMapSbss_00201E80)[3];
+    p = ((Chr ***)&map_sbss_00201E80)[2]; if (ok_MapCmd_GetSfxParamA(p) && (*p)->id == id) r = *p;
+    if (ok_MapCmd_GetSfxParamA(((Chr ***)&map_sbss_00201E80)[3]) && (*((Chr ***)&map_sbss_00201E80)[3])->id == id) r = *((Chr ***)&map_sbss_00201E80)[3];
     return r;
 }
 static inline s32 lookup_MapCmd_GetSfxParamA(Chr *c, s32 key) {
@@ -2135,11 +2135,11 @@ static inline s32 ok_MapCmd_SetFlag2034(Chr **p) {
 }
 static inline Chr *find_MapCmd_SetFlag2034(s32 id) {
     Chr *r = 0;
-    if (ok_MapCmd_SetFlag2034(((Chr ***)&gMapSbss_00201E80)[2]) && (*((Chr ***)&gMapSbss_00201E80)[2])->id == id) {
-        r = *((Chr ***)&gMapSbss_00201E80)[2];
+    if (ok_MapCmd_SetFlag2034(((Chr ***)&map_sbss_00201E80)[2]) && (*((Chr ***)&map_sbss_00201E80)[2])->id == id) {
+        r = *((Chr ***)&map_sbss_00201E80)[2];
     }
-    if (ok_MapCmd_SetFlag2034(((Chr ***)&gMapSbss_00201E80)[3]) && (*((Chr ***)&gMapSbss_00201E80)[3])->id == id) {
-        r = *((Chr ***)&gMapSbss_00201E80)[3];
+    if (ok_MapCmd_SetFlag2034(((Chr ***)&map_sbss_00201E80)[3]) && (*((Chr ***)&map_sbss_00201E80)[3])->id == id) {
+        r = *((Chr ***)&map_sbss_00201E80)[3];
     }
     return r;
 }
@@ -2181,8 +2181,8 @@ static inline s32 ok_MapCmd_GetSfxParamB(Chr **p) {
 static inline Chr *find_MapCmd_GetSfxParamB(s32 id) {
     Chr *r = 0;
     Chr **p;
-    p = ((Chr ***)&gMapSbss_00201E80)[2]; if (ok_MapCmd_GetSfxParamB(p) && (*p)->id == id) r = *p;
-    if (ok_MapCmd_GetSfxParamB(((Chr ***)&gMapSbss_00201E80)[3]) && (*((Chr ***)&gMapSbss_00201E80)[3])->id == id) r = *((Chr ***)&gMapSbss_00201E80)[3];
+    p = ((Chr ***)&map_sbss_00201E80)[2]; if (ok_MapCmd_GetSfxParamB(p) && (*p)->id == id) r = *p;
+    if (ok_MapCmd_GetSfxParamB(((Chr ***)&map_sbss_00201E80)[3]) && (*((Chr ***)&map_sbss_00201E80)[3])->id == id) r = *((Chr ***)&map_sbss_00201E80)[3];
     return r;
 }
 static inline s32 lookup_MapCmd_GetSfxParamB(Chr *c, s32 key) {

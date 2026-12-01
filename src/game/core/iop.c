@@ -80,7 +80,7 @@ void Iop_Reboot(void) {
     if (p != 0) {
         free(p);
     }
-    gGameMainSbss_00201F90 = n;
+    game_main_sbss_00201F90 = n;
 }
 
 /* .rodata */

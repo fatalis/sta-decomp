@@ -4,4 +4,4 @@
 /* used by: actor, game_main, script */
 #pragma explicit_zero_data on
 
-s32 gActorData_001F1BAC[0x1] = { 0 };
+s32 actor_data_001F1BAC[0x1] = { 0 };

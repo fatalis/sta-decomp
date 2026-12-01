@@ -177,5 +177,5 @@ s32 Strm_DrvSetMode(s32 d, s32 e);
 s32 Strm_DrvOpenFile(s32 a0, void *s, s32 a2);
 s32 Se_SetVoiceParams(s32 i, s32 j, u8 x, u8 y, u8 z);
 s32 Se_FindFreeSlot(void);
-extern const char gMapSeStreamRodata_001FE8A0[0x10];
+extern const char map_se_stream_rodata_001FE8A0[0x10];
 #endif

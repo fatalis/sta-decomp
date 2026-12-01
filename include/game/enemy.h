@@ -42,7 +42,7 @@ typedef struct { u8 pad[0x6E]; u16 n; } Obj_Enemy_RaycastMapB;
 typedef struct { u128 a; u128 b; } Ray_Enemy_RaycastMapC;
 
 extern u16 D_004A4776[];
-extern s16 gEnemyListBss_004A4774[];
+extern s16 enemy_list_bss_004A4774[];
 
 Actor** ActorList_AllocSlot(void);
 Actor *ActorList_NextTargetable(void);

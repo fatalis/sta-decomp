@@ -8,9 +8,9 @@
    save_system_start, save_system_step, save_system_update, se, se_dma,
    se_flush, shop_menu, task_callback, task_find, task_step */
 
-u8 gSeDmaBss_004BAA60[0x10];
-u8 gSeDmaBss_004BAA50[0x10];
-s32 gSeDmaBss_004BAA40[0x4];
-s32 gSeDmaBss_004BAA30[0x4];
-s32 gSeDmaBss_004BAA2C[0x1];
-u8 gSeBss_004BAA28[0x4];
+u8 se_dma_bss_004BAA60[0x10];
+u8 se_dma_bss_004BAA50[0x10];
+s32 se_dma_bss_004BAA40[0x4];
+s32 se_dma_bss_004BAA30[0x4];
+s32 se_dma_bss_004BAA2C[0x1];
+u8 se_bss_004BAA28[0x4];

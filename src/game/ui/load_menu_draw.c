@@ -30,45 +30,45 @@ void LoadMenu_DrawList(Recca * o) {
     t = MenuLayout_GetSub(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
-    if (o->x0 == 0x16) gLoadMenuBss_004A1138[0] += 8.0f;
-    Ui_SetAlphaClamped((s32)gLoadMenuBss_004A1138[0]);
-    switch (gLoadMenuBss_004A112C[0]) {
+    if (o->x0 == 0x16) load_menu_bss_004A1138[0] += 8.0f;
+    Ui_SetAlphaClamped((s32)load_menu_bss_004A1138[0]);
+    switch (load_menu_bss_004A112C[0]) {
     case 1:
-        gLoadMenuDrawSbss_0020213C = Approachf(gLoadMenuDrawSbss_0020213C, 2.0f, 2.0f);
-        if (gLoadMenuBss_004A113C[0] < 0.0f) {
-            gLoadMenuBss_004A113C[0] = 10.0f;
-            gLoadMenuBss_004A112C[0] = 10;
-            gLoadMenuBss_004A1120[0] = 6;
-            gLoadMenuDrawSbss_0020213C = 15.0f;
+        load_menu_draw_sbss_0020213C = Approachf(load_menu_draw_sbss_0020213C, 2.0f, 2.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_bss_004A112C[0] = 10;
+            load_menu_bss_004A1120[0] = 6;
+            load_menu_draw_sbss_0020213C = 15.0f;
         } else {
-            gLoadMenuBss_004A113C[0] -= 1.0f;
+            load_menu_bss_004A113C[0] -= 1.0f;
         }
         break;
     case 3:
-        gLoadMenuDrawSbss_0020213C = Approachf(gLoadMenuDrawSbss_0020213C, 13.0f, 2.0f);
-        if (gLoadMenuBss_004A113C[0] < 0.0f) {
-            gLoadMenuBss_004A113C[0] = 10.0f;
-            gLoadMenuDrawSbss_0020213C = 0.0f;
-            gLoadMenuBss_004A112C[0] = 10;
-            gLoadMenuBss_004A1120[0] = 0;
+        load_menu_draw_sbss_0020213C = Approachf(load_menu_draw_sbss_0020213C, 13.0f, 2.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A113C[0] = 10.0f;
+            load_menu_draw_sbss_0020213C = 0.0f;
+            load_menu_bss_004A112C[0] = 10;
+            load_menu_bss_004A1120[0] = 0;
         } else {
-            gLoadMenuBss_004A113C[0] -= 1.0f;
+            load_menu_bss_004A113C[0] -= 1.0f;
         }
         break;
     case 10:
-        gLoadMenuDrawSbss_0020213C = Approachf(gLoadMenuDrawSbss_0020213C, gLoadMenuBss_004A1120[0] + 4, 5.0f);
-        if (gLoadMenuBss_004A113C[0] < 0.0f) {
-            gLoadMenuBss_004A112C[0] = 0;
-            gLoadMenuBss_004A1140[0].f.b0 = 1;
+        load_menu_draw_sbss_0020213C = Approachf(load_menu_draw_sbss_0020213C, load_menu_bss_004A1120[0] + 4, 5.0f);
+        if (load_menu_bss_004A113C[0] < 0.0f) {
+            load_menu_bss_004A112C[0] = 0;
+            load_menu_bss_004A1140[0].f.b0 = 1;
         } else {
-            gLoadMenuBss_004A113C[0] -= 1.0f;
+            load_menu_bss_004A113C[0] -= 1.0f;
         }
         break;
     default:
-        gLoadMenuDrawSbss_0020213C = gLoadMenuDrawSbss_0020213C - (gLoadMenuDrawSbss_0020213C - (f32)(gLoadMenuBss_004A1120[0] + 4)) / 4.0f;
+        load_menu_draw_sbss_0020213C = load_menu_draw_sbss_0020213C - (load_menu_draw_sbss_0020213C - (f32)(load_menu_bss_004A1120[0] + 4)) / 4.0f;
         break;
     }
-    n = (s32)gLoadMenuDrawSbss_0020213C;
+    n = (s32)load_menu_draw_sbss_0020213C;
     for (i = 0; i < 5; i++) {
         v = n - 5;
         if (v >= 0 && v < 7) {
@@ -85,11 +85,11 @@ void LoadMenu_DrawList(Recca * o) {
         {
         u32 k;
         ob = *(Obj *)((u8 *)l->e + off);
-        LoadMenu_LerpLayout(&x, &y, &z.c.r, gLoadMenuDrawSbss_0020213C + (f32)(s32)j);
+        LoadMenu_LerpLayout(&x, &y, &z.c.r, load_menu_draw_sbss_0020213C + (f32)(s32)j);
         ob.x2C = x;
         ob.x30 = y;
         ob.x3C = z;
-        if (tbl.v[k = ((s32)gLoadMenuDrawSbss_0020213C + j) % l->n] != -1) {
+        if (tbl.v[k = ((s32)load_menu_draw_sbss_0020213C + j) % l->n] != -1) {
             Ui_DrawList((void *)(&ob), (void *)(t + ob.idx * 8), (void *)(LoadMenu_DrawSlotInfo), tbl.v[k]);
         }
         }
@@ -97,7 +97,7 @@ void LoadMenu_DrawList(Recca * o) {
             off += 0x40;
         } while (j < l->n);
     }
-    Ui_DrawItemIconEx(o->x8 == 0xC, gLoadMenuBss_004A1140[0].f.b1, 1, 7, gLoadMenuBss_004A1120[0]);
+    Ui_DrawItemIconEx(o->x8 == 0xC, load_menu_bss_004A1140[0].f.b1, 1, 7, load_menu_bss_004A1120[0]);
     Menu_DrawBackground(0);
     Ui_SetAlphaClamped(0x80);
 }

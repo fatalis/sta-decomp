@@ -5,5 +5,5 @@ void Ui_Nop(void) {
 }
 
 void Ui_SetScrollSpeed(f32 fparg0) {
-    gUiScrollSdata_00201CD0 = 4.266667f * (fparg0 / 30.0f);
+    ui_scroll_sdata_00201CD0 = 4.266667f * (fparg0 / 30.0f);
 }

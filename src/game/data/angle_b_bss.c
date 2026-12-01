@@ -5,4 +5,4 @@
 /* used by: angle_b, cos_table, enemy_mgr_update, item_object, map,
    map_se_load, map_se_stream, task_all, task_run */
 
-u8 gLoadBuf_00270F40[0x80000];
+u8 load_buf_00270F40[0x80000];

@@ -67,12 +67,12 @@ typedef struct { s32 x0; u8 pad4[8]; u16 xC; u8 padE[10]; GsTexture0 tex0; GsTex
 typedef struct { u8 pad[8]; Sub_TexAnim_DrawAll s; u8 pad2[0x310 - 8 - sizeof(Sub_TexAnim_DrawAll)]; } E_TexAnim_DrawAll;
 typedef struct { int id; char pad[0x30C]; } Item;
 typedef struct { int a, b; Item item[4]; } Mgr;
-extern s32 gModelDrawSbss_00201F48;
-extern s32 gModelEmitSbss_00202008;
-extern T_TexAnim_InitTables gModelEmitBss_0042D8C0[][2];
-extern T_TexAnim_InitTables gModelEmitBss_0042DDC0[][2];
+extern s32 model_draw_sbss_00201F48;
+extern s32 model_emit_sbss_00202008;
+extern T_TexAnim_InitTables model_emit_bss_0042D8C0[][2];
+extern T_TexAnim_InitTables model_emit_bss_0042DDC0[][2];
 typedef union { u8 raw[0xc50]; u8 a[1]; G_TexAnim_Register b; Mgr c; } U_gTextureAnimBss_00437DC0;
-extern U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0;
+extern U_gTextureAnimBss_00437DC0 texture_anim_bss_00437DC0;
 void * Tex_Find(u64, s32 **);
 s16 Tex_Release(void *);
 
@@ -95,7 +95,7 @@ void TexAnim_InitTables(void) {
     s32 abe;
     u32 prim;
 
-    if (gTextureAnimSbss_00201FEC == 0) {
+    if (texture_anim_sbss_00201FEC == 0) {
         t.d[1] = 0x412;
         for (i = 0; i < 40; i++) {
             for (a = 0; a < 2; a++) {
@@ -113,22 +113,22 @@ void TexAnim_InitTables(void) {
                                 }
                                 prim = SET_PRIM(4, a, b, c, abe, aa1, 0, 0, 0);
                                 t.d[0] = SET_TAG(i, 1, 1, prim, 0, 3);
-                                gModelEmitBss_0042DDC0[(i << 5) | (a << 4) | (b << 3) | (c << 2) | (d << 1) | e][0] = t;
+                                model_emit_bss_0042DDC0[(i << 5) | (a << 4) | (b << 3) | (c << 2) | (d << 1) | e][0] = t;
                                 prim = SET_PRIM(5, a, b, c, abe, aa1, 0, 0, 0);
                                 t.d[0] = SET_TAG(i, 1, 1, prim, 0, 3);
-                                gModelEmitBss_0042DDC0[(i << 5) | (a << 4) | (b << 3) | (c << 2) | (d << 1) | e][1] = t;
+                                model_emit_bss_0042DDC0[(i << 5) | (a << 4) | (b << 3) | (c << 2) | (d << 1) | e][1] = t;
                             }
                         }
                     }
                 }
             }
             t.d[0] = SET_TAG(i, 1, 1, 0x25C, 0, 3);
-            gModelEmitBss_0042D8C0[i][0] = t;
+            model_emit_bss_0042D8C0[i][0] = t;
             t.d[0] = SET_TAG(i, 1, 1, 0x25D, 0, 3);
-            gModelEmitBss_0042D8C0[i][1] = t;
+            model_emit_bss_0042D8C0[i][1] = t;
         }
-        gTextureAnimSbss_00201FEC = 1;
-        gModelEmitSbss_00202008 = gModelDrawSbss_00201F48;
+        texture_anim_sbss_00201FEC = 1;
+        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
 }
 
@@ -242,7 +242,7 @@ void TexAnim_Update(void) {
     f32 *p;
     f32 fw, fh;
     for (k = 0; k < 4; k++) {
-        t = &((Elem *)gTextureAnimBss_00437DC0.a)[k].t;
+        t = &((Elem *)texture_anim_bss_00437DC0.a)[k].t;
         for (i = 0; i < t->n; i++) {
             a = &t->a[i];
             b = &t->b[i];
@@ -303,7 +303,7 @@ static inline S *find_TexAnim_SetScroll(s32 id) {
     E_TexAnim_SetScroll *e;
     S *s;
     i = 0;
-    e = ((E_TexAnim_SetScroll *)gTextureAnimBss_00437DC0.a);
+    e = ((E_TexAnim_SetScroll *)texture_anim_bss_00437DC0.a);
     for (; i < 4; i++, e++) {
         s = &e->s;
         if (s->id == id) return s;
@@ -322,7 +322,7 @@ void TexAnim_SetScroll(s32 id, s32 k, f32 x, f32 y) {
 
 static inline Sub_TexAnim_GetFrame *find_TexAnim_GetFrame(s32 id) {
     s32 i;
-    E_TexAnim_GetFrame *e = ((E_TexAnim_GetFrame *)gTextureAnimBss_00437DC0.a);
+    E_TexAnim_GetFrame *e = ((E_TexAnim_GetFrame *)texture_anim_bss_00437DC0.a);
     Sub_TexAnim_GetFrame *s;
     for (i = 0; i < 4; i++, e++) {
         s = &e->s;
@@ -338,7 +338,7 @@ s32 TexAnim_GetFrame(s32 id) {
 static inline E_TexAnim_Release *find_TexAnim_Release(s32 a0, s32 a1) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Release *e = &((G_TexAnim_Release *)gTextureAnimBss_00437DC0.a)->e[i];
+        E_TexAnim_Release *e = &((G_TexAnim_Release *)texture_anim_bss_00437DC0.a)->e[i];
         if (a1 != 0) {
             if (e->id == a0 && e->key == a1) return e;
         } else {
@@ -356,7 +356,7 @@ void TexAnim_Release(s32 arg0, s32 arg1) {
         return;
     }
     if (e->ref == 1) {
-        ((G_TexAnim_Release *)gTextureAnimBss_00437DC0.a)->total--;
+        ((G_TexAnim_Release *)texture_anim_bss_00437DC0.a)->total--;
         e->ref = 0;
         e->id = -1;
         for (i = 0; i < e->n; i++) {
@@ -368,7 +368,7 @@ void TexAnim_Release(s32 arg0, s32 arg1) {
 static inline E_TexAnim_Register *find_TexAnim_Register(s32 a0, s32 a1) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Register *e = &gTextureAnimBss_00437DC0.b.e[i];
+        E_TexAnim_Register *e = &texture_anim_bss_00437DC0.b.e[i];
         if (a1 != 0) {
             if (e->id == a0 && e->key == a1) return e;
         } else {
@@ -380,7 +380,7 @@ static inline E_TexAnim_Register *find_TexAnim_Register(s32 a0, s32 a1) {
 static inline E_TexAnim_Register *findfree(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        E_TexAnim_Register *e = &gTextureAnimBss_00437DC0.b.e[i];
+        E_TexAnim_Register *e = &texture_anim_bss_00437DC0.b.e[i];
         if (e->id == -1) return e;
     }
     return NULL;
@@ -403,7 +403,7 @@ void TexAnim_Register(s32 id, u32 n, s32 src_in, s32 * key_in) {
     e->key = key;
     memcpy(e->s, src, n * 0x30);
     TexAnim_Build(e, 1);
-    gTextureAnimBss_00437DC0.b.total++;
+    texture_anim_bss_00437DC0.b.total++;
 }
 
 void TexAnim_Tick(f32 fparg0) {
@@ -417,7 +417,7 @@ void TexAnim_FreeAll(void)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        Sub_TexAnim_FreeAll *s = &((E_TexAnim_FreeAll *)gTextureAnimBss_00437DC0.a)[i].s;
+        Sub_TexAnim_FreeAll *s = &((E_TexAnim_FreeAll *)texture_anim_bss_00437DC0.a)[i].s;
         if (s->id != -1) {
             Tex_Release((void *)((void *)s->h));
             s->h = 0;
@@ -433,14 +433,14 @@ void TexAnim_DrawAll(void) {
     E_TexAnim_DrawAll *f;
     s32 j;
     GsPkt_SetLayerRange(0, 0);
-    for (i = 0, e = ((E_TexAnim_DrawAll *)gTextureAnimBss_00437DC0.a); i < 4; i++, e++) {
+    for (i = 0, e = ((E_TexAnim_DrawAll *)texture_anim_bss_00437DC0.a); i < 4; i++, e++) {
         s = &e->s;
         if (e->s.x0 != -1) {
             s->texture = Tex_Resident(s->xC, &s->tex0, &s->tex1);
         }
     }
     GsPkt_CloseChain();
-    for (j = 0, f = ((E_TexAnim_DrawAll *)gTextureAnimBss_00437DC0.a); j < 4; j++, f++) {
+    for (j = 0, f = ((E_TexAnim_DrawAll *)texture_anim_bss_00437DC0.a); j < 4; j++, f++) {
         if (f->s.x0 != -1) {
             TexAnim_Draw(&f->s);
         }
@@ -457,10 +457,10 @@ void TexAnim_Init(void)
 {
     int i;
 
-    memset(&gTextureAnimBss_00437DC0.c, 0, sizeof(Mgr));
+    memset(&texture_anim_bss_00437DC0.c, 0, sizeof(Mgr));
     for (i = 3; i >= 0; i--)
-        gTextureAnimBss_00437DC0.c.item[i].id = -1;
+        texture_anim_bss_00437DC0.c.item[i].id = -1;
 }
 
 /* .bss */
-U_gTextureAnimBss_00437DC0 gTextureAnimBss_00437DC0;
+U_gTextureAnimBss_00437DC0 texture_anim_bss_00437DC0;

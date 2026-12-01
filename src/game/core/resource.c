@@ -2,7 +2,7 @@
 #include "game/core.h"
 typedef struct { char pad[0x1C]; void *p; } Obj_Res_Free;
 typedef struct { s32 x0; s32 x4; s32 x8; char pc[0x10]; s32 x1c; char x20[0x14]; s32 x34; } Obj_Res_Open;
-extern s32 gGameMainSbss_00201E94;
+extern s32 game_main_sbss_00201E94;
 void File_Close(F_File_Close *);
 F_Arc_FindByHash * Arc_FindByHash(s32);
 
@@ -26,7 +26,7 @@ s32 Res_Open(Obj_Res_Open * o, s32 a) {
     o->x1c = h;
     o->x4 = File_GetOffset(h);
     o->x8 = o->x4;
-    o->x34 = gGameMainSbss_00201E94;
+    o->x34 = game_main_sbss_00201E94;
     File_GetSize(o->x1c, o->x20);
     return 1;
 }

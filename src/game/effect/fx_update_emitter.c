@@ -7,10 +7,10 @@ typedef struct { u8 p[0x7C]; s8 c; u8 q[3]; } TE;
 typedef struct {
     f32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; u32 x28; u8 p2C; Flags8 x2D;
 } R;
-extern FxParticle *gSfxSystemSbss_00201FC0;
-extern Vec gMatrixFromData_001F2140;
-extern Vec gMatrixFromData_001F2150;
-extern Vec gMatrixFromData_001F2160;
+extern FxParticle *sfx_system_sbss_00201FC0;
+extern Vec matrix_from_data_001F2140;
+extern Vec matrix_from_data_001F2150;
+extern Vec matrix_from_data_001F2160;
 S FxTable_GetEntry(u16);
 void FxTable_CallB(u16, FxParticle *, f32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
@@ -111,7 +111,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
         o->life -= dt;
         if (o->life < 0.0f) return 1;
     }
-    p = (o->parent == 0xFFFF) ? NULL : &gSfxSystemSbss_00201FC0[o->parent];
+    p = (o->parent == 0xFFFF) ? NULL : &sfx_system_sbss_00201FC0[o->parent];
     if (p != NULL && p->dead) {
         if (o->local) {
             Fx_GetWorldMatrix(o, &m1);
@@ -119,7 +119,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
             sceVu0CopyVector(&o->pos, &m1.m[3]);
             sceVu0CopyVector(&o->vel, &v1C0);
             sceVu0CopyMatrix(&o->m, &m1);
-            sceVu0CopyVector(&o->m.m[3], &gMatrixFromData_001F2160);
+            sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
             o->local = 0;
         }
         if (o->b6) return 1;
@@ -167,10 +167,10 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
             if (0.999f < o->m.m[2].y || o->m.m[2].y < -0.999f) {
                 sceVu0CopyVector(&v1B0, (Vec *)&o->x20);
             } else {
-                sceVu0ApplyMatrix(&m2.m[2], &o->m, &gMatrixFromData_001F2150);
-                sceVu0OuterProduct(&m2.m[0], &gMatrixFromData_001F2140, &m2.m[2]);
-                sceVu0CopyVector(&m2.m[1], &gMatrixFromData_001F2140);
-                sceVu0CopyVector(&m2.m[3], &gMatrixFromData_001F2160);
+                sceVu0ApplyMatrix(&m2.m[2], &o->m, &matrix_from_data_001F2150);
+                sceVu0OuterProduct(&m2.m[0], &matrix_from_data_001F2140, &m2.m[2]);
+                sceVu0CopyVector(&m2.m[1], &matrix_from_data_001F2140);
+                sceVu0CopyVector(&m2.m[3], &matrix_from_data_001F2160);
                 sceVu0ApplyMatrix(&v1B0, &m2, (Vec *)&o->x20);
             }
             sceVu0ScaleVector(&v160, &v1B0, dt);

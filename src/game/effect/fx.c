@@ -18,9 +18,9 @@ typedef struct {
 } Entry;
 typedef struct { u8 pad[0x10]; u8 s[0x4D0]; } Raw;
 typedef union { struct { u32 n[4]; Entry e[2][64]; } a; Raw r[2][64]; } Tbl;
-extern s32 gSfxSystemSbss_00201FC0;
-extern Tbl gVibrationBss_003174F0;
-extern Entry *gFxSbss_00201F94;
+extern s32 sfx_system_sbss_00201FC0;
+extern Tbl vibration_bss_003174F0;
+extern Entry *fx_sbss_00201F94;
 void Fx_GetWorldPos(FxParticle *o, Vec *out);
 void Mtx_AxisAngle(f32, Mtx *, Vec *);
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
@@ -32,12 +32,12 @@ s32 Fx_GetParentIdx(void *arg0) {
     if (temp_4 == 0xFFFF) {
         return 0;
     }
-    return gSfxSystemSbss_00201FC0 + temp_4 * (s32)sizeof(FxParticle);
+    return sfx_system_sbss_00201FC0 + temp_4 * (s32)sizeof(FxParticle);
 }
 
 static inline FxParticle *get(u16 id) {
     if (id == 0xFFFF) return 0;
-    return &((FxParticle *)gSfxSystemSbss_00201FC0)[id];
+    return &((FxParticle *)sfx_system_sbss_00201FC0)[id];
 }
 
 void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
@@ -68,7 +68,7 @@ void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
 static inline FxParticle *parent(FxParticle *o) {
     u16 i = o->parent;
     if (i == 0xFFFF) return 0;
-    return &((FxParticle *)gSfxSystemSbss_00201FC0)[i];
+    return &((FxParticle *)sfx_system_sbss_00201FC0)[i];
 }
 static inline void G(FxParticle *o, Vec *out) {
     FxParticle *p;
@@ -125,8 +125,8 @@ void Fx_GetWorldPos(FxParticle *o, Vec *out) {
 
 static inline Entry *find(s32 id) {
     u32 i;
-    for (i = 0; i < gVibrationBss_003174F0.a.n[gSfxAllSbss_00201F2C]; i++) {
-        if (gVibrationBss_003174F0.a.e[gSfxAllSbss_00201F2C][i].id == id) return &gVibrationBss_003174F0.a.e[gSfxAllSbss_00201F2C][i];
+    for (i = 0; i < vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]; i++) {
+        if (vibration_bss_003174F0.a.e[sfx_all_sbss_00201F2C][i].id == id) return &vibration_bss_003174F0.a.e[sfx_all_sbss_00201F2C][i];
     }
     return 0;
 }
@@ -141,59 +141,59 @@ s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec * a2_in) {
     id = (s32)Fx_HashKey(a0, a1, a2);
     e = find(id);
     if (e) {
-        if (gFxSbss_00201F94 != e) {
+        if (fx_sbss_00201F94 != e) {
             Qword q;
             p = (Qword *)GsPkt_Alloc(1);
             q.q = 0;
             q.w[0] = 0x50000000;
             q.w[1] = (u32)((u8 *)e + 0x20);
             *p = q;
-            gFxSbss_00201F9C++;
+            fx_sbss_00201F9C++;
         }
     } else {
         Qword q;
         union { u32 w; u8 b[4]; } col;
         Raw *r;
         col.w = a0;
-        r = &gVibrationBss_003174F0.r[gSfxAllSbss_00201F2C][gVibrationBss_003174F0.a.n[gSfxAllSbss_00201F2C]];
+        r = &vibration_bss_003174F0.r[sfx_all_sbss_00201F2C][vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]];
         e = (Entry *)r->s;
-        ((Entry *)r->s)->d50 = ((u64)gFxSbss_00201F98 << 32) | ((u64)1 << 48);
-        ((Entry *)r->s)->d4C0 = (s64)gFxSbss_00201F98 | (0x10004000 | ((u64)5 << 32));
+        ((Entry *)r->s)->d50 = ((u64)fx_sbss_00201F98 << 32) | ((u64)1 << 48);
+        ((Entry *)r->s)->d4C0 = (s64)fx_sbss_00201F98 | (0x10004000 | ((u64)5 << 32));
 
         e->c[0] = col.b[0] / 9.0f;
         e->c[1] = col.b[1] / 9.0f;
         e->c[2] = col.b[2] / 9.0f;
         e->c[3] = col.b[3] / 9.0f;
         Lightning_BuildStrip((void *)(e), (void *)((u8 *)e + 0xA0), (void *)(a1 + 0x10), (void *)(a1 + 0x50), (void *)(a2));
-        gVibrationBss_003174F0.a.n[gSfxAllSbss_00201F2C]++;
+        vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]++;
         e->id = id;
         p = (Qword *)GsPkt_Alloc(1);
         q.q = 0;
         q.w[0] = 0x50000000;
         q.w[1] = (u32)((u8 *)e + 0x20);
         *p = q;
-        gFxSbss_00201F9C++;
+        fx_sbss_00201F9C++;
     }
-    gFxSbss_00201F94 = e;
+    fx_sbss_00201F94 = e;
     return 1;
 }
 
 
 void Fx_ResetSpriteCount(void) {
-    gFxSbss_00201F94 = 0;
+    fx_sbss_00201F94 = 0;
 }
 
 void Fx_FreeSpriteBuffer(s32 arg0, s32 arg1) {
-    Tex_Release(gFxSbss_00201FA0, (s16 *) arg1);
-    gFxSbss_00201FA0 = NULL;
+    Tex_Release(fx_sbss_00201FA0, (s16 *) arg1);
+    fx_sbss_00201FA0 = NULL;
 }
 
 
 void Fx_BeginFrame(void)
 {
-    ((s32 *)&gVibrationBss_003174F0)[gSfxAllSbss_00201F2C] = 0;
-    gFxSbss_00201F94 = 0;
-    gFxSbss_00201F9C = 0;
-    ((ResidentTexture *)gFxSbss_00201FA0) = Tex_Resident(4, 0, 0);
-    gFxSbss_00201F98 = ((ResidentTexture *)gFxSbss_00201FA0)->vramBase;
+    ((s32 *)&vibration_bss_003174F0)[sfx_all_sbss_00201F2C] = 0;
+    fx_sbss_00201F94 = 0;
+    fx_sbss_00201F9C = 0;
+    ((ResidentTexture *)fx_sbss_00201FA0) = Tex_Resident(4, 0, 0);
+    fx_sbss_00201F98 = ((ResidentTexture *)fx_sbss_00201FA0)->vramBase;
 }

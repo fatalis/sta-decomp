@@ -16,15 +16,15 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 void Status_Draw(Byte9 * e) {
     Word1b c;
     Menu_SetFlags(0xC);
-    if (!(gStatusSdata_00201D78 <= -2.49f)) Status_DrawStats(gStatusSdata_00201D78, e);
+    if (!(status_sdata_00201D78 <= -2.49f)) Status_DrawStats(status_sdata_00201D78, e);
     if (e->x8 == 0x14) {
-        gStatusSdata_00201D78 = Approachf(gStatusSdata_00201D78, -0.02f, 3.5f);
+        status_sdata_00201D78 = Approachf(status_sdata_00201D78, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
-        if (gPauseMenuEntryBss_004A32C8[0] >= 0) {
-            Text_Draw((s8 *)Msg_GetText(gPauseMenuEntryBss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
+        if (pause_menu_entry_bss_004A32C8[0] >= 0) {
+            Text_Draw((s8 *)Msg_GetText(pause_menu_entry_bss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
         }
     } else {
-        gStatusSdata_00201D78 = Approachf(gStatusSdata_00201D78, -2.99f, 3.5f);
+        status_sdata_00201D78 = Approachf(status_sdata_00201D78, -2.99f, 3.5f);
     }
 }
 
@@ -59,5 +59,5 @@ void Status_DrawStats(f32 f, void *unused) {
     Menu_DrawRingD(f, &t70);
     Menu_DrawRingE(f, s);
     UiAnim_UpdateAll();
-    Menu_DrawFrame(f, 1, 5, gPauseMenuEntryBss_004A32C8[0]);
+    Menu_DrawFrame(f, 1, 5, pause_menu_entry_bss_004A32C8[0]);
 }

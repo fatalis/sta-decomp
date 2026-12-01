@@ -67,7 +67,7 @@ void Coll_SweepCapsules(Tgt_Coll_SweepCapsules * t, Obj_Coll_SweepCapsules * a1,
 s32 Coll_SweptVsTriangle(Vec * out, Vec * p, Vec * q, Vec * v, Vec * n, s32 i, s32 two, f32 * dist);
 void Seg_ClosestPoints(CollClosestPoints * arg0, CollSegment * arg1, CollSegment * arg2);
 
-extern s32 gCollSweepSegmentsInitSbss_00201F24;
+extern s32 coll_sweep_segments_init_sbss_00201F24;
 
 
 /* Functions the game's units call across files. */

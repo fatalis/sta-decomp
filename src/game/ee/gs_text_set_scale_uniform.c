@@ -2,12 +2,12 @@
 
 typedef struct { char pad[8]; u16 h; } T;
 typedef struct { char pad[0x28]; T *t; } S;
-extern S *gGsText_00201E5C;
+extern S *gs_text_00201E5C;
 
 void GsText_SetScaleUniform(f32 x)
 {
     Vec2 v;
-    x /= gGsText_00201E5C->t->h;
+    x /= gs_text_00201E5C->t->h;
     v.x = x;
     v.y = x;
     GsText_SetScale(&v);

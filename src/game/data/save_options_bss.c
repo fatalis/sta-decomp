@@ -4,4 +4,4 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: no code by name (reached through other data) */
 
-u8 gOptionModeBss_004A48A0[0xe0];
+u8 option_mode_bss_004A48A0[0xe0];

@@ -5,7 +5,7 @@
 
 #include "common.h"
 
-/* One controller port (gPadState_004B6900). */
+/* One controller port (pad_state_004B6900). */
 typedef struct {
     union {             /* 0x000 */
         s8 x0[0x124];
@@ -19,7 +19,7 @@ typedef struct {
     };
 } PadPort;
 
-/* gCreditsLoadBss_004BC2F0. */
+/* credits_load_bss_004BC2F0. */
 typedef struct {
     union {             /* 0x000 */
         f32 x0;

@@ -70,11 +70,11 @@ void Ending_StaffRoll(void) {
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
     x = 0;
-    Arc_LoadFile(0xC6EE908E, gGameMainBss_00222AF0, &gEndingPlaySbss_00202150, &x);
-    gEndingPlaySbss_00202148 = *gEndingPlaySbss_00202150;
-    gEndingPlaySbss_0020214C = (s32 *)Pool_Alloc((void *)(gGameMainBss_00222AF0), Credits_InitText(gEndingPlaySbss_00202148));
-    gEndingPlaySbss_00202144 = *gEndingPlaySbss_0020214C;
-    Credits_Load(gEndingPlaySbss_00202148, gEndingPlaySbss_00202144);
+    Arc_LoadFile(0xC6EE908E, game_main_bss_00222AF0, &ending_play_sbss_00202150, &x);
+    ending_play_sbss_00202148 = *ending_play_sbss_00202150;
+    ending_play_sbss_0020214C = (s32 *)Pool_Alloc((void *)(game_main_bss_00222AF0), Credits_InitText(ending_play_sbss_00202148));
+    ending_play_sbss_00202144 = *ending_play_sbss_0020214C;
+    Credits_Load(ending_play_sbss_00202148, ending_play_sbss_00202144);
     Credits_SetSpeed(2);
     sceGsSetDefDBuff(&db, 0, 0x280, 0xE0, 3, 0x3A, 1);
     db.clear1.rgbaq = db.clear0.rgbaq = ((u64)0x80 << 24) | ((u64)0x3F800000 << 32);
@@ -106,8 +106,8 @@ flip:
     goto loop;
 done:
     Strm_Stop();
-    Pool_Free((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_0020214C));
-    Pool_Free((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_00202150));
+    Pool_Free((void *)(game_main_bss_00222AF0), (void *)(ending_play_sbss_0020214C));
+    Pool_Free((void *)(game_main_bss_00222AF0), (void *)(ending_play_sbss_00202150));
     Gfx_Nop();
     Gfx_KickFrame();
     GsPkt_SetLayer(5, -2);

@@ -8,10 +8,10 @@ typedef struct { f32 x; f32 y; f32 z; f32 w; s32 x10; s32 x14; s32 x18; s32 x1C;
 
 typedef struct { u32 start; char p[0x1C]; u32 end; } EaseSpan;
 
-/* gMcState_004B63B8, the memory-card driver state (src/game/ee/mc_*.c). Per-card
+/* mc_state_004B63B8, the memory-card driver state (src/game/ee/mc_*.c). Per-card
  * arrays are indexed [port * 4 + slot]; Mc_Start* fill the request fields and
  * set cmd, Mc_Step* advance step. The retail state starts four bytes after the read byte count
- * at gMcStepReadBss_004B63B4. */
+ * at mc_step_read_bss_004B63B4. */
 typedef struct {
     s32 type[8];    /* 0x00 */
     s32 free[8];    /* 0x20 */
@@ -34,7 +34,7 @@ typedef struct {
     s32 xB8;
 } McState;
 
-/* *gGsText_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c,
+/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c,
  * 0x138 bytes from GsText_Init). Units that reach the font or packet through
  * their own pointee types keep their own view. */
 typedef struct {
@@ -59,7 +59,7 @@ typedef struct {
     s32 x134;       /* 0x134 wide-text buffer */
 } GsTextState;
 
-/* *gGsTextStyle_00201E60, the text renderer's style (src/game/ee/gs_text_*.c): position,
+/* *gs_text_style_00201E60, the text renderer's style (src/game/ee/gs_text_*.c): position,
  * scale, color and flags. Units that take the color at 0x4C as one 4-int
  * array keep their own view. */
 typedef struct {
@@ -153,8 +153,8 @@ void Credits_ParseHeader(CreditsNode *);
 
 extern int D_004B6418[][4];
 extern u8 D_004B6478[];
-extern McState gMcState_004B63B8;
-extern s32 gMcStepReadCheckedBss_004B6474[];
+extern McState mc_state_004B63B8;
+extern s32 mc_step_read_checked_bss_004B6474[];
 
 extern s32 AlignUpB(s32, s32);
 s32 AlignUp(s32 arg0, u32 arg1);

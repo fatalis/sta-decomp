@@ -3,5 +3,5 @@
 
 s32 Pad_AnyButtonPressed(void) {
     Input_Poll();
-    return ((*gMapCommandBss_00317238) & 0xF008) != 0;
+    return ((*map_command_bss_00317238) & 0xF008) != 0;
 }

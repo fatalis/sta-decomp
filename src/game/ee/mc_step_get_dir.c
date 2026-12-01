@@ -11,7 +11,7 @@ s32 sceMcGetDir(s32, s32, s32, s32, s32, s32);
 
 s32 Mc_StepGetDir(void)
 {
-    T *t = &gMcState_004B63B8;
+    T *t = &mc_state_004B63B8;
     s32 r;
     s32 port = t->port;
     s32 slot = t->slot;
@@ -52,8 +52,8 @@ s32 Mc_StepGetDir(void)
         break;
     default:
         if (sceMcSync(1, 0, &r) != 0) {
-            gMcState_004B63B8.err = 100;
-            gMcState_004B63B8.cmd = 0;
+            mc_state_004B63B8.err = 100;
+            mc_state_004B63B8.cmd = 0;
             return -1;
         }
         break;

@@ -49,11 +49,11 @@ typedef struct { u8 pad[0x18]; s16 x18; u8 pad1A[6]; u8 x20; u8 pad21[7]; } E28;
 typedef struct { s32 v; s32 x; } E_Map_InitObjects;
 /* a view of MapObjArea, not merged */
 typedef struct { char pad[0x70]; u16 n; char p72[0x1E]; s32 a[7]; char pac[0xD0]; E_Map_InitObjects *e; } Obj;
-extern MapObjArea **gPlayerSbss_002022BC;
+extern MapObjArea **player_sbss_002022BC;
 extern s32 D_002022C4;
-extern s32 gMapSbss_00201E88;
-extern MapObjArea ** gMapSbss_00201E8C;
-extern u32 gSoundSbss_002022B8;
+extern s32 map_sbss_00201E88;
+extern MapObjArea ** map_sbss_00201E8C;
+extern u32 sound_sbss_002022B8;
 void Pool_Free(void *, void *);
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
@@ -76,8 +76,8 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
         return;
     }
     o = s->o;
-    if (gPlayerSbss_002022BC == a0) {
-        gPlayerSbss_002022BC = NULL;
+    if (player_sbss_002022BC == a0) {
+        player_sbss_002022BC = NULL;
     }
     if (s->f1D8 & 1) {
         Map_ResetArea(*a0);
@@ -86,9 +86,9 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
             if (e->x54) {
                 Sfx_Release(e->x54);
             }
-            Mdl_DestroyInstance(gMapAreaLoadSbss_002022D0, (s32 **)(e->x40));
+            Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x40));
             if (e->x44) {
-                Mdl_DestroyInstance(gMapAreaLoadSbss_002022D0, (s32 **)(e->x44));
+                Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x44));
             }
         }
         for (i = 0; i < s->n82; i++) {
@@ -113,7 +113,7 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
         if (o->m->f3C.b4) {
             Tex_ReleaseList(o->m->x10);
         }
-        Mdl_DestroyInstance(gMapAreaLoadSbss_002022D0, (s32 **)(*s->x178));
+        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*s->x178));
         if (s->xC) {
             Pool_Free((void *)(D_002022C4), (void *)((void *)s->xC));
         }
@@ -123,7 +123,7 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
         if (o->m->f3C.b4) {
             Tex_ReleaseList(o->m->x10);
         }
-        Mdl_Free((s32 *)(gMapAreaLoadSbss_002022D0), (MdlRes **)(o));
+        Mdl_Free((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(o));
     } else if (s->x24) {
         Pool_Free((void *)(D_002022C4), (void *)((void *)s->x24));
     }
@@ -138,20 +138,20 @@ void Map_FreeAll(void)
     if (t.x18)
         Map_FreeArea((void *)t.x18);
     Map_StreamFlush();
-    if (gMapSbss_00201E88) {
+    if (map_sbss_00201E88) {
         PointLightGroup_Clear(0);
         LightGroup_Clear(0);
-        Map_FreeArea((void *)gMapSbss_00201E88);
-        gMapSbss_00201E88 = 0;
+        Map_FreeArea((void *)map_sbss_00201E88);
+        map_sbss_00201E88 = 0;
     }
-    if (gMapSbss_00201E8C) {
+    if (map_sbss_00201E8C) {
         PointLightGroup_Clear(1);
         LightGroup_Clear(1);
-        Map_FreeArea((void *)gMapSbss_00201E8C);
-        gMapSbss_00201E8C = 0;
+        Map_FreeArea((void *)map_sbss_00201E8C);
+        map_sbss_00201E8C = 0;
     }
     SndEmit_KillAll();
-    gSoundSbss_002022B8 = 0;
+    sound_sbss_002022B8 = 0;
     MapSe_Flush();
 }
 

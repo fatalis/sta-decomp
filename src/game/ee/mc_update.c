@@ -4,7 +4,7 @@
 s32 Mc_Update(void) {
     s32 r = -1;
     s32 s;
-    switch (gMcState_004B63B8.cmd) {
+    switch (mc_state_004B63B8.cmd) {
     case 3: r = Mc_StepCheck(); break;
     case 4: r = Mc_StepGetDir(); break;
     case 5: r = Mc_StepWriteChecked(); break;
@@ -20,16 +20,16 @@ s32 Mc_Update(void) {
     case 1:
     case 2: r = -1; break;
     }    if (r < 0) {
-        r = -gMcState_004B63B8.cmd;
-        gMcState_004B63B8.step = 0;
-        gMcState_004B63B8.cmd = 0;
+        r = -mc_state_004B63B8.cmd;
+        mc_state_004B63B8.step = 0;
+        mc_state_004B63B8.cmd = 0;
         s = -100;
         if (r != 0) s = r;
         return s;
     }    if (r > 0) {
-        gMcState_004B63B8.cmd = 0;
-        gMcState_004B63B8.step = 0;
+        mc_state_004B63B8.cmd = 0;
+        mc_state_004B63B8.step = 0;
         return 0;
     }
-    return gMcState_004B63B8.cmd;
+    return mc_state_004B63B8.cmd;
 }

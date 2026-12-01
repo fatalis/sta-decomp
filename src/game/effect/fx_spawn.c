@@ -25,11 +25,11 @@ typedef struct {
     u8 pad2F;
 } E;
 typedef struct { s32 *x0; u8 pad[0x1C]; } G;
-extern FxParticle *gSfxSystemSbss_00201FC0;
-extern E *gSfxAllSbss_00201FD0;
-extern G gSfxAllBss_0042D7E0;
-extern Vec gMatrixFromData_001F2160;
-extern Mtx gMatrixFromData_001F2170;
+extern FxParticle *sfx_system_sbss_00201FC0;
+extern E *sfx_all_sbss_00201FD0;
+extern G sfx_all_bss_0042D7E0;
+extern Vec matrix_from_data_001F2160;
+extern Mtx matrix_from_data_001F2170;
 void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
 u16 Rand_Next(void);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
@@ -134,8 +134,8 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
     u16 id;
 
     id = id0;
-    o = &gSfxSystemSbss_00201FC0[id];
-    if (a->type == 2 && gSfxAllBss_0042D7E0.x0[4] < 2) {
+    o = &sfx_system_sbss_00201FC0[id];
+    if (a->type == 2 && sfx_all_bss_0042D7E0.x0[4] < 2) {
         return 0;
     }
     o->x20 = a->xC4.v[0];
@@ -193,13 +193,13 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
         sceVu0CopyVector(o, v);
         if (par == 0) {
             if (o->b7) {
-                sceVu0AddVector(o, o, &gMatrixFromData_001F2160);
+                sceVu0AddVector(o, o, &matrix_from_data_001F2160);
             } else {
                 BLK((&r1), ra)
             }
         }
         o->pos.w = 1.0f;
-        sceVu0CopyMatrix(&o->m, &gMatrixFromData_001F2170);
+        sceVu0CopyMatrix(&o->m, &matrix_from_data_001F2170);
     } else {
         if (par) {
             Fx_GetWorldMatrix(par, &m3B0);
@@ -215,7 +215,7 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
             sceVu0ApplyMatrix(o, m, o);
             sceVu0CopyMatrix(&o->m, m);
         }
-        sceVu0CopyVector(&o->m.m[3], &gMatrixFromData_001F2160);
+        sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
     }
     o->life = v->x24;
     w = v->x28;
@@ -260,10 +260,10 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
         sceVu0CopyVector(&o->x100, o);
     }
     if (a->type == 2) {
-        ret = (s32)Mdl_CreateInstance((s32 *)(&gSfxAllBss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
-        gFxSpawnSbss_00201FDC++;
+        ret = (s32)Mdl_CreateInstance((s32 *)(&sfx_all_bss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
+        fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
-            e = &((E (*)[2])gSfxAllSbss_00201FD0)[id][i];
+            e = &((E (*)[2])sfx_all_sbss_00201FD0)[id][i];
             e->x0 = o->pos.x;
             e->x4 = o->pos.y;
             e->x8 = o->pos.z;
@@ -284,9 +284,9 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
         }
     } else {
         for (i = 0; i < 2; i++) {
-            e = &((E (*)[2])gSfxAllSbss_00201FD0)[id][i];
+            e = &((E (*)[2])sfx_all_sbss_00201FD0)[id][i];
             *(Q3 *)e = *(Q3 *)&h->x20;
-            if (i != gSfxAllSbss_00201F2C) {
+            if (i != sfx_all_sbss_00201F2C) {
                 e->e1 = 1;
                 e->f2C_b = 0;
             } else {

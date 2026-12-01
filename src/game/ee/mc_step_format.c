@@ -5,7 +5,7 @@ s32 sceMcFormat(s32, s32);
 
 s32 Mc_StepFormat(void)
 {
-    S *p = &gMcState_004B63B8;
+    S *p = &mc_state_004B63B8;
     s32 a = p->a;
     s32 b = p->b;
     s32 res;

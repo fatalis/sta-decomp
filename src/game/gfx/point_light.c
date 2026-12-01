@@ -29,16 +29,16 @@ typedef struct {
     S30 c;
     u8 pad2[0xCC0 - 0xB0];
 } Big;
-extern f32 gPointLightBss_0030C424[];
-extern f32 gPointLightBss_0030C428[];
-extern f32 gPointLightBss_0030C42C[];
+extern f32 point_light_bss_0030C424[];
+extern f32 point_light_bss_0030C428[];
+extern f32 point_light_bss_0030C42C[];
 extern f32 D_0030C434[];
-extern u8 gPointLightBss_0030C3E0[0x40];
-extern Vec gMatrixFromData_001F2150;
-extern C gPointLightBss_0030C48C[];
+extern u8 point_light_bss_0030C3E0[0x40];
+extern Vec matrix_from_data_001F2150;
+extern C point_light_bss_0030C48C[];
 extern u16 D_0030D0D4[];
 typedef union { f32 a[1]; Big b; S c[1]; } U_gPointLightBss_0030C420;
-extern U_gPointLightBss_0030C420 gPointLightBss_0030C420;
+extern U_gPointLightBss_0030C420 point_light_bss_0030C420;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
@@ -55,19 +55,19 @@ f32 PointLight_CalcIntensity(Ent_PointLight_CalcIntensity *e) {
 
     sceVu0CopyVector(&v, &e->a);
     v.w = 1.0f;
-    sceVu0ApplyMatrix(&v, (Vec *)gPointLightBss_0030C3E0, &v);
+    sceVu0ApplyMatrix(&v, (Vec *)point_light_bss_0030C3E0, &v);
     sceVu0Normalize(&n, &v);
-    d = sceVu0InnerProduct(&n, &gMatrixFromData_001F2150);
+    d = sceVu0InnerProduct(&n, &matrix_from_data_001F2150);
     d += s;
     if (d < 0.0f) return 0.0f;
     k *= d / (1.0f + s);
     r = sqrtf(sceVu0InnerProduct(&v, &v));
     if (e->a.w < r) return 0.0f;
     k *= powf(1.0f - r / e->a.w, e->x14);
-    gPointLightBss_0030C420.a[0] += e->b1C * k;
-    gPointLightBss_0030C424[0] += e->b1D * k;
-    gPointLightBss_0030C428[0] += e->b1E * k;
-    gPointLightBss_0030C42C[0] += e->b1F * k;
+    point_light_bss_0030C420.a[0] += e->b1C * k;
+    point_light_bss_0030C424[0] += e->b1D * k;
+    point_light_bss_0030C428[0] += e->b1E * k;
+    point_light_bss_0030C42C[0] += e->b1F * k;
     D_0030C430[0] += e->h20 * k;
     D_0030C434[0] += e->b22 * k;
     return k;
@@ -83,18 +83,18 @@ void PointLight_Update(void *arg0) {
 
     cnt = 0;
     sum = 0.0f;
-    gPointLightBss_0030C420.c[0].f[0] = 0.0f;
-    gPointLightBss_0030C420.c[0].f[1] = 0.0f;
-    gPointLightBss_0030C420.c[0].f[2] = 0.0f;
-    gPointLightBss_0030C420.c[0].f[3] = 0.0f;
-    gPointLightBss_0030C420.c[0].f[4] = 0.0f;
-    gPointLightBss_0030C420.c[0].f[5] = 0.0f;
-    sceVu0CopyMatrix((Vec *)gPointLightBss_0030C3E0, arg0);
+    point_light_bss_0030C420.c[0].f[0] = 0.0f;
+    point_light_bss_0030C420.c[0].f[1] = 0.0f;
+    point_light_bss_0030C420.c[0].f[2] = 0.0f;
+    point_light_bss_0030C420.c[0].f[3] = 0.0f;
+    point_light_bss_0030C420.c[0].f[4] = 0.0f;
+    point_light_bss_0030C420.c[0].f[5] = 0.0f;
+    sceVu0CopyMatrix((Vec *)point_light_bss_0030C3E0, arg0);
     for (i = 0; i < 2; i++) {
-        if (gPointLightBss_0030C420.c[0].n[i]) {
+        if (point_light_bss_0030C420.c[0].n[i]) {
             for (j = 0; j < 32; j++) {
-                if (gPointLightBss_0030C420.c[0].e[i][j].on) {
-                    sum += PointLight_CalcIntensity((void *)&gPointLightBss_0030C420.c[0].e[i][j]);
+                if (point_light_bss_0030C420.c[0].e[i][j].on) {
+                    sum += PointLight_CalcIntensity((void *)&point_light_bss_0030C420.c[0].e[i][j]);
                     cnt++;
                 }
             }
@@ -102,22 +102,22 @@ void PointLight_Update(void *arg0) {
     }
     if (cnt) {
         inv = 1.0f / sum;
-        gPointLightBss_0030C48C[0].b[0] = gPointLightBss_0030C420.c[0].f[0] * inv;
-        gPointLightBss_0030C48C[0].b[1] = gPointLightBss_0030C420.c[0].f[1] * inv;
-        gPointLightBss_0030C48C[0].b[2] = gPointLightBss_0030C420.c[0].f[2] * inv;
-        gPointLightBss_0030C48C[0].b[3] = gPointLightBss_0030C420.c[0].f[3] * inv;
-        gPointLightBss_0030C48C[0].h = gPointLightBss_0030C420.c[0].f[4] * inv;
-        gPointLightBss_0030C48C[0].c = gPointLightBss_0030C420.c[0].f[5] * inv;
+        point_light_bss_0030C48C[0].b[0] = point_light_bss_0030C420.c[0].f[0] * inv;
+        point_light_bss_0030C48C[0].b[1] = point_light_bss_0030C420.c[0].f[1] * inv;
+        point_light_bss_0030C48C[0].b[2] = point_light_bss_0030C420.c[0].f[2] * inv;
+        point_light_bss_0030C48C[0].b[3] = point_light_bss_0030C420.c[0].f[3] * inv;
+        point_light_bss_0030C48C[0].h = point_light_bss_0030C420.c[0].f[4] * inv;
+        point_light_bss_0030C48C[0].c = point_light_bss_0030C420.c[0].f[5] * inv;
     } else {
         inv = 1.0f;
-        gPointLightBss_0030C48C[0].b[0] = gPointLightBss_0030C420.c[0].f[0] * inv;
-        gPointLightBss_0030C48C[0].b[1] = gPointLightBss_0030C420.c[0].f[1] * inv;
-        gPointLightBss_0030C48C[0].b[2] = gPointLightBss_0030C420.c[0].f[2] * inv;
-        gPointLightBss_0030C48C[0].b[3] = gPointLightBss_0030C420.c[0].f[3] * inv;
-        gPointLightBss_0030C48C[0].h = gPointLightBss_0030C420.c[0].f[4] * inv;
-        gPointLightBss_0030C48C[0].c = gPointLightBss_0030C420.c[0].f[5] * inv;
+        point_light_bss_0030C48C[0].b[0] = point_light_bss_0030C420.c[0].f[0] * inv;
+        point_light_bss_0030C48C[0].b[1] = point_light_bss_0030C420.c[0].f[1] * inv;
+        point_light_bss_0030C48C[0].b[2] = point_light_bss_0030C420.c[0].f[2] * inv;
+        point_light_bss_0030C48C[0].b[3] = point_light_bss_0030C420.c[0].f[3] * inv;
+        point_light_bss_0030C48C[0].h = point_light_bss_0030C420.c[0].f[4] * inv;
+        point_light_bss_0030C48C[0].c = point_light_bss_0030C420.c[0].f[5] * inv;
     }
-    ScreenFx_SetFlashParams(gPointLightBss_0030C48C[0].b[0], gPointLightBss_0030C48C[0].b[1], gPointLightBss_0030C48C[0].b[2], gPointLightBss_0030C48C[0].b[3], gPointLightBss_0030C48C[0].h, gPointLightBss_0030C48C[0].c);
+    ScreenFx_SetFlashParams(point_light_bss_0030C48C[0].b[0], point_light_bss_0030C48C[0].b[1], point_light_bss_0030C48C[0].b[2], point_light_bss_0030C48C[0].b[3], point_light_bss_0030C48C[0].h, point_light_bss_0030C48C[0].c);
 }
 
 void PointLight_OffsetAll(f32 * arg0) {
@@ -127,8 +127,8 @@ void PointLight_OffsetAll(f32 * arg0) {
     u8 *q;
     u8 *r;
     i = 0;
-    p = ((u8 *)gPointLightBss_0030C420.c);
-    q = ((u8 *)gPointLightBss_0030C420.c);
+    p = ((u8 *)point_light_bss_0030C420.c);
+    q = ((u8 *)point_light_bss_0030C420.c);
     do {
         j = 0;
         if (*(u16 *)(p + 0xCB4) != 0) {
@@ -150,7 +150,7 @@ void PointLight_OffsetAll(f32 * arg0) {
 
 void PointLightGroup_Clear(s32 i)
 {
-    memset(((E_PointLightGroup_Clear *)gPointLightBss_0030C420.c)[i].b + 0xB0, 0, 0x600);
+    memset(((E_PointLightGroup_Clear *)point_light_bss_0030C420.c)[i].b + 0xB0, 0, 0x600);
     D_0030D0D4[i] = 0;
 }
 
@@ -161,7 +161,7 @@ s32 PointLight_Add(s32 idx, Vec * v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c
     Rec30 *e;
 
     for (i = 0; i < 32; i++) {
-        if (((W *)gPointLightBss_0030C420.c)->ents[idx & 1][i].used == 0) {
+        if (((W *)point_light_bss_0030C420.c)->ents[idx & 1][i].used == 0) {
             id = i + (idx & 1) * 32;
             goto found;
         }
@@ -171,7 +171,7 @@ found:
     if (id == -1) {
         return id;
     }
-    e = &((W *)gPointLightBss_0030C420.c)->ents[(u32)id >> 5][id & 31];
+    e = &((W *)point_light_bss_0030C420.c)->ents[(u32)id >> 5][id & 31];
     sceVu0CopyVector(&e->a, v);
     e->a.w = f0;
     e->x10 = f2;
@@ -190,23 +190,23 @@ found:
 
 
 void PointLight_Init(void) {
-    memset(&gPointLightBss_0030C420.b, 0, 0xCC0);
-    sceVu0CopyVector(&gPointLightBss_0030C420.b.c.v, &gZeroVec_003139A0);
-    gPointLightBss_0030C420.b.c.v.w = 40000.0f;
-    gPointLightBss_0030C420.b.c.x18 = 100.0f;
-    gPointLightBss_0030C420.b.c.x10 = 1.0f;
-    gPointLightBss_0030C420.b.c.x14 = 0.1f;
-    gPointLightBss_0030C420.b.c.x23 = 1;
-    gPointLightBss_0030C420.b.c.x1C = 0x18;
-    gPointLightBss_0030C420.b.c.x1D = 8;
-    gPointLightBss_0030C420.b.c.x1E = 8;
-    gPointLightBss_0030C420.b.c.x1F = 8;
-    gPointLightBss_0030C420.b.c.x20 = 0x40;
-    gPointLightBss_0030C420.b.c.x22 = 0x78;
-    gPointLightBss_0030C420.b.a = gPointLightBss_0030C420.b.c;
-    gPointLightBss_0030C420.b.b = gPointLightBss_0030C420.b.c;
+    memset(&point_light_bss_0030C420.b, 0, 0xCC0);
+    sceVu0CopyVector(&point_light_bss_0030C420.b.c.v, &zero_vec_003139A0);
+    point_light_bss_0030C420.b.c.v.w = 40000.0f;
+    point_light_bss_0030C420.b.c.x18 = 100.0f;
+    point_light_bss_0030C420.b.c.x10 = 1.0f;
+    point_light_bss_0030C420.b.c.x14 = 0.1f;
+    point_light_bss_0030C420.b.c.x23 = 1;
+    point_light_bss_0030C420.b.c.x1C = 0x18;
+    point_light_bss_0030C420.b.c.x1D = 8;
+    point_light_bss_0030C420.b.c.x1E = 8;
+    point_light_bss_0030C420.b.c.x1F = 8;
+    point_light_bss_0030C420.b.c.x20 = 0x40;
+    point_light_bss_0030C420.b.c.x22 = 0x78;
+    point_light_bss_0030C420.b.a = point_light_bss_0030C420.b.c;
+    point_light_bss_0030C420.b.b = point_light_bss_0030C420.b.c;
 }
 
 /* .bss */
-U_gPointLightBss_0030C420 gPointLightBss_0030C420;
-u8 gPointLightBss_0030C3E0[0x40];
+U_gPointLightBss_0030C420 point_light_bss_0030C420;
+u8 point_light_bss_0030C3E0[0x40];

@@ -31,14 +31,14 @@ typedef struct { s32 data; s32 addr; u32 size; s32 mode; } Dma;
 extern s32 D_004BA4F8[];
 extern s8 D_004BA782[][4];
 extern E_Se_StopVoice D_004BA70C[];
-extern s32 gSeBss_004BAA28[];
-extern Dma gSeDmaBss_004BAA60;
-extern s32 gSeBss_004BA2F8[];
-extern u32 gSeBss_004BA2E4[];
-extern u32 gSeBss_004BA2E8[];
-extern s32 gSeBss_004BA2EC[];
-extern u32 gSeBss_004BA2F4[];
-extern s32 gSeBss_004BA2F0[0x4];
+extern s32 se_bss_004BAA28[];
+extern Dma se_dma_bss_004BAA60;
+extern s32 se_bss_004BA2F8[];
+extern u32 se_bss_004BA2E4[];
+extern u32 se_bss_004BA2E8[];
+extern s32 se_bss_004BA2EC[];
+extern u32 se_bss_004BA2F4[];
+extern s32 se_bss_004BA2F0[0x4];
 typedef struct { char pad[0x200]; Rec10b b[8]; C_Se_SendVoiceParams c[64]; } View_Se_SendVoiceParams;
 typedef struct { char pad[0x280]; C_Se_SendVoiceParams c[64]; } View_Se_StopVoice;
 typedef struct { char pad[0x200]; B_Se_SetVoiceParams b[8]; C_Se_SetVoiceParams c[64]; } View_Se_SetVoiceParams;
@@ -56,7 +56,7 @@ u32 sceSifSetDma(void *, s32);
 /* Se_UpdateStatus and Se_ParseVoiceMap address the 8 by 32 voice map
  * at offset 0x420 from D_004BA500. */
 /* .bss */
-s8 gSeBss_004BA920[0x100 / sizeof(s8[32])][32];
+s8 se_bss_004BA920[0x100 / sizeof(s8[32])][32];
 
 Float8a D_004BA900;
 Float8a D_004BA880[0x4];
@@ -87,10 +87,10 @@ void Se_SendVoiceParams(s32 n0, s32 * r0_in) {
             while (cnt < 63 && n > 0) {
                 c = cb + 0xA0;
                 if (c->x2 == 1) {
-                    Se_CalcVoiceParam(&gSeSbss_00202320, &gSeSbss_00202324, r->x0, -r->x4, 0x7FF);
+                    Se_CalcVoiceParam(&se_sbss_00202320, &se_sbss_00202324, r->x0, -r->x4, 0x7FF);
                     cnt++;
-                    p[0] = gSeSbss_00202320;
-                    p[63] = gSeSbss_00202324;
+                    p[0] = se_sbss_00202320;
+                    p[63] = se_sbss_00202324;
                     p[126] = ((u16)c->x0 << 8) | ((View_Se_SendVoiceParams *)D_004BA500)->b[c->x1].xC;
                     p[189] = r->xC;
                     D_004BA4F8[0] = cnt;
@@ -141,7 +141,7 @@ s32 Se_StopVoice(s32 i) {
     if (c->x2 != -1 && !(0 > c->x1) && c->x1 < 8 && c->x0 >= 0) {
         Se_QueueCommand(2, 2, c->x0, D_004BA70C[c->x1].v);
         c->x2 = -1;
-        gSeBss_004BA920[c->x1][c->x0] = -1;
+        se_bss_004BA920[c->x1][c->x0] = -1;
     }
     return 0;
 }
@@ -246,7 +246,7 @@ s32 Se_BindBank(s32 j, s32 i) {
 
 s32 Se_PollTransfer(void) {
     if (Se_DmaStep() != 0) {
-        gSeSbss_0020232C = 0;
+        se_sbss_0020232C = 0;
         return 0;
     }
     return 1;
@@ -259,7 +259,7 @@ s32 Se_UploadBank(s32 i, s32 b, u32 sz) {
     r = -1;
     if (i < 0 || i >= 8) return -1;
     e = &((View_Se_UploadBank *)D_004BA500)->e[i];
-    switch (gSeSbss_0020232C) {
+    switch (se_sbss_0020232C) {
     case 0:
         sz = (sz + 15) & ~15;
         if (e->addr == 0) {
@@ -268,14 +268,14 @@ s32 Se_UploadBank(s32 i, s32 b, u32 sz) {
             if (e->addr + sz > 0x1FFFFF) break;
         } else if (e->size != sz) break;
         e->size = sz;
-        gSeSbss_0020232C = 1;
+        se_sbss_0020232C = 1;
     case 1:
-        if (Se_DmaStep() != 0) { gSeSbss_0020232C = 2; } else { r = 0; break; }
+        if (Se_DmaStep() != 0) { se_sbss_0020232C = 2; } else { r = 0; break; }
     case 2:
-        if (Se_DmaBegin(e->addr, b, e->size) < 0) { gSeSbss_0020232C = 0; break; }
-        gSeSbss_0020232C = 3;
+        if (Se_DmaBegin(e->addr, b, e->size) < 0) { se_sbss_0020232C = 0; break; }
+        se_sbss_0020232C = 3;
     case 3:
-        if (Se_DmaStep() != 0) { gSeSbss_0020232C = 0; r = 1; } else r = 0;
+        if (Se_DmaStep() != 0) { se_sbss_0020232C = 0; r = 1; } else r = 0;
     }
     FlushCache(0);
     return r;
@@ -334,7 +334,7 @@ s32 Se_UnloadBank(s32 arg0) {
     e = &((T_Se_UnloadBank *)D_004BA500)->e[arg0];
     SndDrv_Call1(4, 1, 0x10300, e->x14);
     SndDrv_CallArgs(4, 0, 0x10A00, e->x14, 0);
-    if (*gSeBss_004BAA28 == e->x8 + e->x10) *gSeBss_004BAA28 = e->x8;
+    if (*se_bss_004BAA28 == e->x8 + e->x10) *se_bss_004BAA28 = e->x8;
     e->x8 = 0;
     e->x10 = 0;
     if (e->x4 != 0) {
@@ -345,12 +345,12 @@ s32 Se_UnloadBank(s32 arg0) {
         if (sceSifFreeSysMemory(e->x0) != 0) return -1;
         e->x0 = 0;
     }
-    *gSeBss_004BAA28 = 0x5010;
+    *se_bss_004BAA28 = 0x5010;
     e = ((T_Se_UnloadBank *)D_004BA500)->e;
     i = 0;
     do {
         t = e->x8;
-        if (*gSeBss_004BAA28 <= t) *gSeBss_004BAA28 = t + e->x10;
+        if (*se_bss_004BAA28 <= t) *se_bss_004BAA28 = t + e->x10;
         i++;
         e++;
     } while (i < 16);
@@ -369,17 +369,17 @@ s32 Se_SetChannel(s32 v, s32 i, s32 c) {
 
 s32 Se_WaitDma(void)
 {
-    if (sceSifDmaStat(gSeBss_004BA2F8[0]) >= 0)
+    if (sceSifDmaStat(se_bss_004BA2F8[0]) >= 0)
         return 1;
     if (!SndDrv_CallArgs(4, 1, 0x800, 0, 0))
         return 1;
     if (!SndDrv_CallArgs(4, 1, 0x800, 1, 0))
         return 1;
-    gSeBss_004BA2E0[0] = 0;
+    se_bss_004BA2E0[0] = 0;
     return 0;
 }
 
-/* MATCH: extern s32 gSeBss_004BAA28[] (read into u32 y) + `y <= x` compare: sltu $at, x in v0 */
+/* MATCH: extern s32 se_bss_004BAA28[] (read into u32 y) + `y <= x` compare: sltu $at, x in v0 */
 
 s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
     u32 n;
@@ -390,78 +390,78 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
     s32 r;
 
     ret = -1;
-    if (gSeBss_004BA2EC[0] == 0) return ret;
+    if (se_bss_004BA2EC[0] == 0) return ret;
     if (arg0 < 0 || arg0 >= 0x10) return -1;
     p = &((Ent *)D_004BA500)[arg0];
-    switch (gSeBss_004BA2E0[0]) {
+    switch (se_bss_004BA2E0[0]) {
     case 0:
         arg2 = (arg2 + 0xF) & ~0xF;
-        gSeBss_004BA2E4[0] = arg2;
+        se_bss_004BA2E4[0] = arg2;
         p->x10 += arg2;
-        if (p->x8 == 0) p->x8 = ((s32 *)gSeBss_004BAA28)[0];
+        if (p->x8 == 0) p->x8 = ((s32 *)se_bss_004BAA28)[0];
         x = p->x8;
-        y = *((s32 *)gSeBss_004BAA28);
-        if ((u32)y <= x) { *((s32 *)gSeBss_004BAA28) = x; *((s32 *)gSeBss_004BAA28) += arg2; } else if (y < x + arg2) *((s32 *)gSeBss_004BAA28) = x + arg2;
-        gSeBss_004BA2E8[0] = p->x8;
+        y = *((s32 *)se_bss_004BAA28);
+        if ((u32)y <= x) { *((s32 *)se_bss_004BAA28) = x; *((s32 *)se_bss_004BAA28) += arg2; } else if (y < x + arg2) *((s32 *)se_bss_004BAA28) = x + arg2;
+        se_bss_004BA2E8[0] = p->x8;
         if (0x1F8800 - p->x8 >= (u32)arg2) {
-            gSeDmaBss_004BAA60.data = arg1;
-            gSeDmaBss_004BAA60.mode = 0;
-            gSeBss_004BA2E0[0] = 1;
+            se_dma_bss_004BAA60.data = arg1;
+            se_dma_bss_004BAA60.mode = 0;
+            se_bss_004BA2E0[0] = 1;
             ret = 0;
         }
         break;
     case 1:
-        gSeDmaBss_004BAA60.size = (gSeBss_004BA2E4[0] > gSeBss_004BA2F4[0]) ? gSeBss_004BA2F4[0] : gSeBss_004BA2E4[0];
-        gSeDmaBss_004BAA60.addr = gSeBss_004BA2EC[p->x16];
-        gSeBss_004BA2E0[0] = 2;
+        se_dma_bss_004BAA60.size = (se_bss_004BA2E4[0] > se_bss_004BA2F4[0]) ? se_bss_004BA2F4[0] : se_bss_004BA2E4[0];
+        se_dma_bss_004BAA60.addr = se_bss_004BA2EC[p->x16];
+        se_bss_004BA2E0[0] = 2;
     case 2:
         switch (SndDrv_CallArgs(4, 1, 0x800, p->x16, 0)) {
         case 1:
-            gSeBss_004BA2E0[0] = 3;
+            se_bss_004BA2E0[0] = 3;
             break;
         case 0:
             return 0;
         }
     case 3:
-        gSeBss_004BA2F8[0] = sceSifSetDma(&gSeDmaBss_004BAA60, 1);
-        if (gSeBss_004BA2F8[0] == 0) {
-            gSeBss_004BA2E0[0] = 0;
+        se_bss_004BA2F8[0] = sceSifSetDma(&se_dma_bss_004BAA60, 1);
+        if (se_bss_004BA2F8[0] == 0) {
+            se_bss_004BA2E0[0] = 0;
             break;
         }
-        gSeBss_004BA2E0[0] = 4;
+        se_bss_004BA2E0[0] = 4;
     case 4:
-        if (sceSifDmaStat(gSeBss_004BA2F8[0]) >= 0) {
+        if (sceSifDmaStat(se_bss_004BA2F8[0]) >= 0) {
             ret = 0;
             break;
         }
-        gSeBss_004BA2E0[0] = 5;
+        se_bss_004BA2E0[0] = 5;
     case 5:
-        n = gSeDmaBss_004BAA60.size;
-        r = SndDrv_CallArgs(4, 1, 0x900, p->x16, 0, gSeBss_004BA2EC[p->x16], gSeBss_004BA2E8[0], n);
+        n = se_dma_bss_004BAA60.size;
+        r = SndDrv_CallArgs(4, 1, 0x900, p->x16, 0, se_bss_004BA2EC[p->x16], se_bss_004BA2E8[0], n);
         if (-(r != ((n + 0x3F) & ~0x3F)) < 0) {
-            gSeBss_004BA2E0[0] = 0;
+            se_bss_004BA2E0[0] = 0;
             break;
         }
-        gSeDmaBss_004BAA60.data = gSeDmaBss_004BAA60.data + gSeDmaBss_004BAA60.size;
-        gSeBss_004BA2E8[0] += gSeDmaBss_004BAA60.size;
-        gSeBss_004BA2E4[0] -= gSeDmaBss_004BAA60.size;
-        if ((s32)gSeBss_004BA2E4[0] > 0) {
+        se_dma_bss_004BAA60.data = se_dma_bss_004BAA60.data + se_dma_bss_004BAA60.size;
+        se_bss_004BA2E8[0] += se_dma_bss_004BAA60.size;
+        se_bss_004BA2E4[0] -= se_dma_bss_004BAA60.size;
+        if ((s32)se_bss_004BA2E4[0] > 0) {
             ret = 0;
-            gSeBss_004BA2E0[0] = 1;
+            se_bss_004BA2E0[0] = 1;
             break;
         }
-        gSeBss_004BA2E0[0] = 6;
+        se_bss_004BA2E0[0] = 6;
     case 6:
         switch (SndDrv_CallArgs(4, 1, 0x800, p->x16, 0)) {
         case 1:
-            gSeBss_004BA2E0[0] = 7;
+            se_bss_004BA2E0[0] = 7;
             break;
         case 0:
             return 0;
         }
     case 7:
     case 8:
-        gSeBss_004BA2E0[0] = 0;
+        se_bss_004BA2E0[0] = 0;
         ret = 1;
         break;
     }
@@ -471,21 +471,21 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
 
 
 s32 Se_AllocIopHeap(void) {
-    if ((*gSeBss_004BA2EC) != 0) {
+    if ((*se_bss_004BA2EC) != 0) {
         return -1;
     }
-    (*gSeBss_004BA2F4) = 0x80000;
+    (*se_bss_004BA2F4) = 0x80000;
 loop_3:
-    (*gSeBss_004BA2F4) = (u32) (*gSeBss_004BA2F4) >> 1;
-    (*gSeBss_004BA2EC) = sceSifAllocIopHeap((*gSeBss_004BA2F4));
-    if (((*gSeBss_004BA2EC) == 0) && ((u32) (*gSeBss_004BA2F4) < 0x4000U)) {
+    (*se_bss_004BA2F4) = (u32) (*se_bss_004BA2F4) >> 1;
+    (*se_bss_004BA2EC) = sceSifAllocIopHeap((*se_bss_004BA2F4));
+    if (((*se_bss_004BA2EC) == 0) && ((u32) (*se_bss_004BA2F4) < 0x4000U)) {
         return -1;
     }
-    if ((*gSeBss_004BA2EC) != 0) {
-        (*gSeBss_004BA2F0) = 0;
-        (*gSeBss_004BA2F8) = -1;
-        (*gSeBss_004BA2E0) = 0;
-        (*gSeBss_004BA2E8) = 0;
+    if ((*se_bss_004BA2EC) != 0) {
+        (*se_bss_004BA2F0) = 0;
+        (*se_bss_004BA2F8) = -1;
+        (*se_bss_004BA2E0) = 0;
+        (*se_bss_004BA2E8) = 0;
         return 0;
     }
     goto loop_3;
@@ -494,12 +494,12 @@ loop_3:
 
 s32 Se_PollTransferB(void) {
     if (Se_DmaStep() != 0) {
-        gSeDmaSbss_00202330 = 0;
+        se_dma_sbss_00202330 = 0;
         return 0;
     }
     return 1;
 }
 
 /* .bss */
-s32 gSeBss_004BA2F0[0x4];
-s32 gSeBss_004BA2E0[0x4];
+s32 se_bss_004BA2F0[0x4];
+s32 se_bss_004BA2E0[0x4];

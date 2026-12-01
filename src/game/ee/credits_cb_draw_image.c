@@ -8,12 +8,12 @@ typedef struct {
 } AnimVertex;
 
 s32 Credits_EvalAnim(u32, void *, s32);
-extern f32 gCreditsLoadBss_004BC2F0[];
+extern f32 credits_load_bss_004BC2F0[];
 
 void CreditsCb_DrawImage(CreditsNode *node) {
     AnimVertex vertices[4];
 
-    if (!Credits_EvalAnim(gCreditsLoadBss_004BC2F0[0], (void *)(node->entry), vertices))
+    if (!Credits_EvalAnim(credits_load_bss_004BC2F0[0], (void *)(node->entry), vertices))
         node->skipDraw = 1;
     else
         node->skipDraw = 0;

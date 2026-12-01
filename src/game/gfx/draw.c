@@ -25,10 +25,10 @@ typedef struct { Rec10E v[3]; s32 x30[4]; u32 fl; s32 x44[3]; Rec10E uv[3]; u32 
 typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing;
 typedef f32 Mtx_Draw_ShadowDisc[4][4];
 typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc x20; s32 x60; } S;
-extern s32 gDrawSbss_00201F3C;
-extern f32 gMatrixFromData_001F2140[0x4];
-extern f32 gMatrixFromData_001F2130[0x4];
-extern u8 gGameMainBss_002F1840[];
+extern s32 draw_sbss_00201F3C;
+extern f32 matrix_from_data_001F2140[0x4];
+extern f32 matrix_from_data_001F2130[0x4];
+extern u8 game_main_bss_002F1840[];
 void Draw_Prim(Tri *t);
 
 
@@ -283,7 +283,7 @@ void Draw_Prim(Tri *t) {
         p += 8;
     }
     q.q = 0;
-    q.w[3] = gDrawSbss_00201F3C | 0x15000000;
+    q.w[3] = draw_sbss_00201F3C | 0x15000000;
     p[0] = q;
     GsPkt_CloseChain();
 }
@@ -413,16 +413,16 @@ void Draw_ShadowDisc(S *s) {
     b[2][2] = 1.0f;
     sceVu0CopyVector(b[2], s->x10);
     b[2][3] = 0.0f;
-    sceVu0CopyVector(b[1], gMatrixFromData_001F2140);
+    sceVu0CopyVector(b[1], matrix_from_data_001F2140);
     sceVu0OuterProduct(b[0], b[1], b[2]);
     if (sqrtf(sceVu0InnerProduct(b[0], b[0])) < 1e-5f) {
-        sceVu0CopyVector(b[0], gMatrixFromData_001F2130);
+        sceVu0CopyVector(b[0], matrix_from_data_001F2130);
     } else {
         sceVu0Normalize(b[0], b[0]);
     }
     sceVu0OuterProduct(b[1], b[2], b[0]);
     if (sqrtf(sceVu0InnerProduct(b[1], b[1])) < 1e-5f) {
-        sceVu0CopyVector(b[0], gMatrixFromData_001F2140);
+        sceVu0CopyVector(b[0], matrix_from_data_001F2140);
     } else {
         sceVu0Normalize(b[1], b[1]);
     }
@@ -430,6 +430,6 @@ void Draw_ShadowDisc(S *s) {
     sceVu0CopyVector(a[3], s->x0);
     a[3][3] = 1.0f;
     sceVu0MulMatrix(c, s->x20, a);
-    sceVu0MulMatrix(d, gGameMainBss_002F1840, c);
+    sceVu0MulMatrix(d, game_main_bss_002F1840, c);
     Draw_SelectionRing(d, s->x60, s->x1C / s->xC);
 }

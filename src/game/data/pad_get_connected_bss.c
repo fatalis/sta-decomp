@@ -4,5 +4,5 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: item_obj_save_state, item_object, item_object_spawn */
 
-u8 gMapStateBss_004AA440[0x2160];
-u8 gSaveByteBss_004A5A60[0x49e0];
+u8 map_state_bss_004AA440[0x2160];
+u8 save_byte_bss_004A5A60[0x49e0];

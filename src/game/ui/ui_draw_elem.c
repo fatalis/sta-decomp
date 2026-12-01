@@ -4,7 +4,7 @@
 
 typedef struct { M2 matrix; f32 padding[2]; } UiIdentityData;
 
-extern UiIdentityData gUiDrawElemData_001F2790;
+extern UiIdentityData ui_draw_elem_data_001F2790;
 
 
 #define PACK_CHANNEL(channel, index) do {                       \
@@ -56,7 +56,7 @@ void Ui_DrawElem(u8 *element, UiElementList *list) {
                 pos[2] = scaledRight + *(f32 *)(element + 0xC);
                 pos[3] = scaledBottom + *(f32 *)(element + 0x10);
             }
-            identity = gUiDrawElemData_001F2790.matrix;
+            identity = ui_draw_elem_data_001F2790.matrix;
             Mtx2_Rotate(&rotation, *(f32 *)(element + 0x24));
             Mtx2_Mul(&transform, &identity, &rotation);
             transform.a[4] = *(f32 *)(element + 0x2C);

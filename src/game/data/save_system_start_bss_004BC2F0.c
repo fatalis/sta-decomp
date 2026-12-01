@@ -8,4 +8,4 @@
    save_system_start, save_system_step, save_system_update, se, se_dma,
    se_flush, shop_menu, task_callback, task_find, task_step */
 
-u8 gCreditsLoadBss_004BC2F0[0x70];
+u8 credits_load_bss_004BC2F0[0x70];

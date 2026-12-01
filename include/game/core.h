@@ -110,7 +110,7 @@ extern U_GameFlags D_00222A10;
 extern s8 D_00222A11[];
 extern f32 D_00222A40[];
 extern Flags8 D_00222A52[];
-extern s32 gSoundBankLoadBss_00222B84[];
+extern s32 sound_bank_load_bss_00222B84[];
 
 void Cd_Init(s32, s32);
 void Dma_SprClear(s32, u32);
@@ -169,9 +169,9 @@ void Task_RunWrap(s32 arg0);
 void Task_Start(void * a0_in, s32 a1, s32 a2, Qword * v_in);
 void Timer_Init(void);
 
-extern s8 gGameMainBss_00222AF0[];
-extern volatile s32 gTaskCallbackBss_004BAC3C[];
-extern s32 gTaskCallbackBss_004BAC48[];
+extern s8 game_main_bss_00222AF0[];
+extern volatile s32 task_callback_bss_004BAC3C[];
+extern s32 task_callback_bss_004BAC48[];
 
 
 /* Functions the game's units call across files. */
@@ -186,5 +186,5 @@ s32 File_GetSectorOrSize(void *arg0);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 extern s8 D_00222790[0x40];
 extern s8 D_00222A80[0x70];
-extern s32 gTaskRunBss_002F0F40[0x4];
+extern s32 task_run_bss_002F0F40[0x4];
 #endif

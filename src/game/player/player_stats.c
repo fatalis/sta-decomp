@@ -52,7 +52,7 @@ typedef struct {
     u8 x4A0[0x20];
 } Q;
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_Player_CalcAttack;
-extern u32 gGameMainSbss_00201E94;
+extern u32 game_main_sbss_00201E94;
 extern u8 D_00222A54[];
 void * PlayerData_Get(void);
 void * Item_GetTable(void);
@@ -126,13 +126,13 @@ void Player_UpdateEquipEffects(void) {
     u8 c;
     S9BA0 *p;
 
-    if (Player_GetEquipEffect(8, &c, 0, 0) && c && gGameMainSbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(8, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         Player_AddHp(1);
     }
-    if (Player_GetEquipEffect(9, &c, 0, 0) && c && gGameMainSbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(9, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         Player_AddHp(-1);
     }
-    if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && gGameMainSbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
         p->x6++;
         if (p->x6 < 0) {
@@ -142,7 +142,7 @@ void Player_UpdateEquipEffects(void) {
             p->x6 = p->x2;
         }
     }
-    if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && gGameMainSbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
         p->x6--;
         if (p->x6 < 0) {
@@ -271,7 +271,7 @@ void Player_UpdateStatusDamage(void) {
     r = (void *)Player_GetBodyState();
     n = 0;
     d = 0;
-    if (gGameMainSbss_00201E94 % 30 == 0 && r != NULL) {
+    if (game_main_sbss_00201E94 % 30 == 0 && r != NULL) {
         switch (lvlA()) {
         case 1:
             n = 3;

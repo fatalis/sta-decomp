@@ -41,8 +41,8 @@ typedef struct { u8 pad0[0x40]; M_MapObj_Create **x40; M_MapObj_Create **x44; s3
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[0x16]; } S;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 x12; u8 pad13; u16 x14; u8 pad16[0x2A]; } T;
 typedef struct { u8 pad0[0x10]; s32 x10; } C10;
-extern MapObjArea *gMapObjectAllSbss_002022D4;
-extern MapObjArea **gMapSbss_00201E80[2];
+extern MapObjArea *map_object_all_sbss_002022D4;
+extern MapObjArea **map_sbss_00201E80[2];
 void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
 void MapObj_CheckProximity(A *, s32 *, s32, s32);
@@ -190,7 +190,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             b->f51.c--;
         }
         if (flag) {
-            gMapObjectAllSbss_002022D4 = o;
+            map_object_all_sbss_002022D4 = o;
             Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prevFrame, Trap_Attack);
         }
         sk = (s8 *)Mdl_GetFrameData((void *)(h));
@@ -301,14 +301,14 @@ void MapObj_InitAnim(s8 *p, u32 i) {
         break;
     }
     if (((BF8 *)(e + 0x50))->b2) {
-        Mdl_AnimateSel(s, *(u16 *)(s + 8), *(f32 *)(s + 0xC), !(gSfxAllSbss_00201F2C != 0));
+        Mdl_AnimateSel(s, *(u16 *)(s + 8), *(f32 *)(s + 0xC), !(sfx_all_sbss_00201F2C != 0));
         Mdl_ResetBones(m);
     }
     ((BF51 *)(e + 0x51))->v = 2;
 }
 
-#define CC (((C_MapObj_SpawnContainedItem ***)&gMapSbss_00201E80)[2])
-#define DD (((C_MapObj_SpawnContainedItem ***)&gMapSbss_00201E80)[3])
+#define CC (((C_MapObj_SpawnContainedItem ***)&map_sbss_00201E80)[2])
+#define DD (((C_MapObj_SpawnContainedItem ***)&map_sbss_00201E80)[3])
 
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift) {
     s32 k;
@@ -323,7 +323,7 @@ void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, vo
     if (!Inventory_CountItem(id, 0)) return;
     Map_DecodeTransform(m, &a, &b, &d);
     if (lift) a.y -= 20.0f;
-    ItemObj_SpawnFromMap(gMapSbss_00201E80[k + 2], id, &a, &b, f);
+    ItemObj_SpawnFromMap(map_sbss_00201E80[k + 2], id, &a, &b, f);
 }
 #undef CC
 #undef DD
@@ -375,14 +375,14 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
         e->x40 = (M_MapObj_Create **)Mdl_CreateInstance((s32 *)(a0), (MdlRes **)(((Word4B *)o->animations)[id].x0), (s32)(-1), (s32)(-1));
         (*e->x40)->x24.f.b2 = 0;
         for (k = 0; k < 2; k++) {
-            gSfxAllSbss_00201F2C = k;
+            sfx_all_sbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur(*e->x40, e);
         }
         if (t->x12.f.b3 && ((T *)o->nodes)[t->x6].x0 < o->x80) {
             e->x44 = (M_MapObj_Create **)Mdl_CreateInstance((s32 *)(a0), (MdlRes **)(((Word4B *)o->animations)[((T *)o->nodes)[t->x6].x0].x0), (s32)(-1), (s32)(-1));
             (*e->x44)->x24.f.b2 = 0;
             for (k = 0; k < 2; k++) {
-                gSfxAllSbss_00201F2C = k;
+                sfx_all_sbss_00201F2C = k;
                 Mdl_UpdateBoneMatricesCur(*e->x44, e);
             }
         }

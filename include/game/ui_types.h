@@ -52,7 +52,7 @@ typedef struct {
     };
 } UiColor;
 
-/* A menu animation (gUiGaugeBss_00486990). */
+/* A menu animation (ui_gauge_bss_00486990). */
 typedef struct {
     union {             /* 0x000 */
         s8 x0[0x4c];
@@ -61,7 +61,7 @@ typedef struct {
     };
 } UiAnim;
 
-/* A compass marker (gHudMarkerBss_004B4BE0). */
+/* A compass marker (hud_marker_bss_004B4BE0). */
 typedef struct {
     s32 x0;
     s32 x4;

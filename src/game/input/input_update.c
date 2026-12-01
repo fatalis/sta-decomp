@@ -44,7 +44,7 @@ void Input_Update(s32 port) {
     u32 i;
     u32 mode;
 
-    state = &gMenuBss_00317230[port];
+    state = &menu_bss_00317230[port];
     if (state->settleFrames > 0) {
         clearInput(state);
         state->settleFrames--;
@@ -130,4 +130,4 @@ void Input_Update(s32 port) {
 }
 
 /* .bss */
-InputPort gMenuBss_00317230[2];
+InputPort menu_bss_00317230[2];

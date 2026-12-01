@@ -42,7 +42,7 @@ void Inventory_Sort(void) {
     s16 v;
     s32 k;
 
-    switch (gShopBss_004A3318[0]) {
+    switch (shop_bss_004A3318[0]) {
     case 0:
         break;
     case 1: {
@@ -52,7 +52,7 @@ void Inventory_Sort(void) {
         requested = D_004A3312[0];
         if (requested == 0) break;
         quantity = (s16)requested;
-        id = gShopBss_004A3310[0];
+        id = shop_bss_004A3310[0];
         e = &Item_GetTable()[id];
         Inventory_GetSlot(id);
         Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
@@ -81,7 +81,7 @@ void Inventory_Sort(void) {
     }
     case 2:
         Player_RecalcStats(3);
-        id = gShopBss_004A3310[0];
+        id = shop_bss_004A3310[0];
         Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
         Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
         Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
@@ -100,7 +100,7 @@ void Inventory_Sort(void) {
         break;
     case 3:
         n = D_004A3312[0];
-        id = gShopBss_004A3310[0];
+        id = shop_bss_004A3310[0];
         Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
         Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
         Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
@@ -109,7 +109,7 @@ void Inventory_Sort(void) {
         break;
     case 4:
         n = D_004A3312[0];
-        id = gShopBss_004A3310[0];
+        id = shop_bss_004A3310[0];
         Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
         Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
         Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
@@ -118,8 +118,8 @@ void Inventory_Sort(void) {
         Inventory_GetSlot(id)->x4 -= n;
         break;
     case 5:
-        p = Inventory_GetEntry(*(s16 *)gShopBss_004A3310);
-        id = gShopBss_004A3310[0];
+        p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
+        id = shop_bss_004A3310[0];
         Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
         Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
         Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
@@ -136,8 +136,8 @@ void Inventory_Sort(void) {
         u16 u;
         s32 id;
 
-        p = Inventory_GetEntry(*(s16 *)gShopBss_004A3310);
-        u = gShopBss_004A3310[0];
+        p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
+        u = shop_bss_004A3310[0];
         e3 = &Item_GetTable()[id = u];
         PlayerData_Get()->h4 -= equipmentCost(id);
         if (e3->xA == 1) {
@@ -149,5 +149,5 @@ void Inventory_Sort(void) {
         break;
     }
     }
-    gShopBss_004A3318[0] = 0;
+    shop_bss_004A3318[0] = 0;
 }

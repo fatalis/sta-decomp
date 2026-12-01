@@ -11,7 +11,7 @@
 #define SADR 0x80
 #define SPR 0x70000000
 
-extern s32 gDmaBss_00483100[0xc00];
+extern s32 dma_bss_00483100[0xc00];
 
 static inline void Dma_Wait(void) {
     DMA_WAIT_CPCOND0();
@@ -89,11 +89,11 @@ void Dma_SprClear(u32 dst, u32 size) {
     }
 }
 
-/* load the scratchpad from gDmaBss_00483100 */
+/* load the scratchpad from dma_bss_00483100 */
 void Dma_SprInit(void) {
     REG(D_PCR) = 0xFFFFFC00;
     REG(D_STAT) = 0x200;
-    REG(D9 + MADR) = (u32)gDmaBss_00483100;
+    REG(D9 + MADR) = (u32)dma_bss_00483100;
     REG(D9 + QWC) = 0x300;
     REG(D9 + SADR) = SPR;
     REG(D_PCR) |= 0x200;
@@ -103,8 +103,8 @@ void Dma_SprInit(void) {
 
 void memset(s32 *, s32, s32);        /* extern */
 void Dma_ClearBuffer(void) {
-    memset(gDmaBss_00483100, 0, 0x3000);
+    memset(dma_bss_00483100, 0, 0x3000);
 }
 
 /* .bss */
-s32 gDmaBss_00483100[0xc00];
+s32 dma_bss_00483100[0xc00];

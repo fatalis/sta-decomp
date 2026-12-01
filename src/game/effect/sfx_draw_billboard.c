@@ -13,12 +13,12 @@ typedef struct { u8 pad[0x4C]; f32 x4C; u8 pad50[0x120 - 0x50]; } B;
 typedef struct { f32 x, y, z; u8 pad[0x2B - 12]; u8 a; u8 pad2[4]; } C;
 typedef struct { C c[2]; } CC;
 typedef struct { u8 pad[0x20]; f32 x20; f32 x24; f32 x28; f32 x2C; } R;
-extern s32 gSfxAllSbss_00201F2C;
-extern s32 gSfxDrawBillboardSbss_00201F40;
-extern B *gSfxSystemSbss_00201FC0;
-extern CC *gSfxAllSbss_00201FD0;
-extern FxLink *gSfxSystemSbss_00201FD4;
-extern f32 gMatrixFromData_001F2160[0x4];
+extern s32 sfx_all_sbss_00201F2C;
+extern s32 sfx_draw_billboard_sbss_00201F40;
+extern B *sfx_system_sbss_00201FC0;
+extern CC *sfx_all_sbss_00201FD0;
+extern FxLink *sfx_system_sbss_00201FD4;
+extern f32 matrix_from_data_001F2160[0x4];
 f32 Vec_Distance(Vec *, Vec *);
 
 void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
@@ -78,14 +78,14 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     GsPkt_SetReg(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
     GsPkt_SetReg(0x49, th);
     GsPkt_Flush();
-    for (idx = sub->x8; idx != 0xFFFF; idx = gSfxSystemSbss_00201FD4[idx].sibling) {
-        bp = &gSfxSystemSbss_00201FC0[idx];
-        cp = &gSfxAllSbss_00201FD0[idx];
+    for (idx = sub->x8; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
+        bp = &sfx_system_sbss_00201FC0[idx];
+        cp = &sfx_all_sbss_00201FD0[idx];
         if (!m->a0) {
-            pa = &cp->c[gSfxAllSbss_00201F2C].a;
-            t.x = cp->c[gSfxAllSbss_00201F2C].x;
-            t.y = cp->c[gSfxAllSbss_00201F2C].y;
-            t.z = cp->c[gSfxAllSbss_00201F2C].z;
+            pa = &cp->c[sfx_all_sbss_00201F2C].a;
+            t.x = cp->c[sfx_all_sbss_00201F2C].x;
+            t.y = cp->c[sfx_all_sbss_00201F2C].y;
+            t.z = cp->c[sfx_all_sbss_00201F2C].z;
             t.w = 1.0f;
             r = (R *)Map_GetDefaultLight();
             lo = r->x20;
@@ -93,11 +93,11 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
             a0 = r->x28;
             a1 = r->x2C;
             ok = 0;
-            if (gPlayerSbss_002022E4 && gPlayerSbss_002022E4->unk518) ok = 1;
+            if (player_sbss_002022E4 && player_sbss_002022E4->unk518) ok = 1;
             if (ok) {
-                ap = &gPlayerSbss_002022E4->body->ctl.pos;
+                ap = &player_sbss_002022E4->body->ctl.pos;
             } else {
-                ap = gMatrixFromData_001F2160;
+                ap = matrix_from_data_001F2160;
             }
             f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
             if (1.0f < f) f = 1.0f;
@@ -107,8 +107,8 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             *pa = u2fScale(*pa, g);
         }
         fl = m->g7;
-        ofs = gSfxDrawBillboardSbss_00201F40;
-        c = &cp->c[gSfxAllSbss_00201F2C];
+        ofs = sfx_draw_billboard_sbss_00201F40;
+        c = &cp->c[sfx_all_sbss_00201F2C];
         {
             Qword *q = (Qword *)GsPkt_Alloc(6);
             tag.q = 0;

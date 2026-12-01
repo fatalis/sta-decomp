@@ -24,16 +24,16 @@ typedef struct {
 } Big_Save_BuildGame;
 typedef SaveRec Rec_Save_BuildOptions;
 typedef struct { Rec_Save_BuildOptions r0; u8 x20[0x10]; Rec_Save_BuildOptions r1; u8 pad[0x80]; Rec_Save_BuildOptions r2; } Big_Save_BuildOptions;
-extern PlayerData *gPlayerData_00201DC0;
-extern Rec_Save_InitNewGame *gSaveByteSdata_00201DC4;
+extern PlayerData *player_data_00201DC0;
+extern Rec_Save_InitNewGame *save_byte_sdata_00201DC4;
 void * PlayerData_Get(void);
 
 u8 Save_GetByte2E(void) {
-    return gPlayerData_00201DC0->x2E;
+    return player_data_00201DC0->x2E;
 }
 
 u8 Save_GetByte2F(void) {
-    return gPlayerData_00201DC0->x2F;
+    return player_data_00201DC0->x2F;
 }
 
 static inline Slot *slot(s16 id) {
@@ -41,7 +41,7 @@ static inline Slot *slot(s16 id) {
     if (0 > id || id >= 0x400) {
         s = NULL;
     } else {
-        s = &gPlayerData_00201DC0->slot[id];
+        s = &player_data_00201DC0->slot[id];
     }
     return s;
 }
@@ -51,15 +51,15 @@ void Save_InitNewGame(void) {
     s32 i;
     sv = PlayerData_Get();
     for (i = 0; i < 0x2A; i++) {
-        memset(gSaveByteSdata_00201DC4[i].x0, 0, 0x20);
-        memset(gSaveByteSdata_00201DC4[i].x20, 0, 0x20);
-        memset(gSaveByteSdata_00201DC4[i].x40, 0, 8);
-        memset(gSaveByteSdata_00201DC4[i].x60, 0, 0x120);
-        memset(gSaveByteSdata_00201DC4[i].x180, 0, 0x40);
+        memset(save_byte_sdata_00201DC4[i].x0, 0, 0x20);
+        memset(save_byte_sdata_00201DC4[i].x20, 0, 0x20);
+        memset(save_byte_sdata_00201DC4[i].x40, 0, 8);
+        memset(save_byte_sdata_00201DC4[i].x60, 0, 0x120);
+        memset(save_byte_sdata_00201DC4[i].x180, 0, 0x40);
     }
-    memset(&gSaveByteSdata_00201DC4[0x2A], 0, 0x20);
-    gPlayerData_00201DC0->x2E = 1;
-    gPlayerData_00201DC0->x2F = 10;
+    memset(&save_byte_sdata_00201DC4[0x2A], 0, 0x20);
+    player_data_00201DC0->x2E = 1;
+    player_data_00201DC0->x2F = 10;
     for (i = 0x1F; i <= 0x31; i++) {
         memset(&sv->xA0[i], 0, 4);
         memset(slot(i), 0, 8);
@@ -185,12 +185,12 @@ void Save_BuildGame(Big_Save_BuildGame *b) {
     Inventory_AddItem(0x3B7, 1);
     Inventory_AddItem(0x3C7, 1);
     Inventory_AddItem(0x3C9, 1);
-    init_Save_BuildGame(&b->r0, gSaveParseRodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);
-    init_Save_BuildGame(&b->r1, gSaveParseRodata_001FD9A8, 0x49E0, 0x49D0, 0x49C0);
-    init_Save_BuildGame(&b->r2, gSaveParseRodata_001FD9B0, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->r3, gSaveParseRodata_001FD9B8, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->r4, gSaveParseRodata_001FD9C0, 0x2020, 0x2010, 0x2000);
-    init_Save_BuildGame(&b->r5, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
+    init_Save_BuildGame(&b->r0, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);
+    init_Save_BuildGame(&b->r1, save_parse_rodata_001FD9A8, 0x49E0, 0x49D0, 0x49C0);
+    init_Save_BuildGame(&b->r2, save_parse_rodata_001FD9B0, 0xA0, 0x90, 0x80);
+    init_Save_BuildGame(&b->r3, save_parse_rodata_001FD9B8, 0xA0, 0x90, 0x80);
+    init_Save_BuildGame(&b->r4, save_parse_rodata_001FD9C0, 0x2020, 0x2010, 0x2000);
+    init_Save_BuildGame(&b->r5, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
@@ -221,7 +221,7 @@ void Save_BuildOptions(s8 * b_in) {
     b->x20[7] = 0;
     b->x20[8] = 1;
     b->x20[9] = 1;
-    init_Save_BuildOptions(&b->r0, gSaveParseRodata_001FD990, 0x30, 0x20, 0x10);
-    init_Save_BuildOptions(&b->r1, gSaveParseRodata_001FD998, 0xA0, 0x90, 0x80);
-    init_Save_BuildOptions(&b->r2, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
+    init_Save_BuildOptions(&b->r0, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
+    init_Save_BuildOptions(&b->r1, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
+    init_Save_BuildOptions(&b->r2, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }

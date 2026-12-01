@@ -52,7 +52,7 @@ that differs, such as `0.01745f` or `3.141592f`, stays one). The copies of the
 decompiler's helper bodies are one each: `u2f`, `umin`, `isZero`, `clamp`,
 `u2fScale` (common.h), `Player_GetCtl` (actor.h), and the table search
 `MapState_FindSlot` (save/map_state.c). Duplicate records: the item table (the `Item_GetTable` return value, the global
-`gItemObjectSbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
+`item_object_sbss_002022B0`) is one `ItemDefinition` in item.h, merged from its views
 (42 units; the rest of its views still local, since the merged struct has no fields
 at 0x08-0x80 for them). Records whose bodies are identical under different names
 become one shared record in common.h, named by shape (`Word2`, `Byte4`, `Rec20`; a
@@ -366,7 +366,7 @@ true now:
   and `data_aliases.txt` as `OWNER + offset`. It drops what an object
   defines or nothing uses, and keeps sizes, out-of-image addresses and the
   load address absolute. Biased bases are written by hand in
-  `linker_syms.txt` (`D_001FE918 = gGfxUploadRodata_001FE994 - 0x7C`).
+  `linker_syms.txt` (`D_001FE918 = gfx_upload_rodata_001FE994 - 0x7C`).
 - **Data is C.** Pointers in `src/game/data/` are relocated `(s32)SYM`
   initialisers, jump tables of asm functions are function + offset, and
   folded `.bss` fields are aliases of their object. Each data-only unit is

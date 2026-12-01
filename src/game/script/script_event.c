@@ -4,30 +4,30 @@
 typedef struct { u8 b[0x258]; } R;
 /* a view of ScriptMgr, not merged */
 typedef struct { s32 id; u32 n; s32 a; s32 b; s32 x10; u8 m[0x200]; u8 k[0x80]; R r[1]; } H;
-extern ScriptMgr *gScriptEventSbss_00201FA4;
-extern ScriptSlot *gEnemyScriptSbss_00201FA8;
+extern ScriptMgr *script_event_sbss_00201FA4;
+extern ScriptSlot *enemy_script_sbss_00201FA8;
 
 s32 Script_RunEvent(ScriptMgr * o, s32 i) {
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
     s32 r;
-    save = gScriptEventSbss_00201FA4;
-    save2 = gEnemyScriptSbss_00201FA8;
-    gScriptEventSbss_00201FA4 = o;
+    save = script_event_sbss_00201FA4;
+    save2 = enemy_script_sbss_00201FA8;
+    script_event_sbss_00201FA4 = o;
     r = 0;
     if (o->slots[i].event) {
         s = &o->slots[i];
-        gEnemyScriptSbss_00201FA8 = s;
+        enemy_script_sbss_00201FA8 = s;
         if (s->wait == 0) {
             r = Script_Exec(o, s);
             if (r == 0) s->event = 0;
         } else {
             s->wait--;
         }
-        gEnemyScriptSbss_00201FA8 = save2;
+        enemy_script_sbss_00201FA8 = save2;
     }
-    gScriptEventSbss_00201FA4 = save;
+    script_event_sbss_00201FA4 = save;
     return r;
 }
 
@@ -39,22 +39,22 @@ s32 Script_RunAll(s32 o_in) {
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
-    save = gScriptEventSbss_00201FA4;
-    gScriptEventSbss_00201FA4 = o;
+    save = script_event_sbss_00201FA4;
+    script_event_sbss_00201FA4 = o;
     for (i = 0; i < o->count; i++) {
         if (o->slots[i].event) {
-            save2 = gEnemyScriptSbss_00201FA8;
+            save2 = enemy_script_sbss_00201FA8;
             s = &o->slots[i];
-            gEnemyScriptSbss_00201FA8 = s;
+            enemy_script_sbss_00201FA8 = s;
             if (s->wait == 0) {
                 if (Script_Exec(o, s) == 0) s->event = 0;
             } else {
                 s->wait--;
             }
-            gEnemyScriptSbss_00201FA8 = save2;
+            enemy_script_sbss_00201FA8 = save2;
         }
     }
-    gScriptEventSbss_00201FA4 = save;
+    script_event_sbss_00201FA4 = save;
     return 0;
 }
 

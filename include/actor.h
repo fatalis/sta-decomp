@@ -1,6 +1,6 @@
 /* Actors: the player (id 0) and the enemies. EnemyData_Alloc allocates
- * one (0x750) and puts its handle in a slot of gEnemyListBss_004A4570; the player's
- * is also gPlayerSbss_002022E4. Members named by offset are not understood. */
+ * one (0x750) and puts its handle in a slot of enemy_list_bss_004A4570; the player's
+ * is also player_sbss_002022E4. Members named by offset are not understood. */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -373,8 +373,8 @@ typedef struct Actor {
     u8 x714[0x3C];
 } Actor;
 
-extern Actor *gPlayerSbss_002022E4;
+extern Actor *player_sbss_002022E4;
 
-static inline ActorCtl *Player_GetCtl(void) { if (gPlayerSbss_002022E4 == 0) return 0; if (gPlayerSbss_002022E4->unk518 == 0) return 0; return &gPlayerSbss_002022E4->body->ctl; }
+static inline ActorCtl *Player_GetCtl(void) { if (player_sbss_002022E4 == 0) return 0; if (player_sbss_002022E4->unk518 == 0) return 0; return &player_sbss_002022E4->body->ctl; }
 
 #endif

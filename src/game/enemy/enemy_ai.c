@@ -233,8 +233,8 @@ void Enemy_InitState(Actor *a0) {
     Enemy_Set5C8(a0, 0.5f);
     Enemy_Set5C0(a0, 0.0f);
     if (a0->unk4A8 == 0) {
-        a0->unk710 = gEnemyAiSbss_00201F10;
-        gEnemyAiSbss_00201F10++;
+        a0->unk710 = enemy_ai_sbss_00201F10;
+        enemy_ai_sbss_00201F10++;
     }
     EnemyScr_EventInit(a0);
 }

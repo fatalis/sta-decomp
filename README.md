@@ -88,14 +88,14 @@ To rename a function, replace the name as a whole identifier in `src/`,
 
 ## Data names
 
-Game data keeps splat's `D_<ADDR>` until what it is is settled; then it is
-named `g<Name>_<ADDR>` (no certainty digit, so it never reads as a
-function), for example `gMcState_004B63B8`. An object whose owner is known
-but not its purpose is named after the owner unit and its section
-(`gGsPacketBss_002F1194`); rename it once its purpose is settled. `config/game_data_names.txt`
-lists the names and `tools/apply_data_names.py` applies them to the tree
-(sources, config); rerun the split afterwards
-(`rm -rf asm; ./build.sh`) so `asm/` has them too.
+Game data keeps splat's `D_<ADDR>` until what it is is settled. A named
+object is snake_case and, for now, keeps its address as a suffix:
+`mc_state_004B63B8`. An object whose owner is known but not its purpose is
+named after the owner unit and its section (`gs_packet_bss_002F1194`); it
+gets a real name once its purpose is settled. There is no separate list of
+names: to rename an object, replace the name as a whole identifier in `src/`,
+`include/` and `config/` and rebuild from a fresh split (`rm -rf asm build &&
+./build.sh`) so `asm/` has it too.
 
 ## Adding library units
 
