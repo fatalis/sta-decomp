@@ -17,6 +17,7 @@
 #include "game/item.h"
 #include "game/entity.h"
 #include "game/player.h"
+#include "game/texture.h"
 
 typedef f32 Mtx_Enemy_GetAttachMatrix[4][4];
 
@@ -809,7 +810,7 @@ void Enemy_Destroy(s32 a0_in) {
             }
         }
         if ((*q)->x3C.b4) {
-            Tex_ReleaseList((*q)->x10);
+            Tex_ReleaseList((MemPoolBlock *)(*q)->x10);
         }
         if (((s32)p->body->inst) != 0) {
             Mdl_DestroyInstance(enemy_list_sbss_00202280, (s32 **)(((s32)p->body->inst)));

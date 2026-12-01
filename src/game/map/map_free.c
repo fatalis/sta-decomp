@@ -9,6 +9,7 @@
 #include "sdk/libvu0.h"
 #include "game/model.h"
 #include "game/math.h"
+#include "game/texture.h"
 
 typedef struct {
     f32 v[4];
@@ -87,7 +88,7 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_ReleaseTexAnims(o);
         if ((*o)->b4) {
-            Tex_ReleaseList((*o)->base_i);
+            Tex_ReleaseList((MemPoolBlock *)(*o)->base_i);
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
@@ -97,7 +98,7 @@ void Map_FreeArea(MapObjArea **a0) {
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
         if ((*o)->b4) {
-            Tex_ReleaseList((*o)->base_i);
+            Tex_ReleaseList((MemPoolBlock *)(*o)->base_i);
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), o);
     } else if (s->unk_24) {

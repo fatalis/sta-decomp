@@ -4,8 +4,6 @@
 #include "sdk/string.h"
 #include "game/gfx.h"
 
-extern u8 texture_hash_bss_0047F080[];
-
 s32 Vram_AllocBlock(s16);
 
 void Vram_Init(s32 a0, s32 a1) {

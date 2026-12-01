@@ -8,30 +8,6 @@
 #include "sdk/eekernel.h"
 
 typedef struct {
-    u64 SBP : 14;
-    u64 p0 : 2;
-    u64 SBW : 6;
-    u64 p1 : 2;
-    u64 SPSM : 6;
-    u64 p2 : 2;
-    u64 DBP : 14;
-    u64 p3 : 2;
-    u64 DBW : 6;
-    u64 p4 : 2;
-    u64 DPSM : 6;
-    u64 p5 : 2;
-} Bbuf;
-
-typedef struct {
-    u8 pad0[8];
-    s32 off[7];
-    s32 x24;
-    Bbuf bb;
-    Bbuf pb;
-    u8 pad38[8];
-} M;
-
-typedef struct {
     Texture *t;
     s32 x4;
     s32 x8;
@@ -69,24 +45,6 @@ typedef struct {
 } B_Tex_FlushLayer;
 
 typedef struct {
-    u64 pad : 14;
-    u64 lv : 6;
-    u64 ty : 6;
-    u64 rest : 38;
-} A0;
-
-typedef struct {
-    u16 lo : 4;
-    u16 ty : 6;
-    u16 hi : 6;
-} C;
-
-typedef struct {
-    u8 lv : 6;
-    u8 hi : 2;
-} B_Tex_SetTex0;
-
-typedef struct {
     u32 a10;
     u32 a14;
     u32 a18;
@@ -102,11 +60,6 @@ typedef union {
     TexInfo t;
 } U_TexInfo;
 
-typedef struct {
-    u8 pad[0x4C];
-    s32 x4C;
-} Q50;
-
 extern s16 D_00222A1A[];
 extern U_TexInfo texture_bss_00438A10;
 extern u8 texture_bss_00438A30[0x40];
@@ -121,7 +74,7 @@ extern volatile u16 texture_bss_00438A1C[];
 void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 u16 Vram_AllocForTex(Texture *arg0, u16 arg1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
-void GsPkt_AddRegData(s32, Bbuf);
+void GsPkt_AddRegData(s32, GsBitbltbuf);
 s16 Vram_AllocBlock(s32);
 
 /* .bss */
@@ -137,17 +90,17 @@ void Tex_Upload(A *a0) {
     s32 d;
     Texture *t;
     s32 base;
-    M *m;
+    TtixEntry *m;
     s32 dbp;
     u32 dbw;
-    s32 *o;
+    s32 i;
     u32 off;
     s16 n;
     s16 f;
     u16 v;
-    Bbuf bb1;
-    Bbuf bb2;
-    Bbuf bb3;
+    GsBitbltbuf bb1;
+    GsBitbltbuf bb2;
+    GsBitbltbuf bb3;
     Tag tag;
     Tag *p;
 
@@ -167,8 +120,8 @@ void Tex_Upload(A *a0) {
             texture_bss_004830C0.unk_28++;
             texture_bss_004830C0.unk_2C++;
             GsPkt_BeginADDirect();
-            GsPkt_AddRegData(0x14, *(Bbuf *)&t->tex1);
-            GsPkt_AddRegData(6, *(Bbuf *)&t->tex0);
+            GsPkt_AddRegData(0x14, *(GsBitbltbuf *)&t->tex1);
+            GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
             GsPkt_EndADDirect();
             n = t->block;
             if (n != texture_bss_004830C0.busy_head) {
@@ -203,11 +156,12 @@ void Tex_Upload(A *a0) {
             t->block = v;
             off = vram_blocks_0047F0C0[v].off;
             base = (s32)t->file->addr + t->offset;
-            m = (M *)(t->index * 0x50 + ((s32)t->file->addr + t->offset) + 0x10);
+            m = (TtixEntry *)(t->index * sizeof(TtixEntry) + ((s32)t->file->addr + t->offset) +
+                              0x10);
             d = t->file->dest - t->file->addr;
             h = (t->unk_2C + 15) >> 4;
             dbp = off + ((t->palette_size + 15) >> 4);
-            bb1 = m->bb;
+            bb1 = m->image_bitbltbuf;
             GsPkt_BeginADDirect();
             bb1.DBP = dbp;
             dbw = bb1.DBW;
@@ -215,11 +169,11 @@ void Tex_Upload(A *a0) {
             GsPkt_EndADDirect();
             p = (Tag *)GsPkt_AllocDirect(1);
             tag.s.a = 0x50000000;
-            tag.s.b = d + (base + m->off[0]);
+            tag.s.b = d + (base + m->level_off[0]);
             tag.s.c = 0;
             *p = tag;
             GsPkt_Nop();
-            for (o = (s32 *)m; o[3] != 0; o++) {
+            for (i = 0; m->level_off[i + 1] != 0; i++) {
                 dbp += h;
                 h >>= 2;
                 if (h == 0) {
@@ -229,7 +183,7 @@ void Tex_Upload(A *a0) {
                 if (dbw == 0) {
                     dbw = 1;
                 }
-                bb2 = m->bb;
+                bb2 = m->image_bitbltbuf;
                 GsPkt_BeginADDirect();
                 bb2.DBP = dbp;
                 bb2.DBW = dbw;
@@ -237,35 +191,35 @@ void Tex_Upload(A *a0) {
                 GsPkt_EndADDirect();
                 p = (Tag *)GsPkt_AllocDirect(1);
                 tag.s.a = 0x50000000;
-                tag.s.b = d + (base + o[3]);
+                tag.s.b = d + (base + m->level_off[i + 1]);
                 tag.s.c = 0;
                 *p = tag;
                 GsPkt_Nop();
             }
-            if (m->x24 != 0) {
-                bb3 = m->pb;
+            if (m->palette_off != 0) {
+                bb3 = m->palette_bitbltbuf;
                 GsPkt_BeginADDirect();
                 bb3.DBP = off;
                 GsPkt_AddRegData(0x50, bb3);
                 GsPkt_EndADDirect();
                 p = (Tag *)GsPkt_AllocDirect(1);
                 tag.s.a = 0x50000000;
-                tag.s.b = d + (base + m->x24);
+                tag.s.b = d + (base + m->palette_off);
                 tag.s.c = 0;
                 *p = tag;
                 GsPkt_Nop();
             }
             GsPkt_BeginADDirect();
-            GsPkt_AddRegData(0x14, *(Bbuf *)&t->tex1);
+            GsPkt_AddRegData(0x14, *(GsBitbltbuf *)&t->tex1);
             t->tex0.TBP0 = off + ((t->palette_size + 15) >> 4);
             t->tex0.CBP = off;
-            if (m->x24 != 0) {
+            if (m->palette_off != 0) {
                 t->tex0.CLD = 2;
-                GsPkt_AddRegData(6, *(Bbuf *)&t->tex0);
+                GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
                 t->tex0.CLD = 4;
             } else {
                 t->tex0.CLD = 0;
-                GsPkt_AddRegData(6, *(Bbuf *)&t->tex0);
+                GsPkt_AddRegData(6, *(GsBitbltbuf *)&t->tex0);
             }
             GsPkt_EndADDirect();
             texture_bss_004830C0.unk_28++;
@@ -329,33 +283,33 @@ void Tex_FlushLayer(u32 a) {
     }
 }
 
-void Tex_SetTex0(s8 *arg0, s32 arg1, s8 *arg2) {
-    M2C_FIELD(arg0, u64 *, 0) = M2C_FIELD(arg2, u64 *, 0x40);
-    M2C_FIELD(arg0, u64 *, 8) = M2C_FIELD(arg2, u64 *, 0x48);
-    Tex_CalcVramSize(M2C_FIELD(arg0, GsTexture0 *, 0), M2C_FIELD(arg0, GsTexture1 *, 8));
-    if (M2C_FIELD(arg2, s32 *, 0x24) == 0) {
+void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e) {
+    tex->tex0 = e->tex0;
+    tex->tex1 = e->tex1;
+    Tex_CalcVramSize(tex->tex0, tex->tex1);
+    if (e->palette_off == 0) {
         texture_bss_00438A18[0] = 0;
     }
-    M2C_FIELD(arg0, s16 *, 0x2A) = (s32)texture_bss_00438A10.t.a10;
-    M2C_FIELD(arg0, s16 *, 0x2C) = texture_bss_00438A14[0];
-    M2C_FIELD(arg0, s16 *, 0x2E) = texture_bss_00438A18[0];
-    M2C_FIELD(arg2, s8 **, 0x38) = arg0;
-    ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = texture_bss_00438A1C[0] >> 6;
-    if (((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv <= 0) {
-        ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = 1;
+    tex->image_size = texture_bss_00438A10.t.a10;
+    tex->unk_2C = texture_bss_00438A14[0];
+    tex->palette_size = texture_bss_00438A18[0];
+    e->tex = tex;
+    e->image_bitbltbuf.DBW = texture_bss_00438A1C[0] >> 6;
+    if (e->image_bitbltbuf.DBW <= 0) {
+        e->image_bitbltbuf.DBW = 1;
     }
-    if (((A0 *)arg0)->ty == 0x13 || ((A0 *)arg0)->ty == 0x14) {
-        if (((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv < 2) {
-            ((B_Tex_SetTex0 *)(arg2 + 0x2E))->lv = 2;
+    if (tex->tex0.PSM == 0x13 || tex->tex0.PSM == 0x14) {
+        if (e->image_bitbltbuf.DBW < 2) {
+            e->image_bitbltbuf.DBW = 2;
         }
     }
-    ((A0 *)arg0)->lv = texture_bss_00438A1C[0] >> 6;
-    if (((A0 *)arg0)->lv == 0) {
-        ((A0 *)arg0)->lv = 1;
+    tex->tex0.TBW = texture_bss_00438A1C[0] >> 6;
+    if (tex->tex0.TBW == 0) {
+        tex->tex0.TBW = 1;
     }
-    if (((C *)(arg0 + 2))->ty == 0x13 || ((C *)(arg0 + 2))->ty == 0x14) {
-        if (((A0 *)arg0)->lv < 2) {
-            ((A0 *)arg0)->lv = 2;
+    if (tex->tex0.PSM == 0x13 || tex->tex0.PSM == 0x14) {
+        if (tex->tex0.TBW < 2) {
+            tex->tex0.TBW = 2;
         }
     }
 }
@@ -704,17 +658,17 @@ void Vram_FreeBlock(i) s16 i;
 
 s16 Tex_Release(Texture *p) {
     s16 idx = p - texture_hash_bss_004800C0;
-    Q50 *q;
+    TtixEntry *e;
 
     if (p->kind == 1) {
         {
-            u32 t = p->index * 0x50;
+            u32 t = p->index * sizeof(TtixEntry);
 
-            q = (Q50 *)(t + (s32)(p->file->addr + p->offset));
+            e = (TtixEntry *)(t + (s32)(p->file->addr + p->offset) + 0x10);
         }
-        q->x4C--;
-        if (q->x4C > 0) {
-            return q->x4C;
+        e->refs--;
+        if (e->refs > 0) {
+            return e->refs;
         }
     }
     texture_bss_004830C0.used_count--;
