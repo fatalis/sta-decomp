@@ -20,6 +20,20 @@ typedef struct {
     };
 } UiColor;
 
+/* What a menu handler gets each frame (the shop's confirm procs, MenuProc callbacks). */
+typedef struct {
+    s32 event; /* 0x00 what the handler switches on (0x16 every frame, 0x19 on entry) */
+    u32 buttons; /* 0x04 pressed: 0x2000 confirm, 0x4000 cancel */
+    u8 unk_8;
+    u8 unk_9;
+    u8 unk_A;
+    u8 unk_B;
+    u8 unk_C;
+    u8 unk_D;
+    u8 se_volume; /* 0x0E the volume the handler's Snd_PlaySe calls take */
+    u8 pad_F;
+} MenuEvent;
+
 /* The options (Option_Get*; Save_BuildOptions sets the defaults). */
 typedef struct {
     u8 brightness; /* 0..0x40, 0x20 neutral: ScreenFx_DrawBars brightens or darkens by it */

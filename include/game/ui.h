@@ -56,18 +56,6 @@ typedef struct {
 } Obj_Title_CheckSaveData;
 
 typedef struct {
-    s32 ev;
-    s32 btn;
-    u8 x8;
-    u8 x9;
-    u8 xA;
-    u8 xB;
-    u8 xC;
-    u8 xD;
-    u8 xE;
-} In;
-
-typedef struct {
     u8 pad0[0xA];
     u8 xA;
 } O_SaveMenu_HandleEvent;
@@ -207,41 +195,9 @@ typedef struct {
 
 typedef struct {
     s32 x0;
-    u32 flags;
-    char p8[2];
-    u8 bA;
-    char pB[3];
-    u8 bE;
-} Rec10g;
-
-typedef struct {
-    s32 x0;
     s32 x4;
     u8 x8;
 } Recca;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 xB;
-    u8 padC[2];
-    u8 xE;
-} Rec10h;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 x9;
-    u8 xA;
-    u8 xB;
-    u8 xC;
-    u8 xD;
-    u8 xE;
-} Rec10i;
 
 typedef struct {
     s32 x0;
@@ -358,7 +314,7 @@ void SaveMenu_UpdateCardFlags(s32, Flags8 *);
 void ShopMenu_DrawRingA(s32, s32, f32);
 void ShopMenu_DrawRingB(s32, f32);
 void ShopMenu_DrawRingC(s32, s32, f32);
-void Shop_Open(s32);
+void Shop_Open(MenuEvent *ev);
 void Shop_RecalcPrices(void);
 void Shop_ResetPrices(void);
 s32 Storage_GetEntry(s32);
@@ -502,12 +458,12 @@ void ItemMenu_Reset(s32 *unused0);
 void PauseMenu_Update(Word1 *m_in);
 void GameOver_Reset(s32 *unused0);
 void Notify_DrawBackground(u8 *arg0);
-void Shop_ConfirmRepair(s32 arg0_in);
-void Shop_ConfirmHeal(s32 a0_in);
-void Shop_WithdrawQuantity(s32 a0_in);
-void Shop_DepositQuantity(s32 a0_in);
-void Shop_ConfirmSell(s32 a0_in);
-void Shop_BuyQuantity(s32 a0_in);
+void Shop_ConfirmRepair(MenuEvent *ev);
+void Shop_ConfirmHeal(MenuEvent *ev);
+void Shop_WithdrawQuantity(MenuEvent *ev);
+void Shop_DepositQuantity(MenuEvent *ev);
+void Shop_ConfirmSell(MenuEvent *ev);
+void Shop_BuyQuantity(MenuEvent *ev);
 void Title_LoadGame(Reccb *p);
 void Title_PlayOpening(void *arg0);
 void Title_ResetOnEvent(void *arg0);

@@ -29,7 +29,7 @@ extern Flags8 shop_bss_004A332C[];
 extern f32 shop_draw_bss_004A433C[];
 
 void Shop_DrawStatus(u8 *a0, f32 f);
-void Shop_Update(In *in);
+void Shop_Update(MenuEvent *in);
 void Shop_BuildList(s32 a0, s32 a1);
 void Shop_LoadIcons(u32 a0);
 void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
@@ -211,7 +211,7 @@ void Shop_DrawStatus(u8 *a0, f32 f) {
     Menu_DrawItemFrame(f + shop_draw_sbss_00202228, mp(shop_draw_sbss_00202238));
 }
 
-void Shop_Open(s32 a0) {
+void Shop_Open(MenuEvent *ev) {
     s32 id;
     s32 x;
 
@@ -229,25 +229,25 @@ void Shop_Open(s32 a0) {
     }
     switch (shop_bss_004A331C[0]) {
     case 0:
-        Shop_Update((void *)a0);
+        Shop_Update(ev);
         break;
     case 1:
-        Shop_BuyQuantity(a0);
+        Shop_BuyQuantity(ev);
         break;
     case 2:
-        Shop_ConfirmSell(a0);
+        Shop_ConfirmSell(ev);
         break;
     case 3:
-        Shop_DepositQuantity(a0);
+        Shop_DepositQuantity(ev);
         break;
     case 4:
-        Shop_WithdrawQuantity(a0);
+        Shop_WithdrawQuantity(ev);
         break;
     case 5:
-        Shop_ConfirmHeal(a0);
+        Shop_ConfirmHeal(ev);
         break;
     case 6:
-        Shop_ConfirmRepair(a0);
+        Shop_ConfirmRepair(ev);
         break;
     }
 }
@@ -350,7 +350,7 @@ static inline void setup(void) {
     UiAnim_SetTarget(shop_draw_sbss_00202238, 1, shop_draw_bss_004A4330[0]);
 }
 
-void Shop_Update(In *in) {
+void Shop_Update(MenuEvent *in) {
     s32 mode;
     u8 k;
     s32 sel;
@@ -398,7 +398,7 @@ void Shop_Update(In *in) {
         shop_draw_bss_004A4330[0] = 0;
         id = -1;
     }
-    if (in->ev == 0x19) {
+    if (in->event == 0x19) {
         shop_draw_bss_004A4330[0] = 0;
         shop_draw_bss_004A4340[0].f.b3 = 0;
         shop_draw_bss_004A4340[0].f.b2 = 0;
@@ -423,10 +423,10 @@ void Shop_Update(In *in) {
         Shop_BuildList(6, cls_Shop_Update(mode));
         setup();
     }
-    if (in->ev != 0x16) {
+    if (in->event != 0x16) {
         return;
     }
-    btn = in->btn;
+    btn = in->buttons;
     if (btn & 0x10) {
         sel--;
         if (sel < 0) {
@@ -435,13 +435,13 @@ void Shop_Update(In *in) {
                 sel = 0;
             }
         }
-        in->btn = 0;
+        in->buttons = 0;
     } else if (btn & 0x40) {
         sel++;
         if (!(sel < shop_draw_sbss_00202224)) {
             sel = 0;
         }
-        in->btn = 0;
+        in->buttons = 0;
     } else if (btn & 0x480) {
         UiAnim_SetVisible(shop_draw_sbss_00202238, 0, 1);
         Menu_ResetDescScroll();
@@ -452,8 +452,8 @@ void Shop_Update(In *in) {
         shop_draw_sbss_00202238 = nx(shop_draw_bss_004A3320[0]);
         Shop_BuildList(shop_draw_sbss_00202238, cls_Shop_Update(mode));
         setup();
-        Snd_PlaySe(0x66, in->xE);
-        in->btn = 0;
+        Snd_PlaySe(0x66, in->se_volume);
+        in->buttons = 0;
         return;
     } else if (btn & 0x820) {
         UiAnim_SetVisible(shop_draw_sbss_00202238, 0, 1);
@@ -465,8 +465,8 @@ void Shop_Update(In *in) {
         shop_draw_sbss_00202238 = nx(shop_draw_bss_004A3320[0]);
         Shop_BuildList(shop_draw_sbss_00202238, cls_Shop_Update(mode));
         setup();
-        Snd_PlaySe(0x66, in->xE);
-        in->btn = 0;
+        Snd_PlaySe(0x66, in->se_volume);
+        in->buttons = 0;
         return;
     } else if (btn & 0x1000) {
         UiAnim_SetVisible(shop_draw_sbss_00202238, shop_draw_bss_004A4340[0].f.b2, 1);
@@ -476,13 +476,13 @@ void Shop_Update(In *in) {
         shop_draw_sbss_00202230 = 2;
         shop_draw_bss_004A4340[0].f.b2 = !shop_draw_bss_004A4340[0].f.b2;
         shop_draw_bss_004A433C[0] = 15.0f;
-        in->xC = shop_draw_bss_004A4340[0].f.b2;
-        Snd_PlaySe(0x67, in->xE);
-        in->btn = 0;
+        in->unk_C = shop_draw_bss_004A4340[0].f.b2;
+        Snd_PlaySe(0x67, in->se_volume);
+        in->buttons = 0;
     } else if (btn & 0x8000) {
         shop_draw_bss_004A4340[0].f.b3 = !shop_draw_bss_004A4340[0].f.b3;
-        Snd_PlaySe(0x67, in->xE);
-        in->btn = 0;
+        Snd_PlaySe(0x67, in->se_volume);
+        in->buttons = 0;
     } else if (btn & 0x2000) {
         if (shop_draw_sbss_00202224 > 0) {
             ok = 0;
@@ -501,7 +501,7 @@ void Shop_Update(In *in) {
                 }
             }
             if (ok) {
-                Snd_PlaySe(0x68, in->xE);
+                Snd_PlaySe(0x68, in->se_volume);
             } else {
                 shop_bss_004A3310[0] = id;
                 shop_bss_004A332C[0].f.b4 = 1;
@@ -509,9 +509,9 @@ void Shop_Update(In *in) {
                 shop_draw_bss_004A433C[0] = 10.0f;
                 D_004A3312[0] = 1;
                 shop_draw_sbss_00202234 = shop_draw_sbss_00202224;
-                Snd_PlaySe(0x67, in->xE);
+                Snd_PlaySe(0x67, in->se_volume);
             }
-            in->btn = 0;
+            in->buttons = 0;
         }
     } else if (btn & 0x4000) {
         b = shop_draw_bss_004A4340[0].f.b2;
@@ -523,29 +523,29 @@ void Shop_Update(In *in) {
             shop_draw_sbss_00202230 = 2;
             shop_draw_bss_004A4340[0].f.b2 = !shop_draw_bss_004A4340[0].f.b2;
             shop_draw_bss_004A433C[0] = 15.0f;
-            in->xC = shop_draw_bss_004A4340[0].f.b2;
-            Snd_PlaySe(0x67, in->xE);
-            in->btn = 0;
+            in->unk_C = shop_draw_bss_004A4340[0].f.b2;
+            Snd_PlaySe(0x67, in->se_volume);
+            in->buttons = 0;
         } else {
-            in->x8 = MenuStack_Pop();
+            in->unk_8 = MenuStack_Pop();
             UiAnim_SetVisible(shop_draw_sbss_00202238, 0, 1);
             if (shop_draw_sbss_00202238 > 4) {
-                in->x9 = shop_draw_sbss_00202238 + 1;
+                in->unk_9 = shop_draw_sbss_00202238 + 1;
             } else {
-                in->x9 = shop_draw_sbss_00202238;
+                in->unk_9 = shop_draw_sbss_00202238;
             }
             Ui_SetOffsetB(NULL, 0);
             Ui_SetOffsetA(0, 0);
-            in->btn = 0;
-            in->ev = 0x1A;
-            Snd_PlaySe(0x69, in->xE);
-            in->btn = 0;
+            in->buttons = 0;
+            in->event = 0x1A;
+            Snd_PlaySe(0x69, in->se_volume);
+            in->buttons = 0;
         }
     }
     if (UiAnim_SetTarget(shop_draw_sbss_00202238, 0, shop_draw_bss_004A4330[0]) != 0 ||
             shop_draw_bss_004A4340[0].f.b2) {
         if (shop_draw_bss_004A4330[0] != sel) {
-            Snd_PlaySe(0x66, in->xE);
+            Snd_PlaySe(0x66, in->se_volume);
         }
         shop_draw_bss_004A4330[0] = sel;
         shop_draw_sbss_00202230 = 0;

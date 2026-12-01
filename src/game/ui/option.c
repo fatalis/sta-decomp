@@ -67,7 +67,7 @@ extern UiXform option_data_001F2C50;
 extern UiXform option_data_001F2C30;
 extern UiXform option_data_001F2C10;
 
-void Option_QuitGame(Rec10h *o);
+void Option_QuitGame(MenuEvent *o);
 void Option_ScreenSetting(Rec10e *o);
 void Option_ControllerSetting(Rec10e *o);
 void Option_SoundSetting(Rec10e *o);
@@ -335,7 +335,7 @@ void Option_Update(O_Option_Update *arg0) {
     }
 }
 
-void Option_QuitGame(Rec10h *o) {
+void Option_QuitGame(MenuEvent *o) {
     s32 fl;
     s32 v;
 
@@ -343,12 +343,12 @@ void Option_QuitGame(Rec10h *o) {
     if (option_bss_004A10D8[0] <= 10.0f) {
         return;
     }
-    fl = o->x4;
+    fl = o->buttons;
     if (fl & 0x2000) {
         Snd_StopAll();
-        Snd_PlaySe(0x69, o->xE);
-        o->xA = 2;
-        o->xB = 0;
+        Snd_PlaySe(0x69, o->se_volume);
+        o->unk_A = 2;
+        o->unk_B = 0;
         option_bss_004A10D4[0] = 5;
         option_bss_004A10D8[0] = 0;
         ((Flags8 *)option_bss_004A10DC)[0].f.b1 = 1;
@@ -363,9 +363,9 @@ void Option_QuitGame(Rec10h *o) {
             Snd_SetSeVolume(0x7F);
         }
     } else if (fl & 0x4000) {
-        Snd_PlaySe(0x68, o->xE);
-        o->xA = 2;
-        o->xB = 0;
+        Snd_PlaySe(0x68, o->se_volume);
+        o->unk_A = 2;
+        o->unk_B = 0;
         option_sbss_00202128 = 2;
         option_bss_004A10D4[0] = 0;
     }
@@ -763,7 +763,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
             }
         }
     }
-    if (!UiAnim_SetTarget(13, 0, *(volatile s32 *)option_bss_004A10D0)) {
+    if (!UiAnim_SetTarget(13, 0, option_bss_004A10D0[0])) {
         option_bss_004A10D0[0] = cur;
         return;
     }
