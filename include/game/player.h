@@ -82,30 +82,6 @@ typedef struct {
     s32 x34;
 } A_Player_OnHitObject;
 
-typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u8 pada[6];
-    u8 x10[0x20];
-    u8 lo : 4;
-    u8 hi : 4;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-} X_Player_TakeMagicHit_;
-
-typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u8 padA[6];
-    u32 x10[8];
-    u8 p30 : 4;
-    u8 pad30 : 4;
-    u8 a : 2;
-    u8 v : 1;
-} B_Player_TakePhysicalHit_;
-
 typedef union {
     u128 q[4];
     struct {
@@ -151,7 +127,7 @@ void Player_PlaySwingSe(void);
 s32 Player_PlaySwitchSe(s32);
 void Player_RefreshEquipModel(s32);
 void Player_Respawn(void);
-s32 Player_RollStatusEffect(u32 *);
+s32 Player_RollStatusEffect(u32 *inflict);
 void Player_UpdateArmBones(Actor *);
 void Player_UpdateFrame(void);
 void Player_UpdateStatusDamage(void);
@@ -178,11 +154,11 @@ void Player_GetRightVector(f32 *v);
 void Player_SetStatByte(s32 arg0);
 void Stats_CalcBase(u16 *stats, u32 *resist, s16 *equip, InventoryEntry *entries);
 void Stats_CalcDefense(
-        u16 *attack, s32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);
+        u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);
 void Stats_AddWeighted(u16 *damage, u16 *stats);
 s32 Equip_AddWear(s16 id, s32 wear);
 void Player_RecalcStats(s32 hands);
-void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, s32 *inflict, s16 *equip,
+void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
         InventoryEntry *entries, u32 hands);
 void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
         s32 id, s32 saved);
@@ -191,11 +167,14 @@ void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_di
 void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n);
 u8 Player_IsHitTarget(u16 *a0);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
-s32 Player_TraceAttack(ActorPart *a0, s32 a1);
-void Player_InitAttack(f32 *x_in);
+s32 Player_TraceAttack(ActorPart *part, Attack *attack);
+void Player_InitAttack(Attack *attack);
+void Player_CalcAttack(Attack *attack, u32 *inflict, s32 k);
+void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
+        InventoryEntry *entries, s32 hand, s32 k);
 s32 Player_GetWeaponSegment(Vec *out_in);
-s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0);
-s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1);
+s32 Player_TakeMagicHit(Attack *attack);
+s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
 void Player_AddStatus(s32 a, u32 b, s32 c);
 void Camera_SetPosition(s32 v_in, f32 f);
 void Camera_Update(Mtx *a0);

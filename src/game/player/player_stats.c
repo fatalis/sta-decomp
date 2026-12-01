@@ -10,7 +10,6 @@ extern u8 D_00222A54[];
 
 s32 Rand_Next(void);
 s32 Snd_PlaySe(s32, s8);
-void Stats_CalcAttack(u16 *, s32, u16 *, s16 *, InventoryEntry *, s32, s32);
 
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     PlayerData *p = PlayerData_Get();
@@ -647,7 +646,7 @@ void PlayerData_TickBuffs(void) {
     }
 }
 
-void Player_CalcAttack(u16 *p, s32 a1, s32 a2) {
+void Player_CalcAttack(Attack *p, u32 *a1, s32 a2) {
     PlayerData *b;
     ActorCtl *c;
     InventoryEntry buf[10];
@@ -664,15 +663,15 @@ void Player_CalcAttack(u16 *p, s32 a1, s32 a2) {
             buf[i] = b->inventory[b->equip[i]];
         }
     }
-    Stats_CalcAttack(p, a1, c->stats, b->equip, buf, b->flags.b & 1, a2);
+    Stats_CalcAttack(&p->hit, a1, c->stats, b->equip, buf, b->flags.b & 1, a2);
     for (i = 0; i < 6; i++) {
         if (b->buffs[i]) {
-            p[i] += (u16)(0.5f * u2f(p[i]));
-            if ((s16)p[i] < 0) {
-                p[i] = 0;
+            p->hit.damage[i] += (u16)(0.5f * u2f(p->hit.damage[i]));
+            if ((s16)p->hit.damage[i] < 0) {
+                p->hit.damage[i] = 0;
             }
-            if ((s16)p[i] > 999) {
-                p[i] = 999;
+            if ((s16)p->hit.damage[i] > 999) {
+                p->hit.damage[i] = 999;
             }
         }
     }
@@ -814,7 +813,7 @@ void Player_RecalcStats(s32 hands) {
     q->unk_39C = (idx == -1) ? 0 : tbl[idx].type;
 }
 
-void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, s32 *inflict, s16 *equip,
+void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
         InventoryEntry *entries, u32 hands) {
     Stats_CalcBase(stats, resist, equip, entries);
     Stats_CalcDefense(attack, inflict, stats, equip, entries, hands);

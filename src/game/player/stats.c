@@ -3,11 +3,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef struct {
-    u16 v[6];
-    f32 f;
-} R;
-
 extern ItemDefinition stats_bss_004B5DD0[];
 
 static inline s32 isType_Stats_CalcAttack(u16 t) {
@@ -29,16 +24,17 @@ static inline s32 isType_Stats_CalcAttack(u16 t) {
     return 0;
 }
 
-static inline void addv(R *a0, ItemDefinition *e, f32 k) {
-    a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
-    a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
-    a0->v[2] = a0->v[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
-    a0->v[3] = a0->v[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
-    a0->v[4] = a0->v[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
-    a0->v[5] = a0->v[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
+static inline void addv(AttackDamage *a0, ItemDefinition *e, f32 k) {
+    a0->damage[0] = a0->damage[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
+    a0->damage[1] = a0->damage[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
+    a0->damage[2] = a0->damage[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
+    a0->damage[3] = a0->damage[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
+    a0->damage[4] = a0->damage[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
+    a0->damage[5] = a0->damage[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
 }
 
-void Stats_CalcAttack(R *a0, s32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s32 sel, s32 k) {
+void Stats_CalcAttack(
+        AttackDamage *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s32 sel, s32 k) {
     ItemDefinition *e;
     s32 t;
 
@@ -47,7 +43,7 @@ void Stats_CalcAttack(R *a0, s32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s
     Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0].durability);
     Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[1].durability);
     Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[6].durability);
-    a0->f = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
+    a0->scale = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
     addv(a0, &stats_bss_004B5DD0[sel], 1.0f);
     a1[0] += stats_bss_004B5DD0[sel].weapon.inflict[0];
     a1[1] += stats_bss_004B5DD0[sel].weapon.inflict[1];
@@ -61,19 +57,19 @@ void Stats_CalcAttack(R *a0, s32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s
     }
     if (a3[6] != -1) {
         t = stats_bss_004B5DD0[6].armour_ex.defense[0];
-        a0->v[0] += t;
+        a0->damage[0] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[1];
-        a0->v[1] += t;
+        a0->damage[1] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[2];
-        a0->v[2] += t;
+        a0->damage[2] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[3];
-        a0->v[3] += t;
+        a0->damage[3] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[4];
-        a0->v[4] += t;
+        a0->damage[4] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[5];
-        a0->v[5] += t;
+        a0->damage[5] += t;
     }
-    Stats_AddWeighted(a0->v, stats);
+    Stats_AddWeighted(a0->damage, stats);
     if ((s16)a1[0] < 0) {
         a1[0] = 0;
     }
@@ -131,7 +127,7 @@ static inline s32 isType_Stats_CalcDefense(u16 t) {
     return 0;
 }
 
-void Stats_CalcDefense(u16 *a0, s32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, u32 f) {
+void Stats_CalcDefense(u16 *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, u32 f) {
     s32 f1;
     s32 f2;
     s32 t;

@@ -53,15 +53,6 @@ typedef struct {
 } Q15C;
 
 typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    s32 w[6];
-    u8 pad28[9];
-    Bits8 f31;
-    u8 pad32[0xE];
-} D;
-
-typedef struct {
     s32 w[9];
     s32 hit;
     s32 pad;
@@ -106,20 +97,6 @@ typedef struct {
 } K;
 
 typedef struct {
-    u8 b0 : 4;
-    u8 f : 3;
-    u8 b7 : 1;
-} F30;
-
-typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    u8 y[0x20];
-    F30 f30;
-    u8 pad31[0xF];
-} X_Player_HandleAttackInput;
-
-typedef struct {
     u8 pad0[0xC];
     u8 c0 : 4;
     u8 c4 : 4;
@@ -152,14 +129,6 @@ typedef struct {
     u8 pad[0x16];
     u16 n;
 } H_Player_UpdateArmBones;
-
-typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    u8 y[0x20];
-    F30 f30;
-    u8 pad31[0xF];
-} X_Player_UpdateArmBones__;
 
 typedef union {
     u128 q[2];
@@ -277,7 +246,6 @@ Obj3D *ItemObj_Spawn(s32);
 R *Chest_CheckOpen(void);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 s16 Player_UseItem(s32);
-void Player_CalcAttack(void *, u8 *, s8);
 s32 Player_PlayMoveSe(u8, u8);
 s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
@@ -1221,7 +1189,7 @@ s32 Player_UpdateHeldItem(Actor *a0) {
 }
 
 void Player_FireWeapon(Actor *a) {
-    D d;
+    Attack d;
     Mtx m;
     ActorCtl *p;
     ItemDefinition *tbl;
@@ -1250,20 +1218,20 @@ void Player_FireWeapon(Actor *a) {
                 Sfx_SetTransform((s8 *)((s32)p->unk_378), (s8 *)(&m));
                 Sfx_SetOwner(p->unk_378, a);
                 memset(&d, 0, 0x40);
-                d.h[0] = p->attack[0] / tbl[i].armour_ex.unk_57;
-                d.h[1] = p->attack[1] / tbl[i].armour_ex.unk_57;
-                d.h[2] = p->attack[2] / tbl[i].armour_ex.unk_57;
-                d.h[3] = p->attack[3] / tbl[i].armour_ex.unk_57;
-                d.h[4] = p->attack[4] / tbl[i].armour_ex.unk_57;
-                d.h[5] = p->attack[5] / tbl[i].armour_ex.unk_57;
-                d.w[0] = tbl[i].armour_ex.spell_inflict[0];
-                d.w[1] = tbl[i].armour_ex.spell_inflict[1];
-                d.w[2] = tbl[i].armour_ex.spell_inflict[2];
-                d.w[3] = tbl[i].armour_ex.spell_inflict[4];
-                d.w[4] = tbl[i].armour_ex.spell_inflict[3];
-                d.w[5] = tbl[i].armour_ex.spell_inflict[5];
-                d.f31.b1 = 1;
-                Sfx_SetAttack((void *)(p->unk_378), (void *)(&d));
+                d.hit.damage[0] = p->attack[0] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[1] = p->attack[1] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[2] = p->attack[2] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[3] = p->attack[3] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[4] = p->attack[4] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[5] = p->attack[5] / tbl[i].armour_ex.unk_57;
+                d.hit.inflict[0] = tbl[i].armour_ex.spell_inflict[0];
+                d.hit.inflict[1] = tbl[i].armour_ex.spell_inflict[1];
+                d.hit.inflict[2] = tbl[i].armour_ex.spell_inflict[2];
+                d.hit.inflict[3] = tbl[i].armour_ex.spell_inflict[4];
+                d.hit.inflict[4] = tbl[i].armour_ex.spell_inflict[3];
+                d.hit.inflict[5] = tbl[i].armour_ex.spell_inflict[5];
+                d.magic = 1;
+                Sfx_SetAttack((void *)(p->unk_378), &d);
                 p->unk_3A2.f.b3 = 1;
             }
         }
@@ -1710,7 +1678,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
     s32 k;
     s8 *o;
     ActorCtl *c;
-    X_Player_HandleAttackInput x;
+    Attack x;
     Mtx m;
 
     s3 = &a0->body->ctl;
@@ -1774,18 +1742,18 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
                     c = Player_GetCtl();
                     if (c != 0) {
                         memset(&x, 0, 0x40);
-                        Player_CalcAttack(&x, x.y, c->unk_3CD);
-                        x.f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+                        Player_CalcAttack(&x, x.hit.inflict, c->unk_3CD);
+                        x.kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
                     }
                     if (s3->unk_39C == 11) {
-                        x.h[0] >>= 2;
-                        x.h[1] >>= 2;
-                        x.h[2] >>= 2;
-                        x.h[3] >>= 2;
-                        x.h[4] >>= 2;
-                        x.h[5] >>= 2;
+                        x.hit.damage[0] >>= 2;
+                        x.hit.damage[1] >>= 2;
+                        x.hit.damage[2] >>= 2;
+                        x.hit.damage[3] >>= 2;
+                        x.hit.damage[4] >>= 2;
+                        x.hit.damage[5] >>= 2;
                     }
-                    Sfx_SetAttack((void *)(o), (void *)(&x));
+                    Sfx_SetAttack((void *)(o), &x);
                 }
             }
             Player_StartAttackMotion(4);
@@ -3600,7 +3568,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     }
 }
 
-void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
+void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
     s32 r;
     ActorBody *t;
     s32 m;
@@ -3619,7 +3587,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     if (s != NULL) {
         s->unk_3D6.f.b5 = 1;
         if (a->x34 != 0) {
-            if (MapObj_Hit((u16 *)b, a) != 0) {
+            if (MapObj_Hit(b, a) != 0) {
                 m = 1;
                 s->unk_3D6.f.b5 = 0;
             } else {
@@ -3636,7 +3604,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     }
 }
 
-s32 Player_TraceAttack(ActorPart *a0, s32 a1) {
+s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
     Word16 res;
     Rec20E ray;
     s8 *o;
@@ -3669,8 +3637,7 @@ s32 Player_TraceAttack(ActorPart *a0, s32 a1) {
     return 0;
 }
 
-void Player_InitAttack(f32 *x_in) {
-    X_Player_UpdateArmBones__ *x = (X_Player_UpdateArmBones__ *)x_in;
+void Player_InitAttack(Attack *x) {
     ActorCtl *c;
 
     if (player_sbss_002022E4 == NULL) {
@@ -3686,8 +3653,8 @@ void Player_InitAttack(f32 *x_in) {
     }
     if (c != 0) {
         memset(x, 0, 0x40);
-        Player_CalcAttack(x, x->y, c->unk_3CD);
-        x->f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+        Player_CalcAttack(x, x->hit.inflict, c->unk_3CD);
+        x->kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
     }
 }
 
@@ -3792,7 +3759,7 @@ static inline ActorCtl *get_Player_TakeMagicHit(void) {
     return r;
 }
 
-static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
+static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
     ActorCtl *s;
     s32 v;
     PlayerData *r;
@@ -3824,10 +3791,10 @@ static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
     buf.b[0] = s->stats[5] / 5;
     buf.b[1] = s->stats[6] / 5;
     buf.b[2] = s->stats[7] / 5;
-    return Combat_SumResist(a0, &buf);
+    return Combat_SumResist(a0->hit.damage, &buf);
 }
 
-s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
+s32 Player_TakeMagicHit(Attack *a0) {
     ActorCtl *s;
     s32 v;
     PlayerData *r;
@@ -3838,10 +3805,10 @@ s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
     if (get_Player_TakeMagicHit() == NULL) {
         return 0;
     }
-    if (!a0->b3) {
-        k = a0->b2;
+    if (!a0->no_damage) {
+        k = a0->hp_percent;
         v = calc_Player_TakeMagicHit(a0, k);
-        if (!a0->b2 && Player_GetEquipEffect(0x12, &b, 0, 1)) {
+        if (!a0->hp_percent && Player_GetEquipEffect(0x12, &b, 0, 1)) {
             v -= v * b / 100;
             if (v < 0) {
                 v = 0;
@@ -3850,8 +3817,8 @@ s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
     } else {
         v = 9999;
     }
-    Equip_DamageArmor(v, a0->x8, 0, a0->lo);
-    Player_RollStatusEffect(a0->x10);
+    Equip_DamageArmor(v, a0->hit.damage[4], 0, a0->part);
+    Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(v, 1, 1, 1);
     return v;
 }
@@ -3870,7 +3837,7 @@ static inline ActorCtl *get_Player_TakePhysicalHit(void) {
     return r;
 }
 
-static inline s32 calc_Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, s32 bit) {
+static inline s32 calc_Player_TakePhysicalHit(Attack *a0, s32 bit) {
     ActorCtl *s;
     s32 n;
     u16 buf[8];
@@ -3902,11 +3869,11 @@ static inline s32 calc_Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, s32
     buf[5] = s->stats[5] / 5;
     buf[6] = s->stats[6] / 5;
     buf[7] = s->stats[7] / 5;
-    n = Combat_SumResist(a0, buf);
+    n = Combat_SumResist(a0->hit.damage, buf);
     return n;
 }
 
-s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
+s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
     s32 n;
     u8 k;
 
@@ -3916,15 +3883,15 @@ s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
     if (a1 == NULL) {
         return 1;
     }
-    n = calc_Player_TakePhysicalHit(a0, a0->v);
-    if (!a0->v && Player_GetEquipEffect(0x11, &k, 0, 1)) {
+    n = calc_Player_TakePhysicalHit(a0, a0->hp_percent);
+    if (!a0->hp_percent && Player_GetEquipEffect(0x11, &k, 0, 1)) {
         n -= n * k / 100;
         if (n < 0) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->x8, a1->def->unk_C_lo, a0->p30);
-    Player_RollStatusEffect(a0->x10);
+    Equip_DamageArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
+    Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;
 }

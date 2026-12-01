@@ -226,7 +226,7 @@ typedef struct {
     u8 pad_458[0x8];
     u16 stats[8]; /* 0x460 the base stats with the equipment's added */
     u16 attack[8]; /* 0x470 Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcDefense) */
-    s32 inflict[8]; /* 0x480 the status the weapons inflict */
+    u32 inflict[8]; /* 0x480 the status the weapons inflict */
     u32 resist[8]; /* 0x4A0 the armour's status resist, percent */
 } ActorCtl;
 
@@ -316,6 +316,16 @@ typedef union {
     } c;
 } ActorColor;
 
+/* One record of the enemy type table (EnemyType_Get; GAME.md, Files: 0x03F114AF, 64 bytes each):
+ * the attack that spell and projectile effects started from it carry. */
+typedef struct EnemyType {
+    u32 unk_0;
+    u32 flags; /* copied to Attack.flags */
+    f32 unk_8; /* Sfx_AimMatrix's two angles */
+    f32 unk_C;
+    AttackDamage hit; /* 0x010 */
+} EnemyType;
+
 /* What killing the actor gives: stats added to the base stats, and up to four drops. */
 typedef struct {
     u16 stats[8];
@@ -337,7 +347,8 @@ typedef struct ActorDef {
         Bits8 unk_C_bits;
     };
     u16 height; /* 0x00E */
-    u8 unk_10[0x230];
+    Attack attacks[8]; /* 0x010 */
+    u8 unk_210[0x30];
     ActorColor unk_240;
     u16 unk_244;
     u16 unk_246;
