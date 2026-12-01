@@ -6,7 +6,8 @@
  * each @INPUTS:<section>@ into that section's inputs in link order and writes
  * build/sta.ld (ld 2.10 has no INCLUDE inside an output section).
  * The retail ELF was linked by mwldps2 into one PROGBITS blob; the section
- * boundaries are the ones recorded in config/sta.jp.yaml. mwldps2 placed
+ * boundaries are the ones recorded in config/sta.jp.yaml; the blob ends
+ * 0x80-aligned, where .sbss starts. mwldps2 placed
  * every unit's .data and then every unit's .rodata in one range, so both go
  * into .data here. */
 ENTRY(_start)
@@ -19,7 +20,7 @@ SECTIONS
         @INPUTS:data@
         @INPUTS:rodata@
     }
-    .sdata   ALIGN(0x80) : { *(.sdata) }
+    .sdata   ALIGN(0x80) : { *(.sdata) . = ALIGN(0x80); }
     _gp = ADDR(.sdata) + 0x7FF0;
     .sbss    ALIGN(0x80) (NOLOAD) : { *(.sbss) *(EXCLUDE_FILE(*sbrkr.c.o) .scommon) }
     _fbss = ADDR(.sbss);

@@ -222,8 +222,6 @@ D_004BD313 = movie_bss_004BD310 + 0x3;
 D_004BC744 = save_system_step_bss_004BC380 + 0x3C4;
 /* sbss */
 D_0020212F = option_sbss_0020212C + 0x3;
-D_002022A4 = item_object_sbss_002022A0 + 0x4;
-D_002022C4 = gfx_build_view_matrices_sbss_002022C0 + 0x4;
 D_00202352 = credits_sbss_00202350 + 0x2;
 D_00202356 = credits_sbss_00202354 + 0x2;
 D_00202385 = play_time_sbss_00202380 + 0x5;
@@ -264,11 +262,9 @@ D_004B9F44 = bgm_bss_004B9F20 + 0x24;
 D_004B9F64 = bgm_bss_004B9F20 + 0x44;
 D_004B9F84 = bgm_bss_004B9F20 + 0x64;
 /* sound_emitter */
-D_00201EC4 = sound_bank_load_sbss_00201EC0 + 0x4;
 D_00201ED5 = sound_sbss_00201ED4 + 0x1;
 D_00201ED6 = sound_sbss_00201ED4 + 0x2;
 D_00201ED7 = sound_sbss_00201ED4 + 0x3;
-D_00201EE2 = sound_emitter_sbss_00201EE0 + 0x2;
 /* sound_start */
 /* texture_bss */
 D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;

@@ -14,7 +14,6 @@
 #include "sdk/libsdr.h"
 #include "game/core.h"
 
-extern u8 sound_sbss_00201ED4[4];
 extern u32 sound_sbss_002022B8;
 extern s8 D_00201ED7;
 
@@ -27,6 +26,12 @@ SndLoadCtl snd_load_0022EC40;
 SndState snd_state_0022EBC0;
 SndCh snd_ch_0022CBC0[64];
 SndSeDef sound_bank_load_bss_00222BC0[0x2800];
+u8 sound_sbss_00201ED4[4];
+SndCh *snd_request_00201ED0;
+s32 sound_sbss_00201ECC;
+s32 sound_sbss_00201EC8;
+f32 D_00201EC4;
+f32 sound_bank_load_sbss_00201EC0;
 u8 **sound_start_sbss_00201EBC;
 
 void Snd_LoadBankWrap(MapObjArea *a) {

@@ -27,8 +27,12 @@ f32 D_0026F090[0x10];
 
 extern f32 sound_emitter_bss_002F16C0[];
 extern f32 matrix_from_data_001F2160[4];
-extern s16 D_00201EE2;
-extern St_Strm_Update sound_emitter_sbss_00201EE0;
+
+s32 sound_emitter_sbss_00201EE8;
+St_Strm_Update sound_emitter_sbss_00201EE0;
+s32 sound_emitter_sbss_00201EDC;
+s32 sound_emitter_sbss_00201ED8;
+
 extern Vec matrix_from_data_001F2150;
 
 void SndEmit_Update3D(SndEmitter *o);
@@ -439,7 +443,7 @@ void SndEmit_UpdateLooping(SndEmitter *o) {
 }
 
 s16 Strm_GetParam(void) {
-    return sound_emitter_sbss_00201EE4;
+    return sound_emitter_sbss_00201EE0.vol;
 }
 
 void Strm_SetVolume(u16 v) {
@@ -468,7 +472,7 @@ void Strm_Stop(void) {
 }
 
 void Strm_SetFadeStep(s32 arg0) {
-    D_00201EE2 = arg0;
+    sound_emitter_sbss_00201EE0.h = arg0;
 }
 
 void Strm_Update(void) {
@@ -974,3 +978,5 @@ s32 Snd_StartRequest(void) {
 }
 
 /* .rodata */
+
+s8 sound_emitter_sdata_00201C38 = 1;

@@ -34,7 +34,7 @@
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 
-s32 option_sdata_00201D08[0x2] = { 2, 0 };
+s32 option_sdata_00201D08 = 2;
 s32 option_sdata_00201D10[0x2] = { 0, 1 };
 s32 option_sdata_00201D18 = 1;
 f32 option_sdata_00201D1C = -1.0f;

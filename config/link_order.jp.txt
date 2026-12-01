@@ -204,7 +204,6 @@ src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
 src/game/sound/sound_emitter.c
 src/game/gfx/screen_fx_draw.c
-src/game/data/sbss_201EC0.c
 src/game/gfx/screen_fx_begin.c
 src/game/gfx/screen_fx_model.c
 src/game/entity/combat_apply.c
@@ -227,7 +226,6 @@ src/game/enemy/enemy_hp.c
 src/game/math/vector_yaw.c
 src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
-src/game/data/sdata_201C38.c
 src/game/enemy/enemy_script.c
 src/game/data/sdata_201C38_201C58.c
 src/game/player/player_flag.c

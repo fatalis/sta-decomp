@@ -6,6 +6,7 @@
 #include "game/map.h"
 #include "game/script.h"
 #include "game/item.h"
+#include "game/data.h"
 #include "game/math.h"
 #include "game/effect.h"
 
@@ -22,7 +23,6 @@ typedef struct {
     s32 x18;
 } Out;
 
-extern MemPool *D_002022C4;
 extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
 extern f32 map_bss_004B4B90[0x8];

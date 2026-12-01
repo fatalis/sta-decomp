@@ -463,7 +463,7 @@ void TitleMenu_Open(MenuEvent *ev) {
         }
         ((BF3 *)title_bss_004A43AC)[0].v = 0;
         q = title_data_001F3360;
-        a.keys = &title_sdata_00201DA0;
+        a.keys = title_sdata_00201DA0;
         a.count = 2;
         a.lookup = TitleMenu_GetLabel;
         a.pos = -3.0f;

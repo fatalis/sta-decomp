@@ -16,7 +16,8 @@ typedef struct {
     u16 v[4];
 } Ids;
 
-extern Ids combat_sdata_00201C40;
+Ids combat_sdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
+u8 combat_sdata_00201C48 = 1;
 
 u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);

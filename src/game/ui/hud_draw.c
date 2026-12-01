@@ -48,8 +48,8 @@ typedef struct {
 } Out;
 
 extern s32 hud_draw_data_001F306C[], hud_draw_data_001F307C[];
-extern E_Hud_ClearTimers hud_draw_bss_004A28E0[64];
-extern E_Hud_ClearTimers hud_draw_bss_004A2CE0[64];
+extern E_Hud_ClearTimers hud_draw_bss_004A28E0[63];
+extern E_Hud_ClearTimers hud_draw_bss_004A2CE0[63];
 extern T_Hud_UpdateGauges hud_draw_data_001F3060;
 extern T_Hud_UpdateGauges hud_draw_data_001F3070;
 extern K item_menu_proc_draw_info_bss_004A30E0[];

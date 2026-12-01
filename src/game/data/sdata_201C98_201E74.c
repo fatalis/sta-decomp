@@ -34,5 +34,4 @@
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 
-s32 movie_sdata_00201E74[0x1] = { -0x48ff0000 };
-s32 map_sheet_sdata_00201E78[0x2] = { -1, 0 };
+s32 map_sheet_sdata_00201E78 = -1;

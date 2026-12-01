@@ -5,7 +5,6 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 
-extern MemPool *D_002022C4;
 extern s32 load_buf_00270F40[];
 extern s32 map_se_load_bss_004BC2D0[0x4];
 extern s32 map_se_load_bss_004BC2D4[];

@@ -89,7 +89,6 @@ extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
 extern BF D_00222A50[];
-extern Obj3D *D_002022A4;
 extern Tbl item_object_spawn_bss_004AC5A0;
 
 void *ItemMdl_NextRequest(void);

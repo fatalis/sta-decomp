@@ -34,4 +34,4 @@
    text_001E8C50.s, texture, texture_anim, timer_init, timer_ticks, title,
    trap, ui_anim, ui_draw, ui_gauge, ui_global */
 
-u8 ending_draw_sbss_00202420[0x60];
+s32 ending_draw_sbss_00202420;

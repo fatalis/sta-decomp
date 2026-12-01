@@ -863,7 +863,8 @@ segments:
       - [0x101A70, .rodata, game/ui/ending_draw]
       - [0x101B80, .sdata, game/data/sdata]
       - [0x101C00, .sdata, game/core/game_main]
-      - [0x101C38, .sdata, game/data/sdata_201C38]
+      - [0x101C38, .sdata, game/sound/sound_emitter]
+      - [0x101C40, .sdata, game/entity/combat]
       - [0x101C50, .sdata, game/enemy/enemy_script]
       - [0x101C58, .sdata, game/data/sdata_201C38_201C58]
       - [0x101C7C, .sdata, game/core/file]
@@ -907,12 +908,12 @@ segments:
       - [0x101E54, .sdata, game/sound/map_se_stream]
       - [0x101E58, .sdata, game/data/sdata_201C98_201E58]
       - [0x101E70, .sdata, game/core/movie]
-      - [0x101E74, .sdata, game/data/sdata_201C98_201E74]
+      - [0x101E78, .sdata, game/data/sdata_201C98_201E74]
       - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/core/memory }
       - { start: 0x101E80, type: .sbss, vram: 0x00201E88, name: game/data/sbss }
       - { start: 0x101E80, type: .sbss, vram: 0x00201E90, name: game/core/game_main }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EBC, name: game/sound/sound }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201EC0, name: game/data/sbss_201EC0 }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201ED8, name: game/sound/sound_emitter }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EEC, name: game/gfx/screen_fx_begin }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F10, name: game/enemy/enemy_ai }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F14, name: game/entity/actors }

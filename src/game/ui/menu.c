@@ -61,7 +61,7 @@ void Menu_ResetTimers(void) {
 }
 
 s32 *Save_GetSlotInfo(void) {
-    return &menu_sbss_002020E8;
+    return menu_sbss_002020E8;
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

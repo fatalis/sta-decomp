@@ -34,4 +34,4 @@
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 
-u16 credits_sdata_00201E40[0x2] = { 2, 0 };
+s16 credits_sdata_00201E40 = 2;

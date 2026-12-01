@@ -20,7 +20,6 @@ typedef struct {
     s32 x18;
 } Out;
 
-extern MemPool *D_002022C4;
 extern u32 sound_sbss_002022B8;
 
 void Enemy_Destroy(s32);

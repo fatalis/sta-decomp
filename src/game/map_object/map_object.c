@@ -19,7 +19,6 @@
 #include "game/effect.h"
 #include "game/texture.h"
 
-extern MemPool *D_002022C4;
 extern Mtx matrix_from_data_001F2170;
 
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,

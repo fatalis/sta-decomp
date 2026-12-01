@@ -825,7 +825,7 @@ void Option_ResetLayoutA(void) {
     UiAnimList a;
 
     q = option_data_001F2D60;
-    a.keys = &option_sdata_00201D10;
+    a.keys = option_sdata_00201D10;
     a.count = 2;
     a.lookup = Option_MapKeyTypeC;
     a.pos = option_data_001F2AC0[0].t;
