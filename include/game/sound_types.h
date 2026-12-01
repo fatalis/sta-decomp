@@ -5,55 +5,41 @@
 
 #include "common.h"
 
-/* Sound channel (sound_bank_load_bss_0022CBC0, 63 of them). */
+/* A sound-effect channel: snd_ch_0022CBC0 holds 63 of them and, last, the request record
+ * the Snd_PlaySe* functions fill before Snd_StartRequest copies it into a free channel. */
 typedef struct {
-    s8 x0;
-    s8 x1;
-    s8 x2;
-    s8 x3;
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;
-    s16 xC;
-    s8 xE;
-    s8 xF;
-    Vec x10;
-    s32 x20;
-    f32 x24;
-    f32 x28;
-    f32 x2C;
-    s32 x30;
-    s32 *x34;
-    s32 x38;
-    s16 x3C;
-    s16 x3E;
-    s32 x40;
-    union { /* 0x044 */
-        s32 x44;
-        f32 x44f;
-    };
-    u8 pad48[0x8];
-    Vec x50;
-    union { /* 0x060 */
-        s32 x60;
-        f32 x60f;
-    };
-    union { /* 0x064 */
-        s32 x64;
-        f32 x64f;
-    };
-    union { /* 0x068 */
-        s32 x68;
-        f32 x68f;
-    };
-    union { /* 0x06c */
-        s8 x6C;
-        u8 x6Cb;
-    };
-    s8 x6D;
-    s8 x6E;
-    u8 pad6F[0x11];
+    s8 active;
+    s8 voice;
+    s8 group;
+    s8 restart;
+    s16 unk_04;
+    s16 unk_06;
+    s16 volume;
+    s16 base_volume;
+    s16 pan;
+    s8 state;
+    s8 looped;
+    Vec pos;
+    f32 *attach_pos;
+    f32 inner_radius;
+    f32 falloff;
+    f32 prev_dist;
+    s32 sound_id;
+    s32 *pos_base;
+    s32 pos_offset;
+    s16 pitch;
+    s16 base_pitch;
+    f32 unk_40;
+    f32 dir_power;
+    u8 pad_48[8];
+    Vec dir;
+    f32 box_x;
+    f32 box_y;
+    f32 box_z;
+    u8 box_mode;
+    s8 saved_state;
+    s8 fade;
+    u8 pad_6F[0x11];
 } SndCh;
 
 /* A sound-effect bank: its data in IOP memory and its place in sound RAM. */
@@ -95,6 +81,14 @@ typedef struct {
     s16 unk_16;
     u8 pad_18[8];
 } SeSfx;
+
+/* What Snd_Update sends for each channel (Se_SendVoiceParams). */
+typedef struct {
+    s32 volume;
+    s32 pan;
+    s32 unk_08;
+    s32 pitch;
+} SeVoiceParam;
 
 /* The sound-effect system (se_state_004BA500). sfx[4] is the record sent to the driver. */
 typedef struct {

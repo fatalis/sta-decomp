@@ -37,9 +37,8 @@ s32 se_sbss_00202320;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-void Se_SendVoiceParams(s32 n0, s32 *r0_in) {
-    Word4B *r0 = (Word4B *)r0_in;
-    Word4B *r;
+void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
+    SeVoiceParam *r;
     s32 n;
     s32 cnt;
     SeVoice *c;
@@ -57,12 +56,13 @@ void Se_SendVoiceParams(s32 n0, s32 *r0_in) {
             while (cnt < 63 && n > 0) {
                 c = cb + 0xA0;
                 if (c->state == 1) {
-                    Se_CalcVoiceParam(&se_sbss_00202320, &se_sbss_00202324, r->x0, -r->x4, 0x7FF);
+                    Se_CalcVoiceParam(
+                            &se_sbss_00202320, &se_sbss_00202324, r->volume, -r->pan, 0x7FF);
                     cnt++;
                     p[0] = se_sbss_00202320;
                     p[63] = se_sbss_00202324;
                     p[126] = ((u16)c->bit << 8) | (u16)se_state_004BA500.ports[c->port].channel;
-                    p[189] = r->xC;
+                    p[189] = r->pitch;
                     D_004BA4F8[0] = cnt;
                     p++;
                 }

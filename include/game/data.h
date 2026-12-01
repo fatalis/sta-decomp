@@ -394,7 +394,7 @@ extern u8 sound_bank_load_bss_0022F090[];
 extern f32 sound_bank_load_sbss_00201EC0;
 extern volatile s32 sound_driver_flush_sbss_00202308;
 extern s32 sound_driver_flush_sbss_00202318;
-extern SndCh *sound_emitter_sbss_00201ED0;
+extern SndCh *snd_request_00201ED0;
 extern s32 sound_emitter_sbss_00201ED8;
 extern s16 sound_emitter_sbss_00201EE4;
 extern s32 sound_emitter_sbss_00201EE8;
