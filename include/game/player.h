@@ -156,7 +156,7 @@ void Player_GetPos(Vec *v_in);
 void Player_GetPosB(Vec *v);
 void Player_SetPosAndGround(Vec *a0_in);
 void Player_SetStartPos(Vec *a, Vec *b);
-void Player_LoadStartPos(s32 a0);
+void Player_LoadStartPos(struct MapObjArea *a0);
 s16 Player_GetHpS16(void);
 s32 Player_IsCrouching(void);
 s32 Player_IsMoving(void);

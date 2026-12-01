@@ -20,6 +20,8 @@ typedef union {
     Vec v[2];
 } Q2;
 
+extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
+extern s32 map_slot; /* the slot of map_areas the last area was loaded into */
 extern MapObjArea *
         *player_sbss_002022BC; /* the loaded area the player stands in (Player_UpdateArea) */
 
@@ -43,11 +45,14 @@ s32 **Map_AllocAreaBuf(s32 n);
 void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e);
 void Map_CopyOrigin(MapObjArea *obj, void *v);
 void Map_DecodeTransform(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
-void Map_Draw(s32 o_in);
+void Map_Draw(MapObjArea *o);
 StamChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base);
-s32 *Map_FindLoaded(s32 arg0);
+MapObjArea **Map_FindLoaded(MapObjArea *arg0);
 void Map_GetFile(s32 n, u8 *name, s32 *size);
 void Map_InitObjects(MapObjArea *o_in);
+void Map_FreeArea(MapObjArea **a0);
+void Map_SetupLights(MapObjArea *o, s32 idx);
+void Map_SetupPointLights(MapObjArea *o, s32 a);
 void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2);
 s32 Map_LineTest(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out);
 void Map_LoadTextures(s32 arg0_in);

@@ -40,7 +40,6 @@ typedef struct {
 } Hdr;
 extern Obj3D *item_object_sbss_00202288;
 extern f32 matrix_from_data_001F2170[0x10];
-extern s32 map_sbss_00201E80;
 extern Vec item_object_spawn_data_001F3820;
 extern Vec item_object_spawn_data_001F3830;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -60,7 +59,7 @@ extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
 extern s32 *item_object_bss_004B4B80[];
 void ItemObj_ClearTables(void);
-s32 ItemObj_FindGround(s32 *, Vec_ItemObj_Drop *, f32 *);
+s32 ItemObj_FindGround(MapObjArea **, Vec_ItemObj_Drop *, f32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 void Task_Register(void (*)());
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
@@ -157,10 +156,10 @@ Obj3D *ItemObj_Drop(
     t = item_object_sbss_002022B0;
     c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3830);
     side = -1;
-    if (((s32 **)&map_sbss_00201E80)[2] == owner) {
+    if (map_areas[0] == owner) {
         side = 0;
     }
-    if (((s32 **)&map_sbss_00201E80)[3] == owner) {
+    if (map_areas[1] == owner) {
         side = 1;
     }
     s = ItemObj_AllocSlot(id, side);
@@ -242,10 +241,10 @@ Obj3D *ItemObj_SpawnThrown(
     ents = item_object_sbss_002022B0;
     c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3820);
     side = -1;
-    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if (map_areas[0] == player_sbss_002022BC) {
         side = 0;
     }
-    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if (map_areas[1] == player_sbss_002022BC) {
         side = 1;
     }
     k = !side;
@@ -311,10 +310,10 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
     ents = item_object_sbss_002022B0;
     c = D_001F3810;
     side = -1;
-    if ((&map_sbss_00201E80)[2] == (s32)arg0) {
+    if (map_areas[0] == arg0) {
         side = 0;
     }
-    if ((&map_sbss_00201E80)[3] == (s32)arg0) {
+    if (map_areas[1] == arg0) {
         side = 1;
     }
     cnt = (s16 *)&item_object_spawn_bss_004AC5A0.raw[side];
@@ -384,10 +383,10 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *
 
     ents = item_object_sbss_002022B0;
     side = -1;
-    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if (map_areas[0] == player_sbss_002022BC) {
         side = 0;
     }
-    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if (map_areas[1] == player_sbss_002022BC) {
         side = 1;
     }
     k = !side;
@@ -517,10 +516,10 @@ void ItemObj_FreeOwned(s32 *a0) {
     Obj3D *o;
 
     k = -1;
-    if (((s32 **)&map_sbss_00201E80)[2] == a0) {
+    if (map_areas[0] == a0) {
         k = 0;
     }
-    if (((s32 **)&map_sbss_00201E80)[3] == a0) {
+    if (map_areas[1] == a0) {
         k = 1;
     }
     for (i = 0, o = item_object_bss_004AE370[k]; i < 64; i++, o++) {

@@ -76,7 +76,6 @@ typedef union {
 extern U_gActorData_001F1C80 actor_data_001F1C80;
 extern Mtx matrix_from_data_001F2170;
 extern f32 D_00222A48[];
-extern MapObjArea **map_sbss_00201E80[2];
 extern F7 D_00222A51[];
 extern s16 script_data_001F1C50[];
 
@@ -698,13 +697,11 @@ u8 Actor_CollideSegment(Actor *a, u8 i, s32 m2, s32 m1, Vec *out, u8 n) {
                 sceVu0AddVector(c, c, q[0]);
                 c[0].w = p[0]->w;
                 memset(&b, 0, 0x40);
-                if ((&map_sbss_00201E80)[2]) {
-                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b),
-                            (Rec20B *)(c), m2, m1);
+                if (map_areas[0]) {
+                    Enemy_RaycastMapA(*map_areas[0], (Out *)(&b), (Rec20B *)(c), m2, m1);
                 }
-                if ((&map_sbss_00201E80)[3]) {
-                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b),
-                            (Rec20B *)(c), m2, m1);
+                if (map_areas[1]) {
+                    Enemy_RaycastMapA(*map_areas[1], (Out *)(&b), (Rec20B *)(c), m2, m1);
                 }
                 if (b.x24) {
                     sceVu0ScaleVector(&e, &d, f - 1.0f);
@@ -719,13 +716,11 @@ u8 Actor_CollideSegment(Actor *a, u8 i, s32 m2, s32 m1, Vec *out, u8 n) {
         } else {
             sceVu0CopyVector(c, p[0]);
             memset(&b, 0, 0x40);
-            if ((&map_sbss_00201E80)[2]) {
-                Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b),
-                        (Rec20B *)(c), m2, m1);
+            if (map_areas[0]) {
+                Enemy_RaycastMapA(*map_areas[0], (Out *)(&b), (Rec20B *)(c), m2, m1);
             }
-            if ((&map_sbss_00201E80)[3]) {
-                Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b),
-                        (Rec20B *)(c), m2, m1);
+            if (map_areas[1]) {
+                Enemy_RaycastMapA(*map_areas[1], (Out *)(&b), (Rec20B *)(c), m2, m1);
             }
             if (b.x24) {
                 sceVu0ScaleVector(out, &b.b, c[0].w);
@@ -1152,8 +1147,6 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
     }
 }
 
-#define DE map_sbss_00201E80
-
 void Actor_ProcessHitEvents(Actor *a) {
     s8 *b;
     ActorBody *u;
@@ -1173,8 +1166,8 @@ void Actor_ProcessHitEvents(Actor *a) {
     ev = (Ev *)u->ctl.unk_D0.vertex;
     pos = (CollHit *)(b + 0xD0);
     Enemy_Set608(a, -1);
-    if (DE[2]) {
-        obj = *DE[2];
+    if (map_areas[0]) {
+        obj = *map_areas[0];
         r1 = MapObj_FindCollider(obj, pos);
         if (!r1) {
             r2 = MapObj_GetSection(obj, pos, &hit);
@@ -1183,8 +1176,8 @@ void Actor_ProcessHitEvents(Actor *a) {
             }
         }
     }
-    if (!obj && DE[3]) {
-        obj = *DE[3];
+    if (!obj && map_areas[1]) {
+        obj = *map_areas[1];
         r1 = MapObj_FindCollider(obj, pos);
         if (!r1) {
             r2 = MapObj_GetSection(obj, pos, &hit);
@@ -1208,15 +1201,15 @@ void Actor_ProcessHitEvents(Actor *a) {
     }
     Actor_SpawnEffect(a, obj, r1, r2);
     if (Ent_IsNull0(a)) {
-        if (DE[2]) {
-            MapObjArea *o = *DE[2];
+        if (map_areas[0]) {
+            MapObjArea *o = *map_areas[0];
 
             o->unk_8C = -1;
             o->unk_AC = 0;
             o->unk_B0 = 0;
         }
-        if (DE[3]) {
-            MapObjArea *o = *DE[3];
+        if (map_areas[1]) {
+            MapObjArea *o = *map_areas[1];
 
             o->unk_8C = -1;
             o->unk_AC = 0;
@@ -1243,8 +1236,6 @@ void Actor_ProcessHitEvents(Actor *a) {
         }
     }
 }
-
-#undef DE
 
 void Actor_ResolveActorCollisionB(Actor *arg0, f32 unused1) {
     CollisionVector vec;
@@ -1361,13 +1352,11 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
                 w = &C[0].w;
                 *w = 100.0f;
                 memset(&B, 0, 0x40);
-                if ((&map_sbss_00201E80)[2]) {
-                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&B),
-                            (Rec20B *)(C), m2, m1);
+                if (map_areas[0]) {
+                    Enemy_RaycastMapA(*map_areas[0], (Out *)(&B), (Rec20B *)(C), m2, m1);
                 }
-                if ((&map_sbss_00201E80)[3]) {
-                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&B),
-                            (Rec20B *)(C), m2, m1);
+                if (map_areas[1]) {
+                    Enemy_RaycastMapA(*map_areas[1], (Out *)(&B), (Rec20B *)(C), m2, m1);
                 }
                 if (B.x24) {
                     sceVu0ScaleVector(&E, &B.b, *w);
@@ -1391,7 +1380,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     ActorCtl *p;
     s32 fl;
     s32 h;
-    s32 *q;
+    MapObjArea **q;
     s32 r;
     Vec tmp;
     Rec20D seg;
@@ -1429,11 +1418,11 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
     }
     p->unk_B0.e.y += 1000.0f;
     memset(&p->unk_D0, 0, 0x40);
-    if (((s32 **)&map_sbss_00201E80)[2] != NULL) {
-        Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&p->unk_D0),
+    if (map_areas[0] != NULL) {
+        Enemy_RaycastMapC((s8 *)(*map_areas[0]), (Word16 *)(&p->unk_D0),
                 (Ray_Enemy_RaycastMapC *)(&p->unk_B0), (s32)(4), fl);
     }
-    q = ((s32 **)&map_sbss_00201E80)[3];
+    q = map_areas[1];
     if (q != NULL) {
         if (p->unk_D0.group_counts == 0) {
             Enemy_RaycastMapC((s8 *)(*q), (Word16 *)(&p->unk_D0),

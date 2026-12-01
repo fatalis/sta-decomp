@@ -16,7 +16,7 @@ MapObjEntry *MapObj_FindEntry(s32 a, s32 k);
 s32 MapObj_GetNodeIndex(s32 a, s32 k);
 void MapObj_GetSfxMatrix(s32, s32, Mtx *);
 void MapObj_PlayAnimWrap(s32, s32);
-s32 MapObj_SetCamera(s32, f32, f32, f32, f32);
+s32 MapObj_SetBgColor(s32, f32, f32, f32, f32);
 void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2);
 void MapObj_SetSfxMatrix(s32, s32, Mtx *);
 void MapObj_UpdateAll(MapObjArea *, f32);
@@ -35,7 +35,7 @@ void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);
 /* Functions the game's units call across files. */
 s32 MapObj_GetBgColor(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
 s32 MapObj_GetCount(int *out);
-void *MapObj_Find(s32 arg0);
+MapObjArea *MapObj_Find(s32 id);
 MapFog *Map_FindFog(MapObjArea *o, s32 id);
 f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);

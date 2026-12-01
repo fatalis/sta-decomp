@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "game/map_object.h"
 #include "sdk/string.h"
 #include "game/save.h"
@@ -10,7 +11,6 @@ typedef struct {
     u8 pad[0x20];
 } Msg;
 
-extern s32 map_sbss_00201E80;
 extern s8 door_sbss_00202030;
 
 s32 Event_CheckTrigger(void *);
@@ -30,7 +30,7 @@ s32 Door_CheckOpen(s16 arg0) {
     s32 id;
     MapObjArea ***pp;
 
-    pp = (MapObjArea ***)&map_sbss_00201E80 + 2;
+    pp = map_areas;
     ret = 0;
     j = 0;
     do {
@@ -76,7 +76,7 @@ s32 Door_UpdateLocked(void) {
     s32 m;
     s32 id;
 
-    pp = (MapObjArea ***)&map_sbss_00201E80 + 2;
+    pp = map_areas;
     j = 0;
     do {
         if (*pp != NULL) {

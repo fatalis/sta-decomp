@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "game/vu0.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
@@ -8,8 +9,6 @@ typedef struct {
 } Ray;
 
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
-
-extern s32 map_sbss_00201E80;
 
 static inline void vdist(Vec *out, Vec *a, Vec *b) {
     VU0_DIST(out, a, b);
@@ -42,7 +41,7 @@ s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
     sceVu0CopyVector(&ray.a, a);
     sceVu0CopyVector(&ray.b, b);
     i = 0;
-    q = (MapObjArea ***)(&map_sbss_00201E80 + 2);
+    q = map_areas;
     okp = ok;
     hp = hit;
     bp = best;

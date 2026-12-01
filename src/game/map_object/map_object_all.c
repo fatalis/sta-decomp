@@ -50,7 +50,6 @@ typedef struct {
 } C10;
 
 extern MapObjArea *map_object_all_sbss_002022D4;
-extern MapObjArea **map_sbss_00201E80[2];
 
 void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
@@ -334,9 +333,6 @@ void MapObj_InitAnim(s8 *p, u32 i) {
     ((BF51 *)(e + 0x51))->v = 2;
 }
 
-#define CC (((C_MapObj_SpawnContainedItem ***)&map_sbss_00201E80)[2])
-#define DD (((C_MapObj_SpawnContainedItem ***)&map_sbss_00201E80)[3])
-
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift) {
     s32 k;
     Vec a;
@@ -347,10 +343,10 @@ void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, vo
     if ((s16)id <= 0 || !((s16)id < 0x400)) {
         return;
     }
-    if (CC && *CC && *CC == c) {
+    if (map_areas[0] && *map_areas[0] && *map_areas[0] == c) {
         k = 0;
     }
-    if (DD && *DD && *DD == c) {
+    if (map_areas[1] && *map_areas[1] && *map_areas[1] == c) {
         k = 1;
     }
     if (k == -1) {
@@ -363,11 +359,8 @@ void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, vo
     if (lift) {
         a.y -= 20.0f;
     }
-    ItemObj_SpawnFromMap(map_sbss_00201E80[k + 2], id, &a, &b, f);
+    ItemObj_SpawnFromMap(map_areas[k], id, &a, &b, f);
 }
-
-#undef CC
-#undef DD
 
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 

@@ -9,8 +9,6 @@ typedef struct {
     u8 *p;
 } Obj_MapObj_GetSfxMatrix;
 
-extern s32 map_sbss_00201E80;
-
 static inline s32 isActiveSfxSlot(MapObjArea **slot) {
     s32 active;
 
@@ -23,17 +21,17 @@ static inline s32 isActiveSfxSlot(MapObjArea **slot) {
 }
 
 static inline MapObjArea **getMapAreaSlot(s32 index) {
-    return ((MapObjArea ***)&map_sbss_00201E80)[index];
+    return ((MapObjArea ***)&map_areas)[index];
 }
 
 static inline MapObjArea *findSfxArea(s32 id) {
-    MapObjArea **slot = getMapAreaSlot(2);
+    MapObjArea **slot = getMapAreaSlot(0);
     MapObjArea *area = NULL;
 
     if (isActiveSfxSlot(slot) && (*slot)->id == id) {
         area = *slot;
     }
-    if (isActiveSfxSlot(slot = getMapAreaSlot(3)) && (*slot)->id == id) {
+    if (isActiveSfxSlot(slot = getMapAreaSlot(1)) && (*slot)->id == id) {
         area = *slot;
     }
     return area;
@@ -75,9 +73,6 @@ void MapObj_GetSfxMatrix(s32 id, s32 key, Mtx *matrix) {
     }
 }
 
-#define C (((MapObjArea ***)&map_sbss_00201E80)[2])
-#define D (((MapObjArea ***)&map_sbss_00201E80)[3])
-
 static inline s32 ok_MapObj_SetSfxFlag(MapObjArea **p) {
     s32 r;
 
@@ -90,13 +85,13 @@ static inline s32 ok_MapObj_SetSfxFlag(MapObjArea **p) {
 }
 
 static inline MapObjArea *find_MapObj_SetSfxFlag(s32 id) {
-    MapObjArea **c = C;
+    MapObjArea **c = ((MapObjArea ***)&map_areas)[0];
     MapObjArea *r = 0;
 
     if (ok_MapObj_SetSfxFlag(c) && (*c)->id == id) {
         r = *c;
     }
-    if (ok_MapObj_SetSfxFlag(c = D) && (*c)->id == id) {
+    if (ok_MapObj_SetSfxFlag(c = ((MapObjArea ***)&map_areas)[1]) && (*c)->id == id) {
         r = *c;
     }
     return r;
@@ -130,14 +125,6 @@ void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2) {
     }
 }
 
-#undef C
-#undef D
-#undef C
-#undef D
-
-#define C (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[2])
-#define D (((Obj_MapObj_GetSfxMatrix ***)&map_sbss_00201E80)[3])
-
 static inline s32 IS(MapObjArea **p) {
     if (p != NULL) {
         return (((MapObjArea *)*p)->flags.b & 1) != 0;
@@ -155,43 +142,35 @@ static inline s32 IS2(MapObjArea **p) {
     return r;
 }
 
-s32 MapObj_SetCamera(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
-    Obj_MapObj_GetSfxMatrix *v0 = NULL;
+s32 MapObj_SetBgColor(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
+    MapObjArea *v0 = NULL;
     s32 v1;
 
-    if (C != NULL) {
-        v1 = (((MapObjArea *)*C)->flags.b & 1) != 0;
+    if (map_areas[0] != NULL) {
+        v1 = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
         v1 = 0;
     }
     if (v1 != 0) {
-        if ((*C)->id == arg0) {
-            v0 = *C;
+        if ((*map_areas[0])->id == arg0) {
+            v0 = *map_areas[0];
         }
     }
-    v1 = D ? (((MapObjArea *)*D)->flags.b & 1) != 0 : 0;
+    v1 = map_areas[1] ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
     if (v1 != 0) {
-        if ((*D)->id == arg0) {
-            v0 = *D;
+        if ((*map_areas[1])->id == arg0) {
+            v0 = *map_areas[1];
         }
     }
     if (v0 == NULL) {
         return -1;
     }
-    v0->p[0xB6] = a;
-    v0->p[0xB7] = b;
-    v0->p[0xB8] = c;
-    v0->p[0xB9] = d;
+    v0->sys->bg_color[0] = a;
+    v0->sys->bg_color[1] = b;
+    v0->sys->bg_color[2] = c;
+    v0->sys->bg_color[3] = d;
     return 1;
 }
-
-#undef C
-#undef D
-#undef C
-#undef D
-
-#define P8 M2C_FIELD(&map_sbss_00201E80, MapObjArea ***, 8)
-#define PC M2C_FIELD(&map_sbss_00201E80, MapObjArea ***, 0xC)
 
 static inline s32 isAct_MapObj_GetSfxMatrix(MapObjArea **p) {
     if (p != NULL) {
@@ -203,11 +182,11 @@ static inline s32 isAct_MapObj_GetSfxMatrix(MapObjArea **p) {
 static inline MapObjArea *findObj_MapObj_GetSfxMatrix(s32 id) {
     MapObjArea *r = NULL;
 
-    if (isAct_MapObj_GetSfxMatrix(P8) && (*P8)->id == id) {
-        r = *P8;
+    if (isAct_MapObj_GetSfxMatrix(map_areas[0]) && (*map_areas[0])->id == id) {
+        r = *map_areas[0];
     }
-    if (isAct_MapObj_GetSfxMatrix(PC) && (*PC)->id == id) {
-        r = *PC;
+    if (isAct_MapObj_GetSfxMatrix(map_areas[1]) && (*map_areas[1])->id == id) {
+        r = *map_areas[1];
     }
     return r;
 }
@@ -225,16 +204,6 @@ s32 MapObj_GetBgColor(s32 id, f32 *a, f32 *b, f32 *c, f32 *d) {
     return 1;
 }
 
-#undef P8
-#undef PC
-#undef C
-#undef D
-#undef P8
-#undef PC
-
-#define P8 M2C_FIELD(&map_sbss_00201E80, MapObjArea ***, 8)
-#define PC M2C_FIELD(&map_sbss_00201E80, MapObjArea ***, 0xC)
-
 static inline s32 isAct_MapObj_SetNodeFlag(MapObjArea **p) {
     if (p != NULL) {
         return ((*p)->flags.b & 1) != 0;
@@ -245,11 +214,11 @@ static inline s32 isAct_MapObj_SetNodeFlag(MapObjArea **p) {
 static inline MapObjArea *findObj_MapObj_SetNodeFlag(s32 id) {
     MapObjArea *r = NULL;
 
-    if (isAct_MapObj_SetNodeFlag(P8) && (*P8)->id == id) {
-        r = *P8;
+    if (isAct_MapObj_SetNodeFlag(map_areas[0]) && (*map_areas[0])->id == id) {
+        r = *map_areas[0];
     }
-    if (isAct_MapObj_SetNodeFlag(PC) && (*PC)->id == id) {
-        r = *PC;
+    if (isAct_MapObj_SetNodeFlag(map_areas[1]) && (*map_areas[1])->id == id) {
+        r = *map_areas[1];
     }
     return r;
 }
@@ -277,13 +246,6 @@ s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s8 arg2) {
     e->unk_21 = arg2;
     return 1;
 }
-
-#undef P8
-#undef PC
-#undef C
-#undef D
-#undef P8
-#undef PC
 
 static inline s32 idx(s32 *out) {
     MapObjArea *o;

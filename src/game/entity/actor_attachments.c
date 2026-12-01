@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "actor.h"
 #include "common.h"
 #include "m2c.h"
@@ -26,7 +27,6 @@ typedef struct {
     u8 b7 : 1;
 } F7;
 extern Mtx matrix_from_data_001F2170;
-extern s32 map_sbss_00201E80;
 extern F7 D_00222A51[];
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_AnimateCur(MdlInst *, u16, u8, u8, f32);
@@ -242,7 +242,7 @@ void Actor_UpdateCollision(Actor *a, s32 skip, f32 dt) {
         Actor_OffsetColliders(a, &b->unk_A0);
         Actor_ResolveActorCollision(a, dt);
     }
-    if (!Ent_IsNull0(a) && ((&map_sbss_00201E80)[2] || (&map_sbss_00201E80)[3])) {
+    if (!Ent_IsNull0(a) && (map_areas[0] || map_areas[1])) {
         if (a->collide) {
             a->collide(a, dt);
         } else {

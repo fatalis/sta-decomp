@@ -130,7 +130,6 @@ extern Actor *enemy_list_bss_004A4878[];
 extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
 extern Flags8 D_00222A50[];
-extern MapObjArea **map_sbss_00201E80[2];
 extern u32 sound_sbss_002022B8;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
@@ -531,12 +530,10 @@ void Enemy_Draw(Actor *o) {
         a3 = e->floor_part;
         a2 = e->floor_entry;
         m1 = 0;
-        if (map_sbss_00201E80[2] != NULL && *map_sbss_00201E80[2] != NULL &&
-                *map_sbss_00201E80[2] == e->area) {
+        if (map_areas[0] != NULL && *map_areas[0] != NULL && *map_areas[0] == e->area) {
             g = e->area;
         }
-        if (map_sbss_00201E80[3] != NULL && *map_sbss_00201E80[3] != NULL &&
-                *map_sbss_00201E80[3] == e->area) {
+        if (map_areas[1] != NULL && *map_areas[1] != NULL && *map_areas[1] == e->area) {
             g = e->area;
         }
         tb = g->grp;

@@ -33,7 +33,6 @@ typedef struct {
     u8 m[0x40];
 } MtxB;
 
-extern s32 map_sbss_00201E80;
 extern f32 matrix_from_data_001F2160[0x4];
 extern Mtx matrix_from_data_001F2170;
 extern s8 matrix_from_data_001F2150[];
@@ -176,7 +175,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
     }
     {
         if (o->unk_60[1] == 2.0f) {
-            for (i = 0, pp = (MapObjArea ***)(&map_sbss_00201E80 + 2); i < 2; i++, pp++) {
+            for (i = 0, pp = map_areas; i < 2; i++, pp++) {
                 if (*pp != 0 && ((e = **pp)->flags.b & 1)) {
                     for (j = 0; j < e->entry_count; j++) {
                         el = &e->states[j];

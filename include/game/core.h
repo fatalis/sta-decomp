@@ -430,6 +430,10 @@ s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size);
 s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size);
 void MapSheet_Update(S_MapSheet_Update *a);
 void Mem_LayoutRegions(s32 *unused0);
+
+extern void *
+        mem_heap; /* the game heap Mem_Init allocates; Mem_LayoutRegions lays the regions out from it */
+
 s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
 void PlayTime_CopyClock(u8 *p_in);

@@ -389,8 +389,8 @@ f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
 }
 
 f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2) {
-    s8 *e;
-    s8 *p;
+    MapObjEntry *e;
+    MapObjArea *p;
     s32 n;
     s32 i;
 
@@ -398,16 +398,16 @@ f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2) {
     if (p == NULL) {
         return 0.0f;
     }
-    n = M2C_FIELD(p, u16 *, 0x6E);
+    n = p->entry_count;
     i = 0;
     if (i < n) {
-        e = M2C_FIELD(p, s8 **, 0x138);
+        e = p->entries;
         do {
-            if (arg1 == M2C_FIELD(e, u16 *, 0x1A) % 100) {
+            if (arg1 == e->id % 100) {
                 return MapObj_GetAnimFrame(arg0, i, arg2);
             }
             i++;
-            e += 0x30;
+            e++;
         } while (i < n);
     }
     return 0.0f;
@@ -417,17 +417,17 @@ static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
     s32 i;
     u16 n;
     MapObjEntry *q;
-    s8 *p;
+    MapObjArea *p;
     MapObjEntry *e;
 
     p = MapObj_Find(a0);
     if (p == NULL) {
         return NULL;
     }
-    n = M2C_FIELD(p, u16 *, 0x6E);
+    n = p->entry_count;
     i = 0;
     if (i < n) {
-        e = M2C_FIELD(p, MapObjEntry **, 0x138);
+        e = p->entries;
         q = e;
         do {
             if (a1 == q->id % 100) {
@@ -441,7 +441,7 @@ static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
 }
 
 s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
-    s8 *s;
+    MapObjArea *s;
     MapObjEntry *r;
 
     s = MapObj_Find(a0);

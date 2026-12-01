@@ -274,7 +274,8 @@ typedef struct {
 
 /* An area's settings (MapObjArea.sys, from the SYS chunk). */
 typedef struct {
-    u8 pad_00[0x36];
+    Vec start_pos; /* where Player_LoadStartPos puts the player; w: the yaw */
+    u8 pad_10[0x26];
     MapAreaLink links[16]; /* by MapPart.area_link and MapObjEntry.area_link */
     u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
     u16 fog_scale; /* Gfx_SetFogScale's; Map_FindChunk makes 0 3000 */

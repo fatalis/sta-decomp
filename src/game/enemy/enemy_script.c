@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "m2c.h"
 #include "game/item.h"
 #include "common.h"
@@ -66,7 +67,6 @@ typedef struct {
 } T_EnemyCmd_ShakeCamera;
 
 extern ScriptSlot *enemy_script_sbss_00201FA8;
-extern s32 map_sbss_00201E80;
 extern Float2 enemy_script_sdata_00201C50;
 
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
@@ -1388,12 +1388,12 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                 sceVu0CopyVector(&b.e, &p);
                 b.e.w = 1.0f;
                 memset(&r, 0, 0x40);
-                if (((s32 **)&map_sbss_00201E80)[2] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&r),
+                if (map_areas[0] != NULL) {
+                    Enemy_RaycastMapC((s8 *)(*map_areas[0]), (Word16 *)(&r),
                             (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
-                if (r.group_counts == 0 && ((s32 **)&map_sbss_00201E80)[3] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[3]), (Word16 *)(&r),
+                if (r.group_counts == 0 && map_areas[1] != NULL) {
+                    Enemy_RaycastMapC((s8 *)(*map_areas[1]), (Word16 *)(&r),
                             (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
                 if (r.group_counts != 0) {
@@ -1633,13 +1633,13 @@ void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     sceVu0CopyVector(&B, &Player_GetBody()->pos);
     B.w = 1.0f;
     memset(&buf, 0, 0x40);
-    if ((&map_sbss_00201E80)[2]) {
-        Enemy_RaycastMapB((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]),
-                (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+    if (map_areas[0]) {
+        Enemy_RaycastMapB(*map_areas[0], (Res_Enemy_RaycastMapB *)(&buf),
+                (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
     }
-    if (buf.x24 == 0 && (&map_sbss_00201E80)[3]) {
-        Enemy_RaycastMapB((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]),
-                (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+    if (buf.x24 == 0 && map_areas[1]) {
+        Enemy_RaycastMapB(*map_areas[1], (Res_Enemy_RaycastMapB *)(&buf),
+                (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
     }
     if (buf.x24) {
         *res = 0xFF;

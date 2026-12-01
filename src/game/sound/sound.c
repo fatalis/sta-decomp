@@ -47,8 +47,8 @@ SndCh snd_ch_0022CBC0[64];
 SndSeDef sound_bank_load_bss_00222BC0[0x2800];
 u8 **sound_start_sbss_00201EBC;
 
-void Snd_LoadBankWrap(s32 arg0) {
-    Snd_LoadBank(((void *)arg0));
+void Snd_LoadBankWrap(MapObjArea *a) {
+    Snd_LoadBank(a);
 }
 
 s32 Snd_CountActiveVoices(void) {

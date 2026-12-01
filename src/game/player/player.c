@@ -171,13 +171,6 @@ extern f32 player_bss_00317254[];
 extern f32 D_00317258[];
 extern f32 player_bss_00317274[];
 extern f32 D_00317278[];
-
-typedef union {
-    MapObjArea **a;
-    s32 b;
-} U_gMapSbss_00201E80;
-
-extern U_gMapSbss_00201E80 map_sbss_00201E80;
 extern s32 hud_marker_bss_004B4BE0[];
 extern Vec player_bss_004B4C50[0x1];
 extern Vec player_bss_004B4C60[0x1];
@@ -373,8 +366,6 @@ s32 Player_GetEquipSlot(s32 a) {
     return 1;
 }
 
-#define E80 (&map_sbss_00201E80.a)
-
 static inline f32 wrap(f32 x) {
     f32 t = PI + x;
 
@@ -408,16 +399,16 @@ void Player_UpdateArea(Actor *a) {
     }
     s1 = (S1 *)p->unk_D0.vertex;
     player_sbss_002022BC = 0;
-    if (E80[2] != 0) {
-        n = MapObj_FindCollider(*E80[2], &p->unk_D0);
+    if (map_areas[0] != 0) {
+        n = MapObj_FindCollider(*map_areas[0], &p->unk_D0);
         if (n != 0) {
-            player_sbss_002022BC = E80[2];
+            player_sbss_002022BC = map_areas[0];
         }
     }
-    if (E80[3] != 0 && n == 0) {
-        n = MapObj_FindCollider(*E80[3], &p->unk_D0);
+    if (map_areas[1] != 0 && n == 0) {
+        n = MapObj_FindCollider(*map_areas[1], &p->unk_D0);
         if (n != 0) {
-            player_sbss_002022BC = E80[3];
+            player_sbss_002022BC = map_areas[1];
         }
     }
     if (n != 0) {
@@ -434,7 +425,7 @@ void Player_UpdateArea(Actor *a) {
     } else if (p->base->floor_entry != 0) {
         mm = (MapObjArea *)p->base->area;
         link = 0;
-        player_sbss_002022BC = (MapObjArea **)Map_FindLoaded((s32)mm);
+        player_sbss_002022BC = Map_FindLoaded(mm);
         if (p->base->floor_entry->area_link != -1) {
             link = &mm->sys->links[p->base->floor_entry->area_link];
         }
@@ -444,11 +435,11 @@ void Player_UpdateArea(Actor *a) {
     }
     if (player_sbss_002022BC != 0 && (m = *player_sbss_002022BC) != 0) {
         if (sound_sbss_002022B8 != m->id) {
-            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != player_sbss_002022BC) {
-                MapObj_SendEvent(*E80[2], 0);
+            if (map_areas[0] != 0 && *map_areas[0] != 0 && map_areas[0] != player_sbss_002022BC) {
+                MapObj_SendEvent(*map_areas[0], 0);
             }
-            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != player_sbss_002022BC) {
-                MapObj_SendEvent(*E80[3], 0);
+            if (map_areas[1] != 0 && *map_areas[1] != 0 && map_areas[1] != player_sbss_002022BC) {
+                MapObj_SendEvent(*map_areas[1], 0);
             }
             MapObj_SendEvent(m, 1);
             MapState_SetVisited(m->id);
@@ -521,8 +512,6 @@ void Player_UpdateArea(Actor *a) {
     }
 }
 
-#undef E80
-
 static inline void hit(ActorCtl *p, MtxF *r, MtxF *mp) {
     s8 *o;
 
@@ -542,9 +531,9 @@ s32 Player_CheckLadder(Actor *a) {
     ActorCtl *p;
     s32 i;
     s32 j;
-    s8 *n;
-    s8 ***q;
-    s8 ***q2;
+    MapObjArea *n;
+    MapObjArea ***q;
+    MapObjArea ***q2;
     s32 i2;
     Vec f;
     Vec e;
@@ -558,16 +547,16 @@ s32 Player_CheckLadder(Actor *a) {
     f.w = 1.0f;
     e.y = -29000.0f;
     memset(&m, 0, 0x40);
-    for (i = 0, q = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
+    for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0 &&
                 MapColl_CapsuleCastAll((void *)((**q)), (void *)(&m), (void *)(&e), 0x80, 1)) {
             hit(p, &m, &t);
             return 1;
         }
     }
-    for (i2 = 0, q2 = (s8 ***)(&map_sbss_00201E80.a + 2); i2 < 2; i2++, q2++) {
+    for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
         if (*q2 != 0 && (n = **q2) != 0) {
-            for (j = 0; j < *(u16 *)(n + 0x6E); j++) {
+            for (j = 0; j < n->entry_count; j++) {
                 if (!MapColl_CapsuleCast((void *)(n), (void *)(&m), (void *)(&e), j, 0x80, 1) ==
                         0) {
                     hit(p, &m, &t);
@@ -583,10 +572,10 @@ s32 Player_CheckCeiling(Actor *a0) {
     Float8 ray;
     Word16 res;
     s32 j;
-    s8 *o;
+    MapObjArea *o;
     s32 i;
-    s8 ***pp;
-    s32 **q;
+    MapObjArea ***pp;
+    MapObjArea ***q;
     ActorCtl *p;
 
     p = &a0->body->ctl;
@@ -597,18 +586,18 @@ s32 Player_CheckCeiling(Actor *a0) {
     ray.a[1] = p->base->unk_10.y;
     ray.b[1] += 220.0f;
     memset(&res, 0, 0x40);
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
+    for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0 &&
                 MapColl_CapsuleCastAll(
                         (void *)((void *)(**q)), (void *)(&res), (void *)(&ray), 8, 1) != 0) {
             return 1;
         }
     }
-    for (i = 0, pp = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, pp++) {
+    for (i = 0, pp = map_areas; i < 2; i++, pp++) {
         if (*pp != 0) {
             o = **pp;
             if (o != 0) {
-                for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
+                for (j = 0; j < o->entry_count; j++) {
                     if (!MapColl_CapsuleCast(
                                 (void *)(o), (void *)(&res), (void *)(&ray), j, 8, 1) == 0) {
                         return 1;
@@ -693,8 +682,6 @@ void Player_SpawnStepSfx(Actor *a0) {
         }
     }
 }
-
-#undef E80
 
 static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
     Mtx m;
@@ -826,8 +813,6 @@ void PlayerProc_UpdateMove(Actor *a0) {
         Player_AddHp(-9999);
     }
 }
-
-#undef E80
 
 static inline void reset_Player_DrawWeapon_(void) {
     ActorCtl *p;
@@ -1009,8 +994,6 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         Hud_ClearTimers();
     }
 }
-
-#undef E80
 
 void Player_UpdateEquipSounds(Actor *a0) {
     ActorCtl *s = &a0->body->ctl;
@@ -1518,7 +1501,7 @@ s32 Player_CheckFrontWall(void) {
     f32 b[4];
     s32 i;
     P_Player_CheckFrontWall *p;
-    s32 **q;
+    MapObjArea ***q;
     s32 t;
 
     p = (P_Player_CheckFrontWall *)get_Player_UpdatePickup_();
@@ -1535,7 +1518,7 @@ s32 Player_CheckFrontWall(void) {
     sceVu0AddVector(a, a, p->m18 + 0x90);
     sceVu0AddVector(b, b, p->m18 + 0x90);
     Seg_Init(&ray, a, b, 50.0f);
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
+    for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
             memset(&res, 0, 0x40);
             MapColl_ClampIndex((void *)(**q), (s32 *)(&res), (s32 *)(&ray), 2, (s32)(-2));
@@ -1559,7 +1542,7 @@ s32 Player_CheckFrontWall(void) {
 }
 
 s32 Player_CheckLedge(void) {
-    s8 ***q;
+    MapObjArea ***q;
     ActorCtl *p;
     s32 i;
     Tri *t;
@@ -1577,7 +1560,7 @@ s32 Player_CheckLedge(void) {
     sceVu0AddVector(&V[1], &V[1], &p->body->pos);
     sceVu0CopyVector(&V[0], &p->body->pos);
     memset(&hit, 0, 0x40);
-    for (i = 0, q = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
+    for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
             MapColl_CapsuleCastAll((void *)((**q)), (void *)(&hit), (void *)(&V[0]), 2, 0);
         }
@@ -2563,22 +2546,20 @@ void Player_MapControls(Actor *a, Out *o) {
     }
 }
 
-#undef E80
-
 void PlayerProc_Collide(Actor *a) {
     ActorCtl *p;
     s32 close;
     s32 hit;
     s32 i1;
-    s8 ***q1;
+    MapObjArea ***q1;
     s32 j2;
     s8 *n2;
-    s8 ***q2;
+    MapObjArea ***q2;
     s32 i2;
-    s8 ***q3;
+    MapObjArea ***q3;
     s32 i3;
     s8 *n4;
-    s8 ***q4;
+    MapObjArea ***q4;
     s32 i4;
     s32 j4;
     f32 d;
@@ -2588,10 +2569,10 @@ void PlayerProc_Collide(Actor *a) {
     Vec dir;
 
     p = &a->body->ctl;
-    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[2]) {
+    if (player_sbss_002022BC == map_areas[0]) {
         player_sbss_002022D8 = 0;
     }
-    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[3]) {
+    if (player_sbss_002022BC == map_areas[1]) {
         player_sbss_002022D8 = 1;
     }
     memset(&p->unk_130, 0, 0x40);
@@ -2617,14 +2598,14 @@ void PlayerProc_Collide(Actor *a) {
         p->unk_110.y = p->unk_110.y - 100.0f;
         p->unk_110.w = 100.0f;
         hit = 0;
-        for (i1 = 0, q1 = (s8 ***)(&map_sbss_00201E80.b + 2); i1 < 2; i1++, q1++) {
+        for (i1 = 0, q1 = map_areas; i1 < 2; i1++, q1++) {
             if (*q1 != 0 && **q1 != 0 &&
                     MapColl_SphereCastAll(
                             (void *)(**q1), (void *)(&p->unk_130), (void *)(&p->unk_110), 3, 0)) {
                 hit = 1;
             }
         }
-        for (i2 = 0, q2 = (s8 ***)(&map_sbss_00201E80.b + 2); i2 < 2; i2++, q2++) {
+        for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
             if (*q2 != 0 && (n2 = **q2) != 0) {
                 for (j2 = 0; j2 < *(u16 *)(n2 + 0x6E); j2++) {
                     if (MapColl_SphereCast((void *)(n2), (void *)(&p->unk_130),
@@ -2658,13 +2639,13 @@ void PlayerProc_Collide(Actor *a) {
         p->unk_B0.e.y = p->unk_B0.e.y + 223.0f;
     }
     memset(&p->unk_D0, 0, 0x40);
-    for (i3 = 0, q3 = (s8 ***)(&map_sbss_00201E80.b + 2); i3 < 2; i3++, q3++) {
+    for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
             MapColl_CapsuleCastAll(
                     (void *)((**q3)), (void *)((Vec *)&p->unk_D0), (void *)(&p->unk_B0.s), 4, 0);
         }
     }
-    for (i4 = 0, q4 = (s8 ***)(&map_sbss_00201E80.b + 2); i4 < 2; i4++, q4++) {
+    for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < *(u16 *)(n4 + 0x6E); j4++) {
                 MapColl_CapsuleCast((void *)(n4), (void *)((Vec *)&p->unk_D0),
@@ -2820,8 +2801,6 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         Hud_ClearTimers();
     }
 }
-
-#undef E80
 
 /* Player_UpdateArmBones_____ */
 
@@ -3589,18 +3568,18 @@ void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
 s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
     Word16 res;
     Rec20E ray;
-    s8 *o;
+    MapObjArea *o;
     s32 j;
     s32 i;
-    s8 ***pp;
-    s32 **q;
+    MapObjArea ***pp;
+    MapObjArea ***q;
 
     Coll_ClosestPointB(&ray, &a0->unk_60, &a0->unk_20.m[2]);
-    for (i = 0, pp = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, pp++) {
+    for (i = 0, pp = map_areas; i < 2; i++, pp++) {
         if (*pp != 0) {
             o = **pp;
             if (o != 0) {
-                for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
+                for (j = 0; j < o->entry_count; j++) {
                     if (MapColl_RayCast(o, &res, &ray, j, 2, 1) != 0) {
                         Player_OnHitObject(&res, a1);
                     }
@@ -3609,7 +3588,7 @@ s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
         }
     }
     ray = *(Rec20E *)&a0->unk_20.m[2];
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
+    for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0 &&
                 MapColl_RayCastAll((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
             Player_OnHitObject(&res, a1);
@@ -4005,8 +3984,6 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
     }
 }
 
-#undef E80
-
 #define WRAPV(x)                                                      \
     ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) +        \
              ((PI + *(volatile f32 *)&(x)) < 0.0f ? TWO_PI : 0.0f)) - \
@@ -4294,13 +4271,13 @@ void Player_SetStartPos(Vec *a, Vec *b) {
     }
 }
 
-void Player_LoadStartPos(s32 a0) {
+void Player_LoadStartPos(MapObjArea *a0) {
     Vec *r;
     ActorCtl *s;
     Vec v;
 
     if (a0 != NULL) {
-        r = *(Vec **)(a0 + 0x158);
+        r = &a0->sys->start_pos;
         s = Player_GetCtl();
         if (s != NULL) {
             v.x = 0.0f;

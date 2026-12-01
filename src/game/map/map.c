@@ -21,10 +21,6 @@ typedef struct {
     s32 x18;
 } Out;
 
-typedef struct {
-    s32 id;
-} O_Map_GetLightIndex;
-
 extern MemPool *D_002022C4;
 extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
@@ -55,14 +51,9 @@ typedef struct {
     s32 x34;
 } View_Map_StreamGetResult;
 
-extern MapObjArea **map_sbss_00201E80[2];
-extern MapObjArea **map_sbss_00201E88;
-extern MapObjArea **map_sbss_00201E8C;
-
 s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
-void Map_FreeArea(void *);
 void Task_Register(void (*)());
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 void Script_SendEvent(s32, s32, s32);
@@ -277,27 +268,24 @@ void Map_StreamInit(void) {
     (*map_bss_004B4BB0) = -1;
 }
 
-#define C (map_sbss_00201E80[2])
-#define D (map_sbss_00201E80[3])
-
 void MapObj_DropItem(u16 a0, u16 a1) {
     MapObjArea **h;
     s32 i;
     MapObjArea *o;
 
     h = 0;
-    if (C) {
-        MapObjArea *t = *C;
+    if (map_areas[0]) {
+        MapObjArea *t = *map_areas[0];
 
         if (t && t->id == a0) {
-            h = C;
+            h = map_areas[0];
         }
     }
-    if (D) {
-        MapObjArea *t = *D;
+    if (map_areas[1]) {
+        MapObjArea *t = *map_areas[1];
 
         if (t && t->id == a0) {
-            h = D;
+            h = map_areas[1];
         }
     }
     if (h == 0) {
@@ -319,20 +307,17 @@ void MapObj_DropItem(u16 a0, u16 a1) {
     }
 }
 
-#undef C
-#undef D
-
 void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
-    Rec4 *o;
-    Rec4 *p;
+    MapObjArea **o;
+    MapObjArea **p;
 
     o = 0;
-    p = map_sbss_00201E80[2];
-    if (p && p->p && *p->p == id) {
+    p = map_areas[0];
+    if (p && *p && (*p)->id == id) {
         o = p;
     }
-    p = map_sbss_00201E80[3];
-    if (p && p->p && *p->p == id) {
+    p = map_areas[1];
+    if (p && *p && (*p)->id == id) {
         o = p;
     }
     if (o && (u32)a0 < 0x400 && id < 200 && Inventory_CountItem(a0, 1)) {
@@ -351,19 +336,12 @@ void MapObj_SendEvent(void *arg0, s32 arg1) {
     }
 }
 
-#undef C
-#undef D
-#undef C
-#undef D
-
-s32 *Map_FindLoaded(s32 arg0) {
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 8) != NULL) &&
-            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 8) == arg0)) {
-        return M2C_FIELD(&map_sbss_00201E80, s32 **, 8);
+MapObjArea **Map_FindLoaded(MapObjArea *arg0) {
+    if ((map_areas[0] != NULL) && (*map_areas[0] == arg0)) {
+        return map_areas[0];
     }
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) != NULL) &&
-            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) == arg0)) {
-        return M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC);
+    if ((map_areas[1] != NULL) && (*map_areas[1] == arg0)) {
+        return map_areas[1];
     }
     return NULL;
 }
@@ -371,32 +349,28 @@ s32 *Map_FindLoaded(s32 arg0) {
 void Map_SetVar(s32 arg0, s16 arg1) {
     MapObjArea *r = 0;
 
-    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->flags.f.b0 != 0 : 0) &&
-            ((MapObjArea *)*map_sbss_00201E88)->id == arg0) {
-        r = (MapObjArea *)*map_sbss_00201E88;
+    if ((map_areas[0] ? (*map_areas[0])->flags.f.b0 != 0 : 0) && (*map_areas[0])->id == arg0) {
+        r = *map_areas[0];
     }
-    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->flags.f.b0 != 0 : 0) &&
-            ((MapObjArea *)*map_sbss_00201E8C)->id == arg0) {
-        r = (MapObjArea *)*map_sbss_00201E8C;
+    if ((map_areas[1] ? (*map_areas[1])->flags.f.b0 != 0 : 0) && (*map_areas[1])->id == arg0) {
+        r = *map_areas[1];
     }
     if (r) {
         r->unk_8E = arg1;
     }
 }
 
-static inline s32 act(O_Map_GetLightIndex **p) {
-    return p ? (((MapObjArea *)*p)->flags.f.b0 != 0) : 0;
+static inline s32 act(MapObjArea **p) {
+    return p ? ((*p)->flags.f.b0 != 0) : 0;
 }
 
 s16 Map_GetLightIndex(s32 id, s32 base) {
     s32 r = -1;
 
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E88)) &&
-            (*((O_Map_GetLightIndex **)map_sbss_00201E88))->id == id) {
+    if (act(map_areas[0]) && (*map_areas[0])->id == id) {
         r = 0;
     }
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E8C)) &&
-            (*((O_Map_GetLightIndex **)map_sbss_00201E8C))->id == id) {
+    if (act(map_areas[1]) && (*map_areas[1])->id == id) {
         r = 1;
     }
     if (r == -1) {
@@ -404,8 +378,6 @@ s16 Map_GetLightIndex(s32 id, s32 base) {
     }
     return base + r * 64;
 }
-
-#define TB ((MapObjArea ***)&map_sbss_00201E80)
 
 static inline MapObjArea *get(s32 arg0) {
     s32 var_v1;
@@ -415,20 +387,20 @@ static inline MapObjArea *get(s32 arg0) {
     MapObjArea *r;
 
     r = NULL;
-    if (TB[2] != NULL) {
-        var_v1 = ((*TB[2])->flags.b & 1) != 0;
+    if (map_areas[0] != NULL) {
+        var_v1 = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
         var_v1 = 0;
     }
     if (var_v1 != 0) {
-        t = *TB[2];
+        t = *map_areas[0];
         if (t->id == arg0) {
             r = t;
         }
     }
-    var_v1_2 = TB[3] != NULL ? ((*TB[3])->flags.b & 1) != 0 : 0;
+    var_v1_2 = map_areas[1] != NULL ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
     if (var_v1_2 != 0) {
-        t2 = *TB[3];
+        t2 = *map_areas[1];
         if (t2->id == arg0) {
             r = t2;
         }
@@ -452,12 +424,6 @@ u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
     return 0;
 }
 
-#undef TB
-#undef TB
-#undef C
-#undef D
-#undef TB
-
 void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
     s32 arg2 = (s32)arg2_in;
     s32 arg3 = (s32)arg3_in;
@@ -471,24 +437,24 @@ void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
     s32 h;
 
     o = NULL;
-    if (M2C_FIELD(&map_sbss_00201E80, s8 ***, 8) != NULL) {
-        var_v1 = (M2C_FIELD(*M2C_FIELD(&map_sbss_00201E80, s8 ***, 8), u8 *, 0x1D8) & 1) != 0;
+    if (map_areas[0] != NULL) {
+        var_v1 = (M2C_FIELD(*map_areas[0], u8 *, 0x1D8) & 1) != 0;
     } else {
         var_v1 = 0;
     }
     if (var_v1 != 0) {
-        temp_a1 = *M2C_FIELD(&map_sbss_00201E80, s8 ***, 8);
+        temp_a1 = *map_areas[0];
         if (M2C_FIELD(temp_a1, s32 *, 0) == arg0) {
             o = temp_a1;
         }
     }
-    if (M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC) != NULL) {
-        var_v1_2 = (M2C_FIELD(*M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC), u8 *, 0x1D8) & 1) != 0;
+    if (map_areas[1] != NULL) {
+        var_v1_2 = (M2C_FIELD(*map_areas[1], u8 *, 0x1D8) & 1) != 0;
     } else {
         var_v1_2 = 0;
     }
     if (var_v1_2 != 0) {
-        temp_a1_2 = *M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC);
+        temp_a1_2 = *map_areas[1];
         if (M2C_FIELD(temp_a1_2, s32 *, 0) == arg0) {
             o = temp_a1_2;
         }

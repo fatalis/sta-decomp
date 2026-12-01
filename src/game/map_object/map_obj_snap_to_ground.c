@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
@@ -10,8 +11,6 @@ typedef union {
         u8 state : 2;
     } bits;
 } ObjectStatus;
-
-extern MapObjArea **map_sbss_00201E88[2];
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -38,7 +37,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     f32 angleDiff;
     Vec delta;
 
-    for (slot = 0, areaHandle = map_sbss_00201E88; slot < 2; slot++, areaHandle++) {
+    for (slot = 0, areaHandle = map_areas; slot < 2; slot++, areaHandle++) {
         if (*areaHandle == NULL) {
             continue;
         }

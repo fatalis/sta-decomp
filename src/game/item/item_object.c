@@ -101,7 +101,6 @@ extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
-extern s32 map_sbss_00201E80;
 extern Tbl item_object_spawn_bss_004AC5A0;
 
 void *ItemMdl_NextRequest(void);
@@ -1006,8 +1005,7 @@ void ItemObj_BindCaps(void) {
     }
 }
 
-void ItemObj_DropToGround(MapObjArea **arg0_in, Obj3D *obj, MapObjArea *unused2) {
-    s32 arg0 = (s32)arg0_in;
+void ItemObj_DropToGround(MapObjArea **arg0, Obj3D *obj, MapObjArea *unused2) {
     Res res;
     Ray ray;
     s32 i;
@@ -1026,14 +1024,14 @@ void ItemObj_DropToGround(MapObjArea **arg0_in, Obj3D *obj, MapObjArea *unused2)
     ray.p1[3] = 1.0f;
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
-    if (arg0 == (&map_sbss_00201E80)[2]) {
+    if (arg0 == map_areas[0]) {
         side = 0;
     }
-    if (arg0 == (&map_sbss_00201E80)[3]) {
+    if (arg0 == map_areas[1]) {
         side = 1;
     }
     for (i = 0; i < 2; i++) {
-        s32 *p = ((s32 **)(&map_sbss_00201E80 + 2))[side];
+        MapObjArea **p = map_areas[side];
 
         if (p != 0) {
             MapColl_RayVsObjects(
@@ -1052,7 +1050,7 @@ void ItemObj_DropToGround(MapObjArea **arg0_in, Obj3D *obj, MapObjArea *unused2)
     obj->unk_A8.f.b6 = 1;
 }
 
-s32 ItemObj_FindGround(s32 arg0, f32 *pos, f32 *out) {
+s32 ItemObj_FindGround(MapObjArea **arg0, f32 *pos, f32 *out) {
     Res res;
     Ray ray;
     s32 i;
@@ -1064,14 +1062,14 @@ s32 ItemObj_FindGround(s32 arg0, f32 *pos, f32 *out) {
     sceVu0CopyVector(ray.p1, ray.p0);
     ray.p1[1] += 60000.0f;
     memset(&res, 0, 0x40);
-    if (arg0 == (&map_sbss_00201E80)[2]) {
+    if (arg0 == map_areas[0]) {
         side = 0;
     }
-    if (arg0 == (&map_sbss_00201E80)[3]) {
+    if (arg0 == map_areas[1]) {
         side = 1;
     }
     for (i = 0; i < 2; i++) {
-        s32 *p = ((s32 **)(&map_sbss_00201E80 + 2))[side];
+        MapObjArea **p = map_areas[side];
 
         if (p != 0) {
             MapColl_RayVsObjects(

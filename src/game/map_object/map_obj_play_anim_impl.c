@@ -25,7 +25,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
     MapObjNode *node;
     MapObjEntry *currentEntry;
 
-    area = (MapObjArea *)MapObj_Find(areaId);
+    area = MapObj_Find(areaId);
     if (area != NULL) {
         entry = &area->entries[index];
         state = &area->states[(s32)index];

@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 229 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 230 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
-| 0 | best guess from shape and callees | 1166 |
+| 0 | best guess from shape and callees | 1165 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -160,6 +160,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017BD70` | `MapCmd_SpawnSfxOnObject` -> `MapCmd_LerpFog`, 0 -> 2 | finds three fog records of an area by id (Map_FindFog) and sets the first to the blend of the other two |
 | 2026-12-01 | `0017BF50` | `MapCmd_SpawnSfxOnObjectB` -> `MapCmd_GetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
 | 2026-12-01 | `0017C150` | `MapCmd_SetObjectAnim` -> `MapCmd_SetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
+| 2026-12-01 | `001B13B0` | `MapObj_SetCamera` -> `MapObj_SetBgColor`, 0 -> 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 
 ## Functions
 
@@ -1735,7 +1736,7 @@ A certainty change without a rename is logged the same way.
 | `001B0EB0` | MapObj_SetSfxMatrix | 0 |  |
 | `001B1050` | MapObj_GetSfxMatrix | 0 |  |
 | `001B11F0` | MapObj_SetSfxFlag | 0 |  |
-| `001B13B0` | MapObj_SetCamera | 0 |  |
+| `001B13B0` | MapObj_SetBgColor | 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 | `001B1560` | MapObj_GetBgColor | 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
 | `001B16E0` | MapObj_SetNodeFlag | 0 |  |
 | `001B17E0` | MapObj_GetCount | 0 |  |

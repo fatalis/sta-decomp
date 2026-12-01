@@ -113,7 +113,7 @@ void SndEmit_StopAllB(void);
 void SndEmit_Update(void);
 s32 Snd_BindMapSe(void);
 s32 Snd_CountActiveVoices(void);
-void Snd_LoadBankWrap(s32);
+void Snd_LoadBankWrap(struct MapObjArea *a);
 void Snd_RequestStopAll(void);
 void Snd_SetAllPortVolume(s32);
 void Snd_SetBgmVolume(s32);

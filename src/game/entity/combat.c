@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "game/enemy.h"
 #include "m2c.h"
 #include "game/data.h"
@@ -22,7 +23,6 @@ typedef struct {
 } Hit;
 
 extern Ids combat_sdata_00201C40;
-extern s32 map_sbss_00201E80;
 
 u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
@@ -1049,9 +1049,6 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     return Enemy_EvalAttackRange(a, pl, pc, py);
 }
 
-#define C (((s32 **)&map_sbss_00201E80)[2])
-#define D (((s32 **)&map_sbss_00201E80)[3])
-
 u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     f32 v12C;
     f32 v128;
@@ -1106,13 +1103,13 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
             seg[1].y -= 100.0f;
             seg[1].w = 1.0f;
             memset(&h, 0, 0x40);
-            if (C) {
-                Enemy_RaycastMapB((MapObjArea *)(*C), (Res_Enemy_RaycastMapB *)(&h),
-                        (Rec20B *)(seg), (s32)(6), 7);
+            if (map_areas[0]) {
+                Enemy_RaycastMapB(
+                        *map_areas[0], (Res_Enemy_RaycastMapB *)(&h), (Rec20B *)(seg), (s32)(6), 7);
             }
-            if (h.x24 == 0 && D) {
-                Enemy_RaycastMapB((MapObjArea *)(*D), (Res_Enemy_RaycastMapB *)(&h),
-                        (Rec20B *)(seg), (s32)(6), 7);
+            if (h.x24 == 0 && map_areas[1]) {
+                Enemy_RaycastMapB(
+                        *map_areas[1], (Res_Enemy_RaycastMapB *)(&h), (Rec20B *)(seg), (s32)(6), 7);
             }
             if (h.x24 == 0) {
                 r = 1;
@@ -1135,11 +1132,6 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     Player_CopyRotation(&a->unk_620[7]);
     return r;
 }
-
-#undef C
-#undef D
-#undef C
-#undef D
 
 void Combat_ResolveHit(Actor *a, u8 mm, u8 *b, u8 *c, u8 *d, u8 *e) {
     *b = 0;

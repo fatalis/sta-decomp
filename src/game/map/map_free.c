@@ -20,8 +20,6 @@ typedef struct {
 } Out;
 
 extern MemPool *D_002022C4;
-extern s32 map_sbss_00201E88;
-extern MapObjArea **map_sbss_00201E8C;
 extern u32 sound_sbss_002022B8;
 
 void Enemy_Destroy(s32);
@@ -107,17 +105,17 @@ void Map_FreeAll(void) {
         Map_FreeArea((void *)t.x18);
     }
     Map_StreamFlush();
-    if (map_sbss_00201E88) {
+    if (map_areas[0]) {
         PointLightGroup_Clear(0);
         LightGroup_Clear(0);
-        Map_FreeArea((void *)map_sbss_00201E88);
-        map_sbss_00201E88 = 0;
+        Map_FreeArea(map_areas[0]);
+        map_areas[0] = 0;
     }
-    if (map_sbss_00201E8C) {
+    if (map_areas[1]) {
         PointLightGroup_Clear(1);
         LightGroup_Clear(1);
-        Map_FreeArea((void *)map_sbss_00201E8C);
-        map_sbss_00201E8C = 0;
+        Map_FreeArea(map_areas[1]);
+        map_areas[1] = 0;
     }
     SndEmit_KillAll();
     sound_sbss_002022B8 = 0;

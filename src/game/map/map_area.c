@@ -42,8 +42,6 @@ typedef struct {
 
 extern Mtx matrix_from_data_001F2170;
 extern u32 sound_sbss_002022B8;
-extern MapObjArea **map_sbss_00201E88[2];
-extern s32 map_sbss_00201E80;
 extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
 
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
@@ -393,9 +391,7 @@ s32 Map_FilterTranslucent(void *a, Rec4C h) {
     return 0;
 }
 
-void Map_Draw(s32 o_in) {
-    MapObjArea *o = (MapObjArea *)o_in;
-
+void Map_Draw(MapObjArea *o) {
     o->unk_88 = 0;
     o->unk_8A = 0;
     if (!o->flags.f.b2 && !o->flags.f.b3) {
@@ -540,10 +536,10 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
     u32 *w2;
 
     idx = -1;
-    if (map_sbss_00201E88[0] && *map_sbss_00201E88[0] == o) {
+    if (map_areas[0] && *map_areas[0] == o) {
         idx = 0;
     }
-    if (map_sbss_00201E88[1] && *map_sbss_00201E88[1] == o) {
+    if (map_areas[1] && *map_areas[1] == o) {
         idx = 1;
     }
     for (i = 0; i < o->spawn_count; i++) {
@@ -557,7 +553,7 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
             if (!(*w & mask) && inr(e, o, &e->spawn_range)) {
                 s->frame = Frame_IncCounter();
                 s->enemy = EnemyData_Alloc(e->enemy_id);
-                Enemy_SetPartModel(*s->enemy, map_sbss_00201E88[idx], i);
+                Enemy_SetPartModel(*s->enemy, map_areas[idx], i);
                 *w |= mask;
             }
         }
@@ -694,10 +690,10 @@ void Map_RecenterWorld(void) {
     MapObjArea **pp;
     MapObjArea *o;
 
-    side = !(&map_sbss_00201E80)[1];
+    side = !map_slot;
     if (gfx_build_view_matrices_sbss_002022C0 != 0) {
         sceVu0CopyVector(v, gfx_build_view_matrices_bss_004B4BD0);
-        o = *((MapObjArea ***)(&map_sbss_00201E80 + 2))[side];
+        o = *map_areas[side];
         if (diff_Map_RecenterWorld((f32 *)&o->offset, (f32 *)&zero_vec_003139A0) != 0.0f) {
             sceVu0CopyVector((f32 *)&o->offset, (f32 *)&zero_vec_003139A0);
             o->offset.w = 0.0f;
@@ -707,7 +703,7 @@ void Map_RecenterWorld(void) {
             }
         }
         sceVu0ScaleVector(v, v, -1.0f);
-        pp = ((MapObjArea ***)(&map_sbss_00201E80 + 2))[!side];
+        pp = map_areas[!side];
         if (pp != 0) {
             o = *pp;
             if (diff_Map_RecenterWorld((f32 *)&o->offset, v) != 0.0f) {

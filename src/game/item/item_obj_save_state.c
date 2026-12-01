@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "obj3d.h"
 #include "game/map_object_records.h"
 #include "game/save.h"
@@ -8,7 +9,6 @@ typedef struct {
     Obj3D *objects[2][16];
 } ItemObjectPool;
 
-extern MapObjArea **map_sbss_00201E88[2];
 extern volatile ItemObjectPool item_object_spawn_bss_004AC5A0;
 
 void ItemObj_SaveState(void) {
@@ -17,7 +17,7 @@ void ItemObj_SaveState(void) {
     s32 bank;
     MapObjArea ***maps;
 
-    maps = map_sbss_00201E88;
+    maps = map_areas;
     for (bank = 0; bank < 2; bank++) {
         if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
             MapState_OffsetObjects(map->id);

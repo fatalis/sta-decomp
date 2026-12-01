@@ -1,3 +1,4 @@
+#include "game/map.h"
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/map_object.h"
@@ -6,8 +7,6 @@
 typedef Bits8 B8;
 
 /* a view of MapObjNode, not merged */
-
-extern MapObjArea **map_sbss_00201E80[2];
 
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(f32, f32, MapObjArea *, s32, s32, s32);
@@ -24,7 +23,7 @@ Obj3D *Chest_CheckOpen(void) {
     Vec v;
     MapObjArea ***pp;
 
-    for (k = 0, pp = &map_sbss_00201E80[2]; k < 2; k++, pp++) {
+    for (k = 0, pp = &map_areas[0]; k < 2; k++, pp++) {
         if (*pp == NULL) {
             continue;
         }
@@ -71,7 +70,7 @@ Obj3D *Chest_CheckOpen(void) {
             if (r == NULL) {
                 return NULL;
             }
-            r->area = map_sbss_00201E80[k + 2];
+            r->area = map_areas[k];
             r->unk_AC = i;
             r->unk_A9.f.b2 = 1;
             return r;

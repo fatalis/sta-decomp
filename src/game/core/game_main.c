@@ -2,6 +2,7 @@
 #include "common.h"
 #include "actor.h"
 #include "game/core.h"
+#include "sdk/stdlib.h"
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/enemy.h"
@@ -184,13 +185,6 @@ typedef struct {
 } BF;
 
 extern s32 game_main_sdata_00201C00;
-
-typedef union {
-    s32 a;
-    MapObjArea **b[2];
-} U_gMapSbss_00201E80;
-
-extern U_gMapSbss_00201E80 map_sbss_00201E80;
 extern MemPool game_main_bss_00222700;
 extern s8 *sound_bank_load_bss_00222B50[];
 extern s32 sound_bank_load_bss_00222B70[0x4];
@@ -267,8 +261,6 @@ void Frame_RenderLoading(void);
 void Tex_UploadQueuedWrap(void);
 void Fx_FreeSpriteBuffer(void);
 s32 Map_StreamGetResult(Out *);
-void Map_SetupLights(void *, s32);
-void Map_SetupPointLights(MapObjArea *, s32);
 void ScreenFx_SetFadeTarget(f32, void *);
 void Sfx_InitSystem(s32, s32, s32);
 
@@ -320,9 +312,9 @@ void Mem_Init(void) {
     if (game_main_sdata_00201C00 > 0x06000000) {
         game_main_sdata_00201C00 = 0x06000000;
     }
-    map_sbss_00201E80.a = (s32)memalign(0x80, game_main_sdata_00201C00);
+    mem_heap = memalign(0x80, game_main_sdata_00201C00);
     Dma_SprInit();
-    Dma_SprClear((void *)map_sbss_00201E80.a, (u32)game_main_sdata_00201C00);
+    Dma_SprClear(mem_heap, (u32)game_main_sdata_00201C00);
     sound_bank_load_bss_00222B78[0] = 0x400000;
     D_00222B88[0] = 0x180000;
     sound_bank_load_bss_00222B74[0] = 0x140000;
@@ -630,11 +622,11 @@ void Frame_RenderGame(void) {
         D_00222A1C[0] = 0;
         D_00222A20[0] = 0;
         if (D_00222A12[0]) {
-            if ((&map_sbss_00201E80.a)[2]) {
-                Map_Draw(*((s32 **)&map_sbss_00201E80.a)[2]);
+            if (map_areas[0]) {
+                Map_Draw(*map_areas[0]);
             }
-            if ((&map_sbss_00201E80.a)[3]) {
-                Map_Draw(*((s32 **)&map_sbss_00201E80.a)[3]);
+            if (map_areas[1]) {
+                Map_Draw(*map_areas[1]);
             }
         }
         Enemies_DrawAll();
@@ -683,9 +675,6 @@ void Frame_RenderGame(void) {
     game_main_bss_00222748[0] = Timer_GetTicks() - t;
 }
 
-#define C (map_sbss_00201E80.b[2])
-#define D (map_sbss_00201E80.b[3])
-
 static inline s32 IS_Frame_UpdateGame(MapObjArea **p) {
     if (p != NULL) {
         return ((*p)->flags.b & 1) != 0;
@@ -701,11 +690,11 @@ void Frame_UpdateGame(f32 dt) {
     Mtx m;
     s32 t;
 
-    if (C) {
-        Map_ResetArea(*C);
+    if (map_areas[0]) {
+        Map_ResetArea(*map_areas[0]);
     }
-    if (D) {
-        Map_ResetArea(*D);
+    if (map_areas[1]) {
+        Map_ResetArea(*map_areas[1]);
     }
     ItemObj_BindCaps();
     Enemies_ResetFlags();
@@ -714,11 +703,11 @@ void Frame_UpdateGame(f32 dt) {
     Map_RecenterWorld();
     if (!(Hud_IsHidden() != 0) == 0) {
         t = Timer_GetTicks();
-        if (IS_Frame_UpdateGame(C)) {
-            Map_UpdateArea(*C, dt);
+        if (IS_Frame_UpdateGame(map_areas[0])) {
+            Map_UpdateArea(*map_areas[0], dt);
         }
-        if (IS_Frame_UpdateGame(D)) {
-            Map_UpdateArea(*D, dt);
+        if (IS_Frame_UpdateGame(map_areas[1])) {
+            Map_UpdateArea(*map_areas[1], dt);
         }
         game_main_bss_00222738[0] = Timer_GetTicks() - t;
         Glow_Reset();
@@ -766,11 +755,11 @@ void Frame_UpdateGame(f32 dt) {
         D_00222A10.raw[0] = Option_GetScreenRatio();
     } else {
         t = Timer_GetTicks();
-        if (IS_Frame_UpdateGame(C)) {
-            Map_UpdateBones(*C);
+        if (IS_Frame_UpdateGame(map_areas[0])) {
+            Map_UpdateBones(*map_areas[0]);
         }
-        if (IS_Frame_UpdateGame(D)) {
-            Map_UpdateBones(*D);
+        if (IS_Frame_UpdateGame(map_areas[1])) {
+            Map_UpdateBones(*map_areas[1]);
         }
         game_main_bss_00222738[0] = Timer_GetTicks() - t;
         Actor_UpdateAllVisibility();
@@ -787,9 +776,6 @@ void Frame_UpdateGame(f32 dt) {
         Menu_ResetTimers();
     }
 }
-
-#undef C
-#undef D
 
 void Game_Shutdown(void) {
     Vibe_StopAll();
@@ -840,9 +826,6 @@ void Frame_FlushN(s32 arg0) {
     }
 }
 
-#define IDX ((&map_sbss_00201E80.a)[1])
-#define ARR ((s32 **)(&map_sbss_00201E80.a + 2))
-
 void Loading_Loop(s32 arg0) {
     Info info;
     Mtx v;
@@ -885,7 +868,7 @@ void Loading_Loop(s32 arg0) {
             }
             break;
         case 3:
-            IDX = 0;
+            map_slot = 0;
             Map_RequestArea(arg0, &zero_vec_003139A0, 0);
             st++;
             break;
@@ -893,17 +876,17 @@ void Loading_Loop(s32 arg0) {
             Map_StreamGetResult(&info);
             if (info.x10 == arg0 && info.x14 == 3) {
                 Map_StreamStart();
-                i = IDX;
-                ARR[i] = info.x18;
-                Map_SetupLights((void *)(*ARR[i]), i);
-                Map_SetupPointLights((MapObjArea *)(*ARR[IDX]), IDX);
+                i = map_slot;
+                map_areas[i] = info.x18;
+                Map_SetupLights(*map_areas[i], i);
+                Map_SetupPointLights(*map_areas[map_slot], map_slot);
                 if (game_main_sbss_00201EA4 == 1) {
                     if ((u8)Save_GetByte2E() == 1) {
-                        Player_LoadStartPos(*ARR[IDX]);
+                        Player_LoadStartPos(*map_areas[map_slot]);
                         Player_SetStatByte(2);
                     }
                 } else {
-                    Player_LoadStartPos(*ARR[IDX]);
+                    Player_LoadStartPos(*map_areas[map_slot]);
                 }
                 st++;
             }
@@ -920,8 +903,8 @@ void Loading_Loop(s32 arg0) {
             break;
         case 7:
             if (Snd_UpdateBgm()) {
-                IDX = !(IDX != 0);
-                Snd_LoadBankWrap(*ARR[!(IDX != 0)]);
+                map_slot = !(map_slot != 0);
+                Snd_LoadBankWrap(*map_areas[!(map_slot != 0)]);
                 SndEmit_SpawnFromMap((MapObjArea *)*info.x18);
                 SndEmit_SetEnabled(1);
                 if (game_main_sbss_00201EA4 == 1) {
@@ -957,9 +940,6 @@ void Loading_Loop(s32 arg0) {
     Menu_Open(0x12);
     Hud_ClearTimers();
 }
-
-#undef IDX
-#undef ARR
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
@@ -1016,9 +996,6 @@ void Game_StartSession(s32 arg0) {
     Snd_SetOutputMode(Option_GetOutputMode());
 }
 
-#define C (map_sbss_00201E80.b[2])
-#define D (map_sbss_00201E80.b[3])
-
 static inline s32 IS_Game_MainLoop(MapObjArea **p) {
     if (p != NULL) {
         return ((*p)->flags.b & 1) != 0;
@@ -1050,11 +1027,11 @@ s32 Game_MainLoop(s32 arg0) {
         Gfx_WaitDraw();
         Frame_UpdateGame(0.033333335f);
         Player_UpdateFrame();
-        if (IS_Game_MainLoop(C)) {
-            Map_UpdateFog(*C);
+        if (IS_Game_MainLoop(map_areas[0])) {
+            Map_UpdateFog(*map_areas[0]);
         }
-        if (IS_Game_MainLoop(D)) {
-            Map_UpdateFog(*D);
+        if (IS_Game_MainLoop(map_areas[1])) {
+            Map_UpdateFog(*map_areas[1]);
         }
         Pool_PlanCompact(&game_main_bss_00222AF0, -1);
         Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
@@ -1068,9 +1045,6 @@ s32 Game_MainLoop(s32 arg0) {
     Game_Shutdown();
     return 0;
 }
-
-#undef C
-#undef D
 
 void Frame_Flush(void) {
     s32 var_16;
