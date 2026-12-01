@@ -97,10 +97,10 @@ s16 Player_UseItem(s16 id) {
     }
     switch (*useType) {
     case 3:
-        if (items[id].use.restore_hp != 0 && player->hp < player->hp_max) {
+        if (items[id].use.restore_hp != 0 && player->summary.hp < player->summary.hp_max) {
             result |= 1;
         }
-        if (items[id].use.restore_mp != 0 && player->mp < player->mp_max) {
+        if (items[id].use.restore_mp != 0 && player->summary.mp < player->summary.mp_max) {
             result |= 2;
         }
         if (items[id].use.use_flags.f.b1 && activeStatus(0)) {
@@ -125,19 +125,19 @@ s16 Player_UseItem(s16 id) {
             Msg_ShowById(200);
             return 1;
         }
-        player->hp += (s16)items[id].use.restore_hp;
-        player->mp += (s16)items[id].use.restore_mp;
-        if (player->hp < 0) {
-            player->hp = 0;
+        player->summary.hp += (s16)items[id].use.restore_hp;
+        player->summary.mp += (s16)items[id].use.restore_mp;
+        if (player->summary.hp < 0) {
+            player->summary.hp = 0;
         }
-        if (player->hp_max < player->hp) {
-            player->hp = player->hp_max;
+        if (player->summary.hp_max < player->summary.hp) {
+            player->summary.hp = player->summary.hp_max;
         }
-        if (player->mp < 0) {
-            player->mp = 0;
+        if (player->summary.mp < 0) {
+            player->summary.mp = 0;
         }
-        if (player->mp_max < player->mp) {
-            player->mp = player->mp_max;
+        if (player->summary.mp_max < player->summary.mp) {
+            player->summary.mp = player->summary.mp_max;
         }
         if (items[id].use.use_flags.f.b1) {
             clearStatus(0);

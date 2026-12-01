@@ -34,11 +34,11 @@ void Player_UpdateStatusEffects(void) {
             }
         }
         q = s0->status;
-        n = 0.3f * q->hp_max;
+        n = 0.3f * q->summary.hp_max;
         if (n == 0) {
             n = 1;
         }
-        m = q->hp;
+        m = q->summary.hp;
         if (m <= n) {
             vol = 0x7F - (m << 6) / n;
             if (game_main_sbss_00201E94 % (m * 10 / n + 20) == 0) {

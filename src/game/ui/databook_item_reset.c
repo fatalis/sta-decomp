@@ -249,7 +249,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
         s8 buf[0x100] = { 0 };
 
         if (kind < 300) {
-            if (PlayerData_Get()->unk_E == 0 && mode == 200) {
+            if (PlayerData_Get()->summary.unk_E == 0 && mode == 200) {
                 return;
             }
             s.x = o->x;
@@ -303,7 +303,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             }
         }
-        if (PlayerData_Get()->unk_E != 0 && mode == 200) {
+        if (PlayerData_Get()->summary.unk_E != 0 && mode == 200) {
             if (kind == 400) {
                 col.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */

@@ -1473,7 +1473,7 @@ void MapCmd_GetPlayerVar(ScriptCmd *arg0) {
     temp_16 = PlayerData_Get();
     temp_2 = Script_GetArgPtr((void *)arg0, 0);
     if (temp_16 != NULL) {
-        *temp_2 = temp_16->hp_max;
+        *temp_2 = temp_16->summary.hp_max;
     }
 }
 
@@ -1677,7 +1677,7 @@ void MapCmd_GetPlayerVarB(ScriptCmd *arg0) {
     temp_16 = PlayerData_Get();
     temp_2 = Script_GetArgPtr((void *)arg0, 0);
     if (temp_16 != NULL) {
-        *temp_2 = temp_16->hp;
+        *temp_2 = temp_16->summary.hp;
     }
 }
 

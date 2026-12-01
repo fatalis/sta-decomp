@@ -4,11 +4,11 @@
 #include "sdk/string.h"
 
 s32 Save_GetByte2E(void) {
-    return save_data_00201DC0->player.unk_E;
+    return save_data_00201DC0->player.summary.unk_E;
 }
 
 u8 Save_GetByte2F(void) {
-    return save_data_00201DC0->player.unk_F;
+    return save_data_00201DC0->player.summary.location;
 }
 
 static inline StockEntry *slot(s16 id) {
@@ -35,8 +35,8 @@ void Save_InitNewGame(void) {
         memset(save_map_00201DC4->states[i].fields, 0, sizeof(save_map_00201DC4->states[i].fields));
     }
     memset(save_map_00201DC4->area_kills, 0, sizeof(save_map_00201DC4->area_kills));
-    save_data_00201DC0->player.unk_E = 1;
-    save_data_00201DC0->player.unk_F = 10;
+    save_data_00201DC0->player.summary.unk_E = 1;
+    save_data_00201DC0->player.summary.location = 10;
     for (i = 0x1F; i <= 0x31; i++) {
         memset(&sv->inventory[i], 0, 4);
         memset(slot(i), 0, sizeof(StockEntry));
@@ -86,8 +86,8 @@ void Save_InitNewGame(void) {
     Inventory_AddItem(0x3A9, 1);
     Inventory_AddItem(0x3C6, 1);
     Inventory_AddItem(0x3CC, 1);
-    sv->unk_E = 1;
-    sv->unk_F = 10;
+    sv->summary.unk_E = 1;
+    sv->summary.location = 10;
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
@@ -115,7 +115,7 @@ void Save_BuildGame(SaveData *b) {
             b->map.states[i].items.ids[j] = -1;
         }
     }
-    b->player.unk_F = 0xFF;
+    b->player.summary.location = 0xFF;
     Inventory_AddItem(0x3, 1);
     Inventory_AddItem(0x4, 7);
     Inventory_AddItem(0x5, 5);

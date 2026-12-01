@@ -64,7 +64,6 @@ D_00222A54 = D_00222A10 + 0x44;
 D_004AC5A6 = item_object_spawn_bss_004AC5A0 + 0x6;
 D_004AC5A8 = item_object_spawn_bss_004AC5A0 + 0x8;
 /* load_menu */
-D_004A095F = D_004A0950 + 0xF;
 /* load_menu_bss_004A1120 */
 D_004A13B8 = db_char_proc_draw_info_bss_004A13A0 + 0x18;
 D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;

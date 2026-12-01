@@ -15,7 +15,6 @@ typedef struct {
     u8 xB;
 } Obj;
 
-extern u8 D_004A0900[][0xF0];
 extern f32 option_bss_004A105C[];
 
 s8 *Save_GetSlotInfo(s32);
@@ -51,7 +50,7 @@ void SaveMenu_Load(s8 *o_in) {
     switch (option_bss_004A1058[0]) {
     case 0:
         if (SaveSys_StartRead(0, 0) == 0) {
-            Save_BuildOptions(D_004A0900[n]);
+            Save_BuildOptions(&card_options_004A0900[n]);
             memset(Save_GetSlotInfo(0), 0, 8);
             option_bss_004A1058[0]++;
         }
@@ -68,7 +67,7 @@ void SaveMenu_Load(s8 *o_in) {
         if ((buf.arr[0] == 1) | (buf.arr[1] == 1) | (buf.arr[2] == 1) | (buf.arr[3] == 1) |
                 (buf.arr[4] == 1) | (buf.arr[5] == 1) | (buf.arr[6] == 1)) {
             if (buf.xC == 1) {
-                if (SaveSys_StartWrite(-1, D_004A0900[n], 0xF0) != -1) {
+                if (SaveSys_StartWrite(-1, &card_options_004A0900[n], sizeof(SaveOptions)) != -1) {
                     option_bss_004A1058[0]++;
                 }
             } else {

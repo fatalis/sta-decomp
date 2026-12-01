@@ -14,15 +14,6 @@ typedef struct {
 } Rec4b;
 
 typedef struct {
-    u8 pad[0x50];
-    Rec10d e[10];
-} Row;
-
-typedef struct {
-    s16 v[8];
-} P_LoadMenu_Load;
-
-typedef struct {
     s32 idx;
     u8 pad4[0x14];
     Rec4b e[1];
@@ -35,7 +26,6 @@ typedef struct {
 } Menu193E80;
 
 extern UiXform load_menu_data_001F2DA0;
-extern Row D_004A0900[];
 
 extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
 extern const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8)));
@@ -84,12 +74,12 @@ void LoadMenu_BackB(void);
 void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
     UiXform s;
     UiColor col;
-    Rec10d *e;
+    PlayerSummary *e;
     s32 c;
     s32 f;
 
     s = load_menu_data_001F2DA0;
-    e = &D_004A0900[SaveSys_GetPort()].e[idx];
+    e = &card_options_004A0900[SaveSys_GetPort()].slots[idx];
     c = ((s8 *)Save_GetSlotInfo(0))[idx];
     {
         s8 buf[0x100] = { 0 };
@@ -104,13 +94,13 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
             Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
             return;
         }
-        f = e->xF;
+        f = e->location;
         if (f != 0 && c == 0) {
             switch (kind) {
             case 2001:
                 break;
             case 2002:
-                if (e->xE) {
+                if (e->unk_E) {
                     col.b[0] = 0x20;
                     col.b[1] = 0x20;
                 }
@@ -118,18 +108,18 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
                 Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
                 break;
             case 2003:
-                sprintf(buf, load_menu_rodata_001FD138, e->x4, e->x0);
+                sprintf(buf, load_menu_rodata_001FD138, e->hp, e->hp_max);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2004:
-                sprintf(buf, load_menu_rodata_001FD148, e->x6, e->x2);
+                sprintf(buf, load_menu_rodata_001FD148, e->mp, e->mp_max);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2005:
                 Text_Draw(o->left, o->top, load_menu_rodata_001FD158, 0, col, 0.9f);
                 break;
             case 2006:
-                sprintf(buf, load_menu_rodata_001FD170, e->x8, e->xA, e->xB);
+                sprintf(buf, load_menu_rodata_001FD170, e->time_h, e->time_m, e->time_s);
                 Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2007:
@@ -366,10 +356,7 @@ static inline void ok(O_LoadMenu_Load *o) {
 void LoadMenu_Load(O_LoadMenu_Load *o) {
     s32 n;
     s32 s;
-    P_LoadMenu_Load *src;
-    P_LoadMenu_Load *dst;
-    s32 off;
-    u8 *p;
+    PlayerData *src;
 
     n = SaveSys_GetPort();
     LoadMenu_CheckCard(o, 1);
@@ -425,13 +412,10 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
         start(o, s);
         break;
     case 6:
-        off = n * 0xF0;
-        p = (u8 *)D_004A0900 + off;
-        Option_Store(p + 0x20);
+        Option_Store(&card_options_004A0900[n].options);
         src = PlayerData_Get();
-        dst = (P_LoadMenu_Load *)(load_menu_bss_004A1120[0] * 16 + ((u8 *)D_004A0950 + off));
-        *dst = *src;
-        if (SaveSys_StartLoad(-1, p, 0xF0) == 0) {
+        card_options_004A0900[n].slots[load_menu_bss_004A1120[0]] = src->summary;
+        if (SaveSys_StartLoad(-1, &card_options_004A0900[n], sizeof(SaveOptions)) == 0) {
             load_menu_bss_004A1128[0]++;
             break;
         }
@@ -691,7 +675,7 @@ void LoadMenu_SelectSlotB(Rec10i *o) {
         r = 0;
     }
     if (r == 0 && (o->x4 & 0x2000)) {
-        Save_BuildOptions(((s8 *)D_004A0900) + idx * 0xF0);
+        Save_BuildOptions(&card_options_004A0900[idx]);
         memset((void *)((s32)Save_GetSlotInfo(0)), 0, 8);
         load_menu_bss_004A1184[0] = 0;
         load_menu_bss_004A118C[0] = 128.0f;

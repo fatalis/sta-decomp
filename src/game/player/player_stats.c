@@ -90,22 +90,22 @@ void Player_UpdateEquipEffects(void) {
     }
     if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
-        p->mp++;
-        if (p->mp < 0) {
-            p->mp = 0;
+        p->summary.mp++;
+        if (p->summary.mp < 0) {
+            p->summary.mp = 0;
         }
-        if (p->mp_max < p->mp) {
-            p->mp = p->mp_max;
+        if (p->summary.mp_max < p->summary.mp) {
+            p->summary.mp = p->summary.mp_max;
         }
     }
     if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
-        p->mp--;
-        if (p->mp < 0) {
-            p->mp = 0;
+        p->summary.mp--;
+        if (p->summary.mp < 0) {
+            p->summary.mp = 0;
         }
-        if (p->mp_max < p->mp) {
-            p->mp = p->mp_max;
+        if (p->summary.mp_max < p->summary.mp) {
+            p->summary.mp = p->summary.mp_max;
         }
     }
     if (Player_GetEquipEffect(1, NULL, 0, 1)) {
@@ -313,12 +313,12 @@ void Player_UpdateStatusDamage(void) {
         }
         Player_AddHp(-n);
         b = PlayerData_Get();
-        b->mp += (s16)-d;
-        if (b->mp < 0) {
-            b->mp = 0;
+        b->summary.mp += (s16)-d;
+        if (b->summary.mp < 0) {
+            b->summary.mp = 0;
         }
-        if (b->mp_max < b->mp) {
-            b->mp = b->mp_max;
+        if (b->summary.mp_max < b->summary.mp) {
+            b->summary.mp = b->summary.mp_max;
         }
     }
 }
@@ -618,15 +618,15 @@ void Player_AddHp(s32 d) {
 
     s = PlayerData_Get();
     o = Player_GetBodyState();
-    if (o && s->hp > 0 && !Game_GetBusy()) {
-        s->hp += (s16)d;
-        if (s->hp < 0) {
-            s->hp = 0;
+    if (o && s->summary.hp > 0 && !Game_GetBusy()) {
+        s->summary.hp += (s16)d;
+        if (s->summary.hp < 0) {
+            s->summary.hp = 0;
         }
-        if (s->hp_max < s->hp) {
-            s->hp = s->hp_max;
+        if (s->summary.hp_max < s->summary.hp) {
+            s->summary.hp = s->summary.hp_max;
         }
-        if (s->hp <= 0) {
+        if (s->summary.hp <= 0) {
             Menu_SetSubMode(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
             o->unk_41E = 0;
@@ -762,7 +762,7 @@ void Player_RecalcStats(s32 hands) {
             }
         }
     }
-    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->hp_max));
+    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->summary.hp_max));
     r = PlayerData_Get();
     tbl = Item_GetTable();
     sum = 0;
@@ -786,7 +786,7 @@ void Player_RecalcStats(s32 hands) {
     if ((s16)v > 9999) {
         v = 9999;
     }
-    s->hp_max = v;
+    s->summary.hp_max = v;
     v = q->stats[4] * 4 + 500 + (q->stats[5] + q->stats[6] + q->stats[7]) * 2;
     if ((s16)v < 0) {
         v = 0;
@@ -794,18 +794,18 @@ void Player_RecalcStats(s32 hands) {
     if ((s16)v > 9999) {
         v = 9999;
     }
-    s->mp_max = v;
-    if (s->hp < 0) {
-        s->hp = 0;
+    s->summary.mp_max = v;
+    if (s->summary.hp < 0) {
+        s->summary.hp = 0;
     }
-    if (s->hp_max < s->hp) {
-        s->hp = s->hp_max;
+    if (s->summary.hp_max < s->summary.hp) {
+        s->summary.hp = s->summary.hp_max;
     }
-    if (s->mp < 0) {
-        s->mp = 0;
+    if (s->summary.mp < 0) {
+        s->summary.mp = 0;
     }
-    if (s->mp_max < s->mp) {
-        s->mp = s->mp_max;
+    if (s->summary.mp_max < s->summary.mp) {
+        s->summary.mp = s->summary.mp_max;
     }
     id = getid(s->flags.b & 1);
     tbl = Item_GetTable();

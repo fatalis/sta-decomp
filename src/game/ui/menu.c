@@ -61,8 +61,8 @@ s8 menu_bss_004A0B20[0x10];
 f32 menu_bss_004A0B10[0x4];
 s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
-u8 D_004A0950[0x190];
-u8 D_004A0900[0x50];
+/* the option image of each memory card port */
+SaveOptions card_options_004A0900[2];
 u8 menu_bss_004A08D0[0x30]; /* unreferenced */
 MenuLayout menu_layouts[7];
 s32 D_00497C80[0x1f08];

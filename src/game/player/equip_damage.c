@@ -101,7 +101,7 @@ void Equip_WearArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
     if (a3 == 4) {
         a3 = rand() % 4;
     }
-    if (a0 * 100 / x->hp_max >= 5) {
+    if (a0 * 100 / x->summary.hp_max >= 5) {
         m = 3;
     } else {
         m = 1;

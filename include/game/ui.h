@@ -180,14 +180,6 @@ typedef union {
 } Rec4d;
 
 typedef struct {
-    s16 x0, x2, x4, x6;
-    u16 x8;
-    u8 xA, xB;
-    u8 padC[2];
-    u8 xE, xF;
-} Rec10d;
-
-typedef struct {
     u8 pad0[0xC];
     s32 xC;
     s32 arr[8];
@@ -278,7 +270,6 @@ typedef struct {
     u8 kind;
 } Byte6a;
 
-extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
 extern s16 D_004A3312[];
 extern UiAnimDraw databook_item_reset_data_001F2F40;

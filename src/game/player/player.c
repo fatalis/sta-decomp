@@ -1194,11 +1194,11 @@ void Player_FireWeapon(Actor *a) {
     j = i = (s16)Equip_GetSlotItem(6);
     if (i != -1 && p->magic_gauge > 0) {
         c = &((u16(*)[0x48]) & tbl->armour_ex.mp_cost)[j][0];
-        if (*c <= p->status->mp && p->unk_374 <= 0.0f) {
+        if (*c <= p->status->summary.mp && p->unk_374 <= 0.0f) {
             p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.spell, 0, 0, 0);
             if (p->unk_378 != NULL) {
                 Equip_WearRing(p->stats[5]);
-                p->status->mp -= *c;
+                p->status->summary.mp -= *c;
                 p->magic_gauge--;
                 p->magic_gauge_timer = 0;
                 p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
@@ -3510,24 +3510,24 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     }
     if (s->unk_39C == 0) {
         r = s->status;
-        if ((f32)r->hp / (f32)r->hp_max > 0.01f) {
-            Player_ApplyDamage((s32)(0.01f * (f32)r->hp_max), 0, 0, 0);
+        if ((f32)r->summary.hp / (f32)r->summary.hp_max > 0.01f) {
+            Player_ApplyDamage((s32)(0.01f * (f32)r->summary.hp_max), 0, 0, 0);
         }
     }
     if (Player_GetEquipEffect(10, &b, 1, 1)) {
-        s->status->hp += (s16)((a1 * b) / 100);
+        s->status->summary.hp += (s16)((a1 * b) / 100);
         r = s->status;
-        p = &r->hp;
-        if (r->hp_max < *p) {
-            *p = r->hp_max;
+        p = &r->summary.hp;
+        if (r->summary.hp_max < *p) {
+            *p = r->summary.hp_max;
         }
     }
     if (Player_GetEquipEffect(13, &b, 1, 1)) {
-        s->status->mp += (s16)((a1 * b) / 100);
+        s->status->summary.mp += (s16)((a1 * b) / 100);
         r = s->status;
-        p = &r->mp;
-        if (r->mp_max < *p) {
-            *p = r->mp_max;
+        p = &r->summary.mp;
+        if (r->summary.mp_max < *p) {
+            *p = r->summary.mp_max;
         }
     }
     if (ItemType_GetRangedKind(s->unk_39C) == 0) {
@@ -3771,9 +3771,9 @@ static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
     }
     if (k) {
         r = s->status;
-        v = r->hp_max / 100;
-        if (v < r->hp) {
-            v = r->hp - v;
+        v = r->summary.hp_max / 100;
+        if (v < r->summary.hp) {
+            v = r->summary.hp - v;
         }
         return v;
     }
@@ -3849,9 +3849,9 @@ static inline s32 calc_Player_TakePhysicalHit(Attack *a0, s32 bit) {
     }
     if (bit) {
         r = s->status;
-        n = r->hp_max / 100;
-        if (n < r->hp) {
-            n = r->hp - n;
+        n = r->summary.hp_max / 100;
+        if (n < r->summary.hp) {
+            n = r->summary.hp - n;
         }
         return n;
     }
@@ -3910,7 +3910,7 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     if (s == NULL) {
         return 0;
     }
-    if (s->status->hp <= 0) {
+    if (s->status->summary.hp <= 0) {
         return 0;
     }
     if (Game_GetBusy()) {
@@ -3929,7 +3929,7 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     if (a3) {
         Player_PlayHurtSe(n);
     }
-    if (n * 100 / s->status->hp_max >= 30) {
+    if (n * 100 / s->status->summary.hp_max >= 30) {
         t = get_Player_ApplyDamage();
         if (t != NULL) {
             t->unk_438[0] = 10.0f;
@@ -3942,7 +3942,7 @@ s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     }
     s->f4 = 0;
     s->e6 = 0;
-    return s->status->hp;
+    return s->status->summary.hp;
 }
 
 s32 Player_RollStatusEffect(u32 *arg0) {
@@ -4337,7 +4337,7 @@ void Player_UpdateFrame(void) {
         v = &player_sbss_002022E4->body->ctl;
     }
     if (v != NULL) {
-        player_sdata_00201E20->unk_F = sound_sbss_002022B8;
+        player_sdata_00201E20->summary.location = sound_sbss_002022B8;
         if (player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL) {
             player_sdata_00201E20->pos[0] = (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
             player_sdata_00201E20->pos[1] =
@@ -4375,7 +4375,7 @@ s16 Player_GetHpS16(void) {
     if (t == NULL) {
         return 0;
     }
-    return (t->status)->hp;
+    return (t->status)->summary.hp;
 }
 
 s32 Player_IsCrouching(void) {
@@ -4551,8 +4551,8 @@ void PlayerData_InitNew(void) {
     player_sdata_00201E20->stats[5] = 8;
     player_sdata_00201E20->stats[6] = 8;
     player_sdata_00201E20->stats[7] = 8;
-    player_sdata_00201E20->hp = 9999;
-    player_sdata_00201E20->mp = 9999;
+    player_sdata_00201E20->summary.hp = 9999;
+    player_sdata_00201E20->summary.mp = 9999;
     for (i = 0; i < 10; i++) {
         player_sdata_00201E20->equip[i] = -1;
     }

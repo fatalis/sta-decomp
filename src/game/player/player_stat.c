@@ -7,7 +7,7 @@ void Player_SetStatByte(s32 arg0) {
 
     p = PlayerData_Get();
     if (p != NULL) {
-        p->unk_E = arg0;
+        p->summary.unk_E = arg0;
     }
-    save_data_00201DC0->player.unk_E = arg0;
+    save_data_00201DC0->player.summary.unk_E = arg0;
 }

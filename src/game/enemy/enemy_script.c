@@ -1953,11 +1953,11 @@ void EnemyCmd_RestoreHpMp(ScriptCmd *o) {
 
     if (m & 1) {
         fl |= 1;
-        p->hp = p->hp_max;
+        p->summary.hp = p->summary.hp_max;
     }
     if (m & 2) {
         fl |= 2;
-        p->mp = p->mp_max;
+        p->summary.mp = p->summary.mp_max;
     }
     if (fl) {
         Player_PlayLevelUpSe(0);

@@ -124,8 +124,8 @@ void Shop_ApplyTransaction(void) {
         Inventory_GetSlot(id)->state = 1;
         Inventory_GetEntry(id)->count = 0;
         p->count = 0;
-        PlayerData_Get()->hp = PlayerData_Get()->hp_max;
-        PlayerData_Get()->mp = PlayerData_Get()->mp_max;
+        PlayerData_Get()->summary.hp = PlayerData_Get()->summary.hp_max;
+        PlayerData_Get()->summary.mp = PlayerData_Get()->summary.mp_max;
         break;
     case 6: {
         InventoryEntry *p;
@@ -136,7 +136,7 @@ void Shop_ApplyTransaction(void) {
         p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
         u = shop_bss_004A3310[0];
         e3 = &Item_GetTable()[id = u];
-        PlayerData_Get()->hp -= equipmentCost(id);
+        PlayerData_Get()->summary.hp -= equipmentCost(id);
         if (e3->category == 1) {
             p->durability = e3->max_durability;
         } else if (e3->category == 2) {

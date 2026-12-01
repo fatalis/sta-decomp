@@ -16,11 +16,6 @@ typedef struct {
 } Tbl;
 
 typedef struct {
-    u8 pad0[0x50];
-    Rec10d e[10];
-} Slot;
-
-typedef struct {
     u8 pad0[0x10];
     s32 arr[8];
 } Buf18C590;
@@ -31,30 +26,7 @@ typedef struct {
     s32 arr[8];
 } Buf_SaveMenu_HandleEvent;
 
-typedef struct {
-    s16 x0;
-    s16 x2;
-    s16 x4;
-    s16 x6;
-    u8 pad8[4];
-    s16 xC;
-    u8 xE;
-    u8 xF;
-} R;
-
-typedef struct {
-    u8 pad[0x20];
-    R r;
-} S1;
-
-typedef struct {
-    u8 pad[0x50];
-    R r[1];
-} S0;
-
 extern f32 save_menu_slot_bss_004A1008[];
-extern Slot D_004A0900[];
-extern u8 D_004A095F[][0xF0];
 extern s32 save_menu_slot_bss_004A0FFC[];
 extern f32 save_menu_slot_bss_004A100C[];
 extern s32 save_menu_slot_bss_004A0FF8[];
@@ -182,7 +154,7 @@ void MenuProc_DrawItemList(Recca *o) {
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     UiXform t = save_menu_slot_data_001F2A10;
-    Rec10d *e = &D_004A0900[SaveSys_GetPort()].e[n];
+    PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
     Word12B b = { 0 };
@@ -198,12 +170,12 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
-    if ((f = e->xF) != 0 && s0 == 0) {
+    if ((f = e->location) != 0 && s0 == 0) {
         switch (id) {
         case 2001:
             break;
         case 2002:
-            if (e->xE) {
+            if (e->unk_E) {
                 col.c.r = 0x20;
                 col.c.g = 0x20;
             }
@@ -211,18 +183,18 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
             Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
             break;
         case 2003:
-            sprintf(buf, str_hp4d4d_001FCD10, e->x4, e->x0);
+            sprintf(buf, str_hp4d4d_001FCD10, e->hp, e->hp_max);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2004:
-            sprintf(buf, str_mp4d4d_001FCD20, e->x6, e->x2);
+            sprintf(buf, str_mp4d4d_001FCD20, e->mp, e->mp_max);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2005:
             Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD30, 0, col, 0.9f);
             break;
         case 2006:
-            sprintf(buf, str_time2d2d2d_001FCD40, e->x8, e->xA, e->xB);
+            sprintf(buf, str_time2d2d2d_001FCD40, e->time_h, e->time_m, e->time_s);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2007:
@@ -341,7 +313,7 @@ void SaveMenu_SelectSlot(Rec10e *o) {
     } else if (fl & 0x2000) {
         SaveSys_GetSlotCount(&buf);
         i = save_menu_slot_bss_004A0FF0[0];
-        if (buf.arr[i] != 1 || D_004A095F[SaveSys_GetPort()][i * 0x10] == 0 ||
+        if (buf.arr[i] != 1 || card_options_004A0900[SaveSys_GetPort()].slots[i].location == 0 ||
                 Save_GetSlotInfo(0)[save_menu_slot_bss_004A0FF0[0]] != 0) {
             Snd_PlaySe(0x6B, o->xE);
         } else {
@@ -385,9 +357,9 @@ void SaveMenu_ConfirmOverwrite(Rec10j *o) {
     }
 }
 
-static inline s32 diff(R *a, R *b) {
-    if (a->x4 != b->x4 || a->x6 != b->x6 || a->x0 != b->x0 || a->x2 != b->x2 || a->xE != b->xE ||
-            a->xC != b->xC || a->xF != b->xF) {
+static inline s32 diff(PlayerSummary *a, PlayerSummary *b) {
+    if (a->hp != b->hp || a->mp != b->mp || a->hp_max != b->hp_max || a->mp_max != b->mp_max ||
+            a->unk_E != b->unk_E || a->cunes != b->cunes || a->location != b->location) {
         return 1;
     }
     return 0;
@@ -395,13 +367,13 @@ static inline s32 diff(R *a, R *b) {
 
 void SaveMenu_Save(O_SaveMenu_HandleEvent *o) {
     Buf_SaveMenu_HandleEvent buf = { 0 };
-    S1 *s1;
-    S0 *s0;
+    SaveData *s1;
+    SaveOptions *s0;
     s32 st;
 
     SaveSys_GetPort();
-    s1 = (S1 *)Menu_GetStateBuf(0);
-    s0 = (S0 *)(S1 *)Menu_GetStateBuf(1);
+    s1 = (SaveData *)Menu_GetStateBuf(0);
+    s0 = (SaveOptions *)Menu_GetStateBuf(1);
     if (SaveSys_IsCardReady() != 0) {
         MenuProc_Set(save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(save_menu_slot_bss_004A0FC0);
@@ -482,7 +454,7 @@ void SaveMenu_Save(O_SaveMenu_HandleEvent *o) {
             SaveSys_GetResult(&st);
         } while (st == 2);
         if (st == 0) {
-            if (diff(&s0->r[save_menu_slot_bss_004A0FF0[0]], &s1->r)) {
+            if (diff(&s0->slots[save_menu_slot_bss_004A0FF0[0]], &s1->player.summary)) {
                 MenuProc_Set(save_menu_slot_bss_004A0FC0, 0x6C, 2, SaveMenu_ConfirmLoad, 0, 1.0f);
                 MenuProc_Run(save_menu_slot_bss_004A0FC0);
                 o->xA = 1;

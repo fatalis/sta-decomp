@@ -68,7 +68,7 @@ void Shop_ConfirmRepair(s32 arg0_in) {
                 r = (100 - q[0]) * (v / 5);
             }
         }
-        if (PlayerData_Get()->hp > r) {
+        if (PlayerData_Get()->summary.hp > r) {
             shop_bss_004A3318[0] = shop_bss_004A331C[0];
             shop_bss_004A332C[0].v = 1;
             Snd_PlaySe(0x67, arg0->xE);
@@ -101,8 +101,8 @@ void Shop_ConfirmHeal(s32 a0_in) {
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
-        if (PlayerData_Get()->hp == PlayerData_Get()->hp_max &&
-                PlayerData_Get()->mp == PlayerData_Get()->mp_max) {
+        if (PlayerData_Get()->summary.hp == PlayerData_Get()->summary.hp_max &&
+                PlayerData_Get()->summary.mp == PlayerData_Get()->summary.mp_max) {
             Snd_PlaySe(0x6B, *(u8 *)(a0 + 0xE));
             return;
         }

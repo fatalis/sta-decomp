@@ -6,7 +6,7 @@
 void Status_DrawStats(f32 f, void *unused);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
-void Menu_DrawRingD(f32, Half8 *);
+void Menu_DrawRingD(f32, PlayerSummary *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
 
@@ -33,7 +33,7 @@ void Status_DrawStats(f32 f, void *unused) {
     s32 r8C;
     s32 r88;
     s32 r84;
-    Half8 t70;
+    PlayerSummary t70;
     Half8 a60;
     Half8 a50;
     Half8 a40;
@@ -43,7 +43,7 @@ void Status_DrawStats(f32 f, void *unused) {
 
     PlayerData_Get();
     s = Player_GetBodyState();
-    t70 = *(Half8 *)PlayerData_Get();
+    t70 = PlayerData_Get()->summary;
     if (Player_Exists()) {
         a40 = *(Half8 *)s->stats;
         *(Float4 *)&a30 = *(Float4 *)s->attack;

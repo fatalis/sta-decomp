@@ -5,10 +5,6 @@
 #include "game/sound.h"
 
 typedef struct {
-    u8 b[0xF0];
-} Ent;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s8 x8;
@@ -21,7 +17,6 @@ typedef struct {
 } A;
 
 extern f32 D_004A1168[];
-extern Ent D_004A0900[];
 
 void LoadMenu_CheckCardB(Reccb *o);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(s8 *), s32);
@@ -56,7 +51,7 @@ void LoadMenu_LoadB(s8 *arg0) {
     switch (load_menu_bss_004A1188[0]) {
     case 0:
         if (SaveSys_StartRead(0, 0) == 0) {
-            Save_BuildOptions(&D_004A0900[idx]);
+            Save_BuildOptions(&card_options_004A0900[idx]);
             memset(Save_GetSlotInfo(0), 0, 8);
             load_menu_bss_004A1188[0]++;
         }
@@ -87,7 +82,7 @@ void LoadMenu_LoadB(s8 *arg0) {
             load_menu_bss_004A1184[0] = 0;
             load_menu_bss_004A1188[0] = 0;
         } else if (buf.v[3] == 1) {
-            if (SaveSys_StartWrite(-1, &D_004A0900[idx], 0xF0) != -1) {
+            if (SaveSys_StartWrite(-1, &card_options_004A0900[idx], sizeof(SaveOptions)) != -1) {
                 load_menu_bss_004A1188[0]++;
             } else {
                 load_menu_bss_004A1188[0] = 0;

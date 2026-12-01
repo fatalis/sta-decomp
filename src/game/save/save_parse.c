@@ -25,7 +25,7 @@ void Save_ParseOptions(s32 p_in) {
             memcpy(&save_options_00201E00->options, s, *d);
             break;
         case 0x61535953:
-            memcpy(save_options_00201E00->system, s, *d);
+            memcpy(save_options_00201E00->slots, s, *d);
             break;
         }
         p = (SaveChunk *)((u8 *)p + p->size);
@@ -69,7 +69,7 @@ void Save_ApplyLoaded(void) {
     b.y = 0.00024414062f * save_data_00201DC0->player.rot[1];
     b.w = 0.0f;
     b.z = 0.0f;
-    if (save_data_00201DC0->player.unk_E != 1) {
+    if (save_data_00201DC0->player.summary.unk_E != 1) {
         Player_SetStartPos(&a, &b);
     }
     PlayerData_Load(&save_data_00201DC0->player);
@@ -136,9 +136,9 @@ void Save_ParseGame(void) {
 
     s = PlayerData_Get();
     PlayTime_CopyClock(&s->unk_98);
-    s->unk_8 = s->unk_9B;
-    s->unk_A = s->unk_9A;
-    s->unk_B = s->unk_99;
+    s->summary.time_h = s->unk_9B;
+    s->summary.time_m = s->unk_9A;
+    s->summary.time_s = s->unk_99;
     memcpy(&save_data_00201DC0->player, s, sizeof(PlayerData));
     b = save_data_00201DC0;
     init_Save_ParseGame(&b->player_chunk, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);

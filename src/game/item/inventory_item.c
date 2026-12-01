@@ -173,7 +173,7 @@ void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
     Inventory_Recount();
     Player_RecalcStats(3);
     if (i == 1) {
-        b->cunes = b->inventory[1].count;
+        b->summary.cunes = b->inventory[1].count;
     }
 }
 

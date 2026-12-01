@@ -217,7 +217,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
             Text_DrawCentered(
                     O + (l->elems[i].x - 120.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
-            sprintf(buf1, hud_draw_rodata_001FD418, fp->hp_max);
+            sprintf(buf1, hud_draw_rodata_001FD418, fp->summary.hp_max);
             Text_DrawCentered(
                     O + (l->elems[i].x - 36.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
         }
@@ -232,20 +232,20 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
             Text_DrawCentered(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
-            sprintf(buf2, hud_draw_rodata_001FD418, fp->mp_max);
+            sprintf(buf2, hud_draw_rodata_001FD418, fp->summary.mp_max);
             Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
         }
         if (id == 1010) {
-            (*(f32 *)&hud_draw_sbss_002021C4) = Approachf(
-                    (*(f32 *)&hud_draw_sbss_002021C4), (f32)fp->hp / (f32)fp->hp_max, 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C4) = Approachf((*(f32 *)&hud_draw_sbss_002021C4),
+                    (f32)fp->summary.hp / (f32)fp->summary.hp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
             l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C4);
             t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C4);
             Ui_DrawElem(&l->elems[i], (&t[l->elems[i].group]));
         }
         if (id == 2010) {
-            (*(f32 *)&hud_draw_sbss_002021C8) = Approachf(
-                    (*(f32 *)&hud_draw_sbss_002021C8), (f32)fp->mp / (f32)fp->mp_max, 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C8) = Approachf((*(f32 *)&hud_draw_sbss_002021C8),
+                    (f32)fp->summary.mp / (f32)fp->summary.mp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
             l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C8);
             t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C8);
@@ -284,8 +284,8 @@ void Hud_HandleInput(P_Hud_HandleInput *p) {
     }
     if (p->state == 0) {
         Ui_SetScrollSpeed(90.0f);
-        hud_draw_sbss_002021D8 = b->hp;
-        hud_draw_sbss_002021DC = b->mp;
+        hud_draw_sbss_002021D8 = b->summary.hp;
+        hud_draw_sbss_002021DC = b->summary.mp;
     }
     hud_draw_sbss_002021C0 = 0;
     if (p->state == 0x16) {
@@ -432,8 +432,8 @@ static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
 void Hud_UpdateGauges(void) {
     PlayerData *g = PlayerData_Get();
 
-    upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->hp);
-    upd(&hud_draw_data_001F3070, &hud_draw_sbss_002021DC, &g->mp);
+    upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->summary.hp);
+    upd(&hud_draw_data_001F3070, &hud_draw_sbss_002021DC, &g->summary.mp);
 }
 
 static inline s32 kind(s32 idx, ItemDefinition *e) {
