@@ -2759,8 +2759,6 @@ void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f) {
             h, h->first_mesh, h->bone_count, a, f);
 }
 
-extern Mtx mdl_create_instance_data_001F2340[];
-
 #define WRAP(x)                                                                     \
     ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + \
              ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) -                     \
@@ -3051,7 +3049,7 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
                 sceVu0CopyVector(&rot, &key[1].v[3]);
                 sceVu0CopyVector(&scl, &key[1].v[6]);
             }
-            sceVu0CopyMatrix(&m, mdl_create_instance_data_001F2340);
+            sceVu0CopyMatrix(&m, &mtx_identity_001F2340);
             m.m[0].x = scl.x;
             m.m[1].y = scl.y;
             m.m[2].z = scl.z;
@@ -3098,8 +3096,8 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
             flags2 = 0;
             for (j = 0; j < nm; j++) {
                 w = (f32 *)&BONE(i)->x110;
-                sceVu0CopyVector(&BONE(i)->x110, mdl_create_instance_data_001F2340);
-                sceVu0CopyVector(&BONE(i)->x120, mdl_create_instance_data_001F2340);
+                sceVu0CopyVector(&BONE(i)->x110, &mtx_identity_001F2340.m[0]);
+                sceVu0CopyVector(&BONE(i)->x120, &mtx_identity_001F2340.m[0]);
                 w[4] = 0.0f;
                 switch (rec->type) {
                 case 0:
