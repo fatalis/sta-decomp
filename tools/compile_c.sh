@@ -56,6 +56,8 @@ WIBO="${ROOT}/tools/cc/wibo"
 
 INCS="-I${ROOT}/include"
 for d in "${ROOT}"/src/sce/*/; do [ -d "$d" ] && INCS="${INCS} -I${d%/}"; done
+# the SDK's public headers, for the library units' <libgraph.h> and so on
+case "${SRC#"${ROOT}"/}" in src/sce/*) INCS="${INCS} -I${ROOT}/include/sdk" ;; esac
 
 # Game code is matched from plain C: inline asm would only re-type the retail
 # instructions, so it is refused, except VU0 code (and a few
