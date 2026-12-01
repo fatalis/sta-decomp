@@ -9,11 +9,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef union {
-    f32 raw[0x8];
-    Float6 v;
-} U_GaugeFrame;
-
 __attribute__((aligned(16)));
 
 typedef struct {
@@ -40,7 +35,7 @@ typedef struct {
     Flags8 f8;
 } Res;
 
-extern U_GaugeFrame ui_gauge_data_001F2770;
+extern UiXform ui_gauge_data_001F2770;
 extern u8 D_0048D141[];
 extern u8 D_0048D142[];
 extern u8 D_0048D143[];
@@ -99,31 +94,26 @@ void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawW
 /* .rodata */
 /* .rodata */
 
-U_GaugeFrame ui_gauge_data_001F2630 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_GaugeFrame ui_gauge_data_001F2650 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_GaugeFrame ui_gauge_data_001F2670 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+UiXform ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 s8 *menu_proc_draw_weight_data_001F2690[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity",
     "Curse", "Seal", 0, 0 };
 
-U_GaugeFrame menu_proc_draw_weight_data_001F26B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f };
-
-U_GaugeFrame ui_gauge_data_001F26D0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+UiXform menu_proc_draw_weight_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
-U_GaugeFrame ui_gauge_data_001F2700 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-
-U_GaugeFrame menu_proc_draw_item_stats_data_001F2720 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f };
-
+UiXform ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s8 ui_gauge_bss_0048D170[0x1e0];
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
-    Float6 t;
+    UiXform t;
     Color col;
     s8 *o;
 
-    t = ui_gauge_data_001F2770.v;
+    t = ui_gauge_data_001F2770;
     o = *(s8 **)((s8 *)MenuLayout_GetGroups(0) + 0x84);
     col.r = 0x80;
     col.g = 0x80;
@@ -647,7 +637,7 @@ static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, T
 }
 
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
-    Float6 buf;
+    UiXform buf;
     TextParam t1;
     TextParam t2;
     TextParam t3;
@@ -658,7 +648,7 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     ItemDefinition *e;
     s32 k;
 
-    buf = menu_proc_draw_item_stats_data_001F2720.v;
+    buf = menu_proc_draw_item_stats_data_001F2720;
     if (mode < 600) {
         buf.x = o->x;
         buf.y = o->y;
@@ -918,7 +908,7 @@ void Menu_DrawRingC(s32 a0, f32 ang) {
     }
 }
 
-static inline void glow(UiSpriteDraw *o, UiSprite *r, Float6 *buf, u32 mode) {
+static inline void glow(UiSpriteDraw *o, UiSprite *r, UiXform *buf, u32 mode) {
     s32 k;
 
     buf->x = o->left;
@@ -933,11 +923,11 @@ static inline void glow(UiSpriteDraw *o, UiSprite *r, Float6 *buf, u32 mode) {
 }
 
 void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
-    Float6 buf;
+    UiXform buf;
     UiSprite *r;
     s32 n;
 
-    buf = ui_gauge_data_001F2700.v;
+    buf = ui_gauge_data_001F2700;
     ui_gauge_sbss_00202084 += 0.01f;
     if (mode < 2000) {
         buf.x = o->x;
@@ -1082,9 +1072,9 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
     s32 v;
 
     if (mode < 200) {
-        Float6 buf;
+        UiXform buf;
 
-        buf = ui_gauge_data_001F26D0.v;
+        buf = ui_gauge_data_001F26D0;
         buf.x = o->x;
         buf.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
@@ -1215,13 +1205,13 @@ static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s3
 }
 
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
-    Float6 buf;
+    UiXform buf;
     UiColor col;
     s32 i;
     s32 r;
     UiSprite *g;
 
-    buf = menu_proc_draw_weight_data_001F26B0.v;
+    buf = menu_proc_draw_weight_data_001F26B0;
     if (mode < 300) {
         buf.x = o->x;
         buf.y = o->y;
@@ -1451,21 +1441,21 @@ static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, UiColor col, f3
 }
 
 void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
-    Float6 buf;
+    UiXform buf;
     UiColor col;
     s32 lo;
     s32 hi;
     s32 idx;
     s32 *cnt;
 
-    buf = ui_gauge_data_001F2630.v;
+    buf = ui_gauge_data_001F2630;
     lo = (s16)(p & 0xFFFF);
     hi = (s16)((p >> 16) & 0xFFFF);
     idx = id - 0xBB9;
     if (mode < 100) {
-        Float6 b2;
+        UiXform b2;
 
-        b2 = ui_gauge_data_001F2650.v;
+        b2 = ui_gauge_data_001F2650;
         b2.x = o->x;
         b2.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &b2, mode);
@@ -1473,10 +1463,10 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     }
     switch (mode) {
     case 100: {
-        Float6 b3;
+        UiXform b3;
         UiSprite *r;
 
-        b3 = ui_gauge_data_001F2670.v;
+        b3 = ui_gauge_data_001F2670;
         r = &MenuLayout_GetGroups(0)[10].sprites[id - 0xBB9];
         col.w = (0x30808080);
         b3.x = o->left;
@@ -1564,6 +1554,6 @@ u8 ui_gauge_bss_004880B0[0x400];
 s8 ui_gauge_bss_004870B0[0x1000];
 UiAnim ui_anims[24];
 /* .data */
-U_GaugeFrame ui_gauge_data_001F2770 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+UiXform ui_gauge_data_001F2770 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 /* .rodata */

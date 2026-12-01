@@ -180,11 +180,6 @@ typedef union {
 } Rec4d;
 
 typedef struct {
-    u64 a, b;
-    f32 x, y;
-} Rec18a;
-
-typedef struct {
     s16 x0, x2, x4, x6;
     u16 x8;
     u8 xA, xB;
@@ -232,12 +227,6 @@ typedef struct {
     s32 x4;
     u8 x8;
 } Recca;
-
-typedef struct {
-    f32 m[4];
-    f32 x;
-    f32 y;
-} Float6;
 
 typedef struct {
     s32 x0;

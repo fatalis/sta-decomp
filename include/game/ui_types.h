@@ -5,18 +5,11 @@
 
 #include "common.h"
 
-/* Ui_DrawSprite's texture and size. */
+/* The 2D transform Ui_DrawSprite takes: a 2x2 matrix and a translation. */
 typedef struct {
-    union { /* 0x000 */
-        f32 x0[4];
-        struct {
-            u64 x0p;
-            u64 x8;
-        };
-    };
-    f32 x10;
-    f32 x14;
-} SpriteRect;
+    f32 m[4];
+    f32 x, y;
+} UiXform;
 
 /* A colour as a word, as bytes and as channels. */
 typedef struct {
