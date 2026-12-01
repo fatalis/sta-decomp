@@ -75,6 +75,8 @@ void Player_AddHp(s32);
 f32 Player_ClampPitch(f32);
 void Player_DrawWeapon(Actor *);
 s32 Player_DropItem(void);
+s32 Player_HoldItem(s32 id, s32 count, Vec *pos, Vec *rot);
+s32 Player_PlaceItem(s32 id, Vec *pos, Vec *rot, s32 unused);
 s32 Player_Exists(void);
 s32 Player_GetCameraMode(void);
 s32 Player_IsBusy(void);

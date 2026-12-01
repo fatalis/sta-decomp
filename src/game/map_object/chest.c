@@ -66,7 +66,7 @@ Obj3D *Chest_CheckOpen(void) {
             v.y = 0.00024414062f * a->unk_0E;
             v.z = 0.00024414062f * a->unk_10;
             v.w = 0.0f;
-            r = ItemObj_SpawnAt(a->item_id, (void *)(p + 0x230), (void *)(&v));
+            r = ItemObj_SpawnAt(a->item_id, (void *)(p + 0x230), &v);
             if (r == NULL) {
                 return NULL;
             }

@@ -18,10 +18,10 @@ struct Obj3D *player_se_sbss_002022F0;
 
 s32 Rand_Next();
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
+Obj3D *ItemObj_SpawnAt(s32 id, Vec *pos, Vec *rot);
 void Mtx_Lerp(f32, void *, void *, void *);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
 void ItemObj_Free(Obj3D *o);
-s8 *ItemObj_SpawnAt(s32, s32, s32);
 void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
 
 s32 Player_PlayStatusSe(u32 arg0) {
@@ -249,7 +249,7 @@ s8 Player_ThrowItem(void) {
     return 0;
 }
 
-s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 Player_HoldItem(s32 arg0, s32 arg1, Vec *arg2, Vec *arg3) {
     s32 sp80[4];
     s32 sp50[12];
 
@@ -262,8 +262,8 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                 (f32 *)sp50, (s32)player_se_sbss_002022F0, 1, (u32)game_main_sbss_00201E94);
         sceVu0CopyVector(&player_se_sbss_002022F0->pos, sp80);
         ItemObj_GetMatrix(player_se_sbss_002022F0, player_se_sbss_002022F0);
-        sceVu0CopyVector(D_004B5DB0, (void *)arg2);
-        sceVu0CopyVector(D_004B5DC0, (void *)arg3);
+        sceVu0CopyVector(D_004B5DB0, arg2);
+        sceVu0CopyVector(D_004B5DC0, arg3);
         {
             MapObjArea **t = player_sbss_002022BC;
 
@@ -326,7 +326,7 @@ s32 Player_DropItem(void) {
     return 0;
 }
 
-s32 Player_PlaceItem(s32 arg0, s32 arg1, s32 arg2) {
+s32 Player_PlaceItem(s32 arg0, Vec *arg1, Vec *arg2, s32 unused) {
     if (player_se_sbss_002022F0 != NULL) {
         ItemObj_Free(player_se_sbss_002022F0);
     }

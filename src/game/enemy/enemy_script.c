@@ -80,8 +80,6 @@ void *Script_GetArgPtr(void *, s32);
 u64 Player_GetFlag521b5(void);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
 void Enemy_Kill(void *arg0, u8 arg1);
-s8 Player_HoldItem(s16, u8, Vec *, Vec *);
-s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
 u16 Enemy_GetCurrentParamIdx(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u8 Msg_ShowWrap(void *, s32);
@@ -1684,7 +1682,7 @@ void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
         A_EnemyCmd_Nop.x = A_EnemyCmd_Nop.x + B.x * f3;
         A_EnemyCmd_Nop.z = A_EnemyCmd_Nop.z + B.z * f3;
         Enemy_CopyRotation(o, &C_EnemyCmd_Nop);
-        r = Player_HoldItem(id, k, &A_EnemyCmd_Nop, &C_EnemyCmd_Nop);
+        r = Player_HoldItem((s16)id, (u8)k, &A_EnemyCmd_Nop, &C_EnemyCmd_Nop);
     }
     if (r == 0) {
         *res = 0;
@@ -1731,7 +1729,7 @@ void EnemyCmd_SpawnEffectB(ScriptCmd *a0) {
         p.x += d.x * f20;
         p.z += d.z * f20;
         Enemy_CopyRotation(pl, &q);
-        r = Player_PlaceItem(n, &p, &q, 0);
+        r = Player_PlaceItem((s16)n, &p, &q, 0);
     }
     if (r == 0) {
         *out = 0;

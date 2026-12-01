@@ -61,7 +61,7 @@ extern s32 *item_object_bss_004B4B80[];
 void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(MapObjArea **, Vec_ItemObj_Drop *, f32 *);
 void Task_Register(void (*)());
-Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
+Obj3D *ItemObj_SpawnAt(s16 id, Vec *a, Vec *b) {
     Obj3D *s = 0;
     ItemDefinition *t = item_object_sbss_002022B0;
     s32 i;
