@@ -227,7 +227,6 @@ src/game/math/vector_yaw.c
 src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
 src/game/enemy/enemy_script.c
-src/game/data/sdata_201C38_201C58.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
@@ -268,12 +267,9 @@ src/game/collision/collision_test.c
 src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
-src/game/gfx/gfx_upload.c
-src/game/data/gs_packet_bss.c
-src/game/gfx/gs_packet_end.c
+src/game/data/sdata_201C38_201C58.c
 src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
-src/game/data/sbss_201EC0_201F28.c
 src/game/gfx/screen_fx.c
 src/game/gfx/screen_fx_update.c
 src/game/core/file_hash.c
