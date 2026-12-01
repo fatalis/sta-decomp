@@ -730,10 +730,6 @@ game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
 gs_packet_bss_002F1994 = gs_packet_bss_002F1990 + 0x4;
 gs_packet_bss_002F1998 = gs_packet_bss_002F1990 + 0x8;
 gs_packet_bss_002F199C = gs_packet_bss_002F1990 + 0xC;
-/* model_load_bss_0042D880 */
-model_load_bss_0042D884 = model_load_bss_0042D880 + 0x4;
-model_load_bss_0042D888 = model_load_bss_0042D880 + 0x8;
-model_load_bss_0042D88C = model_load_bss_0042D880 + 0xC;
 /* texture_bss_004830E0 */
 texture_bss_004830E4 = texture_bss_004830E0 + 0x4;
 texture_bss_004830E8 = texture_bss_004830E0 + 0x8;
