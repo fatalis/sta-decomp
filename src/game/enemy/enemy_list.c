@@ -54,13 +54,6 @@ typedef struct {
 typedef Bits8 B8;
 
 typedef struct {
-    u8 pad[0x10];
-    s32 x10;
-    u8 pad14[0x28];
-    B8 x3C;
-} Q_Enemy_Destroy;
-
-typedef struct {
     u8 m00[0x20];
     u8 m20[0x20];
     u8 m40[0x20];
@@ -159,7 +152,6 @@ void Mtx_LerpRows(Obj *, Vec *, f32);
 void Mdl_DestroyInstance(s32, s32 **);
 void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
-s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Enemy_UpdateModelMatrix(Actor *);
 
@@ -760,7 +752,7 @@ void Enemies_ResetFlags(void) {
 
             if (a->unk_5A0.b & 1) {
                 s32 j;
-                u8 *base = *(*a->model)->base;
+                u8 *base = (*a->model)->file->addr;
 
                 a->def = (ActorDef *)(base + a->unk_10);
                 a->motions = (ActorMotion *)(base + a->unk_14);
@@ -777,12 +769,12 @@ void Enemies_ResetFlags(void) {
 void Enemy_Destroy(s32 a0_in) {
     Actor **a0 = (Actor **)a0_in;
     Actor *p;
-    Q_Enemy_Destroy **q;
+    MdlRes **q;
     s32 i;
     ActorBody *s;
 
     p = *a0;
-    q = (Q_Enemy_Destroy **)p->model;
+    q = p->model;
     enemy_list_bss_004A4570[p->slot] = 0;
     {
         u16 v = (*a0)->slot;
@@ -796,8 +788,8 @@ void Enemy_Destroy(s32 a0_in) {
                 Sfx_Release(p->parts[i].sfx);
             }
         }
-        if ((*q)->x3C.b4) {
-            Tex_ReleaseList((MemPoolBlock *)(*q)->x10);
+        if ((*q)->b4) {
+            Tex_ReleaseList((*q)->file);
         }
         if (((s32)p->body->inst) != 0) {
             Mdl_DestroyInstance(enemy_list_sbss_00202280, (s32 **)(((s32)p->body->inst)));
@@ -957,7 +949,7 @@ static inline FxInstance *load(Actor *o, u16 id, volatile s32 *flag) {
             r = Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
-            r = Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
+            r = Sfx_SpawnFromStam(id, (*o->model)->file, o->unk_580, 1, 0, 0);
             *flag = 0;
         }
     }
@@ -972,7 +964,7 @@ void Enemy_LoadSfx(Actor *o) {
     ActorBody *q;
     u16 id1;
 
-    Sfx_LoadStam((s32 *)((*o->model)->base_i), (MdlRes ***)o->unk_580, 8);
+    Sfx_LoadStam((*o->model)->file, (MdlRes ***)o->unk_580, 8);
     for (i = 0; i < o->part_count; i++) {
         ActorPartDef *d = o->part_defs[i];
 
@@ -995,7 +987,7 @@ void Enemy_LoadSfx(Actor *o) {
                         r = Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
-                        r = Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
+                        r = Sfx_SpawnFromStam(id, (*o->model)->file, o->unk_580, 1, 0, 0);
                         flag = 0;
                     }
                 }
@@ -1022,7 +1014,7 @@ void Enemy_Spawn(Actor **pp) {
 
     a = *pp;
     p4 = a->model;
-    bs = *(*p4)->base;
+    bs = (*p4)->file->addr;
     a->def = (ActorDef *)(bs + a->unk_10);
     a->motions = (ActorMotion *)(bs + a->unk_14);
     for (i = 0; i < a->part_count; i++) {
@@ -1197,23 +1189,23 @@ void EnemyData_ParseWrap(
 
 u8 **EnemyData_LoadTextures(u8 **arg0_in) {
     s32 arg0 = (s32)arg0_in;
-    u8 *temp_3;
-    u8 **temp_2;
-    s32 **var_16;
+    MdlRes *res;
+    MdlRes **h;
+    MemPoolBlock *ttix;
 
-    var_16 = (s32 **)(NULL);
-    temp_2 = (u8 **)(Tex_LoadArchive(enemy_list_sbss_00202280, (u8 **)arg0));
-    if (temp_2 == NULL) {
+    ttix = NULL;
+    h = Tex_LoadArchive(enemy_list_sbss_00202280, (s32 *)arg0);
+    if (h == NULL) {
         return NULL;
     }
-    temp_3 = (u8 *)(*temp_2);
-    if (((MdlRes *)temp_3)->b4 != 0) {
-        var_16 = (s32 **)(M2C_FIELD(temp_3, s32 ***, 0x10));
+    res = *h;
+    if (res->b4 != 0) {
+        ttix = res->file;
     }
-    if (var_16 != NULL) {
-        Tex_RegisterTtix(var_16);
+    if (ttix != NULL) {
+        Tex_RegisterTtix(ttix);
     }
-    return (u8 **)(temp_2);
+    return (u8 **)h;
 }
 
 /* .rodata */

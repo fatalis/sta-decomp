@@ -80,7 +80,7 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
     if (Sfx_IsLoaded(id)) {
         obj = (s8 *)Sfx_Spawn(id, fl.f.b0, fl.f.b1, fl.f.b2);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->o)->base, a1, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->o)->file, a1, fl.f.b0, fl.f.b1, fl.f.b2);
     }
     if (obj != 0) {
         pos[0] = s5[0];

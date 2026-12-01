@@ -62,7 +62,7 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
     if (count == -1) {
         for (i = 0; i < 2; i++) {
             blk = (MdlFrame *)((s32)instance->data + (u32)i * (nodeCount * 0x140 + 0x200));
-            base = *src->base;
+            base = src->file->addr;
             entries = (s32)src->meshes;
             sceVu0CopyMatrix(&blk->bones[0].base, &mtx_identity_001F2340);
             sceVu0CopyMatrix(&blk->bones[0].m, &mtx_identity_001F2340);
@@ -73,12 +73,12 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
             blk->unk_4 = 0;
             for (j = 0; j < nodeCount; j++) {
                 e = (MdlMesh *)(entries + (firstNode + j) * 16);
-                if (e->worldMtx == 0) {
+                if (e->world_mtx == 0) {
                     sceVu0CopyMatrix(&blk->bones[j + 1].m, &mtx_identity_001F2340);
                     sceVu0CopyMatrix(&blk->bones[j + 1].base, &mtx_identity_001F2340);
                 } else {
-                    sceVu0CopyMatrix(&blk->bones[j + 1].m, (Mtx *)(base + e->worldMtx));
-                    sceVu0CopyMatrix(&blk->bones[j + 1].base, (Mtx *)(base + e->localMtx));
+                    sceVu0CopyMatrix(&blk->bones[j + 1].m, (Mtx *)(base + e->world_mtx));
+                    sceVu0CopyMatrix(&blk->bones[j + 1].base, (Mtx *)(base + e->local_mtx));
                 }
                 parentIndex = (base + e->geom)[2];
                 v = 0;

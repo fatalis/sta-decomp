@@ -18,7 +18,6 @@ extern s32 *sfx_system_sbss_00201FE8;
 extern s32 sfx_system_bss_003406E0[];
 
 void Sfx_LoadSystemStam(void);
-s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
 
 s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
     StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);

@@ -83,16 +83,16 @@ s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 
     section = object->parts;
     element = object->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
-                                 model->motion_count * 8 + model->unk_18 * 4);
-    data = *model->base;
+                                 model->motion_count * 8 + model->track_count * 4);
+    data = model->file->addr;
     frames = (MdlFrame *)Mdl_GetFrameData(element->model);
-    if (frames == NULL || model->unk_1C == 0) {
+    if (frames == NULL || model->hitg_count == 0) {
         return 0;
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
         if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->bones[part + 1].x132;
-            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
+            if (meshIndex != 0xFF && meshIndex < model->hitg_count) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
                         Coll_CapsuleVsMesh(hit, offsets, data, endpoints, endpoints + 1,
@@ -134,16 +134,16 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     section = object->parts;
     element = object->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
-                                 model->motion_count * 8 + model->unk_18 * 4);
-    data = *model->base;
+                                 model->motion_count * 8 + model->track_count * 4);
+    data = model->file->addr;
     frames = (MdlFrame *)Mdl_GetFrameData(element->model);
-    if (frames == NULL || model->unk_1C == 0) {
+    if (frames == NULL || model->hitg_count == 0) {
         return 0;
     }
     for (part = 0; part < object->part_count; part++, section++, element++) {
         if (section->coll_mesh != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->bones[part + 1].x132;
-            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
+            if (meshIndex != 0xFF && meshIndex < model->hitg_count) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
                         Coll_SphereVsMesh(
@@ -726,11 +726,11 @@ void Map_RecenterWorld(void) {
 }
 
 void Map_ResetArea(MapObjArea *a) {
-    s32 base;
+    u8 *base;
     s32 p;
     s32 i;
 
-    base = *(*a->res)->base_w;
+    base = (*a->res)->file->addr;
     if (a->part_count) {
         a->parts = (MapPart *)(base + a->par_offset);
     }
@@ -805,7 +805,7 @@ void Map_ResetArea(MapObjArea *a) {
     for (i = 0; i < a->animation_count; i++) {
         MapObjAnimationMap *q = &a->animations[i];
 
-        q->motion_ids = (u8 *)(*(*a->res)->base_w + q->motion_offset);
+        q->motion_ids = (*a->res)->file->addr + q->motion_offset;
     }
 }
 

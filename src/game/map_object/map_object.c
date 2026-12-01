@@ -3,6 +3,7 @@
 #include "game/gfx.h"
 #include "game/map.h"
 #include "game/mdl.h"
+#include "game/model.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
@@ -40,7 +41,6 @@ MapFog map_default_fog = {
     0.1f,
 };
 
-s32 Sfx_LoadStam(void *, void *, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
@@ -67,8 +67,8 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     s32 *o;
     MapGlow *f;
 
-    r = (s32)Map_FindChunk(a, *(*a->res)->base_w, *(*a->res)->base_w);
-    Sfx_LoadStam((void *)((*a->res)->base_w), (void *)(a->sfx_list), 0x20);
+    r = (s32)Map_FindChunk(a, (s32)(*a->res)->file->addr, (s32)(*a->res)->file->addr);
+    Sfx_LoadStam((*a->res)->file, (MdlRes ***)a->sfx_list, 0x20);
     sz = ((a->part_count + a->spawn_count + a->ite_count) * 8 + 15) & ~15;
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;
@@ -172,25 +172,24 @@ void Map_OnAreaLoadedWrap(s32 arg0_in) {
 }
 
 void Map_LoadTextures(s32 arg0_in) {
-    u8 **arg0 = (u8 **)arg0_in;
-    u8 *temp_3;
-    u8 *temp_17;
-    u8 **temp_2;
-    s32 **temp_4;
+    MapObjArea **arg0 = (MapObjArea **)arg0_in;
+    MdlRes *res;
+    MapObjArea *a;
+    MdlRes **h;
+    MemPoolBlock *ttix;
 
-    temp_17 = (u8 *)(*arg0);
-    temp_2 =
-            (u8 **)(Tex_LoadArchive(map_area_load_sbss_002022D0, M2C_FIELD(temp_17, u8 ***, 0x24)));
-    M2C_FIELD(temp_17, u8 ***, 4) = temp_2;
-    sceVu0CopyVector(temp_17 + 0x10, (s32 *)&zero_vec_003139A0);
-    temp_3 = (u8 *)(*temp_2);
-    if (((MdlRes *)temp_3)->b4 != 0) {
-        temp_4 = (s32 **)(M2C_FIELD(temp_3, s32 ***, 0x10));
-        if (temp_4 != NULL) {
-            Tex_RegisterTtix(temp_4);
+    a = *arg0;
+    h = Tex_LoadArchive(map_area_load_sbss_002022D0, a->file);
+    a->res = h;
+    sceVu0CopyVector(&a->offset, &zero_vec_003139A0);
+    res = *h;
+    if (res->b4 != 0) {
+        ttix = res->file;
+        if (ttix != NULL) {
+            Tex_RegisterTtix(ttix);
         }
     }
-    Mdl_RegisterTexAnims(temp_2);
+    Mdl_RegisterTexAnims(h);
 }
 
 void Map_GetFile(s32 n, u8 *name, s32 *size) {

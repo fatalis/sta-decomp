@@ -48,7 +48,7 @@ void Sfx_DrawMesh(void *, void *, void *, void *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Mdl_DestroyInstance(void *, s8 *);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
-MdlRes **Mdl_LoadChunk(u8 *, s32 *, StamChunk *);
+MdlRes **Mdl_LoadChunk(u8 *, MemPoolBlock *, StamChunk *);
 
 void Sfx_DrawAll(void) {
     s32 i;
@@ -407,13 +407,13 @@ s32 Sfx_IsLoaded(s32 i) {
     return sfx_all_bss_0033F6D0[i] != 0;
 }
 
-FxInstance *Sfx_SpawnFromStam(s32 id, u8 **file, s32 *tbl, s32 a3, s32 a4, s32 a5) {
+FxInstance *Sfx_SpawnFromStam(s32 id, MemPoolBlock *file, s32 *tbl, s32 a3, s32 a4, s32 a5) {
     StamChunk *h;
     StamChunk *p;
     u32 i;
     s8 buf[256];
 
-    h = Stam_FindChunk((StamChunk *)*file, sfx_all_sdata_00201CA8);
+    h = Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CA8);
     if (id == 0) {
         return NULL;
     }
@@ -423,7 +423,7 @@ FxInstance *Sfx_SpawnFromStam(s32 id, u8 **file, s32 *tbl, s32 a3, s32 a4, s32 a
     p = (StamChunk *)((s8 *)h + h->child_offset);
     for (i = 0; i < h->child_count; i++) {
         if (p->tag == sfx_create_sdata_00201CAC && p->block.count == id) {
-            return Sfx_Create((s8 **)file, (u8 *)p - *file, tbl, a3, a4, a5, id);
+            return Sfx_Create((s8 **)file, (u8 *)p - file->addr, tbl, a3, a4, a5, id);
         }
         p = (StamChunk *)((s8 *)p + p->size);
     }
@@ -444,14 +444,14 @@ void Sfx_RegisterList(void *p_in, s32 n_in) {
     }
 }
 
-s32 Sfx_LoadStam(s32 *a0, MdlRes ***a1, u32 n) {
+s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***a1, u32 n) {
     StamChunk *h;
     s32 cnt;
     StamChunk *p;
     u32 i;
     MdlRes **b;
 
-    h = Stam_FindChunk((StamChunk *)*a0, sfx_all_sdata_00201CB8);
+    h = Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CB8);
     for (i = 0; i < n; i++) {
         a1[i] = 0;
     }
@@ -463,7 +463,7 @@ s32 Sfx_LoadStam(s32 *a0, MdlRes ***a1, u32 n) {
     for (i = 0; i < h->child_count; i++) {
         if (p->tag ==
                 ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
-            b = Mdl_LoadChunk(sfx_all_bss_0042D7E0, a0, p);
+            b = Mdl_LoadChunk(sfx_all_bss_0042D7E0, file, p);
             (*b)->ref_count++;
             *a1++ = b;
             cnt++;

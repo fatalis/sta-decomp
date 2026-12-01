@@ -4,44 +4,34 @@
 #define GAME_MDL_H
 
 #include "common.h"
+#include "game/core.h"
 #include "sdk/libvu0.h"
 
-/* What a file handle points at. */
-typedef struct {
-    s32 data;
-    s32 x4;
-} MdlFile;
-
-/* One mesh of a model: offsets from MdlRes.base. */
+/* One mesh of a model: offsets into the model's file. */
 typedef struct {
     s32 geom;
     s32 material;
-    s32 worldMtx; /* 0 is none */
-    s32 localMtx;
+    s32 world_mtx; /* 0 is none */
+    s32 local_mtx;
 } MdlMesh;
 
 /* Motion list entries and their tracks (after the meshes). */
 typedef struct {
     s32 data;
-    u16 firstTrack;
-    u16 trackCount;
+    u16 first_track;
+    u16 track_count;
 } MdlMotion;
 
 typedef struct {
     Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
-    union {
-        u8 **base;
-        MdlFile *file;
-        s32 *base_w;
-        s32 base_i;
-    }; /* 0x10 handle of the file */
+    MemPoolBlock *file; /* 0x10 the STAM file the model was made from */
     u16 mesh_count; /* 0x14 */
     u16 motion_count; /* 0x16 */
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
+    u16 track_count; /* 0x18 TRK_ */
+    u16 material_count; /* 0x1A */
+    u16 hitg_count; /* 0x1C HITG */
+    u16 kagg_count; /* 0x1E KAGG */
+    u16 tex_anim_count; /* 0x20 MXTa */
     s16 ref_count; /* 0x22 instances */
     s32 materials; /* 0x24 offset */
     s32 unk_28;
@@ -60,6 +50,27 @@ typedef struct {
     };
     MdlMesh meshes[1]; /* 0x40 */
 } MdlRes;
+
+/* A model's hit group (HITG and HBBX chunks, 0x50): offsets into the model's file that
+ * Mdl_Relocate fills from the chunks. */
+typedef struct {
+    s32 hitg_offset; /* 0x00 */
+    s32 unk_4;
+    s32 hbbx_offset; /* 0x08 */
+    s32 unk_C;
+    s32 hitg_offsets[8]; /* 0x10 */
+    s32 hbbx_offsets[8]; /* 0x30 */
+} MdlHitGroup;
+
+/* The record tables after a MdlRes's meshes (Mdl_GetSectionPtrs), in Mdl_Relocate's order. */
+typedef struct {
+    MdlMesh *meshes; /* mesh_count */
+    MdlMotion *motions; /* motion_count */
+    s32 *tracks; /* track_count */
+    MdlHitGroup *hitgs; /* hitg_count */
+    s32 *kaggs; /* kagg_count */
+    void *tex_anims; /* tex_anim_count */
+} MdlSections;
 
 /* The third byte of a draw mode: mostly how the model blends. */
 typedef struct {

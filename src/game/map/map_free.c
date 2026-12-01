@@ -77,7 +77,7 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_ReleaseTexAnims(o);
         if ((*o)->b4) {
-            Tex_ReleaseList((MemPoolBlock *)(*o)->base_i);
+            Tex_ReleaseList((*o)->file);
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
@@ -87,7 +87,7 @@ void Map_FreeArea(MapObjArea **a0) {
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
         if ((*o)->b4) {
-            Tex_ReleaseList((MemPoolBlock *)(*o)->base_i);
+            Tex_ReleaseList((*o)->file);
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), o);
     } else if (s->file) {
@@ -173,7 +173,7 @@ void Map_SpawnSfx(MapObjArea *s) {
             p->loaded = 1;
         } else {
             p->effect = Sfx_SpawnFromStam(
-                    e->effect_id, (*s->res)->base, s->sfx_list, e->b0, e->b1, e->b2);
+                    e->effect_id, (*s->res)->file, s->sfx_list, e->b0, e->b1, e->b2);
             p->loaded = 0;
         }
         if (e->b0) {

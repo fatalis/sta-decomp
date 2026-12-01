@@ -277,12 +277,6 @@ typedef struct {
     u16 x6;
 } E8;
 
-typedef struct {
-    s32 x0, x4, x8, xC;
-    s32 x10[8];
-    s32 x30[8];
-} E50;
-
 /* Mdl_Relocate's place in the chunk tree: how many of each record it has relocated, where each
  * record table starts, the file's base address and whether it is inside a MODL chunk. */
 typedef struct {
@@ -296,7 +290,7 @@ typedef struct {
     MdlMesh *meshes; /* 0x1C */
     MdlMotion *motions; /* 0x20 */
     s32 *tracks; /* 0x24 */
-    E50 *hitgs; /* 0x28 */
+    MdlHitGroup *hitgs; /* 0x28 */
     s32 *kaggs; /* 0x2C */
     E8 *tex_anims; /* 0x30 */
     s32 base; /* 0x34 */
@@ -890,7 +884,7 @@ s32 Mdl_ClipFrustum(u8 *m, Vec *o, Vec *u, f32 *pl, Fr_mdl_clip_frustum *fr) {
 void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     u32 n;
     s32 j;
-    s32 *base;
+    u8 *base;
     u32 i;
     s8 m;
     Ent_mdl_draw_with_overlay *t;
@@ -916,7 +910,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
     if (!oth->b1) {
         return;
     }
-    if (!obj->unk_1E) {
+    if (!obj->kagg_count) {
         return;
     }
     v.x = src->x;
@@ -957,11 +951,12 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
         u.w = u.w * (fr.x110 + fr.x114);
     }
     ScreenFx_DrawRestore();
-    base = (s32 *)*obj->base_w;
+    base = obj->file->addr;
     pe = obj->meshes;
     n = obj->mesh_count;
     i = 0;
-    pp = (s32 *)((u8 *)&pe[n] + obj->motion_count * 8 + obj->unk_18 * 4 + obj->unk_1C * 0x50);
+    pp = (s32 *)((u8 *)&pe[n] + obj->motion_count * 8 + obj->track_count * 4 +
+                 obj->hitg_count * 0x50);
     for (; i < n; i++, pe++, pp++) {
         b = u.w;
         a = 0.0f;
@@ -973,7 +968,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
             continue;
         }
         {
-            t = (Ent_mdl_draw_with_overlay *)((u8 *)base + pe->geom);
+            t = (Ent_mdl_draw_with_overlay *)(base + pe->geom);
             if ((t->xF & 1) && m == 2) {
                 r = Mdl_ClipFrustum(e + 0xC0, (u8 *)t + 0x10, &u, (f32 *)((u8 *)&fr + 0x10), &fr);
                 if (r < 0) {
@@ -988,12 +983,12 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, s8 *ctx, Vec *src) {
             rec.o = obj;
             rec.p = oth;
             rec.i = i;
-            rec.e = (u8 *)base + *pp;
+            rec.e = base + *pp;
             v.w = u.w;
             sceVu0CopyVector(&rec.v, &v);
             rec.a = a;
             rec.b = b;
-            rec.n = obj->base_w[1] - obj->base_w[0];
+            rec.n = obj->file->dest - obj->file->addr;
             ScreenFx_DrawModelOverlay(&rec);
         }
     }
@@ -1027,8 +1022,8 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     Hd_mdl_draw_meshes *h;
     s8 *p;
 
-    base = (s8 *)o->file->data;
-    sz = o->file->x4 - (s32)base;
+    base = (s8 *)o->file->addr;
+    sz = (s8 *)o->file->dest - base;
     hb = base + o->materials;
     ents = o->meshes;
     jt = k2->bones;
@@ -1151,8 +1146,8 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     Hd_model_draw *h;
     s8 *p;
 
-    base = (s8 *)o->file->data;
-    sz = o->file->x4 - (s32)base;
+    base = (s8 *)o->file->addr;
+    sz = (s8 *)o->file->dest - base;
     hb = base + o->materials;
     ents = o->meshes;
     jt = k2->bones;
@@ -1277,10 +1272,10 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, s8 *c, s32 n, MdlDrawMode p, s32 fla
     MdlDrawFlags l2;
     Vec v;
 
-    base = (s8 *)o->base_w[0];
+    base = (s8 *)o->file->addr;
     ep = o->meshes;
     tbl = base + o->materials;
-    len = o->base_w[1] - (s32)base;
+    len = (s8 *)o->file->dest - base;
     cc = c + 0xC0;
     r = 2;
     l.w = 0;
@@ -1370,7 +1365,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
     Q_model_draw *e;
     s8 *q;
     s32 r;
-    MdlFile *h;
+    MemPoolBlock *h;
     s32 base;
     s32 w;
     Vec v;
@@ -1381,8 +1376,8 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, s8 *a2, s32 idx, MdlDrawMode u) {
     tbl = o->meshes;
     h = o->file;
     m = (MdlBone *)(a2 + 0xC0);
-    x0 = h->data;
-    size = h->x4 - x0;
+    x0 = (s32)h->addr;
+    size = (s32)h->dest - x0;
     base = x0 + o->materials;
     fl.w = 0;
     fl.f.b0 = 1;
@@ -1942,7 +1937,7 @@ void Mdl_BindTexture(
                     a2->x38 = Tex_Find(a2->x28, (s32 **)(a0->textures));
                 }
                 if (a2->x38 == 0 && a0->b4) {
-                    a2->x38 = Tex_Find(a2->x28, (s32 **)(a0->base_i));
+                    a2->x38 = Tex_Find(a2->x28, a0->file);
                 }
                 if (a2->x38 == 0) {
                     a2->x38 = Tex_FindByHash(a2->x28);
@@ -2004,14 +1999,14 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
     }
     Pool_ArrayAppend(p->f4, h);
     memset(*h, 0, size);
-    ((StamChunk **)(*h)->base) = r;
+    (*h)->file = (MemPoolBlock *)r;
     (*h)->mesh_count = hdr->x0;
     (*h)->motion_count = hdr->x2;
-    (*h)->unk_18 = hdr->x6;
-    (*h)->unk_1C = hdr->xA;
-    (*h)->unk_1E = hdr->xE;
-    (*h)->unk_20 = hdr->xB;
-    (*h)->unk_1A = hdr->x8;
+    (*h)->track_count = hdr->x6;
+    (*h)->hitg_count = hdr->xA;
+    (*h)->kagg_count = hdr->xE;
+    (*h)->tex_anim_count = hdr->xB;
+    (*h)->material_count = hdr->x8;
     (*h)->ref_count = 0;
     (*h)->textures = 0;
     (*h)->flags = 0;
@@ -2076,13 +2071,13 @@ void Tex_LoadAnimated(
                         entry = (s8 *)texture;
                         Pool_ArrayAppend(pool->textures, entry);
                         memset((*texture), 0, size);
-                        (*texture)->base_i = sourceAddress;
+                        (*texture)->file = (MemPoolBlock *)sourceAddress;
                         (*texture)->mesh_count = info->x0;
                         (*texture)->motion_count = info->x2;
-                        (*texture)->unk_18 = info->x6;
-                        (*texture)->unk_1C = info->xA;
-                        (*texture)->unk_1E = info->xE;
-                        (*texture)->unk_1A = info->x8;
+                        (*texture)->track_count = info->x6;
+                        (*texture)->hitg_count = info->xA;
+                        (*texture)->kagg_count = info->xE;
+                        (*texture)->material_count = info->x8;
                         (*texture)->ref_count = 0;
                         (*texture)->textures = 0;
                         (*texture)->flags = 0;
@@ -2149,7 +2144,7 @@ typedef union {
     } f;
 } F;
 
-MdlRes **Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
+MdlRes **Mdl_LoadChunk(s32 *a0, MemPoolBlock *file, StamChunk *hdr) {
     MdlRes **b;
     Info *info;
     s32 size;
@@ -2162,13 +2157,13 @@ MdlRes **Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
         b = Pool_Alloc((MemPool *)*a0, size);
         Pool_ArrayAppend(a0 + 1, b);
         memset((*b), 0, size);
-        (*b)->base_i = a1;
+        (*b)->file = file;
         (*b)->mesh_count = info->x0;
         (*b)->motion_count = info->x2;
-        (*b)->unk_18 = info->x6;
-        (*b)->unk_1C = info->xA;
-        (*b)->unk_1E = info->xE;
-        (*b)->unk_1A = info->x8;
+        (*b)->track_count = info->x6;
+        (*b)->hitg_count = info->xA;
+        (*b)->kagg_count = info->xE;
+        (*b)->material_count = info->x8;
         (*b)->ref_count = 0;
         (*b)->textures = 0;
         (*b)->flags = 0;
@@ -2186,19 +2181,19 @@ MdlRes **Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
 
 void Mdl_Free(s32 *a0, MdlRes **a1) {
     MdlRes *h;
-    s8 **q;
+    MemPoolBlock *q;
     El *p;
     s32 i;
 
     h = *a1;
-    q = h->base;
-    p = (El *)(*q + h->materials);
+    q = h->file;
+    p = (El *)(q->addr + h->materials);
     h->ref_count--;
     if ((*a1)->ref_count <= 0) {
         if ((*a1)->textures && (*a1)->b3) {
             Pool_Free((MemPool *)*a0, (*a1)->textures);
         }
-        for (i = 0; i < (*a1)->unk_1A; i++, p++) {
+        for (i = 0; i < (*a1)->material_count; i++, p++) {
             if (p->x38) {
                 Tex_Release(p->x38);
             }
@@ -2230,7 +2225,7 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         h = &c->block;
         sub = (StamChunk *)((u8 *)c + c->child_offset);
         sceVu0CopyVector(&o->center, (Vec *)(Stam_GetData(h) + 0x10));
-        mdl_reloc_0042D880.base = *o->base_w;
+        mdl_reloc_0042D880.base = (s32)o->file->addr;
         mdl_reloc_0042D880.meshes = (MdlMesh *)((s32)o + 0x40);
         mdl_reloc_0042D880.mesh = 0;
         mdl_reloc_0042D880.motion = 0;
@@ -2241,9 +2236,9 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         mdl_reloc_0042D880.tex_anim = 0;
         mdl_reloc_0042D880.motions = (MdlMotion *)(mdl_reloc_0042D880.meshes + o->mesh_count);
         mdl_reloc_0042D880.tracks = (s32 *)(mdl_reloc_0042D880.motions + o->motion_count);
-        mdl_reloc_0042D880.hitgs = (E50 *)(mdl_reloc_0042D880.tracks + o->unk_18);
-        mdl_reloc_0042D880.kaggs = (s32 *)(mdl_reloc_0042D880.hitgs + o->unk_1C);
-        d = (u8 *)(mdl_reloc_0042D880.kaggs + o->unk_1E);
+        mdl_reloc_0042D880.hitgs = (MdlHitGroup *)(mdl_reloc_0042D880.tracks + o->track_count);
+        mdl_reloc_0042D880.kaggs = (s32 *)(mdl_reloc_0042D880.hitgs + o->hitg_count);
+        d = (u8 *)(mdl_reloc_0042D880.kaggs + o->kagg_count);
         mdl_reloc_0042D880.in_model = 0;
         mdl_reloc_0042D880.tex_anims = (E8 *)d;
         for (i = 0; i < c->child_count; i++) {
@@ -2268,7 +2263,7 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         h = &c->block;
         d = Stam_GetData(h);
         if (mdl_reloc_0042D880.in_model) {
-            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].worldMtx =
+            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].world_mtx =
                     (s32)d - mdl_reloc_0042D880.base;
         }
         break;
@@ -2276,7 +2271,7 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         h = &c->block;
         d = Stam_GetData(h);
         if (mdl_reloc_0042D880.in_model) {
-            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].localMtx =
+            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].local_mtx =
                     (s32)d - mdl_reloc_0042D880.base;
         }
         break;
@@ -2302,7 +2297,8 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         sub = (StamChunk *)((u8 *)c + c->child_offset);
         mdl_reloc_0042D880.motions[mdl_reloc_0042D880.motion].data =
                 (s32)Stam_GetData(h) - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.motions[mdl_reloc_0042D880.motion].firstTrack = mdl_reloc_0042D880.track;
+        mdl_reloc_0042D880.motions[mdl_reloc_0042D880.motion].first_track =
+                mdl_reloc_0042D880.track;
         for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
             sub = (StamChunk *)((u8 *)sub + sub->size);
@@ -2359,14 +2355,15 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
         d = Stam_GetData(h);
         h2 = (StamBlock *)((u8 *)h + h->next);
         d2 = Stam_GetData(h2);
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].x0 = (s32)d - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].x4 = (s32)d2 - mdl_reloc_0042D880.base;
+        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offset =
+                (s32)d - mdl_reloc_0042D880.base;
+        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].unk_4 = (s32)d2 - mdl_reloc_0042D880.base;
         p = (u16 *)d;
         for (k = 0; k < 8; k++) {
             if (*p == 0) {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].x10[k] = 0;
+                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offsets[k] = 0;
             } else {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].x10[k] =
+                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offsets[k] =
                         (s32)(d + 0xA0) - mdl_reloc_0042D880.base + p[8] * 32;
             }
             p++;
@@ -2376,13 +2373,14 @@ s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
     case 0x58424248:
         h = &c->block;
         d = Stam_GetData(h);
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].x8 = (s32)d - mdl_reloc_0042D880.base;
+        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offset =
+                (s32)d - mdl_reloc_0042D880.base;
         q = (u16 *)d;
         for (j = 0; j < 8; j++) {
             if (*q == 0) {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].x30[j] = 0;
+                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offsets[j] = 0;
             } else {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].x30[j] =
+                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offsets[j] =
                         (s32)(d + 0x120) - mdl_reloc_0042D880.base + q[8] * 32;
             }
             q++;
@@ -2418,50 +2416,45 @@ void Mdl_ReleaseTexAnims(MdlRes **arg0) {
                     *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)o + 0x40) +
                                                                      o->mesh_count * 16) +
                                                              o->motion_count * 8)) +
-                                                o->unk_18 * 4)) +
-                                   o->unk_1C * 0x50) +
-                       o->unk_1E * 4);
-    for (; i < o->unk_20; i++) {
-        TexAnim_Release(e->x4, (MemPoolBlock *)o->base_w);
+                                                o->track_count * 4)) +
+                                   o->hitg_count * 0x50) +
+                       o->kagg_count * 4);
+    for (; i < o->tex_anim_count; i++) {
+        TexAnim_Release(e->x4, o->file);
         e++;
     }
 }
 
 void Mdl_RegisterTexAnims(MdlRes **arg0) {
     MdlRes *h;
-    s32 base;
+    u8 *base;
     s32 i;
     Ent_model_load *e;
     s8 *d;
 
     i = 0;
     h = *arg0;
-    base = *h->base_w;
+    base = h->file->addr;
     d = (s8 *)h->meshes;
     d = (s8 *)((B16 *)d + h->mesh_count);
-    e = (Ent_model_load *)(d + h->motion_count * 8 + h->unk_18 * 4 + h->unk_1C * 0x50 +
-                           h->unk_1E * 4);
-    for (; i < h->unk_20; i++, e++) {
+    e = (Ent_model_load *)(d + h->motion_count * 8 + h->track_count * 4 + h->hitg_count * 0x50 +
+                           h->kagg_count * 4);
+    for (; i < h->tex_anim_count; i++, e++) {
         if (((u64)((s64) * (u8 *)&h->flags << 0x3B) >> 0x3F) != 0) {
-            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), (MemPoolBlock *)h->base_w);
+            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), h->file);
         } else {
             TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), NULL);
         }
     }
 }
 
-void Mdl_GetSectionPtrs(u8 *arg0, u8 *arg1) {
-    M2C_FIELD(arg1, u8 **, 0) = (u8 *)(arg0 + 0x40);
-    M2C_FIELD(arg1, u8 **, 4) =
-            (u8 *)(M2C_FIELD(arg1, u8 **, 0) + (M2C_FIELD(arg0, u16 *, 0x14) * 0x10));
-    M2C_FIELD(arg1, u8 **, 8) =
-            (u8 *)(M2C_FIELD(arg1, u8 **, 4) + (M2C_FIELD(arg0, u16 *, 0x16) * 8));
-    M2C_FIELD(arg1, u8 **, 0xC) =
-            (u8 *)(M2C_FIELD(arg1, u8 **, 8) + (M2C_FIELD(arg0, u16 *, 0x18) * 4));
-    M2C_FIELD(arg1, u8 **, 0x10) =
-            (u8 *)(M2C_FIELD(arg1, u8 **, 0xC) + (M2C_FIELD(arg0, u16 *, 0x1C) * 0x50));
-    M2C_FIELD(arg1, u8 **, 0x14) =
-            (u8 *)(M2C_FIELD(arg1, u8 **, 0x10) + (M2C_FIELD(arg0, u16 *, 0x1E) * 4));
+void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out) {
+    out->meshes = res->meshes;
+    out->motions = (MdlMotion *)(out->meshes + res->mesh_count);
+    out->tracks = (s32 *)(out->motions + res->motion_count);
+    out->hitgs = (MdlHitGroup *)(out->tracks + res->track_count);
+    out->kaggs = (s32 *)(out->hitgs + res->hitg_count);
+    out->tex_anims = out->kaggs + res->kagg_count;
 }
 
 void Mdl_SetBoneRotation(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c) {
@@ -2635,13 +2628,13 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, CB cb) {
     u8 *end;
     u32 j;
     E_Mdl_RunMotionEvents *e;
-    s32 base;
+    u8 *base;
     MdlRes *q;
     f32 s;
     f32 en;
 
     q = *((MdlRes **)o->res);
-    base = *q->base_w;
+    base = q->file->addr;
     tbl = (u8 *)((s32)q + 0x40 + q->mesh_count * 16);
     b = idx;
     fp = tbl + q->motion_count * 8;
@@ -2781,13 +2774,13 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
     f32 s;
 
     mot = *obj->res;
-    base = *mot->base_w;
+    base = (s32)mot->file->addr;
     tbl = (u8 *)mot + 0x40;
     ids = (MdlMotion *)(tbl + mot->mesh_count * 16);
     offs = (s32 *)(ids + mot->motion_count);
     ids += id;
     dbase = base + mot->unk_28;
-    offs += ids->firstTrack;
+    offs += ids->first_track;
     switch (mot->kind) {
     case 0:
         break;
@@ -3038,7 +3031,7 @@ void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
             p += rec->size;
         } else {
             sceVu0CopyMatrix(
-                    &BONE(i)->base, (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)tbl))->localMtx));
+                    &BONE(i)->base, (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)tbl))->local_mtx));
         }
         if (nm != 0) {
             t0 = 0.0f;

@@ -695,7 +695,7 @@ static inline u8 get(Node_ItemObj_SetAnim *o, s32 a1) {
     if (o->x90 != 0) {
         return a1;
     }
-    return (*(*(*o->x84)->res)->base + o->x90 * 16)[a1];
+    return ((*(*o->x84)->res)->file->addr + o->x90 * 16)[a1];
 }
 
 void ItemObj_SetAnim(s32 o_in, s32 a1) {

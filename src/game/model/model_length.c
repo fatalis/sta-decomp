@@ -12,7 +12,7 @@ f32 Mdl_GetMotionLength(MdlRes *t, u16 i) {
         r = 0.0f;
     } else {
         r = 0.00041666668f * (f32) *
-            (s32 *)(*t->base + ((Ent(*)[2])((s32)t + 0x40))[t->mesh_count][i].off + 4);
+            (s32 *)(t->file->addr + ((Ent(*)[2])((s32)t + 0x40))[t->mesh_count][i].off + 4);
     }
     return r;
 }

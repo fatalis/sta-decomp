@@ -68,7 +68,7 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
     u8 *base190;
     MdlRes *g;
     Hdr *hd;
-    s32 b160;
+    u8 *b160;
     u32 k;
     s32 ret;
     u16 *cnt;
@@ -105,10 +105,10 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
     headerStart = g->meshes;
     headerStart = (u8 *)((s32)headerStart + g->mesh_count * 16);
     hd = (Hdr *)(headerStart + g->motion_count * 8);
-    hd = (Hdr *)((u8 *)hd + g->unk_18 * 4);
-    b160 = *g->base_w;
+    hd = (Hdr *)((u8 *)hd + g->track_count * 4);
+    b160 = g->file->addr;
     base190 = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 320 + 0x200));
-    if (g->unk_1C == 0) {
+    if (g->hitg_count == 0) {
         return 0;
     }
     sceVu0CopyVector(&S0, ray);
@@ -133,7 +133,7 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
             if (c == 0xFF) {
                 continue;
             }
-            if (c >= g->unk_1C) {
+            if (c >= g->hitg_count) {
                 continue;
             }
             sceVu0CopyMatrix(&M2, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);
