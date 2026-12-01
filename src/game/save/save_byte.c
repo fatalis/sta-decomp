@@ -55,7 +55,7 @@ typedef struct {
     Rec_Save_BuildOptions r2;
 } Big_Save_BuildOptions;
 
-extern PlayerData *player_data_00201DC0;
+extern SaveData *player_data_00201DC0;
 extern Rec_Save_InitNewGame *save_byte_sdata_00201DC4;
 
 void *PlayerData_Get(void);

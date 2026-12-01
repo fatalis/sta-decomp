@@ -70,7 +70,7 @@ typedef struct {
 } Src;
 
 extern Big_Save_ParseOptions *save_parse_sdata_00201E00;
-extern PlayerData *player_data_00201DC0;
+extern SaveData *player_data_00201DC0;
 
 void *PlayerData_Get(void);
 

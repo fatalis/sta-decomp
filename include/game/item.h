@@ -5,7 +5,7 @@
 #include "common.h"
 #include "obj3d.h"
 
-/* One inventory entry: the count and the 3 bytes the entry keeps (PlayerData.e[i]). */
+/* One inventory entry: the count and the 3 bytes the entry keeps (SaveData.e[i]). */
 typedef struct {
     u8 x0, x1, x2, x3;
 } InventoryEntry;

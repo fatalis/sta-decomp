@@ -2,7 +2,7 @@
 #include "game/save.h"
 #include "game/player.h"
 
-extern PlayerData *player_data_00201DC0;
+extern SaveData *player_data_00201DC0;
 
 void Player_SetStatByte(s32 arg0) {
     s32 temp_2;
