@@ -124,12 +124,6 @@ typedef struct {
 } Hit;
 
 typedef struct {
-    u8 pad[0x54];
-    s16 x54;
-    s16 x56;
-} T;
-
-typedef struct {
     u8 pad[3];
     u8 x3;
 } PlayerEquipEntry;
@@ -346,7 +340,7 @@ void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
 void ItemObj_Free(void *);
 Obj3D *ItemObj_Spawn(s32);
-ItemDefinition *Item_GetTable(void);
+void Inventory_ChangeCount(s32, s32, s32);
 s32 Sfx_GetState(void *, void *);
 R *Chest_CheckOpen(void);
 void ItemObj_GetScale(Obj3D *, Vec *);
@@ -354,7 +348,6 @@ void ItemObj_GetMatrix(s8 *, s8 *);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Inventory_Give(s32);
 s16 Player_UseItem(s32);
-void *Item_GetData(s16);
 void Player_CalcAttack(void *, u8 *, s8);
 s32 Player_PlayMoveSe(u8, u8);
 s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
@@ -1313,15 +1306,15 @@ void Player_FireWeapon(Actor *a) {
     tbl = Item_GetTable();
     j = i = (s16)Equip_GetSlotItem(6);
     if (i != -1 && p->unk_397 > 0) {
-        c = &((u16(*)[0x48]) & tbl->x42)[j][0];
+        c = &((u16(*)[0x48]) & tbl->armour_ex.unk_42)[j][0];
         if (*c <= p->status->x6 && p->unk_374 <= 0.0f) {
-            p->unk_378 = (void *)Sfx_Spawn(tbl[j].x40uh, 0, 0, 0);
+            p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.unk_40, 0, 0, 0);
             if (p->unk_378 != NULL) {
                 Equip_WearRing(p->stats[5]);
                 p->status->x6 -= *c;
                 p->unk_397--;
                 p->unk_39A = 0;
-                p->unk_374 = u2f(tbl[i].x56);
+                p->unk_374 = u2f(tbl[i].armour_ex.unk_56);
                 sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
                 sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
                 sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
@@ -1330,18 +1323,18 @@ void Player_FireWeapon(Actor *a) {
                 Sfx_SetTransform((s8 *)((s32)p->unk_378), (s8 *)(&m));
                 Sfx_SetOwner(p->unk_378, a);
                 memset(&d, 0, 0x40);
-                d.h[0] = p->unk_470[0] / tbl[i].x57;
-                d.h[1] = p->unk_470[1] / tbl[i].x57;
-                d.h[2] = p->unk_470[2] / tbl[i].x57;
-                d.h[3] = p->unk_470[3] / tbl[i].x57;
-                d.h[4] = p->unk_470[4] / tbl[i].x57;
-                d.h[5] = p->unk_470[5] / tbl[i].x57;
-                d.w[0] = tbl[i].x44b;
-                d.w[1] = tbl[i].x45;
-                d.w[2] = tbl[i].x46;
-                d.w[3] = tbl[i].x48b;
-                d.w[4] = tbl[i].x47;
-                d.w[5] = tbl[i].x49;
+                d.h[0] = p->unk_470[0] / tbl[i].armour_ex.unk_57;
+                d.h[1] = p->unk_470[1] / tbl[i].armour_ex.unk_57;
+                d.h[2] = p->unk_470[2] / tbl[i].armour_ex.unk_57;
+                d.h[3] = p->unk_470[3] / tbl[i].armour_ex.unk_57;
+                d.h[4] = p->unk_470[4] / tbl[i].armour_ex.unk_57;
+                d.h[5] = p->unk_470[5] / tbl[i].armour_ex.unk_57;
+                d.w[0] = tbl[i].armour_ex.unk_44[0];
+                d.w[1] = tbl[i].armour_ex.unk_44[1];
+                d.w[2] = tbl[i].armour_ex.unk_44[2];
+                d.w[3] = tbl[i].armour_ex.unk_44[4];
+                d.w[4] = tbl[i].armour_ex.unk_44[3];
+                d.w[5] = tbl[i].armour_ex.unk_44[5];
                 d.f31.b1 = 1;
                 Sfx_GetState((void *)(p->unk_378), (void *)(&d));
                 p->unk_3A2.f.b3 = 1;
@@ -1783,7 +1776,7 @@ go: {
 void Player_HandleAttackInput(Actor *a0, K *a1) {
     ActorCtl *s3;
     u32 m1;
-    T *t;
+    ItemDefinition *t;
     s16 r;
     u32 m2;
     s16 idx;
@@ -1812,7 +1805,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
         return;
     }
     t = Item_GetData(Equip_GetSlotItem(s3->status->x94 & 1));
-    idx = t->x54;
+    idx = t->weapon_ex.unk_54;
     r = Inventory_HasItem(idx);
     if (s3->unk_3D5 == 0) {
         if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 > 0 || r > 0) {
@@ -1841,7 +1834,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
             m2 = 0;
         }
         if ((a1->x30 & m2) || (ItemType_IsFullAuto(s3->unk_39C) && (a1->x34 & m2))) {
-            k = t->x56;
+            k = t->weapon_ex.unk_56;
             if (k != 0) {
                 o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
                 if (o != 0) {

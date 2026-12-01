@@ -218,6 +218,7 @@ s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
 void Enemy_CopyRotation(void *, Vec *);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
+void Inventory_ChangeCount(s32, s32, s32);
 void *PlayerData_Get(void);
 void sceVu0CopyVector(Vec *, void *);
 void sceVu0CopyMatrix(Mtx *, void *);

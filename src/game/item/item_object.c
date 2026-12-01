@@ -53,18 +53,6 @@ typedef struct {
 } Anim;
 
 typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u16 xC;
-    u8 padE[0x42];
-    u16 x50;
-    u8 pad52[6];
-    s16 x58[2];
-    s8 x5C[2][2];
-    u8 pad60[0x30];
-} Ent;
-
-typedef struct {
     Anim *a;
 } M84;
 
@@ -83,13 +71,6 @@ typedef struct {
 } Node;
 
 typedef struct {
-    u8 pad[0x60];
-    f32 a[4];
-    f32 b[4];
-    f32 c[4];
-} Bone;
-
-typedef struct {
     f32 m[8][4];
     u8 pad80[0xC];
     s32 **pp;
@@ -104,13 +85,6 @@ typedef struct {
     u16 id;
     u8 padAC[0xD0 - 0xAC];
 } Obj;
-
-typedef struct {
-    u8 pad[0x60];
-    Float4 a;
-    Float4 b;
-    Float4 c;
-} Ent_ItemObj_UpdateTransforms;
 
 typedef union {
     f32 f;
@@ -212,14 +186,6 @@ typedef struct {
 } R_ItemObj_Animate;
 
 typedef struct {
-    u8 pad[0x52];
-    s8 x52;
-    u8 pad53[9];
-    s8 x5C[2][2];
-    u8 pad60[0x30];
-} Ent_ItemObj_Animate;
-
-typedef struct {
     MdlInst *a;
 } M84_ItemObj_Animate;
 
@@ -245,20 +211,6 @@ typedef struct {
     s32 xBC;
     s32 xC0[2][2];
 } Node_ItemObj_Animate;
-
-typedef struct {
-    u8 pad[0x80];
-    Vec s;
-} Ent_ItemObj_GetScale;
-
-typedef struct {
-    u8 pad[0x10];
-    s32 x10;
-    u8 pad14[0x4C];
-    Float4 a;
-    Float4 b;
-    Float4 c;
-} Ent_ItemObj_GetMatrix;
 
 /* a view of Obj3D, not merged */
 typedef struct {
@@ -306,12 +258,6 @@ typedef struct {
 
 typedef struct {
     u8 pad[8];
-    u16 x8;
-    u8 padA[0x90 - 0xA];
-} Ent_ItemObj_AllocSlot;
-
-typedef struct {
-    u8 pad[8];
     Obj3D *t[2][16];
 } Tbl;
 
@@ -322,7 +268,6 @@ extern F3b D_00222A54[];
 extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
-extern ItemDefinition *item_object_sbss_002022B0;
 extern s8 glow_init_bss_0030D0E0[];
 extern MapObjArea **player_sbss_002022BC;
 extern BF D_00222A50[];
@@ -588,7 +533,7 @@ void ItemMdl_Spawn(Node *o, s32 *a1) {
     s8 *s;
     s32 k;
     s32 j;
-    Ent *e;
+    ItemDefinition *e;
     s32 save;
     s32 i;
 
@@ -606,26 +551,26 @@ void ItemMdl_Spawn(Node *o, s32 *a1) {
     o->xA8.f.b0 = 1;
     o->xA8.f.b7 = 1;
     o->xA9.f.b0 = 0;
-    if (e->xC && Sfx_IsLoaded(e->xC)) {
-        s = (s8 *)Sfx_Spawn(e->xC, 0, 0, 0);
+    if (e->sfx && Sfx_IsLoaded(e->sfx)) {
+        s = (s8 *)Sfx_Spawn(e->sfx, 0, 0, 0);
         if (s) {
             Sfx_SetTransform(s, o);
         }
         o->xB8 = s;
     }
-    if (e->xA == 2 && e->x50 && Sfx_IsLoaded(e->x50)) {
-        s = (s8 *)Sfx_Spawn(e->x50, 1, 0, 0);
+    if (e->category == 2 && e->weapon_ex.sfx && Sfx_IsLoaded(e->weapon_ex.sfx)) {
+        s = (s8 *)Sfx_Spawn(e->weapon_ex.sfx, 1, 0, 0);
         if (s) {
             Sfx_SetTransform(s, o);
         }
         o->xBC = s;
     }
-    if (e->xA == 1) {
+    if (e->category == 1) {
         for (k = 0; k < 2; k++) {
-            if (e->x58[k]) {
+            if (e->armour_ex.sfx[k]) {
                 for (j = 0; j < 2; j++) {
-                    if (!(e->x5C[k][j] <= -1) && Sfx_IsLoaded(e->x58[k])) {
-                        s = (s8 *)Sfx_Spawn(e->x58[k], 1, 0, 0);
+                    if (!(e->armour_ex.sfx_mesh[k][j] <= -1) && Sfx_IsLoaded(e->armour_ex.sfx[k])) {
+                        s = (s8 *)Sfx_Spawn(e->armour_ex.sfx[k], 1, 0, 0);
                         if (s) {
                             Sfx_SetTransform(s, o);
                         }
@@ -639,15 +584,15 @@ void ItemMdl_Spawn(Node *o, s32 *a1) {
 
 static inline void update(Obj *o) {
     f32 tmp[16];
-    Bone *bones = item_object_sbss_002022B0;
+    ItemDefinition *bones = item_object_sbss_002022B0;
 
     if (o != NULL && o->bone != -1) {
         if (o->local) {
             Mtx_Compose(o, o->m[4], o->m[5], o->m[6]);
         } else {
-            Bone *b = &bones[o->bone];
+            ItemDefinition *b = &bones[o->bone];
 
-            Mtx_Compose(tmp, b->a, b->b, b->c);
+            Mtx_Compose(tmp, &b->model_pos, &b->model_rot, &b->model_scale);
             Mtx_Compose(o, o->m[4], o->m[5], o->m[6]);
             sceVu0MulMatrix(o, o, tmp);
         }
@@ -758,16 +703,16 @@ static inline void upd_ItemObj_UpdateTransforms(Recd0 *n, void *m) {
     if (n->idx != -1) {
         sceVu0AddVector(&n->v70, &n->v70, m);
         {
-            Ent_ItemObj_UpdateTransforms *tbl = item_object_sbss_002022B0;
+            ItemDefinition *tbl = item_object_sbss_002022B0;
 
             if (n != NULL && n->idx != -1) {
                 if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
                     Mtx_Compose(n, &n->v40, &n->v50, &n->v60);
                 } else {
                     Mtx tmp;
-                    Ent_ItemObj_UpdateTransforms *e = &tbl[n->idx];
+                    ItemDefinition *e = &tbl[n->idx];
 
-                    Mtx_Compose(&tmp, &e->a, &e->b, &e->c);
+                    Mtx_Compose(&tmp, &e->model_pos, &e->model_rot, &e->model_scale);
                     Mtx_Compose(n, &n->v40, &n->v50, &n->v60);
                     sceVu0MulMatrix(n, n, &tmp);
                 }
@@ -1104,8 +1049,7 @@ static inline void upd_ItemObj_Animate(Obj3D *n) {
             Mtx tmp;
             ItemDefinition *e = &tbl[n->x9C];
 
-            Mtx_Compose(&tmp, (Vec *)((s8 *)e + 0x60), (Vec *)((s8 *)e + 0x70),
-                    (Vec *)((s8 *)e + 0x80));
+            Mtx_Compose(&tmp, &e->model_pos, &e->model_rot, &e->model_scale);
             Mtx_Compose(n, &n->x40, &n->x50, &n->x60);
             sceVu0MulMatrix(n, n, &tmp);
         }
@@ -1124,7 +1068,7 @@ void ItemObj_Animate(Node_ItemObj_Animate *o0, f32 dt) {
     s32 i;
     MdlInst *a;
     Node_ItemObj_Animate *o;
-    Ent_ItemObj_Animate *en;
+    ItemDefinition *en;
     R_ItemObj_Animate *r;
     s32 played;
     Vec e[2];
@@ -1202,9 +1146,9 @@ void ItemObj_Animate(Node_ItemObj_Animate *o0, f32 dt) {
         Sfx_SetTransform((void *)o->xB8, o);
     }
     if (o->xBC) {
-        if (en->x52 > -1 && en->x52 < r->q->meshCount) {
+        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < r->q->meshCount) {
             s = (s8 *)Mdl_GetFrameData((void *)(o->x84));
-            Sfx_SetTransform((void *)o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
+            Sfx_SetTransform((void *)o->xBC, s + (en->weapon_ex.sfx_mesh + 1) * 0x140 + 0xC0);
         } else {
             Sfx_SetTransform((void *)o->xBC, o);
         }
@@ -1216,7 +1160,7 @@ void ItemObj_Animate(Node_ItemObj_Animate *o0, f32 dt) {
         s32 *p = &o->xC0[h][l];
 
         if (*p) {
-            k = &en->x5C[h][l];
+            k = &en->armour_ex.sfx_mesh[h][l];
             if (*k > -1 && *k < r->q->meshCount) {
                 s = (s8 *)Mdl_GetFrameData((void *)(o->x84));
                 Sfx_SetTransform((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
@@ -1257,7 +1201,7 @@ void ItemObj_UpdateAll(f32 arg0) {
 }
 
 void ItemObj_GetScale(Obj3D *n, Vec *out) {
-    Ent_ItemObj_GetScale *tbl = item_object_sbss_002022B0;
+    ItemDefinition *tbl = item_object_sbss_002022B0;
 
     out->x = out->y = out->z = 1.0f;
     out->w = 0.0f;
@@ -1266,7 +1210,7 @@ void ItemObj_GetScale(Obj3D *n, Vec *out) {
             sceVu0CopyVector((s32)out, &n->x60);
             return;
         }
-        sceVu0CopyVector((s32)out, (&tbl[n->x9C].s));
+        sceVu0CopyVector((s32)out, (&tbl[n->x9C].model_scale));
         sceVu0MulVector(out, out, &n->x60);
     }
 }
@@ -1274,16 +1218,16 @@ void ItemObj_GetScale(Obj3D *n, Vec *out) {
 void ItemObj_GetMatrix(s8 *n_in, s8 *out_in) {
     Recd0 *n = (Recd0 *)n_in;
     Mtx *out = (Mtx *)out_in;
-    Ent_ItemObj_GetMatrix *tbl = item_object_sbss_002022B0;
+    ItemDefinition *tbl = item_object_sbss_002022B0;
 
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
             Mtx_Compose(out, &n->v40, &n->v50, &n->v60);
         } else {
             Mtx tmp;
-            Ent_ItemObj_GetMatrix *e = &tbl[n->idx];
+            ItemDefinition *e = &tbl[n->idx];
 
-            Mtx_Compose(&tmp, &e->a, &e->b, &e->c);
+            Mtx_Compose(&tmp, &e->model_pos, &e->model_rot, &e->model_scale);
             Mtx_Compose(out, &n->v40, &n->v50, &n->v60);
             sceVu0MulMatrix(out, out, &tmp);
         }
@@ -1406,7 +1350,7 @@ s32 ItemObj_FindGround(s32 arg0, f32 *pos, f32 *out) {
 
 Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
     s32 k;
-    Ent_ItemObj_AllocSlot *ents;
+    ItemDefinition *ents;
     s32 i;
     s32 m;
 
@@ -1416,9 +1360,9 @@ Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
             return &item_object_bss_004AC970[side][i];
         }
     }
-    for (k = 0; k < ents[id].x8; k++) {
+    for (k = 0; k < ents[id].unk_08; k++) {
         for (i = 0; i < 16; i++) {
-            if (ents[item_object_spawn_bss_004AC5A0.t[side][i]->x9C].x8 <= k) {
+            if (ents[item_object_spawn_bss_004AC5A0.t[side][i]->x9C].unk_08 <= k) {
                 ItemObj_Free(
                         (void *)(*(Obj3D *volatile *)&item_object_spawn_bss_004AC5A0.t[side][i]));
                 for (m = 0; m < 16; m++) {
