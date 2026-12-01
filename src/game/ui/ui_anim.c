@@ -8,6 +8,7 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
+#include "game/input_port.h"
 
 typedef struct {
     s32 pad[3];
