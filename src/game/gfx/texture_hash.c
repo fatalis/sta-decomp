@@ -163,9 +163,9 @@ Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     return nd;
 }
 
-u64 Tex_HashName(u8 *s) {
+u64 Tex_HashName(const char *s) {
     u64 h = 0;
-    u8 *p = s;
+    const u8 *p = (const u8 *)s;
 
     while (*p) {
         p++;
@@ -173,7 +173,7 @@ u64 Tex_HashName(u8 *s) {
     p--;
     while (*p) {
         h = ((h << 8) | (h >> 56)) ^ toupper(*p);
-        if (p == s) {
+        if (p == (const u8 *)s) {
             break;
         }
         p--;

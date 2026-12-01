@@ -1,5 +1,6 @@
 #include "game/data.h"
 #include "game/ui.h"
+#include "game/texture.h"
 #include "game/ee.h"
 #include "game/core.h"
 
@@ -10,7 +11,7 @@ typedef struct {
 } Hdr;
 
 extern Hdr *font_load_sbss_002020C8;
-extern s32 font_load_bss_0048D350[0x4];
+extern Texture *font_load_bss_0048D350[4];
 
 typedef struct {
     f32 x0, x4, x8, xC;
@@ -21,7 +22,7 @@ typedef struct {
 } R;
 
 typedef struct {
-    GsTex0 *n;
+    Texture *n;
     f32 f[4];
     s16 h[4];
     Word1b col;
@@ -29,12 +30,8 @@ typedef struct {
 
 extern E menu_draw_bss_0048DB60[];
 extern u16 text_render_bss_0048D360[0x400];
-extern s32 font_load_bss_0048D354[];
-extern s32 font_load_bss_0048D358[];
 extern Hdr **font_load_sbss_002020CC;
 
-s32 Tex_HashName(const void *);
-s32 Tex_Find(s32, s32);
 R *Font_FindGlyph(s32, u16);
 
 u8 equip_draw_bss_00496B60[0x1000];
@@ -44,8 +41,8 @@ E menu_draw_bss_0048DB60[0x8000 / sizeof(E)];
 
 /* .bss */
 u16 text_render_bss_0048D360[0x400];
-s32 font_load_bss_0048D350[0x4];
-s32 font_load_sbss_002020D0;
+Texture *font_load_bss_0048D350[4];
+struct MemPoolBlock *font_load_sbss_002020D0;
 Hdr **font_load_sbss_002020CC;
 Hdr *font_load_sbss_002020C8;
 s32 font_load_sbss_002020C4;
@@ -68,7 +65,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
     u8 a;
     R *r;
     f32 f;
-    GsTex0 *g;
+    Texture *g;
     E *e;
 
     y = x = 0.0f;
@@ -173,12 +170,12 @@ s32 Text_Render(TextParam *t, UiColor col) {
                       (text_render_sdata_00201CEC / 22.0f) *
                               (t->width_scale * u2fScale(r->x12, t->scale));
                 v.w = t->y + y + text_render_sdata_00201CEC * t->scale;
-                g = (GsTex0 *)font_load_bss_0048D350[r->x16];
+                g = font_load_bss_0048D350[r->x16];
                 u0 = r->x0;
                 v0 = r->x4;
-                th = 1 << g->th;
+                th = 1 << g->tex0.TH;
                 e = &menu_draw_bss_0048DB60[menu_draw_sbss_002020C0];
-                tw = 1 << g->tw;
+                tw = 1 << g->tex0.TW;
                 du = tw * (r->x8 - u0) - 0.5f;
                 dv = th * (r->xC - v0) - 0.5f;
                 e->n = g;
@@ -230,8 +227,8 @@ void Font_Load(void *a0_in) {
     Arc_LoadFile(0x84A34CE9, (MemPool *)a0, &font_load_sbss_002020D0, &x);
     Arc_LoadFile(0x84A23D27, (MemPool *)a0, &font_load_sbss_002020CC, &x);
     font_load_bss_0048D350[0] = Tex_Find(Tex_HashName("sta_font_00"), font_load_sbss_002020D0);
-    font_load_bss_0048D354[0] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
-    font_load_bss_0048D358[0] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);
+    font_load_bss_0048D350[1] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
+    font_load_bss_0048D350[2] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);
     font_load_sbss_002020C8 = *font_load_sbss_002020CC;
     font_load_sbss_002020C8->x14 =
             (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x14);

@@ -238,7 +238,6 @@ u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
-u64 Tex_HashName(u8 *);
 
 /* Player_DrawWeapon____ */
 

@@ -221,7 +221,7 @@ typedef struct {
     f32 unk_430;
     f32 unk_434;
     f32 unk_438[4];
-    GsTex0 *tex[2]; /* 0x448 Player_LoadModel's Tex_Find results */
+    struct Texture *tex[2]; /* 0x448 Player_LoadModel's Tex_Find results */
     void *unk_450;
     f32 unk_454;
     u8 pad_458[0x8];

@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/core.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 
 typedef struct {
     s32 x0, x4, x8;
@@ -30,7 +31,7 @@ void Hud_DrawCompass(void) {
     HudMarker *marker;
     f32 fade;
     u8 alpha;
-    GsTex0 *texture;
+    Texture *texture;
     f32 top;
     s16 halfWidth;
     s16 halfHeight;
@@ -76,8 +77,8 @@ void Hud_DrawCompass(void) {
                     1, 0);
         }
         texture = state->tex[marker->x24];
-        halfWidth = (s32)(0.5f * ((1 << texture->tw) * marker->x14));
-        halfHeight = (s32)(0.5f * ((1 << texture->th) * marker->x18));
+        halfWidth = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->x14));
+        halfHeight = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->x18));
         xOffset = marker->x1C * halfWidth;
         x0 = (s16)(s32)(marker->xC - xOffset);
         yOffset = marker->x20 * halfHeight;

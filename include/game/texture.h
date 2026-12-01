@@ -188,6 +188,7 @@ extern TtixFile texture_hash_bss_0047F080[8];
 
 Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
+u64 Tex_HashName(const char *s);
 void Tex_Bind(Texture *tex);
 void Tex_BindFlush(Texture *tex);
 s16 Tex_Release(Texture *tex);

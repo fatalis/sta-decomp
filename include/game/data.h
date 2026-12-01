@@ -94,7 +94,7 @@ extern s32 file_sdata_00201C7C;
 extern s32 font_draw_sbss_00202060;
 extern s32 font_draw_sbss_00202064;
 extern s32 font_load_sbss_002020C4;
-extern s32 font_load_sbss_002020D0;
+extern struct MemPoolBlock *font_load_sbss_002020D0;
 extern s32 frame_inc_sdata_00201C80;
 extern s32 fx_sbss_00201F98;
 extern s32 fx_sbss_00201F9C;

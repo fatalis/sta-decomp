@@ -5,16 +5,6 @@
 #include "common.h"
 
 /* Argument block the menu procs pass around (p is an index here; some units read it as a pointer). */
-/* The GS TEX0 register: the field names are sceGsSetDefTexEnv's parameters. */
-typedef struct {
-    u64 tbp : 14;
-    u64 tbw : 6;
-    u64 psm : 6;
-    u64 tw : 4;
-    u64 th : 4;
-    u64 rest : 30;
-} GsTex0;
-
 /* One option row as the draw functions read it: kind (x0), a value (x4), its label. */
 typedef struct {
     s32 x0;

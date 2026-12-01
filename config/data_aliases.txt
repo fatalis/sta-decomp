@@ -444,9 +444,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 /* ui_anim_bss_00486980 */
 ui_anim_bss_00486984 = ui_anim_bss_00486980 + 0x4;
 ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
-/* font_load_bss_0048D350 */
-font_load_bss_0048D354 = font_load_bss_0048D350 + 0x4;
-font_load_bss_0048D358 = font_load_bss_0048D350 + 0x8;
 /* menu_proc_bss_004A0F90 */
 menu_proc_bss_004A0F98 = menu_proc_bss_004A0F90 + 0x8;
 /* option_bss_004A1050 */
