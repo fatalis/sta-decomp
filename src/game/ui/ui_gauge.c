@@ -1505,11 +1505,6 @@ s32 ui_gauge_bss_0048CFC0[0x10];
 s32 ui_gauge_bss_0048CF80[0x10];
 s32 ui_gauge_bss_0048CF40[0x10];
 char ui_gauge_bss_0048CE40[0x100];
-u8 ui_gauge_bss_0048C4B0[0x990];
-u8 ui_gauge_bss_004884B0[0x4000];
-u8 ui_gauge_bss_004880B0[0x400];
-s8 ui_gauge_bss_004870B0[0x1000];
-UiAnim ui_anims[24];
 
 /* .data */
 

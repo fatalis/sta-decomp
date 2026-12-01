@@ -33,6 +33,9 @@ extern const u8 font_draw_rodata_001FB980[0x1000];
 
 void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 
+Rec4B ui_gauge_bss_004884B0[0x4000 / sizeof(Rec4B)];
+Ent ui_gauge_bss_004880B0[0x400 / sizeof(Ent)];
+s8 ui_gauge_bss_004870B0[0x1000];
 Ent *font_draw_sbss_00202068;
 s32 font_draw_sbss_00202064;
 s32 font_draw_sbss_00202060;

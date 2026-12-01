@@ -341,6 +341,7 @@ src/game/gfx/texture_anim.c
 src/game/gfx/texture.c
 src/game/gfx/tex_resident.c
 src/game/gfx/texture_hash.c
+src/game/data/sdata_201C98_201CB8.c
 src/game/gfx/vram_init.c
 src/game/core/timer_ticks.c
 src/game/core/timer_init.c
@@ -353,7 +354,6 @@ src/game/core/lz_decompress.c
 src/game/script/map_command.c
 src/game/script/map_command_item.c
 src/game/script/map_command_name.c
-src/game/data/sdata_201C98_201CB8.c
 src/game/ui/ui_anim.c
 src/game/input/pad.c
 src/game/ui/ui_scroll.c
@@ -379,7 +379,6 @@ src/game/ui/font_find.c
 src/game/ui/text_parse.c
 src/game/ui/menu_draw_wrap.c
 src/game/ui/menu.c
-src/game/data/sbss_201EC0_2020E0.c
 src/game/ui/message.c
 src/game/ui/menu_proc.c
 src/game/data/ui_gauge_rodata2_001FCCC0.c
@@ -401,7 +400,6 @@ src/game/data/load_menu_rodata.c
 src/game/ui/load_menu_card.c
 src/game/data/sbss_201EC0_20213C.c
 src/game/ui/ending_play.c
-src/game/data/sdata_201C98_201D08.c
 src/game/ui/databook.c
 src/game/ui/databook_char_draw.c
 src/game/ui/databook_char_update_wrap.c
@@ -412,11 +410,8 @@ src/game/data/sdata_201C98_201D38.c
 src/game/ui/databook_item_reset.c
 src/game/player/equip_reset.c
 src/game/data/databook_item_reset_rodata_001FD358.c
-src/game/data/databook_item_reset_data_001F2F60.c
 src/game/player/equip_draw.c
 src/game/ui/hud_draw.c
-src/game/data/item_menu_draw_bss.c
-src/game/data/sbss_201EC0_2021D0.c
 src/game/ui/item_menu_draw.c
 src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/item_menu_reset.c
@@ -436,7 +431,6 @@ src/game/ui/title.c
 src/game/enemy/enemy_mgr_update.c
 src/game/enemy/enemy_manager.c
 src/game/enemy/enemy_mgr_release_data.c
-src/game/data/sdata_201C98_201DA0.c
 src/game/enemy/enemy_list.c
 src/game/enemy/enemy_data.c
 src/game/enemy/enemy_data_alloc.c
@@ -460,7 +454,6 @@ src/game/item/item_obj_save_state.c
 src/game/item/item_object_spawn.c
 src/game/data/pad_get_connected_bss_004AC630.c
 src/game/map/map.c
-src/game/data/pad_get_connected_bss_004B4BB0.c
 src/game/map_object/map_object_sfx.c
 src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
@@ -546,15 +539,11 @@ src/game/sound/se_update_status.c
 src/game/sound/se.c
 src/game/sound/se_dma.c
 src/game/ee/vu0.c
-src/game/data/sdata_201C98_201E3C.c
 src/game/ui/credits.c
-src/game/data/sbss_201EC0_202348.c
 src/game/ui/shop_menu.c
-src/game/data/sbss_201EC0_202370.c
 src/game/core/play_time.c
 src/game/core/task_step.c
 src/game/core/task_find.c
-src/game/data/sbss_201EC0_202390.c
 src/game/core/task_callback.c
 src/game/gfx/glow_fx.c
 src/game/sound/map_se_stream.c
@@ -644,8 +633,6 @@ src/game/save/save_system_update.c
 src/game/core/movie_file.c
 src/game/data/sdata_201C98_201E58.c
 src/game/core/movie.c
-src/game/data/sdata_201C98_201E74.c
 src/game/core/movie_params.c
 src/game/core/map_sheet.c
 src/game/ui/ending_draw.c
-src/game/data/sbss_201EC0_202420.c

@@ -18,6 +18,9 @@ extern Rec8a play_time_sbss_002023A0;
 
 s32 PlayTime_DiffNow(void);
 
+Rec8a play_time_sbss_002023A0;
+Rec8a play_time_sbss_00202398;
+int play_time_sbss_00202390;
 Rec8a play_time_sbss_00202388;
 Rec8a play_time_sbss_00202380;
 

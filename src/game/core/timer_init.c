@@ -27,3 +27,5 @@ void Timer_Init(void) {
     (*(volatile s32 *)&timer_ticks_sbss_00202020) = 0;
     timer_init_sbss_00202024 = 0;
 }
+
+s32 timer_init_sdata_00201CC0[0x2] = { -1, 0 };

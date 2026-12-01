@@ -803,3 +803,5 @@ void Map_ResetArea(MapObjArea *a) {
 void Map_CopyOrigin(MapObjArea *obj, void *v) {
     sceVu0CopyVector(v, &obj->offset);
 }
+
+Vec gfx_build_view_matrices_bss_004B4BD0;

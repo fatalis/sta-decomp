@@ -39,6 +39,7 @@ void Tex_UploadQueuedWrap(void);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
 void Color_PulseB(f32, u8 *, s32);
 
+UiAnim ui_anims[24];
 /* .bss */
 s32 ui_anim_bss_00486980[0x4];
 f32 ui_anim_sbss_0020205C;

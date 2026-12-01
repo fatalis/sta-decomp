@@ -11,6 +11,9 @@ typedef struct {
 extern Qword ui_gauge_bss_0048C4B0[];
 extern s32 draw_sbss_00201F3C;
 
+Qword ui_gauge_bss_0048C4B0[0x990 / sizeof(Qword)];
+s32 ui_draw_sbss_0020206C;
+
 // mwcc=mwcps2-3.0b38-030307
 void Ui_BeginSprites(void) {
     Qword q;
@@ -259,4 +262,3 @@ void Ui_DrawSpriteRotated(
 
 Texture *ui_draw_sdata_00201CD4 = (Texture *)-1;
 s32 ui_draw_sdata_00201CD8 = 0x80;
-s32 ui_draw_sbss_0020206C;

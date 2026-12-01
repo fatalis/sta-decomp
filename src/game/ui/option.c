@@ -1354,3 +1354,7 @@ const char *option_sdata_00201CF8[0x2] = { ((char *)option_rodata_001FCEF0 + 0x1
     ((char *)option_rodata_001FCEF0 + 0x20) };
 
 const char *option_sdata_00201D00[0x2] = { option_rodata_001FD098, option_rodata_001FD0A0 };
+s32 option_sdata_00201D08 = 2;
+s32 option_sdata_00201D10[0x2] = { 0, 1 };
+s32 option_sdata_00201D18 = 1;
+f32 option_sdata_00201D1C = -1.0f;

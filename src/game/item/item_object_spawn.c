@@ -47,6 +47,15 @@ extern Vec item_object_spawn_data_001F3830;
 Obj3D item_object_spawn_bss_004AC630[4];
 /* .bss */
 volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
+ItemDefinition *item_object_sbss_002022B0;
+s32 item_object_sbss_002022AC;
+s32 item_object_sbss_002022A8;
+struct Obj3D *D_002022A4;
+struct MdlPool *item_object_sbss_002022A0;
+s32 item_object_sbss_0020229C;
+s32 item_object_sbss_00202298;
+s32 item_object_sbss_00202294;
+MemPool *item_object_sbss_00202290;
 s32 item_object_spawn_sbss_0020228C;
 Obj3D *item_object_sbss_00202288;
 extern s16 D_004AC5A4[];

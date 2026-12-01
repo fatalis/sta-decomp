@@ -622,3 +622,4 @@ char str_load_game_001F3390[0x10] = "LOAD GAME";
 s32 title_sdata_00201D94 = -1;
 f32 title_sdata_00201D98 = -20.0f;
 f32 title_sdata_00201D9C = 30.0f;
+s32 title_sdata_00201DA0[0x2] = { 0, 1 };

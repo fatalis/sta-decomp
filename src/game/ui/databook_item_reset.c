@@ -492,3 +492,12 @@ UiAnimDraw databook_item_reset_data_001F2F40 = { 0, 5, 0, databook_item_reset_da
     -3.0f, 0, 0 };
 
 f32 databook_item_reset_sdata_00201D44 = -2.99f;
+Mtx2 db_item_proc_draw_info_data_001F2F60 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+
+UiAnimKey databook_item_reset_data_001F2F80[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
+    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw databook_item_reset_data_001F2FC0 = { 0, 5, 0, databook_item_reset_data_001F2F80, 7,
+    -3.0f, 0, 0 };
+
+Mtx2 databook_item_reset_data_001F2FE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

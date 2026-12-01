@@ -63,6 +63,21 @@ void Hud_UpdateWeaponSlots(void);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
+u8 item_menu_proc_draw_info_bss_004A3140[0x10]; /* also D_004A3144 */
+u8 item_menu_proc_draw_info_bss_004A3130[0x10]; /* also D_004A3134 */
+u8 item_menu_proc_draw_info_bss_004A3120[0x10]; /* also D_004A3124 */
+u8 item_menu_proc_draw_info_bss_004A3110[0x10];
+u8 item_menu_proc_draw_info_bss_004A3100[0x10];
+u8 item_menu_proc_draw_info_bss_004A30F0[0x10];
+K item_menu_proc_draw_info_bss_004A30E0[0x10 / sizeof(K)];
+u8 hud_draw_bss_004A30D0[0x10];
+E_Hud_ClearTimers hud_draw_bss_004A2CE0[63];
+u8 hud_draw_bss_004A2CD0[0x10];
+E_Hud_ClearTimers hud_draw_bss_004A28E0[63];
+s32 hud_draw_sbss_002021DC;
+s32 hud_draw_sbss_002021D8;
+s32 hud_draw_sbss_002021D4;
+f32 hud_draw_sbss_002021D0;
 s32 hud_draw_sbss_002021CC;
 s32 hud_draw_sbss_002021C8;
 s32 hud_draw_sbss_002021C4;
