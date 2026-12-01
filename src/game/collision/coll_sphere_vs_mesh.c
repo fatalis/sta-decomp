@@ -16,7 +16,7 @@ static inline s32 sphereOverlapsBounds(Vec *p, MeshBounds *b, f32 radius) {
     return 1;
 }
 
-s32 Coll_SphereVsMesh_1_0014E680(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
+s32 Coll_SphereVsMesh(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
                                  Mtx *transform, u8 mask, u8 checkBounds) {
     u16 *count;
     MeshBounds *stripBounds;
@@ -90,7 +90,7 @@ s32 Coll_SphereVsMesh_1_0014E680(CollMeshHit *out, CollMeshOffsets offsets, u8 *
                 sceVu0ApplyMatrix(&normal, &rotation, &vertex->normal);
                 sceVu0Normalize(&normal, &normal);
                 normal.w = 0.0f;
-                if (Coll_SphereVsTriangle_1_0014F210(triangleHit.contact, &worldSphere, triangle, &normal,
+                if (Coll_SphereVsTriangle(triangleHit.contact, &worldSphere, triangle, &normal,
                                                     triangleIndex, flags, &distance)) {
                     sceVu0ScaleVector(&push, &triangleHit.contact[1], radius);
                     sceVu0AddVector(&worldSphere, &push, &triangleHit.contact[0]);

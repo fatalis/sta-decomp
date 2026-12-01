@@ -6,7 +6,7 @@ extern GsTextState *gGsText_00201E5C;
 #define D2_QWC ((volatile int *)0x1000A020)
 #define D2_TADR ((volatile int *)0x1000A030)
 #define GIF_STAT ((volatile int *)0x10003020)
-void GsText_WaitDma_1_001E3688(void) {
+void GsText_WaitDma(void) {
     FlushCache(0);
     do {
         while (*D2_CHCR & 0x100) ;

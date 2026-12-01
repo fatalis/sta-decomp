@@ -1,21 +1,21 @@
 #include "game/data.h"
 #include "game/ee.h"
 
-s32 Mc_Update_4_001D6D00(void) {
+s32 Mc_Update(void) {
     s32 r = -1;
     s32 s;
     switch (gMcState_004B63B8.cmd) {
-    case 3: r = Mc_StepCheck_4_001D3E30(); break;
-    case 4: r = Mc_StepGetDir_4_001D3FE8(); break;
-    case 5: r = Mc_StepWriteChecked_3_001D4170(); break;
-    case 6: r = Mc_StepReadChecked_3_001D4A78(); break;
-    case 7: r = Mc_StepWrite_4_001D5280(); break;
-    case 8: r = Mc_StepCopyFile_4_001D58C0(); break;
-    case 9: r = Mc_StepFormat_4_001D6428(); break;
-    case 10: r = Mc_StepChdir_5_001D6550(); break;
-    case 11: r = Mc_StepMkdir_5_001D6688(); break;
-    case 12: r = Mc_StepRead_4_001D5F88(); break;
-    case 13: r = Mc_StepFindFile_5_001D67A8(); break;
+    case 3: r = Mc_StepCheck(); break;
+    case 4: r = Mc_StepGetDir(); break;
+    case 5: r = Mc_StepWriteChecked(); break;
+    case 6: r = Mc_StepReadChecked(); break;
+    case 7: r = Mc_StepWrite(); break;
+    case 8: r = Mc_StepCopyFile(); break;
+    case 9: r = Mc_StepFormat(); break;
+    case 10: r = Mc_StepChdir(); break;
+    case 11: r = Mc_StepMkdir(); break;
+    case 12: r = Mc_StepRead(); break;
+    case 13: r = Mc_StepFindFile(); break;
     case 0: return 0;
     case 1:
     case 2: r = -1; break;

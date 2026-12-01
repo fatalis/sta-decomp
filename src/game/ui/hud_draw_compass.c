@@ -15,7 +15,7 @@ static inline CompassState *getCompassState(void) {
     return (CompassState *)&gPlayerSbss_002022E4->body->ctl;
 }
 
-void Hud_DrawCompass_0_001BBCC0(void) {
+void Hud_DrawCompass(void) {
     CompassState *state;
     u32 color;
     s32 i;
@@ -36,7 +36,7 @@ void Hud_DrawCompass_0_001BBCC0(void) {
 
     state = getCompassState();
     if (state == 0) return;
-    if (!Game_GetFlag54b6_0_001A9410()) return;
+    if (!Game_GetFlag54b6()) return;
     for (i = 0, marker = gHudMarkerBss_004B4BE0; i < 2; i++, marker++) {
         if (marker->x4 != 0) continue;
         if (marker->x0 <= 0) continue;
@@ -49,11 +49,11 @@ void Hud_DrawCompass_0_001BBCC0(void) {
             alpha = marker->rgba[3];
         }
         color = (u32)alpha << 24 | marker->rgba[2] << 16 | marker->rgba[1] << 8 | marker->rgba[0];
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x42, 0x44);
-        GsPkt_Flush_1_001544C0();
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x44);
+        GsPkt_Flush();
         if (i == 0 && marker->x0 > 0x39) {
-            Hud_DrawQuad_1_001BC610(-0x140, (s32)(-224.0f + gHudWarningSbss_002022E0), 0x140, (s32)(224.0f - gHudWarningSbss_002022E0),
+            Hud_DrawQuad(-0x140, (s32)(-224.0f + gHudWarningSbss_002022E0), 0x140, (s32)(224.0f - gHudWarningSbss_002022E0),
                           ((3 - (60 - marker->x0)) * 16 / 3) << 24 | marker->rgba[2] << 16 | marker->rgba[1] << 8 | marker->rgba[0], 1, 0);
         }
         texture = state->x448[marker->x24];
@@ -70,6 +70,6 @@ void Hud_DrawCompass_0_001BBCC0(void) {
         if (!(y0 <= 224.0f - gHudWarningSbss_002022E0)) y0 = (s16)(s32)(224.0f - gHudWarningSbss_002022E0);
         if (y1 < top) y1 = (s16)(s32)top;
         if (!(y1 <= 224.0f - gHudWarningSbss_002022E0)) y1 = (s16)(s32)(224.0f - gHudWarningSbss_002022E0);
-        Hud_DrawQuad_1_001BC610(x0, y0, x1, y1, color, 1, texture);
+        Hud_DrawQuad(x0, y0, x1, y1, color, 1, texture);
     }
 }

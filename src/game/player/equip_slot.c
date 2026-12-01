@@ -2,17 +2,17 @@
 #include "game/item.h"
 #include "game/player.h"
 typedef struct { char pad[0x80]; char sub[1]; } T;
-typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x1A]; u8 s[6]; u8 pad2[0x90-0x2C]; } E_Equip_FindSlot_0_001CD2D0;
-void * PlayerData_Get_2_001C9BA0(void);
-void Player_RecalcStats_1_001CEDC0(s32 v);
-ItemDefinition* Item_GetTable_1_001AFC90(void);
+typedef struct { u8 pad0[0xA]; u16 xA; u8 pad1[0x1A]; u8 s[6]; u8 pad2[0x90-0x2C]; } E_Equip_FindSlot;
+void * PlayerData_Get(void);
+void Player_RecalcStats(s32 v);
+ItemDefinition* Item_GetTable(void);
 
 
-void Equip_SetSlot_0_001CCF00(s32 a, s16 b)
+void Equip_SetSlot(s32 a, s16 b)
 {
-    T *t = PlayerData_Get_2_001C9BA0();
-    Equip_Assign_1_001CCF50(t->sub, a, b);
-    Player_RecalcStats_1_001CEDC0(3);
+    T *t = PlayerData_Get();
+    Equip_Assign(t->sub, a, b);
+    Player_RecalcStats(3);
 }
 
 static inline s32 two(ItemDefinition *e) {
@@ -34,8 +34,8 @@ static inline s32 two(ItemDefinition *e) {
     return 0;
 }
 
-void Equip_Assign_1_001CCF50(s16 * slots, s32 idx, s16 id) {
-    ItemDefinition *base = Item_GetTable_1_001AFC90();
+void Equip_Assign(s16 * slots, s32 idx, s16 id) {
+    ItemDefinition *base = Item_GetTable();
     s32 cur;
 
     if (idx < 0 || idx >= 10) {
@@ -81,15 +81,15 @@ void Equip_Assign_1_001CCF50(s16 * slots, s32 idx, s16 id) {
 }
 
 static inline s16 slot(s32 arg0) {
-    s8 *v = PlayerData_Get_2_001C9BA0();
+    s8 *v = PlayerData_Get();
     if (arg0 >= 0 && arg0 < 10) {
         return *(s16 *)(v + 0x80 + arg0 * 2);
     }
     return -1;
 }
 
-s32 Equip_FindSlot_0_001CD2D0(s32 a0) {
-    E_Equip_FindSlot_0_001CD2D0 *base = (E_Equip_FindSlot_0_001CD2D0 *)Item_GetTable_1_001AFC90();
+s32 Equip_FindSlot(s32 a0) {
+    E_Equip_FindSlot *base = (E_Equip_FindSlot *)Item_GetTable();
     s32 i;
     s16 idx;
     for (i = 2; i <= 8; i++) {

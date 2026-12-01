@@ -10,7 +10,7 @@ extern s16 D_0030D812[];
 extern s16 D_0030D894[];
 extern s16 D_0030D916[];
 
-void Glow_Init_0_0015DD90(void) {
+void Glow_Init(void) {
     s32 i;
     gGlowInitBss_0030D180[0] = 0;
     D_0030D916[0] = 0;

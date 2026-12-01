@@ -7,9 +7,9 @@ typedef struct { f32 x0; f32 x4; u8 pad8[4]; union { s32 w; struct { B8 c; B8 d;
 typedef struct { u16 x0; u16 x2; u8 pad[0x24]; } E;
 typedef struct { u8 pad[0xD]; u8 xD; u8 padE[2]; f32 x10; f32 x14; f32 x18; } T;
 typedef struct { u8 pad[0x10]; Vec x10; u8 pad20[0xC]; T *x2C; } A1;
-void Fx_GetWorldMatrix_1_00163C80(void *, void *);
-void Attack_HandleSfxEvent_1_001D3810(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
-s32 Rand_Next_3_0015ED20(void);
+void Fx_GetWorldMatrix(void *, void *);
+void Attack_HandleSfxEvent(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
+s32 Rand_Next(void);
 
 static inline H *getH(s8 **pb, u16 *pi) {
     return ((H **)(*pb + 0x210))[*pi];
@@ -43,15 +43,15 @@ static inline void run(s8 *a0, A1 *a1, s8 **pb, u16 *pi, s32 id, s32 i) {
     e = (E *)(n + 0x108);
     for (j = 0; j < 4; j++, e++) {
         if (e->x2 == i) {
-            Fx_GetWorldMatrix_1_00163C80((void *)(a0), (void *)(&M));
+            Fx_GetWorldMatrix((void *)(a0), (void *)(&M));
             sceVu0CopyVector(&M.m[3], a1);
             M.m[3].w = 1.0f;
-            Attack_HandleSfxEvent_1_001D3810(a0, id, e, &M, 0, a1, 0);
+            Attack_HandleSfxEvent(a0, id, e, &M, 0, a1, 0);
         }
     }
 }
 
-s32 Attack_Ricochet_0_001D31E0(s8 *a0, A1 *a1) {
+s32 Attack_Ricochet(s8 *a0, A1 *a1) {
     Vec U;
     Vec X;
     Vec W;
@@ -86,16 +86,16 @@ s32 Attack_Ricochet_0_001D31E0(s8 *a0, A1 *a1) {
         e = getE(getHBase(pb, pi));
         for (j = 0; j < 4; j++, e++) {
             if (e->x2 == i) {
-                Fx_GetWorldMatrix_1_00163C80((void *)(a0), (void *)(&M1));
+                Fx_GetWorldMatrix((void *)(a0), (void *)(&M1));
                 sceVu0CopyVector(&M1.m[3], a1);
                 M1.m[3].w = 1.0f;
-                Attack_HandleSfxEvent_1_001D3810(a0, 4, e, &M1, 0, a1, 0);
+                Attack_HandleSfxEvent(a0, 4, e, &M1, 0, a1, 0);
             }
         }
         if (b->x0 != 0.0f) {
             if (!(b->x0 < 100.0f)) {
                 r = 1;
-            } else if (!(b->x0 <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next_3_0015ED20()))) {
+            } else if (!(b->x0 <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next()))) {
                 r = 1;
             }
             if (r) break;
@@ -113,7 +113,7 @@ s32 Attack_Ricochet_0_001D31E0(s8 *a0, A1 *a1) {
             X.y = a1->x2C->x14;
             X.z = a1->x2C->x18;
             X.w = 0.0f;
-            Vec_Reflect_2_00145ED0(&X, &W, &Y);
+            Vec_Reflect(&X, &W, &Y);
             sceVu0ScaleVector((Vec *)(a0 + 0x10), &Y, d * k);
         }
     }

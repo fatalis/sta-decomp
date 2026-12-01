@@ -9,7 +9,7 @@ typedef struct { char pad[0x50]; unsigned char b0 : 1; unsigned char b1 : 1; cha
 extern TextColourSlot gTextColourBss_0030D9A0[];
 extern s8 gGlowInitBss_0030D180[];
 
-void Glow_OffsetAll_0_0015D5A0(f32 *d)
+void Glow_OffsetAll(f32 *d)
 {
     s32 i;
     TextColourSlot *e = gTextColourBss_0030D9A0;
@@ -23,7 +23,7 @@ void Glow_OffsetAll_0_0015D5A0(f32 *d)
 }
 
 
-void Glow_Reset_0_0015D650(void) {
+void Glow_Reset(void) {
     s32 i;
     s32 j;
     G *g;
@@ -50,7 +50,7 @@ void Glow_Reset_0_0015D650(void) {
 }
 
 
-void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
+void Glow_GetParams(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
     u8 *temp_16;
 
     temp_16 = (u8 *) ((s32 *)((u8 *)gTextColourBss_0030D9A0 + (arg0 * 0x60)));
@@ -65,7 +65,7 @@ void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg
 }
 
 
-void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1) {
+void Glow_SetParams(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1) {
     f32 var_f21;
     s32 var_20;
     u8 *temp_16;
@@ -92,7 +92,7 @@ void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fpa
 }
 
 
-s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
+s32 Glow_DrawList(s32 n, s32 *ids) {
     s32 i;
     s32 cnt;
     u8 *base;
@@ -110,7 +110,7 @@ s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
         k = 0x3C;
         do {
             base = ((u8 *)gTextColourBss_0030D9A0) + *q * 0x60;
-            p = (Qword *)GsPkt_Alloc_3_00154A80(1);
+            p = (Qword *)GsPkt_Alloc(1);
             t.q = 0;
             t.w[0] = 0x30000002;
             t.w[1] = (u32)(base + gSfxAllSbss_00201F2C * 0x20);
@@ -122,12 +122,12 @@ s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
             k += 2;
         } while (i < m);
     }
-    GsPkt_Commit_1_00154A70();
+    GsPkt_Commit();
     return cnt;
 }
 
 
-s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
+s32 Glow_FindNear(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     s32 j;
     s32 i;
     s32 n;
@@ -147,7 +147,7 @@ s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
                 id = fp[1];
                 e = ((s8 *)gTextColourBss_0030D9A0) + id * 0x60;
                 r = M2C_FIELD(e, f32 *, 0x54) + arg3[3];
-                if (Vec_DistSq_3_0015DF20(e + (gSfxAllSbss_00201F2C << 5), arg3) < r * r) {
+                if (Vec_DistSq(e + (gSfxAllSbss_00201F2C << 5), arg3) < r * r) {
                     arg2[n++] = id;
                     if (n == arg1) return n;
                 }
@@ -158,7 +158,7 @@ s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
 }
 
 
-void Glow_Enable_0_0015DB60(s32 arg0) {
+void Glow_Enable(s32 arg0) {
     BF *t = &gTextColourBss_0030D9A0[arg0];
     s32 temp_5;
     t->b1 = 1;

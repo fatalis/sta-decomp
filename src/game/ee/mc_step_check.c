@@ -2,7 +2,7 @@
 #include "sdk/libmc.h"
 typedef struct { s32 type[8]; s32 free[8]; s32 format[8]; s32 res[8]; s32 port; s32 slot; s32 x88; s32 step; s32 x90; s32 x94; s32 err; s32 retry; } T;
 s32 sceMcGetInfo(s32, s32, s32 *, s32 *, s32 *);
-s32 Mc_StepCheck_4_001D3E30(void) {
+s32 Mc_StepCheck(void) {
     T *t = &gMcState_004B63B8;
     s32 step = t->step;
     s32 i = t->port;
@@ -30,12 +30,12 @@ s32 Mc_StepCheck_4_001D3E30(void) {
         t->res[i * 4 + j] = r;
         if (r < 0) {
             if (t->retry == 2) {
-                t->err = Mc_GetInfoStatus_2_001D3CE0(r);
+                t->err = Mc_GetInfoStatus(r);
                 return -10;
             }
         } else {
             t->x88 = 0;
-            e = Mc_GetInfoStatus_2_001D3CE0(r);
+            e = Mc_GetInfoStatus(r);
             t->err = e;
             return e == 0 ? 1 : -10;
         }

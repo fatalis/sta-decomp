@@ -2,7 +2,7 @@
 #include "sdk/libmc.h"
 s32 sceMcChdir(s32, s32, s32, s32);
 
-s32 Mc_StepChdir_5_001D6550(void)
+s32 Mc_StepChdir(void)
 {
     s32 r;
     s32 port = gMcState_004B63B8.port;

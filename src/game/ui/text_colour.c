@@ -4,7 +4,7 @@
 
 extern TextColourSlot gTextColourBss_0030D9A0[];
 
-TextColourSlot *TextColour_Get_1_0015D580(int colour)
+TextColourSlot *TextColour_Get(int colour)
 {
     return &gTextColourBss_0030D9A0[colour];
 }

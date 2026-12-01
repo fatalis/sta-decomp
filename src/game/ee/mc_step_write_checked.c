@@ -8,7 +8,7 @@ extern sceMcTblGetDir gMcDirBuf_004B68C0[];
 
 #define t (&gMcState_004B63B8)
 
-s32 Mc_StepWriteChecked_3_001D4170(void)
+s32 Mc_StepWriteChecked(void)
 {
     u8 *source;
     u32 sourceOffset;
@@ -35,9 +35,9 @@ s32 Mc_StepWriteChecked_3_001D4170(void)
         gMcStepWriteCheckedBss_004B6388[0] = 0;
         break;
     case 1:
-        t->x90 = Mc_StepGetInfo_3_001D3BF0(port, slot, &t->type[port * 4 + slot], &t->free[port * 4 + slot], &t->format[port * 4 + slot], t->x90);
+        t->x90 = Mc_StepGetInfo(port, slot, &t->type[port * 4 + slot], &t->free[port * 4 + slot], &t->format[port * 4 + slot], t->x90);
         if (t->x90 > 0) break;
-        t->err = Mc_GetInfoStatus_2_001D3CE0(t->x90);
+        t->err = Mc_GetInfoStatus(t->x90);
         if (t->err != 0) {
             t->cmd = 0;
             return -1;
@@ -138,7 +138,7 @@ case 5: {
         if (sceMcSync(1, 0, &result) == 0) break;
         if (result < 0) {
             if (t->retry == 2) {
-                Mc_SetErrorStatus_4_001D3DA8(result);
+                Mc_SetErrorStatus(result);
                 if (t->err == 100) t->err = 0x3D;
                 t->cmd = 0;
                 return -5;

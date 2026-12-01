@@ -1,42 +1,42 @@
 #include "common.h"
 #include "game/core.h"
 #include "game/data.h"
-void Task_SetPriority_0_001E0160(void);
+void Task_SetPriority(void);
 
-void Task_InitWrap_0_0014DAA0(void) {
-    Task_Init_1_001E03C0();
+void Task_InitWrap(void) {
+    Task_Init();
 }
 
-void Task_RunWrap_0_0014DAB0(s32 arg0) {
-    Task_Run_1_001DFEE0((void *) arg0);
+void Task_RunWrap(s32 arg0) {
+    Task_Run((void *) arg0);
 }
 
-void Task_FlushWrap_0_0014DAC0(s32 unused0, s32 unused1) {
-    Task_SetPriority_0_001E0160();
+void Task_FlushWrap(s32 unused0, s32 unused1) {
+    Task_SetPriority();
 }
 
-void Task_AddWrap_0_0014DAD0(s32 arg0) {
-    Task_Add_0_001E0180((void *) arg0);
+void Task_AddWrap(s32 arg0) {
+    Task_Add((void *) arg0);
 }
 
-void Task_RemoveWrap_0_0014DAE0(s32 arg0) {
-    Task_Remove_0_001E01F0((void *) arg0);
+void Task_RemoveWrap(s32 arg0) {
+    Task_Remove((void *) arg0);
 }
 
-void Task_KillWrap_0_0014DAF0(s32 arg0) {
-    Task_GetState_0_001E02A0((s8 *) arg0);
+void Task_KillWrap(s32 arg0) {
+    Task_GetState((s8 *) arg0);
 }
 
-void Task_SetPriorityWrap_0_0014DB00(s32 arg0, s16 arg1, s32 arg2)
+void Task_SetPriorityWrap(s32 arg0, s16 arg1, s32 arg2)
 {
-    Task_Find_0_001E02C0(arg0, arg1, arg2);
+    Task_Find(arg0, arg1, arg2);
 }
 
-void Task_Register_0_0014DB10(s32 arg0) {
+void Task_Register(s32 arg0) {
     if (arg0 != 0) {
         gTaskRunBss_002F0F40[gTaskRunSbss_00201F20] = arg0;
         gTaskRunSbss_00201F20 += 1;
-        Task_SetCallback_1_001E0560(gTaskRunBss_002F0F40, gTaskRunSbss_00201F20);
+        Task_SetCallback(gTaskRunBss_002F0F40, gTaskRunSbss_00201F20);
     }
 }
 

@@ -1,5 +1,5 @@
 #include "game/ee.h"
-u16 *GsText_ParseHex_0_001E2E78(u16 *p, u32 *out) {
+u16 *GsText_ParseHex(u16 *p, u32 *out) {
     u8 d[8];
     s32 i, t;
     u8 a, b, c, e;
@@ -14,12 +14,12 @@ u16 *GsText_ParseHex_0_001E2E78(u16 *p, u32 *out) {
         *out = (a << 24) | (b << 16) | (c << 8) | e;
         return p;
     }
-    t = HexDigit_3_001E2FF8(*p);
+    t = HexDigit(*p);
     if (t >= 0) {
         d[0] = t;
         p++;
         for (i = 1; i < 8; i++) {
-            t = HexDigit_3_001E2FF8(*p);
+            t = HexDigit(*p);
             if (t < 0) goto end;
             d[i] = t;
             p++;

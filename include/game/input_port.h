@@ -39,7 +39,7 @@ typedef struct {
 } InputPadRecord;
 
 extern InputPort gMenuBss_00317230[2];
-void Input_Update_2_0015F540(s32 port);
-InputPadRecord *Pad_GetRecord_1_001D7B68(s32 port, s32 slot);
+void Input_Update(s32 port);
+InputPadRecord *Pad_GetRecord(s32 port, s32 slot);
 
 #endif

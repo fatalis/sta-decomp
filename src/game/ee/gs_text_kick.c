@@ -1,7 +1,7 @@
 #include "game/ee.h"
 extern GsTextState *gGsText_00201E5C;
 #define BIT 0x1000000000000ULL
-void GsText_Kick_1_001E24A0(void) {
+void GsText_Kick(void) {
     s32 v;
     if (gGsText_00201E5C->x8 != 0) {
         if (gGsText_00201E5C->u.h.b != 0) {

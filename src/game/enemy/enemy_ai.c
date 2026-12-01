@@ -40,29 +40,29 @@ typedef struct {
     Vec x130[3];
 } S;
 typedef struct { u8 pad[0x1C]; u8 x1C:2; } R;
-s32 Enemy_IsDead_1_0013EEE0(Actor *);
-s32 Enemy_SelectAttack_1_00135490(Actor *, f32 *, f32 *, f32 *);
-void EnemyScr_Event200F_1_00141E10(Actor *, u8, f32, f32, f32, f32);
-u32 Enemy_Get5B6b4_1_0013EAA0(Actor *);
-void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
-R* Enemy_GetParamPtr290_1_0013DE50(Actor *);
-f32* Enemy_GetPositionPtr_2_00140460(Actor *);
-void Enemy_CopyRotation_2_00140440(Actor *, Vec *);
-u16 Enemy_GetMaxHp_2_0013F700(Actor *);
+s32 Enemy_IsDead(Actor *);
+s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
+void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
+u32 Enemy_Get5B6b4(Actor *);
+void Enemy_UpdateModelMatrix(Actor *);
+R* Enemy_GetParamPtr290(Actor *);
+f32* Enemy_GetPositionPtr(Actor *);
+void Enemy_CopyRotation(Actor *, Vec *);
+u16 Enemy_GetMaxHp(Actor *);
 
 #define B613(a) ((a)->b613)
 #define F614(a) ((a)->f614)
 static inline void g(Obj613 *a, s32 k) {
-    if (Enemy_Get5B0b7_1_0013EB60(a)) {
-        Enemy_ExecMoveCmd_1_00134D70(a, k);
+    if (Enemy_Get5B0b7(a)) {
+        Enemy_ExecMoveCmd(a, k);
     } else {
-        Enemy_ExecMoveCmdInt_1_00135240(a, k);
+        Enemy_ExecMoveCmdInt(a, k);
     }
-    Enemy_UpdateMovement_1_00134960(a);
+    Enemy_UpdateMovement(a);
     F614(a) = u2f(B613(a)) / 10.0f;
 }
 
-void Enemy_UpdateAI_1_00136400(Actor * a_in, f32 dt) {
+void Enemy_UpdateAI(Actor * a_in, f32 dt) {
     Obj613 * a = (Obj613 *)a_in;
 
     f32 x0, y0, z0;
@@ -71,30 +71,30 @@ void Enemy_UpdateAI_1_00136400(Actor * a_in, f32 dt) {
     s32 busy;
     u8 m;
 
-    if (Enemy_Get5B4b5_1_0013E4D0(a) && Enemy_IsDead_1_0013EEE0(a)) {
+    if (Enemy_Get5B4b5(a) && Enemy_IsDead(a)) {
         return;
     }
-    busy = (u8)Enemy_IsOnScreen_0_0013FCC0((Actor *)a, NULL);
-    EnemyScr_Event200F_1_00141E10(a, Enemy_SelectAttack_1_00135490(a, &x0, &y0, &z0), x0, y0, z0, dt);
-    r = Combat_CalcHitAngle_0_00133D00(a, &x1, &y1, &z1);
-    a->b6C1 = EnemyScr_Event2026_1_00140480(a, a->b6C1, Enemy_Get5B6b4_1_0013EAA0(a), r, x1, y1, z1);
+    busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
+    EnemyScr_Event200F(a, Enemy_SelectAttack(a, &x0, &y0, &z0), x0, y0, z0, dt);
+    r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
+    a->b6C1 = EnemyScr_Event2026(a, a->b6C1, Enemy_Get5B6b4(a), r, x1, y1, z1);
     F614(a) -= dt;
     if (F614(a) <= 0.0f) {
-        if (Enemy_Get5B0b7_1_0013EB60(a)) {
-            Enemy_ExecMoveCmd_1_00134D70(a, 0);
+        if (Enemy_Get5B0b7(a)) {
+            Enemy_ExecMoveCmd(a, 0);
         } else {
-            Enemy_ExecMoveCmdInt_1_00135240(a, 0);
+            Enemy_ExecMoveCmdInt(a, 0);
         }
-        if (!Enemy_IsDead_1_0013EEE0(a) && !(u8)busy) {
-            Enemy_CopyVec660_1_00140350(a, (s8 *)a + 0x620);
-            Enemy_CopyVec670_1_00140330(a, (s8 *)a + 0x630);
+        if (!Enemy_IsDead(a) && !(u8)busy) {
+            Enemy_CopyVec660(a, (s8 *)a + 0x620);
+            Enemy_CopyVec670(a, (s8 *)a + 0x630);
             B613(a) = 0xFA;
         }
-        Enemy_UpdateMovement_1_00134960(a);
+        Enemy_UpdateMovement(a);
         F614(a) = u2f(B613(a)) / 10.0f;
     }
-    if ((u8)Enemy_TurnTowardTarget_1_00134180(a, dt)) {
-        m = Enemy_UpdateMovement_1_00134960(a);
+    if ((u8)Enemy_TurnTowardTarget(a, dt)) {
+        m = Enemy_UpdateMovement(a);
         if (m == 1) {
             g(a, 1);
         } else if (m == 2) {
@@ -103,7 +103,7 @@ void Enemy_UpdateAI_1_00136400(Actor * a_in, f32 dt) {
     }
 }
 
-void Enemy_InitState_1_00136700(Actor *a0) {
+void Enemy_InitState(Actor *a0) {
     S *p;
     u16 *r;
     u32 m;
@@ -112,7 +112,7 @@ void Enemy_InitState_1_00136700(Actor *a0) {
 
     p = (S *)&a0->flags5B0;
     memset(p, 0, 0x160);
-    Enemy_UpdateModelMatrix_0_001A7E60(a0);
+    Enemy_UpdateModelMatrix(a0);
     p->u.w.w0 = 0;
     p->u.w.w4 = 0;
     p->u.f.a.b0 = 0;
@@ -133,7 +133,7 @@ void Enemy_InitState_1_00136700(Actor *a0) {
     p->u.f.c.b2 = 0;
     p->u.f.c.b3 = 0;
     p->u.f.c.b4 = 0;
-    p->u.f.c.b6 = (Enemy_GetParamPtr290_1_0013DE50(a0)->x1C == 2) ? 3 : 0;
+    p->u.f.c.b6 = (Enemy_GetParamPtr290(a0)->x1C == 2) ? 3 : 0;
     p->u.f.d.b0 = 0;
     p->u.f.d.b2 = 0;
     p->u.f.d.b3 = 0;
@@ -173,7 +173,7 @@ void Enemy_InitState_1_00136700(Actor *a0) {
     p->x8[6] = 0.0f;
     p->x8[7] = 1.0f;
     p->x8[8] = 0.0f;
-    p->x2C = Enemy_GetPositionPtr_2_00140460(a0)[1];
+    p->x2C = Enemy_GetPositionPtr(a0)[1];
     p->x30[0] = 0; ((u8 *)&p->x4C)[0] = 0;
     p->x30[1] = 0; ((u8 *)&p->x4C)[1] = 0;
     p->x30[2] = 0; ((u8 *)&p->x4C)[2] = 0;
@@ -192,19 +192,19 @@ void Enemy_InitState_1_00136700(Actor *a0) {
     p->x62 = 2;
     p->x63 = 10;
     p->x64 = 0;
-    Enemy_CopyPosition_2_00140470(a0, &p->x70[0]);
-    Enemy_CopyRotation_2_00140440(a0, &p->x70[1]);
-    Enemy_CopyPosition_2_00140470(a0, &p->x70[2]);
-    Enemy_CopyRotation_2_00140440(a0, &p->x70[3]);
-    Enemy_CopyPosition_2_00140470(a0, &p->x70[4]);
-    Enemy_CopyRotation_2_00140440(a0, &p->x70[5]);
-    Enemy_CopyPosition_2_00140470(a0, &p->x70[6]);
-    Enemy_CopyRotation_2_00140440(a0, &p->x70[7]);
+    Enemy_CopyPosition(a0, &p->x70[0]);
+    Enemy_CopyRotation(a0, &p->x70[1]);
+    Enemy_CopyPosition(a0, &p->x70[2]);
+    Enemy_CopyRotation(a0, &p->x70[3]);
+    Enemy_CopyPosition(a0, &p->x70[4]);
+    Enemy_CopyRotation(a0, &p->x70[5]);
+    Enemy_CopyPosition(a0, &p->x70[6]);
+    Enemy_CopyRotation(a0, &p->x70[7]);
     p->xF0 = 0;
     p->xF4 = 0;
     p->xF8 = 0;
     p->xFC = 0;
-    r = (u16 *)Enemy_GetParamPtr10_1_0013E070(a0);
+    r = (u16 *)Enemy_GetParamPtr10(a0);
     p->x100 = r[0xFA];
     p->x102 = r[0xFB];
     p->x104 = 0;
@@ -220,21 +220,21 @@ void Enemy_InitState_1_00136700(Actor *a0) {
     p->x124 = 0;
     p->x125 = 0;
     p->x126 = 0;
-    Enemy_CopyPosition_2_00140470(a0, &p->x130[0]);
-    Enemy_CopyPosition_2_00140470(a0, &p->x130[1]);
-    Enemy_CopyPosition_2_00140470(a0, &p->x130[2]);
-    m = Enemy_GetMaxHp_2_0013F700(a0);
-    m *= Enemy_GetParamByte6_1_0013E080(a0);
-    k = Rand_Range_3_0013D500(100);
+    Enemy_CopyPosition(a0, &p->x130[0]);
+    Enemy_CopyPosition(a0, &p->x130[1]);
+    Enemy_CopyPosition(a0, &p->x130[2]);
+    m = Enemy_GetMaxHp(a0);
+    m *= Enemy_GetParamByte6(a0);
+    k = Rand_Range(100);
     n = k * m;
-    Enemy_AddHp_2_0013F710(a0, -(n / 10000));
-    Enemy_Set5B1b3IfUnlocked_1_0013E9D0(a0, 1);
-    Enemy_Set5B4b3_1_0013E620(a0, 1);
-    Enemy_Set5C8_1_0013E450(a0, 0.5f);
-    Enemy_Set5C0_1_0013E470(a0, 0.0f);
+    Enemy_AddHp(a0, -(n / 10000));
+    Enemy_Set5B1b3IfUnlocked(a0, 1);
+    Enemy_Set5B4b3(a0, 1);
+    Enemy_Set5C8(a0, 0.5f);
+    Enemy_Set5C0(a0, 0.0f);
     if (a0->unk4A8 == 0) {
         a0->unk710 = gEnemyAiSbss_00201F10;
         gEnemyAiSbss_00201F10++;
     }
-    EnemyScr_EventInit_1_001428C0(a0);
+    EnemyScr_EventInit(a0);
 }

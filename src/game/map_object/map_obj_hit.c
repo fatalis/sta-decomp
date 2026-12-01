@@ -11,7 +11,7 @@ typedef struct {
     u8 pad10[0x20];
 } MapObjEvent;
 
-s32 Event_CheckTrigger_0_00179F80(void *);
+s32 Event_CheckTrigger(void *);
 
 static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     MapObjState *states = object->states;
@@ -28,7 +28,7 @@ static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     return node;
 }
 
-s32 MapObj_Hit_0_001B85B0(u16 *attack, MapObjHit *hit) {
+s32 MapObj_Hit(u16 *attack, MapObjHit *hit) {
     s32 objectId;
     s32 index;
     MapObjNode *node;
@@ -59,9 +59,9 @@ s32 MapObj_Hit_0_001B85B0(u16 *attack, MapObjHit *hit) {
             resistance[5] = node->resistance[3];
             resistance[6] = node->resistance[4];
             resistance[7] = node->resistance[5];
-            if (Combat_SumResist_0_001AB500(attack, resistance) >= node->threshold) {
-                MapObj_PlayAnimImpl_1_001B8350(objectId, index, 0);
-                updated = (MapObjArea *)MapObj_Find_1_001B19A0(objectId);
+            if (Combat_SumResist(attack, resistance) >= node->threshold) {
+                MapObj_PlayAnimImpl(objectId, index, 0);
+                updated = (MapObjArea *)MapObj_Find(objectId);
                 if (updated != NULL) {
                     entry = &updated->entries[(u32)index];
                     if (entry->id % 100) {
@@ -70,7 +70,7 @@ s32 MapObj_Hit_0_001B85B0(u16 *attack, MapObjHit *hit) {
                         event.triggerId = entry->id % 100;
                         event.objectId = objectId;
                         event.entryIndex = index;
-                        Event_CheckTrigger_0_00179F80((void *)(&event));
+                        Event_CheckTrigger((void *)(&event));
                     }
                 }
                 return 1;

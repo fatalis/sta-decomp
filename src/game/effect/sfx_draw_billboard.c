@@ -19,9 +19,9 @@ extern B *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
 extern FxLink *gSfxSystemSbss_00201FD4;
 extern f32 gMatrixFromData_001F2160[0x4];
-f32 Vec_Distance_3_00146940(Vec *, Vec *);
+f32 Vec_Distance(Vec *, Vec *);
 
-void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
+void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     Vec t;
     Qword tag;
     u64 tes;
@@ -52,8 +52,8 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
     s32 ofs;
 
     if (s->t == 1 && sub->x10) {
-        Tex_Bind_1_00176B10(sub->x10);
-        GsPkt_CloseChain_1_001549D0();
+        Tex_Bind(sub->x10);
+        GsPkt_CloseChain();
     }
     alt = 0;
     if (m->x44 == 0.0f && !(e->g2 != 0) != 0) {
@@ -72,12 +72,12 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
         cc = 2;
         fix = 0;
     }
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x4E, tst);
-    GsPkt_SetReg_3_001543E0(0x47, tes);
-    GsPkt_SetReg_3_001543E0(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
-    GsPkt_SetReg_3_001543E0(0x49, th);
-    GsPkt_Flush_1_001544C0();
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x4E, tst);
+    GsPkt_SetReg(0x47, tes);
+    GsPkt_SetReg(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
+    GsPkt_SetReg(0x49, th);
+    GsPkt_Flush();
     for (idx = sub->x8; idx != 0xFFFF; idx = gSfxSystemSbss_00201FD4[idx].sibling) {
         bp = &gSfxSystemSbss_00201FC0[idx];
         cp = &gSfxAllSbss_00201FD0[idx];
@@ -87,7 +87,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             t.y = cp->c[gSfxAllSbss_00201F2C].y;
             t.z = cp->c[gSfxAllSbss_00201F2C].z;
             t.w = 1.0f;
-            r = (R *)Map_GetDefaultLight_0_001B72F0();
+            r = (R *)Map_GetDefaultLight();
             lo = r->x20;
             hi = r->x24;
             a0 = r->x28;
@@ -99,7 +99,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             } else {
                 ap = gMatrixFromData_001F2160;
             }
-            f = (Vec_Distance_3_00146940(ap, &t) - lo) / (hi - lo);
+            f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
             if (1.0f < f) f = 1.0f;
 if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             if (g < 0.05f) g = 0.05f;
@@ -110,7 +110,7 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
         ofs = gSfxDrawBillboardSbss_00201F40;
         c = &cp->c[gSfxAllSbss_00201F2C];
         {
-            Qword *q = (Qword *)GsPkt_Alloc_3_00154A80(6);
+            Qword *q = (Qword *)GsPkt_Alloc(6);
             tag.q = 0;
             tag.w[0] = 0x10000001;
             tag.w[3] = 0x6C018000;
@@ -141,7 +141,7 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             tag.w[3] = 0x11000000;
             q[5] = tag;
         }
-        GsPkt_CloseChain_1_001549D0();
+        GsPkt_CloseChain();
     }
-    Gfx_ResetBlendState_0_00145790();
+    Gfx_ResetBlendState();
 }

@@ -5,7 +5,7 @@
 typedef struct { char pad[0x4C]; int w[4]; } Cam;
 extern Cam *gGsTextStyle_00201E60;
 
-void GsText_SetColorQ_0_001E2D38(int *src)
+void GsText_SetColorQ(int *src)
 {
     gGsTextStyle_00201E60->w[0] = src[0];
     gGsTextStyle_00201E60->w[1] = src[1];

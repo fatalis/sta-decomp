@@ -45,7 +45,7 @@ s32 sceVu0CopyVector(void *, void *);
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14], gap at: 0x8. */
 
-void ScreenFx_Update_1_00159970(f32 arg0) {
+void ScreenFx_Update(f32 arg0) {
     f32 temp_f1;
 
     temp_f1 = gScreenFxBss_002F1AD0[0] + arg0;
@@ -59,12 +59,12 @@ void ScreenFx_Update_1_00159970(f32 arg0) {
         sceVu0InterVector(1.0f - (gScreenFxBss_002F1AD0[0] / D_002F1AD4[0]), gScreenFxBss_002F1AA0, gScreenFxBss_002F1AC0, gScreenFxBss_002F1AB0);
     }
     if (((u64) ((s64) gScreenFxBss_002F2078[0] << 0x39) >> 0x3F) != 0) {
-        Weather_Update_0_00157D50(arg0);
+        Weather_Update(arg0);
     }
 }
 
 
-void ScreenFx_Init_1_00159A60(void) {
+void ScreenFx_Init(void) {
     Vec v;
     memset(&gWeatherState_002F19B0, 0, 0x710);
     gWeatherState_002F19B0.x18 = 0;
@@ -76,8 +76,8 @@ void ScreenFx_Init_1_00159A60(void) {
     gWeatherState_002F19B0.x1B = 0x28;
     gWeatherState_002F19B0.x10 = -8;
     gWeatherState_002F19B0.x14 = -8;
-    ScreenFx_InitEntry_0_00159480(gWeatherState_002F19B0.xB0);
-    ScreenFx_InitEntry_0_00159480(gWeatherState_002F19B0.xD0);
+    ScreenFx_InitEntry(gWeatherState_002F19B0.xB0);
+    ScreenFx_InitEntry(gWeatherState_002F19B0.xD0);
     gWeatherState_002F19B0.xEC = 1;
     sceVu0CopyVector(&v, &gZeroVec_003139A0);
     v.w = 128.0f;
@@ -102,8 +102,8 @@ void ScreenFx_Init_1_00159A60(void) {
     gScreenFxUpdateSbss_00201F78[6].hi = 7;
     gScreenFxUpdateSbss_00201F78[7].lo = 0;
     gScreenFxUpdateSbss_00201F78[7].hi = 6;
-    Weather_RespawnParticle_0_00157FE0(0);
-    Weather_RespawnParticle_0_00157FE0(1);
+    Weather_RespawnParticle(0);
+    Weather_RespawnParticle(1);
     gWeatherState_002F19B0.x6C0 = 0;
     gWeatherState_002F19B0.x6C8.f.b6 = 0;
     { f32 *p = gWeatherState_002F19B0.x130;

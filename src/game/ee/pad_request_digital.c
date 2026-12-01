@@ -2,7 +2,7 @@
 
 extern PadPort gPadState_004B6900[];
 
-void Pad_RequestDigital_3_001D7DB8(s32 i, s32 j, s8 v)
+void Pad_RequestDigital(s32 i, s32 j, s8 v)
 {
     PadPort *e = &gPadState_004B6900[i * 4 + j];
     e->x180 = v;

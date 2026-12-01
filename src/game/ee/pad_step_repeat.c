@@ -1,6 +1,6 @@
 #include "common.h"
 typedef struct { char p0[0x102]; u16 x102; char p104[0x1C]; u16 x120; u16 x122; Rec4a t[16]; char p164[0]; u16 x164; } S;
-void Pad_StepRepeat_3_001D71E0(S *s) {
+void Pad_StepRepeat(S *s) {
     s32 i;
     u16 m;
     Rec4a *t;

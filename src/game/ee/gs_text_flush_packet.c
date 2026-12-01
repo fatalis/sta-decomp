@@ -3,7 +3,7 @@ typedef struct { u64 d; s32 x8; Qword *xC; } S;
 extern S *gGsText_00201E5C;
 #define BIT 0x1000000000000ULL
 #define BIT2 0x4000000000000ULL
-void GsText_FlushPacket_0_001E21E0(void) {
+void GsText_FlushPacket(void) {
     s32 n = 5;
     if (gGsText_00201E5C->x8 != 0) {
         if (!(gGsText_00201E5C->d & BIT)) n = 6;

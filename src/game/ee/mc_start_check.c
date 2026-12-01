@@ -1,7 +1,7 @@
 #include "game/ee.h"
 
 
-s32 Mc_StartCheck_1_001D6BB8(u32 a, u32 b) {
+s32 Mc_StartCheck(u32 a, u32 b) {
     if (gMcState_004B63B8.cmd != 0)
         return 1;
     if (a >= 3)

@@ -25,7 +25,7 @@ static inline void swapAdjacent(u16 left, u16 right) {
     finishSwap(left, right);
 }
 
-void Sfx_SortByDepth_0_001679E0(u16 id) {
+void Sfx_SortByDepth(u16 id) {
     u16 cursor;
     s32 swapped;
     u16 left;
@@ -37,7 +37,7 @@ void Sfx_SortByDepth_0_001679E0(u16 id) {
     Vec rightPosition;
 
     if (id == 0xFFFF) return;
-    Actor_BuildRotMatrix_0_00146600(gPlayerSbss_002022E4, &inverseRotation);
+    Actor_BuildRotMatrix(gPlayerSbss_002022E4, &inverseRotation);
     sceVu0InversMatrix(&inverseRotation, &inverseRotation);
     sceVu0MulMatrix(&transform, &D_002229D0, &inverseRotation);
     cursor = gSfxAllSdata_00201CA4;

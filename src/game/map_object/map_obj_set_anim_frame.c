@@ -1,9 +1,9 @@
 #include "game/map_object_records.h"
 #include "game/model.h"
 
-f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
+f32 Mdl_GetMotionLength(MdlRes *, u16);
 
-void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
+void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
     MapObjState *state;
     MdlInst *model;
     MdlRes **motion;
@@ -51,10 +51,10 @@ void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *area, u32 index, s32 anim, s32 f
     if (anim == 0xFF) {
         return;
     }
-    Mdl_SetBoneRotation_0_001710D0(model, anim, speed, 0.0f, 0.0f);
+    Mdl_SetBoneRotation(model, anim, speed, 0.0f, 0.0f);
     state->flags.f.b2 = 1;
     state->flags.f.b4 = 0;
-    length = Mdl_GetMotionLength_0_00173F70(*motion, anim);
+    length = Mdl_GetMotionLength(*motion, anim);
     if (flags & 0x80) {
         state->flags.f.b3 = 1;
     } else {

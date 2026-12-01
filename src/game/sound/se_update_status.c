@@ -19,15 +19,15 @@ extern u32 gBgmBss_004BA000[];
 
 /* Fetch the driver's voice status and mark every voice that was playing
  * (state 1) and whose status bit has dropped as finished (-1). */
-void Se_UpdateStatus_0_001D9FC0(void) {
+void Se_UpdateStatus(void) {
     s32 *reply;
     s32 bit;
     s32 i;
     s8 voice;
     SeVoice *v;
 
-    reply = SndDrv_GetRecvBuffer_1_001D8340();
-    SndDrv_CallWithData_1_001D8350(4, 1, 0, 0x20, 0x20700, NULL);
+    reply = SndDrv_GetRecvBuffer();
+    SndDrv_CallWithData(4, 1, 0, 0x20, 0x20700, NULL);
     /* The counter is shared with the loops below; a copy helper with its
      * own counter changes the registers of the port loop. */
     for (i = 0; i < SE_STATUS_SIZE; i++) {

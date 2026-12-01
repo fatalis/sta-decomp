@@ -1,7 +1,7 @@
 #include "game/ee.h"
 
 
-s32 Mc_GetCardStatus_4_001D6E48(s32 a, s32 b)
+s32 Mc_GetCardStatus(s32 a, s32 b)
 {
     s32 s;
     s32 r;

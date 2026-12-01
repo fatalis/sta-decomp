@@ -3,7 +3,7 @@
 #include "sdk/math.h"
 #include "game/map.h"
 
-s32 Map_LineTest_1_001470F0(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out) {
+s32 Map_LineTest(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out) {
     Vec h1[4];
     Vec h2[4];
     Vec d1;
@@ -11,8 +11,8 @@ s32 Map_LineTest_1_001470F0(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out
     s32 r1;
     s32 r2;
     f32 l;
-    r1 = (flags & 1) ? Map_RaycastCapsule_0_00145D10((Vec *)(a0), (Vec *)(a1), a3, t0, (Rec40c *)(h1)) : 0;
-    r2 = (flags & 2) ? Map_RaycastSegment_0_00145A80(a0, a1, a3, t0, h2) : 0;
+    r1 = (flags & 1) ? Map_RaycastCapsule((Vec *)(a0), (Vec *)(a1), a3, t0, (Rec40c *)(h1)) : 0;
+    r2 = (flags & 2) ? Map_RaycastSegment(a0, a1, a3, t0, h2) : 0;
     if (r1 && r2) {
         sceVu0SubVector(&d1, h1, a0);
         d1.w = 0.0f;

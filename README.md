@@ -7,6 +7,8 @@ into the identical executable.
 
 All 2,223 game functions match. The build reproduces every byte of the Japanese
 retail ELF's loadable image. See the [progress table](#progress) for the totals.
+How sure each function's name is, and why, is in
+[`docs/FUNCTION_NAMES.md`](docs/FUNCTION_NAMES.md).
 
 > No disc data is in this repository. You supply your own disc image; the
 > build extracts the ELF from it and checks its SHA-1.
@@ -70,24 +72,19 @@ cannot produce the report.
 
 ## Function names
 
-Every game function is named `<Name>_<certainty>_<ADDR>`, for example
-`Snd_PlaySe_3_00131600`; `.c` units named after a function follow the same
-scheme. The certainty (0-5) says how sure the name is accurate and
-representative:
+Game functions are named `Module_VerbNoun`, for example `Snd_PlaySe`, with
+nothing appended. Each name has a certainty from 0 (a best guess) to 3 (clear
+evidence in the function itself), kept in one place:
+**[`docs/FUNCTION_NAMES.md`](docs/FUNCTION_NAMES.md)** lists every function's
+address, name, certainty and evidence, defines the scale, and logs every
+change of name or certainty with its evidence. Only this repository's code and
+the retail disc count as evidence; matching another game's decompilation does
+not.
 
-| certainty | meaning |
-| ---: | --- |
-| 5 | confirmed (e.g. a 1.000 match against KFIV/holyland's named code) |
-| 4 | strong outside evidence (a close KFIV match) |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) |
-| 2 | well supported by its callees and callers |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) |
-| 0 | best guess from shape and callees |
-
-Anything below 5 is up for review, and a certainty can change at any time.
-Names live in `config/game_func_names.txt` (address, name, certainty); after
-editing it, run `tools/apply_names.py` and rebuild. `tools/name_dossier.py
-START END` prints each function's strings, callees and C to help with naming.
+To rename a function, replace the name as a whole identifier in `src/`,
+`include/` and `config/`, rebuild from a fresh split (`rm -rf asm build &&
+./build.sh`), then update its row and the change log in
+`docs/FUNCTION_NAMES.md`.
 
 ## Data names
 

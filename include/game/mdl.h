@@ -1,5 +1,5 @@
-/* Models. Mdl_LoadChunk_0_00170000 makes a MdlRes from a STAM chunk,
- * Mdl_CreateInstance_0_00174230 an instance of it; both are used through handles. */
+/* Models. Mdl_LoadChunk makes a MdlRes from a STAM chunk,
+ * Mdl_CreateInstance an instance of it; both are used through handles. */
 #ifndef GAME_MDL_H
 #define GAME_MDL_H
 
@@ -89,7 +89,7 @@ typedef struct {
         struct { u8 x24lo:6; u8 x24hi:2; };
         struct { u8 g0:1; u8 g1:1; u8 g2:1; u8 g3:1; u8 g4:2; u8 g6:2; u8 h0:1; u8 h1:7; };
         struct { u8 x24b; u8 k0:2; u8 k2:3; u8 k5:3; };
-        struct { u8 x24c; u8 k0_0:1; u8 lerpB:1; u8 curve:3; u8 k5_:3; };   /* blend-in (Mdl_Animate_2_00171BB0) */
+        struct { u8 x24c; u8 k0_0:1; u8 lerpB:1; u8 curve:3; u8 k5_:3; };   /* blend-in (Mdl_Animate) */
     };
     u8 x28[8];
     Vec x30;

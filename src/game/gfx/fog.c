@@ -25,7 +25,7 @@ void sceVu0CopyVector(Vec *, Vec *);
 
 #define DEG(d) (PI * (d) / 180.0f)
 
-void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
+void Fog_BuildPlanes(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
     Mtx m1;
     Mtx m2;
     Mtx m3;
@@ -65,7 +65,7 @@ void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, V
 
 #define DEG(d) (PI * (d) / 180.0f)
 
-void Fog_UpdatePlanes_0_0015D300(void) {
+void Fog_UpdatePlanes(void) {
     Mtx m;
     s32 i;
 

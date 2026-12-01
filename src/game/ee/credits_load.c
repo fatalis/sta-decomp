@@ -7,7 +7,7 @@
 #include "sdk/string.h"
 extern CreditsState gCreditsLoadBss_004BC2F0;
 
-s32 Credits_Load_1_001E3B48(s32 data_in, s32 size) {
+s32 Credits_Load(s32 data_in, s32 size) {
     u8 * data = (u8 *)data_in;
 
     CreditsState *g;
@@ -33,10 +33,10 @@ s32 Credits_Load_1_001E3B48(s32 data_in, s32 size) {
                     g->x1C[0][i] = p; g->x1C[1][i] = q;
                 }
             }
-            Credits_Setup_0_001E3DD8();
+            Credits_Setup();
         }
-        Credits_SetSpeed_0_001E3DB8(0);
-        return Credits_Run_1_001E3EC0();
+        Credits_SetSpeed(0);
+        return Credits_Run();
     }
     return -1;
 }

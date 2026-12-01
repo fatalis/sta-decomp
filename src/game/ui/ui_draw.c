@@ -7,14 +7,14 @@ extern Qword gUiGaugeBss_0048C4B0[];
 extern s32 gDrawSbss_00201F3C;
 
 // mwcc=mwcps2-3.0b38-030307
-void Ui_BeginSprites_1_00181420(void) {
+void Ui_BeginSprites(void) {
     Qword q;
     Qword *p;
     u32 i;
 
     if (gUiDrawSbss_0020206C > 0) {
-        if (gUiDrawSdata_00201CD4 != 0) Tex_BindFlush_1_00176BC0(gUiDrawSdata_00201CD4);
-        p = (Qword *)(s32)GsPkt_Alloc_3_00154A80(gUiDrawSbss_0020206C * 9 + 3);
+        if (gUiDrawSdata_00201CD4 != 0) Tex_BindFlush(gUiDrawSdata_00201CD4);
+        p = (Qword *)(s32)GsPkt_Alloc(gUiDrawSbss_0020206C * 9 + 3);
         q.q = 0;
         q.w[0] = (gUiDrawSbss_0020206C * 9 + 2) | 0x10000000;
         q.w[3] = ((gUiDrawSbss_0020206C * 9 + 1) << 16) | 0x6C00C000;
@@ -38,7 +38,7 @@ void Ui_BeginSprites_1_00181420(void) {
         q.w[2] = gDrawSbss_00201F3C | 0x15000000;
         q.w[3] = 0x11000000;
         *p = q;
-        GsPkt_CloseChain_1_001549D0();
+        GsPkt_CloseChain();
         gUiDrawSbss_0020206C = 0;
     }
 }
@@ -50,7 +50,7 @@ static inline void rot(Vec2 *p, f32 *m) {
     *p = t;
 }
 
-void Ui_DrawSprite_2_00181680(s32 id, void * r_in, void * uv_in, void * col_in, void * m_in, s32 mode) {
+void Ui_DrawSprite(s32 id, void * r_in, void * uv_in, void * col_in, void * m_in, s32 mode) {
     f32 * r = (f32 *)r_in;
     f32 * uv = (f32 *)uv_in;
     u8 * col = (u8 *)col_in;
@@ -95,7 +95,7 @@ void Ui_DrawSprite_2_00181680(s32 id, void * r_in, void * uv_in, void * col_in, 
     p2.x += m[4]; p2.y += m[5];
     p3.x += m[4]; p3.y += m[5];
     if (gUiDrawSdata_00201CD4 != id || gUiDrawSbss_0020206C >= 16) {
-        Ui_BeginSprites_1_00181420();
+        Ui_BeginSprites();
         gUiDrawSdata_00201CD4 = id;
     }
     p = ((Qword (*)[9])gUiGaugeBss_0048C4B0)[gUiDrawSbss_0020206C];
@@ -137,7 +137,7 @@ void Ui_DrawSprite_2_00181680(s32 id, void * r_in, void * uv_in, void * col_in, 
     gUiDrawSbss_0020206C++;
 }
 
-void Ui_SetAlphaClamped_0_00182050(s32 v)
+void Ui_SetAlphaClamped(s32 v)
 {
     if (v < 0)
         v = 0;
@@ -147,13 +147,13 @@ void Ui_SetAlphaClamped_0_00182050(s32 v)
 }
 
 
-void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
+void Ui_DrawSpriteRotated(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     f32 cx, cy, hw, hh, s, c;
     E *e;
     Qword q;
     if (col[3] < 2) return;
     if (gUiDrawSdata_00201CD4 != a0 || gUiDrawSbss_0020206C >= 16) {
-        Ui_BeginSprites_1_00181420();
+        Ui_BeginSprites();
         gUiDrawSdata_00201CD4 = a0;
     }
     e = ((E *)gUiGaugeBss_0048C4B0) + gUiDrawSbss_0020206C;

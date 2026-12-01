@@ -476,9 +476,9 @@ extern s32 gUiGlobalSbss_00202070;
 extern f32 gUiScrollSdata_00201CD0;
 extern Vec gZeroVec_003139A0;
 
-void EnemyMgr_Update_0_001A4990(void);
-void Inventory_Sort_0_0019FD00(void);
-s32 Mc_StepWriteChecked_3_001D4170(void);
+void EnemyMgr_Update(void);
+void Inventory_Sort(void);
+s32 Mc_StepWriteChecked(void);
 extern SpriteRect gDbItemProcDrawInfoData_001F2F60[] __attribute__((aligned(16)));
 extern void (*gMenuData_001F27D0[])(void *);
 extern void (*gMenuData_001F2880[])(void *);

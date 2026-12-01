@@ -11,14 +11,14 @@ extern FxParticle *gSfxSystemSbss_00201FC0;
 extern Vec gMatrixFromData_001F2140;
 extern Vec gMatrixFromData_001F2150;
 extern Vec gMatrixFromData_001F2160;
-S FxTable_GetEntry_0_0014D8A0(u16);
-void FxTable_CallB_0_0014D940(u16, FxParticle *, f32);
-void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void Fx_GetWorldPos_1_00163D90(FxParticle *, Vec *);
-void Fx_EvalCurveVec_1_001631E0(f32, void *, void *, FxMod *, s8 *, f32, s32);
-void Fx_EvalCurve_1_00163700(f32, void *, void *, FxMod *, s8 *, f32, s32);
-void Fx_UpdateChildrenEx_1_001629E0(FxParticle *, s8, s32, f32);
-s32 Attack_TraceProjectile_0_001D22E0(FxParticle *, f32);
+S FxTable_GetEntry(u16);
+void FxTable_CallB(u16, FxParticle *, f32);
+void Fx_GetWorldMatrix(FxParticle *, Mtx *);
+void Fx_GetWorldPos(FxParticle *, Vec *);
+void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
+void Fx_EvalCurve(f32, void *, void *, FxMod *, s8 *, f32, s32);
+void Fx_UpdateChildrenEx(FxParticle *, s8, s32, f32);
+s32 Attack_TraceProjectile(FxParticle *, f32);
 static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
 static inline u32 cv(f32 x, s32 s) { x = 255.0f * x / 255.0f; return (u32)x << s; }
 
@@ -47,7 +47,7 @@ static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
     r->x1C = (row + 1) * th - 0.5f;
 }
 
-s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
+s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     Vec prev;
     Mtx m1;
     Vec v1C0;
@@ -91,7 +91,7 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
 
     a = o->inst->emitters[o->node];
     t = *(FxInstance * volatile *)&o->inst;
-    tmp = FxTable_GetEntry_0_0014D8A0(a->proc);
+    tmp = FxTable_GetEntry(a->proc);
     fl = tmp;
     if (o->dead) return 1;
     if (o->b4) {
@@ -114,8 +114,8 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     p = (o->parent == 0xFFFF) ? NULL : &gSfxSystemSbss_00201FC0[o->parent];
     if (p != NULL && p->dead) {
         if (o->local) {
-            Fx_GetWorldMatrix_1_00163C80(o, &m1);
-            Fx_GetWorldPos_1_00163D90(o, &v1C0);
+            Fx_GetWorldMatrix(o, &m1);
+            Fx_GetWorldPos(o, &v1C0);
             sceVu0CopyVector(&o->pos, &m1.m[3]);
             sceVu0CopyVector(&o->vel, &v1C0);
             sceVu0CopyMatrix(&o->m, &m1);
@@ -133,23 +133,23 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     neg = !(0.0f < a->rate.v);
     tot = u2f(a->period);
     bits = a->x2A;
-    if (bits & 0x1) Fx_EvalCurveVec_1_001631E0(tm, &o->v70, &a->x74, base, fr, tot, neg);
-    if (bits & 0x2) Fx_EvalCurveVec_1_001631E0(tm, &o->v30, &a->x84, base, fr, tot, neg);
-    if (bits & 0x8) Fx_EvalCurveVec_1_001631E0(tm, &o->v40, &a->x9C, base, fr, tot, neg);
-    if (bits & 0x80) Fx_EvalCurveVec_1_001631E0(tm, &o->x20, &a->xC4, base, fr, tot, neg);
-    if (bits & 0x100) Fx_EvalCurveVec_1_001631E0(tm, &o->v50, &a->xD4, base, fr, tot, neg);
-    if (bits & 0x10) Fx_EvalCurve_1_00163700(tm, &o->v40.w, &a->xAC, base, fr, tot, neg);
-    if (bits & 0x20) Fx_EvalCurve_1_00163700(tm, &o->x80, &a->xB4, base, fr, tot, neg);
-    if (bits & 0x40) Fx_EvalCurve_1_00163700(tm, &o->x84, &a->xBC, base, fr, tot, neg);
-    if (bits & 0x200) Fx_EvalCurve_1_00163700(tm, &o->v60.x, &a->xE4, base, fr, tot, neg);
-    if (bits & 0x400) Fx_EvalCurve_1_00163700(tm, &o->v60.y, &a->xEC, base, fr, tot, neg);
-    if (bits & 0x800) Fx_EvalCurve_1_00163700(tm, &o->v60.z, &a->xF4, base, fr, tot, neg);
-    if (bits & 0x1000) Fx_EvalCurve_1_00163700(tm, &o->v60.w, &a->xFC, base, fr, tot, neg);
+    if (bits & 0x1) Fx_EvalCurveVec(tm, &o->v70, &a->x74, base, fr, tot, neg);
+    if (bits & 0x2) Fx_EvalCurveVec(tm, &o->v30, &a->x84, base, fr, tot, neg);
+    if (bits & 0x8) Fx_EvalCurveVec(tm, &o->v40, &a->x9C, base, fr, tot, neg);
+    if (bits & 0x80) Fx_EvalCurveVec(tm, &o->x20, &a->xC4, base, fr, tot, neg);
+    if (bits & 0x100) Fx_EvalCurveVec(tm, &o->v50, &a->xD4, base, fr, tot, neg);
+    if (bits & 0x10) Fx_EvalCurve(tm, &o->v40.w, &a->xAC, base, fr, tot, neg);
+    if (bits & 0x20) Fx_EvalCurve(tm, &o->x80, &a->xB4, base, fr, tot, neg);
+    if (bits & 0x40) Fx_EvalCurve(tm, &o->x84, &a->xBC, base, fr, tot, neg);
+    if (bits & 0x200) Fx_EvalCurve(tm, &o->v60.x, &a->xE4, base, fr, tot, neg);
+    if (bits & 0x400) Fx_EvalCurve(tm, &o->v60.y, &a->xEC, base, fr, tot, neg);
+    if (bits & 0x800) Fx_EvalCurve(tm, &o->v60.z, &a->xF4, base, fr, tot, neg);
+    if (bits & 0x1000) Fx_EvalCurve(tm, &o->v60.w, &a->xFC, base, fr, tot, neg);
     if (bits & 0x4) {
-        Fx_EvalCurve_1_00163700(tm, &o->v30.w, &a->x94, base, fr, tot, neg);
-        o->v30.w = DegToRad_3_00161030(o->v30.w);
+        Fx_EvalCurve(tm, &o->v30.w, &a->x94, base, fr, tot, neg);
+        o->v30.w = DegToRad(o->v30.w);
     }
-    FxTable_CallB_0_0014D940(a->proc, o, dt);
+    FxTable_CallB(a->proc, o, dt);
     if (!(t->x18A & 1)) return 0;
     if (!fl.f.f.b1 && a->type != 2) {
         c = t->x180;
@@ -159,7 +159,7 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     k = fl.f.f.b0;
     if (!k && o->v30.w != 0.0f) {
         o->angle += o->v30.w * dt;
-        o->angle = Angle_Wrap2Pi_3_001462D0(o->angle);
+        o->angle = Angle_Wrap2Pi(o->angle);
     }
     if (!k) {
         sceVu0CopyVector(&prev, &o->pos);
@@ -184,11 +184,11 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     if (!fl.f.f.b2 && a->b3) {
         sceVu0SubVector(&v130, &o->pos, &prev);
         if (sqrtf(sceVu0InnerProduct(&v130, &v130)) != 0.0f) {
-            Mtx_LookDir_1_00146020(&o->m, v130.x, v130.y, v130.z);
+            Mtx_LookDir(&o->m, v130.x, v130.y, v130.z);
         }
     }
     if (o->local) {
-        Fx_GetWorldMatrix_1_00163C80(o, &m3);
+        Fx_GetWorldMatrix(o, &m3);
         sceVu0CopyVector(&pos, &m3.m[3]);
     } else {
         sceVu0CopyVector(&pos, &o->pos);
@@ -199,10 +199,10 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     if (a->type != 2) {
         ang = TWO_PI - o->angle;
         if ((s32)(0.31830987f * ang) % 2) {
-            r->xC = -Angle_Wrap2PiB_2_00146B90(ang);
+            r->xC = -Angle_Wrap2PiB(ang);
             r->x2D.f.b4 = 0;
         } else {
-            r->xC = Angle_Wrap2PiB_2_00146B90(ang);
+            r->xC = Angle_Wrap2PiB(ang);
             r->x2D.f.b4 = 1;
         }
     }
@@ -221,11 +221,11 @@ s32 Fx_UpdateEmitter_0_00160370(FxParticle *o, R *r, f32 dt) {
     }
     if (t->b2) {
         ch = ((TE *)((u8 *)t + 0x200))[o->node].c;
-        if (ch) Fx_UpdateChildrenEx_1_001629E0(o, ch, 0, dt);
+        if (ch) Fx_UpdateChildrenEx(o, ch, 0, dt);
     }
-    ret = a->b1 ? Attack_TraceProjectile_0_001D22E0(o, dt) : 0;
+    ret = a->b1 ? Attack_TraceProjectile(o, dt) : 0;
     if (o->local) {
-        Fx_GetWorldMatrix_1_00163C80(o, &m4);
+        Fx_GetWorldMatrix(o, &m4);
         sceVu0CopyVector(&o->x100, &m4.m[3]);
     } else {
         sceVu0CopyVector(&o->x100, &o->pos);

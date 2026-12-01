@@ -30,13 +30,13 @@ extern E *gSfxAllSbss_00201FD0;
 extern G gSfxAllBss_0042D7E0;
 extern Vec gMatrixFromData_001F2160;
 extern Mtx gMatrixFromData_001F2170;
-void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t);
-u16 Rand_Next_3_0015ED20(void);
-void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void Fx_GetWorldPos_1_00163D90(FxParticle *, Vec *);
-MdlInst ** Mdl_CreateInstance_0_00174230(s32 *, MdlRes **, s32, s32);
-void Fx_EvalCurveVec_1_001631E0(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
-void Fx_EvalCurve_1_00163700(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
+void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
+u16 Rand_Next(void);
+void Fx_GetWorldMatrix(FxParticle *, Mtx *);
+void Fx_GetWorldPos(FxParticle *, Vec *);
+MdlInst ** Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
+void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
+void Fx_EvalCurve(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 
 static inline f32 radA(f32 x) { return x ? 0.01745f * x : 0.0f; }
 static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745f * x; return r; } return r; }
@@ -57,38 +57,38 @@ static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745
     p = &buf; \
     if (fp->curveMask) { \
         buf = m->shape; \
-        Fx_EvalTrack_1_00162490(p, fp, u); \
+        Fx_EvalTrack(p, fp, u); \
     } else { \
         p = &m->shape; \
     } \
     if (m->b15) { \
         p = (FxShape *)&m->x150; \
-        t = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20(); \
+        t = 1.5259022e-05f * (f32)(u32)Rand_Next(); \
         sceVu0ScaleVector(&v260, &p->r[1], p->r[1].w * t); \
         sceVu0AddVector(&v260, &v260, p); \
-        Fx_RandomInSphere_0_00163A10(RR, p->r[0].w, 1.0f); \
+        Fx_RandomInSphere(RR, p->r[0].w, 1.0f); \
         sceVu0AddVector(RR, RR, &v260); \
         RR->w = 1.0f; \
     } else { \
         switch (fp->shape) { \
         case 0: \
-            Fx_RandomInSphere_0_00163A10(RR, p->x60, p->x68); \
+            Fx_RandomInSphere(RR, p->x60, p->x68); \
             RR->x += p->x40.x; \
             RR->y += p->x40.y; \
             RR->z += p->x40.z; \
             break; \
         case 1: \
-            TV = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20(); \
+            TV = 1.5259022e-05f * (f32)(u32)Rand_Next(); \
             v250.x = p->x40.x + TV * (p->x50.x - p->x40.x); \
             v250.y = p->x40.y + TV * (p->x50.y - p->x40.y); \
             v250.z = p->x40.z + TV * (p->x50.z - p->x40.z); \
-            Fx_RandomInSphere_0_00163A10(RR, p->x60 + TV * (p->x64 - p->x60), p->x68 + TV * (p->x6C - p->x68)); \
+            Fx_RandomInSphere(RR, p->x60 + TV * (p->x64 - p->x60), p->x68 + TV * (p->x6C - p->x68)); \
             sceVu0AddVector(RR, RR, &v250); \
             break; \
         case 2: \
-            ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20()); \
-            rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20()); \
-            rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20()); \
+            ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
+            rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
+            rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
             sceVu0CopyVector(&v230, &p->r[0]); \
             sceVu0CopyVector(&v220, &p->r[1]); \
             sceVu0CopyVector(&v210, &p->r[2]); \
@@ -100,7 +100,7 @@ static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745
             sceVu0AddVector(&v240, &v1E0, &v240); \
             sceVu0ScaleVector(&v1D0, &v210, rc); \
             sceVu0AddVector(&v240, &v1D0, &v240); \
-            Fx_RandomInSphere_0_00163A10(RR, p->x60, p->x68); \
+            Fx_RandomInSphere(RR, p->x60, p->x68); \
             sceVu0AddVector(RR, RR, &v240); \
             break; \
         } \
@@ -109,7 +109,7 @@ static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745
     sceVu0AddVector(o, o, RR); \
 }
 
-s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v) {
+s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v) {
     Vec r1;
     Mtx m3B0;
     Vec r2;
@@ -202,10 +202,10 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
         sceVu0CopyMatrix(&o->m, &gMatrixFromData_001F2170);
     } else {
         if (par) {
-            Fx_GetWorldMatrix_1_00163C80(par, &m3B0);
+            Fx_GetWorldMatrix(par, &m3B0);
             v->v[0].w = 1.0f;
             sceVu0ApplyMatrix(o, &m3B0, v);
-            Fx_GetWorldMatrix_1_00163C80(par, &o->m);
+            Fx_GetWorldMatrix(par, &o->m);
         } else {
             sceVu0CopyVector(o, v);
             if (!o->b7) {
@@ -220,23 +220,23 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
     o->life = v->x24;
     w = v->x28;
     k = v->v[1].w;
-    v330.x = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20() - 0.5f;
-    v330.y = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20() - 0.5f;
-    v330.z = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20() - 0.5f;
+    v330.x = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
+    v330.y = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
+    v330.z = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
     v330.w = 0.0f;
     sceVu0Normalize(&v330, &v330);
     sceVu0OuterProduct(&v330, &v330, &v->v[1]);
-    s = 1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20();
+    s = 1.5259022e-05f * (f32)(u32)Rand_Next();
     if (1.0f != w && !(s <= 0.01f)) {
         s = powf(s, w);
     }
     s *= radB(k);
-    Mtx_AxisAngle_2_0015EBB0(&m340, &v330, s);
+    Mtx_AxisAngle(&m340, &v330, s);
     sceVu0ApplyMatrix(&o->vel, &m340, &v->v[1]);
     o->vel.w = 0.0f;
     sceVu0ApplyMatrix(&o->vel, &o->m, &o->vel);
     if (par && !o->local) {
-        Fx_GetWorldPos_1_00163D90(par, &v390);
+        Fx_GetWorldPos(par, &v390);
         sceVu0ScaleVector(&v380, &v390, 0.01f * v->x2C);
         sceVu0AddVector(&o->vel, &v380, &o->vel);
     }
@@ -245,22 +245,22 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
         x = 0.0f;
         if (x < o->x34) {
             x = radA(o->x34);
-            o->angle = o->angle + x * (1.5259022e-05f * (f32)(u32)Rand_Next_3_0015ED20());
+            o->angle = o->angle + x * (1.5259022e-05f * (f32)(u32)Rand_Next());
         }
     } else {
         o->angle = 0.0f;
     }
     if (a->proc) {
-        FxTable_CallC_0_0014D9A0(a->proc, o);
+        FxTable_CallC(a->proc, o);
     }
     if (o->local) {
-        Fx_GetWorldMatrix_1_00163C80(o, &m2F0);
+        Fx_GetWorldMatrix(o, &m2F0);
         sceVu0CopyVector(&o->x100, &m2F0.m[3]);
     } else {
         sceVu0CopyVector(&o->x100, o);
     }
     if (a->type == 2) {
-        ret = (s32)Mdl_CreateInstance_0_00174230((s32 *)(&gSfxAllBss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
+        ret = (s32)Mdl_CreateInstance((s32 *)(&gSfxAllBss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
         gFxSpawnSbss_00201FDC++;
         for (i = 0; i < 2; i++) {
             e = &((E (*)[2])gSfxAllSbss_00201FD0)[id][i];
@@ -292,18 +292,18 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
             } else {
                 e->e1 = 0;
                 e->f2C_b = 1;
-                Fx_UpdateEmitter_0_00160370(o, e, 0.0f);
+                Fx_UpdateEmitter(o, e, 0.0f);
             }
             e->e0 = 0;
         }
     }
     if (a->b2) {
-        Attack_TriggerSfxEvent_0_001D21E0(o, 2);
+        Attack_TriggerSfxEvent(o, 2);
     }
     return 1;
 }
 
-void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t) {
+void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t) {
     FxMod *base;
     FxMod *fr;
     u16 fl;
@@ -312,36 +312,36 @@ void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t) {
     fl = a->curveMask;
     fr = &base[a->modCount];
     if (fl & 0x1) {
-        Fx_EvalCurveVec_1_001631E0(dst, t, &a->vecs[0], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst, t, &a->vecs[0], base, fr, 0.0f, 0);
     }
     if (fl & 0x2) {
-        Fx_EvalCurveVec_1_001631E0(dst + 0x10, t, &a->vecs[1], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst + 0x10, t, &a->vecs[1], base, fr, 0.0f, 0);
     }
     if (fl & 0x4) {
-        Fx_EvalCurveVec_1_001631E0(dst + 0x20, t, &a->vecs[2], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst + 0x20, t, &a->vecs[2], base, fr, 0.0f, 0);
     }
     if (fl & 0x8) {
-        Fx_EvalCurveVec_1_001631E0(dst + 0x30, t, &a->vecs[3], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst + 0x30, t, &a->vecs[3], base, fr, 0.0f, 0);
     }
     if (fl & 0x10) {
-        Fx_EvalCurveVec_1_001631E0(dst + 0x40, t, &a->vecs[4], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst + 0x40, t, &a->vecs[4], base, fr, 0.0f, 0);
     }
     if (fl & 0x20) {
-        Fx_EvalCurveVec_1_001631E0(dst + 0x50, t, &a->vecs[5], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(dst + 0x50, t, &a->vecs[5], base, fr, 0.0f, 0);
     }
     if (fl & 0x40) {
-        Fx_EvalCurve_1_00163700(dst + 0x60, t, &a->values[0], base, fr, 0.0f, 0);
+        Fx_EvalCurve(dst + 0x60, t, &a->values[0], base, fr, 0.0f, 0);
     }
     if (fl & 0x80) {
-        Fx_EvalCurve_1_00163700(dst + 0x64, t, &a->values[1], base, fr, 0.0f, 0);
+        Fx_EvalCurve(dst + 0x64, t, &a->values[1], base, fr, 0.0f, 0);
     }
     if (fl & 0x100) {
-        Fx_EvalCurve_1_00163700(dst + 0x68, t, &a->values[2], base, fr, 0.0f, 0);
+        Fx_EvalCurve(dst + 0x68, t, &a->values[2], base, fr, 0.0f, 0);
     }
     if (fl & 0x200) {
-        Fx_EvalCurve_1_00163700(dst + 0x6C, t, &a->values[3], base, fr, 0.0f, 0);
+        Fx_EvalCurve(dst + 0x6C, t, &a->values[3], base, fr, 0.0f, 0);
     }
     if (fl & 0x400) {
-        Fx_EvalCurve_1_00163700(dst + 0x70, t, &a->values[4], base, fr, 0.0f, 0);
+        Fx_EvalCurve(dst + 0x70, t, &a->values[4], base, fr, 0.0f, 0);
     }
 }

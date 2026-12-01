@@ -1,7 +1,7 @@
 #include "game/ee.h"
 
 
-s32 Mc_StartWriteChecked_1_001D69B0(s32 a_in, s32 b_in, char * c_in, s32 d, u32 e_in) {
+s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char * c_in, s32 d, u32 e_in) {
     u32 a = (u32)a_in;
     u32 b = (u32)b_in;
     s32 c = (s32)c_in;

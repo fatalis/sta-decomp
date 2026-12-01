@@ -13,7 +13,7 @@ extern UiIdentityData gUiDrawElemData_001F2790;
     color[index] = ((channel) >> 1) | ((channel) >= 128);       \
 } while (0)
 
-void Ui_DrawElem_1_00182C10(u8 *element, UiElementList *list) {
+void Ui_DrawElem(u8 *element, UiElementList *list) {
     u8 color[4];
     f32 pos[4];
     M2 identity;
@@ -57,11 +57,11 @@ void Ui_DrawElem_1_00182C10(u8 *element, UiElementList *list) {
                 pos[3] = scaledBottom + *(f32 *)(element + 0x10);
             }
             identity = gUiDrawElemData_001F2790.matrix;
-            Mtx2_Rotate_1_00182860(&rotation, *(f32 *)(element + 0x24));
-            Mtx2_Mul_1_001828F0(&transform, &identity, &rotation);
+            Mtx2_Rotate(&rotation, *(f32 *)(element + 0x24));
+            Mtx2_Mul(&transform, &identity, &rotation);
             transform.a[4] = *(f32 *)(element + 0x2C);
             transform.a[5] = *(f32 *)(element + 0x30);
-            Ui_DrawSprite_2_00181680(*(s32 *)(list->entries + offset + 4), pos,
+            Ui_DrawSprite(*(s32 *)(list->entries + offset + 4), pos,
                 (f32 *)(list->entries + offset + 0x20), color, transform.a, *(s32 *)(list->entries + offset));
             i++;
             offset += 0x30;

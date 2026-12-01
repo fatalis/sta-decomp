@@ -1,14 +1,14 @@
 #include "game/ee.h"
 
-void Credits_ParseHeader_0_001E40D0(CreditsNode *node) {
+void Credits_ParseHeader(CreditsNode *node) {
     CreditsEntry *entry = node->entry;
     u8 *rectKeys, *imageResource;
     f32 coord;
 
     rectKeys = (u8 *)entry + entry->rectOffset;
     imageResource = (u8 *)entry + entry->imageOffset;
-    node->update = CreditsCb_DrawImage_0_001E41A8;
-    node->draw = CreditsCb_DrawRect_0_001E4460;
+    node->update = CreditsCb_DrawImage;
+    node->draw = CreditsCb_DrawRect;
     node->skipDraw = 1;
     node->rectKeys = rectKeys;
     node->imageResource = imageResource;

@@ -4,11 +4,11 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 typedef struct { u8 d[0x40]; } E;
-typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_UpdateModel_0_0015B360;
-typedef struct { Ent_Light_UpdateModel_0_0015B360 sp[4]; Ent_Light_UpdateModel_0_0015B360 ents[2][64]; u16 x2100[2]; u16 cnt[2]; } W_Light_UpdateModel_0_0015B360;
-typedef struct { u8 b[0x1000]; } E_LightGroup_Clear_0_0015B890;
-typedef struct { char pad[0x100]; Byte64 e[0x3C]; } B_LightGroup_Clear_0_0015B890;
-typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_Add_0_0015B980;
+typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_UpdateModel;
+typedef struct { Ent_Light_UpdateModel sp[4]; Ent_Light_UpdateModel ents[2][64]; u16 x2100[2]; u16 cnt[2]; } W_Light_UpdateModel;
+typedef struct { u8 b[0x1000]; } E_LightGroup_Clear;
+typedef struct { char pad[0x100]; Byte64 e[0x3C]; } B_LightGroup_Clear;
+typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; Rec1c fl; u8 pad[7]; } Ent_Light_Add;
 extern s32 gLightBss_0030A2D0[0x10];
 extern Vec gLightBss_0030A330;
 extern Vec gLightBss_0030A350;
@@ -31,7 +31,7 @@ extern Vec gLightBss_0030A320;
 extern f32 gLightBss_0030A3C0[0x804];
 extern f32 gLightBss_0030A3C4[];
 extern Rec1c D_0030A3C8[];
-f32 Light_CalcIntensity_0_0015B720(void *a0, u8 *a1);
+f32 Light_CalcIntensity(void *a0, u8 *a1);
 void sceVu0AddVector(void *, void *, void *);
 u64 __fixunssfdi(f32);
 void sceVu0CopyVector(void *, void *);
@@ -42,7 +42,7 @@ void sceVu0Normalize(Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0ScaleVector(Vec*, void *, f32);
 
-void Light_OffsetAll_0_0015B110(f32 * arg0) {
+void Light_OffsetAll(f32 * arg0) {
     s32 j;
     s32 i;
     u8 *h;
@@ -70,25 +70,25 @@ void Light_OffsetAll_0_0015B110(f32 * arg0) {
 }
 
 
-void Fog_SetReg_0_0015B1C0(Vec * src_in, s8 * c_in) {
+void Fog_SetReg(Vec * src_in, s8 * c_in) {
     Qword * src = (Qword *)src_in;
     f32 * c = (f32 *)c_in;
 
     Qword q;
     Qword *p;
     q.q = 0;
-    p = (Qword *)GsPkt_Alloc_3_00154A80(2);
+    p = (Qword *)GsPkt_Alloc(2);
     q.w[0] = 0x10000001;
     q.w[3] = 0x6C010059;
     p[0].q = q.q;
     p[1].q = src->q;
-    GsPkt_Commit_1_00154A70();
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x3D, __fixunssfdi(c[0]) | __fixunssfdi(c[1]) << 8 | __fixunssfdi(c[2]) << 16);
-    GsPkt_EndAD_3_00154420();
+    GsPkt_Commit();
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x3D, __fixunssfdi(c[0]) | __fixunssfdi(c[1]) << 8 | __fixunssfdi(c[2]) << 16);
+    GsPkt_EndAD();
 }
 
-void Fog_ApplyDefault_0_0015B270(void) {
+void Fog_ApplyDefault(void) {
     Vec c;
     Qword q;
     Qword *p;
@@ -96,25 +96,25 @@ void Fog_ApplyDefault_0_0015B270(void) {
     u64 g;
     u64 b;
     q.q = 0;
-    p = (Qword *)GsPkt_Alloc_3_00154A80(1);
+    p = (Qword *)GsPkt_Alloc(1);
     q.w[0] = 0x30000001;
     q.w[1] = (u32)(((u8 *)gLightBss_0030A2D0) + gSfxAllSbss_00201F2C * 32);
     q.w[3] = 0x6C010059;
     p->q = q.q;
-    GsPkt_Commit_1_00154A70();
+    GsPkt_Commit();
     sceVu0CopyVector(&c, ((u8 *)gLightBss_0030A2D0) + gSfxAllSbss_00201F2C * 32 + 0x10);
-    GsPkt_BeginAD_3_001545D0();
+    GsPkt_BeginAD();
     r = __fixunssfdi(255.0f * c.x);
     g = __fixunssfdi(255.0f * c.y);
     r |= g << 8;
     b = __fixunssfdi(255.0f * c.z);
-    GsPkt_SetReg_3_001543E0(0x3D, (b << 16) | r);
-    GsPkt_EndAD_3_00154420();
+    GsPkt_SetReg(0x3D, (b << 16) | r);
+    GsPkt_EndAD();
 }
 
 
 
-void Light_UpdateModel_0_0015B360(void *a0, s32 mask) {
+void Light_UpdateModel(void *a0, s32 mask) {
     Vec *h;
     Vec *h2;
     s32 i;
@@ -124,17 +124,17 @@ void Light_UpdateModel_0_0015B360(void *a0, s32 mask) {
     Vec d;
     Vec c;
 
-    h = (Vec *)((u8 *)&(*(W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0) + gSfxAllSbss_00201F2C * 32);
+    h = (Vec *)((u8 *)&(*(W_Light_UpdateModel *)gLightBss_0030A2D0) + gSfxAllSbss_00201F2C * 32);
     h2 = h + 1;
     sceVu0CopyVector((Vec *)gLightBss_0030A360, &gZeroVec_003139A0);
     sceVu0CopyVector((Vec *)gLightBss_0030A370, &gZeroVec_003139A0);
     sceVu0CopyMatrix((Vec *)gLightBss_0030A290, a0);
-    sum = Light_CalcIntensity_0_0015B720(&gLightBss_0030A350, (Vec *)gLightBss_0030A390);
+    sum = Light_CalcIntensity(&gLightBss_0030A350, (Vec *)gLightBss_0030A390);
     for (i = 0; i < 2; i++) {
-        if ((mask & (1 << i)) && ((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->cnt[i]) {
+        if ((mask & (1 << i)) && ((W_Light_UpdateModel *)gLightBss_0030A2D0)->cnt[i]) {
             for (j = 0; j < 64; j++) {
-                if (((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->ents[i][j].fl.b0) {
-                    sum += Light_CalcIntensity_0_0015B720(&gLightBss_0030A350, &((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->ents[i][j]);
+                if (((W_Light_UpdateModel *)gLightBss_0030A2D0)->ents[i][j].fl.b0) {
+                    sum += Light_CalcIntensity(&gLightBss_0030A350, &((W_Light_UpdateModel *)gLightBss_0030A2D0)->ents[i][j]);
                 }
             }
         }
@@ -165,7 +165,7 @@ void Light_UpdateModel_0_0015B360(void *a0, s32 mask) {
     if (h2->z < 0.0f) h2->z = 0.0f;
 }
 
-void Light_CopyColor_0_0015B6B0(Vec * arg0, s8 * arg1) {
+void Light_CopyColor(Vec * arg0, s8 * arg1) {
     if ((arg0 == NULL) || (arg1 == NULL)) {
         return;
     }
@@ -175,7 +175,7 @@ void Light_CopyColor_0_0015B6B0(Vec * arg0, s8 * arg1) {
     M2C_FIELD(arg0, f32 *, 0xC) = (f32) (0.5f * (1.0f - M2C_FIELD(arg1, f32 *, 0xC)));
 }
 
-f32 Light_CalcIntensity_0_0015B720(void *a0, u8 *a1) {
+f32 Light_CalcIntensity(void *a0, u8 *a1) {
     Vec v60;
     Vec v50;
     Vec v40;
@@ -207,43 +207,43 @@ f32 Light_CalcIntensity_0_0015B720(void *a0, u8 *a1) {
 }
 
 
-void LightGroup_Clear_0_0015B890(s32 i)
+void LightGroup_Clear(s32 i)
 {
-    memset(((E_LightGroup_Clear_0_0015B890 *)gLightBss_0030A2D0)[i].b + 0x100, 0, 0x1000);
+    memset(((E_LightGroup_Clear *)gLightBss_0030A2D0)[i].b + 0x100, 0, 0x1000);
     gLightBss_0030C3D0[i] = 0;
     D_0030C3D4[i] = 0;
 }
 
 
-void * LightGroup_Get_0_0015B900(s32 i) {
+void * LightGroup_Get(s32 i) {
     if (i < 0) {
         if (i == -1)
             return gLightBss_0030A310;
         return ((char *)gLightBss_0030A390);
     }
-    return &((B_LightGroup_Clear_0_0015B890 *)gLightBss_0030A2D0)[i / 64].e[i % 64];
+    return &((B_LightGroup_Clear *)gLightBss_0030A2D0)[i / 64].e[i % 64];
 }
 
 
-static inline Ent_Light_Add_0_0015B980 *getEnt(s32 id) {
+static inline Ent_Light_Add *getEnt(s32 id) {
     if (id < 0) {
         if (id == -1) {
-            return &((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->sp[1];
+            return &((W_Light_UpdateModel *)gLightBss_0030A2D0)->sp[1];
         }
-        return &((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->sp[3];
+        return &((W_Light_UpdateModel *)gLightBss_0030A2D0)->sp[3];
     }
-    return &((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->ents[id / 64][id % 64];
+    return &((W_Light_UpdateModel *)gLightBss_0030A2D0)->ents[id / 64][id % 64];
 }
 
-s32 Light_Add_0_0015B980(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3) {
+s32 Light_Add(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3) {
     s32 i;
     s32 id;
-    Ent_Light_Add_0_0015B980 *e;
+    Ent_Light_Add *e;
 
     i = gLightBss_0030C3D0[idx];
 
     for (;;) {
-        if (!((W_Light_UpdateModel_0_0015B360 *)gLightBss_0030A2D0)->ents[idx][i].fl.b0) {
+        if (!((W_Light_UpdateModel *)gLightBss_0030A2D0)->ents[idx][i].fl.b0) {
             gLightBss_0030C3D0[idx] = i + 1;
             id = i + idx * 64;
             break;
@@ -266,7 +266,7 @@ s32 Light_Add_0_0015B980(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2
     return id;
 }
 
-void Light_SetAmbient_0_0015BB40(Vec *a, Vec *b, f32 f) {
+void Light_SetAmbient(Vec *a, Vec *b, f32 f) {
     sceVu0CopyVector((Vec *)gLightBss_0030A390, (Vec *)&gZeroVec_003139A0);
     gLightBss_0030A39C[0] = 30000.0f;
     if (b != NULL) {
@@ -294,7 +294,7 @@ void Light_SetAmbient_0_0015BB40(Vec *a, Vec *b, f32 f) {
 }
 
 
-void Light_Init_1_0015BCA0(void) {
+void Light_Init(void) {
     memset((s8 *)gLightBss_0030A2D0, 0, 0x2110);
     sceVu0CopyVector((Vec *)gLightBss_0030A390, (Vec *)&gZeroVec_003139A0);
     gLightBss_0030A39C[0] = 30000.0f;

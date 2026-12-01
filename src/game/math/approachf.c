@@ -1,6 +1,6 @@
 #include "sdk/math.h"
 
-f32 Approachf_3_00187770(f32 cur, f32 tgt, f32 spd) {
+f32 Approachf(f32 cur, f32 tgt, f32 spd) {
     f32 d = tgt - cur;
     f32 s;
     if (fabsf(d) > 0.6f) {

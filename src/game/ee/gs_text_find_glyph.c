@@ -5,7 +5,7 @@ typedef struct { u8 pad[0x28]; H *h; } G;
 extern G *gGsText_00201E5C;
 void exit(s32) __attribute__((noreturn));
 
-u8 *GsText_FindGlyph_1_001E3058(u16 key) {
+u8 *GsText_FindGlyph(u16 key) {
     s32 lo, hi, mid;
     E *e;
     lo = 0;

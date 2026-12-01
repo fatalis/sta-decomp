@@ -39,7 +39,7 @@ static inline f32 normalizeAxis(u8 raw) {
     return sample / 97.0f;
 }
 
-void Input_Update_2_0015F540(s32 port) {
+void Input_Update(s32 port) {
     InputPort *state;
     u32 i;
     u32 mode;
@@ -50,18 +50,18 @@ void Input_Update_2_0015F540(s32 port) {
         state->settleFrames--;
         return;
     }
-    if (Pad_GetButtons_1_001D7AF0(port, 0) != 6) {
+    if (Pad_GetButtons(port, 0) != 6) {
         clearInput(state);
         return;
     }
-    switch (mode = Pad_GetConnected_1_001D7E90(port, 0)) {
+    switch (mode = Pad_GetConnected(port, 0)) {
     case 0:
-        Pad_RequestAnalog_3_001D7DE8(port, 0, 3);
+        Pad_RequestAnalog(port, 0, 3);
         clearInput(state);
         state->settleFrames = 10;
         return;
     case 1:
-        Pad_IsAnalog_1_001D7E38(port, 0);
+        Pad_IsAnalog(port, 0);
         clearInput(state);
         state->settleFrames = 10;
         return;
@@ -73,7 +73,7 @@ void Input_Update_2_0015F540(s32 port) {
         return;
     }
     if (state->mode != 0xFF && state->settleFrames == 0) {
-        InputPadRecord *record = Pad_GetRecord_1_001D7B68(port, 0);
+        InputPadRecord *record = Pad_GetRecord(port, 0);
         state->previousButtons = state->buttons;
         state->buttons = record->buttons;
         state->pressed = record->pressed;

@@ -4,25 +4,25 @@
 typedef struct { u8 b0 : 3; u8 b3 : 1; u8 b4 : 4; } F;
 extern F D_00222A53[];
 
-void Enemy_SetGlobalFlagF1C_0_0013D680(s32 arg0) {
+void Enemy_SetGlobalFlagF1C(s32 arg0) {
     gEnemyGlobalSbss_00201F1C = arg0;
 }
 
 
-u8 Enemy_GetGlobalFlagF1C_0_0013D690(void) {
+u8 Enemy_GetGlobalFlagF1C(void) {
     return gEnemyGlobalSbss_00201F1C;
 }
 
-void Enemy_SetAiDisabled_0_0013D6A0(s32 arg0) {
+void Enemy_SetAiDisabled(s32 arg0) {
     gEnemyGlobalSbss_00201F18 = arg0;
 }
 
 
-u8 Enemy_IsAiDisabled_0_0013D6B0(void) {
+u8 Enemy_IsAiDisabled(void) {
     return gEnemyGlobalSbss_00201F18;
 }
 
-f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *a) {
+f32 Enemy_CalcSpeedScale(Actor *a) {
     f32 r;
     if (D_00222A53[0].b3) {
         r = (1.0f - (1.0f - a->def->x290) * (1.0f - a->unk5D4)) * (a->unk5BC * a->unk5C0);
@@ -34,7 +34,7 @@ f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *a) {
     return r;
 }
 
-void Enemy_UpdateFade_0_0013D760(Actor *o, f32 dt) {
+void Enemy_UpdateFade(Actor *o, f32 dt) {
     f32 v;
     f32 t;
     f32 d;
@@ -45,7 +45,7 @@ void Enemy_UpdateFade_0_0013D760(Actor *o, f32 dt) {
     o->unk5D8 = t;
     if (t > 0.0f) {
         v = 1.0f;
-    } else if (o->flags5B4.f.b6 || o->flags5B4.f.b7 || !(u8)EnemyScr_Event2020_1_00140EF0(o)) {
+    } else if (o->flags5B4.f.b6 || o->flags5B4.f.b7 || !(u8)EnemyScr_Event2020(o)) {
         v += dt / 1.5f;
         if (v > 1.0f) v = 1.0f;
     } else {

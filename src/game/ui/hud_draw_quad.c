@@ -11,7 +11,7 @@ typedef struct {
 } Src;
 typedef struct { u8 p[3]; u8 : 2; u8 w : 4; } TA;
 typedef struct { u64 : 30; u64 w : 4; } TB;
-void Hud_DrawQuad_1_001BC610(s32 a, s32 b, s32 c, s32 d, u32 col, s32 f, void *t) {
+void Hud_DrawQuad(s32 a, s32 b, s32 c, s32 d, u32 col, s32 f, void *t) {
     Src s;
     memset(&s, 0, 0x50);
     s.col = col;
@@ -30,7 +30,7 @@ void Hud_DrawQuad_1_001BC610(s32 a, s32 b, s32 c, s32 d, u32 col, s32 f, void *t
         s.x30 = 1 << ((TA *)t)->w << 4;
         s.x34 = 1 << ((TB *)t)->w << 4;
         s.b1 = 1;
-        Tex_Bind_1_00176B10(t);
+        Tex_Bind(t);
     }
-    Draw_Sprite_1_00155BD0(&s);
+    Draw_Sprite(&s);
 }

@@ -4,7 +4,7 @@ extern const u16 gSjisTableE0_001F3AE0[11][0xBD];
 
 /* Decodes one Shift-JIS character at s into *out (0xFFFF when the trail byte
  * is not in a table) and returns the next character, or 0 at the end. */
-u8 *Sjis_DecodeChar_2_001E5B18(u16 *out, u8 *s) {
+u8 *Sjis_DecodeChar(u16 *out, u8 *s) {
     u32 c;
     u8 row;
     u8 *p;

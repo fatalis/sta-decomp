@@ -18,37 +18,37 @@ typedef struct {
 
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x3A]; } Rec40d;
 
-s32 Door_CheckOpen_0_001B8F70(s16 arg0);
-s32 Door_UpdateLocked_0_001B90F0(void);
-u16 MapObj_GetAnimState_0_001B7D80(s32 arg0, s32 arg1);
-s32 MapObj_GetCountB_0_001B18D0(s32 *out);
-s32 MapObj_GetNodeIndex_0_001B7840(s32 a, s32 k);
-void MapObj_GetSfxMatrix_0_001B1050(s32, s32, Mtx *);
-void MapObj_PlayAnimWrap_0_001B7CC0(s32, s32);
-s32 MapObj_SetCamera_0_001B13B0(s32, f32, f32, f32, f32);
-void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2);
-void MapObj_SetSfxMatrix_0_001B0EB0(s32, s32, Mtx *);
-void MapObj_UpdateAll_0_001BAB70(MapObjArea *, f32);
+s32 Door_CheckOpen(s16 arg0);
+s32 Door_UpdateLocked(void);
+u16 MapObj_GetAnimState(s32 arg0, s32 arg1);
+s32 MapObj_GetCountB(s32 *out);
+s32 MapObj_GetNodeIndex(s32 a, s32 k);
+void MapObj_GetSfxMatrix(s32, s32, Mtx *);
+void MapObj_PlayAnimWrap(s32, s32);
+s32 MapObj_SetCamera(s32, f32, f32, f32, f32);
+void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2);
+void MapObj_SetSfxMatrix(s32, s32, Mtx *);
+void MapObj_UpdateAll(MapObjArea *, f32);
 
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void MapObj_Create_0_001BB8A0(s32 a0, MapObjArea * o, s32 a2);
-s32 MapObj_Hit_0_001B85B0(u16 * attack, MapObjHit * hit);
-s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r);
-u8 MapObj_IsSame_0_001B8F30(s32 arg0, s32 arg1);
-void MapObj_PlayAnimImpl_1_001B8350(s32 areaId, s32 index, s32 reverse);
-void MapObj_ResetBones_0_001BAAA0(s8 * p);
-s32 * Map_GetDefaultLight_0_001B72F0(void);
-void Map_SetPools_0_001B7470(void * arg0_in, s32 arg1);
-void Trap_SetState_0_001BA850(s8 * p, u32 i, f32 dt);
-void Trap_UpdateIdle_1_001BA680(MapObjArea * p_in, s32 i_in, f32 dt, f32 unused3);
-void Trap_Update_0_001BA3F0(MapObjArea * area, s32 index, f32 dt, f32 x);
+void MapObj_Create(s32 a0, MapObjArea * o, s32 a2);
+s32 MapObj_Hit(u16 * attack, MapObjHit * hit);
+s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r);
+u8 MapObj_IsSame(s32 arg0, s32 arg1);
+void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
+void MapObj_ResetBones(s8 * p);
+s32 * Map_GetDefaultLight(void);
+void Map_SetPools(void * arg0_in, s32 arg1);
+void Trap_SetState(s8 * p, u32 i, f32 dt);
+void Trap_UpdateIdle(MapObjArea * p_in, s32 i_in, f32 dt, f32 unused3);
+void Trap_Update(MapObjArea * area, s32 index, f32 dt, f32 x);
 
 
 /* Functions the game's units call across files. */
-s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
-s32 MapObj_GetCount_0_001B17E0(int *out);
-void *MapObj_Find_1_001B19A0(s32 arg0);
-s8 *Map_FindSfxEntry_0_001B7300(MapObjArea *o, s32 id);
-f32 MapObj_GetAnimFrameB_1_001B7610(s32 arg0, s32 arg1, s32 arg2);
-void MapObj_SetNodeMatrix_0_001B78D0(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);
+s32 MapObj_GetCamera(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
+s32 MapObj_GetCount(int *out);
+void *MapObj_Find(s32 arg0);
+s8 *Map_FindSfxEntry(MapObjArea *o, s32 id);
+f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2);
+void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);
 #endif

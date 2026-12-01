@@ -5,7 +5,7 @@ typedef struct { u8 pad[0x18]; u8 b18, b19, b1A, b1B; u8 pad1C[0x64]; s32 x80; }
 extern G *gGsText_00201E5C;
 #define BIT (0x8000ULL << 33)
 
-s32 GsText_EmitQuad_1_001E3790(GsTextPacket * a_in) {
+s32 GsText_EmitQuad(GsTextPacket * a_in) {
     A * a = (A *)a_in;
 
     s32 n;
@@ -34,12 +34,12 @@ s32 GsText_EmitQuad_1_001E3790(GsTextPacket * a_in) {
     gGsText_00201E5C->xC[2] = a->b18;
     gGsText_00201E5C->xC[3] = a->b1B;
     gGsText_00201E5C->xC += 4;
-    GsText_EmitTag_0_001E39F8(a);
+    GsText_EmitTag(a);
 
     if (++*(u16 *)((u8 *)gGsText_00201E5C + 4) >= gGsText_00201E5C->x14) {
         if (gGsText_00201E5C->fl & BIT) {
-            GsText_Kick_1_001E24A0();
-            GsText_WaitDma_1_001E3688();
+            GsText_Kick();
+            GsText_WaitDma();
             gGsText_00201E5C->xC = (s32 *)gGsText_00201E5C->x8;
             *(u16 *)((u8 *)gGsText_00201E5C + 4) = 0;
         }

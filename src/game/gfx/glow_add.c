@@ -7,7 +7,7 @@ typedef struct { u16 n; u16 l[0x40]; } GlowList;
 extern GlowList gGlowInitBss_0030D588[];
 extern TextColourSlot gTextColourBss_0030D9A0[];
 
-s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
+s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     f32 v80[4];
     f32 v70[4];
     TextColourSlot *o;

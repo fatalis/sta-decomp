@@ -34,10 +34,10 @@ typedef struct {
     UseItemSlot inventory[0x400];
 } UseItemPlayer;
 
-void * PlayerData_Get_2_001C9BA0(void);
-void * Item_GetTable_1_001AFC90(void);
-void Inventory_ChangeCount_1_001CBED0(s16, s32, s32);
-s32 Snd_PlaySe_3_00131600(s32, s8);
+void * PlayerData_Get(void);
+void * Item_GetTable(void);
+void Inventory_ChangeCount(s16, s32, s32);
+s32 Snd_PlaySe(s32, s8);
 
 static inline s32 isTwoHanded(UseItemEntry *e) {
     switch (e->x20) {
@@ -59,13 +59,13 @@ static inline s32 isTwoHanded(UseItemEntry *e) {
 }
 
 static inline u32 activeStatus(s32 status) {
-    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get_2_001C9BA0();
+    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get();
     if (p->x50[status] == 0 && p->x30[status] != 0) return p->x30[status] >> 24;
     return 0;
 }
 
 static inline void clearStatus(s32 status) {
-    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get_2_001C9BA0();
+    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get();
     p->x50[status] = 150;
     p->x30[status] = 0;
 }
@@ -79,7 +79,7 @@ static inline void refillEquipment(UseItemPlayer *player, UseItemEntry *items, s
     player->inventory[itemId].a1 = 0;
 }
 
-s16 Player_UseItem_1_001CAEF0(s16 id) {
+s16 Player_UseItem(s16 id) {
     u8 *slot;
     u8 *useType;
     s32 result;
@@ -93,9 +93,9 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
     s32 itemId;
     Flags8 *statusFlags;
 
-    (s32)Player_GetBodyState_1_001C9B60();
-    player = (UseItemPlayer *)PlayerData_Get_2_001C9BA0();
-    items = (UseItemEntry *)(s32)Item_GetTable_1_001AFC90();
+    (s32)Player_GetBodyState();
+    player = (UseItemPlayer *)PlayerData_Get();
+    items = (UseItemEntry *)(s32)Item_GetTable();
     if (id < 0 || id >= 0x400) return 0;
     if (items[id].category != 0) return 0;
     useFlags = &items[id].x26;
@@ -106,7 +106,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
     } else {
         if (player->inventory[id].a2 <= 0) return 0;
     }
-    result = Door_CheckOpen_0_001B8F70(id);
+    result = Door_CheckOpen(id);
     if (result != 0) return 1;
     switch (*useType) {
     case 3:
@@ -119,7 +119,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
         if (items[id].x26.f.b5 && activeStatus(3)) result |= 4;
         if (items[id].x26.f.b6 && activeStatus(5)) result |= 4;
         if (result == 0) {
-            Msg_ShowById_1_0018B0E0(200);
+            Msg_ShowById(200);
             return 1;
         }
         player->x4 += (s16)items[id].x22;
@@ -134,11 +134,11 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
         if (items[id].x26.f.b4) clearStatus(4);
         if (items[id].x26.f.b5) clearStatus(3);
         if (items[id].x26.f.b6) clearStatus(5);
-        Inventory_ChangeCount_1_001CBED0(id, -1, 0);
-        Msg_Close_1_0018B0C0();
-        Snd_PlaySe_3_00131600(0x13C, 0x7F);
+        Inventory_ChangeCount(id, -1, 0);
+        Msg_Close();
+        Snd_PlaySe(0x13C, 0x7F);
         for (i = 0; i < 3; i++) {
-            if (result & (1 << i)) Sfx_Spawn_2_00169B50(i + 0x1EA, 0, 1, 0);
+            if (result & (1 << i)) Sfx_Spawn(i + 0x1EA, 0, 1, 0);
         }
         return 1;
     case 4:
@@ -149,10 +149,10 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
         if (statusFlags->f.b2) player->x70[3] = 900;
         if (statusFlags->f.b3) player->x70[4] = 900;
         if (statusFlags->f.b4) player->x70[5] = 900;
-        Inventory_ChangeCount_1_001CBED0(id, -1, 0);
-        Msg_Close_1_0018B0C0();
-        Snd_PlaySe_3_00131600(0x140, 0x7F);
-        (s32)Sfx_Spawn_2_00169B50(0x1ED, 0, 1, 0);
+        Inventory_ChangeCount(id, -1, 0);
+        Msg_Close();
+        Snd_PlaySe(0x140, 0x7F);
+        (s32)Sfx_Spawn(0x1ED, 0, 1, 0);
         return 1;
     case 2:
         for (i = 0, slot = (u8 *)player; i <= 6; i++, slot += sizeof(s16)) {
@@ -167,7 +167,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
             }
         }
         if (result == 0) {
-            Msg_ShowById_1_0018B0E0(200);
+            Msg_ShowById(200);
             return 1;
         }
         for (i = 0; i <= 6; i++) {
@@ -183,12 +183,12 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
                 refillEquipment(player, items, itemId, refill);
             }
         }
-        Inventory_ChangeCount_1_001CBED0(id, -1, 0);
-        Msg_Close_1_0018B0C0();
-        Snd_PlaySe_3_00131600(0x13C, 0x7F);
-        (s32)Sfx_Spawn_2_00169B50(0x1EE, 0, 1, 0);
+        Inventory_ChangeCount(id, -1, 0);
+        Msg_Close();
+        Snd_PlaySe(0x13C, 0x7F);
+        (s32)Sfx_Spawn(0x1EE, 0, 1, 0);
         return 1;
     }
-    Msg_ShowById_1_0018B0E0(200);
+    Msg_ShowById(200);
     return result;
 }

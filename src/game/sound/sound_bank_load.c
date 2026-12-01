@@ -4,15 +4,15 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { u8 pad[0xC]; u16 xC; u8 pad2[2]; s32 x10; } H_SndBank_LoadStam_1_0012E6B0;
+typedef struct { u8 pad[0xC]; u16 xC; u8 pad2[2]; s32 x10; } H_SndBank_LoadStam;
 typedef struct {
     s8 on; s8 idx; s8 x2; s8 x3;
     u8 p4[0x7C];
-} Snd_SndBank_RegisterSet_0_0012E640;
+} Snd_SndBank_RegisterSet;
 typedef struct { u8 b0:1; u8 b1:7; } F;
-typedef struct { s32 pad[3]; F f; u8 p[3]; } S_SndBank_UploadIndexed_0_0012E810;
-typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_SndBank_ParseHeader_1_0012E8F0;
-typedef struct { s32 st; s32 p4; s32 p8; Flags8 fC; u8 pD[3]; } S_SndBank_ParseHeader_1_0012E8F0;
+typedef struct { s32 pad[3]; F f; u8 p[3]; } S_SndBank_UploadIndexed;
+typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_SndBank_ParseHeader;
+typedef struct { s32 st; s32 p4; s32 p8; Flags8 fC; u8 pD[3]; } S_SndBank_ParseHeader;
 extern s32 gSoundBankLoadBss_00222BC0[0x2800];
 extern SndCh gSoundBankLoadBss_0022CBC0[];
 extern SndCh gSoundBankLoadBss_0022EB40[];
@@ -36,46 +36,46 @@ extern u32 gSoundBankLoadBss_0022F08C[];
 extern s8 D_00222BC1[];
 extern s8 gSoundBankLoadBss_00222BC4[];
 extern s8 D_00222BC5[];
-s32 SndBank_ParseHeader_1_0012E8F0(Word4 *a0, s32 idx);
+s32 SndBank_ParseHeader(Word4 *a0, s32 idx);
 void sceSdRemoteInit(void);
 s32 sceSdRemote(s32, s32, s32, ...);
-s32 Bgm_Play_0_001D8FC0(void *, void *, void *, s32, s8, s8, Rec10b *);
-void Dma_SprCopy_1_001789E0(void *, s32, s32);
+s32 Bgm_Play(void *, void *, void *, s32, s8, s8, Rec10b *);
+void Dma_SprCopy(void *, s32, s32);
 
-s32 Snd_Init_2_0012DF90(void) {
+s32 Snd_Init(void) {
     s32 s1;
     s32 s0;
     s32 i;
     SndCh *p;
 
-    if (SndDrv_IsInitialized_1_001D8810()) {
-        SndDrv_Shutdown_1_001D8820();
+    if (SndDrv_IsInitialized()) {
+        SndDrv_Shutdown();
     }
-    if (!SndDrv_Bind_2_001D8890()) {
+    if (!SndDrv_Bind()) {
         return 0;
     }
-    Se_Init_1_001DBAC0();
+    Se_Init();
     sceSdRemoteInit();
     sceSdRemote(1, 0x8010, 0x801, 0xFCF);
     s1 = sceSdRemote(1, 0x8040, 0x1B01);
     s0 = sceSdRemote(1, 0x8040, 0x1901);
     sceSdRemote(1, 0x8030, 0x1B01, s1 & ~3);
     sceSdRemote(1, 0x8030, 0x1901, s0 & ~3);
-    Se_AllocIopHeap_0_001DB410();
-    Se_Start_0_001DB7F0();
-    SndDrv_SetParam_0_001D80C0(10, 0x800);
-    Se_Stop_0_001DB780();
-    Se_SetMasterVolume_0_001D9EC0(0x3FFF);
-    Se_SetMode_0_001D9EA0(0xD010);
-    Se_SendCommand_0_001DB700(1, 0);
-    Se_SendCommand_0_001DB700(1, 1);
-    SndDrv_FlushEffects_0_001D8E70();
-    Bgm_Init_0_001D99A0();
-    SndDrv_AllocBuffer_1_001D8F30();
-    SndDrv_SetPortParam_0_001D8EC0(0, SndDrv_AllocIopBuffer_1_001D80E0(0x40000), 0x40000);
-    SndDrv_SetPortParam_0_001D8EC0(1, SndDrv_AllocIopBuffer_1_001D80E0(0x40000), 0x40000);
-    SndDrv_SetReverb_0_001D8F10(0, 1, 0);
-    SndDrv_SetReverb_0_001D8F10(1, 1, 1);
+    Se_AllocIopHeap();
+    Se_Start();
+    SndDrv_SetParam(10, 0x800);
+    Se_Stop();
+    Se_SetMasterVolume(0x3FFF);
+    Se_SetMode(0xD010);
+    Se_SendCommand(1, 0);
+    Se_SendCommand(1, 1);
+    SndDrv_FlushEffects();
+    Bgm_Init();
+    SndDrv_AllocBuffer();
+    SndDrv_SetPortParam(0, SndDrv_AllocIopBuffer(0x40000), 0x40000);
+    SndDrv_SetPortParam(1, SndDrv_AllocIopBuffer(0x40000), 0x40000);
+    SndDrv_SetReverb(0, 1, 0);
+    SndDrv_SetReverb(1, 1, 1);
     gSoundEmitterSbss_00201ED0 = gSoundBankLoadBss_0022EB40;
     gSoundBankLoadBss_0022EBD0[0] = -1;
     gSoundBankLoadBss_0022EBC8[0] = -1;
@@ -141,8 +141,8 @@ s32 Snd_Init_2_0012DF90(void) {
     gSoundBankLoadSbss_00201EC0 = 5000.0f;
     D_00201EC4 = 800.0f;
     bzero(gSoundBankLoadBss_0022EC40, 0xC);
-    SndEmit_Init_1_0012FB80();
-    SndDrv_CallRpcSyncWaitB_2_001D7FD0();
+    SndEmit_Init();
+    SndDrv_CallRpcSyncWaitB();
     return 0;
 }
 
@@ -186,7 +186,7 @@ extern SoundBankParams D_0022EC28 __attribute__((aligned(4)));
 
 #define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-void Snd_LoadBank_1_0012E3C0(void * request_in) {
+void Snd_LoadBank(void * request_in) {
     SoundBankRequest * request = (SoundBankRequest *)request_in;
 
     SoundBankData *data;
@@ -217,8 +217,8 @@ void Snd_LoadBank_1_0012E3C0(void * request_in) {
                         params.param4 = *(s16 *)(payload + 4);
                         params.param6 = (s8)payload[6];
                         params.param7 = (s8)payload[7];
-                        Se_RegisterBank_0_001DA7D0(gSoundBankLoadBss_0022EC3C[0]);
-                        result = Se_RegisterSfx_0_001DA840(params.bank, params.param2, params.param4,
+                        Se_RegisterBank(gSoundBankLoadBss_0022EC3C[0]);
+                        result = Se_RegisterSfx(params.bank, params.param2, params.param4,
                                                           params.param6, params.param7, params.active);
                         if (result < 0) return;
                         gSoundBankLoadBss_0022EC3C[0] = result;
@@ -237,7 +237,7 @@ void Snd_LoadBank_1_0012E3C0(void * request_in) {
 #undef BANK_TAG
 
 
-s32 SndBank_RegisterSet_0_0012E640(s32 arg0_in, s32 arg1) {
+s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
     s8 * arg0 = (s8 *)arg0_in;
 
     s8 *temp_v1;
@@ -249,26 +249,26 @@ s32 SndBank_RegisterSet_0_0012E640(s32 arg0_in, s32 arg1) {
     if (M2C_FIELD(temp_v1, s32 *, 4) == 0) {
         return -1;
     }
-    SndBank_ParseHeader_1_0012E8F0(temp_v1, arg1);
+    SndBank_ParseHeader(temp_v1, arg1);
     gSoundBankLoadBss_0022F040[arg1 * 4] = 0;
     return 0;
 }
 
-s32 SndBank_LoadStam_1_0012E6B0(u8 * a_in) {
-    H_SndBank_LoadStam_1_0012E6B0 * a = (H_SndBank_LoadStam_1_0012E6B0 *)a_in;
+s32 SndBank_LoadStam(u8 * a_in) {
+    H_SndBank_LoadStam * a = (H_SndBank_LoadStam *)a_in;
 
     u8 *p = (u8 *)&a->x10;
     if (a->xC != 4) return -1;
-    SndBank_ParseHeader_1_0012E8F0(p, 0);
+    SndBank_ParseHeader(p, 0);
     p += *(s32 *)p;
     gSoundBankLoadBss_0022F040[0] = 0;
-    while (SndBank_LoadStep_1_0012ED60(p, 0) == 0) {}
+    while (SndBank_LoadStep(p, 0) == 0) {}
     return 0;
 }
 
-void SndCh_StopGroup_1_0012E730(s32 arg0) {
+void SndCh_StopGroup(s32 arg0) {
     s32 n;
-    Snd_SndBank_RegisterSet_0_0012E640 *s;
+    Snd_SndBank_RegisterSet *s;
     s8 *p;
 
     n = 0x3F;
@@ -279,22 +279,22 @@ void SndCh_StopGroup_1_0012E730(s32 arg0) {
         }
         s++;
     }
-    Se_StopGroup_0_001D9EE0(arg0);
+    Se_StopGroup(arg0);
     p = &gSoundBankLoadBss_0022EBC8[arg0];
     if (*p != -1) {
-        Se_FreeBank_1_001DA920(*p);
+        Se_FreeBank(*p);
     }
     *p = -1;
     p = &gSoundBankLoadBss_0022EBC0[arg0];
     if (*p != -1) {
-        Se_UnloadBank_0_001DACB0(*p);
+        Se_UnloadBank(*p);
     }
     *p = -1;
 }
 
 
-s32 SndBank_UploadIndexed_0_0012E810(s32 arg0_in, s32 arg1) {
-    H_SndBank_UploadIndexed_0_0012E810 * arg0 = (H_SndBank_UploadIndexed_0_0012E810 *)arg0_in;
+s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
+    H_SndBank_UploadIndexed * arg0 = (H_SndBank_UploadIndexed *)arg0_in;
 
     s32 i;
     s32 n;
@@ -303,7 +303,7 @@ s32 SndBank_UploadIndexed_0_0012E810(s32 arg0_in, s32 arg1) {
     s32 *d;
 
     d = (s32 *)((s32)arg0->data + ((arg0->xC + 0xF) & ~0xF));
-    f = &((S_SndBank_UploadIndexed_0_0012E810 *)gSoundBankLoadBss_0022F040)[arg1].f;
+    f = &((S_SndBank_UploadIndexed *)gSoundBankLoadBss_0022F040)[arg1].f;
     if (!f->b0) {
         return 0;
     }
@@ -328,7 +328,7 @@ s32 SndBank_UploadIndexed_0_0012E810(s32 arg0_in, s32 arg1) {
 }
 
 
-s32 SndBank_ParseHeader_1_0012E8F0(Word4 *a0, s32 idx) {
+s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
     s32 i;
     s32 *p;
     s32 *end;
@@ -348,18 +348,18 @@ s32 SndBank_ParseHeader_1_0012E8F0(Word4 *a0, s32 idx) {
         p += 2;
     }
     FlushCache(0);
-    ((S_SndBank_ParseHeader_1_0012E8F0 *)gSoundBankLoadBss_0022F040)[idx].fC.f.b0 = 1;
+    ((S_SndBank_ParseHeader *)gSoundBankLoadBss_0022F040)[idx].fC.f.b0 = 1;
     return 0;
 }
 
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
-s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
-    H_SndBank_ParseHeader_1_0012E8F0 * a0 = (H_SndBank_ParseHeader_1_0012E8F0 *)a0_in;
+s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
+    H_SndBank_ParseHeader * a0 = (H_SndBank_ParseHeader *)a0_in;
     u32 idx = (u32)idx_in;
 
-    H_SndBank_ParseHeader_1_0012E8F0 *s3;
-    H_SndBank_ParseHeader_1_0012E8F0 *s2;
+    H_SndBank_ParseHeader *s3;
+    H_SndBank_ParseHeader *s2;
     s32 ret;
     Word4C *s0;
     s32 x0, x1, x2;
@@ -367,8 +367,8 @@ s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
     u16 v;
 
     s0 = &((Word4C *)gSoundBankLoadBss_0022F040)[idx];
-    s3 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)a0 + a0->a);
-    s2 = (H_SndBank_ParseHeader_1_0012E8F0 *)((u8 *)s3 + s3->a);
+    s3 = (H_SndBank_ParseHeader *)((u8 *)a0 + a0->a);
+    s2 = (H_SndBank_ParseHeader *)((u8 *)s3 + s3->a);
     x0 = a0->b;
     x1 = s3->b;
     x2 = s2->b;
@@ -376,12 +376,12 @@ s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
     ret = -1;
     switch (s0->st) {
     case 0:
-        if (Bgm_Play_0_001D8FC0(DATA(s2), DATA(a0), DATA(s3), x1, gSoundBankLoadBss_00222BC0[0], D_00222BC1[0], &b) == 0) {
+        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, gSoundBankLoadBss_00222BC0[0], D_00222BC1[0], &b) == 0) {
             s0->st = 0;
             break;
         }
-        Dma_SprCopy_1_001789E0(gSoundBankLoadBss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
-        if (Bgm_SetTrackParam_0_001D98D0(0, gSoundBankLoadBss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
+        Dma_SprCopy(gSoundBankLoadBss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
+        if (Bgm_SetTrackParam(0, gSoundBankLoadBss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
             s0->st = 0;
             break;
         }
@@ -390,7 +390,7 @@ s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
         break;
     case 1:
         v = D_0022EBD9[0] * 129;
-        if (Bgm_ApplyVolume_0_001D9820(v, v) == 0) {
+        if (Bgm_ApplyVolume(v, v) == 0) {
             s0->st = 0;
             break;
         }
@@ -398,19 +398,19 @@ s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
         ret = 0;
         break;
     case 2:
-        if (Bgm_GetState_0_001D8FB0() == 7) {
+        if (Bgm_GetState() == 7) {
             s0->st = 3;
         } else {
             ret = 0;
             break;
         }
     case 3:
-        if (Bgm_Play_0_001D8FC0(DATA(s2), DATA(a0), DATA(s3), x1, gSoundBankLoadBss_00222BC4[0], D_00222BC5[0], &b) == 0) {
+        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, gSoundBankLoadBss_00222BC4[0], D_00222BC5[0], &b) == 0) {
             s0->st = 0;
             break;
         }
-        Dma_SprCopy_1_001789E0(gSoundBankLoadBss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
-        if (Bgm_SetTrackParam_0_001D98D0(1, gSoundBankLoadBss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
+        Dma_SprCopy(gSoundBankLoadBss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
+        if (Bgm_SetTrackParam(1, gSoundBankLoadBss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
             s0->st = 0;
             break;
         }
@@ -419,12 +419,12 @@ s32 SndBank_TransferStep_0_0012EA00(s32 a0_in, s32 idx_in) {
         break;
     case 4:
         v = D_0022EBD9[0] * 129;
-        Bgm_ApplyVolume_0_001D9820(v, v);
+        Bgm_ApplyVolume(v, v);
         s0->st = 5;
         ret = 0;
         break;
     case 5:
-        if (Bgm_GetState_0_001D8FB0() == 7) {
+        if (Bgm_GetState() == 7) {
             s0->st = 6;
         } else {
             ret = 0;

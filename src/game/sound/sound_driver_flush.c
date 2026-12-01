@@ -7,20 +7,20 @@ extern E gBgmBss_004B9F20[4];
 extern s32 gBgmBss_004B9FA0[];
 void* malloc(u32);
 
-s32 SndDrv_FlushEffects_0_001D8E70(void)
+s32 SndDrv_FlushEffects(void)
 {
     FlushCache(0);
     gSoundDriverFlushSbss_00202308 = 0x3FFF;
     {
         s32 v = gSoundDriverFlushSbss_00202308;
-        SndDrv_CallArgs_2_001D8680(5, 1, 0x50000, v, v);
+        SndDrv_CallArgs(5, 1, 0x50000, v, v);
     }
     gStreamSbss_0020230C = 0;
     FlushCache(0);
     return 1;
 }
 
-void SndDrv_SetPortParam_0_001D8EC0(s32 i, s32 a, s32 b)
+void SndDrv_SetPortParam(s32 i, s32 a, s32 b)
 {
     if (i < 0 || i >= 4)
         return;
@@ -30,12 +30,12 @@ void SndDrv_SetPortParam_0_001D8EC0(s32 i, s32 a, s32 b)
     }
 }
 
-void SndDrv_SetReverb_0_001D8F10(s32 a, s32 b, s32 c)
+void SndDrv_SetReverb(s32 a, s32 b, s32 c)
 {
-    SndDrv_CallArgs_2_001D8680(3, 1, 0x20D0000, a, b, c);
+    SndDrv_CallArgs(3, 1, 0x20D0000, a, b, c);
 }
 
-void SndDrv_AllocBuffer_1_001D8F30(void) {
+void SndDrv_AllocBuffer(void) {
     if (gSoundDriverFlushSbss_00202318 != 0) return;
     gSoundDriverFlushSbss_00202318 = (s32)malloc(0x8040);
     gBgmSbss_00202310 = (gSoundDriverFlushSbss_00202318 + 0x3F) & ~0x3F;

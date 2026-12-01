@@ -22,7 +22,7 @@ static inline s32 payloadOffset(MapChunkData *data, s32 base) {
     return (s32)((u8 *)((u32)data + sizeof(*data)) + ((data->headerSize + 15) & ~15)) - base;
 }
 
-MapChunk * Map_FindChunk_0_001B6190(MapObjArea * index, s32 root_in, s32 base) {
+MapChunk * Map_FindChunk(MapObjArea * index, s32 root_in, s32 base) {
     MapChunk * root = (MapChunk *)root_in;
 
     u32 i;

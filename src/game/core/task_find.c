@@ -16,7 +16,7 @@ extern u8 *gTaskCallbackBss_004BAC30[];
 extern s32 gTaskCallbackBss_004BAC34[];
 extern u32 gTaskCallbackBss_004BAC38[];
 
-struct TaskRecord *Task_Find_0_001E02C0(s32 arg, s16 id, s32 value)
+struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value)
 {
     s32 i;
     struct TaskRecord *record;

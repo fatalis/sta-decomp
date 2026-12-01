@@ -18,7 +18,7 @@ static inline void Dma_Wait(void) {
 }
 
 /* qwc quadwords from src to dst through the scratchpad */
-void Dma_SprCopy_1_001789E0(u32 dst, u32 src, u32 qwc) {
+void Dma_SprCopy(u32 dst, u32 src, u32 qwc) {
     while (qwc > 0x300) {
         REG(D_PCR) = 0xFFFFFC00;
         REG(D_STAT) = 0x200;
@@ -61,7 +61,7 @@ void Dma_SprCopy_1_001789E0(u32 dst, u32 src, u32 qwc) {
 }
 
 /* fill size bytes at dst from the scratchpad */
-void Dma_SprClear_1_00178C00(u32 dst, u32 size) {
+void Dma_SprClear(u32 dst, u32 size) {
     u32 qwc;
 
     while (size >= 0x3000) {
@@ -90,7 +90,7 @@ void Dma_SprClear_1_00178C00(u32 dst, u32 size) {
 }
 
 /* load the scratchpad from gDmaBss_00483100 */
-void Dma_SprInit_1_00178D20(void) {
+void Dma_SprInit(void) {
     REG(D_PCR) = 0xFFFFFC00;
     REG(D_STAT) = 0x200;
     REG(D9 + MADR) = (u32)gDmaBss_00483100;
@@ -102,7 +102,7 @@ void Dma_SprInit_1_00178D20(void) {
 }
 
 void memset(s32 *, s32, s32);        /* extern */
-void Dma_ClearBuffer_1_00178DB0(void) {
+void Dma_ClearBuffer(void) {
     memset(gDmaBss_00483100, 0, 0x3000);
 }
 

@@ -5,7 +5,7 @@ void sceCdMmode(s32);                        /* extern */
 extern s32 gFileBss_002F20C0[];
 extern s32 gFileBss_0030A0D0[];
 
-void Cd_Init_2_0015B040(s32 arg0, s32 arg1) {
+void Cd_Init(s32 arg0, s32 arg1) {
     if ((gCdSbss_00201F84 == 0) || (arg1 != 0)) {
         if (arg0 != 0) {
             do {

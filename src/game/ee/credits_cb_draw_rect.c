@@ -17,7 +17,7 @@ static inline void setRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
     memcpy(rect, &corners, sizeof(*rect));
 }
 
-void CreditsCb_DrawRect_0_001E4460(CreditsNode *node) {
+void CreditsCb_DrawRect(CreditsNode *node) {
     Rect rect;
 
     setRect(&rect, node->image.position[0].x, node->image.position[0].y,
@@ -29,6 +29,6 @@ void CreditsCb_DrawRect_0_001E4460(CreditsNode *node) {
             {node->image.uv[0].x, node->image.uv[0].y},
             {node->image.uv[3].x, node->image.uv[3].y}
         };
-        Gs_DrawSpriteDirect_0_001E52D0(&rect, uv.words, node);
+        Gs_DrawSpriteDirect(&rect, uv.words, node);
     }
 }

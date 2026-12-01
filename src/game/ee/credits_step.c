@@ -3,7 +3,7 @@
 typedef struct { u8 pad0[4]; u32 x4; } Obj;
 extern CreditsState gCreditsLoadBss_004BC2F0;
 extern s64 gSaveSystemStepBss_004BC360[];
-s32 Credits_Step_0_001E3CA0(void) {
+s32 Credits_Step(void) {
     CreditsNode *n;
 
     if (((CreditsNode *)gCreditsLoadBss_004BC2F0.x18) != 0 && ((Obj *)gCreditsLoadBss_004BC2F0.x8) != 0 && ((Obj *)gCreditsLoadBss_004BC2F0.x8)->x4 >= (u32)gCreditsLoadBss_004BC2F0.x4) {

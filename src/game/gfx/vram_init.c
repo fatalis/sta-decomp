@@ -15,9 +15,9 @@ extern G gTextureBss_004830C0;
 extern VramBlk gVramBlocks_0047F0C0[0x100];
 extern TexHashNode gTextureHashBss_004800C0[];
 extern u8 gTextureHashBss_0047F080[];
-s32 Vram_AllocBlock_1_00176FB0(s16);
+s32 Vram_AllocBlock(s16);
 
-void Vram_Init_0_001781A0(s32 a0, s32 a1) {
+void Vram_Init(s32 a0, s32 a1) {
     s32 i;
     s16 j;
     s16 k;
@@ -94,7 +94,7 @@ void Vram_Init_0_001781A0(s32 a0, s32 a1) {
     gVramBlocks_0047F0C0[0].xAh = gTextureBss_004830C0.x4;
     for (k = gTextureBss_004830C0.x1C; k != -1; k = gTextureBss_004830C0.x1C) {
         ((Rec24 *)gVramBlocks_0047F0C0[k].xC)->x22 = -1;
-        Vram_AllocBlock_1_00176FB0(k);
+        Vram_AllocBlock(k);
     }
 }
 

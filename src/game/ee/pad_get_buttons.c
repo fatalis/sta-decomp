@@ -2,7 +2,7 @@
 
 extern PadPort gSoundDriverCallBss_004B6A00[];
 
-s32 Pad_GetButtons_1_001D7AF0(s32 i, s32 j)
+s32 Pad_GetButtons(s32 i, s32 j)
 {
     return gSoundDriverCallBss_004B6A00[i * 4 + j].x68;
 }

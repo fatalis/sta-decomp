@@ -13,14 +13,14 @@ void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 extern const s32 gEndingDrawRodata_00201A70[0x44];
-void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
-void *MenuLayout_GetSub_1_00189020(s32);
-E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
-void * Msg_GetText_2_00195B10(int);
-void Ui_DrawSpriteRotated_1_00182080(f32, s32, s32 *, s32 *, UiColor *, s32);
-s32 Strm_PlayFile_2_00130590(const s32 *, s32, s32);
+void Text_Draw(s32, s32, u32, f32, f32, f32);
+void *MenuLayout_GetSub(s32);
+E_MenuLayout_Get * MenuLayout_Get(s32);
+void * Msg_GetText(int);
+void Ui_DrawSpriteRotated(f32, s32, s32 *, s32 *, UiColor *, s32);
+s32 Strm_PlayFile(const s32 *, s32, s32);
 
-void Ending_DrawText_0_001ED850(void) {
+void Ending_DrawText(void) {
     Rec4c col;
     u32 i;
     L *l;
@@ -28,18 +28,18 @@ void Ending_DrawText_0_001ED850(void) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)gEndingDrawSbss_00202408;
-    l = ((R *)MenuLayout_Get_1_00189050(0))->l;
-    base = MenuLayout_GetSub_1_00189020(0);
+    l = ((R *)MenuLayout_Get(0))->l;
+    base = MenuLayout_GetSub(0);
     for (i = 0; i < l->n; i++) {
         l->e[i].b3F = 1.95f * (f32)(s32)gEndingDrawSbss_00202408;
-        Ui_DrawElemWrap_1_001829A0(&l->e[i], (base + l->e[i].x0 * 8));
+        Ui_DrawElemWrap(&l->e[i], (base + l->e[i].x0 * 8));
     }
-    Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(0x190), 1, col.w, 320.0f, 120.0f, 1.0f);
-    Menu_DrawBackground_0_00187B20(0);
-    Ui_BeginSprites_1_00181420();
+    Text_Draw((s32)Msg_GetText(0x190), 1, col.w, 320.0f, 120.0f, 1.0f);
+    Menu_DrawBackground(0);
+    Ui_BeginSprites();
 }
 
-void Ending_Update_0_001ED9A0(T * a) {
+void Ending_Update(T * a) {
     if (a->x0 == 0x19) {
         gEndingDrawSbss_00202408 = 0.0f;
         gEndingDrawSbss_0020240C = 0.0f;
@@ -79,7 +79,7 @@ void Ending_Update_0_001ED9A0(T * a) {
 }
 
 
-void Ending_Draw_0_001EDAD0(void) {
+void Ending_Draw(void) {
     UiColor c2;
     UiColor c1;
     u32 i;
@@ -88,27 +88,27 @@ void Ending_Draw_0_001EDAD0(void) {
 
     c2.x0 = 0;
     c2.x3 = gEndingDrawSbss_00202414;
-    Ui_DrawSpriteRotated_1_00182080(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &c2, 0);
-    Ui_BeginSprites_1_00181420();
-    list = ((Ctx *)MenuLayout_Get_1_00189050(0))->list;
-    base = (s32)MenuLayout_GetSub_1_00189020(0);
+    Ui_DrawSpriteRotated(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &c2, 0);
+    Ui_BeginSprites();
+    list = ((Ctx *)MenuLayout_Get(0))->list;
+    base = (s32)MenuLayout_GetSub(0);
     for (i = 0; i < list->n; i++) {
         list->e[i].a = 1.95f * gEndingDrawSbss_00202418;
-        Ui_DrawElemWrap_1_001829A0(&list->e[i], (void *)(base + list->e[i].idx * 8));
+        Ui_DrawElemWrap(&list->e[i], (void *)(base + list->e[i].idx * 8));
     }
     c1.x0 = 0x80808080;
     c1.x3 = gEndingDrawSbss_00202418;
-    Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
+    Text_Draw((s32)Msg_GetText(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
 }
 
-void Ending_HandleEvent_0_001EDCC0(A * a) {
+void Ending_HandleEvent(A * a) {
     if (a->x0 == 0x19) {
         gEndingDrawSbss_00202414 = 0.0f;
         gEndingDrawSbss_00202418 = 0.0f;
         gEndingDrawSbss_0020241C = 0.0f;
         gEndingDrawSbss_00202420 = 0;
-        Snd_StopAll_1_0012C320();
-        Strm_PlayFile_2_00130590(gEndingDrawRodata_00201A70, 0, 0);
+        Snd_StopAll();
+        Strm_PlayFile(gEndingDrawRodata_00201A70, 0, 0);
     }
     if (a->x0 == 0x16) {
         switch (gEndingDrawSbss_00202420) {
@@ -140,7 +140,7 @@ void Ending_HandleEvent_0_001EDCC0(A * a) {
             }
             break;
         case 5:
-            Strm_Stop_2_00130440();
+            Strm_Stop();
             a->f14.f.b1 = 1;
             break;
         }

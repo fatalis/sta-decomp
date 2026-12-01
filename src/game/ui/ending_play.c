@@ -20,78 +20,78 @@ typedef struct {
     u64 testb; u64 testbaddr;
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
-void Ending_StaffRoll_2_00194FC0(void);
-void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
-void * Pool_Alloc_3_001288C0(void *, s32);
+void Ending_StaffRoll(void);
+void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
+void * Pool_Alloc(void *, s32);
 void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
-s32 Strm_PlayFile_2_00130590(const s8 *, s32, s32);
+s32 Strm_PlayFile(const s8 *, s32, s32);
 void sceGsSwapDBuff(DBuff *, s32);
 void sceGsSetHalfOffset(DrawEnv1 *, s32, s32, s16);
-void Pool_Free_2_00128580(void *, void *);
+void Pool_Free(void *, void *);
 
 
-void Ending_PlayMovie_2_00194EE0(void * arg0) {
+void Ending_PlayMovie(void * arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
-        GsPkt_EndLayer_1_00155900();
-        Movie_Play_2_0017FF70((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
-        GsPkt_SetLayer_1_00154700(5, 0);
-        GsPkt_EndLayer_1_00155900();
-        Ending_StaffRoll_2_00194FC0();
-        GsPkt_SetLayer_1_00154700(5, 0);
+        GsPkt_EndLayer();
+        Movie_Play((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
+        GsPkt_SetLayer(5, 0);
+        GsPkt_EndLayer();
+        Ending_StaffRoll();
+        GsPkt_SetLayer(5, 0);
         ((BF_14_3_1 *)arg0)->f = 1;
     }
 }
 
-void Ending_OpenLoadMenu_0_00194F60(void * arg0) {
+void Ending_OpenLoadMenu(void * arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
         M2C_FIELD(arg0, s8 *, 8) = 0xA;
-        MenuStack_Push_1_00189ED0(5);
-        LoadMenu_SetFromTitle_0_00193850(1);
+        MenuStack_Push(5);
+        LoadMenu_SetFromTitle(1);
         M2C_FIELD(arg0, s32 *, 4) = 0;
         M2C_FIELD(arg0, s32 *, 0) = 0x1A;
     }
 }
 
-void Ending_StaffRoll_2_00194FC0(void) {
+void Ending_StaffRoll(void) {
     DBuff db;
     s32 x;
     s32 fr;
     s32 i;
 
-    GsPkt_EndLayer_1_00155900();
-    GsPkt_ResetLayer_0_00154AF0();
-    Gfx_FlipBuffers_2_00155370();
-    Gfx_WaitDraw_1_001552A0();
-    Gfx_KickFrame_1_00154B70();
-    GsPkt_DrawClearRect_0_00153D80();
-    GsPkt_ResetLayer_0_00154AF0();
-    Gfx_FlipBuffers_2_00155370();
-    Gfx_WaitDraw_1_001552A0();
+    GsPkt_EndLayer();
+    GsPkt_ResetLayer();
+    Gfx_FlipBuffers();
+    Gfx_WaitDraw();
+    Gfx_KickFrame();
+    GsPkt_DrawClearRect();
+    GsPkt_ResetLayer();
+    Gfx_FlipBuffers();
+    Gfx_WaitDraw();
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
     x = 0;
-    Arc_LoadFile_2_00159DD0(0xC6EE908E, gGameMainBss_00222AF0, &gEndingPlaySbss_00202150, &x);
+    Arc_LoadFile(0xC6EE908E, gGameMainBss_00222AF0, &gEndingPlaySbss_00202150, &x);
     gEndingPlaySbss_00202148 = *gEndingPlaySbss_00202150;
-    gEndingPlaySbss_0020214C = (s32 *)Pool_Alloc_3_001288C0((void *)(gGameMainBss_00222AF0), Credits_InitText_0_001E3AF8(gEndingPlaySbss_00202148));
+    gEndingPlaySbss_0020214C = (s32 *)Pool_Alloc((void *)(gGameMainBss_00222AF0), Credits_InitText(gEndingPlaySbss_00202148));
     gEndingPlaySbss_00202144 = *gEndingPlaySbss_0020214C;
-    Credits_Load_1_001E3B48(gEndingPlaySbss_00202148, gEndingPlaySbss_00202144);
-    Credits_SetSpeed_0_001E3DB8(2);
+    Credits_Load(gEndingPlaySbss_00202148, gEndingPlaySbss_00202144);
+    Credits_SetSpeed(2);
     sceGsSetDefDBuff(&db, 0, 0x280, 0xE0, 3, 0x3A, 1);
     db.clear1.rgbaq = db.clear0.rgbaq = ((u64)0x80 << 24) | ((u64)0x3F800000 << 32);
     FlushCache(0);
-    Strm_PlayFile_2_00130590("\\TARGET\\STA_SR.ADX", 0, 0);
+    Strm_PlayFile("\\TARGET\\STA_SR.ADX", 0, 0);
     fr = sceGsSyncV(0);
 loop:
         FlushCache(0);
         sceGsSwapDBuff(&db, fr);
         sceGsSyncPath(0, 0);
-    if (Credits_Step_0_001E3CA0() == 0) goto flip;
+    if (Credits_Step() == 0) goto flip;
             i = 0;
-            Strm_SetFadeStep_1_001304B0(-0x100);
+            Strm_SetFadeStep(-0x100);
             for (; i < 0x80; i++) {
                 sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
                 fr = !(fr != 0);
-                Strm_Update_1_001304C0();
+                Strm_Update();
                 sceGsSyncV(0);
                 FlushCache(0);
                 sceGsSwapDBuff(&db, fr);
@@ -101,21 +101,21 @@ loop:
 flip:
         sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
         fr = !(fr != 0);
-        Strm_Update_1_001304C0();
+        Strm_Update();
         sceGsSyncV(0);
     goto loop;
 done:
-    Strm_Stop_2_00130440();
-    Pool_Free_2_00128580((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_0020214C));
-    Pool_Free_2_00128580((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_00202150));
-    Gfx_Nop_2_001558F0();
-    Gfx_KickFrame_1_00154B70();
-    GsPkt_SetLayer_1_00154700(5, -2);
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x40, 0x27F0000 | ((u64)0x1BF0000 << 32));
-    GsPkt_SetReg_3_001543E0(0x41, 0x27F0000 | ((u64)0x1BF0000 << 32));
-    GsPkt_SetReg_3_001543E0(0x49, 0);
-    GsPkt_Flush_1_001544C0();
+    Strm_Stop();
+    Pool_Free((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_0020214C));
+    Pool_Free((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_00202150));
+    Gfx_Nop();
+    Gfx_KickFrame();
+    GsPkt_SetLayer(5, -2);
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x40, 0x27F0000 | ((u64)0x1BF0000 << 32));
+    GsPkt_SetReg(0x41, 0x27F0000 | ((u64)0x1BF0000 << 32));
+    GsPkt_SetReg(0x49, 0);
+    GsPkt_Flush();
 }
 
 /* .rodata */

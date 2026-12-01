@@ -9,7 +9,7 @@ extern u32 gScreenFxBeginSbss_00201F04;
 extern u32 gScreenFxBeginSbss_00201F08;
 extern u8 gScreenFxBeginSbss_00201F0C;
 
-void ScreenFx_Begin_0_001329D0(s32 n, s32 w, s32 h) {
+void ScreenFx_Begin(s32 n, s32 w, s32 h) {
     if (!gScreenFxBeginSbss_00201F0C) {
         u32 width = (u16)w;
 
@@ -23,6 +23,6 @@ void ScreenFx_Begin_0_001329D0(s32 n, s32 w, s32 h) {
         gScreenFxBeginSbss_00201F0C = 1;
         gScreenFxBeginSbss_00201EFC = gScreenFxBeginSbss_00201EF8 >> 8;
         gScreenFxDrawSbss_00201F00 = gScreenFxBeginSbss_00201EF8 >> 13;
-        ScreenFx_DrawCopy_0_00132190(w, h);
+        ScreenFx_DrawCopy(w, h);
     }
 }

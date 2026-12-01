@@ -1,7 +1,7 @@
 #include "sdk/math.h"
 
 
-f32 Vec2_Angle_1_00187460(f32 *a, f32 *b)
+f32 Vec2_Angle(f32 *a, f32 *b)
 {
     f32 dx = a[0] - b[0];
     f32 dy = a[1] - b[1];

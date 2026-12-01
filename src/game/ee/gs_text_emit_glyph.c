@@ -46,7 +46,7 @@ extern GlyphState *gGsText_00201E5C;
 extern GlyphStyle *gGsTextStyle_00201E60;
 
 
-s32 GsText_EmitGlyph_1_001E3178(void *data)
+s32 GsText_EmitGlyph(void *data)
 {
     Glyph *glyph = data;
     Vec savedPosition;
@@ -68,11 +68,11 @@ s32 GsText_EmitGlyph_1_001E3178(void *data)
     }
 
     if (gGsTextStyle_00201E60->doubleStrike != 0) {
-        Vu0_CopyQword_3_001DC328(&savedPosition, &gGsTextStyle_00201E60->position);
+        Vu0_CopyQword(&savedPosition, &gGsTextStyle_00201E60->position);
         gGsTextStyle_00201E60->doubleStrike = 0;
-        GsText_EmitGlyph_1_001E3178(glyph);
+        GsText_EmitGlyph(glyph);
         gGsTextStyle_00201E60->doubleStrike = 1;
-        Vu0_CopyQword_3_001DC328(&gGsTextStyle_00201E60->position, &savedPosition);
+        Vu0_CopyQword(&gGsTextStyle_00201E60->position, &savedPosition);
         if (gGsTextStyle_00201E60->scaled != 0) {
             gGsTextStyle_00201E60->scaledPosition.x +=
                 gGsTextStyle_00201E60->scaleX * gGsTextStyle_00201E60->scaledX;
@@ -137,13 +137,13 @@ s32 GsText_EmitGlyph_1_001E3178(void *data)
 
     offset = (f32)gGsTextStyle_00201E60->slant * gGsTextStyle_00201E60->slantWidth
            * gGsTextStyle_00201E60->scaleX;
-    GsText_SetVertex_0_001E3758(&packet, 0, topLeft.x + offset, topLeft.y, uv0.x, uv0.y);
-    GsText_SetVertex_0_001E3758(&packet, 1, bottomRight.x + offset, topLeft.y, uv1.x, uv0.y);
-    GsText_SetVertex_0_001E3758(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);
-    GsText_SetVertex_0_001E3758(&packet, 3, bottomRight.x, bottomRight.y, uv1.x, uv1.y);
+    GsText_SetVertex(&packet, 0, topLeft.x + offset, topLeft.y, uv0.x, uv0.y);
+    GsText_SetVertex(&packet, 1, bottomRight.x + offset, topLeft.y, uv1.x, uv0.y);
+    GsText_SetVertex(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);
+    GsText_SetVertex(&packet, 3, bottomRight.x, bottomRight.y, uv1.x, uv1.y);
     packet.tag = gGsText_00201E5C->tag;
     if (gGsText_00201E5C->packetBase != 0) {
-        GsText_EmitQuad_1_001E3790(&packet);
+        GsText_EmitQuad(&packet);
     }
     if (gGsText_00201E5C->queueCursor != 0) {
         *gGsText_00201E5C->queueCursor++ = packet;

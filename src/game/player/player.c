@@ -24,13 +24,13 @@
 #include "game/effect.h"
 
 
-typedef struct { MdlInst *h; } H_Player_DrawWeapon_0_001BCFF0;
+typedef struct { MdlInst *h; } H_Player_DrawWeapon;
 typedef struct { u128 q[10]; } Big;
 typedef struct { u8 pad0[0x36]; u8 x36[0xB6 - 0x36]; u8 xB6, xB7, xB8, xB9; u8 padBA[4]; u16 xBE; u16 xC0; u8 xC2; } T158;
 typedef struct { u8 pad0[0x1E]; s16 x1E; u8 pad20; s8 x21; s8 x22; u8 pad23[5]; u8 b0:3; u8 b3:1; } N;
 typedef struct { u8 pad0[0x26]; s16 x26; } C8;
 typedef struct { u8 pad0[0xC]; u8 lo:4; u8 hi:4; u8 m:3; } S1;
-typedef struct { u16 a : 7; u16 v : 6; } BF_Player_DrawWeapon_0_001BCFF0_;
+typedef struct { u16 a : 7; u16 v : 6; } BF_Player_DrawWeapon_;
 typedef struct { u8 pad[0xC]; u8 xC; u8 xD; } Q15C;
 typedef struct {
     u16 h[6];
@@ -40,9 +40,9 @@ typedef struct {
     Bits8 f31;
     u8 pad32[0xE];
 } D;
-typedef struct { u8 pad[0x9C]; s16 x9C; } R_Player_DrawWeapon_0_001BCFF0;
-typedef struct { s32 w[9]; s32 hit; s32 pad; u8 *tri; s32 w2[4]; } Res_Player_UpdateEquipSounds_0_001BF940;
-typedef struct { u8 pad[0x18]; s8 *m18; u8 pad1C[0x382]; u16 lo:6; u16 f6:6; u16 b12:1; u16 f13:3; u8 m3A0[0x1F]; u8 m3BF; } P_Player_CheckFrontWall_0_001C1140;
+typedef struct { u8 pad[0x9C]; s16 x9C; } R_Player_DrawWeapon;
+typedef struct { s32 w[9]; s32 hit; s32 pad; u8 *tri; s32 w2[4]; } Res_Player_UpdateEquipSounds;
+typedef struct { u8 pad[0x18]; s8 *m18; u8 pad1C[0x382]; u16 lo:6; u16 f6:6; u16 b12:1; u16 f13:3; u8 m3A0[0x1F]; u8 m3BF; } P_Player_CheckFrontWall;
 typedef struct { u8 pad[0xC]; u8 t:4; u8 r:4; u8 padD[3]; f32 x, y, z; } Tri;
 typedef struct { Vec p; u8 pad10[0x14]; s32 x24; u8 pad28[4]; Tri *x2C; u8 pad30[0x10]; } Hit;
 typedef struct { u8 pad:3; u8 b3:1; u8 rest:4; } BFb;
@@ -50,29 +50,29 @@ typedef struct { u8 pad[0x54]; s16 x54; s16 x56; } T;
 typedef struct { u8 pad[3]; u8 x3; } PlayerEquipEntry;
 typedef struct { u8 pad[0x2C]; f32 x2C; u32 x30; u32 x34; } K;
 typedef struct { u8 b0:4; u8 f:3; u8 b7:1; } F30;
-typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_HandleAttackInput_0_001C1A00;
+typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_HandleAttackInput;
 typedef struct { u8 pad0[0xC]; u8 c0 : 4; u8 c4 : 4; u8 d0 : 3; u8 d3 : 5; } PlayerSlide;
 typedef struct { f32 f[12]; u32 x30; u32 x34; } Out;
 typedef struct { u8 pad0[0x280]; Vec v280; u8 pad290[0x3C0 - 0x290]; Vec v3C0; u8 pad3D0[0x20]; f32 x3F0; f32 x3F4; f32 x3F8; } PlayerFrame;
 typedef struct { u8 b0:1; u8 f1:2; u8 r:5; } B7;
 typedef struct {
     u8 pad[0x3A1]; Bits8 m3A1; u8 pad2[0x3D5 - 0x3A2]; u8 m3D5; Bits8 m3D6; B7 m3D7;
-} S_Player_UpdateMagicState_0_001C6250;
-typedef struct { u8 pad[0x16]; u16 n; } H_Player_UpdateArmBones_0_001C5DE0;
-typedef struct { u16 lo:5; u16 mid:5; u16 rest:6; } B_Player_UpdateArmBones_0_001C5DE0__;
-typedef struct { u8 a; u8 b; B_Player_UpdateArmBones_0_001C5DE0__ q; } E;
+} S_Player_UpdateMagicState;
+typedef struct { u8 pad[0x16]; u16 n; } H_Player_UpdateArmBones;
+typedef struct { u16 lo:5; u16 mid:5; u16 rest:6; } B_Player_UpdateArmBones__;
+typedef struct { u8 a; u8 b; B_Player_UpdateArmBones__ q; } E;
 typedef union {
     u8 b;
     struct { u8 b0:1; u8 b1:2; u8 b3:5; } f;
 } F3;
-typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_UpdateArmBones_0_001C5DE0__;
+typedef struct { u16 h[6]; u8 padC[4]; u8 y[0x20]; F30 f30; u8 pad31[0xF]; } X_Player_UpdateArmBones__;
 typedef union { u128 q[2]; f32 f[8]; } M;
 typedef struct { s16 p0; s16 a[3]; s16 p8; s16 b[3]; } Buf;
 typedef struct { u8 pad[0x20]; f32 x20; f32 x24; } R;
 typedef struct { u8 pad[0xF]; s8 b; s16 h[5]; } PlayerSdata;
-typedef struct { u8 pad[0x10]; f32 x, y, z; } P_Player_UpdateFrame_0_001C9830;
-typedef struct { unsigned int : 3; unsigned int f : 1; } B_Player_IsMoving_0_001C9A80;
-typedef struct { unsigned int : 14; unsigned int f : 4; } B_Player_IsActionLocked_0_001C9AE0;
+typedef struct { u8 pad[0x10]; f32 x, y, z; } P_Player_UpdateFrame;
+typedef struct { unsigned int : 3; unsigned int f : 1; } B_Player_IsMoving;
+typedef struct { unsigned int : 14; unsigned int f : 4; } B_Player_IsActionLocked;
 typedef struct { char pad[0x25]; unsigned char : 1; unsigned char f : 1; } BF_25_1_1;
 extern Flags8 D_00222A50[];
 extern u8 gPlayerBss_004B4C40[0x10];
@@ -130,106 +130,106 @@ extern f32 gPlayerBss_0031724C[];
 extern f32 gPlayerBss_00317250[];
 extern f32 gPlayerBss_0031726C[];
 extern f32 gPlayerBss_00317270[];
-void Player_UpdateEquipSounds_0_001BF940(Actor *a0);
-s32 Player_UpdateHeldItem_0_001BFB70(Actor *a0);
-void Player_UpdatePickup_0_001C0A10(Actor *a, Rec34 *p);
-void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e);
-s32 Player_CheckFrontWall_0_001C1140(void);
-s32 Player_CheckLedge_0_001C13B0(void);
-void Player_UpdateInput_0_001C1900(s8 *arg0, s8 *arg1);
-void Player_HandleAttackInput_0_001C1A00(Actor *a0, K *a1);
-void Player_HandleMagicInput_1_001C2190(Actor *a, Pad *pad);
-void Player_HandleWeaponSwitch_1_001C23E0(Actor *arg0, Arg_Player_DrawWeapon_0_001BCFF0 *arg1);
-void Player_ReadStick_0_001C27C0(s8 *arg0, In_Player_ReadStick_0_001C27C0 *in);
-void Player_UpdateWalk_1_001C2DB0(Actor *a, f32 *in);
-void Player_UpdateTurn_0_001C34F0(s8 *arg0, f32 *a);
-void Player_UpdateFall_0_001C39D0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in, f32 dt);
-void Player_UpdateSlide_0_001C3EF0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in, f32 dt);
-void Player_MapControls_0_001C4760(Actor *a, Out *o);
-void Player_UpdateAttackState_0_001C5FB0(Actor *a);
-void Player_UpdateMagicState_0_001C6250(Actor *a);
-void Player_UpdateSwitchState_0_001C6470(Actor *a);
-void Player_StartAttackMotion_1_001C6590(u8 a0);
-void Player_StartMagicMotion_0_001C69A0(u8 a0);
-void Player_StartSwitchMotion_1_001C6D40(u8 a0);
-void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c);
-s32 Player_ApplyDamage_2_001C8320(s32 n, s32 a1, s32 a2, s32 a3);
-void Camera_LookAt_0_001C89E0(Vec *dir, f32 t);
-void * Mdl_GetFrameData_0_001715B0(void *);
-void Mdl_SetLayerTex_0_0016B2D0(s32, ActorColor, s32, s32);
-void Mdl_DrawLitWrap_0_0016B960(void *, s32, s32, void *, s32, s32);
-void Mdl_DrawMeshesC_1_0016D380(void *, MdlInst *, s8 *, s32, ActorColor, s32);
-void Seg_Init_1_001502A0(Float8 *, f32 *, f32 *, f32);
-s32 Equip_GetSlotItem_1_001CCD90(s32);
-E * MapObj_FindCollider_0_001B1D00(MapObjArea *, void *);
-void Map_LoadArea_1_001B51F0(void *, void *, s32);
+void Player_UpdateEquipSounds(Actor *a0);
+s32 Player_UpdateHeldItem(Actor *a0);
+void Player_UpdatePickup(Actor *a, Rec34 *p);
+void Player_HandleAction(Actor *a, Rec34 *e);
+s32 Player_CheckFrontWall(void);
+s32 Player_CheckLedge(void);
+void Player_UpdateInput(s8 *arg0, s8 *arg1);
+void Player_HandleAttackInput(Actor *a0, K *a1);
+void Player_HandleMagicInput(Actor *a, Pad *pad);
+void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1);
+void Player_ReadStick(s8 *arg0, In_Player_ReadStick *in);
+void Player_UpdateWalk(Actor *a, f32 *in);
+void Player_UpdateTurn(s8 *arg0, f32 *a);
+void Player_UpdateFall(Actor *a, In_Player_UpdateFall *in, f32 dt);
+void Player_UpdateSlide(Actor *a, In_Player_UpdateFall *in, f32 dt);
+void Player_MapControls(Actor *a, Out *o);
+void Player_UpdateAttackState(Actor *a);
+void Player_UpdateMagicState(Actor *a);
+void Player_UpdateSwitchState(Actor *a);
+void Player_StartAttackMotion(u8 a0);
+void Player_StartMagicMotion(u8 a0);
+void Player_StartSwitchMotion(u8 a0);
+void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
+s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
+void Camera_LookAt(Vec *dir, f32 t);
+void * Mdl_GetFrameData(void *);
+void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
+void Mdl_DrawLitWrap(void *, s32, s32, void *, s32, s32);
+void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
+void Seg_Init(Float8 *, f32 *, f32 *, f32);
+s32 Equip_GetSlotItem(s32);
+E * MapObj_FindCollider(MapObjArea *, void *);
+void Map_LoadArea(void *, void *, s32);
 void sceVu0InterVector(void *, void *, void *, f32);
 void sceVu0RotMatrixX(void *, void *, f32);
 void sceVu0RotMatrixY(void *, void *, f32);
 void sceVu0ApplyMatrix(Vec*, void *, Vec*);
 void sceVu0CopyVector(void *, void *);
-s32 MapColl_CapsuleCastAll_1_001B3240(void *, void *, void *, u8, u8);
-s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, u8, u8);
+s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
+s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 void sceVu0ScaleVector(void *, void *, f32);
 void sceVu0AddVector(void *, void *, void *);
 void sceVu0SubVector(Vec*, void *, void *);
 void sceVu0Normalize(void *, void *);
-u8 Enemy_GetAttachMatrix_0_001A5AA0(u16 *, void *, Mtx *);
-void Player_GetForwardVector_2_001456B0(Vec *);
+u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
+void Player_GetForwardVector(Vec *);
 s32 rand(void);
-void Player_RecalcStats_1_001CEDC0(s32);
-s32 Item_GetType_0_001CCDE0(s32);
-void ItemObj_Free_1_001AF4A0(void *);
-Obj3D* ItemObj_Spawn_0_001AE7C0(s32);
-ItemDefinition* Item_GetTable_1_001AFC90(void);
+void Player_RecalcStats(s32);
+s32 Item_GetType(s32);
+void ItemObj_Free(void *);
+Obj3D* ItemObj_Spawn(s32);
+ItemDefinition* Item_GetTable(void);
 void sceVu0CopyMatrix(void *, void *);
-s32 Sfx_GetState_0_001672B0(void *, void *);
-R * Chest_CheckOpen_0_001B9360(void);
+s32 Sfx_GetState(void *, void *);
+R * Chest_CheckOpen(void);
 void sceVu0InversMatrix(f32 (*)[4], f32 *);
-void ItemObj_GetScale_0_001ADBA0(Obj3D *, Vec *);
+void ItemObj_GetScale(Obj3D *, Vec *);
 void sceVu0MulMatrix(f32 *, f32 (*)[4], f32 (*)[4]);
-void ItemObj_GetMatrix_0_001ADC60(s8 *, s8 *);
-s32 Event_CheckTrigger_0_00179F80(Q_Event_FindEnemyByMotion_0_00179E50 *);
-void Inventory_Give_0_001CBCD0(s32);
-s16 Player_UseItem_1_001CAEF0(s32);
+void ItemObj_GetMatrix(s8 *, s8 *);
+s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
+void Inventory_Give(s32);
+s16 Player_UseItem(s32);
 f32 sceVu0InnerProduct(Vec *, Vec *);
-E * Item_GetData_1_001AFC40(s16);
-void Player_CalcAttack_1_001CEBF0(void *, u8*, s8);
-s32 Player_PlayMoveSe_1_001CA4A0(u8, u8);
+E * Item_GetData(s16);
+void Player_CalcAttack(void *, u8*, s8);
+s32 Player_PlayMoveSe(u8, u8);
 void sceVu0OuterProduct(Vec *, Vec *, Vec *);
-s32 MapColl_SphereCastAll_0_001B34B0(void *, void *, void *, u8, u8);
-s32 MapColl_SphereCast_0_001B2B90(void *, void *, void *, u16, u8, u8);
-void Attack_PlaySe_0_001D1E80(s32, s32, Arg_PlayerProc_Collide_0_001C5150 *, s32, s32);
-s32 Attack_SpawnSfx_0_001D1F20(s32, s8 *, s32, s32, Arg_PlayerProc_Collide_0_001C5150 *, s32, s32);
-void Combat_UpdateAttackWrap_0_0013B950(s32, s32, s32, Arg_PlayerProc_Collide_0_001C5150 *, s32, s32);
-void MapObj_SnapToGround_0_001B9F10(f32 *, f32 *, f32, f32);
-f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
-void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
-void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
-void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *, s32);
-s32 Enemy_IsDead_1_0013EEE0(Actor *);
-u16 Enemy_GetMaxHp_2_0013F700(Actor *);
-u16 Rand_Next_3_0015ED20(u32);
+s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
+s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
+void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
+s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
+void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
+void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
+f32 Mdl_GetMotionLength(MdlRes *, u16);
+void Mdl_AnimateWrap(MdlInst *, u16, f32);
+void Mdl_UpdateBoneMatricesCur(void *, void *);
+void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *, s32);
+s32 Enemy_IsDead(Actor *);
+u16 Enemy_GetMaxHp(Actor *);
+u16 Rand_Next(u32);
 void sceVu0RotMatrixZ(MtxF *, MtxF *, f32);
 void sceVu0CameraMatrix(void *, Vec *, Vec *, Vec *);
-void Pool_Free_2_00128580(void *, void *);
-s32 ActorList_FromHandle_1_001A5970(u16 *);
-void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
-void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
-u64 Tex_HashName_2_00177F80(u8 *);
-void *Tex_Find_1_00177AF0(u64, s32 **);
+void Pool_Free(void *, void *);
+s32 ActorList_FromHandle(u16 *);
+void Enemy_UpdateModelMatrix(Actor *);
+void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
+u64 Tex_HashName(u8 *);
+void *Tex_Find(u64, s32 **);
 
-/* Player_DrawWeapon_0_001BCFF0____ */
+/* Player_DrawWeapon____ */
 
-/* Player_DrawWeapon_0_001BCFF0___ */
+/* Player_DrawWeapon___ */
 
-/* Player_DrawWeapon_0_001BCFF0__ */
+/* Player_DrawWeapon__ */
 
 
 
-void Player_DrawWeapon_0_001BCFF0(Actor *o) {
+void Player_DrawWeapon(Actor *o) {
     u32 sv;
-    H_Player_DrawWeapon_0_001BCFF0 *h;
+    H_Player_DrawWeapon *h;
     s32 x;
     s8 *s1;
     s32 i;
@@ -244,22 +244,22 @@ void Player_DrawWeapon_0_001BCFF0(Actor *o) {
     sv = D_00222A50[0].f.b3;
     if (o == NULL) return;
     if (!o->x5A0.f.b0 || !o->x5A0.f.b2) return;
-    h = *(H_Player_DrawWeapon_0_001BCFF0 **)(o->unk518 + 0xB0);
+    h = *(H_Player_DrawWeapon **)(o->unk518 + 0xB0);
     x = *((s32 *)h->h->res);
-    s1 = Mdl_GetFrameData_0_001715B0((void *)(h));
+    s1 = Mdl_GetFrameData((void *)(h));
     o->flags5A1.f.b6 = 1;
     if (!h->h->x24.f.b1) return;
     D_00222A50[0].f.b3 = 1;
     *(Big *)(s1 + 0x10) = (*(Big *)gPlayerBss_004B4C40);
     c = o->def->x240;
     D_00222A50[0].f.b4 = 1;
-    Mdl_SetLayerTex_0_0016B2D0((s32)h, c, 5, 0);
-    GsPkt_BeginAD_3_001545D0();
-    GsPkt_SetReg_3_001543E0(0x40, gGsPacketBss_002F1420[0]);
-    GsPkt_SetReg_3_001543E0(0x41, gGsPacketBss_002F1420[0]);
-    GsPkt_Flush_1_001544C0();
-    Mdl_DrawLitWrap_0_0016B960(s1, 0, x, s1 + 0x280, 0, 2);
-    Fog_ApplyDefault_0_0015B270();
+    Mdl_SetLayerTex((s32)h, c, 5, 0);
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x40, gGsPacketBss_002F1420[0]);
+    GsPkt_SetReg(0x41, gGsPacketBss_002F1420[0]);
+    GsPkt_Flush();
+    Mdl_DrawLitWrap(s1, 0, x, s1 + 0x280, 0, 2);
+    Fog_ApplyDefault();
     for (i = 0; i < o->x78; i++) {
         v = o->x9A[1][i];
         p = o->partDefs[v];
@@ -270,7 +270,7 @@ void Player_DrawWeapon_0_001BCFF0(Actor *o) {
             c2 = p->x60;
         }
         if (!c2.f8.f.b3) {
-            Mdl_DrawMeshesC_1_0016D380((void *)*((s32 *)h->h->res), h->h, s1, i, c2, 0);
+            Mdl_DrawMeshesC((void *)*((s32 *)h->h->res), h->h, s1, i, c2, 0);
         }
         k = o->x9A[2][i];
         p = o->partDefs[k];
@@ -278,17 +278,17 @@ void Player_DrawWeapon_0_001BCFF0(Actor *o) {
         if (k == 0xFF) continue;
         if (e->x164 == 0) continue;
         if (e->x160.f.b2) continue;
-        Seg_Init_1_001502A0(&m, p, &p->r, p->p.w);
-        Sfx_SetColor_0_00167670(e->x164, &m);
-        Sfx_SetTransform_1_001677C0((s8 *)(e->x164), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Seg_Init(&m, p, &p->r, p->p.w);
+        Sfx_SetColor(e->x164, &m);
+        Sfx_SetTransform((s8 *)(e->x164), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
-    GsPkt_CloseChain_1_001549D0();
+    GsPkt_CloseChain();
     D_00222A50[0].f.b3 = sv;
-    Mdl_FlushLayer_0_0016B280();
+    Mdl_FlushLayer();
 }
 
-inline s8 *get_Player_DrawWeapon_0_001BCFF0__(void) {
+inline s8 *get_Player_DrawWeapon__(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -298,12 +298,12 @@ inline s8 *get_Player_DrawWeapon_0_001BCFF0__(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-s32 Player_GetEquipSlot_0_001BD350(s32 a) {
+s32 Player_GetEquipSlot(s32 a) {
     s8 *p;
     s8 *q;
     s32 v;
 
-    p = get_Player_DrawWeapon_0_001BCFF0__();
+    p = get_Player_DrawWeapon__();
     if (p == NULL) {
         return 1;
     }
@@ -314,7 +314,7 @@ s32 Player_GetEquipSlot_0_001BD350(s32 a) {
     if (!((Flags8 *)(q + 0xA8))->f.b0 || !((Flags8 *)(q + 0xA8))->f.b7) {
         return 1;
     }
-    v = (s16)Equip_GetSlotItem_1_001CCD90(4);
+    v = (s16)Equip_GetSlotItem(4);
     if ((v >= 300 && v <= 311) || (v >= 340 && v < 344)) {
         if ((a >= 4 && a <= 14) || (a >= 18 && a < 29)) {
             return 0;
@@ -337,7 +337,7 @@ s32 Player_GetEquipSlot_0_001BD350(s32 a) {
 static inline f32 wrap(f32 x) { f32 t = PI + x; return ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f)) - PI; }
 static inline f32 rad(u32 d) { f32 f = d; return PI * f / 180.0f; }
 
-void Player_UpdateArea_0_001BD4E0(Actor *a) {
+void Player_UpdateArea(Actor *a) {
     ActorCtl *p;
     N *n;
     S1 *s1;
@@ -356,11 +356,11 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
     s1 = (S1 *)p->hitTri;
     (*(MapObjArea ***)&gPlayerSbss_002022BC) = 0;
     if (E80[2] != 0) {
-        n = (N *)MapObj_FindCollider_0_001B1D00(*E80[2], &p->xD0);
+        n = (N *)MapObj_FindCollider(*E80[2], &p->xD0);
         if (n != 0) (*(MapObjArea ***)&gPlayerSbss_002022BC) = E80[2];
     }
     if (E80[3] != 0 && n == 0) {
-        n = (N *)MapObj_FindCollider_0_001B1D00(*E80[3], &p->xD0);
+        n = (N *)MapObj_FindCollider(*E80[3], &p->xD0);
         if (n != 0) (*(MapObjArea ***)&gPlayerSbss_002022BC) = E80[3];
     }
     if (n != 0) {
@@ -368,43 +368,43 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
         e = 0;
         h = (*(MapObjArea ***)&gPlayerSbss_002022BC);
         if (n->x1E != -1) e = &((T158 *)(*h)->x158)->x36[n->x1E * 8];
-        if (e != 0) Map_LoadArea_1_001B51F0((void *)(*h), (void *)(e), n->b3);
+        if (e != 0) Map_LoadArea((void *)(*h), (void *)(e), n->b3);
     } else if (((C8 *)p->base->xC8) != 0) {
         mm = (MapObjArea *)p->base->xC0;
         e = 0;
-        (*(MapObjArea ***)&gPlayerSbss_002022BC) = (MapObjArea **)Map_FindLoaded_0_001B0AE0((s32)mm);
+        (*(MapObjArea ***)&gPlayerSbss_002022BC) = (MapObjArea **)Map_FindLoaded((s32)mm);
         if (((C8 *)p->base->xC8)->x26 != -1) e = &((T158 *)mm->x158)->x36[((C8 *)p->base->xC8)->x26 * 8];
-        if (e != 0) Map_LoadArea_1_001B51F0((void *)(mm), (void *)(e), (s32)(0));
+        if (e != 0) Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
     }
     if ((*(MapObjArea ***)&gPlayerSbss_002022BC) != 0 && (m = *(*(MapObjArea ***)&gPlayerSbss_002022BC)) != 0) {
         if (gSoundSbss_002022B8 != m->id) {
-            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != (*(MapObjArea ***)&gPlayerSbss_002022BC)) MapObj_SendEvent_1_001B0A80(*E80[2], 0);
-            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != (*(MapObjArea ***)&gPlayerSbss_002022BC)) MapObj_SendEvent_1_001B0A80(*E80[3], 0);
-            MapObj_SendEvent_1_001B0A80(m, 1);
-            MapState_SetVisited_0_001AA4C0(m->id);
+            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != (*(MapObjArea ***)&gPlayerSbss_002022BC)) MapObj_SendEvent(*E80[2], 0);
+            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != (*(MapObjArea ***)&gPlayerSbss_002022BC)) MapObj_SendEvent(*E80[3], 0);
+            MapObj_SendEvent(m, 1);
+            MapState_SetVisited(m->id);
             gPlayerSbss_002022DC = 0.0f;
         }
         gSoundSbss_002022B8 = m->id;
         if (gPlayerSbss_002022DC >= 60.0f) f = 1.0f; else f = 1.0f / (60.0f - gPlayerSbss_002022DC);
         col.w = gGsPacketSdata_00201C5C;
-        col.c.r = Lerpf_3_0015DF90(u2f(col.c.r), u2f(((T158 *)m->x158)->xB6), f);
-        col.c.g = Lerpf_3_0015DF90(u2f(col.c.g), u2f(((T158 *)m->x158)->xB7), f);
-        col.c.b = Lerpf_3_0015DF90(u2f(col.c.b), u2f(((T158 *)m->x158)->xB8), f);
-        col.c.a = Lerpf_3_0015DF90(u2f(col.c.a), u2f(((T158 *)m->x158)->xB9), f);
+        col.c.r = Lerpf(u2f(col.c.r), u2f(((T158 *)m->x158)->xB6), f);
+        col.c.g = Lerpf(u2f(col.c.g), u2f(((T158 *)m->x158)->xB7), f);
+        col.c.b = Lerpf(u2f(col.c.b), u2f(((T158 *)m->x158)->xB8), f);
+        col.c.a = Lerpf(u2f(col.c.a), u2f(((T158 *)m->x158)->xB9), f);
         gGsPacketSdata_00201C5C = col.w;
-        k = (f32 *)Map_GetFogEntry_0_001B40F0(m, 0);
-        gPlayerData_001F2080[0] = Lerpf_3_0015DF90(gPlayerData_001F2080[0], k[0], f);
-        gPlayerData_001F2084[0] = Lerpf_3_0015DF90(gPlayerData_001F2084[0], k[1], f);
-        gPlayerData_001F208C[0] = Lerpf_3_0015DF90(gPlayerData_001F208C[0], k[3], f);
-        gPlayerData_001F2090[0] = Lerpf_3_0015DF90(gPlayerData_001F2090[0], k[8], f);
-        gPlayerData_001F2094[0] = Lerpf_3_0015DF90(gPlayerData_001F2094[0], k[9], f);
-        gPlayerData_001F209C[0] = Lerpf_3_0015DF90(gPlayerData_001F209C[0], k[11], f);
-        gPlayerData_001F20C0[0] = Lerpf_3_0015DF90(gPlayerData_001F20C0[0], k[4], f);
-        gPlayerData_001F20C4[0] = Lerpf_3_0015DF90(gPlayerData_001F20C4[0], k[5], f);
-        gPlayerData_001F20C8[0] = Lerpf_3_0015DF90(gPlayerData_001F20C8[0], k[6], f);
-        gPlayerData_001F20D0[0] = Lerpf_3_0015DF90(gPlayerData_001F20D0[0], k[4], f);
-        gPlayerData_001F20D4[0] = Lerpf_3_0015DF90(gPlayerData_001F20D4[0], k[5], f);
-        gPlayerData_001F20D8[0] = Lerpf_3_0015DF90(gPlayerData_001F20D8[0], k[6], f);
+        k = (f32 *)Map_GetFogEntry(m, 0);
+        gPlayerData_001F2080[0] = Lerpf(gPlayerData_001F2080[0], k[0], f);
+        gPlayerData_001F2084[0] = Lerpf(gPlayerData_001F2084[0], k[1], f);
+        gPlayerData_001F208C[0] = Lerpf(gPlayerData_001F208C[0], k[3], f);
+        gPlayerData_001F2090[0] = Lerpf(gPlayerData_001F2090[0], k[8], f);
+        gPlayerData_001F2094[0] = Lerpf(gPlayerData_001F2094[0], k[9], f);
+        gPlayerData_001F209C[0] = Lerpf(gPlayerData_001F209C[0], k[11], f);
+        gPlayerData_001F20C0[0] = Lerpf(gPlayerData_001F20C0[0], k[4], f);
+        gPlayerData_001F20C4[0] = Lerpf(gPlayerData_001F20C4[0], k[5], f);
+        gPlayerData_001F20C8[0] = Lerpf(gPlayerData_001F20C8[0], k[6], f);
+        gPlayerData_001F20D0[0] = Lerpf(gPlayerData_001F20D0[0], k[4], f);
+        gPlayerData_001F20D4[0] = Lerpf(gPlayerData_001F20D4[0], k[5], f);
+        gPlayerData_001F20D8[0] = Lerpf(gPlayerData_001F20D8[0], k[6], f);
         sceVu0InterVector(gPlayerData_001F2070, k + 0x14, gPlayerData_001F2070, f);
         sceVu0InterVector(gMatrixFromData_001F2100, k + 0x10, gMatrixFromData_001F2100, f);
         gMatrixFromData_001F210C[0] = 127.9f;
@@ -417,7 +417,7 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
         sceVu0ApplyMatrix(&v, &mt, &v);
         sceVu0InterVector((Vec *)gPlayerBss_004B4CE0, &v, (Vec *)gPlayerBss_004B4CE0, f);
         gPlayerBss_004B4CEC[0] = 1.0f;
-        gPlayerSdata_00201E24 = Lerpf_3_0015DF90(u2f(gPlayerSdata_00201E24), u2f(((T158 *)m->x158)->xC2), f);
+        gPlayerSdata_00201E24 = Lerpf(u2f(gPlayerSdata_00201E24), u2f(((T158 *)m->x158)->xC2), f);
         gPlayerSbss_002022DC += 1.0f;
         if (n != 0) {
             if (n->x22 != -1) e = m->x188 + n->x22 * 0xA0;
@@ -443,17 +443,17 @@ void Player_UpdateArea_0_001BD4E0(Actor *a) {
 static inline void hit(ActorCtl *p, MtxF *r, MtxF *mp) {
     s8 *o;
     if (!p->x3A1.f.b7 && p->g7 > 10) {
-        o = (void *)Sfx_Spawn_2_00169B50(0x1DD, 0, 0, 0);
+        o = (void *)Sfx_Spawn(0x1DD, 0, 0, 0);
         if (o != 0) {
             sceVu0RotMatrixY(mp, &gMatrixFromData_001F2170, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
             sceVu0CopyVector((Vec *)mp->m[3], (Vec *)r);
-            Sfx_SetTransform_1_001677C0((s8 *)((s32)o), (s8 *)(mp));
-            Player_PlayStepSe_1_001CA2D0(0x10);
+            Sfx_SetTransform((s8 *)((s32)o), (s8 *)(mp));
+            Player_PlayStepSe(0x10);
         }
     }
 }
 
-s32 Player_CheckLadder_0_001BE050(Actor *a) {
+s32 Player_CheckLadder(Actor *a) {
     ActorCtl *p;
     s32 i;
     s32 j;
@@ -473,7 +473,7 @@ s32 Player_CheckLadder_0_001BE050(Actor *a) {
     e.y = -29000.0f;
     memset(&m, 0, 0x40);
     for (i = 0, q = (s8 ***)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll_1_001B3240((void *)((**q)), (void *)(&m), (void *)(&e), 0x80, 1)) {
+        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll((void *)((**q)), (void *)(&m), (void *)(&e), 0x80, 1)) {
             hit(p, &m, &t);
             return 1;
         }
@@ -481,7 +481,7 @@ s32 Player_CheckLadder_0_001BE050(Actor *a) {
     for (i2 = 0, q2 = (s8 ***)(&gMapSbss_00201E80.a + 2); i2 < 2; i2++, q2++) {
         if (*q2 != 0 && (n = **q2) != 0) {
             for (j = 0; j < *(u16 *)(n + 0x6E); j++) {
-                if (!MapColl_CapsuleCast_1_001B2800((void *)(n), (void *)(&m), (void *)(&e), j, 0x80, 1) == 0) {
+                if (!MapColl_CapsuleCast((void *)(n), (void *)(&m), (void *)(&e), j, 0x80, 1) == 0) {
                     hit(p, &m, &t);
                     return 1;
                 }
@@ -492,7 +492,7 @@ s32 Player_CheckLadder_0_001BE050(Actor *a) {
 }
 
 
-s32 Player_CheckCeiling_0_001BE390(s8 *a0) {
+s32 Player_CheckCeiling(s8 *a0) {
     Float8 ray;
     Word16 res;
     s32 j;
@@ -511,7 +511,7 @@ s32 Player_CheckCeiling_0_001BE390(s8 *a0) {
     ray.b[1] += 220.0f;
     memset(&res, 0, 0x40);
     for (i = 0, q = (s32 **)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll_1_001B3240((void *)((void *)(**q)), (void *)(&res), (void *)(&ray), 8, 1) != 0) {
+        if (*q != 0 && **q != 0 && MapColl_CapsuleCastAll((void *)((void *)(**q)), (void *)(&res), (void *)(&ray), 8, 1) != 0) {
             return 1;
         }
     }
@@ -520,7 +520,7 @@ s32 Player_CheckCeiling_0_001BE390(s8 *a0) {
             o = **pp;
             if (o != 0) {
                 for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
-                    if (!MapColl_CapsuleCast_1_001B2800((void *)(o), (void *)(&res), (void *)(&ray), j, 8, 1) == 0) {
+                    if (!MapColl_CapsuleCast((void *)(o), (void *)(&res), (void *)(&ray), j, 8, 1) == 0) {
                         return 1;
                     }
                 }
@@ -530,13 +530,13 @@ s32 Player_CheckCeiling_0_001BE390(s8 *a0) {
     return 0;
 }
 
-static inline s8 *cur_Player_DrawWeapon_0_001BCFF0(void) {
+static inline s8 *cur_Player_DrawWeapon(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-void Player_SpawnStepSfx_0_001BE510(Actor *a0) {
+void Player_SpawnStepSfx(Actor *a0) {
     s8 *s1;
     s32 s0;
     f32 m[16];
@@ -544,34 +544,34 @@ void Player_SpawnStepSfx_0_001BE510(Actor *a0) {
     f32 t, h, n;
 
     s1 = &a0->body->ctl;
-    if (((BF_Player_DrawWeapon_0_001BCFF0_ *)(a0->unk518 + 0x520))->v > 8) {
+    if (((BF_Player_DrawWeapon_ *)(a0->unk518 + 0x520))->v > 8) {
         s0 = 0;
         switch (*(u8 *)(s1 + 0x3BF)) {
         case 0: case 2: case 3: case 4: case 7: case 8: case 9: case 10: case 11: case 12: case 13: case 15: break;
-        case 1: s0 = (s32)(void *)Sfx_Spawn_2_00169B50(0x1DB, 0, 0, 0); break;
-        case 5: s0 = (s32)(void *)Sfx_Spawn_2_00169B50(0x1DE, 0, 0, 0); break;
-        case 6: s0 = (s32)(void *)Sfx_Spawn_2_00169B50(0x1DD, 0, 0, 0); break;
-        case 14: s0 = (s32)(void *)Sfx_Spawn_2_00169B50(0x1DD, 0, 0, 0); break;
+        case 1: s0 = (s32)(void *)Sfx_Spawn(0x1DB, 0, 0, 0); break;
+        case 5: s0 = (s32)(void *)Sfx_Spawn(0x1DE, 0, 0, 0); break;
+        case 6: s0 = (s32)(void *)Sfx_Spawn(0x1DD, 0, 0, 0); break;
+        case 14: s0 = (s32)(void *)Sfx_Spawn(0x1DD, 0, 0, 0); break;
         }
         if (s0 != 0) {
             sceVu0RotMatrixY(m, (s8 *)&gMatrixFromData_001F2170, WRAP(*(f32 *)(*(s8 **)(s1 + 0x18) + 0x24)));
-            c = cur_Player_DrawWeapon_0_001BCFF0();
+            c = cur_Player_DrawWeapon();
             if (c != 0) {
                 sceVu0CopyVector(m + 12, c + 0x40);
             }
             m[13] += 220.0f;
-            Sfx_SetTransform_1_001677C0((s8 *)(s0), (s8 *)(m));
+            Sfx_SetTransform((s8 *)(s0), (s8 *)(m));
         }
-        Player_PlayStepSe_1_001CA2D0(*(u8 *)(s1 + 0x3BF));
+        Player_PlayStepSe(*(u8 *)(s1 + 0x3BF));
     }
-    if (((BF_Player_DrawWeapon_0_001BCFF0_ *)(s1 + 0x3A0))->v >= 20) {
+    if (((BF_Player_DrawWeapon_ *)(s1 + 0x3A0))->v >= 20) {
         t = 30.0f * *(f32 *)(s1 + 0x54);
         h = t / 1000.0f;
         n = h / 2.0f - 9.0f;
         if (n == 0.0f) n = 1.0f;
         s0 = (s32)((h * h) / (1800.0f / n));
         if (s0 > 0) {
-            Player_ApplyDamage_2_001C8320(s0, 1, 1, 1);
+            Player_ApplyDamage(s0, 1, 1, 1);
             *(s32 *)(*(s8 **)(s1 + 0x390) + 0x48) = 60;
         }
     }
@@ -583,15 +583,15 @@ static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
     Vec d;
     Vec r;
     if (((s32)s1->base->xC8) != 0) {
-        Enemy_GetAttachMatrix_0_001A5AA0((u16 *)a0, s1, &m);
+        Enemy_GetAttachMatrix((u16 *)a0, s1, &m);
         sceVu0SubVector(&d, v, &s1->base->x100);
         d.w = 1.0f;
         sceVu0ApplyMatrix(&r, &m, &d);
         sceVu0AddVector(v, &s1->base->x100, &r);
-        Player_GetForwardVector_2_001456B0(&d);
+        Player_GetForwardVector(&d);
         d.w = 0.0f;
         sceVu0ApplyMatrix(&r, &m, &d);
-        a0->body->rot.y = Vec_YawAngle_2_0013FC10(&r);
+        a0->body->rot.y = Vec_YawAngle(&r);
     }
     v->y -= 220.0f;
     s1->pos.x = v->x;
@@ -599,12 +599,12 @@ static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
     if (!(fabsf(s1->pos.y - v->y) <= 100.0f)) {
         s1->pos.y = v->y;
     } else {
-        s1->pos.y = Lerpf_3_0015DF90(s1->pos.y, v->y, 0.5f);
+        s1->pos.y = Lerpf(s1->pos.y, v->y, 0.5f);
     }
-    Player_UpdateArea_0_001BD4E0(a0);
+    Player_UpdateArea(a0);
     s1->x3A4 *= 0.8f;
     if (!(s1->x3A4 <= -0.002f)) s1->x3A4 = 0.0f;
-    Player_SpawnStepSfx_0_001BE510(a0);
+    Player_SpawnStepSfx(a0);
     s1->x50.y = 0.0f;
     s1->x3A2.f.b0 = 1;
     s1->g7 = 0;
@@ -624,7 +624,7 @@ static inline void push(ActorCtl *s1) {
     }
 }
 
-void PlayerProc_UpdateMove_0_001BE7B0(Actor *a0) {
+void PlayerProc_UpdateMove(Actor *a0) {
     ActorCtl *s1;
     u16 n;
     s8 *t;
@@ -662,17 +662,17 @@ void PlayerProc_UpdateMove_0_001BE7B0(Actor *a0) {
             if (s1->e13 > 5) s1->e6 = 0;
         }
     }
-    if (Player_CheckLadder_0_001BE050(a0)) {
-        ScreenFx_EnableWeather_0_00159500(1);
+    if (Player_CheckLadder(a0)) {
+        ScreenFx_EnableWeather(1);
         s1->h7 = 1;
         if (s1->x3AC == 0) {
-            (void *)Sfx_Spawn_2_00169B50(0x1F0, 0, 1, 0);
+            (void *)Sfx_Spawn(0x1F0, 0, 1, 0);
             s1->x3AC = rand() % 30 + 30;
         } else {
             s1->x3AC--;
         }
     } else {
-        ScreenFx_EnableWeather_0_00159500(0);
+        ScreenFx_EnableWeather(0);
         s1->h7 = 0;
     }
     if (!(s1->pos.x <= 29000.0f)) s1->pos.x = 29000.0f;
@@ -681,11 +681,11 @@ void PlayerProc_UpdateMove_0_001BE7B0(Actor *a0) {
     if (s1->pos.y < -29000.0f) s1->pos.y = -29000.0f;
     if (!(s1->pos.z <= 29000.0f)) s1->pos.z = 29000.0f;
     if (s1->pos.z < -29000.0f) s1->pos.z = -29000.0f;
-    if (!(s1->pos.y < 18000.0f) || Player_CheckCeiling_0_001BE390(a0)) Player_AddExp_0_001CEAA0(-9999);
+    if (!(s1->pos.y < 18000.0f) || Player_CheckCeiling(a0)) Player_AddExp(-9999);
 }
 #undef E80
 
-static inline void reset_Player_DrawWeapon_0_001BCFF0_(void) {
+static inline void reset_Player_DrawWeapon_(void) {
     ActorCtl *p;
     s8 *base;
     if (gPlayerSbss_002022E4 == NULL) {
@@ -696,7 +696,7 @@ static inline void reset_Player_DrawWeapon_0_001BCFF0_(void) {
         p = (ActorCtl *)(base + 0x180);
     }
     if (p != NULL) {
-        Player_SetArmMotion_1_001C7020(0.0f, 0.0f, 0, 0, 1.0f);
+        Player_SetArmMotion(0.0f, 0.0f, 0, 0, 1.0f);
         p->x3CC = 0;
         p->x3CD = 0;
         p->x3CE = 0;
@@ -717,7 +717,7 @@ static inline s32 flag1(void) {
     return p->x3D6.f.b1;
 }
 
-void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
+void PlayerProc_Update(Actor *a0, f32 dt) {
     ActorCtl *q;
     ActorCtl *s;
     s32 o394;
@@ -738,16 +738,16 @@ void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
         q = (ActorCtl *)(a0->unk518 + 0x180);
         sceVu0CopyVector(&q->x50, &gZeroVec_003139A0);
         q->x50.y -= 3920.0f * dt;
-        reset_Player_DrawWeapon_0_001BCFF0_();
-        q->body->rot.x = Lerpf_3_0015DF90(q->body->rot.x, 1.5707964f, (u2f(q->x41E) / 90.0f) * (u2f(q->x41E) / 90.0f));
+        reset_Player_DrawWeapon_();
+        q->body->rot.x = Lerpf(q->body->rot.x, 1.5707964f, (u2f(q->x41E) / 90.0f) * (u2f(q->x41E) / 90.0f));
         if (q->x41E > 0x2D) {
-            Game_TryRequestEvent_0_0012C110(0x28);
+            Game_TryRequestEvent(0x28);
         } else {
             q->x41E++;
         }
         return;
     }
-    Player_UpdateHeldItem_0_001BFB70(a0);
+    Player_UpdateHeldItem(a0);
     q = Player_GetCtl();
     if (q != 0) {
         if (q->x444 <= 0.0f) {
@@ -760,26 +760,26 @@ void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
             q->x444 -= 1.0f;
         }
     }
-    if (!Game_GetBusy_0_0012C020() && !mode()) {
-        PlayerData_TickStatus_0_001CE2D0();
-        Player_UpdateMp_1_001CDF80();
-        PlayerData_ResetCounters_0_001CEBA0();
-        Player_UpdateRegen_1_001CD6C0();
+    if (!Game_GetBusy() && !mode()) {
+        PlayerData_TickStatus();
+        Player_UpdateMp();
+        PlayerData_ResetCounters();
+        Player_UpdateRegen();
     }
     s->x420 = -1;
     s->x421 = -1;
-    if (Player_GetLevelInfo_0_001CD980(&s->x420, &s->x421)) {
+    if (Player_GetLevelInfo(&s->x420, &s->x421)) {
         s->x422++;
     } else {
         s->x422 = 0;
     }
-    Player_UpdateStatusEffects_0_001C9FF0();
-    Player_RecalcStats_1_001CEDC0(3);
-    Player_RefreshEquipModel_0_001CEA50(0);
+    Player_UpdateStatusEffects();
+    Player_RecalcStats(3);
+    Player_RefreshEquipModel(0);
     memset(buf, 0, 0x38);
-    if (!Game_GetBusy_0_0012C020()) {
+    if (!Game_GetBusy()) {
         if (!D_00222A52[0].f.b2 || D_00222A11[0] != 0) {
-            Player_MapControls_0_001C4760(a0, buf);
+            Player_MapControls(a0, buf);
         }
     }
     if (s->x3AF < 0x2D) {
@@ -787,20 +787,20 @@ void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
         s->x3AF++;
     }
     if (s->x3A2.f.b1) {
-        Camera_LookAt_0_001C89E0(s->x400, s->x37C);
+        Camera_LookAt(s->x400, s->x37C);
     }
-    if (!Game_GetBusy_0_0012C020() && !mode()) {
+    if (!Game_GetBusy() && !mode()) {
         if (s->w22) {
-            Player_UpdateSlide_0_001C3EF0(a0, buf, dt);
+            Player_UpdateSlide(a0, buf, dt);
         } else if (s->x3A0.f.b0) {
-            Player_UpdateFall_0_001C39D0(a0, buf, dt);
+            Player_UpdateFall(a0, buf, dt);
         } else if (!s->x3A2.f.b0) {
-            Player_UpdateTurn_0_001C34F0(a0, buf);
+            Player_UpdateTurn(a0, buf);
         } else {
-            Player_UpdateWalk_1_001C2DB0(a0, buf);
+            Player_UpdateWalk(a0, buf);
         }
-        Player_ReadStick_0_001C27C0(a0, buf);
-        Player_UpdateInput_0_001C1900(a0, buf);
+        Player_ReadStick(a0, buf);
+        Player_UpdateInput(a0, buf);
     } else {
         sceVu0CopyVector(&s->x50, &gZeroVec_003139A0);
         s->x50.y -= 3920.0f * dt;
@@ -812,32 +812,32 @@ void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
         s->body->rot.x = 0.6108653f;
     }
     if (s->w14 || s->w18) {
-        Player_UpdatePickup_0_001C0A10(a0, buf);
+        Player_UpdatePickup(a0, buf);
     } else {
-        Player_HandleAction_0_001C0E60(a0, buf);
+        Player_HandleAction(a0, buf);
     }
-    Player_UpdateEquipSounds_0_001BF940(a0);
+    Player_UpdateEquipSounds(a0);
     if (a0 != 0 && (((Flags8 *)a0)[0x5A0].b & 1) && ((Flags8 *)a0)[0x5A0].f.b2) {
-        t = Mdl_GetFrameData_0_001715B0((void *)((void *)(*(s32 *)(a0->unk518 + 0xB0))));
+        t = Mdl_GetFrameData((void *)((void *)(*(s32 *)(a0->unk518 + 0xB0))));
         for (i = 0; i < a0->x78; i++) {
-            ((Flags8 *)(t + (i + 1) * 0x140))[0x1F8].f.b3 = !Player_GetEquipSlot_0_001BD350(i);
+            ((Flags8 *)(t + (i + 1) * 0x140))[0x1F8].f.b3 = !Player_GetEquipSlot(i);
         }
     }
-    if (!Game_GetBusy_0_0012C020() && !mode()) {
+    if (!Game_GetBusy() && !mode()) {
         if (s->x3CF != 1) {
-            Player_ApplyEquipVisualB_0_001CE4B0(s);
+            Player_ApplyEquipVisualB(s);
         }
-        Player_ApplyEquipVisualA_0_001CE370(s);
+        Player_ApplyEquipVisualA(s);
         if (!(s->x374 <= 0.0f)) {
             s->x374 -= 1.0f;
         }
     }
-    if (s->x3D4 && ItemType_IsMagic_0_001D1E00(s->w0) && !flag1()) {
+    if (s->x3D4 && ItemType_IsMagic(s->w0) && !flag1()) {
         s->x3D0 = s->x3D0 + 0.1f * (0.17453294f - s->x3D0);
     } else {
         s->x3D0 = s->x3D0 + 0.1f * -s->x3D0;
     }
-    if (!Game_GetBusy_0_0012C020() && !mode()) {
+    if (!Game_GetBusy() && !mode()) {
         sceVu0AddVector(&s->x50, &s->x50, &s->v3F0);
     }
     sceVu0CopyVector(&s->v3F0, &gZeroVec_003139A0);
@@ -845,21 +845,21 @@ void PlayerProc_Update_0_001BEFA0(Actor *a0, f32 dt) {
         s->x3BE--;
     }
     s->x3A1.f.b6 = 0;
-    if (ItemType_IsWeapon_0_001D1D50(s->w0)) {
-        v = ItemType_IsMagic_0_001D1E00(s->w0) ? 2 : 1;
+    if (ItemType_IsWeapon(s->w0)) {
+        v = ItemType_IsMagic(s->w0) ? 2 : 1;
     } else {
         v = 0;
     }
     s->i5 = v;
     if (o394 != s->x394 || o395 != s->x395) {
-        Hud_ClearTimers_0_0019A840();
+        Hud_ClearTimers();
     }
 }
 #undef E80
 
 
 
-void Player_UpdateEquipSounds_0_001BF940(Actor *a0) {
+void Player_UpdateEquipSounds(Actor *a0) {
     ActorCtl *s = &a0->body->ctl;
     Obj3D *o;
     Obj3D *p;
@@ -886,7 +886,7 @@ void Player_UpdateEquipSounds_0_001BF940(Actor *a0) {
             o->xA8.f.b7 = 1;
         }
         o->xA8.f.b2 = 1;
-        if (!o->xA9.f.b3 && !Snd_BindMapSe_0_0012DA90()) {
+        if (!o->xA9.f.b3 && !Snd_BindMapSe()) {
             o->xA9.f.b3 = 1;
         }
     }
@@ -897,13 +897,13 @@ void Player_UpdateEquipSounds_0_001BF940(Actor *a0) {
         p->xA9.f.b0 = 1;
         p->xA9.f.b3 = 0;
     }
-    s->x39C = Item_GetType_0_001CCDE0(Equip_GetSlotItem_1_001CCD90(s->status->p0));
-    if (ItemType_IsWeapon_0_001D1D50(s->x39C)) {
-        s->x396u = ((u8 *)PlayerData_GetEquipEntry_0_001D1E10())[3];
+    s->x39C = Item_GetType(Equip_GetSlotItem(s->status->p0));
+    if (ItemType_IsWeapon(s->x39C)) {
+        s->x396u = ((u8 *)PlayerData_GetEquipEntry())[3];
     }
 }
 
-static inline ActorCtl *get_Player_UpdateEquipSounds_0_001BF940_(void) {
+static inline ActorCtl *get_Player_UpdateEquipSounds_(void) {
     ActorCtl *r;
     s8 *base;
     if (gPlayerSbss_002022E4 == NULL) {
@@ -915,7 +915,7 @@ static inline ActorCtl *get_Player_UpdateEquipSounds_0_001BF940_(void) {
     }
     return r;
 }
-static inline void reset_Player_UpdateEquipSounds_0_001BF940(void) {
+static inline void reset_Player_UpdateEquipSounds(void) {
     ActorCtl *p;
     s8 *base;
     if (gPlayerSbss_002022E4 == NULL) {
@@ -926,7 +926,7 @@ static inline void reset_Player_UpdateEquipSounds_0_001BF940(void) {
         p = (ActorCtl *)(base + 0x180);
     }
     if (p != NULL) {
-        Player_SetArmMotion_1_001C7020(0.0f, 0.0f, 0, 0, 1.0f);
+        Player_SetArmMotion(0.0f, 0.0f, 0, 0, 1.0f);
         p->x3CC = 0;
         p->x3CD = 0;
         p->x3CE = 0;
@@ -937,7 +937,7 @@ static inline void reset_Player_UpdateEquipSounds_0_001BF940(void) {
     }
 }
 
-s32 Player_UpdateHeldItem_0_001BFB70(Actor *a0) {
+s32 Player_UpdateHeldItem(Actor *a0) {
     ActorCtl *s = &a0->body->ctl;
     s32 n;
     s16 m;
@@ -945,25 +945,25 @@ s32 Player_UpdateHeldItem_0_001BFB70(Actor *a0) {
     n = s->status->x80;
     if (n != s->x3B8 || s->x3C0 == NULL) {
         if (s->x3C0 != NULL) {
-            if (!s->status->p0) Snd_StopStream3_0_0012DA80();
-            ItemObj_Free_1_001AF4A0((void *)(s->x3C0));
+            if (!s->status->p0) Snd_StopStream3();
+            ItemObj_Free((void *)(s->x3C0));
             s->x3C0 = NULL;
         }
         if (n != -1) {
-            s->x3C0 = ItemObj_Spawn_0_001AE7C0(n);
+            s->x3C0 = ItemObj_Spawn(n);
         } else {
-            s->x3C0 = ItemObj_Spawn_0_001AE7C0(0x3FF);
+            s->x3C0 = ItemObj_Spawn(0x3FF);
         }
         s->x3B8 = n;
-        if (!s->status->p0) reset_Player_UpdateEquipSounds_0_001BF940();
+        if (!s->status->p0) reset_Player_UpdateEquipSounds();
     }
     n = s->status->x82;
-    if (ItemType_GetCategory_0_001D1CB0(Item_GetType_0_001CCDE0(s->status->x80))) {
+    if (ItemType_GetCategory(Item_GetType(s->status->x80))) {
         if (s->x3C4 != NULL) {
-            Snd_StopStream3_0_0012DA80();
-            ItemObj_Free_1_001AF4A0((void *)(s->x3C4));
+            Snd_StopStream3();
+            ItemObj_Free((void *)(s->x3C4));
             s->x3C4 = NULL;
-            if (s->status->p0) reset_Player_UpdateEquipSounds_0_001BF940();
+            if (s->status->p0) reset_Player_UpdateEquipSounds();
         }
         s->x3BA = n;
         s->status->p0 = 0;
@@ -971,30 +971,30 @@ s32 Player_UpdateHeldItem_0_001BFB70(Actor *a0) {
         m = n;
         if (m != s->x3BA || s->x3C4 == NULL) {
             if (s->x3C4 != NULL) {
-                if (s->status->p0) Snd_StopStream3_0_0012DA80();
-                ItemObj_Free_1_001AF4A0((void *)(s->x3C4));
+                if (s->status->p0) Snd_StopStream3();
+                ItemObj_Free((void *)(s->x3C4));
                 s->x3C4 = NULL;
             }
             if (m != -1) {
-                s->x3C4 = ItemObj_Spawn_0_001AE7C0(n);
+                s->x3C4 = ItemObj_Spawn(n);
             } else {
-                s->x3C4 = ItemObj_Spawn_0_001AE7C0(0x3FF);
+                s->x3C4 = ItemObj_Spawn(0x3FF);
             }
             s->x3BA = n;
-            if (s->status->p0) reset_Player_UpdateEquipSounds_0_001BF940();
+            if (s->status->p0) reset_Player_UpdateEquipSounds();
         }
     }
     n = s->status->x88;
     if (n != -1) {
         if (n != s->x3BC || s->x3C8 == NULL) {
-            if (s->x3C8 != NULL) ItemObj_Free_1_001AF4A0((void *)(s->x3C8));
-            s->x3C8 = ItemObj_Spawn_0_001AE7C0(n);
-            reset_Player_UpdateEquipSounds_0_001BF940();
+            if (s->x3C8 != NULL) ItemObj_Free((void *)(s->x3C8));
+            s->x3C8 = ItemObj_Spawn(n);
+            reset_Player_UpdateEquipSounds();
         }
         s->x3BC = n;
     } else {
         if (s->x3C8 != NULL) {
-            ItemObj_Free_1_001AF4A0((void *)(s->x3C8));
+            ItemObj_Free((void *)(s->x3C8));
             s->x3C8 = NULL;
         }
         s->x3BC = -1;
@@ -1003,7 +1003,7 @@ s32 Player_UpdateHeldItem_0_001BFB70(Actor *a0) {
 }
 
 
-void Player_FireWeapon_0_001C0020(Actor *a) {
+void Player_FireWeapon(Actor *a) {
     D d;
     Mtx m;
     ActorCtl *p;
@@ -1013,14 +1013,14 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     u16 *c;
 
     p = &a->body->ctl;
-    tbl = Item_GetTable_1_001AFC90();
-    j = i = (s16)Equip_GetSlotItem_1_001CCD90(6);
+    tbl = Item_GetTable();
+    j = i = (s16)Equip_GetSlotItem(6);
     if (i != -1 && p->x397 > 0) {
     c = &((u16 (*)[0x48])&tbl->x42)[j][0];
     if (*c <= p->status->x6 && p->x374 <= 0.0f) {
-    p->x378 = (void *)Sfx_Spawn_2_00169B50(tbl[j].x40uh, 0, 0, 0);
+    p->x378 = (void *)Sfx_Spawn(tbl[j].x40uh, 0, 0, 0);
     if (p->x378 != NULL) {
-    Equip_DamageWeapon_0_001CC450(p->x460[5]);
+    Equip_DamageWeapon(p->x460[5]);
     p->status->x6 -= *c;
     p->x397--;
     p->x39A = 0;
@@ -1030,8 +1030,8 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
     sceVu0CopyVector(&m.m[3], &p->body->pos.x);
     m.m[3].w = 1.0f;
-    Sfx_SetTransform_1_001677C0((s8 *)((s32)p->x378), (s8 *)(&m));
-    Sfx_SetOwner_1_00167600(p->x378, a);
+    Sfx_SetTransform((s8 *)((s32)p->x378), (s8 *)(&m));
+    Sfx_SetOwner(p->x378, a);
     memset(&d, 0, 0x40);
     d.h[0] = p->x470[0] / tbl[i].x57;
     d.h[1] = p->x470[1] / tbl[i].x57;
@@ -1046,30 +1046,30 @@ void Player_FireWeapon_0_001C0020(Actor *a) {
     d.w[4] = tbl[i].x47;
     d.w[5] = tbl[i].x49;
     d.f31.b1 = 1;
-    Sfx_GetState_0_001672B0((void *)(p->x378), (void *)(&d));
+    Sfx_GetState((void *)(p->x378), (void *)(&d));
     p->x3A2.f.b3 = 1;
     }
     }
     }
 }
 
-s32 Player_TryPickup_0_001C0550(Actor *a0) {
+s32 Player_TryPickup(Actor *a0) {
     ActorCtl *s;
-    R_Player_DrawWeapon_0_001BCFF0 *r;
+    R_Player_DrawWeapon *r;
     s = (ActorCtl *)(a0->unk518 + 0x180);
     ((void *)s->x414) = 0;
-    r = ItemObj_FindPickTarget_0_001AC3E0();
+    r = ItemObj_FindPickTarget();
     if (r) {
-        if (Inventory_CanCarry_0_001CBE40(r->x9C)) {
+        if (Inventory_CanCarry(r->x9C)) {
             s->w14 = 1;
             s->w18 = 0;
             ((void *)s->x414) = r;
         } else {
-            Msg_ShowById_1_0018B0E0(0xCC);
+            Msg_ShowById(0xCC);
         }
         return 1;
     }
-    r = Chest_CheckOpen_0_001B9360();
+    r = Chest_CheckOpen();
     if (r) {
         s->w14 = 1;
         s->w18 = 0;
@@ -1080,7 +1080,7 @@ s32 Player_TryPickup_0_001C0550(Actor *a0) {
 }
 
 
-void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n) {
+void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n) {
     f32 m2[4][4];
     f32 m1[4][4];
     f32 w[4];
@@ -1095,7 +1095,7 @@ void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n) {
     sceVu0ApplyMatrix(w, m1, w);
     sceVu0AddVector(m1[3], m1[3], w);
     sceVu0CopyMatrix(m2, (f32 *)&gMatrixFromData_001F2170);
-    ItemObj_GetScale_0_001ADBA0((Obj3D *)(a1), (Vec *)(v));
+    ItemObj_GetScale((Obj3D *)(a1), (Vec *)(v));
     m2[0][0] = v[0];
     m2[1][1] = v[1];
     m2[2][2] = v[2];
@@ -1110,7 +1110,7 @@ void Player_GetHandMatrix_1_001C0660(f32 *out, s32 a1, s32 flag, u32 n) {
 }
 
 
-void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
+void Player_BlendHandMatrix(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
     f32 m[4][4];
     f32 c[4];
     f32 b[4];
@@ -1121,27 +1121,27 @@ void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, 
     f32 v[4];
 
     if (flag == 0) {
-        ItemObj_GetMatrix_0_001ADC60((s8 *)a1, (s8 *)m);
+        ItemObj_GetMatrix((s8 *)a1, (s8 *)m);
         sceVu0CopyVector(c, m[3]);
-        Mtx_ToQuat_2_0015E290(q1, m);
-        Player_GetHandMatrix_1_001C0660(m, a1, 0, a2);
+        Mtx_ToQuat(q1, m);
+        Player_GetHandMatrix(m, a1, 0, a2);
         sceVu0CopyVector(b, m[3]);
-        Mtx_ToQuat_2_0015E290(q2, m);
+        Mtx_ToQuat(q2, m);
         sceVu0InterVector(v, b, c, t);
         v[3] = 1.0f;
-        ItemObj_GetScale_0_001ADBA0((Obj3D *)(a1), (Vec *)(s));
+        ItemObj_GetScale((Obj3D *)(a1), (Vec *)(s));
         sceVu0CopyMatrix(m, (f32 *)&gMatrixFromData_001F2170);
         m[0][0] = s[0];
         m[1][1] = s[1];
         m[2][2] = s[2];
-        Quat_Slerp_2_0015DFA0(q, q1, q2, t);
-        Quat_ToMatrix_2_0015E180(out, q);
+        Quat_Slerp(q, q1, q2, t);
+        Quat_ToMatrix(out, q);
         sceVu0MulMatrix(out, m, out);
         sceVu0CopyVector(out[3], v);
     } else {
-        Player_GetHandMatrix_1_001C0660(m, a1, 0, a2);
+        Player_GetHandMatrix(m, a1, 0, a2);
         sceVu0CopyVector(c, m[3]);
-        Player_GetHandMatrix_1_001C0660(m, a1, 1, a2);
+        Player_GetHandMatrix(m, a1, 1, a2);
         sceVu0CopyVector(b, m[3]);
         sceVu0InterVector(v, b, c, t);
         v[3] = 1.0f;
@@ -1152,7 +1152,7 @@ void Player_BlendHandMatrix_0_001C0860(f32 (*out)[4], s32 a1, s32 a2, s32 flag, 
 
 
 
-void Player_UpdatePickup_0_001C0A10(Actor *a, Rec34 *p) {
+void Player_UpdatePickup(Actor *a, Rec34 *p) {
     ActorCtl *s = &a->body->ctl;
     Obj3D *o = s->x414;
     u8 n;
@@ -1171,28 +1171,28 @@ go:
     if (n != 0) {
         if (s->w13) {
             q = 1.0f - n / 15.0f;
-            Player_BlendHandMatrix_0_001C0860(o, (s32)o, 0, 0, q * q);
+            Player_BlendHandMatrix(o, (s32)o, 0, 0, q * q);
         } else {
             q = n / 15.0f;
-            Player_BlendHandMatrix_0_001C0860(o, (s32)o, gPlayerSbss_002022EC, 1, q * (2.0f - q));
+            Player_BlendHandMatrix(o, (s32)o, gPlayerSbss_002022EC, 1, q * (2.0f - q));
         }
         s->w18 = s->w18 + 1;
         if (s->w18 < 15) return;
         if (o->x9E == 2 && o->xA9.f.b2) {
             if (!s->w13) {
                 id = *(s32 **)o->x8C;
-                MapState_SetField_0_001A9E10(*id, o->xAC, MapState_GetField_0_001A9D50(*id, o->xAC) | 2);
+                MapState_SetField(*id, o->xAC, MapState_GetField(*id, o->xAC) | 2);
             }
-            ItemObj_Free_1_001AF4A0((void *)(o));
+            ItemObj_Free((void *)(o));
         } else if (!s->w13) {
             if (o->x9E == 0 && (k = o->xAA) != 0 && ((s32 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL && *((s32 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL) {
                 memset(&msg, 0, 0x30);
                                 msg.type = 5;
 msg.a = k;
                 msg.b = **((s32 **)(*(MapObjArea ***)&gPlayerSbss_002022BC));
-                Event_CheckTrigger_0_00179F80(&msg);
+                Event_CheckTrigger(&msg);
             }
-            ItemObj_PickUp_0_001AF3F0(o);
+            ItemObj_PickUp(o);
         }
         s->w18 = 0;
         s->w14 = 0;
@@ -1205,9 +1205,9 @@ msg.a = k;
         gPlayerSbss_002022EC = 0;
     }
     q = s->w14 / 15.0f;
-    Player_BlendHandMatrix_0_001C0860(o, (s32)o, gPlayerSbss_002022EC, 0, q * (2.0f - q));
+    Player_BlendHandMatrix(o, (s32)o, gPlayerSbss_002022EC, 0, q * (2.0f - q));
     if (p->x30 & 0x2000) {
-        Inventory_Give_0_001CBCD0(o->x9C);
+        Inventory_Give(o->x9C);
         s->w13 = 0;
         s->w18 = 1;
         s->w14 = 0;
@@ -1218,7 +1218,7 @@ msg.a = k;
     }
 }
 
-static inline ActorCtl *get_Player_HandleAction_0_001C0E60(void) {
+static inline ActorCtl *get_Player_HandleAction(void) {
     ActorCtl *r;
     s8 *base;
     s32 v;
@@ -1260,12 +1260,12 @@ static inline s32 fb(void) {
     return v;
 }
 
-void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e) {
+void Player_HandleAction(Actor *a, Rec34 *e) {
     s32 fl = e->x30;
     ActorCtl *s = &a->body->ctl;
     ActorCtl *p;
     if (fl & 1) {
-        Game_TryRequestEvent_0_0012C110(0x13);
+        Game_TryRequestEvent(0x13);
         return;
     }
     if (s->e6 && (fl & 0x4000)) {
@@ -1275,12 +1275,12 @@ void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e) {
     if (s->x3D5 == 8) return;
     if (!fa() && !fb()) {
         if ((fl & 0x4000) && gPlayerSbss_00201EB0 != 1) {
-            Game_TryRequestEvent_0_0012C110(0x14);
+            Game_TryRequestEvent(0x14);
             return;
         }
         if (fl & 0x1000) {
             if (!s->x3D6.f.b3) {
-                if (ItemType_GetCategory_0_001D1CB0(s->x39C)) {
+                if (ItemType_GetCategory(s->x39C)) {
                     s->status->p0 = 0;
                     s->x3D6.f.b3 = 0;
                 } else {
@@ -1291,26 +1291,26 @@ void Player_HandleAction_0_001C0E60(Actor *a, Rec34 *e) {
         }
     }
     if (fl & 0x8000) {
-        Player_FireWeapon_0_001C0020(a);
+        Player_FireWeapon(a);
         return;
     }
     if (fl & 8) {
-        Player_UseItem_1_001CAEF0(Equip_GetSlotItem_1_001CCD90(9));
+        Player_UseItem(Equip_GetSlotItem(9));
         return;
     }
     if (s->x3A2.f.b0 && (fl & 0x2000)) {
-        if (!Player_TryPickup_0_001C0550(a)) {
-            Event_CheckTalk_0_00179F10();
-            Door_UpdateLocked_0_001B90F0();
-            p = get_Player_HandleAction_0_001C0E60();
+        if (!Player_TryPickup(a)) {
+            Event_CheckTalk();
+            Door_UpdateLocked();
+            p = get_Player_HandleAction();
             if (p && !p->e6) {
-                if (!Player_CheckLedge_0_001C13B0()) Player_CheckFrontWall_0_001C1140();
+                if (!Player_CheckLedge()) Player_CheckFrontWall();
             }
         }
     }
 }
 
-inline s8 *get_Player_UpdatePickup_0_001C0A10_(void) {
+inline s8 *get_Player_UpdatePickup_(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -1320,17 +1320,17 @@ inline s8 *get_Player_UpdatePickup_0_001C0A10_(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-s32 Player_CheckFrontWall_0_001C1140(void) {
-    Res_Player_UpdateEquipSounds_0_001BF940 res;
+s32 Player_CheckFrontWall(void) {
+    Res_Player_UpdateEquipSounds res;
     Float8 ray;
     f32 a[4];
     f32 b[4];
     s32 i;
-    P_Player_CheckFrontWall_0_001C1140 *p;
+    P_Player_CheckFrontWall *p;
     s32 **q;
     s32 t;
 
-    p = (P_Player_CheckFrontWall_0_001C1140 *)get_Player_UpdatePickup_0_001C0A10_();
+    p = (P_Player_CheckFrontWall *)get_Player_UpdatePickup_();
     if (p->m3BF != 0xC && p->m3BF != 0xD) {
         return 0;
     }
@@ -1343,11 +1343,11 @@ s32 Player_CheckFrontWall_0_001C1140(void) {
     b[1] += 300.0f;
     sceVu0AddVector(a, a, p->m18 + 0x90);
     sceVu0AddVector(b, b, p->m18 + 0x90);
-    Seg_Init_1_001502A0(&ray, a, b, 50.0f);
+    Seg_Init(&ray, a, b, 50.0f);
     for (i = 0, q = (s32 **)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
             memset(&res, 0, 0x40);
-            MapColl_ClampIndex_0_001B2160((void *)(**q), (s32 *)(&res), (s32 *)(&ray), 2, (s32)(-2));
+            MapColl_ClampIndex((void *)(**q), (s32 *)(&res), (s32 *)(&ray), 2, (s32)(-2));
             if (res.hit != 0) {
                 t = res.tri[0xC] & 0xF;
                 if (t == 0xC || t == 0xD) {
@@ -1368,7 +1368,7 @@ s32 Player_CheckFrontWall_0_001C1140(void) {
 }
 
 
-s32 Player_CheckLedge_0_001C13B0(void) {
+s32 Player_CheckLedge(void) {
     s8 ***q;
     ActorCtl *p;
     s32 i;
@@ -1388,7 +1388,7 @@ s32 Player_CheckLedge_0_001C13B0(void) {
     memset(&hit, 0, 0x40);
     for (i = 0, q = (s8 ***)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
-            MapColl_CapsuleCastAll_1_001B3240((void *)((**q)), (void *)(&hit), (void *)(&V[0]), 2, 0);
+            MapColl_CapsuleCastAll((void *)((**q)), (void *)(&hit), (void *)(&V[0]), 2, 0);
         }
     }
     if (hit.x24 == 0) return 0;
@@ -1418,7 +1418,7 @@ s32 Player_CheckLedge_0_001C13B0(void) {
 }
 
 
-void Player_UpdateInput_0_001C1900(s8 *arg0, s8 *arg1) {
+void Player_UpdateInput(s8 *arg0, s8 *arg1) {
     s8 *t;
     ActorCtl *s;
     Obj3D *v;
@@ -1432,15 +1432,15 @@ void Player_UpdateInput_0_001C1900(s8 *arg0, s8 *arg1) {
             v = s->x3C0;
         }
         if (v->xA8.f.b1) goto ret; if (v->xA8.f.b0) goto go; ret: return; go: {
-            if (Snd_GetStreamFlag_0_0012C400(3) != 0) {
-                if (ItemType_IsWeapon_0_001D1D50(s->x39C) != 0) {
-                    if (ItemType_IsShield_0_001D1DA0(s->x39C) != 0) {
-                        Player_HandleMagicInput_1_001C2190(arg0, arg1);
+            if (Snd_GetStreamFlag(3) != 0) {
+                if (ItemType_IsWeapon(s->x39C) != 0) {
+                    if (ItemType_IsShield(s->x39C) != 0) {
+                        Player_HandleMagicInput(arg0, arg1);
                     } else {
-                        Player_HandleAttackInput_0_001C1A00(arg0, arg1);
+                        Player_HandleAttackInput(arg0, arg1);
                     }
                 } else {
-                    Player_HandleWeaponSwitch_1_001C23E0(arg0, arg1);
+                    Player_HandleWeaponSwitch(arg0, arg1);
                 }
             }
         }
@@ -1448,7 +1448,7 @@ void Player_UpdateInput_0_001C1900(s8 *arg0, s8 *arg1) {
 }
 
 
-void Player_HandleAttackInput_0_001C1A00(Actor *a0, K *a1) {
+void Player_HandleAttackInput(Actor *a0, K *a1) {
     ActorCtl *s3;
     u32 m1;
     T *t;
@@ -1459,60 +1459,60 @@ void Player_HandleAttackInput_0_001C1A00(Actor *a0, K *a1) {
     s32 k;
     s8 *o;
     ActorCtl *c;
-    X_Player_HandleAttackInput_0_001C1A00 x;
+    X_Player_HandleAttackInput x;
     Mtx m;
 
     s3 = &a0->body->ctl;
-    if (Option_GetControlType_1_001A9450() < 2) m1 = 4; else m1 = 0x800;
-    if (Option_GetControlType_1_001A9450() < 2) m2 = 4; else m2 = 0x800;
+    if (Option_GetControlType() < 2) m1 = 4; else m1 = 0x800;
+    if (Option_GetControlType() < 2) m2 = 4; else m2 = 0x800;
     if (s3->x3A1.f.b7) {
-        if (s3->x3D5 == 3) Player_StartAttackMotion_1_001C6590(6);
+        if (s3->x3D5 == 3) Player_StartAttackMotion(6);
         return;
     }
-    t = Item_GetData_1_001AFC40(Equip_GetSlotItem_1_001CCD90(s3->status->x94 & 1));
+    t = Item_GetData(Equip_GetSlotItem(s3->status->x94 & 1));
     idx = t->x54;
-    r = Inventory_HasItem_0_001CBC20(idx);
+    r = Inventory_HasItem(idx);
     if (s3->x3D5 == 0) {
-        if (((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 > 0 || r > 0) {
+        if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 > 0 || r > 0) {
             if (a1->x30 & m1) {
-                Player_StartAttackMotion_1_001C6590(1);
+                Player_StartAttackMotion(1);
                 s3->x3D4 = 10;
-                Player_PlaySwingSe_0_001CA930();
+                Player_PlaySwingSe();
             }
         }
     } else if (s3->x3D5 == 3) {
-    if (((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 <= 0) {
+    if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 <= 0) {
         if (r <= 0) {
-            Player_StartAttackMotion_1_001C6590(6);
+            Player_StartAttackMotion(6);
         } else {
-            Player_StartAttackMotion_1_001C6590(5);
+            Player_StartAttackMotion(5);
             s3->x3D4 = 10;
             v = s3->x394;
             v = (v < r) ? v : r;
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 = v;
-            Inventory_Consume_0_001CBA80(idx, ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3);
-            Player_PlayAttackSe_0_001CA6F0();
+            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = v;
+            Inventory_Consume(idx, ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3);
+            Player_PlayAttackSe();
         }
         return;
     }
-    if (ItemType_IsMagic_0_001D1E00(s3->x39C) && s3->x3D0 <= 0.17f) m2 = 0;
-    if ((a1->x30 & m2) || (ItemType_IsGun_0_001D1DD0(s3->x39C) && (a1->x34 & m2))) {
+    if (ItemType_IsMagic(s3->x39C) && s3->x3D0 <= 0.17f) m2 = 0;
+    if ((a1->x30 & m2) || (ItemType_IsGun(s3->x39C) && (a1->x34 & m2))) {
         k = t->x56;
         if (k != 0) {
-        o = (void *)Sfx_Spawn_2_00169B50((s16)k, 0, 1, 0);
+        o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
         if (o != 0) {
             sceVu0CopyMatrix(&m, &gMatrixFromData_001F2170);
             sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(s3->body->rot.x)));
             sceVu0RotMatrixY(&m, &m, WRAP(WRAP(s3->body->rot.y)));
             sceVu0CopyVector(&m.m[3], s3->body);
             m.m[3].w = 1.0f;
-            Sfx_SetTransform_1_001677C0((s8 *)((s32)o), (s8 *)(&m));
-            Sfx_SetOwner_1_00167600(o, a0);
+            Sfx_SetTransform((s8 *)((s32)o), (s8 *)(&m));
+            Sfx_SetOwner(o, a0);
             c = Player_GetCtl();
             if (c != 0) {
                 memset(&x, 0, 0x40);
-                Player_CalcAttack_1_001CEBF0(&x, x.y, c->x3CD);
-                x.f30.f = Equip_CheckAmmo_0_001CC250(Equip_GetSlotItem_1_001CCD90(c->status->x94 & 1));
+                Player_CalcAttack(&x, x.y, c->x3CD);
+                x.f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->x94 & 1));
             }
             if (s3->x39C == 11) {
                 x.h[0] >>= 2;
@@ -1522,31 +1522,31 @@ void Player_HandleAttackInput_0_001C1A00(Actor *a0, K *a1) {
                 x.h[4] >>= 2;
                 x.h[5] >>= 2;
             }
-            Sfx_GetState_0_001672B0((void *)(o), (void *)(&x));
+            Sfx_GetState((void *)(o), (void *)(&x));
         }
         }
-        Player_StartAttackMotion_1_001C6590(4);
+        Player_StartAttackMotion(4);
         s3->x3D4 = 10;
-        ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3--;
+        ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3--;
         c = Player_GetCtl();
         if (c != 0) {
             c->x3E0[0] = 0xFFFF; c->x3E0[1] = 0xFFFF; c->x3E0[2] = 0xFFFF; c->x3E0[3] = 0xFFFF;
             c->x3E0[4] = 0xFFFF; c->x3E0[5] = 0xFFFF; c->x3E0[6] = 0xFFFF; c->x3E0[7] = 0xFFFF;
         }
-        Player_PlaySeA_1_001CA860();
+        Player_PlaySeA();
     } else {
-    if (Option_GetControlType_1_001A9450() < 2) {
+    if (Option_GetControlType() < 2) {
         if (!(a1->x2C <= 0.5f)) s3->x3D4--; else s3->x3D4 = 10;
     } else {
         s3->x3D4 = 10;
         if (a1->x30 & 0x400) s3->x3D4 = 0;
     }
-    if (s3->x3D4 <= 0) Player_StartAttackMotion_1_001C6590(6);
+    if (s3->x3D4 <= 0) Player_StartAttackMotion(6);
     }
     }
 }
 
-static inline s8 *get_Player_HandleMagicInput_1_001C2190(void) {
+static inline s8 *get_Player_HandleMagicInput(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -1556,49 +1556,49 @@ static inline s8 *get_Player_HandleMagicInput_1_001C2190(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-void Player_HandleMagicInput_1_001C2190(Actor *a, Pad *pad) {
+void Player_HandleMagicInput(Actor *a, Pad *pad) {
     ActorCtl *s;
     u32 mask;
     ActorCtl *t;
 
     s = &a->body->ctl;
-    mask = (Option_GetControlType_1_001A9450() < 2) ? 4 : 0x800;
+    mask = (Option_GetControlType() < 2) ? 4 : 0x800;
     if (s->x39C == 9) {
-        if (Inventory_HasItem_0_001CBC20(0x12) <= 0) {
+        if (Inventory_HasItem(0x12) <= 0) {
             if (s->x3D5 == 3) {
-                Player_StartMagicMotion_0_001C69A0(5);
+                Player_StartMagicMotion(5);
             }
             return;
         }
     } else {
-        if (Inventory_HasItem_0_001CBC20(0x13) <= 0) {
+        if (Inventory_HasItem(0x13) <= 0) {
             if (s->x3D5 == 3) {
-                Player_StartMagicMotion_0_001C69A0(5);
+                Player_StartMagicMotion(5);
             }
             return;
         }
     }
     if (s->x3D5 == 0) {
         if (pad->x30 & mask) {
-            Player_StartMagicMotion_0_001C69A0(1);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 = 1;
-            Player_PlaySwingSeB_0_001CA940();
+            Player_StartMagicMotion(1);
+            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 1;
+            Player_PlaySwingSeB();
         }
     } else if (s->x3D5 == 1) {
         if (!(pad->x34 & mask)) {
-            Player_StartMagicMotion_0_001C69A0(2);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 = 0;
+            Player_StartMagicMotion(2);
+            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
         }
     } else if (s->x3D5 == 3) {
         if (!(pad->x34 & mask)) {
-            Player_StartMagicMotion_0_001C69A0(4);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 = 0;
+            Player_StartMagicMotion(4);
+            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
             if (s->x39C == 9) {
-                Inventory_Consume_0_001CBA80(0x12, 1);
+                Inventory_Consume(0x12, 1);
             } else {
-                Inventory_Consume_0_001CBA80(0x13, 1);
+                Inventory_Consume(0x13, 1);
             }
-            t = (ActorCtl *)get_Player_HandleMagicInput_1_001C2190();
+            t = (ActorCtl *)get_Player_HandleMagicInput();
             if (t != NULL) {
                 t->x3E0[0] = 0xFFFF;
                 t->x3E0[1] = 0xFFFF;
@@ -1609,22 +1609,22 @@ void Player_HandleMagicInput_1_001C2190(Actor *a, Pad *pad) {
                 t->x3E0[6] = 0xFFFF;
                 t->x3E0[7] = 0xFFFF;
             }
-            Player_PlayMagicSe_0_001CA870();
-        } else if (Option_GetControlType_1_001A9450() >= 2 && (pad->x30 & 0x400)) {
-            Player_StartMagicMotion_0_001C69A0(5);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry_0_001D1E10())->x3 = 0;
+            Player_PlayMagicSe();
+        } else if (Option_GetControlType() >= 2 && (pad->x30 & 0x400)) {
+            Player_StartMagicMotion(5);
+            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
         }
     }
 }
 
-static inline ActorCtl *getsub_Player_DrawWeapon_0_001BCFF0(void) {
+static inline ActorCtl *getsub_Player_DrawWeapon(void) {
     Actor *o = gPlayerSbss_002022E4;
     if (o == NULL) return NULL;
     if (o->unk518 == NULL) return NULL;
     return (ActorCtl *)(o->unk518 + 0x180);
 }
 
-void Player_HandleWeaponSwitch_1_001C23E0(Actor *arg0, Arg_Player_DrawWeapon_0_001BCFF0 *arg1) {
+void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1) {
     s8 *h = arg0->unk518;
     ActorCtl *s = (ActorCtl *)(h + 0x180);
     u8 k = 0;
@@ -1661,15 +1661,15 @@ void Player_HandleWeaponSwitch_1_001C23E0(Actor *arg0, Arg_Player_DrawWeapon_0_0
             s->x3D6.f.b4 = 0;
         }
         if (s->x3D6.f.b6 == 0) {
-            ActorCtl *p = getsub_Player_DrawWeapon_0_001BCFF0();
+            ActorCtl *p = getsub_Player_DrawWeapon();
             if (p != NULL) {
                 p->x3E0[0] = 0xFFFF; p->x3E0[1] = 0xFFFF; p->x3E0[2] = 0xFFFF; p->x3E0[3] = 0xFFFF;
                 p->x3E0[4] = 0xFFFF; p->x3E0[5] = 0xFFFF; p->x3E0[6] = 0xFFFF; p->x3E0[7] = 0xFFFF;
             }
-            Player_PlaySwitchSe_0_001CA880(k);
+            Player_PlaySwitchSe(k);
             s->x398 = 0;
             s->x396--;
-            Player_StartSwitchMotion_1_001C6D40(k);
+            Player_StartSwitchMotion(k);
         }
     }
 }
@@ -1677,7 +1677,7 @@ void Player_HandleWeaponSwitch_1_001C23E0(Actor *arg0, Arg_Player_DrawWeapon_0_0
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
 
-f32 Player_CalcMoveSpeed_1_001C2640(s8 *arg0) {
+f32 Player_CalcMoveSpeed(s8 *arg0) {
     f32 var_f20;
     s32 temp_v0;
     s32 temp_v0_2;
@@ -1687,14 +1687,14 @@ f32 Player_CalcMoveSpeed_1_001C2640(s8 *arg0) {
     temp_v1 = M2C_FIELD(arg0, s8 **, 0x518);
     p = temp_v1 + 0x180;
     var_f20 = 1.0f;
-    if ((((u64) ((s64) M2C_FIELD(temp_v1, u8 *, 0x521) << 0x38) >> 0x3F) != 0) && (Player_GetStat_2_001CD450(0x10, NULL, 0, 1) == 0)) {
+    if ((((u64) ((s64) M2C_FIELD(temp_v1, u8 *, 0x521) << 0x38) >> 0x3F) != 0) && (Player_GetStat(0x10, NULL, 0, 1) == 0)) {
         var_f20 = 0.5f;
     }
     if ((M2C_FIELD(p, u8 *, 0x3BF) == 7) && !(var_f20 <= 0.5f)) {
         var_f20 = 0.5f;
     }
     if (!(D_00222A54[0] & 1)) {
-        temp_v0 = Player_GetWeight_1_001CDEC0();
+        temp_v0 = Player_GetWeight();
         if (temp_v0 >= 2) {
             if (!(var_f20 <= 0.33333334f)) {
                 var_f20 = 0.33333334f;
@@ -1703,7 +1703,7 @@ f32 Player_CalcMoveSpeed_1_001C2640(s8 *arg0) {
             var_f20 = 0.6666667f;
         }
     }
-    temp_v0_2 = PlayerData_GetStatusTimer_0_001CE200(3);
+    temp_v0_2 = PlayerData_GetStatusTimer(3);
     if (temp_v0_2 >= 2) {
         if (!(var_f20 <= 0.33333334f)) {
             var_f20 = 0.33333334f;
@@ -1720,7 +1720,7 @@ static inline f32 spd(ActorCtl *a) {
     return 0.06981317f * k;
 }
 
-void Player_ReadStick_0_001C27C0(s8 *arg0, In_Player_ReadStick_0_001C27C0 *in) {
+void Player_ReadStick(s8 *arg0, In_Player_ReadStick *in) {
     f32 mag;
     f32 acc;
     ActorCtl *a;
@@ -1731,7 +1731,7 @@ void Player_ReadStick_0_001C27C0(s8 *arg0, In_Player_ReadStick_0_001C27C0 *in) {
     a = (ActorCtl *)(M2C_FIELD(arg0, s32 *, 0x518) + 0x180);
     acc = 0.0f;
     mag = 1.0f;
-    if ((Option_GetControlType_1_001A9450() & 0xFF) >= 2) {
+    if ((Option_GetControlType() & 0xFF) >= 2) {
         if (in->btn & 4) {
             mag = 0.64000005f;
             on = 1;
@@ -1759,7 +1759,7 @@ void Player_ReadStick_0_001C27C0(s8 *arg0, In_Player_ReadStick_0_001C27C0 *in) {
 }
 
 
-void Player_UpdateHeadBob_1_001C2A50(Actor *a) {
+void Player_UpdateHeadBob(Actor *a) {
     ActorCtl *p;
     Vec v;
     f32 x;
@@ -1786,10 +1786,10 @@ void Player_UpdateHeadBob_1_001C2A50(Actor *a) {
     p->x388 += 0.5f * sinf(x);
     p->x384 += p->x388;
     p->x38C++;
-    p->x380 = Option_GetMoveEffect_2_001A9440() ? p->x384 : 0.0f;
+    p->x380 = Option_GetMoveEffect() ? p->x384 : 0.0f;
     if (!(p->x384 <= 1.5f)) {
         if (!p->x3A2.f.b2) {
-            Player_PlayMoveSe_1_001CA4A0(p->x3A1.f.b7 ? 0x10 : p->x3BF, p->x3A1.f.b5);
+            Player_PlayMoveSe(p->x3A1.f.b7 ? 0x10 : p->x3BF, p->x3A1.f.b5);
         }
         p->x3A2.f.b2 = 1;
     } else {
@@ -1798,7 +1798,7 @@ void Player_UpdateHeadBob_1_001C2A50(Actor *a) {
 }
 
 
-void Player_UpdateWalk_1_001C2DB0(Actor *a, f32 *in) {
+void Player_UpdateWalk(Actor *a, f32 *in) {
     Vec v90;
     Vec v80;
     Vec v70;
@@ -1868,12 +1868,12 @@ void Player_UpdateWalk_1_001C2DB0(Actor *a, f32 *in) {
     if (!(in[1] <= 0.2f) && in[0] <= 0.2f) {
         yaw -= in[1] * (0.0488692187f * (p->status->x48 ? 0.5f : 1.0f));
     }
-    sc = Player_CalcMoveSpeed_1_001C2640(a);
+    sc = Player_CalcMoveSpeed(a);
     y = p->x50.y;
     p->x50.y = 0.0f;
     d = sqrtf(sceVu0InnerProduct(&p->x50, &p->x50));
     if (d < 40.0f) sceVu0CopyVector(&p->x50, &gZeroVec_003139A0);
-    p->x428 = Lerpf_3_0015DF90(p->x428, p->x3A1.f.b5 ? 0.8f * sc : 0.5f * sc, 0.2f);
+    p->x428 = Lerpf(p->x428, p->x3A1.f.b5 ? 0.8f * sc : 0.5f * sc, 0.2f);
     u = 600.0f * (p->status->x48 ? 0.5f : 1.0f);
     t = p->x428 * u;
     if (!(d <= t)) {
@@ -1884,12 +1884,12 @@ void Player_UpdateWalk_1_001C2DB0(Actor *a, f32 *in) {
     }
     p->x50.y = y;
     sc = (p->x3CD == 0) ? sc : 0.5f * sc;
-    p->x42C = Lerpf_3_0015DF90(p->x42C, sc, 0.2f);
+    p->x42C = Lerpf(p->x42C, sc, 0.2f);
     q = p->body;
     q->rot.x += pitch * p->x42C;
     q = p->body;
     q->rot.y += yaw * p->x42C;
-    Player_UpdateHeadBob_1_001C2A50(a);
+    Player_UpdateHeadBob(a);
     p->d4 = 1;
     p->g7 = 0;
     p->d0 = 0;
@@ -1897,7 +1897,7 @@ void Player_UpdateWalk_1_001C2DB0(Actor *a, f32 *in) {
 
 static inline f32 mu(f32 a, f32 b) { return a * b; }
 
-void Player_UpdateTurn_0_001C34F0(s8 *arg0, f32 *a) {
+void Player_UpdateTurn(s8 *arg0, f32 *a) {
     Vec t0;
     Vec t1;
     Vec t2;
@@ -1914,7 +1914,7 @@ void Player_UpdateTurn_0_001C34F0(s8 *arg0, f32 *a) {
         s->g7++;
     }
     if (s->g7 == 10) {
-        Player_PlayLandSe_0_001CA2C0();
+        Player_PlayLandSe();
     }
     if (s->g7 < 4) {
         if (a[2] > 0.0f) {
@@ -1967,7 +1967,7 @@ void Player_UpdateTurn_0_001C34F0(s8 *arg0, f32 *a) {
 }
 
 
-void Player_UpdateFall_0_001C39D0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in, f32 dt) {
+void Player_UpdateFall(Actor *a, In_Player_UpdateFall *in, f32 dt) {
     ActorCtl *p;
     Vec t0;
     Vec t1;
@@ -2034,7 +2034,7 @@ void Player_UpdateFall_0_001C39D0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in,
 }
 
 
-void Player_UpdateSlide_0_001C3EF0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in, f32 dt) {
+void Player_UpdateSlide(Actor *a, In_Player_UpdateFall *in, f32 dt) {
     Vec c;
     Vec n;
     Vec t0;
@@ -2138,7 +2138,7 @@ void Player_UpdateSlide_0_001C3EF0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in
             if (gPlayerSbss_002022E8 > 10000.0f) {
                 gPlayerSbss_002022E8 -= 10000.0f;
                 if (fabsf(p->x50.y) > 100.0f) {
-                    Player_PlayMoveSe_1_001CA4A0(k, 1);
+                    Player_PlayMoveSe(k, 1);
                 }
             }
         }
@@ -2146,7 +2146,7 @@ void Player_UpdateSlide_0_001C3EF0(Actor *a, In_Player_UpdateFall_0_001C39D0 *in
     p->g7 = 0;
 }
 
-void Player_MapControls_0_001C4760(Actor *a, Out *o) {
+void Player_MapControls(Actor *a, Out *o) {
     ActorCtl *s;
     u8 r;
     u16 bt;
@@ -2155,7 +2155,7 @@ void Player_MapControls_0_001C4760(Actor *a, Out *o) {
     f32 v;
 
     s = &a->body->ctl;
-    r = Option_GetControlType_1_001A9450();
+    r = Option_GetControlType();
 #define CL(x) if ((x) > 1.0f) (x) = 1.0f
 #define AX(g, n, p) v = (g)[0]; if (v < 0.0f) (n) = -v; else if (v > 0.0f) (p) = v
 #define BT(a, b, c, d) bt = *(volatile u16 *)gMenuBss_00317230; if (bt & 0x400) (a) = 1.0f; else if (bt & 0x800) (b) = 1.0f; \
@@ -2242,14 +2242,14 @@ void Player_MapControls_0_001C4760(Actor *a, Out *o) {
     }
     o->x30 = gMapCommandBss_00317238[0];
     o->x34 = gMenuBss_00317230[0];
-    if (PlayerData_GetStatusTimer_0_001CE200(1)) {
+    if (PlayerData_GetStatusTimer(1)) {
         memset(o, 0, 0x30);
         m = 0x9000;
         if (s->w14 == 0) m |= 0x2000;
         o->x30 &= ~m;
         o->x34 &= ~m;
     }
-    if (PlayerData_GetStatusTimer_0_001CE200(5)) {
+    if (PlayerData_GetStatusTimer(5)) {
         o->x30 &= ~0x8000;
         o->x34 &= ~0x8000;
     }
@@ -2258,7 +2258,7 @@ void Player_MapControls_0_001C4760(Actor *a, Out *o) {
 
 
 
-void PlayerProc_Collide_0_001C5150(Actor *a) {
+void PlayerProc_Collide(Actor *a) {
     ActorCtl *p;
     s32 close;
     s32 hit;
@@ -2276,8 +2276,8 @@ void PlayerProc_Collide_0_001C5150(Actor *a) {
     close = 0;
     sceVu0SubVector(&dir, &p->pos, ((s8 *)p->body) + 0x10);
     sceVu0Normalize(&dir, &dir);
-    if (Vec_DistXZ_2_0015DEE0(&p->pos, ((s8 *)p->body) + 0x10) < 20.0f && !p->x3A2.f.b0) close = 1;
-    d = Vec_DistB_3_0015DF50(&p->pos, ((s8 *)p->body) + 0x10);
+    if (Vec_DistXZ(&p->pos, ((s8 *)p->body) + 0x10) < 20.0f && !p->x3A2.f.b0) close = 1;
+    d = Vec_DistB(&p->pos, ((s8 *)p->body) + 0x10);
     if (close) t = d; else t = 20.0f;
     for (end = 20.0f + d; t < end; t += 20.0f) {
         if (!(t <= d)) t = d;
@@ -2288,12 +2288,12 @@ void PlayerProc_Collide_0_001C5150(Actor *a) {
         p->x110.w = 100.0f;
         hit = 0;
         for (i1 = 0, q1 = (s8 ***)(&gMapSbss_00201E80.b + 2); i1 < 2; i1++, q1++) {
-            if (*q1 != 0 && **q1 != 0 && MapColl_SphereCastAll_0_001B34B0((void *)(**q1), (void *)(&p->x130), (void *)(&p->x110), 3, 0)) hit = 1;
+            if (*q1 != 0 && **q1 != 0 && MapColl_SphereCastAll((void *)(**q1), (void *)(&p->x130), (void *)(&p->x110), 3, 0)) hit = 1;
         }
         for (i2 = 0, q2 = (s8 ***)(&gMapSbss_00201E80.b + 2); i2 < 2; i2++, q2++) {
             if (*q2 != 0 && (n2 = **q2) != 0) {
                 for (j2 = 0; j2 < *(u16 *)(n2 + 0x6E); j2++) {
-                    if (MapColl_SphereCast_0_001B2B90((void *)(n2), (void *)(&p->x130), (void *)(&p->x110), j2, 3, 0)) hit = 1;
+                    if (MapColl_SphereCast((void *)(n2), (void *)(&p->x130), (void *)(&p->x110), j2, 3, 0)) hit = 1;
                 }
             }
         }
@@ -2320,45 +2320,45 @@ void PlayerProc_Collide_0_001C5150(Actor *a) {
     }
     memset(&p->xD0, 0, 0x40);
     for (i3 = 0, q3 = (s8 ***)(&gMapSbss_00201E80.b + 2); i3 < 2; i3++, q3++) {
-        if (*q3 != 0 && **q3 != 0) MapColl_CapsuleCastAll_1_001B3240((void *)((**q3)), (void *)((Vec *)&p->xD0), (void *)(&p->xB0), 4, 0);
+        if (*q3 != 0 && **q3 != 0) MapColl_CapsuleCastAll((void *)((**q3)), (void *)((Vec *)&p->xD0), (void *)(&p->xB0), 4, 0);
     }
     for (i4 = 0, q4 = (s8 ***)(&gMapSbss_00201E80.b + 2); i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < *(u16 *)(n4 + 0x6E); j4++) {
-                MapColl_CapsuleCast_1_001B2800((void *)(n4), (void *)((Vec *)&p->xD0), (void *)(&p->xB0), j4, 4, 0);
+                MapColl_CapsuleCast((void *)(n4), (void *)((Vec *)&p->xD0), (void *)(&p->xB0), j4, 4, 0);
             }
         }
     }
 }
 
-static inline ActorCtl *getsub_PlayerProc_Collide_0_001C5150(void) {
+static inline ActorCtl *getsub_PlayerProc_Collide(void) {
     Actor *o = gPlayerSbss_002022E4;
     if (o == NULL) return NULL;
     if (o->unk518 == NULL) return NULL;
     return (ActorCtl *)(o->unk518 + 0x180);
 }
-void PlayerProc_Attack_0_001C55A0(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide_0_001C5150 *a3, s32 a4, s32 a5) {
-    ActorCtl *s = getsub_PlayerProc_Collide_0_001C5150();
+void PlayerProc_Attack(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide *a3, s32 a4, s32 a5) {
+    ActorCtl *s = getsub_PlayerProc_Collide();
     s32 v;
     Vec pos;
     if (s != NULL) {
         switch (a3->mode) {
         case 0:
-            if (a5 != 0) Attack_PlaySe_0_001D1E80(a0, a2, a3, a4, a5);
+            if (a5 != 0) Attack_PlaySe(a0, a2, a3, a4, a5);
             break;
         case 1:
             if (a5 != 0) {
-                v = Attack_SpawnSfx_0_001D1F20(a0, (s8 *)gPlayerSbss_002022E4 + 0x580, a1, a2, a3, a4, a5);
-                if (v != 0) Sfx_SetOwner_1_00167600((void *)v, gPlayerSbss_002022E4);
+                v = Attack_SpawnSfx(a0, (s8 *)gPlayerSbss_002022E4 + 0x580, a1, a2, a3, a4, a5);
+                if (v != 0) Sfx_SetOwner((void *)v, gPlayerSbss_002022E4);
             }
             break;
         case 2:
-            Combat_UpdateAttackWrap_0_0013B950(a0, a1, a2, a3, a4, a5);
+            Combat_UpdateAttackWrap(a0, a1, a2, a3, a4, a5);
             if (s->x39C != 0) {
-                ActorCtl *p = getsub_PlayerProc_Collide_0_001C5150();
+                ActorCtl *p = getsub_PlayerProc_Collide();
                 if (p != NULL) sceVu0CopyVector(&pos, (s8 *)p + 0x40);
                 pos.y += 220.0f;
-                MapObj_SnapToGround_0_001B9F10((f32 *)&pos, (f32 *)(((s8 *)s->body) + 0x20), 300.0f, 500.0f);
+                MapObj_SnapToGround((f32 *)&pos, (f32 *)(((s8 *)s->body) + 0x20), 300.0f, 500.0f);
             }
             s->x3D6.f.b2 = 1;
             break;
@@ -2369,7 +2369,7 @@ void PlayerProc_Attack_0_001C55A0(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide
 }
 
 
-void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
+void PlayerProc_Animate(Actor *a, f32 dt) {
     Mtx m1;
     Mtx m2;
     ActorCtl *p;
@@ -2383,7 +2383,7 @@ void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
     p->x3D6.f.b1 = 0;
     p->x3D6.f.b2 = 0;
     if (p->k1 < 2) {
-        lim = Mdl_GetMotionLength_0_00173F70((void *)*h, p->inst->motion);
+        lim = Mdl_GetMotionLength((void *)*h, p->inst->motion);
         p->inst->prevFrame = p->inst->frame;
         if (p->k0) {
             p->inst->frame -= dt * p->inst->x14;
@@ -2409,13 +2409,13 @@ void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
             }
         }
     }
-    if (ItemType_IsGun_0_001D1DD0(p->x39C) && p->x3D5 == 4) {
+    if (ItemType_IsGun(p->x39C) && p->x3D5 == 4) {
         r = rand() % 2;
         p->x3ADs = r * -(rand() % 2);
         r = rand() % 2;
         p->x3AEs = r * -(rand() % 2);
     }
-    Mdl_AnimateWrap_0_00171B70(p->inst, p->inst->motion, p->inst->frame);
+    Mdl_AnimateWrap(p->inst, p->inst->motion, p->inst->frame);
     ((PlayerFrame *)p->frame)->x3F4 += 25.0f;
     ((PlayerFrame *)p->frame)->x3F8 += -5.0f;
     ((PlayerFrame *)p->frame)->x3F0 += p->x3ADs;
@@ -2423,7 +2423,7 @@ void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
     sceVu0RotMatrixX(&m1, &gMatrixFromData_001F2170, WRAP(WRAP(-1.0f * p->body->x30.x)));
     m1.m[3].w = 1.0f;
     sceVu0CopyMatrix(&m2, &gMatrixFromData_001F2170);
-    if (Option_GetMoveEffect_2_001A9440()) {
+    if (Option_GetMoveEffect()) {
         if (p->h5) {
             m2.m[3].y += 2.0f * p->x380;
         } else {
@@ -2436,15 +2436,15 @@ void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
     sceVu0MulMatrix(&((PlayerFrame *)p->frame)->v3C0, &m1, &((PlayerFrame *)p->frame)->v3C0);
     sceVu0MulMatrix(&((PlayerFrame *)p->frame)->v3C0, &m2, &((PlayerFrame *)p->frame)->v3C0);
     sceVu0CopyMatrix(&((PlayerFrame *)p->frame)->v280, &p->body->m.m[0]);
-    Mdl_UpdateBoneMatricesCur_0_00171540(p->inst, &gMatrixFromData_001F2170);
-    if (ItemType_IsWeapon_0_001D1D50(p->x39C)) {
-        if (ItemType_IsShield_0_001D1DA0(p->x39C)) {
-            Player_UpdateMagicState_0_001C6250(a);
+    Mdl_UpdateBoneMatricesCur(p->inst, &gMatrixFromData_001F2170);
+    if (ItemType_IsWeapon(p->x39C)) {
+        if (ItemType_IsShield(p->x39C)) {
+            Player_UpdateMagicState(a);
         } else {
-            Player_UpdateAttackState_0_001C5FB0(a);
+            Player_UpdateAttackState(a);
         }
     } else {
-        Player_UpdateSwitchState_0_001C6470(a);
+        Player_UpdateSwitchState(a);
     }
     if (p->x3D6.f.b3 && p->x3D5 == 0) {
         p->status->p0 ^= 1;
@@ -2455,27 +2455,27 @@ void PlayerProc_Animate_0_001C5750(Actor *a, f32 dt) {
         p->x3CDu = 0;
         p->x3CEu = 0;
         p->x3CFu = 0;
-        Player_PlayNullSe_0_001CA950();
-        Snd_StopStream3_0_0012DA80();
-        Player_RecalcStats_1_001CEDC0(3);
-        Player_UpdateEquipModel_0_001CE7D0(p, 1);
-        Hud_ClearTimers_0_0019A840();
+        Player_PlayNullSe();
+        Snd_StopStream3();
+        Player_RecalcStats(3);
+        Player_UpdateEquipModel(p, 1);
+        Hud_ClearTimers();
     }
 }
 #undef E80
 
-/* Player_UpdateArmBones_0_001C5DE0_____ */
+/* Player_UpdateArmBones_____ */
 
-/* Player_UpdateArmBones_0_001C5DE0____ */
+/* Player_UpdateArmBones____ */
 
-/* Player_UpdateArmBones_0_001C5DE0___ */
+/* Player_UpdateArmBones___ */
 
-/* Player_UpdateArmBones_0_001C5DE0___ */
-/* Player_UpdateArmBones_0_001C5DE0__ */
+/* Player_UpdateArmBones___ */
+/* Player_UpdateArmBones__ */
 
 
 
-void Player_UpdateArmBones_0_001C5DE0(Actor *a0) {
+void Player_UpdateArmBones(Actor *a0) {
     s8 *p;
     s32 i;
     s8 *e;
@@ -2489,7 +2489,7 @@ void Player_UpdateArmBones_0_001C5DE0(Actor *a0) {
     p = &a0->body->ctl;
     o = *(s8 **)(a0->unk518 + 0x540);
     if (o != NULL) {
-        if (Item_GetType_0_001CCDE0(*(s16 *)(o + 0x9C)) == 9 || Item_GetType_0_001CCDE0(*(s16 *)(o + 0x9C)) == 0xC) {
+        if (Item_GetType(*(s16 *)(o + 0x9C)) == 9 || Item_GetType(*(s16 *)(o + 0x9C)) == 0xC) {
             sceVu0CopyMatrix(o, *(s8 **)(p + 0x2C) + 0x14C0);
         } else {
             sceVu0CopyMatrix(o, *(s8 **)(p + 0x2C) + 0x2640);
@@ -2510,7 +2510,7 @@ void Player_UpdateArmBones_0_001C5DE0(Actor *a0) {
         l = *(s8 ***)(o + 0x84);
         if (l != NULL) {
             h = (s8 **)*l;
-            e = Mdl_GetFrameData_0_001715B0((void *)(l));
+            e = Mdl_GetFrameData((void *)(l));
             c = 0;
             i = 0;
             if (i < *(u16 *)(*(s8 **)*h + 0x14)) {
@@ -2529,7 +2529,7 @@ void Player_UpdateArmBones_0_001C5DE0(Actor *a0) {
     }
 }
 
-static inline ActorCtl *get_Player_UpdateArmBones_0_001C5DE0(void) {
+static inline ActorCtl *get_Player_UpdateArmBones(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -2539,58 +2539,58 @@ static inline ActorCtl *get_Player_UpdateArmBones_0_001C5DE0(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-void Player_UpdateAttackState_0_001C5FB0(Actor *a) {
-    ActorCtl *p = get_Player_UpdateArmBones_0_001C5DE0();
+void Player_UpdateAttackState(Actor *a) {
+    ActorCtl *p = get_Player_UpdateArmBones();
     if (p == NULL) return;
     switch (p->x3D5) {
     case 0: break;
     case 1:
         if (p->x3A1.f.b6) {
-            { if (p->x39C == 0x12) Player_StartAttackMotion_1_001C6590(8);
-            else Player_StartAttackMotion_1_001C6590(7); } if (p && p) {} /* scheduling barrier: keeps the b-to-b hop */
+            { if (p->x39C == 0x12) Player_StartAttackMotion(8);
+            else Player_StartAttackMotion(7); } if (p && p) {} /* scheduling barrier: keeps the b-to-b hop */
         } else if (p->x3D6.f.b3) {
-            Player_StartAttackMotion_1_001C6590(2);
+            Player_StartAttackMotion(2);
         } else if (p->k1) {
-            Player_StartAttackMotion_1_001C6590(3);
+            Player_StartAttackMotion(3);
         }
         break;
     case 2: break;
     case 3:
-        if (Game_GetBusy_0_0012C020()) {
-            Player_StartAttackMotion_1_001C6590(6);
+        if (Game_GetBusy()) {
+            Player_StartAttackMotion(6);
         } else if (p->x3A1.f.b6) {
-            { if (p->x39C == 0x12) Player_StartAttackMotion_1_001C6590(8);
-            else Player_StartAttackMotion_1_001C6590(6); } if (p && p) {} /* scheduling barrier: keeps the b-to-b hop */
+            { if (p->x39C == 0x12) Player_StartAttackMotion(8);
+            else Player_StartAttackMotion(6); } if (p && p) {} /* scheduling barrier: keeps the b-to-b hop */
         } else if (p->x3D6.f.b3) {
-            Player_StartAttackMotion_1_001C6590(6);
+            Player_StartAttackMotion(6);
         }
         break;
     case 4:
         p->x3D6.f.b0 = 1;
         if (p->k1) {
-            Equip_DamageAmmo_0_001CC5E0();
+            Equip_DamageAmmo();
             if (p->x39C == 0x12) {
-                Player_StartAttackMotion_1_001C6590(0);
+                Player_StartAttackMotion(0);
                 p->x3D4 = 0;
             } else {
-                Player_StartAttackMotion_1_001C6590(3);
+                Player_StartAttackMotion(3);
             }
         }
         break;
     case 5:
         p->x3D6.f.b1 = 1;
-        if (p->k1) Player_StartAttackMotion_1_001C6590(3);
+        if (p->k1) Player_StartAttackMotion(3);
         break;
     case 6:
-        if (p->k1) Player_StartAttackMotion_1_001C6590(0);
+        if (p->k1) Player_StartAttackMotion(0);
         break;
     case 7:
-        if (p->k1) Player_StartAttackMotion_1_001C6590(0);
+        if (p->k1) Player_StartAttackMotion(0);
         break;
     }
 }
 
-inline s8 *get_Player_UpdateMagicState_0_001C6250(void) {
+inline s8 *get_Player_UpdateMagicState(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -2600,50 +2600,50 @@ inline s8 *get_Player_UpdateMagicState_0_001C6250(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-void Player_UpdateMagicState_0_001C6250(Actor *a) {
-    S_Player_UpdateMagicState_0_001C6250 *s = (S_Player_UpdateMagicState_0_001C6250 *)get_Player_UpdateMagicState_0_001C6250();
+void Player_UpdateMagicState(Actor *a) {
+    S_Player_UpdateMagicState *s = (S_Player_UpdateMagicState *)get_Player_UpdateMagicState();
     if (s != NULL) {
         switch (s->m3D5) {
         case 0: break;
         case 1:
             if (s->m3A1.b6) {
-                Player_StartMagicMotion_0_001C69A0(2);
+                Player_StartMagicMotion(2);
             } else if (s->m3D6.b3) {
-                Player_StartMagicMotion_0_001C69A0(2);
+                Player_StartMagicMotion(2);
             } else if (s->m3D7.f1) {
-                Player_StartMagicMotion_0_001C69A0(3);
+                Player_StartMagicMotion(3);
             }
             break;
         case 2:
             if (s->m3D7.f1) {
-                Player_StartMagicMotion_0_001C69A0(0);
+                Player_StartMagicMotion(0);
             }
             break;
         case 3:
-            if (Game_GetBusy_0_0012C020()) {
-                Player_StartMagicMotion_0_001C69A0(5);
+            if (Game_GetBusy()) {
+                Player_StartMagicMotion(5);
             } else if (s->m3A1.b6) {
-                Player_StartMagicMotion_0_001C69A0(5);
+                Player_StartMagicMotion(5);
             } else if (s->m3D6.b3) {
-                Player_StartMagicMotion_0_001C69A0(5);
+                Player_StartMagicMotion(5);
             }
             break;
         case 4:
             s->m3D6.b0 = 1;
             if (s->m3D7.f1) {
-                Equip_DamageAmmo_0_001CC5E0();
-                Player_StartMagicMotion_0_001C69A0(0);
+                Equip_DamageAmmo();
+                Player_StartMagicMotion(0);
             }
             break;
         case 5: break;
         case 6:
             if (s->m3D7.f1) {
-                Player_StartMagicMotion_0_001C69A0(0);
+                Player_StartMagicMotion(0);
             }
             break;
         case 7:
             if (s->m3D7.f1) {
-                Player_StartMagicMotion_0_001C69A0(0);
+                Player_StartMagicMotion(0);
             }
             break;
         }
@@ -2651,7 +2651,7 @@ void Player_UpdateMagicState_0_001C6250(Actor *a) {
 }
 
 
-void Player_UpdateSwitchState_0_001C6470(Actor *a) {
+void Player_UpdateSwitchState(Actor *a) {
     s32 t;
     ActorCtl *s;
     if (gPlayerSbss_002022E4 == NULL) {
@@ -2668,26 +2668,26 @@ void Player_UpdateSwitchState_0_001C6470(Actor *a) {
         switch (s->x3D5) {
         case 4:
             if (s->x3D6.f.b5) {
-                Player_StartSwitchMotion_1_001C6D40(5);
+                Player_StartSwitchMotion(5);
                 s->x3D6.f.b5 = 0;
                 return;
             }
             s->x3CE = s->x3CD;
             s->x3D6.f.b0 = 1;
             if (s->k1) {
-                Player_StartSwitchMotion_1_001C6D40(0);
+                Player_StartSwitchMotion(0);
             }
             break;
         case 8:
             if (s->k1) {
-                Player_StartSwitchMotion_1_001C6D40(0);
+                Player_StartSwitchMotion(0);
             }
             break;
         }
     }
 }
 
-inline s8 *get_Player_StartAttackMotion_1_001C6590(void) {
+inline s8 *get_Player_StartAttackMotion(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -2698,7 +2698,7 @@ inline s8 *get_Player_StartAttackMotion_1_001C6590(void) {
 }
 #define SEL(p) ((*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) ? *(s32 *)(p + 0x3C4) : *(s32 *)(p + 0x3C0))
 
-void Player_StartAttackMotion_1_001C6590(u8 a0) {
+void Player_StartAttackMotion(u8 a0) {
     s8 *p;
     u16 base;
     s32 k;
@@ -2707,7 +2707,7 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
     f32 s;
     s8 *q; Flags8 *fl;
 
-    p = get_Player_StartAttackMotion_1_001C6590();
+    p = get_Player_StartAttackMotion();
     k = 0;
     g = 0.0f;
     f = g;
@@ -2722,13 +2722,13 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             *(s8 *)(p + 0x3D5) = 0;
             *(s8 *)(p + 0x3D4) = 0;
             k = 2;
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 1:
             *(s8 *)(p + 0x3CF) = 2;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 1;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 2);
+            ItemObj_SetAnim(SEL(p), 2);
             break;
         case 2:
             *(s8 *)(p + 0x3CF) = 2;
@@ -2737,20 +2737,20 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             *(s8 *)(p + 0x3D4) = 0;
             k = 4;
             f = *(f32 *)(*(s8 **)(p + 0x28) + 0xC);
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 3:
             *(s8 *)(p + 0x3CF) = 0;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 3;
             k = 2;
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 4:
             *(s8 *)(p + 0x3CF) = 1;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 4;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 1);
+            ItemObj_SetAnim(SEL(p), 1);
             break;
         case 5:
             *(s8 *)(p + 0x3CF) = 4;
@@ -2758,12 +2758,12 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             *(s8 *)(p + 0x3D5) = 5;
             if (*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) {
                 if (*(u8 *)(p + 0x39C) == 10) {
-                    ItemObj_SetAnim_0_001AD1C0(*(s32 *)(p + 0x3C4), 5);
+                    ItemObj_SetAnim(*(s32 *)(p + 0x3C4), 5);
                 } else {
-                    ItemObj_SetAnim_0_001AD1C0(*(s32 *)(p + 0x3C4), 4);
+                    ItemObj_SetAnim(*(s32 *)(p + 0x3C4), 4);
                 }
             } else {
-                ItemObj_SetAnim_0_001AD1C0(*(s32 *)(p + 0x3C0), 4);
+                ItemObj_SetAnim(*(s32 *)(p + 0x3C0), 4);
             }
             break;
         case 6:
@@ -2771,7 +2771,7 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 6;
             *(s8 *)(p + 0x3D4) = 0;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 3);
+            ItemObj_SetAnim(SEL(p), 3);
             break;
         case 7:
             *(s8 *)(p + 0x3CF) = 2;
@@ -2780,7 +2780,7 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             *(s8 *)(p + 0x3D4) = 0;
             k = 4;
             f = *(f32 *)(*(s8 **)(p + 0x28) + 0xC);
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 8:
             *(s8 *)(p + 0x3CF) = 0;
@@ -2796,11 +2796,11 @@ void Player_StartAttackMotion_1_001C6590(u8 a0) {
             break;
         }
         base += (u16)(*(s8 *)(p + 0x3CD) + *(s8 *)(p + 0x3CF) * 10);
-        Player_SetArmMotion_1_001C7020(f, g, base, k, s);
+        Player_SetArmMotion(f, g, base, k, s);
     }
 }
 
-inline s8 *get_Player_StartMagicMotion_0_001C69A0(void) {
+inline s8 *get_Player_StartMagicMotion(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -2811,7 +2811,7 @@ inline s8 *get_Player_StartMagicMotion_0_001C69A0(void) {
 }
 #define SEL(p) ((*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) ? *(s32 *)(p + 0x3C4) : *(s32 *)(p + 0x3C0))
 
-void Player_StartMagicMotion_0_001C69A0(u8 a0) {
+void Player_StartMagicMotion(u8 a0) {
     s8 *p;
     f32 g;
     f32 f;
@@ -2822,14 +2822,14 @@ void Player_StartMagicMotion_0_001C69A0(u8 a0) {
     f32 c = 0.01f;
     s32 k;
 
-    p = get_Player_StartMagicMotion_0_001C69A0();
+    p = get_Player_StartMagicMotion();
     k = 0;
     f = g = 0.0f;
     s = 1.0f;
     if (p != NULL) {
-        i = (s16)Equip_GetSlotItem_1_001CCD90(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1);
+        i = (s16)Equip_GetSlotItem(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1);
         if (i != -1) {
-            n = Item_GetMotionId_0_001CC390(i);
+            n = Item_GetMotionId(i);
         } else {
             n = 0;
         }
@@ -2844,14 +2844,14 @@ void Player_StartMagicMotion_0_001C69A0(u8 a0) {
             base = 0;
             *(s8 *)(p + 0x3D5) = 0;
             k = 2;
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 1:
             *(s8 *)(p + 0x3CF) = 2;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 1;
             s -= n * c;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 2);
+            ItemObj_SetAnim(SEL(p), 2);
             break;
         case 2:
             *(s8 *)(p + 0x3CF) = 2;
@@ -2859,26 +2859,26 @@ void Player_StartMagicMotion_0_001C69A0(u8 a0) {
             *(s8 *)(p + 0x3D5) = 2;
             k = 4;
             f = *(f32 *)(*(s8 **)(p + 0x28) + 0xC);
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 3);
+            ItemObj_SetRotation(SEL(p), 3);
             break;
         case 3:
             *(s8 *)(p + 0x3CF) = 0;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 3;
             k = 2;
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         case 4:
             *(s8 *)(p + 0x3CF) = 1;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 4;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 1);
+            ItemObj_SetAnim(SEL(p), 1);
             break;
         case 5:
             *(s8 *)(p + 0x3CF) = 3;
             *(s8 *)(p + 0x3CD) = 3;
             *(s8 *)(p + 0x3D5) = 6;
-            ItemObj_SetAnim_0_001AD1C0(SEL(p), 3);
+            ItemObj_SetAnim(SEL(p), 3);
             break;
         case 6:
             *(s8 *)(p + 0x3CF) = 3;
@@ -2886,18 +2886,18 @@ void Player_StartMagicMotion_0_001C69A0(u8 a0) {
             *(s8 *)(p + 0x3D5) = 7;
             g = 5.0f;
             k = 1;
-            ItemObj_SetRotation_0_001AD0C0(SEL(p), 0);
+            ItemObj_SetRotation(SEL(p), 0);
             break;
         }
         if (s < 0.25f) {
             s = 0.25f;
         }
         base += (u16)(*(s8 *)(p + 0x3CD) + *(s8 *)(p + 0x3CF) * 10);
-        Player_SetArmMotion_1_001C7020(f, g, base, k, s);
+        Player_SetArmMotion(f, g, base, k, s);
     }
 }
 
-inline s8 *get_Player_UpdateArmBones_0_001C5DE0_(void) {
+inline s8 *get_Player_UpdateArmBones_(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -2907,7 +2907,7 @@ inline s8 *get_Player_UpdateArmBones_0_001C5DE0_(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-void Player_StartSwitchMotion_1_001C6D40(u8 a0) {
+void Player_StartSwitchMotion(u8 a0) {
     s8 *p;
     s32 k;
     f32 f;
@@ -2917,14 +2917,14 @@ void Player_StartSwitchMotion_1_001C6D40(u8 a0) {
     f32 c = 0.01f;
     u16 base;
 
-    p = get_Player_UpdateArmBones_0_001C5DE0_();
+    p = get_Player_UpdateArmBones_();
     k = 0;
     f = 0.0f;
     s = 1.0f;
     if (p != NULL) {
-        i = (s16)Equip_GetSlotItem_1_001CCD90(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1);
+        i = (s16)Equip_GetSlotItem(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1);
         if (i != -1) {
-            n = Item_GetMotionId_0_001CC390(i);
+            n = Item_GetMotionId(i);
         } else {
             n = 0;
         }
@@ -2982,15 +2982,15 @@ void Player_StartSwitchMotion_1_001C6D40(u8 a0) {
             s = 0.25f;
         }
         base += (u16)(*(s8 *)(p + 0x3CD) + *(s8 *)(p + 0x3CF) * 10);
-        Player_SetArmMotion_1_001C7020(f, 0.0f, base, k, s);
+        Player_SetArmMotion(f, 0.0f, base, k, s);
     }
 }
 
 
-void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
-    H_Player_UpdateArmBones_0_001C5DE0 **h;
+void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
+    H_Player_UpdateArmBones **h;
     ActorCtl *s;
-    B_Player_UpdateArmBones_0_001C5DE0__ *q;
+    B_Player_UpdateArmBones__ *q;
     u8 a;
     E *e;
     f32 res;
@@ -3005,7 +3005,7 @@ void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     if (s == NULL) {
         return;
     }
-    h = (H_Player_UpdateArmBones_0_001C5DE0 **)s->model;
+    h = (H_Player_UpdateArmBones **)s->model;
     if (h == NULL || *h == NULL) {
         return;
     }
@@ -3018,7 +3018,7 @@ void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
         return;
     }
     q = &e->q;
-    Mdl_SetBoneRotation_0_001710D0(s->inst, a, c * (0.0078125f * u2f(e->b)), 0.033333335f * (b + u2f(q->lo)), 0.033333335f * u2f(q->mid));
+    Mdl_SetBoneRotation(s->inst, a, c * (0.0078125f * u2f(e->b)), 0.033333335f * (b + u2f(q->lo)), 0.033333335f * u2f(q->mid));
     sceVu0CopyVector(((s8 *)s->body) + 0xA0, (u8 *)&gZeroVec_003139A0);
     if (flags & 2) {
         s->x3D6.f.b7 = 1;
@@ -3030,7 +3030,7 @@ void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     } else {
         s->x3D7.f.b0 = 0;
     }
-    res = Mdl_GetMotionLength_0_00173F70((void *)(*h), ((E *)s->x20)[idx].a);
+    res = Mdl_GetMotionLength((void *)(*h), ((E *)s->x20)[idx].a);
     if (!(flags & 1)) {
         s->inst->frame = t;
         s->inst->prevFrame = s->inst->frame;
@@ -3046,7 +3046,7 @@ void Player_SetArmMotion_1_001C7020(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     ((F3 *)&s->x3D7)->f.b1 = 0;
 }
 
-u8 Player_IsHitTarget_0_001C7320(u16 * a0) {
+u8 Player_IsHitTarget(u16 * a0) {
     ActorCtl *p;
     s32 i;
     p = Player_GetCtl();
@@ -3057,13 +3057,13 @@ u8 Player_IsHitTarget_0_001C7320(u16 * a0) {
     return 0;
 }
 
-void Player_Nop_2_001C73B0(s8 * unused0, s32 unused1, s32 unused2, u8 unused3) {
+void Player_Nop(s8 * unused0, s32 unused1, s32 unused2, u8 unused3) {
 
 }
 
 
-static inline f32 getf(Actor *a) { return Enemy_GetMaxHp_2_0013F700(a); }
-static inline ActorCtl *get_Player_OnHitEnemy_0_001C73C0(void) {
+static inline f32 getf(Actor *a) { return Enemy_GetMaxHp(a); }
+static inline ActorCtl *get_Player_OnHitEnemy(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3076,7 +3076,7 @@ static inline ActorCtl *get_Player_OnHitEnemy_0_001C73C0(void) {
     return r;
 }
 
-void Player_OnHitEnemy_0_001C73C0(Actor *a0, u32 a1, u8 a2, s32 a3) {
+void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     ActorCtl *s;
     s16 *r;
     s16 *p;
@@ -3099,23 +3099,23 @@ void Player_OnHitEnemy_0_001C73C0(Actor *a0, u32 a1, u8 a2, s32 a3) {
     if (s->x39C == 0) {
         r = (s16 *)s->status;
         if ((f32)r[2] / (f32)r[0] > 0.01f) {
-            Player_ApplyDamage_2_001C8320((s32)(0.01f * (f32)r[0]), 0, 0, 0);
+            Player_ApplyDamage((s32)(0.01f * (f32)r[0]), 0, 0, 0);
         }
     }
-    if (Player_GetStat_2_001CD450(10, &b, 1, 1)) {
+    if (Player_GetStat(10, &b, 1, 1)) {
         ((s16 *)s->status)[2] += (s16)((a1 * b) / 100);
         r = (s16 *)s->status;
         p = &r[2];
         if (r[0] < *p) *p = r[0];
     }
-    if (Player_GetStat_2_001CD450(13, &b, 1, 1)) {
+    if (Player_GetStat(13, &b, 1, 1)) {
         ((s16 *)s->status)[3] += (s16)((a1 * b) / 100);
         r = (s16 *)s->status;
         p = &r[3];
         if (r[1] < *p) *p = r[1];
     }
-    if (ItemType_IsWeapon_0_001D1D50(s->x39C) == 0) {
-        if (Enemy_IsDead_1_0013EEE0(a0)) {
+    if (ItemType_IsWeapon(s->x39C) == 0) {
+        if (Enemy_IsDead(a0)) {
             k = 1;
         } else {
             f = 100.0f * u2f(a1) / getf(a0);
@@ -3127,10 +3127,10 @@ void Player_OnHitEnemy_0_001C73C0(Actor *a0, u32 a1, u8 a2, s32 a3) {
         }
         if (a3) k = 8;
         t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + a2;
-        Equip_DamageOnHit_0_001CC6F0(k, (*t)->k3);
-        Player_PlayHitEnemySe_0_001CA7B0(s->x3CD, (*t)->k3);
+        Equip_DamageOnHit(k, (*t)->k3);
+        Player_PlayHitEnemySe(s->x3CD, (*t)->k3);
     }
-    s = get_Player_OnHitEnemy_0_001C73C0();
+    s = get_Player_OnHitEnemy();
     if (s == NULL) return;
     for (i = 0; i < 8; i++) {
         if (s->x3E0[i] == 0xFFFF) {
@@ -3140,7 +3140,7 @@ void Player_OnHitEnemy_0_001C73C0(Actor *a0, u32 a1, u8 a2, s32 a3) {
     }
 }
 
-void Player_OnHitObject_0_001C7730(A_Player_OnHitObject_0_001C7730 *a, s32 b) {
+void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     s32 r;
     s32 t;
     s32 m;
@@ -3158,25 +3158,25 @@ void Player_OnHitObject_0_001C7730(A_Player_OnHitObject_0_001C7730 *a, s32 b) {
     if (s != NULL) {
         s->x3D6.f.b5 = 1;
         if (a->x34 != 0) {
-            if (MapObj_Hit_0_001B85B0((u16 *)b, a) != 0) {
+            if (MapObj_Hit((u16 *)b, a) != 0) {
                 m = 1;
                 s->x3D6.f.b5 = 0;
             } else {
                 m = 8;
             }
-            r = MapObj_IsSame_0_001B8F30(a->x30, a->x34);
-            Equip_DamageOnHit_0_001CC6F0(m, r);
+            r = MapObj_IsSame(a->x30, a->x34);
+            Equip_DamageOnHit(m, r);
         } else {
             r = 2;
         }
         if (s->x3D6.f.b5) {
-            Player_PlayHitObjectSe_0_001CA700(s->x3CD, r);
+            Player_PlayHitObjectSe(s->x3CD, r);
         }
     }
 }
 
 
-s32 Player_TraceAttack_0_001C7850(s8 *a0, s32 a1) {
+s32 Player_TraceAttack(s8 *a0, s32 a1) {
     Word16 res;
     Rec20E ray;
     s8 *o;
@@ -3185,14 +3185,14 @@ s32 Player_TraceAttack_0_001C7850(s8 *a0, s32 a1) {
     s8 ***pp;
     s32 **q;
 
-    Coll_ClosestPointB_0_00150160(&ray, a0 + 0x60, a0 + 0x40);
+    Coll_ClosestPointB(&ray, a0 + 0x60, a0 + 0x40);
     for (i = 0, pp = (s8 ***)(&gMapSbss_00201E80.a + 2); i < 2; i++, pp++) {
         if (*pp != 0) {
             o = **pp;
             if (o != 0) {
                 for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
-                    if (MapColl_RayCast_0_001B23E0(o, &res, &ray, j, 2, 1) != 0) {
-                        Player_OnHitObject_0_001C7730(&res, a1);
+                    if (MapColl_RayCast(o, &res, &ray, j, 2, 1) != 0) {
+                        Player_OnHitObject(&res, a1);
                     }
                 }
             }
@@ -3200,16 +3200,16 @@ s32 Player_TraceAttack_0_001C7850(s8 *a0, s32 a1) {
     }
     ray = *(Rec20E *)(a0 + 0x40);
     for (i = 0, q = (s32 **)(&gMapSbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 && MapColl_RayCastAll_0_001B2F30((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
-            Player_OnHitObject_0_001C7730(&res, a1);
+        if (*q != 0 && **q != 0 && MapColl_RayCastAll((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
+            Player_OnHitObject(&res, a1);
             return 1;
         }
     }
     return 0;
 }
 
-void Player_InitAttack_0_001C79B0(f32 * x_in) {
-    X_Player_UpdateArmBones_0_001C5DE0__ * x = (X_Player_UpdateArmBones_0_001C5DE0__ *)x_in;
+void Player_InitAttack(f32 * x_in) {
+    X_Player_UpdateArmBones__ * x = (X_Player_UpdateArmBones__ *)x_in;
 
     ActorCtl *c;
     if (gPlayerSbss_002022E4 == NULL) {
@@ -3221,13 +3221,13 @@ void Player_InitAttack_0_001C79B0(f32 * x_in) {
     }
     if (c != 0) {
         memset(x, 0, 0x40);
-        Player_CalcAttack_1_001CEBF0(x, x->y, c->x3CD);
-        x->f30.f = Equip_CheckAmmo_0_001CC250(Equip_GetSlotItem_1_001CCD90(c->status->x94 & 1));
+        Player_CalcAttack(x, x->y, c->x3CD);
+        x->f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->x94 & 1));
     }
 }
 
 
-inline s8 *get_Player_UpdateArmBones_0_001C5DE0__(void) {
+inline s8 *get_Player_UpdateArmBones__(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -3237,7 +3237,7 @@ inline s8 *get_Player_UpdateArmBones_0_001C5DE0__(void) {
     return &gPlayerSbss_002022E4->body->ctl;
 }
 
-s32 Player_GetWeaponSegment_0_001C7A70(Vec * out_in) {
+s32 Player_GetWeaponSegment(Vec * out_in) {
     M * out = (M *)out_in;
 
     M m;
@@ -3251,11 +3251,11 @@ s32 Player_GetWeaponSegment_0_001C7A70(Vec * out_in) {
     f32 c;
     f32 d;
 
-    p = get_Player_UpdateArmBones_0_001C5DE0__();
+    p = get_Player_UpdateArmBones__();
     if (p == NULL) {
         return 0;
     }
-    if ((s16)Equip_GetSlotItem_1_001CCD90(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) == -1) {
+    if ((s16)Equip_GetSlotItem(*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) == -1) {
         return 0;
     }
     if (*(u8 *)(*(s8 **)(p + 0x390) + 0x94) & 1) {
@@ -3268,10 +3268,10 @@ s32 Player_GetWeaponSegment_0_001C7A70(Vec * out_in) {
         if (r != NULL) {
             sceVu0CopyVector(a, r);
             sceVu0CopyVector(b, r + 0x10);
-            Seg_Init_1_001502A0(&m, b, a, a[3]);
+            Seg_Init(&m, b, a, a[3]);
             pf = &m.f[7];
             x = *pf;
-            p = get_Player_UpdateArmBones_0_001C5DE0__();
+            p = get_Player_UpdateArmBones__();
             if (p != NULL) {
                 c = fabsf(-1.0471976f);
                 d = fabsf(WRAP(*(f32 *)(*(s8 **)(p + 0x18) + 0x30)));
@@ -3289,7 +3289,7 @@ s32 Player_GetWeaponSegment_0_001C7A70(Vec * out_in) {
 }
 
 
-f32 Player_ClampPitch_0_001C7CA0(f32 a) {
+f32 Player_ClampPitch(f32 a) {
     ActorCtl *s;
     f32 lim;
     f32 c;
@@ -3309,12 +3309,12 @@ f32 Player_ClampPitch_0_001C7CA0(f32 a) {
     return a;
 }
 
-/* Player_TakeHit_1_001C7DC0___ */
+/* Player_TakeHit___ */
 
-/* Player_TakeHit_1_001C7DC0__ */
+/* Player_TakeHit__ */
 
 
-static inline ActorCtl *get_Player_TakeHit_1_001C7DC0(void) {
+static inline ActorCtl *get_Player_TakeHit(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3326,7 +3326,7 @@ static inline ActorCtl *get_Player_TakeHit_1_001C7DC0(void) {
     }
     return r;
 }
-static inline s32 calc_Player_TakeHit_1_001C7DC0(X_Player_TakeHit_1_001C7DC0_ *a0, s32 k) {
+static inline s32 calc_Player_TakeHit(X_Player_TakeHit_ *a0, s32 k) {
     ActorCtl *s;
     s32 v;
     s16 *r;
@@ -3353,10 +3353,10 @@ static inline s32 calc_Player_TakeHit_1_001C7DC0(X_Player_TakeHit_1_001C7DC0_ *a
     buf.b[0] = s->x462[4] / 5;
     buf.b[1] = s->x462[5] / 5;
     buf.b[2] = s->x462[6] / 5;
-    return Combat_SumResist_0_001AB500(a0, &buf);
+    return Combat_SumResist(a0, &buf);
 }
 
-s32 Player_TakeHit_1_001C7DC0(X_Player_TakeHit_1_001C7DC0_ * a0) {
+s32 Player_TakeHit(X_Player_TakeHit_ * a0) {
     ActorCtl *s;
     s32 v;
     s16 *r;
@@ -3364,24 +3364,24 @@ s32 Player_TakeHit_1_001C7DC0(X_Player_TakeHit_1_001C7DC0_ * a0) {
     u8 b;
     s32 k;
 
-    if (get_Player_TakeHit_1_001C7DC0() == NULL) return 0;
+    if (get_Player_TakeHit() == NULL) return 0;
     if (!a0->b3) {
         k = a0->b2;
-        v = calc_Player_TakeHit_1_001C7DC0(a0, k);
-        if (!a0->b2 && Player_GetStat_2_001CD450(0x12, &b, 0, 1)) {
+        v = calc_Player_TakeHit(a0, k);
+        if (!a0->b2 && Player_GetStat(0x12, &b, 0, 1)) {
             v -= v * b / 100;
             if (v < 0) v = 0;
         }
     } else {
         v = 9999;
     }
-    Equip_DamageArmor_0_001CC830(v, a0->x8, 0, a0->lo);
-    Player_RollStatusEffect_1_001C8570(a0->x10);
-    Player_ApplyDamage_2_001C8320(v, 1, 1, 1);
+    Equip_DamageArmor(v, a0->x8, 0, a0->lo);
+    Player_RollStatusEffect(a0->x10);
+    Player_ApplyDamage(v, 1, 1, 1);
     return v;
 }
 
-static inline ActorCtl *get_Player_TakeHitB_1_001C8070(void) {
+static inline ActorCtl *get_Player_TakeHitB(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3393,7 +3393,7 @@ static inline ActorCtl *get_Player_TakeHitB_1_001C8070(void) {
     }
     return r;
 }
-static inline s32 calc_Player_TakeHitB_1_001C8070(B_Player_TakeHit_1_001C7DC0_ *a0, s32 bit) {
+static inline s32 calc_Player_TakeHitB(B_Player_TakeHit_ *a0, s32 bit) {
     ActorCtl *s;
     s32 n;
     u16 buf[8];
@@ -3420,28 +3420,28 @@ static inline s32 calc_Player_TakeHitB_1_001C8070(B_Player_TakeHit_1_001C7DC0_ *
     buf[5] = s->x460[5] / 5;
     buf[6] = s->x460[6] / 5;
     buf[7] = s->x460[7] / 5;
-    n = Combat_SumResist_0_001AB500(a0, buf);
+    n = Combat_SumResist(a0, buf);
     return n;
 }
 
-s32 Player_TakeHitB_1_001C8070(B_Player_TakeHit_1_001C7DC0_ * a0, Actor * a1) {
+s32 Player_TakeHitB(B_Player_TakeHit_ * a0, Actor * a1) {
     s32 n;
     u8 k;
 
-    if (get_Player_TakeHitB_1_001C8070() == NULL) return 1;
+    if (get_Player_TakeHitB() == NULL) return 1;
     if (a1 == NULL) return 1;
-    n = calc_Player_TakeHitB_1_001C8070(a0, a0->v);
-    if (!a0->v && Player_GetStat_2_001CD450(0x11, &k, 0, 1)) {
+    n = calc_Player_TakeHitB(a0, a0->v);
+    if (!a0->v && Player_GetStat(0x11, &k, 0, 1)) {
         n -= n * k / 100;
         if (n < 0) n = 0;
     }
-    Equip_DamageArmor_0_001CC830(n, a0->x8, a1->def->xCk, a0->p30);
-    Player_RollStatusEffect_1_001C8570(a0->x10);
-    Player_ApplyDamage_2_001C8320(n, 1, 1, 1);
+    Equip_DamageArmor(n, a0->x8, a1->def->xCk, a0->p30);
+    Player_RollStatusEffect(a0->x10);
+    Player_ApplyDamage(n, 1, 1, 1);
     return 1;
 }
 
-static inline ActorCtl *get_Player_TakeHit_1_001C7DC0_(void) {
+static inline ActorCtl *get_Player_TakeHit_(void) {
     ActorCtl *r;
     s8 *base;
     if (((s8 *)gPlayerSbss_002022E4) == NULL) {
@@ -3454,25 +3454,25 @@ static inline ActorCtl *get_Player_TakeHit_1_001C7DC0_(void) {
     return r;
 }
 
-s32 Player_ApplyDamage_2_001C8320(s32 n, s32 a1, s32 a2, s32 a3) {
+s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
     ActorCtl *s;
     ActorCtl *t;
 
-    s = get_Player_TakeHit_1_001C7DC0_();
+    s = get_Player_TakeHit_();
     if (s == NULL) return 0;
     if (s->status->x4 <= 0) return 0;
-    if (Game_GetBusy_0_0012C020()) return 0;
-    Player_AddExp_0_001CEAA0(-n);
+    if (Game_GetBusy()) return 0;
+    Player_AddExp(-n);
     s->x3A1.f.b6 = 1;
     s->x410 = n;
     if (a1) s->x3BE = 15;
     if (a2) {
-        Vibe_StartB_0_0015FE20(1.0f, n / 100.0f, 0.0f, 1.0f, 16.0f);
-        Vibe_StartA_0_0015FD90(1.0f, n / 10.0f, 0.0f, 1.0f, 16.0f);
+        Vibe_StartB(1.0f, n / 100.0f, 0.0f, 1.0f, 16.0f);
+        Vibe_StartA(1.0f, n / 10.0f, 0.0f, 1.0f, 16.0f);
     }
-    if (a3) Player_PlayHurtSe_0_001CA2B0(n);
+    if (a3) Player_PlayHurtSe(n);
     if (n * 100 / s->status->x0 >= 30) {
-        t = get_Player_TakeHit_1_001C7DC0_();
+        t = get_Player_TakeHit_();
         if (t != NULL) {
             t->x438 = 10.0f;
             t->x43C = 30.0f;
@@ -3487,7 +3487,7 @@ s32 Player_ApplyDamage_2_001C8320(s32 n, s32 a1, s32 a2, s32 a3) {
     return s->status->x4;
 }
 
-s32 Player_RollStatusEffect_1_001C8570(u32 *arg0) {
+s32 Player_RollStatusEffect(u32 *arg0) {
     ActorCtl *s6;
     s32 ret;
     PlayerStatus *r;
@@ -3509,14 +3509,14 @@ s32 Player_RollStatusEffect_1_001C8570(u32 *arg0) {
     ret = 0;
     if (s6 == NULL) return 0;
     if (((u64)((s64)((u8 *)D_00222A53)[0] << 0x38) >> 0x3F) != 0) return 0;
-    if (Player_GetStat_2_001CD450(7, NULL, 0, 1) != 0) return 0;
+    if (Player_GetStat(7, NULL, 0, 1) != 0) return 0;
     r = s6->status;
     pa = r->x30;
     pb = r->x50;
     for (i = 0; i <= 5; i++) {
         if (arg0[i] != 0 && pb[i] == 0) {
             g = (1.0f - 0.01f * (f32)s6->x4A0[i]) * ((1.0f - 0.0005f * (f32)(u32)s6->x460[6]) * (f32)arg0[i]);
-            if (100.0f * (0.000015259022f * (f32)(u32)Rand_Next_3_0015ED20(arg0[i])) <= g) {
+            if (100.0f * (0.000015259022f * (f32)(u32)Rand_Next(arg0[i])) <= g) {
                 lvl = pa[i] >> 24;
                 if (lvl < 2) {
                     f = (1.0f - 0.0005f * (f32)(u32)s6->x460[7]) * (f32)gPlayerData_001F3880[lvl][i];
@@ -3530,13 +3530,13 @@ s32 Player_RollStatusEffect_1_001C8570(u32 *arg0) {
 }
 
 
-void Player_AddStatus_1_001C88E0(s32 a, u32 b, s32 c) {
+void Player_AddStatus(s32 a, u32 b, s32 c) {
     Rec70 *g;
     u32 v;
     g = gPlayerSdata_00201E20;
     if (a < 0 || a > 5) return;
     if (b == 1 || b == 2) {
-        if (!D_00222A53[0].f.b7 && !Player_GetStat_2_001CD450(7, 0, 0, 1) && !Equip_FindSlot_0_001CD2D0(a)) {
+        if (!D_00222A53[0].f.b7 && !Player_GetStat(7, 0, 0, 1) && !Equip_FindSlot(a)) {
             v = g->x30[a] >> 24;
             if (v < 2 && v < b) {
                 v = gPlayerData_001F3860[b][a];
@@ -3550,7 +3550,7 @@ void Player_AddStatus_1_001C88E0(s32 a, u32 b, s32 c) {
 
 
 #define WRAPV(x) ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + ((PI + *(volatile f32 *)&(x)) < 0.0f ? TWO_PI : 0.0f)) - PI)
-inline s8 *get_Camera_LookAt_0_001C89E0(void) {
+inline s8 *get_Camera_LookAt(void) {
     if (gPlayerSbss_002022E4 == NULL) {
         return NULL;
     }
@@ -3561,7 +3561,7 @@ inline s8 *get_Camera_LookAt_0_001C89E0(void) {
 }
 #define RR (*(R **)(p + 0x18))
 
-void Camera_LookAt_0_001C89E0(Vec *dir, f32 t) {
+void Camera_LookAt(Vec *dir, f32 t) {
     Vec v;
     s8 *p;
     s8 *q;
@@ -3570,14 +3570,14 @@ void Camera_LookAt_0_001C89E0(Vec *dir, f32 t) {
     f32 y;
     f32 *a;
 
-    p = get_Camera_LookAt_0_001C89E0();
+    p = get_Camera_LookAt();
     if (p == NULL) return;
-    q = get_Camera_LookAt_0_001C89E0();
+    q = get_Camera_LookAt();
     if (q != NULL) {
         sceVu0CopyVector(&v, q + 0x40);
     }
     sceVu0SubVector(&v, dir, &v);
-    w = Vec_YawAngle_2_0013FC10(&v);
+    w = Vec_YawAngle(&v);
     w = WRAP(w);
     RR->x24 = WRAP(RR->x24);
     d = RR->x24 - w;
@@ -3600,7 +3600,7 @@ void Camera_LookAt_0_001C89E0(Vec *dir, f32 t) {
 #undef RR
 
 
-void Camera_SetPosition_0_001C8EA0(s32 v_in, f32 f) {
+void Camera_SetPosition(s32 v_in, f32 f) {
     f32 * v = (f32 *)v_in;
 
     ActorCtl *t;
@@ -3621,7 +3621,7 @@ void Camera_SetPosition_0_001C8EA0(s32 v_in, f32 f) {
 }
 
 
-void Camera_SetParams_0_001C8F30(f32 x, f32 y, f32 z, f32 w)
+void Camera_SetParams(f32 x, f32 y, f32 z, f32 w)
 {
     ActorCtl *t;
     if (((Actor *)gPlayerSbss_002022E4) == NULL) {
@@ -3644,7 +3644,7 @@ void Camera_SetParams_0_001C8F30(f32 x, f32 y, f32 z, f32 w)
 }
 
 
-void Camera_Update_1_001C8F90(Mtx * a0) {
+void Camera_Update(Mtx * a0) {
     ActorCtl *p;
     MtxF m;
     Vec v;
@@ -3670,7 +3670,7 @@ void Camera_Update_1_001C8F90(Mtx * a0) {
     sceVu0ApplyMatrix(&t, &m, &t);
     sceVu0AddVector(&v, &v, &t);
     sceVu0CameraMatrix(a0, &v, (Vec *)m.m[2], (Vec *)m.m[1]);
-    if (ItemType_IsMagic_0_001D1E00(p->x39C)) {
+    if (ItemType_IsMagic(p->x39C)) {
         D_00222A40[0] = 75.0f * (1.0f - -0.6f * (p->x3D0 / -0.17453294f));
     } else {
         D_00222A40[0] = 75.0f;
@@ -3678,12 +3678,12 @@ void Camera_Update_1_001C8F90(Mtx * a0) {
 }
 #undef RR
 
-/* Player_Warp_0_001C92C0__ */
+/* Player_Warp__ */
 
-/* Player_Warp_0_001C92C0__ */
+/* Player_Warp__ */
 
 
-void Player_Warp_0_001C92C0(Vec * arg0) {
+void Player_Warp(Vec * arg0) {
     s32 temp_3;
     s32 var_3;
 
@@ -3703,7 +3703,7 @@ void Player_Warp_0_001C92C0(Vec * arg0) {
 }
 
 
-void Player_SetPosition_0_001C9320(Vec * arg0) {
+void Player_SetPosition(Vec * arg0) {
     u8 *var_3;
     s32 temp_3;
 
@@ -3724,7 +3724,7 @@ void Player_SetPosition_0_001C9320(Vec * arg0) {
 }
 
 
-void Player_GetHeadPos_0_001C93A0(Vec * out) {
+void Player_GetHeadPos(Vec * out) {
     ActorCtl *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3740,7 +3740,7 @@ void Player_GetHeadPos_0_001C93A0(Vec * out) {
 }
 
 
-void Player_GetPos_1_001C9410(Vec * v_in) {
+void Player_GetPos(Vec * v_in) {
     f32 * v = (f32 *)v_in;
 
     u8 *t;
@@ -3759,7 +3759,7 @@ void Player_GetPos_1_001C9410(Vec * v_in) {
 }
 
 
-void Player_GetPosB_0_001C9490(Vec * v) {
+void Player_GetPosB(Vec * v) {
     u8 *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3775,7 +3775,7 @@ void Player_GetPosB_0_001C9490(Vec * v) {
 }
 
 
-void Player_SetPosAndGround_0_001C94F0(Vec * a0_in) {
+void Player_SetPosAndGround(Vec * a0_in) {
     f32 * a0 = (f32 *)a0_in;
 
     ActorCtl *p;
@@ -3792,7 +3792,7 @@ void Player_SetPosAndGround_0_001C94F0(Vec * a0_in) {
     sceVu0CopyVector(((s8 *)p->body) + 0x40, (s8 *)&gZeroVec_003139A0);
 }
 
-void Player_SetStartPos_0_001C9630(Vec * a, Vec * b) {
+void Player_SetStartPos(Vec * a, Vec * b) {
     ActorCtl *t;
     if (((Actor *)gPlayerSbss_002022E4) == NULL) {
         t = NULL;
@@ -3813,7 +3813,7 @@ void Player_SetStartPos_0_001C9630(Vec * a, Vec * b) {
 }
 
 
-void Player_LoadStartPos_0_001C96F0(s32 a0) {
+void Player_LoadStartPos(s32 a0) {
     Vec *r;
     ActorCtl *s;
     Vec v;
@@ -3835,7 +3835,7 @@ void Player_LoadStartPos_0_001C96F0(s32 a0) {
 }
 
 
-void Player_UpdateFrame_0_001C9830(void) {
+void Player_UpdateFrame(void) {
     s8 *v;
     if (gPlayerSbss_002022E4 == NULL) {
         v = NULL;
@@ -3846,10 +3846,10 @@ void Player_UpdateFrame_0_001C9830(void) {
     }
     if (v != NULL) {
         ((PlayerSdata *)gPlayerSdata_00201E20)->b = gSoundSbss_002022B8;
-        if (((P_Player_UpdateFrame_0_001C9830 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL && *((P_Player_UpdateFrame_0_001C9830 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL) {
-            ((PlayerSdata *)gPlayerSdata_00201E20)->h[0] = (s32)(M2C_FIELD(v, f32 *, 0x40) - (*((P_Player_UpdateFrame_0_001C9830 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->x);
-            ((PlayerSdata *)gPlayerSdata_00201E20)->h[1] = (s32)(M2C_FIELD(v, f32 *, 0x44) - (*((P_Player_UpdateFrame_0_001C9830 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->y);
-            ((PlayerSdata *)gPlayerSdata_00201E20)->h[2] = (s32)(M2C_FIELD(v, f32 *, 0x48) - (*((P_Player_UpdateFrame_0_001C9830 **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->z);
+        if (((P_Player_UpdateFrame **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL && *((P_Player_UpdateFrame **)(*(MapObjArea ***)&gPlayerSbss_002022BC)) != NULL) {
+            ((PlayerSdata *)gPlayerSdata_00201E20)->h[0] = (s32)(M2C_FIELD(v, f32 *, 0x40) - (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->x);
+            ((PlayerSdata *)gPlayerSdata_00201E20)->h[1] = (s32)(M2C_FIELD(v, f32 *, 0x44) - (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->y);
+            ((PlayerSdata *)gPlayerSdata_00201E20)->h[2] = (s32)(M2C_FIELD(v, f32 *, 0x48) - (*((P_Player_UpdateFrame **)(*(MapObjArea ***)&gPlayerSbss_002022BC)))->z);
         } else {
             ((PlayerSdata *)gPlayerSdata_00201E20)->h[0] = (s32)M2C_FIELD(v, f32 *, 0x40);
             ((PlayerSdata *)gPlayerSdata_00201E20)->h[1] = (s32)M2C_FIELD(v, f32 *, 0x44);
@@ -3860,12 +3860,12 @@ void Player_UpdateFrame_0_001C9830(void) {
     }
 }
 
-s32 Player_IsBusy_0_001C99A0(void) {
-    return Game_GetBusy_0_0012C020() != 0;
+s32 Player_IsBusy(void) {
+    return Game_GetBusy() != 0;
 }
 
 
-s64 Player_GetHpS16_0_001C99C0(void) {
+s64 Player_GetHpS16(void) {
     u8 *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3882,7 +3882,7 @@ s64 Player_GetHpS16_0_001C99C0(void) {
 }
 
 
-s32 Player_IsCrouching_0_001C9A20(void) {
+s32 Player_IsCrouching(void) {
     u8 *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3899,7 +3899,7 @@ s32 Player_IsCrouching_0_001C9A20(void) {
 }
 
 
-s32 Player_IsMoving_0_001C9A80(void) {
+s32 Player_IsMoving(void) {
     u8 *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3912,11 +3912,11 @@ s32 Player_IsMoving_0_001C9A80(void) {
     }
     if (t == NULL)
         return 0;
-    return ((B_Player_IsMoving_0_001C9A80 *)(t + 0x3A2))->f;
+    return ((B_Player_IsMoving *)(t + 0x3A2))->f;
 }
 
 
-u32 Player_IsActionLocked_0_001C9AE0(void) {
+u32 Player_IsActionLocked(void) {
     u8 *t;
     if (gPlayerSbss_002022E4 == NULL) {
         t = NULL;
@@ -3929,19 +3929,19 @@ u32 Player_IsActionLocked_0_001C9AE0(void) {
     }
     if (t == NULL)
         return 0;
-    return ((B_Player_IsActionLocked_0_001C9AE0 *)(t + 0x39C))->f;
+    return ((B_Player_IsActionLocked *)(t + 0x39C))->f;
 }
 
-s8 * Player_GetCameraData_0_001C9B40(void) {
+s8 * Player_GetCameraData(void) {
     return ((s32 *)gPlayerBss_004B4C40);
 }
 
-s32 Player_GetCameraMode_0_001C9B50(void) {
+s32 Player_GetCameraMode(void) {
     return gPlayerSbss_002022D8;
 }
 
 
-s32 Player_GetBodyState_1_001C9B60(void) {
+s32 Player_GetBodyState(void) {
     s32 temp_2;
 
     if (gPlayerSbss_002022E4 == NULL) {
@@ -3955,22 +3955,22 @@ s32 Player_GetBodyState_1_001C9B60(void) {
 }
 
 
-void *PlayerData_Get_2_001C9BA0(void) {
+void *PlayerData_Get(void) {
     return (*(void **)&gPlayerSdata_00201E20);
 }
 
-void PlayerData_Load_1_001C9BB0(u8 * arg0) {
+void PlayerData_Load(u8 * arg0) {
     memcpy((void *)((*(s32 *)&gPlayerSdata_00201E20)), (void *)arg0, 0x10A0);
-    Player_RecalcStats_1_001CEDC0(3);
-    Player_RefreshEquipModel_0_001CEA50(0);
+    Player_RecalcStats(3);
+    Player_RefreshEquipModel(0);
 }
 
 
-s32 Player_Exists_3_001C9BF0(void) {
+s32 Player_Exists(void) {
     return gPlayerSbss_002022E4 != 0;
 }
 
-u8 Player_CopyLightPos_0_001C9C00(f32 *v)
+u8 Player_CopyLightPos(f32 *v)
 {
     if (v)
         sceVu0CopyVector(v, (f32 *)gPlayerBss_004B4CE0);
@@ -3978,68 +3978,68 @@ u8 Player_CopyLightPos_0_001C9C00(f32 *v)
 }
 
 
-void Player_Destroy_1_001C9C30(void) {
+void Player_Destroy(void) {
     s8 *temp_s0;
 
     if (gPlayerSbss_002022E4 != NULL) {
         temp_s0 = (signed char *)(M2C_FIELD(gPlayerSbss_002022E4, s32 *, 0x518) + 0x180);
         memset(gHudMarkerBss_004B4BE0, 0, 0x58);
-        Tex_Release_1_00177570(M2C_FIELD(temp_s0, s8 **, 0x448));
-        Tex_Release_1_00177570(M2C_FIELD(temp_s0, s8 **, 0x44C));
-        Tex_Release_1_00177570(M2C_FIELD(temp_s0, s8 **, 0x3B0));
-        Tex_Release_1_00177570(M2C_FIELD(temp_s0, s8 **, 0x3B4));
-        Tex_Release_1_00177570(M2C_FIELD(temp_s0, s8 **, 0x450));
-        Pool_Free_2_00128580((void *)((void *)gEnemyListSbss_00202278), (void *)((void *)M2C_FIELD(temp_s0, s32 *, 0x3A8)));
-        Enemy_Destroy_0_001A6A10(ActorList_FromHandle_1_001A5970(gPlayerSbss_002022E4));
+        Tex_Release(M2C_FIELD(temp_s0, s8 **, 0x448));
+        Tex_Release(M2C_FIELD(temp_s0, s8 **, 0x44C));
+        Tex_Release(M2C_FIELD(temp_s0, s8 **, 0x3B0));
+        Tex_Release(M2C_FIELD(temp_s0, s8 **, 0x3B4));
+        Tex_Release(M2C_FIELD(temp_s0, s8 **, 0x450));
+        Pool_Free((void *)((void *)gEnemyListSbss_00202278), (void *)((void *)M2C_FIELD(temp_s0, s32 *, 0x3A8)));
+        Enemy_Destroy(ActorList_FromHandle(gPlayerSbss_002022E4));
         gPlayerSbss_002022E4 = NULL;
     }
-    Player_ReleaseHeldItem_0_001CAE90();
+    Player_ReleaseHeldItem();
 }
 
 
-void Player_LoadModel_1_001C9CD0(s8 * a) {
+void Player_LoadModel(s8 * a) {
     s8 *o;
     s32 tmp;
     o = *(s8 **)(a + 0x518) + 0x180;
     gPlayerSbss_002022E4 = a;
-    Enemy_UpdateModelMatrix_0_001A7E60(a);
-    *(void **)(a + 0x538) = PlayerProc_Animate_0_001C5750;
-    *(void **)(a + 0x53C) = PlayerProc_Collide_0_001C5150;
-    *(void **)(a + 0x540) = PlayerProc_Update_0_001BEFA0;
-    *(void **)(a + 0x544) = PlayerProc_UpdateMove_0_001BE7B0;
-    *(void **)(a + 0x548) = PlayerProc_Attack_0_001C55A0;
+    Enemy_UpdateModelMatrix(a);
+    *(void **)(a + 0x538) = PlayerProc_Animate;
+    *(void **)(a + 0x53C) = PlayerProc_Collide;
+    *(void **)(a + 0x540) = PlayerProc_Update;
+    *(void **)(a + 0x544) = PlayerProc_UpdateMove;
+    *(void **)(a + 0x548) = PlayerProc_Attack;
     *(s16 *)(a + 0x4AE) = -1;
     *(s32 *)(*(s8 **)(o + 0x18) + 0x4F0) = 0;
     *(s32 *)(*(s8 **)(o + 0x18) + 0x510) = (*(s32 *)&gPlayerSdata_00201E20);
     *(s16 *)(*(s8 **)(o + 0x18) + 0x538) = -1;
     *(s16 *)(*(s8 **)(o + 0x18) + 0x53A) = -1;
     *(u8 *)(o + 0x39C) = 0;
-    Arc_LoadFile_2_00159DD0(0x374169A, (s8 *)gEnemyListSbss_00202278, (s8 ***)(o + 0x3A8), (u32 *)&tmp);
-    *(s32 *)(o + 0x3B0) = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("RIFLE01"), (s32 **)*(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x3B4) = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("JYO"), (s32 **)*(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x448) = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("DM_09"), (s32 **)*(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x44C) = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("DM_10"), (s32 **)*(s32 *)(o + 0x3A8));
-    *(s32 *)(o + 0x450) = (s32)Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("TEN"), (s32 **)*(s32 *)(o + 0x3A8));
+    Arc_LoadFile(0x374169A, (s8 *)gEnemyListSbss_00202278, (s8 ***)(o + 0x3A8), (u32 *)&tmp);
+    *(s32 *)(o + 0x3B0) = (s32)Tex_Find(Tex_HashName("RIFLE01"), (s32 **)*(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x3B4) = (s32)Tex_Find(Tex_HashName("JYO"), (s32 **)*(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x448) = (s32)Tex_Find(Tex_HashName("DM_09"), (s32 **)*(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x44C) = (s32)Tex_Find(Tex_HashName("DM_10"), (s32 **)*(s32 *)(o + 0x3A8));
+    *(s32 *)(o + 0x450) = (s32)Tex_Find(Tex_HashName("TEN"), (s32 **)*(s32 *)(o + 0x3A8));
     memset(gHudMarkerBss_004B4BE0, 0, 0x58);
 }
 
 
-void Player_Respawn_1_001C9E30(void) {
+void Player_Respawn(void) {
     void **temp_3;
     void *temp_5;
 
-    Enemy_Respawn_1_001A6C90(gPlayerSbss_002022E4);
+    Enemy_Respawn(gPlayerSbss_002022E4);
     temp_3 = M2C_FIELD(M2C_FIELD(gPlayerSbss_002022E4, void **, 0x518), void ***, 0xB0);
     if ((temp_3 != NULL) || (*temp_3 != NULL)) {
         temp_5 = *temp_3;
         ((BF_25_1_1 *)temp_5)->f = 1;
     }
-    Player_RecalcStats_1_001CEDC0(3);
-    Player_RefreshEquipModel_0_001CEA50(1);
+    Player_RecalcStats(3);
+    Player_RefreshEquipModel(1);
 }
 
 
-void PlayerData_InitNew_0_001C9EA0(void) {
+void PlayerData_InitNew(void) {
     s32 var_3;
     s32 var_2;
 
@@ -4065,9 +4065,9 @@ void PlayerData_InitNew_0_001C9EA0(void) {
         M2C_FIELD((((u8 *)((PlayerSdata *)gPlayerSdata_00201E20)) + var_2), s16 *, 0x88) = -1;
         var_2 += 0xA;
     } while (var_3 < 0xA);
-    Inventory_ChangeCount_1_001CBED0(0x14, 4, 0);
-    Inventory_Give_0_001CBCD0(0x3B6);
-    Equip_SetSlot_0_001CCF00(0, 0x3B6);
+    Inventory_ChangeCount(0x14, 4, 0);
+    Inventory_Give(0x3B6);
+    Equip_SetSlot(0, 0x3B6);
 }
 
 /* .rodata */

@@ -1,13 +1,13 @@
 #include "common.h"
 #include "sdk/math.h"
 
-s32 Rand_Next_3_0015ED20(void);
+s32 Rand_Next(void);
 
 static inline f32 randomOffset(void) {
-    return (1.0f / 65535.0f) * (f32)(u32)(Rand_Next_3_0015ED20() & 0xFFFF) - 0.5f;
+    return (1.0f / 65535.0f) * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
 }
 
-void Fx_RandomInSphere_0_00163A10(Vec *out, f32 radius, f32 exponent) {
+void Fx_RandomInSphere(Vec *out, f32 radius, f32 exponent) {
     f32 x, y, z;
     f32 lengthSquared;
     f32 scale;

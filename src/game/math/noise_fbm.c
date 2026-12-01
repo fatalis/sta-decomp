@@ -13,7 +13,7 @@ f32 gNoiseFbmBss_003139E0[0x204];
 
 f32 D_003139B0[0xc];
 
-f32 Noise_Fbm_1_0015F040(f32 x, f32 p, f32 lac, f32 oct) {
+f32 Noise_Fbm(f32 x, f32 p, f32 lac, f32 oct) {
     f32 freq;
     s32 i;
     f32 *w;
@@ -51,7 +51,7 @@ f32 Noise_Fbm_1_0015F040(f32 x, f32 p, f32 lac, f32 oct) {
     return sum;
 }
 
-void Noise_Init_2_0015F250(void) {
+void Noise_Init(void) {
     s32 i, j, k;
     f32 s;
     srand(0);

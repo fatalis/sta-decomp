@@ -1,7 +1,7 @@
 #include "game/ee.h"
 
 
-s32 Mc_StartWrite_1_001D6A80(s32 a_in, s32 b_in, char * c_in, void * d_in, u32 e_in) {
+s32 Mc_StartWrite(s32 a_in, s32 b_in, char * c_in, void * d_in, u32 e_in) {
     u32 a = (u32)a_in;
     u32 b = (u32)b_in;
     s32 c = (s32)c_in;

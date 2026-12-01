@@ -38,7 +38,7 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     }
 }
 
-u8 Enemy_IsOnScreen_0_0013FCC0(Actor *actor, f32 *out) {
+u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
     u8 visible = 0;
     Vec offset;
     f32 width = 0.0f;
@@ -73,6 +73,6 @@ u8 Enemy_IsOnScreen_0_0013FCC0(Actor *actor, f32 *out) {
     return visible;
 }
 
-void Enemy_GetScreenSize_0_0013FEB0(Actor *actor, f32 *outWidth, f32 *outHeight) {
+void Enemy_GetScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     getScreenSize(actor, outWidth, outHeight);
 }

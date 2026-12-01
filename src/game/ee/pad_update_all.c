@@ -30,11 +30,11 @@ s32 scePadInfoMode(s32, s32, s32, s32);
 s32 scePadInfoPressMode(s32, s32);
 s32 scePadSetActAlign(s32, s32, u8 *);
 s32 scePadSetMainMode(s32, s32, s32, s32);
-s32 Pad_Read_4_001D7110(void *, s32, s32);
-void Pad_StepRepeat_3_001D71E0(void *);
+s32 Pad_Read(void *, s32, s32);
+void Pad_StepRepeat(void *);
 void scePadSetActDirect(s32, s32, u8 *);
 
-void Pad_UpdateAll_3_001D7350(void) {
+void Pad_UpdateAll(void) {
     u8 act[6];
     s32 port;
     s32 slot;
@@ -198,11 +198,11 @@ void Pad_UpdateAll_3_001D7350(void) {
             }
             read_pad:
                 old = e->btn;
-                r = Pad_Read_4_001D7110((void *)(e), port, slot);
+                r = Pad_Read((void *)(e), port, slot);
                 if (r != 0) {
                     if (r == -1) e->phase = 0;
                     e->x120 = e->btn & ~old;
-                    Pad_StepRepeat_3_001D71E0((void *)(e));
+                    Pad_StepRepeat((void *)(e));
                     if ((e->flags & 2) && e->state == 6) scePadSetActDirect(port, slot, e->act);
                 }
                 break;

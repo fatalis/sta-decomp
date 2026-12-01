@@ -12,9 +12,9 @@ typedef struct {
 extern TextureLists gTextureBss_004830C0;
 extern VramBlk gVramBlocks_0047F0C0[0x100];
 extern ResidentTexture gTextureHashBss_004800C0[];
-u16 Vram_AllocForTex_0_00176BF0(ResidentTexture *, u16);
+u16 Vram_AllocForTex(ResidentTexture *, u16);
 
-ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
+ResidentTexture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
     s16 index;
     ResidentTexture *slot;
     u16 block;
@@ -49,7 +49,7 @@ ResidentTexture *Tex_Resident_0_001777C0(u16 size, const GsTexture0 *tex0, const
     gTextureHashBss_004800C0[index].imageSize = size << 4;
     gTextureHashBss_004800C0[index].paletteSize = 0;
     gTextureHashBss_004800C0[index].size = size << 4;
-    block = Vram_AllocForTex_0_00176BF0(slot,
+    block = Vram_AllocForTex(slot,
         (u32)(gTextureHashBss_004800C0[index].imageSize + gTextureHashBss_004800C0[index].paletteSize + 15) >> 4);
     gTextureHashBss_004800C0[index].block = block;
     gTextureHashBss_004800C0[index].vramBase = gVramBlocks_0047F0C0[block].x8;

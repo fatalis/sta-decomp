@@ -4,7 +4,7 @@
 typedef struct { u8 pad[0x10]; u32 fsize; } Tbl;
 extern Tbl gMcDirBuf_004B68C0[];
 s32 sceMcGetDir(s32, s32, s32, s32, s32, Tbl *);
-s32 Mc_StepWrite_4_001D5280(void) {
+s32 Mc_StepWrite(void) {
     s32 i = gMcState_004B63B8.port;
     s32 j = gMcState_004B63B8.slot;
     s32 r;
@@ -18,10 +18,10 @@ s32 Mc_StepWrite_4_001D5280(void) {
         break;
     case 1:
         { s32 e; s32 e2;
-        e = Mc_StepGetInfo_3_001D3BF0(i, j, &gMcState_004B63B8.type[i * 4 + j], &gMcState_004B63B8.free[i * 4 + j], &gMcState_004B63B8.format[i * 4 + j], gMcState_004B63B8.x90);
+        e = Mc_StepGetInfo(i, j, &gMcState_004B63B8.type[i * 4 + j], &gMcState_004B63B8.free[i * 4 + j], &gMcState_004B63B8.format[i * 4 + j], gMcState_004B63B8.x90);
         gMcState_004B63B8.x90 = e;
         if (e > 0) break;
-        e2 = Mc_GetInfoStatus_2_001D3CE0(e);
+        e2 = Mc_GetInfoStatus(e);
         gMcState_004B63B8.err = e2;
         if (e2 != 0) {
             if (e2 == 100) gMcState_004B63B8.err = 0x3D;
@@ -100,7 +100,7 @@ s32 Mc_StepWrite_4_001D5280(void) {
         if (sceMcSync(1, 0, &r) == 0) break;
         if (r < 0) {
             if (gMcState_004B63B8.retry == 2) {
-                Mc_SetErrorStatus_4_001D3DA8(r);
+                Mc_SetErrorStatus(r);
                 if (gMcState_004B63B8.err == 100) gMcState_004B63B8.err = 0x3D;
                 gMcState_004B63B8.step = 100;
                 gMcState_004B63B8.x90 = -1;

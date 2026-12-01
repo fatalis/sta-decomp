@@ -5,30 +5,30 @@
 extern s32 gSaveSystemStartSbss_002023DC;
 extern s32 gSaveSystemStepBss_004BC380[];
 
-s32 SaveSys_Update_2_001E8500(void) {
+s32 SaveSys_Update(void) {
     s32 r;
     if (gSaveSystemStepSbss_002023D8 < 0) {
         gSaveSystemStepSbss_002023D8 = 0;
         gSaveSystemStartSbss_002023DC = 1;
     }
-    r = Mc_Update_4_001D6D00();
+    r = Mc_Update();
     if (0 < r) {
         return 0;
     }
     switch (gSaveSystemStartSbss_002023DC) {
     case 0: break;
-    case 1: SaveSys_StepCheckSpace_0_001E7C10(r); break;
-    case 2: SaveSys_StepScan_1_001E7880(r); break;
-    case 5: SaveSys_StepSave_2_001E64E0(r); break;
-    case 6: SaveSys_StepLoad_2_001E72A0(r); break;
-    case 3: SaveSys_StepCheckCard_0_001E7FA0(r); break;
-    case 4: SaveSys_StepUnformat_1_001E7DF0(r); break;
+    case 1: SaveSys_StepCheckSpace(r); break;
+    case 2: SaveSys_StepScan(r); break;
+    case 5: SaveSys_StepSave(r); break;
+    case 6: SaveSys_StepLoad(r); break;
+    case 3: SaveSys_StepCheckCard(r); break;
+    case 4: SaveSys_StepUnformat(r); break;
     }
     return 0;
 }
 
 
-s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
+s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
     s32 var_4_2;
     s32 *var_4;
     s32 var_3;
@@ -39,7 +39,7 @@ s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
     if (gSaveSystemStartSbss_002023B8 != 0) {
         return -1;
     }
-    if (Mc_Init_3_001D6F80() != 0) {
+    if (Mc_Init() != 0) {
         return -1;
     }
     gSaveSystemStepSbss_002023E4 = arg0;

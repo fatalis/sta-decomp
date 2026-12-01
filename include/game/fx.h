@@ -1,6 +1,6 @@
 /* Effects: instances (gSfxSystemBss_003407E0, 0x100 of 0xED0 bytes), the nodes of
  * their data (24 of 0x80 in each) and the particles of all of them (the pool
- * gSfxSystemSbss_00201FC0, 0x120 each; Fx_SpawnParticle_1_00161060 fills one).
+ * gSfxSystemSbss_00201FC0, 0x120 each; Fx_SpawnParticle fills one).
  * Members named xNN are not understood. */
 #ifndef GAME_FX_H
 #define GAME_FX_H
@@ -100,7 +100,7 @@ typedef struct {
     u16 x20, x22, x24, x26;
     u16 curveMask;          /* 0x28 */
     u16 x2A;
-    FxCurve x2C;            /* curves, in Fx_EvalTrackB_1_00162CE0's order from here */
+    FxCurve x2C;            /* curves, in Fx_EvalTrackB's order from here */
     FxCurveVec x34;
     FxCurve rate;           /* 0x44 0 means one shot */
     FxCurveVec x4C;

@@ -29,14 +29,14 @@ typedef struct {
 } B;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 f12; u8 pad13[9]; Key x1C; u8 pad20[0x20]; } C;
 extern Big gGlowInitBss_0030D0E0;
-void Sfx_SetFlag_0_00167640(FxInstance *, int);
-void * Mdl_GetFrameData_0_001715B0(void *);
-void Map_BuildNodeMatrix_0_001B5B30(void *, void *);
-void Mdl_DrawLitWrap_0_0016B960(s8 *, Big *, Vec *, s8 *, s32, s32);
-void Mdl_DrawMeshes_1_0016C7E0(s32 *, s32 *, s8 *, Key);
-void Mdl_DrawMeshesB_1_0016CD80(s32 *, s32 *, s8 *, Key);
+void Sfx_SetFlag(FxInstance *, int);
+void * Mdl_GetFrameData(void *);
+void Map_BuildNodeMatrix(void *, void *);
+void Mdl_DrawLitWrap(s8 *, Big *, Vec *, s8 *, s32, s32);
+void Mdl_DrawMeshes(s32 *, s32 *, s8 *, Key);
+void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, Key);
 
-void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
+void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
     s32 i;
     s32 *hh;
     s32 *s7;
@@ -67,7 +67,7 @@ void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u3
         }
         hh = *h;
         key.w = c->x1C.w;
-        if (b->x54 != NULL) Sfx_SetFlag_0_00167640(b->x54, 0);
+        if (b->x54 != NULL) Sfx_SetFlag(b->x54, 0);
         b->b24 = 0;
         if (!b->b19) continue;
         if (c->x0 == 0xFFFF) continue;
@@ -79,24 +79,24 @@ void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u3
             key.f.c.f.b4 = 1;
         }
         if (cb(h, key) != 0) continue;
-        if (b->x54 != NULL) Sfx_SetFlag_0_00167640(b->x54, 1);
+        if (b->x54 != NULL) Sfx_SetFlag(b->x54, 1);
         b->b24 = 1;
         s7 = *(s32 **)*hh;
-        s3 = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(h));
+        s3 = (s8 *)Mdl_GetFrameData((void *)(h));
         if (a->f24.f.b1) {
-            Map_BuildNodeMatrix_0_001B5B30((void *)(&m), (void *)(a));
-            Player_GetPosB_0_001C9490(&v);
+            Map_BuildNodeMatrix((void *)(&m), (void *)(a));
+            Player_GetPosB(&v);
             sceVu0AddVector(&m.m[3], &m.m[3], &v);
             m.m[3].w = 1.0f;
             sceVu0CopyMatrix(b, &m);
         }
         s2 = NULL;
-        if (a->f24.f.b5) s2 = Map_FindSfxEntry_0_001B7300(o, a->x22);
+        if (a->f24.f.b5) s2 = Map_FindSfxEntry(o, a->x22);
         if (s2 != NULL) {
-            Light_CopyColor_0_0015B6B0(&q, s2 + 0x20);
-            Fog_SetReg_0_0015B1C0(&q, s2 + 0x10);
+            Light_CopyColor(&q, s2 + 0x20);
+            Fog_SetReg(&q, s2 + 0x10);
         } else {
-            Fog_ApplyDefault_0_0015B270();
+            Fog_ApplyDefault();
         }
         sceVu0CopyVector(&v2, s7);
         v2.w *= b->x60;
@@ -109,27 +109,27 @@ void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u3
         }
         if (c->f12.f.b5) {
             *(Big *)(s3 + 0x10) = *src;
-            if (b->x58 < 1.0f) Mtx_ScaleRotation_0_0015CC40(s3 + 0x10, b->x58);
-            Mdl_DrawLitWrap_0_0016B960(s3, NULL, &v2, s3 + 0x200, 0, 2);
+            if (b->x58 < 1.0f) Mtx_ScaleRotation(s3 + 0x10, b->x58);
+            Mdl_DrawLitWrap(s3, NULL, &v2, s3 + 0x200, 0, 2);
         } else {
             if (b->x58 < 1.0f) {
                 memcpy(&buf, src, 0xA0);
-                Mtx_ScaleRotation_0_0015CC40(&buf, b->x58);
+                Mtx_ScaleRotation(&buf, b->x58);
                 src = &buf;
             }
-            Mdl_DrawLitWrap_0_0016B960(s3, src, &v2, s3 + 0x200, 0xC, 0);
+            Mdl_DrawLitWrap(s3, src, &v2, s3 + 0x200, 0xC, 0);
         }
         if (key.f.b.f.b7) {
-            Mdl_DrawMeshes_1_0016C7E0(s7, hh, s3, key);
+            Mdl_DrawMeshes(s7, hh, s3, key);
         } else {
-            Mdl_DrawMeshesB_1_0016CD80(s7, hh, s3, key);
+            Mdl_DrawMeshesB(s7, hh, s3, key);
         }
         o->x8A++;
-        GsPkt_CloseChain_1_001549D0();
+        GsPkt_CloseChain();
     }
 }
 
-u8 MapObj_IsSame_0_001B8F30(s32 arg0, s32 arg1) {
+u8 MapObj_IsSame(s32 arg0, s32 arg1) {
     if ((arg0 == NULL) || (arg1 == NULL)) {
         return 0;
     }

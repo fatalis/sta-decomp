@@ -13,7 +13,7 @@ double fabs(double);
  * argument registers left by Glow_OffsetAll's double division (a0, a1), and
  * `a` staying live in a1 up to it is what orders the loads of the first dot
  * product. */
-void Quat_Slerp_2_0015DFA0(Vec *out, Vec *a, Vec *b, f32 t) {
+void Quat_Slerp(Vec *out, Vec *a, Vec *b, f32 t) {
     Vec A;
     Vec B;
     f32 s, inv, k1, k2;

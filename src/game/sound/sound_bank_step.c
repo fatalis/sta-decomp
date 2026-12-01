@@ -2,20 +2,20 @@
 #include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[]; } H_SndBank_IopTransferA_0_0012EF40;
+typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[]; } H_SndBank_IopTransferA;
 extern Word4C gSoundBankLoadBss_0022F040[];
 extern u32 gSoundBankLoadBss_0022F088[];
 extern u32 gSoundBankLoadBss_0022F08C[];
-s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32 arg1);
-s32 SndBank_IopTransferC_0_0012F3A0(void *, u32);
-s32 SndBank_IopTransferB_0_0012F0F0(s8 *, u32);
-s32 Se_SetChannel_0_001DAEF0(s32, s32, s32);
-s32 Se_BindBank_0_001DA9A0(s32, s32);
-s32 Se_UploadBank_1_001DAA90(s8, u8 *, u32);
-s32 Se_FindFreeBank_0_001DAC30(void);
+s32 SndBank_IopTransferA(H_SndBank_IopTransferA *arg0, u32 arg1);
+s32 SndBank_IopTransferC(void *, u32);
+s32 SndBank_IopTransferB(s8 *, u32);
+s32 Se_SetChannel(s32, s32, s32);
+s32 Se_BindBank(s32, s32);
+s32 Se_UploadBank(s8, u8 *, u32);
+s32 Se_FindFreeBank(void);
 
 
-s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
+s32 SndBank_LoadStep(Word2B *a0, u32 idx) {
 
     Word2B *s3;
     Word2B *s2;
@@ -34,7 +34,7 @@ s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
     ret = -1;
     switch (s0->st) {
     case 0:
-        r = SndBank_IopTransferC_0_0012F3A0((void *)(a0), idx);
+        r = SndBank_IopTransferC((void *)(a0), idx);
         if (r == 1) {
             s0->st = 1;
         } else if (r == 0) {
@@ -44,7 +44,7 @@ s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
             break;
         }
     case 1:
-        r = SndBank_IopTransferB_0_0012F0F0(s3, idx);
+        r = SndBank_IopTransferB(s3, idx);
         if (r == 1) {
             s0->st = 2;
         } else if (r == 0) {
@@ -54,10 +54,10 @@ s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
             break;
         }
     case 2:
-        if (Se_SetChannel_0_001DAEF0(idx, gSoundBankLoadBss_0022EBC0[idx], 0) == -1) break;
+        if (Se_SetChannel(idx, gSoundBankLoadBss_0022EBC0[idx], 0) == -1) break;
         s0->st = 3;
     case 3:
-        r = SndBank_IopTransferA_0_0012EF40(s2, idx);
+        r = SndBank_IopTransferA(s2, idx);
         if (r == 1) {
             s0->st = 4;
         } else if (r == 0) {
@@ -67,7 +67,7 @@ s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
             break;
         }
     case 4:
-        if (Se_BindBank_0_001DA9A0(gSoundBankLoadBss_0022EBC8[idx], gSoundBankLoadBss_0022EBC0[idx]) == -1) break;
+        if (Se_BindBank(gSoundBankLoadBss_0022EBC8[idx], gSoundBankLoadBss_0022EBC0[idx]) == -1) break;
         s0->st = 5;
     case 5:
         s0->st = 0;
@@ -80,7 +80,7 @@ s32 SndBank_LoadStep_1_0012ED60(Word2B *a0, u32 idx) {
     return ret;
 }
 
-s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32 arg1) {
+s32 SndBank_IopTransferA(H_SndBank_IopTransferA *arg0, u32 arg1) {
     s32 ret;
     s32 r;
     s8 *p;
@@ -91,7 +91,7 @@ s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32
     case 0:
         if (arg1 >= 4) break;
         p = &gSoundBankLoadBss_0022EBC8[arg1];
-        *p = Se_FindFreeBank_0_001DAC30();
+        *p = Se_FindFreeBank();
         if (*p == -1) break;
         if (arg0->size > 0x40000) break;
         gSoundBankLoadBss_0022F08C[0] = arg0->size;
@@ -105,7 +105,7 @@ s32 SndBank_IopTransferA_0_0012EF40(H_SndBank_IopTransferA_0_0012EF40 *arg0, u32
         FlushCache(0);
         gSoundBankLoadBss_0022F084[0] = 2;
     case 2:
-        r = Se_UploadBank_1_001DAA90(gSoundBankLoadBss_0022EBC8[arg1], gSoundBankLoadBss_0022F090, gSoundBankLoadBss_0022F088[0]);
+        r = Se_UploadBank(gSoundBankLoadBss_0022EBC8[arg1], gSoundBankLoadBss_0022F090, gSoundBankLoadBss_0022F088[0]);
         if (r == 1) {
             gSoundBankLoadBss_0022F084[0] = 3;
         } else if (r == 0) {

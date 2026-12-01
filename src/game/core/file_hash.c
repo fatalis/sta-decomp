@@ -2,7 +2,7 @@
 #include "game/core.h"
 u32 toupper(u8);
 
-u32 File_HashName_3_00159D10(s8 * s) {
+u32 File_HashName(s8 * s) {
     s8 buf[0x100];
     u32 h = 0;
     s32 n;

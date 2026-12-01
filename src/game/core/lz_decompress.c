@@ -1,14 +1,14 @@
 #include "game/data.h"
 
-static u32 Bits_Read_2_00179720(u32 **pp, s32 n);
+static u32 Bits_Read(u32 **pp, s32 n);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u16 D_00486100[0x400];
 static inline u32 gl(u32 **pp, u32 b) {
-    if (Bits_Read_2_00179720(pp, 1) == 0) return b + 1;
-    if (Bits_Read_2_00179720(pp, 1) == 0) return Bits_Read_2_00179720(pp, 1) + b + 2;
-    if (Bits_Read_2_00179720(pp, 1) == 0) return Bits_Read_2_00179720(pp, 3) + b + 4;
-    return Bits_Read_2_00179720(pp, 5) + b + 12;
+    if (Bits_Read(pp, 1) == 0) return b + 1;
+    if (Bits_Read(pp, 1) == 0) return Bits_Read(pp, 1) + b + 2;
+    if (Bits_Read(pp, 1) == 0) return Bits_Read(pp, 3) + b + 4;
+    return Bits_Read(pp, 5) + b + 12;
 }
 static inline u32 gb(u32 **pp, s32 n) {
     u32 r = 0;
@@ -42,7 +42,7 @@ static inline void mtf(u32 idx) {
     D_00486100[half] = v;
 }
 
-s32 Lz_Decompress_2_00179040(u8 * dst0, u8 * in, s32 a2, u32 size) {
+s32 Lz_Decompress(u8 * dst0, u8 * in, s32 a2, u32 size) {
     u32 idx;
     u16 off;
     u8 *lit;
@@ -95,7 +95,7 @@ s32 Lz_Decompress_2_00179040(u8 * dst0, u8 * in, s32 a2, u32 size) {
     return 1;
 }
 
-static u32 Bits_Read_2_00179720(u32 **pp, s32 n) {
+static u32 Bits_Read(u32 **pp, s32 n) {
     u32 r = 0;
     s32 total = n;
     u8 left;
@@ -119,7 +119,7 @@ static u32 Bits_Read_2_00179720(u32 **pp, s32 n) {
     return r;
 }
 
-s32 Lz_DecompressB_1_001797E0(u8 * out, u8 * hdr, s32 compressedSize, u32 size) {
+s32 Lz_DecompressB(u8 * out, u8 * hdr, s32 compressedSize, u32 size) {
     u32 *src;
     u8 *literals;
     u8 *dst;

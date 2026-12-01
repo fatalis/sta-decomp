@@ -14,15 +14,15 @@ extern s32 gMapSeLoadBss_004BC2DC[];
 extern s32 gMapSeLoadBss_004BC2E0[0x4];
 extern u32 gMapSeLoadBss_004BC2E4[];
 extern u32 gMapSeLoadBss_004BC2E8[];
-s32 Task_KillWrap_0_0014DAF0(s32);
-s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s32 *);
-void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
-F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
-void Dma_SprCopy_1_001789E0(s32, s32 *, s32);
-void MapSe_BindBank_0_001E1810(void *, s32);
-void Task_Register_0_0014DB10(void (*)());
+s32 Task_KillWrap(s32);
+s32 Task_SetPriorityWrap(s8 *, s32, s32 *);
+void File_Close(F_File_Close *);
+F_Arc_FindByHash * Arc_FindByHash(s32);
+void Dma_SprCopy(s32, s32 *, s32);
+void MapSe_BindBank(void *, s32);
+void Task_Register(void (*)());
 
-void MapSe_LoadTask_1_001E19A0(void) {
+void MapSe_LoadTask(void) {
     s8 buf[256];
     s32 rem;
     s32 q;
@@ -35,10 +35,10 @@ void MapSe_LoadTask_1_001E19A0(void) {
     if (D_002022C4->b1 && D_002022C4->x14 != 0) return;
     if (*gMapSeLoadBss_004BC2D0 != -1) {
         if (*gMapSeLoadBss_004BC2E0 != 0) {
-            if ((u8)Task_KillWrap_0_0014DAF0(*gMapSeLoadBss_004BC2E0)) {
-                Task_AddWrap_0_0014DAD0(*gMapSeLoadBss_004BC2E0);
+            if ((u8)Task_KillWrap(*gMapSeLoadBss_004BC2E0)) {
+                Task_AddWrap(*gMapSeLoadBss_004BC2E0);
             } else {
-                Task_RunWrap_0_0014DAB0(*gMapSeLoadBss_004BC2E0);
+                Task_RunWrap(*gMapSeLoadBss_004BC2E0);
                 *gMapSeLoadBss_004BC2E0 = 0;
             }
         }
@@ -47,15 +47,15 @@ void MapSe_LoadTask_1_001E19A0(void) {
             *gMapSeLoadBss_004BC2D4 = *gMapSeLoadBss_004BC2D0;
             *gMapSeLoadBss_004BC2D0 = -1;
             sprintf(buf, gMapSeStreamRodata_001FE8A0, *gMapSeLoadBss_004BC2D4 / 10);
-            h = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(buf)));
-            sz = File_GetSectorOrSize_0_0015A300((void *)(h));
-            File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(h));
+            h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+            sz = File_GetSectorOrSize((void *)(h));
+            File_Close((F_File_Close *)(h));
             *gMapSeLoadBss_004BC2E4 = sz;
             *gMapSeLoadBss_004BC2E8 = 0;
-            *gMapSeLoadBss_004BC2E0 = Task_SetPriorityWrap_0_0014DB00(buf, 0x101, gLoadBuf_00270F40);
+            *gMapSeLoadBss_004BC2E0 = Task_SetPriorityWrap(buf, 0x101, gLoadBuf_00270F40);
             if (*gMapSeLoadBss_004BC2E0 == 0) {
                 if (*gMapSeLoadBss_004BC2E0 != 0) {
-                    Task_AddWrap_0_0014DAD0(*gMapSeLoadBss_004BC2E0);
+                    Task_AddWrap(*gMapSeLoadBss_004BC2E0);
                     *gMapSeLoadBss_004BC2E0 = 0;
                 }
                 *gMapSeLoadBss_004BC2D8 = 0;
@@ -65,10 +65,10 @@ void MapSe_LoadTask_1_001E19A0(void) {
                 *gMapSeLoadBss_004BC2DC = 0;
                 return;
             }
-            Task_FlushWrap_0_0014DAC0(*gMapSeLoadBss_004BC2E0, 0);
+            Task_FlushWrap(*gMapSeLoadBss_004BC2E0, 0);
         }
     } else if (*gMapSeLoadBss_004BC2D4 != -1) {
-        switch ((u8)Task_KillWrap_0_0014DAF0(*gMapSeLoadBss_004BC2E0)) {
+        switch ((u8)Task_KillWrap(*gMapSeLoadBss_004BC2E0)) {
         case 0:
             break;
         case 5:
@@ -78,12 +78,12 @@ void MapSe_LoadTask_1_001E19A0(void) {
             off = q << 4;
             rem = n - off;
             FlushCache(0);
-            Dma_SprCopy_1_001789E0(*gSoundBankLoadBss_00222B54 + *gMapSeLoadBss_004BC2E8, gLoadBuf_00270F40, q);
+            Dma_SprCopy(*gSoundBankLoadBss_00222B54 + *gMapSeLoadBss_004BC2E8, gLoadBuf_00270F40, q);
             if (rem > 0) {
                 memcpy((void *)(*gSoundBankLoadBss_00222B54 + off), (s32 *)((u8 *)gLoadBuf_00270F40 + off), rem);
             }
             *gMapSeLoadBss_004BC2E8 += n;
-            Task_RemoveWrap_0_0014DAE0(*gMapSeLoadBss_004BC2E0);
+            Task_RemoveWrap(*gMapSeLoadBss_004BC2E0);
             break;
         case 1:
         case 2:
@@ -92,9 +92,9 @@ void MapSe_LoadTask_1_001E19A0(void) {
         case 3:
         case 6:
             if (*gMapSeLoadBss_004BC2DC == 0) {
-                MapSe_BindBank_0_001E1810((void *)(*gSoundBankLoadBss_00222B54), *gSoundBankLoadBss_00222B54);
-                Snd_SetStreamId_0_0012C790(*gMapSeLoadBss_004BC2D4);
-                Snd_StartStream1_0_0012DD10(*gMapSeLoadBss_004BC2D4);
+                MapSe_BindBank((void *)(*gSoundBankLoadBss_00222B54), *gSoundBankLoadBss_00222B54);
+                Snd_SetStreamId(*gMapSeLoadBss_004BC2D4);
+                Snd_StartStream1(*gMapSeLoadBss_004BC2D4);
                 *gMapSeLoadBss_004BC2DC = 1;
             }
             break;
@@ -102,9 +102,9 @@ void MapSe_LoadTask_1_001E19A0(void) {
     }
 }
 
-void MapSe_Flush_0_001E1CC0(void) {
+void MapSe_Flush(void) {
     if ((*gMapSeLoadBss_004BC2E0) != 0) {
-        Task_AddWrap_0_0014DAD0((*gMapSeLoadBss_004BC2E0));
+        Task_AddWrap((*gMapSeLoadBss_004BC2E0));
         (*gMapSeLoadBss_004BC2E0) = 0;
     }
     (*gMapSeLoadBss_004BC2D8) = 0;
@@ -114,11 +114,11 @@ void MapSe_Flush_0_001E1CC0(void) {
     (*gMapSeLoadBss_004BC2DC) = 0;
 }
 
-s32 MapSe_GetState_0_001E1D20(void) {
+s32 MapSe_GetState(void) {
     return gMapSeLoadBss_004BC2DC[0];
 }
 
-void MapSe_Request_0_001E1D30(s32 arg0, s32 arg1) {
+void MapSe_Request(s32 arg0, s32 arg1) {
     if ((*gMapSeLoadBss_004BC2D4) != arg0) {
         if ((*gMapSeLoadBss_004BC2D8) != 0) {
             if (arg1 != 0) {
@@ -132,9 +132,9 @@ block_4:
     }
 }
 
-void MapSe_Init_0_001E1D70(void) {
+void MapSe_Init(void) {
     if ((*gMapSeLoadBss_004BC2E0) != 0) {
-        Task_AddWrap_0_0014DAD0((*gMapSeLoadBss_004BC2E0));
+        Task_AddWrap((*gMapSeLoadBss_004BC2E0));
         (*gMapSeLoadBss_004BC2E0) = 0;
     }
     (*gMapSeLoadBss_004BC2D8) = 0;
@@ -142,7 +142,7 @@ void MapSe_Init_0_001E1D70(void) {
     (*gMapSeLoadBss_004BC2D4) = -1;
     (*gMapSeLoadBss_004BC2D0) = -1;
     (*gMapSeLoadBss_004BC2DC) = 0;
-    Task_Register_0_0014DB10(MapSe_LoadTask_1_001E19A0);
+    Task_Register(MapSe_LoadTask);
     memset(gMapSeLoadBss_004BC2D0, 0, 0x20);
     (*gMapSeLoadBss_004BC2D4) = -1;
     (*gMapSeLoadBss_004BC2D0) = -1;

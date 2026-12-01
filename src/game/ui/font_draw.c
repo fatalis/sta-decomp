@@ -13,13 +13,13 @@ extern Ent gUiGaugeBss_004880B0[];
 extern Rec4B gUiGaugeBss_004884B0[];
 D40 gFontDrawData_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030, 0x80404040, 0x80505050, 0x80606060, 0x80707070, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff } };
 extern const u8 gFontDrawRodata_001FB980[0x1000];
-void Font_EmitGlyph_0_00181310(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
+void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 void sceGsSetDefLoadImage(Buf *, s32, s32, s32, s32, s32, s32, s32);
 void sceGsExecLoadImage(Buf *, const void *);
 
 static inline s32 cl(s32 n) { if (!(n < 0x20)) return 0x20; return n; }
 
-void Font_DrawDebugText_0_00180F80(void) {
+void Font_DrawDebugText(void) {
     s32 n;
     s32 i;
     s32 base;
@@ -33,16 +33,16 @@ void Font_DrawDebugText_0_00180F80(void) {
     n = gFontDrawSbss_00202060;
     while (n != 0) {
         n = cl(n);
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x3F, -1);
-        GsPkt_SetReg_3_001543E0(7, ((u64)0x20060645 << 32) | 0x9D407020);
-        GsPkt_SetReg_3_001543E0(0x15, 0x60);
-        GsPkt_SetReg_3_001543E0(0x43, 0x44);
-        GsPkt_SetReg_3_001543E0(0x48, 0x31001);
-        GsPkt_SetReg_3_001543E0(9, 5);
-        GsPkt_EndAD_3_00154420();
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x3F, -1);
+        GsPkt_SetReg(7, ((u64)0x20060645 << 32) | 0x9D407020);
+        GsPkt_SetReg(0x15, 0x60);
+        GsPkt_SetReg(0x43, 0x44);
+        GsPkt_SetReg(0x48, 0x31001);
+        GsPkt_SetReg(9, 5);
+        GsPkt_EndAD();
         end = n * 5;
-        p = (void *)GsPkt_Alloc_3_00154A80(end + 3);
+        p = (void *)GsPkt_Alloc(end + 3);
         q.q = 0;
         q.w[0] = (end + 2) | 0x10000000;
         q.w[3] = ((end + 1) << 16) | 0x6C00C000;
@@ -58,18 +58,18 @@ void Font_DrawDebugText_0_00180F80(void) {
                 gFontDrawSbss_00202068++;
             }
             cnt++;
-            Font_EmitGlyph_0_00181310(gUiGaugeBss_004884B0[i].x, gUiGaugeBss_004884B0[i].y, gUiGaugeBss_004870B0[i], gFontDrawSbss_00202068->b, &p);
+            Font_EmitGlyph(gUiGaugeBss_004884B0[i].x, gUiGaugeBss_004884B0[i].y, gUiGaugeBss_004870B0[i], gFontDrawSbss_00202068->b, &p);
         }
         q.q = 0;
         q.w[3] = gDrawSbss_00201F3C | 0x15000000;
         *(Qword *)p = q;
         p += 2;
-        GsPkt_Commit_1_00154A70();
+        GsPkt_Commit();
         base += n;
         gFontDrawSbss_00202060 -= n;
         n = gFontDrawSbss_00202060;
     }
-    GsPkt_CloseChain_1_001549D0();
+    GsPkt_CloseChain();
     gUiGaugeBss_004880B0[0].b[0] = 0x80;
     gUiGaugeBss_004880B0[0].b[1] = 0x80;
     gFontDrawSbss_00202064 = 0;
@@ -79,7 +79,7 @@ void Font_DrawDebugText_0_00180F80(void) {
     gUiGaugeBss_004880B0[0].b[3] = 0x80;
 }
 
-void Font_UploadTexture_0_00181240(void) {
+void Font_UploadTexture(void) {
     Buf a;
     Buf b;
     D40 d;
@@ -94,7 +94,7 @@ void Font_UploadTexture_0_00181240(void) {
     sceGsSyncPath(0, 0);
 }
 
-void Font_EmitGlyph_0_00181310(s32 x, s32 y, s8 ch, u8 *col, s32 **pp) {
+void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp) {
     s32 *p = *pp;
     s8 k = ch - 0x21;
     s32 u = (k % 21) * 6 + 1;

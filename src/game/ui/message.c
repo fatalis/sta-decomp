@@ -15,15 +15,15 @@ extern Rec1g gMessageBss_004A0F68[];
 extern s16 D_004A0F6C[];
 extern s32 gMessageBss_004A0F80[0x4];
 extern s32 D_004A0F84[];
-s32 Msg_Show_1_0018AEB0(s32 arg0, s32 arg1);
-s32 Text_Render_2_00188010(void *, Color);
-void TextParam_Init_1_00187A90(void *, void *, u64);
+s32 Msg_Show(s32 arg0, s32 arg1);
+s32 Text_Render(void *, Color);
+void TextParam_Init(void *, void *, u64);
 
-void Msg_ShowWrap_1_0018AC90(s32 arg0, s32 arg1) {
-    Msg_Show_1_0018AEB0(arg0, arg1);
+void Msg_ShowWrap(s32 arg0, s32 arg1) {
+    Msg_Show(arg0, arg1);
 }
 
-void Msg_Draw_0_0018ACA0(void) {
+void Msg_Draw(void) {
     Color c3;
     Color c2;
     Color c5;
@@ -35,7 +35,7 @@ void Msg_Draw_0_0018ACA0(void) {
             if (gMessageBss_004A0F58[0] < 8.0f) {
                 c3.a = (s32)(16.0f * gMessageBss_004A0F58[0]);
             }
-            Text_Render_2_00188010(gMessageBss_004A0F60, c3);
+            Text_Render(gMessageBss_004A0F60, c3);
             D_004A0F74[0] += 1.0f;
         }
         if (gMessageBss_004A0F58[0] < 0.0f) {
@@ -45,32 +45,32 @@ void Msg_Draw_0_0018ACA0(void) {
         break;
     case 2:
         *(u32 *)&c2 = 0x80808080;
-        gMessageBss_004A0F5C[0].b0 = Text_Render_2_00188010(gMessageBss_004A0F60, c2);
+        gMessageBss_004A0F5C[0].b0 = Text_Render(gMessageBss_004A0F60, c2);
         gMessageBss_004A0F58[0] -= 1.0f;
         D_004A0F74[0] += 1.0f;
         break;
     case 5:
         *(u32 *)&c5 = 0x80808080;
-        gMessageBss_004A0F5C[0].b0 = Text_Render_2_00188010(gMessageBss_004A0F60, c5);
+        gMessageBss_004A0F5C[0].b0 = Text_Render(gMessageBss_004A0F60, c5);
         gMessageBss_004A0F58[0] -= 1.0f;
         D_004A0F74[0] += 1.0f;
         break;
     }
-    Menu_DrawBackground_0_00187B20(1);
+    Menu_DrawBackground(1);
 }
 
-void Msg_SetParam_0_0018AEA0(s32 * arg0_in) {
+void Msg_SetParam(s32 * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
     gMessageSbss_00202118 = arg0;
 }
 
 
-s32 Msg_Show_1_0018AEB0(s32 arg0, s32 arg1) {
+s32 Msg_Show(s32 arg0, s32 arg1) {
     switch (gMessageBss_004A0F54[0]) {
     case 0:
         strcpy(gMessageBss_004A0B50, (void *)arg0);
-        TextParam_Init_1_00187A90((s32 *)gMessageBss_004A0F60, gMessageBss_004A0B50, strlen(gMessageBss_004A0B50));
+        TextParam_Init((s32 *)gMessageBss_004A0F60, gMessageBss_004A0B50, strlen(gMessageBss_004A0B50));
         D_004A0F84[0] = 0x3F800000;
         ((s32 *)gMessageBss_004A0F60)[0] = 0x43A00000;
         gMessageBss_004A0F64[0] = 0x43A00000;
@@ -113,17 +113,17 @@ s32 Msg_Show_1_0018AEB0(s32 arg0, s32 arg1) {
 }
 
 
-s32 Msg_Close_1_0018B0C0(void) {
+s32 Msg_Close(void) {
     (*gMessageBss_004A0F54) = 0;
     (*gMessageBss_004A0F58) = 0;
     return 0;
 }
 
-void Msg_ShowById_1_0018B0E0(s32 arg0) {
-    Msg_Show_1_0018AEB0(Msg_GetText_2_00195B10(arg0), 0x3C);
+void Msg_ShowById(s32 arg0) {
+    Msg_Show(Msg_GetText(arg0), 0x3C);
 }
 
-f32 Msg_GetAlpha_0_0018B110(void) {
+f32 Msg_GetAlpha(void) {
     if ((*D_004A0FAC) < 0x40) {
         return 0.0f;
     }

@@ -7,7 +7,7 @@ typedef struct {
 typedef struct { PadBuf buf[8]; u8 open[8]; } PadState;
 extern PadState gPadState_004B6900;
 
-s32 Pad_Init_3_001D7290(s32 mode) {
+s32 Pad_Init(s32 mode) {
     PadBuf *p;
     s32 i;
     gPadState_004B6900.open[0] = 0;

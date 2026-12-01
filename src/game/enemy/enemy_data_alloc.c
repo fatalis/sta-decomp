@@ -5,7 +5,7 @@
 extern s32 gEnemyListSbss_00202278;
 extern Actor **gEnemyListBss_004A4570[0xc4];
 
-void * Pool_Alloc_3_001288C0(void *, s32);
+void * Pool_Alloc(void *, s32);
 
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
@@ -22,13 +22,13 @@ static inline s32 registerEnemyData(Actor ***handle) {
     return 1;
 }
 
-Actor ** EnemyData_Alloc_0_001A7D90(u16 id) {
-    Actor **handle = (Actor **)Pool_Alloc_3_001288C0((void *)(gEnemyListSbss_00202278), sizeof(Actor));
+Actor ** EnemyData_Alloc(u16 id) {
+    Actor **handle = (Actor **)Pool_Alloc((void *)(gEnemyListSbss_00202278), sizeof(Actor));
 
     if (!registerEnemyData(&handle)) {
         return NULL;
     }
     (*handle)->ids = id;
-    EnemyMgr_ReleaseData_0_001A51E0(handle);
+    EnemyMgr_ReleaseData(handle);
     return handle;
 }

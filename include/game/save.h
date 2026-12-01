@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* Header of a save-data record (Save_ParseGame_1_001A9080). */
+/* Header of a save-data record (Save_ParseGame). */
 typedef struct { u32 tag; u32 x4; u32 a:8; u32 b:24; u16 xC; u16 xE; u32 x10; u32 x14; u32 x18; u32 x1C; } SaveRec;
 
 /* One inventory slot of PlayerData (flag bytes; b5 = in use). */
@@ -37,68 +37,68 @@ typedef struct {
 
 extern const s8 gSaveParseRodata_001FD988[];
 
-s32 Bestiary_IsKilled_1_001A9F60(s16);
-s32 Bestiary_IsSeen_2_001A9EC0(s16);
-void Bestiary_SetKilled_1_001A9FA0(s16 i);
-void Bestiary_SetSeen_1_001A9F10(s16 i);
-void Inventory_AddItem_1_001A95A0(s16, u8);
-s32 Inventory_FindItem_0_001AA650(s16);
-u16 MapState_GetBestKillRate_0_001AA090(s32 a);
-u16 MapState_GetKillCount_0_001A9FF0(s32 id);
-void MapState_IncCounter_0_001AA2A0(s32, s16);
-void MapState_IncVisits_0_001AA130(s32);
-s32 MapState_IsVisited_1_001AA440(s32);
-void MapState_OffsetObjects_0_001A9810(s32);
-void MapState_SetBit_0_001A9CA0(s32, s16);
-void MapState_SetObjectPos_0_001A9A20(s32, s32, s16, Vec *, Vec *);
-void MapState_SetVisited_0_001AA4C0(s32);
-s32 MapState_TestBit_0_001A9BE0(s32, s16);
-s32 SaveSys_GetCardKind_0_001E60C0(s32);
-s32 SaveSys_GetCurSlotState_0_001E6060(void);
-s32 SaveSys_GetPort_1_001E8290(void);
-s32 SaveSys_GetSlotState_0_001E6040(int index);
-s32 SaveSys_IsCardReady_0_001E6110(void);
-s32 SaveSys_SetPort_1_001E82A0(s32);
-void SaveSys_StepLoad_2_001E72A0(s32 arg0);
-void SaveSys_StepSave_2_001E64E0(s32 arg0);
-s32 SaveSys_Update_2_001E8500(void);
-void Save_ApplyLoaded_0_001A8E30(void);
-u8 Save_GetByte2F_0_001AA750(void);
-void Save_InitOptions_1_001AB280();
-void Save_ParseGame_1_001A9080(void);
-void Save_WriteOptions_1_001A8CA0(void);
+s32 Bestiary_IsKilled(s16);
+s32 Bestiary_IsSeen(s16);
+void Bestiary_SetKilled(s16 i);
+void Bestiary_SetSeen(s16 i);
+void Inventory_AddItem(s16, u8);
+s32 Inventory_FindItem(s16);
+u16 MapState_GetBestKillRate(s32 a);
+u16 MapState_GetKillCount(s32 id);
+void MapState_IncCounter(s32, s16);
+void MapState_IncVisits(s32);
+s32 MapState_IsVisited(s32);
+void MapState_OffsetObjects(s32);
+void MapState_SetBit(s32, s16);
+void MapState_SetObjectPos(s32, s32, s16, Vec *, Vec *);
+void MapState_SetVisited(s32);
+s32 MapState_TestBit(s32, s16);
+s32 SaveSys_GetCardKind(s32);
+s32 SaveSys_GetCurSlotState(void);
+s32 SaveSys_GetPort(void);
+s32 SaveSys_GetSlotState(int index);
+s32 SaveSys_IsCardReady(void);
+s32 SaveSys_SetPort(s32);
+void SaveSys_StepLoad(s32 arg0);
+void SaveSys_StepSave(s32 arg0);
+s32 SaveSys_Update(void);
+void Save_ApplyLoaded(void);
+u8 Save_GetByte2F(void);
+void Save_InitOptions();
+void Save_ParseGame(void);
+void Save_WriteOptions(void);
 
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-u32 MapState_GetCounter_0_001AA1E0(s32 arg0, s16 arg1);
-s32 MapState_GetField_0_001A9D50(u32 id, u16 k);
-void MapState_SetField_0_001A9E10(s32 id, u16 k, u8 v);
-int SaveSys_GetResult_0_001E6080(s32 * third);
-s32 SaveSys_GetSlotCount_0_001E5E80(s32 * o);
-s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 * arg2, s32 arg3, s32 arg4);
-s32 SaveSys_StartFormat_0_001E6410(s32 unused0);
-s32 SaveSys_StartLoad_0_001E62A0(s32 a0, void * a1_in, s32 a2);
-s32 SaveSys_StartRead_0_001E5F30(s32 arg0_in, s32 arg1_in);
-s32 SaveSys_StartWrite_0_001E6170(s32 arg0, void * arg1_in, s32 arg2);
-void SaveSys_StepCheckCard_0_001E7FA0(s32 unused0);
-void SaveSys_StepCheckSpace_0_001E7C10(s32 unused0);
-void SaveSys_StepScan_1_001E7880(s32 unused0);
-void SaveSys_StepUnformat_1_001E7DF0(s32 unused0);
-void Save_BuildOptions_1_001AB0A0(s8 * b_in);
-s32 Save_GetData_1_001A9400(void);
-void Save_ParseOptionsB_0_001A8F00(s32 p_in);
-void Save_ParseOptions_1_001A8B90(s32 p_in);
-void Save_StartNewGame_0_001AB290(s32 unused0);
+u32 MapState_GetCounter(s32 arg0, s16 arg1);
+s32 MapState_GetField(u32 id, u16 k);
+void MapState_SetField(s32 id, u16 k, u8 v);
+int SaveSys_GetResult(s32 * third);
+s32 SaveSys_GetSlotCount(s32 * o);
+s32 SaveSys_Init(s32 arg0, s32 arg1, s32 * arg2, s32 arg3, s32 arg4);
+s32 SaveSys_StartFormat(s32 unused0);
+s32 SaveSys_StartLoad(s32 a0, void * a1_in, s32 a2);
+s32 SaveSys_StartRead(s32 arg0_in, s32 arg1_in);
+s32 SaveSys_StartWrite(s32 arg0, void * arg1_in, s32 arg2);
+void SaveSys_StepCheckCard(s32 unused0);
+void SaveSys_StepCheckSpace(s32 unused0);
+void SaveSys_StepScan(s32 unused0);
+void SaveSys_StepUnformat(s32 unused0);
+void Save_BuildOptions(s8 * b_in);
+s32 Save_GetData(void);
+void Save_ParseOptionsB(s32 p_in);
+void Save_ParseOptions(s32 p_in);
+void Save_StartNewGame(s32 unused0);
 
 extern const s8 gSaveParseRodata_001FD990[];
 extern const s8 gSaveParseRodata_001FD998[];
 
 
 /* Functions the game's units call across files. */
-s16 MapState_GetObjectPos_0_001A9900(s32 id, u32 k, Vec *a, Vec *b);
-s32 Save_TestItemBit_1_001A9B40(s16 i);
-void MapState_SetWord_1_001AA5D0(s32 id, s16 k, u32 v);
-s32 Inventory_GetSlotFlag_0_001AA6B0(s16 i);
-s32 Inventory_GetSlotCount_0_001AA6D0(s16 i);
+s16 MapState_GetObjectPos(s32 id, u32 k, Vec *a, Vec *b);
+s32 Save_TestItemBit(s16 i);
+void MapState_SetWord(s32 id, s16 k, u32 v);
+s32 Inventory_GetSlotFlag(s16 i);
+s32 Inventory_GetSlotCount(s16 i);
 extern s32 D_004A4980[0x438];
 extern u8 gSaveSystemStepBss_004BCBC0[0x380];
 extern u8 gSaveSystemStepBss_004BCF40[0x3d0];

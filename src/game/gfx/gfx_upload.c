@@ -22,7 +22,7 @@ extern s8 D_3C30[];
 extern s8 D_3C70[];
 B* sceDmaGetChan(s32);
 void sceDmaSend(B *, s8 *);
-void Dma_SprCopy_1_001789E0(u32, u32, u32);
+void Dma_SprCopy(u32, u32, u32);
 
 static inline void chain(u32 *p) {
     s32 i;
@@ -37,7 +37,7 @@ static inline void chain(u32 *p) {
     *(u128 *)p = 0x70000000;
 }
 
-void Gfx_UploadVu1Program_0_00155460(s32 buf_in, s32 size_in) {
+void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     u32 buf = (u32)buf_in;
     u32 size = (u32)size_in;
 
@@ -72,10 +72,10 @@ void Gfx_UploadVu1Program_0_00155460(s32 buf_in, s32 size_in) {
     chain((u32 *)gGsPacketBss_002F199C[0]);
     chain((u32 *)gGsPacketBss_002F19A0[0]);
     FlushCache(0);
-    Dma_SprCopy_1_001789E0((gGsPacketBss_002F199C[0] - 0x19820) & 0x0FFFFFFF, gGsPacketBss_002F199C[0] & 0x0FFFFFFF, 0x1982);
-    Dma_SprCopy_1_001789E0((gGsPacketBss_002F19A0[0] - 0x19820) & 0x0FFFFFFF, gGsPacketBss_002F19A0[0] & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((gGsPacketBss_002F199C[0] - 0x19820) & 0x0FFFFFFF, gGsPacketBss_002F199C[0] & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((gGsPacketBss_002F19A0[0] - 0x19820) & 0x0FFFFFFF, gGsPacketBss_002F19A0[0] & 0x0FFFFFFF, 0x1982);
 }
 
-void Gfx_Nop_2_001558F0(void) {
+void Gfx_Nop(void) {
 
 }

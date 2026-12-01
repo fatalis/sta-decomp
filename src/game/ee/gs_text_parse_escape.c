@@ -2,7 +2,7 @@
 typedef struct { char pad[0x48]; s32 x48; char pad2[0x34]; u16 x80; } T;
 extern T *gGsTextStyle_00201E60;
 
-u16 *GsText_ParseEscape_1_001E2D70(u16 *p, s32 *st)
+u16 *GsText_ParseEscape(u16 *p, s32 *st)
 {
     u16 c;
 loop:
@@ -11,7 +11,7 @@ loop:
     p++;
     if (*p == c) return p;
     switch (*p) {
-    case 'C': p = GsText_ParseHex_0_001E2E78(p + 1, st); goto loop;
+    case 'C': p = GsText_ParseHex(p + 1, st); goto loop;
     case 'c': st[0] = gGsTextStyle_00201E60->x48; p++; goto loop;
     case 'B': st[1] = 1; p++; goto loop;
     case 'b': st[1] = 0; p++; goto loop;

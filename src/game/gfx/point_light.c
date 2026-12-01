@@ -3,16 +3,16 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/gfx.h"
-typedef struct { u8 pad[0x23]; u8 on; u8 pad2[0xC]; } E_PointLight_Update_0_0015C0C0;
+typedef struct { u8 pad[0x23]; u8 on; u8 pad2[0xC]; } E_PointLight_Update;
 typedef struct {
     f32 f[6];
     u8 pad[0xB0 - 0x18];
-    E_PointLight_Update_0_0015C0C0 e[2][32];
+    E_PointLight_Update e[2][32];
     u8 padCB0[4];
     u16 n[2];
 } S;
 typedef struct { u8 b[4]; u16 h; u8 c; } C;
-typedef struct { u8 b[0x600]; } E_PointLightGroup_Clear_0_0015C6D0;
+typedef struct { u8 b[0x600]; } E_PointLightGroup_Clear;
 typedef struct { u8 pad[0xB0]; Rec30 ents[2][32]; } W;
 typedef struct {
     Vec v;
@@ -45,7 +45,7 @@ extern U_gPointLightBss_0030C420 gPointLightBss_0030C420;
 
 extern f32 D_0030C430[];
 
-f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 *e) {
+f32 PointLight_CalcIntensity(Ent_PointLight_CalcIntensity *e) {
     Vec v;
     Vec n;
     f32 k = 0.01f * e->x10;
@@ -74,7 +74,7 @@ f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 
 }
 
 
-void PointLight_Update_0_0015C0C0(void *arg0) {
+void PointLight_Update(void *arg0) {
     s32 i;
     s32 j;
     s32 cnt;
@@ -94,7 +94,7 @@ void PointLight_Update_0_0015C0C0(void *arg0) {
         if (gPointLightBss_0030C420.c[0].n[i]) {
             for (j = 0; j < 32; j++) {
                 if (gPointLightBss_0030C420.c[0].e[i][j].on) {
-                    sum += PointLight_CalcIntensity_0_0015BDE0((void *)&gPointLightBss_0030C420.c[0].e[i][j]);
+                    sum += PointLight_CalcIntensity((void *)&gPointLightBss_0030C420.c[0].e[i][j]);
                     cnt++;
                 }
             }
@@ -117,10 +117,10 @@ void PointLight_Update_0_0015C0C0(void *arg0) {
         gPointLightBss_0030C48C[0].h = gPointLightBss_0030C420.c[0].f[4] * inv;
         gPointLightBss_0030C48C[0].c = gPointLightBss_0030C420.c[0].f[5] * inv;
     }
-    ScreenFx_SetFlashParams_0_00159340(gPointLightBss_0030C48C[0].b[0], gPointLightBss_0030C48C[0].b[1], gPointLightBss_0030C48C[0].b[2], gPointLightBss_0030C48C[0].b[3], gPointLightBss_0030C48C[0].h, gPointLightBss_0030C48C[0].c);
+    ScreenFx_SetFlashParams(gPointLightBss_0030C48C[0].b[0], gPointLightBss_0030C48C[0].b[1], gPointLightBss_0030C48C[0].b[2], gPointLightBss_0030C48C[0].b[3], gPointLightBss_0030C48C[0].h, gPointLightBss_0030C48C[0].c);
 }
 
-void PointLight_OffsetAll_0_0015C620(f32 * arg0) {
+void PointLight_OffsetAll(f32 * arg0) {
     s32 i;
     s32 j;
     u8 *p;
@@ -148,14 +148,14 @@ void PointLight_OffsetAll_0_0015C620(f32 * arg0) {
 }
 
 
-void PointLightGroup_Clear_0_0015C6D0(s32 i)
+void PointLightGroup_Clear(s32 i)
 {
-    memset(((E_PointLightGroup_Clear_0_0015C6D0 *)gPointLightBss_0030C420.c)[i].b + 0xB0, 0, 0x600);
+    memset(((E_PointLightGroup_Clear *)gPointLightBss_0030C420.c)[i].b + 0xB0, 0, 0x600);
     D_0030D0D4[i] = 0;
 }
 
 
-s32 PointLight_Add_0_0015C730(s32 idx, Vec * v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4) {
+s32 PointLight_Add(s32 idx, Vec * v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4) {
     s32 i;
     s32 id;
     Rec30 *e;
@@ -189,7 +189,7 @@ found:
 }
 
 
-void PointLight_Init_0_0015C8D0(void) {
+void PointLight_Init(void) {
     memset(&gPointLightBss_0030C420.b, 0, 0xCC0);
     sceVu0CopyVector(&gPointLightBss_0030C420.b.c.v, &gZeroVec_003139A0);
     gPointLightBss_0030C420.b.c.v.w = 40000.0f;

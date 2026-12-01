@@ -2,10 +2,10 @@
 #include "sdk/sifdev.h"
 typedef struct { s32 p0; u32 count; u32 skip; u32 total; } Sub;
 typedef struct { s32 f0; s32 p4; s32 p8; Sub *sub; volatile u16 flags; u16 mode; s32 f14; u32 f18; } H;
-F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
-void * Pool_Alloc_3_001288C0(void *, s32);
+F_Arc_FindByHash * Arc_FindByHash(s32);
+void * Pool_Alloc(void *, s32);
 
-void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
+void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     H *h;
     u32 total;
     u32 skip;
@@ -17,7 +17,7 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     u32 n;
     u32 adv;
 
-    h = (H *)Arc_FindByHash_2_0015ABD0(arg0);
+    h = (H *)Arc_FindByHash(arg0);
     switch (h->flags & 1) {
     case 0: total = h->sub->total; break;
     case 1: total = h->f18; break;
@@ -34,14 +34,14 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     default: count = 0; break;
     }
     done = 0;
-    res = (s8 **)Pool_Alloc_3_001288C0((void *)(arg1), total);
+    res = (s8 **)Pool_Alloc((void *)(arg1), total);
     dst = *res;
     src = dst;
     if (h->mode != 0) {
         src = dst + ((total - (skip + 1)) & ~0xF);
     }
-    File_Read_2_0015A470(h, src, skip, 1);
-    Timer_GetTicks_3_001787A0();
+    File_Read(h, src, skip, 1);
+    Timer_GetTicks();
     while (done < count) {
         switch (h->mode) {
         case 0:
@@ -52,13 +52,13 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
             n = M2C_FIELD(src, u16 *, 0);
             adv = M2C_FIELD(src, u16 *, 2);
             if (count - done < n) n = count - done;
-            Lz_DecompressB_1_001797E0((u8 *)(dst), (u8 *)(src), adv, n);
+            Lz_DecompressB((u8 *)(dst), (u8 *)(src), adv, n);
             break;
         case 2:
             n = M2C_FIELD(src, u16 *, 0);
             adv = M2C_FIELD(src, u16 *, 2);
             if (count - done < n) n = count - done;
-            Lz_Decompress_2_00179040((u8 *)(dst), (u8 *)(src), adv, n);
+            Lz_Decompress((u8 *)(dst), (u8 *)(src), adv, n);
             break;
         default:
             n = 0;

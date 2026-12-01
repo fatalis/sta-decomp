@@ -2,15 +2,15 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { u32 p; s32 x4; s32 x8; u32 sz; u8 pad[0x10]; } E_Se_UploadBankB_1_001DB510;
-typedef struct { s32 v; s32 pad[7]; } E_Se_FindFreeSlot_0_001DB6B0;
+typedef struct { u32 p; s32 x4; s32 x8; u32 sz; u8 pad[0x10]; } E_Se_UploadBankB;
+typedef struct { s32 v; s32 pad[7]; } E_Se_FindFreeSlot;
 typedef struct { s32 x0, x4, x8, xC, x10; s16 x14; u8 p[0xA]; } A;
 typedef struct { s32 x0, x4, x8, xC; } B;
 typedef struct { s8 b0, b1, b2, b3; } C;
 typedef struct { s32 x0, x4; s16 x8, xA; s32 xC, x10; u8 p[0xC]; } M;
 typedef struct { s8 a; s8 b; s8 c; u8 d; } E;
 typedef char *va_list;
-extern E_Se_UploadBankB_1_001DB510 D_004BA500[16];
+extern E_Se_UploadBankB D_004BA500[16];
 extern s16 gSeDmaBss_004BAA34[];
 extern s32 gSeDmaBss_004BAA48[];
 extern s32 gSeDmaBss_004BAA4C[];
@@ -22,7 +22,7 @@ extern B D_004BA700[];
 extern C D_004BA780[];
 extern M D_004BA880[];
 extern s32 gSeBss_004BAA28[];
-typedef struct { char pad[0x280]; E e[0x68]; u8 t[16][32]; } View_Se_ParseVoiceMap_0_001DBD20;
+typedef struct { char pad[0x280]; E e[0x68]; u8 t[16][32]; } View_Se_ParseVoiceMap;
 extern s16 gSeDmaData_001F38F0[0x80];
 extern s16 gSeDmaData_001F38F2[];
 extern s16 gSeDmaData_001F39EE[];
@@ -34,17 +34,17 @@ u32 sceSifAllocIopHeap(u32);
 s32 sceSifDmaStat(u32);
 s32 sceSifSetDma(void *, s32);
 
-/* Se_UploadBankB_1_001DB510___ */
-/* Se_UploadBankB_1_001DB510___ */
-/* Se_UploadBankB_1_001DB510___ */
-/* Se_UploadBankB_1_001DB510___ */
-/* Se_UploadBankB_1_001DB510__ */
+/* Se_UploadBankB___ */
+/* Se_UploadBankB___ */
+/* Se_UploadBankB___ */
+/* Se_UploadBankB___ */
+/* Se_UploadBankB__ */
 
 
 
-s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
+s32 Se_UploadBankB(s32 i, s32 a1, u32 sz)
 {
-    E_Se_UploadBankB_1_001DB510 *e;
+    E_Se_UploadBankB *e;
     s32 ret = -1;
 
     if (i < 0 || i >= 16)
@@ -65,20 +65,20 @@ s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
         e->sz = sz;
         gSeDmaSbss_00202330 = 1;
     case 1:
-        if (Se_DmaStep_1_001DB830() != 0) {
+        if (Se_DmaStep() != 0) {
             gSeDmaSbss_00202330 = 2;
         } else {
             ret = 0;
             break;
         }
     case 2:
-        if (Se_DmaBegin_1_001DB9B0(e->p, a1, e->sz) < 0) {
+        if (Se_DmaBegin(e->p, a1, e->sz) < 0) {
             gSeDmaSbss_00202330 = 0;
             break;
         }
         gSeDmaSbss_00202330 = 3;
     case 3:
-        if (Se_DmaStep_1_001DB830() != 0) {
+        if (Se_DmaStep() != 0) {
             gSeDmaSbss_00202330 = 0;
             ret = 1;
         } else {
@@ -89,49 +89,49 @@ s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
     return ret;
 }
 
-s32 Se_FindFreeSlot_0_001DB6B0(void) {
+s32 Se_FindFreeSlot(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (((E_Se_FindFreeSlot_0_001DB6B0 *)D_004BA500)[i].v == 0) break;
+        if (((E_Se_FindFreeSlot *)D_004BA500)[i].v == 0) break;
     }
     if (i >= 16) return -1;
     return i;
 }
 
-void Se_SendCommand_0_001DB700(u32 a, u32 b)
+void Se_SendCommand(u32 a, u32 b)
 {
     u32 t[2] = { 0 };
     t[a & 1] = 1 << (b % 24);
-    SndDrv_CallArgs_2_001D8680(4, 1, 0x10700, t[0], t[1]);
+    SndDrv_CallArgs(4, 1, 0x10700, t[0], t[1]);
 }
 
-void Se_Stop_0_001DB780(void) {
+void Se_Stop(void) {
     if ((*D_004BAA36) != 0) {
-        SndDrv_Call_2_001D85D0(4, 1, 0x600);
+        SndDrv_Call(4, 1, 0x600);
     }
     (*gSeDmaBss_004BAA34) = 0;
-    SndDrv_Call1_1_001D84F0(4, 1, 0xC00, 0);
+    SndDrv_Call1(4, 1, 0xC00, 0);
     if ((*D_004BAA36) != 0) {
-        SndDrv_Call_2_001D85D0(4, 1, 0x500);
+        SndDrv_Call(4, 1, 0x500);
     }
 }
 
-/* Turn a sound channel's output on once; the same shape as Strm_DrvInit_0_001D8E30
+/* Turn a sound channel's output on once; the same shape as Strm_DrvInit
  * and KFIV's SoundDriver_EnableOutput (kfiv-decomp src/game/sound/sound.c). */
 
-void Se_Start_0_001DB7F0(void)
+void Se_Start(void)
 {
     if (D_004BAA36[0] != 1) {
-        SndDrv_Call_2_001D85D0(4, 1, 0x500);
+        SndDrv_Call(4, 1, 0x500);
         D_004BAA36[0] = 1;
     }
 }
 
 
-s32 Se_DmaStep_1_001DB830(void) {
+s32 Se_DmaStep(void) {
     if (gSeDmaBss_004BAA58[0] == 0) return 1;
     if (sceSifDmaStat(gSeDmaBss_004BAA54[0]) >= 0) return 0;
-    SndDrv_CallArgs_2_001D8680(4, 1, 0xB00, gSeDmaBss_004BAA40[0], gSeDmaBss_004BAA50[0]);
+    SndDrv_CallArgs(4, 1, 0xB00, gSeDmaBss_004BAA40[0], gSeDmaBss_004BAA50[0]);
     gSeDmaBss_004BAA48[0] -= gSeDmaBss_004BAA50[0];
     if (gSeDmaBss_004BAA48[0] <= 0) {
         gSeDmaBss_004BAA58[0] = 0;
@@ -157,7 +157,7 @@ s32 Se_DmaStep_1_001DB830(void) {
 }
 
 
-s32 Se_DmaBegin_1_001DB9B0(u32 arg0, s32 arg1, s32 arg2) {
+s32 Se_DmaBegin(u32 arg0, s32 arg1, s32 arg2) {
     (*gSeDmaBss_004BAA44) = arg1;
     (*gSeDmaBss_004BAA40) = arg0;
     (*gSeDmaBss_004BAA58) = 1;
@@ -183,7 +183,7 @@ s32 Se_DmaBegin_1_001DB9B0(u32 arg0, s32 arg1, s32 arg2) {
 }
 
 
-s32 Se_Init_1_001DBAC0(void) {
+s32 Se_Init(void) {
     M *m;
     s32 i;
     A *a;
@@ -192,11 +192,11 @@ s32 Se_Init_1_001DBAC0(void) {
     s8 (*t)[32];
     s32 j;
 
-    SndDrv_Call_2_001D85D0(4, 1, 0x100);
+    SndDrv_Call(4, 1, 0x100);
     gSeDmaBss_004BAA30[0] = 0x3FFF;
-    SndDrv_CallArgs_2_001D8680(4, 1, 0x400, gSeDmaBss_004BAA30[0], gSeDmaBss_004BAA30[0]);
+    SndDrv_CallArgs(4, 1, 0x400, gSeDmaBss_004BAA30[0], gSeDmaBss_004BAA30[0]);
     gSeDmaBss_004BAA20[0] = 0;
-    gSeDmaBss_004BAA2C[0] = SndDrv_CallArgs_2_001D8680(4, 1, 0xA00);
+    gSeDmaBss_004BAA2C[0] = SndDrv_CallArgs(4, 1, 0xA00);
     gSeBss_004BAA28[0] = 0x5010;
     gSeDmaBss_004BAA24[0] = 0x5010;
     gSeDmaBss_004BAA34[0] = 1;
@@ -248,13 +248,13 @@ s32 Se_Init_1_001DBAC0(void) {
     return 0;
 }
 
-void Se_ParseVoiceMap_0_001DBD20(s32 a_in) {
+void Se_ParseVoiceMap(s32 a_in) {
     u8 * a = (u8 *)a_in;
 
-    s32 n = *a; u8 *p = a + 1; while (n--) { u8 i = p[0]; u8 j = p[1]; s8 c = p[2]; E *e = &((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->e[i]; p += 3; if (c >= 0) { e->b = j; e->a = c; e->c = 1; ((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->t[j][e->a] = i; } else { e->c = -1; e->b = -1; } }
+    s32 n = *a; u8 *p = a + 1; while (n--) { u8 i = p[0]; u8 j = p[1]; s8 c = p[2]; E *e = &((View_Se_ParseVoiceMap *)D_004BA500)->e[i]; p += 3; if (c >= 0) { e->b = j; e->a = c; e->c = 1; ((View_Se_ParseVoiceMap *)D_004BA500)->t[j][e->a] = i; } else { e->c = -1; e->b = -1; } }
 }
 
-void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...) {
+void Se_QueueCommand(u8 c, s32 n, ...) {
     s32 i;
     va_list ap;
     ap = (char *)__builtin_next_arg(n) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
@@ -264,7 +264,7 @@ void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...) {
     gSeFlushBss_004BA0E0[0]++;
 }
 
-s16 Se_VolumeCurveA_0_001DBEA0(s32 a) {
+s16 Se_VolumeCurveA(s32 a) {
     s32 m;
     s32 i;
     s32 f;
@@ -303,7 +303,7 @@ s16 Se_VolumeCurveA_0_001DBEA0(s32 a) {
     return 0;
 }
 
-s16 Se_VolumeCurveB_0_001DC0F0(s32 a) {
+s16 Se_VolumeCurveB(s32 a) {
     s32 m = a & 0x1FF;
     s32 i = m >> 2;
     s32 w = 4 - m % 4;

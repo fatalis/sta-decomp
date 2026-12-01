@@ -2,7 +2,7 @@
 #include "game/data.h"
 #include "actor.h"
 typedef struct { volatile s32 v; s8 pad[0x24]; } E;
-void Pool_Free_2_00128580(void *, void *);
+void Pool_Free(void *, void *);
 extern u8 gEnemyDataTbl_004A43B0[0x10];
 extern u8 gEnemyManagerBss_004A43B4[];
 extern u8 gEnemyManagerBss_004A43B8[];
@@ -11,7 +11,7 @@ extern u8 gEnemyManagerBss_004A43C8[];
 extern u8 gEnemyManagerBss_004A43CC[];
 extern u8 gEnemyManagerBss_004A43D0[0x170];
 
-void EnemyMgr_FreeSlot_0_001A5070(Actor ** arg0) {
+void EnemyMgr_FreeSlot(Actor ** arg0) {
     s16 idx;
     E *p;
 
@@ -21,11 +21,11 @@ void EnemyMgr_FreeSlot_0_001A5070(Actor ** arg0) {
         if (gEnemyMgrUpdateSdata_00201DA8 == idx && ((E *)gEnemyManagerBss_004A43B4)[idx].v == 0) {
             p = &((E *)gEnemyManagerBss_004A43C8)[idx];
             if (p->v != 0) {
-                Pool_Free_2_00128580((void *)(gEnemyListSbss_00202278), (void *)(p->v));
+                Pool_Free((void *)(gEnemyListSbss_00202278), (void *)(p->v));
                 p->v = 0;
             }
             if (gEnemyMgrUpdateSdata_00201DA8 != -1 && ((E *)gEnemyManagerBss_004A43B8)[gEnemyMgrUpdateSdata_00201DA8].v != 0) {
-                Task_RunWrap_0_0014DAB0(((E *)gEnemyManagerBss_004A43B8)[gEnemyMgrUpdateSdata_00201DA8].v);
+                Task_RunWrap(((E *)gEnemyManagerBss_004A43B8)[gEnemyMgrUpdateSdata_00201DA8].v);
                 ((E *)gEnemyManagerBss_004A43B8)[gEnemyMgrUpdateSdata_00201DA8].v = 0;
             }
             gEnemyMgrUpdateSdata_00201DA8 = -1;

@@ -10,34 +10,34 @@ typedef struct {
     f32 x30;
     u8 pad34[0x8];
     union { u32 w; u8 b[4]; } c;
-} S_MapSheet_Draw_0_001ED630;
+} S_MapSheet_Draw;
 extern u8 gMapSheetBss_004BE0E0[0x40];
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-void Ui_DrawSpriteRotated_1_00182080(f32, s32, void *, void *, void *, s32);
+void Ui_DrawSpriteRotated(f32, s32, void *, void *, void *, s32);
 
-void MapSheet_Open_0_001ED620(s32 arg0) {
+void MapSheet_Open(s32 arg0) {
     gMapSheetSdata_00201E78 = arg0;
-    Menu_SetSubMode_0_0018A330(0x11);
+    Menu_SetSubMode(0x11);
 }
 
-void MapSheet_Draw_0_001ED630(void) {
+void MapSheet_Draw(void) {
     ColorWord s;
     s.w = 0;
     s.b[3] = (s32)gMapSheetSbss_00202404 / 2.0f;
-    Ui_DrawSpriteRotated_1_00182080(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &s, 0);
-    Ui_BeginSprites_1_00181420();
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x2C = 150.0f;
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x30 = 50.0f;
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x14 = 1.34f;
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->x18 = 1.3f;
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->c.w = 0x80FFFFFF;
-    ((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0)->c.b[3] = (s32)gMapSheetSbss_00202404;
-    Ui_DrawWindow_0_00183650((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0);
+    Ui_DrawSpriteRotated(0.0f, 0, gMenuData_001F27B0, gMenuData_001F27C0, &s, 0);
+    Ui_BeginSprites();
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->x2C = 150.0f;
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->x30 = 50.0f;
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->x14 = 1.34f;
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->x18 = 1.3f;
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->c.w = 0x80FFFFFF;
+    ((S_MapSheet_Draw *)gMapSheetBss_004BE0E0)->c.b[3] = (s32)gMapSheetSbss_00202404;
+    Ui_DrawWindow((S_MapSheet_Draw *)gMapSheetBss_004BE0E0);
 }
 
-void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 * a) {
-    Ui_LoadMapSheet_3_00183750(gMapSheetSdata_00201E78);
+void MapSheet_Update(S_MapSheet_Update * a) {
+    Ui_LoadMapSheet(gMapSheetSdata_00201E78);
     a->xC = -0x11;
     if (a->x0 == 0x19) gMapSheetSbss_00202404 = 0.0f;
     if (a->x0 == 0x1E) a->xC = 0;

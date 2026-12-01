@@ -2,33 +2,33 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"
-void Status_DrawStats_0_0019E090(f32 f, void *unused);
-void * Msg_GetText_2_00195B10(int);
-void Text_Draw_2_001875C0(s8 *, s32, Word1b, f32, f32, f32);
-void * PlayerData_Get_2_001C9BA0(void);
-void Player_CalcStats_0_0019A500(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
-void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
-void Menu_DrawRingD_0_00185510(f32, Half8 *);
-void Menu_DrawRingE_0_00185B40(f32, s8 *);
-void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
+void Status_DrawStats(f32 f, void *unused);
+void * Msg_GetText(int);
+void Text_Draw(s8 *, s32, Word1b, f32, f32, f32);
+void * PlayerData_Get(void);
+void Player_CalcStats(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
+void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
+void Menu_DrawRingD(f32, Half8 *);
+void Menu_DrawRingE(f32, s8 *);
+void Menu_DrawFrame(f32, s32, s32, s32);
 
 
-void Status_Draw_0_0019DF90(Byte9 * e) {
+void Status_Draw(Byte9 * e) {
     Word1b c;
-    Menu_SetFlags_0_0018A310(0xC);
-    if (!(gStatusSdata_00201D78 <= -2.49f)) Status_DrawStats_0_0019E090(gStatusSdata_00201D78, e);
+    Menu_SetFlags(0xC);
+    if (!(gStatusSdata_00201D78 <= -2.49f)) Status_DrawStats(gStatusSdata_00201D78, e);
     if (e->x8 == 0x14) {
-        gStatusSdata_00201D78 = Approachf_3_00187770(gStatusSdata_00201D78, -0.02f, 3.5f);
+        gStatusSdata_00201D78 = Approachf(gStatusSdata_00201D78, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (gPauseMenuEntryBss_004A32C8[0] >= 0) {
-            Text_Draw_2_001875C0((s8 *)Msg_GetText_2_00195B10(gPauseMenuEntryBss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
+            Text_Draw((s8 *)Msg_GetText(gPauseMenuEntryBss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
         }
     } else {
-        gStatusSdata_00201D78 = Approachf_3_00187770(gStatusSdata_00201D78, -2.99f, 3.5f);
+        gStatusSdata_00201D78 = Approachf(gStatusSdata_00201D78, -2.99f, 3.5f);
     }
 }
 
-void Status_DrawStats_0_0019E090(f32 f, void *unused) {
+void Status_DrawStats(f32 f, void *unused) {
     s32 r8C;
     s32 r88;
     s32 r84;
@@ -40,13 +40,13 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     s8 *s;
     s32 i;
 
-    (Half8 *)PlayerData_Get_2_001C9BA0();
-    s = (s8 *)Player_GetBodyState_1_001C9B60();
-    t70 = *(Half8 *)PlayerData_Get_2_001C9BA0();
-    if (Player_Exists_3_001C9BF0()) {
+    (Half8 *)PlayerData_Get();
+    s = (s8 *)Player_GetBodyState();
+    t70 = *(Half8 *)PlayerData_Get();
+    if (Player_Exists()) {
         a40 = *(Half8 *)(s + 0x460);
         *(Float4 *)&a30 = *(Float4 *)(s + 0x470);
-        Player_CalcStats_0_0019A500(&a60, &a50, &r8C, &r88, &r84, -1, 0, 0);
+        Player_CalcStats(&a60, &a50, &r8C, &r88, &r84, -1, 0, 0);
     } else {
         return;
     }
@@ -54,10 +54,10 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
         a40.v[7 - i] -= a60.v[7 - i];
         a30.v[7 - i] -= a50.v[7 - i];
     }
-    Menu_DrawStatRing_0_00186440(f, &a60, &a50, &a40, &a30);
-    Menu_SetOffset_0_00185B30(0, 0);
-    Menu_DrawRingD_0_00185510(f, &t70);
-    Menu_DrawRingE_0_00185B40(f, s);
-    UiAnim_UpdateAll_1_0017F5C0();
-    Menu_DrawFrame_0_00185390(f, 1, 5, gPauseMenuEntryBss_004A32C8[0]);
+    Menu_DrawStatRing(f, &a60, &a50, &a40, &a30);
+    Menu_SetOffset(0, 0);
+    Menu_DrawRingD(f, &t70);
+    Menu_DrawRingE(f, s);
+    UiAnim_UpdateAll();
+    Menu_DrawFrame(f, 1, 5, gPauseMenuEntryBss_004A32C8[0]);
 }

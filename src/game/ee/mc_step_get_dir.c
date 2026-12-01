@@ -9,7 +9,7 @@ typedef struct {
 } T;
 s32 sceMcGetDir(s32, s32, s32, s32, s32, s32);
 
-s32 Mc_StepGetDir_4_001D3FE8(void)
+s32 Mc_StepGetDir(void)
 {
     T *t = &gMcState_004B63B8;
     s32 r;

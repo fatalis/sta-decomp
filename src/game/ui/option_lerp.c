@@ -6,15 +6,15 @@ typedef struct { u8 pad0[0xC]; P2 *xC; s32 x10; f32 x14; } A;
 typedef struct { s32 x0; s32 x4; f32 x8; } B;
 typedef struct { s32 x0; s32 x4; u8 p8[2]; u8 xA; u8 pB[3]; u8 xE; } O;
 extern Flags8 gOptionBss_004A10DC[];
-void Snd_PlaySe_3_00131600(s32, s32);
+void Snd_PlaySe(s32, s32);
 
-void Option_LerpLayout_0_00191820(s32 i, A * a, B * b) {
+void Option_LerpLayout(s32 i, A * a, B * b) {
     UiAnim *info;
     f32 d;
     f32 h;
     f32 v;
 
-    UiAnim_Get_1_0017F840(0xD, &info);
+    UiAnim_Get(0xD, &info);
     if (gOptionSbss_00202128 == 1) {
         if (i < gOptionBss_004A10D0[0]) {
             d = a->xC[a->x10 - 1].a - gOptionLerpBss_004A10B0[i];
@@ -87,13 +87,13 @@ void Option_LerpLayout_0_00191820(s32 i, A * a, B * b) {
     }
 }
 
-void OptionProc_Back_0_00191C40(O * o) {
+void OptionProc_Back(O * o) {
     if (o->x4 & 0x2000) {
         gOptionBss_004A10DC[0].f.b3 = 0;
         o->xA = 2;
         o->x0 = 0x16;
         o->x4 = 0;
-        Snd_PlaySe_3_00131600(0x67, o->xE);
+        Snd_PlaySe(0x67, o->xE);
     }
 }
 

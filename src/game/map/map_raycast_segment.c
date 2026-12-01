@@ -3,13 +3,13 @@
 
 typedef struct { Vec a; Vec b; } Ray;
 typedef struct { u8 pad[0x6E]; u16 n; u8 pad70[0x168]; u8 f1D8; } Obj;
-s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, u8, u8);
+s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 extern s32 gMapSbss_00201E80;
 static inline void vdist(Vec *out, Vec *a, Vec *b) {
     VU0_DIST(out, a, b);
 }
 
-s32 Map_RaycastSegment_0_00145A80(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
+s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
     f32 best[2];
     s32 ok[2];
     Quad4 hit[2];
@@ -50,7 +50,7 @@ s32 Map_RaycastSegment_0_00145A80(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
             j = 0;
             if (0 < o->n) {
                 do {
-                    if (MapColl_CapsuleCast_1_001B2800((void *)(o), (void *)(&res), (void *)(&ray), j, m, n)) {
+                    if (MapColl_CapsuleCast((void *)(o), (void *)(&res), (void *)(&ray), j, m, n)) {
                         vdist(&dv, a, (Vec *)&res);
                         if (dv.x < min) {
                             min = dv.x;

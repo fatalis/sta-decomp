@@ -3,7 +3,7 @@
 #include "sdk/libmc.h"
 extern s32 gMcStepReadBss_004B63B4[];
 
-s32 Mc_StepRead_4_001D5F88(void) {
+s32 Mc_StepRead(void) {
     s32 step = gMcState_004B63B8.step;
     s32 j = gMcState_004B63B8.slot;
     s32 i = gMcState_004B63B8.port;
@@ -16,9 +16,9 @@ s32 Mc_StepRead_4_001D5F88(void) {
         gMcState_004B63B8.step++;
         gMcState_004B63B8.retry = 0;
     case 1:
-        gMcState_004B63B8.x90 = Mc_StepGetInfo_3_001D3BF0(i, j, &gMcState_004B63B8.type[i * 4 + j], &gMcState_004B63B8.free[i * 4 + j], &gMcState_004B63B8.format[i * 4 + j], gMcState_004B63B8.x90);
+        gMcState_004B63B8.x90 = Mc_StepGetInfo(i, j, &gMcState_004B63B8.type[i * 4 + j], &gMcState_004B63B8.free[i * 4 + j], &gMcState_004B63B8.format[i * 4 + j], gMcState_004B63B8.x90);
         if (gMcState_004B63B8.x90 > 0) break;
-        e = Mc_GetInfoStatus_2_001D3CE0(gMcState_004B63B8.x90);
+        e = Mc_GetInfoStatus(gMcState_004B63B8.x90);
         gMcState_004B63B8.err = e;
         if (e != 0) {
             gMcState_004B63B8.cmd = 0;
@@ -45,7 +45,7 @@ s32 Mc_StepRead_4_001D5F88(void) {
         if (sceMcSync(1, 0, &r) == 0) break;
         if (r < 0) {
             if (gMcState_004B63B8.retry == 2) {
-                Mc_SetErrorStatus_4_001D3DA8(r);
+                Mc_SetErrorStatus(r);
                 if (gMcState_004B63B8.err == 100) gMcState_004B63B8.err = 0x47;
                 gMcState_004B63B8.step = 100;
                 gMcState_004B63B8.x90 = -1;

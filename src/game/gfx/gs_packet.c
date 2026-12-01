@@ -6,17 +6,17 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
-typedef struct { s32 buf, size, n, cur; s32 stk[16]; s32 x50, x54, x58, x5C, x60, x64, x68, x6C; } G_GsPkt_DrawFadeRect_0_00153B50;
-typedef union Q_GsPkt_PushTag_1_00154310 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_PushTag_1_00154310 *p; u32 d; } s; } Q_GsPkt_PushTag_1_00154310;
-typedef struct { s32 pad0[2]; s32 n; s32 c; s32 arr[17]; s32 x54; s32 pad58[4]; s32 base; } G_GsPkt_SetLayerRange_0_001547F0;
-typedef struct { s32 pad0[3]; s8 *c; s32 pad10[16]; u32 x50; Q_GsPkt_PushTag_1_00154310 *x54; } G_GsPkt_CloseChain_1_001549D0;
+typedef struct { s32 buf, size, n, cur; s32 stk[16]; s32 x50, x54, x58, x5C, x60, x64, x68, x6C; } G_GsPkt_DrawFadeRect;
+typedef union Q_GsPkt_PushTag { u128 q; struct { u32 a; u32 b; union Q_GsPkt_PushTag *p; u32 d; } s; } Q_GsPkt_PushTag;
+typedef struct { s32 pad0[2]; s32 n; s32 c; s32 arr[17]; s32 x54; s32 pad58[4]; s32 base; } G_GsPkt_SetLayerRange;
+typedef struct { s32 pad0[3]; s8 *c; s32 pad10[16]; u32 x50; Q_GsPkt_PushTag *x54; } G_GsPkt_CloseChain;
 typedef struct { u32 w0, w1, w2, w3; } T4;
 extern s32 gGsPacketBss_002F1990[];
 extern s32 gGsPacketBss_002F1994[];
 extern volatile s32 gGsPacketBss_002F1998[];
 extern volatile u64 gGsPacketBss_002F1500[0x2];
 extern volatile u64 gGsPacketBss_002F1410[0x2];
-typedef union { G_GsPkt_DrawFadeRect_0_00153B50 a; G_GsPkt_SetLayerRange_0_001547F0 b; } U_gGameMainBss_002F1940;
+typedef union { G_GsPkt_DrawFadeRect a; G_GsPkt_SetLayerRange b; } U_gGameMainBss_002F1940;
 extern U_gGameMainBss_002F1940 gGameMainBss_002F1940;
 extern s32 gGsPacketSdata_00201C5C;
 extern Mtx gMatrixFromData_001F2170;
@@ -33,8 +33,8 @@ extern u64 gGsPacketBss_002F1490[0xa];
 extern u64 gGsPacketBss_002F1580[0x8];
 extern s8 gGsPacketBss_002F1390[0x10];
 extern s8 gGsPacketBss_002F1160[0x10];
-void Dma_SprCopy_1_001789E0(u32, u32, u32);
-void Gfx_BuildViewMatrices_0_00155090(void);
+void Dma_SprCopy(u32, u32, u32);
+void Gfx_BuildViewMatrices(void);
 void sceGsSwapDBuff(s8 *, s32);
 
 /* .bss */
@@ -46,7 +46,7 @@ Mtx gGsPacketBss_002F1640;
 Mtx gGsPacketBss_002F1600;
 Mtx gMdlDrawWithOverlayBss_002F15C0;
 
-static inline void push_GsPkt_ResetFrame_1_00153770(u64 v, u64 r) {
+static inline void push_GsPkt_ResetFrame(u64 v, u64 r) {
     Qword q;
     s32 p;
     q.d[0] = v;
@@ -74,60 +74,60 @@ static inline void end(void) {
     *(Qword *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
-void GsPkt_ResetFrame_1_00153770(void) {
+void GsPkt_ResetFrame(void) {
     if (gGsPacketBss_002F1994[0] == 0) {
         gGsPacketBss_002F1994[0] = gGsPacketBss_002F1990[0];
     }
     gGsPacketBss_002F1998[0] = gGsPacketBss_002F1994[0];
     gGsPacketBss_002F1994[0] += 0x20;
     if (gSfxAllSbss_00201F2C) {
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F14E0[0], 0x4C);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1510[0], 0x40);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1500[0], 0x18);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F14E0[0], 0x4D);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1510[0], 0x41);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1500[0], 0x19);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F14E0[0], 0x4C);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1510[0], 0x40);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1500[0], 0x18);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F14E0[0], 0x4D);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1510[0], 0x41);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1500[0], 0x19);
     } else {
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F13F0[0], 0x4C);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1420[0], 0x40);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1410[0], 0x18);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F13F0[0], 0x4D);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1420[0], 0x41);
-        push_GsPkt_ResetFrame_1_00153770(gGsPacketBss_002F1410[0], 0x19);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F13F0[0], 0x4C);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1420[0], 0x40);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1410[0], 0x18);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F13F0[0], 0x4D);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1420[0], 0x41);
+        push_GsPkt_ResetFrame(gGsPacketBss_002F1410[0], 0x19);
     }
-    push_GsPkt_ResetFrame_1_00153770(0x50000, 0x48);
-    push_GsPkt_ResetFrame_1_00153770(0, 9);
-    push_GsPkt_ResetFrame_1_00153770(0x48, 0x43);
+    push_GsPkt_ResetFrame(0x50000, 0x48);
+    push_GsPkt_ResetFrame(0, 9);
+    push_GsPkt_ResetFrame(0x48, 0x43);
     end();
 }
 
-static inline void chk_GsPkt_DrawFadeRect_0_00153B50(void) {
+static inline void chk_GsPkt_DrawFadeRect(void) {
     if ((u32)((gGameMainBss_002F1940.a.cur - gGameMainBss_002F1940.a.x68) / 32) < 0x660) {
         gGsPacketSbss_00201F28 = 1;
     } else {
         gGsPacketSbss_00201F28 = 0;
     }
 }
-static inline void push_GsPkt_DrawFadeRect_0_00153B50(s32 off) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void push_GsPkt_DrawFadeRect(s32 off) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.x68 + off;
     gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n] = gGameMainBss_002F1940.a.cur;
     gGameMainBss_002F1940.a.n++;
-    chk_GsPkt_DrawFadeRect_0_00153B50();
+    chk_GsPkt_DrawFadeRect();
 }
-static inline void pop_GsPkt_DrawFadeRect_0_00153B50(void) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void pop_GsPkt_DrawFadeRect(void) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.n--;
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n];
-    chk_GsPkt_DrawFadeRect_0_00153B50();
+    chk_GsPkt_DrawFadeRect();
 }
 
-void GsPkt_DrawFadeRect_0_00153B50(s32 a0) {
+void GsPkt_DrawFadeRect(s32 a0) {
     Qword a;
     Qword b;
     s32 p;
 
-    push_GsPkt_DrawFadeRect_0_00153B50(0x1C0);
+    push_GsPkt_DrawFadeRect(0x1C0);
     if (gGameMainBss_002F1940.a.x54 == 0) {
         gGameMainBss_002F1940.a.x54 = gGameMainBss_002F1940.a.x50;
     }
@@ -143,31 +143,31 @@ void GsPkt_DrawFadeRect_0_00153B50(s32 a0) {
     p = gGameMainBss_002F1940.a.x54;
     gGameMainBss_002F1940.a.x54 = p + 0x10;
     *(Qword *)p = b;
-    GsPkt_Flush_1_001544C0();
-    Draw_Rect_1_00155AC0(0, 0, 0x280, 0x1C0, a0);
-    pop_GsPkt_DrawFadeRect_0_00153B50();
-    Fx_ResetSpriteCount_0_00164320();
+    GsPkt_Flush();
+    Draw_Rect(0, 0, 0x280, 0x1C0, a0);
+    pop_GsPkt_DrawFadeRect();
+    Fx_ResetSpriteCount();
 }
 
-static inline void chk_GsPkt_DrawClearRect_0_00153D80(void) {
+static inline void chk_GsPkt_DrawClearRect(void) {
     if ((u32)((gGameMainBss_002F1940.a.cur - gGameMainBss_002F1940.a.x68) / 32) < 0x660) {
         gGsPacketSbss_00201F28 = 1;
     } else {
         gGsPacketSbss_00201F28 = 0;
     }
 }
-static inline void push_GsPkt_DrawClearRect_0_00153D80(s32 off) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void push_GsPkt_DrawClearRect(s32 off) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.x68 + off;
     gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n] = gGameMainBss_002F1940.a.cur;
     gGameMainBss_002F1940.a.n++;
-    chk_GsPkt_DrawClearRect_0_00153D80();
+    chk_GsPkt_DrawClearRect();
 }
-static inline void pop_GsPkt_DrawClearRect_0_00153D80(void) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void pop_GsPkt_DrawClearRect(void) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.n--;
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n];
-    chk_GsPkt_DrawClearRect_0_00153D80();
+    chk_GsPkt_DrawClearRect();
 }
 static inline void begin(void) {
     if (gGameMainBss_002F1940.a.x54 == 0) {
@@ -186,18 +186,18 @@ static inline void set(s32 reg, u64 data) {
     *p = q;
 }
 
-void GsPkt_DrawClearRect_0_00153D80(void) {
-    push_GsPkt_DrawClearRect_0_00153D80(0x1C0);
+void GsPkt_DrawClearRect(void) {
+    push_GsPkt_DrawClearRect(0x1C0);
     begin();
     set(0x47, 0x30000);
     set(0x4E, 0x3A000118);
-    GsPkt_Flush_1_001544C0();
-    Draw_Rect_1_00155AC0(0, 0, 0x280, 0x1C0, gGsPacketSdata_00201C5C);
-    pop_GsPkt_DrawClearRect_0_00153D80();
-    Fx_ResetSpriteCount_0_00164320();
+    GsPkt_Flush();
+    Draw_Rect(0, 0, 0x280, 0x1C0, gGsPacketSdata_00201C5C);
+    pop_GsPkt_DrawClearRect();
+    Fx_ResetSpriteCount();
 }
 
-s32 Gfx_SphereInFrustum_1_00153FA0(Vec * s_in) {
+s32 Gfx_SphereInFrustum(Vec * s_in) {
     f32 * s = (f32 *)s_in;
 
     f32 v[4];
@@ -233,11 +233,11 @@ s32 Gfx_SphereInFrustum_1_00153FA0(Vec * s_in) {
     return 2;
 }
 
-void Gfx_SetFogScale_0_001541E0(f32 fparg0) {
+void Gfx_SetFogScale(f32 fparg0) {
     gGsPacketSdata_00201C60 = fparg0;
 }
 
-void GsPkt_AddRegData_1_001541F0(u32 a, u64 b) {
+void GsPkt_AddRegData(u32 a, u64 b) {
     Rec10F t; Rec10F *p;
     t.d[0] = b; t.d[1] = a;
     p = ((Rec10F **)gGsPacketBss_002F1994)[0];
@@ -245,7 +245,7 @@ void GsPkt_AddRegData_1_001541F0(u32 a, u64 b) {
     *p = t;
 }
 
-void GsPkt_EndADDirect_1_00154230(void) {
+void GsPkt_EndADDirect(void) {
     Qword a;
     Qword b;
     s32 n;
@@ -265,7 +265,7 @@ void GsPkt_EndADDirect_1_00154230(void) {
 }
 
 
-void GsPkt_BeginADDirect_1_001542D0(void) {
+void GsPkt_BeginADDirect(void) {
     if ((*gGsPacketBss_002F1994) == 0) {
         (*gGsPacketBss_002F1994) = (*gGsPacketBss_002F1990);
     }
@@ -273,10 +273,10 @@ void GsPkt_BeginADDirect_1_001542D0(void) {
     (*gGsPacketBss_002F1994) += 0x20;
 }
 
-void GsPkt_PushTag_1_00154310(s32 a_in) {
-    Q_GsPkt_PushTag_1_00154310 * a = (Q_GsPkt_PushTag_1_00154310 *)a_in;
+void GsPkt_PushTag(s32 a_in) {
+    Q_GsPkt_PushTag * a = (Q_GsPkt_PushTag *)a_in;
 
-    Q_GsPkt_PushTag_1_00154310 tag;
+    Q_GsPkt_PushTag tag;
     tag.q = 0;
     tag.s.a = 0x20000000;
     tag.s.b = gGsPacketBss_002F1990[0] & 0x0FFFFFFF;
@@ -284,16 +284,16 @@ void GsPkt_PushTag_1_00154310(s32 a_in) {
     tag.q = 0;
     tag.s.a = 0x20000000;
     tag.s.b = (u32)(a + 1) & 0x0FFFFFFF;
-    *((Q_GsPkt_PushTag_1_00154310 **)gGsPacketBss_002F1994)[0] = tag;
-    gGsPacketBss_002F1990[0] = (u32)(*(Q_GsPkt_PushTag_1_00154310 *volatile *)((Q_GsPkt_PushTag_1_00154310 **)gGsPacketBss_002F1994) + 1);
-    ((Q_GsPkt_PushTag_1_00154310 **)gGsPacketBss_002F1994)[0] = 0;
+    *((Q_GsPkt_PushTag **)gGsPacketBss_002F1994)[0] = tag;
+    gGsPacketBss_002F1990[0] = (u32)(*(Q_GsPkt_PushTag *volatile *)((Q_GsPkt_PushTag **)gGsPacketBss_002F1994) + 1);
+    ((Q_GsPkt_PushTag **)gGsPacketBss_002F1994)[0] = 0;
 }
 
-void GsPkt_Nop_2_00154390(void) {
+void GsPkt_Nop(void) {
 
 }
 
-s32 GsPkt_AllocDirect_1_001543A0(s32 arg0) {
+s32 GsPkt_AllocDirect(s32 arg0) {
     s32 v = gGsPacketBss_002F1994[0];
     if (v == 0) {
         v = gGsPacketBss_002F1990[0];
@@ -303,7 +303,7 @@ s32 GsPkt_AllocDirect_1_001543A0(s32 arg0) {
     return v;
 }
 
-void GsPkt_SetReg_3_001543E0(s32 a_in, u64 b) {
+void GsPkt_SetReg(s32 a_in, u64 b) {
     u32 a = (u32)a_in;
 
     Rec10F q;
@@ -315,7 +315,7 @@ void GsPkt_SetReg_3_001543E0(s32 a_in, u64 b) {
     *p = q;
 }
 
-void GsPkt_EndAD_3_00154420(void) {
+void GsPkt_EndAD(void) {
     Qword a;
     Qword b;
     s32 n;
@@ -334,12 +334,12 @@ void GsPkt_EndAD_3_00154420(void) {
     *(Qword *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
-typedef union Q_GsPkt_Flush_1_001544C0 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_Flush_1_001544C0 *p; u32 d; } s; u64 d[2]; u32 w[4]; } Q_GsPkt_Flush_1_001544C0;
+typedef union Q_GsPkt_Flush { u128 q; struct { u32 a; u32 b; union Q_GsPkt_Flush *p; u32 d; } s; u64 d[2]; u32 w[4]; } Q_GsPkt_Flush;
 
-void GsPkt_Flush_1_001544C0(void) {
+void GsPkt_Flush(void) {
     s32 n;
-    Q_GsPkt_Flush_1_001544C0 tag;
-    Q_GsPkt_Flush_1_001544C0 save;
+    Q_GsPkt_Flush tag;
+    Q_GsPkt_Flush save;
     s8 *c;
 
     n = (gGameMainBss_002F1940.a.x54 - gGameMainBss_002F1940.a.x58) / 16 - 2;
@@ -349,22 +349,22 @@ void GsPkt_Flush_1_001544C0(void) {
     tag.s.a = (n + 1) | 0x20000000;
     tag.s.b = save.s.d;
     tag.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_Flush_1_001544C0 *)gGameMainBss_002F1940.a.x58 = tag;
+    *(Q_GsPkt_Flush *)gGameMainBss_002F1940.a.x58 = tag;
     tag.q = 0;
     tag.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
     tag.d[1] = 0xE;
-    *(Q_GsPkt_Flush_1_001544C0 *)(gGameMainBss_002F1940.a.x58 + 0x10) = tag;
+    *(Q_GsPkt_Flush *)(gGameMainBss_002F1940.a.x58 + 0x10) = tag;
     tag = *save.s.p;
     tag.s.b = gGameMainBss_002F1940.a.x50 & 0x0FFFFFFF;
     *save.s.p = tag;
-    save.s.p = (Q_GsPkt_Flush_1_001544C0 *)gGameMainBss_002F1940.a.x50;
+    save.s.p = (Q_GsPkt_Flush *)gGameMainBss_002F1940.a.x50;
     *(u128 *)(c + 0x10) = save.q;
     gGameMainBss_002F1940.a.x58 = 0;
     gGameMainBss_002F1940.a.x50 = gGameMainBss_002F1940.a.x54;
 }
 
 
-void GsPkt_BeginAD_3_001545D0(void) {
+void GsPkt_BeginAD(void) {
     if ((*gGsPacketBss_002F1994) == 0) {
         (*gGsPacketBss_002F1994) = (*gGsPacketBss_002F1990);
     }
@@ -372,53 +372,53 @@ void GsPkt_BeginAD_3_001545D0(void) {
     (*gGsPacketBss_002F1994) += 0x20;
 }
 
-static inline void chk_GsPkt_SetLayerB_0_00154610(void) {
+static inline void chk_GsPkt_SetLayerB(void) {
     if ((u32)((gGameMainBss_002F1940.a.cur - gGameMainBss_002F1940.a.x68) / 32) < 0x660) {
         gGsPacketSbss_00201F28 = 1;
     } else {
         gGsPacketSbss_00201F28 = 0;
     }
 }
-static inline void push_GsPkt_SetLayerB_0_00154610(s32 off) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void push_GsPkt_SetLayerB(s32 off) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.x68 + off;
     gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n] = gGameMainBss_002F1940.a.cur;
     gGameMainBss_002F1940.a.n++;
-    chk_GsPkt_SetLayerB_0_00154610();
+    chk_GsPkt_SetLayerB();
 }
 
-void GsPkt_SetLayerB_0_00154610(s32 a0, s32 a1) {
-    push_GsPkt_SetLayerB_0_00154610(((a1 + 0x10) + a0 * 0x220) * 32);
+void GsPkt_SetLayerB(s32 a0, s32 a1) {
+    push_GsPkt_SetLayerB(((a1 + 0x10) + a0 * 0x220) * 32);
 }
 
-static inline void chk_GsPkt_SetLayer_1_00154700(void) {
+static inline void chk_GsPkt_SetLayer(void) {
     if ((u32)((gGameMainBss_002F1940.a.cur - gGameMainBss_002F1940.a.x68) / 32) < 0x660) {
         gGsPacketSbss_00201F28 = 1;
     } else {
         gGsPacketSbss_00201F28 = 0;
     }
 }
-static inline void push_GsPkt_SetLayer_1_00154700(s32 off) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void push_GsPkt_SetLayer(s32 off) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.x68 + off;
     gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n] = gGameMainBss_002F1940.a.cur;
     gGameMainBss_002F1940.a.n++;
-    chk_GsPkt_SetLayer_1_00154700();
+    chk_GsPkt_SetLayer();
 }
-static inline void pop_GsPkt_SetLayer_1_00154700(void) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void pop_GsPkt_SetLayer(void) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.n--;
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n];
-    chk_GsPkt_SetLayer_1_00154700();
+    chk_GsPkt_SetLayer();
 }
 
-void GsPkt_SetLayer_1_00154700(s32 a0, s32 a1) {
-    push_GsPkt_SetLayer_1_00154700((a1 + 0x210 + a0 * 0x220) * 32);
+void GsPkt_SetLayer(s32 a0, s32 a1) {
+    push_GsPkt_SetLayer((a1 + 0x210 + a0 * 0x220) * 32);
 }
 
 
-void GsPkt_SetLayerRange_0_001547F0(s32 a0, s32 a1) {
-    if (gGameMainBss_002F1940.b.x54 != 0) GsPkt_CloseChain_1_001549D0();
+void GsPkt_SetLayerRange(s32 a0, s32 a1) {
+    if (gGameMainBss_002F1940.b.x54 != 0) GsPkt_CloseChain();
     gGameMainBss_002F1940.b.c = gGameMainBss_002F1940.b.base + (0xE - a1 + a0 * 0x220) * 32;
     gGameMainBss_002F1940.b.arr[gGameMainBss_002F1940.b.n] = gGameMainBss_002F1940.b.c;
     gGameMainBss_002F1940.b.n++;
@@ -427,8 +427,8 @@ void GsPkt_SetLayerRange_0_001547F0(s32 a0, s32 a1) {
 }
 
 
-void GsPkt_SetLayerTop_0_001548F0(s32 a0) {
-    if (gGameMainBss_002F1940.b.x54 != 0) GsPkt_CloseChain_1_001549D0();
+void GsPkt_SetLayerTop(s32 a0) {
+    if (gGameMainBss_002F1940.b.x54 != 0) GsPkt_CloseChain();
     gGameMainBss_002F1940.b.c = gGameMainBss_002F1940.b.base + (a0 * 0x220 + 0xF) * 32;
     gGameMainBss_002F1940.b.arr[gGameMainBss_002F1940.b.n] = gGameMainBss_002F1940.b.c;
     gGameMainBss_002F1940.b.n++;
@@ -437,12 +437,12 @@ void GsPkt_SetLayerTop_0_001548F0(s32 a0) {
 }
 
 
-void GsPkt_CloseChain_1_001549D0(void) {
+void GsPkt_CloseChain(void) {
     s8 *c;
-    Q_GsPkt_PushTag_1_00154310 tag;
-    Q_GsPkt_PushTag_1_00154310 save;
-    G_GsPkt_CloseChain_1_001549D0 *g = ((G_GsPkt_CloseChain_1_001549D0 *)&gGameMainBss_002F1940.a);
-    Q_GsPkt_PushTag_1_00154310 *n;
+    Q_GsPkt_PushTag tag;
+    Q_GsPkt_PushTag save;
+    G_GsPkt_CloseChain *g = ((G_GsPkt_CloseChain *)&gGameMainBss_002F1940.a);
+    Q_GsPkt_PushTag *n;
 
     if (gGsPacketBss_002F1994[0] != 0) {
         c = g->c;
@@ -463,11 +463,11 @@ void GsPkt_CloseChain_1_001549D0(void) {
     }
 }
 
-void GsPkt_Commit_1_00154A70(void) {
+void GsPkt_Commit(void) {
 
 }
 
-s32 GsPkt_Alloc_3_00154A80(s32 arg0) {
+s32 GsPkt_Alloc(s32 arg0) {
     s32 v = gGsPacketBss_002F1994[0];
     if (v == 0) {
         v = gGsPacketBss_002F1990[0];
@@ -477,17 +477,17 @@ s32 GsPkt_Alloc_3_00154A80(s32 arg0) {
     return v;
 }
 
-s32 GsPkt_GetUsedQw_1_00154AC0(void)
+s32 GsPkt_GetUsedQw(void)
 {
     return (gGsPacketBss_002F1990[0] - gGsPacketBss_002F19AC[0]) / 16;
 }
 
-void GsPkt_ResetLayer_0_00154AF0(void) {
+void GsPkt_ResetLayer(void) {
     (*gGameMainBss_002F1948) = -1;
 }
 
 
-void GsPkt_SetBaseTex_0_00154B00(void * arg0_in) {
+void GsPkt_SetBaseTex(void * arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
     T4 t;
@@ -502,43 +502,43 @@ void GsPkt_SetBaseTex_0_00154B00(void * arg0_in) {
     t.w1 = arg0;
     t.w3 = 0x6C100000;
     *p = *(u128 *)&t;
-    GsPkt_CloseChain_1_001549D0();
+    GsPkt_CloseChain();
 }
 
-static inline void chk_Gfx_KickFrame_1_00154B70(void) {
+static inline void chk_Gfx_KickFrame(void) {
     if ((u32)((gGameMainBss_002F1940.a.cur - gGameMainBss_002F1940.a.x68) / 32) < 0x660) {
         gGsPacketSbss_00201F28 = 1;
     } else {
         gGsPacketSbss_00201F28 = 0;
     }
 }
-static inline void push_Gfx_KickFrame_1_00154B70(s32 off) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void push_Gfx_KickFrame(s32 off) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.x68 + off;
     gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n] = gGameMainBss_002F1940.a.cur;
     gGameMainBss_002F1940.a.n++;
-    chk_Gfx_KickFrame_1_00154B70();
+    chk_Gfx_KickFrame();
 }
-static inline void pop_Gfx_KickFrame_1_00154B70(void) {
-    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain_1_001549D0();
+static inline void pop_Gfx_KickFrame(void) {
+    if (gGameMainBss_002F1940.a.x54) GsPkt_CloseChain();
     gGameMainBss_002F1940.a.n--;
     gGameMainBss_002F1940.a.cur = gGameMainBss_002F1940.a.stk[gGameMainBss_002F1940.a.n];
-    chk_Gfx_KickFrame_1_00154B70();
+    chk_Gfx_KickFrame();
 }
 
-void Gfx_KickFrame_1_00154B70(void) {
+void Gfx_KickFrame(void) {
     u128 *p;
     Qword t;
     gGameMainBss_002F1940.a.x6C = (s32)((u128 *)gGameMainBss_002F1940.a.x68 + 0x1982);
 
     FlushCache(0);
-    Dma_SprCopy_1_001789E0(gGameMainBss_002F1940.a.x68 & 0x0FFFFFFF, (gGameMainBss_002F1940.a.x68 - 0x19820) & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy(gGameMainBss_002F1940.a.x68 & 0x0FFFFFFF, (gGameMainBss_002F1940.a.x68 - 0x19820) & 0x0FFFFFFF, 0x1982);
     gGameMainBss_002F1940.a.x54 = 0;
     gGameMainBss_002F1940.a.x58 = 0;
     gGameMainBss_002F1940.a.n = 0;
     gGameMainBss_002F1940.a.x50 = gGameMainBss_002F1940.a.x6C;
-    push_Gfx_KickFrame_1_00154B70(0x1E0);
-    push_Gfx_KickFrame_1_00154B70(0x40);
+    push_Gfx_KickFrame(0x1E0);
+    push_Gfx_KickFrame(0x40);
     if (!(p = (u128 *)gGameMainBss_002F1940.a.x54)) {
         p = (u128 *)gGameMainBss_002F1940.a.x50;
         gGameMainBss_002F1940.a.x54 = (s32)p;
@@ -554,7 +554,7 @@ void Gfx_KickFrame_1_00154B70(void) {
     t.w[1] = (u32)&gSoundEmitterBss_002F16C0;
     t.w[3] = 0x6C040010;
     p[1] = t.q;
-    if (!Game_IsNotFlag19A790_0_0012C0E0()) gGsPacketSbss_00201F30 += 0.02f;
+    if (!Game_IsNotFlag19A790()) gGsPacketSbss_00201F30 += 0.02f;
     if (!(gGsPacketSbss_00201F30 <= 1.0f)) gGsPacketSbss_00201F30 -= 1.0f;
     gGsPacketBss_002F1120[0] = *(s32 *)&gGsPacketSbss_00201F30;
     gGsPacketBss_002F1124[0] = gGsPacketSdata_00201C64;
@@ -565,7 +565,7 @@ void Gfx_KickFrame_1_00154B70(void) {
     t.w[1] = (u32)gGsPacketBss_002F1120;
     t.w[3] = 0x6C01005B;
     p[2] = t.q;
-    if (!Game_IsNotFlag19A790_0_0012C0E0()) gGsPacketSbss_00201F34 += 0.02f;
+    if (!Game_IsNotFlag19A790()) gGsPacketSbss_00201F34 += 0.02f;
     if (!(gGsPacketSbss_00201F34 <= 1.0f)) gGsPacketSbss_00201F34 -= 1.0f;
     gGsPacketBss_002F1130[0] = *(s32 *)&gGsPacketSbss_00201F34;
     gGsPacketBss_002F1134[0] = gGsPacketSdata_00201C70;
@@ -585,10 +585,10 @@ void Gfx_KickFrame_1_00154B70(void) {
     t.w[1] = (u32)gGsPacketBss_002F1140;
     t.w[3] = 0x6C02005C;
     p[4] = t.q;
-    GsPkt_CloseChain_1_001549D0();
-    Gfx_BuildViewMatrices_0_00155090();
-    pop_Gfx_KickFrame_1_00154B70();
-    Fx_ResetSpriteCount_0_00164320();
+    GsPkt_CloseChain();
+    Gfx_BuildViewMatrices();
+    pop_Gfx_KickFrame();
+    Fx_ResetSpriteCount();
 }
 
 static inline void setFrustumPlane(f32 extent, f32 projection, f32 *depth, f32 *axis) {
@@ -607,7 +607,7 @@ static inline void removeProjectionScaleAndOffset(Mtx *projection) {
     projection->m[2].y = 0.0f;
 }
 
-void Gfx_BuildViewMatrices_0_00155090(void) {
+void Gfx_BuildViewMatrices(void) {
     Mtx projection;
     Mtx clipProjection;
     Mtx view;
@@ -640,7 +640,7 @@ void Gfx_BuildViewMatrices_0_00155090(void) {
 }
 
 
-void Gfx_WaitDraw_1_001552A0(void) {
+void Gfx_WaitDraw(void) {
     if (gGsPacketBss_002F1990[0] != 0) {
         FlushCache(0);
         sceGsSyncPath(0, 0);
@@ -661,15 +661,15 @@ void Gfx_WaitDraw_1_001552A0(void) {
 }
 
 
-void Gfx_FlipBuffers_2_00155370(void) {
-    Task_InitWrap_0_0014DAA0();
+void Gfx_FlipBuffers(void) {
+    Task_InitWrap();
     if (gGsPacketSdata_00201C58 == 1) {
         gGsPacketSdata_00201C58 = 0;
         sceGsSyncPath(0, 0);
         while (*(volatile u32 *)0x10009000 & 0x100) {
         }
         sceGsSyncPath(0, 0);
-        Timer_GetTicks_3_001787A0();
+        Timer_GetTicks();
         while (sceGsSyncV(0) != 1) {
         }
         gGsPacketBss_002F1580[0] = gGsPacketBss_002F1490[0] = (*(u32 *)&gGsPacketSdata_00201C5C);

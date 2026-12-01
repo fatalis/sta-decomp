@@ -4,7 +4,7 @@ typedef struct { char pad[0x80]; s32 x80; s32 x84; s32 x88; s32 x8c; s32 pad90[2
 extern s32 gMcDirBuf_004B68C0[];
 s32 sceMcGetDir(s32, s32, s32, u32, s32, s32 *);
 
-s32 Mc_StepFindFile_5_001D67A8(void)
+s32 Mc_StepFindFile(void)
 {
     MC *m;
     s32 st;

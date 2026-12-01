@@ -30,7 +30,7 @@ static inline void uploadPalette(sceGsLoadImage *packet, TimHeader *image, s16 w
     waitForGifDma();
 }
 
-void Gs_UploadTim_1_001E54E8(void *imageData, u64 *tex0, u64 *tex1) {
+void Gs_UploadTim(void *imageData, u64 *tex0, u64 *tex1) {
     TimHeader *image = imageData;
     sceGsLoadImage packet __attribute__((aligned(16)));
     u16 width;

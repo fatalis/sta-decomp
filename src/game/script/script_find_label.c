@@ -54,7 +54,7 @@ static inline s32 cacheFront(ScriptLabels *s, u16 key, s32 off) {
 /* The offset of label `key` in the script file, or -1. A script either
  * starts with a table (0xFFFF, count; then one id/offset word per label)
  * or is scanned for its OP_LABEL commands. */
-s32 Script_FindLabel_1_00166970(ScriptLabels *s, u16 key) {
+s32 Script_FindLabel(ScriptLabels *s, u16 key) {
     u32 *p;
     u16 i;
     u32 w;

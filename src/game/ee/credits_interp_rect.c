@@ -1,7 +1,7 @@
 #include "common.h"
 typedef struct { u8 pad[9]; u8 type; u8 pada[6]; Vec a; u8 pad2[0x10]; Vec b; } O;
 extern f32 (*gCreditsInterpColorData_001F3AC8[])(O *);
-Vec Credits_InterpRect_0_001E4BB8(s32 a1, O *o) {
+Vec Credits_InterpRect(s32 a1, O *o) {
     Vec r;
     if (gCreditsInterpColorData_001F3AC8[o->type]) {
         f32 t = gCreditsInterpColorData_001F3AC8[o->type](o);

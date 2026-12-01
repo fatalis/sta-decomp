@@ -22,7 +22,7 @@ static inline PartFlags *partFlags(u8 *bank, s32 index) {
     return (PartFlags *)(bank + index * PART_STRIDE + PART_FLAGS_OFFSET);
 }
 
-void Enemy_InitPartState_1_001A8510(Actor *actor, u8 index) {
+void Enemy_InitPartState(Actor *actor, u8 index) {
     s32 currentIndex;
     u8 *currentData;
     s32 currentOffset;

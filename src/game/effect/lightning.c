@@ -9,16 +9,16 @@ extern B gVibrationBss_003174F0[2];
 extern Mtx gSoundEmitterBss_002F16C0;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];
-void Lightning_ResetPoints_0_00164940(void);
+void Lightning_ResetPoints(void);
 
-void Lightning_InitAll_1_001643B0(void)
+void Lightning_InitAll(void)
 {
     s32 j, i;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 64; i++)
-            Lightning_Init_0_00164BB0(gVibrationBss_003174F0[j].e[i].sub);
+            Lightning_Init(gVibrationBss_003174F0[j].e[i].sub);
     }
-    Lightning_ResetPoints_0_00164940();
+    Lightning_ResetPoints();
 }
 
 static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
@@ -78,11 +78,11 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     }
 }
 
-void Lightning_BuildStrip_0_00164440(LP *P, u32 *out, Vec *L, Vec *dir, Vec *c) {
+void Lightning_BuildStrip(LP *P, u32 *out, Vec *L, Vec *dir, Vec *c) {
     body(P, &out, L, dir, c);
 }
 
-void Lightning_ResetPoints_0_00164940(void) {
+void Lightning_ResetPoints(void) {
     s16 i;
     Vec *p;
     s16 j;

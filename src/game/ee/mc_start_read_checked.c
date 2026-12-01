@@ -1,7 +1,7 @@
 #include "game/ee.h"
 
 
-s32 Mc_StartReadChecked_1_001D6A18(u32 a, u32 b, s32 c, s32 d, s32 e)
+s32 Mc_StartReadChecked(u32 a, u32 b, s32 c, s32 d, s32 e)
 {
     if (gMcState_004B63B8.cmd != 0)
         return 1;

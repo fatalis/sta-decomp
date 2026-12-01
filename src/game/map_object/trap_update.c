@@ -28,14 +28,14 @@ typedef struct {
 } TrapObject;
 
 
-void * Mdl_GetFrameData_0_001715B0(void *);
-s32 MapObj_IsActorNear_0_001B9E00(s8 *, s32, f32);
-void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
-void Trap_UpdateIdle_1_001BA680(MapObjArea *, s32, f32, f32);
-void Trap_SetState_0_001BA850(MapObjArea *, f32, u32, f32);
+void * Mdl_GetFrameData(void *);
+s32 MapObj_IsActorNear(s8 *, s32, f32);
+void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
+void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
+void Trap_SetState(MapObjArea *, f32, u32, f32);
 
 
-void Trap_Update_0_001BA3F0(MapObjArea * area, s32 index, f32 dt, f32 x) {
+void Trap_Update(MapObjArea * area, s32 index, f32 dt, f32 x) {
     TrapPlacement *placement;
     TrapObject *object;
     TrapDefinition *definition;
@@ -46,9 +46,9 @@ void Trap_Update_0_001BA3F0(MapObjArea * area, s32 index, f32 dt, f32 x) {
     placement = &((TrapPlacement *)area->entries)[index];
     object = &((TrapObject *)area->states)[index];
     definition = &((TrapDefinition *)area->nodes)[placement->definitionIndex];
-    frame = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(object->model));
+    frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
     if (object->flags53.b2) {
-        Trap_UpdateIdle_1_001BA680(area, index, dt, x);
+        Trap_UpdateIdle(area, index, dt, x);
         return;
     }
 
@@ -57,18 +57,18 @@ void Trap_Update_0_001BA3F0(MapObjArea * area, s32 index, f32 dt, f32 x) {
     horizontalScale = scaleX < scaleZ ? scaleZ : scaleX;
     radius = u2f(definition->radius);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
-    if (MapObj_IsActorNear_0_001B9E00(frame + 0x230, definition->flags13.b3, radius * (f32)horizontalScale)) {
+    if (MapObj_IsActorNear(frame + 0x230, definition->flags13.b3, radius * (f32)horizontalScale)) {
         if (!object->flags52.b6) {
             object->flags52.b6 = 1;
-            MapObj_SetAnimFrame_0_001B87C0(area, index, 0xB, 0, 0.0f, 1.0f);
+            MapObj_SetAnimFrame(area, index, 0xB, 0, 0.0f, 1.0f);
             return;
         }
     } else {
         object->flags52.b6 = 0;
     }
     if (definition->flags12.b0 && placement->flags.mode == 1 && object->flags50.b4) {
-        MapObj_SetAnimFrame_0_001B87C0(area, index, 0, 0x80, 0.0f, 1.0f);
+        MapObj_SetAnimFrame(area, index, 0, 0x80, 0.0f, 1.0f);
         return;
     }
-    Trap_SetState_0_001BA850(area, dt, index, x);
+    Trap_SetState(area, dt, index, x);
 }

@@ -8,55 +8,55 @@
 #include "actor.h"
 #include "game/fx.h"
 
-typedef struct { Vec a; Vec b; f32 c[2]; s32 hit; f32 pad; } Res_Combat_TraceWeaponHit_0_00138CA0;
+typedef struct { Vec a; Vec b; f32 c[2]; s32 hit; f32 pad; } Res_Combat_TraceWeaponHit;
 
-typedef struct { u8 pad[0xA]; u16 hA; u8 bC; u8 pD; u16 hE; } Key_Combat_UpdateAttack_0_00139330;
+typedef struct { u8 pad[0xA]; u16 hA; u8 bC; u8 pD; u16 hE; } Key_Combat_UpdateAttack;
 
 typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x38]; s8 x40[1]; } Arg0;
 
-typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack_0_00139D30;
+typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack;
 
 extern u8 gActorBss_002704D0[];
 
-void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m);
-void Actor_OffsetColliders_1_00137730(Actor *a, Vec *m);
-void Actor_ProcessHitEvents_0_00139F30(Actor *a);
-void Actor_UpdateAllVisibility_0_0013BB70(void);
-s32 Enemy_TurnTowardTarget_1_00134180(Actor *, f32);
-void Proj_AttachToBone_0_00147510(FxParticle *);
-void Proj_UpdateHoming_0_00147710(FxParticle *, f32);
-void Proj_Update_0_00147E90(FxParticle *);
+void Actor_BuildRotMatrix(Actor *a, Mtx *m);
+void Actor_OffsetColliders(Actor *a, Vec *m);
+void Actor_ProcessHitEvents(Actor *a);
+void Actor_UpdateAllVisibility(void);
+s32 Enemy_TurnTowardTarget(Actor *, f32);
+void Proj_AttachToBone(FxParticle *);
+void Proj_UpdateHoming(FxParticle *, f32);
+void Proj_Update(FxParticle *);
 
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-u8 Actor_CanTarget_0_0013BA90(FxInstance * a0, Actor * a1);
-s32 Actor_GetBoneWorldMatrix_0_001464A0(s32 a_in, u8 idx, void * out_in);
-MdlBone * Actor_GetBone_0_001468F0(s32 a_in, u32 idx_in);
-void Actor_ResolveActorCollisionB_1_0013A190(Actor * arg0_in, f32 unused1);
-void Actor_ResolveActorCollision_0_0013A2C0(Actor * arg0_in, f32 unused1);
-void Actor_ResolveGround_0_0013A720(Actor * a, f32 unused1);
-void Actor_ResolveWallCollision_0_0013A450(Actor * a, f32 unused1);
-void Actor_Translate_1_0013B960(s8 * arg0, s32 arg1_in);
-void Actor_UpdateAttachedColliders_0_00139E20(Actor * arg0);
-void Actor_UpdateBones_0_001370A0(Actor * a_in);
-void Actor_UpdateTransform_0_0013B4F0(Actor * a, f32 f, s32 flag);
-s32 Combat_ApplyDamage_1_00135E90(s8 * a0, s32 a1, s8 * a2, u8 a3, s32 * out);
-void Combat_ApplyHitEffect_0_00132BA0(s32 a0_in, u8 a1_in, s8 * a2_in, s8 * a3_in, s8 * t0_in, s8 * t1_in);
-void Combat_DispatchAttack_0_00139D30(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack_0_00139D30 * a3, s32 * t0, s32 t1);
-s32 Combat_RandomizeDamage_0_001AB2C0(s8 * a0_in, u16 * a1, s32 a2);
-void Combat_ResolveHit_1_00135E30(s32 a, u8 mm, void * b_in, void * c_in, void * d_in, void * e_in);
-s32 Combat_SumResist_0_001AB500(void * a_in, void * b_in);
+u8 Actor_CanTarget(FxInstance * a0, Actor * a1);
+s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void * out_in);
+MdlBone * Actor_GetBone(s32 a_in, u32 idx_in);
+void Actor_ResolveActorCollisionB(Actor * arg0_in, f32 unused1);
+void Actor_ResolveActorCollision(Actor * arg0_in, f32 unused1);
+void Actor_ResolveGround(Actor * a, f32 unused1);
+void Actor_ResolveWallCollision(Actor * a, f32 unused1);
+void Actor_Translate(s8 * arg0, s32 arg1_in);
+void Actor_UpdateAttachedColliders(Actor * arg0);
+void Actor_UpdateBones(Actor * a_in);
+void Actor_UpdateTransform(Actor * a, f32 f, s32 flag);
+s32 Combat_ApplyDamage(s8 * a0, s32 a1, s8 * a2, u8 a3, s32 * out);
+void Combat_ApplyHitEffect(s32 a0_in, u8 a1_in, s8 * a2_in, s8 * a3_in, s8 * t0_in, s8 * t1_in);
+void Combat_DispatchAttack(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack * a3, s32 * t0, s32 t1);
+s32 Combat_RandomizeDamage(s8 * a0_in, u16 * a1, s32 a2);
+void Combat_ResolveHit(s32 a, u8 mm, void * b_in, void * c_in, void * d_in, void * e_in);
+s32 Combat_SumResist(void * a_in, void * b_in);
 
 
 /* Functions the game's units call across files. */
-f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3);
-u8 Enemy_UpdateMovement_1_00134960(Actor *a_in);
-void Enemy_ExecMoveCmd_1_00134D70(Actor *a0_in, s32 a1);
-void Enemy_ExecMoveCmdInt_1_00135240(Actor *a0_in, s32 a1);
-void Actors_UpdateAll_1_0013BBC0(f32 dt);
-void Actor_GetYawPitch_1_00145F40(void *a, void *yaw_in, void *pitch_in);
-void Actor_GetDirNormalized_0_00146570(Actor *a, f32 *v);
-void Actor_GetDir_1_001465C0(void *a, f32 *v);
-void Proj_SpawnFromSource_0_00146980(void *o_in, Quad4 *a1_in, s32 id_in);
-s32 Proj_FindTarget_0_00146C70(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5);
-void Proj_AttachToBoneB_0_001475F0(s8 *o);
+f32 Combat_CalcHitAngle(s8 *a, f32 *o1, f32 *o2, f32 *o3);
+u8 Enemy_UpdateMovement(Actor *a_in);
+void Enemy_ExecMoveCmd(Actor *a0_in, s32 a1);
+void Enemy_ExecMoveCmdInt(Actor *a0_in, s32 a1);
+void Actors_UpdateAll(f32 dt);
+void Actor_GetYawPitch(void *a, void *yaw_in, void *pitch_in);
+void Actor_GetDirNormalized(Actor *a, f32 *v);
+void Actor_GetDir(void *a, f32 *v);
+void Proj_SpawnFromSource(void *o_in, Quad4 *a1_in, s32 id_in);
+s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5);
+void Proj_AttachToBoneB(s8 *o);
 #endif

@@ -3,7 +3,7 @@ typedef int TI __attribute__((mode(TI)));
 typedef union { TI q; s32 w[4]; } Q;
 typedef struct { u64 fl; u32 p8; s32 *xC; } G;
 extern GsTextState *gGsText_00201E5C;
-void GsText_EmitTag_0_001E39F8(V * v) {
+void GsText_EmitTag(V * v) {
     s32 i;
     Q q;
     f32 y;

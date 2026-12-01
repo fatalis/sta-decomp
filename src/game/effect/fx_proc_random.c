@@ -5,8 +5,8 @@
 #include "actor.h"
 #include "game/math.h"
 /* FxParticle, its vectors indexed as arrays */
-typedef struct { u8 p : 5; u8 v : 1; } BF_FxProc_FollowEnemy_0_001489B0;
-typedef struct { u8 a:2; u8 f:1; u8 r:5; } BF_FxProc_SpawnRandomChild_0_00148B30;
+typedef struct { u8 p : 5; u8 v : 1; } BF_FxProc_FollowEnemy;
+typedef struct { u8 a:2; u8 f:1; u8 r:5; } BF_FxProc_SpawnRandomChild;
 typedef struct {
     u8 pad0[0x60];
     f32 f60, f64, f68;
@@ -20,15 +20,15 @@ typedef struct {
 extern Mtx gMatrixFromData_001F2170;
 extern Vec gMatrixFromData_001F2140;
 extern f32 gMatrixFromData_001F2160[0x4];
-u16 Rand_Next_3_0015ED20(void);
-Actor *ActorList_Next_2_001A5460(s32 *);
-u16 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
-void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
+u16 Rand_Next(void);
+Actor *ActorList_Next(s32 *);
+u16 Enemy_GetCurrentParamIdx(s8 *);
+void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 
 Vec D_001F2000 = { 0.0f, 980.0f };
 
 
-void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
+void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     Vec A;
     Vec D;
     Vec C;
@@ -82,9 +82,9 @@ void FxProc_OrientToVelocity_0_00148120(FxParticle *o, f32 dt) {
     sceVu0MulMatrix(&o->m, &o->m, &M);
 }
 
-#define RND() (0.000015259022f * (f32)(u32)(Rand_Next_3_0015ED20)())
+#define RND() (0.000015259022f * (f32)(u32)(Rand_Next)())
 
-void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 * o) {
+void FxProc_RandomSpin(O_FxProc_RandomSpin * o) {
     f32 a;
     f32 b;
 
@@ -105,7 +105,7 @@ void FxProc_RandomSpin_0_001484D0(O_FxProc_RandomSpin_0_001484D0 * o) {
 }
 
 
-void FxProc_FollowEnemy_0_001489B0(s8 * a0) {
+void FxProc_FollowEnemy(s8 * a0) {
     f32 c[4];
     f32 b[4];
     f32 a[4];
@@ -117,26 +117,26 @@ void FxProc_FollowEnemy_0_001489B0(s8 * a0) {
     it = 0;
     id = (u32)*(f32 *)(a0 + 0x60);
     do {
-        p = ActorList_Next_2_001A5460(&it);
+        p = ActorList_Next(&it);
     } while (p != NULL && *(u16 *)p != id);
     if (p != NULL) {
-        *(f32 *)(a0 + 0xB8) = Enemy_GetCurrentParamIdx_0_0013E110(p);
+        *(f32 *)(a0 + 0xB8) = Enemy_GetCurrentParamIdx(p);
     } else {
         *(f32 *)(a0 + 0xB8) = 0.0f;
     }
     sceVu0AddVector(a, p != NULL ? (f32 *)(*(s32 *)(p + 0x518) + 0x90) : gMatrixFromData_001F2160, (f32 *)(a0 + 0x50));
-    if (((BF_FxProc_FollowEnemy_0_001489B0 *)(a0 + 0x114))->v) {
-        Fx_GetWorldMatrix_1_00163C80(a0, m);
+    if (((BF_FxProc_FollowEnemy *)(a0 + 0x114))->v) {
+        Fx_GetWorldMatrix(a0, m);
         sceVu0CopyVector(b, m + 12);
     } else {
         sceVu0CopyVector(b, (f32 *)a0);
     }
     sceVu0SubVector(c, a, b);
-    Mtx_LookDir_1_00146020(a0 + 0xC0, c[0], c[1], c[2]);
+    Mtx_LookDir(a0 + 0xC0, c[0], c[1], c[2]);
 }
 
 
-void FxProc_SpawnRandomChild_0_00148B30(Obj * arg0) {
+void FxProc_SpawnRandomChild(Obj * arg0) {
     u8 sp40[0x40];
     s32 var_s0;
     u16 *temp_s2;
@@ -144,11 +144,11 @@ void FxProc_SpawnRandomChild_0_00148B30(Obj * arg0) {
     s8 *p;
 
     var_s0 = 0;
-    if (0.0f != arg0->f60 && ((BF_FxProc_SpawnRandomChild_0_00148B30 *)(arg0->p90 + 0x188))->f) {
+    if (0.0f != arg0->f60 && ((BF_FxProc_SpawnRandomChild *)(arg0->p90 + 0x188))->f) {
         if (0.0f == arg0->f8c) {
             if (arg0->f64) {
                 temp_s2 = ((u16 **)(arg0->p90 + 0x210))[arg0->i94];
-                { f32 a = arg0->f64 * (0.000015259022f * (f32)(u32)Rand_Next_3_0015ED20()); arg0->fb0 = 0.033333335f * (a * (f32)(u32)*temp_s2); }
+                { f32 a = arg0->f64 * (0.000015259022f * (f32)(u32)Rand_Next()); arg0->fb0 = 0.033333335f * (a * (f32)(u32)*temp_s2); }
                 arg0->fb4 = 0.0f;
             } else {
                 var_s0 = 1;
@@ -160,10 +160,10 @@ void FxProc_SpawnRandomChild_0_00148B30(Obj * arg0) {
         }
         if (var_s0 != 0) {
             id = arg0->f68;
-            if (Sfx_IsLoaded_2_00169BB0(id) != 0) {
-                p = (s8 *)Sfx_Spawn_2_00169B50(id, 0, 0, 0);
-                Fx_GetWorldMatrix_1_00163C80(arg0, sp40);
-                Sfx_SetMatrixOrAim_0_00167740(p, sp40);
+            if (Sfx_IsLoaded(id) != 0) {
+                p = (s8 *)Sfx_Spawn(id, 0, 0, 0);
+                Fx_GetWorldMatrix(arg0, sp40);
+                Sfx_SetMatrixOrAim(p, sp40);
             }
         }
     }

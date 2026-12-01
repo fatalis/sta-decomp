@@ -3,7 +3,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame_0_001DC900;
+typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame;
 typedef struct {
     s32 x0;
     s32 x4;
@@ -13,7 +13,7 @@ typedef struct {
     u8 padF[5];
     Flags8 f14;
 } O;
-typedef struct { u32 n; Rec40g *items; } List_Credits_DrawBg_0_001DCE70;
+typedef struct { u32 n; Rec40g *items; } List_Credits_DrawBg;
 typedef struct {
     f32 v0[4];
     f32 v10[4];
@@ -27,30 +27,30 @@ extern s16 D_00202356;
 SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 extern const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4)));
-void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind);
-void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2);
-void Credits_HandleEvent_0_001DD650(s32 *arg0);
-List_Credits_DrawFrame_0_001DC900** MenuLayout_Get_1_00189050(s32);
-void * MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(void *, s32, void (*)(), s32);
-void Snd_PlaySe_3_00131600(s32, u8);
-void * Msg_GetText_2_00195B10(int);
-void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
-void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
-void Color_Pulse_1_00187960(f32, UiColor *);
-void Strm_PlayFile_2_00130590(const s32 *, s32, s32);
+void CreditsProc_DrawText(A * o, s32 idx, u32 kind);
+void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
+void Credits_HandleEvent(s32 *arg0);
+List_Credits_DrawFrame** MenuLayout_Get(s32);
+void * MenuLayout_GetSub(s32);
+void Ui_DrawList(void *, s32, void (*)(), s32);
+void Snd_PlaySe(s32, u8);
+void * Msg_GetText(int);
+void Text_DrawScaledH(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
+void Text_Draw(s32, s32, f32, u32, f32, f32);
+void Color_Pulse(f32, UiColor *);
+void Strm_PlayFile(const s32 *, s32, s32);
 
-/* Credits_DrawFrame_0_001DC900__ */
+/* Credits_DrawFrame__ */
 
 
 
-void Credits_DrawFrame_0_001DC900(void) {
+void Credits_DrawFrame(void) {
     u32 i;
-    List_Credits_DrawFrame_0_001DC900 *l;
+    List_Credits_DrawFrame *l;
     s32 base;
 
-    l = *MenuLayout_Get_1_00189050(3);
-    base = (s32)MenuLayout_GetSub_1_00189020((s32)(3));
+    l = *MenuLayout_Get(3);
+    base = (s32)MenuLayout_GetSub((s32)(3));
     if (gCreditsSbss_00202334 > 45.0f && gCreditsSbss_00202334 < 75.0f) {
         gCreditsSbss_00202350 = 127.0f * (gCreditsSbss_00202334 - 45.0f) / 30.0f;
     }
@@ -95,14 +95,14 @@ void Credits_DrawFrame_0_001DC900(void) {
         }
     }
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart_0_001DD510, 0);
+        Ui_DrawList(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart, 0);
     }
 }
 
-void Credits_Update_0_001DCC30(O * o) {
+void Credits_Update(O * o) {
     s16 v;
 
-    Credits_HandleEvent_0_001DD650(o);
+    Credits_HandleEvent(o);
     if (o->x0 != 0x16) return;
     if (gCreditsSbss_00202348 != 5) {
         D_00202356 = (127.0f * (15.0f - (gCreditsSbss_00202334 - gCreditsSbss_00202338))) / 15.0f;
@@ -113,7 +113,7 @@ void Credits_Update_0_001DCC30(O * o) {
         }
     } else {
         if (!(gCreditsSbss_00202334 <= 100.0f) && (o->x4 & 0x6008)) {
-            Snd_PlaySe_3_00131600(0x69, o->xE);
+            Snd_PlaySe(0x69, o->xE);
             gCreditsSbss_00202348 = 6;
             gCreditsSbss_00202338 = gCreditsSbss_00202334;
             o->x8 = 6;
@@ -124,7 +124,7 @@ void Credits_Update_0_001DCC30(O * o) {
             return;
         }
         if (o->x4 & 0x6008) {
-            Snd_PlaySe_3_00131600(0x69, o->xE);
+            Snd_PlaySe(0x69, o->xE);
             gCreditsSbss_00202348 = 6;
             gCreditsSbss_00202338 = gCreditsSbss_00202334;
             o->x8 = 6;
@@ -135,13 +135,13 @@ void Credits_Update_0_001DCC30(O * o) {
             return;
         }
         if (!(gCreditsSbss_00202334 < 1800.0f)) {
-            Strm_SetFadeStep_1_001304B0(-0x444);
+            Strm_SetFadeStep(-0x444);
             gCreditsSdata_00201E40 = -2;
             if (!(gCreditsSbss_00202334 < 1830.0f)) {
                 o->x8 = 4;
                 o->x4 = 0;
                 o->x0 = 0x1E;
-                Strm_Stop_2_00130440();
+                Strm_Stop();
             } else {
                 v = (127.0f * (1830.0f - gCreditsSbss_00202334)) / 30.0f;
                 D_00202356 = v;
@@ -155,29 +155,29 @@ void Credits_Update_0_001DCC30(O * o) {
 }
 
 
-void Credits_DrawBg_0_001DCE70(void) {
+void Credits_DrawBg(void) {
     u32 i;
-    List_Credits_DrawBg_0_001DCE70 *l;
+    List_Credits_DrawBg *l;
     s32 base;
     Rec40g *it;
 
-    l = MenuLayout_Get_1_00189050(3)[1];
-    base = (s32)MenuLayout_GetSub_1_00189020((s32)(3));
+    l = MenuLayout_Get(3)[1];
+    base = (s32)MenuLayout_GetSub((s32)(3));
     gCreditsSdata_00201E48 += 4.0f;
     if (!(gCreditsSdata_00201E48 <= 128.0f)) gCreditsSdata_00201E48 = 128.0f;
     gCreditsSdata_00201E44 += 4.0f;
     if (!(gCreditsSdata_00201E44 <= 128.0f)) gCreditsSdata_00201E44 = 128.0f;
     for (i = 0; i < l->n; i++) {
         it = &l->items[i];
-        Ui_DrawList_1_001829B0(it, base + it->idx * 8, CreditsProc_DrawText_0_001DCF80, 0);
+        Ui_DrawList(it, base + it->idx * 8, CreditsProc_DrawText, 0);
     }
-    Menu_DrawBackground_0_00187B20(0);
+    Menu_DrawBackground(0);
 }
 
 
 static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
-void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind) {
+void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
     Word1b col;
@@ -191,26 +191,26 @@ void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind) {
     if (kind < 100) {
         col.w = o->x2C;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
         return;
     }
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH_1_001874F0(o->x38, -1, (s8 *)Msg_GetText_2_00195B10(0x80), 0, col, o->x3C, 0.75f);
+        Text_DrawScaledH(o->x38, -1, (s8 *)Msg_GetText(0x80), 0, col, o->x3C, 0.75f);
         return;
     case 0x64:
         f = gCreditsSdata_00201E48;
         col.w = o->x2C;
         f = f < 0.0f ? 0.0f : f;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
         return;
     case 0x66:
-        Ui_BeginSprites_1_00181420();
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x42, 0x48);
-        GsPkt_Flush_1_001544C0();
+        Ui_BeginSprites();
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x48);
+        GsPkt_Flush();
         col.w = o->x2C;
         col.c.a = col.c.a * gCreditsSbss_0020233C / 127;
         if (gCreditsSbss_00202334 < 30.0f) {
@@ -227,22 +227,22 @@ void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind) {
         col.c.r = 0x96;
         col.c.g = 0xAA;
         col.c.b = 0x96;
-        Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
-        Ui_BeginSprites_1_00181420();
-        GsPkt_BeginAD_3_001545D0();
-        GsPkt_SetReg_3_001543E0(0x42, 0x44);
-        GsPkt_Flush_1_001544C0();
+        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_BeginSprites();
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x44);
+        GsPkt_Flush();
         return;
     default:
         col.w = o->x2C;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite_2_00181680(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
         return;
     }
 }
 
 
-void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
+void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
     SpriteRect t;
     Vec v;
     UiColor col;
@@ -259,18 +259,18 @@ void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
         v.z = *(f32 *)(a0 + 0x8);
         v.y = *(f32 *)(a0 + 0x4);
         v.w = *(f32 *)(a0 + 0xC);
-        Color_Pulse_1_00187960(gHudDrawSbss_002020D4, &col);
-        Ui_DrawSprite_2_00181680(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
+        Color_Pulse(gHudDrawSbss_002020D4, &col);
+        Ui_DrawSprite(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
         break;
     case 0xC9:
         col.x0b[3] = D_00202356;
-        Text_Draw_2_001875C0(gCreditsSdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
+        Text_Draw(gCreditsSdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
         break;
     }
 }
 
 
-void Credits_HandleEvent_0_001DD650(s32 *arg0) {
+void Credits_HandleEvent(s32 *arg0) {
     switch (*arg0) {
     case 25:
         gCreditsSbss_00202340 = 1;
@@ -283,7 +283,7 @@ void Credits_HandleEvent_0_001DD650(s32 *arg0) {
         gCreditsSbss_00202354 = 0;
         D_00202352 = 0;
         gCreditsSbss_00202350 = 0;
-        Strm_PlayFile_2_00130590(gCreditsRodata_001FE730, 0, 1);
+        Strm_PlayFile(gCreditsRodata_001FE730, 0, 1);
         break;
     case 27:
     case 0:

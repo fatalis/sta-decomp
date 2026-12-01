@@ -1,7 +1,7 @@
 #include "game/mdl.h"
 typedef struct { s32 off; s32 x4; } Ent;
 
-f32 Mdl_GetMotionLength_0_00173F70(MdlRes *t, u16 i) {
+f32 Mdl_GetMotionLength(MdlRes *t, u16 i) {
     f32 r;
     if (t->motionCount == 0) {
         r = 0.0f;

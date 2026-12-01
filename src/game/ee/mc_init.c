@@ -2,7 +2,7 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-s32 Mc_Init_3_001D6F80(void)
+s32 Mc_Init(void)
 {
     s32 r = sceMcInit();
     s32 i;

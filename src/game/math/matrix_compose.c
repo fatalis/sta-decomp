@@ -2,7 +2,7 @@
 #include "sdk/libvu0.h"
 extern Mtx gMdlCreateInstanceData_001F2340[];
 
-void Mtx_Compose_2_00173FD0(Mtx *m, Vec *t, Vec *r, Vec *s) {
+void Mtx_Compose(Mtx *m, Vec *t, Vec *r, Vec *s) {
     sceVu0CopyMatrix(m, &gMdlCreateInstanceData_001F2340);
     m->m[0].x = s->x;
     m->m[1].y = s->y;

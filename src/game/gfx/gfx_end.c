@@ -1,15 +1,15 @@
 #include "game/gfx.h"
-void Gfx_EndScene_0_001741D0(void) {
+void Gfx_EndScene(void) {
     Qword q;
     Qword *p;
     q.q = 0;
-    GsPkt_EndLayerEx_0_001559C0(0);
-    p = (Qword *)GsPkt_Alloc_3_00154A80(1);
+    GsPkt_EndLayerEx(0);
+    p = (Qword *)GsPkt_Alloc(1);
     q.w[0] = 0x10000000;
     q.w[2] = 0x30000C0;
     q.w[3] = 0x2000144;
     p[0] = q;
-    GsPkt_CloseChain_1_001549D0();
-    GsPkt_EndLayer_1_00155900();
+    GsPkt_CloseChain();
+    GsPkt_EndLayer();
 }
 

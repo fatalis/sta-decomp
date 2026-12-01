@@ -5,7 +5,7 @@
 
 s32 sceMcSeek(s32, s32, s32);
 
-s32 Mc_StepReadChecked_3_001D4A78(void)
+s32 Mc_StepReadChecked(void)
 {
 #define t (&gMcState_004B63B8)
     s32 r;
@@ -27,10 +27,10 @@ s32 Mc_StepReadChecked_3_001D4A78(void)
         t->retry = 0;
         gMcStepReadCheckedBss_004B638C[0] = 0;
     case 1:
-        v = Mc_StepGetInfo_3_001D3BF0(port, slot, &t->type[(port) * 4 + (slot)], &t->free[(port) * 4 + (slot)], &t->format[(port) * 4 + (slot)], t->x90);
+        v = Mc_StepGetInfo(port, slot, &t->type[(port) * 4 + (slot)], &t->free[(port) * 4 + (slot)], &t->format[(port) * 4 + (slot)], t->x90);
         t->x90 = v;
         if (v > 0) break;
-        v = Mc_GetInfoStatus_2_001D3CE0(v);
+        v = Mc_GetInfoStatus(v);
         t->err = v;
         if (v != 0) {
             t->cmd = 0;
@@ -61,7 +61,7 @@ s32 Mc_StepReadChecked_3_001D4A78(void)
         if (sceMcSync(1, 0, &r) != 0) {
             if (r < 0) {
                 if (t->retry == 2) {
-                    Mc_SetErrorStatus_4_001D3DA8(r);
+                    Mc_SetErrorStatus(r);
                     if (t->err == 100) {
                         t->err = 0x47;
                     }

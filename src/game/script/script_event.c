@@ -7,7 +7,7 @@ typedef struct { s32 id; u32 n; s32 a; s32 b; s32 x10; u8 m[0x200]; u8 k[0x80]; 
 extern ScriptMgr *gScriptEventSbss_00201FA4;
 extern ScriptSlot *gEnemyScriptSbss_00201FA8;
 
-s32 Script_RunEvent_2_00166C10(ScriptMgr * o, s32 i) {
+s32 Script_RunEvent(ScriptMgr * o, s32 i) {
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
@@ -20,7 +20,7 @@ s32 Script_RunEvent_2_00166C10(ScriptMgr * o, s32 i) {
         s = &o->slots[i];
         gEnemyScriptSbss_00201FA8 = s;
         if (s->wait == 0) {
-            r = Script_Exec_2_00166170(o, s);
+            r = Script_Exec(o, s);
             if (r == 0) s->event = 0;
         } else {
             s->wait--;
@@ -32,7 +32,7 @@ s32 Script_RunEvent_2_00166C10(ScriptMgr * o, s32 i) {
 }
 
 
-s32 Script_RunAll_1_00166CC0(s32 o_in) {
+s32 Script_RunAll(s32 o_in) {
     ScriptMgr * o = (ScriptMgr *)o_in;
 
     u32 i;
@@ -47,7 +47,7 @@ s32 Script_RunAll_1_00166CC0(s32 o_in) {
             s = &o->slots[i];
             gEnemyScriptSbss_00201FA8 = s;
             if (s->wait == 0) {
-                if (Script_Exec_2_00166170(o, s) == 0) s->event = 0;
+                if (Script_Exec(o, s) == 0) s->event = 0;
             } else {
                 s->wait--;
             }
@@ -58,7 +58,7 @@ s32 Script_RunAll_1_00166CC0(s32 o_in) {
     return 0;
 }
 
-u32 Script_SendEventImpl_1_00166DA0(ScriptMgr *arg0, s32 arg1, s32 arg2) {
+u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
     u32 i;
     u32 n;
     ScriptSlot *s;
@@ -76,13 +76,13 @@ u32 Script_SendEventImpl_1_00166DA0(ScriptMgr *arg0, s32 arg1, s32 arg2) {
     if (s == NULL && arg0 != NULL) {
         for (j = 0; j < arg0->count; j++) {
             if (arg0->slots[j].event != 0) {
-                Script_ResetSlot_1_00164F10(&arg0->slots[j]);
+                Script_ResetSlot(&arg0->slots[j]);
             }
         }
     }
     s->event = arg1;
     s->owneri = arg2;
-    s->label = Script_FindLabel_1_00166970(arg0, arg1 & 0xFFFF);
+    s->label = Script_FindLabel(arg0, arg1 & 0xFFFF);
     s->pc = *arg0->base + s->label;
     s->stackBase = 0;
     s->stackTop = 0;
@@ -99,11 +99,11 @@ u32 Script_SendEventImpl_1_00166DA0(ScriptMgr *arg0, s32 arg1, s32 arg2) {
     return i;
 }
 
-void Script_SendEvent_2_00166F80(s32 arg0, s32 arg1, s32 arg2) {
-    Script_SendEventImpl_1_00166DA0((void *) arg0, arg1, arg2);
+void Script_SendEvent(s32 arg0, s32 arg1, s32 arg2) {
+    Script_SendEventImpl((void *) arg0, arg1, arg2);
 }
 
-void Script_InitContext_1_00166F90(H **arg0, s32 arg1, s32 arg2, u32 arg3) {
+void Script_InitContext(H **arg0, s32 arg1, s32 arg2, u32 arg3) {
     u32 i;
     H *p = *arg0;
     p->id = -1;

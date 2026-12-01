@@ -16,10 +16,10 @@ extern u16 gTextRenderBss_0048D360[0x400];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
 extern Hdr **gFontLoadSbss_002020CC;
-void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
-s32 Tex_HashName_2_00177F80(const void *);
-s32 Tex_Find_1_00177AF0(s32, s32);
-R *Font_FindGlyph_2_00188910(s32, u16);
+void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
+s32 Tex_HashName(const void *);
+s32 Tex_Find(s32, s32);
+R *Font_FindGlyph(s32, u16);
 
 /* The glyph's texel size (du, dv) is finished before the entry is written:
  * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->n /
@@ -27,7 +27,7 @@ R *Font_FindGlyph_2_00188910(s32, u16);
  * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
 
-s32 Text_Render_2_00188010(T *t, Word1b col) {
+s32 Text_Render(T *t, Word1b col) {
     f32 x;
     f32 y;
     s32 ret;
@@ -49,7 +49,7 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     if (t->x28 == 0) return 0;
     switch (t->x12) {
     case 0:
-        Sjis_ToWide_2_001E5C60((u16 *)(gTextRenderBss_0048D360), (s32)(0x800), (u8 *)(t->x28), t->x10);
+        Sjis_ToWide((u16 *)(gTextRenderBss_0048D360), (s32)(0x800), (u8 *)(t->x28), t->x10);
         s = gTextRenderBss_0048D360;
         break;
     case 1:
@@ -59,12 +59,12 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     c = 0xFFFF;
     switch (t->x8.m) {
     case 0: x = 4.0f; break;
-    case 1: x = 4.0f - 0.5f * Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
-    case 2: x = 4.0f - Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
+    case 1: x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
+    case 2: x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
     }
     while (c) {
         a = col.c.a;
-        s = Text_ParseEscape_1_00188AF0((u16 *)(s), (u8 *)(&col));
+        s = Text_ParseEscape((u16 *)(s), (u8 *)(&col));
         c = *s;
         f = t->x18 * (t->x14 - (f32)n * t->x1C);
         if (!(f <= 1.0f)) f = 1.0f;
@@ -76,8 +76,8 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
             if (cc == 10) {
                 switch (t->x8.m) {
                 case 0: x = 4.0f; break;
-                case 1: x = 4.0f - 0.5f * Text_MeasureWidth_2_001889E0(s + 1, t->xC, t->x20, t->x24); break;
-                case 2: x = 4.0f - Text_MeasureWidth_2_001889E0(s + 1, t->xC, t->x20, t->x24); break;
+                case 1: x = 4.0f - 0.5f * Text_MeasureWidth(s + 1, t->xC, t->x20, t->x24); break;
+                case 2: x = 4.0f - Text_MeasureWidth(s + 1, t->xC, t->x20, t->x24); break;
                 }
                 y += 24.0f * t->x20;
                 goto next;
@@ -89,15 +89,15 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
         if (t->xE != 0 && !(x <= u2f(t->xE))) {
             switch (t->x8.m) {
             case 0: x = 4.0f; break;
-            case 1: x = 4.0f - 0.5f * Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
-            case 2: x = 4.0f - Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
+            case 1: x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
+            case 2: x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
             }
             y += 24.0f * t->x20;
         }
         if (cc != 0) {
             n++;
-            r = Font_FindGlyph_2_00188910((s32)gFontLoadSbss_002020C8, c);
-            if (r == 0) r = Font_FindGlyph_2_00188910((s32)gFontLoadSbss_002020C8, 0xFF1F);
+            r = Font_FindGlyph((s32)gFontLoadSbss_002020C8, c);
+            if (r == 0) r = Font_FindGlyph((s32)gFontLoadSbss_002020C8, 0xFF1F);
             if (r != 0) {
                 Vec v = {0};
                 f32 u0, v0, th, tw, du, dv;
@@ -134,8 +134,8 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
             if (t->x8.b3 && cc == 0x3002) {
                 switch (t->x8.m) {
                 case 0: x = 4.0f; break;
-                case 1: x = 4.0f - 0.5f * Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
-                case 2: x = 4.0f - Text_MeasureWidth_2_001889E0(s, t->xC, t->x20, t->x24); break;
+                case 1: x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
+                case 2: x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24); break;
                 }
                 y += 24.0f * t->x20;
             }
@@ -146,16 +146,16 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     return ret;
 }
 
-void Font_Load_3_00188830(void * a0_in) {
+void Font_Load(void * a0_in) {
     s32 a0 = (s32)a0_in;
 
     s32 x;
     gFontLoadSbss_002020C4 = a0;
-    Arc_LoadFile_2_00159DD0(0x84A34CE9, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020D0), (u32 *)(&x));
-    Arc_LoadFile_2_00159DD0(0x84A23D27, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020CC), (u32 *)(&x));
-    gFontLoadBss_0048D350[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_00"), gFontLoadSbss_002020D0);
-    gFontLoadBss_0048D354[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_01"), gFontLoadSbss_002020D0);
-    gFontLoadBss_0048D358[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_02"), gFontLoadSbss_002020D0);
+    Arc_LoadFile(0x84A34CE9, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020D0), (u32 *)(&x));
+    Arc_LoadFile(0x84A23D27, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020CC), (u32 *)(&x));
+    gFontLoadBss_0048D350[0] = Tex_Find(Tex_HashName("sta_font_00"), gFontLoadSbss_002020D0);
+    gFontLoadBss_0048D354[0] = Tex_Find(Tex_HashName("sta_font_01"), gFontLoadSbss_002020D0);
+    gFontLoadBss_0048D358[0] = Tex_Find(Tex_HashName("sta_font_02"), gFontLoadSbss_002020D0);
     gFontLoadSbss_002020C8 = *gFontLoadSbss_002020CC;
     gFontLoadSbss_002020C8->x14 = (s32)((u8 *)gFontLoadSbss_002020C8 + gFontLoadSbss_002020C8->x14);
     gFontLoadSbss_002020C8->x18 = (s32)((u8 *)gFontLoadSbss_002020C8 + gFontLoadSbss_002020C8->x18);
