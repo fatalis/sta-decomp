@@ -361,7 +361,6 @@ src/game/ui/font_draw.c
 src/game/ui/ui_draw.c
 src/game/math/matrix2.c
 src/game/ui/ui_global.c
-src/game/ui/ui_draw_elem.c
 src/game/ui/ui_gauge.c
 src/game/ui/menu_fade.c
 src/game/item/item_stat.c
@@ -370,10 +369,7 @@ src/game/ui/text_draw.c
 src/game/math/approachf.c
 src/game/gfx/color.c
 src/game/ui/text_param.c
-src/game/data/menu_draw_wrap_data.c
 src/game/ui/menu_draw.c
-src/game/data/sbss_201EC0_202074.c
-src/game/data/sdata_201C98_201CDC.c
 src/game/ui/font_load.c
 src/game/ui/font_find.c
 src/game/ui/text_parse.c

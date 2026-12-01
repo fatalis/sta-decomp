@@ -9,6 +9,106 @@
 #include "game/item.h"
 #include "game/player.h"
 
+extern Mtx2 ui_draw_elem_data_001F2790;
+
+#define PACK_CHANNEL(channel, index)                            \
+    do {                                                        \
+        if ((channel) < 0)                                      \
+            (channel) = 0;                                      \
+        if ((channel) > 255)                                    \
+            (channel) = 255;                                    \
+        color.b[index] = ((channel) >> 1) | ((channel) >= 128); \
+    } while (0)
+
+UiSprite ui_gauge_bss_0048D170[10];
+UiColor D_0048D140[12];
+ImageSlot *ui_gauge_bss_0048D110[0xc];
+UiSprite ui_gauge_bss_0048D0E0;
+UiElem ui_gauge_bss_0048D0A0;
+UiElem ui_gauge_bss_0048D060;
+f32 ui_gauge_bss_0048D040[0x8];
+s32 ui_gauge_bss_0048D000[0x10];
+s32 ui_gauge_bss_0048CFC0[0x10];
+s32 ui_gauge_bss_0048CF80[0x10];
+s32 ui_gauge_bss_0048CF40[0x10];
+char ui_gauge_bss_0048CE40[0x100];
+f32 ui_gauge_sbss_002020BC;
+f32 ui_gauge_sbss_002020B8;
+f32 ui_gauge_sbss_002020B4;
+f32 ui_gauge_sbss_002020B0;
+s8 *ui_gauge_sbss_002020AC;
+UiColor ui_gauge_sbss_002020A8;
+f32 ui_gauge_sbss_002020A4;
+f32 ui_gauge_sbss_002020A0;
+f32 ui_gauge_sbss_0020209C;
+f32 ui_gauge_sbss_00202098;
+f32 ui_gauge_sbss_00202094;
+f32 ui_gauge_sbss_00202090;
+f32 ui_gauge_sbss_0020208C;
+f32 ui_gauge_sbss_00202088;
+f32 ui_gauge_sbss_00202084;
+s32 ui_gauge_sbss_00202080;
+s32 ui_gauge_sbss_0020207C;
+s32 menu_proc_draw_weight_sbss_00202078;
+s32 menu_proc_draw_weight_sbss_00202074;
+
+void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
+    UiColor color;
+    f32 pos[4];
+    Mtx2 identity;
+    Mtx2 rotation;
+    Mtx2 transform;
+    u32 i;
+    u32 offset;
+    s16 r, gr, b, a;
+
+    i = 0;
+    if (i < g->count) {
+        offset = 0;
+        do {
+            r = e->color.c.r;
+            gr = e->color.c.g;
+            b = e->color.c.b;
+            a = e->color.c.a;
+            PACK_CHANNEL(r, 0);
+            PACK_CHANNEL(gr, 1);
+            PACK_CHANNEL(b, 2);
+            PACK_CHANNEL(a, 3);
+            {
+                UiSprite *sp = (UiSprite *)((u8 *)g->sprites + offset);
+                f32 scaledLeft, scaledTop, scaledRight, scaledBottom;
+                f32 stretchX = e->scale_x;
+                f32 stretchY = e->scale_y;
+                f32 scaleY = e->zoom_y;
+                f32 scaleX = e->zoom_x;
+                f32 left = sp->rect[0];
+                f32 top = sp->rect[1];
+                f32 right = sp->rect[2];
+                f32 bottom = sp->rect[3];
+
+                scaledLeft = stretchX * (left * scaleX);
+                scaledTop = stretchY * (top * scaleY);
+                scaledRight = stretchX * (right * scaleX);
+                scaledBottom = stretchY * (bottom * scaleY);
+                pos[0] = scaledLeft + e->ofs_x;
+                pos[1] = scaledTop + e->ofs_y;
+                pos[2] = scaledRight + e->ofs_x;
+                pos[3] = scaledBottom + e->ofs_y;
+            }
+            identity = ui_draw_elem_data_001F2790;
+            Mtx2_Rotate(&rotation, e->angle);
+            Mtx2_Mul(&transform, &identity, &rotation);
+            transform.x = e->x;
+            transform.y = e->y;
+            Ui_DrawSprite(((UiSprite *)((u8 *)g->sprites + offset))->tex, pos,
+                    ((UiSprite *)((u8 *)g->sprites + offset))->uv.v, &color, &transform,
+                    ((UiSprite *)((u8 *)g->sprites + offset))->mode);
+            i++;
+            offset += sizeof(UiSprite);
+        } while (i < g->count);
+    }
+}
+
 __attribute__((aligned(16)));
 
 typedef struct {
@@ -63,11 +163,6 @@ void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
 void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
 
-/* .bss */
-/* .data */
-/* .rodata */
-/* .rodata */
-
 Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -81,7 +176,6 @@ Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } 
 Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 D_001F2740[0xc] = { -0x1 };
-UiSprite ui_gauge_bss_0048D170[10];
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -153,9 +247,6 @@ void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         Ui_DrawSpriteRotated(n, a, s0[13].sprites[2].uv.v, &col, 0.0f, 0);
     }
 }
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-UiColor D_0048D140[12];
 
 void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
     UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
@@ -1494,18 +1585,8 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     }
 }
 
-/* .bss */
-ImageSlot *ui_gauge_bss_0048D110[0xc];
-UiSprite ui_gauge_bss_0048D0E0;
-UiElem ui_gauge_bss_0048D0A0;
-UiElem ui_gauge_bss_0048D060;
-f32 ui_gauge_bss_0048D040[0x8];
-s32 ui_gauge_bss_0048D000[0x10];
-s32 ui_gauge_bss_0048CFC0[0x10];
-s32 ui_gauge_bss_0048CF80[0x10];
-s32 ui_gauge_bss_0048CF40[0x10];
-char ui_gauge_bss_0048CE40[0x100];
-
-/* .data */
-
-/* .rodata */
+Mtx2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s32 ui_gauge_sdata_00201CDC = -1;
+s32 ui_gauge_sdata_00201CE0 = -1;
+s32 ui_gauge_sdata_00201CE4 = -1;
+s32 ui_gauge_sdata_00201CE8 = -1;
