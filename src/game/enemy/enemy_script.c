@@ -106,15 +106,13 @@ u8 Save_GetByte2E(void);
 void sceVu0AddVector(Vec *, Vec *, void *);
 u64 Player_GetFlag521b5(void);
 void sceVu0ScaleVector(f32, Vec *, Vec *);
-s32 Enemy_Get81(s8 *);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
 void Enemy_Kill(void *arg0, u8 arg1);
-u64 Enemy_Get5B6b4(void *);
 s32 Player_GetBody(void);
 s8 Player_HoldItem(s16, u8, Vec *, Vec *);
 s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
+u16 Enemy_GetCurrentParamIdx(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
-u16 Enemy_GetCurrentParamIdx(s8 *);
 void *PlayerData_Get(void);
 s32 Snd_PlaySeAt(s32 a, s32 b, f32 *v);
 void *MapObj_FindById(u16, u16);
@@ -1264,11 +1262,11 @@ void EnemyCmd_Set5B4b5(ScriptCmd *arg0) {
 }
 
 void EnemyCmd_Set5B8(ScriptCmd *arg0) {
-    Enemy_Set5B8(enemy_script_sbss_00201FA8->owneri, arg0->args[0].v.f);
+    Enemy_Set5B8(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.f);
 }
 
 void EnemyCmd_Set60B(ScriptCmd *arg0) {
-    Enemy_Set60B(enemy_script_sbss_00201FA8->owneri, arg0->args[0].v.uc);
+    Enemy_Set60B(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
 void EnemyCmd_GetRelativePos(ScriptCmd *arg0) {
@@ -1405,8 +1403,8 @@ void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f
     QP q1;
     QP q2;
     f32 t;
-    u8 n;
     u8 i;
+    u8 n;
     f32 fz;
     f32 fx;
 

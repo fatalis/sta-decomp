@@ -12,7 +12,7 @@ typedef union {
 } ST;
 
 void *ActorList_Next(void *);
-u16 Enemy_GetCurrentParamIdx(s8 *);
+u16 Enemy_GetCurrentParamIdx(Actor *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);

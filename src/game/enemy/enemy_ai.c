@@ -94,7 +94,6 @@ typedef struct {
 s32 Enemy_IsDead(Actor *);
 s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
 void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
-u32 Enemy_Get5B6b4(Actor *);
 void Enemy_UpdateModelMatrix(Actor *);
 R *Enemy_GetParamPtr290(Actor *);
 f32 *Enemy_GetPositionPtr(Actor *);

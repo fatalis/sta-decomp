@@ -38,7 +38,6 @@ void Enemy_Kill(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
 f32 *Enemy_GetPositionPtr(Actor *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
-u8 Enemy_Get81(void *);
 s32 Enemy_GetCollider(void *, u8, void *, void *);
 void Draw_ShadowDisc(ActorPart *);
 u8 Enemy_IsAiDisabled(void);

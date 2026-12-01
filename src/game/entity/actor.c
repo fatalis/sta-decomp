@@ -105,7 +105,6 @@ extern s16 script_data_001F1C50[];
 extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
 extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
 s32 Player_GetBody(void);
-u8 Enemy_Get81(void *);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 s32 Enemy_GetPositionPtr(void *);
 /* The definition returns u8 (lbu); this unit compares the result at s32, and a u8

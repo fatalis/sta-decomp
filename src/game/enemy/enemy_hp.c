@@ -104,8 +104,8 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     }
 }
 
-u64 Enemy_Get5B6b5(void *arg0) {
-    return (u64)((s64)M2C_FIELD(arg0, u8 *, 0x5B6) << 0x3A) >> 0x3F;
+u64 Enemy_Get5B6b5(Actor *arg0) {
+    return (u64)((s64)arg0->unk_5B6.b << 0x3A) >> 0x3F;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
@@ -190,6 +190,6 @@ u8 Enemy_GetCollider(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3) {
     return r;
 }
 
-u8 Enemy_Get81(void *arg0) {
-    return M2C_FIELD(arg0, u8 *, 0x81);
+u8 Enemy_Get81(Actor *arg0) {
+    return arg0->unk_81;
 }

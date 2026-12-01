@@ -55,7 +55,7 @@ void Enemy_CopyRotation(s8 *, void *);
 void Player_CopyPosition(s8 *);
 void Player_GetForwardVector(Vec *);
 void *Player_GetPosition(void);
-u16 Enemy_GetCurrentParamIdx(s8 *);
+u16 Enemy_GetCurrentParamIdx(Actor *);
 Actor *ActorList_Next(s32 *);
 s32 Enemy_IsDead(Actor *);
 u8 Ent_GetTypeByte(u16 *);
