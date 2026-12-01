@@ -600,12 +600,7 @@ void Menu_DrawRingA(s32 a0, f32 ang) {
     }
 }
 
-extern s8 ui_gauge_bss_0048D0A0[0x30];
-extern f32 ui_gauge_bss_0048D0CC[];
-extern f32 ui_gauge_bss_0048D0D0[0x4];
-extern s32 ui_gauge_bss_0048D0DC[];
-extern f32 ui_gauge_bss_0048D0B4[];
-extern f32 D_0048D0B8[];
+extern UiElem ui_gauge_bss_0048D0A0;
 
 static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, TextParam *t) {
     if (s == 0) {
@@ -720,12 +715,12 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         }
         break;
     case 0x2711:
-        ui_gauge_bss_0048D0CC[0] = o->left;
-        ui_gauge_bss_0048D0D0[0] = o->top;
-        ui_gauge_bss_0048D0B4[0] = 1.0f;
-        D_0048D0B8[0] = 1.0f;
-        ui_gauge_bss_0048D0DC[0] = 0x80FFFFFF;
-        Ui_DrawWindow(ui_gauge_bss_0048D0A0);
+        ui_gauge_bss_0048D0A0.x = o->left;
+        ui_gauge_bss_0048D0A0.y = o->top;
+        ui_gauge_bss_0048D0A0.scale_x = 1.0f;
+        ui_gauge_bss_0048D0A0.scale_y = 1.0f;
+        ui_gauge_bss_0048D0A0.color.w = 0x80FFFFFF;
+        Ui_DrawWindow(&ui_gauge_bss_0048D0A0);
         break;
     }
 }
@@ -1522,8 +1517,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
 /* .bss */
 O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[0xc];
 UiSprite ui_gauge_bss_0048D0E0;
-f32 ui_gauge_bss_0048D0D0[0x4];
-s8 ui_gauge_bss_0048D0A0[0x30];
+UiElem ui_gauge_bss_0048D0A0;
 UiElem ui_gauge_bss_0048D060;
 f32 ui_gauge_bss_0048D040[0x8];
 s32 ui_gauge_bss_0048D000[0x10];

@@ -31,16 +31,11 @@ typedef struct {
 
 extern s32 *databook_item_draw_sdata_00201D3C;
 extern s32 databook_item_reset_sbss_00202190;
-extern f32 databook_item_reset_bss_004A1884[];
-extern f32 D_004A1888[];
 extern u32 sound_sbss_002022B8;
 extern s32 databook_item_reset_bss_004A1450[0xc8];
 extern s32 databook_item_reset_bss_004A18B0[0x4];
 extern s8 databook_item_reset_bss_004A1770[0x100];
-extern s8 databook_item_reset_bss_004A1870[0x40];
-extern f32 databook_item_reset_bss_004A189C[];
-extern f32 databook_item_reset_bss_004A18A0[];
-extern u32 databook_item_reset_bss_004A18AC[];
+extern UiElem databook_item_reset_bss_004A1870;
 extern f32 databook_item_reset_bss_004A18B8[];
 
 void DbMap_DrawRing(s32 arg, f32 ang);
@@ -56,7 +51,7 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 
 /* .bss */
 s32 databook_item_reset_bss_004A18B0[0x4];
-s8 databook_item_reset_bss_004A1870[0x40];
+UiElem databook_item_reset_bss_004A1870;
 s8 databook_item_reset_bss_004A1770[0x100];
 s32 databook_item_reset_bss_004A1450[0xc8];
 s32 databook_item_reset_sbss_002021A8;
@@ -338,12 +333,12 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             }
         }
         if (kind == 10001) {
-            databook_item_reset_bss_004A189C[0] = o->left;
-            databook_item_reset_bss_004A18A0[0] = o->top;
-            databook_item_reset_bss_004A1884[0] = 1.25f;
-            databook_item_reset_bss_004A18AC[0] = 0x80FFFFFF;
-            D_004A1888[0] = 1.25f;
-            Ui_DrawWindow(databook_item_reset_bss_004A1870);
+            databook_item_reset_bss_004A1870.x = o->left;
+            databook_item_reset_bss_004A1870.y = o->top;
+            databook_item_reset_bss_004A1870.scale_x = 1.25f;
+            databook_item_reset_bss_004A1870.color.w = 0x80FFFFFF;
+            databook_item_reset_bss_004A1870.scale_y = 1.25f;
+            Ui_DrawWindow(&databook_item_reset_bss_004A1870);
         }
     }
 }

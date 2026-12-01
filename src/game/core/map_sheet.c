@@ -2,21 +2,7 @@
 #include "game/data.h"
 #include "game/core.h"
 
-typedef struct {
-    u8 pad0[0x14];
-    f32 x14;
-    f32 x18;
-    u8 pad1C[0x10];
-    f32 x2C;
-    f32 x30;
-    u8 pad34[0x8];
-    union {
-        u32 w;
-        u8 b[4];
-    } c;
-} S_MapSheet_Draw;
-
-extern u8 map_sheet_bss_004BE0E0[0x40];
+extern UiElem map_sheet_bss_004BE0E0;
 extern s32 menu_data_001F27B0[];
 extern s32 menu_data_001F27C0[];
 
@@ -34,13 +20,13 @@ void MapSheet_Draw(void) {
     s.b[3] = (s32)map_sheet_sbss_00202404 / 2.0f;
     Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &s, 0);
     Ui_BeginSprites();
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->x2C = 150.0f;
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->x30 = 50.0f;
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->x14 = 1.34f;
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->x18 = 1.3f;
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->c.w = 0x80FFFFFF;
-    ((S_MapSheet_Draw *)map_sheet_bss_004BE0E0)->c.b[3] = (s32)map_sheet_sbss_00202404;
-    Ui_DrawWindow((S_MapSheet_Draw *)map_sheet_bss_004BE0E0);
+    map_sheet_bss_004BE0E0.x = 150.0f;
+    map_sheet_bss_004BE0E0.y = 50.0f;
+    map_sheet_bss_004BE0E0.scale_x = 1.34f;
+    map_sheet_bss_004BE0E0.scale_y = 1.3f;
+    map_sheet_bss_004BE0E0.color.w = 0x80FFFFFF;
+    map_sheet_bss_004BE0E0.color.c.a = (s32)map_sheet_sbss_00202404;
+    Ui_DrawWindow(&map_sheet_bss_004BE0E0);
 }
 
 void MapSheet_Update(S_MapSheet_Update *a) {
@@ -72,5 +58,5 @@ void MapSheet_Update(S_MapSheet_Update *a) {
 }
 
 /* .bss */
-u8 map_sheet_bss_004BE0E0[0x40];
+UiElem map_sheet_bss_004BE0E0;
 f32 map_sheet_sbss_00202404;

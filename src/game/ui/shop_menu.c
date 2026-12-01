@@ -14,20 +14,10 @@ StockEntry *Inventory_GetSlot(s32);
 extern UiXform shop_menu_data_001F3A90;
 extern s32 shop_menu_bss_004BABB0[0xc];
 extern s32 D_004BABC8[];
-extern f32 shop_menu_bss_004BABF4[];
-extern f32 D_004BABF8[];
-extern f32 shop_menu_bss_004BAB84[];
-extern f32 D_004BAB88[];
 extern UiXform shop_menu_data_001F3A50;
-extern s8 shop_menu_bss_004BABE0[0x40];
-extern f32 shop_menu_bss_004BAC0C[];
-extern f32 shop_menu_bss_004BAC10[];
-extern u32 shop_menu_bss_004BAC1C[];
+extern UiElem shop_menu_bss_004BABE0;
 extern char shop_menu_bss_004BAA70[0x100];
-extern u8 shop_menu_bss_004BAB70[0x40];
-extern f32 shop_menu_bss_004BAB9C[];
-extern f32 shop_menu_bss_004BABA0[];
-extern u32 shop_menu_bss_004BABAC[];
+extern UiElem shop_menu_bss_004BAB70;
 extern UiXform shop_menu_data_001F3AB0;
 extern UiXform shop_menu_data_001F3A70;
 extern const s8 shop_menu_rodata_001FE748[];
@@ -53,9 +43,9 @@ f64 fptodp(f32);
 void Color_Pulse(f32, void *);
 
 /* .bss */
-s8 shop_menu_bss_004BABE0[0x40];
+UiElem shop_menu_bss_004BABE0;
 s32 shop_menu_bss_004BABB0[0xc];
-u8 shop_menu_bss_004BAB70[0x40];
+UiElem shop_menu_bss_004BAB70;
 char shop_menu_bss_004BAA70[0x100];
 f32 shop_menu_sbss_0020236C;
 f32 shop_menu_sbss_00202368;
@@ -178,11 +168,11 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
     case 0:
         switch (id) {
         case 10001:
-            shop_menu_bss_004BAC0C[0] = o->left;
-            shop_menu_bss_004BAC10[0] = o->top;
-            D_004BABF8[0] = shop_menu_bss_004BABF4[0] = 1.25f;
-            shop_menu_bss_004BAC1C[0] = 0x80FFFFFF;
-            Ui_DrawWindow(shop_menu_bss_004BABE0);
+            shop_menu_bss_004BABE0.x = o->left;
+            shop_menu_bss_004BABE0.y = o->top;
+            shop_menu_bss_004BABE0.scale_y = shop_menu_bss_004BABE0.scale_x = 1.25f;
+            shop_menu_bss_004BABE0.color.w = 0x80FFFFFF;
+            Ui_DrawWindow(&shop_menu_bss_004BABE0);
             break;
         }
         break;
@@ -501,12 +491,12 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         }
         break;
     case 0x2711:
-        shop_menu_bss_004BAB9C[0] = o->left;
-        shop_menu_bss_004BABA0[0] = o->top;
-        shop_menu_bss_004BAB84[0] = 1.0f;
-        shop_menu_bss_004BABAC[0] = 0x80FFFFFF;
-        D_004BAB88[0] = 1.0f;
-        Ui_DrawWindow(shop_menu_bss_004BAB70);
+        shop_menu_bss_004BAB70.x = o->left;
+        shop_menu_bss_004BAB70.y = o->top;
+        shop_menu_bss_004BAB70.scale_x = 1.0f;
+        shop_menu_bss_004BAB70.color.w = 0x80FFFFFF;
+        shop_menu_bss_004BAB70.scale_y = 1.0f;
+        Ui_DrawWindow(&shop_menu_bss_004BAB70);
         return;
     case 0x3E8:
         buf.x = o->x;

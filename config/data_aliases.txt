@@ -70,7 +70,6 @@ D_004A13B8 = db_char_proc_draw_info_bss_004A13A0 + 0x18;
 D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;
 D_004A1168 = load_menu_bss_004A1150 + 0x18;
 D_004A1444 = databook_item_draw_bss_004A1440 + 0x4;
-D_004A1888 = databook_item_reset_bss_004A1870 + 0x18;
 /* map */
 D_004B4B9C = map_bss_004B4B90 + 0xC;
 /* map_command */
@@ -91,8 +90,6 @@ D_004BDF20 = D_004BDEE0 + 0x40;
 D_004BDF24 = D_004BDEE0 + 0x44;
 /* movie_bss */
 D_004BE0AC = movie_bss_004BE090 + 0x1C;
-D_004BE0F8 = map_sheet_bss_004BE0E0 + 0x18;
-D_004BE11F = map_sheet_bss_004BE0E0 + 0x3F;
 D_004BDFF4 = movie_bss_004BDFF0 + 0x4;
 D_004BE044 = movie_bss_004BE040 + 0x4;
 D_004BE04C = movie_bss_004BE040 + 0xC;
@@ -243,8 +240,6 @@ D_004BAC84 = task_callback_bss_004BAC80 + 0x4;
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;
-D_004BABF8 = shop_menu_bss_004BABE0 + 0x18;
-D_004BAB88 = shop_menu_bss_004BAB70 + 0x18;
 D_004BAC4D = task_callback_bss_004BAC30 + 0x1D;
 /* save_system_start_bss_004BCBC0 */
 D_004BD311 = movie_bss_004BD310 + 0x1;
@@ -366,7 +361,6 @@ D_004880B5 = ui_gauge_bss_004880B0 + 0x5;
 D_004880B6 = ui_gauge_bss_004880B0 + 0x6;
 D_004880B7 = ui_gauge_bss_004880B0 + 0x7;
 D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
-D_0048D0B8 = ui_gauge_bss_0048D0A0 + 0x18;
 /* ui_gauge */
 /* vibration_bss */
 D_00317258 = menu_bss_00317230 + 0x28;
@@ -476,8 +470,6 @@ option_bss_004A105C = option_bss_004A1050 + 0xC;
 load_menu_bss_004A1124 = load_menu_bss_004A1120 + 0x4;
 load_menu_bss_004A1128 = load_menu_bss_004A1120 + 0x8;
 load_menu_bss_004A112C = load_menu_bss_004A1120 + 0xC;
-/* databook_item_reset_bss_004A1870 */
-databook_item_reset_bss_004A1884 = databook_item_reset_bss_004A1870 + 0x14;
 /* D_004A32B0 */
 pause_menu_entry_bss_004A32C8 = D_004A32B0 + 0x18;
 /* shop_bss_004A32E0 */
@@ -506,10 +498,6 @@ enemy_list_bss_004A4774 = enemy_list_bss_004A4570 + 0x204;
 se_bss_004BA2E4 = se_bss_004BA2E0 + 0x4;
 se_bss_004BA2E8 = se_bss_004BA2E0 + 0x8;
 se_bss_004BA2EC = se_bss_004BA2E0 + 0xC;
-/* shop_menu_bss_004BAB70 */
-shop_menu_bss_004BAB84 = shop_menu_bss_004BAB70 + 0x14;
-/* shop_menu_bss_004BABE0 */
-shop_menu_bss_004BABF4 = shop_menu_bss_004BABE0 + 0x14;
 /* task_callback_bss_004BAC20 */
 task_callback_bss_004BAC24 = task_callback_bss_004BAC20 + 0x4;
 task_callback_bss_004BAC28 = task_callback_bss_004BAC20 + 0x8;
@@ -598,10 +586,6 @@ load_menu_bss_004A119C = load_menu_bss_004A1190 + 0xC;
 databook_item_draw_bss_004A1434 = databook_item_draw_bss_004A1430 + 0x4;
 databook_item_draw_bss_004A1438 = databook_item_draw_bss_004A1430 + 0x8;
 databook_item_draw_bss_004A143C = databook_item_draw_bss_004A1430 + 0xC;
-/* databook_item_reset_bss_004A1870 */
-databook_item_reset_bss_004A189C = databook_item_reset_bss_004A1870 + 0x2C;
-/* databook_item_reset_bss_004A18A0 */
-databook_item_reset_bss_004A18AC = databook_item_reset_bss_004A1870 + 0x3C;
 /* databook_item_reset_bss_004A18B0 */
 databook_item_reset_bss_004A18B8 = databook_item_reset_bss_004A18B0 + 0x8;
 /* title_bss_004A43A0 */
@@ -622,23 +606,9 @@ player_bss_004B4D0C = player_bss_004B4D00 + 0xC;
 /* se_bss_004BA2F0 */
 se_bss_004BA2F4 = se_bss_004BA2F0 + 0x4;
 se_bss_004BA2F8 = se_bss_004BA2F0 + 0x8;
-/* shop_menu_bss_004BAB70 */
-shop_menu_bss_004BAB9C = shop_menu_bss_004BAB70 + 0x2C;
-/* shop_menu_bss_004BABA0 */
-shop_menu_bss_004BABAC = shop_menu_bss_004BAB70 + 0x3C;
-/* shop_menu_bss_004BABE0 */
-shop_menu_bss_004BAC0C = shop_menu_bss_004BABE0 + 0x2C;
-/* shop_menu_bss_004BAC10 */
-shop_menu_bss_004BAC1C = shop_menu_bss_004BABE0 + 0x3C;
 /* map_se_load_bss_004BC2E0 */
 map_se_load_bss_004BC2E4 = map_se_load_bss_004BC2E0 + 0x4;
 map_se_load_bss_004BC2E8 = map_se_load_bss_004BC2E0 + 0x8;
-/* databook_item_reset_bss_004A1870 */
-databook_item_reset_bss_004A18A0 = databook_item_reset_bss_004A1870 + 0x30;
-/* shop_menu_bss_004BAB70 */
-shop_menu_bss_004BABA0 = shop_menu_bss_004BAB70 + 0x30;
-/* shop_menu_bss_004BABE0 */
-shop_menu_bss_004BAC10 = shop_menu_bss_004BABE0 + 0x30;
 /* game_main_data_001F1BC0 */
 game_main_data_001F1BC4 = game_main_data_001F1BC0 + 0x4;
 game_main_data_001F1BC8 = game_main_data_001F1BC0 + 0x8;
@@ -685,11 +655,6 @@ sound_bank_load_bss_00222B5C = sound_bank_load_bss_00222B50 + 0xC;
 /* game_main_bss_002F1680 */
 game_main_bss_002F1690 = game_main_bss_002F1680 + 0x10;
 game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
-/* ui_gauge_bss_0048D0D0 */
-ui_gauge_bss_0048D0DC = ui_gauge_bss_0048D0D0 + 0xC;
-/* ui_gauge_bss_0048D0A0 */
-ui_gauge_bss_0048D0B4 = ui_gauge_bss_0048D0A0 + 0x14;
-ui_gauge_bss_0048D0CC = ui_gauge_bss_0048D0A0 + 0x2C;
 /* option_bss_004A10E0 */
 option_bss_004A10E4 = option_bss_004A10E0 + 0x4;
 option_bss_004A10E8 = option_bss_004A10E0 + 0x8;
