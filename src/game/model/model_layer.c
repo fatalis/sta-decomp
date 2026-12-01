@@ -345,7 +345,6 @@ void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, Mdl
 void Mdl_SetBlendMode(MdlDrawMode a);
 void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, A2_Mdl_BindTexture *a2, s32 a3, F_Mdl_BindTexture *f);
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
-s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
 s32 Fx_DrawSprites(u32, s32, Vec *);
 void Pool_FreeChunk(void *, void *);
@@ -588,7 +587,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
     s32 k;
     s32 *b;
     s32 idx;
-    s8 *e;
+    Glow *e;
     f32 dot;
     f32 w;
     f32 r;
@@ -601,9 +600,9 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
         p.w = 0.0f;
         sceVu0AddVector(&p, &p, v);
         if (t0) {
-            cnt = o->unk_4 = Glow_FindNear(0xFFFF, t0, buf, &p, 0);
+            cnt = o->unk_4 = Glow_FindNear(0xFFFF, (u8)t0, buf, &p, 0);
         } else {
-            cnt = o->unk_4 = Glow_FindNear(0xFFFF, t1, buf, &p, 0);
+            cnt = o->unk_4 = Glow_FindNear(0xFFFF, (u8)t1, buf, &p, 0);
         }
         if (cnt != 0) {
             if (t0) {
@@ -616,9 +615,9 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
                 o->unk_4 = 0;
                 for (k = 0; k < (n = cnt); k++) {
                     e = Glow_Get(buf[k]);
-                    r = *(f32 *)(e + 0x54);
-                    w = -((Vec *)(e + (sfx_all_sbss_00201F2C << 5)))->w;
-                    sceVu0SubVector(&d, e + (sfx_all_sbss_00201F2C << 5), &p);
+                    r = e->radius;
+                    w = -e->regs[sfx_all_sbss_00201F2C].pos[3];
+                    sceVu0SubVector(&d, e->regs[sfx_all_sbss_00201F2C].pos, &p);
                     d.w = 0.0f;
                     dot = sceVu0InnerProduct(&d, &d);
                     sceVu0Normalize(&d, &d);
@@ -630,8 +629,8 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
                     }
                     f = f * f;
                     f = f * f;
-                    sceVu0ScaleVector(&dst->col[idx], e + (sfx_all_sbss_00201F2C << 5) + 0x10, f);
-                    dst->dir[idx][3] = *(f32 *)(e + 0x58);
+                    sceVu0ScaleVector(&dst->col[idx], e->regs[sfx_all_sbss_00201F2C].color, f);
+                    dst->dir[idx][3] = e->height;
                 }
             }
         }
@@ -671,7 +670,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
     } else {
         q = (Qword *)GsPkt_Alloc(1);
         tag2.w[0] = 0x3000000B;
-        tag2.w[1] = (u32)((s8 *)o + *(s32 *)((s8 *)o + 0xB0));
+        tag2.w[1] = (u32)((s8 *)o + o->unk_B0);
         tag2.w[2] = 0x10000000;
         tag2.w[3] = 0x6C0B002A;
         q[0].q = tag2.q;

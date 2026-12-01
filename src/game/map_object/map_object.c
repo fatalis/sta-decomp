@@ -19,13 +19,6 @@
 #include "game/effect.h"
 #include "game/texture.h"
 
-typedef struct {
-    char p[0x10];
-    f32 a[4];
-    f32 b[4];
-    f32 f;
-} T;
-
 extern MemPool *D_002022C4;
 extern Mtx matrix_from_data_001F2170;
 
@@ -260,11 +253,11 @@ void Map_SetupPointLights(MapObjArea *o, s32 a) {
 }
 
 void Map_SetupAmbient(void) {
-    T *t = LightGroup_Get(-1);
+    Light *t = LightGroup_Get(-1);
 
-    sceVu0CopyVector(&map_default_fog.range, t->b);
-    sceVu0ScaleVector(&map_default_fog.color, t->a, 255.0f);
-    map_default_fog.intensity = t->f;
+    sceVu0CopyVector(&map_default_fog.range, t->range);
+    sceVu0ScaleVector(&map_default_fog.color, t->color, 255.0f);
+    map_default_fog.intensity = t->intensity;
 }
 
 typedef struct {

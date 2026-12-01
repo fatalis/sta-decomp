@@ -230,6 +230,10 @@ s32 GlowFx_StopAll(void);
 void GlowFx_Update(f32);
 s32 Glow_DrawList(s32, s32 *);
 void Glow_Enable(s32 arg0);
+void Glow_GetParams(s32 i, Vec *pos, Vec *color, f32 *radius, f32 *height);
+void Glow_SetParams(s32 i, Vec *pos, Vec *color, f32 radius, f32 height);
+s32 GlowFx_SetParams(s32 i, Vec *pos, Vec *color, f32 radius, f32 height);
+s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused);
 void Glow_OffsetAll(f32 *d);
 void Glow_Reset(void);
 void GsPkt_BeginADDirect(void);
@@ -297,6 +301,7 @@ void ScreenFx_DrawSprite(Word2 *a0, u32 a1, u32 a2, A3 *a3);
 void ScreenFx_Draw(Vec *arg0);
 f32 *ScreenFx_EnableWeather(s32 on);
 void ScreenFx_SetFadeColor(f32 *arg0);
+void ScreenFx_SetFadeTarget(Vec *color, f32 duration);
 void ScreenFx_SetFlashParams(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5);
 void Weather_RespawnParticle(s32 a0_in);
 

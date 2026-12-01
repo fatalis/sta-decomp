@@ -622,10 +622,10 @@ void ScreenFx_SetFlashParams(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5) {
 
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
-void ScreenFx_SetFadeTarget(s32 *arg0, f32 fparg0) {
+void ScreenFx_SetFadeTarget(Vec *color, f32 duration) {
     sceVu0CopyVector(&screen_fx_002F19B0.filter_from, &screen_fx_002F19B0.filter);
-    sceVu0CopyVector(&screen_fx_002F19B0.filter_to, arg0);
-    screen_fx_002F19B0.filter_duration = fparg0;
+    sceVu0CopyVector(&screen_fx_002F19B0.filter_to, color);
+    screen_fx_002F19B0.filter_duration = duration;
     screen_fx_002F19B0.filter_time = 0;
 }
 

@@ -13,8 +13,8 @@ typedef struct {
     f32 time; /* 0x04 left */
     f32 duration; /* 0x08 0: no fade */
     u8 pad_0C[4];
-    sceVu0FVECTOR pos; /* 0x10 Glow_SetParams' arguments */
-    sceVu0FVECTOR color; /* 0x20 */
+    Vec pos; /* 0x10 Glow_SetParams' arguments */
+    Vec color; /* 0x20 */
     f32 radius; /* 0x30 */
     f32 height; /* 0x34 */
     u8 pad_38[8];

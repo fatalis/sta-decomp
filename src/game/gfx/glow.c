@@ -58,21 +58,21 @@ void Glow_Reset(void) {
     }
 }
 
-void Glow_GetParams(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
-    Glow *temp_16;
+void Glow_GetParams(s32 i, Vec *pos, Vec *color, f32 *radius, f32 *height) {
+    Glow *g;
 
-    temp_16 = &glows_0030D9A0[arg0];
-    sceVu0CopyVector((void *)arg1, temp_16->pos);
-    sceVu0CopyVector((void *)arg2, temp_16->regs[sfx_all_sbss_00201F2C].color);
-    if (arg3 != NULL) {
-        *arg3 = temp_16->radius;
+    g = &glows_0030D9A0[i];
+    sceVu0CopyVector(pos, g->pos);
+    sceVu0CopyVector(color, g->regs[sfx_all_sbss_00201F2C].color);
+    if (radius != NULL) {
+        *radius = g->radius;
     }
-    if (arg4 != NULL) {
-        *arg4 = temp_16->height;
+    if (height != NULL) {
+        *height = g->height;
     }
 }
 
-void Glow_SetParams(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1) {
+void Glow_SetParams(s32 arg0, Vec *arg1, Vec *arg2, f32 fparg0, f32 fparg1) {
     f32 var_f21;
     s32 var_20;
     Glow *temp_16;
@@ -132,7 +132,7 @@ s32 Glow_DrawList(s32 n, s32 *ids) {
     return cnt;
 }
 
-s32 Glow_FindNear(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
+s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
     s32 j;
     s32 i;
     s32 n;
@@ -147,14 +147,14 @@ s32 Glow_FindNear(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     s1 = glow_init_bss_0030D180;
     for (i = 0; i < 8; i++, s1 += 0x82) {
         cnt = (u16 *)(s1 + 0x408);
-        if (arg0 & (1 << i)) {
+        if (kinds & (1 << i)) {
             for (j = 0, fp = cnt; j < *cnt; j++, fp++) {
                 id = fp[1];
                 e = &glows_0030D9A0[id];
-                r = e->radius + arg3[3];
-                if (Vec_DistSq(e->regs[sfx_all_sbss_00201F2C].pos, arg3) < r * r) {
-                    arg2[n++] = id;
-                    if (n == arg1) {
+                r = e->radius + pos->w;
+                if (Vec_DistSq(e->regs[sfx_all_sbss_00201F2C].pos, pos) < r * r) {
+                    ids[n++] = id;
+                    if (n == max) {
                         return n;
                     }
                 }

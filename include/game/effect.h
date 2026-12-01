@@ -50,6 +50,7 @@ void Fx_ResetSpriteCount(void);
 s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt);
 void Lightning_InitAll(void);
 void Sfx_ClearAll(void);
+s32 Sfx_InitSystem(void *mem, s32 size, s32 file);
 void Sfx_CompactPool(void);
 void Sfx_CullFinished(void);
 void Sfx_DrawAll(void);

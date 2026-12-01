@@ -6,8 +6,6 @@
 extern GlowFxSlot glow_fx_slots_004BAC50[16];
 extern Vec matrix_from_data_001F2160;
 
-void Glow_SetParams(s32, u8 *, u8 *, f32, f32);
-
 void GlowFx_Update(f32 dt) {
     s32 i;
     GlowFxSlot *e = glow_fx_slots_004BAC50;
@@ -35,7 +33,7 @@ void GlowFx_Update(f32 dt) {
             } else {
                 f32 r = t / e->duration;
 
-                Glow_SetParams(e->glow, e->pos, e->color, r * e->radius, r * e->height);
+                Glow_SetParams(e->glow, &e->pos, &e->color, r * e->radius, r * e->height);
             }
         }
     }
@@ -108,7 +106,7 @@ s32 GlowFx_StopAll(void) {
     return 1;
 }
 
-s32 GlowFx_SetParams(s32 i, s32 p, s32 q, f32 x, f32 y) {
+s32 GlowFx_SetParams(s32 i, Vec *p, Vec *q, f32 x, f32 y) {
     s32 ok;
     GlowFxSlot *e;
 
@@ -123,11 +121,11 @@ s32 GlowFx_SetParams(s32 i, s32 p, s32 q, f32 x, f32 y) {
         return 0;
     }
     e = &glow_fx_slots_004BAC50[i];
-    sceVu0CopyVector(e->pos, (void *)p);
-    sceVu0CopyVector(glow_fx_slots_004BAC50[i].color, (void *)q);
+    sceVu0CopyVector(&e->pos, p);
+    sceVu0CopyVector(&glow_fx_slots_004BAC50[i].color, q);
     glow_fx_slots_004BAC50[i].radius = x;
     glow_fx_slots_004BAC50[i].height = y;
-    Glow_SetParams(e->glow, (u8 *)((void *)p), (u8 *)((void *)q), x, y);
+    Glow_SetParams(e->glow, p, q, x, y);
     return 1;
 }
 
@@ -172,12 +170,12 @@ static inline void setup(s32 i) {
     }
     if (ok) {
         f = (GlowFxSlot *)((s32)glow_fx_slots_004BAC50 + (i << 6));
-        sceVu0CopyVector(f->pos, &matrix_from_data_001F2160);
-        sceVu0CopyVector(f->color, &zero_vec_003139A0);
+        sceVu0CopyVector(&f->pos, &matrix_from_data_001F2160);
+        sceVu0CopyVector(&f->color, &zero_vec_003139A0);
         glow_fx_slots_004BAC50[i].radius = 0.0f;
         glow_fx_slots_004BAC50[i].height = 0.0f;
-        Glow_SetParams(f->glow, (u8 *)(&matrix_from_data_001F2160), (u8 *)(&zero_vec_003139A0),
-                (f32)(0.0f), (f32)(0.0f));
+        Glow_SetParams(
+                f->glow, &matrix_from_data_001F2160, &zero_vec_003139A0, (f32)(0.0f), (f32)(0.0f));
     }
 }
 

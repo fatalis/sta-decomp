@@ -60,12 +60,9 @@ s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
 s32 Map_GetGlowIndex(s32, s32);
-void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
-void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
@@ -319,7 +316,7 @@ void MapCmd_FadeTo(ScriptCmd *a0) {
     v.y = u2f(a0->args[1].v.uc);
     v.z = u2f(a0->args[2].v.uc);
     v.w = u2f(a0->args[3].v.uc);
-    ScreenFx_SetFadeTarget(t, &v);
+    ScreenFx_SetFadeTarget(&v, t);
 }
 
 void MapCmd_NotifyEnemies(ScriptCmd *o) {
@@ -457,23 +454,23 @@ void MapCmd_GetLight(ScriptCmd *a) {
     f32 *p13 = Script_GetArgPtr(a, 13);
     f32 *p14 = Script_GetArgPtr(a, 14);
     f32 *p15 = Script_GetArgPtr(a, 15);
-    f32 *d = LightGroup_Get(Map_GetLightIndex(o, b));
+    Light *d = LightGroup_Get(Map_GetLightIndex(o, b));
 
     if (d) {
-        *p2 = d[0];
-        *p3 = d[1];
-        *p4 = d[2];
-        *p5 = d[3];
-        *p6 = 255.0f * d[4];
-        *p7 = 255.0f * d[5];
-        *p8 = 255.0f * d[6];
-        *p9 = d[7];
-        *p10 = d[8];
-        *p11 = d[9];
-        *p12 = d[10];
-        *p13 = d[11];
-        *p14 = d[12];
-        *p15 = d[13];
+        *p2 = d->pos[0];
+        *p3 = d->pos[1];
+        *p4 = d->pos[2];
+        *p5 = d->pos[3];
+        *p6 = 255.0f * d->color[0];
+        *p7 = 255.0f * d->color[1];
+        *p8 = 255.0f * d->color[2];
+        *p9 = d->color[3];
+        *p10 = d->range[0];
+        *p11 = d->range[1];
+        *p12 = d->range[2];
+        *p13 = d->range[3];
+        *p14 = d->intensity;
+        *p15 = d->exponent;
     }
 }
 
@@ -494,23 +491,23 @@ void MapCmd_SetLight(Arg_MapCmd_SetLight *a) {
     f32 v6 = a->v[6].f / 255.0f;
     s32 o = ((volatile Arg_MapCmd_SetLight *)a)->x8.i;
     s32 b = ((volatile Arg_MapCmd_SetLight *)a)->x10.i;
-    f32 *d = LightGroup_Get(Map_GetLightIndex(o, b));
+    Light *d = LightGroup_Get(Map_GetLightIndex(o, b));
 
     if (d) {
-        d[0] = v0;
-        d[1] = v1;
-        d[2] = v2;
-        d[3] = v3;
-        d[4] = v4;
-        d[5] = v5;
-        d[6] = v6;
-        d[7] = v7;
-        d[8] = v8;
-        d[9] = v9;
-        d[10] = v10;
-        d[11] = v11;
-        d[12] = v12;
-        d[13] = v13;
+        d->pos[0] = v0;
+        d->pos[1] = v1;
+        d->pos[2] = v2;
+        d->pos[3] = v3;
+        d->color[0] = v4;
+        d->color[1] = v5;
+        d->color[2] = v6;
+        d->color[3] = v7;
+        d->range[0] = v8;
+        d->range[1] = v9;
+        d->range[2] = v10;
+        d->range[3] = v11;
+        d->intensity = v12;
+        d->exponent = v13;
     }
 }
 
@@ -528,7 +525,7 @@ void MapCmd_GetGlow(s32 *a0) {
     Vec a;
     Vec b;
 
-    Glow_GetParams(Map_GetGlowIndex(x8, x10), &a, &b, p8, p9);
+    Glow_GetParams((u16)Map_GetGlowIndex(x8, x10), &a, &b, p8, p9);
     *p2 = a.x;
     *p3 = a.y;
     *p4 = a.z;
@@ -553,7 +550,7 @@ void MapCmd_SetGlow(ScriptCmd *o) {
     b.y = o->args[6].v.f;
     b.z = o->args[7].v.f;
     b.w = 0.0f;
-    Glow_SetParams(Map_GetGlowIndex(i0, i1), &a, &b, x, z);
+    Glow_SetParams((u16)Map_GetGlowIndex(i0, i1), &a, &b, x, z);
 }
 
 void MapCmd_MoveObject(ScriptCmd *s) {
@@ -1197,9 +1194,9 @@ void MapCmd_FadeLight(volatile ScriptCmd *a) {
     s32 b;
     s32 c;
     s32 o;
-    f32 *d;
-    f32 *e;
-    f32 *f;
+    Light *d;
+    Light *e;
+    Light *f;
 
     t = a->args[4].v.f;
     b = a->args[2].v.i;
@@ -1210,17 +1207,17 @@ void MapCmd_FadeLight(volatile ScriptCmd *a) {
     e = LightGroup_Get(Map_GetLightIndex(o, b));
     f = LightGroup_Get(Map_GetLightIndex(o, c));
     if (d && e && f) {
-        d[3] = e[3] * u + f[3] * t;
-        d[4] = e[4] * u + f[4] * t;
-        d[5] = e[5] * u + f[5] * t;
-        d[6] = e[6] * u + f[6] * t;
-        d[7] = e[7] * u + f[7] * t;
-        d[8] = e[8] * u + f[8] * t;
-        d[9] = e[9] * u + f[9] * t;
-        d[10] = e[10] * u + f[10] * t;
-        d[11] = e[11] * u + f[11] * t;
-        d[12] = e[12] * u + f[12] * t;
-        d[13] = e[13] * u + f[13] * t;
+        d->pos[3] = e->pos[3] * u + f->pos[3] * t;
+        d->color[0] = e->color[0] * u + f->color[0] * t;
+        d->color[1] = e->color[1] * u + f->color[1] * t;
+        d->color[2] = e->color[2] * u + f->color[2] * t;
+        d->color[3] = e->color[3] * u + f->color[3] * t;
+        d->range[0] = e->range[0] * u + f->range[0] * t;
+        d->range[1] = e->range[1] * u + f->range[1] * t;
+        d->range[2] = e->range[2] * u + f->range[2] * t;
+        d->range[3] = e->range[3] * u + f->range[3] * t;
+        d->intensity = e->intensity * u + f->intensity * t;
+        d->exponent = e->exponent * u + f->exponent * t;
     }
 }
 

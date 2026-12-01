@@ -47,7 +47,6 @@ void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 u16 Rand_Next(void);
 f64 dpadd(f64, f64);
 void GlowFx_Stop(f32, s32);
-void GlowFx_SetParams(f32, f32, s32, Vec *, Vec *);
 void *Player_GetPosition(void);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
 
@@ -467,7 +466,7 @@ void FxProc_UpdateLight(FxParticle *o, f32 dt) {
         } else {
             sceVu0CopyVector(&v, &o->pos);
         }
-        GlowFx_SetParams(o->unk_60[0], o->unk_60[1], (s32)o->unk_B0.x, &v, &o->unk_50);
+        GlowFx_SetParams((s32)o->unk_B0.x, &v, &o->unk_50, o->unk_60[0], o->unk_60[1]);
     }
 }
 
@@ -494,7 +493,7 @@ void FxProc_InitLight(FxParticle *o) {
         } else {
             sceVu0CopyVector(&v, &o->pos);
         }
-        GlowFx_SetParams(o->unk_60[0], o->unk_60[1], o->unk_B0.x, &v, &o->unk_50);
+        GlowFx_SetParams(o->unk_B0.x, &v, &o->unk_50, o->unk_60[0], o->unk_60[1]);
     }
 }
 

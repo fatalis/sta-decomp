@@ -75,7 +75,7 @@ void Sfx_ClearAll(void) {
     memset(sfx_system_bss_003407E0, 0, sizeof(FxInstance) * 0x100);
 }
 
-s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
+s32 Sfx_InitSystem(void *mem, s32 size, s32 file) {
     u32 t;
 
     Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
@@ -83,13 +83,13 @@ s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
     if (!Mdl_InitPool(&sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
         return 0;
     }
-    sfx_system_sbss_00201FC0 = (FxParticle *)a0;
-    sfx_system_sbss_00201FAC = a1 / 390;
+    sfx_system_sbss_00201FC0 = mem;
+    sfx_system_sbss_00201FAC = (u32)size / 390;
     sfx_all_sbss_00201FD0 = (FxPrim(*)[2])(sfx_system_sbss_00201FC0 + sfx_system_sbss_00201FAC);
     sfx_system_sbss_00201FD4 = (FxLink *)(sfx_all_sbss_00201FD0 + sfx_system_sbss_00201FAC);
     Noise_InitWrap();
     CosTable_Init();
-    Arc_LoadFile(a2, &sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
+    Arc_LoadFile(file, &sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
     Sfx_LoadSystemStam();
     GlowFx_Init();
     Sfx_ClearAll();

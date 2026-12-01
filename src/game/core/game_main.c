@@ -228,10 +228,10 @@ extern s32 game_main_sbss_00201E94;
 extern s32 game_main_sdata_00201C10;
 extern s32 game_main_sdata_00201C34;
 extern s32 game_main_sbss_00201EAC;
-extern s32 D_00222A30[];
-extern s32 D_00222A34[];
-extern s32 D_00222A38[];
-extern s32 D_00222A3C[];
+extern ScreenFxEcho *D_00222A30[];
+extern ScreenFxEcho *D_00222A34[];
+extern ScreenFxBlur *D_00222A38[];
+extern ScreenFxBlur *D_00222A3C[];
 extern s32 sound_bank_load_bss_00222B5C[];
 extern s32 sound_bank_load_bss_00222B60[0x4];
 extern BF D_00222A54[];
@@ -247,8 +247,6 @@ void Frame_RenderLoading(void);
 void Tex_UploadQueuedWrap(void);
 void Fx_FreeSpriteBuffer(void);
 s32 Map_StreamGetResult(Out *);
-void ScreenFx_SetFadeTarget(f32, void *);
-void Sfx_InitSystem(s32, s32, s32);
 
 s32 sound_bank_load_bss_00222B80[0x10];
 s32 sound_bank_load_bss_00222B70[0x4];
@@ -938,11 +936,11 @@ void Game_StartSession(s32 arg0) {
     Light_Init();
     PointLight_Init();
     ScreenFx_Init();
-    ScreenFx_SetFadeTarget(3.0f, &zero_vec_003139A0);
-    D_00222A30[0] = (s32)ScreenFx_GetParamsD(1);
-    D_00222A34[0] = (s32)ScreenFx_GetParamsC(0);
-    D_00222A38[0] = (s32)ScreenFx_GetParamsB(1);
-    D_00222A3C[0] = (s32)ScreenFx_GetParamsA(0);
+    ScreenFx_SetFadeTarget(&zero_vec_003139A0, 3.0f);
+    D_00222A30[0] = ScreenFx_GetParamsD(1);
+    D_00222A34[0] = ScreenFx_GetParamsC(0);
+    D_00222A38[0] = ScreenFx_GetParamsB(1);
+    D_00222A3C[0] = ScreenFx_GetParamsA(0);
     ScreenFx_SetEnabledB(1);
     RenderState_Init(D_00222790);
     Font_UploadTexture();
@@ -952,8 +950,8 @@ void Game_StartSession(s32 arg0) {
             sound_bank_load_bss_00222B7C[0], 0x400);
     Mdl_InitPool(&D_00222A80, &game_main_bss_00222AF0);
     if (game_main_sbss_00201EAC == 0) {
-        Sfx_InitSystem(
-                sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0], 0x52BC6CE4);
+        Sfx_InitSystem((void *)sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0],
+                0x52BC6CE4);
         game_main_sbss_00201EAC = 1;
     }
     Sfx_ClearAll();
