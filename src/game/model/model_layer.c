@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/core.h"
+#include "game/texture.h"
 
 typedef struct {
     u8 p[0xB0];
@@ -2453,7 +2454,7 @@ void Mdl_ReleaseTexAnims(MdlRes **arg0) {
                                    o->unk_1C * 0x50) +
                        o->unk_1E * 4);
     for (; i < o->unk_20; i++) {
-        TexAnim_Release(e->x4, o->base_i);
+        TexAnim_Release(e->x4, (s32 **)o->base_w);
         e++;
     }
 }
@@ -2474,9 +2475,9 @@ void Mdl_RegisterTexAnims(MdlRes **arg0) {
                            h->unk_1E * 4);
     for (; i < h->unk_20; i++, e++) {
         if (((u64)((s64) * (u8 *)&h->flags << 0x3B) >> 0x3F) != 0) {
-            TexAnim_Register(e->w, e->h, base + e->a, h->base_w);
+            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), (s32 **)h->base_w);
         } else {
-            TexAnim_Register(e->w, e->h, base + e->a, 0);
+            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), NULL);
         }
     }
 }

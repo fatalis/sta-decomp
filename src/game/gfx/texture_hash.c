@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
+#include "game/texture.h"
 
 typedef struct {
     void *p;
