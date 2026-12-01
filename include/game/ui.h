@@ -49,23 +49,6 @@ typedef struct {
 } Obj_Title_CheckSaveData;
 
 typedef struct {
-    u8 pad0[0xA];
-    u8 xA;
-} O_SaveMenu_HandleEvent;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-    u8 padF[5];
-    Flags8 x14;
-} O_SaveMenu_Exit;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s8 x8;
@@ -86,14 +69,6 @@ typedef struct {
     u8 pB;
     s8 xC;
 } O_Option_Open;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 pad9;
-    u8 xA;
-} O_LoadMenu_Load;
 
 typedef struct {
     s32 x0;
@@ -170,49 +145,11 @@ typedef struct {
     s32 x0;
     s32 x4;
     u8 x8;
-    u8 pad9;
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} Rec10e;
-
-typedef struct {
-    s32 x0;
-    u32 flags;
-    u8 b8;
-    char p9;
-    u8 bA;
-    char pB[3];
-    u8 bE;
-} Rec10f;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
 } Recca;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8;
-    u8 x9;
-    u8 xA;
-    u8 xB;
-} Reccb;
 
 typedef struct {
     u8 b[256];
 } Byte256;
-
-typedef struct {
-    u8 pad0[4];
-    s32 x4;
-    u8 pad8[2];
-    u8 xA;
-    u8 padB[3];
-    u8 xE;
-} Rec10j;
 
 typedef struct {
     u8 pad[5];
@@ -421,9 +358,9 @@ void Msg_SetParam(s32 *arg0_in);
 void MenuProc_Run(MenuDialog *d);
 void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
         void (*on_draw)(MenuEvent *), f32 scale);
-void MenuProc_BackOnCancel(Rec10f *o);
-void SaveMenu_ConfirmLoad(Rec10j *o);
-void SaveMenu_Exit(O_SaveMenu_Exit *o);
+void MenuProc_BackOnCancel(MenuEvent *o);
+void SaveMenu_ConfirmLoad(MenuEvent *o);
+void SaveMenu_Exit(MenuEvent *o);
 void SaveMenu_Load(s8 *o_in);
 void SaveMenu_CheckCard(s8 *o_in);
 void SaveMenu_Retry(s8 *arg0);
@@ -462,7 +399,7 @@ void Shop_WithdrawQuantity(MenuEvent *ev);
 void Shop_DepositQuantity(MenuEvent *ev);
 void Shop_ConfirmSell(MenuEvent *ev);
 void Shop_BuyQuantity(MenuEvent *ev);
-void Title_LoadGame(Reccb *p);
+void Title_LoadGame(MenuEvent *p);
 void Title_PlayOpening(void *arg0);
 void Title_ResetOnEvent(void *arg0);
 void TitleMenu_Update(s32 *arg0);

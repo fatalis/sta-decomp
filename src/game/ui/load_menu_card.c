@@ -18,7 +18,7 @@ typedef struct {
 
 extern f32 D_004A1168[];
 
-void LoadMenu_CheckCardB(Reccb *o);
+void LoadMenu_CheckCardB(MenuEvent *o);
 s8 *Save_GetSlotInfo(s32);
 s8 MenuStack_Pop(s32);
 
@@ -178,7 +178,7 @@ void LoadMenu_BackB(A *a) {
     }
 }
 
-void LoadMenu_CheckCardB(Reccb *o) {
+void LoadMenu_CheckCardB(MenuEvent *o) {
     s32 st;
     s32 r;
 
@@ -191,15 +191,15 @@ void LoadMenu_CheckCardB(Reccb *o) {
         MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
         MenuProc_Run(&load_menu_bss_004A1150);
         r = 1;
-        o->xA = 1;
-        o->xB = 1;
+        o->unk_A = 1;
+        o->unk_B = 1;
         load_menu_bss_004A1184[0] = 0;
         load_menu_bss_004A1188[0] = 0;
     } else {
         r = 0;
     }
-    if (r == 0 && (o->x4 & 0x2000)) {
-        o->xA = 2;
+    if (r == 0 && (o->buttons & 0x2000)) {
+        o->unk_A = 2;
     }
 }
 

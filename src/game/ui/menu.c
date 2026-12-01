@@ -15,25 +15,16 @@ typedef struct {
     Rec1e x14;
 } Arg;
 
-extern Rec1d D_004A0B34[];
-extern u8 D_004A0B2A[];
-extern s8 menu_bss_004A0B2C[];
 extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
 
 extern void (*menu_data_001F2930[])(void *);
 
-extern u8 D_004A0B2B[];
-extern u8 menu_bss_004A0B28[];
-extern s8 D_004A0B2F[];
-extern s8 D_004A0B29[];
-extern s8 D_004A0B2E[];
 extern volatile u32 menu_bss_004A0B0C[];
 extern s32 menu_bss_00497B60[0x8];
 extern f32 menu_bss_004A0B14[];
 extern f32 menu_bss_004A0B18[];
 extern f32 menu_bss_004A0B1C[];
-extern s32 menu_bss_004A0B24[];
 extern f32 menu_data_001F29E0[4];
 extern f32 menu_data_001F29E4[];
 extern f32 menu_data_001F29E8[];
@@ -43,7 +34,7 @@ extern u16 D_0031723A[];
 
 s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
 void Menu_Update(void);
-void Menu_SetParam(s32 arg0);
+void Menu_SetPool(MemPool *pool);
 void Menu_HandleEvent(s32 *a0);
 void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 void Pause_Update(Arg *arg0);
@@ -55,8 +46,7 @@ void Menu_RestoreOptions(void);
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
-s32 menu_bss_004A0B30[0x8];
-s8 menu_bss_004A0B20[0x10];
+MenuEvent menu_bss_004A0B20;
 f32 menu_bss_004A0B10[0x4];
 s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
@@ -413,7 +403,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[6], 0x90BD8B46);
     Menu_LoadLayout(&menu_layouts[3], 0x45E9E286);
     Ui_SetGlobalFlag(((s32 *)menu_sbss_002020DC));
-    Menu_SetParam((s32)((s32 *)menu_sbss_002020DC));
+    Menu_SetPool(menu_sbss_002020DC);
     Msg_SetParam(((s32 *)menu_sbss_002020DC));
     Ui_Nop();
     ImageLoader_SetPool(menu_sbss_002020DC);
@@ -474,30 +464,30 @@ void Menu_Draw(void) {
     GsPkt_Flush();
     Menu_DrawSlider(menu_sdata_00201CF0 != 0x12 && menu_sdata_00201CF0 != 0x28, &menu_sbss_0020210C,
             0.0f, 64.0f, 4.0f);
-    Menu_DrawSlider(D_004A0B34[0].b4, &menu_sbss_00202114, 0.0f, 128.0f, 2.0f);
+    Menu_DrawSlider(menu_bss_004A0B20.unk_14.f.b4, &menu_sbss_00202114, 0.0f, 128.0f, 2.0f);
     if (menu_data_001F2930[menu_sdata_00201CF0] != NULL) {
         D_004A0AE8[0] = 0;
         D_004A0AEC[0] = 0;
-        menu_data_001F2930[menu_sdata_00201CF0](menu_bss_004A0B20);
+        menu_data_001F2930[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
     Menu_UpdateFades();
-    Menu_DrawHelpText(menu_sdata_00201CF0, menu_bss_004A0B2C[0]);
+    Menu_DrawHelpText(menu_sdata_00201CF0, menu_bss_004A0B20.unk_C);
     Ui_BeginSprites();
     if (menu_data_001F2880[menu_sdata_00201CF0] != NULL) {
         D_004A0AE8[0] = 0;
         D_004A0AEC[0] = 0;
-        menu_data_001F2880[menu_sdata_00201CF0](menu_bss_004A0B20);
+        menu_data_001F2880[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
-    if (!D_004A0B34[0].b3) {
-        Menu_DrawSlider(D_004A0B2A[0], &menu_sbss_00202110, 0.0f, 64.0f, 4.0f);
-        if (D_004A0B2A[0]) {
-            menu_data_001F2880[0](menu_bss_004A0B20);
+    if (!menu_bss_004A0B20.unk_14.f.b3) {
+        Menu_DrawSlider(menu_bss_004A0B20.unk_A, &menu_sbss_00202110, 0.0f, 64.0f, 4.0f);
+        if (menu_bss_004A0B20.unk_A) {
+            menu_data_001F2880[0](&menu_bss_004A0B20);
             Menu_DrawBackground(0);
             Ui_BeginSprites();
         }
-        Pause_Update(menu_bss_004A0B20);
+        Pause_Update(&menu_bss_004A0B20);
         Menu_DrawBackground(0);
         Ui_BeginSprites();
         ScreenFx_DrawBars((Option_GetBrightness() - 0x20) * 2 + 0x80);
@@ -510,17 +500,17 @@ void Menu_Draw(void) {
             Ui_BeginSprites();
         }
     } else {
-        D_004A0B34[0].b3 = 0;
+        menu_bss_004A0B20.unk_14.f.b3 = 0;
     }
     GsPkt_EndLayer();
 }
 
 void Menu_Update(void) {
     Menu_SaveOptions();
-    Menu_WaitLoad((s32 *)menu_bss_004A0B20);
-    switch (((s32 *)menu_bss_004A0B20)[0]) {
+    Menu_WaitLoad(&menu_bss_004A0B20);
+    switch (menu_bss_004A0B20.event) {
     case 0:
-        menu_bss_004A0B24[0] = 0;
+        menu_bss_004A0B20.buttons = 0;
         break;
     case 31:
     case 25:
@@ -531,14 +521,14 @@ void Menu_Update(void) {
     case 30:
         break;
     }
-    if (D_004A0B2B[0] == 0) {
-        menu_data_001F27D0[menu_sdata_00201CF0]((s32 *)menu_bss_004A0B20);
+    if (menu_bss_004A0B20.unk_B == 0) {
+        menu_data_001F27D0[menu_sdata_00201CF0](&menu_bss_004A0B20);
     }
-    if (D_004A0B2A[0] != 0) {
-        menu_data_001F27D0[0]((s32 *)menu_bss_004A0B20);
+    if (menu_bss_004A0B20.unk_A != 0) {
+        menu_data_001F27D0[0](&menu_bss_004A0B20);
     }
-    menu_bss_004A0B24[0] = 0;
-    Menu_HandleEvent((s32 *)menu_bss_004A0B20);
+    menu_bss_004A0B20.buttons = 0;
+    Menu_HandleEvent(&menu_bss_004A0B20);
     Strm_Update();
     Menu_RestoreOptions();
 }
@@ -548,28 +538,28 @@ void Menu_SetFlags(s32 arg0) {
 }
 
 s32 Menu_GetMode(void) {
-    return (*menu_bss_004A0B28);
+    return menu_bss_004A0B20.unk_8;
 }
 
 void Menu_SetSubMode(s32 arg0) {
     if (menu_sdata_00201CF0 == 0x12) {
-        (*D_004A0B2F) = arg0;
+        menu_bss_004A0B20.unk_F = arg0;
     }
 }
 
 void Menu_Open(u8 arg0) {
-    (*menu_bss_004A0B28) = arg0;
-    (*D_004A0B29) = 0;
-    (*((s32 *)menu_bss_004A0B20)) = 0x1F;
-    (*D_004A0B2E) = 0x7F;
-    (*D_004A0B2F) = 0;
-    (*menu_bss_004A0B2C) = 0;
-    (*((s32 *)D_004A0B34)) = 0;
+    menu_bss_004A0B20.unk_8 = arg0;
+    menu_bss_004A0B20.unk_9 = 0;
+    menu_bss_004A0B20.event = 0x1F;
+    menu_bss_004A0B20.se_volume = 0x7F;
+    menu_bss_004A0B20.unk_F = 0;
+    menu_bss_004A0B20.unk_C = 0;
+    menu_bss_004A0B20.unk_14.w = 0;
     Ui_SetAlphaClamped(0x80);
-    Hud_Reset((s32 *)menu_bss_004A0B20);
-    GameOver_Reset((s32 *)menu_bss_004A0B20);
-    ItemMenu_Reset((s32 *)menu_bss_004A0B20);
-    Equip_Reset((s32 *)menu_bss_004A0B20);
+    Hud_Reset(&menu_bss_004A0B20);
+    GameOver_Reset(&menu_bss_004A0B20);
+    ItemMenu_Reset(&menu_bss_004A0B20);
+    Equip_Reset(&menu_bss_004A0B20);
     Msg_Close();
     (*menu_bss_004A0B10) = 0;
     (*menu_bss_004A0B14) = 0;
@@ -577,8 +567,8 @@ void Menu_Open(u8 arg0) {
     (*menu_bss_004A0B1C) = 0;
 }
 
-void Menu_SetParam(s32 arg0) {
-    (*menu_bss_004A0B30) = arg0;
+void Menu_SetPool(MemPool *pool) {
+    menu_bss_004A0B20.pool = pool;
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -666,9 +656,9 @@ void Pause_Update(Arg *arg0) {
             menu_data_001F29E8[0] = -2.89f;
             menu_data_001F29E4[0] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
-            D_004A0B34[0].b2 = 0;
+            menu_bss_004A0B20.unk_14.f.b2 = 0;
         }
-    } else if (D_004A0B34[0].b0) {
+    } else if (menu_bss_004A0B20.unk_14.f.b0) {
         menu_sbss_00202104 += 4.0f;
         if (menu_sbss_00202104 > 128.0f) {
             MenuStack_Clear();
@@ -679,9 +669,9 @@ void Pause_Update(Arg *arg0) {
             menu_data_001F29E8[0] = -2.89f;
             menu_data_001F29E4[0] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
-            D_004A0B34[0].b0 = 0;
+            menu_bss_004A0B20.unk_14.f.b0 = 0;
         }
-    } else if (D_004A0B34[0].b1) {
+    } else if (menu_bss_004A0B20.unk_14.f.b1) {
         menu_sbss_00202104 += 4.0f;
         if (menu_sbss_00202104 > 128.0f) {
             MenuStack_Clear();
@@ -690,7 +680,7 @@ void Pause_Update(Arg *arg0) {
             menu_data_001F29E8[0] = -2.89f;
             menu_data_001F29E4[0] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
-            D_004A0B34[0].b0 = 0;
+            menu_bss_004A0B20.unk_14.f.b0 = 0;
         }
     } else {
         menu_sbss_00202104 -= 4.0f;

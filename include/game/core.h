@@ -241,14 +241,6 @@ typedef struct {
     s32 size;
 } B_Movie_ReadLoop;
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-    s8 p9[3];
-    s8 xC;
-} S_MapSheet_Update;
-
 /* An entry of the archive directory (ArcDir). The file is stored packed_size bytes long at sector
    (2048-byte sectors from the archive start); tag[3] is its compression as a digit ('0' none, '1'
    Lz_DecompressB, '2' Lz_Decompress); size is the unpacked size, buf_size the buffer it needs
@@ -428,7 +420,7 @@ u64 Game_GetFlag54b6(void);
 void Game_InitSaveIcon(void);
 s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size);
 s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size);
-void MapSheet_Update(S_MapSheet_Update *a);
+void MapSheet_Update(struct MenuEvent *a);
 void Mem_LayoutRegions(s32 *unused0);
 
 extern void *

@@ -25,30 +25,30 @@ void MapSheet_Draw(void) {
     Ui_DrawWindow(&map_sheet_bss_004BE0E0);
 }
 
-void MapSheet_Update(S_MapSheet_Update *a) {
+void MapSheet_Update(MenuEvent *a) {
     Ui_LoadMapSheet(map_sheet_sdata_00201E78);
-    a->xC = -0x11;
-    if (a->x0 == 0x19) {
+    a->unk_C = -0x11;
+    if (a->event == 0x19) {
         map_sheet_sbss_00202404 = 0.0f;
     }
-    if (a->x0 == 0x1E) {
-        a->xC = 0;
+    if (a->event == 0x1E) {
+        a->unk_C = 0;
     }
-    if (a->x0 == 0x1C) {
+    if (a->event == 0x1C) {
         map_sheet_sbss_00202404 -= 8.0f;
         if (map_sheet_sbss_00202404 < 0.0f) {
             map_sheet_sbss_00202404 = 0.0f;
         }
     }
-    if (a->x0 == 0x16) {
+    if (a->event == 0x16) {
         map_sheet_sbss_00202404 += 8.0f;
         if (map_sheet_sbss_00202404 > 128.0f) {
             map_sheet_sbss_00202404 = 128.0f;
         }
-        if ((a->x4 & 0x4000) || (a->x4 & 0x2000)) {
-            a->x8 = 0x12;
-            a->x4 = 0;
-            a->x0 = 0x1A;
+        if ((a->buttons & 0x4000) || (a->buttons & 0x2000)) {
+            a->unk_8 = 0x12;
+            a->buttons = 0;
+            a->event = 0x1A;
         }
     }
 }

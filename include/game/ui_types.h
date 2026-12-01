@@ -22,17 +22,34 @@ typedef struct {
 } UiColor;
 
 /* What a menu handler gets each frame (the shop's confirm procs, MenuProc callbacks). */
-typedef struct {
+/* What a menu handler gets each frame (menu_bss_004A0B20, passed to the menu's update and draw
+ * functions, the shop's confirm procs and the MenuDialog callbacks). */
+typedef struct MenuEvent {
     s32 event; /* 0x00 what the handler switches on (0x16 every frame, 0x19 on entry) */
     u32 buttons; /* 0x04 pressed: 0x2000 confirm, 0x4000 cancel */
     u8 unk_8;
     u8 unk_9;
     u8 unk_A;
     u8 unk_B;
-    u8 unk_C;
+    s8 unk_C; /* 0x0C the help line Menu_Draw shows */
     u8 unk_D;
     u8 se_volume; /* 0x0E the volume the handler's Snd_PlaySe calls take */
-    u8 pad_F;
+    u8 unk_F;
+    struct MemPool *pool; /* 0x10 the menus' pool (Menu_LoadGameRes) */
+    union {
+        struct {
+            u8 b0 : 1;
+            u8 b1 : 1;
+            u8 b2 : 1;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 1;
+            u8 b7 : 1;
+        } f;
+        u32 w;
+    } unk_14;
+    u8 pad_18[0x18];
 } MenuEvent;
 
 /* A message box a menu runs (MenuProc_Set fills one, MenuProc_Run makes it the current one):

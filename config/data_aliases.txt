@@ -93,12 +93,6 @@ D_004BDF88 = movie_bss_004BDF40 + 0x48;
 D_004BDF9C = movie_bss_004BDF40 + 0x5C;
 D_004BE0D6 = movie_bss_004BE0D0 + 0x6;
 /* option_bss */
-D_004A0B29 = menu_bss_004A0B20 + 0x9;
-D_004A0B2A = menu_bss_004A0B20 + 0xA;
-D_004A0B2B = menu_bss_004A0B20 + 0xB;
-D_004A0B2E = menu_bss_004A0B20 + 0xE;
-D_004A0B2F = menu_bss_004A0B20 + 0xF;
-D_004A0B34 = menu_bss_004A0B30 + 0x4;
 /* pad_get_connected_bss */
 D_004AC5A2 = item_object_spawn_bss_004AC5A0 + 0x2;
 /* pad_get_connected_bss_004AC630 */
@@ -445,10 +439,6 @@ menu_bss_004A0B0C = D_004A0AF0 + 0x1C;
 menu_bss_004A0B14 = menu_bss_004A0B10 + 0x4;
 menu_bss_004A0B18 = menu_bss_004A0B10 + 0x8;
 menu_bss_004A0B1C = menu_bss_004A0B10 + 0xC;
-/* menu_bss_004A0B20 */
-menu_bss_004A0B24 = menu_bss_004A0B20 + 0x4;
-menu_bss_004A0B28 = menu_bss_004A0B20 + 0x8;
-menu_bss_004A0B2C = menu_bss_004A0B20 + 0xC;
 /* message_bss_004A0B50 */
 message_bss_004A0F54 = message_bss_004A0B50 + 0x404;
 message_bss_004A0F58 = message_bss_004A0B50 + 0x408;

@@ -105,11 +105,11 @@ static inline void go(void) {
     title_sbss_0020223C = 0x63;
 }
 
-void Title_LoadGame(Reccb *p) {
+void Title_LoadGame(MenuEvent *p) {
     s32 r;
     s32 v;
 
-    if (p->x0 == 0x19) {
+    if (p->event == 0x19) {
         title_sbss_00202250 = 0;
         title_sbss_00202258 = 5;
         title_sbss_00202254 = 0;
@@ -204,8 +204,8 @@ void Title_LoadGame(Reccb *p) {
         title_bss_004A4360.scale = 0.7916667f;
         title_bss_004A4360.y = -20.0f;
         MenuProc_Run(&title_bss_004A4360);
-        p->xB = 1;
-        p->xA = 1;
+        p->unk_B = 1;
+        p->unk_A = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x14:
@@ -217,8 +217,8 @@ void Title_LoadGame(Reccb *p) {
         title_bss_004A4360.scale = 0.8f;
         title_bss_004A4360.y = title_sdata_00201D98;
         MenuProc_Run(&title_bss_004A4360);
-        p->xB = 1;
-        p->xA = 1;
+        p->unk_B = 1;
+        p->unk_A = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x1E:
@@ -237,9 +237,9 @@ void Title_LoadGame(Reccb *p) {
         break;
     default:
     case 0x63:
-        p->x8 = 3;
-        p->x4 = 0;
-        p->x0 = 0x1F;
+        p->unk_8 = 3;
+        p->buttons = 0;
+        p->event = 0x1F;
         break;
     }
 }

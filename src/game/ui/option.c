@@ -13,16 +13,6 @@ typedef struct {
 } G;
 
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s8 x8;
-    u8 p9[3];
-    s8 xC;
-    u8 pD[7];
-    G x14;
-} O_Option_Update;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;
@@ -65,9 +55,9 @@ extern UiXform option_data_001F2C30;
 extern UiXform option_data_001F2C10;
 
 void Option_QuitGame(MenuEvent *o);
-void Option_ScreenSetting(Rec10e *o);
-void Option_ControllerSetting(Rec10e *o);
-void Option_SoundSetting(Rec10e *o);
+void Option_ScreenSetting(MenuEvent *o);
+void Option_ControllerSetting(MenuEvent *o);
+void Option_SoundSetting(MenuEvent *o);
 void Option_MainMenu(O_Option_MainMenu *a0);
 void Option_Open(O_Option_Open *p);
 void Option_ResetLayoutA(void);
@@ -286,28 +276,28 @@ const s8 option_key_map_001FD0B0[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13
     { 16, 18, 17, 18, 8, 9, 10, 11, 0, 0, 13, 12, 19 },
     { 16, 18, 17, 18, 8, 9, 10, 11, 0, 0, 13, 12, 19 } };
 
-void Option_Update(O_Option_Update *arg0) {
+void Option_Update(MenuEvent *arg0) {
     Option_Open(arg0);
-    if (arg0->x0 == 0x16) {
+    if (arg0->event == 0x16) {
         switch (option_bss_004A10D4[0]) {
         case 0:
             if (option_sbss_00202130 != 0) {
-                arg0->xC = 4;
+                arg0->unk_C = 4;
             } else {
-                arg0->xC = 0;
+                arg0->unk_C = 0;
             }
             Option_MainMenu(arg0);
             break;
         case 1:
-            arg0->xC = 1;
+            arg0->unk_C = 1;
             Option_SoundSetting(arg0);
             break;
         case 2:
-            arg0->xC = 2;
+            arg0->unk_C = 2;
             Option_ControllerSetting(arg0);
             break;
         case 3:
-            arg0->xC = 3;
+            arg0->unk_C = 3;
             Option_ScreenSetting(arg0);
             break;
         case 4:
@@ -316,11 +306,11 @@ void Option_Update(O_Option_Update *arg0) {
         case 5:
             if (!(option_bss_004A10D8[0] <= 12.0f)) {
                 if (option_bss_004A10DC[0].b1) {
-                    arg0->x14.b0 = 1;
+                    arg0->unk_14.f.b0 = 1;
                 } else {
-                    arg0->x8 = MenuStack_Pop();
-                    arg0->x4 = 0;
-                    arg0->x0 = 0x1A;
+                    arg0->unk_8 = MenuStack_Pop();
+                    arg0->buttons = 0;
+                    arg0->event = 0x1A;
                 }
                 UiAnim_SetVisible(0xD, 0, 0);
             }
@@ -366,7 +356,7 @@ void Option_QuitGame(MenuEvent *o) {
     UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
 }
 
-void Option_ScreenSetting(Rec10e *o) {
+void Option_ScreenSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -381,16 +371,16 @@ void Option_ScreenSetting(Rec10e *o) {
         return;
     }
     if (UiAnim_IsDone(0xB)) {
-        b = o->x4;
+        b = o->buttons;
         switch (option_bss_004A10E8[0]) {
         case 0:
             if (b & 0x20) {
                 option_bss_004A1070.vibration = !option_bss_004A1070.vibration;
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
-            if (o->x4 & 0x80) {
+            if (o->buttons & 0x80) {
                 option_bss_004A1070.vibration = !option_bss_004A1070.vibration;
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
             break;
         case 1:
@@ -400,53 +390,53 @@ void Option_ScreenSetting(Rec10e *o) {
                 } else {
                     option_bss_004A1070.control_type = 0;
                 }
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
-            if (o->x4 & 0x80) {
+            if (o->buttons & 0x80) {
                 if (option_bss_004A1070.control_type > 0) {
                     option_bss_004A1070.control_type--;
                 } else {
                     option_bss_004A1070.control_type = 5;
                 }
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
             break;
         }
     }
-    if (o->x4 & 0x4000) {
+    if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
-            Snd_PlaySe(0x68, o->xE);
+            Snd_PlaySe(0x68, o->se_volume);
             option_bss_004A10D4[0] = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
-    b = o->x4;
+    b = o->buttons;
     if (b & 0x10) {
         option_bss_004A10C0[0] = 0;
         cur--;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x10;
+        o->buttons &= ~0x10;
     } else if (b & 0x40) {
         option_bss_004A10C0[0] = 0;
         cur++;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x40;
+        o->buttons &= ~0x40;
     }
     if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E8[0])) {
         option_bss_004A10E8[0] = old;
         return;
     }
     if (option_bss_004A10E8[0] != cur) {
-        Snd_PlaySe(0x66, o->xE);
+        Snd_PlaySe(0x66, o->se_volume);
     }
     option_bss_004A10E8[0] = (cur + 2) % 2;
     UiAnim_SetTarget(0xC, 0, option_bss_004A10E8[0]);
 }
 
-void Option_ControllerSetting(Rec10e *o) {
+void Option_ControllerSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -463,79 +453,79 @@ void Option_ControllerSetting(Rec10e *o) {
     if (UiAnim_IsDone(0xB)) {
         switch (option_bss_004A10E4[0]) {
         case 0:
-            if (o->x4 & 0x20) {
+            if (o->buttons & 0x20) {
                 option_bss_004A1070.move_effect = !option_bss_004A1070.move_effect;
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
-            if (o->x4 & 0x80) {
+            if (o->buttons & 0x80) {
                 option_bss_004A1070.move_effect = !option_bss_004A1070.move_effect;
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
             break;
         case 1:
-            if (o->x4 & 0x20) {
+            if (o->buttons & 0x20) {
                 if (option_bss_004A1070.screen_ratio < 2) {
                     option_bss_004A1070.screen_ratio++;
                 } else {
                     option_bss_004A1070.screen_ratio = 0;
                 }
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
-            if (o->x4 & 0x80) {
+            if (o->buttons & 0x80) {
                 if (option_bss_004A1070.screen_ratio > 0) {
                     option_bss_004A1070.screen_ratio--;
                 } else {
                     option_bss_004A1070.screen_ratio = 2;
                 }
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
             break;
         case 2:
-            if ((o->x4 & 0x20) && option_bss_004A1070.brightness < 0x40) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x20) && option_bss_004A1070.brightness < 0x40) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.brightness++;
             }
-            if ((o->x4 & 0x80) && option_bss_004A1070.brightness > 0) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x80) && option_bss_004A1070.brightness > 0) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.brightness--;
             }
             break;
         }
     }
-    if (o->x4 & 0x4000) {
+    if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
-            Snd_PlaySe(0x68, o->xE);
+            Snd_PlaySe(0x68, o->se_volume);
             option_bss_004A10D4[0] = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
-    b = o->x4;
+    b = o->buttons;
     if (b & 0x10) {
         option_bss_004A10C0[0] = 0;
         cur--;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x10;
+        o->buttons &= ~0x10;
     } else if (b & 0x40) {
         option_bss_004A10C0[0] = 0;
         cur++;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x40;
+        o->buttons &= ~0x40;
     }
     if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E4[0])) {
         option_bss_004A10E4[0] = old;
         return;
     }
     if (option_bss_004A10E4[0] != cur) {
-        Snd_PlaySe(0x66, o->xE);
+        Snd_PlaySe(0x66, o->se_volume);
     }
     option_bss_004A10E4[0] = (cur + 3) % 3;
     UiAnim_SetTarget(0xC, 0, option_bss_004A10E4[0]);
 }
 
-void Option_SoundSetting(Rec10e *o) {
+void Option_SoundSetting(MenuEvent *o) {
     s32 cur;
     u32 old;
     s32 b;
@@ -558,17 +548,17 @@ void Option_SoundSetting(Rec10e *o) {
     if (UiAnim_IsDone(0xB)) {
         switch (option_bss_004A10E0[0]) {
         case 0:
-            if (o->x4 & 0x20) {
+            if (o->buttons & 0x20) {
                 option_bss_004A1070.output_mode++;
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
-            if (o->x4 & 0x80) {
+            if (o->buttons & 0x80) {
                 if (option_bss_004A1070.output_mode > 0) {
                     option_bss_004A1070.output_mode--;
                 } else {
                     option_bss_004A1070.output_mode = 2;
                 }
-                Snd_PlaySe(0x6A, o->xE);
+                Snd_PlaySe(0x6A, o->se_volume);
             }
             option_bss_004A1070.output_mode = option_bss_004A1070.output_mode % 3u;
             switch (option_bss_004A1070.output_mode) {
@@ -584,12 +574,12 @@ void Option_SoundSetting(Rec10e *o) {
             }
             break;
         case 1:
-            if ((o->x4 & 0x20) && option_bss_004A1070.se_volume < 0x40) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x20) && option_bss_004A1070.se_volume < 0x40) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.se_volume++;
             }
-            if ((o->x4 & 0x80) && option_bss_004A1070.se_volume > 0) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x80) && option_bss_004A1070.se_volume > 0) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.se_volume--;
             }
             v = option_bss_004A1070.se_volume * 2;
@@ -599,12 +589,12 @@ void Option_SoundSetting(Rec10e *o) {
             Snd_SetBgmVolume(v);
             break;
         case 2:
-            if ((o->x4 & 0x20) && option_bss_004A1070.bgm_volume < 0x40) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x20) && option_bss_004A1070.bgm_volume < 0x40) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.bgm_volume++;
             }
-            if ((o->x4 & 0x80) && option_bss_004A1070.bgm_volume > 0) {
-                Snd_PlaySe(0x6A, o->xE);
+            if ((o->buttons & 0x80) && option_bss_004A1070.bgm_volume > 0) {
+                Snd_PlaySe(0x6A, o->se_volume);
                 option_bss_004A1070.bgm_volume--;
             }
             v = option_bss_004A1070.bgm_volume * 2;
@@ -615,34 +605,34 @@ void Option_SoundSetting(Rec10e *o) {
             break;
         }
     }
-    if (o->x4 & 0x4000) {
+    if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
-            Snd_PlaySe(0x68, o->xE);
+            Snd_PlaySe(0x68, o->se_volume);
             option_bss_004A10D4[0] = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
-    b = o->x4;
+    b = o->buttons;
     if (b & 0x10) {
         option_bss_004A10C0[0] = 0;
         cur--;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x10;
+        o->buttons &= ~0x10;
     } else if (b & 0x40) {
         option_bss_004A10C0[0] = 0;
         cur++;
         option_bss_004A10C8[0] = 0;
         option_bss_004A10C4[0] = 0;
-        o->x4 &= ~0x40;
+        o->buttons &= ~0x40;
     }
     if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E0[0])) {
         option_bss_004A10E0[0] = old;
         return;
     }
     if (cur != option_bss_004A10E0[0]) {
-        Snd_PlaySe(0x66, o->xE);
+        Snd_PlaySe(0x66, o->se_volume);
     }
     option_bss_004A10E0[0] = (cur + 3) % 3;
 }

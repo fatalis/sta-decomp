@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 231 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 232 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
-| 0 | best guess from shape and callees | 1165 |
+| 0 | best guess from shape and callees | 1164 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -162,6 +162,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017C150` | `MapCmd_SetObjectAnim` -> `MapCmd_SetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
 | 2026-12-01 | `001B13B0` | `MapObj_SetCamera` -> `MapObj_SetBgColor`, 0 -> 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 | 2026-12-01 | `0015D580` | `TextColour_Get` -> `Glow_Get`, 1 -> 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
+| 2026-12-01 | `0018A410` | `Menu_SetParam` -> `Menu_SetPool`, 0 -> 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
 
 ## Functions
 
@@ -1341,7 +1342,7 @@ A certainty change without a rename is logged the same way.
 | `0018A320` | Menu_GetMode | 1 |  |
 | `0018A330` | Menu_SetSubMode | 0 |  |
 | `0018A350` | Menu_Open | 1 |  |
-| `0018A410` | Menu_SetParam | 0 |  |
+| `0018A410` | Menu_SetPool | 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
 | `0018A420` | Menu_HandleEvent | 0 |  |
 | `0018A580` | Menu_DrawSlider | 0 |  |
 | `0018A650` | Pause_Update | 0 |  |

@@ -30,30 +30,30 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 s32 MenuStack_Pop(void);
 
-void SaveMenu_ConfirmLoad(Rec10j *o) {
+void SaveMenu_ConfirmLoad(MenuEvent *o) {
     if (SaveSys_IsCardReady() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
-        o->xA = 1;
+        o->unk_A = 1;
         save_menu_slot_bss_004A0FF4[0] = 0;
         save_menu_slot_bss_004A1000[0] = 0;
         save_menu_slot_bss_004A1010[0].f.b0 = 0;
     }
-    if (o->x4 & 0x2000) {
-        o->xA = 2;
+    if (o->buttons & 0x2000) {
+        o->unk_A = 2;
         save_menu_slot_bss_004A1010[0].f.b0 = 1;
-        Snd_PlaySe(0x67, o->xE);
+        Snd_PlaySe(0x67, o->se_volume);
     }
 }
 
-void SaveMenu_Exit(O_SaveMenu_Exit *o) {
-    if (o->x4 & 0x2000) {
-        o->xA = 2;
-        o->x14.f.b2 = 1;
+void SaveMenu_Exit(MenuEvent *o) {
+    if (o->buttons & 0x2000) {
+        o->unk_A = 2;
+        o->unk_14.f.b2 = 1;
         save_menu_slot_bss_004A1010[0].f.b0 = 0;
         Strm_SetFadeStep(-0x666);
         menu_proc_sbss_00202120[SaveSys_GetPort()] = save_menu_slot_bss_004A0FF0[0];
-        Snd_PlaySe(0x67, o->xE);
+        Snd_PlaySe(0x67, o->se_volume);
     }
 }
 
