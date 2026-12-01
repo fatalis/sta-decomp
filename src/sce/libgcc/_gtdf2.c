@@ -1,5 +1,5 @@
-int dpcmp(double a, double b);
+#include "dp-bit.h"
 
-int _dpfgt(double a, double b) {
+int _dpfgt(DFtype a, DFtype b) {
     return dpcmp(a, b) > 0;
 }

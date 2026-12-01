@@ -13,18 +13,6 @@
 #define BUFSIZ 1024
 #define EOF (-1)
 
-/* fvwrite.h */
-struct __siov {
-    const void *iov_base;
-    int iov_len;
-};
-
-struct __suio {
-    struct __siov *uio_iov;
-    int uio_iovcnt;
-    int uio_resid;
-};
-
 static int __sprint(fp, uio)
 FILE *fp;
 register struct __suio *uio;
@@ -75,10 +63,6 @@ typedef int wchar_t;
 #define __SNBF 0x0002
 #define __SERR 0x0040
 
-/* called with a double; math.h and s_isinf.c/s_isnan.c take the bits as a long long */
-extern int isinf(double d);
-extern int isnan(double d);
-
 #define _REENT (_impure_ptr)
 #define CHECK_INIT(fp)             \
     do {                           \
@@ -89,11 +73,6 @@ extern int isnan(double d);
     } while (0)
 #define to_char(n) ((n) + '0')
 #define ALT 0x001
-
-union double_union {
-    double d;
-    unsigned int i[2];
-};
 
 #define word0(x) (x.i[1])
 #define Sign_bit ((unsigned int)0x80000000L)

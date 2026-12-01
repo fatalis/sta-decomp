@@ -10,7 +10,21 @@ extern const double __mprec_tinytens[];
 
 typedef struct _Bigint _Bigint;
 
-struct __suio;
+struct __siov {
+    const void *iov_base;
+    int iov_len;
+};
+
+struct __suio {
+    struct __siov *uio_iov;
+    int uio_iovcnt;
+    int uio_resid;
+};
+
+union double_union {
+    double d;
+    unsigned int i[2];
+};
 
 typedef unsigned int INTERNAL_SIZE_T;
 

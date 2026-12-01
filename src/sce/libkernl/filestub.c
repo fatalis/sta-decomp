@@ -288,8 +288,6 @@ void _sceFsSigSema(void) {
     SignalSema(fs_sema);
 }
 
-int sceFsInit(void);
-
 void *sceFsSetIntrCallback(void (*func)(void *), void *arg) {
     FsIntrCb *cb = &fsIntrCb;
     void *old;

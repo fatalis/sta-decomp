@@ -3,17 +3,6 @@
 #include <libc_internal.h>
 #include <stdio.h>
 
-struct __siov {
-    const char *iov_base;
-    int iov_len;
-};
-
-struct __suio {
-    struct __siov *uio_iov;
-    int uio_iovcnt;
-    int uio_resid;
-};
-
 #define __SLBF 0x0001
 #define __SNBF 0x0002
 #define __SWR 0x0008

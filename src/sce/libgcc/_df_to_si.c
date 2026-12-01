@@ -1,6 +1,6 @@
 #include "dp-bit.h"
 
-int dptoli(long arg_a) {
+int dptoli(DFtype arg_a) {
     fp_number_type_d a;
     int tmp;
 

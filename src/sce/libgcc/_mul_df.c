@@ -91,7 +91,7 @@ static __inline__ fp_number_type_d *_fpmul_parts(
     return tmp;
 }
 
-long long dpmul(long arg_a, long arg_b) {
+long long dpmul(DFtype arg_a, DFtype arg_b) {
     fp_number_type_d x, y, z;
 
     __unpack_d(&arg_a, &x);

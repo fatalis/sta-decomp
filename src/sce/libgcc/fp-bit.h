@@ -43,5 +43,4 @@ typedef union {
 
 float __pack_f(void *s);
 void __unpack_f(void *in, void *out);
-int __make_dp(int class, int sign, int exp, long long frac);
 #endif

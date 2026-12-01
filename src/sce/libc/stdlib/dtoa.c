@@ -76,11 +76,6 @@ static int quorem(_Bigint *b, _Bigint *S) {
 }
 
 /* newlib mprec.h, IEEE little-endian: the double's high word is i[1]. */
-union double_union {
-    double d;
-    unsigned int i[2];
-};
-
 #define word0(x) ((x).i[1])
 #define word1(x) ((x).i[0])
 #define Exp_shift1 20

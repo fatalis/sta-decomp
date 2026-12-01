@@ -50,7 +50,7 @@ static __inline__ fp_number_type_d *_fpdiv_parts(fp_number_type_d *a, fp_number_
     return a;
 }
 
-long long dpdiv(long arg_a, long arg_b) {
+long long dpdiv(DFtype arg_a, DFtype arg_b) {
     fp_number_type_d a;
     fp_number_type_d b;
     fp_number_type_d *res;

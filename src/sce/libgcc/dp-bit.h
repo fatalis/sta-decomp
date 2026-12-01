@@ -53,7 +53,7 @@ typedef union {
 } FLO_union_type_d;
 
 long long __pack_d(void *s);
-void __unpack_d(void *in, void *out);
 fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp);
 int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);
+int dpcmp(DFtype arg_a, DFtype arg_b);
 #endif
