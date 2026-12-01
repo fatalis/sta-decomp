@@ -5,100 +5,14 @@
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
-/* the weather state: tint, grid scale, two grids of points and their velocities, blend time */
-typedef struct {
-    u8 pad[0x130];
-    f32 col[3];
-    f32 sc;
-    Rec4B pos[2][8][11];
-    Rec4B vel[2][8][11];
-    f32 t;
-} W;
-
-typedef union {
-    u8 raw[0x710];
-    W w;
-    s32 layer[1];
-} U_WeatherState;
-
-typedef struct {
-    u32 x0;
-    u16 w, h;
-    u8 r, g, b, a;
-    s16 xC, xE, x10, x12;
-    u16 x14, x16, x18;
-    u8 x1A, x1B;
-    s8 x1C, x1D, x1E, x1F;
-} P;
-
-typedef struct {
-    s32 x0, x4;
-    s16 x8;
-    u8 xA, xB;
-} Arg;
-
 /* .bss */
 
 Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword screen_fx_data_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 
-extern s32 screen_fx_bss_002F1AE0[];
-extern U_WeatherState weather_state_002F19B0;
-extern f32 screen_fx_bss_002F2070[];
 extern u64 screen_fx_update_sbss_00201F78;
 extern f32 sound_emitter_bss_002F16C0[];
 extern u8 game_main_bss_002F1840[];
-extern f32 screen_fx_bss_002F19E0[];
-
-typedef struct {
-    unsigned char : 7;
-    unsigned char f : 1;
-    char pad[15];
-} View_screen_fx;
-
-extern s16 screen_fx_bss_002F1A64[];
-extern s16 D_002F1A66[];
-extern u8 screen_fx_bss_002F1A68[];
-extern u8 D_002F1A69[];
-extern u8 D_002F1A6A[];
-extern u8 D_002F1A6B[];
-extern s16 screen_fx_bss_002F1A6C[];
-extern s16 D_002F1A6E[];
-extern s16 screen_fx_bss_002F1A70[];
-extern s16 D_002F1A72[];
-extern s16 screen_fx_bss_002F1A74[];
-extern s16 D_002F1A76[];
-extern u16 screen_fx_bss_002F1A78[];
-extern u8 D_002F1A7A[];
-extern u8 D_002F1A7B[];
-extern u8 D_002F1A7D[];
-extern u8 D_002F1A7E[];
-extern u8 D_002F1A7F[];
-extern s32 screen_fx_bss_002F1AA0[];
-extern s32 screen_fx_bss_002F1AB0[];
-extern s32 screen_fx_bss_002F1AC0[];
-extern s32 screen_fx_bss_002F1AD0[];
-extern s16 screen_fx_bss_002F1A48[];
-extern f32 screen_fx_bss_002F2080[];
-extern f32 screen_fx_bss_002F20BC[];
-extern s32 screen_fx_bss_002F1A80[];
-extern s32 screen_fx_bss_002F1A60[];
-extern s32 D_002F19CC[];
-extern s32 screen_fx_bss_002F19C0[];
-extern s32 screen_fx_bss_002F19D8[];
-extern s32 screen_fx_bss_002F19DC[];
-
-typedef struct {
-    unsigned char : 6;
-    unsigned char f : 1;
-    char pad[15];
-} View_ScreenFx_EnableWeather;
-
-typedef struct {
-    unsigned char : 5;
-    unsigned char f : 1;
-    char pad[15];
-} View_ScreenFx_GetParamsA;
 
 s32 Rand_Next(void);
 
@@ -158,7 +72,7 @@ void ScreenFx_DrawTint(s32 a0) {
 }
 
 f32 *Weather_GetState(void) {
-    return screen_fx_bss_002F1AE0;
+    return screen_fx_002F19B0.weather.color;
 }
 
 static inline void WeatherQ_SetXY(Qword *q, s32 y, s32 x) {
@@ -173,7 +87,7 @@ static inline void WeatherQ_SetUV(Qword *q, s32 y, s32 x, s32 gy, s32 gx) {
 
 /* a grid coordinate blended between the two grids */
 static inline s16 Weather_Lerp(s32 a, s32 b) {
-    return weather_state_002F19B0.w.sc * (a + weather_state_002F19B0.w.t * (b - a));
+    return screen_fx_002F19B0.weather.scale * (a + screen_fx_002F19B0.weather.t * (b - a));
 }
 
 void Weather_Draw(void) {
@@ -253,20 +167,20 @@ void Weather_Draw(void) {
             t.d[0] = ((u64)0x908A4000 << 32) | 0x8001;
             t.d[1] = ((u64)5 << 32) | 0x35353531;
             p[1].q = t.q;
-            t.w[0] = 128.0f * weather_state_002F19B0.w.col[0];
-            t.w[1] = 128.0f * weather_state_002F19B0.w.col[1];
-            t.w[2] = 128.0f * weather_state_002F19B0.w.col[2];
+            t.w[0] = 128.0f * screen_fx_002F19B0.weather.color[0];
+            t.w[1] = 128.0f * screen_fx_002F19B0.weather.color[1];
+            t.w[2] = 128.0f * screen_fx_002F19B0.weather.color[2];
             t.w[3] = 0x80;
             p[2].q = t.q;
             p += 3;
             for (k = i; k < i + 2; k++) {
                 for (l = j, m = j; l < j + 2; l++, m++) {
                     WeatherQ_SetUV(&t,
-                            (s16)(Weather_Lerp(weather_state_002F19B0.w.pos[0][k][l].y,
-                                          weather_state_002F19B0.w.pos[1][k][l].y) >>
+                            (s16)(Weather_Lerp(screen_fx_002F19B0.weather.pos[0][k][l].y,
+                                          screen_fx_002F19B0.weather.pos[1][k][l].y) >>
                                     2),
-                            (s16)(Weather_Lerp(weather_state_002F19B0.w.pos[0][k][l].x,
-                                          weather_state_002F19B0.w.pos[1][k][l].x) >>
+                            (s16)(Weather_Lerp(screen_fx_002F19B0.weather.pos[0][k][l].x,
+                                          screen_fx_002F19B0.weather.pos[1][k][l].x) >>
                                     2),
                             k * 3584 / 7, l * 10240 / 10);
                     t.d[1] = 0;
@@ -296,34 +210,34 @@ s32 Weather_Update(f32 dt) {
             for (j = 1; j < 10; j++) {
                 ax = 0;
                 ay = 0;
-                ax += weather_state_002F19B0.w.pos[l][i - 1][j].x;
-                ay += weather_state_002F19B0.w.pos[l][i - 1][j].y;
-                ax += weather_state_002F19B0.w.pos[l][i + 1][j].x;
-                ay += weather_state_002F19B0.w.pos[l][i + 1][j].y;
-                ax += weather_state_002F19B0.w.pos[l][i][j - 1].x;
-                ay += weather_state_002F19B0.w.pos[l][i][j - 1].y;
-                ax += weather_state_002F19B0.w.pos[l][i][j + 1].x;
-                ay += weather_state_002F19B0.w.pos[l][i][j + 1].y;
-                ax -= (s16)(weather_state_002F19B0.w.pos[l][i][j].x * 4);
-                ay -= (s16)(weather_state_002F19B0.w.pos[l][i][j].y * 4);
-                weather_state_002F19B0.w.vel[l][i][j].x += ax;
-                weather_state_002F19B0.w.vel[l][i][j].y += ay;
+                ax += screen_fx_002F19B0.weather.pos[l][i - 1][j].x;
+                ay += screen_fx_002F19B0.weather.pos[l][i - 1][j].y;
+                ax += screen_fx_002F19B0.weather.pos[l][i + 1][j].x;
+                ay += screen_fx_002F19B0.weather.pos[l][i + 1][j].y;
+                ax += screen_fx_002F19B0.weather.pos[l][i][j - 1].x;
+                ay += screen_fx_002F19B0.weather.pos[l][i][j - 1].y;
+                ax += screen_fx_002F19B0.weather.pos[l][i][j + 1].x;
+                ay += screen_fx_002F19B0.weather.pos[l][i][j + 1].y;
+                ax -= (s16)(screen_fx_002F19B0.weather.pos[l][i][j].x * 4);
+                ay -= (s16)(screen_fx_002F19B0.weather.pos[l][i][j].y * 4);
+                screen_fx_002F19B0.weather.vel[l][i][j].x += ax;
+                screen_fx_002F19B0.weather.vel[l][i][j].y += ay;
             }
         }
         for (i = 1; i < 7; i++) {
             for (j = 1; j < 10; j++) {
-                weather_state_002F19B0.w.pos[l][i][j].x +=
-                        (s16)(0.005f * weather_state_002F19B0.w.vel[l][i][j].x);
-                weather_state_002F19B0.w.pos[l][i][j].y +=
-                        (s16)(0.005f * weather_state_002F19B0.w.vel[l][i][j].y);
+                screen_fx_002F19B0.weather.pos[l][i][j].x +=
+                        (s16)(0.005f * screen_fx_002F19B0.weather.vel[l][i][j].x);
+                screen_fx_002F19B0.weather.pos[l][i][j].y +=
+                        (s16)(0.005f * screen_fx_002F19B0.weather.vel[l][i][j].y);
             }
         }
     }
-    screen_fx_bss_002F2070[0] += dt / 100.0f;
-    if (screen_fx_bss_002F2070[0] > 1.0f) {
-        screen_fx_bss_002F2070[0] -= 1.0f;
-        memcpy(weather_state_002F19B0.w.pos[0], weather_state_002F19B0.w.pos[1], 0x160);
-        memcpy(weather_state_002F19B0.w.vel[0], weather_state_002F19B0.w.vel[1], 0x160);
+    screen_fx_002F19B0.weather.t += dt / 100.0f;
+    if (screen_fx_002F19B0.weather.t > 1.0f) {
+        screen_fx_002F19B0.weather.t -= 1.0f;
+        memcpy(screen_fx_002F19B0.weather.pos[0], screen_fx_002F19B0.weather.pos[1], 0x160);
+        memcpy(screen_fx_002F19B0.weather.vel[0], screen_fx_002F19B0.weather.vel[1], 0x160);
         Weather_RespawnParticle(1);
     }
 }
@@ -335,20 +249,20 @@ void Weather_RespawnParticle(s32 a0_in) {
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
-            weather_state_002F19B0.w.vel[a0][i][j].x = 0;
-            weather_state_002F19B0.w.vel[a0][i][j].y = 0;
+            screen_fx_002F19B0.weather.vel[a0][i][j].x = 0;
+            screen_fx_002F19B0.weather.vel[a0][i][j].y = 0;
             if (i == 0 || i == 7 || j == 0 || j == 10) {
-                weather_state_002F19B0.w.pos[a0][i][j].x = 0;
-                weather_state_002F19B0.w.pos[a0][i][j].y = 0;
+                screen_fx_002F19B0.weather.pos[a0][i][j].x = 0;
+                screen_fx_002F19B0.weather.pos[a0][i][j].y = 0;
             } else {
-                weather_state_002F19B0.w.pos[a0][i][j].x = (Rand_Next() & 0x3FF) - 0x200;
-                weather_state_002F19B0.w.pos[a0][i][j].y = (Rand_Next() & 0x3FF) - 0x200;
+                screen_fx_002F19B0.weather.pos[a0][i][j].x = (Rand_Next() & 0x3FF) - 0x200;
+                screen_fx_002F19B0.weather.pos[a0][i][j].y = (Rand_Next() & 0x3FF) - 0x200;
             }
         }
     }
 }
 
-void ScreenFx_DrawRadialBlur(P *p) {
+void ScreenFx_DrawRadialBlur(ScreenFxBlur *p) {
     SpriteRect b;
     u64 tex, frame, sc;
     s32 k;
@@ -360,12 +274,12 @@ void ScreenFx_DrawRadialBlur(P *p) {
     s16 c, s;
     f32 f;
 
-    if (p->x1A) {
+    if (p->copies) {
         memset(&b, 0, 0x50);
         b.gouraud = 1;
         b.textured = 1;
         b.blend = 1;
-        k = p->x1C ? sfx_all_sbss_00201F2C : !(sfx_all_sbss_00201F2C != 0);
+        k = p->buffer ? sfx_all_sbss_00201F2C : !(sfx_all_sbss_00201F2C != 0);
         if (k == 0) {
             v = 0;
         } else if (k == 1) {
@@ -374,14 +288,14 @@ void ScreenFx_DrawRadialBlur(P *p) {
             v = 0;
         }
         tex = (u64)(v >> 8) | 0x68028000 | ((u64)2 << 32);
-        sc = ((s64)(p->w - 1) << 16) | ((s64)(p->h - 1) << 48);
-        frame = (u64)p->x0 | ((s64)(s32)((u32)p->w >> 6) << 16) | 0xA000000;
+        sc = ((s64)(p->width - 1) << 16) | ((s64)(p->height - 1) << 48);
+        frame = (u64)p->fbp | ((s64)(s32)((u32)p->width >> 6) << 16) | 0xA000000;
         GsPkt_BeginAD();
         GsPkt_SetReg(0x4C, frame);
         GsPkt_SetReg(0x40, sc);
         GsPkt_SetReg(0x18, 0x8000 | ((u64)0x8000 << 32));
         GsPkt_SetReg(0x47, 0x31001);
-        if (p->x1F) {
+        if (p->dither) {
             GsPkt_SetReg(0x45, 1);
             GsPkt_SetReg(0x44, screen_fx_update_sbss_00201F78);
         }
@@ -394,17 +308,17 @@ void ScreenFx_DrawRadialBlur(P *p) {
         b.x0 = 0x8000;
         b.y0 = 0x8000;
         b.z0 = -1;
-        b.x1 = (p->w + 0x800) << 4;
-        b.y1 = (p->h + 0x800) << 4;
+        b.x1 = (p->width + 0x800) << 4;
+        b.y1 = (p->height + 0x800) << 4;
         b.z1 = -1;
         b.u0 = 0;
         b.v0 = 0;
         b.u1 = 0x2800;
         b.v1 = 0x1C00;
         Draw_Sprite(&b);
-        if (p->x1D) {
-            dx = 0x1400 / p->w;
-            dy = 0xE00 / p->h;
+        if (p->unk_1D) {
+            dx = 0x1400 / p->width;
+            dy = 0xE00 / p->height;
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x64 | ((u64)0x40 << 32));
             GsPkt_Flush();
@@ -414,8 +328,8 @@ void ScreenFx_DrawRadialBlur(P *p) {
             b.x0 = 0x8000;
             b.y0 = 0x8000;
             b.z0 = -1;
-            b.x1 = (p->w + 0x800) << 4;
-            b.y1 = (p->h + 0x800) << 4;
+            b.x1 = (p->width + 0x800) << 4;
+            b.y1 = (p->height + 0x800) << 4;
             b.z1 = -1;
             b.u0 = dx;
             b.v0 = dx;
@@ -433,15 +347,15 @@ void ScreenFx_DrawRadialBlur(P *p) {
             Draw_Sprite(&b);
         }
         GsPkt_BeginFrame();
-        if (p->x1A && p->x18) {
-            tex = (u64)(p->x0 << 5) | ((s64)(s32)((u32)p->w >> 6) << 14) |
+        if (p->copies && p->angle_step) {
+            tex = (u64)(p->fbp << 5) | ((s64)(s32)((u32)p->width >> 6) << 14) |
                   (0x68A00000 | ((u64)2 << 32));
             b.textured = 1;
             b.blend = 1;
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_SetReg(6, tex);
-            if (p->x1F) {
+            if (p->dither) {
                 GsPkt_SetReg(0x45, 0);
             }
             GsPkt_Flush();
@@ -449,25 +363,25 @@ void ScreenFx_DrawRadialBlur(P *p) {
             b.y0 = 0x7200;
             b.x1 = 0x9400;
             b.y1 = 0x8E00;
-            b.u0 = p->xC;
-            b.v0 = p->xE + 8;
-            b.u1 = (p->w << 4) + p->x10;
-            b.v1 = (p->h << 4) + p->x12;
-            b.color = (p->a << 24) | 0x808080;
+            b.u0 = p->unk_0C;
+            b.v0 = p->unk_0E + 8;
+            b.u1 = (p->width << 4) + p->unk_10;
+            b.v1 = (p->height << 4) + p->unk_12;
+            b.color = (p->alpha << 24) | 0x808080;
             Draw_Sprite(&b);
-            p->x16 += p->x1E;
-            while (p->x16 >= p->x18) {
-                p->x16 -= p->x18;
+            p->angle += p->angle_speed;
+            while (p->angle >= p->angle_step) {
+                p->angle -= p->angle_step;
             }
-            a = p->a;
-            for (i = 1; i < p->x1A; i++) {
-                a = (a * p->x1B) >> 7;
+            a = p->alpha;
+            for (i = 1; i < p->copies; i++) {
+                a = (a * p->falloff) >> 7;
                 b.color &= 0xFFFFFF;
                 b.color |= a << 24;
-                for (ang = p->x16; ang < 360; ang += p->x18) {
+                for (ang = p->angle; ang < 360; ang += p->angle_step) {
                     f = 3.1415f * ang / 180.0f;
-                    c = (s32)(i * (p->x14 * cosf(f)));
-                    s = (s32)(i * (p->x14 * sinf(f)));
+                    c = (s32)(i * (p->radius * cosf(f)));
+                    s = (s32)(i * (p->radius * sinf(f)));
                     b.x0 = c + 0x6C00;
                     b.y0 = s + 0x7200;
                     b.x1 = c + 0x9400;
@@ -480,13 +394,13 @@ void ScreenFx_DrawRadialBlur(P *p) {
     }
 }
 
-void ScreenFx_DrawMotionBlur(Arg *a0) {
+void ScreenFx_DrawMotionBlur(ScreenFxEcho *a0) {
     SpriteRect b;
     u32 fbp;
     s32 i;
     s32 sel;
 
-    sel = a0->x8 ? sfx_all_sbss_00201F2C : !sfx_all_sbss_00201F2C;
+    sel = a0->buffer ? sfx_all_sbss_00201F2C : !sfx_all_sbss_00201F2C;
     if (sel == 0) {
         fbp = 0;
     } else if (sel == 1) {
@@ -515,10 +429,10 @@ void ScreenFx_DrawMotionBlur(Arg *a0) {
     b.v0 = 0x1C00;
     b.u1 = 0;
     b.v1 = 0;
-    if (a0->xA) {
-        b.x0 += a0->x0;
-        b.y0 += a0->x4;
-        b.color = (a0->xA << 24) | 0x808080;
+    if (a0->alpha) {
+        b.x0 += a0->dx;
+        b.y0 += a0->dy;
+        b.color = (a0->alpha << 24) | 0x808080;
         for (i = 0; i < 0x280; i += 0x40) {
             Draw_Sprite(&b);
             b.x0 += 0x400;
@@ -527,10 +441,10 @@ void ScreenFx_DrawMotionBlur(Arg *a0) {
             b.u1 += 0x400;
         }
     }
-    if (a0->xB) {
-        b.x0 -= a0->x0;
-        b.y0 -= a0->x4;
-        b.color = (a0->xB << 24) | 0x808080;
+    if (a0->alpha2) {
+        b.x0 -= a0->dx;
+        b.y0 -= a0->dy;
+        b.color = (a0->alpha2 << 24) | 0x808080;
         for (i = 0; i < 0x280; i += 0x40) {
             Draw_Sprite(&b);
             b.x0 += 0x400;
@@ -650,15 +564,15 @@ void ScreenFx_ProjectPoint(s32 *arg0, s32 *arg1) {
     f32 a[4];
     f32 w;
 
-    if (screen_fx_bss_002F20BC[0] == 0.0f) {
+    if (screen_fx_002F19B0.prev_view[3][3] == 0.0f) {
         *arg0 = 0;
         *arg1 = 0;
-        sceVu0CopyMatrix(screen_fx_bss_002F2080, sound_emitter_bss_002F16C0);
+        sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, sound_emitter_bss_002F16C0);
         return;
     }
     c = screen_fx_data_001F2040[0];
-    c.f[2] = screen_fx_bss_002F19E0[0];
-    sceVu0InversMatrix(m, screen_fx_bss_002F2080);
+    c.f[2] = screen_fx_002F19B0.unk_30;
+    sceVu0InversMatrix(m, screen_fx_002F19B0.prev_view);
     sceVu0ApplyMatrix(b, m, c.f);
     sceVu0ApplyMatrix(a, game_main_bss_002F1840, b);
     w = 1.0f / a[3];
@@ -678,107 +592,104 @@ void ScreenFx_ProjectPoint(s32 *arg0, s32 *arg1) {
     if (*arg1 > 0x80) {
         *arg1 = 0x80;
     }
-    sceVu0CopyMatrix(screen_fx_bss_002F2080, sound_emitter_bss_002F16C0);
+    sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, sound_emitter_bss_002F16C0);
 }
 
 void ScreenFx_SetEnabled(int v) {
-    ((View_screen_fx *)screen_fx_bss_002F2078)->f = v;
+    screen_fx_002F19B0.flags.enabled = v;
 }
 
 void ScreenFx_SetFlashParams(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5) {
-    screen_fx_bss_002F1A64[0] = 0x100;
-    D_002F1A66[0] = 0x100;
-    screen_fx_bss_002F1A68[0] = a1;
-    D_002F1A69[0] = a2;
-    D_002F1A6A[0] = a3;
-    D_002F1A6B[0] = a0;
-    screen_fx_bss_002F1A6C[0] = 0x10;
-    D_002F1A6E[0] = 0x10;
-    screen_fx_bss_002F1A70[0] = -8;
-    D_002F1A72[0] = -8;
-    screen_fx_bss_002F1A74[0] = a4;
-    D_002F1A76[0] = 0x3C;
-    screen_fx_bss_002F1A78[0] = a5;
-    D_002F1A7A[0] = 2;
-    D_002F1A7B[0] = 0x50;
-    D_002F1A7D[0] = 1;
-    D_002F1A7E[0] = 0;
-    D_002F1A7F[0] = 1;
+    screen_fx_002F19B0.blur[0].width = 0x100;
+    screen_fx_002F19B0.blur[0].height = 0x100;
+    screen_fx_002F19B0.blur[0].r = a1;
+    screen_fx_002F19B0.blur[0].g = a2;
+    screen_fx_002F19B0.blur[0].b = a3;
+    screen_fx_002F19B0.blur[0].alpha = a0;
+    screen_fx_002F19B0.blur[0].unk_0C = 0x10;
+    screen_fx_002F19B0.blur[0].unk_0E = 0x10;
+    screen_fx_002F19B0.blur[0].unk_10 = -8;
+    screen_fx_002F19B0.blur[0].unk_12 = -8;
+    screen_fx_002F19B0.blur[0].radius = a4;
+    screen_fx_002F19B0.blur[0].angle = 0x3C;
+    screen_fx_002F19B0.blur[0].angle_step = a5;
+    screen_fx_002F19B0.blur[0].copies = 2;
+    screen_fx_002F19B0.blur[0].falloff = 0x50;
+    screen_fx_002F19B0.blur[0].unk_1D = 1;
+    screen_fx_002F19B0.blur[0].angle_speed = 0;
+    screen_fx_002F19B0.blur[0].dither = 1;
 }
 
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
 void ScreenFx_SetFadeTarget(s32 *arg0, f32 fparg0) {
-    sceVu0CopyVector(screen_fx_bss_002F1AC0, screen_fx_bss_002F1AA0);
-    sceVu0CopyVector(screen_fx_bss_002F1AB0, arg0);
-    (*D_002F1AD4) = fparg0;
-    (*screen_fx_bss_002F1AD0) = 0;
+    sceVu0CopyVector(&screen_fx_002F19B0.filter_from, &screen_fx_002F19B0.filter);
+    sceVu0CopyVector(&screen_fx_002F19B0.filter_to, arg0);
+    screen_fx_002F19B0.filter_duration = fparg0;
+    screen_fx_002F19B0.filter_time = 0;
 }
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-extern s32 D_002F1A50[];
 
 void ScreenFx_SetFadeColor(f32 *arg0) {
-    (*screen_fx_bss_002F1A48) = 2;
-    sceVu0CopyVector(D_002F1A50, (void *)arg0);
+    screen_fx_002F19B0.unk_98 = 2;
+    sceVu0CopyVector(&screen_fx_002F19B0.fade_color, (void *)arg0);
 }
 
-void ScreenFx_InitEntry(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0) = 0x182;
-    M2C_FIELD(arg0, s8 *, 0x1A) = 2;
-    M2C_FIELD(arg0, s8 *, 0x1B) = 0x40;
-    M2C_FIELD(arg0, s8 *, 0xB) = 0x10;
-    M2C_FIELD(arg0, s8 *, 8) = 8;
-    M2C_FIELD(arg0, s8 *, 9) = 0x10;
-    M2C_FIELD(arg0, s8 *, 0xA) = 0x10;
-    M2C_FIELD(arg0, s16 *, 0x14) = 0x20;
-    M2C_FIELD(arg0, s16 *, 0x16) = 0x1E;
-    M2C_FIELD(arg0, s16 *, 0x18) = 0x3C;
-    M2C_FIELD(arg0, s16 *, 4) = 0x100;
-    M2C_FIELD(arg0, s16 *, 6) = 0x80;
-    M2C_FIELD(arg0, s16 *, 0xC) = 0;
-    M2C_FIELD(arg0, s16 *, 0xE) = 0;
-    M2C_FIELD(arg0, s16 *, 0x10) = 0;
-    M2C_FIELD(arg0, s16 *, 0x12) = 0;
-    M2C_FIELD(arg0, s8 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s8 *, 0x1D) = 1;
-    M2C_FIELD(arg0, s8 *, 0x1E) = 0;
+void ScreenFx_InitEntry(ScreenFxBlur *b) {
+    b->fbp = 0x182;
+    b->copies = 2;
+    b->falloff = 0x40;
+    b->alpha = 0x10;
+    b->r = 8;
+    b->g = 0x10;
+    b->b = 0x10;
+    b->radius = 0x20;
+    b->angle = 0x1E;
+    b->angle_step = 0x3C;
+    b->width = 0x100;
+    b->height = 0x80;
+    b->unk_0C = 0;
+    b->unk_0E = 0;
+    b->unk_10 = 0;
+    b->unk_12 = 0;
+    b->buffer = 0;
+    b->unk_1D = 1;
+    b->angle_speed = 0;
 }
 
-s32 *ScreenFx_EnableWeather(s32 on) {
+f32 *ScreenFx_EnableWeather(s32 on) {
     s32 v = on != 0;
 
-    if (v && !((View_ScreenFx_EnableWeather *)screen_fx_bss_002F2078)->f) {
+    if (v && !screen_fx_002F19B0.flags.weather) {
         Weather_RespawnParticle(0);
         Weather_RespawnParticle(1);
-        screen_fx_bss_002F2070[0] = 0;
+        screen_fx_002F19B0.weather.t = 0;
     }
-    ((View_ScreenFx_EnableWeather *)screen_fx_bss_002F2078)->f = v;
-    return screen_fx_bss_002F1AE0;
+    screen_fx_002F19B0.flags.weather = v;
+    return screen_fx_002F19B0.weather.color;
 }
 
-s32 *ScreenFx_GetParamsA(int v) {
-    ((View_ScreenFx_GetParamsA *)screen_fx_bss_002F2078)->f = v != 0;
-    return screen_fx_bss_002F1A80;
+ScreenFxBlur *ScreenFx_GetParamsA(int v) {
+    screen_fx_002F19B0.flags.radial_blur2 = v != 0;
+    return &screen_fx_002F19B0.blur[1];
 }
 
-s32 *ScreenFx_GetParamsB(int v) {
-    ((Rec10G *)screen_fx_bss_002F2078)->f = v != 0;
-    return screen_fx_bss_002F1A60;
+ScreenFxBlur *ScreenFx_GetParamsB(int v) {
+    screen_fx_002F19B0.flags.radial_blur = v != 0;
+    return &screen_fx_002F19B0.blur[0];
 }
 
 void ScreenFx_SetEnabledB(int v) {
-    ((Rec10 *)screen_fx_bss_002F2078)->f = v != 0;
+    screen_fx_002F19B0.flags.shift = v != 0;
 }
 
-s32 *ScreenFx_GetParamsC(int v) {
-    ((Rec10H *)screen_fx_bss_002F2078)->f = v != 0;
-    return D_002F19CC;
+ScreenFxEcho *ScreenFx_GetParamsC(int v) {
+    screen_fx_002F19B0.flags.motion_blur2 = v != 0;
+    return &screen_fx_002F19B0.echo[1];
 }
 
-s32 *ScreenFx_GetParamsD(int v) {
-    ((Rec10B *)screen_fx_bss_002F2078)->f = v != 0;
-    return screen_fx_bss_002F19C0;
+ScreenFxEcho *ScreenFx_GetParamsD(int v) {
+    screen_fx_002F19B0.flags.motion_blur = v != 0;
+    return &screen_fx_002F19B0.echo[0];
 }
 
 void ScreenFx_DrawAll(void) {
@@ -786,71 +697,71 @@ void ScreenFx_DrawAll(void) {
     s32 sp18;
     f32 temp_f1;
 
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x38) >> 0x3F) != 0) {
-        GsPkt_SetLayer(weather_state_002F19B0.layer[0], -1);
-        if (screen_fx_bss_002F2078[0] & 1) {
-            ScreenFx_DrawMotionBlur(screen_fx_bss_002F19C0);
+    if (screen_fx_002F19B0.flags.enabled) {
+        GsPkt_SetLayer(screen_fx_002F19B0.layer, -1);
+        if (screen_fx_002F19B0.flags.motion_blur) {
+            ScreenFx_DrawMotionBlur(&screen_fx_002F19B0.echo[0]);
         }
         ScreenFx_DrawFlash();
         ScreenFx_DrawTint(0);
         GsPkt_EndLayer();
-        if ((((f32 *)screen_fx_bss_002F1AD0)[0] += 0.033333335f) > D_002F1AD4[0]) {
-            D_002F1AD4[0] = 0.0f;
+        if ((screen_fx_002F19B0.filter_time += 0.033333335f) > screen_fx_002F19B0.filter_duration) {
+            screen_fx_002F19B0.filter_duration = 0.0f;
         }
-        if (D_002F1AD4[0] == 0.0f) {
-            sceVu0CopyVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AB0);
+        if (screen_fx_002F19B0.filter_duration == 0.0f) {
+            sceVu0CopyVector(&screen_fx_002F19B0.filter, &screen_fx_002F19B0.filter_to);
         } else {
-            sceVu0InterVector(screen_fx_bss_002F1AA0, screen_fx_bss_002F1AC0,
-                    screen_fx_bss_002F1AB0,
-                    1.0f - (((f32 *)screen_fx_bss_002F1AD0)[0] / D_002F1AD4[0]));
+            sceVu0InterVector(&screen_fx_002F19B0.filter, &screen_fx_002F19B0.filter_from,
+                    &screen_fx_002F19B0.filter_to,
+                    1.0f - (screen_fx_002F19B0.filter_time / screen_fx_002F19B0.filter_duration));
         }
-        GsPkt_SetLayer(weather_state_002F19B0.layer[0], 0);
-        screen_fx_bss_002F19DC[0] = 0;
-        screen_fx_bss_002F1A48[0] = 2;
-        screen_fx_bss_002F19D8[0] = 0;
-        if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3C) >> 0x3F) != 0) {
-            ScreenFx_DrawColorFilter(screen_fx_bss_002F1AA0);
+        GsPkt_SetLayer(screen_fx_002F19B0.layer, 0);
+        screen_fx_002F19B0.unk_2C = 0;
+        screen_fx_002F19B0.unk_98 = 2;
+        screen_fx_002F19B0.unk_28 = 0;
+        if (screen_fx_002F19B0.flags.color_filter) {
+            ScreenFx_DrawColorFilter(&screen_fx_002F19B0.filter);
         }
         ScreenFx_DrawFade();
         GsPkt_EndLayer();
         return;
     }
-    GsPkt_SetLayer(weather_state_002F19B0.layer[0], -1);
-    if (screen_fx_bss_002F2078[0] & 1) {
-        ScreenFx_DrawMotionBlur(screen_fx_bss_002F19C0);
+    GsPkt_SetLayer(screen_fx_002F19B0.layer, -1);
+    if (screen_fx_002F19B0.flags.motion_blur) {
+        ScreenFx_DrawMotionBlur(&screen_fx_002F19B0.echo[0]);
     }
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3E) >> 0x3F) != 0) {
-        ScreenFx_DrawMotionBlur(D_002F19CC);
+    if (screen_fx_002F19B0.flags.motion_blur2) {
+        ScreenFx_DrawMotionBlur(&screen_fx_002F19B0.echo[1]);
     }
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3D) >> 0x3F) != 0) {
+    if (screen_fx_002F19B0.flags.shift) {
         ScreenFx_ProjectPoint(&sp1C, &sp18);
-        if (screen_fx_bss_002F1A48[0] != 1) {
+        if (screen_fx_002F19B0.unk_98 != 1) {
             ScreenFx_DrawShift(sp1C, sp18);
         }
     }
     ScreenFx_DrawTint(0);
     GsPkt_EndLayer();
-    GsPkt_SetLayer(weather_state_002F19B0.layer[0], 0);
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3B) >> 0x3F) != 0) {
-        ScreenFx_DrawRadialBlur(screen_fx_bss_002F1A60);
+    GsPkt_SetLayer(screen_fx_002F19B0.layer, 0);
+    if (screen_fx_002F19B0.flags.radial_blur) {
+        ScreenFx_DrawRadialBlur(&screen_fx_002F19B0.blur[0]);
     }
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3A) >> 0x3F) != 0) {
-        ScreenFx_DrawRadialBlur(screen_fx_bss_002F1A80);
+    if (screen_fx_002F19B0.flags.radial_blur2) {
+        ScreenFx_DrawRadialBlur(&screen_fx_002F19B0.blur[1]);
     }
-    if (screen_fx_bss_002F1A48[0] != 0) {
-        screen_fx_bss_002F1A48[0] -= 1;
+    if (screen_fx_002F19B0.unk_98 != 0) {
+        screen_fx_002F19B0.unk_98 -= 1;
     }
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x39) >> 0x3F) != 0) {
+    if (screen_fx_002F19B0.flags.weather) {
         Weather_Draw();
     }
     ScreenFx_DrawDistort();
-    if (((u64)((s64)screen_fx_bss_002F2078[0] << 0x3C) >> 0x3F) != 0) {
-        ScreenFx_DrawColorFilter(screen_fx_bss_002F1AA0);
+    if (screen_fx_002F19B0.flags.color_filter) {
+        ScreenFx_DrawColorFilter(&screen_fx_002F19B0.filter);
     }
     ScreenFx_DrawFade();
     GsPkt_EndLayer();
 }
 
 /* .bss */
-U_WeatherState weather_state_002F19B0;
+ScreenFx screen_fx_002F19B0;
 u64 screen_fx_update_sbss_00201F78;

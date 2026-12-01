@@ -47,9 +47,6 @@ D_002F1698 = game_main_bss_002F1680 + 0x18;
 D_002F1414 = gs_packet_bss_002F1410 + 0x4;
 D_002F1504 = gs_packet_bss_002F1500 + 0x4;
 /* gs_packet_bss_002F1990 */
-D_002F19CA = weather_state_002F19B0 + 0x1A;
-D_002F19CB = weather_state_002F19B0 + 0x1B;
-D_002F19CC = weather_state_002F19B0 + 0x1C;
 /* item_menu_draw_bss */
 D_004A3124 = item_menu_proc_draw_info_bss_004A3120 + 0x4;
 D_004A3134 = item_menu_proc_draw_info_bss_004A3130 + 0x4;
@@ -258,19 +255,6 @@ D_002023A5 = play_time_sbss_002023A0 + 0x5;
 D_002023A6 = play_time_sbss_002023A0 + 0x6;
 D_002023A7 = play_time_sbss_002023A0 + 0x7;
 /* screen_fx_bss */
-D_002F1A66 = weather_state_002F19B0 + 0xB6;
-D_002F1A69 = weather_state_002F19B0 + 0xB9;
-D_002F1A6A = weather_state_002F19B0 + 0xBA;
-D_002F1A6B = weather_state_002F19B0 + 0xBB;
-D_002F1A6E = weather_state_002F19B0 + 0xBE;
-D_002F1A72 = weather_state_002F19B0 + 0xC2;
-D_002F1A76 = weather_state_002F19B0 + 0xC6;
-D_002F1A7A = weather_state_002F19B0 + 0xCA;
-D_002F1A7B = weather_state_002F19B0 + 0xCB;
-D_002F1A7D = weather_state_002F19B0 + 0xCD;
-D_002F1A7E = weather_state_002F19B0 + 0xCE;
-D_002F1A7F = weather_state_002F19B0 + 0xCF;
-D_002F1AD4 = weather_state_002F19B0 + 0x124;
 /* screen_fx_bss_0030A0D0 */
 D_0030A33C = light_bss_0030A330 + 0xC;
 D_0030A37C = light_bss_0030A370 + 0xC;
@@ -387,30 +371,6 @@ point_light_bss_0030C428 = point_light_bss_0030C420 + 0x8;
 point_light_bss_0030C42C = point_light_bss_0030C420 + 0xC;
 D_0030C430 = point_light_bss_0030C420 + 0x10;
 point_light_bss_0030C48C = point_light_bss_0030C420 + 0x6C;
-/* weather_state_002F19B0 */
-screen_fx_bss_002F19C0 = weather_state_002F19B0 + 0x10;
-screen_fx_bss_002F19D8 = weather_state_002F19B0 + 0x28;
-screen_fx_bss_002F19DC = weather_state_002F19B0 + 0x2C;
-screen_fx_bss_002F19E0 = weather_state_002F19B0 + 0x30;
-screen_fx_bss_002F1A48 = weather_state_002F19B0 + 0x98;
-D_002F1A50 = weather_state_002F19B0 + 0xA0;
-screen_fx_bss_002F1A60 = weather_state_002F19B0 + 0xB0;
-screen_fx_bss_002F1A64 = weather_state_002F19B0 + 0xB4;
-screen_fx_bss_002F1A68 = weather_state_002F19B0 + 0xB8;
-screen_fx_bss_002F1A6C = weather_state_002F19B0 + 0xBC;
-screen_fx_bss_002F1A70 = weather_state_002F19B0 + 0xC0;
-screen_fx_bss_002F1A74 = weather_state_002F19B0 + 0xC4;
-screen_fx_bss_002F1A78 = weather_state_002F19B0 + 0xC8;
-screen_fx_bss_002F1A80 = weather_state_002F19B0 + 0xD0;
-screen_fx_bss_002F1AA0 = weather_state_002F19B0 + 0xF0;
-screen_fx_bss_002F1AB0 = weather_state_002F19B0 + 0x100;
-screen_fx_bss_002F1AC0 = weather_state_002F19B0 + 0x110;
-screen_fx_bss_002F1AD0 = weather_state_002F19B0 + 0x120;
-screen_fx_bss_002F1AE0 = weather_state_002F19B0 + 0x130;
-screen_fx_bss_002F2070 = weather_state_002F19B0 + 0x6C0;
-screen_fx_bss_002F2078 = weather_state_002F19B0 + 0x6C8;
-screen_fx_bss_002F2080 = weather_state_002F19B0 + 0x6D0;
-screen_fx_bss_002F20BC = weather_state_002F19B0 + 0x70C;
 /* menu_bss_00317230 */
 map_command_bss_00317238 = menu_bss_00317230 + 0x8;
 player_bss_0031723C = menu_bss_00317230 + 0xC;
