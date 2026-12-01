@@ -48,32 +48,3 @@ f32 credits_load_sdata_00201B8C = 33.333332f;
 f32 credits_cb_draw_text_sdata_00201B90[0x1c] = { 0.79999995f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-
-s32 game_main_sdata_00201C00[0x4] = { 0x1900000, 0, 0, 0 };
-s32 game_main_sdata_00201C10 = (s32)D_00222A80;
-f32 game_main_sdata_00201C14 = 450.0f;
-f32 game_main_sdata_00201C18 = 1.0f;
-f32 game_main_sdata_00201C1C = 655500.0f;
-u32 game_main_sdata_00201C20 = 1;
-u32 game_main_sdata_00201C24 = 0xffff0;
-s32 game_request_sdata_00201C28[0x1] = { 1 };
-f32 game_main_sdata_00201C2C = 1.5707964f;
-s32 game_main_sdata_00201C30 = 0xa;
-s32 game_main_sdata_00201C34 = 0x270f;
-s32 sound_emitter_sdata_00201C38[0x2] = { 1, 0 };
-s32 combat_sdata_00201C40[0x2] = { 0x64006400, 0x64006400 };
-s32 combat_sdata_00201C48[0x2] = { 1, 0 };
-f32 enemy_script_sdata_00201C50[0x2] = { 5000.0f, 0.0f };
-s32 gs_packet_sdata_00201C58 = -1;
-s32 gs_packet_sdata_00201C5C[0x1] = { -0x80000000 };
-f32 gs_packet_sdata_00201C60 = 3000.0f;
-f32 gs_packet_sdata_00201C64[0x1] = { 3.141592f };
-f32 gs_packet_sdata_00201C68[0x1] = { 3.0f };
-f32 gs_packet_sdata_00201C6C[0x1] = { 0.03125f };
-f32 gs_packet_sdata_00201C70[0x1] = { 3.141592f };
-f32 gs_packet_sdata_00201C74[0x1] = { 3.0f };
-f32 gs_packet_sdata_00201C78[0x1] = { 0.03125f };
-s32 file_sdata_00201C7C = 3;
-s32 frame_inc_sdata_00201C80 = 0x532525;
-s32 random_next_sdata_00201C84 = 0x74915435;
-s32 random_next_sdata_00201C88 = -0x17cacaac;

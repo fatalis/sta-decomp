@@ -197,12 +197,11 @@ src/game/core/pool.c
 src/game/core/game_save.c
 src/game/core/memory.c
 src/game/data/game_main_data.c
+src/game/data/sbss.c
+src/game/data/sdata.c
 src/game/core/game_main.c
-src/game/core/game_request.c
 src/game/sound/sound.c
-src/game/data/sound_bss.c
-src/game/sound/sound_start.c
-src/game/sound/sound_bank_load.c
+src/game/data/sbss_201EC0.c
 src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
 src/game/sound/sound_emitter.c
@@ -301,7 +300,7 @@ src/game/math/quat.c
 src/game/math/matrix_lerp.c
 src/game/core/random_next.c
 src/game/math/noise_eval.c
-src/game/data/sdata.c
+src/game/data/sdata_201C38.c
 src/game/math/noise_fbm.c
 src/game/data/sdata_201C98.c
 src/game/input/input_update.c
@@ -692,4 +691,3 @@ src/game/core/movie.c
 src/game/core/movie_params.c
 src/game/core/map_sheet.c
 src/game/ui/ending_draw.c
-src/game/data/sbss.c
