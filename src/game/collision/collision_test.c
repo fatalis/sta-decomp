@@ -64,8 +64,6 @@ typedef struct {
     f32 v[3];
 } F3;
 
-extern s32 game_main_sbss_00201E94;
-
 s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt,
         s32 max, H_Coll_TestCellTriangles **cur, Vec *out, Vec *out1, Vec *tri, s32 x24, s32 x28,
         S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C);
@@ -277,7 +275,7 @@ s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a
         h->x28 = x28;
         h->x2C = s1;
         h->x3C = x3C;
-        s1->hE = game_main_sbss_00201E94 - 1;
+        s1->hE = frame_counter - 1;
         if (a3 < -1 && *cur && *cnt < max) {
             (*cnt)++;
             (*cur)->x20 = **pp;
@@ -333,7 +331,7 @@ s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a
             h->x28 = x28;
             h->x2C = s1;
             h->x3C = x3C;
-            s1->hE = game_main_sbss_00201E94 - 1;
+            s1->hE = frame_counter - 1;
             if (a3 < -1 && *cur && *cnt < max) {
                 (*cnt)++;
                 sceVu0CopyVector((&(*cur)->v0), out);
@@ -402,7 +400,7 @@ s32 Coll_TestTriangle(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 
         out->w = tA;
         sceVu0CopyVector(&out[1], &D);
         out[1].w = tB;
-        s1->hE = game_main_sbss_00201E94 - 1;
+        s1->hE = frame_counter - 1;
         return 1;
     }
     d = D_001F2020;
@@ -444,6 +442,6 @@ s32 Coll_TestTriangle(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 
     }
     sceVu0Normalize(&out[1], &out[1]);
     out[1].w = best;
-    s1->hE = game_main_sbss_00201E94 - 1;
+    s1->hE = frame_counter - 1;
     return 1;
 }

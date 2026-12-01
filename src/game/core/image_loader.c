@@ -2,11 +2,12 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-extern ImageLoadJob map_se_stream_bss_004BB110[16];
-extern ImageSlot map_se_stream_bss_004BB050[];
-extern MemPool *map_se_stream_sbss_002023B0;
-extern s32 map_se_stream_sdata_00201E54;
 extern s32 load_buf_00270F40[];
+
+ImageLoadJob map_se_stream_bss_004BB110[16];
+ImageSlot map_se_stream_bss_004BB050[0xc0 / sizeof(ImageSlot)];
+s32 map_se_stream_sdata_00201E54 = -1;
+MemPool *map_se_stream_sbss_002023B0;
 
 void ImageLoader_Update(void) {
     ImageSlot *s;
@@ -159,10 +160,3 @@ void MapSe_BindBank(StamChunk *a0, s32 a1) {
         }
     }
 }
-
-/* .rodata */
-/* .bss */
-ImageLoadJob map_se_stream_bss_004BB110[16];
-ImageSlot map_se_stream_bss_004BB050[0xc0 / sizeof(ImageSlot)];
-s32 map_se_stream_sdata_00201E54 = -1;
-MemPool *map_se_stream_sbss_002023B0;

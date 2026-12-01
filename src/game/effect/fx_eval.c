@@ -15,7 +15,6 @@ typedef struct {
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
-extern u32 game_main_sbss_00201E94;
 
 void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
@@ -191,8 +190,7 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
             p.idx[1] = b + 1;
             p.idx[2] = b + 2;
             if (m->f.b2) {
-                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f,
-                        1000000.0f);
+                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(frame_counter), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval(&p, 3, res, t, 0.0f, 1000000.0f);
             }
@@ -212,8 +210,7 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
         } else {
             p.idx[0] = b;
             if (m->f.b2) {
-                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f,
-                        1000000.0f);
+                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(frame_counter), 0.0f, 1000000.0f);
             } else {
                 Noise_Eval(&p, 1, res, t, 0.0f, 1000000.0f);
             }
@@ -314,8 +311,7 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop,
         p.f1C = m->xC;
         p.base = m->x10;
         if (m->f.b2) {
-            Noise_Eval(
-                    &p, 1, &res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
+            Noise_Eval(&p, 1, &res, t + 0.033333335f * u2f(frame_counter), 0.0f, 1000000.0f);
         } else {
             Noise_Eval(&p, 1, &res, t, 0.0f, 1000000.0f);
         }

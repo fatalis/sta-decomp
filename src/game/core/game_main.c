@@ -180,7 +180,6 @@ extern s32 game_main_bss_0022273C[];
 extern s32 game_main_bss_00222740[0x4];
 extern s32 game_main_bss_00222744[];
 extern MemPool sound_bank_load_bss_00222B20;
-extern s32 game_main_sbss_00201E94;
 extern s32 game_main_sdata_00201C10;
 extern s32 game_main_sdata_00201C34;
 extern s32 game_main_sbss_00201EAC;
@@ -235,7 +234,7 @@ s32 game_main_sbss_00201EA4;
 s32 game_request_sbss_00201EA0;
 s32 game_request_sbss_00201E9C;
 s32 game_main_sbss_00201E98;
-s32 game_main_sbss_00201E94;
+u32 frame_counter;
 f32 game_main_sbss_00201E90;
 
 void Mem_Init(void) {
@@ -866,7 +865,7 @@ void Loading_Loop(s32 arg0) {
         Pool_PlanCompact(&game_main_bss_00222AF0, -1);
         Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         Frame_RenderLoading();
-        game_main_sbss_00201E94++;
+        frame_counter++;
     } while (st != 0);
     Menu_Open(0x12);
     Hud_ClearTimers();
@@ -968,10 +967,10 @@ s32 Game_MainLoop(s32 arg0) {
         Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         Sfx_PlanCompactPool();
         Frame_RenderGame();
-        if ((*(u32 *)&game_main_sbss_00201E94) % 15 == 0 && sceCdSync(1) == 0) {
+        if (frame_counter % 15 == 0 && sceCdSync(1) == 0) {
             PlayTime_Tick();
         }
-        (*(u32 *)&game_main_sbss_00201E94)++;
+        frame_counter++;
     }
     Game_Shutdown();
     return 0;
@@ -1116,7 +1115,7 @@ s32 Game_RunSubLoop(s32 arg0) {
         Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         game_settings.screen_ratio = Option_GetScreenRatio();
         Frame_RenderLoading();
-        game_main_sbss_00201E94++;
+        frame_counter++;
     }
     Frame_Flush();
     return 0;
@@ -1167,7 +1166,7 @@ void Game_Boot(void) {
 }
 
 void main(void) {
-    game_main_sbss_00201E94 = 0;
+    frame_counter = 0;
     Game_Boot();
     Save_InitOptions();
     Pool_Init(&sound_bank_load_bss_00222B20, *sound_bank_load_bss_00222B68, *D_00222B88, 0x100);

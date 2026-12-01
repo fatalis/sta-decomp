@@ -2,7 +2,9 @@
 #include "game/data.h"
 #include "game/core.h"
 
-extern UiElem map_sheet_bss_004BE0E0;
+UiElem map_sheet_bss_004BE0E0;
+f32 map_sheet_sbss_00202404;
+s32 map_sheet_sdata_00201E78 = -1;
 
 void MapSheet_Open(s32 arg0) {
     map_sheet_sdata_00201E78 = arg0;
@@ -52,8 +54,3 @@ void MapSheet_Update(MenuEvent *a) {
         }
     }
 }
-
-/* .bss */
-UiElem map_sheet_bss_004BE0E0;
-f32 map_sheet_sbss_00202404;
-s32 map_sheet_sdata_00201E78 = -1;

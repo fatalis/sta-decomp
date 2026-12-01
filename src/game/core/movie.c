@@ -183,7 +183,6 @@ extern O_MovieCb_VideoStream D_004BDF88;
 extern u8 *D_004BDEC4[];
 extern volatile s32 D_004BDEC8[];
 extern s32 D_004BDECC[];
-extern T_MovieVideo_PutData movie_sdata_00201E74;
 extern s32 D_004BDF9C[];
 extern volatile s32 D_004BDF0C[];
 extern s32 D_004BDF18[];
@@ -267,6 +266,9 @@ const char str_host0_00201978[0x6] = "host0\000";
 
 extern s32 D_004BDF28[];
 extern s32 D_004BDF14[];
+
+s32 movie_sdata_00201E70 = 1;
+T_MovieVideo_PutData movie_sdata_00201E74 = { 0xB7010000 };
 
 s32 MovieFile_Open(s32 *a0, char *name) {
     sceCdRMode mode;
@@ -1985,7 +1987,3 @@ s32 Movie_Start(
     memset(movie_fade.colour_regs, 0, 0x28);
     return 0;
 }
-
-/* .rodata */
-s32 movie_sdata_00201E70 = 1;
-T_MovieVideo_PutData movie_sdata_00201E74 = { 0xB7010000 };

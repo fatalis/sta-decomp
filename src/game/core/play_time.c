@@ -11,11 +11,6 @@ typedef struct {
     P p[4];
 } Q;
 
-extern Rec8a play_time_sbss_00202388;
-extern Rec8a play_time_sbss_00202398;
-extern Rec8a play_time_sbss_00202380;
-extern Rec8a play_time_sbss_002023A0;
-
 static s32 PlayTime_DiffNow(void);
 
 Rec8a play_time_sbss_002023A0;

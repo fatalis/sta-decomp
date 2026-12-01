@@ -1,8 +1,6 @@
 #include "common.h"
 #include "game/core.h"
 
-extern s32 game_main_sbss_00201E94;
-
 s32 Res_ReleaseHandle(ResTask *o) {
     return File_WaitRead(o->file, 0);
 }
@@ -25,7 +23,7 @@ s32 Res_Open(ResTask *o, s8 *name) {
     o->file = h;
     o->size = File_GetSize(h);
     o->remaining = o->size;
-    o->unk_34 = game_main_sbss_00201E94;
+    o->unk_34 = frame_counter;
     File_GetEntry(o->file, &o->lz.entry);
     return 1;
 }

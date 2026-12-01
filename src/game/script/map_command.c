@@ -53,7 +53,6 @@ typedef struct {
 } BF_53_1_1;
 
 extern u8 door_sbss_00202030[4];
-extern s32 game_main_sbss_00201E94;
 extern Mtx matrix_from_data_001F2170;
 
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
@@ -1031,7 +1030,7 @@ void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o) {
 void MapCmd_GetTimer(ScriptCmd *a) {
     s32 *p = Script_GetArgPtr((void *)a, 0);
 
-    *p = game_main_sbss_00201E94;
+    *p = frame_counter;
 }
 
 void MapCmd_WaitEvent(ScriptCmd *p) {

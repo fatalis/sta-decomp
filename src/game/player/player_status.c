@@ -2,8 +2,6 @@
 #include "game/player.h"
 #include "game/sound.h"
 
-extern u32 game_main_sbss_00201E94;
-
 void Player_UpdateStatusEffects(void) {
     StatusSeInterval t;
     ActorCtl *s0;
@@ -24,12 +22,12 @@ void Player_UpdateStatusEffects(void) {
         } else {
             v = 0;
         }
-        if (v != 0 && game_main_sbss_00201E94 % t.w[v - 1] == 0) {
+        if (v != 0 && frame_counter % t.w[v - 1] == 0) {
             Player_PlayStatusSe(2);
         }
         a = s0->worst_status;
         if (a != -1) {
-            if (game_main_sbss_00201E94 % t.w[s0->worst_status_level - 1] == 0) {
+            if (frame_counter % t.w[s0->worst_status_level - 1] == 0) {
                 Player_PlayStatusSe(a);
             }
         }
@@ -41,7 +39,7 @@ void Player_UpdateStatusEffects(void) {
         m = q->summary.hp;
         if (m <= n) {
             vol = 0x7F - (m << 6) / n;
-            if (game_main_sbss_00201E94 % (m * 10 / n + 20) == 0) {
+            if (frame_counter % (m * 10 / n + 20) == 0) {
                 Snd_PlaySe(300, vol);
                 Vibe_StartA(0.8f, 1.0f, 0.0f, 0.2f, 2.0f);
             }

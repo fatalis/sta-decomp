@@ -6,8 +6,6 @@
 #include "sdk/libgraph.h"
 #include "sdk/libcdvd.h"
 
-extern ArcDir file_bss_002F20C0;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 FileHandle file_bss_0030A0D0[0x10];

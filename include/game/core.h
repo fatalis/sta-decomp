@@ -370,6 +370,7 @@ typedef struct {
     u16 unk_1C_10 : 6;
 } ResQueue;
 
+extern u32 frame_counter; /* frames run since boot (Game_MainLoop, Loading_Loop) */
 extern ResQueue res_queue;
 extern ResIo res_io;
 extern s32 res_queue_started;
@@ -548,6 +549,11 @@ void PlayTime_Pause(void);
 void PlayTime_Resume(void);
 s32 PlayTime_Tick(void);
 s32 Timer_GetTicks(void);
+
+extern volatile s32 timer_ticks_sbss_00202020; /* timer 0 interrupts since the last Timer_Update */
+extern volatile s32 timer_init_sbss_0020201C;
+extern volatile s32 timer_init_sbss_00202024;
+
 void Timer_Update(void);
 void func_00100000(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */

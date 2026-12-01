@@ -6,8 +6,6 @@
 #include "game/ui.h"
 #include "game/sound.h"
 
-extern u32 game_main_sbss_00201E94;
-
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     PlayerData *p = PlayerData_Get();
     ItemDefinition *base = Item_GetTable();
@@ -79,13 +77,13 @@ void Player_UpdateEquipEffects(void) {
     u8 c;
     PlayerData *p;
 
-    if (Player_GetEquipEffect(8, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(8, &c, 0, 0) && c && frame_counter % c == 0) {
         Player_AddHp(1);
     }
-    if (Player_GetEquipEffect(9, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(9, &c, 0, 0) && c && frame_counter % c == 0) {
         Player_AddHp(-1);
     }
-    if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && frame_counter % c == 0) {
         p = PlayerData_Get();
         p->summary.mp++;
         if (p->summary.mp < 0) {
@@ -95,7 +93,7 @@ void Player_UpdateEquipEffects(void) {
             p->summary.mp = p->summary.mp_max;
         }
     }
-    if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
+    if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && frame_counter % c == 0) {
         p = PlayerData_Get();
         p->summary.mp--;
         if (p->summary.mp < 0) {
@@ -288,7 +286,7 @@ void Player_UpdateStatusDamage(void) {
     r = Player_GetBodyState();
     n = 0;
     d = 0;
-    if (game_main_sbss_00201E94 % 30 == 0 && r != NULL) {
+    if (frame_counter % 30 == 0 && r != NULL) {
         switch (lvlA()) {
         case 1:
             n = 3;

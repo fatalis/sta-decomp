@@ -13,7 +13,7 @@
 #define SADR 0x80
 #define SPR 0x70000000
 
-extern s32 dma_bss_00483100[0xc00];
+s32 dma_bss_00483100[0xc00];
 
 static inline void Dma_Wait(void) {
     DMA_WAIT_CPCOND0();
@@ -110,6 +110,3 @@ void Dma_SprInit(void) {
 void Dma_ClearBuffer(void) {
     memset(dma_bss_00483100, 0, 0x3000);
 }
-
-/* .bss */
-s32 dma_bss_00483100[0xc00];

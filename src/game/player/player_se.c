@@ -7,8 +7,6 @@
 #include "game/math.h"
 #include "game/sound.h"
 
-extern s32 game_main_sbss_00201E94;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B5DC0[0x4];
 f32 D_004B5DB0[0x4];
@@ -217,8 +215,7 @@ s8 Player_ThrowItem(void) {
         player_se_sbss_002022F8 = 0;
         break;
     case 2:
-        Player_GetHandMatrix(
-                (f32 *)m, (s32)player_se_sbss_002022F0, 0, (u32)game_main_sbss_00201E94);
+        Player_GetHandMatrix((f32 *)m, (s32)player_se_sbss_002022F0, 0, frame_counter);
         Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
                 player_se_sbss_002022F0, m);
         if (player_se_sbss_002022F8 < 0xF) {
@@ -257,8 +254,7 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, Vec *arg2, Vec *arg3) {
     }
     player_se_sbss_002022F0 = ItemObj_SpawnAt(arg0, arg2, arg3);
     if (player_se_sbss_002022F0 != NULL) {
-        Player_GetHandMatrix(
-                (f32 *)sp50, (s32)player_se_sbss_002022F0, 1, (u32)game_main_sbss_00201E94);
+        Player_GetHandMatrix((f32 *)sp50, (s32)player_se_sbss_002022F0, 1, frame_counter);
         sceVu0CopyVector(&player_se_sbss_002022F0->pos, sp80);
         ItemObj_GetMatrix(player_se_sbss_002022F0, player_se_sbss_002022F0);
         sceVu0CopyVector(D_004B5DB0, arg2);
@@ -295,8 +291,7 @@ s32 Player_DropItem(void) {
         if (player_se_sbss_002022F8 < 0xF) {
             player_se_sbss_002022F8++;
         }
-        Player_GetHandMatrix(
-                (f32 *)buf, (s32)player_se_sbss_002022F0, 0, (u32)game_main_sbss_00201E94);
+        Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 0, frame_counter);
         Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
                 player_se_sbss_002022F0, buf);
         if (map_command_bss_00317238[0] & 0x2000) {
@@ -306,8 +301,7 @@ s32 Player_DropItem(void) {
         }
         break;
     case 3:
-        Player_GetHandMatrix(
-                (f32 *)buf, (s32)player_se_sbss_002022F0, 1, (u32)game_main_sbss_00201E94);
+        Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 1, frame_counter);
         Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
                 player_se_sbss_002022F0, buf);
         player_se_sbss_002022F8++;
