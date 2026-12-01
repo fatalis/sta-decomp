@@ -1,5 +1,6 @@
 #include "game/collision.h"
 #include "game/data.h"
+#include "game/mdl.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
@@ -19,39 +20,6 @@ typedef struct {
     u8 pad[0x178];
     Sel *sel;
 } Ctx;
-
-typedef struct {
-    u8 pad[0x10];
-    s32 *x10;
-    u16 x14;
-    u16 x16;
-    u16 x18;
-    u16 x1A;
-    u16 x1C;
-    u8 pad1E[0x22];
-    u8 x40[1];
-} H_Coll_QueryMapCells;
-
-typedef struct {
-    H_Coll_QueryMapCells *m;
-} O;
-
-typedef struct {
-    O *o;
-    u8 pad4[2];
-    u16 x6;
-    u8 pad8[0x38];
-    s8 x40[1];
-} A0;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10[8];
-    u8 pad30[0x20];
-} G;
 
 typedef struct {
     u16 n[8];
@@ -107,8 +75,8 @@ static inline s32 inr(Vec *c, f32 r) {
     return sceVu0InnerProduct(c, c) <= r;
 }
 
-void Coll_QueryMapCells(
-        Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s32 *pcnt, s32 x6, s32 x7, Ctx *ctx, s32 skip) {
+void Coll_QueryMapCells(Vec *o, MdlInst *a, Ray *ray, u8 mask, s32 mode, s32 *pcnt, s32 x6, s32 x7,
+        Ctx *ctx, s32 skip) {
     Vec X;
     Vec Y;
     Mtx M;
@@ -116,17 +84,17 @@ void Coll_QueryMapCells(
     Vec C;
     Vec B;
     f32 best;
-    H_Coll_QueryMapCells *h;
+    MdlRes *h;
     s32 base;
     u32 k;
-    u8 *tbl;
+    MdlHitGroup *tbl;
     Q *q;
     u8 *base2;
     s32 j;
-    u8 *s;
+    MdlFrame *s;
     Sel *sl;
     u32 idx;
-    G *g;
+    MdlHitGroup *g;
     s32 i;
     u8 *e;
     s32 c0;
@@ -138,20 +106,22 @@ void Coll_QueryMapCells(
     s32 ok;
     f32 r;
 
-    h = a->o->m;
+    h = *a->res;
     if (pcnt) {
         *pcnt = 0;
     }
     best = r = 1.0f + ray->r / ray->w;
     memset(o, 0, 0x40);
-    base = *h->x10;
-    tbl = (u8 *)((s32)h + 0x40) + h->x14 * 16 + h->x16 * 8 + h->x18 * 4;
+    base = (s32)h->file->addr;
+    tbl = (MdlHitGroup *)((u8 *)((s32)h + 0x40) + h->mesh_count * 16 + h->motion_count * 8 +
+                          h->track_count * 4);
     for (k = 0; k < 8; k++) {
         if (!((1 << k) & mask)) {
             continue;
         }
-        for (j = skip != 0; j < a->x6; j++) {
-            s = (u8 *)((s32)a + 0x40) + sfx_all_sbss_00201F2C * (a->x6 * 0x140 + 0x200);
+        for (j = skip != 0; j < a->bone_count; j++) {
+            s = (MdlFrame *)((s32)a->data +
+                             sfx_all_sbss_00201F2C * (a->bone_count * 0x140 + 0x200));
             if (ctx) {
                 sl = &ctx->sel[j];
                 if (!sl->f.b0) {
@@ -161,24 +131,24 @@ void Coll_QueryMapCells(
                     continue;
                 }
             }
-            idx = s[j * 0x140 + 0x332];
+            idx = (s->bones + 1)[j].coll_mesh;
             if (idx == 0xFF) {
                 continue;
             }
-            if (idx >= h->x1C) {
+            if (idx >= h->hitg_count) {
                 continue;
             }
-            sceVu0CopyMatrix(&M, s + (j + 1) * 0x140 + 0xC0);
-            g = (G *)(tbl + idx * 0x50);
-            if (!g->x0) {
+            sceVu0CopyMatrix(&M, &s->bones[j + 1].m);
+            g = &tbl[idx];
+            if (!g->hitg_offset) {
                 continue;
             }
-            if (!g->x10[k]) {
+            if (!g->hitg_offsets[k]) {
                 continue;
             }
-            q = (Q *)(base + g->x0);
-            it = (Item *)(base + g->x10[k]);
-            base2 = (u8 *)(base + g->x4);
+            q = (Q *)(base + g->hitg_offset);
+            it = (Item *)(base + g->hitg_offsets[k]);
+            base2 = (u8 *)(base + g->unk_4);
             sceVu0CopyVector(&C, (u8 *)q + k * 16 + 0x20);
             C.w = 1.0f;
             sceVu0ApplyMatrix(&C, &M, &C);

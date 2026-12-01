@@ -49,7 +49,7 @@ extern MapObjArea *map_object_all_sbss_002022D4;
 
 void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
-void MapObj_CheckProximity(MapObjEntry *, s32 *, s32, s32);
+void MapObj_CheckProximity(MapObjEntry *, MapObjState *, s32, s32);
 void Trap_SetState(f32, f32, MapObjArea *, s32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
 void Trap_Update(MapObjArea *, s32, f32, f32);
@@ -81,13 +81,13 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     MapObjEntry *a;
     MapObjState *b;
     MapObjNode *c;
-    s32 **h;
+    MdlInst **h;
     MdlInst *hh;
     MdlRes **x;
     s32 flag;
     MapObjState *b2;
     MapObjEntry *a2;
-    s8 *sk;
+    MdlFrame *sk;
     f32 r;
     u8 t;
     u16 id;
@@ -113,8 +113,8 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         } else {
             h = e->model;
         }
-        hh = (MdlInst *)*h;
-        x = *(MdlRes ***)hh;
+        hh = *h;
+        x = hh->res;
         sceVu0CopyVector(&hh->unk_30, &o->offset);
         if (o->unk_20 != 0) {
             b->unk_9 = 2;
@@ -131,9 +131,9 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
                 break;
             }
             if (a2->flags.b6 == 2) {
-                sk = (s8 *)Mdl_GetFrameData(b2->model);
+                sk = Mdl_GetFrameData(b2->model);
                 Player_GetPos(&v);
-                if (Vec_DistB(&v, sk + 0x230) <= (f32)a2->unk_2A) {
+                if (Vec_DistB(&v, &sk->bones[1].m.m[3]) <= (f32)a2->unk_2A) {
                     MapObj_SetAnimFrame(o, i, 0xB, 0, 0.0f, 1.0f);
                     b2->b22 = 1;
                     MapState_SetField(o->id, i, 1);
@@ -209,11 +209,11 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             map_object_all_sbss_002022D4 = o;
             Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prev_frame, Trap_Attack);
         }
-        sk = (s8 *)Mdl_GetFrameData(h);
+        sk = Mdl_GetFrameData(h);
         if (!b->b20 && b->b19 && !b->status && c->flags.f.b6) {
             sceVu0CopyVector(&b->unk_70, &c->unk_20);
             b->unk_70.w = 1.0f;
-            sceVu0ApplyMatrix(&b->unk_70, sk + 0x200, &b->unk_70);
+            sceVu0ApplyMatrix(&b->unk_70, &sk->bones[1].m, &b->unk_70);
             b->unk_70.w = c->unk_20.w * b->unk_60;
         }
         if (!o->flags.f.b4 && a->flags.b4 && (id = c->unk_08) != 0) {
@@ -225,9 +225,9 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         }
         if (b->sfx != 0) {
             if (c->unk_02 < (*x)->mesh_count) {
-                Sfx_SetTransform(b->sfx, sk + (c->unk_02 + 1) * 0x140 + 0xC0);
+                Sfx_SetTransform(b->sfx, &sk->bones[c->unk_02 + 1].m);
             } else {
-                Sfx_SetTransform(b->sfx, sk + 0x200);
+                Sfx_SetTransform(b->sfx, &sk->bones[1].m);
             }
         }
     }

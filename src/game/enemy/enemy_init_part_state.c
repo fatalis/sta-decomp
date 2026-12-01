@@ -1,25 +1,13 @@
 #include "actor.h"
 
-typedef struct {
-    u8 padBits : 6;
-    u8 active : 1;
-    u8 lastBit : 1;
-} PartFlags;
-
 extern s32 sfx_all_sbss_00201F2C;
 
-enum {
-    PART_STRIDE = 0x140,
-    BANK_HEADER_SIZE = 0x200,
-    PART_FLAGS_OFFSET = 0x1F8
-};
-
 static inline s32 bankSize(MdlInst *model) {
-    return model->bone_count * PART_STRIDE + BANK_HEADER_SIZE;
+    return model->bone_count * 0x140 + 0x200;
 }
 
-static inline PartFlags *partFlags(u8 *bank, s32 index) {
-    return (PartFlags *)(bank + index * PART_STRIDE + PART_FLAGS_OFFSET);
+static inline MdlBoneFlags *partFlags(u8 *frame, s32 index) {
+    return &((MdlFrame *)frame)->bones[index].flags;
 }
 
 void Enemy_InitPartState(Actor *actor, u8 index) {
@@ -37,12 +25,12 @@ void Enemy_InitPartState(Actor *actor, u8 index) {
     otherData = (*actor->body->inst)->data;
     otherIndex = actor->part_defs[index]->unk_2A + 1;
     otherBase = otherData + !sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
-    if (partFlags(currentData + currentOffset, currentIndex)->active ||
-            partFlags(otherBase, otherIndex)->active) {
+    if (partFlags(currentData + currentOffset, currentIndex)->detached ||
+            partFlags(otherBase, otherIndex)->detached) {
         u8 i;
 
-        partFlags(currentData + currentOffset, currentIndex)->active = 0;
-        partFlags(otherBase, otherIndex)->active = 0;
+        partFlags(currentData + currentOffset, currentIndex)->detached = 0;
+        partFlags(otherBase, otherIndex)->detached = 0;
         count = actor->unk_80;
         for (i = 0; i < count; i++) {
             if (actor->pad_520[i] == index) {

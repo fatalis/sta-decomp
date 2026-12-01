@@ -799,7 +799,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     Vec d;
     Vec c;
     f32 len;
-    s8 *s;
+    MdlFrame *s;
 
     o = o0;
     played = 0;
@@ -871,9 +871,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     }
     if (o->sfx_weapon) {
         if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < (*r)->mesh_count) {
-            s = (s8 *)Mdl_GetFrameData(o->mdl);
-            Sfx_SetTransform(
-                    (void *)o->sfx_weapon, s + (en->weapon_ex.sfx_mesh + 1) * 0x140 + 0xC0);
+            s = Mdl_GetFrameData(o->mdl);
+            Sfx_SetTransform((void *)o->sfx_weapon, &s->bones[en->weapon_ex.sfx_mesh + 1].m);
         } else {
             Sfx_SetTransform((void *)o->sfx_weapon, o);
         }
@@ -887,8 +886,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         if (*p) {
             k = &en->armour_ex.sfx_mesh[h][l];
             if (*k > -1 && *k < (*r)->mesh_count) {
-                s = (s8 *)Mdl_GetFrameData(o->mdl);
-                Sfx_SetTransform((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
+                s = Mdl_GetFrameData(o->mdl);
+                Sfx_SetTransform((void *)(*p), &s->bones[*k + 1].m);
             } else {
                 Sfx_SetTransform((void *)(*p), o);
             }

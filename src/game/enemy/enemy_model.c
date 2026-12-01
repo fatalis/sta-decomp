@@ -42,7 +42,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     if (p->inst_handle != NULL) {
         p->inst = *p->inst_handle;
     }
-    p->frame = (s8 *)Mdl_GetFrameData(p->inst_handle);
+    p->frame = Mdl_GetFrameData(p->inst_handle);
     r = &p->base->rot.x;
     *r = WRAPV(p->base->rot.x, *r);
     r = &p->base->rot.y;
@@ -102,7 +102,7 @@ s32 EnemyType_LoadTable(MemPool *pool) {
 void Enemy_UpdateSfxTransform(Actor *arg0) {
     f32 mtx[16];
     f32 tmp[16];
-    s8 *v;
+    MdlFrame *v;
     s32 i;
     ActorEffectDef *e;
     s32 off;
@@ -119,11 +119,12 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
             i = 0;
             off = 0;
             off4 = 0;
-            v = (s8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
+            v = (MdlFrame *)((s32)h->data +
+                             sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
             do {
                 e = ((ActorDef *)((s8 *)o->def + off))->effects;
                 if (e->sfx_id != 0) {
-                    sceVu0CopyMatrix(mtx, v + (e->part + 1) * 0x140 + 0xC0);
+                    sceVu0CopyMatrix(mtx, &v->bones[e->part + 1].m);
                     Mtx_Compose(tmp, &e->pos, &e->rot, &e->scale);
                     sceVu0MulMatrix(mtx, mtx, tmp);
                     Sfx_SetTransform(((ActorBody *)((s8 *)o->body + off4))->effects[0], mtx);

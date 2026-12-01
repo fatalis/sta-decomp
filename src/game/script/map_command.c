@@ -828,7 +828,7 @@ void MapCmd_PlaySeAt(ScriptCmd *o) {
 void MapCmd_PlaySeOnObject(ScriptCmd *o) {
     MapObjArea **s;
     MapObjArea *c;
-    s8 *t;
+    MdlFrame *t;
     s32 *w;
     s32 r;
     Rec8b v;
@@ -850,10 +850,11 @@ void MapCmd_PlaySeOnObject(ScriptCmd *o) {
         if (s) {
             r = MapObj_GetNodeIndex(o->args[3].v.uc, o->args[4].v.us);
             if (r >= 0) {
-                t = (s8 *)Mdl_GetFrameData((void *)(*(s32 *)(((s8 *)c->states) + r * 0x80 + 0x40)));
+                t = Mdl_GetFrameData(((MapObjState *)((s8 *)c->states + r * 0x80))->model);
                 if (t) {
                     w = Script_GetArgPtr(o, 2);
-                    *w = Snd_PlaySeAtHandle(o->args[0].v.i, o->args[1].v.i, s, t + 0x230 - (s8 *)c);
+                    *w = Snd_PlaySeAtHandle(
+                            o->args[0].v.i, o->args[1].v.i, s, (s8 *)&t->bones[1].m.m[3] - (s8 *)c);
                     k = *w;
                     v.x = o->args[5].v.f;
                     v.z = o->args[6].v.f;
@@ -880,7 +881,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
     MapObjArea **h;
     MapObjArea *o;
     s32 i;
-    s8 *r;
+    MdlFrame *r;
     s32 q;
     Float2 p;
 
@@ -906,11 +907,11 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
     if (i < 0) {
         return;
     }
-    r = (s8 *)Mdl_GetFrameData(*(MdlInst ***)((s8 *)o->states + i * 128 + 0x40));
+    r = Mdl_GetFrameData(((MapObjState *)((s8 *)o->states + i * 0x80))->model);
     if (r == 0) {
         return;
     }
-    q = Snd_PlaySeAtHandle(a->args[0].v.i, a->args[1].v.i, h, r + 0x230 - (s8 *)o);
+    q = Snd_PlaySeAtHandle(a->args[0].v.i, a->args[1].v.i, h, (s8 *)&r->bones[1].m.m[3] - (s8 *)o);
     p.a = a->args[4].v.f;
     p.b = a->args[5].v.f;
     if (a->args[4].v.f != -1.0f) {
@@ -1461,7 +1462,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
     s32 idx;
     s8 *o;
     s8 *e;
-    s8 *mm;
+    MdlFrame *mm;
     ActorCtl *p;
 
     out = Script_GetArgPtr(a0, 2);
@@ -1471,12 +1472,12 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
         if (o != NULL) {
             e = *(s8 **)(o + 0x180) + idx * 0x80;
             if (e != NULL) {
-                mm = (s8 *)Mdl_GetFrameData((void *)(*(s32 *)(e + 0x40)));
+                mm = Mdl_GetFrameData(((MapObjState *)e)->model);
                 if (mm != NULL) {
                     p = &player_sbss_002022E4->body->ctl;
                     if (p != NULL) {
                         sceVu0CopyVector(&b, &p->pos);
-                        sceVu0CopyMatrix(&m, mm + 0x200);
+                        sceVu0CopyMatrix(&m, &mm->bones[1].m);
                         sceVu0SubVector(&a, &m.m[3], &b);
                         *out = sqrtf(sceVu0InnerProduct(&a, &a));
                     }

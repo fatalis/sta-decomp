@@ -780,7 +780,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     ActorCtl *q;
     ActorCtl *s;
     s32 o394;
-    s8 *t;
+    MdlFrame *t;
     s32 i;
     s32 o395;
     u8 buf[0x38];
@@ -878,9 +878,9 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     }
     Player_UpdateEquipSounds(a0);
     if (a0 != 0 && (((Flags8 *)a0)[0x5A0].b & 1) && ((Flags8 *)a0)[0x5A0].f.b2) {
-        t = Mdl_GetFrameData((void *)(*(s32 *)((s8 *)a0->body + 0xB0)));
+        t = Mdl_GetFrameData(a0->body->inst);
         for (i = 0; i < a0->unk_78; i++) {
-            ((Flags8 *)(t + (i + 1) * 0x140))[0x1F8].f.b3 = !Player_GetEquipSlot(i);
+            t->bones[i + 1].flags.hidden = !Player_GetEquipSlot(i);
         }
     }
     if (!Game_GetBusy() && !mode()) {
@@ -2650,10 +2650,10 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         p->unk_3AE = r * -(rand() % 2);
     }
     Mdl_AnimateWrap(p->inst, p->inst->motion, p->inst->frame);
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += 25.0f;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].z += -5.0f;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].x += p->unk_3AD;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += p->unk_3AE;
+    p->frame->bones[2].base.m[3].y += 25.0f;
+    p->frame->bones[2].base.m[3].z += -5.0f;
+    p->frame->bones[2].base.m[3].x += p->unk_3AD;
+    p->frame->bones[2].base.m[3].y += p->unk_3AE;
     sceVu0RotMatrixX(&m1, &matrix_from_data_001F2170, WRAP(WRAP(-1.0f * p->body->unk_30.x)));
     m1.m[3].w = 1.0f;
     sceVu0CopyMatrix(&m2, &matrix_from_data_001F2170);
@@ -2665,13 +2665,11 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         }
     }
     if (p->status->flags.f.b0) {
-        ((MdlFrame *)p->frame)->bones[2].base.m[0].x *= -1.0f;
+        p->frame->bones[2].base.m[0].x *= -1.0f;
     }
-    sceVu0MulMatrix(
-            &((MdlFrame *)p->frame)->bones[2].base, &m1, &((MdlFrame *)p->frame)->bones[2].base);
-    sceVu0MulMatrix(
-            &((MdlFrame *)p->frame)->bones[2].base, &m2, &((MdlFrame *)p->frame)->bones[2].base);
-    sceVu0CopyMatrix(&((MdlFrame *)p->frame)->bones[1].base, &p->body->m.m[0]);
+    sceVu0MulMatrix(&p->frame->bones[2].base, &m1, &p->frame->bones[2].base);
+    sceVu0MulMatrix(&p->frame->bones[2].base, &m2, &p->frame->bones[2].base);
+    sceVu0CopyMatrix(&p->frame->bones[1].base, &p->body->m.m[0]);
     Mdl_UpdateBoneMatricesCur(p->inst, &matrix_from_data_001F2170);
     if (ItemType_GetRangedKind(p->unk_39C)) {
         if (ItemType_IsBow(p->unk_39C)) {
@@ -2711,11 +2709,10 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
 void Player_UpdateArmBones(Actor *a0) {
     ActorCtl *p;
     s32 i;
-    s8 *e;
-    s8 **h;
+    MdlFrame *e;
+    MdlInst *h;
     s8 *o;
-    s32 off;
-    s8 **l;
+    MdlInst **l;
     s32 c;
     f32 v[16];
 
@@ -2723,9 +2720,9 @@ void Player_UpdateArmBones(Actor *a0) {
     o = a0->body->ctl.unk_3C0;
     if (o != NULL) {
         if (Item_GetType(*(s16 *)(o + 0x9C)) == 9 || Item_GetType(*(s16 *)(o + 0x9C)) == 0xC) {
-            sceVu0CopyMatrix(o, p->frame + 0x14C0);
+            sceVu0CopyMatrix(o, &p->frame->bones[16].m);
         } else {
-            sceVu0CopyMatrix(o, p->frame + 0x2640);
+            sceVu0CopyMatrix(o, &p->frame->bones[30].m);
         }
     }
     o = p->unk_3C4;
@@ -2733,31 +2730,28 @@ void Player_UpdateArmBones(Actor *a0) {
         if (p->unk_39C == 0xA || p->unk_39C == 0xE) {
             sceVu0CopyMatrix(v, (f32 *)&matrix_from_data_001F2170);
             v[0] = -1.0f;
-            sceVu0MulMatrix(o, p->frame + 0x2640, v);
+            sceVu0MulMatrix(o, &p->frame->bones[30].m, v);
         } else {
-            sceVu0CopyMatrix(o, p->frame + 0x2640);
+            sceVu0CopyMatrix(o, &p->frame->bones[30].m);
         }
     }
     o = p->unk_3C8;
     if (o != NULL) {
-        l = *(s8 ***)(o + 0x84);
+        l = *(MdlInst ***)(o + 0x84);
         if (l != NULL) {
-            h = (s8 **)*l;
+            h = *l;
             e = Mdl_GetFrameData(l);
             c = 0;
             i = 0;
-            if (i < *(u16 *)(*(s8 **)*h + 0x14)) {
-                off = 0;
+            if (i < (*h->res)->mesh_count) {
                 do {
-                    sceVu0CopyMatrix(e + 0xC0, p->frame + off + 0xC0);
-                    ((Bits8 *)(e + 0x1F8))->b5 = c;
-                    ((Bits8 *)(e + 0x1F8))->b2 = c;
+                    sceVu0CopyMatrix(&e->bones[i].m, &p->frame->bones[i].m);
+                    e->bones[i].flags.tree_hidden = c;
+                    e->bones[i].flags.unk_0_2 = c;
                     i++;
-                    off += 0x140;
-                    e += 0x140;
-                } while (i < *(u16 *)(*(s8 **)*h + 0x14));
+                } while (i < (*h->res)->mesh_count);
             }
-            ((Bits8 *)((s8 *)h + 0x25))->b0 = 1;
+            h->c0 = 1;
         }
     }
 }

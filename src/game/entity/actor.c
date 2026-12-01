@@ -129,8 +129,8 @@ void Actor_UpdateBones(Actor *a) {
     done = 0;
     h = a->body->ctl.inst;
     s7 = &a->body->ctl;
-    bones = (MdlBone *)((u8 *)((s32)h + 0x40) +
-                        sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0);
+    bones = ((MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200)))
+                    ->bones;
     c = h->b6;
     if (c) {
         h->b6--;
@@ -286,8 +286,8 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
         }
     }
     h = a->body->ctl.inst;
-    e = (MdlBone *)((s8 *)((s32)h + 0x40) +
-                    sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0);
+    e = ((MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200)))
+                ->bones;
     sceVu0AddVector(&e[1].base.m[3], &e[1].base.m[3], m);
     i = 1;
     if (i < h->bone_count + 1) {
@@ -885,18 +885,19 @@ static inline ActorPart *getEnt(Actor *a, u8 i) {
 }
 
 void Combat_UpdateAttack(
-        Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack *arg3, f32 *arg4, s32 arg5) {
+        MdlInst *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack *arg3, f32 *arg4, s32 arg5) {
     Actor *a;
     ActorPart *e;
     Vec *v;
     f32 *p;
-    s8 *base;
+    MdlFrame *base;
     Attack tmp;
     Buf buf;
 
     a = ActorList_GetCount();
     e = Enemy_GetPart(a, a->unk_82[arg2 + 0x18]);
-    base = (s8 *)((s32)arg0 + 0x40) + sfx_all_sbss_00201F2C * (arg0->h6 * 0x140 + 0x200);
+    base = (MdlFrame *)((s32)arg0->data +
+                        sfx_all_sbss_00201F2C * (arg0->bone_count * 0x140 + 0x200));
     v = &e->unk_20.m[2];
     p = arg4 + arg3->hE + arg3->bC;
     sceVu0CopyVector(&e->unk_60, v);
@@ -906,10 +907,10 @@ void Combat_UpdateAttack(
             Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);
             v[1].w = Player_ClampPitch(v[1].w);
         }
-        Actor_TransformRay(v, v + 1, base + ((u8)arg2 + 1) * 0x140 + 0xC0, v, v + 1);
+        Actor_TransformRay(v, v + 1, &base->bones[(u8)arg2 + 1].m, v, v + 1);
     } else {
         Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);
-        Actor_TransformRay(v, v + 1, base + ((u8)arg2 + 1) * 0x140 + 0xC0, v, v + 1);
+        Actor_TransformRay(v, v + 1, &base->bones[(u8)arg2 + 1].m, v, v + 1);
     }
     if (arg5 != 0) {
         Enemy_Set5B0b6(a, 1);
@@ -1380,7 +1381,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         sceVu0CopyVector(p->ground_ray.end, &tmp);
     }
     {
-        MdlFrame *tb = (MdlFrame *)p->frame;
+        MdlFrame *tb = p->frame;
         f32 d = tb->bones[p->body->unk_B5 + 1].m.m[3].y - tb->bones[p->body->unk_B4 + 1].m.m[3].y;
 
         if (d < -80.0f) {

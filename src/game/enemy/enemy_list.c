@@ -31,16 +31,11 @@ typedef struct {
 } Tbl;
 
 typedef struct {
-    u8 pad[0x40];
-    s32 id;
-} Inf;
-
-typedef struct {
     u8 pad0[0xC0];
     Tbl *tbl;
     s32 padC4;
     Elem *cur;
-    Inf *inf;
+    MapObjState *inf;
     Mtx_Enemy_GetAttachMatrix m;
     s32 x110;
     s32 x114;
@@ -382,16 +377,16 @@ u8 Enemy_GetAttachMatrix(u16 *flag, Arg *a, Mtx_Enemy_GetAttachMatrix out) {
     Mtx_Enemy_GetAttachMatrix m1;
     Mtx_Enemy_GetAttachMatrix m2;
     Mtx_Enemy_GetAttachMatrix m3;
-    s8 *p;
+    MdlFrame *p;
     u8 i;
     u8 j;
     u8 changed = 0;
 
     sceVu0CopyMatrix(out, matrix_from_data_001F2170);
     if (a->obj->cur != NULL) {
-        p = Mdl_GetFrameData((void *)a->obj->inf->id);
+        p = Mdl_GetFrameData(a->obj->inf->model);
         sceVu0CopyMatrix(m1, a->obj->m);
-        sceVu0CopyMatrix(m2, (f32(*)[4])(p + 0x200));
+        sceVu0CopyMatrix(m2, &p->bones[1].m);
         sceVu0CopyMatrix(a->obj->m, m2);
         if (a->obj->x114 == a->obj->x110) {
             for (i = 0; i < 4; i++) {
@@ -1006,7 +1001,7 @@ void Enemy_Spawn(Actor **pp) {
     u8 buf[0x100];
     Actor *a;
     ActorBody *b;
-    s8 *base;
+    MdlFrame *base;
     MdlRes **p4;
     s32 i;
     u8 *bs;
@@ -1057,10 +1052,10 @@ void Enemy_Spawn(Actor **pp) {
         }
     }
     m = b->inst[0];
-    base = (s8 *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
+    base = (MdlFrame *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
     Mdl_UpdateBoneMatricesCur(m, matrix_from_data_001F2170);
-    sceVu0CopyVector(&v0, base + (b->unk_B5 + 1) * 0x140 + 0xF0);
-    sceVu0CopyVector(&v1, base + (b->unk_B4 + 1) * 0x140 + 0xF0);
+    sceVu0CopyVector(&v0, &base->bones[b->unk_B5 + 1].m.m[3]);
+    sceVu0CopyVector(&v1, &base->bones[b->unk_B4 + 1].m.m[3]);
     b->height = v0.y - v1.y;
     if (((Fn *)enemy_list_data_001F33A0)[a->id] != 0) {
         ((Fn *)enemy_list_data_001F33A0)[a->id](a, 0.0f);

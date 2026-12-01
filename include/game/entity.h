@@ -18,13 +18,6 @@ typedef struct {
 } Key_Combat_UpdateAttack;
 
 typedef struct {
-    u8 pad[6];
-    u16 h6;
-    u8 pad8[0x38];
-    s8 x40[1];
-} Arg0;
-
-typedef struct {
     u8 pad[8];
     u16 h8;
     u8 pA[4];

@@ -88,9 +88,9 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
             }
         }
     }
-    sceVu0SubVector(&v, s->frame + 0x2B0, &s->body->unk_A0);
-    sceVu0CopyVector(&s->body->unk_A0, s->frame + 0x2B0);
-    sceVu0CopyMatrix(s->frame + 0x280, ((s8 *)s->body) + 0x60);
+    sceVu0SubVector(&v, &s->frame->bones[1].base.m[3], &s->body->unk_A0);
+    sceVu0CopyVector(&s->body->unk_A0, &s->frame->bones[1].base.m[3]);
+    sceVu0CopyMatrix(&s->frame->bones[1].base, ((s8 *)s->body) + 0x60);
     Actor_UpdateBones(a0);
     sceVu0ApplyMatrix(&s->unk_A0, &s->unk_60.m[0], &v);
     sceVu0AddVector(&s->pos, &s->pos, &s->unk_A0);
@@ -209,7 +209,7 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         sceVu0ApplyMatrix(&V, &e->unk_E0, &e->unk_120);
         sceVu0MulMatrix(&M, &M, &e->unk_E0);
         sceVu0AddVector(&M.m[3], &e->unk_A0, &V);
-        sceVu0CopyMatrix(S->frame + (n + 1) * 0x140 + 0x100, &M);
+        sceVu0CopyMatrix(&S->frame->bones[n + 1].detached_parent, &M);
         if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)->y <= 5000.0f)) {
             Enemy_HidePart(a, id);
             e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)->y;
@@ -321,7 +321,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
         Q.p = 0;
         if ((u8)Enemy_GetCollider(a, i, &P.p, &Q.p)) {
             e = Enemy_GetPartValue(a, a->unk_82[i]);
-            sceVu0CopyMatrix(&M, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
+            sceVu0CopyMatrix(&M, &s->frame->bones[e->unk_2A + 1].m);
             sceVu0CopyVector(Q.p, P.p);
             sceVu0CopyVector(&V, &e->unk_A0);
             V.w = 1.0f;
@@ -353,7 +353,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             sceVu0CopyVector(&s->parts[j].unk_20.m[1], &s->parts[j].unk_10);
             g = &s->parts[j];
             b = &g->unk_10;
-            sceVu0CopyMatrix(&M3, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
+            sceVu0CopyMatrix(&M3, &s->frame->bones[e->unk_2A + 1].m);
             sceVu0CopyVector(&g->unk_0, &e->unk_0);
             g->unk_0.w = 1.0f;
             sceVu0CopyVector(b, &e->unk_10);

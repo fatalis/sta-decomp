@@ -70,7 +70,7 @@ s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
         t = PI + s->body->rot.y;
         yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
-        sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData(e->model) + 0x200);
+        sceVu0CopyMatrix(m, &Mdl_GetFrameData(e->model)->bones[1].m);
         sceVu0SubVector(&q, &m[3], &p);
         {
             f32 d = sqrtf(sceVu0InnerProduct(&q, &q));
@@ -279,7 +279,7 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
     MdlRes *c;
     s32 i;
     s32 found;
-    s8 *v;
+    MdlFrame *v;
     MapObjEntry *e;
     MdlInst *h;
     CollMeshOffsets *tbl;
@@ -332,11 +332,11 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
         best += ray->p[3] / ray->d[3];
     }
     for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = *(u8 *)(v + i * 0x140 + 0x332);
+        k = (v->bones + 1)[i].coll_mesh;
         if (k != 0xFF && k < c->hitg_count) {
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
+                    Coll_RayVsMesh(&buf, ent, a2, ray, &v->bones[i + 1].m, f1,
                             !(s3->unk_60 > 1.0f)) != 0 &&
                     buf.contact[0][3] < best) {
                 best = buf.contact[0][3];
@@ -366,7 +366,7 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
     MdlRes *c;
     s32 found;
     s32 i;
-    s8 *v;
+    MdlFrame *v;
     s32 off;
     MapObjEntry *e;
     MdlInst **p;
@@ -415,12 +415,12 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
         return 0;
     }
     for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = *(u8 *)(v + i * 0x140 + 0x332);
+        k = (v->bones + 1)[i].coll_mesh;
         if (k != 0xFF && k < c->hitg_count) {
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_CapsuleVsMesh(out, ent, data, ray, ray + 1,
-                            (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1, !(s2->unk_60 > 1.0f)) != 0) {
+                    Coll_CapsuleVsMesh(out, ent, data, ray, ray + 1, &v->bones[i + 1].m, f1,
+                            !(s2->unk_60 > 1.0f)) != 0) {
                 out->model = c;
                 out->part = i;
                 out->object = o;
@@ -437,7 +437,7 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
 }
 
 s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
-    s8 *v;
+    MdlFrame *v;
     MapObjState *e;
     MdlRes *c;
     MapObjNode *t;
@@ -491,12 +491,12 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
         return 0;
     }
     for (i = t->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = *(u8 *)(v + i * 0x140 + 0x332);
+        k = (v->bones + 1)[i].coll_mesh;
         if (k != 0xFF && k < c->hitg_count) {
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_SphereVsMesh(out, ent, data, p, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                            !(e->unk_60 > 1.0f)) != 0) {
+                    Coll_SphereVsMesh(
+                            out, ent, data, p, &v->bones[i + 1].m, f1, !(e->unk_60 > 1.0f)) != 0) {
                 out->model = c;
                 out->part = i;
                 out->object = o;
@@ -518,7 +518,7 @@ s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 
     MdlRes *c;
     s32 i;
     s32 found;
-    s8 *v;
+    MdlFrame *v;
     MapPart *e;
     CollMeshOffsets *tbl;
     s32 a2;
@@ -552,12 +552,11 @@ s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 
     }
     for (i = 0; i < o->part_count; i++, e++, s3++) {
         if (e->coll_mesh != -1 && s3->flags.f.b0 && !s3->flags.f.b1) {
-            k = *(u8 *)(v + i * 0x140 + 0x332);
+            k = (v->bones + 1)[i].coll_mesh;
             if (k != 0xFF && k < c->hitg_count) {
                 ent = tbl[k];
                 if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                        Coll_RayVsMesh(&buf, ent, a2, ray, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                                1) != 0 &&
+                        Coll_RayVsMesh(&buf, ent, a2, ray, &v->bones[i + 1].m, f1, 1) != 0 &&
                         buf.contact[0][3] < best) {
                     best = buf.contact[0][3];
                     sceVu0CopyVector(out->contact[0], buf.contact[0]);

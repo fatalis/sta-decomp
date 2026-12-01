@@ -55,7 +55,7 @@ typedef struct {
     ActorMotion *motions; /* the actor's motion table */
     MdlInst **inst_handle;
     MdlInst *inst;
-    s8 *frame; /* 0x02C */
+    MdlFrame *frame; /* 0x02C the current frame (Mdl_GetFrameData) */
     u8 pad_30[0x10];
     Vec pos; /* 0x040 */
     Vec unk_50;
