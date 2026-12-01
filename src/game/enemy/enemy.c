@@ -196,7 +196,7 @@ s16 Enemy_GetPartAngle(Actor *o, u8 i) {
     return v;
 }
 
-u16 Enemy_GetCurrentParamIdx(Actor *arg0) {
+u32 Enemy_GetCurrentParamIdx(Actor *arg0) {
     u8 hi8;
     u8 flag;
     u8 lo;
@@ -229,7 +229,7 @@ u16 Enemy_GetCurrentParamIdx(Actor *arg0) {
             lo = arg0->unk_710 % 100;
         }
     }
-    return lo + hi8 * 100;
+    return (u16)(lo + hi8 * 100);
 }
 
 u8 Ent_GetTypeByte(u16 *p) {

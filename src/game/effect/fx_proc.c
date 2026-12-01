@@ -38,11 +38,9 @@ extern Mtx matrix_from_data_001F2170;
 extern s8 matrix_from_data_001F2150[];
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
-u32 Enemy_GetCurrentParamIdx(Actor *);
 void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Proj_SpawnAttack(void *, void *, u8, u32);
-s32 Enemy_IsBusy(s8 *);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 u16 Rand_Next(void);
 f64 dpadd(f64, f64);

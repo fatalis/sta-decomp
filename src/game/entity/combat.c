@@ -24,7 +24,6 @@ u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Set5B3b7(Actor *, u8);
 u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
 void *Player_GetPosition(void);
-u16 Enemy_GetCurrentParamIdx(Actor *);
 u8 Ent_GetTypeByte(u16 *);
 u64 Player_GetFlag521b5(void);
 u8 Enemy_GetPartFlag(void);
@@ -924,7 +923,7 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     Actor *e;
     Actor *best;
     u16 id;
-    u16 id2;
+    u32 id2;
     Actor *e2;
     u8 k;
     f32 min;
@@ -975,7 +974,7 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
         it = 0;
         for (e = ActorList_Next(&it); e != NULL; e = ActorList_Next(&it)) {
             if (!Ent_IsNull0(e) && !Enemy_IsDead(e)) {
-                id2 = Enemy_GetCurrentParamIdx(e);
+                id2 = (u16)Enemy_GetCurrentParamIdx(e);
                 for (i = 0; i < 4; i++) {
                     if (id2 == ids.v[i]) {
                         best = e;

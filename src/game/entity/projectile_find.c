@@ -13,7 +13,6 @@ typedef struct {
     u8 pad3[0xC];
 } Hit;
 
-s32 Enemy_IsBusy(void *);
 s32 Actor_IsFlag1Clear(s32, void *, u8 *, u8 *);
 
 s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5) {

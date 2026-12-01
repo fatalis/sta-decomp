@@ -73,7 +73,6 @@ void *Script_GetArgPtr(void *, s32);
 u64 Player_GetFlag521b5(void);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
 void Enemy_Kill(void *arg0, u8 arg1);
-u16 Enemy_GetCurrentParamIdx(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u8 Msg_ShowWrap(void *, s32);
 

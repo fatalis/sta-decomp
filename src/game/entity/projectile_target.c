@@ -10,7 +10,6 @@
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
 
-s32 Enemy_IsBusy(Actor *);
 void Proj_SpawnAttack(FxInstance *, Actor *, u8, s32);
 
 static inline Vec *pos(Actor *o) {

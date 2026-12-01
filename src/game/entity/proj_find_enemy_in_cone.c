@@ -4,7 +4,6 @@
 #include "game/math.h"
 #include "game/enemy.h"
 
-s32 Enemy_IsBusy(Actor *);
 f32 Vec_Distance(Vec *, Vec *);
 
 Actor *Proj_FindEnemyInCone(

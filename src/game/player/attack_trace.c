@@ -35,7 +35,6 @@ u8 Attack_GetHitMask(FxParticle *o);
 u8 Attack_GetCollFlags(S *a);
 u8 *Attack_GetParams(FxParticle *a);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-u8 Enemy_IsBusy(Actor *);
 s32 Attack_Ricochet(void *, void *);
 s32 Attack_SpawnHitEffect(FxParticle *, Actor *, u8, AttackHit *, s32);
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, s8 *, ActorPartDef *);

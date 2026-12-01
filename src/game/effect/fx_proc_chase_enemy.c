@@ -13,7 +13,6 @@ typedef union {
     } f;
 } ST;
 
-u16 Enemy_GetCurrentParamIdx(Actor *);
 f32 Vec_Distance(Vec *, Vec *);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
 

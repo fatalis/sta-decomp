@@ -54,7 +54,7 @@ s32 Ent_IsNull0(void *arg0_in) {
     return *arg0 == 0;
 }
 
-u8 Enemy_IsBusy(Actor *o) {
+s32 Enemy_IsBusy(Actor *o) {
     u8 r = 0;
 
     r |= ((Actor *)o)->body->ctl.base->unk_120.f.b0;
