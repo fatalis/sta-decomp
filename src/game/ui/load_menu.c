@@ -155,7 +155,6 @@ static void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
 static void LoadMenu_SelectDevice(MenuEvent *o);
 static void LoadMenu_WaitCard(MenuEvent *ev);
 void *Save_GetSlotInfo(s32);
-void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */

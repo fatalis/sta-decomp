@@ -12,7 +12,6 @@ Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 static void Credits_HandleEvent(MenuEvent *ev);
-void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
 

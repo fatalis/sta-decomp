@@ -6,7 +6,6 @@ void func_00100000(void);
 
 extern const s32 ending_draw_rodata_00201A70[0x44];
 
-void *Msg_GetText(int);
 s32 Strm_PlayFile(const s32 *, s32, s32);
 
 s32 ending_draw_sbss_00202420;

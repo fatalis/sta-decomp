@@ -11,10 +11,10 @@ extern TextParam message_bss_004A0F60;
 extern s32 message_bss_004A0F54[];
 extern u8 message_bss_004A0B50[0x410];
 
-static s32 Msg_Show(s32 arg0, s32 arg1);
+static s32 Msg_Show(const char *text, s32 time);
 
-void Msg_ShowWrap(s32 arg0, s32 arg1) {
-    Msg_Show(arg0, arg1);
+s32 Msg_ShowWrap(const char *text, s32 time) {
+    return Msg_Show(text, time);
 }
 
 void Msg_Draw(void) {
@@ -53,16 +53,14 @@ void Msg_Draw(void) {
     Menu_DrawBackground(1);
 }
 
-void Msg_SetParam(s32 *arg0_in) {
-    s32 arg0 = (s32)arg0_in;
-
-    message_sbss_00202118 = arg0;
+void Msg_SetPool(MemPool *pool) {
+    message_sbss_00202118 = pool;
 }
 
-static s32 Msg_Show(s32 arg0, s32 arg1) {
+static s32 Msg_Show(const char *text, s32 time) {
     switch (message_bss_004A0F54[0]) {
     case 0:
-        strcpy(message_bss_004A0B50, (void *)arg0);
+        strcpy(message_bss_004A0B50, text);
         TextParam_Init(&message_bss_004A0F60, message_bss_004A0B50, strlen(message_bss_004A0B50));
         message_bss_004A0F60.width_scale = 1.0f;
         message_bss_004A0F60.x = 320.0f;
@@ -70,10 +68,10 @@ static s32 Msg_Show(s32 arg0, s32 arg1) {
         message_bss_004A0F60.scale = 1.3f;
         message_bss_004A0F60.spacing = 2;
         message_bss_004A0F60.align = 1;
-        if (arg1 > 0) {
+        if (time > 0) {
             message_bss_004A0F54[0] = 3;
-            message_bss_004A0F58[0] = (f32)arg1;
-        } else if (arg1 == -1) {
+            message_bss_004A0F58[0] = (f32)time;
+        } else if (time == -1) {
             message_bss_004A0F54[0] = 5;
             message_bss_004A0F58[0] = 60.0f;
         } else {
@@ -125,4 +123,4 @@ f32 Msg_GetAlpha(void) {
 /* .bss */
 TextParam message_bss_004A0F60;
 u8 message_bss_004A0B50[0x410];
-s32 message_sbss_00202118;
+MemPool *message_sbss_00202118;

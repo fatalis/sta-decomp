@@ -70,8 +70,6 @@ static const char *Option_MapKeyTypeE(s32 x);
 static const char *Option_MapKeyTypeF(s32 x);
 static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
-void *Msg_GetText(int);
-void Menu_DrawFrame(s32, s32, s32, f32);
 s32 MenuStack_Pop(void);
 
 /* .data */
@@ -210,7 +208,7 @@ void Hud_Draw(MenuEvent *ev) {
         Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E8[0]);
         break;
     }
-    Menu_DrawFrame(1, 4 - option_sbss_00202130, option_bss_004A10D0[0], option_sdata_00201D1C);
+    Menu_DrawFrame(option_sdata_00201D1C, 1, 4 - option_sbss_00202130, option_bss_004A10D0[0]);
     Menu_DrawBackground(0);
 }
 

@@ -15,8 +15,6 @@ extern s32 db_char_proc_draw_info_sbss_00202188;
 
 static void DbChar_DrawStats(f32 f);
 static void DbChar_DrawRing(s32 arg, f32 ang);
-void Menu_DrawFrame(f32, s32, s32, s32);
-void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
 
 void DbChar_Draw(MenuEvent *ev) {
     UiColor c;

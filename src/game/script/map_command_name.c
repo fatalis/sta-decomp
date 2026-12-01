@@ -1,8 +1,8 @@
 #include "game/map.h"
 #include "game/script.h"
+#include "game/ui.h"
 
 u8 *Script_GetArgPtr(ScriptCmd *o, s32 b);
-s32 Msg_ShowWrap(void *p, s32 b);
 
 void MapCmd_GetObjectName(ScriptCmd *o) {
     u8 *p = Script_GetArgPtr(o, 1);

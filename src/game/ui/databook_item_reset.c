@@ -45,7 +45,6 @@ static void DbMap_ResetLayout(void);
 static s8 *DbMap_GetListName(s32 a);
 static void DbMap_BuildList(void);
 static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
-void Menu_DrawFrame(f32, s32, s32, s32);
 
 /* .rodata */
 

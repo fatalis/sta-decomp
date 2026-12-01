@@ -1028,7 +1028,7 @@ static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
     }
 }
 
-void Menu_DrawFrame(s32 a0, s32 a1, s32 a2, f32 f) {
+void Menu_DrawFrame(f32 f, s32 a0, s32 a1, s32 a2) {
     UiElem el;
     Qword v;
     u32 i;
@@ -1056,7 +1056,7 @@ static inline f32 d2d_Menu_DrawRingD(f32 x, f32 y, f32 cx, f32 cy) {
     return sqrtf(u * u + v * v);
 }
 
-void Menu_DrawRingD(s32 a0, f32 f) {
+void Menu_DrawRingD(f32 f, s16 *hp_mp) {
     UiElem el;
     u32 i;
     UiList *list;
@@ -1094,7 +1094,7 @@ void Menu_DrawRingD(s32 a0, f32 f) {
             el.x = -70.0f + dist * sinf(dy);
             el.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawHpMp, a0);
+        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawHpMp, (s32)hp_mp);
     }
 }
 
@@ -1190,7 +1190,7 @@ static inline f32 d2d_Menu_DrawRingE(f32 x, f32 y, f32 cx, f32 cy) {
     return sqrtf(u * u + v * v);
 }
 
-void Menu_DrawRingE(s32 a0, f32 f) {
+void Menu_DrawRingE(f32 f, Stats_MenuProc_DrawWeight *w) {
     UiElem el;
     u32 i;
     UiList *list;
@@ -1228,7 +1228,7 @@ void Menu_DrawRingE(s32 a0, f32 f) {
             el.x = -70.0f + dist * sinf(dy);
             el.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawWeight, a0);
+        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawWeight, (s32)w);
     }
 }
 
@@ -1383,7 +1383,7 @@ static inline f32 d2d(f32 x, f32 y, f32 cx, f32 cy) {
     return sqrtf(u * u + v * v);
 }
 
-void Menu_DrawStatRing(s32 a0, s32 a1, s32 a2, s32 a3, f32 f) {
+void Menu_DrawStatRing(f32 f, u16 *a0, u16 *a1, u16 *a2, u16 *a3) {
     UiElem el;
     u32 i;
     UiList *list;
@@ -1422,7 +1422,7 @@ void Menu_DrawStatRing(s32 a0, s32 a1, s32 a2, s32 a3, f32 f) {
             el.y = 276.0f + dist * cosf(dy);
         }
         Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawStatValue,
-                Menu_CalcStatBar(el.id, (void *)a0, (void *)a1, (void *)a2, (void *)a3));
+                Menu_CalcStatBar(el.id, a0, a1, a2, a3));
     }
 }
 

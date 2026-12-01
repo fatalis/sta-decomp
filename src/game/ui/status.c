@@ -4,11 +4,6 @@
 #include "game/data.h"
 
 static void Status_DrawStats(f32 f, MenuEvent *ev);
-void *Msg_GetText(int);
-void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
-void Menu_DrawRingD(f32, PlayerSummary *);
-void Menu_DrawRingE(f32, s8 *);
-void Menu_DrawFrame(f32, s32, s32, s32);
 
 void Status_Draw(MenuEvent *e) {
     UiColor c;

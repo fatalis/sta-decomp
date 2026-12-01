@@ -29,10 +29,6 @@ void Equip_DrawStatus(MenuEvent *o, f32 f);
 void Equip_Update(MenuEvent *a0);
 void Equip_BuildList(s32 arg0);
 void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b);
-void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
-void Menu_DrawRingD(f32, s8 *);
-void Menu_DrawRingE(f32, s8 *);
-void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_LoadItemImage(s32 *);
 void Ui_LoadItemImageSmall(s32, s32);
 

@@ -74,7 +74,6 @@ extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 
 static void Databook_Update(MenuEvent *arg0);
 static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
-void Menu_DrawFrame(f32, s32, s32, s32);
 
 /* .data */
 /* .rodata */
@@ -438,8 +437,7 @@ char *DbMap_GetLocationName(s32 id) {
     return find1_DbMap_GetLocationName(get_DbMap_GetLocationName(), id);
 }
 
-void *Msg_GetText(int id_in) {
-    s32 id = (s32)id_in;
+const char *Msg_GetText(s32 id) {
     u32 i;
     Word2C *e;
     T_Msg_GetText *t = *databook_sbss_00202180;
@@ -450,7 +448,7 @@ void *Msg_GetText(int id_in) {
     e = t->e;
     for (i = 0; i < t->n; i++, e++) {
         if (e->id == id) {
-            return (u8 *)t + e->off;
+            return (const char *)t + e->off;
         }
     }
     return NULL;

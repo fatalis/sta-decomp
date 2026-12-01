@@ -14,11 +14,6 @@ extern UiAnimDraw storage_draw_data_001F32F0;
 static void Storage_DrawStatus(MenuEvent *ev, f32 f);
 static void Storage_Update(MenuEvent *arg0);
 static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
-void *Msg_GetText(int);
-void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
-void Menu_DrawRingD(f32, s8 *);
-void Menu_DrawRingE(f32, s8 *);
-void Menu_DrawFrame(f32, s32, s32, s32);
 
 void Storage_Draw(MenuEvent *ev) {
     UiColor c;

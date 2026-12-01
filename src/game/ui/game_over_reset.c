@@ -7,7 +7,6 @@
 extern s32 game_over_reset_sbss_0020221C;
 
 static void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c);
-void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 
 s32 game_over_reset_sbss_0020221C;

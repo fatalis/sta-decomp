@@ -92,8 +92,6 @@ extern s32 databook_item_draw_bss_004A1434[];
 extern s32 databook_item_draw_bss_004A1438[];
 extern f32 databook_item_draw_bss_004A143C[];
 
-void Menu_DrawFrame(f32, s32, s32, s32);
-void Menu_DrawStatRing(f32, f32 *, f32 *, f32 *, f32 *);
 static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
 void Ui_LoadItemImage(s32);
 

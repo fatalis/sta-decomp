@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 131 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 243 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 244 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1141 |
+| 0 | best guess from shape and callees | 1140 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -187,6 +187,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017CD00` | `MapCmd_SetPlayerVar3` -> `MapCmd_AddPlayerStatus`, 0 -> 3 | calls Player_AddStatus with its three arguments |
 | 2026-12-01 | `0017CD10` | `MapCmd_GetPlayerStat2` -> `MapCmd_GetStatusLevel`, 0 -> 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
 | 2026-12-01 | `00129EE0` | `RenderState_Init` -> `Mdl_InitMaterial`, 0 -> 2 | clears a 0x40 MdlMaterial and gives it the default values (0x1000 in its sixteen halfwords, ALPHA fields 0/1/2/1 with FIX 0x80, no texture, no sprite); Game_StartSession fills mdl_override_material with it |
+| 2026-12-01 | `0018AEA0` | `Msg_SetParam` -> `Msg_SetPool`, 0 -> 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
 
 ## Functions
 
@@ -1374,7 +1375,7 @@ A certainty change without a rename is logged the same way.
 | `0018AAD0` | Menu_WaitLoad | 0 |  |
 | `0018AC90` | Msg_ShowWrap | 1 |  |
 | `0018ACA0` | Msg_Draw | 0 |  |
-| `0018AEA0` | Msg_SetParam | 0 |  |
+| `0018AEA0` | Msg_SetPool | 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
 | `0018AEB0` | Msg_Show | 1 |  |
 | `0018B0C0` | Msg_Close | 1 |  |
 | `0018B0E0` | Msg_ShowById | 1 |  |

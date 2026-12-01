@@ -25,7 +25,6 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
 static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
-void *Msg_GetText(int);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
 
@@ -56,7 +55,7 @@ void Menu_DrawHelpText(s32 a0, s32 a1) {
         shop_menu_sdata_00201E50 = a0;
         shop_menu_sbss_00202360 = hud_draw_sbss_002020D4;
     }
-    s = (void *)Msg_GetText(a0 + 0x12C);
+    s = Msg_GetText(a0 + 0x12C);
     if (s == 0) {
         return;
     }

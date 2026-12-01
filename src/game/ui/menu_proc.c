@@ -4,7 +4,6 @@
 #include "sdk/stdio.h"
 
 static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3);
-void *Msg_GetText(int);
 
 void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
         void (*on_draw)(MenuEvent *), f32 scale) {
@@ -73,17 +72,17 @@ void MenuProc_Run(MenuDialog *d) {
 
 Mtx2 D_001F29F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-static inline void cat(s8 *d, s8 *s) {
+static inline void cat(char *d, const char *s) {
     s32 n = strlen(s);
 
     memcpy(d + strlen(d), s, n + 1);
 }
 
 static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
-    s8 buf[0x400];
+    char buf[0x400];
     Mtx2 t;
     UiColor col;
-    s8 *s;
+    const char *s;
 
     col.w = 0x80808080;
     col.b[3] = col.b[3] * a3->alpha / 127;
@@ -102,7 +101,7 @@ static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a
     switch (a2) {
     case 500:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        s = (s8 *)Msg_GetText(a3->msg);
+        s = Msg_GetText(a3->msg);
         if (s != 0) {
             cat(buf, s);
         }
@@ -111,31 +110,31 @@ static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
         if (a3->prompt == 1) {
-            cat(buf, (s8 *)Msg_GetText(100));
+            cat(buf, Msg_GetText(100));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         } else if (a3->prompt == 3 || a3->prompt == 4) {
-            cat(buf, (s8 *)Msg_GetText(0x67));
+            cat(buf, Msg_GetText(0x67));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
         if (a3->prompt == 1) {
-            cat(buf, (s8 *)Msg_GetText(0x65));
+            cat(buf, Msg_GetText(0x65));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         } else if (a3->prompt == 3) {
-            cat(buf, (s8 *)Msg_GetText(0x66));
+            cat(buf, Msg_GetText(0x66));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         if (a3->prompt == 4) {
-            cat(buf, (s8 *)Msg_GetText(0x68));
+            cat(buf, Msg_GetText(0x68));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 503:
         if (a3->prompt == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
-            cat(buf, (s8 *)Msg_GetText(0x67));
+            cat(buf, Msg_GetText(0x67));
             Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;

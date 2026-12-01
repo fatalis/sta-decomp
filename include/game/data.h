@@ -200,7 +200,6 @@ extern f32 menu_sbss_00202110;
 extern f32 menu_sbss_00202114;
 extern s32 menu_sdata_00201CF0;
 extern s32 menu_sdata_00201CF4;
-extern s32 message_sbss_00202118;
 extern u32 model_emit_sbss_00201F50;
 extern u8 model_emit_sdata_00201CBC[4];
 extern s32 model_layer_sbss_00201FF0;

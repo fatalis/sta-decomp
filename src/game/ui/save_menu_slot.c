@@ -38,7 +38,6 @@ static void SaveMenu_SelectSlot(MenuEvent *o);
 static void SaveMenu_ConfirmOverwrite(MenuEvent *o);
 static void SaveMenu_Save(MenuEvent *o);
 s8 *Save_GetSlotInfo(s32);
-void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
 
 /* .bss */

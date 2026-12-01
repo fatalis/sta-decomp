@@ -426,7 +426,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[3], 0x45E9E286);
     Ui_SetGlobalFlag(((s32 *)menu_sbss_002020DC));
     Menu_SetPool(menu_sbss_002020DC);
-    Msg_SetParam(((s32 *)menu_sbss_002020DC));
+    Msg_SetPool(menu_sbss_002020DC);
     Ui_Nop();
     ImageLoader_SetPool(menu_sbss_002020DC);
 }
