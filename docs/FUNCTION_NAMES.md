@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 119 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 241 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1156 |
+| 0 | best guess from shape and callees | 1155 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -172,6 +172,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001531A0` | `Pool_FreeChunk` -> `Pool_ListRemove`, 0 -> 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and Pool_Frees it; count drops by one |
 | 2026-12-01 | `001535B0` | `Pool_ArrayAppend` -> `Pool_ListAppend`, 0 -> 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
 | 2026-12-01 | `00153360` | `Pool_GrowArray` -> `Pool_ListInsertAfter`, 1 -> 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
+| 2026-12-01 | `001C9B40` | `Player_GetCameraData` -> `Player_GetLights`, 0 -> 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
 
 ## Functions
 
@@ -1915,7 +1916,7 @@ A certainty change without a rename is logged the same way.
 | `001C9A20` | Player_IsCrouching | 0 |  |
 | `001C9A80` | Player_IsMoving | 0 |  |
 | `001C9AE0` | Player_IsActionLocked | 0 |  |
-| `001C9B40` | Player_GetCameraData | 0 |  |
+| `001C9B40` | Player_GetLights | 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
 | `001C9B50` | Player_GetCameraMode | 0 |  |
 | `001C9B60` | Player_GetBodyState | 1 |  |
 | `001C9BA0` | PlayerData_Get | 2 |  |

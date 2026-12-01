@@ -107,7 +107,6 @@ typedef struct {
 } R;
 
 extern Flags8 D_00222A50[];
-extern u8 player_bss_004B4C40[0x10];
 extern u32 sound_sbss_002022B8;
 extern s32 gs_packet_sdata_00201C5C;
 extern f32 player_data_001F2080[];
@@ -126,8 +125,6 @@ extern f32 matrix_from_data_001F210C[];
 extern Mtx matrix_from_data_001F2170;
 extern u8 player_bss_004B4CE0[0x10];
 extern f32 player_bss_004B4CEC[];
-extern u8 player_bss_004B4CD0[0x10];
-extern f32 player_bss_004B4CDC[];
 extern Vec player_bss_004B4CF0;
 extern Flags8 D_00222A53[];
 extern f32 player_bss_004B4D00[0x4];
@@ -142,14 +139,6 @@ extern f32 player_bss_00317254[];
 extern f32 D_00317258[];
 extern f32 player_bss_00317274[];
 extern f32 D_00317278[];
-extern Vec player_bss_004B4C50[0x1];
-extern Vec player_bss_004B4C60[0x1];
-extern Vec player_bss_004B4C70[0x1];
-extern Vec player_bss_004B4C80[0x1];
-extern Vec player_bss_004B4C90[0x1];
-extern Vec player_bss_004B4CA0[0x1];
-extern Vec player_bss_004B4CB0[0x1];
-extern Vec player_bss_004B4CC0[0x1];
 extern f32 player_bss_00317240[];
 extern f32 player_bss_0031724C[];
 extern f32 player_bss_00317250[];
@@ -234,7 +223,7 @@ void Player_DrawWeapon(Actor *o) {
         return;
     }
     D_00222A50[0].f.b3 = 1;
-    s1->lights = *(MdlLights *)player_bss_004B4C40;
+    s1->lights = player_lights;
     c = o->def->draw_mode;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex(h, c, 5, 0);
@@ -442,18 +431,17 @@ void Player_UpdateArea(Actor *a) {
             } else {
                 e = &glow_init_bss_0030D0E0;
             }
-            sceVu0InterVector((Vec *)player_bss_004B4C40, e->amb, (Vec *)player_bss_004B4C40, 0.2f);
-            sceVu0InterVector(player_bss_004B4C50, e->dir[0], player_bss_004B4C50, 0.2f);
-            sceVu0InterVector(player_bss_004B4C60, e->dir[1], player_bss_004B4C60, 0.2f);
-            sceVu0InterVector(player_bss_004B4C70, e->dir[2], player_bss_004B4C70, 0.2f);
-            sceVu0InterVector(player_bss_004B4C80, e->dir[3], player_bss_004B4C80, 0.2f);
-            sceVu0InterVector(player_bss_004B4C90, e->col[0], player_bss_004B4C90, 0.2f);
-            sceVu0InterVector(player_bss_004B4CA0, e->col[1], player_bss_004B4CA0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CB0, e->col[2], player_bss_004B4CB0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CC0, e->col[3], player_bss_004B4CC0, 0.2f);
-            sceVu0InterVector(
-                    (Vec *)player_bss_004B4CD0, e->unk_90, (Vec *)player_bss_004B4CD0, 0.2f);
-            player_bss_004B4CDC[0] = 127.9f;
+            sceVu0InterVector(player_lights.amb, e->amb, player_lights.amb, 0.2f);
+            sceVu0InterVector(player_lights.dir[0], e->dir[0], player_lights.dir[0], 0.2f);
+            sceVu0InterVector(player_lights.dir[1], e->dir[1], player_lights.dir[1], 0.2f);
+            sceVu0InterVector(player_lights.dir[2], e->dir[2], player_lights.dir[2], 0.2f);
+            sceVu0InterVector(player_lights.dir[3], e->dir[3], player_lights.dir[3], 0.2f);
+            sceVu0InterVector(player_lights.col[0], e->col[0], player_lights.col[0], 0.2f);
+            sceVu0InterVector(player_lights.col[1], e->col[1], player_lights.col[1], 0.2f);
+            sceVu0InterVector(player_lights.col[2], e->col[2], player_lights.col[2], 0.2f);
+            sceVu0InterVector(player_lights.col[3], e->col[3], player_lights.col[3], 0.2f);
+            sceVu0InterVector(player_lights.unk_90, e->unk_90, player_lights.unk_90, 0.2f);
+            player_lights.unk_90[3] = 127.9f;
         }
     }
     if (s1->m == 2) {
@@ -4242,8 +4230,8 @@ u32 Player_IsActionLocked(void) {
     return ((ActorCtl *)t)->w14;
 }
 
-s8 *Player_GetCameraData(void) {
-    return ((s32 *)player_bss_004B4C40);
+MdlLights *Player_GetLights(void) {
+    return &player_lights;
 }
 
 s32 Player_GetCameraMode(void) {
@@ -4372,13 +4360,4 @@ PlayerData player_bss_004B4D10;
 f32 player_bss_004B4D00[0x4];
 Vec player_bss_004B4CF0;
 u8 player_bss_004B4CE0[0x10];
-u8 player_bss_004B4CD0[0x10];
-Vec player_bss_004B4CC0[0x1];
-Vec player_bss_004B4CB0[0x1];
-Vec player_bss_004B4CA0[0x1];
-Vec player_bss_004B4C90[0x1];
-Vec player_bss_004B4C80[0x1];
-Vec player_bss_004B4C70[0x1];
-Vec player_bss_004B4C60[0x1];
-Vec player_bss_004B4C50[0x1];
-u8 player_bss_004B4C40[0x10];
+MdlLights player_lights;

@@ -162,7 +162,7 @@ s16 Player_GetHpS16(void);
 s32 Player_IsCrouching(void);
 s32 Player_IsMoving(void);
 u32 Player_IsActionLocked(void);
-s8 *Player_GetCameraData(void);
+MdlLights *Player_GetLights(void);
 ActorCtl *Player_GetBodyState(void);
 void PlayerData_Load(PlayerData *src);
 u8 Player_CopyLightPos(f32 *v);
@@ -184,6 +184,7 @@ u16 Stats_CalcMaxHp(u16 *stats);
 InventoryEntry *PlayerData_GetEquipEntry(void);
 
 extern PlayerData player_bss_004B4D10;
+extern MdlLights player_lights;
 extern PlayerData *player_sdata_00201E20;
 extern StatusSeInterval player_status_sdata_00201E30;
 extern u32 player_data_001F3880[2][8];

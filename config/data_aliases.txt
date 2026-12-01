@@ -444,8 +444,6 @@ enemy_manager_bss_004A43C8 = enemy_manager_bss_004A43C0 + 0x8;
 enemy_manager_bss_004A43CC = enemy_manager_bss_004A43C0 + 0xC;
 /* enemy_list_bss_004A4570 */
 enemy_list_bss_004A4878 = enemy_list_bss_004A4570 + 0x308;
-/* player_bss_004B4CD0 */
-player_bss_004B4CDC = player_bss_004B4CD0 + 0xC;
 /* player_bss_004B4CE0 */
 player_bss_004B4CEC = player_bss_004B4CE0 + 0xC;
 /* player_bss_004B4D00 */

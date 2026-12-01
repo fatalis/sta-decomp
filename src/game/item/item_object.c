@@ -557,7 +557,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
                 if (o->area != NULL && *o->area != NULL && o->unk_A6 != -1) {
                     v = &(*o->area)->lights[o->unk_A6];
                 } else {
-                    v = (MdlLights *)Player_GetCameraData();
+                    v = Player_GetLights();
                 }
             } else if (o->unk_A6 == -1 || o->area == NULL) {
                 v = &glow_init_bss_0030D0E0;
