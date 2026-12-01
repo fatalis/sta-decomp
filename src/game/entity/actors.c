@@ -134,7 +134,7 @@ void Actors_UpdateAll(f32 dt) {
                 if (Ent_IsNull0(o) || o == sel) {
                     Actor_UpdateCollision(o, dt, 0);
                 } else {
-                    s8 *s = o->unk518 + 0x180;
+                    s8 *s = (s8 *)&o->body->ctl;
 
                     if (!Ent_IsNull0(o)) {
                         sceVu0CopyVector((void *)(*(s32 *)(s + 0x18)), s + 0x40);

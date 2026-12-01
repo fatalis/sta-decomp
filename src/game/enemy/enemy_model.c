@@ -7,18 +7,6 @@
 #include "game/enemy.h"
 #include "game/effect.h"
 
-/* a view of Actor, not merged */
-typedef struct {
-    s32 x0;
-    MdlRes **x4;
-    u8 pad8[0x4A8];
-    ActorDef *x4B0;
-    u8 pad4B4[0x60];
-    s8 *x514;
-    s8 *x518;
-    ActorPart *x51C;
-} A;
-
 typedef struct {
     u8 pad[0x204];
     s16 n;
@@ -51,20 +39,20 @@ void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
             PI)
 
 void Enemy_UpdateModelMatrix(Actor *a_in) {
-    A *a = (A *)a_in;
+    Actor *a = (Actor *)a_in;
     ActorCtl *p;
     f32 *r;
 
-    if (a == NULL || a->x518 == NULL) {
+    if (a == NULL || a->body == NULL) {
         return;
     }
-    p = (ActorCtl *)(a->x518 + 0x180);
-    p->model = a->x4;
-    p->base = (ActorBody *)a->x518;
-    p->parts = a->x51C;
+    p = &a->body->ctl;
+    p->model = a->model;
+    p->base = (ActorBody *)a->body;
+    p->parts = a->parts;
     p->body = p->base;
-    p->def = a->x4B0;
-    p->motions = a->x514;
+    p->def = a->def;
+    p->motions = a->motions;
     p->inst_handle = p->base->inst;
     if (p->inst_handle != NULL) {
         p->inst = *p->inst_handle;
@@ -79,9 +67,9 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     sceVu0CopyVector(&p->base->unk_10, &p->base->pos);
     sceVu0CopyVector(&p->base->unk_30, &p->base->rot);
     sceVu0CopyMatrix(&p->body->m, &matrix_from_data_001F2170);
-    p->scale[0] = (f32)(u32)a->x4B0->unk_244 * p->body->scale.x / 4096.0f;
-    p->scale[1] = (f32)(u32)a->x4B0->unk_246 * p->body->scale.y / 4096.0f;
-    p->scale[2] = (f32)(u32)a->x4B0->unk_248 * p->body->scale.z / 4096.0f;
+    p->scale[0] = (f32)(u32)a->def->unk_244 * p->body->scale.x / 4096.0f;
+    p->scale[1] = (f32)(u32)a->def->unk_246 * p->body->scale.y / 4096.0f;
+    p->scale[2] = (f32)(u32)a->def->unk_248 * p->body->scale.z / 4096.0f;
     p->body->m.m[0].x = p->scale[0];
     p->body->m.m[1].y = p->scale[1];
     p->body->m.m[2].z = p->scale[2];

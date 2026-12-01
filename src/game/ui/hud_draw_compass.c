@@ -17,7 +17,7 @@ static inline ActorCtl *getCompassState(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->unk518 == 0) {
+    if (player_sbss_002022E4->body == 0) {
         return 0;
     }
     return (ActorCtl *)&player_sbss_002022E4->body->ctl;

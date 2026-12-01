@@ -125,12 +125,6 @@ typedef struct {
     E *x13C;
 } X;
 
-/* a view of Actor, not merged */
-typedef struct {
-    u8 pad[0x518];
-    ActorBody *x518;
-} S_MapCmd_GetEquip;
-
 typedef struct {
     u8 p[0x58];
     f32 x58;
@@ -1681,7 +1675,7 @@ void MapCmd_AddItem(ScriptCmd *arg0) {
 }
 
 void MapCmd_GetPlayerPos(ScriptCmd *a) {
-    ActorCtl *q = (ActorCtl *)(player_sbss_002022E4->unk518 + 0x180);
+    ActorCtl *q = &player_sbss_002022E4->body->ctl;
     f32 *px = Script_GetArgPtr((void *)a, 0);
     f32 *py = Script_GetArgPtr((void *)a, 1);
     f32 *pz = Script_GetArgPtr((void *)a, 2);
@@ -1694,7 +1688,7 @@ void MapCmd_GetPlayerPos(ScriptCmd *a) {
 }
 
 void MapCmd_SetPlayerPos(ScriptCmd *o) {
-    ActorCtl *t = (ActorCtl *)(player_sbss_002022E4->unk518 + 0x180);
+    ActorCtl *t = &player_sbss_002022E4->body->ctl;
 
     if (t) {
         t->body->rot.x = PI * o->args[0].v.f / 180.0f;
@@ -1794,7 +1788,7 @@ void MapCmd_CopyVar(ScriptCmd *a0) {
 }
 
 void MapCmd_GetPlayerRot(ScriptCmd *a) {
-    ActorCtl *s = &((S_MapCmd_GetEquip *)player_sbss_002022E4)->x518->ctl;
+    ActorCtl *s = &((Actor *)player_sbss_002022E4)->body->ctl;
     f32 *p = (f32 *)Script_GetArgPtr((void *)a, 0);
     f32 t;
 

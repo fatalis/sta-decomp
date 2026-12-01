@@ -7,6 +7,7 @@
 #include "common.h"
 #include "game/mdl.h"
 #include "game/ui.h"
+#include "game/script.h"
 #include "game/map_object_records.h"
 
 struct ActorBody;
@@ -428,104 +429,67 @@ typedef struct {
 typedef void (*ActorProc)(struct Actor *, f32);
 
 typedef struct Actor {
-    union {
-        u16 id;
-        s16 ids;
-    }; /* 0x000 0 is the player */
+    u16 id; /* 0x000 0 is the player */
     u16 slot;
-    union {
-        s8 *x4;
-        s32 x4i;
-    }; /* 0x004 handle of its model data */
-    union {
-        s8 *x8;
-        s32 x8i;
-        ActorBody **bodyHandle;
-    }; /* 0x008 handle of its body */
-    union {
-        u8 **dataHandle;
-        s32 xCi;
-    };
-    s32 x10; /* offsets into the data, from here */
-    s32 x14;
-    s32 x18[24];
-    s32 x78;
-    s32 partCount; /* 0x07C */
-    u8 x80;
-    u8 unk81; /* count; 0 means none (Enemy_GetCollider) */
-    u8 unk82[0x18]; /* indexed by u8 into the unk51C table */
-    u8 x9A[4][0x100];
-    u8 x49A[2];
-    s32 x49C;
-    s32 x4A0;
-    union {
-        s32 x4A4;
-        s32 *scripti;
-        void **script;
-    }; /* handle of its ScriptMgr */
-    union {
-        s32 unk4A8;
-        MapObjArea **area;
-    };
-    u16 unk4AC;
-    s16 x4AE;
-    union {
-        s8 *unk4B0;
-        ActorDef *def;
-    };
-    union {
-        s8 *unk4B4;
-        ActorPartDef *partDefs[24];
-        s32 partDefi[24];
-    };
-    s32 x514;
-    union {
-        s8 *unk518;
-        ActorBody *body;
-    };
-    union {
-        s32 unk51C;
-        s8 *x51C;
-        ActorPart *parts;
-    };
-    u8 x520[0x18];
-    union {
-        s32 x538;
-        void *animate;
-    };
-    ActorProc collide; /* 0x53C callbacks; the player's are PlayerProc_* */
+    MdlRes **model; /* 0x004 handle of its model data */
+    ActorBody **body_handle; /* 0x008 */
+    u8 **data_handle;
+    s32 unk_10; /* offsets into the data, from here */
+    s32 unk_14;
+    s32 unk_18[24];
+    s32 unk_78;
+    s32 part_count; /* 0x07C */
+    u8 unk_80;
+    u8 unk_81; /* count; 0 means none (Enemy_GetCollider) */
+    u8 unk_82[0x18]; /* indexed by u8 into the parts table */
+    u8 unk_9A[4][0x100];
+    u8 pad_49A[0x2];
+    s32 unk_49C;
+    s32 unk_4A0;
+    ScriptMgr **script; /* 0x4A4 handle of its script context */
+    MapObjArea **area;
+    u16 unk_4AC;
+    s16 unk_4AE;
+    ActorDef *def; /* 0x4B0 */
+    ActorPartDef *part_defs[24];
+    ActorMotion *motions; /* 0x514 */
+    ActorBody *body;
+    ActorPart *parts; /* 0x51C */
+    u8 pad_520[0x18];
+    ActorProc animate; /* 0x538 callbacks; the player's are PlayerProc_* */
+    ActorProc collide;
     ActorProc update;
-    ActorProc updateMove;
+    ActorProc update_move;
     void *attack;
-    u8 x54C[4];
-    Vec x550;
-    Vec x560;
-    u8 x570[0x10];
-    u8 x580[0x20];
+    u8 pad_54C[0x4];
+    Vec unk_550;
+    Vec unk_560;
+    f32 unk_570[4];
+    u8 unk_580[0x20];
     union { /* 0x5A0 */
         struct {
             u16 h0 : 1;
             u16 h1 : 1;
             u16 h2 : 1;
-            u16 dataSlot : 8;
+            u16 data_slot : 8;
         };
         struct {
-            Flags8 x5A0;
-            Flags8 flags5A1;
+            Flags8 unk_5A0;
+            Flags8 unk_5A1;
         };
     };
-    u8 x5A2[0xE];
+    u8 pad_5A2[0xE];
     union {
-        Flags8 flags5B0;
+        Flags8 unk_5B0;
         struct {
             u8 a0 : 3;
             u8 a3 : 3;
             u8 a6 : 2;
         };
     };
-    Flags8 flags5B1;
+    Flags8 unk_5B1;
     union {
-        Flags8_6x2 flags5B2;
+        Flags8_6x2 unk_5B2;
         struct {
             u8 c0 : 2;
             u8 c2 : 4;
@@ -533,7 +497,7 @@ typedef struct Actor {
         };
     };
     union {
-        Flags8 flags5B3;
+        Flags8 unk_5B3;
         struct {
             u8 d0 : 2;
             u8 d2 : 2;
@@ -542,93 +506,62 @@ typedef struct Actor {
         };
     };
     union {
-        Flags8 flags5B4;
+        Flags8 unk_5B4;
         struct {
             u8 e0 : 7;
             u8 e7 : 1;
         };
     };
     union {
-        ActorFlags5B5 flags5B5;
+        ActorFlags5B5 unk_5B5;
         struct {
             u8 f0 : 4;
             u8 f4 : 2;
             u8 f6 : 2;
         };
-        Flags8 x5B5;
     };
-    Flags8 flags5B6;
-    Flags8 flags5B7;
-    f32 unk5B8;
-    f32 unk5BC;
-    f32 unk5C0;
-    f32 unk5C4;
-    f32 unk5C8;
-    f32 unk5CC;
-    f32 unk5D0;
-    f32 unk5D4;
-    f32 unk5D8;
-    f32 unk5DC;
-    f32 x5E0[7];
-    u8 x5FC[7];
-    u8 x603;
-    u16 x604;
-    u8 x606[2];
-    s8 unk608;
-    s8 unk609;
-    s8 unk60A;
-    s8 unk60B;
-    u8 x60C[4];
-    s8 x610;
-    s8 x611;
-    union {
-        s8 x612;
-        u8 x612u;
-    };
-    union {
-        s8 x613;
-        u8 x613u;
-    };
-    union {
-        f32 x614;
-        s32 x614i;
-    };
-    u8 x618[0x28];
-    Vec x640;
-    u8 x650[0x10];
-    Vec x660;
-    Vec x670;
-    Vec x680;
-    u8 x690[0x10];
-    Vec x6A0;
-    u16 x6B0;
-    u16 x6B2;
-    union {
-        s16 unk6B4[2];
-        u16 x6B4[2];
-    }; /* indexed by flags5B0.f.b0 */
-    u8 unk6B8;
-    u8 unk6B9;
-    s16 unk6BA;
-    f32 unk6BC;
-    u8 x6C0;
-    u8 x6C1;
-    u8 x6C2[0xE];
-    s16 x6D0;
-    s16 x6D2;
-    s8 x6D4;
-    s8 x6D5;
-    union {
-        s8 x6D6;
-        u8 x6D6u;
-    };
-    u8 x6D7[9];
-    Vec x6E0;
-    Vec x6F0;
-    Vec x700;
-    u16 unk710;
-    u16 unk712;
-    u8 x714[0x3C];
+    Flags8 unk_5B6;
+    Flags8 unk_5B7;
+    f32 unk_5B8[9];
+    f32 unk_5DC;
+    f32 unk_5E0[7];
+    u8 unk_5FC[7];
+    u8 unk_603;
+    u16 unk_604;
+    u8 pad_606[0x2];
+    s8 unk_608;
+    s8 unk_609;
+    s8 unk_60A;
+    s8 unk_60B;
+    u8 pad_60C[0x4];
+    s8 unk_610;
+    s8 unk_611;
+    u8 unk_612;
+    u8 unk_613;
+    f32 unk_614;
+    u8 pad_618[0x8];
+    Vec unk_620[8];
+    Vec unk_6A0;
+    u16 unk_6B0;
+    u16 unk_6B2;
+    u16 unk_6B4[2]; /* indexed by unk_5B0.f.b0 */
+    u8 unk_6B8;
+    u8 unk_6B9;
+    s16 unk_6BA;
+    f32 unk_6BC;
+    u8 unk_6C0;
+    u8 unk_6C1;
+    u8 pad_6C2[0xE];
+    s16 unk_6D0;
+    s16 unk_6D2;
+    s8 unk_6D4;
+    s8 unk_6D5;
+    u8 unk_6D6;
+    u8 pad_6D7[0x9];
+    Vec unk_6E0[3];
+    u16 unk_710;
+    u16 unk_712;
+    u8 pad_714[0x3C];
 } Actor;
 
 extern Actor *player_sbss_002022E4;
@@ -637,7 +570,7 @@ static inline ActorCtl *Player_GetCtl(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->unk518 == 0) {
+    if (player_sbss_002022E4->body == 0) {
         return 0;
     }
     return &player_sbss_002022E4->body->ctl;

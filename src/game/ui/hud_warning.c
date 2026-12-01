@@ -15,10 +15,10 @@ static inline s8 *getp(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->unk518 == 0) {
+    if (player_sbss_002022E4->body == 0) {
         return 0;
     }
-    return player_sbss_002022E4->unk518 + 0x180;
+    return (s8 *)&player_sbss_002022E4->body->ctl;
 }
 
 void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
@@ -34,10 +34,10 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
 
     if (player_sbss_002022E4 == 0) {
         p = 0;
-    } else if (player_sbss_002022E4->unk518 == 0) {
+    } else if (player_sbss_002022E4->body == 0) {
         p = 0;
     } else {
-        p = player_sbss_002022E4->unk518 + 0x180;
+        p = (s8 *)&player_sbss_002022E4->body->ctl;
     }
     if (p == 0) {
         return;

@@ -3,24 +3,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    ActorBody *b;
-} S_Player_GetRightVector;
-
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    u8 *p;
-} S_Player_CopyRotation;
-
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    f32 *v;
-} S_Player_CopyVec;
-
 u64 Player_GetFlag521b5(void) {
     return (u64)((s64)M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), u8 *, 0x521)
                    << 0x3A) >>
@@ -28,7 +10,7 @@ u64 Player_GetFlag521b5(void) {
 }
 
 void Player_GetRightVector(f32 *v) {
-    f32 a = ((S_Player_GetRightVector *)player_sbss_002022E4)->b->rot.y;
+    f32 a = ((Actor *)player_sbss_002022E4)->body->rot.y;
 
     a += 1.5707964f;
     v[0] = -sinf(a);
@@ -52,7 +34,7 @@ s32 Player_GetRotationPtr(void) {
 }
 
 void Player_CopyRotation(f32 *v) {
-    sceVu0CopyVector(v, (f32 *)(((S_Player_CopyRotation *)player_sbss_002022E4)->p + 0x20));
+    sceVu0CopyVector(v, &((Actor *)player_sbss_002022E4)->body->rot.x);
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -72,5 +54,5 @@ s32 Player_GetBody(void) {
 }
 
 void Player_CopyVec(Vec *v) {
-    sceVu0CopyVector(v, ((S_Player_CopyVec *)player_sbss_002022E4)->v);
+    sceVu0CopyVector(v, ((Actor *)player_sbss_002022E4)->body);
 }

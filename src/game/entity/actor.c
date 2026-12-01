@@ -27,15 +27,6 @@ typedef union {
     } b;
 } F;
 
-/* a view of MdlInst, not merged */
-
-/* a view of Actor, not merged */
-typedef struct {
-    u8 pad[0x9A];
-    u8 x9A[0x47E];
-    ActorBody *x518;
-} A;
-
 typedef struct {
     u8 pad[6];
     u16 n;
@@ -215,7 +206,7 @@ void Actor_BuildLookMatrix(s8 *a0, Vec *mat) {
 }
 
 void Actor_UpdateBones(Actor *a_in) {
-    A *a = (A *)a_in;
+    Actor *a = (Actor *)a_in;
     F f0;
     F pf;
     F f;
@@ -228,8 +219,8 @@ void Actor_UpdateBones(Actor *a_in) {
     MdlInst *h;
 
     done = 0;
-    h = a->x518->ctl.inst;
-    s7 = (u8 *)a->x518 + 0x180;
+    h = a->body->ctl.inst;
+    s7 = (u8 *)a->body + 0x180;
     bones = (MdlBone *)((u8 *)((s32)h + 0x40) +
                         sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0);
     c = h->x24hi;
@@ -275,7 +266,7 @@ void Actor_UpdateBones(Actor *a_in) {
             }
             b->x138 = f.d;
             k = b->index;
-            r = Enemy_GetPartValue(a, a->x9A[k]);
+            r = Enemy_GetPartValue(a, a->unk_9A[0][k]);
             if (r->unk_2A == k) {
                 if (r->kind == 2) {
                     if (done == 0) {
@@ -298,7 +289,7 @@ void Actor_UpdateBones(Actor *a_in) {
             sceVu0MulMatrix(b, &b->x40, &b->base);
             b->x138 = f.d;
             k = b->index;
-            r = Enemy_GetPartValue(a, a->x9A[k]);
+            r = Enemy_GetPartValue(a, a->unk_9A[0][k]);
             if (r->unk_2A == k && r->kind == 5) {
                 sceVu0CopyVector(Enemy_Ptr6E0(a), &bones[b->parent].m.m[3]);
                 done = 1;
@@ -842,7 +833,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHi
     u8 c;
 
     best = -1;
-    n = a2->partCount;
+    n = a2->part_count;
     r.hit = 0;
     a3->hit = 0;
     a3->a.w = 2.0f;
@@ -994,7 +985,7 @@ void Combat_CheckAttackHits(s8 *arg0, s32 arg1, A2 *arg2) {
 }
 
 static inline ActorPart *getEnt(Actor *a, u8 i) {
-    return Enemy_GetPart(a, a->unk82[i + 0x18]);
+    return Enemy_GetPart(a, a->unk_82[i + 0x18]);
 }
 
 void Combat_UpdateAttack(
@@ -1008,7 +999,7 @@ void Combat_UpdateAttack(
     Buf buf;
 
     a = (void *)ActorList_GetCount();
-    e = Enemy_GetPart(a, a->unk82[arg2 + 0x18]);
+    e = Enemy_GetPart(a, a->unk_82[arg2 + 0x18]);
     base = (s8 *)((s32)arg0 + 0x40) + sfx_all_sbss_00201F2C * (arg0->h6 * 0x140 + 0x200);
     v = &e->unk_20.m[2];
     p = arg4 + arg3->hE + arg3->bC;
@@ -1031,7 +1022,7 @@ void Combat_UpdateAttack(
             Player_InitAttack(tmp);
             Combat_CheckAttackHits(a, (s32)e, tmp);
         } else {
-            Combat_CheckAttackHits(a, (s32)e, (a->unk4B0 + arg3->hA * 0x40 + 0x10));
+            Combat_CheckAttackHits(a, (s32)e, ((s8 *)a->def + arg3->hA * 0x40 + 0x10));
         }
     }
     if (D_00222A51[0].b7) {
@@ -1248,7 +1239,7 @@ void Actor_ProcessHitEvents(Actor *a) {
     obj = 0;
     r1 = 0;
     r2 = 0;
-    u = a->unk518;
+    u = a->body;
     b = u + 0x180;
     hit = 0;
     ev = *(Ev **)(u + 0x27C);
@@ -1410,8 +1401,8 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
     s32 ok;
     Vec A = { 0 };
 
-    sceVu0CopyVector(&a->x6A0, &A);
-    if (((ActorDef *)a->unk4B0)->unk_2AC.f.b5 && !Enemy_Get5B2b1(a)) {
+    sceVu0CopyVector(&a->unk_6A0, &A);
+    if (((ActorDef *)a->def)->unk_2AC.f.b5 && !Enemy_Get5B2b1(a)) {
         if (!Enemy_Get5B1b7(a)) {
             m1 |= 2;
         }
@@ -1435,7 +1426,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
                         sceVu0AddVector(((Vec *)(base + 0x40)), ((Vec *)(base + 0x40)), &A);
                         Actor_OffsetColliders(a, &A);
                         Enemy_Set5B4b1(a, 1);
-                        sceVu0CopyVector(&a->x6A0, &A);
+                        sceVu0CopyVector(&a->unk_6A0, &A);
                     }
                 }
             } else {
@@ -1484,7 +1475,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
 
     fl = 1;
     p = &a->body->ctl;
-    if (!((Flags8 *)(a->unk4B0 + 0x2AC))->f.b4) {
+    if (!(&a->def->unk_2AC)->f.b4) {
         return;
     }
     if (!Enemy_Get5B1b7(a)) {
