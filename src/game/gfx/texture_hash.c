@@ -1,5 +1,6 @@
 #include "game/gfx_types.h"
 #include "game/core.h"
+#include "sdk/ctype.h"
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
@@ -20,7 +21,6 @@ extern const s8 D_001FB913[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 
 Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
-s32 toupper(s32);
 
 Texture *Tex_Find(u64 hash, MemPoolBlock *file) {
     Texture *p = Tex_Lookup(hash, file, -1);

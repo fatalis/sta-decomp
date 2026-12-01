@@ -10,6 +10,7 @@ typedef struct {
     s32 x8;
 } MovieRead;
 
+#include "sdk/ctype.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
@@ -808,7 +809,7 @@ s32 Movie_DecodeFrame(M *mp) {
         while ((p = getbuf()) == 0) {
             RotateThreadReadyQueue(1);
         }
-        sceMpegGetPicture(mp, (u32)p, 0x460);
+        sceMpegGetPicture(mp, p, 0x460);
         DIntr();
         *(s32 *)(D_004BDEC4[0] + D_004BDEC8[0] * 0x35640) = 2;
         D_004BDECC[0]++;
@@ -1850,7 +1851,7 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
             dst = buf->data + (buf->size + (buf->rd - c)) % buf->size;
         }
         if (c > 0) {
-            n = sceMpegDemuxPssRing(p, dst, c, (s32)buf, buf->size);
+            n = sceMpegDemuxPssRing(p, dst, c, buf, buf->size);
             m = imin(n, buf->cnt);
             rem2 -= n;
             buf->cnt -= m;

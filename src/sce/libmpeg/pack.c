@@ -170,7 +170,7 @@ typedef struct StrCb {
 int _pack_header(int *bs, PackHeader *pkt);
 int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt);
 
-int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize) {
+int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, void *ring, int ringSize) {
     int bsbuf[12];
     PssPkt pktbuf;
     int *bs;
@@ -184,7 +184,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
     int i;
     int cont = 1;
 
-    _sysbitInit(bsbuf, (int)buf, ring, ringSize);
+    _sysbitInit(bsbuf, (int)buf, (int)ring, ringSize);
     bs = bsbuf;
     i = 0;
     if (p->nStrCb > 0) {

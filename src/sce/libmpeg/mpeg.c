@@ -112,10 +112,11 @@ void sceMpegAddBs(sceMpeg *mp, int data, int size) {
     _sendDataToIPU(mp->sys, data, (size + 0x13) / 16 * 16);
 }
 
-int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size) {
+int sceMpegGetPicture(sceMpeg *mp, void *rgb32, int size) {
     MpegSys *p = mp->sys;
+    unsigned int buf;
 
-    buf = (buf & 0x0FFFFFFF) | 0x20000000;
+    buf = ((unsigned int)rgb32 & 0x0FFFFFFF) | 0x20000000;
     p->csc = 1;
     p->imageBuff = buf;
     p->buffSize = size;
@@ -124,23 +125,23 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size) {
     return _getpic(mp);
 }
 
-int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size, int a3) {
+int sceMpegGetPictureRAW8(sceMpeg *mp, void *buf, int size, int a3) {
     MpegSys *p = mp->sys;
 
     p->buffSize = size;
-    p->imageBuff = (buf & 0x0FFFFFFF) | 0x20000000;
+    p->imageBuff = ((unsigned int)buf & 0x0FFFFFFF) | 0x20000000;
     p->csc = 0;
     p->buffHeight = 0;
     p->buffWidth = 0;
     return _getpic(mp);
 }
 
-int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int buf, int mbw, int mbh) {
+int sceMpegGetPictureRAW8xy(sceMpeg *mp, void *buf, int mbw, int mbh) {
     MpegSys *p = mp->sys;
     int prod;
 
     p->buffHeight = mbh << 4;
-    p->imageBuff = (buf & 0x0FFFFFFF) | 0x20000000;
+    p->imageBuff = ((unsigned int)buf & 0x0FFFFFFF) | 0x20000000;
     prod = mbw * mbh;
     p->buffSize = prod;
     p->buffWidth = mbw << 4;
