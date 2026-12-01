@@ -19,7 +19,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     MapObjNode *c;
     s8 *s3;
     s32 **h;
-    s8 *s2;
+    MapFog *s2;
     MapObjState *b;
     MapObjEntry *a;
     s32 k;
@@ -82,11 +82,11 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         }
         s2 = NULL;
         if (a->flags.b5) {
-            s2 = Map_FindSfxEntry(o, a->unk_22);
+            s2 = Map_FindFog(o, a->unk_22);
         }
         if (s2 != NULL) {
-            Light_CopyColor(&q, s2 + 0x20);
-            Fog_SetReg(&q, s2 + 0x10);
+            Light_CopyColor(&q, &s2->range);
+            Fog_SetReg(&q, &s2->color);
         } else {
             Fog_ApplyDefault();
         }

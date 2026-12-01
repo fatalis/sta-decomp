@@ -24,17 +24,6 @@ typedef struct {
     u8 b7 : 1;
 } BF;
 typedef struct {
-    u8 pad[0x18];
-    s32 f18;
-    u16 f1C;
-    u16 pad1e;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 6;
-    u8 pad21;
-    u16 f22;
-} Src;
-typedef struct {
     s16 a[2];
     s16 n[2];
     Obj3D *list[2][16];
@@ -387,7 +376,7 @@ static inline void update_ItemObj_SpawnFromSource(Obj3D *o) {
     sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
 }
 
-Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, Src *arg1, u16 arg2, Vec *arg3) {
+Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *arg3) {
     ItemDefinition *ents;
     s32 side;
     s32 k;
@@ -412,16 +401,16 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, Src *arg1, u16 arg2, Vec *arg3
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
-    o->item_id = arg1->f18;
-    o->unk_AA = arg1->f1C;
-    o->unk_AE = arg1->f22;
+    o->item_id = arg1->item_id;
+    o->unk_AA = arg1->id;
+    o->unk_AE = arg1->unk_22;
     o->unk_A6 = 0x19;
     o->unk_A7 = -1;
     o->unk_AC = arg2;
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A9.f.b1 = arg1->b1;
-    o->draw_mode.w = ents[arg1->f18].unk_10;
+    o->draw_mode.w = ents[arg1->item_id].unk_10;
     o->area = arg0;
     o->alpha = 1.0f;
     Map_DecodeTransform(arg1, &o->pos, &o->rot, &o->scale);

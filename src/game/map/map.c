@@ -22,12 +22,6 @@ typedef struct {
 } Out;
 
 typedef struct {
-    u8 pad[0x1C];
-    u16 x1C;
-    u8 p[0xA];
-} T_Map_StreamUpdate;
-
-typedef struct {
     s32 id;
 } O_Map_GetLightIndex;
 
@@ -70,7 +64,6 @@ s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Map_FreeArea(void *);
 void Task_Register(void (*)());
-void ItemObj_DropToGround(MapObjArea **, s32, MapObjArea *);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 void Script_SendEvent(s32, s32, s32);
 
@@ -313,13 +306,13 @@ void MapObj_DropItem(u16 a0, u16 a1) {
     i = 0;
     if (0 < (*h)->ite_count) {
         do {
-            Word2 *u;
-            T_Map_StreamUpdate *t;
+            MapItemState *u;
+            MapItem *t;
 
-            t = &((T_Map_StreamUpdate *)(*h)->items)[i];
-            u = &((Word2 *)(*h)->item_states)[i];
-            if (t->x1C == a1) {
-                ItemObj_DropToGround(h, u->x0, *h);
+            t = &(*h)->items[i];
+            u = &(*h)->item_states[i];
+            if (t->id == a1) {
+                ItemObj_DropToGround(h, u->object, *h);
             }
             i++;
         } while (i < (*h)->ite_count);

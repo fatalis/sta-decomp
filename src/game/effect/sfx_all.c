@@ -28,16 +28,6 @@ typedef struct {
     u8 c : 5;
 } BF;
 
-typedef struct {
-    u8 pad[0xBA];
-    u16 xBA;
-} T;
-
-typedef struct {
-    u8 pad[0x158];
-    T *p158;
-} S_Sfx_UpdateTransforms;
-
 /* Sfx_CullFinished copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
 typedef struct {
     f32 v[12];
@@ -235,7 +225,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
                                 ? &player_sbss_002022E4->body->ctl.pos
                                 : matrix_from_data_001F2160);
                 if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->sys != NULL) {
-                    r = u2f(*(u16 *)((*player_sbss_002022BC)->sys + 0xBA));
+                    r = u2f((*player_sbss_002022BC)->sys->fog_scale);
                 } else {
                     r = 0.0f;
                 }

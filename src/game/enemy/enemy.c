@@ -224,7 +224,7 @@ u16 Enemy_GetCurrentParamIdx(Actor *arg0) {
         idx = arg0->unk_4AC;
         q = pp ? &(*pp)->spawns[idx] : NULL;
         if (q) {
-            lo = q->target % 100;
+            lo = q->id % 100;
         } else {
             lo = arg0->unk_710 % 100;
         }

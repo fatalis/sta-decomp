@@ -27,16 +27,6 @@
 #include "sdk/stdlib.h"
 
 typedef struct {
-    u8 pad0[0x36];
-    u8 x36[0xB6 - 0x36];
-    u8 xB6, xB7, xB8, xB9;
-    u8 padBA[4];
-    u16 xBE;
-    u16 xC0;
-    u8 xC2;
-} T158;
-
-typedef struct {
     u8 pad0[0xC];
     u8 lo : 4;
     u8 hi : 4;
@@ -232,7 +222,6 @@ void Camera_LookAt(Vec *dir, f32 t);
 void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
-void Map_LoadArea(void *, void *, s32);
 s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
@@ -404,6 +393,7 @@ void Player_UpdateArea(Actor *a) {
     S1 *s1;
     MapObjArea *m;
     MapObjArea *mm;
+    MapAreaLink *link;
     u8 *e;
     f32 *k;
     f32 f;
@@ -433,23 +423,23 @@ void Player_UpdateArea(Actor *a) {
     if (n != 0) {
         MapObjArea **h;
 
-        e = 0;
+        link = 0;
         h = player_sbss_002022BC;
         if (n->area_link != -1) {
-            e = &((T158 *)(*h)->sys)->x36[n->area_link * 8];
+            link = &(*h)->sys->links[n->area_link];
         }
-        if (e != 0) {
-            Map_LoadArea((void *)(*h), (void *)(e), n->flags.f.b3);
+        if (link != 0) {
+            Map_LoadArea(*h, link, n->flags.f.b3);
         }
     } else if (p->base->floor_entry != 0) {
         mm = (MapObjArea *)p->base->area;
-        e = 0;
+        link = 0;
         player_sbss_002022BC = (MapObjArea **)Map_FindLoaded((s32)mm);
         if (p->base->floor_entry->area_link != -1) {
-            e = &((T158 *)mm->sys)->x36[p->base->floor_entry->area_link * 8];
+            link = &mm->sys->links[p->base->floor_entry->area_link];
         }
-        if (e != 0) {
-            Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
+        if (link != 0) {
+            Map_LoadArea(mm, link, 0);
         }
     }
     if (player_sbss_002022BC != 0 && (m = *player_sbss_002022BC) != 0) {
@@ -471,10 +461,10 @@ void Player_UpdateArea(Actor *a) {
             f = 1.0f / (60.0f - player_sbss_002022DC);
         }
         col.w = gs_packet_sdata_00201C5C;
-        col.c.r = Lerpf(u2f(col.c.r), u2f(((T158 *)m->sys)->xB6), f);
-        col.c.g = Lerpf(u2f(col.c.g), u2f(((T158 *)m->sys)->xB7), f);
-        col.c.b = Lerpf(u2f(col.c.b), u2f(((T158 *)m->sys)->xB8), f);
-        col.c.a = Lerpf(u2f(col.c.a), u2f(((T158 *)m->sys)->xB9), f);
+        col.c.r = Lerpf(u2f(col.c.r), u2f(m->sys->bg_color[0]), f);
+        col.c.g = Lerpf(u2f(col.c.g), u2f(m->sys->bg_color[1]), f);
+        col.c.b = Lerpf(u2f(col.c.b), u2f(m->sys->bg_color[2]), f);
+        col.c.a = Lerpf(u2f(col.c.a), u2f(m->sys->bg_color[3]), f);
         gs_packet_sdata_00201C5C = col.w;
         k = (f32 *)Map_GetFogEntry(m, 0);
         player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k[0], f);
@@ -496,13 +486,13 @@ void Player_UpdateArea(Actor *a) {
         v.y = 0.0f;
         v.z = 1.0f;
         v.w = 1.0f;
-        sceVu0RotMatrixX(&mt, &matrix_from_data_001F2170,
-                WRAP(-(PI * (f32)(u32)((T158 *)m->sys)->xBE / 180.0f)));
-        sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)((T158 *)m->sys)->xC0 / 180.0f));
+        sceVu0RotMatrixX(
+                &mt, &matrix_from_data_001F2170, WRAP(-(PI * (f32)(u32)m->sys->unk_BE / 180.0f)));
+        sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)m->sys->unk_C0 / 180.0f));
         sceVu0ApplyMatrix(&v, &mt, &v);
         sceVu0InterVector((Vec *)player_bss_004B4CE0, &v, (Vec *)player_bss_004B4CE0, f);
         player_bss_004B4CEC[0] = 1.0f;
-        player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(((T158 *)m->sys)->xC2), f);
+        player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(m->sys->unk_C2), f);
         player_sbss_002022DC += 1.0f;
         if (n != 0) {
             if (n->unk_22 != -1) {

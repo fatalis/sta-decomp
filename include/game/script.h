@@ -208,8 +208,8 @@ void MapCmd_SetSfx(ScriptCmd *);
 void MapCmd_SetTexScroll(ScriptCmd *);
 void MapCmd_ShowObject(ScriptCmd *);
 void MapCmd_SpawnItem(ScriptCmd *);
-void MapCmd_SpawnSfxOnObjectB(ScriptCmd *);
-void MapCmd_SpawnSfxOnObject(ScriptCmd *);
+void MapCmd_GetFog(ScriptCmd *);
+void MapCmd_LerpFog(ScriptCmd *);
 void MapCmd_StartStream(void);
 void MapCmd_StopObject(ScriptCmd *);
 void MapCmd_StopSe(ScriptCmd *);
@@ -247,5 +247,5 @@ void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2);
 void Script_FetchOperand(void *a0, void *a1, void *a2_in, void *a3_in);
 s32 Script_RunEvent(ScriptMgr *o, s32 i);
 void MapCmd_GetGlow(s32 *a0);
-void MapCmd_SetObjectAnim(O_MapCmd_PlaySeAtXYZ *o);
+void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o);
 #endif

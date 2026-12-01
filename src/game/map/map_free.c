@@ -19,14 +19,6 @@ typedef struct {
     s32 x18;
 } Out;
 
-typedef struct {
-    u8 pad[0x18];
-    s16 x18;
-    u8 pad1A[6];
-    u8 x20;
-    u8 pad21[7];
-} E28;
-
 extern MemPool *D_002022C4;
 extern s32 map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;
@@ -36,8 +28,8 @@ void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
-void *ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
-void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
+void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
+struct Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 index, Vec *offset);
 s32 Inventory_CountItem(s16, s32);
 
 MapObjArea **player_sbss_002022BC;
@@ -101,8 +93,8 @@ void Map_FreeArea(MapObjArea **a0) {
             Tex_ReleaseList((MemPoolBlock *)(*o)->base_i);
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), o);
-    } else if (s->unk_24) {
-        Pool_Free(D_002022C4, (void *)s->unk_24);
+    } else if (s->file) {
+        Pool_Free(D_002022C4, s->file);
     }
     Pool_Free(D_002022C4, a0);
 }
@@ -206,41 +198,31 @@ void Map_SpawnSfx(MapObjArea *s) {
     }
 }
 
-void Map_SpawnItems(s8 *arg0, s32 arg1) {
+void Map_SpawnItems(MapObjArea *a, MapObjArea **h) {
     f32 b0[4];
     f32 a0[4];
     f32 v90[4];
     u32 i;
-    Word2B *f;
-    s32 off1;
-    s32 off2;
-    E28 *e;
+    MapItemState *f;
+    MapItem *e;
     s32 id;
     s16 r;
 
-    sceVu0CopyVector(b0, arg0 + 0x10);
-    i = 0;
-    if (i < *(u16 *)(arg0 + 0x72)) {
-        off1 = 0;
-        off2 = 0;
-        do {
-            e = (E28 *)(*(s8 **)(arg0 + 0x140) + off1);
-            f = (Word2B *)(*(s8 **)(arg0 + 0x184) + off2);
-            id = e->x18;
-            if ((!(e->x20 & 1) || Save_GetByte2E() != 0) &&
-                    MapState_TestBit(*(s32 *)arg0, i) == 0 && Inventory_CountItem(id, 0) != 0) {
-                f->b = Frame_IncCounter();
-                f->a = (s32)ItemObj_SpawnFromSource(arg1, (void *)(e), i, (void *)(b0));
-            }
-            i++;
-            off1 += 0x28;
-            off2 += 8;
-        } while (i < *(u16 *)(arg0 + 0x72));
+    sceVu0CopyVector(b0, &a->offset);
+    for (i = 0; i < a->ite_count; i++) {
+        e = &a->items[i];
+        f = &a->item_states[i];
+        id = (s16)e->item_id;
+        if ((!e->b0 || Save_GetByte2E() != 0) && MapState_TestBit(a->id, i) == 0 &&
+                Inventory_CountItem(id, 0) != 0) {
+            f->frame = Frame_IncCounter();
+            f->object = ItemObj_SpawnFromSource(h, e, i, (Vec *)b0);
+        }
     }
     for (i = 0; i < 0x10; i++) {
-        r = MapState_GetObjectPos(*(s32 *)arg0, i, a0, v90);
+        r = MapState_GetObjectPos(a->id, i, a0, v90);
         if (r > 0 && Inventory_CountItem(r, 0) != 0) {
-            ItemObj_SpawnThrown(arg1, r, (void *)(a0), (void *)(v90), (void *)(b0));
+            ItemObj_SpawnThrown(h, r, (void *)(a0), (void *)(v90), (void *)(b0));
         }
     }
 }

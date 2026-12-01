@@ -9,11 +9,6 @@ typedef struct {
     u8 *p;
 } Obj_MapObj_GetSfxMatrix;
 
-typedef struct {
-    s8 pad[0xB6];
-    u8 a, b, c, d;
-} Sub;
-
 extern s32 map_sbss_00201E80;
 
 static inline s32 isActiveSfxSlot(MapObjArea **slot) {
@@ -217,16 +212,16 @@ static inline MapObjArea *findObj_MapObj_GetSfxMatrix(s32 id) {
     return r;
 }
 
-s32 MapObj_GetCamera(s32 id, f32 *a, f32 *b, f32 *c, f32 *d) {
+s32 MapObj_GetBgColor(s32 id, f32 *a, f32 *b, f32 *c, f32 *d) {
     MapObjArea *o = findObj_MapObj_GetSfxMatrix(id);
 
     if (o == NULL) {
         return -1;
     }
-    *a = ((Sub *)o->sys)->a;
-    *b = ((Sub *)o->sys)->b;
-    *c = ((Sub *)o->sys)->c;
-    *d = ((Sub *)o->sys)->d;
+    *a = o->sys->bg_color[0];
+    *b = o->sys->bg_color[1];
+    *c = o->sys->bg_color[2];
+    *d = o->sys->bg_color[3];
     return 1;
 }
 

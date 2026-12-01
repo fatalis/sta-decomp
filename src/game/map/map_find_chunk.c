@@ -1,10 +1,5 @@
 #include "game/map.h"
 
-typedef struct {
-    u8 pad00[0xBA];
-    u16 fieldBA;
-} SystemChunk;
-
 #define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
 #define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
 
@@ -85,12 +80,12 @@ StamChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
                     }
                     break;
                 case CHUNK_ID('S', 'Y', 'S', 'a'): {
-                    SystemChunk *system;
+                    MapSys *system;
 
                     index->sys_offset = payloadOffset(data, base);
-                    system = (SystemChunk *)(base + index->sys_offset);
-                    if (system->fieldBA == 0) {
-                        system->fieldBA = 3000;
+                    system = (MapSys *)(base + index->sys_offset);
+                    if (system->fog_scale == 0) {
+                        system->fog_scale = 3000;
                     }
                     break;
                 }

@@ -34,58 +34,11 @@ typedef struct {
 } El_Map_DrawArea;
 
 typedef struct {
-    u8 pad[0xBA];
-    u16 xBA;
-    u8 xBC;
-} D;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;
     u8 b3 : 1;
 } F;
-
-typedef struct {
-    char pad[0xBA];
-    u16 h;
-} T_Map_UpdateTexAnim;
-
-typedef struct {
-    char pad[0x158];
-    T_Map_UpdateTexAnim *t;
-} Obj;
-
-typedef struct {
-    u8 t : 2;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-} EF;
-
-typedef struct {
-    f32 x, y, z;
-    u8 padC[0xC];
-    u16 x18;
-    u16 x1A;
-    u16 x1C;
-    u16 x1E;
-    u16 x20;
-    u16 x22;
-    u16 x24;
-    u16 x26;
-    u16 x28;
-    u16 x2A;
-    u8 x2C;
-    u8 pad2D[3];
-    EF x30;
-    u8 pad31[0x23];
-} E_Map_UpdateEnemySpawns;
-
-typedef struct {
-    u8 pad[0xC4];
-    u8 xC4;
-} P158;
 
 extern Mtx matrix_from_data_001F2170;
 extern u32 sound_sbss_002022B8;
@@ -307,7 +260,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     MapObjArea *a;
     s16 j;
     u32 bit;
-    s8 *r;
+    MapFog *r;
     s32 s4;
     El_Map_DrawArea *b;
     Key key;
@@ -391,10 +344,10 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
             ((El_Map_DrawArea *)s1)[i + 2].m[0].m[3].w = 1.0f;
             ((El_Map_DrawArea *)s1)[i + 1].m[3].m[3].w = 1.0f;
         }
-        r = e->flags.f.b5 ? Map_FindSfxEntry(o, e->unk_25) : 0;
+        r = e->flags.f.b5 ? Map_FindFog(o, e->unk_25) : 0;
         if (r != 0) {
-            Light_CopyColor(&X, r + 0x20);
-            Fog_SetReg(&X, r + 0x10);
+            Light_CopyColor(&X, &r->range);
+            Fog_SetReg(&X, &r->color);
         } else {
             Fog_ApplyDefault();
         }
@@ -446,8 +399,8 @@ void Map_Draw(s32 o_in) {
     o->unk_88 = 0;
     o->unk_8A = 0;
     if (!o->flags.f.b2 && !o->flags.f.b3) {
-        Gfx_SetFogScale(u2f(((D *)o->sys)->xBA));
-        if (((D *)o->sys)->xBC & 1) {
+        Gfx_SetFogScale(u2f(o->sys->fog_scale));
+        if (o->sys->flags & 1) {
             Map_DrawArea(o, Map_FilterOpaque);
         }
         Map_DrawArea(o, Map_FilterTranslucent);
@@ -458,9 +411,8 @@ void Map_Draw(s32 o_in) {
     }
 }
 
-void Map_UpdateTexAnim(s8 *o_in) {
-    Obj *o = (Obj *)o_in;
-    u32 v = o->t->h;
+void Map_ApplyFogScale(MapObjArea *o) {
+    u32 v = o->sys->fog_scale;
 
     Gfx_SetFogScale(v);
 }
@@ -541,7 +493,7 @@ on:
     }
 }
 
-static inline s32 inr(E_Map_UpdateEnemySpawns *e, MapObjArea *o, u16 *r) {
+static inline s32 inr(MapSpawn *e, MapObjArea *o, u16 *r) {
     Vec pos;
     Vec cam;
     volatile f32 h;
@@ -550,7 +502,7 @@ static inline s32 inr(E_Map_UpdateEnemySpawns *e, MapObjArea *o, u16 *r) {
 
     Player_GetPos(&cam);
     for (k = 0; k < 3; k++) {
-        (&pos.x)[k] = (&e->x)[k];
+        (&pos.x)[k] = e->pos[k];
     }
     pos.w = 1.0f;
     sceVu0AddVector(&pos, &pos, &o->offset);
@@ -574,13 +526,13 @@ yes:
 void Map_UpdateEnemySpawns(MapObjArea *o) {
     s32 idx;
     s32 i;
-    E_Map_UpdateEnemySpawns *e;
+    MapSpawn *e;
     MapSpawnState *s;
     u32 k;
     u32 j;
     u32 mask;
     u32 *w;
-    E_Map_UpdateEnemySpawns *e2;
+    MapSpawn *e2;
     Actor *a;
     u32 m2;
     u32 j2;
@@ -595,25 +547,25 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
         idx = 1;
     }
     for (i = 0; i < o->spawn_count; i++) {
-        e = &((E_Map_UpdateEnemySpawns *)o->spawns)[i];
+        e = &o->spawns[i];
         s = &o->spawn_states[i];
-        k = e->x1A % 100;
+        k = e->id % 100;
         j = k >> 5;
         mask = 1 << (k & 31);
-        if (MapState_GetCounter(o->id, k) < e->x2C) {
+        if (MapState_GetCounter(o->id, k) < e->max_count) {
             w = &o->unk_90[j];
-            if (!(*w & mask) && inr(e, o, &e->x1E)) {
+            if (!(*w & mask) && inr(e, o, &e->spawn_range)) {
                 s->frame = Frame_IncCounter();
-                s->enemy = EnemyData_Alloc(e->x18);
+                s->enemy = EnemyData_Alloc(e->enemy_id);
                 Enemy_SetPartModel(*s->enemy, map_sbss_00201E88[idx], i);
                 *w |= mask;
             }
         }
     }
     for (i = 0; i < o->spawn_count; i++) {
-        e2 = &((E_Map_UpdateEnemySpawns *)o->spawns)[i];
+        e2 = &o->spawns[i];
         s2 = &o->spawn_states[i];
-        k = e2->x1A % 100;
+        k = e2->id % 100;
         j2 = k >> 5;
         m2 = 1 << (k & 31);
         if (s2->enemy == 0) {
@@ -629,35 +581,35 @@ void Map_UpdateEnemySpawns(MapObjArea *o) {
         if (a->unk_5A0.f.b0 && a->unk_5A0.f.b2) {
             if ((u8)Enemy_Get5B2b3(a) == 1) {
                 Enemy_Despawn(a);
-                if (!e2->x30.b3 && o->unk_A8) {
+                if (!e2->flags.uncounted && o->unk_A8) {
                     o->unk_A8--;
                 }
                 o->unk_98[j2] |= m2;
-            } else if (!e2->x30.b3 && !inr(e2, o, &e2->x1E)) {
+            } else if (!e2->flags.uncounted && !inr(e2, o, &e2->spawn_range)) {
                 Enemy_Despawn(a);
                 if (o->unk_A8) {
                     o->unk_A8--;
                 }
                 o->unk_98[j2] |= m2;
             }
-        } else if (MapState_GetCounter(o->id, k) < e2->x2C) {
-            if (e2->x30.t != 2 || (o->unk_A0[j2] & m2)) {
-                if (inr(e2, o, &e2->x26)) {
-                    if (!e2->x30.b3 && !(o->unk_A8 < ((P158 *)o->sys)->xC4)) {
-                        if (!e2->x30.b4) {
+        } else if (MapState_GetCounter(o->id, k) < e2->max_count) {
+            if (e2->flags.mode != 2 || (o->unk_A0[j2] & m2)) {
+                if (inr(e2, o, &e2->respawn_range)) {
+                    if (!e2->flags.uncounted && !(o->unk_A8 < o->sys->enemy_limit)) {
+                        if (!e2->flags.b4) {
                             o->unk_98[j2] |= m2;
                         }
-                    } else if (e2->x30.t == 1) {
+                    } else if (e2->flags.mode == 1) {
                         Enemy_Respawn(a);
-                        if (!e2->x30.b3) {
+                        if (!e2->flags.uncounted) {
                             o->unk_A8++;
                         }
                     } else {
                         w2 = &o->unk_98[j2];
                         if (!(*w2 & m2)) {
-                            if ((u32)Rand_Next() % 100 < e2->x2A) {
+                            if ((u32)Rand_Next() % 100 < e2->respawn_chance) {
                                 Enemy_Respawn(a);
-                                if (!e2->x30.b3) {
+                                if (!e2->flags.uncounted) {
                                     o->unk_A8++;
                                 }
                             }
@@ -795,7 +747,7 @@ void Map_ResetArea(MapObjArea *a) {
         a->spawns = (MapSpawn *)(base + a->chr_offset);
     }
     if (a->ite_count) {
-        a->items = (s8 *)(base + a->ite_offset);
+        a->items = (MapItem *)(base + a->ite_offset);
     }
     if (a->ltd_count) {
         a->ltd = (MapLightDef *)(base + a->ltd_offset);
@@ -804,24 +756,24 @@ void Map_ResetArea(MapObjArea *a) {
         a->ltp = (MapGlow *)(base + a->ltp_offset);
     }
     if (a->se_count) {
-        a->se = (s8 *)(base + a->se_offset);
+        a->se = (MapSeSource *)(base + a->se_offset);
     }
     if (a->sfx_count) {
         a->sfx_entries = (MapSfxEntry *)(base + a->sfx_offset);
     }
     if (a->fog_count) {
-        a->fog = (s8 *)(base + a->fog_offset);
+        a->fog = (MapFog *)(base + a->fog_offset);
     }
     if (a->eff_count) {
-        a->eff = (s8 *)(base + a->eff_offset);
+        a->eff = (MapPointLight *)(base + a->eff_offset);
     }
     a->scr = a->scr_offset ? (s8 *)(base + a->scr_offset) : 0;
     a->msg = a->msg_offset ? (s8 *)(base + a->msg_offset) : 0;
     a->grp = (u32 *)(base + a->grp_offset);
-    a->sys = (s8 *)(base + a->sys_offset);
+    a->sys = (MapSys *)(base + a->sys_offset);
     a->nodes = (MapObjNode *)(base + a->node_offset);
     a->rout = a->rout_offset ? (s8 *)(base + a->rout_offset) : 0;
-    a->unk_15C = a->sys + 0x36;
+    a->links = a->sys->links;
     p = (s32)*a->work;
     if (a->part_count) {
         a->part_states = (MapPartState *)p;
@@ -832,7 +784,7 @@ void Map_ResetArea(MapObjArea *a) {
     }
     p += a->spawn_count * 8;
     if (a->ite_count) {
-        a->item_states = (s8 *)p;
+        a->item_states = (MapItemState *)p;
     }
     p += a->ite_count * 8;
     p = (p + 0xF) & ~0xF;

@@ -230,7 +230,7 @@ void SndEmit_SpawnFromMap(MapObjArea *area) {
     s32 j;
 
     for (i = 0; i < area->se_count; i++) {
-        s = &((MapSeSource *)area->se)[i];
+        s = &area->se[i];
         o = NULL;
         for (j = 0; j < 0x40; j++) {
             if (snd_emit_0026F0D0[j].active == 0) {

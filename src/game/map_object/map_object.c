@@ -18,20 +18,6 @@
 #include "game/texture.h"
 
 typedef struct {
-    Vec p;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    u8 x1C;
-    u8 x1D;
-    u8 x1E;
-    u8 x1F;
-    u16 x20;
-    u8 x22;
-    u8 p23[0xD];
-} E_Map_SetupPointLights;
-
-typedef struct {
     char p[0x10];
     f32 a[4];
     f32 b[4];
@@ -46,10 +32,13 @@ const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 
 
 extern s32 map_area_load_sbss_002022B4;
 
-s32 D_001F3840[0x4] = { 0, 0, 0, 0x46ea6000 };
-f32 map_area_load_data_001F3850[0x4] = { 0.0f, 0.0f, 0.0f, 100.0f };
-f32 player_data_001F3860[0x4] = { 1000.0f, 15000.0f, 0.0f, 1.0f };
-f32 player_data_001F3870[0x4] = { 1.0f, 0.1f, 0.0f, 0.0f };
+MapFog map_default_fog = {
+    { 0.0f, 0.0f, 0.0f, 30000.0f },
+    { 0.0f, 0.0f, 0.0f, 100.0f },
+    { 1000.0f, 15000.0f, 0.0f, 1.0f },
+    1.0f,
+    0.1f,
+};
 
 s32 Sfx_LoadStam(void *, void *, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
@@ -57,7 +46,7 @@ void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_SendEvent(s32, s32, s32);
 
-void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
+void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     f32 v[4];
     f32 w[4];
     f32 pos[4];
@@ -146,7 +135,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     }
     Map_InitObjects(a);
     MapObj_Create(map_area_load_sbss_002022D0, a, r);
-    Map_SpawnItems((s8 *)(a), a1);
+    Map_SpawnItems(a, h);
     Map_SpawnSfx(a);
     sceVu0CopyVector(v, &a->offset);
     for (i = 0; i < a->ltp_count; i++) {
@@ -167,7 +156,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     }
     if (a->scr_offset) {
         a->script = Pool_Alloc(D_002022C4, 0x963C);
-        Script_InitContext((ScriptMgr **)a->script, (s32 *)a->unk_24, a->scr_offset, 0x3F);
+        Script_InitContext((ScriptMgr **)a->script, a->file, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
     sfx_all_sbss_00201F2C = saved;
@@ -177,9 +166,9 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
 }
 
 void Map_OnAreaLoadedWrap(s32 arg0_in) {
-    s32 *arg0 = (s32 *)arg0_in;
+    MapObjArea **h = (MapObjArea **)arg0_in;
 
-    Map_OnAreaLoaded((void *)*arg0, (s32)arg0);
+    Map_OnAreaLoaded(*h, h);
 }
 
 void Map_LoadTextures(s32 arg0_in) {
@@ -251,7 +240,7 @@ void Map_SetupPointLights(MapObjArea *o, s32 a) {
     Vec v;
     s32 i;
     s32 off;
-    E_Map_SetupPointLights *e;
+    MapPointLight *e;
 
     sceVu0CopyVector(&base, &o->offset);
     PointLightGroup_Clear(a);
@@ -259,12 +248,12 @@ void Map_SetupPointLights(MapObjArea *o, s32 a) {
     if (i < o->eff_count) {
         off = 0;
         do {
-            e = (E_Map_SetupPointLights *)((u8 *)o->eff + off);
-            sceVu0CopyVector(&v, &e->p);
+            e = (MapPointLight *)((u8 *)o->eff + off);
+            sceVu0CopyVector(&v, &e->pos);
             sceVu0AddVector(&v, &v, &base);
-            v.w = e->p.w;
-            PointLight_Add(a, &v, v.w, e->x18, e->x10, e->x14, e->x1C, e->x1D, e->x1E, e->x1F,
-                    e->x20, e->x22);
+            v.w = e->pos.w;
+            PointLight_Add(a, &v, v.w, e->unk_18, e->unk_10, e->unk_14, e->unk_1C, e->unk_1D,
+                    e->unk_1E, e->unk_1F, e->unk_20, e->unk_22);
             i++;
             off += 0x30;
         } while (i < o->eff_count);
@@ -274,36 +263,10 @@ void Map_SetupPointLights(MapObjArea *o, s32 a) {
 void Map_SetupAmbient(void) {
     T *t = LightGroup_Get(-1);
 
-    sceVu0CopyVector(player_data_001F3860, t->b);
-    sceVu0ScaleVector(map_area_load_data_001F3850, t->a, 255.0f);
-    player_data_001F3870[0] = t->f;
+    sceVu0CopyVector(&map_default_fog.range, t->b);
+    sceVu0ScaleVector(&map_default_fog.color, t->a, 255.0f);
+    map_default_fog.unk_30 = t->f;
 }
-
-typedef struct {
-    char p[0x38];
-    u8 x38;
-    s8 x39;
-    char q[6];
-} S_Map_GetDefaultLight;
-
-typedef struct {
-    Vec p;
-    Vec b;
-    Vec c;
-    f32 x30;
-    f32 x34;
-    u8 x38;
-    u8 pad[7];
-} E;
-
-typedef struct {
-    u8 pad[0x10];
-    Vec pos;
-    u8 pad20[0x5C];
-    u16 n;
-    u8 pad7E[0xEA];
-    E *e;
-} O_Map_SetupLights;
 
 typedef struct {
     u8 p : 3;
@@ -325,22 +288,22 @@ s32 Event_CheckTrigger(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 
-s32 *Map_GetDefaultLight(void) {
-    return D_001F3840;
+MapFog *Map_GetDefaultFog(void) {
+    return &map_default_fog;
 }
 
-s8 *Map_FindSfxEntry(MapObjArea *o, s32 id) {
+MapFog *Map_FindFog(MapObjArea *o, s32 id) {
     s32 i;
-    S_Map_GetDefaultLight *s;
+    MapFog *s;
     u16 n;
 
     if (o == NULL || id < 0 || id > 127) {
         return NULL;
     }
     n = o->fog_count;
-    s = ((S_Map_GetDefaultLight *)o->fog);
+    s = o->fog;
     for (i = 0; i < n; i++, s++) {
-        if (s->x38 == 1 && s->x39 >= 0 && id == s->x39) {
+        if (s->kind == 1 && s->id >= 0 && id == s->id) {
             break;
         }
     }
@@ -350,21 +313,21 @@ s8 *Map_FindSfxEntry(MapObjArea *o, s32 id) {
     return s;
 }
 
-void Map_SetupLights(O_Map_SetupLights *o, s32 idx) {
+void Map_SetupLights(MapObjArea *o, s32 idx) {
     Vec c;
     Vec p;
     s32 i;
-    E *e;
+    MapFog *e;
 
-    sceVu0CopyVector(&c, &o->pos);
+    sceVu0CopyVector(&c, &o->offset);
     LightGroup_Clear(idx);
-    for (i = 0; i < o->n; i++) {
-        e = &o->e[i];
-        if (!e->x38) {
-            sceVu0CopyVector(&p, &e->p);
+    for (i = 0; i < o->fog_count; i++) {
+        e = &o->fog[i];
+        if (!e->kind) {
+            sceVu0CopyVector(&p, &e->pos);
             sceVu0AddVector(&p, &p, &c);
-            p.w = e->p.w;
-            Light_Add(idx, &p, &e->b, &e->c, p.w, e->b.w, e->x30, e->x34);
+            p.w = e->pos.w;
+            Light_Add(idx, &p, &e->color, &e->range, p.w, e->color.w, e->unk_30, e->unk_34);
         }
     }
 }

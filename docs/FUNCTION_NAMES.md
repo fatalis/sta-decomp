@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 222 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 229 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
-| 0 | best guess from shape and callees | 1173 |
+| 0 | best guess from shape and callees | 1166 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -153,6 +153,13 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A9430` | `Option_GetSoundMode` -> `Option_GetBrightness`, 0 -> 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
 | 2026-12-01 | `001A94A0` | `Option_GetByte2` -> `Option_GetScreenRatio`, 0 -> 2 | returns GameOptions byte 2, which the option screen shows as SCREEN RATIO with the labels 4:3, 16:9, 16:9(LB); hud_warning moves the HUD by 0x2C when it is 2 |
 | 2026-12-01 | `001A9490` | `Option_GetByte3` -> `Option_GetVibration`, 0 -> 2 | returns GameOptions byte 3, which the option screen shows as VIBRATION on/off; game_main passes it to Vibe_Update as its on flag |
+| 2026-12-01 | `001B7300` | `Map_FindSfxEntry` -> `Map_FindFog`, 0 -> 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
+| 2026-12-01 | `001B72F0` | `Map_GetDefaultLight` -> `Map_GetDefaultFog`, 0 -> 2 | returns the fog record callers use when Map_FindFog finds none (Actor_SpawnEffect), whose colour and range Map_SetupAmbient writes |
+| 2026-12-01 | `001B40B0` | `Map_UpdateTexAnim` -> `Map_ApplyFogScale`, 0 -> 2 | passes the area's SYS fog_scale to Gfx_SetFogScale and does nothing else |
+| 2026-12-01 | `001B1560` | `MapObj_GetCamera` -> `MapObj_GetBgColor`, 0 -> 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
+| 2026-12-01 | `0017BD70` | `MapCmd_SpawnSfxOnObject` -> `MapCmd_LerpFog`, 0 -> 2 | finds three fog records of an area by id (Map_FindFog) and sets the first to the blend of the other two |
+| 2026-12-01 | `0017BF50` | `MapCmd_SpawnSfxOnObjectB` -> `MapCmd_GetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
+| 2026-12-01 | `0017C150` | `MapCmd_SetObjectAnim` -> `MapCmd_SetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
 
 ## Functions
 
@@ -1154,9 +1161,9 @@ A certainty change without a rename is logged the same way.
 | `0017BAC0` | MapCmd_PlaySeOnObject | 0 |  |
 | `0017BC00` | MapCmd_PlaySeAtXYZ | 1 |  |
 | `0017BC50` | MapCmd_PlaySeOnObjectB | 0 |  |
-| `0017BD70` | MapCmd_SpawnSfxOnObject | 0 |  |
-| `0017BF50` | MapCmd_SpawnSfxOnObjectB | 0 |  |
-| `0017C150` | MapCmd_SetObjectAnim | 0 |  |
+| `0017BD70` | MapCmd_LerpFog | 2 | finds three fog records of an area by id (Map_FindFog) and sets the first to the blend of the other two |
+| `0017BF50` | MapCmd_GetFog | 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
+| `0017C150` | MapCmd_SetFog | 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
 | `0017C270` | MapCmd_GetTimer | 0 |  |
 | `0017C2A0` | MapCmd_WaitEvent | 0 |  |
 | `0017C490` | MapCmd_SetCameraPath | 0 |  |
@@ -1729,7 +1736,7 @@ A certainty change without a rename is logged the same way.
 | `001B1050` | MapObj_GetSfxMatrix | 0 |  |
 | `001B11F0` | MapObj_SetSfxFlag | 0 |  |
 | `001B13B0` | MapObj_SetCamera | 0 |  |
-| `001B1560` | MapObj_GetCamera | 0 |  |
+| `001B1560` | MapObj_GetBgColor | 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
 | `001B16E0` | MapObj_SetNodeFlag | 0 |  |
 | `001B17E0` | MapObj_GetCount | 0 |  |
 | `001B18D0` | MapObj_GetCountB | 0 |  |
@@ -1751,7 +1758,7 @@ A certainty change without a rename is logged the same way.
 | `001B3F30` | Map_FilterOpaque | 0 |  |
 | `001B3F80` | Map_FilterTranslucent | 0 |  |
 | `001B3FD0` | Map_Draw | 1 |  |
-| `001B40B0` | Map_UpdateTexAnim | 0 |  |
+| `001B40B0` | Map_ApplyFogScale | 2 | passes the area's SYS fog_scale to Gfx_SetFogScale and does nothing else |
 | `001B40F0` | Map_GetFogEntry | 0 |  |
 | `001B4100` | Map_UpdateFog | 0 |  |
 | `001B41C0` | Map_UpdateSfxVisibility | 0 |  |
@@ -1778,8 +1785,8 @@ A certainty change without a rename is logged the same way.
 | `001B70E0` | Map_AllocAreaBuf | 1 |  |
 | `001B7190` | Map_SetupPointLights | 0 |  |
 | `001B7290` | Map_SetupAmbient | 0 |  |
-| `001B72F0` | Map_GetDefaultLight | 0 |  |
-| `001B7300` | Map_FindSfxEntry | 0 |  |
+| `001B72F0` | Map_GetDefaultFog | 2 | returns the fog record callers use when Map_FindFog finds none (Actor_SpawnEffect), whose colour and range Map_SetupAmbient writes |
+| `001B7300` | Map_FindFog | 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
 | `001B7380` | Map_SetupLights | 0 |  |
 | `001B7470` | Map_SetPools | 0 |  |
 | `001B7480` | MapObj_GetAnimFrame | 1 |  |

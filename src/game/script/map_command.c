@@ -65,12 +65,6 @@ typedef struct {
 
 /* a view of ScriptCmd, not merged */
 typedef struct {
-    u8 pad[0x1A];
-    u16 x1A;
-    u8 pad1C[0x38];
-} E;
-
-typedef struct {
     char pad[0x53];
     unsigned char : 1;
     unsigned char f : 1;
@@ -975,39 +969,39 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
 #undef C
 #undef D
 
-void MapCmd_SpawnSfxOnObject(ScriptCmd *arg0) {
+void MapCmd_LerpFog(ScriptCmd *arg0) {
     f32 t = arg0->args[4].v.f;
     s32 b = arg0->args[2].v.i;
     s32 c = arg0->args[3].v.i;
     s32 h = arg0->args[0].v.i;
     f32 u = 1.0f - t;
-    f32 *d, *p, *q;
+    MapFog *d, *p, *q;
 
-    d = (f32 *)Map_FindSfxEntry(MapObj_Find(h), arg0->args[1].v.i);
-    p = (f32 *)Map_FindSfxEntry(MapObj_Find(h), b);
-    q = (f32 *)Map_FindSfxEntry(MapObj_Find(h), c);
+    d = Map_FindFog(MapObj_Find(h), arg0->args[1].v.i);
+    p = Map_FindFog(MapObj_Find(h), b);
+    q = Map_FindFog(MapObj_Find(h), c);
     if (d != 0 && p != 0 && q != 0) {
-        d[0] = p[0] * u + q[0] * t;
-        d[1] = p[1] * u + q[1] * t;
-        d[2] = p[2] * u + q[2] * t;
-        d[3] = p[3] * u + q[3] * t;
-        d[4] = p[4] * u + q[4] * t;
-        d[5] = p[5] * u + q[5] * t;
-        d[6] = p[6] * u + q[6] * t;
-        d[7] = p[7] * u + q[7] * t;
-        d[8] = p[8] * u + q[8] * t;
-        d[9] = p[9] * u + q[9] * t;
-        d[10] = p[10] * u + q[10] * t;
-        d[11] = p[11] * u + q[11] * t;
-        d[12] = p[12] * u + q[12] * t;
-        d[13] = p[13] * u + q[13] * t;
+        d->pos.x = p->pos.x * u + q->pos.x * t;
+        d->pos.y = p->pos.y * u + q->pos.y * t;
+        d->pos.z = p->pos.z * u + q->pos.z * t;
+        d->pos.w = p->pos.w * u + q->pos.w * t;
+        d->color.x = p->color.x * u + q->color.x * t;
+        d->color.y = p->color.y * u + q->color.y * t;
+        d->color.z = p->color.z * u + q->color.z * t;
+        d->color.w = p->color.w * u + q->color.w * t;
+        d->range.x = p->range.x * u + q->range.x * t;
+        d->range.y = p->range.y * u + q->range.y * t;
+        d->range.z = p->range.z * u + q->range.z * t;
+        d->range.w = p->range.w * u + q->range.w * t;
+        d->unk_30 = p->unk_30 * u + q->unk_30 * t;
+        d->unk_34 = p->unk_34 * u + q->unk_34 * t;
     }
 }
 
 #undef C
 #undef D
 
-void MapCmd_SpawnSfxOnObjectB(ScriptCmd *arg0) {
+void MapCmd_GetFog(ScriptCmd *arg0) {
     s32 h = arg0->args[0].v.i;
     s32 k = arg0->args[1].v.i;
     f32 *p2 = Script_GetArgPtr(arg0, 2);
@@ -1024,30 +1018,30 @@ void MapCmd_SpawnSfxOnObjectB(ScriptCmd *arg0) {
     f32 *p13 = Script_GetArgPtr(arg0, 13);
     f32 *p14 = Script_GetArgPtr(arg0, 14);
     f32 *p15 = Script_GetArgPtr(arg0, 15);
-    f32 *d = Map_FindSfxEntry(MapObj_Find(h), k);
+    MapFog *d = Map_FindFog(MapObj_Find(h), k);
 
     if (d != 0) {
-        *p2 = d[0];
-        *p3 = d[1];
-        *p4 = d[2];
-        *p5 = d[3];
-        *p6 = 255.0f * d[4];
-        *p7 = 255.0f * d[5];
-        *p8 = 255.0f * d[6];
-        *p9 = d[7];
-        *p10 = d[8];
-        *p11 = d[9];
-        *p12 = d[10];
-        *p13 = d[11];
-        *p14 = d[12];
-        *p15 = d[13];
+        *p2 = d->pos.x;
+        *p3 = d->pos.y;
+        *p4 = d->pos.z;
+        *p5 = d->pos.w;
+        *p6 = 255.0f * d->color.x;
+        *p7 = 255.0f * d->color.y;
+        *p8 = 255.0f * d->color.z;
+        *p9 = d->color.w;
+        *p10 = d->range.x;
+        *p11 = d->range.y;
+        *p12 = d->range.z;
+        *p13 = d->range.w;
+        *p14 = d->unk_30;
+        *p15 = d->unk_34;
     }
 }
 
 #undef C
 #undef D
 
-void MapCmd_SetObjectAnim(O_MapCmd_PlaySeAtXYZ *o) {
+void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o) {
     f32 a;
     f32 e;
     f32 g;
@@ -1059,7 +1053,7 @@ void MapCmd_SetObjectAnim(O_MapCmd_PlaySeAtXYZ *o) {
     f32 b;
     f32 c;
     f32 d;
-    f32 *p;
+    MapFog *p;
     f32 tb;
     f32 tc;
     f32 td;
@@ -1078,19 +1072,19 @@ void MapCmd_SetObjectAnim(O_MapCmd_PlaySeAtXYZ *o) {
     b = tb / 255.0f;
     c = tc / 255.0f;
     d = td / 255.0f;
-    p = Map_FindSfxEntry(MapObj_Find(o->x8), o->x10);
+    p = Map_FindFog(MapObj_Find(o->x8), o->x10);
     if (p) {
-        p[3] = a;
-        p[4] = b;
-        p[5] = c;
-        p[6] = d;
-        p[7] = e;
-        p[8] = g;
-        p[9] = h;
-        p[10] = i;
-        p[11] = j;
-        p[12] = k;
-        p[13] = l;
+        p->pos.w = a;
+        p->color.x = b;
+        p->color.y = c;
+        p->color.z = d;
+        p->color.w = e;
+        p->range.x = g;
+        p->range.y = h;
+        p->range.z = i;
+        p->range.w = j;
+        p->unk_30 = k;
+        p->unk_34 = l;
     }
 }
 
@@ -1210,7 +1204,7 @@ void MapCmd_GetCameraState(ScriptCmd *o) {
     void *q = Script_GetArgPtr(o, 2);
     void *r = Script_GetArgPtr(o, 3);
 
-    MapObj_GetCamera(a, p, q, r, Script_GetArgPtr(o, 4));
+    MapObj_GetBgColor(a, p, q, r, Script_GetArgPtr(o, 4));
 }
 
 #undef C
@@ -1330,16 +1324,16 @@ void MapCmd_RequestEvent(ScriptCmd *arg0) {
 void MapCmd_ResetObjects(ScriptCmd *s) {
     MapObjArea *x;
     u32 i;
-    E *e;
+    MapSpawn *e;
 
     x = MapObj_Find(s->args[0].v.uc);
     if (x) {
         i = 0;
         if (i < x->spawn_count) {
-            e = ((E *)x->spawns);
+            e = x->spawns;
             do {
-                if (e->x1A == s->args[1].v.us) {
-                    u32 v = e->x1A;
+                if (e->id == s->args[1].v.us) {
+                    u32 v = e->id;
                     u32 w = v >> 5;
                     u32 bit = 1 << ((s32)v % 32);
 
@@ -2506,13 +2500,12 @@ Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetIte
     (Fn)MapCmd_SetEffectPos, (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy,
     (Fn)MapCmd_ResetObjects, (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
     (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetCameraState,
-    (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetObjectAnim,
-    (Fn)MapCmd_SpawnSfxOnObjectB, (Fn)MapCmd_SpawnSfxOnObject, (Fn)MapCmd_PlaySeOnObjectB,
-    (Fn)MapCmd_PlaySeAtXYZ, (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe,
-    (Fn)MapCmd_StartStream, (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject,
-    (Fn)MapCmd_GetValue, (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_RotateObject,
-    (Fn)MapCmd_MoveObject, (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow, (Fn)MapCmd_SetLight,
-    (Fn)MapCmd_GetLight, (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetObjectState,
-    (Fn)MapCmd_StopObject, (Fn)MapCmd_GetPlayerStat, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagBits,
-    (Fn)MapCmd_GetFlagWord, (Fn)MapCmd_SetMapVar, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo,
-    (Fn)MapCmd_SetFlag2034 };
+    (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetFog,
+    (Fn)MapCmd_GetFog, (Fn)MapCmd_LerpFog, (Fn)MapCmd_PlaySeOnObjectB, (Fn)MapCmd_PlaySeAtXYZ,
+    (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe, (Fn)MapCmd_StartStream,
+    (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject, (Fn)MapCmd_GetValue,
+    (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_RotateObject, (Fn)MapCmd_MoveObject,
+    (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow, (Fn)MapCmd_SetLight, (Fn)MapCmd_GetLight,
+    (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetObjectState, (Fn)MapCmd_StopObject,
+    (Fn)MapCmd_GetPlayerStat, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagBits, (Fn)MapCmd_GetFlagWord,
+    (Fn)MapCmd_SetMapVar, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo, (Fn)MapCmd_SetFlag2034 };

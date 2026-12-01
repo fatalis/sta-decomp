@@ -4,29 +4,12 @@
 #include "game/map.h"
 
 typedef struct {
-    Vec a;
-    Vec b;
-    Vec c;
-    f32 x30;
-    f32 x34;
-    u8 x38;
-    u8 pad[7];
-} EA;
-
-typedef struct {
     u8 pad0[0x10];
     s32 x10;
     u8 pad14[4];
     MapObjArea **x18;
     u8 pad1C[4];
 } Info;
-
-typedef struct {
-    u16 key;
-    s16 x;
-    s16 y;
-    s16 z;
-} K;
 
 extern s32 map_sbss_00201E80;
 
@@ -41,7 +24,7 @@ void Map_FreeArea(void *);
  * area through *PP(n) instead of reusing o. Reusing o there turns the
  * loader's o into a late temporary and rotates the saved registers.
  * cur is declared last. */
-void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
+void Map_LoadArea(MapObjArea *a0, MapAreaLink *k, s32 a2) {
     Info info;
     Vec v;
     Vec b0;
@@ -51,17 +34,17 @@ void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
     s16 side;
     MapObjArea *o2;
     s32 j;
-    Rec30 *e2;
+    MapPointLight *e2;
     MapObjArea *o;
     s32 i;
-    EA *e;
+    MapFog *e;
     s32 r;
     s16 n;
     Flags8 *f;
     s32 cur;
 
     side = -1;
-    if (a0->id == k->key) {
+    if (a0->id == k->id) {
         return;
     }
     if (((MapObjArea **)(&map_sbss_00201E80)[2]) &&
@@ -94,7 +77,7 @@ void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
     v.z = -1.0f * k->z;
     v.w = 0.0f;
     if (PP(n)) {
-        if (k->key == (*PP(n))->id) {
+        if (k->id == (*PP(n))->id) {
             return;
         }
         f = &(*PP(n))->flags;
@@ -110,7 +93,7 @@ void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
     }
     r = Map_StreamGetResult((void *)(&info));
     if (info.x10 != -1) {
-        if (info.x10 == k->key) {
+        if (info.x10 == k->id) {
             if (a2 != 0 && (u8)r != 0 && (u8)r != 2) {
                 Map_StreamStart();
                 PP(n) = info.x18;
@@ -118,24 +101,25 @@ void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
                 sceVu0CopyVector(&b0, &o->offset);
                 LightGroup_Clear(cur);
                 for (i = 0; i < o->fog_count; i++) {
-                    e = &((EA *)o->fog)[i];
-                    if (e->x38 == 0) {
-                        sceVu0CopyVector(&t, &e->a);
+                    e = &o->fog[i];
+                    if (e->kind == 0) {
+                        sceVu0CopyVector(&t, &e->pos);
                         sceVu0AddVector(&t, &t, &b0);
-                        t.w = e->a.w;
-                        Light_Add(cur, &t, &e->b, &e->c, t.w, e->b.w, e->x30, e->x34);
+                        t.w = e->pos.w;
+                        Light_Add(cur, &t, &e->color, &e->range, t.w, e->color.w, e->unk_30,
+                                e->unk_34);
                     }
                 }
                 o2 = *PP(n);
                 sceVu0CopyVector(&b1, &o2->offset);
                 PointLightGroup_Clear(cur);
                 for (j = 0; j < o2->eff_count; j++) {
-                    e2 = &((Rec30 *)o2->eff)[j];
-                    sceVu0CopyVector(&t2, &e2->a);
+                    e2 = &o2->eff[j];
+                    sceVu0CopyVector(&t2, &e2->pos);
                     sceVu0AddVector(&t2, &t2, &b1);
-                    t2.w = e2->a.w;
-                    PointLight_Add(cur, &t2, t2.w, e2->x18, e2->x10, e2->x14, e2->b1C, e2->b1D,
-                            e2->b1E, e2->b1F, e2->h20, e2->b22);
+                    t2.w = e2->pos.w;
+                    PointLight_Add(cur, &t2, t2.w, e2->unk_18, e2->unk_10, e2->unk_14, e2->unk_1C,
+                            e2->unk_1D, e2->unk_1E, e2->unk_1F, e2->unk_20, e2->unk_22);
                 }
             }
         } else {
@@ -144,6 +128,6 @@ void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
             Map_StreamFlush();
         }
     } else {
-        Map_RequestArea(k->key, (f32 *)(&v), (s32)(0));
+        Map_RequestArea(k->id, (f32 *)(&v), (s32)(0));
     }
 }

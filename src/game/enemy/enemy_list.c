@@ -51,11 +51,6 @@ typedef struct {
     Obj *obj;
 } Arg;
 
-typedef struct {
-    u8 pad[0xBC];
-    u8 xBC;
-} G2;
-
 typedef Bits8 B8;
 
 typedef struct {
@@ -80,10 +75,6 @@ typedef struct {
     Flags8 f160;
     u8 pad161[0xF];
 } Ent_Enemy_InitBody;
-
-typedef struct {
-    MapObjArea *t;
-} B_Enemy_SetPartModel;
 
 typedef Bits8 Bits;
 
@@ -592,7 +583,7 @@ void Enemy_Draw(Actor *o) {
             }
         }
         if (g != NULL) {
-            low = ((G2 *)g->sys)->xBC & 1;
+            low = g->sys->flags & 1;
         }
     }
     if (idx == -1 || g == NULL) {
@@ -919,13 +910,12 @@ void Enemy_InitBody(Actor *a0) {
     }
 }
 
-void Enemy_SetPartModel(Actor *o, MapObjArea **b_in, u16 i) {
-    B_Enemy_SetPartModel *b = (B_Enemy_SetPartModel *)b_in;
-    MapSpawn *e = &b->t->spawns[i];
+void Enemy_SetPartModel(Actor *o, MapObjArea **b, u16 i) {
+    MapSpawn *e = &(*b)->spawns[i];
 
-    ((B_Enemy_SetPartModel *)o->area) = b;
+    o->area = b;
     o->unk_4AC = i;
-    o->unk_4AE = e->partModel;
+    o->unk_4AE = e->part_model;
 }
 
 void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {

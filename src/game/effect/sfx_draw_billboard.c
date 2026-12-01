@@ -31,14 +31,6 @@ typedef struct {
     f32 x44;
 } M;
 
-typedef struct {
-    u8 pad[0x20];
-    f32 x20;
-    f32 x24;
-    f32 x28;
-    f32 x2C;
-} R;
-
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern FxLink *sfx_system_sbss_00201FD4;
@@ -64,7 +56,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
     FxPrim *cp;
     FxPrim *c;
     u8 *pa;
-    R *r;
+    MapFog *r;
     f32 lo;
     f32 hi;
     f32 a0;
@@ -112,11 +104,11 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
             t.y = cp[sfx_all_sbss_00201F2C].y;
             t.z = cp[sfx_all_sbss_00201F2C].z;
             t.w = 1.0f;
-            r = (R *)Map_GetDefaultLight();
-            lo = r->x20;
-            hi = r->x24;
-            a0 = r->x28;
-            a1 = r->x2C;
+            r = Map_GetDefaultFog();
+            lo = r->range.x;
+            hi = r->range.y;
+            a0 = r->range.z;
+            a1 = r->range.w;
             ok = 0;
             if (player_sbss_002022E4 && player_sbss_002022E4->body) {
                 ok = 1;

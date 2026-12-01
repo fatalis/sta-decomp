@@ -393,7 +393,7 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
         }
         Tex_LoadAnimated(a0, (*((C10 **)o->res))->x10, A, B, C);
         for (i = 0; i < o->animation_count; i++) {
-            Mdl_SetDrawFlag(*(s32 *)*A[i], o->unk_24, 0);
+            Mdl_SetDrawFlag(*(s32 *)*A[i], (s32)o->file, 0);
         }
     }
     for (i = 0; i < o->entry_count; i++) {

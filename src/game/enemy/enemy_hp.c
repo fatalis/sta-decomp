@@ -4,17 +4,6 @@
 #include "game/enemy.h"
 #include "game/player.h"
 
-typedef struct {
-    MapObjArea *tbl;
-} Hdr;
-
-typedef struct {
-    u8 pad[0xBD];
-    u8 xBD;
-    u8 pad2[5];
-    u8 xC3;
-} Stat;
-
 u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
     ActorPart *e = &a->parts[i];
     s32 v = e->value + d;
@@ -69,18 +58,18 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     u8 lo;
     s32 hi;
     u16 idx;
-    Hdr *pp;
+    MapObjArea **pp;
     MapSpawn *q;
 
     flag = arg0->unk_5A1.f.b3;
     if (flag) {
         lo = arg0->unk_710 % 100;
     } else {
-        pp = (Hdr *)arg0->area;
+        pp = arg0->area;
         idx = arg0->unk_4AC;
-        q = pp ? &pp->tbl->spawns[idx] : NULL;
+        q = pp ? &(*pp)->spawns[idx] : NULL;
         if (q) {
-            lo = q->target % 100;
+            lo = q->id % 100;
         } else {
             lo = arg0->unk_710 % 100;
         }
@@ -88,9 +77,9 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     if (flag) {
         hi = arg0->unk_712;
     } else {
-        pp = (Hdr *)arg0->area;
+        pp = arg0->area;
         if (pp) {
-            hi = *(s32 *)pp->tbl;
+            hi = (*pp)->id;
         } else {
             hi = 0;
         }
@@ -145,7 +134,7 @@ s32 Enemy_CheckReachable(Actor *a) {
     if ((a->unk_5B3.b & 3) == 3) {
         r = 1000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f(((Stat *)(*a->area)->sys)->xC3);
+            r = 100.0f * u2f((*a->area)->sys->unk_C3);
         }
         Player_GetPos(&p);
         {
@@ -157,7 +146,7 @@ s32 Enemy_CheckReachable(Actor *a) {
         }
         r = 4000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f(((Stat *)(*a->area)->sys)->xBD);
+            r = 100.0f * u2f((*a->area)->sys->unk_BD);
         }
         Player_GetForwardVector(&d);
         sceVu0ScaleVector(&d, &d, 0.5f * r);

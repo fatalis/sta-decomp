@@ -495,7 +495,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
     s32 i;
     Flags8 *f;
     s8 **pp;
-    s8 *q;
+    MapFog *q;
     MdlInst **h;
     s32 id;
     s8 *r;
@@ -519,7 +519,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
         if (o->unk_A8.f.b7 && !cb(o->mdl, *(P *)&o->draw_mode) &&
                 (chk == 0 || ItemObj_TestVisible(o->area, o->unk_AE))) {
             if (o->area != NULL && *o->area != NULL) {
-                Map_UpdateTexAnim(*o->area);
+                Map_ApplyFogScale(*o->area);
             }
             p = *(P *)&o->draw_mode;
             f = &p.s.b2;
@@ -555,11 +555,11 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             }
             q = NULL;
             if (o->unk_A7 != -1 && o->area != NULL) {
-                q = Map_FindSfxEntry(*o->area, o->unk_A7);
+                q = Map_FindFog(*o->area, o->unk_A7);
             }
             if (q != NULL) {
-                Light_CopyColor(&buf, q + 0x20);
-                Fog_SetReg(&buf, q + 0x10);
+                Light_CopyColor(&buf, &q->range);
+                Fog_SetReg(&buf, &q->color);
             } else {
                 Fog_ApplyDefault();
             }
@@ -1006,9 +1006,8 @@ void ItemObj_BindCaps(void) {
     }
 }
 
-void ItemObj_DropToGround(MapObjArea **arg0_in, s32 obj_in, MapObjArea *unused2) {
+void ItemObj_DropToGround(MapObjArea **arg0_in, Obj3D *obj, MapObjArea *unused2) {
     s32 arg0 = (s32)arg0_in;
-    Obj3D *obj = (Obj3D *)obj_in;
     Res res;
     Ray ray;
     s32 i;

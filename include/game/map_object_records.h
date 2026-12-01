@@ -4,6 +4,7 @@
 #include "common.h"
 #include "game/mdl.h"
 #include "game/fx.h"
+#include "game/sound_types.h"
 
 /* A draw key: four flag bytes. */
 typedef union {
@@ -186,16 +187,105 @@ typedef struct {
     s32 motion_offset;
 } MapObjAnimationMap;
 
-/* An actor to place. */
+/* An enemy placed in an area (MapObjArea.spawns, from the CHR chunk). Map_UpdateEnemySpawns
+   spawns it while the player is within spawn_range of it and its MapState counter is below
+   max_count, and respawns it within respawn_range. */
 typedef struct {
-    u8 x0[0x1A];
-    u16 target; /* 0x1A */
-    u8 x1C[6];
-    u16 width, height; /* 0x22 on screen */
-    u8 x26[7];
-    s8 partModel; /* 0x2D */
-    u8 x2E[0x26];
+    f32 pos[3];
+    u8 pad_0C[0xC];
+    u16 enemy_id; /* EnemyData_Alloc's id */
+    u16 id; /* scripts and the MapState counters address it by id % 100 */
+    u16 unk_1C;
+    u16 spawn_range[2]; /* distance in XZ, height (0: any) */
+    u16 width, height;
+    u16 respawn_range[2];
+    u16 respawn_chance; /* percent */
+    u8 max_count;
+    s8 part_model;
+    u8 pad_2E[2];
+    struct {
+        u8 mode : 2;
+        u8 b2 : 1;
+        u8 uncounted : 1; /* not counted against MapSys.enemy_limit */
+        u8 b4 : 1;
+    } flags;
+    u8 pad_31[0x23];
 } MapSpawn;
+
+/* An item placed in an area (MapObjArea.items, from the ITE chunk); ItemObj_SpawnFromSource
+   makes its item object. */
+typedef struct {
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+    s32 item_id;
+    u16 id; /* MapObj_DropItem's id */
+    u8 pad_1E[2];
+    u8 b0 : 1; /* only placed while Save_GetByte2E() is set */
+    u8 b1 : 1;
+    u8 b2 : 6;
+    u8 pad_21;
+    u16 unk_22;
+    u8 pad_24[4];
+} MapItem;
+
+/* The item object made for a MapItem (MapObjArea.item_states, parallel to items). */
+typedef struct {
+    struct Obj3D *object;
+    s32 frame; /* Frame_IncCounter() when it was made */
+} MapItemState;
+
+/* A fog record of an area (MapObjArea.fog, from the FOG chunk). Kind 0 records are lights
+   (Map_LoadArea and Map_SetupLights pass them to Light_Add); kind 1 records are the fog settings
+   objects and parts select by id (Map_FindFog): Light_CopyColor and Fog_SetReg take color
+   and range. */
+typedef struct {
+    Vec pos;
+    Vec color;
+    Vec range; /* x, y: near and far distance; z, w: the fog amount at each */
+    f32 unk_30;
+    f32 unk_34;
+    u8 kind;
+    s8 id;
+    u8 pad_3A[6];
+} MapFog;
+
+/* A point light of an area (MapObjArea.eff, from the EFF chunk), passed to PointLight_Add. */
+typedef struct {
+    Vec pos; /* w: PointLight_Add's radius */
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    u8 unk_1C;
+    u8 unk_1D;
+    u8 unk_1E;
+    u8 unk_1F;
+    u16 unk_20;
+    u8 unk_22;
+    u8 pad_23[0xD];
+} MapPointLight;
+
+/* An entry of an area's link table (MapSys.links): the area that loads when a part or object
+   that names it is stood on, and its position relative to this area. */
+typedef struct {
+    u16 id;
+    s16 x, y, z;
+} MapAreaLink;
+
+/* An area's settings (MapObjArea.sys, from the SYS chunk). */
+typedef struct {
+    u8 pad_00[0x36];
+    MapAreaLink links[16]; /* by MapPart.area_link and MapObjEntry.area_link */
+    u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
+    u16 fog_scale; /* Gfx_SetFogScale's; Map_FindChunk makes 0 3000 */
+    u8 flags; /* bit 0: Map_Draw draws the opaque parts */
+    u8 unk_BD;
+    u16 unk_BE;
+    u16 unk_C0;
+    u8 unk_C2;
+    u8 unk_C3;
+    u8 enemy_limit; /* Map_UpdateEnemySpawns spawns no counted enemy beyond it */
+} MapSys;
 
 /* A loaded map area (MapObj_Find). The chunk offsets and counts are what Map_FindChunk reads
    from the area's STAM chunks, named for the chunk tag. */
@@ -206,7 +296,7 @@ typedef struct MapObjArea {
     s32 *script;
     Vec offset;
     s32 unk_20;
-    s32 unk_24;
+    s32 *file; /* the area's STAM file (Map_AllocAreaBuf); res and the script are made from it */
     s32 par_offset;
     s32 obj_offset;
     s32 chr_offset;
@@ -252,24 +342,24 @@ typedef struct MapObjArea {
     MapPart *parts;
     MapObjEntry *entries;
     MapSpawn *spawns;
-    s8 *items;
+    MapItem *items;
     MapLightDef *ltd;
     MapGlow *ltp;
-    s8 *se;
+    MapSeSource *se;
     MapSfxEntry *sfx_entries;
     u32 *grp;
-    s8 *sys;
-    s8 *unk_15C;
+    MapSys *sys;
+    MapAreaLink *links; /* sys->links */
     s8 *scr;
     s8 *msg;
-    s8 *fog;
-    s8 *eff;
+    MapFog *fog;
+    MapPointLight *eff;
     MapObjNode *nodes;
     s8 *rout;
     MapPartState *part_states;
     MapSpawnState *spawn_states;
     MapObjState *states;
-    s8 *item_states;
+    MapItemState *item_states;
     MdlLights *lights;
     s32 *glows; /* Glow_Add's handle per ltp record */
     MapSfxSlot *sfx_slots;

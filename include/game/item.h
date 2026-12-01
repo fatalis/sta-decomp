@@ -5,6 +5,7 @@
 #include "common.h"
 #include "obj3d.h"
 #include "sdk/libvu0.h"
+#include "game/map_object_records.h"
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
@@ -139,6 +140,8 @@ void ItemObj_Free(Obj3D *o);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
 void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
 Obj3D *ItemObj_SpawnFromMap(struct MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4);
+Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *arg3);
+void ItemObj_DropToGround(MapObjArea **arg0_in, Obj3D *obj, MapObjArea *unused2);
 void ItemObj_UpdateTransforms(f32 *arg0);
 void Item_GetStatBlock(ItemDefinition *d, s16 idx, u8 k);
 ItemDefinition *Item_GetTable(void);

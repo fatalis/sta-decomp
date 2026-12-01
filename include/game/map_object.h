@@ -27,16 +27,16 @@ s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r);
 u8 MapObj_IsSame(s32 arg0, s32 arg1);
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
-s32 *Map_GetDefaultLight(void);
+MapFog *Map_GetDefaultFog(void);
 void Map_SetPools(struct MemPool *pool, s32 arg1);
 void Trap_SetState(MapObjArea *p, u32 i, f32 dt);
 void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3);
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);
 /* Functions the game's units call across files. */
-s32 MapObj_GetCamera(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
+s32 MapObj_GetBgColor(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
 s32 MapObj_GetCount(int *out);
 void *MapObj_Find(s32 arg0);
-s8 *Map_FindSfxEntry(MapObjArea *o, s32 id);
+MapFog *Map_FindFog(MapObjArea *o, s32 id);
 f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);
 #endif

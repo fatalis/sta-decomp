@@ -245,7 +245,7 @@ void Actor_UpdateBones(Actor *a) {
 }
 
 void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
-    s8 *v;
+    MapFog *v;
     s32 id;
     f32 k;
 
@@ -253,7 +253,7 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
         return;
     }
     if (arg1 == NULL) {
-        v = Map_GetDefaultLight();
+        v = Map_GetDefaultFog();
     } else {
         id = -1;
         if (Ent_IsNull0(arg0)) {
@@ -267,41 +267,32 @@ void Actor_SpawnEffect(Actor *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
         } else if (arg3 != NULL && ((u64)((s64)M2C_FIELD(arg3, u8 *, 0x24) << 58) >> 63)) {
             id = M2C_FIELD(arg3, s8 *, 0x22);
         }
-        v = Map_FindSfxEntry(arg1, id);
+        v = Map_FindFog(arg1, id);
         if (v == NULL) {
-            v = Map_GetDefaultLight();
+            v = Map_GetDefaultFog();
         }
     }
     if (v != NULL) {
         if ((arg0->unk_5B3.b & 3) < 3) {
-            arg0->unk_550.x = M2C_FIELD(v, f32 *, 0x10);
-            arg0->unk_550.y = M2C_FIELD(v, f32 *, 0x14);
-            arg0->unk_550.z = M2C_FIELD(v, f32 *, 0x18);
-            arg0->unk_550.w = M2C_FIELD(v, f32 *, 0x1C);
-            arg0->unk_560.x = M2C_FIELD(v, f32 *, 0x20);
-            arg0->unk_560.y = M2C_FIELD(v, f32 *, 0x24);
-            arg0->unk_560.z = M2C_FIELD(v, f32 *, 0x28);
-            arg0->unk_560.w = M2C_FIELD(v, f32 *, 0x2C);
-            arg0->unk_570[0] = M2C_FIELD(v, f32 *, 0x30);
+            arg0->unk_550.x = v->color.x;
+            arg0->unk_550.y = v->color.y;
+            arg0->unk_550.z = v->color.z;
+            arg0->unk_550.w = v->color.w;
+            arg0->unk_560.x = v->range.x;
+            arg0->unk_560.y = v->range.y;
+            arg0->unk_560.z = v->range.z;
+            arg0->unk_560.w = v->range.w;
+            arg0->unk_570[0] = v->unk_30;
         } else {
-            arg0->unk_550.x =
-                    arg0->unk_550.x + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x10) - arg0->unk_550.x);
-            arg0->unk_550.y =
-                    arg0->unk_550.y + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x14) - arg0->unk_550.y);
-            arg0->unk_550.z =
-                    arg0->unk_550.z + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x18) - arg0->unk_550.z);
-            arg0->unk_550.w =
-                    arg0->unk_550.w + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x1C) - arg0->unk_550.w);
-            arg0->unk_560.x =
-                    arg0->unk_560.x + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x20) - arg0->unk_560.x);
-            arg0->unk_560.y =
-                    arg0->unk_560.y + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x24) - arg0->unk_560.y);
-            arg0->unk_560.z =
-                    arg0->unk_560.z + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x28) - arg0->unk_560.z);
-            arg0->unk_560.w =
-                    arg0->unk_560.w + D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x2C) - arg0->unk_560.w);
-            arg0->unk_570[0] = arg0->unk_570[0] +
-                               D_00222A48[0] * (M2C_FIELD(v, f32 *, 0x30) - arg0->unk_570[0]);
+            arg0->unk_550.x = arg0->unk_550.x + D_00222A48[0] * (v->color.x - arg0->unk_550.x);
+            arg0->unk_550.y = arg0->unk_550.y + D_00222A48[0] * (v->color.y - arg0->unk_550.y);
+            arg0->unk_550.z = arg0->unk_550.z + D_00222A48[0] * (v->color.z - arg0->unk_550.z);
+            arg0->unk_550.w = arg0->unk_550.w + D_00222A48[0] * (v->color.w - arg0->unk_550.w);
+            arg0->unk_560.x = arg0->unk_560.x + D_00222A48[0] * (v->range.x - arg0->unk_560.x);
+            arg0->unk_560.y = arg0->unk_560.y + D_00222A48[0] * (v->range.y - arg0->unk_560.y);
+            arg0->unk_560.z = arg0->unk_560.z + D_00222A48[0] * (v->range.z - arg0->unk_560.z);
+            arg0->unk_560.w = arg0->unk_560.w + D_00222A48[0] * (v->range.w - arg0->unk_560.w);
+            arg0->unk_570[0] = arg0->unk_570[0] + D_00222A48[0] * (v->unk_30 - arg0->unk_570[0]);
         }
     }
 }

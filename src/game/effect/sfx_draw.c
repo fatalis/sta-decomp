@@ -28,11 +28,6 @@ typedef struct {
     F4 x4;
 } S;
 
-typedef struct {
-    u8 pad[0x20];
-    f32 x20, x24, x28, x2C;
-} R;
-
 extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
 extern s8 matrix_from_data_001F2160[];
@@ -101,17 +96,17 @@ body: {
         GsPkt_Flush();
         f = u2f(ns->a) / 127.0f;
         if (!m->b0) {
-            R *r;
+            MapFog *r;
 
             q.x = ns->x;
             q.y = ns->y;
             q.z = ns->z;
             q.w = 1.0f;
-            r = (R *)Map_GetDefaultLight();
-            lo = r->x20;
-            hi = r->x24;
-            a = r->x28;
-            c = r->x2C;
+            r = Map_GetDefaultFog();
+            lo = r->range.x;
+            hi = r->range.y;
+            a = r->range.z;
+            c = r->range.w;
             d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0)
                                      ? &player_sbss_002022E4->body->ctl.pos
                                      : (Vec *)matrix_from_data_001F2160,
