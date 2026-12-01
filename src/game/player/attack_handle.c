@@ -24,7 +24,6 @@ typedef struct {
 } E;
 
 void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Combat_ProcessHitWrap(s32, void *, s32, s32);
 
 void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {

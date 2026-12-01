@@ -171,18 +171,12 @@ u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
 R *Chest_CheckOpen(void);
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 s16 Player_UseItem(s32);
 s32 Player_PlayMoveSe(u8, u8);
 void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Player_UpdateEquipModel(ActorCtl *, s32);
-u16 Enemy_GetMaxHp(Actor *);
-s32 ActorList_FromHandle(u16 *);
-void Enemy_UpdateModelMatrix(Actor *);
 
 /* Player_DrawWeapon____ */
 
@@ -3292,7 +3286,7 @@ static inline ActorCtl *get_Player_OnHitEnemy(void) {
     return r;
 }
 
-void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
+void Player_OnHitEnemy(Actor *a0, u32 a1, s32 a2, u8 a3) {
     ActorCtl *s;
     PlayerData *r;
     s16 *p;
@@ -3350,7 +3344,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
         if (a3) {
             k = 8;
         }
-        t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + a2;
+        t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + (u8)a2;
         Equip_WearWeaponOnHit(k, (*t)->k3);
         Player_PlayHitEnemySe(s->unk_3CD, (*t)->k3);
     }

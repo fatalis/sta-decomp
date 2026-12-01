@@ -9,7 +9,6 @@ typedef enum {
     AnimationReverse
 } AnimationDirection;
 
-void Mdl_UpdateBoneMatricesCur(void *, void *);
 /* This caller passes the entry's signed halfword item ID. */
 void MapObj_SpawnContainedItem(MapObjArea *, s32, s16, void *, s32);
 

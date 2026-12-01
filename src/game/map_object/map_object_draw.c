@@ -6,8 +6,8 @@
 #include "game/math.h"
 #include "game/player.h"
 #include "game/map_object.h"
+#include "game/effect.h"
 
-void Sfx_SetFlag(FxInstance *, int);
 void Map_BuildNodeMatrix(void *, void *);
 
 void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {

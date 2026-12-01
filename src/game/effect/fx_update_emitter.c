@@ -2,17 +2,15 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
+#include "game/player.h"
+#include "game/effect.h"
 
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
 
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-void Fx_GetWorldPos(FxParticle *, Vec *);
 void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
 void Fx_EvalCurve(f32, void *, void *, FxMod *, s8 *, f32, s32);
-void Fx_UpdateChildrenEx(FxParticle *, s8, s32, f32);
-s32 Attack_TraceProjectile(FxParticle *, f32);
 
 static inline FxEmitter *ent(FxInstance **t, u16 *i) {
     return (*t)->emitters[*i];
@@ -86,7 +84,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     s32 n;
     f32 ang;
     f32 c;
-    s8 ch;
+    s32 ch;
     s32 packedColor;
     u32 channel;
     u8 kk;

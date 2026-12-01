@@ -10,8 +10,6 @@ typedef struct {
     u8 pad10[0x20];
 } MapObjEvent;
 
-s32 Event_CheckTrigger(void *);
-
 static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     MapObjState *states = object->states;
     MapObjEntry *entries = object->entries;

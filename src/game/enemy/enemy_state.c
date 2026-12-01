@@ -4,12 +4,12 @@
 #include "game/ui.h"
 #include "game/player.h"
 
+void EnemyScr_Event200E(Actor *, u8);
+
 typedef struct {
     u8 pad[0x120];
     Flags8 f;
 } S2;
-
-void EnemyScr_Event200E(Actor *, u8);
 
 s32 Enemy_GetMotionId(void *arg0) {
     s8 **temp_v1;

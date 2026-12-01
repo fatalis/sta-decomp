@@ -2,6 +2,7 @@
 #include "game/map_object.h"
 #include "sdk/string.h"
 #include "game/save.h"
+#include "game/script.h"
 
 typedef struct {
     s32 type;
@@ -13,7 +14,6 @@ typedef struct {
 
 extern s8 door_sbss_00202030;
 
-s32 Event_CheckTrigger(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
 

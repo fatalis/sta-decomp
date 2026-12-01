@@ -80,8 +80,6 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Sfx_SetFlag(FxInstance *, int);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);

@@ -20,16 +20,13 @@ Ids combat_sdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
 u8 combat_sdata_00201C48 = 1;
 
 u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
-void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
-u16 Enemy_GetMaxHp(Actor *);
-void Enemy_Set5B3b7(Actor *, u8);
-u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
-void *Player_GetPosition(void);
+void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
-u64 Player_GetFlag521b5(void);
-u8 Enemy_GetPartFlag(void);
+void Enemy_Set5B3b7(Actor *, u8);
 u8 Enemy_IsAiDisabled(void);
-void Enemy_Kill(s8 *, u8);
+void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
+u8 Enemy_GetPartFlag();
+u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
 
 /* .rodata */
 extern const u8 combat_rodata_001FABD7[];
@@ -1152,7 +1149,7 @@ s32 Combat_ApplyDamage(Actor *a0, s32 a1, Attack *a2, u8 a3, s32 *out) {
     u8 done;
     f32 *v;
 
-    who = Enemy_GetPartFlag();
+    who = Enemy_GetPartFlag(a0, a1);
     lv = a2->kind;
     if (out != NULL) {
         *out = 0;

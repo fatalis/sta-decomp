@@ -39,20 +39,15 @@ extern s16 script_data_001F1C50[];
 extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
 extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
-/* The definition returns u8 (lbu); this unit compares the result at s32, and a u8
-   result or a cast or a local changes the code here. */
-s32 Enemy_IsAiDisabled(void);
-u8 Ent_GetTypeByte(u16 *);
-u8 EnemyScr_Event2001(Actor *, u8);
-void EnemyScr_Event200B(s8 *, u8);
-void EnemyScr_Event200COnHit(s8 *, u8, u8);
-void Player_OnHitEnemy(s8 *, s32, s32, u8);
-void Actor_ClosestOnSegment(f32, f32 *, f32 *, Vec *, Vec *);
 void Draw_ShadowDisc(void *);
-void *Player_GetPosition(void);
 s8 *Attack_SpawnSfx(s32, s8 *, s32, f32, u8, Rec10a *, s32, s32);
 void Attack_PlaySe(void *, u8, void *, void *, s32);
 s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);
+u8 Ent_GetTypeByte(u16 *);
+s32 Enemy_IsAiDisabled(void);
+u8 EnemyScr_Event2001(Actor *, u8);
+void EnemyScr_Event200B(Actor *, u8);
+void EnemyScr_Event200COnHit(Actor *, u8, u8);
 
 /* .data */
 s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
@@ -889,12 +884,12 @@ void Combat_UpdateAttack(
     sceVu0CopyVector(&e->unk_70, &e->unk_20.m[3]);
     if (Ent_IsNull0(a) != 0) {
         if (Player_GetWeaponSegment((CollSegment *)v) == 0) {
-            Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);
+            Actor_ClosestOnSegment((Vec *)(p + 1), (Vec *)(p + 4), v, v + 1, p[0]);
             v[1].w = Player_ClampPitch(v[1].w);
         }
         Actor_TransformRay(v, v + 1, &base->bones[(u8)arg2 + 1].m, v, v + 1);
     } else {
-        Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);
+        Actor_ClosestOnSegment((Vec *)(p + 1), (Vec *)(p + 4), v, v + 1, p[0]);
         Actor_TransformRay(v, v + 1, &base->bones[(u8)arg2 + 1].m, v, v + 1);
     }
     if (arg5 != 0) {

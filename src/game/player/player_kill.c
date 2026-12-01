@@ -1,8 +1,6 @@
 #include "common.h"
 #include "game/player.h"
 
-void Player_UpdateEquipModel(ActorCtl *, s32);
-
 void Player_AddBaseStats(u16 *add) {
     ActorCtl *c;
     PlayerData *p;

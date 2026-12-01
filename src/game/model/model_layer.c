@@ -11,6 +11,7 @@
 #include "game/ui.h"
 #include "game/core.h"
 #include "game/texture.h"
+#include "game/effect.h"
 
 typedef struct {
     f32 x, y, z;
@@ -161,7 +162,6 @@ void Mdl_SetBlendMode(MdlDrawMode a);
 void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_BindTexture *f);
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 f32 __rsqrt(f32, f32);
-s32 Fx_DrawSprites(u32, s32, Vec *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
 /* .bss */
@@ -2332,8 +2332,8 @@ void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2) {
     }
 }
 
-void Mdl_UpdateBoneMatricesCur(void *arg0, void *arg1) {
-    Mdl_UpdateBoneMatrices(((void *)arg0), (void *)arg1, sfx_all_sbss_00201F2C);
+void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m) {
+    Mdl_UpdateBoneMatrices(h, m, sfx_all_sbss_00201F2C);
 }
 
 /* mtx_max_axis_scale */

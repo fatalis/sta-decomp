@@ -200,4 +200,5 @@ Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 void Tex_RegisterTtix(struct MemPoolBlock *file);
 void Tex_ReleaseList(struct MemPoolBlock *file);
 void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e);
+u16 Vram_AllocForTex(Texture *tex, u16 size);
 #endif

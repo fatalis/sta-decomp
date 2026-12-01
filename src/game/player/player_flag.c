@@ -37,11 +37,11 @@ void Player_CopyRotation(Vec *v) {
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 D_00270550[0x4];
+Vec D_00270550;
 
-void *Player_GetPosition(void) {
-    Player_GetPos(D_00270550);
-    return D_00270550;
+Vec *Player_GetPosition(void) {
+    Player_GetPos(&D_00270550);
+    return &D_00270550;
 }
 
 void Player_CopyPosition(Vec *arg0) {

@@ -55,12 +55,10 @@ typedef struct {
 extern u8 door_sbss_00202030[4];
 extern Mtx matrix_from_data_001F2170;
 
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
 s32 Map_GetGlowIndex(s32, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);

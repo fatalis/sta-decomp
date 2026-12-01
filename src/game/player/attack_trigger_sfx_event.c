@@ -1,11 +1,12 @@
 #include "game/fx.h"
+#include "game/effect.h"
+#include "game/player.h"
 
 typedef struct {
     u16 id;
     u8 pad[0x26];
 } X;
 
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Attack_HandleSfxEvent(void *, s32, void *, void *, s32, s32, s32);
 
 /* The entry is fetched through this accessor at each use (test and address);

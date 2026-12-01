@@ -3,8 +3,6 @@
 #include "game/gfx_types.h"
 #include "game/data.h"
 
-u16 Vram_AllocForTex(Texture *, u16);
-
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
     s16 index;
     Texture *slot;

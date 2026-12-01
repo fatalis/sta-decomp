@@ -6,6 +6,8 @@
 #include "game/collision.h"
 #include "game/map.h"
 
+s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
+
 typedef struct {
     u8 pad[0xC];
     s32 xC;
@@ -34,10 +36,8 @@ s32 Attack_IsNull(u16 *arg0);
 u8 Attack_GetHitMask(FxParticle *o);
 u8 Attack_GetCollFlags(S *a);
 u8 *Attack_GetParams(FxParticle *a);
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 s32 Attack_Ricochet(void *, void *);
 s32 Attack_SpawnHitEffect(FxParticle *, Actor *, u8, AttackHit *, s32);
-s32 Actor_IsFlag1Clear(FxInstance *, Actor *, s8 *, ActorPartDef *);
 
 static inline FxEmitter *ent(FxInstance **t, u16 *i) {
     return (*t)->emitters[*i];

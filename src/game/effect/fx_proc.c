@@ -39,13 +39,10 @@ extern s8 matrix_from_data_001F2150[];
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
 void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Proj_SpawnAttack(void *, void *, u8, u32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f64 dpadd(f64, f64);
 void GlowFx_Stop(f32, s32);
-void *Player_GetPosition(void);
-void EnemyScr_Event2015(s8 *, u8, s32, s32);
 
 /* FxProc_InitChase____ */
 /* FxProc_InitChase____ */
@@ -829,7 +826,7 @@ void FxProc_PullTowardEnemy(FxParticle *a0, f32 dt) {
         sceVu0AddVector(c, POS(p), &a0->unk_50);
         c[3] = 1.0f;
         if (Vec_Distance(&a0->pos, c) < x68) {
-            EnemyScr_Event2015(p, ok() ? (*player_sbss_002022BC)->id : 0, 3, 0);
+            EnemyScr_Event2015(p, (u8)(ok() ? (*player_sbss_002022BC)->id : 0), 3, 0);
             a0->life = (f32)(u32)(a0->b1 = 0);
         }
         bc = a0->unk_B0.w;

@@ -10,8 +10,6 @@ extern Mtx matrix_from_data_001F2170;
 extern Vec matrix_from_data_001F2140;
 extern f32 matrix_from_data_001F2160[0x4];
 
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
-
 Vec D_001F2000 = { 0.0f, 980.0f };
 
 void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {

@@ -35,7 +35,6 @@ typedef union {
 extern Tbl vibration_bss_003174F0;
 extern Entry *fx_sbss_00201F94;
 
-void Fx_GetWorldPos(FxParticle *o, Vec *out);
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
 
 Tbl vibration_bss_003174F0;

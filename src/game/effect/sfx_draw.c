@@ -5,6 +5,7 @@
 #include "sdk/libvu0.h"
 #include "game/map_object.h"
 #include "game/model.h"
+#include "game/entity.h"
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
@@ -12,8 +13,6 @@ extern s8 matrix_from_data_001F2160[];
 extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
-
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 
 static inline MdlFrame *getO(FxPrim *n) {
     if (n) {

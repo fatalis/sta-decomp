@@ -5,9 +5,9 @@
 #include "game/model.h"
 #include "game/map.h"
 
+void Enemy_Set5B3b7(Actor *, int);
 u8 EnemyScr_Event2005Turn(Actor *, s16);
 u8 EnemyScr_Event2003React(Actor *, s16);
-void Enemy_Set5B3b7(Actor *, int);
 
 void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;

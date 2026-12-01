@@ -14,8 +14,6 @@ typedef union {
     } bits;
 } ObjectStatus;
 
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-
 void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {
     MapObjNode *definition;
     MapObjArea ***areaHandle;

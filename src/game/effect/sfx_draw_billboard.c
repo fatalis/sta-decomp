@@ -3,13 +3,12 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 #include "game/map_object.h"
+#include "game/entity.h"
 
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern f32 matrix_from_data_001F2160[0x4];
-
-f32 Vec_Distance(Vec *, Vec *);
 
 void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     Vec t;

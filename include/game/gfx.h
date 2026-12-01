@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "sdk/libvu0.h"
+#include "game/mdl.h"
 
 typedef struct {
     f32 x[4];
@@ -288,13 +289,8 @@ void Color_Pulse(f32 t, u8 *c);
 void Color_PulseB(f32 t, u8 *c);
 void Fog_SetReg(Vec *params, Vec *color);
 s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h);
-void GsPkt_BeginAD(void);
-void GsPkt_Flush(void);
-void LightGroup_Clear(s32 i);
-s32 Light_Add(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3);
 void Light_CopyColor(Vec *dst, Vec *range);
 void Light_OffsetAll(f32 *arg0);
-void PointLightGroup_Clear(s32 i);
 s32 PointLight_Add(
         s32 idx, Vec *v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4);
 void PointLight_OffsetAll(f32 *arg0);
@@ -335,4 +331,11 @@ void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane,
 void Vram_Clear(s32 y, s32 end);
 
 extern s32 draw_sbss_00201F3C;
+
+void Fog_BuildPlanes(MdlLights *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc,
+        Vec *q0, Vec *q1, Vec *q2);
+void GsPkt_ResetFrame(void);
+void ScreenFx_DrawFlash(void);
+void ScreenFx_DrawFade(void);
+void ScreenFx_DrawDistort(void);
 #endif

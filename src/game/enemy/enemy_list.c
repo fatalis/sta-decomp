@@ -135,10 +135,6 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 s32 MapObj_CheckActivate(void *, s32, s32);
 void Mtx_LerpRows(Obj *, Vec *, f32);
-void Sfx_ReleaseOwned(Actor *);
-void Sfx_SetFlag(FxInstance *, int);
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Enemy_UpdateModelMatrix(Actor *);
 
 /* .bss */
 Actor **enemy_list_bss_004A4570[0xc4];

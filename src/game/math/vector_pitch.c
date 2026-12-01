@@ -1,6 +1,7 @@
 #include "common.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/math.h"
 
 void Vec_GetYawPitchBetween(Vec *p0_in, Vec *p1_in, Vec *p2_in, f32 *o1, f32 *o2) {
     f32 *p0 = (f32 *)p0_in;

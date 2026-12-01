@@ -1,7 +1,6 @@
 #include "common.h"
 #include "sdk/math.h"
-
-s32 Rand_Next(void);
+#include "game/core.h"
 
 static inline f32 randomOffset(void) {
     return (1.0f / 65535.0f) * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;

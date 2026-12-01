@@ -3,8 +3,7 @@
 #include "game/map.h"
 #include "game/math.h"
 #include "game/enemy.h"
-
-f32 Vec_Distance(Vec *, Vec *);
+#include "game/entity.h"
 
 Actor *Proj_FindEnemyInCone(
         Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {

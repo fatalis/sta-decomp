@@ -2,6 +2,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/core.h"
+#include "game/effect.h"
 
 typedef struct {
     u8 b0 : 1;
@@ -57,7 +58,6 @@ typedef struct {
     T *x2C;
 } A1;
 
-void Fx_GetWorldMatrix(void *, void *);
 void Attack_HandleSfxEvent(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
 
 static inline H *getH(s8 **pb, u16 *pi) {

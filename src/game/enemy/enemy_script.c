@@ -67,12 +67,10 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
 u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
 s32 Script_GetResultU8(void *, u8, s32);
+void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 void *Script_GetArgPtr(void *, s32);
-u64 Player_GetFlag521b5(void);
 void Enemy_GetCollider(s8 *, u8, QP *, QP *);
-void Enemy_Kill(void *arg0, u8 arg1);
-u16 Enemy_GetMaxHp(Actor *);
 
 Vec *Enemy_Ptr700(Actor *arg0) {
     return &arg0->unk_6E0[2];

@@ -12,6 +12,7 @@
 #include "sdk/stdio.h"
 #include "game/model.h"
 #include "game/player.h"
+#include "game/entity.h"
 
 /* Sfx_CullFinished copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
 typedef struct {
@@ -24,7 +25,6 @@ extern s8 matrix_from_data_001F2170[];
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 void Sfx_ResetTree(FxInstance *t, FxNode *n);
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
 
 void Sfx_DrawAll(void) {

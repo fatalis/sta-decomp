@@ -24,15 +24,14 @@ typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
 extern Mtx matrix_from_data_001F2170;
-u16 Enemy_GetMaxHp(Actor *);
-void Enemy_Kill(Actor *, s32);
-void EnemyScr_Event200COnHit(Actor *, s32, u8);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
+void Enemy_Kill(Actor *, s32);
+s32 Ent_GetTypeByte(Actor *);
+u8 Enemy_IsAiDisabled(void);
+u8 EnemyScr_Event2001(Actor *, s32);
+void EnemyScr_Event200COnHit(Actor *, s32, u8);
 s32 Enemy_GetCollider(void *, u8, void *, void *);
 void Draw_ShadowDisc(ActorPart *);
-u8 Enemy_IsAiDisabled(void);
-s32 Ent_GetTypeByte(Actor *);
-u8 EnemyScr_Event2001(Actor *, s32);
 /* Actor_UpdateAttachments__ */
 
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
@@ -212,7 +211,7 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
     }
 }
 
-void Actor_UpdateCollision(Actor *a, s32 skip, f32 dt) {
+void Actor_UpdateCollision(Actor *a, f32 dt, s32 skip) {
     ActorCtl *b;
     Vec v;
 
@@ -404,7 +403,7 @@ void Combat_ProcessHitWrap(Actor *arg0, Attack *arg1, Actor *arg2, s32 arg3) {
     Combat_ProcessHit(arg0, arg1, arg2, arg3);
 }
 
-u8 Actor_IsFlag1Clear(s32 arg0, s32 arg1, ActorPart *s) {
+u8 Actor_IsFlag1Clear(FxInstance *inst, Actor *a, ActorPart *s, ActorPartDef *def) {
     return !(s->unk_160.b & 1);
 }
 

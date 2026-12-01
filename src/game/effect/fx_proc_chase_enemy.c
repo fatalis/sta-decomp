@@ -4,6 +4,7 @@
 #include "game/math.h"
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
+#include "game/entity.h"
 
 typedef union {
     u32 w;
@@ -12,9 +13,6 @@ typedef union {
         u8 r : 5;
     } f;
 } ST;
-
-f32 Vec_Distance(Vec *, Vec *);
-void EnemyScr_Event2015(s8 *, u8, s32, s32);
 
 extern Vec zero_vec_003139A0;
 extern Mtx matrix_from_data_001F2170;
@@ -143,7 +141,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         if (s == 4) {
             done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(p, ok() ? (*player_sbss_002022BC)->id : 0, 3, 0);
+                EnemyScr_Event2015(p, (u8)(ok() ? (*player_sbss_002022BC)->id : 0), 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);
             }
         }

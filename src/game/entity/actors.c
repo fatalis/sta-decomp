@@ -6,9 +6,6 @@
 #include "game/model.h"
 #include "game/player.h"
 
-void Enemy_UpdateModelMatrix(Actor *);
-void Actor_UpdateCollision(Actor *, f32, s32);
-
 void Actors_UpdateAll(f32 dt) {
     s32 it1;
     s32 it3;

@@ -34,10 +34,6 @@ MapFog map_default_fog = {
     0.1f,
 };
 
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Fog_BuildPlanes(
-        MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-
 struct MdlPool *map_area_load_sbss_002022D0;
 s32 map_object_sbss_002022CC;
 s32 map_object_sbss_002022C8;
@@ -274,7 +270,6 @@ typedef struct {
 } S_MapObj_GetAnimFrame;
 
 static void MapObj_StopAnimImpl(s32 a0, u32 a1);
-s32 Event_CheckTrigger(void *);
 
 MapFog *Map_GetDefaultFog(void) {
     return &map_default_fog;

@@ -18,7 +18,6 @@ extern u16 sfx_system_sbss_00201FD8;
 
 void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
-s32 Rand_Next(void);
 
 void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
     s8 *base;

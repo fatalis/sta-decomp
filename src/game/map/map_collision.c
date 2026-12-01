@@ -24,7 +24,6 @@ typedef struct {
     Y *y;
 } Mdl;
 
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Coll_QueryMapCells(CollHit *, Mdl *, s32, u8, s32, s32 *, s32, CollHit *, MapObjArea *, s32);
 s32 Coll_RayVsModel(CollHit *, s32 *, Q2 *, void *, MapObjArea *, s32);
 

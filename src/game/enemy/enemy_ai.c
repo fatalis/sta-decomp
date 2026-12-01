@@ -86,9 +86,6 @@ typedef struct {
     Vec x130[3];
 } S;
 
-void Enemy_UpdateModelMatrix(Actor *);
-u16 Enemy_GetMaxHp(Actor *);
-
 #define B613(a) ((a)->unk_613)
 #define F614(a) ((a)->unk_614)
 

@@ -1,6 +1,7 @@
 #include "game/fx.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
+#include "game/effect.h"
 
 typedef struct {
     u8 b0 : 1;
@@ -39,7 +40,6 @@ typedef struct {
     u8 pad4[0x24];
 } E2;
 
-void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Attack_HandleSfxEvent(FxParticle *, u8, E2 *, Mtx *, Actor *, s32, s32);
 
 static inline u8 flags(Ent *e) {

@@ -71,4 +71,6 @@ Actor *Proj_FindEnemyInCone(
         Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan);
 void Proj_AttachToBoneB(FxParticle *o);
 void Proj_ReleaseEffect(FxParticle *o);
+f32 Vec_Distance(Vec *a, Vec *b);
+void Actor_UpdateCollision(Actor *a, f32 dt, s32 skip);
 #endif

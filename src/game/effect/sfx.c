@@ -6,13 +6,11 @@
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 #include "game/texture.h"
+#include "game/enemy.h"
 
 extern s8 matrix_from_data_001F2160[];
 extern f32 matrix_from_data_001F2170[0x10];
 extern u8 sfx_bss_003406D0[0x10];
-
-void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
-s32 ActorList_FromHandle(u16 *p);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 FxInstance sfx_system_bss_003407E0[0x100];

@@ -52,7 +52,6 @@ extern s32 texture_sbss_0020200C;
 extern u64 texture_sbss_00202010;
 
 void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
-u16 Vram_AllocForTex(Texture *arg0, u16 arg1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
 s16 Vram_AllocBlock(s32);
 

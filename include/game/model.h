@@ -68,4 +68,5 @@ s32 Tex_FindAnim(s32 arg0_in);
 void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2);
 extern const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1)));
 extern const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2)));
+void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m);
 #endif
