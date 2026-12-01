@@ -38,17 +38,30 @@ typedef struct {
     u8 pad_2C[4];
 } MapObjEntry;
 
+/* The definition a placed object refers to (MapObjArea.nodes, by MapObjEntry.node_index). */
 typedef struct {
     u16 id;
-    u8 pad2[2];
+    u8 unk_02;
+    u8 pad_03;
     u16 type;
-    u16 alternateNodeIndex;
-    u8 pad8[0xA];
+    u16 alternate_node_index;
+    u16 unk_08;
+    u8 pad_0A[2];
+    u16 unk_0C;
+    u16 unk_0E;
+    u8 pad_10[2];
     Flags8 flags;
-    u8 pad13;
+    Flags8 unk_13;
     u16 threshold;
     u8 resistance[6];
-    u8 pad1C[0x24];
+    union {
+        u32 w;
+        struct {
+            Flags8 a, b, c, d;
+        } f;
+    } unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
+    Vec unk_20;
+    u8 pad_30[0x10];
 } MapObjNode;
 
 typedef struct {

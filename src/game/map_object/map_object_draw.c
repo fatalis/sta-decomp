@@ -37,17 +37,6 @@ typedef struct {
     u8 pad64[0x1C];
 } B;
 
-typedef struct {
-    u16 x0;
-    u8 pad2[4];
-    u16 x6;
-    u8 pad8[0xA];
-    Flags8 f12;
-    u8 pad13[9];
-    Key x1C;
-    u8 pad20[0x20];
-} C;
-
 extern Big glow_init_bss_0030D0E0;
 
 void Sfx_SetFlag(FxInstance *, int);
@@ -61,7 +50,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     s32 i;
     s32 *hh;
     s32 *s7;
-    C *c;
+    MapObjNode *c;
     s8 *s3;
     s32 **h;
     s8 *s2;
@@ -79,15 +68,15 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     for (i = 0; i < o->entryCount; i++) {
         a = &o->entries[i];
         b = &((B *)o->states)[i];
-        c = &((C *)o->nodes)[a->node_index];
-        if (b->a && c->f12.f.b3) {
-            c = &((C *)o->nodes)[c->x6];
+        c = &o->nodes[a->node_index];
+        if (b->a && c->flags.f.b3) {
+            c = &o->nodes[c->alternate_node_index];
             h = b->x44;
         } else {
             h = b->x40;
         }
         hh = *h;
-        key.w = c->x1C.w;
+        key.w = c->unk_1C.w;
         if (b->x54 != NULL) {
             Sfx_SetFlag(b->x54, 0);
         }
@@ -95,7 +84,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         if (!b->b19) {
             continue;
         }
-        if (c->x0 == 0xFFFF) {
+        if (c->id == 0xFFFF) {
             continue;
         }
         if (sel == -1) {
@@ -146,7 +135,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         } else {
             src = &((Big *)o->x188)[(s8)k];
         }
-        if (c->f12.f.b5) {
+        if (c->flags.f.b5) {
             *(Big *)(s3 + 0x10) = *src;
             if (b->x58 < 1.0f) {
                 Mtx_ScaleRotation(s3 + 0x10, b->x58);

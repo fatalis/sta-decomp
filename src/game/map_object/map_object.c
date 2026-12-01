@@ -159,17 +159,8 @@ typedef struct {
 } Obj_MapObj_SetAnimState;
 
 typedef struct {
-    u8 pad[0x13];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 pad14[0x2C];
-} E_MapObj_CheckProximity;
-
-typedef struct {
     u8 pad[0x170];
-    E_MapObj_CheckProximity *e;
+    MapObjNode *e;
 } V;
 
 typedef struct {
@@ -602,7 +593,7 @@ void MapObj_SetAnimState(s32 arg0, s32 arg1, s32 arg2) {
 
 void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
     V *v;
-    E_MapObj_CheckProximity *e;
+    MapObjNode *e;
     s8 *r;
     S_MapObj_GetAnimFrame s;
     Vec d;
@@ -618,7 +609,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
     r = Mdl_GetFrameData((void *)((void *)a1[0x10]));
     Player_GetPos(&d);
     sceVu0SubVector(&d, &d, (Vec *)(r + 0x230));
-    if (!e->b3) {
+    if (!e->unk_13.f.b3) {
         d.y = 0.0f;
     }
     memset(&s, 0, 0x30);

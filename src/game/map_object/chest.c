@@ -23,7 +23,7 @@ typedef struct {
     u8 pad70[0xC8];
     MapObjEntry *x138;
     u8 pad13C[0x34];
-    Rec40d *x170;
+    MapObjNode *x170;
     u8 pad174[0xC];
     B *x180;
 } O;
@@ -40,7 +40,7 @@ Obj3D *Chest_CheckOpen(void) {
     s32 k;
     MapObjEntry *a;
     B *b;
-    Rec40d *c;
+    MapObjNode *c;
     s8 *p;
     Obj3D *r;
     Vec v;
@@ -59,7 +59,7 @@ Obj3D *Chest_CheckOpen(void) {
             b = &o->x180[i];
             c = &o->x170[a->node_index];
             p = (s8 *)Mdl_GetFrameData((void *)(b->x40));
-            if (c->x4 != 5) {
+            if (c->type != 5) {
                 continue;
             }
             if (b->x53.b1) {

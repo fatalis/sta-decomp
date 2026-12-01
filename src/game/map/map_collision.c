@@ -190,14 +190,6 @@ typedef struct {
 } E_MapColl_SphereCast;
 
 typedef struct {
-    u8 pad0[0x12];
-    Flags8 x12;
-    u8 pad13[0xB];
-    Flags8 x1E;
-    u8 pad1F[0x21];
-} T_MapColl_SphereCast;
-
-typedef struct {
     u8 pad0[0x10];
     s32 *x10;
     u16 x14;
@@ -213,7 +205,7 @@ typedef struct {
     u8 pad70[0xC8];
     MapObjEntry *x138;
     u8 pad13C[0x34];
-    T_MapColl_SphereCast *x170;
+    MapObjNode *x170;
     u8 pad174[0xC];
     E_MapColl_SphereCast *x180;
     u8 pad184[0x54];
@@ -656,7 +648,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     s8 *v;
     E_MapColl_SphereCast *e;
     C *c;
-    T_MapColl_SphereCast *t;
+    MapObjNode *t;
     s32 i;
     s32 found;
     MapObjEntry *s;
@@ -683,7 +675,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     s = &o->x138[idx];
     e = &o->x180[idx];
     t = &o->x170[s->node_index];
-    if (!t->x12.f.b6) {
+    if (!t->flags.f.b6) {
         return 0;
     }
     if ((e->x50 & 3) || e->x52.f.b4 || !e->x52.f.b3) {
@@ -705,7 +697,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     if (v == NULL || c->x1C == 0) {
         return 0;
     }
-    for (i = t->x1E.f.b3 != 0; i < h->x6; i++) {
+    for (i = t->unk_1C.f.c.f.b3 != 0; i < h->x6; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->x1C) {
             ent = tbl[k];

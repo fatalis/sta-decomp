@@ -85,7 +85,7 @@ s32 Door_CheckOpen(s16 arg0) {
 
 s32 Door_UpdateLocked(void) {
     Msg msg;
-    Rec40d *t;
+    MapObjNode *t;
     MapObjArea ***pp;
     MapObjArea *o;
     s32 i;
@@ -104,13 +104,13 @@ s32 Door_UpdateLocked(void) {
                 for (i = 0; i < o->entryCount; i++) {
                     e = &o->entries[i];
                     f = &((E80_Door_UpdateLocked *)o->states)[i];
-                    t = &((Rec40d *)o->nodes)[e->node_index];
+                    t = &o->nodes[e->node_index];
                     if (f->c1 == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
-                        if (t->x4 == 1 && e->flags.b6 == 1 && !f->b6) {
+                        if (t->type == 1 && e->flags.b6 == 1 && !f->b6) {
                             MapObj_SetAnimFrame(o, i, 11, 0, 0.0f, 1.0f);
                             f->b6 = 1;
                             MapState_SetField(o->id, i, 1);
-                        } else if (t->x4 == 3 && !f->b5) {
+                        } else if (t->type == 3 && !f->b5) {
                             MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
                             f->b5 = 1;
                             MapState_SetField(o->id, i, 1);

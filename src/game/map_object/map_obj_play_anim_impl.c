@@ -36,7 +36,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
             currentEntry = &area->entries[index];
             currentNode = &area->nodes[currentEntry->node_index];
             if ((currentState->flags.b & 3) && currentNode->flags.f.b3) {
-                currentNode = &area->nodes[currentNode->alternateNodeIndex];
+                currentNode = &area->nodes[currentNode->alternate_node_index];
                 handle = currentState->alternateModel;
             } else {
                 handle = currentState->model;

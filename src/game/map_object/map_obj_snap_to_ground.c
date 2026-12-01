@@ -12,15 +12,6 @@ typedef union {
 } ObjectStatus;
 
 typedef struct {
-    u8 pad0[4];
-    u16 type;
-    u16 alternateIndex;
-    u8 pad8[0xA];
-    Bits8 flags;
-    u8 pad13[0x2D];
-} ObjectDefinition;
-
-typedef struct {
     Mtx transform;
     s8 **model, **alternateModel;
     u8 pad48[8];
@@ -40,7 +31,7 @@ void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 
 void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {
-    ObjectDefinition *definition;
+    MapObjNode *definition;
     MapObjArea ***areaHandle;
     s32 slot;
     MapObjArea *area;
@@ -51,7 +42,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     s8 *model;
     s8 **modelHandle;
     MapObject *currentObject;
-    ObjectDefinition *currentDefinition;
+    MapObjNode *currentDefinition;
     f32 scaleX;
     f32 objectScale;
     f32 range;
@@ -77,7 +68,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
         for (index = 0; index < area->entryCount; index++) {
             placement = &area->entries[index];
             object = &((MapObject *)area->states)[index];
-            definition = &((ObjectDefinition *)area->nodes)[placement->node_index];
+            definition = &area->nodes[placement->node_index];
             frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
             if (definition->type != 4) {
                 continue;
@@ -118,19 +109,18 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             }
             object->status.bits.state = 1;
             currentObject = &((MapObject *)area->states)[index];
-            currentDefinition = &((ObjectDefinition *)area->nodes)[area->entries[index].node_index];
-            if ((currentObject->status.raw & 3) && currentDefinition->flags.b3) {
-                currentDefinition =
-                        &((ObjectDefinition *)area->nodes)[currentDefinition->alternateIndex];
+            currentDefinition = &area->nodes[area->entries[index].node_index];
+            if ((currentObject->status.raw & 3) && currentDefinition->flags.f.b3) {
+                currentDefinition = &area->nodes[currentDefinition->alternate_node_index];
                 modelHandle = currentObject->alternateModel;
             } else {
                 modelHandle = currentObject->model;
             }
             model = *modelHandle;
-            if (currentDefinition->flags.b2) {
+            if (currentDefinition->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
                 Mdl_AnimateWrap((MdlInst *)(model), *(u16 *)(model + 8), *(f32 *)(model + 0xC));
-            } else if (currentDefinition->flags.b7) {
+            } else if (currentDefinition->flags.f.b7) {
                 object->status.bits.state = 2;
                 object->timer = 1.0f;
             } else {

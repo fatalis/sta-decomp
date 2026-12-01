@@ -42,20 +42,6 @@ typedef struct {
     Vec x70;
 } B;
 
-typedef struct {
-    u8 pad0[2];
-    u8 x2;
-    u8 pad3;
-    u16 x4;
-    u16 x6;
-    u16 x8;
-    u8 padA[8];
-    Flags8 f12;
-    u8 pad13[0xD];
-    Vec x20;
-    u8 pad30[0x10];
-} C_MapObj_UpdateAll;
-
 typedef Bits8 BF8;
 
 typedef struct {
@@ -102,17 +88,6 @@ typedef struct {
 } E;
 
 typedef struct {
-    u16 x0;
-    u8 pad2[4];
-    u16 x6;
-    u8 pad8[0xA];
-    Flags8 x12;
-    u8 pad13;
-    u16 x14;
-    u8 pad16[0x2A];
-} T;
-
-typedef struct {
     u8 pad0[0x10];
     s32 x10;
 } C10;
@@ -142,15 +117,15 @@ void Tex_LoadAnimated(s32, s32, s32 **, s32 **, s32 **);
 void Mdl_SetDrawFlag(s32, s32, s32);
 MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 
-static inline C_MapObj_UpdateAll *getc(MapObjArea *o, s32 i, s32 ***hp) {
+static inline MapObjNode *getc(MapObjArea *o, s32 i, s32 ***hp) {
     B *e = &((B *)o->states)[i];
     MapObjEntry *e30 = &o->entries[i];
-    C_MapObj_UpdateAll *base = ((C_MapObj_UpdateAll *)o->nodes);
-    C_MapObj_UpdateAll *t = &base[e30->node_index];
+    MapObjNode *base = o->nodes;
+    MapObjNode *t = &base[e30->node_index];
 
-    if (e->f50.st && t->f12.f.b3) {
+    if (e->f50.st && t->flags.f.b3) {
         *hp = e->x44;
-        return &base[t->x6];
+        return &base[t->alternate_node_index];
     }
     *hp = e->x40;
     return t;
@@ -160,7 +135,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     s32 i;
     MapObjEntry *a;
     B *b;
-    C_MapObj_UpdateAll *c;
+    MapObjNode *c;
     s32 **h;
     MdlInst *hh;
     MdlRes **x;
@@ -174,7 +149,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     Vec v;
     B *e;
     MapObjEntry *e30;
-    C_MapObj_UpdateAll *base;
+    MapObjNode *base;
 
     for (i = 0; i < o->entryCount; i++) {
         a = &o->entries[i];
@@ -185,10 +160,10 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         }
         e = &((B *)o->states)[i];
         e30 = &o->entries[i];
-        base = ((C_MapObj_UpdateAll *)o->nodes);
+        base = o->nodes;
         c = &base[e30->node_index];
-        if (e->f50.st && c->f12.f.b3) {
-            c = &base[c->x6];
+        if (e->f50.st && c->flags.f.b3) {
+            c = &base[c->alternate_node_index];
             h = e->x44;
         } else {
             h = e->x40;
@@ -200,7 +175,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             b->f51.c = 2;
         }
         MapObj_CheckProximity(a, b, o->id, i);
-        switch (c->x4) {
+        switch (c->type) {
         case 0:
             Trap_SetState(dt, 0.0f, o, i);
             break;
@@ -290,22 +265,22 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prevFrame, Trap_Attack);
         }
         sk = (s8 *)Mdl_GetFrameData((void *)(h));
-        if (!b->f52.f.b4 && b->f52.f.b3 && !b->f50.st && c->f12.f.b6) {
-            sceVu0CopyVector(&b->x70, &c->x20);
+        if (!b->f52.f.b4 && b->f52.f.b3 && !b->f50.st && c->flags.f.b6) {
+            sceVu0CopyVector(&b->x70, &c->unk_20);
             b->x70.w = 1.0f;
             sceVu0ApplyMatrix(&b->x70, sk + 0x200, &b->x70);
-            b->x70.w = c->x20.w * b->x60;
+            b->x70.w = c->unk_20.w * b->x60;
         }
-        if (!o->x1D8.b4 && a->flags.b4 && (id = c->x8) != 0) {
+        if (!o->x1D8.b4 && a->flags.b4 && (id = c->unk_08) != 0) {
             if (Sfx_IsLoaded(id)) {
-                b->x54 = (void *)Sfx_Spawn(c->x8, 0, 0, 0);
+                b->x54 = (void *)Sfx_Spawn(c->unk_08, 0, 0, 0);
             } else {
-                b->x54 = Sfx_SpawnFromStam(c->x8, (*((Rec14 **)o->res))->x10, o->xB4, 0, 0, 0);
+                b->x54 = Sfx_SpawnFromStam(c->unk_08, (*((Rec14 **)o->res))->x10, o->xB4, 0, 0, 0);
             }
         }
         if (b->x54 != 0) {
-            if (c->x2 < (*x)->meshCount) {
-                Sfx_SetTransform(b->x54, sk + (c->x2 + 1) * 0x140 + 0xC0);
+            if (c->unk_02 < (*x)->meshCount) {
+                Sfx_SetTransform(b->x54, sk + (c->unk_02 + 1) * 0x140 + 0xC0);
             } else {
                 Sfx_SetTransform(b->x54, sk + 0x200);
             }
@@ -453,7 +428,7 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
     MapObjEntry *s;
     s32 k;
     E *e;
-    T *t;
+    MapObjNode *t;
     s16 id;
 
     if (a2) {
@@ -470,13 +445,13 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
     for (i = 0; i < o->entryCount; i++) {
         s = &o->entries[i];
         e = &((E *)o->states)[i];
-        t = &((T *)o->nodes)[s->node_index];
+        t = &o->nodes[s->node_index];
         id = s->node_index;
         e->x48 = Frame_IncCounter();
-        e->x4C = t->x14;
-        e->a = t->x12.f.b1;
-        e->b = t->x12.f.b2;
-        e->c = t->x12.f.b3;
+        e->x4C = t->threshold;
+        e->a = t->flags.f.b1;
+        e->b = t->flags.f.b2;
+        e->c = t->flags.f.b3;
         e->f = 0xFF;
         e->g = 1;
         e->d = 2;
@@ -491,10 +466,10 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
             sfx_all_sbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur(*e->x40, e);
         }
-        if (t->x12.f.b3 && ((T *)o->nodes)[t->x6].x0 < o->x80) {
+        if (t->flags.f.b3 && o->nodes[t->alternate_node_index].id < o->x80) {
             e->x44 = (M_MapObj_Create **)Mdl_CreateInstance((s32 *)(a0),
-                    (MdlRes **)(((Word4B *)o->animations)[((T *)o->nodes)[t->x6].x0].x0), (s32)(-1),
-                    (s32)(-1));
+                    (MdlRes **)(((Word4B *)o->animations)[o->nodes[t->alternate_node_index].id].x0),
+                    (s32)(-1), (s32)(-1));
             (*e->x44)->x24.f.b2 = 0;
             for (k = 0; k < 2; k++) {
                 sfx_all_sbss_00201F2C = k;

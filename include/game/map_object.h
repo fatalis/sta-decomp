@@ -14,12 +14,6 @@ typedef struct {
     MapObjState *state;
 } MapObjHit;
 
-typedef struct {
-    u8 pad[4];
-    u16 x4;
-    u8 pad6[0x3A];
-} Rec40d;
-
 s32 Door_CheckOpen(s16 arg0);
 s32 Door_UpdateLocked(void);
 u16 MapObj_GetAnimState(s32 arg0, s32 arg1);
