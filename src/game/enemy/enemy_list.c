@@ -197,7 +197,6 @@ void Pool_Free(void *, void *);
 void Sfx_ReleaseOwned(Actor *);
 void Script_InitContext(void *, u8 **, s32, u32);
 void Sfx_SetFlag(FxInstance *, int);
-s32 Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
 s32 Sfx_LoadStam(s32 *, Blk **, u32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void *Pool_Alloc(void *, s32);
@@ -1000,7 +999,7 @@ static inline s32 load(Actor *o, u16 id, volatile s32 *flag) {
             r = (s32)Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
-            r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);
+            r = (s32)Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
             *flag = 0;
         }
     }
@@ -1038,7 +1037,7 @@ void Enemy_LoadSfx(Actor *o) {
                         r = (s32)Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
-                        r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);
+                        r = (s32)Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
                         flag = 0;
                     }
                 }
