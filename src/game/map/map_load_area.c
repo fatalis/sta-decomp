@@ -11,8 +11,6 @@ typedef struct {
     u8 pad1C[4];
 } Info;
 
-extern Vec gfx_build_view_matrices_bss_004B4BD0;
-
 s32 Map_StreamGetResult(void *);
 
 /* o, i and e each have one live range: the already-loaded branch reads the

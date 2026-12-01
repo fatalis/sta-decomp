@@ -3,6 +3,7 @@
 #define GAME_ITEM_H
 
 #include "common.h"
+#include "game/core.h"
 #include "obj3d.h"
 #include "sdk/libvu0.h"
 #include "game/map_object_records.h"
@@ -149,6 +150,7 @@ ItemDefinition *Item_GetData(s16 i);
 s32 Item_LoadTableB(struct MemPool *pool);
 
 extern ItemDefinition *item_object_sbss_002022B0;
+extern MemPool *item_object_sbss_00202290; /* the pool the item resources load into */
 extern s32 item_object_bss_004B4B74[];
 
 /* Functions the game's units call across files. */

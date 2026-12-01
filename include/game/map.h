@@ -22,6 +22,7 @@ typedef union {
 
 extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
 extern s32 map_slot; /* the slot of map_areas the last area was loaded into */
+extern Vec gfx_build_view_matrices_bss_004B4BD0; /* the offset the world is drawn shifted by */
 extern MapObjArea *
         *player_sbss_002022BC; /* the loaded area the player stands in (Player_UpdateArea) */
 

@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "game/core.h"
 #include "game/effect.h"
+#include "game/item.h"
 #include "game/gfx.h"
 #include "game/map.h"
 #include "game/save.h"
@@ -27,8 +28,6 @@ void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
 void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
-struct Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 index, Vec *offset);
-s32 Inventory_CountItem(s16, s32);
 
 MapObjArea **player_sbss_002022BC;
 u32 sound_sbss_002022B8;
@@ -212,14 +211,14 @@ void Map_SpawnItems(MapObjArea *a, MapObjArea **h) {
         f = &a->item_states[i];
         id = (s16)e->item_id;
         if ((!e->b0 || Save_GetByte2E() != 0) && MapState_TestBit(a->id, i) == 0 &&
-                Inventory_CountItem(id, 0) != 0) {
+                Inventory_CountItem((s16)id, 0) != 0) {
             f->frame = Frame_IncCounter();
             f->object = ItemObj_SpawnFromSource(h, e, i, (Vec *)b0);
         }
     }
     for (i = 0; i < 0x10; i++) {
         r = MapState_GetObjectPos(a->id, i, a0, v90);
-        if (r > 0 && Inventory_CountItem(r, 0) != 0) {
+        if (r > 0 && Inventory_CountItem((s16)r, 0) != 0) {
             ItemObj_SpawnThrown(h, r, (void *)(a0), (void *)(v90), (void *)(b0));
         }
     }

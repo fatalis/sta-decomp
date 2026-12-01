@@ -92,7 +92,6 @@ typedef struct {
     Obj3D *t[2][16];
 } Tbl;
 
-extern MemPool *item_object_sbss_00202290;
 extern Obj3D *item_object_sbss_00202288;
 extern s32 *item_object_bss_004B4B80[];
 extern F3b D_00222A54[];
@@ -473,14 +472,14 @@ void ItemObj_UpdateTransforms(f32 *arg0) {
     s32 i;
     Obj3D *n;
 
-    n = item_object_bss_004AE370;
+    n = item_object_bss_004AE370[0];
     for (i = 0; i < 0x40; i++) {
         upd_ItemObj_UpdateTransforms(n, arg0);
         upd_ItemObj_UpdateTransforms(n + 0x40, arg0);
         n++;
     }
     {
-        Obj3D *m = item_object_bss_004AC970;
+        Obj3D *m = item_object_bss_004AC970[0];
 
         for (i = 0; i < 0x10; i++) {
             upd_ItemObj_UpdateTransforms(m, arg0);

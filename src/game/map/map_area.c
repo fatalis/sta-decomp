@@ -42,7 +42,6 @@ typedef struct {
 
 extern Mtx matrix_from_data_001F2170;
 extern u32 sound_sbss_002022B8;
-extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
 
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
@@ -692,7 +691,7 @@ void Map_RecenterWorld(void) {
 
     side = !map_slot;
     if (gfx_build_view_matrices_sbss_002022C0 != 0) {
-        sceVu0CopyVector(v, gfx_build_view_matrices_bss_004B4BD0);
+        sceVu0CopyVector(v, &gfx_build_view_matrices_bss_004B4BD0);
         o = *map_areas[side];
         if (diff_Map_RecenterWorld((f32 *)&o->offset, (f32 *)&zero_vec_003139A0) != 0.0f) {
             sceVu0CopyVector((f32 *)&o->offset, (f32 *)&zero_vec_003139A0);
