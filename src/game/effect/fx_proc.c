@@ -1055,10 +1055,6 @@ void FxProc_SetDone(FxParticle *o) {
 
 /* FxProc_RandomJitter__ */
 
-static inline f32 sc(f32 x) {
-    return x ? 0.01745f * x : 0.0f;
-}
-
 void FxProc_RandomJitter(FxParticle *o) {
     f32 v[4];
     Mtx m;
@@ -1085,7 +1081,7 @@ void FxProc_RandomJitter(FxParticle *o) {
             o->unk_30[i] = 0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF);
         }
         o->unk_30[3] +=
-                (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f) * sc(o->unk_60[3]);
+                (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f) * DEG(o->unk_60[3]);
     }
 }
 
