@@ -553,7 +553,7 @@ void MapCmd_SetGlow(ScriptCmd *o) {
     Glow_SetParams((u16)Map_GetGlowIndex(i0, i1), &a, &b, x, z);
 }
 
-void MapCmd_MoveObject(ScriptCmd *s) {
+void MapCmd_LerpLightDef(ScriptCmd *s) {
     f32 t = s->args[4].v.f;
     s32 b = s->args[2].v.i;
     s32 c = s->args[3].v.i;
@@ -611,7 +611,7 @@ void MapCmd_MoveObject(ScriptCmd *s) {
 
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x4, 0x8, 0xc, 0x10, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x34, 0x38, 0x3c, 0x40, 0x44], gap at: 0x18. */
-void MapCmd_RotateObject(ScriptCmd *arg0) {
+void MapCmd_SetLightDefB(ScriptCmd *arg0) {
     MapLightDef *temp_2;
     s32 temp_16;
     f32 temp_f24;
@@ -639,7 +639,7 @@ void MapCmd_RotateObject(ScriptCmd *arg0) {
     }
 }
 
-void MapCmd_StopObject(ScriptCmd *arg0) {
+void MapCmd_SetLightDef(ScriptCmd *arg0) {
     s32 temp_s0;
     MapLightDef *temp_v0;
 
@@ -664,7 +664,7 @@ void MapCmd_StopObject(ScriptCmd *arg0) {
     }
 }
 
-void MapCmd_GetObjectState(ScriptCmd *a0) {
+void MapCmd_GetLightDef(ScriptCmd *a0) {
     MapLightDef *p;
     s32 s0;
 
@@ -1281,7 +1281,7 @@ void MapCmd_IsBusy(ScriptCmd *a) {
     *p = x | (u8)Player_IsActionLocked();
 }
 
-void MapCmd_SetFloat(ScriptCmd *o) {
+void MapCmd_Sqrt(ScriptCmd *o) {
     f32 v = o->args[0].v.f;
     f32 *p = Script_GetArgPtr(o, 1);
 
@@ -1357,7 +1357,7 @@ void MapCmd_SetItemFlag(ScriptCmd *arg0) {
     MapObj_DropItem((s32)arg0->args[0].v.us, (s32)arg0->args[1].v.us);
 }
 
-void MapCmd_GetPlayerVar(ScriptCmd *arg0) {
+void MapCmd_GetMaxHp(ScriptCmd *arg0) {
     PlayerData *temp_16;
     s32 *temp_2;
 
@@ -1368,15 +1368,15 @@ void MapCmd_GetPlayerVar(ScriptCmd *arg0) {
     }
 }
 
-void MapCmd_SetPlayerVar4(ScriptCmd *arg0) {
+void MapCmd_DamagePlayer(ScriptCmd *arg0) {
     Player_ApplyDamage(arg0->args[0].v.i, arg0->args[1].v.i, arg0->args[2].v.i, arg0->args[3].v.i);
 }
 
-void MapCmd_SetPlayerVar3(ScriptCmd *s) {
+void MapCmd_AddPlayerStatus(ScriptCmd *s) {
     Player_AddStatus(s->args[0].v.i, s->args[1].v.i, s->args[2].v.us);
 }
 
-void MapCmd_GetPlayerStat2(ScriptCmd *o) {
+void MapCmd_GetStatusLevel(ScriptCmd *o) {
     s32 v = o->args[0].v.i;
     s32 *p = Script_GetArgPtr(o, 1);
 
@@ -2357,17 +2357,17 @@ Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetIte
     (Fn)MapCmd_GetEquip, (Fn)MapCmd_GetPlayerFlag, (Fn)MapCmd_GetDistToObject,
     (Fn)MapCmd_SetPlayerPosVec, (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerPos,
     (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem, (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_SetPlayerFlags,
-    (Fn)MapCmd_GetPlayerStat2, (Fn)MapCmd_SetPlayerVar3, (Fn)MapCmd_SetPlayerVar4,
-    (Fn)MapCmd_GetPlayerVar, (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random,
-    (Fn)MapCmd_SetEffectPos, (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy,
+    (Fn)MapCmd_GetStatusLevel, (Fn)MapCmd_AddPlayerStatus, (Fn)MapCmd_DamagePlayer,
+    (Fn)MapCmd_GetMaxHp, (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random,
+    (Fn)MapCmd_SetEffectPos, (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_Sqrt, (Fn)MapCmd_IsBusy,
     (Fn)MapCmd_ResetObjects, (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
     (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetCameraState,
     (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetFog,
     (Fn)MapCmd_GetFog, (Fn)MapCmd_LerpFog, (Fn)MapCmd_PlaySeOnObjectB, (Fn)MapCmd_PlaySeAtXYZ,
     (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe, (Fn)MapCmd_StartStream,
     (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject, (Fn)MapCmd_GetValue,
-    (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_RotateObject, (Fn)MapCmd_MoveObject,
+    (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_SetLightDefB, (Fn)MapCmd_LerpLightDef,
     (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow, (Fn)MapCmd_SetLight, (Fn)MapCmd_GetLight,
-    (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetObjectState, (Fn)MapCmd_StopObject,
+    (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetLightDef, (Fn)MapCmd_SetLightDef,
     (Fn)MapCmd_GetPlayerStat, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagBits, (Fn)MapCmd_GetFlagWord,
     (Fn)MapCmd_SetMapVar, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo, (Fn)MapCmd_SetFlag2034 };

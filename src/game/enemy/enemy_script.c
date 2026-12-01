@@ -1646,7 +1646,7 @@ void EnemyCmd_GetPosition(ScriptCmd *o) {
     *z = v.z;
 }
 
-void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
+void EnemyCmd_HoldItem(ScriptCmd *a0) {
     Vec A_EnemyCmd_Nop;
     Vec B;
     Vec C_EnemyCmd_Nop;
@@ -1678,7 +1678,7 @@ void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
     }
 }
 
-void EnemyCmd_StopEffect(u16 *a0) {
+void EnemyCmd_GetItemCount(u16 *a0) {
     u16 v;
     u8 *p;
     u8 b;
@@ -1693,7 +1693,7 @@ void EnemyCmd_StopEffect(u16 *a0) {
     *p = b;
 }
 
-void EnemyCmd_SpawnEffectB(ScriptCmd *a0) {
+void EnemyCmd_PlaceItem(ScriptCmd *a0) {
     Actor *pl = enemy_script_sbss_00201FA8->owner;
     u16 n = a0->args[0].v.us;
     u8 *out = Script_GetArgPtr(a0, 1);
@@ -1991,7 +1991,7 @@ void EnemyCmd_GetModelPos(ScriptCmd *a0) {
     }
 }
 
-void EnemyCmd_SpawnItem(ScriptCmd *a) {
+void EnemyCmd_ShowMessage(ScriptCmd *a) {
     u32 v = a->args[0].v.u;
     u8 *p = Script_GetArgPtr(a, 1);
     u8 k = a->args[2].v.u;
@@ -2022,7 +2022,7 @@ void EnemyCmd_ResetVectors(ScriptCmd *arg0) {
 
 /* .rodata */
 s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_ShakeCamera, (s32)EnemyCmd_SpawnItem,
+    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_ShakeCamera, (s32)EnemyCmd_ShowMessage,
     (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_RestoreHpMp,
     (s32)EnemyCmd_Set609, (s32)EnemyCmd_SelectMotionB, (s32)EnemyCmd_SetMode,
     (s32)EnemyCmd_GetHpPercent, (s32)EnemyCmd_AddPartValue, (s32)EnemyCmd_Get5B0b0,
@@ -2034,8 +2034,8 @@ s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_
     (s32)EnemyCmd_Set5B1b3, (s32)EnemyCmd_Set5B1b5, (s32)EnemyCmd_HealPercent,
     (s32)EnemyCmd_Set5B0b0, (s32)EnemyCmd_BreakPart, (s32)EnemyCmd_Set5B1b6, (s32)EnemyCmd_Set5B1b7,
     (s32)EnemyCmd_BroadcastFrame, (s32)EnemyCmd_Set5B2b0, (s32)EnemyCmd_Set5B3b3,
-    (s32)EnemyCmd_ResetState, (s32)EnemyCmd_SpawnEffectB, (s32)EnemyCmd_StopEffect,
-    (s32)EnemyCmd_SpawnEffect, (s32)EnemyCmd_GetPosition, (s32)EnemyCmd_Set5B2b4,
+    (s32)EnemyCmd_ResetState, (s32)EnemyCmd_PlaceItem, (s32)EnemyCmd_GetItemCount,
+    (s32)EnemyCmd_HoldItem, (s32)EnemyCmd_GetPosition, (s32)EnemyCmd_Set5B2b4,
     (s32)EnemyCmd_ChooseAttack, (s32)EnemyCmd_Set5B1b4, (s32)EnemyCmd_StoreHpToFlag,
     (s32)EnemyCmd_ClampHpFromFlag, (s32)EnemyCmd_Set5B0b2, (s32)EnemyCmd_Set5B2b1,
     (s32)EnemyCmd_Set5B2b2, (s32)EnemyCmd_Set5B2b6w2, (s32)EnemyCmd_ReturnToTitle,

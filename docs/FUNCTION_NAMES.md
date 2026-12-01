@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 119 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 241 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 131 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 242 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1155 |
+| 0 | best guess from shape and callees | 1142 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -173,6 +173,19 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001535B0` | `Pool_ArrayAppend` -> `Pool_ListAppend`, 0 -> 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
 | 2026-12-01 | `00153360` | `Pool_GrowArray` -> `Pool_ListInsertAfter`, 1 -> 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
 | 2026-12-01 | `001C9B40` | `Player_GetCameraData` -> `Player_GetLights`, 0 -> 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
+| 2026-12-01 | `0017B0F0` | `MapCmd_MoveObject` -> `MapCmd_LerpLightDef`, 0 -> 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_UpdateFog); no object is moved |
+| 2026-12-01 | `0017B410` | `MapCmd_RotateObject` -> `MapCmd_SetLightDefB`, 0 -> 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
+| 2026-12-01 | `0017B4D0` | `MapCmd_StopObject` -> `MapCmd_SetLightDef`, 0 -> 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
+| 2026-12-01 | `0017B5A0` | `MapCmd_GetObjectState` -> `MapCmd_GetLightDef`, 0 -> 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
+| 2026-12-01 | `001454E0` | `EnemyCmd_SpawnItem` -> `EnemyCmd_ShowMessage`, 0 -> 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
+| 2026-12-01 | `00144A00` | `EnemyCmd_SpawnEffect` -> `EnemyCmd_HoldItem`, 0 -> 3 | when the player holds nothing (Player_ThrowItem returns -1), makes the player hold item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation (Player_HoldItem); result arg 2 is 0 on success |
+| 2026-12-01 | `00144BE0` | `EnemyCmd_SpawnEffectB` -> `EnemyCmd_PlaceItem`, 0 -> 3 | when the player holds nothing (Player_DropItem returns -1), places item arg 0 in front of, above and beside the actor by args 2-4 with the actor's rotation (Player_PlaceItem); result arg 1 is 0 on success |
+| 2026-12-01 | `00144B80` | `EnemyCmd_StopEffect` -> `EnemyCmd_GetItemCount`, 0 -> 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
+| 2026-12-01 | `0017CA60` | `MapCmd_SetFloat` -> `MapCmd_Sqrt`, 0 -> 3 | writes sqrtf(arg 0) to result arg 1 |
+| 2026-12-01 | `0017CC90` | `MapCmd_GetPlayerVar` -> `MapCmd_GetMaxHp`, 0 -> 3 | writes PlayerData_Get()->summary.hp_max to result arg 0 |
+| 2026-12-01 | `0017CCE0` | `MapCmd_SetPlayerVar4` -> `MapCmd_DamagePlayer`, 0 -> 3 | calls Player_ApplyDamage with its four arguments |
+| 2026-12-01 | `0017CD00` | `MapCmd_SetPlayerVar3` -> `MapCmd_AddPlayerStatus`, 0 -> 3 | calls Player_AddStatus with its three arguments |
+| 2026-12-01 | `0017CD10` | `MapCmd_GetPlayerStat2` -> `MapCmd_GetStatusLevel`, 0 -> 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
 
 ## Functions
 
@@ -609,9 +622,9 @@ A certainty change without a rename is logged the same way.
 | `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
 | `00144960` | EnemyCmd_Set5B2b4 | 1 |  |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
-| `00144A00` | EnemyCmd_SpawnEffect | 0 |  |
-| `00144B80` | EnemyCmd_StopEffect | 0 |  |
-| `00144BE0` | EnemyCmd_SpawnEffectB | 0 |  |
+| `00144A00` | EnemyCmd_HoldItem | 3 | when the player holds nothing (Player_ThrowItem returns -1), makes the player hold item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation (Player_HoldItem); result arg 2 is 0 on success |
+| `00144B80` | EnemyCmd_GetItemCount | 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
+| `00144BE0` | EnemyCmd_PlaceItem | 3 | when the player holds nothing (Player_DropItem returns -1), places item arg 0 in front of, above and beside the actor by args 2-4 with the actor's rotation (Player_PlaceItem); result arg 1 is 0 on success |
 | `00144D50` | EnemyCmd_ResetState | 1 |  |
 | `00144D60` | EnemyCmd_Set5B3b3 | 1 |  |
 | `00144D70` | EnemyCmd_Set5B2b0 | 1 |  |
@@ -648,7 +661,7 @@ A certainty change without a rename is logged the same way.
 | `001452E0` | EnemyCmd_RestoreHpMp | 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetModelPos | 0 |  |
-| `001454E0` | EnemyCmd_SpawnItem | 0 |  |
+| `001454E0` | EnemyCmd_ShowMessage | 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
 | `001455B0` | EnemyCmd_ShakeCamera | 0 |  |
 | `00145610` | EnemyCmd_ResetVectors | 1 |  |
 | `00145620` | Player_GetFlag521b5 | 1 |  |
@@ -1157,10 +1170,10 @@ A certainty change without a rename is logged the same way.
 | `0017ADE0` | MapCmd_SetLight | 0 |  |
 | `0017AF20` | MapCmd_GetGlow | 0 |  |
 | `0017B060` | MapCmd_SetGlow | 0 |  |
-| `0017B0F0` | MapCmd_MoveObject | 0 |  |
-| `0017B410` | MapCmd_RotateObject | 0 |  |
-| `0017B4D0` | MapCmd_StopObject | 0 |  |
-| `0017B5A0` | MapCmd_GetObjectState | 0 |  |
+| `0017B0F0` | MapCmd_LerpLightDef | 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_UpdateFog); no object is moved |
+| `0017B410` | MapCmd_SetLightDefB | 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
+| `0017B4D0` | MapCmd_SetLightDef | 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
+| `0017B5A0` | MapCmd_GetLightDef | 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
 | `0017B730` | MapCmd_GetDoorState | 0 |  |
 | `0017B780` | MapCmd_SetDoor | 0 |  |
 | `0017B7A0` | MapCmd_GetValue | 0 |  |
@@ -1188,16 +1201,16 @@ A certainty change without a rename is logged the same way.
 | `0017C890` | MapCmd_RequestEvent | 0 |  |
 | `0017C930` | MapCmd_ResetObjects | 0 |  |
 | `0017CA10` | MapCmd_IsBusy | 0 |  |
-| `0017CA60` | MapCmd_SetFloat | 0 |  |
+| `0017CA60` | MapCmd_Sqrt | 3 | writes sqrtf(arg 0) to result arg 1 |
 | `0017CAA0` | MapCmd_SetTexScroll | 1 |  |
 | `0017CAC0` | MapCmd_SetEffectPos | 0 |  |
 | `0017CB50` | MapCmd_Random | 2 |  |
 | `0017CBA0` | MapCmd_GetWeather | 0 |  |
 | `0017CC80` | MapCmd_SetItemFlag | 0 |  |
-| `0017CC90` | MapCmd_GetPlayerVar | 0 |  |
-| `0017CCE0` | MapCmd_SetPlayerVar4 | 0 |  |
-| `0017CD00` | MapCmd_SetPlayerVar3 | 0 |  |
-| `0017CD10` | MapCmd_GetPlayerStat2 | 0 |  |
+| `0017CC90` | MapCmd_GetMaxHp | 3 | writes PlayerData_Get()->summary.hp_max to result arg 0 |
+| `0017CCE0` | MapCmd_DamagePlayer | 3 | calls Player_ApplyDamage with its four arguments |
+| `0017CD00` | MapCmd_AddPlayerStatus | 3 | calls Player_AddStatus with its three arguments |
+| `0017CD10` | MapCmd_GetStatusLevel | 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
 | `0017CD50` | MapCmd_SetPlayerFlags | 0 |  |
 | `0017CE20` | MapCmd_WarpPlayer | 0 |  |
 | `0017CE60` | MapCmd_RemoveItem | 0 |  |
