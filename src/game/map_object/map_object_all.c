@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/player.h"
+#include "game/model.h"
 
 typedef struct {
     u8 st : 2;
@@ -57,8 +58,6 @@ void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void (*)(void));
 void Trap_Attack(s32, s32, s32, void *, s32, s32);
-void Mdl_AnimateSel(s8 *, u16, f32, s32);
-void Mdl_ResetBones(MdlInst **);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated(MdlPool *, MemPoolBlock *, s32 **, s32 **, s32 **);
@@ -321,7 +320,8 @@ void MapObj_InitAnim(s8 *p, u32 i) {
         break;
     }
     if (((BF8 *)(e + 0x50))->b2) {
-        Mdl_AnimateSel(s, *(u16 *)(s + 8), *(f32 *)(s + 0xC), !(sfx_all_sbss_00201F2C != 0));
+        Mdl_AnimateSel(
+                (MdlInst *)s, *(u16 *)(s + 8), !(sfx_all_sbss_00201F2C != 0), *(f32 *)(s + 0xC));
         Mdl_ResetBones(m);
     }
     ((BF51 *)(e + 0x51))->v = 2;

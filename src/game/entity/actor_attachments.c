@@ -10,6 +10,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/effect.h"
+#include "game/model.h"
 
 typedef void (*Cb)(Actor *, f32);
 
@@ -29,8 +30,6 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern F7 D_00222A51[];
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
-void Mdl_AnimateCur(MdlInst *, u16, u8, u8, f32);
-void Mdl_BlendMotion(MdlInst *, u16, u8, u8, f32, f32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
@@ -41,7 +40,6 @@ void Draw_ShadowDisc(ActorPart *);
 u8 Enemy_IsAiDisabled(void);
 s32 Ent_GetTypeByte(Actor *);
 u8 EnemyScr_Event2001(Actor *, s32);
-void Mdl_ResetBones(MdlInst **);
 /* Actor_UpdateAttachments__ */
 
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
@@ -87,7 +85,7 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
                 if (w == 1.0f) {
                     Mdl_AnimateCur(s->inst, id, a, b2, g);
                 } else {
-                    Mdl_BlendMotion(s->inst, id, a, b2, g, 1.0f - w);
+                    Mdl_BlendMotion(s->inst, id, (u8)a, (u8)b2, g, 1.0f - w);
                 }
             }
         }
