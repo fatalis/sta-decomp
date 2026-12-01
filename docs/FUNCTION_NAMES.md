@@ -12,8 +12,8 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 230 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 231 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
 | 0 | best guess from shape and callees | 1165 |
 
 Evidence is what this repository's code and the retail disc show. A name
@@ -161,6 +161,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017BF50` | `MapCmd_SpawnSfxOnObjectB` -> `MapCmd_GetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
 | 2026-12-01 | `0017C150` | `MapCmd_SetObjectAnim` -> `MapCmd_SetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
 | 2026-12-01 | `001B13B0` | `MapObj_SetCamera` -> `MapObj_SetBgColor`, 0 -> 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
+| 2026-12-01 | `0015D580` | `TextColour_Get` -> `Glow_Get`, 1 -> 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 
 ## Functions
 
@@ -878,7 +879,7 @@ A certainty change without a rename is logged the same way.
 | `0015CC80` | Mtx_LerpRows | 0 |  |
 | `0015CD30` | Fog_BuildPlanes | 0 |  |
 | `0015D300` | Fog_UpdatePlanes | 0 |  |
-| `0015D580` | TextColour_Get | 1 |  |
+| `0015D580` | Glow_Get | 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | `0015D5A0` | Glow_OffsetAll | 0 |  |
 | `0015D650` | Glow_Reset | 0 |  |
 | `0015D760` | Glow_GetParams | 0 |  |

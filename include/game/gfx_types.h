@@ -20,34 +20,27 @@ typedef struct {
     u8 pad_38[8];
 } GlowFxSlot;
 
-/* text_colour_bss_0030D9A0. */
+/* A glow's position and colour as the VU1 program reads them, one copy per frame buffer
+ * (Glow_DrawList). */
 typedef struct {
-    union { /* 0x000 */
-        s8 x0[0x60];
+    sceVu0FVECTOR pos; /* w: -1 / radius^2 */
+    sceVu0FVECTOR color; /* w: the height, -1 while off */
+} GlowRegs;
+
+/* A glow: a sphere of light the models near it are lit by (Glow_Add, Glow_FindNear). */
+typedef struct {
+    GlowRegs regs[2]; /* 0x00 */
+    sceVu0FVECTOR pos; /* 0x40 w: -1 / radius^2 */
+    union {
+        s32 flags; /* 0x50 */
         struct {
-            f32 x0f[2][2][4];
-            f32 x40[4];
-            s32 x50;
-            f32 x54;
-            f32 x58;
-            s32 x5C;
-        };
-        struct {
-            u8 q7_0[0x4c];
-            f32 x4C;
-            struct {
-                u8 b50_0 : 1;
-                u8 : 7;
-            };
-        };
-        struct {
-            u8 qA_0[0x50];
-            struct {
-                u8 b50_0_ : 1;
-                u8 b50_1 : 1;
-                u8 b50_2w6 : 6;
-            };
+            u8 used : 1;
+            u8 released : 1; /* Glow_Enable: Glow_Reset drops it from its kind's list */
+            u8 kind : 6;
         };
     };
-} TextColourSlot;
+    f32 radius; /* 0x54 */
+    f32 height; /* 0x58 */
+    s32 unk_5C;
+} Glow;
 #endif

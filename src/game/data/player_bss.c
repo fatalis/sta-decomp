@@ -1,3 +1,4 @@
+#include "game/gfx_types.h"
 #include "common.h"
 
 /* bss_0030D9A0: the game's .bss from 0x0030D9A0, defined from the top down
@@ -9,4 +10,4 @@
    player, player_se, point_light, quat, screen_fx_update, sfx_draw,
    sfx_system, sound_bank_load, text_colour */
 
-u8 text_colour_bss_0030D9A0[0x6000];
+Glow glows_0030D9A0[0x100];

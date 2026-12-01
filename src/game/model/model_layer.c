@@ -654,7 +654,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
                 }
                 o->unk_4 = 0;
                 for (k = 0; k < (n = cnt); k++) {
-                    e = TextColour_Get(buf[k]);
+                    e = Glow_Get(buf[k]);
                     r = *(f32 *)(e + 0x54);
                     w = -((Vec *)(e + (sfx_all_sbss_00201F2C << 5)))->w;
                     sceVu0SubVector(&d, e + (sfx_all_sbss_00201F2C << 5), &p);
