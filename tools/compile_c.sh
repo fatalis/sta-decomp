@@ -57,9 +57,12 @@ MWCC_DIR="${ROOT}/tools/cc/${MWCC:-mwcps2-3.0b52-030722}"
 WIBO="${ROOT}/tools/cc/wibo"
 
 INCS="-I${ROOT}/include"
-for d in "${ROOT}"/src/sce/*/; do [ -d "$d" ] && INCS="${INCS} -I${d%/}"; done
-# the SDK's public headers, for the library units' <libgraph.h> and so on
-case "${SRC#"${ROOT}"/}" in src/sce/*) INCS="${INCS} -I${ROOT}/include/sdk" ;; esac
+# a library unit: the SDK's public headers (<libgraph.h> and so on) and its
+# own library's private ones
+case "${SRC#"${ROOT}"/}" in src/sce/*)
+    LIB="${SRC#"${ROOT}"/}"; LIB="${LIB#src/sce/}"; LIB="${LIB%%/*}"
+    INCS="${INCS} -I${ROOT}/include/sdk -I${ROOT}/src/sce/${LIB}" ;;
+esac
 
 # Game code is matched from plain C: inline asm would only re-type the retail
 # instructions, so it is refused, except VU0 code (and a few

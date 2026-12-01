@@ -1,5 +1,5 @@
 #include <math.h>
-#include <math_private.h>
+#include "../libm/math_private.h"
 
 int isnan(double x) {
     int hx, lx;
