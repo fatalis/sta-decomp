@@ -28,12 +28,7 @@ typedef struct {
 } F3b;
 
 typedef struct {
-    u8 pad[0x24];
-    Flags8 x24;
-} Anim;
-
-typedef struct {
-    Anim *a;
+    MdlInst *a;
 } M84;
 
 typedef union {
@@ -69,22 +64,11 @@ typedef struct {
 } O_ItemObj_SetRotation;
 
 typedef struct {
-    u8 pad[0x10];
-    u8 (**tbl)[16];
-    u16 n14;
-    u16 n16;
-} Q_ItemObj_SetAnim;
-
-typedef struct {
-    Q_ItemObj_SetAnim *q;
+    MdlRes *q;
 } R_ItemObj_SetAnim;
 
 typedef struct {
-    R_ItemObj_SetAnim *r;
-} Anim_ItemObj_SetAnim;
-
-typedef struct {
-    Anim_ItemObj_SetAnim *a;
+    MdlInst *a;
 } M84_ItemObj_SetAnim;
 
 typedef struct {
@@ -171,7 +155,6 @@ s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
 u8 Task_KillWrap(s32);
 void Dma_SprCopy(s32, s8 *, s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
-MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
 void sceVu0AddVector(void *, void *, void *);
@@ -189,7 +172,6 @@ void Mdl_SetLayerForMesh(void *, Rec4C, s32);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
 s32 Sfx_GetState(void *, void *);
-f32 Mdl_GetMotionLength(MdlRes *, u16);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
@@ -366,7 +348,7 @@ void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
     e = ent_ItemMdl_Update(o->item_id);
     o->mdl = (M84 *)Mdl_CreateInstance(
             (s32 *)(item_object_sbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
-    (*o->mdl)->x24.f.b2 = 0;
+    (*o->mdl)->b2 = 0;
     save = sfx_all_sbss_00201F2C;
     for (i = 0; i < 2; i++) {
         sfx_all_sbss_00201F2C = i;
@@ -786,18 +768,18 @@ static inline u8 get(Node_ItemObj_SetAnim *o, s32 a1) {
     if (o->x90 != 0) {
         return a1;
     }
-    return (*o->x84->a->r->q->tbl)[o->x90][a1];
+    return (*(*o->x84->a->res)->base + o->x90 * 16)[a1];
 }
 
 void ItemObj_SetAnim(s32 o_in, s32 a1) {
     Node_ItemObj_SetAnim *o = (Node_ItemObj_SetAnim *)o_in;
     s32 v;
-    Anim_ItemObj_SetAnim *a;
+    MdlInst *a;
 
     if (o != NULL && o->xA8.f.b0) {
         v = get(o, a1);
         a = o->x84->a;
-        if (a->r->q->n16 != 0) {
+        if ((*a->res)->motion_count != 0) {
             Mdl_SetBoneRotation(a, v, 1.0f, 0.0f, 0.0f);
             o->xA8.f.b3 = 0;
             o->xA8.f.b4 = 1;
@@ -915,11 +897,11 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         o->unk_A4--;
     }
     en = ent_ItemObj_OffsetAll(o->item_id);
-    if (r->q->motionCount != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
+    if (r->q->motion_count != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
         len = Mdl_GetMotionLength(r->q, a->motion);
-        a->prevFrame = a->frame;
+        a->prev_frame = a->frame;
         if (!o->unk_A8.f.b5) {
-            a->frame = a->frame + dt * a->x14;
+            a->frame = a->frame + dt * a->unk_14;
         }
         played = 1;
         if (o->unk_A8.f.b3) {
@@ -955,7 +937,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     }
     if (played && o->unk_A8.f.b7) {
         D_002022A4 = o;
-        Mdl_RunMotionEvents(a, a->motion, a->frame, a->prevFrame, ItemObj_SpawnProjectile);
+        Mdl_RunMotionEvents(a, a->motion, a->frame, a->prev_frame, ItemObj_SpawnProjectile);
     }
     if (o->sfx) {
         if (o->unk_88) {
@@ -967,7 +949,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         Sfx_SetTransform((void *)o->sfx, o);
     }
     if (o->sfx_weapon) {
-        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < r->q->meshCount) {
+        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < r->q->mesh_count) {
             s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
             Sfx_SetTransform(
                     (void *)o->sfx_weapon, s + (en->weapon_ex.sfx_mesh + 1) * 0x140 + 0xC0);
@@ -983,7 +965,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
 
         if (*p) {
             k = &en->armour_ex.sfx_mesh[h][l];
-            if (*k > -1 && *k < r->q->meshCount) {
+            if (*k > -1 && *k < r->q->mesh_count) {
                 s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
                 Sfx_SetTransform((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {

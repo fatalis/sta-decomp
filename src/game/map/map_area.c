@@ -14,18 +14,6 @@
 #include "game/item.h"
 #include "game/save.h"
 #include "game/player.h"
-/* a view of MdlRes, not merged */
-typedef struct {
-    u8 pad00[0x10];
-    u8 **data;
-    u16 count16;
-    u16 count8;
-    u16 count4;
-    u16 pad1A;
-    u16 meshCount;
-    u8 pad1E[0x22];
-    u8 records[1];
-} MapCastModel;
 
 typedef struct {
     MdlRes *model;
@@ -334,7 +322,7 @@ static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MdlRes
 s32 MapColl_CapsuleCastAll(
         MapCastObject *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
     MapCastElement *element;
-    MapCastModel *model;
+    MdlRes *model;
     s32 part;
     s32 found;
     MapCastFrames *frames;
@@ -356,17 +344,17 @@ s32 MapColl_CapsuleCastAll(
     }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
-                                 model->count4 * 4);
-    data = *model->data;
+    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+                                 model->motion_count * 8 + model->unk_18 * 4);
+    data = *model->base;
     frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) {
+    if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->frames[part + 1].meshIndex;
-            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
                         Coll_CapsuleVsMesh(hit, offsets, data, endpoints, endpoints + 1,
@@ -386,7 +374,7 @@ s32 MapColl_CapsuleCastAll(
 s32 MapColl_SphereCastAll(
         MapCastObject *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
     MapCastElement *element;
-    MapCastModel *model;
+    MdlRes *model;
     s32 part;
     s32 found;
     MapCastFrames *frames;
@@ -408,17 +396,17 @@ s32 MapColl_SphereCastAll(
     }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
-                                 model->count4 * 4);
-    data = *model->data;
+    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+                                 model->motion_count * 8 + model->unk_18 * 4);
+    data = *model->base;
     frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) {
+    if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->frames[part + 1].meshIndex;
-            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
                         Coll_SphereVsMesh(hit, offsets, data, sphere,

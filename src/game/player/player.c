@@ -226,12 +226,6 @@ typedef struct {
     f32 x, y, z;
 } P_Player_UpdateFrame;
 
-typedef struct {
-    char pad[0x25];
-    unsigned char : 1;
-    unsigned char f : 1;
-} BF_25_1_1;
-
 extern Flags8 D_00222A50[];
 extern u8 player_bss_004B4C40[0x10];
 extern s32 player_sbss_002022BC;
@@ -348,7 +342,6 @@ void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
-f32 Mdl_GetMotionLength(MdlRes *, u16);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Player_UpdateEquipModel(ActorCtl *, s32);
@@ -393,7 +386,7 @@ void Player_DrawWeapon(Actor *o) {
     x = *((s32 *)h->h->res);
     s1 = Mdl_GetFrameData((void *)(h));
     o->unk_5A1.f.b6 = 1;
-    if (!h->h->x24.f.b1) {
+    if (!h->h->b1) {
         return;
     }
     D_00222A50[0].f.b3 = 1;
@@ -2854,9 +2847,9 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
     p->unk_3D6.f.b2 = 0;
     if (p->k1 < 2) {
         lim = Mdl_GetMotionLength((void *)*h, p->inst->motion);
-        p->inst->prevFrame = p->inst->frame;
+        p->inst->prev_frame = p->inst->frame;
         if (p->unk_3D7.f.b0) {
-            p->inst->frame -= dt * p->inst->x14;
+            p->inst->frame -= dt * p->inst->unk_14;
             if (p->unk_3D6.f.b7) {
                 if (p->inst->frame < 0.0f) {
                     do {
@@ -2868,7 +2861,7 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
                 p->k1++;
             }
         } else {
-            p->inst->frame += dt * p->inst->x14;
+            p->inst->frame += dt * p->inst->unk_14;
             if (p->unk_3D6.f.b7) {
                 while (p->inst->frame > lim) {
                     p->inst->frame -= lim;
@@ -3539,15 +3532,15 @@ void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     res = Mdl_GetMotionLength((void *)(*h), s->motions[idx].motion);
     if (!(flags & 1)) {
         s->inst->frame = t;
-        s->inst->prevFrame = s->inst->frame;
-        s->inst->x20 = s->inst->frame;
+        s->inst->prev_frame = s->inst->frame;
+        s->inst->blend_frames = s->inst->frame;
     } else {
         s->inst->frame = res - t;
         if (s->inst->frame < 0.0f) {
             s->inst->frame = 0.0f;
         }
-        s->inst->prevFrame = s->inst->frame;
-        s->inst->x20 = s->inst->frame;
+        s->inst->prev_frame = s->inst->frame;
+        s->inst->blend_frames = s->inst->frame;
     }
     s->k1 = 0;
 }
@@ -4647,7 +4640,7 @@ void Player_Respawn(void) {
     temp_3 = player_sbss_002022E4->body->inst;
     if ((temp_3 != NULL) || (*temp_3 != NULL)) {
         temp_5 = *temp_3;
-        ((BF_25_1_1 *)temp_5)->f = 1;
+        ((MdlInst *)temp_5)->blend_normalize = 1;
     }
     Player_RecalcStats(3);
     Player_RefreshEquipModel(1);

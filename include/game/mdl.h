@@ -27,41 +27,27 @@ typedef struct {
 } MdlMotion;
 
 typedef struct {
-    union {
-        Vec v;
-        struct {
-            s32 xI0, xI4, xI8, xIC;
-        };
-    };
+    Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
     union {
         u8 **base;
-        s8 **bases;
-        s32 basei;
-        s32 *basep;
         MdlFile *file;
+        s32 *base_w;
+        s32 base_i;
     }; /* 0x10 handle of the file */
-    u16 meshCount; /* 0x14 */
-    u16 motionCount; /* 0x16 */
-    u16 x18;
-    u16 x1A;
-    u16 x1C;
-    u16 x1E;
-    u16 x20;
-    union {
-        s16 refCount;
-        u16 refCountu;
-    }; /* 0x22 instances */
+    u16 mesh_count; /* 0x14 */
+    u16 motion_count; /* 0x16 */
+    u16 unk_18;
+    u16 unk_1A;
+    u16 unk_1C;
+    u16 unk_1E;
+    u16 unk_20;
+    s16 ref_count; /* 0x22 instances */
     s32 materials; /* 0x24 offset */
-    s32 x28;
-    union {
-        s32 x2C;
-        void *x2Cp;
-    };
-    u8 x30[0xC];
+    s32 unk_28;
+    s32 **textures; /* 0x2C the archive Mdl_BindTexture looks textures up in, if any */
+    u8 pad_30[0xC];
     union { /* 0x3C */
-        s32 flags;
-        Flags8 x3C;
-        u8 x3Cb;
+        u32 flags;
         struct {
             u8 kind : 3;
             u8 b3 : 1;
@@ -69,11 +55,6 @@ typedef struct {
             u8 b5 : 1;
             u8 b6 : 1;
             u8 b7 : 1;
-        };
-        struct {
-            u8 lo : 6;
-            u8 hi : 1;
-            u8 hi7 : 1;
         };
     };
     MdlMesh meshes[1]; /* 0x40 */
@@ -122,81 +103,46 @@ typedef struct {
     MdlBone bones[1]; /* 0xC0 */
 } MdlFrame;
 
+/* An instance of a model: its motion state and two frames (MdlFrame) of boneCount + 1 bones,
+ * one built while the other is drawn. */
 typedef struct {
-    union {
-        MdlRes **res;
-        struct {
-            u16 x0, x2;
-        };
-    };
-    union {
-        u16 firstMesh;
-        s16 firstMeshs;
-        u8 x4b;
-    };
-    u16 boneCount; /* 0x06 */
+    MdlRes **res; /* 0x00 */
+    u16 first_mesh; /* 0x04 */
+    u16 bone_count; /* 0x06 */
     union {
         struct {
-            u16 motion;
-            u16 xA;
+            u16 motion; /* 0x08 */
+            u16 unk_A;
         };
-        u32 x8;
-        s32 x8i;
+        u32 motion_w;
     };
-    union {
-        f32 frame;
-        s32 xCi;
-    }; /* 0x0C */
-    union {
-        f32 prevFrame;
-        s32 x10i;
-    };
-    f32 x14;
-    union {
-        f32 x18;
-        s32 x18i;
-    };
-    union {
-        f32 x1C;
-        s32 x1Ci;
-    };
-    f32 x20;
+    f32 frame; /* 0x0C */
+    f32 prev_frame; /* 0x10 */
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 blend_frames; /* 0x20 Mdl_Animate blends in from the old pose while frame < 0 */
     union { /* 0x24 */
-        s32 flags;
-        Flags8 x24;
+        u32 flags;
         struct {
-            u8 x24lo : 6;
-            u8 x24hi : 2;
+            u8 b0 : 1;
+            u8 b1 : 1;
+            u8 b2 : 1;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 2;
+            u8 c0 : 1;
+            u8 blend_normalize : 1; /* Mdl_Animate: Mtx_LerpNormalizeB, else Mtx_LerpScaledB */
+            u8 blend_curve : 3; /* Mdl_Animate: the easing of the blend */
+            u8 c5 : 3;
         };
-        struct {
-            u8 g0 : 1;
-            u8 g1 : 1;
-            u8 g2 : 1;
-            u8 g3 : 1;
-            u8 g4 : 2;
-            u8 g6 : 2;
-            u8 h0 : 1;
-            u8 h1 : 7;
-        };
-        struct {
-            u8 x24b;
-            u8 k0 : 2;
-            u8 k2 : 3;
-            u8 k5 : 3;
-        };
-        struct {
-            u8 x24c;
-            u8 k0_0 : 1;
-            u8 lerpB : 1;
-            u8 curve : 3;
-            u8 k5_ : 3;
-        }; /* blend-in (Mdl_Animate) */
     };
-    u8 x28[8];
-    Vec x30;
-    union {
-        u8 data[1];
-        s8 datas[1];
-    }; /* 0x40 two MdlFrame, boneCount + 1 bones each */
+    u8 pad_28[8];
+    Vec unk_30;
+    u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
+
+MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **res, s32 first_mesh, s32 count);
+f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
 #endif
