@@ -540,7 +540,7 @@ typedef struct Actor {
     s8 unk_60A;
     s8 unk_60B;
     u8 pad_60C[0x4];
-    s8 unk_610;
+    u8 unk_610;
     s8 unk_611;
     u8 unk_612;
     u8 unk_613;

@@ -60,7 +60,7 @@ void Actor_Translate(s8 *arg0, s32 arg1_in);
 void Actor_UpdateAttachedColliders(Actor *arg0);
 void Actor_UpdateBones(Actor *a_in);
 void Actor_UpdateTransform(Actor *a, f32 f, s32 flag);
-s32 Combat_ApplyDamage(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
+s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
 void Combat_ApplyHitEffect(s32 a0_in, u8 a1_in, s8 *a2_in, s8 *a3_in, s8 *t0_in, s8 *t1_in);
 void Combat_DispatchAttack(
         f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack *a3, s32 *t0, s32 t1);
@@ -68,7 +68,7 @@ s32 Combat_RandomizeDamage(s8 *a0_in, u16 *a1, s32 a2);
 void Combat_ResolveHit(s32 a, u8 mm, void *b_in, void *c_in, void *d_in, void *e_in);
 s32 Combat_SumResist(void *a_in, void *b_in);
 /* Functions the game's units call across files. */
-f32 Combat_CalcHitAngle(s8 *a, f32 *o1, f32 *o2, f32 *o3);
+f32 Combat_CalcHitAngle(Actor *a, f32 *o1, f32 *o2, f32 *o3);
 u8 Enemy_UpdateMovement(Actor *a_in);
 void Enemy_ExecMoveCmd(Actor *a0_in, s32 a1);
 void Enemy_ExecMoveCmdInt(Actor *a0_in, s32 a1);
