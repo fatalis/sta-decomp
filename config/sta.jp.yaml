@@ -440,7 +440,6 @@ segments:
       - [0x09C6D0, c, game/ui/item_menu_draw]
       - [0x09DF80, c, game/ui/item_menu_reset]
       - [0x09DF90, c, game/ui/status]
-      - [0x09E2F0, c, game/ui/pause_menu_open]
       - [0x09E400, c, game/ui/pause_menu_entry]
       - [0x09E8A0, c, game/ui/game_over_reset]
       - [0x09EDC0, c, game/ui/game_over_update]
@@ -961,7 +960,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x002021C0, name: game/ui/hud_draw }
       - { start: 0x101E80, type: .sbss, vram: 0x002021D0, name: game/data/sbss_201EC0_2021D0 }
       - { start: 0x101E80, type: .sbss, vram: 0x002021E0, name: game/ui/item_menu_draw }
-      - { start: 0x101E80, type: .sbss, vram: 0x00202204, name: game/data/sbss_201EC0_202204 }
+      - { start: 0x101E80, type: .sbss, vram: 0x00202204, name: game/ui/pause_menu_entry }
       - { start: 0x101E80, type: .sbss, vram: 0x0020220C, name: game/ui/game_over_reset }
       - { start: 0x101E80, type: .sbss, vram: 0x00202220, name: game/ui/shop_draw }
       - { start: 0x101E80, type: .sbss, vram: 0x0020223C, name: game/ui/title }

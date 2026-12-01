@@ -421,13 +421,11 @@ src/game/ui/hud_draw.c
 src/game/data/item_menu_draw_bss.c
 src/game/data/sbss_201EC0_2021D0.c
 src/game/ui/item_menu_draw.c
+src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/item_menu_reset.c
 src/game/ui/status.c
-src/game/ui/pause_menu_open.c
-src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/pause_menu_entry.c
 src/game/data/pause_menu_open_data.c
-src/game/data/sbss_201EC0_202204.c
 src/game/ui/game_over_reset.c
 src/game/ui/game_over_update.c
 src/game/ui/notify.c
