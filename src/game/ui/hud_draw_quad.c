@@ -1,6 +1,5 @@
-#include "m2c.h"
-#include "game/ui.h"
 #include "sdk/string.h"
+#include "game/gfx.h"
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40;
     s32 col;
@@ -12,8 +11,6 @@ typedef struct {
 } Src;
 typedef struct { u8 p[3]; u8 : 2; u8 w : 4; } TA;
 typedef struct { u64 : 30; u64 w : 4; } TB;
-void Draw_Sprite_1_00155BD0(Src *);
-void Tex_Bind_1_00176B10(void *);
 void Hud_DrawQuad_1_001BC610(s32 a, s32 b, s32 c, s32 d, u32 col, s32 f, void *t) {
     Src s;
     memset(&s, 0, 0x50);

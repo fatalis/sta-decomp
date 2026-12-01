@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 extern GsTextStyle *gGsTextStyle_00201E60;
 

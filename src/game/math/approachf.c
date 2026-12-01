@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "sdk/math.h"
 
 f32 Approachf_3_00187770(f32 cur, f32 tgt, f32 spd) {

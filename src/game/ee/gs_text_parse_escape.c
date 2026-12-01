@@ -1,7 +1,6 @@
-#include "common.h"
+#include "game/ee.h"
 typedef struct { char pad[0x48]; s32 x48; char pad2[0x34]; u16 x80; } T;
 extern T *gGsTextStyle_00201E60;
-u16 *GsText_ParseHex_0_001E2E78(u16 *, s32 *);
 
 u16 *GsText_ParseEscape_1_001E2D70(u16 *p, s32 *st)
 {

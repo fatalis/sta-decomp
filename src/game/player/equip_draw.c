@@ -1,5 +1,3 @@
-#include "common.h"
-#include "actor.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/item.h"
@@ -7,6 +5,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/string.h"
+InventoryEntry *Inventory_GetEntry_1_001CC3F0(s16);
 typedef union { s32 w; Flags8 f; } FW;
 typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[3]; u8 xC; u8 xD; u8 xE; } S;
 typedef struct { u8 x0; u8 x1; u8 x2; u8 x3; } P;
@@ -19,42 +18,26 @@ extern FW gEquipDrawBss_004A28D0[];
 extern s32 gEquipDrawBss_004A28C4[];
 extern s32 gEquipDrawBss_004A28C8[];
 extern f32 gEquipDrawBss_004A28CC[];
-void Equip_Draw_0_00199190(u8 *arg0);
 void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f);
-void Equip_Open_0_001997A0(s32 *arg0);
 void Equip_Update_0_00199AD0(S *a0);
 void Equip_BuildList_0_0019A1D0(s32 arg0);
-void Equip_CalcStatBars_0_0019A370(u16 *a0, u16 *a1, void *a2, void *a3, s32 t0);
 void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2, s32 t3);
 void EquipProc_Pos_0_0019A6A0(s32 i, A *a, B *b);
-s8* PlayerData_Get_2_001C9BA0(void);
-s8* Player_GetBodyState_1_001C9B60(void);
+void * PlayerData_Get_2_001C9BA0(void);
 void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD_0_00185510(f32, s8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
-void Menu_DrawRingB_0_00184960(s8 *, f32);
 s16 Equip_GetSlotItem_1_001CCD90(s32);
-void Menu_DrawItemFrame_0_001DF470(f32, s32);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Rec1ca *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_LoadItemImage_3_00183DC0(s32 *);
 void Ui_LoadItemImageSmall_3_001833E0(s32, s32);
 void Player_RecalcStats_1_001CEDC0(s32);
-void *DbItem_Find_1_0019D510(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-void Ui_SetOffset_0_001803D0(s32, s32);
-s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
-u8* Inventory_GetEntry_1_001CC3F0(s16);
-void *Item_GetTable_1_001AFC90(void);
-s32 ItemSort_GetCount_0_00195BE0(s32);
-void Equip_Assign_1_001CCF50(Ids *, s32, s16);
-u8* Inventory_GetSlot_1_001A97D0(s16);
+ItemDefinition * Item_GetTable_1_001AFC90(void);
+void * Inventory_GetSlot_1_001A97D0(s16);
 void Player_CalcStatsFor_0_001CF480(s32, s32, s32, s32, Ids *, Byte4 *, s32);
-u16 Stats_CalcMaxMp_0_001D1110(s32);
-u16 Stats_CalcMaxHp_0_001D10B0(s32);
 
-/* Equip_Draw_0_00199190 */
 
 void Equip_Draw_0_00199190(u8 *arg0) {
     Menu_SetFlags_0_0018A310(-1);
@@ -71,7 +54,6 @@ void Equip_Draw_0_00199190(u8 *arg0) {
     }
 }
 
-/* Equip_DrawStatus_0_00199260 */
 
 void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f) {
     s32 eC;
@@ -93,7 +75,7 @@ void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f) {
 
     s3 = PlayerData_Get_2_001C9BA0();
     s2 = PlayerData_Get_2_001C9BA0();
-    s1 = Player_GetBodyState_1_001C9B60();
+    s1 = (s8 *)Player_GetBodyState_1_001C9B60();
     id = gEquipDrawSdata_00201D4C[gEquipDrawBss_004A28C0[0]];
     if (gEquipDrawSbss_002021B4 <= 0) id = -1;
     if (o->x8 == 0x16) {
@@ -146,7 +128,6 @@ void Equip_DrawStatus_0_00199260(Byte9 *o, f32 f) {
     Menu_DrawItemFrame_0_001DF470(f + gEquipDrawSbss_002021B8, gEquipDrawSdata_00201D48);
 }
 
-/* Equip_Open_0_001997A0 */
 static inline void setup_Equip_Open_0_001997A0(void) {
     Qword2 q;
     Rec1ca a;
@@ -211,7 +192,6 @@ void Equip_Open_0_001997A0(s32 *arg0) {
     }
 }
 
-/* Equip_Update_0_00199AD0 */
 static inline void setup_Equip_Update_0_00199AD0(void) {
     Qword2 q;
     Rec1ca a;
@@ -300,7 +280,7 @@ void Equip_Update_0_00199AD0(S *a0) {
                 Equip_SetSlot_0_001CCF00(gEquipDrawSdata_00201D48, (s16)id);
                 Player_RefreshEquipModel_0_001CEA50(1);
                 Snd_PlaySe_3_00131600(0x67, a0->xE);
-            } else if (*Inventory_GetEntry_1_001CC3F0(id) > 0) {
+            } else if (Inventory_GetEntry_1_001CC3F0(id)->x0 > 0) {
                 Equip_SetSlot_0_001CCF00(gEquipDrawSdata_00201D48, (s16)id);
                 Player_RefreshEquipModel_0_001CEA50(1);
                 Snd_PlaySe_3_00131600(0x67, a0->xE);
@@ -341,7 +321,6 @@ void Equip_Update_0_00199AD0(S *a0) {
     }
 }
 
-/* Equip_SelectBest_0_0019A0D0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A18C0[0x63];
 
@@ -361,7 +340,6 @@ void Equip_SelectBest_0_0019A0D0(s32 arg0) {
     Ui_SetOffsetA_0_001803B0((s32)D_004A18C0, 0);
 }
 
-/* Equip_BuildList_0_0019A1D0 */
 
 void Equip_BuildList_0_0019A1D0(s32 arg0) {
     s32 i;
@@ -374,7 +352,7 @@ void Equip_BuildList_0_0019A1D0(s32 arg0) {
     gEquipDrawSbss_002021B4 = 0;
     memset(gEquipDrawSdata_00201D4C, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        p = Inventory_GetEntry_1_001CC3F0(ItemSort_GetCount_0_00195BE0(i));
+        p = (u8 *)Inventory_GetEntry_1_001CC3F0(ItemSort_GetCount_0_00195BE0(i));
         if (!(p->x2 > 0)) {
             if (ItemMenu_IsUsable_0_0019DE30(ItemSort_GetCount_0_00195BE0(i)) == 0) {
                 continue;
@@ -412,9 +390,8 @@ void Equip_BuildList_0_0019A1D0(s32 arg0) {
     }
 }
 
-/* Equip_CalcStatBars_0_0019A370 */
 
-void Equip_CalcStatBars_0_0019A370(u16 *a0, u16 *a1, void *a2, void *a3, s32 t0) {
+void Equip_CalcStatBars_0_0019A370(u16 * a0, u16 * a1, void * a2, Half8 * a3, s32 t0) {
     u8 *e = (u8 *)Item_GetTable_1_001AFC90() + t0 * 0x90;
     memset(a1, 0, 0x10);
     memset(a0, 0, 0x10);
@@ -440,7 +417,6 @@ void Equip_CalcStatBars_0_0019A370(u16 *a0, u16 *a1, void *a2, void *a3, s32 t0)
     }
 }
 
-/* Player_CalcStats_0_0019A500 */
 void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2, s32 t3) {
     s8 *base;
     s32 i;
@@ -457,7 +433,7 @@ void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 
         if (ids.v[i] != -1) {
             col[i] = *(Byte4 *)(base + 0xA0 + ids.v[i] * 4);
             if (i == t1 && t3 != 0) {
-                col[i].b[0] = *Inventory_GetSlot_1_001A97D0(ids.v[i]);
+                col[i].b[0] = *(u8 *)Inventory_GetSlot_1_001A97D0(ids.v[i]);
             }
         }
     }
@@ -467,7 +443,6 @@ void Player_CalcStats_0_0019A500(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 
     *t0 = Stats_CalcMaxHp_0_001D10B0(a0);
 }
 
-/* EquipProc_Pos_0_0019A6A0 */
 void EquipProc_Pos_0_0019A6A0(s32 i, A *a, B *b) {
     s32 t;
     UiAnim_Get_1_0017F840(gEquipDrawSdata_00201D48, &t);

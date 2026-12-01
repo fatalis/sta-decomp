@@ -1,22 +1,12 @@
-#include "m2c.h"
-#include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/string.h"
-typedef struct { f32 x[4]; f32 f10; f32 f14; f32 f18; f32 f1C; } A3;
 extern u32 gScreenFxDrawSbss_00201F00;
 extern u32 gScreenFxDrawSbss_00201EF4;
 extern u32 gScreenFxBeginSbss_00201EF0;
 extern u8 gScreenFxBeginSbss_00201F0C;
-void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c);
-void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h);
-void ScreenFx_DrawSprite_0_001323C0(Word2 *a0, u32 a1, u32 a2, A3 *a3);
-void ScreenFx_Draw_0_00132930(s32 arg0);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
 
-/* ScreenFx_DrawBlurPasses_0_00131970 */
 static inline s32 wd_ScreenFx_DrawBlurPasses_0_00131970(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
@@ -34,7 +24,7 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     GsPkt_SetReg_3_001543E0(0x40, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_SetReg_3_001543E0(0x41, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(4);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(4);
     q1.q = 0;
     q1.w[0] = 0x10000003;
     q1.w[3] = 0x50000003;
@@ -59,7 +49,7 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     GsPkt_SetReg_3_001543E0(0x4E, (u64)gScreenFxDrawSbss_00201EF4 | 0x3A000000);
     GsPkt_SetReg_3_001543E0(0x47, 0x71001);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(5);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(5);
     q2.q = 0;
     q2.w[0] = 0x10000004;
     q2.w[3] = 0x50000004;
@@ -89,7 +79,7 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     GsPkt_SetReg_3_001543E0(0x4E, (u64)gScreenFxDrawSbss_00201F00 | 0x3A000000);
     GsPkt_SetReg_3_001543E0(0x47, 0x31001);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(5);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(5);
     q3.q = 0;
     q3.w[0] = 0x10000004;
     q3.w[3] = 0x50000004;
@@ -119,7 +109,7 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     GsPkt_SetReg_3_001543E0(0x4E, (u64)gScreenFxDrawSbss_00201F00 | 0x3A000000);
     GsPkt_SetReg_3_001543E0(0x47, 0x71001);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(5);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(5);
     q4.q = 0;
     q4.w[0] = 0x10000004;
     q4.w[3] = 0x50000004;
@@ -152,7 +142,7 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     GsPkt_SetReg_3_001543E0(0x47, 0x31001);
     GsPkt_SetReg_3_001543E0(0x42, ((u64)0x80 << 32) | 0x44);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(10);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(10);
     q5.q = 0;
     q5.w[0] = 0x10000009;
     q5.w[3] = 0x50000009;
@@ -196,7 +186,6 @@ void ScreenFx_DrawBlurPasses_0_00131970(s32 w, s32 h, f32 *c) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawCopy_0_00132190 */
 
 void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
     Qword q;
@@ -209,7 +198,7 @@ void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
     GsPkt_SetReg_3_001543E0(0x3B, (u64)0x80 << 32);
     GsPkt_SetReg_3_001543E0(0x40, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(9);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(9);
     q.q = 0;
     q.w[0] = 0x10000008;
     q.w[3] = 0x50000008;
@@ -252,14 +241,13 @@ void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawSprite_0_001323C0 */
 
 void ScreenFx_DrawSprite_0_001323C0(Word2 *a0, u32 a1, u32 a2, A3 *a3) {
     Qword *p;
     Qword q;
     f32 f;
 
-    p = (Qword *)GsPkt_Alloc_3_00154A80(0x23);
+    p = (Qword *)(Qword *)GsPkt_Alloc_3_00154A80(0x23);
     memset((void *)((s32)p), 0, 0x230);
     q.q = 0;
     q.w[0] = 0x10000022;
@@ -300,7 +288,6 @@ void ScreenFx_DrawSprite_0_001323C0(Word2 *a0, u32 a1, u32 a2, A3 *a3) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawLetterbox_0_001325F0 */
 static inline s32 wd_ScreenFx_DrawLetterbox_0_001325F0(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawLetterbox_0_001325F0(void) {
@@ -327,7 +314,6 @@ void ScreenFx_DrawLetterbox_0_001325F0(void) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawRestore_0_001327B0 */
 
 void ScreenFx_DrawRestore_0_001327B0(void) {
     u16 w;
@@ -357,9 +343,8 @@ void ScreenFx_DrawRestore_0_001327B0(void) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_Draw_0_00132930 */
 
-void ScreenFx_Draw_0_00132930(s32 arg0) {
+void ScreenFx_Draw_0_00132930(Vec * arg0) {
     if (gScreenFxBeginSbss_00201F0C != 0) {
         ScreenFx_DrawBlurPasses_0_00131970((s32) gScreenFxBeginSbss_00201F04, (s32) gScreenFxBeginSbss_00201F08, (void *) arg0);
         GsPkt_BeginAD_3_001545D0();

@@ -45,7 +45,6 @@ typedef struct { f32 x, y; } GlyphPoint __attribute__((aligned(8)));
 extern GlyphState *gGsText_00201E5C;
 extern GlyphStyle *gGsTextStyle_00201E60;
 
-s32 GsText_EmitQuad_1_001E3790(GsTextPacket *);
 
 s32 GsText_EmitGlyph_1_001E3178(void *data)
 {

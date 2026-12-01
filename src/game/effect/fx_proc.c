@@ -1,15 +1,17 @@
-#include "common.h"
 #include "m2c.h"
-#include "actor.h"
 #include "game/effect.h"
 #include "game/map_object.h"
 #include "game/data.h"
-#include "game/fx.h"
 #include "game/gfx.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/enemy.h"
 #include "game/entity.h"
+#include "game/map.h"
+#include "game/math.h"
+#include "game/player.h"
+
+typedef struct { f32 m[4][4]; } Float16;
 typedef struct { s32 r[5]; } R5;
 typedef struct { f32 m[8]; } V8;
 typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
@@ -26,9 +28,7 @@ typedef struct {
     u8 pad184[0x54];
     u8 x1D8;
 } Ent;
-typedef struct { char pad[0x60]; f32 f60; f32 f64; char p68[8]; f32 v[4]; char p80[0x30]; f32 fb0; } Obj_FxProc_StopLight_0_0014A860;
 /* FxParticle, its vectors indexed as arrays */
-typedef struct { u8 pad[0x10]; f32 pos[3]; u8 pad1C[0x14]; f32 rot[3]; f32 rz; u8 pad40[0x20]; f32 range[3]; f32 ang; } O_FxProc_RandomJitter_0_0014C890;
 typedef struct { u8 pad[0x20]; f32 x20; u8 pad24[4]; f32 x28; u8 pad2C[0x14]; } Info;
 typedef union { u32 w; struct { u16 id; u8 f2; u8 f3; } s; } K;
 /* a view of FxInstance, not merged */
@@ -43,68 +43,37 @@ extern s32 **gPlayerSbss_002022BC;
 extern s8 gMatrixFromData_001F2150[];
 extern const f32 gFxProcRodata_001FB738[0x2];
 extern E gFxProcData_001F1EA0[];
-void FxProc_AreaDamage_0_00149810(FxParticle *o, f32 dt);
-void FxProc_AreaDamageWrap_0_00149CB0(u16 *arg0, f32 arg1);
-inline s32 has_FxProc_InitChase_0_001493E0__(void);
-void FxProc_SplashDamage_0_0014A5F0(s8 *a0);
-void FxProc_FollowPlayer_0_0014AAF0(Obj_FxProc_StopLight_0_0014A860 *o);
-void FxProc_RandomRingPos_0_0014AD90(f32 *a0);
-inline s32 has_FxProc_SeekNearestEnemy_0_0014AB80_(void);
-void FxProc_SnapToGround_0_0014BF60(f32 *o);
-inline s32 has_FxProc_InitChase_0_001493E0(void);
-void FxProc_RandomJitter_0_0014C890(O_FxProc_RandomJitter_0_0014C890 *o);
-inline s32 has_FxProc_MoveToward_0_0014D310(void);
-void FxTable_GetEntry_0_0014D8A0(S *a0, u16 i);
-s32 FxTable_CallA_0_0014D8E0(u16 i, s32 v);
-s32 FxTable_CallB_0_0014D940(u16 i, s32 v);
-s32 FxTable_CallC_0_0014D9A0(u16 i, s32 v);
 u32 Enemy_GetCurrentParamIdx_0_0013E110(void *);
 void sceVu0CopyVector(void *, void *);
 Actor *ActorList_Next_2_001A5460(s32 *);
 void Fx_EvalCurveVec_1_001631E0(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void sceVu0ApplyMatrix(void *, void *, void *);
-u16* ActorList_NextB_0_001A5710(void);
-s32 Proj_FindTarget_0_00146C70(void *, Vec*, void *, s32*, Vec*, f32);
 void Proj_SpawnAttack_0_00146A70(void *, void *, u8, u32);
-s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void Sfx_SetPosition_1_00167710(s8*, void *);
-s32 Map_LineTest_1_001470F0(void *, void *, s32, s32, s32, void *);
 s32 Enemy_IsBusy_0_0013EE40(s8 *);
-Src* EnemyType_Get_0_001A8360(s32);
-s32 Sfx_GetOwner_1_001675D0(FxInstance *);
+void * EnemyType_Get_0_001A8360(s32);
 void Combat_ProcessHitWrap_0_0013BA60(s32, void *, s8 *, s32);
 f32 sceVu0InnerProduct(void *, void *);
 u16 Rand_Next_3_0015ED20(void);
 void sceVu0RotMatrixY(f32, void *, void *);
 void sceVu0RotMatrixX(f32, void *, void *);
-void Mtx_RotateToward_0_00146140(void *, f32, f32);
 void sceVu0MulMatrix(void *, void *, Mtx *);
 void sceVu0ScaleVector(void *, void *, f32);
 void sceVu0AddVector(void *, void *, void *);
 void sceVu0SubVector(void *, void*, void*);
-void Actor_GetDirNormalized_0_00146570(Actor*, void *);
-void Actor_GetYawPitch_1_00145F40(void *, void *, void *);
 f64 pow(double, double);
 f64 fptodp(f32);
 f64 dpadd(double, double);
 f32 dptofp(double);
 void GlowFx_Stop_0_001E0D30(f32, s32);
 void GlowFx_SetParams_0_001E0F30(f32, f32, s32, Vec *, Vec *);
-void *Player_GetPosition_1_00145730(void);
+void * Player_GetPosition_1_00145730(void);
 Actor* Proj_FindNearestEnemy_0_00147450(f32, void *);
 void sceVu0CopyMatrix(void *, void *);
-void Sfx_RequestStop_1_00167240(s32);
-void Actor_GetDir_1_001465C0(Actor *, Vec *);
 Actor* Proj_FindEnemyInCone_0_00146EF0(f32, s8 *, f32, Vec *, f32, s32);
-void Vec_GetYawPitchBetween_1_00146310(s8 *, Vec *, s8 *, f32 *, f32 *);
-s32 Map_RaycastCapsule_0_00145D10(FxParticle *, Vec *, s32, s32, Quad4 *);
-void Proj_SpawnFromSource_0_00146980(void *, Quad4 *, s32);
 void EnemyScr_Event2015_1_00141510(s8 *, u8, s32, s32);
 void sceVu0Normalize(void *, void *);
-void *Enemy_Ptr6F0_1_0013FFA0(void *);
 void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
-void Player_GetPos_1_001C9410(Vec *);
 Actor* Proj_FindBestTarget_0_001472A0(FxParticle *, f32, f32, s8 *, f32, s32);
 
 /* FxProc_InitChase_0_001493E0____ */
@@ -115,13 +84,8 @@ Actor* Proj_FindBestTarget_0_001472A0(FxParticle *, f32, f32, s8 *, f32, s32);
 /* FxProc_InitChase_0_001493E0__ */
 
 /* FxProc_InitChase_0_001493E0__ */
-/* FxProc_InitChase_0_001493E0_ */
 
-/* FxProc_InitChase_0_001493E0_ */
-/* FxProc_InitChase_0_001493E0_ */
-/* FxProc_InitChase_0_001493E0 */
 
-/* FxProc_InitChase_0_001493E0 */
 void FxProc_InitChase_0_001493E0(FxParticle *o) {
     s32 it;
     u16 *e;
@@ -139,7 +103,6 @@ void FxProc_InitChase_0_001493E0(FxParticle *o) {
     o->xB8 = 0.0f;
 }
 
-/* FxProc_FireAtTarget_0_001494A0 */
 
 void FxProc_FireAtTarget_0_001494A0(FxParticle *o) {
     Vec b;
@@ -187,13 +150,13 @@ found:
         o->life = u2f(o->b1 = 0);
         t = o->x6C;
         if (t) {
-            q = Sfx_Spawn_2_00169B50(t, 0, 0, 0);
+            q = (s8 *)Sfx_Spawn_2_00169B50(t, 0, 0, 0);
             if (q) {
                 Sfx_SetPosition_1_00167710(q, &out);
             }
         }
     } else if (Map_LineTest_1_001470F0(o, &a, 3, 6, 0, &hit)) {
-        q = Sfx_Spawn_2_00169B50(o->x68, 0, 0, 0);
+        q = (s8 *)Sfx_Spawn_2_00169B50(o->x68, 0, 0, 0);
         if (q) {
             Sfx_SetPosition_1_00167710(q, &hit);
         }
@@ -201,7 +164,6 @@ found:
     }
 }
 
-/* FxProc_AreaDamage_0_00149810 */
 
 void FxProc_AreaDamage_0_00149810(FxParticle *o, f32 dt) {
     f32 t;
@@ -300,14 +262,11 @@ void FxProc_AreaDamage_0_00149810(FxParticle *o, f32 dt) {
     }
 }
 
-/* FxProc_AreaDamageWrap_0_00149CB0 */
 
-void FxProc_AreaDamageWrap_0_00149CB0(u16 *arg0, f32 arg1)
-{
+void FxProc_AreaDamageWrap_0_00149CB0(u16 * arg0, f32 arg1) {
     FxProc_AreaDamage_0_00149810(arg0, arg1);
 }
 
-/* FxProc_InitAreaDamage_0_00149CC0 */
 void FxProc_InitAreaDamage_0_00149CC0(FxParticle *o)
 {
     u16 t[8];
@@ -324,11 +283,7 @@ void FxProc_InitAreaDamage_0_00149CC0(FxParticle *o)
     o->xA8 = 0;
 }
 
-/* FxProc_DropToGround_0_00149D20 */
 
-/* FxProc_DropToGround_0_00149D20 */
-/* FxProc_DropToGround_0_00149D20 */
-/* FxProc_DropToGround_0_00149D20 */
 void FxProc_DropToGround_0_00149D20(FxParticle *o) {
     Vec out;
     Vec lo;
@@ -363,7 +318,6 @@ void FxProc_DropToGround_0_00149D20(FxParticle *o) {
     }
 }
 
-/* FxProc_RandomBounce_0_00149EB0 */
 static inline f32 jit(f32 a) { f32 t = 0.5f - 0.000015259022f * (f32)(u32)Rand_Next_3_0015ED20(); return t * a; }
 
 void FxProc_RandomBounce_0_00149EB0(FxParticle *o) {
@@ -405,7 +359,6 @@ void FxProc_RandomBounce_0_00149EB0(FxParticle *o) {
     }
 }
 
-/* FxProc_ScatterAround_0_0014A210 */
 /* ang < 0.0f | a */
 static inline f32 DEG(f32 a) { return a ? 0.01745f * a : 0.0f; }
 inline s32 has_FxProc_InitChase_0_001493E0__(void) {
@@ -450,10 +403,9 @@ void FxProc_ScatterAround_0_0014A210(FxParticle *o) {
     }
 }
 
-/* FxProc_SplashDamage_0_0014A5F0 */
 #define POS(p) ((p) ? (f32 *)(*(s32 *)((p) + 0x518) + 0x90) : gMatrixFromData_001F2160)
 
-void FxProc_SplashDamage_0_0014A5F0(s8 *a0) {
+void FxProc_SplashDamage_0_0014A5F0(s8 * a0) {
     f32 *q;
     s32 it;
     s8 *p;
@@ -480,7 +432,7 @@ void FxProc_SplashDamage_0_0014A5F0(s8 *a0) {
                 }
                 n *= ok;
                 if (n) {
-                    if (id && (e = Sfx_Spawn_2_00169B50(id, 0, 0, 0))) {
+                    if (id && (e = (s8 *)Sfx_Spawn_2_00169B50(id, 0, 0, 0))) {
                         Sfx_SetPosition_1_00167710(e, POS(p));
                     }
                     Proj_SpawnAttack_0_00146A70((void *)(*(s32 *)(a0 + 0x90)), p, 0, (u16)((s32)*(f32 *)(a0 + 0x64)));
@@ -492,19 +444,14 @@ void FxProc_SplashDamage_0_0014A5F0(s8 *a0) {
     }
 }
 
-/* FxProc_StopLight_0_0014A860_ */
 
-/* FxProc_StopLight_0_0014A860_ */
-/* FxProc_StopLight_0_0014A860 */
 
-/* FxProc_StopLight_0_0014A860 */
 void FxProc_StopLight_0_0014A860(FxParticle *o) {
     if ((s32)o->xB0 != -1) {
         GlowFx_Stop_0_001E0D30(o->x68, (s32)o->xB0);
     }
 }
 
-/* FxProc_UpdateLight_0_0014A8A0 */
 void FxProc_UpdateLight_0_0014A8A0(FxParticle *o) {
     Vec v;
     Mtx m;
@@ -529,7 +476,6 @@ void FxProc_UpdateLight_0_0014A8A0(FxParticle *o) {
     }
 }
 
-/* FxProc_InitLight_0_0014A9C0 */
 
 void FxProc_InitLight_0_0014A9C0(FxParticle *o) {
     Vec v;
@@ -558,10 +504,8 @@ void FxProc_InitLight_0_0014A9C0(FxParticle *o) {
     }
 }
 
-/* FxProc_FollowPlayer_0_0014AAF0 */
 
-void FxProc_FollowPlayer_0_0014AAF0(Obj_FxProc_StopLight_0_0014A860 *o)
-{
+void FxProc_FollowPlayer_0_0014AAF0(Obj_FxProc_StopLight_0_0014A860 * o) {
     s32 k;
     if (0.0f != o->f60) {
         f32 v = o->fb0;
@@ -588,12 +532,8 @@ void FxProc_FollowPlayer_0_0014AAF0(Obj_FxProc_StopLight_0_0014A860 *o)
 /* FxProc_SeekNearestEnemy_0_0014AB80__ */
 
 /* FxProc_SeekNearestEnemy_0_0014AB80__ */
-/* FxProc_SeekNearestEnemy_0_0014AB80_ */
 
-/* FxProc_SeekNearestEnemy_0_0014AB80_ */
-/* FxProc_SeekNearestEnemy_0_0014AB80 */
 
-/* FxProc_SeekNearestEnemy_0_0014AB80 */
 void FxProc_SeekNearestEnemy_0_0014AB80(FxParticle *o) {
     Actor *a;
     s32 f;
@@ -634,8 +574,7 @@ void FxProc_SeekNearestEnemy_0_0014AB80(FxParticle *o) {
     }
 }
 
-/* FxProc_RandomRingPos_0_0014AD90 */
-void FxProc_RandomRingPos_0_0014AD90(f32 *a0) {
+void FxProc_RandomRingPos_0_0014AD90(f32 * a0) {
     f32 v[4];
     f32 r = a0[0x50 / 4];
     f32 h = a0[0x54 / 4];
@@ -648,7 +587,6 @@ void FxProc_RandomRingPos_0_0014AD90(f32 *a0) {
     sceVu0AddVector(a0, a0, v);
 }
 
-/* FxProc_AimAlongGround_0_0014AF10 */
 inline s32 has_FxProc_SeekNearestEnemy_0_0014AB80_(void) {
     return gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL;
 }
@@ -683,7 +621,6 @@ void FxProc_AimAlongGround_0_0014AF10(FxParticle *o) {
     Mtx_RotateToward_0_00146140((void *)((s32)o + 0xC0), w[0], w[2]);
 }
 
-/* FxProc_ReleaseChild_0_0014B170 */
 void FxProc_ReleaseChild_0_0014B170(FxParticle *arg0) {
     volatile s32 sp2C;
     s32 v;
@@ -696,12 +633,10 @@ void FxProc_ReleaseChild_0_0014B170(FxParticle *arg0) {
     }
 }
 
-/* FxProc_HomingProjectile_0_0014B1B0 */
 static inline void spawn(s32 id, Vec *p) {
-    s8 *q = Sfx_Spawn_2_00169B50(id, 0, 0, 0);
+    s8 *q = (s8 *)Sfx_Spawn_2_00169B50(id, 0, 0, 0);
     if (q) Sfx_SetPosition_1_00167710(q, p);
 }
-#define BASE() ((gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL) ? &gPlayerSbss_002022E4->body->ctl.pos : gMatrixFromData_001F2160)
 static inline s8 *base(void) {
     s32 ok = 0;
     if (gPlayerSbss_002022E4 && gPlayerSbss_002022E4->unk518) ok = 1;
@@ -816,7 +751,7 @@ found:
     }
     o->xB8 = t;
     if (o->xA8 == 0) {
-        v198 = (s32)Sfx_Spawn_2_00169B50((s32)o->x68, 0, 0, 0);
+        v198 = (s32)(s8 *)Sfx_Spawn_2_00169B50((s32)o->x68, 0, 0, 0);
         o->xA8 = v198;
     }
     if (ok) {
@@ -847,7 +782,6 @@ found:
     }
 }
 
-/* FxProc_InitHoming_0_0014B9E0 */
 
 void FxProc_InitHoming_0_0014B9E0(FxParticle *o)
 {
@@ -858,7 +792,6 @@ void FxProc_InitHoming_0_0014B9E0(FxParticle *o)
     Actor_GetYawPitch_1_00145F40(gPlayerSbss_002022E4, &o->xB4, 0);
 }
 
-/* FxProc_PullTowardEnemy_0_0014BA10 */
 #define POS(p) ((p) ? (f32 *)(*(s32 *)((p) + 0x518) + 0x90) : gMatrixFromData_001F2160)
 static inline s8 *find_FxProc_InitChase_0_001493E0(u16 id) {
     s32 it;
@@ -909,7 +842,6 @@ void FxProc_PullTowardEnemy_0_0014BA10(FxParticle *a0) {
     }
 }
 
-/* FxProc_TrackEnemyBone_0_0014BC90 */
 
 void FxProc_TrackEnemyBone_0_0014BC90(FxParticle *a) {
     s32 it;
@@ -953,15 +885,8 @@ void FxProc_TrackEnemyBone_0_0014BC90(FxParticle *a) {
 
 /* FxProc_SpawnTimed_0_0014BE70__ */
 
-/* FxProc_SpawnTimed_0_0014BE70_ */
 
-/* FxProc_SpawnTimed_0_0014BE70_ */
-/* FxProc_SpawnTimed_0_0014BE70 */
 
-/* FxProc_SpawnTimed_0_0014BE70 */
-/* FxProc_SpawnTimed_0_0014BE70 */
-/* FxProc_SpawnTimed_0_0014BE70 */
-/* FxProc_SpawnTimed_0_0014BE70 */
 
 void FxProc_SpawnTimed_0_0014BE70(FxParticle *o) {
     s32 id;
@@ -970,14 +895,13 @@ void FxProc_SpawnTimed_0_0014BE70(FxParticle *o) {
         id = o->x60;
         o->life = u2f(o->b1 = 0);
         if (Sfx_IsLoaded_2_00169BB0(id)) {
-            p = Sfx_Spawn_2_00169B50(id, 0, 0, 0);
+            p = (s8 *)Sfx_Spawn_2_00169B50(id, 0, 0, 0);
             if (p) Sfx_SetPosition_1_00167710(p, (u8 *)o + 0xB0);
         }
     }
 }
 
-/* FxProc_SnapToGround_0_0014BF60 */
-void FxProc_SnapToGround_0_0014BF60(f32 *o) {
+void FxProc_SnapToGround_0_0014BF60(f32 * o) {
     s32 fl;
     Vec a;
     Vec b;
@@ -998,7 +922,6 @@ void FxProc_SnapToGround_0_0014BF60(f32 *o) {
     o[0x2F] = Map_LineTest_1_001470F0(&a, &b, 1, (u8)fl, 1, ((Vec *)(o + 0x2C)));
 }
 
-/* FxProc_AttachRotated_0_0014C060 */
 void FxProc_AttachRotated_0_0014C060(FxParticle *o)
 {
     f32 m[4][4];
@@ -1013,7 +936,6 @@ void FxProc_AttachRotated_0_0014C060(FxParticle *o)
     sceVu0CopyVector(&o->m.m[3], gMatrixFromData_001F2160);
 }
 
-/* FxProc_AttachRotatedB_0_0014C0E0 */
 void FxProc_AttachRotatedB_0_0014C0E0(FxParticle *o)
 {
     f32 m[4][4];
@@ -1028,7 +950,6 @@ void FxProc_AttachRotatedB_0_0014C0E0(FxParticle *o)
     sceVu0CopyVector(&o->m.m[3], gMatrixFromData_001F2160);
 }
 
-/* FxProc_RandomWander_0_0014C160 */
 
 void FxProc_RandomWander_0_0014C160(FxParticle *o) {
     Mtx m;
@@ -1071,7 +992,6 @@ void FxProc_RandomWander_0_0014C160(FxParticle *o) {
     sceVu0CopyMatrix(&o->m, &m);
 }
 
-/* FxProc_ScaleByDistance_0_0014C6F0 */
 inline s32 has_FxProc_InitChase_0_001493E0(void) {
     return gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL;
 }
@@ -1112,7 +1032,6 @@ void FxProc_ScaleByDistance_0_0014C6F0(FxParticle *o) {
     }
 }
 
-/* FxProc_SetDone_0_0014C870 */
 /* Bitfield setter on an object's flag byte at 0x114. */
 
 void FxProc_SetDone_0_0014C870(FxParticle *o)
@@ -1122,14 +1041,10 @@ void FxProc_SetDone_0_0014C870(FxParticle *o)
 
 /* FxProc_RandomJitter_0_0014C890__ */
 
-/* FxProc_RandomJitter_0_0014C890_ */
 
-/* FxProc_RandomJitter_0_0014C890_ */
-/* FxProc_RandomJitter_0_0014C890_ */
-/* FxProc_RandomJitter_0_0014C890 */
 
 static inline f32 sc(f32 x) { return x ? 0.01745f * x : 0.0f; }
-void FxProc_RandomJitter_0_0014C890(O_FxProc_RandomJitter_0_0014C890 *o) {
+void FxProc_RandomJitter_0_0014C890(O_FxProc_RandomJitter_0_0014C890 * o) {
     f32 v[4];
     Float16 m;
     s32 i;
@@ -1159,7 +1074,6 @@ void FxProc_RandomJitter_0_0014C890(O_FxProc_RandomJitter_0_0014C890 *o) {
     }
 }
 
-/* FxProc_AimAtEnemyCone_0_0014CAC0 */
 
 void FxProc_AimAtEnemyCone_0_0014CAC0(FxParticle *a) {
     f32 ang;
@@ -1220,7 +1134,6 @@ void FxProc_AimAtEnemyCone_0_0014CAC0(FxParticle *a) {
     a->inst->b2 = 0;
 }
 
-/* FxProc_StopAtWall_0_0014CDC0 */
 void FxProc_StopAtWall_0_0014CDC0(FxParticle *o) {
     Vec out;
     Vec a;
@@ -1242,7 +1155,6 @@ void FxProc_StopAtWall_0_0014CDC0(FxParticle *o) {
     o->life = (f32)(u32)(o->b1 = 0);
 }
 
-/* FxProc_SlideOnSurface_0_0014CEC0 */
 
 void FxProc_SlideOnSurface_0_0014CEC0(FxParticle *o) {
     Vec out;
@@ -1273,7 +1185,6 @@ void FxProc_SlideOnSurface_0_0014CEC0(FxParticle *o) {
     }
 }
 
-/* FxProc_AimAtBestTarget_0_0014D020 */
 
 void FxProc_AimAtBestTarget_0_0014D020(FxParticle *a) {
     f32 ang;
@@ -1331,11 +1242,7 @@ void FxProc_AimAtBestTarget_0_0014D020(FxParticle *a) {
     sceVu0CopyMatrix(&a->m, &q);
 }
 
-/* FxProc_MoveToward_0_0014D310_ */
 
-/* FxProc_MoveToward_0_0014D310_ */
-/* FxProc_MoveToward_0_0014D310_ */
-/* FxProc_MoveToward_0_0014D310 */
 inline s32 has_FxProc_MoveToward_0_0014D310(void) {
     return gPlayerSbss_002022E4 != NULL && gPlayerSbss_002022E4->unk518 != NULL;
 }
@@ -1359,7 +1266,6 @@ void FxProc_MoveToward_0_0014D310(FxParticle *o) {
     o->xBC -= d;
 }
 
-/* FxProc_InitTowardEnemy_0_0014D410 */
 void FxProc_InitTowardEnemy_0_0014D410(FxParticle *arg0) {
     Vec sp30;
     Vec sp20;
@@ -1370,7 +1276,6 @@ void FxProc_InitTowardEnemy_0_0014D410(FxParticle *arg0) {
     d = (0.05f - d) / 0.1f; d *= 0.001f; arg0->xBC = d;
 }
 
-/* FxProc_SeekEnemyInCone_0_0014D4A0 */
 static inline s8 *find_FxProc_MoveToward_0_0014D310(s32 *it, K *k) {
     s8 *p;
     u16 kid;
@@ -1441,7 +1346,6 @@ void FxProc_SeekEnemyInCone_0_0014D4A0(FxParticle *o) {
     }
 }
 
-/* FxProc_InitSeekCone_0_0014D700 */
 
 void FxProc_InitSeekCone_0_0014D700(FxParticle *o) {
     K k;
@@ -1484,24 +1388,21 @@ void FxProc_InitSeekCone_0_0014D700(FxParticle *o) {
     o->vB0.w = t;
 }
 
-/* FxTable_GetEntry_0_0014D8A0 */
-/* FxTable_GetEntry_0_0014D8A0 */
 void FxTable_GetEntry_0_0014D8A0(S *a0, u16 i) {
     S t;
     t.v = gFxProcData_001F1E60[i];
     *a0 = t;
 }
 
-/* FxTable_CallA_0_0014D8E0 */
-s32 FxTable_CallA_0_0014D8E0(u16 i, s32 v)
-{
+s32 FxTable_CallA_0_0014D8E0(u16 i, FxParticle * v_in) {
+    s32 v = (s32)v_in;
+
     if (i >= 29)
         return 0;
     gFxProcData_001F1EA0[i].c(v);
     return 1;
 }
 
-/* FxTable_CallB_0_0014D940 */
 s32 FxTable_CallB_0_0014D940(u16 i, s32 v)
 {
     if (i >= 29)
@@ -1510,33 +1411,28 @@ s32 FxTable_CallB_0_0014D940(u16 i, s32 v)
     return 1;
 }
 
-/* FxTable_CallC_0_0014D9A0 */
-s32 FxTable_CallC_0_0014D9A0(u16 i, s32 v)
-{
+s32 FxTable_CallC_0_0014D9A0(u16 i, FxParticle * v_in) {
+    s32 v = (s32)v_in;
+
     if (i >= 29)
         return 0;
     gFxProcData_001F1EA0[i].a(v);
     return 1;
 }
 
-/* FxProc_NopA_2_0014DA00 */
 
-/* FxProc_NopA_2_0014DA00 */
 void FxProc_NopA_2_0014DA00(void) {
 
 }
 
-/* FxProc_NopB_2_0014DA10 */
 void FxProc_NopB_2_0014DA10(void) {
 
 }
 
-/* FxProc_NopC_2_0014DA20 */
 void FxProc_NopC_2_0014DA20(void) {
 
 }
 
-/* FxProc_InitAtOrigin_0_0014DA30 */
 void FxProc_InitAtOrigin_0_0014DA30(FxParticle *o)
 {
     sceVu0CopyVector(o->xB0h, (f32 *)&gZeroVec_003139A0);

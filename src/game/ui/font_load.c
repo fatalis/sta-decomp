@@ -1,6 +1,6 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/data.h"
+#include "game/ui.h"
+#include "game/ee.h"
 typedef struct { u8 pad[0x14]; s32 x14; s32 x18; } Hdr;
 extern Hdr *gFontLoadSbss_002020C8;
 extern s32 gFontLoadBss_0048D350[0x4];
@@ -10,22 +10,17 @@ typedef struct {
     f32 x14; f32 x18; f32 x1C; f32 x20; f32 x24; u16 *x28;
 } T;
 typedef struct { f32 x0, x4, x8, xC; u16 x10; u16 x12; u16 x14; u16 x16; } R;
-typedef struct { Rec8B *n; f32 f[4]; s16 h[4]; Word1b col; } E;
+typedef struct { GsTex0 *n; f32 f[4]; s16 h[4]; Word1b col; } E;
 extern E gMenuDrawBss_0048DB60[];
 extern u16 gTextRenderBss_0048D360[0x400];
 extern s32 gFontLoadBss_0048D354[];
 extern s32 gFontLoadBss_0048D358[];
 extern Hdr **gFontLoadSbss_002020CC;
-void Font_Load_3_00188830(s32 a0);
-void Arc_LoadFile_2_00159DD0(s32, s32, void *, s32 *);
+void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
 s32 Tex_HashName_2_00177F80(const void *);
 s32 Tex_Find_1_00177AF0(s32, s32);
-void Sjis_ToWide_2_001E5C60(u16 *, s32, u16 *, u16);
-f32 Text_MeasureWidth_2_001889E0(u16 *, s16, f32, f32);
 R *Font_FindGlyph_2_00188910(s32, u16);
-u16 *Text_ParseEscape_1_00188AF0(u16 *, Word1b *);
 
-/* Text_Render_2_00188010 */
 /* The glyph's texel size (du, dv) is finished before the entry is written:
  * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->n /
  * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
@@ -43,7 +38,7 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     u8 a;
     R *r;
     f32 f;
-    Rec8B *g;
+    GsTex0 *g;
     E *e;
 
     y = x = 0.0f;
@@ -54,7 +49,7 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     if (t->x28 == 0) return 0;
     switch (t->x12) {
     case 0:
-        Sjis_ToWide_2_001E5C60(gTextRenderBss_0048D360, 0x800, t->x28, t->x10);
+        Sjis_ToWide_2_001E5C60((u16 *)(gTextRenderBss_0048D360), (s32)(0x800), (u8 *)(t->x28), t->x10);
         s = gTextRenderBss_0048D360;
         break;
     case 1:
@@ -69,7 +64,7 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     }
     while (c) {
         a = col.c.a;
-        s = Text_ParseEscape_1_00188AF0(s, &col);
+        s = Text_ParseEscape_1_00188AF0((u16 *)(s), (u8 *)(&col));
         c = *s;
         f = t->x18 * (t->x14 - (f32)n * t->x1C);
         if (!(f <= 1.0f)) f = 1.0f;
@@ -110,7 +105,7 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
                 v.y = t->x4 + y;
                 v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x12, t->x20));
                 v.w = t->x4 + y + gTextRenderSdata_00201CEC * t->x20;
-                g = (Rec8B *)gFontLoadBss_0048D350[r->x16];
+                g = (GsTex0 *)gFontLoadBss_0048D350[r->x16];
                 u0 = r->x0;
                 v0 = r->x4;
                 th = 1 << g->th;
@@ -151,12 +146,13 @@ s32 Text_Render_2_00188010(T *t, Word1b col) {
     return ret;
 }
 
-/* Font_Load_3_00188830 */
-void Font_Load_3_00188830(s32 a0) {
+void Font_Load_3_00188830(void * a0_in) {
+    s32 a0 = (s32)a0_in;
+
     s32 x;
     gFontLoadSbss_002020C4 = a0;
-    Arc_LoadFile_2_00159DD0(0x84A34CE9, a0, &gFontLoadSbss_002020D0, &x);
-    Arc_LoadFile_2_00159DD0(0x84A23D27, a0, &gFontLoadSbss_002020CC, &x);
+    Arc_LoadFile_2_00159DD0(0x84A34CE9, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020D0), (u32 *)(&x));
+    Arc_LoadFile_2_00159DD0(0x84A23D27, (s8 *)(a0), (s8 ***)(&gFontLoadSbss_002020CC), (u32 *)(&x));
     gFontLoadBss_0048D350[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_00"), gFontLoadSbss_002020D0);
     gFontLoadBss_0048D354[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_01"), gFontLoadSbss_002020D0);
     gFontLoadBss_0048D358[0] = Tex_Find_1_00177AF0(Tex_HashName_2_00177F80("sta_font_02"), gFontLoadSbss_002020D0);

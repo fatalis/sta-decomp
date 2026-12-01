@@ -1,6 +1,4 @@
-#include "common.h"
 #include "game/enemy.h"
-#include "actor.h"
 
 
 

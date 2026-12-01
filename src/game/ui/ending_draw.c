@@ -1,7 +1,5 @@
-#include "common.h"
 #include "game/sound.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 #include "game/data.h"
 typedef struct { s32 x0; u8 pad[0x3B]; u8 b3F; } E;
 typedef struct { u32 n; E *e; } L;
@@ -15,17 +13,13 @@ void func_00100000(void);
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
 extern const s32 gEndingDrawRodata_00201A70[0x44];
-void Ending_Update_0_001ED9A0(T *a);
-void Ending_HandleEvent_0_001EDCC0(A *a);
-void Ui_DrawElemWrap_1_001829A0(void *, void *);
 void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
 void *MenuLayout_GetSub_1_00189020(s32);
-void *MenuLayout_Get_1_00189050(s32);
-s32 Msg_GetText_2_00195B10(s32);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
+void * Msg_GetText_2_00195B10(int);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, s32 *, s32 *, UiColor *, s32);
 s32 Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
-/* Ending_DrawText_0_001ED850 */
 void Ending_DrawText_0_001ED850(void) {
     Rec4c col;
     u32 i;
@@ -40,13 +34,12 @@ void Ending_DrawText_0_001ED850(void) {
         l->e[i].b3F = 1.95f * (f32)(s32)gEndingDrawSbss_00202408;
         Ui_DrawElemWrap_1_001829A0(&l->e[i], (base + l->e[i].x0 * 8));
     }
-    Text_Draw_2_001875C0(Msg_GetText_2_00195B10(0x190), 1, col.w, 320.0f, 120.0f, 1.0f);
+    Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(0x190), 1, col.w, 320.0f, 120.0f, 1.0f);
     Menu_DrawBackground_0_00187B20(0);
     Ui_BeginSprites_1_00181420();
 }
 
-/* Ending_Update_0_001ED9A0 */
-void Ending_Update_0_001ED9A0(T *a) {
+void Ending_Update_0_001ED9A0(T * a) {
     if (a->x0 == 0x19) {
         gEndingDrawSbss_00202408 = 0.0f;
         gEndingDrawSbss_0020240C = 0.0f;
@@ -85,7 +78,6 @@ void Ending_Update_0_001ED9A0(T *a) {
     }
 }
 
-/* Ending_Draw_0_001EDAD0 */
 
 void Ending_Draw_0_001EDAD0(void) {
     UiColor c2;
@@ -106,11 +98,10 @@ void Ending_Draw_0_001EDAD0(void) {
     }
     c1.x0 = 0x80808080;
     c1.x3 = gEndingDrawSbss_00202418;
-    Text_Draw_2_001875C0(Msg_GetText_2_00195B10(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
+    Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
 }
 
-/* Ending_HandleEvent_0_001EDCC0 */
-void Ending_HandleEvent_0_001EDCC0(A *a) {
+void Ending_HandleEvent_0_001EDCC0(A * a) {
     if (a->x0 == 0x19) {
         gEndingDrawSbss_00202414 = 0.0f;
         gEndingDrawSbss_00202418 = 0.0f;
@@ -156,8 +147,6 @@ void Ending_HandleEvent_0_001EDCC0(A *a) {
     }
 }
 
-void func_00100000(void);
 
 /* .rodata */
-void func_00100000(void);
 const s32 gEndingDrawRodata_00201A70[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (s32)func_00100000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 #include "game/ee_types.h"
 #include "game/data.h"
@@ -8,7 +7,6 @@ typedef struct { u8 p0[5]; u8 x5; u8 p6[0x1A]; u32 x20; u8 p24[4]; f32 x28; } O;
 typedef struct { u8 p0[4]; O *x4; u8 p8[0x10]; u16 *x18; s32 x1C; f32 x20; f32 x24; u8 p28[8]; u8 x30[4]; u8 x34; u8 p35[0xB]; B8 x40[8]; } T;
 extern CreditsState gCreditsLoadBss_004BC2F0;
 extern f32 gSaveSystemStepBss_004BC360[];
-void GsText_GetPos_1_001E2B40(f32 *);
 
 void CreditsCb_DrawText_0_001E4518(CreditsNode *node) {
     T *p = (T *)node;

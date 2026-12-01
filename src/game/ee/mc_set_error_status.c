@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 void Mc_SetErrorStatus_4_001D3DA8(s32 a) {
     if (a >= 0) gMcSetErrorStatusBss_004B6450[0] = 0;

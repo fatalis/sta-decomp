@@ -1,10 +1,8 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-#include "game/ui_types.h"
 typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame_0_001DC900;
 typedef struct {
     s32 x0;
@@ -26,22 +24,17 @@ typedef struct {
 } A;
 extern s16 D_00202352;
 extern s16 D_00202356;
-extern const u8 gCreditsRodata_001FE714[0x1c] __attribute__((aligned(4)));
 SpriteRect gCreditsData_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect gCreditsData_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 extern const s32 gCreditsRodata_001FE730[0x6] __attribute__((aligned(4)));
-void Credits_Update_0_001DCC30(O *o);
-void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind);
+void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2);
 void Credits_HandleEvent_0_001DD650(s32 *arg0);
 List_Credits_DrawFrame_0_001DC900** MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(void *, s32, void (*)(), s32);
-void Strm_SetFadeStep_1_001304B0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect*, u32);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-s8* Msg_GetText_2_00195B10(s32);
+void * Msg_GetText_2_00195B10(int);
 void Text_DrawScaledH_1_001874F0(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
 void Text_Draw_2_001875C0(s32, s32, f32, u32, f32, f32);
 void Color_Pulse_1_00187960(f32, UiColor *);
@@ -49,9 +42,7 @@ void Strm_PlayFile_2_00130590(const s32 *, s32, s32);
 
 /* Credits_DrawFrame_0_001DC900__ */
 
-/* Credits_DrawFrame_0_001DC900_ */
 
-/* Credits_DrawFrame_0_001DC900 */
 
 void Credits_DrawFrame_0_001DC900(void) {
     u32 i;
@@ -59,7 +50,7 @@ void Credits_DrawFrame_0_001DC900(void) {
     s32 base;
 
     l = *MenuLayout_Get_1_00189050(3);
-    base = MenuLayout_GetSub_1_00189020(3);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(3));
     if (gCreditsSbss_00202334 > 45.0f && gCreditsSbss_00202334 < 75.0f) {
         gCreditsSbss_00202350 = 127.0f * (gCreditsSbss_00202334 - 45.0f) / 30.0f;
     }
@@ -108,8 +99,7 @@ void Credits_DrawFrame_0_001DC900(void) {
     }
 }
 
-/* Credits_Update_0_001DCC30 */
-void Credits_Update_0_001DCC30(O *o) {
+void Credits_Update_0_001DCC30(O * o) {
     s16 v;
 
     Credits_HandleEvent_0_001DD650(o);
@@ -164,7 +154,6 @@ void Credits_Update_0_001DCC30(O *o) {
     gCreditsSbss_00202334 += 1.0f;
 }
 
-/* Credits_DrawBg_0_001DCE70 */
 
 void Credits_DrawBg_0_001DCE70(void) {
     u32 i;
@@ -173,7 +162,7 @@ void Credits_DrawBg_0_001DCE70(void) {
     Rec40g *it;
 
     l = MenuLayout_Get_1_00189050(3)[1];
-    base = MenuLayout_GetSub_1_00189020(3);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(3));
     gCreditsSdata_00201E48 += 4.0f;
     if (!(gCreditsSdata_00201E48 <= 128.0f)) gCreditsSdata_00201E48 = 128.0f;
     gCreditsSdata_00201E44 += 4.0f;
@@ -185,12 +174,10 @@ void Credits_DrawBg_0_001DCE70(void) {
     Menu_DrawBackground_0_00187B20(0);
 }
 
-/* CreditsProc_DrawText_0_001DCF80 */
-/* CreditsProc_DrawText_0_001DCF80 */
 
 static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
 
-void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
+void CreditsProc_DrawText_0_001DCF80(A * o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
     Word1b col;
@@ -210,7 +197,7 @@ void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH_1_001874F0(o->x38, -1, Msg_GetText_2_00195B10(0x80), 0, col, o->x3C, 0.75f);
+        Text_DrawScaledH_1_001874F0(o->x38, -1, (s8 *)Msg_GetText_2_00195B10(0x80), 0, col, o->x3C, 0.75f);
         return;
     case 0x64:
         f = gCreditsSdata_00201E48;
@@ -254,7 +241,6 @@ void CreditsProc_DrawText_0_001DCF80(A *o, s32 idx, u32 kind) {
     }
 }
 
-/* TitleProc_DrawPushStart_0_001DD510 */
 
 void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
     SpriteRect t;
@@ -283,7 +269,6 @@ void TitleProc_DrawPushStart_0_001DD510(s8 *a0, s32 a1, s32 a2) {
     }
 }
 
-/* Credits_HandleEvent_0_001DD650 */
 
 void Credits_HandleEvent_0_001DD650(s32 *arg0) {
     switch (*arg0) {

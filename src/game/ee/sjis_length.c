@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 static inline s32 lead(u8 c) { return (u8)(c + 0x7F) < 0x1F || (u8)(c + 0x20) < 0xB; }
 s32 Sjis_Length_1_001E5D78(u8 *s, s32 n) {

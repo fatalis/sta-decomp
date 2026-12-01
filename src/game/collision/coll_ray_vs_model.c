@@ -17,7 +17,7 @@ extern s16 D_00222A16[];
 extern s32 gSfxAllSbss_00201F2C;
 extern Vec gZeroVec_003139A0;
 s32 Coll_BoxOverlap_0_0014F8C0(Vec *, Vec *, Box *, Mtx *);
-s32 Coll_SweptVsTriangle_1_0014F520(Res *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
+s32 Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
 s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
     u8 *headerStart;
@@ -110,7 +110,7 @@ s32 Coll_RayVsModel_1_0014FA30(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 f
                     sceVu0Normalize(&N, &N);
                     N.w = 0.0f;
                     if (D_00222A16[0] != -1 && n != D_00222A16[0]) continue;
-                    if (Coll_SweptVsTriangle_1_0014F520(&res, &S0, &S1, tri, &N, n, c0, &res.d)) {
+                    if (Coll_SweptVsTriangle_1_0014F520((Vec *)(&res), (Vec *)(&S0), (Vec *)(&S1), (Vec *)(tri), (Vec *)(&N), n, c0, (f32 *)(&res.d))) {
                         sceVu0CopyVector(&S1, &res.a);
                         S1.w = 1.0f;
                         sceVu0CopyVector(&out->a, &res.a);

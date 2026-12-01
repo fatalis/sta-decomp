@@ -1,8 +1,7 @@
-#include "common.h"
+#include "game/ee.h"
 typedef struct { u32 start; u32 x4; u8 x8; u8 pad[0x17]; } E;
 typedef struct { u16 cnt[2]; u8 x4; u8 x5; u8 pad6[2]; s32 off[2]; u8 pad10[4]; u32 x14; } H;
-void Credits_EvalRect_1_001E4A18(u32, E *, s32, u8);
-void Credits_EvalColor_1_001E4C90(u32, E *, s32);
+void Credits_EvalColor_1_001E4C90(void *, void *, void *);
 
 s32 Credits_EvalAnim_1_001E4900(u32 x, H *h, s32 a2) {
     s32 i;
@@ -25,7 +24,7 @@ s32 Credits_EvalAnim_1_001E4900(u32 x, H *h, s32 a2) {
         if (i == 0) {
             Credits_EvalRect_1_001E4A18(x, e, a2, h->x5);
         } else {
-            Credits_EvalColor_1_001E4C90(x, e, a2);
+            Credits_EvalColor_1_001E4C90((void *)(x), (void *)(e), (void *)(a2));
         }
     }
     return 1;

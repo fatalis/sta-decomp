@@ -1,20 +1,16 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 typedef struct { u32 n; UiElem *e; } L;
 typedef struct { L *l[13]; } G;
 SpriteRect gLoadingDrawData_001F2A70[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 void Loading_DrawText_2_0018E320(s8 *a0, s32 a1, s32 a2);
 G* MenuLayout_Get_1_00189050(s32 i);
-u8* MenuLayout_GetSub_1_00189020(s32 i);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *e, u8 *p, void (*f)(void), s32 d);
 void Text_Draw_2_001875C0(f32, f32, f32, s32, s32, u32);
 void Color_Pulse_1_00187960(f32, UiColor *);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
 
-/* Loading_DrawFrame_0_0018E270 */
 
 void Loading_DrawFrame_0_0018E270(void)
 {
@@ -29,7 +25,6 @@ void Loading_DrawFrame_0_0018E270(void)
     Ui_BeginSprites_1_00181420();
 }
 
-/* Loading_DrawText_2_0018E320 */
 const s8 D_001FCDF0[0x18] = { -0x7e, 0x6d, -0x7e, 0x6e, -0x7e, 0x76, 0x20, -0x7e, 0x6b, -0x7e, 0x6e, -0x7e, 0x60, -0x7e, 0x63, -0x7e, 0x68, -0x7e, 0x6d, -0x7e, 0x66 };
 
 void Loading_DrawText_2_0018E320(s8 *a0, s32 a1, s32 a2) {

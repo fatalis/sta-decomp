@@ -1,39 +1,27 @@
-#include "common.h"
-#include "m2c.h"
 #include "actor.h"
-#include "game/enemy.h"
 #include "game/data.h"
+#include "game/enemy.h"
 typedef struct { u8 b0 : 3; u8 b3 : 1; u8 b4 : 4; } F;
 extern F D_00222A53[];
-void Enemy_SetGlobalFlagF1C_0_0013D680(s8 arg0);
-u8 Enemy_GetGlobalFlagF1C_0_0013D690(void);
-void Enemy_SetAiDisabled_0_0013D6A0(s8 arg0);
-u8 Enemy_IsAiDisabled_0_0013D6B0(void);
-s32 EnemyScr_Event2020_1_00140EF0(Actor *);
 
-/* Enemy_SetGlobalFlagF1C_0_0013D680 */
-void Enemy_SetGlobalFlagF1C_0_0013D680(s8 arg0) {
+void Enemy_SetGlobalFlagF1C_0_0013D680(s32 arg0) {
     gEnemyGlobalSbss_00201F1C = arg0;
 }
 
-/* Enemy_GetGlobalFlagF1C_0_0013D690 */
 
 u8 Enemy_GetGlobalFlagF1C_0_0013D690(void) {
     return gEnemyGlobalSbss_00201F1C;
 }
 
-/* Enemy_SetAiDisabled_0_0013D6A0 */
-void Enemy_SetAiDisabled_0_0013D6A0(s8 arg0) {
+void Enemy_SetAiDisabled_0_0013D6A0(s32 arg0) {
     gEnemyGlobalSbss_00201F18 = arg0;
 }
 
-/* Enemy_IsAiDisabled_0_0013D6B0 */
 
 u8 Enemy_IsAiDisabled_0_0013D6B0(void) {
     return gEnemyGlobalSbss_00201F18;
 }
 
-/* Enemy_CalcSpeedScale_0_0013D6C0 */
 f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *a) {
     f32 r;
     if (D_00222A53[0].b3) {
@@ -46,7 +34,6 @@ f32 Enemy_CalcSpeedScale_0_0013D6C0(Actor *a) {
     return r;
 }
 
-/* Enemy_UpdateFade_0_0013D760 */
 void Enemy_UpdateFade_0_0013D760(Actor *o, f32 dt) {
     f32 v;
     f32 t;

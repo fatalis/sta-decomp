@@ -3,12 +3,10 @@
 #include "game/data.h"
 #include "game/math.h"
 
-/* Noise_InitWrap_2_0015ED70 */
 void Noise_InitWrap_2_0015ED70(void) {
     Noise_Init_2_0015F250();
 }
 
-/* Noise_Eval_1_0015ED80 */
 void Noise_Eval_1_0015ED80(Noise *p, u32 n, f32 *out, f32 x, f32 lo, f32 hi) {
     f32 w1;
     f32 w2;

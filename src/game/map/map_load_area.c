@@ -1,6 +1,7 @@
-#include "common.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
+#include "game/gfx.h"
+#include "game/map.h"
 typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } EA;
 /* a view of MapObjArea, not merged */
 typedef struct {
@@ -21,15 +22,8 @@ typedef struct { u16 key; s16 x; s16 y; s16 z; } K;
 extern s32 gMapSbss_00201E80;
 #define PP(i) (((S ***)(&gMapSbss_00201E80 + 2))[i])
 extern Vec gGfxBuildViewMatricesBss_004B4BD0;
-s32 Map_StreamGetResult_1_001B0660(Info *);
-void Map_RequestArea_1_001B06E0(u16, Vec *, s32);
-void Map_StreamStart_0_001B0450(void);
-void Map_StreamFlush_1_001B03E0(void);
-void Map_FreeArea_1_001B5640(S **);
-void LightGroup_Clear_0_0015B890(s32);
-void PointLightGroup_Clear_0_0015C6D0(s32);
-s32 Light_Add_0_0015B980(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3);
-s32 PointLight_Add_0_0015C730(s32 idx, Vec *v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4);
+s32 Map_StreamGetResult_1_001B0660(void *);
+void Map_FreeArea_1_001B5640(void *);
 
 /* o, i and e each have one live range: the already-loaded branch reads the
  * area through *PP(n) instead of reusing o. Reusing o there turns the
@@ -84,11 +78,11 @@ void Map_LoadArea_1_001B51F0(S *a0, K *k, s32 a2) {
         }
         LightGroup_Clear_0_0015B890(cur);
         PointLightGroup_Clear_0_0015C6D0(cur);
-        Map_FreeArea_1_001B5640(PP(n));
+        Map_FreeArea_1_001B5640((void *)(PP(n)));
         PP(n) = 0;
         return;
     }
-    r = Map_StreamGetResult_1_001B0660(&info);
+    r = Map_StreamGetResult_1_001B0660((void *)(&info));
     if (info.x10 != -1) {
         if (info.x10 == k->key) {
             if (a2 != 0 && (u8)r != 0 && (u8)r != 2) {
@@ -118,11 +112,11 @@ void Map_LoadArea_1_001B51F0(S *a0, K *k, s32 a2) {
                 }
             }
         } else {
-            Map_FreeArea_1_001B5640(info.x18);
+            Map_FreeArea_1_001B5640((void *)(info.x18));
             info.x18 = 0;
             Map_StreamFlush_1_001B03E0();
         }
     } else {
-        Map_RequestArea_1_001B06E0(k->key, &v, 0);
+        Map_RequestArea_1_001B06E0(k->key, (f32 *)(&v), (s32)(0));
     }
 }

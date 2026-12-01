@@ -1,9 +1,9 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/effect.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/math.h"
 typedef struct { u8 pad[6]; u16 m6; u8 pad8[0x38]; u8 m40[1]; } Mdl;
 typedef struct { u8 pad[0xA]; u16 xA; u8 xC; u8 padD; u16 xE; } S;
 typedef struct { Rec14 *m; } O;
@@ -15,19 +15,12 @@ typedef struct { u8 pad[4]; u32 x4; f32 x8; f32 xC; Float4 v; V8 m; } Src;
 typedef struct { u8 a; u8 b0:1; u8 b1:1; } W;
 typedef union { u32 w; W f; } WU;
 typedef struct { Float4 v; V8 m; WU w; u8 pad[0xC]; } Dst;
-void Attack_PlaySe_0_001D1E80(Mdl *m, u8 id, S *s, f32 *tbl);
-s8* Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl);
 void Snd_PlaySeAt_2_001315A0(s32 a, s32 b, Vec *v);
-s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
-void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
-void Sfx_SetTransform_1_001677C0(s8 *, void *);
 Src* EnemyType_Get_0_001A8360(u16);
-void Sfx_GetState_0_001672B0(s8 *, Dst *);
-void Sfx_AimMatrix_0_00167310(s8 *, f32, f32);
+s32 Sfx_GetState_0_001672B0(void *, void *);
 
-/* Attack_PlaySe_0_001D1E80 */
-void Attack_PlaySe_0_001D1E80(Mdl *m, u8 id, S *s, f32 *tbl) {
+void Attack_PlaySe_0_001D1E80(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
     Vec v;
     f32 *p;
     s8 *base;
@@ -37,8 +30,7 @@ void Attack_PlaySe_0_001D1E80(Mdl *m, u8 id, S *s, f32 *tbl) {
     Snd_PlaySeAt_2_001315A0(s->xA, (s32)*p, &v);
 }
 
-/* Attack_SpawnSfx_0_001D1F20 */
-s8 *Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl) {
+s8 *Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused) {
     FU fl;
     f32 mat[4][4];
     Dst d;
@@ -62,7 +54,7 @@ s8 *Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl) 
         return 0;
     }
     if (Sfx_IsLoaded_2_00169BB0(id)) {
-        obj = Sfx_Spawn_2_00169B50(id, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_Spawn_2_00169B50(id, fl.f.b0, fl.f.b1, fl.f.b2);
     } else {
         obj = Sfx_SpawnFromStam_2_00169BD0(id, a0->o->m->x10, a1, fl.f.b0, fl.f.b1, fl.f.b2);
     }
@@ -87,7 +79,7 @@ s8 *Attack_SpawnSfx_0_001D1F20(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl) 
                 d.m = src->m;
                 d.w.w = src->x4;
                 d.w.f.b1 = 1;
-                Sfx_GetState_0_001672B0(obj, &d);
+                Sfx_GetState_0_001672B0((void *)(obj), (void *)(&d));
                 Sfx_AimMatrix_0_00167310(obj, src->x8, src->xC);
             }
         }

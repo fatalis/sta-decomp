@@ -1,15 +1,9 @@
-#include "m2c.h"
-#include "game/data.h"
-#include "game/math.h"
 #include "sdk/math.h"
-extern f32 gNoiseFbmBss_003141F0[0x1010 / sizeof(f32[2])][2];
+#include "game/math.h"
 typedef union { u8 raw[0x1820]; f32 a[1][3]; } U_gNoiseFbmBss_00315200;
-extern U_gNoiseFbmBss_00315200 gNoiseFbmBss_00315200;
-void Noise_Init_2_0015F250(void);
 void srand(s32);
 s32 rand(void);
 
-/* Noise_Fbm_1_0015F040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 s32 gNoiseFbmBss_00316A20[0x204];
@@ -57,7 +51,6 @@ f32 Noise_Fbm_1_0015F040(f32 x, f32 p, f32 lac, f32 oct) {
     return sum;
 }
 
-/* Noise_Init_2_0015F250 */
 void Noise_Init_2_0015F250(void) {
     s32 i, j, k;
     f32 s;

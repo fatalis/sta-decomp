@@ -14,6 +14,11 @@ struct ActorDef;
 struct Obj3D;
 
 /* The player's stats in the save data. */
+typedef union {
+    u8 b;
+    struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:2; u8 b6:1; u8 b7:1; } f;
+} ActorFlags5B5;
+
 typedef struct {
     s16 x0, x2, x4, x6;
     u8 x8[0x28];
@@ -308,7 +313,7 @@ typedef struct Actor {
     union { Flags8_6x2 flags5B2; struct { u8 c0:2; u8 c2:4; u8 c6:2; }; };
     union { Flags8 flags5B3; struct { u8 d0:2; u8 d2:2; u8 d4:2; u8 d6:2; }; };
     union { Flags8 flags5B4; struct { u8 e0:7; u8 e7:1; }; };
-    union { Flags8_4x2 flags5B5; struct { u8 f0:4; u8 f4:2; u8 f6:2; }; Flags8 x5B5; };
+    union { ActorFlags5B5 flags5B5; struct { u8 f0:4; u8 f4:2; u8 f6:2; }; Flags8 x5B5; };
     Flags8 flags5B6;
     Flags8 flags5B7;
     f32 unk5B8;

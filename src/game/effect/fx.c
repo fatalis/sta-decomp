@@ -5,6 +5,7 @@
 #include "game/fx.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
+#include "game/gfx.h"
 typedef struct {
     s32 x0;
     s32 id;
@@ -20,17 +21,10 @@ typedef union { struct { u32 n[4]; Entry e[2][64]; } a; Raw r[2][64]; } Tbl;
 extern s32 gSfxSystemSbss_00201FC0;
 extern Tbl gVibrationBss_003174F0;
 extern Entry *gFxSbss_00201F94;
-s32 Fx_GetParentIdx_0_00163C40(void *arg0);
-void Fx_GetWorldMatrix_1_00163C80(FxParticle *o, Mtx *out);
 void Fx_GetWorldPos_1_00163D90(FxParticle *o, Vec *out);
-s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2);
-void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1);
 void Mtx_AxisAngle_2_0015EBB0(f32, Mtx *, Vec *);
-s32 Fx_HashKey_1_00164A60(u32, u8 *, s32);
-Qword* GsPkt_Alloc_3_00154A80(s32);
-void Lightning_BuildStrip_0_00164440(Entry *, u8 *, u8 *, u8 *, s32);
+void Lightning_BuildStrip_0_00164440(void *, void *, void *, void *, void *);
 
-/* Fx_GetParentIdx_0_00163C40 */
 s32 Fx_GetParentIdx_0_00163C40(void *arg0) {
     u16 temp_4;
 
@@ -41,7 +35,6 @@ s32 Fx_GetParentIdx_0_00163C40(void *arg0) {
     return gSfxSystemSbss_00201FC0 + temp_4 * (s32)sizeof(FxParticle);
 }
 
-/* Fx_GetWorldMatrix_1_00163C80 */
 static inline FxParticle *get(u16 id) {
     if (id == 0xFFFF) return 0;
     return &((FxParticle *)gSfxSystemSbss_00201FC0)[id];
@@ -72,7 +65,6 @@ void Fx_GetWorldMatrix_1_00163C80(FxParticle *o, Mtx *out) {
     }
 }
 
-/* Fx_GetWorldPos_1_00163D90 */
 static inline FxParticle *parent(FxParticle *o) {
     u16 i = o->parent;
     if (i == 0xFFFF) return 0;
@@ -131,7 +123,6 @@ void Fx_GetWorldPos_1_00163D90(FxParticle *o, Vec *out) {
     }
 }
 
-/* Fx_DrawSprites_0_00163FF0 */
 static inline Entry *find(s32 id) {
     u32 i;
     for (i = 0; i < gVibrationBss_003174F0.a.n[gSfxAllSbss_00201F2C]; i++) {
@@ -140,16 +131,19 @@ static inline Entry *find(s32 id) {
     return 0;
 }
 
-s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
+s32 Fx_DrawSprites_0_00163FF0(u32 a0, s32 a1_in, Vec * a2_in) {
+    u8 * a1 = (u8 *)a1_in;
+    s32 a2 = (s32)a2_in;
+
     s32 id;
     Entry *e;
     Qword *p;
-    id = Fx_HashKey_1_00164A60(a0, a1, a2);
+    id = (s32)Fx_HashKey_1_00164A60(a0, a1, a2);
     e = find(id);
     if (e) {
         if (gFxSbss_00201F94 != e) {
             Qword q;
-            p = GsPkt_Alloc_3_00154A80(1);
+            p = (Qword *)GsPkt_Alloc_3_00154A80(1);
             q.q = 0;
             q.w[0] = 0x50000000;
             q.w[1] = (u32)((u8 *)e + 0x20);
@@ -170,10 +164,10 @@ s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
         e->c[1] = col.b[1] / 9.0f;
         e->c[2] = col.b[2] / 9.0f;
         e->c[3] = col.b[3] / 9.0f;
-        Lightning_BuildStrip_0_00164440(e, (u8 *)e + 0xA0, a1 + 0x10, a1 + 0x50, a2);
+        Lightning_BuildStrip_0_00164440((void *)(e), (void *)((u8 *)e + 0xA0), (void *)(a1 + 0x10), (void *)(a1 + 0x50), (void *)(a2));
         gVibrationBss_003174F0.a.n[gSfxAllSbss_00201F2C]++;
         e->id = id;
-        p = GsPkt_Alloc_3_00154A80(1);
+        p = (Qword *)GsPkt_Alloc_3_00154A80(1);
         q.q = 0;
         q.w[0] = 0x50000000;
         q.w[1] = (u32)((u8 *)e + 0x20);
@@ -184,19 +178,16 @@ s32 Fx_DrawSprites_0_00163FF0(u32 a0, u8 *a1, s32 a2) {
     return 1;
 }
 
-/* Fx_ResetSpriteCount_0_00164320 */
 
 void Fx_ResetSpriteCount_0_00164320(void) {
     gFxSbss_00201F94 = 0;
 }
 
-/* Fx_FreeSpriteBuffer_0_00164330 */
 void Fx_FreeSpriteBuffer_0_00164330(s32 arg0, s32 arg1) {
     Tex_Release_1_00177570(gFxSbss_00201FA0, (s16 *) arg1);
     gFxSbss_00201FA0 = NULL;
 }
 
-/* Fx_BeginFrame_0_00164350 */
 
 void Fx_BeginFrame_0_00164350(void)
 {

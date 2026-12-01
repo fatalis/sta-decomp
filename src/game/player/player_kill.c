@@ -1,13 +1,10 @@
 #include "m2c.h"
 #include "common.h"
-void Player_OnEnemyKilled_1_001CB980(u16 *arg0);
-s64 PlayerData_GetGold_0_001CBA30(void);
-M2C_UNK Player_UpdateEquipModel_0_001CE7D0(s32, M2C_UNK);
-M2C_UNK Player_RecalcStats_1_001CEDC0(M2C_UNK, u16, s32);
+#include "game/player.h"
+s32 Player_UpdateEquipModel_0_001CE7D0(s32, s32);
+s32 Player_RecalcStats_1_001CEDC0(s32, u16, s32);
 
-/* Player_OnEnemyKilled_1_001CB980 */
-void Player_OnEnemyKilled_1_001CB980(u16 *arg0)
-{
+void Player_OnEnemyKilled_1_001CB980(void * arg0) {
   s32 temp_v0;
   s32 var_v0;
   s32 var_a2;
@@ -44,7 +41,6 @@ void Player_OnEnemyKilled_1_001CB980(u16 *arg0)
   }
 }
 
-/* PlayerData_GetGold_0_001CBA30 */
 s64 PlayerData_GetGold_0_001CBA30(void) {
     return (s64) ((s64) M2C_FIELD(PlayerData_Get_2_001C9BA0(), u8 *, 0xA6) << 0x30) >> 0x30;
 }

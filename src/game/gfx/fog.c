@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
 typedef struct {
@@ -20,12 +19,10 @@ extern Vec gPlayerData_001F2080[0x4];
 extern Vec gPlayerData_001F20C0[0x4];
 extern Vec gMatrixFromData_001F2110[];
 extern D30 gGlowInitBss_0030D0E0;
-void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2);
 void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0CopyVector(Vec *, Vec *);
 
-/* Fog_BuildPlanes_0_0015CD30 */
 #define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
@@ -66,7 +63,6 @@ void Fog_BuildPlanes_0_0015CD30(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, V
     sceVu0CopyVector(&o->x90, q2);
 }
 
-/* Fog_UpdatePlanes_0_0015D300 */
 #define DEG(d) (PI * (d) / 180.0f)
 
 void Fog_UpdatePlanes_0_0015D300(void) {

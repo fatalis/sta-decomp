@@ -1,7 +1,6 @@
-#include "common.h"
-#include "game/core.h"
 #include "game/ui.h"
 #include "game/data.h"
+#include "game/core.h"
 typedef struct {
     u8 pad0[0x14];
     f32 x14;
@@ -12,22 +11,16 @@ typedef struct {
     u8 pad34[0x8];
     union { u32 w; u8 b[4]; } c;
 } S_MapSheet_Draw_0_001ED630;
-typedef struct { s32 x0; s32 x4; s8 x8; s8 p9[3]; s8 xC; } S_MapSheet_Update_0_001ED740;
 extern u8 gMapSheetBss_004BE0E0[0x40];
 extern s32 gMenuData_001F27B0[];
 extern s32 gMenuData_001F27C0[];
-void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a);
-void Menu_SetSubMode_0_0018A330(s32);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, void *, void *, void *, s32);
-void Ui_DrawWindow_0_00183650(void *);
 
-/* MapSheet_Open_0_001ED620 */
 void MapSheet_Open_0_001ED620(s32 arg0) {
     gMapSheetSdata_00201E78 = arg0;
     Menu_SetSubMode_0_0018A330(0x11);
 }
 
-/* MapSheet_Draw_0_001ED630 */
 void MapSheet_Draw_0_001ED630(void) {
     ColorWord s;
     s.w = 0;
@@ -43,8 +36,7 @@ void MapSheet_Draw_0_001ED630(void) {
     Ui_DrawWindow_0_00183650((S_MapSheet_Draw_0_001ED630 *)gMapSheetBss_004BE0E0);
 }
 
-/* MapSheet_Update_0_001ED740 */
-void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 *a) {
+void MapSheet_Update_0_001ED740(S_MapSheet_Update_0_001ED740 * a) {
     Ui_LoadMapSheet_3_00183750(gMapSheetSdata_00201E78);
     a->xC = -0x11;
     if (a->x0 == 0x19) gMapSheetSbss_00202404 = 0.0f;

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
@@ -6,19 +5,9 @@
 #include "game/save.h"
 #include "sdk/string.h"
 extern s32 *gDatabookItemDrawSdata_00201D3C;
-char* DbChar_GetListName_1_00196C50(s32 i);
-void DbCharProc_Pos_0_00196CB0(s32 arg0, void *arg1, void *arg2);
-void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
-void DbItem_Draw_0_00196E20(u8 *arg0);
-char* DbChar_GetName_0_00195970(s32 i);
-s32 DbItem_FindA_1_0019D4A0(s32);
 void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
 
-/* DbChar_GetListName_1_00196C50 */
-/* DbChar_GetListName_1_00196C50 */
-/* DbChar_GetListName_1_00196C50 */
-char *DbChar_GetListName_1_00196C50(s32 i)
-{
+char * DbChar_GetListName_1_00196C50(s32 i) {
     if (i < 0)
         return "\201H\201H\201H\201H"; /* ？？？？ */
     if (Bestiary_IsSeen_2_001A9EC0(i))
@@ -26,16 +15,14 @@ char *DbChar_GetListName_1_00196C50(s32 i)
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
-/* DbCharProc_Pos_0_00196CB0 */
-void DbCharProc_Pos_0_00196CB0(s32 arg0, void *arg1, void *arg2) {
+void DbCharProc_Pos_0_00196CB0(s32 arg0, void * arg1, void * arg2) {
     void *sp4C;
 
     UiAnim_Get_1_0017F840(0, &sp4C);
     M2C_FIELD(arg1, f32 *, 0x14) = (f32) (M2C_FIELD(arg2, f32 *, 8) - (f32) arg0);
 }
 
-/* DbChar_CalcStatBars_0_00196D10 */
-void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
+void DbChar_CalcStatBars_0_00196D10(void * arg0, void * arg1, void * arg2, Float4 * arg3, void * arg4) {
     memset(arg1, 0, 0x10);
     memset(arg0, 0, 0x10);
     memset(arg3, 0, 0x10);
@@ -58,8 +45,7 @@ void DbChar_CalcStatBars_0_00196D10(void *arg0, void *arg1, void *arg2, void *ar
     }
 }
 
-/* DbItem_Draw_0_00196E20 */
-void DbItem_Draw_0_00196E20(u8 *arg0) {
+void DbItem_Draw_0_00196E20(u8 * arg0) {
     ColorWord c;
     s32 h;
 
@@ -69,7 +55,7 @@ void DbItem_Draw_0_00196E20(u8 *arg0) {
     } else {
         gDatabookCharListSdata_00201D40 = Approachf_3_00187770(gDatabookCharListSdata_00201D40, -2.99f, 3.5f);
     }
-    h = DbItem_FindA_1_0019D4A0(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]]);
+    h = (s32)DbItem_FindA_1_0019D4A0(gDatabookItemDrawSdata_00201D3C[gDatabookItemDrawBss_004A1430[0]]);
     c.w = 0x80FFFFFF;
     c.b[3] = gDatabookItemDrawBss_004A1440[0];
     Text_Draw_2_001875C0(h, 2, c.w, 622.0f, 17.0f, 1.0f);

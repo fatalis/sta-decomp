@@ -1,5 +1,4 @@
 #include "common.h"
-#include "game/data.h"
 
 /* rodata_001FDE58: the game's data at 0x001FDE58..., one object per label. */
 /* used by: no code by name (reached through other data) */

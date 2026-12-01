@@ -6,7 +6,8 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 
-u16 Model_GetMotionFrames_2_0013F5A0(Actor *model, u8 index)
-{
+u16 Model_GetMotionFrames_2_0013F5A0(s8 * model_in, u8 index) {
+    Actor * model = (Actor *)model_in;
+
     return model->partDefs[index]->value;
 }

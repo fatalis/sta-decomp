@@ -1,5 +1,3 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "sdk/string.h"
@@ -28,23 +26,16 @@ typedef SaveRec Rec_Save_BuildOptions_1_001AB0A0;
 typedef struct { Rec_Save_BuildOptions_1_001AB0A0 r0; u8 x20[0x10]; Rec_Save_BuildOptions_1_001AB0A0 r1; u8 pad[0x80]; Rec_Save_BuildOptions_1_001AB0A0 r2; } Big_Save_BuildOptions_1_001AB0A0;
 extern PlayerData *gPlayerData_00201DC0;
 extern Rec_Save_InitNewGame_1_001AA760 *gSaveByteSdata_00201DC4;
-u8 Save_GetByte2E_0_001AA740(void);
-void Save_InitNewGame_1_001AA760(void);
-void Save_BuildGame_1_001AAAE0(Big_Save_BuildGame_1_001AAAE0 *b);
-void Save_BuildOptions_1_001AB0A0(Big_Save_BuildOptions_1_001AB0A0 *b);
-Sv* PlayerData_Get_2_001C9BA0(void);
+void * PlayerData_Get_2_001C9BA0(void);
 
-/* Save_GetByte2E_0_001AA740 */
 u8 Save_GetByte2E_0_001AA740(void) {
     return gPlayerData_00201DC0->x2E;
 }
 
-/* Save_GetByte2F_0_001AA750 */
 u8 Save_GetByte2F_0_001AA750(void) {
     return gPlayerData_00201DC0->x2F;
 }
 
-/* Save_InitNewGame_1_001AA760 */
 static inline Slot *slot(s16 id) {
     Slot *s;
     if (0 > id || id >= 0x400) {
@@ -122,7 +113,6 @@ void Save_InitNewGame_1_001AA760(void) {
     sv->xF = 10;
 }
 
-/* Save_BuildGame_1_001AAAE0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_BuildGame_1_001AAAE0(Rec_Save_BuildGame_1_001AAAE0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -203,7 +193,6 @@ void Save_BuildGame_1_001AAAE0(Big_Save_BuildGame_1_001AAAE0 *b) {
     init_Save_BuildGame_1_001AAAE0(&b->r5, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
 }
 
-/* Save_BuildOptions_1_001AB0A0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_BuildOptions_1_001AB0A0(Rec_Save_BuildOptions_1_001AB0A0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -218,7 +207,9 @@ static inline void init_Save_BuildOptions_1_001AB0A0(Rec_Save_BuildOptions_1_001
     p->x1C = 0;
 }
 
-void Save_BuildOptions_1_001AB0A0(Big_Save_BuildOptions_1_001AB0A0 *b) {
+void Save_BuildOptions_1_001AB0A0(s8 * b_in) {
+    Big_Save_BuildOptions_1_001AB0A0 * b = (Big_Save_BuildOptions_1_001AB0A0 *)b_in;
+
     memset(b, 0, 0xF0);
     b->x20[0] = 0x20;
     b->x20[1] = 1;

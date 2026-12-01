@@ -1,18 +1,17 @@
 #include "common.h"
 #include "game/gfx.h"
-void Mdl_DestroyInstance_0_001745D0(s32 arg0, s32 **arg1);
-s32 Mdl_InitPool_0_00174620(u8 *o, s32 x);
-void Pool_MarkDead_0_001536F0(s32 x, u8 *p);
+#include "game/core.h"
+#include "game/model.h"
 
-/* Mdl_DestroyInstance_0_001745D0 */
 void Mdl_DestroyInstance_0_001745D0(s32 arg0, s32 **arg1) {
-    Mdl_Free_0_00170250((s32 *) arg0, (void **) **arg1);
+    Mdl_Free_0_00170250((s32 *) arg0, (MdlRes **) **arg1);
     Pool_FreeChunk_0_001531A0(arg0 + 0x34, arg1);
 }
 
-/* Mdl_InitPool_0_00174620 */
-s32 Mdl_InitPool_0_00174620(u8 *o, s32 x)
-{
+s32 Mdl_InitPool_0_00174620(void * o_in, void * x_in) {
+    u8 * o = (u8 *)o_in;
+    s32 x = (s32)x_in;
+
     if (x == 0)
         return 0;
     if (o == NULL)

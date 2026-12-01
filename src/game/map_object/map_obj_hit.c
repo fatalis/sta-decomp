@@ -1,12 +1,7 @@
-#include "game/map_object_records.h"
 #include "sdk/string.h"
+#include "game/entity.h"
+#include "game/map_object.h"
 
-typedef struct {
-    u8 pad0[0x30];
-    MapObjArea *object;
-    MapObjEntry *entry;
-    MapObjState *state;
-} MapObjHit;
 
 typedef struct {
     s32 type;
@@ -16,10 +11,7 @@ typedef struct {
     u8 pad10[0x20];
 } MapObjEvent;
 
-s32 Combat_SumResist_0_001AB500(u16 *, u16 *);
-void MapObj_PlayAnimImpl_1_001B8350(s32, u32, s32);
-s8 *MapObj_Find_1_001B19A0(s32);
-s32 Event_CheckTrigger_0_00179F80(MapObjEvent *);
+s32 Event_CheckTrigger_0_00179F80(void *);
 
 static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     MapObjState *states = object->states;
@@ -78,7 +70,7 @@ s32 MapObj_Hit_0_001B85B0(u16 *attack, MapObjHit *hit) {
                         event.triggerId = entry->id % 100;
                         event.objectId = objectId;
                         event.entryIndex = index;
-                        Event_CheckTrigger_0_00179F80(&event);
+                        Event_CheckTrigger_0_00179F80((void *)(&event));
                     }
                 }
                 return 1;

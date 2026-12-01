@@ -1,21 +1,18 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/gfx_types.h"
 #include "game/data.h"
 #include "game/gfx.h"
+#include "game/model.h"
 typedef struct { void *p; s32 x; } E;
 typedef struct { s32 x[4]; } H;
 typedef struct { s32 h[3]; s32 size; s8 data[1]; } B;
 typedef struct { u64 key; u8 p8[0x30]; TexHashNode *x38; s32 x3C; u8 p40[0x10]; } Ent_Tex_Lookup_1_00177BB0;
 typedef struct { s32 x0; s32 x4; u32 n; u8 pC[4]; Ent_Tex_Lookup_1_00177BB0 e[1]; } Tbl;
 typedef struct { s32 **a; s32 b; } Ent_Tex_RegisterTtix_0_00178080;
-extern const s8 gTextureFindRodata_001FB909[];
-extern const s8 gTextureFindRodata_001FB90A[];
 extern s8 gTextureHashRodata_001FB90B[];
 extern s8 gTextureHashRodata_001FB911[];
 extern s8 gTextureHashRodata_001FB912[];
 const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-extern s32 gTextureHashSdata_00201CB4;
+extern s32 gSfxCreateSdata_00201CAC, gSfxAllSdata_00201CB8, gTextureHashSdata_00201CB4;
 extern TexHashNode gTextureHashBss_004800C0[];
 extern s16 gTextureHashBss_004800DC[];
 extern s16 D_004800DE[];
@@ -25,18 +22,11 @@ extern s16 gTextureBss_004830CC[];
 extern s16 D_004830CE[];
 typedef union { E a; Ent_Tex_RegisterTtix_0_00178080 b; } U_gTextureHashBss_0047F080;
 extern U_gTextureHashBss_0047F080 gTextureHashBss_0047F080[8];
-void *Tex_Find_1_00177AF0(u64 a, s32 **b);
-void* Tex_FindByHash_1_00177B20(u64 a);
 TexHashNode* Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off);
-u64 Tex_HashName_2_00177F80(u8 *s);
-void Tex_ReleaseList_0_00178030(void *p);
-void Tex_RegisterTtix_0_00178080(s32 **arg0);
-H* Node_FindById_2_0014DCD0(s32 *, s32);
-TexHashNode* TexAnim_GetFrame_0_00175850(s32);
+void * Node_FindById_2_0014DCD0(void *, s32);
 void Tex_SetTex0_1_00176550(TexHashNode *, Tbl *, Ent_Tex_Lookup_1_00177BB0 *);
 s32 toupper(s32);
 
-/* Tex_Find_1_00177AF0 */
 
 void *Tex_Find_1_00177AF0(u64 a, s32 **b)
 {
@@ -46,8 +36,7 @@ void *Tex_Find_1_00177AF0(u64 a, s32 **b)
     return NULL;
 }
 
-/* Tex_FindByHash_1_00177B20 */
-void *Tex_FindByHash_1_00177B20(u64 a) {
+void * Tex_FindByHash_1_00177B20(u64 a) {
     s32 i;
     void *r = NULL;
     if (a == (u64)-1) return r;
@@ -57,15 +46,13 @@ void *Tex_FindByHash_1_00177B20(u64 a) {
     return r;
 }
 
-/* Tex_Lookup_1_00177BB0 */
-/* Tex_Lookup_1_00177BB0 */
 static inline s32 getsz_Tex_Lookup_1_00177BB0(s32 *s) {
     H *v;
     B *b;
     if (*s == (gTextureFindRodata_001FB908[0] | (gTextureFindRodata_001FB909[0] << 8) | (gTextureFindRodata_001FB90A[0] << 16) | (gTextureHashRodata_001FB90B[0] << 24))) {
         return 0;
     }
-    v = Node_FindById_2_0014DCD0(s, gTextureHashSdata_00201CB4);
+    v = (H *)Node_FindById_2_0014DCD0((void *)(s), gTextureHashSdata_00201CB4);
     if (v != NULL) {
         b = (B *)(v + 1); return ((s32)b->data + ((b->size + 0xF) & ~0xF)) - (s32)s;
     }
@@ -123,7 +110,7 @@ TexHashNode *Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off) {
     if (k.s.w == (gTextureHashRodata_001FB910[0] | (gTextureHashRodata_001FB911[0] << 8) | (gTextureHashRodata_001FB912[0] << 16) | (D_001FB913[0] << 24)) && k.s.c[0] == 'X') {
         n = (k.s.c[1] - '0') * 100 + (k.s.c[2] - '0') * 10;
         n += k.s.c[3] - '0';
-        nd = TexAnim_GetFrame_0_00175850(n);
+        nd = (TexHashNode *)TexAnim_GetFrame_0_00175850(n);
     } else {
     e = &e[i];
     if (i != t->n) {
@@ -146,7 +133,6 @@ TexHashNode *Tex_Lookup_1_00177BB0(u64 key, s32 **r, s32 off) {
     return nd;
 }
 
-/* Tex_HashName_2_00177F80 */
 u64 Tex_HashName_2_00177F80(u8 *s) {
     u64 h = 0;
     u8 *p = s;
@@ -160,9 +146,9 @@ u64 Tex_HashName_2_00177F80(u8 *s) {
     return h;
 }
 
-/* Tex_ReleaseList_0_00178030 */
-void Tex_ReleaseList_0_00178030(void *p)
-{
+void Tex_ReleaseList_0_00178030(s32 p_in) {
+    void * p = (void *)p_in;
+
     s32 i;
     if (!p)
         return;
@@ -174,7 +160,6 @@ void Tex_ReleaseList_0_00178030(void *p)
     }
 }
 
-/* Tex_RegisterTtix_0_00178080 */
 static inline s32 getsz_Tex_RegisterTtix_0_00178080(s32 *s) {
     H *v;
     s8 *p;
@@ -182,14 +167,14 @@ static inline s32 getsz_Tex_RegisterTtix_0_00178080(s32 *s) {
     if (*s == (gTextureFindRodata_001FB908[0] | (gTextureFindRodata_001FB909[0] << 8) | (gTextureFindRodata_001FB90A[0] << 16) | (gTextureHashRodata_001FB90B[0] << 24))) {
         return 0;
     }
-    v = Node_FindById_2_0014DCD0(s, gTextureHashSdata_00201CB4);
+    v = (H *)Node_FindById_2_0014DCD0((void *)(s), gTextureHashSdata_00201CB4);
     if (v != NULL) {
 b = (B *)(v + 1); return ((s32)b->data + ((b->size + 0xF) & ~0xF)) - (s32)s;
     }
     return -1;
 }
 
-void Tex_RegisterTtix_0_00178080(s32 **arg0) {
+void Tex_RegisterTtix_0_00178080(s32 ** arg0) {
     s32 n;
     s32 i;
     n = getsz_Tex_RegisterTtix_0_00178080(*arg0);

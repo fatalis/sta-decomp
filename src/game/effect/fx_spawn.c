@@ -1,10 +1,9 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/effect.h"
-#include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/math.h"
 typedef struct { u128 a, b, c; } Q3;
 typedef struct {
     f32 x0, x4, x8;
@@ -31,18 +30,14 @@ extern E *gSfxAllSbss_00201FD0;
 extern G gSfxAllBss_0042D7E0;
 extern Vec gMatrixFromData_001F2160;
 extern Mtx gMatrixFromData_001F2170;
-s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t);
 u16 Rand_Next_3_0015ED20(void);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void Fx_GetWorldPos_1_00163D90(FxParticle *, Vec *);
-void Mtx_AxisAngle_2_0015EBB0(Mtx *, Vec *, f32);
-s32 Mdl_CreateInstance_0_00174230(G *, s32, s32, s32);
-void FxTable_CallC_0_0014D9A0(u16, FxParticle *);
+MdlInst ** Mdl_CreateInstance_0_00174230(s32 *, MdlRes **, s32, s32);
 void Fx_EvalCurveVec_1_001631E0(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 void Fx_EvalCurve_1_00163700(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 
-/* Fx_SpawnParticle_1_00161060 */
 static inline f32 radA(f32 x) { return x ? 0.01745f * x : 0.0f; }
 static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745f * x; return r; } return r; }
 #define BLK(RR, TV) { \
@@ -265,7 +260,7 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
         sceVu0CopyVector(&o->x100, o);
     }
     if (a->type == 2) {
-        ret = Mdl_CreateInstance_0_00174230(&gSfxAllBss_0042D7E0, h->x10, -1, -1);
+        ret = (s32)Mdl_CreateInstance_0_00174230((s32 *)(&gSfxAllBss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
         gFxSpawnSbss_00201FDC++;
         for (i = 0; i < 2; i++) {
             e = &((E (*)[2])gSfxAllSbss_00201FD0)[id][i];
@@ -308,7 +303,6 @@ s32 Fx_SpawnParticle_1_00161060(s32 id0, s32 a1, FxParticle *par, FxInstance *m,
     return 1;
 }
 
-/* Fx_EvalTrack_1_00162490 */
 void Fx_EvalTrack_1_00162490(s8 *dst, FxHeader *a, f32 t) {
     FxMod *base;
     FxMod *fr;

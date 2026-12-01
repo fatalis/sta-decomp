@@ -1,6 +1,4 @@
-#include "m2c.h"
-#include "common.h"
-s32 MapColl_RayCast_0_001B23E0(u8 *, Rec40c *, Rec20E *, u16, u8, u8);
+#include "game/map.h"
 extern s32 gMapSbss_00201E80;
 
 s32 Map_RaycastNearest_0_00145840(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {

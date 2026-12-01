@@ -1,11 +1,8 @@
-#include "common.h"
 #include "m2c.h"
 #include "actor.h"
 #include "game/data.h"
 #include "game/effect.h"
-#include "game/fx.h"
 #include "sdk/math.h"
-typedef struct { Rec8 p[8]; } Q_Sfx_GetState_0_001672B0;
 /* FxInstance, xE80 copied as one struct */
 typedef struct { char pad[0x18A]; unsigned char : 1; unsigned char f : 1; char p[0xCF5]; Q_Sfx_GetState_0_001672B0 q; } Obj_Sfx_GetState_0_001672B0;
 /* FxInstance, x150 copied as one struct */
@@ -14,50 +11,30 @@ typedef struct { char p[0x20]; f32 x20; f32 x24; f32 x28; char p2[4]; Vec t; } M
 typedef struct { f32 pad[8]; f32 x; f32 p1; f32 z; f32 p2; f32 v[4]; } S;
 typedef struct { f32 x, y, z; u8 pad[0x30-12]; } C;
 typedef struct { C c[2]; } CC;
-extern char gSfxSystemBss_003407E0[];
+extern FxInstance gSfxSystemBss_003407E0[];
 extern s8 gMatrixFromData_001F2160[];
 extern f32 gMatrixFromData_001F2170[0x10];
 extern FxParticle *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
 extern u8 gSfxBss_003406D0[0x10];
-s32 Sfx_Release_1_00167030(char *p);
-void Sfx_RequestStop_1_00167240(FxInstance *o);
-f32 Sfx_GetParam180_1_00167260(void *arg0);
-void Sfx_SetParam180_1_00167270(void *arg0, f32 fparg0);
-f32 Sfx_GetParam17C_1_00167280(void *arg0);
-void Sfx_SetParam17C_1_00167290(void *arg0, f32 fparg0);
-s32 Sfx_GetDataPtr_0_001672A0(s32 arg0);
-s32 Sfx_GetState_0_001672B0(Obj_Sfx_GetState_0_001672B0 *o, Q_Sfx_GetState_0_001672B0 *q);
-inline s32 has(void);
-inline s32 sgn(f32 v);
-void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my);
-void Sfx_ReleaseOwned_0_00167580(void *p);
-s32 Sfx_GetOwner_1_001675D0(void *arg0);
-void Sfx_SetOwner_1_00167600(void *a, void *p);
-void Sfx_SetFlag_0_00167640(FxInstance *o, int v);
-void Sfx_SetColor_0_00167670(Obj_Sfx_SetColor_0_00167670 *o, Rec20B *q);
-void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4]);
-void Sfx_SetPosition_1_00167710(s32 arg0, f32 *arg1);
-void Sfx_SetMatrixOrAim_0_00167740(void *a, void *b);
-void Sfx_SetTransform_1_001677C0(s8 *arg0);
-void Tex_Release_1_00177570(s32);
-void Vec_GetYawPitchBetween_1_00146310(f32 *, f32 *, s8 *, f32 *, f32 *);
+s16 Tex_Release_1_00177570(void *);
+void Vec_GetYawPitchBetween_1_00146310(Vec *, Vec *, Vec *, f32 *, f32 *);
 void sceVu0RotMatrixX(f32 (*)[4], f32 *, f32);
 void sceVu0RotMatrixY(f32 (*)[4], f32 (*)[4], f32);
 void sceVu0CopyMatrix(f32 (*)[4], f32 *);
 void sceVu0CopyVector(f32 *, f32 *);
 void sceVu0MulMatrix(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-s32 ActorList_FromHandle_1_001A5970(void *p);
+s32 ActorList_FromHandle_1_001A5970(u16 * p);
 void Mtx_RotateToward_0_00146140(void *, f32, f32);
-void Mtx_FromTransform_0_00145FB0(S *);
+void Mtx_FromTransform_0_00145FB0(void *);
 void sceVu0AddVector(void *, void *, f32 *);
 
-/* Sfx_Release_1_00167030 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 char D_0042C910[0xed0];
 
-s32 Sfx_Release_1_00167030(char *p)
-{
+s32 Sfx_Release_1_00167030(s32 p_in) {
+    char * p = (char *)p_in;
+
     FxInstance *o = (FxInstance *)p;
     if (p < gSfxSystemBss_003407E0 || p > D_0042C910)
         return 0;
@@ -68,7 +45,6 @@ s32 Sfx_Release_1_00167030(char *p)
     return 1;
 }
 
-/* Sfx_Free_1_001670E0 */
 void Sfx_Free_1_001670E0(FxInstance *o) {
     u32 n;
     u32 i;
@@ -82,7 +58,7 @@ void Sfx_Free_1_001670E0(FxInstance *o) {
                 switch (o->emitters[i]->type) {
                 case 1:
                     if (s->x10) {
-                        Tex_Release_1_00177570(s->x10);
+                        Tex_Release_1_00177570((void *)(s->x10));
                         s->x10 = 0;
                     }
                     break;
@@ -99,41 +75,37 @@ void Sfx_Free_1_001670E0(FxInstance *o) {
     }
 }
 
-/* Sfx_RequestStop_1_00167240 */
 /* Bitfield setter on an object's flag byte at 0x188. */
 
 
-void Sfx_RequestStop_1_00167240(FxInstance *o)
-{
+void Sfx_RequestStop_1_00167240(s32 o_in) {
+    FxInstance * o = (FxInstance *)o_in;
+
     o->stop = 1;
 }
 
-/* Sfx_GetParam180_1_00167260 */
-f32 Sfx_GetParam180_1_00167260(void *arg0) {
+f32 Sfx_GetParam180_1_00167260(s32 arg0) {
     return M2C_FIELD(arg0, f32 *, 0x180);
 }
 
-/* Sfx_SetParam180_1_00167270 */
 void Sfx_SetParam180_1_00167270(void *arg0, f32 fparg0) {
     M2C_FIELD(arg0, f32 *, 0x180) = fparg0;
 }
 
-/* Sfx_GetParam17C_1_00167280 */
-f32 Sfx_GetParam17C_1_00167280(void *arg0) {
+f32 Sfx_GetParam17C_1_00167280(s32 arg0) {
     return M2C_FIELD(arg0, f32 *, 0x17C);
 }
 
-/* Sfx_SetParam17C_1_00167290 */
 void Sfx_SetParam17C_1_00167290(void *arg0, f32 fparg0) {
     M2C_FIELD(arg0, f32 *, 0x17C) = fparg0;
 }
 
-/* Sfx_GetDataPtr_0_001672A0 */
-s32 Sfx_GetDataPtr_0_001672A0(s32 arg0) {
+s32 Sfx_GetDataPtr_0_001672A0(s8 * arg0_in) {
+    s32 arg0 = (s32)arg0_in;
+
     return arg0 + 0xE80;
 }
 
-/* Sfx_GetState_0_001672B0 */
 s32 Sfx_GetState_0_001672B0(Obj_Sfx_GetState_0_001672B0 *o, Q_Sfx_GetState_0_001672B0 *q)
 {
     if (!o)
@@ -143,7 +115,6 @@ s32 Sfx_GetState_0_001672B0(Obj_Sfx_GetState_0_001672B0 *o, Q_Sfx_GetState_0_001
     return 1;
 }
 
-/* Sfx_AimMatrix_0_00167310 */
 
 inline s32 has(void) {
     s32 r = 0;
@@ -161,7 +132,7 @@ inline s32 sgn(f32 v) {
     return s;
 }
 
-void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my) {
+void Sfx_AimMatrix_0_00167310(s8 * m0, f32 mx, f32 my) {
     f32 *m;
     f32 a;
     f32 b;
@@ -189,8 +160,7 @@ void Sfx_AimMatrix_0_00167310(void *m0, f32 mx, f32 my) {
     }
 }
 
-/* Sfx_ReleaseOwned_0_00167580 */
-void Sfx_ReleaseOwned_0_00167580(void *p) {
+void Sfx_ReleaseOwned_0_00167580(Actor * p) {
     s32 id = ActorList_FromHandle_1_001A5970(p);
     s32 i = 0;
     FxInstance *e = gSfxSystemBss_003407E0;
@@ -203,8 +173,7 @@ void Sfx_ReleaseOwned_0_00167580(void *p) {
     } while (i < 0x100);
 }
 
-/* Sfx_GetOwner_1_001675D0 */
-s32 Sfx_GetOwner_1_001675D0(void *arg0) {
+s32 Sfx_GetOwner_1_001675D0(void * arg0) {
     s32 *temp_2;
 
     if (arg0 == NULL) {
@@ -217,19 +186,18 @@ s32 Sfx_GetOwner_1_001675D0(void *arg0) {
     return 0;
 }
 
-/* Sfx_SetOwner_1_00167600 */
 void Sfx_SetOwner_1_00167600(void *a, void *p) { FxInstance *o = a; if (a && p) o->owner = (s32 *)ActorList_FromHandle_1_001A5970(p); }
 
-/* Sfx_SetFlag_0_00167640 */
 void Sfx_SetFlag_0_00167640(FxInstance *o, int v)
 {
     if (o)
         o->b2 = v;
 }
 
-/* Sfx_SetColor_0_00167670 */
-void Sfx_SetColor_0_00167670(Obj_Sfx_SetColor_0_00167670 *o, Rec20B *q)
-{
+void Sfx_SetColor_0_00167670(s32 o_in, Rec20C * q_in) {
+    Obj_Sfx_SetColor_0_00167670 * o = (Obj_Sfx_SetColor_0_00167670 *)o_in;
+    Rec20B * q = (Rec20B *)q_in;
+
     if (o) {
         if (q) {
             o->q = *q;
@@ -243,7 +211,6 @@ void Sfx_SetColor_0_00167670(Obj_Sfx_SetColor_0_00167670 *o, Rec20B *q)
     }
 }
 
-/* Sfx_GetMatrix_1_001676E0 */
 
 void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4])
 {
@@ -252,22 +219,19 @@ void Sfx_GetMatrix_1_001676E0(void *src, f32 (*dst)[4])
         sceVu0CopyMatrix(dst, m);
 }
 
-/* Sfx_SetPosition_1_00167710 */
 
-void Sfx_SetPosition_1_00167710(s32 arg0, f32 *arg1) {
+void Sfx_SetPosition_1_00167710(s8 * arg0, void * arg1) {
     if (arg0 != 0) {
         sceVu0CopyVector((f32 *)(arg0 + 0x30), arg1);
     }
 }
 
-/* Sfx_SetMatrixOrAim_0_00167740 */
-void Sfx_SetMatrixOrAim_0_00167740(void *a, void *b) {
+void Sfx_SetMatrixOrAim_0_00167740(s8 * a, void * b) {
 M *arg1 = b; FxInstance *arg0 = a; if (a != NULL) { if (arg0->header->aim) { Mtx_RotateToward_0_00146140(arg0, arg1->x20, arg1->x28); sceVu0CopyVector(&arg0->m.m[3], &arg1->t); return; } sceVu0CopyMatrix(arg0, arg1); }
 }
 
-/* Sfx_SetTransform_1_001677C0 */
 
-void Sfx_SetTransform_1_001677C0(s8 *arg0) {
+void Sfx_SetTransform_1_001677C0(s8 *arg0, s8 *unused) {
     S s;
 
     if (arg0 != NULL) {
@@ -283,7 +247,6 @@ void Sfx_SetTransform_1_001677C0(s8 *arg0) {
     }
 }
 
-/* Sfx_OffsetAll_1_00167850 */
 
 void Sfx_OffsetAll_1_00167850(f32 *arg0) {
     s32 i;

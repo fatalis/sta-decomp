@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/map_object_records.h"
 
 typedef struct {
@@ -29,14 +28,14 @@ typedef struct {
 } TrapObject;
 
 
-s8 *Mdl_GetFrameData_0_001715B0(s8 **);
+void * Mdl_GetFrameData_0_001715B0(void *);
 s32 MapObj_IsActorNear_0_001B9E00(s8 *, s32, f32);
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
-void Trap_UpdateIdle_1_001BA680(MapObjArea *, u32, f32, f32);
+void Trap_UpdateIdle_1_001BA680(MapObjArea *, s32, f32, f32);
 void Trap_SetState_0_001BA850(MapObjArea *, f32, u32, f32);
 
 
-void Trap_Update_0_001BA3F0(MapObjArea *area, u32 index, f32 dt, f32 x) {
+void Trap_Update_0_001BA3F0(MapObjArea * area, s32 index, f32 dt, f32 x) {
     TrapPlacement *placement;
     TrapObject *object;
     TrapDefinition *definition;
@@ -47,7 +46,7 @@ void Trap_Update_0_001BA3F0(MapObjArea *area, u32 index, f32 dt, f32 x) {
     placement = &((TrapPlacement *)area->entries)[index];
     object = &((TrapObject *)area->states)[index];
     definition = &((TrapDefinition *)area->nodes)[placement->definitionIndex];
-    frame = Mdl_GetFrameData_0_001715B0(object->model);
+    frame = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(object->model));
     if (object->flags53.b2) {
         Trap_UpdateIdle_1_001BA680(area, index, dt, x);
         return;

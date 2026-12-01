@@ -1,21 +1,19 @@
 #include "game/script.h"
-#include "m2c.h"
-#include "common.h"
 
 /* A script value: type 6 is a float, everything else is used as an int. */
 typedef struct { u8 pad[8]; u32 *pc; } Ctx;
 
 enum { VAL_FLOAT = 6, OP_NONE = 0xFF, TOKEN_OPERATOR = 4, TOKEN_END = 0xFF };
 
-void Script_FetchOperand_2_00165940(void *, Ctx *, u32 *, Rec8c *);
-void Script_LoadLocal_1_00165400(Rec8c *, s32, s32);
 void Script_StoreLocal_0_00165260(void *, Rec8c *, Ctx *, s32, s32);
-void Script_StoreGlobal_0_00165340(void *, Rec8c *, s32, s32);
 
 /* Evaluate `dst = operand (op operand)*` left to right, without precedence.
  * The destination's type picks int or float arithmetic for the whole
  * expression; the destination word's low byte says where the result goes. */
-void Script_OpArith_1_00165A30(void *o, Ctx *s) {
+void Script_OpArith_1_00165A30(ScriptMgr * o_in, ScriptSlot * s_in) {
+    void * o = (void *)o_in;
+    Ctx * s = (Ctx *)s_in;
+
     f32 f;
     Rec8c a;
     Rec8c b;

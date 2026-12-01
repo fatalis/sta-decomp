@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 
 static u32 Bits_Read_2_00179720(u32 **pp, s32 n);
@@ -43,7 +42,7 @@ static inline void mtf(u32 idx) {
     D_00486100[half] = v;
 }
 
-s32 Lz_Decompress_2_00179040(u8 *dst0, u8 *in, s32 a2, u32 size) {
+s32 Lz_Decompress_2_00179040(u8 * dst0, u8 * in, s32 a2, u32 size) {
     u32 idx;
     u16 off;
     u8 *lit;
@@ -120,7 +119,7 @@ static u32 Bits_Read_2_00179720(u32 **pp, s32 n) {
     return r;
 }
 
-s32 Lz_DecompressB_1_001797E0(u8 *out, u8 *hdr, s32 compressedSize, u32 size) {
+s32 Lz_DecompressB_1_001797E0(u8 * out, u8 * hdr, s32 compressedSize, u32 size) {
     u32 *src;
     u8 *literals;
     u8 *dst;

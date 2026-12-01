@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 
 struct TaskRecord {
     u8 state;

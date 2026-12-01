@@ -1,7 +1,5 @@
-#include "m2c.h"
 #include "game/ui.h"
 #include "game/data.h"
-#include "common.h"
 typedef struct { u16 lo; u16 hi; u16 idx; } R;
 typedef struct { u8 p[0x14]; u16 w; u8 p16[2]; } G;
 typedef struct { u8 p[0x10]; u16 n; u8 p12[2]; R *r; G *g; } H;
@@ -31,7 +29,7 @@ static G *Font_FindGlyph_2_00188910(H *h, u16 c) {
     return NULL;
 }
 
-f32 Text_MeasureWidth_2_001889E0(u16 *s, s32 a1, f32 scale, f32 k) {
+f32 Text_MeasureWidth_2_001889E0(u16 * s, s32 a1, f32 scale, f32 k) {
     f32 w;
     G *g;
     s32 tmp;

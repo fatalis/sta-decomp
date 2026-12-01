@@ -1,5 +1,3 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
@@ -9,7 +7,6 @@ s32 D_002F1950[0x10];
 extern s32 gGsPacketBss_002F1994[];
 extern  s32 gGsPacketBss_002F19A8[];
 
-/* GsPkt_EndLayer_1_00155900 */
 void GsPkt_EndLayer_1_00155900(void) {
     s32 d; s32 q;
     if (gGsPacketBss_002F1994[0] != 0) {
@@ -20,7 +17,6 @@ gGameMainBss_002F1948[0]--; gGameMainBss_002F194C[0] = D_002F1950[gGameMainBss_0
     Fx_ResetSpriteCount_0_00164320();
 }
 
-/* GsPkt_EndLayerEx_0_001559C0 */
 static inline s32 used(void) { return (((volatile s32 *)gGameMainBss_002F194C)[0] - ((volatile s32 *)gGsPacketBss_002F19A8)[0]) / 32; }
 
 void GsPkt_EndLayerEx_0_001559C0(s32 a) {
@@ -34,7 +30,6 @@ void GsPkt_EndLayerEx_0_001559C0(s32 a) {
     d = ((volatile s32 *)gGameMainBss_002F194C)[0] - ((volatile s32 *)gGsPacketBss_002F19A8)[0]; q = d / 32; if ((u32)q < 0x660) { gGsPacketSbss_00201F28 = 1; } else { gGsPacketSbss_00201F28 = 0; }
 }
 
-/* GsPkt_GetLayerCount_0_00155A90 */
 s32 GsPkt_GetLayerCount_0_00155A90(void)
 {
     return (gGameMainBss_002F194C[0] - gGsPacketBss_002F19A8[0]) / 32;

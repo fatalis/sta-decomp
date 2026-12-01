@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "game/effect.h"
 #include "game/gfx.h"
@@ -7,9 +6,9 @@
 #include "game/save.h"
 #include "game/sound.h"
 #include "game/data.h"
-#include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "game/model.h"
+#include "game/math.h"
 typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; Rec1d f3C; } M_Map_FreeArea_1_001B5640;
 typedef struct { M_Map_FreeArea_1_001B5640 *m; } O_Map_FreeArea_1_001B5640;
 typedef struct { u8 pad[0x40]; s32 x40; s32 x44; u8 pad48[0xC]; s32 x54; u8 pad58[0x28]; } E_Map_FreeArea_1_001B5640;
@@ -43,7 +42,6 @@ typedef struct {
     u8 f1D8;
 } S_Map_FreeArea_1_001B5640;
 typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
-typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; } E_Map_BuildNodeMatrix_0_001B5B30;
 typedef struct { Rec14 *m; } O_Map_SpawnSfx_0_001B5CA0;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; u16 id; u8 pad1A[0x10]; Rec1e f; u8 pad2B; } E_Map_SpawnSfx_0_001B5CA0;
 typedef struct { s8 *obj; Rec1e f; } P8_Map_SpawnSfx_0_001B5CA0;
@@ -54,36 +52,19 @@ typedef struct { char pad[0x70]; u16 n; char p72[0x1E]; s32 a[7]; char pac[0xD0]
 extern MapObjArea **gPlayerSbss_002022BC;
 extern s32 D_002022C4;
 extern s32 gMapSbss_00201E88;
-extern s32 gMapSbss_00201E8C;
-extern s32 gSoundSbss_002022B8;
-void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0);
-void Map_FreeAll_1_001B5940(void);
-void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
-void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e);
-void Map_SpawnSfx_0_001B5CA0(MapObjArea *s);
-void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1);
-void Map_InitObjects_0_001B6130(Obj *o);
-void Pool_Free_2_00128580(s32, void *);
-void Sfx_Release_1_00167030(s32);
-void Sfx_RegisterList_0_00169D00(void *, s32);
-void Mdl_Free_0_00170250(s32, O_Map_FreeArea_1_001B5640 *);
-void Tex_ReleaseList_0_00178030(s32);
+extern MapObjArea ** gMapSbss_00201E8C;
+extern u32 gSoundSbss_002022B8;
+void Pool_Free_2_00128580(void *, void *);
 void Enemy_Destroy_0_001A6A10(s32);
-void ItemObj_FreeOwned_0_001AF740(MapObjArea **);
-void Map_ResetArea_1_001B4F20(MapObjArea *);
-void Mdl_DestroyInstance_0_001745D0(s32, s32);
+void ItemObj_FreeOwned_0_001AF740(s32 *);
+void Mdl_DestroyInstance_0_001745D0(s32, s32 **);
 s32 Map_StreamGetResult_1_001B0660(Out *o);
-void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
-s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 s8* Sfx_SpawnFromStam_2_00169BD0(s32, s32, void *, s32, s32, s32);
-void Sfx_SetMatrixOrAim_0_00167740(s8 *, void *);
-s16 MapState_GetObjectPos_0_001A9900(s32, u32, f32 *, f32 *);
-void ItemObj_SpawnThrown_0_001AEC00(s32, s16, f32 *, f32 *, f32 *);
-s32 ItemObj_SpawnFromSource_0_001AF150(s32, E28 *, u16, f32 *);
+void * ItemObj_SpawnThrown_0_001AEC00(s32, s16, void *, void *, void *);
+void * ItemObj_SpawnFromSource_0_001AF150(s32, void *, u16, void *);
 s32 Inventory_CountItem_0_001CC0C0(s16, s32);
 s32 Save_GetByte2E_0_001AA740(void);
 
-/* Map_FreeArea_1_001B5640 */
 void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0) {
     S_Map_FreeArea_1_001B5640 *s;
     O_Map_FreeArea_1_001B5640 *o;
@@ -105,9 +86,9 @@ void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0) {
             if (e->x54) {
                 Sfx_Release_1_00167030(e->x54);
             }
-            Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, e->x40);
+            Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, (s32 **)(e->x40));
             if (e->x44) {
-                Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, e->x44);
+                Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, (s32 **)(e->x44));
             }
         }
         for (i = 0; i < s->n82; i++) {
@@ -132,24 +113,23 @@ void Map_FreeArea_1_001B5640(S_Map_FreeArea_1_001B5640 **a0) {
         if (o->m->f3C.b4) {
             Tex_ReleaseList_0_00178030(o->m->x10);
         }
-        Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, *s->x178);
+        Mdl_DestroyInstance_0_001745D0(gMapAreaLoadSbss_002022D0, (s32 **)(*s->x178));
         if (s->xC) {
-            Pool_Free_2_00128580(D_002022C4, (void *)s->xC);
+            Pool_Free_2_00128580((void *)(D_002022C4), (void *)((void *)s->xC));
         }
-        Pool_Free_2_00128580(D_002022C4, (void *)s->x8);
+        Pool_Free_2_00128580((void *)(D_002022C4), (void *)((void *)s->x8));
     } else if (o) {
         Mdl_ReleaseTexAnims_0_00170E90(o);
         if (o->m->f3C.b4) {
             Tex_ReleaseList_0_00178030(o->m->x10);
         }
-        Mdl_Free_0_00170250(gMapAreaLoadSbss_002022D0, o);
+        Mdl_Free_0_00170250((s32 *)(gMapAreaLoadSbss_002022D0), (MdlRes **)(o));
     } else if (s->x24) {
-        Pool_Free_2_00128580(D_002022C4, (void *)s->x24);
+        Pool_Free_2_00128580((void *)(D_002022C4), (void *)((void *)s->x24));
     }
-    Pool_Free_2_00128580(D_002022C4, a0);
+    Pool_Free_2_00128580((void *)(D_002022C4), (void *)(a0));
 }
 
-/* Map_FreeAll_1_001B5940 */
 
 void Map_FreeAll_1_001B5940(void)
 {
@@ -175,8 +155,7 @@ void Map_FreeAll_1_001B5940(void)
     MapSe_Flush_0_001E1CC0();
 }
 
-/* Map_DecodeTransform_0_001B59E0 */
-void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
+void Map_DecodeTransform_0_001B59E0(s8 * arg0, s8 * arg1, s8 * arg2, s8 * arg3) {
     M2C_FIELD(arg1, f32 *, 0) = M2C_FIELD(arg0, f32 *, 0);
     M2C_FIELD(arg2, f32 *, 0) = 0.00024414062f * M2C_FIELD(arg0, s16 *, 0xC);
     M2C_FIELD(arg3, f32 *, 0) = 0.00024414062f * (u32)M2C_FIELD(arg0, u16 *, 0x12);
@@ -191,7 +170,6 @@ void Map_DecodeTransform_0_001B59E0(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
     M2C_FIELD(arg3, f32 *, 0xC) = 1.0f;
 }
 
-/* Map_BuildNodeMatrix_0_001B5B30 */
 
 void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e) {
     f32 pos[4];
@@ -210,7 +188,6 @@ void Map_BuildNodeMatrix_0_001B5B30(void *o, E_Map_BuildNodeMatrix_0_001B5B30 *e
     Mtx_Compose_2_00173FD0(o, pos, rot, scl);
 }
 
-/* Map_SpawnSfx_0_001B5CA0 */
 
 void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
     f32 v[4];
@@ -228,7 +205,7 @@ void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
         e = &((E_Map_SpawnSfx_0_001B5CA0 *)s->x150)[i];
         p = &((P8_Map_SpawnSfx_0_001B5CA0 *)s->x190)[i];
         if (Sfx_IsLoaded_2_00169BB0(e->id)) {
-            p->obj = Sfx_Spawn_2_00169B50(e->id, e->f.b0, e->f.b1, e->f.b2);
+            p->obj = (s8 *)Sfx_Spawn_2_00169B50(e->id, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 1;
         } else {
             p->obj = Sfx_SpawnFromStam_2_00169BD0(e->id, ((O_Map_SpawnSfx_0_001B5CA0 *)s->res)->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
@@ -253,7 +230,6 @@ void Map_SpawnSfx_0_001B5CA0(MapObjArea *s) {
     }
 }
 
-/* Map_SpawnItems_0_001B5FB0 */
 
 void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
     f32 b0[4];
@@ -279,7 +255,7 @@ void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
             if ((!(e->x20 & 1) || Save_GetByte2E_0_001AA740() != 0) && MapState_TestBit_0_001A9BE0(*(s32 *)arg0, i) == 0 &&
                 Inventory_CountItem_0_001CC0C0(id, 0) != 0) {
                 f->b = Frame_IncCounter_1_0015C9E0();
-                f->a = ItemObj_SpawnFromSource_0_001AF150(arg1, e, i, b0);
+                f->a = (s32)ItemObj_SpawnFromSource_0_001AF150(arg1, (void *)(e), i, (void *)(b0));
             }
             i++;
             off1 += 0x28;
@@ -289,14 +265,14 @@ void Map_SpawnItems_0_001B5FB0(s8 *arg0, s32 arg1) {
     for (i = 0; i < 0x10; i++) {
         r = MapState_GetObjectPos_0_001A9900(*(s32 *)arg0, i, a0, v90);
         if (r > 0 && Inventory_CountItem_0_001CC0C0(r, 0) != 0) {
-            ItemObj_SpawnThrown_0_001AEC00(arg1, r, a0, v90, b0);
+            ItemObj_SpawnThrown_0_001AEC00(arg1, r, (void *)(a0), (void *)(v90), (void *)(b0));
         }
     }
 }
 
-/* Map_InitObjects_0_001B6130 */
-void Map_InitObjects_0_001B6130(Obj *o)
-{
+void Map_InitObjects_0_001B6130(MapObjArea * o_in) {
+    Obj * o = (Obj *)o_in;
+
     u32 i;
     o->a[0] = 0;
     o->a[1] = 0;

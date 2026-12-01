@@ -1,4 +1,3 @@
-#include "common.h"
 
 #include "game/ee.h"
 typedef struct { char pad[0x4C]; GsTextColor q; } S;

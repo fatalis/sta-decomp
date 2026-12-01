@@ -1,36 +1,25 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/player.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "obj3d.h"
+#include "game/math.h"
 typedef struct { u8 pad[0x9C]; s16 id; u8 pad2[0xA]; u8 b0:1; u8 b1:1; } O;
 extern s32 gGameMainSbss_00201E94;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B5DC0[0x4];
 f32 D_004B5DB0[0x4];
 extern s32 gPlayerSbss_002022BC;
-void Player_PlayHurtSe_0_001CA2B0(void);
-s32 Player_PlayStepSe_1_001CA2D0(u32 arg0);
-s32 Player_PlayMoveSe_1_001CA4A0(u32 arg0, s32 arg1);
-s32 Player_PlayHitEnemySe_0_001CA7B0(s32 arg0, s32 arg1);
-s32 Player_ThrowItem_0_001CA960(void);
-s32 Player_HoldItem_0_001CAB20(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 Player_PlaceItem_0_001CADF0(s32 arg0, M2C_UNK arg1, M2C_UNK arg2);
-void Player_ReleaseHeldItem_0_001CAE90(void);
 s32 Snd_PlaySe_3_00131600(s32, s32);
 s32 Rand_Next_3_0015ED20();
 void Mtx_Lerp_2_0015EB20(f32, void *, void *, void *);
-void Player_GetHandMatrix_1_001C0660(void *, void *, s32, s32);
 void ItemObj_GetScale_0_001ADBA0(Obj3D *, Vec *);
-void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
-M2C_UNK ItemObj_Free_1_001AF4A0(void *);
+void ItemObj_Free_1_001AF4A0(O *);
 s8* ItemObj_SpawnAt_0_001AE620(s32, s32, s32);
 void ItemObj_GetMatrix_0_001ADC60(s8 *, s8 *);
 void Inventory_ChangeCount_1_001CBED0(s32, s32, s32, s32);
-void Inventory_Give_0_001CBCD0(s16);
+void Inventory_Give_0_001CBCD0(s32);
 
-/* Player_PlayStatusSe_0_001CA1C0 */
 s32 Player_PlayStatusSe_0_001CA1C0(u32 arg0) {
     switch (arg0) {
     case 0:
@@ -52,18 +41,15 @@ s32 Player_PlayStatusSe_0_001CA1C0(u32 arg0) {
     }
 }
 
-/* Player_PlayHurtSe_0_001CA2B0 */
-void Player_PlayHurtSe_0_001CA2B0(void) {
+void Player_PlayHurtSe_0_001CA2B0(s32 unused0) {
     Snd_PlaySe_3_00131600(0x13B, 0x7F);
 }
 
-/* Player_PlayLandSe_0_001CA2C0 */
 void Player_PlayLandSe_0_001CA2C0(void) {
     Snd_PlaySe_3_00131600(0x118, 0x7F);
 }
 
-/* Player_PlayStepSe_1_001CA2D0 */
-s32 Player_PlayStepSe_1_001CA2D0(u32 arg0) {
+s32 Player_PlayStepSe_1_001CA2D0(s32 arg0) {
     switch (arg0) {
     case 0:
         return Snd_PlaySe_3_00131600(0x8EA, 0x7F);
@@ -102,7 +88,6 @@ s32 Player_PlayStepSe_1_001CA2D0(u32 arg0) {
     }
 }
 
-/* Player_PlayMoveSe_1_001CA4A0 */
 s32 Player_PlayMoveSe_1_001CA4A0(u32 arg0, s32 arg1) {
     s32 temp_16;
 
@@ -145,12 +130,10 @@ s32 Player_PlayMoveSe_1_001CA4A0(u32 arg0, s32 arg1) {
     }
 }
 
-/* Player_PlayAttackSe_0_001CA6F0 */
 void Player_PlayAttackSe_0_001CA6F0(void) {
     Snd_PlaySe_3_00131600(0x94A, 0x7F);
 }
 
-/* Player_PlayHitObjectSe_0_001CA700 */
 s32 Player_PlayHitObjectSe_0_001CA700(s32 arg0, s32 arg1) {
     switch (arg0) {                                 /* irregular */
     case 1:
@@ -166,7 +149,6 @@ s32 Player_PlayHitObjectSe_0_001CA700(s32 arg0, s32 arg1) {
     }
 }
 
-/* Player_PlayHitEnemySe_0_001CA7B0 */
 s32 Player_PlayHitEnemySe_0_001CA7B0(s32 arg0, s32 arg1) {
     switch (arg0) {                                 /* irregular */
     case 1:
@@ -182,17 +164,14 @@ s32 Player_PlayHitEnemySe_0_001CA7B0(s32 arg0, s32 arg1) {
     }
 }
 
-/* Player_PlaySeA_1_001CA860 */
 void Player_PlaySeA_1_001CA860(void) {
     Snd_PlaySe_3_00131600(0x91B, 0x7F);
 }
 
-/* Player_PlayMagicSe_0_001CA870 */
 void Player_PlayMagicSe_0_001CA870(void) {
     Snd_PlaySe_3_00131600(0x940, 0x7F);
 }
 
-/* Player_PlaySwitchSe_0_001CA880 */
 s32 Player_PlaySwitchSe_0_001CA880(s32 arg0) {
     switch (arg0) {                                 /* irregular */
     case 1:
@@ -208,24 +187,20 @@ s32 Player_PlaySwitchSe_0_001CA880(s32 arg0) {
     }
 }
 
-/* Player_PlaySwingSe_0_001CA930 */
 void Player_PlaySwingSe_0_001CA930(void) {
     Snd_PlaySe_3_00131600(0x91A, 0x7F);
 }
 
-/* Player_PlaySwingSeB_0_001CA940 */
 void Player_PlaySwingSeB_0_001CA940(void) {
     Snd_PlaySe_3_00131600(0x91A, 0x7F);
 }
 
-/* Player_PlayNullSe_0_001CA950 */
 void Player_PlayNullSe_0_001CA950(void) {
     Snd_PlaySe_3_00131600(0x270F, 0x7F);
 }
 
-/* Player_ThrowItem_0_001CA960 */
 
-s32 Player_ThrowItem_0_001CA960(void) {
+s8 Player_ThrowItem_0_001CA960(void) {
     f32 m[16];
     f32 v[4];
     u8 f;
@@ -242,7 +217,7 @@ s32 Player_ThrowItem_0_001CA960(void) {
         gPlayerSeSbss_002022F8 = 0;
         break;
     case 2:
-        Player_GetHandMatrix_1_001C0660(m, gPlayerSeSbss_002022F0, 0, gGameMainSbss_00201E94);
+        Player_GetHandMatrix_1_001C0660((f32 *)m, (s32)gPlayerSeSbss_002022F0, 0, (u32)gGameMainSbss_00201E94);
         Mtx_Lerp_2_0015EB20(1.0f - (f32)gPlayerSeSbss_002022F8 / 15.0f, gPlayerSeSbss_002022F0, gPlayerSeSbss_002022F0, m);
         if (gPlayerSeSbss_002022F8 < 0xF) {
             gPlayerSeSbss_002022F8++;
@@ -270,7 +245,6 @@ s32 Player_ThrowItem_0_001CA960(void) {
     return 0;
 }
 
-/* Player_HoldItem_0_001CAB20 */
 
 s32 Player_HoldItem_0_001CAB20(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 sp80[4];
@@ -281,7 +255,7 @@ s32 Player_HoldItem_0_001CAB20(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     gPlayerSeSbss_002022F0 = ItemObj_SpawnAt_0_001AE620(arg0, arg2, arg3);
     if (gPlayerSeSbss_002022F0 != NULL) {
-        Player_GetHandMatrix_1_001C0660(sp50, gPlayerSeSbss_002022F0, 1, gGameMainSbss_00201E94);
+        Player_GetHandMatrix_1_001C0660((f32 *)sp50, (s32)gPlayerSeSbss_002022F0, 1, (u32)gGameMainSbss_00201E94);
         sceVu0CopyVector(gPlayerSeSbss_002022F0 + 0x40, sp80);
         ItemObj_GetMatrix_0_001ADC60(gPlayerSeSbss_002022F0, gPlayerSeSbss_002022F0);
         sceVu0CopyVector(D_004B5DB0, (void *) arg2);
@@ -297,7 +271,6 @@ s32 Player_HoldItem_0_001CAB20(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return -1;
 }
 
-/* Player_DropItem_0_001CAC30 */
 
 s32 Player_DropItem_0_001CAC30(void) {
     u8 buf[0x40];
@@ -309,7 +282,7 @@ s32 Player_DropItem_0_001CAC30(void) {
         break;
     case 2:
         if (gPlayerSeSbss_002022F8 < 0xF) gPlayerSeSbss_002022F8++;
-        Player_GetHandMatrix_1_001C0660(buf, ((O *)gPlayerSeSbss_002022F0), 0, gGameMainSbss_00201E94);
+        Player_GetHandMatrix_1_001C0660((f32 *)buf, (s32)((O *)gPlayerSeSbss_002022F0), 0, (u32)gGameMainSbss_00201E94);
         Mtx_Lerp_2_0015EB20(1.0f - (f32)gPlayerSeSbss_002022F8 / 15.0f, ((O *)gPlayerSeSbss_002022F0), ((O *)gPlayerSeSbss_002022F0), buf);
         if (gMapCommandBss_00317238[0] & 0x2000) {
             Inventory_Give_0_001CBCD0(((O *)gPlayerSeSbss_002022F0)->id);
@@ -318,7 +291,7 @@ s32 Player_DropItem_0_001CAC30(void) {
         }
         break;
     case 3:
-        Player_GetHandMatrix_1_001C0660(buf, ((O *)gPlayerSeSbss_002022F0), 1, gGameMainSbss_00201E94);
+        Player_GetHandMatrix_1_001C0660((f32 *)buf, (s32)((O *)gPlayerSeSbss_002022F0), 1, (u32)gGameMainSbss_00201E94);
         Mtx_Lerp_2_0015EB20(1.0f - (f32)gPlayerSeSbss_002022F8 / 15.0f, ((O *)gPlayerSeSbss_002022F0), ((O *)gPlayerSeSbss_002022F0), buf);
         gPlayerSeSbss_002022F8++;
         if (gPlayerSeSbss_002022F8 >= 0xF) {
@@ -335,9 +308,8 @@ s32 Player_DropItem_0_001CAC30(void) {
     return 0;
 }
 
-/* Player_PlaceItem_0_001CADF0 */
 
-s32 Player_PlaceItem_0_001CADF0(s32 arg0, M2C_UNK arg1, M2C_UNK arg2) {
+s32 Player_PlaceItem_0_001CADF0(s32 arg0, s32 arg1, s32 arg2) {
     if (gPlayerSeSbss_002022F0 != NULL) {
         ItemObj_Free_1_001AF4A0(gPlayerSeSbss_002022F0);
     }
@@ -353,7 +325,6 @@ s32 Player_PlaceItem_0_001CADF0(s32 arg0, M2C_UNK arg1, M2C_UNK arg2) {
     return -1;
 }
 
-/* Player_ReleaseHeldItem_0_001CAE90 */
 
 void Player_ReleaseHeldItem_0_001CAE90(void) {
     if (gPlayerSeSbss_002022F0 != NULL) {

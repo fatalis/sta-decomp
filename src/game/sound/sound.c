@@ -9,42 +9,24 @@
 typedef struct { s8 on; u8 p1[0xF]; f32 v[4]; s32 x20; u8 p24[0x10]; s32 x34; u8 p38[0x48]; } Snd;
 extern SndCh gSoundBankLoadBss_0022CBC0[];
 extern u8 gSoundSbss_00201ED4[4];
-extern s8 D_0022EC17[];
+extern u8 D_0022EC17[];
 extern u32 gSoundSbss_002022B8;
 extern s32 *gPlayerSbss_002022BC;
 extern s32 D_0022F054[];
-extern s8 D_0022EC15[];
-extern s8 D_0022EBDA[];
+extern u8 D_0022EC15[];
+extern u8 D_0022EBDA[];
 extern s32 D_0022F064[];
 extern Flags8 gSoundBankLoadBss_0022EC40[];
 extern s16 D_0022EC4A[];
 extern s8 D_0022EBC9[];
 extern s8 D_0022EBCB[];
 extern s8 D_00201ED7;
-void Snd_Shutdown_1_0012C380(void);
-u8 Snd_GetStreamFlag_0_0012C400(u32 i);
-void Snd_SetStreamParamF064_0_0012C7A0(s32 arg0);
-void Snd_SetStreamParamF054_0_0012C7B0(s32 arg0);
-void SndBank_UploadIndexed_0_0012E810(s32, s32);
-void Snd_LoadBank_1_0012E3C0(void *);
-void SndEmit_SpawnFromMap_0_0012F9D0(s32);
-s32 SndBank_RegisterSet_0_0012E640(s32, s32);
-s32 SndBank_LoadStep_1_0012ED60(s32, s32);
-s32 SndBank_TransferStep_0_0012EA00(s32, s32);
-s32 Bgm_DrvGetStatus_0_001D8FA0(void);
-void Snd_SetMasterVolume_1_001313C0(u8);
 
-/* Snd_LoadBankWrap_1_0012C1A0 */
 
-/* Snd_LoadBankWrap_1_0012C1A0 */
-/* Snd_LoadBankWrap_1_0012C1A0 */
-/* Snd_LoadBankWrap_1_0012C1A0 */
-/* Snd_LoadBankWrap_1_0012C1A0 */
 void Snd_LoadBankWrap_1_0012C1A0(s32 arg0) {
     Snd_LoadBank_1_0012E3C0(((void *) arg0));
 }
 
-/* Snd_CountActiveVoices_1_0012C1B0 */
 s32 Snd_CountActiveVoices_1_0012C1B0(void)
 {
     s32 i;
@@ -56,8 +38,6 @@ s32 Snd_CountActiveVoices_1_0012C1B0(void)
     return n;
 }
 
-/* SndCh_StopAllUnlooped_1_0012C210 */
-/* SndCh_StopAllUnlooped_1_0012C210 */
 void SndCh_StopAllUnlooped_1_0012C210(void)
 {
     s32 i;
@@ -67,7 +47,6 @@ void SndCh_StopAllUnlooped_1_0012C210(void)
     }
 }
 
-/* SndCh_ResumePaused_1_0012C260 */
 
 void SndCh_ResumePaused_1_0012C260(void)
 {
@@ -81,7 +60,6 @@ void SndCh_ResumePaused_1_0012C260(void)
     }
 }
 
-/* SndCh_PauseAll_1_0012C2C0 */
 
 void SndCh_PauseAll_1_0012C2C0(void)
 {
@@ -94,9 +72,7 @@ void SndCh_PauseAll_1_0012C2C0(void)
     }
 }
 
-/* Snd_StopAll_1_0012C320 */
 
-/* Snd_StopAll_1_0012C320 */
 void Snd_StopAll_1_0012C320(void)
 {
     s32 i;
@@ -108,7 +84,6 @@ void Snd_StopAll_1_0012C320(void)
     }
 }
 
-/* Snd_Shutdown_1_0012C380 */
 void Snd_Shutdown_1_0012C380(void) {
     s32 var_16;
 
@@ -126,15 +101,12 @@ void Snd_Shutdown_1_0012C380(void) {
     } while (var_16 < 4);
 }
 
-/* Snd_GetStreamFlag_0_0012C400 */
-u8 Snd_GetStreamFlag_0_0012C400(u32 i) { if (i >= 4) return 0; return gSoundSbss_00201ED4[i]; }
+s32 Snd_GetStreamFlag_0_0012C400(u32 i) { if (i >= 4) return 0; return gSoundSbss_00201ED4[i]; }
 
-/* Snd_SetMuteFlag_0_0012C430 */
 void Snd_SetMuteFlag_0_0012C430(void) {
     (*D_0022EC17) = 1;
 }
 
-/* SndCh_OffsetPositions_1_0012C440 */
 void SndCh_OffsetPositions_1_0012C440(f32 *a) {
     s32 n = 0x3F;
     Snd *s = gSoundBankLoadBss_0022CBC0;
@@ -144,9 +116,7 @@ void SndCh_OffsetPositions_1_0012C440(f32 *a) {
     }
 }
 
-/* Snd_UpdateStreams_0_0012C4D0 */
 
-/* Snd_UpdateStreams_0_0012C4D0 */
 s32 Snd_UpdateStreams_0_0012C4D0(void) {
     s32 ret;
 
@@ -197,12 +167,10 @@ skip:
     return ret;
 }
 
-/* Snd_SetFlagEC15_0_0012C6B0 */
 void Snd_SetFlagEC15_0_0012C6B0(void) {
     (*D_0022EC15) = 1;
 }
 
-/* Snd_SetAllPortVolume_0_0012C6C0 */
 
 void Snd_SetAllPortVolume_0_0012C6C0(s32 v)
 {
@@ -212,12 +180,10 @@ void Snd_SetAllPortVolume_0_0012C6C0(s32 v)
         Se_SetPortParam_0_001DA8F0(i, v);
 }
 
-/* Snd_SetSeVolume_1_0012C720 */
 void Snd_SetSeVolume_1_0012C720(s32 arg0) {
     (*D_0022EBDA) = arg0 & 0x7F;
 }
 
-/* Snd_SetBgmVolume_1_0012C730 */
 void Snd_SetBgmVolume_1_0012C730(s32 arg0) {
     u16 temp_16;
 
@@ -229,22 +195,18 @@ void Snd_SetBgmVolume_1_0012C730(s32 arg0) {
     }
 }
 
-/* Snd_SetStreamId_0_0012C790 */
 void Snd_SetStreamId_0_0012C790(s32 arg0) {
     (*gSoundBankLoadBss_0022EC10) = arg0;
 }
 
-/* Snd_SetStreamParamF064_0_0012C7A0 */
-void Snd_SetStreamParamF064_0_0012C7A0(s32 arg0) {
+void Snd_SetStreamParamF064_0_0012C7A0(s32 arg0, s32 unused1) {
     (*D_0022F064) = arg0;
 }
 
-/* Snd_SetStreamParamF054_0_0012C7B0 */
-void Snd_SetStreamParamF054_0_0012C7B0(s32 arg0) {
+void Snd_SetStreamParamF054_0_0012C7B0(s32 arg0, s32 unused1) {
     (*D_0022F054) = arg0;
 }
 
-/* Snd_UpdateBgm_0_0012C7C0 */
 #define SCAN() { \
     s32 j; \
     for (j = 0; j < 4; j++) { \
@@ -319,7 +281,7 @@ s32 Snd_UpdateBgm_0_0012C7C0(void) {
         if (q == NULL) FAIL(D_0022EC43);
         d = q + *(s32 *)q;
         if (d == NULL) FAIL(D_0022EC43);
-        r = SndBank_LoadStep_1_0012ED60((s32)d, 3);
+        r = SndBank_LoadStep_1_0012ED60((Word2B *)((s32)d), 3);
         if (r == 1) {
             DONE(D_0022EC43);
             D_00201ED7 = 1;
@@ -348,7 +310,7 @@ s32 Snd_UpdateBgm_0_0012C7C0(void) {
         if (q == NULL) FAIL(D_0022EC41);
         d = q + *(s32 *)q;
         if (d == NULL) FAIL(D_0022EC41);
-        r = SndBank_LoadStep_1_0012ED60((s32)d, 1);
+        r = SndBank_LoadStep_1_0012ED60((Word2B *)((s32)d), 1);
         if (r == 1) {
             DONE(D_0022EC41);
             D_00201ED5 = 1;

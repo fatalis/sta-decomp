@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 extern GsTextState *gGsText_00201E5C;
 extern s32 gGsTextStyle_00201E60;

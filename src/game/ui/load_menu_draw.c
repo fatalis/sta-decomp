@@ -1,20 +1,17 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
 /* a view of UiElem, not merged */
 typedef struct { s32 idx; u8 pad[0x28]; f32 x2C; f32 x30; u8 pad34[8]; Word1b x3C; } Obj;
 typedef struct { u32 n; UiElem *e; } L;
 typedef struct { s32 x0; L *l; } R;
 R *MenuLayout_Get_1_00189050(s32);
-u8 *MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(Obj *, u8 *, void *, s32);
-void LoadMenu_DrawSlotInfo_2_00192110(void);
+void * MenuLayout_GetSub_1_00189020(s32);
+void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 typedef struct { s32 v[5]; } T5;
 T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
 
-void LoadMenu_DrawList_0_00191CB0(Recca *o) {
+void LoadMenu_DrawList_0_00191CB0(Recca * o) {
     f32 x;
     f32 y;
     Word1b z;
@@ -93,7 +90,7 @@ void LoadMenu_DrawList_0_00191CB0(Recca *o) {
         ob.x30 = y;
         ob.x3C = z;
         if (tbl.v[k = ((s32)gLoadMenuDrawSbss_0020213C + j) % l->n] != -1) {
-            Ui_DrawList_1_001829B0(&ob, t + ob.idx * 8, LoadMenu_DrawSlotInfo_2_00192110, tbl.v[k]);
+            Ui_DrawList_1_001829B0((void *)(&ob), (void *)(t + ob.idx * 8), (void *)(LoadMenu_DrawSlotInfo_2_00192110), tbl.v[k]);
         }
         }
             j++;

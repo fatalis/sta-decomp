@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "sdk/string.h"
@@ -7,32 +6,18 @@
 #include "sdk/libgraph.h"
 typedef struct { s32 x0; u32 x4; u32 x8; u32 xC; } Inf;
 typedef struct { s32 x0; s32 x4; s32 x8; Inf *pC; volatile u16 flags; u16 mode; s32 fd; u32 size; } F;
-typedef struct { s32 x0; volatile u32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_File_Read_2_0015A470;
-typedef struct { s32 x0; char p4[0x10]; s32 fd; s32 x18; } F_File_Close_2_0015AB80;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u16 flags; s16 x12; s32 fd; s32 size; } F_Arc_FindByHash_2_0015ABD0;
 typedef struct { u8 c[4]; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; } E;
 typedef struct { s32 a, b, n, c; E e[1]; } T;
 typedef struct { s32 x0; volatile s32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_Arc_Mount_2_0015AD00;
 extern u8 gFileBss_002F20C0[0x18010];
 extern s32 D_002F20C8[];
-extern F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 F_Arc_FindByHash_2_0015ABD0 gFileBss_0030A0D0[0x10];
 
 extern s32 D_002F20C4[];
-void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1);
-void File_GetSize_1_0015A2F0(void *arg0, s32 *arg1);
-s32 File_GetSectorOrSize_0_0015A300(void *arg0);
-s32 File_GetOffset_0_0015A350(void *arg0);
-s32 File_WaitRead_1_0015A3A0(s8 *a0, s32 a1);
-s32 File_Read_2_0015A470(F_File_Read_2_0015A470 *f, u8 *buf, s32 n, s32 mode);
-void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *f);
 F_Arc_FindByHash_2_0015ABD0* Arc_FindByHash_2_0015ABD0(s32 key);
-void Arc_Mount_2_0015AD00(s8 *arg0, s32 arg1, s32 arg2);
 s32 sceClose(s32);
-void Lz_Decompress_2_00179040(u8 *, u8 *, u32, u32);
-void Lz_DecompressB_1_001797E0(u8 *, u8 *, u32, u32);
 s32 sceIoctl(s32, s32, s32 *);
 s32 sceCdSync(s32);
 void sceLseek(s32, s32, s32);
@@ -42,7 +27,6 @@ s32 sceCdGetError(void);
 s32 sceOpen(s8 *, s32, s32);
 void sceCdSearchFile(s32 *, s8 *);
 
-/* Arc_LoadFileTo_1_0015A080 */
 
 void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1) {
     F *f;
@@ -87,13 +71,13 @@ void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1) {
             n = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (total - done < n) n = total - done;
-            Lz_DecompressB_1_001797E0(arg1, src, step, n);
+            Lz_DecompressB_1_001797E0((u8 *)(arg1), (u8 *)(src), step, n);
             break;
         case 2:
             n = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (total - done < n) n = total - done;
-            Lz_Decompress_2_00179040(arg1, src, step, n);
+            Lz_Decompress_2_00179040((u8 *)(arg1), (u8 *)(src), step, n);
             break;
         default:
             n = 0;
@@ -112,13 +96,13 @@ void Arc_LoadFileTo_1_0015A080(s32 arg0, u8 *arg1) {
     f->x0 = 0;
 }
 
-/* File_GetSize_1_0015A2F0 */
-/* File_GetSize_1_0015A2F0 */
-void File_GetSize_1_0015A2F0(void *arg0, s32 *arg1) {
+void File_GetSize_1_0015A2F0(s32 arg0_in, void * arg1_in) {
+    void * arg0 = (void *)arg0_in;
+    s32 * arg1 = (s32 *)arg1_in;
+
     *arg1 = M2C_FIELD(arg0, s32 *, 0xC);
 }
 
-/* File_GetSectorOrSize_0_0015A300 */
 s32 File_GetSectorOrSize_0_0015A300(void *arg0) {
     s32 temp_3;
 
@@ -133,8 +117,7 @@ s32 File_GetSectorOrSize_0_0015A300(void *arg0) {
     }
 }
 
-/* File_GetOffset_0_0015A350 */
-s32 File_GetOffset_0_0015A350(void *arg0) {
+s32 File_GetOffset_0_0015A350(s32 arg0) {
     s32 temp_3;
 
     temp_3 = M2C_FIELD(arg0, u16 *, 0x10) & 1;
@@ -148,7 +131,6 @@ s32 File_GetOffset_0_0015A350(void *arg0) {
     }
 }
 
-/* File_WaitRead_1_0015A3A0 */
 s32 File_WaitRead_1_0015A3A0(s8 *a0, s32 a1) {
     s32 r = 1;
     if (gFileSbss_00201F88) {
@@ -169,7 +151,6 @@ s32 File_WaitRead_1_0015A3A0(s8 *a0, s32 a1) {
     return r;
 }
 
-/* File_Read_2_0015A470 */
 static inline void seek(F_File_Read_2_0015A470 *f) {
     switch ((s32)f->flags) {
     case 0x100:
@@ -201,7 +182,11 @@ static inline void seek2(F_File_Read_2_0015A470 *f) {
     }
 }
 
-s32 File_Read_2_0015A470(F_File_Read_2_0015A470 *f, u8 *buf, s32 n, s32 mode) {
+s32 File_Read_2_0015A470(void * f_in, s8 * buf_in, u32 n_in, s32 mode) {
+    F_File_Read_2_0015A470 * f = (F_File_Read_2_0015A470 *)f_in;
+    u8 * buf = (u8 *)buf_in;
+    s32 n = (s32)n_in;
+
     u8 sec[0x800];
     u8 sec2[0x800];
     u8 st[4];
@@ -353,7 +338,6 @@ nm:
     goto rd;
 }
 
-/* File_Close_2_0015AB80 */
 void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *f)
 {
     if (f->fd >= 0) {
@@ -364,9 +348,7 @@ void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *f)
     f->x0 = 0;
 }
 
-/* Arc_FindByHash_2_0015ABD0 */
 
-/* Arc_FindByHash_2_0015ABD0 */
 static inline F_Arc_FindByHash_2_0015ABD0 *findFree_Arc_FindByHash_2_0015ABD0(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -408,7 +390,6 @@ F_Arc_FindByHash_2_0015ABD0 *Arc_FindByHash_2_0015ABD0(s32 key) {
     return f;
 }
 
-/* Arc_Mount_2_0015AD00 */
 static inline F_Arc_Mount_2_0015AD00 *findFree_Arc_Mount_2_0015AD00(void) {
     s32 i;
     for (i = 0; i < 16; i++) {

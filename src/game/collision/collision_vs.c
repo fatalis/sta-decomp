@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/collision.h"
 #include "game/collision_mesh.h"
 #include "game/data.h"
@@ -10,12 +9,8 @@ typedef struct { Vec v; u8 p10[0x20]; } Tri;
 typedef struct { Vec a; Vec b; u8 p20[0x20]; } Res;
 typedef struct { Vec a; Vec b; s32 x20; u16 *x24; Item *x28; Tri *x2C; s32 x30; s32 x34; s32 x38; } Out_Coll_RayVsMesh_1_0014DDE0;
 typedef struct { u8 b[0x20]; } Box;
-s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag);
-s32 Coll_RayVsAabb_1_0014F0C0(void *, void *, f32, void *);
-s32 Coll_TestTriangle_1_00152D90(Res *, Ray *, Vec *, Tri *, Mtx *, s32, s32);
-s32 Coll_SweptVsTriangle_1_0014F520(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, s32 *);
+s32 Coll_TestTriangle_1_00152D90(void *, void *, void *, void *, void *, s32, s32);
 
-/* Coll_RayVsMesh_1_0014DDE0 */
 
 s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
@@ -83,7 +78,7 @@ s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 ba
                 v->w = 1.0f;
                 sceVu0ApplyMatrix(v, m, v);
                 if (D_00222A16[0] != -1 && i != D_00222A16[0]) continue;
-                if (Coll_TestTriangle_1_00152D90(&res, ray, tri, t, m, i, c0) && res.a.w < best) {
+                if (Coll_TestTriangle_1_00152D90((void *)(&res), (void *)(ray), (void *)(tri), (void *)(t), (void *)(m), i, c0) && res.a.w < best) {
                     best = res.a.w;
                     sceVu0CopyVector(&out->a, &res.a);
                     sceVu0CopyVector(&out->b, &res.b);
@@ -100,7 +95,6 @@ s32 Coll_RayVsMesh_1_0014DDE0(Out_Coll_RayVsMesh_1_0014DDE0 *out, Hdr *h, s32 ba
     return ret;
 }
 
-/* Coll_CapsuleVsMesh_1_0014E230 */
 
 s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *base, CollisionVector o1, CollisionVector o2, Mtx *m, u8 mask, u8 flag) {
     Mtx m250;
@@ -170,7 +164,7 @@ s32 Coll_CapsuleVsMesh_1_0014E230(CollMeshHit *out, CollMeshOffsets lst, u8 *bas
                                     sceVu0ApplyMatrix(&v150, &m210, s2 + 0x10);
                                     sceVu0Normalize(&v150, &v150);
                                     v150.w = 0.0f;
-                                    if (Coll_SweptVsTriangle_1_0014F520(&hit[0], &S[0], &S[1], t, &v150, k, f2, &x29C)) {
+                                    if (Coll_SweptVsTriangle_1_0014F520((Vec *)(&hit[0]), (Vec *)(&S[0]), (Vec *)(&S[1]), (Vec *)(t), (Vec *)(&v150), k, f2, (f32 *)(&x29C))) {
                                         sceVu0CopyVector(&S[1], &hit[0]);
                                         S[1].w = 1.0f;
                                         sceVu0CopyVector(&out->contact[0], &hit[0]);

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 
 typedef struct { char pad[8]; u16 h; } T;

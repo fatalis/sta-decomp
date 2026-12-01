@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game/sound.h"
 
 /* The sound-effect tables at D_004BA500, as this function reads them. */
 typedef struct { s32 x0; s32 x4; s32 x8; s32 statusWord; } SePort;
@@ -16,8 +16,6 @@ typedef struct {
 
 extern SeTables D_004BA500;
 extern u32 gBgmBss_004BA000[];
-s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void *m);
-s32 *SndDrv_GetRecvBuffer_1_001D8340(void);
 
 /* Fetch the driver's voice status and mark every voice that was playing
  * (state 1) and whose status bit has dropped as finished (-1). */

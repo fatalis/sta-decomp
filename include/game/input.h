@@ -14,4 +14,8 @@ void Vibe_StartB_0_0015FE20(f32, f32, f32, f32, f32);
 void Vibe_StopAll_1_00160300(void);
 void Vibe_Update_1_0015FEB0(s32, f32);
 
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+void Input_Init_2_0015FC60(void);
+void Input_Poll_2_0015FC10(void);
+
 #endif

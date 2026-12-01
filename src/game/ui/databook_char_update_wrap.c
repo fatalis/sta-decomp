@@ -1,38 +1,27 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/ui.h"
 #include "game/data.h"
 #include "game/save.h"
-#include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "game/item.h"
+InventoryEntry *Inventory_GetEntry_1_001CC3F0(s16);
 typedef UiArg Arg;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Word3B e[1]; } Tbl;
 extern Qword2 gDatabookCharUpdateWrapData_001F2EC0;
 void DbChar_Update_0_00196940(Rec10c *arg0);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-Tbl* DbChar_GetCount_0_001958C0(void);
-void DbChar_GetListName_1_00196C50(void);
-void DbCharProc_Pos_0_00196CB0(void);
 
-/* DbCharProc_DrawInfo_0_00196330 */
 typedef struct { u8 pad0[0x54]; Rec30d *x54; u8 pad58[4]; Rec30d *x5C; } Sub_DbCharProc_DrawInfo_0_00196330;
 typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbCharProc_DrawInfo_0_00196330;
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo_0_00196330 *MenuLayout_GetSub_1_00189020(s32);
-Byte1 *Inventory_GetEntry_1_001CC3F0(s16);
-s32 Item_GetCategory_0_001AFBD0(s32);
 ItemDefinition *Item_GetTable_1_001AFC90(void);
-void Ui_DrawWindow_0_00183650(Win_DbCharProc_DrawInfo_0_00196330 *);
 extern u8 gDbCharProcDrawInfoBss_004A13A0[0x40];
 extern s32 gDbCharProcDrawInfoSbss_00202188;
 typedef union { f32 raw[0x8]; SpriteRect v; } U_gDbCharProcDrawInfoData_001F2EE0;
 extern U_gDbCharProcDrawInfoData_001F2EE0 gDbCharProcDrawInfoData_001F2EE0;
-void DbCharProc_DrawInfo_0_00196330(Rec40h *o, s32 a1, u32 mode, s32 a3) {
+void DbCharProc_DrawInfo_0_00196330(Rec40h * o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = gDbCharProcDrawInfoData_001F2EE0.v;
     s8 buf[0x100] = {0};
     Word1b col;
@@ -145,13 +134,10 @@ void DbCharProc_DrawInfo_0_00196330(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     }
 }
 
-/* DbChar_UpdateWrap_0_00196930 */
-/* DbChar_UpdateWrap_0_00196930 */
 void DbChar_UpdateWrap_0_00196930(s32 arg0) {
     DbChar_Update_0_00196940((void *) arg0);
 }
 
-/* DbChar_Update_0_00196940 */
 
 void DbChar_Update_0_00196940(Rec10c *arg0) {
     Qword2 q;
@@ -170,7 +156,7 @@ void DbChar_Update_0_00196940(Rec10c *arg0) {
     switch (arg0->x0) {
     case 0x19:
         gDatabookCharUpdateWrapBss_004A13E0[0] = 0;
-        t = DbChar_GetCount_0_001958C0();
+        t = (Tbl *)DbChar_GetCount_0_001958C0();
         gDatabookCharUpdateWrapSbss_0020218C = 0;
         e = t->e;
         for (i = 0; i < t->n; i++, e++) {
@@ -181,7 +167,7 @@ void DbChar_Update_0_00196940(Rec10c *arg0) {
             }
             gDatabookCharUpdateWrapSbss_0020218C++;
         }
-        t2 = DbChar_GetCount_0_001958C0();
+        t2 = (Tbl *)DbChar_GetCount_0_001958C0();
         if (t2 == 0) {
             break;
         }

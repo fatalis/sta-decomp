@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/collision.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
@@ -18,14 +17,9 @@ typedef struct { u8 pad[0xE]; s16 hE; Vec v10; Vec v20; } S1;
 typedef struct { Vec v0; Vec v10; s32 x20; s32 x24; s32 x28; S1 *x2C; u8 pad30[0xC]; s32 x3C; } H_Coll_TestCellTriangles_1_00152700;
 typedef struct { f32 v[3]; } F3;
 extern s32 gGameMainSbss_00201E94;
-void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s32 *pcnt, s32 x6, s32 x7, Ctx *ctx, s32 skip);
 s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt, s32 max, H_Coll_TestCellTriangles_1_00152700 **cur, Vec *out, Vec *out1, Vec *tri,
                   s32 x24, s32 x28, S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C);
-s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 flag);
-s32 Coll_SphereVsPlane_1_00150C00(Vec *, Vec *, Vec *, Vec *, f32 *, f32 *);
-void Coll_CapsuleVsRay_1_001511C0(Vec *, Vec *, Vec *, Vec *, Vec *, f32 *);
 
-/* Coll_QueryMapCells_0_001520E0 */
 static inline s32 inr(Vec *c, f32 r) { r *= r; return sceVu0InnerProduct(c, c) <= r; }
 
 void Coll_QueryMapCells_0_001520E0(Vec *o, A0 *a, Ray *ray, u8 mask, s32 mode, s32 *pcnt, s32 x6, s32 x7, Ctx *ctx, s32 skip) {
@@ -124,8 +118,6 @@ out:
     }
 }
 
-/* Coll_TestCellTriangles_1_00152700 */
-/* Coll_TestCellTriangles_1_00152700 */
 F3 D_001F2020 = { 2.0f, 2.0f, 2.0f };
 F3 D_001F2030 = { 2.0f, 2.0f, 2.0f };
 
@@ -167,7 +159,7 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
         sceVu0ScaleVector(&D, &D, -1.0f);
     }
     D.w = s1->v10.w;
-    if (!Coll_SphereVsPlane_1_00150C00(s3, &P, &D, &Q, &tA, &tB)) return 0;
+    if (!Coll_SphereVsPlane_1_00150C00((Sph *)(s3), (Vec *)(&P), (Vec *)(&D), (Vec *)(&Q), (f32 *)(&tA), (f32 *)(&tB))) return 0;
     sceVu0SubVector(&G[0], &tri[0], &Q);
     sceVu0SubVector(&G[2], &tri[1], &Q);
     sceVu0SubVector(&G[1], &tri[2], &Q);
@@ -208,9 +200,9 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
     d = D_001F2030;
     sum = 2.0f;
     k = -1;
-    Coll_CapsuleVsRay_1_001511C0(s3, a, &E[0], &R[0], &S[0], &d.v[0]);
-    Coll_CapsuleVsRay_1_001511C0(s3, b, &E[1], &R[1], &S[1], &d.v[1]);
-    Coll_CapsuleVsRay_1_001511C0(s3, c, &E[2], &R[2], &S[2], &d.v[2]);
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(a), (Vec *)(&E[0]), (Vec *)(&R[0]), (Vec *)(&S[0]), (f32 *)(&d.v[0]));
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(b), (Vec *)(&E[1]), (Vec *)(&R[1]), (Vec *)(&S[1]), (f32 *)(&d.v[1]));
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(c), (Vec *)(&E[2]), (Vec *)(&R[2]), (Vec *)(&S[2]), (f32 *)(&d.v[2]));
     if (d.v[0] < 2.0f) { sum = d.v[0]; k = 0; }
     if (d.v[1] < sum) { sum = d.v[1]; k = 1; }
     if (d.v[2] < sum) { sum = d.v[2]; k = 2; }
@@ -247,7 +239,6 @@ s32 Coll_TestCellTriangles_1_00152700(H_Coll_TestCellTriangles_1_00152700 *h, s3
     return 0;
 }
 
-/* Coll_TestTriangle_1_00152D90 */
 
 s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s32 idx, s32 flag) {
     Vec P;
@@ -277,7 +268,7 @@ s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s3
         sceVu0ScaleVector(&D, &D, -1.0f);
     }
     D.w = s1->v10.w;
-    if (!Coll_SphereVsPlane_1_00150C00(s3, &P, &D, &Q, &tA, &tB)) return 0;
+    if (!Coll_SphereVsPlane_1_00150C00((Sph *)(s3), (Vec *)(&P), (Vec *)(&D), (Vec *)(&Q), (f32 *)(&tA), (f32 *)(&tB))) return 0;
     sceVu0SubVector(&E[0], &tri[0], &Q);
     sceVu0SubVector(&E[2], &tri[1], &Q);
     sceVu0SubVector(&E[1], &tri[2], &Q);
@@ -307,9 +298,9 @@ s32 Coll_TestTriangle_1_00152D90(Vec *out, Vec *s3, Vec *tri, S1 *s1, Mtx *m, s3
     c = &tri[(idx + 2) % 3];
     sceVu0SubVector(&E[1], c, b);
     sceVu0SubVector(&E[2], a, c);
-    Coll_CapsuleVsRay_1_001511C0(s3, a, &E[0], &R[0], &S[0], &d.v[0]);
-    Coll_CapsuleVsRay_1_001511C0(s3, b, &E[1], &R[1], &S[1], &d.v[1]);
-    Coll_CapsuleVsRay_1_001511C0(s3, c, &E[2], &R[2], &S[2], &d.v[2]);
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(a), (Vec *)(&E[0]), (Vec *)(&R[0]), (Vec *)(&S[0]), (f32 *)(&d.v[0]));
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(b), (Vec *)(&E[1]), (Vec *)(&R[1]), (Vec *)(&S[1]), (f32 *)(&d.v[1]));
+    Coll_CapsuleVsRay_1_001511C0((Rec20 *)(s3), (Vec *)(c), (Vec *)(&E[2]), (Vec *)(&R[2]), (Vec *)(&S[2]), (f32 *)(&d.v[2]));
     if (d.v[0] < 2.0f) { best = d.v[0]; k = 0; }
     if (d.v[1] < best) { best = d.v[1]; k = 1; }
     if (d.v[2] < best) { best = d.v[2]; k = 2; }

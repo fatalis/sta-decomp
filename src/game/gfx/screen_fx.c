@@ -46,7 +46,7 @@ extern U_WeatherState gWeatherState_002F19B0;
 extern f32 gScreenFxBss_002F2070[];
 extern u64 gScreenFxUpdateSbss_00201F78;
 extern f32 gSoundEmitterBss_002F16C0[];
-extern f32 gGameMainBss_002F1840[];
+extern u8 gGameMainBss_002F1840[];
 extern f32 gScreenFxBss_002F19E0[];
 typedef struct { unsigned char : 7; unsigned char f : 1; char pad[15]; } View_screen_fx;
 extern s16 gScreenFxBss_002F1A64[];
@@ -82,39 +82,16 @@ extern s32 gScreenFxBss_002F19D8[];
 extern s32 gScreenFxBss_002F19DC[];
 typedef struct { unsigned char : 6; unsigned char f : 1; char pad[15]; } View_ScreenFx_EnableWeather_0_00159500;
 typedef struct { unsigned char : 5; unsigned char f : 1; char pad[15]; } View_ScreenFx_GetParamsA_0_00159590;
-void ScreenFx_DrawTint_0_00157320(s32 a0);
-s32* Weather_GetState_0_00157620(void);
-void Weather_Update_0_00157D50(f32 dt);
-void Weather_RespawnParticle_0_00157FE0(u8 a0);
-void ScreenFx_DrawRadialBlur_0_001580E0(P *p);
-void ScreenFx_DrawMotionBlur_0_00158900(Arg *a0);
-void ScreenFx_DrawShift_0_00158BF0(s32 dx, s32 dy);
-void ScreenFx_DrawColorFilter_0_00158EE0(f32 *c);
-void ScreenFx_ProjectPoint_0_00159160(s32 *arg0, s32 *arg1);
-void ScreenFx_SetFlashParams_0_00159340(u8 a0, u8 a1, u8 a2, u8 a3, s16 a4, u8 a5);
-void ScreenFx_SetFadeTarget_0_00159400(s32 *arg0, f32 fparg0);
-void ScreenFx_SetFadeColor_0_00159460(s32 arg0);
-s32* ScreenFx_EnableWeather_0_00159500(s32 on);
-s32* ScreenFx_GetParamsA_0_00159590(int v);
-s32* ScreenFx_GetParamsB_0_001595C0(int v);
-s32* ScreenFx_GetParamsC_0_00159620(int v);
-s32* ScreenFx_GetParamsD_0_00159650(int v);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
 void memcpy(Rec4B (*)[11], Rec4B (*)[11], s32);
-u32 Rand_Next_3_0015ED20(void);
+s32 Rand_Next_3_0015ED20(void);
 void memset(void *, s32, s32);
-void Draw_Sprite_1_00155BD0(void *);
 void sceVu0ApplyMatrix(f32 *, f32 *, f32 *);
 void sceVu0InversMatrix(f32 *, f32 *);
 void sceVu0CopyMatrix(f32 *, f32 *);
 void sceVu0CopyVector(void *, void *);
-M2C_UNK sceVu0InterVector(f32, s8 *, M2C_UNK *, M2C_UNK *);
-void Weather_Draw_0_00157630(void);
+s32 sceVu0InterVector(f32, s8 *, s32 *, s32 *);
 
-/* ScreenFx_DrawTint_0_00157320 */
-/* ScreenFx_DrawTint_0_00157320 */
 static inline s32 wd(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawTint_0_00157320(s32 a0) {
@@ -133,7 +110,7 @@ void ScreenFx_DrawTint_0_00157320(s32 a0) {
     GsPkt_SetReg_3_001543E0(0x40, v | (__fixunssfdi(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg_3_001543E0(0x47, 0x32001);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(0x20);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(0x20);
     q.q = 0;
     q.w[0] = 0x1000001F;
     q.w[3] = 0x5000001F;
@@ -167,13 +144,11 @@ void ScreenFx_DrawTint_0_00157320(s32 a0) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* Weather_GetState_0_00157620 */
 
-s32 *Weather_GetState_0_00157620(void) {
+f32 * Weather_GetState_0_00157620(void) {
     return gScreenFxBss_002F1AE0;
 }
 
-/* Weather_Draw_0_00157630 */
 static inline void WeatherQ_SetXY(Qword *q, s32 y, s32 x) { q->w[0] = x; q->w[1] = y; }
 static inline void WeatherQ_SetUV(Qword *q, s32 y, s32 x, s32 gy, s32 gx) { q->w[0] = x + gx; q->w[1] = y + gy; }
 /* a grid coordinate blended between the two grids */
@@ -197,7 +172,7 @@ void Weather_Draw_0_00157630(void) {
     GsPkt_SetReg_3_001543E0(0x47, 0x31001);
     GsPkt_SetReg_3_001543E0(0x40, ((u64)0xDF0000 << 32) | 0x27F0000);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(9);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(9);
     q.q = 0;
     q.w[0] = 0x10000008;
     q.w[3] = 0x50000008;
@@ -247,7 +222,7 @@ void Weather_Draw_0_00157630(void) {
     for (i = 0; i < 7; i++) {
         for (j = 0; j < 10; j++) {
             Qword t;
-            p = GsPkt_Alloc_3_00154A80(0xB);
+            p = (Qword *)GsPkt_Alloc_3_00154A80(0xB);
             t.q = 0;
             t.w[0] = 0x1000000A;
             t.w[3] = 0x5000000A;
@@ -279,11 +254,9 @@ void Weather_Draw_0_00157630(void) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* Weather_Update_0_00157D50 */
 
-/* Weather_Update_0_00157D50 */
 
-void Weather_Update_0_00157D50(f32 dt) {
+s32 Weather_Update_0_00157D50(f32 dt) {
     u8 l;
     u8 j;
     u8 i;
@@ -325,9 +298,10 @@ void Weather_Update_0_00157D50(f32 dt) {
     }
 }
 
-/* Weather_RespawnParticle_0_00157FE0 */
 
-void Weather_RespawnParticle_0_00157FE0(u8 a0) {
+void Weather_RespawnParticle_0_00157FE0(s32 a0_in) {
+    u8 a0 = (u8)a0_in;
+
     u8 j;
     u8 i;
 
@@ -346,7 +320,6 @@ void Weather_RespawnParticle_0_00157FE0(u8 a0) {
     }
 }
 
-/* ScreenFx_DrawRadialBlur_0_001580E0 */
 void ScreenFx_DrawRadialBlur_0_001580E0(P *p) {
     Buf b;
     u64 tex, frame, sc;
@@ -471,7 +444,6 @@ void ScreenFx_DrawRadialBlur_0_001580E0(P *p) {
     }
 }
 
-/* ScreenFx_DrawMotionBlur_0_00158900 */
 
 void ScreenFx_DrawMotionBlur_0_00158900(Arg *a0) {
     Buf b;
@@ -530,7 +502,6 @@ void ScreenFx_DrawMotionBlur_0_00158900(Arg *a0) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawShift_0_00158BF0 */
 
 void ScreenFx_DrawShift_0_00158BF0(s32 dx, s32 dy) {
     Buf b;
@@ -596,7 +567,6 @@ void ScreenFx_DrawShift_0_00158BF0(s32 dx, s32 dy) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawColorFilter_0_00158EE0 */
 
 void ScreenFx_DrawColorFilter_0_00158EE0(f32 *c) {
     S s;
@@ -620,7 +590,6 @@ void ScreenFx_DrawColorFilter_0_00158EE0(f32 *c) {
     Draw_Sprite_1_00155BD0(&s);
 }
 
-/* ScreenFx_ProjectPoint_0_00159160 */
 void ScreenFx_ProjectPoint_0_00159160(s32 *arg0, s32 *arg1) {
     Qword c;
     f32 m[16];
@@ -659,14 +628,12 @@ void ScreenFx_ProjectPoint_0_00159160(s32 *arg0, s32 *arg1) {
     sceVu0CopyMatrix(gScreenFxBss_002F2080, gSoundEmitterBss_002F16C0);
 }
 
-/* ScreenFx_SetEnabled_0_00159310 */
 void ScreenFx_SetEnabled_0_00159310(int v)
 {
     ((View_screen_fx *)gScreenFxBss_002F2078)->f = v;
 }
 
-/* ScreenFx_SetFlashParams_0_00159340 */
-void ScreenFx_SetFlashParams_0_00159340(u8 a0, u8 a1, u8 a2, u8 a3, s16 a4, u8 a5) {
+void ScreenFx_SetFlashParams_0_00159340(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5) {
     gScreenFxBss_002F1A64[0] = 0x100;
     D_002F1A66[0] = 0x100;
     gScreenFxBss_002F1A68[0] = a1;
@@ -687,7 +654,6 @@ void ScreenFx_SetFlashParams_0_00159340(u8 a0, u8 a1, u8 a2, u8 a3, s16 a4, u8 a
     D_002F1A7F[0] = 1;
 }
 
-/* ScreenFx_SetFadeTarget_0_00159400 */
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
 void ScreenFx_SetFadeTarget_0_00159400(s32 *arg0, f32 fparg0) {
@@ -697,16 +663,14 @@ void ScreenFx_SetFadeTarget_0_00159400(s32 *arg0, f32 fparg0) {
     (*gScreenFxBss_002F1AD0) = 0;
 }
 
-/* ScreenFx_SetFadeColor_0_00159460 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 extern s32 D_002F1A50[];
 
-void ScreenFx_SetFadeColor_0_00159460(s32 arg0) {
+void ScreenFx_SetFadeColor_0_00159460(f32 * arg0) {
     (*gScreenFxBss_002F1A48) = 2;
     sceVu0CopyVector(D_002F1A50, (void *)arg0);
 }
 
-/* ScreenFx_InitEntry_0_00159480 */
 void ScreenFx_InitEntry_0_00159480(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0) = 0x182;
     M2C_FIELD(arg0, s8 *, 0x1A) = 2;
@@ -729,10 +693,8 @@ void ScreenFx_InitEntry_0_00159480(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x1E) = 0;
 }
 
-/* ScreenFx_EnableWeather_0_00159500 */
 
-s32 *ScreenFx_EnableWeather_0_00159500(s32 on)
-{
+s32 * ScreenFx_EnableWeather_0_00159500(s32 on) {
     s32 v = on != 0;
     if (v && !((View_ScreenFx_EnableWeather_0_00159500 *)gScreenFxBss_002F2078)->f) {
         Weather_RespawnParticle_0_00157FE0(0);
@@ -743,46 +705,36 @@ s32 *ScreenFx_EnableWeather_0_00159500(s32 on)
     return gScreenFxBss_002F1AE0;
 }
 
-/* ScreenFx_GetParamsA_0_00159590 */
 
-s32 *ScreenFx_GetParamsA_0_00159590(int v)
-{
+s32 * ScreenFx_GetParamsA_0_00159590(int v) {
     ((View_ScreenFx_GetParamsA_0_00159590 *)gScreenFxBss_002F2078)->f = v != 0;
     return gScreenFxBss_002F1A80;
 }
 
-/* ScreenFx_GetParamsB_0_001595C0 */
 
-s32 *ScreenFx_GetParamsB_0_001595C0(int v)
-{
+s32 * ScreenFx_GetParamsB_0_001595C0(int v) {
     ((Rec10G *)gScreenFxBss_002F2078)->f = v != 0;
     return gScreenFxBss_002F1A60;
 }
 
-/* ScreenFx_SetEnabledB_0_001595F0 */
 
 void ScreenFx_SetEnabledB_0_001595F0(int v)
 {
     ((Rec10 *)gScreenFxBss_002F2078)->f = v != 0;
 }
 
-/* ScreenFx_GetParamsC_0_00159620 */
 
-s32 *ScreenFx_GetParamsC_0_00159620(int v)
-{
+s32 * ScreenFx_GetParamsC_0_00159620(int v) {
     ((Rec10H *)gScreenFxBss_002F2078)->f = v != 0;
     return D_002F19CC;
 }
 
-/* ScreenFx_GetParamsD_0_00159650 */
 
-s32 *ScreenFx_GetParamsD_0_00159650(int v)
-{
+s32 * ScreenFx_GetParamsD_0_00159650(int v) {
     ((Rec10B *)gScreenFxBss_002F2078)->f = v != 0;
     return gScreenFxBss_002F19C0;
 }
 
-/* ScreenFx_DrawAll_2_00159680 */
 
 void ScreenFx_DrawAll_2_00159680(void) {
     s32 sp1C;

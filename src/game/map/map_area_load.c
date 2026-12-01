@@ -7,6 +7,9 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+#include "game/map_object.h"
+#include "game/math.h"
+#include "game/core.h"
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; s16 x1A; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E_Map_OnAreaLoaded_0_001B6800;
 typedef struct { f32 x, y, z, w; f32 x10[3]; f32 x1C; u8 pad20[2]; u8 x22; u8 pad23[0xD]; } E2;
@@ -25,36 +28,17 @@ extern s32 gMapAreaLoadSbss_002022B4;
 extern f32 gMapAreaLoadData_001F3850[4];
 extern f32 gPlayerData_001F3860[4];
 extern f32 gPlayerData_001F3870[0x4];
-void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1);
-void Map_OnAreaLoadedWrap_1_001B6FB0(s32 *arg0);
-void Map_LoadTextures_0_001B6FC0(u8 **arg0);
-void Map_GetFile_2_001B7050(s32 n, char *name, s32 *size);
-s32** Map_AllocAreaBuf_1_001B70E0(s32 n);
-void Map_SetupPointLights_0_001B7190(O *o, s32 a);
-s32 Map_FindChunk_0_001B6190(MapObjArea *, s32, s32);
-void Sfx_LoadStam_1_00169D70(s32 *, void *, s32);
-void *Pool_Alloc_3_001288C0(s32, s32);
-void Map_ResetArea_1_001B4F20(MapObjArea *);
-MdlInst** Mdl_CreateInstance_0_00174230(s32, MdlRes **, s32, s32);
-u8* Mdl_GetFrameData_0_001715B0(MdlInst **);
-void Mtx_Compose_2_00173FD0(void *, f32 *, f32 *, f32 *);
-void Mdl_UpdateBoneMatricesCur_0_00171540(MdlInst *, Mtx *);
-void Map_InitObjects_0_001B6130(MapObjArea *);
-void MapObj_Create_0_001BB8A0(s32, MapObjArea *, s32);
-void Map_SpawnItems_0_001B5FB0(MapObjArea *, s32);
-void Map_SpawnSfx_0_001B5CA0(MapObjArea *);
-s32 Glow_Add_0_0015DBF0(u8, f32 *, void *, f32, f32);
-void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-void Script_InitContext_1_00166F90(s32 *, s32, s32, s32);
+s32 Sfx_LoadStam_1_00169D70(void *, void *, u32);
+void * Pool_Alloc_3_001288C0(void *, s32);
+MdlInst ** Mdl_CreateInstance_0_00174230(s32 *, MdlRes **, s32, s32);
+void * Mdl_GetFrameData_0_001715B0(void *);
+void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
+void Fog_BuildPlanes_0_0015CD30(O *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
+void Script_InitContext_1_00166F90(void *, s32, s32, u32);
 void Script_SendEvent_2_00166F80(s32, s32, s32);
-s32 File_HashName_3_00159D10(char *name);
-s32 Arc_FindByHash_2_0015ABD0(s32 a);
-s32 File_GetSectorOrSize_0_0015A300(s32 h);
-void File_Close_2_0015AB80(s32 h);
-void PointLight_Add_0_0015C730(s32, Vec *, f32, f32, f32, f32, u8, u8, u8, u8, u16, u8);
-T* LightGroup_Get_0_0015B900(s32 i);
+void * Arc_FindByHash_2_0015ABD0(s32);
+void File_Close_2_0015AB80(void *);
 
-/* Map_OnAreaLoaded_0_001B6800 */
 
 void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     f32 v[4];
@@ -77,22 +61,22 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     s32 *o;
     E2 *f;
 
-    r = Map_FindChunk_0_001B6190(a, *(*a->res)->basep, *(*a->res)->basep);
-    Sfx_LoadStam_1_00169D70((*a->res)->basep, a->xB4, 0x20);
+    r = (s32)Map_FindChunk_0_001B6190(a, *(*a->res)->basep, *(*a->res)->basep);
+    Sfx_LoadStam_1_00169D70((void *)((*a->res)->basep), (void *)(a->xB4), 0x20);
     sz = ((a->x6C + a->x70 + a->x72) * 8 + 15) & ~15; sz = (sz + a->entryCount * 0x80 + 15) & ~15;
     sz += a->x74 * 0xA0;
     sz += a->x80 * 0x10 + (a->x76 * 4 + a->x78 * 8);
-    ((s32 *)a->x8) = Pool_Alloc_3_001288C0(D_002022C4, sz);
+    ((s32 *)a->x8) = Pool_Alloc_3_001288C0((void *)(D_002022C4), sz);
     memset((void *)*((s32 *)a->x8), 0, sz);
     Map_ResetArea_1_001B4F20(a);
     saved = gSfxAllSbss_00201F2C;
-    ((P8 *)a->x178)[0].obj = Mdl_CreateInstance_0_00174230(gMapAreaLoadSbss_002022D0, a->res, -1, a->x6C);
+    ((P8 *)a->x178)[0].obj = Mdl_CreateInstance_0_00174230((s32 *)(gMapAreaLoadSbss_002022D0), (MdlRes **)(a->res), (s32)(-1), a->x6C);
     sceVu0CopyVector((u8 *)*((P8 *)a->x178)[0].obj + 0x30, &a->offset);
     (*((P8 *)a->x178)[0].obj)->x24.f.b2 = 0;
     j = 0;
     do {
         gSfxAllSbss_00201F2C = j;
-        m = Mdl_GetFrameData_0_001715B0(((P8 *)a->x178)[0].obj);
+        m = (u8 *)Mdl_GetFrameData_0_001715B0((void *)(((P8 *)a->x178)[0].obj));
         sceVu0CopyMatrix(m + 0x140, &gMatrixFromData_001F2170);
         sceVu0CopyMatrix(m + 0xC0, &gMatrixFromData_001F2170);
         m[0x1F0] = 0xFF;
@@ -109,7 +93,7 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
             rot[3] = 0.0f;
             scl[3] = 1.0f;
             b = (u8 *)&((Byte320 *)m)[i + 1];
-            Mtx_Compose_2_00173FD0(b + 0x140, pos, rot, scl);
+            Mtx_Compose_2_00173FD0((Mtx *)(b + 0x140), (Vec *)(pos), (Vec *)(rot), (Vec *)(scl));
             e = &((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i];
             for (k = 0; k < 3; k++) {
                 pos2[k] = (&e->x)[k];
@@ -119,7 +103,7 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
             pos2[3] = 1.0f;
             rot2[3] = 0.0f;
             scl2[3] = 1.0f;
-            Mtx_Compose_2_00173FD0(b + 0xC0, pos2, rot2, scl2);
+            Mtx_Compose_2_00173FD0((Mtx *)(b + 0xC0), (Vec *)(pos2), (Vec *)(rot2), (Vec *)(scl2));
             if (((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i].x18 == -1) m[i * 0x140 + 0x330] = 0xFF; else m[i * 0x140 + 0x330] = ((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i].x18;
             if (((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i].x1A == -1) m[i * 0x140 + 0x332] = 0xFF; else m[i * 0x140 + 0x332] = ((E_Map_OnAreaLoaded_0_001B6800 *)a->x134)[i].x1A;
             m[i * 0x140 + 0x331] = 0;
@@ -134,7 +118,7 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     }
     Map_InitObjects_0_001B6130(a);
     MapObj_Create_0_001BB8A0(gMapAreaLoadSbss_002022D0, a, r);
-    Map_SpawnItems_0_001B5FB0(a, a1);
+    Map_SpawnItems_0_001B5FB0((s8 *)(a), a1);
     Map_SpawnSfx_0_001B5CA0(a);
     sceVu0CopyVector(v, &a->offset);
     for (i = 0; i < a->x76; i++) {
@@ -147,11 +131,11 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     }
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
-        Fog_BuildPlanes_0_0015CD30(&((A0 *)a->x188)[i], &q->v[0], &q->v[2], &gZeroVec_003139A0, &gZeroVec_003139A0, &q->v[1], &q->v[3], &gZeroVec_003139A0, &gZeroVec_003139A0, &q->v[5], &q->v[4]);
+        Fog_BuildPlanes_0_0015CD30((O *)(&((A0 *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]), (Vec *)(&gZeroVec_003139A0), (Vec *)(&gZeroVec_003139A0), (Vec *)(&q->v[1]), (Vec *)(&q->v[3]), (Vec *)(&gZeroVec_003139A0), (Vec *)(&gZeroVec_003139A0), (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->x64) {
-        a->xC = Pool_Alloc_3_001288C0(D_002022C4, 0x963C);
-        Script_InitContext_1_00166F90(a->xC, a->x24, a->x64, 0x3F);
+        a->xC = Pool_Alloc_3_001288C0((void *)(D_002022C4), (s32)(0x963C));
+        Script_InitContext_1_00166F90((void *)(a->xC), a->x24, a->x64, 0x3F);
         Script_SendEvent_2_00166F80(*a->xC, 0x7FFF, 0);
     }
     gSfxAllSbss_00201F2C = saved;
@@ -160,14 +144,16 @@ void Map_OnAreaLoaded_0_001B6800(MapObjArea *a, s32 a1) {
     a->x8Es = -2;
 }
 
-/* Map_OnAreaLoadedWrap_1_001B6FB0 */
-void Map_OnAreaLoadedWrap_1_001B6FB0(s32 *arg0) {
+void Map_OnAreaLoadedWrap_1_001B6FB0(s32 arg0_in) {
+    s32 * arg0 = (s32 *)arg0_in;
+
     Map_OnAreaLoaded_0_001B6800((void *) *arg0, (s32) arg0);
 }
 
-/* Map_LoadTextures_0_001B6FC0 */
 
-void Map_LoadTextures_0_001B6FC0(u8 **arg0) {
+void Map_LoadTextures_0_001B6FC0(s32 arg0_in) {
+    u8 ** arg0 = (u8 **)arg0_in;
+
     u8 *temp_3;
     u8 *temp_17;
     u8 **temp_2;
@@ -187,50 +173,45 @@ void Map_LoadTextures_0_001B6FC0(u8 **arg0) {
     Mdl_RegisterTexAnims_0_00170F40(temp_2);
 }
 
-/* Map_GetFile_2_001B7050 */
 
-/* Map_GetFile_2_001B7050 */
-void Map_GetFile_2_001B7050(s32 n, char *name, s32 *size)
-{
+void Map_GetFile_2_001B7050(s32 n, u8 * name, s32 * size) {
     char buf[0x100];
     s32 h;
     sprintf(buf, D_001FDA80, n);
     if (name)
         strcpy(name, buf);
     if (size) {
-        h = Arc_FindByHash_2_0015ABD0(File_HashName_3_00159D10(buf));
-        *size = File_GetSectorOrSize_0_0015A300(h);
-        File_Close_2_0015AB80(h);
+        h = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(buf)));
+        *size = File_GetSectorOrSize_0_0015A300((void *)(h));
+        File_Close_2_0015AB80((void *)(h));
     }
 }
 
-/* Map_AllocAreaBuf_1_001B70E0 */
 static inline void ld(s32 n, s32 *size)
 {
     char buf[0x100];
     s32 h;
     sprintf(buf, D_001FDA80, n);
     if (size) {
-        h = Arc_FindByHash_2_0015ABD0(File_HashName_3_00159D10(buf));
-        *size = File_GetSectorOrSize_0_0015A300(h);
-        File_Close_2_0015AB80(h);
+        h = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(buf)));
+        *size = File_GetSectorOrSize_0_0015A300((void *)(h));
+        File_Close_2_0015AB80((void *)(h));
     }
 }
-s32 **Map_AllocAreaBuf_1_001B70E0(s32 n) {
+s32 ** Map_AllocAreaBuf_1_001B70E0(s32 n) {
     s32 size;
     s32 **r;
     s32 *p;
     ld(n, &size);
     gMapAreaLoadSbss_002022B4 = n;
-    r = Pool_Alloc_3_001288C0(D_002022C4, 0x1E0);
+    r = Pool_Alloc_3_001288C0((void *)(D_002022C4), (s32)(0x1E0));
     p = *r;
     memset(p, 0, 0x1E0);
-    p[9] = (s32)Pool_Alloc_3_001288C0(D_002022C4, size);
+    p[9] = (s32)Pool_Alloc_3_001288C0((void *)(D_002022C4), size);
     p[0] = n;
     return r;
 }
 
-/* Map_SetupPointLights_0_001B7190 */
 
 void Map_SetupPointLights_0_001B7190(O *o, s32 a) {
     Vec base;
@@ -255,7 +236,6 @@ void Map_SetupPointLights_0_001B7190(O *o, s32 a) {
     }
 }
 
-/* Map_SetupAmbient_0_001B7290 */
 
 void Map_SetupAmbient_0_001B7290(void)
 {

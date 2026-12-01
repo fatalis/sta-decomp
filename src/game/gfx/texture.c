@@ -75,25 +75,12 @@ extern s16 gTextureBss_004830D8[];
 extern s16 D_004830DA[];
 extern G gTextureBss_004830C0;
 extern E30 gTextureHashBss_004800C0[];
-void Tex_Upload_0_00175CD0(A *a0);
-void Tex_UploadQueued_1_00176350(void);
-void Tex_FlushLayer_0_00176440(u32 a);
-void Tex_SetTex0_1_00176550(s8 *arg0, s32 arg1, s8 *arg2);
 void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1);
-void Tex_UploadQueuedWrap_0_00176A40(s32 arg0, s32 arg1);
-void Tex_Bind_1_00176B10(Obj *o);
-u16 Vram_AllocForTex_0_00176BF0(Owner_Vram_AllocForTex_0_00176BF0 *arg0, u16 arg1);
+u16 Vram_AllocForTex_0_00176BF0(ResidentTexture * arg0, u16 arg1);
 void Vram_FreeBlock_0_00177380(); /* old-style: Vram_AllocBlock_1_00176FB0 passes an int as is */
-s16 Tex_Release_1_00177570(E30 *p);
 void GsPkt_AddRegData_1_001541F0(s32, Bbuf);
-u128* GsPkt_AllocDirect_1_001543A0(s32);
-void GsPkt_PushTag_1_00154310(s32);
-u128* GsPkt_Alloc_3_00154A80(s32);
 s16 Vram_AllocBlock_1_00176FB0(s32);
-void GsPkt_SetReg_3_001543E0(s32 a, u64 b);
 
-/* Tex_Upload_0_00175CD0 */
-/* Tex_Upload_0_00175CD0 */
 #define gTextureBss_004830DC gTextureBss_004830DC[0]
 #define D_004830DE D_004830DE[0]
 
@@ -234,7 +221,6 @@ void Tex_Upload_0_00175CD0(A *a0) {
 #undef gTextureBss_004830DC
 #undef D_004830DE
 
-/* Tex_UploadQueued_1_00176350 */
 
 void Tex_UploadQueued_1_00176350(void) {
     u32 i;
@@ -255,7 +241,6 @@ void Tex_UploadQueued_1_00176350(void) {
     }
 }
 
-/* Tex_FlushLayer_0_00176440 */
 
 void Tex_FlushLayer_0_00176440(u32 a) {
     u32 v = GsPkt_GetLayerCount_0_00155A90();
@@ -273,7 +258,7 @@ void Tex_FlushLayer_0_00176440(u32 a) {
         e = &gTextureBss_0043F080[gTextureSbss_0020200C];
         gTextureBss_00438A30[v >> 6] = 1;
         GsPkt_CloseChain_1_001549D0();
-        p = (Rec10F *)GsPkt_Alloc_3_00154A80(1);
+        p = (Rec10F *)(u128 *)GsPkt_Alloc_3_00154A80(1);
         q.q = 0;
         q.d[0] = 0x10000000;
         *p = q;
@@ -286,7 +271,6 @@ void Tex_FlushLayer_0_00176440(u32 a) {
     }
 }
 
-/* Tex_SetTex0_1_00176550 */
 
 void Tex_SetTex0_1_00176550(s8 *arg0, s32 arg1, s8 *arg2) {
     M2C_FIELD(arg0, u64 *, 0) = M2C_FIELD(arg2, u64 *, 0x40);
@@ -319,7 +303,6 @@ void Tex_SetTex0_1_00176550(s8 *arg0, s32 arg1, s8 *arg2) {
     }
 }
 
-/* Tex_CalcVramSize_0_00176710 */
 
 void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1) {
     u32 s;
@@ -387,7 +370,6 @@ void Tex_CalcVramSize_0_00176710(GsTexture0 t0, GsTexture1 t1) {
     }
 }
 
-/* Vram_Reset_0_001769C0 */
 void Vram_Reset_0_001769C0(void) {
     s32 b;
     gTextureBss_004830E8[0] = 0;
@@ -401,7 +383,6 @@ void Vram_Reset_0_001769C0(void) {
     }
 }
 
-/* Tex_UploadQueuedWrap_0_00176A40 */
 
 void Tex_UploadQueuedWrap_0_00176A40(s32 arg0, s32 arg1) {
     (*gTextureBss_004830F0) = 0;
@@ -409,7 +390,6 @@ void Tex_UploadQueuedWrap_0_00176A40(s32 arg0, s32 arg1) {
     Tex_UploadQueued_1_00176350();
 }
 
-/* Tex_BeginFrame_0_00176A60 */
 
 void Tex_BeginFrame_0_00176A60(void) {
     (*D_004830F4) = 0;
@@ -423,16 +403,15 @@ void Tex_BeginFrame_0_00176A60(void) {
     memset(gTextureBss_00438A30, 0, 0x33);
 }
 
-/* Tex_FlushAll_1_00176AE0 */
 void Tex_FlushAll_1_00176AE0(void) {
     Tex_FlushLayer_0_00176440(0);
     GsPkt_CloseChain_1_001549D0();
 }
 
-/* Tex_Bind_1_00176B10 */
 
-void Tex_Bind_1_00176B10(Obj *o)
-{
+void Tex_Bind_1_00176B10(s8 * o_in) {
+    Obj * o = (Obj *)o_in;
+
     if (!o)
         return;
     if ((o->kind & 7) == 3) {
@@ -450,13 +429,11 @@ void Tex_Bind_1_00176B10(Obj *o)
     }
 }
 
-/* Tex_BindFlush_1_00176BC0 */
 void Tex_BindFlush_1_00176BC0(s32 arg0) {
     Tex_Bind_1_00176B10((void *) arg0);
     GsPkt_CloseChain_1_001549D0();
 }
 
-/* Vram_AllocForTex_0_00176BF0 */
 #define gTextureBss_004830D0 (*(volatile s16 *)gTextureBss_004830D0)
 #define D_004830D2 D_004830D2[0]
 #define gTextureBss_004830D4 gTextureBss_004830D4[0]
@@ -465,7 +442,7 @@ void Tex_BindFlush_1_00176BC0(s32 arg0) {
 #define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)[0]
 #define D_004830DE D_004830DE[0]
 
-u16 Vram_AllocForTex_0_00176BF0(Owner_Vram_AllocForTex_0_00176BF0 *arg0, u16 arg1) {
+u16 Vram_AllocForTex_0_00176BF0(ResidentTexture * arg0, u16 arg1) {
     u16 size;
     s32 b;
     s16 first;
@@ -550,7 +527,6 @@ found:
 #undef gTextureBss_004830D8
 #undef D_004830DE
 
-/* Vram_AllocBlock_1_00176FB0 */
 #define gTextureBss_004830DC ((s16 *)gTextureBss_004830DC)
 
 static inline Rec24 *Vram_BlockOwner(s16 b) {
@@ -626,8 +602,6 @@ s16 Vram_AllocBlock_1_00176FB0(s32 x) {
 }
 #undef gTextureBss_004830DC
 
-/* Vram_FreeBlock_0_00177380 */
-/* Vram_FreeBlock_0_00177380 */
 /* An old-style definition: its callers pass an int with no sign extension
  * (no prototype), and the s16 is made here. */
 void Vram_FreeBlock_0_00177380(i)
@@ -666,7 +640,6 @@ void Vram_FreeBlock_0_00177380(i)
     gVramBlocks_0047F0C0[i].owner = NULL;
 }
 
-/* Tex_Release_1_00177570 */
 
 s16 Tex_Release_1_00177570(E30 *p) {
     s16 idx = p - gTextureHashBss_004800C0;

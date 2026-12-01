@@ -1,17 +1,11 @@
-#include "common.h"
-#include "m2c.h"
 #include "actor.h"
-s32 Enemy_GetPartFlagS_0_0013EC80(Actor *o, u8 i);
-u8 Enemy_GetMotionFrame_0_0013ECA0(s8 *arg0);
+#include "game/enemy.h"
 
-/* Enemy_GetPartFlagS_0_0013EC80 */
-s32 Enemy_GetPartFlagS_0_0013EC80(Actor *o, u8 i)
-{
+u32 Enemy_GetPartFlagS_0_0013EC80(Actor * o, u8 i) {
     return o->partDefs[i]->x2D.f.b3;
 }
 
-/* Enemy_GetMotionFrame_0_0013ECA0 */
-u8 Enemy_GetMotionFrame_0_0013ECA0(s8 *arg0) {
+s32 Enemy_GetMotionFrame_0_0013ECA0(Actor * arg0) {
     s32 var_v0_2;
     u16 temp_a2;
     s8 **temp_a1;

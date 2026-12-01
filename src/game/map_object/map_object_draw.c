@@ -1,9 +1,11 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/fx.h"
+#include "game/math.h"
+#include "game/player.h"
+#include "game/map_object.h"
 typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { u8 pad0[0x18]; u16 x18; u8 pad1A[6]; u8 x20; s8 x21; s8 x22; u8 pad23; Flags8 f24; u8 pad25[0xB]; } A;
@@ -27,21 +29,13 @@ typedef struct {
 } B;
 typedef struct { u16 x0; u8 pad2[4]; u16 x6; u8 pad8[0xA]; Flags8 f12; u8 pad13[9]; Key x1C; u8 pad20[0x20]; } C;
 extern Big gGlowInitBss_0030D0E0;
-void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel);
-s32 MapObj_IsSame_0_001B8F30(void *arg0, void *arg1);
 void Sfx_SetFlag_0_00167640(FxInstance *, int);
-s8* Mdl_GetFrameData_0_001715B0(s32 **);
-void Map_BuildNodeMatrix_0_001B5B30(Mtx *, A *);
-void Player_GetPosB_0_001C9490(Vec *);
-s8* Map_FindSfxEntry_0_001B7300(MapObjArea *, s32);
-void Light_CopyColor_0_0015B6B0(Vec *, s8 *);
-void Fog_SetReg_0_0015B1C0(Vec *, s8 *);
-void Mtx_ScaleRotation_0_0015CC40(void *, f32);
+void * Mdl_GetFrameData_0_001715B0(void *);
+void Map_BuildNodeMatrix_0_001B5B30(void *, void *);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, Big *, Vec *, s8 *, s32, s32);
 void Mdl_DrawMeshes_1_0016C7E0(s32 *, s32 *, s8 *, Key);
 void Mdl_DrawMeshesB_1_0016CD80(s32 *, s32 *, s8 *, Key);
 
-/* MapObj_DrawAll_0_001B8A60 */
 void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
     s32 i;
     s32 *hh;
@@ -88,9 +82,9 @@ void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u3
         if (b->x54 != NULL) Sfx_SetFlag_0_00167640(b->x54, 1);
         b->b24 = 1;
         s7 = *(s32 **)*hh;
-        s3 = Mdl_GetFrameData_0_001715B0(h);
+        s3 = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(h));
         if (a->f24.f.b1) {
-            Map_BuildNodeMatrix_0_001B5B30(&m, a);
+            Map_BuildNodeMatrix_0_001B5B30((void *)(&m), (void *)(a));
             Player_GetPosB_0_001C9490(&v);
             sceVu0AddVector(&m.m[3], &m.m[3], &v);
             m.m[3].w = 1.0f;
@@ -135,8 +129,7 @@ void MapObj_DrawAll_0_001B8A60(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u3
     }
 }
 
-/* MapObj_IsSame_0_001B8F30 */
-s32 MapObj_IsSame_0_001B8F30(void *arg0, void *arg1) {
+u8 MapObj_IsSame_0_001B8F30(s32 arg0, s32 arg1) {
     if ((arg0 == NULL) || (arg1 == NULL)) {
         return 0;
     }

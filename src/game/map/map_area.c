@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/collision_mesh.h"
 #include "game/core.h"
 #include "game/effect.h"
@@ -8,12 +7,13 @@
 #include "game/model.h"
 #include "game/sound.h"
 #include "game/data.h"
-#include "actor.h"
-#include "game/mdl.h"
-#include "game/map_object_records.h"
 #include "game/enemy.h"
 #include "sdk/math.h"
 #include "game/map_object.h"
+#include "game/math.h"
+#include "game/item.h"
+#include "game/save.h"
+#include "game/player.h"
 /* a view of MdlRes, not merged */
 typedef struct {
     u8 pad00[0x10];
@@ -54,7 +54,6 @@ typedef struct { u8 pad00[0xC0]; MapCastFrame frames[1]; } MapCastFrames;
 typedef struct { u8 pad[0xC0]; MdlBone el[1]; } B;
 typedef struct { s32 off; s32 pad[3]; } Ent;
 typedef struct { u8 pad[0x10]; u8 **p; u8 pad14[0x2C]; Ent t[1]; } H_Map_GetNodeTransform_0_001B3710;
-typedef union { u32 w; struct { Flags8 a, b, c, d; } f; } Key;
 typedef struct { u128 q[10]; } Big;
 typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; u8 pad1A[6]; u8 x20; s8 x21; u8 pad22[2]; u8 x24; s8 x25; u8 pad26[2]; Flags8 f28; u8 pad29[3]; Key x2C; } E_Map_DrawArea_0_001B37F0;
 typedef struct { s32 **h; Flags8 f; u8 pad[3]; } P8_Map_DrawArea_0_001B37F0;
@@ -147,56 +146,25 @@ typedef struct {
 } S_Map_ResetArea_1_001B4F20;
 extern Mtx gMatrixFromData_001F2170;
 extern MapObjArea **gPlayerSbss_002022BC;
-extern s32 gSoundSbss_002022B8;
+extern u32 gSoundSbss_002022B8;
 extern Big gGlowInitBss_0030D0E0;
 extern MapObjArea **gMapSbss_00201E88[2];
 extern s32 gMapSbss_00201E80;
 extern f32 gGfxBuildViewMatricesBss_004B4BD0[0x4];
-void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m);
-void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key));
-s32 Map_FilterOpaque_0_001B3F30(void *a, Rec4D h);
-s32 Map_FilterTranslucent_0_001B3F80(void *a, Rec4C h);
-void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o);
-void Map_UpdateTexAnim_0_001B40B0(Obj *o);
-s32 Map_GetFogEntry_0_001B40F0(void *arg0, s32 arg1);
-void Map_UpdateSfxVisibility_0_001B41C0(O_Map_UpdateSfxVisibility_0_001B41C0 *o);
-void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o);
-void Map_UpdateArea_0_001B4B50(u8 *arg0, f32 f);
-void Map_SetOrigin_1_001B4BD0(O_Map_SetOrigin_1_001B4BD0 *o, f32 *v);
-void Map_ResetArea_1_001B4F20(S_Map_ResetArea_1_001B4F20 *a);
-void Map_CopyOrigin_0_001B51E0(u8 *obj, f32 *v);
-void *Mdl_GetFrameData_0_001715B0(s32);
+void * Mdl_GetFrameData_0_001715B0(void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
-void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
-void Player_GetHeadPos_0_001C93A0(Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
-s8* Map_FindSfxEntry_0_001B7300(MapObjArea *, s32);
-void Light_CopyColor_0_0015B6B0(Vec *, s8 *);
-void Fog_SetReg_0_0015B1C0(Vec *, s8 *);
 void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, Big *, Vec *, f32 *, s32, s32);
 void Mdl_DrawMeshesD_1_0016D830(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll_0_001B8A60(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh_0_0016B360(void *, Rec4D, s32);
-void Fog_BuildPlanes_0_0015CD30(A0 *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
+void Fog_BuildPlanes_0_0015CD30(O *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Sfx_SetFlag_0_00167640(FxInstance *, int);
-u32 MapState_GetCounter_0_001AA1E0(s32, s16);
-void Player_GetPos_1_001C9410(Vec *);
-Actor** EnemyData_Alloc_0_001A7D90(u16);
-void Enemy_SetPartModel_0_001A6FF0(Actor *, MapObjArea **, u16);
-s32 Enemy_Get5B2b3_1_0013E830(Actor *);
-void Enemy_Respawn_1_001A6C90(Actor *);
-u32 Rand_Next_3_0015ED20(void);
+s32 Rand_Next_3_0015ED20(void);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
-void MapObj_ResetBones_0_001BAAA0(MapObjArea *);
-void Script_RunAll_1_00166CC0(s32);
 void sceVu0ScaleVector(f32, f32 *, f32 *);
-void ActorList_TranslateAll_1_001A5CD0(f32 *);
-void ItemObj_UpdateTransforms_0_001AC4A0(f32 *);
-void ScreenFx_SetFadeColor_0_00159460(f32 *);
-void Light_OffsetAll_0_0015B110(f32 *);
-void PointLight_OffsetAll_0_0015C620(f32 *);
 
 static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MdlRes *model, s32 part) {
     hit->model = model;
@@ -227,7 +195,7 @@ s32 MapColl_CapsuleCastAll_1_001B3240(MapCastObject *object, CollMeshHit *hit, V
     meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
                                 model->count8 * 8 + model->count4 * 4);
     data = *model->data;
-    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0(element->frameHandle);
+    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0((void *)(element->frameHandle));
     if (frames == NULL || model->meshCount == 0) return 0;
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
@@ -268,7 +236,7 @@ s32 MapColl_SphereCastAll_0_001B34B0(MapCastObject *object, CollMeshHit *hit, Ve
     meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
                                 model->count8 * 8 + model->count4 * 4);
     data = *model->data;
-    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0(element->frameHandle);
+    frames = (MapCastFrames *)Mdl_GetFrameData_0_001715B0((void *)(element->frameHandle));
     if (frames == NULL || model->meshCount == 0) return 0;
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
@@ -288,9 +256,7 @@ s32 MapColl_SphereCastAll_0_001B34B0(MapCastObject *object, CollMeshHit *hit, Ve
     return found;
 }
 
-/* Map_GetNodeTransform_0_001B3710 */
 
-/* Map_GetNodeTransform_0_001B3710 */
 void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *base, s32 i, Vec *v, Mtx *m) {
     Ent *t;
     MdlBone *el;
@@ -316,7 +282,6 @@ void Map_GetNodeTransform_0_001B3710(H_Map_GetNodeTransform_0_001B3710 *h, B *ba
     }
 }
 
-/* Map_DrawArea_0_001B37F0 */
 struct O_Map_DrawArea_0_001B37F0 {
     u8 pad0[0x6C];
     u16 n;
@@ -409,7 +374,7 @@ void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key
         if (j != -1) m2 = a->x154[j + 0x20];
     }
     fp = o->x178->h;
-    s1 = (N *)Mdl_GetFrameData_0_001715B0((s32)fp);
+    s1 = (N *)Mdl_GetFrameData_0_001715B0((void *)((s32)fp));
     e = o->x134;
     p = o->x178;
     c0 = **(s32 **)*fp;
@@ -473,7 +438,6 @@ void Map_DrawArea_0_001B37F0(O_Map_DrawArea_0_001B37F0 *o, s32 (*cb)(s32 **, Key
     MapObj_DrawAll_0_001B8A60(o, cb, m1, m3, id);
 }
 
-/* Map_FilterOpaque_0_001B3F30 */
 s32 Map_FilterOpaque_0_001B3F30(void *a, Rec4D h)
 {
     if (!h.f)
@@ -482,7 +446,6 @@ s32 Map_FilterOpaque_0_001B3F30(void *a, Rec4D h)
     return 0;
 }
 
-/* Map_FilterTranslucent_0_001B3F80 */
 
 s32 Map_FilterTranslucent_0_001B3F80(void *a, Rec4C h)
 {
@@ -492,9 +455,10 @@ s32 Map_FilterTranslucent_0_001B3F80(void *a, Rec4C h)
     return 0;
 }
 
-/* Map_Draw_1_001B3FD0 */
 
-void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o) {
+void Map_Draw_1_001B3FD0(s32 o_in) {
+    O_Map_Draw_1_001B3FD0 * o = (O_Map_Draw_1_001B3FD0 *)o_in;
+
     o->x88 = 0;
     o->x8A = 0;
     if (!o->x1D8.b2 && !o->x1D8.b3) {
@@ -506,19 +470,17 @@ void Map_Draw_1_001B3FD0(O_Map_Draw_1_001B3FD0 *o) {
     }
 }
 
-/* Map_UpdateTexAnim_0_001B40B0 */
-void Map_UpdateTexAnim_0_001B40B0(Obj *o)
-{
+void Map_UpdateTexAnim_0_001B40B0(s8 * o_in) {
+    Obj * o = (Obj *)o_in;
+
     u32 v = o->t->h;
     Gfx_SetFogScale_0_001541E0(v);
 }
 
-/* Map_GetFogEntry_0_001B40F0 */
-s32 Map_GetFogEntry_0_001B40F0(void *arg0, s32 arg1) {
+s32 Map_GetFogEntry_0_001B40F0(void * arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 0x144) + (arg1 << 7);
 }
 
-/* Map_UpdateFog_0_001B4100 */
 void Map_UpdateFog_0_001B4100(MapObjArea *a) {
     s32 i;
     for (i = 0; i < a->x74; i++) {
@@ -527,7 +489,6 @@ void Map_UpdateFog_0_001B4100(MapObjArea *a) {
     }
 }
 
-/* Map_UpdateSfxVisibility_0_001B41C0 */
 
 void Map_UpdateSfxVisibility_0_001B41C0(O_Map_UpdateSfxVisibility_0_001B41C0 *o) {
     E_Map_UpdateSfxVisibility_0_001B41C0 *e;
@@ -589,7 +550,6 @@ on:
     }
 }
 
-/* Map_UpdateEnemySpawns_0_001B43A0 */
 
 static inline s32 inr(E_Map_UpdateEnemySpawns_0_001B43A0 *e, O_Map_UpdateEnemySpawns_0_001B43A0 *o, u16 *r) {
     Vec pos;
@@ -678,7 +638,7 @@ void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o) {
                     } else {
                         w2 = &o->x98[j2];
                         if (!(*w2 & m2)) {
-                            if (Rand_Next_3_0015ED20() % 100 < e2->x2A) {
+                            if ((u32)Rand_Next_3_0015ED20() % 100 < e2->x2A) {
                                 Enemy_Respawn_1_001A6C90(a);
                                 if (!e2->x30.b3) o->xA8++;
                             }
@@ -693,15 +653,15 @@ void Map_UpdateEnemySpawns_0_001B43A0(O_Map_UpdateEnemySpawns_0_001B43A0 *o) {
     }
 }
 
-/* Map_UpdateBones_0_001B4AF0 */
 void Map_UpdateBones_0_001B4AF0(MapObjArea *a) {
     if (a == NULL || ((P8_Map_UpdateBones_0_001B4AF0 *)a->x178) == NULL) return;
     Mdl_UpdateBoneMatricesCur_0_00171540((*((P8_Map_UpdateBones_0_001B4AF0 *)a->x178)->obj), (s32 *)&gMatrixFromData_001F2170);
     MapObj_ResetBones_0_001BAAA0(a);
 }
 
-/* Map_UpdateArea_0_001B4B50 */
-void Map_UpdateArea_0_001B4B50(u8 *arg0, f32 f) {
+void Map_UpdateArea_0_001B4B50(MapObjArea * arg0_in, f32 f) {
+    u8 * arg0 = (u8 *)arg0_in;
+
     s32 *t;
     Mdl_UpdateBoneMatricesCur_0_00171540((void *)(***(s32 ***)(arg0 + 0x178)), (s32 *)&gMatrixFromData_001F2170);
     MapObj_UpdateAll_0_001BAB70(arg0, f);
@@ -711,7 +671,6 @@ void Map_UpdateArea_0_001B4B50(u8 *arg0, f32 f) {
     if (t != NULL) Script_RunAll_1_00166CC0(*t);
 }
 
-/* Map_SetOrigin_1_001B4BD0 */
 static inline f32 diff_Map_SetOrigin_1_001B4BD0(f32 *a, f32 *b) {
     f32 d;
     if ((d = a[0] - b[0]) != 0.0f) return d;
@@ -720,7 +679,10 @@ static inline f32 diff_Map_SetOrigin_1_001B4BD0(f32 *a, f32 *b) {
     return d != 0.0f ? d : 0.0f;
 }
 
-void Map_SetOrigin_1_001B4BD0(O_Map_SetOrigin_1_001B4BD0 *o, f32 *v) {
+void Map_SetOrigin_1_001B4BD0(s32 o_in, void * v_in) {
+    O_Map_SetOrigin_1_001B4BD0 * o = (O_Map_SetOrigin_1_001B4BD0 *)o_in;
+    f32 * v = (f32 *)v_in;
+
     if (diff_Map_SetOrigin_1_001B4BD0(o->v, v) != 0.0f) {
         sceVu0CopyVector(o->v, v);
         o->x1C = 0;
@@ -731,7 +693,6 @@ void Map_SetOrigin_1_001B4BD0(O_Map_SetOrigin_1_001B4BD0 *o, f32 *v) {
     }
 }
 
-/* Map_RecenterWorld_1_001B4CB0 */
 static inline f32 diff_Map_RecenterWorld_1_001B4CB0(f32 *a, f32 *b) {
     f32 d;
     if ((d = a[0] - b[0]) != 0.0f) return d;
@@ -783,8 +744,9 @@ void Map_RecenterWorld_1_001B4CB0(void) {
     }
 }
 
-/* Map_ResetArea_1_001B4F20 */
-void Map_ResetArea_1_001B4F20(S_Map_ResetArea_1_001B4F20 *a) {
+void Map_ResetArea_1_001B4F20(MapObjArea * a_in) {
+    S_Map_ResetArea_1_001B4F20 * a = (S_Map_ResetArea_1_001B4F20 *)a_in;
+
     s32 base;
     s32 p;
     s32 i;
@@ -828,9 +790,10 @@ void Map_ResetArea_1_001B4F20(S_Map_ResetArea_1_001B4F20 *a) {
     }
 }
 
-/* Map_CopyOrigin_0_001B51E0 */
 
-void Map_CopyOrigin_0_001B51E0(u8 *obj, f32 *v)
-{
+void Map_CopyOrigin_0_001B51E0(s32 obj_in, void * v_in) {
+    u8 * obj = (u8 *)obj_in;
+    f32 * v = (f32 *)v_in;
+
     sceVu0CopyVector(v, (f32 *)(obj + 0x10));
 }

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee_types.h"
 
 extern PadPort gPadState_004B6900[];

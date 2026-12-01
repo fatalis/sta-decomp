@@ -1,11 +1,8 @@
-#include "common.h"
 #include "m2c.h"
-#include "actor.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
 #include "sdk/stdio.h"
 typedef union { u32 w; u8 c[4]; } Col_MenuProc_DrawItemList_0_0018B860;
 /* a view of UiElem, not merged */
@@ -13,20 +10,12 @@ typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; Col_Menu
 typedef struct { u8 pad[4]; UiList *list; } Res_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 v[8]; } Tbl;
 typedef struct { u8 pad0[0x50]; Rec10d e[10]; } Slot;
-typedef struct {
-    u8 pad0[0x28];
-    s32 x28;
-    u8 pad2C[3];
-    u8 x2F;
-    f32 x30, x34, x38, x3C;
-} O_MenuProc_DrawItemList_0_0018B860;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[8]; u8 c[4]; } Item_Menu_LerpLayout_0_0018C140;
 typedef struct { u32 n; Item_Menu_LerpLayout_0_0018C140 *items; } List_Menu_LerpLayout_0_0018C140;
 typedef struct {
     u8 pad0[0x10];
     s32 arr[8];
 } Buf18C590;
-typedef struct { u8 pad0[0xA]; u8 xA; } O_SaveMenu_HandleEvent_0_0018C4C0;
 typedef struct { s32 pad[3]; s32 xC; s32 arr[8]; } Buf_SaveMenu_HandleEvent_0_0018C4C0;
 typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; u8 pad8[4]; s16 xC; u8 xE; u8 xF; } R;
 typedef struct { u8 pad[0x20]; R r; } S1;
@@ -40,41 +29,25 @@ extern s32 gSaveMenuSlotBss_004A0FF8[];
 extern Tbl gSaveMenuSlotData_001F2A30;
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuSlotData_001F2A10;
 extern U_gSaveMenuSlotData_001F2A10 gSaveMenuSlotData_001F2A10;
-void MenuProc_DrawItemList_0_0018B860(Recca *o);
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f);
-void SaveMenu_HandleEvent_0_0018C4C0(s32 *a);
 void SaveMenu_SelectSlot_0_0018C590(Rec10e *o);
 void SaveMenu_ConfirmOverwrite_0_0018C8B0(Rec10j *o);
 void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o);
-void MenuProc_BackOnCancel_0_0018D000(Rec10f *o);
 Res_MenuProc_DrawItemList_0_0018B860* MenuLayout_Get_1_00189050(s32);
-s8* MenuLayout_GetSub_1_00189020(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(), s32);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
-void SaveSys_GetSlotCount_0_001E5E80(void *);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, u32);
 void Text_Draw_2_001875C0(f32, f32, f32, char *, s32, u32);
-char* DbMap_GetLocationName_1_00195AA0(s32);
-char* Msg_GetText_2_00195B10(s32);
-u8 MenuStack_Pop_1_00189EA0(void);
+void * Msg_GetText_2_00195B10(int);
+s32 MenuStack_Pop_1_00189EA0(void);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
-void MenuProc_Run_1_0018B320(s32 *);
 void Snd_PlaySe_3_00131600(s32, u8);
-S1* Menu_GetStateBuf_0_00189000(s32);
-s32 SaveSys_StartRead_0_001E5F30(s32, s32);
-void SaveSys_GetResult_0_001E6080(s32 *);
-s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
-void SaveMenu_ConfirmLoad_0_0018D060();
-void SaveMenu_Exit_0_0018D140();
 
-/* MenuProc_DrawItemList_0_0018B860_ */
 
-/* MenuProc_DrawItemList_0_0018B860 */
 
-/* MenuProc_DrawItemList_0_0018B860 */
 
-void MenuProc_DrawItemList_0_0018B860(Recca *o) {
+void MenuProc_DrawItemList_0_0018B860(Recca * o) {
     f32 x;
     f32 y;
     Col_MenuProc_DrawItemList_0_0018B860 c;
@@ -165,7 +138,6 @@ void MenuProc_DrawItemList_0_0018B860(Recca *o) {
     Ui_SetAlphaClamped_0_00182050(0x80);
 }
 
-/* SaveMenu_DrawSlotInfo_2_0018BCC0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32 unused, u32 id, s32 n) {
@@ -224,7 +196,7 @@ void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32
             if (b.arr[n] == 2 || b.a[3] == 2 || s0 != 0) {
                 col.w = 0x80404080;
                 col.c.a = o->x2F * 2;
-                Text_Draw_2_001875C0(o->x38, o->x3C, 1.0f, Msg_GetText_2_00195B10(0x69), 0, col.w);
+                Text_Draw_2_001875C0(o->x38, o->x3C, 1.0f, (char *)Msg_GetText_2_00195B10(0x69), 0, col.w);
             } else {
                 Text_Draw_2_001875C0(o->x38, o->x3C, 1.0f, gStrEmpty_001FCD58, 0, col.w);
             }
@@ -242,7 +214,6 @@ void SaveMenu_DrawSlotInfo_2_0018BCC0(O_MenuProc_DrawItemList_0_0018B860 *o, s32
     }
 }
 
-/* Menu_LerpLayout_0_0018C140 */
 
 void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     s32 i;
@@ -270,11 +241,9 @@ void Menu_LerpLayout_0_0018C140(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     if (a2[3] == 0x7F) a2[3] = 0x80;
 }
 
-/* SaveMenu_HandleEvent_0_0018C4C0_ */
 
-/* SaveMenu_HandleEvent_0_0018C4C0 */
 
-void SaveMenu_HandleEvent_0_0018C4C0(s32 *a) {
+void SaveMenu_HandleEvent_0_0018C4C0(s32 * a) {
     switch (a[0]) {
     case 0x19:
         gSaveMenuSlotSbss_0020211C = 0.0f;
@@ -292,7 +261,6 @@ void SaveMenu_HandleEvent_0_0018C4C0(s32 *a) {
     }
 }
 
-/* SaveMenu_SelectSlot_0_0018C590 */
 
 void SaveMenu_SelectSlot_0_0018C590(Rec10e *o) {
     Buf18C590 buf = {0};
@@ -345,7 +313,6 @@ void SaveMenu_SelectSlot_0_0018C590(Rec10e *o) {
     }
 }
 
-/* SaveMenu_ConfirmOverwrite_0_0018C8B0 */
 
 void SaveMenu_ConfirmOverwrite_0_0018C8B0(Rec10j *o) {
     if (SaveSys_IsCardReady_0_001E6110() != 0) {
@@ -373,7 +340,6 @@ void SaveMenu_ConfirmOverwrite_0_0018C8B0(Rec10j *o) {
     }
 }
 
-/* SaveMenu_Save_0_0018CA20 */
 static inline s32 diff(R *a, R *b) {
     if (a->x4 != b->x4 || a->x6 != b->x6 || a->x0 != b->x0 || a->x2 != b->x2 ||
         a->xE != b->xE || a->xC != b->xC || a->xF != b->xF) {
@@ -389,8 +355,8 @@ void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o) {
     s32 st;
 
     SaveSys_GetPort_1_001E8290();
-    s1 = Menu_GetStateBuf_0_00189000(0);
-    s0 = (S0 *)Menu_GetStateBuf_0_00189000(1);
+    s1 = (S1 *)Menu_GetStateBuf_0_00189000(0);
+    s0 = (S0 *)(S1 *)Menu_GetStateBuf_0_00189000(1);
     if (SaveSys_IsCardReady_0_001E6110() != 0) {
         MenuProc_Set_1_0018B150(gSaveMenuSlotBss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel_0_0018D000, 0, 1.0f);
         MenuProc_Run_1_0018B320(gSaveMenuSlotBss_004A0FC0);
@@ -494,9 +460,7 @@ void SaveMenu_Save_0_0018CA20(O_SaveMenu_HandleEvent_0_0018C4C0 *o) {
     }
 }
 
-/* MenuProc_BackOnCancel_0_0018D000 */
-void MenuProc_BackOnCancel_0_0018D000(Rec10f *o)
-{
+void MenuProc_BackOnCancel_0_0018D000(Rec10f * o) {
     if (o->flags & 0x2000) {
         o->bA = 2;
         o->b8 = MenuStack_Pop_1_00189EA0();

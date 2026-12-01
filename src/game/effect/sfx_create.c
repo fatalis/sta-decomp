@@ -1,7 +1,8 @@
-#include "common.h"
 #include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/gfx.h"
+#include "game/effect.h"
 typedef struct {
     u8 type : 3;
     u8 rest : 5;
@@ -18,10 +19,9 @@ typedef struct {
     u16 pr : 5;
     u16 pad2E;
 } __attribute__((aligned(16))) L;
-s32 Node_FindById_2_0014DCD0(s8 *, s32);
-s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *, s32, s32, FxNode *);
-s32 Tex_Find_1_00177AF0(u64, s8 **);
-s32 Tex_FindByHash_1_00177B20(u64);
+void * Node_FindById_2_0014DCD0(void *, s32);
+s8 Sfx_BuildNodeTree_0_0016A9D0(void *, void *, s8, void *);
+void * Tex_Find_1_00177AF0(u64, s32 **);
 extern s8 gMatrixFromData_001F2170[];
 extern s32 gSfxCreateSdata_00201CAC, gSfxAllSdata_00201CB8, gTextureHashSdata_00201CB4;
 extern FxInstance gSfxSystemBss_003407E0[];
@@ -55,8 +55,8 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, L *l) {
     s32 t = 0;
     if (h->type == 1) {
         s32 v = 0;
-        if (e->xE74 != NULL) v = Tex_Find_1_00177AF0(h->x8.d, e->xE74);
-        if (v == 0) v = Tex_FindByHash_1_00177B20(h->x8.d);
+        if (e->xE74 != NULL) v = (s32)Tex_Find_1_00177AF0(h->x8.d, (s32 **)(e->xE74));
+        if (v == 0) v = (s32)Tex_FindByHash_1_00177B20(h->x8.d);
         sub->x10 = v;
         setTextureCoordinates(l, h);
         t = 1;
@@ -82,7 +82,7 @@ static inline FxInstance *alloc(void) {
     return e;
 }
 
-FxInstance *Sfx_Create_2_00169F40(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7) {
+FxInstance * Sfx_Create_2_00169F40(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16 f7) {
     FxInstance *e;
     s32 a, b, c;
     s8 r;
@@ -94,9 +94,9 @@ FxInstance *Sfx_Create_2_00169F40(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32
     Hd *h;
     L l;
     e = alloc();
-    a = Node_FindById_2_0014DCD0(*a0 + a1, gSfxCreateSdata_00201CAC);
-    b = Node_FindById_2_0014DCD0(*a0, gSfxAllSdata_00201CB8);
-    c = Node_FindById_2_0014DCD0(*a0, gTextureHashSdata_00201CB4);
+    a = (s32)Node_FindById_2_0014DCD0((void *)(*a0 + a1), gSfxCreateSdata_00201CAC);
+    b = (s32)Node_FindById_2_0014DCD0((void *)(*a0), gSfxAllSdata_00201CB8);
+    c = (s32)Node_FindById_2_0014DCD0((void *)(*a0), gTextureHashSdata_00201CB4);
     if (a == 0) return NULL;
     if (e == NULL) return NULL;
     memset(e, 0, 0xED0);
@@ -121,7 +121,7 @@ FxInstance *Sfx_Create_2_00169F40(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32
     e->x17C = 1.0f;
     e->x180 = 1.0f;
     e->rateScale = 1.0f;
-    r = Sfx_BuildNodeTree_0_0016A9D0(*a0 + a1, a, 0, e->nodes);
+    r = Sfx_BuildNodeTree_0_0016A9D0((void *)(*a0 + a1), (void *)(a), 0, (void *)(e->nodes));
     e->nodeCount = r;
     reloc(e);
     m0 = e->header;

@@ -1,5 +1,3 @@
-#include "common.h"
-#include "actor.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/item.h"
@@ -7,7 +5,6 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
 #include "sdk/stdio.h"
 typedef struct { char p[8]; s32 v; char q[4]; } E_Hud_ClearTimers_0_0019A840;
 typedef struct { s32 x0; s32 x4; u8 pad8[0x24]; f32 x2C; f32 x30; f32 x34; f32 x38; UiColor x3C; } E_Hud_DrawStatus_1_0019A920;
@@ -15,7 +12,6 @@ typedef struct { u32 n; E_Hud_DrawStatus_1_0019A920 *e; } L;
 typedef struct { u8 pad[0x28]; f32 x28; } P_Hud_DrawStatus_1_0019A920;
 typedef struct { s32 x0; P_Hud_DrawStatus_1_0019A920 *p; } T_Hud_DrawStatus_1_0019A920;
 typedef struct { u8 pad[8]; f32 x8; u8 padC[4]; } F;
-typedef struct { s32 state; s32 x4; u8 x8; u8 x9; u8 pad[4]; u8 xE; u8 xF; } P_Hud_HandleInput_0_0019B590;
 typedef Bits8 B8;
 typedef struct { f32 a; f32 t; u8 pad8[4]; B8 f; u8 padD[3]; } T_Hud_UpdateGauges_0_0019B8D0;
 typedef struct { u8 pad[4]; s16 x4; s16 x6; } G;
@@ -31,29 +27,24 @@ extern E_Hud_ClearTimers_0_0019A840 gHudDrawBss_004A2CE0[64];
 extern T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3060;
 extern T_Hud_UpdateGauges_0_0019B8D0 gHudDrawData_001F3070;
 extern K gItemMenuProcDrawInfoBss_004A30E0[];
-void Hud_Reset_0_0019A7E0(void);
 void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t);
 void Hud_HandleInput_0_0019B590(P_Hud_HandleInput_0_0019B590 *p);
 void Hud_UpdateGauges_0_0019B8D0(void);
 void Hud_DrawShortcuts_0_0019BBE0(Buf *src, s32 a1, s32 key);
 void Hud_UpdateShortcuts_0_0019BFF0(void);
 void Hud_UpdateWeaponSlots_0_0019C560(void);
-s32 Menu_GetMode_1_0018A320(void);
-s32* MenuLayout_Get_1_00189050(s32 i);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
 void* MenuLayout_GetSub_1_00189020(s32 i);
-s16* PlayerData_Get_2_001C9BA0(void);
-void Ui_DrawElem_1_00182C10(void *, void *);
+void * PlayerData_Get_2_001C9BA0(void);
+void Ui_DrawElem_1_00182C10(u8 *, UiElementList *);
 void Text_Draw_2_001875C0(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered_1_00187680(f32, s8 *, f32, f32, s32, s32, u32);
-void SndEmit_SetEnabled_0_0012F6E0(s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-s32 Equip_GetSlotItem_1_001CCD90(s32);
+s16 Equip_GetSlotItem_1_001CCD90(s32);
 ItemDefinition* Item_GetTable_1_001AFC90(void);
 void Color_Pulse_1_00187960(f32, UiColor *);
 void Color_Double_0_001878A0(f32, UiColor *);
-u8* Equip_GetSlotEntry_0_001CCD30(s32);
 
-/* Hud_IsHidden_0_0019A790 */
 s32 Hud_IsHidden_0_0019A790(void)
 {
     s32 r = gHudDrawSbss_002021C0;
@@ -64,9 +55,7 @@ s32 Hud_IsHidden_0_0019A790(void)
     return r;
 }
 
-/* Hud_Reset_0_0019A7E0 */
-void Hud_Reset_0_0019A7E0(void)
-{
+void Hud_Reset_0_0019A7E0(s32 * unused0) {
     gHudDrawSbss_002021D8 = -1;
     gHudDrawSbss_002021DC = -1;
     gHudDrawSbss_002021CC = 1;
@@ -76,7 +65,6 @@ void Hud_Reset_0_0019A7E0(void)
     ((Rec10B *)gHudDrawData_001F307C)->f = 1;
 }
 
-/* Hud_ClearTimers_0_0019A840 */
 void Hud_ClearTimers_0_0019A840(void)
 {
     s32 i;
@@ -86,11 +74,10 @@ void Hud_ClearTimers_0_0019A840(void)
     }
 }
 
-/* Hud_DrawMain_0_0019A8B0 */
 
 void Hud_DrawMain_0_0019A8B0(void)
 {
-    s32 a = *MenuLayout_Get_1_00189050(1);
+    s32 a = *(s32 *)MenuLayout_Get_1_00189050((s32)(1));
     void *b = MenuLayout_GetSub_1_00189020(1);
     Msg_Draw_0_0018ACA0();
     Ui_BeginSprites_1_00181420();
@@ -99,7 +86,6 @@ void Hud_DrawMain_0_0019A8B0(void)
     Ui_BeginSprites_1_00181420();
 }
 
-/* Hud_DrawStatus_1_0019A920 */
 #define O o
 
 void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t) {
@@ -246,7 +232,6 @@ void Hud_DrawStatus_1_0019A920(L *l, T_Hud_DrawStatus_1_0019A920 *t) {
 }
 #undef O
 
-/* Hud_Update_1_0019B560 */
 
 void Hud_Update_1_0019B560(void *p)
 {
@@ -255,7 +240,6 @@ void Hud_Update_1_0019B560(void *p)
     Hud_UpdateShortcuts_0_0019BFF0();
 }
 
-/* Hud_HandleInput_0_0019B590 */
 
 void Hud_HandleInput_0_0019B590(P_Hud_HandleInput_0_0019B590 *p) {
     s8 *b;
@@ -380,7 +364,6 @@ void Hud_HandleInput_0_0019B590(P_Hud_HandleInput_0_0019B590 *p) {
     }
 }
 
-/* Hud_UpdateGauges_0_0019B8D0 */
 static inline void upd(T_Hud_UpdateGauges_0_0019B8D0 *t, s32 *last, s16 *src) {
     if (t->f.b0) {
         if (*last != *src) {
@@ -415,7 +398,6 @@ void Hud_UpdateGauges_0_0019B8D0(void) {
     upd(&gHudDrawData_001F3070, &gHudDrawSbss_002021DC, &g->x6);
 }
 
-/* Hud_DrawShortcuts_0_0019BBE0 */
 static inline s32 kind(s32 idx, ItemDefinition *e) {
     if (idx < 0) return -1;
     Item_GetCategory_0_001AFBD0(idx);
@@ -491,7 +473,6 @@ void Hud_DrawShortcuts_0_0019BBE0(Buf *src, s32 a1, s32 key) {
     } while (i < 7);
 }
 
-/* Hud_UpdateShortcuts_0_0019BFF0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 static inline void sub5(E_Hud_UpdateShortcuts_0_0019BFF0 *e1) {
     switch (e1->x20) {
@@ -674,7 +655,6 @@ void Hud_UpdateShortcuts_0_0019BFF0(void) {
     }
 }
 
-/* Hud_UpdateWeaponSlots_0_0019C560 */
 
 void Hud_UpdateWeaponSlots_0_0019C560(void) {
     s32 i;

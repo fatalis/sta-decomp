@@ -1,6 +1,3 @@
-#include "common.h"
-#include "actor.h"
-#include "game/input.h"
 #include "game/math.h"
 #include "game/ee.h"
 #include "sdk/string.h"
@@ -18,9 +15,7 @@ typedef struct {
 } Ent;
 extern s32 gVibrationBss_003172E0[0x80];
 extern Flags8 gVibrationBss_003174E0[0x10 / sizeof(Flags8)];
-void Pad_SetRumble_3_001D7D08(s32, s32, u32);
 
-/* Vibe_StartA_0_0015FD90 */
 void Vibe_StartA_0_0015FD90(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     u8 *var_4_2;
     s32 var_5;
@@ -52,7 +47,6 @@ loop_1:
     }
 }
 
-/* Vibe_StartB_0_0015FE20 */
 void Vibe_StartB_0_0015FE20(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     u8 *var_4_2;
     s32 var_5;
@@ -84,7 +78,6 @@ loop_1:
     }
 }
 
-/* Vibe_Update_1_0015FEB0 */
 static inline s32 en_Vibe_Update_1_0015FEB0(void) {
     return !gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0;
 }
@@ -137,7 +130,6 @@ void Vibe_Update_1_0015FEB0(s32 on, f32 dt) {
     }
 }
 
-/* Vibe_Enable_1_001601C0 */
 static inline s32 en_Vibe_Enable_1_001601C0(void) {
     return !gVibrationBss_003174E0[0].f.b1 && gVibrationBss_003174E0[0].f.b0;
 }
@@ -157,7 +149,6 @@ void Vibe_Enable_1_001601C0(s32 on) {
     }
 }
 
-/* Vibe_StopAll_1_00160300 */
 
 void Vibe_StopAll_1_00160300(void) {
     Pad_SetRumbleLarge_2_001D7D58(0, 0, 0);
@@ -165,7 +156,6 @@ void Vibe_StopAll_1_00160300(void) {
     memset(gVibrationBss_003172E0, 0, 0x200);
 }
 
-/* Vibe_Clear_1_00160350 */
 void Vibe_Clear_1_00160350(void) {
     memset(gVibrationBss_003172E0, 0, 0x204);
 }

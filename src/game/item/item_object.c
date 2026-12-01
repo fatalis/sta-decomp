@@ -1,6 +1,4 @@
-#include "common.h"
 #include "m2c.h"
-#include "obj3d.h"
 #include "actor.h"
 #include "game/core.h"
 #include "game/data.h"
@@ -8,12 +6,16 @@
 #include "game/gfx.h"
 #include "game/item.h"
 #include "game/model.h"
-#include "game/mdl.h"
-#include "game/map_object_records.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
+#include "game/math.h"
+#include "game/map.h"
+#include "game/player.h"
+#include "game/map_object.h"
+
+typedef struct { Mtx m; Float4 v40, v50, v60, v70; u8 pad80[0x1C]; s16 idx; u8 pad9E[0xB]; u8 fA9; u8 padAA[0x26]; } Recd0;
 typedef struct { u8 pad[0x14]; s32 x14; Flags8 f18; } A;
 typedef struct { u8 pad[0x90]; s32 x90; u8 pad2[0x8]; s16 h9C; s16 h9E; u8 pad3[8]; Flags8 fA8; } B;
 typedef struct { u8 a:3; u8 f:3; u8 c:2; } F3b;
@@ -46,18 +48,6 @@ typedef struct {
     u16 id;
     u8 padAC[0xD0 - 0xAC];
 } Obj;
-typedef struct {
-    f32 m[12];
-    f32 pos[4];
-    u8 pad40[0x48];
-    s8 *x88;
-    u8 pad8C[0x10];
-    s16 x9C;
-    u8 pad9E[6];
-    u8 xA4;
-    u8 padA5[3];
-    struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
-} Obj_ItemObj_TestPickRay_0_001AC200;
 typedef struct { u8 pad[0x60]; Float4 a; Float4 b; Float4 c; } Ent_ItemObj_UpdateTransforms_0_001AC4A0;
 typedef union { f32 f; struct { Flags8 b0; Flags8 b1; Flags8 b2; u8 b3; } s; } P;
 /* a view of Obj3D, not merged */
@@ -167,82 +157,43 @@ extern s32 gMapSbss_00201E80;
 extern Tbl gItemObjectSpawnBss_004AC5A0;
 void* ItemMdl_NextRequest_0_001ABB20(void);
 void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1);
-s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2);
-s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2);
-void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_ItemObj_TestPickRay_0_001AC200 **best, f32 *dist);
-void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0);
-void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk);
 s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit);
-void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P));
-s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, Rec4C h);
-s32 ItemObj_FilterTranslucent_0_001AD030(void *a, Rec4D h);
-void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id);
-void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1);
-void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1);
-void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt);
-void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out);
-void ItemObj_GetMatrix_0_001ADC60(Recd0 *n, Mtx *out);
-void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0E0 *obj);
-s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out);
-void Pool_Free_2_00128580(A *, s32 *);
-s32 File_HashName_3_00159D10(s8 *);
-s32 Arc_FindByHash_2_0015ABD0(s32);
-s32 File_GetSectorOrSize_0_0015A300(s32);
-void File_Close_2_0015AB80(s32);
-s32* Pool_Alloc_3_001288C0(A *, s32);
+void Pool_Free_2_00128580(A *, B *);
+F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
+void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
+void * Pool_Alloc_3_001288C0(void *, s32);
 s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s8 *);
-s32 Obj_FreeTimer_0_0014DA70(s32);
-void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
 void Dma_SprCopy_1_001789E0(s32, s8 *, s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, s32, s32, s32);
-s32 Obj_SetTimer_0_0014DA80(s32, s32);
-s32* Tex_LoadArchive_0_0016F950(s32, s32 *);
-s32 Tex_FindAnim_0_0016FF80(s32);
-M84* Mdl_CreateInstance_0_00174230(s32, s32, s32, s32);
+MdlInst ** Mdl_CreateInstance_0_00174230(s32 *, MdlRes **, s32, s32);
 void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
-s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void Sfx_SetTransform_1_001677C0(void *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
 void sceVu0AddVector(void *, void *, void *);
 void sceVu0SubVector(void *, s32, void *, u32);
-void Mtx_Compose_2_00173FD0(Mtx *, Vec *, Vec *, Vec *);
 void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
 void Sfx_SetFlag_0_00167640(FxInstance *, int);
-s32 Player_IsCrouching_0_001C9A20(void);
-s8* Map_FindSfxEntry_0_001B7300(s8 *, s32);
-void Light_CopyColor_0_0015B6B0(Vec *, s8 *);
-void Fog_SetReg_0_0015B1C0(Vec *, s8 *);
-s8* Mdl_GetFrameData_0_001715B0(void *);
-s8* Player_GetCameraData_0_001C9B40(void);
-void Mtx_ScaleRotation_0_0015CC40(void *, f32);
-void Mdl_DrawLit_0_0016B970(s8 *, void *, s32, s8 *, s32, s32, s32);
+void * Mdl_GetFrameData_0_001715B0(void *);
+void Mdl_DrawLit_0_0016B970(void *, void *, void *, void *, s32, s32, s32);
 void Mdl_DrawLitWrap_0_0016B960(s8 *, void *, s32, s8 *, s32, s32);
 void Mdl_DrawMeshes_1_0016C7E0(s32, s8 *, s8 *, P);
 void Mdl_DrawMeshesB_1_0016CD80(s32, s8 *, s8 *, P);
-void Map_UpdateTexAnim_0_001B40B0(s8 *);
 void Mdl_SetLayerForMesh_0_0016B360(void *, Rec4C, s32);
 void Attack_PlaySe_0_001D1E80(s32, s32, E *, s32, s32);
 s8* Attack_SpawnSfx_0_001D1F20(s32, s32, s32, s32, E *, s32, s32);
-void Sfx_SetOwner_1_00167600(s8 *, Actor *);
-void Player_InitAttack_0_001C79B0(Byte64 *);
-void Sfx_GetState_0_001672B0(s8 *, Byte64 *);
+s32 Sfx_GetState_0_001672B0(void *, void *);
 f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
 void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents_0_001717A0(MdlInst *, u16, f32, f32, void *);
-void Seg_Init_1_001502A0(Vec *, Vec *, Vec *, f32);
-void Sfx_SetColor_0_00167670(s32, Vec *);
-void ItemObj_Free_1_001AF4A0(Obj3D *);
+void Seg_Init_1_001502A0(Float8 *, f32 *, f32 *, f32);
+void ItemObj_Free_1_001AF4A0(void *);
 void sceVu0MulVector(Vec *, Vec *, Vec *);
-Ch* Node_FindById_2_0014DCD0(s32, s32);
-void MapColl_RayVsObjects_0_001B2180(s32, Res *, Ray *, s32, s32);
+Node * Node_FindById_2_0014DCD0(Node *, s32);
+s32 MapColl_RayVsObjects_0_001B2180(void *, void *, void *, void *, s32);
 
-/* ItemMdl_Update_0_001AB690_ */
 
-/* ItemMdl_Update_0_001AB690 */
-/* ItemMdl_Update_0_001AB690 */
 /* .rodata */
 
 static inline void cleanup(void) {
@@ -286,11 +237,11 @@ void ItemMdl_Update_0_001AB690(void) {
         else sprintf(buf1, "item/i%4.04dm.stm", k);
         strcpy(buf2, buf1);
         if (gItemObjectBss_004B4B78) {
-            s = Arc_FindByHash_2_0015ABD0(File_HashName_3_00159D10(buf1));
-            gItemObjectBss_004B4B78[0] = File_GetSectorOrSize_0_0015A300(s);
-            File_Close_2_0015AB80(s);
+            s = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(buf1)));
+            gItemObjectBss_004B4B78[0] = File_GetSectorOrSize_0_0015A300((void *)(s));
+            File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(s));
         }
-        gItemObjectBss_004B4B80[0] = Pool_Alloc_3_001288C0(gItemObjectSbss_00202290, gItemObjectBss_004B4B78[0]);
+        gItemObjectBss_004B4B80[0] = (s32 *)Pool_Alloc_3_001288C0((void *)(gItemObjectSbss_00202290), gItemObjectBss_004B4B78[0]);
         gItemObjectBss_004B4B84[0] = 0;
         gItemObjectBss_004B4B7C[0] = 0;
         gItemObjectBss_004B4B74[0] = Task_SetPriorityWrap_0_0014DB00(buf2, 0x102, gLoadBuf_00270F40);
@@ -321,7 +272,7 @@ void ItemMdl_Update_0_001AB690(void) {
         }
         if (gItemObjectBss_004B4B88[0] != 0 && Obj_SetTimer_0_0014DA80(gItemObjectBss_004B4B74[0], 8) != 0) break;
         gItemObjectBss_004B4B88[0] = 0;
-        gItemObjectBss_004B4B84[0] = Tex_LoadArchive_0_0016F950(gItemObjectSbss_002022A0, gItemObjectBss_004B4B80[0]);
+        gItemObjectBss_004B4B84[0] = (s32 *)Tex_LoadArchive_0_0016F950(gItemObjectSbss_002022A0, gItemObjectBss_004B4B80[0]);
         b = gItemObjectSbss_00202288;
         b->x90 = Tex_FindAnim_0_0016FF80(*gItemObjectBss_004B4B84[0]);
         ItemMdl_Spawn_0_001ABCC0(gItemObjectSbss_00202288, gItemObjectBss_004B4B84[0]);
@@ -337,7 +288,6 @@ void ItemMdl_Update_0_001AB690(void) {
     }
 }
 
-/* ItemMdl_NextRequest_0_001ABB20 */
 
 void *ItemMdl_NextRequest_0_001ABB20(void) {
     u8 temp_4_5;
@@ -429,7 +379,6 @@ loop_25:
     goto loop_1;
 }
 
-/* ItemMdl_Spawn_0_001ABCC0 */
 static inline ItemDefinition *ent_ItemMdl_Update_0_001AB690(s16 i) {
     if (gItemObjectSbss_002022B0 != NULL && i > 0 && i < 0x400) return &gItemObjectSbss_002022B0[i];
     return NULL;
@@ -444,7 +393,7 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
     s32 i;
 
     e = ent_ItemMdl_Update_0_001AB690(o->idx);
-    o->x84 = Mdl_CreateInstance_0_00174230(gItemObjectSbss_002022A0, (s32)a1, -1, -1);
+    o->x84 = (M84 *)Mdl_CreateInstance_0_00174230((s32 *)(gItemObjectSbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
     o->x84->a->x24.f.b2 = 0;
     save = gSfxAllSbss_00201F2C;
     for (i = 0; i < 2; i++) {
@@ -457,12 +406,12 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
     o->xA8.f.b7 = 1;
     o->xA9.f.b0 = 0;
     if (e->xC && Sfx_IsLoaded_2_00169BB0(e->xC)) {
-        s = Sfx_Spawn_2_00169B50(e->xC, 0, 0, 0);
+        s = (s8 *)Sfx_Spawn_2_00169B50(e->xC, 0, 0, 0);
         if (s) Sfx_SetTransform_1_001677C0(s, o);
         o->xB8 = s;
     }
     if (e->xA == 2 && e->x50 && Sfx_IsLoaded_2_00169BB0(e->x50)) {
-        s = Sfx_Spawn_2_00169B50(e->x50, 1, 0, 0);
+        s = (s8 *)Sfx_Spawn_2_00169B50(e->x50, 1, 0, 0);
         if (s) Sfx_SetTransform_1_001677C0(s, o);
         o->xBC = s;
     }
@@ -471,7 +420,7 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
             if (e->x58[k]) {
                 for (j = 0; j < 2; j++) {
                     if (!(e->x5C[k][j] <= -1) && Sfx_IsLoaded_2_00169BB0(e->x58[k])) {
-                        s = Sfx_Spawn_2_00169B50(e->x58[k], 1, 0, 0);
+                        s = (s8 *)Sfx_Spawn_2_00169B50(e->x58[k], 1, 0, 0);
                         if (s) Sfx_SetTransform_1_001677C0(s, o);
                         o->xC0[k][j] = s;
                     }
@@ -481,7 +430,6 @@ void ItemMdl_Spawn_0_001ABCC0(Node *o, s32 *a1) {
     }
 }
 
-/* ItemMdl_SetTransform_0_001ABF70 */
 static inline void update(Obj *o) {
     f32 tmp[16];
     Bone *bones = gItemObjectSbss_002022B0;
@@ -498,7 +446,10 @@ static inline void update(Obj *o) {
     }
 }
 
-s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2) {
+s32 ItemMdl_SetTransform_0_001ABF70(s32 key, u16 arg1_in, Vec * arg2_in) {
+    s32 arg1 = (s32)arg1_in;
+    s32 arg2 = (s32)arg2_in;
+
     u32 id = arg1 & 0xFFFF;
     s32 j, i;
     Obj *o;
@@ -516,10 +467,10 @@ s32 ItemMdl_SetTransform_0_001ABF70(s32 key, s32 arg1, s32 arg2) {
     return 0;
 }
 
-/* ItemObj_OffsetAll_0_001AC0F0 */
 
-/* ItemObj_OffsetAll_0_001AC0F0 */
-s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2) {
+s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, Vec * arg2_in) {
+    s32 arg2 = (s32)arg2_in;
+
     Obj3D *p;
     s32 j;
     s32 i;
@@ -541,7 +492,6 @@ s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, s32 arg2) {
     return 0;
 }
 
-/* ItemObj_TestPickRay_0_001AC200 */
 
 void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_ItemObj_TestPickRay_0_001AC200 **best, f32 *dist) {
     f32 v[4];
@@ -574,7 +524,6 @@ void ItemObj_TestPickRay_0_001AC200(Obj_ItemObj_TestPickRay_0_001AC200 *o, Obj_I
     }
 }
 
-/* ItemObj_FindPickTarget_0_001AC3E0 */
 Obj3D *ItemObj_FindPickTarget_0_001AC3E0(void) {
     Obj3D *best;
     f32 dist;
@@ -592,7 +541,6 @@ Obj3D *ItemObj_FindPickTarget_0_001AC3E0(void) {
     return best;
 }
 
-/* ItemObj_UpdateTransforms_0_001AC4A0 */
 static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Recd0 *n, void *m) {
     if (n->idx != -1) {
         sceVu0AddVector(&n->v70, &n->v70, m);
@@ -614,7 +562,7 @@ static inline void upd_ItemObj_UpdateTransforms_0_001AC4A0(Recd0 *n, void *m) {
     }
 }
 
-void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0) {
+void ItemObj_UpdateTransforms_0_001AC4A0(f32 * arg0) {
     s32 i;
     Recd0 *n;
 
@@ -634,7 +582,6 @@ void ItemObj_UpdateTransforms_0_001AC4A0(void *arg0) {
     }
 }
 
-/* ItemObj_DrawAll_0_001AC820 */
 
 void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **, P), s32 chk) {
     s32 i;
@@ -693,7 +640,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
     }
     h = o->x84;
     id = ***(s32 ***)h;
-    r = Mdl_GetFrameData_0_001715B0(h);
+    r = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(h));
     if (o->xA8.f.b2 && o->x9C == 0x14A) {
         ((Flags8 *)(r + 0x5B8))->f.b3 = 1;
         ((Flags8 *)(r + 0x1738))->f.b3 = 1;
@@ -712,7 +659,7 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
     if (o->xB4 < 1.0f) {
         memcpy((void *)((s32)buf2), v, 0xA0);
         Mtx_ScaleRotation_0_0015CC40(buf2, o->xB4);
-        Mdl_DrawLit_0_0016B970(r, buf2, id, r + 0x200, 0, 2, 1);
+        Mdl_DrawLit_0_0016B970((void *)(r), (void *)(buf2), (void *)(id), (void *)(r + 0x200), (s32)(0), (s32)(2), (s32)(1));
     } else {
         Mdl_DrawLitWrap_0_0016B960(r, v, id, r + 0x200, 0, 2);
     }
@@ -726,7 +673,6 @@ void ItemObj_DrawAll_0_001AC820(O_ItemObj_DrawAll_0_001AC820 *o, s32 (*cb)(s8 **
     }
 }
 
-/* ItemObj_TestVisible_0_001ACD90 */
 s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit) {
     s32 m;
     s16 a;
@@ -753,7 +699,6 @@ s32 ItemObj_TestVisible_0_001ACD90(MapObjArea **a0, s16 bit) {
     return 1;
 }
 
-/* ItemObj_DrawPass_1_001ACEB0 */
 
 void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P)) {
     s32 i;
@@ -778,7 +723,6 @@ void ItemObj_DrawPass_1_001ACEB0(s32 (*arg0)(s8 **, P)) {
     GsPkt_CloseChain_1_001549D0();
 }
 
-/* ItemObj_FilterOpaque_0_001ACFE0 */
 s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, Rec4C h)
 {
     if (h.f)
@@ -787,7 +731,6 @@ s32 ItemObj_FilterOpaque_0_001ACFE0(void *a, Rec4C h)
     return 0;
 }
 
-/* ItemObj_FilterTranslucent_0_001AD030 */
 
 s32 ItemObj_FilterTranslucent_0_001AD030(void *a, Rec4D h)
 {
@@ -797,7 +740,6 @@ s32 ItemObj_FilterTranslucent_0_001AD030(void *a, Rec4D h)
     return 0;
 }
 
-/* ItemObj_Draw_0_001AD080 */
 
 void ItemObj_Draw_0_001AD080(void)
 {
@@ -806,9 +748,10 @@ void ItemObj_Draw_0_001AD080(void)
     Mdl_FlushLayer_0_0016B280();
 }
 
-/* ItemObj_SetRotation_0_001AD0C0 */
 
-void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id) {
+void ItemObj_SetRotation_0_001AD0C0(s32 o_in, s32 id) {
+    O_ItemObj_SetRotation_0_001AD0C0 * o = (O_ItemObj_SetRotation_0_001AD0C0 *)o_in;
+
     u8 v;
     s32 w;
     if (o != NULL && (o->f.b & 1)) {
@@ -827,7 +770,6 @@ void ItemObj_SetRotation_0_001AD0C0(O_ItemObj_SetRotation_0_001AD0C0 *o, s32 id)
     }
 }
 
-/* ItemObj_SetAnim_0_001AD1C0 */
 static inline u8 get(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
     if (o->x90 != 0) {
         return a1;
@@ -835,7 +777,9 @@ static inline u8 get(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
     return (*o->x84->a->r->q->tbl)[o->x90][a1];
 }
 
-void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
+void ItemObj_SetAnim_0_001AD1C0(s32 o_in, s32 a1) {
+    Node_ItemObj_SetAnim_0_001AD1C0 * o = (Node_ItemObj_SetAnim_0_001AD1C0 *)o_in;
+
     s32 v;
     Anim_ItemObj_SetAnim_0_001AD1C0 *a;
 
@@ -851,7 +795,6 @@ void ItemObj_SetAnim_0_001AD1C0(Node_ItemObj_SetAnim_0_001AD1C0 *o, s32 a1) {
     }
 }
 
-/* ItemObj_SpawnProjectile_0_001AD2C0 */
 void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
     Byte64 d;
     s8 *o;
@@ -866,7 +809,7 @@ void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s3
                 Sfx_SetOwner_1_00167600(o, gPlayerSbss_002022E4);
                 if (e->xA == 0xFFFF) {
                     Player_InitAttack_0_001C79B0(&d);
-                    Sfx_GetState_0_001672B0(o, &d);
+                    Sfx_GetState_0_001672B0((void *)(o), (void *)(&d));
                 }
             }
             break;
@@ -874,7 +817,6 @@ void ItemObj_SpawnProjectile_0_001AD2C0(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s3
     }
 }
 
-/* ItemObj_ResetAll_0_001AD390 */
 void ItemObj_ResetAll_0_001AD390(void) {
     s32 i;
 
@@ -901,7 +843,6 @@ void ItemObj_ResetAll_0_001AD390(void) {
     }
 }
 
-/* ItemObj_Animate_0_001AD4E0 */
 static inline void upd_ItemObj_Animate_0_001AD4E0(Obj3D *n) {
     ItemDefinition *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->x9C != -1) {
@@ -989,7 +930,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     }
     if (o->xBC) {
         if (en->x52 > -1 && en->x52 < r->q->meshCount) {
-            s = Mdl_GetFrameData_0_001715B0(o->x84);
+            s = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(o->x84));
             Sfx_SetTransform_1_001677C0((void *)o->xBC, s + (en->x52 + 1) * 0x140 + 0xC0);
         } else {
             Sfx_SetTransform_1_001677C0((void *)o->xBC, o);
@@ -1003,7 +944,7 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
         if (*p) {
             k = &en->x5C[h][l];
             if (*k > -1 && *k < r->q->meshCount) {
-                s = Mdl_GetFrameData_0_001715B0(o->x84);
+                s = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(o->x84));
                 Sfx_SetTransform_1_001677C0((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {
                 Sfx_SetTransform_1_001677C0((void *)(*p), o);
@@ -1012,7 +953,6 @@ void ItemObj_Animate_0_001AD4E0(Node_ItemObj_Animate_0_001AD4E0 *o0, f32 dt) {
     }
 }
 
-/* ItemObj_UpdateAll_1_001ADA30 */
 
 void ItemObj_UpdateAll_1_001ADA30(f32 arg0) {
     s32 i;
@@ -1030,18 +970,17 @@ void ItemObj_UpdateAll_1_001ADA30(f32 arg0) {
     }
     for (i = 0; i < 0x10; i++) {
         if (gItemObjectBss_004AC970[0][i].x9C != -1 && !(gItemObjectBss_004AC970[0][i].x40.y < 29000.0f)) {
-            ItemObj_Free_1_001AF4A0(&gItemObjectBss_004AC970[0][i]);
+            ItemObj_Free_1_001AF4A0((void *)(&gItemObjectBss_004AC970[0][i]));
             ItemObj_SaveState_1_001AE510();
         }
         if (gItemObjectBss_004AC970[1][i].x9C != -1 && !(gItemObjectBss_004AC970[1][i].x40.y < 29000.0f)) {
-            ItemObj_Free_1_001AF4A0(&gItemObjectBss_004AC970[1][i]);
+            ItemObj_Free_1_001AF4A0((void *)(&gItemObjectBss_004AC970[1][i]));
             ItemObj_SaveState_1_001AE510();
         }
     }
     ItemObj_SaveState_1_001AE510();
 }
 
-/* ItemObj_GetScale_0_001ADBA0 */
 void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out) {
     Ent_ItemObj_GetScale_0_001ADBA0 *tbl = gItemObjectSbss_002022B0;
     out->x = out->y = out->z = 1.0f;
@@ -1056,9 +995,11 @@ void ItemObj_GetScale_0_001ADBA0(Obj3D *n, Vec *out) {
     }
 }
 
-/* ItemObj_GetMatrix_0_001ADC60 */
 
-void ItemObj_GetMatrix_0_001ADC60(Recd0 *n, Mtx *out) {
+void ItemObj_GetMatrix_0_001ADC60(s8 * n_in, s8 * out_in) {
+    Recd0 * n = (Recd0 *)n_in;
+    Mtx * out = (Mtx *)out_in;
+
     Ent_ItemObj_GetMatrix_0_001ADC60 *tbl = gItemObjectSbss_002022B0;
     if (n != NULL && n->idx != -1) {
         if (((u64)((s64)n->fA9 << 0x3E) >> 0x3F) != 0) {
@@ -1074,7 +1015,6 @@ void ItemObj_GetMatrix_0_001ADC60(Recd0 *n, Mtx *out) {
     }
 }
 
-/* ItemObj_BindCaps_1_001ADD30 */
 /* the FOURCC literal lives in .rodata */
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
@@ -1082,7 +1022,7 @@ static inline void fix(Obj3D *o) {
     Ch *c;
     if (o->x9C != -1 && o->xA8.f.b0) {
         o->x88 = 0;
-        c = Node_FindById_2_0014DCD0(*((s32 **)***(s32 ****)o->x84)[4], "CAPS"[0] | ("CAPS"[1] << 8) | ("CAPS"[2] << 16) | ("CAPS"[3] << 24));
+        c = (Ch *)Node_FindById_2_0014DCD0((Node *)(*((s32 **)***(s32 ****)o->x84)[4]), (s32)("CAPS"[0] | ("CAPS"[1] << 8) | ("CAPS"[2] << 16) | ("CAPS"[3] << 24)));
         if (c != NULL) {
             o->x88 = (s32)DATA((H_ItemObj_BindCaps_1_001ADD30 *)((s32)c + 0x10));
         }
@@ -1105,9 +1045,11 @@ void ItemObj_BindCaps_1_001ADD30(void) {
     }
 }
 
-/* ItemObj_DropToGround_0_001AE0E0 */
 
-void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0E0 *obj) {
+void ItemObj_DropToGround_0_001AE0E0(MapObjArea ** arg0_in, s32 obj_in, MapObjArea * unused2) {
+    s32 arg0 = (s32)arg0_in;
+    Obj_ItemObj_DropToGround_0_001AE0E0 * obj = (Obj_ItemObj_DropToGround_0_001AE0E0 *)obj_in;
+
     Res res;
     Ray ray;
     s32 i;
@@ -1135,7 +1077,7 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
     for (i = 0; i < 2; i++) {
         s32 *p = ((s32 **)(&gMapSbss_00201E80 + 2))[side];
         if (p != 0) {
-            MapColl_RayVsObjects_0_001B2180(*p, &res, &ray, 6, 3);
+            MapColl_RayVsObjects_0_001B2180((void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
             if (res.hit != 0) {
                 break;
             }
@@ -1150,7 +1092,6 @@ void ItemObj_DropToGround_0_001AE0E0(s32 arg0, Obj_ItemObj_DropToGround_0_001AE0
     obj->xA8.v = 1;
 }
 
-/* ItemObj_FindGround_0_001AE250 */
 
 s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out) {
     Res res;
@@ -1173,7 +1114,7 @@ s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out) {
     for (i = 0; i < 2; i++) {
         s32 *p = ((s32 **)(&gMapSbss_00201E80 + 2))[side];
         if (p != 0) {
-            MapColl_RayVsObjects_0_001B2180(*p, &res, &ray, 6, 3);
+            MapColl_RayVsObjects_0_001B2180((void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
             if (res.hit != 0) {
                 *out = res.x4;
                 return 1;
@@ -1184,7 +1125,6 @@ s32 ItemObj_FindGround_0_001AE250(s32 arg0, f32 *pos, f32 *out) {
     return 0;
 }
 
-/* ItemObj_AllocSlot_1_001AE360 */
 
 Obj3D *ItemObj_AllocSlot_1_001AE360(s16 id, u8 side) {
     s32 k;
@@ -1199,7 +1139,7 @@ Obj3D *ItemObj_AllocSlot_1_001AE360(s16 id, u8 side) {
     for (k = 0; k < ents[id].x8; k++) {
         for (i = 0; i < 16; i++) {
             if (ents[gItemObjectSpawnBss_004AC5A0.t[side][i]->x9C].x8 <= k) {
-                ItemObj_Free_1_001AF4A0(*(Obj3D *volatile *)&gItemObjectSpawnBss_004AC5A0.t[side][i]);
+                ItemObj_Free_1_001AF4A0((void *)(*(Obj3D *volatile *)&gItemObjectSpawnBss_004AC5A0.t[side][i]));
                 for (m = 0; m < 16; m++) {
                     if (gItemObjectBss_004AC970[side][m].x9C == -1) return &gItemObjectBss_004AC970[side][m];
                 }

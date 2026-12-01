@@ -1,7 +1,7 @@
 #include "actor.h"
 #include "game/fx.h"
-#include "common.h"
 #include "game/gfx.h"
+#include "game/map_object.h"
 typedef struct {
     u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
     u8 e0:5; u8 e5:1; u8 e6:1; u8 e7:1;
@@ -19,10 +19,6 @@ extern B *gSfxSystemSbss_00201FC0;
 extern CC *gSfxAllSbss_00201FD0;
 extern FxLink *gSfxSystemSbss_00201FD4;
 extern f32 gMatrixFromData_001F2160[0x4];
-extern Qword *GsPkt_Alloc_3_00154A80(s32);
-extern void GsPkt_SetReg_3_001543E0(s32, u64);
-extern void Tex_Bind_1_00176B10(s8 *);
-extern R *Map_GetDefaultLight_0_001B72F0(void);
 f32 Vec_Distance_3_00146940(Vec *, Vec *);
 
 void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
@@ -91,7 +87,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             t.y = cp->c[gSfxAllSbss_00201F2C].y;
             t.z = cp->c[gSfxAllSbss_00201F2C].z;
             t.w = 1.0f;
-            r = Map_GetDefaultLight_0_001B72F0();
+            r = (R *)Map_GetDefaultLight_0_001B72F0();
             lo = r->x20;
             hi = r->x24;
             a0 = r->x28;
@@ -114,7 +110,7 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
         ofs = gSfxDrawBillboardSbss_00201F40;
         c = &cp->c[gSfxAllSbss_00201F2C];
         {
-            Qword *q = GsPkt_Alloc_3_00154A80(6);
+            Qword *q = (Qword *)GsPkt_Alloc_3_00154A80(6);
             tag.q = 0;
             tag.w[0] = 0x10000001;
             tag.w[3] = 0x6C018000;

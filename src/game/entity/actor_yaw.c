@@ -1,10 +1,11 @@
-#include "common.h"
 #include "sdk/math.h"
+#include "game/entity.h"
 
-void Actor_GetDir_1_001465C0(void *a, f32 *v);
 
-void Actor_GetYawPitch_1_00145F40(void *a, f32 *yaw, f32 *pitch)
-{
+void Actor_GetYawPitch_1_00145F40(void * a, void * yaw_in, void * pitch_in) {
+    f32 * yaw = (f32 *)yaw_in;
+    f32 * pitch = (f32 *)pitch_in;
+
     f32 v[4];
     Actor_GetDir_1_001465C0(a, v);
     if (yaw)

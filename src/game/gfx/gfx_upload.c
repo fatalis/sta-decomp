@@ -1,20 +1,18 @@
-#include "m2c.h"
-#include "common.h"
 #include "game/data.h"
-#include "game/gfx.h"
 #include "sdk/eekernel.h"
+#include "game/gfx.h"
 typedef struct { u8 b0:6; u8 b6:1; u8 b7:1; } B;
 extern u32 gGameMainBss_002F1940[];
 extern u32 gGameMainBss_002F1944[];
 extern u32 gGsPacketBss_002F1990[];
-extern u32 gGsPacketBss_002F1994[];
+extern s32 gGsPacketBss_002F1994[];
 extern u32 gGsPacketBss_002F1998[];
 extern u32 gGsPacketBss_002F19A8[];
 extern u32 gGsPacketBss_002F19AC[];
 extern u32 gModelEmitSbss_00201F4C;
-extern u32 gModelDrawSbss_00201F48;
-extern u32 gSfxDrawBillboardSbss_00201F40;
-extern u32 gDrawSbss_00201F3C;
+extern s32 gModelDrawSbss_00201F48;
+extern s32 gSfxDrawBillboardSbss_00201F40;
+extern s32 gDrawSbss_00201F3C;
 extern s8 D_4A0[];
 extern s8 D_4B0[];
 extern s8 D_1B90[];
@@ -22,12 +20,10 @@ extern s8 D_2710[];
 extern s8 D_2770[];
 extern s8 D_3C30[];
 extern s8 D_3C70[];
-void Gfx_UploadVu1Program_0_00155460(u32 buf, u32 size);
 B* sceDmaGetChan(s32);
 void sceDmaSend(B *, s8 *);
-void Dma_SprCopy_1_001789E0(u32, u32, s32);
+void Dma_SprCopy_1_001789E0(u32, u32, u32);
 
-/* Gfx_UploadVu1Program_0_00155460 */
 static inline void chain(u32 *p) {
     s32 i;
     for (i = 0; i < 0xCC0; i++, p += 8) {
@@ -41,7 +37,10 @@ static inline void chain(u32 *p) {
     *(u128 *)p = 0x70000000;
 }
 
-void Gfx_UploadVu1Program_0_00155460(u32 buf, u32 size) {
+void Gfx_UploadVu1Program_0_00155460(s32 buf_in, s32 size_in) {
+    u32 buf = (u32)buf_in;
+    u32 size = (u32)size_in;
+
     s32 i;
     u32 *p;
     B *b;
@@ -77,7 +76,6 @@ void Gfx_UploadVu1Program_0_00155460(u32 buf, u32 size) {
     Dma_SprCopy_1_001789E0((gGsPacketBss_002F19A0[0] - 0x19820) & 0x0FFFFFFF, gGsPacketBss_002F19A0[0] & 0x0FFFFFFF, 0x1982);
 }
 
-/* Gfx_Nop_2_001558F0 */
 void Gfx_Nop_2_001558F0(void) {
 
 }

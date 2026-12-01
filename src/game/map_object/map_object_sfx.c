@@ -1,10 +1,8 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/map_object.h"
-#include "game/map_object_records.h"
+#include "game/effect.h"
 typedef struct { s8 pad[0x1A]; u16 id; s8 pad2[0x10]; } MapSfxEntry;
 typedef struct { void *effect; s32 flags; } MapSfxSlot;
-/* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
     s8 pad4[0x74];
@@ -17,7 +15,6 @@ typedef struct {
     u8 flags;
 } MapSfxArea;
 typedef struct { s32 a; u8 b0:1; u8 b1:1; } Slot_MapObj_SetSfxFlag_0_001B11F0;
-/* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
     s8 pad4[0x74];
@@ -29,25 +26,18 @@ typedef struct {
     s8 pad194[0x44];
     u8 x1D8;
 } Chr_MapObj_SetSfxFlag_0_001B11F0;
-/* a view of MapObjArea, not merged */
 typedef struct { s32 id; u8 pad[0x154]; u8 *p; } Obj_MapObj_GetSfxMatrix_0_001B1050;
 typedef struct { s8 pad[0xB6]; u8 a, b, c, d; } Sub;
 typedef struct { s32 id; s8 pad[0x154]; Sub *sub; s8 pad2[0x1D8-0x15C]; u8 flags; } Obj_MapObj_GetCamera_0_001B1560;
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[3]; s8 v; s8 pad3[0xE]; } Ent_MapObj_SetNodeFlag_0_001B16E0;
 typedef struct { s32 id; s8 pad[0x68]; u16 n; s8 pad1[0x134-0x6E]; Ent_MapObj_SetNodeFlag_0_001B16E0 *ents; s8 pad2[0x1D8-0x138]; u8 flags; } Obj_MapObj_GetSfxMatrix_0_001B1050_;
 typedef struct { s8 pad[0x1C]; u16 key; s8 pad2[0x12]; } Ent;
-/* a view of MapObjArea, not merged */
 typedef struct { s32 id; s8 pad[0xA8]; Ent *cur; s8 pad1[0x134 - 0xB0]; Ent *ents; } Obj_MapObj_GetCount_0_001B17E0;
 typedef struct { u8 pad[0x1A]; u16 x1A; u8 pad1C[0x14]; } E;
 typedef struct { s32 x0; u8 pad4[0xAC]; E *xB0; u8 padB4[0x84]; E *x138; } X;
 extern s32 gMapSbss_00201E80;
 extern MapObjArea **gPlayerSbss_002022BC;
-s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);
-s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2);
-s32 MapObj_GetCount_0_001B17E0(s32 *out);
-void Sfx_SetMatrixOrAim_0_00167740(void *, void *);
-void Sfx_GetMatrix_1_001676E0(void *, f32 (*)[4]);
-void Sfx_SetFlag_0_00167640(s32, s32);
+void Sfx_SetFlag_0_00167640(void *, int);
 
 static inline s32 isActiveSfxSlot(MapSfxArea **slot) {
     s32 active;
@@ -110,7 +100,6 @@ void MapObj_GetSfxMatrix_0_001B1050(s32 id, s32 key, Mtx *matrix) {
     }
 }
 
-/* MapObj_SetSfxFlag_0_001B11F0 */
 #define C (((Chr_MapObj_SetSfxFlag_0_001B11F0 ***)&gMapSbss_00201E80)[2])
 #define D (((Chr_MapObj_SetSfxFlag_0_001B11F0 ***)&gMapSbss_00201E80)[3])
 static inline s32 ok_MapObj_SetSfxFlag_0_001B11F0(Chr_MapObj_SetSfxFlag_0_001B11F0 **p) {
@@ -150,7 +139,7 @@ void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
     if (t != 0 && idx != -1) {
         Slot_MapObj_SetSfxFlag_0_001B11F0 *s = &t->x190[idx];
         s->b1 = 1;
-        Sfx_SetFlag_0_00167640(s->a, a2);
+        Sfx_SetFlag_0_00167640((void *)(s->a), (int)(a2));
     }
 }
 #undef C
@@ -158,24 +147,23 @@ void MapObj_SetSfxFlag_0_001B11F0(s32 id, s32 key, s32 a2) {
 #undef C
 #undef D
 
-/* MapObj_SetCamera_0_001B13B0 */
 #define C (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[2])
 #define D (((Obj_MapObj_GetSfxMatrix_0_001B1050 ***)&gMapSbss_00201E80)[3])
-static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((Byte473 *)*p)->f & 1) != 0; else return 0; }
-static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((Byte473 *)*p)->f & 1) != 0; return r; }
+static inline s32 IS(MapObjArea **p) { if (p != NULL) return (((MapObjArea *)*p)->x1D8b & 1) != 0; else return 0; }
+static inline s32 IS2(MapObjArea **p) { s32 r = 0; if (p != NULL) r = (((MapObjArea *)*p)->x1D8b & 1) != 0; return r; }
 
 s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
     Obj_MapObj_GetSfxMatrix_0_001B1050 *v0 = NULL;
     s32 v1;
     if (C != NULL) {
-        v1 = (((Byte473 *)*C)->f & 1) != 0;
+        v1 = (((MapObjArea *)*C)->x1D8b & 1) != 0;
     } else {
         v1 = 0;
     }
     if (v1 != 0) {
         if ((*C)->id == arg0) v0 = *C;
     }
-    v1 = D ? (((Byte473 *)*D)->f & 1) != 0 : 0;
+    v1 = D ? (((MapObjArea *)*D)->x1D8b & 1) != 0 : 0;
     if (v1 != 0) { if ((*D)->id == arg0) v0 = *D; }
     if (v0 == NULL) return -1;
     v0->p[0xB6] = a;
@@ -189,7 +177,6 @@ s32 MapObj_SetCamera_0_001B13B0(s32 arg0, f32 a, f32 b, f32 c, f32 d) {
 #undef C
 #undef D
 
-/* MapObj_GetCamera_0_001B1560 */
 #define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera_0_001B1560 ***, 8)
 #define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetCamera_0_001B1560 ***, 0xC)
 static inline s32 isAct_MapObj_GetSfxMatrix_0_001B1050(Obj_MapObj_GetCamera_0_001B1560 **p) {
@@ -203,7 +190,7 @@ static inline Obj_MapObj_GetCamera_0_001B1560 *findObj_MapObj_GetSfxMatrix_0_001
     return r;
 }
 
-s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d) {
+s32 MapObj_GetCamera_0_001B1560(s32 id, f32 * a, f32 * b, f32 * c, f32 * d) {
     Obj_MapObj_GetCamera_0_001B1560 *o = findObj_MapObj_GetSfxMatrix_0_001B1050(id);
     if (o == NULL) return -1;
     *a = o->sub->a;
@@ -219,7 +206,6 @@ s32 MapObj_GetCamera_0_001B1560(s32 id, f32 *a, f32 *b, f32 *c, f32 *d) {
 #undef P8
 #undef PC
 
-/* MapObj_SetNodeFlag_0_001B16E0 */
 #define P8 M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_0_001B1050_ ***, 8)
 #define PC M2C_FIELD(&gMapSbss_00201E80, Obj_MapObj_GetSfxMatrix_0_001B1050_ ***, 0xC)
 static inline s32 isAct_MapObj_SetNodeFlag_0_001B16E0(Obj_MapObj_GetSfxMatrix_0_001B1050_ **p) {
@@ -254,8 +240,6 @@ s32 MapObj_SetNodeFlag_0_001B16E0(s32 arg0, s32 arg1, s8 arg2) {
 #undef P8
 #undef PC
 
-/* MapObj_GetCount_0_001B17E0 */
-/* MapObj_GetCount_0_001B17E0 */
 static inline s32 idx(s32 *out) {
     Obj_MapObj_GetCount_0_001B17E0 *o;
     if (gPlayerSbss_002022BC != NULL) {
@@ -271,7 +255,7 @@ static inline s32 idx(s32 *out) {
     if (o->cur) return o->cur - o->ents;
     return -1;
 }
-s32 MapObj_GetCount_0_001B17E0(s32 *out) {
+s32 MapObj_GetCount_0_001B17E0(int * out) {
     Obj_MapObj_GetCount_0_001B17E0 *o;
     s32 i;
     if (gPlayerSbss_002022BC != NULL) {
@@ -287,7 +271,6 @@ s32 MapObj_GetCount_0_001B17E0(s32 *out) {
     }
 }
 
-/* MapObj_GetCountB_0_001B18D0 */
 static inline s32 cur(X **pp, X *x, s32 *out) {
     if (pp == 0) {
         if (out) *out = -1;

@@ -1,9 +1,10 @@
-#include "common.h"
 #include "m2c.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-#include "game/fx.h"
+#include "game/math.h"
+#include "game/effect.h"
+#include "game/map_object.h"
 typedef Bits8 B8;
 typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; s32 x8; s32 xC; s32 x10; s32 x14; u16 x18; u16 x1A; } E;
 typedef struct {
@@ -13,22 +14,13 @@ typedef struct {
     u8 pad[0xC];
 } Buf;
 typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; Float8a b; } Src;
-void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2);
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 s32 Snd_PlaySeAttached_1_00131560(s32, s32, s8 *);
-s8* Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
-void Sfx_SetMatrixOrAim_0_00167740(s8 *, void *);
-void Mtx_RotateToward_0_00146140(Vec *, f32, f32);
-s32 Sfx_GetDataPtr_0_001672A0(s8 *);
-void Sfx_GetState_0_001672B0(s8 *, s32);
-s32 Sfx_GetOwner_1_001675D0(s8 *);
-void Sfx_SetOwner_1_00167600(s8 *, s32);
-Src* EnemyType_Get_0_001A8360(s32);
+s32 Sfx_GetState_0_001672B0(void *, void *);
+void * EnemyType_Get_0_001A8360(s32);
 void Combat_ProcessHitWrap_0_0013BA60(s32, void *, s32, s32);
-void MapObj_Hit_0_001B85B0(void *, s32);
 
-/* Attack_HandleSfxEvent_1_001D3810 */
 
 void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {
     Vec V;
@@ -59,7 +51,7 @@ void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 
             name = e->x8;
             mode = e->xC;
             if (name != 0) {
-                h = Sfx_Spawn_2_00169B50(name, 0, 0, 0);
+                h = (s8 *)Sfx_Spawn_2_00169B50(name, 0, 0, 0);
                 if (h != 0) {
                     switch (mode) {
                     case 0:
@@ -75,9 +67,9 @@ void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 
                         break;
                     }
                     if (((B8 *)(*(s8 **)(a0 + 0x90) + 0x18A))->b1) {
-                        Sfx_GetState_0_001672B0(h, Sfx_GetDataPtr_0_001672A0(*(s8 **)(a0 + 0x90)));
+                        Sfx_GetState_0_001672B0((void *)(h), (void *)(Sfx_GetDataPtr_0_001672A0(*(s8 **)(a0 + 0x90))));
                     }
-                    Sfx_SetOwner_1_00167600(h, Sfx_GetOwner_1_001675D0(*(s8 **)(a0 + 0x90)));
+                    Sfx_SetOwner_1_00167600((void *)(h), (void *)(Sfx_GetOwner_1_001675D0(*(s8 **)(a0 + 0x90))));
                 }
             }
             break;
@@ -91,7 +83,6 @@ void Attack_HandleSfxEvent_1_001D3810(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 
     }
 }
 
-/* Attack_ApplyHit_0_001D3A90 */
 void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
     Src *s;
     void *p;
@@ -112,7 +103,7 @@ void Attack_ApplyHit_0_001D3A90(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
     if (a2 != 0) {
         Combat_ProcessHitWrap_0_0013BA60(Sfx_GetOwner_1_001675D0(o), p, a2, t0);
     } else if (a3 != 0) {
-        MapObj_Hit_0_001B85B0(p, a3);
+        MapObj_Hit_0_001B85B0((void *)(p), (void *)(a3));
     }
 }
 

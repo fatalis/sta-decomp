@@ -8,9 +8,6 @@ extern s8 gMatrixFromData_001F2170[];
 extern f32 gMatrixFromData_001F2150[];
 extern f32 gMatrixFromData_001F2154[];
 extern f32 gMatrixFromData_001F2158[];
-void Mtx_FromTransform_0_00145FB0(X *out, X *in);
-void Mtx_LookDir_1_00146020(Mtx *m, f32 x, f32 y, f32 z);
-void Mtx_RotateToward_0_00146140(s32 arg0, f32 x, f32 z);
 void sceVu0CopyVector(void *, void *);
 void Mtx_AxisAngle_2_0015EBB0(f32 (*m)[4], f32 *axis, f32 a);
 void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]);
@@ -20,10 +17,11 @@ void sceVu0OuterProduct(Vec *, void *, Vec *);
 void sceVu0SubVector(Vec *, Vec *, void *);
 void sceVu0RotMatrixY(s32, void *, f32);
 
-/* Mtx_FromTransform_0_00145FB0 */
 
-void Mtx_FromTransform_0_00145FB0(X *out, X *in)
-{
+void Mtx_FromTransform_0_00145FB0(void * out_in, void * in_in) {
+    X * out = (X *)out_in;
+    X * in = (X *)in_in;
+
     f32 m[4][4];
     f32 t[4];
     sceVu0CopyVector(t, in->t);
@@ -32,7 +30,6 @@ void Mtx_FromTransform_0_00145FB0(X *out, X *in)
     sceVu0CopyVector(out->t, t);
 }
 
-/* Mtx_LookDir_1_00146020 */
 void Mtx_LookDir_1_00146020(Mtx *m, f32 x, f32 y, f32 z) {
     Vec u;
     Vec s;
@@ -60,8 +57,9 @@ void Mtx_LookDir_1_00146020(Mtx *m, f32 x, f32 y, f32 z) {
     sceVu0CopyVector(&m->m[3], gMatrixFromData_001F2160);
 }
 
-/* Mtx_RotateToward_0_00146140 */
-void Mtx_RotateToward_0_00146140(s32 arg0, f32 x, f32 z) {
+void Mtx_RotateToward_0_00146140(void * arg0_in, f32 x, f32 z) {
+    s32 arg0 = (s32)arg0_in;
+
     volatile f32 d2;
     Vec v;
     Vec r;

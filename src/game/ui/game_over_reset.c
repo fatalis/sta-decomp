@@ -1,8 +1,6 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 /* a view of UiElem, not merged */
 typedef struct { u32 n; Rec40g *e; } List;
 typedef struct { u8 pad[0x34]; List *list; } Ctx;
@@ -20,34 +18,28 @@ typedef struct {
 } A;
 extern s32 gGameOverResetSbss_0020221C;
 Rec18a gPauseMenuOpenData_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
-void GameOver_Reset_0_0019E8A0(void);
-void GameOver_DrawFrame_0_0019E8B0(Arg *arg0);
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c);
 Ctx* MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
-void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, UiColor *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(f32, const char *, f32, f32, u32, u32);
-char* Msg_GetText_2_00195B10(s32);
+void * Msg_GetText_2_00195B10(int);
 void Color_Pulse_1_00187960(f32, UiColor *);
 
-/* GameOver_Reset_0_0019E8A0 */
 
-/* GameOver_Reset_0_0019E8A0 */
-void GameOver_Reset_0_0019E8A0(void) {
+void GameOver_Reset_0_0019E8A0(s32 * unused0) {
     gGameOverResetSbss_0020221C = 0;
     gGameOverResetSbss_00202210 = 0;
 }
 
-/* GameOver_DrawFrame_0_0019E8B0 */
-void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
+void GameOver_DrawFrame_0_0019E8B0(Arg * arg0) {
     Rec4d col;
     u32 i;
     List *list;
     s32 base;
 
     list = MenuLayout_Get_1_00189050(0)->list;
-    base = MenuLayout_GetSub_1_00189020(0);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(0));
     if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
         switch (gGameOverResetSbss_00202210) {
         case 0:
@@ -83,7 +75,6 @@ void GameOver_DrawFrame_0_0019E8B0(Arg *arg0) {
     Ui_BeginSprites_1_00181420();
 }
 
-/* GameOverProc_DrawText_0_0019EA60 */
 
 void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
     Word1b col;
@@ -101,13 +92,13 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->x2C.c.a;
-            Text_Draw_2_001875C0(o->x38, Msg_GetText_2_00195B10(0x4B), o->x3C, 1.0f, 1, col.w);
+            Text_Draw_2_001875C0(o->x38, (char *)Msg_GetText_2_00195B10(0x4B), o->x3C, 1.0f, 1, col.w);
         }
     } else if (mode == 2) {
         if (kind == 100) {
             col.w = 0x80808080;
             col.c.a = o->x2C.c.a;
-            Text_Draw_2_001875C0(o->x38, Msg_GetText_2_00195B10(0x4C), o->x3C, 1.0f, 1, col.w);
+            Text_Draw_2_001875C0(o->x38, (char *)Msg_GetText_2_00195B10(0x4C), o->x3C, 1.0f, 1, col.w);
         }
         if (kind == 0 && gGameOverUpdateSbss_0020220C == 0) {
             col.w = 0x80303030;
@@ -119,7 +110,7 @@ void GameOverProc_DrawText_0_0019EA60(A *o, s32 mode, u32 kind, u32 c) {
         if (kind == 100 && mode == 3) {
             col.w = 0x80808080;
             col.c.a = o->x2C.c.a;
-            Text_Draw_2_001875C0(o->x38, Msg_GetText_2_00195B10(0x4D), o->x3C, 1.0f, 1, col.w);
+            Text_Draw_2_001875C0(o->x38, (char *)Msg_GetText_2_00195B10(0x4D), o->x3C, 1.0f, 1, col.w);
         }
         if (kind == 0 && gGameOverUpdateSbss_0020220C == 1) {
             col.w = 0x80303030;

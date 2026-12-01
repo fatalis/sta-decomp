@@ -1,21 +1,19 @@
-#include "common.h"
 #include "game/item.h"
 #include "game/ui.h"
+#include "game/player.h"
+InventoryEntry *Inventory_GetEntry_1_001CC3F0(s16);
 
 typedef struct { s16 h0; s16 h2; s16 h4; s16 h6; } PlayerVitals;
 ItemDefinition *Item_GetTable_1_001AFC90(void);
 Byte6 *Inventory_GetSlot_1_001A97D0(s16);
-Byte6 *Inventory_GetEntry_1_001CC3F0(s16);
 void Save_SetItemBit_1_001A9B90(s16);
 void Player_RecalcStats_1_001CEDC0(s32);
 PlayerVitals *PlayerData_Get_2_001C9BA0(void);
-void Equip_SelectBest_0_0019A0D0(s32);
-extern u16 gShopBss_004A3310[0x8];
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;
     ItemDefinition *e;
-    Byte6 *q;
+    InventoryEntry *q;
 
     v = 0;
     e = Item_GetTable_1_001AFC90();
@@ -40,7 +38,7 @@ void Inventory_Sort_0_0019FD00(void) {
     s32 id;
     ItemDefinition *e;
     Byte6 *q;
-    Byte6 *p;
+    InventoryEntry *p;
     s16 v;
     s32 k;
 
@@ -133,7 +131,7 @@ void Inventory_Sort_0_0019FD00(void) {
         PlayerData_Get_2_001C9BA0()->h6 = PlayerData_Get_2_001C9BA0()->h2;
         break;
     case 6: {
-        Byte6 *p;
+        InventoryEntry *p;
         ItemDefinition *e3;
         u16 u;
         s32 id;

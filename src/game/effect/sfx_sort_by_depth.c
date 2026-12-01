@@ -1,13 +1,11 @@
-#include "actor.h"
 #include "game/data.h"
 #include "game/core.h"
 #include "sdk/libvu0.h"
 #include "game/entity.h"
 
-typedef struct { u16 prev, next, sibling; } SfxLink;
 typedef struct { Vec position; u8 pad10[0x110]; } SfxInstance;
 
-extern SfxLink *gSfxSystemSbss_00201FD4;
+extern FxLink * gSfxSystemSbss_00201FD4;
 extern SfxInstance *gSfxSystemSbss_00201FC0;
 
 static inline void finishSwap(u16 left, u16 right) {

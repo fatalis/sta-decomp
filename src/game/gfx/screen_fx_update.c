@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "actor.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/string.h"
@@ -34,18 +33,15 @@ typedef struct {
     Flags8 x6C8;
     u8 pad6C9[0x47];
 } G;
-extern M2C_UNK gScreenFxBss_002F1AA0[];
-extern M2C_UNK gScreenFxBss_002F1AB0[];
-extern M2C_UNK gScreenFxBss_002F1AC0[];
+extern s32 gScreenFxBss_002F1AA0[];
+extern s32 gScreenFxBss_002F1AB0[];
+extern s32 gScreenFxBss_002F1AC0[];
 extern f32 gScreenFxBss_002F1AD0[];
 extern G gWeatherState_002F19B0;
 extern B8 gScreenFxUpdateSbss_00201F78[8];
-M2C_UNK sceVu0InterVector(f32, M2C_UNK *, M2C_UNK *, M2C_UNK *);
-M2C_UNK sceVu0CopyVector(void *, void *);
-M2C_UNK Weather_Update_0_00157D50(f32);
-void Weather_RespawnParticle_0_00157FE0(s32);
+s32 sceVu0InterVector(f32, s32 *, s32 *, s32 *);
+s32 sceVu0CopyVector(void *, void *);
 
-/* ScreenFx_Update_1_00159970 */
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14], gap at: 0x8. */
 
@@ -67,7 +63,6 @@ void ScreenFx_Update_1_00159970(f32 arg0) {
     }
 }
 
-/* ScreenFx_Init_1_00159A60 */
 
 void ScreenFx_Init_1_00159A60(void) {
     Vec v;

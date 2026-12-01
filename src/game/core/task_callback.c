@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 typedef struct { u8 *base; s32 stride; u32 n; s32 st; void (**fn)(s32); u32 cnt; u32 cur; u8 fl; Flags8 f; } L;
@@ -17,12 +16,9 @@ extern BF gTaskCallbackBss_004BAC4C[];
 extern Fn gTaskCallbackBss_004BAC28[];
 extern Fn gTaskCallbackBss_004BAC2C[];
 extern u8 gTaskCallbackBss_004BAC24[];
-void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1);
-void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v);
 void Task_Schedule_1_001E0680(void);
 s32 Task_Dispatch_0_001E0AB0(T *p);
 
-/* Task_Init_1_001E03C0 */
 /* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
 static inline u8 *get_Task_Init_1_001E03C0(u32 i) { L *l = &gTaskCallbackBss_004BAC30.a; return l->base + l->stride * i; }
 
@@ -50,10 +46,10 @@ void Task_Init_1_001E03C0(void) {
     if (!(gTaskCallbackBss_004BAC30.a.fl & 1)) Task_Schedule_1_001E0680();
 }
 
-/* Task_SetCallback_1_001E0560 */
 
-/* Task_SetCallback_1_001E0560 */
-void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1) {
+void Task_SetCallback_1_001E0560(s32 * arg0_in, s32 arg1) {
+    s32 arg0 = (s32)arg0_in;
+
     if (arg0 != 0) {
         (*gTaskCallbackBss_004BAC40) = arg0;
         (*gTaskCallbackBss_004BAC44) = arg1;
@@ -61,8 +57,10 @@ void Task_SetCallback_1_001E0560(s32 arg0, s32 arg1) {
     }
 }
 
-/* Task_Start_1_001E0590 */
-void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v) {
+void Task_Start_1_001E0590(void * a0_in, s32 a1, s32 a2, Qword * v_in) {
+    s32 a0 = (s32)a0_in;
+    Vec * v = (Vec *)v_in;
+
     if (gTaskCallbackSbss_002023A8 == 0 && a0 != 0 && v != NULL) {
         ((Vec *)gTaskCallbackBss_004BAC20)[0] = *v;
         gTaskCallbackBss_004BAC38[0] = a2;
@@ -76,7 +74,6 @@ void Task_Start_1_001E0590(s32 a0, s32 a1, s32 a2, Vec *v) {
     }
 }
 
-/* Task_Schedule_1_001E0680 */
 
 static inline s32 cb(Ent *e) {
     Fn f = gTaskCallbackBss_004BAC2C[0];
@@ -179,7 +176,6 @@ void Task_Schedule_1_001E0680(void) {
     }
 }
 
-/* Task_Dispatch_0_001E0AB0 */
 
 s32 Task_Dispatch_0_001E0AB0(T *p) {
     if (p == NULL) return -1;

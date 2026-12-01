@@ -4,8 +4,14 @@
 
 #include "common.h"
 
+typedef struct { s32 x0; s32 x4; s32 x8; u8 padC[0x10]; f32 x1C; u8 pad20[0xC]; s32 x2C; } Q_Event_FindEnemyByMotion_0_00179E50;
+
+typedef struct { u8 pad[8]; s32 x8; u8 padC[4]; s32 x10; u8 pad14[0x1C]; f32 f[0x14]; } O_MapCmd_PlaySeAtXYZ_1_0017BC00;
+
+typedef struct { s32 type; union { s32 i; f32 f; } v; } Rec8c;
+
 /* Message the map, player and script code pass each other. */
-typedef struct { s32 type; s32 a; s32 b; s32 c; f32 x, y, z, w; f32 h; f32 p; f32 r; s32 f; } Msg;
+typedef struct { s32 type; s32 a; s32 b; s32 c; f32 x, y, z, w; f32 h; f32 p; f32 r; s32 f; } MapObjMsg;
 
 /* A script value, read as whichever type the command wants. */
 typedef union { s8 c; u8 uc; s16 s; u16 us; s32 i; u32 u; f32 f; } ScrVal;
@@ -165,4 +171,24 @@ void ScrCmd_SendEvent_1_00164EE0(ScriptCmd *);
 s32 Script_FindLabel_1_00166970(void *, u32);
 void Script_ResetSlot_1_00164F10(ScriptSlot *a);
 
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+s8 Script_Exec_2_00166170(void * o_in, void * s_in);
+void Script_OpArith_1_00165A30(ScriptMgr * o_in, ScriptSlot * s_in);
+s32 Script_RunAll_1_00166CC0(s32 o_in);
+
+
+/* Functions the game's units call across files. */
+f32 Script_GetResultF32_1_00164F60(void *o_in, u8 i, s32 j_in);
+s8 Script_GetResultS8_1_00164F90(void *o_in, u8 i, s32 j_in);
+void Script_SetArgF32_1_00164FF0(void *o_in, u8 i, s32 j_in, f32 f);
+void Script_SetArgS8_1_00165030(void *a0_in, u8 a1, s32 a2_in, s32 a3_in);
+void Script_SetArgU8_1_00165070(void *p_in, u8 i, s32 j_in, u32 v_in);
+void Script_SetArgS16_1_001650B0(void *a0_in, u8 a1, s32 a2_in, s32 a3_in);
+void Script_SetArgU16_1_001650F0(void *o_in, u8 i, s32 j_in, u16 v);
+void Script_StoreGlobal_0_00165340(void *a0_in, Rec8c *a1_in, s32 a2, s32 a3);
+void Script_LoadLocal_1_00165400(Rec8c *a0_in, s32 a1, s32 a2);
+void Script_FetchOperand_2_00165940(void *a0, void *a1, void *a2_in, void *a3_in);
+s32 Script_RunEvent_2_00166C10(ScriptMgr *o, s32 i);
+void MapCmd_GetGlow_0_0017AF20(s32 *a0);
+void MapCmd_SetObjectAnim_0_0017C150(O_MapCmd_PlaySeAtXYZ_1_0017BC00 *o);
 #endif

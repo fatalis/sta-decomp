@@ -11,7 +11,7 @@ static inline G *set(G *p, u64 nloop, u64 eop, u64 pre, u64 prim, u64 flg, u64 n
     p->REGS = regs;
     return p + 1;
 }
-G *GifTag_Build_2_001E51D0(G *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs) {
+u32 * GifTag_Build_2_001E51D0(void * p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs) {
     return set(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
 }
 

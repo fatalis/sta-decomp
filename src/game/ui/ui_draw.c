@@ -1,17 +1,11 @@
-#include "m2c.h"
-#include "common.h"
 #include "game/gfx.h"
-#include "game/ui.h"
 #include "game/data.h"
 #include "sdk/math.h"
+#include "game/ui.h"
 typedef struct { Qword q[9]; } E;
 extern Qword gUiGaugeBss_0048C4B0[];
 extern s32 gDrawSbss_00201F3C;
-void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode);
-void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang);
-s32 GsPkt_Alloc_3_00154A80(s32);
 
-/* Ui_BeginSprites_1_00181420 */
 // mwcc=mwcps2-3.0b38-030307
 void Ui_BeginSprites_1_00181420(void) {
     Qword q;
@@ -20,7 +14,7 @@ void Ui_BeginSprites_1_00181420(void) {
 
     if (gUiDrawSbss_0020206C > 0) {
         if (gUiDrawSdata_00201CD4 != 0) Tex_BindFlush_1_00176BC0(gUiDrawSdata_00201CD4);
-        p = (Qword *)GsPkt_Alloc_3_00154A80(gUiDrawSbss_0020206C * 9 + 3);
+        p = (Qword *)(s32)GsPkt_Alloc_3_00154A80(gUiDrawSbss_0020206C * 9 + 3);
         q.q = 0;
         q.w[0] = (gUiDrawSbss_0020206C * 9 + 2) | 0x10000000;
         q.w[3] = ((gUiDrawSbss_0020206C * 9 + 1) << 16) | 0x6C00C000;
@@ -49,7 +43,6 @@ void Ui_BeginSprites_1_00181420(void) {
     }
 }
 
-/* Ui_DrawSprite_2_00181680 */
 static inline void rot(Vec2 *p, f32 *m) {
     Vec2 t;
     t.x = p->x * m[0] + p->y * m[1];
@@ -57,7 +50,12 @@ static inline void rot(Vec2 *p, f32 *m) {
     *p = t;
 }
 
-void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode) {
+void Ui_DrawSprite_2_00181680(s32 id, void * r_in, void * uv_in, void * col_in, void * m_in, s32 mode) {
+    f32 * r = (f32 *)r_in;
+    f32 * uv = (f32 *)uv_in;
+    u8 * col = (u8 *)col_in;
+    f32 * m = (f32 *)m_in;
+
     Vec2 p0, p1, p2, p3;
     Qword q;
     Qword *p;
@@ -139,7 +137,6 @@ void Ui_DrawSprite_2_00181680(s32 id, f32 *r, f32 *uv, u8 *col, f32 *m, s32 mode
     gUiDrawSbss_0020206C++;
 }
 
-/* Ui_SetAlphaClamped_0_00182050 */
 void Ui_SetAlphaClamped_0_00182050(s32 v)
 {
     if (v < 0)
@@ -149,7 +146,6 @@ void Ui_SetAlphaClamped_0_00182050(s32 v)
     gUiDrawSdata_00201CD8 = v;
 }
 
-/* Ui_DrawSpriteRotated_1_00182080 */
 
 void Ui_DrawSpriteRotated_1_00182080(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     f32 cx, cy, hw, hh, s, c;

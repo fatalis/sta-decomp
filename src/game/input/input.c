@@ -1,4 +1,5 @@
 #include "game/input_port.h"
+#include "game/input.h"
 void Input_Poll_2_0015FC10(void) {
     s32 var_16;
 

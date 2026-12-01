@@ -7,13 +7,13 @@ typedef struct {
     u8 pad14[8];
 } AnimVertex;
 
-s32 Credits_EvalAnim_1_001E4900(u32, CreditsEntry *, AnimVertex *);
+s32 Credits_EvalAnim_1_001E4900(u32, void *, s32);
 extern f32 gCreditsLoadBss_004BC2F0[];
 
 void CreditsCb_DrawImage_0_001E41A8(CreditsNode *node) {
     AnimVertex vertices[4];
 
-    if (!Credits_EvalAnim_1_001E4900(gCreditsLoadBss_004BC2F0[0], node->entry, vertices))
+    if (!Credits_EvalAnim_1_001E4900(gCreditsLoadBss_004BC2F0[0], (void *)(node->entry), vertices))
         node->skipDraw = 1;
     else
         node->skipDraw = 0;

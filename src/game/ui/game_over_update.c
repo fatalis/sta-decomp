@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
@@ -6,12 +5,11 @@
 typedef struct { u8 v:1; } BF0;
 typedef struct { s32 type; s32 pad; s8 st; u8 pad9[5]; u8 eE; u8 padF[5]; BF0 x14; } Arg;
 void Snd_PlaySe_3_00131600(s32, s32);
-void Strm_SetFadeStep_1_001304B0(s32);
 s32 Strm_PlayFile_2_00130590(s32, s32, s32);
 const s8 D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
 extern f32 gGameOverResetSbss_0020221C;
 
-void GameOver_Update_2_0019EDC0(Arg *arg0) {
+void GameOver_Update_2_0019EDC0(Arg * arg0) {
     s32 b;
 
     switch (arg0->type) {

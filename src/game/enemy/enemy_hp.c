@@ -1,28 +1,13 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/save.h"
 #include "actor.h"
-#include "game/map_object_records.h"
-#include "game/enemy.h"
 #include "sdk/libvu0.h"
+#include "game/enemy.h"
+#include "game/player.h"
 typedef struct { MapObjArea *tbl; } Hdr;
 typedef struct { u8 pad[0xBD]; u8 xBD; u8 pad2[5]; u8 xC3; } Stat;
-s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d);
-u32 Enemy_GetHpPercent_2_0013F620(s8 *a0);
-u16 Enemy_GetMaxHp_2_0013F700(void *arg0);
-u16 Enemy_AddHp_2_0013F710(s8 *a0, s32 v);
-u16 Enemy_GetHp_2_0013F750(void *arg0);
-void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1);
-u64 Enemy_Get5B6b5_1_0013F8B0(void *arg0);
-u8 Enemy_GetCollider_0_0013FB90(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3);
-u8 Enemy_Get81_1_0013FC00(void *arg0);
-void MapState_GetCounter_0_001AA1E0(s32, s16);
-s32 EnemyScr_Event2021_1_00140E50(Actor *);
-void Player_GetPos_1_001C9410(Vec *);
 void Player_GetForwardVector_2_001456B0(Vec *);
 
-/* Enemy_AddPartValue_0_0013F5C0 */
-s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d) {
+u16 Enemy_AddPartValue_0_0013F5C0(Actor * a, u8 i, s32 d) {
     ActorPart *e = &a->parts[i];
     s32 v = e->value + d;
     s32 mx = a->partDefs[i]->value;
@@ -32,21 +17,18 @@ s32 Enemy_AddPartValue_0_0013F5C0(Actor *a, u8 i, s32 d) {
     return (u16)v;
 }
 
-/* Enemy_GetHpPercent_2_0013F620 */
 
-u32 Enemy_GetHpPercent_2_0013F620(s8 *a0) {
+u32 Enemy_GetHpPercent_2_0013F620(s8 * a0) {
     f32 a = u2f(*(u16 *)(*(s8 **)(a0 + 0x518) + 0x16C));
     f32 b = u2f(**(u16 **)(a0 + 0x4B0));
     return 0.5f + 100.0f * (a / b);
 }
 
-/* Enemy_GetMaxHp_2_0013F700 */
-u16 Enemy_GetMaxHp_2_0013F700(void *arg0) {
+u16 Enemy_GetMaxHp_2_0013F700(Actor * arg0) {
     return *M2C_FIELD(arg0, u16 **, 0x4B0);
 }
 
-/* Enemy_AddHp_2_0013F710 */
-u16 Enemy_AddHp_2_0013F710(s8 *a0, s32 v) {
+u16 Enemy_AddHp_2_0013F710(s8 * a0, s32 v) {
     u16 *p;
     s32 n;
     s32 m;
@@ -60,13 +42,11 @@ u16 Enemy_AddHp_2_0013F710(s8 *a0, s32 v) {
     return n;
 }
 
-/* Enemy_GetHp_2_0013F750 */
-u16 Enemy_GetHp_2_0013F750(void *arg0) {
+u16 Enemy_GetHp_2_0013F750(Actor * arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), u16 *, 0x16C);
 }
 
-/* Enemy_UpdateParamFlags_0_0013F760 */
-void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1) {
+void Enemy_UpdateParamFlags_0_0013F760(s8 * arg0, u8 a1) {
     u8 flag;
     u8 lo;
     s32 hi;
@@ -87,12 +67,10 @@ void Enemy_UpdateParamFlags_0_0013F760(s8 *arg0, s32 a1) {
     if (a1) MapState_IncVisits_0_001AA130(hi);
 }
 
-/* Enemy_Get5B6b5_1_0013F8B0 */
-u64 Enemy_Get5B6b5_1_0013F8B0(void *arg0) {
+u64 Enemy_Get5B6b5_1_0013F8B0(void * arg0) {
     return (u64) ((s64) M2C_FIELD(arg0, u8 *, 0x5B6) << 0x3A) >> 0x3F;
 }
 
-/* Enemy_Set5B6b5_1_0013F8C0 */
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 
@@ -101,7 +79,6 @@ void Enemy_Set5B6b5_1_0013F8C0(Actor *o, int v)
     o->flags5B6.f.b5 = v;
 }
 
-/* Enemy_CheckReachable_0_0013F8E0 */
 
 s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
     f32 r;
@@ -160,7 +137,6 @@ s32 Enemy_CheckReachable_0_0013F8E0(Actor *a) {
     return 0;
 }
 
-/* Enemy_GetCollider_0_0013FB90 */
 u8 Enemy_GetCollider_0_0013FB90(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3) {
     u8 r = 0;
     s8 *p;
@@ -178,7 +154,6 @@ u8 Enemy_GetCollider_0_0013FB90(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3) {
     return r;
 }
 
-/* Enemy_Get81_1_0013FC00 */
 u8 Enemy_Get81_1_0013FC00(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0x81);
 }

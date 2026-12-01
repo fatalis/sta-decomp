@@ -14,19 +14,9 @@ typedef struct {
 } Obj;
 extern u8 D_004A0900[][0xF0];
 extern f32 gOptionBss_004A105C[];
-void SaveMenu_Load_0_0018DA20(Obj *o);
-void SaveMenu_CheckCard_0_0018DFB0(Obj *o);
-void SaveMenu_Retry_0_0018E0B0(void *arg0);
 s8* Save_GetSlotInfo_0_00188FF0(s32);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
-void MenuProc_Run_1_0018B320(s32 *);
-void SaveSys_GetSlotCount_0_001E5E80(Rec30e *);
-s32 SaveSys_StartRead_0_001E5F30(s32, s32);
-void SaveSys_GetResult_0_001E6080(s32 *);
-s32 SaveSys_StartWrite_0_001E6170(s32, void *, s32);
-void Save_BuildOptions_1_001AB0A0(void *);
 
-/* SaveMenu_Load_0_0018DA20 */
 static inline s32 start_SaveMenu_Load_0_0018DA20(Obj *o, s32 r) {
     if (r == 1) {
         MenuProc_Set_1_0018B150(gSaveMenuBss_004A1020, 0x79, 2, SaveMenu_Retry_0_0018E0B0, 0, 1.0f);
@@ -40,7 +30,9 @@ static inline s32 start_SaveMenu_Load_0_0018DA20(Obj *o, s32 r) {
     return 0;
 }
 
-void SaveMenu_Load_0_0018DA20(Obj *o) {
+void SaveMenu_Load_0_0018DA20(s8 * o_in) {
+    Obj * o = (Obj *)o_in;
+
     s32 s = 0;
     Rec30e buf = {0};
     s32 n;
@@ -132,7 +124,6 @@ void SaveMenu_Load_0_0018DA20(Obj *o) {
     }
 }
 
-/* SaveMenu_CheckCard_0_0018DFB0 */
 static inline s32 start_SaveMenu_CheckCard_0_0018DFB0(Obj *o, s32 r) {
     if (r == 1) {
         MenuProc_Set_1_0018B150(gSaveMenuBss_004A1020, 0x79, 2, SaveMenu_Retry_0_0018E0B0, 0, 1.0f);
@@ -146,7 +137,9 @@ static inline s32 start_SaveMenu_CheckCard_0_0018DFB0(Obj *o, s32 r) {
     return 0;
 }
 
-void SaveMenu_CheckCard_0_0018DFB0(Obj *o) {
+void SaveMenu_CheckCard_0_0018DFB0(s8 * o_in) {
+    Obj * o = (Obj *)o_in;
+
     s32 r;
 
     SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
@@ -159,9 +152,8 @@ void SaveMenu_CheckCard_0_0018DFB0(Obj *o) {
     }
 }
 
-/* SaveMenu_Retry_0_0018E0B0 */
 
-void SaveMenu_Retry_0_0018E0B0(void *arg0) {
+void SaveMenu_Retry_0_0018E0B0(s8 * arg0) {
     SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
     SaveMenu_UpdateCardFlags_1_0018E120(1, gOptionBss_004A106C);
     if (M2C_FIELD(arg0, s32 *, 4) & 0x2000) {
@@ -170,7 +162,6 @@ void SaveMenu_Retry_0_0018E0B0(void *arg0) {
     }
 }
 
-/* SaveMenu_UpdateCardFlags_1_0018E120 */
 void SaveMenu_UpdateCardFlags_1_0018E120(s32 a0, Flags8 *f) {
     switch (SaveSys_GetCardKind_0_001E60C0(a0)) {
     case 0: f->f.b0 = 1; f->f.b1 = 1; f->f.b2 = 1; break;

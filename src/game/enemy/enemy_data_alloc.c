@@ -1,5 +1,3 @@
-#include "common.h"
-#include "actor.h"
 #include "game/enemy.h"
 #include "sdk/string.h"
 
@@ -7,7 +5,7 @@
 extern s32 gEnemyListSbss_00202278;
 extern Actor **gEnemyListBss_004A4570[0xc4];
 
-Actor **Pool_Alloc_3_001288C0(s32 pool, s32 size);
+void * Pool_Alloc_3_001288C0(void *, s32);
 
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
@@ -24,8 +22,8 @@ static inline s32 registerEnemyData(Actor ***handle) {
     return 1;
 }
 
-Actor **EnemyData_Alloc_0_001A7D90(s16 id) {
-    Actor **handle = Pool_Alloc_3_001288C0(gEnemyListSbss_00202278, sizeof(Actor));
+Actor ** EnemyData_Alloc_0_001A7D90(u16 id) {
+    Actor **handle = (Actor **)Pool_Alloc_3_001288C0((void *)(gEnemyListSbss_00202278), sizeof(Actor));
 
     if (!registerEnemyData(&handle)) {
         return NULL;

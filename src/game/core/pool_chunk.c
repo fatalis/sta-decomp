@@ -1,7 +1,7 @@
-#include "common.h"
 #include "m2c.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "game/core.h"
 typedef struct Node {
     u8 pad[0x20];
     struct Node *next;
@@ -32,16 +32,10 @@ typedef struct C {
     u32 esz;
 } C;
 typedef struct { char pad[0x18]; u32 a : 8; u32 b : 24; s32 x1c; void *p20; void *p24; } Obj;
-void Pool_FreeChunk_0_001531A0(Pool *p, u8 *a1);
-void Pool_GrowArray_1_00153360(C *c, C *a1, C *a2);
-void Pool_ArrayAppend_0_001535B0(C *c, s8 *a1);
-void Pool_MarkDead_0_001536F0(s32 x, Obj *o);
 void Dma_SprCopy_1_001789E0(void *, void *, s32);
-void Pool_Free_2_00128580(s32, Node *);
-s32 Pool_GetBlockUsable_1_00128830(s8 *);
-void Pool_Realloc_2_001285C0(s8 *, C *, s32);
+void Pool_Free_2_00128580(void *, void *);
+s32 Pool_Realloc_2_001285C0(void *, void *, u32);
 
-/* Pool_FreeChunk_0_001531A0 */
 static inline void rm1(s32 qq, u8 *a1) {
     Pool *q = (Pool *)qq;
     s32 total;
@@ -74,10 +68,10 @@ static inline void rm2(s32 qq, Node *a1) {
     if (q->head == a1) q->head = a1->next;
     a1->next->prev = a1->prev;
     a1->prev->next = a1->next;
-    Pool_Free_2_00128580(q->x1C, a1);
+    Pool_Free_2_00128580((void *)(q->x1C), (void *)(a1));
     q->count--;
 }
-void Pool_FreeChunk_0_001531A0(Pool *p, u8 *a1) {
+void Pool_FreeChunk_0_001531A0(Pool * p, u8 * a1) {
     switch (p->state) {
     case 1:
         rm1((s32)p, a1);
@@ -88,7 +82,6 @@ void Pool_FreeChunk_0_001531A0(Pool *p, u8 *a1) {
     }
 }
 
-/* Pool_GrowArray_1_00153360 */
 
 void Pool_GrowArray_1_00153360(C *c, C *a1, C *a2) {
     u32 esz;
@@ -116,7 +109,7 @@ void Pool_GrowArray_1_00153360(C *c, C *a1, C *a2) {
                     goto skip;
                 }
             }
-            Pool_Realloc_2_001285C0(h, c, sz);
+            Pool_Realloc_2_001285C0((void *)(h), (void *)(c), sz);
         }
 skip:
         k = c->cnt - off / (s32)esz;
@@ -152,9 +145,11 @@ skip:
     }
 }
 
-/* Pool_ArrayAppend_0_001535B0 */
 
-void Pool_ArrayAppend_0_001535B0(C *c, s8 *a1) {
+void Pool_ArrayAppend_0_001535B0(void * c_in, void * a1_in) {
+    C * c = (C *)c_in;
+    s8 * a1 = (s8 *)a1_in;
+
     u32 esz;
     s8 *h;
     s32 sz;
@@ -176,7 +171,7 @@ void Pool_ArrayAppend_0_001535B0(C *c, s8 *a1) {
                     goto skip;
                 }
             }
-            Pool_Realloc_2_001285C0(h, c, sz);
+            Pool_Realloc_2_001285C0((void *)(h), (void *)(c), sz);
         }
 skip:
         memcpy(c->base + c->cnt * c->esz, a1, c->esz);
@@ -188,9 +183,9 @@ skip:
     }
 }
 
-/* Pool_MarkDead_0_001536F0 */
-void Pool_MarkDead_0_001536F0(s32 x, Obj *o)
-{
+void Pool_MarkDead_0_001536F0(s32 x, u8 * o_in) {
+    Obj * o = (Obj *)o_in;
+
     o->a = 2;
     o->b = 0;
     o->p20 = o;

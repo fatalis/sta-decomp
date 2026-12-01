@@ -1,8 +1,6 @@
-#include "m2c.h"
 #include "game/ui.h"
 u16* Text_ParseColorCode_0_00188D30(u16 *s, u8 *out);
 
-/* Text_ParseEscape_1_00188AF0 */
 #define STEP_I if (*s != '#' || *s == 0) return s; s++; if (*s == '#') return s; switch (*s) { case 'C': case 'c': s = Text_ParseColorCode_0_00188D30(s + 1, out); }
 static inline u16 *g(u16 *s, u8 *out) {
     STEP_I
@@ -21,7 +19,6 @@ u16 *Text_ParseEscape_1_00188AF0(u16 *s, u8 *out) {
 }
 #undef STEP_I
 
-/* Text_ParseColorCode_0_00188D30 */
 static inline s32 hexval(s32 c) {
     if (c >= 0x30 && c < 0x3A) {
         return c - 0x30;

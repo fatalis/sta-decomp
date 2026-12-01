@@ -1,29 +1,23 @@
-#include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 typedef struct { s32 state; s32 buttons; u8 next; u8 pad[5]; u8 pad_e; } Menu;
 typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
 extern s32 D_004A32CC[];
-void PauseMenu_Update_0_0019E400(Menu *m);
-void Pause_HandleEvent_0_0019E810(Obj *o);
 void Snd_PlaySe_3_00131600(s32, u8);
 s32 UiAnim_SetTarget_1_0017F470(s32, s32, f32);
-void SndEmit_SetEnabled_0_0012F6E0(s32);
 void Text_Draw_2_001875C0(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
 
-/* PauseMenu_Update_0_0019E400 */
-/* PauseMenu_Update_0_0019E400 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 /* .rodata */
 
 f32 D_004A32B0[0xc];
 
-void PauseMenu_Update_0_0019E400(Menu *m) {
+void PauseMenu_Update_0_0019E400(Word1 * m_in) {
+    Menu * m = (Menu *)m_in;
+
     UiAnim *info;
     s32 i;
     s32 n;
@@ -93,7 +87,6 @@ void PauseMenu_Update_0_0019E400(Menu *m) {
     }
 }
 
-/* PauseMenu_GetEntry_0_0019E780 */
 s32 D_001F3140[0x8] = { (s32)"ITEM", (s32)"EQUIPMENT", (s32)"DATABOOK", (s32)"LOAD GAME", (s32)"OPTION" };
 s32 PauseMenu_GetEntry_0_0019E780(s32 i)
 {
@@ -102,8 +95,6 @@ s32 PauseMenu_GetEntry_0_0019E780(s32 i)
     return D_001F3140[i];
 }
 
-/* Pause_DrawText_2_0019E7C0 */
-/* Pause_DrawText_2_0019E7C0 */
 void Pause_DrawText_2_0019E7C0(void)
 {
     Color c;
@@ -111,9 +102,7 @@ void Pause_DrawText_2_0019E7C0(void)
     Text_Draw_2_001875C0("\202o\202`\202t\202r\202d", 1, c, 320.0f, 200.0f, 1.0f); /* ＰＡＵＳＥ */
 }
 
-/* Pause_HandleEvent_0_0019E810 */
-void Pause_HandleEvent_0_0019E810(Obj *o)
-{
+void Pause_HandleEvent_0_0019E810(Obj * o) {
     if (o->x0 == 25)
         PlayTime_Pause_1_001DF990();
     if (o->x0 == 22 && ((o->x4 & 1) || (o->x4 & 0x4000))) {

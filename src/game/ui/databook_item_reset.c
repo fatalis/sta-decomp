@@ -1,13 +1,13 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+typedef struct { u8 x0, x1, x2, x3; } InventoryEntry;
+InventoryEntry *Inventory_GetEntry_1_001CC3F0(s16);
 typedef UiArg Arg;
 typedef struct { u32 id; s32 x; s32 y; } Ent_DbItem_ResetLayout_0_00197DD0;
 typedef struct { s32 h0; u32 n; s32 h8; s32 hC; Ent_DbItem_ResetLayout_0_00197DD0 e[1]; } Tbl;
@@ -25,7 +25,7 @@ typedef struct { u8 pad[0x54]; u8 *x54; } P_DbMapProc_DrawInfo_1_00198570;
 typedef struct { u8 pad[0xE]; u8 xE; } G;
 typedef struct { s32 x0; u32 n; } P_DbMap_ResetLayout_0_00198D80;
 extern s32 gDatabookItemDrawSdata_00201D3C;
-extern u32 gDatabookItemResetSbss_00202190;
+extern s32 gDatabookItemResetSbss_00202190;
 extern f32 gDatabookItemResetBss_004A1884[];
 extern f32 D_004A1888[];
 extern u32 gSoundSbss_002022B8;
@@ -37,9 +37,6 @@ extern f32 gDatabookItemResetBss_004A189C[];
 extern f32 gDatabookItemResetBss_004A18A0[];
 extern u32 gDatabookItemResetBss_004A18AC[];
 extern f32 gDatabookItemResetBss_004A18B8[];
-char* DbItem_GetListName_1_00197F30(s32 i);
-void DbItemProc_Pos_0_00198100(s32 arg0, void *arg1, void *arg2);
-void DbMap_Draw_0_00198160(u8 *arg0);
 void DbMap_DrawRing_0_001982A0(s32 arg, f32 ang);
 void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind);
 void DbMap_Update_0_00198BE0(Rec10c *m);
@@ -47,28 +44,15 @@ void DbMap_ResetLayout_0_00198D80(void);
 s8* DbMap_GetListName_1_00198F30(s32 a);
 void DbMap_BuildList_1_00199000(void);
 void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2);
-Tbl* DbItem_GetCount_1_001958A0(void);
-s32 Save_TestItemBit_1_001A9B40(s16);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-char* DbItem_Find_1_0019D510(s32 i);
-u8* Item_GetTable_1_001AFC90(void);
-s32 ItemSort_GetCount_0_00195BE0(s32);
-void Inventory_GetEntry_1_001CC3F0(s16);
-s32 DbMap_GetName_0_00195A30(s32);
+void * Item_GetTable_1_001AFC90(void);
 void Text_Draw_2_001875C0(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
-void Ui_DrawSprite_2_00181680(s32, Vec *, Vec *, UiColor *, SpriteRect *, u32);
 G* PlayerData_Get_2_001C9BA0(void);
-void Ui_DrawWindow_0_00183650(s8 *);
-void Ui_SetOffset_0_001803D0(s32, s32);
 void Snd_PlaySe_3_00131600(s32, s32);
-P_DbMap_ResetLayout_0_00198D80* DbMap_GetCount_1_001958E0(void);
-s8* DbMap_GetLocationName_1_00195AA0(s32);
 
 /* DbItem_ResetLayout_0_00197DD0___ */
 
@@ -76,9 +60,7 @@ s8* DbMap_GetLocationName_1_00195AA0(s32);
 /* DbItem_ResetLayout_0_00197DD0__ */
 
 /* DbItem_ResetLayout_0_00197DD0__ */
-/* DbItem_ResetLayout_0_00197DD0_ */
 
-/* DbItem_ResetLayout_0_00197DD0 */
 
 void DbItem_ResetLayout_0_00197DD0(void) {
     Qword2 q;
@@ -89,7 +71,7 @@ void DbItem_ResetLayout_0_00197DD0(void) {
     s32 hit;
     u32 cnt;
 
-    t = DbItem_GetCount_1_001958A0();
+    t = (Tbl *)DbItem_GetCount_1_001958A0();
     if (t != 0) {
         hit = 0;
         cnt = 0;
@@ -117,9 +99,7 @@ void DbItem_ResetLayout_0_00197DD0(void) {
     }
 }
 
-/* DbItem_GetListName_1_00197F30 */
-char *DbItem_GetListName_1_00197F30(s32 i)
-{
+char * DbItem_GetListName_1_00197F30(s32 i) {
     if (i < 0)
         return "\201H\201H\201H\201H"; /* ？？？？ */
     if (Save_TestItemBit_1_001A9B40(i))
@@ -127,7 +107,6 @@ char *DbItem_GetListName_1_00197F30(s32 i)
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
-/* DbItem_LoadEntry_0_00197F90 */
 
 void DbItem_LoadEntry_0_00197F90(s32 a0) {
     s32 r;
@@ -136,7 +115,7 @@ void DbItem_LoadEntry_0_00197F90(s32 a0) {
     u8 *base;
     s32 v;
 
-    base = Item_GetTable_1_001AFC90();
+    base = (u8 *)Item_GetTable_1_001AFC90();
     gDatabookItemDrawSbss_00202198 = 0;
     memset(((s32 *)gDatabookItemDrawSdata_00201D3C), -1, 4);
     for (i = 100; i < 0x400; i++) {
@@ -161,17 +140,14 @@ void DbItem_LoadEntry_0_00197F90(s32 a0) {
     }
 }
 
-/* DbItemProc_Pos_0_00198100 */
-void DbItemProc_Pos_0_00198100(s32 arg0, void *arg1, void *arg2) {
+void DbItemProc_Pos_0_00198100(s32 arg0, void * arg1, void * arg2) {
     void *sp4C;
 
     UiAnim_Get_1_0017F840(0, &sp4C);
     M2C_FIELD(arg1, f32 *, 0x14) = (f32) (M2C_FIELD(arg2, f32 *, 8) - (f32) arg0);
 }
 
-/* DbMap_Draw_0_00198160 */
-/* DbMap_Draw_0_00198160 */
-void DbMap_Draw_0_00198160(u8 *arg0) {
+void DbMap_Draw_0_00198160(u8 * arg0) {
     ColorWord c;
     s32 s;
 
@@ -186,7 +162,7 @@ void DbMap_Draw_0_00198160(u8 *arg0) {
         DbMap_DrawRing_0_001982A0(s, gDatabookItemResetSdata_00201D44);
     }
     if (s >= 0) {
-        s32 h = DbMap_GetName_0_00195A30(s);
+        s32 h = (s32)DbMap_GetName_0_00195A30(s);
         c.w = 0x80FFFFFF;
         Text_Draw_2_001875C0(622.0f, (void *)h, 17.0f, 1.0f, 2, *(u32 *)&c);
     }
@@ -194,7 +170,6 @@ void DbMap_Draw_0_00198160(u8 *arg0) {
     Menu_DrawFrame_0_00185390(gDatabookItemResetSdata_00201D44, 1, gDatabookItemResetSbss_002021A8, gDatabookItemResetBss_004A18B0[0]);
 }
 
-/* DbMap_DrawRing_0_001982A0 */
 void DbMap_DrawRing_0_001982A0(s32 arg, f32 ang) {
     u32 i;
     UiList *l;
@@ -239,11 +214,8 @@ f32 d, a, t, dx, dy;
     }
 }
 
-/* DbMapProc_DrawInfo_1_00198570 */
 
-/* DbMapProc_DrawInfo_1_00198570 */
 
-/* DbMapProc_DrawInfo_1_00198570 */
 static inline s32 any(u32 k) {
     u32 i;
     for (i = 0; (s32)i < 10; i++) {
@@ -357,12 +329,10 @@ void DbMapProc_DrawInfo_1_00198570(A *o, s32 mode, u32 kind) {
     }
 }
 
-/* DbMap_UpdateWrap_0_00198BD0 */
 void DbMap_UpdateWrap_0_00198BD0(s32 arg0) {
     DbMap_Update_0_00198BE0((void *) arg0);
 }
 
-/* DbMap_Update_0_00198BE0 */
 
 void DbMap_Update_0_00198BE0(Rec10c *m) {
     s32 sel;
@@ -406,7 +376,6 @@ void DbMap_Update_0_00198BE0(Rec10c *m) {
     Ui_LoadAreaImage_3_00183970(gDatabookItemResetBss_004A1450[gDatabookItemResetBss_004A18B0[0]] * 10);
 }
 
-/* DbMap_ResetLayout_0_00198D80 */
 
 void DbMap_ResetLayout_0_00198D80(void) {
     Qword2 q;
@@ -418,7 +387,7 @@ void DbMap_ResetLayout_0_00198D80(void) {
     s32 found;
 
     Ui_SetOffset_0_001803D0(gSoundSbss_002022B8 / 10, -2);
-    p = DbMap_GetCount_1_001958E0();
+    p = (P_DbMap_ResetLayout_0_00198D80 *)DbMap_GetCount_1_001958E0();
     if (p != 0) {
         cnt = 0;
         for (i = 1; i < p->n + 1; i++) {
@@ -447,7 +416,6 @@ void DbMap_ResetLayout_0_00198D80(void) {
     }
 }
 
-/* DbMap_GetListName_1_00198F30 */
 
 s8 *DbMap_GetListName_1_00198F30(s32 a) {
     s32 i;
@@ -469,7 +437,6 @@ s8 *DbMap_GetListName_1_00198F30(s32 a) {
     return "  \201H\201H\201H\201H"; /* ？？？？ */
 }
 
-/* DbMap_BuildList_1_00199000 */
 
 void DbMap_BuildList_1_00199000(void) {
     s32 *p;
@@ -478,7 +445,7 @@ void DbMap_BuildList_1_00199000(void) {
     s32 found;
     s32 base;
 
-    p = DbMap_GetCount_1_001958E0();
+    p = (P_DbMap_ResetLayout_0_00198D80 *)DbMap_GetCount_1_001958E0();
     if (p != 0) {
         gDatabookItemResetSbss_002021A8 = 0;
         for (i = 1; i < (u32)(p[1] + 1); i++) {
@@ -498,7 +465,6 @@ void DbMap_BuildList_1_00199000(void) {
     }
 }
 
-/* DbMapProc_Pos_0_00199110 */
 void DbMapProc_Pos_0_00199110(s32 arg0, void *arg1, void *arg2) {
     void *sp4C;
 

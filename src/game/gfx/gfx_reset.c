@@ -1,7 +1,5 @@
-#include "common.h"
 #include "game/gfx.h"
 
-void GsPkt_SetReg_3_001543E0(s32 reg, u64 v);
 
 void Gfx_ResetBlendState_0_00145790(void)
 {

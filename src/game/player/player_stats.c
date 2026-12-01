@@ -1,7 +1,8 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/player.h"
 #include "sdk/string.h"
+#include "game/core.h"
+#include "game/ui.h"
 typedef struct { u8 pad0[0x22]; u8 k[2]; u8 v[2]; u8 pad2[0x90-0x26]; } E_Player_GetStat_2_001CD450;
 typedef struct { s16 x0; s16 x2; s16 x4; s16 x6; } S9BA0;
 typedef struct { u8 pad[0x418]; u16 max; u16 hp; } C;
@@ -12,12 +13,9 @@ typedef struct { u32 t:24; u32 h:8; } T_PlayerData_TickStatus_0_001CE2D0;
 typedef struct { s8 pad[0x30]; T_PlayerData_TickStatus_0_001CE2D0 t[7]; s8 pad2[0x50 - 0x4C]; s32 c[7]; } B_PlayerData_GetStatusTimer_0_001CE200;
 typedef struct { u8 pad[0x42]; u16 v; u8 pad2[0x90-0x44]; } E_Player_ApplyEquipVisualA_0_001CE370;
 typedef struct { u8 pad[0x374]; f32 f; u8 pad2[0x395-0x378]; s8 max; u8 p3; s8 cnt; u8 p4[2]; s16 timer; u8 p5[0x460-0x39C]; u8 sub[0x10]; } O_Player_ApplyEquipVisualA_0_001CE370;
-typedef struct { u8 pad0[0x394]; s8 x394; u8 pad1; s8 x396; u8 pad2; s16 x398; u8 pad3[2]; u8 x39C; } Obj_Player_ApplyEquipVisualB_0_001CE4B0;
 typedef struct { u8 pad0[0x80]; s16 x80[2]; u8 pad1[0x10]; u8 x94; } V_Player_ApplyEquipVisualB_0_001CE4B0;
 typedef struct { u8 pad0[4]; u16 x4; u8 pad1[0x8A]; } E_Player_ApplyEquipVisualB_0_001CE4B0;
 typedef struct { u8 pad[0x40]; u16 on; u16 v; u8 pad2[0x90-0x44]; } E_Player_UpdateEquipModelA_1_001CE660;
-typedef struct { u8 pad[0x395]; s8 max; u8 p3; s8 cnt; u8 p4[2]; s16 timer; u8 p5[0x460-0x39C]; u8 sub[0x10]; } O_Player_UpdateEquipModelA_1_001CE660;
-typedef struct { u8 pad0[0x394]; s8 x394; u8 pad1; s8 x396; u8 pad2; s16 x398; } Obj_Player_UpdateEquipModel_0_001CE7D0;
 typedef struct { u8 pad0[0x80]; s16 x80; s16 x82; u8 pad1[0x10]; u8 x94; u8 pad2[0xB]; u8 col[10][4]; } V_Player_UpdateEquipModel_0_001CE7D0;
 typedef struct { u8 pad0[4]; u16 x4; u8 pad1[0x1A]; u16 x20; u8 pad2[0x1D]; u8 x3F; u8 pad3[0x50]; } E_Player_UpdateEquipModel_0_001CE7D0;
 typedef struct { s16 x0; s16 x2; s16 x4; } S_Player_GetStat_2_001CD450;
@@ -56,37 +54,15 @@ typedef struct {
 typedef struct { u8 pad[4]; u16 x4; u8 pad6[0x1A]; u16 x20; u8 pad22[0x6E]; } E_Player_CalcAttack_1_001CEBF0;
 extern u32 gGameMainSbss_00201E94;
 extern u8 D_00222A54[];
-s32 Player_GetStat_2_001CD450(s32 a0, u8 *out, s32 a2, s32 a3);
-s32 Player_GetLevelInfo_0_001CD980(u8 *out, s8 *lv);
-s32 Player_GetWeight_1_001CDEC0(void);
-u32 PlayerData_GetStatusTimer_0_001CE200(s32 x);
-void Player_ApplyEquipVisualA_0_001CE370(O_Player_ApplyEquipVisualA_0_001CE370 *arg0);
-void Player_ApplyEquipVisualB_0_001CE4B0(Obj_Player_ApplyEquipVisualB_0_001CE4B0 *a0);
-void Player_UpdateEquipModelA_1_001CE660(O_Player_UpdateEquipModelA_1_001CE660 *arg0, s32 arg1);
-void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *a0, s32 a1);
-void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2);
-void Player_RecalcStats_1_001CEDC0(s32 arg);
-void Player_CalcStatsFor_0_001CF480(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-S9BA0* PlayerData_Get_2_001C9BA0(void);
-u8* Item_GetTable_1_001AFC90(void);
-void Player_AddStatus_1_001C88E0(s32, s32, s32);
-void *Player_GetBodyState_1_001C9B60(void);
-s32 Game_GetBusy_0_0012C020(void);
-void Menu_SetSubMode_0_0018A330(s32);
-u32 Rand_Next_3_0015ED20(void);
-void Snd_PlaySe_3_00131600(s32, s32);
+void * PlayerData_Get_2_001C9BA0(void);
+void * Item_GetTable_1_001AFC90(void);
+s32 Rand_Next_3_0015ED20(void);
+s32 Snd_PlaySe_3_00131600(s32, s8);
 void Stats_CalcAttack_0_001CF510(u16 *, s32, s8 *, s16 *, BE *, s32, s32);
-void Stats_CalcBase_0_001D08E0(void *, void *, void *, void *);
-void Stats_CalcDefense_0_001D0000(void *, void *, void *, void *, void *, s32);
 
-/* Player_GetStat_2_001CD450 */
-/* Player_GetStat_2_001CD450 */
-/* Player_GetStat_2_001CD450 */
-/* Player_GetStat_2_001CD450 */
-/* Player_GetStat_2_001CD450 */
-s32 Player_GetStat_2_001CD450(s32 a0, u8 *out, s32 a2, s32 a3) {
+s32 Player_GetStat_2_001CD450(s32 a0, u8 * out, s32 a2, s32 a3) {
     u8 *p = (u8 *)PlayerData_Get_2_001C9BA0();
-    E_Player_GetStat_2_001CD450 *base = (E_Player_GetStat_2_001CD450 *)Item_GetTable_1_001AFC90();
+    E_Player_GetStat_2_001CD450 *base = (E_Player_GetStat_2_001CD450 *)(u8 *)Item_GetTable_1_001AFC90();
     s16 idx;
     s16 *slots;
     s32 found;
@@ -146,7 +122,6 @@ s32 Player_GetStat_2_001CD450(s32 a0, u8 *out, s32 a2, s32 a3) {
     return found;
 }
 
-/* Player_UpdateRegen_1_001CD6C0 */
 void Player_UpdateRegen_1_001CD6C0(void) {
     u8 c;
     S9BA0 *p;
@@ -185,7 +160,6 @@ void Player_UpdateRegen_1_001CD6C0(void) {
     if (Player_GetStat_2_001CD450(6, NULL, 0, 1)) Player_AddStatus_1_001C88E0(5, 1, 0);
 }
 
-/* Player_GetLevelInfo_0_001CD980 */
 static inline u32 lvl(s32 k) {
     s32 *b = PlayerData_Get_2_001C9BA0();
     if (b[k + 8] == 0 && b[k] != 0) {
@@ -194,7 +168,7 @@ static inline u32 lvl(s32 k) {
     return 0;
 }
 static inline s32 hpState_Player_GetLevelInfo_0_001CD980(void) {
-    C *c = Player_GetBodyState_1_001C9B60();
+    C *c = (void *)Player_GetBodyState_1_001C9B60();
     u16 hp;
     u16 max;
     if (c == NULL) {
@@ -211,7 +185,7 @@ static inline s32 hpState_Player_GetLevelInfo_0_001CD980(void) {
     return 0;
 }
 
-s32 Player_GetLevelInfo_0_001CD980(u8 *out, s8 *lv) {
+s32 Player_GetLevelInfo_0_001CD980(s8 * out, s8 * lv) {
     if (out == NULL || lv == NULL) return 0;
     *lv = lvl(13);
     if (*lv >= 2) { *out = 1; return 1; }
@@ -244,9 +218,8 @@ s32 Player_GetLevelInfo_0_001CD980(u8 *out, s8 *lv) {
     return 0;
 }
 
-/* Player_GetWeight_1_001CDEC0 */
 s32 Player_GetWeight_1_001CDEC0(void) {
-    P_Player_GetStat_2_001CD450 *p = Player_GetBodyState_1_001C9B60();
+    P_Player_GetStat_2_001CD450 *p = (void *)Player_GetBodyState_1_001C9B60();
     u16 a, b;
     if (p == NULL) return 0;
     a = p->x41A;
@@ -257,7 +230,6 @@ s32 Player_GetWeight_1_001CDEC0(void) {
     return 0;
 }
 
-/* Player_UpdateMp_1_001CDF80 */
 static inline u32 lvlA(void) {
     B_Player_GetStat_2_001CD450 *b = PlayerData_Get_2_001C9BA0();
     if (b->b50 == 0 && b->a30 != 0) {
@@ -273,7 +245,7 @@ static inline u32 lvlB(void) {
     return 0;
 }
 static inline s32 hpState_Player_UpdateMp_1_001CDF80(void) {
-    C *c = Player_GetBodyState_1_001C9B60();
+    C *c = (void *)Player_GetBodyState_1_001C9B60();
     u16 hp;
     u16 max;
     if (c == NULL) {
@@ -296,7 +268,7 @@ void Player_UpdateMp_1_001CDF80(void) {
     s16 d;
     B_Player_GetStat_2_001CD450 *b;
 
-    r = Player_GetBodyState_1_001C9B60();
+    r = (void *)Player_GetBodyState_1_001C9B60();
     n = 0;
     d = 0;
     if (gGameMainSbss_00201E94 % 30 == 0 && r != NULL) {
@@ -331,17 +303,14 @@ void Player_UpdateMp_1_001CDF80(void) {
     }
 }
 
-/* PlayerData_GetStatusTimer_0_001CE200 */
 
-/* PlayerData_GetStatusTimer_0_001CE200 */
-u32 PlayerData_GetStatusTimer_0_001CE200(s32 x) {
+s32 PlayerData_GetStatusTimer_0_001CE200(s32 x) {
     Rec70 *p = PlayerData_Get_2_001C9BA0();
     if (x < 0 || x >= 7) return 0;
     if (p->x50[x] == 0 && p->x30[x] != 0) return p->x30[x] >> 24;
     return 0;
 }
 
-/* PlayerData_ClearStatus_0_001CE270 */
 
 void PlayerData_ClearStatus_0_001CE270(s32 i)
 {
@@ -352,7 +321,6 @@ void PlayerData_ClearStatus_0_001CE270(s32 i)
     t->a[i] = 0;
 }
 
-/* PlayerData_TickStatus_0_001CE2D0 */
 void PlayerData_TickStatus_0_001CE2D0(void) {
     B_PlayerData_GetStatusTimer_0_001CE200 *b = PlayerData_Get_2_001C9BA0();
     T_PlayerData_TickStatus_0_001CE2D0 *t;
@@ -388,10 +356,10 @@ void PlayerData_TickStatus_0_001CE2D0(void) {
     } while (j < 7);
 }
 
-/* Player_ApplyEquipVisualA_0_001CE370 */
 
-/* Player_ApplyEquipVisualA_0_001CE370 */
-void Player_ApplyEquipVisualA_0_001CE370(O_Player_ApplyEquipVisualA_0_001CE370 *arg0) {
+void Player_ApplyEquipVisualA_0_001CE370(ActorCtl * arg0_in) {
+    O_Player_ApplyEquipVisualA_0_001CE370 * arg0 = (O_Player_ApplyEquipVisualA_0_001CE370 *)arg0_in;
+
     s8 *q;
     s8 *a;
     E_Player_ApplyEquipVisualA_0_001CE370 *b;
@@ -403,7 +371,7 @@ void Player_ApplyEquipVisualA_0_001CE370(O_Player_ApplyEquipVisualA_0_001CE370 *
 
     q = arg0->sub;
     a = PlayerData_Get_2_001C9BA0();
-    b = Item_GetTable_1_001AFC90();
+    b = (u8 *)Item_GetTable_1_001AFC90();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx != -1) { e = &b[idx]; if (arg0->cnt < arg0->max && arg0->f <= 0.0f) {
         if (arg0->timer > (s32)(30.0f * (0.03f * (f32)e->v - 0.00003f * (f32)(M2C_FIELD(q, u16 *, 0xA) * e->v)))) {
@@ -414,7 +382,6 @@ void Player_ApplyEquipVisualA_0_001CE370(O_Player_ApplyEquipVisualA_0_001CE370 *
     } }
 }
 
-/* Player_ApplyEquipVisualB_0_001CE4B0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 static inline s32 cls_Player_ApplyEquipVisualB_0_001CE4B0(s32 x) {
     switch (x) {
@@ -426,7 +393,7 @@ static inline s32 cls_Player_ApplyEquipVisualB_0_001CE4B0(s32 x) {
     return 0;
 }
 
-void Player_ApplyEquipVisualB_0_001CE4B0(Obj_Player_ApplyEquipVisualB_0_001CE4B0 *a0) {
+void Player_ApplyEquipVisualB_0_001CE4B0(ActorCtl * a0) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
     V_Player_ApplyEquipVisualB_0_001CE4B0 *v;
     E_Player_ApplyEquipVisualB_0_001CE4B0 *t;
@@ -434,7 +401,7 @@ void Player_ApplyEquipVisualB_0_001CE4B0(Obj_Player_ApplyEquipVisualB_0_001CE4B0
     u16 h;
 
     v = PlayerData_Get_2_001C9BA0();
-    t = Item_GetTable_1_001AFC90();
+    t = (u8 *)Item_GetTable_1_001AFC90();
     if (cls_Player_ApplyEquipVisualB_0_001CE4B0(a0->x39C) == 0) {
         idx = v->x80[v->x94 & 1];
         if (idx == -1 || idx == 0) {
@@ -452,7 +419,6 @@ void Player_ApplyEquipVisualB_0_001CE4B0(Obj_Player_ApplyEquipVisualB_0_001CE4B0
     }
 }
 
-/* Player_UpdateEquipModelA_1_001CE660 */
 
 void Player_UpdateEquipModelA_1_001CE660(O_Player_UpdateEquipModelA_1_001CE660 *arg0, s32 arg1) {
     s8 *q;
@@ -464,7 +430,7 @@ void Player_UpdateEquipModelA_1_001CE660(O_Player_UpdateEquipModelA_1_001CE660 *
 
     q = arg0->sub;
     a = PlayerData_Get_2_001C9BA0();
-    b = Item_GetTable_1_001AFC90();
+    b = (u8 *)Item_GetTable_1_001AFC90();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx == -1) {
         arg0->timer = 0;
@@ -504,7 +470,6 @@ void Player_UpdateEquipModelA_1_001CE660(O_Player_UpdateEquipModelA_1_001CE660 *
     }
 }
 
-/* Player_UpdateEquipModel_0_001CE7D0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 static inline s32 cls_Player_UpdateEquipModel_0_001CE7D0(s32 x) {
     switch (x) {
@@ -527,7 +492,7 @@ void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *
     Color c;
 
     v = PlayerData_Get_2_001C9BA0();
-    t = Item_GetTable_1_001AFC90();
+    t = (u8 *)Item_GetTable_1_001AFC90();
     if (a1) {
         a0->x398 = 0;
     }
@@ -585,38 +550,35 @@ void Player_UpdateEquipModel_0_001CE7D0(Obj_Player_UpdateEquipModel_0_001CE7D0 *
     }
 }
 
-/* Player_RefreshEquipModel_0_001CEA50 */
 void Player_RefreshEquipModel_0_001CEA50(s32 arg0) {
     s32 temp_2;
 
-    temp_2 = (s32)Player_GetBodyState_1_001C9B60();
+    temp_2 = (s32)(void *)Player_GetBodyState_1_001C9B60();
     if (temp_2 != 0) {
         Player_UpdateEquipModel_0_001CE7D0((void *) temp_2, arg0);
         Player_UpdateEquipModelA_1_001CE660((void *) temp_2, arg0);
     }
 }
 
-/* Player_AddExp_0_001CEAA0 */
 
 void Player_AddExp_0_001CEAA0(s32 d) {
     S_Player_GetStat_2_001CD450 *s;
     O_Player_AddExp_0_001CEAA0 *o;
     s = PlayerData_Get_2_001C9BA0();
-    o = Player_GetBodyState_1_001C9B60();
+    o = (void *)Player_GetBodyState_1_001C9B60();
     if (o && s->x4 > 0 && !Game_GetBusy_0_0012C020()) {
         s->x4 += (s16)d;
         if (s->x4 < 0) s->x4 = 0;
         if (s->x0 < s->x4) s->x4 = s->x0;
         if (s->x4 <= 0) {
             Menu_SetSubMode_0_0018A330(0);
-            Snd_PlaySe_3_00131600(Rand_Next_3_0015ED20() % 3 + 0x128, 0x7F);
+            Snd_PlaySe_3_00131600((u32)Rand_Next_3_0015ED20() % 3 + 0x128, 0x7F);
             o->x41E = 0;
             o->x3A2.f.b4 = 1;
         }
     }
 }
 
-/* PlayerData_ResetCounters_0_001CEBA0 */
 
 void PlayerData_ResetCounters_0_001CEBA0(void)
 {
@@ -628,9 +590,7 @@ void PlayerData_ResetCounters_0_001CEBA0(void)
     }
 }
 
-/* Player_CalcAttack_1_001CEBF0 */
 
-/* Player_CalcAttack_1_001CEBF0 */
 
 void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
     B *b;
@@ -639,7 +599,7 @@ void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
     s32 i;
 
     b = PlayerData_Get_2_001C9BA0();
-    c = Player_GetBodyState_1_001C9B60();
+    c = (void *)Player_GetBodyState_1_001C9B60();
     if (c == NULL) return;
     memset(buf, 0, 0x28);
     for (i = 0; i < 10; i++) {
@@ -655,7 +615,6 @@ void Player_CalcAttack_1_001CEBF0(u16 *p, s32 a1, s32 a2) {
     }
 }
 
-/* Player_RecalcStats_1_001CEDC0 */
 static inline s32 getid(s32 i) {
     S_Player_CalcAttack_1_001CEBF0 *r = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10) return r->x80[i];
@@ -684,7 +643,7 @@ void Player_RecalcStats_1_001CEDC0(s32 arg) {
     Rec4a buf[10];
 
     s = PlayerData_Get_2_001C9BA0();
-    q = Player_GetBodyState_1_001C9B60();
+    q = (void *)Player_GetBodyState_1_001C9B60();
     if (q == NULL) return;
     memset(buf, 0, 0x28);
     for (i = 0; i < 10; i++) {
@@ -724,7 +683,7 @@ void Player_RecalcStats_1_001CEDC0(s32 arg) {
     }
     q->x41A = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
     r = PlayerData_Get_2_001C9BA0();
-    tbl = Item_GetTable_1_001AFC90();
+    tbl = (u8 *)Item_GetTable_1_001AFC90();
     sum = 0;
     for (n = 0; n < 0x400; n++) {
         sum += r->col[n].c * tbl[n].x4;
@@ -748,12 +707,11 @@ void Player_RecalcStats_1_001CEDC0(s32 arg) {
     if (s->x6 < 0) s->x6 = 0;
     if (s->x2 < s->x6) s->x6 = s->x2;
     id = getid(s->x94_ & 1);
-    tbl = Item_GetTable_1_001AFC90();
+    tbl = (u8 *)Item_GetTable_1_001AFC90();
     idx = (s16)id;
     q->x39C = (idx == -1) ? 0 : tbl[idx].x20;
 }
 
-/* Player_CalcStatsFor_0_001CF480 */
 
 void Player_CalcStatsFor_0_001CF480(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g)
 {

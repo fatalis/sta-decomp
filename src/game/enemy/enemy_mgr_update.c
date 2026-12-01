@@ -1,8 +1,7 @@
-#include "common.h"
 #include "game/enemy.h"
-#include "actor.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "game/core.h"
 
 enum { LOAD_BUFFER_SIZE = 0x80000 };
 
@@ -32,20 +31,12 @@ extern u8 gLoadBuf_00270F40[LOAD_BUFFER_SIZE];
 
 #define CURRENT_ENTRY (gEnemyDataTbl_004A43B0.entries[gEnemyMgrUpdateSdata_00201DA8])
 
-Actor **ActorList_FindFree_0_001A55E0(void);
 void EnemyData_ParseWrap_0_001A7C60(Actor **, s32);
-void Enemy_Spawn_0_001A7420(Actor **);
-u8 **Pool_Alloc_3_001288C0(EnemyPool *, s32);
+void * Pool_Alloc_3_001288C0(void *, s32);
 s32 Task_SetPriorityWrap_0_0014DB00(char *, s32, u8 *);
-s32 Obj_FreeTimer_0_0014DA70(s32);
-void Task_FlushWrap_0_0014DAC0(s32, s32);
 u8 Task_KillWrap_0_0014DAF0(s32);
 void Dma_SprCopy_1_001789E0(void *, const void *, s32);
-void Task_RemoveWrap_0_0014DAE0(s32);
 s32 Obj_SetTimerEx_0_0014DA90(s32, void *, void *, s32);
-s32 Obj_SetTimer_0_0014DA80(s32, s32);
-s32 EnemyData_LoadTextures_0_001A7C70(u8 **);
-void Task_RunWrap_0_0014DAB0(s32);
 
 static inline void bindActors(u32 index) {
     Actor **actorHandle;
@@ -122,7 +113,7 @@ void EnemyMgr_Update_0_001A4990(void) {
         }
         EnemyData_GetFile_2_001A7D00(CURRENT_ENTRY.key, path, (s32 *)&CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.dataHandle =
-            Pool_Alloc_3_001288C0(gEnemyListSbss_00202278, CURRENT_ENTRY.fileSize);
+            (u8 **)Pool_Alloc_3_001288C0((void *)(gEnemyListSbss_00202278), CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.textures = 0;
         CURRENT_ENTRY.fileOffset = 0;
         task = (s32 *)(gEnemyManagerBss_004A43B8 + *(volatile s32 *)&gEnemyMgrUpdateSdata_00201DA8 * sizeof(EnemyDataEntry));
@@ -176,7 +167,7 @@ void EnemyMgr_Update_0_001A4990(void) {
             u32 currentIndex = gEnemyMgrUpdateSdata_00201DA8;
             gEnemyDataTbl_004A43B0.entries[currentIndex].transferPending = 0;
             gEnemyDataTbl_004A43B0.entries[currentIndex].textures =
-                EnemyData_LoadTextures_0_001A7C70(gEnemyDataTbl_004A43B0.entries[currentIndex].dataHandle);
+                (s32)EnemyData_LoadTextures_0_001A7C70(gEnemyDataTbl_004A43B0.entries[currentIndex].dataHandle);
             bindActors(currentIndex);
         }
         CURRENT_ENTRY.loaded = 1;

@@ -1,7 +1,8 @@
 #include "m2c.h"
-#include "common.h"
-#include "game/player.h"
 #include "game/item.h"
+#include "game/player.h"
+
+typedef struct { u8 hp; u8 rem; u8 c; u8 pad1; } Byte4a;
 typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; s16 h8C; u8 pad2[0x12]; Byte4a t[1]; } X_Equip_DamageWeapon_0_001CC450;
 typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[10]; u8 pad2[0x0C]; Byte4a t[1]; } X_Equip_DamageAmmo_0_001CC5E0;
 typedef struct { s16 h0; u8 pad[0x7E]; s16 h80[2]; s16 h84; s16 h86; s16 h88; s16 h8A; s16 h8C; u8 pad8E[6]; u8 x94; u8 pad95[0xB]; Byte4a t[1]; } X_Equip_DamageOnHit_0_001CC6F0;
@@ -11,18 +12,13 @@ typedef struct { u8 pad[0xA0]; Byte4a t[1]; } X_Equip_GetDurability_1_001CCC10;
 typedef struct { char p[4]; } E;
 typedef struct { char pad[0x80]; s16 idx[10]; char p94[0xC]; E e[1]; } T_Equip_GetSlotEntry_0_001CCD30;
 typedef struct { char pad[0x80]; s16 v[10]; } T_Equip_GetSlotItem_1_001CCD90;
-void Equip_DamageWeapon_0_001CC450(u32 a0);
 s32 Equip_GetDurability_1_001CCC10(s16 id, s32 arg1);
-E* Equip_GetSlotEntry_0_001CCD30(s32 i);
-s16 Equip_GetSlotItem_1_001CCD90(s32 i);
 X_Equip_DamageWeapon_0_001CC450* PlayerData_Get_2_001C9BA0(void);
 ItemDefinition* Item_GetTable_1_001AFC90(void);
-void Equip_Assign_1_001CCF50(s16 *, s32, s32);
 void Player_RecalcStats_1_001CEDC0(s32);
-void Snd_PlaySe_3_00131600(s32, s32);
+s32 Snd_PlaySe_3_00131600(s32, s8);
 s32 rand(void);
 
-/* Equip_DamageWeapon_0_001CC450 */
 static inline Byte4a *getT_Equip_DamageWeapon_0_001CC450(s32 i) {
     X_Equip_DamageWeapon_0_001CC450 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
@@ -49,7 +45,6 @@ void Equip_DamageWeapon_0_001CC450(u32 a0) {
     }
 }
 
-/* Equip_DamageAmmo_0_001CC5E0 */
 static inline s16 slot(s32 i) {
     X_Equip_DamageAmmo_0_001CC5E0 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10) return x->h80[i];
@@ -75,7 +70,6 @@ void Equip_DamageAmmo_0_001CC5E0(void) {
     }
 }
 
-/* Equip_DamageOnHit_0_001CC6F0 */
 static inline Byte4a *getT_Equip_DamageOnHit_0_001CC6F0(s32 i) {
     X_Equip_DamageOnHit_0_001CC6F0 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
@@ -108,7 +102,6 @@ void Equip_DamageOnHit_0_001CC6F0(s32 a0, s32 a1) {
     }
 }
 
-/* Equip_DamageArmor_0_001CC830 */
 static inline Byte4a *getT_Equip_DamageArmor_0_001CC830(s32 i) {
     X_Equip_DamageArmor_0_001CC830 *x = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10 && x->h80[i] != -1) return &x->t[x->h80[i]];
@@ -153,7 +146,6 @@ void Equip_DamageArmor_0_001CC830(s32 a0, u32 a1, s32 a2, s32 a3) {
     if (hit) Snd_PlaySe_3_00131600(0x141, 0x7F);
 }
 
-/* Equip_GetDurability_1_001CCC10 */
 
 s32 Equip_GetDurability_1_001CCC10(s16 id, s32 arg1) {
     X_Equip_GetDurability_1_001CCC10 *x;
@@ -177,10 +169,8 @@ s32 Equip_GetDurability_1_001CCC10(s16 id, s32 arg1) {
     return (u8)!x->t[id].hp;
 }
 
-/* Equip_GetSlotEntry_0_001CCD30 */
 
-E *Equip_GetSlotEntry_0_001CCD30(s32 i)
-{
+u8 * Equip_GetSlotEntry_0_001CCD30(s32 i) {
     T_Equip_GetSlotEntry_0_001CCD30 *t = PlayerData_Get_2_001C9BA0();
     if (i >= 0 && i < 10) {
         s16 k = t->idx[i];
@@ -190,7 +180,6 @@ E *Equip_GetSlotEntry_0_001CCD30(s32 i)
     return NULL;
 }
 
-/* Equip_GetSlotItem_1_001CCD90 */
 
 s16 Equip_GetSlotItem_1_001CCD90(s32 i)
 {

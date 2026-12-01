@@ -1,4 +1,3 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/script.h"
 typedef struct { f32 v; char pad[8 - sizeof(f32)]; } E_Script_GetResultF32_1_00164F60;
@@ -18,25 +17,8 @@ extern s8 * gScriptData_001F1C50[];
 s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00, (s8 *)ScrCmd_NopE_2_00164F00 };
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 *D_0033F500[0x10];
-f32 Script_GetResultF32_1_00164F60(Obj_Script_GetResultF32_1_00164F60 *o, u8 i, u8 j);
-s8 Script_GetResultS8_1_00164F90(Obj_Script_GetResultS8_1_00164F90 *o, u8 i, u8 j);
-u8 Script_GetResultU8_1_00164FC0(Obj_Script_GetResultU8_1_00164FC0 *o, u8 i, u8 j);
-void Script_SetArgF32_1_00164FF0(Obj_Script_SetArgF32_1_00164FF0 *o, u8 i, u8 j, f32 f);
-void Script_SetArgS8_1_00165030(u8 *a0, u8 a1, u8 a2, s8 a3);
-void Script_SetArgU8_1_00165070(u8 *p, u8 i, u8 j, u8 v);
-void Script_SetArgS16_1_001650B0(u8 *a0, u8 a1, u8 a2, s16 a3);
-void Script_SetArgU16_1_001650F0(u8 *o, u8 i, u8 j, u16 v);
-void Script_GetArgPtr_2_00165130(s32 arg0, s32 arg1);
 s8* Script_ResolveOperand_1_00165150(s32 arg0, ScriptSlot *arg1, Ent *arg2);
-void Script_StoreLocal_0_00165260(s32 a0, ScrVar *src, ScriptSlot *h, s32 a3, s32 v);
-void Script_StoreGlobal_0_00165340(s32 a0, u8 *a1, s32 a2, s32 a3);
-void Script_LoadLocal_1_00165400(u8 *a0, s32 a1, s32 a2);
-void Script_LoadStack_0_001655C0(void *a0, ScrVar *out, ScriptSlot *h, s32 key, s32 off);
-void Script_LoadGlobal_0_001656B0(u8 *a0, ScrVar *out, s32 key, s32 off);
-void Script_LoadLocalB_1_00165770(u8 *a0, s32 a1, s32 a2);
-void Script_FetchOperand_2_00165940(void *a0, void *a1, u32 *a2, u32 *a3);
 
-/* Script_ResetSlot_1_00164F10 */
 void Script_ResetSlot_1_00164F10(ScriptSlot *a) {
     u8 i;
     u32 n;
@@ -46,71 +28,82 @@ void Script_ResetSlot_1_00164F10(ScriptSlot *a) {
     }
 }
 
-/* Script_GetResultF32_1_00164F60 */
-f32 Script_GetResultF32_1_00164F60(Obj_Script_GetResultF32_1_00164F60 *o, u8 i, u8 j)
-{
+f32 Script_GetResultF32_1_00164F60(void * o_in, u8 i, s32 j_in) {
+    Obj_Script_GetResultF32_1_00164F60 * o = (Obj_Script_GetResultF32_1_00164F60 *)o_in;
+    u8 j = (u8)j_in;
+
     E_Script_GetResultF32_1_00164F60 *row = o->e[i];
     return row[j].v;
 }
 
-/* Script_GetResultS8_1_00164F90 */
-s8 Script_GetResultS8_1_00164F90(Obj_Script_GetResultS8_1_00164F90 *o, u8 i, u8 j)
-{
+s8 Script_GetResultS8_1_00164F90(void * o_in, u8 i, s32 j_in) {
+    Obj_Script_GetResultS8_1_00164F90 * o = (Obj_Script_GetResultS8_1_00164F90 *)o_in;
+    u8 j = (u8)j_in;
+
     E_Script_GetResultS8_1_00164F90 *row = o->e[i];
     return row[j].v;
 }
 
-/* Script_GetResultU8_1_00164FC0 */
 u8 Script_GetResultU8_1_00164FC0(Obj_Script_GetResultU8_1_00164FC0 *o, u8 i, u8 j)
 {
     E_Script_GetResultU8_1_00164FC0 *row = o->e[i];
     return row[j].v;
 }
 
-/* Script_SetArgF32_1_00164FF0 */
-void Script_SetArgF32_1_00164FF0(Obj_Script_SetArgF32_1_00164FF0 *o, u8 i, u8 j, f32 f) {
+void Script_SetArgF32_1_00164FF0(void * o_in, u8 i, s32 j_in, f32 f) {
+    Obj_Script_SetArgF32_1_00164FF0 * o = (Obj_Script_SetArgF32_1_00164FF0 *)o_in;
+    u8 j = (u8)j_in;
+
     E_Script_SetArgF32_1_00164FF0 *row = o->e[i];
     E_Script_SetArgF32_1_00164FF0 *p = &row[j];
     p->a = 6;
     p->b = f;
 }
 
-/* Script_SetArgS8_1_00165030 */
-void Script_SetArgS8_1_00165030(u8 *a0, u8 a1, u8 a2, s8 a3) {
+void Script_SetArgS8_1_00165030(void * a0_in, u8 a1, s32 a2_in, s32 a3_in) {
+    u8 * a0 = (u8 *)a0_in;
+    u8 a2 = (u8)a2_in;
+    s8 a3 = (s8)a3_in;
+
     Word2B *p = (Word2B *)(a0 + 0x36C + a1 * 0x258) + a2;
     p->a = 0;
     p->b = a3;
 }
 
-/* Script_SetArgU8_1_00165070 */
-void Script_SetArgU8_1_00165070(u8 *p, u8 i, u8 j, u8 v) {
+void Script_SetArgU8_1_00165070(void * p_in, u8 i, s32 j_in, u32 v_in) {
+    u8 * p = (u8 *)p_in;
+    u8 j = (u8)j_in;
+    u8 v = (u8)v_in;
+
     Rec8 *e = &((Rec8 *)((u8 *)&((S_Script_SetArgU8_1_00165070 *)p)[i] + 0x36C))[j];
     e->a = 1;
     e->b = v;
 }
 
-/* Script_SetArgS16_1_001650B0 */
-void Script_SetArgS16_1_001650B0(u8 *a0, u8 a1, u8 a2, s16 a3) {
+void Script_SetArgS16_1_001650B0(void * a0_in, u8 a1, s32 a2_in, s32 a3_in) {
+    u8 * a0 = (u8 *)a0_in;
+    u8 a2 = (u8)a2_in;
+    s16 a3 = (s16)a3_in;
+
     u8 *e = (u8 *)(a2 * 8 + (s32)(a0 + a1 * 0x258));
     *(s32 *)(e + 0x36C) = 2;
     *(s32 *)(e + 0x370) = a3;
 }
 
-/* Script_SetArgU16_1_001650F0 */
-void Script_SetArgU16_1_001650F0(u8 *o, u8 i, u8 j, u16 v)
-{
+void Script_SetArgU16_1_001650F0(void * o_in, u8 i, s32 j_in, u16 v) {
+    u8 * o = (u8 *)o_in;
+    u8 j = (u8)j_in;
+
     u8 *p = (u8 *)(j * 8 + (s32)(o + i * 0x258));
     *(s32 *)(p + 0x36C) = 3;
     *(s32 *)(p + 0x370) = v;
 }
 
-/* Script_GetArgPtr_2_00165130 */
 
 void Script_GetArgPtr_2_00165130(s32 arg0, s32 arg1) {
     Script_ResolveOperand_1_00165150(gScriptEventSbss_00201FA4, gEnemyScriptSbss_00201FA8, (void *)(arg0 + ((arg1 & 0xFF) * 8) + 4));
 }
 
-/* Script_ResolveOperand_1_00165150 */
 static inline s8 *get(u8 i, s32 v) {
     s8 *r = NULL;
     if (i < 0x40) {
@@ -140,7 +133,6 @@ s8 *Script_ResolveOperand_1_00165150(s32 arg0, ScriptSlot *arg1, Ent *arg2) {
     return ret;
 }
 
-/* Script_StoreLocal_0_00165260 */
 void Script_StoreLocal_0_00165260(s32 a0, ScrVar *src, ScriptSlot *h, s32 a3, s32 v) {
     u16 t = (a3 & 0xFFFF00) >> 8;
     u32 sz = (v + 7) & ~3;
@@ -158,8 +150,10 @@ void Script_StoreLocal_0_00165260(s32 a0, ScrVar *src, ScriptSlot *h, s32 a3, s3
     }
 }
 
-/* Script_StoreGlobal_0_00165340 */
-void Script_StoreGlobal_0_00165340(s32 a0, u8 *a1, s32 a2, s32 a3) {
+void Script_StoreGlobal_0_00165340(void * a0_in, Rec8c * a1_in, s32 a2, s32 a3) {
+    s32 a0 = (s32)a0_in;
+    u8 * a1 = (u8 *)a1_in;
+
     u8 *d = (u8 *)(a3 + a0) + 0x14;
     switch ((u16)((a2 & 0xFFFF00) >> 8)) {
     case 0: *(s8 *)d = *(s8 *)(a1 + 4); break;
@@ -172,9 +166,10 @@ void Script_StoreGlobal_0_00165340(s32 a0, u8 *a1, s32 a2, s32 a3) {
     }
 }
 
-/* Script_LoadLocal_1_00165400 */
 
-void Script_LoadLocal_1_00165400(u8 *a0, s32 a1, s32 a2) {
+void Script_LoadLocal_1_00165400(Rec8c * a0_in, s32 a1, s32 a2) {
+    u8 * a0 = (u8 *)a0_in;
+
     u16 k;
     u8 *p;
     u32 i;
@@ -217,7 +212,6 @@ void Script_LoadLocal_1_00165400(u8 *a0, s32 a1, s32 a2) {
     }
 }
 
-/* Script_LoadStack_0_001655C0 */
 void Script_LoadStack_0_001655C0(void *a0, ScrVar *out, ScriptSlot *h, s32 key, s32 off) {
     u16 type;
     u8 *p;
@@ -241,7 +235,6 @@ void Script_LoadStack_0_001655C0(void *a0, ScrVar *out, ScriptSlot *h, s32 key, 
     out->type = type;
 }
 
-/* Script_LoadGlobal_0_001656B0 */
 void Script_LoadGlobal_0_001656B0(u8 *a0, ScrVar *out, s32 key, s32 off) {
     u16 type;
     u8 *p;
@@ -259,7 +252,6 @@ void Script_LoadGlobal_0_001656B0(u8 *a0, ScrVar *out, s32 key, s32 off) {
     out->type = type;
 }
 
-/* Script_LoadLocalB_1_00165770 */
 
 void Script_LoadLocalB_1_00165770(u8 *a0, s32 a1, s32 a2) {
     u16 k;
@@ -305,9 +297,11 @@ void Script_LoadLocalB_1_00165770(u8 *a0, s32 a1, s32 a2) {
     *(u32 *)a0 = k;
 }
 
-/* Script_FetchOperand_2_00165940 */
 
-void Script_FetchOperand_2_00165940(void *a0, void *a1, u32 *a2, u32 *a3) {
+void Script_FetchOperand_2_00165940(void * a0, void * a1, void * a2_in, void * a3_in) {
+    u32 * a2 = (u32 *)a2_in;
+    u32 * a3 = (u32 *)a3_in;
+
     u32 w;
     u32 hi;
     u32 w1;

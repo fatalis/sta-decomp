@@ -1,10 +1,8 @@
-#include "common.h"
-#include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-typedef struct { Vec a; f32 x10; f32 x14; f32 x18; u8 b1C; u8 b1D; u8 b1E; u8 b1F; u16 h20; u8 b22; } Ent_PointLight_CalcIntensity_0_0015BDE0;
+#include "game/gfx.h"
 typedef struct { u8 pad[0x23]; u8 on; u8 pad2[0xC]; } E_PointLight_Update_0_0015C0C0;
 typedef struct {
     f32 f[6];
@@ -41,12 +39,7 @@ extern C gPointLightBss_0030C48C[];
 extern u16 D_0030D0D4[];
 typedef union { f32 a[1]; Big b; S c[1]; } U_gPointLightBss_0030C420;
 extern U_gPointLightBss_0030C420 gPointLightBss_0030C420;
-f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 *e);
-void PointLight_OffsetAll_0_0015C620(void *arg0);
-s32 PointLight_Add_0_0015C730(s32 idx, Vec *v, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4, f32 f0, f32 f1, f32 f2, f32 f3);
-void ScreenFx_SetFlashParams_0_00159340(u8, u8, u8, u8, u16, u8);
 
-/* PointLight_CalcIntensity_0_0015BDE0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 
@@ -80,10 +73,7 @@ f32 PointLight_CalcIntensity_0_0015BDE0(Ent_PointLight_CalcIntensity_0_0015BDE0 
     return k;
 }
 
-/* PointLight_Update_0_0015C0C0 */
 
-/* PointLight_Update_0_0015C0C0 */
-/* PointLight_Update_0_0015C0C0 */
 void PointLight_Update_0_0015C0C0(void *arg0) {
     s32 i;
     s32 j;
@@ -130,8 +120,7 @@ void PointLight_Update_0_0015C0C0(void *arg0) {
     ScreenFx_SetFlashParams_0_00159340(gPointLightBss_0030C48C[0].b[0], gPointLightBss_0030C48C[0].b[1], gPointLightBss_0030C48C[0].b[2], gPointLightBss_0030C48C[0].b[3], gPointLightBss_0030C48C[0].h, gPointLightBss_0030C48C[0].c);
 }
 
-/* PointLight_OffsetAll_0_0015C620 */
-void PointLight_OffsetAll_0_0015C620(void *arg0) {
+void PointLight_OffsetAll_0_0015C620(f32 * arg0) {
     s32 i;
     s32 j;
     u8 *p;
@@ -158,7 +147,6 @@ void PointLight_OffsetAll_0_0015C620(void *arg0) {
     } while (i < 2);
 }
 
-/* PointLightGroup_Clear_0_0015C6D0 */
 
 void PointLightGroup_Clear_0_0015C6D0(s32 i)
 {
@@ -166,9 +154,8 @@ void PointLightGroup_Clear_0_0015C6D0(s32 i)
     D_0030D0D4[i] = 0;
 }
 
-/* PointLight_Add_0_0015C730 */
 
-s32 PointLight_Add_0_0015C730(s32 idx, Vec *v, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4, f32 f0, f32 f1, f32 f2, f32 f3) {
+s32 PointLight_Add_0_0015C730(s32 idx, Vec * v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4) {
     s32 i;
     s32 id;
     Rec30 *e;
@@ -201,7 +188,6 @@ found:
     return id;
 }
 
-/* PointLight_Init_0_0015C8D0 */
 
 void PointLight_Init_0_0015C8D0(void) {
     memset(&gPointLightBss_0030C420.b, 0, 0xCC0);

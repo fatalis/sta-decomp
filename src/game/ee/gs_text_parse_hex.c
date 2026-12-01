@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 u16 *GsText_ParseHex_0_001E2E78(u16 *p, u32 *out) {
     u8 d[8];

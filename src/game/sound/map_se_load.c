@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"
@@ -6,7 +5,6 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 typedef struct { u8 pad[0x14]; s32 x14; u64 b0:1; u64 b1:1; u64 rest:62; } S22C4;
-extern s32 gMapSeStreamRodata_001FE8A0[];
 extern S22C4 *D_002022C4;
 extern s32 gLoadBuf_00270F40[];
 extern s32 gMapSeLoadBss_004BC2D0[0x4];
@@ -16,19 +14,14 @@ extern s32 gMapSeLoadBss_004BC2DC[];
 extern s32 gMapSeLoadBss_004BC2E0[0x4];
 extern u32 gMapSeLoadBss_004BC2E4[];
 extern u32 gMapSeLoadBss_004BC2E8[];
-void MapSe_LoadTask_1_001E19A0(void);
-void Task_FlushWrap_0_0014DAC0(s32, s32);
 s32 Task_KillWrap_0_0014DAF0(s32);
 s32 Task_SetPriorityWrap_0_0014DB00(s8 *, s32, s32 *);
-s32 File_HashName_3_00159D10(s8 *);
-s32 File_GetSectorOrSize_0_0015A300(s32);
-void File_Close_2_0015AB80(s32);
-s32 Arc_FindByHash_2_0015ABD0(s32);
+void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
+F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
 void Dma_SprCopy_1_001789E0(s32, s32 *, s32);
-void MapSe_BindBank_0_001E1810(s32, s32);
+void MapSe_BindBank_0_001E1810(void *, s32);
 void Task_Register_0_0014DB10(void (*)());
 
-/* MapSe_LoadTask_1_001E19A0 */
 void MapSe_LoadTask_1_001E19A0(void) {
     s8 buf[256];
     s32 rem;
@@ -54,9 +47,9 @@ void MapSe_LoadTask_1_001E19A0(void) {
             *gMapSeLoadBss_004BC2D4 = *gMapSeLoadBss_004BC2D0;
             *gMapSeLoadBss_004BC2D0 = -1;
             sprintf(buf, gMapSeStreamRodata_001FE8A0, *gMapSeLoadBss_004BC2D4 / 10);
-            h = Arc_FindByHash_2_0015ABD0(File_HashName_3_00159D10(buf));
-            sz = File_GetSectorOrSize_0_0015A300(h);
-            File_Close_2_0015AB80(h);
+            h = (s32)Arc_FindByHash_2_0015ABD0((s32)File_HashName_3_00159D10((s8 *)(buf)));
+            sz = File_GetSectorOrSize_0_0015A300((void *)(h));
+            File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(h));
             *gMapSeLoadBss_004BC2E4 = sz;
             *gMapSeLoadBss_004BC2E8 = 0;
             *gMapSeLoadBss_004BC2E0 = Task_SetPriorityWrap_0_0014DB00(buf, 0x101, gLoadBuf_00270F40);
@@ -99,7 +92,7 @@ void MapSe_LoadTask_1_001E19A0(void) {
         case 3:
         case 6:
             if (*gMapSeLoadBss_004BC2DC == 0) {
-                MapSe_BindBank_0_001E1810(*gSoundBankLoadBss_00222B54, *gSoundBankLoadBss_00222B54);
+                MapSe_BindBank_0_001E1810((void *)(*gSoundBankLoadBss_00222B54), *gSoundBankLoadBss_00222B54);
                 Snd_SetStreamId_0_0012C790(*gMapSeLoadBss_004BC2D4);
                 Snd_StartStream1_0_0012DD10(*gMapSeLoadBss_004BC2D4);
                 *gMapSeLoadBss_004BC2DC = 1;
@@ -109,7 +102,6 @@ void MapSe_LoadTask_1_001E19A0(void) {
     }
 }
 
-/* MapSe_Flush_0_001E1CC0 */
 void MapSe_Flush_0_001E1CC0(void) {
     if ((*gMapSeLoadBss_004BC2E0) != 0) {
         Task_AddWrap_0_0014DAD0((*gMapSeLoadBss_004BC2E0));
@@ -122,12 +114,10 @@ void MapSe_Flush_0_001E1CC0(void) {
     (*gMapSeLoadBss_004BC2DC) = 0;
 }
 
-/* MapSe_GetState_0_001E1D20 */
 s32 MapSe_GetState_0_001E1D20(void) {
     return gMapSeLoadBss_004BC2DC[0];
 }
 
-/* MapSe_Request_0_001E1D30 */
 void MapSe_Request_0_001E1D30(s32 arg0, s32 arg1) {
     if ((*gMapSeLoadBss_004BC2D4) != arg0) {
         if ((*gMapSeLoadBss_004BC2D8) != 0) {
@@ -142,7 +132,6 @@ block_4:
     }
 }
 
-/* MapSe_Init_0_001E1D70 */
 void MapSe_Init_0_001E1D70(void) {
     if ((*gMapSeLoadBss_004BC2E0) != 0) {
         Task_AddWrap_0_0014DAD0((*gMapSeLoadBss_004BC2E0));
