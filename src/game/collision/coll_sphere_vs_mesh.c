@@ -84,7 +84,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
         stripBounds = (MeshBounds *)(data + offsets[MESH_STRIP_BOUNDS]);
         for (stripIndex = 0; stripIndex < *count; stripIndex++, strip++, stripBounds++) {
             flags = 0;
-            if (D_00222A18[0] != -1 && stripIndex != D_00222A18[0]) {
+            if (game_settings.only_strip != -1 && stripIndex != game_settings.only_strip) {
                 continue;
             }
             if (checkBounds && !sphereOverlapsBounds(&localCenter, stripBounds, radius)) {
@@ -107,7 +107,8 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
                 sceVu0CopyVector(corner, &vertex->x);
                 corner->w = 1.0f;
                 sceVu0ApplyMatrix(corner, transform, corner);
-                if (D_00222A16[0] != -1 && triangleIndex != D_00222A16[0]) {
+                if (game_settings.only_triangle != -1 &&
+                        triangleIndex != game_settings.only_triangle) {
                     continue;
                 }
                 sceVu0ApplyMatrix(&normal, &rotation, &vertex->normal);

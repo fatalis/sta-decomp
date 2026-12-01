@@ -5,8 +5,6 @@
 #include "game/map_object_records.h"
 #include "sdk/math.h"
 
-extern u8 D_00222A53[];
-
 void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
     f32 v = a->unk_5B8[5];
 
@@ -274,8 +272,7 @@ s32 Enemy_CanAct(Actor *arg0) {
     if (((u64)((s64)arg0->unk_5B6.b << 0x3A) >> 0x3F) != 0) {
         return 0;
     }
-    if ((((u64)((s64)(*D_00222A53) << 0x3C) >> 0x3F) != 0) && (arg0->unk_5B8[7] == 0.0f) &&
-            (arg0->def->move.unk_0 == 0.0f)) {
+    if (game_settings.unk_43_3 && (arg0->unk_5B8[7] == 0.0f) && (arg0->def->move.unk_0 == 0.0f)) {
         return 0;
     }
     return 1;

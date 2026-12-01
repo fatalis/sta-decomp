@@ -13,19 +13,12 @@
 #include "game/model.h"
 #include "game/player.h"
 
-typedef struct {
-    u8 a : 2;
-    u8 b : 1;
-    u8 c : 5;
-} BF;
-
 /* Sfx_CullFinished copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
 typedef struct {
     f32 v[12];
 } FxPrimWords;
 
 extern FxLink *sfx_system_sbss_00201FD4;
-extern BF D_00222A50[];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
 
@@ -49,7 +42,7 @@ void Sfx_DrawAll(void) {
             return;
         }
     }
-    D_00222A50[0].b = 1;
+    game_settings.drawing_effects = 1;
     Sfx_SortByDepth(sfx_all_sdata_00201CA4);
     for (idx = sfx_all_sdata_00201CA4; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].next) {
         volatile FxParticle *b = &sfx_system_sbss_00201FC0[idx];
@@ -97,7 +90,7 @@ void Sfx_DrawAll(void) {
             GsPkt_EndLayer();
         }
     }
-    D_00222A50[0].b = 0;
+    game_settings.drawing_effects = 0;
     if (sfx_all_sbss_00201FE0 == 1) {
         sfx_all_sbss_00201F2C = saved;
     }

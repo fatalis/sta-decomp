@@ -17,18 +17,6 @@
 #include "sdk/libvu0.h"
 
 typedef struct {
-    u8 a : 3;
-    u8 f : 3;
-    u8 c : 2;
-} F3b;
-
-typedef struct {
-    u8 a : 4;
-    u8 b : 1;
-    u8 c : 3;
-} BF;
-
-typedef struct {
     u8 p[0x10];
     u8 **tbl;
     u8 p14[2];
@@ -84,11 +72,9 @@ typedef struct {
 
 extern Obj3D *item_object_sbss_00202288;
 extern s32 *item_object_bss_004B4B80[];
-extern F3b D_00222A54[];
 extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
-extern BF D_00222A50[];
 extern Tbl item_object_spawn_bss_004AC5A0;
 
 void *ItemMdl_NextRequest(void);
@@ -218,7 +204,7 @@ void ItemMdl_Update(void) {
     case 1:
     case 2:
     case 4:
-        D_00222A54[0].f = 3;
+        game_settings.loading = 3;
         break;
     }
 }
@@ -634,11 +620,11 @@ void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, MdlDrawMode)) {
         ItemObj_DrawAll(&item_object_bss_004AC970[0][i], arg0, 0);
         ItemObj_DrawAll(&item_object_bss_004AC970[1][i], arg0, 0);
     }
-    D_00222A50[0].b = 1;
+    game_settings.unk_40_4 = 1;
     for (i = 0; i < 4; i++) {
         ItemObj_DrawAll(&item_object_spawn_bss_004AC630[i], arg0, 0);
     }
-    D_00222A50[0].b = 0;
+    game_settings.unk_40_4 = 0;
     GsPkt_CloseChain();
 }
 

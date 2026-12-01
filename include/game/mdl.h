@@ -64,21 +64,27 @@ typedef struct {
 /* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindTexture sends its
  * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
 typedef struct MdlMaterial {
-    u8 pad_0[0x18];
+    s16 unk_0[12]; /* 1.0 is 0x1000 */
     s16 sprite_x; /* 0x18 where the sprite effect is drawn, 1/4096 units */
     s16 sprite_y;
     s16 sprite_z;
-    u8 pad_1E[6];
-    u32 unk_24_0 : 1;
-    u32 unk_24_1 : 1;
-    u32 blend : 1; /* sets the GS ALPHA register from the alpha fields */
-    u32 pabe : 1; /* the GS PABE register */
-    u32 alpha_a : 2;
-    u32 alpha_b : 2;
-    u32 alpha_c : 2;
-    u32 alpha_d : 2;
-    u32 alpha_fix : 8;
-    u32 unk_24_20 : 12;
+    s16 unk_1E;
+    f32 unk_20;
+    union { /* 0x24 */
+        u32 flags;
+        struct {
+            u32 unk_24_0 : 1;
+            u32 unk_24_1 : 1;
+            u32 blend : 1; /* sets the GS ALPHA register from the alpha fields */
+            u32 pabe : 1; /* the GS PABE register */
+            u32 alpha_a : 2;
+            u32 alpha_b : 2;
+            u32 alpha_c : 2;
+            u32 alpha_d : 2;
+            u32 alpha_fix : 8;
+            u32 unk_24_20 : 12;
+        };
+    };
     u64 texture_hash; /* 0x28 -1 for none */
     u64 sprite_name; /* 0x30 "TXFN" and four digits, the sprite effect drawn with it; -1 for none */
     struct Texture *texture; /* 0x38 found on first use */
@@ -234,6 +240,9 @@ typedef struct {
 } MdlLights;
 
 extern MdlLights glow_init_bss_0030D0E0;
+/* Mdl_BindTexture draws with it instead of a model's material while
+ * game_settings.use_override_material is set; Mdl_InitMaterial fills it with the defaults. */
+extern MdlMaterial mdl_override_material;
 extern Mtx mtx_identity_001F2340;
 
 /* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the

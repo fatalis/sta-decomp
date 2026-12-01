@@ -11,11 +11,6 @@
 #include "game/effect.h"
 
 typedef struct {
-    u8 lo : 3;
-    u8 f3 : 3;
-} BF;
-
-typedef struct {
     f32 v[4];
     s32 x10;
     u8 b14;
@@ -23,7 +18,6 @@ typedef struct {
     s32 x18;
 } Out;
 
-extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
 extern f32 map_bss_004B4B90[0x8];
 extern s16 map_bss_004B4BBC[];
@@ -144,7 +138,7 @@ void Map_StreamUpdate(void) {
         case 1:
         case 2:
         case 4:
-            D_00222A54[0].f3 = 1;
+            game_settings.loading = 1;
             break;
         }
     }

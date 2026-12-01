@@ -165,7 +165,7 @@ void Coll_QueryMapCells(Vec *o, MdlInst *a, Ray *ray, u8 mask, s32 mode, s32 *pc
                 if ((ok = inr(&B, it->sph.w + (ray->w + ray->r))) == 0) {
                     continue;
                 }
-                if (D_00222A18[0] != -1 && i != D_00222A18[0]) {
+                if (game_settings.only_strip != -1 && i != game_settings.only_strip) {
                     continue;
                 }
                 e = base2 + it->off;
@@ -184,7 +184,7 @@ void Coll_QueryMapCells(Vec *o, MdlInst *a, Ray *ray, u8 mask, s32 mode, s32 *pc
                     sceVu0CopyVector(v, tp);
                     v->w = 1.0f;
                     sceVu0ApplyMatrix(v, &M, v);
-                    if (D_00222A16[0] != -1 && t != D_00222A16[0]) {
+                    if (game_settings.only_triangle != -1 && t != game_settings.only_triangle) {
                         continue;
                     }
                     if (Coll_TestCellTriangles((void *)o, (void *)a, (void *)ray, mode, pcnt, x6,

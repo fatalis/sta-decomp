@@ -2,17 +2,10 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-typedef struct {
-    u8 b0 : 3;
-    u8 b3 : 3;
-    u8 b6 : 2;
-} G;
-
 extern ImageLoadJob map_se_stream_bss_004BB110[16];
 extern ImageSlot map_se_stream_bss_004BB050[];
 extern MemPool *map_se_stream_sbss_002023B0;
 extern s32 map_se_stream_sdata_00201E54;
-extern G D_00222A54[];
 extern s32 load_buf_00270F40[];
 
 s32 Task_KillWrap(s32);
@@ -84,7 +77,7 @@ void ImageLoader_Update(void) {
         case 1:
         case 2:
         case 4:
-            D_00222A54[0].b3 = 4;
+            game_settings.loading = 4;
             break;
         }
     }

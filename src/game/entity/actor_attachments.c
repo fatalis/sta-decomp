@@ -23,12 +23,7 @@ typedef struct {
 typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
-typedef struct {
-    u8 r : 7;
-    u8 b7 : 1;
-} F7;
 extern Mtx matrix_from_data_001F2170;
-extern F7 D_00222A51[];
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
@@ -328,7 +323,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             sceVu0ApplyMatrix(P.p, &M, &V);
             P.p->w = e->unk_A0.w * s->scale[1];
             Q.p->w < 0.0f ? sceVu0CopyVector(Q.p, P.p) : (void)0;
-            if (D_00222A51[0].b7 && !Ent_IsNull0(a)) {
+            if (game_settings.debug_lines && !Ent_IsNull0(a)) {
                 sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
                 L1.col = 0x4000FF00;
                 sceVu0CopyVector(&L1.a, Q.p);
@@ -366,8 +361,9 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             sceVu0Normalize(b, b);
             g->unk_0.w = e->unk_0.w * s->scale[1];
             b->w = f;
-            if (D_00222A51[0].b7 && !Ent_IsNull0(a) && !(Enemy_GetPart(a, j)->unk_160.b & 1) &&
-                    j != s->body->unk_B7 && j != s->body->unk_B6) {
+            if (game_settings.debug_lines && !Ent_IsNull0(a) &&
+                    !(Enemy_GetPart(a, j)->unk_160.b & 1) && j != s->body->unk_B7 &&
+                    j != s->body->unk_B6) {
                 sceVu0CopyMatrix(&L2.m, &matrix_from_data_001F2170);
                 L2.col = 0x40FFFFFF;
                 sceVu0CopyVector(&L2.a, &g->unk_0);

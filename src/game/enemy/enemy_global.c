@@ -2,14 +2,6 @@
 #include "game/data.h"
 #include "game/enemy.h"
 
-typedef struct {
-    u8 b0 : 3;
-    u8 b3 : 1;
-    u8 b4 : 4;
-} F;
-
-extern F D_00222A53[];
-
 s8 enemy_global_sbss_00201F1C;
 s8 enemy_global_sbss_00201F18;
 
@@ -32,7 +24,7 @@ u8 Enemy_IsAiDisabled(void) {
 f32 Enemy_CalcSpeedScale(Actor *a) {
     f32 r;
 
-    if (D_00222A53[0].b3) {
+    if (game_settings.unk_43_3) {
         r = (1.0f - (1.0f - a->def->move.unk_0) * (1.0f - a->unk_5B8[7])) *
             (a->unk_5B8[1] * a->unk_5B8[2]);
     } else {

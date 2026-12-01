@@ -7,18 +7,11 @@ enum {
     LOAD_BUFFER_SIZE = 0x80000
 };
 
-typedef struct {
-    u8 pad0 : 3;
-    u8 state : 3;
-    u8 pad6 : 2;
-} EnemyLoadFlags;
-
 extern MemPool *enemy_list_sbss_00202278;
 extern s32 enemy_mgr_update_sdata_00201DA8;
 extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
 /* Alias of the task field in entry zero. */
 extern u8 enemy_manager_bss_004A43B8[];
-extern EnemyLoadFlags D_00222A54[];
 extern u8 load_buf_00270F40[LOAD_BUFFER_SIZE];
 
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
@@ -173,7 +166,7 @@ void EnemyMgr_Update(void) {
     case 1:
     case 2:
     case 4:
-        D_00222A54[0].state = 2;
+        game_settings.loading = 2;
         break;
     }
 }

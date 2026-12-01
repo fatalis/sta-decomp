@@ -46,8 +46,6 @@ typedef struct {
     Obj *obj;
 } Arg;
 
-typedef Bits8 B8;
-
 typedef struct {
     u8 m00[0x20];
     u8 m20[0x20];
@@ -117,7 +115,6 @@ extern EnemyDataEntry enemy_manager_bss_004A43B8[];
 extern Actor *enemy_list_bss_004A4878[];
 extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
-extern Flags8 D_00222A50[];
 extern u32 sound_sbss_002022B8;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
@@ -498,7 +495,7 @@ void Enemy_Draw(Actor *o) {
 
     fl = 0;
     low = 0;
-    sv = D_00222A50[0].f.b3;
+    sv = game_settings.unk_40_3;
     if (o == NULL) {
         return;
     }
@@ -678,7 +675,7 @@ void Enemy_Draw(Actor *o) {
         Sfx_SetTransform(ee->sfx, &r->bones[i + 1].m);
     }
     GsPkt_CloseChain();
-    if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x->kagg_count != 0) {
+    if (!game_settings.unk_40_6 && !(f <= 0.5f) && x->kagg_count != 0) {
         c3 = c2;
         c3.depth_sort = 0;
         Mdl_SetLayerSimple(c3, 4);
@@ -686,7 +683,7 @@ void Enemy_Draw(Actor *o) {
         Mdl_DrawWithOverlay(*(*h)->res, *h, r, &buf);
         GsPkt_CloseChain();
     }
-    D_00222A50[0].f.b3 = sv;
+    game_settings.unk_40_3 = sv;
 }
 
 static inline void setb6(Actor *p, s32 v) {
@@ -698,7 +695,7 @@ void Enemies_DrawAll(void) {
     s32 i;
     Actor ***pp;
 
-    if (!((B8 *)D_00222A50)[0].b6) {
+    if (!game_settings.unk_40_6) {
         GsPkt_SetLayerTop(4);
         ScreenFx_Begin(0x15E, 0x100, 0x100);
         GsPkt_EndLayer();
@@ -729,7 +726,7 @@ void Enemies_DrawAll(void) {
             }
         }
     }
-    if (!((B8 *)D_00222A50)[0].b6) {
+    if (!game_settings.unk_40_6) {
         GsPkt_SetLayerTop(4);
         v.w = (f32)Player_CopyLightPos(0) / 255.0f;
         ScreenFx_Draw(&v);

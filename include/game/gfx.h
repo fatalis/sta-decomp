@@ -105,7 +105,7 @@ typedef struct {
 } SpriteRect;
 
 /* A motion blur: the last frame drawn again, offset, forwards and backwards (ScreenFx_DrawMotionBlur). */
-typedef struct {
+typedef struct ScreenFxEcho {
     s32 dx; /* 0x0 */
     s32 dy; /* 0x4 */
     s16 buffer; /* 0x8 which frame buffer to read */
@@ -115,7 +115,7 @@ typedef struct {
 
 /* A radial blur: the frame copied into a small buffer, tinted, and drawn back in rings of copies
  * (ScreenFx_DrawRadialBlur; ScreenFx_InitEntry sets the defaults). */
-typedef struct {
+typedef struct ScreenFxBlur {
     u32 fbp; /* 0x00 the small buffer, GS FRAME FBP */
     u16 width; /* 0x04 */
     u16 height; /* 0x06 */

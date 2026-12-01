@@ -9,7 +9,6 @@ typedef struct {
 } B2;
 
 extern B2 hud_warning_sdata_00201E28;
-extern Flags8 D_00222A54[];
 
 static inline ActorCtl *getp(void) {
     if (player_sbss_002022E4 == 0) {
@@ -127,7 +126,7 @@ void Hud_DrawOverlay(void) {
     Hud_DrawCompass();
     if (p->i5 == 1) {
         q = Player_GetCtl();
-        if (q != 0 && (q->unk_3D5 == 3 || q->unk_3D5 == 4) && D_00222A54[0].f.b2) {
+        if (q != 0 && (q->unk_3D5 == 3 || q->unk_3D5 == 4) && game_settings.unk_44_2) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_Flush();

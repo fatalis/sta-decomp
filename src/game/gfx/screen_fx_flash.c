@@ -120,7 +120,7 @@ void ScreenFx_DrawFade(void) {
     Qword q;
     Qword *p;
 
-    if (D_00222A10.raw[0] == 2) {
+    if (game_settings.screen_ratio == 2) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawFade() / 32) | 0xA0000);
         GsPkt_SetReg(0x4E, 0x3A000118);

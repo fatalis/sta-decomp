@@ -106,7 +106,6 @@ typedef struct {
     f32 x24;
 } R;
 
-extern Flags8 D_00222A50[];
 extern u32 sound_sbss_002022B8;
 extern s32 gs_packet_sdata_00201C5C;
 extern f32 player_data_001F2080[];
@@ -126,12 +125,10 @@ extern Mtx matrix_from_data_001F2170;
 extern u8 player_bss_004B4CE0[0x10];
 extern f32 player_bss_004B4CEC[];
 extern Vec player_bss_004B4CF0;
-extern Flags8 D_00222A53[];
 extern f32 player_bss_004B4D00[0x4];
 extern f32 player_bss_004B4D04[];
 extern f32 player_bss_004B4D08[];
 extern f32 player_bss_004B4D0C[];
-extern u8 D_00222A54[];
 extern Vec matrix_from_data_001F2140;
 extern u16 menu_bss_00317230[];
 extern f32 player_bss_0031723C[];
@@ -208,7 +205,7 @@ void Player_DrawWeapon(Actor *o) {
     MdlDrawMode c2;
     CollSegment m;
 
-    sv = D_00222A50[0].f.b3;
+    sv = game_settings.unk_40_3;
     if (o == NULL) {
         return;
     }
@@ -222,10 +219,10 @@ void Player_DrawWeapon(Actor *o) {
     if (!(*h)->b1) {
         return;
     }
-    D_00222A50[0].f.b3 = 1;
+    game_settings.unk_40_3 = 1;
     s1->lights = player_lights;
     c = o->def->draw_mode;
-    D_00222A50[0].f.b4 = 1;
+    game_settings.unk_40_4 = 1;
     Mdl_SetLayerTex(h, c, 5, 0);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
@@ -263,9 +260,9 @@ void Player_DrawWeapon(Actor *o) {
         Sfx_SetLine(e->sfx, &m);
         Sfx_SetTransform(e->sfx, &s1->bones[i + 1].m);
     }
-    D_00222A50[0].f.b4 = 0;
+    game_settings.unk_40_4 = 0;
     GsPkt_CloseChain();
-    D_00222A50[0].f.b3 = sv;
+    game_settings.unk_40_3 = sv;
     Mdl_FlushLayer();
 }
 
@@ -793,7 +790,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     s->unk_3A2.f.b3 = 0;
     s->unk_3AD = 0;
     s->unk_3AE = 0;
-    if (D_00222A53[0].f.b4 && s->unk_3A2.f.b4) {
+    if (game_settings.unk_43_4 && s->unk_3A2.f.b4) {
         q = &a0->body->ctl;
         sceVu0CopyVector(&q->unk_50, &zero_vec_003139A0);
         q->unk_50.y -= 3920.0f * dt;
@@ -838,7 +835,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     Player_RefreshEquipModel(0);
     memset(buf, 0, 0x38);
     if (!Game_GetBusy()) {
-        if (!D_00222A52[0].f.b2 || D_00222A11[0] != 0) {
+        if (!game_settings.unk_42_2 || game_settings.camera_mode != 0) {
             Player_MapControls(a0, buf);
         }
     }
@@ -1830,7 +1827,7 @@ f32 Player_CalcMoveSpeed(Actor *arg0) {
     if ((p->unk_3BF == 7) && !(var_f20 <= 0.5f)) {
         var_f20 = 0.5f;
     }
-    if (!(D_00222A54[0] & 1)) {
+    if (!game_settings.unk_44_0) {
         temp_v0 = Player_GetOverweightStage();
         if (temp_v0 >= 2) {
             if (!(var_f20 <= 0.33333334f)) {
@@ -3766,7 +3763,7 @@ s32 Player_RollStatusEffect(u32 *arg0) {
     if (s6 == NULL) {
         return 0;
     }
-    if (((u64)((s64)((u8 *)D_00222A53)[0] << 0x38) >> 0x3F) != 0) {
+    if (game_settings.unk_43_7) {
         return 0;
     }
     if (Player_GetEquipEffect(7, NULL, 0, 1) != 0) {
@@ -3802,7 +3799,8 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
         return;
     }
     if (b == 1 || b == 2) {
-        if (!D_00222A53[0].f.b7 && !Player_GetEquipEffect(7, 0, 0, 1) && !Equip_IsStatusImmune(a)) {
+        if (!game_settings.unk_43_7 && !Player_GetEquipEffect(7, 0, 0, 1) &&
+                !Equip_IsStatusImmune(a)) {
             v = g->status[a] >> 24;
             if (v < 2 && v < b) {
                 v = player_data_001F3880[b - 1][a];
@@ -3940,9 +3938,9 @@ void Camera_Update(Mtx *a0) {
     sceVu0AddVector(&v, &v, &t);
     sceVu0CameraMatrix(a0, &v, (Vec *)m.m[2], (Vec *)m.m[1]);
     if (ItemType_IsSniperRifle(p->unk_39C)) {
-        D_00222A40[0] = 75.0f * (1.0f - -0.6f * (p->unk_3D0 / -0.17453294f));
+        game_settings.fov = 75.0f * (1.0f - -0.6f * (p->unk_3D0 / -0.17453294f));
     } else {
-        D_00222A40[0] = 75.0f;
+        game_settings.fov = 75.0f;
     }
 }
 

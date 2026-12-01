@@ -137,11 +137,9 @@ typedef struct {
 typedef void (*CB)(MdlInst *, s32, u8, u8 *, f32, u8 *, u8);
 
 extern u8 game_main_bss_002F1840[];
-extern Flags8 D_00222A50[];
 extern s32 model_emit_sbss_00202008;
 extern u32 model_emit_sbss_00201F4C;
 extern s32 model_draw_sbss_00201F48;
-extern Flags8 D_00222A51[];
 extern Vec matrix_from_data_001F2110[];
 extern Qword model_emit_bss_0042DDC0[][2];
 extern Qword model_emit_bss_0042D8C0[][2];
@@ -530,7 +528,7 @@ s32 Mdl_ClipFrustum(Mtx *m, Vec *o, Vec *u, MdlClipPlanes *pl, MdlClip *fr) {
     r = o->w;
     t0 = 0.0f;
     c = 0;
-    if (D_00222A50[0].f.b3) {
+    if (game_settings.unk_40_3) {
         return 2;
     }
     sceVu0CopyVector(&p, o);
@@ -710,7 +708,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
     Vec v;
     Rec rec;
 
-    if (D_00222A50[0].f.b6) {
+    if (game_settings.unk_40_6) {
         return;
     }
     if (!oth->b1) {
@@ -734,8 +732,8 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
           mdl_draw_with_overlay_bss_002F15C0.m[1].z * v.y +
           mdl_draw_with_overlay_bss_002F15C0.m[2].z * v.z;
     sceVu0Normalize(&u, &u);
-    u.w = 2.0f * (D_00222A50[0].f.b3 ? 500.0f : obj->center.w);
-    s = tanf(1.5f * (3.1415927f * D_00222A40[0]) / 360.0f);
+    u.w = 2.0f * (game_settings.unk_40_3 ? 500.0f : obj->center.w);
+    s = tanf(1.5f * (3.1415927f * game_settings.fov) / 360.0f);
     k = 1.0f / s;
     k2 = k * k;
     s2 = 0.48999998f;
@@ -747,7 +745,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
     pl.side_z = s;
     pl.top_z = 0.7f * s2;
     fr.far = game_main_sdata_00201C1C;
-    if (D_00222A50[0].f.b3) {
+    if (game_settings.unk_40_3) {
         m = 2;
     } else {
         m = Mdl_ClipFrustum(&ctx->bones[1].m, &obj->center, &u, &pl, &fr);
@@ -848,14 +846,14 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     }
     b = a;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!D_00222A50[0].f.b1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
+    if (!game_settings.unk_40_1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
         model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!s1->b1) {
         return;
     }
     if (o->motion_count == 0) {
-        if (D_00222A50[0].f.b3) {
+        if (game_settings.unk_40_3) {
             res = 2;
         } else {
             sceVu0CopyVector(&V, o);
@@ -893,7 +891,7 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
             p += 0x10;
             if (h->has_bounds) {
                 if (r == 2) {
-                    if (D_00222A50[0].f.b3) {
+                    if (game_settings.unk_40_3) {
                         r = 2;
                     } else {
                         sceVu0CopyVector(&W, &h->bounds);
@@ -961,20 +959,20 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     fl.f.b3 = 0;
     fl.f.b4 = 1;
     fl.f.b5 = 0;
-    fl.f.b6 = D_00222A50[0].f.b4;
+    fl.f.b6 = game_settings.unk_40_4;
     fl.f.b7 = 0;
     fl.f.c0 = a.blend.unk_0_5;
     if (s1->b6 == 0) {
         b = a;
         model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-        if (!D_00222A50[0].f.b1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
+        if (!game_settings.unk_40_1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
             model_emit_sbss_00202008 = model_draw_sbss_00201F48;
         }
         if (!s1->b1) {
             return;
         }
         if (o->motion_count == 0 && !s1->c0) {
-            if (D_00222A50[0].f.b3) {
+            if (game_settings.unk_40_3) {
                 res = 2;
             } else {
                 sceVu0CopyVector(&V, o);
@@ -1015,7 +1013,7 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
                 p += 0x10;
                 if (h->has_bounds) {
                     if (r == 2) {
-                        if (D_00222A50[0].f.b3) {
+                        if (game_settings.unk_40_3) {
                             r = 2;
                         } else {
                             sceVu0CopyVector(&W, &h->bounds);
@@ -1085,7 +1083,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u
     l.f.b3 = 0;
     l.f.b4 = 1;
     l.f.b5 = 0;
-    l.f.b6 = D_00222A50[0].f.b4;
+    l.f.b6 = game_settings.unk_40_4;
     idx = flag;
     l.f.b7 = idx;
     if (b->b6) {
@@ -1093,7 +1091,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u
     }
     q = p;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!D_00222A50[0].f.b1 && !(q.unk_0_7 | q.unk_1_3 | q.unk_1_4) && o->b6) {
+    if (!game_settings.unk_40_1 && !(q.unk_0_7 | q.unk_1_3 | q.unk_1_4) && o->b6) {
         model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
     if (!b->b1) {
@@ -1121,7 +1119,7 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u
     }
     s0 += 0x10;
     if (h->has_bounds) {
-        if (D_00222A50[0].f.b3) {
+        if (game_settings.unk_40_3) {
             r = 2;
         } else {
             sceVu0CopyVector(&v, &h->bounds);
@@ -1184,7 +1182,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
     fl.f.b3 = 0;
     fl.f.b4 = 1;
     fl.f.b5 = 0;
-    fl.f.b6 = D_00222A50[0].f.b4;
+    fl.f.b6 = game_settings.unk_40_4;
     fl.f.b7 = 0;
     k = 2;
     if (p->b6 != 0) {
@@ -1192,7 +1190,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
     }
     u2 = u;
     model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!D_00222A50[0].f.b1) {
+    if (!game_settings.unk_40_1) {
         if ((u2.unk_0_7 | u2.unk_1_3 | u2.unk_1_4) == 0 && o->b6) {
             model_emit_sbss_00202008 = model_draw_sbss_00201F48;
         }
@@ -1217,7 +1215,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
     Mdl_SetBlendMode(*(MdlDrawMode *)&u);
     q += 0x10;
     if (e->has_bounds) {
-        if (D_00222A50[0].f.b3) {
+        if (game_settings.unk_40_3) {
             k = 2;
         } else {
             sceVu0CopyVector(&v, &e->bounds);
@@ -1292,7 +1290,7 @@ void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDra
     q2.w[0] = x;
     q2.w[1] = 0;
     q2.w[2] = 0;
-    q2.w[3] = (D_00222A51[0].f.b3 ? 0 : 4) | (D_00222A50[0].f.b1 ? 8 : 0);
+    q2.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
     p[0].q = q.q;
     p[1].q = q2.q;
     e = (s8 *)&bb->bones[idx].unk_100;
@@ -1368,7 +1366,7 @@ void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3)
     r.w[0] = t;
     r.w[1] = a0->morph_count;
     r.w[2] = a0->unk_E_3;
-    r.w[3] = n | (D_00222A51[0].f.b3 ? 0 : 4) | (D_00222A50[0].f.b1 ? 8 : 0);
+    r.w[3] = n | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
     ((u128 *)p)[0] = q.q;
     ((u128 *)p)[1] = r.q;
     sceVu0CopyVector(&(a2->bones + 1)[a0->bone].unk_100, matrix_from_data_001F2110);
@@ -1396,14 +1394,14 @@ void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, M
 
     m = mode;
     for (i = 0; i < n; i++) {
-        if (D_00222A18[0] != -1 && D_00222A18[0] != i) {
+        if (game_settings.only_strip != -1 && game_settings.only_strip != i) {
             continue;
         }
         if (h->batch_bounds) {
             m = mode;
             e = &arr[i].batch;
             if (m == 2) {
-                if (D_00222A50[0].f.b3) {
+                if (game_settings.unk_40_3) {
                     m = 2;
                 } else {
                     sceVu0CopyVector(&v, &arr[i].bounds);
@@ -1485,14 +1483,14 @@ void Mdl_EmitMeshVu1B(
 
     cur = mode;
     for (k = 0; k < n; k++) {
-        if (D_00222A18[0] != -1 && D_00222A18[0] != k) {
+        if (game_settings.only_strip != -1 && game_settings.only_strip != k) {
             continue;
         }
         if (pp->batch_bounds) {
             e = &((MdlBoundedBatch *)a1)[k].batch;
             cur = mode;
             if (mode == 2) {
-                if (D_00222A50[0].f.b3) {
+                if (game_settings.unk_40_3) {
                     cur = 2;
                 } else {
                     sceVu0CopyVector(&v, &((MdlBoundedBatch *)a1)[k].bounds);
@@ -1571,7 +1569,7 @@ void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, Md
     u8 *ad;
     Qword *p;
     Qword q;
-    s32 idx = D_00222A18[0];
+    s32 idx = game_settings.only_strip;
 
     if (idx == -1) {
         p = (Qword *)GsPkt_Alloc(cnt * 2 + 1);
@@ -1681,15 +1679,15 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
     } m;
     Qword *q;
 
-    if (D_00222A51[0].f.b6) {
-        a2 = D_00222790;
+    if (game_settings.use_override_material) {
+        a2 = &mdl_override_material;
     }
     if (f->b7) {
         f->b2 = 1;
         f->b3 = 0;
         f->b6 = 0;
     }
-    if (!D_00222A50[0].f.b2) {
+    if (!game_settings.drawing_effects) {
         q = (Qword *)GsPkt_Alloc(1);
         tag1.q = 0;
         tag1.w[1] = (u32)((s8 *)a2 + a3);

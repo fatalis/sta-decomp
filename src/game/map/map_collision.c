@@ -30,7 +30,7 @@ s32 Coll_RayVsModel(CollHit *, s32 *, Q2 *, void *, MapObjArea *, s32);
 
 static inline s32 send(
         MapObjMsg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
-    if (D_00222A52[0].f.b4) {
+    if (game_settings.unk_42_4) {
         return 0;
     }
     msg->type = a2;
@@ -158,7 +158,7 @@ void MapObj_QueryColliders(
             }
             return;
         }
-        if (!D_00222A52[0].f.b4) {
+        if (!game_settings.unk_42_4) {
             for (i = 0; i < o->entry_count; i++) {
                 e = &o->states[i];
                 c = &o->entries[i];
@@ -243,7 +243,7 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
     if (!(f & 2)) {
         return (s32)h->group_counts;
     }
-    if (D_00222A52[0].f.b4) {
+    if (game_settings.unk_42_4) {
         return (s32)h->group_counts;
     }
     for (i = 0; i < o->entry_count; i++) {
@@ -289,7 +289,7 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
     f32 best;
 
     found = 0;
-    if (D_00222A52[0].f.b4) {
+    if (game_settings.unk_42_4) {
         return 0;
     }
     if (!f1 || o == NULL) {
@@ -377,7 +377,7 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
     u32 k;
 
     found = 0;
-    if (D_00222A52[0].f.b4) {
+    if (game_settings.unk_42_4) {
         return 0;
     }
     if (!f1 || o == NULL) {
@@ -452,7 +452,7 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
     f32 r;
 
     found = 0;
-    if (D_00222A52[0].f.b4) {
+    if (game_settings.unk_42_4) {
         return 0;
     }
     if (!f1 || o == NULL) {

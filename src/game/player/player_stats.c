@@ -7,7 +7,6 @@
 #include "game/sound.h"
 
 extern u32 game_main_sbss_00201E94;
-extern u8 D_00222A54[];
 
 s32 Rand_Next(void);
 
@@ -185,7 +184,7 @@ s32 Player_GetWorstStatus(s8 *out, s8 *lv) {
         *out = 3;
         return 1;
     }
-    if (!(D_00222A54[0] & 1)) {
+    if (!game_settings.unk_44_0) {
         *lv = hpState_Player_GetWorstStatus();
         if (*lv >= 2) {
             *out = 7;
@@ -217,7 +216,7 @@ s32 Player_GetWorstStatus(s8 *out, s8 *lv) {
         *out = 3;
         return 1;
     }
-    if (!(D_00222A54[0] & 1)) {
+    if (!game_settings.unk_44_0) {
         *lv = hpState_Player_GetWorstStatus();
         if (*lv > 0) {
             *out = 7;
@@ -304,7 +303,7 @@ void Player_UpdateStatusDamage(void) {
             n = (n <= 0) ? 1 : n;
             d = 1;
         }
-        if (!(D_00222A54[0] & 1)) {
+        if (!game_settings.unk_44_0) {
             switch (hpState_Player_UpdateStatusDamage()) {
             case 2:
                 n = (n < 5) ? 5 : n;

@@ -44,7 +44,6 @@ typedef struct {
     u8 pad_18[8];
 } TexSize;
 
-extern s16 D_00222A1A[];
 extern TexSize texture_bss_00438A10;
 extern u8 texture_bss_00438A30[0x40];
 extern TexUploadList texture_bss_00438A70[];
@@ -92,9 +91,9 @@ void Tex_Upload(TexUpload *a0) {
     if (t == NULL) {
         return;
     }
-    if (t->tex1.MXL != 0 && D_00222A1A[0] != -1) {
+    if (t->tex1.MXL != 0 && game_settings.tex_lod_k != -1) {
         t->tex1.LCM = 1;
-        t->tex1.K = *(volatile s16 *)D_00222A1A << 4;
+        t->tex1.K = game_settings.tex_lod_k << 4;
     } else {
         t->tex1.LCM = 0;
         t->tex1.K = 0;

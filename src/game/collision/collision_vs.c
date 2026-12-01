@@ -78,7 +78,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
         bx = (Box *)(base + h[MESH_STRIP_BOUNDS]);
         for (j = 0; j < cnt[k]; j++, it++, bx++) {
             c0 = 0;
-            if (D_00222A18[0] != -1 && j != D_00222A18[0]) {
+            if (game_settings.only_strip != -1 && j != game_settings.only_strip) {
                 continue;
             }
             if (flag && !Coll_RayVsAabb(&C, &D, ray->p[3], bx)) {
@@ -100,7 +100,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
                 sceVu0CopyVector(v, t);
                 v->w = 1.0f;
                 sceVu0ApplyMatrix(v, m, v);
-                if (D_00222A16[0] != -1 && i != D_00222A16[0]) {
+                if (game_settings.only_triangle != -1 && i != game_settings.only_triangle) {
                     continue;
                 }
                 if (Coll_TestTriangle((void *)(&res), (void *)(ray), (void *)(tri), (void *)(t),
@@ -175,7 +175,7 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
                 s6 = (s8 *)(base + lst[MESH_STRIP_BOUNDS]);
                 for (j = 0; j < *cnt; j++) {
                     f2 = 0;
-                    if (D_00222A18[0] == -1 || j == D_00222A18[0]) {
+                    if (game_settings.only_strip == -1 || j == game_settings.only_strip) {
                         if (!flag || Coll_RayVsAabb(&CD[0], &CD[1], 0.0f, s6)) {
                             s0 = (Vec *)(r + *(s32 *)(s4 + 4));
                             s2 = (s8 *)s0 + 0x20;
@@ -193,7 +193,8 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
                                 sceVu0CopyVector(s0, s2);
                                 s0->w = 1.0f;
                                 sceVu0ApplyMatrix(s0, m, s0);
-                                if (D_00222A16[0] == -1 || k == D_00222A16[0]) {
+                                if (game_settings.only_triangle == -1 ||
+                                        k == game_settings.only_triangle) {
                                     sceVu0ApplyMatrix(&v150, &m210, s2 + 0x10);
                                     sceVu0Normalize(&v150, &v150);
                                     v150.w = 0.0f;

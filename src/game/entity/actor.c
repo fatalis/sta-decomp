@@ -21,11 +21,6 @@ typedef struct {
 } Buf;
 
 typedef struct {
-    u8 r : 7;
-    u8 b7 : 1;
-} F7;
-
-typedef struct {
     u8 pad[0xC];
     u8 lo : 4;
     u8 hi : 4;
@@ -39,8 +34,6 @@ typedef union {
 
 extern U_gActorData_001F1C80 actor_data_001F1C80;
 extern Mtx matrix_from_data_001F2170;
-extern f32 D_00222A48[];
-extern F7 D_00222A51[];
 extern s16 script_data_001F1C50[];
 
 extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
@@ -246,24 +239,16 @@ void Actor_UpdateFog(Actor *arg0, MapObjArea *arg1, MapPart *arg2, MapObjEntry *
             arg0->fog_range.w = v->range.w;
             arg0->fog_intensity = v->intensity;
         } else {
-            arg0->fog_color.x =
-                    arg0->fog_color.x + D_00222A48[0] * (v->color.x - arg0->fog_color.x);
-            arg0->fog_color.y =
-                    arg0->fog_color.y + D_00222A48[0] * (v->color.y - arg0->fog_color.y);
-            arg0->fog_color.z =
-                    arg0->fog_color.z + D_00222A48[0] * (v->color.z - arg0->fog_color.z);
-            arg0->fog_color.w =
-                    arg0->fog_color.w + D_00222A48[0] * (v->color.w - arg0->fog_color.w);
-            arg0->fog_range.x =
-                    arg0->fog_range.x + D_00222A48[0] * (v->range.x - arg0->fog_range.x);
-            arg0->fog_range.y =
-                    arg0->fog_range.y + D_00222A48[0] * (v->range.y - arg0->fog_range.y);
-            arg0->fog_range.z =
-                    arg0->fog_range.z + D_00222A48[0] * (v->range.z - arg0->fog_range.z);
-            arg0->fog_range.w =
-                    arg0->fog_range.w + D_00222A48[0] * (v->range.w - arg0->fog_range.w);
-            arg0->fog_intensity =
-                    arg0->fog_intensity + D_00222A48[0] * (v->intensity - arg0->fog_intensity);
+            k = game_settings.fog_blend;
+            arg0->fog_color.x = arg0->fog_color.x + k * (v->color.x - arg0->fog_color.x);
+            arg0->fog_color.y = arg0->fog_color.y + k * (v->color.y - arg0->fog_color.y);
+            arg0->fog_color.z = arg0->fog_color.z + k * (v->color.z - arg0->fog_color.z);
+            arg0->fog_color.w = arg0->fog_color.w + k * (v->color.w - arg0->fog_color.w);
+            arg0->fog_range.x = arg0->fog_range.x + k * (v->range.x - arg0->fog_range.x);
+            arg0->fog_range.y = arg0->fog_range.y + k * (v->range.y - arg0->fog_range.y);
+            arg0->fog_range.z = arg0->fog_range.z + k * (v->range.z - arg0->fog_range.z);
+            arg0->fog_range.w = arg0->fog_range.w + k * (v->range.w - arg0->fog_range.w);
+            arg0->fog_intensity = arg0->fog_intensity + k * (v->intensity - arg0->fog_intensity);
         }
     }
 }
@@ -922,7 +907,7 @@ void Combat_UpdateAttack(
             Combat_CheckAttackHits(a, e, &a->def->attacks[arg3->hA]);
         }
     }
-    if (D_00222A51[0].b7) {
+    if (game_settings.debug_lines) {
         sceVu0CopyVector(&buf.a, v);
         sceVu0CopyVector(&buf.b, v + 1);
         sceVu0CopyMatrix(&buf.m[0][0], (f32 *)&matrix_from_data_001F2170);

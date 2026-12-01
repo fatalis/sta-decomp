@@ -55,8 +55,6 @@ typedef struct {
     u8 p5[3];
 } FE;
 
-extern s16 D_00222A18[];
-extern s16 D_00222A16[];
 extern s32 sfx_all_sbss_00201F2C;
 extern Vec zero_vec_003139A0;
 
@@ -165,7 +163,7 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
                 if (flag && !Coll_BoxOverlap(&S0, &S1, bx, &M2)) {
                     continue;
                 }
-                if (D_00222A18[0] != -1 && i != D_00222A18[0]) {
+                if (game_settings.only_strip != -1 && i != game_settings.only_strip) {
                     continue;
                 }
                 e = q4 + it->off;
@@ -187,7 +185,7 @@ s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first)
                     sceVu0ApplyMatrix(&N, &M1, &t->n);
                     sceVu0Normalize(&N, &N);
                     N.w = 0.0f;
-                    if (D_00222A16[0] != -1 && n != D_00222A16[0]) {
+                    if (game_settings.only_triangle != -1 && n != game_settings.only_triangle) {
                         continue;
                     }
                     if (Coll_SweptVsTriangle((Vec *)(&res), (Vec *)(&S0), (Vec *)(&S1),
