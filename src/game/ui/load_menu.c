@@ -52,8 +52,6 @@ extern s32 load_menu_bss_004A1124[];
 s32 load_menu_bss_004A1120[0x4];
 s32 D_004A10F0[0xc];
 
-extern UiXform load_menu_data_001F2DE0;
-
 void LoadMenu_SelectSlot(Rec10e *o);
 void LoadMenu_CheckCard(Rec10e *o, s32 a1);
 void LoadMenu_ConfirmLoad(Rec10e *o);
@@ -531,10 +529,9 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 *px;
     UiSprite *e;
     f32 f;
-    UiXform s;
+    UiXform s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
-    s = load_menu_data_001F2DE0;
     if (kind < 500) {
         s.x = o->x;
         s.y = o->y;
@@ -758,6 +755,3 @@ void LoadMenu_WaitCard(s8 *arg0) {
         }
     }
 }
-
-/* .data */
-UiXform load_menu_data_001F2DE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

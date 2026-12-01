@@ -31,7 +31,6 @@ extern s32 save_menu_slot_bss_004A0FFC[];
 extern f32 save_menu_slot_bss_004A100C[];
 extern s32 save_menu_slot_bss_004A0FF8[];
 extern Tbl save_menu_slot_data_001F2A30;
-extern UiXform save_menu_slot_data_001F2A10;
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
@@ -153,7 +152,7 @@ void MenuProc_DrawItemList(Recca *o) {
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
-    UiXform t = save_menu_slot_data_001F2A10;
+    UiXform t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
@@ -488,5 +487,4 @@ void MenuProc_BackOnCancel(Rec10f *o) {
 }
 
 /* .data */
-UiXform save_menu_slot_data_001F2A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Tbl save_menu_slot_data_001F2A30 = { -1, 0, 0, 0, 0, 0, 0, 0 };

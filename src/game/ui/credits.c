@@ -18,7 +18,6 @@ extern s16 D_00202352;
 extern s16 D_00202356;
 
 UiXform credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform credits_data_001F3A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
@@ -176,10 +175,9 @@ static inline f32 mu(u32 x, f32 k) {
 
 void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 f;
-    UiXform s;
+    UiXform s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
-    s = credits_data_001F3A10;
     f = credits_sdata_00201E44;
     s.x = o->x;
     s.y = o->y;

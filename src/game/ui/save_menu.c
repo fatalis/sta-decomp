@@ -25,7 +25,6 @@ typedef struct {
 
 extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
-extern UiXform save_menu_data_001F2A50;
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
@@ -104,11 +103,10 @@ void SaveMenu_Open(Word2 *a) {
 }
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
-    UiXform t;
+    UiXform t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
     UiSprite *p;
 
-    t = save_menu_data_001F2A50;
     if (id < 500) {
         t.x = o->x;
         t.y = o->y;
@@ -214,5 +212,3 @@ void SaveMenu_SelectDevice(s8 *arg0) {
 
 /* .bss */
 s32 save_menu_bss_004A1020[0xc];
-/* .data */
-UiXform save_menu_data_001F2A50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
