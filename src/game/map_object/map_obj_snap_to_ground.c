@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
@@ -39,10 +38,10 @@ typedef struct {
 
 
 extern MapObjArea **gMapSbss_00201E88[2];
-s8 *Mdl_GetFrameData_0_001715B0(s8 **);
+void * Mdl_GetFrameData_0_001715B0(void *);
 void MapObj_SetAnimFrame_0_001B87C0(MapObjArea *, u32, s32, s32, f32, f32);
-void Mdl_AnimateWrap_0_00171B70(s8 *, u16, f32);
-void Mdl_UpdateBoneMatricesCur_0_00171540(s8 *, Mtx *);
+void Mdl_AnimateWrap_0_00171B70(MdlInst *, u16, f32);
+void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 
 
 
@@ -77,7 +76,7 @@ void MapObj_SnapToGround_0_001B9F10(MapVector pos, MapVector rot, f32 scale, f32
             placement = &((ObjectPlacement *)area->entries)[index];
             object = &((MapObject *)area->states)[index];
             definition = &((ObjectDefinition *)area->nodes)[placement->definitionIndex];
-            frame = Mdl_GetFrameData_0_001715B0(object->model);
+            frame = (s8 *)Mdl_GetFrameData_0_001715B0((void *)(object->model));
             if (definition->type != 4) continue;
             if (!object->flags52.b3) continue;
             if (object->status.raw & 3) continue;
@@ -113,7 +112,7 @@ void MapObj_SnapToGround_0_001B9F10(MapVector pos, MapVector rot, f32 scale, f32
             model = *modelHandle;
             if (currentDefinition->flags.b2) {
                 MapObj_SetAnimFrame_0_001B87C0(area, index, 1, 0, 0.0f, 1.0f);
-                Mdl_AnimateWrap_0_00171B70(model, *(u16 *)(model + 8), *(f32 *)(model + 0xC));
+                Mdl_AnimateWrap_0_00171B70((MdlInst *)(model), *(u16 *)(model + 8), *(f32 *)(model + 0xC));
             } else if (currentDefinition->flags.b7) {
                 object->status.bits.state = 2;
                 object->timer = 1.0f;

@@ -1,12 +1,10 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit_0_0018D140;
+#include "game/sound.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
 typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawSlot_1_0018D420;
 typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
@@ -14,29 +12,17 @@ extern M_SaveMenu_DrawSlot_1_0018D420 gOptionBss_004A1050;
 extern s32 gOptionBss_004A105C[];
 typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuData_001F2A50;
 extern U_gSaveMenuData_001F2A50 gSaveMenuData_001F2A50;
-void SaveMenu_ConfirmLoad_0_0018D060(Rec10j *o);
-void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o);
-void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0);
-void SaveMenu_Open_1_0018D360(Word2 *a);
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0);
 void MenuProc_Set_1_0018B150(s32 *, s32, s32, void (*)(), s32, f32);
-void MenuProc_Run_1_0018B320(s32 *);
 void Snd_PlaySe_3_00131600(s32, s32);
-void MenuProc_BackOnCancel_0_0018D000();
-void Strm_SetFadeStep_1_001304B0(s32);
 UiList** MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Ui_DrawList_1_001829B0(UiElem *, s32, void (*)(), s32);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(s8 *, s32, u32, f32, f32, f32);
-s8 MenuStack_Pop_1_00189EA0(void);
-void SaveMenu_Load_0_0018DA20(s8 *);
-void SaveMenu_CheckCard_0_0018DFB0(s8 *);
-void SaveMenu_Retry_0_0018E0B0(s8 *);
+s32 MenuStack_Pop_1_00189EA0(void);
 
-/* SaveMenu_ConfirmLoad_0_0018D060 */
-void SaveMenu_ConfirmLoad_0_0018D060(Rec10j *o) {
+void SaveMenu_ConfirmLoad_0_0018D060(Rec10j * o) {
     if (SaveSys_IsCardReady_0_001E6110() != 0) {
         MenuProc_Set_1_0018B150(gSaveMenuSlotBss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel_0_0018D000, 0, 1.0f);
         MenuProc_Run_1_0018B320(gSaveMenuSlotBss_004A0FC0);
@@ -52,8 +38,7 @@ void SaveMenu_ConfirmLoad_0_0018D060(Rec10j *o) {
     }
 }
 
-/* SaveMenu_Exit_0_0018D140 */
-void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o) {
+void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 * o) {
     if (o->x4 & 0x2000) {
         o->xA = 2;
         o->x14.f.b2 = 1;
@@ -64,16 +49,15 @@ void SaveMenu_Exit_0_0018D140(O_SaveMenu_Exit_0_0018D140 *o) {
     }
 }
 
-/* SaveMenu_DrawFrame_0_0018D1F0 */
 
-void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
+void SaveMenu_DrawFrame_0_0018D1F0(u8 * a0) {
     u32 i;
     UiList *l;
     s32 base;
 
 
     l = MenuLayout_Get_1_00189050(4)[0];
-    base = MenuLayout_GetSub_1_00189020(4);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(4));
     if (*(s32 *)a0 == 0x19) {
         gOptionBss_004A1050.e[0].b0 = 0;
         gOptionBss_004A1050.e[1].b0 = 0;
@@ -92,8 +76,7 @@ void SaveMenu_DrawFrame_0_0018D1F0(u8 *a0) {
     Ui_SetAlphaClamped_0_00182050(0x80);
 }
 
-/* SaveMenu_Open_1_0018D360 */
-void SaveMenu_Open_1_0018D360(Word2 *a) {
+void SaveMenu_Open_1_0018D360(Word2 * a) {
     SaveMenu_UpdateCardFlags_1_0018E120(0, gOptionBss_004A1068);
     SaveMenu_UpdateCardFlags_1_0018E120(1, gOptionBss_004A106C);
     switch (a->x0) {
@@ -111,7 +94,6 @@ void SaveMenu_Open_1_0018D360(Word2 *a) {
     }
 }
 
-/* SaveMenu_DrawSlot_1_0018D420 */
 
 void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
     SpriteRect t;
@@ -144,7 +126,7 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
         }
         break;
     case 0x226:
-        p = ((G *)MenuLayout_GetSub_1_00189020(0))->xAC;
+        p = ((G *)(s32)MenuLayout_GetSub_1_00189020((s32)(0)))->xAC;
         col.w = 0x30808080;
         t.x0[0] = 1.0f;
         t.x0[3] = 1.0f;
@@ -167,7 +149,6 @@ void SaveMenu_DrawSlot_1_0018D420(s8 *o, s32 sel, u32 id) {
     }
 }
 
-/* SaveMenu_SelectDevice_0_0018D7B0 */
 
 void SaveMenu_SelectDevice_0_0018D7B0(s8 *arg0) {
     s32 b;

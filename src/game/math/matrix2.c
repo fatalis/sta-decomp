@@ -1,8 +1,6 @@
-#include "common.h"
 #include "game/math.h"
 #include "sdk/math.h"
 
-/* Mtx2_Rotate_1_00182860 */
 M2 *Mtx2_Rotate_1_00182860(M2 *o, f32 x)
 {
     M2 t;
@@ -16,7 +14,6 @@ M2 *Mtx2_Rotate_1_00182860(M2 *o, f32 x)
     return o;
 }
 
-/* Mtx2_Mul_1_001828F0 */
 M2 *Mtx2_Mul_1_001828F0(M2 *o, M2 *a, M2 *b)
 {
     M2 t;

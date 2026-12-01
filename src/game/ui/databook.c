@@ -1,62 +1,38 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"
+#include "game/core.h"
+
+typedef struct { s32 id; s32 off; } Word2C;
 typedef struct {
     s32 x0;
     u32 n;
     u8 pad8[8];
     Word2C e[1];
 } Pack1952B0;
-typedef struct {
-    u8 pad0[8];
-    u8 x8;
-} Obj1952B0;
 typedef UiArg Arg;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Word3B e[1]; } Tbl;
-typedef struct { s32 id; char p[0x2C]; } E_DbChar_Find_0_00195770;
 typedef struct { char p0[4]; u32 n; char p8[8]; E_DbChar_Find_0_00195770 e[1]; } T_DbChar_Find_0_00195770;
 typedef struct { s32 id; s32 x4; s32 off; } Ent_DbChar_FindEntry_0_00195900;
 typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Ent_DbChar_FindEntry_0_00195900 e[1]; } Hdr;
 typedef struct { s16 v; s16 id; } E_DbMap_GetKillRate_0_001959E0;
 typedef struct { char p0[4]; u32 n; char p8[8]; Word2C e[1]; } T_Msg_GetText_2_00195B10;
 typedef struct { s16 n; s8 v[14]; } E_ItemSort_GetEntry_0_00195B80;
-extern Qword2 gDatabookData_001F2E40;
-extern s32 gDatabookData_001F2E60[0x4];
-extern const s8 gDatabookRodata_001FD268[0x8];
 extern Tbl *gDatabookSbss_0020215C;
 extern u32 gSoundSbss_002022B8;
 extern E_ItemSort_GetEntry_0_00195B80 *gDatabookSbss_0020217C;
 extern Pack1952B0 **gDatabookSbss_00202180;
 extern T_DbChar_Find_0_00195770 **gDatabookSbss_00202168;
 extern E_DbMap_GetKillRate_0_001959E0 **gDatabookSbss_0020216C;
-void Databook_Draw_0_001952B0(Obj1952B0 *o);
-s32 Databook_GetTab_0_00195420(s32 i);
 void Databook_Update_0_00195460(Rec10c *arg0);
-E_DbChar_Find_0_00195770* DbChar_Find_0_00195770(s32 id);
-s8* DbTable_FindA_0_001957E0(Tbl *t, s32 id);
-s8* DbTable_FindB_0_00195840(Tbl *t, s32 id);
-s32 DbItem_GetCount_1_001958A0(void);
-s32 DbChar_GetCount_0_001958C0(void);
-s32 DbMap_GetCount_1_001958E0(void);
-s32* DbChar_FindEntry_0_00195900(s32 id);
-s8* DbChar_GetName_0_00195970(s32 id);
-s8* DbMap_GetName_0_00195A30(s32 id);
-s8* DbMap_GetLocationName_1_00195AA0(s32 id);
-void* Msg_GetText_2_00195B10(s32 id);
-s8 ItemSort_GetEntry_0_00195B80(s32 i, s32 *p);
-s16 ItemSort_GetCount_0_00195BE0(s32 i);
 void DbCharProc_Layout_0_00195D80(s32 i, f32 *a1, f32 *a2);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Text_Draw_2_001875C0(f32, s32, f32, f32, u32, u32);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, u8);
-s8* File_HashName_3_00159D10(const s8 *);
 void Arc_LoadFile_2_00159DD0(s8 *, s8 *, void *, void *);
 
-/* Databook_Draw_0_001952B0 */
 /* .data */
 /* .rodata */
 const s8 gDatabookRodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -81,7 +57,7 @@ static inline s8 *find(s32 id) {
     return NULL;
 }
 
-void Databook_Draw_0_001952B0(Obj1952B0 *o) {
+void Databook_Draw_0_001952B0(Obj1952B0 * o) {
     Word1b col;
 
     Menu_SetFlags_0_0018A310(4);
@@ -100,12 +76,10 @@ void Databook_Draw_0_001952B0(Obj1952B0 *o) {
     Menu_DrawFrame_0_00185390(gDatabookSdata_00201D30, 1, 3, gDatabookSbss_00202154);
 }
 
-/* Databook_UpdateWrap_0_00195410 */
 void Databook_UpdateWrap_0_00195410(s32 arg0) {
     Databook_Update_0_00195460((void *) arg0);
 }
 
-/* Databook_GetTab_0_00195420 */
 s32 D_001F2E70[0x4] = { (s32)"MAP", (s32)"CREATURE", (s32)"ITEM" };
 s32 Databook_GetTab_0_00195420(s32 i)
 {
@@ -114,7 +88,6 @@ s32 Databook_GetTab_0_00195420(s32 i)
     return D_001F2E70[i];
 }
 
-/* Databook_Update_0_00195460 */
 static inline Tbl *get_Databook_Update_0_00195460(void) {
     if (gDatabookSbss_0020215C != NULL) {
         return (Tbl *)gDatabookSbss_0020215C->x0;
@@ -211,9 +184,7 @@ void Databook_Update_0_00195460(Rec10c *arg0) {
     }
 }
 
-/* DbChar_Find_0_00195770 */
-E_DbChar_Find_0_00195770 *DbChar_Find_0_00195770(s32 id)
-{
+E_DbChar_Find_0_00195770 * DbChar_Find_0_00195770(s32 id) {
     T_DbChar_Find_0_00195770 *t;
     E_DbChar_Find_0_00195770 *e;
     u32 i;
@@ -228,8 +199,9 @@ E_DbChar_Find_0_00195770 *DbChar_Find_0_00195770(s32 id)
     return NULL;
 }
 
-/* DbTable_FindA_0_001957E0 */
-s8 *DbTable_FindA_0_001957E0(Tbl *t, s32 id) {
+s8 * DbTable_FindA_0_001957E0(s32 t_in, s32 id) {
+    Tbl * t = (Tbl *)t_in;
+
     Word3B *e;
     u32 i;
     if (t == 0) {
@@ -244,8 +216,9 @@ s8 *DbTable_FindA_0_001957E0(Tbl *t, s32 id) {
     return (s8 *)gDatabookRodata_001FD268;
 }
 
-/* DbTable_FindB_0_00195840 */
-s8 *DbTable_FindB_0_00195840(Tbl *t, s32 id) {
+s8 * DbTable_FindB_0_00195840(void * t_in, s32 id) {
+    Tbl * t = (Tbl *)t_in;
+
     Word3B *e;
     u32 i;
     if (t == 0) {
@@ -260,7 +233,6 @@ s8 *DbTable_FindB_0_00195840(Tbl *t, s32 id) {
     return (s8 *)gDatabookRodata_001FD268;
 }
 
-/* DbItem_GetCount_1_001958A0 */
 s32 DbItem_GetCount_1_001958A0(void) {
     if (gDatabookSbss_00202160 != NULL) {
         return *gDatabookSbss_00202160;
@@ -268,7 +240,6 @@ s32 DbItem_GetCount_1_001958A0(void) {
     return 0;
 }
 
-/* DbChar_GetCount_0_001958C0 */
 s32 DbChar_GetCount_0_001958C0(void) {
     if (gDatabookSbss_00202164 != NULL) {
         return *gDatabookSbss_00202164;
@@ -276,7 +247,6 @@ s32 DbChar_GetCount_0_001958C0(void) {
     return 0;
 }
 
-/* DbMap_GetCount_1_001958E0 */
 
 s32 DbMap_GetCount_1_001958E0(void) {
     if (((s32 *)gDatabookSbss_0020215C) != NULL) {
@@ -285,14 +255,13 @@ s32 DbMap_GetCount_1_001958E0(void) {
     return 0;
 }
 
-/* DbChar_FindEntry_0_00195900 */
 static inline s32 get_DbChar_FindEntry_0_00195900(void) {
     if (gDatabookSbss_00202164 != NULL) {
         return *gDatabookSbss_00202164;
     }
     return 0;
 }
-s32 *DbChar_FindEntry_0_00195900(s32 id) {
+s32 * DbChar_FindEntry_0_00195900(s32 id) {
     Hdr *h = (Hdr *)get_DbChar_FindEntry_0_00195900();
     Ent_DbChar_FindEntry_0_00195900 *e;
     u32 i;
@@ -304,7 +273,6 @@ s32 *DbChar_FindEntry_0_00195900(s32 id) {
     return gDatabookRodata_001FD268;
 }
 
-/* DbChar_GetName_0_00195970 */
 static inline Tbl *get_DbChar_GetName_0_00195970(void) {
     if (((Tbl **)gDatabookSbss_00202164) != NULL) {
         return *((Tbl **)gDatabookSbss_00202164);
@@ -325,14 +293,12 @@ static inline s8 *find1_DbChar_GetName_0_00195970(Tbl *t, s32 id) {
     }
     return (s8 *)gDatabookRodata_001FD268;
 }
-s8 *DbChar_GetName_0_00195970(s32 id) {
+char * DbChar_GetName_0_00195970(s32 id) {
     return find1_DbChar_GetName_0_00195970(get_DbChar_GetName_0_00195970(), id);
 }
 
-/* DbMap_GetKillRate_0_001959E0 */
 s32 DbMap_GetKillRate_0_001959E0(s32 id) { s32 i; E_DbMap_GetKillRate_0_001959E0 *base = *gDatabookSbss_0020216C; E_DbMap_GetKillRate_0_001959E0 *e = base; for (i = 0; i < 24; i++, e++) { if (id == e->id) return base[i].v; } return -1; }
 
-/* DbMap_GetName_0_00195A30 */
 static inline Tbl *get_DbMap_GetName_0_00195A30(void) {
     if (gDatabookSbss_0020215C != NULL) {
         return (Tbl *)gDatabookSbss_0020215C->x0;
@@ -353,11 +319,10 @@ static inline s8 *find2_DbMap_GetName_0_00195A30(Tbl *t, s32 id) {
     }
     return (s8 *)gDatabookRodata_001FD268;
 }
-s8 *DbMap_GetName_0_00195A30(s32 id) {
+s8 * DbMap_GetName_0_00195A30(s32 id) {
     return find2_DbMap_GetName_0_00195A30(get_DbMap_GetName_0_00195A30(), id);
 }
 
-/* DbMap_GetLocationName_1_00195AA0 */
 static inline Tbl *get_DbMap_GetLocationName_1_00195AA0(void) {
     if (gDatabookSbss_0020215C != NULL) {
         return (Tbl *)gDatabookSbss_0020215C->x0;
@@ -378,14 +343,14 @@ static inline s8 *find1_DbMap_GetLocationName_1_00195AA0(Tbl *t, s32 id) {
     }
     return (s8 *)gDatabookRodata_001FD268;
 }
-s8 *DbMap_GetLocationName_1_00195AA0(s32 id) {
+char * DbMap_GetLocationName_1_00195AA0(s32 id) {
     return find1_DbMap_GetLocationName_1_00195AA0(get_DbMap_GetLocationName_1_00195AA0(), id);
 }
 
-/* Msg_GetText_2_00195B10 */
 
-void *Msg_GetText_2_00195B10(s32 id)
-{
+void * Msg_GetText_2_00195B10(int id_in) {
+    s32 id = (s32)id_in;
+
     u32 i;
     Word2C *e;
     T_Msg_GetText_2_00195B10 *t = *gDatabookSbss_00202180;
@@ -399,8 +364,7 @@ void *Msg_GetText_2_00195B10(s32 id)
     return NULL;
 }
 
-/* ItemSort_GetEntry_0_00195B80 */
-s8 ItemSort_GetEntry_0_00195B80(s32 i, s32 *p) {
+s32 ItemSort_GetEntry_0_00195B80(s32 i, s32 * p) {
     s32 k = *p;
     if (k < 0) k = gDatabookSbss_0020217C[i].n - 1;
     if (k > gDatabookSbss_0020217C[i].n - 1) k = 0;
@@ -408,47 +372,43 @@ s8 ItemSort_GetEntry_0_00195B80(s32 i, s32 *p) {
     return gDatabookSbss_0020217C[i].v[k];
 }
 
-/* ItemSort_GetCount_0_00195BE0 */
-s16 ItemSort_GetCount_0_00195BE0(s32 i)
-{
+s32 ItemSort_GetCount_0_00195BE0(s32 i) {
     return gDatabookSbss_00202174[i];
 }
 
-/* Databook_LoadRes_3_00195C00 */
 
 void Databook_LoadRes_3_00195C00(s8 *arg0) {
     u32 sp1C;
 
     gDatabookSbss_00202158 = arg0;
     if (gDatabookSbss_0020215C == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbmap.txm"), gDatabookSbss_00202158, &gDatabookSbss_0020215C, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/dbmap.txm")), gDatabookSbss_00202158, &gDatabookSbss_0020215C, &sp1C);
     }
     if (gDatabookSbss_00202164 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbchar.txm"), gDatabookSbss_00202158, &gDatabookSbss_00202164, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/dbchar.txm")), gDatabookSbss_00202158, &gDatabookSbss_00202164, &sp1C);
     }
     if (gDatabookSbss_00202160 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbitem.txm"), gDatabookSbss_00202158, &gDatabookSbss_00202160, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/dbitem.txm")), gDatabookSbss_00202158, &gDatabookSbss_00202160, &sp1C);
     }
     if (gDatabookSbss_00202180 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/help.txm"), gDatabookSbss_00202158, &gDatabookSbss_00202180, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/help.txm")), gDatabookSbss_00202158, &gDatabookSbss_00202180, &sp1C);
     }
     if (gDatabookSbss_00202168 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbchar.sta"), gDatabookSbss_00202158, &gDatabookSbss_00202168, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/dbchar.sta")), gDatabookSbss_00202158, &gDatabookSbss_00202168, &sp1C);
     }
     if (gDatabookSbss_0020216C == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/dbmap.sta"), gDatabookSbss_00202158, &gDatabookSbss_0020216C, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/dbmap.sta")), gDatabookSbss_00202158, &gDatabookSbss_0020216C, &sp1C);
     }
     if (gDatabookSbss_00202170 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/itemsort.tbl"), gDatabookSbss_00202158, &gDatabookSbss_00202170, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/itemsort.tbl")), gDatabookSbss_00202158, &gDatabookSbss_00202170, &sp1C);
         (*(s32 *)&gDatabookSbss_00202174) = *gDatabookSbss_00202170;
     }
     if (gDatabookSbss_00202178 == NULL) {
-        Arc_LoadFile_2_00159DD0(File_HashName_3_00159D10("menu/itemmenu.tbl"), gDatabookSbss_00202158, &gDatabookSbss_00202178, &sp1C);
+        Arc_LoadFile_2_00159DD0((s8 *)File_HashName_3_00159D10((s8 *)("menu/itemmenu.tbl")), gDatabookSbss_00202158, &gDatabookSbss_00202178, &sp1C);
         (*(s32 *)&gDatabookSbss_0020217C) = *gDatabookSbss_00202178;
     }
 }
 
-/* DbCharProc_Layout_0_00195D80 */
 void DbCharProc_Layout_0_00195D80(s32 i, f32 *a1, f32 *a2) { s32 sp; f32 f; UiAnim_Get_1_0017F840(3, &sp);  if (i >= gDatabookSbss_00202154 - 3 && i <= gDatabookSbss_00202154 + 3) { f = a2[2] - (f32)i; gDatabookSdata_00201D24[i] = f; a1[5] = f; return; } gDatabookSdata_00201D24[i] = -5.0f; a1[5] = -5.0f; }
 
 /* .rodata */

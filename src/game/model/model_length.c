@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/mdl.h"
 typedef struct { s32 off; s32 x4; } Ent;
 

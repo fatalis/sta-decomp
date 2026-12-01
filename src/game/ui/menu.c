@@ -1,4 +1,3 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/core.h"
 #include "game/data.h"
@@ -9,8 +8,9 @@
 #include "game/math.h"
 #include "game/player.h"
 #include "sdk/math.h"
+
+typedef struct { s32 n; u8 *p; } Word1c;
 typedef struct { char pad[0x40]; char sub[0x210]; } E_MenuLayout_GetSub_1_00189020;
-typedef struct { char pad[0x250]; } E_MenuLayout_Get_1_00189050;
 typedef struct { s32 pad0; s32 a0; u8 pad8[0x28]; } Item;
 typedef struct { u32 n; Item *items; } Grp;
 typedef struct { u32 n; Rec40f *e; } List;
@@ -34,24 +34,21 @@ extern u32 D_004A0428[];
 extern s32 D_004A042C[];
 extern u32 D_004A0678[];
 extern s32 D_004A067C[];
-extern M2C_UNK gMenuData_001F27B0[];
-extern M2C_UNK gMenuData_001F27C0[];
+extern s32 gMenuData_001F27B0[];
+extern s32 gMenuData_001F27C0[];
 extern Rec1d D_004A0B34[];
 extern u8 D_004A0B2A[];
 extern s8 gMenuBss_004A0B2C[];
 extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
-extern s8 gMenuBss_004A0B20[0x10];
 extern void (*gMenuData_001F2930[])(void *);
 extern u8 D_004A0B2B[];
 extern u8 gMenuBss_004A0B28[];
 extern s8 D_004A0B2F[];
 extern s8 D_004A0B29[];
 extern s8 D_004A0B2E[];
-extern s32 gMenuBss_004A0B30[0x8];
 extern volatile u32 gMenuBss_004A0B0C[];
 extern s32 gMenuBss_00497B60[0x8];
-extern f32 gMenuBss_004A0B10[0x4];
 extern f32 gMenuBss_004A0B14[];
 extern f32 gMenuBss_004A0B18[];
 extern f32 gMenuBss_004A0B1C[];
@@ -62,48 +59,21 @@ extern f32 gMenuData_001F29E8[];
 extern f32 gMenuData_001F29EC[];
 extern u16 gMenuBss_00317230[];
 extern u16 D_0031723A[];
-s32* Save_GetSlotInfo_0_00188FF0(void);
-s32* Menu_GetStateBuf_0_00189000(s32 arg0);
-void* MenuLayout_GetSub_1_00189020(s32 i);
-E_MenuLayout_Get_1_00189050* MenuLayout_Get_1_00189050(s32 i);
-void Menu_FreeSystemRes_0_00189080(void);
-void Menu_FreeRes_0_00189270(void);
-void Menu_LoadLayout_0_00189740(Tbl *t, u64 key);
-void Menu_LoadGameRes_0_00189AD0(s32 *arg0);
 s32 MenuLayout_BindTextures_0_00189D50(A *a, T *t, s32 k);
-void MenuStack_Clear_1_00189E90(void);
-s32 MenuStack_Pop_1_00189EA0(void);
-void Camera_SetShake_0_00189F00(void *arg0);
-void Menu_Draw_1_00189F40(void);
 void Menu_Update_1_0018A200(void);
-u8 Menu_GetMode_1_0018A320(void);
-void Menu_SetSubMode_0_0018A330(s8 arg0);
-void Menu_Open_1_0018A350(s8 arg0);
 void Menu_SetParam_0_0018A410(s32 arg0);
 void Menu_HandleEvent_0_0018A420(s32 *a0);
 void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 void Pause_Update_0_0018A650(Arg *arg0);
 void Menu_UpdateFades_1_0018A910(void);
 void Menu_WaitLoad_0_0018AAD0(s32 *arg0);
-void Pool_Free_2_00128580(s32, s32);
-void Tex_Release_1_00177570(s32);
-void Arc_LoadFile_2_00159DD0(s32, s32, void *, void *);
-void Ui_SetGlobalFlag_0_00182990(s32 *);
-void Msg_SetParam_0_0018AEA0(s32 *);
-void ImageLoader_SetFlag_0_001E1760(s32 *);
-s32 Tex_Find_1_00177AF0(u64, s32);
-s32 Tex_FindByHash_1_00177B20(u64);
+void Pool_Free_2_00128580(void *, void *);
+s16 Tex_Release_1_00177570(void *);
+void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
+void * Tex_Find_1_00177AF0(u64, s32 **);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, void *, void *, void *, s32);
-void GsPkt_SetReg_3_001543E0(s32, s32);
-void Menu_DrawHelpText_1_001DD700(s32, s8);
 void Menu_SaveOptions_1_0018E460(void);
 void Menu_RestoreOptions_1_0018E450(void);
-void Equip_Reset_0_00199170(s32 *);
-void Hud_Reset_0_0019A7E0(s32 *);
-void ItemMenu_Reset_0_0019DF80(s32 *);
-void GameOver_Reset_0_0019E8A0(s32 *);
-void Save_ParseOptions_1_001A8B90(s32);
-void Save_ParseOptionsB_0_001A8F00(s32);
 
 /* .bss from 0x00497B80, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -145,7 +115,6 @@ u8 D_0049F8A0[0x40];
 s32 D_00497C80[0x1f08];
 s32 D_00497B80[0x40];
 
-/* Menu_ResetTimers_0_00188F80 */
 void Menu_ResetTimers_0_00188F80(void)
 {
     gMenuBss_004A0B0C[0] = 60;
@@ -153,36 +122,31 @@ void Menu_ResetTimers_0_00188F80(void)
     Menu_Update_1_0018A200();
 }
 
-/* Save_GetSlotInfo_0_00188FF0 */
 s32 *Save_GetSlotInfo_0_00188FF0(void) {
     return &gMenuSbss_002020E8;
 }
 
-/* Menu_GetStateBuf_0_00189000 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-s32 *Menu_GetStateBuf_0_00189000(s32 arg0) {
+s32 * Menu_GetStateBuf_0_00189000(s32 arg0) {
     if (arg0 != 0) {
         return D_00497B80;
     }
     return D_00497C80;
 }
 
-/* MenuLayout_GetSub_1_00189020 */
 
 void *MenuLayout_GetSub_1_00189020(s32 i)
 {
     return ((E_MenuLayout_GetSub_1_00189020 *)D_0049F8A0)[i].sub;
 }
 
-/* MenuLayout_Get_1_00189050 */
 
 E_MenuLayout_Get_1_00189050 *MenuLayout_Get_1_00189050(s32 i)
 {
     return &((E_MenuLayout_Get_1_00189050 *)D_0049F8A0)[i];
 }
 
-/* Menu_FreeSystemRes_0_00189080 */
 
 void Menu_FreeSystemRes_0_00189080(void) {
     List **pl;
@@ -204,7 +168,7 @@ void Menu_FreeSystemRes_0_00189080(void) {
                     g = &grps[l->e[j].idx];
                     for (k = 0; k < g->n; k++) {
                         if (g->items[k].a0 != 0) {
-                            Tex_Release_1_00177570(g->items[k].a0);
+                            Tex_Release_1_00177570((void *)(g->items[k].a0));
                         }
                     }
                 }
@@ -213,10 +177,9 @@ void Menu_FreeSystemRes_0_00189080(void) {
             pl++;
         } while (i < D_004A01D8[0]);
     }
-    Pool_Free_2_00128580(gMenuSbss_002020DC, D_004A01D4[0]);
+    Pool_Free_2_00128580((void *)(gMenuSbss_002020DC), (void *)(D_004A01D4[0]));
 }
 
-/* Menu_LoadSystemRes_0_001891C0 */
 void Menu_LoadSystemRes_0_001891C0(void) {
     u32 i;
     s32 *pl;
@@ -225,7 +188,7 @@ void Menu_LoadSystemRes_0_001891C0(void) {
     s32 b;
     a = 0;
     b = 0;
-    Arc_LoadFile_2_00159DD0(0x45E87010, gMenuSbss_002020DC, &a, &b);
+    Arc_LoadFile_2_00159DD0((s32)(0x45E87010), (s8 *)(gMenuSbss_002020DC), (s8 ***)(&a), (u32 *)(&b));
     i = 0;
     if (i < D_004A01D8[0]) {
         pl = D_0049F8A0;
@@ -240,7 +203,6 @@ void Menu_LoadSystemRes_0_001891C0(void) {
     D_004A01DC[0] = b;
 }
 
-/* Menu_FreeRes_0_00189270 */
 
 void Menu_FreeRes_0_00189270(void) {
 
@@ -263,7 +225,7 @@ void Menu_FreeRes_0_00189270(void) {
                     g = &grps[l->e[j].idx];
                     for (k = 0; k < g->n; k++) {
                         if (g->items[k].a0 != 0) {
-                            Tex_Release_1_00177570(g->items[k].a0);
+                            Tex_Release_1_00177570((void *)(g->items[k].a0));
                         }
                     }
                 }
@@ -273,7 +235,7 @@ void Menu_FreeRes_0_00189270(void) {
         } while (i < D_0049FF88[0]);
     }
     }
-    Pool_Free_2_00128580(gMenuSbss_002020DC, D_0049FF84[0]);
+    Pool_Free_2_00128580((void *)(gMenuSbss_002020DC), (void *)(D_0049FF84[0]));
 
     {
     List **pl;
@@ -294,7 +256,7 @@ void Menu_FreeRes_0_00189270(void) {
                     g = &grps[l->e[j].idx];
                     for (k = 0; k < g->n; k++) {
                         if (g->items[k].a0 != 0) {
-                            Tex_Release_1_00177570(g->items[k].a0);
+                            Tex_Release_1_00177570((void *)(g->items[k].a0));
                         }
                     }
                 }
@@ -304,7 +266,7 @@ void Menu_FreeRes_0_00189270(void) {
         } while (i < D_0049FD38[0]);
     }
     }
-    Pool_Free_2_00128580(gMenuSbss_002020DC, D_0049FD34[0]);
+    Pool_Free_2_00128580((void *)(gMenuSbss_002020DC), (void *)(D_0049FD34[0]));
 
     {
     List **pl;
@@ -325,7 +287,7 @@ void Menu_FreeRes_0_00189270(void) {
                     g = &grps[l->e[j].idx];
                     for (k = 0; k < g->n; k++) {
                         if (g->items[k].a0 != 0) {
-                            Tex_Release_1_00177570(g->items[k].a0);
+                            Tex_Release_1_00177570((void *)(g->items[k].a0));
                         }
                     }
                 }
@@ -335,29 +297,27 @@ void Menu_FreeRes_0_00189270(void) {
         } while (i < D_004A08C8[0]);
     }
     }
-    Pool_Free_2_00128580(gMenuSbss_002020DC, D_004A08C4[0]);
+    Pool_Free_2_00128580((void *)(gMenuSbss_002020DC), (void *)(D_004A08C4[0]));
 }
 
-/* Menu_LoadTitleRes_0_00189580 */
 
 void Menu_LoadTitleRes_0_00189580(void) {
     s32 a; s32 b; s32 c; s32 d; s32 e; s32 f;
     u32 i; s32 *p; s32 *q;
     a = 0; b = 0;
-    Arc_LoadFile_2_00159DD0(0x0EBC6141, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
+    Arc_LoadFile_2_00159DD0((s32)(0x0EBC6141), (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
     i = 0; if (i < D_0049FF88[0]) { p = D_0049F8A0; q = D_0049FD80; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x128], q, a); i++; p++; } while (i < D_0049FF88[0]); }
     c = 0; d = 0;
     D_0049FF84[0] = a; D_0049FF8C[0] = b;
-    Arc_LoadFile_2_00159DD0(0xF732041D, (s32)((s32 *)gMenuSbss_002020DC), &c, &d);
+    Arc_LoadFile_2_00159DD0(0xF732041D, (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&c), (u32 *)(&d));
     i = 0; if (i < D_0049FD38[0]) { p = D_0049F8A0; q = D_0049FB30; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x94], q, c); i++; p++; } while (i < D_0049FD38[0]); }
     e = 0; f = 0;
     D_0049FD34[0] = c; D_0049FD3C[0] = d;
-    Arc_LoadFile_2_00159DD0(0x90BC19D0, (s32)((s32 *)gMenuSbss_002020DC), &e, &f);
+    Arc_LoadFile_2_00159DD0(0x90BC19D0, (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&e), (u32 *)(&f));
     i = 0; if (i < D_004A08C8[0]) { p = D_0049F8A0; q = D_004A06C0; do { MenuLayout_BindTextures_0_00189D50((void *)p[0x378], q, e); i++; p++; } while (i < D_004A08C8[0]); }
     D_004A08C4[0] = e; D_004A08CC[0] = f;
 }
 
-/* Menu_LoadLayout_0_00189740 */
 
 static inline u8 *hdr2(Tbl *t, u32 j, u8 *p) { u8 *q; t->x[j] = (Word1c *)p; q = p + 0x10; t->x[j]->p = q; return q + t->x[j]->n * 0x40; }
 void Menu_LoadLayout_0_00189740(Tbl *t, u64 key) {
@@ -368,7 +328,7 @@ void Menu_LoadLayout_0_00189740(Tbl *t, u64 key) {
     u8 *p; u32 j; u32 m;
     b = 0;
     a = 0;
-    Arc_LoadFile_2_00159DD0((s32)key, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
+    Arc_LoadFile_2_00159DD0((s32)key, (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
     p = *a;
     n = *(u32 *)p;
     p += 0x10;
@@ -386,7 +346,6 @@ p = hdr2(t, j, p);
     t->a = a;
 }
 
-/* Menu_LoadGameRes_0_00189AD0 */
 
 void Menu_LoadGameRes_0_00189AD0(s32 *arg0) {
     s32 a; s32 b; s32 c; s32 d; s32 e; s32 f;
@@ -394,17 +353,17 @@ void Menu_LoadGameRes_0_00189AD0(s32 *arg0) {
     (*(s32 **)&gMenuSbss_002020DC) = arg0;
     Menu_LoadLayout_0_00189740(D_0049F8A0, 0x13BCC6E4);
     a = 0; b = 0;
-    Arc_LoadFile_2_00159DD0(0x13BD5472, (s32)((s32 *)gMenuSbss_002020DC), &a, &b);
+    Arc_LoadFile_2_00159DD0((s32)(0x13BD5472), (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
     i = 0; if (i < D_0049FAE8[0]) { p = D_0049F8A0; do { MenuLayout_BindTextures_0_00189D50((void *)p[0], D_0049F8E0, a); i++; p++; } while (i < D_0049FAE8[0]); }
     D_0049FAE4[0] = a; D_0049FAEC[0] = b;
     Menu_LoadLayout_0_00189740(D_004A0430, 0x9D2D9756);
     c = 0; d = 0;
-    Arc_LoadFile_2_00159DD0(0x9D2C05C0, (s32)((s32 *)gMenuSbss_002020DC), &c, &d);
+    Arc_LoadFile_2_00159DD0(0x9D2C05C0, (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&c), (u32 *)(&d));
     j = 0; if (j < D_004A0678[0]) { r = D_0049F8A0; q = D_004A0470; do { MenuLayout_BindTextures_0_00189D50((void *)r[0x2E4], q, c); j++; r++; } while (j < D_004A0678[0]); }
     D_004A0674[0] = c; D_004A067C[0] = d;
     Menu_LoadLayout_0_00189740(D_004A01E0, 0x0178F67D);
     e = 0; f = 0;
-    Arc_LoadFile_2_00159DD0(0x017964EB, (s32)((s32 *)gMenuSbss_002020DC), &e, &f);
+    Arc_LoadFile_2_00159DD0((s32)(0x017964EB), (s8 *)((s32)((s32 *)gMenuSbss_002020DC)), (s8 ***)(&e), (u32 *)(&f));
     j = 0; if (j < D_004A0428[0]) { r = D_0049F8A0; q = D_004A0220; do { MenuLayout_BindTextures_0_00189D50((void *)r[0x250], q, e); j++; r++; } while (j < D_004A0428[0]); }
     D_004A0424[0] = e; D_004A042C[0] = f;
     Menu_LoadLayout_0_00189740(D_0049FD40, 0x0EBDF3D7);
@@ -418,7 +377,6 @@ void Menu_LoadGameRes_0_00189AD0(s32 *arg0) {
     ImageLoader_SetFlag_0_001E1760(((s32 *)gMenuSbss_002020DC));
 }
 
-/* MenuLayout_BindTextures_0_00189D50 */
 s32 MenuLayout_BindTextures_0_00189D50(A *a, T *t, s32 k) {
     u32 i, j;
     if (a == 0) return 1;
@@ -428,42 +386,37 @@ s32 MenuLayout_BindTextures_0_00189D50(A *a, T *t, s32 k) {
             E_MenuLayout_BindTextures_0_00189D50 *e = (E_MenuLayout_BindTextures_0_00189D50 *)((u8 *)tt->e + j * 0x30);
             e->f4 = 0;
             if (e->f8 != -1 && e->f8 != 0) {
-                if (k) e->f4 = Tex_Find_1_00177AF0(e->f8, k);
-                else e->f4 = Tex_FindByHash_1_00177B20(e->f8);
+                if (k) e->f4 = (s32)Tex_Find_1_00177AF0(e->f8, (s32 **)(k));
+                else e->f4 = (s32)Tex_FindByHash_1_00177B20(e->f8);
             }
         }
     }
     return 0;
 }
 
-/* MenuStack_Clear_1_00189E90 */
 void MenuStack_Clear_1_00189E90(void) {
     gMenuSbss_002020E0 = 0;
 }
 
-/* MenuStack_Pop_1_00189EA0 */
 s32 MenuStack_Pop_1_00189EA0(void)
 {
     gMenuSbss_002020E0--;
     return gMenuBss_00497B60[gMenuSbss_002020E0];
 }
 
-/* MenuStack_Push_1_00189ED0 */
 void MenuStack_Push_1_00189ED0(s32 v)
 {
     gMenuBss_00497B60[gMenuSbss_002020E0] = v;
     gMenuSbss_002020E0++;
 }
 
-/* Camera_SetShake_0_00189F00 */
-void Camera_SetShake_0_00189F00(void *arg0) {
+void Camera_SetShake_0_00189F00(void * arg0) {
     (*gMenuBss_004A0B10) = M2C_FIELD(arg0, f32 *, 0);
     (*gMenuBss_004A0B14) = M2C_FIELD(arg0, f32 *, 4);
     (*gMenuBss_004A0B18) = M2C_FIELD(arg0, f32 *, 8);
     (*gMenuBss_004A0B1C) = M2C_FIELD(arg0, f32 *, 0xC);
 }
 
-/* Menu_Draw_1_00189F40 */
 
 void Menu_Draw_1_00189F40(void) {
     Byte4 s;
@@ -514,7 +467,6 @@ void Menu_Draw_1_00189F40(void) {
     GsPkt_EndLayer_1_00155900();
 }
 
-/* Menu_Update_1_0018A200 */
 
 void Menu_Update_1_0018A200(void) {
     Menu_SaveOptions_1_0018E460();
@@ -544,26 +496,22 @@ void Menu_Update_1_0018A200(void) {
     Menu_RestoreOptions_1_0018E450();
 }
 
-/* Menu_SetFlags_0_0018A310 */
 void Menu_SetFlags_0_0018A310(s32 arg0) {
     gMenuSbss_002020F0 |= arg0;
 }
 
-/* Menu_GetMode_1_0018A320 */
-u8 Menu_GetMode_1_0018A320(void) {
+s32 Menu_GetMode_1_0018A320(void) {
     return (*gMenuBss_004A0B28);
 }
 
-/* Menu_SetSubMode_0_0018A330 */
-void Menu_SetSubMode_0_0018A330(s8 arg0) {
+void Menu_SetSubMode_0_0018A330(s32 arg0) {
     if (gMenuSdata_00201CF0 == 0x12) {
         (*D_004A0B2F) = arg0;
     }
 }
 
-/* Menu_Open_1_0018A350 */
 
-void Menu_Open_1_0018A350(s8 arg0) {
+void Menu_Open_1_0018A350(u8 arg0) {
     (*gMenuBss_004A0B28) = arg0;
     (*D_004A0B29) = 0;
     (*((s32 *)gMenuBss_004A0B20)) = 0x1F;
@@ -583,12 +531,10 @@ void Menu_Open_1_0018A350(s8 arg0) {
     (*gMenuBss_004A0B1C) = 0;
 }
 
-/* Menu_SetParam_0_0018A410 */
 void Menu_SetParam_0_0018A410(s32 arg0) {
     (*gMenuBss_004A0B30) = arg0;
 }
 
-/* Menu_HandleEvent_0_0018A420 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
 void Menu_HandleEvent_0_0018A420(s32 *a0) {
@@ -636,7 +582,6 @@ void Menu_HandleEvent_0_0018A420(s32 *a0) {
     gMenuSdata_00201CF4 = *a0;
 }
 
-/* Menu_DrawSlider_0_0018A580 */
 void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step) {
     f32 v = *arg1; Byte4 s = {0};
     if (arg0 != 0) {
@@ -654,7 +599,6 @@ void Menu_DrawSlider_0_0018A580(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step)
     }
 }
 
-/* Pause_Update_0_0018A650 */
 
 void Pause_Update_0_0018A650(Arg *arg0) {
     Byte4 s = {0};
@@ -710,7 +654,6 @@ void Pause_Update_0_0018A650(Arg *arg0) {
     }
 }
 
-/* Menu_UpdateFades_1_0018A910 */
 void Menu_UpdateFades_1_0018A910(void) {
     s32 bit;
     f32 *p;
@@ -741,7 +684,6 @@ void Menu_UpdateFades_1_0018A910(void) {
     gMenuSbss_002020F0 = 0;
 }
 
-/* Menu_WaitLoad_0_0018AAD0 */
 void Menu_WaitLoad_0_0018AAD0(s32 *arg0) {
     s64 v;
 
@@ -780,6 +722,5 @@ f:
 s32 gMenuBss_00497B60[0x8];
 
 /* .data */
-void Option_DrawFrame_0_0018E980(void);
 void (*gMenuData_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg_0_001DCE70, (void *)Credits_DrawBg_0_001DCE70, 0, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, (void *)Option_DrawFrame_0_0018E980, 0, 0, 0, (void *)Hud_DrawMain_0_0019A8B0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 f32 gMenuData_001F29E0[4] = { -2.89f, -2.89f, -2.89f, -2.89f };

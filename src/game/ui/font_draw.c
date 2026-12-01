@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/gfx.h"
 #include "game/ui.h"
 #include "game/data.h"
@@ -15,12 +14,9 @@ extern Rec4B gUiGaugeBss_004884B0[];
 D40 gFontDrawData_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030, 0x80404040, 0x80505050, 0x80606060, 0x80707070, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff } };
 extern const u8 gFontDrawRodata_001FB980[0x1000];
 void Font_EmitGlyph_0_00181310(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-void* GsPkt_Alloc_3_00154A80(s32);
 void sceGsSetDefLoadImage(Buf *, s32, s32, s32, s32, s32, s32, s32);
 void sceGsExecLoadImage(Buf *, const void *);
 
-/* Font_DrawDebugText_0_00180F80 */
 static inline s32 cl(s32 n) { if (!(n < 0x20)) return 0x20; return n; }
 
 void Font_DrawDebugText_0_00180F80(void) {
@@ -46,7 +42,7 @@ void Font_DrawDebugText_0_00180F80(void) {
         GsPkt_SetReg_3_001543E0(9, 5);
         GsPkt_EndAD_3_00154420();
         end = n * 5;
-        p = GsPkt_Alloc_3_00154A80(end + 3);
+        p = (void *)GsPkt_Alloc_3_00154A80(end + 3);
         q.q = 0;
         q.w[0] = (end + 2) | 0x10000000;
         q.w[3] = ((end + 1) << 16) | 0x6C00C000;
@@ -83,7 +79,6 @@ void Font_DrawDebugText_0_00180F80(void) {
     gUiGaugeBss_004880B0[0].b[3] = 0x80;
 }
 
-/* Font_UploadTexture_0_00181240 */
 void Font_UploadTexture_0_00181240(void) {
     Buf a;
     Buf b;
@@ -99,7 +94,6 @@ void Font_UploadTexture_0_00181240(void) {
     sceGsSyncPath(0, 0);
 }
 
-/* Font_EmitGlyph_0_00181310 */
 void Font_EmitGlyph_0_00181310(s32 x, s32 y, s8 ch, u8 *col, s32 **pp) {
     s32 *p = *pp;
     s8 k = ch - 0x21;

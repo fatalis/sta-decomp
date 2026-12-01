@@ -1,9 +1,11 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/core.h"
 #include "sdk/string.h"
+#include "game/player.h"
+
+typedef struct { u32 tag; u32 x4; u32 x8; u32 xC; u32 x10; u32 x14; u32 x18; u32 x1C; } Word8;
 typedef struct { u8 x0[0x20]; u8 x20[0x30]; u8 x50[0x10]; } Big_Save_ParseOptions_1_001A8B90;
 typedef SaveRec Rec_Save_WriteOptions_1_001A8CA0;
 typedef struct { Rec_Save_WriteOptions_1_001A8CA0 r0; u8 x20[0x10]; Rec_Save_WriteOptions_1_001A8CA0 r1; u8 pad[0x80]; Rec_Save_WriteOptions_1_001A8CA0 r2; } Big_Save_WriteOptions_1_001A8CA0;
@@ -32,17 +34,11 @@ typedef struct {
 typedef struct { u8 pad0[8]; u16 x8; u8 xA; u8 xB; u8 pad[0x98 - 0xC]; u8 x98; u8 x99; u8 x9A; u8 x9B; } Src;
 extern Big_Save_ParseOptions_1_001A8B90 *gSaveParseSdata_00201E00;
 extern PlayerData *gPlayerData_00201DC0;
-void Save_ParseOptions_1_001A8B90(Word8 *p);
-void Save_ParseOptionsB_0_001A8F00(Word8 *p);
-s32 Save_GetData_1_001A9400(void);
-void Player_SetStartPos_0_001C9630(Vec *, Vec *);
-void PlayerData_Load_1_001C9BB0(u8 *);
-void PlayTime_Load_1_001DFAA0(u8 *);
-Src* PlayerData_Get_2_001C9BA0(void);
-void PlayTime_CopyClock_1_001DF930(u8 *);
+void * PlayerData_Get_2_001C9BA0(void);
 
-/* Save_ParseOptions_1_001A8B90 */
-void Save_ParseOptions_1_001A8B90(Word8 *p) {
+void Save_ParseOptions_1_001A8B90(s32 p_in) {
+    Word8 * p = (Word8 *)p_in;
+
     s32 *d;
     u8 *s;
     const s8 *c1 = &gSaveParseRodata_001FD988[1];
@@ -65,7 +61,6 @@ void Save_ParseOptions_1_001A8B90(Word8 *p) {
     }
 }
 
-/* Save_WriteOptions_1_001A8CA0 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001A8CA0 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -83,7 +78,6 @@ static inline void init_Save_WriteOptions_1_001A8CA0(Rec_Save_WriteOptions_1_001
 void Save_WriteOptions_1_001A8CA0(void) {
 Big_Save_WriteOptions_1_001A8CA0 *b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r0, gSaveParseRodata_001FD990, 0x30, 0x20, 0x10); b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r1, gSaveParseRodata_001FD998, 0xA0, 0x90, 0x80); b = gSaveParseSdata_00201E00; init_Save_WriteOptions_1_001A8CA0(&b->r2, gSaveParseRodata_001FD988, 0x20, 0x10, 0); }
 
-/* Save_ApplyLoaded_0_001A8E30 */
 void Save_ApplyLoaded_0_001A8E30(void) {
     Vec a;
     Vec b;
@@ -104,10 +98,11 @@ void Save_ApplyLoaded_0_001A8E30(void) {
     PlayTime_Tick_1_001DF9A0();
 }
 
-/* Save_ParseOptionsB_0_001A8F00 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-void Save_ParseOptionsB_0_001A8F00(Word8 *p) {
+void Save_ParseOptionsB_0_001A8F00(s32 p_in) {
+    Word8 * p = (Word8 *)p_in;
+
     s32 *d;
     u8 *s;
     const s8 *c1 = &gSaveParseRodata_001FD988[1];
@@ -139,7 +134,6 @@ void Save_ParseOptionsB_0_001A8F00(Word8 *p) {
     }
 }
 
-/* Save_ParseGame_1_001A9080 */
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 static inline void init_Save_ParseGame_1_001A9080(Rec_Save_ParseGame_1_001A9080 *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
@@ -171,7 +165,6 @@ void Save_ParseGame_1_001A9080(void) {
     b = gPlayerData_00201DC0; init_Save_ParseGame_1_001A9080(&b->r5, gSaveParseRodata_001FD988, 0x20, 0x10, 0);
 }
 
-/* Save_GetData_1_001A9400 */
 
 s32 Save_GetData_1_001A9400(void) {
     return (*(s32 *)&gPlayerData_00201DC0);

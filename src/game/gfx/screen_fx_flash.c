@@ -1,16 +1,8 @@
-#include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/core.h"
-#include "common.h"
-void ScreenFx_DrawFlash_0_00156AF0(void);
-void ScreenFx_DrawDistort_0_00156CE0(void);
-void ScreenFx_DrawFade_0_00156F60(void);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-Qword* GsPkt_Alloc_3_00154A80(s32);
 u64 __fixunssfdi(f32);
 
-/* ScreenFx_DrawFlash_0_00156AF0 */
 static inline s32 wd_ScreenFx_DrawFlash_0_00156AF0(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawFlash_0_00156AF0(void) {
@@ -27,7 +19,7 @@ void ScreenFx_DrawFlash_0_00156AF0(void) {
     GsPkt_SetReg_3_001543E0(0x14, 0x60);
     GsPkt_SetReg_3_001543E0(1, 5);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(6);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(6);
     q.q = 0;
     q.w[0] = 0x10000005;
     q.w[3] = 0x50000005;
@@ -57,7 +49,6 @@ void ScreenFx_DrawFlash_0_00156AF0(void) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawDistort_0_00156CE0 */
 static inline s32 wd_ScreenFx_DrawDistort_0_00156CE0(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawDistort_0_00156CE0(void) {
@@ -71,7 +62,7 @@ void ScreenFx_DrawDistort_0_00156CE0(void) {
     GsPkt_SetReg_3_001543E0(0x47, 0x31001);
     GsPkt_SetReg_3_001543E0(0x40, ((u64)0xDF0000 << 32) | 0x13F0000);
     GsPkt_EndAD_3_00154420();
-    p = GsPkt_Alloc_3_00154A80(9);
+    p = (Qword *)GsPkt_Alloc_3_00154A80(9);
     q.q = 0;
     q.w[0] = 0x10000008;
     q.w[3] = 0x50000008;
@@ -116,7 +107,6 @@ void ScreenFx_DrawDistort_0_00156CE0(void) {
     Tex_FlushAll_1_00176AE0();
 }
 
-/* ScreenFx_DrawFade_0_00156F60 */
 static inline s32 wd_ScreenFx_DrawFade_0_00156F60(void) { return gSfxAllSbss_00201F2C ? 0 : 0x1180; }
 
 void ScreenFx_DrawFade_0_00156F60(void) {
@@ -129,7 +119,7 @@ void ScreenFx_DrawFade_0_00156F60(void) {
         GsPkt_SetReg_3_001543E0(0x40, 0x027F0000 | ((s64)0x01BF0000 << 32));
         GsPkt_SetReg_3_001543E0(0x47, 0x31001);
         GsPkt_EndAD_3_00154420();
-        p = GsPkt_Alloc_3_00154A80(7);
+        p = (Qword *)GsPkt_Alloc_3_00154A80(7);
         q.q = 0;
         q.w[0] = 0x10000006;
         q.w[3] = 0x50000006;
@@ -167,7 +157,6 @@ void ScreenFx_DrawFade_0_00156F60(void) {
     }
 }
 
-/* ScreenFx_DrawBars_0_00157110 */
 
 void ScreenFx_DrawBars_0_00157110(u8 a0) {
     Qword *p;
@@ -185,7 +174,7 @@ void ScreenFx_DrawBars_0_00157110(u8 a0) {
             GsPkt_SetReg_3_001543E0(0x42, 0x46 | ((s64)0x80 << 32));
         }
         GsPkt_EndAD_3_00154420();
-        p = (Qword *)GsPkt_Alloc_3_00154A80(0x20);
+        p = (Qword *)(Qword *)GsPkt_Alloc_3_00154A80(0x20);
         q.q = 0;
         q.w[0] = 0x1000001F;
         q.w[3] = 0x5000001F;

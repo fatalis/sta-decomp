@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
@@ -31,14 +30,6 @@ typedef struct Node_Pool_PlanCompact_1_00128460 { s32 a; s32 b; s32 size; struct
 typedef struct { u8 pad[0x14]; s32 count; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 rest:3; u8 pad2[3]; Node_Pool_PlanCompact_1_00128460 *head; } Obj;
 typedef struct { char pad[8]; s32 n; char p2[8]; unsigned char f : 2; } B;
 typedef struct { char pad[8]; u32 n; char p2[8]; s32 count; } A;
-typedef struct Blk_Pool_Realloc_2_001285C0 {
-    s32 a;
-    s32 b;
-    u32 size;
-    struct Blk_Pool_Realloc_2_001285C0 *next;
-    s32 x10;
-    union { s32 w; struct { u32 st : 2; } f; } x14;
-} Blk_Pool_Realloc_2_001285C0;
 typedef struct Heap {
     s32 x0;
     s32 x4;
@@ -52,7 +43,6 @@ typedef struct Heap {
     s32 x24;
     struct Heap *parent;
 } Heap;
-typedef struct Blk_Pool_Alloc_3_001288C0 { s32 addr; s32 cur; u32 size; struct Blk_Pool_Alloc_3_001288C0 *next; s32 pad; u8 bf:2; } Blk_Pool_Alloc_3_001288C0;
 typedef struct { s32 p0; s32 p4; s32 free; s32 pC; s32 count; s32 p14; u8 flags; Blk_Pool_Alloc_3_001288C0 *head; Blk_Pool_Alloc_3_001288C0 *tail; s32 p24; Blk_Pool_Alloc_3_001288C0 *fb; } Pool_Pool_Alloc_3_001288C0;
 typedef struct E {
     struct E *x0;
@@ -82,17 +72,12 @@ typedef struct {
     E *x24;
     E *x28;
 } S;
-s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p);
-void Pool_PlanCompact_1_00128460(Obj *o, u32 limit);
-void Pool_Free_2_00128580(A *a, B *b);
-s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n);
-s32 Pool_GetBlockUsable_1_00128830(void *arg0);
 Blk_Pool_Alloc_3_001288C0* Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, s32 sz);
-void Pool_Init_2_00128A60(S *a0, E *a1, E *a2, u32 a3);
 void Dma_SprCopy_1_001789E0(s32, s32, u32);
 
-/* Pool_Compact_2_00128210 */
-s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p) {
+s32 Pool_Compact_2_00128210(void * p_in) {
+    Pool_Pool_Compact_2_00128210 * p = (Pool_Pool_Compact_2_00128210 *)p_in;
+
     u32 flag;
     Node_Pool_Compact_2_00128210 *n;
     Node_Pool_Compact_2_00128210 *next;
@@ -159,8 +144,10 @@ s32 Pool_Compact_2_00128210(Pool_Pool_Compact_2_00128210 *p) {
     return flag;
 }
 
-/* Pool_PlanCompact_1_00128460 */
-void Pool_PlanCompact_1_00128460(Obj *o, u32 limit) {
+void Pool_PlanCompact_1_00128460(s32 * o_in, s32 limit_in) {
+    Obj * o = (Obj *)o_in;
+    u32 limit = (u32)limit_in;
+
     s32 acc = 0;
     u32 sum = 0;
     Node_Pool_PlanCompact_1_00128460 *n;
@@ -192,10 +179,8 @@ void Pool_PlanCompact_1_00128460(Obj *o, u32 limit) {
     }
 }
 
-/* Pool_Free_2_00128580 */
 void Pool_Free_2_00128580(A *a, B *b) { a->n = b->n + a->n; b->f = 1; a->count++; }
 
-/* Pool_Realloc_2_001285C0 */
 static inline s32 avail(Heap *h) {
     s32 v;
     if (h->flags & 1) {
@@ -253,8 +238,7 @@ s32 Pool_Realloc_2_001285C0(Heap *h, Blk_Pool_Realloc_2_001285C0 *b, u32 n) {
     return 1;
 }
 
-/* Pool_GetBlockUsable_1_00128830 */
-s32 Pool_GetBlockUsable_1_00128830(void *arg0) {
+u32 Pool_GetBlockUsable_1_00128830(void * arg0) {
     s32 var_2;
 
     if (M2C_FIELD(arg0, u8 *, 0x18) & 1) {
@@ -275,7 +259,6 @@ block_10:
     return var_2;
 }
 
-/* Pool_Alloc_3_001288C0 */
 
 Blk_Pool_Alloc_3_001288C0 *Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, s32 sz) {
     Blk_Pool_Alloc_3_001288C0 *b;
@@ -319,7 +302,6 @@ Blk_Pool_Alloc_3_001288C0 *Pool_Alloc_3_001288C0(Pool_Pool_Alloc_3_001288C0 *p, 
     return b;
 }
 
-/* Pool_Init_2_00128A60 */
 void Pool_Init_2_00128A60(S *a0, E *a1, E *a2, u32 a3) {
     s32 i;
     a0->x0 = a1;

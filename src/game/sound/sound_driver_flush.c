@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "sdk/eekernel.h"
@@ -8,7 +7,6 @@ extern E gBgmBss_004B9F20[4];
 extern s32 gBgmBss_004B9FA0[];
 void* malloc(u32);
 
-/* SndDrv_FlushEffects_0_001D8E70 */
 s32 SndDrv_FlushEffects_0_001D8E70(void)
 {
     FlushCache(0);
@@ -22,7 +20,6 @@ s32 SndDrv_FlushEffects_0_001D8E70(void)
     return 1;
 }
 
-/* SndDrv_SetPortParam_0_001D8EC0 */
 void SndDrv_SetPortParam_0_001D8EC0(s32 i, s32 a, s32 b)
 {
     if (i < 0 || i >= 4)
@@ -33,13 +30,11 @@ void SndDrv_SetPortParam_0_001D8EC0(s32 i, s32 a, s32 b)
     }
 }
 
-/* SndDrv_SetReverb_0_001D8F10 */
 void SndDrv_SetReverb_0_001D8F10(s32 a, s32 b, s32 c)
 {
     SndDrv_CallArgs_2_001D8680(3, 1, 0x20D0000, a, b, c);
 }
 
-/* SndDrv_AllocBuffer_1_001D8F30 */
 void SndDrv_AllocBuffer_1_001D8F30(void) {
     if (gSoundDriverFlushSbss_00202318 != 0) return;
     gSoundDriverFlushSbss_00202318 = (s32)malloc(0x8040);

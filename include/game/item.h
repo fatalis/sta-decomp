@@ -5,6 +5,81 @@
 #include "common.h"
 #include "obj3d.h"
 
+/* One inventory entry: the count and the 3 bytes the entry keeps (PlayerData.e[i]). */
+typedef struct { u8 x0, x1, x2, x3; } InventoryEntry;
+
+typedef struct {
+    Vec m[3];
+    Vec pos;
+    Vec a, b, c;
+    Vec d;
+    s32 f80;
+    s32 pad84[2];
+    s32 f8C;
+    s32 pad90[3];
+    s16 f9C;
+    s16 pad9e[3];
+    s8 fA4;
+    s8 padA5;
+    s8 fA6;
+    s8 fA7;
+    u8 a0:1;
+    u8 a1:1;
+    u8 a2:4;
+    u8 a6:1;
+    u8 a7:1;
+    u8 c0:1;
+    u8 c1:1;
+    u8 c2:1;
+    u8 c3:5;
+    u16 fAA;
+    s16 fAC;
+    s16 fAE;
+    s32 padB0;
+    f32 fB4;
+    u8 padB8[0xD0 - 0xB8];
+} Obj_ItemObj_SpawnFromMap_0_001AEE80;
+
+typedef struct {
+    Vec m[3];
+    Vec pos;
+    Vec a, b, c;
+    Vec d;
+    s32 f80;
+    s32 pad84[2];
+    s32 f8C;
+    s32 pad90[3];
+    s16 f9C;
+    s16 pad9e[4];
+    s8 fA6;
+    s8 fA7;
+    u8 a0:1;
+    u8 a1:1;
+    u8 a2:6;
+    u8 c0:1;
+    u8 c1:1;
+    u8 c2:6;
+    u16 fAA;
+    s16 fAC;
+    u16 fAE;
+    s32 padB0;
+    f32 fB4;
+    u8 padB8[0xD0 - 0xB8];
+} Obj_ItemObj_SpawnFromSource_0_001AF150;
+
+typedef struct {
+    f32 m[12];
+    f32 pos[4];
+    u8 pad40[0x48];
+    s8 *x88;
+    u8 pad8C[0x10];
+    s16 x9C;
+    u8 pad9E[6];
+    u8 xA4;
+    u8 padA5[3];
+    struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
+} Obj_ItemObj_TestPickRay_0_001AC200;
+
 typedef struct {
     s8 x0[4];
     u16 x4;
@@ -54,4 +129,30 @@ s32 Item_GetCategory_0_001AFBD0(s32);
 s32 Item_GetStatValue_0_00187130(s32, s32);
 void Item_LoadTables_0_001AFCA0(s8 *);
 
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v);
+s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1);
+s32 Inventory_GetFlag_0_001CC060(s16 i);
+s32 ItemMdl_SetTransform_0_001ABF70(s32 key, u16 arg1_in, Vec * arg2_in);
+void ItemObj_FreeOwned_0_001AF740(s32 * a0);
+s32 ItemObj_OffsetAll_0_001AC0F0(s32 arg0, u16 arg1, Vec * arg2_in);
+void ItemObj_SetPools_0_001AF970(void * arg0_in, s32 arg1);
+Obj3D * ItemObj_SpawnAt_0_001AE620(s16 id, f32 * a, f32 * b);
+Obj_ItemObj_SpawnFromMap_0_001AEE80 * ItemObj_SpawnFromMap_0_001AEE80(s32 * arg0, s16 id, Vec * a, Vec * b, s16 arg4);
+void ItemObj_UpdateTransforms_0_001AC4A0(f32 * arg0);
+void Item_GetStatBlock_0_001D1240(void * d_in, s16 idx, u8 k);
+s32 Item_LoadTableB_0_001AFFA0(s8 * a);
+
+extern s32 gItemObjectBss_004B4B74[];
+
+
+/* Functions the game's units call across files. */
+void ItemObj_SetRotation_0_001AD0C0(s32 o_in, s32 id);
+void ItemObj_SetAnim_0_001AD1C0(s32 o_in, s32 a1);
+s32 Inventory_CanCarry_0_001CBE40(s32 i_in);
+s32 Item_GetMotionId_0_001CC390(s16 i);
+s32 ItemType_IsWeapon_0_001D1D50(s32 x);
+s32 ItemType_IsShield_0_001D1DA0(s32 v);
+s32 ItemType_IsGun_0_001D1DD0(s32 v);
+s32 ItemType_IsMagic_0_001D1E00(s32 arg0);
 #endif

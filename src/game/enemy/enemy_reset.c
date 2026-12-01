@@ -1,8 +1,6 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/math.h"
 #include "actor.h"
-#include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 typedef struct { u8 pad[0x1F8]; Flags8 f; u8 rest[0x140 - 0x1F9 + 0x140]; } E_Enemy_ResetPartAnim_1_001A8670;
@@ -28,7 +26,6 @@ extern Vec gMatrixFromData_001F2150;
 extern Vec gMatrixFromData_001F2160;
 s32 rand(void);
 
-/* Enemy_ResetPartAnim_1_001A8670 */
 void Enemy_ResetPartAnim_1_001A8670(Actor *a, u8 i) {
     MdlInst *h;
     s32 off;
@@ -42,7 +39,6 @@ void Enemy_ResetPartAnim_1_001A8670(Actor *a, u8 i) {
     ((E_Enemy_ResetPartAnim_1_001A8670 *)(v + (h->boneCount * 0x140 + 0x200) + off))->f.f.b4 = z;
 }
 
-/* Enemy_ScatterPart_0_001A8700 */
 void Enemy_ScatterPart_0_001A8700(Actor *a, u8 idx) {
     u8 *nb;
     E_Enemy_ScatterPart_0_001A8700 *e;
@@ -117,7 +113,6 @@ void Enemy_ScatterPart_0_001A8700(Actor *a, u8 idx) {
     }
 }
 
-/* Enemy_HidePart_1_001A8B10 */
 void Enemy_HidePart_1_001A8B10(Actor *a, u8 id) {
     MdlInst *m;
     s32 o;

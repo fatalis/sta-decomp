@@ -1,13 +1,13 @@
-#include "common.h"
 #include "game/ee.h"
 typedef int TI __attribute__((mode(TI)));
 typedef struct { u64 fl; u32 x8; s32 *xC; u32 x10; u32 x14; u8 pad18[0x18]; Dword2 tbl[1]; } G;
 typedef struct { u8 pad[0x18]; u8 b18, b19, b1A, b1B; u8 pad1C[0x64]; s32 x80; } A;
 extern G *gGsText_00201E5C;
-void GsText_EmitTag_0_001E39F8(A *);
 #define BIT (0x8000ULL << 33)
 
-s32 GsText_EmitQuad_1_001E3790(A *a) {
+s32 GsText_EmitQuad_1_001E3790(GsTextPacket * a_in) {
+    A * a = (A *)a_in;
+
     s32 n;
 
     n = 0xC; if (!(gGsText_00201E5C->fl & BIT)) n = 0xD;

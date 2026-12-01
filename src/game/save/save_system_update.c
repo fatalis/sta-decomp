@@ -1,19 +1,10 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/ee.h"
 #include "game/save.h"
 #include "sdk/string.h"
-extern u32 gSaveSystemStartSbss_002023DC;
+extern s32 gSaveSystemStartSbss_002023DC;
 extern s32 gSaveSystemStepBss_004BC380[];
-extern s32 gSaveSystemStepBss_004BCBC0[];
-extern s32 gSaveSystemStepBss_004BCF40[];
-s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4);
-void SaveSys_StepCheckSpace_0_001E7C10(s32);
-void SaveSys_StepScan_1_001E7880(s32);
-void SaveSys_StepCheckCard_0_001E7FA0(s32);
-void SaveSys_StepUnformat_1_001E7DF0(s32);
 
-/* SaveSys_Update_2_001E8500 */
 s32 SaveSys_Update_2_001E8500(void) {
     s32 r;
     if (gSaveSystemStepSbss_002023D8 < 0) {
@@ -36,7 +27,6 @@ s32 SaveSys_Update_2_001E8500(void) {
     return 0;
 }
 
-/* SaveSys_Init_1_001E85E0 */
 
 s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
     s32 var_4_2;

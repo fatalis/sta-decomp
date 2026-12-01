@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/interrupt.h"
 #include "game/data.h"
 #include "sdk/eekernel.h"

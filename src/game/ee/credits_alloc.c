@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 extern s32 gCreditsLoadBss_004BC2F0[];
 s32 Credits_Alloc_1_001E4030(s32 arg0, s32 arg1) {

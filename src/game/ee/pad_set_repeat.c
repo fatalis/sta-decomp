@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee_types.h"
 /* a view of PadPort, not merged */
 typedef struct { char p[0x124]; Rec4a q[16]; u16 m; char r[0x5A]; } E;

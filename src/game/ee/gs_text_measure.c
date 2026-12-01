@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 typedef struct { u8 pad[0x28]; Reca *x28; } A;
 typedef struct { u8 pad[0x10]; s16 x10; s16 p12; s16 x14; } Gl;

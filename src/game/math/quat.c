@@ -1,13 +1,8 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/data.h"
-#include "game/math.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]);
-void Quat_ToMatrixB_2_0015E580(f32 *m, Vec *q);
+#include "game/math.h"
 
-/* Quat_ToMatrix_2_0015E180 */
 
 void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q) {
     Mtx m;
@@ -37,7 +32,6 @@ void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q) {
     sceVu0CopyMatrix(out, &m);
 }
 
-/* Mtx_ToQuat_2_0015E290 */
 static inline f32 hs(f32 *d, f32 x) {
     *d = sqrtf(x) / 2.0f;
     return 1.0f / (4.0f * *d);
@@ -88,8 +82,6 @@ void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]) {
     sceVu0CopyVector(out, q);
 }
 
-/* Quat_FromAxisAngle_2_0015E500 */
-/* Quat_FromAxisAngle_2_0015E500 */
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x34], gap at: 0x8. */
 void Quat_FromAxisAngle_2_0015E500(void *arg0, void *arg1, f32 fparg0) {
@@ -104,7 +96,6 @@ void Quat_FromAxisAngle_2_0015E500(void *arg0, void *arg1, f32 fparg0) {
     M2C_FIELD(arg0, f32 *, 0xC) = cosf(temp_f20);
 }
 
-/* Quat_ToMatrixB_2_0015E580 */
 void Quat_ToMatrixB_2_0015E580(f32 *m, Vec *q) {
     f32 s, n;
     f32 xs, ys, zs;

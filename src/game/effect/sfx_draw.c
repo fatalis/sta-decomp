@@ -1,9 +1,8 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "game/effect.h"
 #include "game/data.h"
-#include "game/fx.h"
 #include "sdk/libvu0.h"
+#include "game/map_object.h"
 typedef struct { u8 pad[0xA]; u8 b0:1; u8 pad0B; f32 pad0C[14]; f32 x44; } M;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 rest:3; u8 pad[3]; } F4;
 typedef struct { u8 pad[4]; F4 x4; } S;
@@ -22,18 +21,15 @@ extern s8 gMatrixFromData_001F2160[];
 extern Vec gMatrixFromData_001F2130;
 extern Vec gMatrixFromData_001F2140;
 extern Vec gMatrixFromData_001F2150;
-O *Mdl_GetFrameData_0_001715B0(Rec18 ****);
+void * Mdl_GetFrameData_0_001715B0(void *);
 void Mdl_SetLayerForBounds_0_0016B500(Vec *, u32, s32);
-void GsPkt_SetReg_3_001543E0(s32, u64);
-R *Map_GetDefaultLight_0_001B72F0(void);
-Qword *GsPkt_Alloc_3_00154A80(s32);
 void Mdl_AnimateWrap_0_00171B70(Rec18 ***, f32, s32);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void Mdl_UpdateBoneMatricesCur_0_00171540(Rec18 ***, Mtx *);
+void Mdl_UpdateBoneMatricesCur_0_00171540(void *, void *);
 void Mdl_DrawLitWrap_0_0016B960(O *, s32, Rec18 *, u8 *, s32, s32);
 void Mdl_DrawMeshesB_1_0016CD80(Rec18 *, Rec18 ***, O *, u32);
 
-static inline O *getO(N *n) { if (n) return Mdl_GetFrameData_0_001715B0(n->xC); return 0; }
+static inline O *getO(N *n) { if (n) return (O *)Mdl_GetFrameData_0_001715B0((void *)(n->xC)); return 0; }
 
 void Sfx_DrawMesh_0_00167C90(FxInstance *e, Reca *sub, M *m, S *s) {
     u16 idx;
@@ -84,7 +80,7 @@ body:
                 q.y = ns->x4;
                 q.z = ns->x8;
                 q.w = 1.0f;
-                r = Map_GetDefaultLight_0_001B72F0();
+                r = (R *)Map_GetDefaultLight_0_001B72F0();
                 lo = r->x20;
                 hi = r->x24;
                 a = r->x28;
@@ -114,7 +110,7 @@ body:
             lt.v[9].z = 1.0f;
             lt.v[9].w = 1.0f;
             o->v = lt;
-            pk = GsPkt_Alloc_3_00154A80(2);
+            pk = (Qword *)GsPkt_Alloc_3_00154A80(2);
             tag.q = 0;
             tag.w[0] = 0x10000001;
             tag.w[1] = 0;

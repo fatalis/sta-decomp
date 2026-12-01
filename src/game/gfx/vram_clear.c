@@ -1,7 +1,7 @@
-#include "common.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
+#include "game/gfx.h"
 typedef struct { u8 d[0x60]; } LI;
 void sceGsExecLoadImage(LI *, void *);
 void sceGsSetDefLoadImage(LI *, s16, s16, s16, s16, s16, s16, s16);

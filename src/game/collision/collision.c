@@ -1,21 +1,9 @@
-#include "common.h"
 #include "game/collision.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-typedef struct { Vec p; Vec v; } Sph;
-typedef struct { Vec p; f32 pad[3]; f32 r; } Obj_Coll_SweepCapsules_0_00151900;
 typedef struct { Obj_Coll_SweepCapsules_0_00151900 *a; Obj_Coll_SweepCapsules_0_00151900 *b; } Pair_Coll_SweepCapsules_0_00151900;
-typedef struct { u8 pad[0x28]; s32 x28; } Tgt_Coll_SweepCapsules_0_00151900;
-void Seg_Init_1_001502A0(Float8 *r, f32 *from, f32 *to, f32 w);
-s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegmentPair *b, f32 s, f32 len, f32 f);
-s32 Coll_SphereVsPlane_1_00150C00(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
-s32 Coll_CapsuleVsRay_1_001511C0(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
-void Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 *t, Obj_Coll_SweepCapsules_0_00151900 *a1, Obj_Coll_SweepCapsules_0_00151900 *a2, Obj_Coll_SweepCapsules_0_00151900 *b1, Obj_Coll_SweepCapsules_0_00151900 *b2, f32 f);
 
-/* Coll_ClosestPointA_0_00150020 */
 
-/* Coll_ClosestPointA_0_00150020 */
 void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q) {
     Vec m;
     Vec a;
@@ -38,7 +26,6 @@ void Coll_ClosestPointA_0_00150020(Vec *o, Vec *p, Vec *q) {
     o[0].w = 1.2f * q[0].w;
 }
 
-/* Coll_ClosestPointB_0_00150160 */
 void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b) {
     Vec t;
     Vec u;
@@ -61,7 +48,6 @@ void Coll_ClosestPointB_0_00150160(Vec *o, Vec *a, Vec *b) {
     o->w = 1.2f * b->w;
 }
 
-/* Seg_Init_1_001502A0 */
 
 void Seg_Init_1_001502A0(Float8 *r, f32 *from, f32 *to, f32 w)
 {
@@ -74,9 +60,7 @@ void Seg_Init_1_001502A0(Float8 *r, f32 *from, f32 *to, f32 w)
     r->b[3] = len;
 }
 
-/* Coll_SweepSegments_1_00150350 */
 
-/* Coll_SweepSegments_1_00150350 */
 s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegmentPair *b, f32 s, f32 len, f32 f) {
     Vec av[2];
     Vec bv[2];
@@ -145,7 +129,6 @@ s32 Coll_SweepSegments_1_00150350(CollSweepHit *t, CollSegmentPair *a, CollSegme
     return 0;
 }
 
-/* Coll_SweepRecursive_0_00150730 */
 s32 Coll_SweepRecursive_0_00150730(CollSweepHit *o, CollSegmentPair *p1, CollSegmentPair *p2, f32 t0, f32 dt, CollClosestPair *p3, s32 *state, f32 *best, f32 eps) {
     CollSegment m1;
     CollSegment m2;
@@ -242,7 +225,6 @@ s32 Coll_SweepRecursive_0_00150730(CollSweepHit *o, CollSegmentPair *p1, CollSeg
     return ret;
 }
 
-/* Coll_SphereVsPlane_1_00150C00 */
 s32 Coll_SphereVsPlane_1_00150C00(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
     Vec a;
     Vec b;
@@ -338,10 +320,9 @@ s32 Coll_SphereVsPlane_1_00150C00(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 
     return 0;
 }
 
-/* Coll_CapsuleVsRay_1_001511C0 */
 static inline f32 clampf(f32 v, f32 lo, f32 hi) { if (v < lo) return lo; if (!(v <= hi)) return hi; return v; }
 
-s32 Coll_CapsuleVsRay_1_001511C0(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
+s32 Coll_CapsuleVsRay_1_001511C0(Rec20 * c, Vec * p, Vec * d, Vec * r1, Vec * r2, f32 * out) {
     Vec n;
     Vec cr;
     Vec dp;
@@ -482,11 +463,10 @@ s32 Coll_CapsuleVsRay_1_001511C0(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32
     return 1;
 }
 
-/* Coll_SweepCapsules_0_00151900 */
 static inline f32 fmax(f32 a, f32 b) { return (a <= b) ? b : a; }
 static inline f32 fmax2(f32 a, f32 b) { if (a <= b) return b; return a; }
 
-void Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 *t, Obj_Coll_SweepCapsules_0_00151900 *a1, Obj_Coll_SweepCapsules_0_00151900 *a2, Obj_Coll_SweepCapsules_0_00151900 *b1, Obj_Coll_SweepCapsules_0_00151900 *b2, f32 f) {
+void Coll_SweepCapsules_0_00151900(Tgt_Coll_SweepCapsules_0_00151900 * t, Obj_Coll_SweepCapsules_0_00151900 * a1, Obj_Coll_SweepCapsules_0_00151900 * a2, Obj_Coll_SweepCapsules_0_00151900 * b1, Obj_Coll_SweepCapsules_0_00151900 * b2, f32 f) {
     CollClosestPoints r;
     CollSegment A;
     CollSegment B;

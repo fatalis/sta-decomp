@@ -1,8 +1,5 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 typedef struct { u32 n; s32 *list; } Lst;
@@ -11,20 +8,16 @@ typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 x10; f32 x14; f32 x18; s32 x1C;
 extern s32 gMenuProcBss_004A0F90[0xc];
 extern void (*D_004A0F9C[])(s8 *);
 extern u8 gMenuProcBss_004A0F98[];
-void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 fparg0);
-void MenuProc_DrawList_0_0018B180(s8 *arg0);
-void MenuProc_Run_1_0018B320(M *m);
 void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3);
 void Ui_DrawList_1_001829B0(s32 *, s32, void (*)(), s32 *);
-s8* MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, UiColor *, SpriteRect *, u32);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, UiColor);
-s8* Msg_GetText_2_00195B10(s32);
+void * Msg_GetText_2_00195B10(int);
 
-/* MenuProc_Set_1_0018B150 */
-/* MenuProc_Set_1_0018B150 */
-void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 fparg0) {
+void MenuProc_Set_1_0018B150(void * arg0, s32 arg1, s32 arg2, void * arg3_in, s32 arg4, f32 fparg0) {
+    s32 arg3 = (s32)arg3_in;
+
     M2C_FIELD(arg0, s32 *, 0) = arg1;
     M2C_FIELD(arg0, s32 *, 4) = arg2;
     M2C_FIELD(arg0, s32 *, 8) = arg3;
@@ -35,9 +28,8 @@ void MenuProc_Set_1_0018B150(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
 }
 
-/* MenuProc_DrawList_0_0018B180 */
 
-void MenuProc_DrawList_0_0018B180(s8 *arg0) {
+void MenuProc_DrawList_0_0018B180(s8 * arg0) {
     u32 i;
     Lst *l;
     s32 base;
@@ -45,8 +37,8 @@ void MenuProc_DrawList_0_0018B180(s8 *arg0) {
     s32 *d;
     s32 *e;
 
-    l = *(Lst **)(MenuLayout_Get_1_00189050(0) + 0x28);
-    base = MenuLayout_GetSub_1_00189020(0);
+    l = *(Lst **)((s8 *)MenuLayout_Get_1_00189050((s32)(0)) + 0x28);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(0));
     if (*(u8 *)(arg0 + 0xA) == 2) {
         D_004A0FAC[0] -= 0xC;
         if (D_004A0FAC[0] < 0) {
@@ -78,22 +70,20 @@ void MenuProc_DrawList_0_0018B180(s8 *arg0) {
     }
 }
 
-/* MenuProc_CheckReady_0_0018B2E0 */
 void MenuProc_CheckReady_0_0018B2E0(s32 a)
 {
     if (((void (**)(s32))gMenuProcBss_004A0F98)[0] && D_004A0FAC[0] > 0x74)
         ((void (**)(s32))gMenuProcBss_004A0F98)[0](a);
 }
 
-/* MenuProc_Run_1_0018B320 */
 
-void MenuProc_Run_1_0018B320(M *m)
-{
+void MenuProc_Run_1_0018B320(s32 * m_in) {
+    M * m = (M *)m_in;
+
     if (m)
         (*(M *)gMenuProcBss_004A0F90) = *m;
 }
 
-/* MenuProc_DrawConfirm_0_0018B380 */
 SpriteRect D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline void cat(s8 *d, s8 *s) { s32 n = strlen(s); memcpy(d + strlen(d), s, n + 1); }
 
@@ -118,52 +108,49 @@ void MenuProc_DrawConfirm_0_0018B380(s8 *a0, s32 a1, u32 a2, P *a3) {
     switch (a2) {
     case 500:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        s = Msg_GetText_2_00195B10(a3->x0);
+        s = (s8 *)Msg_GetText_2_00195B10(a3->x0);
         if (s != 0) cat(buf, s);
         Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38) + a3->x14, *(f32 *)(a0 + 0x3C) + a3->x18, a3->x10, s, 1, col);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
         if (a3->x4 == 1) {
-            cat(buf, Msg_GetText_2_00195B10(100));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(100));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         } else if (a3->x4 == 3 || a3->x4 == 4) {
-            cat(buf, Msg_GetText_2_00195B10(0x67));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(0x67));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
         if (a3->x4 == 1) {
-            cat(buf, Msg_GetText_2_00195B10(0x65));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(0x65));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         } else if (a3->x4 == 3) {
-            cat(buf, Msg_GetText_2_00195B10(0x66));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(0x66));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         }
         if (a3->x4 == 4) {
-            cat(buf, Msg_GetText_2_00195B10(0x68));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(0x68));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         }
         break;
     case 503:
         if (a3->x4 == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
-            cat(buf, Msg_GetText_2_00195B10(0x67));
+            cat(buf, (s8 *)Msg_GetText_2_00195B10(0x67));
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
         }
         break;
     }
 }
 
-/* Menu_GetCursor_1_0018B820 */
-/* Menu_GetCursor_1_0018B820 */
 s32 Menu_GetCursor_1_0018B820(s32 i)
 {
     return gMenuProcSbss_00202120[i];
 }
 
-/* Menu_SetCursor_1_0018B840 */
 void Menu_SetCursor_1_0018B840(s32 i, s32 v)
 {
     gMenuProcSbss_00202120[i] = v;

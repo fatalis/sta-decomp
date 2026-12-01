@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/gfx_types.h"
 #include "game/gfx.h"
 #include "sdk/libvu0.h"

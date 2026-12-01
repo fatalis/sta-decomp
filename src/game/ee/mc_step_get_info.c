@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/ee.h"
 #include "sdk/libmc.h"
 s32 sceMcGetInfo(s32, s32);

@@ -1,16 +1,15 @@
-#include "common.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/math.h"
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
 typedef struct { u8 pad[4]; u8 n4; u8 n5; u8 n6; B8 f7; } H;
 typedef struct { f32 x0; f32 x4; u8 pad8[4]; union { s32 w; struct { B8 c; B8 d; } b; } xC; } B;
 typedef struct { u16 x0; u16 x2; u8 pad[0x24]; } E;
 typedef struct { u8 pad[0xD]; u8 xD; u8 padE[2]; f32 x10; f32 x14; f32 x18; } T;
 typedef struct { u8 pad[0x10]; Vec x10; u8 pad20[0xC]; T *x2C; } A1;
-void Fx_GetWorldMatrix_1_00163C80(s8 *, Mtx *);
+void Fx_GetWorldMatrix_1_00163C80(void *, void *);
 void Attack_HandleSfxEvent_1_001D3810(s8 *, s32, E *, Mtx *, s32, A1 *, s32);
 s32 Rand_Next_3_0015ED20(void);
-void Vec_Reflect_2_00145ED0(Vec *, Vec *, Vec *);
 
 static inline H *getH(s8 **pb, u16 *pi) {
     return ((H **)(*pb + 0x210))[*pi];
@@ -44,7 +43,7 @@ static inline void run(s8 *a0, A1 *a1, s8 **pb, u16 *pi, s32 id, s32 i) {
     e = (E *)(n + 0x108);
     for (j = 0; j < 4; j++, e++) {
         if (e->x2 == i) {
-            Fx_GetWorldMatrix_1_00163C80(a0, &M);
+            Fx_GetWorldMatrix_1_00163C80((void *)(a0), (void *)(&M));
             sceVu0CopyVector(&M.m[3], a1);
             M.m[3].w = 1.0f;
             Attack_HandleSfxEvent_1_001D3810(a0, id, e, &M, 0, a1, 0);
@@ -87,7 +86,7 @@ s32 Attack_Ricochet_0_001D31E0(s8 *a0, A1 *a1) {
         e = getE(getHBase(pb, pi));
         for (j = 0; j < 4; j++, e++) {
             if (e->x2 == i) {
-                Fx_GetWorldMatrix_1_00163C80(a0, &M1);
+                Fx_GetWorldMatrix_1_00163C80((void *)(a0), (void *)(&M1));
                 sceVu0CopyVector(&M1.m[3], a1);
                 M1.m[3].w = 1.0f;
                 Attack_HandleSfxEvent_1_001D3810(a0, 4, e, &M1, 0, a1, 0);

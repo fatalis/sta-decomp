@@ -1,7 +1,5 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
-#include "game/sound_types.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 typedef struct { u8 pad[0xC]; u32 n; u8 pad1[4]; u8 v; s8 pan; u8 pad2[0xA]; s32 off[1]; } Tbl_Bgm_Play_0_001D8FC0;
@@ -34,29 +32,21 @@ extern s16 D_004B9FAA[];
 extern s32 gBgmBss_004B9FA4[];
 extern u8 gBgmBss_004B9FC0[0x40];
 extern s32 gBgmSbss_0020231C;
-void Bgm_DrvGetStatus_0_001D8FA0(void);
-u8 Bgm_GetState_0_001D8FB0(void);
-s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out);
 s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out);
-s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5);
 void Bgm_Tick_0_001D9A80(void);
-s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx);
 s32* Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size);
 s32 sceSifDmaStat(u32 id);
 void SndDrv_SetCallback_1_001D8320(s32, void (*)(void));
 u32 sceSifSetDma(Dma *, s32);
 
-/* Bgm_DrvGetStatus_0_001D8FA0 */
-void Bgm_DrvGetStatus_0_001D8FA0(void) {
+s32 Bgm_DrvGetStatus_0_001D8FA0(void) {
     SndDrv_Call_2_001D85D0(3, 1, 0x02070000);
 }
 
-/* Bgm_GetState_0_001D8FB0 */
-u8 Bgm_GetState_0_001D8FB0(void) {
+s32 Bgm_GetState_0_001D8FB0(void) {
     return (*gBgmBss_004B9FAC);
 }
 
-/* Bgm_Play_0_001D8FC0 */
 
 
 s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) {
@@ -185,7 +175,6 @@ s32 Bgm_Play_0_001D8FC0(s32 a0, s32 a1, s32 a2, s32 a3, u32 i, u32 j, Out *out) 
     return Bgm_FindTrack_0_001D9470((void *)a1, a2, a3, ch, b1, b2, (void *)out);
 }
 
-/* Bgm_FindTrack_0_001D9470 */
 
 s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out)
 {
@@ -223,7 +212,6 @@ s32 Bgm_FindTrack_0_001D9470(Hdr_Bgm_FindTrack_0_001D9470 *a, s32 base, s32 end,
     return 1;
 }
 
-/* Bgm_Poll_0_001D95E0 */
 s32 Bgm_Poll_0_001D95E0(void) {
     u8 r;
     if (*gBgmBss_004B9FAC == 0) return 0;
@@ -236,7 +224,6 @@ s32 Bgm_Poll_0_001D95E0(void) {
     return 1;
 }
 
-/* Bgm_SetVolume_1_001D9650 */
 
 void Bgm_SetVolume_1_001D9650(u16 a, u16 b)
 {
@@ -245,7 +232,6 @@ void Bgm_SetVolume_1_001D9650(u16 a, u16 b)
     SndDrv_CallArgs_2_001D8680(3, 0, 0x2080000, gBgmBss_004B9FA8.a.a, gBgmBss_004B9FA8.a.b);
 }
 
-/* Bgm_Update_0_001D9680 */
 s32 Bgm_Update_0_001D9680(void) {
     S_Bgm_Update_0_001D9680 *s = &gBgmBss_004B9FA0.a;
     if (s->xC == 0) return -1;
@@ -259,7 +245,6 @@ s32 Bgm_Update_0_001D9680(void) {
     return 1;
 }
 
-/* Bgm_Stop_0_001D9710 */
 s32 Bgm_Stop_0_001D9710(void) {
     BgmState *s = (BgmState *)gBgmBss_004B9FA0.b;
     if (((BgmState *)gBgmBss_004B9FA0.b)->xC == 0) {
@@ -277,7 +262,6 @@ s32 Bgm_Stop_0_001D9710(void) {
     return 1;
 }
 
-/* Bgm_Resume_0_001D97A0 */
 s32 Bgm_Resume_0_001D97A0(void) {
     BgmState *s = ((BgmState *)gBgmBss_004B9FA0.b);
     if (gBgmBss_004B9FAC[0] == 7) {
@@ -292,7 +276,6 @@ s32 Bgm_Resume_0_001D97A0(void) {
     return 1;
 }
 
-/* Bgm_ApplyVolume_0_001D9820 */
 s32 Bgm_ApplyVolume_0_001D9820(u16 a, u16 b) {
     BgmState *s = (BgmState *)gBgmBss_004B9FA0.b;
     if (gBgmSbss_00202310 == 0) {
@@ -311,8 +294,9 @@ s32 Bgm_ApplyVolume_0_001D9820(u16 a, u16 b) {
     return 1;
 }
 
-/* Bgm_SetTrackParam_0_001D98D0 */
-s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5) {
+s32 Bgm_SetTrackParam_0_001D98D0(s32 i, void * p1_in, s32 p2, s32 p3, u16 p4, u16 p5) {
+    s32 p1 = (s32)p1_in;
+
     E *e;
     if (i < 0 || i >= 4) return 0;
     e = &gBgmBss_004B9F20[i];
@@ -327,12 +311,10 @@ s32 Bgm_SetTrackParam_0_001D98D0(s32 i, s32 p1, s32 p2, s32 p3, u16 p4, u16 p5) 
     return 1;
 }
 
-/* Bgm_UpdateWrap_0_001D9990 */
 void Bgm_UpdateWrap_0_001D9990(void) {
     Bgm_Tick_0_001D9A80();
 }
 
-/* Bgm_Init_0_001D99A0 */
 s32 Bgm_Init_0_001D99A0(void) {
     SndDrv_SetCallback_1_001D8320(3, (void *)Bgm_RpcCallback_0_001D9DC0);
     if (SndDrv_Call_2_001D85D0(3, 1, 0x10000) == 0) {
@@ -356,7 +338,6 @@ s32 Bgm_Init_0_001D99A0(void) {
     return 1;
 }
 
-/* Bgm_Tick_0_001D9A80 */
 static inline s32 stop_9710(void) {
     BgmState *s = (BgmState *)gBgmBss_004B9FA0.b;
     if (((BgmState *)gBgmBss_004B9FA0.b)->xC == 0) {
@@ -403,7 +384,6 @@ void Bgm_Tick_0_001D9A80(void) {
     }
 }
 
-/* Bgm_DmaChunk_0_001D9BC0 */
 s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx) {
     Dma *d = (Dma *)gBgmBss_004B9FC0; BgmState *s = (BgmState *)gBgmBss_004B9FA0.b;
     u32 i;
@@ -421,7 +401,6 @@ s32 Bgm_DmaChunk_0_001D9BC0(s32 src, s32 n, s32 dst, s32 idx) {
     return id != 0;
 }
 
-/* Bgm_RpcCallback_0_001D9DC0 */
 
 s32 *Bgm_RpcCallback_0_001D9DC0(u32 cmd, s32 *p, s32 unused, s32 *size)
 {

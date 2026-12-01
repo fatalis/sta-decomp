@@ -1,29 +1,19 @@
-#include "common.h"
 #include "game/math.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-#include "actor.h"
 #include "game/enemy.h"
+#include "game/player.h"
 typedef struct { u8 pad[0xC]; u16 xC; u16 xE; u8 pad10[2]; Flags8 f12; Flags8 f13; u8 pad14[0x2C]; } E40;
 typedef struct { u8 pad[0x40]; s32 x40; u8 pad44[0xC]; u8 x50; u8 pad51; Flags8 f52; u8 pad53[0x2D]; } E80;
 typedef struct { u8 pad[0x138]; Rec30b *x138; u8 pad13C[0x34]; E40 *x170; u8 pad174[0xC]; E80 *x180; } S;
 typedef struct { u8 pad[0x18]; Vec *o; } P;
-extern MtxF gMatrixFromData_001F2170;
-s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx);
-s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r);
-u8* Mdl_GetFrameData_0_001715B0(s32);
-P* Player_GetBodyState_1_001C9B60(void);
-void Player_GetPos_1_001C9410(void *);
-s32 MapColl_CapsuleCast_1_001B2800(S *, Word16 *, Float8 *, u16, s32, s32);
-f32 Vec_DistSqXZ_2_0015DEB0(void *, s32);
-f32 Vec_DistSq_3_0015DF20(void *, s32);
-u16* ActorList_NextB_0_001A5710(void);
-void Enemy_CopyPosition_2_00140470(u16 *, void *);
+extern Mtx gMatrixFromData_001F2170;
+void * Mdl_GetFrameData_0_001715B0(void *);
+s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, u8, u8);
 
-/* MapObj_CheckFacing_0_001B9610 */
 
 s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
     f32 v140[4];
@@ -40,8 +30,8 @@ s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
 
     s5 = &a->x180[idx];
     s4 = &a->x170[*(u16 *)((u8 *)a->x138 + idx * 0x30 + 0x18)];
-    s2 = Mdl_GetFrameData_0_001715B0(s5->x40);
-    p = Player_GetBodyState_1_001C9B60();
+    s2 = (u8 *)Mdl_GetFrameData_0_001715B0((void *)(s5->x40));
+    p = (P *)Player_GetBodyState_1_001C9B60();
     if (p == 0) return 0;
     if (!s5->f52.f.b3) return 0;
     if (s5->x50 & 3) return 0;
@@ -73,12 +63,11 @@ s32 MapObj_CheckFacing_0_001B9610(S *a, s32 idx) {
         sceVu0CopyVector(ray.a, p->o);
         sceVu0AddVector(ray.b, p->o, v130);
         memset(&res, 0, 0x40);
-        if (MapColl_CapsuleCast_1_001B2800(a, &res, &ray, idx, 6, 1)) return 1;
+        if (MapColl_CapsuleCast_1_001B2800((void *)(a), (void *)(&res), (void *)(&ray), idx, 6, 1)) return 1;
     }
     return 0;
 }
 
-/* MapObj_IsActorNear_0_001B9E00 */
 s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r) {
     f32 sp40[4];
     u16 *p;
@@ -86,9 +75,9 @@ s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r) {
     r = r * r;
     Player_GetPos_1_001C9410(sp40);
     if (arg1 != 0) {
-        if (Vec_DistSq_3_0015DF20(sp40, arg0) <= r) return 1;
+        if (Vec_DistSq_3_0015DF20((Vec *)(sp40), (Vec *)(arg0)) <= r) return 1;
     } else {
-        if (Vec_DistSqXZ_2_0015DEB0(sp40, arg0) <= r) return 1;
+        if (Vec_DistSqXZ_2_0015DEB0((Vec *)(sp40), (Vec *)(arg0)) <= r) return 1;
     }
     p = ActorList_NextB_0_001A5710();
     if (p != NULL) {
@@ -96,9 +85,9 @@ s32 MapObj_IsActorNear_0_001B9E00(s32 arg0, s32 arg1, f32 r) {
             if (*p != 0) {
                 Enemy_CopyPosition_2_00140470(p, sp40);
                 if (arg1 != 0) {
-                    if (Vec_DistSq_3_0015DF20(sp40, arg0) <= r) return 1;
+                    if (Vec_DistSq_3_0015DF20((Vec *)(sp40), (Vec *)(arg0)) <= r) return 1;
                 } else {
-                    if (Vec_DistSqXZ_2_0015DEB0(sp40, arg0) <= r) return 1;
+                    if (Vec_DistSqXZ_2_0015DEB0((Vec *)(sp40), (Vec *)(arg0)) <= r) return 1;
                 }
             }
             p = ActorList_NextTargetable_0_001A5660();

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game/gfx.h"
 extern s32 gScreenFxBeginSbss_00201EF0;
 extern s32 gScreenFxDrawSbss_00201EF4;
 extern s32 gScreenFxBeginSbss_00201EEC;
@@ -8,7 +8,6 @@ extern u32 gScreenFxDrawSbss_00201F00;
 extern u32 gScreenFxBeginSbss_00201F04;
 extern u32 gScreenFxBeginSbss_00201F08;
 extern u8 gScreenFxBeginSbss_00201F0C;
-void ScreenFx_DrawCopy_0_00132190(s32 w, s32 h);
 
 void ScreenFx_Begin_0_001329D0(s32 n, s32 w, s32 h) {
     if (!gScreenFxBeginSbss_00201F0C) {

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/fx.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
@@ -8,7 +7,7 @@ typedef struct { f32 f0; u8 pad4[8]; union { s32 w; struct { B8 c; B8 d; } b; } 
 typedef struct { u16 x0; u16 x2; u8 pad4[0x24]; } E2;
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
 void Attack_HandleSfxEvent_1_001D3810(FxParticle *, u8, E2 *, Mtx *, Actor *, s32, s32);
-u32 Rand_Next_3_0015ED20(void);
+s32 Rand_Next_3_0015ED20(void);
 
 static inline u8 flags(Ent *e) {
     u8 r = 0;
@@ -97,7 +96,7 @@ s32 Attack_SpawnHitEffect_1_001D2CB0(FxParticle *o, Actor *a, s32 a2, Vec *pos, 
                  * straight to the loop exit, and the second compare keeps
                  * its local `bc1t .+2`. Two statements (res = a; if (res)
                  * break; res = b;) send the second bc1t to the exit. */
-                res = 100.0f <= f->f0 || 100.0f * (1.5259022e-05f * (f32)(Rand_Next_3_0015ED20() & 0xFFFF)) < f->f0;
+                res = 100.0f <= f->f0 || 100.0f * (1.5259022e-05f * (f32)((u32)Rand_Next_3_0015ED20() & 0xFFFF)) < f->f0;
                 break;
             }
         }

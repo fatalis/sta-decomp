@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/core.h"
 typedef ResNode Node;
 

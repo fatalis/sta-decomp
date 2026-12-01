@@ -1,20 +1,14 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/gfx_types.h"
 #include "sdk/libvu0.h"
+#include "game/math.h"
 typedef struct { u16 n; u16 idx[64]; } G;
 typedef struct { char pad[0x50]; unsigned char b0 : 1; unsigned char b1 : 1; char pad2[0xF]; } BF;
-extern TextColourSlot gTextColourBss_0030D9A0[256];
+extern TextColourSlot gTextColourBss_0030D9A0[];
 extern s8 gGlowInitBss_0030D180[];
-void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4);
-void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1);
-s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3);
-Qword* GsPkt_Alloc_3_00154A80(s32);
-f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 
-/* Glow_OffsetAll_0_0015D5A0 */
 void Glow_OffsetAll_0_0015D5A0(f32 *d)
 {
     s32 i;
@@ -28,7 +22,6 @@ void Glow_OffsetAll_0_0015D5A0(f32 *d)
     }
 }
 
-/* Glow_Reset_0_0015D650 */
 
 void Glow_Reset_0_0015D650(void) {
     s32 i;
@@ -56,7 +49,6 @@ void Glow_Reset_0_0015D650(void) {
     }
 }
 
-/* Glow_GetParams_0_0015D760 */
 
 void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
     u8 *temp_16;
@@ -72,7 +64,6 @@ void Glow_GetParams_0_0015D760(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg
     }
 }
 
-/* Glow_SetParams_0_0015D800 */
 
 void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fparg1) {
     f32 var_f21;
@@ -100,7 +91,6 @@ void Glow_SetParams_0_0015D800(s32 arg0, u8 *arg1, u8 *arg2, f32 fparg0, f32 fpa
     M2C_FIELD(temp_16, f32 *, 0x58) = var_f21;
 }
 
-/* Glow_DrawList_0_0015D900 */
 
 s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
     s32 i;
@@ -120,7 +110,7 @@ s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
         k = 0x3C;
         do {
             base = ((u8 *)gTextColourBss_0030D9A0) + *q * 0x60;
-            p = GsPkt_Alloc_3_00154A80(1);
+            p = (Qword *)GsPkt_Alloc_3_00154A80(1);
             t.q = 0;
             t.w[0] = 0x30000002;
             t.w[1] = (u32)(base + gSfxAllSbss_00201F2C * 0x20);
@@ -136,7 +126,6 @@ s32 Glow_DrawList_0_0015D900(s32 n, s32 *ids) {
     return cnt;
 }
 
-/* Glow_FindNear_0_0015DA00 */
 
 s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     s32 j;
@@ -168,7 +157,6 @@ s32 Glow_FindNear_0_0015DA00(s64 arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     return n;
 }
 
-/* Glow_Enable_0_0015DB60 */
 
 void Glow_Enable_0_0015DB60(s32 arg0) {
     BF *t = &gTextColourBss_0030D9A0[arg0];

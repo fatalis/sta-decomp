@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 extern GsTextState *gGsText_00201E5C;
 #define BIT 0x1000000000000ULL

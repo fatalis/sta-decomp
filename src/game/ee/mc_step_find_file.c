@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 #include "sdk/libmc.h"
 typedef struct { char pad[0x80]; s32 x80; s32 x84; s32 x88; s32 x8c; s32 pad90[2]; s32 x98; s32 x9c; s32 xa0; } MC;

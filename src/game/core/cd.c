@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 void memset(s32 *, s32, s32);        /* extern */
 s32 sceCdInit(s32);                             /* extern */

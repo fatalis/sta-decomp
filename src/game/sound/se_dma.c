@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "sdk/string.h"
@@ -31,9 +30,6 @@ extern s32 gSeDmaBss_004BAA20[0x2] __attribute__((section(".bss"))) __attribute_
 extern s32 gSeDmaBss_004BAA44[];
 extern s32 gSeDmaBss_004BAA54[];
 extern s32 gSeDmaBss_004BAA58[];
-s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz);
-s32 Se_FindFreeSlot_0_001DB6B0(void);
-void Se_ParseVoiceMap_0_001DBD20(u8 *a);
 u32 sceSifAllocIopHeap(u32);
 s32 sceSifDmaStat(u32);
 s32 sceSifSetDma(void *, s32);
@@ -44,14 +40,8 @@ s32 sceSifSetDma(void *, s32);
 /* Se_UploadBankB_1_001DB510___ */
 /* Se_UploadBankB_1_001DB510__ */
 
-/* Se_UploadBankB_1_001DB510_ */
 
-/* Se_UploadBankB_1_001DB510_ */
-/* Se_UploadBankB_1_001DB510 */
 
-/* Se_UploadBankB_1_001DB510 */
-/* Se_UploadBankB_1_001DB510 */
-/* Se_UploadBankB_1_001DB510 */
 s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
 {
     E_Se_UploadBankB_1_001DB510 *e;
@@ -99,7 +89,6 @@ s32 Se_UploadBankB_1_001DB510(s32 i, s32 a1, u32 sz)
     return ret;
 }
 
-/* Se_FindFreeSlot_0_001DB6B0 */
 s32 Se_FindFreeSlot_0_001DB6B0(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -109,7 +98,6 @@ s32 Se_FindFreeSlot_0_001DB6B0(void) {
     return i;
 }
 
-/* Se_SendCommand_0_001DB700 */
 void Se_SendCommand_0_001DB700(u32 a, u32 b)
 {
     u32 t[2] = { 0 };
@@ -117,7 +105,6 @@ void Se_SendCommand_0_001DB700(u32 a, u32 b)
     SndDrv_CallArgs_2_001D8680(4, 1, 0x10700, t[0], t[1]);
 }
 
-/* Se_Stop_0_001DB780 */
 void Se_Stop_0_001DB780(void) {
     if ((*D_004BAA36) != 0) {
         SndDrv_Call_2_001D85D0(4, 1, 0x600);
@@ -129,7 +116,6 @@ void Se_Stop_0_001DB780(void) {
     }
 }
 
-/* Se_Start_0_001DB7F0 */
 /* Turn a sound channel's output on once; the same shape as Strm_DrvInit_0_001D8E30
  * and KFIV's SoundDriver_EnableOutput (kfiv-decomp src/game/sound/sound.c). */
 
@@ -141,7 +127,6 @@ void Se_Start_0_001DB7F0(void)
     }
 }
 
-/* Se_DmaStep_1_001DB830 */
 
 s32 Se_DmaStep_1_001DB830(void) {
     if (gSeDmaBss_004BAA58[0] == 0) return 1;
@@ -171,7 +156,6 @@ s32 Se_DmaStep_1_001DB830(void) {
     return 0;
 }
 
-/* Se_DmaBegin_1_001DB9B0 */
 
 s32 Se_DmaBegin_1_001DB9B0(u32 arg0, s32 arg1, s32 arg2) {
     (*gSeDmaBss_004BAA44) = arg1;
@@ -198,7 +182,6 @@ s32 Se_DmaBegin_1_001DB9B0(u32 arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-/* Se_Init_1_001DBAC0 */
 
 s32 Se_Init_1_001DBAC0(void) {
     M *m;
@@ -265,12 +248,12 @@ s32 Se_Init_1_001DBAC0(void) {
     return 0;
 }
 
-/* Se_ParseVoiceMap_0_001DBD20 */
-void Se_ParseVoiceMap_0_001DBD20(u8 *a) {
+void Se_ParseVoiceMap_0_001DBD20(s32 a_in) {
+    u8 * a = (u8 *)a_in;
+
     s32 n = *a; u8 *p = a + 1; while (n--) { u8 i = p[0]; u8 j = p[1]; s8 c = p[2]; E *e = &((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->e[i]; p += 3; if (c >= 0) { e->b = j; e->a = c; e->c = 1; ((View_Se_ParseVoiceMap_0_001DBD20 *)D_004BA500)->t[j][e->a] = i; } else { e->c = -1; e->b = -1; } }
 }
 
-/* Se_QueueCommand_1_001DBDB0 */
 void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...) {
     s32 i;
     va_list ap;
@@ -281,7 +264,6 @@ void Se_QueueCommand_1_001DBDB0(u8 c, s32 n, ...) {
     gSeFlushBss_004BA0E0[0]++;
 }
 
-/* Se_VolumeCurveA_0_001DBEA0 */
 s16 Se_VolumeCurveA_0_001DBEA0(s32 a) {
     s32 m;
     s32 i;
@@ -321,7 +303,6 @@ s16 Se_VolumeCurveA_0_001DBEA0(s32 a) {
     return 0;
 }
 
-/* Se_VolumeCurveB_0_001DC0F0 */
 s16 Se_VolumeCurveB_0_001DC0F0(s32 a) {
     s32 m = a & 0x1FF;
     s32 i = m >> 2;

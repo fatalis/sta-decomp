@@ -1,7 +1,6 @@
-#include "common.h"
 #include "sdk/math.h"
+#include "game/math.h"
 
-extern f32 gAngleBBss_00270560[629];
 
 void CosTable_Init_3_00146C00(void)
 {

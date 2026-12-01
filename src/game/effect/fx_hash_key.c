@@ -13,7 +13,10 @@ static inline u32 mix(u32 hash, u32 word) {
     return hash;
 }
 
-u32 Fx_HashKey_1_00164A60(u32 hash, u32 *block, u32 *tail) {
+u32 Fx_HashKey_1_00164A60(u32 hash, u8 * block_in, s32 tail_in) {
+    u32 * block = (u32 *)block_in;
+    u32 * tail = (u32 *)tail_in;
+
     s32 i;
 
     for (i = 0; i < KEY_WORDS; i++) {

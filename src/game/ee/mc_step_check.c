@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 #include "sdk/libmc.h"
 typedef struct { s32 type[8]; s32 free[8]; s32 format[8]; s32 res[8]; s32 port; s32 slot; s32 x88; s32 step; s32 x90; s32 x94; s32 err; s32 retry; } T;

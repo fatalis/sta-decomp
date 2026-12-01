@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 #include "sdk/libmc.h"
 s32 sceMcMkdir(s32, s32, s32);

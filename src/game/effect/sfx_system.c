@@ -1,13 +1,12 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/math.h"
-#include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/model.h"
 typedef struct Node { s32 id; s32 next; u32 lo:8; u32 child:24; u16 pC; u16 cnt; s32 p10[3]; s32 size; } Node;
 typedef struct { s32 a, b, c, size; } Hdr;
 typedef struct {
@@ -20,28 +19,21 @@ typedef struct {
     u8 pad10[8];
     s32 x18;
 } Chk;
-extern void *gSfxSystemSbss_00201FC0;
+extern FxParticle * gSfxSystemSbss_00201FC0;
 extern FxLink *gSfxSystemSbss_00201FD4;
-extern s16 gSfxSystemSbss_00201FD8;
-extern s8 gSfxBss_003406D0[];
+extern u16 gSfxSystemSbss_00201FD8;
+extern u8 gSfxBss_003406D0[0x10];
 extern FxInstance gSfxSystemBss_003407E0[];
 extern s32 gSoundBankLoadBss_00222B64[];
-extern s8 gSfxSystemBss_0042D850[0x30];
 extern s8 gSfxAllBss_0042D7E0[];
 extern s8 *gSfxAllSbss_00201FD0;
-extern s32 gSfxSystemSbss_00201FE8;
-extern u8 gSfxSystemBss_003406E0[0x100];
-s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *base, Node *n, s8 idx, FxNode *tbl);
-s32 Sfx_InitSystem_1_0016AD10(s32 a0, u32 a1, s32 a2);
+extern s32 * gSfxSystemSbss_00201FE8;
+extern s32 gSfxSystemBss_003406E0[];
 void Sfx_LoadSystemStam_1_0016AE30(void);
-void Pool_Init_2_00128A60(void *, s32, s32, s32);
-s32 Mdl_InitPool_0_00174620(void *, void *);
-void Arc_LoadFile_2_00159DD0(s32, s8 *, void *, s32 *);
-void Sfx_LoadStam_1_00169D70(Chk **, void *, s32);
-void Tex_RegisterTtix_0_00178080(Chk **);
-u32 Pool_GetBlockUsable_1_00128830(void *p);
+void Pool_Init_2_00128A60(void *, void *, void *, u32);
+void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
+s32 Sfx_LoadStam_1_00169D70(s32 *, Blk **, u32);
 
-/* Sfx_BuildNodeTree_0_0016A9D0 */
 static inline s32 hend(Hdr *h) { return (s32)h + 0x10 + ((h->size + 0xF) & ~0xF); }
 s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *base, Node *n, s8 idx, FxNode *tbl) {
     Node *c = (Node *)((s8 *)n + n->child);
@@ -70,7 +62,6 @@ s8 Sfx_BuildNodeTree_0_0016A9D0(s8 *base, Node *n, s8 idx, FxNode *tbl) {
     return idx;
 }
 
-/* Sfx_ClearAll_1_0016AB50 */
 void Sfx_ClearAll_1_0016AB50(void) {
     s32 i;
     FxInstance *e;
@@ -101,12 +92,11 @@ void Sfx_ClearAll_1_0016AB50(void) {
     memset(gSfxSystemBss_003407E0, 0, sizeof(FxInstance) * 0x100);
 }
 
-/* Sfx_InitSystem_1_0016AD10 */
 
 s32 Sfx_InitSystem_1_0016AD10(s32 a0, u32 a1, s32 a2) {
     s32 t;
-    Pool_Init_2_00128A60(gSfxSystemBss_0042D850, gSoundBankLoadBss_00222B64[0], gSoundBankLoadBss_00222B84[0], 0x200);
-    if (!Mdl_InitPool_0_00174620(gSfxAllBss_0042D7E0, gSfxSystemBss_0042D850)) {
+    Pool_Init_2_00128A60((void *)(gSfxSystemBss_0042D850), (void *)(gSoundBankLoadBss_00222B64[0]), (void *)(gSoundBankLoadBss_00222B84[0]), 0x200);
+    if (!(s32)Mdl_InitPool_0_00174620(gSfxAllBss_0042D7E0, gSfxSystemBss_0042D850)) {
         return 0;
     }
     ((s8 *)gSfxSystemSbss_00201FC0) = (s8 *)a0;
@@ -122,7 +112,6 @@ s32 Sfx_InitSystem_1_0016AD10(s32 a0, u32 a1, s32 a2) {
     return 1;
 }
 
-/* Sfx_LoadSystemStam_1_0016AE30 */
 
 void Sfx_LoadSystemStam_1_0016AE30(void) {
     Chk * b;
@@ -145,7 +134,6 @@ void Sfx_LoadSystemStam_1_0016AE30(void) {
     Tex_RegisterTtix_0_00178080(((Chk **)gSfxSystemSbss_00201FE8));
 }
 
-/* Sfx_ListInsert_0_0016AF40 */
 
 void Sfx_ListInsert_0_0016AF40(u16 a0, u16 id, s32 which) {
     u16 *h;
@@ -179,7 +167,6 @@ void Sfx_ListInsert_0_0016AF40(u16 a0, u16 id, s32 which) {
     ((FxParticle *)gSfxSystemSbss_00201FC0)[id].dead = 0;
 }
 
-/* Sfx_ListAlloc_0_0016B0F0 */
 
 u16 Sfx_ListAlloc_0_0016B0F0(u16 a0, s32 which) {
     u16 *h;
@@ -204,13 +191,11 @@ u16 Sfx_ListAlloc_0_0016B0F0(u16 a0, s32 which) {
     return id;
 }
 
-/* Sfx_SetOwnerFlag_0_0016B200 */
 void Sfx_SetOwnerFlag_0_0016B200(FxInstance *o, int v)
 {
     o->header->b3 = v;
 }
 
-/* Sfx_GetFreeSlots_1_0016B230 */
 
 u16 Sfx_GetFreeSlots_1_0016B230(void)
 {

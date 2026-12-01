@@ -1,5 +1,4 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/data.h"
 #include "game/player.h"
 #include "game/ui.h"
@@ -8,28 +7,22 @@ typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
 extern Rec20a gStorageDrawData_001F32F0;
-void Storage_Draw_0_001A30E0(u8 *arg0);
 void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f);
-void Storage_Open_0_001A32A0(Word1 *p);
 void Storage_Update_0_001A3380(S *arg0);
 void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2);
 void Text_Draw_2_001875C0(s32, s32, u32, f32, f32, f32);
-s32 Msg_GetText_2_00195B10(s32);
-s8* PlayerData_Get_2_001C9BA0(void);
-s8* Player_GetBodyState_1_001C9B60(void);
+void * Msg_GetText_2_00195B10(int);
+void * PlayerData_Get_2_001C9BA0(void);
 void Menu_DrawStatRing_0_00186440(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD_0_00185510(f32, s8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
-void UiAnim_SetColor_0_0017F890(s32, Rec20a *, Rec1ca *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Snd_PlaySe_3_00131600(s32, s32);
 
-/* Storage_Draw_0_001A30E0_ */
 
-/* Storage_Draw_0_001A30E0 */
 
-void Storage_Draw_0_001A30E0(u8 *arg0) {
+void Storage_Draw_0_001A30E0(u8 * arg0) {
     ColorWord c;
 
     Menu_SetFlags_0_0018A310(0xC);
@@ -40,19 +33,17 @@ void Storage_Draw_0_001A30E0(u8 *arg0) {
         gStorageDrawSdata_00201D90 = Approachf_3_00187770(gStorageDrawSdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (D_004A4350[0] >= 0) {
-            Text_Draw_2_001875C0(Msg_GetText_2_00195B10(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
+            Text_Draw_2_001875C0((s32)Msg_GetText_2_00195B10(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
         }
     } else {
         gStorageDrawSdata_00201D90 = Approachf_3_00187770(gStorageDrawSdata_00201D90, -2.99f, 3.5f);
     }
 }
 
-/* Storage_DrawStatus_0_001A31E0 */
-void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get_2_001C9BA0(); a = Player_GetBodyState_1_001C9B60(); b = PlayerData_Get_2_001C9BA0(); if (Player_Exists_3_001C9BF0()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing_0_00186440(f, p, q, 0, 0); Menu_DrawRingD_0_00185510(f, b); Menu_SetOffset_0_00185B30(0, 0); Menu_DrawRingE_0_00185B40(f, a); UiAnim_UpdateAll_1_0017F5C0(); Menu_DrawFrame_0_00185390(f, 1, 4, D_004A4350[0]); }
+void Storage_DrawStatus_0_001A31E0(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get_2_001C9BA0(); a = (s8 *)Player_GetBodyState_1_001C9B60(); b = PlayerData_Get_2_001C9BA0(); if (Player_Exists_3_001C9BF0()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing_0_00186440(f, p, q, 0, 0); Menu_DrawRingD_0_00185510(f, b); Menu_SetOffset_0_00185B30(0, 0); Menu_DrawRingE_0_00185B40(f, a); UiAnim_UpdateAll_1_0017F5C0(); Menu_DrawFrame_0_00185390(f, 1, 4, D_004A4350[0]); }
 
-/* Storage_Open_0_001A32A0 */
 
-void Storage_Open_0_001A32A0(Word1 *p) {
+void Storage_Open_0_001A32A0(Word1 * p) {
     Rec20a q;
     Rec1ca a;
 
@@ -79,7 +70,6 @@ void Storage_Open_0_001A32A0(Word1 *p) {
 
 static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget_1_0017F470(v, i, k); }
 
-/* Storage_Update_0_001A3380 */
 
 void Storage_Update_0_001A3380(S *arg0) {
     s32 temp_v1;
@@ -125,7 +115,6 @@ void Storage_Update_0_001A3380(S *arg0) {
     arg0->input = 0;
 }
 
-/* StorageProc_Pos_0_001A3500 */
 void StorageProc_Pos_0_001A3500(s32 arg0, void *arg1, void *arg2) {
     void *sp4C;
 

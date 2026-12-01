@@ -1,16 +1,11 @@
-#include "common.h"
 #include "game/math.h"
+#include "game/ui.h"
 
-typedef struct {
-    u32 count;
-    u8 *entries;
-} UiElementList;
 
 typedef struct { M2 matrix; f32 padding[2]; } UiIdentityData;
 
 extern UiIdentityData gUiDrawElemData_001F2790;
 
-void Ui_DrawSprite_2_00181680(s32, f32 *, f32 *, u8 *, f32 *, s32);
 
 #define PACK_CHANNEL(channel, index) do {                       \
     if ((channel) < 0) (channel) = 0;                           \

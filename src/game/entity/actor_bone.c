@@ -1,14 +1,7 @@
-#include "common.h"
 #include "game/data.h"
-#include "actor.h"
-#include "game/mdl.h"
 #include "game/entity.h"
 typedef struct { f32 a[8]; f32 v[4]; f32 b[4]; } T;
 extern Mtx gMatrixFromData_001F2170;
-s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out);
-void Actor_GetDirNormalized_0_00146570(void *a, f32 *v);
-void Actor_GetDir_1_001465C0(void *a, f32 *v);
-MdlBone* Actor_GetBone_0_001468F0(Actor *a, u8 idx);
 void sceVu0CopyVector(void *, void *);
 void Mtx_AxisAngle_2_0015EBB0(f32, Mtx *, Vec *);
 void sceVu0MulMatrix(Mtx *, Mtx *, MdlBone *);
@@ -17,9 +10,11 @@ void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
 void sceVu0CopyMatrix(Mtx *, Mtx *);
 
-/* Actor_GetBoneWorldMatrix_0_001464A0 */
 
-s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out) {
+s32 Actor_GetBoneWorldMatrix_0_001464A0(s32 a_in, u8 idx, void * out_in) {
+    Actor * a = (Actor *)a_in;
+    Mtx * out = (Mtx *)out_in;
+
     Mtx m;
     Vec v;
     MdlInst *h;
@@ -36,10 +31,8 @@ s32 Actor_GetBoneWorldMatrix_0_001464A0(Actor *a, u8 idx, Mtx *out) {
     return 0;
 }
 
-/* Actor_GetDirNormalized_0_00146570 */
 
-void Actor_GetDirNormalized_0_00146570(void *a, f32 *v)
-{
+void Actor_GetDirNormalized_0_00146570(Actor * a, f32 * v) {
     T t;
     Actor_BuildRotMatrix_0_00146600(a, (void *)&t);
     sceVu0CopyVector(v, t.v);
@@ -47,16 +40,13 @@ void Actor_GetDirNormalized_0_00146570(void *a, f32 *v)
     sceVu0Normalize(v, v);
 }
 
-/* Actor_GetDir_1_001465C0 */
 
-void Actor_GetDir_1_001465C0(void *a, f32 *v)
-{
+void Actor_GetDir_1_001465C0(void * a, f32 * v) {
     T t;
     Actor_BuildRotMatrix_0_00146600(a, (void *)&t);
     sceVu0CopyVector(v, t.v);
 }
 
-/* Actor_BuildRotMatrix_0_00146600 */
 
 void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m) {
     ActorCtl *s;
@@ -71,8 +61,10 @@ void Actor_BuildRotMatrix_0_00146600(Actor *a, Mtx *m) {
     }
 }
 
-/* Actor_GetBone_0_001468F0 */
-MdlBone *Actor_GetBone_0_001468F0(Actor *a, u8 idx) {
+MdlBone * Actor_GetBone_0_001468F0(s32 a_in, u32 idx_in) {
+    Actor * a = (Actor *)a_in;
+    u8 idx = (u8)idx_in;
+
     MdlInst *h;
     h = a->body->ctl.inst;
     return &((MdlBone *)((u8 *)((s32)h + 0x40) + gSfxAllSbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];

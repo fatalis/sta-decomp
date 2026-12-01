@@ -1,12 +1,11 @@
-#include "common.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-u16 *ActorList_Next_2_001A5460(s32 *);
+#include "game/map.h"
+#include "game/math.h"
+#include "game/enemy.h"
+void * ActorList_Next_2_001A5460(void *);
 s32 Enemy_IsBusy_0_0013EE40(u16 *);
-Vec *Enemy_Ptr6F0_1_0013FFA0(u16 *);
 f32 Vec_Distance_3_00146940(Vec *, Vec *);
-void Vec_GetYawPitchBetween_1_00146310(Vec *, Vec *, Vec *, f32 *, f32 *);
-s32 Map_LineTest_1_001470F0(Vec *, Vec *, u8, s32, s32, Vec *);
 
 u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
     f32 yawError;
@@ -32,7 +31,7 @@ u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f
     target = NULL;
     bestScore = 65535.0f;
     iterator = 0;
-    enemy = ActorList_Next_2_001A5460(&iterator);
+    enemy = (u16 *)ActorList_Next_2_001A5460((void *)(&iterator));
     sceVu0Normalize(&normalizedDir, dir);
     if (enemy != NULL) {
         do {
@@ -64,7 +63,7 @@ u16 *Proj_FindEnemyInCone_0_00146EF0(Vec *pos, Vec *dir, s32 checkLineOfSight, f
                     }
                 }
             }
-            enemy = ActorList_Next_2_001A5460(&iterator);
+            enemy = (u16 *)ActorList_Next_2_001A5460((void *)(&iterator));
         } while (enemy != NULL);
     }
     return target;

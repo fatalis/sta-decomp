@@ -1,13 +1,12 @@
-#include "common.h"
 #include "game/mdl.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-MdlInst **Pool_Alloc_3_001288C0(s32, s32);
-void Pool_ArrayAppend_0_001535B0(s32 *, s8 *);
+#include "game/core.h"
+void * Pool_Alloc_3_001288C0(void *, s32);
 extern Mtx gMdlCreateInstanceData_001F2340[];
 
-MdlInst **Mdl_CreateInstance_0_00174230(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
+MdlInst ** Mdl_CreateInstance_0_00174230(s32 * pool, MdlRes ** sourceHandle, s32 firstNode, s32 count) {
     s8 *entry;
     s32 nodeCount;
     MdlInst *instance;
@@ -36,7 +35,7 @@ MdlInst **Mdl_CreateInstance_0_00174230(s32 *pool, MdlRes **sourceHandle, s32 fi
     }
     FlushCache(0);
     size = (nodeCount * 0x140 + 0x200) * 2 + 0x40;
-    instanceHandle = Pool_Alloc_3_001288C0(*pool, size);
+    instanceHandle = (MdlInst **)Pool_Alloc_3_001288C0((void *)(*pool), size);
     entry = (s8 *)instanceHandle;
     if (instanceHandle == NULL) {
         return NULL;

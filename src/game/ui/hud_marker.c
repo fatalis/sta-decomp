@@ -1,18 +1,13 @@
-#include "common.h"
 #include "m2c.h"
 #include "actor.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/core.h"
 extern u8 gHudMarkerBss_004B4BE0[0x60];
-void Hud_RandomizeMarker_0_001BC170(u8 *col);
-void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1);
 s32 rand(void);
-u32 Rand_Next_3_0015ED20(void);
-s32 Game_GetFlag54b6_0_001A9410(void);
+s32 Rand_Next_3_0015ED20(void);
 
-/* Hud_ResetMarkers_0_001BC0E0 */
 void Hud_ResetMarkers_0_001BC0E0(void)
 {
     s32 i;
@@ -28,7 +23,6 @@ void Hud_ResetMarkers_0_001BC0E0(void)
     }
 }
 
-/* Hud_RandomizeMarker_0_001BC170 */
 
 void Hud_RandomizeMarker_0_001BC170(u8 *col) {
     s32 i;
@@ -50,7 +44,6 @@ void Hud_RandomizeMarker_0_001BC170(u8 *col) {
     }
 }
 
-/* Hud_AddMarker_0_001BC320 */
 s32 D_001F38C0[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000, -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
 
 void Hud_AddMarker_0_001BC320(f32 *a0, s32 a1) {

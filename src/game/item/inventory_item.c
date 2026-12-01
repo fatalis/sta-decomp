@@ -1,8 +1,9 @@
-#include "common.h"
 #include "m2c.h"
 #include "game/item.h"
 #include "game/save.h"
 #include "sdk/string.h"
+
+typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x90 - 0xC]; } Rec90a;
 typedef struct { s8 pad[0xA]; u16 xA; s8 pad2[0x29 - 0xC]; u8 type; u8 cnt; s8 pad3[0x90 - 0x2B]; } A_Inventory_Consume_0_001CBA80;
 typedef struct { u8 x0, x1, hi, lo; } BE;
 typedef struct { s8 pad[0xA0]; BE e[1]; } B_Inventory_Consume_0_001CBA80;
@@ -17,26 +18,17 @@ typedef struct { char p[2]; u8 b; char q; } E_Inventory_GetFlag_0_001CC060;
 typedef struct { char pad[0xA0]; E_Inventory_GetFlag_0_001CC060 e[0x400]; } T_Inventory_GetFlag_0_001CC060;
 typedef struct { u8 pad[0xA]; u16 xA; u8 pad2[0x2B-0xC]; u8 x2B; u8 pad3[0x90-0x2C]; } E_Inventory_CountItem_0_001CC0C0;
 typedef struct { u8 a,b,c,d; } T4;
-void Inventory_Give_0_001CBCD0(s32 a0);
-s32 Inventory_CanCarry_0_001CBE40(s16 i);
-void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v);
-u8 Inventory_GetFlag_0_001CC060(s16 i);
-s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1);
-void *Item_GetTable_1_001AFC90(void);
-B_Inventory_Consume_0_001CBA80* PlayerData_Get_2_001C9BA0(void);
+ItemDefinition * Item_GetTable_1_001AFC90(void);
+void * PlayerData_Get_2_001C9BA0(void);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Save_SetItemBit_1_001A9B90(s32);
-s32 Inventory_GetSlotCount_0_001AA6D0(s16);
-s32 Inventory_GetSlotFlag_0_001AA6B0(s16);
 
-/* Inventory_RemoveOne_1_001CBA60 */
 
 void Inventory_RemoveOne_1_001CBA60(s16 x)
 {
     Inventory_ChangeCount_1_001CBED0(1, x, 0);
 }
 
-/* Inventory_Consume_0_001CBA80 */
 static inline s32 getVal(s16 idx) {
     A_Inventory_Consume_0_001CBA80 *a = Item_GetTable_1_001AFC90();
     B_Inventory_Consume_0_001CBA80 *b = PlayerData_Get_2_001C9BA0();
@@ -61,7 +53,6 @@ void Inventory_Consume_0_001CBA80(s16 idx, u8 n) {
     }
 }
 
-/* Inventory_HasItem_0_001CBC20 */
 
 s32 Inventory_HasItem_0_001CBC20(s16 i)
 {
@@ -74,7 +65,6 @@ s32 Inventory_HasItem_0_001CBC20(s16 i)
     return 0;
 }
 
-/* Inventory_Give_0_001CBCD0 */
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 static inline s32 cls(s32 x) {
     switch (x) {
@@ -114,7 +104,6 @@ void Inventory_Give_0_001CBCD0(s32 a0) {
     }
 }
 
-/* Inventory_CanCarry_0_001CBE40 */
 static inline s32 get(s16 i) {
     B_Inventory_CanCarry_0_001CBE40 *b = PlayerData_Get_2_001C9BA0();
     s32 t;
@@ -122,13 +111,14 @@ static inline s32 get(s16 i) {
     t = b->e[i].hi + 1;
     return !(t < 0) && t < 100;
 }
-s32 Inventory_CanCarry_0_001CBE40(s16 i) {
+s32 Inventory_CanCarry_0_001CBE40(s32 i_in) {
+    s16 i = (s16)i_in;
+
     Rec90a *a = Item_GetTable_1_001AFC90();
     if (i < 0 || i >= 0x400) return 0;
     return get(i);
 }
 
-/* Inventory_ChangeCount_1_001CBED0 */
 
 void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
     B_Inventory_ChangeCount_1_001CBED0 *b; Rec90a *a; s16 i;
@@ -153,17 +143,14 @@ void Inventory_ChangeCount_1_001CBED0(s32 idx, s32 n, s32 v) {
     if (i == 1) b->xC = ((u8 *)b)[0xA6];
 }
 
-/* Inventory_GetFlag_0_001CC060 */
 
-u8 Inventory_GetFlag_0_001CC060(s16 i)
-{
+s32 Inventory_GetFlag_0_001CC060(s16 i) {
     T_Inventory_GetFlag_0_001CC060 *t = PlayerData_Get_2_001C9BA0();
     if (i < 0 || i >= 0x400)
         return 0;
     return t->e[i].b;
 }
 
-/* Inventory_CountItem_0_001CC0C0 */
 static inline E_Inventory_CountItem_0_001CC0C0 *gt(E_Inventory_CountItem_0_001CC0C0 *b, s32 i) { return &b[i]; }
 
 s32 Inventory_CountItem_0_001CC0C0(s32 arg0, s32 arg1) {

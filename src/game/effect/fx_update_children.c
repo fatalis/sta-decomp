@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/fx.h"
 
 
@@ -6,7 +5,7 @@
 
 
 
-void Fx_EvalTrackB_1_00162CE0(FxSample *, FxEmitter *, f32);
+void Fx_EvalTrackB_1_00162CE0(s8 *, FxEmitter *, f32);
 s32 Fx_SpawnBurst_1_00162F30(FxParticle *, s32, FxInstance *, FxEmitter *, FxSample *, FxNode *, s32);
 
 static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emitted) {
@@ -56,7 +55,7 @@ void Fx_UpdateChildren_1_00162700(FxInstance *manager, s32 index, f32 dt) {
     if (track->curveMask != 0) {
         evaluated = channel->sample;
         sample = &evaluated;
-        Fx_EvalTrackB_1_00162CE0(&evaluated, track, manager->time);
+        Fx_EvalTrackB_1_00162CE0((s8 *)(&evaluated), (FxEmitter *)(track), manager->time);
     } else {
         sample = &channel->sample;
     }
@@ -87,7 +86,7 @@ void Fx_UpdateChildrenEx_1_001629E0(FxParticle *owner, s32 index, s32 depth, f32
     if (track->curveMask != 0) {
         evaluated = channel->sample;
         sample = &evaluated;
-        Fx_EvalTrackB_1_00162CE0(&evaluated, track, owner->time);
+        Fx_EvalTrackB_1_00162CE0((s8 *)(&evaluated), (FxEmitter *)(track), owner->time);
     } else {
         sample = &channel->sample;
     }

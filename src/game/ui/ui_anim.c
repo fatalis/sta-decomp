@@ -1,14 +1,13 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/sound.h"
-#include "game/ui_types.h"
 #include "game/input.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
+#include "game/core.h"
 typedef struct { u32 n; Rec40l *items; } List_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { u8 pad[0x10]; List_Ui_DrawItemIconEx_0_0017EDC0 *list; } Res_Ui_DrawItemIconEx_0_0017EDC0;
 typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; u8 pad30[0x10]; } Item_Ui_DrawItemIcon_0_0017F0D0;
@@ -45,40 +44,25 @@ extern Float2 *gUiGaugeBss_0048699C[];
 extern s32 gUiGaugeBss_004869B4[];
 extern f32 D_004869B8[];
 extern f32 D_004869D4[];
-s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d);
-void UiAnim_SetColor_0_0017F890(s32 arg0, Float8a *a1, Float8a *a2);
 void UiAnim_Draw_0_0017F990(Anim *s);
-void Movie_Play_2_0017FF70(s32 arg0);
-void Ui_SetOffsetB_0_001803C0(s32 arg0, s32 arg1);
-void Ui_SetOffset_0_001803D0(s32 arg0, s32 arg1);
 void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up);
 void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step_0_00180810(s32 i);
 void UiProc_DrawText_0_00180CA0(Rec40h *o, s32 a1, u32 mode, P *p);
-void *MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(void *, s32, void *, s32);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
+void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void Tex_UploadQueuedWrap_0_00176A40(void);
-s32 Option_GetSeVolume_1_001A9480(void);
-s32* Pool_Alloc_3_001288C0(s8 *, u32);
-void Movie_SetParams_0_001ED5D0(s32, s32, s32, s32);
+void * Pool_Alloc_3_001288C0(void *, s32);
 void Movie_Start_2_001ED0C0(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
-void Pool_Free_2_00128580(s8 *, s32 *);
-void GsPkt_SetReg_3_001543E0(s32, s64);
-void SaveSys_GetSlotCount_0_001E5E80(St *);
-s32 SaveSys_StartRead_0_001E5F30(s32, s32);
-void SaveSys_GetResult_0_001E6080(s32 *);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void*, SpriteRect*, s32);
+void Pool_Free_2_00128580(void *, void *);
 void Ui_DrawSpriteRotated_1_00182080(f32, s32, f32 *, s8 *, s32 *, s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
 void Color_PulseB_1_00187A20(f32, u8 *, s32);
 
-/* Ui_DrawItemIconEx_0_0017EDC0_ */
 
-/* Ui_DrawItemIconEx_0_0017EDC0 */
 
-/* Ui_DrawItemIconEx_0_0017EDC0 */
 
 void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     Rec40l it;
@@ -90,7 +74,7 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     f32 d;
 
     l = ((Res_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_Get_1_00189050(5))->list;
-    base = MenuLayout_GetSub_1_00189020(5);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(5));
     if (a0) {
         t = 1.0f;
     } else {
@@ -109,7 +93,7 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
         it = l->items[i];
         it.f2C -= 80.0f * (1.0f - gUiAnimSbss_0020205C);
         it.f30 = 166.0f;
-        Ui_DrawList_1_001829B0(&it, base + l->items[i].idx * 8, UiProc_DrawIcon_0_001803E0, a1);
+        Ui_DrawList_1_001829B0((void *)(&it), (void *)(base + l->items[i].idx * 8), (void *)(UiProc_DrawIcon_0_001803E0), a1);
     }
     v = gUiAnimData_001F25E0[0];
     v.f[0] -= 80.0f * (1.0f - gUiAnimSbss_0020205C);
@@ -124,7 +108,6 @@ void Ui_DrawItemIconEx_0_0017EDC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     }
 }
 
-/* Ui_DrawItemIcon_0_0017F0D0 */
 
 void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     Item_Ui_DrawItemIcon_0_0017F0D0 it;
@@ -136,7 +119,7 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     f32 d;
 
     l = ((Res_Ui_DrawItemIconEx_0_0017EDC0 *)MenuLayout_Get_1_00189050(5))->list;
-    base = MenuLayout_GetSub_1_00189020(5);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(5));
     if (a0) {
         t = 1.0f;
     } else {
@@ -154,7 +137,7 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     for (i = 0; i < l->n; i++) {
         it = l->items[i];
         it.f2C -= 80.0f * (1.0f - gUiAnimSbss_00202058);
-        Ui_DrawList_1_001829B0(&it, base + l->items[i].idx * 8, UiProc_DrawIcon_0_001803E0, 1);
+        Ui_DrawList_1_001829B0((void *)(&it), (void *)(base + l->items[i].idx * 8), (void *)(UiProc_DrawIcon_0_001803E0), (s32)(1));
     }
     v = gUiAnimData_001F25D0[0];
     v.f[0] -= 80.0f * (1.0f - gUiAnimSbss_00202058);
@@ -169,14 +152,12 @@ void Ui_DrawItemIcon_0_0017F0D0(s32 a0, s32 a1, s32 a2, s32 a3) {
     }
 }
 
-/* UiAnim_IsDone_1_0017F3D0 */
 s32 UiAnim_IsDone_1_0017F3D0(s32 i) {
     s32 r = fabsf(gUiGaugeBss_00486990[i].a.x40 - gUiGaugeBss_00486990[i].a.x28) < 0.01f;
     if (r) { UiAnim *e = &gUiGaugeBss_00486990[i].a; r = (e->x48 & 1) != 0; }
     return r;
 }
 
-/* UiAnim_SetTarget_1_0017F470 */
 
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val) {
     s32 i = arg0 % 24;
@@ -195,7 +176,6 @@ s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val) {
     return 0;
 }
 
-/* UiAnim_UpdateAll_1_0017F5C0 */
 
 void UiAnim_UpdateAll_1_0017F5C0(void) {
     s32 (*temp_2)(s32);
@@ -219,7 +199,6 @@ void UiAnim_UpdateAll_1_0017F5C0(void) {
     } while (var_17 < 0x18);
 }
 
-/* UiAnim_Bind_1_0017F650 */
 struct Desc {
     s32 *list;
     s32 n;
@@ -283,7 +262,6 @@ void UiAnim_Bind_1_0017F650(Obj_UiAnim_Bind_1_0017F650 *o, Desc *d) {
     }
 }
 
-/* UiAnim_SetVisible_1_0017F7C0 */
 void UiAnim_SetVisible_1_0017F7C0(s32 i, s32 on, s32 f) {
     B *b;
     i %= 24;
@@ -292,7 +270,6 @@ void UiAnim_SetVisible_1_0017F7C0(s32 i, s32 on, s32 f) {
     if (f) b->b2 = 3;
 }
 
-/* UiAnim_Get_1_0017F840 */
 
 void UiAnim_Get_1_0017F840(s32 i, UiAnim **out)
 {
@@ -301,9 +278,11 @@ void UiAnim_Get_1_0017F840(s32 i, UiAnim **out)
         *out = &gUiGaugeBss_00486990[i].a;
 }
 
-/* UiAnim_SetColor_0_0017F890 */
 
-void UiAnim_SetColor_0_0017F890(s32 arg0, Float8a *a1, Float8a *a2) {
+void UiAnim_SetColor_0_0017F890(s32 arg0, void * a1_in, void * a2_in) {
+    Float8a * a1 = (Float8a *)a1_in;
+    Float8a * a2 = (Float8a *)a2_in;
+
     arg0 %= 24;
     if (a1 != NULL) {
         gUiGaugeBss_00486990[arg0].c.a = *a1;
@@ -314,7 +293,6 @@ void UiAnim_SetColor_0_0017F890(s32 arg0, Float8a *a1, Float8a *a2) {
     }
 }
 
-/* UiAnim_Draw_0_0017F990 */
 
 void UiAnim_Draw_0_0017F990(Anim *s) {
     Item_UiAnim_Draw_0_0017F990 it;
@@ -334,7 +312,7 @@ void UiAnim_Draw_0_0017F990(Anim *s) {
 
     if (s == 0) return;
     l = ((List_UiAnim_Draw_0_0017F990 **)MenuLayout_Get_1_00189050(s->res))[s->lst];
-    base = MenuLayout_GetSub_1_00189020(s->res);
+    base = (s32)MenuLayout_GetSub_1_00189020(s->res);
     keys = s->keys;
     t = s->t;
     n = s->n;
@@ -373,13 +351,12 @@ void UiAnim_Draw_0_0017F990(Anim *s) {
     if (c.b[3] == 0x7F) c.b[3] = 0x80;
     it.c = c;
     if (s->fn == 0) {
-        Ui_DrawList_1_001829B0(&it, base + it.idx * 8, UiProc_DrawText_0_00180CA0, (s32)s->obj);
+        Ui_DrawList_1_001829B0((void *)(&it), (void *)(base + it.idx * 8), (void *)(UiProc_DrawText_0_00180CA0), (s32)s->obj);
     } else {
-        Ui_DrawList_1_001829B0(&it, base + it.idx * 8, s->fn, (s32)s->obj);
+        Ui_DrawList_1_001829B0((void *)(&it), (void *)(base + it.idx * 8), (void *)(s->fn), (s32)s->obj);
     }
 }
 
-/* Movie_Play_2_0017FF70 */
 void Movie_Play_2_0017FF70(s32 arg0) {
     s32 *blk;
     s32 vol;
@@ -400,11 +377,11 @@ void Movie_Play_2_0017FF70(s32 arg0) {
     }
     SndDrv_CallRpcSyncWaitB_2_001D7FD0();
     DisableIntc(9);
-    blk = Pool_Alloc_3_001288C0(gGameMainBss_00222AF0, 0xA00000);
+    blk = (s32 *)Pool_Alloc_3_001288C0((void *)(gGameMainBss_00222AF0), (s32)(0xA00000));
     Movie_SetParams_0_001ED5D0(0, 0, 0, 0x1E);
     Movie_Start_2_001ED0C0(arg0, *blk, 0xA00000, Pad_AnyButtonPressed_1_00180F10, vol * 129, 2, 0, 0);
     EnableIntc(9);
-    Pool_Free_2_00128580(gGameMainBss_00222AF0, blk);
+    Pool_Free_2_00128580((void *)(gGameMainBss_00222AF0), (void *)(blk));
     SndDrv_CallRpcSyncWait_2_001D7EC0();
     Gfx_Nop_2_001558F0();
     Gfx_KickFrame_1_00154B70();
@@ -417,7 +394,6 @@ void Movie_Play_2_0017FF70(s32 arg0) {
     GsPkt_Flush_1_001544C0();
 }
 
-/* Movie_Stop_0_00180110 */
 s32 Movie_Stop_0_00180110(void) {
     s32 r = 0;
     SaveSys_SetPort_1_001E82A0(0);
@@ -435,7 +411,6 @@ s32 Movie_Stop_0_00180110(void) {
     return r;
 }
 
-/* Movie_Update_0_001801F0 */
 s32 Movie_Update_0_001801F0(s32 arg0) {
     s32 s;
     St st = {0};
@@ -490,25 +465,23 @@ s32 Movie_Update_0_001801F0(s32 arg0) {
     return r;
 }
 
-/* Ui_SetOffsetA_0_001803B0 */
 void Ui_SetOffsetA_0_001803B0(s32 arg0, s32 arg1) {
     gUiAnimSbss_00202048 = arg0;
     gUiAnimSbss_0020204C = arg1;
 }
 
-/* Ui_SetOffsetB_0_001803C0 */
-void Ui_SetOffsetB_0_001803C0(s32 arg0, s32 arg1) {
+void Ui_SetOffsetB_0_001803C0(s32 * arg0_in, s32 arg1) {
+    s32 arg0 = (s32)arg0_in;
+
     gUiAnimSbss_00202040 = arg0;
     gUiAnimSbss_00202044 = arg1;
 }
 
-/* Ui_SetOffset_0_001803D0 */
 void Ui_SetOffset_0_001803D0(s32 arg0, s32 arg1) {
     gUiAnimSdata_00201CC8 = arg0;
     gUiAnimSdata_00201CCC = arg1;
 }
 
-/* UiProc_DrawIcon_0_001803E0 */
 
 void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     SpriteRect t;
@@ -540,13 +513,13 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     col.a = gUiAnimSbss_00202054;
     switch (id) {
     case 200:
-        p = *(s8 **)(MenuLayout_GetSub_1_00189020(0) + 0x8C) + 0x30;
+        p = *(s8 **)((s32)MenuLayout_GetSub_1_00189020((s32)(0)) + 0x8C) + 0x30;
         t.x10 = *(f32 *)(o + 0x38);
         t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486988[0];
         Ui_DrawSprite_2_00181680(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     case 201:
-        p = *(s8 **)(MenuLayout_GetSub_1_00189020(0) + 0x8C);
+        p = *(s8 **)((s32)MenuLayout_GetSub_1_00189020((s32)(0)) + 0x8C);
         t.x10 = *(f32 *)(o + 0x38);
         t.x14 = *(f32 *)(o + 0x3C) + gUiAnimBss_00486984[0];
         Ui_DrawSprite_2_00181680(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
@@ -554,7 +527,6 @@ void UiProc_DrawIcon_0_001803E0(s8 *o, s32 unused, u32 id, s32 up) {
     }
 }
 
-/* Ui_DrawCursor_1_001805D0 */
 
 void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 col;
@@ -565,7 +537,7 @@ void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Byte108 *s0;
     s32 n;
 
-    s0 = (Byte108 *)MenuLayout_GetSub_1_00189020(0);
+    s0 = (Byte108 *)(s32)MenuLayout_GetSub_1_00189020((s32)(0));
     col = 0x80404040;
     inv = 1.0f / (f32)(arg2 - (arg1 - 1));
     d = arg0[3] - arg0[1];
@@ -604,7 +576,6 @@ void Ui_DrawCursor_1_001805D0(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Ui_DrawSpriteRotated_1_00182080(0.0f, n, a, s0->p + 0x80, &col, 0);
 }
 
-/* UiAnim_Step_0_00180810 */
 
 void UiAnim_Step_0_00180810(s32 i) {
     f32 *cur;
@@ -687,7 +658,6 @@ void UiAnim_Step_0_00180810(s32 i) {
     }
 }
 
-/* UiProc_DrawText_0_00180CA0 */
 SpriteRect D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
@@ -714,7 +684,7 @@ void UiProc_DrawText_0_00180CA0(Rec40h *o, s32 a1, u32 mode, P *p) {
         if (get(((s32 *)gUiAnimSbss_00202040), p->x0) == 0) {
             return;
         }
-        r = ((G *)MenuLayout_GetSub_1_00189020(0))->xC4;
+        r = ((G *)(s32)MenuLayout_GetSub_1_00189020((s32)(0)))->xC4;
         buf.x10 = o->x38;
         buf.x14 = o->x3C - 4.0f;
         o->x2C = 0x50;
@@ -727,7 +697,7 @@ void UiProc_DrawText_0_00180CA0(Rec40h *o, s32 a1, u32 mode, P *p) {
     switch (mode) {
     case 200:
         if (p->x0 == gUiAnimSdata_00201CC8 || p->x0 == gUiAnimSdata_00201CCC) {
-            r = ((G *)MenuLayout_GetSub_1_00189020(0))->x9C;
+            r = ((G *)(s32)MenuLayout_GetSub_1_00189020((s32)(0)))->x9C;
             buf.x10 = o->x38;
             buf.x14 = o->x3C;
             Ui_DrawSprite_2_00181680(r->x4, r->x10, r->x20, &o->x2C, &buf, mode);

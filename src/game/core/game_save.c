@@ -1,11 +1,9 @@
-#include "m2c.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/core.h"
 typedef struct { s32 a; s32 b; s32 c; } V3;
-s32 Arc_FindByHash_2_0015ABD0(s32);
-s32 File_GetSectorOrSize_0_0015A300(s32);
-s32 File_GetOffset_0_0015A350(s32);
-void File_Close_2_0015AB80(s32);
+F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
+void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
 void Arc_LoadFileTo_1_0015A080(s32, s8 *, s32);
 void SaveSys_Init_1_001E85E0(s32, s32, void *, s8 *, s32);
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -21,10 +19,10 @@ void Game_InitSaveIcon_1_00128D10(void) {
     V3 v;
     u8 buf[0x3C4];
     s32 a; s32 h; s32 b;
-    h = Arc_FindByHash_2_0015ABD0(0x943CDF5F);
-    a = File_GetSectorOrSize_0_0015A300(h);
+    h = (s32)Arc_FindByHash_2_0015ABD0(0x943CDF5F);
+    a = File_GetSectorOrSize_0_0015A300((void *)(h));
     b = File_GetOffset_0_0015A350(h);
-    File_Close_2_0015AB80(h);
+    File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(h));
     Arc_LoadFileTo_1_0015A080(0x943CDF5F, D_00209700, a);
     v = D_001F1BA0;
     sceVu0Normalize(D_001F1B30, D_001F1B30);

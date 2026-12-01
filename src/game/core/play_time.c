@@ -1,22 +1,16 @@
-#include "common.h"
-#include "game/core.h"
 #include "game/data.h"
+#include "game/core.h"
+
 typedef struct { s8 a, b; } P;
 typedef struct { P p[4]; } Q;
 extern Rec8a gPlayTimeSbss_00202388;
 extern Rec8a gPlayTimeSbss_00202398;
 extern Rec8a gPlayTimeSbss_00202380;
 extern Rec8a gPlayTimeSbss_002023A0;
-s32 PlayTime_Update_1_001DF670(void);
-s32 PlayTime_Diff_2_001DF790(Rec8a a, Rec8a b);
 s32 PlayTime_DiffNow_2_001DF910(void);
-void PlayTime_CopyClock_1_001DF930(Q *p);
-void PlayTime_Load_1_001DFAA0(Rec8a *a);
-void PlayTime_Reset_1_001DFBB0(void);
 s32 mktime(struct tm *);
 void sceCdReadClock(void *);
 
-/* PlayTime_Update_1_001DF670 */
 
 s32 PlayTime_Update_1_001DF670(void) {
     s32 r;
@@ -31,7 +25,6 @@ s32 PlayTime_Update_1_001DF670(void) {
     return 1;
 }
 
-/* PlayTime_Diff_2_001DF790 */
 struct tm { s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_wday, tm_yday, tm_isdst; };
 static inline s32 yday(Rec8a c) {
     struct tm t;
@@ -53,17 +46,16 @@ s32 PlayTime_Diff_2_001DF790(Rec8a a, Rec8a b) {
     return (b.second - a.second) + ((b.minute - a.minute) + ((b.hour - a.hour) + (d2 - d1) * 24) * 60) * 60;
 }
 
-/* PlayTime_DiffNow_2_001DF910 */
 
 s32 PlayTime_DiffNow_2_001DF910(void)
 {
     return PlayTime_Diff_2_001DF790(*(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_00202380), *(Rec8a *)&(*(Rec8 *)&gPlayTimeSbss_002023A0));
 }
 
-/* PlayTime_CopyClock_1_001DF930 */
-void PlayTime_CopyClock_1_001DF930(Q *p) { *p = (*(Q *)&gPlayTimeSbss_00202398); }
+void PlayTime_CopyClock_1_001DF930(u8 * p_in) {
+    Q * p = (Q *)p_in;
+ *p = (*(Q *)&gPlayTimeSbss_00202398); }
 
-/* PlayTime_Resume_1_001DF960 */
 /* Commit a pending pair of 64-bit values. */
 
 
@@ -76,12 +68,10 @@ void PlayTime_Resume_1_001DF960(void)
     }
 }
 
-/* PlayTime_Pause_1_001DF990 */
 void PlayTime_Pause_1_001DF990(void) {
     gPlayTimeSbss_00202390 = 1;
 }
 
-/* PlayTime_Tick_1_001DF9A0 */
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
 s32 PlayTime_Tick_1_001DF9A0(void) {
     if (gPlayTimeSbss_00202390 != 0) return 0;
@@ -96,9 +86,10 @@ s32 PlayTime_Tick_1_001DF9A0(void) {
     return 1;
 }
 
-/* PlayTime_Load_1_001DFAA0 */
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
-void PlayTime_Load_1_001DFAA0(Rec8a *a) {
+void PlayTime_Load_1_001DFAA0(u8 * a_in) {
+    Rec8a * a = (Rec8a *)a_in;
+
     gPlayTimeSbss_00202390 = 0;
     gPlayTimeSbss_00202388.second = a->second;
     gPlayTimeSbss_00202388.minute = a->minute;
@@ -115,7 +106,6 @@ void PlayTime_Load_1_001DFAA0(Rec8a *a) {
     gPlayTimeSbss_00202380.year = BCD(gPlayTimeSbss_00202380.year);
 }
 
-/* PlayTime_Reset_1_001DFBB0 */
 #define BCD(x) (((x) & 0xF) + ((x) >> 4) * 10)
 void PlayTime_Reset_1_001DFBB0(void) {
     gPlayTimeSbss_00202390 = 0;

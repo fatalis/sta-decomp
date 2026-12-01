@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 s32 Mc_GetFreeClusters_3_001D7008(s32 i, s32 j) {
     s32 r;

@@ -1,24 +1,19 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"
-void Status_Draw_0_0019DF90(Byte9 *e);
 void Status_DrawStats_0_0019E090(f32 f, void *unused);
-s8* Msg_GetText_2_00195B10(s32);
+void * Msg_GetText_2_00195B10(int);
 void Text_Draw_2_001875C0(s8 *, s32, Word1b, f32, f32, f32);
-Half8* PlayerData_Get_2_001C9BA0(void);
-s8* Player_GetBodyState_1_001C9B60(void);
+void * PlayerData_Get_2_001C9BA0(void);
 void Player_CalcStats_0_0019A500(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
 void Menu_DrawStatRing_0_00186440(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD_0_00185510(f32, Half8 *);
 void Menu_DrawRingE_0_00185B40(f32, s8 *);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 
-/* Status_Draw_0_0019DF90 */
 
-void Status_Draw_0_0019DF90(Byte9 *e) {
+void Status_Draw_0_0019DF90(Byte9 * e) {
     Word1b c;
     Menu_SetFlags_0_0018A310(0xC);
     if (!(gStatusSdata_00201D78 <= -2.49f)) Status_DrawStats_0_0019E090(gStatusSdata_00201D78, e);
@@ -26,14 +21,13 @@ void Status_Draw_0_0019DF90(Byte9 *e) {
         gStatusSdata_00201D78 = Approachf_3_00187770(gStatusSdata_00201D78, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (gPauseMenuEntryBss_004A32C8[0] >= 0) {
-            Text_Draw_2_001875C0(Msg_GetText_2_00195B10(gPauseMenuEntryBss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
+            Text_Draw_2_001875C0((s8 *)Msg_GetText_2_00195B10(gPauseMenuEntryBss_004A32C8[0] + 0xA), 2, c, 622.0f, 17.0f, 1.0f);
         }
     } else {
         gStatusSdata_00201D78 = Approachf_3_00187770(gStatusSdata_00201D78, -2.99f, 3.5f);
     }
 }
 
-/* Status_DrawStats_0_0019E090 */
 void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     s32 r8C;
     s32 r88;
@@ -46,9 +40,9 @@ void Status_DrawStats_0_0019E090(f32 f, void *unused) {
     s8 *s;
     s32 i;
 
-    PlayerData_Get_2_001C9BA0();
-    s = Player_GetBodyState_1_001C9B60();
-    t70 = *PlayerData_Get_2_001C9BA0();
+    (Half8 *)PlayerData_Get_2_001C9BA0();
+    s = (s8 *)Player_GetBodyState_1_001C9B60();
+    t70 = *(Half8 *)PlayerData_Get_2_001C9BA0();
     if (Player_Exists_3_001C9BF0()) {
         a40 = *(Half8 *)(s + 0x460);
         *(Float4 *)&a30 = *(Float4 *)(s + 0x470);

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/gfx_types.h"
@@ -10,12 +9,8 @@ typedef struct { s32 h; s32 x4, x8, xC; char p[0x20]; f32 x30, x34; char q[8]; }
 typedef union { E_GlowFx_Stop_0_001E0D30 a; E_GlowFx_Start_0_001E1050 b; } U_gGlowFxSlots_004BAC50;
 extern U_gGlowFxSlots_004BAC50 gGlowFxSlots_004BAC50[16];
 extern Vec gMatrixFromData_001F2160;
-s32 GlowFx_Stop_0_001E0D30(s32 i, s32 unused, f32 t);
-s32 GlowFx_SetParams_0_001E0F30(s32 i, s32 p, s32 q, f32 x, f32 y);
-void Glow_SetParams_0_0015D800(s32, void *, void *, f32, f32);
-s32 Glow_Add_0_0015DBF0(s32, Vec *, Vec *, f32, f32);
+void Glow_SetParams_0_0015D800(s32, u8 *, u8 *, f32, f32);
 
-/* GlowFx_Update_0_001E0C10 */
 void GlowFx_Update_0_001E0C10(f32 dt)
 {
     s32 i;
@@ -39,13 +34,12 @@ void GlowFx_Update_0_001E0C10(f32 dt)
                 }
             } else {
                 f32 r = t / e->x8f;
-                Glow_SetParams_0_0015D800(e->x0, e->x10b, e->x20, r * e->x30, r * e->x34);
+                Glow_SetParams_0_0015D800(e->x0, (u8 *)(e->x10b), (u8 *)(e->x20), r * e->x30, r * e->x34);
             }
         }
     }
 }
 
-/* GlowFx_Stop_0_001E0D30 */
 
 static inline s32 valid_GlowFx_Stop_0_001E0D30(s32 i)
 {
@@ -87,7 +81,6 @@ s32 GlowFx_Stop_0_001E0D30(s32 i, s32 unused, f32 t)
     return 1;
 }
 
-/* GlowFx_StopAll_0_001E0E80 */
 
 s32 GlowFx_StopAll_0_001E0E80(void)
 {
@@ -110,7 +103,6 @@ s32 GlowFx_StopAll_0_001E0E80(void)
     return 1;
 }
 
-/* GlowFx_SetParams_0_001E0F30 */
 
 s32 GlowFx_SetParams_0_001E0F30(s32 i, s32 p, s32 q, f32 x, f32 y)
 {
@@ -131,11 +123,10 @@ s32 GlowFx_SetParams_0_001E0F30(s32 i, s32 p, s32 q, f32 x, f32 y)
     sceVu0CopyVector(e->b, (void *)q);
     *(f32 *)((u8 *)&((GlowFxSlot *)gGlowFxSlots_004BAC50)[0].x30 + off) = x;
     *(f32 *)((u8 *)&((GlowFxSlot *)gGlowFxSlots_004BAC50)[0].x34 + off) = y;
-    Glow_SetParams_0_0015D800(e->h, (void *)p, (void *)q, x, y);
+    Glow_SetParams_0_0015D800(e->h, (u8 *)((void *)p), (u8 *)((void *)q), x, y);
     return 1;
 }
 
-/* GlowFx_Start_0_001E1050 */
 
 static inline s32 find(void) {
     s32 i;
@@ -164,20 +155,19 @@ static inline void setup(s32 i) {
         sceVu0CopyVector(f->p + 0x10, (void *)((s32)&gZeroVec_003139A0));
         gGlowFxSlots_004BAC50[i].b.x30 = 0.0f;
         gGlowFxSlots_004BAC50[i].b.x34 = 0.0f;
-        Glow_SetParams_0_0015D800(f->h, &gMatrixFromData_001F2160, &gZeroVec_003139A0, 0.0f, 0.0f);
+        Glow_SetParams_0_0015D800(f->h, (u8 *)(&gMatrixFromData_001F2160), (u8 *)(&gZeroVec_003139A0), (f32)(0.0f), (f32)(0.0f));
     }
 }
 s32 GlowFx_Start_0_001E1050(void) {
     s32 i = find();
     if (i != -1) {
-        s32 h = Glow_Add_0_0015DBF0(0, &gMatrixFromData_001F2160, &gZeroVec_003139A0, 0.0f, 0.0f); E_GlowFx_Start_0_001E1050 *e = &gGlowFxSlots_004BAC50[i].b; e->h = h; gGlowFxSlots_004BAC50[i].b.x4 = 0; gGlowFxSlots_004BAC50[i].b.x8 = 0;
+        s32 h = Glow_Add_0_0015DBF0((s32)(0), (f32 *)(&gMatrixFromData_001F2160), (f32 *)(&gZeroVec_003139A0), (f32)(0.0f), (f32)(0.0f)); E_GlowFx_Start_0_001E1050 *e = &gGlowFxSlots_004BAC50[i].b; e->h = h; gGlowFxSlots_004BAC50[i].b.x4 = 0; gGlowFxSlots_004BAC50[i].b.x8 = 0;
         setup(i);
         gGlowFxSbss_002023AC++;
     }
     return i;
 }
 
-/* GlowFx_Init_0_001E1200 */
 
 void GlowFx_Init_0_001E1200(void)
 {

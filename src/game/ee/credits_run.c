@@ -2,7 +2,6 @@
 #include "game/ee_types.h"
 typedef struct { u8 pad[8]; u16 n; } H;
 extern CreditsState gCreditsLoadBss_004BC2F0[];
-CreditsNode *Credits_AllocNode_1_001E3FD8(CreditsEntry *);
 
 s32 Credits_Run_1_001E3EC0(void)
 {

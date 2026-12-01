@@ -9,6 +9,8 @@
 #include "game/fx.h"
 #include "sdk/libvu0.h"
 #include "sdk/stdio.h"
+#include "game/model.h"
+#include "game/player.h"
 typedef struct { u8 t:3; u8 r:5; u8 pad[3]; u8 c0:4; u8 c4:1; u8 c5:3; } S_Sfx_DrawAll_1_00168A40;
 typedef struct { u8 a:2; u8 b:1; u8 c:5; } BF;
 typedef struct {
@@ -29,7 +31,6 @@ typedef struct { M3_Sfx_UpdateAll_1_00169400 m[2]; } E_Sfx_UpdateAll_1_00169400;
 typedef struct { f32 v[12]; } M3_Sfx_CullFinished_0_00169630;
 typedef struct Node_Sfx_SpawnFromStam_2_00169BD0 { s32 id; s32 size; u32 lo:8; u32 off:24; u16 pad; u16 count; s32 x10, x14, x18; } Node_Sfx_SpawnFromStam_2_00169BD0;
 typedef ResNode Node_Sfx_LoadStam_1_00169D70;
-typedef struct { Rec24 *obj; } Blk;
 extern FxParticle *gSfxSystemSbss_00201FC0;
 extern FxLink *gSfxSystemSbss_00201FD4;
 extern BF D_00222A50[];
@@ -39,31 +40,18 @@ extern u8 gSfxAllBss_0042D7E0[0x70];
 extern s8 gMatrixFromData_001F2160[];
 extern s8 gMatrixFromData_001F2170[];
 extern S_Sfx_UpdateTransforms_1_00169030 **gPlayerSbss_002022BC;
-extern s32 gSfxSystemBss_0042D850[];
 extern s32 *gSfxSystemSbss_00201FE8;
 extern s32 gSfxSystemBss_003406E0[];
-s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x);
-s32 Sfx_UpdateTransforms_1_00169030(f32 f);
 s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt);
 void Sfx_ResetTree_0_001698E0(FxInstance *t, FxNode *n);
-s32 Sfx_Spawn_2_00169B50(s32 id, s32 a1, s32 a2, s32 a3);
-s32 Sfx_SpawnFromStam_2_00169BD0(s32 id, s32 *a1, s32 a2, s32 a3, s32 a4, s32 a5);
-void Sfx_RegisterList_0_00169D00(s32 *p, u32 n);
-s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n);
-void Sfx_DrawBillboard_0_00168480(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
-void Sfx_DrawMesh_0_00167C90(FxInstance *, FxNode *, FxEmitter *, S_Sfx_DrawAll_1_00168A40 *);
-void FxTable_CallA_0_0014D8E0(u16, FxParticle *);
+void Sfx_DrawBillboard_0_00168480(void *, void *, void *, void *);
+void Sfx_DrawMesh_0_00167C90(void *, void *, void *, void *);
 void Fx_GetWorldMatrix_1_00163C80(FxParticle *, Mtx *);
-void SndCh_SetPositionStatic_1_00131330(s32, f32 *);
 void Mdl_DestroyInstance_0_001745D0(void *, s8 *);
-void Camera_Update_1_001C8F90(Mtx *);
 void Fx_UpdateChildren_1_00162700(FxInstance *, f32, s8);
-s32 Sfx_Create_2_00169F40(s32 *, s32, s32, s32, s32, s32, u16);
-Node_Sfx_SpawnFromStam_2_00169BD0* Node_FindById_2_0014DCD0(Node_Sfx_SpawnFromStam_2_00169BD0 *, s32);
-void Mdl_Free_0_00170250(void *a, s32 b);
+void * Node_FindById_2_0014DCD0(void *, s32);
 Blk* Mdl_LoadChunk_0_00170000(u8 *, s32 *, Node_Sfx_LoadStam_1_00169D70 *);
 
-/* Sfx_DrawAll_1_00168A40 */
 void Sfx_DrawAll_1_00168A40(void) {
     s32 i;
     s32 j;
@@ -88,10 +76,10 @@ void Sfx_DrawAll_1_00168A40(void) {
             switch (s->t) {
             case 0:
             case 1:
-                Sfx_DrawBillboard_0_00168480(be, &be->nodes[b->node], m, s);
+                Sfx_DrawBillboard_0_00168480((void *)(be), (void *)(&be->nodes[b->node]), (void *)(m), (void *)(s));
                 break;
             case 2:
-                Sfx_DrawMesh_0_00167C90(be, &be->nodes[b->node], m, s);
+                Sfx_DrawMesh_0_00167C90((void *)(be), (void *)(&be->nodes[b->node]), (void *)(m), (void *)(s));
                 break;
             }
         }
@@ -112,10 +100,10 @@ void Sfx_DrawAll_1_00168A40(void) {
                     switch (s->t) {
                     case 0:
                     case 1:
-                        Sfx_DrawBillboard_0_00168480(e, sub, m, s);
+                        Sfx_DrawBillboard_0_00168480((void *)(e), (void *)(sub), (void *)(m), (void *)(s));
                         break;
                     case 2:
-                        Sfx_DrawMesh_0_00167C90(e, sub, m, s);
+                        Sfx_DrawMesh_0_00167C90((void *)(e), (void *)(sub), (void *)(m), (void *)(s));
                         break;
                     }
                 }
@@ -127,7 +115,6 @@ void Sfx_DrawAll_1_00168A40(void) {
     if (gSfxAllSbss_00201FE0 == 1) gSfxAllSbss_00201F2C = saved;
 }
 
-/* Sfx_UpdateInstance_0_00168D70 */
 
 s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x) {
     f32 v[4];
@@ -178,7 +165,6 @@ s32 Sfx_UpdateInstance_0_00168D70(u16 id, FxParticle *o, X *x) {
     return 1;
 }
 
-/* Sfx_UpdateTransforms_1_00169030 */
 static inline s32 busy(FxInstance *e) {
     u32 n; u32 j; s32 found = 0;
     n = e->nodeCount; for (j = 1; j < n; j++) { if (0 < e->nodes[j].count) { found = 1; break; } }
@@ -250,7 +236,6 @@ s32 Sfx_UpdateTransforms_1_00169030(f32 f) {
     return n;
 }
 
-/* Sfx_UpdateAll_1_00169400 */
 
 void Sfx_UpdateAll_1_00169400(f32 dt) {
 
@@ -294,7 +279,6 @@ void Sfx_UpdateAll_1_00169400(f32 dt) {
     if (gSfxAllSbss_00201FE0 == 2 && gSfxAllSbss_00201FE4 == gSfxAllSbss_00201F2C) gSfxAllSbss_00201FE0 = 1;
 }
 
-/* Sfx_CullFinished_0_00169630 */
 
 void Sfx_CullFinished_0_00169630(void) {
     u16 h[2] = {0};
@@ -312,17 +296,14 @@ void Sfx_CullFinished_0_00169630(void) {
     }
 }
 
-/* Sfx_CompactPool_3_00169780 */
 void Sfx_CompactPool_3_00169780(void) {
     Pool_Compact_2_00128210(gSfxSystemBss_0042D850);
 }
 
-/* Sfx_PlanCompactPool_3_00169790 */
 void Sfx_PlanCompactPool_3_00169790(void) {
     Pool_PlanCompact_1_00128460(gSfxSystemBss_0042D850, -1U);
 }
 
-/* Sfx_UpdateNode_1_001697A0 */
 
 s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt) {
     FxHeader *p;
@@ -349,7 +330,6 @@ s32 Sfx_UpdateNode_1_001697A0(FxInstance *o, f32 dt) {
     return 0;
 }
 
-/* Sfx_ResetTree_0_001698E0 */
 static inline void g2(FxInstance *t, FxNode *n) {
     n->emitted = 0.0f;
     if (n->child) {
@@ -379,31 +359,28 @@ void Sfx_ResetTree_0_001698E0(FxInstance *t, FxNode *n) {
     }
 }
 
-/* Sfx_Spawn_2_00169B50 */
 s32 Sfx_Spawn_2_00169B50(s32 id, s32 a1, s32 a2, s32 a3) {
     if (id == 0) return 0;
-    return Sfx_Create_2_00169F40(gSfxSystemSbss_00201FE8, gSfxAllBss_0033F6D0[id], (s32)gSfxSystemBss_003406E0, a1, a2, a3, id);
+    return (s32)Sfx_Create_2_00169F40((s8 **)(gSfxSystemSbss_00201FE8), gSfxAllBss_0033F6D0[id], (s32 *)((s32)gSfxSystemBss_003406E0), a1, a2, a3, id);
 }
 
-/* Sfx_IsLoaded_2_00169BB0 */
 s32 Sfx_IsLoaded_2_00169BB0(s32 i)
 {
     return gSfxAllBss_0033F6D0[i] != 0;
 }
 
-/* Sfx_SpawnFromStam_2_00169BD0 */
 s32 Sfx_SpawnFromStam_2_00169BD0(s32 id, s32 *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     Node_Sfx_SpawnFromStam_2_00169BD0 *h;
     Node_Sfx_SpawnFromStam_2_00169BD0 *p;
     u32 i;
     s8 buf[256];
-    h = Node_FindById_2_0014DCD0((Node_Sfx_SpawnFromStam_2_00169BD0 *)*a1, gSfxAllSdata_00201CA8);
+    h = (Node_Sfx_SpawnFromStam_2_00169BD0 *)Node_FindById_2_0014DCD0((void *)((Node_Sfx_SpawnFromStam_2_00169BD0 *)*a1), gSfxAllSdata_00201CA8);
     if (id == 0) return 0;
     if (h == NULL) return 0;
     p = (Node_Sfx_SpawnFromStam_2_00169BD0 *)((s8 *)h + h->off);
     for (i = 0; i < h->count; i++) {
         if (p->id == gSfxCreateSdata_00201CAC && p->x18 == id) {
-            return Sfx_Create_2_00169F40(a1, (s32)p - *a1, a2, a3, a4, a5, id);
+            return (s32)Sfx_Create_2_00169F40((s8 **)(a1), (s32)p - *a1, (s32 *)(a2), a3, a4, a5, id);
         }
         p = (Node_Sfx_SpawnFromStam_2_00169BD0 *)((s8 *)p + p->size);
     }
@@ -411,20 +388,20 @@ s32 Sfx_SpawnFromStam_2_00169BD0(s32 id, s32 *a1, s32 a2, s32 a3, s32 a4, s32 a5
     return 0;
 }
 
-/* Sfx_RegisterList_0_00169D00 */
 
-void Sfx_RegisterList_0_00169D00(s32 *p, u32 n)
-{
+void Sfx_RegisterList_0_00169D00(void * p_in, s32 n_in) {
+    s32 * p = (s32 *)p_in;
+    u32 n = (u32)n_in;
+
     u32 i;
     for (i = 0; i < n; i++) {
         if (p[i]) {
-            Mdl_Free_0_00170250(gSfxAllBss_0042D7E0, p[i]);
+            Mdl_Free_0_00170250((s32 *)(gSfxAllBss_0042D7E0), (MdlRes **)(p[i]));
             p[i] = 0;
         }
     }
 }
 
-/* Sfx_LoadStam_1_00169D70 */
 
 s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n) {
     Node_Sfx_LoadStam_1_00169D70 *h;
@@ -432,7 +409,7 @@ s32 Sfx_LoadStam_1_00169D70(s32 *a0, Blk **a1, u32 n) {
     Node_Sfx_LoadStam_1_00169D70 *p;
     u32 i;
     Blk *b;
-    h = Node_FindById_2_0014DCD0((Node_Sfx_LoadStam_1_00169D70 *)*a0, gSfxAllSdata_00201CB8);
+    h = (Node_Sfx_SpawnFromStam_2_00169BD0 *)Node_FindById_2_0014DCD0((void *)((Node_Sfx_LoadStam_1_00169D70 *)*a0), gSfxAllSdata_00201CB8);
     for (i = 0; i < n; i++) {
         a1[i] = 0;
     }

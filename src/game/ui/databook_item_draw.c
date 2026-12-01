@@ -1,14 +1,13 @@
 #include "m2c.h"
-#include "actor.h"
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
-#include "common.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/item.h"
+#include "game/player.h"
+#include "game/save.h"
 typedef struct { u8 pad[0x20]; UiList *l; } O;
 typedef UiArg Arg;
 typedef struct { s32 state; s32 btn; s8 x8; s8 pad[5]; u8 xE; } P;
@@ -17,27 +16,16 @@ extern Flags8 D_004A1444[];
 extern s32 gDatabookItemDrawBss_004A1434[];
 extern s32 gDatabookItemDrawBss_004A1438[];
 extern f32 gDatabookItemDrawBss_004A143C[];
-void DbItem_Update_0_00197B80(P *p);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Menu_DrawStatRing_0_00186440(f32, f32 *, f32 *, f32 *, f32 *);
-void Equip_CalcStatBars_0_0019A370(f32 *, f32 *, f32 *, f32 *, s32);
-s32 Save_TestItemBit_1_001A9B40(s16);
-void Menu_DrawItemFrame_0_001DF470(f32, s32);
 O* MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n);
 void Ui_DrawList_1_001829B0(UiElem *, s8 *, void (*)(void), s32);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
-void DbItem_GetListName_1_00197F30(void);
-void DbItemProc_Pos_0_00198100(void);
 void Ui_LoadItemImage_3_00183DC0(s32);
-s32 ItemSort_GetEntry_0_00195B80(s32, s32 *);
 void Snd_PlaySe_3_00131600(s32, u8);
 
-/* DbItem_DrawStats_0_00196F90 */
-/* DbItem_DrawStats_0_00196F90 */
 
 void DbItem_DrawStats_0_00196F90(f32 arg0) {
     f32 a[4];
@@ -78,7 +66,6 @@ void DbItem_DrawStats_0_00196F90(f32 arg0) {
     Menu_DrawItemFrame_0_001DF470(t, m == 1 ? -1 : m);
 }
 
-/* DbItem_DrawRing_0_00197130 */
 
 void DbItem_DrawRing_0_00197130(s32 arg, f32 ang) {
     u32 i;
@@ -124,16 +111,12 @@ f32 d, a, t, dx, dy;
     }
 }
 
-/* DbItemProc_DrawInfo_0_001973F0 */
 typedef struct { u8 pad[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Sprite_DbItemProc_DrawInfo_0_001973F0;
 typedef struct { u8 p0[0x54]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x54; u8 p58[4]; Sprite_DbItemProc_DrawInfo_0_001973F0 *x5C; } Sub_DbItemProc_DrawInfo_0_001973F0;
 extern s32 gDatabookItemResetSbss_00202190;
 extern u8 gDbItemProcDrawInfoBss_004A13F0[0x40];
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, SpriteRect *, s32);
 void Text_Draw_2_001875C0(f32, f32, f32, s8 *, s32, u32);
-void Ui_DrawWindow_0_00183650(Rec40i *);
 ItemDefinition *Item_GetTable_1_001AFC90(void);
-s32 Item_GetCategory_0_001AFBD0(s32);
 
 void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
@@ -246,9 +229,7 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
     }
 }
 
-/* DbItem_Open_0_001979C0 */
 
-/* DbItem_Open_0_001979C0 */
 void DbItem_Update_0_00197B80();
 
 void DbItem_Open_0_001979C0(s32 arg0) {
@@ -289,7 +270,6 @@ void DbItem_Open_0_001979C0(s32 arg0) {
     }
 }
 
-/* DbItem_Update_0_00197B80 */
 
 void DbItem_Update_0_00197B80(P *p) {
     s32 sel;

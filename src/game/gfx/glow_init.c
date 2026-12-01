@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/gfx.h"
 extern s32 gGlowInitBss_0030D180[0x184];
 extern s16 gGlowInitBss_0030D588[];

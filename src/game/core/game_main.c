@@ -21,6 +21,7 @@
 #include "sdk/math.h"
 #include "sdk/libgraph.h"
 #include "sdk/libmc.h"
+#include "game/map_object.h"
 typedef struct { u64 FBP:9; u64 p0:7; u64 FBW:6; u64 p1:2; u64 PSM:6; u64 p2:2; u64 FBMSK:32; } GsFrame;
 typedef struct { u64 ZBP:9; u64 p0:15; u64 PSM:4; u64 p1:4; u64 ZMSK:1; u64 p2:31; } GsZbuf;
 typedef struct { u64 FBP:9; u64 FBW:6; u64 PSM:5; u64 p0:12; u64 DBX:11; u64 DBY:11; u64 p1:10; } GsDispfb;
@@ -105,7 +106,7 @@ extern Mtx gGameMainBss_002F1700;
 extern Mtx gGameMainBss_002F1780;
 extern Mtx gGameMainBss_002F17C0;
 extern Mtx gGameMainBss_002F1800;
-extern Mtx gGameMainBss_002F1840;
+extern u8 gGameMainBss_002F1840[];
 extern Mtx gGameMainBss_002F1880;
 extern Mtx gGameMainBss_002F18C0;
 extern f32 gGameMainData_001F1BC0[4];
@@ -144,88 +145,26 @@ extern s32 gGameMainBss_00222730[0x4];
 extern s32 gSoundBankLoadBss_00222B58[];
 extern s32 gGameMainSdata_00201C30;
 extern void *gSoundBankLoadBss_00222B68[];
-void Mem_Init_2_00128F10(void);
-void Snd_InitWrap_2_00129030(void);
-void Gfx_InitDisplay_2_00129040(void);
-void Sys_InitHardware_3_00129400(s32 arg0, s32 arg1, s32 arg2);
-void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_Mtx_BuildProjection_2_001294A0 m1, Mtx_Mtx_BuildProjection_2_001294A0 m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k);
-void Camera_UpdateView_1_001296C0(void);
-void RenderState_Init_0_00129EE0(S *p);
-void Frame_RenderGame_1_0012A070(void);
-void Frame_UpdateGame_1_0012A520(f32 dt);
-void Game_Shutdown_0_0012AA30(void);
 void Frame_FlushN_1_0012AB40(s32 arg0);
-void Loading_Loop_0_0012AC00(s32 arg0);
-void Game_StartSession_0_0012B120(s32 arg0);
-s32 Game_MainLoop_2_0012B350(s32 arg0);
-void Frame_Flush_0_0012B550(void);
 void Frame_RenderLoading_0_0012B600(void);
-s32 Game_RunSubLoop_0_0012B8E0(s32 arg0);
-void Game_Boot_2_0012BC80(void);
-void main_3_0012BF40(void);
 s32 memalign(s32, s32);
-void EnemyType_LoadTable_0_001A83A0(s8 *);
-void Mem_LayoutRegions_1_00128E80(s32 *);
-void Pool_Init_2_00128A60(void *, void *, s32, s32);
-void Item_LoadTableB_0_001AFFA0(s8 *);
+void Pool_Init_2_00128A60(void *, void *, void *, u32);
 void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
-s32 Display_BuildProjection_4_00178870(char *a0, float f0, float f1, float f2);
-void Vram_Clear_1_00178910(s32, s32);
 void sceDevVif0Reset();
 void sceSdRemoteInit();
 void sceDevVu0Pause();
 void sceDmaReset(s32);
 void sceGsResetPath();
-void Camera_Update_1_001C8F90(void *);
 u64 __fixunssfdi(f32);
-void Gfx_EndScene_0_001741D0(void);
-void GsPkt_SetBaseTex_0_00154B00(void *);
-void GsPkt_SetReg_3_001543E0(s32, s64);
-void Draw_Sprite_1_00155BD0(void *);
-void Map_Draw_1_001B3FD0(s32);
-void Menu_DrawWrap_1_00188F70(void);
 void Tex_UploadQueuedWrap_0_00176A40(void);
 void Fx_FreeSpriteBuffer_0_00164330(void);
-void Map_ResetArea_1_001B4F20(MapObjArea *);
-void Map_UpdateArea_0_001B4B50(MapObjArea *, f32);
-void Actors_UpdateAll_1_0013BBC0(f32);
-void Pool_Compact_2_00128210(void *);
-void Pool_PlanCompact_1_00128460(M2C_UNK *, M2C_UNK);
-void GsPkt_DrawFadeRect_0_00153B50(M2C_UNK);
-void Menu_Open_1_0018A350(u8);
-void Input_Poll_2_0015FC10(void);
-void EnemyData_Alloc_0_001A7D90(s32);
-void Map_RequestArea_1_001B06E0(s32, void *, s32);
-void Map_StreamGetResult_1_001B0660(Info *);
-void Map_SetupLights_0_001B7380(s32, s32);
-void Map_SetupPointLights_0_001B7190(s32, s32);
+s32 Map_StreamGetResult_1_001B0660(Out *);
+void Map_SetupLights_0_001B7380(void *, s32);
+void Map_SetupPointLights_0_001B7190(O *, s32);
 u8 Save_GetByte2E_0_001AA740(void);
-void Player_LoadStartPos_0_001C96F0(s32);
-void Player_SetStatByte_0_001AA700(s32);
-void SndEmit_SpawnFromMap_0_0012F9D0(s32);
-void SndEmit_SetEnabled_0_0012F6E0(s32);
-void Glow_Init_0_0015DD90(void);
 void ScreenFx_SetFadeTarget_0_00159400(f32, void *);
-s32 ScreenFx_GetParamsD_0_00159650(s32);
-s32 ScreenFx_GetParamsC_0_00159620(s32);
-s32 ScreenFx_GetParamsB_0_001595C0(s32);
-s32 ScreenFx_GetParamsA_0_00159590(s32);
-void Mdl_InitPool_0_00174620(void *, void *);
 void Sfx_InitSystem_1_0016AD10(s32, s32, s32);
-void Map_SetPools_0_001B7470(void *, s32);
-void ActorList_Init_1_001A82B0(void *, s32);
-void ItemObj_SetPools_0_001AF970(void *, s32);
-void Save_StartNewGame_0_001AB290(s32);
-u8 Option_GetSeVolume_1_001A9480(void);
 s32 sceCdSync(s32);
-void Input_Init_2_0015FC60(void);
-void Timer_Init_3_001787F0(void);
-void Dma_ClearBuffer_1_00178DB0(void);
-void Game_InitSaveIcon_1_00128D10(void);
-void Gfx_UploadVu1Program_0_00155460(s32, s32);
-void Task_InitAll_1_0014DB60(void);
-void Vram_Init_0_001781A0(s32, s32);
-void Font_Load_3_00188830(void *);
 
 /* .bss from 0x00222750, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -250,7 +189,6 @@ s8 D_002227D0[0x40];
 s8 D_00222790[0x40];
 char D_00222750[0x40];
 
-/* Mem_Init_2_00128F10 */
 void Mem_Init_2_00128F10(void) {
     gGameMainSdata_00201C00 = gGameMainSbss_00201F90 - 0x40000;
     if (gGameMainSdata_00201C00 > 0x06000000) {
@@ -267,19 +205,17 @@ void Mem_Init_2_00128F10(void) {
     gSoundBankLoadBss_00222B7C[0] = 0xF00000;
     gSoundBankLoadBss_00222B70[0] = 0x100000;
     Mem_LayoutRegions_1_00128E80(gSoundBankLoadBss_00222B70);
-    Pool_Init_2_00128A60(gGameMainBss_00222700, gSoundBankLoadBss_00222B50[0], gSoundBankLoadBss_00222B70[0], 0x80);
+    Pool_Init_2_00128A60((void *)(gGameMainBss_00222700), (void *)(gSoundBankLoadBss_00222B50[0]), (void *)(gSoundBankLoadBss_00222B70[0]), 0x80);
     Item_LoadTableB_0_001AFFA0(gGameMainBss_00222700);
     Item_LoadTables_0_001AFCA0(gGameMainBss_00222700);
     Databook_LoadRes_3_00195C00(gGameMainBss_00222700);
     EnemyType_LoadTable_0_001A83A0(gGameMainBss_00222700);
 }
 
-/* Snd_InitWrap_2_00129030 */
 void Snd_InitWrap_2_00129030(void) {
     Snd_Init_2_0012DF90();
 }
 
-/* Gfx_InitDisplay_2_00129040 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
 void Gfx_InitDisplay_2_00129040(void) {
@@ -323,7 +259,6 @@ void Gfx_InitDisplay_2_00129040(void) {
     Vram_Clear_1_00178910(0, 0x4000);
 }
 
-/* Sys_InitHardware_3_00129400 */
 void Sys_InitHardware_3_00129400(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_2;
 
@@ -341,7 +276,6 @@ void Sys_InitHardware_3_00129400(s32 arg0, s32 arg1, s32 arg2) {
     sceSdRemoteInit();
 }
 
-/* Mtx_BuildProjection_2_001294A0 */
 void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_Mtx_BuildProjection_2_001294A0 m1, Mtx_Mtx_BuildProjection_2_001294A0 m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k)
 {
     Mtx_Mtx_BuildProjection_2_001294A0 t;
@@ -382,7 +316,6 @@ void Mtx_BuildProjection_2_001294A0(Mtx_Mtx_BuildProjection_2_001294A0 m0, Mtx_M
     m2[3][3] = 1.0f;
 }
 
-/* Camera_UpdateView_1_001296C0 */
 
 void Camera_UpdateView_1_001296C0(void) {
     Rec10C a;
@@ -456,7 +389,6 @@ void Camera_UpdateView_1_001296C0(void) {
     gGameMainData_001F1BC8[0] = 0.499999493f;
 }
 
-/* RenderState_Init_0_00129EE0 */
 void RenderState_Init_0_00129EE0(S *p) {
     s32 z;
     memset(p, 0, 0x40);
@@ -480,7 +412,6 @@ void RenderState_Init_0_00129EE0(S *p) {
     p->x30 = -1;
 }
 
-/* Frame_RenderGame_1_0012A070 */
 
 void Frame_RenderGame_1_0012A070(void) {
     Buf b;
@@ -589,7 +520,6 @@ void Frame_RenderGame_1_0012A070(void) {
     gGameMainBss_00222748[0] = Timer_GetTicks_3_001787A0() - t;
 }
 
-/* Frame_UpdateGame_1_0012A520 */
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
 static inline s32 IS_Frame_UpdateGame_1_0012A520(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
@@ -672,7 +602,6 @@ void Frame_UpdateGame_1_0012A520(f32 dt) {
 #undef C
 #undef D
 
-/* Game_Shutdown_0_0012AA30 */
 
 void Game_Shutdown_0_0012AA30(void) {
     Vibe_StopAll_1_00160300();
@@ -705,7 +634,6 @@ void Game_Shutdown_0_0012AA30(void) {
     }
 }
 
-/* Frame_FlushN_1_0012AB40 */
 
 void Frame_FlushN_1_0012AB40(s32 arg0) {
     s32 i;
@@ -725,7 +653,6 @@ void Frame_FlushN_1_0012AB40(s32 arg0) {
     }
 }
 
-/* Loading_Loop_0_0012AC00 */
 #define IDX ((&gMapSbss_00201E80.a)[1])
 #define ARR ((s32 **)(&gMapSbss_00201E80.a + 2))
 
@@ -780,8 +707,8 @@ void Loading_Loop_0_0012AC00(s32 arg0) {
                 Map_StreamStart_0_001B0450();
                 i = IDX;
                 ARR[i] = info.x18;
-                Map_SetupLights_0_001B7380(*ARR[i], i);
-                Map_SetupPointLights_0_001B7190(*ARR[IDX], IDX);
+                Map_SetupLights_0_001B7380((void *)(*ARR[i]), i);
+                Map_SetupPointLights_0_001B7190((O *)(*ARR[IDX]), IDX);
                 if (gGameMainSbss_00201EA4 == 1) {
                     if (Save_GetByte2E_0_001AA740() == 1) {
                         Player_LoadStartPos_0_001C96F0(*ARR[IDX]);
@@ -845,7 +772,6 @@ void Loading_Loop_0_0012AC00(s32 arg0) {
 #undef IDX
 #undef ARR
 
-/* Game_StartSession_0_0012B120 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
 void Game_StartSession_0_0012B120(s32 arg0) {
@@ -857,16 +783,16 @@ void Game_StartSession_0_0012B120(s32 arg0) {
     PointLight_Init_0_0015C8D0();
     ScreenFx_Init_1_00159A60();
     ScreenFx_SetFadeTarget_0_00159400(3.0f, &gZeroVec_003139A0);
-    D_00222A30[0] = ScreenFx_GetParamsD_0_00159650(1);
-    D_00222A34[0] = ScreenFx_GetParamsC_0_00159620(0);
-    D_00222A38[0] = ScreenFx_GetParamsB_0_001595C0(1);
-    D_00222A3C[0] = ScreenFx_GetParamsA_0_00159590(0);
+    D_00222A30[0] = (s32)ScreenFx_GetParamsD_0_00159650(1);
+    D_00222A34[0] = (s32)ScreenFx_GetParamsC_0_00159620(0);
+    D_00222A38[0] = (s32)ScreenFx_GetParamsB_0_001595C0(1);
+    D_00222A3C[0] = (s32)ScreenFx_GetParamsA_0_00159590(0);
     ScreenFx_SetEnabledB_0_001595F0(1);
     RenderState_Init_0_00129EE0(D_00222790);
     Font_UploadTexture_0_00181240();
     Vibe_StopAll_1_00160300();
     gGsPacketSdata_00201C5C = 0x80000000;
-    Pool_Init_2_00128A60(gGameMainBss_00222AF0, (void *)gSoundBankLoadBss_00222B5C[0], gSoundBankLoadBss_00222B7C[0], 0x400);
+    Pool_Init_2_00128A60((void *)(gGameMainBss_00222AF0), (void *)((void *)gSoundBankLoadBss_00222B5C[0]), (void *)(gSoundBankLoadBss_00222B7C[0]), 0x400);
     Mdl_InitPool_0_00174620(D_00222A80, gGameMainBss_00222AF0);
     if (gGameMainSbss_00201EAC == 0) {
         Sfx_InitSystem_1_0016AD10(gSoundBankLoadBss_00222B60[0], gSoundBankLoadBss_00222B80[0], 0x52BC6CE4);
@@ -894,7 +820,6 @@ void Game_StartSession_0_0012B120(s32 arg0) {
     Snd_SetOutputMode_1_0012DA60(Option_GetOutputMode_0_001A9460());
 }
 
-/* Game_MainLoop_2_0012B350 */
 #define C (gMapSbss_00201E80.b[2])
 #define D (gMapSbss_00201E80.b[3])
 static inline s32 IS_Game_MainLoop_2_0012B350(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
@@ -939,7 +864,6 @@ s32 Game_MainLoop_2_0012B350(s32 arg0) {
 #undef C
 #undef D
 
-/* Frame_Flush_0_0012B550 */
 
 void Frame_Flush_0_0012B550(void) {
     s32 var_16;
@@ -962,7 +886,6 @@ void Frame_Flush_0_0012B550(void) {
     Pool_Compact_2_00128210(gSoundBankLoadBss_00222B20);
 }
 
-/* Frame_RenderLoading_0_0012B600 */
 
 void Frame_RenderLoading_0_0012B600(void) {
     Buf b;
@@ -1026,7 +949,6 @@ void Frame_RenderLoading_0_0012B600(void) {
     Tex_UploadQueuedWrap_0_00176A40();
 }
 
-/* Game_RunSubLoop_0_0012B8E0 */
 
 s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     Mtx v;
@@ -1036,7 +958,7 @@ s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     s32 t;
 
     Font_UploadTexture_0_00181240();
-    Pool_Init_2_00128A60(gGameMainBss_00222AF0, (void *)gSoundBankLoadBss_00222B5C[0], gSoundBankLoadBss_00222B7C[0], 0x200);
+    Pool_Init_2_00128A60((void *)(gGameMainBss_00222AF0), (void *)((void *)gSoundBankLoadBss_00222B5C[0]), (void *)(gSoundBankLoadBss_00222B7C[0]), 0x200);
     Pool_PlanCompact_1_00128460(gGameMainBss_00222AF0, -1);
     Pool_PlanCompact_1_00128460(gSoundBankLoadBss_00222B20, -1);
     Menu_LoadSystemRes_0_001891C0();
@@ -1088,7 +1010,6 @@ s32 Game_RunSubLoop_0_0012B8E0(s32 arg0) {
     return 0;
 }
 
-/* Game_Boot_2_0012BC80 */
 
 void Game_Boot_2_0012BC80(void) {
     Sys_InitHardware_3_00129400((s32)"\\TARGET\\STAZ.STZ", 0x100, 0);
@@ -1134,17 +1055,16 @@ void Game_Boot_2_0012BC80(void) {
     Font_Load_3_00188830(gGameMainBss_00222700);
 }
 
-/* main_3_0012BF40 */
 
 void main_3_0012BF40(void) {
     gGameMainSbss_00201E94 = 0;
     Game_Boot_2_0012BC80();
     Save_InitOptions_1_001AB280();
-    Pool_Init_2_00128A60(gSoundBankLoadBss_00222B20, ((*gSoundBankLoadBss_00222B68)), (*D_00222B88), 0x100);
+    Pool_Init_2_00128A60((void *)(gSoundBankLoadBss_00222B20), (void *)(((*gSoundBankLoadBss_00222B68))), (void *)((*D_00222B88)), 0x100);
     Pool_PlanCompact_1_00128460(gSoundBankLoadBss_00222B20, -1U);
     Menu_LoadGameRes_0_00189AD0((s32) gSoundBankLoadBss_00222B20);
     Pool_Compact_2_00128210(gSoundBankLoadBss_00222B20);
-    Pool_Init_2_00128A60(gGameMainBss_00222AF0, ((*((void **)gSoundBankLoadBss_00222B5C))), (*gSoundBankLoadBss_00222B7C), 0x200);
+    Pool_Init_2_00128A60((void *)(gGameMainBss_00222AF0), (void *)(((*((void **)gSoundBankLoadBss_00222B5C)))), (void *)((*gSoundBankLoadBss_00222B7C)), 0x200);
     Pool_PlanCompact_1_00128460(gGameMainBss_00222AF0, -1U);
     Snd_LoadSystemBank_1_0012DEE0((s32) gGameMainBss_00222AF0);
     Pool_Compact_2_00128210(gGameMainBss_00222AF0);

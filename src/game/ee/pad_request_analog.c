@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee_types.h"
 extern PadPort gPadState_004B6900[];
 s32 Pad_RequestAnalog_3_001D7DE8(s32 i, s32 j, s32 v)

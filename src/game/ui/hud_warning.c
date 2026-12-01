@@ -1,18 +1,12 @@
-#include "actor.h"
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/math.h"
-#include "common.h"
 typedef struct { u8 c[2]; } B2;
 extern B2 gHudWarningSdata_00201E28;
 extern Flags8 D_00222A54[];
-void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2);
-void GsPkt_SetReg_3_001543E0(u32, u64);
-s32 PlayerData_GetStatusTimer_0_001CE200(s32);
 
-/* Hud_DrawWarning_0_001BC7A0 */
 static inline s8 *getp(void) {
     if (gPlayerSbss_002022E4 == 0) return 0;
     if (gPlayerSbss_002022E4->unk518 == 0) return 0;
@@ -67,7 +61,6 @@ void Hud_DrawWarning_0_001BC7A0(u32 a0, s32 a1, s32 a2) {
     Hud_DrawQuad_1_001BC610(-320, -224.0f + gHudWarningSbss_002022E0, 320, 224.0f - gHudWarningSbss_002022E0, (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
 }
 
-/* Hud_DrawOverlay_0_001BCB60 */
 
 void Hud_DrawOverlay_0_001BCB60(void) {
     ActorCtl *p;

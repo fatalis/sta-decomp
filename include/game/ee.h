@@ -4,6 +4,10 @@
 
 #include "common.h"
 
+typedef struct { f32 x; f32 y; f32 z; f32 w; s32 x10; s32 x14; s32 x18; s32 x1C; } V;
+
+typedef struct { u32 start; char p[0x1C]; u32 end; } EaseSpan;
+
 /* gMcState_004B63B8, the memory-card driver state (src/game/ee/mc_*.c). Per-card
  * arrays are indexed [port * 4 + slot]; Mc_Start* fill the request fields and
  * set cmd, Mc_Step* advance step. The retail state starts four bytes after the read byte count
@@ -225,5 +229,33 @@ u8 *Sjis_DecodeChar_2_001E5B18(u16 *c, u8 *s);
 void Vu0_CopyQword_3_001DC328(void *, void *);
 void Vu0_LoadMatrixVf1_3_001DC348(Mtx *);
 void Vu0_ProjectToScreen_5_001DC398(void *, Vec *);
+
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+CreditsNode * Credits_AllocNode_1_001E3FD8(CreditsEntry * a);
+void Credits_EvalRect_1_001E4A18(s32 a, s32 b, V * v, u8 flags);
+s32 Credits_InitText_0_001E3AF8(s32 arg0);
+s32 Credits_Load_1_001E3B48(s32 data_in, s32 size);
+f32 Ease_InOut_1_001E5098(EaseSpan *r, u32 x);
+f32 Ease_In_1_001E4F98(EaseSpan *r, u32 x);
+f32 Ease_Linear_2_001E4F20(EaseSpan *r, u32 x);
+f32 Ease_Out_1_001E5020(EaseSpan *r, u32 x);
+f32 Ease_Smooth_1_001E5128(EaseSpan *r, u32 x);
+u32 * GifTag_Build_2_001E51D0(void * p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
+u32 * GifTag_SetAd_1_001E51A8(u64 * p, u16 a, s32 b);
+u32 * GifTag_SetReg_1_001E52A8(void * arg0, s64 arg1, s64 arg2);
+s32 GsText_EmitQuad_1_001E3790(GsTextPacket * a_in);
+void GsText_EmitTag_0_001E39F8(V * v);
+void GsText_GetPos_1_001E2B40(f32 * arg0);
+u16 * GsText_ParseHex_0_001E2E78(u16 * p, u32 * out);
+void GsText_SetColorQ_0_001E2D38(int * src);
+s32 Mc_StartChdir_1_001D6C60(u32 a, u32 b, char * c);
+s32 Mc_StartCheck_1_001D6BB8(u32 a, u32 b);
+s32 Mc_StartFormat_2_001D6910(u32 a, u32 b);
+s32 Mc_StartRead_2_001D6958(u32 a, u32 b, const void * c, s32 d, s32 e, const void * f);
+s32 Mc_StartWriteChecked_1_001D69B0(s32 a_in, s32 b_in, char * c_in, s32 d, u32 e_in);
+s32 Mc_StartWrite_1_001D6A80(s32 a_in, s32 b_in, char * c_in, void * d_in, u32 e_in);
+void Pad_SetRumble_3_001D7D08(s32 i, s32 j, u32 v_in);
+s32 Sjis_ToWide_2_001E5C60(u16 * d, s32 n, u8 * s, s32 len);
+u32 * Vec4i_Set_1_001E52B8(void * p_in, u32 a, u32 b, u32 c, u32 d);
 
 #endif

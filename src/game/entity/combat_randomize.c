@@ -1,14 +1,12 @@
-#include "m2c.h"
 #include "common.h"
+#include "game/player.h"
 typedef struct { u16 v[6]; f32 xC; } P;
-s32 Combat_RandomizeDamage_0_001AB2C0(P *a0, u16 *a1, s32 a2);
-s32 Combat_SumResist_0_001AB500(u16 *a, u16 *b);
-s32 Player_GetStat_2_001CD450(s32, u8 *, s32, s32);
 s32 rand(void);
 
-/* Combat_RandomizeDamage_0_001AB2C0 */
 
-s32 Combat_RandomizeDamage_0_001AB2C0(P *a0, u16 *a1, s32 a2) {
+s32 Combat_RandomizeDamage_0_001AB2C0(s8 * a0_in, u16 * a1, s32 a2) {
+    P * a0 = (P *)a0_in;
+
     s32 i;
     f32 s1;
     f32 s2;
@@ -35,8 +33,10 @@ s32 Combat_RandomizeDamage_0_001AB2C0(P *a0, u16 *a1, s32 a2) {
     return r;
 }
 
-/* Combat_SumResist_0_001AB500 */
-s32 Combat_SumResist_0_001AB500(u16 *a, u16 *b) {
+s32 Combat_SumResist_0_001AB500(void * a_in, void * b_in) {
+    u16 * a = (u16 *)a_in;
+    u16 * b = (u16 *)b_in;
+
     f32 sum = 0.0f;
     f32 v;
     s32 i;

@@ -1,13 +1,9 @@
-#include "m2c.h"
 #include "game/core.h"
 #include "sdk/sifdev.h"
 typedef struct { s32 p0; u32 count; u32 skip; u32 total; } Sub;
 typedef struct { s32 f0; s32 p4; s32 p8; Sub *sub; volatile u16 flags; u16 mode; s32 f14; u32 f18; } H;
-H *Arc_FindByHash_2_0015ABD0(s32);
-s8 **Pool_Alloc_3_001288C0(s8 *, u32);
-void File_Read_2_0015A470(void *, s8 *, u32, s32);
-void Lz_Decompress_2_00179040(s8 *, s8 *, u32, u32);
-void Lz_DecompressB_1_001797E0(s8 *, s8 *, u32, u32);
+F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
+void * Pool_Alloc_3_001288C0(void *, s32);
 
 void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     H *h;
@@ -21,7 +17,7 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     u32 n;
     u32 adv;
 
-    h = Arc_FindByHash_2_0015ABD0(arg0);
+    h = (H *)Arc_FindByHash_2_0015ABD0(arg0);
     switch (h->flags & 1) {
     case 0: total = h->sub->total; break;
     case 1: total = h->f18; break;
@@ -38,7 +34,7 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     default: count = 0; break;
     }
     done = 0;
-    res = Pool_Alloc_3_001288C0(arg1, total);
+    res = (s8 **)Pool_Alloc_3_001288C0((void *)(arg1), total);
     dst = *res;
     src = dst;
     if (h->mode != 0) {
@@ -56,13 +52,13 @@ void Arc_LoadFile_2_00159DD0(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
             n = M2C_FIELD(src, u16 *, 0);
             adv = M2C_FIELD(src, u16 *, 2);
             if (count - done < n) n = count - done;
-            Lz_DecompressB_1_001797E0(dst, src, adv, n);
+            Lz_DecompressB_1_001797E0((u8 *)(dst), (u8 *)(src), adv, n);
             break;
         case 2:
             n = M2C_FIELD(src, u16 *, 0);
             adv = M2C_FIELD(src, u16 *, 2);
             if (count - done < n) n = count - done;
-            Lz_Decompress_2_00179040(dst, src, adv, n);
+            Lz_Decompress_2_00179040((u8 *)(dst), (u8 *)(src), adv, n);
             break;
         default:
             n = 0;

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 
 s32 Rand_Next_3_0015ED20(void) {

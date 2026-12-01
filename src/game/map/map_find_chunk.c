@@ -1,15 +1,6 @@
-#include "common.h"
-#include "game/map_object_records.h"
+#include "game/map.h"
 
 
-typedef struct {
-    u32 id;
-    s32 size;
-    u32 flags : 8;
-    u32 childOffset : 24;
-    u16 headerSize;
-    u16 childCount;
-} MapChunk;
 
 typedef struct {
     s32 reserved;
@@ -31,7 +22,9 @@ static inline s32 payloadOffset(MapChunkData *data, s32 base) {
     return (s32)((u8 *)((u32)data + sizeof(*data)) + ((data->headerSize + 15) & ~15)) - base;
 }
 
-MapChunk *Map_FindChunk_0_001B6190(MapObjArea *index, MapChunk *root, s32 base) {
+MapChunk * Map_FindChunk_0_001B6190(MapObjArea * index, s32 root_in, s32 base) {
+    MapChunk * root = (MapChunk *)root_in;
+
     u32 i;
     u32 j;
     MapChunk *section;

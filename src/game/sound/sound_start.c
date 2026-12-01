@@ -1,10 +1,7 @@
-#include "m2c.h"
-#include "common.h"
 #include "actor.h"
 #include "obj3d.h"
 #include "game/data.h"
 #include "game/sound.h"
-#include "game/sound_types.h"
 typedef struct { s32 a; s32 b; s32 c8; s32 c; } H;
 typedef struct Ch {
     s32 x0;
@@ -24,19 +21,13 @@ extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 extern u8 D_0022EBDA[];
 extern u8 D_0022EC15[];
-extern u8 D_00201ED7;
+extern s8 D_00201ED7;
 extern u8 D_0022EC17[];
-extern s32 gSoundSbss_002022B8;
+extern u32 gSoundSbss_002022B8;
 extern s8 gSoundSbss_00201ED4;
-void Snd_StartStream2_0_0012DE00(void);
-s32 Snd_LoadSystemBank_1_0012DEE0(s32 a);
-s32 Se_SetVoiceParams_0_001DA620(s32, s8, u8, u8, u8);
-void Se_SendVoiceParams_0_001DA1D0(s32, s32 *);
-void Pool_Free_2_00128580(s32, u8 **);
-void Arc_LoadFile_2_00159DD0(s32, s32, u8 ***, s32 *);
-s32 SndBank_LoadStam_1_0012E6B0(u8 *);
+void Pool_Free_2_00128580(void *, void *);
+void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
 
-/* Snd_Update_1_0012D650 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_0022EC50[0xfc];
 
@@ -133,18 +124,15 @@ void Snd_Update_1_0012D650(void) {
     Se_FlushQueue_0_001D9E30();
 }
 
-/* Snd_SetOutputMode_1_0012DA60 */
 
 void Snd_SetOutputMode_1_0012DA60(s32 arg0) {
     (*gSoundBankLoadBss_0022EC14) = (s8) (arg0 % 3);
 }
 
-/* Snd_StopStream3_0_0012DA80 */
 void Snd_StopStream3_0_0012DA80(void) {
     Snd_StopStream_1_0012F550(3);
 }
 
-/* Snd_BindMapSe_0_0012DA90 */
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 Snd_BindMapSe_0_0012DA90(void) {
@@ -203,7 +191,6 @@ s32 Snd_BindMapSe_0_0012DA90(void) {
     return 0;
 }
 
-/* Snd_StartStream1_0_0012DD10 */
 void Snd_StartStream1_0_0012DD10(s32 a0) {
     D_00201ED5 = 0;
     Se_StopGroup_0_001D9EE0(1);
@@ -218,7 +205,6 @@ void Snd_StartStream1_0_0012DD10(s32 a0) {
     gSoundBankLoadBss_0022EC18[0] = a0 / 10;
 }
 
-/* Snd_StartStream2_0_0012DE00 */
 void Snd_StartStream2_0_0012DE00(void) {
     if (D_0022EC17[0] == 0 && gSoundSbss_002022B8 == gSoundBankLoadBss_0022EC10[0]) {
         D_00201ED6 = 0;
@@ -235,22 +221,21 @@ void Snd_StartStream2_0_0012DE00(void) {
     }
 }
 
-/* Snd_LoadSystemBank_1_0012DEE0 */
 s32 Snd_LoadSystemBank_1_0012DEE0(s32 a) {
     s32 sz;
     u8 *p;
     gSoundSbss_00201ED4 = 1;
     SndCh_StopGroup_1_0012E730(0);
-    Arc_LoadFile_2_00159DD0(0xE728760E, a, &gSoundStartSbss_00201EBC, &sz);
+    Arc_LoadFile_2_00159DD0(0xE728760E, (s8 *)(a), (s8 ***)(&gSoundStartSbss_00201EBC), (u32 *)(&sz));
     p = *gSoundStartSbss_00201EBC;
     switch (*(s32 *)p) {
     case 0x4D415453:
         if (SndBank_LoadStam_1_0012E6B0(p) == -1) {
-            Pool_Free_2_00128580(a, gSoundStartSbss_00201EBC);
+            Pool_Free_2_00128580((void *)(a), (void *)(gSoundStartSbss_00201EBC));
             return -1;
         }
     }
-    Pool_Free_2_00128580(a, gSoundStartSbss_00201EBC);
+    Pool_Free_2_00128580((void *)(a), (void *)(gSoundStartSbss_00201EBC));
     return 0;
 }
 

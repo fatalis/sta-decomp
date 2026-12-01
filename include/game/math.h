@@ -27,4 +27,34 @@ void Quat_Slerp_2_0015DFA0(Vec *, Vec *, Vec *, f32);
 void Quat_ToMatrix_2_0015E180(Mtx *out, Vec *q);
 f32 Vec_YawAngle_2_0013FC10(Vec *);
 
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+f32 Angle_Wrap2PiB_2_00146B90(f32 a);
+f32 Angle_Wrap2Pi_3_001462D0(f32 a);
+f32 DegToRad_3_00161030(f32 arg0);
+void Mtx_AxisAngle_2_0015EBB0(f32 * m, Vec * axis, f32 ang);
+void Mtx_Compose_2_00173FD0(Mtx * m, Vec * t, Vec * r, Vec * s);
+void Mtx_FromTransform_0_00145FB0(void * out_in, void * in_in);
+void Mtx_LerpNormalizeB_1_0015E8C0(Mtx * d, Mtx * a, Mtx * b, f32 t);
+void Mtx_LerpScaledB_1_0015E970(Vec * out, Vec * a, Vec * b, f32 t);
+void Mtx_LookDir_1_00146020(Mtx * m, f32 x, f32 y, f32 z);
+void Mtx_RotateToward_0_00146140(void * arg0_in, f32 x, f32 z);
+void Mtx_ScaleRotation_0_0015CC40(void * arg0, f32 fparg0);
+void Quat_ToMatrixB_2_0015E580(f32 * m, Vec * q);
+f32 Vec2_Angle_1_00187460(f32 * a, f32 * b);
+f32 Vec_DistSqXZ_2_0015DEB0(Vec * a, Vec * b);
+f32 Vec_DistSq_3_0015DF20(Vec * a, Vec * b);
+void Vec_GetYawPitchBetween_1_00146310(Vec * p0_in, Vec * p1_in, Vec * p2_in, f32 * o1, f32 * o2);
+void Vec_Reflect_2_00145ED0(Vec * arg0_in, Vec * arg1_in, Vec * arg2_in);
+
+extern f32 gNoiseFbmBss_003139E0[];
+extern s32 gNoiseFbmBss_00316A20[];
+extern f32 gNoiseFbmSdata_00201C8C;
+extern f32 gNoiseFbmSdata_00201C90;
+extern s32 gNoiseFbmSdata_00201C94;
+
+
+/* Functions the game's units call across files. */
+void Mtx_ToQuat_2_0015E290(f32 *out, f32 (*a)[4]);
+void Mtx_LerpNormalize_1_0015E690(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
+extern f32 gAngleBBss_00270560[0x278];
 #endif

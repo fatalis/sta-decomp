@@ -1,8 +1,5 @@
-#include "actor.h"
 #include "m2c.h"
-#include "common.h"
 #include "game/data.h"
-#include "game/mdl.h"
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "game/model.h"
@@ -23,53 +20,17 @@ typedef struct {
 typedef struct { u8 pad[0x140]; s16 id; u8 p142[2]; f32 f144; f32 f148; u8 p14C[4]; f32 f150; } Ent;
 typedef struct { u8 pad0[0x140]; u16 x140; u8 pad142[2]; f32 x144; f32 x148; u8 pad14C[4]; f32 x150; } Ent_0013CBC0;
 typedef struct { u8 pad0[0xC]; f32 xC; f32 x10; f32 x14; } Q_0013CBC0;
-typedef struct { u8 p[0x6E]; u16 n; } O;
-typedef struct { u8 p[0x24]; s32 x24; } Out;
-typedef struct { u8 pad[0x24]; s32 hit; } Res_Enemy_RaycastMapB_0_0013D320;
-typedef struct { u8 pad[0x6E]; u16 n; } Obj_Enemy_RaycastMapB_0_0013D320;
-typedef struct { u128 a; u128 b; } Ray_Enemy_RaycastMapC_0_0013D430;
-void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags);
-void Enemy_SelectMotion_0_0013C420(Actor *a, u8 kind, s16 v, s32 a3);
-u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor *o);
-u8 Enemy_TryStartTurnMotion_1_0013C850(Actor *a);
-u8 Enemy_TryStartAttackMotion_1_0013C950(Actor *a, u8 b, u8 c);
-u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b);
-u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0);
-void Enemy_ResetVectors_0_0013D1F0(Actor *o);
-s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, Rec20B *v, u8 m2, u8 m1);
-s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_RaycastMapB_0_0013D320 *res, Rec20B *ray, s32 a3, u8 f);
-s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Word16 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl);
-u32 Enemy_Get5B5mF_1_0013E5E0(Actor *);
-Ent* Enemy_GetPart_1_0013DC70(Actor *, u8);
 f32 Mdl_GetMotionLength_0_00173F70(MdlRes *, u16);
-u32 Enemy_Get5B2b6w2_1_0013E750(void *);
-void Enemy_Set5B1b5_1_0013E920(void *, u8);
-u32 Rand_Next_3_0015ED20(void);
-u32 Enemy_Get5B1b5_1_0013E940(Actor *);
-s32 EnemyScr_Event2009Move_1_00142470(Actor *o, s16 k);
+s32 Rand_Next_3_0015ED20(void);
 u8 EnemyScr_Event2005Turn_1_00142530(Actor *, s16);
-s16 Enemy_GetPartAngle_1_0013E0C0(Actor *, u8);
-u8 EnemyScr_Event2004Attack_1_001425F0(Actor *, u8, s32);
 u8 EnemyScr_Event2003React_1_001426C0(Actor *, s16);
-s32 Enemy_Get5B2b5_1_0013E780(Actor *);
-void Enemy_Set5B2b6w2_1_0013E730(Actor *, s32);
 s32 Enemy_IsDead_1_0013EEE0(Actor *);
-s32 Enemy_Get5B5b7_1_0013E970(Actor *);
-s32 Enemy_Get5B1b3_1_0013EA10(Actor *);
-s32 Enemy_Get5B1b4_1_0013E9C0(Actor *);
-s32 Enemy_GetModelField8_0_0013E0B0(Actor *);
-f32 Enemy_PlayModelAnim_0_0013E090(Actor *, s32);
-void Enemy_Set5B3b7_1_0013E6D0(Actor *, s32);
-u32 EnemyScr_Event2002_1_00142780(Actor *);
-u32 EnemyScr_Event2016_1_001412E0(Actor *);
-void Enemy_Set5B2b0_1_0013E890(Actor *, s32);
-void Enemy_SetStateResetTimer_1_0013E7E0(Actor *, s32);
-s32 MapColl_SphereCastAll_0_001B34B0(O *o, Out *out, Rec20B *p, u8 f1, u8 f2);
-s32 MapColl_SphereCast_0_001B2B90(O *o, Out *out, Rec20B *p, u16 idx, u8 f1, u8 f2);
+void Enemy_Set5B3b7_1_0013E6D0(Actor *, int);
+s32 MapColl_SphereCastAll_0_001B34B0(void *, void *, void *, u8, u8);
+s32 MapColl_SphereCast_0_001B2B90(void *, void *, void *, u16, u8, u8);
 s32 MapColl_CapsuleCastAll_1_001B3240(void *, void *, void *, s32, s32);
 s32 MapColl_CapsuleCast_1_001B2800(void *, void *, void *, u16, s32, s32);
 
-/* Enemy_AttachEffect_1_0013C0D0 */
 
 void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 scale;
@@ -89,7 +50,7 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
         return;
     }
     if (id >= 1000 && slot != 0xFF) {
-        e = Enemy_GetPart_1_0013DC70(a, slot);
+        e = (Ent *)Enemy_GetPart_1_0013DC70(a, slot);
         e->f150 = 1.0f;
         e->id = (*(u8 **)((s8 *)a + 0x514))[id * 4 - 4000];
         e->f148 = scale * (u2f((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
@@ -115,7 +76,6 @@ void Enemy_AttachEffect_1_0013C0D0(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 f
     sceVu0CopyVector(s->p18 + 0xA0, &gZeroVec_003139A0);
 }
 
-/* Enemy_SetMotion_2_0013C360 */
 /* Enemy_SetMotion_2_0013C360 through Enemy_UpdateMotion_1_0013CBC0: one translation unit. Enemy_SetMotion_2_0013C360
    is static here, so CodeWarrior knows which registers it keeps and its
    callers do not reload them (Enemy_StartIdleMotion_1_0013C740, Enemy_UpdateMotion_1_0013CBC0). */
@@ -131,7 +91,7 @@ static void Enemy_SetMotion_2_0013C360(void *p, s16 v, s8 b, s8 c, s32 d) {
 }
 
 
-void Enemy_SelectMotion_0_0013C420(Actor *a, u8 kind, s16 v, s32 a3) {
+void Enemy_SelectMotion_0_0013C420(Actor * a, u8 kind, s16 v, s32 a3) {
     s16 id = -1;
 
     switch (kind) {
@@ -197,8 +157,7 @@ s32 Enemy_StartIdleMotion_1_0013C740(Actor *o) {
 
 
 
-u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor *o)
-{
+u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor * o) {
     u8 r;
     s16 k = (o->d4 & 3) + (o->flags5B0.f.b0 * 32 + 12);
     r = EnemyScr_Event2009Move_1_00142470(o, k);
@@ -210,7 +169,7 @@ u8 Enemy_TryStartMoveMotion_1_0013C7B0(Actor *o)
 
 
 
-u8 Enemy_TryStartTurnMotion_1_0013C850(Actor *a) {
+u8 Enemy_TryStartTurnMotion_1_0013C850(Actor * a) {
     u8 r;
     s16 v;
     v = (a->flags5B0.f.b0 << 5) + 0x19;
@@ -228,7 +187,7 @@ u8 Enemy_TryStartTurnMotion_1_0013C850(Actor *a) {
     return r;
 }
 
-u8 Enemy_TryStartAttackMotion_1_0013C950(Actor *a, u8 b, u8 c) {
+u8 Enemy_TryStartAttackMotion_1_0013C950(Actor * a, u8 b, u8 c) {
     u8 r;
     s16 v;
     if (b == 0xFF) {
@@ -247,7 +206,7 @@ u8 Enemy_TryStartAttackMotion_1_0013C950(Actor *a, u8 b, u8 c) {
 
 
 
-u8 Enemy_TryStartReactMotion_1_0013CA40(Actor *a, u8 b) {
+u8 Enemy_TryStartReactMotion_1_0013CA40(Actor * a, u8 b) {
     s16 v;
     u8 r;
     if ((u8)Enemy_Get5B2b6w2_1_0013E750(a) == 2) {
@@ -372,7 +331,7 @@ void Enemy_UpdateMotion_1_0013CBC0(Actor *a, f32 dt) {
         Enemy_SetStateResetTimer_1_0013E7E0(a, 1);
     }
     for (j = 0; j < a->partCount; j++) {
-        e = Enemy_GetPart_1_0013DC70(a, j);
+        e = (Ent *)Enemy_GetPart_1_0013DC70(a, j);
         if (e->x150 != 0.0f) {
             lim = Mdl_GetMotionLength_0_00173F70((void *)(**(s32 **)&a->body->ctl.model), e->x140);
             t = e->x144;
@@ -385,18 +344,16 @@ void Enemy_UpdateMotion_1_0013CBC0(Actor *a, f32 dt) {
     }
 }
 
-/* Enemy_Clear5B7b7_1_0013D1C0 */
 void Enemy_Clear5B7b7_1_0013D1C0(Actor *o) { int v = 0; o->flags5B7.f.b7 = v; }
 
-/* Enemy_Get5B7b7_1_0013D1E0 */
-u64 Enemy_Get5B7b7_1_0013D1E0(void *arg0) {
+u64 Enemy_Get5B7b7_1_0013D1E0(Actor * arg0) {
     return (u64) ((s64) M2C_FIELD(arg0, u8 *, 0x5B7) << 0x38) >> 0x3F;
 }
 
-/* Enemy_ResetVectors_0_0013D1F0 */
 
-void Enemy_ResetVectors_0_0013D1F0(Actor *o)
-{
+void Enemy_ResetVectors_0_0013D1F0(void * o_in, u8 unused1) {
+    Actor * o = (Actor *)o_in;
+
     f32 a[4];
     f32 b[4];
     f32 c[4];
@@ -407,25 +364,23 @@ void Enemy_ResetVectors_0_0013D1F0(Actor *o)
     sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
 }
 
-/* Enemy_RaycastMapA_0_0013D250 */
-s32 Enemy_RaycastMapA_0_0013D250(O *o, Out *out, Rec20B *v, u8 m2, u8 m1) {
+s32 Enemy_RaycastMapA_0_0013D250(O * o, Out * out, Rec20B * v, u8 m2, u8 m1) {
     Rec20B c;
     u16 i;
     c = *v;
     if (m1 & 1) {
-        MapColl_SphereCastAll_0_001B34B0(o, out, &c, m2, 0);
+        MapColl_SphereCastAll_0_001B34B0((void *)(o), (void *)(out), (void *)(&c), m2, 0);
     }
     if ((m1 & 2) && o != 0) {
         for (i = 0; i < o->n; i++) {
-            MapColl_SphereCast_0_001B2B90(o, out, &c, i, m2, 0);
+            MapColl_SphereCast_0_001B2B90((void *)(o), (void *)(out), (void *)(&c), i, m2, 0);
         }
     }
     return out->x24;
 }
 
-/* Enemy_RaycastMapB_0_0013D320 */
 
-s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_RaycastMapB_0_0013D320 *res, Rec20B *ray, s32 a3, u8 f) {
+s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 * o, Res_Enemy_RaycastMapB_0_0013D320 * res, Rec20B * ray, s32 a3, u8 f) {
     Rec20B r;
     u16 j;
     r = *ray;
@@ -442,9 +397,8 @@ s32 Enemy_RaycastMapB_0_0013D320(Obj_Enemy_RaycastMapB_0_0013D320 *o, Res_Enemy_
     return res->hit;
 }
 
-/* Enemy_RaycastMapC_0_0013D430 */
 
-s32 Enemy_RaycastMapC_0_0013D430(s8 *o, Word16 *res, Ray_Enemy_RaycastMapC_0_0013D430 *src, s32 mode, u8 fl) {
+s32 Enemy_RaycastMapC_0_0013D430(s8 * o, Word16 * res, Ray_Enemy_RaycastMapC_0_0013D430 * src, s32 mode, u8 fl) {
     Ray_Enemy_RaycastMapC_0_0013D430 ray;
     u16 i;
 

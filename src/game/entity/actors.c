@@ -1,23 +1,13 @@
-#include "actor.h"
 #include "game/enemy.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
-s32 Game_GetBusy_0_0012C020(void);
+#include "game/entity.h"
+#include "game/model.h"
+#include "game/player.h"
 Actor *ActorList_Next_2_001A5460(s32 *);
-void ActorList_SetCount_1_001A5440(Actor *);
 void Enemy_UpdateModelMatrix_0_001A7E60(Actor *);
-void Enemy_SetGlobalFlagF1C_0_0013D680(s32);
-s32 Enemy_GetGlobalFlagF1C_0_0013D690(void);
-void Enemy_SetAiDisabled_0_0013D6A0(s32);
-s32 Enemy_Ptr700_1_0013FF90(Actor *);
-void Camera_SetPosition_0_001C8EA0(s32, f32);
-u64 Player_IsActionLocked_0_001C9AE0(void);
-s32 Ent_IsNull0_1_0013EE30(Actor *);
-u8 Enemy_Get5B6b5_1_0013F8B0(Actor *);
-void Actor_UpdateTransform_0_0013B4F0(Actor *, f32, s32);
 void Actor_UpdateCollision_0_0013B220(Actor *, f32, s32);
-void Mdl_ResetBones_0_00171610(s32);
 
 void Actors_UpdateAll_1_0013BBC0(f32 dt) {
     s32 it1;
@@ -60,18 +50,18 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
         Enemy_SetGlobalFlagF1C_0_0013D680(1);
         flag = 1;
         Game_SetBusy_1_0012C030(1);
-        Camera_SetPosition_0_001C8EA0(Enemy_Ptr700_1_0013FF90(sel), 0.9f);
+        Camera_SetPosition_0_001C8EA0((s32)Enemy_Ptr700_1_0013FF90(sel), 0.9f);
     } else if (Enemy_GetGlobalFlagF1C_0_0013D690()) {
         flag = 0;
         Game_SetBusy_1_0012C030(0);
         Enemy_SetGlobalFlagF1C_0_0013D680(0);
     }
-    if (flag || Player_IsActionLocked_0_001C9AE0()) {
+    if (flag || (u64)Player_IsActionLocked_0_001C9AE0()) {
         Enemy_SetAiDisabled_0_0013D6A0(1);
     } else {
         Enemy_SetAiDisabled_0_0013D6A0(0);
     }
-    if (sel != NULL || (!flag && !Player_IsActionLocked_0_001C9AE0())) {
+    if (sel != NULL || (!flag && !(u64)Player_IsActionLocked_0_001C9AE0())) {
         it3 = 0;
         cnt = 0;
         o = ActorList_Next_2_001A5460(&it3);
@@ -101,7 +91,7 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
             gActorsSbss_00201F14 = 0;
         }
     }
-    if (flag || Player_IsActionLocked_0_001C9AE0()) {
+    if (flag || (u64)Player_IsActionLocked_0_001C9AE0()) {
         it4 = 0;
         o = ActorList_Next_2_001A5460(&it4);
         if (o != NULL) {
@@ -110,7 +100,7 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
                 if (Ent_IsNull0_1_0013EE30(o) || o == sel) {
                     Actor_UpdateTransform_0_0013B4F0(o, dt, 0);
                 } else if (!Ent_IsNull0_1_0013EE30(o)) {
-                    Mdl_ResetBones_0_00171610(*(s32 *)&o->body->ctl.instHandle);
+                    Mdl_ResetBones_0_00171610((MdlInst *)(*(s32 *)&o->body->ctl.instHandle));
                 }
                 o = ActorList_Next_2_001A5460(&it4);
             } while (o != NULL);
@@ -122,14 +112,14 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
         p = ActorList_Next_2_001A5460(&it5);
         if (p != NULL) {
             do {
-                k = Enemy_Get5B6b5_1_0013F8B0(p);
+                k = (u8)Enemy_Get5B6b5_1_0013F8B0(p);
                 ActorList_SetCount_1_001A5440(p);
                 Actor_UpdateTransform_0_0013B4F0(p, dt, k);
                 p = ActorList_Next_2_001A5460(&it5);
             } while (p != NULL);
         }
     }
-    if (flag || Player_IsActionLocked_0_001C9AE0()) {
+    if (flag || (u64)Player_IsActionLocked_0_001C9AE0()) {
         it6 = 0;
         o = ActorList_Next_2_001A5460(&it6);
         if (o != NULL) {
@@ -153,7 +143,7 @@ void Actors_UpdateAll_1_0013BBC0(f32 dt) {
         o = ActorList_Next_2_001A5460(&it7);
         if (o != NULL) {
             do {
-                k = Enemy_Get5B6b5_1_0013F8B0(o);
+                k = (u8)Enemy_Get5B6b5_1_0013F8B0(o);
                 ActorList_SetCount_1_001A5440(o);
                 Actor_UpdateCollision_0_0013B220(o, dt, k);
                 if ((u8)k == 0) {

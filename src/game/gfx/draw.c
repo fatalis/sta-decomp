@@ -1,10 +1,11 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/gfx.h"
 #include "game/ee.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+
+typedef struct { s32 x, y, z, w; } Rec10E;
 typedef struct {
     Rec10E xy[4];
     s32 prim;
@@ -27,14 +28,9 @@ typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc_0_0
 extern s32 gDrawSbss_00201F3C;
 extern f32 gMatrixFromData_001F2140[0x4];
 extern f32 gMatrixFromData_001F2130[0x4];
-extern Mtx_Draw_ShadowDisc_0_00156920 gGameMainBss_002F1840;
-void Draw_Sprite_1_00155BD0(Src *s);
+extern u8 gGameMainBss_002F1840[];
 void Draw_Prim_1_00155DB0(Tri *t);
-void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h);
-void Draw_ShadowDisc_0_00156920(S *s);
-Qword* GsPkt_Alloc_3_00154A80(s32);
 
-/* Draw_Rect_1_00155AC0 */
 
 void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Pkt p;
@@ -72,9 +68,10 @@ void Draw_Rect_1_00155AC0(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Draw_Prim_1_00155DB0(&p);
 }
 
-/* Draw_Sprite_1_00155BD0 */
 
-void Draw_Sprite_1_00155BD0(Src *s) {
+void Draw_Sprite_1_00155BD0(void * s_in) {
+    Src * s = (Src *)s_in;
+
     Pkt p;
 
     p.prim = (u64)6 | ((u64)s->b0 << 3) | ((u64)s->b1 << 4) | ((u64)0 << 5) | ((u64)s->b2 << 6) | ((u64)0 << 7) | ((u64)1 << 8);
@@ -122,7 +119,6 @@ void Draw_Sprite_1_00155BD0(Src *s) {
     Draw_Prim_1_00155DB0(&p);
 }
 
-/* Draw_Prim_1_00155DB0 */
 void Draw_Prim_1_00155DB0(Tri *t) {
     Qword q;
     Qword *p;
@@ -135,7 +131,7 @@ void Draw_Prim_1_00155DB0(Tri *t) {
     q.q = 0;
     fl = t->fl;
     if (fl & 0x10) {
-        p = GsPkt_Alloc_3_00154A80(12);
+        p = (Qword *)GsPkt_Alloc_3_00154A80(12);
         q.w[0] = 0x1000000B;
         q.w[3] = 0x6C0AC000;
         p[0] = q;
@@ -244,7 +240,7 @@ void Draw_Prim_1_00155DB0(Tri *t) {
             p += 11;
         }
     } else {
-        p = GsPkt_Alloc_3_00154A80(9);
+        p = (Qword *)GsPkt_Alloc_3_00154A80(9);
         q.w[0] = 0x10000008;
         q.w[3] = 0x6C07C000;
         p[0] = q;
@@ -292,7 +288,6 @@ void Draw_Prim_1_00155DB0(Tri *t) {
     GsPkt_CloseChain_1_001549D0();
 }
 
-/* Draw_SelectionRing_0_00156450 */
 
 void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
     V_Draw_SelectionRing_0_00156450 v180;
@@ -402,7 +397,6 @@ void Draw_SelectionRing_0_00156450(void *p, u32 col, f32 h) {
     }
 }
 
-/* Draw_ShadowDisc_0_00156920 */
 
 void Draw_ShadowDisc_0_00156920(S *s) {
     Mtx_Draw_ShadowDisc_0_00156920 a;

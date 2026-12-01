@@ -1,24 +1,12 @@
-#include "common.h"
 #include "game/effect.h"
 #include "game/enemy.h"
 #include "game/entity.h"
-#include "game/script.h"
 
 /* data_001F1CD0: the game's data at 0x001F1CD0..., one object per label. */
 /* used by: actor, fx_proc, script_op */
 
-void EnemyCmd_StopEffect_0_00144B80(void);
-void Proj_AttachToBoneB_0_001475F0(void);
 void Proj_ReleaseEffect_0_001476D0(void);
-void FxProc_RandomSpin_0_001484D0(void);
-void FxProc_FollowEnemy_0_001489B0(void);
 void FxProc_SpawnRandomChild_0_00148B30(void);
-void FxProc_AreaDamageWrap_0_00149CB0(void);
-void FxProc_SplashDamage_0_0014A5F0(void);
-void FxProc_FollowPlayer_0_0014AAF0(void);
-void FxProc_RandomRingPos_0_0014AD90(void);
-void FxProc_SnapToGround_0_0014BF60(void);
-void FxProc_RandomJitter_0_0014C890(void);
 
 s32 gScriptOpData_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors_1_00145610, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_ShakeCamera_0_001455B0, (s32)EnemyCmd_SpawnItem_0_001454E0, (s32)EnemyCmd_GetModelPos_0_00145410, (s32)EnemyCmd_PlaySe_1_001453A0, (s32)EnemyCmd_SetMapObjFlag_0_001452E0, (s32)EnemyCmd_Set609_1_001452C0, (s32)EnemyCmd_SelectMotionB_1_001452A0, (s32)EnemyCmd_SetMode_1_00145290, (s32)EnemyCmd_GetHpPercent_2_00145250, (s32)EnemyCmd_AddPartValue_0_001451E0, (s32)EnemyCmd_Get5B0b0_1_001451A0, (s32)EnemyCmd_AddHp_2_00145190, (s32)EnemyCmd_Set5B0b1_1_00145180, (s32)EnemyCmd_GetType_1_00145140, (s32)EnemyCmd_Random_2_00145100, (s32)EnemyCmd_KillNow_1_001450F0, (s32)EnemyCmd_Set5B0b7_1_001450E0, (s32)EnemyCmd_SetDead_1_001450D0, (s32)EnemyCmd_TestGameFlag_2_00145080, (s32)EnemyCmd_SetGameFlag_2_00145070, (s32)EnemyCmd_Set5B1b0_1_00145060, (s32)EnemyCmd_RegisterSeen_0_00145010, (s32)EnemyCmd_RegisterKill_0_00144FC0, (s32)EnemyCmd_UpdateParamFlags_1_00144FB0, (s32)EnemyCmd_Set5B1b1_1_00144FA0, (s32)EnemyCmd_GetParamIdx_1_00144F60, (s32)EnemyCmd_Set5B1b2Notify_0_00144F00, (s32)EnemyCmd_Set5B1b3_1_00144EF0, (s32)EnemyCmd_Set5B1b5_1_00144EE0, (s32)EnemyCmd_HealPercent_1_00144E40, (s32)EnemyCmd_Set5B0b0_1_00144E30, (s32)EnemyCmd_BreakPart_1_00144E10, (s32)EnemyCmd_Set5B1b6_1_00144E00, (s32)EnemyCmd_Set5B1b7_1_00144DF0, (s32)EnemyCmd_BroadcastFrame_1_00144D80, (s32)EnemyCmd_Set5B2b0_1_00144D70, (s32)EnemyCmd_Set5B3b3_1_00144D60, (s32)EnemyCmd_ResetState_1_00144D50, (s32)EnemyCmd_SpawnEffectB_0_00144BE0, (s32)EnemyCmd_StopEffect_0_00144B80, (s32)EnemyCmd_SpawnEffect_0_00144A00, (s32)EnemyCmd_GetPosition_2_00144970, (s32)EnemyCmd_Set5B2b4_1_00144960, (s32)EnemyCmd_FindSpawnPoint_0_001444F0, (s32)EnemyCmd_Set5B1b4_1_001444E0, (s32)EnemyCmd_StoreHpToFlag_1_00144490, (s32)EnemyCmd_ClampHpFromFlag_1_00144420, (s32)EnemyCmd_Set5B0b2_1_00144410, (s32)EnemyCmd_Set5B2b1_1_00144400, (s32)EnemyCmd_Set5B2b2_1_001443F0, (s32)EnemyCmd_Set5B2b6w2_1_001443E0, (s32)EnemyCmd_ReturnToTitle_1_001443D0, (s32)EnemyCmd_SetHiddenFlags_0_00144370, (s32)EnemyCmd_Kill_1_00144360, (s32)EnemyCmd_BroadcastMotion_1_001442F0, (s32)EnemyCmd_GetTargetPos_0_001441B0, (s32)EnemyCmd_InitPart_1_00143E10, (s32)EnemyCmd_LoadPart_1_00143E00, (s32)EnemyCmd_UpdatePartStat_1_00143DF0, (s32)EnemyCmd_GetVec660_0_00143D60, (s32)EnemyCmd_SetPartValue_1_00143D10, (s32)EnemyCmd_ResolveHit_0_00143C70, (s32)EnemyCmd_GetMotionFrame_1_00143C30, (s32)EnemyCmd_StartTimer_0_00143BD0, (s32)EnemyCmd_Set5B4b4_1_00143BC0, (s32)EnemyCmd_Set5A1b5_1_00143BB0, (s32)EnemyCmd_SelectMotion_1_00143B90, (s32)EnemyCmd_GetPlayerValue_0_00143B60, (s32)EnemyCmd_Get608_1_00143B20, (s32)EnemyCmd_GetRelativePos_0_00143960, (s32)EnemyCmd_Set60B_1_00143950, (s32)EnemyCmd_Set5B8_1_00143940, (s32)EnemyCmd_Set5B4b5_1_00143930, (s32)EnemyCmd_Set5B4b6_1_00143920, (s32)EnemyCmd_GetGlobal_0_001438F0, (s32)EnemyCmd_GetFlag_0_001438B0, (s32)EnemyCmd_Set5B5b7_1_001438A0, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890, (s32)EnemyCmd_Nop_1_00143890 };
 u16 gFxProcData_001F1E60[0x20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0 };

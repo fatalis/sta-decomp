@@ -1,7 +1,6 @@
 #include "m2c.h"
 #include "game/script.h"
 #include "sdk/string.h"
-#include "common.h"
 /* a view of ScrVar, not merged */
 /* a view of ScriptCmd, not merged */
 typedef struct { s32 op; Rec8c args[16]; u8 m[16]; u8 pad[0x1C]; } Cmd;
@@ -19,12 +18,7 @@ extern Fn gScriptOpData_001F2400[];
 extern Fn gScriptOpData_001F1CD0[];
 extern Fn gScriptOpBss_0033F540[];
 extern Fn gMatrixFromData_001F21B0[];
-void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s);
-s8 Script_Exec_2_00166170(Mgr *o, Slot *s);
-void Script_FetchOperand_2_00165940(void *, void *, void *, void *);
-void Script_OpArith_1_00165A30(ScriptMgr *, ScriptSlot *);
 
-/* Script_OpCompare_1_00165DF0 */
 void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s) {
     u8 res[32];
     ScrVar a;
@@ -93,7 +87,6 @@ void Script_OpCompare_1_00165DF0(void *o, ScriptSlot *s) {
     }
 }
 
-/* Script_Exec_2_00166170 */
 static inline s8 pop(Mgr *o, Slot *s) {
     if (s->f14 == 0) return -1;
     s->f14--;
@@ -128,7 +121,10 @@ static inline void getArgs(Mgr *o, Slot *s, Cmd *c, u16 op, u16 n) {
     memset(c->m, 0, 0x10);
 }
 
-s8 Script_Exec_2_00166170(Mgr *o, Slot *s) {
+s8 Script_Exec_2_00166170(void * o_in, void * s_in) {
+    Mgr * o = (Mgr *)o_in;
+    Slot * s = (Slot *)s_in;
+
     s8 ret;
     u16 run;
     u32 w;
@@ -233,7 +229,5 @@ s8 Script_Exec_2_00166170(Mgr *o, Slot *s) {
 Fn gScriptOpBss_0033F540[0x190 / sizeof(Fn)];
 
 /* .data */
-void MapCmd_GetGlow_0_0017AF20(void);
 void MapCmd_SetLight_0_0017ADE0(void);
-void MapCmd_SetObjectAnim_0_0017C150(void);
 Fn gScriptOpData_001F2400[0x64] = { (Fn)MapCmd_GetObjectName_0_0017ED20, (Fn)MapCmd_GetItemName_0_0017ECD0, (Fn)MapCmd_GetSfxParamB_0_0017EAF0, (Fn)MapCmd_SetSfxParamB_0_0017E940, (Fn)MapCmd_SetSfxParamA_0_0017E5B0, (Fn)MapCmd_SetSfxTransform_0_0017E390, (Fn)MapCmd_GetSfxState_0_0017E260, (Fn)MapCmd_SetSfx_0_0017E370, (Fn)MapCmd_GetSfxParamA_0_0017E760, (Fn)MapCmd_QueryEnemies_0_0017E220, (Fn)MapCmd_PlayBgm_0_0017E050, (Fn)MapCmd_GetObjectAnim_0_0017DEC0, (Fn)MapCmd_SetObjectAnimC_0_0017DEB0, (Fn)MapCmd_SetObjectAnimB_0_0017DEA0, (Fn)MapCmd_PlayObjectAnim_0_0017DE40, (Fn)MapCmd_GetObjectFlag_0_0017DD90, (Fn)MapCmd_SetObjectFlag_0_0017DD10, (Fn)MapCmd_GetObjectVarB_0_0017DCD0, (Fn)MapCmd_GetObjectVar_0_0017DC70, (Fn)MapCmd_SetLightPos_0_0017DC00, (Fn)MapCmd_Vibrate_1_0017DB60, (Fn)MapCmd_SetCameraTarget_0_0017DB40, (Fn)MapCmd_GetNodePos_0_0017DA60, (Fn)MapCmd_TranslateNodeRel_0_0017D960, (Fn)MapCmd_GetGlobal_0_0017D930, (Fn)MapCmd_TranslateNode_0_0017D810, (Fn)MapCmd_RotateNodeRel_0_0017D6E0, (Fn)MapCmd_RotateNode_0_0017D5B0, (Fn)MapCmd_SetObjectsAlpha_0_0017D480, (Fn)MapCmd_SetObjectAlpha_0_0017D3D0, (Fn)MapCmd_GetPlayerPosB_0_0017D350, (Fn)MapCmd_GetPlayerVarB_0_0017D300, (Fn)MapCmd_GetPlayerRot_1_0017D240, (Fn)MapCmd_CopyVar_0_0017D1C0, (Fn)MapCmd_GetEffectState_0_0017D170, (Fn)MapCmd_GetEquip_0_0017D130, (Fn)MapCmd_GetPlayerFlag_0_0017D0E0, (Fn)MapCmd_GetDistToObject_0_0017D000, (Fn)MapCmd_SetPlayerPosVec_0_0017CFB0, (Fn)MapCmd_SetPlayerPos_1_0017CF40, (Fn)MapCmd_NopC_2_0017EDB0, (Fn)MapCmd_GetPlayerPos_1_0017CE80, (Fn)MapCmd_AddItem_0_0017CE70, (Fn)MapCmd_RemoveItem_0_0017CE60, (Fn)MapCmd_WarpPlayer_0_0017CE20, (Fn)MapCmd_SetPlayerFlags_0_0017CD50, (Fn)MapCmd_GetPlayerStat2_0_0017CD10, (Fn)MapCmd_SetPlayerVar3_0_0017CD00, (Fn)MapCmd_SetPlayerVar4_0_0017CCE0, (Fn)MapCmd_GetPlayerVar_0_0017CC90, (Fn)MapCmd_SetItemFlag_0_0017CC80, (Fn)MapCmd_GetWeather_0_0017CBA0, (Fn)MapCmd_Random_2_0017CB50, (Fn)MapCmd_SetEffectPos_0_0017CAC0, (Fn)MapCmd_SetTexScroll_1_0017CAA0, (Fn)MapCmd_SetFloat_0_0017CA60, (Fn)MapCmd_IsBusy_0_0017CA10, (Fn)MapCmd_ResetObjects_0_0017C930, (Fn)MapCmd_RequestEvent_0_0017C890, (Fn)MapCmd_FadeLight_0_0017C6F0, (Fn)MapCmd_SetObjParam_0_0017C6D0, (Fn)MapCmd_GetEnemyPosition_1_0017C620, (Fn)MapCmd_GetEnemyRotation_1_0017C540, (Fn)MapCmd_GetCameraState_0_0017C4B0, (Fn)MapCmd_SetCameraPath_0_0017C490, (Fn)MapCmd_WaitEvent_0_0017C2A0, (Fn)MapCmd_GetTimer_0_0017C270, (Fn)MapCmd_SetObjectAnim_0_0017C150, (Fn)MapCmd_SpawnSfxOnObjectB_0_0017BF50, (Fn)MapCmd_SpawnSfxOnObject_0_0017BD70, (Fn)MapCmd_PlaySeOnObjectB_0_0017BC50, (Fn)MapCmd_PlaySeAtXYZ_1_0017BC00, (Fn)MapCmd_PlaySeOnObject_0_0017BAC0, (Fn)MapCmd_PlaySeAt_1_0017BA50, (Fn)MapCmd_StopSe_1_0017BA40, (Fn)MapCmd_StartStream_0_0017BA30, (Fn)MapCmd_SetObjectNode_0_0017B9E0, (Fn)MapCmd_HideObject_0_0017B8A0, (Fn)MapCmd_ShowObject_0_0017B800, (Fn)MapCmd_GetValue_0_0017B7A0, (Fn)MapCmd_SetDoor_0_0017B780, (Fn)MapCmd_GetDoorState_0_0017B730, (Fn)MapCmd_RotateObject_0_0017B410, (Fn)MapCmd_MoveObject_0_0017B0F0, (Fn)MapCmd_SetGlow_0_0017B060, (Fn)MapCmd_GetGlow_0_0017AF20, (Fn)MapCmd_SetLight_0_0017ADE0, (Fn)MapCmd_GetLight_0_0017ABD0, (Fn)MapCmd_NopB_2_0017ABC0, (Fn)MapCmd_NopA_2_0017ABB0, (Fn)MapCmd_GetObjectState_0_0017B5A0, (Fn)MapCmd_StopObject_0_0017B4D0, (Fn)MapCmd_GetPlayerStat_0_0017AA40, (Fn)MapCmd_SpawnItem_0_0017DF20, (Fn)MapCmd_SetFlagBits_0_0017A920, (Fn)MapCmd_GetFlagWord_0_0017A890, (Fn)MapCmd_SetMapVar_0_0017A850, (Fn)MapCmd_NotifyEnemies_0_0017A790, (Fn)MapCmd_FadeTo_1_0017A650, (Fn)MapCmd_SetFlag2034_0_0017A640 };

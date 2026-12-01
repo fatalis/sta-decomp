@@ -1,6 +1,6 @@
-#include "common.h"
 #include "game/gfx_types.h"
 #include "sdk/string.h"
+#include "game/gfx.h"
 typedef struct {
     s32 x0;
     s32 x4;

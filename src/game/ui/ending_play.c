@@ -6,6 +6,8 @@
 #include "game/ee.h"
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
+#include "game/ui.h"
+#include "game/core.h"
 typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
 typedef struct { u64 pmode; u64 smode2; u64 dispfb; u64 display; u64 bgcolor; } DispEnv;
 typedef struct { u64 r[16]; } DrawEnv1;
@@ -18,24 +20,17 @@ typedef struct {
     u64 testb; u64 testbaddr;
 } Clear;
 typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
-void Ending_PlayMovie_2_00194EE0(void *arg0);
-void Ending_OpenLoadMenu_0_00194F60(void *arg0);
 void Ending_StaffRoll_2_00194FC0(void);
-void Arc_LoadFile_2_00159DD0(s32, s8 *, void *, s32 *);
-s32 Credits_InitText_0_001E3AF8(s32);
-s32* Pool_Alloc_3_001288C0(s8 *, s32);
-void Credits_Load_1_001E3B48(s32, s32);
+void Arc_LoadFile_2_00159DD0(s32, s8 *, s8 ***, u32 *);
+void * Pool_Alloc_3_001288C0(void *, s32);
 void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
 s32 Strm_PlayFile_2_00130590(const s8 *, s32, s32);
 void sceGsSwapDBuff(DBuff *, s32);
-void Strm_SetFadeStep_1_001304B0(s32);
 void sceGsSetHalfOffset(DrawEnv1 *, s32, s32, s16);
-void Pool_Free_2_00128580(s8 *, s32 *);
-void GsPkt_SetReg_3_001543E0(s32, u64);
+void Pool_Free_2_00128580(void *, void *);
 
-/* Ending_PlayMovie_2_00194EE0 */
 
-void Ending_PlayMovie_2_00194EE0(void *arg0) {
+void Ending_PlayMovie_2_00194EE0(void * arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
         GsPkt_EndLayer_1_00155900();
         Movie_Play_2_0017FF70((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
@@ -47,8 +42,7 @@ void Ending_PlayMovie_2_00194EE0(void *arg0) {
     }
 }
 
-/* Ending_OpenLoadMenu_0_00194F60 */
-void Ending_OpenLoadMenu_0_00194F60(void *arg0) {
+void Ending_OpenLoadMenu_0_00194F60(void * arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
         M2C_FIELD(arg0, s8 *, 8) = 0xA;
         MenuStack_Push_1_00189ED0(5);
@@ -58,7 +52,6 @@ void Ending_OpenLoadMenu_0_00194F60(void *arg0) {
     }
 }
 
-/* Ending_StaffRoll_2_00194FC0 */
 void Ending_StaffRoll_2_00194FC0(void) {
     DBuff db;
     s32 x;
@@ -79,7 +72,7 @@ void Ending_StaffRoll_2_00194FC0(void) {
     x = 0;
     Arc_LoadFile_2_00159DD0(0xC6EE908E, gGameMainBss_00222AF0, &gEndingPlaySbss_00202150, &x);
     gEndingPlaySbss_00202148 = *gEndingPlaySbss_00202150;
-    gEndingPlaySbss_0020214C = Pool_Alloc_3_001288C0(gGameMainBss_00222AF0, Credits_InitText_0_001E3AF8(gEndingPlaySbss_00202148));
+    gEndingPlaySbss_0020214C = (s32 *)Pool_Alloc_3_001288C0((void *)(gGameMainBss_00222AF0), Credits_InitText_0_001E3AF8(gEndingPlaySbss_00202148));
     gEndingPlaySbss_00202144 = *gEndingPlaySbss_0020214C;
     Credits_Load_1_001E3B48(gEndingPlaySbss_00202148, gEndingPlaySbss_00202144);
     Credits_SetSpeed_0_001E3DB8(2);
@@ -113,8 +106,8 @@ flip:
     goto loop;
 done:
     Strm_Stop_2_00130440();
-    Pool_Free_2_00128580(gGameMainBss_00222AF0, gEndingPlaySbss_0020214C);
-    Pool_Free_2_00128580(gGameMainBss_00222AF0, gEndingPlaySbss_00202150);
+    Pool_Free_2_00128580((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_0020214C));
+    Pool_Free_2_00128580((void *)(gGameMainBss_00222AF0), (void *)(gEndingPlaySbss_00202150));
     Gfx_Nop_2_001558F0();
     Gfx_KickFrame_1_00154B70();
     GsPkt_SetLayer_1_00154700(5, -2);

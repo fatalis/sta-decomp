@@ -1,10 +1,8 @@
 #include "m2c.h"
-#include "common.h"
 #include "game/player.h"
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
@@ -31,13 +29,9 @@ extern u8 gItemMenuDrawBss_004A329C[];
 extern Qword2 gItemMenuDrawData_001F30C0;
 extern s32 gItemMenuDrawBss_004A3294[];
 extern f32 gItemMenuDrawBss_004A3298[];
-void ItemMenu_Draw_0_0019C6D0(u8 *arg0);
 void ItemMenu_DrawStats_0_0019C9B0(u8 *unused, f32 f);
 void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2);
 void ItemMenu_DrawRing_0_0019CCF0(f32 ang, s32 arg);
-void ItemMenu_Open_0_0019D290(s32 *arg0);
-void* DbItem_FindA_1_0019D4A0(s32 id);
-void* DbItem_Find_1_0019D510(s32 id);
 void ItemMenu_Update_0_0019D580(Menu *m);
 void ItemMenu_UseItem_0_0019DA70(Menu *m);
 void ItemMenu_BuildList_1_0019DCF0(void);
@@ -45,37 +39,25 @@ void ItemMenuProc_Pos_0_0019DE90(s32 i, s8 *a1, s8 *a2);
 void Text_Draw_2_001875C0(f32, f32, f32, void *, s32, Color);
 void Menu_DrawFrame_0_00185390(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, UiColor *, s32);
-s32 DbItem_GetCount_1_001958A0(void);
-s32 DbTable_FindA_0_001957E0(s32, s32);
-void *MenuLayout_Get_1_00189050(s32);
-s32 MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawList_1_001829B0(void *, s32, void *, s32);
-void MenuProc_DrawStatValue_0_00186990(void);
-s32 PlayerData_Get_2_001C9BA0();
-s32 Menu_CalcStatBar_0_001866B0(s32, s32, s32, s8 *, s32);
-void Ui_DrawSprite_2_00181680(s32, s8 *, s8 *, void *, SpriteRect *, s32);
-f32 Vec2_Angle_1_00187460(Vec2 *, Vec2 *);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
+void * MenuLayout_GetSub_1_00189020(s32);
+void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
+void * PlayerData_Get_2_001C9BA0(void);
 void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3);
-void UiAnim_SetColor_0_0017F890(s32, Qword2 *, Arg *);
 s32 UiAnim_SetTarget_1_0017F470(f32, s32, s32);
 void Ui_LoadItemImage_3_00183DC0(s32);
-void* DbTable_FindB_0_00195840(void *h, s32 id);
 void Snd_PlaySe_3_00131600(s32, u8);
-void Player_OnEnemyKilled_1_001CB980(void *);
 void Player_RecalcStats_1_001CEDC0(s32);
 void Inventory_ChangeCount_1_001CBED0(s16, s32, s32);
-void SndEmit_SetEnabled_0_0012F6E0(s32);
-void Player_UseItem_1_001CAEF0(s16);
-void *Item_GetTable_1_001AFC90(void);
-s32 ItemSort_GetCount_0_00195BE0(s32);
+s16 Player_UseItem_1_001CAEF0(s16);
+void * Item_GetTable_1_001AFC90(void);
 C_ItemMenu_Open_0_0019D290* Inventory_GetEntry_1_001CC3F0(s16);
 
 /* func_0019C6D0_ */
-/* ItemMenu_Draw_0_0019C6D0 */
 /* .rodata */
 
 static inline s32 get(s32 id) {
-    s32 t = DbItem_GetCount_1_001958A0();
+    s32 t = (s32)DbItem_GetCount_1_001958A0();
     if (id == 0) {
         return 0;
     }
@@ -85,10 +67,10 @@ static inline s32 get(s32 id) {
     if (t == 0) {
         return 0;
     }
-    return DbTable_FindA_0_001957E0(t, id);
+    return (s32)DbTable_FindA_0_001957E0(t, id);
 }
 
-void ItemMenu_Draw_0_0019C6D0(u8 *arg0) {
+void ItemMenu_Draw_0_0019C6D0(u8 * arg0) {
     UiColor c;
     UiColor col;
     Qword a;
@@ -135,7 +117,6 @@ void ItemMenu_Draw_0_0019C6D0(u8 *arg0) {
     ItemMenu_DrawStats_0_0019C9B0(arg0, gItemMenuDrawSdata_00201D74);
 }
 
-/* ItemMenu_DrawStats_0_0019C9B0 */
 void ItemMenu_DrawStats_0_0019C9B0(u8 *unused, f32 f) {
     A a;
     B b;
@@ -147,25 +128,24 @@ void ItemMenu_DrawStats_0_0019C9B0(u8 *unused, f32 f) {
     s32 base;
 
     la = *(LA **)((s8 *)MenuLayout_Get_1_00189050(2) + 4);
-    base = MenuLayout_GetSub_1_00189020(2);
+    base = (s32)MenuLayout_GetSub_1_00189020((s32)(2));
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < la->n; i++) {
         a = la->e[i];
         a.f2C = f;
-        Ui_DrawList_1_001829B0(&a, base + la->e[i].idx * 8, (void (*)())ItemMenuProc_DrawGauge_0_0019CB90, 0);
+        Ui_DrawList_1_001829B0((void *)(&a), (void *)(base + la->e[i].idx * 8), (void *)((void (*)())ItemMenuProc_DrawGauge_0_0019CB90), (s32)(0));
     }
     lb = *(LB **)((s8 *)MenuLayout_Get_1_00189050(0) + 0x2C);
-    base2 = MenuLayout_GetSub_1_00189020(0);
-    t = PlayerData_Get_2_001C9BA0();
+    base2 = (s32)MenuLayout_GetSub_1_00189020((s32)(0));
+    t = (s32)PlayerData_Get_2_001C9BA0();
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < lb->n; i++) {
         b = lb->e[i];
         b.fC = f;
-        Ui_DrawList_1_001829B0(&b, base2 + lb->e[i].idx * 8, MenuProc_DrawStatValue_0_00186990, Menu_CalcStatBar_0_001866B0(b.x4, t + 0x20, 0, (s8 *)gItemMenuDrawBss_004A32A0, 0));
+        Ui_DrawList_1_001829B0((void *)(&b), (void *)(base2 + lb->e[i].idx * 8), (void *)(MenuProc_DrawStatValue_0_00186990), (s32)Menu_CalcStatBar_0_001866B0(b.x4, (u16 *)(t + 0x20), (u16 *)(0), (u16 *)((s8 *)gItemMenuDrawBss_004A32A0), (u16 *)(0)));
     }
 }
 
-/* ItemMenuProc_DrawGauge_0_0019CB90 */
 
 void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2) {
     SpriteRect t;
@@ -188,12 +168,11 @@ void ItemMenuProc_DrawGauge_0_0019CB90(s8 *a0, s32 a1, u32 a2) {
     }
 }
 
-/* ItemMenu_DrawRing_0_0019CCF0 */
 
 void ItemMenu_DrawRing_0_0019CCF0(f32 ang, s32 arg) {
     u32 i; L *l; s8 *base; Rec40j e; Vec2 q; f32 d, a, t, dx, dy;
     l = ((O *)MenuLayout_Get_1_00189050(2))->l;
-    base = (s8 *)MenuLayout_GetSub_1_00189020(2);
+    base = (s8 *)(s32)MenuLayout_GetSub_1_00189020((s32)(2));
     Menu_DrawBackground_0_00187B20(0);
     for (i = 0; i < l->n; i++) {
         e = l->p[i];
@@ -209,17 +188,15 @@ void ItemMenu_DrawRing_0_0019CCF0(f32 ang, s32 arg) {
         e.x = -70.0f + d * sinf(a);
         e.y = 276.0f + d * cosf(a);
         }
-        Ui_DrawList_1_001829B0(&e, (s32)(base + l->p[i].idx * 8), ItemMenuProc_DrawInfo_0_0019CEF0, arg);
+        Ui_DrawList_1_001829B0((void *)(&e), (void *)((s32)(base + l->p[i].idx * 8)), (void *)(ItemMenuProc_DrawInfo_0_0019CEF0), arg);
     }
 }
 
-/* ItemMenuProc_DrawInfo_0_0019CEF0 */
 typedef struct { u8 p0[0x4]; u16 weight; u8 p6[4]; u16 xA; u8 pC[0x1D]; u8 x29; u8 p2A[0x66]; } E_ItemMenuProc_DrawInfo_0_0019CEF0;
 typedef struct { u8 p0[0x14]; f32 x14; f32 x18; u8 p1C[0x10]; f32 x2C; f32 x30; u8 p34[8]; u32 x3C; } Win_ItemMenuProc_DrawInfo_0_0019CEF0;
 typedef union { f32 raw[0x8]; SpriteRect v; } U_gItemMenuProcDrawInfoData_001F30E0;
 extern U_gItemMenuProcDrawInfoData_001F30E0 gItemMenuProcDrawInfoData_001F30E0;
 extern Win_ItemMenuProc_DrawInfo_0_0019CEF0 gItemMenuProcDrawInfoBss_004A3250;
-void Ui_DrawWindow_0_00183650(Win_ItemMenuProc_DrawInfo_0_0019CEF0 *);
 
 static inline s32 isStackable(E_ItemMenuProc_DrawInfo_0_0019CEF0 *e) { if (e->xA == 0 && e->x29 == 5) return 1; return 0; }
 
@@ -278,7 +255,7 @@ void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3) {
         }
         break;
     case 500:
-        q = *(s8 **)(MenuLayout_GetSub_1_00189020(0) + 0x54) + 0x330;
+        q = *(s8 **)((s32)MenuLayout_GetSub_1_00189020((s32)(0)) + 0x54) + 0x330;
         t.x10 = *(f32 *)(a0 + 0x38);
         t.x14 = *(f32 *)(a0 + 0x3C);
         Ui_DrawSprite_2_00181680(*(s32 *)(q + 4), q + 0x10, q + 0x20, a0 + 0x2C, &t, 0);
@@ -288,9 +265,8 @@ void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3) {
 
 /* func_0019D290_ */
 
-/* ItemMenu_Open_0_0019D290 */
 
-void ItemMenu_Open_0_0019D290(s32 *arg0) {
+void ItemMenu_Open_0_0019D290(s32 * arg0) {
     Qword2 q;
     Arg a;
 
@@ -343,38 +319,33 @@ void ItemMenu_Open_0_0019D290(s32 *arg0) {
     }
 }
 
-/* DbItem_FindA_1_0019D4A0 */
-void *DbItem_FindA_1_0019D4A0(s32 id)
-{
-    void *h = (void *)DbItem_GetCount_1_001958A0();
+void * DbItem_FindA_1_0019D4A0(s32 id) {
+    void *h = (void *)(s32)DbItem_GetCount_1_001958A0();
     if (!id)
         return NULL;
     if (id == -1)
         return NULL;
     if (h)
-        return (void *)DbTable_FindA_0_001957E0((s32)h, id);
+        return (void *)(s32)DbTable_FindA_0_001957E0((s32)h, id);
     return NULL;
 }
 
-/* DbItem_Find_1_0019D510 */
-void *DbItem_Find_1_0019D510(s32 id)
-{
-    void *h = (void *)DbItem_GetCount_1_001958A0();
+char * DbItem_Find_1_0019D510(s32 id) {
+    void *h = (void *)(s32)DbItem_GetCount_1_001958A0();
     if (!id)
         return NULL;
     if (id == -1)
         return NULL;
     if (h)
-        return DbTable_FindB_0_00195840(h, id);
+        return (void *)DbTable_FindB_0_00195840(h, id);
     return NULL;
 }
 
-/* ItemMenu_Update_0_0019D580 */
 
 void ItemMenu_Update_0_0019D580(Menu *m) {
     s32 n;
 
-    PlayerData_Get_2_001C9BA0();
+    (s32)PlayerData_Get_2_001C9BA0();
     if (m->buttons & 0x10) {
         gItemMenuDrawSbss_002021E0--;
         gItemMenuDrawSbss_002021FC = 0;
@@ -444,7 +415,6 @@ void ItemMenu_Update_0_0019D580(Menu *m) {
 
 static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget_1_0017F470(v, i, k); }
 
-/* ItemMenu_UseItem_0_0019DA70 */
 
 void ItemMenu_UseItem_0_0019DA70(Menu *m) {
     s32 sel = gItemMenuDrawBss_004A3290[0];
@@ -461,7 +431,7 @@ void ItemMenu_UseItem_0_0019DA70(Menu *m) {
         if (gItemMenuDrawSbss_002021F8 > 0) {
             v = gItemMenuDrawSdata_00201D68[sel];
             if (v == 2 || v == 0x50) {
-                PlayerData_Get_2_001C9BA0();
+                (s32)PlayerData_Get_2_001C9BA0();
                 gItemMenuDrawBss_004A3298[0] = 15.0f;
                 gItemMenuDrawSbss_002021E0 = 0;
                 ((F *)gItemMenuDrawBss_004A329C)[0].b0 = 0;
@@ -514,7 +484,6 @@ void ItemMenu_UseItem_0_0019DA70(Menu *m) {
     }
 }
 
-/* ItemMenu_BuildList_1_0019DCF0 */
 static inline s32 is5(s32 id) {
     E_ItemMenu_BuildList_1_0019DCF0 *e = &((E_ItemMenu_BuildList_1_0019DCF0 *)Item_GetTable_1_001AFC90())[id];
     if (e->xA == 0 && e->x29 == 5) return 1;
@@ -539,7 +508,6 @@ void ItemMenu_BuildList_1_0019DCF0(void) {
     }
 }
 
-/* ItemMenu_IsUsable_0_0019DE30 */
 
 s32 ItemMenu_IsUsable_0_0019DE30(s32 i)
 {
@@ -550,7 +518,6 @@ s32 ItemMenu_IsUsable_0_0019DE30(s32 i)
     return 0;
 }
 
-/* ItemMenuProc_Pos_0_0019DE90 */
 void ItemMenuProc_Pos_0_0019DE90(s32 i, s8 *a1, s8 *a2) {
     s32 t;
     f32 f;

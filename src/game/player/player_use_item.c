@@ -1,6 +1,7 @@
-#include "common.h"
 #include "game/map_object.h"
 #include "game/ui.h"
+#include "game/player.h"
+#include "game/effect.h"
 
 typedef struct {
     u8 pad[0xA];
@@ -33,12 +34,10 @@ typedef struct {
     UseItemSlot inventory[0x400];
 } UseItemPlayer;
 
-s32 Player_GetBodyState_1_001C9B60(void);
-s32 PlayerData_Get_2_001C9BA0(void);
-s32 Item_GetTable_1_001AFC90(void);
+void * PlayerData_Get_2_001C9BA0(void);
+void * Item_GetTable_1_001AFC90(void);
 void Inventory_ChangeCount_1_001CBED0(s16, s32, s32);
 s32 Snd_PlaySe_3_00131600(s32, s8);
-s32 Sfx_Spawn_2_00169B50(s32, s32, s32, s32);
 
 static inline s32 isTwoHanded(UseItemEntry *e) {
     switch (e->x20) {
@@ -94,9 +93,9 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
     s32 itemId;
     Flags8 *statusFlags;
 
-    Player_GetBodyState_1_001C9B60();
+    (s32)Player_GetBodyState_1_001C9B60();
     player = (UseItemPlayer *)PlayerData_Get_2_001C9BA0();
-    items = (UseItemEntry *)Item_GetTable_1_001AFC90();
+    items = (UseItemEntry *)(s32)Item_GetTable_1_001AFC90();
     if (id < 0 || id >= 0x400) return 0;
     if (items[id].category != 0) return 0;
     useFlags = &items[id].x26;
@@ -153,7 +152,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
         Inventory_ChangeCount_1_001CBED0(id, -1, 0);
         Msg_Close_1_0018B0C0();
         Snd_PlaySe_3_00131600(0x140, 0x7F);
-        Sfx_Spawn_2_00169B50(0x1ED, 0, 1, 0);
+        (s32)Sfx_Spawn_2_00169B50(0x1ED, 0, 1, 0);
         return 1;
     case 2:
         for (i = 0, slot = (u8 *)player; i <= 6; i++, slot += sizeof(s16)) {
@@ -187,7 +186,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
         Inventory_ChangeCount_1_001CBED0(id, -1, 0);
         Msg_Close_1_0018B0C0();
         Snd_PlaySe_3_00131600(0x13C, 0x7F);
-        Sfx_Spawn_2_00169B50(0x1EE, 0, 1, 0);
+        (s32)Sfx_Spawn_2_00169B50(0x1EE, 0, 1, 0);
         return 1;
     }
     Msg_ShowById_1_0018B0E0(200);

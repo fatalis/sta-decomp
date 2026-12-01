@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/item.h"
 
 ItemDefinition *Item_GetTable_1_001AFC90(s16 i);

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 
 typedef struct { u8 pad[8]; u16 height; } Font;
@@ -6,7 +5,6 @@ typedef struct { u8 pad[8]; u16 height; } Font;
 extern GsTextState *gGsText_00201E5C;
 extern GsTextStyle *gGsTextStyle_00201E60;
 
-void GsText_SetColorQ_0_001E2D38(s32 *);
 
 #define AUTO_FLUSH (1ULL << 48)
 

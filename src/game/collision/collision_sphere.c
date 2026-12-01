@@ -1,26 +1,22 @@
-#include "common.h"
 #include "m2c.h"
-#include "game/collision.h"
 #include "sdk/math.h"
-s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *c, Vec *v, f32 r, f32 h);
-s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0);
-s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist);
-s32 Coll_BoxOverlap_0_0014F8C0(s32 arg0, s32 arg1, f32 *box, s32 arg3);
+#include "game/math.h"
+#include "game/collision.h"
 void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(void *, void *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(void *, void *);
-f32 Vec_DistSqXZ_2_0015DEB0(Vec *, Vec *);
-f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0OuterProduct(Vec *, Vec *, Vec *);
 void sceVu0Normalize(Vec *, Vec *);
 void sceVu0InversMatrix(f32 (*)[4], s32);
 void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
 
-/* Coll_CylinderVsSegment_0_0014EC00 */
 
-s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *c, Vec *v, f32 r, f32 h) {
+s32 Coll_CylinderVsSegment_0_0014EC00(void * c_in, void * v_in, f32 r, f32 h) {
+    Rec20 * c = (Rec20 *)c_in;
+    Vec * v = (Vec *)v_in;
+
     Vec sc;
     Vec dv;
     Vec ax;
@@ -74,7 +70,6 @@ s32 Coll_CylinderVsSegment_0_0014EC00(Rec20 *c, Vec *v, f32 r, f32 h) {
     return sceVu0InnerProduct(&dv, &dv) - t <= r2;
 }
 
-/* Coll_SphereVsSphere_0_0014EE10 */
 
 s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
     f32 d[4];
@@ -98,7 +93,6 @@ s32 Coll_SphereVsSphere_0_0014EE10(s8 *arg0, s8 *arg1) {
     return sceVu0InnerProduct(d, d) - t <= r;
 }
 
-/* Coll_SegmentVsSphere_1_0014EF40 */
 
 s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
     Vec p;
@@ -128,8 +122,7 @@ s32 Coll_SegmentVsSphere_1_0014EF40(Vec *a, Vec *b, Vec *s, f32 r) {
     return v ^ 1;
 }
 
-/* Coll_RayVsAabb_1_0014F0C0 */
-s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0) {
+s32 Coll_RayVsAabb_1_0014F0C0(void * arg0, void * arg1, f32 fparg0, void * arg2) {
     f32 temp_f4;
     f32 temp_f3;
     f32 temp_f2;
@@ -170,7 +163,6 @@ s32 Coll_RayVsAabb_1_0014F0C0(void *arg0, void *arg1, void *arg2, f32 fparg0) {
     return 1;
 }
 
-/* Coll_SphereVsTriangle_1_0014F210 */
 
 s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, f32 *dist) {
     Vec p;
@@ -239,7 +231,6 @@ s32 Coll_SphereVsTriangle_1_0014F210(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a
     return 0;
 }
 
-/* Coll_SweptVsTriangle_1_0014F520 */
 
 s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
     Vec h;
@@ -322,7 +313,6 @@ s32 Coll_SweptVsTriangle_1_0014F520(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s3
     return 0;
 }
 
-/* Coll_BoxOverlap_0_0014F8C0 */
 s32 Coll_BoxOverlap_0_0014F8C0(s32 arg0, s32 arg1, f32 *box, s32 arg3) {
     f32 m[4][4];
     f32 a[4];

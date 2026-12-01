@@ -1,8 +1,7 @@
 #include "m2c.h"
-#include "common.h"
-#include "game/player.h"
 #include "sdk/string.h"
 #include "game/item.h"
+#include "game/player.h"
 typedef struct { u8 pad[0x20]; u16 type; u8 pad22[8]; u8 b[6]; u16 v[6]; f32 f[0x15]; } E_Stats_CalcAttack_0_001CF510;
 typedef struct { u8 pad[0x4A]; u16 v[6]; } E2;
 typedef struct { u16 v[6]; f32 f; } R;
@@ -16,17 +15,10 @@ typedef struct { u8 pad[2]; u8 x2; u8 pad3; } C;
 typedef struct { u8 pad[0xA0]; C c[1024]; } S_Stats_CalcWeight_0_001D1170;
 typedef union { u8 raw[0x90]; E_Stats_CalcAttack_0_001CF510 atk; E_Stats_CalcDefense_0_001D0000 def; E_Stats_CalcBase_0_001D08E0 base; } U_StatBlock;
 extern U_StatBlock gStatsBss_004B5DD0[];
-void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k);
-void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32 f);
 void Stats_AddWeighted_1_001D0610(A *a, Half8 *b);
-void Stats_CalcBase_0_001D08E0(s16 *out, s32 *st, s16 *a, B4 *b);
-u16 Stats_CalcMaxHp_0_001D10B0(S_Stats_CalcMaxHp_0_001D10B0 *s);
-u16 Stats_CalcMaxMp_0_001D1110(S_Stats_CalcMaxMp_0_001D1110 *s);
-void Item_GetStatBlock_0_001D1240(void *, s16, u8);
-u8* PlayerData_Get_2_001C9BA0(void);
+void * PlayerData_Get_2_001C9BA0(void);
 ItemDefinition* Item_GetTable_1_001AFC90(void);
 
-/* Stats_CalcAttack_0_001CF510 */
 static inline s32 isType_Stats_CalcAttack_0_001CF510(u16 t) {
     switch (t) {
     case 2: case 4: case 6: case 9: case 0xB: case 0xC: case 0xD: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
@@ -86,7 +78,6 @@ void Stats_CalcAttack_0_001CF510(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 se
     if ((s16)a1[5] > 100) a1[5] = 100;
 }
 
-/* Stats_CalcDefense_0_001D0000 */
 static inline s32 isType_Stats_CalcDefense_0_001D0000(u16 t) {
     switch (t) {
     case 2: case 4: case 6: case 9: case 0xB: case 0xC: case 0xD: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
@@ -95,7 +86,7 @@ static inline s32 isType_Stats_CalcDefense_0_001D0000(u16 t) {
     return 0;
 }
 
-void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32 f) {
+void Stats_CalcDefense_0_001D0000(u16 * a0, s32 * a1, void * a2, s16 * a3, u8 * t0, u32 f) {
     s32 f1;
     s32 f2;
     s32 t;
@@ -180,7 +171,6 @@ void Stats_CalcDefense_0_001D0000(u16 *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, u32
     }
 }
 
-/* Stats_AddWeighted_1_001D0610 */
 void Stats_AddWeighted_1_001D0610(A *a, Half8 *b) {
     a->v[0] += (b->v[0] + b->v[3] + ((b->v[1] + b->v[2]) >> 1)) / 15;
     a->v[1] += ((b->v[1] >> 1) + ((b->v[0] >> 1) + b->v[2] * 2)) / 15;
@@ -202,17 +192,21 @@ void Stats_AddWeighted_1_001D0610(A *a, Half8 *b) {
     if ((s16)a->v[5] > 999) a->v[5] = 999;
 }
 
-/* Stats_CalcBase_0_001D08E0 */
 #define SH(i) out[i] = base[i] + (((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[0].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[1].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[2].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[3].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[4].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[5].h[i] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[6].h[i])
 #define SB(i, k) st[i] = ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[0].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[1].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[2].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[3].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[4].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[5].b[k] + ((E_Stats_CalcBase_0_001D08E0 *)&gStatsBss_004B5DD0[2])[6].b[k]
 #define CH(i) if (out[i] < 0) out[i] = 0; if (out[i] > 999) out[i] = 999
 #define CB(i) if (*(s16 *)&st[i] < 0) st[i] = 0; if (*(s16 *)&st[i] > 100) st[i] = 100
 
-void Stats_CalcBase_0_001D08E0(s16 *out, s32 *st, s16 *a, B4 *b) {
+void Stats_CalcBase_0_001D08E0(void * out_in, void * st_in, void * a_in, void * b_in) {
+    s16 * out = (s16 *)out_in;
+    s32 * st = (s32 *)st_in;
+    s16 * a = (s16 *)a_in;
+    B4 * b = (B4 *)b_in;
+
     u16 *base;
     s32 i;
 
-    base = (u16 *)(PlayerData_Get_2_001C9BA0() + 0x20);
+    base = (u16 *)((u8 *)PlayerData_Get_2_001C9BA0() + 0x20);
     memset(out, 0, 0x10);
     for (i = 2; i < 9; i++) { Item_GetStatBlock_0_001D1240(&gStatsBss_004B5DD0[i].base, a[i], b[i].v); }
     SH(0); SH(1); SH(2); SH(3); SH(4); SH(5); SH(6); SH(7);
@@ -224,9 +218,9 @@ void Stats_CalcBase_0_001D08E0(s16 *out, s32 *st, s16 *a, B4 *b) {
     }
 }
 
-/* Stats_CalcMaxHp_0_001D10B0 */
-u16 Stats_CalcMaxHp_0_001D10B0(S_Stats_CalcMaxHp_0_001D10B0 *s)
-{
+u16 Stats_CalcMaxHp_0_001D10B0(s32 s_in) {
+    S_Stats_CalcMaxHp_0_001D10B0 * s = (S_Stats_CalcMaxHp_0_001D10B0 *)s_in;
+
     u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
     if ((s16)v < 0)
         v = 0;
@@ -235,9 +229,9 @@ u16 Stats_CalcMaxHp_0_001D10B0(S_Stats_CalcMaxHp_0_001D10B0 *s)
     return v;
 }
 
-/* Stats_CalcMaxMp_0_001D1110 */
-u16 Stats_CalcMaxMp_0_001D1110(S_Stats_CalcMaxMp_0_001D1110 *s)
-{
+u16 Stats_CalcMaxMp_0_001D1110(s32 s_in) {
+    S_Stats_CalcMaxMp_0_001D1110 * s = (S_Stats_CalcMaxMp_0_001D1110 *)s_in;
+
     u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
     if ((s16)v < 0)
         v = 0;
@@ -246,14 +240,13 @@ u16 Stats_CalcMaxMp_0_001D1110(S_Stats_CalcMaxMp_0_001D1110 *s)
     return v;
 }
 
-/* Stats_CalcWeight_0_001D1170 */
 
 s32 Stats_CalcWeight_0_001D1170(void) {
     S_Stats_CalcWeight_0_001D1170 *s;
     ItemDefinition *e;
     u32 i;
     s32 sum;
-    s = PlayerData_Get_2_001C9BA0();
+    s = (u8 *)PlayerData_Get_2_001C9BA0();
     e = Item_GetTable_1_001AFC90();
     sum = 0;
     for (i = 0; i < 1024; i++) {

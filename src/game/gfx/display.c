@@ -1,3 +1,4 @@
+#include "game/gfx.h"
 /* Build a perspective projection matrix.
  * The same function as KFIV's Display_BuildProjection (kfiv-decomp
  * src/game/core/display.c); here the scale is divided by 1024 rather than

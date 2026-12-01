@@ -1,16 +1,11 @@
-#include "m2c.h"
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 typedef struct { s32 next; s32 len; s32 f8; s32 dsz; } Ent;
 typedef struct { s8 *src; s8 *dst; s32 len; s32 z; } Req;
 extern u8 _end[];
-void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0);
-void Iop_Reboot_3_0015CB50(void);
-s8* Arc_FindByHash_2_0015ABD0(s32);
-s32 File_GetSectorOrSize_0_0015A300(s8 *);
+F_Arc_FindByHash_2_0015ABD0 * Arc_FindByHash_2_0015ABD0(s32);
 s32* memalign(s32, s32);
-void File_Close_2_0015AB80(s8 *);
+void File_Close_2_0015AB80(F_File_Close_2_0015AB80 *);
 void Arc_LoadFileTo_1_0015A080(s32, s32 *, s32);
 s8* sceSifAllocIopHeap(s32);
 void sceSifSetDma(Req *, s32);
@@ -25,7 +20,6 @@ void sceSifLoadFileReset(void);
 void sceFsReset(void);
 s32* malloc(s32);
 
-/* Iop_LoadModulesFromArc_2_0015C9F0 */
 void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0) {
     s32 *buf;
     s32 n;
@@ -38,10 +32,10 @@ void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0) {
     s32 sz;
     Req r;
 
-    h = Arc_FindByHash_2_0015ABD0(a0);
+    h = (s8 *)Arc_FindByHash_2_0015ABD0(a0);
     sz = File_GetSectorOrSize_0_0015A300(h);
     buf = memalign(0x40, sz);
-    File_Close_2_0015AB80(h);
+    File_Close_2_0015AB80((F_File_Close_2_0015AB80 *)(h));
     Arc_LoadFileTo_1_0015A080(a0, buf, sz);
     switch (buf[0]) {
     case 0x53585249:
@@ -65,7 +59,6 @@ void Iop_LoadModulesFromArc_2_0015C9F0(s32 a0) {
     free(buf);
 }
 
-/* Iop_Reboot_3_0015CB50 */
 static inline s32 sub(s32 a, s32 b) { return a - b; }
 static inline s32 top(void) { return (s32)func_00100000 + 0x1000; }
 static inline s32 add(s32 a, s32 b) { return a + b; }

@@ -1,11 +1,8 @@
-#include "common.h"
 #include "m2c.h"
-#include "actor.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-#include "game/ui_types.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
@@ -17,33 +14,15 @@ typedef struct { u8 b0:1; u8 r:7; } G;
 typedef struct { s32 x0; s32 x4; s8 x8; u8 p9[3]; s8 xC; u8 pD[7]; G x14; } O_Option_Update_2_0018EAE0;
 typedef struct { s32 *p; s32 n; f32 f; void *fn; void *a; s32 b; void *cb; } Arg_Option_MainMenu_0_0018F940;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 r:2; } F_Option_MainMenu_0_0018F940;
-typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; u8 xD; u8 xE; } O_Option_MainMenu_0_0018F940;
-typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; } O_Option_Open_0_0018FFE0;
 typedef union { u128 q[2]; s32 w[8]; void *p[8]; } Q2_Option_ResetLayoutA_0_00190340;
 typedef union { u128 q[2]; s32 w[8]; void *p[8]; f32 f[8]; } Q2_Option_ResetLayoutB_0_00190490;
 typedef struct { void *p; s32 n; f32 f; void *fn; void *cb; s32 a; s32 b; } Arg_Option_ResetLayoutB_0_00190490;
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A_OptionProc_DrawSound_0_00190A50;
 typedef struct {
     u8 pad0[0x84];
     Rec30f *x84;
     u8 pad88[0xC];
     Rec30f *x94;
 } P;
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A191110_OptionProc_DrawScreen_0_00190DC0;
 typedef struct {
     u8 pad0[0x84];
     Rec30f *x84;
@@ -63,14 +42,6 @@ typedef struct {
     Col_OptionProc_DrawMain_0_00191420 x2C;
     f32 x30, x34, x38, x3C;
 } A_OptionProc_DrawMain_0_00191420;
-typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A191110_Option_DrawSliderValue_1_00191580;
 extern s32 gOptionBss_004A10D4[];
 extern s32 gOptionBss_004A10E4[];
 extern s32 gOptionBss_004A10E8[];
@@ -91,19 +62,15 @@ extern u8 D_004A1071[];
 extern u8 gOptionBss_004A1074[];
 extern s32 gOptionData_001F2D10[0x8];
 extern s32 gOptionData_001F2D00[0x4];
-extern f32 gOptionData_001F2AC0[0x10];
 extern s32 gOptionBss_004A1080[0x4];
 extern s32 gOptionBss_004A1084[];
 extern s32 gOptionBss_004A1088[];
 extern s32 gOptionBss_004A108C[];
 extern s32 gOptionData_001F2CE0[0x8];
 extern s32 gOptionData_001F2CD0[0x4];
-extern f32 gOptionData_001F2A90[0xc];
 extern s32 gOptionData_001F2D60[0x8];
 extern s32 gOptionData_001F2D40[0x8];
 extern s32 gOptionData_001F2D30[0x4];
-extern f32 gOptionData_001F2B00[0x8];
-extern f32 gOptionData_001F2B20[0x8];
 extern s32 gOptionData_001F2B70[0x4];
 extern s32 gOptionData_001F2B60[0x4];
 extern u8 gOptionRodata_001FCE18[];
@@ -125,8 +92,6 @@ typedef union { f32 raw[0x8]; Rec18a v; } U_gOptionData_001F2C30;
 extern U_gOptionData_001F2C30 gOptionData_001F2C30;
 typedef union { f32 raw[0x8]; Rec18a v; } U_gOptionData_001F2C10;
 extern U_gOptionData_001F2C10 gOptionData_001F2C10;
-void Option_DrawFrame_0_0018E980(u8 *arg0);
-void Option_Update_2_0018EAE0(O_Option_Update_2_0018EAE0 *arg0);
 void Option_QuitGame_0_0018EC40(Rec10h *o);
 void Option_ScreenSetting_1_0018EDA0(Rec10e *o);
 void Option_ControllerSetting_1_0018F0D0(Rec10e *o);
@@ -142,34 +107,24 @@ s32 Option_MapKeyTypeD_0_001906D0(s32 x);
 s32 Option_MapKeyTypeE_0_00190720(s32 x);
 s32 Option_MapKeyTypeF_0_00190770(s32 x);
 void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p);
-void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 unused, u32 kind, Word3 *b);
-void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, Word3 *b);
-void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, Word3 *b);
-void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unused, u32 kind, Word3 *b);
 void Option_DrawSliderValue_1_00191580(A191110_Option_DrawSliderValue_1_00191580 *o, u32 kind, s32 alpha);
-void *MenuLayout_Get_1_00189050(s32);
+E_MenuLayout_Get_1_00189050 * MenuLayout_Get_1_00189050(s32);
 void *MenuLayout_GetSub_1_00189020(s32);
-void Ui_DrawElem_1_00182C10(E_Hud_Draw_0_0018E480 *, s8 *);
-s8* Msg_GetText_2_00195B10(s32);
+void Ui_DrawElem_1_00182C10(u8 *, UiElementList *);
+void * Msg_GetText_2_00195B10(int);
 void Text_Draw_2_001875C0(f32, s32, f32, f32, u32, u32);
 void Menu_DrawFrame_0_00185390(s32, s32, s32, f32);
-void Ui_DrawList_1_001829B0(UiElem *, s32, void *, s32);
+void Ui_DrawList_1_001829B0(void *, void *, void *, s32);
 void Ui_DrawSpriteRotated_1_00182080(s32, f32, Qword *, Qword *, void *, s32);
 void CreditsProc_DrawText_0_001DCF80(void);
-s8 MenuStack_Pop_1_00189EA0(void);
+s32 MenuStack_Pop_1_00189EA0(void);
 s32 UiAnim_SetTarget_1_0017F470(s32 arg0, s32 arg1, f32 val);
 void Snd_PlaySe_3_00131600(s32, u8);
-void UiAnim_SetColor_0_0017F890(s32, void *, void *);
-void MenuProc_Run_1_0018B320(s32 *);
-void Strm_SetFadeStep_1_001304B0(s32);
 void MenuProc_Set_1_0018B150(f32, s32 *, s32, s32, void (*)(), s32);
 void Option_LerpLayout_0_00191820(void);
 void OptionProc_Back_0_00191C40(void);
-void Ui_DrawSprite_2_00181680(s32, void *, void *, void *, void *, s32);
 void Text_DrawScaledH_1_001874F0(f32, f32, f32, s32, void *, s32, u32);
-void GsPkt_SetReg_3_001543E0(s32, s64);
 
-/* Hud_Draw_0_0018E480 */
 /* .data */
 extern u8 gOptionRodata_001FCEF0[];
 extern u8 gOptionRodata_001FD090[];
@@ -200,7 +155,7 @@ void Hud_Draw_0_0018E480(void) {
         if (gOptionBss_004A10D4[0] != 5) {
             Color col;
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10D0[0] + 0x28))), 17.0f, 1.0f, 2, *(u32 *)&col);
+            Text_Draw_2_001875C0(622.0f, (s32)(((s8 *)Msg_GetText_2_00195B10(gOptionBss_004A10D0[0] + 0x28))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
         break;
     case 1: {
@@ -221,7 +176,7 @@ void Hud_Draw_0_0018E480(void) {
         if (gOptionBss_004A10D4[0] != 5) {
             Color col;
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E0[0] + 0x32))), 17.0f, 1.0f, 2, *(u32 *)&col);
+            Text_Draw_2_001875C0(622.0f, (s32)(((s8 *)Msg_GetText_2_00195B10(gOptionBss_004A10E0[0] + 0x32))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
         break;
     }
@@ -243,7 +198,7 @@ void Hud_Draw_0_0018E480(void) {
         if (gOptionBss_004A10D4[0] != 5) {
             Color col;
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E4[0] + 0x3C))), 17.0f, 1.0f, 2, *(u32 *)&col);
+            Text_Draw_2_001875C0(622.0f, (s32)(((s8 *)Msg_GetText_2_00195B10(gOptionBss_004A10E4[0] + 0x3C))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
         break;
     }
@@ -265,7 +220,7 @@ void Hud_Draw_0_0018E480(void) {
         if (gOptionBss_004A10D4[0] != 5) {
             Color col;
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw_2_001875C0(622.0f, (s32)((Msg_GetText_2_00195B10(gOptionBss_004A10E8[0] + 0x46))), 17.0f, 1.0f, 2, *(u32 *)&col);
+            Text_Draw_2_001875C0(622.0f, (s32)(((s8 *)Msg_GetText_2_00195B10(gOptionBss_004A10E8[0] + 0x46))), 17.0f, 1.0f, 2, *(u32 *)&col);
         }
         break;
     }
@@ -279,9 +234,8 @@ void Hud_Draw_0_0018E480(void) {
     Menu_DrawBackground_0_00187B20(0);
 }
 
-/* Option_DrawFrame_0_0018E980 */
 
-void Option_DrawFrame_0_0018E980(u8 *arg0) {
+void Option_DrawFrame_0_0018E980(u8 * arg0) {
     Qword a;
     Qword b;
     u32 i;
@@ -294,7 +248,7 @@ void Option_DrawFrame_0_0018E980(u8 *arg0) {
         l = ((Res *)MenuLayout_Get_1_00189050(3))->list;
         base = (s32)MenuLayout_GetSub_1_00189020(3);
         for (i = 0; i < l->n; i++) {
-            Ui_DrawList_1_001829B0(&l->items[i], base + l->items[i].x0i * 8, CreditsProc_DrawText_0_001DCF80, 0);
+            Ui_DrawList_1_001829B0((void *)(&l->items[i]), (void *)(base + l->items[i].x0i * 8), (void *)(CreditsProc_DrawText_0_001DCF80), (s32)(0));
         }
         Menu_DrawBackground_0_00187B20(0);
         if (arg0[8] == 6) {
@@ -314,9 +268,8 @@ void Option_DrawFrame_0_0018E980(u8 *arg0) {
     }
 }
 
-/* Option_Update_2_0018EAE0 */
 
-void Option_Update_2_0018EAE0(O_Option_Update_2_0018EAE0 *arg0) {
+void Option_Update_2_0018EAE0(O_Option_Update_2_0018EAE0 * arg0) {
     Option_Open_0_0018FFE0(arg0);
     if (arg0->x0 == 0x16) {
         switch (gOptionBss_004A10D4[0]) {
@@ -359,7 +312,6 @@ void Option_Update_2_0018EAE0(O_Option_Update_2_0018EAE0 *arg0) {
     }
 }
 
-/* Option_QuitGame_0_0018EC40 */
 
 void Option_QuitGame_0_0018EC40(Rec10h *o) {
     s32 fl;
@@ -393,7 +345,6 @@ void Option_QuitGame_0_0018EC40(Rec10h *o) {
     UiAnim_SetTarget_1_0017F470(0xD, 0, gOptionBss_004A10D0[0]);
 }
 
-/* Option_ScreenSetting_1_0018EDA0 */
 void Option_ScreenSetting_1_0018EDA0(Rec10e *o) {
     s32 cur;
     u32 old;
@@ -474,7 +425,6 @@ void Option_ScreenSetting_1_0018EDA0(Rec10e *o) {
     UiAnim_SetTarget_1_0017F470(0xC, 0, gOptionBss_004A10E8[0]);
 }
 
-/* Option_ControllerSetting_1_0018F0D0 */
 void Option_ControllerSetting_1_0018F0D0(Rec10e *o) {
     s32 cur;
     u32 old;
@@ -564,7 +514,6 @@ void Option_ControllerSetting_1_0018F0D0(Rec10e *o) {
     UiAnim_SetTarget_1_0017F470(0xC, 0, gOptionBss_004A10E4[0]);
 }
 
-/* Option_SoundSetting_1_0018F490 */
 
 void Option_SoundSetting_1_0018F490(Rec10e *o) {
     s32 cur;
@@ -678,7 +627,6 @@ void Option_SoundSetting_1_0018F490(Rec10e *o) {
     gOptionBss_004A10E0[0] = (cur + 3) % 3;
 }
 
-/* Option_MainMenu_0_0018F940 */
 static inline s32 UiAnim_SetTargetTo(f32 v, s32 i, s32 k) { return UiAnim_SetTarget_1_0017F470(i, k, v); }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -793,7 +741,6 @@ void Option_MainMenu_0_0018F940(O_Option_MainMenu_0_0018F940 *a0) {
     gOptionBss_004A10D0[0] = (nxt + v) % v;
 }
 
-/* Option_Open_0_0018FFE0 */
 
 void Option_Open_0_0018FFE0(O_Option_Open_0_0018FFE0 *p) {
     Rec20a q;
@@ -858,7 +805,6 @@ void Option_Open_0_0018FFE0(O_Option_Open_0_0018FFE0 *p) {
     ((f32 *)gOptionBss_004A10C8)[0] = -10.0f * sinf(PI * gOptionBss_004A10C0[0] / 180.0f);
 }
 
-/* Option_ResetLayoutA_0_00190340 */
 
 void Option_ResetLayoutA_0_00190340(void) {
     Q2_Option_ResetLayoutA_0_00190340 q;
@@ -890,7 +836,6 @@ void Option_ResetLayoutA_0_00190340(void) {
     UiAnim_SetVisible_1_0017F7C0(12, 0, 0);
 }
 
-/* Option_ResetLayoutB_0_00190490 */
 
 void Option_ResetLayoutB_0_00190490(void) {
     Q2_Option_ResetLayoutB_0_00190490 q;
@@ -921,7 +866,6 @@ void Option_ResetLayoutB_0_00190490(void) {
     UiAnim_SetVisible_1_0017F7C0(12, 0, 0);
 }
 
-/* Option_MapKeyTypeA_0_001905E0 */
 s32 Option_MapKeyTypeA_0_001905E0(s32 x)
 {
     switch (x) {
@@ -934,7 +878,6 @@ s32 Option_MapKeyTypeA_0_001905E0(s32 x)
     return 0;
 }
 
-/* Option_MapKeyTypeB_0_00190630 */
 s32 Option_MapKeyTypeB_0_00190630(s32 x)
 {
     switch (x) {
@@ -947,7 +890,6 @@ s32 Option_MapKeyTypeB_0_00190630(s32 x)
     return 0;
 }
 
-/* Option_MapKeyTypeC_0_00190680 */
 s32 Option_MapKeyTypeC_0_00190680(s32 x)
 {
     switch (x) {
@@ -958,7 +900,6 @@ s32 Option_MapKeyTypeC_0_00190680(s32 x)
     return 0;
 }
 
-/* Option_MapKeyTypeD_0_001906D0 */
 s32 Option_MapKeyTypeD_0_001906D0(s32 x)
 {
     switch (x) {
@@ -970,7 +911,6 @@ s32 Option_MapKeyTypeD_0_001906D0(s32 x)
     return 0;
 }
 
-/* Option_MapKeyTypeE_0_00190720 */
 s32 Option_MapKeyTypeE_0_00190720(s32 x)
 {
     switch (x) {
@@ -982,7 +922,6 @@ s32 Option_MapKeyTypeE_0_00190720(s32 x)
     return 0;
 }
 
-/* Option_MapKeyTypeF_0_00190770 */
 s32 D_001F2B40[0x4] = { (s32)gStrSoundSetting_001FCE08, (s32)gOptionRodata_001FCE18, (s32)gOptionRodata_001FCE30, (s32)gOptionRodata_001FCE50 };
 
 s32 Option_MapKeyTypeF_0_00190770(s32 x)
@@ -997,7 +936,6 @@ s32 Option_MapKeyTypeF_0_00190770(s32 x)
     return 0;
 }
 
-/* OptionProc_DrawKeyAssign_1_001907D0 */
 
 void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
     Float6 t;
@@ -1054,9 +992,8 @@ void OptionProc_DrawKeyAssign_1_001907D0(s8 *o, s32 unused, u32 id, s8 *p) {
     }
 }
 
-/* OptionProc_DrawSound_0_00190A50 */
 
-void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 unused, u32 kind, Word3 *b) {
+void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 unused, u32 kind, OptionRow *b) {
     Word1b col;
     Rec18a s;
     s32 h;
@@ -1124,9 +1061,8 @@ void OptionProc_DrawSound_0_00190A50(A_OptionProc_DrawSound_0_00190A50 *o, s32 u
     }
 }
 
-/* OptionProc_DrawScreen_0_00190DC0 */
 
-void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, Word3 *b) {
+void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, OptionRow *b) {
     Word1b col;
     Rec18a s;
     s32 h;
@@ -1194,9 +1130,8 @@ void OptionProc_DrawScreen_0_00190DC0(A191110_OptionProc_DrawScreen_0_00190DC0 *
     }
 }
 
-/* OptionProc_DrawController_0_00191110 */
 
-void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, Word3 *b) {
+void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190DC0 *o, s32 unused, u32 kind, OptionRow *b) {
     Word1b col;
     Rec18a s;
     s32 h;
@@ -1263,9 +1198,8 @@ void OptionProc_DrawController_0_00191110(A191110_OptionProc_DrawScreen_0_00190D
     }
 }
 
-/* OptionProc_DrawMain_0_00191420 */
 
-void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unused, u32 kind, Word3 *b) {
+void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unused, u32 kind, OptionRow *b) {
     Rec18a s;
     Col_OptionProc_DrawMain_0_00191420 col;
     s32 h;
@@ -1296,7 +1230,6 @@ void OptionProc_DrawMain_0_00191420(A_OptionProc_DrawMain_0_00191420 *o, s32 unu
     }
 }
 
-/* Option_DrawSliderValue_1_00191580 */
 
 void Option_DrawSliderValue_1_00191580(A191110_Option_DrawSliderValue_1_00191580 *o, u32 kind, s32 alpha) {
     Word1b col;

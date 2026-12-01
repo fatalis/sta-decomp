@@ -1,6 +1,6 @@
 #include "common.h"
+#include "game/math.h"
 
-extern f32 gAngleBBss_00270560[0x278];
 
 f32 Angle_Wrap2PiB_2_00146B90(f32 a)
 {

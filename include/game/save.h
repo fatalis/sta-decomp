@@ -68,4 +68,38 @@ void Save_InitOptions_1_001AB280();
 void Save_ParseGame_1_001A9080(void);
 void Save_WriteOptions_1_001A8CA0(void);
 
+/* Declared here by their owner, for the units that call them (the definition's spelling). */
+u32 MapState_GetCounter_0_001AA1E0(s32 arg0, s16 arg1);
+s32 MapState_GetField_0_001A9D50(u32 id, u16 k);
+void MapState_SetField_0_001A9E10(s32 id, u16 k, u8 v);
+int SaveSys_GetResult_0_001E6080(s32 * third);
+s32 SaveSys_GetSlotCount_0_001E5E80(s32 * o);
+s32 SaveSys_Init_1_001E85E0(s32 arg0, s32 arg1, s32 * arg2, s32 arg3, s32 arg4);
+s32 SaveSys_StartFormat_0_001E6410(s32 unused0);
+s32 SaveSys_StartLoad_0_001E62A0(s32 a0, void * a1_in, s32 a2);
+s32 SaveSys_StartRead_0_001E5F30(s32 arg0_in, s32 arg1_in);
+s32 SaveSys_StartWrite_0_001E6170(s32 arg0, void * arg1_in, s32 arg2);
+void SaveSys_StepCheckCard_0_001E7FA0(s32 unused0);
+void SaveSys_StepCheckSpace_0_001E7C10(s32 unused0);
+void SaveSys_StepScan_1_001E7880(s32 unused0);
+void SaveSys_StepUnformat_1_001E7DF0(s32 unused0);
+void Save_BuildOptions_1_001AB0A0(s8 * b_in);
+s32 Save_GetData_1_001A9400(void);
+void Save_ParseOptionsB_0_001A8F00(s32 p_in);
+void Save_ParseOptions_1_001A8B90(s32 p_in);
+void Save_StartNewGame_0_001AB290(s32 unused0);
+
+extern const s8 gSaveParseRodata_001FD990[];
+extern const s8 gSaveParseRodata_001FD998[];
+
+
+/* Functions the game's units call across files. */
+s16 MapState_GetObjectPos_0_001A9900(s32 id, u32 k, Vec *a, Vec *b);
+s32 Save_TestItemBit_1_001A9B40(s16 i);
+void MapState_SetWord_1_001AA5D0(s32 id, s16 k, u32 v);
+s32 Inventory_GetSlotFlag_0_001AA6B0(s16 i);
+s32 Inventory_GetSlotCount_0_001AA6D0(s16 i);
+extern s32 D_004A4980[0x438];
+extern u8 gSaveSystemStepBss_004BCBC0[0x380];
+extern u8 gSaveSystemStepBss_004BCF40[0x3d0];
 #endif

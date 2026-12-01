@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
@@ -9,7 +8,7 @@ extern Tb gSoundBankLoadBss_0022EBC0;
 typedef struct { u32 off; s32 state; u32 n; u32 left; s32 buf[1]; } Ld;
 extern Ld gSoundBankLoadBss_0022F080;
 
-s32 SndBank_IopTransferB_0_0012F0F0(s8 *arg0, u32 arg1) {
+s32 SndBank_IopTransferB_0_0012F0F0(s8 * arg0, u32 arg1) {
     s32 r;
     s32 ret;
     u32 n;

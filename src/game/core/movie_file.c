@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 #include "sdk/stdio.h"
 #include "sdk/sifdev.h"

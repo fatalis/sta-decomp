@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 #include "game/data.h"
 typedef struct { u8 *base; s32 stride; u32 n; } L;
@@ -9,14 +8,8 @@ extern volatile s32 gTaskCallbackBss_004BAC34[];
 extern volatile u32 gTaskCallbackBss_004BAC38[];
 extern u8 gTaskCallbackBss_004BAC4C[];
 extern Flags8 D_004BAC4D[];
-s32 Task_Run_1_001DFEE0(u8 *a);
 s32 Task_Step_1_001E0020(u8 *p);
-void Task_SetPriority_0_001E0160(void *arg0, s16 arg1);
-void Task_Add_0_001E0180(u8 *a);
-void Task_Remove_0_001E01F0(u8 *a);
-s32 Task_GetState_0_001E02A0(s8 *p);
 
-/* Task_RunAll_1_001DFCB0 */
 static inline void clr_Task_RunAll_1_001DFCB0(u8 *p) {
     void (*f)(u8 *);
     p[0] = 0;
@@ -60,7 +53,6 @@ s32 Task_RunAll_1_001DFCB0(u8 *a) {
     return 0;
 }
 
-/* Task_Run_1_001DFEE0 */
 static inline void clr_Task_Run_1_001DFEE0(u8 *p) {
     void (*f)(u8 *);
     p[0] = 0;
@@ -84,7 +76,6 @@ s32 Task_Run_1_001DFEE0(u8 *a) {
     return 0;
 }
 
-/* Task_Step_1_001E0020 */
 
 s32 Task_Step_1_001E0020(u8 *p) {
     s32 s;
@@ -107,14 +98,12 @@ s32 Task_Step_1_001E0020(u8 *p) {
     return 0;
 }
 
-/* Task_SetPriority_0_001E0160 */
-void Task_SetPriority_0_001E0160(void *arg0, s16 arg1) {
+void Task_SetPriority_0_001E0160(void * arg0, s16 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s16 *, 0xE) = arg1;
     }
 }
 
-/* Task_Add_0_001E0180 */
 void Task_Add_0_001E0180(u8 *a) {
     u32 i;
     if (a == 0) {
@@ -124,7 +113,6 @@ void Task_Add_0_001E0180(u8 *a) {
     }
 }
 
-/* Task_Remove_0_001E01F0 */
 static inline void f(u8 *p) { if (p[0] == 2 || p[0] == 5) { p[1] = 2; p[0] = 2; } }
 void Task_Remove_0_001E01F0(u8 *a) {
     u32 i;
@@ -135,6 +123,5 @@ void Task_Remove_0_001E01F0(u8 *a) {
     }
 }
 
-/* Task_GetState_0_001E02A0 */
 s32 Task_GetState_0_001E02A0(s8 *p) { if (p == NULL) return ((u8 *)gTaskCallbackBss_004BAC3C)[0]; return *p; }
 

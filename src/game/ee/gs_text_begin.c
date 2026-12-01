@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 typedef struct { s32 x0; s16 x4; s16 x6; s32 x8; s32 xC; u8 p[0x18]; s32 x28; s16 x2C; } S;
 extern S *gGsText_00201E5C;

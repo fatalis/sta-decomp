@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 #include "game/sound.h"
 #include "sdk/stdio.h"
@@ -10,7 +9,6 @@ typedef struct { u8 pad[0x24]; void *serve; u8 pad28[0x8]; } CD;
 CD gSoundDriverCallBss_004B9EF0;
 
 const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20, 0x31, 0xa, 0, 0, 0, 0 };
-extern CD gSoundDriverCallBss_004B9EF0;
 extern u8 gSoundDriverCallBss_004B7A40[0x200];
 extern u8 gSoundDriverCallBss_004B7CB0[0x200];
 extern s32 _gp;
@@ -21,9 +19,6 @@ extern s32 gSoundDriverCallSbss_002022FC;
 extern s32 gSoundDriverCallBss_004B7C40[0x14];
 extern s32 gSoundDriverCallBss_004B7C90[0x8];
 extern char gSoundDriverCallBss_004B7840[0x200];
-void SndDrv_SetCallback_1_001D8320(int index, int value);
-s32* SndDrv_GetRecvBuffer_1_001D8340(void);
-s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 SndDrv_CallRpc_2_001D8960(s32 a, s32 b, s32 c, s32 d, u32 e);
 void SndDrv_RpcServerThread_1_001D8BE0(void);
 s32 sceSifCheckStatRpc(void *);
@@ -34,7 +29,6 @@ void sceSifRemoveRpc(s32 *, s32 *);
 void sceSifRemoveRpcQueue(s32 *);
 s32 sceSifBindRpc(CD *, u32, s32);
 void sceSifCallRpc(void *, u32, u32, void *, s32, void *, s32, void *, void *);
-void* SndDrv_RpcServerFunc_1_001D8AB0(s32 fno, void *data, s32 size);
 void sceSifInitRpc(u32 mode);
 s32 GetThreadId(void);
 void sceSifSetRpcQueue(void *q, s32 thread);
@@ -42,7 +36,6 @@ void sceSifRegisterRpc(void *serve, s32 cmd, void *(*func)(s32, void *, s32), vo
 void* sceSifRpcLoop(void *q);
 
 /* func_001D7EC0_ */
-/* SndDrv_CallRpcSyncWait_2_001D7EC0 */
 void SndDrv_CallRpcSyncWait_2_001D7EC0(void) {
     u8 *d;
     s32 r, t;
@@ -61,7 +54,6 @@ out:
     SndDrv_CallRpc_2_001D8960(0, 1, 0x200, 0, 0x80000);
 }
 
-/* SndDrv_CallRpcSyncWaitB_2_001D7FD0 */
 void SndDrv_CallRpcSyncWaitB_2_001D7FD0(void) {
     s32 r, t;
     s32 n;
@@ -77,14 +69,12 @@ out:
     for (i = 0x1FF; i >= 0; i--) gSoundDriverCallBss_004B7CB0[i] = gSoundDriverCallBss_004B7A40[i];
 }
 
-/* SndDrv_SetParam_0_001D80C0 */
 
 void SndDrv_SetParam_0_001D80C0(s32 d, s32 e)
 {
     SndDrv_CallArgs_2_001D8680(0, 1, 0x60000, (u16)d, (u16)e);
 }
 
-/* SndDrv_AllocIopBuffer_1_001D80E0 */
 s32 SndDrv_AllocIopBuffer_1_001D80E0(s32 size) {
     s32 r, t;
     s32 n;
@@ -101,7 +91,6 @@ s32 SndDrv_AllocIopBuffer_1_001D80E0(s32 size) {
     return p;
 }
 
-/* SndDrv_StartThread_1_001D8210 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u8 D_004B7EF0[0x2000];
 static inline s32 st(void) {
@@ -134,7 +123,6 @@ s32 SndDrv_StartThread_1_001D8210(void) {
     return 0;
 }
 
-/* SndDrv_SetCallback_1_001D8320 */
 /* Store a word into the table at 0x4B7EB0. */
 
 void SndDrv_SetCallback_1_001D8320(int index, int value)
@@ -142,14 +130,12 @@ void SndDrv_SetCallback_1_001D8320(int index, int value)
     gSoundDriverCallBss_004B7EB0[index] = value;
 }
 
-/* SndDrv_GetRecvBuffer_1_001D8340 */
 
-s32 *SndDrv_GetRecvBuffer_1_001D8340(void) {
+s32 * SndDrv_GetRecvBuffer_1_001D8340(void) {
     return ((s32 *)gSoundDriverCallBss_004B7A40);
 }
 
-/* SndDrv_CallWithData_1_001D8350 */
-s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void *src) {
+s32 SndDrv_CallWithData_1_001D8350(s32 a, s32 b, s32 c, s32 d, s32 e, void * src) {
     u8 *dst = (u8 *)(((u32)gSoundDriverCallBss_004B7A40 & 0x0FFFFFFF) | 0x20000000);
     s32 n = 10000000;
     s32 r;
@@ -168,7 +154,6 @@ out:
     return SndDrv_CallRpc_2_001D8960(a, b, c, d, e);
 }
 
-/* SndDrv_Call1_1_001D84F0 */
 s32 SndDrv_Call1_1_001D84F0(s32 a, s32 b, s32 c, s32 d) {
     s32 n = 10000000;
     s32 r;
@@ -184,14 +169,12 @@ out:
     return SndDrv_CallRpc_2_001D8960(a, b, 4, 4, c);
 }
 
-/* SndDrv_Call_2_001D85D0 */
 s32 SndDrv_Call_2_001D85D0(s32 a0, s32 a1, s32 a2) {
     s32 r, t;
     s32 n;
     n = 10000000; goto check; loop: if (n < 0) { printf(D_001FE6C0); r = -1; goto out; } n--; check: t = sceSifCheckStatRpc((s32 *)&gSoundDriverCallBss_004B9EF0); r = 1; if (t == r) goto loop; out: if (r < 0) return -1; return SndDrv_CallRpc_2_001D8960(a0, a1, 0, 4, a2);
 }
 
-/* SndDrv_CallArgs_2_001D8680 */
 #define va_start(ap, parm) ((ap) = (char *)__builtin_next_arg(parm) - ((__builtin_args_info(2) >= 8) ? 0 : (8 - __builtin_args_info(2)) * 8))
 #define va_arg(ap, T) (*(T *)(((ap) += 8) - 8))
 
@@ -227,19 +210,16 @@ out:
     return SndDrv_CallRpc_2_001D8960(a, b, 0x20, 4, c);
 }
 
-/* SndDrv_SetPan_0_001D87F0 */
 
 void SndDrv_SetPan_0_001D87F0(s32 a, u16 b, u16 c)
 {
     SndDrv_CallArgs_2_001D8680(0, 1, 0x40000, a, b, c);
 }
 
-/* SndDrv_IsInitialized_1_001D8810 */
 s32 SndDrv_IsInitialized_1_001D8810(void) {
     return gSoundDriverCallSbss_002022FC;
 }
 
-/* SndDrv_Shutdown_1_001D8820 */
 s32 SndDrv_Shutdown_1_001D8820(void) {
     if ((gSoundDriverCallSbss_002022FC != 0) && (gSoundDriverCallSbss_00202300 != 0)) {
         TerminateThread(gSoundDriverCallSdata_00201E38);
@@ -252,7 +232,6 @@ s32 SndDrv_Shutdown_1_001D8820(void) {
     return 1;
 }
 
-/* SndDrv_Bind_2_001D8890 */
 s32 SndDrv_Bind_2_001D8890(void) {
     s32 i;
     s32 r;
@@ -275,7 +254,6 @@ done:
     return 1;
 }
 
-/* SndDrv_CallRpc_2_001D8960 */
 s32 SndDrv_CallRpc_2_001D8960(s32 a, s32 b, s32 c, s32 d, u32 e) {
     s32 m;
     s32 *buf;
@@ -300,7 +278,6 @@ out:
     return buf[0];
 }
 
-/* SndDrv_RpcServerFunc_1_001D8AB0 */
 /* SIF RPC server entry. The top four bits of fno pick a handler from the
  * table SndDrv_SetCallback_1_001D8320 fills; its reply is copied into the
  * reply buffer, whose first word is cleared first. The buffer is volatile:
@@ -331,7 +308,6 @@ void *SndDrv_RpcServerFunc_1_001D8AB0(s32 fno, void *data, s32 size)
     return (void *)gSoundDriverCallBss_004B7740;
 }
 
-/* SndDrv_RpcServerThread_1_001D8BE0 */
 
 void SndDrv_RpcServerThread_1_001D8BE0(void)
 {

@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee_types.h"
 typedef struct { char pad[0x178]; u64 f; } E0;
 extern PadPort gPadState_004B6900[];

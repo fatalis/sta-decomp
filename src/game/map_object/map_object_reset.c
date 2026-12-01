@@ -1,9 +1,8 @@
-#include "m2c.h"
 #include "common.h"
 typedef Bits8 BF8;
 void Mdl_ResetBones_0_00171610(s8 *, s8 *);
 
-void MapObj_ResetBones_0_001BAAA0(s8 *p) {
+void MapObj_ResetBones_0_001BAAA0(s8 * p) {
     s32 i;
     s8 *e;
     s8 *t;

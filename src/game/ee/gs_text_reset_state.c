@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 #include "game/data.h"
 extern GsTextState *gGsText_00201E5C;

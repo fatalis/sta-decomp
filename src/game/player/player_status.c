@@ -1,9 +1,7 @@
-#include "m2c.h"
 #include "game/input.h"
 #include "game/player.h"
 typedef union { u64 d; u32 w[2]; } T;
-s8 *Player_GetBodyState_1_001C9B60(void);
-s8 *PlayerData_Get_2_001C9BA0(void);
+void * PlayerData_Get_2_001C9BA0(void);
 void Snd_PlaySe_3_00131600(s32, s32);
 extern T gPlayerStatusSdata_00201E30;
 extern u32 gGameMainSbss_00201E94;
@@ -19,7 +17,7 @@ void Player_UpdateStatusEffects_0_001C9FF0(void) {
     s32 m;
     s32 vol;
 
-    s0 = Player_GetBodyState_1_001C9B60();
+    s0 = (s8 *)Player_GetBodyState_1_001C9B60();
     t = gPlayerStatusSdata_00201E30;
     if (s0 != 0) {
         p = PlayerData_Get_2_001C9BA0();

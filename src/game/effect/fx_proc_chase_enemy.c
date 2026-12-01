@@ -1,20 +1,19 @@
-#include "common.h"
 #include "game/fx.h"
 #include "sdk/math.h"
+#include "game/math.h"
+#include "game/enemy.h"
 typedef union { u32 w; struct { u8 s : 3; u8 r : 5; } f; } ST;
-s8 *ActorList_Next_2_001A5460(s32 *);
-u32 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
-f32 Angle_Wrap2PiB_2_00146B90(f32);
+void * ActorList_Next_2_001A5460(void *);
+u16 Enemy_GetCurrentParamIdx_0_0013E110(s8 *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0ApplyMatrix(Vec *, Mtx *, Vec *);
-Vec *Enemy_Ptr6F0_1_0013FFA0(s8 *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void sceVu0Normalize(Vec *, Vec *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
 void sceVu0CopyVector(Vec *, Vec *);
-f32 Vec_Distance_3_00146940(Vec *, FxParticle *);
+f32 Vec_Distance_3_00146940(Vec *, Vec *);
 void EnemyScr_Event2015_1_00141510(s8 *, u8, s32, s32);
 extern Vec gZeroVec_003139A0;
 extern Mtx gMatrixFromData_001F2170;
@@ -23,7 +22,7 @@ extern s32 **gPlayerSbss_002022BC;
 static inline s8 *find(u16 id) {
     s32 it = 0;
     s8 *p;
-    for (p = ActorList_Next_2_001A5460(&it); p; p = ActorList_Next_2_001A5460(&it)) {
+    for (p = (s8 *)ActorList_Next_2_001A5460((void *)(&it)); p; p = (s8 *)ActorList_Next_2_001A5460((void *)(&it))) {
         if (*(u16 *)p != 0 && (u16)Enemy_GetCurrentParamIdx_0_0013E110(p) == id) return p;
     }
     return 0;
@@ -121,11 +120,11 @@ void FxProc_ChaseEnemy_0_00148D00(FxParticle *o, f32 dt) {
         }
         sceVu0AddVector(&o->pos, &o->pos, &d);
         sceVu0CopyVector(&o->vel, &gZeroVec_003139A0);
-        if (s == 1) done = Vec_Distance_3_00146940(&v, o) < 300.0f;
+        if (s == 1) done = Vec_Distance_3_00146940((Vec *)(&v), (Vec *)(o)) < 300.0f;
         if (s == 2) done = h < o->xB4;
-        if (s == 3) done = 1.8f * r < Vec_Distance_3_00146940(Enemy_Ptr6F0_1_0013FFA0(p), o);
+        if (s == 3) done = 1.8f * r < Vec_Distance_3_00146940((Vec *)(Enemy_Ptr6F0_1_0013FFA0(p)), (Vec *)(o));
         if (s == 4) {
-            done = Vec_Distance_3_00146940(Enemy_Ptr6F0_1_0013FFA0(p), o) < 100.0f;
+            done = Vec_Distance_3_00146940((Vec *)(Enemy_Ptr6F0_1_0013FFA0(p)), (Vec *)(o)) < 100.0f;
             if (done) {
                 EnemyScr_Event2015_1_00141510(p, ok() ? **gPlayerSbss_002022BC : 0, 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);

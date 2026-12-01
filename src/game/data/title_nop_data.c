@@ -1,11 +1,8 @@
 #include "common.h"
-#include "game/ui.h"
 
 /* data_001F32A0: the game's data at 0x001F32A0..., one object per label. */
 /* used by: enemy_list, storage_draw, title */
 
-void Player_LoadModel_1_001C9CD0(void);
-extern s32 gStorageDrawData_001F32B0[0x10];
 
 s32 gStorageDrawData_001F32A0[0x4] = { 0, 1, 2, 3 };
 s32 gStorageDrawData_001F32B0[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000, 0xfa4, 0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };

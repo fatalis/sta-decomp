@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "sdk/string.h"
@@ -32,7 +31,7 @@ typedef struct { s32 data; s32 addr; u32 size; s32 mode; } Dma;
 extern s32 D_004BA4F8[];
 extern s8 D_004BA782[][4];
 extern E_Se_StopVoice_0_001DA530 D_004BA70C[];
-extern u32 gSeBss_004BAA28[];
+extern s32 gSeBss_004BAA28[];
 extern Dma gSeDmaBss_004BAA60;
 extern s32 gSeBss_004BA2F8[];
 extern u32 gSeBss_004BA2E4[];
@@ -41,29 +40,17 @@ extern s32 gSeBss_004BA2EC[];
 extern u32 gSeBss_004BA2F4[];
 extern s32 gSeBss_004BA2F0[0x4];
 typedef struct { char pad[0x200]; Rec10b b[8]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_SendVoiceParams_0_001DA1D0;
-extern u8 D_004BA500[0x200];
 typedef struct { char pad[0x280]; C_Se_SendVoiceParams_0_001DA1D0 c[64]; } View_Se_StopVoice_0_001DA530;
 typedef struct { char pad[0x200]; B_Se_SetVoiceParams_0_001DA620 b[8]; C_Se_SetVoiceParams_0_001DA620 c[64]; } View_Se_SetVoiceParams_0_001DA620;
 typedef struct { char pad[0x380]; E_Se_RegisterBank_0_001DA7D0 e[5]; } View_Se_RegisterBank_0_001DA7D0;
 typedef struct { A a[16]; B_Se_BindBank_0_001DA9A0 b[8]; } View_Se_BindBank_0_001DA9A0;
 typedef struct { char pad[0x200]; E_Se_UploadBank_1_001DAA90 e[8]; } View_Se_UploadBank_1_001DAA90;
-void Se_SendVoiceParams_0_001DA1D0(s32 n0, Word4B *r0);
 void Se_CalcVoiceParam_0_001DA340(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
-s32 Se_SetVoiceParams_0_001DA620(s32 i, s32 j, u8 x, u8 y, u8 z);
-s32 Se_FreeBank_1_001DA920(s32 i);
-s32 Se_BindBank_0_001DA9A0(s32 j, s32 i);
-s32 Se_UploadBank_1_001DAA90(s32 i, s32 b, u32 sz);
-s32 Se_FindFreeBank_0_001DAC30(void);
-s32 Se_UnloadBank_0_001DACB0(s32 arg0);
-s32 Se_SetChannel_0_001DAEF0(s32 v, s32 i, s32 c);
-s32 Se_TransferBank_0_001DB020(s32 arg0, s32 arg1, s32 arg2);
-s32 SndDrv_CallWithData_1_001D8350(s32, s32, s32, s32, s32, void *);
 s32 sceSifFreeSysMemory(s32);
 s32 sceSifAllocIopHeap(u32);
 s32 sceSifDmaStat(u32 id);
 u32 sceSifSetDma(void *, s32);
 
-/* Se_SendVoiceParams_0_001DA1D0_ */
 /* .bss from 0x004BA300, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* Se_UpdateStatus and Se_ParseVoiceMap address the 8 by 32 voice map
@@ -78,11 +65,11 @@ s32 D_004BA700[0x20];
 u8 D_004BA500[0x200];
 s16 D_004BA300[0x100];
 
-/* Se_SendVoiceParams_0_001DA1D0 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-void Se_SendVoiceParams_0_001DA1D0(s32 n0, Word4B *r0)
-{
+void Se_SendVoiceParams_0_001DA1D0(s32 n0, s32 * r0_in) {
+    Word4B * r0 = (Word4B *)r0_in;
+
     Word4B *r;
     s32 n;
     s32 cnt;
@@ -119,7 +106,6 @@ void Se_SendVoiceParams_0_001DA1D0(s32 n0, Word4B *r0)
     }
 }
 
-/* Se_CalcVoiceParam_0_001DA340 */
 void Se_CalcVoiceParam_0_001DA340(s32 *x, s32 *y, s32 k, s32 a, s32 lim)
 {
     s16 (*fs)(s32);
@@ -140,7 +126,6 @@ void Se_CalcVoiceParam_0_001DA340(s32 *x, s32 *y, s32 k, s32 a, s32 lim)
     }
 }
 
-/* Se_IsVoiceActive_1_001DA4F0 */
 s32 Se_IsVoiceActive_1_001DA4F0(s32 arg0) {
     if (!(0 > arg0) && arg0 < 0x40) {
         return ~D_004BA782[arg0][0] != 0;
@@ -148,7 +133,6 @@ s32 Se_IsVoiceActive_1_001DA4F0(s32 arg0) {
     return -1;
 }
 
-/* Se_StopVoice_0_001DA530 */
 s32 Se_StopVoice_0_001DA530(s32 i) {
     C_Se_SendVoiceParams_0_001DA1D0 *c;
     if (D_004BAA36[0] == 0) return -1;
@@ -162,7 +146,6 @@ s32 Se_StopVoice_0_001DA530(s32 i) {
     return 0;
 }
 
-/* Se_SetVoiceParams_0_001DA620 */
 s32 Se_SetVoiceParams_0_001DA620(s32 i, s32 j, u8 x, u8 y, u8 z) {
     C_Se_SetVoiceParams_0_001DA620 *c;
     B_Se_SetVoiceParams_0_001DA620 *b;
@@ -185,7 +168,6 @@ s32 Se_SetVoiceParams_0_001DA620(s32 i, s32 j, u8 x, u8 y, u8 z) {
     return i;
 }
 
-/* Se_SetPortVolume_0_001DA720 */
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
 s32 Se_SetPortVolume_0_001DA720(s32 i)
@@ -196,7 +178,6 @@ s32 Se_SetPortVolume_0_001DA720(s32 i)
     return SndDrv_CallWithData_1_001D8350(4, 1, 0x20, 4, 0x400800, &D_004BA900);
 }
 
-/* Se_RegisterBank_0_001DA7D0 */
 
 s32 Se_RegisterBank_0_001DA7D0(s32 i)
 {
@@ -211,7 +192,6 @@ s32 Se_RegisterBank_0_001DA7D0(s32 i)
     return 0;
 }
 
-/* Se_RegisterSfx_0_001DA840 */
 s32 Se_RegisterSfx_0_001DA840(s32 a0, s16 a1, s16 a2, s16 a3, s16 t0, s32 t1) {
     M_Se_RegisterSfx_0_001DA840 *m = ((M_Se_RegisterSfx_0_001DA840 *)D_004BA880);
     s32 i;
@@ -232,14 +212,12 @@ s32 Se_RegisterSfx_0_001DA840(s32 a0, s16 a1, s16 a2, s16 a3, s16 t0, s32 t1) {
     return r;
 }
 
-/* Se_SetPortParam_0_001DA8F0 */
 
 void Se_SetPortParam_0_001DA8F0(s32 i, s16 b)
 {
     SndDrv_CallArgs_2_001D8680(4, 0, 0x20A00, D_004BA70C[i].v, b);
 }
 
-/* Se_FreeBank_1_001DA920 */
 s32 Se_FreeBank_1_001DA920(s32 i) {
     E_Se_FreeBank_1_001DA920 *e = &((T_Se_FreeBank_1_001DA920 *)D_004BA500)->e[i];
     if (e->a != 0) {
@@ -252,7 +230,6 @@ s32 Se_FreeBank_1_001DA920(s32 i) {
     return 0;
 }
 
-/* Se_BindBank_0_001DA9A0 */
 s32 Se_BindBank_0_001DA9A0(s32 j, s32 i) {
     A *a;
     B_Se_BindBank_0_001DA9A0 *b;
@@ -266,7 +243,6 @@ s32 Se_BindBank_0_001DA9A0(s32 j, s32 i) {
     return -(SndDrv_CallArgs_2_001D8680(4, 1, 0x20000, b->x20C, b->x200) != 0);
 }
 
-/* Se_PollTransfer_0_001DAA50 */
 
 s32 Se_PollTransfer_0_001DAA50(void) {
     if (Se_DmaStep_1_001DB830() != 0) {
@@ -276,7 +252,6 @@ s32 Se_PollTransfer_0_001DAA50(void) {
     return 1;
 }
 
-/* Se_UploadBank_1_001DAA90 */
 s32 Se_UploadBank_1_001DAA90(s32 i, s32 b, u32 sz) {
     E_Se_UploadBank_1_001DAA90 *e;
     s32 r;
@@ -306,7 +281,6 @@ s32 Se_UploadBank_1_001DAA90(s32 i, s32 b, u32 sz) {
     return r;
 }
 
-/* Se_FindFreeBank_0_001DAC30 */
 s32 Se_FindFreeBank_0_001DAC30(void) {
     s32 *p = D_004BA700;
     s32 r = -1;
@@ -317,7 +291,6 @@ s32 Se_FindFreeBank_0_001DAC30(void) {
     return r;
 }
 
-/* Se_SetBankSlot_0_001DAC70 */
 
 s32 Se_SetBankSlot_0_001DAC70(s32 i, s32 v)
 {
@@ -330,7 +303,6 @@ s32 Se_SetBankSlot_0_001DAC70(s32 i, s32 v)
     return 0;
 }
 
-/* Se_UnloadBank_0_001DACB0 */
 
 s32 Se_UnloadBank_0_001DACB0(s32 arg0) {
     u32 t;
@@ -386,7 +358,6 @@ s32 Se_UnloadBank_0_001DACB0(s32 arg0) {
     return 0;
 }
 
-/* Se_SetChannel_0_001DAEF0 */
 s32 Se_SetChannel_0_001DAEF0(s32 v, s32 i, s32 c) {
     E_Se_SetChannel_0_001DAEF0 *e;
     if (v < 0 || v >= 16) return -1;
@@ -396,7 +367,6 @@ s32 Se_SetChannel_0_001DAEF0(s32 v, s32 i, s32 c) {
     return -(SndDrv_CallArgs_2_001D8680(4, 1, 0x10100, e->x14, e->x8, e->x0, c) != 0);
 }
 
-/* Se_WaitDma_0_001DAF80 */
 s32 Se_WaitDma_0_001DAF80(void)
 {
     if (sceSifDmaStat(gSeBss_004BA2F8[0]) >= 0)
@@ -409,7 +379,6 @@ s32 Se_WaitDma_0_001DAF80(void)
     return 0;
 }
 
-/* Se_TransferBank_0_001DB020 */
 /* MATCH: extern s32 gSeBss_004BAA28[] (read into u32 y) + `y <= x` compare: sltu $at, x in v0 */
 
 s32 Se_TransferBank_0_001DB020(s32 arg0, s32 arg1, s32 arg2) {
@@ -500,7 +469,6 @@ s32 Se_TransferBank_0_001DB020(s32 arg0, s32 arg1, s32 arg2) {
     return ret;
 }
 
-/* Se_AllocIopHeap_0_001DB410 */
 
 s32 Se_AllocIopHeap_0_001DB410(void) {
     if ((*gSeBss_004BA2EC) != 0) {
@@ -523,7 +491,6 @@ loop_3:
     goto loop_3;
 }
 
-/* Se_PollTransferB_0_001DB4D0 */
 
 s32 Se_PollTransferB_0_001DB4D0(void) {
     if (Se_DmaStep_1_001DB830() != 0) {

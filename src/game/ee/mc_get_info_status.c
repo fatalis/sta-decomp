@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/ee.h"
 typedef struct { s32 a[4][4]; s32 b[4][4]; s32 i; s32 j; } T;
 #define G gMcState_004B63B8

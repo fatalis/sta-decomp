@@ -1,8 +1,7 @@
-#include "common.h"
-#include "game/effect.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "game/effect.h"
 typedef struct { char pad[0x10]; char sub[0x4D0]; } E;
 typedef struct { E e[64]; } B;
 typedef struct { u8 pad0[8]; f32 x8; f32 xC; f32 x10; f32 x14; } LP;
@@ -10,11 +9,8 @@ extern B gVibrationBss_003174F0[2];
 extern Mtx gSoundEmitterBss_002F16C0;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];
-void Lightning_BuildStrip_0_00164440(LP *P, u32 *out, Vec *L, Vec *dir, Vec *c);
 void Lightning_ResetPoints_0_00164940(void);
-void Lightning_Init_0_00164BB0(void *p);
 
-/* Lightning_InitAll_1_001643B0 */
 void Lightning_InitAll_1_001643B0(void)
 {
     s32 j, i;
@@ -25,7 +21,6 @@ void Lightning_InitAll_1_001643B0(void)
     Lightning_ResetPoints_0_00164940();
 }
 
-/* Lightning_BuildStrip_0_00164440 */
 static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     Vec col;
     Vec tr[4];
@@ -87,7 +82,6 @@ void Lightning_BuildStrip_0_00164440(LP *P, u32 *out, Vec *L, Vec *dir, Vec *c) 
     body(P, &out, L, dir, c);
 }
 
-/* Lightning_ResetPoints_0_00164940 */
 void Lightning_ResetPoints_0_00164940(void) {
     s16 i;
     Vec *p;
