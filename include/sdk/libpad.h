@@ -6,7 +6,7 @@ int scePadInit2(int mode);
 int scePadEnd(void);
 int scePadPortOpen(int port, int slot, void *addr);
 int scePadPortClose(int port, int slot);
-int scePadGetDmaStr(int port, int slot);
+void *scePadGetDmaStr(int port, int slot);
 int scePadGetFrameCount(int port, int slot);
 int scePadRead(int port, int slot, void *rdata);
 int scePadGetState(int port, int slot);

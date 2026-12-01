@@ -21,6 +21,33 @@ typedef struct {
     int pad18;
 } PadSlot;
 
+/* one of the two buffers per port the IOP fills, newest by frame */
+typedef struct {
+    unsigned char data[32];
+    unsigned char pad20[16];
+    unsigned char act[4][4];
+    unsigned char comb[4][4];
+    unsigned short modeTbl[4];
+    int frame;
+    unsigned char pad5C[4];
+    int size;
+    unsigned char infoLevel; /* 2 or more once the act and comb tables are filled */
+    unsigned char modeId; /* the pad's id, 0xF3 for none */
+    unsigned char maskLevel; /* 2 or more once the button mask is filled */
+    unsigned char ok;
+    unsigned char nmode;
+    unsigned char curMode;
+    unsigned char nact;
+    unsigned char ncomb;
+    unsigned char pad6C[4];
+    unsigned char state;
+    unsigned char reqState;
+    unsigned char infoValid; /* 1 when the pad's information is valid */
+    unsigned char pad73[6];
+    unsigned char buttonMask[4];
+    unsigned char pad7D[3];
+} PadDmaStr;
+
 static char scePadVersion[16] = "PsIIlibpad  2500";
 static int padInited = 0;
 static int padDebug = 1;
@@ -65,7 +92,7 @@ int _send_to_iop(int port, int slot) {
     }
 }
 
-int scePadInit(int a0) {
+int scePadInit(int mode) {
     int ver;
     int major;
     int i;
@@ -96,10 +123,10 @@ int scePadInit(int a0) {
         }
         return 0;
     }
-    return scePadInit2(a0);
+    return scePadInit2(mode);
 }
 
-int scePadInit2(int a0) {
+int scePadInit2(int mode) {
     int ret;
     int i;
 
@@ -140,7 +167,7 @@ int scePadPortOpen(int port, int slot, void *addr) {
     int ret;
     int val;
     int i;
-    char *p;
+    PadDmaStr *p;
     int *q;
 
     if (((unsigned int)addr & 0x3F) != 0) {
@@ -155,15 +182,15 @@ int scePadPortOpen(int port, int slot, void *addr) {
         }
         return 0;
     }
-    p = (char *)addr;
+    p = addr;
     for (i = 0; i < 2; i++) {
-        *(int *)(p + 0x58) = 0;
-        p[0x70] = 5;
-        p[0x71] = 2;
-        p[0x67] = 0;
-        memset(p, 0xFF, 0x20);
-        *(int *)(p + 0x60) = 0;
-        p += 0x80;
+        p->frame = 0;
+        p->state = 5;
+        p->reqState = 2;
+        p->ok = 0;
+        memset(p->data, 0xFF, sizeof(p->data));
+        p->size = 0;
+        p++;
     }
     padRpcBuf[0] = 1;
     padRpcBuf[1] = port;
@@ -204,16 +231,13 @@ int scePadPortClose(int port, int slot) {
     return padRpcBuf[3];
 }
 
-int scePadGetDmaStr(int port, int slot) {
-    int s0;
-    int v0, v1, r;
+void *scePadGetDmaStr(int port, int slot) {
+    PadDmaStr *p = padSlot[port][slot].dmaArea;
+    int newer;
 
-    s0 = *(int *)((char *)padSlot + slot * 0x1C + port * 0x70);
-    SyncDCache((char *)s0, (char *)s0 + 0x100);
-    v0 = *(int *)(s0 + 0x58);
-    v1 = *(int *)(s0 + 0xD8);
-    r = (v0 < v1);
-    return s0 + (r << 7);
+    SyncDCache(p, p + 2);
+    newer = p[0].frame < p[1].frame;
+    return p + newer;
 }
 
 int scePadGetFrameCount(int port, int slot) {
@@ -222,34 +246,34 @@ int scePadGetFrameCount(int port, int slot) {
     if (padSlot[port][slot].opened == 0) {
         return ret;
     }
-    return *(int *)(scePadGetDmaStr(port, slot) + 0x58);
+    return ((PadDmaStr *)scePadGetDmaStr(port, slot))->frame;
 }
 
 int scePadRead(int port, int slot, void *data) {
-    int s0;
+    PadDmaStr *p;
 
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    s0 = scePadGetDmaStr(port, slot);
-    memcpy(data, s0, *(int *)(s0 + 0x60));
-    return *(int *)(s0 + 0x60);
+    p = scePadGetDmaStr(port, slot);
+    memcpy(data, p, p->size);
+    return p->size;
 }
 
 int scePadGetState(int port, int slot) {
-    unsigned char *p;
+    PadDmaStr *p;
 
     if (padSlot[port][slot].opened == 0) {
         return 0x63;
     }
-    p = (unsigned char *)scePadGetDmaStr(port, slot);
-    if (p[0x70] != 6) {
-        return p[0x70];
+    p = scePadGetDmaStr(port, slot);
+    if (p->state != 6) {
+        return p->state;
     }
-    if (p[0x71] == 2) {
+    if (p->reqState == 2) {
         return 5;
     }
-    return p[0x70];
+    return p->state;
 }
 
 static char *padStateStr[8] = { "DISCONNECT", "", "FINDCTP1", "", "", "EXECCMD", "STABLE",
@@ -267,7 +291,7 @@ int scePadSetReqState(int port, int slot, int state) {
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    ((unsigned char *)scePadGetDmaStr(port, slot))[0x71] = state;
+    ((PadDmaStr *)scePadGetDmaStr(port, slot))->reqState = state;
     return 1;
 }
 
@@ -275,7 +299,7 @@ int scePadGetReqState(int port, int slot) {
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    return ((unsigned char *)scePadGetDmaStr(port, slot))[0x71];
+    return ((PadDmaStr *)scePadGetDmaStr(port, slot))->reqState;
 }
 
 static char *padReqStr[3] = { "COMPLETE", "FAILED", "BUSY" };
@@ -288,36 +312,13 @@ void scePadReqIntToStr(unsigned int state, char *str) {
     }
 }
 
-typedef struct {
-    unsigned char data[32];
-    unsigned char pad20[16];
-    unsigned char act[4][4];
-    unsigned char comb[4][4];
-    unsigned short modeTbl[4];
-    int frame;
-    unsigned char pad5C[4];
-    int size;
-    unsigned char infoLevel; /* 2 or more once the act and comb tables are filled */
-    unsigned char modeId; /* the pad's id, 0xF3 for none */
-    unsigned char maskLevel; /* 2 or more once the button mask is filled */
-    unsigned char pad67;
-    unsigned char nmode;
-    unsigned char curMode;
-    unsigned char nact;
-    unsigned char ncomb;
-    unsigned char pad6C[4];
-    unsigned char state;
-    unsigned char reqState;
-    unsigned char infoValid; /* 1 when the pad's information is valid */
-} PadDmaStr;
-
 int scePadInfoAct(int port, int slot, int act, int term) {
     PadDmaStr *p;
 
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    p = (PadDmaStr *)scePadGetDmaStr(port, slot);
+    p = scePadGetDmaStr(port, slot);
     if (p->infoValid != 1) {
         return 0;
     }
@@ -349,7 +350,7 @@ int scePadInfoComb(int port, int slot, int comb, int term) {
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    p = (PadDmaStr *)scePadGetDmaStr(port, slot);
+    p = scePadGetDmaStr(port, slot);
     if (p->infoValid != 1) {
         return 0;
     }
@@ -376,61 +377,41 @@ int scePadInfoComb(int port, int slot, int comb, int term) {
 }
 
 int scePadInfoMode(int port, int slot, int term, int index) {
-    int q;
-    int t72;
-    int v;
+    PadDmaStr *p;
 
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    q = scePadGetDmaStr(port, slot);
-    t72 = *(unsigned char *)(q + 0x72);
-    if (t72 == 1 && *(unsigned char *)(q + 0x71) != 2) {
-        if (term == 2) {
-            goto case2;
+    p = scePadGetDmaStr(port, slot);
+    if (p->infoValid == 1 && p->reqState != 2) {
+        switch (term) {
+        case 1:
+            if (p->modeId == 0xF3) {
+                return 0;
+            }
+            return p->modeId >> 4;
+        case 2:
+            if (p->infoLevel == 1) {
+                return 0;
+            }
+            return p->modeTbl[p->curMode];
+        case 3:
+            if (p->infoLevel == 1) {
+                return 0;
+            }
+            return p->curMode;
+        case 4:
+            if (p->infoLevel == 1) {
+                return 0;
+            }
+            if (index == -1) {
+                return p->nmode;
+            }
+            if (index >= p->nmode) {
+                return 0;
+            }
+            return p->modeTbl[index];
         }
-        if (term >= 3) {
-            goto ge3;
-        }
-        if (term == t72) {
-            goto case1;
-        }
-        return 0;
-ge3:
-        if (term == 3) {
-            goto case3;
-        }
-        if (term == 4) {
-            goto case4;
-        }
-        return 0;
-case1:
-        v = *(unsigned char *)(q + 0x65);
-        if (v == 0xF3) {
-            return 0;
-        }
-        return v >> 4;
-case2:
-        if (*(unsigned char *)(q + 0x64) == t72) {
-            return 0;
-        }
-        return *(unsigned short *)(q + (*(unsigned char *)(q + 0x69) << 1) + 0x50);
-case3:
-        if (*(unsigned char *)(q + 0x64) == t72) {
-            return 0;
-        }
-        return *(unsigned char *)(q + 0x69);
-case4:
-        if (*(unsigned char *)(q + 0x64) == t72) {
-            return 0;
-        }
-        if (index == -1) {
-            return *(unsigned char *)(q + 0x68);
-        }
-        if (index >= (int)*(unsigned char *)(q + 0x68)) {
-            return 0;
-        }
-        return *(unsigned short *)(q + (index << 1) + 0x50);
     }
     return 0;
 }
@@ -463,7 +444,7 @@ int scePadSetActDirect(int port, int slot, unsigned char *act) {
     unsigned char *q;
     int i;
 
-    if (((unsigned char *)scePadGetDmaStr(port, slot))[0x72] != 1) {
+    if (((PadDmaStr *)scePadGetDmaStr(port, slot))->infoValid != 1) {
         return 0;
     }
     p = padSlot[port][slot].cmdBuf;
@@ -506,23 +487,23 @@ int scePadSetActAlign(int port, int slot, char *act) {
 }
 
 int scePadGetButtonMask(int port, int slot) {
-    unsigned char *p;
+    PadDmaStr *p;
 
     if (padSlot[port][slot].opened == 0) {
         return 0;
     }
-    p = (unsigned char *)scePadGetDmaStr(port, slot);
-    if (p[0x72] != 1) {
+    p = scePadGetDmaStr(port, slot);
+    if (p->infoValid != 1) {
         return 0;
     }
-    if (p[0x64] < 2) {
+    if (p->infoLevel < 2) {
         return 0;
     }
-    if (p[0x66] < 2) {
+    if (p->maskLevel < 2) {
         return 0;
     }
-    return (long long)p[0x79] + ((long long)p[0x7A] << 8) + ((long long)p[0x7B] << 16) +
-           ((long long)p[0x7C] << 24);
+    return (long long)p->buttonMask[0] + ((long long)p->buttonMask[1] << 8) +
+           ((long long)p->buttonMask[2] << 16) + ((long long)p->buttonMask[3] << 24);
 }
 
 int scePadSetButtonInfo(int port, int slot, int mask) {
