@@ -39,15 +39,15 @@ void Status_DrawStats(f32 f, void *unused) {
     Half8 a50;
     Half8 a40;
     Half8 a30;
-    s8 *s;
+    ActorCtl *s;
     s32 i;
 
-    (Half8 *)PlayerData_Get();
-    s = (s8 *)Player_GetBodyState();
+    PlayerData_Get();
+    s = Player_GetBodyState();
     t70 = *(Half8 *)PlayerData_Get();
     if (Player_Exists()) {
-        a40 = *(Half8 *)(s + 0x460);
-        *(Float4 *)&a30 = *(Float4 *)(s + 0x470);
+        a40 = *(Half8 *)s->stats;
+        *(Float4 *)&a30 = *(Float4 *)s->attack;
         Player_CalcStats(a60.v, a50.v, &r8C, &r88, &r84, -1, 0, 0);
     } else {
         return;

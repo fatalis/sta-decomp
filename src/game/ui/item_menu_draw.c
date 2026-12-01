@@ -146,7 +146,7 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
     UiSpriteGroup *base2;
     u32 i;
     UiList *la;
-    s32 t;
+    PlayerData *t;
     UiSpriteGroup *base;
 
     la = *(UiList **)((s8 *)MenuLayout_Get(2) + 4);
@@ -160,13 +160,13 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
     }
     lb = *(UiList **)((s8 *)MenuLayout_Get(0) + 0x2C);
     base2 = MenuLayout_GetSub(0);
-    t = (s32)PlayerData_Get();
+    t = PlayerData_Get();
     Menu_DrawBackground(0);
     for (i = 0; i < lb->count; i++) {
         b = lb->elems[i];
         b.ofs_x = f;
         Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
-                (s32)Menu_CalcStatBar(b.id, (u16 *)(t + 0x20), (u16 *)(0),
+                (s32)Menu_CalcStatBar(b.id, t->stats, (u16 *)(0),
                         (u16 *)((s8 *)item_menu_draw_bss_004A32A0), (u16 *)(0)));
     }
 }
@@ -399,7 +399,7 @@ char *DbItem_Find(s32 id) {
 void ItemMenu_Update(Menu *m) {
     s32 n;
 
-    (s32) PlayerData_Get();
+    PlayerData_Get();
     if (m->buttons & 0x10) {
         item_menu_draw_sbss_002021E0--;
         item_menu_draw_sbss_002021FC = 0;
@@ -551,7 +551,7 @@ void ItemMenu_UseItem(Menu *m) {
         if (item_menu_draw_sbss_002021F8 > 0) {
             v = item_menu_draw_sdata_00201D68[sel];
             if (v == 2 || v == 0x50) {
-                (s32) PlayerData_Get();
+                PlayerData_Get();
                 item_menu_draw_bss_004A3298[0] = 15.0f;
                 item_menu_draw_sbss_002021E0 = 0;
                 ((F *)item_menu_draw_bss_004A329C)[0].b0 = 0;
