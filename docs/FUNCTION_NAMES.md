@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 215 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 219 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
-| 0 | best guess from shape and callees | 1180 |
+| 0 | best guess from shape and callees | 1176 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -146,6 +146,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 | 2026-12-01 | `001D9EA0` | `Se_SetMode` -> `Se_SetSpuBase`, 0 -> 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
+| 2026-12-01 | `001AA130` | `MapState_IncVisits` -> `MapState_AddKill`, 0 -> 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
+| 2026-12-01 | `001A9FF0` | `MapState_GetKillCount` -> `MapState_GetBestKills`, 0 -> 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| 2026-12-01 | `001AA090` | `MapState_GetBestKillRate` -> `MapState_GetKills`, 0 -> 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| 2026-12-01 | `001B77A0` | `MapObj_GetNode` -> `MapObj_FindEntry`, 0 -> 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 
 ## Functions
 
@@ -1637,9 +1641,9 @@ A certainty change without a rename is logged the same way.
 | `001A9F10` | Bestiary_SetSeen | 1 |  |
 | `001A9F60` | Bestiary_IsKilled | 1 |  |
 | `001A9FA0` | Bestiary_SetKilled | 1 |  |
-| `001A9FF0` | MapState_GetKillCount | 0 |  |
-| `001AA090` | MapState_GetBestKillRate | 0 |  |
-| `001AA130` | MapState_IncVisits | 0 |  |
+| `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
 | `001AA1E0` | MapState_GetCounter | 0 |  |
 | `001AA2A0` | MapState_IncCounter | 0 |  |
 | `001AA440` | MapState_IsVisited | 1 |  |
@@ -1778,7 +1782,7 @@ A certainty change without a rename is logged the same way.
 | `001B7480` | MapObj_GetAnimFrame | 1 |  |
 | `001B7610` | MapObj_GetAnimFrameB | 1 |  |
 | `001B76C0` | MapObj_GetNodeFlags | 0 |  |
-| `001B77A0` | MapObj_GetNode | 0 |  |
+| `001B77A0` | MapObj_FindEntry | 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 | `001B7840` | MapObj_GetNodeIndex | 0 |  |
 | `001B78D0` | MapObj_SetNodeMatrix | 0 |  |
 | `001B7A30` | MapObj_SetNodeMatrixB | 0 |  |

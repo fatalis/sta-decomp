@@ -200,7 +200,7 @@ static inline s32 lt(f32 a, u32 b) {
 static inline s32 chk(s32 b, s32 a, s32 bit, s32 off) {
     s32 r = -1;
 
-    if ((MapObj_GetNode(b, a)->id / 100) & bit) {
+    if ((MapObj_FindEntry(b, a)->id / 100) & bit) {
         r = Script_SendEvent(*((MapObjArea *)MapObj_Find(b))->script, a + off, 0);
     }
     return r;

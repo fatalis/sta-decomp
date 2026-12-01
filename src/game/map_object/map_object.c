@@ -488,7 +488,7 @@ s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
     return M2C_FIELD(s, s32 *, 0x170) + (r->node_index << 6);
 }
 
-MapObjEntry *MapObj_GetNode(s32 a, s32 k) {
+MapObjEntry *MapObj_FindEntry(s32 a, s32 k) {
     MapObjArea *t = MapObj_Find(a);
     s32 i;
 

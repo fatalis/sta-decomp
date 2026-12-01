@@ -294,7 +294,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
-                        c = MapState_GetBestKillRate(k * 10);
+                        c = MapState_GetKills(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
                         if (DbMap_GetKillRate(k) == 0) {
                             sprintf(buf, "--- \201\223", (s32)f); /* --- ％ */
@@ -323,7 +323,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
-                        c = MapState_GetKillCount(k * 10);
+                        c = MapState_GetBestKills(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
                         if (DbMap_GetKillRate(k) == 0) {
                             sprintf(buf, " --- \201\223", (s32)f); /* --- ％ */
