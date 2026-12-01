@@ -92,11 +92,6 @@ typedef struct {
     u16 n;
 } H_Player_UpdateArmBones;
 
-typedef union {
-    u128 q[2];
-    f32 f[8];
-} M;
-
 typedef struct {
     s16 p0;
     s16 a[3];
@@ -226,7 +221,7 @@ void Player_DrawWeapon(Actor *o) {
     u8 v;
     MdlDrawMode c;
     MdlDrawMode c2;
-    Rec20C m;
+    CollSegment m;
 
     sv = D_00222A50[0].f.b3;
     if (o == NULL) {
@@ -3488,9 +3483,8 @@ void Player_InitAttack(Attack *x) {
     }
 }
 
-s32 Player_GetWeaponSegment(Vec *out_in) {
-    M *out = (M *)out_in;
-    M m;
+s32 Player_GetWeaponSegment(CollSegment *out) {
+    CollSegment m;
     f32 a[4];
     f32 b[4];
     ActorCtl *p;
@@ -3519,7 +3513,7 @@ s32 Player_GetWeaponSegment(Vec *out_in) {
             sceVu0CopyVector(a, r);
             sceVu0CopyVector(b, r + 0x10);
             Seg_Init(&m, b, a, a[3]);
-            pf = &m.f[7];
+            pf = &m.d[3];
             x = *pf;
             p = Player_GetCtl();
             if (p != NULL) {

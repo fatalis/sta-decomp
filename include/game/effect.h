@@ -95,7 +95,7 @@ s32 Sfx_Release(void *o);
 void Sfx_RequestStop(FxInstance *o);
 void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my);
 s32 Sfx_GetOwner(FxInstance *o);
-void Sfx_SetLine(FxInstance *o, FxLine *line);
+void Sfx_SetLine(FxInstance *o, CollSegment *line);
 s32 Sfx_SetAttack(FxInstance *o, Attack *attack);
 void Sfx_SetFlag(FxInstance *o, int v);
 void Sfx_ReleaseOwned(struct Actor *p);

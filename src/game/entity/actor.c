@@ -915,7 +915,7 @@ void Combat_UpdateAttack(
     sceVu0CopyVector(&e->unk_60, v);
     sceVu0CopyVector(&e->unk_70, &e->unk_20.m[3]);
     if (Ent_IsNull0(a) != 0) {
-        if (Player_GetWeaponSegment(v) == 0) {
+        if (Player_GetWeaponSegment((CollSegment *)v) == 0) {
             Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);
             v[1].w = Player_ClampPitch(v[1].w);
         }

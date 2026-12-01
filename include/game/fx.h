@@ -8,6 +8,7 @@
 #include "common.h"
 #include "game/mdl.h"
 #include "game/combat.h"
+#include "game/collision.h"
 
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
@@ -65,11 +66,6 @@ typedef struct {
     u8 x95[3];
     FxMod mods[1]; /* 0x98 */
 } FxHeader;
-/* Two points (Sfx_SetLine copies them with lq/sq). */
-typedef struct {
-    sceVu0FVECTOR a;
-    sceVu0FVECTOR b;
-} FxLine;
 /* Where particles start. */
 typedef struct {
     union {
@@ -211,7 +207,7 @@ typedef struct {
 typedef struct FxInstance {
     Mtx m; /* 0x000 */
     u8 pad_40[0x110];
-    FxLine line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
+    CollSegment line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
     s32 *owner; /* 0x170 an actor's list slot */
     f32 time; /* 0x174 */
     f32 unk_178;

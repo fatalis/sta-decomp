@@ -139,7 +139,7 @@ void Player_InitAttack(Attack *attack);
 void Player_CalcAttack(Attack *attack, u32 *inflict, s32 k);
 void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
         InventoryEntry *entries, s32 hand, s32 k);
-s32 Player_GetWeaponSegment(Vec *out_in);
+s32 Player_GetWeaponSegment(CollSegment *out);
 s32 Player_TakeMagicHit(Attack *attack);
 s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
 void Player_AddStatus(s32 a, u32 b, s32 c);

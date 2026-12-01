@@ -6,9 +6,8 @@
 
 void Combat_ProcessHitWrap(s32, void *, s32, s32);
 
-void Proj_SpawnFromSource(void *o_in, Quad4 *a1_in, s32 id_in) {
+void Proj_SpawnFromSource(void *o_in, CollHit *hit, s32 id_in) {
     s8 *o = (s8 *)o_in;
-    s32 a1 = (s32)a1_in;
     u32 id = (u32)id_in;
     EnemyType *s;
     void *p;
@@ -26,7 +25,7 @@ void Proj_SpawnFromSource(void *o_in, Quad4 *a1_in, s32 id_in) {
         }
         p = &buf;
     }
-    MapObj_Hit((void *)(p), (void *)(a1));
+    MapObj_Hit((void *)(p), hit);
 }
 
 void Proj_SpawnAttack(s8 *o, s32 a1, s32 a2, u32 id) {

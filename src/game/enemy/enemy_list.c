@@ -492,7 +492,7 @@ void Enemy_Draw(Actor *o) {
     Vec pv;
     Vec v;
     Vec cv;
-    Rec20C m;
+    CollSegment m;
     Vec buf;
 
     fl = 0;

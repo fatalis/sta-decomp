@@ -659,8 +659,8 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     f32 ang190;
     f32 a18C;
     Mtx m;
-    Quad4 r100;
-    Quad4 rC0;
+    CollHit r100;
+    CollHit rC0;
     Vec vB0;
     Vec vA0;
     Vec v90;
@@ -721,12 +721,12 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     sceVu0AddVector(&vB0, &vB0, &o->pos);
     s3 = Map_RaycastCapsule(&o->pos, &vB0, 6, 0, &rC0);
     if (s3) {
-        sceVu0CopyVector(&vB0, &rC0);
+        sceVu0CopyVector(&vB0, rC0.contact[0]);
         vB0.w = 1.0f;
     }
     s2 = Map_RaycastSegment(&o->pos, &vB0, 0xFF, 0, &r100);
     if (s2) {
-        sceVu0CopyVector(&vB0, &r100);
+        sceVu0CopyVector(&vB0, r100.contact[0]);
         vB0.w = 1.0f;
     }
     d = o->unk_50.z;
@@ -770,12 +770,12 @@ found:
     if (s2 || s3) {
         if (s2) {
             Proj_SpawnFromSource(o->inst, &r100, 0x2B);
-            sceVu0CopyVector(&v90, &r100);
+            sceVu0CopyVector(&v90, r100.contact[0]);
             v90.w = 1.0f;
             spawn(0x2D, &v90);
             o->life = u2f(o->b1 = 0);
         } else {
-            sceVu0CopyVector(&v90, &rC0);
+            sceVu0CopyVector(&v90, rC0.contact[0]);
             v90.w = 1.0f;
         }
         if (o->unk_A8) {

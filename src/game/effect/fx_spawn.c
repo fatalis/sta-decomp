@@ -53,11 +53,11 @@ static inline f32 radB(f32 x) {
             p = &m->shape;                                                                     \
         }                                                                                      \
         if (m->b15) {                                                                          \
-            p = (FxShape *)&m->line;                                                           \
+            CollSegment *l = &m->line;                                                         \
             t = 1.5259022e-05f * (f32)(u32)Rand_Next();                                        \
-            sceVu0ScaleVector(&v260, &p->r[1], p->r[1].w * t);                                 \
-            sceVu0AddVector(&v260, &v260, p);                                                  \
-            Fx_RandomInSphere(RR, p->r[0].w, 1.0f);                                            \
+            sceVu0ScaleVector(&v260, l->d, l->d[3] * t);                                       \
+            sceVu0AddVector(&v260, &v260, l->p);                                               \
+            Fx_RandomInSphere(RR, l->p[3], 1.0f);                                              \
             sceVu0AddVector(RR, RR, &v260);                                                    \
             RR->w = 1.0f;                                                                      \
         } else {                                                                               \

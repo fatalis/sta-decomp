@@ -184,7 +184,7 @@ void Sfx_SetFlag(FxInstance *o, int v) {
     }
 }
 
-void Sfx_SetLine(FxInstance *o, FxLine *line) {
+void Sfx_SetLine(FxInstance *o, CollSegment *line) {
     if (o) {
         if (line) {
             o->line = *line;

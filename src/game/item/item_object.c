@@ -797,7 +797,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     ItemDefinition *en;
     MdlRes **r;
     s32 played;
-    Vec e[2];
+    CollSegment e;
     Vec d;
     Vec c;
     f32 len;
@@ -866,8 +866,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         if (o->unk_88) {
             sceVu0CopyVector(&d, o->unk_88 + 0x60);
             sceVu0CopyVector(&c, o->unk_88 + 0x70);
-            Seg_Init(e, &d, &c, d.w);
-            Sfx_SetLine(o->sfx, e);
+            Seg_Init(&e, &d, &c, d.w);
+            Sfx_SetLine(o->sfx, &e);
         }
         Sfx_SetTransform((void *)o->sfx, o);
     }

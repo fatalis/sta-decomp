@@ -182,10 +182,6 @@ typedef struct {
 } Dword2;
 
 typedef struct {
-    Vec m[2];
-} Rec20C;
-
-typedef struct {
     s32 *p;
 } Rec4;
 
