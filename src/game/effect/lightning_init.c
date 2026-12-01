@@ -1,9 +1,10 @@
+#include "types.h"
 #include "sdk/string.h"
 #define W(o) (*(u32 *)((u8 *)p + (o)))
 #define D(o) (*(u64 *)((u8 *)p + (o)))
 
-void Lightning_Init(void * p_in) {
-    s8 * p = (s8 *)p_in;
+void Lightning_Init(void *p_in) {
+    s8 *p = (s8 *)p_in;
 
     memset(p, 0, 0x4E0);
     W(0x0) = 0;

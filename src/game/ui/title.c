@@ -5,22 +5,49 @@
 #include "game/ui.h"
 #include "game/ui_types.h"
 #include "game/data.h"
-typedef struct { char pad[0x14]; unsigned char : 3; unsigned char f : 1; } BF_14_3_1;
-typedef struct { s32 idx; u8 pad4[0x38]; u8 c0, c1, c2, c3; } Item;
-typedef struct { u32 n; Item *items; } List;
-typedef struct { u8 pad[0x8]; List *list; } Res;
-typedef struct { s32 st; s32 fl; s8 x8; } S;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 r:5; } F;
-typedef UiArg Arg;
-typedef struct { u8 p:3; u8 v:1; } BF3;
-typedef struct { u8 p:5; u8 v:1; } BF5;
-typedef struct { s32 pad[4]; s32 f10[7]; s32 pad2[1]; } St;
+#include "game/sound.h"
+
+typedef struct {
+    char pad[0x14];
+    unsigned char : 3;
+    unsigned char f : 1;
+} BF_14_3_1;
+
+typedef struct {
+    s32 st;
+    s32 fl;
+    s8 x8;
+} S;
+
+typedef struct {
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 r : 5;
+} F;
+
+typedef struct {
+    u8 p : 3;
+    u8 v : 1;
+} BF3;
+
+typedef struct {
+    u8 p : 5;
+    u8 v : 1;
+} BF5;
+
+typedef struct {
+    s32 pad[4];
+    s32 f10[7];
+    s32 pad2[1];
+} St;
+
 extern f32 D_004A4378[];
 extern u8 title_bss_004A43AC[];
 extern u8 D_004A43A2[];
 extern char str_new_game_001F3380[0x10];
 extern char str_load_game_001F3390[0x10];
-extern Qword2 title_data_001F3360;
+extern UiAnimDraw title_data_001F3360;
 extern s16 title_bss_004A43A0[0x8];
 extern s32 title_rodata_001FD8D0[];
 extern Vec title_data_001F3310;
@@ -32,22 +59,22 @@ extern f32 title_bss_004A4370[0x8];
 extern s32 title_bss_004A4390[0x4];
 extern s32 title_bss_004A4394[];
 extern f32 title_bss_004A4398[];
+
 void TitleProc_Back(Rec10g *o);
 void Title_HandleEvent(S *s);
 void Title_Reset(void);
 void TitleMenu_Select(P_TitleMenu_Update *p);
 void TitleMenu_Open(s32 *arg0);
+
+const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x54, 0x5c, 0x53, 0x54,
+    0x41, 0x5f, 0x54, 0x49, 0x2e, 0x41, 0x44, 0x58, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+    0x0, 0x0, 0x0, 0x0, 0x0 };
+
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
-void Snd_PlaySe(s32 a, u8 b);
-Res* MenuLayout_Get(s32);
-void * MenuLayout_GetSub(s32);
 void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
-void Ui_DrawElem(u8 *, UiElementList *);
-s32 UiAnim_SetTarget(f32, s32, s32);
 s32 Strm_PlayFile(s32, s32, s32);
-s8* Save_GetSlotInfo(s32);
-s64 Strm_GetParam(s32);
+s8 *Save_GetSlotInfo(s32);
 
 /* Title_LoadGame__ */
 
@@ -55,8 +82,26 @@ s64 Strm_GetParam(s32);
 /* .bss */
 s16 title_bss_004A43A0[0x8];
 s32 title_bss_004A4390[0x4];
+/* .bss */
+f32 title_bss_004A4370[0x8];
+s32 title_bss_004A4360[0x4];
+s32 title_sbss_00202270;
+s32 title_sbss_0020226C;
+s32 title_sbss_00202268;
+f32 title_sbss_00202264;
+s32 title_sbss_00202260;
+s32 title_sbss_0020225C;
+s32 title_sbss_00202258;
+s32 title_sbss_00202254;
+s32 title_sbss_00202250;
+s32 title_sbss_0020224C;
+s32 title_sbss_00202248;
+s32 title_sbss_00202244;
+s32 title_sbss_00202240;
+s32 title_sbss_0020223C;
 
 extern s32 D_004A4374[];
+
 static inline void go(void) {
     title_sbss_0020223C = 0x1E;
     if (title_sbss_0020224C) {
@@ -70,7 +115,7 @@ static inline void go(void) {
     title_sbss_0020223C = 0x63;
 }
 
-void Title_LoadGame(Reccb * p) {
+void Title_LoadGame(Reccb *p) {
     s32 r;
     s32 v;
 
@@ -140,7 +185,8 @@ void Title_LoadGame(Reccb * p) {
             go();
         } else if (title_sbss_00202240 || title_sbss_00202244) {
             go();
-        } else if ((!SaveSys_GetCardKind(0) && SaveSys_GetSlotState(0) > 0x6E) || (!SaveSys_GetCardKind(1) && SaveSys_GetSlotState(1) > 0x6E)) {
+        } else if ((!SaveSys_GetCardKind(0) && SaveSys_GetSlotState(0) > 0x6E) ||
+                   (!SaveSys_GetCardKind(1) && SaveSys_GetSlotState(1) > 0x6E)) {
             go();
         } else {
             title_sdata_00201D94 = 0x7D;
@@ -208,8 +254,7 @@ void Title_LoadGame(Reccb * p) {
     }
 }
 
-void TitleProc_Back(Rec10g *o)
-{
+void TitleProc_Back(Rec10g *o) {
     if (o->flags & 0x2000) {
         title_sbss_00202250 = 0;
         title_sbss_0020225C = 1;
@@ -228,16 +273,16 @@ void TitleProc_Back(Rec10g *o)
     o->flags = 0;
 }
 
-void Title_PlayOpening(void * arg0) {
+void Title_PlayOpening(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
         GsPkt_EndLayer();
-        Movie_Play((s32) str_cdrom0_target_opening_pss1_001FD870);
+        Movie_Play((s32)str_cdrom0_target_opening_pss1_001FD870);
         GsPkt_SetLayer(5, 0);
         ((BF_14_3_1 *)arg0)->f = 1;
     }
 }
 
-void Title_ResetOnEvent(void * arg0) {
+void Title_ResetOnEvent(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
         Title_Reset();
         M2C_FIELD(arg0, s8 *, 8) = 5;
@@ -248,38 +293,39 @@ void Title_ResetOnEvent(void * arg0) {
 
 void Title_DrawLogo(void) {
     u32 i;
-    List *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
     f32 t;
 
-    l = MenuLayout_Get(3)->list;
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[2];
+    base = MenuLayout_GetGroups(3);
     {
-    Vec a = title_data_001F3310;
-    Vec b = {0};
-    UiColor col;
-    col.x0b_ = col.x1 = col.x2 = 2;
-    col.x3 = 0xFF;
-    Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
+        Vec a = title_data_001F3310;
+        Vec b = { 0 };
+        UiColor col;
+
+        col.b[0] = col.b[1] = col.b[2] = 2;
+        col.b[3] = 0xFF;
+        Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
     }
-    for (i = 0; i < l->n; i++) {
-        l->items[i].c2 = 0xFF;
-        l->items[i].c1 = 0xFF;
-        l->items[i].c0 = 0xFF;
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].color.b[2] = 0xFF;
+        l->elems[i].color.b[1] = 0xFF;
+        l->elems[i].color.b[0] = 0xFF;
         t = 30.0f;
         if (title_sbss_00202264 < t) {
-            l->items[i].c3 = (s32)(127.0f - 127.0f * (t - title_sbss_00202264) / t);
+            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (t - title_sbss_00202264) / t);
         } else if (!(title_sbss_00202264 <= 150.0f)) {
-            l->items[i].c3 = 0;
+            l->elems[i].color.b[3] = 0;
         } else if (!(title_sbss_00202264 < 120.0f)) {
-            l->items[i].c3 = (s32)(127.0f - 127.0f * (title_sbss_00202264 - 120.0f) / t);
+            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (title_sbss_00202264 - 120.0f) / t);
         }
-        Ui_DrawElem((u8 *)(&l->items[i]), (UiElementList *)(base + l->items[i].idx * 8));
+        Ui_DrawElem(&l->elems[i], &base[l->elems[i].group]);
     }
 }
 
 void Title_UpdateWrap(s32 arg0) {
-    Title_HandleEvent((void *) arg0);
+    Title_HandleEvent((void *)arg0);
 }
 
 void Title_HandleEvent(S *s) {
@@ -310,8 +356,7 @@ void Title_HandleEvent(S *s) {
     }
 }
 
-void Title_Reset(void)
-{
+void Title_Reset(void) {
     title_bss_004A4390[0] = 0;
     ((Rec10 *)title_bss_004A43AC)->f = 1;
 }
@@ -329,8 +374,7 @@ block_3:
     Menu_DrawBackground(0);
 }
 
-
-void TitleMenu_Update(s32 * arg0) {
+void TitleMenu_Update(s32 *arg0) {
     TitleMenu_Open(arg0);
     if (*arg0 == 0x16) {
         TitleMenu_Select(arg0);
@@ -338,7 +382,7 @@ void TitleMenu_Update(s32 * arg0) {
 }
 
 s32 *TitleMenu_GetLabel(s32 arg0) {
-    switch (arg0) {                                 /* irregular */
+    switch (arg0) { /* irregular */
     case 0:
         return ((s32 *)str_new_game_001F3380);
     case 1:
@@ -357,7 +401,9 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
     if (title_bss_004A4394[0] == 0) {
         if (((F *)title_bss_004A43AC)[0].b2) {
             r = Title_CheckSaveData();
-            if (r == 0) return;
+            if (r == 0) {
+                return;
+            }
             if (r >= 0 && (r & 2)) {
                 title_bss_004A4390[0] = 1;
                 ((F *)title_bss_004A43AC)[0].b0 = 1;
@@ -365,12 +411,14 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
                 ((F *)title_bss_004A43AC)[0].b0 = 0;
             }
             title_bss_004A4394[0] = 1;
-            if (((F *)title_bss_004A43AC)[0].b0) title_bss_004A4390[0] = 1;
+            if (((F *)title_bss_004A43AC)[0].b0) {
+                title_bss_004A4390[0] = 1;
+            }
             SaveSys_SetPort(0);
-            UiAnim_SetTarget(0.0f, 0, 1);
+            UiAnim_SetTarget(0, 1, 0.0f);
         } else {
             title_bss_004A4394[0] = 1;
-            UiAnim_SetTarget(0.0f, 0, 1);
+            UiAnim_SetTarget(0, 1, 0.0f);
         }
     }
     if (title_bss_004A4394[0] == 1) {
@@ -378,7 +426,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
         if (!(title_bss_004A4398[0] <= 30.0f) && (p->x4 & 0x2008)) {
             switch (cur) {
             case 0:
-                if (UiAnim_SetTarget(-3.0f, 0, 1)) {
+                if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     ((F *)title_bss_004A43AC)[0].b1 = 1;
                     Snd_PlaySe(0x69, p->xE);
                     D_004A43A2[0] = 7;
@@ -386,7 +434,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
                 }
                 break;
             case 1:
-                if (UiAnim_SetTarget(-3.0f, 0, 1)) {
+                if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     Snd_PlaySe(0x69, p->xE);
                     D_004A43A2[0] = 9;
                     title_bss_004A4394[0] = 2;
@@ -404,7 +452,7 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
             cur++;
             p->x4 &= ~0x40;
         }
-        if (!UiAnim_SetTarget(*(volatile s32 *)title_bss_004A4390, 0, 0)) {
+        if (!UiAnim_SetTarget(0, 0, *(volatile s32 *)title_bss_004A4390)) {
             title_bss_004A4390[0] = old;
         } else {
             if (cur != title_bss_004A4390[0]) {
@@ -416,7 +464,9 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
     title_bss_004A4398[0] += 1.0f;
     if (title_bss_004A4394[0] == 2) {
         c = D_004A43A2[0];
-        if (title_bss_004A4398[0] < 5.0f) return;
+        if (title_bss_004A4398[0] < 5.0f) {
+            return;
+        }
         p->x8 = c;
         if (*(volatile u8 *)D_004A43A2 == 7) {
             Loading_SetVisible(1);
@@ -430,10 +480,9 @@ void TitleMenu_Select(P_TitleMenu_Update *p) {
     }
 }
 
-
 void TitleMenu_Open(s32 *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     switch (*arg0) {
     case 25:
@@ -446,8 +495,14 @@ void TitleMenu_Open(s32 *arg0) {
         }
         ((BF3 *)title_bss_004A43AC)[0].v = 0;
         q = title_data_001F3360;
-        a.p = (s32)&title_sdata_00201DA0; a.n = 2; a.fn = TitleMenu_GetLabel; a.f = -3.0f; a.a = 0; a.b = 0; a.cb = 0;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = &title_sdata_00201DA0;
+        a.count = 2;
+        a.lookup = TitleMenu_GetLabel;
+        a.pos = -3.0f;
+        a.elem_of = 0;
+        a.step = 0;
+        a.place = 0;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
         Strm_PlayFile((s32)title_rodata_001FD890, 0, 1);
         break;
@@ -463,7 +518,7 @@ void TitleMenu_Open(s32 *arg0) {
 
 s32 Title_CheckSaveData(void) {
     s32 r = 0;
-    St st = {0};
+    St st = { 0 };
     s32 s;
     s32 any, i, t;
 
@@ -494,8 +549,8 @@ s32 Title_CheckSaveData(void) {
             r = 0;
         } else if (s == 0) {
             SaveSys_GetSlotCount(&st);
-            if ((st.f10[0] == 1) | (st.f10[1] == 1) | (st.f10[2] == 1) | (st.f10[3] == 1) | (st.f10[4] == 1) |
-                (st.f10[5] == 1) | (st.f10[6] == 1)) {
+            if ((st.f10[0] == 1) | (st.f10[1] == 1) | (st.f10[2] == 1) | (st.f10[3] == 1) |
+                    (st.f10[4] == 1) | (st.f10[5] == 1) | (st.f10[6] == 1)) {
                 title_sbss_0020226C = 0;
                 r = 2;
             } else {
@@ -560,23 +615,25 @@ s32 Title_CheckSaveData(void) {
     return r;
 }
 
-void Title_PlayPrologue(void * arg0) {
+void Title_PlayPrologue(void *arg0) {
     s32 temp_4;
 
     temp_4 = M2C_FIELD(arg0, s32 *, 0);
-    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (((s64) (Strm_GetParam(temp_4) << 0x30) >> 0x30) <= 0) && (Snd_CountActiveVoices() == 0)) {
+    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
+            (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
-        Movie_Play((s32) title_rodata_001FD8D0);
+        Movie_Play((s32)title_rodata_001FD8D0);
         GsPkt_SetLayer(5, 0);
         ((BF_14_3_1 *)arg0)->f = 1;
         title_sbss_00202270 = 0;
     }
 }
 
-void Title_StartNewGame(Obj_Title_CheckSaveData * o) {
+void Title_StartNewGame(Obj_Title_CheckSaveData *o) {
     o->bC = 0;
-    if (o->x0 == 25)
+    if (o->x0 == 25) {
         title_sbss_00202270 = 1;
+    }
     if (o->x0 == 22 && !title_sbss_00202270) {
         o->b8 = 18;
         o->x4 = 0;
@@ -587,11 +644,14 @@ void Title_StartNewGame(Obj_Title_CheckSaveData * o) {
 
 /* .data */
 Vec title_data_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
-u8 title_data_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Qword2 title_data_001F3360 = { .w = { 0, 5, 0, (u32)title_data_001F3320, 7, 0xc0400000, 0, 0 } };
+
+UiAnimKey title_data_001F3320[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw title_data_001F3360 = { 0, 5, 0, title_data_001F3320, 7, -3.0f, 0, 0 };
 char str_new_game_001F3380[0x10] = "NEW GAME";
 char str_load_game_001F3390[0x10] = "LOAD GAME";
-
-/* .bss */
-f32 title_bss_004A4370[0x8];
-s32 title_bss_004A4360[0x4];
+const s32 enemy_list_rodata_001FD8C8[0x2] = { 0, 0 };
+s32 title_sdata_00201D94 = -1;
+f32 title_sdata_00201D98 = -20.0f;
+f32 title_sdata_00201D9C = 30.0f;

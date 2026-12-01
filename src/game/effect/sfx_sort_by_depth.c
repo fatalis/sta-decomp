@@ -3,10 +3,7 @@
 #include "sdk/libvu0.h"
 #include "game/entity.h"
 
-typedef struct { Vec position; u8 pad10[0x110]; } SfxInstance;
-
-extern FxLink * sfx_system_sbss_00201FD4;
-extern SfxInstance *sfx_system_sbss_00201FC0;
+extern FxLink *sfx_system_sbss_00201FD4;
 
 static inline void finishSwap(u16 left, u16 right) {
     sfx_system_sbss_00201FD4[left].next = sfx_system_sbss_00201FD4[right].next;
@@ -36,7 +33,9 @@ void Sfx_SortByDepth(u16 id) {
     Vec leftPosition;
     Vec rightPosition;
 
-    if (id == 0xFFFF) return;
+    if (id == 0xFFFF) {
+        return;
+    }
     Actor_BuildRotMatrix(player_sbss_002022E4, &inverseRotation);
     sceVu0InversMatrix(&inverseRotation, &inverseRotation);
     sceVu0MulMatrix(&transform, &D_002229D0, &inverseRotation);
@@ -46,8 +45,8 @@ void Sfx_SortByDepth(u16 id) {
         while ((next = sfx_system_sbss_00201FD4[cursor].next) != 0xFFFF) {
             right = next;
             left = (u16)cursor;
-            sceVu0CopyVector(&leftPosition, &sfx_system_sbss_00201FC0[left].position);
-            sceVu0CopyVector(&rightPosition, &sfx_system_sbss_00201FC0[right].position);
+            sceVu0CopyVector(&leftPosition, &sfx_system_sbss_00201FC0[left].pos);
+            sceVu0CopyVector(&rightPosition, &sfx_system_sbss_00201FC0[right].pos);
             sceVu0ApplyMatrix(&leftPosition, &transform, &leftPosition);
             sceVu0ApplyMatrix(&rightPosition, &transform, &rightPosition);
             if (rightPosition.z / rightPosition.w < leftPosition.z / leftPosition.w) {

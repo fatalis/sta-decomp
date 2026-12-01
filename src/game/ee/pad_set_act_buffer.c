@@ -1,12 +1,10 @@
-#include "common.h"
+#include "game/input_port.h"
 
-typedef struct { u8 name[6]; char rest[0x1BA]; } E;
-extern E D_004B6A74[];
-
-void Pad_SetActBuffer(s32 i, s32 j, u8 *src)
-{
+void Pad_SetActBuffer(s32 i, s32 j, u8 *src) {
     s32 k;
-    u8 *d = D_004B6A74[i * 4 + j].name;
-    for (k = 0; k < 6; k++)
+    u8 *d = pad_state_004B6900.ports[i * 4 + j].act;
+
+    for (k = 0; k < 6; k++) {
         *d++ = src[k];
+    }
 }

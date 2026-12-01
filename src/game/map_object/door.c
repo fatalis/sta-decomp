@@ -1,21 +1,26 @@
 #include "game/map_object.h"
 #include "sdk/string.h"
 #include "game/save.h"
-typedef struct { s32 type; s32 a; s32 b; s32 c; u8 pad[0x20]; } Msg;
-typedef struct { u8 pad[0x53]; u8 f; u8 pad2[0x2C]; } E80_Door_CheckOpen;
-typedef struct { u8 pad[0x18]; u16 x18; u16 v; u8 pad1C[8]; u8 p24:6; u8 k24:2; u8 pad25[3]; s16 x28; u8 pad2A[6]; } E30_Door_UpdateLocked;
-typedef struct { u8 pad[0x52]; u8 a0:5; u8 b5:1; u8 b6:1; u8 b7:1; u8 c0:1; u8 c1:1; u8 c2:6; u8 pad2[0x2C]; } E80_Door_UpdateLocked;
+
+typedef struct {
+    s32 type;
+    s32 a;
+    s32 b;
+    s32 c;
+    u8 pad[0x20];
+} Msg;
+
 extern s32 map_sbss_00201E80;
 extern s8 door_sbss_00202030;
+
 s32 Event_CheckTrigger(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
 
-
 s32 Door_CheckOpen(s16 arg0) {
     Msg msg;
-    Rec30a *e;
+    MapObjEntry *e;
     MapObjArea *o;
     s32 i;
     s32 j;
@@ -32,10 +37,10 @@ s32 Door_CheckOpen(s16 arg0) {
         if (*pp != NULL) {
             o = **pp;
             if (o != NULL) {
-                for (i = 0; i < o->entryCount; i++) {
-                    e = &((Rec30a *)o->entries)[i];
-                    if (((u64)((s64)((E80_Door_CheckOpen *)o->states)[i].f << 0x3E) >> 0x3F) == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
-                        m = e->v % 100;
+                for (i = 0; i < o->entry_count; i++) {
+                    e = &o->entries[i];
+                    if (o->states[i].b25 == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
+                        m = e->id % 100;
                         id = o->id;
                         if (m == 0) {
                             r = 0;
@@ -59,16 +64,15 @@ s32 Door_CheckOpen(s16 arg0) {
     return ret;
 }
 
-
 s32 Door_UpdateLocked(void) {
     Msg msg;
-    Rec40d *t;
+    MapObjNode *t;
     MapObjArea ***pp;
     MapObjArea *o;
     s32 i;
     s32 j;
-    E30_Door_UpdateLocked *e;
-    E80_Door_UpdateLocked *f;
+    MapObjEntry *e;
+    MapObjState *f;
     s32 m;
     s32 id;
 
@@ -78,22 +82,23 @@ s32 Door_UpdateLocked(void) {
         if (*pp != NULL) {
             o = **pp;
             if (o != NULL) {
-                for (i = 0; i < o->entryCount; i++) {
-                    e = &((E30_Door_UpdateLocked *)o->entries)[i];
-                    f = &((E80_Door_UpdateLocked *)o->states)[i];
-                    t = &((Rec40d *)o->nodes)[e->x18];
-                    if (f->c1 == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
-                        if (t->x4 == 1 && e->k24 == 1 && !f->b6) {
+                for (i = 0; i < o->entry_count; i++) {
+                    e = &o->entries[i];
+                    f = &o->states[i];
+                    t = &o->nodes[e->node_index];
+                    if (f->b25 == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
+                        if (t->type == 1 && e->flags.b6 == 1 && !f->b22) {
                             MapObj_SetAnimFrame(o, i, 11, 0, 0.0f, 1.0f);
-                            f->b6 = 1;
+                            f->b22 = 1;
                             MapState_SetField(o->id, i, 1);
-                        } else if (t->x4 == 3 && !f->b5) {
+                        } else if (t->type == 3 && !f->b21) {
                             MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
-                            f->b5 = 1;
+                            f->b21 = 1;
                             MapState_SetField(o->id, i, 1);
-                            MapObj_SpawnContainedItem((void *)(o), i, e->x28, (void *)(e), (s32)(1));
+                            MapObj_SpawnContainedItem(
+                                    (void *)(o), i, e->item_id, (void *)(e), (s32)(1));
                         }
-                        m = e->v % 100;
+                        m = e->id % 100;
                         id = o->id;
                         if (m != 0) {
                             memset(&msg, 0, 0x30);

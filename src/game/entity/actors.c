@@ -5,7 +5,7 @@
 #include "game/entity.h"
 #include "game/model.h"
 #include "game/player.h"
-Actor *ActorList_Next(s32 *);
+
 void Enemy_UpdateModelMatrix(Actor *);
 void Actor_UpdateCollision(Actor *, f32, s32);
 
@@ -65,7 +65,9 @@ void Actors_UpdateAll(f32 dt) {
         it3 = 0;
         cnt = 0;
         o = ActorList_Next(&it3);
-        if (sel != NULL) o = sel;
+        if (sel != NULL) {
+            o = sel;
+        }
         while (o != NULL) {
             ActorList_SetCount(o);
             if (!Ent_IsNull0(o)) {
@@ -84,7 +86,9 @@ void Actors_UpdateAll(f32 dt) {
             }
             cnt++;
             o = ActorList_Next(&it3);
-            if (sel != NULL) break;
+            if (sel != NULL) {
+                break;
+            }
         }
         actors_sbss_00201F14++;
         if (actors_sbss_00201F14 >= 8) {
@@ -100,7 +104,7 @@ void Actors_UpdateAll(f32 dt) {
                 if (Ent_IsNull0(o) || o == sel) {
                     Actor_UpdateTransform(o, dt, 0);
                 } else if (!Ent_IsNull0(o)) {
-                    Mdl_ResetBones((MdlInst *)(*(s32 *)&o->body->ctl.instHandle));
+                    Mdl_ResetBones(o->body->ctl.inst_handle);
                 }
                 o = ActorList_Next(&it4);
             } while (o != NULL);
@@ -108,6 +112,7 @@ void Actors_UpdateAll(f32 dt) {
     } else {
         Actor *p;
         s32 k;
+
         it5 = 0;
         p = ActorList_Next(&it5);
         if (p != NULL) {
@@ -128,7 +133,8 @@ void Actors_UpdateAll(f32 dt) {
                 if (Ent_IsNull0(o) || o == sel) {
                     Actor_UpdateCollision(o, dt, 0);
                 } else {
-                    s8 *s = o->unk518 + 0x180;
+                    s8 *s = &o->body->ctl;
+
                     if (!Ent_IsNull0(o)) {
                         sceVu0CopyVector((void *)(*(s32 *)(s + 0x18)), s + 0x40);
                         sceVu0CopyVector((void *)(*(s32 *)(s + 0x18) + 0x40), s + 0x50);
@@ -139,6 +145,7 @@ void Actors_UpdateAll(f32 dt) {
         }
     } else {
         s32 k;
+
         it7 = 0;
         o = ActorList_Next(&it7);
         if (o != NULL) {
@@ -147,10 +154,18 @@ void Actors_UpdateAll(f32 dt) {
                 ActorList_SetCount(o);
                 Actor_UpdateCollision(o, dt, k);
                 if ((u8)k == 0) {
-                    { Actor *a = (Actor *)o; if (a->d0 < 3) a->d0 = a->d0 + 1; }
+                    {
+                        Actor *a = (Actor *)o;
+
+                        if (a->d0 < 3) {
+                            a->d0 = a->d0 + 1;
+                        }
+                    }
                 }
                 o = ActorList_Next(&it7);
             } while (o != NULL);
         }
     }
 }
+
+u8 actors_sbss_00201F14;

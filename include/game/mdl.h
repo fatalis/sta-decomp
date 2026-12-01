@@ -4,96 +4,166 @@
 #define GAME_MDL_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
 /* What a file handle points at. */
-typedef struct { s32 data; s32 x4; } MdlFile;
+typedef struct {
+    s32 data;
+    s32 x4;
+} MdlFile;
 
 /* One mesh of a model: offsets from MdlRes.base. */
 typedef struct {
     s32 geom;
     s32 material;
-    s32 worldMtx;           /* 0 is none */
+    s32 worldMtx; /* 0 is none */
     s32 localMtx;
 } MdlMesh;
 
 /* Motion list entries and their tracks (after the meshes). */
-typedef struct { s32 data; u16 firstTrack; u16 trackCount; } MdlMotion;
+typedef struct {
+    s32 data;
+    u16 firstTrack;
+    u16 trackCount;
+} MdlMotion;
 
 typedef struct {
-    union { Vec v; struct { s32 xI0, xI4, xI8, xIC; }; };
-    union { u8 **base; s8 **bases; s32 basei; s32 *basep; MdlFile *file; };    /* 0x10 handle of the file */
-    u16 meshCount;          /* 0x14 */
-    u16 motionCount;        /* 0x16 */
-    u16 x18;
-    u16 x1A;
-    u16 x1C;
-    u16 x1E;
-    u16 x20;
-    union { s16 refCount; u16 refCountu; };     /* 0x22 instances */
-    s32 materials;          /* 0x24 offset */
-    s32 x28;
-    union { s32 x2C; void *x2Cp; };
-    u8 x30[0xC];
-    union {                 /* 0x3C */
-        s32 flags;
-        Flags8 x3C;
-        u8 x3Cb;
-        struct { u8 kind:3; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; };
-        struct { u8 lo:6; u8 hi:1; u8 hi7:1; };
+    Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
+    union {
+        u8 **base;
+        MdlFile *file;
+        s32 *base_w;
+        s32 base_i;
+    }; /* 0x10 handle of the file */
+    u16 mesh_count; /* 0x14 */
+    u16 motion_count; /* 0x16 */
+    u16 unk_18;
+    u16 unk_1A;
+    u16 unk_1C;
+    u16 unk_1E;
+    u16 unk_20;
+    s16 ref_count; /* 0x22 instances */
+    s32 materials; /* 0x24 offset */
+    s32 unk_28;
+    s32 **textures; /* 0x2C the archive Mdl_BindTexture looks textures up in, if any */
+    u8 pad_30[0xC];
+    union { /* 0x3C */
+        u32 flags;
+        struct {
+            u8 kind : 3;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 1;
+            u8 b7 : 1;
+        };
     };
-    MdlMesh meshes[1];      /* 0x40 */
+    MdlMesh meshes[1]; /* 0x40 */
 } MdlRes;
 
 typedef struct {
-    Mtx m;                  /* 0x000 */
+    Mtx m; /* 0x000 */
     Mtx x40;
-    Mtx base;               /* 0x080 */
+    Mtx base; /* 0x080 */
     Mtx xC0;
     Vec x100;
     Vec x110;
     Vec x120;
-    u8 index;               /* 0x130 its own number, 0xFF for the root */
-    u8 parent;              /* 0x131 0 is the root */
+    u8 index; /* 0x130 its own number, 0xFF for the root */
+    u8 parent; /* 0x131 0 is the root */
     u8 x132;
     u8 x133;
-    f32 scale;              /* 0x134 */
+    f32 scale; /* 0x134 */
     union {
         u64 x138;
-        struct { u8 f0:1; u8 f1:1; u8 f2:1; u8 f3:1; u8 f4:1; u8 f5:1; u8 f6:1; u8 f7:1; };
-        struct { u8 f03:3; u8 f031:1; u8 f041:1; u8 f051:1; u8 f062:2; };
+        struct {
+            u8 f0 : 1;
+            u8 f1 : 1;
+            u8 f2 : 1;
+            u8 f3 : 1;
+            u8 f4 : 1;
+            u8 f5 : 1;
+            u8 f6 : 1;
+            u8 f7 : 1;
+        };
+        struct {
+            u8 f03 : 3;
+            u8 f031 : 1;
+            u8 f041 : 1;
+            u8 f051 : 1;
+            u8 f062 : 2;
+        };
     };
 } MdlBone;
 
-/* One of an instance's two frames; bone 0 is the root. */
+/* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and
+ * their colours. Each frame carries a copy (the area's, or glow_init_bss_0030D0E0). */
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 x8[0xB8];
-    MdlBone bones[1];       /* 0xC0 */
+    sceVu0FVECTOR amb; /* 0x00 */
+    f32 dir[4][4]; /* 0x10 */
+    f32 col[4][4]; /* 0x50 */
+    f32 unk_90[4];
+} MdlLights;
+
+extern MdlLights glow_init_bss_0030D0E0;
+extern Mtx mtx_identity_001F2340;
+
+/* One of an instance's two frames; bone 0 is the root. */
+/* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
+ * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
+typedef struct {
+    s32 kind; /* 0x00 MdlRes.kind, copied by Mdl_CreateInstance */
+    s32 unk_4;
+    u8 pad_8[8];
+    MdlLights lights; /* 0x10 */
+    s32 unk_B0;
+    u8 pad_B4[0xC];
+    MdlBone bones[1]; /* 0xC0 bone_count + 1 */
 } MdlFrame;
 
+/* An instance of a model: its motion state and two frames (MdlFrame) of boneCount + 1 bones,
+ * one built while the other is drawn. */
 typedef struct {
-    union { MdlRes **res; struct { u16 x0, x2; }; };
-    union { u16 firstMesh; s16 firstMeshs; u8 x4b; };
-    u16 boneCount;          /* 0x06 */
-    union { struct { u16 motion; u16 xA; }; u32 x8; s32 x8i; };
-    union { f32 frame; s32 xCi; };                  /* 0x0C */
-    union { f32 prevFrame; s32 x10i; };
-    f32 x14;
-    union { f32 x18; s32 x18i; };
-    union { f32 x1C; s32 x1Ci; };
-    f32 x20;
-    union {                 /* 0x24 */
-        s32 flags;
-        Flags8 x24;
-        struct { u8 x24lo:6; u8 x24hi:2; };
-        struct { u8 g0:1; u8 g1:1; u8 g2:1; u8 g3:1; u8 g4:2; u8 g6:2; u8 h0:1; u8 h1:7; };
-        struct { u8 x24b; u8 k0:2; u8 k2:3; u8 k5:3; };
-        struct { u8 x24c; u8 k0_0:1; u8 lerpB:1; u8 curve:3; u8 k5_:3; };   /* blend-in (Mdl_Animate) */
+    MdlRes **res; /* 0x00 */
+    u16 first_mesh; /* 0x04 */
+    u16 bone_count; /* 0x06 */
+    union {
+        struct {
+            u16 motion; /* 0x08 */
+            u16 unk_A;
+        };
+        u32 motion_w;
     };
-    u8 x28[8];
-    Vec x30;
-    union { u8 data[1]; s8 datas[1]; };     /* 0x40 two MdlFrame, boneCount + 1 bones each */
+    f32 frame; /* 0x0C */
+    f32 prev_frame; /* 0x10 */
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 blend_frames; /* 0x20 Mdl_Animate blends in from the old pose while frame < 0 */
+    union { /* 0x24 */
+        u32 flags;
+        struct {
+            u8 b0 : 1;
+            u8 b1 : 1;
+            u8 b2 : 1;
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 2;
+            u8 c0 : 1;
+            u8 blend_normalize : 1; /* Mdl_Animate: Mtx_LerpNormalizeB, else Mtx_LerpScaledB */
+            u8 blend_curve : 3; /* Mdl_Animate: the easing of the blend */
+            u8 c5 : 3;
+        };
+    };
+    u8 pad_28[8];
+    Vec unk_30;
+    u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
 
+MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **res, s32 first_mesh, s32 count);
+f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
+MdlFrame *Mdl_GetFrameData(MdlInst **handle);
+void Mdl_DrawLit(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1, s32 t2);
+void Mdl_DrawLitWrap(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1);
 #endif

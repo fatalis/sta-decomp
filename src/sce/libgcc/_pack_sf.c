@@ -1,11 +1,6 @@
-/* libgcc.a member _pack_sf.o (from fp-bit.c, single) */
 #include "fp-bit.h"
 
-/* STA: gcc's fp-bit.c pack_d as this single-precision build has it: no
-   NaNs, infinities or denormals, no guard-bit rounding, and the largest
-   exponent a number */
-float __pack_f(void *s)
-{
+float __pack_f(void *s) {
     fp_number_type *src = s;
     FLO_union_type dst;
     unsigned int fraction = src->fraction;

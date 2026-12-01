@@ -1,17 +1,16 @@
 #include "game/script.h"
 #include "sdk/string.h"
 /* a view of ScriptSlot, not merged */
-typedef struct { u8 b[0x258]; } R;
-/* a view of ScriptMgr, not merged */
-typedef struct { s32 id; u32 n; s32 a; s32 b; s32 x10; u8 m[0x200]; u8 k[0x80]; R r[1]; } H;
+
 extern ScriptMgr *script_event_sbss_00201FA4;
 extern ScriptSlot *enemy_script_sbss_00201FA8;
 
-s32 Script_RunEvent(ScriptMgr * o, s32 i) {
+s32 Script_RunEvent(ScriptMgr *o, s32 i) {
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
     s32 r;
+
     save = script_event_sbss_00201FA4;
     save2 = enemy_script_sbss_00201FA8;
     script_event_sbss_00201FA4 = o;
@@ -21,7 +20,9 @@ s32 Script_RunEvent(ScriptMgr * o, s32 i) {
         enemy_script_sbss_00201FA8 = s;
         if (s->wait == 0) {
             r = Script_Exec(o, s);
-            if (r == 0) s->event = 0;
+            if (r == 0) {
+                s->event = 0;
+            }
         } else {
             s->wait--;
         }
@@ -31,14 +32,13 @@ s32 Script_RunEvent(ScriptMgr * o, s32 i) {
     return r;
 }
 
-
 s32 Script_RunAll(s32 o_in) {
-    ScriptMgr * o = (ScriptMgr *)o_in;
-
+    ScriptMgr *o = (ScriptMgr *)o_in;
     u32 i;
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
+
     save = script_event_sbss_00201FA4;
     script_event_sbss_00201FA4 = o;
     for (i = 0; i < o->count; i++) {
@@ -47,7 +47,9 @@ s32 Script_RunAll(s32 o_in) {
             s = &o->slots[i];
             enemy_script_sbss_00201FA8 = s;
             if (s->wait == 0) {
-                if (Script_Exec(o, s) == 0) s->event = 0;
+                if (Script_Exec(o, s) == 0) {
+                    s->event = 0;
+                }
             } else {
                 s->wait--;
             }
@@ -83,16 +85,16 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
     s->event = arg1;
     s->owneri = arg2;
     s->label = Script_FindLabel(arg0, arg1 & 0xFFFF);
-    s->pc = *arg0->base + s->label;
-    s->stackBase = 0;
-    s->stackTop = 0;
+    s->pc = *arg0->file + s->label;
+    s->stack_base = 0;
+    s->stack_top = 0;
     s->wait = 0;
     s->depth = 0;
     if (s->depth != 16) {
-        s->frames[s->depth].pc = s->pc - *arg0->base;
+        s->frames[s->depth].pc = s->pc - *arg0->file;
         s->frames[s->depth].label = s->label;
-        s->frames[s->depth].xC = s->stackBase;
-        s->frames[s->depth].xE = s->stackTop;
+        s->frames[s->depth].stack_base = s->stack_base;
+        s->frames[s->depth].stack_top = s->stack_top;
         s->depth++;
         s->pc = 0;
     }
@@ -100,19 +102,20 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
 }
 
 void Script_SendEvent(s32 arg0, s32 arg1, s32 arg2) {
-    Script_SendEventImpl((void *) arg0, arg1, arg2);
+    Script_SendEventImpl((void *)arg0, arg1, arg2);
 }
 
-void Script_InitContext(H **arg0, s32 arg1, s32 arg2, u32 arg3) {
+void Script_InitContext(ScriptMgr **arg0, s32 *arg1, s32 arg2, u32 arg3) {
     u32 i;
-    H *p = *arg0;
+    ScriptMgr *p = *arg0;
+
     p->id = -1;
-    p->n = arg3;
-    p->a = arg1;
-    p->b = arg2;
-    memset(p->m, 0, 0x200);
-    memset(p->k, 0, 0x80);
+    p->count = arg3;
+    p->file = arg1;
+    p->start = arg2;
+    memset(p->globals, 0, 0x200);
+    memset(p->label_cache, 0, 0x80);
     for (i = 0; i < arg3; i++) {
-        memset(&p->r[i], 0, 0x258);
+        memset(&p->slots[i], 0, 0x258);
     }
 }

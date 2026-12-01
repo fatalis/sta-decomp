@@ -1,24 +1,50 @@
 #include "game/ee.h"
-typedef struct { char pad[0x48]; s32 x48; char pad2[0x34]; u16 x80; } T;
-extern T *gs_text_style_00201E60;
 
-u16 *GsText_ParseEscape(u16 *p, s32 *st)
-{
+u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr) {
     u16 c;
+
 loop:
     c = *p;
-    if (c != gs_text_style_00201E60->x80 || c == 0) return p;
+    if (c != gs_text_style_00201E60->escape_char || c == 0) {
+        return p;
+    }
     p++;
-    if (*p == c) return p;
+    if (*p == c) {
+        return p;
+    }
     switch (*p) {
-    case 'C': p = GsText_ParseHex(p + 1, st); goto loop;
-    case 'c': st[0] = gs_text_style_00201E60->x48; p++; goto loop;
-    case 'B': st[1] = 1; p++; goto loop;
-    case 'b': st[1] = 0; p++; goto loop;
-    case 'I': st[2] = 1; p++; goto loop;
-    case 'i': st[2] = 0; p++; goto loop;
-    case 'R': st[3] = 1; p++; goto loop;
-    case 'r': st[3] = 0; p++; goto loop;
-    default: return p;
+    case 'C':
+        p = GsText_ParseHex(p + 1, &attr->color);
+        goto loop;
+    case 'c':
+        attr->color = gs_text_style_00201E60->default_color;
+        p++;
+        goto loop;
+    case 'B':
+        attr->bold = 1;
+        p++;
+        goto loop;
+    case 'b':
+        attr->bold = 0;
+        p++;
+        goto loop;
+    case 'I':
+        attr->italic = 1;
+        p++;
+        goto loop;
+    case 'i':
+        attr->italic = 0;
+        p++;
+        goto loop;
+    case 'R':
+        attr->ruby = 1;
+        p++;
+        goto loop;
+    case 'r':
+        attr->ruby = 0;
+        p++;
+        goto loop;
+    default:
+        return p;
     }
 }

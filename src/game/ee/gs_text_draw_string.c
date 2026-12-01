@@ -1,56 +1,48 @@
 #include "game/ee.h"
 
-typedef struct { u8 pad[8]; u16 height; } Font;
-
-extern GsTextState *gs_text_00201E5C;
-extern GsTextStyle *gs_text_style_00201E60;
-
-
 #define AUTO_FLUSH (1ULL << 48)
 
-s32 GsText_DrawString(f32 *pos, u16 *text)
-{
-    GsTextColor color;
+s32 GsText_DrawString(f32 *pos, u16 *text) {
+    GsTextAttr attr;
     f32 width, height, line_height;
     u16 code;
-    void *glyph;
+    GsGlyph *glyph;
     s32 result = 0;
 
-    if (!(gs_text_00201E5C->u.d & AUTO_FLUSH) &&
-        gs_text_00201E5C->u.h.b >= gs_text_00201E5C->x14) {
+    if (!(gs_text_00201E5C->u.flags & AUTO_FLUSH) &&
+            gs_text_00201E5C->u.h.count >= gs_text_00201E5C->capacity) {
         return 0;
     }
     if (GsText_Begin() == -1) {
         return 0;
     }
     GsText_SetPos(pos);
-    if (gs_text_style_00201E60->x5C & 4) {
+    if (gs_text_style_00201E60->align & 4) {
         GsText_Measure(text, &width, &height, 0);
-        gs_text_style_00201E60->x14 = (s32)(pos[1] - height * 0.5f);
+        gs_text_style_00201E60->pos.y = (s32)(pos[1] - height * 0.5f);
     }
-    if (gs_text_style_00201E60->x5C & 3) {
+    if (gs_text_style_00201E60->align & 3) {
         GsText_Measure(text, &width, &height, 1);
-        if (gs_text_style_00201E60->x5C & 1) {
-            gs_text_style_00201E60->x10 = (s32)(pos[0] - width);
-        } else if (gs_text_style_00201E60->x5C & 2) {
-            gs_text_style_00201E60->x10 = (s32)(pos[0] - width * 0.5f);
+        if (gs_text_style_00201E60->align & 1) {
+            gs_text_style_00201E60->pos.x = (s32)(pos[0] - width);
+        } else if (gs_text_style_00201E60->align & 2) {
+            gs_text_style_00201E60->pos.x = (s32)(pos[0] - width * 0.5f);
         }
     }
-    color = GsText_GetColor();
-    line_height = (((Font *)gs_text_00201E5C->x28)->height + gs_text_style_00201E60->x64)
-                * gs_text_style_00201E60->x34;
-
-    while ((code = *(text = GsText_ParseEscape(text, color.v))) != 0) {
-        GsText_SetColorQ(color.v);
+    attr = GsText_GetAttr();
+    line_height = (gs_text_00201E5C->font->height + gs_text_style_00201E60->line_spacing) *
+                  gs_text_style_00201E60->scale_y;
+    while ((code = *(text = GsText_ParseEscape(text, &attr))) != 0) {
+        GsText_SetAttr(&attr);
         if (code == '\n') {
-            gs_text_style_00201E60->x10 = gs_text_style_00201E60->x0;
-            gs_text_style_00201E60->x14 += line_height;
-            if (gs_text_style_00201E60->x5C & 3) {
+            gs_text_style_00201E60->pos.x = gs_text_style_00201E60->line_x;
+            gs_text_style_00201E60->pos.y += line_height;
+            if (gs_text_style_00201E60->align & 3) {
                 GsText_Measure(text + 1, &width, &height, 1);
-                if (gs_text_style_00201E60->x5C & 1) {
-                    gs_text_style_00201E60->x10 = (s32)(pos[0] - width);
-                } else if (gs_text_style_00201E60->x5C & 2) {
-                    gs_text_style_00201E60->x10 = (s32)(pos[0] - width * 0.5f);
+                if (gs_text_style_00201E60->align & 1) {
+                    gs_text_style_00201E60->pos.x = (s32)(pos[0] - width);
+                } else if (gs_text_style_00201E60->align & 2) {
+                    gs_text_style_00201E60->pos.x = (s32)(pos[0] - width * 0.5f);
                 }
             }
         } else {
@@ -58,10 +50,10 @@ s32 GsText_DrawString(f32 *pos, u16 *text)
             if (glyph) {
                 result = GsText_EmitGlyph(glyph);
                 if (result == 1) {
-                    if (gs_text_00201E5C->u.d & AUTO_FLUSH) {
+                    if (gs_text_00201E5C->u.flags & AUTO_FLUSH) {
                         /* Keeping the successful result here reproduces the branch delay slots. */
                         result = 1;
-                    } else if (gs_text_00201E5C->u.h.b >= gs_text_00201E5C->x14) {
+                    } else if (gs_text_00201E5C->u.h.count >= gs_text_00201E5C->capacity) {
                         break;
                     }
                 }

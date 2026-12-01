@@ -1,19 +1,17 @@
-/* libc.a member findfp.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
 
-void std(Fil *fp, int flags, int file, Reent *data)
-{
+void std(FILE *fp, int flags, int file, struct _reent *data) {
     fp->p = 0;
     fp->r = 0;
     fp->w = 0;
     fp->flags = flags;
     fp->file = file;
     fp->bf.base = 0;
-    fp->bf.size = 0; /* STA: this newlib clears the buffer size too */
+    fp->bf.size = 0;
     fp->lbfsize = 0;
     fp->cookie = fp;
     fp->read = __sread;
@@ -23,11 +21,11 @@ void std(Fil *fp, int flags, int file, Reent *data)
     fp->data = data;
 }
 
-void *__sfmoreglue(void *ptr, int n)
-{
+void *__sfmoreglue(void *ptr, int n) {
     int sz;
     char *p;
     char *body;
+
     sz = n * 0x58;
     p = (char *)_malloc_r(ptr, sz + 0xC);
     if (p == 0) {
@@ -44,29 +42,26 @@ void *__sfmoreglue(void *ptr, int n)
 #define ENOMEM 12
 #define NDYNAMIC 4
 
-Fil *__sfp(Reent *d)
-{
-    Fil *fp;
+FILE *__sfp(struct _reent *d) {
+    FILE *fp;
     int n;
-    Glue *g;
+    struct _glue *g;
 
     if (!d->sdidinit) {
         __sinit(d);
     }
-
     for (g = &d->glue;; g = g->next) {
         for (fp = g->iobs, n = g->niobs; --n >= 0; fp++) {
             if (fp->flags == 0) {
                 goto found;
             }
         }
-        if (g->next == 0 && (g->next = (Glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
+        if (g->next == 0 && (g->next = (struct _glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
             break;
         }
     }
-    d->err = ENOMEM;
+    d->_errno = ENOMEM;
     return 0;
-
 found:
     fp->flags = 1;
     fp->file = -1;
@@ -84,24 +79,21 @@ found:
     return fp;
 }
 
-void _cleanup_r(Reent *ptr)
-{
+void _cleanup_r(struct _reent *ptr) {
     _fwalk(ptr, fflush);
 }
 
-void _cleanup(void)
-{
+void _cleanup(void) {
     _cleanup_r(_impure_ptr);
 }
 
-void __sinit(Reent *s)
-{
+void __sinit(struct _reent *s) {
     s->cleanup = _cleanup_r;
     s->sdidinit = 1;
     std(&s->sf[0], 4, 0, s);
     std(&s->sf[1], 9, 1, s);
     std(&s->sf[2], 10, 2, s);
-    s->glue.next = 0; /* STA: this newlib's order */
+    s->glue.next = 0;
     s->glue.niobs = 3;
     s->glue.iobs = &s->sf[0];
 }

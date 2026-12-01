@@ -1,8 +1,10 @@
+#include "types.h"
 #include "sdk/math.h"
 
 f32 Approachf(f32 cur, f32 tgt, f32 spd) {
     f32 d = tgt - cur;
     f32 s;
+
     if (fabsf(d) > 0.6f) {
         s = 1.0f / spd;
         if (d > 0.0f) {

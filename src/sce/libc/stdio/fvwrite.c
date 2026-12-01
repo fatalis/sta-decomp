@@ -1,19 +1,7 @@
-/* libc.a member fvwrite.o */
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
-
-struct __siov {
-    const char *iov_base; /* 0x0 */
-    int iov_len;          /* 0x4 */
-};
-
-struct __suio {
-    struct __siov *uio_iov; /* 0x0 */
-    int uio_iovcnt;         /* 0x4 */
-    int uio_resid;          /* 0x8 */
-};
 
 #define __SLBF 0x0001
 #define __SNBF 0x0002
@@ -24,16 +12,15 @@ struct __suio {
 #define BUFSIZ 1024
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define COPY(n) (void)memmove((void *)fp->p, (void *)p, (int)(n))
-#define GETIOV(extra_work)                                                                         \
-    while (len == 0) {                                                                             \
-        extra_work;                                                                                \
-        p = iov->iov_base;                                                                         \
-        len = iov->iov_len;                                                                        \
-        iov++;                                                                                     \
+#define GETIOV(extra_work)  \
+    while (len == 0) {      \
+        extra_work;         \
+        p = iov->iov_base;  \
+        len = iov->iov_len; \
+        iov++;              \
     }
 
-int __sfvwrite(Fil *fp, struct __suio *uio)
-{
+int __sfvwrite(FILE *fp, struct __suio *uio) {
     unsigned int len;
     const char *p;
     struct __siov *iov;
@@ -47,7 +34,6 @@ int __sfvwrite(Fil *fp, struct __suio *uio)
     if (((fp->flags & __SWR) == 0 || fp->bf.base == 0) && __swsetup(fp)) {
         return EOF;
     }
-
     iov = uio->uio_iov;
     len = 0;
     w = 0;
@@ -132,7 +118,6 @@ int __sfvwrite(Fil *fp, struct __suio *uio)
         } while ((uio->uio_resid -= w) != 0);
     }
     return 0;
-
 err:
     fp->flags |= __SERR;
     return EOF;

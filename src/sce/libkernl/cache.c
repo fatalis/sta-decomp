@@ -1,4 +1,3 @@
-/* libkernl.a member cache.o */
 #include <libkernl_internal.h>
 #include <eekernel.h>
 
@@ -57,7 +56,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -103,8 +101,7 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void iSyncDCache(int start, int end)
-{
+void iSyncDCache(int start, int end) {
     _sceSDC(start & 0xFFFFFFC0, end & 0xFFFFFFC0);
 }
 
@@ -163,7 +160,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -209,7 +205,6 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void iInvalidDCache(int start, int end)
-{
+void iInvalidDCache(int start, int end) {
     _sceIDC(start & 0xFFFFFFC0, end & 0xFFFFFFC0);
 }

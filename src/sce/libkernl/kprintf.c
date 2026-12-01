@@ -1,15 +1,12 @@
-/* libkernl.a(kprintf.o) */
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-int kputchar(int c)
-{
+int kputchar(int c) {
     unsigned int base;
 
     do {
         base = 0x10000000;
     } while (*(volatile unsigned int *)(base | 0xF130) & 0x8000);
-
     *(unsigned char *)(base | 0xF180) = c;
     return c;
 }
@@ -17,12 +14,10 @@ int kputchar(int c)
 typedef void (*PutcharFn)(int c);
 
 /* deci2Putchar's line buffer and its fill count; kputs sends a full line. */
-static int deci2_count __attribute__((aligned(8))) = 0; /* derived name; .data 8-aligned in retail */
+static int deci2_count __attribute__((aligned(8))) = 0;
+static char deci2_line[128];
 
-static char deci2_line[128]; /* derived name */
-
-void deci2Putchar(int c)
-{
+void deci2Putchar(int c) {
     int n;
 
     if (deci2_count >= 0x7E) {
@@ -42,8 +37,7 @@ void deci2Putchar(int c)
     }
 }
 
-void serialPutchar(int c)
-{
+void serialPutchar(int c) {
     if (c == 0xA) {
         kputchar(0xD);
         kputchar(0xA);
@@ -53,10 +47,9 @@ void serialPutchar(int c)
 }
 
 /* the character sink _printf writes through; scePrintf swaps in deci2Putchar */
-static PutcharFn putchar_fn = serialPutchar; /* derived name */
+static PutcharFn putchar_fn = serialPutchar;
 
-int ftoi(unsigned long long a)
-{
+int ftoi(unsigned long long a) {
     unsigned long long m = a;
     long long e;
 
@@ -87,8 +80,7 @@ int ftoi(unsigned long long a)
     return (int)m;
 }
 
-void printfloat(double v)
-{
+void printfloat(double v) {
     double zero = 0.0;
     int e = 0;
     int n;
@@ -118,8 +110,7 @@ void printfloat(double v)
     }
 }
 
-void _printf(char *fmt, char *ap)
-{
+void _printf(char *fmt, char *ap) {
     char buf[32];
     char *s;
     char *p;
@@ -136,7 +127,6 @@ void _printf(char *fmt, char *ap)
     float f;
     int intr;
 
-    /* STA: SDK 2.5 prints with interrupts disabled */
     intr = DIntr();
     s = fmt;
     while (*s) {
@@ -145,7 +135,7 @@ void _printf(char *fmt, char *ap)
         sz = 0;
         if (c == '%') {
             p = s + 1;
-        next:
+next:
             s = p;
             switch (*s) {
             case '0':
@@ -164,7 +154,7 @@ void _printf(char *fmt, char *ap)
                     pad = &buf[31 - n];
                     if (n > 0) {
                         p = s + 1;
-                    fill:
+fill:
                         buf[31 - n] = '0';
                         n--;
                         if (n > 0) {
@@ -361,23 +351,23 @@ void _printf(char *fmt, char *ap)
         } else {
             p = s;
             (*putchar_fn)(c);
-        skip:
+skip:
             p++;
         }
         s = p;
     }
-    if (intr)
+    if (intr) {
         EIntr();
+    }
 }
 
-void kprintf(char *fmt, ...)
-{
+void kprintf(char *fmt, ...) {
     void *va = (char *)__builtin_next_arg(fmt) - 0x38;
+
     _printf(fmt, va);
 }
 
-void scePrintf(char *fmt, ...)
-{
+void scePrintf(char *fmt, ...) {
     void *va = (char *)__builtin_next_arg(fmt) - 0x38;
     PutcharFn save = putchar_fn;
 

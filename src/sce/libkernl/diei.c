@@ -1,7 +1,5 @@
-/* libkernl.a(diei.o) */
 #include <eekernel.h>
 
-/* R5900 opcodes with no C spelling.  Defined in this member. */
 #define EI() __asm__ __volatile__(".word 0x42000038" : : : "memory")
 /* COP0 Status ($12), bit 16 = interrupts enabled.  Taken as an lvalue: the
    wrappers mask the word in place. */
@@ -10,8 +8,7 @@
 #define DI() __asm__ __volatile__(".word 0x42000039" : : : "memory")
 #define SYNCP() __asm__ __volatile__("sync.p" : : : "memory")
 
-int DIntr(void)
-{
+int DIntr(void) {
     int eie;
     int st;
 
@@ -28,9 +25,9 @@ int DIntr(void)
     return eie != 0;
 }
 
-int EIntr(void)
-{
+int EIntr(void) {
     int eie;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     EI();

@@ -2,17 +2,30 @@
 
 static u32 Bits_Read(u32 **pp, s32 n);
 
+u8 mdl_create_instance_bss_00486940[0x40];
+u8 mdl_create_instance_bss_00486900[0x40];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u16 D_00486100[0x400];
+u32 lz_decompress_b_sbss_0020202C;
+u8 lz_decompress_b_sbss_00202028;
+
 static inline u32 gl(u32 **pp, u32 b) {
-    if (Bits_Read(pp, 1) == 0) return b + 1;
-    if (Bits_Read(pp, 1) == 0) return Bits_Read(pp, 1) + b + 2;
-    if (Bits_Read(pp, 1) == 0) return Bits_Read(pp, 3) + b + 4;
+    if (Bits_Read(pp, 1) == 0) {
+        return b + 1;
+    }
+    if (Bits_Read(pp, 1) == 0) {
+        return Bits_Read(pp, 1) + b + 2;
+    }
+    if (Bits_Read(pp, 1) == 0) {
+        return Bits_Read(pp, 3) + b + 4;
+    }
     return Bits_Read(pp, 5) + b + 12;
 }
+
 static inline u32 gb(u32 **pp, s32 n) {
     u32 r = 0;
     s32 total = n;
+
     while (n != 0) {
         if (lz_decompress_b_sbss_00202028 == 0) {
             lz_decompress_b_sbss_00202028 = 32;
@@ -25,15 +38,18 @@ static inline u32 gb(u32 **pp, s32 n) {
             lz_decompress_b_sbss_0020202C >>= n;
             break;
         }
-        r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - lz_decompress_b_sbss_00202028))) << (total - n);
+        r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - lz_decompress_b_sbss_00202028)))
+             << (total - n);
         n -= lz_decompress_b_sbss_00202028;
         lz_decompress_b_sbss_00202028 = 0;
     }
     return r;
 }
+
 static inline void mtf(u32 idx) {
     u16 half;
     u32 v;
+
     half = idx >> 1;
     v = D_00486100[idx];
     for (; idx != half; idx--) {
@@ -42,7 +58,7 @@ static inline void mtf(u32 idx) {
     D_00486100[half] = v;
 }
 
-s32 Lz_Decompress(u8 * dst0, u8 * in, s32 a2, u32 size) {
+s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
     u32 idx;
     u16 off;
     u8 *lit;
@@ -99,6 +115,7 @@ static u32 Bits_Read(u32 **pp, s32 n) {
     u32 r = 0;
     s32 total = n;
     u8 left;
+
     while (n != 0) {
         if (lz_decompress_b_sbss_00202028 == 0) {
             lz_decompress_b_sbss_00202028 = 32;
@@ -119,7 +136,7 @@ static u32 Bits_Read(u32 **pp, s32 n) {
     return r;
 }
 
-s32 Lz_DecompressB(u8 * out, u8 * hdr, s32 compressedSize, u32 size) {
+s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size) {
     u32 *src;
     u8 *literals;
     u8 *dst;

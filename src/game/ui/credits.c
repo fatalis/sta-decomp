@@ -3,7 +3,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame;
+
 typedef struct {
     s32 x0;
     s32 x4;
@@ -13,44 +13,35 @@ typedef struct {
     u8 padF[5];
     Flags8 f14;
 } O;
-typedef struct { u32 n; Rec40g *items; } List_Credits_DrawBg;
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    u32 x2C;
-    f32 x30, x34, x38, x3C;
-} A;
+
 extern s16 D_00202352;
 extern s16 D_00202356;
-SpriteRect credits_data_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-SpriteRect credits_data_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+
+UiXform credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform credits_data_001F3A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
-void CreditsProc_DrawText(A * o, s32 idx, u32 kind);
-void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
+void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
-List_Credits_DrawFrame** MenuLayout_Get(s32);
-void * MenuLayout_GetSub(s32);
-void Ui_DrawList(void *, s32, void (*)(), s32);
-void Snd_PlaySe(s32, u8);
-void * Msg_GetText(int);
-void Text_DrawScaledH(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
-void Text_Draw(s32, s32, f32, u32, f32, f32);
+void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
 
+f32 credits_sbss_00202344;
+s32 credits_sbss_00202340;
+s16 credits_sbss_0020233C;
+f32 credits_sbss_00202338;
+f32 credits_sbss_00202334;
+
 /* Credits_DrawFrame__ */
-
-
 
 void Credits_DrawFrame(void) {
     u32 i;
-    List_Credits_DrawFrame *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
 
-    l = *MenuLayout_Get(3);
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[0];
+    base = MenuLayout_GetGroups(3);
     if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
         credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
@@ -94,16 +85,18 @@ void Credits_DrawFrame(void) {
             credits_sbss_0020233C = 0x7F;
         }
     }
-    for (i = 0; i < l->n; i++) {
-        Ui_DrawList(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart, 0);
+    for (i = 0; i < l->count; i++) {
+        Ui_DrawList(&l->elems[i], &base[l->elems[i].group], TitleProc_DrawPushStart, 0);
     }
 }
 
-void Credits_Update(O * o) {
+void Credits_Update(O *o) {
     s16 v;
 
     Credits_HandleEvent(o);
-    if (o->x0 != 0x16) return;
+    if (o->x0 != 0x16) {
+        return;
+    }
     if (credits_sbss_00202348 != 5) {
         D_00202356 = (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
         if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
@@ -154,64 +147,68 @@ void Credits_Update(O * o) {
     credits_sbss_00202334 += 1.0f;
 }
 
-
 void Credits_DrawBg(void) {
     u32 i;
-    List_Credits_DrawBg *l;
-    s32 base;
-    Rec40g *it;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem *it;
 
-    l = MenuLayout_Get(3)[1];
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[1];
+    base = MenuLayout_GetGroups(3);
     credits_sdata_00201E48 += 4.0f;
-    if (!(credits_sdata_00201E48 <= 128.0f)) credits_sdata_00201E48 = 128.0f;
+    if (!(credits_sdata_00201E48 <= 128.0f)) {
+        credits_sdata_00201E48 = 128.0f;
+    }
     credits_sdata_00201E44 += 4.0f;
-    if (!(credits_sdata_00201E44 <= 128.0f)) credits_sdata_00201E44 = 128.0f;
-    for (i = 0; i < l->n; i++) {
-        it = &l->items[i];
-        Ui_DrawList(it, base + it->idx * 8, CreditsProc_DrawText, 0);
+    if (!(credits_sdata_00201E44 <= 128.0f)) {
+        credits_sdata_00201E44 = 128.0f;
+    }
+    for (i = 0; i < l->count; i++) {
+        it = &l->elems[i];
+        Ui_DrawList(it, &base[it->group], CreditsProc_DrawText, 0);
     }
     Menu_DrawBackground(0);
 }
 
+static inline f32 mu(u32 x, f32 k) {
+    return x * k / 128.0f;
+}
 
-static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
-
-void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
+void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 f;
-    SpriteRect s;
-    Word1b col;
+    UiXform s;
+    UiColor col;
 
     s = credits_data_001F3A10;
     f = credits_sdata_00201E44;
-    s.x10 = o->x30;
-    s.x14 = o->x34;
+    s.x = o->x;
+    s.y = o->y;
     col.w = 0x80808080;
     f = f < 0.0f ? 0.0f : f;
     if (kind < 100) {
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     }
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH(o->x38, -1, (s8 *)Msg_GetText(0x80), 0, col, o->x3C, 0.75f);
+        Text_DrawScaledH(o->left, o->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
         return;
     case 0x64:
         f = credits_sdata_00201E48;
-        col.w = o->x2C;
+        col.w = o->color.w;
         f = f < 0.0f ? 0.0f : f;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     case 0x66:
         Ui_BeginSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = col.c.a * credits_sbss_0020233C / 127;
         if (credits_sbss_00202334 < 30.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
@@ -227,48 +224,46 @@ void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
         col.c.r = 0x96;
         col.c.g = 0xAA;
         col.c.b = 0x96;
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         Ui_BeginSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
         return;
     default:
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     }
 }
 
-
-void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
-    SpriteRect t;
+void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
+    UiXform t;
     Vec v;
     UiColor col;
 
-    t = credits_data_001F39F0[0];
-    t.x10 = *(f32 *)(a0 + 0x30);
-    t.x14 = *(f32 *)(a0 + 0x34);
-    col.x0 = 0x80808080;
+    t = credits_data_001F39F0;
+    t.x = a0->x;
+    t.y = a0->y;
+    col.w = 0x80808080;
     switch (a2) {
     case 0xC8:
-        col.x0 = *(u32 *)(a0 + 0x2C);
-        col.x0b[3] = col.x0b[3] * D_00202356 / 127;
+        col.w = a0->color.w;
+        col.b[3] = col.b[3] * D_00202356 / 127;
         v.x = *(f32 *)(a0 + 0x0);
-        v.z = *(f32 *)(a0 + 0x8);
-        v.y = *(f32 *)(a0 + 0x4);
-        v.w = *(f32 *)(a0 + 0xC);
+        v.z = a0->rect.f[2];
+        v.y = a0->rect.f[1];
+        v.w = a0->rect.f[3];
         Color_Pulse(hud_draw_sbss_002020D4, &col);
-        Ui_DrawSprite(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, &v, &a0->uv, &col, &t, a2);
         break;
     case 0xC9:
-        col.x0b[3] = D_00202356;
-        Text_Draw(credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
+        col.b[3] = D_00202356;
+        Text_Draw(a0->left, a0->top, credits_sdata_00201E4C, 0, col, 1.0f);
         break;
     }
 }
-
 
 void Credits_HandleEvent(s32 *arg0) {
     switch (*arg0) {
@@ -296,5 +291,12 @@ void Credits_HandleEvent(s32 *arg0) {
 }
 
 /* .rodata */
-const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53,
+    0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+const s32 credits_rodata_001FE730[0x6]
+        __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+
+f32 credits_sdata_00201E44 = -128.0f;
+f32 credits_sdata_00201E48 = -128.0f;
+char *credits_sdata_00201E4C = (char *)credits_rodata_001FE714 + 0x4;

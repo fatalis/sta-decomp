@@ -1,23 +1,13 @@
-/* libc.a member strtol.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
 #include <ctype.h>
 
-/* libc.a member strtol.o: this is the reentrant worker `strtol` calls, i.e.
-   newlib's _strtol_r; the ELF has no symbol for it.  _strtoul_r sits in the
-   strtoul.o member. */
-
-struct _reent {
-    int _errno; /* 0x00 */
-};
-
 #define ERANGE 34
 #define LONG_MAX 0x7FFFFFFFFFFFFFFFL
 #define LONG_MIN (-LONG_MAX - 1L)
 
-long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
-{
+long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base) {
     register const char *s = nptr;
     register unsigned long acc;
     register int c;
@@ -41,7 +31,6 @@ long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
     if (base == 0) {
         base = c == '0' ? 8 : 10;
     }
-
     cutoff = neg ? -(unsigned long)LONG_MIN : LONG_MAX;
     cutlim = cutoff % (unsigned long)base;
     cutoff /= (unsigned long)base;
@@ -76,7 +65,6 @@ long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base)
     return acc;
 }
 
-long strtol(const char *s, char **ptr, int base)
-{
+long strtol(const char *s, char **ptr, int base) {
     return _strtol_r((struct _reent *)_impure_ptr, s, ptr, base);
 }

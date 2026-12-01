@@ -1,48 +1,52 @@
-#ifndef SDK_LIBVU0_H
-#define SDK_LIBVU0_H
+#ifndef LIBVU0_H
+#define LIBVU0_H
 
-#include "types.h"
+typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
+typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
+typedef int sceVu0IVECTOR[4] __attribute__((aligned(16)));
 
-void sceVu0CopyVector(void *, void *);
-void sceVu0CopyMatrix(void *, void *);
-void sceVu0UnitMatrix(void *);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(void *, void *, void *);
-void sceVu0MulVector(void *, void *, void *);
-void sceVu0ScaleVector(void *, void *, f32);
-void sceVu0InterVector(void *, void *, void *, f32);
-f32 sceVu0InnerProduct(void *, void *);
-void sceVu0OuterProduct(void *, void *, void *);
-void sceVu0Normalize(void *, void *);
-void sceVu0ApplyMatrix(void *, void *, void *);
-void sceVu0MulMatrix(void *, void *, void *);
-void sceVu0TransMatrix(void *, void *, void *);
-void sceVu0InversMatrix(void *, void *);
-void sceVu0RotMatrixX(void *, void *, f32);
-void sceVu0RotMatrixY(void *, void *, f32);
-void sceVu0RotMatrixZ(void *, void *, f32);
-void sceVu0CameraMatrix(void *, void *, void *, void *);
-
+void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1);
+void sceVu0MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2);
+void sceVu0OuterProduct(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
+float sceVu0InnerProduct(sceVu0FVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0Normalize(sceVu0FVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0TransposeMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1);
+void sceVu0InversMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1);
+void sceVu0DivVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q);
+void sceVu0DivVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q);
+void sceVu0InterVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2, float t);
+void sceVu0AddVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
+void sceVu0SubVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
+void sceVu0MulVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
+void sceVu0ScaleVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float t);
+void sceVu0TransMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR tv);
+void sceVu0CopyVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0CopyMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1);
+void sceVu0FTOI4Vector(sceVu0IVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0FTOI0Vector(sceVu0IVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0ITOF4Vector(sceVu0FVECTOR v0, sceVu0IVECTOR v1);
+void sceVu0ITOF0Vector(sceVu0FVECTOR v0, sceVu0IVECTOR v1);
+void sceVu0UnitMatrix(sceVu0FMATRIX m0);
+void sceVu0RotMatrixZ(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rz);
+void sceVu0RotMatrixX(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx);
+void sceVu0RotMatrixY(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float ry);
+void sceVu0RotMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot);
+void sceVu0ClampVector(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float min, float max);
+void sceVu0CameraMatrix(sceVu0FMATRIX m, sceVu0FVECTOR p, sceVu0FVECTOR zd, sceVu0FVECTOR yd);
+void sceVu0NormalLightMatrix(sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1, sceVu0FVECTOR l2);
+void sceVu0LightColorMatrix(
+        sceVu0FMATRIX m, sceVu0FVECTOR c0, sceVu0FVECTOR c1, sceVu0FVECTOR c2, sceVu0FVECTOR a);
+void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, float cx, float cy,
+        float zmin, float zmax, float nearz, float farz);
+void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, int para, float a, float b, float c);
+void sceVu0RotTransPersN(sceVu0IVECTOR *v0, sceVu0FMATRIX m0, sceVu0FVECTOR *v1, int n, int mode);
+void sceVu0RotTransPers(sceVu0IVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1, int mode);
+void sceVu0CopyVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1);
+void sceVu0InterVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2, float r);
+void sceVu0ScaleVectorXYZ(sceVu0FVECTOR v0, sceVu0FVECTOR v1, float s);
+int sceVu0ClipScreen(sceVu0FVECTOR v0);
+int sceVu0ClipScreen3(sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2);
+int sceVu0ClipAll(
+        sceVu0FVECTOR minv, sceVu0FVECTOR maxv, sceVu0FMATRIX ms, sceVu0FVECTOR *v0, int n);
 void sceVpu0Reset(void);
-void sceVu0ClampVector(void *dst, void *src, float min, float max);
-int sceVu0ClipScreen(void *v);
-int sceVu0ClipScreen3(void *a, void *b, void *c);
-void sceVu0CopyVectorXYZ(void *dst, void *src);
-void sceVu0DivVector(void *dst, void *src, float q);
-void sceVu0DivVectorXYZ(void *dst, void *src, float q);
-void sceVu0DropShadowMatrix(float *m, float *p, int para, float lx, float ly, float lz);
-void sceVu0FTOI0Vector(void *dst, void *src);
-void sceVu0FTOI4Vector(void *dst, void *src);
-void sceVu0ITOF0Vector(void *dst, void *src);
-void sceVu0ITOF4Vector(void *dst, void *src);
-void sceVu0InterVectorXYZ(void *dst, void *a, void *b, float t);
-void sceVu0LightColorMatrix(void *m, void *c0, void *c1, void *c2, void *c3);
-void sceVu0NormalLightMatrix(void *m, void *l0, void *l1, void *l2);
-void sceVu0RotMatrix(void *dst, void *src, float *fa);
-void sceVu0RotTransPers(void *dst, void *m, void *src, int mode);
-void sceVu0RotTransPersN(void *dst, void *m, void *src, int n, int mode);
-void sceVu0ScaleVectorXYZ(void *dst, void *src, float scale);
-void sceVu0ViewScreenMatrix(float *m, float scrz, float ax, float ay, float cx, float cy,
-                            float zmin, float zmax, float nearz, float farz);
-
 #endif

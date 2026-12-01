@@ -1,15 +1,5 @@
 #include "game/map.h"
 
-
-
-typedef struct {
-    s32 reserved;
-    s32 size;
-    s32 count;
-    s32 headerSize;
-} MapChunkData;
-
-
 typedef struct {
     u8 pad00[0xBA];
     u16 fieldBA;
@@ -18,128 +8,131 @@ typedef struct {
 #define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
 #define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
 
-static inline s32 payloadOffset(MapChunkData *data, s32 base) {
-    return (s32)((u8 *)((u32)data + sizeof(*data)) + ((data->headerSize + 15) & ~15)) - base;
+static inline s32 payloadOffset(StamBlock *data, s32 base) {
+    return (s32)Stam_GetData(data) - base;
 }
 
-MapChunk * Map_FindChunk(MapObjArea * index, s32 root_in, s32 base) {
-    MapChunk * root = (MapChunk *)root_in;
-
+StamChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
+    StamChunk *root = (StamChunk *)root_in;
     u32 i;
     u32 j;
-    MapChunk *section;
-    MapChunk *objects = NULL;
+    StamChunk *section;
+    StamChunk *objects = NULL;
 
-    if (root->id != CHUNK_ID('S', 'T', 'A', 'M')) {
+    if (root->tag != CHUNK_ID('S', 'T', 'A', 'M')) {
         return NULL;
     }
-    section = (MapChunk *)((u8 *)root + root->childOffset);
-    for (i = 0; i < root->childCount; section = (MapChunk *)((u8 *)section + section->size), i++) {
-        if (section->id == CHUNK_TAG("STMI")) {
-            MapChunk *chunk;
+    section = (StamChunk *)((u8 *)root + root->child_offset);
+    for (i = 0; i < root->child_count;
+            section = (StamChunk *)((u8 *)section + section->size), i++) {
+        if (section->tag == CHUNK_TAG("STMI")) {
+            StamChunk *chunk;
 
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('P', 'A', 'R', 'a'):
-                    index->x28i = payloadOffset(data, base);
-                    index->x6Cs = data->count;
+                    index->par_offset = payloadOffset(data, base);
+                    index->part_count = data->count;
                     break;
                 case CHUNK_ID('O', 'B', 'J', 'a'):
-                    index->x2C = payloadOffset(data, base);
-                    index->x6Es = data->count;
+                    index->obj_offset = payloadOffset(data, base);
+                    index->entry_count = data->count;
                     break;
                 case CHUNK_ID('C', 'H', 'R', 'a'):
-                    index->x30 = payloadOffset(data, base);
-                    index->x70s = data->count;
+                    index->chr_offset = payloadOffset(data, base);
+                    index->spawn_count = data->count;
                     break;
                 case CHUNK_ID('I', 'T', 'E', 'a'):
-                    index->x34 = payloadOffset(data, base);
-                    index->x72s = data->count;
+                    index->ite_offset = payloadOffset(data, base);
+                    index->ite_count = data->count;
                     break;
                 case CHUNK_ID('L', 'T', 'D', 'a'):
-                    index->x38 = payloadOffset(data, base);
-                    index->x74s = data->count;
+                    index->ltd_offset = payloadOffset(data, base);
+                    index->ltd_count = data->count;
                     break;
                 case CHUNK_ID('F', 'O', 'G', 'a'):
-                    index->x54 = payloadOffset(data, base);
-                    index->x7Cs = data->count;
+                    index->fog_offset = payloadOffset(data, base);
+                    index->fog_count = data->count;
                     break;
                 case CHUNK_ID('E', 'F', 'F', 'a'):
-                    index->x58 = payloadOffset(data, base);
-                    index->x7Es = data->count;
+                    index->eff_offset = payloadOffset(data, base);
+                    index->eff_count = data->count;
                     break;
                 case CHUNK_ID('L', 'T', 'P', 'a'):
-                    index->x3C = payloadOffset(data, base);
-                    index->x76s = data->count;
+                    index->ltp_offset = payloadOffset(data, base);
+                    index->ltp_count = data->count;
                     break;
                 case CHUNK_ID('S', 'E', '_', 'a'):
-                    index->x40 = payloadOffset(data, base);
-                    index->x7As = data->count;
+                    index->se_offset = payloadOffset(data, base);
+                    index->se_count = data->count;
                     break;
                 case CHUNK_ID('S', 'F', 'X', 'b'):
-                    index->x48 = payloadOffset(data, base);
-                    index->x78s = data->count;
+                    index->sfx_offset = payloadOffset(data, base);
+                    index->sfx_count = data->count;
                     break;
                 case CHUNK_ID('G', 'R', 'P', 'a'):
-                    index->x4C = payloadOffset(data, base);
+                    index->grp_offset = payloadOffset(data, base);
                     break;
                 case CHUNK_ID('S', 'C', 'R', 'a'):
-                    index->x64 = payloadOffset(data, base);
+                    index->scr_offset = payloadOffset(data, base);
                     if (data->size == 0) {
-                        index->x64 = 0;
+                        index->scr_offset = 0;
                     }
                     break;
                 case CHUNK_ID('S', 'Y', 'S', 'a'): {
                     SystemChunk *system;
 
-                    index->x50 = payloadOffset(data, base);
-                    system = (SystemChunk *)(base + index->x50);
+                    index->sys_offset = payloadOffset(data, base);
+                    system = (SystemChunk *)(base + index->sys_offset);
                     if (system->fieldBA == 0) {
                         system->fieldBA = 3000;
                     }
                     break;
                 }
                 case CHUNK_ID('R', 'O', 'U', 'T'):
-                    index->x60 = payloadOffset(data, base);
+                    index->rout_offset = payloadOffset(data, base);
                     if (data->size == 0) {
-                        index->x60 = 0;
+                        index->rout_offset = 0;
                     }
                     break;
                 }
             }
         }
-        if (section->id == CHUNK_TAG("STEM")) {
-            MapChunk *chunk;
+        if (section->tag == CHUNK_TAG("STEM")) {
+            StamChunk *chunk;
 
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('M', 'S', 'G', 'a'):
-                    index->x68 = payloadOffset(data, base);
+                    index->msg_offset = payloadOffset(data, base);
                     break;
                 }
             }
         }
-        if (section->id == CHUNK_TAG("STOI")) {
-            MapChunk *chunk;
+        if (section->tag == CHUNK_TAG("STOI")) {
+            StamChunk *chunk;
 
             objects = section;
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('O', 'M', 'D', 'a'):
-                    index->x5C = payloadOffset(data, base);
-                    index->x80s = data->count;
+                    index->node_offset = payloadOffset(data, base);
+                    index->animation_count = data->count;
                     break;
                 case CHUNK_ID('S', 'T', 'A', 'M'):
                     break;

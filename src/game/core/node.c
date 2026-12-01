@@ -1,25 +1,33 @@
 #include "game/core.h"
-typedef ResNode Node;
 
-Node *Node_FindById(Node *n, s32 id) {
+StamChunk *Stam_FindChunk(StamChunk *n, s32 tag) {
     u32 j;
-    Node *c;
-    Node *r;
+    StamChunk *c;
+    StamChunk *r;
     u32 i;
     u16 cnt;
-    c = (Node *)((s8 *)n + n->off);
+
+    c = (StamChunk *)((s8 *)n + n->child_offset);
     r = c;
-    if (n->id == id) return n;
-    if (n->id == id) return n;
-    cnt = n->count;
-    for (i = 0; i < cnt; i++) {
-        if (r->id == id) return r;
-        r = (Node *)((s8 *)r + r->size);
+    if (n->tag == tag) {
+        return n;
     }
-    for (j = 0; j < n->count; j++) {
-        r = Node_FindById(c, id);
-        if (r != NULL) return r;
-        c = (Node *)((s8 *)c + c->size);
+    if (n->tag == tag) {
+        return n;
+    }
+    cnt = n->child_count;
+    for (i = 0; i < cnt; i++) {
+        if (r->tag == tag) {
+            return r;
+        }
+        r = (StamChunk *)((s8 *)r + r->size);
+    }
+    for (j = 0; j < n->child_count; j++) {
+        r = Stam_FindChunk(c, tag);
+        if (r != NULL) {
+            return r;
+        }
+        c = (StamChunk *)((s8 *)c + c->size);
     }
     return NULL;
 }

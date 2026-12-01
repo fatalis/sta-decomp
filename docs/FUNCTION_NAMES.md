@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 96 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 184 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 722 |
-| 0 | best guess from shape and callees | 1221 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 219 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
+| 0 | best guess from shape and callees | 1176 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -35,6 +35,19 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
+| 2026-12-01 | `0014D8A0` | `FxTable_GetEntry` 0 -> `FxTable_GetFlags` 2 | returns entry i of fx_proc_flags_001F1E60, the FxProcFlags that tell Fx_UpdateEmitter which of its own steps proc i does instead |
+| 2026-12-01 | `0014D8E0` | `FxTable_CallA` 0 -> `FxTable_CallEnd` 2 | calls fx_proc_table_001F1EA0[i].end, the third slot (FxProc_NopA, FxProc_ReleaseChild, FxProc_StopLight, Proj_ReleaseEffect); Sfx_UpdateInstance calls it when it lets a particle go |
+| 2026-12-01 | `0014D940` | `FxTable_CallB` 0 -> `FxTable_CallUpdate` 2 | calls the second slot with the particle and the frame time; Fx_UpdateEmitter calls it every frame |
+| 2026-12-01 | `0014D9A0` | `FxTable_CallC` 0 -> `FxTable_CallInit` 2 | calls the first slot; Fx_SpawnParticle calls it on the new particle |
+| 2026-12-01 | `0017F890` | `UiAnim_SetColor` 0 -> `UiAnim_Set` 2 | copies a draw record and a list record into list animation i (UiAnim.draw, UiAnim.list) and sets its target to the list's position; no colour involved |
+| 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateEmitter multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
+| 2026-12-01 | `00167270` | `Sfx_SetParam180` 1 -> `Sfx_SetScale` 2 | sets that FxInstance.scale |
+| 2026-12-01 | `00167280` | `Sfx_GetParam17C` 1 -> `Sfx_GetAlpha` 2 | returns FxInstance.alpha (0x17C), which Fx_UpdateEmitter and Sfx_DrawBillboard multiply the particles' alpha by |
+| 2026-12-01 | `00167290` | `Sfx_SetParam17C` 1 -> `Sfx_SetAlpha` 2 | sets that FxInstance.alpha |
+| 2026-12-01 | `001672A0` | `Sfx_GetDataPtr` 0 -> `Sfx_GetAttack` 1 | returns &FxInstance.attack (0xE80), the record FxProc_AreaDamage hands Combat_ProcessHitWrap as the hit's source while bit b17 is set |
+| 2026-12-01 | `001672B0` | `Sfx_GetState` 0 -> `Sfx_SetAttack` 1 | copies the caller's 0x40-byte record into FxInstance.attack and sets b17; it gets nothing |
+| 2026-12-01 | `00167670` | `Sfx_SetColor` 0 -> `Sfx_SetLine` 1 | copies two points into FxInstance.line (0x150) and sets b15, which makes Fx_SpawnParticle start the particles from that line instead of the instance's shape; no colour involved |
+| 2026-12-01 | `00163C40` | `Fx_GetParentIdx` 0 -> `Fx_GetParent` 3 | returns NULL when the particle's parent index is 0xFFFF, else that particle of the pool sfx_system_sbss_00201FC0; Fx_GetWorldMatrix and Fx_GetWorldPos use the result as a particle |
 | 2026-12-01 | `00178870` | `Display_BuildProjection`, 4 -> 3 | builds a perspective matrix: unit matrix, x/y scale = screen_scale / 1024, z = (f+n)/(f-n), w = -2fn/(f-n); game_main calls it with (640, 1, 65536) |
 | 2026-12-01 | `001D3DA8` | `Mc_SetErrorStatus`, 4 -> 2 | maps an sceMcSync result to an error code in McState (0x4B6450 is McState + 0x98, the field the step functions set); called by the read and write steps after a failed sync |
 | 2026-12-01 | `001D3E30` | `Mc_StepCheck`, 4 -> 3 | state machine over sceMcGetInfo + sceMcSync that fills McState's type, free and format slots of the port/slot; command 3 of Mc_Update |
@@ -88,6 +101,55 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A1000` | `Shop_Heal` -> `Shop_BuyQuantity`, 0 -> 2 | quantity up to the stock and 99; refuses with message 160 (cannot buy more) past 99 held and 163 (not enough Cunes) |
 | 2026-12-01 | `001C7DC0` | `Player_TakeHit` -> `Player_TakeMagicHit`, 1 -> 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
 | 2026-12-01 | `001C8070` | `Player_TakeHitB` -> `Player_TakePhysicalHit`, 1 -> 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
+| 2026-12-01 | `0014DCD0` | `Node_FindById` 2 -> `Stam_FindChunk` 2 | walks a STAM file's chunk tree (StamChunk: child_offset, child_count, size to the next sibling) depth-first for a chunk tag; callers pass tags such as `STSI`, `TDIC`, `CAPS`, `TANI` |
+| 2026-12-01 | `00131180` | `SndCh_GetPosition` 1 -> `SndCh_SetRadius` 2 | copies its two floats into SndCh.inner_radius and SndCh.falloff and gets nothing |
+| 2026-12-01 | `001311E0` | `SndCh_SetPosition` 2 -> `SndCh_SetDir` 2 | copies the vector into SndCh.dir, not the position |
+| 2026-12-01 | `00131250` | `SndCh_SetRange` 0 -> `SndCh_SetDirPower` 2 | stores the float, clamped at 0, in SndCh.dir_power, the exponent of the direction term |
+| 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
+| 2026-12-01 | `0013DE50` | `Enemy_GetParamPtr290` -> `Enemy_GetMoveParams`, 1 -> 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| 2026-12-01 | `0013DE60` | `Enemy_GetParamPtr270` -> `Enemy_GetSenses`, 1 -> 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
+| 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| 2026-12-01 | `0013E070` | `Enemy_GetParamPtr10` -> `Enemy_GetAttacks`, 1 -> 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
+| 2026-12-01 | `0019FD00` | `Inventory_Sort` -> `Shop_ApplyTransaction`, 0 -> 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
+| 2026-12-01 | `001452E0` | `EnemyCmd_SetMapObjFlag` -> `EnemyCmd_RestoreHpMp`, 0 -> 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
+| 2026-12-01 | `0017D170` | `MapCmd_GetEffectState` -> `MapCmd_GetItemCount`, 0 -> 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
+| 2026-12-01 | `001444F0` | `EnemyCmd_FindSpawnPoint` -> `EnemyCmd_ChooseAttack`, 0 -> 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
+| 2026-12-01 | `001CC250` | `Equip_CheckAmmo` -> `Equip_GetMainDamageType`, 0 -> 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
+| 2026-12-01 | `001A06B0` | `Shop_Confirm` -> `Shop_ConfirmHeal`, 0 -> 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
+| 2026-12-01 | `001CC6F0` | `Equip_DamageOnHit` -> `Equip_WearWeaponOnHit`, 0 -> 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
+| 2026-12-01 | `001CC830` | `Equip_DamageArmor` -> `Equip_WearArmor`, 0 -> 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
+| 2026-12-01 | `001E1E70` | `GsText_SetBuffer` -> `GsText_SetFont`, 0 -> 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
+| 2026-12-01 | `00189020` | `MenuLayout_GetSub` -> `MenuLayout_GetGroups`, 1 -> 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
+| 2026-12-01 | `001D7AF0` | `Pad_GetButtons` -> `Pad_GetState`, 1 -> 3 | returns the slot's scePadGetState result (Pad_UpdateAll stores it; Input_Update compares it with 6, scePadStateStable) |
+| 2026-12-01 | `001D7B40` | `Pad_GetTrigger` -> `Pad_GetReqState`, 0 -> 3 | returns the slot's scePadGetReqState result, stored by Pad_UpdateAll |
+| 2026-12-01 | `001D7B90` | `Pad_GetStickLX` -> `Pad_GetHeld`, 0 -> 2 | returns the button word of the slot's read record (inverted to active high by Pad_Read) |
+| 2026-12-01 | `001D7BB8` | `Pad_GetStickLY` -> `Pad_GetPressed`, 0 -> 2 | returns the buttons that went down this frame (Pad_UpdateAll: buttons & ~previous) |
+| 2026-12-01 | `001D7BE0` | `Pad_GetStickR` -> `Pad_GetRepeated`, 0 -> 2 | returns the auto-repeat edges Pad_StepRepeat computes |
+| 2026-12-01 | `001D7E38` | `Pad_IsAnalog` -> `Pad_RequestPressure`, 1 -> 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
+| 2026-12-01 | `001E2B60` | `GsText_SetColor` -> `GsText_SetClip`, 0 -> 3 | stores its four arguments in the clip rectangle GsText_EmitGlyph tests every glyph against (GsText_Init sets it to 0, 0, 640, 448) |
+| 2026-12-01 | `001E2AB0` | `GsText_SetColorIdx` -> `GsText_SetColor`, 0 -> 3 | sets the current and the default text colour, the 0xAARRGGBB word GsText_SetVertex copies into each vertex (credits passes its RGBA bytes) |
+| 2026-12-01 | `001E2D08` | `GsText_GetColor` -> `GsText_GetAttr`, 1 -> 3 | returns the four escape attributes (colour, bold, italic, ruby) that GsText_ParseEscape updates |
+| 2026-12-01 | `001E2D38` | `GsText_SetColorQ` -> `GsText_SetAttr`, 0 -> 3 | copies the four escape attributes back into the style after GsText_ParseEscape (GsText_DrawString) |
+| 2026-12-01 | `001E2AE8` | `GsText_SetFlagA` -> `GsText_SetBold`, 0 -> 3 | sets the attribute the B/b escapes set; GsText_EmitGlyph draws each glyph twice while it is set |
+| 2026-12-01 | `001E2AF8` | `GsText_SetFlagB` -> `GsText_SetItalic`, 0 -> 3 | sets the attribute the I/i escapes set; GsText_EmitGlyph shifts the top vertices by it times the slant |
+| 2026-12-01 | `001E2B08` | `GsText_SetFlagC` -> `GsText_SetRuby`, 0 -> 3 | sets the attribute the R/r escapes set; GsText_EmitGlyph then draws above the last glyph at the ruby scale without advancing the pen, and GsText_Measure skips the glyph |
+| 2026-12-01 | `001E2A48` | `GsText_SetScaleVec` -> `GsText_SetRubyScale`, 0 -> 3 | sets the two factors GsText_EmitGlyph multiplies into the scale only for ruby glyphs (GsText_ResetState: 1/3) |
+| 2026-12-01 | `001E2A08` | `GsText_SetPriority` -> `GsText_SetEscapeChar`, 0 -> 3 | sets the character GsText_ParseEscape takes as the start of an escape (GsText_Init passes '#') |
+| 2026-12-01 | `001E2AC8` | `GsText_SetLineHeight` -> `GsText_SetItalicSlant`, 0 -> 3 | sets the value GsText_EmitGlyph multiplies by the italic flag and the x scale to shift the top of each glyph |
+| 2026-12-01 | `001E2A18` | `GsText_SetSpacing` -> `GsText_SetLineSpacing`, 0 -> 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
+| 2026-12-01 | `001E2610` | `GsText_PrintId` -> `GsText_Print`, 0 -> 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
+| 2026-12-01 | `001E26F8` | `GsText_PrintIdAt` -> `GsText_PrintAt`, 0 -> 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
+| 2026-12-01 | `00131520` | `Snd_PlaySeVolPan` -> `Snd_PlaySeAtHandle`, 1 -> 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
+| 2026-12-01 | `0015A2F0` | `File_GetSize` -> `File_GetEntry`, 1 -> 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| 2026-12-01 | `0015A350` | `File_GetOffset` -> `File_GetSize`, 0 -> 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
+| 2026-12-01 | `0015A300` | `File_GetSectorOrSize` -> `File_GetBufSize`, 0 -> 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
+| 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
+| 2026-12-01 | `001D9EA0` | `Se_SetMode` -> `Se_SetSpuBase`, 0 -> 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
+| 2026-12-01 | `001AA130` | `MapState_IncVisits` -> `MapState_AddKill`, 0 -> 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
+| 2026-12-01 | `001A9FF0` | `MapState_GetKillCount` -> `MapState_GetBestKills`, 0 -> 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| 2026-12-01 | `001AA090` | `MapState_GetBestKillRate` -> `MapState_GetKills`, 0 -> 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| 2026-12-01 | `001B77A0` | `MapObj_GetNode` -> `MapObj_FindEntry`, 0 -> 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 
 ## Functions
 
@@ -189,16 +251,16 @@ A certainty change without a rename is logged the same way.
 | `00131060` | SndCh_IsPlaying | 1 |  |
 | `001310B0` | SndCh_SetVolume | 2 |  |
 | `00131130` | SndCh_SetPitch | 1 |  |
-| `00131180` | SndCh_GetPosition | 1 |  |
-| `001311E0` | SndCh_SetPosition | 2 |  |
-| `00131250` | SndCh_SetRange | 0 |  |
+| `00131180` | SndCh_SetRadius | 2 |  |
+| `001311E0` | SndCh_SetDir | 2 |  |
+| `00131250` | SndCh_SetDirPower | 2 |  |
 | `001312C0` | SndCh_SetFalloff | 0 |  |
 | `00131330` | SndCh_SetPositionStatic | 1 |  |
 | `001313A0` | Snd_RequestStopAll | 1 |  |
 | `001313C0` | Snd_SetMasterVolume | 1 |  |
 | `00131440` | SndCh_Stop | 2 |  |
 | `001314A0` | SndCh_StopNow | 1 |  |
-| `00131520` | Snd_PlaySeVolPan | 1 |  |
+| `00131520` | Snd_PlaySeAtHandle | 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
 | `00131560` | Snd_PlaySeAttached | 1 |  |
 | `001315A0` | Snd_PlaySeAt | 2 |  |
 | `00131600` | Snd_PlaySe | 3 |  |
@@ -296,11 +358,11 @@ A certainty change without a rename is logged the same way.
 | `0013DD40` | Enemy_GetParam298 | 1 |  |
 | `0013DD50` | Enemy_GetParamAngles | 0 |  |
 | `0013DE20` | Enemy_GetTurnRateRad | 1 |  |
-| `0013DE50` | Enemy_GetParamPtr290 | 1 |  |
-| `0013DE60` | Enemy_GetParamPtr270 | 1 |  |
+| `0013DE50` | Enemy_GetMoveParams | 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| `0013DE60` | Enemy_GetSenses | 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
 | `0013DE70` | Enemy_ScaleStats | 0 |  |
-| `0013E060` | Enemy_GetParamPtr210 | 1 |  |
-| `0013E070` | Enemy_GetParamPtr10 | 1 |  |
+| `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | `0013E080` | Enemy_GetParamByte6 | 1 |  |
 | `0013E090` | Enemy_PlayModelAnim | 0 |  |
 | `0013E0B0` | Enemy_GetModelField8 | 0 |  |
@@ -521,7 +583,7 @@ A certainty change without a rename is logged the same way.
 | `00144420` | EnemyCmd_ClampHpFromFlag | 1 |  |
 | `00144490` | EnemyCmd_StoreHpToFlag | 1 |  |
 | `001444E0` | EnemyCmd_Set5B1b4 | 1 |  |
-| `001444F0` | EnemyCmd_FindSpawnPoint | 0 |  |
+| `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
 | `00144960` | EnemyCmd_Set5B2b4 | 1 |  |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
 | `00144A00` | EnemyCmd_SpawnEffect | 0 |  |
@@ -560,7 +622,7 @@ A certainty change without a rename is logged the same way.
 | `00145290` | EnemyCmd_SetMode | 1 |  |
 | `001452A0` | EnemyCmd_SelectMotionB | 1 |  |
 | `001452C0` | EnemyCmd_Set609 | 1 |  |
-| `001452E0` | EnemyCmd_SetMapObjFlag | 0 |  |
+| `001452E0` | EnemyCmd_RestoreHpMp | 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetModelPos | 0 |  |
 | `001454E0` | EnemyCmd_SpawnItem | 0 |  |
@@ -648,10 +710,10 @@ A certainty change without a rename is logged the same way.
 | `0014D410` | FxProc_InitTowardEnemy | 0 |  |
 | `0014D4A0` | FxProc_SeekEnemyInCone | 0 |  |
 | `0014D700` | FxProc_InitSeekCone | 0 |  |
-| `0014D8A0` | FxTable_GetEntry | 0 |  |
-| `0014D8E0` | FxTable_CallA | 0 |  |
-| `0014D940` | FxTable_CallB | 0 |  |
-| `0014D9A0` | FxTable_CallC | 0 |  |
+| `0014D8A0` | FxTable_GetFlags | 2 |  |
+| `0014D8E0` | FxTable_CallEnd | 2 |  |
+| `0014D940` | FxTable_CallUpdate | 2 |  |
+| `0014D9A0` | FxTable_CallInit | 2 |  |
 | `0014DA00` | FxProc_NopA | 2 |  |
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |
@@ -672,7 +734,7 @@ A certainty change without a rename is logged the same way.
 | `0014DC10` | Res_Free | 0 |  |
 | `0014DC50` | Res_Read | 1 |  |
 | `0014DC70` | Res_Open | 0 |  |
-| `0014DCD0` | Node_FindById | 2 |  |
+| `0014DCD0` | Stam_FindChunk | 2 |  |
 | `0014DDE0` | Coll_RayVsMesh | 1 |  |
 | `0014E230` | Coll_CapsuleVsMesh | 1 |  |
 | `0014E680` | Coll_SphereVsMesh | 1 |  |
@@ -772,9 +834,9 @@ A certainty change without a rename is logged the same way.
 | `00159D10` | File_HashName | 3 |  |
 | `00159DD0` | Arc_LoadFile | 2 |  |
 | `0015A080` | Arc_LoadFileTo | 1 |  |
-| `0015A2F0` | File_GetSize | 1 |  |
-| `0015A300` | File_GetSectorOrSize | 0 |  |
-| `0015A350` | File_GetOffset | 0 |  |
+| `0015A2F0` | File_GetEntry | 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| `0015A300` | File_GetBufSize | 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| `0015A350` | File_GetSize | 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
 | `0015A3A0` | File_WaitRead | 1 |  |
 | `0015A470` | File_Read | 2 |  |
 | `0015AB80` | File_Close | 2 |  |
@@ -856,7 +918,7 @@ A certainty change without a rename is logged the same way.
 | `001631E0` | Fx_EvalCurveVec | 1 |  |
 | `00163700` | Fx_EvalCurve | 1 |  |
 | `00163A10` | Fx_RandomInSphere | 0 |  |
-| `00163C40` | Fx_GetParentIdx | 0 |  |
+| `00163C40` | Fx_GetParent | 3 |  |
 | `00163C80` | Fx_GetWorldMatrix | 1 |  |
 | `00163D90` | Fx_GetWorldPos | 1 |  |
 | `00163FF0` | Fx_DrawSprites | 0 |  |
@@ -908,18 +970,18 @@ A certainty change without a rename is logged the same way.
 | `00167030` | Sfx_Release | 1 |  |
 | `001670E0` | Sfx_Free | 1 |  |
 | `00167240` | Sfx_RequestStop | 1 |  |
-| `00167260` | Sfx_GetParam180 | 1 |  |
-| `00167270` | Sfx_SetParam180 | 1 |  |
-| `00167280` | Sfx_GetParam17C | 1 |  |
-| `00167290` | Sfx_SetParam17C | 1 |  |
-| `001672A0` | Sfx_GetDataPtr | 0 |  |
-| `001672B0` | Sfx_GetState | 0 |  |
+| `00167260` | Sfx_GetScale | 2 |  |
+| `00167270` | Sfx_SetScale | 2 |  |
+| `00167280` | Sfx_GetAlpha | 2 |  |
+| `00167290` | Sfx_SetAlpha | 2 |  |
+| `001672A0` | Sfx_GetAttack | 1 |  |
+| `001672B0` | Sfx_SetAttack | 1 |  |
 | `00167310` | Sfx_AimMatrix | 0 |  |
 | `00167580` | Sfx_ReleaseOwned | 0 |  |
 | `001675D0` | Sfx_GetOwner | 1 |  |
 | `00167600` | Sfx_SetOwner | 1 |  |
 | `00167640` | Sfx_SetFlag | 0 |  |
-| `00167670` | Sfx_SetColor | 0 |  |
+| `00167670` | Sfx_SetLine | 1 |  |
 | `001676E0` | Sfx_GetMatrix | 1 |  |
 | `00167710` | Sfx_SetPosition | 1 |  |
 | `00167740` | Sfx_SetMatrixOrAim | 0 |  |
@@ -1123,7 +1185,7 @@ A certainty change without a rename is logged the same way.
 | `0017D000` | MapCmd_GetDistToObject | 0 |  |
 | `0017D0E0` | MapCmd_GetPlayerFlag | 0 |  |
 | `0017D130` | MapCmd_GetEquip | 0 |  |
-| `0017D170` | MapCmd_GetEffectState | 0 |  |
+| `0017D170` | MapCmd_GetItemCount | 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
 | `0017D1C0` | MapCmd_CopyVar | 0 |  |
 | `0017D240` | MapCmd_GetPlayerRot | 1 |  |
 | `0017D300` | MapCmd_GetPlayerVarB | 0 |  |
@@ -1169,7 +1231,7 @@ A certainty change without a rename is logged the same way.
 | `0017F650` | UiAnim_Bind | 1 |  |
 | `0017F7C0` | UiAnim_SetVisible | 1 |  |
 | `0017F840` | UiAnim_Get | 1 |  |
-| `0017F890` | UiAnim_SetColor | 0 |  |
+| `0017F890` | UiAnim_Set | 2 |  |
 | `0017F990` | UiAnim_Draw | 0 |  |
 | `0017FF70` | Movie_Play | 2 |  |
 | `00180110` | Movie_Stop | 0 |  |
@@ -1248,7 +1310,7 @@ A certainty change without a rename is logged the same way.
 | `00188F80` | Menu_ResetTimers | 0 |  |
 | `00188FF0` | Save_GetSlotInfo | 0 |  |
 | `00189000` | Menu_GetStateBuf | 0 |  |
-| `00189020` | MenuLayout_GetSub | 1 |  |
+| `00189020` | MenuLayout_GetGroups | 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
 | `00189050` | MenuLayout_Get | 1 |  |
 | `00189080` | Menu_FreeSystemRes | 0 |  |
 | `001891C0` | Menu_LoadSystemRes | 0 |  |
@@ -1463,9 +1525,9 @@ A certainty change without a rename is logged the same way.
 | `0019F690` | Notify_DrawItemCountB | 0 |  |
 | `0019F890` | Notify_DrawGold | 0 |  |
 | `0019FA00` | Notify_DrawItemGold | 0 |  |
-| `0019FD00` | Inventory_Sort | 0 |  |
+| `0019FD00` | Shop_ApplyTransaction | 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
 | `001A03C0` | Shop_ConfirmRepair | 2 | prices the repair from the durability lost (doubled for a broken item) and checks it against the player's HP; message 164 (not enough HP) |
-| `001A06B0` | Shop_Confirm | 0 |  |
+| `001A06B0` | Shop_ConfirmHeal | 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
 | `001A0850` | Shop_WithdrawQuantity | 2 | quantity up to the stored count; refuses with message 162 (cannot receive more) past 99 held |
 | `001A0B00` | Shop_DepositQuantity | 2 | quantity up to the held count; refuses with message 161 (cannot deposit more) past 99 stored |
 | `001A0DB0` | Shop_ConfirmSell | 2 | prices the sale (ItemDefinition + 7 per unit, 5 or 1 in special cases) and refuses with message 165 (too many Cunes) past 99 |
@@ -1579,9 +1641,9 @@ A certainty change without a rename is logged the same way.
 | `001A9F10` | Bestiary_SetSeen | 1 |  |
 | `001A9F60` | Bestiary_IsKilled | 1 |  |
 | `001A9FA0` | Bestiary_SetKilled | 1 |  |
-| `001A9FF0` | MapState_GetKillCount | 0 |  |
-| `001AA090` | MapState_GetBestKillRate | 0 |  |
-| `001AA130` | MapState_IncVisits | 0 |  |
+| `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
 | `001AA1E0` | MapState_GetCounter | 0 |  |
 | `001AA2A0` | MapState_IncCounter | 0 |  |
 | `001AA440` | MapState_IsVisited | 1 |  |
@@ -1720,7 +1782,7 @@ A certainty change without a rename is logged the same way.
 | `001B7480` | MapObj_GetAnimFrame | 1 |  |
 | `001B7610` | MapObj_GetAnimFrameB | 1 |  |
 | `001B76C0` | MapObj_GetNodeFlags | 0 |  |
-| `001B77A0` | MapObj_GetNode | 0 |  |
+| `001B77A0` | MapObj_FindEntry | 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 | `001B7840` | MapObj_GetNodeIndex | 0 |  |
 | `001B78D0` | MapObj_SetNodeMatrix | 0 |  |
 | `001B7A30` | MapObj_SetNodeMatrixB | 0 |  |
@@ -1874,13 +1936,13 @@ A certainty change without a rename is logged the same way.
 | `001CBED0` | Inventory_ChangeCount | 1 |  |
 | `001CC060` | Inventory_GetFlag | 0 |  |
 | `001CC0C0` | Inventory_CountItem | 0 |  |
-| `001CC250` | Equip_CheckAmmo | 0 |  |
+| `001CC250` | Equip_GetMainDamageType | 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
 | `001CC390` | Item_GetMotionId | 0 |  |
 | `001CC3F0` | Inventory_GetEntry | 1 |  |
 | `001CC450` | Equip_WearRing | 2 | wears the item in slot 6 (the ring) by + 0x3F * (1 - 0.0007 * Concentration) and unequips broken items |
 | `001CC5E0` | Equip_WearActiveWeapon | 2 | wears the weapon in the active hand (slot by bit 0 of PlayerData + 0x94) by 1 and unequips broken items |
-| `001CC6F0` | Equip_DamageOnHit | 0 |  |
-| `001CC830` | Equip_DamageArmor | 0 |  |
+| `001CC6F0` | Equip_WearWeaponOnHit | 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
+| `001CC830` | Equip_WearArmor | 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
 | `001CCC10` | Equip_AddWear | 3 | adds wear to an item, takes one durability point per ItemDefinition + 0x3E of it, keeps the remainder, returns whether the item broke |
 | `001CCD30` | Equip_GetSlotEntry | 0 |  |
 | `001CCD90` | Equip_GetSlotItem | 1 |  |
@@ -1975,13 +2037,13 @@ A certainty change without a rename is logged the same way.
 | `001D7290` | Pad_Init | 3 |  |
 | `001D72F8` | Pad_PortOpen | 3 |  |
 | `001D7350` | Pad_UpdateAll | 3 |  |
-| `001D7AF0` | Pad_GetButtons | 1 |  |
+| `001D7AF0` | Pad_GetState | 3 | returns the slot's scePadGetState result (Pad_UpdateAll stores it; Input_Update compares it with 6, scePadStateStable) |
 | `001D7B18` | Pad_GetMode | 0 |  |
-| `001D7B40` | Pad_GetTrigger | 0 |  |
+| `001D7B40` | Pad_GetReqState | 3 | returns the slot's scePadGetReqState result, stored by Pad_UpdateAll |
 | `001D7B68` | Pad_GetRecord | 1 |  |
-| `001D7B90` | Pad_GetStickLX | 0 |  |
-| `001D7BB8` | Pad_GetStickLY | 0 |  |
-| `001D7BE0` | Pad_GetStickR | 0 |  |
+| `001D7B90` | Pad_GetHeld | 2 | returns the button word of the slot's read record (inverted to active high by Pad_Read) |
+| `001D7BB8` | Pad_GetPressed | 2 | returns the buttons that went down this frame (Pad_UpdateAll: buttons & ~previous) |
+| `001D7BE0` | Pad_GetRepeated | 2 | returns the auto-repeat edges Pad_StepRepeat computes |
 | `001D7C08` | Pad_SetRepeat | 3 |  |
 | `001D7C80` | Pad_ClearRepeat | 3 |  |
 | `001D7CB8` | Pad_SetActBuffer | 1 |  |
@@ -1990,7 +2052,7 @@ A certainty change without a rename is logged the same way.
 | `001D7D90` | Pad_SetEnabled | 0 |  |
 | `001D7DB8` | Pad_RequestDigital | 3 |  |
 | `001D7DE8` | Pad_RequestAnalog | 3 |  |
-| `001D7E38` | Pad_IsAnalog | 1 |  |
+| `001D7E38` | Pad_RequestPressure | 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
 | `001D7E90` | Pad_GetConnected | 1 |  |
 | `001D7EC0` | SndDrv_CallRpcSyncWait | 2 |  |
 | `001D7FD0` | SndDrv_CallRpcSyncWaitB | 2 |  |
@@ -2040,7 +2102,7 @@ A certainty change without a rename is logged the same way.
 | `001D9BC0` | Bgm_DmaChunk | 0 |  |
 | `001D9DC0` | Bgm_RpcCallback | 0 |  |
 | `001D9E30` | Se_FlushQueue | 0 |  |
-| `001D9EA0` | Se_SetMode | 0 |  |
+| `001D9EA0` | Se_SetSpuBase | 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
 | `001D9EC0` | Se_SetMasterVolume | 0 |  |
 | `001D9EE0` | Se_StopGroup | 0 |  |
 | `001D9F00` | Se_GetFlag | 0 |  |
@@ -2052,7 +2114,7 @@ A certainty change without a rename is logged the same way.
 | `001DA530` | Se_StopVoice | 0 |  |
 | `001DA620` | Se_SetVoiceParams | 0 |  |
 | `001DA720` | Se_SetPortVolume | 0 |  |
-| `001DA7D0` | Se_RegisterBank | 0 |  |
+| `001DA7D0` | Se_FreeSfx | 2 |  |
 | `001DA840` | Se_RegisterSfx | 0 |  |
 | `001DA8F0` | Se_SetPortParam | 0 |  |
 | `001DA920` | Se_FreeBank | 1 |  |
@@ -2152,9 +2214,9 @@ A certainty change without a rename is logged the same way.
 | `001E0F30` | GlowFx_SetParams | 0 |  |
 | `001E1050` | GlowFx_Start | 0 |  |
 | `001E1200` | GlowFx_Init | 0 |  |
-| `001E1250` | MapSe_StreamUpdate | 0 |  |
+| `001E1250` | ImageLoader_Update | 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 | `001E1570` | ImageLoader_Request | 1 |  |
-| `001E1760` | ImageLoader_SetFlag | 0 |  |
+| `001E1760` | ImageLoader_SetPool | 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | `001E1770` | ImageLoader_Init | 0 |  |
 | `001E1810` | MapSe_BindBank | 0 |  |
 | `001E19A0` | MapSe_LoadTask | 1 |  |
@@ -2164,7 +2226,7 @@ A certainty change without a rename is logged the same way.
 | `001E1D70` | MapSe_Init | 0 |  |
 | `001E1E08` | GsText_Alloc | 0 |  |
 | `001E1E50` | AlignUp | 3 |  |
-| `001E1E70` | GsText_SetBuffer | 0 |  |
+| `001E1E70` | GsText_SetFont | 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
 | `001E1E80` | GsText_SetQword | 0 |  |
 | `001E1EA8` | GsText_SetFlag | 0 |  |
 | `001E1EE0` | GsText_PackColor | 0 |  |
@@ -2180,27 +2242,27 @@ A certainty change without a rename is logged the same way.
 | `001E2430` | GsText_End | 1 |  |
 | `001E24A0` | GsText_Kick | 1 |  |
 | `001E2578` | GsText_Printf | 1 |  |
-| `001E2610` | GsText_PrintId | 0 |  |
+| `001E2610` | GsText_Print | 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
 | `001E2650` | GsText_PrintfAt | 1 |  |
-| `001E26F8` | GsText_PrintIdAt | 0 |  |
+| `001E26F8` | GsText_PrintAt | 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
 | `001E2748` | GsText_DrawString | 2 |  |
-| `001E2A08` | GsText_SetPriority | 0 |  |
-| `001E2A18` | GsText_SetSpacing | 0 |  |
+| `001E2A08` | GsText_SetEscapeChar | 3 | sets the character GsText_ParseEscape takes as the start of an escape (GsText_Init passes '#') |
+| `001E2A18` | GsText_SetLineSpacing | 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
 | `001E2A28` | GsText_SetScale | 1 |  |
-| `001E2A48` | GsText_SetScaleVec | 0 |  |
+| `001E2A48` | GsText_SetRubyScale | 3 | sets the two factors GsText_EmitGlyph multiplies into the scale only for ruby glyphs (GsText_ResetState: 1/3) |
 | `001E2A68` | GsText_SetScaleUniform | 0 |  |
-| `001E2AB0` | GsText_SetColorIdx | 0 |  |
-| `001E2AC8` | GsText_SetLineHeight | 0 |  |
+| `001E2AB0` | GsText_SetColor | 3 | sets the current and the default text colour, the 0xAARRGGBB word GsText_SetVertex copies into each vertex (credits passes its RGBA bytes) |
+| `001E2AC8` | GsText_SetItalicSlant | 3 | sets the value GsText_EmitGlyph multiplies by the italic flag and the x scale to shift the top of each glyph |
 | `001E2AD8` | GsText_SetAlign | 0 |  |
-| `001E2AE8` | GsText_SetFlagA | 0 |  |
-| `001E2AF8` | GsText_SetFlagB | 0 |  |
-| `001E2B08` | GsText_SetFlagC | 0 |  |
+| `001E2AE8` | GsText_SetBold | 3 | sets the attribute the B/b escapes set; GsText_EmitGlyph draws each glyph twice while it is set |
+| `001E2AF8` | GsText_SetItalic | 3 | sets the attribute the I/i escapes set; GsText_EmitGlyph shifts the top vertices by it times the slant |
+| `001E2B08` | GsText_SetRuby | 3 | sets the attribute the R/r escapes set; GsText_EmitGlyph then draws above the last glyph at the ruby scale without advancing the pen, and GsText_Measure skips the glyph |
 | `001E2B18` | GsText_SetPos | 1 |  |
 | `001E2B40` | GsText_GetPos | 1 |  |
-| `001E2B60` | GsText_SetColor | 0 |  |
+| `001E2B60` | GsText_SetClip | 3 | stores its four arguments in the clip rectangle GsText_EmitGlyph tests every glyph against (GsText_Init sets it to 0, 0, 640, 448) |
 | `001E2B88` | GsText_Measure | 2 |  |
-| `001E2D08` | GsText_GetColor | 1 |  |
-| `001E2D38` | GsText_SetColorQ | 0 |  |
+| `001E2D08` | GsText_GetAttr | 3 | returns the four escape attributes (colour, bold, italic, ruby) that GsText_ParseEscape updates |
+| `001E2D38` | GsText_SetAttr | 3 | copies the four escape attributes back into the style after GsText_ParseEscape (GsText_DrawString) |
 | `001E2D70` | GsText_ParseEscape | 1 |  |
 | `001E2E78` | GsText_ParseHex | 0 |  |
 | `001E2FF8` | HexDigit | 3 |  |

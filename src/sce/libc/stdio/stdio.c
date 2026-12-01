@@ -1,4 +1,3 @@
-/* libc.a member stdio.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
@@ -8,9 +7,8 @@
 #define __SOFF 0x1000
 #define SEEK_END 2
 
-int __sread(void *cookie, char *buf, int n)
-{
-    Fil *fp = (Fil *)cookie;
+int __sread(void *cookie, char *buf, int n) {
+    FILE *fp = (FILE *)cookie;
     int ret;
 
     ret = _read_r(fp->data, fp->file, buf, n);
@@ -22,9 +20,8 @@ int __sread(void *cookie, char *buf, int n)
     return ret;
 }
 
-int __swrite(void *cookie, const char *buf, int n)
-{
-    Fil *fp = (Fil *)cookie;
+int __swrite(void *cookie, const char *buf, int n) {
+    FILE *fp = (FILE *)cookie;
 
     if (fp->flags & __SAPP) {
         (void)_lseek_r(fp->data, fp->file, 0, SEEK_END);
@@ -33,9 +30,8 @@ int __swrite(void *cookie, const char *buf, int n)
     return _write_r(fp->data, fp->file, buf, n);
 }
 
-long __sseek(void *cookie, long offset, int whence)
-{
-    Fil *fp = (Fil *)cookie;
+long __sseek(void *cookie, long offset, int whence) {
+    FILE *fp = (FILE *)cookie;
     long ret;
 
     ret = _lseek_r(fp->data, fp->file, offset, whence);
@@ -48,9 +44,8 @@ long __sseek(void *cookie, long offset, int whence)
     return ret;
 }
 
-int __sclose(void *cookie)
-{
-    Fil *fp = (Fil *)cookie;
+int __sclose(void *cookie) {
+    FILE *fp = (FILE *)cookie;
 
     return _close_r(fp->data, fp->file);
 }

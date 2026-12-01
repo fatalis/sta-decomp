@@ -1,13 +1,7 @@
-/* libvu0.a.  The archive's member boundaries in this build are not known,
- * so this file is the archive's whole run. */
 #include <eeregs.h>
 #include <libvu0.h>
-#include <libvu0_internal.h>
 
-/* VU0 / COP2 macro-mode opcodes, one instruction per __asm__ block, defined
-   in this file (the game tree has its own copy in
-   ico2/common/include/typedef.h).  Operands are unprefixed register numbers;
-   the macro builds the asm text by stringify-and-paste. */
+/* VU0 macro-mode instructions, one per asm statement */
 #define VU0_MEM(insn) __asm__ __volatile__(insn : : : "memory")
 #define VU0_REG(insn) __asm__ __volatile__(insn)
 #define VU0_LSV(mnem, vf, off, base) VU0_MEM(#mnem " $vf" #vf ", " #off "($" #base ")")
@@ -27,10 +21,7 @@
 #define VU0_NOREORDER_BEGIN() __asm__ __volatile__(".set noreorder")
 #define VU0_NOREORDER_END() __asm__ __volatile__(".set reorder")
 
-typedef unsigned int u128 __attribute__((mode(TI)));
-
-void sceVu0ApplyMatrix(void *dst, void *m, void *v)
-{
+void sceVu0ApplyMatrix(sceVu0FVECTOR dst, sceVu0FMATRIX m, sceVu0FVECTOR v) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x10, 5);
     VU0_LSV(lqc2, 6, 0x20, 5);
@@ -43,8 +34,7 @@ void sceVu0ApplyMatrix(void *dst, void *m, void *v)
     VU0_LSV(sqc2, 9, 0x0, 4);
 }
 
-void sceVu0MulMatrix(void *dst, void *m0, void *m1)
-{
+void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX m0, sceVu0FMATRIX m1) {
     __asm__ __volatile__(".set noreorder\n"
                          "lqc2 $vf4, 0x0($5)\n"
                          "lqc2 $vf5, 0x10($5)\n"
@@ -62,12 +52,13 @@ void sceVu0MulMatrix(void *dst, void *m0, void *m1)
                          "addi $6, $6, 0x10\n"
                          "bne $0, $7, 1b\n"
                          "addi $4, $4, 0x10\n"
-                         ".set reorder\n" ::
-                             : "$7", "memory");
+                         ".set reorder\n"
+            :
+            :
+            : "$7", "memory");
 }
 
-void sceVu0OuterProduct(void *dst, void *a, void *b)
-{
+void sceVu0OuterProduct(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_V3OP_ACC(vopmula.xyz, 4, 5);
@@ -76,9 +67,9 @@ void sceVu0OuterProduct(void *dst, void *a, void *b)
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-float sceVu0InnerProduct(void *a, void *b)
-{
+float sceVu0InnerProduct(sceVu0FVECTOR a, sceVu0FVECTOR b) {
     float ret;
+
     __asm__ __volatile__(".set noreorder\n"
                          "lqc2 $vf4, 0x0($4)\n"
                          "lqc2 $vf5, 0x0($5)\n"
@@ -88,12 +79,13 @@ float sceVu0InnerProduct(void *a, void *b)
                          "qmfc2.ni $2, $vf5\n"
                          "mtc1 $2, %0\n"
                          ".set reorder\n"
-                         : "=f"(ret)::"$2");
+            : "=f"(ret)
+            :
+            : "$2");
     return ret;
 }
 
-void sceVu0Normalize(void *dst, void *src)
-{
+void sceVu0Normalize(sceVu0FVECTOR dst, sceVu0FVECTOR src) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_REG("vmul.xyz $vf5, $vf4, $vf4");
     VU0_REG("vaddy.x $vf5, $vf5, $vf5y");
@@ -101,7 +93,7 @@ void sceVu0Normalize(void *dst, void *src)
     VU0_REG(".word 0x4A0503BD");
     VU0_WAIT();
     VU0_REG("vaddq.x $vf5, $vf0, Q");
-    VU0_REG("vnop"); /* STA: SDK 2.5 adds two vnops before the vdiv */
+    VU0_REG("vnop");
     VU0_REG("vnop");
     VU0_REG("vdiv Q, $vf0w, $vf5x");
     VU0_REG("vsub.xyzw $vf6, $vf0, $vf0");
@@ -138,7 +130,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .align 3\n"
         "    .set noat\n"
@@ -178,8 +169,7 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void sceVu0DivVector(void *dst, void *src, float q)
-{
+void sceVu0DivVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float q) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_NOREORDER_BEGIN();
     VU0_MFC1(8, 12);
@@ -191,8 +181,7 @@ void sceVu0DivVector(void *dst, void *src, float q)
     VU0_LSV(sqc2, 4, 0x0, 4);
 }
 
-void sceVu0DivVectorXYZ(void *dst, void *src, float q)
-{
+void sceVu0DivVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src, float q) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_NOREORDER_BEGIN();
     VU0_MFC1(8, 12);
@@ -204,8 +193,7 @@ void sceVu0DivVectorXYZ(void *dst, void *src, float q)
     VU0_LSV(sqc2, 4, 0x0, 4);
 }
 
-void sceVu0InterVector(void *dst, void *a, void *b, float t)
-{
+void sceVu0InterVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, float t) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_NOREORDER_BEGIN();
@@ -219,41 +207,38 @@ void sceVu0InterVector(void *dst, void *a, void *b, float t)
     VU0_LSV(sqc2, 9, 0x0, 4);
 }
 
-void sceVu0AddVector(void *dst, void *a, void *b)
-{
+void sceVu0AddVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_V3OP(vadd.xyzw, 6, 4, 5);
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-void sceVu0SubVector(void *dst, void *a, void *b)
-{
+void sceVu0SubVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_V3OP(vsub.xyzw, 6, 4, 5);
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-void sceVu0MulVector(void *dst, void *a, void *b)
-{
+void sceVu0MulVector(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_V3OP(vmul.xyzw, 6, 4, 5);
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-void sceVu0ScaleVector(void *dst, void *src, float scale)
-{
+void sceVu0ScaleVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale) {
     VU0_LSV(lqc2, 4, 0x0, 5);
-    __asm__ __volatile__(".set noreorder\n mfc1 $8,$f12\n qmtc2.ni $8,$vf5\n .set reorder" ::
-                             : "memory");
+    __asm__ __volatile__(".set noreorder\n mfc1 $8,$f12\n qmtc2.ni $8,$vf5\n .set reorder"
+            :
+            :
+            : "memory");
     VU0_V3OP_BC(vmulx.xyzw, 6, 4, 5, x);
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-void sceVu0TransMatrix(void *dst, void *src, void *tv)
-{
+void sceVu0TransMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src, sceVu0FVECTOR tv) {
     VU0_LSV(lqc2, 4, 0x0, 6);
     VU0_LSV(lqc2, 5, 0x30, 5);
     VU0_LSGP(lq, 7, 0x0, 5);
@@ -280,7 +265,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .align 3\n"
         "    .set noat\n"
@@ -302,36 +286,31 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void sceVu0FTOI4Vector(void *dst, void *src)
-{
+void sceVu0FTOI4Vector(sceVu0IVECTOR dst, sceVu0FVECTOR src) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_V2OP(vftoi4.xyzw, 5, 4);
     VU0_LSV(sqc2, 5, 0x0, 4);
 }
 
-void sceVu0FTOI0Vector(void *dst, void *src)
-{
+void sceVu0FTOI0Vector(sceVu0IVECTOR dst, sceVu0FVECTOR src) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_V2OP(vftoi0.xyzw, 5, 4);
     VU0_LSV(sqc2, 5, 0x0, 4);
 }
 
-void sceVu0ITOF4Vector(void *dst, void *src)
-{
+void sceVu0ITOF4Vector(sceVu0FVECTOR dst, sceVu0IVECTOR src) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_V2OP(vitof4.xyzw, 5, 4);
     VU0_LSV(sqc2, 5, 0x0, 4);
 }
 
-void sceVu0ITOF0Vector(void *dst, void *src)
-{
+void sceVu0ITOF0Vector(sceVu0FVECTOR dst, sceVu0IVECTOR src) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_V2OP(vitof0.xyzw, 5, 4);
     VU0_LSV(sqc2, 5, 0x0, 4);
 }
 
-void sceVu0UnitMatrix(void *m)
-{
+void sceVu0UnitMatrix(sceVu0FMATRIX m) {
     __asm__ __volatile__("vsub.xyzw $vf4, $vf0, $vf0\n"
                          "vadd.w $vf4, $vf4, $vf0\n"
                          "vmr32.xyzw $vf5, $vf4\n"
@@ -341,15 +320,15 @@ void sceVu0UnitMatrix(void *m)
                          "sqc2 $vf5, 0x20($4)\n"
                          "sqc2 $vf6, 0x10($4)\n"
                          "sqc2 $vf7, 0x0($4)\n"
-                         :
-                         :
-                         : "memory");
+            :
+            :
+            : "memory");
 }
 
 /* _sceVu0ecossin's polynomial: the odd Taylor coefficients 1/9!, -1/7!,
    1/5! and -1/3!, loaded whole with lqc2, so the array is 16-aligned. */
-static sceVu0FVECTOR sceVu0SinCoeff /* derived name */ = {2.601887e-06f, -0.00019807414f,
-                                                          0.0083330255f, -0.16666657f};
+static sceVu0FVECTOR sceVu0SinCoeff = { 2.601887e-06f, -0.00019807414f, 0.0083330255f,
+    -0.16666657f };
 
 __asm__(".section .text\n"
         "    .set noat\n"
@@ -393,7 +372,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -452,7 +430,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -511,7 +488,6 @@ __asm__(".section .text\n"
         "    .size _RotMatrixX_02, . - _RotMatrixX_02\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -571,15 +547,13 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void sceVu0RotMatrix(void *dst, void *src, float *fa)
-{
+void sceVu0RotMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src, sceVu0FVECTOR fa) {
     sceVu0RotMatrixZ(dst, src, fa[2]);
     sceVu0RotMatrixY(dst, dst, fa[1]);
     sceVu0RotMatrixX(dst, dst, fa[0]);
 }
 
-void sceVu0ClampVector(void *dst, void *src, float min, float max)
-{
+void sceVu0ClampVector(sceVu0FVECTOR dst, sceVu0FVECTOR src, float min, float max) {
     VU0_MFC1(8, 12);
     VU0_MFC1(9, 13);
     VU0_LSV(lqc2, 6, 0x0, 5);
@@ -590,75 +564,74 @@ void sceVu0ClampVector(void *dst, void *src, float min, float max)
     VU0_LSV(sqc2, 6, 0x0, 4);
 }
 
-void sceVu0CameraMatrix(void *m, void *p, void *zd, void *yd)
-{
-    char buf[0x50];
+void sceVu0CameraMatrix(sceVu0FMATRIX m, sceVu0FVECTOR p, sceVu0FVECTOR zd, sceVu0FVECTOR yd) {
+    sceVu0FVECTOR buf[5];
+
     sceVu0UnitMatrix(buf);
-    sceVu0OuterProduct(buf + 0x40, yd, zd);
-    sceVu0Normalize(buf, buf + 0x40);
-    sceVu0Normalize(buf + 0x20, zd);
-    sceVu0OuterProduct(buf + 0x10, buf + 0x20, buf);
+    sceVu0OuterProduct(buf[4], yd, zd);
+    sceVu0Normalize(buf[0], buf[4]);
+    sceVu0Normalize(buf[2], zd);
+    sceVu0OuterProduct(buf[1], buf[2], buf[0]);
     sceVu0TransMatrix(buf, buf, p);
     sceVu0InversMatrix(m, buf);
 }
 
-void sceVu0NormalLightMatrix(void *m, void *l0, void *l1, void *l2)
-{
+void sceVu0NormalLightMatrix(
+        sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1, sceVu0FVECTOR l2) {
     float buf[4];
+
     sceVu0ScaleVector(buf, l0, -1.0f);
-    sceVu0Normalize(m, buf);
+    sceVu0Normalize(m[0], buf);
     sceVu0ScaleVector(buf, l1, -1.0f);
-    sceVu0Normalize((char *)m + 0x10, buf);
+    sceVu0Normalize(m[1], buf);
     sceVu0ScaleVector(buf, l2, -1.0f);
-    sceVu0Normalize((char *)m + 0x20, buf);
+    sceVu0Normalize(m[2], buf);
     {
         float fzero = 0.0f;
-        *(float *)((char *)m + 0x38) = fzero;
-        *(float *)((char *)m + 0x3C) = 1.0f;
-        *(float *)((char *)m + 0x34) = fzero;
-        *(float *)((char *)m + 0x30) = fzero;
+
+        m[3][2] = fzero;
+        m[3][3] = 1.0f;
+        m[3][1] = fzero;
+        m[3][0] = fzero;
     }
     sceVu0TransposeMatrix(m, m);
 }
 
-void sceVu0LightColorMatrix(void *m, void *c0, void *c1, void *c2, void *c3)
-{
-    sceVu0CopyVector((void *)m, c0);
-    sceVu0CopyVector((char *)m + 0x10, c1);
-    sceVu0CopyVector((char *)m + 0x20, c2);
-    sceVu0CopyVector((char *)m + 0x30, c3);
+void sceVu0LightColorMatrix(
+        sceVu0FMATRIX m, sceVu0FVECTOR c0, sceVu0FVECTOR c1, sceVu0FVECTOR c2, sceVu0FVECTOR c3) {
+    sceVu0CopyVector(m[0], c0);
+    sceVu0CopyVector(m[1], c1);
+    sceVu0CopyVector(m[2], c2);
+    sceVu0CopyVector(m[3], c3);
 }
 
-void sceVu0ViewScreenMatrix(float *m, float scrz, float ax, float ay, float cx, float cy,
-                            float zmin, float zmax, float nearz, float farz)
-{
-    float t[16];
+void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, float cx, float cy,
+        float zmin, float zmax, float nearz, float farz) {
+    sceVu0FMATRIX t;
     float p;
     float q;
 
     q = ((-zmax) * nearz + zmin * farz) / (-nearz + farz);
     p = ((farz * nearz) * (-zmin + zmax)) / (-nearz + farz);
-
     sceVu0UnitMatrix(m);
-    m[0] = scrz;
-    m[5] = scrz;
-    m[10] = 0.0f;
-    m[15] = 0.0f;
-    m[14] = 1.0f;
-    m[11] = 1.0f;
-
+    m[0][0] = scrz;
+    m[1][1] = scrz;
+    m[2][2] = 0.0f;
+    m[3][3] = 0.0f;
+    m[3][2] = 1.0f;
+    m[2][3] = 1.0f;
     sceVu0UnitMatrix(t);
-    t[0] = ax;
-    t[5] = ay;
-    t[10] = p;
-    t[12] = cx;
-    t[13] = cy;
-    t[14] = q;
+    t[0][0] = ax;
+    t[1][1] = ay;
+    t[2][2] = p;
+    t[3][0] = cx;
+    t[3][1] = cy;
+    t[3][2] = q;
     sceVu0MulMatrix(m, t, m);
 }
 
-void sceVu0DropShadowMatrix(float *m, float *p, int para, float lx, float ly, float lz)
-{
+void sceVu0DropShadowMatrix(
+        sceVu0FMATRIX m, sceVu0FVECTOR p, int para, float lx, float ly, float lz) {
     if (para != 0) {
         float p0 = p[0];
         float p1 = p[1];
@@ -666,49 +639,49 @@ void sceVu0DropShadowMatrix(float *m, float *p, int para, float lx, float ly, fl
         float d;
 
         d = 1.0f - (lx * p0 + ly * p1 + lz * p2);
-        m[0] = lx * p0 + d;
-        m[4] = ly * p0;
-        m[8] = lz * p0;
-        m[12] = -p0;
-        m[1] = lx * p1;
-        m[5] = ly * p1 + d;
-        m[9] = lz * p1;
-        m[13] = -p1;
-        m[2] = lx * p2;
-        m[6] = ly * p2;
-        m[10] = lz * p2 + d;
-        m[14] = -p2;
-        m[3] = lx;
-        m[7] = ly;
-        m[11] = lz;
-        m[15] = d - 1.0f;
+        m[0][0] = lx * p0 + d;
+        m[1][0] = ly * p0;
+        m[2][0] = lz * p0;
+        m[3][0] = -p0;
+        m[0][1] = lx * p1;
+        m[1][1] = ly * p1 + d;
+        m[2][1] = lz * p1;
+        m[3][1] = -p1;
+        m[0][2] = lx * p2;
+        m[1][2] = ly * p2;
+        m[2][2] = lz * p2 + d;
+        m[3][2] = -p2;
+        m[0][3] = lx;
+        m[1][3] = ly;
+        m[2][3] = lz;
+        m[3][3] = d - 1.0f;
     } else {
         float p0 = p[0];
         float p1 = p[1];
         float p2 = p[2];
         float d = lx * p0 + ly * p1 + lz * p2;
         float k = -1.0f / d;
-        m[0] = k * (lx * p0 - d);
-        m[4] = k * (ly * p0);
-        m[8] = k * (lz * p0);
-        m[12] = k * (-p0);
-        m[1] = k * (lx * p1);
-        m[5] = k * (ly * p1 - d);
-        m[9] = k * (lz * p1);
-        m[13] = k * (-p1);
-        m[2] = k * (lx * p2);
-        m[6] = k * (ly * p2);
-        m[10] = k * (lz * p2 - d);
-        m[14] = k * (-p2);
-        m[3] = 0.0f;
-        m[7] = 0.0f;
-        m[11] = 0.0f;
-        m[15] = k * (-d);
+
+        m[0][0] = k * (lx * p0 - d);
+        m[1][0] = k * (ly * p0);
+        m[2][0] = k * (lz * p0);
+        m[3][0] = k * (-p0);
+        m[0][1] = k * (lx * p1);
+        m[1][1] = k * (ly * p1 - d);
+        m[2][1] = k * (lz * p1);
+        m[3][1] = k * (-p1);
+        m[0][2] = k * (lx * p2);
+        m[1][2] = k * (ly * p2);
+        m[2][2] = k * (lz * p2 - d);
+        m[3][2] = k * (-p2);
+        m[0][3] = 0.0f;
+        m[1][3] = 0.0f;
+        m[2][3] = 0.0f;
+        m[3][3] = k * (-d);
     }
 }
 
-void sceVu0RotTransPersN(void *dst, void *m, void *src, int n, int mode)
-{
+void sceVu0RotTransPersN(sceVu0IVECTOR *dst, sceVu0FMATRIX m, sceVu0FVECTOR *src, int n, int mode) {
     __asm__ __volatile__(".set noreorder\n"
                          "lqc2 $vf4, 0x0($5)\n"
                          "lqc2 $vf5, 0x10($5)\n"
@@ -732,12 +705,13 @@ void sceVu0RotTransPersN(void *dst, void *m, void *src, int n, int mode)
                          "addi $6, $6, 0x10\n"
                          "bne $0, $7, 1b\n"
                          "addi $4, $4, 0x10\n"
-                         ".set reorder\n" ::
-                             : "$7", "memory");
+                         ".set reorder\n"
+            :
+            :
+            : "$7", "memory");
 }
 
-void sceVu0RotTransPers(void *dst, void *m, void *src, int mode)
-{
+void sceVu0RotTransPers(sceVu0IVECTOR dst, sceVu0FMATRIX m, sceVu0FVECTOR src, int mode) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x10, 5);
     VU0_LSV(lqc2, 6, 0x20, 5);
@@ -757,15 +731,13 @@ void sceVu0RotTransPers(void *dst, void *m, void *src, int mode)
     VU0_LSV(sqc2, 10, 0x0, 4);
 }
 
-void sceVu0CopyVectorXYZ(void *dst, void *src)
-{
+void sceVu0CopyVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src) {
     ((float *)dst)[0] = ((float *)src)[0];
     ((float *)dst)[1] = ((float *)src)[1];
     ((float *)dst)[2] = ((float *)src)[2];
 }
 
-void sceVu0InterVectorXYZ(void *dst, void *a, void *b, float t)
-{
+void sceVu0InterVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR a, sceVu0FVECTOR b, float t) {
     VU0_LSV(lqc2, 4, 0x0, 5);
     VU0_LSV(lqc2, 5, 0x0, 6);
     VU0_NOREORDER_BEGIN();
@@ -780,18 +752,19 @@ void sceVu0InterVectorXYZ(void *dst, void *a, void *b, float t)
     VU0_LSV(sqc2, 9, 0x0, 4);
 }
 
-void sceVu0ScaleVectorXYZ(void *dst, void *src, float scale)
-{
+void sceVu0ScaleVectorXYZ(sceVu0FVECTOR dst, sceVu0FVECTOR src, float scale) {
     VU0_LSV(lqc2, 4, 0x0, 5);
-    __asm__ __volatile__(".set noreorder\n mfc1 $8,$f12\n qmtc2.ni $8,$vf5\n .set reorder" ::
-                             : "memory");
+    __asm__ __volatile__(".set noreorder\n mfc1 $8,$f12\n qmtc2.ni $8,$vf5\n .set reorder"
+            :
+            :
+            : "memory");
     VU0_V3OP_BC(vmulx.xyz, 4, 4, 5, x);
     VU0_LSV(sqc2, 4, 0x0, 4);
 }
 
-int sceVu0ClipScreen(void *v)
-{
+int sceVu0ClipScreen(sceVu0FVECTOR v) {
     int r;
+
     __asm__ __volatile__(".set noreorder\n"
                          "vsub.xyzw $vf4, $vf0, $vf0\n"
                          "lui %0, 0x4580\n"
@@ -810,13 +783,13 @@ int sceVu0ClipScreen(void *v)
                          "vnop\n"
                          "cfc2.ni %0, $vi16\n"
                          ".set reorder\n"
-                         : "=r"(r));
+            : "=r"(r));
     return r & 0xC0;
 }
 
-int sceVu0ClipScreen3(void *a, void *b, void *c)
-{
+int sceVu0ClipScreen3(sceVu0FVECTOR a, sceVu0FVECTOR b, sceVu0FVECTOR c) {
     int ret;
+
     __asm__ __volatile__(".set noreorder\n"
                          "vsub.xyzw $vf4, $vf0, $vf0\n"
                          "lui %0, 0x4580\n"
@@ -841,7 +814,7 @@ int sceVu0ClipScreen3(void *a, void *b, void *c)
                          "vnop\n"
                          "cfc2.ni %0, $vi16\n"
                          ".set reorder\n"
-                         : "=r"(ret));
+            : "=r"(ret));
     return ret & 0xC0;
 }
 
@@ -898,30 +871,22 @@ __asm__(".section .text\n"
    0x10004000: STCYCL cl=4 wl=4, STMASK 0, NOP, STMOD 0, then ITOP 0 and
    three NOPs, quadword aligned for the FIFO's 128-bit writes.  VIF codes are
    register fields, so they are spelled in hex. */
-static unsigned int sceVpu0ResetPacket[8] /* derived name */ __attribute__((aligned(16))) = {
-    0x01000404, 0x20000000, 0x00000000, 0x05000000, 0x04000000, 0x00000000, 0x00000000, 0x00000000};
+static unsigned int sceVpu0ResetPacket[8] __attribute__((aligned(16))) = { 0x01000404, 0x20000000,
+    0x00000000, 0x05000000, 0x04000000, 0x00000000, 0x00000000, 0x00000000 };
 
-void sceVpu0Reset(void)
-{
+void sceVpu0Reset(void) {
     *VIF0_MARK = 0;
     *VIF0_ERR = 0;
     *VIF0_FBRST = 1;
-
     __asm__ __volatile__(".set noreorder\n"
                          "cfc2.ni $8, $vi28\n"
                          "ori $8, $8, 0x2\n"
                          "ctc2.ni $8, $vi28\n"
                          "sync.p\n"
                          ".set reorder\n"
-                         :
-                         :
-                         : "memory");
-
-    {
-        u128 *fifo = (u128 *)VIF0_FIFO;
-        u128 *pkt = (u128 *)sceVpu0ResetPacket;
-
-        *(volatile u128 *)fifo = pkt[0];
-        *fifo = pkt[1];
-    }
+            :
+            :
+            : "memory");
+    *VIF0_FIFO = ((u_long128 *)sceVpu0ResetPacket)[0];
+    *VIF0_FIFO = ((u_long128 *)sceVpu0ResetPacket)[1];
 }
