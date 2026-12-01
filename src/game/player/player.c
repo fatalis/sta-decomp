@@ -366,7 +366,7 @@ void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
 f32 Mdl_GetMotionLength(MdlRes *, u16);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *, s32);
+void Player_UpdateEquipModel(ActorCtl *, s32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);

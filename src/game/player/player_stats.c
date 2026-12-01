@@ -618,7 +618,7 @@ void Player_ApplyEquipVisualB(ActorCtl *a0) {
     }
 }
 
-void Player_UpdateEquipModelA(O_Player_UpdateEquipModelA *arg0, s32 arg1) {
+void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
     s8 *q;
     s8 *a;
     E_Player_UpdateEquipModelA *b;
@@ -626,45 +626,45 @@ void Player_UpdateEquipModelA(O_Player_UpdateEquipModelA *arg0, s32 arg1) {
     s16 idx;
     u16 v;
 
-    q = arg0->sub;
+    q = (s8 *)arg0->stats;
     a = PlayerData_Get();
     b = (u8 *)Item_GetTable();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx == -1) {
-        arg0->timer = 0;
-        arg0->max = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_395 = 0;
+        arg0->unk_397 = 0;
         return;
     }
     e = &b[idx];
     if (e->on == 0) {
-        arg0->timer = 0;
-        arg0->max = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_395 = 0;
+        arg0->unk_397 = 0;
         return;
     }
     v = e->v;
     if (v >= 100) {
-        arg0->max = 1;
+        arg0->unk_395 = 1;
     } else if (v >= 50) {
-        arg0->max = 2;
+        arg0->unk_395 = 2;
     } else {
-        arg0->max = 3;
+        arg0->unk_395 = 3;
     }
-    arg0->max += (s8)(M2C_FIELD(q, u16 *, 0xE) / 300);
-    if (arg0->max > 6) {
-        arg0->max = 6;
+    arg0->unk_395 += (s8)(M2C_FIELD(q, u16 *, 0xE) / 300);
+    if (arg0->unk_395 > 6) {
+        arg0->unk_395 = 6;
     }
     if (arg1) {
-        arg0->timer = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_397 = 0;
         return;
     }
-    if (arg0->cnt < 0) {
-        arg0->cnt = 0;
+    if (arg0->unk_397 < 0) {
+        arg0->unk_397 = 0;
     }
-    if (arg0->max < arg0->cnt) {
-        arg0->cnt = arg0->max;
+    if (arg0->unk_395 < arg0->unk_397) {
+        arg0->unk_397 = arg0->unk_395;
     }
 }
 
@@ -690,7 +690,7 @@ static inline s32 cls_Player_UpdateEquipModel(s32 x) {
     return 0;
 }
 
-void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
+void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
     V_Player_UpdateEquipModel *v;
     E_Player_UpdateEquipModel *t;
@@ -703,19 +703,19 @@ void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
     v = PlayerData_Get();
     t = (u8 *)Item_GetTable();
     if (a1) {
-        a0->x398 = 0;
+        a0->unk_398 = 0;
     }
     idx = (v->x94 & 1) ? v->x82 : v->x80;
     if (idx == -1 || idx == 0) {
-        a0->x394 = 1;
+        a0->unk_394 = 1;
         if (a1) {
-            a0->x396 = 0;
+            a0->unk_396 = 0;
         } else {
-            if (a0->x396 < 0) {
-                a0->x396 = 0;
+            if (a0->unk_396 < 0) {
+                a0->unk_396 = 0;
             }
-            if (a0->x394 < a0->x396) {
-                a0->x396 = a0->x394;
+            if (a0->unk_394 < a0->unk_396) {
+                a0->unk_396 = a0->unk_394;
             }
         }
         return;
@@ -727,34 +727,34 @@ void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
     case 0:
         h = e->x4;
         if (h >= 30) {
-            a0->x394 = 1;
+            a0->unk_394 = 1;
         } else if (h >= 15) {
-            a0->x394 = 2;
+            a0->unk_394 = 2;
         } else {
-            a0->x394 = 3;
+            a0->unk_394 = 3;
         }
-        a0->x394 += (s8)(q[1] / 300);
-        if (a0->x394 > 6) {
-            a0->x394 = 6;
+        a0->unk_394 += (s8)(q[1] / 300);
+        if (a0->unk_394 > 6) {
+            a0->unk_394 = 6;
         }
         if (a1) {
-            a0->x396 = 0;
+            a0->unk_396 = 0;
         } else {
-            if (a0->x396 < 0) {
-                a0->x396 = 0;
+            if (a0->unk_396 < 0) {
+                a0->unk_396 = 0;
             }
-            if (a0->x394 < a0->x396) {
-                a0->x396 = a0->x394;
+            if (a0->unk_394 < a0->unk_396) {
+                a0->unk_396 = a0->unk_394;
             }
         }
         break;
     case 1:
-        a0->x394 = e->x3F;
-        a0->x396 = c.a;
+        a0->unk_394 = e->x3F;
+        a0->unk_396 = c.a;
         break;
     case 2:
-        a0->x394 = e->x3F;
-        a0->x396 = 0;
+        a0->unk_394 = e->x3F;
+        a0->unk_396 = 0;
         break;
     }
 }
