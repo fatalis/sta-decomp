@@ -216,8 +216,8 @@ s32 Fx_SpawnParticle(
         }
         sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
     }
-    o->life = v->x24;
-    w = v->x28;
+    o->life = v->values[0];
+    w = v->values[1];
     k = v->v[1].w;
     v330.x = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
     v330.y = 1.5259022e-05f * (f32)(u32)Rand_Next() - 0.5f;
@@ -236,7 +236,7 @@ s32 Fx_SpawnParticle(
     sceVu0ApplyMatrix(&o->vel, &o->m, &o->vel);
     if (par && !o->local) {
         Fx_GetWorldPos(par, &v390);
-        sceVu0ScaleVector(&v380, &v390, 0.01f * v->x2C);
+        sceVu0ScaleVector(&v380, &v390, 0.01f * v->values[2]);
         sceVu0AddVector(&o->vel, &v380, &o->vel);
     }
     if (a->type == 1) {
@@ -259,8 +259,7 @@ s32 Fx_SpawnParticle(
         sceVu0CopyVector(&o->unk_100, o);
     }
     if (a->type == 2) {
-        ret = Mdl_CreateInstance(
-                (s32 *)(&sfx_all_bss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
+        ret = Mdl_CreateInstance((s32 *)(&sfx_all_bss_0042D7E0), h->res, (s32)(-1), (s32)(-1));
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
             e = &sfx_all_sbss_00201FD0[id][i];

@@ -33,21 +33,11 @@ typedef struct {
 } FxMod;
 
 /* Set of curve results, one per bit of FxEmitter.curveMask. */
+/* Set of curve results, one per bit of FxEmitter.curveMask. */
 typedef struct {
-    union {
-        Vec v[2];
-        struct {
-            f32 x0, x4, x8, xC;
-            f32 x10, x14, x18, x1C;
-        };
-    };
+    Vec v[2];
     f32 rate;
-    union {
-        f32 values[3];
-        struct {
-            f32 x24, x28, x2C;
-        };
-    };
+    f32 values[3];
 } __attribute__((aligned(16))) FxSample;
 /* The first record of an effect's file data. */
 typedef struct {
@@ -192,6 +182,8 @@ typedef struct {
     u8 c2 : 6;
     u8 pad_2F;
 } __attribute__((aligned(16))) FxPrim;
+/* One node of an instance's effect (FxInstance.nodes): the emitter of the same index, the list of
+ * its live particles and the record they start from. */
 typedef struct {
     s32 off; /* 0x00 of its record in the file data */
     f32 emitted; /* 0x04 */
@@ -199,16 +191,11 @@ typedef struct {
     u16 count; /* 0x0A live particles */
     s8 child; /* 0x0C node index */
     s8 next; /* 0x0D node index */
-    u8 xE[2];
-    s32 x10; /* 0x10 texture or model */
-    u8 x14[0xC];
+    u8 pad_E[2];
+    void *res; /* 0x10 the texture (Sfx_Create: Tex_Find) or the model it draws */
+    u8 pad_14[0xC];
     FxPrim prim; /* 0x20 what its particles start from */
-    union { /* 0x50 */
-        FxSample sample;
-        struct {
-            f32 x50, x54, x58, x5C, x60, x64, x68, x6C, x70, x74, x78, x7C;
-        };
-    };
+    FxSample sample; /* 0x50 */
 } __attribute__((aligned(16))) FxNode;
 typedef struct {
     Mtx m; /* 0x000 */

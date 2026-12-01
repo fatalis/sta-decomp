@@ -69,7 +69,7 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, FxPrim *l) {
         if (v == 0) {
             v = (s32)Tex_FindByHash(h->x8.d);
         }
-        sub->x10 = v;
+        sub->res = (void *)v;
         setTextureCoordinates(l, h);
         t = 1;
     }
@@ -167,19 +167,19 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
         mk = e->emitters[k];
         sub = &e->nodes[k];
         h = (Hd *)&mk->x10;
-        sub->x50 = mk->x34.v[0];
-        sub->x54 = mk->x34.v[1];
-        sub->x58 = mk->x34.v[2];
-        *(s32 *)&sub->x5C = 0;
-        sub->x60 = mk->x4C.v[0];
-        sub->x64 = mk->x4C.v[1];
-        sub->x68 = mk->x4C.v[2];
-        *(s32 *)&sub->x6C = 0;
-        sub->x70 = mk->x2C.v;
-        sub->x74 = mk->rate.v;
-        sub->x6C = mk->x5C.v;
-        sub->x78 = mk->x64.v;
-        sub->x7C = mk->x6C.v;
+        sub->sample.v[0].x = mk->x34.v[0];
+        sub->sample.v[0].y = mk->x34.v[1];
+        sub->sample.v[0].z = mk->x34.v[2];
+        *(s32 *)&sub->sample.v[0].w = 0;
+        sub->sample.v[1].x = mk->x4C.v[0];
+        sub->sample.v[1].y = mk->x4C.v[1];
+        sub->sample.v[1].z = mk->x4C.v[2];
+        *(s32 *)&sub->sample.v[1].w = 0;
+        sub->sample.rate = mk->x2C.v;
+        sub->sample.values[0] = mk->rate.v;
+        sub->sample.v[1].w = mk->x5C.v;
+        sub->sample.values[1] = mk->x64.v;
+        sub->sample.values[2] = mk->x6C.v;
         col = rgba(255.0f * mk->x9C.v[0] / 255.0f, 255.0f * mk->x9C.v[1] / 255.0f,
                 255.0f * mk->x9C.v[2] / 255.0f, 255.0f * (mk->xAC.v * m0->values[4].v) / 255.0f);
         l.x = mk->x34.v[0];
@@ -205,7 +205,7 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
             tex(e, sub, h, &l);
             break;
         case 2:
-            sub->x10 = tbl[h->x8.h];
+            sub->res = (void *)tbl[h->x8.h];
             break;
         }
     }

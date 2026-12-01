@@ -8,12 +8,6 @@ typedef union {
     Flags8 f;
 } S;
 
-typedef struct {
-    u8 p[0x7C];
-    s8 c;
-    u8 q[3];
-} TE;
-
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
@@ -273,7 +267,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
         r->rgba = channel | packedColor;
     }
     if (t->b2) {
-        ch = ((TE *)((u8 *)t + 0x200))[o->node].c;
+        ch = t->nodes[o->node].child;
         if (ch) {
             Fx_UpdateChildrenEx(o, ch, 0, dt);
         }

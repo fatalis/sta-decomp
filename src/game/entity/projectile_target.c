@@ -120,7 +120,7 @@ void Proj_AttachToBone(FxParticle *o) {
 
     c = cur_Proj_AttachToBone(o);
     if (c && Actor_GetBoneWorldMatrix(c, f, &o->m)) {
-        sceVu0CopyVector(&v, &o->inst->nodes[o->node].x50);
+        sceVu0CopyVector(&v, &o->inst->nodes[o->node].sample.v[0].x);
         v.w = 1.0f;
         sceVu0ApplyMatrix(o, &o->m, &v);
         sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
@@ -233,7 +233,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
             (Vec *)&o->m, (void *)Actor_GetBone(cur_Proj_UpdateHoming(o), (u32)o->unk_50.y));
     sceVu0CopyVector(o, &o->m.m[3]);
     sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
-    sceVu0ApplyMatrix(&v110, &o->m, &o->inst->nodes[o->node].x50);
+    sceVu0ApplyMatrix(&v110, &o->m, &o->inst->nodes[o->node].sample.v[0].x);
     sceVu0AddVector(&o->pos, &o->pos, &v110);
     o->pos.w = 1.0f;
     c = 0;

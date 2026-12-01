@@ -31,13 +31,6 @@ typedef struct {
 } M;
 
 typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u8 padA[6];
-    s8 *x10;
-} Sub;
-
-typedef struct {
     u8 pad[0x17C];
     f32 x17C;
     u8 pad180[8];
@@ -63,7 +56,7 @@ extern f32 matrix_from_data_001F2160[0x4];
 
 f32 Vec_Distance(Vec *, Vec *);
 
-void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
+void Sfx_DrawBillboard(E *e, FxNode *sub, M *m, S *s) {
     Vec t;
     Qword tag;
     u64 tes;
@@ -93,8 +86,8 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     s32 fl;
     s32 ofs;
 
-    if (s->t == 1 && sub->x10) {
-        Tex_Bind(sub->x10);
+    if (s->t == 1 && sub->res) {
+        Tex_Bind(sub->res);
         GsPkt_CloseChain();
     }
     alt = 0;
@@ -120,7 +113,7 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
     GsPkt_SetReg(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
     GsPkt_SetReg(0x49, th);
     GsPkt_Flush();
-    for (idx = sub->x8; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
+    for (idx = sub->head; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
         bp = &sfx_system_sbss_00201FC0[idx];
         cp = sfx_all_sbss_00201FD0[idx];
         if (!m->a0) {

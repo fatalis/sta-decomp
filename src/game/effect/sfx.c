@@ -84,9 +84,9 @@ void Sfx_Free(FxInstance *o) {
                 s = &o->nodes[i];
                 switch (o->emitters[i]->type) {
                 case 1:
-                    if (s->x10) {
-                        Tex_Release((void *)(s->x10));
-                        s->x10 = 0;
+                    if (s->res) {
+                        Tex_Release(s->res);
+                        s->res = NULL;
                     }
                     break;
                 case 2:
