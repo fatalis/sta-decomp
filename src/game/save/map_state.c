@@ -352,3 +352,5 @@ s32 Inventory_GetSlotCount(s16 i) {
 }
 
 SaveData *save_data_00201DC0 = &save_image_004A4980;
+SaveMapData *save_map_00201DC4 = &save_image_004A4980.map;
+BestiaryEntry *save_bestiary_00201DC8 = save_image_004A4980.bestiary;

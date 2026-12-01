@@ -34,4 +34,3 @@ void Glow_Init(void) {
 
 /* .bss */
 s32 glow_init_bss_0030D180[0x184];
-MdlLights glow_init_bss_0030D0E0;

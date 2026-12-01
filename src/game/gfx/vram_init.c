@@ -90,4 +90,3 @@ void Vram_Init(s32 a0, s32 a1) {
 }
 
 /* .bss */
-VramBlock vram_blocks_0047F0C0[0x100];

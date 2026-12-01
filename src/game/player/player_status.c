@@ -48,3 +48,5 @@ void Player_UpdateStatusEffects(void) {
         }
     }
 }
+
+StatusSeInterval player_status_sdata_00201E30 = { .w = { 90, 45 } };

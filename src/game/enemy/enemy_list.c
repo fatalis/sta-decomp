@@ -129,7 +129,6 @@ extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
 extern Vec enemy_list_data_001F37A0;
 extern f32 enemy_list_sdata_00201DAC;
-/* .rodata */
 extern const f32 D_001FD91C[];
 
 const f32 enemy_list_rodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f,
@@ -150,6 +149,13 @@ void Sfx_ReleaseOwned(Actor *);
 void Sfx_SetFlag(FxInstance *, int);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Enemy_UpdateModelMatrix(Actor *);
+
+/* .bss */
+Actor **enemy_list_bss_004A4570[0xc4];
+struct MdlPool *enemy_list_sbss_00202280;
+s32 enemy_list_sbss_0020227C;
+struct MemPool *enemy_list_sbss_00202278;
+s32 enemy_list_sbss_00202274;
 
 void EnemyMgr_Init(void) {
     s32 i;
@@ -1204,11 +1210,6 @@ u8 **EnemyData_LoadTextures(u8 **arg0_in) {
     return (u8 **)h;
 }
 
-/* .rodata */
-
-/* .bss */
-Actor **enemy_list_bss_004A4570[0xc4];
-
 /* .data */
 s32 enemy_list_data_001F33A0[0x100] = { (s32)Player_LoadModel, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -1222,4 +1223,3 @@ s32 enemy_list_data_001F33A0[0x100] = { (s32)Player_LoadModel, 0, 0, 0, 0, 0, 0,
 
 Vec enemy_list_data_001F37A0 = { 128.0f, 128.0f, 128.0f, 1.0f };
 s32 enemy_mgr_update_sdata_00201DA8 = -1;
-s32 enemy_list_sbss_00202274;

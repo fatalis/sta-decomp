@@ -97,3 +97,6 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
     }
     return instanceHandle;
 }
+
+Mtx mtx_identity_001F2340 = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f },
+        { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } };

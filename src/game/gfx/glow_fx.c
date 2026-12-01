@@ -6,6 +6,9 @@
 extern GlowFxSlot glow_fx_slots_004BAC50[16];
 extern Vec matrix_from_data_001F2160;
 
+GlowFxSlot glow_fx_slots_004BAC50[16];
+u8 glow_fx_sbss_002023AC;
+
 void GlowFx_Update(f32 dt) {
     s32 i;
     GlowFxSlot *e = glow_fx_slots_004BAC50;
@@ -203,5 +206,3 @@ void GlowFx_Init(void) {
         glow_fx_slots_004BAC50[i].glow = -1;
     }
 }
-
-u8 glow_fx_sbss_002023AC;

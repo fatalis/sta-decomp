@@ -34,8 +34,6 @@
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 
-SaveMapData *save_map_00201DC4 = &save_image_004A4980.map;
-BestiaryEntry *save_bestiary_00201DC8 = save_image_004A4980.bestiary;
 s32 map_state_sdata_00201DCC = 0;
 s32 map_state_sdata_00201DD0[0xc] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 SaveOptions *save_options_00201E00 = &option_image_004A4880;
@@ -47,4 +45,3 @@ s32 option_mode_sdata_00201E18[2] = { 0, 0 };
 PlayerData *player_sdata_00201E20 = &player_bss_004B4D10;
 s32 player_sdata_00201E24[0x1] = { 0x80 };
 u16 hud_warning_sdata_00201E28[0x4] = { 0x6040, 0, 0, 0 };
-StatusSeInterval player_status_sdata_00201E30 = { .w = { 90, 45 } };

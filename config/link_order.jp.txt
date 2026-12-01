@@ -315,7 +315,6 @@ src/game/effect/fx_hash_key.c
 src/game/effect/lightning_init.c
 src/game/script/script_command.c
 src/game/script/script.c
-src/game/data/screen_fx_flash_data_001F2340.c
 src/game/script/script_op_arith.c
 src/game/script/script_op.c
 src/game/data/vibration_bss_0033F540.c
@@ -336,6 +335,7 @@ src/game/model/model_length.c
 src/game/math/matrix_compose.c
 src/game/gfx/gfx_end.c
 src/game/model/mdl_create_instance.c
+src/game/data/screen_fx_flash_data_001F2340.c
 src/game/model/model_destroy.c
 src/game/gfx/texture_anim.c
 src/game/gfx/texture.c
@@ -347,7 +347,6 @@ src/game/core/timer_ticks.c
 src/game/core/timer_init.c
 src/game/gfx/display.c
 src/game/gfx/vram_clear.c
-src/game/data/texture_bss_0047F080.c
 src/game/core/dma.c
 src/game/core/lz_stream.c
 src/game/core/lz_decompress.c
@@ -420,7 +419,6 @@ src/game/enemy/enemy_mgr_release_data.c
 src/game/enemy/enemy_list.c
 src/game/enemy/enemy_data.c
 src/game/enemy/enemy_data_alloc.c
-src/game/data/sbss_201EC0_202278.c
 src/game/enemy/enemy_model.c
 src/game/enemy/enemy_init_part_state.c
 src/game/enemy/enemy_reset.c
@@ -430,6 +428,7 @@ src/game/ui/option_mode.c
 src/game/item/item_clear.c
 src/game/data/sdata_201C98_201DAC.c
 src/game/save/map_state.c
+src/game/data/sdata_201C98_201DC4.c
 src/game/player/player_stat.c
 src/game/save/save_byte.c
 src/game/save/save_options.c
@@ -515,7 +514,6 @@ src/game/ee/pad_request_analog.c
 src/game/ee/pad_request_pressure.c
 src/game/ee/pad_get_connected.c
 src/game/data/pad_state.c
-src/game/data/sdata_201C98_201DC4.c
 src/game/sound/sound_driver_call.c
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c

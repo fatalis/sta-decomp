@@ -295,7 +295,6 @@ s32 Task_Dispatch(T *p) {
 }
 
 /* .bss */
-GlowFxSlot glow_fx_slots_004BAC50[16];
 U_gTaskCallbackBss_004BAC30 task_callback_bss_004BAC30;
 u8 task_callback_bss_004BAC20[0x10];
 s32 task_callback_sbss_002023A8;

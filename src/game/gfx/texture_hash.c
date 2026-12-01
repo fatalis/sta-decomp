@@ -228,5 +228,4 @@ void Tex_RegisterTtix(MemPoolBlock *file) {
 }
 
 /* .bss */
-TtixFile texture_hash_bss_0047F080[8];
 s32 texture_hash_sdata_00201CB4 = 0x43494454;

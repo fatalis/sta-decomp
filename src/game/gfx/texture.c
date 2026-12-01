@@ -57,6 +57,10 @@ u16 Vram_AllocForTex(Texture *arg0, u16 arg1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
 s16 Vram_AllocBlock(s32);
 
+TexManager texture_bss_004830C0;
+Texture texture_hash_bss_004800C0[0x100];
+VramBlock vram_blocks_0047F0C0[0x100];
+TtixFile texture_hash_bss_0047F080[8];
 /* .bss */
 TexUpload texture_bss_0043F080[0x40000 / sizeof(TexUpload)];
 TexUploadList texture_bss_00438A70[0x6610 / sizeof(TexUploadList)];
