@@ -42,7 +42,6 @@ void Title_HandleEvent(MenuEvent *s);
 void Title_Reset(void);
 void TitleMenu_Select(MenuEvent *p);
 void TitleMenu_Open(MenuEvent *ev);
-
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 s32 Strm_PlayFile(s32, s32, s32);
