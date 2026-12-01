@@ -13,6 +13,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/data.h"
+#include "game/effect.h"
 #include "game/item.h"
 #include "sdk/math.h"
 #include "game/math.h"
@@ -70,10 +71,6 @@ void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
-void Sfx_SetAlpha(s32, f32, MapObjArea *, s32);
-f32 Sfx_GetAlpha(s32);
-void Sfx_SetScale(f32, s32, MapObjArea *, s32);
-f32 Sfx_GetScale(s32);
 
 s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;
@@ -2161,14 +2158,14 @@ static inline s32 lookup_MapCmd_SetObjectTexture(MapObjArea *c, s32 key) {
 }
 
 void MapCmd_SetSfxParamA(ScriptCmd *a) {
-    f32 fl = a->args[2].v.f;
     s32 id = a->args[0].v.i;
     s32 key = a->args[1].v.i;
+    f32 fl = a->args[2].v.f;
     MapObjArea *t = find_MapCmd_SetObjectTexture(id);
     s32 idx = lookup_MapCmd_SetObjectTexture(find_MapCmd_SetObjectTexture(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetAlpha((s32)t->sfx_slots[idx].effect, fl, t, key);
+        Sfx_SetAlpha(t->sfx_slots[idx].effect, fl);
     }
 }
 
@@ -2224,7 +2221,7 @@ void MapCmd_GetSfxParamA(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetAlpha((s32)t->sfx_slots[idx].effect);
+        *out = Sfx_GetAlpha(t->sfx_slots[idx].effect);
     }
 }
 
@@ -2269,14 +2266,14 @@ static inline s32 lookup_MapCmd_SetFlag2034(MapObjArea *c, s32 key) {
 }
 
 void MapCmd_SetSfxParamB(ScriptCmd *a) {
-    f32 fl = a->args[2].v.f;
     s32 id = a->args[0].v.i;
     s32 key = a->args[1].v.i;
+    f32 fl = a->args[2].v.f;
     MapObjArea *t = find_MapCmd_SetFlag2034(id);
     s32 idx = lookup_MapCmd_SetFlag2034(find_MapCmd_SetFlag2034(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetScale(fl, (s32)t->sfx_slots[idx].effect, t, key);
+        Sfx_SetScale(t->sfx_slots[idx].effect, fl);
     }
 }
 
@@ -2332,7 +2329,7 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetScale((s32)t->sfx_slots[idx].effect);
+        *out = Sfx_GetScale(t->sfx_slots[idx].effect);
     }
 }
 
