@@ -4,9 +4,9 @@ static inline s32 lead(u8 c) {
     return (u8)(c + 0x7F) < 0x1F || (u8)(c + 0x20) < 0xB;
 }
 
-s32 Sjis_ToWide(u16 *d, s32 n, u8 *s, s32 len) {
-    u8 *lim;
-    u8 *end;
+s32 Sjis_ToWide(u16 *d, s32 n, const u8 *s, s32 len) {
+    const u8 *lim;
+    const u8 *end;
     s32 cnt = 0;
     u16 *e;
 

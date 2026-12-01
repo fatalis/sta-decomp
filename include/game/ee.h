@@ -314,6 +314,6 @@ s32 Mc_StartFormat(u32 a, u32 b);
 s32 Mc_StartRead(u32 a, u32 b, const void *c, s32 d, s32 e, const void *f);
 s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *c_in, s32 d, u32 e_in);
 s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in);
-s32 Sjis_ToWide(u16 *d, s32 n, u8 *s, s32 len);
+s32 Sjis_ToWide(u16 *d, s32 n, const u8 *s, s32 len);
 u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d);
 #endif

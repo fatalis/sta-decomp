@@ -63,7 +63,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
     s32 ret;
     s32 n;
     u16 c;
-    u16 *s;
+    const u16 *s;
     u32 cc;
     u8 a;
     R *r;

@@ -20,19 +20,6 @@ extern char shop_menu_bss_004BAA70[0x100];
 extern UiElem shop_menu_bss_004BAB70;
 extern UiXform shop_menu_data_001F3AB0;
 extern UiXform shop_menu_data_001F3A70;
-extern const s8 shop_menu_rodata_001FE748[];
-extern const s8 shop_menu_rodata_001FE750[];
-extern const s8 shop_menu_rodata_001FE758[];
-
-extern const s8 shop_menu_rodata_001FE760[0x8] __attribute__((aligned(4)));
-
-extern const s8 shop_menu_rodata_001FE768[];
-
-const s8 shop_menu_rodata_001FE748[0x8] __attribute__((aligned(4))) = "%3d";
-const s8 shop_menu_rodata_001FE750[0x8] __attribute__((aligned(4))) = "---";
-const s8 shop_menu_rodata_001FE758[0x8] __attribute__((aligned(4))) = "/---";
-const s8 shop_menu_rodata_001FE760[0x8] __attribute__((aligned(4))) = "/%d\000\000\000\000\000";
-const s8 shop_menu_rodata_001FE768[0x8] __attribute__((aligned(4))) = "%3.1f";
 
 void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
@@ -207,15 +194,15 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                     flag = 0;
                     break;
                 }
-                sprintf(buf, shop_menu_rodata_001FE748, v);
+                sprintf(buf, "%3d", v);
                 if (Item_GetCategory(n) == 0) {
-                    strcpy(buf, shop_menu_rodata_001FE750);
+                    strcpy(buf, "---");
                 } else if (Item_GetCategory(n) == 1) {
                     e = &Item_GetTable()[(s16)n];
                     switch (e->type) {
                     case 5:
                     case 6:
-                        strcpy(buf, shop_menu_rodata_001FE750);
+                        strcpy(buf, "---");
                         break;
                     default:
                         Item_GetDurability(n);
@@ -249,9 +236,9 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                 }
                 col.w = 0x80808080;
                 if (v == 0) {
-                    strcpy(buf, shop_menu_rodata_001FE758);
+                    strcpy(buf, "/---");
                 } else {
-                    sprintf(buf, shop_menu_rodata_001FE760, v);
+                    sprintf(buf, "/%d", v);
                 }
                 Text_Draw(o->left, o->top, buf, 0, col, 0.8f);
             }
@@ -272,7 +259,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                     D_004BABC8[kind] += 0x10;
                 }
                 col.w = 0x80808080;
-                sprintf(buf, shop_menu_rodata_001FE768, (double)(u2f(e2->weight) / 10.0f));
+                sprintf(buf, "%3.1f", (double)(u2f(e2->weight) / 10.0f));
                 Text_Draw(((volatile UiSpriteDraw *)o)->left, o->top, buf, 2, col, 0.9f);
             }
             break;
@@ -409,16 +396,16 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             } else {
                 cD.w = 0x80808080;
             }
-            sprintf(shop_menu_bss_004BAA70, shop_menu_rodata_001FE748, (s32)f);
+            sprintf(shop_menu_bss_004BAA70, "%3d", (s32)f);
             if (Item_GetCategory(id) == 0) {
-                strcpy(shop_menu_bss_004BAA70, shop_menu_rodata_001FE750);
+                strcpy(shop_menu_bss_004BAA70, "---");
             } else if (Item_GetCategory(id) == 1) {
                 ItemDefinition *e = &Item_GetTable()[id];
 
                 switch (e->type) {
                 case 5:
                 case 6:
-                    strcpy(shop_menu_bss_004BAA70, shop_menu_rodata_001FE750);
+                    strcpy(shop_menu_bss_004BAA70, "---");
                     break;
                 }
             }
@@ -448,7 +435,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
                 }
                 cE.w = 0x80808080;
                 if (v == 0) {
-                    strcpy(shop_menu_bss_004BAA70, shop_menu_rodata_001FE758);
+                    strcpy(shop_menu_bss_004BAA70, "/---");
                 } else {
                     sprintf(shop_menu_bss_004BAA70, (void *)D_001FE790, v);
                 }
@@ -483,8 +470,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             ItemDefinition *e = &Item_GetTable()[id];
 
             c1.w = 0x80808080;
-            sprintf(shop_menu_bss_004BAA70, shop_menu_rodata_001FE768,
-                    fptodp(u2f(e->weight) / 10.0f));
+            sprintf(shop_menu_bss_004BAA70, "%3.1f", fptodp(u2f(e->weight) / 10.0f));
             Text_Draw(((volatile UiSpriteDraw *)o)->left, o->top, shop_menu_bss_004BAA70, 0, c1,
                     0.9f);
             return;
@@ -523,7 +509,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
                     0.9f);
             return;
         }
-        sprintf(shop_menu_bss_004BAA70, shop_menu_rodata_001FE750);
+        sprintf(shop_menu_bss_004BAA70, "---");
         Text_Draw(((volatile UiSpriteDraw *)o)->left, o->top, shop_menu_bss_004BAA70, 2, c0, 0.9f);
         break;
     }

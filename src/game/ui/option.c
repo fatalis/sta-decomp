@@ -54,18 +54,15 @@ extern s32 option_data_001F2CD0[0x4];
 extern UiAnimDraw option_data_001F2D60;
 extern UiAnimDraw option_data_001F2D40;
 extern s32 option_data_001F2D30[0x4];
-extern char *option_data_001F2B70[0x4];
-extern char *option_data_001F2B60[0x4];
-extern u8 option_rodata_001FCE18[];
-extern u8 option_rodata_001FCE30[];
-extern u8 option_rodata_001FCE50[];
+extern const char *option_data_001F2B70[0x4];
+extern const char *option_data_001F2B60[0x4];
 extern UiXform option_data_001F2CB0;
-extern char *option_data_001F2BB0[0x18];
-extern char *option_data_001F2B90[0x8];
+extern const char *option_data_001F2BB0[0x18];
+extern const char *option_data_001F2B90[0x8];
 extern UiXform option_data_001F2C90;
-extern char *option_data_001F2B80[0x4];
+extern const char *option_data_001F2B80[0x4];
 extern UiXform option_data_001F2C70;
-extern char *option_data_001F2B50[0x4];
+extern const char *option_data_001F2B50[0x4];
 extern UiXform option_data_001F2C50;
 extern UiXform option_data_001F2C30;
 extern UiXform option_data_001F2C10;
@@ -80,10 +77,10 @@ void Option_ResetLayoutA(void);
 void Option_ResetLayoutB(void);
 s32 Option_MapKeyTypeA(s32 x);
 s32 Option_MapKeyTypeB(s32 x);
-char *Option_MapKeyTypeC(s32 x);
-char *Option_MapKeyTypeD(s32 x);
-char *Option_MapKeyTypeE(s32 x);
-char *Option_MapKeyTypeF(s32 x);
+const char *Option_MapKeyTypeC(s32 x);
+const char *Option_MapKeyTypeD(s32 x);
+const char *Option_MapKeyTypeE(s32 x);
+const char *Option_MapKeyTypeF(s32 x);
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
@@ -95,7 +92,6 @@ void OptionProc_Back(void);
 
 /* .data */
 extern u8 option_rodata_001FCEF0[];
-extern const u8 option_rodata_001FD090[];
 
 UiAnimKey option_data_001F2A90[6] = { { -2.0f, 4000 }, { -1.0f, 4001 }, { 0.0f, 4002 },
     { 1.0f, 4003 }, { 2.0f, 4004 }, { 0.0f, 0 } };
@@ -268,23 +264,33 @@ void Option_DrawFrame(u8 *arg0) {
     }
 }
 
-const u8 option_rodata_001FD000[0x10] __attribute__((aligned(8))) = "\225\220\212\355\225\317\215X";
-const u8 option_rodata_001FD010[0x10] __attribute__((aligned(8))) = "\203C\203x\203\223\203g";
-const u8 option_rodata_001FD020[0x10] __attribute__((aligned(8))) = "\203\201\203j\203\205\201[";
-const u8 option_rodata_001FD030[0x10] __attribute__((aligned(8))) =
+const char option_rodata_001FD000[0x10] __attribute__((aligned(8))) =
+        "\225\220\212\355\225\317\215X";
+const char option_rodata_001FD010[0x10] __attribute__((aligned(8))) = "\203C\203x\203\223\203g";
+const char option_rodata_001FD020[0x10] __attribute__((aligned(8))) = "\203\201\203j\203\205\201[";
+const char option_rodata_001FD030[0x10] __attribute__((aligned(8))) =
         "\203V\203\207\201[\203g\203J\203b\203g";
-const u8 option_rodata_001FD040[0x8] = "\203|\201[\203Y";
-const u8 option_rodata_001FD048[0x8] = "";
-const u8 option_rodata_001FD050[0x8] = "\215U\214\202";
-const u8 option_rodata_001FD058[0x10] __attribute__((aligned(8))) =
+const char option_rodata_001FD040[0x8] = "\203|\201[\203Y";
+const char option_rodata_001FD048[0x8] = "";
+const char option_rodata_001FD050[0x8] = "\215U\214\202";
+const char option_rodata_001FD058[0x10] __attribute__((aligned(8))) =
         "\215U\214\202\201E\012\217e\211\360\217\234";
-const u8 option_rodata_001FD068[0x10] __attribute__((aligned(8))) =
+const char option_rodata_001FD068[0x10] __attribute__((aligned(8))) =
         "\215U\214\202\201E\224\255\216\313";
-const u8 option_rodata_001FD078[0x10] __attribute__((aligned(8))) =
+const char option_rodata_001FD078[0x10] __attribute__((aligned(8))) =
         "\220\371\211\361\201E\216\213\223_";
-const u8 option_rodata_001FD088[0x8] = "\215\266\220\371\211\361";
-const u8 option_rodata_001FD090[0x70] __attribute__((aligned(8))) =
-        "\211E\220\371\211\361\000\000ON\000\000\000\000\000\000OFF\000\000\000\000\000\000\000\000\000\000\000\000\000\004\006\005\007\010\011\012\013\001\001\015\014\017\024\006\025\007\010\011\012\013\000\000\015\014\017\020\022\021\022\010\011\012\013\001\001\015\014\002\020\022\021\022\010\011\012\013\001\001\015\014\002\020\022\021\022\010\011\012\013\000\000\015\014\023\020\022\021\022\010\011\012\013\000\000\015\014\023";
+const char option_rodata_001FD088[0x8] = "\215\266\220\371\211\361";
+const char option_rodata_001FD090[0x8] __attribute__((aligned(8))) = "\211E\220\371\211\361";
+const char option_rodata_001FD098[0x8] = "ON";
+const char option_rodata_001FD0A0[0x10] = "OFF";
+
+/* the label each key-assign element (ids 200..212) shows, per control type */
+const s8 option_key_map_001FD0B0[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13, 12, 15 },
+    { 20, 6, 21, 7, 8, 9, 10, 11, 0, 0, 13, 12, 15 },
+    { 16, 18, 17, 18, 8, 9, 10, 11, 1, 1, 13, 12, 2 },
+    { 16, 18, 17, 18, 8, 9, 10, 11, 1, 1, 13, 12, 2 },
+    { 16, 18, 17, 18, 8, 9, 10, 11, 0, 0, 13, 12, 19 },
+    { 16, 18, 17, 18, 8, 9, 10, 11, 0, 0, 13, 12, 19 } };
 
 void Option_Update(O_Option_Update *arg0) {
     Option_Open(arg0);
@@ -912,7 +918,7 @@ s32 Option_MapKeyTypeB(s32 x) {
     return 0;
 }
 
-char *Option_MapKeyTypeC(s32 x) {
+const char *Option_MapKeyTypeC(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -921,7 +927,7 @@ char *Option_MapKeyTypeC(s32 x) {
     return 0;
 }
 
-char *Option_MapKeyTypeD(s32 x) {
+const char *Option_MapKeyTypeD(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -931,7 +937,7 @@ char *Option_MapKeyTypeD(s32 x) {
     return 0;
 }
 
-char *Option_MapKeyTypeE(s32 x) {
+const char *Option_MapKeyTypeE(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -941,10 +947,10 @@ char *Option_MapKeyTypeE(s32 x) {
     return 0;
 }
 
-char *D_001F2B40[0x4] = { (char *)str_sound_setting_001FCE08, (char *)option_rodata_001FCE18,
-    (char *)option_rodata_001FCE30, (char *)option_rodata_001FCE50 };
+const char *D_001F2B40[0x4] = { str_sound_setting_001FCE08, option_rodata_001FCE18,
+    option_rodata_001FCE30, option_rodata_001FCE50 };
 
-char *Option_MapKeyTypeF(s32 x) {
+const char *Option_MapKeyTypeF(s32 x) {
     switch (x) {
     case 0:
     case 1:
@@ -960,7 +966,7 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
     UiColor col;
     s32 k;
     s32 dx;
-    char **str;
+    const char **str;
     f32 sc;
     s32 on;
 
@@ -985,7 +991,7 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
                 Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, 0);
             }
         } else {
-            k = option_rodata_001FCFE8[option_bss_004A1070.control_type][id];
+            k = option_key_map_001FD0B0[option_bss_004A1070.control_type][id - 200];
             dx = -2;
             if (k == 16) {
                 sc = 0.95f;
@@ -1299,9 +1305,9 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         col.c.b = alpha + 0x80;
         col.c.a = o->color.c.a * 2;
         if (alpha < 0x40) {
-            sprintf(buf, option_rodata_001FD118);
+            sprintf(buf, "%d");
         } else {
-            sprintf(buf, option_rodata_001FD120);
+            sprintf(buf, "MAX");
         }
         Text_DrawScaledH(o->left, o->top, -1, buf, 0, col, 0.83333331f);
         Menu_DrawBackground(0);
@@ -1310,30 +1316,29 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
 }
 
 /* .data */
-char *option_data_001F2B50[0x4] = { (char *)str_mono_001FCE60, (char *)str_stereo_001FCE68,
-    (char *)option_rodata_001FCE70, 0 };
+const char *option_data_001F2B50[0x4] = { str_mono_001FCE60, str_stereo_001FCE68,
+    option_rodata_001FCE70, 0 };
 
-char *option_data_001F2B60[0x4] = { (char *)str_sound_001FCE88, (char *)option_rodata_001FCE90,
-    (char *)option_rodata_001FCEA0, 0 };
+const char *option_data_001F2B60[0x4] = { str_sound_001FCE88, option_rodata_001FCE90,
+    option_rodata_001FCEA0, 0 };
 
-char *option_data_001F2B70[0x4] = { (char *)option_rodata_001FCEB0,
-    (char *)str_screen_ratio_001FCEC0, (char *)option_rodata_001FCED0, 0 };
+const char *option_data_001F2B70[0x4] = { option_rodata_001FCEB0, str_screen_ratio_001FCEC0,
+    option_rodata_001FCED0, 0 };
 
-char *option_data_001F2B80[0x4] = { (char *)option_rodata_001FCEE0, (char *)str169_001FCEE8,
+const char *option_data_001F2B80[0x4] = { option_rodata_001FCEE0, str169_001FCEE8,
     (char *)option_rodata_001FCEF0, 0 };
 
-char *option_data_001F2B90[0x8] = { (char *)option_rodata_001FCF20, (char *)option_rodata_001FCF30,
-    (char *)option_rodata_001FCF40, (char *)option_rodata_001FCF50, (char *)option_rodata_001FCF68,
-    (char *)option_rodata_001FCF80, 0, 0 };
+const char *option_data_001F2B90[0x8] = { option_rodata_001FCF20, option_rodata_001FCF30,
+    option_rodata_001FCF40, option_rodata_001FCF50, option_rodata_001FCF68, option_rodata_001FCF80,
+    0, 0 };
 
-char *option_data_001F2BB0[0x18] = { (char *)option_rodata_001FCF98, (char *)option_rodata_001FCFA0,
-    (char *)option_rodata_001FCFB0, (char *)option_rodata_001FCFC0, (char *)option_rodata_001FCFC8,
-    (char *)option_rodata_001FCFD8, (char *)option_rodata_001FCFE8, (char *)option_rodata_001FCFF0,
-    (char *)option_rodata_001FCFF8, (char *)option_rodata_001FD000, (char *)option_rodata_001FD010,
-    (char *)option_rodata_001FD020, (char *)option_rodata_001FD030, (char *)option_rodata_001FD040,
-    (char *)option_rodata_001FD048, (char *)option_rodata_001FD050, (char *)option_rodata_001FD058,
-    (char *)option_rodata_001FD068, (char *)option_rodata_001FD050, (char *)option_rodata_001FD078,
-    (char *)option_rodata_001FD088, (char *)option_rodata_001FD090, 0, 0 };
+const char *option_data_001F2BB0[0x18] = { option_rodata_001FCF98, option_rodata_001FCFA0,
+    option_rodata_001FCFB0, option_rodata_001FCFC0, option_rodata_001FCFC8, option_rodata_001FCFD8,
+    option_rodata_001FCFE8, option_rodata_001FCFF0, option_rodata_001FCFF8, option_rodata_001FD000,
+    option_rodata_001FD010, option_rodata_001FD020, option_rodata_001FD030, option_rodata_001FD040,
+    option_rodata_001FD048, option_rodata_001FD050, option_rodata_001FD058, option_rodata_001FD068,
+    option_rodata_001FD050, option_rodata_001FD078, option_rodata_001FD088, option_rodata_001FD090,
+    0, 0 };
 
 UiXform option_data_001F2C10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 UiXform option_data_001F2C30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -1361,11 +1366,8 @@ UiAnimDraw option_data_001F2D60 = { 5, 2, 0, option_data_001F2AC0, 8, 0.0f, 0,
 
 Qword option_data_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
 Qword option_data_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
-const s8 option_rodata_001FD118[0x8] = "%d\000\000\000\000\000\000";
-const s8 option_rodata_001FD120[0x8] = "MAX\000\000\000\000\000";
 
-char *option_sdata_00201CF8[0x2] = { ((char *)option_rodata_001FCEF0 + 0x10),
+const char *option_sdata_00201CF8[0x2] = { ((char *)option_rodata_001FCEF0 + 0x10),
     ((char *)option_rodata_001FCEF0 + 0x20) };
 
-char *option_sdata_00201D00[0x2] = { (char *)option_rodata_001FD090 + 0x8,
-    (char *)option_rodata_001FD090 + 0x10 };
+const char *option_sdata_00201D00[0x2] = { option_rodata_001FD098, option_rodata_001FD0A0 };

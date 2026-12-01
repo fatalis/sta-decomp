@@ -1,7 +1,7 @@
 #include "sdk/string.h"
 #include "game/ui.h"
 
-void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f32 scale) {
+void Text_DrawScaledH(f32 x, f32 y, s32 h, const char *str, u32 mode, UiColor color, f32 scale) {
     TextParam t;
 
     if (str == 0) {
@@ -18,7 +18,7 @@ void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f
     Text_Render(&t, color);
 }
 
-void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale) {
+void Text_Draw(f32 x, f32 y, const char *str, s32 mode, UiColor color, f32 scale) {
     TextParam t;
 
     if (str != NULL) {
@@ -33,7 +33,7 @@ void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale) {
     }
 }
 
-void Text_DrawCentered(f32 x, f32 y, char *str, u32 mode, s32 h, UiColor color, f32 scale) {
+void Text_DrawCentered(f32 x, f32 y, const char *str, u32 mode, s32 h, UiColor color, f32 scale) {
     TextParam t;
 
     if (str == 0) {

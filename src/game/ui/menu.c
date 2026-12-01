@@ -15,8 +15,6 @@ typedef struct {
     Rec1e x14;
 } Arg;
 
-extern s32 menu_data_001F27B0[];
-extern s32 menu_data_001F27C0[];
 extern Rec1d D_004A0B34[];
 extern u8 D_004A0B2A[];
 extern s8 menu_bss_004A0B2C[];

@@ -52,7 +52,7 @@ typedef struct {
     f32 fade_delay;
     f32 scale;
     f32 width_scale;
-    void *text;
+    const void *text;
     u8 pad2C[4];
 } TextParam;
 

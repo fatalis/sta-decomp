@@ -24,45 +24,28 @@ const char option_rodata_001FCEB0[0x10] __attribute__((aligned(8))) =
 const char str_screen_ratio_001FCEC0[0xd] = "SCREEN RATIO\000";
 const char option_rodata_001FCED0[0x10] __attribute__((aligned(8))) =
         "BRIGHTNESS\000\000\000\000\000\000";
-const s32 option_rodata_001FCEE0[0x2] = { 0x333a34, 0 };
+const char option_rodata_001FCEE0[0x8] __attribute__((aligned(4))) = "4:3";
 const char str169_001FCEE8[0x5] = "16:9\000";
 const char option_rodata_001FCEF0[0x30] __attribute__((aligned(8))) =
         "16:9(LB)\000\000\000\000\000\000\000\000VIBRATION\000\000\000\000\000\000\000KEY ASSIGN\000\000\000\000\000\000";
-
-const s32 option_rodata_001FCF20[0x4]
-        __attribute__((aligned(8))) = { 0x43835e83, 0x50827683, 0, 0 };
-
-const s32 option_rodata_001FCF30[0x4]
-        __attribute__((aligned(8))) = { 0x43835e83, 0x51827683, 0, 0 };
-
-const s32 option_rodata_001FCF40[0x4]
-        __attribute__((aligned(8))) = { 0x43835e83, 0x52827683, 0, 0 };
-
-const s32 option_rodata_001FCF50[0x6] __attribute__((aligned(8))) = { 0x43835e83, 0x52827683,
-    -0x757cba7f, 0x5b816f83, 0x5883, 0 };
-
-const s32 option_rodata_001FCF68[0x6]
-        __attribute__((aligned(8))) = { 0x43835e83, 0x53827683, 0, 0, 0, 0 };
-
-const s32 option_rodata_001FCF80[0x6] __attribute__((aligned(8))) = { 0x43835e83, 0x53827683,
-    -0x757cba7f, 0x5b816f83, 0x5883, 0 };
-
-const s32 option_rodata_001FCF98[0x2] = { -0x516c2578, 0 };
-
-const s32 option_rodata_001FCFA0[0x4]
-        __attribute__((aligned(8))) = { -0x516c2578, -0x66fba7f, 0xf189, 0 };
-
-const s32 option_rodata_001FCFB0[0x4]
-        __attribute__((aligned(8))) = { -0x516c2578, -0x7471ba7f, 0x5f93, 0 };
-
-const s32 option_rodata_001FCFC0[0x2] = { -0xe760670, 0 };
-
-const s32 option_rodata_001FCFC8[0x4]
-        __attribute__((aligned(8))) = { -0x426a4973, -0x25778c73, 0xae93, 0 };
-
-const s32 option_rodata_001FCFD8[0x4]
-        __attribute__((aligned(8))) = { -0x426aba77, -0x25778c73, 0xae93, 0 };
-
-const s32 option_rodata_001FCFE8[0x2] = { 0x5f938b8e, 0xe38f };
-const s32 option_rodata_001FCFF0[0x2] = { 0x5f938b8e, 0xba89 };
-const f32 option_rodata_001FCFF8[0x2] = { 4.7034407f, 0.0f };
+const char option_rodata_001FCF20[0x10] __attribute__((aligned(8))) = "\203^\203C\203v\202P";
+const char option_rodata_001FCF30[0x10] __attribute__((aligned(8))) = "\203^\203C\203v\202Q";
+const char option_rodata_001FCF40[0x10] __attribute__((aligned(8))) = "\203^\203C\203v\202R";
+const char option_rodata_001FCF50[0x18] __attribute__((aligned(8))) =
+        "\203^\203C\203v\202R\201E\203\212\203o\201[\203X";
+const char option_rodata_001FCF68[0x18] __attribute__((aligned(8))) = "\203^\203C\203v\202S";
+const char option_rodata_001FCF80[0x18] __attribute__((aligned(8))) =
+        "\203^\203C\203v\202S\201E\203\212\203o\201[\203X";
+const char option_rodata_001FCF98[0x8] __attribute__((aligned(4))) = "\210\332\223\256";
+const char option_rodata_001FCFA0[0x10] __attribute__((aligned(8))) =
+        "\210\332\223\256\201E\220\371\211\361";
+const char option_rodata_001FCFB0[0x10] __attribute__((aligned(8))) =
+        "\210\332\223\256\201E\216\213\223_";
+const char option_rodata_001FCFC0[0x8] __attribute__((aligned(4))) = "\220\371\211\361";
+const char option_rodata_001FCFC8[0x10] __attribute__((aligned(8))) =
+        "\215\266\225\275\215s\210\332\223\256";
+const char option_rodata_001FCFD8[0x10] __attribute__((aligned(8))) =
+        "\211E\225\275\215s\210\332\223\256";
+const char option_rodata_001FCFE8[0x8] __attribute__((aligned(4))) = "\216\213\223_\217\343";
+const char option_rodata_001FCFF0[0x8] __attribute__((aligned(4))) = "\216\213\223_\211\272";
+const char option_rodata_001FCFF8[0x8] __attribute__((aligned(4))) = "\226\202\226@";

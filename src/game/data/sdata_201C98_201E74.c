@@ -31,8 +31,6 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-extern u8 option_rodata_001FCEF0[];
-extern u8 option_rodata_001FD090[];
 extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 

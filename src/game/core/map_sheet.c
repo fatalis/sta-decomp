@@ -3,8 +3,6 @@
 #include "game/core.h"
 
 extern UiElem map_sheet_bss_004BE0E0;
-extern s32 menu_data_001F27B0[];
-extern s32 menu_data_001F27C0[];
 
 void Ui_DrawSpriteRotated(f32, s32, void *, void *, void *, s32);
 

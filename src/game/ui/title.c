@@ -49,7 +49,6 @@ extern char str_new_game_001F3380[0x10];
 extern char str_load_game_001F3390[0x10];
 extern UiAnimDraw title_data_001F3360;
 extern s16 title_bss_004A43A0[0x8];
-extern s32 title_rodata_001FD8D0[];
 extern Vec title_data_001F3310;
 extern s32 title_bss_004A4360[0x4];
 extern s32 title_bss_004A4364[];

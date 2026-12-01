@@ -54,7 +54,7 @@ static G *Font_FindGlyph(H *h, u16 c) {
     return NULL;
 }
 
-f32 Text_MeasureWidth(u16 *s, s32 a1, f32 scale, f32 k) {
+f32 Text_MeasureWidth(const u16 *s, s32 a1, f32 scale, f32 k) {
     f32 w;
     G *g;
     s32 tmp;
