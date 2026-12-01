@@ -434,9 +434,7 @@ src/game/ui/shop_draw.c
 src/game/ui/storage_draw.c
 src/game/ui/title_nop.c
 src/game/data/title_nop_data.c
-src/game/data/title_rodata.c
 src/game/ui/title.c
-src/game/data/title_rodata_001FD8C8.c
 src/game/enemy/enemy_mgr_update.c
 src/game/enemy/enemy_manager.c
 src/game/enemy/enemy_mgr_release_data.c

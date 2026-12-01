@@ -43,10 +43,6 @@ void Title_Reset(void);
 void TitleMenu_Select(MenuEvent *p);
 void TitleMenu_Open(MenuEvent *ev);
 
-const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x54, 0x5c, 0x53, 0x54,
-    0x41, 0x5f, 0x54, 0x49, 0x2e, 0x41, 0x44, 0x58, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0 };
-
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 s32 Strm_PlayFile(s32, s32, s32);
@@ -249,7 +245,7 @@ void TitleProc_Back(MenuEvent *o) {
 void Title_PlayOpening(MenuEvent *ev) {
     if (ev->event == 0) {
         GsPkt_EndLayer();
-        Movie_Play((s32)str_cdrom0_target_opening_pss1_001FD870);
+        Movie_Play((s32) "cdrom0:\\TARGET\\OPENING.PSS;1");
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
     }
@@ -477,7 +473,7 @@ void TitleMenu_Open(MenuEvent *ev) {
         a.place = 0;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
-        Strm_PlayFile((s32)title_rodata_001FD890, 0, 1);
+        Strm_PlayFile((s32) "\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case 27:
     case 0:
@@ -595,7 +591,7 @@ void Title_PlayPrologue(MenuEvent *ev) {
     if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
-        Movie_Play((s32)title_rodata_001FD8D0);
+        Movie_Play((s32) "cdrom0:\\TARGET\\PROLOGUE.PSS;1");
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
         title_sbss_00202270 = 0;
@@ -624,7 +620,6 @@ UiAnimKey title_data_001F3320[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 
 UiAnimDraw title_data_001F3360 = { 0, 5, 0, title_data_001F3320, 7, -3.0f, 0, 0 };
 char str_new_game_001F3380[0x10] = "NEW GAME";
 char str_load_game_001F3390[0x10] = "LOAD GAME";
-const s32 enemy_list_rodata_001FD8C8[0x2] = { 0, 0 };
 s32 title_sdata_00201D94 = -1;
 f32 title_sdata_00201D98 = -20.0f;
 f32 title_sdata_00201D9C = 30.0f;

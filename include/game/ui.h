@@ -387,8 +387,6 @@ extern const char hud_draw_rodata_001FD408[];
 extern const char hud_draw_rodata_001FD410[];
 extern const char hud_draw_rodata_001FD418[];
 extern const char hud_draw_rodata_001FD420[];
-extern const char str_cdrom0_target_opening_pss1_001FD870[];
-extern const char title_rodata_001FD8D0[];
 extern MenuHandler menu_update_handlers_001F27D0[44];
 extern MenuHandler menu_draw_handlers_001F2880[44];
 extern MenuHandler menu_bg_handlers_001F2930[44];

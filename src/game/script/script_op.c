@@ -264,5 +264,3 @@ Fn script_op_bss_0033F540[0x190 / sizeof(Fn)];
 void MapCmd_SetLight(void);
 
 extern Fn script_op_data_001F2400[0x64];
-
-const s32 texture_hash_rodata_001FB8C8[0x2] = { 0, 0 };

@@ -341,7 +341,6 @@ extern const s8 texture_hash_rodata_001FB910[];
 extern volatile s32 timer_init_sbss_0020201C;
 extern s32 timer_init_sdata_00201CC0;
 extern volatile s32 timer_ticks_sbss_00202020;
-extern const s8 title_rodata_001FD890[];
 extern s32 title_sbss_0020223C;
 extern s32 title_sbss_00202240;
 extern s32 title_sbss_00202244;

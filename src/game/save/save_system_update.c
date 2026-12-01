@@ -102,4 +102,3 @@ s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
 }
 
 /* .rodata */
-const int save_system_update_rodata_0020186C[0x1] = { 0 };

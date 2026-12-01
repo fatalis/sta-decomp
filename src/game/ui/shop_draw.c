@@ -666,7 +666,6 @@ void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p) {
     }
 }
 
-const int storage_draw_rodata_001FD82C[0x1] = { 0 };
 s32 *shop_draw_sdata_00201D7C = (s32 *)equip_draw_bss_00495B60;
 f32 *shop_draw_sdata_00201D80 = (f32 *)equip_draw_bss_00496B60;
 f32 shop_draw_sdata_00201D84 = -2.99f;
