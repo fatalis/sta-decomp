@@ -37,8 +37,8 @@ extern s32 sound_driver_call_sbss_00202300[2];
 extern s32 sound_driver_call_sbss_002022FC;
 extern char sound_driver_call_bss_004B7840[0x200];
 
-s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e);
-void SndDrv_RpcServerThread(void);
+static s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e);
+static void SndDrv_RpcServerThread(void);
 
 /* func_001D7EC0_ */
 void SndDrv_CallRpcSyncWait(void) {
@@ -404,7 +404,7 @@ done:
     return 1;
 }
 
-s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e) {
+static s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e) {
     s32 m;
     s32 *buf;
     s32 n;
@@ -477,7 +477,7 @@ void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
     return (void *)sound_driver_call_bss_004B7740;
 }
 
-void SndDrv_RpcServerThread(void) {
+static void SndDrv_RpcServerThread(void) {
     sceSifInitRpc(0);
     sceSifSetRpcQueue(&sound_driver_call_bss_004B7C90, GetThreadId());
     sceSifRegisterRpc(&sound_driver_call_bss_004B7C40, 0x102A, SndDrv_RpcServerFunc,

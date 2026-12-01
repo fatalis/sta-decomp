@@ -66,7 +66,6 @@ s32 Map_GetGlowIndex(s32, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
 

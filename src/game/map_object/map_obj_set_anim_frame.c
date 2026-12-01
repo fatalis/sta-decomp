@@ -1,5 +1,6 @@
 #include "game/map_object_records.h"
 #include "game/model.h"
+#include "game/map_object.h"
 
 void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
     MapObjState *state;

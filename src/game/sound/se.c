@@ -13,7 +13,7 @@ extern s32 se_bss_004BA2EC[];
 extern u32 se_bss_004BA2F4[];
 extern s32 se_bss_004BA2F0[0x4];
 
-void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
+static void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
 
 /* .bss from 0x004BA300, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -68,7 +68,7 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
     }
 }
 
-void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim) {
+static void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim) {
     s16 (*fs)(s32);
     s16 (*fc)(s32);
 

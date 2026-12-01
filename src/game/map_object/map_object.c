@@ -273,9 +273,8 @@ typedef struct {
     s32 pad2[4];
 } S_MapObj_GetAnimFrame;
 
-void MapObj_StopAnimImpl(s32 a0, u32 a1);
+static void MapObj_StopAnimImpl(s32 a0, u32 a1);
 s32 Event_CheckTrigger(void *);
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 
 MapFog *Map_GetDefaultFog(void) {
     return &map_default_fog;
@@ -695,7 +694,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, MapObjState *a1, s32 a2, s32 a3) {
     Event_CheckTrigger((void *)(&s));
 }
 
-void MapObj_StopAnimImpl(s32 a0, u32 a1) {
+static void MapObj_StopAnimImpl(s32 a0, u32 a1) {
     MapObjArea *p;
     MapObjEntry *t;
     MapObjState *e;

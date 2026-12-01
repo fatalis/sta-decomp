@@ -64,7 +64,7 @@ typedef struct {
     f32 v[3];
 } F3;
 
-s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt,
+static s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt,
         s32 max, H_Coll_TestCellTriangles **cur, Vec *out, Vec *out1, Vec *tri, s32 x24, s32 x28,
         S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C);
 
@@ -207,7 +207,7 @@ out:
 F3 D_001F2020 = { 2.0f, 2.0f, 2.0f };
 F3 D_001F2030 = { 2.0f, 2.0f, 2.0f };
 
-s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt,
+static s32 Coll_TestCellTriangles(H_Coll_TestCellTriangles *h, s32 **pp, Vec *s3, s32 a3, s32 *cnt,
         s32 max, H_Coll_TestCellTriangles **cur, Vec *out, Vec *out1, Vec *tri, s32 x24, s32 x28,
         S1 *s1, Mtx *m, f32 *best, s32 idx, s32 flag, s32 x3C) {
     Vec P;

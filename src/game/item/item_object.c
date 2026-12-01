@@ -77,9 +77,9 @@ extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
 extern Tbl item_object_spawn_bss_004AC5A0;
 
-void *ItemMdl_NextRequest(void);
-void ItemMdl_Spawn(Obj3D *o, s32 *a1);
-s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
+static void *ItemMdl_NextRequest(void);
+static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
+static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Sfx_SetFlag(FxInstance *, int);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
@@ -206,7 +206,7 @@ void ItemMdl_Update(void) {
     }
 }
 
-void *ItemMdl_NextRequest(void) {
+static void *ItemMdl_NextRequest(void) {
     Obj3D *o;
     s32 i;
 
@@ -245,7 +245,7 @@ static inline ItemDefinition *ent_ItemMdl_Update(s16 i) {
     return NULL;
 }
 
-void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
+static void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
     s8 *s;
     s32 k;
     s32 j;
@@ -565,7 +565,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
     }
 }
 
-s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
+static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
     s32 m;
     s16 a;
     s32 *tbl;

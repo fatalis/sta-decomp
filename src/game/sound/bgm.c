@@ -131,9 +131,10 @@ extern s32 bgm_bss_004B9FA4[];
 extern u8 bgm_bss_004B9FC0[0x40];
 extern s32 bgm_sbss_0020231C;
 
-s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
-void Bgm_Tick(void);
-s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
+static s32 Bgm_FindTrack(
+        Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
+static void Bgm_Tick(void);
+static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
 void SndDrv_SetCallback(s32, void (*)(void));
 
 /* .bss */
@@ -294,7 +295,8 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     return Bgm_FindTrack((Hdr_Bgm_FindTrack *)index, data, size, ch, b1, b2, out);
 }
 
-s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
+static s32 Bgm_FindTrack(
+        Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
     Sub *h;
     Tbl_Bgm_FindTrack *t;
     Ent_Bgm_FindTrack *e;
@@ -492,7 +494,7 @@ static inline s32 stop_9710(void) {
     return 1;
 }
 
-void Bgm_Tick(void) {
+static void Bgm_Tick(void) {
     BgmState *s = (BgmState *)bgm_bss_004B9FA0.b;
     s32 r = SndDrv_Call(3, 1, 0x02070000);
 
@@ -548,7 +550,7 @@ s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
     return id != 0;
 }
 
-s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size) {
+static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size) {
     switch (cmd & 0xFFF0000) {
     case 0x2040000:
         bgm_sbss_0020231C = Bgm_DmaChunk(p[0], p[1], p[2], p[3]);

@@ -35,9 +35,9 @@ s32 sound_emitter_sbss_00201ED8;
 
 extern Vec matrix_from_data_001F2150;
 
-void SndEmit_Update3D(SndEmitter *o);
-void SndEmit_UpdateAmbientRandom(SndEmitter *o);
-void SndEmit_UpdateLooping(SndEmitter *o);
+static void SndEmit_Update3D(SndEmitter *o);
+static void SndEmit_UpdateAmbientRandom(SndEmitter *o);
+static void SndEmit_UpdateLooping(SndEmitter *o);
 s32 Snd_StartRequest(void);
 
 s32 SndBank_IopTransferC(StamBlock *arg0, u32 arg1) {
@@ -280,7 +280,7 @@ void SndEmit_Init(void) {
     }
 }
 
-void SndEmit_Update3D(SndEmitter *o) {
+static void SndEmit_Update3D(SndEmitter *o) {
     f32 d[4];
     f32 e[4];
     f32 w[4];
@@ -386,7 +386,7 @@ void SndEmit_Update3D(SndEmitter *o) {
     }
 }
 
-void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
+static void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
     f32 d[4];
     f32 a;
 
@@ -412,7 +412,7 @@ void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
     }
 }
 
-void SndEmit_UpdateLooping(SndEmitter *o) {
+static void SndEmit_UpdateLooping(SndEmitter *o) {
     f32 d[4];
     f32 t[2];
     f32 a;

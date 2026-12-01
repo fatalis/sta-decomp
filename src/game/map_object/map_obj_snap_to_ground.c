@@ -3,6 +3,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/model.h"
+#include "game/map_object.h"
 
 typedef f32 MapVector[4] __attribute__((aligned(16)));
 
@@ -13,7 +14,6 @@ typedef union {
     } bits;
 } ObjectStatus;
 
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 
 void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {

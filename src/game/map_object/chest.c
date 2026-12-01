@@ -9,7 +9,6 @@ typedef Bits8 B8;
 /* a view of MapObjNode, not merged */
 
 s32 MapObj_CheckFacing(void *, s32);
-void MapObj_SetAnimFrame(f32, f32, MapObjArea *, s32, s32, s32);
 
 Obj3D *Chest_CheckOpen(void) {
     MapObjArea *o;
@@ -46,7 +45,7 @@ Obj3D *Chest_CheckOpen(void) {
                 continue;
             }
             if (!b->b27) {
-                MapObj_SetAnimFrame(0.0f, 1.0f, o, i, 10, 0);
+                MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
                 b->b27 = 1;
                 MapState_SetField(o->id, i, 1);
             }

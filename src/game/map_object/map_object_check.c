@@ -79,18 +79,18 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     return 0;
 }
 
-s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r) {
+s32 MapObj_IsActorNear(Vec *center, s32 arg1, f32 r) {
     Vec pos;
     Actor *p;
 
     r = r * r;
     Player_GetPos(&pos);
     if (arg1 != 0) {
-        if (Vec_DistSq(&pos, (Vec *)arg0) <= r) {
+        if (Vec_DistSq(&pos, center) <= r) {
             return 1;
         }
     } else {
-        if (Vec_DistSqXZ(&pos, (Vec *)arg0) <= r) {
+        if (Vec_DistSqXZ(&pos, center) <= r) {
             return 1;
         }
     }
@@ -100,11 +100,11 @@ s32 MapObj_IsActorNear(s32 arg0, s32 arg1, f32 r) {
             if (p->id != 0) {
                 Enemy_CopyPosition(p, &pos);
                 if (arg1 != 0) {
-                    if (Vec_DistSq(&pos, (Vec *)arg0) <= r) {
+                    if (Vec_DistSq(&pos, center) <= r) {
                         return 1;
                     }
                 } else {
-                    if (Vec_DistSqXZ(&pos, (Vec *)arg0) <= r) {
+                    if (Vec_DistSqXZ(&pos, center) <= r) {
                         return 1;
                     }
                 }
