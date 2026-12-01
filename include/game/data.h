@@ -326,7 +326,6 @@ extern s32 save_system_step_sbss_002023E8;
 extern u16 screen_fx_begin_sbss_00201F04;
 extern u16 screen_fx_begin_sbss_00201F08;
 extern s32 se_bss_004BA2E0[];
-extern s8 se_bss_004BA920[][32];
 extern s32 se_dma_bss_004BAA24[];
 extern s32 se_dma_bss_004BAA2C[];
 extern s32 se_dma_bss_004BAA30[];

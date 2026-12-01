@@ -63,6 +63,7 @@ extern Flags8 D_0022EC43[];
 extern s32 D_0022F074[];
 extern s32 D_004B9FB4[];
 extern u16 D_004BAA36[];
+extern SeState se_state_004BA500;
 
 s32 Bgm_ApplyVolume(u16 a, u16 b);
 s32 Bgm_Init(void);
@@ -167,7 +168,7 @@ void ImageLoader_SetFlag(s32 *arg0_in);
 s32 Se_BindBank(s32 j, s32 i);
 s32 Se_FindFreeBank(void);
 s32 Se_FreeBank(s32 i);
-void Se_ParseVoiceMap(s32 a_in);
+void Se_ParseVoiceMap(u8 *a);
 void Se_SendVoiceParams(s32 n0, s32 *r0_in);
 s32 Se_SetChannel(s32 v, s32 i, s32 c);
 s32 Se_UnloadBank(s32 arg0);
