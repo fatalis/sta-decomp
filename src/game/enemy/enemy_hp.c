@@ -40,7 +40,7 @@ u32 Enemy_GetHpPercent(s8 *a0) {
 }
 
 u16 Enemy_GetMaxHp(Actor *arg0) {
-    return *M2C_FIELD(arg0, u16 **, 0x4B0);
+    return arg0->def->unk_0;
 }
 
 u16 Enemy_AddHp(s8 *a0, s32 v) {
@@ -63,7 +63,7 @@ u16 Enemy_AddHp(s8 *a0, s32 v) {
 }
 
 u16 Enemy_GetHp(Actor *arg0) {
-    return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), u16 *, 0x16C);
+    return M2C_FIELD(arg0->body, u16 *, 0x16C);
 }
 
 void Enemy_UpdateParamFlags(s8 *arg0, u8 a1) {

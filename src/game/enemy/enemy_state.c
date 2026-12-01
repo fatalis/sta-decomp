@@ -79,11 +79,11 @@ void Enemy_SetDeadFlag(Actor *o, u8 v) {
 }
 
 s32 Enemy_IsDead(Actor *arg0) {
-    return M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), void **, 0x190), u8 *, 0x120) & 1;
+    return arg0->body->ctl.base->unk_120.b & 1;
 }
 
 s32 Enemy_Get6B9(Actor *arg0) {
-    return M2C_FIELD(arg0, u8 *, 0x6B9);
+    return arg0->unk_6B9;
 }
 
 void Enemy_IncCounter6B9(Actor *o) {
@@ -94,7 +94,7 @@ void Enemy_IncCounter6B9(Actor *o) {
 }
 
 s32 Enemy_Get6B8(Actor *arg0) {
-    return M2C_FIELD(arg0, u8 *, 0x6B8);
+    return arg0->unk_6B8;
 }
 
 void Enemy_IncCounter6B8(Actor *o) {

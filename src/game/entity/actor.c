@@ -1201,7 +1201,7 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
     ActorCtl *s0;
     s8 *v0;
 
-    v0 = M2C_FIELD(arg0, s8 **, 0x518);
+    v0 = arg0->body;
     s0 = (ActorCtl *)(v0 + 0x180);
     if (M2C_FIELD(v0, s32 *, 0x274) != 0 && Enemy_GetAttachMatrix(arg0, s0, sp70) != 0 &&
             Enemy_Get5B2b5(arg0) != 0) {

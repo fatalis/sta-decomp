@@ -128,7 +128,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     Hd *h;
 
     if (arg0 != NULL) {
-        base = M2C_FIELD(arg0, s8 **, 0x518);
+        base = arg0->body;
         o = (ActorCtl *)(base + 0x180);
         if (M2C_FIELD(base, Fl **, 0x19C)->en) {
             h = *M2C_FIELD(base, Hd ***, 0xB0);

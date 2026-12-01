@@ -4667,7 +4667,7 @@ void Player_Respawn(void) {
     void *temp_5;
 
     Enemy_Respawn(player_sbss_002022E4);
-    temp_3 = M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), void ***, 0xB0);
+    temp_3 = player_sbss_002022E4->body->inst;
     if ((temp_3 != NULL) || (*temp_3 != NULL)) {
         temp_5 = *temp_3;
         ((BF_25_1_1 *)temp_5)->f = 1;

@@ -344,7 +344,7 @@ void Enemy_Clear5B7b7(Actor *o) {
 }
 
 u64 Enemy_Get5B7b7(Actor *arg0) {
-    return (u64)((s64)M2C_FIELD(arg0, u8 *, 0x5B7) << 0x38) >> 0x3F;
+    return (u64)((s64)arg0->unk_5B7.b << 0x38) >> 0x3F;
 }
 
 void Enemy_ResetVectors(void *o_in, u8 unused1) {

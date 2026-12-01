@@ -4,9 +4,7 @@
 #include "sdk/math.h"
 
 u64 Player_GetFlag521b5(void) {
-    return (u64)((s64)M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), u8 *, 0x521)
-                   << 0x3A) >>
-           0x3F;
+    return (u64)((s64)player_sbss_002022E4->body->ctl.unk_3A1.b << 0x3A) >> 0x3F;
 }
 
 void Player_GetRightVector(f32 *v) {
@@ -23,7 +21,7 @@ void Player_GetRightVector(f32 *v) {
 void Player_GetForwardVector(Vec *arg0) {
     f32 temp_f20;
 
-    temp_f20 = M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), f32 *, 0x24);
+    temp_f20 = player_sbss_002022E4->body->rot.y;
     M2C_FIELD(arg0, f32 *, 0) = (f32)-sinf(temp_f20);
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, f32 *, 8) = (f32)-cosf(temp_f20);

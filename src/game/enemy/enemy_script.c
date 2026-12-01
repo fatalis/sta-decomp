@@ -244,7 +244,7 @@ s32 Enemy_GetPositionPtr(void *arg0) {
 }
 
 void Enemy_CopyPosition(Actor *arg0, Vec *arg1) {
-    sceVu0CopyVector(arg1, (void *)(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198)));
+    sceVu0CopyVector(arg1, (void *)(M2C_FIELD(arg0->body, s32 *, 0x198)));
 }
 
 static inline u32 cv(f32 x) {

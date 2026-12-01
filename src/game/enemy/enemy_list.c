@@ -935,25 +935,24 @@ void Enemy_Respawn(Actor *arg0) {
     u8 *temp_16;
 
     if (arg0 != NULL) {
-        if (!(M2C_FIELD(arg0, u8 *, 0x5A0) & 1)) {
+        if (!(arg0->unk_5A0.b & 1)) {
             ((Actor *)arg0)->unk_5A1.f.b4 = 1;
             return;
         }
         ((Actor *)arg0)->unk_5A1.f.b4 = 0;
         ((Actor *)arg0)->unk_5A0.f.b2 = 1;
-        temp_2 = M2C_FIELD(arg0, u8 ***, 0x4A8);
+        temp_2 = arg0->area;
         if (temp_2 != NULL) {
             temp_17 = *temp_2;
-            temp_16 = M2C_FIELD(arg0, u8 **, 0x518);
-            Map_DecodeTransform((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) +
-                                         (M2C_FIELD(arg0, u16 *, 0x4AC) * 0x54)),
+            temp_16 = arg0->body;
+            Map_DecodeTransform((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) + (arg0->unk_4AC * 0x54)),
                     temp_16, (temp_16 + 0x20), (temp_16 + 0x50));
             sceVu0AddVector(temp_16, temp_16, (void *)((s32)(temp_17 + 0x10)));
             sceVu0CopyVector(temp_16 + 0x10, temp_16);
             sceVu0CopyVector(temp_16 + 0x30, temp_16 + 0x20);
         }
         Enemy_InitBody(arg0);
-        if (M2C_FIELD(arg0, u16 *, 0) != 0) {
+        if (arg0->id != 0) {
             Enemy_InitState(arg0);
             Enemy_SetVisible(arg0, 1, 0);
         }
@@ -1032,7 +1031,7 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
     }
     if (u != NULL && t != NULL) {
         for (i = 0; i < 8; i++, t = (ActorDef *)((s8 *)t + 0x40), u += 4) {
-            s = &arg0->parts[arg0->unk_9A[0][M2C_FIELD(t, u8 *, 0x2E2)]];
+            s = &arg0->parts[arg0->unk_9A[0][t->unk_2E2]];
             if (M2C_FIELD(u, void **, 0x124) != NULL) {
                 if (s != NULL && s->unk_160.f.b2 && arg2 == 0) {
                     Sfx_SetFlag(M2C_FIELD(u, void **, 0x124), 0);
