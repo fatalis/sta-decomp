@@ -10,83 +10,6 @@ typedef struct {
     u8 x0, x1, x2, x3;
 } InventoryEntry;
 
-typedef struct {
-    Vec m[3];
-    Vec pos;
-    Vec a, b, c;
-    Vec d;
-    s32 f80;
-    s32 pad84[2];
-    s32 f8C;
-    s32 pad90[3];
-    s16 f9C;
-    s16 pad9e[3];
-    s8 fA4;
-    s8 padA5;
-    s8 fA6;
-    s8 fA7;
-    u8 a0 : 1;
-    u8 a1 : 1;
-    u8 a2 : 4;
-    u8 a6 : 1;
-    u8 a7 : 1;
-    u8 c0 : 1;
-    u8 c1 : 1;
-    u8 c2 : 1;
-    u8 c3 : 5;
-    u16 fAA;
-    s16 fAC;
-    s16 fAE;
-    s32 padB0;
-    f32 fB4;
-    u8 padB8[0xD0 - 0xB8];
-} Obj_ItemObj_SpawnFromMap;
-
-typedef struct {
-    Vec m[3];
-    Vec pos;
-    Vec a, b, c;
-    Vec d;
-    s32 f80;
-    s32 pad84[2];
-    s32 f8C;
-    s32 pad90[3];
-    s16 f9C;
-    s16 pad9e[4];
-    s8 fA6;
-    s8 fA7;
-    u8 a0 : 1;
-    u8 a1 : 1;
-    u8 a2 : 6;
-    u8 c0 : 1;
-    u8 c1 : 1;
-    u8 c2 : 6;
-    u16 fAA;
-    s16 fAC;
-    u16 fAE;
-    s32 padB0;
-    f32 fB4;
-    u8 padB8[0xD0 - 0xB8];
-} Obj_ItemObj_SpawnFromSource;
-
-typedef struct {
-    f32 m[12];
-    f32 pos[4];
-    u8 pad40[0x48];
-    s8 *x88;
-    u8 pad8C[0x10];
-    s16 x9C;
-    u8 pad9E[6];
-    u8 xA4;
-    u8 padA5[3];
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 5;
-    } xA8;
-} Obj_ItemObj_TestPickRay;
-
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
 typedef struct ItemDefinition {
@@ -212,7 +135,10 @@ void ItemObj_FreeOwned(s32 *a0);
 s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *arg2_in);
 void ItemObj_SetPools(void *arg0_in, s32 arg1);
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b);
-Obj_ItemObj_SpawnFromMap *ItemObj_SpawnFromMap(s32 *arg0, s16 id, Vec *a, Vec *b, s16 arg4);
+void ItemObj_Free(Obj3D *o);
+void ItemObj_GetScale(Obj3D *n, Vec *out);
+void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
+Obj3D *ItemObj_SpawnFromMap(struct MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4);
 void ItemObj_UpdateTransforms(f32 *arg0);
 void Item_GetStatBlock(ItemDefinition *d, s16 idx, u8 k);
 ItemDefinition *Item_GetTable(void);

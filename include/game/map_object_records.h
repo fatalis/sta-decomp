@@ -66,7 +66,7 @@ typedef struct {
     u8 x2E[0x26];
 } MapSpawn;
 
-typedef struct {
+typedef struct MapObjArea {
     s32 id;
     union {
         MdlRes **res;

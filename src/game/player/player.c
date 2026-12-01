@@ -82,11 +82,6 @@ typedef struct {
 } D;
 
 typedef struct {
-    u8 pad[0x9C];
-    s16 x9C;
-} R_Player_DrawWeapon;
-
-typedef struct {
     s32 w[9];
     s32 hit;
     s32 pad;
@@ -338,13 +333,10 @@ u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 void Player_GetForwardVector(Vec *);
 void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
-void ItemObj_Free(void *);
 Obj3D *ItemObj_Spawn(s32);
 void Inventory_ChangeCount(s32, s32, s32);
 s32 Sfx_GetState(void *, void *);
 R *Chest_CheckOpen(void);
-void ItemObj_GetScale(Obj3D *, Vec *);
-void ItemObj_GetMatrix(s8 *, s8 *);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Inventory_Give(s32);
 s16 Player_UseItem(s32);
@@ -1146,32 +1138,32 @@ void Player_UpdateEquipSounds(Actor *a0) {
         p = s->unk_3C4;
     }
     if (p != NULL) {
-        p->xA8.f.b7 = 0;
-        p->xA8.f.b2 = 1;
-        p->xA9.f.b3 = 0;
+        p->unk_A8.f.b7 = 0;
+        p->unk_A8.f.b2 = 1;
+        p->unk_A9.f.b3 = 0;
     }
     if (s->status->p0) {
         o = s->unk_3C4;
     } else {
         o = s->unk_3C0;
     }
-    if (o != NULL && o->xA8.f.b0) {
+    if (o != NULL && o->unk_A8.f.b0) {
         if (s->unk_3D5 == 0) {
-            o->xA8.f.b7 = 0;
+            o->unk_A8.f.b7 = 0;
         } else {
-            o->xA8.f.b7 = 1;
+            o->unk_A8.f.b7 = 1;
         }
-        o->xA8.f.b2 = 1;
-        if (!o->xA9.f.b3 && !Snd_BindMapSe()) {
-            o->xA9.f.b3 = 1;
+        o->unk_A8.f.b2 = 1;
+        if (!o->unk_A9.f.b3 && !Snd_BindMapSe()) {
+            o->unk_A9.f.b3 = 1;
         }
     }
     p = s->unk_3C8;
     if (p != NULL) {
-        p->xA8.f.b7 = 1;
-        p->xA8.f.b2 = 1;
-        p->xA9.f.b0 = 1;
-        p->xA9.f.b3 = 0;
+        p->unk_A8.f.b7 = 1;
+        p->unk_A8.f.b2 = 1;
+        p->unk_A9.f.b0 = 1;
+        p->unk_A9.f.b3 = 0;
     }
     s->unk_39C = Item_GetType(Equip_GetSlotItem(s->status->p0));
     if (ItemType_GetRangedKind(s->unk_39C)) {
@@ -1345,13 +1337,13 @@ void Player_FireWeapon(Actor *a) {
 
 s32 Player_TryPickup(Actor *a0) {
     ActorCtl *s;
-    R_Player_DrawWeapon *r;
+    Obj3D *r;
 
     s = &a0->body->ctl;
     ((void *)s->unk_414) = 0;
     r = ItemObj_FindPickTarget();
     if (r) {
-        if (Inventory_CanCarry(r->x9C)) {
+        if (Inventory_CanCarry(r->item_id)) {
             s->w14 = 1;
             s->w18 = 0;
             ((void *)s->unk_414) = r;
@@ -1451,10 +1443,10 @@ void Player_UpdatePickup(Actor *a, Rec34 *p) {
     if (o == NULL) {
         return;
     }
-    if (o->xA8.f.b1) {
+    if (o->unk_A8.f.b1) {
         goto ret;
     }
-    if (o->xA8.f.b0) {
+    if (o->unk_A8.f.b0) {
         goto go;
     }
 ret:
@@ -1473,14 +1465,14 @@ go:
         if (s->w18 < 15) {
             return;
         }
-        if (o->x9E == 2 && o->xA9.f.b2) {
+        if (o->pool == 2 && o->unk_A9.f.b2) {
             if (!s->w13) {
-                id = *(s32 **)o->x8C;
-                MapState_SetField(*id, o->xAC, MapState_GetField(*id, o->xAC) | 2);
+                id = *(s32 **)o->area;
+                MapState_SetField(*id, o->unk_AC, MapState_GetField(*id, o->unk_AC) | 2);
             }
             ItemObj_Free((void *)(o));
         } else if (!s->w13) {
-            if (o->x9E == 0 && (k = o->xAA) != 0 &&
+            if (o->pool == 0 && (k = o->unk_AA) != 0 &&
                     ((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL &&
                     *((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL) {
                 memset(&msg, 0, 0x30);
@@ -1504,7 +1496,7 @@ go:
     q = s->w14 / 15.0f;
     Player_BlendHandMatrix(o, (s32)o, player_sbss_002022EC, 0, q * (2.0f - q));
     if (p->x30 & 0x2000) {
-        Inventory_Give(o->x9C);
+        Inventory_Give(o->item_id);
         s->w13 = 0;
         s->w18 = 1;
         s->w14 = 0;
@@ -1749,10 +1741,10 @@ void Player_UpdateInput(s8 *arg0, s8 *arg1) {
         } else {
             v = s->unk_3C0;
         }
-        if (v->xA8.f.b1) {
+        if (v->unk_A8.f.b1) {
             goto ret;
         }
-        if (v->xA8.f.b0) {
+        if (v->unk_A8.f.b0) {
             goto go;
         }
 ret:

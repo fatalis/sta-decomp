@@ -39,22 +39,13 @@ typedef struct {
     B *x180;
 } O;
 
-typedef struct {
-    u8 pad[0x8C];
-    O **x8C;
-    u8 pad90[0x19];
-    B8 xA9;
-    u8 padAA[2];
-    s16 xAC;
-} R;
-
 extern O **map_sbss_00201E80[2];
 
 void *Mdl_GetFrameData(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(f32, f32, O *, s32, s32, s32);
 
-R *Chest_CheckOpen(void) {
+Obj3D *Chest_CheckOpen(void) {
     O *o;
     s32 i;
     s32 k;
@@ -62,7 +53,7 @@ R *Chest_CheckOpen(void) {
     B *b;
     Rec40d *c;
     s8 *p;
-    R *r;
+    Obj3D *r;
     Vec v;
     O ***pp;
 
@@ -109,13 +100,13 @@ R *Chest_CheckOpen(void) {
             v.y = 0.00024414062f * a->xE;
             v.z = 0.00024414062f * a->x10;
             v.w = 0.0f;
-            r = (R *)ItemObj_SpawnAt(a->x28, (void *)(p + 0x230), (void *)(&v));
+            r = ItemObj_SpawnAt(a->x28, (void *)(p + 0x230), (void *)(&v));
             if (r == NULL) {
                 return NULL;
             }
-            r->x8C = map_sbss_00201E80[k + 2];
-            r->xAC = i;
-            r->xA9.b2 = 1;
+            r->area = map_sbss_00201E80[k + 2];
+            r->unk_AC = i;
+            r->unk_A9.f.b2 = 1;
             return r;
         }
     }

@@ -102,7 +102,7 @@ u8 sound_driver_call_sbss_00202300[0x8];
 s32 sound_driver_call_sbss_002022FC;
 s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
-u8 player_se_sbss_002022F0[0x4];
+struct Obj3D *player_se_sbss_002022F0;
 s32 player_sbss_002022EC;
 f32 player_sbss_002022E8;
 u8 player_sbss_002022E4[0x4];
