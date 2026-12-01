@@ -37,7 +37,7 @@ s32 Door_CheckOpen(s16 arg0) {
         if (*pp != NULL) {
             o = **pp;
             if (o != NULL) {
-                for (i = 0; i < o->entryCount; i++) {
+                for (i = 0; i < o->entry_count; i++) {
                     e = &o->entries[i];
                     if (o->states[i].b25 == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
                         m = e->id % 100;
@@ -82,7 +82,7 @@ s32 Door_UpdateLocked(void) {
         if (*pp != NULL) {
             o = **pp;
             if (o != NULL) {
-                for (i = 0; i < o->entryCount; i++) {
+                for (i = 0; i < o->entry_count; i++) {
                     e = &o->entries[i];
                     f = &o->states[i];
                     t = &o->nodes[e->node_index];

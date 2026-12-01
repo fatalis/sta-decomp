@@ -105,11 +105,11 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     MapObjEntry *e30;
     MapObjNode *base;
 
-    for (i = 0; i < o->entryCount; i++) {
+    for (i = 0; i < o->entry_count; i++) {
         a = &o->entries[i];
         b = &o->states[i];
         flag = 0;
-        if (!o->x1D8.b4) {
+        if (!o->flags.f.b4) {
             MapObj_InitAnim(o, i);
         }
         e = &o->states[i];
@@ -125,7 +125,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         hh = (MdlInst *)*h;
         x = *(MdlRes ***)hh;
         sceVu0CopyVector(&hh->unk_30, &o->offset);
-        if (o->x20 != 0) {
+        if (o->unk_20 != 0) {
             b->unk_9 = 2;
         }
         MapObj_CheckProximity(a, b, o->id, i);
@@ -225,11 +225,12 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             sceVu0ApplyMatrix(&b->unk_70, sk + 0x200, &b->unk_70);
             b->unk_70.w = c->unk_20.w * b->unk_60;
         }
-        if (!o->x1D8.b4 && a->flags.b4 && (id = c->unk_08) != 0) {
+        if (!o->flags.f.b4 && a->flags.b4 && (id = c->unk_08) != 0) {
             if (Sfx_IsLoaded(id)) {
                 b->sfx = (void *)Sfx_Spawn(c->unk_08, 0, 0, 0);
             } else {
-                b->sfx = Sfx_SpawnFromStam(c->unk_08, (*((Rec14 **)o->res))->x10, o->xB4, 0, 0, 0);
+                b->sfx = Sfx_SpawnFromStam(
+                        c->unk_08, (*((Rec14 **)o->res))->x10, o->sfx_list, 0, 0, 0);
             }
         }
         if (b->sfx != 0) {
@@ -240,7 +241,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             }
         }
     }
-    o->x1D8.b4 = 1;
+    o->flags.f.b4 = 1;
 }
 
 void MapObj_InitAnim(s8 *p, u32 i) {
@@ -386,17 +387,17 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
     s16 id;
 
     if (a2) {
-        for (i = 0; i < o->x80; i++) {
+        for (i = 0; i < o->animation_count; i++) {
             A[i] = &((Word4B *)o->animations)[i].x0;
             B[i] = &((Word4B *)o->animations)[i].x4;
             C[i] = &((Word4B *)o->animations)[i].xC;
         }
         Tex_LoadAnimated(a0, (*((C10 **)o->res))->x10, A, B, C);
-        for (i = 0; i < o->x80; i++) {
-            Mdl_SetDrawFlag(*(s32 *)*A[i], o->x24, 0);
+        for (i = 0; i < o->animation_count; i++) {
+            Mdl_SetDrawFlag(*(s32 *)*A[i], o->unk_24, 0);
         }
     }
-    for (i = 0; i < o->entryCount; i++) {
+    for (i = 0; i < o->entry_count; i++) {
         s = &o->entries[i];
         e = &o->states[i];
         t = &o->nodes[s->node_index];
@@ -420,7 +421,7 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
             sfx_all_sbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur(*e->model, e);
         }
-        if (t->flags.f.b3 && o->nodes[t->alternate_node_index].id < o->x80) {
+        if (t->flags.f.b3 && o->nodes[t->alternate_node_index].id < o->animation_count) {
             e->alternate_model = Mdl_CreateInstance((s32 *)(a0),
                     (MdlRes **)(((Word4B *)o->animations)[o->nodes[t->alternate_node_index].id].x0),
                     (s32)(-1), (s32)(-1));

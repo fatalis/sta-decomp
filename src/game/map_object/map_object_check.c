@@ -7,20 +7,11 @@
 #include "game/enemy.h"
 #include "game/player.h"
 
-typedef struct {
-    u8 pad[0x138];
-    MapObjEntry *x138;
-    u8 pad13C[0x34];
-    MapObjNode *x170;
-    u8 pad174[0xC];
-    MapObjState *x180;
-} S;
-
 extern Mtx matrix_from_data_001F2170;
 
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 
-s32 MapObj_CheckFacing(S *a, s32 idx) {
+s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     f32 v140[4];
     f32 v130[4];
     f32 v120[4];
@@ -33,8 +24,8 @@ s32 MapObj_CheckFacing(S *a, s32 idx) {
     ActorCtl *p;
     f32 d;
 
-    s5 = &a->x180[idx];
-    s4 = &a->x170[*(u16 *)((u8 *)a->x138 + idx * 0x30 + 0x18)];
+    s5 = &a->states[idx];
+    s4 = &a->nodes[*(u16 *)((u8 *)a->entries + idx * 0x30 + 0x18)];
     s2 = (u8 *)Mdl_GetFrameData((void *)(s5->model));
     p = (ActorCtl *)Player_GetBodyState();
     if (p == 0) {

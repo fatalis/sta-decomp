@@ -39,7 +39,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     Vec v2;
     MdlLights buf;
 
-    for (i = 0; i < o->entryCount; i++) {
+    for (i = 0; i < o->entry_count; i++) {
         a = &o->entries[i];
         b = &o->states[i];
         c = &o->nodes[a->node_index];
@@ -107,7 +107,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         if ((s8)k == -1) {
             src = &glow_init_bss_0030D0E0;
         } else {
-            src = &((MdlLights *)o->x188)[(s8)k];
+            src = &o->lights[(s8)k];
         }
         if (c->flags.f.b5) {
             *(MdlLights *)(s3 + 0x10) = *src;
@@ -128,7 +128,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         } else {
             Mdl_DrawMeshesB(s7, hh, s3, key);
         }
-        o->x8A++;
+        o->unk_8A++;
         GsPkt_CloseChain();
     }
 }

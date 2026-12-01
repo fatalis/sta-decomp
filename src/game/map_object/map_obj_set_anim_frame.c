@@ -16,7 +16,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     MapObjEntry *entry;
     u32 status;
 
-    if (area == NULL || index >= area->entryCount) {
+    if (area == NULL || index >= area->entry_count) {
         return;
     }
     states = ((volatile MapObjArea *)area)->states;
@@ -45,7 +45,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (anim < 0 || (u32)anim >= animation->count) {
         return;
     }
-    anim = animation->motionIds[anim];
+    anim = animation->motion_ids[anim];
     if (anim == 0xFF) {
         return;
     }

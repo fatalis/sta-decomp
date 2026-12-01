@@ -46,13 +46,13 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
         if (area == NULL) {
             continue;
         }
-        if (area->x1D8.b1) {
+        if (area->flags.f.b1) {
             continue;
         }
-        if (!area->x1D8.b0) {
+        if (!area->flags.f.b0) {
             continue;
         }
-        for (index = 0; index < area->entryCount; index++) {
+        for (index = 0; index < area->entry_count; index++) {
             placement = &area->entries[index];
             object = &area->states[index];
             definition = &area->nodes[placement->node_index];
