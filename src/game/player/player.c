@@ -499,15 +499,15 @@ void Player_DrawWeapon(Actor *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (e->x164 == 0) {
+        if (e->sfx == 0) {
             continue;
         }
-        if (e->x160.f.b2) {
+        if (e->unk_160.f.b2) {
             continue;
         }
         Seg_Init(&m, p, &p->r, p->p.w);
-        Sfx_SetColor(e->x164, &m);
-        Sfx_SetTransform((s8 *)(e->x164), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Sfx_SetColor(e->sfx, &m);
+        Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
     GsPkt_CloseChain();

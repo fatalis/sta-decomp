@@ -110,11 +110,6 @@ typedef struct {
 } R;
 
 typedef struct {
-    u8 pad[0x40];
-    Vec a, b, c, d;
-} Ent_Combat_UpdateAttack;
-
-typedef struct {
     Vec a, b;
     f32 m[4][4];
     Vec pad;
@@ -924,7 +919,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHi
     s32 n;
     s32 i;
     El_Combat_TraceWeaponHit *e;
-    s8 *q;
+    ActorPart *q;
     u8 ok;
     u8 c;
 
@@ -970,11 +965,11 @@ s32 Combat_TraceWeaponHit(Actor *a0, s8 *a1, Actor *a2, Res_Combat_TraceWeaponHi
         if (c != (e->lo == 1)) {
             continue;
         }
-        q = (s8 *)Enemy_GetPart(a2, i);
-        if (*(u8 *)(q + 0x160) & 1) {
+        q = Enemy_GetPart(a2, i);
+        if (q->unk_160.b & 1) {
             continue;
         }
-        Coll_SweepCapsules(&r, a1 + 0x60, a1 + 0x40, q + 0x20, q, 0.95f);
+        Coll_SweepCapsules(&r, a1 + 0x60, a1 + 0x40, &q->unk_20, q, 0.95f);
         if (r.hit && i != 0xFF && r.a.w < a3->a.w) {
             best = i;
             *(R3 *)a3 = *(R3 *)&r;
@@ -1080,14 +1075,14 @@ void Combat_CheckAttackHits(s8 *arg0, s32 arg1, A2 *arg2) {
     }
 }
 
-static inline Ent_Combat_UpdateAttack *getEnt(Actor *a, u8 i) {
-    return (s8 *)Enemy_GetPart(a, a->unk82[i + 0x18]);
+static inline ActorPart *getEnt(Actor *a, u8 i) {
+    return Enemy_GetPart(a, a->unk82[i + 0x18]);
 }
 
 void Combat_UpdateAttack(
         Arg0 *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack *arg3, f32 *arg4, s32 arg5) {
     Actor *a;
-    Ent_Combat_UpdateAttack *e;
+    ActorPart *e;
     Vec *v;
     f32 *p;
     s8 *base;
@@ -1095,12 +1090,12 @@ void Combat_UpdateAttack(
     Buf buf;
 
     a = (void *)ActorList_GetCount();
-    e = (s8 *)Enemy_GetPart(a, a->unk82[arg2 + 0x18]);
+    e = Enemy_GetPart(a, a->unk82[arg2 + 0x18]);
     base = (s8 *)((s32)arg0 + 0x40) + sfx_all_sbss_00201F2C * (arg0->h6 * 0x140 + 0x200);
-    v = &e->a;
+    v = &e->unk_20.m[2];
     p = arg4 + arg3->hE + arg3->bC;
-    sceVu0CopyVector(&e->c, v);
-    sceVu0CopyVector(&e->d, &e->b);
+    sceVu0CopyVector(&e->unk_60, v);
+    sceVu0CopyVector(&e->unk_70, &e->unk_20.m[3]);
     if (Ent_IsNull0(a) != 0) {
         if (Player_GetWeaponSegment(v) == 0) {
             Actor_ClosestOnSegment(p[0], p + 1, p + 4, v, v + 1);

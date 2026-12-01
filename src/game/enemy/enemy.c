@@ -101,11 +101,8 @@ void Enemy_UpdateDeath(Actor *a, f32 dt) {
     }
 }
 
-s32 Enemy_GetPart(Actor *arg0_in, u8 arg1_in) {
-    void *arg0 = (void *)arg0_in;
-    s32 arg1 = (s32)arg1_in;
-
-    return M2C_FIELD(arg0, s32 *, 0x51C) + ((arg1 & 0xFF) * 0x170);
+ActorPart *Enemy_GetPart(Actor *a, u8 i) {
+    return &((ActorPart *)a->unk51C)[i];
 }
 
 s32 Enemy_GetPartValue(Actor *s, u8 i) {

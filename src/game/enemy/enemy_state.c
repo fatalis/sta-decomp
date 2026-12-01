@@ -20,13 +20,6 @@ typedef struct {
 } Part_Enemy_BreakPart;
 
 /* a view of ActorPart, not merged */
-typedef struct {
-    u8 pad[0x15C];
-    u16 x15C;
-    u8 pad15E[2];
-    Flags8 x160;
-    u8 pad161[0xF];
-} Ent_Enemy_BreakPart;
 
 /* a view of ActorBody, not merged */
 typedef struct {
@@ -52,7 +45,7 @@ typedef struct {
     u16 *x4B0;
     Part_Enemy_BreakPart *tbl[0x19];
     Sub *x518;
-    Ent_Enemy_BreakPart *x51C;
+    ActorPart *x51C;
     u8 pad520[0x90];
     Flags8 f5B0;
     u8 pad5B1[3];
@@ -195,8 +188,8 @@ void Enemy_UpdatePartStat(Actor *a, u8 k) {
 
     j = k;
     e = &a->parts[k];
-    e->x160.f.b0 = 0;
-    e->x160.f.b2 = 0;
+    e->unk_160.f.b0 = 0;
+    e->unk_160.f.b2 = 0;
     m = a->partDefs[k]->value;
     upd5_Enemy_UpdatePartStat(&a->parts[k], m, m);
     e = (ActorPart *)((u8 *)a->parts + j * 0x170);
@@ -240,7 +233,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     u8 k;
     Part_Enemy_BreakPart *p;
     Part_Enemy_BreakPart **pp;
-    Ent_Enemy_BreakPart *e;
+    ActorPart *e;
     u8 i;
     u8 *base;
     u8 *t;
@@ -257,17 +250,17 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     pp = &a->tbl[k];
     e = &a->x51C[k];
     a->f5B4.f.b7 = 1;
-    e->x160.f.b0 = 1;
-    e->x160.f.b2 = 1;
+    e->unk_160.f.b0 = 1;
+    e->unk_160.f.b2 = 1;
     base = a->x518->x1AC + 0xC0;
     for (i = 1; i < a->x78 + 1; i++) {
         t = base + i * 0x140;
         m = a->x9A[t[0x130]];
         n = a->x9A[(base + t[0x131] * 0x140)[0x130]];
-        if (n != 0xFF && m != 0xFF && a->x51C[n].x160.f.b0) {
+        if (n != 0xFF && m != 0xFF && a->x51C[n].unk_160.f.b0) {
             e = &a->x51C[m];
-            e->x160.f.b0 = 1;
-            e->x160.f.b2 = 1;
+            e->unk_160.f.b0 = 1;
+            e->unk_160.f.b2 = 1;
             upd(&a->x51C[m], a->tbl[m]->x20);
         }
     }

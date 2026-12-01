@@ -370,21 +370,35 @@ typedef struct ActorBody {
 
 /* One body part; the table follows the body. */
 typedef struct ActorPart {
-    Vec x0, x10, x20, x30;
-    u8 x40[0x4C];
-    s32 x8C;
-    u8 x90[0xC];
-    s32 x9C;
-    u8 xA0[0xBC];
+    Vec unk_0;
+    Vec unk_10;
+    Mtx unk_20;
+    Vec unk_60;
+    Vec unk_70;
+    u8 pad_80[0xC];
+    s32 unk_8C;
+    u8 unk_90[0xC];
+    s32 unk_9C;
+    Vec unk_A0;
+    Vec unk_B0;
+    Vec unk_C0;
+    Vec unk_D0;
+    Mtx unk_E0;
+    Vec unk_120;
+    Vec unk_130;
+    s16 id;
+    u8 unk_142[0x2];
+    f32 unk_144;
+    f32 unk_148;
+    u8 unk_14C[0x4];
+    f32 unk_150;
+    u8 pad_154[0x8];
     u16 value; /* 0x15C starts as the def's value */
-    u8 x15E[2];
-    Flags8 x160;
-    u8 x161[3];
-    union {
-        s32 x164;
-        void *x164p;
-    };
-    u8 x168[8];
+    u8 unk_15E[0x2];
+    Flags8 unk_160;
+    u8 unk_161[0x3];
+    s32 sfx;
+    u8 unk_168[0x8];
 } ActorPart;
 
 typedef union {

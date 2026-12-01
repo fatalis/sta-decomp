@@ -65,13 +65,6 @@ typedef struct {
 } P_Enemy_Draw;
 
 /* a view of ActorPart, not merged */
-typedef struct {
-    u8 pad[0x160];
-    Flags8 f;
-    u8 pad2[3];
-    s32 h;
-    u8 pad3[8];
-} E_Enemy_Draw;
 
 /* a view of ActorDef, not merged */
 typedef struct {
@@ -150,7 +143,7 @@ typedef struct {
     C *x4B0;
     P_Enemy_Draw *tbl[0x19];
     S_Enemy_Draw *x518;
-    E_Enemy_Draw *x51C;
+    ActorPart *x51C;
     u8 pad520[0x30];
     Vec x550;
     Vec x560;
@@ -244,14 +237,6 @@ typedef struct {
 } Def;
 
 /* a view of ActorPart, not merged */
-typedef struct {
-    u8 pad[0x160];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 pad2[3];
-    s32 x164;
-    u8 pad3[0x8];
-} Ent_Enemy_LoadSfx;
 
 typedef struct {
     u8 pad[0xC];
@@ -282,7 +267,7 @@ typedef struct {
     u8 *t;
     Def *defs[(0x518 - 0x4B4) / 4];
     Q_Enemy_LoadSfx *q;
-    Ent_Enemy_LoadSfx *ents;
+    ActorPart *ents;
     u8 pad520[0x60];
     u8 buf[1];
 } O_Enemy_LoadSfx;
@@ -804,7 +789,7 @@ void Enemy_Draw(O_Enemy_Draw *o) {
     u8 low;
     H_Enemy_Draw *h;
     s8 *r;
-    E_Enemy_Draw *ee;
+    ActorPart *ee;
     B_Enemy_Draw *b;
     G *g;
     X *e;
@@ -1000,15 +985,15 @@ void Enemy_Draw(O_Enemy_Draw *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (ee->h == 0) {
+        if (ee->sfx == 0) {
             continue;
         }
-        if (ee->f.f.b2) {
+        if (ee->unk_160.f.b2) {
             continue;
         }
         Seg_Init(&m, p, &p->r, p->p.w);
-        Sfx_SetColor(ee->h, &m);
-        Sfx_SetTransform((s8 *)(ee->h), (s8 *)((r + (i + 1) * 0x140) + 0xC0));
+        Sfx_SetColor(ee->sfx, &m);
+        Sfx_SetTransform((s8 *)(ee->sfx), (s8 *)((r + (i + 1) * 0x140) + 0xC0));
     }
     GsPkt_CloseChain();
     if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x[0xF] != 0) {
@@ -1114,8 +1099,8 @@ void Enemy_Destroy(s32 a0_in) {
     }
     if (p->x8i != 0) {
         for (i = 0; i < p->partCount; i++) {
-            if (p->parts[i].x164 != 0) {
-                Sfx_Release(p->parts[i].x164);
+            if (p->parts[i].sfx != 0) {
+                Sfx_Release(p->parts[i].sfx);
             }
         }
         if ((*q)->x3C.b4) {
@@ -1249,11 +1234,11 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
     if (arg0->parts != NULL) {
         for (i = 0; i < arg0->partCount; i++) {
             s = &arg0->parts[i];
-            if (s != NULL && s->x164p != NULL) {
-                if (s->x160.f.b2 && arg2 == 0) {
-                    Sfx_SetFlag(s->x164p, 0);
+            if (s != NULL && (FxInstance *)s->sfx != NULL) {
+                if (s->unk_160.f.b2 && arg2 == 0) {
+                    Sfx_SetFlag((FxInstance *)s->sfx, 0);
                 } else {
-                    Sfx_SetFlag(s->x164p, arg1);
+                    Sfx_SetFlag((FxInstance *)s->sfx, arg1);
                 }
             }
         }
@@ -1262,7 +1247,7 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
         for (i = 0; i < 8; i++, t = (ActorDef *)((s8 *)t + 0x40), u += 4) {
             s = &arg0->parts[arg0->x9A[0][M2C_FIELD(t, u8 *, 0x2E2)]];
             if (M2C_FIELD(u, void **, 0x124) != NULL) {
-                if (s != NULL && s->x160.f.b2 && arg2 == 0) {
+                if (s != NULL && s->unk_160.f.b2 && arg2 == 0) {
                     Sfx_SetFlag(M2C_FIELD(u, void **, 0x124), 0);
                 } else {
                     Sfx_SetFlag(M2C_FIELD(u, void **, 0x124), arg1);
@@ -1290,7 +1275,7 @@ static inline s32 load(O_Enemy_LoadSfx *o, u16 id, volatile s32 *flag) {
 
 void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
     s32 i;
-    Ent_Enemy_LoadSfx *e;
+    ActorPart *e;
     volatile s32 flag;
     s32 id;
     Q_Enemy_LoadSfx *q;
@@ -1302,8 +1287,8 @@ void Enemy_LoadSfx(O_Enemy_LoadSfx *o) {
 
         e = &o->ents[i];
         if (d->id) {
-            e->x164 = load(o, d->id, &flag);
-            e->b1 = flag;
+            e->sfx = load(o, d->id, &flag);
+            e->unk_160.f.b1 = flag;
         }
     }
     if (((T0 *)o->t)->c6) {
