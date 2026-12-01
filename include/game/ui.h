@@ -41,7 +41,7 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void 
 MenuLayout *MenuLayout_Get(s32 i);
 UiSpriteGroup *MenuLayout_GetSub(s32 i);
 void Ui_DrawElem(UiElem *e, UiSpriteGroup *g);
-void Ui_DrawList(UiElem *e, UiSpriteGroup *g, void (*fn)(), s32 arg);
+void Ui_DrawList(UiElem *e, UiSpriteGroup *g, UiDrawProc *fn, s32 arg);
 
 typedef struct {
     u8 pad[0x418];
@@ -70,22 +70,6 @@ typedef struct {
 } C_Text_Draw;
 
 typedef struct {
-    u8 pad[0x10];
-    u8 p10[0x18];
-    s32 x28;
-    u8 c[4];
-    f32 x30, x34, x38, x3C;
-} O_ShopProc_DrawItemInfo;
-
-typedef struct {
-    u8 p0[0x10];
-    s8 x10[0x18];
-    s32 x28;
-    ColorWord c;
-    f32 x30, x34, x38, x3C;
-} O_ShopProc_DrawCommand;
-
-typedef struct {
     s32 ev;
     s32 btn;
     u8 x8;
@@ -96,14 +80,6 @@ typedef struct {
     u8 xD;
     u8 xE;
 } In;
-
-typedef struct {
-    u8 pad0[0x28];
-    s32 x28;
-    u8 pad2C[3];
-    u8 x2F;
-    f32 x30, x34, x38, x3C;
-} O_MenuProc_DrawItemList;
 
 typedef struct {
     u8 pad0[0xA];
@@ -145,42 +121,6 @@ typedef struct {
 } O_Option_Open;
 
 typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A_OptionProc_DrawSound;
-
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A191110_OptionProc_DrawScreen;
-
-typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad20[8];
-    s32 x28;
-    Word1b x2C;
-    f32 x30, x34, x38, x3C;
-} A191110_Option_DrawSliderValue;
-
-typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad20[8];
-    s32 x28;
-    UiColor x2C;
-    f32 x30, x34, x38, x3C;
-} A_LoadMenu_DrawSlotInfo;
-
-typedef struct {
     s32 x0;
     s32 x4;
     u8 x8;
@@ -195,15 +135,6 @@ typedef struct {
     u8 xA;
     u8 xB;
 } Obj1939B0;
-
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    UiColor x2C;
-    f32 x30, x34, x38, x3C;
-} A_LoadMenu_DrawSlot;
 
 typedef struct {
     s32 state;
@@ -247,20 +178,6 @@ typedef struct {
     u8 pad9[5];
     u8 xE;
 } Rec10c;
-
-typedef struct {
-    u8 pad0[0x10];
-    u8 x10[0x18];
-    s32 x28;
-    u8 x2C;
-    u8 x2D;
-    u8 x2E;
-    u8 x2F;
-    f32 x30;
-    f32 x34;
-    f32 x38;
-    f32 x3C;
-} Rec40h;
 
 typedef struct {
     u8 x0;
@@ -404,17 +321,6 @@ typedef struct {
     u8 d : 1;
     u8 e : 3;
 } Rec1h;
-
-typedef struct {
-    u8 pad0[0x10];
-    u8 x10[0x18];
-    s32 x28;
-    u8 x2C[4];
-    f32 x30;
-    f32 x34;
-    f32 x38;
-    f32 x3C;
-} Rec40k;
 
 extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
@@ -598,7 +504,9 @@ void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawWindow(void *arg0_in);
 void Menu_DrawRingB(s8 *a0_in, f32 ang);
 u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);
-void MenuProc_DrawStatValue(Rec40k *o, s32 id, u32 mode, u32 p);
+void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p);
+void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3);
+void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind);
 s32 *Menu_GetStateBuf(s32 arg0);
 void Camera_SetShake(void *arg0);
 s32 Menu_GetMode(void);
@@ -612,7 +520,7 @@ void SaveMenu_Load(s8 *o_in);
 void SaveMenu_CheckCard(s8 *o_in);
 void SaveMenu_Retry(s8 *arg0);
 void Option_DrawFrame(u8 *arg0);
-void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32 idx);
+void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx);
 void LoadMenu_LoadB(s8 *arg0);
 void LoadMenu_RetryB(s8 *arg0);
 void LoadMenu_UpdateCardFlags(s32 a, s32 *f_in);

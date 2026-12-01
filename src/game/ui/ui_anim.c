@@ -83,7 +83,7 @@ typedef struct {
     s32 n;
     f32 t;
     Obj_UiAnim_Draw *obj;
-    void (*fn)();
+    UiDrawProc *fn;
 } Anim;
 
 typedef struct {
@@ -133,10 +133,10 @@ extern f32 D_004869D4[];
 
 void UiAnim_Bind(Obj_UiAnim_Bind *o, Desc *d);
 void UiAnim_Draw(Anim *s);
-void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up);
+void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up);
 void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step(s32 i);
-void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p);
+void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, P *p);
 void Tex_UploadQueuedWrap(void);
 void *Pool_Alloc(void *, s32);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
@@ -394,7 +394,7 @@ void UiAnim_Draw(Anim *s) {
     UiElem it;
     UiColor c;
     UiList *l;
-    s32 base;
+    UiSpriteGroup *base;
     f32 t;
     s32 n;
     Key *keys;
@@ -410,7 +410,7 @@ void UiAnim_Draw(Anim *s) {
         return;
     }
     l = ((UiList **)MenuLayout_Get(s->res))[s->lst];
-    base = (s32)MenuLayout_GetSub(s->res);
+    base = MenuLayout_GetSub(s->res);
     keys = s->keys;
     t = s->t;
     n = s->n;
@@ -469,9 +469,9 @@ void UiAnim_Draw(Anim *s) {
     }
     it.color = c;
     if (s->fn == 0) {
-        Ui_DrawList(&it, (void *)(base + it.group * 8), UiProc_DrawText, (s32)s->obj);
+        Ui_DrawList(&it, &base[it.group], UiProc_DrawText, (s32)s->obj);
     } else {
-        Ui_DrawList(&it, (void *)(base + it.group * 8), (void *)(s->fn), (s32)s->obj);
+        Ui_DrawList(&it, &base[it.group], s->fn, (s32)s->obj);
     }
 }
 
@@ -613,7 +613,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
     ui_anim_sdata_00201CCC = arg1;
 }
 
-void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up) {
+void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     SpriteRect t;
     Color col;
     s8 *p;
@@ -624,9 +624,9 @@ void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up) {
     col.r = 0x80;
     col.a = 0x40;
     if (id < 200) {
-        t.x10 = *(f32 *)(o + 0x30);
-        t.x14 = *(f32 *)(o + 0x34);
-        Ui_DrawSprite(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
+        t.x10 = o->x;
+        t.x14 = o->y;
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
     if (up) {
@@ -644,14 +644,14 @@ void UiProc_DrawIcon(s8 *o, s32 unused, u32 id, s32 up) {
     switch (id) {
     case 200:
         p = *(s8 **)((s32)MenuLayout_GetSub(0) + 0x8C) + 0x30;
-        t.x10 = *(f32 *)(o + 0x38);
-        t.x14 = *(f32 *)(o + 0x3C) + ui_anim_bss_00486988[0];
+        t.x10 = o->left;
+        t.x14 = o->top + ui_anim_bss_00486988[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     case 201:
         p = *(s8 **)((s32)MenuLayout_GetSub(0) + 0x8C);
-        t.x10 = *(f32 *)(o + 0x38);
-        t.x14 = *(f32 *)(o + 0x3C) + ui_anim_bss_00486984[0];
+        t.x10 = o->left;
+        t.x14 = o->top + ui_anim_bss_00486984[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     }
@@ -800,7 +800,7 @@ static inline s32 get(s32 *tbl, s32 i) {
     return 0;
 }
 
-void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
+void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, P *p) {
     SpriteRect buf;
     Color col;
     s8 *str;
@@ -812,29 +812,29 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
         return;
     }
     if (mode < 200) {
-        buf.x10 = o->x30;
-        buf.x14 = o->x34;
-        Ui_DrawSprite(o->x28, o, o->x10, &o->x2C, &buf, mode);
+        buf.x10 = o->x;
+        buf.x14 = o->y;
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
         if (get(((s32 *)ui_anim_sbss_00202040), p->x0) == 0) {
             return;
         }
         r = MenuLayout_GetSub(0)[24].sprites;
-        buf.x10 = o->x38;
-        buf.x14 = o->x3C - 4.0f;
-        o->x2C = 0x50;
-        o->x2D = 0x80;
-        o->x2E = 0x40;
-        Color_PulseB(hud_draw_sbss_002020D4, &o->x2C, 0x50);
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->x2C, &buf, mode);
+        buf.x10 = o->left;
+        buf.x14 = o->top - 4.0f;
+        o->color.b[0] = 0x50;
+        o->color.b[1] = 0x80;
+        o->color.b[2] = 0x40;
+        Color_PulseB(hud_draw_sbss_002020D4, &o->color.b[0], 0x50);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, mode);
         return;
     }
     switch (mode) {
     case 200:
         if (p->x0 == ui_anim_sdata_00201CC8 || p->x0 == ui_anim_sdata_00201CCC) {
             r = MenuLayout_GetSub(0)[19].sprites;
-            buf.x10 = o->x38;
-            buf.x14 = o->x3C;
-            Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->x2C, &buf, mode);
+            buf.x10 = o->left;
+            buf.x14 = o->top;
+            Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, mode);
         }
         break;
     case 201:
@@ -843,9 +843,9 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
         } else {
             *(u32 *)&col = 0x80808080;
         }
-        col.a = o->x2F * 2;
-        o->x38 += 96.0f;
-        Text_Draw(o->x38, o->x3C, 1.0f, str, 1, *(u32 *)&col);
+        col.a = o->color.b[3] * 2;
+        o->left += 96.0f;
+        Text_Draw(o->left, o->top, 1.0f, str, 1, *(u32 *)&col);
         break;
     }
 }

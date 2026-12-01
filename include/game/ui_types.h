@@ -68,6 +68,24 @@ typedef struct {
     UiElem *elems;
 } UiList;
 
+/* One sprite of a layout element as Ui_DrawList hands it to the element's draw proc. */
+typedef struct {
+    Qword rect; /* 0x00 left, top, right, bottom, relative to x, y */
+    Float4 uv; /* 0x10 */
+    f32 unk_20; /* 0x20 1.0 */
+    f32 unk_24; /* 0x24 1.0 */
+    s32 tex; /* 0x28 */
+    UiColor color; /* 0x2C the element's colour in the GS range */
+    f32 x; /* 0x30 the element's position */
+    f32 y;
+    f32 left; /* 0x38 the rectangle's top left corner on the screen */
+    f32 top;
+} UiSpriteDraw;
+
+/* A layout element's draw proc: Ui_DrawList calls it for each sprite with the element's id,
+ * the sprite's mode and the caller's argument. */
+typedef void UiDrawProc(UiSpriteDraw *s, s32 id, u32 mode, s32 arg);
+
 /* A menu layout file as Menu_LoadLayout unpacks it. */
 typedef struct {
     UiList *lists[16]; /* 0x000 */

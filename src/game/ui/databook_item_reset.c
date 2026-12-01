@@ -26,15 +26,6 @@ typedef struct {
 } Tbl;
 
 typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad20[8];
-    s32 x28;
-    UiColor x2C;
-    f32 x30, x34, x38, x3C;
-} A;
-
-typedef struct {
     s32 x0;
     u32 n;
 } P_DbMap_ResetLayout;
@@ -54,7 +45,7 @@ extern u32 databook_item_reset_bss_004A18AC[];
 extern f32 databook_item_reset_bss_004A18B8[];
 
 void DbMap_DrawRing(s32 arg, f32 ang);
-void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind);
+void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
 void DbMap_Update(Rec10c *m);
 void DbMap_ResetLayout(void);
 s8 *DbMap_GetListName(s32 a);
@@ -254,7 +245,7 @@ static inline s32 any(u32 k) {
     return 0;
 }
 
-void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
+void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
     SpriteRect s;
     UiColor col;
     s32 n;
@@ -272,33 +263,33 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
             if (PlayerData_Get()->unk_E == 0 && mode == 200) {
                 return;
             }
-            s.x10 = o->x30;
-            s.x14 = o->x34;
+            s.x10 = o->x;
+            s.x14 = o->y;
             if (kind == 0) {
-                o->x2C.b[0] = 0x40;
-                o->x2C.b[1] = 0x40;
-                o->x2C.b[2] = 0x40;
+                o->color.b[0] = 0x40;
+                o->color.b[1] = 0x40;
+                o->color.b[2] = 0x40;
             }
-            Ui_DrawSprite(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
+            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
             return;
         }
         if (kind == 500) {
             b = &MenuLayout_GetSub(0)[10].sprites[19];
             col.w = 0x30808080;
-            s.x10 = o->x38;
-            s.x14 = o->x3C;
+            s.x10 = o->left;
+            s.x14 = o->top;
             Ui_DrawSprite(b->tex, &b->rect, &b->uv.v, &col, &s, kind);
         }
         if (kind == 501) {
             col.w = 0x80808080;
             sprintf(buf, "%d \201\223", databook_item_reset_sbss_002021A4); /* %d ％ */
-            Text_Draw(o->x38, buf, o->x3C, 0.9f, 2, col.w);
+            Text_Draw(o->left, buf, o->top, 0.9f, 2, col.w);
         }
         if (mode == 100) {
             if (kind == 400) {
                 col.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
@@ -320,14 +311,14 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
             }
         }
         if (PlayerData_Get()->unk_E != 0 && mode == 200) {
             if (kind == 400) {
                 col.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
@@ -349,12 +340,12 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
             }
         }
         if (kind == 10001) {
-            databook_item_reset_bss_004A189C[0] = o->x38;
-            databook_item_reset_bss_004A18A0[0] = o->x3C;
+            databook_item_reset_bss_004A189C[0] = o->left;
+            databook_item_reset_bss_004A18A0[0] = o->top;
             databook_item_reset_bss_004A1884[0] = 1.25f;
             databook_item_reset_bss_004A18AC[0] = 0x80FFFFFF;
             D_004A1888[0] = 1.25f;

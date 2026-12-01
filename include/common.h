@@ -20,6 +20,7 @@ typedef union {
     u64 d[2];
     u32 w[4];
     f32 f[4];
+    Vec v;
 } Qword;
 
 typedef union {

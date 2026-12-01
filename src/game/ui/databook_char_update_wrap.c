@@ -41,7 +41,7 @@ s32 databook_char_update_wrap_sbss_0020218C;
 s32 db_char_proc_draw_info_sbss_00202188;
 u32 databook_char_update_wrap_sbss_00202184;
 
-void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
+void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = db_char_proc_draw_info_data_001F2EE0.v;
     s8 buf[0x100] = { 0 };
     Word1b col;
@@ -49,25 +49,25 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     ItemDefinition *e;
 
     if (mode < 300) {
-        t.x10 = o->x30;
-        t.x14 = o->x34;
+        t.x10 = o->x;
+        t.x14 = o->y;
         if (mode == 0) {
-            o->x2E = o->x2D = o->x2C = 0x40;
+            o->color.b[2] = o->color.b[1] = o->color.b[0] = 0x40;
         }
-        Ui_DrawSprite(o->x28, o, o->x10, &o->x2C, &t, mode);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, mode);
         return;
     }
     if (mode == 500) {
         r = &MenuLayout_GetSub(0)[10].sprites[19];
         col.w = 0x30808080;
-        t.x10 = o->x38;
-        t.x14 = o->x3C;
+        t.x10 = o->left;
+        t.x14 = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
     }
     if (mode == 501) {
         col.w = 0x80808080;
         sprintf(buf, "%d \201\223", databook_char_update_wrap_sbss_00202184); /* %d ％ */
-        Text_Draw(o->x38, o->x3C, 0.9f, buf, 2, col.w);
+        Text_Draw(o->left, o->top, 0.9f, buf, 2, col.w);
     }
     if (mode == 1000) {
         col.w = 0x80808080;
@@ -76,14 +76,14 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
         } else {
             sprintf(buf, "HP ----", db_char_proc_draw_info_sbss_00202188);
         }
-        Text_Draw(o->x38, o->x3C, 0.9f, buf, 0, col.w);
+        Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
     }
     switch (mode) {
     case 300:
         r = &MenuLayout_GetSub(0)[10].sprites[a1 + 15];
         col.w = 0x30808080;
-        t.x10 = o->x38;
-        t.x14 = o->x3C;
+        t.x10 = o->left;
+        t.x14 = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     case 301:
@@ -91,8 +91,8 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
         col.w = 0x30808080;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;
-        t.x10 = o->x38 - 5.0f;
-        t.x14 = o->x3C - 4.0f;
+        t.x10 = o->left - 5.0f;
+        t.x14 = o->top - 4.0f;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     }
@@ -100,8 +100,8 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     case 0:
         switch (mode) {
         case 10001:
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->x = o->x38;
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->y = o->x3C;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->x = o->left;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->y = o->top;
             ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_x = 1.25f;
             ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->color.w = 0x80FFFFFF;
             ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_y = 1.25f;
@@ -130,7 +130,7 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
             } else {
                 strcpy(buf, "---");
             }
-            Text_Draw(o->x38, o->x3C, 0.9f, buf, 2, col.w);
+            Text_Draw(o->left, o->top, 0.9f, buf, 2, col.w);
             break;
         }
         break;
@@ -143,11 +143,11 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
                 sprintf(buf, "%3.1f", e->weight / 10.0f);
-                Text_Draw(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
             } else {
                 col.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
             }
             break;
         }
