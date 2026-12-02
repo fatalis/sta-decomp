@@ -1077,7 +1077,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
         sensed = 1;
     }
     if (sensed == 0) {
-        if (Player_IsCrouching() || Player_IsMoving() || Player_GetFlag521b5()) {
+        if (Player_IsCrouching() || Player_IsMoving() || Player_IsRunning()) {
             if (dist < u2fScale(senses->active_range, active_scale)) {
                 sensed = 1;
             }

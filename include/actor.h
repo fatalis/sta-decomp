@@ -45,7 +45,7 @@ typedef struct ActorCtl {
     MdlFrame *frame; /* 0x02C the current frame (Mdl_GetFrameData) */
     u8 pad_30[0x10];
     Vec pos; /* 0x040 */
-    Vec unk_50;
+    Vec velocity;
     Mtx unk_60;
     Vec unk_A0;
     CollLine ground_ray;
@@ -328,7 +328,7 @@ typedef struct {
     s16 unk_24;
     u16 unk_26;
     u8 unk_28[2];
-    u8 unk_2A;
+    u8 bone;
     u8 unk_2B;
     u32 kind : 3; /* 0x02C */
     u32 unk_2C_3 : 3;

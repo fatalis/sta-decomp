@@ -1198,7 +1198,7 @@ void EnemyCmd_Get608(ScriptCmd *a) {
 void EnemyCmd_GetPlayerValue(ScriptCmd *a) {
     s8 *p = Script_GetArgPtr(a, 0);
 
-    *p = Player_GetFlag521b5();
+    *p = Player_IsRunning();
 }
 
 void EnemyCmd_SelectMotion(ScriptCmd *arg0) {

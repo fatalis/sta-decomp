@@ -164,7 +164,7 @@ extern PlayerData *player_sdata_00201E20;
 extern StatusSeInterval player_status_sdata_00201E30;
 extern u32 status_durations[2][8];
 
-u64 Player_GetFlag521b5(void);
+u64 Player_IsRunning(void);
 void Player_UpdateEquipModel(ActorCtl *ctl, s32 a1);
 s32 Attack_TraceProjectile(FxParticle *o, f32 unused1);
 Vec *Player_GetPosition(void);

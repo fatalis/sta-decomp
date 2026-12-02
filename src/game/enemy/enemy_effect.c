@@ -213,8 +213,8 @@ static inline void jump(Actor *a, f32 dt) {
     Vec t;
     ActorCtl *p = &a->body->ctl;
 
-    p->unk_50.y = 333.2f * (u2f(a->def->unk_246) / 4096.0f);
-    sceVu0ScaleVector(&t, &p->unk_50, dt);
+    p->velocity.y = 333.2f * (u2f(a->def->unk_246) / 4096.0f);
+    sceVu0ScaleVector(&t, &p->velocity, dt);
     sceVu0AddVector(&p->pos, &t, &p->pos);
     Enemy_Set5B2b6w2(a, 1);
 }

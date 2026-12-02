@@ -61,7 +61,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
             if (blend != 0.0f) {
                 id = part->id;
                 frame = part->unk_144;
-                motion_a = part_def->unk_2A;
+                motion_a = part_def->bone;
                 motion_b = part_def->unk_2B;
                 if (blend == 1.0f) {
                     Mdl_AnimateCur(ctl->inst, id, motion_a, motion_b, frame);
@@ -90,22 +90,22 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
     ctl = &actor->body->ctl;
     move_mode = Enemy_Get5B2b6w2(actor);
     gravity_step = 3920.0f * dt;
-    ctl->unk_50.y += gravity_step;
+    ctl->velocity.y += gravity_step;
     if (move_mode == 0) {
         Vec v;
 
-        sceVu0ScaleVector(&v, &ctl->unk_50, dt);
+        sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
     } else if (move_mode == 1) {
         Vec v;
 
-        sceVu0ScaleVector(&v, &ctl->unk_50, dt);
+        sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
     } else if (move_mode == 2) {
         Vec v;
 
-        ctl->unk_50.y = 0.0f;
-        sceVu0ScaleVector(&v, &ctl->unk_50, dt);
+        ctl->velocity.y = 0.0f;
+        sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
     } else {
         u8 height_mode = 0;
@@ -150,11 +150,11 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
             dy = -max_step;
         }
         ctl->pos.y += dy;
-        ctl->unk_50.y = 0.0f;
+        ctl->velocity.y = 0.0f;
     }
     if (!(ctl->pos.y <= 20000.0f)) {
         ctl->pos.y = 20000.0f;
-        ctl->unk_50.y = 0.0f;
+        ctl->velocity.y = 0.0f;
     }
     Enemy_SyncPosition(actor);
     if (!(Enemy_GetHeightAboveFloor(actor) <= 2000.0f) && !Actor_IsPlayer(actor)) {
@@ -179,7 +179,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         part_id = actor->pad_520[i];
         p = Enemy_GetPartValue(actor, part_id);
         part = Enemy_GetPart(actor, part_id);
-        bone = p->unk_2A;
+        bone = p->bone;
         part->unk_D0.y += gravity_step * 0.25f;
         sceVu0ScaleVector(&v, &part->unk_D0, dt);
         sceVu0AddVector(&part->unk_A0, &v, &part->unk_A0);
@@ -270,7 +270,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Enemy_UpdateSfxTransform(actor);
     }
     sceVu0CopyVector(ctl->body, &ctl->pos);
-    sceVu0CopyVector(&ctl->body->unk_40, &ctl->unk_50);
+    sceVu0CopyVector(&ctl->body->unk_40, &ctl->velocity);
 }
 
 void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
@@ -304,7 +304,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
         start.p = 0;
         if ((u8)Enemy_GetCollider(actor, i, &end.p, &start.p)) {
             part_def = Enemy_GetPartValue(actor, actor->unk_82[i]);
-            sceVu0CopyMatrix(&bone_mtx, &ctl->frame->bones[part_def->unk_2A + 1].m);
+            sceVu0CopyMatrix(&bone_mtx, &ctl->frame->bones[part_def->bone + 1].m);
             sceVu0CopyVector(start.p, end.p);
             sceVu0CopyVector(&local, &part_def->unk_A0);
             local.w = 1.0f;
@@ -336,7 +336,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             sceVu0CopyVector(&ctl->parts[j].unk_20.m[1], &ctl->parts[j].unk_10);
             part = &ctl->parts[j];
             axis = &part->unk_10;
-            sceVu0CopyMatrix(&part_mtx, &ctl->frame->bones[part_def->unk_2A + 1].m);
+            sceVu0CopyMatrix(&part_mtx, &ctl->frame->bones[part_def->bone + 1].m);
             sceVu0CopyVector(&part->unk_0, &part_def->unk_0);
             part->unk_0.w = 1.0f;
             sceVu0CopyVector(axis, &part_def->unk_10);

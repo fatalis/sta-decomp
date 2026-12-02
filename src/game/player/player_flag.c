@@ -4,7 +4,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-u64 Player_GetFlag521b5(void) {
+u64 Player_IsRunning(void) {
     return player_sbss_002022E4->body->ctl.running;
 }
 

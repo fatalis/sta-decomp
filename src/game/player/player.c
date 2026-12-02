@@ -636,7 +636,7 @@ void Player_SpawnStepSfx(Actor *a0) {
         Player_PlayStepSe(s1->unk_3BF);
     }
     if (s1->air_time >= 20) {
-        t = 30.0f * s1->unk_50.y;
+        t = 30.0f * s1->velocity.y;
         h = t / 1000.0f;
         n = h / 2.0f - 9.0f;
         if (n == 0.0f) {
@@ -680,7 +680,7 @@ static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
         s1->unk_3A4 = 0.0f;
     }
     Player_SpawnStepSfx(a0);
-    s1->unk_50.y = 0.0f;
+    s1->velocity.y = 0.0f;
     s1->on_ground = 1;
     s1->air_time = 0;
 }
@@ -693,8 +693,8 @@ static inline void push(ActorCtl *s1) {
         w.w = 0.0f;
         sceVu0Normalize(&w, &w);
         sceVu0ScaleVector(&w, &w, 200.0f);
-        sceVu0AddVector(&s1->unk_50, &s1->unk_50, &w);
-        s1->unk_50.y -= 196.0f;
+        sceVu0AddVector(&s1->velocity, &s1->velocity, &w);
+        s1->velocity.y -= 196.0f;
         if (s1->probe_hit.group_counts != 0 && s1->probe_hit.vertex->unk_0D_0 == 1 &&
                 (s1->probe_hit.vertex->type == 12 || s1->probe_hit.vertex->type == 13)) {
             s1->slide_time += 3;
@@ -839,8 +839,8 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     s->unk_3AE = 0;
     if (game_settings.unk_43_4 && s->unk_3A2_4) {
         q = &a0->body->ctl;
-        sceVu0CopyVector(&q->unk_50, &vec_zero);
-        q->unk_50.y -= 3920.0f * dt;
+        sceVu0CopyVector(&q->velocity, &vec_zero);
+        q->velocity.y -= 3920.0f * dt;
         reset_Player_DrawWeapon_();
         q->body->rot.x = Lerpf(
                 q->body->rot.x, 1.5707964f, (u2f(q->unk_41E) / 90.0f) * (u2f(q->unk_41E) / 90.0f));
@@ -906,8 +906,8 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         Player_ReadStick(a0, &buf);
         Player_UpdateInput(a0, &buf);
     } else {
-        sceVu0CopyVector(&s->unk_50, &vec_zero);
-        s->unk_50.y -= 3920.0f * dt;
+        sceVu0CopyVector(&s->velocity, &vec_zero);
+        s->velocity.y -= 3920.0f * dt;
     }
     if (s->body->rot.x < -1.0471976f) {
         s->body->rot.x = -1.0471976f;
@@ -942,7 +942,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         s->unk_3D0 = s->unk_3D0 + 0.1f * -s->unk_3D0;
     }
     if (!Game_GetBusy() && !mode()) {
-        sceVu0AddVector(&s->unk_50, &s->unk_50, &s->unk_3F0);
+        sceVu0AddVector(&s->velocity, &s->velocity, &s->unk_3F0);
     }
     sceVu0CopyVector(&s->unk_3F0, &vec_zero);
     if (s->unk_3BE) {
@@ -1957,7 +1957,7 @@ void Player_UpdateHeadBob(Actor *a) {
     f32 x;
 
     p = &a->body->ctl;
-    sceVu0CopyVector(&v, &p->unk_50);
+    sceVu0CopyVector(&v, &p->velocity);
     v.y = 0.0f;
     x = sqrtf(sceVu0InnerProduct(&v, &v));
     p->unk_454 = p->unk_380;
@@ -2028,11 +2028,11 @@ static void Player_UpdateWalk(Actor *a, PlayerInput *in) {
             break;
         case 1:
             sceVu0ScaleVector(&v90, &p->body->m.m[2], n > 0 ? 60.000004f : -75.0f);
-            sceVu0AddVector(&p->unk_50, &v90, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &v90, &p->velocity);
             break;
         case 2:
             sceVu0ScaleVector(&v80, &p->body->m.m[2], n > 0 ? 100.0f : -250.0f);
-            sceVu0AddVector(&p->unk_50, &v80, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &v80, &p->velocity);
             p->running = 1;
             break;
         }
@@ -2058,12 +2058,12 @@ static void Player_UpdateWalk(Actor *a, PlayerInput *in) {
         case 1:
             sceVu0ScaleVector(&v70, &p->body->m.m[0],
                     sc * (0.6f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f))));
-            sceVu0AddVector(&p->unk_50, &v70, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &v70, &p->velocity);
             break;
         case 2:
             sceVu0ScaleVector(
                     &v60, &p->body->m.m[0], sc * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &v60, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &v60, &p->velocity);
             p->running = 1;
             break;
         }
@@ -2075,23 +2075,23 @@ static void Player_UpdateWalk(Actor *a, PlayerInput *in) {
         yaw -= in->axis[1] * (0.0488692187f * (p->status->status[6] ? 0.5f : 1.0f));
     }
     sc = Player_CalcMoveSpeed(a);
-    y = p->unk_50.y;
-    p->unk_50.y = 0.0f;
-    d = sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50));
+    y = p->velocity.y;
+    p->velocity.y = 0.0f;
+    d = sqrtf(sceVu0InnerProduct(&p->velocity, &p->velocity));
     if (d < 40.0f) {
-        sceVu0CopyVector(&p->unk_50, &vec_zero);
+        sceVu0CopyVector(&p->velocity, &vec_zero);
     }
     p->unk_428 = Lerpf(p->unk_428, p->running ? 0.8f * sc : 0.5f * sc, 0.2f);
     u = 600.0f * (p->status->status[6] ? 0.5f : 1.0f);
     t = p->unk_428 * u;
     if (!(d <= t)) {
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, t / d);
+        sceVu0ScaleVector(&p->velocity, &p->velocity, t / d);
     }
     if (in->axis[2] <= 0.05f && in->axis[3] <= 0.05f && in->axis[5] <= 0.05f &&
             in->axis[4] <= 0.05f) {
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.64000005f);
+        sceVu0ScaleVector(&p->velocity, &p->velocity, 0.64000005f);
     }
-    p->unk_50.y = y;
+    p->velocity.y = y;
     sc = (p->unk_3CD == 0) ? sc : 0.5f * sc;
     p->unk_42C = Lerpf(p->unk_42C, sc, 0.2f);
     q = p->body;
@@ -2130,21 +2130,21 @@ static void Player_UpdateTurn(Actor *arg0, PlayerInput *a) {
     if (s->air_time < 4) {
         if (a->axis[2] > 0.0f) {
             sceVu0ScaleVector(&t0, &s->body->m.m[2], 0.2f * (250.0f * -a->axis[2]));
-            sceVu0AddVector(&s->unk_50, &t0, &s->unk_50);
+            sceVu0AddVector(&s->velocity, &t0, &s->velocity);
         }
         if (a->axis[3] > 0.0f) {
             sceVu0ScaleVector(&t1, &s->body->m.m[2], 0.2f * (100.0f * a->axis[3]));
-            sceVu0AddVector(&s->unk_50, &t1, &s->unk_50);
+            sceVu0AddVector(&s->velocity, &t1, &s->velocity);
         }
         if (a->axis[5] > 0.0f) {
             k = s->status->status[6] ? 0.5f : 1.0f;
             sceVu0ScaleVector(&t2, &s->body->m.m[0], 0.2f * (-a->axis[5] * (100.0f * k)));
-            sceVu0AddVector(&s->unk_50, &t2, &s->unk_50);
+            sceVu0AddVector(&s->velocity, &t2, &s->velocity);
         }
         if (a->axis[4] > 0.0f) {
             k = s->status->status[6] ? 0.5f : 1.0f;
             sceVu0ScaleVector(&t3, &s->body->m.m[0], 0.2f * (a->axis[4] * (100.0f * k)));
-            sceVu0AddVector(&s->unk_50, &t3, &s->unk_50);
+            sceVu0AddVector(&s->velocity, &t3, &s->velocity);
         }
     }
     if (a->axis[0] > 0.0f) {
@@ -2155,17 +2155,17 @@ static void Player_UpdateTurn(Actor *arg0, PlayerInput *a) {
         k = s->status->status[6] ? 0.5f : 1.0f;
         s->body->rot.y = s->body->rot.y - 0.3f * (a->axis[1] * (0.0488692187f * k));
     }
-    sv = s->unk_50.y;
-    s->unk_50.y = 0.0f;
-    sceVu0ScaleVector(&s->unk_50, &s->unk_50, 0.640000045f);
-    len = sceVu0InnerProduct(&s->unk_50, &s->unk_50);
-    s->unk_50.y = sv;
+    sv = s->velocity.y;
+    s->velocity.y = 0.0f;
+    sceVu0ScaleVector(&s->velocity, &s->velocity, 0.640000045f);
+    len = sceVu0InnerProduct(&s->velocity, &s->velocity);
+    s->velocity.y = sv;
     len = sqrtf(len);
     if (fabsf(s->body->rot.x) < 0.0872664675f) {
         if (s->unk_39D_0 > 3) {
             f = len / 1000.0f;
             f = f > 1.0f ? 1.0f : f;
-            r = s->unk_50.y > 0.0f ? 0.05f : 0.01f;
+            r = s->velocity.y > 0.0f ? 0.05f : 0.01f;
             s->unk_3A4 = s->unk_3A4 + mu((-0.7853982f - s->unk_3A4) * r, f);
             s->unk_39D_0 = 5;
         }
@@ -2190,22 +2190,22 @@ static void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
     f32 m;
 
     p = &a->body->ctl;
-    sceVu0ScaleVector(&t0, &p->unk_50, -dt);
+    sceVu0ScaleVector(&t0, &p->velocity, -dt);
     sceVu0AddVector(&p->pos, &t0, &p->pos);
-    p->unk_50.y = p->unk_50.y - 3920.0f * dt;
-    sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.9f);
-    if (sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50)) < 50.0f) {
-        sceVu0CopyVector(&p->unk_50, &vec_zero);
+    p->velocity.y = p->velocity.y - 3920.0f * dt;
+    sceVu0ScaleVector(&p->velocity, &p->velocity, 0.9f);
+    if (sqrtf(sceVu0InnerProduct(&p->velocity, &p->velocity)) < 50.0f) {
+        sceVu0CopyVector(&p->velocity, &vec_zero);
     }
-    sceVu0ScaleVector(&t1, &p->unk_50, dt);
+    sceVu0ScaleVector(&t1, &p->velocity, dt);
     sceVu0AddVector(&p->pos, &t1, &p->pos);
     if (in->axis[2] > 0.0f) {
         sceVu0ScaleVector(&t2, &p->body->m.m[2], 250.0f * -in->axis[2]);
-        sceVu0AddVector(&p->unk_50, &t2, &p->unk_50);
+        sceVu0AddVector(&p->velocity, &t2, &p->velocity);
     }
     if (in->axis[3] > 0.0f) {
         sceVu0ScaleVector(&t3, &p->body->m.m[2], 100.0f * in->axis[3]);
-        sceVu0AddVector(&p->unk_50, &t3, &p->unk_50);
+        sceVu0AddVector(&p->velocity, &t3, &p->velocity);
     }
     if (in->axis[0] > 0.0f) {
         p->body->rot.y += in->axis[0] * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f));
@@ -2217,31 +2217,31 @@ static void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
         if (in->axis[5] > 0.4f) {
             sceVu0ScaleVector(
                     &t4, &p->body->m.m[0], -1.0f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t4, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t4, &p->velocity);
         } else {
             sceVu0ScaleVector(
                     &t5, &p->body->m.m[0], -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t5, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t5, &p->velocity);
         }
     }
     if (in->axis[4] > 0.0f) {
         if (in->axis[4] > 0.4f) {
             sceVu0ScaleVector(&t6, &p->body->m.m[0], 100.0f * (p->status->status[6] ? 0.5f : 1.0f));
-            sceVu0AddVector(&p->unk_50, &t6, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t6, &p->velocity);
         } else {
             sceVu0ScaleVector(
                     &t7, &p->body->m.m[0], 0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t7, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t7, &p->velocity);
         }
     }
     p->unk_3A4 *= 0.5f;
     if (in->axis[7] > 0.0f && in->axis[6] > 0.0f) {
         m = in->axis[6] < in->axis[7] ? in->axis[6] : in->axis[7];
-        p->unk_50.y += 200.0f * m;
+        p->velocity.y += 200.0f * m;
     }
     if (in->axis[5] > 0.0f && in->axis[4] > 0.0f) {
         m = in->axis[4] < in->axis[5] ? in->axis[4] : in->axis[5];
-        p->unk_50.y += -200.0f * m;
+        p->velocity.y += -200.0f * m;
     }
     p->air_time = 0;
 }
@@ -2269,27 +2269,27 @@ static void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
         p->slide_time++;
     }
     if (!(p->slide_time < 15)) {
-        sceVu0ScaleVector(&t0, &p->unk_50, -dt);
+        sceVu0ScaleVector(&t0, &p->velocity, -dt);
         sceVu0AddVector(&p->pos, &t0, &p->pos);
-        p->unk_50.y = p->unk_50.y - 3920.0f * dt;
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.5f);
-        sceVu0ScaleVector(&t1, &p->unk_50, dt);
+        p->velocity.y = p->velocity.y - 3920.0f * dt;
+        sceVu0ScaleVector(&p->velocity, &p->velocity, 0.5f);
+        sceVu0ScaleVector(&t1, &p->velocity, dt);
         sceVu0AddVector(&p->pos, &t1, &p->pos);
     }
     if (p->unk_39F_4) {
         if (p->slide_time < 10) {
             sceVu0ScaleVector(&t2, &player_bss_004B4D00, 120.0f);
-            sceVu0AddVector(&p->unk_50, &t2, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t2, &p->velocity);
             sceVu0ScaleVector(&t3, &axis_y, 150.0f);
-            sceVu0AddVector(&p->unk_50, &t3, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t3, &p->velocity);
         } else if (p->slide_time < 0x30) {
             sceVu0ScaleVector(&t4, &player_bss_004B4D00, -200.0f);
-            sceVu0AddVector(&p->unk_50, &t4, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t4, &p->velocity);
             sceVu0ScaleVector(&t5, &axis_y, 100.0f);
-            sceVu0AddVector(&p->unk_50, &t5, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t5, &p->velocity);
         } else {
             sceVu0ScaleVector(&t6, &player_bss_004B4D00, -50.0f);
-            sceVu0AddVector(&p->unk_50, &t6, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t6, &p->velocity);
             if (p->slide_time > 0x3C) {
                 p->unk_39F_4 = 0;
             }
@@ -2320,42 +2320,42 @@ static void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
         }
         if (!(p->slide_time < 15)) {
             sceVu0ScaleVector(&t7, &player_bss_004B4D00, -400.0f);
-            sceVu0AddVector(&p->unk_50, &t7, &p->unk_50);
+            sceVu0AddVector(&p->velocity, &t7, &p->velocity);
             if (in->axis[2] > 0.0f) {
-                p->unk_50.y = p->unk_50.y + 300.0f * -in->axis[2];
+                p->velocity.y = p->velocity.y + 300.0f * -in->axis[2];
             }
             if (in->axis[3] > 0.0f) {
-                p->unk_50.y = p->unk_50.y + 300.0f * in->axis[3];
+                p->velocity.y = p->velocity.y + 300.0f * in->axis[3];
             }
             if (in->axis[5] > 0.4f) {
                 sceVu0ScaleVector(&t8, &p->body->m.m[0],
                         -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t8, &p->unk_50);
+                sceVu0AddVector(&p->velocity, &t8, &p->velocity);
             }
             if (in->axis[4] > 0.4f) {
                 sceVu0ScaleVector(&t9, &p->body->m.m[0],
                         0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t9, &p->unk_50);
+                sceVu0AddVector(&p->velocity, &t9, &p->velocity);
             }
             if (in->axis[0] > 0.4f) {
                 sceVu0ScaleVector(&t10, &p->body->m.m[0],
                         -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t10, &p->unk_50);
+                sceVu0AddVector(&p->velocity, &t10, &p->velocity);
             }
             if (in->axis[1] > 0.4f) {
                 sceVu0ScaleVector(&t11, &p->body->m.m[0],
                         0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t11, &p->unk_50);
+                sceVu0AddVector(&p->velocity, &t11, &p->velocity);
             }
         }
     }
     if (p->probe_hit.group_counts != 0 && p->probe_hit.vertex->unk_0D_0 == 1) {
         k = p->probe_hit.vertex->type;
         if (k == 12 || k == 13) {
-            player_sbss_002022E8 = player_sbss_002022E8 + fabsf(p->unk_50.y);
+            player_sbss_002022E8 = player_sbss_002022E8 + fabsf(p->velocity.y);
             if (player_sbss_002022E8 > 10000.0f) {
                 player_sbss_002022E8 -= 10000.0f;
-                if (fabsf(p->unk_50.y) > 100.0f) {
+                if (fabsf(p->velocity.y) > 100.0f) {
                     Player_PlayMoveSe(k, 1);
                 }
             }

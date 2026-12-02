@@ -890,11 +890,11 @@ void Enemy_Spawn(Actor **pp) {
         ent = &a->parts[i];
         switch (e->kind) {
         case 1:
-            b->unk_B4 = e->unk_2A;
+            b->unk_B4 = e->bone;
             b->unk_B6 = i;
             break;
         case 2:
-            b->unk_B5 = e->unk_2A;
+            b->unk_B5 = e->bone;
             b->unk_B7 = i;
             break;
         }
@@ -1015,7 +1015,7 @@ void EnemyData_Parse(Actor **a0, MdlRes **a1) {
     }
     for (k = 0; k < n; k++) {
         e = (ActorPartDef *)(base + tbl[k]);
-        for (m = e->unk_2A; m < e->unk_2A + e->unk_2B; m++) {
+        for (m = e->bone; m < e->bone + e->unk_2B; m++) {
             o->unk_9A[0][m] = k;
             if (e->unk_2D_4) {
                 o->unk_9A[1][m] = (u8)k;

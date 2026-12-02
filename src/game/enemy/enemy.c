@@ -88,7 +88,7 @@ ActorPartDef *Enemy_GetPartValue(Actor *a, u8 i) {
 }
 
 u8 Enemy_GetPartFlag(Actor *o, u8 i) {
-    return o->unk_9A[3][o->part_defs[i]->unk_2A];
+    return o->unk_9A[3][o->part_defs[i]->bone];
 }
 
 Vec *Enemy_GetAreaOffset(Actor *h) {

@@ -13,7 +13,7 @@ void Enemy_ShowPart(Actor *a, u8 i) {
 
     h = *a->body->inst;
     v = h->data;
-    off = (a->part_defs[i]->unk_2A + 1) * 0x140;
+    off = (a->part_defs[i]->bone + 1) * 0x140;
     z = 0;
     ((Flags8 *)(v + off))[0x1F8].f.b4 = z;
     ((Flags8 *)(v + (h->bone_count * 0x140 + 0x200) + off))[0x1F8].f.b4 = z;
@@ -42,7 +42,7 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     Vec t3;
 
     e = &a->parts[idx];
-    k = a->part_defs[idx]->unk_2A;
+    k = a->part_defs[idx]->bone;
     h = *a->body->inst;
     sz = h->bone_count * 0x140 + 0x200;
     na = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * sz);
@@ -100,7 +100,7 @@ void Enemy_HidePart(Actor *a, u8 id) {
 
     m = *a->body->inst;
     t = m->data;
-    o = (a->part_defs[id]->unk_2A + 1) * 0x140;
+    o = (a->part_defs[id]->bone + 1) * 0x140;
     ((Flags8 *)(t + o))[0x1F8].f.b4 = 1;
     ((Flags8 *)(t + (m->bone_count * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
 }

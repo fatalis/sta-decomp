@@ -106,7 +106,7 @@ f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     MdlFrame *oth =
             (MdlFrame *)((s32)o->data + !sfx_all_sbss_00201F2C * (o->bone_count * 0x140 + 0x200));
 
-    return &oth->bones[(cur->bones + 1)[a->part_defs[i]->unk_2A].parent].m.m[3].x;
+    return &oth->bones[(cur->bones + 1)[a->part_defs[i]->bone].parent].m.m[3].x;
 }
 
 void Enemy_HidePartWrap(Actor *arg0, u8 arg1) {
@@ -145,7 +145,7 @@ void Enemy_UpdatePartStat(Actor *a, u8 k) {
 void Enemy_InitPart(Actor *o, u8 i) {
     Enemy_InitPartState(o, i);
     Enemy_ShowPart(o, i);
-    Enemy_UpdatePartStat(o, o->unk_9A[3][o->part_defs[i]->unk_2A]);
+    Enemy_UpdatePartStat(o, o->unk_9A[3][o->part_defs[i]->bone]);
 }
 
 /* Enemy_BreakPart: matched. upd3 passes the limit twice through a 3-param inline (upd5_Enemy_BreakPart), which avoids CSE of tbl[k] with pp. */
@@ -182,7 +182,7 @@ void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
     MdlFrame *b0;
     MdlFrame *b1;
 
-    k = a->unk_9A[3][a->part_defs[idx]->unk_2A];
+    k = a->unk_9A[3][a->part_defs[idx]->bone];
     p = a->part_defs[k];
     pp = &a->part_defs[k];
     e = &a->parts[k];
@@ -227,7 +227,7 @@ void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
         h = *a->body->inst;
         b0 = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         b1 = (MdlFrame *)((s32)h->data + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
-        Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->unk_2A].parent].m.m[3].x, a->enemy.unk_59);
+        Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->bone].parent].m.m[3].x, a->enemy.unk_59);
         if (p->unk_2D_2) {
             Enemy_ScatterPart(a, k);
         } else {

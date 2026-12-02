@@ -12,8 +12,8 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 386 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 670 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 387 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 669 |
 | 0 | best guess from shape and callees | 995 |
 
 Evidence is what this repository's code and the retail disc show. A name
@@ -383,6 +383,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A8670` | `Enemy_ResetPartAnim` -> `Enemy_ShowPart`, 1 -> 2 | clears hide_tree on the part's bone in both frames of the instance, the bit Enemy_HidePart sets |
 | 2026-12-01 | `0013F0B0` | `Enemy_LoadPartWrap` -> `Enemy_HidePartWrap`, 0 -> 2 | calls Enemy_HidePart with its arguments |
 | 2026-12-01 | `001A5970` | `ActorList_FromHandle` -> `Actor_GetHandle`, 1 -> 2 | returns the actor list's handle for the actor's slot (enemy_list_bss_004A4570.handles[a->slot]); Enemy_Destroy and the effect owner fields take that handle |
+| 2026-12-01 | `00145620` | `Player_GetFlag521b5` -> `Player_IsRunning`, 1 -> 2 | returns the player's ActorCtl.running (the bit MapCmd_IsPlayerRunning reads) |
 
 ## Functions
 
@@ -861,7 +862,7 @@ A certainty change without a rename is logged the same way.
 | `001454E0` | EnemyCmd_ShowMessage | 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
 | `001455B0` | EnemyCmd_FadeScreen | 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
 | `00145610` | EnemyCmd_ResetVectors | 1 |  |
-| `00145620` | Player_GetFlag521b5 | 1 |  |
+| `00145620` | Player_IsRunning | 2 | returns the player's ActorCtl.running (the bit MapCmd_IsPlayerRunning reads) |
 | `00145640` | Player_GetRightVector | 1 |  |
 | `001456B0` | Player_GetForwardVector | 2 |  |
 | `00145710` | Player_GetRotationPtr | 1 |  |

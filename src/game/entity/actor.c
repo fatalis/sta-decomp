@@ -148,7 +148,7 @@ void Actor_UpdateBones(Actor *actor) {
             b->flags.w = flags.w;
             part_idx = b->index;
             part_def = Enemy_GetPartValue(actor, actor->unk_9A[0][part_idx]);
-            if (part_def->unk_2A == part_idx) {
+            if (part_def->bone == part_idx) {
                 if (part_def->kind == 2) {
                     if (done == 0) {
                         sceVu0CopyVector(Enemy_Ptr6E0(actor), &b->m.m[3]);
@@ -171,7 +171,7 @@ void Actor_UpdateBones(Actor *actor) {
             b->flags.w = flags.w;
             part_idx = b->index;
             part_def = Enemy_GetPartValue(actor, actor->unk_9A[0][part_idx]);
-            if (part_def->unk_2A == part_idx && part_def->kind == 5) {
+            if (part_def->bone == part_idx && part_def->kind == 5) {
                 sceVu0CopyVector(Enemy_Ptr6E0(actor), &bones[b->parent].m.m[3]);
                 done = 1;
             }
@@ -1091,7 +1091,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
         Actor_OffsetColliders(actor, offset);
     }
     if (Enemy_Get5B2b5(actor) != 0) {
-        ctl->unk_50.y = 0;
+        ctl->velocity.y = 0;
     }
 }
 
@@ -1194,7 +1194,7 @@ void Actor_ResolveActorCollisionB(Actor *actor, f32 unused1) {
 
     ctl = &actor->body->ctl;
     it = 0;
-    sceVu0CopyVector(vec, &ctl->unk_50);
+    sceVu0CopyVector(vec, &ctl->velocity);
     y = &vec[0].y;
     *y = 0.0f;
     if (sqrtf(sceVu0InnerProduct(vec, vec)) < 0.1f) {
