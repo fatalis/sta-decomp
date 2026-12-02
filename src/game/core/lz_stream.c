@@ -1,49 +1,49 @@
 #include "game/core.h"
 
-s32 Lz_StreamStep(LzStream *c, s32 n) {
-    u8 type;
+s32 Lz_StreamStep(LzStream *stream, s32 steps) {
+    u8 compression;
     u32 pos;
     u32 len;
-    u32 step;
-    u32 rem;
+    u32 packed_len;
+    u32 left;
     u32 total;
 
-    type = c->entry->tag[3] - '0';
-    if (n != 0) {
-        n++;
+    compression = stream->entry->tag[3] - '0';
+    if (steps != 0) {
+        steps++;
     }
-    while ((total = c->total, pos = c->pos, pos < total) && --n != 0) {
-        switch (type) {
+    while ((total = stream->total, pos = stream->pos, pos < total) && --steps != 0) {
+        switch (compression) {
         case 0:
             len = 0x4000;
-            step = len;
+            packed_len = len;
             break;
         case 1:
-            rem = total - pos;
-            len = c->src->size;
-            step = c->src->packed_size;
-            if (rem < len) {
-                len = rem;
+            left = total - pos;
+            len = stream->src->size;
+            packed_len = stream->src->packed_size;
+            if (left < len) {
+                len = left;
             }
-            Lz_DecompressB(c->dst, (u8 *)c->src, step, len);
+            Lz_DecompressB(stream->dst, (u8 *)stream->src, packed_len, len);
             break;
         case 2:
-            rem = total - pos;
-            len = c->src->size;
-            step = c->src->packed_size;
-            if (rem < len) {
-                len = rem;
+            left = total - pos;
+            len = stream->src->size;
+            packed_len = stream->src->packed_size;
+            if (left < len) {
+                len = left;
             }
-            Lz_Decompress(c->dst, (u8 *)c->src, step, len);
+            Lz_Decompress(stream->dst, (u8 *)stream->src, packed_len, len);
             break;
         default:
             len = 0;
-            step = 0;
+            packed_len = 0;
             break;
         }
-        c->dst += len;
-        c->src = (LzChunk *)((u8 *)c->src + step);
-        c->pos += len;
+        stream->dst += len;
+        stream->src = (LzChunk *)((u8 *)stream->src + packed_len);
+        stream->pos += len;
     }
     if (pos < total) {
         return 1;
@@ -51,49 +51,49 @@ s32 Lz_StreamStep(LzStream *c, s32 n) {
     return 0;
 }
 
-s32 Lz_StreamInit(LzStream *a, u8 *b, u8 *c) {
-    ArcEntry *s = a->entry;
-    s32 e, d, f;
+s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src) {
+    ArcEntry *entry = stream->entry;
+    s32 buf_size, packed_size, size;
 
-    if (s == 0) {
+    if (entry == 0) {
         return 0;
     }
-    e = s->buf_size;
-    d = s->packed_size;
-    f = s->size;
-    if ((u8)(s->tag[3] - '0')) {
-        if (c == b) {
-            c += (e - (d + 1)) & ~0xF;
+    buf_size = entry->buf_size;
+    packed_size = entry->packed_size;
+    size = entry->size;
+    if ((u8)(entry->tag[3] - '0')) {
+        if (src == dst) {
+            src += (buf_size - (packed_size + 1)) & ~0xF;
         }
     } else {
         return 0;
     }
-    a->dst = b;
-    a->src = (LzChunk *)c;
-    a->total = f;
-    a->pos = 0;
+    stream->dst = dst;
+    stream->src = (LzChunk *)src;
+    stream->total = size;
+    stream->pos = 0;
     return 1;
 }
 
-static inline s32 inner(ArcEntry *h) {
-    s32 c = h->buf_size;
-    s32 b = h->packed_size;
+static inline s32 Lz_PackedOffsetInline(ArcEntry *entry) {
+    s32 buf_size = entry->buf_size;
+    s32 packed_size = entry->packed_size;
 
-    if ((u8)(h->tag[3] - '0')) {
-        return (c - (b + 1)) & ~0xF;
+    if ((u8)(entry->tag[3] - '0')) {
+        return (buf_size - (packed_size + 1)) & ~0xF;
     }
     return 0;
 }
 
-s32 Lz_StreamDone(LzStream *p) {
-    ArcEntry *h;
+s32 Lz_GetPackedOffset(LzStream *stream) {
+    ArcEntry *entry;
 
-    if (p == NULL) {
+    if (stream == NULL) {
         return 0;
     }
-    h = p->entry;
-    if (h == NULL) {
+    entry = stream->entry;
+    if (entry == NULL) {
         return 0;
     }
-    return inner(h);
+    return Lz_PackedOffsetInline(entry);
 }

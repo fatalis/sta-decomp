@@ -26,9 +26,9 @@ static void MapSe_LoadTask(void) {
     if (map_se_load_state.request != -1) {
         if (map_se_load_state.task != 0) {
             if ((u8)Res_GetState(map_se_load_state.task)) {
-                Task_AddWrap(map_se_load_state.task);
+                Res_Release(map_se_load_state.task);
             } else {
-                Task_RunWrap(map_se_load_state.task);
+                Res_Free(map_se_load_state.task);
                 map_se_load_state.task = 0;
             }
         }
@@ -45,7 +45,7 @@ static void MapSe_LoadTask(void) {
             map_se_load_state.task = Res_StartRead(path, 0x101, load_buf);
             if (map_se_load_state.task == 0) {
                 if (map_se_load_state.task != 0) {
-                    Task_AddWrap(map_se_load_state.task);
+                    Res_Release(map_se_load_state.task);
                     map_se_load_state.task = 0;
                 }
                 map_se_load_state.forced = 0;
@@ -55,7 +55,7 @@ static void MapSe_LoadTask(void) {
                 map_se_load_state.ready = 0;
                 return;
             }
-            Task_FlushWrap(map_se_load_state.task, 0);
+            Res_SetContinuous(map_se_load_state.task, 0);
         }
     } else if (map_se_load_state.id != -1) {
         switch ((u8)Res_GetState(map_se_load_state.task)) {
@@ -73,7 +73,7 @@ static void MapSe_LoadTask(void) {
                 memcpy(mem_regions.base[1] + bulk, (s32 *)(load_buf + bulk), rest);
             }
             map_se_load_state.copied += chunk;
-            Task_RemoveWrap(map_se_load_state.task);
+            Res_Resume(map_se_load_state.task);
             break;
         case 1:
         case 2:
@@ -94,7 +94,7 @@ static void MapSe_LoadTask(void) {
 
 void MapSe_Flush(void) {
     if (map_se_load_state.task != 0) {
-        Task_AddWrap(map_se_load_state.task);
+        Res_Release(map_se_load_state.task);
         map_se_load_state.task = 0;
     }
     map_se_load_state.forced = 0;
@@ -124,7 +124,7 @@ block_4:
 
 void MapSe_Init(void) {
     if (map_se_load_state.task != 0) {
-        Task_AddWrap(map_se_load_state.task);
+        Res_Release(map_se_load_state.task);
         map_se_load_state.task = 0;
     }
     map_se_load_state.forced = 0;

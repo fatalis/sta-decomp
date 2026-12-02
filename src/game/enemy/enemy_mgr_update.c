@@ -86,8 +86,8 @@ void EnemyMgr_Update(void) {
         CURRENT_ENTRY.textures = NULL;
         CURRENT_ENTRY.fileOffset = 0;
         CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf);
-        CURRENT_ENTRY.fileOffset = Res_LzDone(CURRENT_ENTRY.task);
-        Task_FlushWrap(CURRENT_ENTRY.task, 0);
+        CURRENT_ENTRY.fileOffset = Res_GetPackedOffset(CURRENT_ENTRY.task);
+        Res_SetContinuous(CURRENT_ENTRY.task, 0);
         return;
     }
     switch ((u8)Res_GetState(CURRENT_ENTRY.task)) {
@@ -113,7 +113,7 @@ void EnemyMgr_Update(void) {
                     load_buf + alignedBytes, tailBytes);
         }
         CURRENT_ENTRY.fileOffset += chunkBytes;
-        Task_RemoveWrap(CURRENT_ENTRY.task);
+        Res_Resume(CURRENT_ENTRY.task);
         break;
     }
     case 3:
@@ -142,7 +142,7 @@ void EnemyMgr_Update(void) {
             CURRENT_ENTRY.key = -1;
         }
         if (enemy_mgr_update_sdata_00201DA8 != -1 && CURRENT_ENTRY.task != 0) {
-            Task_RunWrap(CURRENT_ENTRY.task);
+            Res_Free(CURRENT_ENTRY.task);
             CURRENT_ENTRY.task = 0;
         }
         enemy_mgr_update_sdata_00201DA8 = -1;

@@ -18,7 +18,7 @@ D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;
 /* map_command */
 D_0031723A = input_ports + 0xA;
 /* map_se_stream */
-D_004BB114 = map_se_stream_bss_004BB110 + 0x4;
+D_004BB114 = image_load_jobs + 0x4;
 /* menu */
 /* movie */
 /* movie_bss */
@@ -130,7 +130,7 @@ D_004B5F17 = stats_bss_004B5DD0 + 0x147;
 D_0030D0EC = glow_init_bss_0030D0E0 + 0xC;
 /* save_byte_bss */
 /* save_system_start_bss */
-D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
+D_004BB128 = image_load_jobs + 0x18;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
 /* sbss */
@@ -162,7 +162,7 @@ D_004386F8 = texture_anim_bss_00437DC0 + 0x938;
 texture_hash_bss_004800DC = texture_hash_bss_004800C0 + 0x1C;
 D_0047F0C2 = vram_blocks_0047F0C0 + 0x2;
 D_0047F084 = texture_hash_bss_0047F080 + 0x4;
-D_004860FE = dma_bss_00483100 + 0x2FFE;
+D_004860FE = dma_zero_buf + 0x2FFE;
 /* title */
 /* ui_anim_bss */
 D_004880B5 = ui_gauge_bss_004880B0 + 0x5;
@@ -173,7 +173,7 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* vibration_bss */
 /* save_cards */
 /* input_ports */
-/* file_bss_002F20C0 */
+/* arc_dir */
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 /* enemy_list_rodata_001FD910 */

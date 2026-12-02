@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/core.h"
 
-s32 Res_LzDone(ResTask *task) {
-    return Lz_StreamDone(&task->lz);
+s32 Res_GetPackedOffset(ResTask *task) {
+    return Lz_GetPackedOffset(&task->lz);
 }
 
 s32 Res_LzStep(ResTask *task, s32 steps) {

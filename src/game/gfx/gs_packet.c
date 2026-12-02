@@ -729,7 +729,7 @@ void Gfx_WaitDraw(void) {
 }
 
 void Gfx_FlipBuffers(void) {
-    Task_InitWrap();
+    Res_Update();
     if (gs_packet_sdata_00201C58 == 1) {
         gs_packet_sdata_00201C58 = 0;
         sceGsSyncPath(0, 0);

@@ -4,11 +4,11 @@
 #include "sdk/eeregs.h"
 
 s32 timer_init_sbss_00202024;
-volatile s32 timer_ticks_sbss_00202020;
-s32 timer_init_sbss_0020201C;
+volatile s32 timer_intr_count;
+s32 timer_total_ticks;
 
 static void Timer_IntrHandler(void) {
-    timer_ticks_sbss_00202020++;
+    timer_intr_count++;
     *T0_MODE |= 0x400;
     ExitHandler();
 }
@@ -16,12 +16,12 @@ static void Timer_IntrHandler(void) {
 void Timer_Init(void) {
     *T0_MODE = 0x1C1;
     *T0_COMP = 5000;
-    timer_init_sdata_00201CC0[0] = AddIntcHandler(9, Timer_IntrHandler, -1);
+    timer_handler_ids[0] = AddIntcHandler(9, Timer_IntrHandler, -1);
     EnableIntc(9);
-    timer_init_sbss_0020201C += *T0_COUNT + timer_ticks_sbss_00202020 * 5000;
+    timer_total_ticks += *T0_COUNT + timer_intr_count * 5000;
     *T0_COUNT = 0;
-    timer_ticks_sbss_00202020 = 0;
+    timer_intr_count = 0;
     timer_init_sbss_00202024 = 0;
 }
 
-s32 timer_init_sdata_00201CC0[0x2] = { -1, 0 };
+s32 timer_handler_ids[0x2] = { -1, 0 };

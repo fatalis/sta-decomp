@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 401 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 670 |
-| 0 | best guess from shape and callees | 980 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 437 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 663 |
+| 0 | best guess from shape and callees | 951 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -406,6 +406,45 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017DF20` | `MapCmd_SpawnItem` -> `MapCmd_MoveMapItem`, 0 -> 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
 | 2026-12-01 | `0017CAC0` | `MapCmd_SetEffectPos` -> `MapCmd_SpawnItem`, 0 -> 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
 | 2026-12-01 | `00179E50` | `Event_FindEnemyByMotion` -> `Event_FindEnemyBySpawn`, 0 -> 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId (formerly Enemy_GetMotionId / Enemy_GetTargetHandle) match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
+| 2026-12-01 | `001E03C0` | `Task_Init` -> `Task_Update`, 1 -> 2 | the per-frame step of the resource queue: runs the registered pollers, recomputes res_queue.state from the requests' states and calls Task_Schedule; Res_Update wraps it and the frame code and the map's wait loop call that every frame; it initialises nothing |
+| 2026-12-01 | `001E0590` | `Task_Start` -> `Task_Init`, 1 -> 2 | sets up the resource queue once (res_queue_started): copies the ResIo, stores the task array, its stride and count, clears the mode bits and frees every task (Task_Cancel(NULL)); runs after the old Task_Init became Task_Update |
+| 2026-12-01 | `0014DB60` | `Task_InitAll` -> `Res_Init`, 1 -> 2 | the game's set-up of the resource queue (Game_Boot): clears res_pollers and calls Task_Init with res_tasks and the ResIo of Res_Open, Res_Read, Res_Close and Res_WaitRead |
+| 2026-12-01 | `001DFCB0` | `Task_RunAll` -> `Task_Cancel`, 1 -> 2 | for one task (or all, NULL): turns a pending read request (2) into a stop request (3), waits (Task_Wait) while a read is in progress, then frees the task (state and request 0, owner -1, ResIo close); Task_Init calls it with NULL to clear the queue |
+| 2026-12-01 | `0014DC10` | `Res_Free` -> `Res_Close`, 0 -> 2 | the close operation of the ResIo (ResIo.close): closes the task's file (File_Close) and clears ResTask.file; frees the name for the wrapper below |
+| 2026-12-01 | `001DFEE0` | `Task_Run` -> `Task_Free`, 1 -> 2 | for one task (or all, NULL): waits (Task_Wait) while a read is in progress, then frees the task (state and request 0, owner -1, ResIo close); it runs nothing |
+| 2026-12-01 | `0014DAB0` | `Task_RunWrap` -> `Res_Free`, 0 -> 2 | calls Task_Free: the streamers (map, map SE, enemies, item models, images) call it on a task whose state is 0 before they drop it, Game_Shutdown with NULL (runs after the old Res_Free became Res_Close) |
+| 2026-12-01 | `001E02C0` | `Task_Find` -> `Task_Request`, 0 -> 2 | takes the first free task, opens the file through ResIo.open and queues its read (state and request 2) with the priority and buffer given, owned by the current poller; NULL when no task is free or the open fails; Res_StartRead wraps it |
+| 2026-12-01 | `001E0560` | `Task_SetCallback` -> `Task_SetPollers`, 1 -> 2 | stores the poller array and count Task_Update runs (res_queue.pollers, poller_count) and resets the current poller to -1 |
+| 2026-12-01 | `001E0020` | `Task_Step` -> `Task_Wait`, 1 -> 2 | runs Task_Update until res_queue.state (NULL) or the task's state is no longer reading (1 or 4), with only the current poller running meanwhile; it does one thing, wait |
+| 2026-12-01 | `001E0AB0` | `Task_Dispatch` -> `Task_ReadChunk`, 0 -> 2 | reads the next 0x20000 bytes of a reading task through ResIo.read; then advances the buffer (continuous) or rewinds it and asks to pause (state 4, request 3); when the read returns 0 it closes the task as done (3) or failed (6) |
+| 2026-12-01 | `001E0160` | `Task_SetPriority` -> `Task_SetContinuous`, 0 -> 2 | stores its value in ResTask.continuous, which makes Task_ReadChunk advance through the buffer instead of pausing after each chunk; ResTask.priority is a separate field that Task_Request sets |
+| 2026-12-01 | `0014DAC0` | `Task_FlushWrap` -> `Res_SetContinuous`, 0 -> 2 | calls Task_SetContinuous; every streamer calls it with 0 right after Res_StartRead, so its reads pause after each chunk of load_buf |
+| 2026-12-01 | `001E0180` | `Task_Add` -> `Task_Release`, 0 -> 2 | sets request 1 on one task (or all, NULL): Task_Schedule then frees the task once any read in progress has finished; the streamers call the wrapper on a task still busy when they drop it |
+| 2026-12-01 | `0014DAD0` | `Task_AddWrap` -> `Res_Release`, 0 -> 2 | calls Task_Release |
+| 2026-12-01 | `001E01F0` | `Task_Remove` -> `Task_Resume`, 0 -> 2 | puts a waiting (2) or paused (5) task back to waiting with a read request (2): the streamers call the wrapper in state 5 after they copied the chunk out of load_buf |
+| 2026-12-01 | `0014DAE0` | `Task_RemoveWrap` -> `Res_Resume`, 0 -> 2 | calls Task_Resume |
+| 2026-12-01 | `0014DAA0` | `Task_InitWrap` -> `Res_Update`, 0 -> 2 | calls Task_Update: once per frame from the packet flip (GsPkt), and in the map's loop that waits for an area |
+| 2026-12-01 | `00178FD0` | `Lz_StreamDone` -> `Lz_GetPackedOffset`, 0 -> 2 | returns (buf_size - (packed_size + 1)) & ~15 of the stream's ArcEntry for a compressed file, 0 for a stored one: the offset in the buffer where the packed data goes so it unpacks in place (the same sum Lz_StreamInit and Arc_LoadFile make); it tests nothing |
+| 2026-12-01 | `0014DA70` | `Res_LzDone` -> `Res_GetPackedOffset`, 2 -> 2 | returns Lz_GetPackedOffset of the task's stream; the streamers store it as the byte count already in the buffer before they start copying chunks, so the packed file lands at that offset |
+| 2026-12-01 | `0012B8E0` | `Game_RunSubLoop` -> `Game_MenuLoop`, 0 -> 2 | main's loop for the menus (title and the like): opens Menu_Open(the requested menu), then runs frames of input, sound, camera and Frame_RenderLoading with no map or actor update until a request ends it |
+| 2026-12-01 | `0012C0A0` | `Game_RequestMode12A` -> `Game_RequestLoadedGame`, 0 -> 2 | the menu calls it after Save_ParseOptions and Save_ParseGameImage of a loaded save: sets game_from_save (Loading_Loop applies the save, Game_StartSession takes the save's location) and skips the menu loop, menu 0x12 |
+| 2026-12-01 | `0012C0C0` | `Game_RequestMode12B` -> `Game_RequestNewGame`, 0 -> 1 | the title calls it: clears game_from_save, so Game_StartSession calls Save_StartNewGame, and lets main run the menu loop with menu 0x12 before the game loop |
+| 2026-12-01 | `001E9E70` | `MovieCb_Error` -> `MovieCb_StopDma`, 0 -> 2 | libmpeg callback 2 (sceMpegCbStopDMA in the SDK's order, as the ezmpeg sample registers it): calls MovieVideo_StopDma; frees the name for callback 0 |
+| 2026-12-01 | `001E9E40` | `MovieCb_Nodata` -> `MovieCb_RestartDma`, 0 -> 2 | libmpeg callback 3 (sceMpegCbRestartDMA): calls MovieVideo_RestartDma; frees the name for callback 1 |
+| 2026-12-01 | `001E9EA0` | `MovieCb_AudioYield` -> `MovieCb_Nodata`, 0 -> 2 | libmpeg callback 1 (sceMpegCbNodata), the ezmpeg sample's mpegNodata: sends audio to the IOP, yields the thread and feeds newly read blocks to the IPU DMA (MovieVideo_AddDma) |
+| 2026-12-01 | `001E9EE0` | `MovieCb_Nop` -> `MovieCb_Error`, 2 -> 2 | libmpeg callback 0 (sceMpegCbError): returns 1 and does nothing else (runs after the old MovieCb_Error became MovieCb_StopDma) |
+| 2026-12-01 | `001E9E10` | `MovieCb_Audio` -> `MovieCb_Background`, 0 -> 2 | libmpeg callback 4 (sceMpegCbBackground): sends the audio ring to the IOP (MovieAudio_Send) |
+| 2026-12-01 | `001E9DC0` | `MovieCb_Image` -> `MovieCb_TimeStamp`, 0 -> 2 | libmpeg callback 5 (sceMpegCbTimeStamp): fills the decoder's time stamp request from MovieVideo_GetTs |
+| 2026-12-01 | `001EAB10` | `MovieVideo_Reset` -> `MovieVideo_StopDma`, 0 -> 2 | stops the IPU input DMA (ch 4) and the output DMA (ch 3), saves their registers and IPU_BP / IPU_CTRL into the ring's env and clears is_active: the ezmpeg sample's viBufStopDMA |
+| 2026-12-01 | `001EA750` | `MovieVideo_DmaHandler` -> `MovieVideo_RestartDma`, 0 -> 2 | restarts the IPU DMA from the registers MovieVideo_StopDma saved, rewinding by the bytes still in the IPU FIFO and re-issuing the IPU command: viBufRestartDMA; it is no handler |
+| 2026-12-01 | `001EAC70` | `MovieVideo_IpuHandler` -> `MovieVideo_AddDma`, 0 -> 2 | drops the blocks the IPU DMA consumed and appends the blocks read since (read_bytes / 2048) to the DMA tag chain, then restarts channel 4: viBufAddDMA |
+| 2026-12-01 | `001EA2E0` | `MovieVideo_GetFrame` -> `MovieVideo_GetTs`, 0 -> 2 | finds the time stamp of the stream position the IPU is decoding (D4_MADR minus the FIFO) among the ring's MovieTimeStamps, returns its pts / dts and releases the older ones: viBufGetTs |
+| 2026-12-01 | `001EA4D0` | `MovieVideo_FindTimestamp` -> `MovieVideo_ModifyTs`, 0 -> 2 | before a new stamp is stored, trims or releases the older stamps whose regions it overlaps: viBufModifyTs; it returns 0 and finds nothing |
+| 2026-12-01 | `001EB060` | `MovieVideo_Clear` -> `MovieVideo_Reset`, 0 -> 2 | resets the ring's counters and DMA state and rebuilds its tag chain (one tag per 0x800 block, then a jump back): viBufReset (runs after the old MovieVideo_Reset became MovieVideo_StopDma) |
+| 2026-12-01 | `001EA0D0` | `MovieVideo_PutData` -> `MovieVideo_Flush`, 0 -> 2 | writes the MPEG sequence end code (00 00 01 B7) into the ring and rounds read_bytes up to a whole block so the IPU gets the tail: the ezmpeg sample's videoDecFlush |
+| 2026-12-01 | `001E9EF0` | `Movie_DecodeFrame` -> `Movie_Decode`, 1 -> 2 | decodes pictures until sceMpegIsEnd (or a stop request, state 1), each into the next free VoBuf picture marked ready for the vblank handler, then sceMpegReset: all the pictures of the movie, not one frame |
+| 2026-12-01 | `001EA060` | `Movie_DecodeWrap` -> `Movie_DecodeMain`, 0 -> 2 | the decode thread's entry: resets the video ring and the VoBuf, runs Movie_Decode, waits for the shown pictures to drain and sets the decoder's state to 3 (the ezmpeg sample's videoDecMain) |
+| 2026-12-01 | `001E9020` | `Movie_BuildUploadPacket` -> `Movie_BuildFadePacket`, 0 -> 2 | builds a sprite over the rectangle (PRIM 0x44, alpha blended) in the movie_fade colour and records the colour register's address in movie_fade.colour_regs[j][i] so the vblank handler can raise the fade; nothing is uploaded |
 
 ## Functions
 
@@ -436,15 +475,15 @@ A certainty change without a rename is logged the same way.
 | `0012B350` | Game_MainLoop | 2 |  |
 | `0012B550` | Frame_Flush | 0 |  |
 | `0012B600` | Frame_RenderLoading | 0 |  |
-| `0012B8E0` | Game_RunSubLoop | 0 |  |
+| `0012B8E0` | Game_MenuLoop | 2 | main's loop for the menus (title and the like): opens Menu_Open(the requested menu), then runs frames of input, sound, camera and Frame_RenderLoading with no map or actor update until a request ends it |
 | `0012BC80` | Game_Boot | 2 |  |
 | `0012BF40` | main | 3 |  |
 | `0012C020` | Game_GetBusy | 0 |  |
 | `0012C030` | Game_SetBusy | 1 |  |
 | `0012C040` | Game_RequestTitle | 0 |  |
 | `0012C070` | Game_RequestExit | 0 |  |
-| `0012C0A0` | Game_RequestMode12A | 0 |  |
-| `0012C0C0` | Game_RequestMode12B | 0 |  |
+| `0012C0A0` | Game_RequestLoadedGame | 2 | the menu calls it after Save_ParseOptions and Save_ParseGameImage of a loaded save: sets game_from_save (Loading_Loop applies the save, Game_StartSession takes the save's location) and skips the menu loop, menu 0x12 |
+| `0012C0C0` | Game_RequestNewGame | 1 | the title calls it: clears game_from_save, so Game_StartSession calls Save_StartNewGame, and lets main run the menu loop with menu 0x12 before the game loop |
 | `0012C0E0` | Game_IsHudShown | 3 | returns !Hud_IsHidden() |
 | `0012C110` | Game_TryRequestEvent | 0 |  |
 | `0012C1A0` | Snd_LoadBankWrap | 1 |  |
@@ -974,20 +1013,20 @@ A certainty change without a rename is logged the same way.
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |
 | `0014DA30` | FxProc_InitAtOrigin | 0 |  |
-| `0014DA70` | Res_LzDone | 2 | returns Lz_StreamDone(&handle->lz) for a read-queue handle; no object or timer involved |
+| `0014DA70` | Res_GetPackedOffset | 2 | returns Lz_GetPackedOffset of the task's stream; the streamers store it as the byte count already in the buffer before they start copying chunks, so the packed file lands at that offset |
 | `0014DA80` | Res_LzStep | 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
 | `0014DA90` | Res_LzInit | 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
-| `0014DAA0` | Task_InitWrap | 0 |  |
-| `0014DAB0` | Task_RunWrap | 0 |  |
-| `0014DAC0` | Task_FlushWrap | 0 |  |
-| `0014DAD0` | Task_AddWrap | 0 |  |
-| `0014DAE0` | Task_RemoveWrap | 0 |  |
+| `0014DAA0` | Res_Update | 2 | calls Task_Update: once per frame from the packet flip (GsPkt), and in the map's loop that waits for an area |
+| `0014DAB0` | Res_Free | 2 | calls Task_Free: the streamers (map, map SE, enemies, item models, images) call it on a task whose state is 0 before they drop it, Game_Shutdown with NULL (runs after the old Res_Free became Res_Close) |
+| `0014DAC0` | Res_SetContinuous | 2 | calls Task_SetContinuous; every streamer calls it with 0 right after Res_StartRead, so its reads pause after each chunk of load_buf |
+| `0014DAD0` | Res_Release | 2 | calls Task_Release |
+| `0014DAE0` | Res_Resume | 2 | calls Task_Resume |
 | `0014DAF0` | Res_GetState | 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
 | `0014DB00` | Res_StartRead | 2 | returns Task_Find(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
 | `0014DB10` | Task_Register | 0 |  |
-| `0014DB60` | Task_InitAll | 1 |  |
+| `0014DB60` | Res_Init | 2 | the game's set-up of the resource queue (Game_Boot): clears res_pollers and calls Task_Init with res_tasks and the ResIo of Res_Open, Res_Read, Res_Close and Res_WaitRead |
 | `0014DC00` | Res_WaitRead | 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
-| `0014DC10` | Res_Free | 0 |  |
+| `0014DC10` | Res_Close | 2 | the close operation of the ResIo (ResIo.close): closes the task's file (File_Close) and clears ResTask.file; frees the name for the wrapper below |
 | `0014DC50` | Res_Read | 1 |  |
 | `0014DC70` | Res_Open | 0 |  |
 | `0014DCD0` | Stam_FindChunk | 2 |  |
@@ -1368,7 +1407,7 @@ A certainty change without a rename is logged the same way.
 | `00178DB0` | Dma_ClearBuffer | 1 |  |
 | `00178DD0` | Lz_StreamStep | 1 |  |
 | `00178F50` | Lz_StreamInit | 0 |  |
-| `00178FD0` | Lz_StreamDone | 0 |  |
+| `00178FD0` | Lz_GetPackedOffset | 2 | returns (buf_size - (packed_size + 1)) & ~15 of the stream's ArcEntry for a compressed file, 0 for a stored one: the offset in the buffer where the packed data goes so it unpacks in place (the same sum Lz_StreamInit and Arc_LoadFile make); it tests nothing |
 | `00179040` | Lz_Decompress | 2 |  |
 | `00179720` | Bits_Read | 2 |  |
 | `001797E0` | Lz_DecompressB | 1 |  |
@@ -2451,19 +2490,19 @@ A certainty change without a rename is logged the same way.
 | `001DF9A0` | PlayTime_Tick | 1 |  |
 | `001DFAA0` | PlayTime_Load | 1 |  |
 | `001DFBB0` | PlayTime_Reset | 1 |  |
-| `001DFCB0` | Task_RunAll | 1 |  |
-| `001DFEE0` | Task_Run | 1 |  |
-| `001E0020` | Task_Step | 1 |  |
-| `001E0160` | Task_SetPriority | 0 |  |
-| `001E0180` | Task_Add | 0 |  |
-| `001E01F0` | Task_Remove | 0 |  |
+| `001DFCB0` | Task_Cancel | 2 | for one task (or all, NULL): turns a pending read request (2) into a stop request (3), waits (Task_Wait) while a read is in progress, then frees the task (state and request 0, owner -1, ResIo close); Task_Init calls it with NULL to clear the queue |
+| `001DFEE0` | Task_Free | 2 | for one task (or all, NULL): waits (Task_Wait) while a read is in progress, then frees the task (state and request 0, owner -1, ResIo close); it runs nothing |
+| `001E0020` | Task_Wait | 2 | runs Task_Update until res_queue.state (NULL) or the task's state is no longer reading (1 or 4), with only the current poller running meanwhile; it does one thing, wait |
+| `001E0160` | Task_SetContinuous | 2 | stores its value in ResTask.continuous, which makes Task_ReadChunk advance through the buffer instead of pausing after each chunk; ResTask.priority is a separate field that Task_Request sets |
+| `001E0180` | Task_Release | 2 | sets request 1 on one task (or all, NULL): Task_Schedule then frees the task once any read in progress has finished; the streamers call the wrapper on a task still busy when they drop it |
+| `001E01F0` | Task_Resume | 2 | puts a waiting (2) or paused (5) task back to waiting with a read request (2): the streamers call the wrapper in state 5 after they copied the chunk out of load_buf |
 | `001E02A0` | Task_GetState | 0 |  |
-| `001E02C0` | Task_Find | 0 |  |
-| `001E03C0` | Task_Init | 1 |  |
-| `001E0560` | Task_SetCallback | 1 |  |
-| `001E0590` | Task_Start | 1 |  |
+| `001E02C0` | Task_Request | 2 | takes the first free task, opens the file through ResIo.open and queues its read (state and request 2) with the priority and buffer given, owned by the current poller; NULL when no task is free or the open fails; Res_StartRead wraps it |
+| `001E03C0` | Task_Update | 2 | the per-frame step of the resource queue: runs the registered pollers, recomputes res_queue.state from the requests' states and calls Task_Schedule; Res_Update wraps it and the frame code and the map's wait loop call that every frame; it initialises nothing |
+| `001E0560` | Task_SetPollers | 2 | stores the poller array and count Task_Update runs (res_queue.pollers, poller_count) and resets the current poller to -1 |
+| `001E0590` | Task_Init | 2 | sets up the resource queue once (res_queue_started): copies the ResIo, stores the task array, its stride and count, clears the mode bits and frees every task (Task_Cancel(NULL)); runs after the old Task_Init became Task_Update |
 | `001E0680` | Task_Schedule | 1 |  |
-| `001E0AB0` | Task_Dispatch | 0 |  |
+| `001E0AB0` | Task_ReadChunk | 2 | reads the next 0x20000 bytes of a reading task through ResIo.read; then advances the buffer (continuous) or rewinds it and asks to pause (state 4, request 3); when the read returns 0 it closes the task as done (3) or failed (6) |
 | `001E0C10` | GlowFx_Update | 0 |  |
 | `001E0D30` | GlowFx_Stop | 0 |  |
 | `001E0E80` | GlowFx_StopAll | 0 |  |
@@ -2589,29 +2628,29 @@ A certainty change without a rename is logged the same way.
 | `001E88C0` | MovieFile_Open | 3 |  |
 | `001E8C50` | Movie_EndImageHandler | 3 | Movie_Init installs it with AddDmacHandler(2, ...) (GIF DMA end) as video_dec.hid_endimage, and it counts the decoded-picture ring (vo_buf.count) down once a picture has gone out |
 | `001E8CB0` | Movie_VblankHandler | 3 | Movie_Init installs it with AddIntcHandler(2, ...) (INTC vblank start) as video_dec.hid_vblank; it reads the field from GS_CSR, rewrites the fade colour registers and flips the display to the next picture |
-| `001E9020` | Movie_BuildUploadPacket | 0 |  |
+| `001E9020` | Movie_BuildFadePacket | 2 | builds a sprite over the rectangle (PRIM 0x44, alpha blended) in the movie_fade colour and records the colour register's address in movie_fade.colour_regs[j][i] so the vblank handler can raise the fade; nothing is uploaded |
 | `001E9190` | Movie_BuildClearPacket | 0 |  |
 | `001E92C0` | Movie_BuildCopyPacket | 0 |  |
 | `001E9420` | Movie_ClearScreen | 1 |  |
 | `001E95B0` | Movie_SetupDisplayPackets | 1 |  |
 | `001E9AA0` | Movie_InitDisplay | 1 |  |
-| `001E9DC0` | MovieCb_Image | 0 |  |
-| `001E9E10` | MovieCb_Audio | 0 |  |
-| `001E9E40` | MovieCb_Nodata | 0 |  |
-| `001E9E70` | MovieCb_Error | 0 |  |
-| `001E9EA0` | MovieCb_AudioYield | 0 |  |
-| `001E9EE0` | MovieCb_Nop | 2 |  |
-| `001E9EF0` | Movie_DecodeFrame | 1 |  |
-| `001EA060` | Movie_DecodeWrap | 0 |  |
-| `001EA0D0` | MovieVideo_PutData | 0 |  |
-| `001EA2E0` | MovieVideo_GetFrame | 0 |  |
-| `001EA4D0` | MovieVideo_FindTimestamp | 0 |  |
+| `001E9DC0` | MovieCb_TimeStamp | 2 | libmpeg callback 5 (sceMpegCbTimeStamp): fills the decoder's time stamp request from MovieVideo_GetTs |
+| `001E9E10` | MovieCb_Background | 2 | libmpeg callback 4 (sceMpegCbBackground): sends the audio ring to the IOP (MovieAudio_Send) |
+| `001E9E40` | MovieCb_RestartDma | 2 | libmpeg callback 3 (sceMpegCbRestartDMA): calls MovieVideo_RestartDma; frees the name for callback 1 |
+| `001E9E70` | MovieCb_StopDma | 2 | libmpeg callback 2 (sceMpegCbStopDMA in the SDK's order, as the ezmpeg sample registers it): calls MovieVideo_StopDma; frees the name for callback 0 |
+| `001E9EA0` | MovieCb_Nodata | 2 | libmpeg callback 1 (sceMpegCbNodata), the ezmpeg sample's mpegNodata: sends audio to the IOP, yields the thread and feeds newly read blocks to the IPU DMA (MovieVideo_AddDma) |
+| `001E9EE0` | MovieCb_Error | 2 | libmpeg callback 0 (sceMpegCbError): returns 1 and does nothing else (runs after the old MovieCb_Error became MovieCb_StopDma) |
+| `001E9EF0` | Movie_Decode | 2 | decodes pictures until sceMpegIsEnd (or a stop request, state 1), each into the next free VoBuf picture marked ready for the vblank handler, then sceMpegReset: all the pictures of the movie, not one frame |
+| `001EA060` | Movie_DecodeMain | 2 | the decode thread's entry: resets the video ring and the VoBuf, runs Movie_Decode, waits for the shown pictures to drain and sets the decoder's state to 3 (the ezmpeg sample's videoDecMain) |
+| `001EA0D0` | MovieVideo_Flush | 2 | writes the MPEG sequence end code (00 00 01 B7) into the ring and rounds read_bytes up to a whole block so the IPU gets the tail: the ezmpeg sample's videoDecFlush |
+| `001EA2E0` | MovieVideo_GetTs | 2 | finds the time stamp of the stream position the IPU is decoding (D4_MADR minus the FIFO) among the ring's MovieTimeStamps, returns its pts / dts and releases the older ones: viBufGetTs |
+| `001EA4D0` | MovieVideo_ModifyTs | 2 | before a new stamp is stored, trims or releases the older stamps whose regions it overlaps: viBufModifyTs; it returns 0 and finds nothing |
 | `001EA690` | MovieVideo_CheckTs | 0 |  |
-| `001EA750` | MovieVideo_DmaHandler | 0 |  |
-| `001EAB10` | MovieVideo_Reset | 0 |  |
-| `001EAC70` | MovieVideo_IpuHandler | 0 |  |
+| `001EA750` | MovieVideo_RestartDma | 2 | restarts the IPU DMA from the registers MovieVideo_StopDma saved, rewinding by the bytes still in the IPU FIFO and re-issuing the IPU command: viBufRestartDMA; it is no handler |
+| `001EAB10` | MovieVideo_StopDma | 2 | stops the IPU input DMA (ch 4) and the output DMA (ch 3), saves their registers and IPU_BP / IPU_CTRL into the ring's env and clears is_active: the ezmpeg sample's viBufStopDMA |
+| `001EAC70` | MovieVideo_AddDma | 2 | drops the blocks the IPU DMA consumed and appends the blocks read since (read_bytes / 2048) to the DMA tag chain, then restarts channel 4: viBufAddDMA |
 | `001EAF60` | MovieVideo_GetSpace | 0 |  |
-| `001EB060` | MovieVideo_Clear | 0 |  |
+| `001EB060` | MovieVideo_Reset | 2 | resets the ring's counters and DMA state and rebuilds its tag chain (one tag per 0x800 block, then a jump back): viBufReset (runs after the old MovieVideo_Reset became MovieVideo_StopDma) |
 | `001EB1A0` | MovieVideo_Create | 0 |  |
 | `001EB540` | MovieAudio_Transfer | 0 |  |
 | `001EB8B0` | MovieAudio_Send | 0 |  |

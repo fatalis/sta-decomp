@@ -24,7 +24,7 @@ void ScreenFx_DrawTint(s32 a0) {
     GsPkt_SetReg(0x3F, 0xFFFFFFFF);
     GsPkt_SetReg(0x4C, (s64)(wd() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
-    f = game_main_sbss_00201E90;
+    f = letterbox_height;
     v = ((u64)f << 32) | 0x27F0000;
     GsPkt_SetReg(0x40, v | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x32001);
@@ -139,7 +139,7 @@ void Weather_Draw(void) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x4C, (s64)(wd() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
-    f = game_main_sbss_00201E90;
+    f = letterbox_height;
     v = ((u64)f << 32) | 0x27F0000;
     GsPkt_SetReg(0x40, v | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x31001);

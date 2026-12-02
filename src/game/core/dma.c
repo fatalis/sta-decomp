@@ -5,7 +5,7 @@
 #include "sdk/eeregs.h"
 #define SPR 0x70000000
 
-s32 dma_bss_00483100[0xc00];
+s32 dma_zero_buf[0xc00];
 
 static inline void Dma_Wait(void) {
     DMA_WAIT_CPCOND0();
@@ -87,11 +87,11 @@ void Dma_SprClear(void *dst_p, u32 size) {
     }
 }
 
-/* load the scratchpad from dma_bss_00483100 */
+/* load the scratchpad from dma_zero_buf */
 void Dma_SprInit(void) {
     *D_PCR = 0xFFFFFC00;
     *D_STAT = 0x200;
-    *D9_MADR = (u32)dma_bss_00483100;
+    *D9_MADR = (u32)dma_zero_buf;
     *D9_QWC = 0x300;
     *D9_SADR = SPR;
     *D_PCR |= 0x200;
@@ -100,5 +100,5 @@ void Dma_SprInit(void) {
 }
 
 void Dma_ClearBuffer(void) {
-    memset(dma_bss_00483100, 0, 0x3000);
+    memset(dma_zero_buf, 0, 0x3000);
 }

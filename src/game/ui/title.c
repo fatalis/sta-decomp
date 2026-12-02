@@ -572,7 +572,7 @@ void Title_StartNewGame(MenuEvent *o) {
         o->unk_8 = 18;
         o->buttons = 0;
         o->event = 31;
-        Game_RequestMode12B();
+        Game_RequestNewGame();
     }
 }
 

@@ -1,117 +1,105 @@
 #include "game/core.h"
 
-static s32 Task_Step(ResTask *p);
+static s32 Task_Wait(ResTask *task);
 
-static inline void clr_Task_RunAll(ResTask *p) {
-    s32 (*f)(ResTask *);
+static inline void Task_FreeInline(ResTask *task) {
+    s32 (*close_fn)(ResTask *);
 
-    p->state = 0;
-    p->request = 0;
-    p->owner = -1;
-    f = res_io.close;
-    if (f != NULL) {
-        f(p);
+    task->state = 0;
+    task->request = 0;
+    task->owner = -1;
+    close_fn = res_io.close;
+    if (close_fn != NULL) {
+        close_fn(task);
     }
 }
 
-static inline void mk(ResTask *a) {
+static inline void Task_StopReadsInline(ResTask *task) {
     u32 i;
-    ResTask *p;
+    ResTask *cur;
 
-    if (a == NULL) {
+    if (task == NULL) {
         for (i = 0; i < res_queue.count; i++) {
-            p = (ResTask *)(res_queue.tasks + res_queue.stride * i);
-            if (p->request == 2) {
-                p->request = 3;
+            cur = (ResTask *)(res_queue.tasks + res_queue.stride * i);
+            if (cur->request == 2) {
+                cur->request = 3;
             }
         }
-    } else if (a->request == 2) {
-        a->request = 3;
+    } else if (task->request == 2) {
+        task->request = 3;
     }
 }
 
-s32 Task_RunAll(ResTask *a) {
+s32 Task_Cancel(ResTask *task) {
     u32 i;
-    s32 st;
+    s32 state;
 
-    if (a == NULL) {
+    if (task == NULL) {
         if (res_queue_started != 0) {
-            st = res_queue.state;
-            if (st == 1 || st == 4) {
-                mk(NULL);
-                if (Task_Step(NULL) != 0) {
+            state = res_queue.state;
+            if (state == 1 || state == 4) {
+                Task_StopReadsInline(NULL);
+                if (Task_Wait(NULL) != 0) {
                     return 1;
                 }
             }
         }
         res_queue.state = 0;
         for (i = 0; i < res_queue.count; i++) {
-            clr_Task_RunAll((ResTask *)(res_queue.tasks + res_queue.stride * i));
+            Task_FreeInline((ResTask *)(res_queue.tasks + res_queue.stride * i));
         }
     } else {
-        if (a->state == 1 || a->state == 4) {
-            mk(a);
-            if (Task_Step(a) != 0) {
+        if (task->state == 1 || task->state == 4) {
+            Task_StopReadsInline(task);
+            if (Task_Wait(task) != 0) {
                 return 1;
             }
         }
-        clr_Task_RunAll(a);
+        Task_FreeInline(task);
     }
     return 0;
 }
 
-static inline void clr_Task_Run(ResTask *p) {
-    s32 (*f)(ResTask *);
-
-    p->state = 0;
-    p->request = 0;
-    p->owner = -1;
-    f = res_io.close;
-    if (f != NULL) {
-        f(p);
-    }
-}
-
-s32 Task_Run(ResTask *a) {
+s32 Task_Free(ResTask *task) {
     u32 i;
-    s32 st;
+    s32 state;
 
-    if (a == NULL) {
-        st = res_queue.state;
-        if ((st == 1 || st == 4) && Task_Step(NULL) != 0) {
+    if (task == NULL) {
+        state = res_queue.state;
+        if ((state == 1 || state == 4) && Task_Wait(NULL) != 0) {
             return 1;
         }
         res_queue.state = 0;
         for (i = 0; i < res_queue.count; i++) {
-            clr_Task_Run((ResTask *)(res_queue.tasks + res_queue.stride * i));
+            Task_FreeInline((ResTask *)(res_queue.tasks + res_queue.stride * i));
         }
     } else {
-        if ((a->state == 1 || a->state == 4) && Task_Step(a) != 0) {
+        if ((task->state == 1 || task->state == 4) && Task_Wait(task) != 0) {
             return 1;
         }
-        clr_Task_Run(a);
+        Task_FreeInline(task);
     }
     return 0;
 }
 
-static s32 Task_Step(ResTask *p) {
-    s32 s;
+static s32 Task_Wait(ResTask *task) {
+    s32 state;
 
     if (!res_queue.no_schedule) {
-        if (p == NULL) {
-            while ((s = res_queue.state) == 1 || s == 4) {
+        if (task == NULL) {
+            while ((state = res_queue.state) == 1 || state == 4) {
                 if (res_queue.poller_current != -1) {
                     res_queue.current_only = 1;
                 }
-                Task_Init();
+                Task_Update();
             }
             res_queue.current_only = 0;
         } else {
-            while ((s = p->state) == 1 || s == 4) {
+            while ((state = task->state) == 1 || state == 4) {
                 if (res_queue.poller_current != -1) {
                     res_queue.current_only = 1;
                 }
-                Task_Init();
+                Task_Update();
             }
             res_queue.current_only = 0;
         }
@@ -120,46 +108,46 @@ static s32 Task_Step(ResTask *p) {
     return 0;
 }
 
-void Task_SetPriority(ResTask *task, s32 value) {
+void Task_SetContinuous(ResTask *task, s32 value) {
     if (task != NULL) {
-        task->unk_0E = value;
+        task->continuous = value;
     }
 }
 
-void Task_Add(ResTask *a) {
+void Task_Release(ResTask *task) {
     u32 i;
 
-    if (a == 0) {
+    if (task == 0) {
         for (i = 0; i < res_queue.count; i++) {
             ((ResTask *)(res_queue.tasks + res_queue.stride * i))->request = 1;
         }
     } else {
-        a->request = 1;
+        task->request = 1;
     }
 }
 
-static inline void f(ResTask *p) {
-    if (p->state == 2 || p->state == 5) {
-        p->request = 2;
-        p->state = 2;
+static inline void Task_ResumeInline(ResTask *task) {
+    if (task->state == 2 || task->state == 5) {
+        task->request = 2;
+        task->state = 2;
     }
 }
 
-void Task_Remove(ResTask *a) {
+void Task_Resume(ResTask *task) {
     u32 i;
 
-    if (a == NULL) {
+    if (task == NULL) {
         for (i = 0; i < res_queue.count; i++) {
-            f((ResTask *)(res_queue.tasks + res_queue.stride * i));
+            Task_ResumeInline((ResTask *)(res_queue.tasks + res_queue.stride * i));
         }
     } else {
-        f(a);
+        Task_ResumeInline(task);
     }
 }
 
-s32 Task_GetState(ResTask *p) {
-    if (p == NULL) {
+s32 Task_GetState(ResTask *task) {
+    if (task == NULL) {
         return (u8)res_queue.state;
     }
-    return (s8)p->state;
+    return (s8)task->state;
 }

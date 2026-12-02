@@ -461,7 +461,7 @@ void ItemObj_FreeAll(void) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
     if (item_mdl_load.task != 0) {
-        Task_RunWrap(item_mdl_load.task);
+        Res_Free(item_mdl_load.task);
         item_mdl_load.task = 0;
     }
     item_mdl_load.buf = 0;
@@ -501,7 +501,7 @@ void ItemObj_Init(void) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
     if (item_mdl_load.task != 0) {
-        Task_RunWrap(item_mdl_load.task);
+        Res_Free(item_mdl_load.task);
         item_mdl_load.task = 0;
     }
     item_mdl_load.buf = 0;

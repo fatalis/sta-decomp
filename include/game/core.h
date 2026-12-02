@@ -12,13 +12,13 @@
    lists) is either an array of elem_size records kept in its own data, grown by Pool_Realloc
    (kind 1), or a ring of other blocks linked through their own list words (kind 2). */
 typedef struct {
-    u32 kind : 8; /* 0x00 1 array, 2 ring */
+    u32 kind : 8; /* 1 array, 2 ring */
     u32 count : 24;
-    struct MemPool *pool; /* 0x04 the pool the elements come from */
-    struct MemPoolBlock *next; /* 0x08 kind 2 */
-    struct MemPoolBlock *prev; /* 0x0C kind 2 */
+    struct MemPool *pool; /* the pool the elements come from */
+    struct MemPoolBlock *next; /* kind 2 */
+    struct MemPoolBlock *prev; /* kind 2 */
     s32 unk_10;
-    u32 elem_size; /* 0x14 kind 1 */
+    u32 elem_size; /* kind 1 */
 } PoolList;
 
 /* A block of a MemPool (0x30, Pool_Init's stride). addr is the data a handle (a pointer to the
@@ -34,12 +34,9 @@ typedef struct MemPoolBlock {
         u8 state : 2;
         s32 word_14;
     };
-    PoolList list; /* 0x18 */
+    PoolList list;
 } MemPoolBlock;
 
-/* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
-   covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
-   Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
 /* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
    covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
    Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
@@ -56,7 +53,7 @@ typedef struct MemPool {
             u8 compactable : 1;
             u8 planned : 1;
             u8 plan_done : 1;
-            u8 unk_18_3 : 1;
+            u8 compact_locked : 1;
             u8 unk_18_4 : 1;
         };
     };
@@ -92,7 +89,7 @@ typedef struct {
 } MovieTimeStamp;
 
 /* The video stream ring the IPU decodes from (ezmpeg's ViBuf): n blocks of 0x800 bytes at data,
-   fed by a DMA tag chain at tag; env is the IPU DMA state MovieVideo_Reset saves, ts the time
+   fed by a DMA tag chain at tag; env is the IPU DMA state MovieVideo_StopDma saves, ts the time
    stamps of the pictures in the ring. */
 typedef struct {
     u32 data;
@@ -208,7 +205,7 @@ typedef struct {
 /* The buffers Movie_Start cuts from the arena. */
 typedef struct {
     s32 idle_stack; /* Movie_IdleThread's stack */
-    s32 decode_stack; /* Movie_DecodeWrap's stack */
+    s32 decode_stack; /* Movie_DecodeMain's stack */
     s32 mpeg_work; /* sceMpegCreate's work area */
     s32 audio_data; /* the audio decoder's ring */
     s32 video_data; /* the video ring's blocks */
@@ -221,7 +218,7 @@ typedef struct {
     s32 unk_2C;
 } MovieBufs;
 
-/* The player's threads (Movie_IdleThread, Movie_DecodeWrap) and the file it plays. */
+/* The player's threads (Movie_IdleThread, Movie_DecodeMain) and the file it plays. */
 typedef struct {
     s32 decode_thread;
     s32 idle_thread;
@@ -263,7 +260,7 @@ typedef struct ArcDir {
     ArcEntry entries[0xC00];
 } ArcDir;
 
-/* An open file (Arc_FindByHash, Arc_Mount; sixteen in file_bss_0030A0D0, a free one has size 0).
+/* An open file (Arc_FindByHash, Arc_Mount; sixteen in file_handles, a free one has size 0).
    start and pos are byte offsets on the disc or in the host archive file. flags bit 0: the
    archive is read through the host file system (fd), else through sceCd; 0x300: the CD mode. */
 typedef struct FileHandle {
@@ -294,7 +291,7 @@ typedef struct {
 } LzStream;
 
 /* A request of the resource queue: one archive file streamed into buf (Res_Open, Res_Read,
-   Res_WaitRead, Res_Free through ResIo), then unpacked by lz (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
+   Res_WaitRead, Res_Close through ResIo), then unpacked by lz (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
    request with the lowest priority is read first (Task_Schedule). */
 typedef struct ResTask {
     u8 state;
@@ -303,16 +300,16 @@ typedef struct ResTask {
     s32 size;
     s32 remaining;
     u16 priority;
-    u16 unk_0E;
+    u16 continuous;
     u8 *buf_start;
     u8 *buf;
     s32 owner;
     FileHandle *file;
     LzStream lz;
-    s32 unk_34;
+    s32 open_frame;
 } ResTask;
 
-/* The file operations of the resource queue (Task_InitAll: Res_Open, Res_Read, Res_Free,
+/* The file operations of the resource queue (Res_Init: Res_Open, Res_Read, Res_Close,
    Res_WaitRead). */
 typedef struct {
     s32 (*open)(ResTask *task, const char *name);
@@ -321,8 +318,8 @@ typedef struct {
     s32 (*wait)(ResTask *task);
 } ResIo;
 
-/* The resource queue: count requests of stride bytes from tasks (Task_Start), the state of the
-   queue (the most urgent request state), and the pollers called once per Task_Init (Task_Register;
+/* The resource queue: count requests of stride bytes from tasks (Task_Init), the state of the
+   queue (the most urgent request state), and the pollers called once per Task_Update (Task_Register;
    current is the one running, -1 between them). */
 typedef struct {
     u8 *tasks;
@@ -352,35 +349,35 @@ extern void (*res_pollers[8])(s32);
 extern u8 load_buf[0x80000];
 extern s32 res_poller_count;
 
-s32 Lz_StreamStep(LzStream *c, s32 n);
-s32 Lz_StreamInit(LzStream *a, u8 *dst, u8 *src);
-s32 Lz_StreamDone(LzStream *p);
-s32 Res_LzDone(ResTask *task);
+s32 Lz_StreamStep(LzStream *stream, s32 steps);
+s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src);
+s32 Lz_GetPackedOffset(LzStream *stream);
+s32 Res_GetPackedOffset(ResTask *task);
 s32 Res_LzStep(ResTask *task, s32 steps);
 s32 Res_LzInit(ResTask *task, void *dst, void *src, s32 unused);
-s32 Res_WaitRead(ResTask *o);
-s32 Res_Free(ResTask *o);
-s32 Res_Read(ResTask *o, s32 size);
-s32 Res_Open(ResTask *o, const char *name);
-void Task_InitAll(void);
-void Task_Init(void);
-void Task_SetCallback(void (**pollers)(s32), s32 count);
-void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io);
-ResTask *Task_Find(const char *name, s16 priority, u8 *buf);
-void Task_InitWrap(void);
-void Task_RunWrap(ResTask *task);
-void Task_FlushWrap(ResTask *task, s32 value);
-void Task_AddWrap(ResTask *task);
-void Task_RemoveWrap(ResTask *task);
+s32 Res_WaitRead(ResTask *task);
+s32 Res_Close(ResTask *task);
+s32 Res_Read(ResTask *task, s32 size);
+s32 Res_Open(ResTask *task, const char *name);
+void Res_Init(void);
+void Task_Update(void);
+void Task_SetPollers(void (**pollers)(s32), s32 count);
+void Task_Init(ResTask *tasks, s32 stride, u32 count, ResIo *io);
+ResTask *Task_Request(const char *name, s16 priority, u8 *buf);
+void Res_Update(void);
+void Res_Free(ResTask *task);
+void Res_SetContinuous(ResTask *task, s32 value);
+void Res_Release(ResTask *task);
+void Res_Resume(ResTask *task);
 s32 Res_GetState(ResTask *task);
 ResTask *Res_StartRead(const char *name, s16 priority, void *buf);
 void Task_Register(void (*poller)(s32));
-s32 Task_RunAll(ResTask *a);
-s32 Task_Run(ResTask *a);
-void Task_SetPriority(ResTask *task, s32 value);
-void Task_Add(ResTask *a);
-void Task_Remove(ResTask *a);
-s32 Task_GetState(ResTask *p);
+s32 Task_Cancel(ResTask *task);
+s32 Task_Free(ResTask *task);
+void Task_SetContinuous(ResTask *task, s32 value);
+void Task_Release(ResTask *task);
+void Task_Resume(ResTask *task);
+s32 Task_GetState(ResTask *task);
 
 /* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
    16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
@@ -434,25 +431,25 @@ typedef struct {
  * the projections are built from, the camera, and switches the drawers and the collision tests
  * read. Several are only ever set by Game_Init: what is left of a debug menu. */
 typedef struct {
-    s8 screen_ratio; /* 0x00 Option_GetScreenRatio, each frame; 1 and 2 change the projections */
-    s8 camera_mode; /* 0x01 0: the fixed camera of game_main's tables, 1: Camera_Update */
-    s16 draw_map; /* 0x02 the map areas are drawn only while set */
+    s8 screen_ratio; /* Option_GetScreenRatio, each frame; 1 and 2 change the projections */
+    s8 camera_mode; /* 0: the fixed camera of game_main's tables, 1: Camera_Update */
+    s16 draw_map; /* the map areas are drawn only while set */
     s16 unk_4;
-    s16 only_triangle; /* 0x06 -1, or the one triangle the collision tests try */
-    s16 only_strip; /* 0x08 -1, or the one strip the collision tests and mesh drawers use */
-    s16 tex_lod_k; /* 0x0A -1, or the TEX1 K Tex_Upload gives mipmapped textures */
-    s32 unk_C; /* 0x0C to 0x18 cleared before the map is drawn */
+    s16 only_triangle; /* -1, or the one triangle the collision tests try */
+    s16 only_strip; /* -1, or the one strip the collision tests and mesh drawers use */
+    s16 tex_lod_k; /* -1, or the TEX1 K Tex_Upload gives mipmapped textures */
+    s32 unk_C; /* unk_C to unk_18 are cleared before the map is drawn */
     s32 unk_10;
     s32 unk_14;
     s32 unk_18;
-    s32 packet_used_qw; /* 0x1C GsPkt_GetUsedQw at the top of each frame */
-    struct ScreenFxEcho *echo[2]; /* 0x20 ScreenFx_GetParamsD / C */
-    struct ScreenFxBlur *blur[2]; /* 0x28 ScreenFx_GetParamsB / A */
-    f32 fov; /* 0x30 degrees */
+    s32 packet_used_qw; /* GsPkt_GetUsedQw at the top of each frame */
+    struct ScreenFxEcho *echo[2]; /* ScreenFx_GetParamsD / C */
+    struct ScreenFxBlur *blur[2]; /* ScreenFx_GetParamsB / A */
+    f32 fov; /* degrees */
     f32 unk_34; /* set with the second projection, by screen ratio */
-    f32 fog_blend; /* 0x38 how far an actor's fog moves toward its area's each frame */
+    f32 fog_blend; /* how far an actor's fog moves toward its area's each frame */
     u8 pad_3C[4];
-    u8 unk_40_0 : 1; /* 0x40 */
+    u8 unk_40_0 : 1;
     u8 unk_40_1 : 1;
     u8 drawing_effects : 1; /* Sfx_DrawAll sets it while it draws */
     u8 unk_40_3 : 1;
@@ -460,7 +457,7 @@ typedef struct {
     u8 unk_40_5 : 1;
     u8 unk_40_6 : 1;
     u8 unk_40_7 : 1;
-    u8 unk_41_0 : 1; /* 0x41 */
+    u8 unk_41_0 : 1;
     u8 unk_41_1 : 1;
     u8 unk_41_2 : 1;
     u8 unk_41_3 : 1;
@@ -468,7 +465,7 @@ typedef struct {
     u8 unk_41_5 : 1;
     u8 use_override_material : 1;
     u8 debug_lines : 1; /* colliders and attack rays are drawn as lines */
-    u8 unk_42_0 : 1; /* 0x42 */
+    u8 unk_42_0 : 1;
     u8 unk_42_1 : 1;
     u8 unk_42_2 : 1;
     u8 unk_42_3 : 1;
@@ -476,7 +473,7 @@ typedef struct {
     u8 unk_42_5 : 1;
     u8 unk_42_6 : 1;
     u8 unk_42_7 : 1;
-    u8 unk_43_0 : 1; /* 0x43 */
+    u8 unk_43_0 : 1;
     u8 unk_43_1 : 1;
     u8 unk_43_2 : 1;
     u8 unk_43_3 : 1;
@@ -484,7 +481,7 @@ typedef struct {
     u8 unk_43_5 : 1;
     u8 unk_43_6 : 1;
     u8 unk_43_7 : 1;
-    u8 unk_44_0 : 1; /* 0x44 skips the overweight penalty and the worst-status checks */
+    u8 unk_44_0 : 1; /* skips the overweight penalty and the worst-status checks */
     u8 unk_44_1 : 1;
     u8 unk_44_2 : 1;
     u8 loading
@@ -495,9 +492,9 @@ typedef struct {
 } GameSettings;
 
 /* The memory regions Mem_Init sizes and Mem_LayoutRegions lays out back to back from mem_heap:
-   0 the resident pool (game_main_bss_00222700), 1 the map sound bank stream, 2
-   Gfx_UploadVu1Program's buffer, 3 the game pool (game_main_bss_00222AF0), 4 Sfx_InitSystem's
-   file, 5 the effect pool, 6 the menu pool (sound_bank_load_bss_00222B20). */
+   0 the resident pool (resident_pool), 1 the map sound bank stream, 2
+   Gfx_UploadVu1Program's buffer, 3 the game pool (game_pool), 4 Sfx_InitSystem's
+   file, 5 the effect pool, 6 the menu pool (menu_pool). */
 typedef struct {
     u8 *base[8];
     s32 size[8];
@@ -521,40 +518,37 @@ typedef struct {
     u64 dispfb[2];
 } DispRegs;
 
-/* Below: generated by tools/headers.py from the units' own declarations. */
-
 extern Mtx view_matrix;
-extern Mtx game_main_bss_002229D0;
+extern Mtx proj_view_screen;
 extern GameSettings game_settings;
 
-void Cd_Init(s32, s32);
+void Cd_Init(s32 mode, s32 force);
 void Dma_SprClear(void *dst, u32 size);
 void Dma_SprCopy(void *dst, const void *src, u32 qwc);
 void Dma_SprInit(void);
 s32 Frame_IncCounter(void);
 s32 Game_IsHudShown(void);
 void Game_RequestExit(int out);
-void Game_RequestMode12A(void);
-void Game_RequestMode12B(void);
-s32 Game_SetBusy(s32);
-s32 Game_TryRequestEvent(s32);
+void Game_RequestLoadedGame(void);
+void Game_RequestNewGame(void);
+s32 Game_SetBusy(s32 busy);
+s32 Game_TryRequestEvent(s32 mode);
 
 struct MenuEvent;
 
 void MapSheet_Draw(struct MenuEvent *ev);
-void MapSheet_Open(s32 arg0);
+void MapSheet_Open(s32 sheet_id);
 void PlayTime_Pause(void);
 void PlayTime_Resume(void);
 s32 PlayTime_Tick(void);
 s32 Timer_GetTicks(void);
 
-extern volatile s32 timer_ticks_sbss_00202020; /* timer 0 interrupts since the last Timer_Update */
-extern s32 timer_init_sbss_0020201C;
+extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
+extern s32 timer_total_ticks;
 extern s32 timer_init_sbss_00202024;
 
 void Timer_Update(void);
 void func_00100000(void);
-/* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Dma_ClearBuffer(void);
 s32 File_GetSize(FileHandle *f);
 void File_GetEntry(FileHandle *f, ArcEntry **out);
@@ -564,44 +558,43 @@ void File_Close(FileHandle *f);
 FileHandle *Arc_FindByHash(s32 hash);
 void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out);
 void Arc_LoadFileTo(s32 hash, void *dst, s32 size);
-u16 GameFlag_GetHalf(s32 a, u8 b);
-void GameFlag_GetWordWrap(u8 a, u8 b, u16 unused2);
-void GameFlag_SetBit(u8 a, u8 b);
-s32 GameFlag_TestBit(u8 a, u8 b);
+u16 GameFlag_GetHalf(s32 map_id, u8 bit);
+void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused);
+void GameFlag_SetBit(u8 map_id, u8 bit);
+s32 GameFlag_TestBit(u8 map_id, u8 bit);
 u64 Game_GetFlag54b6(void);
 void Game_InitSaveIcon(void);
-s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size);
-s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size);
-void MapSheet_Update(struct MenuEvent *a);
-void Mem_LayoutRegions(s32 *unused0);
+s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size);
+s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size);
+void MapSheet_Update(struct MenuEvent *ev);
+void Mem_LayoutRegions(s32 *unused);
 
 extern MemRegions mem_regions;
 extern void *
         mem_heap; /* the game heap Mem_Init allocates; Mem_LayoutRegions lays the regions out from it */
 
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
-void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
+void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames);
 s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
         s16 dx, s16 dy);
-void Arc_Mount(s8 *path, s32 mode, s32 arg2);
+void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count);
 void Iop_LoadModulesFromArc(s32 hash);
 void Iop_Reboot(void);
 void Game_RequestTitle(void);
 void PlayTime_Reset(void);
 s32 Rand_Next(void);
 void PlayTime_CopyClock(sceCdCLOCK *out);
-void PlayTime_Load(sceCdCLOCK *t);
+void PlayTime_Load(sceCdCLOCK *total);
 void Pool_ListAppend(MemPoolBlock *list, void *elem);
 void Pool_ListRemove(MemPoolBlock *list, void *elem);
-s32 Pool_Compact(MemPool *p);
+s32 Pool_Compact(MemPool *pool);
 void Pool_InitList(MemPool *pool, MemPoolBlock *list);
-u32 Rand_Range(s32 arg0);
+u32 Rand_Range(s32 max);
 void Timer_Init(void);
 
-extern MemPool game_main_bss_00222AF0;
+extern MemPool game_pool;
 
-/* Functions the game's units call across files. */
-void Pool_PlanCompact(MemPool *o, u32 limit);
+void Pool_PlanCompact(MemPool *pool, u32 limit);
 u32 Pool_GetBlockUsable(MemPool *pool);
 /* A handle is the block Pool_Alloc returns; its owner holds it as T ** (the block's first member
    is the data pointer, which Pool_Compact and Pool_Realloc keep current). */
@@ -638,57 +631,57 @@ s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
 void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
 s32 Game_GetBusy(void);
 u32 File_HashName(const char *s);
-StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
+StamChunk *Stam_FindChunk(StamChunk *chunk, s32 tag);
 s32 File_GetBufSize(FileHandle *f);
 
 extern struct MdlPool game_mdl_pool;
 /* game_main.c's objects that other units read, or that it uses above their definitions. */
 extern s32 mem_heap_size;
-extern s32 game_main_sdata_00201C10;
-extern f32 game_main_sdata_00201C14;
-extern f32 game_main_sdata_00201C18;
-extern f32 game_main_sdata_00201C1C;
-extern u32 game_main_sdata_00201C20;
-extern u32 game_main_sdata_00201C24;
-extern s32 game_request_sdata_00201C28;
-extern f32 game_main_sdata_00201C2C;
-extern s32 game_main_sdata_00201C30;
+extern s32 game_mdl_pool_ptr;
+extern f32 proj_focal;
+extern f32 proj_near;
+extern f32 proj_far;
+extern u32 proj_z_min;
+extern u32 proj_z_max;
+extern s32 game_menu;
+extern f32 fixed_camera_pitch;
+extern s32 start_area_id;
 extern s32 game_main_sdata_00201C34;
-extern f32 game_main_sbss_00201E90;
+extern f32 letterbox_height;
 extern s32 player_sbss_00201EB0;
 extern s32 mem_free_size;
 /* The fixed camera: its eye; Camera_UpdateView's fog record; the forward and up vectors
-   sceVu0CameraMatrix is given (BD0/BE0 Camera_UpdateView's, BF0/C00 those of the three
-   loops' copies of the same code). The vector pairs are the templates of local initialisers
+   sceVu0CameraMatrix is given (fixed_camera_fwd / up Camera_UpdateView's, fwd2 / up2 those
+   of the three loops' copies of the same code). The vector pairs are the templates of local initialisers
    (each is copied whole into a local before use), declared as objects because the unit's .data
    order puts them after the named objects. */
-extern Vec game_main_data_001F1BB0;
+extern Vec fixed_camera_eye;
 extern f32 game_main_data_001F1BC0[4];
-extern Rec10C game_main_data_001F1BD0;
-extern Rec10C game_main_data_001F1BE0;
-extern Rec10C game_main_data_001F1BF0;
-extern Rec10C game_main_data_001F1C00;
-extern s32 cd_sbss_00201F84;
-extern struct FileHandle *file_sbss_00201F80;
-extern s32 file_sbss_00201F88;
-extern s32 file_sbss_00201F8C;
-extern s32 file_sdata_00201C7C;
-extern s32 frame_inc_sdata_00201C80;
-extern u8 lz_decompress_b_sbss_00202028;
-extern u32 lz_decompress_b_sbss_0020202C;
-extern f32 map_sheet_sbss_00202404;
-extern s32 map_sheet_sdata_00201E78;
+extern Rec10C fixed_camera_fwd;
+extern Rec10C fixed_camera_up;
+extern Rec10C fixed_camera_fwd2;
+extern Rec10C fixed_camera_up2;
+extern s32 cd_initialized;
+extern struct FileHandle *arc_file;
+extern s32 arc_on_host;
+extern s32 host_read_busy;
+extern s32 arc_mode;
+extern s32 frame_inc_counter;
+extern u8 lz_bits_left;
+extern u32 lz_bit_buf;
+extern f32 map_sheet_alpha;
+extern s32 map_sheet_id;
 extern u8 mdl_create_instance_bss_00486900[];
 extern u8 mdl_create_instance_bss_00486940[];
-extern s32 movie_sbss_002023EC;
-extern s32 movie_sbss_002023F0;
-extern s32 movie_sbss_002023F4;
-extern s32 movie_sbss_002023F8;
-extern s32 movie_sbss_002023FC;
-extern s32 movie_sbss_00202400;
-extern s32 movie_sdata_00201E70;
+extern s32 movie_count_vblank;
+extern s32 movie_vblank_count;
+extern s32 movie_frame_end;
+extern s32 movie_odd_field;
+extern s32 movie_handler_error;
+extern s32 movie_vblank_misses;
+extern s32 movie_with_audio;
 extern int play_time_paused;
-extern s32 random_next_sdata_00201C84;
-extern s32 random_next_sdata_00201C88;
-extern s32 timer_init_sdata_00201CC0[2];
+extern s32 rand_state0;
+extern s32 rand_state1;
+extern s32 timer_handler_ids[2];
 #endif

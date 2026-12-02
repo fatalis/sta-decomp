@@ -54,10 +54,10 @@ static void Ending_StaffRoll(void) {
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
     x = 0;
-    Arc_LoadFile(0xC6EE908E, &game_main_bss_00222AF0, &ending_play_sbss_00202150, &x);
+    Arc_LoadFile(0xC6EE908E, &game_pool, &ending_play_sbss_00202150, &x);
     ending_play_sbss_00202148 = *ending_play_sbss_00202150;
     ending_play_sbss_0020214C =
-            Pool_Alloc(&game_main_bss_00222AF0, Credits_GetWorkSize(ending_play_sbss_00202148));
+            Pool_Alloc(&game_pool, Credits_GetWorkSize(ending_play_sbss_00202148));
     ending_play_sbss_00202144 = *ending_play_sbss_0020214C;
     Credits_Load(ending_play_sbss_00202148, ending_play_sbss_00202144);
     Credits_SetSpeed(2);
@@ -93,8 +93,8 @@ flip:
     goto loop;
 done:
     Strm_Stop();
-    Pool_Free(&game_main_bss_00222AF0, ending_play_sbss_0020214C);
-    Pool_Free(&game_main_bss_00222AF0, ending_play_sbss_00202150);
+    Pool_Free(&game_pool, ending_play_sbss_0020214C);
+    Pool_Free(&game_pool, ending_play_sbss_00202150);
     Gfx_Nop();
     Gfx_KickFrame();
     GsPkt_SetLayer(5, -2);

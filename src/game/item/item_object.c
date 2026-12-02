@@ -29,7 +29,7 @@ static inline void ItemMdl_ClearLoad(void) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
     if (item_mdl_load.task) {
-        Task_RunWrap(item_mdl_load.task);
+        Res_Free(item_mdl_load.task);
         item_mdl_load.task = 0;
     }
     item_mdl_load.buf = 0;
@@ -86,8 +86,8 @@ void ItemMdl_Update(void) {
         item_mdl_load.tex = 0;
         item_mdl_load.copied = 0;
         item_mdl_load.task = Res_StartRead(path_copy, 0x102, load_buf);
-        item_mdl_load.copied = Res_LzDone(item_mdl_load.task);
-        Task_FlushWrap(item_mdl_load.task, 0);
+        item_mdl_load.copied = Res_GetPackedOffset(item_mdl_load.task);
+        Res_SetContinuous(item_mdl_load.task, 0);
         item_mdl_pending->unk_A8.f.b1 = 1;
     }
     switch ((u8)Res_GetState(item_mdl_load.task)) {
@@ -105,7 +105,7 @@ void ItemMdl_Update(void) {
                     (load_buf + quads * 16), rest);
         }
         item_mdl_load.copied += chunk;
-        Task_RemoveWrap(item_mdl_load.task);
+        Res_Resume(item_mdl_load.task);
         break;
     case 3:
     case 6:

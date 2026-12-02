@@ -145,7 +145,7 @@ s32 Se_SetChannel(s32 channel, s32 bank, s32 param);
 s32 Se_UnloadBank(s32 bank);
 s32 Se_UploadPort(s32 port, void *buf, u32 size);
 s32 Se_UploadBank(s32 bank, void *buf, u32 size);
-void MapSe_BindBank(StamChunk *chunk, s32 slot);
+void MapSe_BindBank(StamChunk *root, s32 file);
 s32 SndBank_IopTransferA(StamBlock *block, u32 group);
 s32 SndBank_IopTransferB(StamBlock *block, u32 group);
 s32 SndBank_IopTransferC(StamBlock *block, u32 group);

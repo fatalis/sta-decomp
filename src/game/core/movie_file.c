@@ -6,13 +6,13 @@
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
     u32 err;
     sceCdRMode mode;
-    s32 r;
+    s32 len;
 
     if (f->is_on_cd != 0) {
         do {
-            r = sceCdStRead(size >> 11, buf, 1, &err);
+            len = sceCdStRead(size >> 11, buf, 1, &err);
             if (err != 0) {
-                printf("sceCdStRead Error count=%d err=%d\n", r, err);
+                printf("sceCdStRead Error count=%d err=%d\n", len, err);
                 if (err == 1) {
                     printf("sceCdStStop\n");
                     while (!sceCdStStop() != 0) {
@@ -32,14 +32,14 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
                 }
             }
         } while (err != 0);
-        r <<= 11;
+        len <<= 11;
     } else {
         do {
-            r = sceRead(f->fd, buf, size);
-            if (r < 0) {
-                printf("read error retry %d\n", r);
+            len = sceRead(f->fd, buf, size);
+            if (len < 0) {
+                printf("read error retry %d\n", len);
             }
-        } while (r < 0);
+        } while (len < 0);
     }
-    return r;
+    return len;
 }

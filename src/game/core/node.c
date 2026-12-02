@@ -1,33 +1,33 @@
 #include "game/core.h"
 
-StamChunk *Stam_FindChunk(StamChunk *n, s32 tag) {
+StamChunk *Stam_FindChunk(StamChunk *chunk, s32 tag) {
     u32 j;
-    StamChunk *c;
-    StamChunk *r;
+    StamChunk *child;
+    StamChunk *cur;
     u32 i;
-    u16 cnt;
+    u16 count;
 
-    c = (StamChunk *)((s8 *)n + n->child_offset);
-    r = c;
-    if (n->tag == tag) {
-        return n;
+    child = (StamChunk *)((s8 *)chunk + chunk->child_offset);
+    cur = child;
+    if (chunk->tag == tag) {
+        return chunk;
     }
-    if (n->tag == tag) {
-        return n;
+    if (chunk->tag == tag) {
+        return chunk;
     }
-    cnt = n->child_count;
-    for (i = 0; i < cnt; i++) {
-        if (r->tag == tag) {
-            return r;
+    count = chunk->child_count;
+    for (i = 0; i < count; i++) {
+        if (cur->tag == tag) {
+            return cur;
         }
-        r = (StamChunk *)((s8 *)r + r->size);
+        cur = (StamChunk *)((s8 *)cur + cur->size);
     }
-    for (j = 0; j < n->child_count; j++) {
-        r = Stam_FindChunk(c, tag);
-        if (r != NULL) {
-            return r;
+    for (j = 0; j < chunk->child_count; j++) {
+        cur = Stam_FindChunk(child, tag);
+        if (cur != NULL) {
+            return cur;
         }
-        c = (StamChunk *)((s8 *)c + c->size);
+        child = (StamChunk *)((s8 *)child + child->size);
     }
     return NULL;
 }

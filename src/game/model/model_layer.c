@@ -690,10 +690,10 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
     s = __rsqrt(1.0f, 1.0f + k2);
     pl.side_x = k * s;
     pl.top_y = k * s2;
-    fr.near = game_main_sdata_00201C18;
+    fr.near = proj_near;
     pl.side_z = s;
     pl.top_z = 0.7f * s2;
-    fr.far = game_main_sdata_00201C1C;
+    fr.far = proj_far;
     if (game_settings.unk_40_3) {
         m = 2;
     } else {

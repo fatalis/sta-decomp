@@ -28,9 +28,9 @@ static void Map_StreamUpdate(void) {
     if (map_stream.request != -1) {
         if (map_stream.task != 0) {
             if ((u8)Res_GetState(map_stream.task)) {
-                Task_AddWrap(map_stream.task);
+                Res_Release(map_stream.task);
             } else {
-                Task_RunWrap(map_stream.task);
+                Res_Free(map_stream.task);
                 map_stream.task = 0;
             }
         }
@@ -48,9 +48,9 @@ static void Map_StreamUpdate(void) {
         map_stream.area = Map_AllocAreaBuf(map_stream.id);
         map_stream.copied = 0;
         map_stream.task = Res_StartRead(path, 0x100, load_buf);
-        map_stream.copied = Res_LzDone(map_stream.task);
+        map_stream.copied = Res_GetPackedOffset(map_stream.task);
         map_stream.lz_started = 0;
-        Task_FlushWrap(map_stream.task, 0);
+        Res_SetContinuous(map_stream.task, 0);
     } else if (map_stream.id != -1) {
         switch ((u8)Res_GetState(map_stream.task)) {
         case 0:
@@ -68,7 +68,7 @@ static void Map_StreamUpdate(void) {
                         rest);
             }
             map_stream.copied += chunk;
-            Task_RemoveWrap(map_stream.task);
+            Res_Resume(map_stream.task);
             break;
         case 3:
         case 6:
@@ -101,7 +101,7 @@ static void Map_StreamUpdate(void) {
 
 void Map_StreamFlush(void) {
     if (map_stream.task != 0) {
-        Task_AddWrap(map_stream.task);
+        Res_Release(map_stream.task);
         map_stream.task = 0;
     }
     map_stream.forced = 0;
@@ -115,7 +115,7 @@ void Map_StreamFlush(void) {
 
 static inline void Map_StreamFlushInline(void) {
     if (map_stream.task != 0) {
-        Task_AddWrap(map_stream.task);
+        Res_Release(map_stream.task);
         map_stream.task = 0;
     }
     map_stream.forced = 0;
@@ -143,7 +143,7 @@ void Map_StreamStart(void) {
     if (map_stream.id != -1) {
         if ((u8)Map_StreamGetStateInline() != 3 && (u8)Map_StreamGetStateInline() != 6) {
             while (!map_stream.ready) {
-                Task_InitWrap();
+                Res_Update();
             }
         } else if (map_stream.ready == 0) {
             data = (*map_stream.area)->file->addr;
@@ -197,7 +197,7 @@ void Map_RequestArea(s32 area_id, f32 *pos, s32 force) {
 
 void Map_StreamInit(void) {
     if (map_stream.task != 0) {
-        Task_AddWrap(map_stream.task);
+        Res_Release(map_stream.task);
         map_stream.task = 0;
     }
     map_stream.forced = 0;

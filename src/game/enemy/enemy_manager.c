@@ -17,7 +17,7 @@ void EnemyMgr_FreeSlot(Actor **arg0) {
             }
             if (enemy_mgr_update_sdata_00201DA8 != -1 &&
                     enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task != 0) {
-                Task_RunWrap(enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task);
+                Res_Free(enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task);
                 enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task = 0;
             }
             enemy_mgr_update_sdata_00201DA8 = -1;

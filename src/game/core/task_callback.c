@@ -2,19 +2,18 @@
 #include "game/core.h"
 
 static void Task_Schedule(void);
-static s32 Task_Dispatch(ResTask *p);
+static s32 Task_ReadChunk(ResTask *task);
 
-/* round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader */
-static inline u8 *get_Task_Init(u32 i) {
-    ResQueue *l = &res_queue;
+static inline u8 *Task_SlotInline(u32 i) {
+    ResQueue *queue = &res_queue;
 
-    return l->tasks + l->stride * i;
+    return queue->tasks + queue->stride * i;
 }
 
-void Task_Init(void) {
+void Task_Update(void) {
     u32 i;
     s32 j;
-    u32 n;
+    u32 count;
 
     if (!res_queue.current_only) {
         for (i = 0; i < res_queue.poller_count; i++) {
@@ -26,21 +25,21 @@ void Task_Init(void) {
         res_queue.pollers[res_queue.poller_current](0);
     }
     res_queue.state = 0;
-    n = res_queue.count;
-    for (j = 0; j < n; j++) {
-        u8 c = *get_Task_Init(j);
+    count = res_queue.count;
+    for (j = 0; j < count; j++) {
+        u8 state = *Task_SlotInline(j);
 
-        if (c == 1) {
+        if (state == 1) {
             res_queue.state = 1;
             break;
         }
-        if (c == 3) {
+        if (state == 3) {
             res_queue.state = 3;
         }
-        if (c == 6) {
+        if (state == 6) {
             res_queue.state = 6;
         }
-        if (c == 2 && res_queue.state != 3 && res_queue.state != 6) {
+        if (state == 2 && res_queue.state != 3 && res_queue.state != 6) {
             res_queue.state = 2;
         }
     }
@@ -49,7 +48,7 @@ void Task_Init(void) {
     }
 }
 
-void Task_SetCallback(void (**pollers)(s32), s32 count) {
+void Task_SetPollers(void (**pollers)(s32), s32 count) {
     if (pollers != NULL) {
         res_queue.pollers = pollers;
         res_queue.poller_count = count;
@@ -57,7 +56,7 @@ void Task_SetCallback(void (**pollers)(s32), s32 count) {
     }
 }
 
-void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io) {
+void Task_Init(ResTask *tasks, s32 stride, u32 count, ResIo *io) {
     if (res_queue_started == 0 && tasks != NULL && io != NULL) {
         res_io = *io;
         res_queue.count = count;
@@ -66,170 +65,169 @@ void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io) {
         res_queue.no_schedule = 0;
         res_queue.unk_1C_1 = 0;
         res_queue.current_only = 0;
-        Task_RunAll(NULL);
+        Task_Cancel(NULL);
         res_queue_started = 1;
     }
 }
 
-static inline s32 cb(ResTask *e) {
-    s32 (*f)(ResTask *) = res_io.wait;
+static inline s32 Task_WaitIoInline(ResTask *task) {
+    s32 (*wait)(ResTask *) = res_io.wait;
 
-    return f ? f(e) : 0;
+    return wait ? wait(task) : 0;
 }
 
-static inline void get3(ResTask **pe, u32 i) {
-    *pe = (ResTask *)(res_queue.tasks + res_queue.stride * i);
+static inline void Task_GetToInline(ResTask **out, u32 i) {
+    *out = (ResTask *)(res_queue.tasks + res_queue.stride * i);
 }
 
-static inline ResTask *get_Task_SetCallback(u32 i) {
+static inline ResTask *Task_GetInline(u32 i) {
     return (ResTask *)(res_queue.tasks + res_queue.stride * i);
 }
 
 static void Task_Schedule(void) {
     u32 i;
-    ResTask *p;
+    ResTask *pending;
     u32 k;
-    ResTask *q;
-    ResTask *e;
+    ResTask *released;
+    ResTask *task;
     s32 j;
-    s32 foundv;
-    s32 minv;
-    u32 found;
-    u32 mi;
+    s32 active_priority;
+    s32 min_priority;
+    u32 active;
+    u32 min_index;
 
-    minv = foundv = 0x10000;
-    mi = found = -1;
+    min_priority = active_priority = 0x10000;
+    min_index = active = -1;
     {
         for (j = 0; j < res_queue.count; j++) {
-            get3(&e, j);
-            if (e->state == 1 || e->state == 4) {
-                if (found != -1) {
+            Task_GetToInline(&task, j);
+            if (task->state == 1 || task->state == 4) {
+                if (active != -1) {
                     return;
                 }
-                foundv = e->priority;
-                found = j;
-            } else if (e->request == 2 && e->priority < minv) {
-                minv = e->priority;
-                mi = j;
+                active_priority = task->priority;
+                active = j;
+            } else if (task->request == 2 && task->priority < min_priority) {
+                min_priority = task->priority;
+                min_index = j;
             }
         }
     }
-    if (mi != -1 && minv < foundv) {
-        if (found == -1) {
-            e = get_Task_SetCallback(mi);
-            e->state = 1;
-            Task_Dispatch(e);
+    if (min_index != -1 && min_priority < active_priority) {
+        if (active == -1) {
+            task = Task_GetInline(min_index);
+            task->state = 1;
+            Task_ReadChunk(task);
         } else {
-            e = get_Task_SetCallback(found);
-            if (e->request == 2) {
-                e->request = 3;
+            task = Task_GetInline(active);
+            if (task->request == 2) {
+                task->request = 3;
             }
         }
-    } else if (found != -1) {
-        e = get_Task_SetCallback(found);
-        if (cb(e) == 0 && e->request == 2) {
-            Task_Dispatch(e);
+    } else if (active != -1) {
+        task = Task_GetInline(active);
+        if (Task_WaitIoInline(task) == 0 && task->request == 2) {
+            Task_ReadChunk(task);
         }
     }
     for (i = 0; i < res_queue.count; i++) {
-        q = get_Task_SetCallback(i);
-        if (q->request == 1) {
-            if (q->state == 1 || q->state == 4) {
-                if (cb(q) == 0) {
-                    q->state = 0;
-                    q->request = 0;
-                    q->owner = -1;
+        released = Task_GetInline(i);
+        if (released->request == 1) {
+            if (released->state == 1 || released->state == 4) {
+                if (Task_WaitIoInline(released) == 0) {
+                    released->state = 0;
+                    released->request = 0;
+                    released->owner = -1;
                     if (res_io.close) {
-                        res_io.close(q);
+                        res_io.close(released);
                     }
                 }
             } else {
-                q->state = 0;
-                q->request = 0;
-                q->owner = -1;
+                released->state = 0;
+                released->request = 0;
+                released->owner = -1;
                 if (res_io.close) {
-                    res_io.close(q);
+                    res_io.close(released);
                 }
             }
         }
     }
     for (k = 0; k < res_queue.count; k++) {
-        p = get_Task_SetCallback(k);
-        if (p->request == 3) {
-            if (p->state == 1) {
-                if (cb(p) == 0) {
-                    p->state = 2;
-                    p->request = 0;
+        pending = Task_GetInline(k);
+        if (pending->request == 3) {
+            if (pending->state == 1) {
+                if (Task_WaitIoInline(pending) == 0) {
+                    pending->state = 2;
+                    pending->request = 0;
                 }
-            } else if (p->state == 4) {
-                if (cb(p) == 0) {
-                    p->state = 5;
+            } else if (pending->state == 4) {
+                if (Task_WaitIoInline(pending) == 0) {
+                    pending->state = 5;
                 }
             } else {
-                p->request = 0;
+                pending->request = 0;
             }
         }
     }
     for (k = 0; k < res_queue.count; k++) {
-        p = get_Task_SetCallback(k);
-        if (p->request == 4) {
-            if (p->state == 6) {
+        pending = Task_GetInline(k);
+        if (pending->request == 4) {
+            if (pending->state == 6) {
                 if (res_io.close) {
-                    res_io.close(p);
+                    res_io.close(pending);
                 }
-                p->state = 3;
-                p->request = 0;
-                p->remaining = 0;
+                pending->state = 3;
+                pending->request = 0;
+                pending->remaining = 0;
             } else {
-                p->request = 0;
+                pending->request = 0;
             }
         }
     }
 }
 
-static s32 Task_Dispatch(ResTask *p) {
-    if (p == NULL) {
+static s32 Task_ReadChunk(ResTask *task) {
+    if (task == NULL) {
         return -1;
     }
-    if (p->buf == NULL) {
+    if (task->buf == NULL) {
         return -1;
     }
-    if (p->state != 1) {
+    if (task->state != 1) {
         return -1;
     }
-    if (p->request != 2) {
+    if (task->request != 2) {
         return -1;
     }
     if (res_io.read != NULL) {
-        if (res_io.read(p, 0x20000) != 0) {
-            if (p->unk_0E != 0) {
-                p->buf += 0x20000;
-                p->remaining -= 0x20000;
+        if (res_io.read(task, 0x20000) != 0) {
+            if (task->continuous != 0) {
+                task->buf += 0x20000;
+                task->remaining -= 0x20000;
             } else {
-                p->buf = p->buf_start;
-                p->remaining -= 0x20000;
-                p->state = 4;
-                p->request = 3;
+                task->buf = task->buf_start;
+                task->remaining -= 0x20000;
+                task->state = 4;
+                task->request = 3;
             }
             return 0;
         }
         if (res_io.close != NULL) {
-            if (res_io.close(p) != 0) {
-                p->state = 3;
+            if (res_io.close(task) != 0) {
+                task->state = 3;
             } else {
-                p->state = 6;
+                task->state = 6;
             }
         } else {
-            p->state = 6;
+            task->state = 6;
         }
-        p->request = 0;
-        p->remaining = 0;
+        task->request = 0;
+        task->remaining = 0;
         return 1;
     }
     return -1;
 }
 
-/* .bss */
 ResQueue res_queue;
 ResIo res_io;
 s32 res_queue_started;

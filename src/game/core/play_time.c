@@ -11,48 +11,49 @@ sceCdCLOCK play_time_base;
 sceCdCLOCK play_time_clock_start;
 
 static s32 PlayTime_Update(void) {
-    s32 r;
-    sceCdCLOCK t;
+    s32 seconds;
+    sceCdCLOCK base;
 
-    r = PlayTime_DiffNow();
-    t = play_time_base;
-    r += t.second + (t.minute + (t.hour + t.day * 99) * 60) * 60;
-    play_time_total.second = r % 60;
-    play_time_total.minute = (r / 60) % 60;
-    play_time_total.hour = (r / 3600) % 99;
-    play_time_total.day = r / 356400;
+    seconds = PlayTime_DiffNow();
+    base = play_time_base;
+    seconds += base.second + (base.minute + (base.hour + base.day * 99) * 60) * 60;
+    play_time_total.second = seconds % 60;
+    play_time_total.minute = (seconds / 60) % 60;
+    play_time_total.hour = (seconds / 3600) % 99;
+    play_time_total.day = seconds / 356400;
     return 1;
 }
 
-static inline s32 yday(sceCdCLOCK c) {
-    struct tm t;
+static inline s32 PlayTime_YearDayInline(sceCdCLOCK clock) {
+    struct tm date;
 
-    t.tm_sec = c.second;
-    t.tm_min = c.minute;
-    t.tm_hour = c.hour;
-    t.tm_mday = c.day - 1;
-    t.tm_mon = c.month - 1;
-    t.tm_year = c.year + 100;
-    mktime(&t);
-    return t.tm_yday;
+    date.tm_sec = clock.second;
+    date.tm_min = clock.minute;
+    date.tm_hour = clock.hour;
+    date.tm_mday = clock.day - 1;
+    date.tm_mon = clock.month - 1;
+    date.tm_year = clock.year + 100;
+    mktime(&date);
+    return date.tm_yday;
 }
 
-static s32 PlayTime_Diff(sceCdCLOCK a, sceCdCLOCK b) {
-    s32 d1 = yday(a);
-    s32 d2 = yday(b);
+static s32 PlayTime_Diff(sceCdCLOCK from, sceCdCLOCK to) {
+    s32 day_from = PlayTime_YearDayInline(from);
+    s32 day_to = PlayTime_YearDayInline(to);
 
-    if (a.year != b.year) {
-        s32 k;
+    if (from.year != to.year) {
+        s32 days;
 
-        if (a.year % 4) {
-            k = (b.year - a.year) * 365;
+        if (from.year % 4) {
+            days = (to.year - from.year) * 365;
         } else {
-            k = (b.year - a.year) * 366;
+            days = (to.year - from.year) * 366;
         }
-        d2 += k;
+        day_to += days;
     }
-    return (b.second - a.second) +
-           ((b.minute - a.minute) + ((b.hour - a.hour) + (d2 - d1) * 24) * 60) * 60;
+    return (to.second - from.second) +
+           ((to.minute - from.minute) + ((to.hour - from.hour) + (day_to - day_from) * 24) * 60) *
+                   60;
 }
 
 static s32 PlayTime_DiffNow(void) {
@@ -92,14 +93,14 @@ s32 PlayTime_Tick(void) {
     return 1;
 }
 
-void PlayTime_Load(sceCdCLOCK *t) {
+void PlayTime_Load(sceCdCLOCK *total) {
     play_time_paused = 0;
-    play_time_base.second = t->second;
-    play_time_base.minute = t->minute;
-    play_time_base.hour = t->hour;
-    play_time_base.day = t->day;
-    play_time_base.month = t->month;
-    play_time_base.year = t->year;
+    play_time_base.second = total->second;
+    play_time_base.minute = total->minute;
+    play_time_base.hour = total->hour;
+    play_time_base.day = total->day;
+    play_time_base.month = total->month;
+    play_time_base.year = total->year;
     sceCdReadClock(&play_time_clock_start);
     play_time_clock_start.second = BCD(play_time_clock_start.second);
     play_time_clock_start.minute = BCD(play_time_clock_start.minute);

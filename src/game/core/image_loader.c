@@ -2,71 +2,68 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-ImageLoadJob map_se_stream_bss_004BB110[16];
-ImageSlot map_se_stream_bss_004BB050[0xc0 / sizeof(ImageSlot)];
-s32 map_se_stream_sdata_00201E54 = -1;
-MemPool *map_se_stream_sbss_002023B0;
+ImageLoadJob image_load_jobs[16];
+ImageSlot image_slots[0xc0 / sizeof(ImageSlot)];
+s32 image_load_current = -1;
+MemPool *image_pool;
 
 static void ImageLoader_Update(void) {
-    ImageSlot *s;
-    ImageLoadJob *e;
+    ImageSlot *slot;
+    ImageLoadJob *job;
     s32 i;
-    FileHandle *h;
-    u32 n;
+    FileHandle *file;
+    u32 len;
 
-    if (map_se_stream_sbss_002023B0 != NULL &&
-            (!map_se_stream_sbss_002023B0->planned ||
-                    map_se_stream_sbss_002023B0->dead_count == 0)) {
-        if (map_se_stream_sdata_00201E54 == -1) {
+    if (image_pool != NULL && (!image_pool->planned || image_pool->dead_count == 0)) {
+        if (image_load_current == -1) {
             for (i = 0; i < 16; i++) {
-                if (map_se_stream_bss_004BB110[i].done == 0 &&
-                        map_se_stream_bss_004BB110[i].requested != 0) {
-                    map_se_stream_sdata_00201E54 = i;
+                if (image_load_jobs[i].done == 0 && image_load_jobs[i].requested != 0) {
+                    image_load_current = i;
                     return;
                 }
             }
             return;
         }
-        e = &map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54];
-        s = &map_se_stream_bss_004BB050[map_se_stream_sdata_00201E54];
-        if (e->block == NULL) {
-            if (&e->size != NULL) {
-                h = Arc_FindByHash(File_HashName(e->name));
-                e->size = File_GetBufSize(h);
-                File_Close(h);
+        job = &image_load_jobs[image_load_current];
+        slot = &image_slots[image_load_current];
+        if (job->block == NULL) {
+            if (&job->size != NULL) {
+                file = Arc_FindByHash(File_HashName(job->name));
+                job->size = File_GetBufSize(file);
+                File_Close(file);
             }
-            e->task = Res_StartRead(e->name, 0xFE, load_buf);
-            e->block = Pool_Alloc(map_se_stream_sbss_002023B0, e->size);
-            Task_FlushWrap(e->task, 0);
-            e->loaded = 0;
-            s->loading = 1;
+            job->task = Res_StartRead(job->name, 0xFE, load_buf);
+            job->block = Pool_Alloc(image_pool, job->size);
+            Res_SetContinuous(job->task, 0);
+            job->loaded = 0;
+            slot->loading = 1;
             return;
         }
-        switch ((u8)Res_GetState(e->task)) {
+        switch ((u8)Res_GetState(job->task)) {
         case 0:
             break;
         case 5:
-            n = e->size - e->loaded;
-            n = (n > 0x80000) ? 0x80000 : n;
-            memcpy(e->block->addr + e->loaded, load_buf, n);
-            e->loaded += n;
-            Task_RemoveWrap(e->task);
+            len = job->size - job->loaded;
+            len = (len > 0x80000) ? 0x80000 : len;
+            memcpy(job->block->addr + job->loaded, load_buf, len);
+            job->loaded += len;
+            Res_Resume(job->task);
             break;
         case 3:
         case 6:
-            if (e->done == 0) {
-                s->image = map_se_stream_bss_004BB110[map_se_stream_sdata_00201E54].block;
-                s->loading = 0;
-                s->ready = 1;
-                i = map_se_stream_sdata_00201E54;
-                if (map_se_stream_bss_004BB110[i].task) {
-                    Task_RunWrap(map_se_stream_bss_004BB110[i].task);
-                    map_se_stream_bss_004BB110[i].task = 0;
+            if (job->done == 0) {
+                slot->image = image_load_jobs[image_load_current].block;
+                slot->loading = 0;
+                slot->ready = 1;
+                i = image_load_current;
+                if (image_load_jobs[i].task) {
+                    Res_Free(image_load_jobs[i].task);
+                    image_load_jobs[i].task = 0;
                 }
-                memset(&map_se_stream_bss_004BB110[i], 0, 0x11C);
-                e->done = 1;
-                e->requested = 0;
-                map_se_stream_sdata_00201E54 = -1;
+                memset(&image_load_jobs[i], 0, 0x11C);
+                job->done = 1;
+                job->requested = 0;
+                image_load_current = -1;
             }
             break;
         case 1:
@@ -79,82 +76,82 @@ static void ImageLoader_Update(void) {
 }
 
 ImageSlot *ImageLoader_Request(const char *name, s32 idx) {
-    ImageSlot *s;
+    ImageSlot *slot;
 
-    s = &map_se_stream_bss_004BB050[idx];
-    if (s->image) {
-        if (s->image && s->ready) {
-            Pool_Free(map_se_stream_sbss_002023B0, s->image);
-            s->image = 0;
-            s->ready = 0;
-            s->loading = 0;
-            s->used = 0;
-            s->freed = 1;
+    slot = &image_slots[idx];
+    if (slot->image) {
+        if (slot->image && slot->ready) {
+            Pool_Free(image_pool, slot->image);
+            slot->image = 0;
+            slot->ready = 0;
+            slot->loading = 0;
+            slot->used = 0;
+            slot->freed = 1;
         }
-        if (s->image) {
-            Pool_Free(map_se_stream_sbss_002023B0, s->image);
+        if (slot->image) {
+            Pool_Free(image_pool, slot->image);
         }
-        if (map_se_stream_bss_004BB110[idx].task) {
-            Task_RunWrap(map_se_stream_bss_004BB110[idx].task);
-            map_se_stream_bss_004BB110[idx].task = 0;
+        if (image_load_jobs[idx].task) {
+            Res_Free(image_load_jobs[idx].task);
+            image_load_jobs[idx].task = 0;
         }
-        memset(&map_se_stream_bss_004BB110[idx], 0, 0x11C);
+        memset(&image_load_jobs[idx], 0, 0x11C);
     }
-    strcpy(map_se_stream_bss_004BB110[idx].name, name);
-    s->ready = 0;
-    s->loading = 1;
-    s->used = 0;
-    map_se_stream_bss_004BB110[idx].requested = 1;
-    return s;
+    strcpy(image_load_jobs[idx].name, name);
+    slot->ready = 0;
+    slot->loading = 1;
+    slot->used = 0;
+    image_load_jobs[idx].requested = 1;
+    return slot;
 }
 
 void ImageLoader_SetPool(MemPool *pool) {
-    map_se_stream_sbss_002023B0 = pool;
+    image_pool = pool;
 }
 
 void ImageLoader_Init(void) {
     s32 i;
-    ImageLoadJob *e;
+    ImageLoadJob *job;
 
-    memset(map_se_stream_bss_004BB110, 0, 0x11C0);
-    memset(map_se_stream_bss_004BB050, 0, 0xC0);
+    memset(image_load_jobs, 0, 0x11C0);
+    memset(image_slots, 0, 0xC0);
     Task_Register(ImageLoader_Update);
-    e = map_se_stream_bss_004BB110;
-    for (i = 0; i < 16; i++, e++) {
-        if (e->task) {
-            Task_RunWrap(e->task);
-            e->task = 0;
+    job = image_load_jobs;
+    for (i = 0; i < 16; i++, job++) {
+        if (job->task) {
+            Res_Free(job->task);
+            job->task = 0;
         }
-        memset(e, 0, 0x11C);
+        memset(job, 0, 0x11C);
     }
 }
 
-void MapSe_BindBank(StamChunk *a0, s32 a1) {
+void MapSe_BindBank(StamChunk *root, s32 file) {
     u32 i;
     u32 j;
-    StamChunk *c;
-    StamChunk *d;
+    StamChunk *child;
+    StamChunk *sub;
 
-    switch (a0->tag) {
+    switch (root->tag) {
     case 0x4D415453:
-        c = (StamChunk *)((u8 *)a0 + a0->child_offset);
-        for (i = 0; i < a0->child_count; i++) {
-            if (c->tag ==
+        child = (StamChunk *)((u8 *)root + root->child_offset);
+        for (i = 0; i < root->child_count; i++) {
+            if (child->tag ==
                     ("STSE"[0] | (("STSE")[1] << 8) | (("STSE")[2] << 16) | (("STSE")[3] << 24))) {
-                d = (StamChunk *)((u8 *)c + c->child_offset);
-                for (j = 0; j < c->child_count; j++) {
-                    switch (d->tag) {
+                sub = (StamChunk *)((u8 *)child + child->child_offset);
+                for (j = 0; j < child->child_count; j++) {
+                    switch (sub->tag) {
                     case 0x61444E53:
-                        Snd_SetBank1Offset((u8 *)d - (u8 *)a1, 0);
+                        Snd_SetBank1Offset((u8 *)sub - (u8 *)file, 0);
                         break;
                     case 0x62444E53:
-                        Snd_SetBank2Offset((u8 *)d - (u8 *)a1, 0);
+                        Snd_SetBank2Offset((u8 *)sub - (u8 *)file, 0);
                         break;
                     }
-                    d = (StamChunk *)((u8 *)d + d->size);
+                    sub = (StamChunk *)((u8 *)sub + sub->size);
                 }
             }
-            c = (StamChunk *)((u8 *)c + c->size);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
     }
 }

@@ -1,168 +1,167 @@
 #include "game/mdl.h"
 
-static u32 Bits_Read(u32 **pp, s32 n);
+static u32 Bits_Read(u32 **src, s32 n);
 
 u8 mdl_create_instance_bss_00486940[0x40];
 u8 mdl_create_instance_bss_00486900[0x40];
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* Declared top down: CodeWarrior emits .bss in reverse. */
 u16 lz_mtf_table[0x400];
-u32 lz_decompress_b_sbss_0020202C;
-u8 lz_decompress_b_sbss_00202028;
+u32 lz_bit_buf;
+u8 lz_bits_left;
 
-static inline u32 gl(u32 **pp, u32 b) {
-    if (Bits_Read(pp, 1) == 0) {
-        return b + 1;
+static inline u32 Lz_ReadLengthInline(u32 **src, u32 base) {
+    if (Bits_Read(src, 1) == 0) {
+        return base + 1;
     }
-    if (Bits_Read(pp, 1) == 0) {
-        return Bits_Read(pp, 1) + b + 2;
+    if (Bits_Read(src, 1) == 0) {
+        return Bits_Read(src, 1) + base + 2;
     }
-    if (Bits_Read(pp, 1) == 0) {
-        return Bits_Read(pp, 3) + b + 4;
+    if (Bits_Read(src, 1) == 0) {
+        return Bits_Read(src, 3) + base + 4;
     }
-    return Bits_Read(pp, 5) + b + 12;
+    return Bits_Read(src, 5) + base + 12;
 }
 
-static inline u32 gb(u32 **pp, s32 n) {
-    u32 r = 0;
+static inline u32 Lz_ReadBitsInline(u32 **src, s32 n) {
+    u32 bits = 0;
     s32 total = n;
 
     while (n != 0) {
-        if (lz_decompress_b_sbss_00202028 == 0) {
-            lz_decompress_b_sbss_00202028 = 32;
-            lz_decompress_b_sbss_0020202C = **pp;
-            (*pp)++;
+        if (lz_bits_left == 0) {
+            lz_bits_left = 32;
+            lz_bit_buf = **src;
+            (*src)++;
         }
-        if (n < lz_decompress_b_sbss_00202028) {
-            r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - n))) << (total - n);
-            lz_decompress_b_sbss_00202028 -= (u8)n;
-            lz_decompress_b_sbss_0020202C >>= n;
+        if (n < lz_bits_left) {
+            bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - n))) << (total - n);
+            lz_bits_left -= (u8)n;
+            lz_bit_buf >>= n;
             break;
         }
-        r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - lz_decompress_b_sbss_00202028)))
-             << (total - n);
-        n -= lz_decompress_b_sbss_00202028;
-        lz_decompress_b_sbss_00202028 = 0;
+        bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - lz_bits_left))) << (total - n);
+        n -= lz_bits_left;
+        lz_bits_left = 0;
     }
-    return r;
+    return bits;
 }
 
-static inline void mtf(u32 idx) {
+static inline void Lz_MoveToFrontInline(u32 idx) {
     u16 half;
-    u32 v;
+    u32 dist;
 
     half = idx >> 1;
-    v = lz_mtf_table[idx];
+    dist = lz_mtf_table[idx];
     for (; idx != half; idx--) {
         lz_mtf_table[idx] = lz_mtf_table[idx - 1];
     }
-    lz_mtf_table[half] = v;
+    lz_mtf_table[half] = dist;
 }
 
-s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
+s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
     u32 idx;
-    u16 off;
-    u8 *lit;
+    u16 lit_offset;
+    u8 *literals;
     u8 *dst;
-    u32 n;
+    u32 count;
     u32 len;
     u32 *src;
-    u16 f;
+    u16 flag;
     u32 i;
-    u32 t;
-    u16 half;
+    u32 copy_len;
+    u16 unused;
 
-    dst = dst0;
-    off = *(u16 *)(in + 4);
-    src = (u32 *)(in + 8);
-    n = 0;
-    lit = (u8 *)src + off;
-    lz_decompress_b_sbss_00202028 = 0;
-    lz_decompress_b_sbss_0020202C = 0;
+    dst = out;
+    lit_offset = *(u16 *)(hdr + 4);
+    src = (u32 *)(hdr + 8);
+    count = 0;
+    literals = (u8 *)src + lit_offset;
+    lz_bits_left = 0;
+    lz_bit_buf = 0;
     for (i = 0; i < 0x400; i++) {
         lz_mtf_table[i] = i + 1;
     }
-    while (n < size) {
-        f = gb(&src, 1);
-        if (f != 0) {
-            if (gb(&src, 1) == 0) {
+    while (count < size) {
+        flag = Lz_ReadBitsInline(&src, 1);
+        if (flag != 0) {
+            if (Lz_ReadBitsInline(&src, 1) == 0) {
                 idx = 0;
-                len = gl(&src, 0);
-            } else if (gb(&src, 1) == 0) {
-                idx = gb(&src, 3) + 1;
-                len = gl(&src, 0);
+                len = Lz_ReadLengthInline(&src, 0);
+            } else if (Lz_ReadBitsInline(&src, 1) == 0) {
+                idx = Lz_ReadBitsInline(&src, 3) + 1;
+                len = Lz_ReadLengthInline(&src, 0);
             } else {
-                idx = gb(&src, 10) + 9;
-                len = gl(&src, 1);
+                idx = Lz_ReadBitsInline(&src, 10) + 9;
+                len = Lz_ReadLengthInline(&src, 1);
             }
-            t = len;
+            copy_len = len;
             while (len--) {
                 *dst = dst[-lz_mtf_table[idx]];
                 dst++;
-                n++;
+                count++;
             }
-            if (idx != 0 && t >= 2) {
-                mtf(idx);
+            if (idx != 0 && copy_len >= 2) {
+                Lz_MoveToFrontInline(idx);
             }
         } else {
-            *dst++ = *lit++;
-            n++;
+            *dst++ = *literals++;
+            count++;
         }
     }
     return 1;
 }
 
-static u32 Bits_Read(u32 **pp, s32 n) {
-    u32 r = 0;
+static u32 Bits_Read(u32 **src, s32 n) {
+    u32 bits = 0;
     s32 total = n;
     u8 left;
 
     while (n != 0) {
-        if (lz_decompress_b_sbss_00202028 == 0) {
-            lz_decompress_b_sbss_00202028 = 32;
-            lz_decompress_b_sbss_0020202C = **pp;
-            (*pp)++;
+        if (lz_bits_left == 0) {
+            lz_bits_left = 32;
+            lz_bit_buf = **src;
+            (*src)++;
         }
-        left = lz_decompress_b_sbss_00202028;
+        left = lz_bits_left;
         if (n < left) {
-            r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - n))) << (total - n);
-            lz_decompress_b_sbss_00202028 = left - (u8)n;
-            lz_decompress_b_sbss_0020202C >>= n;
-            return r;
+            bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - n))) << (total - n);
+            lz_bits_left = left - (u8)n;
+            lz_bit_buf >>= n;
+            return bits;
         }
-        r |= (lz_decompress_b_sbss_0020202C & (0xFFFFFFFF >> (32 - left))) << (total - n);
-        lz_decompress_b_sbss_00202028 = 0;
+        bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - left))) << (total - n);
+        lz_bits_left = 0;
         n -= left;
     }
-    return r;
+    return bits;
 }
 
-s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size) {
+s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
     u32 *src;
     u8 *literals;
     u8 *dst;
     u32 count;
     s32 distance;
     s32 len;
-    u16 literalOffset;
+    u16 lit_offset;
 
     dst = out;
     count = 0;
-    literalOffset = *(u16 *)(hdr + 4);
+    lit_offset = *(u16 *)(hdr + 4);
     src = (u32 *)(hdr + 8);
-    literals = (u8 *)src + literalOffset;
-    lz_decompress_b_sbss_00202028 = 0;
-    lz_decompress_b_sbss_0020202C = 0;
+    literals = (u8 *)src + lit_offset;
+    lz_bits_left = 0;
+    lz_bit_buf = 0;
     while (count < size) {
-        if ((u16)gb(&src, 1) != 0) {
-            if (gb(&src, 1) == 0) {
+        if ((u16)Lz_ReadBitsInline(&src, 1) != 0) {
+            if (Lz_ReadBitsInline(&src, 1) == 0) {
                 distance = 0;
-                len = gl(&src, 0);
-            } else if (gb(&src, 1) == 0) {
-                distance = gb(&src, 3) + 1;
-                len = gl(&src, 0);
+                len = Lz_ReadLengthInline(&src, 0);
+            } else if (Lz_ReadBitsInline(&src, 1) == 0) {
+                distance = Lz_ReadBitsInline(&src, 3) + 1;
+                len = Lz_ReadLengthInline(&src, 0);
             } else {
-                distance = gb(&src, 10) + 9;
-                len = gl(&src, 1);
+                distance = Lz_ReadBitsInline(&src, 10) + 9;
+                len = Lz_ReadLengthInline(&src, 1);
             }
             distance++;
             while (len--) {

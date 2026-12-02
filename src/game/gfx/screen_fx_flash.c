@@ -13,7 +13,7 @@ void ScreenFx_DrawFlash(void) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawFlash() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
-    f = game_main_sbss_00201E90;
+    f = letterbox_height;
     GsPkt_SetReg(0x40, 0x27F0000 | ((u64)f << 32) | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(6, 0xA8016BC0 | ((u64)0xA << 32));
@@ -105,7 +105,7 @@ void ScreenFx_DrawDistort(void) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawDistort() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
-    f = game_main_sbss_00201E90;
+    f = letterbox_height;
     GsPkt_SetReg(0x40, 0x27F0000 | ((u64)f << 32) | ((u64)(448.0f - f - 1.0f) << 48));
     GsPkt_EndAD();
     Tex_FlushAll();

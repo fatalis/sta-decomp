@@ -654,7 +654,7 @@ static void Pause_Update(MenuEvent *arg0) {
             MenuStack_Clear();
             Save_ParseOptions((s32)Menu_GetStateBuf(1));
             Save_ParseGameImage((s32)Menu_GetStateBuf(0));
-            Game_RequestMode12A();
+            Game_RequestLoadedGame();
             Strm_Stop();
             menu_data_001F29E0[3] = -2.89f;
             menu_data_001F29E0[2] = -2.89f;
