@@ -50,7 +50,7 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
     s32 *src;
     SaveCard *card;
 
-    src = (s32 *)(icon_sys);
+    src = (s32 *)icon_sys;
     if (save_sys_ready != 0) {
         return -1;
     }
@@ -64,15 +64,13 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
     save_file_no = 0;
     memset(save_dir_probe, 0, 0x206);
     save_icon_file = icon_file;
-    dst = (s32 *)(save_icon_sys);
+    dst = (s32 *)save_icon_sys;
     save_icon_size = icon_size;
     n = 0xF1;
     save_io_size = 0;
     do {
         n -= 1;
-        *dst = *src;
-        src = (s32 *)((u8 *)src + 4);
-        dst = (s32 *)((u8 *)dst + 4);
+        *dst++ = *src++;
     } while (n > 0);
     i = 0;
     card = save_cards;

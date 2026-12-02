@@ -37,9 +37,7 @@ static inline s32 SaveSys_CardKindInline(void) {
     return 2;
 }
 
-s32 SaveSys_StartScan(s32 out_dir_in, s32 out_count_in) {
-    u8 **out_dir = (u8 **)out_dir_in;
-    s32 *out_count = (s32 *)out_count_in;
+s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
     s32 not_scanning = save_request != 2;
     s32 ready = SaveSys_CardKindInline() == 0;
     s32 ok;

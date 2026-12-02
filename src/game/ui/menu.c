@@ -69,7 +69,7 @@ s8 *Save_GetSlotInfo(s32 unused) {
     return card_slot_info;
 }
 
-s32 *Menu_GetStateBuf(s32 small) {
+void *Menu_GetStateBuf(s32 small) {
     if (small != 0) {
         return menu_state_buf_small;
     }
@@ -641,8 +641,8 @@ static void Menu_UpdateExitFade(MenuEvent *ev) {
         menu_exit_fade += 4.0f;
         if (menu_exit_fade > 128.0f) {
             MenuStack_Clear();
-            Save_ParseOptions((s32)Menu_GetStateBuf(1));
-            Save_ParseGameImage((s32)Menu_GetStateBuf(0));
+            Save_ParseOptions(Menu_GetStateBuf(1));
+            Save_ParseGameImage(Menu_GetStateBuf(0));
             Game_RequestLoadedGame();
             Strm_Stop();
             menu_swing_angles[3] = -2.89f;

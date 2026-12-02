@@ -345,8 +345,8 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
     s32 status;
 
     SaveSys_GetPort();
-    save = (SaveData *)Menu_GetStateBuf(0);
-    opts = (SaveOptions *)Menu_GetStateBuf(1);
+    save = Menu_GetStateBuf(0);
+    opts = Menu_GetStateBuf(1);
     if (SaveSys_GetCurCardKind() != 0) {
         MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);

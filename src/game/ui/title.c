@@ -164,7 +164,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
     case 0x1F:
         SaveSys_GetRequest(&status);
         if (status == 0) {
-            Save_ParseOptions((s32)Menu_GetStateBuf(1));
+            Save_ParseOptions(Menu_GetStateBuf(1));
             title_card_check_step = 0x63;
         }
         Menu_SaveOptions();

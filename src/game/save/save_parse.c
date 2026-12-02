@@ -1,16 +1,15 @@
 #include "sdk/string.h"
 #include "game/player.h"
 
-void Save_ParseOptions(s32 chunk_in) {
-    SaveChunk *chunk = (SaveChunk *)chunk_in;
-    s32 *size;
+void Save_ParseOptions(SaveChunk *chunk) {
+    u32 *size;
     u8 *data;
     const s8 *end1 = &save_tag_end[1];
     const s8 *end2 = &save_tag_end[2];
     const s8 *end3 = &save_tag_end[3];
 
     while (1) {
-        size = (s32 *)&chunk->copy_size;
+        size = &chunk->copy_size;
         data = (u8 *)(size + 4);
         data += (chunk->unk_1C + 15) & ~15;
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {
@@ -74,16 +73,15 @@ void Save_ApplyLoaded(void) {
     PlayTime_Tick();
 }
 
-void Save_ParseGameImage(s32 chunk_in) {
-    SaveChunk *chunk = (SaveChunk *)chunk_in;
-    s32 *size;
+void Save_ParseGameImage(SaveChunk *chunk) {
+    u32 *size;
     u8 *data;
     const s8 *end1 = &save_tag_end[1];
     const s8 *end2 = &save_tag_end[2];
     const s8 *end3 = &save_tag_end[3];
 
     while (1) {
-        size = (s32 *)&chunk->copy_size;
+        size = &chunk->copy_size;
         data = (u8 *)(size + 4);
         data += (chunk->unk_1C + 15) & ~15;
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {

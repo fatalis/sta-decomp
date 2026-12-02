@@ -288,7 +288,7 @@ u32 Menu_PackStatValue(s32 id, u16 *stats, u16 *damage, u16 *stats_diff, u16 *da
 void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair);
 void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg);
 void PressStartProc_DrawBg(UiSpriteDraw *draw, s32 id, u32 mode);
-s32 *Menu_GetStateBuf(s32 small);
+void *Menu_GetStateBuf(s32 small);
 void Menu_SetOverlayColor(UiColorF *color);
 s32 Menu_GetId(void);
 void Menu_Request(s32 menu);
