@@ -90,7 +90,7 @@ void SaveSys_StepSave(s32 result) {
         }
         if (status == 0) {
             save_cards[save_port].present = 1;
-            state = Mc_GetState();
+            state = Mc_GetError();
             save_cards[save_port].formatted = 1;
             switch (state) {
             case 3:
@@ -131,7 +131,7 @@ void SaveSys_StepSave(s32 result) {
         }
         break;
     case 4:
-        if (Mc_GetState() == 0x64) {
+        if (Mc_GetError() == 0x64) {
             FAIL();
             return;
         }
@@ -151,7 +151,7 @@ void SaveSys_StepSave(s32 result) {
         }
         break;
     case 6:
-        if (Mc_GetState() == 0x64) {
+        if (Mc_GetError() == 0x64) {
             FAIL();
             return;
         }
@@ -207,7 +207,7 @@ void SaveSys_StepSave(s32 result) {
         }
         break;
     case 10:
-        status = Mc_GetState();
+        status = Mc_GetError();
         if (status != 0x3E) {
             FAIL();
         }
@@ -247,7 +247,7 @@ void SaveSys_StepSave(s32 result) {
         save_step++;
         break;
     case 13:
-        state_b = Mc_GetState();
+        state_b = Mc_GetError();
         port = save_port;
         save_cards[port].free_clusters = Mc_GetFreeClusters(port, save_mc_slot);
         save_cards[port].dir_count = Mc_GetResult();
@@ -351,7 +351,7 @@ void SaveSys_StepLoad(s32 result) {
         }
         break;
     case 5:
-        Mc_GetState();
+        Mc_GetError();
         port = save_port;
         card_word = port << 8;
         save_system_step_bss_004BC3A0[card_word] = Mc_GetResult();
@@ -381,7 +381,7 @@ void SaveSys_StepLoad(s32 result) {
         }
         break;
     case 7:
-        status = Mc_GetState();
+        status = Mc_GetError();
         if (status == 0x64) {
             save_step = -1;
             save_cards[save_port].status = 1;
@@ -411,7 +411,7 @@ void SaveSys_StepScan(s32 result) {
         save_step++;
         break;
     case 1:
-        status = Mc_GetState();
+        status = Mc_GetError();
         save_cards[save_port].present = 1;
         save_cards[save_port].formatted = 1;
         switch (status) {
@@ -437,7 +437,7 @@ void SaveSys_StepScan(s32 result) {
         save_step++;
         break;
     case 2:
-        if (Mc_GetState() == 0x64) {
+        if (Mc_GetError() == 0x64) {
             save_step = -1;
             save_cards[save_port].status = 1;
             break;
@@ -455,7 +455,7 @@ void SaveSys_StepScan(s32 result) {
         save_step++;
         break;
     case 3:
-        if (Mc_GetState() == 0x64) {
+        if (Mc_GetError() == 0x64) {
             save_step = -1;
             save_cards[save_port].status = 1;
             break;
@@ -480,7 +480,7 @@ void SaveSys_StepPollCards(s32 result) {
         save_step++;
         break;
     case 1:
-        state = Mc_GetState();
+        state = Mc_GetError();
         if (state == 1) {
             save_cards[save_poll_port].present = 0;
             save_cards[save_poll_port].formatted = 0;
@@ -558,7 +558,7 @@ void SaveSys_StepFormat(s32 result) {
         save_step += 1;
         break;
     case 1:
-        switch (Mc_GetState()) {
+        switch (Mc_GetError()) {
         case 3:
             if (++save_retries >= 5) {
                 save_retries = 0;
@@ -593,7 +593,7 @@ void SaveSys_StepFormat(s32 result) {
         save_step += 1;
         break;
     case 3:
-        state = Mc_GetState();
+        state = Mc_GetError();
         if (state == 0x32) {
             port = save_port;
             save_cards[port].formatted = 0;

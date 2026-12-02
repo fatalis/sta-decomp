@@ -1,15 +1,15 @@
 #include "game/ee.h"
 
 u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr) {
-    u16 c;
+    u16 esc;
 
 loop:
-    c = *p;
-    if (c != gs_text_style->escape_char || c == 0) {
+    esc = *p;
+    if (esc != gs_text_style->escape_char || esc == 0) {
         return p;
     }
     p++;
-    if (*p == c) {
+    if (*p == esc) {
         return p;
     }
     switch (*p) {

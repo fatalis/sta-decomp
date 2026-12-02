@@ -1,18 +1,18 @@
 #include "game/ee.h"
 
-void CreditsCb_DrawSprites(CreditsNode *node) {
-    CreditsVertex v[4];
+void CreditsCb_UpdateText(CreditsNode *node) {
+    CreditsVertex verts[4];
     s32 i;
 
-    if (Credits_EvalAnim(credits_state.time, node->entry, v) == 0) {
+    if (Credits_EvalAnim(credits_state.time, node->entry, verts) == 0) {
         node->hidden = 1;
         return;
     }
     node->hidden = 0;
     if (node->entry->u.text.key_pos != 0) {
-        node->u.text.pos.bytes = *(CreditsPointBytes *)&v[0].pos;
+        node->u.text.pos.bytes = *(CreditsPointBytes *)&verts[0].pos;
     } else {
-        node->u.text.pos.pt.x = (*node->data.text == '\n') ? v[0].pos.x : credits_state.pen.x;
+        node->u.text.pos.pt.x = (*node->data.text == '\n') ? verts[0].pos.x : credits_state.pen.x;
         node->u.text.pos.pt.y = credits_state.pen.y;
     }
     if (!(node->u.text.flags & 1)) {
@@ -21,8 +21,8 @@ void CreditsCb_DrawSprites(CreditsNode *node) {
             node->u.text.trail[i] = node->u.text.pos.bytes;
         }
     }
-    node->u.text.color[0] = v[0].color;
-    node->u.text.color[1] = v[0].color >> 8;
-    node->u.text.color[2] = v[0].color >> 16;
-    node->u.text.color[3] = v[0].color >> 24;
+    node->u.text.color[0] = verts[0].color;
+    node->u.text.color[1] = verts[0].color >> 8;
+    node->u.text.color[2] = verts[0].color >> 16;
+    node->u.text.color[3] = verts[0].color >> 24;
 }

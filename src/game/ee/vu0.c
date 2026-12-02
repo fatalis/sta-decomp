@@ -1,4 +1,3 @@
-/* The VU0 helpers (0x1DC328-0x1DC900). */
 #include "game/vu0.h"
 
 void Vu0_CopyQword(void *d, void *s) {

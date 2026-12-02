@@ -4,38 +4,38 @@
 typedef struct {
     f32 x, y, w, h;
 } __attribute__((aligned(8))) RectF;
-void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *v, u8 align) {
-    Vec t;
-    RectF r;
+void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align) {
+    Vec value;
+    RectF rect;
 
-    t = Credits_InterpRect(time, key);
-    r = (RectF){ t.x, t.y, t.z, t.w };
+    value = Credits_InterpRect(time, key);
+    rect = (RectF){ value.x, value.y, value.z, value.w };
     switch (align & 0xF) {
     case 0:
     default:
-        r.x -= r.w * 0.5f;
+        rect.x -= rect.w * 0.5f;
         break;
     case 1:
         break;
     case 2:
-        r.x -= r.w;
+        rect.x -= rect.w;
         break;
     }
     switch (align >> 4) {
     case 0:
     default:
-        r.y -= r.h * 0.5f;
+        rect.y -= rect.h * 0.5f;
         break;
     case 1:
         break;
     case 2:
-        r.y -= r.h;
+        rect.y -= rect.h;
         break;
     }
-    v[0].z = v[1].z = v[2].z = v[3].z = 0.0f;
-    v[0].w = v[1].w = v[2].w = v[3].w = 1.0f;
-    v[0].pos.x = v[2].pos.x = r.x + -0.5f;
-    v[1].pos.x = v[3].pos.x = r.x + r.w + -0.5f;
-    v[0].pos.y = v[1].pos.y = r.y + -0.5f;
-    v[2].pos.y = v[3].pos.y = r.y + r.h + -0.5f;
+    verts[0].z = verts[1].z = verts[2].z = verts[3].z = 0.0f;
+    verts[0].w = verts[1].w = verts[2].w = verts[3].w = 1.0f;
+    verts[0].pos.x = verts[2].pos.x = rect.x + -0.5f;
+    verts[1].pos.x = verts[3].pos.x = rect.x + rect.w + -0.5f;
+    verts[0].pos.y = verts[1].pos.y = rect.y + -0.5f;
+    verts[2].pos.y = verts[3].pos.y = rect.y + rect.h + -0.5f;
 }

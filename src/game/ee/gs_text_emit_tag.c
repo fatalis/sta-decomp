@@ -5,39 +5,39 @@ typedef union {
     s32 w[4];
 } Q;
 
-void GsText_EmitTag(GsTextVertex *v) {
+void GsText_EmitTag(GsTextVertex *vert) {
     s32 i;
-    Q q;
+    Q xyz;
     f32 y;
-    s32 **pp;
-    s32 *p;
-    GsTextState *g;
+    s32 **xyz_slot;
+    s32 *xyz_dst;
+    GsTextState *state;
 
-    for (i = 0; i < 4; i++, v++) {
-        gs_text->cursor.w[0] = v->uv.w[0];
-        gs_text->cursor.w[1] = v->uv.w[1];
+    for (i = 0; i < 4; i++, vert++) {
+        gs_text->cursor.w[0] = vert->uv.w[0];
+        gs_text->cursor.w[1] = vert->uv.w[1];
         gs_text->cursor.w[2] = 0x3F800000;
         {
-            s32 **a = &gs_text->cursor.w;
-            s32 *b = *a;
+            s32 **uv_slot = &gs_text->cursor.w;
+            s32 *uv_dst = *uv_slot;
 
-            b[3] = 0;
-            b += 4;
-            *a = b;
+            uv_dst[3] = 0;
+            uv_dst += 4;
+            *uv_slot = uv_dst;
         }
-        q.w[0] = (v->pos[0] + 1728.0f) * 16.0f;
-        y = 224.0f - v->pos[1];
-        g = gs_text;
-        if (g->u.flags & (0x8000ULL << 36)) {
+        xyz.w[0] = (vert->pos[0] + 1728.0f) * 16.0f;
+        y = 224.0f - vert->pos[1];
+        state = gs_text;
+        if (state->u.flags & (0x8000ULL << 36)) {
             y *= 0.5f;
         }
-        q.w[1] = (2048.0f - y) * 16.0f;
-        q.w[2] = 0x1000000;
-        q.w[3] = 0;
-        pp = &g->cursor.w;
-        p = *pp;
-        *(s128 *)p = q.q;
-        p += 4;
-        *pp = p;
+        xyz.w[1] = (2048.0f - y) * 16.0f;
+        xyz.w[2] = 0x1000000;
+        xyz.w[3] = 0;
+        xyz_slot = &state->cursor.w;
+        xyz_dst = *xyz_slot;
+        *(s128 *)xyz_dst = xyz.q;
+        xyz_dst += 4;
+        *xyz_slot = xyz_dst;
     }
 }

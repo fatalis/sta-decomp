@@ -1,12 +1,12 @@
 #include "game/ee.h"
 
 s32 GsText_End(void) {
-    s32 *p = &gs_text->u.h.depth;
+    s32 *depth = &gs_text->u.h.depth;
 
-    if (*p == 0) {
+    if (*depth == 0) {
         return 0;
     }
-    if (--*p != 0) {
+    if (--*depth != 0) {
         return 0;
     }
     GsText_Kick();

@@ -1,12 +1,12 @@
 #include "game/ee.h"
 
 s32 GsText_Begin(void) {
-    GsTextState *s = gs_text;
+    GsTextState *state = gs_text;
 
-    if (s->font == 0) {
+    if (state->font == 0) {
         return -1;
     }
-    if (++s->u.h.depth != 1) {
+    if (++state->u.h.depth != 1) {
         return 0;
     }
     GsText_ResetState();

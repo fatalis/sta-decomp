@@ -5,9 +5,9 @@
 #include "game/texture.h"
 #include "sdk/eeregs.h"
 
-u32 *GifTag_SetAd(u64 *p, u16 a, s32 b) {
+u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id) {
     p[1] = 0;
-    p[0] = ((b & 7) << 28) | a;
+    p[0] = ((id & 7) << 28) | qwc;
     return p + 2;
 }
 
@@ -22,7 +22,8 @@ typedef struct {
     u64 REGS;
 } G;
 
-static inline G *set(G *p, u64 nloop, u64 eop, u64 pre, u64 prim, u64 flg, u64 nreg, u64 regs) {
+static inline G *GifTag_BuildInline(
+        G *p, u64 nloop, u64 eop, u64 pre, u64 prim, u64 flg, u64 nreg, u64 regs) {
     p->NLOOP = nloop;
     p->EOP = eop;
     p->pad16 = 0;
@@ -35,7 +36,7 @@ static inline G *set(G *p, u64 nloop, u64 eop, u64 pre, u64 prim, u64 flg, u64 n
 }
 
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs) {
-    return set(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
+    return GifTag_BuildInline(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
 }
 
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data) {
@@ -46,36 +47,35 @@ u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data) {
 
 typedef unsigned int u32;
 
-/* Append four words to a packet. */
-u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d) {
+u32 *Vec4i_Set(void *p_in, u32 x, u32 y, u32 z, u32 w) {
     u32 *p = (u32 *)p_in;
 
-    p[0] = a;
-    p[1] = b;
-    p[2] = c;
-    p[3] = d;
+    p[0] = x;
+    p[1] = y;
+    p[2] = z;
+    p[3] = w;
     return p + 4;
 }
 
-void Gs_DrawSpriteDirect(Rect *r, u32 *uv, CreditsNode *node) {
-    u64 t;
+void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node) {
+    u64 tex0;
     u32 *p;
 
-    if (r->x0 < 0x280 && r->y0 < 0xE0 && r->x1 >= 0 && r->y1 >= 0 && r->x0 != r->x1 &&
-            r->y0 != r->y1) {
-        Gs_UploadTim(node->data.tim, &t, 0);
-        p = GifTag_SetAd((void *)0x70000000, 0xA, 7);
+    if (rect->x0 < 0x280 && rect->y0 < 0xE0 && rect->x1 >= 0 && rect->y1 >= 0 &&
+            rect->x0 != rect->x1 && rect->y0 != rect->y1) {
+        Gs_UploadTim(node->data.tim, &tex0, 0);
+        p = DmaTag_Set((void *)0x70000000, 0xA, 7);
         p = GifTag_Build(p, 1, 1, 0x5E, 0, 9, 0x52521EEEEULL);
         p = GifTag_SetReg(p, 8, 5);
         p = GifTag_SetReg(p, 0x47, 0x71001);
         p = GifTag_SetReg(p, 0x42, 0x44);
-        p = GifTag_SetReg(p, 6, t);
+        p = GifTag_SetReg(p, 6, tex0);
         p = Vec4i_Set(p, (u32)node->u.image.color[0], (u32)node->u.image.color[1],
                 (u32)node->u.image.color[2], (u32)node->u.image.color[3]);
         p = Vec4i_Set(p, uv[0], uv[1], 0x3F800000, 0);
-        p = Vec4i_Set(p, (r->x0 + 0x6C0) << 4, (r->y0 / 2 + 0x790) << 4, 0x1000000, 0);
+        p = Vec4i_Set(p, (rect->x0 + 0x6C0) << 4, (rect->y0 / 2 + 0x790) << 4, 0x1000000, 0);
         p = Vec4i_Set(p, uv[2], uv[3], 0x3F800000, 0);
-        p = Vec4i_Set(p, (r->x1 + 0x6C0) << 4, (r->y1 / 2 + 0x790) << 4, 0x1000000, 0);
+        p = Vec4i_Set(p, (rect->x1 + 0x6C0) << 4, (rect->y1 / 2 + 0x790) << 4, 0x1000000, 0);
         sceGsSyncPath(0, 0);
         *D2_QWC = 0;
         *D2_MADR = 0;
@@ -88,7 +88,7 @@ void Gs_DrawSpriteDirect(Rect *r, u32 *uv, CreditsNode *node) {
 
 typedef struct {
     u8 pad0[4];
-    s32 paletteOffset;
+    s32 palette_offset;
     u8 pad8[8];
     union {
         GsTexture0 fields;
@@ -105,78 +105,79 @@ enum {
     PSMT4HL = 0x24
 };
 
-static inline void waitForGifDma(void) {
+static inline void Gs_WaitGifDma(void) {
     do {
         while (*D2_CHCR & 0x100) {
         }
     } while (*GIF_STAT & 0xC00);
 }
 
-static inline void uploadPalette(sceGsLoadImage *packet, TimHeader *image, s16 width, s16 height) {
+static inline void Gs_UploadPalette(
+        sceGsLoadImage *packet, TimHeader *image, s16 width, s16 height) {
     sceGsSetDefLoadImage(
             packet, image->tex0.fields.CBP, 1, image->tex0.fields.CPSM, 0, 0, width, height);
     FlushCache(0);
-    sceGsExecLoadImage(packet, (u8 *)image + image->paletteOffset + 0x20);
-    waitForGifDma();
+    sceGsExecLoadImage(packet, (u8 *)image + image->palette_offset + 0x20);
+    Gs_WaitGifDma();
 }
 
-void Gs_UploadTim(void *imageData, u64 *tex0, u64 *tex1) {
-    TimHeader *image = imageData;
+void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1) {
+    TimHeader *image = image_data;
     sceGsLoadImage packet __attribute__((aligned(16)));
     u16 width;
     u16 height;
     s32 psm;
-    s32 nibblesPerPixel;
-    u64 tex0Bits;
+    s32 nibbles_per_pixel;
+    u64 tex0_bits;
 
-    tex0Bits = image->tex0.bits;
-    width = 1 << (s32)((tex0Bits >> 26) & 0xF);
-    height = 1 << (s32)((tex0Bits >> 30) & 0xF);
-    psm = (s32)((tex0Bits >> 20) & 0x3F);
+    tex0_bits = image->tex0.bits;
+    width = 1 << (s32)((tex0_bits >> 26) & 0xF);
+    height = 1 << (s32)((tex0_bits >> 30) & 0xF);
+    psm = (s32)((tex0_bits >> 20) & 0x3F);
     if (psm == PSMT8) {
-        nibblesPerPixel = 2;
+        nibbles_per_pixel = 2;
     } else if (psm == PSMT8H) {
-        nibblesPerPixel = 2;
+        nibbles_per_pixel = 2;
     } else if (psm == PSMT4) {
-        nibblesPerPixel = 1;
+        nibbles_per_pixel = 1;
     } else if (psm == PSMT4HH) {
-        nibblesPerPixel = 1;
+        nibbles_per_pixel = 1;
     } else if (psm == PSMT4HL) {
-        nibblesPerPixel = 1;
+        nibbles_per_pixel = 1;
     } else {
-        nibblesPerPixel = 8;
+        nibbles_per_pixel = 8;
     }
     /* Split transfers at 256 KiB. A half image contains width * height
      * times the number of nibbles per pixel, divided by four, in bytes. */
-    if (width * height * nibblesPerPixel > 0x7FFFF) {
+    if (width * height * nibbles_per_pixel > 0x7FFFF) {
         sceGsSetDefLoadImage(&packet, image->tex0.fields.TBP0, image->tex0.fields.TBW,
                 image->tex0.fields.PSM, 0, 0, width, height >> 1);
         FlushCache(0);
         sceGsExecLoadImage(&packet, (u8 *)image + 0x20);
-        waitForGifDma();
+        Gs_WaitGifDma();
         sceGsSetDefLoadImage(&packet, image->tex0.fields.TBP0, image->tex0.fields.TBW,
                 image->tex0.fields.PSM, 0, height >> 1, width, height >> 1);
         FlushCache(0);
-        sceGsExecLoadImage(&packet, (u8 *)image + width * height * nibblesPerPixel / 4 + 0x20);
-        waitForGifDma();
+        sceGsExecLoadImage(&packet, (u8 *)image + width * height * nibbles_per_pixel / 4 + 0x20);
+        Gs_WaitGifDma();
     } else {
         sceGsSetDefLoadImage(&packet, image->tex0.fields.TBP0, image->tex0.fields.TBW,
                 image->tex0.fields.PSM, 0, 0, width, height);
         FlushCache(0);
         sceGsExecLoadImage(&packet, (u8 *)image + 0x20);
-        waitForGifDma();
+        Gs_WaitGifDma();
     }
     psm = image->tex0.fields.PSM;
     if (psm == PSMT8) {
-        uploadPalette(&packet, image, 16, 16);
+        Gs_UploadPalette(&packet, image, 16, 16);
     } else if (psm == PSMT8H) {
-        uploadPalette(&packet, image, 16, 16);
+        Gs_UploadPalette(&packet, image, 16, 16);
     } else if (psm == PSMT4) {
-        uploadPalette(&packet, image, 8, 2);
+        Gs_UploadPalette(&packet, image, 8, 2);
     } else if (psm == PSMT4HH) {
-        uploadPalette(&packet, image, 8, 2);
+        Gs_UploadPalette(&packet, image, 8, 2);
     } else if (psm == PSMT4HL) {
-        uploadPalette(&packet, image, 8, 2);
+        Gs_UploadPalette(&packet, image, 8, 2);
     }
     if (tex0) {
         *tex0 = image->tex0.bits;

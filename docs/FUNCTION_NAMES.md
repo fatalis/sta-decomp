@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 146 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 299 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 695 |
-| 0 | best guess from shape and callees | 1083 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 156 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 302 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 688 |
+| 0 | best guess from shape and callees | 1077 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -264,6 +264,19 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E1F28` | `GsText_SetVram` -> `GsText_SetPacketBuf`, 0 -> 2 | aligns the buffer to 16, stores it as packet_base and packet_bytes and derives the glyph capacity from the size |
 | 2026-12-01 | `001E1FF0` | `GsText_SetRange` -> `GsText_SetQueue`, 0 -> 2 | stores its arguments as gs_text->queue_base and queue_bytes |
 | 2026-12-01 | `001E7FA0` | `SaveSys_StepCheckCard` -> `SaveSys_StepFormat`, 0 -> 2 | the step of request 3 (SaveSys_StartFormat): it starts Mc_StartFormat, cmd 9, which runs Mc_StepFormat (sceMcFormat), and marks the card formatted when that succeeds |
+| 2026-12-01 | `001E41A8` | `CreditsCb_DrawImage` -> `CreditsCb_UpdateImage`, 0 -> 3 | Credits_ParseHeader stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
+| 2026-12-01 | `001E4460` | `CreditsCb_DrawRect` -> `CreditsCb_DrawImage`, 0 -> 3 | stored as the image node's draw callback; it draws the node's TIM as one sprite through Gs_DrawSpriteDirect |
+| 2026-12-01 | `001E4318` | `CreditsCb_DrawSprites` -> `CreditsCb_UpdateText`, 0 -> 3 | Credits_BindCallbacks stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
+| 2026-12-01 | `001E40D0` | `Credits_ParseHeader` -> `Credits_InitImageNode`, 0 -> 3 | Credits_Run calls it for entries of type 2 (images): it sets the image callbacks, the rectangle keys, the TIM pointer and the uv corners from the entry |
+| 2026-12-01 | `001E4080` | `Credits_BindCallbacks` -> `Credits_InitTextNode`, 1 -> 3 | Credits_Run calls it for entries of type 0 and 1 (texts): it sets the text callbacks, the text pointer and the rectangle and colour keys |
+| 2026-12-01 | `001E4F98` | `Ease_In` -> `Ease_OutQuad`, 1 -> 3 | returns t * (2 - t): fast at the start, slow at the end (quadratic ease-out) |
+| 2026-12-01 | `001E5020` | `Ease_Out` -> `Ease_InQuad`, 1 -> 3 | returns t * t: slow at the start (quadratic ease-in) |
+| 2026-12-01 | `001E5098` | `Ease_InOut` -> `Ease_OutCubic`, 1 -> 3 | returns t * (t * (t - 3) + 3) = 1 - (1 - t)^3 (cubic ease-out) |
+| 2026-12-01 | `001E5128` | `Ease_Smooth` -> `Ease_InCubic`, 1 -> 3 | returns t * t * t (cubic ease-in) |
+| 2026-12-01 | `001E51A8` | `GifTag_SetAd` -> `DmaTag_Set`, 1 -> 3 | writes qwc in bits 0-15 and id in bits 28-30 of a DMA tag; Gs_DrawSpriteDirect passes qwc 10 (the GIF tag, four registers and five vertices that follow) and id 7 (end) |
+| 2026-12-01 | `001D6FE8` | `Mc_GetCardTypeRaw` -> `Mc_GetInfoResult`, 0 -> 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo stores; not the card type |
+| 2026-12-01 | `001D7078` | `Mc_GetFormatRaw` -> `Mc_GetCardType`, 0 -> 2 | returns McState.type[port][slot], the card type sceMcGetInfo reports (2 PS2 card, 3 PocketStation in Mc_GetCardStatus); not the format |
+| 2026-12-01 | `001D70A8` | `Mc_GetState` -> `Mc_GetError`, 1 -> 2 | returns McState.err, the error code each Mc_Step* sets (100 on a failed SDK call); SaveSys compares it with 100 |
 
 ## Functions
 
@@ -2140,11 +2153,11 @@ A certainty change without a rename is logged the same way.
 | `001D6D00` | Mc_Update | 3 | dispatches McState's command to its step function and clears the command when the step ends |
 | `001D6E48` | Mc_GetCardStatus | 2 | turns the card type and sceMcGetInfo result Mc_StepCheck stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
 | `001D6F80` | Mc_Init | 3 |  |
-| `001D6FE8` | Mc_GetCardTypeRaw | 0 |  |
+| `001D6FE8` | Mc_GetInfoResult | 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo stores; not the card type |
 | `001D7008` | Mc_GetFreeClusters | 3 |  |
-| `001D7078` | Mc_GetFormatRaw | 0 |  |
+| `001D7078` | Mc_GetCardType | 2 | returns McState.type[port][slot], the card type sceMcGetInfo reports (2 PS2 card, 3 PocketStation in Mc_GetCardStatus); not the format |
 | `001D7098` | Mc_GetResult | 1 |  |
-| `001D70A8` | Mc_GetState | 1 |  |
+| `001D70A8` | Mc_GetError | 2 | returns McState.err, the error code each Mc_Step* sets (100 on a failed SDK call); SaveSys compares it with 100 |
 | `001D70B8` | Mc_CheckRoom | 2 | compares the free clusters from sceMcGetInfo (less 2) with the size asked for; error 30 when full, 31 when too small |
 | `001D7110` | Pad_Read | 3 | scePadRead into a local buffer; on a good read checks the terminal id and stores the data with the button word inverted |
 | `001D71E0` | Pad_StepRepeat | 3 |  |
@@ -2395,11 +2408,11 @@ A certainty change without a rename is logged the same way.
 | `001E3EC0` | Credits_Run | 1 |  |
 | `001E3FD8` | Credits_AllocNode | 1 |  |
 | `001E4030` | Credits_Alloc | 1 |  |
-| `001E4080` | Credits_BindCallbacks | 1 |  |
-| `001E40D0` | Credits_ParseHeader | 0 |  |
-| `001E41A8` | CreditsCb_DrawImage | 0 |  |
-| `001E4318` | CreditsCb_DrawSprites | 0 |  |
-| `001E4460` | CreditsCb_DrawRect | 0 |  |
+| `001E4080` | Credits_InitTextNode | 3 | Credits_Run calls it for entries of type 0 and 1 (texts): it sets the text callbacks, the text pointer and the rectangle and colour keys |
+| `001E40D0` | Credits_InitImageNode | 3 | Credits_Run calls it for entries of type 2 (images): it sets the image callbacks, the rectangle keys, the TIM pointer and the uv corners from the entry |
+| `001E41A8` | CreditsCb_UpdateImage | 3 | Credits_ParseHeader stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
+| `001E4318` | CreditsCb_UpdateText | 3 | Credits_BindCallbacks stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
+| `001E4460` | CreditsCb_DrawImage | 3 | stored as the image node's draw callback; it draws the node's TIM as one sprite through Gs_DrawSpriteDirect |
 | `001E4518` | CreditsCb_DrawText | 0 |  |
 | `001E48E0` | AlignUpB | 3 |  |
 | `001E4900` | Credits_EvalAnim | 1 |  |
@@ -2408,11 +2421,11 @@ A certainty change without a rename is logged the same way.
 | `001E4C90` | Credits_EvalColor | 1 |  |
 | `001E4D18` | Credits_InterpColor | 0 |  |
 | `001E4F20` | Ease_Linear | 2 |  |
-| `001E4F98` | Ease_In | 1 |  |
-| `001E5020` | Ease_Out | 1 |  |
-| `001E5098` | Ease_InOut | 1 |  |
-| `001E5128` | Ease_Smooth | 1 |  |
-| `001E51A8` | GifTag_SetAd | 1 |  |
+| `001E4F98` | Ease_OutQuad | 3 | returns t * (2 - t): fast at the start, slow at the end (quadratic ease-out) |
+| `001E5020` | Ease_InQuad | 3 | returns t * t: slow at the start (quadratic ease-in) |
+| `001E5098` | Ease_OutCubic | 3 | returns t * (t * (t - 3) + 3) = 1 - (1 - t)^3 (cubic ease-out) |
+| `001E5128` | Ease_InCubic | 3 | returns t * t * t (cubic ease-in) |
+| `001E51A8` | DmaTag_Set | 3 | writes qwc in bits 0-15 and id in bits 28-30 of a DMA tag; Gs_DrawSpriteDirect passes qwc 10 (the GIF tag, four registers and five vertices that follow) and id 7 (end) |
 | `001E51D0` | GifTag_Build | 2 |  |
 | `001E52A8` | GifTag_SetReg | 1 |  |
 | `001E52B8` | Vec4i_Set | 1 |  |

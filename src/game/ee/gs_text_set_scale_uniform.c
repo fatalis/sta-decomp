@@ -1,10 +1,10 @@
 #include "game/ee.h"
 
-void GsText_SetScaleUniform(f32 x) {
-    Vec2 v;
+void GsText_SetScaleUniform(f32 size) {
+    Vec2 scale;
 
-    x /= gs_text->font->height;
-    v.x = x;
-    v.y = x;
-    GsText_SetScale(&v);
+    size /= gs_text->font->height;
+    scale.x = size;
+    scale.y = size;
+    GsText_SetScale(&scale);
 }

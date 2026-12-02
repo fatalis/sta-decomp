@@ -1,13 +1,13 @@
 #include "game/ee.h"
 
-void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *v) {
-    Color t;
-    u32 c;
+void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts) {
+    Color color;
+    u32 packed;
 
-    t = Credits_InterpColor(time, key);
-    c = (t.a << 24) | (t.r << 16) | (t.g << 8) | t.b;
-    v[3].color = c;
-    v[2].color = c;
-    v[1].color = c;
-    v[0].color = c;
+    color = Credits_InterpColor(time, key);
+    packed = (color.a << 24) | (color.r << 16) | (color.g << 8) | color.b;
+    verts[3].color = packed;
+    verts[2].color = packed;
+    verts[1].color = packed;
+    verts[0].color = packed;
 }

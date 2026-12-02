@@ -42,7 +42,7 @@ u8 *Sjis_DecodeChar(u16 *out, u8 *s) {
         if ((u8)(*p - 0x40) >= 0xBD) {
             return p;
         }
-        *out = sjis_table_e0_001F3AE0[row][*p - 0x40];
+        *out = sjis_table_e0[row][*p - 0x40];
         return p + 1;
     }
     *out = *p;

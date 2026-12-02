@@ -17,11 +17,11 @@ s32 Credits_Run(void) {
         }
         switch (entries[i].type) {
         case 2:
-            Credits_ParseHeader(node);
+            Credits_InitImageNode(node);
             break;
         case 0:
         case 1:
-            Credits_BindCallbacks(node);
+            Credits_InitTextNode(node);
             break;
         }
         if (credits_state.nodes == NULL) {

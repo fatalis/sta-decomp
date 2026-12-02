@@ -13,25 +13,25 @@ typedef union {
 } ColorWord;
 
 typedef struct {
-    s32 type[2][4]; /* 0x00 [port][slot] */
-    s32 free[2][4]; /* 0x20 */
-    s32 format[2][4]; /* 0x40 */
-    s32 res[2][4]; /* 0x60 */
-    s32 port; /* 0x80 */
-    s32 slot; /* 0x84 */
-    s32 cmd; /* 0x88 */
-    s32 step; /* 0x8C */
-    s32 status; /* 0x90 */
-    s32 result; /* 0x94 */
-    s32 err; /* 0x98 */
-    s32 retry; /* 0x9C */
-    char *name; /* 0xA0 path or file name */
-    char *path2; /* 0xA4 sceMcChdir's current-directory buffer, the host file a copy reads */
-    u32 size; /* 0xA8 the byte count, or sceMcGetDir's mode */
-    s32 count; /* 0xAC sceMcGetDir's maxent, the copy's byte count (0: the whole file) */
-    sceMcTblGetDir *dir_table; /* 0xB0 */
-    u8 *buf; /* 0xB4 where a read goes */
-    u8 *data; /* 0xB8 what a write sends */
+    s32 type[2][4]; /* [port][slot] */
+    s32 free[2][4];
+    s32 format[2][4];
+    s32 res[2][4];
+    s32 port;
+    s32 slot;
+    s32 cmd;
+    s32 step;
+    s32 status;
+    s32 result;
+    s32 err;
+    s32 retry;
+    char *name; /* path or file name */
+    char *path2; /* sceMcChdir's current-directory buffer, the host file a copy reads */
+    u32 size; /* the byte count, or sceMcGetDir's mode */
+    s32 count; /* sceMcGetDir's maxent, the copy's byte count (0: the whole file) */
+    sceMcTblGetDir *dir_table;
+    u8 *buf; /* where a read goes */
+    u8 *data; /* what a write sends */
 } McState;
 
 /* Codes lo..hi map to glyphs base + (code - lo). */
@@ -164,10 +164,10 @@ void GsText_SetQword(s32 idx, s64 tex0, s64 tex1);
 void GsText_SetPacketBuf(s32 buf, u32 bytes);
 s32 GsText_GetWorkSize(s32 wide_len);
 s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
-void GsText_SetFlag(s32);
+void GsText_SetFlag(s32 on);
 void GsText_SetQueue(s32 base, s32 bytes);
 s32 GsText_GetCount(void);
-int GsText_GlyphSize(u16 x);
+int GsText_GlyphSize(u16 glyph);
 s32 GsText_Begin(void);
 s32 GsText_End(void);
 void GsText_FlushPacket(void);
@@ -182,7 +182,7 @@ s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);
 GsGlyph *GsText_FindGlyph(u16 code);
 s32 GsText_EmitGlyph(GsGlyph *glyph);
 s32 GsText_EmitQuad(GsTextPacket *packet);
-void GsText_EmitTag(GsTextVertex *v);
+void GsText_EmitTag(GsTextVertex *vert);
 void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 v);
 u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr);
 u16 *GsText_ParseHex(u16 *p, u32 *out);
@@ -199,7 +199,7 @@ void GsText_SetItalicSlant(f32 slant);
 void GsText_SetPos(f32 *pos);
 void GsText_GetPos(f32 *pos);
 void GsText_SetScale(Vec2 *scale);
-void GsText_SetScaleUniform(f32 height);
+void GsText_SetScaleUniform(f32 size);
 void GsText_SetRubyScale(Vec2 *scale);
 void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
 /* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
@@ -323,40 +323,40 @@ typedef struct {
     u8 pad_7C[4];
 } CreditsState;
 extern CreditsState credits_state;
-extern u16 credits_cb_draw_text_sdata_00201E68[];
+extern u16 credits_empty_text[];
 typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
 extern CreditsEaseFunc credits_ease_funcs[6];
 typedef struct {
     s32 x0, y0, x1, y1;
 } Rect;
-void Gs_DrawSpriteDirect(Rect *, u32 *, CreditsNode *);
+void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node);
 void *Credits_Alloc(s32 size, s32 align);
-void Credits_BindCallbacks(CreditsNode *);
-void Credits_ParseHeader(CreditsNode *);
+void Credits_InitTextNode(CreditsNode *);
+void Credits_InitImageNode(CreditsNode *);
 s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v);
-void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *v);
+void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts);
 Color Credits_InterpColor(u32 time, CreditsKey *key);
 Vec Credits_InterpRect(u32 time, CreditsKey *key);
 void Credits_Nop(void);
 extern s32 AlignUpB(s32 value, s32 align);
 s32 AlignUp(s32 value, u32 align);
+void CreditsCb_UpdateImage(CreditsNode *node);
 void CreditsCb_DrawImage(CreditsNode *);
-void CreditsCb_DrawRect(CreditsNode *);
-void CreditsCb_DrawSprites(CreditsNode *);
-void CreditsCb_DrawText(CreditsNode *);
+void CreditsCb_UpdateText(CreditsNode *node);
+void CreditsCb_DrawText(CreditsNode *node);
 s32 Credits_Run(void);
-void Credits_SetSpeed(u32);
+void Credits_SetSpeed(u32 speed);
 void Credits_Setup(void);
 s32 Credits_Step(void);
-void Gs_UploadTim(void *, u64 *, u64 *);
+void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1);
 s32 HexDigit(u16 c);
 s32 Mc_GetCardStatus(s32 port, s32 slot);
 s32 Mc_GetFreeClusters(s32 port, s32 slot);
-s32 Mc_GetInfoStatus(s32 n);
+s32 Mc_GetInfoStatus(s32 result);
 s32 Mc_GetResult(void);
-s32 Mc_GetState(void);
+s32 Mc_GetError(void);
 s32 Mc_Init();
-void Mc_SetErrorStatus(s32);
+void Mc_SetErrorStatus(s32 result);
 s32 Mc_StartReadChecked(u32 port, u32 slot, s32 name, s32 buf, s32 size);
 s32 Mc_StepChdir(void);
 s32 Mc_StepCheck(void);
@@ -375,18 +375,18 @@ void Vu0_CopyQword(void *, void *);
 void Vu0_LoadMatrixVf1(Mtx *);
 void Vu0_ProjectToScreen(void *, Vec *);
 CreditsNode *Credits_AllocNode(CreditsEntry *a);
-void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *v, u8 align);
+void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
 s32 Credits_GetWorkSize(s32 arg0);
 s32 Credits_Load(s32 data_in, s32 size);
-f32 Ease_InOut(CreditsKey *key, u32 time);
-f32 Ease_In(CreditsKey *key, u32 time);
+f32 Ease_OutCubic(CreditsKey *key, u32 time);
+f32 Ease_OutQuad(CreditsKey *key, u32 time);
 f32 Ease_Linear(CreditsKey *key, u32 time);
-f32 Ease_Out(CreditsKey *key, u32 time);
-f32 Ease_Smooth(CreditsKey *key, u32 time);
+f32 Ease_InQuad(CreditsKey *key, u32 time);
+f32 Ease_InCubic(CreditsKey *key, u32 time);
 extern const u16 sjis_table_81[31][0xBD];
-extern u16 sjis_table_e0_001F3AE0[11][0xBD];
+extern u16 sjis_table_e0[11][0xBD];
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
-u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);
+u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
 s32 Mc_StartMkdir(u32 port, u32 slot, char *name);
 s32 Mc_StartFormat(u32 port, u32 slot);
@@ -395,12 +395,12 @@ s32 Mc_StartGetDir(
         u32 port, u32 slot, const void *name, s32 mode, s32 max_entries, const void *table);
 s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *c_in, s32 data, u32 e_in);
 s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *c_in, void *d_in, u32 e_in);
-s32 Sjis_ToWide(u16 *d, s32 n, const u8 *s, s32 len);
-u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d);
-extern f32 credits_cb_draw_text_sdata_00201B90;
+s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
+u32 *Vec4i_Set(void *p_in, u32 x, u32 y, u32 z, u32 w);
+extern f32 credits_trail_spacing;
 extern volatile f32 credits_load_sdata_00201B88;
 extern volatile f32 credits_load_sdata_00201B8C;
-extern const f32 gs_text_emit_glyph_sdata_00201B84;
-extern const f32 gs_text_reset_state_sdata_00201B80;
+extern const f32 gs_text_subpixel_bias;
+extern const f32 gs_text_ruby_scale_default;
 s32 Mc_StepWriteChecked(void);
 #endif

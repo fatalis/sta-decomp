@@ -1,29 +1,29 @@
 #include "game/ee.h"
 
-static inline s32 lead(u8 c) {
+static inline s32 Sjis_IsLeadInline(u8 c) {
     return (u8)(c + 0x7F) < 0x1F || (u8)(c + 0x20) < 0xB;
 }
 
-s32 Sjis_Length(u8 *s, s32 n) {
-    u8 *lim = (u8 *)-1;
+s32 Sjis_Length(u8 *s, s32 max_len) {
+    u8 *limit = (u8 *)-1;
     u8 *end;
-    s32 cnt = 0;
-    u16 c;
+    s32 count = 0;
+    u16 code;
 
-    if (n != -1) {
-        lim = s + n;
+    if (max_len != -1) {
+        limit = s + max_len;
     }
-    end = lim - 1;
+    end = limit - 1;
     for (;;) {
-        if (!(s < end || (end == s && !lead(*s)))) {
-            return cnt;
+        if (!(s < end || (end == s && !Sjis_IsLeadInline(*s)))) {
+            return count;
         }
-        s = Sjis_DecodeChar(&c, s);
+        s = Sjis_DecodeChar(&code, s);
         if (s == 0) {
-            return cnt;
+            return count;
         }
-        if (c != 0xFFFF) {
-            cnt++;
+        if (code != 0xFFFF) {
+            count++;
         }
     }
 }

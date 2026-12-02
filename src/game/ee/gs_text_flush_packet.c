@@ -4,15 +4,15 @@
 #define BIT2 0x4000000000000ULL
 
 void GsText_FlushPacket(void) {
-    s32 n = 5;
+    s32 qwc = 5;
 
     if (gs_text->packet_base != 0) {
         if (!(gs_text->u.flags & BIT)) {
-            n = 6;
+            qwc = 6;
         }
         gs_text->cursor.q->q = 0;
-        gs_text->cursor.q->w[0] = n | 0x20000000;
-        gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + n + 1);
+        gs_text->cursor.q->w[0] = qwc | 0x20000000;
+        gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + qwc + 1);
         gs_text->cursor.q++;
         if (!(gs_text->u.flags & BIT)) {
             gs_text->cursor.q->q = 0;

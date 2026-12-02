@@ -1,38 +1,38 @@
 #include "game/ee.h"
 
-static inline s32 lead(u8 c) {
+static inline s32 Sjis_IsLeadInline(u8 c) {
     return (u8)(c + 0x7F) < 0x1F || (u8)(c + 0x20) < 0xB;
 }
 
-s32 Sjis_ToWide(u16 *d, s32 n, const u8 *s, s32 len) {
-    const u8 *lim;
+s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len) {
+    const u8 *limit;
     const u8 *end;
-    s32 cnt = 0;
-    u16 *e;
+    s32 count = 0;
+    u16 *unused;
 
-    lim = len != -1 ? s + len : (u8 *)-1;
+    limit = src_len != -1 ? src + src_len : (u8 *)-1;
     for (;;) {
-        if (!(cnt < n)) {
-            d[n - 1] = 0;
-            return cnt;
+        if (!(count < dst_len)) {
+            dst[dst_len - 1] = 0;
+            return count;
         }
-        end = lim - 1;
-        if (s >= end) {
-            if (end != s) {
-                d[cnt] = 0;
-                return cnt;
+        end = limit - 1;
+        if (src >= end) {
+            if (end != src) {
+                dst[count] = 0;
+                return count;
             }
-            if (lead(*s)) {
-                d[cnt] = 0;
-                return cnt;
+            if (Sjis_IsLeadInline(*src)) {
+                dst[count] = 0;
+                return count;
             }
         }
-        s = Sjis_DecodeChar(&d[cnt], s);
-        if (d[cnt] != 0xFFFF) {
-            cnt++;
+        src = Sjis_DecodeChar(&dst[count], src);
+        if (dst[count] != 0xFFFF) {
+            count++;
         }
-        if (s == 0) {
-            return cnt;
+        if (src == 0) {
+            return count;
         }
     }
 }

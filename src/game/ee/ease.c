@@ -4,34 +4,34 @@ f32 Ease_Linear(CreditsKey *key, u32 time) {
     return (f32)(time - key->time) / (f32)(key[1].time - key->time);
 }
 
-f32 Ease_In(CreditsKey *key, u32 time) {
+f32 Ease_OutQuad(CreditsKey *key, u32 time) {
     f32 t = (f32)(time - key->time) / (f32)(key[1].time - key->time);
 
     return t * (2.0f - t);
 }
 
-f32 Ease_Out(CreditsKey *key, u32 time) {
+f32 Ease_InQuad(CreditsKey *key, u32 time) {
     f32 t = (f32)(time - key->time) / (f32)(key[1].time - key->time);
 
     return t * t;
 }
 
-f32 Ease_InOut(CreditsKey *key, u32 time) {
+f32 Ease_OutCubic(CreditsKey *key, u32 time) {
     f32 t = (f32)(time - key->time) / (f32)(key[1].time - key->time);
 
     return t * (t * (t - 3.0f) + 3.0f);
 }
 
-f32 Ease_Smooth(CreditsKey *key, u32 time) {
+f32 Ease_InCubic(CreditsKey *key, u32 time) {
     f32 t = (f32)(time - key->time) / (f32)(key[1].time - key->time);
 
     return t * (t * t);
 }
 
-CreditsEaseFunc credits_ease_funcs[6] = { Ease_Linear, Ease_In, Ease_Out, Ease_InOut, Ease_Smooth,
-    NULL };
+CreditsEaseFunc credits_ease_funcs[6] = { Ease_Linear, Ease_OutQuad, Ease_InQuad, Ease_OutCubic,
+    Ease_InCubic, NULL };
 
-u16 sjis_table_e0_001F3AE0[11][0xBD] = {
+u16 sjis_table_e0[11][0xBD] = {
     { 0x6F3E, 0x6F13, 0x6EF7, 0x6F86, 0x6F7A, 0x6F78, 0x6F81, 0x6F80, 0x6F6F, 0x6F5B, 0x6FF3,
             0x6F6D, 0x6F82, 0x6F7C, 0x6F58, 0x6F8E, 0x6F91, 0x6FC2, 0x6F66, 0x6FB3, 0x6FA3, 0x6FA1,
             0x6FA4, 0x6FB9, 0x6FC6, 0x6FAA, 0x6FDF, 0x6FD5, 0x6FEC, 0x6FD4, 0x6FD8, 0x6FF1, 0x6FEE,

@@ -4,24 +4,24 @@
 #include "sdk/sifdev.h"
 
 /* Declared in address order (ee-gcc keeps it). */
-static u32 mc_step_write_checked_bss_004B6380;
-static u32 mc_step_write_checked_bss_004B6384;
-static s32 mc_step_write_checked_bss_004B6388;
-static s32 mc_step_read_checked_bss_004B638C;
-static s32 mc_step_read_checked_bss_004B6390;
-static s32 mc_step_read_checked_bss_004B6394;
-static s32 mc_step_read_checked_bss_004B6398;
-static u32 mc_step_write_bss_004B639C;
-static s32 mc_step_write_bss_004B63A0;
-static s32 mc_step_copy_file_bss_004B63A4;
-static s32 mc_step_copy_file_bss_004B63A8;
-static s32 mc_step_copy_file_bss_004B63AC;
-static s32 mc_step_copy_file_bss_004B63B0;
-static s32 mc_step_read_bss_004B63B4;
+static u32 mc_write_file_size;
+static u32 mc_write_pos;
+static s32 mc_write_block_len;
+static s32 mc_read_pos;
+static s32 mc_read_size;
+static s32 mc_read_end_index;
+static s32 mc_read_file_size;
+static u32 mc_write_raw_pos;
+static s32 mc_write_raw_len;
+static s32 mc_copy_host_fd;
+static s32 mc_copy_chunk_len;
+static s32 mc_copy_total;
+static s32 mc_copy_done;
+static s32 mc_read_raw_pos;
 static McState mc_state;
-static s32 mc_step_read_checked_bss_004B6474;
-static u8 mc_bss_004B6478[0x448];
-static sceMcTblGetDir mc_dir_buf_004B68C0[1];
+static s32 mc_fd;
+static u8 mc_block_buf[0x448];
+static sceMcTblGetDir mc_file_entry[1];
 
 s32 Mc_StepGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step) {
     s32 result;
@@ -59,44 +59,44 @@ s32 Mc_StepGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 st
     return step;
 }
 
-s32 Mc_GetInfoStatus(s32 n) {
-    McState *t = &mc_state;
-    s32 i = t->port;
-    s32 j = t->slot;
-    s32 r;
+s32 Mc_GetInfoStatus(s32 result) {
+    McState *mc = &mc_state;
+    s32 port = mc->port;
+    s32 slot = mc->slot;
+    s32 unused;
 
-    if (n >= 0) {
-        if (t->format[i][j] == 0) {
-            return t->type[i][j] != 3 ? 3 : 1;
+    if (result >= 0) {
+        if (mc->format[port][slot] == 0) {
+            return mc->type[port][slot] != 3 ? 3 : 1;
         }
-        return t->type[i][j] == 3;
+        return mc->type[port][slot] == 3;
     }
-    if (n == -1) {
-        return t->type[i][j] == 3 ? 1 : 2;
+    if (result == -1) {
+        return mc->type[port][slot] == 3 ? 1 : 2;
     }
-    if (n == -2) {
-        return t->type[i][j] == 3 ? 1 : 4;
+    if (result == -2) {
+        return mc->type[port][slot] == 3 ? 1 : 4;
     }
-    if (n < -10 || n == -5) {
+    if (result < -10 || result == -5) {
         return 1;
     }
     return 100;
 }
 
-void Mc_SetErrorStatus(s32 a) {
-    if (a >= 0) {
+void Mc_SetErrorStatus(s32 result) {
+    if (result >= 0) {
         mc_state.err = 0;
-    } else if (a == -2) {
+    } else if (result == -2) {
         mc_state.err = 3;
-    } else if (a == -3) {
+    } else if (result == -3) {
         mc_state.err = 30;
-    } else if (a == -4) {
+    } else if (result == -4) {
         mc_state.err = 100;
-    } else if (a == -5) {
+    } else if (result == -5) {
         mc_state.err = 100;
-    } else if (a == -7) {
+    } else if (result == -7) {
         mc_state.err = 100;
-    } else if (a < -10) {
+    } else if (result < -10) {
         mc_state.err = 1;
     } else {
         mc_state.err = 100;
@@ -104,51 +104,51 @@ void Mc_SetErrorStatus(s32 a) {
 }
 
 s32 Mc_StepCheck(void) {
-    McState *t = &mc_state;
-    s32 step = t->step;
-    s32 i = t->port;
-    s32 j = t->slot;
-    s32 r;
-    s32 e;
+    McState *mc = &mc_state;
+    s32 step = mc->step;
+    s32 port = mc->port;
+    s32 slot = mc->slot;
+    s32 result;
+    s32 err;
 
     switch (step) {
     case 0:
-        t->step = 1;
-        t->retry = 0;
+        mc->step = 1;
+        mc->retry = 0;
         break;
     case 1:
-        if (sceMcGetInfo(i, j, &mc_state.type[i][j], &mc_state.free[i][j],
-                    &mc_state.format[i][j]) != 0) {
-            if (t->retry == 2) {
-                t->err = 100;
+        if (sceMcGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
+                    &mc_state.format[port][slot]) != 0) {
+            if (mc->retry == 2) {
+                mc->err = 100;
                 return -10;
             }
-            t->retry++;
+            mc->retry++;
             break;
         }
-        t->step++;
+        mc->step++;
         break;
     case 2:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        t->res[i][j] = r;
-        if (r < 0) {
-            if (t->retry == 2) {
-                t->err = Mc_GetInfoStatus(r);
+        mc->res[port][slot] = result;
+        if (result < 0) {
+            if (mc->retry == 2) {
+                mc->err = Mc_GetInfoStatus(result);
                 return -10;
             }
         } else {
-            t->cmd = 0;
-            e = Mc_GetInfoStatus(r);
-            t->err = e;
-            return e == 0 ? 1 : -10;
+            mc->cmd = 0;
+            err = Mc_GetInfoStatus(result);
+            mc->err = err;
+            return err == 0 ? 1 : -10;
         }
-        t->retry++;
-        t->step--;
+        mc->retry++;
+        mc->step--;
         break;
     default:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.err = 100;
@@ -159,52 +159,52 @@ s32 Mc_StepCheck(void) {
 }
 
 s32 Mc_StepGetDir(void) {
-    McState *t = &mc_state;
-    s32 r;
-    s32 port = t->port;
-    s32 slot = t->slot;
+    McState *mc = &mc_state;
+    s32 result;
+    s32 port = mc->port;
+    s32 slot = mc->slot;
 
-    switch (t->step) {
+    switch (mc->step) {
     case 0:
-        t->step = 1;
-        t->retry = 0;
+        mc->step = 1;
+        mc->retry = 0;
         break;
     case 1:
-        if (sceMcGetDir(port, slot, t->name, t->size, t->count, t->dir_table) != 0) {
-            if (t->retry == 2) {
-                t->cmd = 0;
-                t->err = 100;
+        if (sceMcGetDir(port, slot, mc->name, mc->size, mc->count, mc->dir_table) != 0) {
+            if (mc->retry == 2) {
+                mc->cmd = 0;
+                mc->err = 100;
                 return -1;
             }
-            t->retry++;
+            mc->retry++;
         } else {
-            t->step++;
+            mc->step++;
         }
         break;
     case 2:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r >= 0) {
-                t->result = r;
-                t->err = 0;
-                t->cmd = 0;
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result >= 0) {
+                mc->result = result;
+                mc->err = 0;
+                mc->cmd = 0;
                 return 1;
             }
-            if (t->retry == 2) {
-                if (r == -2) {
-                    t->err = 3;
-                } else if (r == -4) {
-                    t->err = 100;
+            if (mc->retry == 2) {
+                if (result == -2) {
+                    mc->err = 3;
+                } else if (result == -4) {
+                    mc->err = 100;
                 } else {
-                    t->err = 100;
+                    mc->err = 100;
                 }
-                return r;
+                return result;
             }
-            t->retry++;
-            t->step--;
+            mc->retry++;
+            mc->step--;
         }
         break;
     default:
-        if (sceMcSync(1, 0, &r) != 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
             mc_state.err = 100;
             mc_state.cmd = 0;
             return -1;
@@ -218,12 +218,12 @@ const s32 mc_step_write_checked_rodata_001FDE58[0x2] = { 0, 0 };
 
 s32 Mc_StepWriteChecked(void) {
     u8 *source;
-    u32 sourceOffset;
+    u32 source_offset;
     s32 result;
     s32 status;
-    s32 freeClusters;
+    s32 free_clusters;
     s32 bytes;
-    s32 dataStart;
+    s32 data_start;
     s32 used;
     u8 checksum;
     u8 *data;
@@ -235,11 +235,11 @@ s32 Mc_StepWriteChecked(void) {
 
     switch (mc_state.step) {
     case 0:
-        mc_step_read_checked_bss_004B6474 = 0;
-        mc_step_write_checked_bss_004B6384 = 0;
+        mc_fd = 0;
+        mc_write_pos = 0;
         mc_state.step++;
         mc_state.retry = 0;
-        mc_step_write_checked_bss_004B6388 = 0;
+        mc_write_block_len = 0;
         break;
     case 1:
         mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
@@ -269,7 +269,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_state.step++;
         break;
     case 3:
-        if (sceMcGetDir(port, slot, mc_state.name, 0, 1, mc_dir_buf_004B68C0) != 0) {
+        if (sceMcGetDir(port, slot, mc_state.name, 0, 1, mc_file_entry) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 100;
@@ -289,7 +289,7 @@ s32 Mc_StepWriteChecked(void) {
                 if (result == -2) {
                     mc_state.err = 3;
                 } else if (result == -4) {
-                    mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+                    mc_file_entry[0].FileSizeByte = 0;
                     mc_state.step++;
                     break;
                 } else {
@@ -302,33 +302,33 @@ s32 Mc_StepWriteChecked(void) {
             break;
         }
         if (result == 0) {
-            mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+            mc_file_entry[0].FileSizeByte = 0;
         }
         mc_state.step++;
         break;
     case 5: {
-        u32 fileSize;
-        s32 reservedClusters;
+        u32 file_size;
+        s32 reserved_clusters;
 
         k = mc_state.size;
-        fileSize = mc_dir_buf_004B68C0[0].FileSizeByte;
-        freeClusters = ((fileSize + 0x3FF) >> 10) + mc_state.free[port][slot];
-        if (fileSize == 0 && freeClusters < 3) {
+        file_size = mc_file_entry[0].FileSizeByte;
+        free_clusters = ((file_size + 0x3FF) >> 10) + mc_state.free[port][slot];
+        if (file_size == 0 && free_clusters < 3) {
             mc_state.err = 0x1F;
             mc_state.cmd = 0;
             return -6;
         }
         /* First block: 4-byte length and 1,019 data bytes. Each later
          * block holds 1,023 data bytes and another checksum byte. */
-        mc_step_write_checked_bss_004B6380 = mc_state.size + 6;
+        mc_write_file_size = mc_state.size + 6;
         k -= 0x3FB;
         if (k > 0) {
-            mc_step_write_checked_bss_004B6380 += (k + 0x3FE) / 0x3FF;
+            mc_write_file_size += (k + 0x3FE) / 0x3FF;
         }
-        mc_step_write_checked_bss_004B6380 = (mc_step_write_checked_bss_004B6380 + 31) & ~31;
-        k = (mc_step_write_checked_bss_004B6380 + 1023) / 1024;
-        reservedClusters = mc_dir_buf_004B68C0[0].FileSizeByte ? 0 : 2;
-        if (k > freeClusters - reservedClusters) {
+        mc_write_file_size = (mc_write_file_size + 31) & ~31;
+        k = (mc_write_file_size + 1023) / 1024;
+        reserved_clusters = mc_file_entry[0].FileSizeByte ? 0 : 2;
+        if (k > free_clusters - reserved_clusters) {
             mc_state.cmd = 0;
             mc_state.err = 0x1F;
             return -6;
@@ -340,8 +340,8 @@ s32 Mc_StepWriteChecked(void) {
         mc_state.retry = 0;
         mc_state.step++;
     case 10:
-        if (sceMcOpen(port, slot, mc_state.name,
-                    mc_dir_buf_004B68C0[0].FileSizeByte == 0 ? 0x203 : 3) != 0) {
+        if (sceMcOpen(port, slot, mc_state.name, mc_file_entry[0].FileSizeByte == 0 ? 0x203 : 3) !=
+                0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x3D;
@@ -369,13 +369,12 @@ s32 Mc_StepWriteChecked(void) {
             mc_state.step--;
             break;
         }
-        mc_step_read_checked_bss_004B6474 = result;
+        mc_fd = result;
         mc_state.retry = 0;
         mc_state.step++;
         break;
     case 12:
-        status = sceMcSeek(
-                mc_step_read_checked_bss_004B6474, mc_step_write_checked_bss_004B6380 - 0x20, 0);
+        status = sceMcSeek(mc_fd, mc_write_file_size - 0x20, 0);
         if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
@@ -405,10 +404,10 @@ s32 Mc_StepWriteChecked(void) {
         break;
     case 14:
         mc_state.retry = 0;
-        memset(mc_bss_004B6478, 0, 0x20);
+        memset(mc_block_buf, 0, 0x20);
         mc_state.step++;
     case 15:
-        status = sceMcWrite(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x20);
+        status = sceMcWrite(mc_fd, mc_block_buf, 0x20);
         if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
@@ -438,7 +437,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_state.step++;
         break;
     case 17:
-        status = sceMcSeek(mc_step_read_checked_bss_004B6474, 0, 0);
+        status = sceMcSeek(mc_fd, 0, 0);
         if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
@@ -467,28 +466,28 @@ s32 Mc_StepWriteChecked(void) {
         mc_state.step++;
         break;
     case 19:
-        if ((u32)mc_state.size >= mc_step_write_checked_bss_004B6384) {
-            memset(mc_bss_004B6478, 0, 0x420);
-            bytes = mc_state.size - mc_step_write_checked_bss_004B6384;
-            if (mc_step_write_checked_bss_004B6384 == 0) {
-                *(u32 *)mc_bss_004B6478 = mc_state.size;
+        if ((u32)mc_state.size >= mc_write_pos) {
+            memset(mc_block_buf, 0, 0x420);
+            bytes = mc_state.size - mc_write_pos;
+            if (mc_write_pos == 0) {
+                *(u32 *)mc_block_buf = mc_state.size;
                 if (bytes > 0x3FA) {
                     bytes = 0x3FB;
                 }
-                dataStart = 4;
+                data_start = 4;
             } else {
-                dataStart = 0;
+                data_start = 0;
                 if (bytes > 0x3FE) {
                     bytes = 0x3FF;
                 }
             }
-            used = bytes + dataStart;
+            used = bytes + data_start;
             checksum = 0;
             if (bytes != 0) {
-                sourceOffset = mc_step_write_checked_bss_004B6384;
+                source_offset = mc_write_pos;
                 source = mc_state.data;
-                data = mc_bss_004B6478 + dataStart;
-                memcpy(data, source + sourceOffset, bytes);
+                data = mc_block_buf + data_start;
+                memcpy(data, source + source_offset, bytes);
                 if (bytes > 0) {
                     cursor = data;
                     count = bytes;
@@ -498,22 +497,22 @@ s32 Mc_StepWriteChecked(void) {
                         count--;
                     } while (count != 0);
                 }
-                mc_bss_004B6478[used++] = checksum;
+                mc_block_buf[used++] = checksum;
             }
-            if (mc_step_write_checked_bss_004B6384 == 0) {
+            if (mc_write_pos == 0) {
                 if (bytes < 0x3FB) {
-                    mc_bss_004B6478[used++] = 1;
-                    mc_step_write_checked_bss_004B6384 = 1;
+                    mc_block_buf[used++] = 1;
+                    mc_write_pos = 1;
                 }
             } else if (bytes < 0x3FF) {
-                mc_bss_004B6478[used++] = 1;
-                mc_step_write_checked_bss_004B6384++;
+                mc_block_buf[used++] = 1;
+                mc_write_pos++;
             }
-            mc_step_write_checked_bss_004B6384 += bytes;
+            mc_write_pos += bytes;
             if (used & 0x1F) {
                 used = (used & ~0x1F) + 0x20;
             }
-            mc_step_write_checked_bss_004B6388 = used;
+            mc_write_block_len = used;
             mc_state.retry = 0;
             mc_state.step++;
         } else {
@@ -521,8 +520,7 @@ s32 Mc_StepWriteChecked(void) {
         }
         break;
     case 20:
-        status = sceMcWrite(mc_step_read_checked_bss_004B6474, mc_bss_004B6478,
-                mc_step_write_checked_bss_004B6388);
+        status = sceMcWrite(mc_fd, mc_block_buf, mc_write_block_len);
         if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
@@ -552,7 +550,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_state.retry = 0;
         break;
     case 22:
-        status = sceMcClose(mc_step_read_checked_bss_004B6474);
+        status = sceMcClose(mc_fd);
         if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
@@ -584,14 +582,14 @@ s32 Mc_StepWriteChecked(void) {
         if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (mc_step_read_checked_bss_004B6474 < 0) {
+        if (mc_fd < 0) {
             goto fail;
         }
         mc_state.retry = 0;
         mc_state.step++;
         break;
     case 101:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x3D;
@@ -619,34 +617,34 @@ fail:
 }
 
 s32 Mc_StepReadChecked(void) {
-    s32 r;
-    s32 v;
+    s32 result;
+    s32 status;
     s32 port = mc_state.port;
     s32 slot = mc_state.slot;
     s32 max;
     s32 len;
     s32 i;
-    u8 sum;
-    s32 d;
-    s32 a;
-    s32 x;
+    u8 checksum;
+    s32 last;
+    s32 aligned;
+    s32 rest;
 
     switch (mc_state.step) {
     case 0:
-        mc_step_read_checked_bss_004B6474 = -1;
+        mc_fd = -1;
         mc_state.step++;
         mc_state.retry = 0;
-        mc_step_read_checked_bss_004B638C = 0;
+        mc_read_pos = 0;
     case 1:
-        v = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
+        status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
                 &mc_state.format[port][slot], mc_state.status);
-        mc_state.status = v;
-        if (v > 0) {
+        mc_state.status = status;
+        if (status > 0) {
             break;
         }
-        v = Mc_GetInfoStatus(v);
-        mc_state.err = v;
-        if (v != 0) {
+        status = Mc_GetInfoStatus(status);
+        mc_state.err = status;
+        if (status != 0) {
             mc_state.cmd = 0;
             return -10;
         }
@@ -675,29 +673,29 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 3:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
-                    Mc_SetErrorStatus(r);
+                    Mc_SetErrorStatus(result);
                     if (mc_state.err == 100) {
                         mc_state.err = 0x47;
                     }
                     mc_state.cmd = 0;
-                    return r;
+                    return result;
                 } else {
                     mc_state.retry++;
                     mc_state.step--;
                 }
             } else {
-                mc_step_read_checked_bss_004B6474 = r;
+                mc_fd = result;
                 mc_state.retry = 0;
                 mc_state.step++;
             }
         }
         break;
     case 4:
-        v = sceMcRead(mc_step_read_checked_bss_004B6474, &mc_step_read_checked_bss_004B6390, 4);
-        if (v != 0) {
+        status = sceMcRead(mc_fd, &mc_read_size, 4);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 mc_state.step = 100;
@@ -709,8 +707,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 5:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
                     mc_state.err = 0x47;
                     mc_state.step = 100;
@@ -724,23 +722,22 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 6:
-        x = mc_step_read_checked_bss_004B6390;
-        mc_step_read_checked_bss_004B6398 = x + 6;
-        x -= 0x3FB;
-        if (x > 0) {
-            mc_step_read_checked_bss_004B6398 += (x + 0x3FE) / 0x3FF;
+        rest = mc_read_size;
+        mc_read_file_size = rest + 6;
+        rest -= 0x3FB;
+        if (rest > 0) {
+            mc_read_file_size += (rest + 0x3FE) / 0x3FF;
         }
-        a = (mc_step_read_checked_bss_004B6398 + 0x1F) & ~0x1F;
-        d = mc_step_read_checked_bss_004B6398 - 1;
+        aligned = (mc_read_file_size + 0x1F) & ~0x1F;
+        last = mc_read_file_size - 1;
         mc_state.step++;
-        mc_step_read_checked_bss_004B6398 = a;
-        mc_step_read_checked_bss_004B6394 = d - a + 0x20;
+        mc_read_file_size = aligned;
+        mc_read_end_index = last - aligned + 0x20;
         mc_state.retry = 0;
         break;
     case 7:
-        v = sceMcSeek(
-                mc_step_read_checked_bss_004B6474, mc_step_read_checked_bss_004B6398 - 0x20, 0);
-        if (v != 0) {
+        status = sceMcSeek(mc_fd, mc_read_file_size - 0x20, 0);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 mc_state.step = 100;
@@ -752,8 +749,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 8:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
                     mc_state.err = 0x47;
                     mc_state.step = 100;
@@ -768,8 +765,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 9:
-        v = sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x20);
-        if (v != 0) {
+        status = sceMcRead(mc_fd, mc_block_buf, 0x20);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 mc_state.step = 100;
@@ -781,8 +778,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 10:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
                     mc_state.err = 0x47;
                     mc_state.step = 100;
@@ -791,7 +788,7 @@ s32 Mc_StepReadChecked(void) {
                     mc_state.step--;
                 }
             } else {
-                if (mc_bss_004B6478[mc_step_read_checked_bss_004B6394] != 1) {
+                if (mc_block_buf[mc_read_end_index] != 1) {
                     mc_state.err = 0x47;
                     mc_state.step = 100;
                 } else {
@@ -802,8 +799,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 11:
-        v = sceMcSeek(mc_step_read_checked_bss_004B6474, 4, 0);
-        if (v != 0) {
+        status = sceMcSeek(mc_fd, 4, 0);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 mc_state.step = 100;
@@ -815,8 +812,8 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 12:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
                     mc_state.err = 0x47;
                     mc_state.step = 100;
@@ -826,15 +823,15 @@ s32 Mc_StepReadChecked(void) {
                 }
             } else {
                 mc_state.step++;
-                memset(mc_bss_004B6478, 0, 0x400);
+                memset(mc_block_buf, 0, 0x400);
                 mc_state.retry = 0;
             }
         }
         break;
     case 13:
-        len = mc_step_read_checked_bss_004B638C == 0 ? 0x3FC : 0x400;
-        v = sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, len);
-        if (v != 0) {
+        len = mc_read_pos == 0 ? 0x3FC : 0x400;
+        status = sceMcRead(mc_fd, mc_block_buf, len);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 mc_state.step = 100;
@@ -846,45 +843,43 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 14:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
-                    if (r == -2) {
+                    if (result == -2) {
                         mc_state.err = 3;
-                    } else if (r < -10) {
+                    } else if (result < -10) {
                         mc_state.err = 1;
                     } else {
                         mc_state.err = 0x47;
                     }
-                    mc_state.status = r;
+                    mc_state.status = result;
                     mc_state.step = 100;
                 } else {
                     mc_state.retry++;
                     mc_state.step--;
                 }
             } else {
-                max = mc_step_read_checked_bss_004B638C ? 0x3FF : 0x3FB;
-                len = mc_step_read_checked_bss_004B6390 - mc_step_read_checked_bss_004B638C;
+                max = mc_read_pos ? 0x3FF : 0x3FB;
+                len = mc_read_size - mc_read_pos;
                 if (max < len) {
                     len = max;
                 }
                 if (len != 0) {
-                    sum = 0;
+                    checksum = 0;
                     for (i = 0; i < len; i++) {
-                        sum += ~mc_bss_004B6478[i];
+                        checksum += ~mc_block_buf[i];
                     }
-                    if (sum == mc_bss_004B6478[len]) {
-                        if (mc_state.size < (u32)mc_step_read_checked_bss_004B6390) {
-                            len = mc_state.size - mc_step_read_checked_bss_004B638C;
+                    if (checksum == mc_block_buf[len]) {
+                        if (mc_state.size < (u32)mc_read_size) {
+                            len = mc_state.size - mc_read_pos;
                         } else {
-                            len = mc_step_read_checked_bss_004B6390 -
-                                  mc_step_read_checked_bss_004B638C;
+                            len = mc_read_size - mc_read_pos;
                         }
                         if (max < len) {
                             len = max;
                         }
-                        memcpy((void *)(mc_state.buf + mc_step_read_checked_bss_004B638C),
-                                mc_bss_004B6478, len);
+                        memcpy((void *)(mc_state.buf + mc_read_pos), mc_block_buf, len);
                         if (len < max) {
                             mc_state.step++;
                             break;
@@ -896,7 +891,7 @@ s32 Mc_StepReadChecked(void) {
                         break;
                     }
                 }
-                mc_step_read_checked_bss_004B638C += len;
+                mc_read_pos += len;
                 mc_state.retry = 0;
                 mc_state.step--;
             }
@@ -907,7 +902,7 @@ s32 Mc_StepReadChecked(void) {
         mc_state.step++;
         break;
     case 16:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x47;
@@ -919,12 +914,12 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 17:
-        if (sceMcSync(1, 0, &r) != 0) {
-            if (r < 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result < 0) {
                 if (mc_state.retry == 2) {
                     mc_state.cmd = 0;
                     mc_state.err = 0x47;
-                    return r;
+                    return result;
                 }
                 mc_state.retry++;
                 mc_state.step--;
@@ -936,7 +931,7 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 100:
-        if (mc_step_read_checked_bss_004B6474 < 0) {
+        if (mc_fd < 0) {
             mc_state.cmd = 0;
             return -100;
         }
@@ -944,7 +939,7 @@ s32 Mc_StepReadChecked(void) {
         mc_state.step++;
         break;
     case 101:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
                 return -1;
@@ -955,7 +950,7 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) != 0) {
+        if (sceMcSync(1, 0, &result) != 0) {
             mc_state.cmd = 0;
             return -200;
         }
@@ -965,32 +960,32 @@ s32 Mc_StepReadChecked(void) {
 }
 
 s32 Mc_StepWrite(void) {
-    s32 i = mc_state.port;
-    s32 j = mc_state.slot;
-    s32 r;
-    s32 n;
-    s32 k;
+    s32 port = mc_state.port;
+    s32 slot = mc_state.slot;
+    s32 result;
+    s32 free_clusters;
+    s32 reserved_clusters;
 
     switch (mc_state.step) {
     case 0:
-        mc_step_read_checked_bss_004B6474 = 0;
-        mc_step_write_bss_004B639C = 0;
+        mc_fd = 0;
+        mc_write_raw_pos = 0;
         mc_state.step++;
         break;
     case 1: {
-        s32 e;
-        s32 e2;
+        s32 info;
+        s32 err;
 
-        e = Mc_StepGetInfo(i, j, &mc_state.type[i][j], &mc_state.free[i][j], &mc_state.format[i][j],
-                mc_state.status);
-        mc_state.status = e;
-        if (e > 0) {
+        info = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
+                &mc_state.format[port][slot], mc_state.status);
+        mc_state.status = info;
+        if (info > 0) {
             break;
         }
-        e2 = Mc_GetInfoStatus(e);
-        mc_state.err = e2;
-        if (e2 != 0) {
-            if (e2 == 100) {
+        err = Mc_GetInfoStatus(info);
+        mc_state.err = err;
+        if (err != 0) {
+            if (err == 100) {
                 mc_state.err = 0x3D;
             }
             mc_state.cmd = 0;
@@ -1000,7 +995,7 @@ s32 Mc_StepWrite(void) {
         break;
     }
     case 2:
-        if (mc_state.type[i][j] != 2) {
+        if (mc_state.type[port][slot] != 2) {
             mc_state.cmd = 0;
             mc_state.err = 0x3D;
             return -4;
@@ -1009,7 +1004,7 @@ s32 Mc_StepWrite(void) {
         mc_state.step++;
         break;
     case 3:
-        if (sceMcGetDir(i, j, mc_state.name, 0, 1, mc_dir_buf_004B68C0) != 0) {
+        if (sceMcGetDir(port, slot, mc_state.name, 0, 1, mc_file_entry) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 100;
@@ -1021,43 +1016,43 @@ s32 Mc_StepWrite(void) {
         }
         break;
     case 4:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                if (r == -2) {
+                if (result == -2) {
                     mc_state.err = 3;
-                } else if (r == -4) {
-                    mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+                } else if (result == -4) {
+                    mc_file_entry[0].FileSizeByte = 0;
                     mc_state.step++;
                     break;
                 } else {
                     mc_state.err = 100;
                 }
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
             break;
         }
-        if (r == 0) {
-            mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+        if (result == 0) {
+            mc_file_entry[0].FileSizeByte = 0;
         }
         mc_state.step++;
         break;
     case 5:
-        n = ((mc_dir_buf_004B68C0[0].FileSizeByte + 0x3FF) >> 10) + mc_state.free[i][j];
-        if (mc_dir_buf_004B68C0[0].FileSizeByte == 0 && n < 3) {
+        free_clusters = ((mc_file_entry[0].FileSizeByte + 0x3FF) >> 10) + mc_state.free[port][slot];
+        if (mc_file_entry[0].FileSizeByte == 0 && free_clusters < 3) {
             mc_state.cmd = 0;
             mc_state.err = 0x1F;
             return -6;
         }
-        k = 2;
-        if (mc_dir_buf_004B68C0[0].FileSizeByte != 0) {
-            k = 0;
+        reserved_clusters = 2;
+        if (mc_file_entry[0].FileSizeByte != 0) {
+            reserved_clusters = 0;
         }
-        if ((u32)(n - k) < (mc_state.size + 0x3FF) >> 10) {
+        if ((u32)(free_clusters - reserved_clusters) < (mc_state.size + 0x3FF) >> 10) {
             mc_state.cmd = 0;
             mc_state.err = 0x3D;
             return -0x65;
@@ -1066,7 +1061,7 @@ s32 Mc_StepWrite(void) {
         mc_state.step = 8;
         break;
     case 8:
-        if (sceMcOpen(i, j, mc_state.name, mc_dir_buf_004B68C0[0].FileSizeByte == 0 ? 0x203 : 3) !=
+        if (sceMcOpen(port, slot, mc_state.name, mc_file_entry[0].FileSizeByte == 0 ? 0x203 : 3) !=
                 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
@@ -1079,12 +1074,12 @@ s32 Mc_StepWrite(void) {
         }
         break;
     case 9:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                Mc_SetErrorStatus(r);
+                Mc_SetErrorStatus(result);
                 if (mc_state.err == 100) {
                     mc_state.err = 0x3D;
                 }
@@ -1096,20 +1091,19 @@ s32 Mc_StepWrite(void) {
             }
             break;
         }
-        mc_step_read_checked_bss_004B6474 = r;
+        mc_fd = result;
         mc_state.step++;
         break;
     case 10:
-        mc_step_write_bss_004B63A0 = mc_state.size - mc_step_write_bss_004B639C;
-        if (mc_step_write_bss_004B63A0 > 0x400) {
-            mc_step_write_bss_004B63A0 = 0x400;
+        mc_write_raw_len = mc_state.size - mc_write_raw_pos;
+        if (mc_write_raw_len > 0x400) {
+            mc_write_raw_len = 0x400;
         }
         mc_state.retry = 0;
         mc_state.step++;
         break;
     case 11:
-        if (sceMcWrite(mc_step_read_checked_bss_004B6474,
-                    mc_state.data + mc_step_write_bss_004B639C, mc_step_write_bss_004B63A0) != 0) {
+        if (sceMcWrite(mc_fd, mc_state.data + mc_write_raw_pos, mc_write_raw_len) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.status = -1;
                 mc_state.step = 100;
@@ -1121,11 +1115,11 @@ s32 Mc_StepWrite(void) {
         }
         break;
     case 12:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
-            if (mc_state.retry == 2 || r == -8) {
+        if (result < 0) {
+            if (mc_state.retry == 2 || result == -8) {
                 mc_state.status = -1;
                 mc_state.step = 100;
             } else {
@@ -1135,15 +1129,15 @@ s32 Mc_StepWrite(void) {
             break;
         }
         mc_state.retry = 0;
-        mc_step_write_bss_004B639C += r;
-        if (mc_step_write_bss_004B639C >= mc_state.size) {
+        mc_write_raw_pos += result;
+        if (mc_write_raw_pos >= mc_state.size) {
             mc_state.step++;
         } else {
             mc_state.step = 10;
         }
         break;
     case 13:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.status = -1;
                 mc_state.step = 100;
@@ -1155,14 +1149,14 @@ s32 Mc_StepWrite(void) {
         }
         break;
     case 14:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.cmd = 0;
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x3D;
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
@@ -1171,7 +1165,7 @@ s32 Mc_StepWrite(void) {
         mc_state.err = 0x3E;
         return 1;
     case 100:
-        if (mc_step_read_checked_bss_004B6474 >= 0) {
+        if (mc_fd >= 0) {
             mc_state.retry = 0;
             mc_state.step++;
             break;
@@ -1180,7 +1174,7 @@ s32 Mc_StepWrite(void) {
         mc_state.cmd = 0;
         return -999;
     case 101:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x3D;
@@ -1192,7 +1186,7 @@ s32 Mc_StepWrite(void) {
         }
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.err = 0x3D;
@@ -1204,40 +1198,40 @@ s32 Mc_StepWrite(void) {
 
 s32 Mc_StepCopyFile(void) {
     s32 step = mc_state.step;
-    s32 j = mc_state.slot;
-    s32 i = mc_state.port;
-    s8 buf[0x40];
-    s32 r;
-    s32 e;
-    s32 n;
+    s32 slot = mc_state.slot;
+    s32 port = mc_state.port;
+    s8 path[0x40];
+    s32 result;
+    s32 err;
+    s32 free_clusters;
     s32 fd;
-    s32 w;
-    s32 k;
+    s32 status;
+    s32 reserved_clusters;
 
     switch (step) {
     case 0:
-        mc_step_read_checked_bss_004B6474 = 0;
-        mc_step_copy_file_bss_004B63AC = 0;
-        mc_step_copy_file_bss_004B63B0 = 0;
+        mc_fd = 0;
+        mc_copy_total = 0;
+        mc_copy_done = 0;
         mc_state.step++;
         mc_state.retry = 0;
         break;
     case 1:
-        mc_state.status = Mc_StepGetInfo(i, j, &mc_state.type[i][j], &mc_state.free[i][j],
-                &mc_state.format[i][j], mc_state.status);
+        mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
+                &mc_state.free[port][slot], &mc_state.format[port][slot], mc_state.status);
         if (mc_state.status > 0) {
             break;
         }
-        e = Mc_GetInfoStatus(mc_state.status);
-        mc_state.err = e;
-        if (e != 0) {
+        err = Mc_GetInfoStatus(mc_state.status);
+        mc_state.err = err;
+        if (err != 0) {
             mc_state.cmd = 0;
             return -10;
         }
         mc_state.step++;
         break;
     case 2:
-        if (mc_state.type[i][j] != 2) {
+        if (mc_state.type[port][slot] != 2) {
             mc_state.cmd = 0;
             mc_state.err = 0x3D;
             return -4;
@@ -1245,7 +1239,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 3:
-        if (sceMcGetDir(i, j, mc_state.name, 0, 1, mc_dir_buf_004B68C0) != 0) {
+        if (sceMcGetDir(port, slot, mc_state.name, 0, 1, mc_file_entry) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 100;
@@ -1257,54 +1251,54 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 4:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                if (r == -2) {
+                if (result == -2) {
                     mc_state.err = 3;
-                } else if (r == -4) {
-                    mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+                } else if (result == -4) {
+                    mc_file_entry[0].FileSizeByte = 0;
                     mc_state.step++;
                     break;
                 } else {
                     mc_state.err = 100;
                 }
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
             break;
         }
-        if (r == 0) {
-            mc_dir_buf_004B68C0[0].FileSizeByte = 0;
+        if (result == 0) {
+            mc_file_entry[0].FileSizeByte = 0;
         }
         mc_state.step++;
         break;
     case 5:
-        n = (mc_dir_buf_004B68C0[0].FileSizeByte + 0x3FF) / 1024 + mc_state.free[i][j];
-        if (mc_dir_buf_004B68C0[0].FileSizeByte == 0 && n < 3) {
+        free_clusters = (mc_file_entry[0].FileSizeByte + 0x3FF) / 1024 + mc_state.free[port][slot];
+        if (mc_file_entry[0].FileSizeByte == 0 && free_clusters < 3) {
             mc_state.cmd = 0;
             mc_state.err = 0x1F;
             return -6;
         }
-        strcpy(buf, mc_state.path2);
-        fd = sceOpen(buf, 1);
-        mc_step_copy_file_bss_004B63A4 = fd;
+        strcpy(path, mc_state.path2);
+        fd = sceOpen(path, 1);
+        mc_copy_host_fd = fd;
         if (fd < 0) {
             mc_state.cmd = 0;
             mc_state.err = 0x3D;
             return fd;
         }
         if (mc_state.count != 0) {
-            mc_step_copy_file_bss_004B63AC = mc_state.count;
+            mc_copy_total = mc_state.count;
         } else {
-            mc_step_copy_file_bss_004B63AC = sceLseek(fd, 0, 2);
-            sceLseek(mc_step_copy_file_bss_004B63A4, 0, 0);
+            mc_copy_total = sceLseek(fd, 0, 2);
+            sceLseek(mc_copy_host_fd, 0, 0);
         }
-        k = mc_dir_buf_004B68C0[0].FileSizeByte != 0 ? 0 : 2;
-        if (n - k < (mc_step_copy_file_bss_004B63AC + 0x3FF) / 1024) {
+        reserved_clusters = mc_file_entry[0].FileSizeByte != 0 ? 0 : 2;
+        if (free_clusters - reserved_clusters < (mc_copy_total + 0x3FF) / 1024) {
             mc_state.err = 0x3D;
             mc_state.cmd = 0;
             return -0x65;
@@ -1313,7 +1307,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state.retry = 0;
         break;
     case 8:
-        if (sceMcOpen(i, j, mc_state.name, mc_dir_buf_004B68C0[0].FileSizeByte == 0 ? 0x203 : 3) !=
+        if (sceMcOpen(port, slot, mc_state.name, mc_file_entry[0].FileSizeByte == 0 ? 0x203 : 3) !=
                 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
@@ -1326,12 +1320,12 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 9:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                Mc_SetErrorStatus(r);
+                Mc_SetErrorStatus(result);
                 if (mc_state.err == 100) {
                     mc_state.err = 0x3D;
                 }
@@ -1343,12 +1337,11 @@ s32 Mc_StepCopyFile(void) {
             mc_state.step--;
             break;
         }
-        mc_step_read_checked_bss_004B6474 = r;
+        mc_fd = result;
         mc_state.step++;
         break;
     case 10:
-        if ((mc_step_copy_file_bss_004B63A8 =
-                            sceRead(mc_step_copy_file_bss_004B63A4, mc_bss_004B6478, 0x400)) <= 0) {
+        if ((mc_copy_chunk_len = sceRead(mc_copy_host_fd, mc_block_buf, 0x400)) <= 0) {
             mc_state.step = 13;
             break;
         }
@@ -1356,9 +1349,8 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 11:
-        w = sceMcWrite(
-                mc_step_read_checked_bss_004B6474, mc_bss_004B6478, mc_step_copy_file_bss_004B63A8);
-        if (w != 0) {
+        status = sceMcWrite(mc_fd, mc_block_buf, mc_copy_chunk_len);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.status = -1;
                 mc_state.step = 100;
@@ -1370,11 +1362,11 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 12:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
-            if (mc_state.retry != 2 && r != -8) {
+        if (result < 0) {
+            if (mc_state.retry != 2 && result != -8) {
                 mc_state.retry++;
                 mc_state.step--;
                 break;
@@ -1384,20 +1376,20 @@ s32 Mc_StepCopyFile(void) {
             break;
         }
         mc_state.retry = 0;
-        mc_step_copy_file_bss_004B63B0 += mc_step_copy_file_bss_004B63A8;
-        if (mc_step_copy_file_bss_004B63B0 < mc_step_copy_file_bss_004B63AC) {
+        mc_copy_done += mc_copy_chunk_len;
+        if (mc_copy_done < mc_copy_total) {
             mc_state.step -= 2;
             break;
         }
         mc_state.step++;
         break;
     case 13:
-        sceClose(mc_step_copy_file_bss_004B63A4);
+        sceClose(mc_copy_host_fd);
         mc_state.step++;
         break;
     case 14:
-        w = sceMcClose(mc_step_read_checked_bss_004B6474);
-        if (w != 0) {
+        status = sceMcClose(mc_fd);
+        if (status != 0) {
             if (mc_state.retry == 2) {
                 mc_state.status = -1;
                 mc_state.step = 100;
@@ -1409,14 +1401,14 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 15:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x3D;
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
@@ -1426,10 +1418,10 @@ s32 Mc_StepCopyFile(void) {
         mc_state.cmd = 0;
         return 1;
     case 100:
-        if (mc_step_copy_file_bss_004B63A4 != 0) {
-            sceClose(mc_step_copy_file_bss_004B63A4);
+        if (mc_copy_host_fd != 0) {
+            sceClose(mc_copy_host_fd);
         }
-        if (mc_step_read_checked_bss_004B6474 < 0) {
+        if (mc_fd < 0) {
             mc_state.err = 0x3D;
             mc_state.cmd = 0;
             return -999;
@@ -1437,7 +1429,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state.retry = 0;
         break;
     case 101:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x3D;
@@ -1449,7 +1441,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state.step++;
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.err = 0x3D;
@@ -1461,37 +1453,37 @@ s32 Mc_StepCopyFile(void) {
 
 s32 Mc_StepRead(void) {
     s32 step = mc_state.step;
-    s32 j = mc_state.slot;
-    s32 i = mc_state.port;
-    s32 r;
-    s32 e;
+    s32 slot = mc_state.slot;
+    s32 port = mc_state.port;
+    s32 result;
+    s32 err;
 
     switch (step) {
     case 0:
-        mc_step_read_checked_bss_004B6474 = 0;
-        mc_step_read_bss_004B63B4 = 0;
+        mc_fd = 0;
+        mc_read_raw_pos = 0;
         mc_state.step++;
         mc_state.retry = 0;
     case 1:
-        mc_state.status = Mc_StepGetInfo(i, j, &mc_state.type[i][j], &mc_state.free[i][j],
-                &mc_state.format[i][j], mc_state.status);
+        mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
+                &mc_state.free[port][slot], &mc_state.format[port][slot], mc_state.status);
         if (mc_state.status > 0) {
             break;
         }
-        e = Mc_GetInfoStatus(mc_state.status);
-        mc_state.err = e;
-        if (e != 0) {
+        err = Mc_GetInfoStatus(mc_state.status);
+        mc_state.err = err;
+        if (err != 0) {
             mc_state.cmd = 0;
             return -10;
         }
-        if (mc_state.type[i][j] != 2) {
+        if (mc_state.type[port][slot] != 2) {
             mc_state.step = 100;
             break;
         }
         mc_state.step++;
         break;
     case 2:
-        if (sceMcOpen(i, j, mc_state.name, 1) != 0) {
+        if (sceMcOpen(port, slot, mc_state.name, 1) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.step = 100;
                 break;
@@ -1502,34 +1494,34 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 3:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                Mc_SetErrorStatus(r);
+                Mc_SetErrorStatus(result);
                 if (mc_state.err == 100) {
                     mc_state.err = 0x47;
                 }
                 mc_state.step = 100;
                 mc_state.status = -1;
                 mc_state.cmd = 0;
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
             break;
         }
-        mc_step_read_checked_bss_004B6474 = r;
+        mc_fd = result;
         mc_state.step++;
         break;
     case 4:
-        memset(mc_bss_004B6478, 0, 0x400);
+        memset(mc_block_buf, 0, 0x400);
         mc_state.retry = 0;
         mc_state.step++;
         break;
     case 5:
-        if (sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x400) != 0) {
+        if (sceMcRead(mc_fd, mc_block_buf, 0x400) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.step = 100;
                 break;
@@ -1540,12 +1532,12 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 6:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
-                mc_state.status = r;
+                mc_state.status = result;
                 mc_state.step = 100;
                 break;
             }
@@ -1554,14 +1546,14 @@ s32 Mc_StepRead(void) {
             break;
         }
         mc_state.retry = 0;
-        if (mc_state.size < mc_step_read_bss_004B63B4 + r) {
-            r = mc_state.size - mc_step_read_bss_004B63B4;
-            memcpy(mc_state.buf + mc_step_read_bss_004B63B4, mc_bss_004B6478, r);
+        if (mc_state.size < mc_read_raw_pos + result) {
+            result = mc_state.size - mc_read_raw_pos;
+            memcpy(mc_state.buf + mc_read_raw_pos, mc_block_buf, result);
             mc_state.step--;
             break;
         }
-        memcpy(mc_state.buf + mc_step_read_bss_004B63B4, mc_bss_004B6478, r);
-        mc_step_read_bss_004B63B4 += r;
+        memcpy(mc_state.buf + mc_read_raw_pos, mc_block_buf, result);
+        mc_read_raw_pos += result;
         mc_state.step++;
         break;
     case 7:
@@ -1569,7 +1561,7 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 8:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x47;
@@ -1581,14 +1573,14 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 9:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.cmd = 0;
-        if (r < 0) {
+        if (result < 0) {
             if (mc_state.retry == 2) {
                 mc_state.err = 0x47;
-                return r;
+                return result;
             }
             mc_state.retry++;
             mc_state.step--;
@@ -1597,7 +1589,7 @@ s32 Mc_StepRead(void) {
         mc_state.err = 0x48;
         return 1;
     case 100:
-        if (mc_step_read_checked_bss_004B6474 < 0) {
+        if (mc_fd < 0) {
             mc_state.err = 0x47;
             mc_state.cmd = 0;
             return mc_state.status;
@@ -1606,7 +1598,7 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 101:
-        if (sceMcClose(mc_step_read_checked_bss_004B6474) != 0) {
+        if (sceMcClose(mc_fd) != 0) {
             if (mc_state.retry == 2) {
                 mc_state.cmd = 0;
                 mc_state.err = 0x47;
@@ -1617,7 +1609,7 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
         mc_state.err = 0x47;
@@ -1628,41 +1620,41 @@ s32 Mc_StepRead(void) {
 }
 
 s32 Mc_StepFormat(void) {
-    McState *p = &mc_state;
-    s32 a = p->port;
-    s32 b = p->slot;
-    s32 res;
+    McState *mc = &mc_state;
+    s32 port = mc->port;
+    s32 slot = mc->slot;
+    s32 result;
 
-    switch (p->step) {
+    switch (mc->step) {
     case 0:
-        p->step = 1;
-        p->retry = 0;
+        mc->step = 1;
+        mc->retry = 0;
         break;
     case 1:
-        if (sceMcFormat(a, b) != 0) {
-            if (p->retry == 2) {
-                p->err = 0x32;
+        if (sceMcFormat(port, slot) != 0) {
+            if (mc->retry == 2) {
+                mc->err = 0x32;
                 return -10;
             }
-            p->retry++;
+            mc->retry++;
         } else {
-            p->step++;
+            mc->step++;
         }
         break;
     case 2:
-        if (sceMcSync(1, 0, &res) != 0) {
-            if (res == 0) {
-                p->cmd = 0;
-                p->err = 0x34;
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result == 0) {
+                mc->cmd = 0;
+                mc->err = 0x34;
                 return 1;
             }
-            if (p->retry == 2) {
-                p->cmd = 0;
-                p->err = 0x32;
-                return res;
+            if (mc->retry == 2) {
+                mc->cmd = 0;
+                mc->err = 0x32;
+                return result;
             }
-            p->retry++;
-            p->step--;
+            mc->retry++;
+            mc->step--;
         }
         break;
     default:
@@ -1672,7 +1664,7 @@ s32 Mc_StepFormat(void) {
 }
 
 s32 Mc_StepChdir(void) {
-    s32 r;
+    s32 result;
     s32 port = mc_state.port;
     s32 slot = mc_state.slot;
 
@@ -1693,22 +1685,22 @@ s32 Mc_StepChdir(void) {
         }
         break;
     case 2:
-        if (sceMcSync(1, 0, &r) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (r == 0) {
+        if (result == 0) {
             mc_state.cmd = 0;
             mc_state.err = 0;
             return 1;
         }
         if (mc_state.retry == 2) {
             mc_state.cmd = 0;
-            if (r == -2) {
+            if (result == -2) {
                 mc_state.err = 3;
             } else {
                 mc_state.err = 100;
             }
-            return r;
+            return result;
         }
         mc_state.retry++;
         mc_state.step--;
@@ -1718,41 +1710,41 @@ s32 Mc_StepChdir(void) {
 }
 
 s32 Mc_StepMkdir(void) {
-    McState *m = &mc_state;
-    s32 res;
-    s32 a = m->port;
-    s32 b = m->slot;
+    McState *mc = &mc_state;
+    s32 result;
+    s32 port = mc->port;
+    s32 slot = mc->slot;
 
-    switch (m->step) {
+    switch (mc->step) {
     case 0:
-        m->step = 1;
-        m->retry = 0;
+        mc->step = 1;
+        mc->retry = 0;
         break;
     case 1:
-        if (sceMcMkdir(a, b, m->name) != 0) {
-            if (m->retry == 2) {
-                m->err = 100;
+        if (sceMcMkdir(port, slot, mc->name) != 0) {
+            if (mc->retry == 2) {
+                mc->err = 100;
                 return -10;
             }
-            m->retry++;
+            mc->retry++;
         } else {
-            m->step++;
+            mc->step++;
         }
         break;
     case 2:
-        if (sceMcSync(1, 0, &res) != 0) {
-            if (res == 0) {
-                m->err = 0;
-                m->cmd = 0;
+        if (sceMcSync(1, 0, &result) != 0) {
+            if (result == 0) {
+                mc->err = 0;
+                mc->cmd = 0;
                 return 1;
             }
-            if (m->retry == 2) {
-                m->cmd = 0;
-                m->err = 100;
-                return res;
+            if (mc->retry == 2) {
+                mc->cmd = 0;
+                mc->err = 100;
+                return result;
             }
-            m->retry++;
-            m->step--;
+            mc->retry++;
+            mc->step--;
         }
         break;
     }
@@ -1760,58 +1752,58 @@ s32 Mc_StepMkdir(void) {
 }
 
 s32 Mc_StepFindFile(void) {
-    McState *m;
-    s32 st;
-    s32 res;
-    s32 x, y;
+    McState *mc;
+    s32 step;
+    s32 result;
+    s32 port, slot;
 
-    m = &mc_state;
-    st = m->step;
-    x = m->port;
-    y = m->slot;
-    switch (st) {
+    mc = &mc_state;
+    step = mc->step;
+    port = mc->port;
+    slot = mc->slot;
+    switch (step) {
     case 0:
-        m->step = 1;
-        m->retry = 0;
+        mc->step = 1;
+        mc->retry = 0;
         break;
     case 1:
-        if (sceMcGetDir(x, y, m->name, 0, 1, mc_dir_buf_004B68C0) != 0) {
-            if (m->retry == 2) {
-                m->cmd = 0;
-                m->err = 100;
+        if (sceMcGetDir(port, slot, mc->name, 0, 1, mc_file_entry) != 0) {
+            if (mc->retry == 2) {
+                mc->cmd = 0;
+                mc->err = 100;
                 return -1;
             }
-            m->retry++;
+            mc->retry++;
             break;
         }
-        m->step++;
+        mc->step++;
         break;
     case 2:
-        if (sceMcSync(1, 0, &res) == 0) {
+        if (sceMcSync(1, 0, &result) == 0) {
             break;
         }
-        if (res < 0) {
-            if (m->retry == 2) {
-                if (res == -2) {
-                    m->err = 3;
-                } else if (res == -4) {
-                    m->err = 100;
+        if (result < 0) {
+            if (mc->retry == 2) {
+                if (result == -2) {
+                    mc->err = 3;
+                } else if (result == -4) {
+                    mc->err = 100;
                 } else {
-                    m->err = 100;
+                    mc->err = 100;
                 }
-                return res;
+                return result;
             }
-            m->retry++;
-            m->step--;
+            mc->retry++;
+            mc->step--;
             break;
         }
-        if (res > 0) {
-            m->err = 0x2E;
+        if (result > 0) {
+            mc->err = 0x2E;
         }
-        if (res == 0) {
-            m->err = 0x2D;
+        if (result == 0) {
+            mc->err = 0x2D;
         }
-        m->cmd = 0;
+        mc->cmd = 0;
         return 1;
     default:
         return 0;
@@ -2168,10 +2160,10 @@ s32 Mc_GetCardStatus(s32 port, s32 slot) {
 }
 
 s32 Mc_Init(void) {
-    s32 r = sceMcInit();
+    s32 result = sceMcInit();
     s32 i;
 
-    if (r == 0) {
+    if (result == 0) {
         mc_state.cmd = 0;
         mc_state.step = 0;
         for (i = 0; i < 4; i++) {
@@ -2179,10 +2171,10 @@ s32 Mc_Init(void) {
             mc_state.res[1][i] = 0;
         }
     }
-    return r;
+    return result;
 }
 
-int Mc_GetCardTypeRaw(int port, int slot) {
+int Mc_GetInfoResult(int port, int slot) {
     return mc_state.res[port][slot];
 }
 
@@ -2202,7 +2194,7 @@ s32 Mc_GetFreeClusters(s32 port, s32 slot) {
     return free_clusters;
 }
 
-int Mc_GetFormatRaw(int port, int slot) {
+int Mc_GetCardType(int port, int slot) {
     return mc_state.type[port][slot];
 }
 
@@ -2210,7 +2202,7 @@ s32 Mc_GetResult(void) {
     return mc_state.result;
 }
 
-s32 Mc_GetState(void) {
+s32 Mc_GetError(void) {
     return mc_state.err;
 }
 

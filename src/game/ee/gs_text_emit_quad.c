@@ -3,15 +3,15 @@
 #define BIT (0x8000ULL << 33)
 
 s32 GsText_EmitQuad(GsTextPacket *packet) {
-    s32 n;
+    s32 qwc;
 
-    n = 0xC;
+    qwc = 0xC;
     if (!(gs_text->u.flags & BIT)) {
-        n = 0xD;
+        qwc = 0xD;
     }
     *(s128 *)gs_text->cursor.w = 0;
-    gs_text->cursor.w[0] = n | 0x20000000;
-    gs_text->cursor.w[1] = (s32)(gs_text->cursor.w + n * 4 + 4);
+    gs_text->cursor.w[0] = qwc | 0x20000000;
+    gs_text->cursor.w[1] = (s32)(gs_text->cursor.w + qwc * 4 + 4);
     gs_text->cursor.w += 4;
     if (!(gs_text->u.flags & BIT)) {
         *(s128 *)gs_text->cursor.w = 0;

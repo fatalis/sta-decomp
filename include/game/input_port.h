@@ -86,7 +86,7 @@ typedef struct PadState {
 
 extern PadState pad_state;
 
-s32 Pad_Read(PadPort *port, s32 port_no, s32 slot);
+s32 Pad_Read(PadPort *pad, s32 port, s32 slot);
 void Pad_StepRepeat(PadPort *pad);
 
 extern InputPort input_ports[2];

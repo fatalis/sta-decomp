@@ -1,6 +1,6 @@
 #include "game/ee.h"
 
-void Credits_ParseHeader(CreditsNode *node) {
+void Credits_InitImageNode(CreditsNode *node) {
     CreditsEntry *entry = node->entry;
     u8 *rect_keys;
     u8 *tim;
@@ -8,8 +8,8 @@ void Credits_ParseHeader(CreditsNode *node) {
 
     rect_keys = (u8 *)entry + (s32)entry->keys[0];
     tim = (u8 *)entry + entry->data_offset;
-    node->update = CreditsCb_DrawImage;
-    node->draw = CreditsCb_DrawRect;
+    node->update = CreditsCb_UpdateImage;
+    node->draw = CreditsCb_DrawImage;
     node->hidden = 1;
     node->rect_keys = rect_keys;
     node->data.tim = tim;

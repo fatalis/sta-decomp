@@ -14,7 +14,7 @@ typedef union {
     u32 words[4];
 } UvPacket;
 
-static inline void setRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
+static inline void Credits_SetRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
     struct {
         ScreenPoint first, last;
         /* The zero-size aggregate boundary preserves ee-gcc's float
@@ -27,10 +27,10 @@ static inline void setRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
     memcpy(rect, &corners, sizeof(*rect));
 }
 
-void CreditsCb_DrawRect(CreditsNode *node) {
+void CreditsCb_DrawImage(CreditsNode *node) {
     Rect rect;
 
-    setRect(&rect, node->u.image.position[0].x, node->u.image.position[0].y,
+    Credits_SetRect(&rect, node->u.image.position[0].x, node->u.image.position[0].y,
             node->u.image.position[3].x, node->u.image.position[3].y);
     {
         UvPacket uv;

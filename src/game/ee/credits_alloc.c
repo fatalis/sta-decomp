@@ -1,11 +1,11 @@
 #include "game/ee.h"
 
 void *Credits_Alloc(s32 size, s32 align) {
-    s32 p = credits_state.heap;
+    s32 ptr = credits_state.heap;
 
     if (align != 0) {
-        p = AlignUpB(p, 0x10);
+        ptr = AlignUpB(ptr, 0x10);
     }
-    credits_state.heap = p + size;
-    return (void *)p;
+    credits_state.heap = ptr + size;
+    return (void *)ptr;
 }
