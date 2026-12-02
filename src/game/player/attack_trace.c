@@ -174,7 +174,7 @@ static s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit
     for (i = 0; i < a->part_count; i++) {
         seg = (s8 *)&a->parts[i];
         ai = a->part_defs[i];
-        if (!ai->unk_2D.f.b5) {
+        if (!ai->unk_2D_5) {
             continue;
         }
         if (a->id != 0 && ai->kind == 1) {

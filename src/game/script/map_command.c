@@ -1441,7 +1441,7 @@ void MapCmd_GetPlayerFlag(ScriptCmd *a) {
     ActorCtl *t = Player_GetBodyState();
 
     if (t) {
-        *p = t->unk_3A1.f.b5;
+        *p = t->running;
     } else {
         *p = 0;
     }

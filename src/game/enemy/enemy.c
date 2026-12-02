@@ -7,7 +7,7 @@
 void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
     f32 v = a->enemy.unk_08[5];
 
-    if (((ActorBody *)a->body)->ctl.base->unk_120.f.b1) {
+    if (((ActorBody *)a->body)->ctl.base->unk_120_1) {
         v += d;
         if (!(v < 1.0f)) {
             v = 1.0f;
@@ -688,5 +688,5 @@ s32 Enemy_Get5B0m1(Actor *arg0) {
 }
 
 u32 Enemy_GetPartFlagU(Actor *o, u8 i) {
-    return o->part_defs[i]->unk_2D.f.b1;
+    return o->part_defs[i]->unk_2D_1;
 }

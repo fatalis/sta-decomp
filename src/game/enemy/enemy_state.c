@@ -51,7 +51,7 @@ s32 Ent_IsNull0(void *arg0_in) {
 s32 Enemy_IsBusy(Actor *o) {
     u8 r = 0;
 
-    r |= ((Actor *)o)->body->ctl.base->unk_120.f.b0;
+    r |= ((Actor *)o)->body->ctl.base->dead;
     r |= o->unk_5A1_5;
     r |= o->enemy.unk_6_3;
     return r;
@@ -64,11 +64,11 @@ void Enemy_Set5A1b5(Actor *o, u8 v) {
 }
 
 void Enemy_SetDeadFlag(Actor *o, u8 v) {
-    o->body->ctl.base->unk_120.f.b1 = v;
+    o->body->ctl.base->unk_120_1 = v;
 }
 
 s32 Enemy_IsDead(Actor *arg0) {
-    return arg0->body->ctl.base->unk_120.b & 1;
+    return arg0->body->ctl.base->dead;
 }
 
 s32 Enemy_Get6B9(Actor *arg0) {
@@ -94,12 +94,10 @@ void Enemy_IncCounter6B8(Actor *o) {
 }
 
 void Enemy_Kill(Actor *a, s32 d) {
-    Flags8 *f = &a->body->ctl.base->unk_120;
-
-    if (!f->f.b0) {
-        f->f.b0 = 1;
+    if (!a->body->ctl.base->dead) {
+        a->body->ctl.base->dead = 1;
         EnemyScr_Event2017OnDeath(a, d);
-        if (a->body->ctl.base->unk_120.f.b0) {
+        if (a->body->ctl.base->dead) {
             if (!a->enemy.unk_3_6) {
                 Enemy_DropItems(a);
             }
@@ -231,7 +229,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
         }
         a->enemy.unk_10A = neg;
         Enemy_HidePart(a, k);
-        if ((*pp)->unk_2D.f.b1) {
+        if ((*pp)->unk_2D_1) {
             a->enemy.unk_0_0 = 1;
             EnemyScr_Event2010(a);
         }
@@ -240,7 +238,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
         b0 = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         b1 = (MdlFrame *)((s32)h->data + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->unk_2A].parent].m.m[3].x, a->enemy.unk_59);
-        if (p->unk_2D.f.b2) {
+        if (p->unk_2D_2) {
             Enemy_ScatterPart(a, k);
         } else {
             Enemy_HidePart(a, k);

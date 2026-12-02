@@ -731,8 +731,8 @@ static void Enemy_InitBody(Actor *a0) {
         t = (u16 *)a0->def;
         b = (ActorBody *)a0->body;
         b->hp = *t;
-        b->unk_120.f.b0 = 0;
-        b->unk_120.f.b1 = 0;
+        b->dead = 0;
+        b->unk_120_1 = 0;
         memset(&b->area, 0, 0x60);
         memset(b->unk_144, 0, 0x28);
         for (i = 0; i < (u32)a0->part_count; i++) {
@@ -832,14 +832,14 @@ void Enemy_LoadSfx(Actor *o) {
         ActorPartDef *d = o->part_defs[i];
 
         e = &o->parts[i];
-        if (d->sfxId) {
-            e->sfx = load(o, d->sfxId, &flag);
+        if (d->sfx_id) {
+            e->sfx = load(o, d->sfx_id, &flag);
             e->unk_160.f.b1 = flag;
         }
     }
     if (o->def->has_effects) {
         q = o->body;
-        q->unk_120_mid = 0;
+        q->effects_loaded = 0;
         for (i = 0; i < 8; i++) {
             id = o->def->effects[i].sfx_id;
             if (id) {
@@ -855,7 +855,7 @@ void Enemy_LoadSfx(Actor *o) {
                     }
                 }
                 q->effects[i] = r;
-                q->unk_120_mid |= (u16)(flag << i);
+                q->effects_loaded |= (u16)(flag << i);
             }
         }
     }
@@ -898,7 +898,7 @@ void Enemy_Spawn(Actor **pp) {
     for (i = 0; i < a->part_count; i++) {
         e = ((ActorPartDef **)a)[i + 0x12D];
         ent = &a->parts[i];
-        switch (e->unk_2C & 7) {
+        switch (e->kind) {
         case 1:
             b->unk_B4 = e->unk_2A;
             b->unk_B6 = i;
@@ -1027,10 +1027,10 @@ void EnemyData_Parse(Actor **a0, MdlRes **a1) {
         e = (ActorPartDef *)(base + tbl[k]);
         for (m = e->unk_2A; m < e->unk_2A + e->unk_2B; m++) {
             o->unk_9A[0][m] = k;
-            if (e->unk_2D.f.b4) {
+            if (e->unk_2D_4) {
                 o->unk_9A[1][m] = (u8)k;
             }
-            if (e->unk_2D.f.b5) {
+            if (e->unk_2D_5) {
                 o->unk_9A[2][m] = k;
             }
             if (e->value) {

@@ -721,7 +721,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, CollSweepHit *a3)
     }
     for (i = 0; i < n; i++) {
         e = Enemy_GetPartValue(a2, i);
-        if (!e->unk_2D.f.b5) {
+        if (!e->unk_2D_5) {
             continue;
         }
         if (e->kind == 2) {

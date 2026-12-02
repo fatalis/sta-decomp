@@ -333,7 +333,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
     }
     for (j = 0; j < (u32)a->part_count; j++) {
         e = Enemy_GetPartValue(a, j);
-        if (e->unk_2D.f.b5) {
+        if (e->unk_2D_5) {
             sceVu0CopyVector(&s->parts[j].unk_20.m[0], &s->parts[j].unk_0);
             sceVu0CopyVector(&s->parts[j].unk_20.m[1], &s->parts[j].unk_10);
             g = &s->parts[j];

@@ -5,7 +5,7 @@
 #include "sdk/math.h"
 
 u64 Player_GetFlag521b5(void) {
-    return (u64)((s64)player_sbss_002022E4->body->ctl.unk_3A1.b << 0x3A) >> 0x3F;
+    return player_sbss_002022E4->body->ctl.running;
 }
 
 void Player_GetRightVector(f32 *v) {

@@ -73,78 +73,28 @@ typedef struct ActorCtl {
     s8 magic_gauge; /* 0x397 filled at a rate from the ring's MP cost and Concentration */
     s16 attack_gauge_timer;
     s16 magic_gauge_timer;
-    union { /* 0x39C */
-        struct {
-            u8 unk_39C;
-            union {
-                struct {
-                    u8 d0 : 4;
-                    u8 d4 : 1;
-                    u8 d5 : 3;
-                };
-                u8 unk_39D;
-            };
-            union {
-                struct {
-                    u16 e0 : 6;
-                    u16 e6 : 6;
-                    u16 e12 : 1;
-                    u16 e13 : 3;
-                };
-                struct {
-                    u8 unk_39E;
-                    u8 f0 : 4;
-                    u8 f4 : 1;
-                    u8 f5 : 3;
-                };
-            };
-        };
-        struct {
-            u32 w0 : 8;
-            u32 w8 : 5;
-            u32 w13 : 1;
-            u32 w14 : 4;
-            u32 w18 : 4;
-            u32 w22 : 6;
-            u32 w28 : 4;
-        };
-    };
-    union { /* 0x3A0 */
-        struct {
-            u16 g0 : 7;
-            u16 g7 : 6;
-            u16 g13 : 3;
-        };
-        struct {
-            Flags8 unk_3A0;
-            union {
-                Flags8 unk_3A1;
-                struct {
-                    u8 h0 : 5;
-                    u8 h5 : 1;
-                    u8 h6 : 1;
-                    u8 h7 : 1;
-                };
-                struct {
-                    u8 hlo : 5;
-                    u8 hmid : 1;
-                    u8 hhi : 2;
-                };
-                struct {
-                    u8 h06 : 7;
-                    u8 h067 : 1;
-                };
-            };
-        };
-    };
-    union { /* 0x3A2 */
-        Flags8 unk_3A2;
-        struct {
-            u8 i0 : 5;
-            u8 i5 : 2;
-            u8 i7 : 1;
-        };
-    };
+    u32 weapon_type : 8; /* 0x39C Item_GetType of the weapon in hand */
+    u32 unk_39D_0 : 4;
+    u32 unk_39D_4 : 1;
+    u32 pickup_put_back : 1; /* the picked item is put back, not taken */
+    u32 pickup_reach : 4; /* frames of the hand moving to the item, up to 15 */
+    u32 pickup_return : 4; /* frames of the hand coming back */
+    u32 slide_time : 6; /* Player_UpdateSlide runs while it is non-zero */
+    u32 unk_39F_4 : 1;
+    u32 unk_39F_5 : 3;
+    u16 unk_3A0_0 : 1; /* 0x3A0 Player_UpdateFall runs while it is set */
+    u16 unk_3A0_1 : 6;
+    u16 air_time : 6; /* frames since the ground was touched, up to 63 */
+    u16 running : 1;
+    u16 unk_3A1_6 : 1;
+    u16 on_ladder : 1;
+    u8 on_ground : 1; /* 0x3A2 */
+    u8 look_at_pending : 1; /* Camera_SetPosition's look_at waits for Camera_LookAt */
+    u8 step_se_played : 1;
+    u8 unk_3A2_3 : 1;
+    u8 unk_3A2_4 : 1;
+    u8 ranged_kind : 2; /* 0 none, 1 ranged weapon, 2 sniper rifle */
+    u8 unk_3A2_7 : 1;
     u8 unk_3A3;
     f32 unk_3A4;
     struct MemPoolBlock *textures; /* 0x3A8 the texture archive Player_LoadModel loads */
@@ -169,25 +119,21 @@ typedef struct ActorCtl {
     f32 unk_3D0;
     u8 unk_3D4;
     u8 unk_3D5;
-    union {
-        Flags8 unk_3D6;
-        struct {
-            u8 unk_3D6_lo : 4;
-            u8 unk_3D6_hi : 4;
-        };
-    };
-    union {
-        Flags8 unk_3D7;
-        struct {
-            u8 k0 : 1;
-            u8 k1 : 2;
-            u8 k3 : 5;
-        };
-    };
+    u8 unk_3D6_0 : 1; /* 0x3D6 */
+    u8 unk_3D6_1 : 1;
+    u8 unk_3D6_2 : 1;
+    u8 unk_3D6_3 : 1;
+    u8 unk_3D6_4 : 1;
+    u8 unk_3D6_5 : 1;
+    u8 unk_3D6_6 : 1;
+    u8 unk_3D6_7 : 1;
+    u8 unk_3D7_0 : 1;
+    u8 unk_3D7_1 : 2;
+    u8 unk_3D7_3 : 5;
     u8 pad_3D8[0x8];
     u16 unk_3E0[8];
     Vec unk_3F0;
-    u8 pad_400[0x10];
+    Vec look_at;
     s32 unk_410;
     struct Obj3D *unk_414;
     u16 weight; /* 0x418 carried, in tenths */
@@ -236,17 +182,10 @@ typedef struct ActorBody {
     s32 unk_110;
     s32 unk_114;
     u8 pad_118[0x8];
-    union {
-        Flags8 unk_120;
-        struct {
-            u16 unk_120_lo : 2;
-            u16 unk_120_mid : 8;
-        };
-        struct {
-            u8 : 2;
-            u8 unk_120_hi : 6;
-        };
-    };
+    u16 dead : 1; /* 0x120 Enemy_Kill sets it, Enemy_IsDead reads it */
+    u16 unk_120_1 : 1;
+    u16 effects_loaded : 8; /* bit i: effects[i] was spawned from a loaded effect */
+    u16 unk_121_2 : 6;
     u8 pad_122[0x2];
     struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
@@ -391,35 +330,17 @@ typedef struct {
     u8 unk_28[2];
     u8 unk_2A;
     u8 unk_2B;
-    union {
-        struct {
-            union {
-                u8 unk_2C;
-                struct {
-                    u8 kind : 3;
-                    u8 k3 : 3;
-                    u8 k6 : 2;
-                };
-                struct {
-                    u8 kindB : 3;
-                    u8 k3B : 5;
-                };
-            };
-            union {
-                Flags8 unk_2D;
-                struct {
-                    u8 l0 : 5;
-                    u8 l5 : 1;
-                    u8 l6 : 2;
-                };
-            };
-        };
-        struct {
-            u32 y0 : 14;
-            u32 sfxId : 10;
-            u32 y24 : 8;
-        };
-    };
+    u32 kind : 3; /* 0x02C */
+    u32 unk_2C_3 : 3;
+    u32 unk_2C_6 : 2;
+    u32 unk_2D_0 : 1;
+    u32 unk_2D_1 : 1;
+    u32 unk_2D_2 : 1;
+    u32 unk_2D_3 : 1;
+    u32 unk_2D_4 : 1;
+    u32 unk_2D_5 : 1;
+    u32 sfx_id : 10; /* the part's effect (Enemy_LoadSfx); 0 for none */
+    u32 unk_2F : 8;
     ActorStats stats; /* 0x030 */
     MdlDrawMode draw_mode;
     u8 unk_64[0x3C];

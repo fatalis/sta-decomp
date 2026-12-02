@@ -34,7 +34,7 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
     for (i = 0; i < a2->part_count; i++) {
         rec = &a2->parts[i];
         e = ((u8 **)a2)[i + 0x4B4 / 4];
-        if (((ActorPartDef *)e)->unk_2D.f.b5) {
+        if (((ActorPartDef *)e)->unk_2D_5) {
             if (a2->id != 0 && (e[0x2C] & 7) == 1) {
                 continue;
             }

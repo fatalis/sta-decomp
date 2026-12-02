@@ -437,7 +437,7 @@ void Player_ApplyEquipVisualB(ActorCtl *a0) {
 
     v = PlayerData_Get();
     t = Item_GetTable();
-    if (cls_Player_ApplyEquipVisualB(a0->unk_39C) == 0) {
+    if (cls_Player_ApplyEquipVisualB(a0->weapon_type) == 0) {
         idx = v->equip[v->flags.b & 1];
         if (idx == -1 || idx == 0) {
             h = (u16)3;
@@ -624,7 +624,7 @@ void Player_AddHp(s32 d) {
             Menu_SetSubMode(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
             o->unk_41E = 0;
-            o->unk_3A2.f.b4 = 1;
+            o->unk_3A2_4 = 1;
         }
     }
 }
@@ -804,7 +804,7 @@ void Player_RecalcStats(s32 hands) {
     id = getid(s->flags.b & 1);
     tbl = Item_GetTable();
     idx = (s16)id;
-    q->unk_39C = (idx == -1) ? 0 : tbl[idx].type;
+    q->weapon_type = (idx == -1) ? 0 : tbl[idx].type;
 }
 
 void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
