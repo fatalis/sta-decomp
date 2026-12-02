@@ -245,9 +245,6 @@ src/game/entity/projectile_find.c
 src/game/entity/proj_find_enemy_in_cone.c
 src/game/map/map_line.c
 src/game/entity/projectile_target.c
-src/game/data/fx_proc_data.c
-src/game/effect/fx_proc_random.c
-src/game/effect/fx_proc_chase_enemy.c
 src/game/effect/fx_proc.c
 src/game/core/object.c
 src/game/data/load_buf.c

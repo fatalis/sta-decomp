@@ -10,6 +10,327 @@
 #include "game/math.h"
 #include "game/player.h"
 #include "sdk/libvu0.h"
+#include "actor.h"
+#include "game/fx.h"
+
+FxProcFlags fx_proc_flags_001F1E60[0x20] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+    { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 1 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+    { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 3 }, { 3 }, { 0 }, { 0 }, { 0 }, { 0 } };
+
+FxProc fx_proc_table_001F1EA0[29] = { { FxProc_InitAtOrigin, FxProc_NopC, FxProc_NopA },
+    { FxProc_InitAtOrigin, FxProc_NopB, FxProc_NopA },
+    { FxProc_InitSeekCone, FxProc_SeekEnemyInCone, FxProc_NopA },
+    { FxProc_InitTowardEnemy, FxProc_MoveToward, FxProc_NopA },
+    { FxProc_AimAtBestTarget, FxProc_NopC, FxProc_NopA },
+    { FxProc_SlideOnSurface, FxProc_StopAtWall, FxProc_NopA },
+    { FxProc_AimAtEnemyCone, FxProc_NopC, FxProc_NopA },
+    { FxProc_RandomJitter, FxProc_NopC, FxProc_NopA },
+    { FxProc_SetDone, FxProc_ScaleByDistance, FxProc_NopA },
+    { FxProc_RandomWander, FxProc_NopC, FxProc_NopA },
+    { FxProc_AttachRotatedB, FxProc_AttachRotated, FxProc_NopA },
+    { FxProc_SnapToGround, FxProc_SpawnTimed, FxProc_NopA },
+    { FxProc_TrackEnemyBone, FxProc_PullTowardEnemy, FxProc_NopA },
+    { FxProc_InitHoming, FxProc_HomingProjectile, FxProc_ReleaseChild },
+    { FxProc_AimAlongGround, FxProc_NopC, FxProc_NopA },
+    { FxProc_RandomRingPos, FxProc_NopC, FxProc_NopA },
+    { FxProc_SeekNearestEnemy, FxProc_FollowPlayer, FxProc_NopA },
+    { FxProc_InitLight, FxProc_UpdateLight, FxProc_StopLight },
+    { FxProc_InitAtOrigin, FxProc_SplashDamage, FxProc_NopA },
+    { FxProc_ScatterAround, FxProc_NopC, FxProc_NopA },
+    { FxProc_RandomBounce, FxProc_DropToGround, FxProc_NopA },
+    { FxProc_InitAreaDamage, FxProc_AreaDamageWrap, FxProc_NopA },
+    { FxProc_InitAtOrigin, FxProc_FireAtTarget, FxProc_NopA },
+    { FxProc_InitChase, FxProc_ChaseEnemy, FxProc_NopA },
+    { FxProc_InitAtOrigin, FxProc_SpawnRandomChild, FxProc_NopA },
+    { FxProc_FollowEnemy, FxProc_NopC, FxProc_NopA },
+    { FxProc_RandomSpin, FxProc_OrientToVelocity, FxProc_NopA },
+    { Proj_Update, Proj_UpdateHoming, Proj_ReleaseEffect },
+    { Proj_AttachToBoneB, Proj_AttachToBone, FxProc_NopA } };
+
+Vec D_001F2000 = { 0.0f, 980.0f };
+
+void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
+    Vec A;
+    Vec D;
+    Vec C;
+    Vec B;
+    Vec E;
+    Mtx M;
+    f32 spd;
+    f32 rx;
+    f32 d;
+    f32 l;
+    f32 s;
+    f32 ry;
+    f32 kB0;
+    f32 rz;
+    f32 a;
+    f32 t;
+    f32 y;
+    f32 kE;
+    f32 kD;
+
+    spd = sqrtf(sceVu0InnerProduct(&o->vel, &o->vel));
+    kE = 0.0125663718f * *(volatile f32 *)&o->unk_B0.z;
+    kD = 18.849556f * *(volatile f32 *)&o->unk_B0.y;
+    kB0 = o->unk_B0.x;
+    sceVu0Normalize(&A, &o->vel);
+    B = D_001F2000;
+    sceVu0ScaleVector(&C, &B, dt);
+    l = spd + sqrtf(sceVu0InnerProduct(&C, &C));
+    d = sceVu0InnerProduct(&A, &o->m.m[1]);
+    s = (0.0f < d) ? 1.0f : -1.0f;
+    sceVu0ScaleVector(&D, &o->m.m[1], -1.0f * s * (kB0 * (l * fabsf(d))));
+    l = spd + sqrtf(sceVu0InnerProduct(&C, &C));
+    d = sceVu0InnerProduct(&A, &o->m.m[2]);
+    s = (0.0f < d) ? 1.0f : -1.0f;
+    ry = s * (l * kE);
+    d = sceVu0InnerProduct(&matrix_from_data_001F2140, &o->m.m[1]);
+    s = (0.0f < d) ? -1.0f : 1.0f;
+    rz = s * (kD * fabsf(d));
+    sceVu0AddVector(&o->vel, &o->vel, &C);
+    sceVu0AddVector(&o->vel, &o->vel, &D);
+    sceVu0ScaleVector(&E, &o->vel, dt);
+    sceVu0AddVector(&o->pos, &E, &o->pos);
+    rx = 0.0f;
+    a = rx * dt;
+    sceVu0RotMatrixY(&M, &matrix_from_data_001F2170, WRAP(a));
+    sceVu0MulMatrix(&o->m, &o->m, &M);
+    y = ry + rz;
+    sceVu0RotMatrixX(&M, &matrix_from_data_001F2170, WRAP(y * dt));
+    sceVu0MulMatrix(&o->m, &o->m, &M);
+    sceVu0RotMatrixZ(&M, &matrix_from_data_001F2170, WRAP(a));
+    sceVu0MulMatrix(&o->m, &o->m, &M);
+}
+
+#define RND() (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF))
+
+void FxProc_RandomSpin(FxParticle *o) {
+    f32 a;
+    f32 b;
+
+    a = o->unk_50.x;
+    b = o->unk_60[0];
+    o->unk_B0.x = b + b * (-a + (a + a) * RND());
+    a = o->unk_50.y;
+    b = o->unk_60[1];
+    o->unk_B0.y = b + b * (-a + (a + a) * RND());
+    a = o->unk_50.z;
+    b = o->unk_60[2];
+    o->unk_B0.z = b + b * (-a + (a + a) * RND());
+    if (o->unk_60[3] == 1.0f) {
+        sceVu0RotMatrixX(&o->m, &matrix_from_data_001F2170, WRAP(TWO_PI * RND()));
+        sceVu0RotMatrixY(&o->m, &o->m, WRAP(TWO_PI * RND()));
+        sceVu0ScaleVector(&o->vel, &o->m.m[2], sqrtf(sceVu0InnerProduct(&o->vel, &o->vel)));
+    }
+}
+
+void FxProc_FollowEnemy(FxParticle *o) {
+    Vec c;
+    Vec b;
+    Vec a;
+    Mtx m;
+    s32 it;
+    u16 id;
+    Actor *p;
+
+    it = 0;
+    id = (u32)o->unk_60[0];
+    do {
+        p = ActorList_Next(&it);
+    } while (p != NULL && p->id != id);
+    if (p != NULL) {
+        o->unk_B0.z = Enemy_GetCurrentParamIdx(p);
+    } else {
+        o->unk_B0.z = 0.0f;
+    }
+    sceVu0AddVector(&a, p != NULL ? &p->body->m.m[3] : &matrix_from_data_001F2160, &o->unk_50);
+    if (o->local) {
+        Fx_GetWorldMatrix(o, &m);
+        sceVu0CopyVector(&b, &m.m[3]);
+    } else {
+        sceVu0CopyVector(&b, &o->pos);
+    }
+    sceVu0SubVector(&c, &a, &b);
+    Mtx_LookDir(&o->m, c.x, c.y, c.z);
+}
+
+void FxProc_SpawnRandomChild(FxParticle *o, f32 dt) {
+    Mtx m;
+    s32 spawn;
+    FxEmitter *e;
+    s32 id;
+    s8 *p;
+
+    spawn = 0;
+    if (0.0f != o->unk_60[0] && (*(FxInstance *volatile *)&o->inst)->b2) {
+        if (0.0f == o->time) {
+            if (o->unk_60[1]) {
+                e = o->inst->emitters[o->node];
+                {
+                    f32 a = o->unk_60[1] * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF));
+
+                    o->unk_B0.x = 0.033333335f * (a * (f32)(u32)e->period);
+                }
+                o->unk_B0.y = 0.0f;
+            } else {
+                spawn = 1;
+            }
+        }
+        if (o->unk_60[1] && !o->unk_B0.y && o->unk_B0.x < o->time) {
+            spawn = 1;
+            o->unk_B0.y = 1.0f;
+        }
+        if (spawn != 0) {
+            id = o->unk_60[2];
+            if (Sfx_IsLoaded(id) != 0) {
+                p = (s8 *)Sfx_Spawn(id, 0, 0, 0);
+                Fx_GetWorldMatrix(o, &m);
+                Sfx_SetMatrixOrAim(p, &m);
+            }
+        }
+    }
+}
+
+static inline Actor *find(u16 id) {
+    s32 it = 0;
+    Actor *p;
+
+    for (p = ActorList_Next(&it); p; p = ActorList_Next(&it)) {
+        if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == id) {
+            return p;
+        }
+    }
+    return 0;
+}
+
+static inline f32 wrapAngle(f32 a) {
+    f32 bias;
+    f32 offset;
+    f32 remainder;
+
+    if (PI + a < 0.0f) {
+        bias = TWO_PI;
+    } else {
+        bias = 0.0f;
+    }
+    offset = PI + (f32)a;
+    remainder = offset - (TWO_PI * (s32)(INV_TWO_PI * offset));
+    return (remainder + bias) - PI;
+}
+
+static inline void orbit(Vec *v, f32 t, Actor *p, FxParticle *o) {
+    Mtx m;
+    f32 a = PI * t;
+
+    v->y = 100.0f * Angle_Wrap2PiB(a);
+    v->z = 0.0f;
+    v->w = 1.0f;
+    sceVu0RotMatrixY(&m, &matrix_from_data_001F2170, wrapAngle(a));
+    sceVu0ApplyMatrix(v, &m, v);
+    sceVu0AddVector(v, Enemy_Ptr6F0(p), v);
+    v->y += o->unk_50.y;
+    v->w = 1.0f;
+}
+
+static inline s32 playerAreaLoaded(void) {
+    return player_sbss_002022BC && *player_sbss_002022BC;
+}
+
+void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
+    FxProcState st;
+    u16 id;
+    Actor *p;
+    s32 done;
+    s32 s;
+    f32 sp;
+    f32 r;
+    f32 h;
+    f32 t;
+    Vec v;
+    Vec d;
+
+    st.w = o->state.w;
+    id = (u32)o->unk_B0.z;
+    if (id) {
+        p = find(id);
+    } else {
+        p = 0;
+    }
+    if (p == 0) {
+        o->life = (f32)(u32)(o->b1 = 0);
+        return;
+    }
+    s = st.chase.phase;
+    switch (s) {
+    case 0:
+        o->vel.x = 0.0f;
+        o->vel.y = -100.0f;
+        o->vel.z = 0.0f;
+        o->vel.w = 0.0f;
+        done = 2.0f < o->unk_B0.y;
+        if (done) {
+            sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        sp = o->unk_60[0];
+        r = o->unk_60[2];
+        h = o->unk_60[3];
+        t = o->unk_B0.y;
+        switch (s) {
+        case 0:
+        case 1:
+        case 2:
+            v.x = r;
+            orbit(&v, t, p, o);
+            break;
+        case 3:
+            v.x = 2.0f * r;
+            orbit(&v, t, p, o);
+            break;
+        case 4:
+            sceVu0CopyVector(&v, Enemy_Ptr6F0(p));
+            break;
+        }
+        sp *= dt;
+        sceVu0SubVector(&d, &v, &o->pos);
+        if (sp < sqrtf(sceVu0InnerProduct(&d, &d))) {
+            sceVu0Normalize(&d, &d);
+            sceVu0ScaleVector(&d, &d, sp);
+        }
+        sceVu0AddVector(&o->pos, &o->pos, &d);
+        sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
+        if (s == 1) {
+            done = Vec_Distance((Vec *)(&v), &o->pos) < 300.0f;
+        }
+        if (s == 2) {
+            done = h < o->unk_B0.y;
+        }
+        if (s == 3) {
+            done = 1.8f * r < Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos);
+        }
+        if (s == 4) {
+            done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos) < 100.0f;
+            if (done) {
+                EnemyScr_Event2015(
+                        p, (u8)(playerAreaLoaded() ? (*player_sbss_002022BC)->id : 0), 3, 0);
+                o->life = (f32)(u32)(o->b1 = 0);
+            }
+        }
+        break;
+    }
+    if (done) {
+        st.chase.phase += 1;
+        o->unk_B0.y = 0.0f;
+    } else {
+        o->unk_B0.y += dt;
+    }
+    o->state.w = st.w;
+}
 
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
