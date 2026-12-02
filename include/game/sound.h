@@ -10,15 +10,6 @@
 #include "game/sound_types.h"
 
 extern SndSeDef sound_bank_load_bss_00222BC0[0x2800];
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s8 data[1];
-} H_SndBank_UploadIndexed;
-
 extern f32 snd_default_inner_radius;
 extern u8 sound_sbss_00201ED4[4];
 extern SeBankDma se_bss_004BA2E0;
@@ -160,11 +151,11 @@ void MapSe_BindBank(StamChunk *chunk, s32 slot);
 s32 SndBank_IopTransferA(StamBlock *block, u32 slot);
 s32 SndBank_IopTransferB(StamBlock *block, u32 slot);
 s32 SndBank_IopTransferC(StamBlock *block, u32 slot);
-s32 SndBank_LoadStam(u8 *a_in);
+s32 SndBank_LoadStam(StamChunk *a);
 s32 SndBank_LoadStep(StamBlock *block, u32 idx);
-s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1);
-s32 SndBank_TransferStep(s32 a0_in, s32 idx_in);
-s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1);
+s32 SndBank_RegisterSet(StamChunk *chunk, s32 group);
+s32 SndBank_TransferStep(StamBlock *a0, u32 idx);
+s32 SndBank_UploadIndexed(StamBlock *block, s32 group);
 s32 SndCh_SetPositionStatic(s32 arg0, f32 *v);
 s32 SndDrv_CallWithData(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 *SndDrv_GetRecvBuffer(void);
@@ -215,5 +206,5 @@ extern SndCh *snd_request_00201ED0;
 extern s32 sound_emitter_sbss_00201ED8;
 extern s32 sound_emitter_sbss_00201EE8;
 extern s8 sound_emitter_sdata_00201C38;
-extern u8 **sound_start_sbss_00201EBC;
+extern StamChunk **sound_start_sbss_00201EBC;
 #endif

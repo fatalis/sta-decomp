@@ -28,7 +28,7 @@ s32 sound_sbss_00201ECC;
 s32 sound_sbss_00201EC8;
 f32 snd_default_inner_radius;
 f32 sound_bank_load_sbss_00201EC0;
-u8 **sound_start_sbss_00201EBC;
+StamChunk **sound_start_sbss_00201EBC;
 
 void Snd_LoadBankWrap(MapObjArea *a) {
     Snd_LoadBank(a);
@@ -138,11 +138,11 @@ s32 Snd_UpdateStreams(void) {
     ret = 0;
     if (player_area_id == 0) {
         if (snd_state_0022EBC0.unk_58 > 0) {
-            s32 a = (s32)mem_regions.base[1];
+            u8 *a = mem_regions.base[1];
             s32 c = snd_bank_load_0022F040[1].offset;
 
             if (c != 0) {
-                SndBank_UploadIndexed(a + c + 0x10, 1);
+                SndBank_UploadIndexed(&((StamChunk *)(a + c))->block, 1);
             } else {
                 goto skip;
             }
@@ -156,7 +156,8 @@ skip:
         Snd_RequestStopAll();
         if (snd_state_0022EBC0.unk_58 > 0) {
             SndBank_UploadIndexed(
-                    (s32)mem_regions.base[1] + snd_bank_load_0022F040[1].offset + 0x10, 1);
+                    &((StamChunk *)(mem_regions.base[1] + snd_bank_load_0022F040[1].offset))->block,
+                    1);
             sound_sbss_00201ED4[1] = 0;
         }
         snd_state_0022EBC0.unk_57 = 0;
@@ -253,7 +254,6 @@ void Snd_SetBank1Offset(s32 arg0, s32 unused1) {
     F.f.b0 = 0;                    \
     F.f.b2 = 0;                    \
     SCAN();
-#define CHAIN(b) (*(s32 *)*(s8 **)(*(s8 **)*(s8 **)*(s8 **)(b) + 0x10))
 
 static inline s32 init(void) {
     if (Se_PollTransferB()) {
@@ -269,18 +269,18 @@ static inline s32 init(void) {
     return 1;
 }
 
-static inline s8 *pick(void) {
+static inline Obj3D *pick(void) {
     ActorCtl *p = &player_sbss_002022E4->body->ctl;
 
-    return (p->status->flags.b & 1) == 0 ? ((s8 *)p->unk_3C0) : ((s8 *)p->unk_3C4);
+    return (p->status->flags.b & 1) == 0 ? p->unk_3C0 : p->unk_3C4;
 }
 
 s32 Snd_UpdateBgm(void) {
     s32 i;
     s32 r;
-    s8 *pk;
-    s8 *q;
-    s8 *d;
+    Obj3D *pk;
+    StamBlock *q;
+    StamBlock *d;
     s32 v;
 
     if (snd_load_0022EC40.pending == 0) {
@@ -301,15 +301,16 @@ s32 Snd_UpdateBgm(void) {
             return 0;
         }
         pk = pick();
-        if (pk == NULL || **(s32 **)(pk + 0x84) == 0) {
+        if (pk == NULL || *pk->mdl == NULL) {
             snd_load_0022EC40.flags[3].f.b0 = 0;
             return -1;
         }
         if (snd_bank_load_0022F040[3].offset == 0) {
             FAIL(snd_load_0022EC40.flags[3]);
         }
-        if (SndBank_RegisterSet(CHAIN(*(s8 **)(pk + 0x84)) + snd_bank_load_0022F040[3].offset, 3) ==
-                -1) {
+        if (SndBank_RegisterSet((StamChunk *)((*(*pk->mdl)->res)->file->addr +
+                                              snd_bank_load_0022F040[3].offset),
+                    3) == -1) {
             FAIL(snd_load_0022EC40.flags[3]);
         }
         snd_load_0022EC40.loading = 1;
@@ -318,15 +319,16 @@ s32 Snd_UpdateBgm(void) {
     }
     if (snd_load_0022EC40.loading != 0 && snd_load_0022EC40.flags[3].f.b1) {
         pk = pick();
-        q = (s8 *)(CHAIN(*(s8 **)(pk + 0x84)) + snd_bank_load_0022F040[3].offset + 0x10);
+        q = &((StamChunk *)((*(*pk->mdl)->res)->file->addr + snd_bank_load_0022F040[3].offset))
+                     ->block;
         if (q == NULL) {
             FAIL(snd_load_0022EC40.flags[3]);
         }
-        d = q + *(s32 *)q;
+        d = (StamBlock *)((u8 *)q + q->next);
         if (d == NULL) {
             FAIL(snd_load_0022EC40.flags[3]);
         }
-        r = SndBank_LoadStep((StamBlock *)d, 3);
+        r = SndBank_LoadStep(d, 3);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[3]);
             sound_sbss_00201ED4[3] = 1;
@@ -348,7 +350,8 @@ s32 Snd_UpdateBgm(void) {
             snd_load_0022EC40.flags[1].f.b2 = 1;
             return 0;
         }
-        if (SndBank_RegisterSet((s32)mem_regions.base[1] + snd_bank_load_0022F040[1].offset, 1) ==
+        if (SndBank_RegisterSet(
+                    (StamChunk *)(mem_regions.base[1] + snd_bank_load_0022F040[1].offset), 1) ==
                 -1) {
             FAIL(snd_load_0022EC40.flags[1]);
         }
@@ -360,15 +363,15 @@ s32 Snd_UpdateBgm(void) {
         if (!MapSe_GetState()) {
             return -1;
         }
-        q = (s8 *)(mem_regions.base[1] + snd_bank_load_0022F040[1].offset + 0x10);
+        q = &((StamChunk *)(mem_regions.base[1] + snd_bank_load_0022F040[1].offset))->block;
         if (q == NULL) {
             FAIL(snd_load_0022EC40.flags[1]);
         }
-        d = q + *(s32 *)q;
+        d = (StamBlock *)((u8 *)q + q->next);
         if (d == NULL) {
             FAIL(snd_load_0022EC40.flags[1]);
         }
-        r = SndBank_LoadStep((StamBlock *)d, 1);
+        r = SndBank_LoadStep(d, 1);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[1]);
             sound_sbss_00201ED4[1] = 1;
@@ -395,7 +398,8 @@ s32 Snd_UpdateBgm(void) {
             return 0;
         }
         snd_state_0022EBC0.bgm_playing = 0;
-        if (SndBank_RegisterSet((s32)mem_regions.base[1] + snd_bank_load_0022F040[2].offset, 2) ==
+        if (SndBank_RegisterSet(
+                    (StamChunk *)(mem_regions.base[1] + snd_bank_load_0022F040[2].offset), 2) ==
                 -1) {
             FAIL(snd_load_0022EC40.flags[2]);
         }
@@ -407,15 +411,15 @@ s32 Snd_UpdateBgm(void) {
         if (!MapSe_GetState()) {
             return -1;
         }
-        q = (s8 *)(mem_regions.base[1] + snd_bank_load_0022F040[2].offset + 0x10);
+        q = &((StamChunk *)(mem_regions.base[1] + snd_bank_load_0022F040[2].offset))->block;
         if (q == NULL) {
             FAIL(snd_load_0022EC40.flags[2]);
         }
-        d = q + *(s32 *)q;
+        d = (StamBlock *)((u8 *)q + q->next);
         if (d == NULL) {
             FAIL(snd_load_0022EC40.flags[2]);
         }
-        r = SndBank_TransferStep((s32)d, 2);
+        r = SndBank_TransferStep(d, 2);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[2]);
             sound_sbss_00201ED4[2] = 1;
@@ -630,14 +634,14 @@ void Snd_StartStream2(void) {
 }
 
 s32 Snd_LoadSystemBank(MemPool *pool) {
-    s32 sz;
-    u8 *p;
+    u32 sz;
+    StamChunk *p;
 
     sound_sbss_00201ED4[0] = 1;
     SndCh_StopGroup(0);
-    Arc_LoadFile(0xE728760E, pool, &sound_start_sbss_00201EBC, (u32 *)(&sz));
+    Arc_LoadFile(0xE728760E, pool, &sound_start_sbss_00201EBC, &sz);
     p = *sound_start_sbss_00201EBC;
-    switch (*(s32 *)p) {
+    switch (p->tag) {
     case 0x4D415453:
         if (SndBank_LoadStam(p) == -1) {
             Pool_Free(pool, sound_start_sbss_00201EBC);
@@ -812,8 +816,7 @@ void Snd_LoadBank(MapObjArea *area) {
 
 #undef BANK_TAG
 
-s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
-    StamChunk *chunk = (StamChunk *)arg0_in;
+s32 SndBank_RegisterSet(StamChunk *chunk, s32 group) {
     StamBlock *block;
 
     block = &chunk->block;
@@ -823,13 +826,12 @@ s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
     if (block->size == 0) {
         return -1;
     }
-    SndBank_ParseHeader(block, arg1);
-    snd_bank_load_0022F040[arg1].state = 0;
+    SndBank_ParseHeader(block, group);
+    snd_bank_load_0022F040[group].state = 0;
     return 0;
 }
 
-s32 SndBank_LoadStam(u8 *a_in) {
-    StamChunk *a = (StamChunk *)a_in;
+s32 SndBank_LoadStam(StamChunk *a) {
     StamBlock *p = &a->block;
 
     if (a->unk_0C != 4) {
@@ -866,20 +868,19 @@ void SndCh_StopGroup(s32 arg0) {
     snd_state_0022EBC0.bank[arg0] = -1;
 }
 
-s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
-    H_SndBank_UploadIndexed *arg0 = (H_SndBank_UploadIndexed *)arg0_in;
+s32 SndBank_UploadIndexed(StamBlock *block, s32 group) {
     s32 i;
     s32 n;
     s32 v;
     Flags8 *f;
     s32 *d;
 
-    d = (s32 *)((s32)arg0->data + ((arg0->xC + 0xF) & ~0xF));
-    f = &snd_bank_load_0022F040[arg1].flags;
+    d = (s32 *)Stam_GetData(block);
+    f = &snd_bank_load_0022F040[group].flags;
     if (!f->f.b0) {
         return 0;
     }
-    if (arg0->x4 == 0) {
+    if (block->size == 0) {
         return -1;
     }
     n = *d++;
@@ -931,9 +932,7 @@ static s32 SndBank_ParseHeader(StamBlock *a0, s32 idx) {
     return 0;
 }
 
-s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
-    StamBlock *a0 = (StamBlock *)a0_in;
-    u32 idx = (u32)idx_in;
+s32 SndBank_TransferStep(StamBlock *a0, u32 idx) {
     StamBlock *s3;
     StamBlock *s2;
     s32 ret;
