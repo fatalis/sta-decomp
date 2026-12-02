@@ -879,7 +879,7 @@ s32 Mc_StepReadChecked(void) {
                         if (max < len) {
                             len = max;
                         }
-                        memcpy((void *)(mc_state.buf + mc_read_pos), mc_block_buf, len);
+                        memcpy(mc_state.buf + mc_read_pos, mc_block_buf, len);
                         if (len < max) {
                             mc_state.step++;
                             break;
