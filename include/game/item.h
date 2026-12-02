@@ -151,6 +151,7 @@ ItemDefinition *Item_GetData(s16 i);
 s32 Item_LoadTableB(struct MemPool *pool);
 
 extern ItemDefinition *item_object_sbss_002022B0;
+extern Obj3D *item_object_sbss_00202288; /* the item object whose model ItemMdl_Update loads */
 extern MemPool *item_object_sbss_00202290; /* the pool the item resources load into */
 
 /* The item model load (item_object_bss_004B4B70): ItemMdl_Update reads the model of the item

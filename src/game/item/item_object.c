@@ -64,7 +64,6 @@ typedef struct {
     Obj3D *t[2][16];
 } Tbl;
 
-extern Obj3D *item_object_sbss_00202288;
 extern Tbl item_object_spawn_bss_004AC5A0;
 
 static void *ItemMdl_NextRequest(void);

@@ -38,9 +38,6 @@ typedef struct {
     s32 b;
     s32 c;
 } Hdr;
-extern Obj3D *item_object_sbss_00202288;
-extern Vec item_object_spawn_data_001F3820;
-extern Vec item_object_spawn_data_001F3830;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 Obj3D item_object_spawn_bss_004AC630[4];
@@ -57,12 +54,13 @@ s32 item_object_sbss_00202294;
 MemPool *item_object_sbss_00202290;
 s32 item_object_spawn_sbss_0020228C;
 Obj3D *item_object_sbss_00202288;
+Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
 extern s16 D_004AC5A4[];
 /* Keep both banks in the same .bss block as their header when the data
  * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
 extern Obj3D *D_004AC5A8[][16];
-extern volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
-extern MemPool *item_object_sbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
 static void ItemObj_ClearTables(void);
@@ -280,8 +278,6 @@ Obj3D *ItemObj_SpawnThrown(
     }
     return o;
 }
-
-Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 static inline void update_ItemObj_SpawnFromMap(Obj3D *o) {
     Rec40 m;
@@ -768,7 +764,3 @@ s32 Item_LoadTableB(MemPool *pool) {
     }
     return 0;
 }
-
-/* .data */
-Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
