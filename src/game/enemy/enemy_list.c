@@ -35,7 +35,7 @@ void EnemyMgr_Init(void) {
         enemy_data_table.entries[enemy_data_loading].task = 0;
     }
     enemy_data_loading = -1;
-    Task_Register(EnemyMgr_Update);
+    Res_RegisterPoller(EnemyMgr_Update);
     memset((void *)&enemy_data_table, 0, sizeof(EnemyDataTable));
     for (i = 10; i >= 0; i--) {
         enemy_data_table.entries[i].key = -1;
@@ -214,7 +214,7 @@ void Enemy_DropItems(Actor *actor) {
     for (i = 0; i < 4; i++) {
         item_id = reward->drop_item[i];
         chance = reward->drop_chance[i];
-        if (item_id < 0x400 && chance != 0 && Inventory_CountItem(item_id, 1) &&
+        if (item_id < 0x400 && chance != 0 && Inventory_CanObtain(item_id, 1) &&
                 (u32)Rand_Next() % 100 < chance) {
             sceVu0CopyVector(&pos, &actor->body->pos);
             sceVu0CopyVector(&rot, &actor->body->rot);

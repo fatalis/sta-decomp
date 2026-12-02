@@ -47,7 +47,7 @@ Obj3D *MapObj_OpenFacingChest(void) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }
-            if (!Inventory_CountItem(entry->item_id, 0)) {
+            if (!Inventory_CanObtain(entry->item_id, 0)) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }

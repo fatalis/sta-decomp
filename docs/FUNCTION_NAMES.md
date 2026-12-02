@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 946 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 495 |
-| 0 | best guess from shape and callees | 609 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 951 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 489 |
+| 0 | best guess from shape and callees | 607 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -60,7 +60,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001D6688` | `Mc_StepMkdir`, 5 -> 3 | sceMcMkdir + sceMcSync; command 11 of Mc_Update |
 | 2026-12-01 | `001D67A8` | `Mc_StepFindFile`, 5 -> 3 | sceMcGetDir of the name with at most one entry; a result above 0 sets status 0x2E (found), 0 sets 0x2D; command 13 of Mc_Update |
 | 2026-12-01 | `001D6D00` | `Mc_Update`, 4 -> 3 | dispatches McState's command to its step function and clears the command when the step ends |
-| 2026-12-01 | `001D6E48` | `Mc_GetCardStatus`, 4 -> 2 | turns the card type and sceMcGetInfo result Mc_StepCheck stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
+| 2026-12-01 | `001D6E48` | `Mc_GetCardStatus`, 4 -> 2 | turns the card type and sceMcGetInfo result Mc_StepGetInfo stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
 | 2026-12-01 | `001D70B8` | `Mc_CheckRoom`, 4 -> 2 | compares the free clusters from sceMcGetInfo (less 2) with the size asked for; error 30 when full, 31 when too small |
 | 2026-12-01 | `001D7110` | `Pad_Read`, 4 -> 3 | scePadRead into a local buffer; on a good read checks the terminal id and stores the data with the button word inverted |
 | 2026-12-01 | `001DC398` | `Vu0_ProjectToScreen`, 5 -> 3 | VU0: vector times the matrix in vf1-vf4, divide by w, vftoi4 (GS 12.4 fixed point), store |
@@ -238,7 +238,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B0B30` | `Map_SetVar` -> `Map_SetGroupOverride`, 0 -> 2 | stores its second argument in the group override (MapObjArea + 0x8E) of the active loaded area with the given id; Map_DrawArea, Map_UpdateSfxVisibility and the item and enemy visibility tests use it instead of the stood-on group unless it is -2 |
 | 2026-12-01 | `001B2160` | `MapColl_ClampIndex` -> `MapColl_QueryHit`, 0 -> 2 | clamps the mode to -1 and up and runs MapObj_QueryColliders with no result list: only the CollHit is filled |
 | 2026-12-01 | `001A9810` | `MapState_OffsetObjects` -> `MapState_ClearItems`, 0 -> 2 | sets the map's 16 lying-item ids to -1 and their positions to zero; it offsets nothing |
-| 2026-12-01 | `001AA650` | `Inventory_FindItem` -> `MapState_CountItem`, 0 -> 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CountItem adds it to the count, stock and deposit |
+| 2026-12-01 | `001AA650` | `Inventory_FindItem` -> `MapState_CountItem`, 0 -> 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CanObtain adds it to the count, stock and deposit |
 | 2026-12-01 | `001AA6B0` | `Inventory_GetSlotFlag` -> `Inventory_GetDeposit`, 0 -> 2 | returns StockEntry.deposit of the item, the count the player stored with the merchant |
 | 2026-12-01 | `001AA6D0` | `Inventory_GetSlotCount` -> `Inventory_GetStock`, 0 -> 2 | returns StockEntry.stock of the item while it is listed (state nonzero), else 0 |
 | 2026-12-01 | `001AA740` | `Save_GetByte2E` -> `Save_GetNewGamePlus`, 0 -> 2 | returns PlayerSummary.new_game_plus of the save image: 1 after Save_InitNewGamePlus, 2 once the start position was loaded; map items with flag b0 are only placed while it is set (GAME.md: items only in the second run) |
@@ -257,7 +257,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001D6C10` | `Mc_StartGetDir` -> `Mc_StartChdir`, 1 -> 3 | sets cmd 10, which Mc_Update runs as Mc_StepChdir (sceMcChdir of name with path2 as the current-directory buffer) |
 | 2026-12-01 | `001D6958` | `Mc_StartRead` -> `Mc_StartGetDir`, 2 -> 3 | sets cmd 4, which Mc_Update runs as Mc_StepGetDir (sceMcGetDir with name, mode, maxent and the table); the save code lists the game directory through it |
 | 2026-12-01 | `001D6B50` | `Mc_StartReadB` -> `Mc_StartRead`, 1 -> 3 | sets cmd 12, which Mc_Update runs as Mc_StepRead (sceMcOpen for reading, sceMcRead in 0x400-byte blocks into buf) |
-| 2026-12-01 | `001D6910` | `Mc_StartFormat` -> `Mc_StartGetInfo`, 2 -> 3 | sets cmd 3, which Mc_Update runs as Mc_StepCheck (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
+| 2026-12-01 | `001D6910` | `Mc_StartFormat` -> `Mc_StartGetInfo`, 2 -> 3 | sets cmd 3, which Mc_Update runs as Mc_StepGetInfo (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
 | 2026-12-01 | `001D6BB8` | `Mc_StartCheck` -> `Mc_StartFormat`, 1 -> 3 | sets cmd 9, which Mc_Update runs as Mc_StepFormat (sceMcFormat); SaveSys_StartFormat's request runs it |
 | 2026-12-01 | `001E1FC8` | `GsText_GetVramOffset` -> `GsText_GetWorkSize`, 0 -> 2 | returns 0x1C8 + 2 * n: the GsTextState and GsTextStyle that GsText_Init allocates plus n wide characters; Credits_Setup allocates that much for GsText_Init |
 | 2026-12-01 | `001E1EE0` | `GsText_PackColor` -> `GsText_GetPacketSize`, 0 -> 2 | returns 16 * (12 * glyphs + ...) bytes; Credits_Setup allocates that much and hands it to GsText_SetPacketBuf, which divides it back into a glyph capacity |
@@ -274,7 +274,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E5098` | `Ease_InOut` -> `Ease_OutCubic`, 1 -> 3 | returns t * (t * (t - 3) + 3) = 1 - (1 - t)^3 (cubic ease-out) |
 | 2026-12-01 | `001E5128` | `Ease_Smooth` -> `Ease_InCubic`, 1 -> 3 | returns t * t * t (cubic ease-in) |
 | 2026-12-01 | `001E51A8` | `GifTag_SetAd` -> `DmaTag_Set`, 1 -> 3 | writes qwc in bits 0-15 and id in bits 28-30 of a DMA tag; Gs_DrawSpriteDirect passes qwc 10 (the GIF tag, four registers and five vertices that follow) and id 7 (end) |
-| 2026-12-01 | `001D6FE8` | `Mc_GetCardTypeRaw` -> `Mc_GetInfoResult`, 0 -> 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo stores; not the card type |
+| 2026-12-01 | `001D6FE8` | `Mc_GetCardTypeRaw` -> `Mc_GetInfoResult`, 0 -> 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo (command 3) and Mc_PollGetInfo store; not the card type |
 | 2026-12-01 | `001D7078` | `Mc_GetFormatRaw` -> `Mc_GetCardType`, 0 -> 2 | returns McState.type[port][slot], the card type sceMcGetInfo reports (2 PS2 card, 3 PocketStation in Mc_GetCardStatus); not the format |
 | 2026-12-01 | `001D70A8` | `Mc_GetState` -> `Mc_GetError`, 1 -> 2 | returns McState.err, the error code each Mc_Step* sets (100 on a failed SDK call); SaveSys compares it with 100 |
 | 2026-12-01 | `00165260` | `Script_StoreLocal` -> `Script_StoreStack`, 0 -> 3 | writes the value at off in the slot's stack window (stack_base + 0x158), the mirror of Script_LoadStack; Script_OpArith calls it for destination kind 2 |
@@ -1013,6 +1013,18 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001DA720` | `Se_ApplySfx` -> `Se_ApplyEffect`, 2 -> 2 | copies SeState.effects[i] (the SPU effect settings Se_RegisterEffect stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the sound driver (command 0x400800); Snd_Update calls it with snd_state.effect while effect_pending; no volume is involved |
 | 2026-12-02 | `001DA7D0` | `Se_FreeSfx` -> `Se_FreeEffect`, 2 -> 2 | marks SeState.effects[i] free (id = -1) and flushes the cache; Snd_LoadBank frees the area's previous settings with it before registering the new ones |
 | 2026-12-02 | `001DA840` | `Se_RegisterSfx` -> `Se_RegisterEffect`, 0 -> 2 | stores a map bank's SEEa values in the first free SeState.effects entry as an sceSdEffectAttr-shaped record (mode with 0x100, depth_l, depth_r, delay, feedback) and returns its index, -2 when all four are taken |
+| 2026-12-02 | `001D3BF0` | `Mc_StepGetInfo` -> `Mc_PollGetInfo`, 3 -> 2 | one step of sceMcGetInfo + sceMcSync for a port/slot on the caller's step counter (a second try after a failed call), storing the result in McState.res; Mc_StepWriteChecked and Mc_StepReadChecked call it, Mc_Update never runs it as a command |
+| 2026-12-02 | `001D3E30` | `Mc_StepCheck` -> `Mc_StepGetInfo`, 3 -> 3 | command 3 of Mc_Update (started by Mc_StartGetInfo): sceMcGetInfo + sceMcSync into McState's type, free, format and res slots of the port/slot |
+| 2026-12-02 | `001D69B0` | `Mc_StartWriteChecked` -> `Mc_StartWriteChecked`, 1 -> 3 | sets cmd 5 with the name, buffer and size, which Mc_Update runs as Mc_StepWriteChecked (Mc_PollGetInfo, sceMcGetDir, sceMcOpen for create/write) |
+| 2026-12-02 | `001D6A18` | `Mc_StartReadChecked` -> `Mc_StartReadChecked`, 1 -> 3 | sets cmd 6 with the name, buffer and size, which Mc_Update runs as Mc_StepReadChecked (Mc_PollGetInfo, sceMcOpen for read) |
+| 2026-12-02 | `001D6A80` | `Mc_StartWrite` -> `Mc_StartWrite`, 1 -> 3 | sets cmd 7 with the name, buffer and size, which Mc_Update runs as Mc_StepWrite (sceMcOpen for create/write, sceMcWrite, sceMcClose) |
+| 2026-12-02 | `001D6AE8` | `Mc_StartCopyFile` -> `Mc_StartCopyFile`, 1 -> 3 | sets cmd 8 with the card name and the host path, which Mc_Update runs as Mc_StepCopyFile (sceRead of the host file, sceMcWrite to the card) |
+| 2026-12-02 | `001438F0` | `EnemyCmd_IsNewGamePlus` -> `EnemyCmd_GetNewGamePlus`, 2 -> 2 | script command: stores Save_GetNewGamePlus (0, 1 or 2) in result arg 0, the same body as MapCmd_GetNewGamePlus |
+| 2026-12-02 | `001450F0` | `EnemyCmd_KillNow` -> `EnemyCmd_KillNoCause`, 1 -> 2 | script command: Enemy_Kill(owner, 0xFF), the cause no attacker type uses; EnemyCmd_KillWithCause passes arg 0 instead |
+| 2026-12-02 | `00144360` | `EnemyCmd_Kill` -> `EnemyCmd_KillWithCause`, 1 -> 2 | script command: Enemy_Kill(owner, arg 0), the cause the death event 0x2017 receives |
+| 2026-12-02 | `001455B0` | `EnemyCmd_FadeScreen` -> `EnemyCmd_SetOverlayAlpha`, 2 -> 2 | script command: hands Menu_SetOverlayColor black with alpha 256 times its argument, once; Menu_Draw lays that colour over the whole screen while the alpha is above 0; it does not fade by itself |
+| 2026-12-02 | `0014DB10` | `Task_Register` -> `Res_RegisterPoller`, 0 -> 2 | stores a function in the next free res_pollers slot (Res_Init hands the table to Task_SetPollers); the image loader, item models, map SE, enemy manager and map stream register their per-frame steps with it |
+| 2026-12-02 | `001CC0C0` | `Inventory_CountItem` -> `Inventory_CanObtain`, 0 -> 2 | 1 while the player's held, stocked and deposited count (with the flag also MapState_CountItem's lying copies) is under the item's max_count, or for an item without max_count while none is held anywhere; enemy drops, map items and chests test it |
 
 ## Functions
 
@@ -1414,7 +1426,7 @@ A certainty change without a rename is logged the same way.
 | `00143890` | EnemyCmd_Nop | 1 |  |
 | `001438A0` | EnemyCmd_EndMotion | 2 | script command: sets end_motion, which ends the current motion |
 | `001438B0` | EnemyCmd_TestItemBit | 2 | script command: Save_TestItemBit of its argument |
-| `001438F0` | EnemyCmd_IsNewGamePlus | 2 | script command: Save_GetNewGamePlus |
+| `001438F0` | EnemyCmd_GetNewGamePlus | 2 | script command: stores Save_GetNewGamePlus (0, 1 or 2) in result arg 0, the same body as MapCmd_GetNewGamePlus |
 | `00143920` | EnemyCmd_SetForceVisible | 2 | script command: Enemy_SetForceVisible |
 | `00143930` | EnemyCmd_SetAiStopsOnDeath | 2 | script command: Enemy_SetAiStopsOnDeath |
 | `00143940` | EnemyCmd_SetAlphaTarget | 2 | script command: Enemy_SetAlphaTarget |
@@ -1436,7 +1448,7 @@ A certainty change without a rename is logged the same way.
 | `00143E20` | Enemy_PlaceOtherInFront | 1 | moves the enemy of the given spawn id in the area to a point ahead of the actor (stopped short of the map) and turns it to the actor's yaw plus an angle; not a script command |
 | `001441B0` | EnemyCmd_Reposition | 2 | script command: kind 0 places another enemy ahead (Enemy_PlaceOtherInFront), 1 moves the actor, 2 moves home_pos by an offset |
 | `001442F0` | EnemyCmd_SendMessage | 2 | script command: EnemyScr_SendMessage from the actor's area and spawn id |
-| `00144360` | EnemyCmd_Kill | 1 |  |
+| `00144360` | EnemyCmd_KillWithCause | 2 | script command: Enemy_Kill(owner, arg 0), the cause the death event 0x2017 receives |
 | `00144370` | EnemyCmd_DisableRewards | 2 | script command: sets no_drops and no_reward, which make Enemy_Kill skip the drops and the stat gain |
 | `001443D0` | EnemyCmd_ReturnToTitle | 1 |  |
 | `001443E0` | EnemyCmd_SetAirState | 2 | script command: Enemy_SetAirState |
@@ -1474,7 +1486,7 @@ A certainty change without a rename is logged the same way.
 | `00145080` | EnemyCmd_TestGameFlag | 2 |  |
 | `001450D0` | EnemyCmd_SetLookBlendRising | 2 | script command: Enemy_SetLookBlendRising (ActorBody bit 1, not the dead bit) |
 | `001450E0` | EnemyCmd_SetUnk0Bit7 | 1 | script command: Enemy_SetUnk0Bit7 |
-| `001450F0` | EnemyCmd_KillNow | 1 |  |
+| `001450F0` | EnemyCmd_KillNoCause | 2 | script command: Enemy_Kill(owner, 0xFF), the cause no attacker type uses; EnemyCmd_KillWithCause passes arg 0 instead |
 | `00145100` | EnemyCmd_Random | 2 |  |
 | `00145140` | EnemyCmd_GetType | 1 |  |
 | `00145180` | EnemyCmd_SetUnk0Bit1 | 1 | script command: Enemy_SetUnk0Bit1 |
@@ -1489,7 +1501,7 @@ A certainty change without a rename is logged the same way.
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetAreaOffset | 2 | script command: returns Enemy_GetAreaOffset (or zero) |
 | `001454E0` | EnemyCmd_ShowMessage | 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
-| `001455B0` | EnemyCmd_FadeScreen | 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
+| `001455B0` | EnemyCmd_SetOverlayAlpha | 2 | script command: hands Menu_SetOverlayColor black with alpha 256 times its argument, once; Menu_Draw lays that colour over the whole screen while the alpha is above 0; it does not fade by itself |
 | `00145610` | EnemyCmd_ResetVectors | 1 |  |
 | `00145620` | Player_IsRunning | 2 | returns the player's ActorCtl.running (the bit MapCmd_IsPlayerRunning reads) |
 | `00145640` | Player_GetRightVector | 1 |  |
@@ -1591,7 +1603,7 @@ A certainty change without a rename is logged the same way.
 | `0014DAE0` | Res_Resume | 2 | calls Task_Resume |
 | `0014DAF0` | Res_GetState | 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
 | `0014DB00` | Res_StartRead | 2 | returns Task_Request(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
-| `0014DB10` | Task_Register | 0 |  |
+| `0014DB10` | Res_RegisterPoller | 2 | stores a function in the next free res_pollers slot (Res_Init hands the table to Task_SetPollers); the image loader, item models, map SE, enemy manager and map stream register their per-frame steps with it |
 | `0014DB60` | Res_Init | 2 | the game's set-up of the resource queue (Game_Boot): clears res_pollers and calls Task_Init with res_tasks and the ResIo of Res_Open, Res_Read, Res_Close and Res_WaitRead |
 | `0014DC00` | Res_WaitRead | 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
 | `0014DC10` | Res_Close | 2 | the close operation of the ResIo (ResIo.close): closes the task's file (File_Close) and clears ResTask.file; frees the name for the wrapper below |
@@ -2513,7 +2525,7 @@ A certainty change without a rename is logged the same way.
 | `001AA4C0` | MapState_SetVisited | 0 |  |
 | `001AA540` | MapState_GetWord | 1 |  |
 | `001AA5D0` | MapState_SetWord | 1 |  |
-| `001AA650` | MapState_CountItem | 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CountItem adds it to the count, stock and deposit |
+| `001AA650` | MapState_CountItem | 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CanObtain adds it to the count, stock and deposit |
 | `001AA6B0` | Inventory_GetDeposit | 2 | returns StockEntry.deposit of the item, the count the player stored with the merchant |
 | `001AA6D0` | Inventory_GetStock | 2 | returns StockEntry.stock of the item while it is listed (state nonzero), else 0 |
 | `001AA700` | Player_SetNewGamePlus | 2 | stores its argument in PlayerSummary.new_game_plus of the player data and of the save image; the game loop sets 2 after placing the player at the start of a New Game+ |
@@ -2798,7 +2810,7 @@ A certainty change without a rename is logged the same way.
 | `001CBE40` | Inventory_CanCarry | 0 |  |
 | `001CBED0` | Inventory_ChangeCount | 1 |  |
 | `001CC060` | Inventory_GetCount | 2 | returns the item's inventory entry count |
-| `001CC0C0` | Inventory_CountItem | 0 |  |
+| `001CC0C0` | Inventory_CanObtain | 2 | 1 while the player's held, stocked and deposited count (with the flag also MapState_CountItem's lying copies) is under the item's max_count, or for an item without max_count while none is held anywhere; enemy drops, map items and chests test it |
 | `001CC250` | Equip_GetMainDamageType | 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
 | `001CC390` | Item_GetWeight | 3 | returns ItemDefinition.weight of the item (0 outside 0-0x3FF); the player's arm-motion setup subtracts 0.01 per unit from the swing speed (25 more above 3), it is no motion index |
 | `001CC3F0` | Inventory_GetEntry | 1 |  |
@@ -2861,10 +2873,10 @@ A certainty change without a rename is logged the same way.
 | `001D31E0` | Attack_Ricochet | 0 |  |
 | `001D3810` | Attack_HandleSfxEvent | 1 |  |
 | `001D3A90` | Attack_ApplyHit | 0 |  |
-| `001D3BF0` | Mc_StepGetInfo | 3 |  |
+| `001D3BF0` | Mc_PollGetInfo | 2 | one step of sceMcGetInfo + sceMcSync for a port/slot on the caller's step counter (a second try after a failed call), storing the result in McState.res; Mc_StepWriteChecked and Mc_StepReadChecked call it, Mc_Update never runs it as a command |
 | `001D3CE0` | Mc_GetInfoStatus | 2 |  |
 | `001D3DA8` | Mc_SetErrorStatus | 2 | maps an sceMcSync result to an error code in McState (0x4B6450 is McState + 0x98, the field the step functions set); called by the read and write steps after a failed sync |
-| `001D3E30` | Mc_StepCheck | 3 | state machine over sceMcGetInfo + sceMcSync that fills McState's type, free and format slots of the port/slot; command 3 of Mc_Update |
+| `001D3E30` | Mc_StepGetInfo | 3 | command 3 of Mc_Update (started by Mc_StartGetInfo): sceMcGetInfo + sceMcSync into McState's type, free, format and res slots of the port/slot |
 | `001D3FE8` | Mc_StepGetDir | 3 | state machine over sceMcGetDir + sceMcSync; command 4 of Mc_Update |
 | `001D4170` | Mc_StepWriteChecked | 3 |  |
 | `001D4A78` | Mc_StepReadChecked | 3 |  |
@@ -2875,21 +2887,21 @@ A certainty change without a rename is logged the same way.
 | `001D6550` | Mc_StepChdir | 3 | sceMcChdir + sceMcSync; command 10 of Mc_Update |
 | `001D6688` | Mc_StepMkdir | 3 | sceMcMkdir + sceMcSync; command 11 of Mc_Update |
 | `001D67A8` | Mc_StepFindFile | 3 | sceMcGetDir of the name with at most one entry; a result above 0 sets status 0x2E (found), 0 sets 0x2D; command 13 of Mc_Update |
-| `001D6910` | Mc_StartGetInfo | 3 | sets cmd 3, which Mc_Update runs as Mc_StepCheck (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
+| `001D6910` | Mc_StartGetInfo | 3 | sets cmd 3, which Mc_Update runs as Mc_StepGetInfo (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
 | `001D6958` | Mc_StartGetDir | 3 | sets cmd 4, which Mc_Update runs as Mc_StepGetDir (sceMcGetDir with name, mode, maxent and the table); the save code lists the game directory through it |
-| `001D69B0` | Mc_StartWriteChecked | 1 |  |
-| `001D6A18` | Mc_StartReadChecked | 1 |  |
-| `001D6A80` | Mc_StartWrite | 1 |  |
-| `001D6AE8` | Mc_StartCopyFile | 1 |  |
+| `001D69B0` | Mc_StartWriteChecked | 3 | sets cmd 5 with the name, buffer and size, which Mc_Update runs as Mc_StepWriteChecked (Mc_PollGetInfo, sceMcGetDir, sceMcOpen for create/write) |
+| `001D6A18` | Mc_StartReadChecked | 3 | sets cmd 6 with the name, buffer and size, which Mc_Update runs as Mc_StepReadChecked (Mc_PollGetInfo, sceMcOpen for read) |
+| `001D6A80` | Mc_StartWrite | 3 | sets cmd 7 with the name, buffer and size, which Mc_Update runs as Mc_StepWrite (sceMcOpen for create/write, sceMcWrite, sceMcClose) |
+| `001D6AE8` | Mc_StartCopyFile | 3 | sets cmd 8 with the card name and the host path, which Mc_Update runs as Mc_StepCopyFile (sceRead of the host file, sceMcWrite to the card) |
 | `001D6B50` | Mc_StartRead | 3 | sets cmd 12, which Mc_Update runs as Mc_StepRead (sceMcOpen for reading, sceMcRead in 0x400-byte blocks into buf) |
 | `001D6BB8` | Mc_StartFormat | 3 | sets cmd 9, which Mc_Update runs as Mc_StepFormat (sceMcFormat); SaveSys_StartFormat's request runs it |
 | `001D6C10` | Mc_StartChdir | 3 | sets cmd 10, which Mc_Update runs as Mc_StepChdir (sceMcChdir of name with path2 as the current-directory buffer) |
 | `001D6C60` | Mc_StartMkdir | 3 | sets cmd 11, which Mc_Update runs as Mc_StepMkdir (sceMcMkdir); SaveSys_StepSave calls it with the game directory's name when the directory is absent |
 | `001D6CB0` | Mc_StartFindFile | 2 | sets cmd 13, which Mc_Update runs as Mc_StepFindFile (sceMcGetDir of the name, one entry) |
 | `001D6D00` | Mc_Update | 3 | dispatches McState's command to its step function and clears the command when the step ends |
-| `001D6E48` | Mc_GetCardStatus | 2 | turns the card type and sceMcGetInfo result Mc_StepCheck stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
+| `001D6E48` | Mc_GetCardStatus | 2 | turns the card type and sceMcGetInfo result Mc_StepGetInfo stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
 | `001D6F80` | Mc_Init | 3 |  |
-| `001D6FE8` | Mc_GetInfoResult | 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo stores; not the card type |
+| `001D6FE8` | Mc_GetInfoResult | 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo (command 3) and Mc_PollGetInfo store; not the card type |
 | `001D7008` | Mc_GetFreeClusters | 3 |  |
 | `001D7078` | Mc_GetCardType | 2 | returns McState.type[port][slot], the card type sceMcGetInfo reports (2 PS2 card, 3 PocketStation in Mc_GetCardStatus); not the format |
 | `001D7098` | Mc_GetResult | 1 |  |

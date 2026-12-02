@@ -9,7 +9,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i);
 void MapObj_SpawnContainedItem(
         MapObjArea *area, s32 idx, s32 item_id, MapObjEntry *entry, s32 lift);
 /* As this unit's calls were compiled (s16 id, u16 slot); item.h's types convert them. */
-s32 Inventory_CountItem(s16, s32);
+s32 Inventory_CanObtain(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 
 void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
@@ -285,7 +285,7 @@ void MapObj_SpawnContainedItem(
     if (slot == -1) {
         return;
     }
-    if (!Inventory_CountItem(item_id, 0)) {
+    if (!Inventory_CanObtain(item_id, 0)) {
         return;
     }
     Map_DecodeTransform((MapTransform *)entry, &pos, &rot, &scale);

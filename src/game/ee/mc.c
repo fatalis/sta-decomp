@@ -23,7 +23,7 @@ static s32 mc_fd;
 static u8 mc_block_buf[0x448];
 static sceMcTblGetDir mc_file_entry[1];
 
-s32 Mc_StepGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step) {
+s32 Mc_PollGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step) {
     s32 result;
 
     switch (step) {
@@ -103,7 +103,7 @@ void Mc_SetErrorStatus(s32 result) {
     }
 }
 
-s32 Mc_StepCheck(void) {
+s32 Mc_StepGetInfo(void) {
     McState *mc = &mc_state;
     s32 step = mc->step;
     s32 port = mc->port;
@@ -242,7 +242,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_write_block_len = 0;
         break;
     case 1:
-        mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
+        mc_state.status = Mc_PollGetInfo(port, slot, &mc_state.type[port][slot],
                 &mc_state.free[port][slot], &mc_state.format[port][slot], mc_state.status);
         if (mc_state.status > 0) {
             break;
@@ -636,7 +636,7 @@ s32 Mc_StepReadChecked(void) {
         mc_state.retry = 0;
         mc_read_pos = 0;
     case 1:
-        status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
+        status = Mc_PollGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
                 &mc_state.format[port][slot], mc_state.status);
         mc_state.status = status;
         if (status > 0) {
@@ -976,7 +976,7 @@ s32 Mc_StepWrite(void) {
         s32 info;
         s32 err;
 
-        info = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
+        info = Mc_PollGetInfo(port, slot, &mc_state.type[port][slot], &mc_state.free[port][slot],
                 &mc_state.format[port][slot], mc_state.status);
         mc_state.status = info;
         if (info > 0) {
@@ -1217,7 +1217,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state.retry = 0;
         break;
     case 1:
-        mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
+        mc_state.status = Mc_PollGetInfo(port, slot, &mc_state.type[port][slot],
                 &mc_state.free[port][slot], &mc_state.format[port][slot], mc_state.status);
         if (mc_state.status > 0) {
             break;
@@ -1465,7 +1465,7 @@ s32 Mc_StepRead(void) {
         mc_state.step++;
         mc_state.retry = 0;
     case 1:
-        mc_state.status = Mc_StepGetInfo(port, slot, &mc_state.type[port][slot],
+        mc_state.status = Mc_PollGetInfo(port, slot, &mc_state.type[port][slot],
                 &mc_state.free[port][slot], &mc_state.format[port][slot], mc_state.status);
         if (mc_state.status > 0) {
             break;
@@ -2045,7 +2045,7 @@ s32 Mc_Update(void) {
 
     switch (mc_state.cmd) {
     case 3:
-        result = Mc_StepCheck();
+        result = Mc_StepGetInfo();
         break;
     case 4:
         result = Mc_StepGetDir();

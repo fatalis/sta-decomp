@@ -318,7 +318,7 @@ typedef struct {
 } ResIo;
 
 /* The resource queue: count requests of stride bytes from tasks (Task_Init), the state of the
-   queue (the most urgent request state), and the pollers called once per Task_Update (Task_Register;
+   queue (the most urgent request state), and the pollers called once per Task_Update (Res_RegisterPoller;
    current is the one running, -1 between them). */
 typedef struct {
     u8 *tasks;
@@ -370,7 +370,7 @@ void Res_Release(ResTask *task);
 void Res_Resume(ResTask *task);
 s32 Res_GetState(ResTask *task);
 ResTask *Res_StartRead(const char *name, s16 priority, void *buf);
-void Task_Register(void (*poller)(s32));
+void Res_RegisterPoller(void (*poller)(s32));
 s32 Task_Cancel(ResTask *task);
 s32 Task_Free(ResTask *task);
 void Task_SetContinuous(ResTask *task, s32 value);

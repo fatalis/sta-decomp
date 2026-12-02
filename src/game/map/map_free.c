@@ -190,14 +190,14 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
         state = &area->item_states[i];
         item_id = (s16)item->item_id;
         if ((!item->b0 || Save_GetNewGamePlus() != 0) && MapState_TestBit(area->id, i) == 0 &&
-                Inventory_CountItem((s16)item_id, 0) != 0) {
+                Inventory_CanObtain((s16)item_id, 0) != 0) {
             state->frame = Frame_IncCounter();
             state->object = ItemObj_SpawnFromSource(handle, item, i, &offset);
         }
     }
     for (i = 0; i < 0x10; i++) {
         thrown_id = MapState_GetObjectPos(area->id, i, &pos, &rot);
-        if (thrown_id > 0 && Inventory_CountItem((s16)thrown_id, 0) != 0) {
+        if (thrown_id > 0 && Inventory_CanObtain((s16)thrown_id, 0) != 0) {
             ItemObj_SpawnThrown(handle, thrown_id, &pos, &rot, &offset);
         }
     }

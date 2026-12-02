@@ -26,7 +26,7 @@ static inline void Enemy_GetHomeAreaSizeInline(Actor *actor, f32 *out_width, f32
 }
 
 u8 Enemy_IsInHomeArea(Actor *actor, f32 *out) {
-    u8 visible = 0;
+    u8 inside = 0;
     Vec offset;
     f32 width = 0.0f;
     f32 height = 0.0f;
@@ -49,7 +49,7 @@ u8 Enemy_IsInHomeArea(Actor *actor, f32 *out) {
         out[3] = height;
     }
     if (vertical < height && horizontal < width) {
-        visible = 1;
+        inside = 1;
     }
     height_ratio = vertical / height;
     width_ratio = horizontal / width;
@@ -57,7 +57,7 @@ u8 Enemy_IsInHomeArea(Actor *actor, f32 *out) {
         width_ratio = height_ratio;
     }
     actor->enemy.home_extent = width_ratio;
-    return visible;
+    return inside;
 }
 
 void Enemy_GetHomeAreaSize(Actor *actor, f32 *out_width, f32 *out_height) {

@@ -209,7 +209,7 @@ void Map_StreamInit(void) {
     map_stream.origin.y = 0.0f;
     map_stream.origin.z = 0.0f;
     map_stream.origin.w = 0.0f;
-    Task_Register(Map_StreamUpdate);
+    Res_RegisterPoller(Map_StreamUpdate);
     memset(&map_stream, 0, sizeof(MapStream));
     map_stream.id = -1;
     map_stream.request = -1;
@@ -268,7 +268,7 @@ void MapObj_SpawnItem(
     if (cand && *cand && (*cand)->id == area_id) {
         handle = cand;
     }
-    if (handle && (u32)item_id < 0x400 && area_id < 200 && Inventory_CountItem(item_id, 1)) {
+    if (handle && (u32)item_id < 0x400 && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
         ItemObj_Drop(handle, item_id, pos, rot, ground, 0);
     }
 }

@@ -28,7 +28,7 @@ ResTask *Res_StartRead(const char *name, s16 priority, void *buf) {
     return Task_Request(name, priority, buf);
 }
 
-void Task_Register(void (*poller)(s32)) {
+void Res_RegisterPoller(void (*poller)(s32)) {
     if (poller != NULL) {
         res_pollers[res_poller_count] = poller;
         res_poller_count += 1;

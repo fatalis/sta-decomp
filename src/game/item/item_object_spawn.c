@@ -494,7 +494,7 @@ void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
 void ItemObj_Init(void) {
     ItemObj_ClearTables();
     memset(&item_mdl_load, 0, 0x1C);
-    Task_Register(ItemMdl_Update);
+    Res_RegisterPoller(ItemMdl_Update);
     if (item_mdl_load.buf != 0) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }

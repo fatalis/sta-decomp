@@ -127,7 +127,7 @@ void Item_ClearNewFlag(s16 item_id);
 s32 Item_GetCategory(s32 item_id);
 s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock);
 void Item_LoadTables(struct MemPool *pool);
-s32 Inventory_CountItem(s32 item_id, s32 with_found);
+s32 Inventory_CanObtain(s32 item_id, s32 with_found);
 s32 Inventory_GetCount(s16 item_id);
 s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos);
 void ItemObj_FreeOwned(s32 *area);

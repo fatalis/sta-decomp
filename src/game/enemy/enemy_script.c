@@ -1115,7 +1115,7 @@ void EnemyCmd_TestItemBit(ScriptCmd *cmd) {
     *out = Save_TestItemBit(bit);
 }
 
-void EnemyCmd_IsNewGamePlus(ScriptCmd *cmd) {
+void EnemyCmd_GetNewGamePlus(ScriptCmd *cmd) {
     s8 *out = Script_GetArgPtr(cmd, 0);
 
     *out = Save_GetNewGamePlus();
@@ -1368,7 +1368,7 @@ void EnemyCmd_SendMessage(ScriptCmd *cmd) {
     EnemyScr_SendMessage(area_id, spawn_id, (u8)Enemy_GetSpawnId(actor), value);
 }
 
-void EnemyCmd_Kill(ScriptCmd *cmd) {
+void EnemyCmd_KillWithCause(ScriptCmd *cmd) {
     Enemy_Kill(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
@@ -1767,7 +1767,7 @@ void EnemyCmd_SetUnk0Bit7(ScriptCmd *cmd) {
     Enemy_SetUnk0Bit7(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
-void EnemyCmd_KillNow(ScriptCmd *cmd) {
+void EnemyCmd_KillNoCause(ScriptCmd *cmd) {
     Enemy_Kill(script_cur_slot->owner, 0xFF);
 }
 
@@ -1926,7 +1926,7 @@ void EnemyCmd_ShowMessage(ScriptCmd *cmd) {
     }
 }
 
-void EnemyCmd_FadeScreen(ScriptCmd *cmd) {
+void EnemyCmd_SetOverlayAlpha(ScriptCmd *cmd) {
     UiColorF color = { 0 };
 
     color.a = 256.0f * cmd->args[0].v.f;
@@ -1940,10 +1940,10 @@ void EnemyCmd_ResetVectors(ScriptCmd *cmd) {
 s8 *script_enemy_ptrs[0x10] = { (s8 *)actor_bss_002704D0 };
 
 ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop, EnemyCmd_FadeScreen, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,
+    EnemyCmd_Nop, EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,
     EnemyCmd_PlaySe, EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB,
     EnemyCmd_SetMode, EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet,
-    EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNow,
+    EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
     EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
     EnemyCmd_SetInvulnerable, EnemyCmd_RegisterFight, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,
@@ -1953,14 +1953,14 @@ ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyC
     EnemyCmd_GetItemCount, EnemyCmd_HoldItem, EnemyCmd_GetPosition, EnemyCmd_SetOneHitKill,
     EnemyCmd_ChooseAttack, EnemyCmd_SetUnk1Bit4, EnemyCmd_StoreHpToFlag, EnemyCmd_ClampHpFromFlag,
     EnemyCmd_SetUnk0Bit2, EnemyCmd_SetNoWallCollision, EnemyCmd_SetAlwaysActive,
-    EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards, EnemyCmd_Kill,
+    EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards, EnemyCmd_KillWithCause,
     EnemyCmd_SendMessage, EnemyCmd_Reposition, EnemyCmd_InitPart, EnemyCmd_HidePart,
     EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags,
     EnemyCmd_ChooseActionByMode, EnemyCmd_GetSpawnGroup, EnemyCmd_StartFadeIn,
     EnemyCmd_SetIgnorePlayer, EnemyCmd_SetUnk5A1Bit5, EnemyCmd_SelectMotion,
     EnemyCmd_IsPlayerRunning, EnemyCmd_GetFloorType, EnemyCmd_SetCameraTarget,
     EnemyCmd_SetTargetKind, EnemyCmd_SetAlphaTarget, EnemyCmd_SetAiStopsOnDeath,
-    EnemyCmd_SetForceVisible, EnemyCmd_IsNewGamePlus, EnemyCmd_TestItemBit, EnemyCmd_EndMotion,
+    EnemyCmd_SetForceVisible, EnemyCmd_GetNewGamePlus, EnemyCmd_TestItemBit, EnemyCmd_EndMotion,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,

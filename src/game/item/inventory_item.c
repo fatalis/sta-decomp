@@ -190,7 +190,7 @@ s32 Inventory_GetCount(s16 item_id) {
     return pd->inventory[item_id].count;
 }
 
-s32 Inventory_CountItem(s32 item_id, s32 with_found) {
+s32 Inventory_CanObtain(s32 item_id, s32 with_found) {
     PlayerData *pd;
     ItemDefinition *items;
     ItemDefinition *def;
