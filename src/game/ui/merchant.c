@@ -1,5 +1,6 @@
 #include "game/player.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 s32 merchant_cursor[0x4];
@@ -82,17 +83,17 @@ static void Merchant_HandleInput(MenuEvent *ev) {
 
     buttons = ev->buttons;
     cursor = merchant_cursor[0];
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         cursor -= 1;
         if (cursor < 0) {
             cursor = 3;
         }
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_DOWN) {
         cursor += 1;
         if (cursor > 3) {
             cursor = 0;
         }
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         shop_screen.page = cursor + 1;
         ev->menu_arg = shop_screen.page;
         ev->menu = MENU_SHOP;
@@ -101,7 +102,7 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         merchant_cursor[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
         ev->menu = MENU_HUD;

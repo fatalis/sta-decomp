@@ -9,6 +9,7 @@
 #include "sdk/math.h"
 #include "game/sound.h"
 #include "game/math.h"
+#include "game/input_port.h"
 
 Mtx2 save_slot_text_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 CardMenuState save_card_menu;
@@ -295,7 +296,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
     SaveMenu_CheckCardRemoved(ev, 0);
     save_slot_menu.flags.f.b1 = 1;
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         save_slot_menu.slot--;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (save_slot_menu.slot < 0) {
@@ -303,7 +304,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
             save_slot_menu.scroll = 1;
             save_slot_menu.flags.f.b0 = 0;
         }
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_DOWN) {
         save_slot_menu.slot++;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (save_slot_menu.slot > 6) {
@@ -311,7 +312,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
             save_slot_menu.scroll = 3;
             save_slot_menu.flags.f.b0 = 0;
         }
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         SaveSys_GetFileStates(&files);
         switch (files.slots[save_slot_menu.slot]) {
@@ -368,7 +369,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
 
             break;
         }
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
@@ -398,7 +399,7 @@ static void SaveMenu_CheckCardRemoved(MenuEvent *ev, s32 while_saving) {
 
 static void SaveMenu_ConfirmSave(MenuEvent *ev) {
     SaveMenu_CheckCardRemoved(ev, 0);
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         MenuDialog_Init(&save_slot_dialog, 0x6E, 0, SaveMenu_WriteSlot, 0, 1.0f);
         MenuDialog_Open(&save_slot_dialog);
         ev->dialog = 1;
@@ -407,7 +408,7 @@ static void SaveMenu_ConfirmSave(MenuEvent *ev) {
         save_slot_menu.unk_10 = 0;
         save_slot_menu.flags.f.b0 = 0;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
-    } else if (ev->buttons & 0x4000) {
+    } else if (ev->buttons & PAD_CROSS) {
         save_slot_menu.flags.f.b0 = 1;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
@@ -548,7 +549,7 @@ static void SaveMenu_WriteSlot(MenuEvent *ev) {
 }
 
 static void SaveMenu_LeaveOnOk(MenuEvent *ev) {
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
@@ -559,7 +560,7 @@ static void SaveMenu_LeaveOnOk(MenuEvent *ev) {
 
 static void SaveMenu_ReturnToList(MenuEvent *ev) {
     SaveMenu_CheckCardRemoved(ev, 0);
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         save_slot_menu.flags.f.b0 = 1;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
@@ -690,7 +691,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
     s32 buttons;
 
     buttons = ev->buttons;
-    if (buttons & 0x80) {
+    if (buttons & PAD_LEFT) {
         save_card_menu.port--;
         if (save_card_menu.port < 0) {
             save_card_menu.port = 1;
@@ -698,7 +699,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
 
         save_card_menu.phase = 0.0f;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-    } else if (buttons & 0x20) {
+    } else if (buttons & PAD_RIGHT) {
         save_card_menu.port++;
         if (save_card_menu.port > 1) {
             save_card_menu.port = 0;
@@ -706,7 +707,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
 
         save_card_menu.phase = 0.0f;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         if (save_card_menu.card[save_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(save_card_menu.port);
             if (save_card_menu.card[save_card_menu.port].flags.f.b1) {
@@ -731,7 +732,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         if (save_clear_data != 0) {
             MenuDialog_Init(&save_card_dialog, 0x2D, 3, SaveMenu_ConfirmQuit, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
@@ -773,7 +774,7 @@ static void SaveMenu_FinishFormat(MenuEvent *ev) {
         removed = 0;
     }
 
-    if (removed == 0 && (ev->buttons & 0x2000)) {
+    if (removed == 0 && (ev->buttons & PAD_CIRCLE)) {
         Save_BuildOptions(&card_options[port]);
         memset(Save_GetSlotInfo(0), 0, 8);
         save_card_menu.unk_4 = 0;
@@ -849,13 +850,13 @@ static void SaveMenu_ConfirmFormat(MenuEvent *ev) {
 
     if (removed == 0) {
         buttons = ev->buttons;
-        if (buttons & 0x2000) {
+        if (buttons & PAD_CIRCLE) {
             MenuDialog_Init(&save_card_dialog, 0x75, 0, SaveMenu_Format, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
-        } else if (buttons & 0x4000) {
+        } else if (buttons & PAD_CROSS) {
             ev->dialog = 2;
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         }

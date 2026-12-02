@@ -2,6 +2,7 @@
 #include "game/player.h"
 #include "sdk/string.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 typedef struct {
     s16 v[10];
@@ -252,7 +253,7 @@ static void Equip_Update(MenuEvent *ev) {
     item_id = (s32)equip_menu_items[cursor];
     UiProc_SetMarkedKeys((s16)Equip_GetSlotItem(equip_menu_slot), -2);
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         cursor--;
         if (cursor < 0) {
             cursor = equip_menu_item_count - 1;
@@ -262,14 +263,14 @@ static void Equip_Update(MenuEvent *ev) {
         }
 
         ev->buttons = 0;
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_DOWN) {
         cursor++;
         if (!(cursor < equip_menu_item_count)) {
             cursor = 0;
         }
 
         ev->buttons = 0;
-    } else if (buttons & 0x480) {
+    } else if (buttons & (PAD_LEFT | PAD_L1)) {
         UiAnim_SetVisible(equip_menu_slot, 0, 1);
         equip_menu_slot_pos--;
         equip_menu.slot_change = 1;
@@ -280,7 +281,7 @@ static void Equip_Update(MenuEvent *ev) {
         ev->buttons = 0;
 
         return;
-    } else if (buttons & 0x820) {
+    } else if (buttons & (PAD_RIGHT | PAD_R1)) {
         UiAnim_SetVisible(equip_menu_slot, 0, 1);
         equip_menu_slot_pos++;
         equip_menu.slot_change = 1;
@@ -291,7 +292,7 @@ static void Equip_Update(MenuEvent *ev) {
         ev->buttons = 0;
 
         return;
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         if (item_id > 0 && equip_menu_item_count > 0) {
             if (!Item_GetCategory(item_id)) {
                 Equip_SetSlot(equip_menu_slot, (s16)item_id);
@@ -310,14 +311,14 @@ static void Equip_Update(MenuEvent *ev) {
         }
 
         ev->buttons = 0;
-    } else if (buttons & 0x1000) {
+    } else if (buttons & PAD_TRIANGLE) {
         Equip_ToggleList(ev, equip_menu.list_open);
         ev->buttons = 0;
-    } else if (buttons & 0x8000) {
+    } else if (buttons & PAD_SQUARE) {
         equip_menu.show_stats = !equip_menu.show_stats;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         open = equip_menu.list_open;
         if (open) {
             Equip_ToggleList(ev, open);

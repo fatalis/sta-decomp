@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <eekernel.h>
 #include <string.h>
+#include "game/input_port.h"
 
 #define PAD_DEBUG 0
 

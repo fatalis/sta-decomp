@@ -778,20 +778,20 @@ static void Menu_ReadInput(MenuEvent *ev) {
 
     ev->buttons = input_ports[0].repeated | input_ports[0].pressed;
     dirs = 0;
-    if (input_ports[0].left_x < -0.9f && !(input_ports[0].buttons & 0x80)) {
-        dirs |= 0x80;
+    if (input_ports[0].left_x < -0.9f && !(input_ports[0].buttons & PAD_LEFT)) {
+        dirs |= PAD_LEFT;
     }
 
-    if (!(input_ports[0].left_x <= 0.9f) && !(input_ports[0].buttons & 0x20)) {
-        dirs |= 0x20;
+    if (!(input_ports[0].left_x <= 0.9f) && !(input_ports[0].buttons & PAD_RIGHT)) {
+        dirs |= PAD_RIGHT;
     }
 
-    if (input_ports[0].left_y < -0.9f && !(input_ports[0].buttons & 0x10)) {
-        dirs |= 0x10;
+    if (input_ports[0].left_y < -0.9f && !(input_ports[0].buttons & PAD_UP)) {
+        dirs |= PAD_UP;
     }
 
-    if (!(input_ports[0].left_y <= 0.9f) && !(input_ports[0].buttons & 0x40)) {
-        dirs |= 0x40;
+    if (!(input_ports[0].left_y <= 0.9f) && !(input_ports[0].buttons & PAD_DOWN)) {
+        dirs |= PAD_DOWN;
     }
 
     if (dirs != 0) {

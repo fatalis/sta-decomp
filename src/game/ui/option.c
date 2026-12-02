@@ -4,6 +4,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/input_port.h"
 
 void Menu_RestoreOptions(void) {
     Option_Load(&option_edit);
@@ -308,7 +309,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
     }
 
     buttons = ev->buttons;
-    if (buttons & 0x2000) {
+    if (buttons & PAD_CIRCLE) {
         Snd_StopAll();
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         ev->dialog = 2;
@@ -327,7 +328,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
         } else {
             Snd_SetSeVolume(SE_VOLUME_MAX);
         }
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         ev->dialog = 2;
         ev->modal = 0;
@@ -357,19 +358,19 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
         buttons = ev->buttons;
         switch (option_rows.controller_row) {
         case 0:
-            if (buttons & 0x20) {
+            if (buttons & PAD_RIGHT) {
                 option_edit.vibration = !option_edit.vibration;
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
-            if (ev->buttons & 0x80) {
+            if (ev->buttons & PAD_LEFT) {
                 option_edit.vibration = !option_edit.vibration;
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
         case 1:
-            if (buttons & 0x20) {
+            if (buttons & PAD_RIGHT) {
                 if (option_edit.control_type < 5) {
                     option_edit.control_type++;
                 } else {
@@ -379,7 +380,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
-            if (ev->buttons & 0x80) {
+            if (ev->buttons & PAD_LEFT) {
                 if (option_edit.control_type > 0) {
                     option_edit.control_type--;
                 } else {
@@ -393,7 +394,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
         }
     }
 
-    if (ev->buttons & 0x4000) {
+    if (ev->buttons & PAD_CROSS) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
@@ -404,18 +405,18 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
     }
 
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         option_arrow_swing.angle = 0;
         cur--;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x10;
-    } else if (buttons & 0x40) {
+        ev->buttons &= ~PAD_UP;
+    } else if (buttons & PAD_DOWN) {
         option_arrow_swing.angle = 0;
         cur++;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x40;
+        ev->buttons &= ~PAD_DOWN;
     }
 
     if (!UiAnim_SetTarget(0xB, 0, option_rows.controller_row)) {
@@ -450,19 +451,19 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     if (UiAnim_IsDone(0xB)) {
         switch (option_rows.screen_row) {
         case 0:
-            if (ev->buttons & 0x20) {
+            if (ev->buttons & PAD_RIGHT) {
                 option_edit.move_effect = !option_edit.move_effect;
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
-            if (ev->buttons & 0x80) {
+            if (ev->buttons & PAD_LEFT) {
                 option_edit.move_effect = !option_edit.move_effect;
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
         case 1:
-            if (ev->buttons & 0x20) {
+            if (ev->buttons & PAD_RIGHT) {
                 if (option_edit.screen_ratio < 2) {
                     option_edit.screen_ratio++;
                 } else {
@@ -472,7 +473,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
-            if (ev->buttons & 0x80) {
+            if (ev->buttons & PAD_LEFT) {
                 if (option_edit.screen_ratio > 0) {
                     option_edit.screen_ratio--;
                 } else {
@@ -484,12 +485,12 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
 
             break;
         case 2:
-            if ((ev->buttons & 0x20) && option_edit.brightness < 0x40) {
+            if ((ev->buttons & PAD_RIGHT) && option_edit.brightness < 0x40) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.brightness++;
             }
 
-            if ((ev->buttons & 0x80) && option_edit.brightness > 0) {
+            if ((ev->buttons & PAD_LEFT) && option_edit.brightness > 0) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.brightness--;
             }
@@ -498,7 +499,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
         }
     }
 
-    if (ev->buttons & 0x4000) {
+    if (ev->buttons & PAD_CROSS) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
@@ -509,18 +510,18 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     }
 
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         option_arrow_swing.angle = 0;
         cur--;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x10;
-    } else if (buttons & 0x40) {
+        ev->buttons &= ~PAD_UP;
+    } else if (buttons & PAD_DOWN) {
         option_arrow_swing.angle = 0;
         cur++;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x40;
+        ev->buttons &= ~PAD_DOWN;
     }
 
     if (!UiAnim_SetTarget(0xB, 0, option_rows.screen_row)) {
@@ -564,12 +565,12 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
     if (UiAnim_IsDone(0xB)) {
         switch (option_rows.sound_row) {
         case 0:
-            if (ev->buttons & 0x20) {
+            if (ev->buttons & PAD_RIGHT) {
                 option_edit.output_mode++;
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
-            if (ev->buttons & 0x80) {
+            if (ev->buttons & PAD_LEFT) {
                 if (option_edit.output_mode > 0) {
                     option_edit.output_mode--;
                 } else {
@@ -594,12 +595,12 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
 
             break;
         case 1:
-            if ((ev->buttons & 0x20) && option_edit.bgm_level < 0x40) {
+            if ((ev->buttons & PAD_RIGHT) && option_edit.bgm_level < 0x40) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.bgm_level++;
             }
 
-            if ((ev->buttons & 0x80) && option_edit.bgm_level > 0) {
+            if ((ev->buttons & PAD_LEFT) && option_edit.bgm_level > 0) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.bgm_level--;
             }
@@ -612,12 +613,12 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
             Snd_SetBgmVolume(volume);
             break;
         case 2:
-            if ((ev->buttons & 0x20) && option_edit.se_level < 0x40) {
+            if ((ev->buttons & PAD_RIGHT) && option_edit.se_level < 0x40) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.se_level++;
             }
 
-            if ((ev->buttons & 0x80) && option_edit.se_level > 0) {
+            if ((ev->buttons & PAD_LEFT) && option_edit.se_level > 0) {
                 Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.se_level--;
             }
@@ -632,7 +633,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
         }
     }
 
-    if (ev->buttons & 0x4000) {
+    if (ev->buttons & PAD_CROSS) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
@@ -643,18 +644,18 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
     }
 
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         option_arrow_swing.angle = 0;
         cur--;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x10;
-    } else if (buttons & 0x40) {
+        ev->buttons &= ~PAD_UP;
+    } else if (buttons & PAD_DOWN) {
         option_arrow_swing.angle = 0;
         cur++;
         option_arrow_swing.dx_neg = 0;
         option_arrow_swing.dx = 0;
-        ev->buttons &= ~0x40;
+        ev->buttons &= ~PAD_DOWN;
     }
 
     if (!UiAnim_SetTarget(0xB, 0, option_rows.sound_row)) {
@@ -699,7 +700,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
     next = cur;
     if (!option_menu.flags.f.b3) {
         buttons = ev->buttons;
-        if (buttons & 0x2000) {
+        if (buttons & PAD_CIRCLE) {
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             switch (option_menu.cursor) {
             case 0:
@@ -751,7 +752,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
             option_list_mode = 1;
 
             return;
-        } else if (buttons & 0x4000) {
+        } else if (buttons & PAD_CROSS) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             option_menu.time = 0.0f;
             option_menu.page = 5;
@@ -775,15 +776,15 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
             }
 
             return;
-        } else if (buttons & 0x10) {
+        } else if (buttons & PAD_UP) {
             if (option_list_mode == 0) {
                 next = cur - 1;
-                ev->buttons = buttons & ~0x10;
+                ev->buttons = buttons & ~PAD_UP;
             }
-        } else if (buttons & 0x40) {
+        } else if (buttons & PAD_DOWN) {
             if (option_list_mode == 0) {
                 next = cur + 1;
-                ev->buttons = buttons & ~0x40;
+                ev->buttons = buttons & ~PAD_DOWN;
             }
         }
     }
@@ -1488,7 +1489,7 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
 }
 
 void Option_CloseSetupNotice(MenuEvent *ev) {
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         option_menu.flags.f.b3 = 0;
         ev->dialog = 2;
         ev->event = MENU_EV_IDLE;

@@ -5,6 +5,7 @@
 #include "sdk/math.h"
 #include "game/sound.h"
 #include "game/map.h"
+#include "game/input_port.h"
 
 static void DbMap_DrawRing(s32 area, f32 angle);
 static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode);
@@ -335,7 +336,7 @@ static void DbMap_Update(MenuEvent *ev) {
     case MENU_EV_IDLE:
         cur = dbmap_page.cursor;
         next = cur;
-        if (ev->buttons & 0x4000) {
+        if (ev->buttons & PAD_CROSS) {
             UiProc_SetMarkedKeys(-2, -2);
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
@@ -346,9 +347,9 @@ static void DbMap_Update(MenuEvent *ev) {
             return;
         }
 
-        if (ev->buttons & 0x10) {
+        if (ev->buttons & PAD_UP) {
             next = cur - 1;
-        } else if (ev->buttons & 0x40) {
+        } else if (ev->buttons & PAD_DOWN) {
             next = cur + 1;
         }
 

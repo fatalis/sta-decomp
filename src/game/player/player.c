@@ -1391,12 +1391,12 @@ go:
 
     q = ctl->pickup_reach / 15.0f;
     Player_BlendHandMatrix(target, target, player_pickup_frames, 0, q * (2.0f - q));
-    if (input->pressed & 0x2000) {
+    if (input->pressed & PAD_CIRCLE) {
         Inventory_Give(target->item_id);
         ctl->pickup_put_back = 0;
         ctl->pickup_return = 1;
         ctl->pickup_reach = 0;
-    } else if (input->pressed & 0x4000) {
+    } else if (input->pressed & PAD_CROSS) {
         ctl->pickup_put_back = 1;
         ctl->pickup_return = 1;
         ctl->pickup_reach = 0;
@@ -1468,13 +1468,13 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
     ActorCtl *ctl = &actor->body->ctl;
     ActorCtl *ctl2;
 
-    if (pressed & 1) {
+    if (pressed & PAD_SELECT) {
         Game_TryRequestEvent(0x13);
 
         return;
     }
 
-    if (ctl->climb_time && (pressed & 0x4000)) {
+    if (ctl->climb_time && (pressed & PAD_CROSS)) {
         ctl->climb_time = 0;
 
         return;
@@ -1485,13 +1485,13 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
     }
 
     if (!Player_AttackingInline() && !Player_ReloadingInlineB()) {
-        if ((pressed & 0x4000) && player_sbss_00201EB0 != 1) {
+        if ((pressed & PAD_CROSS) && player_sbss_00201EB0 != 1) {
             Game_TryRequestEvent(0x14);
 
             return;
         }
 
-        if (pressed & 0x1000) {
+        if (pressed & PAD_TRIANGLE) {
             if (!ctl->hand_switch) {
                 if (ItemType_IsTwoHanded(ctl->weapon_type)) {
                     ctl->status->flags.f.b0 = 0;
@@ -1505,19 +1505,19 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
         }
     }
 
-    if (pressed & 0x8000) {
+    if (pressed & PAD_SQUARE) {
         Player_CastSpell(actor);
 
         return;
     }
 
-    if (pressed & 8) {
+    if (pressed & PAD_START) {
         Player_UseItem(Equip_GetSlotItem(9));
 
         return;
     }
 
-    if (ctl->on_ground && (pressed & 0x2000)) {
+    if (ctl->on_ground && (pressed & PAD_CIRCLE)) {
         if (!Player_TryPickup(actor)) {
             Event_CheckTalk();
             MapObj_Interact();
@@ -1807,7 +1807,7 @@ static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
                 }
             } else {
                 ctl->aim_timer = 10;
-                if (input->pressed & 0x400) {
+                if (input->pressed & PAD_L1) {
                     ctl->aim_timer = 0;
                 }
             }
@@ -1878,7 +1878,7 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
             }
 
             Player_PlayBowReleaseSe();
-        } else if (Option_GetControlType() >= 2 && (input->pressed & 0x400)) {
+        } else if (Option_GetControlType() >= 2 && (input->pressed & PAD_L1)) {
             Player_StartBowMotion(5);
             PlayerData_GetEquipEntry()->rounds = 0;
         }
@@ -2042,7 +2042,7 @@ static void Player_UpdatePitch(Actor *actor, PlayerInput *input) {
     delta = 0.0f;
     mag = 1.0f;
     if ((Option_GetControlType() & 0xFF) >= 2) {
-        if (input->held & 4) {
+        if (input->held & PAD_R3) {
             mag = 0.64000005f;
             held = 1;
         }
@@ -2675,8 +2675,8 @@ static void Player_MapControls(Actor *actor, PlayerInput *input) {
     }
 
     if (PlayerData_GetStatusLevel(5)) {
-        input->pressed &= ~0x8000;
-        input->held &= ~0x8000;
+        input->pressed &= ~PAD_SQUARE;
+        input->held &= ~PAD_SQUARE;
     }
 }
 

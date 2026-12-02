@@ -2,6 +2,7 @@
 #include "game/ui.h"
 #include "sdk/string.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 static void SaveMenu_CloseNoticeCheckCard(MenuEvent *ev);
 
@@ -164,14 +165,14 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
 void SaveMenu_ConfirmQuit(MenuEvent *ev) {
     s32 buttons = ev->buttons;
 
-    if (buttons & 0x2000) {
+    if (buttons & PAD_CIRCLE) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         save_card_menu.alpha = 128.0f;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
@@ -198,7 +199,7 @@ static void SaveMenu_CloseNoticeCheckCard(MenuEvent *ev) {
         removed = 0;
     }
 
-    if (removed == 0 && (ev->buttons & 0x2000)) {
+    if (removed == 0 && (ev->buttons & PAD_CIRCLE)) {
         ev->dialog = 2;
     }
 }
@@ -206,7 +207,7 @@ static void SaveMenu_CloseNoticeCheckCard(MenuEvent *ev) {
 void SaveMenu_CloseNotice(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }

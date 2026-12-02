@@ -1,6 +1,7 @@
 #include "game/ui.h"
 #include "game/sound.h"
 #include "game/map.h"
+#include "game/input_port.h"
 
 static void Databook_Update(MenuEvent *ev);
 static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list);
@@ -165,23 +166,23 @@ static void Databook_Update(MenuEvent *ev) {
     if (ev->event == MENU_EV_IDLE) {
         cur = databook_tab;
         next = cur;
-        if (ev->buttons & 0x2000) {
+        if (ev->buttons & PAD_CIRCLE) {
             UiAnim_SetVisible(3, 0, 1);
-            ev->buttons &= ~0x2000;
+            ev->buttons &= ~PAD_CIRCLE;
             ev->menu = databook_tab_menus[cur];
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-        } else if (ev->buttons & 0x4000) {
+        } else if (ev->buttons & PAD_CROSS) {
             UiAnim_SetVisible(3, 0, 1);
             ev->menu = MENU_STATUS;
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else {
-            if (ev->buttons & 0x10) {
+            if (ev->buttons & PAD_UP) {
                 next = cur - 1;
-            } else if (ev->buttons & 0x40) {
+            } else if (ev->buttons & PAD_DOWN) {
                 next = cur + 1;
             }
 

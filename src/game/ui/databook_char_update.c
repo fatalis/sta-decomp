@@ -8,6 +8,7 @@
 #include "game/item.h"
 #include "game/player.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 static void DbChar_Update(MenuEvent *ev);
 
@@ -210,7 +211,7 @@ static void DbChar_Update(MenuEvent *ev) {
     case MENU_EV_IDLE:
         cur = dbchar_cursor[0];
         next = cur;
-        if (ev->buttons & 0x4000) {
+        if (ev->buttons & PAD_CROSS) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
@@ -220,9 +221,9 @@ static void DbChar_Update(MenuEvent *ev) {
             return;
         }
 
-        if (ev->buttons & 0x10) {
+        if (ev->buttons & PAD_UP) {
             next = cur - 1;
-        } else if (ev->buttons & 0x40) {
+        } else if (ev->buttons & PAD_DOWN) {
             next = cur + 1;
         }
 

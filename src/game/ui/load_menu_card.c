@@ -2,6 +2,7 @@
 #include "game/ui.h"
 #include "game/sound.h"
 #include "sdk/string.h"
+#include "game/input_port.h"
 
 static inline s32 LoadMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
     if (status == 1) {
@@ -141,7 +142,7 @@ void LoadMenu_CloseNoticeCheckCard(MenuEvent *ev) {
     kind = SaveSys_GetCurCardKind();
     LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
-    if (!LoadMenu_CheckRemovedInline(ev, kind) && (ev->buttons & 0x2000)) {
+    if (!LoadMenu_CheckRemovedInline(ev, kind) && (ev->buttons & PAD_CIRCLE)) {
         ev->dialog = 2;
     }
 }
@@ -149,7 +150,7 @@ void LoadMenu_CloseNoticeCheckCard(MenuEvent *ev) {
 void LoadMenu_CloseNotice(MenuEvent *ev) {
     LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }

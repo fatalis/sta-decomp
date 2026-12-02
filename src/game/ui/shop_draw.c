@@ -2,6 +2,7 @@
 #include "game/player.h"
 #include "sdk/string.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 UiAnimKey shop_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
@@ -394,7 +395,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
     }
 
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         cursor--;
         if (cursor < 0) {
             cursor = shop_item_count - 1;
@@ -404,14 +405,14 @@ static void Shop_UpdateList(MenuEvent *ev) {
         }
 
         ev->buttons = 0;
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_DOWN) {
         cursor++;
         if (!(cursor < shop_item_count)) {
             cursor = 0;
         }
 
         ev->buttons = 0;
-    } else if (buttons & 0x480) {
+    } else if (buttons & (PAD_LEFT | PAD_L1)) {
         UiAnim_SetVisible(shop_category, 0, 1);
         Menu_ResetItemDescFade();
         shop_list.cursor = 0;
@@ -425,7 +426,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         ev->buttons = 0;
 
         return;
-    } else if (buttons & 0x820) {
+    } else if (buttons & (PAD_RIGHT | PAD_R1)) {
         UiAnim_SetVisible(shop_category, 0, 1);
         Menu_ResetItemDescFade();
         shop_list.cursor = 0;
@@ -439,7 +440,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         ev->buttons = 0;
 
         return;
-    } else if (buttons & 0x1000) {
+    } else if (buttons & PAD_TRIANGLE) {
         UiAnim_SetVisible(shop_category, shop_list.flags.f.b2, 1);
         if (shop_list.flags.f.b2) {
             Shop_ShowListInline();
@@ -451,11 +452,11 @@ static void Shop_UpdateList(MenuEvent *ev) {
         ev->help = shop_list.flags.f.b2;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
-    } else if (buttons & 0x8000) {
+    } else if (buttons & PAD_SQUARE) {
         shop_list.flags.f.b3 = !shop_list.flags.f.b3;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         if (shop_item_count > 0) {
             full = 0;
             if (page == 6) {
@@ -487,7 +488,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
 
             ev->buttons = 0;
         }
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         desc_shown = shop_list.flags.f.b2;
         if (desc_shown) {
             UiAnim_SetVisible(shop_category, desc_shown, 1);

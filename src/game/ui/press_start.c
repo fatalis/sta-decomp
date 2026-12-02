@@ -1,6 +1,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
+#include "game/input_port.h"
 
 Mtx2 press_start_xform = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
@@ -97,7 +98,7 @@ void PressStart_Update(MenuEvent *ev) {
             ev->event = MENU_EV_LEAVE;
         }
     } else {
-        if (!(press_start_time <= 100.0f) && (ev->buttons & 0x6008)) {
+        if (!(press_start_time <= 100.0f) && (ev->buttons & (PAD_CIRCLE | PAD_CROSS | PAD_START))) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
@@ -110,7 +111,7 @@ void PressStart_Update(MenuEvent *ev) {
             return;
         }
 
-        if (ev->buttons & 0x6008) {
+        if (ev->buttons & (PAD_CIRCLE | PAD_CROSS | PAD_START)) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;

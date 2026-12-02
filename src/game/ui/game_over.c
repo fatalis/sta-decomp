@@ -1,6 +1,7 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
+#include "game/input_port.h"
 
 static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color);
 
@@ -134,15 +135,15 @@ void GameOver_Update(MenuEvent *ev) {
     if (game_over_state == 2 && ev->event == MENU_EV_IDLE) {
         if (!ev->unk_14.f.b0) {
             buttons = ev->buttons;
-            if (buttons & 0x10) {
+            if (buttons & PAD_UP) {
                 game_over_cursor_alpha = 0.0f;
                 game_over_cursor = !game_over_cursor;
                 Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-            } else if (buttons & 0x40) {
+            } else if (buttons & PAD_DOWN) {
                 game_over_cursor_alpha = 0.0f;
                 game_over_cursor = !game_over_cursor;
                 Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-            } else if (buttons & 0x2000) {
+            } else if (buttons & PAD_CIRCLE) {
                 if (game_over_cursor == 0) {
                     ev->unk_14.f.b0 = 1;
                     game_over_state = 0;

@@ -2,6 +2,7 @@
 #include "game/ui.h"
 #include "game/sound.h"
 #include "game/gfx.h"
+#include "game/input_port.h"
 
 void Title_DrawCardCheck(MenuEvent *ev) {}
 
@@ -199,14 +200,14 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
 }
 
 static void Title_ConfirmStartAnyway(MenuEvent *ev) {
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         title_sbss_00202250 = 0;
         title_card_start_anyway = 1;
         title_sbss_00202258 = -5;
         title_card_check_step = 99;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-    } else if (ev->buttons & 0x4000) {
+    } else if (ev->buttons & PAD_CROSS) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         title_sbss_00202250 = 0;
         title_card_retry = 1;
@@ -297,7 +298,7 @@ static void Title_StepLogo(MenuEvent *ev) {
         break;
     }
 
-    if (ev->buttons & 8) {
+    if (ev->buttons & PAD_START) {
         ev->menu = MENU_OPENING;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
@@ -376,7 +377,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
 
     if (title_menu.state == 1) {
         old = cur = title_menu.cursor;
-        if (!(title_menu.time <= 30.0f) && (ev->buttons & 0x2008)) {
+        if (!(title_menu.time <= 30.0f) && (ev->buttons & (PAD_CIRCLE | PAD_START))) {
             switch (cur) {
             case 0:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
@@ -403,12 +404,12 @@ static void TitleMenu_Select(MenuEvent *ev) {
             return;
         }
 
-        if (ev->buttons & 0x10) {
+        if (ev->buttons & PAD_UP) {
             cur--;
-            ev->buttons &= ~0x10;
-        } else if (ev->buttons & 0x40) {
+            ev->buttons &= ~PAD_UP;
+        } else if (ev->buttons & PAD_DOWN) {
             cur++;
-            ev->buttons &= ~0x40;
+            ev->buttons &= ~PAD_DOWN;
         }
 
         if (!UiAnim_SetTarget(0, 0, title_menu.cursor)) {
