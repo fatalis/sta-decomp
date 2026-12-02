@@ -103,8 +103,7 @@ s32 SaveSys_GetCurCardKind(void) {
     return kind;
 }
 
-s32 SaveSys_StartReadFile(s32 file_no, void *buf_in, s32 size) {
-    s32 buf = (s32)buf_in;
+s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size) {
     s32 not_scanning;
     s32 ready;
     s32 ok;
@@ -131,8 +130,7 @@ s32 SaveSys_StartReadFile(s32 file_no, void *buf_in, s32 size) {
     return 0;
 }
 
-s32 SaveSys_StartWriteFile(s32 file_no, void *buf_in, s32 size) {
-    s32 buf = (s32)buf_in;
+s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size) {
     s32 not_scanning;
     s32 ready;
     s32 ok;

@@ -60,7 +60,7 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
     save_port = port;
     save_mc_slot = slot;
     save_poll_port = 0;
-    save_io_buf = 0;
+    save_io_buf = NULL;
     save_file_no = 0;
     memset(save_dir_probe, 0, 0x206);
     save_icon_file = icon_file;

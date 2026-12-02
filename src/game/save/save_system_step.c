@@ -11,7 +11,7 @@ SaveCard save_cards[2];
 u8 save_system_step_bss_004BC370[0x10];
 s32 save_step;
 s32 save_file_no;
-s32 save_io_buf;
+void *save_io_buf;
 s32 save_io_size;
 s8 *save_icon_file;
 s32 save_icon_size;
@@ -369,7 +369,7 @@ void SaveSys_StepLoad(s32 result) {
         /* volatile: retail reads it from memory each time it is named, in source order. */
         status = *(volatile s32 *)&save_io_size;
         if (SaveSys_AdvanceB(Mc_StartReadChecked(
-                    save_port, save_mc_slot, (s32)save_path_buf, save_io_buf, status)) == 2) {
+                    save_port, save_mc_slot, save_path_buf, save_io_buf, status)) == 2) {
             save_step = -1;
             save_cards[save_port].status = 1;
         }

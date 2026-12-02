@@ -1829,7 +1829,7 @@ s32 Mc_StartGetInfo(u32 port, u32 slot) {
 }
 
 s32 Mc_StartGetDir(
-        u32 port, u32 slot, const void *name, s32 mode, s32 max_entries, const void *table) {
+        u32 port, u32 slot, char *name, s32 mode, s32 max_entries, sceMcTblGetDir *table) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -1839,10 +1839,10 @@ s32 Mc_StartGetDir(
     if (slot >= 5) {
         return -1;
     }
-    mc_state.dir_table = (sceMcTblGetDir *)table;
+    mc_state.dir_table = table;
     mc_state.port = port;
     mc_state.slot = slot;
-    mc_state.name = (char *)name;
+    mc_state.name = name;
     mc_state.size = mode;
     mc_state.cmd = 4;
     mc_state.count = max_entries;
@@ -1850,7 +1850,8 @@ s32 Mc_StartGetDir(
     return 0;
 }
 
-s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, s32 data, u32 size) {
+/* Signed port and slot: the save code's calls convert only the size, so it is loaded first. */
+s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 size) {
     u32 port = (u32)port_in;
     u32 slot = (u32)slot_in;
 
@@ -1869,13 +1870,13 @@ s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, s32 data, u32 siz
     mc_state.port = port;
     mc_state.slot = slot;
     mc_state.name = name;
-    mc_state.data = (u8 *)data;
+    mc_state.data = data;
     mc_state.size = size;
     mc_state.err = 0x3C;
     return 0;
 }
 
-s32 Mc_StartReadChecked(u32 port, u32 slot, s32 name, s32 buf, s32 size) {
+s32 Mc_StartReadChecked(u32 port, u32 slot, char *name, void *buf, s32 size) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -1890,13 +1891,14 @@ s32 Mc_StartReadChecked(u32 port, u32 slot, s32 name, s32 buf, s32 size) {
     mc_state.step = 0;
     mc_state.port = port;
     mc_state.slot = slot;
-    mc_state.name = (char *)name;
-    mc_state.buf = (u8 *)buf;
+    mc_state.name = name;
+    mc_state.buf = buf;
     mc_state.size = size;
     mc_state.err = 0x46;
     return 0;
 }
 
+/* Signed port and slot: the save code's calls convert only the size, so it is loaded first. */
 s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size) {
     u32 port = (u32)port_in;
     u32 slot = (u32)slot_in;
@@ -1922,7 +1924,7 @@ s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size) {
     return 0;
 }
 
-s32 Mc_StartCopyFile(u32 port, u32 slot, s32 name, s32 host_path, s32 count) {
+s32 Mc_StartCopyFile(u32 port, u32 slot, char *name, char *host_path, s32 count) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -1937,14 +1939,14 @@ s32 Mc_StartCopyFile(u32 port, u32 slot, s32 name, s32 host_path, s32 count) {
     mc_state.step = 0;
     mc_state.port = port;
     mc_state.slot = slot;
-    mc_state.name = (char *)name;
-    mc_state.path2 = (char *)host_path;
+    mc_state.name = name;
+    mc_state.path2 = host_path;
     mc_state.count = count;
     mc_state.err = 0x3C;
     return 0;
 }
 
-s32 Mc_StartRead(u32 port, u32 slot, s32 name, s32 buf, s32 size) {
+s32 Mc_StartRead(u32 port, u32 slot, char *name, void *buf, s32 size) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -1959,8 +1961,8 @@ s32 Mc_StartRead(u32 port, u32 slot, s32 name, s32 buf, s32 size) {
     mc_state.step = 0;
     mc_state.port = port;
     mc_state.slot = slot;
-    mc_state.name = (char *)name;
-    mc_state.buf = (u8 *)buf;
+    mc_state.name = name;
+    mc_state.buf = buf;
     mc_state.size = size;
     mc_state.err = 0x46;
     return 0;
@@ -1984,7 +1986,7 @@ s32 Mc_StartFormat(u32 port, u32 slot) {
     return 0;
 }
 
-s32 Mc_StartChdir(u32 port, u32 slot, s32 name, s32 cur_dir) {
+s32 Mc_StartChdir(u32 port, u32 slot, char *name, char *cur_dir) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -1994,10 +1996,10 @@ s32 Mc_StartChdir(u32 port, u32 slot, s32 name, s32 cur_dir) {
     if (slot >= 5) {
         return -1;
     }
-    mc_state.path2 = (char *)cur_dir;
+    mc_state.path2 = cur_dir;
     mc_state.port = port;
     mc_state.slot = slot;
-    mc_state.name = (char *)name;
+    mc_state.name = name;
     mc_state.cmd = 10;
     mc_state.step = 0;
     return 0;
@@ -2013,7 +2015,7 @@ s32 Mc_StartMkdir(u32 port, u32 slot, char *name) {
     if (slot >= 5) {
         return -1;
     }
-    mc_state.name = (char *)name;
+    mc_state.name = name;
     mc_state.slot = slot;
     mc_state.port = port;
     mc_state.step = 0;
@@ -2021,7 +2023,7 @@ s32 Mc_StartMkdir(u32 port, u32 slot, char *name) {
     return 0;
 }
 
-s32 Mc_StartFindFile(u32 port, u32 slot, s32 name) {
+s32 Mc_StartFindFile(u32 port, u32 slot, char *name) {
     if (mc_state.cmd != 0) {
         return 1;
     }
@@ -2031,7 +2033,7 @@ s32 Mc_StartFindFile(u32 port, u32 slot, s32 name) {
     if (slot >= 5) {
         return -1;
     }
-    mc_state.name = (char *)name;
+    mc_state.name = name;
     mc_state.slot = slot;
     mc_state.port = port;
     mc_state.step = 0;
