@@ -9,43 +9,6 @@
 #include "game/ui.h"
 #include "game/core.h"
 
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    u64 dispfb;
-    u64 display;
-    u64 bgcolor;
-} DispEnv;
-
-typedef struct {
-    u64 r[16];
-} DrawEnv1;
-
-typedef struct {
-    u64 testa;
-    u64 testaaddr;
-    u64 prim;
-    u64 primaddr;
-    u64 rgbaq;
-    u64 rgbaqaddr;
-    u64 xyz2a;
-    u64 xyz2aaddr;
-    u64 xyz2b;
-    u64 xyz2baddr;
-    u64 testb;
-    u64 testbaddr;
-} Clear;
-
-typedef struct {
-    DispEnv disp[2];
-    u64 giftag0[2];
-    DrawEnv1 draw0;
-    Clear clear0;
-    u64 giftag1[2];
-    DrawEnv1 draw1;
-    Clear clear1;
-} DBuff;
-
 static void Ending_StaffRoll(void);
 
 s32 *ending_play_sbss_00202150;
@@ -76,7 +39,7 @@ void Ending_OpenLoadMenu(MenuEvent *ev) {
 }
 
 static void Ending_StaffRoll(void) {
-    DBuff db;
+    sceGsDBuff db;
     u32 x;
     s32 fr;
     s32 i;
