@@ -165,10 +165,10 @@ D_0047F084 = tex_archives + 0x4;
 D_004860FE = dma_zero_buf + 0x2FFE;
 /* title */
 /* ui_anim_bss */
-D_004880B5 = ui_gauge_bss_004880B0 + 0x5;
-D_004880B6 = ui_gauge_bss_004880B0 + 0x6;
-D_004880B7 = ui_gauge_bss_004880B0 + 0x7;
-D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
+D_004880B5 = debug_text_colors + 0x5;
+D_004880B6 = debug_text_colors + 0x6;
+D_004880B7 = debug_text_colors + 0x7;
+D_0048D078 = menu_item_image_elem + 0x18;
 /* ui_gauge */
 /* vibration_bss */
 /* save_cards */

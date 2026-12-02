@@ -5,95 +5,96 @@
 #include "game/item.h"
 #include "game/player.h"
 
-static inline void Notify_DrawText(f32 x, f32 y, f32 z, const char *s, s32 k, UiColor *c) {
-    Text_Draw(x, y, s, k, *c, z);
+static inline void ShopDialog_DrawText(
+        f32 x, f32 y, f32 scale, const char *str, s32 align, UiColor *col) {
+    Text_Draw(x, y, str, align, *col, scale);
 }
 
-void Notify_DrawBackground(MenuEvent *ev) {
+void ShopDialog_DrawBackground(MenuEvent *ev) {
     UiColor col;
-    Qword a;
-    Qword b;
+    Qword rect;
+    Qword uv;
 
-    a = pause_menu_open_data_001F3200[0];
-    b = pause_menu_open_data_001F3210[0];
+    rect = shop_dialog_bg_rect[0];
+    uv = shop_dialog_bg_uv[0];
     col.w = 0x80808080;
     col.b[3] = shop_draw_bss_004A3320.alpha;
     if (shop_draw_bss_004A3320.flags.f.b2) {
         shop_draw_bss_004A3320.alpha = 0;
         shop_draw_bss_004A3320.delay = 10.0f;
         shop_bss_004A3310.mode = 0;
-        ev->unk_A = 2;
+        ev->dialog = 2;
     }
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x46);
     GsPkt_Flush();
-    Ui_DrawSpriteRotated(0, a.f, b.f, &col, 0.0f, 0);
-    Ui_BeginSprites();
+    Ui_DrawSpriteRotated(0, rect.f, uv.f, &col, 0.0f, 0);
+    Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
     GsPkt_Flush();
 }
 
-void Notify_DrawItemGet(MenuEvent *ev) {
-    UiColor c;
+void ShopDialog_DrawRepair(MenuEvent *ev) {
+    UiColor col;
     s8 buf[0x100] = { 0 };
     s32 id;
-    s16 v;
-    ItemDefinition *e;
-    u8 *q;
-    s16 r;
+    s16 repair_cost;
+    ItemDefinition *items;
+    u8 *entry;
+    s16 cost;
 
-    c.w = 0x80808080;
-    c.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x92), 1, &c);
-    Notify_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &c);
+    col.w = 0x80808080;
+    col.b[3] = (s32)MenuDialog_GetAlpha();
+    ShopDialog_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x92), 1, &col);
+    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     sprintf(buf, Msg_GetText(0x9E));
-    Notify_DrawText(250.0f, 210.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(250.0f, 210.0f, 1.0f, buf, 0, &col);
     id = shop_bss_004A3310.item;
-    v = 0;
-    e = Item_GetTable();
-    q = Inventory_GetEntry(id);
+    repair_cost = 0;
+    items = Item_GetTable();
+    entry = Inventory_GetEntry(id);
     if (id == -1) {
-        r = -1;
+        cost = -1;
     } else {
-        switch (e[id].category) {
+        switch (items[id].category) {
         case 1:
-            v = e[id].repair_cost;
+            repair_cost = items[id].repair_cost;
             break;
         case 2:
-            v = e[id].repair_cost;
+            repair_cost = items[id].repair_cost;
             break;
         }
-        if (q[0] <= 0) {
-            r = (100 - q[0]) * (v / 5) * 2;
+        if (entry[0] <= 0) {
+            cost = (100 - entry[0]) * (repair_cost / 5) * 2;
         } else {
-            r = (100 - q[0]) * (v / 5);
+            cost = (100 - entry[0]) * (repair_cost / 5);
         }
     }
-    sprintf(buf, "%d", r);
-    Notify_DrawText(340.0f, 210.0f, 1.0f, buf, 0, &c);
+    sprintf(buf, "%d", cost);
+    ShopDialog_DrawText(340.0f, 210.0f, 1.0f, buf, 0, &col);
     strcpy(buf, Msg_GetText(0x9D));
-    Notify_DrawText(320.0f, 240.0f, 1.0f, buf, 1, &c);
+    ShopDialog_DrawText(320.0f, 240.0f, 1.0f, buf, 1, &col);
 }
 
-void Notify_DrawItemName(MenuEvent *ev) {
+void ShopDialog_DrawHeal(MenuEvent *ev) {
     s8 buf[0x100] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
-    col.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x91), 1, &col);
-    Notify_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
+    col.b[3] = (s32)MenuDialog_GetAlpha();
+    ShopDialog_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x91), 1, &col);
+    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     strcpy(buf, Msg_GetText(0x9D));
-    Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
+    ShopDialog_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
 
-void Notify_DrawItemCount(MenuEvent *ev) {
+void ShopDialog_DrawWithdraw(MenuEvent *ev) {
     char buf[0x100] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
-    col.b[3] = (s32)Msg_GetAlpha();
+    col.b[3] = (s32)MenuDialog_GetAlpha();
     Text_Draw(320.0f, 150.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x9A));
     Text_Draw(250.0f, 180.0f, buf, 0, col, 1.0f);
@@ -107,17 +108,17 @@ void Notify_DrawItemCount(MenuEvent *ev) {
     Text_Draw(250.0f, 240.0f, buf, 0, col, 1.0f);
     sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
     Text_Draw(330.0f, 240.0f, buf, 0, col, 1.0f);
-    Ui_DrawGauge(200, 240, 400, 240, 0.0f, 0.0f, Msg_GetAlpha());
+    Ui_DrawSideArrows(200, 240, 400, 240, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));
     Text_Draw(320.0f, 270.0f, buf, 1, col, 1.0f);
 }
 
-void Notify_DrawItemCountB(MenuEvent *ev) {
+void ShopDialog_DrawDeposit(MenuEvent *ev) {
     char buf[0x100] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
-    col.b[3] = (s32)Msg_GetAlpha();
+    col.b[3] = (s32)MenuDialog_GetAlpha();
     Text_Draw(320.0f, 160.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x98));
     Text_Draw(250.0f, 190.0f, buf, 0, col, 1.0f);
@@ -127,74 +128,71 @@ void Notify_DrawItemCountB(MenuEvent *ev) {
     Text_Draw(250.0f, 220.0f, buf, 0, col, 1.0f);
     sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
     Text_Draw(330.0f, 220.0f, buf, 0, col, 1.0f);
-    Ui_DrawGauge(200, 220, 400, 220, 0.0f, 0.0f, Msg_GetAlpha());
+    Ui_DrawSideArrows(200, 220, 400, 220, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));
     Text_Draw(320.0f, 250.0f, buf, 1, col, 1.0f);
 }
 
-void Notify_DrawGold(MenuEvent *ev) {
+void ShopDialog_DrawSell(MenuEvent *ev) {
     UiColor col;
     s8 buf[0x100];
     s32 id;
-    ItemDefinition *base;
-    s16 v;
+    ItemDefinition *items;
+    s16 price;
 
     col.w = 0x80808080;
-    col.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
+    col.b[3] = (s32)MenuDialog_GetAlpha();
+    ShopDialog_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     id = shop_bss_004A3310.item;
-    base = Item_GetTable();
+    items = Item_GetTable();
     if (Inventory_GetSlot((s16)id)->state == 2) {
-        v = 5;
+        price = 5;
     } else if ((s32)Inventory_GetEntry(id)->durability <= 0) {
-        v = 1;
+        price = 1;
     } else {
-        v = base[id].sell_price;
+        price = items[id].sell_price;
     }
-    sprintf(buf, "\202b %d", v); /* Ｃ %d */
-    Notify_DrawText(320.0f, 190.0f, 1.0f, buf, 1, &col);
+    sprintf(buf, "\202b %d", price); /* Ｃ %d */
+    ShopDialog_DrawText(320.0f, 190.0f, 1.0f, buf, 1, &col);
     strcpy(buf, Msg_GetText(0x9C));
-    Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
+    ShopDialog_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
 
-void Notify_DrawItemGold(MenuEvent *ev) {
-    UiColor c;
+void ShopDialog_DrawBuy(MenuEvent *ev) {
+    UiColor col;
     s8 buf[0x100];
     s32 id;
-    ItemDefinition *e;
-    s16 v;
+    ItemDefinition *items;
+    s16 price;
 
-    c.w = 0x80808080;
-    c.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(330.0f, 140.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &c);
+    col.w = 0x80808080;
+    col.b[3] = (s32)MenuDialog_GetAlpha();
+    ShopDialog_DrawText(330.0f, 140.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     sprintf(buf, Msg_GetText(0x96));
-    Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(250.0f, 170.0f, 1.0f, buf, 0, &col);
     sprintf(buf, "\201~ %d", (s16)Inventory_GetSlot((s16)shop_bss_004A3310.item)->stock); /* × %d */
-    Notify_DrawText(330.0f, 170.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(330.0f, 170.0f, 1.0f, buf, 0, &col);
     sprintf(buf, Msg_GetText(0x98));
-    Notify_DrawText(250.0f, 200.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(250.0f, 200.0f, 1.0f, buf, 0, &col);
     sprintf(buf, "\201~ %d", Inventory_GetEntry(shop_bss_004A3310.item)->count); /* × %d */
-    Notify_DrawText(330.0f, 200.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(330.0f, 200.0f, 1.0f, buf, 0, &col);
     sprintf(buf, Msg_GetText(0x97));
-    Notify_DrawText(220.0f, 230.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(220.0f, 230.0f, 1.0f, buf, 0, &col);
     sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
-    Notify_DrawText(300.0f, 230.0f, 1.0f, buf, 0, &c);
+    ShopDialog_DrawText(300.0f, 230.0f, 1.0f, buf, 0, &col);
     id = shop_bss_004A3310.item;
-    e = Item_GetTable();
+    items = Item_GetTable();
     if (Inventory_GetSlot((s16)id)->state == 2) {
-        v = 5;
+        price = 5;
     } else {
-        v = e[id].price;
+        price = items[id].price;
     }
-    sprintf(buf, "\202b %d", shop_bss_004A3310.count * v); /* Ｃ %d */
-    Notify_DrawText(355.0f, 230.0f, 1.0f, buf, 0, &c);
-    Ui_DrawGauge(0xB4, 0xE6, 0x1B8, 0xE6, 0.0f, 0.0f, Msg_GetAlpha());
+    sprintf(buf, "\202b %d", shop_bss_004A3310.count * price); /* Ｃ %d */
+    ShopDialog_DrawText(355.0f, 230.0f, 1.0f, buf, 0, &col);
+    Ui_DrawSideArrows(0xB4, 0xE6, 0x1B8, 0xE6, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));
-    Notify_DrawText(320.0f, 260.0f, 1.0f, buf, 1, &c);
+    ShopDialog_DrawText(320.0f, 260.0f, 1.0f, buf, 1, &col);
 }
 
-/* .data */
-Qword pause_menu_open_data_001F3200[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
-Qword pause_menu_open_data_001F3210[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
-
-/* .rodata */
+Qword shop_dialog_bg_rect[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
+Qword shop_dialog_bg_uv[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };

@@ -50,21 +50,21 @@ void PauseMenu_Update(MenuEvent *ev) {
         Snd_PlaySe(0x69, ev->se_volume);
         switch (pause_menu_state.cursor) {
         case 0:
-            ev->unk_8 = 0x15;
+            ev->menu = 0x15;
             break;
         case 1:
-            ev->unk_8 = 0x16;
+            ev->menu = 0x16;
             break;
         case 2:
-            ev->unk_8 = 0x18;
+            ev->menu = 0x18;
             break;
         case 3:
-            ev->unk_8 = 9;
+            ev->menu = 9;
             MenuStack_Push(0x14);
             Loading_SetVisible(0);
             break;
         case 4:
-            ev->unk_8 = 0xD;
+            ev->menu = 0xD;
             MenuStack_Push(0x14);
             Loading_SetVisible(0);
             break;
@@ -85,7 +85,7 @@ void PauseMenu_Update(MenuEvent *ev) {
         return;
     }
     if (ev->buttons & 0x4000) {
-        ev->unk_8 = 0x12;
+        ev->menu = 0x12;
         ev->buttons = 0;
         ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
@@ -133,7 +133,7 @@ void Pause_HandleEvent(MenuEvent *o) {
     }
     if (o->event == 22 && ((o->buttons & 1) || (o->buttons & 0x4000))) {
         Snd_PlaySe(0x65, o->se_volume);
-        o->unk_8 = 18;
+        o->menu = 18;
         o->buttons = 0;
         o->event = 31;
         PlayTime_Resume();

@@ -397,7 +397,7 @@ static void Frame_RenderGame(void) {
         GsPkt_EndLayer();
     }
     ScreenFx_DrawAll();
-    if (!Hud_IsHidden() != 0) {
+    if (!Hud_IsWorldActive() != 0) {
         skip_world_draw = 1;
     } else {
         skip_world_draw = 0;
@@ -418,7 +418,7 @@ static void Frame_RenderGame(void) {
     if (!game_settings.unk_42_3) {
         Menu_DrawWrap();
     }
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     GsPkt_EndLayer();
     Mdl_Nop();
     GsPkt_ResetLayer();
@@ -454,7 +454,7 @@ static void Frame_UpdateGame(f32 dt) {
     Snd_Update();
     Snd_UpdateBankLoad();
     Map_RecenterWorld();
-    if (!(Hud_IsHidden() != 0) == 0) {
+    if (!(Hud_IsWorldActive() != 0) == 0) {
         start = Timer_GetTicks();
         if (Game_IsAreaActiveInline(map_areas[0])) {
             Map_UpdateArea(*map_areas[0], dt);
@@ -474,7 +474,7 @@ static void Frame_UpdateGame(f32 dt) {
         start = Timer_GetTicks();
         Actors_UpdateAll(dt);
         frame_times.actors = Timer_GetTicks() - start;
-        Hud_ResetMarkers();
+        Hud_UpdateHitMarkers();
         switch (game_settings.camera_mode) {
         case 0:
             fwd = fixed_camera_fwd2;
@@ -525,7 +525,7 @@ static void Frame_UpdateGame(f32 dt) {
         Vibe_Enable(1);
     }
     if (!game_settings.unk_42_3) {
-        Menu_ResetTimers();
+        Menu_Update();
     }
 }
 
@@ -542,7 +542,7 @@ static void Game_Shutdown(void) {
     ItemObj_FreeAll();
     Player_Destroy();
     Sfx_ClearAll();
-    Menu_FreeRes();
+    Menu_FreeTitleRes();
     Pool_PlanCompact(&game_pool, -1);
     Pool_PlanCompact(&menu_pool, -1);
     Sfx_PlanCompactPool();
@@ -682,7 +682,7 @@ static void Loading_Loop(s32 area_id) {
         }
         sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
-        Menu_ResetTimers();
+        Menu_Update();
         Pool_PlanCompact(&game_pool, -1);
         Pool_PlanCompact(&menu_pool, -1);
         Frame_RenderLoading();
@@ -855,7 +855,7 @@ static void Frame_RenderLoading(void) {
     GsPkt_SetReg(0x49, 0);
     GsPkt_Flush();
     Menu_DrawWrap();
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     GsPkt_EndLayer();
     GsPkt_SetLayer(5, 0);
     GsPkt_BeginAD();
@@ -918,7 +918,7 @@ static s32 Game_MenuLoop(s32 menu) {
         }
         sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
-        Menu_ResetTimers();
+        Menu_Update();
         Pool_PlanCompact(&game_pool, -1);
         Pool_PlanCompact(&menu_pool, -1);
         game_settings.screen_ratio = Option_GetScreenRatio();
@@ -1053,7 +1053,7 @@ void Game_RequestNewGame(void) {
 }
 
 s32 Game_IsHudShown(void) {
-    return !Hud_IsHidden();
+    return !Hud_IsWorldActive();
 }
 
 s32 Game_TryRequestEvent(s32 mode) {
@@ -1063,7 +1063,7 @@ s32 Game_TryRequestEvent(s32 mode) {
     if (game_busy != 0) {
         return 0;
     }
-    Menu_SetSubMode(mode & 0xFF);
+    Menu_Request(mode & 0xFF);
     return 1;
 }
 

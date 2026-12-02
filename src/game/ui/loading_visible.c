@@ -1,5 +1,5 @@
 #include "game/ui.h"
 
-void Loading_SetVisible(s32 arg0) {
-    option_sbss_00202130 = arg0 != 0;
+void Loading_SetVisible(s32 visible) {
+    option_sbss_00202130 = visible != 0;
 }

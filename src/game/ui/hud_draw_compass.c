@@ -4,7 +4,7 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 
-static inline ActorCtl *getCompassState(void) {
+static inline ActorCtl *Hud_GetPlayerCtl(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
@@ -14,8 +14,8 @@ static inline ActorCtl *getCompassState(void) {
     return (ActorCtl *)&player_sbss_002022E4->body->ctl;
 }
 
-void Hud_DrawCompass(void) {
-    ActorCtl *state;
+void Hud_DrawHitMarkers(void) {
+    ActorCtl *ctl;
     u32 color;
     s32 i;
     HudMarker *marker;
@@ -23,24 +23,24 @@ void Hud_DrawCompass(void) {
     u8 alpha;
     Texture *texture;
     f32 top;
-    s16 halfWidth;
-    s16 halfHeight;
+    s16 half_w;
+    s16 half_h;
     s32 x0;
     s32 x1;
     s32 y0;
     s32 y1;
-    s32 xOffset;
-    s32 yOffset;
+    s32 dx;
+    s32 dy;
     f32 opacity;
 
-    state = getCompassState();
-    if (state == 0) {
+    ctl = Hud_GetPlayerCtl();
+    if (ctl == 0) {
         return;
     }
     if (!Game_GetFlag54b6()) {
         return;
     }
-    for (i = 0, marker = hud_marker_bss_004B4BE0; i < 2; i++, marker++) {
+    for (i = 0, marker = hud_markers; i < 2; i++, marker++) {
         if (marker->delay != 0) {
             continue;
         }
@@ -66,16 +66,16 @@ void Hud_DrawCompass(void) {
                             marker->rgba[1] << 8 | marker->rgba[0],
                     1, 0);
         }
-        texture = state->tex[marker->tex];
-        halfWidth = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->scale_x));
-        halfHeight = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->scale_y));
-        xOffset = marker->flip_x * halfWidth;
-        x0 = (s16)(s32)(marker->x - xOffset);
-        yOffset = marker->flip_y * halfHeight;
-        y0 = (s16)(s32)(marker->y - yOffset);
-        x1 = (s16)(s32)(marker->x + xOffset);
+        texture = ctl->tex[marker->tex];
+        half_w = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->scale_x));
+        half_h = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->scale_y));
+        dx = marker->flip_x * half_w;
+        x0 = (s16)(s32)(marker->x - dx);
+        dy = marker->flip_y * half_h;
+        y0 = (s16)(s32)(marker->y - dy);
+        x1 = (s16)(s32)(marker->x + dx);
         top = -224.0f + hud_warning_sbss_002022E0;
-        y1 = (s16)(s32)(marker->y + yOffset);
+        y1 = (s16)(s32)(marker->y + dy);
         if (y0 < top) {
             y0 = (s16)(s32)top;
         }

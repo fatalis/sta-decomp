@@ -95,8 +95,8 @@ static inline char *entry_text(TextTable *t, s32 id) {
 void Databook_Draw(MenuEvent *o) {
     UiColor col;
 
-    Menu_SetFlags(4);
-    if (o->unk_8 == 0x18) {
+    Menu_ShowSwingLists(4);
+    if (o->menu == 0x18) {
         databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -0.02f, 3.5f);
     } else {
         databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -2.99f, 3.5f);
@@ -158,13 +158,13 @@ static void Databook_Update(MenuEvent *arg0) {
         if (arg0->buttons & 0x2000) {
             UiAnim_SetVisible(3, 0, 1);
             arg0->buttons &= ~0x2000;
-            arg0->unk_8 = databook_sdata_00201D20[n];
+            arg0->menu = databook_sdata_00201D20[n];
             arg0->buttons = 0;
             arg0->event = 0x1F;
             Snd_PlaySe(0x69, arg0->se_volume);
         } else if (arg0->buttons & 0x4000) {
             UiAnim_SetVisible(3, 0, 1);
-            arg0->unk_8 = 0x14;
+            arg0->menu = 0x14;
             arg0->buttons = 0;
             arg0->event = 0x1F;
             Snd_PlaySe(0x69, arg0->se_volume);

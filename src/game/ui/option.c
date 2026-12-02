@@ -58,17 +58,17 @@ void Hud_Draw(MenuEvent *ev) {
     if (!(option_sdata_00201D1C <= 0.0f)) {
         option_sdata_00201D1C = 0.0f;
     }
-    Menu_SetFlags(4);
+    Menu_ShowSwingLists(4);
     if (option_bss_004A10D0.page == 1 || option_bss_004A10D0.page == 2 ||
             option_bss_004A10D0.page == 3) {
-        Menu_SetFlags(8);
+        Menu_ShowSwingLists(8);
     }
     UiAnim_UpdateAll();
     switch (option_bss_004A10D0.page) {
     case 0:
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.sound);
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.controller);
-        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E0.screen);
+        Ui_DrawScrollFrame(0, 1, 3, option_bss_004A10E0.sound);
+        Ui_DrawScrollFrame(0, 1, 3, option_bss_004A10E0.controller);
+        Ui_DrawScrollFrame(0, 1, 2, option_bss_004A10E0.screen);
         if (option_bss_004A10D0.page != 5) {
             UiColor col;
 
@@ -81,7 +81,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0.sound);
+        Ui_DrawScrollFrame(1, 1, 3, option_bss_004A10E0.sound);
         l = MenuLayout_Get(5)->lists[1];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -106,7 +106,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0.controller);
+        Ui_DrawScrollFrame(1, 1, 3, option_bss_004A10E0.controller);
         l = MenuLayout_Get(5)->lists[3];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -132,7 +132,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 2, option_bss_004A10E0.screen);
+        Ui_DrawScrollFrame(1, 1, 2, option_bss_004A10E0.screen);
         l = MenuLayout_Get(5)->lists[2];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -153,13 +153,13 @@ void Hud_Draw(MenuEvent *ev) {
         break;
     }
     case 5:
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.sound);
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.controller);
-        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E0.screen);
+        Ui_DrawScrollFrame(0, 1, 3, option_bss_004A10E0.sound);
+        Ui_DrawScrollFrame(0, 1, 3, option_bss_004A10E0.controller);
+        Ui_DrawScrollFrame(0, 1, 2, option_bss_004A10E0.screen);
         break;
     }
     Menu_DrawFrame(option_sdata_00201D1C, 1, 4 - option_sbss_00202130, option_bss_004A10D0.cursor);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
 }
 
 void Option_DrawFrame(MenuEvent *ev) {
@@ -177,8 +177,8 @@ void Option_DrawFrame(MenuEvent *ev) {
         for (i = 0; i < l->count; i++) {
             Ui_DrawList(&l->elems[i], &base[l->elems[i].group], CreditsProc_DrawText, (s32)(0));
         }
-        Menu_DrawBackground(0);
-        if (ev->unk_8 == 6) {
+        Text_DrawGlyphs(0);
+        if (ev->menu == 6) {
             if (option_sbss_0020212C.c.a < 0xC) {
                 option_sbss_0020212C.c.a = 0;
             } else {
@@ -191,7 +191,7 @@ void Option_DrawFrame(MenuEvent *ev) {
             }
         }
         Ui_DrawSpriteRotated(0, a.f, b.f, &option_sbss_0020212C, 0.0f, 0);
-        Ui_BeginSprites();
+        Ui_FlushSprites();
     }
 }
 
@@ -234,22 +234,22 @@ void Option_Update(MenuEvent *arg0) {
         switch (option_bss_004A10D0.page) {
         case 0:
             if (option_sbss_00202130 != 0) {
-                arg0->unk_C = 4;
+                arg0->help = 4;
             } else {
-                arg0->unk_C = 0;
+                arg0->help = 0;
             }
             Option_MainMenu(arg0);
             break;
         case 1:
-            arg0->unk_C = 1;
+            arg0->help = 1;
             Option_SoundSetting(arg0);
             break;
         case 2:
-            arg0->unk_C = 2;
+            arg0->help = 2;
             Option_ControllerSetting(arg0);
             break;
         case 3:
-            arg0->unk_C = 3;
+            arg0->help = 3;
             Option_ScreenSetting(arg0);
             break;
         case 4:
@@ -260,7 +260,7 @@ void Option_Update(MenuEvent *arg0) {
                 if (option_bss_004A10D0.flags.f.b1) {
                     arg0->unk_14.f.b0 = 1;
                 } else {
-                    arg0->unk_8 = MenuStack_Pop();
+                    arg0->menu = MenuStack_Pop();
                     arg0->buttons = 0;
                     arg0->event = 0x1A;
                 }
@@ -283,8 +283,8 @@ static void Option_QuitGame(MenuEvent *o) {
     if (fl & 0x2000) {
         Snd_StopAll();
         Snd_PlaySe(0x69, o->se_volume);
-        o->unk_A = 2;
-        o->unk_B = 0;
+        o->dialog = 2;
+        o->modal = 0;
         option_bss_004A10D0.page = 5;
         option_bss_004A10D0.time = 0;
         option_bss_004A10D0.flags.f.b1 = 1;
@@ -300,8 +300,8 @@ static void Option_QuitGame(MenuEvent *o) {
         }
     } else if (fl & 0x4000) {
         Snd_PlaySe(0x68, o->se_volume);
-        o->unk_A = 2;
-        o->unk_B = 0;
+        o->dialog = 2;
+        o->modal = 0;
         option_sbss_00202128 = 2;
         option_bss_004A10D0.page = 0;
     }
@@ -656,8 +656,8 @@ static void Option_MainMenu(MenuEvent *a0) {
                 break;
             case 3:
                 option_bss_004A10D0.page = 4;
-                MenuProc_Run(&option_bss_004A1080);
-                a0->unk_A = 1;
+                MenuDialog_Open(&option_bss_004A1080);
+                a0->dialog = 1;
                 break;
             }
             option_bss_004A10D0.time = 0.0f;
@@ -740,15 +740,15 @@ static void Option_Open(MenuEvent *p) {
         UiAnim_SetTarget(13, 0, 0.0f);
         UiAnim_SetVisible(13, 0, 1);
         if (option_sbss_00202130) {
-            MenuProc_Set(&option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0, 1.0f);
-            MenuProc_Run(&option_bss_004A1080);
+            MenuDialog_Init(&option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0, 1.0f);
+            MenuDialog_Open(&option_bss_004A1080);
             option_bss_004A10D0.flags.f.b3 = 1;
-            p->unk_A = 1;
+            p->dialog = 1;
         }
         if (option_sbss_00202130) {
-            p->unk_C = 4;
+            p->help = 4;
         } else {
-            p->unk_C = 0;
+            p->help = 0;
         }
         break;
     case 0x1B:
@@ -942,7 +942,7 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p)
                 if (k == 4 || k == 5) {
                     dx = -7;
                 }
-                Text_DrawScaledH(o->left, o->top, dx, *str, 1, col, sc);
+                Text_DrawSpaced(o->left, o->top, dx, *str, 1, col, sc);
             } else {
                 Text_Draw(o->left, o->top, *str, 1, col, 1.0f);
             }
@@ -1207,8 +1207,8 @@ static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         col.c.a = 0x40;
         f = 0.015625f * alpha;
         col.c.g = 0x60;
-        Menu_DrawBackground(0);
-        Ui_BeginSprites();
+        Text_DrawGlyphs(0);
+        Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
@@ -1221,8 +1221,8 @@ static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, 0);
         o->uv = v10;
         o->rect.v = v0;
-        Menu_DrawBackground(0);
-        Ui_BeginSprites();
+        Text_DrawGlyphs(0);
+        Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
@@ -1242,8 +1242,8 @@ static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         } else {
             sprintf(buf, "MAX");
         }
-        Text_DrawScaledH(o->left, o->top, -1, buf, 0, col, 0.83333331f);
-        Menu_DrawBackground(0);
+        Text_DrawSpaced(o->left, o->top, -1, buf, 0, col, 0.83333331f);
+        Text_DrawGlyphs(0);
         break;
     }
 }

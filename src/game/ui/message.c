@@ -11,110 +11,108 @@ s32 Msg_ShowWrap(const char *text, s32 time) {
 }
 
 void Msg_Draw(void) {
-    UiColor c3;
-    UiColor c2;
-    UiColor c5;
+    UiColor timed_col;
+    UiColor wait_col;
+    UiColor hold_col;
 
-    switch (message_bss_004A0B50.state) {
+    switch (msg_box.state) {
     case 3:
-        if (message_bss_004A0B50.time > 0.0f) {
-            c3.w = 0x80808080;
-            if (message_bss_004A0B50.time < 8.0f) {
-                c3.c.a = (s32)(16.0f * message_bss_004A0B50.time);
+        if (msg_box.time > 0.0f) {
+            timed_col.w = 0x80808080;
+            if (msg_box.time < 8.0f) {
+                timed_col.c.a = (s32)(16.0f * msg_box.time);
             }
-            Text_Render(&message_bss_004A0F60, c3);
-            message_bss_004A0F60.fade_time += 1.0f;
+            Text_Render(&msg_text, timed_col);
+            msg_text.fade_time += 1.0f;
         }
-        if (message_bss_004A0B50.time < 0.0f) {
-            message_bss_004A0B50.state = 0;
+        if (msg_box.time < 0.0f) {
+            msg_box.state = 0;
         }
-        message_bss_004A0B50.time -= 1.0f;
+        msg_box.time -= 1.0f;
         break;
     case 2:
-        c2.w = 0x80808080;
-        message_bss_004A0B50.flags.f.b0 = Text_Render(&message_bss_004A0F60, c2);
-        message_bss_004A0B50.time -= 1.0f;
-        message_bss_004A0F60.fade_time += 1.0f;
+        wait_col.w = 0x80808080;
+        msg_box.flags.f.b0 = Text_Render(&msg_text, wait_col);
+        msg_box.time -= 1.0f;
+        msg_text.fade_time += 1.0f;
         break;
     case 5:
-        c5.w = 0x80808080;
-        message_bss_004A0B50.flags.f.b0 = Text_Render(&message_bss_004A0F60, c5);
-        message_bss_004A0B50.time -= 1.0f;
-        message_bss_004A0F60.fade_time += 1.0f;
+        hold_col.w = 0x80808080;
+        msg_box.flags.f.b0 = Text_Render(&msg_text, hold_col);
+        msg_box.time -= 1.0f;
+        msg_text.fade_time += 1.0f;
         break;
     }
-    Menu_DrawBackground(1);
+    Text_DrawGlyphs(1);
 }
 
 void Msg_SetPool(MemPool *pool) {
-    message_sbss_00202118 = pool;
+    msg_pool = pool;
 }
 
 static s32 Msg_Show(const char *text, s32 time) {
-    switch (message_bss_004A0B50.state) {
+    switch (msg_box.state) {
     case 0:
-        strcpy(message_bss_004A0B50.text, text);
-        TextParam_Init(&message_bss_004A0F60, message_bss_004A0B50.text,
-                strlen(message_bss_004A0B50.text));
-        message_bss_004A0F60.width_scale = 1.0f;
-        message_bss_004A0F60.x = 320.0f;
-        message_bss_004A0F60.y = 320.0f;
-        message_bss_004A0F60.scale = 1.3f;
-        message_bss_004A0F60.spacing = 2;
-        message_bss_004A0F60.align = 1;
+        strcpy(msg_box.text, text);
+        TextParam_Init(&msg_text, msg_box.text, strlen(msg_box.text));
+        msg_text.width_scale = 1.0f;
+        msg_text.x = 320.0f;
+        msg_text.y = 320.0f;
+        msg_text.scale = 1.3f;
+        msg_text.spacing = 2;
+        msg_text.align = 1;
         if (time > 0) {
-            message_bss_004A0B50.state = 3;
-            message_bss_004A0B50.time = (f32)time;
+            msg_box.state = 3;
+            msg_box.time = (f32)time;
         } else if (time == -1) {
-            message_bss_004A0B50.state = 5;
-            message_bss_004A0B50.time = 60.0f;
+            msg_box.state = 5;
+            msg_box.time = 60.0f;
         } else {
-            message_bss_004A0B50.state = 2;
-            message_bss_004A0B50.time = 60.0f;
+            msg_box.state = 2;
+            msg_box.time = 60.0f;
         }
         return 0;
     case 3:
-        if (message_bss_004A0B50.time < 0.0f) {
-            message_bss_004A0B50.state = 0;
+        if (msg_box.time < 0.0f) {
+            msg_box.state = 0;
             return 3;
         }
         break;
     case 5:
-        if ((input_ports[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
+        if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
             return 3;
         }
         break;
     case 2:
-        if ((input_ports[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
-            message_bss_004A0B50.state = 3;
-            message_bss_004A0B50.time = 8.0f;
+        if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
+            msg_box.state = 3;
+            msg_box.time = 8.0f;
         }
         break;
     case 4:
-        message_bss_004A0B50.state = 0;
+        msg_box.state = 0;
         return 0;
     }
     return 1;
 }
 
 s32 Msg_Close(void) {
-    message_bss_004A0B50.state = 0;
-    message_bss_004A0B50.time = 0;
+    msg_box.state = 0;
+    msg_box.time = 0;
     return 0;
 }
 
-void Msg_ShowById(s32 arg0) {
-    Msg_Show(Msg_GetText(arg0), 0x3C);
+void Msg_ShowById(s32 msg_id) {
+    Msg_Show(Msg_GetText(msg_id), 0x3C);
 }
 
-f32 Msg_GetAlpha(void) {
-    if (menu_proc_bss_004A0F90.alpha < 0x40) {
+f32 MenuDialog_GetAlpha(void) {
+    if (menu_dialog.alpha < 0x40) {
         return 0.0f;
     }
-    return (f32)menu_proc_bss_004A0F90.alpha;
+    return (f32)menu_dialog.alpha;
 }
 
-/* .bss */
-TextParam message_bss_004A0F60;
-MsgBox message_bss_004A0B50;
-MemPool *message_sbss_00202118;
+TextParam msg_text;
+MsgBox msg_box;
+MemPool *msg_pool;

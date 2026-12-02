@@ -34,8 +34,8 @@ void LoadMenu_DrawList(MenuEvent *o) {
 
     l = MenuLayout_Get(4)->lists[1];
     t = MenuLayout_GetGroups(4);
-    Menu_SetFlags(8);
-    Ui_BeginSprites();
+    Menu_ShowSwingLists(8);
+    Ui_FlushSprites();
     if (o->event == 0x16) {
         load_menu_bss_004A1120.alpha += 8.0f;
     }
@@ -109,9 +109,9 @@ void LoadMenu_DrawList(MenuEvent *o) {
             off += 0x40;
         } while (j < l->count);
     }
-    Ui_DrawItemIconEx(
-            o->unk_8 == 0xC, load_menu_bss_004A1120.flags.f.b1, 1, 7, load_menu_bss_004A1120.slot);
-    Menu_DrawBackground(0);
+    Ui_DrawScrollFrameEx(
+            o->menu == 0xC, load_menu_bss_004A1120.flags.f.b1, 1, 7, load_menu_bss_004A1120.slot);
+    Text_DrawGlyphs(0);
     Ui_SetAlphaClamped(0x80);
 }
 
@@ -309,16 +309,16 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
                 k = 0x7C;
             }
             if (c) {
-                MenuProc_Set(&load_menu_dialog, k, 2, LoadMenu_Retry, 0, 1.0f);
-                MenuProc_Run(&load_menu_dialog);
-                o->unk_A = 1;
+                MenuDialog_Init(&load_menu_dialog, k, 2, LoadMenu_Retry, 0, 1.0f);
+                MenuDialog_Open(&load_menu_dialog);
+                o->dialog = 1;
                 load_menu_bss_004A1120.flags.f.b0 = 0;
                 break;
             }
         case 1:
-            MenuProc_Set(&load_menu_dialog, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
-            MenuProc_Run(&load_menu_dialog);
-            o->unk_A = 1;
+            MenuDialog_Init(&load_menu_dialog, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+            MenuDialog_Open(&load_menu_dialog);
+            o->dialog = 1;
             load_menu_bss_004A1120.flags.f.b0 = 0;
             break;
         case 0:
@@ -330,25 +330,25 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
                 k = 0x7C;
             }
             if (c) {
-                MenuProc_Set(&load_menu_dialog, k, 2, LoadMenu_Retry, 0, 0.9f);
-                MenuProc_Run(&load_menu_dialog);
-                o->unk_A = 1;
+                MenuDialog_Init(&load_menu_dialog, k, 2, LoadMenu_Retry, 0, 0.9f);
+                MenuDialog_Open(&load_menu_dialog);
+                o->dialog = 1;
                 load_menu_bss_004A1120.flags.f.b0 = 0;
             } else if (Save_GetSlotInfo(0)[load_menu_bss_004A1120.slot]) {
-                MenuProc_Set(&load_menu_dialog, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
-                MenuProc_Run(&load_menu_dialog);
-                o->unk_A = 1;
+                MenuDialog_Init(&load_menu_dialog, 0x72, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+                MenuDialog_Open(&load_menu_dialog);
+                o->dialog = 1;
                 load_menu_bss_004A1120.flags.f.b0 = 0;
             } else {
-                MenuProc_Set(&load_menu_dialog, 0x73, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
-                MenuProc_Run(&load_menu_dialog);
-                o->unk_A = 1;
+                MenuDialog_Init(&load_menu_dialog, 0x73, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+                MenuDialog_Open(&load_menu_dialog);
+                o->dialog = 1;
                 load_menu_bss_004A1120.flags.f.b0 = 0;
             }
             break;
         }
     } else if (fl & 0x4000) {
-        o->unk_8 = MenuStack_Pop();
+        o->menu = MenuStack_Pop();
         o->buttons = 0;
         o->event = 0x1A;
         Snd_PlaySe(0x69, o->se_volume);
@@ -365,9 +365,9 @@ static void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
         } else if (a1 == 1) {
             k = 0x7B;
         }
-        MenuProc_Set(&load_menu_dialog, k, 2, LoadMenu_Back, 0, 1.0f);
-        MenuProc_Run(&load_menu_dialog);
-        o->unk_A = 1;
+        MenuDialog_Init(&load_menu_dialog, k, 2, LoadMenu_Back, 0, 1.0f);
+        MenuDialog_Open(&load_menu_dialog);
+        o->dialog = 1;
         load_menu_bss_004A1120.unk_4 = 0;
         load_menu_bss_004A1120.unk_10 = 0;
         load_menu_bss_004A1120.flags.f.b0 = 0;
@@ -377,9 +377,9 @@ static void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
 static void LoadMenu_ConfirmLoad(MenuEvent *o) {
     LoadMenu_CheckCard(o, 0);
     if (o->buttons & 0x2000) {
-        MenuProc_Set(&load_menu_dialog, 0x6E, 0, LoadMenu_Load, 0, 1.0f);
-        MenuProc_Run(&load_menu_dialog);
-        o->unk_A = 1;
+        MenuDialog_Init(&load_menu_dialog, 0x6E, 0, LoadMenu_Load, 0, 1.0f);
+        MenuDialog_Open(&load_menu_dialog);
+        o->dialog = 1;
         load_menu_bss_004A1120.unk_4 = 0;
         load_menu_bss_004A1120.step = 0;
         load_menu_bss_004A1120.unk_10 = 0;
@@ -387,16 +387,16 @@ static void LoadMenu_ConfirmLoad(MenuEvent *o) {
         Snd_PlaySe(0x67, o->se_volume);
     } else if (o->buttons & 0x4000) {
         load_menu_bss_004A1120.flags.f.b0 = 1;
-        o->unk_A = 2;
+        o->dialog = 2;
         Snd_PlaySe(0x68, o->se_volume);
     }
 }
 
 static inline void start(MenuEvent *o, s32 s) {
     if (s == 1) {
-        MenuProc_Set(&load_menu_dialog, 0x7B, 2, LoadMenu_Back, 0, 1.0f);
-        MenuProc_Run(&load_menu_dialog);
-        o->unk_A = 1;
+        MenuDialog_Init(&load_menu_dialog, 0x7B, 2, LoadMenu_Back, 0, 1.0f);
+        MenuDialog_Open(&load_menu_dialog);
+        o->dialog = 1;
         load_menu_bss_004A1120.unk_4 = 0;
         load_menu_bss_004A1120.unk_10 = 0;
         load_menu_bss_004A1120.flags.f.b0 = 0;
@@ -404,9 +404,9 @@ static inline void start(MenuEvent *o, s32 s) {
 }
 
 static inline void ok(MenuEvent *o) {
-    MenuProc_Set(&load_menu_dialog, 0x6F, 2, LoadMenu_Retry, 0, 1.0f);
-    MenuProc_Run(&load_menu_dialog);
-    o->unk_A = 1;
+    MenuDialog_Init(&load_menu_dialog, 0x6F, 2, LoadMenu_Retry, 0, 1.0f);
+    MenuDialog_Open(&load_menu_dialog);
+    o->dialog = 1;
 }
 
 static void LoadMenu_Load(MenuEvent *o) {
@@ -502,9 +502,9 @@ static void LoadMenu_Load(MenuEvent *o) {
             SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
-            MenuProc_Set(&load_menu_dialog, 0x70, 2, LoadMenu_Retry, 0, 1.0f);
-            MenuProc_Run(&load_menu_dialog);
-            o->unk_A = 1;
+            MenuDialog_Init(&load_menu_dialog, 0x70, 2, LoadMenu_Retry, 0, 1.0f);
+            MenuDialog_Open(&load_menu_dialog);
+            o->dialog = 1;
             Menu_SetCursor(SaveSys_GetPort(), load_menu_bss_004A1120.slot);
         }
         start(o, s);
@@ -514,8 +514,8 @@ static void LoadMenu_Load(MenuEvent *o) {
 
 static void LoadMenu_Back(MenuEvent *o) {
     if (o->buttons & 0x2000) {
-        o->unk_A = 2;
-        o->unk_8 = MenuStack_Pop();
+        o->dialog = 2;
+        o->menu = MenuStack_Pop();
         o->buttons = 0;
         o->event = 0x1A;
         Snd_PlaySe(0x67, o->se_volume);
@@ -525,7 +525,7 @@ static void LoadMenu_Back(MenuEvent *o) {
 static void LoadMenu_Retry(MenuEvent *o) {
     LoadMenu_CheckCard(o, 0);
     if (o->buttons & 0x2000) {
-        o->unk_A = 2;
+        o->dialog = 2;
         load_menu_bss_004A1120.flags.f.b0 = 1;
         Snd_PlaySe(0x67, o->se_volume);
     }
@@ -543,7 +543,7 @@ void LoadMenu_DrawFrame(MenuEvent *o) {
 
     l = *(UiList **)MenuLayout_Get(4);
     b = MenuLayout_GetGroups(4);
-    if (o->unk_8 == 10) {
+    if (o->menu == 10) {
         load_menu_bss_004A1180.alpha += 16.0f;
     } else {
         load_menu_bss_004A1180.alpha -= 16.0f;
@@ -553,8 +553,8 @@ void LoadMenu_DrawFrame(MenuEvent *o) {
         Ui_DrawList(&l->elems[i], &b[l->elems[i].group], LoadMenu_DrawSlot,
                 load_menu_bss_004A1180.port);
     }
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
     Ui_SetAlphaClamped(0x80);
 }
 
@@ -568,10 +568,10 @@ void LoadMenu_Open(MenuEvent *o) {
         load_menu_bss_004A1180.unk_4 = 0;
         load_menu_bss_004A1180.port = SaveSys_GetPort();
         if (load_menu_sbss_00202140 != 0 && load_menu_bss_004A1180.flags.f.b1) {
-            MenuProc_Set(&load_menu_bss_004A1150, 0x2E, 2, LoadMenu_RetryB, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
-            o->unk_A = 1;
-            o->unk_B = 1;
+            MenuDialog_Init(&load_menu_bss_004A1150, 0x2E, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuDialog_Open(&load_menu_bss_004A1150);
+            o->dialog = 1;
+            o->modal = 1;
             load_menu_bss_004A1180.flags.f.b1 = 0;
         }
         break;
@@ -665,36 +665,36 @@ static void LoadMenu_SelectDevice(MenuEvent *o) {
         if (load_menu_bss_004A1180.card[load_menu_bss_004A1180.port].flags.f.b0) {
             SaveSys_SetPort(load_menu_bss_004A1180.port);
             if (load_menu_bss_004A1180.card[load_menu_bss_004A1180.port].flags.f.b1) {
-                MenuProc_Set(&load_menu_bss_004A1150, 0x7A, 0, LoadMenu_LoadB, 0, 1.0f);
-                MenuProc_Run(&load_menu_bss_004A1150);
+                MenuDialog_Init(&load_menu_bss_004A1150, 0x7A, 0, LoadMenu_LoadB, 0, 1.0f);
+                MenuDialog_Open(&load_menu_bss_004A1150);
                 load_menu_bss_004A1180.step = 0;
-                o->unk_A = 1;
-                o->unk_B = 1;
+                o->dialog = 1;
+                o->modal = 1;
             } else {
-                MenuProc_Set(&load_menu_bss_004A1150, 0x76, 3, LoadMenu_WaitCard, 0, 1.0f);
-                MenuProc_Run(&load_menu_bss_004A1150);
+                MenuDialog_Init(&load_menu_bss_004A1150, 0x76, 3, LoadMenu_WaitCard, 0, 1.0f);
+                MenuDialog_Open(&load_menu_bss_004A1150);
                 load_menu_bss_004A1180.step = 0;
-                o->unk_A = 1;
-                o->unk_B = 1;
+                o->dialog = 1;
+                o->modal = 1;
             }
         } else {
-            MenuProc_Set(&load_menu_bss_004A1150, load_menu_bss_004A1180.port + 0x81, 2,
+            MenuDialog_Init(&load_menu_bss_004A1150, load_menu_bss_004A1180.port + 0x81, 2,
                     LoadMenu_RetryB, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
-            o->unk_A = 1;
-            o->unk_B = 1;
+            MenuDialog_Open(&load_menu_bss_004A1150);
+            o->dialog = 1;
+            o->modal = 1;
         }
         Snd_PlaySe(0x67, o->se_volume);
     } else if (fl & 0x4000) {
         if (load_menu_sbss_00202140 != 0) {
-            MenuProc_Set(&load_menu_bss_004A1150, 0x2D, 3, LoadMenu_BackB, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
-            o->unk_A = 1;
-            o->unk_B = 1;
+            MenuDialog_Init(&load_menu_bss_004A1150, 0x2D, 3, LoadMenu_BackB, 0, 1.0f);
+            MenuDialog_Open(&load_menu_bss_004A1150);
+            o->dialog = 1;
+            o->modal = 1;
             Snd_PlaySe(0x67, o->se_volume);
         } else {
             Snd_PlaySe(0x69, o->se_volume);
-            o->unk_8 = MenuStack_Pop();
+            o->menu = MenuStack_Pop();
             o->buttons = 0;
             o->event = 0x1A;
             load_menu_bss_004A1180.alpha = 128.0f;
@@ -715,11 +715,11 @@ static void LoadMenu_SelectSlotB(MenuEvent *o) {
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {
-        MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
-        MenuProc_Run(&load_menu_bss_004A1150);
+        MenuDialog_Init(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuDialog_Open(&load_menu_bss_004A1150);
         r = 1;
-        o->unk_A = 1;
-        o->unk_B = 1;
+        o->dialog = 1;
+        o->modal = 1;
         load_menu_bss_004A1180.unk_4 = 0;
         load_menu_bss_004A1180.step = 0;
     } else {
@@ -732,10 +732,10 @@ static void LoadMenu_SelectSlotB(MenuEvent *o) {
         load_menu_bss_004A1180.alpha = 128.0f;
         load_menu_bss_004A1180.step = 0;
         MenuStack_Push(0xA);
-        o->unk_8 = 0xC;
+        o->menu = 0xC;
         o->buttons = 0;
         o->event = 0x1A;
-        o->unk_A = 2;
+        o->dialog = 2;
         Snd_PlaySe(0x67, o->se_volume);
     }
 }
@@ -757,16 +757,16 @@ static void LoadMenu_Format(MenuEvent *ev) {
     case 2:
         SaveSys_GetRequest(&r);
         if (r == 0) {
-            MenuProc_Set(&load_menu_bss_004A1150, 0x74, 2, LoadMenu_SelectSlotB, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
+            MenuDialog_Init(&load_menu_bss_004A1150, 0x74, 2, LoadMenu_SelectSlotB, 0, 1.0f);
+            MenuDialog_Open(&load_menu_bss_004A1150);
             load_menu_bss_004A1180.unk_4 = 0;
             load_menu_bss_004A1180.step = 0;
         }
         if (r == 1) {
-            MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
-            ev->unk_A = 1;
-            ev->unk_B = 1;
+            MenuDialog_Init(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuDialog_Open(&load_menu_bss_004A1150);
+            ev->dialog = 1;
+            ev->modal = 1;
             load_menu_bss_004A1180.unk_4 = 0;
             load_menu_bss_004A1180.step = 0;
         }
@@ -785,10 +785,10 @@ static void LoadMenu_WaitCard(MenuEvent *ev) {
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {
-        MenuProc_Set(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
-        MenuProc_Run(&load_menu_bss_004A1150);
-        ev->unk_A = 1;
-        ev->unk_B = 1;
+        MenuDialog_Init(&load_menu_bss_004A1150, 0x79, 2, LoadMenu_RetryB, 0, 1.0f);
+        MenuDialog_Open(&load_menu_bss_004A1150);
+        ev->dialog = 1;
+        ev->modal = 1;
         load_menu_bss_004A1180.unk_4 = 0;
         load_menu_bss_004A1180.step = 0;
         done = 1;
@@ -798,13 +798,13 @@ static void LoadMenu_WaitCard(MenuEvent *ev) {
     if (done == 0) {
         b = ev->buttons;
         if (b & 0x2000) {
-            MenuProc_Set(&load_menu_bss_004A1150, 0x75, 0, LoadMenu_Format, 0, 1.0f);
-            MenuProc_Run(&load_menu_bss_004A1150);
-            ev->unk_A = 1;
-            ev->unk_B = 1;
+            MenuDialog_Init(&load_menu_bss_004A1150, 0x75, 0, LoadMenu_Format, 0, 1.0f);
+            MenuDialog_Open(&load_menu_bss_004A1150);
+            ev->dialog = 1;
+            ev->modal = 1;
             Snd_PlaySe(0x67, ev->se_volume);
         } else if (b & 0x4000) {
-            ev->unk_A = 2;
+            ev->dialog = 2;
             Snd_PlaySe(0x68, ev->se_volume);
         }
     }

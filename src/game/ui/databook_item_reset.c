@@ -126,8 +126,8 @@ void DbMap_Draw(MenuEvent *ev) {
     s32 s;
 
     s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor];
-    Menu_SetFlags(0xE);
-    if (ev->unk_8 == 0x19) {
+    Menu_ShowSwingLists(0xE);
+    if (ev->menu == 0x19) {
         databook_item_reset_sdata_00201D44 =
                 Approachf(databook_item_reset_sdata_00201D44, -0.02f, 3.5f);
     } else {
@@ -158,7 +158,7 @@ static void DbMap_DrawRing(s32 arg, f32 ang) {
 
     l = MenuLayout_Get(2)->lists[7];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
         {
@@ -309,7 +309,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             databook_item_reset_bss_004A1870.scale_x = 1.25f;
             databook_item_reset_bss_004A1870.color.w = 0x80FFFFFF;
             databook_item_reset_bss_004A1870.scale_y = 1.25f;
-            Ui_DrawWindow(&databook_item_reset_bss_004A1870);
+            Ui_DrawImage(&databook_item_reset_bss_004A1870);
         }
     }
 }
@@ -332,9 +332,9 @@ static void DbMap_Update(MenuEvent *m) {
         old = databook_item_reset_bss_004A18B0.cursor;
         sel = old;
         if (m->buttons & 0x4000) {
-            Ui_SetOffset(-2, -2);
+            UiProc_SetMarkedKeys(-2, -2);
             Snd_PlaySe(0x69, m->se_volume);
-            m->unk_8 = 0x18;
+            m->menu = 0x18;
             m->buttons = 0;
             m->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
@@ -371,7 +371,7 @@ static void DbMap_ResetLayout(void) {
     s32 cnt;
     s32 found;
 
-    Ui_SetOffset(player_area_id / 10, -2);
+    UiProc_SetMarkedKeys(player_area_id / 10, -2);
     p = DbMap_GetTable();
     if (p != NULL) {
         cnt = 0;

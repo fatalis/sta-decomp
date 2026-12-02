@@ -87,7 +87,7 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
 void OptionProc_Back(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         option_bss_004A10D0.flags.f.b3 = 0;
-        o->unk_A = 2;
+        o->dialog = 2;
         o->event = 0x16;
         o->buttons = 0;
         Snd_PlaySe(0x67, o->se_volume);

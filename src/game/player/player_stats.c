@@ -621,7 +621,7 @@ void Player_AddHp(s32 d) {
             s->summary.hp = s->summary.hp_max;
         }
         if (s->summary.hp <= 0) {
-            Menu_SetSubMode(0);
+            Menu_Request(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
             o->unk_41E = 0;
             o->unk_3A2_4 = 1;

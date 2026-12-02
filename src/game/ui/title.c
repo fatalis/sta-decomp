@@ -72,7 +72,7 @@ void Title_LoadGame(MenuEvent *p) {
         title_sbss_00202240 = 0;
         break;
     case 1:
-        v = Movie_Stop();
+        v = Title_GetCardKinds();
         if (title_sdata_00201D9C < 0.0f) {
             if (v == 0) {
                 title_sbss_0020223C = 10;
@@ -84,14 +84,14 @@ void Title_LoadGame(MenuEvent *p) {
         }
         break;
     case 2:
-        if ((Movie_Stop() & 0xF) == 3) {
+        if ((Title_GetCardKinds() & 0xF) == 3) {
             title_sbss_0020223C = 3;
         } else {
             title_sbss_0020223C = 4;
         }
         break;
     case 3:
-        v = Movie_Update(0);
+        v = Title_ScanCard(0);
         if (v > 0) {
             title_sbss_0020223C = 4;
             title_sbss_00202240 = (v & 2) != 0;
@@ -99,14 +99,14 @@ void Title_LoadGame(MenuEvent *p) {
         }
         break;
     case 4:
-        if ((Movie_Stop() & 0xF0) == 0x30) {
+        if ((Title_GetCardKinds() & 0xF0) == 0x30) {
             title_sbss_0020223C = 5;
         } else {
             title_sbss_0020223C = 6;
         }
         break;
     case 5:
-        v = Movie_Update(1);
+        v = Title_ScanCard(1);
         if (v > 0) {
             title_sbss_0020223C = 6;
             title_sbss_00202244 = (v & 2) != 0;
@@ -114,7 +114,7 @@ void Title_LoadGame(MenuEvent *p) {
         }
         break;
     case 6:
-        v = Movie_Stop();
+        v = Title_GetCardKinds();
         if ((v & 0xF) == 1 || (v & 0xF0) == 0x10) {
             go();
         } else if (title_sbss_00202240 || title_sbss_00202244) {
@@ -147,9 +147,9 @@ void Title_LoadGame(MenuEvent *p) {
         title_bss_004A4360.on_ready = TitleProc_Back;
         title_bss_004A4360.scale = 0.7916667f;
         title_bss_004A4360.y = -20.0f;
-        MenuProc_Run(&title_bss_004A4360);
-        p->unk_B = 1;
-        p->unk_A = 1;
+        MenuDialog_Open(&title_bss_004A4360);
+        p->modal = 1;
+        p->dialog = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x14:
@@ -160,9 +160,9 @@ void Title_LoadGame(MenuEvent *p) {
         title_bss_004A4360.on_ready = TitleProc_Back;
         title_bss_004A4360.scale = 0.8f;
         title_bss_004A4360.y = title_sdata_00201D98;
-        MenuProc_Run(&title_bss_004A4360);
-        p->unk_B = 1;
-        p->unk_A = 1;
+        MenuDialog_Open(&title_bss_004A4360);
+        p->modal = 1;
+        p->dialog = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x1E:
@@ -181,7 +181,7 @@ void Title_LoadGame(MenuEvent *p) {
         break;
     default:
     case 0x63:
-        p->unk_8 = 3;
+        p->menu = 3;
         p->buttons = 0;
         p->event = 0x1F;
         break;
@@ -194,14 +194,14 @@ static void TitleProc_Back(MenuEvent *o) {
         title_sbss_0020225C = 1;
         title_sbss_00202258 = -5;
         title_sbss_0020223C = 99;
-        o->unk_A = 2;
+        o->dialog = 2;
         Snd_PlaySe(0x69, o->se_volume);
     } else if (o->buttons & 0x4000) {
         Snd_PlaySe(0x68, o->se_volume);
         title_sbss_00202250 = 0;
         title_sbss_00202260 = 1;
         title_sbss_00202258 = -5;
-        o->unk_A = 2;
+        o->dialog = 2;
         title_sbss_0020223C = 0;
     }
     o->buttons = 0;
@@ -219,7 +219,7 @@ void Title_PlayOpening(MenuEvent *ev) {
 void Title_ResetOnEvent(MenuEvent *ev) {
     if (ev->event == 0x16) {
         Title_Reset();
-        ev->unk_8 = 5;
+        ev->menu = 5;
         ev->buttons = 0;
         ev->event = 0x1F;
     }
@@ -272,7 +272,7 @@ static void Title_HandleEvent(MenuEvent *s) {
         break;
     case 22:
         if (!(title_sbss_00202264 < 150.0f)) {
-            s->unk_8 = 4;
+            s->menu = 4;
             s->buttons = 0;
             s->event = 26;
         }
@@ -284,7 +284,7 @@ static void Title_HandleEvent(MenuEvent *s) {
         break;
     }
     if (s->buttons & 8) {
-        s->unk_8 = 4;
+        s->menu = 4;
         s->buttons = 0;
         s->event = 26;
     }
@@ -302,10 +302,10 @@ void Title_Draw(MenuEvent *ev) {
         }
     } else {
 block_3:
-        Menu_SetFlags(4);
+        Menu_ShowSwingLists(4);
     }
     UiAnim_UpdateAll();
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
 }
 
 void TitleMenu_Update(MenuEvent *ev) {
@@ -401,11 +401,11 @@ static void TitleMenu_Select(MenuEvent *p) {
         if (title_bss_004A4390.time < 5.0f) {
             return;
         }
-        p->unk_8 = c;
+        p->menu = c;
         if (title_bss_004A43A0.next_menu == 7) {
             Loading_SetVisible(1);
             MenuStack_Push(7);
-            p->unk_8 = 0xD;
+            p->menu = 0xD;
         } else {
             MenuStack_Push(6);
         }
@@ -564,12 +564,12 @@ void Title_PlayPrologue(MenuEvent *ev) {
 }
 
 void Title_StartNewGame(MenuEvent *o) {
-    o->unk_C = 0;
+    o->help = 0;
     if (o->event == 25) {
         title_sbss_00202270 = 1;
     }
     if (o->event == 22 && !title_sbss_00202270) {
-        o->unk_8 = 18;
+        o->menu = 18;
         o->buttons = 0;
         o->event = 31;
         Game_RequestNewGame();

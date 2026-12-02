@@ -64,8 +64,8 @@ void DbItem_Draw(MenuEvent *ev) {
     UiColor c;
     char *h;
 
-    Menu_SetFlags(0xE);
-    if (ev->unk_8 == 0x1B) {
+    Menu_ShowSwingLists(0xE);
+    if (ev->menu == 0x1B) {
         databook_char_list_sdata_00201D40 =
                 Approachf(databook_char_list_sdata_00201D40, -0.02f, 3.5f);
     } else {
@@ -139,7 +139,7 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
 
     l = MenuLayout_Get(2)->lists[8];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
         {
@@ -234,7 +234,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
             db_item_proc_draw_info_bss_004A13F0.scale_x = 1.25f;
             db_item_proc_draw_info_bss_004A13F0.scale_y = 1.25f;
             db_item_proc_draw_info_bss_004A13F0.color.w = 0x80FFFFFF;
-            Ui_DrawWindow(&db_item_proc_draw_info_bss_004A13F0);
+            Ui_DrawImage(&db_item_proc_draw_info_bss_004A13F0);
             break;
         }
         break;
@@ -342,7 +342,7 @@ static void DbItem_Update(MenuEvent *p) {
         sel = databook_item_draw_bss_004A1430.cursor;
         if (p->buttons & 0x4000) {
             Snd_PlaySe(0x69, p->se_volume);
-            p->unk_8 = 0x18;
+            p->menu = 0x18;
             p->buttons = 0;
             p->event = 0x1A;
             UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 0, 1);

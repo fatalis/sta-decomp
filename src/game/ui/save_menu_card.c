@@ -6,10 +6,10 @@
 
 static inline s32 start_SaveMenu_Load(MenuEvent *o, s32 r) {
     if (r == 1) {
-        MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuProc_Run(&save_menu_bss_004A1020);
-        o->unk_A = 1;
-        o->unk_B = 1;
+        MenuDialog_Init(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
+        MenuDialog_Open(&save_menu_bss_004A1020);
+        o->dialog = 1;
+        o->modal = 1;
         option_bss_004A1050.unk_4 = 0;
         option_bss_004A1050.step = 0;
         return 1;
@@ -58,14 +58,14 @@ void SaveMenu_Load(MenuEvent *ev) {
                 option_bss_004A1050.step = 0;
                 option_bss_004A1050.alpha = 128.0f;
                 MenuStack_Push(9);
-                ev->unk_8 = 0xB;
+                ev->menu = 0xB;
                 ev->buttons = 0;
                 ev->event = 0x1A;
-                ev->unk_A = 2;
+                ev->dialog = 2;
             }
         } else {
-            MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
-            MenuProc_Run(&save_menu_bss_004A1020);
+            MenuDialog_Init(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
+            MenuDialog_Open(&save_menu_bss_004A1020);
             option_bss_004A1050.unk_4 = 0;
             option_bss_004A1050.step = 0;
         }
@@ -108,10 +108,10 @@ void SaveMenu_Load(MenuEvent *ev) {
         option_bss_004A1050.alpha = 128.0f;
         option_bss_004A1050.unk_4 = 0;
         MenuStack_Push(9);
-        ev->unk_8 = 0xB;
+        ev->menu = 0xB;
         ev->buttons = 0;
         ev->event = 0x1A;
-        ev->unk_A = 2;
+        ev->dialog = 2;
         break;
     case 7:
         if (ev->event == 0x1E) {
@@ -123,10 +123,10 @@ void SaveMenu_Load(MenuEvent *ev) {
 
 static inline s32 start_SaveMenu_CheckCard(MenuEvent *o, s32 r) {
     if (r == 1) {
-        MenuProc_Set(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuProc_Run(&save_menu_bss_004A1020);
-        o->unk_A = 1;
-        o->unk_B = 1;
+        MenuDialog_Init(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
+        MenuDialog_Open(&save_menu_bss_004A1020);
+        o->dialog = 1;
+        o->modal = 1;
         option_bss_004A1050.unk_4 = 0;
         option_bss_004A1050.step = 0;
         return 1;
@@ -143,7 +143,7 @@ void SaveMenu_CheckCard(MenuEvent *ev) {
     SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
     SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
     if (!start_SaveMenu_CheckCard(ev, r) && (ev->buttons & 0x2000)) {
-        ev->unk_A = 2;
+        ev->dialog = 2;
     }
 }
 
@@ -151,7 +151,7 @@ void SaveMenu_Retry(MenuEvent *ev) {
     SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
     SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
     if (ev->buttons & 0x2000) {
-        ev->unk_A = 2;
+        ev->dialog = 2;
         Snd_PlaySe(0x67, ev->se_volume);
     }
 }

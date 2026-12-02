@@ -13,8 +13,8 @@ void DbChar_Draw(MenuEvent *ev) {
     s32 id;
 
     id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
-    Menu_SetFlags(0xE);
-    if (ev->unk_8 == 0x1A) {
+    Menu_ShowSwingLists(0xE);
+    if (ev->menu == 0x1A) {
         databook_char_draw_sdata_00201D34 =
                 Approachf(databook_char_draw_sdata_00201D34, -0.02f, 3.5f);
     } else {
@@ -67,7 +67,7 @@ static void DbChar_DrawRing(s32 arg, f32 ang) {
 
     l = MenuLayout_Get(2)->lists[9];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
         {

@@ -28,7 +28,7 @@ void Ending_PlayMovie(MenuEvent *ev) {
 
 void Ending_OpenLoadMenu(MenuEvent *ev) {
     if (ev->event == 0x16) {
-        ev->unk_8 = 0xA;
+        ev->menu = 0xA;
         MenuStack_Push(5);
         LoadMenu_SetFromTitle(1);
         ev->buttons = 0;
@@ -104,5 +104,3 @@ done:
     GsPkt_SetReg(0x49, 0);
     GsPkt_Flush();
 }
-
-/* .rodata */

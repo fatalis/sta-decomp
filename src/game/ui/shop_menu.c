@@ -47,7 +47,7 @@ void Menu_DrawHelpText(s32 a0, s32 a1) {
     a0 += a1;
     if (shop_menu_sdata_00201E50 != a0) {
         shop_menu_sdata_00201E50 = a0;
-        shop_menu_sbss_00202360 = hud_draw_sbss_002020D4;
+        shop_menu_sbss_00202360 = ui_clock;
     }
     s = Msg_GetText(a0 + 0x12C);
     if (s == 0) {
@@ -59,9 +59,9 @@ void Menu_DrawHelpText(s32 a0, s32 a1) {
     t.align = 2;
     t.width_scale = 1.0f;
     t.scale = 0.7f;
-    t.fade_time = 3.0f * (hud_draw_sbss_002020D4 - shop_menu_sbss_00202360);
+    t.fade_time = 3.0f * (ui_clock - shop_menu_sbss_00202360);
     Text_Render(&t, col);
-    Menu_DrawBackground(1);
+    Text_DrawGlyphs(1);
 }
 
 void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
@@ -74,7 +74,7 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
 
     l = MenuLayout_Get(2)->lists[10];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     if (arg1 == -1) {
         shop_menu_sbss_00202378 = -1;
     } else {
@@ -156,7 +156,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
             shop_menu_bss_004BABE0.y = o->top;
             shop_menu_bss_004BABE0.scale_y = shop_menu_bss_004BABE0.scale_x = 1.25f;
             shop_menu_bss_004BABE0.color.w = 0x80FFFFFF;
-            Ui_DrawWindow(&shop_menu_bss_004BABE0);
+            Ui_DrawImage(&shop_menu_bss_004BABE0);
             break;
         }
         break;
@@ -202,11 +202,11 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                         strcpy(buf, "---");
                         break;
                     default:
-                        Item_GetDurability(n);
+                        Item_GetMaxDurability(n);
                         break;
                     }
                 } else {
-                    Item_GetDurability(n);
+                    Item_GetMaxDurability(n);
                 }
                 if (Item_IsDurabilityLow(n, flag)) {
                     col.w = 0x80404080;
@@ -275,7 +275,7 @@ void ShopMenu_DrawRingB(s32 arg, f32 ang) {
 
     l = MenuLayout_Get(6)->lists[1];
     base = MenuLayout_GetGroups(6);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
         {
@@ -362,7 +362,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             f32 f;
             s32 m;
 
-            Item_GetDurability(id);
+            Item_GetMaxDurability(id);
             m = 0;
             switch (shop_menu_sbss_00202378) {
             case 1:
@@ -468,7 +468,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         shop_menu_bss_004BAB70.scale_x = 1.0f;
         shop_menu_bss_004BAB70.color.w = 0x80FFFFFF;
         shop_menu_bss_004BAB70.scale_y = 1.0f;
-        Ui_DrawWindow(&shop_menu_bss_004BAB70);
+        Ui_DrawImage(&shop_menu_bss_004BAB70);
         return;
     case 0x3E8:
         buf.x = o->x;
@@ -511,7 +511,7 @@ void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
 
     l = MenuLayout_Get(6)->lists[0];
     base = MenuLayout_GetGroups(6);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     shop_menu_sbss_00202378 = arg1;
     shop_menu_sbss_0020237C = arg;
     for (i = 0; i < l->count; i++) {
@@ -612,7 +612,7 @@ static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         t.y = o->top;
         t.m[3] = 1.0f;
         t.m[0] = 1.0f;
-        Color_Pulse(hud_draw_sbss_002020D4, o->color.b);
+        Color_Pulse(ui_clock, o->color.b);
         Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
     }
     if (n == id - 500) {
@@ -647,7 +647,7 @@ static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
         t.y = o->top;
         t.m[3] = 1.0f;
         t.m[0] = 1.0f;
-        Color_Pulse(hud_draw_sbss_002020D4, o->color.b);
+        Color_Pulse(ui_clock, o->color.b);
         Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
     }
     if (id == 5000) {

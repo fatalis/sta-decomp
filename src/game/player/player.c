@@ -190,7 +190,7 @@ void Hud_DrawOverlay(void) {
     GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
     GsPkt_Flush();
     hud_warning_sbss_002022E0 = (Option_GetScreenRatio() == 2) ? 0x2C : 0;
-    Hud_DrawCompass();
+    Hud_DrawHitMarkers();
     if (p->ranged_kind == 1) {
         q = Player_GetCtl();
         if (q != 0 && (q->unk_3D5 == 3 || q->unk_3D5 == 4) && game_settings.unk_44_2) {
@@ -4294,7 +4294,7 @@ void Player_Destroy(void) {
 
     if (player_sbss_002022E4 != NULL) {
         temp_s0 = &player_sbss_002022E4->body->ctl;
-        memset(hud_marker_bss_004B4BE0, 0, sizeof(hud_marker_bss_004B4BE0));
+        memset(hud_markers, 0, sizeof(hud_markers));
         Tex_Release(temp_s0->tex[0]);
         Tex_Release(temp_s0->tex[1]);
         Tex_Release(temp_s0->unk_3B0);
@@ -4331,7 +4331,7 @@ void Player_LoadModel(Actor *a, f32 dt) {
     o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->textures);
     o->tex[1] = Tex_Find(Tex_HashName("DM_10"), o->textures);
     o->unk_450 = Tex_Find(Tex_HashName("TEN"), o->textures);
-    memset(hud_marker_bss_004B4BE0, 0, sizeof(hud_marker_bss_004B4BE0));
+    memset(hud_markers, 0, sizeof(hud_markers));
 }
 
 void Player_Respawn(void) {

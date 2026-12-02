@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 509 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 655 |
-| 0 | best guess from shape and callees | 887 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 565 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 649 |
+| 0 | best guess from shape and callees | 837 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -520,6 +520,65 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0015DB60` | `Glow_Enable` -> `Glow_Release`, 0 -> 2 | marks the glow released and unused and puts its index back on the free list |
 | 2026-12-01 | `00176440` | `Tex_FlushLayer` -> `Tex_QueueUpload`, 0 -> 2 | queues the texture for upload at the current packet layer (one entry per texture and layer, with the DMA tag the layer continues from); Tex_Bind calls it, Tex_UploadQueued sends the queue |
 | 2026-12-01 | `001746A0` | `TexAnim_InitTables` -> `Gfx_InitGifTagTables`, 0 -> 2 | fills the GIFtag tables model_emit uses: per vertex count and PRIM bit combination (IIP, TME, FGE, ABE, AA1) the tags for triangle lists and strips; nothing about animated textures |
+| 2026-12-01 | `0018A200` | `Menu_Update` -> `Menu_RunHandlers`, 1 -> 2 | reads the input (Menu_ReadInput), calls the current menu's update handler unless a modal dialog is open and the dialog's handler while one is, then advances the event (Menu_HandleEvent); Menu_Update calls it once per frame |
+| 2026-12-01 | `00188F80` | `Menu_ResetTimers` -> `Menu_Update`, 0 -> 2 | the menus' per-frame step game_main calls each frame: sets the clock rate to 60, advances the UI clock by 60 / fps and runs Menu_RunHandlers; it resets nothing |
+| 2026-12-01 | `0018A320` | `Menu_GetMode` -> `Menu_GetId`, 1 -> 2 | returns MenuEvent.menu, the menu id the handlers set to switch menus (Hud_IsWorldActive compares it with 0x12, the HUD) |
+| 2026-12-01 | `0018A330` | `Menu_SetSubMode` -> `Menu_Request`, 0 -> 2 | stores a menu id in MenuEvent.request while the HUD (menu 0x12) is current; Hud_Update switches to that menu (the map sheet asks for 0x11, game_main for its requests) |
+| 2026-12-01 | `0018A310` | `Menu_SetFlags` -> `Menu_ShowSwingLists`, 0 -> 2 | ORs bits into menu_swing_mask, which Menu_UpdateSwingLists reads and clears every frame: each bit swings one list of layout 0 in (angle to -0.01) instead of out (-2.89) |
+| 2026-12-01 | `00189270` | `Menu_FreeRes` -> `Menu_FreeTitleRes`, 0 -> 2 | releases the textures and frees the texture files of layouts 2, 1 and 6, the three Menu_LoadTitleRes loads |
+| 2026-12-01 | `0018A580` | `Menu_DrawSlider` -> `Menu_DrawDim`, 0 -> 2 | steps an alpha toward max while its flag is set and toward min otherwise, and draws a black full-screen sprite with that alpha |
+| 2026-12-01 | `0018A650` | `Pause_Update` -> `Menu_UpdateExitFade`, 0 -> 2 | while one of three MenuEvent flags is set (b2 load the save: Save_ParseOptions, Save_ParseGameImage, Game_RequestLoadedGame; b0 and b1 Game_RequestExit 0 and 1) fades the screen to black by 4 a frame and carries the request out once the alpha passes 128; nothing pauses |
+| 2026-12-01 | `0018A910` | `Menu_UpdateFades` -> `Menu_UpdateSwingLists`, 1 -> 2 | moves the four angles of menu_swing_angles toward -0.01 (bit set in menu_swing_mask) or -2.89 and draws each list of layout 0 that is not all the way out, turned by its angle (Menu_DrawSwingList0..3) |
+| 2026-12-01 | `0018AAD0` | `Menu_WaitLoad` -> `Menu_ReadInput`, 0 -> 2 | fills MenuEvent.buttons from pad 0 (pressed and repeated) with the left stick as a d-pad repeating every 4 frames after 12; at event 0x1F it first waits for Ui_IsImageLoading and makes the requested menu current |
+| 2026-12-01 | `00186E70` | `Menu_FadeListA` -> `Menu_DrawSwingList3`, 0 -> 2 | sets the angle of every element of layout 0's list 3 to its argument and draws it; nothing fades |
+| 2026-12-01 | `00186F20` | `Menu_FadeListB` -> `Menu_DrawSwingList2`, 0 -> 2 | sets the angle of every element of layout 0's list 2 to its argument and draws it |
+| 2026-12-01 | `00186FD0` | `Menu_FadeListC` -> `Menu_DrawSwingList1`, 0 -> 2 | sets the angle of every element of layout 0's list 1 to its argument and draws it |
+| 2026-12-01 | `00187080` | `Menu_FadeListD` -> `Menu_DrawSwingList0`, 0 -> 2 | sets the angle of every element of layout 0's list 0 to its argument and draws it |
+| 2026-12-01 | `00187B20` | `Menu_DrawBackground` -> `Text_DrawGlyphs`, 0 -> 2 | draws the glyphs Text_Render queued in text_glyphs (modes 1 and 2 add trailing or spread copies), then empties the queue; every text drawer calls it after its text, and it draws no background |
+| 2026-12-01 | `00187680` | `Text_DrawCentered` -> `Text_DrawFixedPitch`, 1 -> 2 | draws a string with TextParam.fixed_pitch set and the given spacing; the alignment is the caller's, nothing is centred |
+| 2026-12-01 | `001874F0` | `Text_DrawScaledH` -> `Text_DrawSpaced`, 1 -> 2 | draws a string with the given extra spacing per glyph (TextParam.spacing); the argument is the spacing, not a height |
+| 2026-12-01 | `0018B150` | `MenuProc_Set` -> `MenuDialog_Init`, 1 -> 2 | fills a MenuDialog: message, prompt, the on_ready and on_draw callbacks and the text scale; alpha and offset 0 |
+| 2026-12-01 | `0018B320` | `MenuProc_Run` -> `MenuDialog_Open`, 1 -> 2 | copies a MenuDialog into menu_dialog, the dialog the menus run while MenuEvent.dialog is set |
+| 2026-12-01 | `0018B2E0` | `MenuProc_CheckReady` -> `MenuDialog_Update`, 0 -> 2 | the dialog's update handler (slot 0 of the update table): calls on_ready once the dialog's alpha passes 0x74 |
+| 2026-12-01 | `0018B180` | `MenuProc_DrawList` -> `MenuDialog_Draw`, 0 -> 2 | the dialog's draw handler (slot 0 of the draw table): fades the dialog in, or out while MenuEvent.dialog is 2 (then clears dialog and modal), draws layout 0's list 10 with MenuDialog_DrawSprite and calls on_draw |
+| 2026-12-01 | `0018B380` | `MenuProc_DrawConfirm` -> `MenuDialog_DrawSprite`, 0 -> 2 | the dialog's sprite proc: sprites below 500 with the dialog's alpha; 500 the message, 501 to 503 the button lines (Msg_GetText 100 to 0x68) chosen by MenuDialog.prompt |
+| 2026-12-01 | `0018B110` | `Msg_GetAlpha` -> `MenuDialog_GetAlpha`, 0 -> 2 | returns menu_dialog.alpha, 0 below 0x40; the dialogs' on_draw callbacks draw their text with it |
+| 2026-12-01 | `0019F050` | `Notify_DrawItemGet` -> `ShopDialog_DrawRepair`, 0 -> 2 | Shop_ConfirmRepair's on_draw: message 0x92, the item and the repair cost (repair_cost / 5 per missing point of durability, doubled at 0) |
+| 2026-12-01 | `0019F310` | `Notify_DrawItemName` -> `ShopDialog_DrawHeal`, 0 -> 2 | Shop_ConfirmHeal's on_draw: message 0x91 and the item given at the heal point |
+| 2026-12-01 | `0019F410` | `Notify_DrawItemCount` -> `ShopDialog_DrawWithdraw`, 0 -> 2 | Shop_WithdrawQuantity's on_draw: the count deposited, the count held and the count chosen |
+| 2026-12-01 | `0019F690` | `Notify_DrawItemCountB` -> `ShopDialog_DrawDeposit`, 0 -> 2 | Shop_DepositQuantity's on_draw: the count held and the count chosen |
+| 2026-12-01 | `0019F890` | `Notify_DrawGold` -> `ShopDialog_DrawSell`, 0 -> 2 | Shop_ConfirmSell's on_draw: the item and its sell price (5 in state 2, 1 when broken) |
+| 2026-12-01 | `0019FA00` | `Notify_DrawItemGold` -> `ShopDialog_DrawBuy`, 0 -> 2 | Shop_BuyQuantity's on_draw: the stock, the count held, the count chosen and count * price |
+| 2026-12-01 | `0019EF60` | `Notify_DrawBackground` -> `ShopDialog_DrawBackground`, 0 -> 2 | draws the shop's notice background with ShopScreen.alpha and starts closing the dialog when the screen asks (flags b2) |
+| 2026-12-01 | `00181420` | `Ui_BeginSprites` -> `Ui_FlushSprites`, 1 -> 2 | sends the queued sprites (ui_sprite_count, 9 quadwords each) as one GIF packet and empties the queue; Ui_DrawSprite calls it when the texture changes or 16 are queued |
+| 2026-12-01 | `00180110` | `Movie_Stop` -> `Title_GetCardKinds`, 0 -> 2 | returns SaveSys_GetCurCardKind of port 0 and of port 1 coded in two nibbles (kind 0: 3, kind 2: 1, kind 1: 0); the title's card check reads it; nothing about movies |
+| 2026-12-01 | `001801F0` | `Movie_Update` -> `Title_ScanCard`, 0 -> 2 | scans the card in the given port (SaveSys_SetPort, SaveSys_StartScan) and returns 1 (no save files), 2 (save files), +4 when system file 3 is there, 0 while busy; the title's card check calls it per port |
+| 2026-12-01 | `001803B0` | `Ui_SetOffsetA` -> `UiProc_SetRedTable`, 0 -> 2 | stores the table UiProc_DrawText looks entries up in to draw their text red (0x80404080); the shop clears it |
+| 2026-12-01 | `001803C0` | `Ui_SetOffsetB` -> `UiProc_SetBadgeTable`, 0 -> 2 | stores the table UiProc_DrawText looks entries up in to draw sprite group 24 over them; the shop passes its table |
+| 2026-12-01 | `001803D0` | `Ui_SetOffset` -> `UiProc_SetMarkedKeys`, 0 -> 2 | stores the two keys UiProc_DrawText marks with sprite group 19 (the shop the equipped item, the databook the current area) |
+| 2026-12-01 | `001805D0` | `Ui_DrawCursor` -> `Ui_DrawScrollBar`, 1 -> 2 | draws the three sprites of layout 0's group 13 as a scroll bar thumb in the track rectangle, placed by row between first and last |
+| 2026-12-01 | `0017F0D0` | `Ui_DrawItemIcon` -> `Ui_DrawScrollFrame`, 0 -> 2 | draws layout 5's list 4 sliding in by 80 px (with UiProc_DrawIcon's swinging arrows) and its scroll bar; the option pages call it; no item icon |
+| 2026-12-01 | `0017EDC0` | `Ui_DrawItemIconEx` -> `Ui_DrawScrollFrameEx`, 0 -> 2 | the same frame at y 166 with its own slide and track, the arrows shown on the caller's flag (the save menu's slot list) |
+| 2026-12-01 | `00183090` | `Ui_DrawCursorB` -> `Ui_DrawScrollBarB`, 0 -> 2 | the float copy of Ui_DrawScrollBar that Menu_DrawFrame uses |
+| 2026-12-01 | `001832D0` | `Ui_DrawElemAt` -> `Ui_DrawItemImageSmall`, 0 -> 2 | draws small item image slot i (item_image_small_sprites, loaded by Ui_LoadItemImageSmall), fading it in through ui_elem_colors |
+| 2026-12-01 | `00183650` | `Ui_DrawWindow` -> `Ui_DrawImage`, 0 -> 2 | draws the large image (ui_image_sprite: the map sheet, area, creature or item image of the Ui_Load* functions), fading it in |
+| 2026-12-01 | `00184040` | `Menu_DrawRingA` -> `Menu_DrawItemStatsRing`, 0 -> 2 | draws layout 2's list 5 turned by an angle about (735, 129) with MenuProc_DrawItemStats for the item given |
+| 2026-12-01 | `00184960` | `Menu_DrawRingB` -> `Menu_DrawItemImageRing`, 0 -> 2 | draws layout 2's list 4 turned about (108, 72) with MenuProc_DrawItemImage (the small item images) |
+| 2026-12-01 | `00184DF0` | `Menu_DrawRingC` -> `Menu_DrawSlotCursorRing`, 0 -> 2 | draws layout 2's list 4 turned about (108, 72) with MenuProc_DrawSlotCursor for the slot given |
+| 2026-12-01 | `00185510` | `Menu_DrawRingD` -> `Menu_DrawHpMpRing`, 0 -> 2 | draws layout 0's list 6 turned about (-70, 276) with MenuProc_DrawHpMp |
+| 2026-12-01 | `00185B40` | `Menu_DrawRingE` -> `Menu_DrawWeightRing`, 0 -> 2 | draws layout 0's list 8 turned about (-70, 276) with MenuProc_DrawWeight |
+| 2026-12-01 | `00184CF0` | `MenuProc_DrawScrolled` -> `MenuProc_DrawItemImage`, 0 -> 2 | for sprites 500 and up draws small item image slot n - 500 (or n - 1500) with Ui_DrawItemImageSmall; nothing scrolls |
+| 2026-12-01 | `00185030` | `MenuProc_DrawGauge` -> `MenuProc_DrawSlotCursor`, 0 -> 2 | draws the pulsing highlight (layout 0's group 15) over the element of the selected slot and keeps its position for the cursor; no gauge |
+| 2026-12-01 | `00185B30` | `Menu_SetOffset` -> `Menu_SetHpMpDiff`, 0 -> 2 | stores the two values MenuProc_DrawHpMp shows after the HP and MP lines (+n, red when negative) |
+| 2026-12-01 | `001848A0` | `Item_GetDurability` -> `Item_GetMaxDurability`, 0 -> 2 | returns ItemDefinition.max_durability of armour and weapons, 0 for bracelets and amulets (types 5 and 6) and consumables |
+| 2026-12-01 | `001866B0` | `Menu_CalcStatBar` -> `Menu_PackStatValue`, 0 -> 2 | packs the value and the difference of stat ring element id (the eight stats, then the six damage values) into one word for MenuProc_DrawStatValue |
+| 2026-12-01 | `00182EF0` | `Ui_DrawGauge` -> `Ui_DrawSideArrows`, 0 -> 2 | draws layout 0's group 16 sprite at (x0, y0) and mirrored at (x1, y1), swinging 6 px; the shop's quantity dialogs put it either side of the count |
+| 2026-12-01 | `0019A790` | `Hud_IsHidden` -> `Hud_IsWorldActive`, 0 -> 1 | game_main draws and updates the world only while it returns nonzero (hud_draw_sbss_002021C0 set, or the HUD menu 0x12 current): the reverse of hidden |
+| 2026-12-01 | `00182990` | `Ui_SetGlobalFlag` -> `Ui_SetPool`, 0 -> 2 | stores the menus' MemPool (Menu_LoadGameRes passes it) in ui_pool; it sets no flag |
+| 2026-12-01 | `001BBCC0` | `Hud_DrawCompass` -> `Hud_DrawHitMarkers`, 0 -> 1 | draws the two hud_markers (Hud_AddHitMarker starts them when an enemy is hit, combat.c) as quads of the player's textures about the screen centre, with a short full-screen flash in the first frames; there is no compass |
+| 2026-12-01 | `001BC0E0` | `Hud_ResetMarkers` -> `Hud_UpdateHitMarkers`, 0 -> 2 | counts each marker's delay, then its life down, sinking it below drift_start; game_main calls it every frame; it resets nothing |
+| 2026-12-01 | `001BC170` | `Hud_RandomizeMarker` -> `Hud_StartHitMarkers`, 0 -> 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
+| 2026-12-01 | `001BC320` | `Hud_AddMarker` -> `Hud_AddHitMarker`, 0 -> 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
 
 ## Functions
 
@@ -1593,8 +1652,8 @@ A certainty change without a rename is logged the same way.
 | `0017ECD0` | MapCmd_ShowMessage | 2 | shows Msg_GetText(arg 0) with Msg_ShowWrap and stores its result in arg 1 |
 | `0017ED20` | MapCmd_ShowMapMessage | 2 | shows the area's message Map_FindMessage(id / 1000, id % 1000) with Msg_ShowWrap and stores its result in arg 1 |
 | `0017EDB0` | MapCmd_NopC | 2 |  |
-| `0017EDC0` | Ui_DrawItemIconEx | 0 |  |
-| `0017F0D0` | Ui_DrawItemIcon | 0 |  |
+| `0017EDC0` | Ui_DrawScrollFrameEx | 2 | the same frame at y 166 with its own slide and track, the arrows shown on the caller's flag (the save menu's slot list) |
+| `0017F0D0` | Ui_DrawScrollFrame | 2 | draws layout 5's list 4 sliding in by 80 px (with UiProc_DrawIcon's swinging arrows) and its scroll bar; the option pages call it; no item icon |
 | `0017F3D0` | UiAnim_IsDone | 1 |  |
 | `0017F470` | UiAnim_SetTarget | 1 |  |
 | `0017F5C0` | UiAnim_UpdateAll | 1 |  |
@@ -1604,13 +1663,13 @@ A certainty change without a rename is logged the same way.
 | `0017F890` | UiAnim_Set | 2 |  |
 | `0017F990` | UiAnim_Draw | 0 |  |
 | `0017FF70` | Movie_Play | 2 |  |
-| `00180110` | Movie_Stop | 0 |  |
-| `001801F0` | Movie_Update | 0 |  |
-| `001803B0` | Ui_SetOffsetA | 0 |  |
-| `001803C0` | Ui_SetOffsetB | 0 |  |
-| `001803D0` | Ui_SetOffset | 0 |  |
+| `00180110` | Title_GetCardKinds | 2 | returns SaveSys_GetCurCardKind of port 0 and of port 1 coded in two nibbles (kind 0: 3, kind 2: 1, kind 1: 0); the title's card check reads it; nothing about movies |
+| `001801F0` | Title_ScanCard | 2 | scans the card in the given port (SaveSys_SetPort, SaveSys_StartScan) and returns 1 (no save files), 2 (save files), +4 when system file 3 is there, 0 while busy; the title's card check calls it per port |
+| `001803B0` | UiProc_SetRedTable | 2 | stores the table UiProc_DrawText looks entries up in to draw their text red (0x80404080); the shop clears it |
+| `001803C0` | UiProc_SetBadgeTable | 2 | stores the table UiProc_DrawText looks entries up in to draw sprite group 24 over them; the shop passes its table |
+| `001803D0` | UiProc_SetMarkedKeys | 2 | stores the two keys UiProc_DrawText marks with sprite group 19 (the shop the equipped item, the databook the current area) |
 | `001803E0` | UiProc_DrawIcon | 0 |  |
-| `001805D0` | Ui_DrawCursor | 1 |  |
+| `001805D0` | Ui_DrawScrollBar | 2 | draws the three sprites of layout 0's group 13 as a scroll bar thumb in the track rectangle, placed by row between first and last |
 | `00180810` | UiAnim_Step | 0 |  |
 | `00180CA0` | UiProc_DrawText | 0 |  |
 | `00180F10` | Pad_AnyButtonPressed | 1 |  |
@@ -1619,57 +1678,57 @@ A certainty change without a rename is logged the same way.
 | `00180F80` | Font_DrawDebugText | 0 |  |
 | `00181240` | Font_UploadTexture | 0 |  |
 | `00181310` | Font_EmitGlyph | 0 |  |
-| `00181420` | Ui_BeginSprites | 1 |  |
+| `00181420` | Ui_FlushSprites | 2 | sends the queued sprites (ui_sprite_count, 9 quadwords each) as one GIF packet and empties the queue; Ui_DrawSprite calls it when the texture changes or 16 are queued |
 | `00181680` | Ui_DrawSprite | 2 |  |
 | `00182050` | Ui_SetAlphaClamped | 0 |  |
 | `00182080` | Ui_DrawSpriteRotated | 1 |  |
 | `00182860` | Mtx2_Rotate | 1 |  |
 | `001828F0` | Mtx2_Mul | 1 |  |
-| `00182990` | Ui_SetGlobalFlag | 0 |  |
+| `00182990` | Ui_SetPool | 2 | stores the menus' MemPool (Menu_LoadGameRes passes it) in ui_pool; it sets no flag |
 | `001829A0` | Ui_DrawElemWrap | 1 |  |
 | `001829B0` | Ui_DrawList | 1 |  |
 | `00182C10` | Ui_DrawElem | 1 |  |
-| `00182EF0` | Ui_DrawGauge | 0 |  |
-| `00183090` | Ui_DrawCursorB | 0 |  |
-| `001832D0` | Ui_DrawElemAt | 0 |  |
+| `00182EF0` | Ui_DrawSideArrows | 2 | draws layout 0's group 16 sprite at (x0, y0) and mirrored at (x1, y1), swinging 6 px; the shop's quantity dialogs put it either side of the count |
+| `00183090` | Ui_DrawScrollBarB | 2 | the float copy of Ui_DrawScrollBar that Menu_DrawFrame uses |
+| `001832D0` | Ui_DrawItemImageSmall | 2 | draws small item image slot i (item_image_small_sprites, loaded by Ui_LoadItemImageSmall), fading it in through ui_elem_colors |
 | `001833E0` | Ui_LoadItemImageSmall | 3 |  |
-| `00183650` | Ui_DrawWindow | 0 |  |
+| `00183650` | Ui_DrawImage | 2 | draws the large image (ui_image_sprite: the map sheet, area, creature or item image of the Ui_Load* functions), fading it in |
 | `00183750` | Ui_LoadMapSheet | 3 |  |
 | `00183970` | Ui_LoadAreaImage | 3 |  |
 | `00183B90` | Ui_LoadCharImage | 3 |  |
 | `00183DC0` | Ui_LoadItemImage | 3 |  |
 | `00183FF0` | Ui_IsImageLoading | 0 |  |
-| `00184040` | Menu_DrawRingA | 0 |  |
+| `00184040` | Menu_DrawItemStatsRing | 2 | draws layout 2's list 5 turned by an angle about (735, 129) with MenuProc_DrawItemStats for the item given |
 | `00184280` | MenuProc_DrawItemStats | 0 |  |
-| `001848A0` | Item_GetDurability | 0 |  |
-| `00184960` | Menu_DrawRingB | 0 |  |
-| `00184CF0` | MenuProc_DrawScrolled | 0 |  |
-| `00184DF0` | Menu_DrawRingC | 0 |  |
-| `00185030` | MenuProc_DrawGauge | 0 |  |
+| `001848A0` | Item_GetMaxDurability | 2 | returns ItemDefinition.max_durability of armour and weapons, 0 for bracelets and amulets (types 5 and 6) and consumables |
+| `00184960` | Menu_DrawItemImageRing | 2 | draws layout 2's list 4 turned about (108, 72) with MenuProc_DrawItemImage (the small item images) |
+| `00184CF0` | MenuProc_DrawItemImage | 2 | for sprites 500 and up draws small item image slot n - 500 (or n - 1500) with Ui_DrawItemImageSmall; nothing scrolls |
+| `00184DF0` | Menu_DrawSlotCursorRing | 2 | draws layout 2's list 4 turned about (108, 72) with MenuProc_DrawSlotCursor for the slot given |
+| `00185030` | MenuProc_DrawSlotCursor | 2 | draws the pulsing highlight (layout 0's group 15) over the element of the selected slot and keeps its position for the cursor; no gauge |
 | `00185390` | Menu_DrawFrame | 0 |  |
-| `00185510` | Menu_DrawRingD | 0 |  |
+| `00185510` | Menu_DrawHpMpRing | 2 | draws layout 0's list 6 turned about (-70, 276) with MenuProc_DrawHpMp |
 | `00185740` | MenuProc_DrawHpMp | 1 |  |
-| `00185B30` | Menu_SetOffset | 0 |  |
-| `00185B40` | Menu_DrawRingE | 0 |  |
+| `00185B30` | Menu_SetHpMpDiff | 2 | stores the two values MenuProc_DrawHpMp shows after the HP and MP lines (+n, red when negative) |
+| `00185B40` | Menu_DrawWeightRing | 2 | draws layout 0's list 8 turned about (-70, 276) with MenuProc_DrawWeight |
 | `00185D70` | MenuProc_DrawWeight | 0 |  |
 | `00186440` | Menu_DrawStatRing | 0 |  |
-| `001866B0` | Menu_CalcStatBar | 0 |  |
+| `001866B0` | Menu_PackStatValue | 2 | packs the value and the difference of stat ring element id (the eight stats, then the six damage values) into one word for MenuProc_DrawStatValue |
 | `00186990` | MenuProc_DrawStatValue | 0 |  |
-| `00186E70` | Menu_FadeListA | 0 |  |
-| `00186F20` | Menu_FadeListB | 0 |  |
-| `00186FD0` | Menu_FadeListC | 0 |  |
-| `00187080` | Menu_FadeListD | 0 |  |
+| `00186E70` | Menu_DrawSwingList3 | 2 | sets the angle of every element of layout 0's list 3 to its argument and draws it; nothing fades |
+| `00186F20` | Menu_DrawSwingList2 | 2 | sets the angle of every element of layout 0's list 2 to its argument and draws it |
+| `00186FD0` | Menu_DrawSwingList1 | 2 | sets the angle of every element of layout 0's list 1 to its argument and draws it |
+| `00187080` | Menu_DrawSwingList0 | 2 | sets the angle of every element of layout 0's list 0 to its argument and draws it |
 | `00187130` | Item_IsDurabilityLow | 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
 | `00187460` | Vec2_Angle | 1 |  |
-| `001874F0` | Text_DrawScaledH | 1 |  |
+| `001874F0` | Text_DrawSpaced | 2 | draws a string with the given extra spacing per glyph (TextParam.spacing); the argument is the spacing, not a height |
 | `001875C0` | Text_Draw | 2 |  |
-| `00187680` | Text_DrawCentered | 1 |  |
+| `00187680` | Text_DrawFixedPitch | 2 | draws a string with TextParam.fixed_pitch set and the given spacing; the alignment is the caller's, nothing is centred |
 | `00187770` | Approachf | 3 |  |
 | `001878A0` | Color_Double | 0 |  |
 | `00187960` | Color_Pulse | 1 |  |
 | `00187A20` | Color_PulseB | 1 |  |
 | `00187A90` | TextParam_Init | 1 |  |
-| `00187B20` | Menu_DrawBackground | 0 |  |
+| `00187B20` | Text_DrawGlyphs | 2 | draws the glyphs Text_Render queued in text_glyphs (modes 1 and 2 add trailing or spread copies), then empties the queue; every text drawer calls it after its text, and it draws no background |
 | `00188010` | Text_Render | 2 |  |
 | `00188830` | Font_Load | 3 |  |
 | `00188910` | Font_FindGlyph | 2 |  |
@@ -1677,14 +1736,14 @@ A certainty change without a rename is logged the same way.
 | `00188AF0` | Text_ParseEscape | 1 |  |
 | `00188D30` | Text_ParseColorCode | 0 |  |
 | `00188F70` | Menu_DrawWrap | 1 |  |
-| `00188F80` | Menu_ResetTimers | 0 |  |
+| `00188F80` | Menu_Update | 2 | the menus' per-frame step game_main calls each frame: sets the clock rate to 60, advances the UI clock by 60 / fps and runs Menu_RunHandlers; it resets nothing |
 | `00188FF0` | Save_GetSlotInfo | 0 |  |
 | `00189000` | Menu_GetStateBuf | 0 |  |
 | `00189020` | MenuLayout_GetGroups | 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
 | `00189050` | MenuLayout_Get | 1 |  |
 | `00189080` | Menu_FreeSystemRes | 0 |  |
 | `001891C0` | Menu_LoadSystemRes | 0 |  |
-| `00189270` | Menu_FreeRes | 0 |  |
+| `00189270` | Menu_FreeTitleRes | 2 | releases the textures and frees the texture files of layouts 2, 1 and 6, the three Menu_LoadTitleRes loads |
 | `00189580` | Menu_LoadTitleRes | 0 |  |
 | `00189740` | Menu_LoadLayout | 0 |  |
 | `00189AD0` | Menu_LoadGameRes | 0 |  |
@@ -1694,29 +1753,29 @@ A certainty change without a rename is logged the same way.
 | `00189ED0` | MenuStack_Push | 1 |  |
 | `00189F00` | Menu_SetOverlayColor | 2 | copies four floats into the colour Menu_Draw halves into a full-screen sprite drawn over the frame while the fourth (alpha) is positive; its one caller passes black with an alpha |
 | `00189F40` | Menu_Draw | 1 |  |
-| `0018A200` | Menu_Update | 1 |  |
-| `0018A310` | Menu_SetFlags | 0 |  |
-| `0018A320` | Menu_GetMode | 1 |  |
-| `0018A330` | Menu_SetSubMode | 0 |  |
+| `0018A200` | Menu_RunHandlers | 2 | reads the input (Menu_ReadInput), calls the current menu's update handler unless a modal dialog is open and the dialog's handler while one is, then advances the event (Menu_HandleEvent); Menu_Update calls it once per frame |
+| `0018A310` | Menu_ShowSwingLists | 2 | ORs bits into menu_swing_mask, which Menu_UpdateSwingLists reads and clears every frame: each bit swings one list of layout 0 in (angle to -0.01) instead of out (-2.89) |
+| `0018A320` | Menu_GetId | 2 | returns MenuEvent.menu, the menu id the handlers set to switch menus (Hud_IsWorldActive compares it with 0x12, the HUD) |
+| `0018A330` | Menu_Request | 2 | stores a menu id in MenuEvent.request while the HUD (menu 0x12) is current; Hud_Update switches to that menu (the map sheet asks for 0x11, game_main for its requests) |
 | `0018A350` | Menu_Open | 1 |  |
 | `0018A410` | Menu_SetPool | 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
 | `0018A420` | Menu_HandleEvent | 0 |  |
-| `0018A580` | Menu_DrawSlider | 0 |  |
-| `0018A650` | Pause_Update | 0 |  |
-| `0018A910` | Menu_UpdateFades | 1 |  |
-| `0018AAD0` | Menu_WaitLoad | 0 |  |
+| `0018A580` | Menu_DrawDim | 2 | steps an alpha toward max while its flag is set and toward min otherwise, and draws a black full-screen sprite with that alpha |
+| `0018A650` | Menu_UpdateExitFade | 2 | while one of three MenuEvent flags is set (b2 load the save: Save_ParseOptions, Save_ParseGameImage, Game_RequestLoadedGame; b0 and b1 Game_RequestExit 0 and 1) fades the screen to black by 4 a frame and carries the request out once the alpha passes 128; nothing pauses |
+| `0018A910` | Menu_UpdateSwingLists | 2 | moves the four angles of menu_swing_angles toward -0.01 (bit set in menu_swing_mask) or -2.89 and draws each list of layout 0 that is not all the way out, turned by its angle (Menu_DrawSwingList0..3) |
+| `0018AAD0` | Menu_ReadInput | 2 | fills MenuEvent.buttons from pad 0 (pressed and repeated) with the left stick as a d-pad repeating every 4 frames after 12; at event 0x1F it first waits for Ui_IsImageLoading and makes the requested menu current |
 | `0018AC90` | Msg_ShowWrap | 1 |  |
 | `0018ACA0` | Msg_Draw | 0 |  |
 | `0018AEA0` | Msg_SetPool | 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
 | `0018AEB0` | Msg_Show | 1 |  |
 | `0018B0C0` | Msg_Close | 1 |  |
 | `0018B0E0` | Msg_ShowById | 1 |  |
-| `0018B110` | Msg_GetAlpha | 0 |  |
-| `0018B150` | MenuProc_Set | 1 |  |
-| `0018B180` | MenuProc_DrawList | 0 |  |
-| `0018B2E0` | MenuProc_CheckReady | 0 |  |
-| `0018B320` | MenuProc_Run | 1 |  |
-| `0018B380` | MenuProc_DrawConfirm | 0 |  |
+| `0018B110` | MenuDialog_GetAlpha | 2 | returns menu_dialog.alpha, 0 below 0x40; the dialogs' on_draw callbacks draw their text with it |
+| `0018B150` | MenuDialog_Init | 2 | fills a MenuDialog: message, prompt, the on_ready and on_draw callbacks and the text scale; alpha and offset 0 |
+| `0018B180` | MenuDialog_Draw | 2 | the dialog's draw handler (slot 0 of the draw table): fades the dialog in, or out while MenuEvent.dialog is 2 (then clears dialog and modal), draws layout 0's list 10 with MenuDialog_DrawSprite and calls on_draw |
+| `0018B2E0` | MenuDialog_Update | 2 | the dialog's update handler (slot 0 of the update table): calls on_ready once the dialog's alpha passes 0x74 |
+| `0018B320` | MenuDialog_Open | 2 | copies a MenuDialog into menu_dialog, the dialog the menus run while MenuEvent.dialog is set |
+| `0018B380` | MenuDialog_DrawSprite | 2 | the dialog's sprite proc: sprites below 500 with the dialog's alpha; 500 the message, 501 to 503 the button lines (Msg_GetText 100 to 0x68) chosen by MenuDialog.prompt |
 | `0018B820` | Menu_GetCursor | 1 |  |
 | `0018B840` | Menu_SetCursor | 1 |  |
 | `0018B860` | MenuProc_DrawItemList | 0 |  |
@@ -1852,7 +1911,7 @@ A certainty change without a rename is logged the same way.
 | `0019A370` | Equip_CalcStatBars | 0 |  |
 | `0019A500` | Player_CalcStats | 0 |  |
 | `0019A6A0` | EquipProc_Pos | 0 |  |
-| `0019A790` | Hud_IsHidden | 0 |  |
+| `0019A790` | Hud_IsWorldActive | 1 | game_main draws and updates the world only while it returns nonzero (hud_draw_sbss_002021C0 set, or the HUD menu 0x12 current): the reverse of hidden |
 | `0019A7E0` | Hud_Reset | 0 |  |
 | `0019A840` | Hud_ClearTimers | 0 |  |
 | `0019A8B0` | Hud_DrawMain | 0 |  |
@@ -1888,13 +1947,13 @@ A certainty change without a rename is logged the same way.
 | `0019E8B0` | GameOver_DrawFrame | 0 |  |
 | `0019EA60` | GameOverProc_DrawText | 0 |  |
 | `0019EDC0` | GameOver_Update | 2 |  |
-| `0019EF60` | Notify_DrawBackground | 0 |  |
-| `0019F050` | Notify_DrawItemGet | 0 |  |
-| `0019F310` | Notify_DrawItemName | 0 |  |
-| `0019F410` | Notify_DrawItemCount | 0 |  |
-| `0019F690` | Notify_DrawItemCountB | 0 |  |
-| `0019F890` | Notify_DrawGold | 0 |  |
-| `0019FA00` | Notify_DrawItemGold | 0 |  |
+| `0019EF60` | ShopDialog_DrawBackground | 2 | draws the shop's notice background with ShopScreen.alpha and starts closing the dialog when the screen asks (flags b2) |
+| `0019F050` | ShopDialog_DrawRepair | 2 | Shop_ConfirmRepair's on_draw: message 0x92, the item and the repair cost (repair_cost / 5 per missing point of durability, doubled at 0) |
+| `0019F310` | ShopDialog_DrawHeal | 2 | Shop_ConfirmHeal's on_draw: message 0x91 and the item given at the heal point |
+| `0019F410` | ShopDialog_DrawWithdraw | 2 | Shop_WithdrawQuantity's on_draw: the count deposited, the count held and the count chosen |
+| `0019F690` | ShopDialog_DrawDeposit | 2 | Shop_DepositQuantity's on_draw: the count held and the count chosen |
+| `0019F890` | ShopDialog_DrawSell | 2 | Shop_ConfirmSell's on_draw: the item and its sell price (5 in state 2, 1 when broken) |
+| `0019FA00` | ShopDialog_DrawBuy | 2 | Shop_BuyQuantity's on_draw: the stock, the count held, the count chosen and count * price |
 | `0019FD00` | Shop_ApplyTransaction | 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
 | `001A03C0` | Shop_ConfirmRepair | 2 | prices the repair from the durability lost (doubled for a broken item) and checks it against the player's HP; message 164 (not enough HP) |
 | `001A06B0` | Shop_ConfirmHeal | 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
@@ -2184,10 +2243,10 @@ A certainty change without a rename is logged the same way.
 | `001BB320` | MapObj_RestoreState | 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
 | `001BB760` | MapObj_SpawnContainedItem | 0 |  |
 | `001BB8A0` | MapObj_Create | 0 |  |
-| `001BBCC0` | Hud_DrawCompass | 0 |  |
-| `001BC0E0` | Hud_ResetMarkers | 0 |  |
-| `001BC170` | Hud_RandomizeMarker | 0 |  |
-| `001BC320` | Hud_AddMarker | 0 |  |
+| `001BBCC0` | Hud_DrawHitMarkers | 1 | draws the two hud_markers (Hud_AddHitMarker starts them when an enemy is hit, combat.c) as quads of the player's textures about the screen centre, with a short full-screen flash in the first frames; there is no compass |
+| `001BC0E0` | Hud_UpdateHitMarkers | 2 | counts each marker's delay, then its life down, sinking it below drift_start; game_main calls it every frame; it resets nothing |
+| `001BC170` | Hud_StartHitMarkers | 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
+| `001BC320` | Hud_AddHitMarker | 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
 | `001BC610` | Hud_DrawQuad | 1 |  |
 | `001BC7A0` | Hud_DrawWarning | 0 |  |
 | `001BCB60` | Hud_DrawOverlay | 0 |  |

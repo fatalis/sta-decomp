@@ -14,11 +14,11 @@ static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Storage_Draw(MenuEvent *ev) {
     UiColor c;
 
-    Menu_SetFlags(0xC);
+    Menu_ShowSwingLists(0xC);
     if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
         Storage_DrawStatus(ev, storage_draw_sdata_00201D90);
     }
-    if (ev->unk_8 == 0x1F) {
+    if (ev->menu == 0x1F) {
         storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (storage_draw_bss_004A4350[0] >= 0) {
@@ -45,9 +45,9 @@ static void Storage_DrawStatus(MenuEvent *ev, f32 f) {
         return;
     }
     Menu_DrawStatRing(f, p, q, 0, 0);
-    Menu_DrawRingD(f, b);
-    Menu_SetOffset(0, 0);
-    Menu_DrawRingE(f, a);
+    Menu_DrawHpMpRing(f, b);
+    Menu_SetHpMpDiff(0, 0);
+    Menu_DrawWeightRing(f, a);
     UiAnim_UpdateAll();
     Menu_DrawFrame(f, 1, 4, storage_draw_bss_004A4350[0]);
 }
@@ -95,8 +95,8 @@ static void Storage_Update(MenuEvent *arg0) {
         }
     } else if (temp_v1 & 0x2000) {
         shop_draw_bss_004A3320.page = var_s0 + 1;
-        arg0->unk_9 = shop_draw_bss_004A3320.page;
-        arg0->unk_8 = 0x22;
+        arg0->menu_arg = shop_draw_bss_004A3320.page;
+        arg0->menu = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
         arg0->buttons = 0;
@@ -105,7 +105,7 @@ static void Storage_Update(MenuEvent *arg0) {
     } else if (temp_v1 & 0x4000) {
         storage_draw_bss_004A4350[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
-        arg0->unk_8 = 0x12;
+        arg0->menu = 0x12;
         arg0->buttons = 0;
         arg0->event = 0x1A;
         Shop_ResetPrices();

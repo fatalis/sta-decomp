@@ -37,20 +37,20 @@ typedef struct {
     f32 a;
 } UiColorF;
 
-/* What a menu handler gets each frame (menu_bss_004A0B20, passed to the menu's update and draw
+/* What a menu handler gets each frame (menu_event, passed to the menu's update and draw
  * functions, the shop's confirm procs and the MenuDialog callbacks). */
 typedef struct MenuEvent {
-    s32 event; /* 0x00 what the handler switches on (0x16 every frame, 0x19 on entry) */
-    u32 buttons; /* 0x04 pressed: 0x2000 confirm, 0x4000 cancel */
-    u8 unk_8;
-    u8 unk_9;
-    u8 unk_A;
-    u8 unk_B;
-    s8 unk_C; /* 0x0C the help line Menu_Draw shows */
+    s32 event; /* what the handler switches on (0x16 every frame, 0x19 on entry) */
+    u32 buttons; /* pressed: 0x2000 confirm, 0x4000 cancel */
+    u8 menu;
+    u8 menu_arg;
+    u8 dialog;
+    u8 modal;
+    s8 help; /* the help line Menu_Draw shows */
     u8 unk_D;
-    u8 se_volume; /* 0x0E the volume the handler's Snd_PlaySe calls take */
-    u8 unk_F;
-    struct MemPool *pool; /* 0x10 the menus' pool (Menu_LoadGameRes) */
+    u8 se_volume; /* the volume the handler's Snd_PlaySe calls take */
+    u8 request;
+    struct MemPool *pool; /* the menus' pool (Menu_LoadGameRes) */
     union {
         struct {
             u8 b0 : 1;
@@ -70,17 +70,17 @@ typedef struct MenuEvent {
 /* A menu's update, draw or background function (the tables indexed by menu id). */
 typedef void (*MenuHandler)(MenuEvent *ev);
 
-/* A message box a menu runs (MenuProc_Set fills one, MenuProc_Run makes it the current one):
+/* A message box a menu runs (MenuDialog_Init fills one, MenuDialog_Open makes it the current one):
  * the message, its button prompt and what is called once it has faded in and each frame. */
 typedef struct {
-    s32 msg; /* 0x00 Msg_GetText id */
-    s32 prompt; /* 0x04 MenuProc_DrawConfirm's button line: 1, 2, 3 or 4 */
-    void (*on_ready)(MenuEvent *ev); /* 0x08 MenuProc_CheckReady, once alpha passes 0x74 */
-    void (*on_draw)(MenuEvent *ev); /* 0x0C MenuProc_DrawList, each frame */
-    f32 scale; /* 0x10 the message's text scale */
-    f32 x; /* 0x14 added to the message's position */
+    s32 msg; /* Msg_GetText id */
+    s32 prompt; /* MenuDialog_DrawSprite's button line: 1, 2, 3 or 4 */
+    void (*on_ready)(MenuEvent *ev); /* MenuDialog_Update, once alpha passes 0x74 */
+    void (*on_draw)(MenuEvent *ev); /* MenuDialog_Draw, each frame */
+    f32 scale; /* the message's text scale */
+    f32 x; /* added to the message's position */
     f32 y;
-    s32 alpha; /* 0x1C 0..0x7F, MenuProc_DrawList fades it in and out */
+    s32 alpha; /* 0..0x7F, MenuDialog_Draw fades it in and out */
     s32 unk_20;
 } MenuDialog;
 
@@ -130,11 +130,11 @@ typedef struct {
 
 /* One sprite of a layout group: the part of a texture drawn into a rectangle. */
 typedef struct {
-    s32 mode; /* 0x00 Ui_DrawSprite's mode; Ui_DrawList passes it to the proc */
-    Texture *tex; /* 0x04 Tex_Find(hash) */
-    u64 hash; /* 0x08 */
-    f32 rect[4]; /* 0x10 left, top, right, bottom */
-    Float4 uv; /* 0x20 */
+    s32 mode; /* Ui_DrawSprite's mode; Ui_DrawList passes it to the proc */
+    Texture *tex; /* Tex_Find(hash) */
+    u64 hash;
+    f32 rect[4]; /* left, top, right, bottom */
+    Float4 uv;
 } UiSprite;
 
 /* The sprites a layout element draws. */
@@ -145,22 +145,22 @@ typedef struct {
 
 /* One element of a layout list: a sprite group placed on the screen. */
 typedef struct {
-    u32 group; /* 0x00 index into the layout's groups */
-    s32 id; /* 0x04 Ui_DrawList passes it to the proc */
+    u32 group; /* index into the layout's groups */
+    s32 id; /* Ui_DrawList passes it to the proc */
     s32 unk_8;
-    f32 ofs_x; /* 0x0C added to the scaled sprite rectangle */
+    f32 ofs_x; /* added to the scaled sprite rectangle */
     f32 ofs_y;
-    f32 scale_x; /* 0x14 */
+    f32 scale_x;
     f32 scale_y;
     s32 unk_1C;
     s32 unk_20;
-    f32 angle; /* 0x24 */
+    f32 angle;
     s32 unk_28;
-    f32 x; /* 0x2C the rotated rectangle is moved here */
+    f32 x; /* the rotated rectangle is moved here */
     f32 y;
-    f32 zoom_x; /* 0x34 a second scale, the one the game code sets */
+    f32 zoom_x; /* a second scale, the one the game code sets */
     f32 zoom_y;
-    UiColor color; /* 0x3C */
+    UiColor color;
 } UiElem;
 
 /* A list of layout elements (what Ui_DrawList draws). */
@@ -171,15 +171,15 @@ typedef struct {
 
 /* One sprite of a layout element as Ui_DrawList hands it to the element's draw proc. */
 typedef struct {
-    Qword rect; /* 0x00 left, top, right, bottom, relative to x, y */
-    Float4 uv; /* 0x10 */
-    f32 unk_20; /* 0x20 1.0 */
-    f32 unk_24; /* 0x24 1.0 */
-    Texture *tex; /* 0x28 */
-    UiColor color; /* 0x2C the element's colour in the GS range */
-    f32 x; /* 0x30 the element's position */
+    Qword rect; /* left, top, right, bottom, relative to x, y */
+    Float4 uv;
+    f32 unk_20; /* 1.0 */
+    f32 unk_24; /* 1.0 */
+    Texture *tex;
+    UiColor color; /* the element's colour in the GS range */
+    f32 x; /* the element's position */
     f32 y;
-    f32 left; /* 0x38 the rectangle's top left corner on the screen */
+    f32 left; /* the rectangle's top left corner on the screen */
     f32 top;
 } UiSpriteDraw;
 
@@ -189,12 +189,12 @@ typedef void UiDrawProc(UiSpriteDraw *s, s32 id, u32 mode, s32 arg);
 
 /* A menu layout file as Menu_LoadLayout unpacks it. */
 typedef struct {
-    UiList *lists[16]; /* 0x000 */
-    UiSpriteGroup groups[64]; /* 0x040 */
-    u8 **file; /* 0x240 the layout file */
-    struct MemPoolBlock *tex_file; /* 0x244 its texture archive */
-    u32 list_count; /* 0x248 */
-    u32 tex_size; /* 0x24C */
+    UiList *lists[16];
+    UiSpriteGroup groups[64];
+    u8 **file; /* the layout file */
+    struct MemPoolBlock *tex_file; /* its texture archive */
+    u32 list_count;
+    u32 tex_size;
 } MenuLayout;
 
 /* An entry of a list animation as UiAnim_Bind hands it to the draw: the entry's key, the id of
@@ -214,25 +214,25 @@ typedef struct {
 /* How a list animation draws an entry (UiAnim_Draw): a layout element moved between the
  * elements its keys name. */
 typedef struct {
-    s32 layout; /* 0x00 menu layout */
-    s32 list; /* 0x04 the layout's list */
-    s32 elem; /* 0x08 the list's element that is drawn */
-    UiAnimKey *keys; /* 0x0C */
-    s32 key_count; /* 0x10 */
-    f32 t; /* 0x14 the entry's position */
-    UiAnimEntry *entry; /* 0x18 */
-    UiDrawProc *proc; /* 0x1C UiProc_DrawText when 0 */
+    s32 layout; /* menu layout */
+    s32 list; /* the layout's list */
+    s32 elem; /* the list's element that is drawn */
+    UiAnimKey *keys;
+    s32 key_count;
+    f32 t; /* the entry's position */
+    UiAnimEntry *entry;
+    UiDrawProc *proc; /* UiProc_DrawText when 0 */
 } UiAnimDraw;
 
 /* The entries of a list animation and its position. */
 typedef struct UiAnimList {
-    s32 *keys; /* 0x00 the entries' keys */
-    s32 count; /* 0x04 */
-    f32 pos; /* 0x08 the list's position */
-    void *(*lookup)(s32 key); /* 0x0C an entry whose lookup returns 0 is not drawn */
-    s32 (*elem_of)(s32 key); /* 0x10 the element an entry is drawn with */
-    void (*step)(s32 i); /* 0x14 moves the position, instead of UiAnim_Step */
-    void (*place)(s32 i, UiAnimDraw *d, struct UiAnimList *l); /* 0x18 sets entry i's t */
+    s32 *keys; /* the entries' keys */
+    s32 count;
+    f32 pos; /* the list's position */
+    void *(*lookup)(s32 key); /* an entry whose lookup returns 0 is not drawn */
+    s32 (*elem_of)(s32 key); /* the element an entry is drawn with */
+    void (*step)(s32 i); /* moves the position, instead of UiAnim_Step */
+    void (*place)(s32 i, UiAnimDraw *d, struct UiAnimList *l); /* sets entry i's t */
     s32 unk_1C;
 } UiAnimList;
 
@@ -246,28 +246,28 @@ typedef struct {
 /* A list animation: a list of entries drawn as layout elements that scroll to a target
  * position (ui_anims). */
 typedef struct {
-    UiAnimDraw draw; /* 0x00 */
-    UiAnimList list; /* 0x20 */
-    f32 target; /* 0x40 the position list.pos moves to */
-    f32 delta; /* 0x44 how far it moves in a frame */
-    UiAnimFlags flags; /* 0x48 */
+    UiAnimDraw draw;
+    UiAnimList list;
+    f32 target; /* the position list.pos moves to */
+    f32 delta; /* how far it moves in a frame */
+    UiAnimFlags flags;
     u8 pad_49[3];
 } UiAnim;
 
-/* A compass marker (hud_marker_bss_004B4BE0, two of them): Hud_RandomizeMarker starts one,
- * Hud_ResetMarkers counts it down, Hud_DrawCompass draws it. */
+/* A hit marker (hud_markers, two of them): Hud_StartHitMarkers starts one,
+ * Hud_UpdateHitMarkers counts it down, Hud_DrawHitMarkers draws it. */
 typedef struct {
-    s32 life; /* 0x00 counts down from 60; the marker fades out below 56 */
-    s32 delay; /* 0x04 counts down first; nothing is drawn until it is 0 */
-    s32 drift_start; /* 0x08 below this life the marker sinks by life / drift_start a frame */
-    f32 x; /* 0x0C screen position of its centre */
+    s32 life; /* counts down from 60; the marker fades out below 56 */
+    s32 delay; /* counts down first; nothing is drawn until it is 0 */
+    s32 drift_start; /* below this life the marker sinks by life / drift_start a frame */
+    f32 x; /* screen position of its centre */
     f32 y;
-    f32 scale_x; /* 0x14 times the texture's width and height */
+    f32 scale_x; /* times the texture's width and height */
     f32 scale_y;
-    s32 flip_x; /* 0x1C 1 or -1, mirrors the quad */
+    s32 flip_x; /* 1 or -1, mirrors the quad */
     s32 flip_y;
-    s32 tex; /* 0x24 which of the compass textures */
-    u8 rgba[4]; /* 0x28 */
+    s32 tex; /* which of the compass textures */
+    u8 rgba[4];
 } HudMarker;
 
 /* The option screen's state (Option_Open / Option_MainMenu): the main menu's cursor, the page
@@ -349,7 +349,7 @@ typedef struct {
     s32 alpha[6];
 } ShopInfoFade;
 
-/* menu.c's frame clock: Menu_ResetTimers sets fps to 60 and advances the HUD clock by
+/* menu.c's frame clock: Menu_Update sets fps to 60 and advances the HUD clock by
    60 / fps. */
 typedef struct {
     s16 unk_0;

@@ -85,7 +85,7 @@ void Credits_Update(MenuEvent *o) {
         credits_sbss_00202354[1] =
                 (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
         if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
-            o->unk_8 = credits_sbss_00202348;
+            o->menu = credits_sbss_00202348;
             o->buttons = 0;
             o->event = 0x1A;
         }
@@ -94,7 +94,7 @@ void Credits_Update(MenuEvent *o) {
             Snd_PlaySe(0x69, o->se_volume);
             credits_sbss_00202348 = 6;
             credits_sbss_00202338 = credits_sbss_00202334;
-            o->unk_8 = 6;
+            o->menu = 6;
             o->unk_14.f.b5 = 0;
             credits_sbss_00202340 = 0;
             o->buttons = 0;
@@ -105,7 +105,7 @@ void Credits_Update(MenuEvent *o) {
             Snd_PlaySe(0x69, o->se_volume);
             credits_sbss_00202348 = 6;
             credits_sbss_00202338 = credits_sbss_00202334;
-            o->unk_8 = 6;
+            o->menu = 6;
             o->unk_14.f.b5 = 1;
             credits_sbss_00202340 = 0;
             o->buttons = 0;
@@ -116,7 +116,7 @@ void Credits_Update(MenuEvent *o) {
             Strm_SetFadeStep(-0x444);
             credits_sdata_00201E40 = -2;
             if (!(credits_sbss_00202334 < 1830.0f)) {
-                o->unk_8 = 4;
+                o->menu = 4;
                 o->buttons = 0;
                 o->event = 0x1E;
                 Strm_Stop();
@@ -152,7 +152,7 @@ void Credits_DrawBg(MenuEvent *ev) {
         it = &l->elems[i];
         Ui_DrawList(it, &base[it->group], CreditsProc_DrawText, 0);
     }
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
 }
 
 static inline f32 mu(u32 x, f32 k) {
@@ -178,7 +178,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH(o->left, o->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
+        Text_DrawSpaced(o->left, o->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
         return;
     case 0x64:
         f = credits_sdata_00201E48;
@@ -188,7 +188,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
         return;
     case 0x66:
-        Ui_BeginSprites();
+        Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
@@ -209,7 +209,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
         col.c.g = 0xAA;
         col.c.b = 0x96;
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
-        Ui_BeginSprites();
+        Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
@@ -239,7 +239,7 @@ static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
         v.z = a0->rect.f[2];
         v.y = a0->rect.f[1];
         v.w = a0->rect.f[3];
-        Color_Pulse(hud_draw_sbss_002020D4, col.b);
+        Color_Pulse(ui_clock, col.b);
         Ui_DrawSprite(a0->tex, &v.x, a0->uv.v, &col, &t, a2);
         break;
     case 0xC9:

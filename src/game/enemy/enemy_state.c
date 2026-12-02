@@ -225,7 +225,7 @@ void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
         h = *a->body->inst;
         b0 = (MdlFrame *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
         b1 = (MdlFrame *)((s32)h->data + !gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
-        Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->bone].parent].m.m[3].x, a->enemy.unk_59);
+        Hud_AddHitMarker(&b1->bones[(b0->bones + 1)[(*pp)->bone].parent].m.m[3].x, a->enemy.unk_59);
         if (p->unk_2D_2) {
             Enemy_ScatterPart(a, k);
         } else {

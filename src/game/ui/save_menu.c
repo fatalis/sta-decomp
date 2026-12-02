@@ -9,15 +9,15 @@ static void SaveMenu_SelectDevice(MenuEvent *ev);
 
 void SaveMenu_ConfirmLoad(MenuEvent *o) {
     if (SaveSys_GetCurCardKind() != 0) {
-        MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
-        MenuProc_Run(&save_menu_slot_bss_004A0FC0);
-        o->unk_A = 1;
+        MenuDialog_Init(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
+        MenuDialog_Open(&save_menu_slot_bss_004A0FC0);
+        o->dialog = 1;
         save_menu_slot_bss_004A0FF0.unk_4 = 0;
         save_menu_slot_bss_004A0FF0.unk_10 = 0;
         save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
     }
     if (o->buttons & 0x2000) {
-        o->unk_A = 2;
+        o->dialog = 2;
         save_menu_slot_bss_004A0FF0.flags.f.b0 = 1;
         Snd_PlaySe(0x67, o->se_volume);
     }
@@ -25,11 +25,11 @@ void SaveMenu_ConfirmLoad(MenuEvent *o) {
 
 void SaveMenu_Exit(MenuEvent *o) {
     if (o->buttons & 0x2000) {
-        o->unk_A = 2;
+        o->dialog = 2;
         o->unk_14.f.b2 = 1;
         save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         Strm_SetFadeStep(-0x666);
-        menu_proc_sbss_00202120[SaveSys_GetPort()] = save_menu_slot_bss_004A0FF0.slot;
+        menu_cursors[SaveSys_GetPort()] = save_menu_slot_bss_004A0FF0.slot;
         Snd_PlaySe(0x67, o->se_volume);
     }
 }
@@ -45,7 +45,7 @@ void SaveMenu_DrawFrame(MenuEvent *ev) {
         option_bss_004A1050.card[0].flags.f.b0 = 0;
         option_bss_004A1050.card[1].flags.f.b0 = 0;
     }
-    if (ev->unk_8 == 9) {
+    if (ev->menu == 9) {
         option_bss_004A1050.alpha += 16.0f;
     } else {
         option_bss_004A1050.alpha -= 16.0f;
@@ -55,8 +55,8 @@ void SaveMenu_DrawFrame(MenuEvent *ev) {
         Ui_DrawList(&l->elems[i], &base[l->elems[i].group], SaveMenu_DrawSlot,
                 option_bss_004A1050.port);
     }
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
     Ui_SetAlphaClamped(0x80);
 }
 
@@ -154,29 +154,29 @@ static void SaveMenu_SelectDevice(MenuEvent *ev) {
         if (option_bss_004A1050.card[option_bss_004A1050.port].flags.f.b0) {
             SaveSys_SetPort(option_bss_004A1050.port);
             if (option_bss_004A1050.card[option_bss_004A1050.port].flags.f.b1) {
-                MenuProc_Set(&save_menu_bss_004A1020, 0x7A, 0, SaveMenu_Load, 0, 1.0f);
-                MenuProc_Run(&save_menu_bss_004A1020);
+                MenuDialog_Init(&save_menu_bss_004A1020, 0x7A, 0, SaveMenu_Load, 0, 1.0f);
+                MenuDialog_Open(&save_menu_bss_004A1020);
                 option_bss_004A1050.step = 0;
-                ev->unk_A = 1;
-                ev->unk_B = 1;
+                ev->dialog = 1;
+                ev->modal = 1;
             } else {
-                MenuProc_Set(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
-                MenuProc_Run(&save_menu_bss_004A1020);
+                MenuDialog_Init(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
+                MenuDialog_Open(&save_menu_bss_004A1020);
                 option_bss_004A1050.step = 0;
-                ev->unk_A = 1;
-                ev->unk_B = 1;
+                ev->dialog = 1;
+                ev->modal = 1;
             }
         } else {
-            MenuProc_Set(&save_menu_bss_004A1020, option_bss_004A1050.port + 0x81, 2,
+            MenuDialog_Init(&save_menu_bss_004A1020, option_bss_004A1050.port + 0x81, 2,
                     SaveMenu_Retry, 0, 1.0f);
-            MenuProc_Run(&save_menu_bss_004A1020);
-            ev->unk_A = 1;
-            ev->unk_B = 1;
+            MenuDialog_Open(&save_menu_bss_004A1020);
+            ev->dialog = 1;
+            ev->modal = 1;
         }
         Snd_PlaySe(0x67, ev->se_volume);
     } else if (b & 0x4000) {
         option_bss_004A1050.alpha = 128.0f;
-        ev->unk_8 = MenuStack_Pop();
+        ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
         Snd_PlaySe(0x69, ev->se_volume);

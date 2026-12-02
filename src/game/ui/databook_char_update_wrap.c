@@ -83,7 +83,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
             db_char_proc_draw_info_bss_004A13A0.scale_x = 1.25f;
             db_char_proc_draw_info_bss_004A13A0.color.w = 0x80FFFFFF;
             db_char_proc_draw_info_bss_004A13A0.scale_y = 1.25f;
-            Ui_DrawWindow(&db_char_proc_draw_info_bss_004A13A0);
+            Ui_DrawImage(&db_char_proc_draw_info_bss_004A13A0);
             break;
         }
         break;
@@ -198,7 +198,7 @@ static void DbChar_Update(MenuEvent *arg0) {
         k = n;
         if (arg0->buttons & 0x4000) {
             Snd_PlaySe(0x69, arg0->se_volume);
-            arg0->unk_8 = 0x18;
+            arg0->menu = 0x18;
             arg0->buttons = 0;
             arg0->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);

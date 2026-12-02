@@ -24,8 +24,8 @@ void Ending_DrawText(MenuEvent *ev) {
         Ui_DrawElemWrap(&l->elems[i], &base[l->elems[i].group]);
     }
     Text_Draw(320.0f, 120.0f, Msg_GetText(0x190), 1, col, 1.0f);
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
 }
 
 void Ending_Update(MenuEvent *a) {
@@ -59,7 +59,7 @@ void Ending_Update(MenuEvent *a) {
             }
             break;
         case 5:
-            a->unk_8 = 4;
+            a->menu = 4;
             a->buttons = 0;
             a->event = 0x1A;
             break;
@@ -76,8 +76,8 @@ void Ending_Draw(MenuEvent *ev) {
 
     c2.w = 0;
     c2.b[3] = ending_draw_sbss_00202414;
-    Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &c2, 0.0f, 0);
-    Ui_BeginSprites();
+    Ui_DrawSpriteRotated(0, menu_screen_rect, menu_screen_uv, &c2, 0.0f, 0);
+    Ui_FlushSprites();
     list = MenuLayout_Get(0)->lists[15];
     base = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
@@ -135,7 +135,6 @@ void Ending_HandleEvent(MenuEvent *a) {
     }
 }
 
-/* .rodata */
 const s32 ending_draw_rodata_00201A70[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47,
     0x5844, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, (s32)func_00100000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

@@ -30,14 +30,14 @@ f32 hud_draw_sbss_002021C8;
 f32 hud_draw_sbss_002021C4;
 s32 hud_draw_sbss_002021C0;
 
-s32 Hud_IsHidden(void) {
+s32 Hud_IsWorldActive(void) {
     s32 r = hud_draw_sbss_002021C0;
 
     if (r) {
         hud_draw_sbss_002021CC = 0;
     }
     if (hud_draw_sbss_002021CC) {
-        return Menu_GetMode() == 0x12;
+        return Menu_GetId() == 0x12;
     }
     return r;
 }
@@ -66,10 +66,10 @@ void Hud_DrawMain(MenuEvent *ev) {
     UiSpriteGroup *b = MenuLayout_GetGroups(1);
 
     Msg_Draw();
-    Ui_BeginSprites();
+    Ui_FlushSprites();
     Hud_DrawStatus(a, b);
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
 }
 
 #define O o
@@ -177,10 +177,10 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             sprintf(buf1, "%4d/", hud_draw_sbss_002021D8);
             col = l->elems[i].color;
             col.b[3] = (s32)hud_draw_data_001F3060.alpha;
-            Text_DrawCentered(
+            Text_DrawFixedPitch(
                     O + (l->elems[i].x - 120.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
             sprintf(buf1, "%d", fp->summary.hp_max);
-            Text_DrawCentered(
+            Text_DrawFixedPitch(
                     O + (l->elems[i].x - 36.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
         }
         if (id == 4000) {
@@ -193,9 +193,9 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             sprintf(buf2, "%4d/", hud_draw_sbss_002021DC);
             col = l->elems[i].color;
             col.b[3] = (s32)hud_draw_data_001F3070.alpha;
-            Text_DrawCentered(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
+            Text_DrawFixedPitch(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
             sprintf(buf2, "%d", fp->summary.mp_max);
-            Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
+            Text_DrawFixedPitch(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
         }
         if (id == 1010) {
             hud_draw_sbss_002021C4 = Approachf(
@@ -252,31 +252,31 @@ static void Hud_HandleInput(MenuEvent *p) {
     hud_draw_sbss_002021C0 = 0;
     if (p->event == 0x16) {
         hud_draw_sbss_002021C0 = 1;
-        if (p->unk_F) {
+        if (p->request) {
             SndEmit_StopAllA();
             SndEmit_SetEnabled(0);
             SndCh_PauseAll();
             SndCh_StopAllUnlooped();
         }
-        switch (p->unk_F) {
+        switch (p->request) {
         case 0x1F:
-            p->unk_8 = p->unk_F;
-            p->unk_F = 0;
+            p->menu = p->request;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
             p->buttons = 0;
             p->event = 0x1F;
             Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x28:
-            p->unk_8 = p->unk_F;
-            p->unk_F = 0;
+            p->menu = p->request;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
             p->buttons = 0;
             p->event = 0x1F;
             break;
         case 0xA:
-            p->unk_8 = p->unk_F;
-            p->unk_F = 0;
+            p->menu = p->request;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
             LoadMenu_SetFromTitle(0);
             MenuStack_Push(0x12);
@@ -285,73 +285,73 @@ static void Hud_HandleInput(MenuEvent *p) {
             Snd_PlaySe(0x2BC, p->se_volume);
             break;
         case 0x14:
-            p->unk_8 = p->unk_F;
-            p->unk_F = 0;
+            p->menu = p->request;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
             p->buttons = 0;
             p->event = 0x1F;
             Snd_PlaySe(0x64, p->se_volume);
             break;
         case 0x80:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
+            p->menu_arg = 0;
             shop_draw_bss_004A3320.page = 5;
-            p->unk_8 = 0x22;
+            p->menu = 0x22;
             MenuStack_Push(0x12);
             p->buttons = 0;
             p->event = 0x1F;
             Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x81:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
+            p->menu_arg = 0;
             shop_draw_bss_004A3320.page = 6;
-            p->unk_8 = 0x22;
+            p->menu = 0x22;
             MenuStack_Push(0x12);
             p->buttons = 0;
             p->event = 0x1F;
             Snd_PlaySe(0x2BD, p->se_volume);
             break;
         case 0x29:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
-            p->unk_8 = 0x29;
+            p->menu_arg = 0;
+            p->menu = 0x29;
             MenuStack_Push(1);
             p->buttons = 0;
             p->event = 0x1A;
             break;
         case 0x13:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
-            p->unk_8 = 0x13;
+            p->menu_arg = 0;
+            p->menu = 0x13;
             p->buttons = 0;
             p->event = 0x1F;
             break;
         case 0x11:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
-            p->unk_8 = 0x11;
+            p->menu_arg = 0;
+            p->menu = 0x11;
             p->buttons = 0;
             p->event = 0x1F;
             break;
         case 0x25:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
-            p->unk_8 = 0x25;
+            p->menu_arg = 0;
+            p->menu = 0x25;
             p->buttons = 0;
             p->event = 0x1F;
             break;
         case 0x24:
-            p->unk_F = 0;
+            p->request = 0;
             hud_draw_sbss_002021C0 = 0;
-            p->unk_9 = 0;
-            p->unk_8 = 0x24;
+            p->menu_arg = 0;
+            p->menu = 0x24;
             p->buttons = 0;
             p->event = 0x1F;
             break;
@@ -453,7 +453,7 @@ static void Hud_DrawShortcuts(UiElem *src, UiSpriteGroup *g, s32 key) {
                 buf.color.b[3] = buf.color.b[3] * 48 / 128;
             } else if (k->mode == 1) {
                 buf.color.w = 0x80101080;
-                Color_Pulse(hud_draw_sbss_002020D4, buf.color.b);
+                Color_Pulse(ui_clock, buf.color.b);
             }
             idx = (s16)Equip_GetSlotItem(0);
             e = &Item_GetTable()[idx];
@@ -462,7 +462,7 @@ static void Hud_DrawShortcuts(UiElem *src, UiSpriteGroup *g, s32 key) {
                 break;
             case 1:
                 if (i == 6 && !(p->flags.b & 1)) {
-                    Color_Double(hud_draw_sbss_002020D4, buf.color.b);
+                    Color_Double(ui_clock, buf.color.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -475,7 +475,7 @@ static void Hud_DrawShortcuts(UiElem *src, UiSpriteGroup *g, s32 key) {
                 break;
             case 2:
                 if (i == 6 || i == 5) {
-                    Color_Double(hud_draw_sbss_002020D4, buf.color.b);
+                    Color_Double(ui_clock, buf.color.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -487,7 +487,7 @@ static void Hud_DrawShortcuts(UiElem *src, UiSpriteGroup *g, s32 key) {
             switch (kind(idx, e)) {
             case 1:
                 if (i == 5 && (p->flags.b & 1) == 1) {
-                    Color_Double(hud_draw_sbss_002020D4, buf.color.b);
+                    Color_Double(ui_clock, buf.color.b);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -765,7 +765,6 @@ static void Hud_UpdateWeaponSlots(void) {
     } while (i < 7);
 }
 
-/* .data */
 HudGauge hud_draw_data_001F3060 = { 0.0f, 10.0f };
 HudGauge hud_draw_data_001F3070 = { 0.0f, 10.0f };
 s32 hud_draw_sdata_00201D60 = -1;

@@ -2,9 +2,9 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 
-static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3);
+static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDialog *dlg);
 
-void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
+void MenuDialog_Init(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent *),
         void (*on_draw)(MenuEvent *), f32 scale) {
     d->msg = msg;
     d->prompt = prompt;
@@ -16,139 +16,136 @@ void MenuProc_Set(MenuDialog *d, s32 msg, s32 prompt, void (*on_ready)(MenuEvent
     d->y = 0;
 }
 
-void MenuProc_DrawList(MenuEvent *ev) {
+void MenuDialog_Draw(MenuEvent *ev) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
+    UiList *list;
+    UiSpriteGroup *groups;
     s32 off;
-    MenuDialog *d;
-    UiElem *e;
+    MenuDialog *dlg;
+    UiElem *elem;
 
-    l = MenuLayout_Get(0)->lists[10];
-    base = MenuLayout_GetGroups(0);
-    if (ev->unk_A == 2) {
-        menu_proc_bss_004A0F90.alpha -= 0xC;
-        if (menu_proc_bss_004A0F90.alpha < 0) {
-            ev->unk_A = 0;
-            ev->unk_B = 0;
+    list = MenuLayout_Get(0)->lists[10];
+    groups = MenuLayout_GetGroups(0);
+    if (ev->dialog == 2) {
+        menu_dialog.alpha -= 0xC;
+        if (menu_dialog.alpha < 0) {
+            ev->dialog = 0;
+            ev->modal = 0;
         }
     } else {
-        menu_proc_bss_004A0F90.alpha += 0xC;
+        menu_dialog.alpha += 0xC;
     }
-    if ((s16)menu_proc_bss_004A0F90.alpha < 0) {
-        menu_proc_bss_004A0F90.alpha = 0;
+    if ((s16)menu_dialog.alpha < 0) {
+        menu_dialog.alpha = 0;
     }
-    if ((s16)menu_proc_bss_004A0F90.alpha > 0x7F) {
-        menu_proc_bss_004A0F90.alpha = 0x7F;
+    if ((s16)menu_dialog.alpha > 0x7F) {
+        menu_dialog.alpha = 0x7F;
     }
     i = 0;
-    if (i < l->count) {
-        d = &menu_proc_bss_004A0F90;
+    if (i < list->count) {
+        dlg = &menu_dialog;
         off = 0;
         do {
-            e = (UiElem *)((s8 *)l->elems + off);
-            Ui_DrawList(e, &base[e->group], MenuProc_DrawConfirm, (s32)d);
+            elem = (UiElem *)((s8 *)list->elems + off);
+            Ui_DrawList(elem, &groups[elem->group], MenuDialog_DrawSprite, (s32)dlg);
             i++;
             off += 0x40;
-        } while (i < l->count);
+        } while (i < list->count);
     }
-    if (menu_proc_bss_004A0F90.on_draw != NULL) {
-        menu_proc_bss_004A0F90.on_draw(ev);
-    }
-}
-
-void MenuProc_CheckReady(MenuEvent *ev) {
-    if (menu_proc_bss_004A0F90.on_ready && menu_proc_bss_004A0F90.alpha > 0x74) {
-        menu_proc_bss_004A0F90.on_ready(ev);
+    if (menu_dialog.on_draw != NULL) {
+        menu_dialog.on_draw(ev);
     }
 }
 
-void MenuProc_Run(MenuDialog *d) {
+void MenuDialog_Update(MenuEvent *ev) {
+    if (menu_dialog.on_ready && menu_dialog.alpha > 0x74) {
+        menu_dialog.on_ready(ev);
+    }
+}
+
+void MenuDialog_Open(MenuDialog *d) {
     if (d) {
-        menu_proc_bss_004A0F90 = *d;
+        menu_dialog = *d;
     }
 }
 
 Mtx2 menu_proc_draw_confirm_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-static inline void cat(char *d, const char *s) {
-    s32 n = strlen(s);
+static inline void Str_Append(char *dst, const char *src) {
+    s32 len = strlen(src);
 
-    memcpy(d + strlen(d), s, n + 1);
+    memcpy(dst + strlen(dst), src, len + 1);
 }
 
-static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a3) {
+static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDialog *dlg) {
     char buf[0x400];
-    Mtx2 t;
+    Mtx2 m;
     UiColor col;
-    const char *s;
+    const char *text;
 
     col.w = 0x80808080;
-    col.b[3] = col.b[3] * a3->alpha / 127;
-    if (a2 < 500) {
-        t = menu_proc_draw_confirm_identity;
-        t.x = a0->x;
-        t.y = a0->y;
-        col = a0->color;
-        col.b[3] = col.b[3] * a3->alpha / 127;
-        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &col, &t, a2);
+    col.b[3] = col.b[3] * dlg->alpha / 127;
+    if (mode < 500) {
+        m = menu_proc_draw_confirm_identity;
+        m.x = sprite->x;
+        m.y = sprite->y;
+        col = sprite->color;
+        col.b[3] = col.b[3] * dlg->alpha / 127;
+        Ui_DrawSprite(sprite->tex, sprite->rect.f, sprite->uv.v, &col, &m, mode);
         return;
     }
-    if (a3->alpha < 64) {
+    if (dlg->alpha < 64) {
         return;
     }
-    switch (a2) {
+    switch (mode) {
     case 500:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        s = Msg_GetText(a3->msg);
-        if (s != 0) {
-            cat(buf, s);
+        text = Msg_GetText(dlg->msg);
+        if (text != 0) {
+            Str_Append(buf, text);
         }
-        Text_Draw(a0->left + a3->x, a0->top + a3->y, s, 1, col, a3->scale);
+        Text_Draw(sprite->left + dlg->x, sprite->top + dlg->y, text, 1, col, dlg->scale);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        if (a3->prompt == 1) {
-            cat(buf, Msg_GetText(100));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
-        } else if (a3->prompt == 3 || a3->prompt == 4) {
-            cat(buf, Msg_GetText(0x67));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
+        if (dlg->prompt == 1) {
+            Str_Append(buf, Msg_GetText(100));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+        } else if (dlg->prompt == 3 || dlg->prompt == 4) {
+            Str_Append(buf, Msg_GetText(0x67));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
-        if (a3->prompt == 1) {
-            cat(buf, Msg_GetText(0x65));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
-        } else if (a3->prompt == 3) {
-            cat(buf, Msg_GetText(0x66));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
+        if (dlg->prompt == 1) {
+            Str_Append(buf, Msg_GetText(0x65));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+        } else if (dlg->prompt == 3) {
+            Str_Append(buf, Msg_GetText(0x66));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
-        if (a3->prompt == 4) {
-            cat(buf, Msg_GetText(0x68));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
+        if (dlg->prompt == 4) {
+            Str_Append(buf, Msg_GetText(0x68));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 503:
-        if (a3->prompt == 2) {
+        if (dlg->prompt == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
-            cat(buf, Msg_GetText(0x67));
-            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
+            Str_Append(buf, Msg_GetText(0x67));
+            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
         break;
     }
 }
 
 s32 Menu_GetCursor(s32 i) {
-    return menu_proc_sbss_00202120[i];
+    return menu_cursors[i];
 }
 
 void Menu_SetCursor(s32 i, s32 v) {
-    menu_proc_sbss_00202120[i] = v;
+    menu_cursors[i] = v;
 }
 
-/* .rodata */
-
-/* .bss */
-MenuDialog menu_proc_bss_004A0F90;
+MenuDialog menu_dialog;

@@ -1249,7 +1249,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
             if ((u32)(s32)Rand_Range(0x63) < chance) {
                 marker_pos = Enemy_Ptr6F0(target);
-                Hud_AddMarker(marker_pos, Enemy_Get609(target));
+                Hud_AddHitMarker(marker_pos, Enemy_Get609(target));
             }
         } else {
             chance = damage * 50 / Enemy_GetPartMaxValue(target, part_idx) + 0x19;
@@ -1258,7 +1258,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
             if ((u32)(s32)Rand_Range(0x63) < chance) {
                 marker_pos = Enemy_GetBoneMatrix(target, part_idx);
-                Hud_AddMarker(marker_pos, Enemy_Get609(target));
+                Hud_AddHitMarker(marker_pos, Enemy_Get609(target));
             }
         }
     }

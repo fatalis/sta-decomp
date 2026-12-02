@@ -62,9 +62,9 @@ void ItemMenu_Draw(MenuEvent *ev) {
     s32 k;
     f32 f;
 
-    menu_draw_handlers_001F2880[20](ev);
-    Menu_SetFlags(0xC);
-    if (ev->unk_8 == 0x15) {
+    menu_draw_handlers[20](ev);
+    Menu_ShowSwingLists(0xC);
+    if (ev->menu == 0x15) {
         item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -0.02f, 3.5f);
         id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor];
         if (id > 0) {
@@ -116,7 +116,7 @@ static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
 
     la = MenuLayout_Get(2)->lists[1];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < la->count; i++) {
         a = la->elems[i];
         a.x = f;
@@ -125,12 +125,12 @@ static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
     lb = MenuLayout_Get(0)->lists[11];
     base2 = MenuLayout_GetGroups(0);
     t = PlayerData_Get();
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < lb->count; i++) {
         b = lb->elems[i];
         b.ofs_x = f;
         Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
-                (s32)Menu_CalcStatBar(
+                (s32)Menu_PackStatValue(
                         b.id, t->stats, (u16 *)(0), item_menu_draw_bss_004A32A0, (u16 *)(0)));
     }
 }
@@ -147,7 +147,7 @@ static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
         return;
     }
     if (item_menu_draw_bss_004A3290.flags.f.b0 && item_menu_draw_sbss_002021E0 + 300 == a2) {
-        Ui_DrawGauge(a0->left - 6.0f, a0->top, 171.0f + a0->left, a0->top, 0.0f, 0.0f, 128.0f);
+        Ui_DrawSideArrows(a0->left - 6.0f, a0->top, 171.0f + a0->left, a0->top, 0.0f, 0.0f, 128.0f);
     }
     if (a2 == 500) {
         sprintf(item_menu_proc_draw_info_bss_004A3150, ("+%d"), item_menu_draw_sbss_002021EC);
@@ -166,7 +166,7 @@ static void ItemMenu_DrawRing(f32 ang, s32 arg) {
 
     l = MenuLayout_Get(2)->lists[0];
     base = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
         {
@@ -239,7 +239,7 @@ static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
         item_menu_proc_draw_info_bss_004A3250.scale_x = 1.25f;
         item_menu_proc_draw_info_bss_004A3250.scale_y = 1.25f;
         item_menu_proc_draw_info_bss_004A3250.color.w = 0x80FFFFFF;
-        Ui_DrawWindow(&item_menu_proc_draw_info_bss_004A3250);
+        Ui_DrawImage(&item_menu_proc_draw_info_bss_004A3250);
         break;
     case 400:
         if (a3 > 0) {
@@ -515,7 +515,7 @@ static void ItemMenu_UseItem(MenuEvent *m) {
             } else {
                 Player_UseItem(v);
                 ItemMenu_BuildList();
-                m->unk_8 = 0x12;
+                m->menu = 0x12;
                 m->buttons = 0;
                 m->event = 0x1A;
                 UiAnim_SetVisible(1, 0, 0);
@@ -526,7 +526,7 @@ static void ItemMenu_UseItem(MenuEvent *m) {
         }
     } else if (m->buttons & 0x4000) {
         Snd_PlaySe(0x69, m->se_volume);
-        m->unk_8 = 0x14;
+        m->menu = 0x14;
         m->buttons = 0;
         m->event = 0x1A;
         UiAnim_SetVisible(1, 0, 0);
