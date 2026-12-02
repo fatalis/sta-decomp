@@ -14,7 +14,7 @@ void Se_FlushQueue(void) {
     s32 n = se_cmd_ptr - se_cmd_queue;
 
     if (n > 1) {
-        SndDrv_CallWithData(4, 1, n, se_cmd_reply_size, 0x1100, se_cmd_queue);
+        SndDrv_CallWithData(SND_TARGET_SE, 1, n, se_cmd_reply_size, SE_CMD_QUEUE, se_cmd_queue);
         Se_ParseVoiceMap((u8 *)SndDrv_GetRecvBuffer());
     }
 
@@ -29,11 +29,11 @@ void Se_SetSpuBase(s32 addr) {
 }
 
 void Se_SetMasterVolume(s32 volume) {
-    SndDrv_Call1(4, 1, 0x400, volume & 0xFFFF);
+    SndDrv_Call1(SND_TARGET_SE, 1, SE_CMD_SET_VOLUME, volume & 0xFFFF);
 }
 
 void Se_StopGroup(s32 group) {
-    SndDrv_Call1(4, 1, 0x10300, group);
+    SndDrv_Call1(SND_TARGET_SE, 1, SE_CMD_STOP_GROUP, group);
 }
 
 s32 Se_GetFlag(void) {
@@ -46,7 +46,7 @@ s32 Se_ReadStatus(void) {
     s32 i;
     u8 *dst;
 
-    result = SndDrv_CallWithData(4, 1, 0, 0xA0, 0x810200, NULL);
+    result = SndDrv_CallWithData(SND_TARGET_SE, 1, 0, 0xA0, SE_CMD_READ_STATUS, NULL);
     src = (u8 *)(s32)SndDrv_GetRecvBuffer();
     dst = (u8 *)&se_driver_status;
     for (i = 0; i < 0xA0; i++) {
@@ -69,7 +69,7 @@ void Se_UpdateStatus(void) {
     SeVoice *entry;
 
     reply = SndDrv_GetRecvBuffer();
-    SndDrv_CallWithData(4, 1, 0, 0x20, 0x20700, NULL);
+    SndDrv_CallWithData(SND_TARGET_SE, 1, 0, 0x20, SE_CMD_UPDATE_STATUS, NULL);
     /* One counter for all three loops: a copy helper with its own changes the registers. */
     for (i = 0; i < SE_STATUS_SIZE; i++) {
         ((u8 *)se_voice_status)[i] = ((u8 *)reply)[i];
@@ -146,7 +146,7 @@ void Se_SendVoiceParams(s32 count_in, SeVoiceParam *params) {
             }
 
             if (count > 0) {
-                SndDrv_CallWithData(4, 0, 0x1FC, 0, 0x411C00, &se_voice_batch);
+                SndDrv_CallWithData(SND_TARGET_SE, 0, 0x1FC, 0, SE_CMD_VOICES, &se_voice_batch);
             }
         } while (left > 0);
     }
@@ -247,7 +247,7 @@ s32 Se_ApplyEffect(s32 slot) {
 
     se_state.effects[4] = se_state.effects[slot];
 
-    return SndDrv_CallWithData(4, 1, 0x20, 4, 0x400800, &se_state.effects[4]);
+    return SndDrv_CallWithData(SND_TARGET_SE, 1, 0x20, 4, SE_CMD_EFFECT, &se_state.effects[4]);
 }
 
 s32 Se_FreeEffect(s32 slot) {
@@ -298,7 +298,7 @@ s32 Se_RegisterEffect(s32 mode, s16 depth_l, s16 depth_r, s16 delay, s16 feedbac
 }
 
 void Se_SetPortVolume(s32 port, s16 volume) {
-    SndDrv_CallArgs(4, 0, 0x20A00, se_state.ports[port].channel, volume);
+    SndDrv_CallArgs(SND_TARGET_SE, 0, SE_CMD_PORT_VOLUME, se_state.ports[port].channel, volume);
 }
 
 s32 Se_FreePort(s32 port) {
@@ -341,7 +341,8 @@ s32 Se_BindBank(s32 port, s32 bank) {
     port_entry->bank = bank;
     port_entry->channel = bank_entry->unk_14;
 
-    return -(SndDrv_CallArgs(4, 1, 0x20000, port_entry->channel, port_entry->iop_addr) != 0);
+    return -(SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_BIND_BANK, port_entry->channel,
+                     port_entry->iop_addr) != 0);
 }
 
 s32 Se_PollTransfer(void) {
@@ -476,8 +477,8 @@ s32 Se_UnloadBank(s32 bank) {
     }
 
     entry = &se_state.banks[bank];
-    SndDrv_Call1(4, 1, 0x10300, entry->unk_14);
-    SndDrv_CallArgs(4, 0, 0x10A00, entry->unk_14, 0);
+    SndDrv_Call1(SND_TARGET_SE, 1, SE_CMD_STOP_GROUP, entry->unk_14);
+    SndDrv_CallArgs(SND_TARGET_SE, 0, SE_CMD_UNLOAD, entry->unk_14, 0);
     if (se_spu_heap.next == entry->spu_addr + entry->spu_size) {
         se_spu_heap.next = entry->spu_addr;
     }
@@ -532,8 +533,8 @@ s32 Se_SetChannel(s32 channel, s32 bank, s32 param) {
     entry = &se_state.banks[bank];
     entry->unk_14 = channel;
 
-    return -(SndDrv_CallArgs(
-                     4, 1, 0x10100, entry->unk_14, entry->spu_addr, entry->iop_addr, param) != 0);
+    return -(SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_SET_CHANNEL, entry->unk_14, entry->spu_addr,
+                     entry->iop_addr, param) != 0);
 }
 
 s32 Se_WaitDma(void) {
@@ -541,11 +542,11 @@ s32 Se_WaitDma(void) {
         return 1;
     }
 
-    if (!SndDrv_CallArgs(4, 1, 0x800, 0, 0)) {
+    if (!SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_DMA_WAIT, 0, 0)) {
         return 1;
     }
 
-    if (!SndDrv_CallArgs(4, 1, 0x800, 1, 0)) {
+    if (!SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_DMA_WAIT, 1, 0)) {
         return 1;
     }
 
@@ -605,7 +606,7 @@ s32 Se_TransferBank(s32 bank, void *buf, u32 size) {
         se_sif_dma.dest = se_bank_dma.iop_buf[entry->unk_16];
         se_bank_dma.state = 2;
     case 2:
-        switch (SndDrv_CallArgs(4, 1, 0x800, entry->unk_16, 0)) {
+        switch (SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_DMA_WAIT, entry->unk_16, 0)) {
         case 1:
             se_bank_dma.state = 3;
             break;
@@ -630,8 +631,8 @@ s32 Se_TransferBank(s32 bank, void *buf, u32 size) {
         se_bank_dma.state = 5;
     case 5:
         chunk = se_sif_dma.size;
-        written = SndDrv_CallArgs(4, 1, 0x900, entry->unk_16, 0, se_bank_dma.iop_buf[entry->unk_16],
-                se_bank_dma.spu_addr, chunk);
+        written = SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_TRANSFER, entry->unk_16, 0,
+                se_bank_dma.iop_buf[entry->unk_16], se_bank_dma.spu_addr, chunk);
         if (-(written != ((chunk + 0x3F) & ~0x3F)) < 0) {
             se_bank_dma.state = 0;
             break;
@@ -648,7 +649,7 @@ s32 Se_TransferBank(s32 bank, void *buf, u32 size) {
 
         se_bank_dma.state = 6;
     case 6:
-        switch (SndDrv_CallArgs(4, 1, 0x800, entry->unk_16, 0)) {
+        switch (SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_DMA_WAIT, entry->unk_16, 0)) {
         case 1:
             se_bank_dma.state = 7;
             break;

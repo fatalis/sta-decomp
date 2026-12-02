@@ -164,6 +164,67 @@ void SndCh_Update3D(SndCh *ch);
 void SndDrv_AllocBuffer(void);
 s32 SndDrv_AllocIopBuffer(s32 size);
 s32 SndDrv_Bind(void);
+
+/* SndDrv RPC: the IOP module that serves each target, and the commands the EE sends it (SndDrv_Call,
+   Call1, CallArgs, CallWithData, CallRpc). The IOP side is not in this repository; commands are
+   named after the EE functions that send them. */
+#define SND_TARGET_DRV 0
+#define SND_TARGET_BGM 3
+#define SND_TARGET_SE 4
+#define SND_TARGET_STRM 5
+
+#define SND_CMD_BIND 0x10000
+#define SND_CMD_START_THREAD 0x20000
+#define SND_CMD_ALLOC_BUFFER 0x30000
+#define SND_CMD_SET_PAN 0x40000
+#define SND_CMD_SET_PARAM 0x60000
+#define SND_CMD_SAVE_STATE 0x70000
+#define SND_CMD_RESTORE_STATE 0x80000
+
+#define BGM_CMD_INIT 0x10000
+#define BGM_CMD_RESUME 0x02010000
+#define BGM_CMD_DMA_DONE 0x02050000 /* Bgm_Tick, once its DMA has finished */
+#define BGM_CMD_STOP 0x02060000
+#define BGM_CMD_GET_STATUS 0x02070000
+#define BGM_CMD_SET_VOLUME 0x02080000
+#define BGM_CMD_APPLY_VOLUME 0x020A0000
+#define BGM_CMD_SET_TRACK 0x020B0000
+#define BGM_CMD_SET_REVERB 0x020D0000
+#define BGM_CMD_STOP_AFTER_FADE 0x020E0000
+
+#define SE_CMD_INIT 0x100
+#define SE_CMD_SET_VOLUME 0x400
+#define SE_CMD_OUTPUT_ON 0x500
+#define SE_CMD_OUTPUT_OFF 0x600
+#define SE_CMD_DMA_WAIT 0x800
+#define SE_CMD_TRANSFER 0x900
+#define SE_CMD_ALLOC_HEAP 0xA00 /* returns the IOP buffer of the SPU heap */
+#define SE_CMD_DMA_STEP 0xB00
+#define SE_CMD_RESET 0xC00 /* Se_Stop, between output off and on [guess] */
+#define SE_CMD_QUEUE 0x1100
+#define SE_CMD_SET_CHANNEL 0x10100
+#define SE_CMD_STOP_GROUP 0x10300
+#define SE_CMD_SEND 0x10700
+#define SE_CMD_UNLOAD 0x10A00
+#define SE_CMD_BIND_BANK 0x20000
+#define SE_CMD_UPDATE_STATUS 0x20700
+#define SE_CMD_PORT_VOLUME 0x20A00
+#define SE_CMD_EFFECT 0x400800
+#define SE_CMD_VOICES 0x411C00
+#define SE_CMD_READ_STATUS 0x810200
+
+#define STRM_CMD_INIT 0x30000
+#define STRM_CMD_CLOSE 0x40000
+#define STRM_CMD_EFFECT_VOLUME 0x50000 /* SndDrv_FlushEffects */
+#define STRM_CMD_OPEN_FILE 0x03010000
+#define STRM_CMD_OPEN 0x03020000
+#define STRM_CMD_GET_STATUS 0x03030000
+#define STRM_CMD_CLOSE_FILE 0x03040000
+#define STRM_CMD_SET_MODE 0x03060000
+#define STRM_CMD_STOP 0x03070000
+#define STRM_CMD_SET_VOLUME 0x03090000
+#define STRM_CMD_OPEN_NAME 0x030C0000 /* | channel, the file name as data */
+
 s32 SndDrv_Call1(s32 target, s32 blocking, s32 cmd, s32 arg);
 s32 SndDrv_CallArgs(s32 target, s32 blocking, s32 cmd, ...);
 void SndDrv_SaveState(void);
