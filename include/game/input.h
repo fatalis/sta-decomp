@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* One rumble effect (Vibe_StartA / Vibe_StartB): Vibe_Update feeds its first five members to
-   Noise_Eval each frame until time passes duration. motor 0 drives the large motor
-   (Pad_SetRumbleLarge), 1 the small one (Pad_SetRumble). */
+/* One rumble effect (Vibe_StartLarge / Vibe_StartSmall): Vibe_Update feeds its first five members
+   to Noise_Eval each frame until time passes duration. motor 0 drives the small, on/off motor
+   (Pad_SetRumbleSmall, act[0]), 1 the large one (Pad_SetRumble, act[1]). */
 typedef struct {
     f32 scale;
     f32 amp;
@@ -31,8 +31,8 @@ extern VibeState vibe_state;
 s32 Pad_AnyButtonPressed(void);
 void Vibe_Clear(void);
 void Vibe_Enable(s32 on);
-void Vibe_StartA(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
-void Vibe_StartB(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
+void Vibe_StartLarge(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
+void Vibe_StartSmall(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
 void Vibe_StopAll(void);
 void Vibe_Update(s32 on, f32 dt);
 void Input_Init(void);

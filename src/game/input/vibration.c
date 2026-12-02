@@ -15,7 +15,7 @@ static inline Vibration *Vibe_FindFree(void) {
     return NULL;
 }
 
-void Vibe_StartA(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
+void Vibe_StartLarge(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
     Vibration *v = Vibe_FindFree();
 
     if (v != NULL) {
@@ -30,7 +30,7 @@ void Vibe_StartA(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
     }
 }
 
-void Vibe_StartB(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
+void Vibe_StartSmall(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
     Vibration *v = Vibe_FindFree();
 
     if (v != NULL) {
@@ -85,9 +85,9 @@ void Vibe_Update(s32 on, f32 dt) {
     }
     if (!vibe_state.flags.f.b1 && vibe_state.flags.f.b0) {
         if (Vibe_IsRunning()) {
-            Pad_SetRumbleLarge(0, 0, (s32)acc[0]);
+            Pad_SetRumbleSmall(0, 0, (s32)acc[0]);
         } else {
-            Pad_SetRumbleLarge(0, 0, 0);
+            Pad_SetRumbleSmall(0, 0, 0);
         }
         level = (f32)(s32)acc[1] / 255.0f;
         if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
@@ -101,9 +101,9 @@ void Vibe_Enable(s32 on) {
     vibe_state.flags.f.b1 = on != 0;
     if (on) {
         if (Vibe_IsRunning()) {
-            Pad_SetRumbleLarge(0, 0, 0);
+            Pad_SetRumbleSmall(0, 0, 0);
         } else {
-            Pad_SetRumbleLarge(0, 0, on - on);
+            Pad_SetRumbleSmall(0, 0, on - on);
         }
         if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
@@ -113,7 +113,7 @@ void Vibe_Enable(s32 on) {
 }
 
 void Vibe_StopAll(void) {
-    Pad_SetRumbleLarge(0, 0, 0);
+    Pad_SetRumbleSmall(0, 0, 0);
     Pad_SetRumble(0, 0, 0);
     memset(vibe_state.ch, 0, sizeof(vibe_state.ch));
 }

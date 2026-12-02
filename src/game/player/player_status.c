@@ -41,7 +41,7 @@ void Player_UpdateStatusSounds(void) {
             vol = 0x7F - (hp << 6) / low_hp;
             if (frame_counter % (hp * 10 / low_hp + 20) == 0) {
                 Snd_PlaySe(300, vol);
-                Vibe_StartA(0.8f, 1.0f, 0.0f, 0.2f, 2.0f);
+                Vibe_StartLarge(0.8f, 1.0f, 0.0f, 0.2f, 2.0f);
             }
         }
     }

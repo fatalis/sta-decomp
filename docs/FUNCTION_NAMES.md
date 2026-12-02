@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 955 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 957 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 490 |
-| 0 | best guess from shape and callees | 602 |
+| 0 | best guess from shape and callees | 600 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -1034,6 +1034,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `00144A00` | `EnemyCmd_HoldItem` -> `EnemyCmd_RunGiveItem`, 3 -> 3 | script command: steps the player's give (Player_StepGiveItem) and, when none is running, starts one (Player_StartGiveItem) with item arg 0 and count arg 1 in front of, above and beside the actor by args 3-5; result arg 2 is 0 while it runs, 1 when it is done or could not start |
 | 2026-12-02 | `00144BE0` | `EnemyCmd_PlaceItem` -> `EnemyCmd_RunReceiveItem`, 3 -> 3 | script command: steps the player's receive (Player_StepReceiveItem) and, when none is running, starts one (Player_StartReceiveItem) with item arg 0 in front of, above and beside the actor by args 2-4; result arg 1 is 0 while it runs, 1 when it is done or could not start |
 | 2026-12-02 | `0019A790` | `Hud_IsWorldActive` -> `Hud_IsWorldActive`, 1 -> 2 | returns hud_world_active, which Hud_Update sets while the HUD menu idles (event 0x16) and clears whenever it switches to another menu (pausing the sound channels); after Hud_Reset, whether the HUD menu 0x12 is current; game_main updates and draws the world only while it is set, and Game_IsPaused is its negation |
+| 2026-12-02 | `001D7D58` | `Pad_SetRumbleLarge` -> `Pad_SetRumbleSmall`, 2 -> 2 | writes the level to act[0] while the port's unk_182 is set (Input_Poll sets it every frame); act[0] is the actuator Pad_SetRumble switches only on or off (and leaves alone while unk_182 is set), the DualShock's small motor |
+| 2026-12-02 | `0015FD90` | `Vibe_StartA` -> `Vibe_StartLarge`, 0 -> 2 | starts a rumble on motor 1, which Vibe_Update sums, scales to 0-255 and hands to Pad_SetRumble for act[1], the graded large motor; the callers give it the larger amplitudes (50 against 5 or 10) |
+| 2026-12-02 | `0015FE20` | `Vibe_StartB` -> `Vibe_StartSmall`, 0 -> 2 | starts a rumble on motor 0, which Vibe_Update hands to Pad_SetRumbleSmall for act[0], the on/off small motor |
 
 ## Functions
 
@@ -1785,8 +1788,8 @@ A certainty change without a rename is logged the same way.
 | `0015F540` | Input_Update | 2 |  |
 | `0015FC10` | Input_Poll | 2 |  |
 | `0015FC60` | Input_Init | 2 |  |
-| `0015FD90` | Vibe_StartA | 0 |  |
-| `0015FE20` | Vibe_StartB | 0 |  |
+| `0015FD90` | Vibe_StartLarge | 2 | starts a rumble on motor 1, which Vibe_Update sums, scales to 0-255 and hands to Pad_SetRumble for act[1], the graded large motor; the callers give it the larger amplitudes (50 against 5 or 10) |
+| `0015FE20` | Vibe_StartSmall | 2 | starts a rumble on motor 0, which Vibe_Update hands to Pad_SetRumbleSmall for act[0], the on/off small motor |
 | `0015FEB0` | Vibe_Update | 1 |  |
 | `001601C0` | Vibe_Enable | 1 |  |
 | `00160300` | Vibe_StopAll | 1 |  |
@@ -2932,7 +2935,7 @@ A certainty change without a rename is logged the same way.
 | `001D7C80` | Pad_ClearRepeat | 3 |  |
 | `001D7CB8` | Pad_SetActBuffer | 1 |  |
 | `001D7D08` | Pad_SetRumble | 3 |  |
-| `001D7D58` | Pad_SetRumbleLarge | 2 |  |
+| `001D7D58` | Pad_SetRumbleSmall | 2 | writes the level to act[0] while the port's unk_182 is set (Input_Poll sets it every frame); act[0] is the actuator Pad_SetRumble switches only on or off (and leaves alone while unk_182 is set), the DualShock's small motor |
 | `001D7D90` | Pad_SetEnabled | 0 |  |
 | `001D7DB8` | Pad_RequestDigital | 3 |  |
 | `001D7DE8` | Pad_RequestAnalog | 3 |  |

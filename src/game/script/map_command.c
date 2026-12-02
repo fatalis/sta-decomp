@@ -1794,10 +1794,10 @@ void MapCmd_Vibrate(ScriptCmd *cmd) {
     f32 rate = cmd->args[4].v.f;
 
     if (mode == 0) {
-        Vibe_StartB(scale, amp, base, duration, rate);
+        Vibe_StartSmall(scale, amp, base, duration, rate);
     }
     if (mode == 1) {
-        Vibe_StartA(scale, amp, base, duration, rate);
+        Vibe_StartLarge(scale, amp, base, duration, rate);
     }
 }
 

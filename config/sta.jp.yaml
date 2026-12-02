@@ -526,7 +526,7 @@ segments:
       - [0x0D7C80, c, game/ee/pad_clear_repeat]
       - [0x0D7CB8, c, game/ee/pad_set_act_buffer]
       - [0x0D7D08, c, game/ee/pad_set_rumble]
-      - [0x0D7D58, c, game/ee/pad_set_rumble_large]
+      - [0x0D7D58, c, game/ee/pad_set_rumble_small]
       - [0x0D7D90, c, game/ee/pad_set_enabled]
       - [0x0D7DB8, c, game/ee/pad_request_digital]
       - [0x0D7DE8, c, game/ee/pad_request_analog]

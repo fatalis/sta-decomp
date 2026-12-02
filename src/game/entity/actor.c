@@ -929,44 +929,44 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
             switch (starting) {
             case 1:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
-                Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
-                Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartSmall(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartLarge(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             case 2:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
-                Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
-                Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartSmall(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartLarge(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             case 3:
                 Camera_StartShake(3.0f, 3.0f, 1.0f, 40.0f);
-                Vibe_StartB(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
-                Vibe_StartA(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
+                Vibe_StartSmall(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
+                Vibe_StartLarge(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
                 break;
             case 4:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
-                Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
-                Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartSmall(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartLarge(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             case 100:
                 sceVu0SubVector(&to_player, (Player_GetPosition()), param);
                 dist = sqrtf(sceVu0InnerProduct(&to_player, &to_player));
                 if (dist < 800.0f) {
                     Camera_StartShake(10.0f, 30.0f, 1.0f, 10.0f);
-                    Vibe_StartB(1.0f, 10.0f, 0.0f, 1.0f, 16.0f);
-                    Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
+                    Vibe_StartSmall(1.0f, 10.0f, 0.0f, 1.0f, 16.0f);
+                    Vibe_StartLarge(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 } else if (dist < 1600.0f) {
                     dist -= 800.0f;
                     dist /= 800.0f;
                     t = 1.0f - dist;
                     Camera_StartShake(10.0f, 30.0f, t, 10.0f);
-                    Vibe_StartB(1.0f, 10.0f, 0.0f, t, 16.0f);
-                    Vibe_StartA(1.0f, 50.0f, 0.0f, t, 16.0f);
+                    Vibe_StartSmall(1.0f, 10.0f, 0.0f, t, 16.0f);
+                    Vibe_StartLarge(1.0f, 50.0f, 0.0f, t, 16.0f);
                 }
                 break;
             default:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
-                Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
-                Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartSmall(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
+                Vibe_StartLarge(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             }
         }

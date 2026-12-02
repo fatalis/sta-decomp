@@ -3635,8 +3635,8 @@ s32 Player_ApplyDamage(s32 damage, s32 flash, s32 vibrate, s32 hurt_se) {
         ctl->hurt_flash = 15;
     }
     if (vibrate) {
-        Vibe_StartB(1.0f, damage / 100.0f, 0.0f, 1.0f, 16.0f);
-        Vibe_StartA(1.0f, damage / 10.0f, 0.0f, 1.0f, 16.0f);
+        Vibe_StartSmall(1.0f, damage / 100.0f, 0.0f, 1.0f, 16.0f);
+        Vibe_StartLarge(1.0f, damage / 10.0f, 0.0f, 1.0f, 16.0f);
     }
     if (hurt_se) {
         Player_PlayHurtSe(damage);

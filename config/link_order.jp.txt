@@ -478,7 +478,7 @@ src/game/ee/pad_set_repeat.c
 src/game/ee/pad_clear_repeat.c
 src/game/ee/pad_set_act_buffer.c
 src/game/ee/pad_set_rumble.c
-src/game/ee/pad_set_rumble_large.c
+src/game/ee/pad_set_rumble_small.c
 src/game/ee/pad_set_enabled.c
 src/game/ee/pad_request_digital.c
 src/game/ee/pad_request_analog.c

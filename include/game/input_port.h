@@ -111,5 +111,5 @@ void Pad_RequestDigital(s32 port, s32 slot, s8 lock);
 void Pad_SetEnabled(s32 port, s32 slot, u8 on);
 void Pad_SetActBuffer(s32 port, s32 slot, u8 *src);
 void Pad_SetRumble(s32 port, s32 slot, u32 level_in);
-void Pad_SetRumbleLarge(s32 port, s32 slot, u16 level);
+void Pad_SetRumbleSmall(s32 port, s32 slot, u16 level);
 #endif
