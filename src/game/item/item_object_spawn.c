@@ -17,10 +17,6 @@ typedef struct {
 } ItemOverlayFile;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-Obj3D item_object_spawn_bss_004AC630[4];
-/* .bss */
-volatile ItemSpawnLists item_object_spawn_bss_004AC5A0;
 ItemDefinition *item_object_sbss_002022B0;
 s32 item_object_sbss_002022AC;
 s32 item_object_sbss_002022A8;
@@ -36,8 +32,6 @@ Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
 Float4 item_object_spawn_data_001F3820 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
 Float4 item_object_spawn_data_001F3830 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
 
-/* Keep both banks in the same .bss block as their header when the data
- * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
 static void ItemObj_ClearTables(void);
 
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *a, Vec *b) {

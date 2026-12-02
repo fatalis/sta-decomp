@@ -19,6 +19,12 @@ static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
 
+ItemLoad item_object_bss_004B4B70;
+Obj3D item_object_bss_004AE370[2][64];
+Obj3D item_object_bss_004AC970[2][16];
+Obj3D item_object_spawn_bss_004AC630[4];
+volatile ItemSpawnLists item_object_spawn_bss_004AC5A0;
+
 /* .rodata */
 
 static inline void cleanup(void) {

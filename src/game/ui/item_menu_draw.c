@@ -19,6 +19,9 @@ static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
 s16 Player_UseItem(s16);
 
+u16 item_menu_draw_bss_004A32A0[8];
+ItemMenuState item_menu_draw_bss_004A3290;
+UiElem item_menu_proc_draw_info_bss_004A3250;
 s8 item_menu_proc_draw_info_bss_004A3150[0x100];
 s32 item_menu_draw_sbss_00202200;
 s32 item_menu_draw_sbss_002021FC;
@@ -125,8 +128,8 @@ static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
         b = lb->elems[i];
         b.ofs_x = f;
         Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
-                (s32)Menu_CalcStatBar(b.id, t->stats, (u16 *)(0),
-                        (u16 *)((s8 *)item_menu_draw_bss_004A32A0), (u16 *)(0)));
+                (s32)Menu_CalcStatBar(
+                        b.id, t->stats, (u16 *)(0), item_menu_draw_bss_004A32A0, (u16 *)(0)));
     }
 }
 

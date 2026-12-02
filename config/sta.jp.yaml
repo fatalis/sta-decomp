@@ -1042,7 +1042,6 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004A18C0, name: game/player/equip_draw }
       - { start: 0x101E80, type: .bss, vram: 0x004A28E0, name: game/ui/hud_draw }
       - { start: 0x101E80, type: .bss, vram: 0x004A3150, name: game/ui/item_menu_draw }
-      - { start: 0x101E80, type: .bss, vram: 0x004A3250, name: game/data/item_menu_bss }
       - { start: 0x101E80, type: .bss, vram: 0x004A32B0, name: game/ui/pause_menu_entry }
       - { start: 0x101E80, type: .bss, vram: 0x004A32E0, name: game/ui/shop }
       - { start: 0x101E80, type: .bss, vram: 0x004A3320, name: game/ui/shop_draw }
@@ -1052,8 +1051,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004A4570, name: game/enemy/enemy_list }
       - { start: 0x101E80, type: .bss, vram: 0x004A4880, name: game/save/save_options }
       - { start: 0x101E80, type: .bss, vram: 0x004A4980, name: game/save/save_start }
-      - { start: 0x101E80, type: .bss, vram: 0x004AC5A0, name: game/item/item_object_spawn }
-      - { start: 0x101E80, type: .bss, vram: 0x004AC970, name: game/data/item_object_bss }
+      - { start: 0x101E80, type: .bss, vram: 0x004AC5A0, name: game/item/item_object }
       - { start: 0x101E80, type: .bss, vram: 0x004B4B90, name: game/map/map }
       - { start: 0x101E80, type: .bss, vram: 0x004B4BD0, name: game/map/map_area }
       - { start: 0x101E80, type: .bss, vram: 0x004B4BE0, name: game/ui/hud_marker }
