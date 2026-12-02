@@ -38,6 +38,7 @@ void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
             } else {
                 handle = sel_state->model;
             }
+
             model = *handle;
             if (sel_node->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1,
@@ -50,12 +51,14 @@ void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
                 state->status = 3;
                 state->finished = 1;
             }
+
             sceVu0CopyVector(&model->root_offset, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &state->transform);
             state->refresh_frames = 2;
             if (MapState_GetField(area_id, index) == 0) {
                 MapObj_SpawnContainedItem(area, index, entry->item_id, entry, 0);
             }
+
             MapState_SetField(area_id, index, 1);
         }
     }

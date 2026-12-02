@@ -23,6 +23,7 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
     if (seg_len <= 0.0f) {
         return Vec_DistSqXZ(point, seg) <= reach_sq;
     }
+
     sceVu0ScaleVector(&axis, &seg->d, seg_len);
     if (!(fabsf(height) <= 1.0f)) {
         if (!(axis.y < 0.0f)) {
@@ -32,6 +33,7 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
             lo = (seg->p.y + axis.y) - seg->p.w;
             hi = seg->p.y + seg->p.w;
         }
+
         if (!(height < 0.0f)) {
             b = point->y;
             a = b - height;
@@ -39,10 +41,12 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
             a = point->y;
             b = a - height;
         }
+
         if ((a < lo && b < lo) || (!(a <= hi) && !(b <= hi))) {
             return 0;
         }
     }
+
     sceVu0SubVector(&delta, seg, point);
     delta.w = 0;
     delta.y = 0;
@@ -53,8 +57,10 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
     if (axis_len_sq <= 0.0f) {
         return 0;
     }
+
     t = sceVu0InnerProduct(&delta, &axis_xz);
     t = t * sceVu0InnerProduct(&delta, &axis_xz) / axis_len_sq;
+
     return sceVu0InnerProduct(&delta, &delta) - t <= reach_sq;
 }
 
@@ -70,6 +76,7 @@ s32 Coll_SphereVsSphere(CollSegment *seg, Vec *sphere) {
     if (seg->d[3] <= 0.0f) {
         return Vec_DistSq(sphere, seg->p) <= reach_sq;
     }
+
     sceVu0SubVector(delta, seg->p, sphere);
     delta[3] = 0;
     sceVu0CopyVector(axis, seg->d);
@@ -78,7 +85,9 @@ s32 Coll_SphereVsSphere(CollSegment *seg, Vec *sphere) {
     if (axis_len_sq <= 0.0f) {
         return 0;
     }
+
     t = sceVu0InnerProduct(delta, axis) * sceVu0InnerProduct(delta, axis) / axis_len_sq;
+
     return sceVu0InnerProduct(delta, delta) - t <= reach_sq;
 }
 
@@ -96,17 +105,22 @@ s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *sphere, f32 radius) {
     if (len_sq <= 0.0f) {
         return Vec_DistSq(sphere, a) <= radius;
     }
+
     sceVu0SubVector(&closest, sphere, a);
     t = sceVu0InnerProduct(&closest, &dir);
     if (!(t < 0.0f) && t <= len_sq) {
         sceVu0ScaleVector(&closest, &dir, t / len_sq);
         sceVu0AddVector(&closest, &closest, a);
+
         return Vec_DistSq(sphere, &closest) <= radius;
     }
+
     if (!(Vec_DistSq(sphere, a) <= radius)) {
         return 0;
     }
+
     outside = Vec_DistSq(sphere, b) > radius;
+
     return outside ^ 1;
 }
 
@@ -114,21 +128,27 @@ s32 Coll_RayVsAabb(Vec *a, Vec *b, f32 radius, CollBounds *box) {
     if (a->x + radius < box->min.x && b->x + radius < box->min.x) {
         return 0;
     }
+
     if (a->y + radius < box->min.y && b->y + radius < box->min.y) {
         return 0;
     }
+
     if (a->z + radius < box->min.z && b->z + radius < box->min.z) {
         return 0;
     }
+
     if (!(a->x - radius <= box->max.x) && !(b->x - radius <= box->max.x)) {
         return 0;
     }
+
     if (!(a->y - radius <= box->max.y) && !(b->y - radius <= box->max.y)) {
         return 0;
     }
+
     if (!(a->z - radius <= box->max.z) && !(b->z - radius <= box->max.z)) {
         return 0;
     }
+
     return 1;
 }
 
@@ -157,6 +177,7 @@ s32 Coll_SphereVsTriangle(
     if (dot < -radius || !(dot <= 0.0f)) {
         return 0;
     }
+
     sceVu0ScaleVector(&to_tri, normal, dot);
     sceVu0AddVector(&foot, sphere, &to_tri);
     sceVu0SubVector(&e0, tri, &foot);
@@ -171,9 +192,11 @@ s32 Coll_SphereVsTriangle(
             out->w = 1.0f;
             sceVu0CopyVector(out + 1, normal);
             *dist = -dot;
+
             return 1;
         }
     }
+
     radius_sq = sphere->w * sphere->w;
     for (i = 0; i < 3; i++) {
         corner = &tri[i % 3];
@@ -192,11 +215,13 @@ s32 Coll_SphereVsTriangle(
                 if (dist_sq <= radius_sq) {
                     *dist = sqrtf(dist_sq);
                     sceVu0ScaleVector(out + 1, out + 1, 1.0f / *dist);
+
                     return 1;
                 }
             }
         }
     }
+
     return 0;
 }
 
@@ -235,15 +260,18 @@ s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *norm
             return 0;
         }
     }
+
     plane_d = -sceVu0InnerProduct(v0, normal);
     dir_dot = sceVu0InnerProduct(normal, &dir);
     if (dir_dot == 0.0f) {
         return 0;
     }
+
     t = -(plane_d + sceVu0InnerProduct(normal, start)) / dir_dot;
     if (!(t <= 1.0f) || t < 0.0f) {
         return 0;
     }
+
     sceVu0ScaleVector(&dir, &dir, t);
     sceVu0AddVector(&hit_point, start, &dir);
     sceVu0AddVector(&hit_above, &hit_point, normal);
@@ -278,8 +306,10 @@ s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *norm
             hit_point.w = 0.0f;
             *dist = sqrtf(sceVu0InnerProduct(&hit_point, &hit_point));
         }
+
         return 1;
     }
+
     return 0;
 }
 
@@ -294,20 +324,26 @@ s32 Coll_BoxOverlap(Vec *start, Vec *end, CollBounds *box, Mtx *mtx) {
     if (local_start[0] < box->min.x && local_end[0] < box->min.x) {
         return 0;
     }
+
     if (local_start[1] < box->min.y && local_end[1] < box->min.y) {
         return 0;
     }
+
     if (local_start[2] < box->min.z && local_end[2] < box->min.z) {
         return 0;
     }
+
     if (!(local_start[0] <= box->max.x) && !(local_end[0] <= box->max.x)) {
         return 0;
     }
+
     if (!(local_start[1] <= box->max.y) && !(local_end[1] <= box->max.y)) {
         return 0;
     }
+
     if (!(local_start[2] <= box->max.z) && !(local_end[2] <= box->max.z)) {
         return 0;
     }
+
     return 1;
 }

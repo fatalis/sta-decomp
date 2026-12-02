@@ -32,6 +32,7 @@ void *QueueInit(int size) {
     tty_queue.count = 0;
     tty_queue.wp = tty_queue.buf;
     tty_queue.rp = tty_queue.buf;
+
     return &tty_queue;
 }
 
@@ -73,19 +74,25 @@ void sceTtyHandler(int event, int param, void *opt) {
             if (320 < (unsigned int)(tty->rlen + param)) {
                 kprintf("TTY: packet size larger than expect\n");
             }
+
             i = sceDeci2ExRecv(tty->s, tty->rbuf + tty->rlen, (unsigned short)param);
             if (i < 0) {
                 kprintf("TTY: receive error");
             }
+
             tty->rlen = tty->rlen + i;
+
             return;
         }
+
         hdr = tty->rbuf;
         for (i = 12; i < *(unsigned short *)hdr; i++) {
             *tty->q->wp = tty->rbuf[i];
             QueuePeekWriteDone(tty->q);
         }
+
         tty->rlen = 0;
+
         return;
     case 3:
         n = sceDeci2ExSend(tty->s, tty->wbuf, (unsigned short)tty->wlen);
@@ -93,17 +100,21 @@ void sceTtyHandler(int event, int param, void *opt) {
             kprintf("TTY: send err %d\n", n);
             break;
         }
+
         tty->wbuf = tty->wbuf + n;
         tty->wlen = tty->wlen - n;
+
         return;
     case 4:
         if (tty->wlen != 0) {
             kprintf("TTY: err ti->wlen=%08x\n", tty->wlen);
         }
+
         break;
     default:
         return;
     }
+
     tty->busy = 0;
 }
 
@@ -116,6 +127,7 @@ int sceTtyWrite(const char *buf, int len) {
     if (tty_rec.busy != 0) {
         return -1;
     }
+
     DIntr();
     tty_rec.busy = 1;
     /* the send buffer is addressed through the uncached accelerated window */
@@ -131,6 +143,7 @@ int sceTtyWrite(const char *buf, int len) {
                 break;
             }
         }
+
         *out = *buf;
         n++;
         buf++;
@@ -140,17 +153,22 @@ int sceTtyWrite(const char *buf, int len) {
             break;
         }
     }
+
     tty_rec.wlen = n + 12;
     *(short *)hdr = tty_rec.wlen;
     if (sceDeci2ReqSend(tty_rec.s, hdr[7]) < 0) {
         tty_rec.busy = 0;
         EIntr();
+
         return -1;
     }
+
     while (tty_rec.busy != 0) {
         sceDeci2Poll(tty_rec.s);
     }
+
     EIntr();
+
     return i;
 }
 
@@ -164,12 +182,14 @@ int sceTtyRead(void *buf, int size) {
            level */
         while (((volatile TtyQueue *)tty_rec.q)->count == 0) {
         }
+
         *p = *tty_rec.q->rp;
         QueuePeekReadDone(tty_rec.q);
         if (*p == '\n' || *p == '\r') {
             return i + 1;
         }
     }
+
     return i;
 }
 
@@ -182,6 +202,7 @@ int sceTtyInit(void) {
     if (tty_rec.s < 0) {
         return 0;
     }
+
     tty_rec.busy = 0;
     rcv = (char *)((unsigned int)tty_rbuf | 0x20000000);
     snd = (char *)((unsigned int)tty_sbuf | 0x20000000);
@@ -195,5 +216,6 @@ int sceTtyInit(void) {
     *(short *)(snd + 2) = 0;
     *(int *)(snd + 8) = 0;
     tty_rec.q = QueueInit(256);
+
     return 1;
 }

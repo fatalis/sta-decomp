@@ -38,7 +38,9 @@ void Enemy_ReattachPart(Actor *actor, u8 idx) {
                 for (; i < actor->detached_count - 1; i++) {
                     actor->detached_parts[i] = actor->detached_parts[i + 1];
                 }
+
                 actor->detached_count--;
+
                 return;
             }
         }

@@ -22,6 +22,7 @@ int DIntr(void) {
             st &= COP0_STATUS_EIE;
         } while (st);
     }
+
     return eie != 0;
 }
 
@@ -31,5 +32,6 @@ int EIntr(void) {
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     EI();
+
     return eie != 0;
 }

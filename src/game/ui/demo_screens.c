@@ -23,6 +23,7 @@ void DemoNotice_Draw(MenuEvent *ev) {
         list->elems[i].color.b[3] = 1.95f * (f32)(s32)demo_notice_alpha;
         Ui_DrawElemWrap(&list->elems[i], &groups[list->elems[i].group]);
     }
+
     Text_Draw(320.0f, 120.0f, Msg_GetText(0x190), 1, col, 1.0f);
     Text_DrawGlyphs(0);
     Ui_FlushSprites();
@@ -34,6 +35,7 @@ void DemoNotice_Update(MenuEvent *ev) {
         demo_notice_time = 0.0f;
         demo_notice_step = 0;
     }
+
     if (ev->event == 0x16) {
         switch (demo_notice_step) {
         case 0:
@@ -42,6 +44,7 @@ void DemoNotice_Update(MenuEvent *ev) {
                 demo_notice_alpha = 128.0f;
                 demo_notice_step = 3;
             }
+
             break;
         case 1:
             break;
@@ -50,6 +53,7 @@ void DemoNotice_Update(MenuEvent *ev) {
             if (!(demo_notice_time <= 450.0f)) {
                 demo_notice_step = 4;
             }
+
             break;
         case 4:
             demo_notice_alpha -= 4.0f;
@@ -57,6 +61,7 @@ void DemoNotice_Update(MenuEvent *ev) {
                 demo_notice_alpha = 0.0f;
                 demo_notice_step = 5;
             }
+
             break;
         case 5:
             ev->menu = 4;
@@ -84,6 +89,7 @@ void DemoEnd_Draw(MenuEvent *ev) {
         list->elems[i].color.b[3] = 1.95f * demo_end_alpha;
         Ui_DrawElemWrap(&list->elems[i], &groups[list->elems[i].group]);
     }
+
     text_col.w = 0x80808080;
     text_col.b[3] = demo_end_alpha;
     Text_Draw(320.0f, 200.0f, Msg_GetText(0x191), 1, text_col, 1.1f);
@@ -98,6 +104,7 @@ void DemoEnd_Update(MenuEvent *ev) {
         Snd_StopAll();
         Strm_PlayFile((const char *)demo_end_stream_file, 0, 0);
     }
+
     if (ev->event == 0x16) {
         switch (demo_end_step) {
         case 0:
@@ -106,6 +113,7 @@ void DemoEnd_Update(MenuEvent *ev) {
                 demo_end_fade_alpha = 128.0f;
                 demo_end_step = 1;
             }
+
             break;
         case 1:
             demo_end_alpha += 4.0f;
@@ -113,12 +121,14 @@ void DemoEnd_Update(MenuEvent *ev) {
                 demo_end_alpha = 128.0f;
                 demo_end_step = 3;
             }
+
             break;
         case 3:
             demo_end_time += 1.0f;
             if (demo_end_time > 450.0f) {
                 demo_end_step = 4;
             }
+
             break;
         case 4:
             demo_end_alpha -= 4.0f;
@@ -126,6 +136,7 @@ void DemoEnd_Update(MenuEvent *ev) {
                 demo_end_alpha = 0.0f;
                 demo_end_step = 5;
             }
+
             break;
         case 5:
             Strm_Stop();

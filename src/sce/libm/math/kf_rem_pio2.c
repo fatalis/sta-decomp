@@ -36,6 +36,7 @@ int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const int *
     if (jv < 0) {
         jv = 0;
     }
+
     q0 = e0 - 8 * (jv + 1);
     /* set up f[0] to f[jx+jk] where f[jx+jk] = ipio2[jv+jk] */
     j = jv - jx;
@@ -43,13 +44,16 @@ int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const int *
     for (i = 0; i <= m; i++, j++) {
         f[i] = (j < 0) ? zero : (float)ipio2[j];
     }
+
     /* compute q[0],q[1],...q[jk] */
     for (i = 0; i <= jk; i++) {
         for (j = 0, fw = 0.0f; j <= jx; j++) {
             fw += x[j] * f[jx + i - j];
         }
+
         q[i] = fw;
     }
+
     jz = jk;
 recompute:
     /* distill q[] into iq[] reversingly */
@@ -58,6 +62,7 @@ recompute:
         iq[i] = (int)(z - two8 * fw);
         z = q[j - 1] + fw;
     }
+
     /* compute n */
     z = scalbnf(z, q0); /* actual value of z */
     z -= 8.0f * floorf(z * 0.125f); /* trim off integer >= 8 */
@@ -74,6 +79,7 @@ recompute:
     } else if (z >= 0.5f) {
         ih = 2;
     }
+
     if (ih > 0) { /* q > 0.5 */
         n += 1;
         carry = 0;
@@ -88,6 +94,7 @@ recompute:
                 iq[i] = 0xff - j;
             }
         }
+
         if (q0 > 0) { /* rare case: chance is 1 in 12 */
             switch (q0) {
             case 1:
@@ -98,6 +105,7 @@ recompute:
                 break;
             }
         }
+
         if (ih == 2) {
             z = one - z;
             if (carry != 0) {
@@ -105,26 +113,32 @@ recompute:
             }
         }
     }
+
     /* check if recomputation is needed */
     if (z == zero) {
         j = 0;
         for (i = jz - 1; i >= jk; i--) {
             j |= iq[i];
         }
+
         if (j == 0) { /* need recomputation */
             for (k = 1; iq[jk - k] == 0; k++)
                 ; /* k = no. of terms needed */
+
             for (i = jz + 1; i <= jz + k; i++) { /* add q[jz+1] to q[jz+k] */
                 f[jx + i] = (float)ipio2[jv + i];
                 for (j = 0, fw = 0.0f; j <= jx; j++) {
                     fw += x[j] * f[jx + i - j];
                 }
+
                 q[i] = fw;
             }
+
             jz += k;
             goto recompute;
         }
     }
+
     /* chop off zero terms */
     if (z == zero) {
         jz -= 1;
@@ -145,19 +159,23 @@ recompute:
             iq[jz] = (int)z;
         }
     }
+
     /* convert integer "bit" chunk to floating-point value */
     fw = scalbnf(one, q0);
     for (i = jz; i >= 0; i--) {
         q[i] = fw * (float)iq[i];
         fw *= twon8;
     }
+
     /* compute PIo2[0,...,jp]*q[jz,...,0] */
     for (i = jz; i >= 0; i--) {
         for (fw = 0.0f, k = 0; k <= jp && k <= jz - i; k++) {
             fw += PIo2[k] * q[i + k];
         }
+
         fq[jz - i] = fw;
     }
+
     /* compress fq[] into y[] */
     switch (prec) {
     case 0:
@@ -165,6 +183,7 @@ recompute:
         for (i = jz; i >= 0; i--) {
             fw += fq[i];
         }
+
         y[0] = (ih == 0) ? fw : -fw;
         break;
     case 1:
@@ -173,11 +192,13 @@ recompute:
         for (i = jz; i >= 0; i--) {
             fw += fq[i];
         }
+
         y[0] = (ih == 0) ? fw : -fw;
         fw = fq[0] - fw;
         for (i = 1; i <= jz; i++) {
             fw += fq[i];
         }
+
         y[1] = (ih == 0) ? fw : -fw;
         break;
     case 3: /* painful */
@@ -186,14 +207,17 @@ recompute:
             fq[i] += fq[i - 1] - fw;
             fq[i - 1] = fw;
         }
+
         for (i = jz; i > 1; i--) {
             fw = fq[i - 1] + fq[i];
             fq[i] += fq[i - 1] - fw;
             fq[i - 1] = fw;
         }
+
         for (fw = 0.0f, i = jz; i >= 2; i--) {
             fw += fq[i];
         }
+
         if (ih == 0) {
             y[0] = fq[0];
             y[1] = fq[1];
@@ -204,5 +228,6 @@ recompute:
             y[2] = -fw;
         }
     }
+
     return n & 7;
 }

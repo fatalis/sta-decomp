@@ -19,8 +19,10 @@ void Proj_SpawnFromSource(FxInstance *fx, CollHit *hit, u32 id) {
             attack_buf.hit.tail = type->hit.tail;
             attack_buf.flags = type->flags;
         }
+
         attack = &attack_buf;
     }
+
     MapObj_Hit(attack, hit);
 }
 
@@ -39,7 +41,9 @@ void Proj_SpawnAttack(FxInstance *fx, Actor *target, s32 part, u32 id) {
             attack_buf.hit.tail = type->hit.tail;
             attack_buf.flags = type->flags;
         }
+
         attack = &attack_buf;
     }
+
     Combat_ProcessHitWrap(Sfx_GetOwner(fx), attack, target, part);
 }

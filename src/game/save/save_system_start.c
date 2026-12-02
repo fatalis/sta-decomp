@@ -12,6 +12,7 @@ s32 SaveSys_GetFileStates(CardFiles *files) {
     if (save_sys_ready == 0) {
         return -1;
     }
+
     card = &save_cards[port];
     empty = &card->empty_files;
     found = &card->files;
@@ -24,6 +25,7 @@ s32 SaveSys_GetFileStates(CardFiles *files) {
             *out = 0;
         }
     }
+
     return 0;
 }
 
@@ -31,9 +33,11 @@ static inline s32 SaveSys_CardKindInline(void) {
     if (save_cards[save_port].present == 0) {
         return 1;
     }
+
     if (save_cards[save_port].formatted != 0) {
         return 0;
     }
+
     return 2;
 }
 
@@ -46,6 +50,7 @@ s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
     if (!ok) {
         return -1;
     }
+
     save_step = 0;
     save_request = 2;
     save_cards[save_port].request = 2;
@@ -53,9 +58,11 @@ s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
     if (out_dir != NULL) {
         *out_dir = save_cards[save_port].dir;
     }
+
     if (out_count != NULL) {
         *out_count = save_cards[save_port].dir_count;
     }
+
     return 0;
 }
 
@@ -73,6 +80,7 @@ int SaveSys_GetRequest(s32 *out_status) {
     if (out_status) {
         *out_status = save_cards[i].status;
     }
+
     return save_cards[i].request;
 }
 
@@ -82,11 +90,13 @@ s32 SaveSys_GetCardKind(s32 port) {
     if (save_cards[port].present == 0) {
         return 1;
     }
+
     if (save_cards[port].formatted) {
         kind = 0;
     } else {
         kind = 2;
     }
+
     return kind;
 }
 
@@ -100,6 +110,7 @@ s32 SaveSys_GetCurCardKind(void) {
     } else {
         kind = 2;
     }
+
     return kind;
 }
 
@@ -111,15 +122,18 @@ s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size) {
     if (file_no < -1 || file_no > 7) {
         return -3;
     }
+
     not_scanning = save_request != 2;
     ready = SaveSys_CardKindInline() == 0;
     ok = save_sys_ready && (not_scanning || !ready);
     if (!ok) {
         return -1;
     }
+
     if (!((save_cards[save_port].files >> (file_no + 4)) & 1)) {
         return -2;
     }
+
     save_io_buf = buf;
     save_file_no = file_no;
     save_io_size = size;
@@ -127,6 +141,7 @@ s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size) {
     save_request = 6;
     save_cards[save_port].request = 6;
     save_cards[save_port].status = 2;
+
     return 0;
 }
 
@@ -140,22 +155,26 @@ s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size) {
     if (file_no < -1 || file_no > 7) {
         return -3;
     }
+
     not_scanning = save_request != 2;
     ready = SaveSys_CardKindInline() == 0;
     ok = save_sys_ready && (not_scanning || !ready);
     if (!ok) {
         return -1;
     }
+
     if (!((save_cards[save_port].files >> (file_no + 4)) & 1)) {
         free_kb = save_cards[save_port].free_clusters;
         need = size + 0x800;
         if (save_cards[save_port].dir_exists == 0) {
             need += 0x15E70;
         }
+
         if (need >= free_kb << 10) {
             return -2;
         }
     }
+
     save_io_buf = buf;
     save_file_no = file_no;
     save_io_size = size;
@@ -163,6 +182,7 @@ s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size) {
     save_request = 5;
     save_cards[save_port].request = 5;
     save_cards[save_port].status = 2;
+
     return 0;
 }
 
@@ -175,9 +195,11 @@ s32 SaveSys_StartFormat(s32 unused0) {
     if (!ok) {
         return -1;
     }
+
     save_step = 0;
     save_request = 3;
     save_cards[save_port].request = 3;
     save_cards[save_port].status = 2;
+
     return 0;
 }

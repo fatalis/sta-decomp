@@ -41,9 +41,11 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
             break;
         }
     }
+
     if (o == 0) {
         return 0;
     }
+
     o->item_id = id;
     o->visibility_bit = -1;
     o->light_index = 0x19;
@@ -63,6 +65,7 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -77,9 +80,11 @@ Obj3D *ItemObj_Spawn(s16 id) {
             break;
         }
     }
+
     if (o == 0) {
         return 0;
     }
+
     o->item_id = id;
     o->visibility_bit = -1;
     o->light_index = -1;
@@ -93,6 +98,7 @@ Obj3D *ItemObj_Spawn(s16 id) {
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -110,6 +116,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
             Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix(o, o, &local);
         }
+
         sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
     }
 }
@@ -126,13 +133,16 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
     if (map_areas[0] == owner) {
         side = 0;
     }
+
     if (map_areas[1] == owner) {
         side = 1;
     }
+
     o = ItemObj_AllocSlot(id, side);
     if (o == 0) {
         return 0;
     }
+
     o->item_id = id;
     o->map_item_id = 0;
     o->visibility_bit = -1;
@@ -156,6 +166,7 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
             sceVu0SubVector(&o->pos, &o->pos, &o->offset);
         }
     }
+
     ItemObj_UpdateMatrixB(o);
     if (ground != 0) {
         if (ItemObj_FindGround(owner, &o->m.m[3], &o->ground_y) == 0) {
@@ -163,15 +174,19 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
             *(s16 *)&o->unk_A8 = 0;
             o->draw_mode.w = 0;
             o->area = 0;
+
             return 0;
         }
+
         o->ground_y -= o->offset.y;
     }
+
     item_spawn_lists.list[side][item_spawn_lists.count[side]++] = o;
     ItemObj_SaveState();
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -183,9 +198,11 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
     if (o == NULL) {
         return;
     }
+
     if (o->item_id == -1) {
         return;
     }
+
     if (o->unk_A9.f.b1) {
         Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
     } else {
@@ -194,6 +211,7 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
         Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
         sceVu0MulMatrix(o, o, &local);
     }
+
     sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
 }
 
@@ -210,14 +228,17 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     if (map_areas[0] == player_map_area) {
         side = 0;
     }
+
     if (map_areas[1] == player_map_area) {
         side = 1;
     }
+
     bank = !side;
     o = ItemObj_AllocSlot(id, bank);
     if (o == NULL) {
         return NULL;
     }
+
     o->item_id = id;
     o->map_item_id = 0;
     o->visibility_bit = -1;
@@ -239,6 +260,7 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     if (item_mdl_pending == NULL) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -256,17 +278,21 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 s
     if (map_areas[0] == area) {
         side = 0;
     }
+
     if (map_areas[1] == area) {
         side = 1;
     }
+
     used = &item_spawn_lists.pool_used[side];
     if (!(*used < 0x40)) {
         return NULL;
     }
+
     o = &item_objs_map[side][*used];
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
+
     o->item_id = id;
     o->map_item_id = 0;
     o->visibility_bit = -1;
@@ -288,11 +314,13 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 s
     if (area != NULL) {
         Map_CopyOrigin(*area, &o->offset);
     }
+
     ItemObj_UpdateMatrix(o);
     (*used)++;
     if (item_mdl_pending == NULL) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -307,20 +335,25 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
     if (map_areas[0] == player_map_area) {
         side = 0;
     }
+
     if (map_areas[1] == player_map_area) {
         side = 1;
     }
+
     bank = !side;
     if (slot >= 0x40) {
         return NULL;
     }
+
     if (slot >= item_spawn_lists.pool_used[bank]) {
         item_spawn_lists.pool_used[bank] = slot + 1;
     }
+
     o = &item_objs_map[bank][slot];
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
+
     o->item_id = item->item_id;
     o->map_item_id = item->id;
     o->visibility_bit = item->visibility_bit;
@@ -339,6 +372,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
     if (item_mdl_pending == NULL) {
         item_mdl_pending = o;
     }
+
     return o;
 }
 
@@ -352,6 +386,7 @@ void ItemObj_PickUp(Obj3D *o) {
             MapState_SetBit(*area, o->slot);
         }
     }
+
     ItemObj_Free(o);
     if (o->pool == 1) {
         ItemObj_SaveState();
@@ -365,27 +400,34 @@ void ItemObj_Free(Obj3D *o) {
     if (o == 0) {
         return;
     }
+
     if (o->item_id == -1) {
         return;
     }
+
     if (o == item_mdl_pending) {
         item_mdl_cancel = 1;
     }
+
     if (o->unk_A8.b & 1) {
         if (o->sfx != 0) {
             Sfx_Release(o->sfx);
         }
+
         if (o->sfx_weapon != 0) {
             Sfx_Release(o->sfx_weapon);
         }
+
         for (k = 0; k < 4; k++) {
             if (o->sfx_armour[k / 2][k % 2] != 0) {
                 Sfx_Release(o->sfx_armour[k / 2][k % 2]);
             }
         }
+
         Mdl_DestroyInstance(item_mdl_pool, o->mdl);
         o->mdl = 0;
     }
+
     o->item_id = -1;
     o->flags = 0;
     switch (o->pool) {
@@ -404,9 +446,11 @@ void ItemObj_Free(Obj3D *o) {
                     break;
                 }
             }
+
             if (k >= item_spawn_lists.count[bank]) {
                 continue;
             }
+
             goto cond;
 body:
             item_spawn_lists.list[bank][k] = item_spawn_lists.list[bank][k + 1];
@@ -415,9 +459,11 @@ cond:
             if (k < item_spawn_lists.count[bank] - 1) {
                 goto body;
             }
+
             item_spawn_lists.count[bank]--;
             break;
         }
+
         break;
     case 2:
         memset(o, 0, sizeof(Obj3D));
@@ -425,6 +471,7 @@ cond:
         o->pool = 2;
         break;
     }
+
     o->alpha = 1.0f;
     o->visibility_bit = -1;
     o->fog_id = -1;
@@ -439,15 +486,19 @@ void ItemObj_FreeOwned(s32 *area) {
     if (map_areas[0] == area) {
         bank = 0;
     }
+
     if (map_areas[1] == area) {
         bank = 1;
     }
+
     for (i = 0, o = item_objs_map[bank]; i < 64; i++, o++) {
         ItemObj_Free(o);
     }
+
     for (i = 0, o = item_objs_dropped[bank]; i < 16; i++, o++) {
         ItemObj_Free(o);
     }
+
     item_spawn_lists.pool_used[bank] = 0;
     item_spawn_lists.count[bank] = 0;
 }
@@ -458,10 +509,12 @@ void ItemObj_FreeAll(void) {
     if (item_mdl_load.buf != 0) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
+
     if (item_mdl_load.task != 0) {
         Res_Free(item_mdl_load.task);
         item_mdl_load.task = 0;
     }
+
     item_mdl_load.buf = 0;
     item_mdl_load.task = 0;
     item_mdl_pending = 0;
@@ -472,13 +525,16 @@ void ItemObj_FreeAll(void) {
         ItemObj_Free(&item_objs_map[0][i]);
         ItemObj_Free(&item_objs_map[1][i]);
     }
+
     for (i = 0; i < 16; i++) {
         ItemObj_Free(&item_objs_dropped[0][i]);
         ItemObj_Free(&item_objs_dropped[1][i]);
     }
+
     for (i = 0; i < 4; i++) {
         ItemObj_Free(&item_object_spawn_bss_004AC630[i]);
     }
+
     item_spawn_lists.pool_used[0] = 0;
     item_spawn_lists.pool_used[1] = 0;
     item_spawn_lists.count[0] = 0;
@@ -498,10 +554,12 @@ void ItemObj_Init(void) {
     if (item_mdl_load.buf != 0) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
+
     if (item_mdl_load.task != 0) {
         Res_Free(item_mdl_load.task);
         item_mdl_load.task = 0;
     }
+
     item_mdl_load.buf = 0;
     item_mdl_pending = 0;
     item_mdl_load.task = 0;
@@ -529,10 +587,12 @@ static void ItemObj_ClearTables(void) {
         ItemObj_InitSlot(&item_objs_map[0][i], 0);
         ItemObj_InitSlot(&item_objs_map[1][i], 0);
     }
+
     for (i = 0; i < 16; i++) {
         ItemObj_InitSlot(&item_objs_dropped[0][i], 1);
         ItemObj_InitSlot(&item_objs_dropped[1][i], 1);
     }
+
     ItemObj_InitSlot(&item_object_spawn_bss_004AC630[0], 2);
     ItemObj_InitSlot(&item_object_spawn_bss_004AC630[1], 2);
     ItemObj_InitSlot(&item_object_spawn_bss_004AC630[2], 2);
@@ -543,12 +603,15 @@ s32 Item_GetCategory(s32 item_id) {
     if ((item_id >= 0) && (item_id < 0x64)) {
         return 0;
     }
+
     if ((item_id >= 0x64) && (item_id < 0x320)) {
         return 1;
     }
+
     if ((item_id >= 0x320) && (item_id < 0x400)) {
         return 2;
     }
+
     return -1;
 }
 
@@ -556,6 +619,7 @@ ItemDefinition *Item_GetData(s16 item_id) {
     if (item_defs && item_id > 0 && item_id <= 0x3FF) {
         return &item_defs[item_id];
     }
+
     return NULL;
 }
 
@@ -567,6 +631,7 @@ static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
     if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
         return &item_defs[item_id];
     }
+
     return NULL;
 }
 
@@ -633,6 +698,7 @@ void Item_LoadTables(MemPool *pool) {
                 if (def->armour_ex.unk_57 == 0) {
                     def->armour_ex.unk_57 = 1;
                 }
+
                 break;
             case 2:
                 def->weight = rec->weight;
@@ -680,5 +746,6 @@ s32 Item_LoadTableB(MemPool *pool) {
         item_defs = (ItemDefinition *)(body + 0x10 + ((*(u32 *)(body + 0xC) + 0xF) & ~0xF));
         break;
     }
+
     return 0;
 }

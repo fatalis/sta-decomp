@@ -11,6 +11,7 @@ Mtx2 *Mtx2_Rotate(Mtx2 *out, f32 angle) {
     r.m[2] = s;
     r.m[3] = c;
     *out = r;
+
     return out;
 }
 
@@ -22,5 +23,6 @@ Mtx2 *Mtx2_Mul(Mtx2 *out, Mtx2 *a, Mtx2 *b) {
     r.m[1] = a->m[0] * b->m[1] + a->m[1] * b->m[3];
     r.m[3] = a->m[2] * b->m[1] + a->m[3] * b->m[3];
     *out = r;
+
     return out;
 }

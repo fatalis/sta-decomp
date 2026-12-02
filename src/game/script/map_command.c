@@ -41,6 +41,7 @@ u8 *Map_FindMessage(s32 area_id, s32 msg_id) {
             }
         }
     }
+
     return NULL;
 }
 
@@ -60,6 +61,7 @@ Actor *Event_FindEnemyBySpawn(s32 area_id, s32 spawn_id) {
             }
         }
     }
+
     return NULL;
 }
 
@@ -79,6 +81,7 @@ s32 Event_CheckTalk(void) {
     msg.x = 0.0f;
     msg.f = (input_ports[0].pressed & 0x2000) != 0;
     Event_CheckTrigger(&msg);
+
     return 0;
 }
 
@@ -88,6 +91,7 @@ static inline s32 Event_IsBelow(f32 value, u32 bits) {
     if (value < u2f(bits)) {
         result = 1;
     }
+
     return result;
 }
 
@@ -97,6 +101,7 @@ static inline s32 Event_SendObjEvent(s32 area_id, s32 entry, s32 bit, s32 event_
     if ((MapObj_FindEntry(area_id, entry)->id / 100) & bit) {
         result = Script_SendEvent(*MapObj_Find(area_id)->script, entry + event_base, 0);
     }
+
     return result;
 }
 
@@ -107,7 +112,9 @@ static inline s32 Event_SendAreaEvent(MapObjMsg *msg, s32 result) {
     if (event == 0) {
         return result;
     }
+
     result = Script_SendEvent(*area->script, event, 0);
+
     return result;
 }
 
@@ -121,26 +128,31 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
         if (Event_IsBelow(dist, MapObj_FindNode(msg->b, msg->a)->reach)) {
             result = Event_SendObjEvent(msg->b, msg->a, 2, 0xC8);
         }
+
         break;
     case 7:
         if (Event_SendObjEvent(msg->b, msg->a, 4, 0x190) != -1) {
             result = 1;
         }
+
         break;
     case 8:
         if (Event_SendObjEvent(msg->b, msg->a, 8, 0x320) != -1) {
             result = 1;
         }
+
         break;
     case 1:
         if (Event_SendObjEvent(msg->b, msg->a, 1, 0x64) != -1) {
             result = 1;
         }
+
         break;
     case 2:
         if (Event_SendObjEvent(msg->b, msg->a, 0x10, 0x640) != -1) {
             result = 1;
         }
+
         break;
     case 3: {
         s32 item_id = trigger_item[0];
@@ -150,6 +162,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
                 result = 1;
             }
         }
+
         break;
     }
     case 4: {
@@ -165,17 +178,20 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
                 result = 1;
             }
         }
+
         break;
     }
     case 5: {
         if (Event_SendAreaEvent(msg, result) != -1) {
             result = 1;
         }
+
         break;
     }
     case 6:
         break;
     }
+
     return result != -1;
 }
 
@@ -202,6 +218,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
     if (out_dist) {
         *out_dist = dist;
     }
+
     if (dist < range) {
         cos_limit = cosf(1.0471976f);
         Player_GetForwardVector(&player_fwd);
@@ -210,10 +227,12 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
             to_enemy.y /= dist;
             to_enemy.z /= dist;
         }
+
         facing = sceVu0InnerProduct(&to_enemy, &player_fwd);
         if (out_facing) {
             *out_facing = facing;
         }
+
         if (!(facing <= cos_limit)) {
             cos_limit = cosf(1.0471976f);
             to_enemy.x = -to_enemy.x;
@@ -225,6 +244,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
             }
         }
     }
+
     return result;
 }
 
@@ -307,6 +327,7 @@ void MapCmd_SetFlagByte(ScriptCmd *cmd) {
             mask = 0x00FFFFFF;
             break;
         }
+
         MapState_SetWord(cmd->args[0].v.uc, word,
                 (mask & MapState_GetWord((u8)map_id, word)) |
                         (cmd->args[2].v.uc << (shift_bytes * 8)));
@@ -500,6 +521,7 @@ void MapCmd_LerpLightDef(ScriptCmd *cmd) {
             def->v[4].z = from->v[4].z * inv_t + to->v[4].z * t;
             def->v[4].w = from->v[4].w * inv_t + to->v[4].w * t;
         }
+
         if (flags & 0x2) {
             def->v[1].x = from->v[1].x * inv_t + to->v[1].x * t;
             def->v[1].y = from->v[1].y * inv_t + to->v[1].y * t;
@@ -510,6 +532,7 @@ void MapCmd_LerpLightDef(ScriptCmd *cmd) {
             def->v[0].z = from->v[0].z * inv_t + to->v[0].z * t;
             def->v[0].w = from->v[0].w * inv_t + to->v[0].w * t;
         }
+
         if (flags & 0x4) {
             def->v[3].x = from->v[3].x * inv_t + to->v[3].x * t;
             def->v[3].y = from->v[3].y * inv_t + to->v[3].y * t;
@@ -520,18 +543,23 @@ void MapCmd_LerpLightDef(ScriptCmd *cmd) {
             def->v[2].z = from->v[2].z * inv_t + to->v[2].z * t;
             def->v[2].w = from->v[2].w * inv_t + to->v[2].w * t;
         }
+
         if (flags & 0x8) {
             def->v[5].x = from->v[5].x * inv_t + to->v[5].x * t;
         }
+
         if (flags & 0x10) {
             def->v[5].y = from->v[5].y * inv_t + to->v[5].y * t;
         }
+
         if (flags & 0x20) {
             def->v[5].z = from->v[5].z * inv_t + to->v[5].z * t;
         }
+
         if (flags & 0x40) {
             def->v[5].w = from->v[5].w * inv_t + to->v[5].w * t;
         }
+
         Map_BuildLights(MapObj_Find(area_id));
     }
 }
@@ -560,6 +588,7 @@ void MapCmd_SetLightDefB(ScriptCmd *cmd) {
         if (v5x != -100.0f) {
             def->v[5].x = v5x;
         }
+
         Map_BuildLights(MapObj_Find(area_id));
     }
 }
@@ -668,10 +697,12 @@ void MapCmd_GetPlayerAreaId(ScriptCmd *cmd) {
         if ((player_map_area != NULL) && (*player_map_area != NULL)) {
             in_area = 1;
         }
+
         area_id = 0;
         if (in_area != 0) {
             area_id = (*player_map_area)->id;
         }
+
         *out = area_id;
     }
 }
@@ -707,10 +738,12 @@ void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd) {
     if (node < 0) {
         return;
     }
+
     area = MapObj_Find(area_id);
     if (!area) {
         return;
     }
+
     state = &area->states[node];
     if (state) {
         state->idle_anim = value;
@@ -727,21 +760,26 @@ MapPartState *MapCmd_FindPartState(s32 area_id, s32 id) {
     if (area == NULL) {
         return NULL;
     }
+
     part = area->parts;
     state = area->part_states;
     for (i = 0; i < area->part_count; i++) {
         if (part == NULL) {
             return NULL;
         }
+
         if (state == NULL) {
             return NULL;
         }
+
         if (part[0].id == id) {
             return state;
         }
+
         part++;
         state++;
     }
+
     return NULL;
 }
 
@@ -792,9 +830,11 @@ void MapCmd_PlaySeOnObject(ScriptCmd *cmd) {
                 area_slot = map_areas[0];
             }
         }
+
         if (map_areas[1] && *map_areas[1] && *map_areas[1] == area) {
             area_slot = map_areas[1];
         }
+
         if (area_slot) {
             node = MapObj_FindEntryIndex(cmd->args[3].v.uc, cmd->args[4].v.us);
             if (node >= 0) {
@@ -839,6 +879,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
     if (area == 0) {
         return;
     }
+
     if (map_areas[0]) {
         MapObjArea *area0 = *map_areas[0];
 
@@ -846,20 +887,25 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
             area_slot = map_areas[0];
         }
     }
+
     if (map_areas[1] && *map_areas[1] && *map_areas[1] == area) {
         area_slot = map_areas[1];
     }
+
     if (area_slot == 0) {
         return;
     }
+
     node = MapObj_FindEntryIndex(cmd->args[2].v.uc, cmd->args[3].v.us);
     if (node < 0) {
         return;
     }
+
     frame = Mdl_GetFrameData(((MapObjState *)((s8 *)area->states + node * 0x80))->model);
     if (frame == 0) {
         return;
     }
+
     channel = Snd_PlaySeAtHandle(cmd->args[0].v.i, cmd->args[1].v.i, area_slot,
             (s8 *)&frame->bones[1].m.m[3] - (s8 *)area);
     radius.a = cmd->args[4].v.f;
@@ -1004,11 +1050,14 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
     } else {
         *out = 1;
     }
+
     mode = mode_arg;
     if (mode < 0 || mode >= 2) {
         *out = 0;
+
         return;
     }
+
     switch (kind) {
     case 0:
         switch (mode) {
@@ -1019,6 +1068,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
                 map_busy_count--;
                 *out = 1;
             }
+
             break;
         case 1:
             if (map_busy_count >= 0xFF) {
@@ -1027,8 +1077,10 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
                 map_busy_count++;
                 *out = 1;
             }
+
             break;
         }
+
         break;
     case 1:
         switch (mode) {
@@ -1039,6 +1091,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
                 map_busy_count--;
                 *out = 1;
             }
+
             break;
         case 1:
             if (map_busy_count != 0) {
@@ -1047,8 +1100,10 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
                 map_busy_count++;
                 *out = 1;
             }
+
             break;
         }
+
         break;
     case 2:
         switch (mode) {
@@ -1061,13 +1116,16 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
                 map_busy_count++;
                 *out = 1;
             }
+
             break;
         }
+
         break;
     default:
         *out = 0;
         break;
     }
+
     if (map_busy_count == 0) {
         Game_SetBusy(0);
     } else if (map_busy_count > 0) {
@@ -1119,8 +1177,10 @@ void MapCmd_GetEnemyPosition(ScriptCmd *cmd) {
         *out_x = 0.0f;
         *out_y = 0.0f;
         *out_z = 0.0f;
+
         return;
     }
+
     Enemy_CopyPosition(enemy, &pos);
     *out_x = pos.x;
     *out_y = pos.y;
@@ -1171,15 +1231,19 @@ void MapCmd_RequestEvent(ScriptCmd *cmd) {
     if (kind == 1) {
         Game_TryRequestEvent(0xA);
     }
+
     if (kind == 2) {
         Game_TryRequestEvent(0x1F);
     }
+
     if (kind == 3) {
         Game_TryRequestEvent(0x80);
     }
+
     if (kind == 4) {
         Game_TryRequestEvent(0x81);
     }
+
     if (kind == 0xF) {
         Game_TryRequestEvent(0x25);
     }
@@ -1204,12 +1268,15 @@ void MapCmd_SetRespawn(ScriptCmd *cmd) {
                     if (cmd->args[2].v.uc) {
                         area->respawn_enabled[word] |= bit;
                         area->respawn_held[word] &= ~bit;
+
                         return;
                     } else {
                         area->respawn_enabled[word] &= ~bit;
+
                         return;
                     }
                 }
+
                 i++;
                 spawn++;
             } while (i < area->spawn_count);
@@ -1264,6 +1331,7 @@ void MapCmd_Random(ScriptCmd *cmd) {
     if (value < 0) {
         value = -value;
     }
+
     *out = value;
 }
 
@@ -1342,11 +1410,13 @@ void MapCmd_RollStatusEffect(ScriptCmd *cmd) {
     if (status < 0 || status >= 7) {
         return;
     }
+
     if (mode == 1) {
         rates[status] = 1000000;
     } else {
         rates[status] = rate;
     }
+
     Player_RollStatusEffect(rates);
 }
 
@@ -1473,6 +1543,7 @@ void MapCmd_ConvertIntFloat(ScriptCmd *cmd) {
     if (mode == 0) {
         *int_val = *float_val;
     }
+
     if (mode == 1) {
         *float_val = *int_val;
     }
@@ -1531,6 +1602,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *cmd) {
                 if (alpha < 0.0f || alpha > 255.0f) {
                     return;
                 }
+
                 state->alpha = alpha / 255.0f;
             }
         }
@@ -1552,10 +1624,12 @@ void MapCmd_SetObjectsAlpha(ScriptCmd *cmd) {
                     state->visible = 0;
                     state->finished = 0;
                 }
+
                 if (cmd->args[2].v.uc == 1) {
                     state->visible = 1;
                     state->finished = 0;
                 }
+
                 if (cmd->args[2].v.uc == 2) {
                     state->visible = 1;
                     state->finished = 1;
@@ -1602,6 +1676,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
+
     Mtx_AxisAngle(rot, axis, angle);
     rot[3][0] = mtx[3][0];
     rot[3][1] = mtx[3][1];
@@ -1619,6 +1694,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
+
     MapObj_SetTransform(area_id, id, out_mtx);
 }
 
@@ -1662,6 +1738,7 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
+
     Mtx_AxisAngle(rot, axis, angle);
     sceVu0MulMatrix(mtx, mtx, rot);
     j = 0;
@@ -1675,6 +1752,7 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
         row += 4;
         dst += 4;
     } while (j < 4);
+
     MapObj_SetTransform(area_id, id, out_mtx);
 }
 
@@ -1698,6 +1776,7 @@ void MapCmd_MoveObject(ScriptCmd *cmd) {
             mtx[i][j] = transform[i][j];
         }
     }
+
     mtx[3][0] += x;
     mtx[3][1] += y;
     mtx[3][2] += z;
@@ -1706,6 +1785,7 @@ void MapCmd_MoveObject(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
+
     MapObj_SetTransform(area_id, id, out_mtx);
 }
 
@@ -1735,6 +1815,7 @@ void MapCmd_SetObjectPos(ScriptCmd *cmd) {
             mtx[i][j] = transform[i][j];
         }
     }
+
     mtx[3][0] = x;
     mtx[3][1] = y;
     mtx[3][2] = z;
@@ -1743,6 +1824,7 @@ void MapCmd_SetObjectPos(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
+
     MapObj_SetTransform(area_id, id, out_mtx);
 }
 
@@ -1776,6 +1858,7 @@ void MapCmd_GetObjectPos(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
+
     *out_x = mtx[3][0];
     *out_y = mtx[3][1];
     *out_z = mtx[3][2];
@@ -1796,6 +1879,7 @@ void MapCmd_Vibrate(ScriptCmd *cmd) {
     if (mode == 0) {
         Vibe_StartSmall(scale, amp, base, duration, rate);
     }
+
     if (mode == 1) {
         Vibe_StartLarge(scale, amp, base, duration, rate);
     }
@@ -1926,6 +2010,7 @@ void MapCmd_TestOrMoveItem(ScriptCmd *cmd) {
     if (type == 0) {
         *out = Save_TestItemBit(id);
     }
+
     if (type == 1) {
         *out = 0;
         *out = ItemObj_OffsetAll(id, map_item_id, &v);
@@ -1955,24 +2040,31 @@ void MapCmd_RunAction(ScriptCmd *cmd) {
     if (mode == 2) {
         PlayerData_ClearStatus(param_a);
     }
+
     if (mode == 3) {
         Inventory_AddItem(param_a, param_b);
     }
+
     if (mode == 4) {
         Item_ClearNewFlag(param_a);
     }
+
     if (mode == 5) {
         Msg_Close();
     }
+
     if (mode == 6) {
         Script_SetPartsLight(param_a, param_b, param_c);
     }
+
     if (mode == 7) {
         Snd_PlaySe(param_a, param_b);
     }
+
     if (mode == 8) {
         SndCh_Stop(param_a);
     }
+
     if (mode == 9) {
         MapSheet_Open(param_a);
     }
@@ -1987,22 +2079,27 @@ static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light) {
     if (area == NULL) {
         return 0;
     }
+
     part = area->parts;
     state = area->part_states;
     if (light < -1 || light > 31) {
         return 0;
     }
+
     for (i = 0; i < area->part_count; i++, part++, state++) {
         if (part == NULL) {
             return 0;
         }
+
         if (state == NULL) {
             return 0;
         }
+
         if (part->id == id) {
             part->light_index = light;
         }
     }
+
     return 1;
 }
 
@@ -2042,6 +2139,7 @@ void MapCmd_SetSfxPos(ScriptCmd *cmd) {
         MapObj_GetBoneMatrix(area_id, node_area, node, &mtx);
         break;
     }
+
     MapObj_SetSfxMatrix(area_id, sfx_id, &mtx);
 }
 
@@ -2073,6 +2171,7 @@ static inline s32 MapObj_IsActiveInline(MapObjArea **area_ref) {
     } else {
         active = 0;
     }
+
     return active;
 }
 
@@ -2083,10 +2182,12 @@ static inline MapObjArea *MapObj_FindInline(s32 id) {
             (*((MapObjArea ***)&map_areas)[0])->id == id) {
         area = *((MapObjArea ***)&map_areas)[0];
     }
+
     if (MapObj_IsActiveInline(((MapObjArea ***)&map_areas)[1]) &&
             (*((MapObjArea ***)&map_areas)[1])->id == id) {
         area = *((MapObjArea ***)&map_areas)[1];
     }
+
     return area;
 }
 
@@ -2097,11 +2198,13 @@ static inline s32 MapObj_FindSfxInline(MapObjArea *area, s32 key) {
     if (area == 0) {
         return -1;
     }
+
     for (i = 0; i < area->sfx_count; i++) {
         if (key == area->sfx_entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -2125,10 +2228,12 @@ static inline MapObjArea *MapObj_FindInlineB(s32 id) {
     if (MapObj_IsActiveInline(area_ref) && (*area_ref)->id == id) {
         area = *area_ref;
     }
+
     if (MapObj_IsActiveInline(((MapObjArea ***)&map_areas)[1]) &&
             (*((MapObjArea ***)&map_areas)[1])->id == id) {
         area = *((MapObjArea ***)&map_areas)[1];
     }
+
     return area;
 }
 
@@ -2138,11 +2243,13 @@ static inline s32 MapObj_FindSfxInlineB(MapObjArea *area, s32 key) {
     if (area == 0) {
         return -1;
     }
+
     for (i = 0; i < area->sfx_count; i++) {
         if (key == area->sfx_entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -2190,9 +2297,9 @@ void MapCmd_GetSfxScale(ScriptCmd *cmd) {
     }
 }
 
-s8 *script_map_ptrs[0x20] = { (s8 *)lz_bss_00486940,
-    (s8 *)lz_bss_00486900, (s8 *)&input_ports[0].right_x,
-    (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons, (s8 *)trigger_item };
+s8 *script_map_ptrs[0x20] = { (s8 *)lz_bss_00486940, (s8 *)lz_bss_00486900,
+    (s8 *)&input_ports[0].right_x, (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons,
+    (s8 *)trigger_item };
 
 ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, MapCmd_GetSfxScale,
     MapCmd_SetSfxScale, MapCmd_SetSfxAlpha, MapCmd_SetSfxTransform, MapCmd_SetSfxPos,

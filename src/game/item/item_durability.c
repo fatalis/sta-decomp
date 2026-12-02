@@ -13,6 +13,7 @@ s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock) {
         } else {
             return 0;
         }
+
         if (ratio <= 0.2f || Inventory_GetEntry(item_id)->durability < 5) {
             return 1;
         }
@@ -24,9 +25,11 @@ s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock) {
         } else {
             return 0;
         }
+
         if (ratio <= 0.2f || Inventory_GetSlot(item_id)->durability < 5) {
             return 1;
         }
     }
+
     return 0;
 }

@@ -10,8 +10,10 @@ void __malloc_lock(struct _reent *ptr) {
 
     if (lock_owner == id) {
         lock_count++;
+
         return;
     }
+
     WaitSema(__malloc_sema);
     lock_owner = id;
     lock_count++;

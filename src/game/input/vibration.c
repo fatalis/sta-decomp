@@ -12,6 +12,7 @@ static inline Vibration *Vibe_FindFree(void) {
             return &vibe_state.ch[i];
         }
     }
+
     return NULL;
 }
 
@@ -77,22 +78,27 @@ void Vibe_Update(s32 on, f32 dt) {
             }
         }
     }
+
     if (acc[0] < 0.0f) {
         acc[0] = 0.0f;
     }
+
     if (acc[1] < 0.0f) {
         acc[1] = 0.0f;
     }
+
     if (!vibe_state.flags.f.b1 && vibe_state.flags.f.b0) {
         if (Vibe_IsRunning()) {
             Pad_SetRumbleSmall(0, 0, (s32)acc[0]);
         } else {
             Pad_SetRumbleSmall(0, 0, 0);
         }
+
         level = (f32)(s32)acc[1] / 255.0f;
         if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
+
         Pad_SetRumble(0, 0, 255.0f * powf(level, 0.5f));
     }
 }
@@ -105,9 +111,11 @@ void Vibe_Enable(s32 on) {
         } else {
             Pad_SetRumbleSmall(0, 0, on - on);
         }
+
         if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
+
         Pad_SetRumble(0, 0, 255.0f * powf(0.0f, 0.5f));
     }
 }

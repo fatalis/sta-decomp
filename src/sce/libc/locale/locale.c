@@ -30,16 +30,20 @@ char *_setlocale_r(struct _reent *data, int category, const char *locale) {
     if (locale == 0) {
         goto no_check;
     }
+
     if (strcmp(locale, "C") == 0) {
         goto found;
     }
+
     if (strcmp(locale, "") != 0) {
         return 0;
     }
+
 found:
     data->current_category = category;
     data->current_locale = locale;
 no_check:
+
     return "C";
 }
 

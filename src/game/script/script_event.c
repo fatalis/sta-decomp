@@ -23,9 +23,12 @@ s32 Script_RunEvent(ScriptMgr *mgr, s32 idx) {
         } else {
             slot->wait--;
         }
+
         script_cur_slot = saved_slot;
     }
+
     script_cur_mgr = saved_mgr;
+
     return result;
 }
 
@@ -49,10 +52,13 @@ s32 Script_RunAll(ScriptMgr *mgr) {
             } else {
                 slot->wait--;
             }
+
             script_cur_slot = saved_slot;
         }
     }
+
     script_cur_mgr = saved_mgr;
+
     return 0;
 }
 
@@ -71,6 +77,7 @@ u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner) {
             break;
         }
     }
+
     if (slot == NULL && mgr != NULL) {
         for (j = 0; j < mgr->count; j++) {
             if (mgr->slots[j].event != 0) {
@@ -78,6 +85,7 @@ u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner) {
             }
         }
     }
+
     slot->event = event;
     slot->owner = owner;
     slot->label = Script_FindLabel(mgr, event & 0xFFFF);
@@ -94,6 +102,7 @@ u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner) {
         slot->depth++;
         slot->pc = 0;
     }
+
     return i;
 }
 

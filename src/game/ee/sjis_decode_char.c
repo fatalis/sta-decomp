@@ -11,40 +11,55 @@ u8 *Sjis_DecodeChar(u16 *out, u8 *s) {
     c = *s;
     if (*(s8 *)s == 0) {
         *out = 0;
+
         return 0;
     }
+
     p = s;
     if ((u8)c < 0x81) {
         *out = *p;
+
         return p + 1;
     }
+
     if ((u8)c < 0xA0) {
         p++;
         row = c - 0x81;
         if ((u8)(*p - 0x40) >= 0xBD) {
             return p;
         }
+
         *out = sjis_table_81[row][*p - 0x40];
+
         return p + 1;
     }
+
     if ((u8)c < 0xA1) {
         *out = *p;
+
         return p + 1;
     }
+
     if ((u8)c < 0xE0) {
         /* half-width katakana: U+FF61.. */
         *out = *p - 0x140;
+
         return p + 1;
     }
+
     if ((u8)c < 0xEB) {
         p++;
         row = c - 0xE0;
         if ((u8)(*p - 0x40) >= 0xBD) {
             return p;
         }
+
         *out = sjis_table_e0[row][*p - 0x40];
+
         return p + 1;
     }
+
     *out = *p;
+
     return p + 1;
 }

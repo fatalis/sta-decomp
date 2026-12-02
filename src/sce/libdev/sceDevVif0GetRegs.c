@@ -7,6 +7,7 @@ int sceDevVif0GetRegs(sceDevVif0Cnd *cnd) {
     if (stat != 0 && stat != 1) {
         return 0;
     }
+
     cnd->row[0] = *VIF0_R0;
     cnd->row[1] = *VIF0_R1;
     cnd->row[2] = *VIF0_R2;
@@ -26,5 +27,6 @@ int sceDevVif0GetRegs(sceDevVif0Cnd *cnd) {
     cnd->cycle_length = cycle;
     cnd->write_length = cycle >> 8;
     cnd->mode = *VIF0_MODE;
+
     return 1;
 }

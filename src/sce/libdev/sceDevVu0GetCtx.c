@@ -8,6 +8,7 @@ int sceDevVu0GetCtx(sceDevVu0Cnd *cnd) {
     if (sceDevVu0IsRunning()) {
         return 0;
     }
+
     GET_VI(v, vi16);
     cnd->status = v;
     GET_VI(v, vi17);
@@ -52,5 +53,6 @@ int sceDevVu0GetCtx(sceDevVu0Cnd *cnd) {
     cnd->vi[14] = v;
     GET_VI(v, vi15);
     cnd->vi[15] = v;
+
     return 1;
 }

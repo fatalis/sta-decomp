@@ -10,6 +10,7 @@ DItype __fixunssfdi(SFtype original_a) {
     if (a < 0) {
         return 0;
     }
+
     /* Compute high word of result, as a flonum.  */
     b = (a / HIGH_WORD_COEFF);
     /* Convert that to fixed (but not to DItype!),
@@ -24,5 +25,6 @@ DItype __fixunssfdi(SFtype original_a) {
     } else {
         v += (USItype)a;
     }
+
     return v;
 }

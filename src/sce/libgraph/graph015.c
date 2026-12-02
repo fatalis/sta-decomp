@@ -32,10 +32,13 @@ int sceGsSetDefLoadImage(
         size = (w * h) >> 5;
         break;
     }
+
     if (size > 0x7FFF) {
         scePrintf("sceGsSetDefLoadImage: too big size\r\n");
+
         return 0;
     }
+
     SCE_GIF_CLEAR_TAG(&lp->giftag0);
     lp->giftag0.NLOOP = 4;
     lp->giftag0.NREG = 1;
@@ -53,5 +56,6 @@ int sceGsSetDefLoadImage(
     lp->giftag1.EOP = 1;
     lp->giftag1.FLG = 2;
     __asm__ __volatile__("sync" : : : "memory");
+
     return 6;
 }

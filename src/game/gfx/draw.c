@@ -98,6 +98,7 @@ void Draw_Sprite(SpriteRect *rect) {
         tri.uv[2].x = rect->u0;
         tri.uv[2].y = rect->v1;
     }
+
     Draw_Prim(&tri);
     tri.pos[0].x = rect->x1;
     tri.pos[0].y = rect->y0;
@@ -113,6 +114,7 @@ void Draw_Sprite(SpriteRect *rect) {
         tri.uv[2].x = rect->u0;
         tri.uv[2].y = rect->v1;
     }
+
     Draw_Prim(&tri);
 }
 
@@ -125,12 +127,15 @@ static void Draw_Prim(DrawTri *tri) {
     if (tri->pos[0].z < 0 || tri->pos[0].z > 0xFFFF0) {
         return;
     }
+
     if (tri->pos[1].z < 0 || tri->pos[1].z > 0xFFFF0) {
         return;
     }
+
     if (tri->pos[2].z < 0 || tri->pos[2].z > 0xFFFF0) {
         return;
     }
+
     qw.q = 0;
     prim = tri->prim;
     if (prim & 0x10) {
@@ -285,6 +290,7 @@ static void Draw_Prim(DrawTri *tri) {
         dst[7] = qw;
         dst += 8;
     }
+
     qw.q = 0;
     qw.w[3] = vu1_prim_addr | 0x15000000;
     dst[0] = qw;
@@ -314,6 +320,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
     if ((col >> 24) < 0x80) {
         blend = 1;
     }
+
     ring.c0 = col;
     ring.c1 = col;
     ring.mode = ((u64)blend << 6) | 2;
@@ -324,6 +331,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
         sin_t[i] = sinf(angle);
         cos_t[i] = cosf(angle);
     }
+
     for (i = 0, angle = 0.0f; i < 7; i++, angle += 0.8975979f) {
         if (i != 0) {
             memcpy(&ring, &ring.b, 0x10);
@@ -336,6 +344,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
             ring_start.w = 1.0f;
             Vu0_ProjectToScreen(&ring, &ring_start);
         }
+
         angle2 = 0.8975979f + angle;
         cx = cosf(angle2);
         cy = sinf(angle2);
@@ -350,6 +359,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
             } else {
                 memcpy(&spoke, &spoke.b, 0x10);
             }
+
             spoke_pt.x = ring_pt.x * cos_t[j];
             spoke_pt.y = ring_pt.y * cos_t[j];
             if (length < 0.0f) {
@@ -357,9 +367,11 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
             } else {
                 spoke_pt.z = -sin_t[j];
             }
+
             spoke_pt.w = 1.0f;
             Vu0_ProjectToScreen(&spoke.b, &spoke_pt);
         }
+
         if (length != 0.0f) {
             if (i != 0) {
                 memcpy(&ring2, &ring2.b, 0x10);
@@ -368,6 +380,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
                 ring2_start.z = length;
                 Vu0_ProjectToScreen(&ring2, &ring2_start);
             }
+
             sceVu0CopyVector(&ring2_pt, &ring_pt);
             ring2_pt.z = length;
             Vu0_ProjectToScreen(&ring2.b, &ring2_pt);
@@ -379,6 +392,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
                 } else {
                     memcpy(&spoke, &spoke.b, 0x10);
                 }
+
                 spoke_pt.x = ring2_pt.x * cos_t[j];
                 spoke_pt.y = ring2_pt.y * cos_t[j];
                 if (length < 0.0f) {
@@ -386,6 +400,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
                 } else {
                     spoke_pt.z = ring2_pt.z + sin_t[j];
                 }
+
                 spoke_pt.w = 1.0f;
                 Vu0_ProjectToScreen(&spoke.b, &spoke_pt);
             }
@@ -396,6 +411,7 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
                 } else {
                     memcpy(&spoke, &spoke.b, 0x10);
                 }
+
                 spoke_pt.x = ring_pt.x * cos_t[j];
                 spoke_pt.y = ring_pt.y * cos_t[j];
                 spoke_pt.z = sin_t[j];
@@ -429,12 +445,14 @@ void Draw_DebugCapsule(DrawCapsule *cap) {
     } else {
         sceVu0Normalize(basis[0], basis[0]);
     }
+
     sceVu0OuterProduct(basis[1], basis[2], basis[0]);
     if (sqrtf(sceVu0InnerProduct(basis[1], basis[1])) < 1e-5f) {
         sceVu0CopyVector(basis[0], &axis_y);
     } else {
         sceVu0Normalize(basis[1], basis[1]);
     }
+
     sceVu0MulMatrix(scale_mtx, scale_mtx, basis);
     sceVu0CopyVector(scale_mtx[3], &cap->pos);
     scale_mtx[3][3] = 1.0f;

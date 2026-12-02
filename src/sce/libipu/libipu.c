@@ -26,6 +26,7 @@ void sceIpuStopDMA(sceIpuDmaEnv *env) {
     env->d4chcr = *D4_CHCR;
     while (*IPU_CTRL & 0xF0) {
     }
+
     setD3_CHCR(0);
     env->d3madr = *D3_MADR;
     env->d3qwc = *D3_QWC;
@@ -46,11 +47,14 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env) {
         *D3_QWC = env->d3qwc;
         setD3_CHCR(env->d3chcr | 0x100);
     }
+
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CMD = cmd;
     while (*IPU_CTRL < 0) {
     }
+
     if (madr != 0 && qwc != 0) {
         *D4_MADR = madr;
         *D4_TADR = env->d4tadr;
@@ -66,11 +70,13 @@ int sceIpuSync(int mode, unsigned short timeout) {
     case 0:
         while (*IPU_CTRL < 0) {
         }
+
         r = 0;
         break;
     case 1:
         r = (unsigned)*IPU_CTRL >> 31;
         break;
     }
+
     return r;
 }

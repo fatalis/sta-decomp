@@ -24,8 +24,10 @@ float __pack_f(void *s) {
             fraction >>= 7;
         }
     }
+
     dst.bits.fraction = fraction;
     dst.bits.exp = exp;
     dst.bits.sign = sign;
+
     return dst.value;
 }

@@ -17,8 +17,10 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
     frame = Mdl_GetFrameData(state->model);
     if (state->struck) {
         MapObj_UpdateStatus(area, index, dt, unused);
+
         return;
     }
+
     scale_x = (1.0f / 4096.0f) * u2f(entry->scale_x);
     scale_z = (1.0f / 4096.0f) * u2f(entry->scale_z);
     scale = scale_x < scale_z ? scale_z : scale_x;
@@ -28,15 +30,19 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
         if (!state->b22) {
             state->b22 = 1;
             MapObj_SetAnimFrame(area, index, 0xB, 0, 0.0f, 1.0f);
+
             return;
         }
     } else {
         state->b22 = 0;
     }
+
     if (node->flags.f.b0 && entry->flags.mode == 1 && state->anim_done) {
         MapObj_SetAnimFrame(area, index, 0, 0x80, 0.0f, 1.0f);
+
         return;
     }
+
     MapObj_UpdateIdleAnim(area, dt, index, unused);
 }
 
@@ -48,6 +54,7 @@ static inline MapObjNode *MapObj_SelNodeInline(
     if (state->status && node->flags.f.b3) {
         return &nodes[node->alternate_node_index];
     }
+
     return node;
 }
 
@@ -70,11 +77,13 @@ void MapObj_UpdateStatus(MapObjArea *area, s32 idx, f32 dt, f32 unused) {
         if (state->anim_playing) {
             break;
         }
+
         if (node->flags.f.b7) {
             state->status = 2;
             state->timer = 1.0f;
             break;
         }
+
         state->status = 3;
         state->finished = 1;
         break;
@@ -86,6 +95,7 @@ void MapObj_UpdateStatus(MapObjArea *area, s32 idx, f32 dt, f32 unused) {
             state->finished = 1;
             break;
         }
+
         state->alpha = state->timer;
         break;
     case 3:
@@ -108,18 +118,23 @@ void MapObj_UpdateIdleAnim(MapObjArea *area, f32 dt, u32 i, f32 unused) {
     } else {
         handle = state->model;
     }
+
     if (handle == NULL || *handle == NULL) {
         return;
     }
+
     if ((*handle)->res == NULL || *(*handle)->res == NULL || (*(*handle)->res)->motion_count <= 0) {
         return;
     }
+
     if (!state->idle_anim || entry->flags.mode != 2) {
         return;
     }
+
     if (state->anim_playing) {
         return;
     }
+
     state->timer -= dt;
     if (state->timer <= 0.0f) {
         MapObj_SetAnimFrame(area, i, 0, 0, 0.0f, 1.0f);
@@ -156,6 +171,7 @@ void MapObj_ResetBones(MapObjArea *area) {
         } else {
             handle = state->model;
         }
+
         Mdl_CopyOtherFrame(handle);
     }
 }

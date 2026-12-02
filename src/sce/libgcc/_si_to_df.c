@@ -15,14 +15,17 @@ long long litodp(int arg_a) {
             if (arg_a == (-0x7FFFFFFF) - 1) {
                 return 0xC1E0000000000000LL;
             }
+
             in.fraction.ll = -arg_a;
         } else {
             in.fraction.ll = arg_a;
         }
+
         while (in.fraction.ll < 0x1000000000000000ULL) {
             in.fraction.ll <<= 1;
             in.normal_exp--;
         }
     }
+
     return __pack_d(&in);
 }

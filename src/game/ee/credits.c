@@ -33,6 +33,7 @@ s32 Credits_Load(CreditsFile *file, s32 work) {
             credits_state.step = 40.0f;
             break;
         }
+
         state = &credits_state;
         if (state->file->res_offset != 0) {
             res = (u32 *)((u8 *)state->file + state->file->res_offset);
@@ -46,11 +47,15 @@ s32 Credits_Load(CreditsFile *file, s32 work) {
                     state->tims[i] = tim;
                 }
             }
+
             Credits_Setup();
         }
+
         Credits_SetSpeed(0);
+
         return Credits_Run();
     }
+
     return -1;
 }
 
@@ -67,14 +72,18 @@ loop:
         if (node->hidden == 0) {
             node->draw(node);
         }
+
         node = node->next;
 check:
         if (node != NULL) {
             goto loop;
         }
+
         credits_state.time += credits_state.step;
+
         return credits_state.file->length < (u32)credits_state.time;
     }
+
     return -1;
 }
 
@@ -82,8 +91,10 @@ void Credits_SetSpeed(u32 speed) {
     if (speed > 8) {
         speed = 8;
     }
+
     credits_state.speed = speed;
 }
+
 void Credits_Nop(void) {}
 
 void Credits_Setup(void) {
@@ -120,6 +131,7 @@ s32 Credits_Run(void) {
         if (node == NULL) {
             break;
         }
+
         switch (entries[i].type) {
         case 2:
             Credits_InitImageNode(node);
@@ -129,6 +141,7 @@ s32 Credits_Run(void) {
             Credits_InitTextNode(node);
             break;
         }
+
         if (credits_state.nodes == NULL) {
             credits_state.nodes = node;
         } else {
@@ -136,12 +149,15 @@ s32 Credits_Run(void) {
             while (last->next != NULL) {
                 last = last->next;
             }
+
             last->next = node;
         }
     }
+
     if (credits_state.nodes == NULL) {
         return -1;
     }
+
     return 0;
 }
 
@@ -151,8 +167,10 @@ CreditsNode *Credits_AllocNode(CreditsEntry *entry) {
     if (!node) {
         return NULL;
     }
+
     memset(node, 0, sizeof(CreditsNode));
     node->entry = entry;
+
     return node;
 }
 
@@ -162,6 +180,8 @@ void *Credits_Alloc(s32 size, s32 align) {
     if (align != 0) {
         ptr = AlignUpB(ptr, 0x10);
     }
+
     credits_state.heap = ptr + size;
+
     return (void *)ptr;
 }

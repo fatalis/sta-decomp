@@ -23,11 +23,13 @@ f32 PointLight_CalcIntensity(PointLight *light) {
     if (facing_dot < 0.0f) {
         return 0.0f;
     }
+
     weight *= facing_dot / (1.0f + facing);
     dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
     if (light->pos[3] < dist) {
         return 0.0f;
     }
+
     weight *= powf(1.0f - dist / light->pos[3], light->exponent);
     point_light_state.sum[0] += light->alpha * weight;
     point_light_state.sum[1] += light->r * weight;
@@ -35,6 +37,7 @@ f32 PointLight_CalcIntensity(PointLight *light) {
     point_light_state.sum[3] += light->b * weight;
     point_light_state.sum[4] += light->radius * weight;
     point_light_state.sum[5] += light->angle_step * weight;
+
     return weight;
 }
 
@@ -64,6 +67,7 @@ void PointLight_Update(void *view) {
             }
         }
     }
+
     if (count) {
         inv = 1.0f / total;
         point_light_state.blend.alpha = point_light_state.sum[0] * inv;
@@ -81,6 +85,7 @@ void PointLight_Update(void *view) {
         point_light_state.blend.radius = point_light_state.sum[4] * inv;
         point_light_state.blend.angle_step = point_light_state.sum[5] * inv;
     }
+
     ScreenFx_SetRadialBlur(point_light_state.blend.alpha, point_light_state.blend.r,
             point_light_state.blend.g, point_light_state.blend.b, point_light_state.blend.radius,
             point_light_state.blend.angle_step);
@@ -119,11 +124,13 @@ s32 PointLight_Add(s32 group, Vec *pos, f32 reach, f32 facing, f32 intensity, f3
             goto found;
         }
     }
+
     id = -1;
 found:
     if (id == -1) {
         return id;
     }
+
     light = &point_light_state.lights[(u32)id >> 5][id & 31];
     sceVu0CopyVector(light->pos, pos);
     light->pos[3] = reach;
@@ -138,6 +145,7 @@ found:
     light->radius = radius;
     light->angle_step = angle_step;
     point_light_state.count[group]++;
+
     return id;
 }
 

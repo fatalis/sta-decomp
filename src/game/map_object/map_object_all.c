@@ -39,6 +39,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         if (!area->flags.f.b4) {
             MapObj_RestoreState(area, i);
         }
+
         sel_state = &area->states[i];
         sel_entry = &area->entries[i];
         nodes = area->nodes;
@@ -49,12 +50,14 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         } else {
             handle = sel_state->model;
         }
+
         model = *handle;
         res = model->res;
         sceVu0CopyVector(&model->root_offset, &area->offset);
         if (area->moved_frames != 0) {
             state->refresh_frames = 2;
         }
+
         MapObj_CheckProximity(entry, state, area->id, i);
         switch (node->type) {
         case 0:
@@ -66,6 +69,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             if (auto_state->b22) {
                 break;
             }
+
             if (auto_entry->flags.b6 == 2) {
                 frame = Mdl_GetFrameData(auto_state->model);
                 Player_GetFootPos(&player_pos);
@@ -76,6 +80,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
                     break;
                 }
             }
+
             MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             break;
         case 2:
@@ -85,6 +90,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             if (!area->states[i].b21) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
+
             break;
         case 4:
             MapObj_UpdateNearTrigger(area, i, dt, 0.0f);
@@ -93,8 +99,10 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             if (!area->states[i].b27) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
+
             break;
         }
+
         if ((entry->unk_25.f.b0 || (!entry->unk_25.f.b0 && state->visible && state->drawn)) &&
                 (*res)->motion_count != 0 && state->anim_playing) {
             length = Mdl_GetMotionLength(*res, model->motion);
@@ -104,10 +112,12 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             } else {
                 model->frame += dt * model->speed;
             }
+
             anim_done = state->anim_done;
             if (!anim_done && state->visible) {
                 run_events = 1;
             }
+
             if (state->anim_loop) {
                 if (state->anim_reverse) {
                     if (model->frame < 0.0f) {
@@ -122,6 +132,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
                 if (anim_done) {
                     state->anim_playing = 0;
                 }
+
                 if (state->anim_reverse) {
                     if (model->frame < 0.0f) {
                         model->frame = 0.0f;
@@ -134,18 +145,22 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
                     }
                 }
             }
+
             Mdl_AnimateAll(model, model->motion, model->frame);
             state->refresh_frames = 2;
         }
+
         if (state->refresh_frames) {
             Mdl_UpdateBoneMatricesCur(model, state);
             state->refresh_frames--;
         }
+
         if (run_events) {
             map_obj_event_area = area;
             Mdl_RunMotionEvents(
                     model, model->motion, model->frame, model->prev_frame, MapObj_OnMotionEvent);
         }
+
         frame = Mdl_GetFrameData(handle);
         if (!state->finished && state->visible && !state->status && node->flags.f.b6) {
             sceVu0CopyVector(&state->unk_70, &node->unk_20);
@@ -153,6 +168,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             sceVu0ApplyMatrix(&state->unk_70, &frame->bones[1].m, &state->unk_70);
             state->unk_70.w = node->unk_20.w * state->max_scale;
         }
+
         if (!area->flags.f.b4 && entry->flags.b4 && (effect_id = node->effect_id) != 0) {
             if (Sfx_IsLoaded(effect_id)) {
                 state->sfx = Sfx_Spawn(node->effect_id, 0, 0, 0);
@@ -161,6 +177,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
                         node->effect_id, (*area->res)->file, area->sfx_list, 0, 0, 0);
             }
         }
+
         if (state->sfx != 0) {
             if (node->sfx_mesh < (*res)->mesh_count) {
                 Sfx_SetTransform(state->sfx, &frame->bones[node->sfx_mesh + 1].m);
@@ -169,6 +186,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             }
         }
     }
+
     area->flags.f.b4 = 1;
 }
 
@@ -191,6 +209,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
     } else {
         handle = state->model;
     }
+
     model = *handle;
     res = model->res;
     if ((node->flags.b & 1) && (*res)->motion_count != 0) {
@@ -202,6 +221,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
             state->idle_anim = 1;
         }
     }
+
     saved = MapState_GetField(area->id, i);
     switch (node->type) {
     case 0:
@@ -211,6 +231,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
             MapObj_SetAnimFrame(area, i, 0xB, 1, 0.0f, 1.0f);
             state->b22 = 1;
         }
+
         break;
     case 2:
         if (saved & 1) {
@@ -229,15 +250,18 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
             } else {
                 handle = sel_state->model;
             }
+
             model = *handle;
             MapObj_SetAnimFrame(area, i, 1, 1, 0.0f, 1.0f);
             if (sel_node->flags.f.b7) {
                 state->visible = 0;
             }
+
             if (!(saved & 2)) {
                 MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 0);
             }
         }
+
         break;
     case 3:
         if (saved & 1) {
@@ -247,6 +271,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
                 MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 1);
             }
         }
+
         break;
     case 4:
         state->b22 = 0;
@@ -256,12 +281,15 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
             MapObj_SetAnimFrame(area, i, 0xA, 1, 0.0f, 1.0f);
             state->b27 = 1;
         }
+
         break;
     }
+
     if (state->anim_playing) {
         Mdl_AnimateIntoFrame(model, model->motion, !(gs_dbuff_index != 0), model->frame);
         Mdl_CopyOtherFrame(handle);
     }
+
     state->refresh_frames = 2;
 }
 
@@ -276,22 +304,28 @@ void MapObj_SpawnContainedItem(
     if ((s16)item_id <= 0 || !((s16)item_id < 0x400)) {
         return;
     }
+
     if (map_areas[0] && *map_areas[0] && *map_areas[0] == area) {
         slot = 0;
     }
+
     if (map_areas[1] && *map_areas[1] && *map_areas[1] == area) {
         slot = 1;
     }
+
     if (slot == -1) {
         return;
     }
+
     if (!Inventory_CanObtain(item_id, 0)) {
         return;
     }
+
     Map_DecodeTransform((MapTransform *)entry, &pos, &rot, &scale);
     if (lift) {
         pos.y -= 20.0f;
     }
+
     ItemObj_SpawnFromMap(map_areas[slot], item_id, &pos, &rot, idx);
 }
 
@@ -317,11 +351,13 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
             anim_counts[i] = &area->animations[i].count;
             anim_offsets[i] = &area->animations[i].motion_offset;
         }
+
         Mdl_LoadAnimModels(pool, (*area->res)->file, anim_res, anim_counts, anim_offsets);
         for (i = 0; i < area->animation_count; i++) {
             Mdl_SetTextures(**anim_res[i], area->file, 0);
         }
     }
+
     for (i = 0; i < area->entry_count; i++) {
         entry = &area->entries[i];
         state = &area->states[i];
@@ -345,6 +381,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
             gs_dbuff_index = buf;
             Mdl_UpdateBoneMatricesCur(*state->model, state);
         }
+
         if (node->flags.f.b3 &&
                 area->nodes[node->alternate_node_index].id < area->animation_count) {
             state->alternate_model = Mdl_CreateInstance(

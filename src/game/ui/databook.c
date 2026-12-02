@@ -35,11 +35,13 @@ static inline const char *Msg_GetTextInline(s32 id) {
     if (table == NULL) {
         return NULL;
     }
+
     for (entry = table->entries, i = 0; i < table->hdr.count; i++, entry++) {
         if (entry->id == id) {
             return (const char *)table + entry->text;
         }
     }
+
     return NULL;
 }
 
@@ -47,6 +49,7 @@ static inline TextTable *DbMap_GetTableInline(void) {
     if (dbmap_txm != NULL) {
         return *dbmap_txm;
     }
+
     return NULL;
 }
 
@@ -54,6 +57,7 @@ static inline TextTable *DbChar_GetTableInline(void) {
     if (dbchar_txm != NULL) {
         return *dbchar_txm;
     }
+
     return NULL;
 }
 
@@ -64,12 +68,14 @@ static inline char *DbTable_GetNameInline(TextTable *table, s32 id) {
     if (table == NULL) {
         return (char *)db_empty_text;
     }
+
     entry = table->entries;
     for (i = 0; i < table->hdr.count; i++, entry++) {
         if (entry->id == id) {
             return (char *)table + entry->name;
         }
     }
+
     return (char *)db_empty_text;
 }
 
@@ -80,12 +86,14 @@ static inline char *DbTable_GetTextInline(TextTable *table, s32 id) {
     if (table == NULL) {
         return (char *)db_empty_text;
     }
+
     entry = table->entries;
     for (i = 0; i < table->hdr.count; i++, entry++) {
         if (entry->id == id) {
             return (char *)table + entry->text;
         }
     }
+
     return (char *)db_empty_text;
 }
 
@@ -98,13 +106,16 @@ void Databook_Draw(MenuEvent *ev) {
     } else {
         databook_angle = Approachf(databook_angle, -2.99f, 3.5f);
     }
+
     if (!(databook_angle <= -2.99f)) {
         color.w = 0x80FFFFFF;
         if (databook_tab >= 0) {
             Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + 0x1E), 2, color, 1.0f);
         }
+
         UiAnim_UpdateAll();
     }
+
     Menu_DrawFrame(databook_angle, 1, 3, databook_tab);
 }
 
@@ -118,6 +129,7 @@ static const char *Databook_GetTab(s32 tab) {
     if (tab < 0 || tab > 3) {
         return NULL;
     }
+
     return databook_tab_names[tab];
 }
 
@@ -149,6 +161,7 @@ static void Databook_Update(MenuEvent *ev) {
             UiAnim_SetTarget(3, 1, databook_tab);
         }
     }
+
     if (ev->event == 0x16) {
         cur = databook_tab;
         next = cur;
@@ -171,11 +184,13 @@ static void Databook_Update(MenuEvent *ev) {
             } else if (ev->buttons & 0x40) {
                 next = cur + 1;
             }
+
             next = (next + 3) % 3;
             if (UiAnim_SetTarget(3, 0, cur)) {
                 if (next != databook_tab) {
                     Snd_PlaySe(0x66, ev->se_volume);
                 }
+
                 databook_tab = next;
             }
         }
@@ -190,6 +205,7 @@ DbCharEntry *DbChar_Find(s32 id) {
     if (!dbchar_sta) {
         return NULL;
     }
+
     table = *dbchar_sta;
     entry = table->entries;
     for (i = 0; i < table->hdr.count; i++, entry++) {
@@ -197,6 +213,7 @@ DbCharEntry *DbChar_Find(s32 id) {
             return entry;
         }
     }
+
     return NULL;
 }
 
@@ -212,6 +229,7 @@ TextTable *DbItem_GetTable(void) {
     if (dbitem_txm != NULL) {
         return *dbitem_txm;
     }
+
     return NULL;
 }
 
@@ -241,6 +259,7 @@ s32 DbMap_GetEnemyCount(s32 area) {
             return base[i].total;
         }
     }
+
     return -1;
 }
 
@@ -262,10 +281,13 @@ s32 ItemSort_GetEntry(s32 list, s32 *pos) {
     if (idx < 0) {
         idx = item_menu_lists[list].count - 1;
     }
+
     if (idx > item_menu_lists[list].count - 1) {
         idx = 0;
     }
+
     *pos = idx;
+
     return item_menu_lists[list].items[idx];
 }
 
@@ -280,25 +302,32 @@ void Databook_LoadRes(MemPool *pool) {
     if (dbmap_txm == NULL) {
         Arc_LoadFile(File_HashName("menu/dbmap.txm"), databook_pool, &dbmap_txm, &size);
     }
+
     if (dbchar_txm == NULL) {
         Arc_LoadFile(File_HashName("menu/dbchar.txm"), databook_pool, &dbchar_txm, &size);
     }
+
     if (dbitem_txm == NULL) {
         Arc_LoadFile(File_HashName("menu/dbitem.txm"), databook_pool, &dbitem_txm, &size);
     }
+
     if (help_txm == NULL) {
         Arc_LoadFile(File_HashName("menu/help.txm"), databook_pool, &help_txm, &size);
     }
+
     if (dbchar_sta == NULL) {
         Arc_LoadFile(File_HashName("menu/dbchar.sta"), databook_pool, &dbchar_sta, &size);
     }
+
     if (dbmap_sta == NULL) {
         Arc_LoadFile(File_HashName("menu/dbmap.sta"), databook_pool, &dbmap_sta, &size);
     }
+
     if (itemsort_tbl == NULL) {
         Arc_LoadFile(File_HashName("menu/itemsort.tbl"), databook_pool, &itemsort_tbl, &size);
         item_sort_order = *itemsort_tbl;
     }
+
     if (itemmenu_tbl == NULL) {
         Arc_LoadFile(File_HashName("menu/itemmenu.tbl"), databook_pool, &itemmenu_tbl, &size);
         item_menu_lists = *itemmenu_tbl;
@@ -314,8 +343,10 @@ static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
         t = list->pos - (f32)row;
         databook_tab_pos[row] = t;
         draw->t = t;
+
         return;
     }
+
     databook_tab_pos[row] = -5.0f;
     draw->t = -5.0f;
 }

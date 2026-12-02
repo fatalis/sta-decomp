@@ -7,9 +7,11 @@ static inline ActorCtl *Hud_GetPlayerCtl(void) {
     if (player_actor == 0) {
         return 0;
     }
+
     if (player_actor->body == 0) {
         return 0;
     }
+
     return (ActorCtl *)&player_actor->body->ctl;
 }
 
@@ -36,16 +38,20 @@ void Hud_DrawSplatter(void) {
     if (ctl == 0) {
         return;
     }
+
     if (!Game_IsSplatterEnabled()) {
         return;
     }
+
     for (i = 0, splat = hud_splats; i < 2; i++, splat++) {
         if (splat->delay != 0) {
             continue;
         }
+
         if (splat->life <= 0) {
             continue;
         }
+
         fade = splat->life / 55.0f;
         fade = fade * (fade * fade);
         if (splat->life < 0x38) {
@@ -54,6 +60,7 @@ void Hud_DrawSplatter(void) {
         } else {
             alpha = splat->rgba[3];
         }
+
         color = (u32)alpha << 24 | splat->rgba[2] << 16 | splat->rgba[1] << 8 | splat->rgba[0];
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
@@ -65,6 +72,7 @@ void Hud_DrawSplatter(void) {
                             splat->rgba[1] << 8 | splat->rgba[0],
                     1, 0);
         }
+
         texture = ctl->tex[splat->tex];
         half_w = (s32)(0.5f * ((1 << texture->tex0.TW) * splat->scale_x));
         half_h = (s32)(0.5f * ((1 << texture->tex0.TH) * splat->scale_y));
@@ -78,15 +86,19 @@ void Hud_DrawSplatter(void) {
         if (y0 < top) {
             y0 = (s16)(s32)top;
         }
+
         if (!(y0 <= 224.0f - hud_letterbox)) {
             y0 = (s16)(s32)(224.0f - hud_letterbox);
         }
+
         if (y1 < top) {
             y1 = (s16)(s32)top;
         }
+
         if (!(y1 <= 224.0f - hud_letterbox)) {
             y1 = (s16)(s32)(224.0f - hud_letterbox);
         }
+
         Hud_DrawQuad(x0, y0, x1, y1, color, 1, texture);
     }
 }
@@ -102,6 +114,7 @@ void Hud_UpdateSplatter(void) {
             if (splat->life < splat->drift_start) {
                 splat->y += (f32)splat->life / (f32)splat->drift_start;
             }
+
             splat->life--;
         }
     }
@@ -141,19 +154,24 @@ void Hud_AddSplatter(f32 *pos, s32 kind) {
     if (ctl == 0) {
         return;
     }
+
     if (ctl->in_water) {
         return;
     }
+
     if (!Game_IsSplatterEnabled()) {
         return;
     }
+
     if (kind < 0 || kind == 6 || kind == 8) {
         return;
     }
+
     sceVu0SubVector(&rel, pos, &ctl->body->pos);
     if (!(sqrtf(sceVu0InnerProduct(&rel, &rel)) <= 400.0f)) {
         return;
     }
+
     sceVu0SubVector(&rel, pos, &ctl->body->pos);
     ang = atan2f(-rel.x, -rel.z) - WRAP(ctl->body->rot.y);
     if (fabsf(WRAP(ang)) <= 0.69813174f) {

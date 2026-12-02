@@ -42,14 +42,17 @@ s32 MapObj_UseItem(s16 item_id) {
                             msg.c = i;
                             taken = Event_CheckTrigger(&msg);
                         }
+
                         result |= taken;
                     }
                 }
             }
         }
+
         slot++;
         handle++;
     } while (slot < 2);
+
     return result;
 }
 
@@ -86,6 +89,7 @@ s32 MapObj_Interact(void) {
                             MapState_SetField(area->id, i, 1);
                             MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 1);
                         }
+
                         obj_id = entry->id % 100;
                         area_id = area->id;
                         if (obj_id != 0) {
@@ -100,8 +104,10 @@ s32 MapObj_Interact(void) {
                 }
             }
         }
+
         slot++;
         handle++;
     } while (slot < 2);
+
     return 0;
 }

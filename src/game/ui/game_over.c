@@ -32,6 +32,7 @@ void GameOver_DrawFrame(MenuEvent *ev) {
                 game_over_dim_time = 0x80;
                 game_over_state += 1;
             }
+
             break;
         case 1:
             game_over_text_alpha += 4;
@@ -39,6 +40,7 @@ void GameOver_DrawFrame(MenuEvent *ev) {
                 game_over_text_alpha = 0x80;
                 game_over_state += 1;
             }
+
             break;
         case 2:
             break;
@@ -49,11 +51,13 @@ void GameOver_DrawFrame(MenuEvent *ev) {
             game_over_text_alpha = 0;
         }
     }
+
     col.w = 0x80505050;
     col.b[3] = game_over_text_alpha;
     for (i = 0; i < list->count; i++) {
         Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], GameOverProc_DrawText, col.w);
     }
+
     Text_DrawGlyphs(0);
     Ui_FlushSprites();
 }
@@ -81,6 +85,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) 
             col.c.a = s->color.c.a;
             Text_Draw(s->left, s->top, Msg_GetText(0x4C), 1, col, 1.0f);
         }
+
         if (mode == 0 && game_over_cursor == 0) {
             col.w = 0x80303030;
             col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
@@ -93,6 +98,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) 
             col.c.a = s->color.c.a;
             Text_Draw(s->left, s->top, Msg_GetText(0x4D), 1, col, 1.0f);
         }
+
         if (mode == 0 && game_over_cursor == 1) {
             col.w = 0x80303030;
             col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
@@ -124,6 +130,7 @@ void GameOver_Update(MenuEvent *ev) {
         Snd_StopAll();
         Strm_PlayFile(game_over_adx_path, 0, 0);
     }
+
     if (game_over_state == 2 && ev->event == 0x16) {
         if (!ev->unk_14.f.b0) {
             buttons = ev->buttons;
@@ -147,10 +154,12 @@ void GameOver_Update(MenuEvent *ev) {
                     ev->event = 0x1A;
                     game_over_state = 1;
                 }
+
                 Strm_SetFadeStep(-0x222);
                 Snd_PlaySe(0x67, ev->se_volume);
             }
         }
+
         game_over_cursor_alpha = Approachf(game_over_cursor_alpha, 1.0f, 3.5f);
     }
 }

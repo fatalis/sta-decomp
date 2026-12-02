@@ -27,21 +27,26 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
     if (ctl == 0) {
         return 0;
     }
+
     if (!state->visible) {
         return 0;
     }
+
     if (state->status) {
         return 0;
     }
+
     Player_GetFootPos(player_pos);
     sceVu0SubVector(delta, player_pos, &frame->bones[1].m.m[3]);
     if (!node->unk_13.f.b3) {
         delta[1] = 0.0f;
     }
+
     d = sqrtf(sceVu0InnerProduct(delta, delta));
     if (!(d <= u2f(node->reach))) {
         return 0;
     }
+
     sceVu0CopyMatrix(&mtx, &frame->bones[1].m);
     sceVu0CopyVector(mtx.m[3], &vec_zero);
     mtx.m[3][3] = 1.0f;
@@ -51,6 +56,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
     if (!(d <= PI * u2f(node->unk_0C) / 180.0f)) {
         return 0;
     }
+
     if (!node->flags.f.b6) {
         sceVu0ScaleVector(delta, delta, -1.0f);
         d = atan2f(-delta[0], -delta[2]) - WRAP(ctl->body->rot.y);
@@ -73,6 +79,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
             return 1;
         }
     }
+
     return 0;
 }
 
@@ -91,6 +98,7 @@ s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
             return 1;
         }
     }
+
     actor = ActorList_FirstActive();
     if (actor != NULL) {
         do {
@@ -106,8 +114,10 @@ s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
                     }
                 }
             }
+
             actor = ActorList_NextActive();
         } while (actor != NULL);
     }
+
     return 0;
 }

@@ -30,19 +30,23 @@ void Noise_Eval(Noise *noise, u32 count, f32 *out, f32 x, f32 lo, f32 hi) {
     if (x < lo) {
         x = lo;
     }
+
     if (!(x <= hi)) {
         x = hi;
     }
+
     if (noise->fade_ends != 0) {
         if (x < lo + fade_in) {
             t = (x - lo) / fade_in;
             fade *= (3.0f - 2.0f * t) * (t * t);
         }
+
         if (!(x <= hi - fade_out)) {
             t = (hi - x) / fade_out;
             fade *= (3.0f - 2.0f * t) * (t * t);
         }
     }
+
     pos = x * scale;
     if (noise->fbm != 0) {
         for (i = 0; i < count; i++) {
@@ -87,9 +91,11 @@ f32 Noise_Fbm(f32 x, f32 h, f32 lacunarity, f32 octaves) {
             noise_fbm_norm += noise_fbm_weights[i];
             freq *= lacunarity;
         }
+
         noise_fbm_first = 0;
         noise_fbm_norm = 1.0f / powf(noise_fbm_norm, 0.83f);
     }
+
     sum = 0.0f;
     for (i = 0; i < octaves; i++) {
         f32 weight = noise_fbm_weights[i];
@@ -105,7 +111,9 @@ f32 Noise_Fbm(f32 x, f32 h, f32 lacunarity, f32 octaves) {
         sum += weight * r;
         x *= lacunarity;
     }
+
     sum *= noise_fbm_norm;
+
     return sum;
 }
 
@@ -120,6 +128,7 @@ void Noise_Init(void) {
         for (j = 0; j < 2; j++) {
             noise_grad2[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
         }
+
         inv_len = 1.0f / sqrtf(noise_grad2[i][0] * noise_grad2[i][0] +
                                  noise_grad2[i][1] * noise_grad2[i][1]);
         noise_grad2[i][0] = noise_grad2[i][0] * inv_len;
@@ -127,6 +136,7 @@ void Noise_Init(void) {
         for (j = 0; j < 3; j++) {
             noise_grad3[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
         }
+
         inv_len = 1.0f / sqrtf(noise_grad3[i][0] * noise_grad3[i][0] +
                                  noise_grad3[i][1] * noise_grad3[i][1] +
                                  noise_grad3[i][2] * noise_grad3[i][2]);
@@ -134,17 +144,20 @@ void Noise_Init(void) {
         noise_grad3[i][1] = noise_grad3[i][1] * inv_len;
         noise_grad3[i][2] = noise_grad3[i][2] * inv_len;
     }
+
     while (--i) {
         swap = noise_perm[i];
         noise_perm[i] = noise_perm[j = rand() % 256];
         noise_perm[j] = swap;
     }
+
     for (i = 0; i < 258; i++) {
         noise_perm[256 + i] = noise_perm[i];
         noise_grad1[256 + i] = noise_grad1[i];
         for (j = 0; j < 2; j++) {
             noise_grad2[256 + i][1 - j] = noise_grad2[i][1 - j];
         }
+
         for (j = 0; j < 3; j++) {
             noise_grad3[256 + i][2 - j] = noise_grad3[i][2 - j];
         }

@@ -17,5 +17,6 @@ void *_sbrk_r(struct _reent *ptr, int incr) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

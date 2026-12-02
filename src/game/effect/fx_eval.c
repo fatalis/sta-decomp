@@ -17,22 +17,28 @@ void Fx_EvalEmitterCurves(FxSample *out, FxEmitter *emitter, f32 time) {
     if (emitter->curveMask & 1) {
         Fx_EvalCurve(time, &out->rate, &emitter->rate, mods, keys, loop, len);
     }
+
     if (emitter->curveMask & 2) {
         Fx_EvalCurveVec(time, &out->v[0], &emitter->start_pos, mods, keys, loop, len);
         out->v[0].w = 1.0f;
     }
+
     if (emitter->curveMask & 4) {
         Fx_EvalCurve(time, &out->values[0], &emitter->life, mods, keys, loop, len);
     }
+
     if (emitter->curveMask & 8) {
         Fx_EvalCurveVec(time, &out->v[1], &emitter->start_vel, mods, keys, loop, len);
     }
+
     if (emitter->curveMask & 0x10) {
         Fx_EvalCurve(time, &out->v[0].w, &emitter->spread, mods, keys, loop, len);
     }
+
     if (emitter->curveMask & 0x20) {
         Fx_EvalCurve(time, &out->values[1], &emitter->spread_exp, mods, keys, loop, len);
     }
+
     if (emitter->curveMask & 0x40) {
         Fx_EvalCurve(time, &out->values[2], &emitter->inherit_vel, mods, keys, loop, len);
     }
@@ -51,17 +57,21 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *emitte
     if (n == 0) {
         return 0;
     }
+
     if (emitter->life.v == 0.0f && 0 < node->count) {
         return 0;
     }
+
     if (fx_free_count < n) {
         left = n - fx_free_count;
         n = fx_free_count;
     }
+
     if (Sfx_GetFreeSlots() < n) {
         left += n - Sfx_GetFreeSlots();
         to_spawn = Sfx_GetFreeSlots();
     }
+
     cur = node->head;
     while (cur != 0xFFFF) {
         if (fx_particles[cur].dead) {
@@ -72,6 +82,7 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *emitte
             } else {
                 node->head = next;
             }
+
             ((FxLink *)((u8 *)fx_links + off))->sibling = 0xFFFF;
             cur = next;
         } else {
@@ -79,22 +90,26 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *emitte
             cur = fx_links[cur].sibling;
         }
     }
+
     while (to_spawn != 0) {
         id = Fx_AllocParticle(node->head, emitter->draw.mode.depth_sort);
         if (id == 0xFFFF) {
             left = to_spawn;
             break;
         }
+
         if (Fx_SpawnParticle(id, node_idx, parent, inst, emitter, node, sample) == 0) {
             Fx_FreeParticle(node->head, id, emitter->draw.mode.depth_sort);
             left = to_spawn;
             break;
         }
+
         node->head = id;
         node->count++;
         fx_particles[id].active = 1;
         to_spawn--;
     }
+
     return left;
 }
 
@@ -111,6 +126,7 @@ static inline void Fx_InterpCurveVec(
             *pt -= len;
         }
     }
+
     t = *pt;
     if (n == 0) {
         out->x = curve->v[0];
@@ -133,6 +149,7 @@ static inline void Fx_InterpCurveVec(
                 }
             } while (lo != hi);
         }
+
         if (lo->t == hi->t) {
             out->x = lo->v[0];
             out->y = lo->v[1];
@@ -178,14 +195,17 @@ void Fx_EvalCurveVec(
             } else {
                 Noise_Eval(&noise, 3, noise_out, t, 0.0f, 1000000.0f);
             }
+
             if (mod->f.b4) {
                 noise_out[0] = fabsf(noise_out[0]);
             }
+
             if (mod->f.b5) {
                 out->x *= noise_out[0];
                 out->y *= noise_out[1];
                 out->z *= noise_out[2];
             }
+
             if (mod->f.b6) {
                 out->x += noise_out[0];
                 out->y += noise_out[1];
@@ -199,16 +219,19 @@ void Fx_EvalCurveVec(
             } else {
                 Noise_Eval(&noise, 1, noise_out, t, 0.0f, 1000000.0f);
             }
+
             if (mod->f.b4) {
                 noise_out[0] = fabsf(noise_out[0]);
                 noise_out[1] = fabsf(noise_out[0]);
                 noise_out[2] = fabsf(noise_out[0]);
             }
+
             if (mod->f.b5) {
                 out->x *= noise_out[0];
                 out->y *= noise_out[0];
                 out->z *= noise_out[0];
             }
+
             if (mod->f.b6) {
                 out->x += noise_out[0];
                 out->y += noise_out[0];
@@ -230,6 +253,7 @@ static inline void Fx_InterpCurve(f32 *out, FxCurve *curve, f32 *keys, f32 *pt, 
             *pt -= len;
         }
     }
+
     t = *pt;
     if (n == 0) {
         *out = curve->v;
@@ -249,6 +273,7 @@ static inline void Fx_InterpCurve(f32 *out, FxCurve *curve, f32 *keys, f32 *pt, 
                 }
             } while (lo != hi);
         }
+
         if (lo->t == hi->t) {
             *out = lo->v;
         } else {
@@ -282,6 +307,7 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 l
             noise.idx[2] = seed;
             noise.idx[3] = seed;
         }
+
         noise.fbm = mod->f.b0;
         noise.fade_ends = 0;
         noise.fade_in = 0.0f;
@@ -296,12 +322,15 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 l
         } else {
             Noise_Eval(&noise, 1, &noise_out, t, 0.0f, 1000000.0f);
         }
+
         if (mod->f.b4) {
             noise_out = fabsf(noise_out);
         }
+
         if (mod->f.b5) {
             *out *= noise_out;
         }
+
         if (mod->f.b6) {
             *out += noise_out;
         }

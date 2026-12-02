@@ -17,26 +17,31 @@ s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic) {
             physical += part;
         }
     }
+
     for (i = 3; i < 6; i++) {
         part = u2f(hit->damage[i]) * (200.0f - u2f(resist[i + 2])) / 200.0f;
         if (part > 0.0f) {
             elemental += part;
         }
     }
+
     if (magic) {
         physical *= 0.3f;
     } else {
         elemental *= 0.3f;
     }
+
     total = physical + elemental;
     if (!magic) {
         total *= hit->scale;
     }
+
     if (Player_GetEquipEffect(0xE, &crit_chance, 1, 1)) {
         if (rand() % 100 < crit_chance) {
             total *= 1.5f;
         }
     }
+
     return total;
 }
 
@@ -51,11 +56,13 @@ s32 Combat_SumDamage(u16 *damage, u16 *resist) {
             sum += part;
         }
     }
+
     for (i = 3; i < 6; i++) {
         part = (f32)damage[i] * (200.0f - (f32)resist[i + 2]) / 200.0f;
         if (part > 0.0f) {
             sum += part;
         }
     }
+
     return sum;
 }

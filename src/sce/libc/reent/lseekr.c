@@ -14,5 +14,6 @@ long _lseek_r(struct _reent *ptr, int fd, long pos, int whence) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

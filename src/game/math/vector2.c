@@ -11,8 +11,10 @@ f32 Vec2_Angle(f32 *a, f32 *b) {
     } else {
         r = atanf(dx / dy);
     }
+
     if (dy < 0.0f) {
         r += 3.141592f;
     }
+
     return r;
 }

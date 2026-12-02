@@ -22,12 +22,14 @@ void Fx_RandomInSphere(Vec *out, f32 radius, f32 exponent) {
         z = diameter * Fx_RandomOffset();
         len_sq = x * x + y * y + z * z;
     } while (len_sq > radius_sq + 0.01f);
+
     if (exponent != 1.0f && !(radius <= 0.01f)) {
         scale = powf(sqrtf(len_sq) / radius, exponent);
         x *= scale;
         y *= scale;
         z *= scale;
     }
+
     out->x = x;
     out->y = y;
     out->z = z;
@@ -47,6 +49,7 @@ FxParticle *Fx_GetParent(FxParticle *part) {
     if (idx == 0xFFFF) {
         return NULL;
     }
+
     return &fx_particles[idx];
 }
 
@@ -54,6 +57,7 @@ static inline FxParticle *Fx_ParticleInline(u16 id) {
     if (id == 0xFFFF) {
         return 0;
     }
+
     return &fx_particles[id];
 }
 
@@ -72,6 +76,7 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out) {
         Mtx_AxisAngle(&spin, &axis, part->angle);
         sceVu0MulMatrix(out, out, &spin);
     }
+
     if (part->local) {
         parent = Fx_ParticleInline(part->parent);
         if (parent != 0) {
@@ -79,6 +84,7 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out) {
         } else {
             sceVu0CopyMatrix(&parent_mtx, &part->inst->m);
         }
+
         sceVu0MulMatrix(out, &parent_mtx, out);
     }
 }
@@ -89,6 +95,7 @@ static inline FxParticle *Fx_ParentInline(FxParticle *part) {
     if (idx == 0xFFFF) {
         return 0;
     }
+
     return &fx_particles[idx];
 }
 
@@ -134,11 +141,13 @@ void Fx_GetWorldVel(FxParticle *part, Vec *out) {
             } else {
                 sceVu0CopyVector(&parent2_vel, &parent2->vel);
             }
+
             sceVu0ApplyMatrix(&parent_vel, &parent2_mtx, &parent->vel);
             sceVu0AddVector(&parent_vel, &parent_vel, &parent2_vel);
         } else {
             sceVu0CopyVector(&parent_vel, &parent->vel);
         }
+
         sceVu0ApplyMatrix(out, &parent_mtx, &part->vel);
         sceVu0AddVector(out, out, &parent_vel);
     } else {
@@ -154,6 +163,7 @@ static inline LightTex *LightTex_Find(s32 key) {
             return &light_tex_cache.textures[gs_dbuff_index][i];
         }
     }
+
     return 0;
 }
 
@@ -211,7 +221,9 @@ s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
         *pkt = tag;
         light_tex_calls++;
     }
+
     light_tex_bound = tex;
+
     return 1;
 }
 

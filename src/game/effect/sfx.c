@@ -16,10 +16,12 @@ s32 Sfx_Release(void *ptr) {
     if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[0xFF]) {
         return 0;
     }
+
     Sfx_Free(inst);
     inst->active = 1;
     inst->released = 1;
     inst->stop = 1;
+
     return 1;
 }
 
@@ -39,12 +41,14 @@ void Sfx_Free(FxInstance *inst) {
                         Tex_Release(node->tex);
                         node->tex = NULL;
                     }
+
                     break;
                 case 2:
                     break;
                 }
             }
         }
+
         inst->active = 0;
         inst->visible = 0;
         inst->stop = 0;
@@ -81,8 +85,10 @@ s32 Sfx_SetAttack(FxInstance *inst, Attack *attack) {
     if (!inst) {
         return 0;
     }
+
     inst->attack = *attack;
     inst->has_attack = 1;
+
     return 1;
 }
 
@@ -92,6 +98,7 @@ inline s32 Sfx_PlayerHasBody(void) {
     if (player_actor != NULL && player_actor->body != NULL) {
         result = 1;
     }
+
     return result;
 }
 
@@ -101,6 +108,7 @@ inline s32 sgn(f32 v) {
     if (v < 0.0f) {
         s = -1;
     }
+
     return s;
 }
 
@@ -143,6 +151,7 @@ void Sfx_ReleaseOwned(Actor *actor) {
         if (inst->owner == handle) {
             inst->owner = NULL;
         }
+
         i++;
         inst++;
     } while (i < 0x100);
@@ -154,10 +163,12 @@ Actor *Sfx_GetOwner(FxInstance *inst) {
     if (inst == NULL) {
         return NULL;
     }
+
     owner = inst->owner;
     if (owner != NULL) {
         return *owner;
     }
+
     return NULL;
 }
 
@@ -180,8 +191,10 @@ void Sfx_SetLine(FxInstance *inst, CollSegment *line) {
         if (line) {
             inst->line = *line;
             inst->use_line = 1;
+
             return;
         }
+
         {
             int off = 0;
 
@@ -212,8 +225,10 @@ void Sfx_SetMatrixOrAim(void *ptr, void *src) {
         if (inst->header->aim) {
             Mtx_RotateToward(&inst->m, mtx->m[2].x, mtx->m[2].z);
             sceVu0CopyVector(&inst->m.m[3], &mtx->m[3]);
+
             return;
         }
+
         sceVu0CopyMatrix(&inst->m, mtx);
     }
 }
@@ -227,8 +242,10 @@ void Sfx_SetTransform(FxInstance *inst, Mtx *src) {
             if (inst->header->aim) {
                 Mtx_RotateToward(&inst->m, mtx.m[2].x, mtx.m[2].z);
                 sceVu0CopyVector(&inst->m.m[3], &mtx.m[3]);
+
                 return;
             }
+
             sceVu0CopyMatrix(&inst->m, &mtx);
         }
     }
@@ -245,6 +262,7 @@ void Sfx_OffsetAll(Vec *offset) {
             inst->m.m[3].w = 1.0f;
         }
     }
+
     sceVu0CopyVector(sfx_world_offset, offset);
     for (i = 0; i < fx_particle_max; i++) {
         if (fx_particles[i].active && !fx_particles[i].local) {

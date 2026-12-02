@@ -14,5 +14,6 @@ int _close_r(struct _reent *ptr, int fd) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

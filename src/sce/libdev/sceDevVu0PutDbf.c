@@ -9,5 +9,6 @@ void sceDevVu0PutDbf(int on) {
     } else {
         s &= ~0x8;
     }
+
     CTC2(s, vi28);
 }

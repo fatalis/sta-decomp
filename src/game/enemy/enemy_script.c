@@ -49,10 +49,13 @@ f32 Enemy_GetAngleToPlayer(Actor *actor) {
     if (yaw > PI) {
         yaw -= TWO_PI;
     }
+
     if (yaw < -PI) {
         yaw += TWO_PI;
     }
+
     yaw /= PI;
+
     return yaw;
 }
 
@@ -69,10 +72,13 @@ f32 Enemy_GetYawToPlayer(Actor *actor) {
     if (!(angle <= PI)) {
         angle -= TWO_PI;
     }
+
     if (angle < -PI) {
         angle += TWO_PI;
     }
+
     angle /= PI;
+
     return angle;
 }
 
@@ -81,6 +87,7 @@ f32 Enemy_GetDistToPlayer(Actor *actor) {
 
     Player_CopyPosition(&delta);
     sceVu0SubVector(&delta, &delta, &actor->body->ctl.body->pos);
+
     return sqrtf(sceVu0InnerProduct(&delta, &delta));
 }
 
@@ -157,22 +164,27 @@ u8 EnemyScr_Event2026(
     if (angle > 1.0f) {
         angle = 1.0f;
     }
+
     if (angle < 0.0f) {
         angle = 0.0f;
     }
+
     Script_SetArgU8(H(actor), id, 1, cv(100.0f * angle));
     if (threshold > 1.2f) {
         threshold = 1.2f;
     }
+
     Script_SetArgU8(H(actor), id, 2, cv(100.0f * threshold));
     if (extent > 1.2f) {
         extent = 1.2f;
     }
+
     Script_SetArgU8(H(actor), id, 3, cv(100.0f * extent));
     Script_SetArgU16(H(actor), id, 4, dist);
     Script_SetArgU8(H(actor), id, 5, targeting);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -192,6 +204,7 @@ void EnemyScr_Event2025(Actor *actor, s8 *bias, u32 angle_class, u32 yaw_class, 
     Script_SetArgU8(H(actor), id, 9, range_class);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     bias[0] = Script_GetResultS8(H(actor), id, 0);
     bias[1] = Script_GetResultS8(H(actor), id, 1);
     bias[2] = Script_GetResultS8(H(actor), id, 2);
@@ -215,6 +228,7 @@ u16 EnemyScr_Event2024GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
     Script_SetArgU8(H(actor), query, 0, 0);
     while ((s8)Script_RunEvent(H(actor), query) != 0) {
     }
+
     if ((u8)Script_GetResultU8(H(actor), query, 0) != 0) {
         Script_SetArgU8(H(actor), move, 0, 1);
         Script_SetArgU8(H(actor), move, 1, 1);
@@ -230,19 +244,24 @@ u16 EnemyScr_Event2024GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
         Script_SetArgF32(H(actor), move, 4, Enemy_GetHomePosPtr(actor)->z);
         Script_SetArgF32(H(actor), move, 5, Enemy_GetHomeRotPtr(actor)->y);
     }
+
     while ((s8)Script_RunEvent(H(actor), move) != 0) {
     }
+
     query = (u8)Script_GetResultU8(H(actor), move, 0);
     kinds = EnemyScr_PackMoveInline(query, (u8)Script_GetResultU8(H(actor), move, 1));
     if (out_x) {
         *out_x = Script_GetResultF32(H(actor), move, 3);
     }
+
     if (out_y) {
         *out_y = Script_GetResultF32(H(actor), move, 4);
     }
+
     if (out_z) {
         *out_z = Script_GetResultF32(H(actor), move, 5);
     }
+
     return kinds;
 }
 
@@ -255,12 +274,15 @@ void EnemyScr_Event2023(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_
     Script_SetArgF32(H(actor), h, 2, 0.0f);
     while ((s8)Script_RunEvent(H(actor), h) != 0) {
     }
+
     if (out_mode) {
         *out_mode = Script_GetResultU8(H(actor), h, 0);
     }
+
     if (out_max_step) {
         *out_max_step = Script_GetResultF32(H(actor), h, 1);
     }
+
     if (out_dy) {
         *out_dy = Script_GetResultF32(H(actor), h, 2);
     }
@@ -279,6 +301,7 @@ s32 EnemyScr_Event2021(Actor *actor) {
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -288,6 +311,7 @@ s32 EnemyScr_Event2020(Actor *actor) {
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -306,8 +330,10 @@ void EnemyScr_SendMessage(u8 area_id, u8 spawn_id, u32 sender, u32 value) {
             Script_SetArgU8(H(actor), h, 1, value);
             while ((s8)(s32)(s8)Script_RunEvent(H(actor), h)) {
             }
+
             return;
         }
+
         actor = ActorList_Next(&it);
     }
 }
@@ -329,6 +355,7 @@ void EnemyScr_BroadcastMessage(u8 area_id, u8 group, u32 sender, u32 value) {
                 while ((s8)Script_RunEvent(H(actor), id) != 0) {
                 }
             }
+
             actor = ActorList_Next(&it);
         } while (actor != NULL);
     }
@@ -355,6 +382,7 @@ u32 EnemyScr_Event2016(Actor *actor) {
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -382,12 +410,15 @@ u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1) {
                     Script_SetArgU8(H(actor), id, 3, param1);
                     while ((s8)Script_RunEvent(H(actor), id) != 0) {
                     }
+
                     count += (u8)Script_GetResultU8(H(actor), id, 0);
                 }
             }
+
             actor = ActorList_Next(&it);
         } while (actor != NULL);
     }
+
     return count;
 }
 
@@ -401,6 +432,7 @@ u8 EnemyScr_Event2015(Actor *actor, u32 area_id, u32 param0, u32 param1) {
     Script_SetArgU8(H(actor), id, 3, param1);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -410,6 +442,7 @@ u8 EnemyScr_Event2014(Actor *actor) {
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -423,6 +456,7 @@ u16 EnemyScr_Event2013GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
     Script_SetArgU8(H(actor), query, 0, 0);
     while ((s8)Script_RunEvent(H(actor), query) != 0) {
     }
+
     if ((u8)Script_GetResultU8(H(actor), query, 0) != 0) {
         Script_SetArgU8(H(actor), move, 0, 1);
         Script_SetArgU8(H(actor), move, 1, 1);
@@ -438,19 +472,24 @@ u16 EnemyScr_Event2013GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
         Script_SetArgF32(H(actor), move, 4, Enemy_GetHomePosPtr(actor)->z);
         Script_SetArgF32(H(actor), move, 5, Enemy_GetHomeRotPtr(actor)->y);
     }
+
     while ((s8)Script_RunEvent(H(actor), move) != 0) {
     }
+
     query = (u8)Script_GetResultU8(H(actor), move, 0);
     kinds = EnemyScr_PackMoveInline(query, (u8)Script_GetResultU8(H(actor), move, 1));
     if (out_x) {
         *out_x = Script_GetResultF32(H(actor), move, 3);
     }
+
     if (out_y) {
         *out_y = Script_GetResultF32(H(actor), move, 4);
     }
+
     if (out_z) {
         *out_z = Script_GetResultF32(H(actor), move, 5);
     }
+
     return kinds;
 }
 
@@ -476,6 +515,7 @@ void EnemyScr_Event2011GetWeights(Actor *actor, f32 *out_sight, f32 *out_active,
     Script_SetArgU8(H(actor), h, 4, 100);
     while ((s8)Script_RunEvent(H(actor), h) != 0) {
     }
+
     sight_pct = (u8)Script_GetResultU8(H(actor), h, 0);
     active_pct = (u8)Script_GetResultU8(H(actor), h, 1);
     pct_c = (u8)Script_GetResultU8(H(actor), h, 2);
@@ -484,18 +524,23 @@ void EnemyScr_Event2011GetWeights(Actor *actor, f32 *out_sight, f32 *out_active,
     if (out_sight) {
         *out_sight = sight_pct / 100.0f;
     }
+
     if (out_active) {
         *out_active = active_pct / 100.0f;
     }
+
     if (out_scale_c) {
         *out_scale_c = pct_c / 100.0f;
     }
+
     if (out_scale_d) {
         *out_scale_d = pct_d / 100.0f;
     }
+
     if (out_near) {
         *out_near = near_pct / 100.0f;
     }
+
     if (((u8)Enemy_GetStatus(actor) & 2) && out_sight) {
         *out_sight /= 2.0f;
     }
@@ -545,6 +590,7 @@ void EnemyScr_Event200DGetStats(
     Script_SetArgU8(H(actor), id, 3, 100);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     pct_a = (u8)Script_GetResultU8(H(actor), id, 0);
     pct_b = (u8)Script_GetResultU8(H(actor), id, 1);
     physical_pct = (u8)Script_GetResultU8(H(actor), id, 2);
@@ -552,12 +598,15 @@ void EnemyScr_Event200DGetStats(
     if (out_a) {
         *out_a = u2f(pct_a) / 100.0f;
     }
+
     if (out_b) {
         *out_b = u2f(pct_b) / 100.0f;
     }
+
     if (out_physical) {
         *out_physical = u2f(physical_pct) / 100.0f;
     }
+
     if (out_magic) {
         *out_magic = u2f(magic_pct) / 100.0f;
     }
@@ -571,6 +620,7 @@ void EnemyScr_Event200COnHit(Actor *actor, s32 attacker_type, s32 hp_percent) {
     Script_SetArgU8(H(actor), id, 1, hp_percent);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     Enemy_SetRevealTimer(actor, Enemy_GetRevealTime(actor));
     Enemy_CountHitTaken(actor);
 }
@@ -581,6 +631,7 @@ void EnemyScr_Event200B(Actor *actor, s32 target_type) {
     Script_SetArgU8(*actor->script, h, 0, target_type);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     Enemy_CountHitLanded(actor);
 }
 
@@ -592,6 +643,7 @@ u8 EnemyScr_Event2009Move(Actor *actor, s32 motion) {
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -603,6 +655,7 @@ u8 EnemyScr_Event2005Turn(Actor *actor, s32 motion) {
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -615,6 +668,7 @@ u8 EnemyScr_Event2004Attack(Actor *actor, u8 motion, s32 part) {
     Script_SetArgU8(H(actor), id, 2, (u8)part);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -626,6 +680,7 @@ u8 EnemyScr_Event2003React(Actor *actor, s32 motion) {
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
+
     return Script_GetResultU8(H(actor), id, 0);
 }
 
@@ -635,6 +690,7 @@ u32 EnemyScr_Event2002(Actor *actor) {
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -644,6 +700,7 @@ u8 EnemyScr_Event2001(Actor *actor, s32 target_type) {
     Script_SetArgU8(*actor->script, h, 0, target_type);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
+
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
@@ -662,252 +719,335 @@ void EnemyScr_GetScriptPath(u8 type, u8 *path) {
     if (id == 0x15) {
         sprintf(path, "scr/chr0021_.bin");
     }
+
     if (id == 0x16) {
         sprintf(path, "scr/chr0022_.bin");
     }
+
     if (id == 0x17) {
         sprintf(path, "scr/chr0023_.bin");
     }
+
     if (id == 0x18) {
         sprintf(path, "scr/chr0024_.bin");
     }
+
     if (id == 0x19) {
         sprintf(path, "scr/chr0025_.bin");
     }
+
     if (id == 0x1A) {
         sprintf(path, "scr/chr0026_.bin");
     }
+
     if (id == 0x1B) {
         sprintf(path, "scr/chr0027_.bin");
     }
+
     if (id == 0x1C) {
         sprintf(path, "scr/chr0028_.bin");
     }
+
     if (id == 0x1D) {
         sprintf(path, "scr/chr0029_.bin");
     }
+
     if (id == 0x1E) {
         sprintf(path, "scr/chr0030_.bin");
     }
+
     if (id == 0x1F) {
         sprintf(path, "scr/chr0031_.bin");
     }
+
     if (id == 0x20) {
         sprintf(path, "scr/chr0032_.bin");
     }
+
     if (id == 0x21) {
         sprintf(path, "scr/chr0033_.bin");
     }
+
     if (id == 0x22) {
         sprintf(path, "scr/chr0034_.bin");
     }
+
     if (id == 0x23) {
         sprintf(path, "scr/chr0035_.bin");
     }
+
     if (id == 0x24) {
         sprintf(path, "scr/chr0036_.bin");
     }
+
     if (id == 0x25) {
         sprintf(path, "scr/chr0037_.bin");
     }
+
     if (id == 0x26) {
         sprintf(path, "scr/chr0038_.bin");
     }
+
     if (id == 0x27) {
         sprintf(path, "scr/chr0039_.bin");
     }
+
     if (id == 0x28) {
         sprintf(path, "scr/chr0040_.bin");
     }
+
     if (id == 0x29) {
         sprintf(path, "scr/chr0041_.bin");
     }
+
     if (id == 0x2A) {
         sprintf(path, "scr/chr0042_.bin");
     }
+
     if (id == 0x2B) {
         sprintf(path, "scr/chr0043_.bin");
     }
+
     if (id == 0x2C) {
         sprintf(path, "scr/chr0044_.bin");
     }
+
     if (id == 0x2D) {
         sprintf(path, "scr/chr0045_.bin");
     }
+
     if (id == 0x2E) {
         sprintf(path, "scr/chr0046_.bin");
     }
+
     if (id == 0x2F) {
         sprintf(path, "scr/chr0047_.bin");
     }
+
     if (id == 0x30) {
         sprintf(path, "scr/chr0048_.bin");
     }
+
     if (id == 0x31) {
         sprintf(path, "scr/chr0049_.bin");
     }
+
     if (id == 0x32) {
         sprintf(path, "scr/chr0050_.bin");
     }
+
     if (id == 0x33) {
         sprintf(path, "scr/chr0051_.bin");
     }
+
     if (id == 0x34) {
         sprintf(path, "scr/chr0052_.bin");
     }
+
     if (id == 0x35) {
         sprintf(path, "scr/chr0053_.bin");
     }
+
     if (id == 0x36) {
         sprintf(path, "scr/chr0054_.bin");
     }
+
     if (id == 0x37) {
         sprintf(path, "scr/chr0055_.bin");
     }
+
     if (id == 0x38) {
         sprintf(path, "scr/chr0056_.bin");
     }
+
     if (id == 0x39) {
         sprintf(path, "scr/chr0057_.bin");
     }
+
     if (id == 0x3A) {
         sprintf(path, "scr/chr0058_.bin");
     }
+
     if (id == 0x3B) {
         sprintf(path, "scr/chr0059_.bin");
     }
+
     if (id == 0x3C) {
         sprintf(path, "scr/chr0060_.bin");
     }
+
     if (id == 0x3D) {
         sprintf(path, "scr/chr0061_.bin");
     }
+
     if (id == 0x3E) {
         sprintf(path, "scr/chr0062_.bin");
     }
+
     if (id == 0x3F) {
         sprintf(path, "scr/chr0063_.bin");
     }
+
     if (id == 0x40) {
         sprintf(path, "scr/chr0064_.bin");
     }
+
     if (id == 0x41) {
         sprintf(path, "scr/chr0065_.bin");
     }
+
     if (id == 0x42) {
         sprintf(path, "scr/chr0066_.bin");
     }
+
     if (id == 0x43) {
         sprintf(path, "scr/chr0067_.bin");
     }
+
     if (id == 0x44) {
         sprintf(path, "scr/chr0068_.bin");
     }
+
     if (id == 0x45) {
         sprintf(path, "scr/chr0069_.bin");
     }
+
     if (id == 0x46) {
         sprintf(path, "scr/chr0070_.bin");
     }
+
     if (id == 0x47) {
         sprintf(path, "scr/chr0071_.bin");
     }
+
     if (id == 0x48) {
         sprintf(path, "scr/chr0072_.bin");
     }
+
     if (id == 0x49) {
         sprintf(path, "scr/chr0073_.bin");
     }
+
     if (id == 0x51) {
         sprintf(path, "scr/chr0081_.bin");
     }
+
     if (id == 0x52) {
         sprintf(path, "scr/chr0082_.bin");
     }
+
     if (id == 0x53) {
         sprintf(path, "scr/chr0083_.bin");
     }
+
     if (id == 0x5B) {
         sprintf(path, "scr/chr0091_.bin");
     }
+
     if (id == 0x5C) {
         sprintf(path, "scr/chr0092_.bin");
     }
+
     if (id == 0x5E) {
         sprintf(path, "scr/chr0094_.bin");
     }
+
     if (id == 0x5F) {
         sprintf(path, "scr/chr0095_.bin");
     }
+
     if (id == 0x62) {
         sprintf(path, "scr/chr0098_.bin");
     }
+
     if (id == 0x65) {
         sprintf(path, "scr/chr0101_.bin");
     }
+
     if (id == 0x66) {
         sprintf(path, "scr/chr0102_.bin");
     }
+
     if (id == 0x67) {
         sprintf(path, "scr/chr0103_.bin");
     }
+
     if (id == 0x68) {
         sprintf(path, "scr/chr0104_.bin");
     }
+
     if (id == 0x69) {
         sprintf(path, "scr/chr0105_.bin");
     }
+
     if (id == 0x6B) {
         sprintf(path, "scr/chr0107_.bin");
     }
+
     if (id == 0x6C) {
         sprintf(path, "scr/chr0108_.bin");
     }
+
     if (id == 0x6D) {
         sprintf(path, "scr/chr0109_.bin");
     }
+
     if (id == 0x6E) {
         sprintf(path, "scr/chr0110_.bin");
     }
+
     if (id == 0x76) {
         sprintf(path, "scr/chr0118_.bin");
     }
+
     if (id == 0x77) {
         sprintf(path, "scr/chr0119_.bin");
     }
+
     if (id == 0x78) {
         sprintf(path, "scr/chr0120_.bin");
     }
+
     if (id == 0x7A) {
         sprintf(path, "scr/chr0122_.bin");
     }
+
     if (id == 0x7B) {
         sprintf(path, "scr/chr0123_.bin");
     }
+
     if (id == 0x7C) {
         sprintf(path, "scr/chr0124_.bin");
     }
+
     if (id == 0x7D) {
         sprintf(path, "scr/chr0125_.bin");
     }
+
     if (id == 0x7E) {
         sprintf(path, "scr/chr0126_.bin");
     }
+
     if (id == 0x7F) {
         sprintf(path, "scr/chr0127_.bin");
     }
+
     if (id == 0xBE) {
         sprintf(path, "scr/chr0200_.bin");
     }
+
     if (id == 0xBF) {
         sprintf(path, "scr/chr0200_.bin");
     }
+
     if (id == 0xC0) {
         sprintf(path, "scr/chr0200_.bin");
     }
+
     if (id == 0xC1) {
         sprintf(path, "scr/chr0200_.bin");
     }
+
     if (path != NULL) {
         path[11] = 'B';
     }
@@ -941,13 +1081,16 @@ u8 Enemy_PickRandomWaypoint(MapRoute *route, Vec *pos) {
                         break;
                     }
                 }
+
                 if (j == count) {
                     candidates[count++] = next_wp;
                 }
             }
         }
+
         wp = candidates[(u8)((u32)Rand_Next() % count)];
     }
+
     return wp;
 }
 
@@ -964,6 +1107,7 @@ static inline Vec *Waypoint_GetInline(MapRoute *route, u8 wp) {
     if (route->points[wp].w <= 0.0f) {
         p = 0;
     }
+
     return p;
 }
 
@@ -979,6 +1123,7 @@ static inline u8 Waypoint_IsBetweenInline(MapRoute *route, Vec *pos, u8 from, u8
     if (from == to) {
         return 1;
     }
+
     if (from != 0xFF && to != 0xFF) {
         sceVu0SubVector(&seg, Waypoint_GetInline(route, to), Waypoint_GetInline(route, from));
         sceVu0SubVector(&rel, pos, Waypoint_GetInline(route, from));
@@ -1000,8 +1145,10 @@ static inline u8 Waypoint_IsBetweenInline(MapRoute *route, Vec *pos, u8 from, u8
                 result = 1;
             }
         }
+
         return result;
     }
+
     return 1;
 }
 
@@ -1023,12 +1170,14 @@ u8 Enemy_IsWaypointReachable(MapRoute *route, Vec *origin, Vec *pos, u8 wp) {
         if (route->points[wp].w <= 0.0f) {
             point = NULL;
         }
+
         radius = point->w;
         sceVu0SubVector(&delta, point, &rel);
         if (sqrtf(sceVu0InnerProduct(&delta, &delta)) - radius < 0.0f) {
             inside = 1;
         }
     }
+
     return inside;
 }
 
@@ -1052,9 +1201,12 @@ static inline u8 Waypoint_NextValidInline(MapRoute *route, u8 *it) {
             wp = i++;
             break;
         }
+
         i++;
     }
+
     *it = i;
+
     return wp;
 }
 
@@ -1081,8 +1233,10 @@ u8 Enemy_FindNearestWaypoint(MapRoute *route, Vec *pos) {
             best = i;
             best_dist = dist;
         }
+
         i = Waypoint_NextValidInline(route, &it);
     }
+
     return best;
 }
 
@@ -1090,6 +1244,7 @@ u8 Waypoint_GetLink(MapRoute *route, u8 from, u8 to) {
     if (from == to) {
         return 0xFF;
     }
+
     return route->next[from][to];
 }
 
@@ -1099,6 +1254,7 @@ Vec *Waypoint_Get(MapRoute *route, u8 wp) {
     if (route->points[wp].w <= 0.0f) {
         point = NULL;
     }
+
     return point;
 }
 
@@ -1297,14 +1453,17 @@ void Enemy_PlaceOtherInFront(
                 if (map_areas[0] != NULL) {
                     Enemy_RaycastMapC(*map_areas[0], &hit, &line, 6, 3);
                 }
+
                 if (hit.group_counts == 0 && map_areas[1] != NULL) {
                     Enemy_RaycastMapC(*map_areas[1], &hit, &line, 6, 3);
                 }
+
                 if (hit.group_counts != 0) {
                     sceVu0SubVector(&pos, hit.contact[0], line.start);
                     sceVu0ScaleVector(&pos, &pos, 0.9f);
                     sceVu0AddVector(&pos, &pos, line.start);
                 }
+
                 count = Enemy_GetColliderCount(other);
                 for (i = 0; i < count; i++) {
                     end_ref.p = NULL;
@@ -1313,16 +1472,20 @@ void Enemy_PlaceOtherInFront(
                     if (end_ref.p != NULL) {
                         end_ref.p->w = -100.0f;
                     }
+
                     if (start_ref.p != NULL) {
                         start_ref.p->w = -100.0f;
                     }
                 }
+
                 sceVu0CopyVector(Enemy_GetPositionPtr(other), &pos);
                 sceVu0CopyVector(&other->body->ctl.pos, &pos);
                 yaw_sum = yaw + (Enemy_GetRotationPtr(actor))->y;
                 (Enemy_GetRotationPtr(other))->y = WRAP(yaw_sum);
+
                 return;
             }
+
             other = ActorList_Next(&it);
         } while (other != NULL);
     }
@@ -1380,6 +1543,7 @@ void EnemyCmd_DisableRewards(ScriptCmd *cmd) {
     if (drops_off) {
         Enemy_SetNoDrops(actor, 1);
     }
+
     if (reward_off) {
         Enemy_SetNoReward(actor, 1);
     }
@@ -1466,6 +1630,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
     if (mask == 0) {
         return;
     }
+
     for (i = 0; i < 7; i++) {
         if (mask & (1 << i)) {
             actor->enemy.attack_flags[i] |= 1;
@@ -1476,12 +1641,15 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
             }
         }
     }
+
     if (Enemy_GetUnk0Bit7(actor) != 0) {
         return;
     }
+
     if (Enemy_IsInMotion(actor) != 0) {
         return;
     }
+
     for (i = 0; i < 7; i++) {
         if (mask & 1) {
             ready = 0;
@@ -1496,6 +1664,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
                     }
                 }
             }
+
             if (ready) {
                 roll = (s32)Rand_Range(100);
                 if (roll <= attack->chance) {
@@ -1509,27 +1678,34 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
                 }
             }
         }
+
         mask >>= 1;
         attack++;
     }
+
     if (count) {
         *out = list[(u8)(s32)Rand_Range(count - 1)];
     } else {
         *out = 0xFF;
     }
+
     if (*out == 0xFF) {
         return;
     }
+
     check_line = 1;
     if ((u8)Ent_GetTypeByte(actor) == 0x69) {
         check_line = 0;
     }
+
     if (!check_line) {
         return;
     }
+
     if (!Enemy_IsTargetingPlayer(actor)) {
         return;
     }
+
     sceVu0CopyVector(seg.start, Enemy_GetPositionPtr(actor));
     seg.start[1] -= 100.0f;
     seg.start[3] = 1.0f;
@@ -1539,9 +1715,11 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
     if (map_areas[0]) {
         Enemy_RaycastMapB(*map_areas[0], &hit, &seg, 6, 7);
     }
+
     if (hit.group_counts == 0 && map_areas[1]) {
         Enemy_RaycastMapB(*map_areas[1], &hit, &seg, 6, 7);
     }
+
     if (hit.group_counts) {
         *out = 0xFF;
     }
@@ -1589,6 +1767,7 @@ void EnemyCmd_RunGiveItem(ScriptCmd *cmd) {
         Enemy_CopyRotation(actor, &rot);
         result = Player_StartGiveItem((s16)item_id, (u8)k, &pos, &rot);
     }
+
     if (result == 0) {
         *out = 0;
     } else {
@@ -1606,8 +1785,10 @@ void EnemyCmd_GetItemCount(u16 *cmd) {
     count = Inventory_GetEntry(item_id)->count;
     if (count > 0x80) {
         *out = 0x80;
+
         return;
     }
+
     *out = count;
 }
 
@@ -1636,6 +1817,7 @@ void EnemyCmd_RunReceiveItem(ScriptCmd *cmd) {
         Enemy_CopyRotation(actor, &rot);
         result = Player_StartReceiveItem((s16)item_id, &pos, &rot, 0);
     }
+
     if (result == 0) {
         *out = 0;
     } else {
@@ -1692,6 +1874,7 @@ void EnemyCmd_HealPercent(ScriptCmd *cmd) {
     if (pct > 100) {
         pct = 100;
     }
+
     Enemy_AddHp(actor, hp * pct / 100);
 }
 
@@ -1710,6 +1893,7 @@ void EnemyCmd_SetCameraFocus(ScriptCmd *cmd) {
     if (!(unsigned char)Enemy_HasCameraFocus(actor) && focus) {
         Msg_Close();
     }
+
     Enemy_SetCameraFocus(actor, focus);
 }
 
@@ -1814,12 +1998,15 @@ void EnemyCmd_SetMovement(ScriptCmd *cmd) {
     if (kind != 0xFF) {
         actor->enemy.move_kind = kind;
     }
+
     if ((turn & 0xFF) != 0xFF) {
         actor->enemy.turn_speed = turn;
     }
+
     if (interval & 0xFF) {
         actor->enemy.move_interval = interval;
     }
+
     if (restart != 0) {
         actor->enemy.unk_61 = 0;
         actor->enemy.move_timer = 0;
@@ -1855,13 +2042,16 @@ void EnemyCmd_RestoreHpMp(ScriptCmd *cmd) {
         restored |= 1;
         data->summary.hp = data->summary.hp_max;
     }
+
     if (mask & 2) {
         restored |= 2;
         data->summary.mp = data->summary.mp_max;
     }
+
     if (restored) {
         Player_PlayLevelUpSe(0);
     }
+
     for (i = 0; i < 3; i++) {
         if (restored & (1 << i)) {
             Sfx_Spawn(i + 0x1EA, 0, 1, 0);
@@ -1902,6 +2092,7 @@ void EnemyCmd_GetAreaOffset(ScriptCmd *cmd) {
         if (offset) {
             sceVu0CopyVector(&v, offset);
         }
+
         *out_x = v.x;
         *out_y = v.y;
         *out_z = v.z;
@@ -1918,6 +2109,7 @@ void EnemyCmd_ShowMessage(ScriptCmd *cmd) {
         if (mode == 0) {
             *out = Msg_ShowWrap(msg, 0);
         }
+
         if (mode == 1) {
             *out = Msg_ShowWrap(msg, -1);
         }

@@ -9,5 +9,6 @@ int sceGsSwapDBuff(sceGsDBuff *db, int id) {
     } else {
         ret = sceGsPutDrawEnv(&db->giftag0);
     }
+
     return ret;
 }

@@ -34,6 +34,7 @@ Vec player_position;
 
 Vec *Player_GetPosition(void) {
     Player_GetFootPos(&player_position);
+
     return &player_position;
 }
 

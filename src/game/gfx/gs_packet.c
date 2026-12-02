@@ -89,6 +89,7 @@ void GsPkt_ResetFrame(void) {
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
+
     gs_pkt.tag = gs_pkt.wp;
     gs_pkt.wp += 2;
     if (gs_dbuff_index) {
@@ -106,6 +107,7 @@ void GsPkt_ResetFrame(void) {
         GsPkt_PutRegInline(gs_dbuff.draw0.scissor1, 0x41);
         GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw0.xyoffset1, 0x19);
     }
+
     GsPkt_PutRegInline(0x50000, 0x48);
     GsPkt_PutRegInline(0, 9);
     GsPkt_PutRegInline(0x48, 0x43);
@@ -124,6 +126,7 @@ static inline void GsPkt_PushLayerInline(s32 slot) {
     if (gs_pkt.wp) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.cur = gs_pkt.base + slot;
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
@@ -134,6 +137,7 @@ static inline void GsPkt_PopLayerInline(void) {
     if (gs_pkt.wp) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.depth--;
     gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
     GsPkt_UpdateAltView();
@@ -148,6 +152,7 @@ void GsPkt_DrawFadeRect(s32 color) {
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
+
     gs_pkt.tag = gs_pkt.wp;
     gs_pkt.wp += 2;
     test.d[0] = 0x30000;
@@ -170,6 +175,7 @@ static inline void GsPkt_BeginADInline(void) {
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
+
     gs_pkt.tag = gs_pkt.wp;
     gs_pkt.wp += 2;
 }
@@ -211,6 +217,7 @@ s32 Gfx_SphereInFrustum(Vec *sphere) {
     } else {
         sceVu0ApplyMatrix(pos, &frustum_mtx, pos);
     }
+
     x_pos = pos[0] * frustum_x + *pw * frustum_xw;
     x_neg = pos[0] * -frustum_x + *pw * frustum_xw;
     y_pos = pos[1] * frustum_y + *pw * frustum_yw;
@@ -222,29 +229,37 @@ s32 Gfx_SphereInFrustum(Vec *sphere) {
     if (x_pos + radius < 0.0f) {
         return -1;
     }
+
     if (x_neg + radius < 0.0f) {
         return -1;
     }
+
     if (y_pos + radius < 0.0f) {
         return -1;
     }
+
     if (y_neg + radius < 0.0f) {
         return -1;
     }
+
     if (*pw + radius < 0.0f) {
         return -1;
     }
+
     if (!(*pw - radius <= cull_far)) {
         return -1;
     }
+
     if (!(x_pos - radius <= 0.0f || x_neg - radius <= 0.0f || y_pos - radius <= 0.0f ||
                 y_neg - radius <= 0.0f)) {
         return 0;
     }
+
     if (!(gx_pos - radius <= 0.0f || gx_neg - radius <= 0.0f || gy_pos - radius <= 0.0f ||
                 gy_neg - radius <= 0.0f)) {
         return 1;
     }
+
     return 2;
 }
 
@@ -286,6 +301,7 @@ void GsPkt_BeginADDirect(void) {
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
+
     gs_pkt.tag = gs_pkt.wp;
     gs_pkt.wp += 2;
 }
@@ -314,7 +330,9 @@ void *GsPkt_AllocDirect(s32 qwc) {
         ptr = gs_pkt.next;
         gs_pkt.wp = ptr;
     }
+
     gs_pkt.wp += qwc;
+
     return ptr;
 }
 
@@ -380,6 +398,7 @@ void GsPkt_BeginAD(void) {
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
+
     gs_pkt.tag = gs_pkt.wp;
     gs_pkt.wp += 2;
 }
@@ -396,6 +415,7 @@ void GsPkt_SetLayerRange(s32 layer, s32 slot) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.cur = gs_pkt.base + (0xE - slot + layer * 0x220);
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
@@ -410,6 +430,7 @@ void GsPkt_SetLayerTop(s32 layer) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.cur = gs_pkt.base + (layer * 0x220 + 0xF);
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
@@ -455,7 +476,9 @@ void *GsPkt_Alloc(s32 qwc) {
         ptr = gs_pkt.next;
         gs_pkt.wp = ptr;
     }
+
     gs_pkt.wp += qwc;
+
     return ptr;
 }
 
@@ -476,6 +499,7 @@ void GsPkt_UploadMatrices(void *src_in) {
         dst = gs_pkt.next;
         gs_pkt.wp = dst;
     }
+
     tag.q = 0;
     gs_pkt.wp += 1;
     tag.s.id = 0x30000010;
@@ -503,6 +527,7 @@ void Gfx_BeginFramePacket(void) {
         dst = gs_pkt.next;
         gs_pkt.wp = dst;
     }
+
     gs_pkt.wp += 5;
     tag.q = 0;
     tag.w[0] = 0x30000010;
@@ -517,9 +542,11 @@ void Gfx_BeginFramePacket(void) {
     if (!Game_IsPaused()) {
         gs_packet_sbss_00201F30 += 0.02f;
     }
+
     if (!(gs_packet_sbss_00201F30 <= 1.0f)) {
         gs_packet_sbss_00201F30 -= 1.0f;
     }
+
     gs_packet_bss_002F1120[0] = *(s32 *)&gs_packet_sbss_00201F30;
     gs_packet_bss_002F1120[1] = *(s32 *)&gs_packet_sdata_00201C64;
     gs_packet_bss_002F1120[2] = *(s32 *)&gs_packet_sdata_00201C68;
@@ -532,9 +559,11 @@ void Gfx_BeginFramePacket(void) {
     if (!Game_IsPaused()) {
         gs_packet_sbss_00201F34 += 0.02f;
     }
+
     if (!(gs_packet_sbss_00201F34 <= 1.0f)) {
         gs_packet_sbss_00201F34 -= 1.0f;
     }
+
     gs_packet_bss_002F1130[0] = *(s32 *)&gs_packet_sbss_00201F34;
     gs_packet_bss_002F1130[1] = *(s32 *)&gs_packet_sdata_00201C70;
     gs_packet_bss_002F1130[2] = *(s32 *)&gs_packet_sdata_00201C74;
@@ -597,6 +626,7 @@ static void Gfx_BuildViewMatrices(void) {
         sceVu0MulMatrix(&view_alt, &view_alt, &shift);
         recenter_state = 0;
     }
+
     sceVu0CopyMatrix(&view_mtx, &view);
     sceVu0CopyMatrix(&clip, &frame_view_screen);
     Gfx_ClipProjection(&clip);
@@ -612,6 +642,7 @@ void Gfx_SendPacket(void) {
         sceGsSyncPath(0, 0);
         while (*D1_CHCR & 0x100) {
         }
+
         FlushCache(0);
         *D1_QWC = 0;
         *D1_MADR = 0;
@@ -622,6 +653,7 @@ void Gfx_SendPacket(void) {
         } else {
             gs_pkt.base = gs_pkt.bufs[0];
         }
+
         gs_packet_sent = 1;
     }
 }
@@ -633,10 +665,12 @@ void Gfx_FlipBuffers(void) {
         sceGsSyncPath(0, 0);
         while (*D1_CHCR & 0x100) {
         }
+
         sceGsSyncPath(0, 0);
         Timer_GetTicks();
         while (sceGsSyncV(0) != 1) {
         }
+
         gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (u32)gs_clear_color;
         FlushCache(0);
         sceGsSwapDBuff(&gs_dbuff, gs_dbuff_index);
@@ -658,6 +692,7 @@ static inline void Gfx_InitLayerChain(u32 *p) {
         p[6] = (u32)p;
         p[7] = (u32)(p + 8) & 0x0FFFFFFF;
     }
+
     *(u128 *)p = 0x70000000;
 }
 
@@ -682,6 +717,7 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     sceDmaSend(ch, vu1_program);
     while (*D1_CHCR & 0x100) {
     }
+
     vu1_mesh_setup_addr = (u32)(vu1_mesh_light_tex_entry - 0x4A0) >> 3;
     vu1_mesh_light_tex_addr = (u32)vu1_mesh_light_tex_entry >> 3;
     vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
@@ -707,6 +743,7 @@ void GsPkt_EndLayer(void) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.depth--;
     gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
     entry_idx = gs_pkt.cur - gs_pkt.base;
@@ -715,6 +752,7 @@ void GsPkt_EndLayer(void) {
     } else {
         gs_alt_view = 0;
     }
+
     LightTex_ResetBound();
 }
 
@@ -724,6 +762,7 @@ void GsPkt_PushLayer(s32 slot) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
+
     gs_pkt.cur = gs_pkt.base + slot;
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;

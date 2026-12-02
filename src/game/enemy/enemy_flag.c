@@ -18,12 +18,15 @@ s32 Enemy_GetSpawnGroup(Actor *actor) {
     } else {
         spawn = NULL;
     }
+
     if (spawn != NULL) {
         spawn_b = NULL;
         if (area != NULL) {
             spawn_b = &(*area)->spawns[spawn_idx];
         }
+
         return spawn_b->unk_2F;
     }
+
     return 0;
 }

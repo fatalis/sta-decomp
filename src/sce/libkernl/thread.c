@@ -71,12 +71,14 @@ int InitThread(void) {
     if (kernEventThreadId > 0) {
         return -1;
     }
+
     sm.maxCount = 0xFF;
     sm.initCount = 0;
     kernEventSema = CreateSema(&sm);
     if (kernEventSema < 0) {
         return -1;
     }
+
     th.entry = topThread;
     th.stack = kernEventStack;
     th.stackSize = 0x400;
@@ -86,12 +88,15 @@ int InitThread(void) {
     kernEventThreadId = tid;
     if (tid < 0) {
         DeleteSema(kernEventSema);
+
         return -1;
     }
+
     kernEventRing.ridx = 0;
     kernEventRing.widx = 0;
     StartThread(tid, &kernEventRing);
     ChangeThreadPriority(GetThreadId(), 1);
+
     return kernEventThreadId;
 }
 
@@ -103,13 +108,17 @@ int iWakeupThread(int id) {
     if (r != id) {
         return _iWakeupThread();
     }
+
     if ((unsigned int)r >= 0x100) {
         goto fail;
     }
+
     if (kernEventThreadId != 0) {
         goto post;
     }
+
 fail:
+
     return -1;
 post:
     i = kernEventRing.widx & 0x1FF;
@@ -117,6 +126,7 @@ post:
     kernEventRing.ent[i].code = 0;
     kernEventRing.ent[i].id = r;
     iSignalSema(kernEventSema);
+
     return r;
 }
 
@@ -126,10 +136,13 @@ int iRotateThreadReadyQueue(int id) {
     if ((unsigned int)id >= 0x80) {
         goto fail;
     }
+
     if (kernEventThreadId != 0) {
         goto post;
     }
+
 fail:
+
     return -1;
 post:
     i = kernEventRing.widx & 0x1FF;
@@ -137,6 +150,7 @@ post:
     kernEventRing.ent[i].code = 1;
     kernEventRing.ent[i].id = id;
     iSignalSema(kernEventSema);
+
     return id;
 }
 
@@ -148,13 +162,17 @@ int iSuspendThread(int id) {
     if (r != id) {
         return _iSuspendThread();
     }
+
     if ((unsigned int)r >= 0x100) {
         goto fail;
     }
+
     if (kernEventThreadId != 0) {
         goto post;
     }
+
 fail:
+
     return -1;
 post:
     i = kernEventRing.widx & 0x1FF;
@@ -162,5 +180,6 @@ post:
     kernEventRing.ent[i].code = 2;
     kernEventRing.ent[i].id = r;
     iSignalSema(kernEventSema);
+
     return r;
 }

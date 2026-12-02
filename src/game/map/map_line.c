@@ -23,11 +23,13 @@ s32 Map_LineTest(Vec *start, Vec *end, u8 flags, u8 mask, s32 first_hit, Vec *ou
         } else {
             sceVu0CopyVector(out, capsule_hit.contact[0]);
         }
+
         out->w = 1.0f;
     } else if (capsule_found) {
         sceVu0CopyVector(out, capsule_hit.contact[0]);
     } else if (segment_found) {
         sceVu0CopyVector(out, segment_hit.contact[0]);
     }
+
     return capsule_found || segment_found;
 }

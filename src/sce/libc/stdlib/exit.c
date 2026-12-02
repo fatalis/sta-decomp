@@ -12,8 +12,10 @@ void exit(int code) {
             (*p->fns[n])();
         }
     }
+
     if (_impure_ptr->cleanup) {
         (*(void (*)(struct _reent *))_impure_ptr->cleanup)(_impure_ptr);
     }
+
     _exit(code);
 }

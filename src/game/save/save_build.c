@@ -11,6 +11,7 @@ void Player_SetNewGamePlus(s32 value) {
     if (pd != NULL) {
         pd->summary.new_game_plus = value;
     }
+
     save_data->player.summary.new_game_plus = value;
 }
 
@@ -30,6 +31,7 @@ static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
     } else {
         entry = &save_data->stock[item_id];
     }
+
     return entry;
 }
 
@@ -45,6 +47,7 @@ void Save_InitNewGamePlus(void) {
         memset(&save_map->states[i].items, 0, sizeof(save_map->states[i].items));
         memset(save_map->states[i].fields, 0, sizeof(save_map->states[i].fields));
     }
+
     memset(save_map->area_kills, 0, sizeof(save_map->area_kills));
     save_data->player.summary.new_game_plus = 1;
     save_data->player.summary.location = 10;
@@ -52,11 +55,13 @@ void Save_InitNewGamePlus(void) {
         memset(&pd->inventory[i], 0, sizeof(pd->inventory[i]));
         memset(Inventory_GetSlotInline(i), 0, sizeof(StockEntry));
     }
+
     for (i = 3; i <= 0xB; i++) {
         if ((u32)(i - 4) > 1) {
             Inventory_AddItem(i, 10);
         }
     }
+
     Inventory_AddItem(0x14, 5);
     Inventory_AddItem(0x15, 0x14);
     Inventory_AddItem(0x16, 5);
@@ -68,6 +73,7 @@ void Save_InitNewGamePlus(void) {
             Inventory_AddItem(i, 5);
         }
     }
+
     Inventory_AddItem(0x6A, 1);
     Inventory_AddItem(0x7B, 1);
     Inventory_AddItem(0xE0, 1);
@@ -127,6 +133,7 @@ void Save_BuildGame(SaveData *save) {
             save->map.states[i].items.ids[j] = -1;
         }
     }
+
     save->player.summary.location = 0xFF;
     Inventory_AddItem(0x3, 1);
     Inventory_AddItem(0x4, 7);
@@ -205,7 +212,6 @@ const s8 save_tag_map[0x8] = "MAPa";
 const s8 save_tag_enemy[0x8] = "ENEa";
 const s8 save_tag_item[0x8] = "ITMa";
 const s8 save_tag_stock[0x10] = "SCHa";
-
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 save_build_bss_004A4970[0x10];
 SaveOptions option_image;
@@ -224,7 +230,6 @@ s32 save_build_sdata_00201E18[2] = { 0, 0 };
 void Save_InitOptions(void) {
     Save_BuildOptions(&option_image);
 }
-
 
 void Save_StartNewGame(s32 unused0) {
     Save_BuildGame(&save_image);

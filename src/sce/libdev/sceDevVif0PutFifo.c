@@ -9,8 +9,10 @@ int sceDevVif0PutFifo(void *src, int qwc) {
         if (*VIF0_STAT & 0x10000000) {
             return i;
         }
+
         *VIF0_FIFO = *addr++;
         i++;
     }
+
     return i;
 }

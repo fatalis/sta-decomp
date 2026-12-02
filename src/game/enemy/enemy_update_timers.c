@@ -17,6 +17,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                 time -= 2.0f;
             } while (time >= 2.0f);
         }
+
         actor->enemy.status_pulse = time;
         if (actor->enemy.status & 1) {
             time = actor->enemy.poison_timer + dt;
@@ -27,6 +28,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                     ticks = (u8)(ticks + 3);
                 } while (time >= 3.0f);
             }
+
             actor->enemy.poison_timer = time;
             damage = (u8)ticks;
             if (damage > 0) {
@@ -40,14 +42,17 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                         if (damage > 0) {
                             applied = damage;
                         }
+
                         hp -= applied;
                         max_hp = actor->def->max_hp;
                         if (hp < 0) {
                             hp = 0;
                         }
+
                         if (max_hp < hp) {
                             hp = max_hp;
                         }
+
                         *hp_ptr = (u16)hp;
                         actor->enemy.hp_change = -damage;
                     } else {
@@ -57,12 +62,15 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                         if (hp < 0) {
                             hp = 0;
                         }
+
                         if (max_hp < hp) {
                             hp = max_hp;
                         }
+
                         *hp_ptr = (u16)hp;
                         actor->enemy.hp_change = -remaining;
                     }
+
                     Enemy_StartIdleMotion(actor);
                 }
             }

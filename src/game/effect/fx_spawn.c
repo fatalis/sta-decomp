@@ -13,8 +13,10 @@ static inline f32 Fx_DegToRadB(f32 x) {
     if (x == r) {
     } else {
         r = 0.01745f * x;
+
         return r;
     }
+
     return r;
 }
 
@@ -119,6 +121,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     if (emitter->draw.type == 2 && sfx_mdl_pool.pool->free_count < 2) {
         return 0;
     }
+
     part->accel.x = emitter->accel.v[0];
     part->accel.y = emitter->accel.v[1];
     part->accel.z = emitter->accel.v[2];
@@ -179,6 +182,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
                 SPAWN_IN_SHAPE((&offset), rand_x)
             }
         }
+
         part->pos.w = 1.0f;
         sceVu0CopyMatrix(&part->m, &mtx_identity);
     } else {
@@ -192,12 +196,15 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
             if (!part->at_origin) {
                 SPAWN_IN_SHAPE((&offset2), x)
             }
+
             part->pos.w = 1.0f;
             sceVu0ApplyMatrix(part, inst, part);
             sceVu0CopyMatrix(&part->m, inst);
         }
+
         sceVu0CopyVector(&part->m.m[3], &vec_origin);
     }
+
     part->life = sample->values[0];
     spread_exp = sample->values[1];
     spread_angle = sample->v[1].w;
@@ -211,6 +218,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     if (1.0f != spread_exp && !(spread <= 0.01f)) {
         spread = powf(spread, spread_exp);
     }
+
     spread *= Fx_DegToRadB(spread_angle);
     Mtx_AxisAngle(&spread_mtx, &spread_axis, spread);
     sceVu0ApplyMatrix(&part->vel, &spread_mtx, &sample->v[1]);
@@ -221,6 +229,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
         sceVu0ScaleVector(&inherited, &parent_vel, 0.01f * sample->values[2]);
         sceVu0AddVector(&part->vel, &inherited, &part->vel);
     }
+
     if (emitter->draw.type == 1) {
         part->angle = Fx_DegToRad(part->spin[2]);
         x = 0.0f;
@@ -231,15 +240,18 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     } else {
         part->angle = 0.0f;
     }
+
     if (emitter->proc) {
         FxTable_CallInit(emitter->proc, part);
     }
+
     if (part->local) {
         Fx_GetWorldMatrix(part, &world_mtx);
         sceVu0CopyVector(&part->prev_pos, &world_mtx.m[3]);
     } else {
         sceVu0CopyVector(&part->prev_pos, part);
     }
+
     if (emitter->draw.type == 2) {
         model_inst = Mdl_CreateInstance(&sfx_mdl_pool, node->model, -1, -1);
         fx_model_count++;
@@ -275,12 +287,15 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
                 prim->b11 = 1;
                 Fx_UpdateParticle(part, prim, 0.0f);
             }
+
             prim->c0 = 0;
         }
     }
+
     if (emitter->b2) {
         Attack_TriggerSfxEvent(part, 2);
     }
+
     return 1;
 }
 
@@ -295,33 +310,43 @@ void Fx_EvalShapeCurves(FxShape *out, FxHeader *header, f32 t) {
     if (mask & 0x1) {
         Fx_EvalCurveVec(t, &out->v[0], &header->vecs[0], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x2) {
         Fx_EvalCurveVec(t, &out->v[1], &header->vecs[1], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x4) {
         Fx_EvalCurveVec(t, &out->v[2], &header->vecs[2], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x8) {
         Fx_EvalCurveVec(t, &out->v[3], &header->vecs[3], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x10) {
         Fx_EvalCurveVec(t, &out->v[4], &header->vecs[4], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x20) {
         Fx_EvalCurveVec(t, &out->v[5], &header->vecs[5], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x40) {
         Fx_EvalCurve(t, &out->radius0, &header->values[0], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x80) {
         Fx_EvalCurve(t, &out->radius1, &header->values[1], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x100) {
         Fx_EvalCurve(t, &out->exp0, &header->values[2], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x200) {
         Fx_EvalCurve(t, &out->exp1, &header->values[3], mods, keys, 0, 0.0f);
     }
+
     if (mask & 0x400) {
         Fx_EvalCurve(t, &out->x70, &header->values[4], mods, keys, 0, 0.0f);
     }
@@ -334,17 +359,21 @@ static inline u16 Fx_DueCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emit
     if (rate == 0.0f) {
         return 0;
     }
+
     if (!loop) {
         if (rate <= (f32)emitted) {
             return 0;
         }
+
         if (period < frame) {
             return 0;
         }
     }
+
     if (0.0f < rate && rate <= 1.0f && emitted == 0) {
         return 1;
     }
+
     period_f = period;
     if (rate < period_f) {
         s32 interval = (s32)(period_f / rate);
@@ -356,6 +385,7 @@ static inline u16 Fx_DueCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emit
     } else {
         count = (s32)(rate / period_f);
     }
+
     return count;
 }
 
@@ -376,6 +406,7 @@ void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt) {
     } else {
         sample = &node->sample;
     }
+
     count = Fx_DueCount((s32)(30.0f * inst->time), emitter->period, sample->rate * inst->rate_scale,
             emitter->x7 & 1, (s32)node->emitted);
     node->emitted += (f32)count;
@@ -383,6 +414,7 @@ void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt) {
     if (left) {
         node->emitted -= (f32)left;
     }
+
     if (inst->nodes[node_idx].next != 0) {
         Fx_EmitNodes(inst, inst->nodes[node_idx].next, dt);
     }
@@ -407,6 +439,7 @@ void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt) {
     } else {
         sample = &node->sample;
     }
+
     count = Fx_DueCount((s32)(30.0f * part->time), emitter->period, sample->rate * inst->rate_scale,
             emitter->x7 & 1, part->emitted[depth]);
     part->emitted[depth] += count;
@@ -414,6 +447,7 @@ void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt) {
     if (left) {
         part->emitted[depth] -= left;
     }
+
     if (inst->nodes[node_idx].next != 0) {
         Fx_EmitChildNodes(part, inst->nodes[node_idx].next, depth + 1, dt);
     }

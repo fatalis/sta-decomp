@@ -18,6 +18,7 @@ void Vram_Init(s32 base, s32 size) {
     for (i = 0xFF; i >= 0; i--) {
         tex_slots[i].block = -1;
     }
+
     memset(vram_blocks, 0, sizeof(vram_blocks));
     tex_mgr.used_count = 0;
     tex_mgr.used_head = -1;
@@ -33,6 +34,7 @@ void Vram_Init(s32 base, s32 size) {
         tex_slots[j].next = j + 1;
         tex_slots[j].prev = j - 1;
     }
+
     tex_slots[0xFF].next = 0;
     tex_slots[0].prev = 0xFF;
     tex_mgr.spare_count = 0x100;
@@ -41,6 +43,7 @@ void Vram_Init(s32 base, s32 size) {
         vram_blocks[k].next = k + 1;
         vram_blocks[k].prev = k - 1;
     }
+
     vram_blocks[0xFF].next = 0;
     vram_blocks[0].prev = 0xFF;
     tex_mgr.spare_count--;
@@ -53,6 +56,7 @@ void Vram_Init(s32 base, s32 size) {
             tex_mgr.spare_head = vram_blocks[0].next;
         }
     }
+
     tex_mgr.chain_count++;
     if (tex_mgr.chain_head == -1) {
         tex_mgr.chain_head = 0;
@@ -65,6 +69,7 @@ void Vram_Init(s32 base, s32 size) {
         vram_blocks[vram_blocks[0].prev].next = 0;
         tex_mgr.chain_head = 0;
     }
+
     tex_mgr.hole_count++;
     if (tex_mgr.hole_head == -1) {
         tex_mgr.hole_head = 0;
@@ -77,6 +82,7 @@ void Vram_Init(s32 base, s32 size) {
         vram_blocks[vram_blocks[0].ring_prev].ring_next = 0;
         tex_mgr.hole_head = 0;
     }
+
     tex_mgr.binds = 0;
     tex_mgr.uploads = 0;
     vram_blocks[0].off = tex_mgr.vram_base;

@@ -44,12 +44,14 @@ float atanf(float x) {
             return -atanhi[3] - atanlo[3];
         }
     }
+
     if (ix < 0x3ee00000) {
         if (ix < 0x31000000) {
             if (huge + x > one) {
                 return x;
             }
         }
+
         id = -1;
     } else {
         x = fabsf(x);
@@ -71,6 +73,7 @@ float atanf(float x) {
             }
         }
     }
+
     z = x * x;
     w = z * z;
     s1 = z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] + w * aT[10])))));
@@ -78,6 +81,8 @@ float atanf(float x) {
     if (id < 0) {
         return x - x * (s1 + s2);
     }
+
     z = atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x);
+
     return (hx < 0) ? -z : z;
 }

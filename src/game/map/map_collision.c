@@ -13,6 +13,7 @@ static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 
     if (game_settings.unk_42_4) {
         return 0;
     }
+
     msg->type = type;
     msg->a = obj_id;
     msg->b = area_id;
@@ -25,6 +26,7 @@ static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 
     msg->p = facing;
     msg->h = yaw;
     msg->r = bearing;
+
     return Event_CheckTrigger(msg);
 }
 
@@ -66,6 +68,7 @@ s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
     } else {
         result = 0;
     }
+
     return result;
 }
 
@@ -76,12 +79,15 @@ MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **sta
     if (entry == NULL) {
         return NULL;
     }
+
     if (hit->object != area) {
         return NULL;
     }
+
     if (state != NULL) {
         *state = hit->state;
     }
+
     return entry;
 }
 
@@ -97,10 +103,12 @@ MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit) {
     if (hit->group_counts == 0) {
         return NULL;
     }
+
     res = *area->res;
     if (hit->model != res) {
         return NULL;
     }
+
     base = res->file->addr;
     Mdl_GetSectionPtrs(res, &sections);
     idx = hit->part;
@@ -112,6 +120,7 @@ MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit) {
             result = part;
         }
     }
+
     return result;
 }
 
@@ -135,13 +144,16 @@ static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *r
         for (j = 0; j < max; j++) {
             list[j].object = area;
         }
+
         hit->object = area;
         if (mode >= 0 && count != 0) {
             if (out_count) {
                 *out_count = count;
             }
+
             return;
         }
+
         if (!game_settings.unk_42_4) {
             for (i = 0; i < area->entry_count; i++) {
                 state = &area->states[i];
@@ -165,16 +177,19 @@ static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *r
                                 hit->entry = entry;
                             }
                         }
+
                         for (j = 0; j < found; j++) {
                             (&list[count])[j].object = area;
                             (&list[count])[j].entry = entry;
                             (&list[count])[j].state = state;
                         }
+
                         count += found;
                     }
                 }
             }
         }
+
         if (out_count) {
             *out_count = count;
         }
@@ -185,6 +200,7 @@ void MapColl_QueryHit(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask,
     if (mode < -1) {
         mode = -1;
     }
+
     MapObj_QueryColliders(area, hit, ray, mask, mode, NULL, 0, NULL);
 }
 
@@ -199,21 +215,27 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
     if (area == NULL) {
         return 0;
     }
+
     if (hit == NULL) {
         return 0;
     }
+
     if (line == NULL) {
         return 0;
     }
+
     if (mask == 0) {
         return 0;
     }
+
     if (flags == 0) {
         return 0;
     }
+
     if (!(area->flags.b & 1)) {
         return 0;
     }
+
     ray = *line;
     opts = flags;
     if (opts & 1) {
@@ -225,12 +247,15 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
             }
         }
     }
+
     if (!(opts & 2)) {
         return (s32)hit->group_counts;
     }
+
     if (game_settings.unk_42_4) {
         return (s32)hit->group_counts;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         state = &area->states[i];
         entry = &area->entries[i];
@@ -238,12 +263,15 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
         if (state->status) {
             continue;
         }
+
         if (state->finished) {
             continue;
         }
+
         if (!state->visible) {
             continue;
         }
+
         if (Coll_RayVsModel(hit, *state->model, &ray, mask, 0, node->draw_mode.blend.skip_mesh_0)) {
             sceVu0CopyVector(ray.end, hit->contact[0]);
             hit->object = area;
@@ -254,6 +282,7 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
             }
         }
     }
+
     return (s32)hit->group_counts;
 }
 
@@ -278,33 +307,42 @@ s32 MapColl_RayCast(
     if (game_settings.unk_42_4) {
         return 0;
     }
+
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (entry_idx >= area->entry_count) {
         return 0;
     }
+
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
     if (!node->flags.f.b6) {
         return 0;
     }
+
     if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
+
     if (!Coll_SphereVsSphere(ray, &state->unk_70)) {
         return 0;
     }
+
     if (state->model == NULL || (inst = *state->model) == NULL) {
         return 0;
     }
+
     if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
+
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = res->file->addr;
@@ -312,11 +350,13 @@ s32 MapColl_RayCast(
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
+
     memset(&cur, 0, sizeof(cur));
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];
     }
+
     for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
         mesh_idx = (frame->bones + 1)[i].coll_mesh;
         if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
@@ -343,6 +383,7 @@ s32 MapColl_RayCast(
             }
         }
     }
+
     return found;
 }
 
@@ -367,33 +408,42 @@ s32 MapColl_CapsuleCast(
     if (game_settings.unk_42_4) {
         return 0;
     }
+
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (!(entry_idx < area->entry_count)) {
         return 0;
     }
+
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
     if (!node->flags.f.b6) {
         return 0;
     }
+
     if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
+
     if (!Coll_SegmentVsSphere(endpoints, endpoints + 1, &state->unk_70, 0.0f)) {
         return 0;
     }
+
     if ((model = state->model) == NULL || (inst = *model) == NULL) {
         return 0;
     }
+
     if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
+
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = res->file->addr;
@@ -401,6 +451,7 @@ s32 MapColl_CapsuleCast(
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
+
     for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
         mesh_idx = (frame->bones + 1)[i].coll_mesh;
         if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
@@ -420,6 +471,7 @@ s32 MapColl_CapsuleCast(
             }
         }
     }
+
     return found;
 }
 
@@ -443,34 +495,43 @@ s32 MapColl_SphereCast(
     if (game_settings.unk_42_4) {
         return 0;
     }
+
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (!(entry_idx < area->entry_count)) {
         return 0;
     }
+
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
     if (!node->flags.f.b6) {
         return 0;
     }
+
     if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
+
     radii = state->unk_70.w + sphere->w;
     if (!(Vec_DistSq(sphere, &state->unk_70) <= radii * radii)) {
         return 0;
     }
+
     if (state->model == NULL || (inst = *state->model) == NULL) {
         return 0;
     }
+
     if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
+
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = res->file->addr;
@@ -478,6 +539,7 @@ s32 MapColl_SphereCast(
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
+
     for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
         mesh_idx = (frame->bones + 1)[i].coll_mesh;
         if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
@@ -497,6 +559,7 @@ s32 MapColl_SphereCast(
             }
         }
     }
+
     return found;
 }
 
@@ -518,12 +581,15 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (area->res == NULL || (res = *area->res) == NULL) {
         return 0;
     }
+
     part = area->parts;
     state = area->part_states;
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
@@ -533,11 +599,13 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
+
     memset(&cur, 0, sizeof(cur));
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];
     }
+
     for (i = 0; i < area->part_count; i++, part++, state++) {
         if (part->coll_mesh != -1 && state->flags.f.b0 && !state->flags.f.b1) {
             mesh_idx = (frame->bones + 1)[i].coll_mesh;
@@ -566,5 +634,6 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
             }
         }
     }
+
     return found;
 }

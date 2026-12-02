@@ -36,6 +36,7 @@ void Dma_SprCopy(void *dst_p, const void *src_p, u32 qwc) {
         *D8_CHCR = 0x100;
         Dma_Wait();
     }
+
     *D_PCR = 0xFFFFFC00;
     *D_STAT = 0x200;
     *D9_MADR = src;
@@ -73,6 +74,7 @@ void Dma_SprClear(void *dst_p, u32 size) {
         dst += 0x3000;
         size -= 0x3000;
     }
+
     if (size >= 0x10) {
         qwc = size >> 4;
         *D_PCR = 0xFFFFFC00;

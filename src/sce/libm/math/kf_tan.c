@@ -36,16 +36,19 @@ float __kernel_tanf(float x, float y, int iy) {
             }
         }
     }
+
     if (ix >= 0x3f2ca140) { /* |x|>=0.6744 */
         if (hx < 0) {
             x = -x;
             y = -y;
         }
+
         z = pio4 - x;
         w = pio4lo - y;
         x = z + w;
         y = 0.0;
     }
+
     z = x * x;
     w = z * z;
     r = T[1] + w * (T[3] + w * (T[5] + w * (T[7] + w * (T[9] + w * T[11]))));
@@ -56,8 +59,10 @@ float __kernel_tanf(float x, float y, int iy) {
     w = x + r;
     if (ix >= 0x3f2ca140) {
         v = (float)iy;
+
         return (float)(1 - ((hx >> 30) & 2)) * (v - (float)2.0 * (x - (w * w / (w + v) - r)));
     }
+
     if (iy == 1) {
         return w;
     } else {
@@ -72,6 +77,7 @@ float __kernel_tanf(float x, float y, int iy) {
         GET_FLOAT_WORD(i, t);
         SET_FLOAT_WORD(t, i & 0xfffff000);
         s = (float)1.0 + t * z;
+
         return t + a * (s + t * v);
     }
 }

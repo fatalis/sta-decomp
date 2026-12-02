@@ -23,8 +23,10 @@ void Vec_GetYawPitchBetween(Vec *from, Vec *dir, Vec *to, f32 *out_yaw, f32 *out
         } else if (wrapped < -PI) {
             wrapped += TWO_PI;
         }
+
         *out_yaw = wrapped;
     }
+
     if (out_pitch != NULL) {
         diff = pitch - dir_pitch;
         wrapped = diff - TWO_PI * (s32)(diff / TWO_PI);
@@ -33,6 +35,7 @@ void Vec_GetYawPitchBetween(Vec *from, Vec *dir, Vec *to, f32 *out_yaw, f32 *out
         } else if (wrapped < -PI) {
             wrapped += TWO_PI;
         }
+
         *out_pitch = wrapped;
     }
 }

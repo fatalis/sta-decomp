@@ -35,12 +35,16 @@ static inline void Title_SelectOptionsPortInline(void) {
     title_card_check_step = 0x1E;
     if (title_card1_has_options) {
         SaveSys_SetPort(1);
+
         return;
     }
+
     if (title_card0_has_options) {
         SaveSys_SetPort(0);
+
         return;
     }
+
     title_card_check_step = 0x63;
 }
 
@@ -57,6 +61,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         title_card_retry = 0;
         title_card_start_anyway = 0;
     }
+
     switch (title_card_check_step) {
     case 0:
         title_card_check_step = 1;
@@ -77,6 +82,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         } else {
             title_card_check_delay -= 1.0f;
         }
+
         break;
     case 2:
         if ((Title_GetCardKinds() & 0xF) == 3) {
@@ -84,6 +90,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         } else {
             title_card_check_step = 4;
         }
+
         break;
     case 3:
         cards = Title_ScanCard(0);
@@ -92,6 +99,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
             title_card0_has_saves = (cards & 2) != 0;
             title_card0_has_options = (cards & 4) != 0;
         }
+
         break;
     case 4:
         if ((Title_GetCardKinds() & 0xF0) == 0x30) {
@@ -99,6 +107,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         } else {
             title_card_check_step = 6;
         }
+
         break;
     case 5:
         cards = Title_ScanCard(1);
@@ -107,6 +116,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
             title_card1_has_saves = (cards & 2) != 0;
             title_card1_has_options = (cards & 4) != 0;
         }
+
         break;
     case 6:
         cards = Title_GetCardKinds();
@@ -123,6 +133,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
             if (!SaveSys_GetCardKind(1) && SaveSys_GetFreeClusters(1) < 0x6F) {
                 title_card_msg = 0x84;
             }
+
             if (!SaveSys_GetCardKind(0) && SaveSys_GetFreeClusters(0) < 0x6F) {
                 if (title_card_msg == 0x84) {
                     title_card_msg = 0x87;
@@ -131,8 +142,10 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
                     title_card_msg = 0x83;
                 }
             }
+
             title_card_check_step = 0x14;
         }
+
         break;
     case 10:
         title_card_dialog.on_draw = 0;
@@ -169,10 +182,12 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
             Save_ParseOptions(Menu_GetStateBuf(1));
             title_card_check_step = 0x63;
         }
+
         Menu_SaveOptions();
         if (status == 1) {
             title_card_check_step = 0x63;
         }
+
         break;
     default:
     case 0x63:
@@ -199,6 +214,7 @@ static void Title_ConfirmStartAnyway(MenuEvent *ev) {
         ev->dialog = 2;
         title_card_check_step = 0;
     }
+
     ev->buttons = 0;
 }
 
@@ -249,6 +265,7 @@ void Title_DrawLogo(MenuEvent *ev) {
         } else if (!(title_logo_time < 120.0f)) {
             list->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (title_logo_time - 120.0f) / fade);
         }
+
         Ui_DrawElem(&list->elems[i], &groups[list->elems[i].group]);
     }
 }
@@ -271,6 +288,7 @@ static void Title_StepLogo(MenuEvent *ev) {
             ev->buttons = 0;
             ev->event = 26;
         }
+
         title_logo_time += 1.0f;
         break;
     case 26:
@@ -278,6 +296,7 @@ static void Title_StepLogo(MenuEvent *ev) {
     case 30:
         break;
     }
+
     if (ev->buttons & 8) {
         ev->menu = 4;
         ev->buttons = 0;
@@ -299,6 +318,7 @@ void TitleMenu_Draw(MenuEvent *ev) {
 block_3:
         Menu_ShowSwingLists(4);
     }
+
     UiAnim_UpdateAll();
     Text_DrawGlyphs(0);
 }
@@ -333,16 +353,19 @@ static void TitleMenu_Select(MenuEvent *ev) {
             if (save_check == 0) {
                 return;
             }
+
             if (save_check >= 0 && (save_check & 2)) {
                 title_menu.cursor = 1;
                 title_exit.flags.f.b0 = 1;
             } else {
                 title_exit.flags.f.b0 = 0;
             }
+
             title_menu.state = 1;
             if (title_exit.flags.f.b0) {
                 title_menu.cursor = 1;
             }
+
             SaveSys_SetPort(0);
             UiAnim_SetTarget(0, 1, 0.0f);
         } else {
@@ -350,6 +373,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
             UiAnim_SetTarget(0, 1, 0.0f);
         }
     }
+
     if (title_menu.state == 1) {
         old = cur = title_menu.cursor;
         if (!(title_menu.time <= 30.0f) && (ev->buttons & 0x2008)) {
@@ -361,6 +385,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
                     title_exit.next_menu = 7;
                     title_menu.state = 2;
                 }
+
                 break;
             case 1:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
@@ -369,11 +394,15 @@ static void TitleMenu_Select(MenuEvent *ev) {
                     title_menu.state = 2;
                     Option_SetFirstSetup(1);
                 }
+
                 break;
             }
+
             title_menu.time = 0.0f;
+
             return;
         }
+
         if (ev->buttons & 0x10) {
             cur--;
             ev->buttons &= ~0x10;
@@ -381,21 +410,25 @@ static void TitleMenu_Select(MenuEvent *ev) {
             cur++;
             ev->buttons &= ~0x40;
         }
+
         if (!UiAnim_SetTarget(0, 0, title_menu.cursor)) {
             title_menu.cursor = old;
         } else {
             if (cur != title_menu.cursor) {
                 Snd_PlaySe(0x66, ev->se_volume);
             }
+
             title_menu.cursor = (cur + 2) % 2;
         }
     }
+
     title_menu.time += 1.0f;
     if (title_menu.state == 2) {
         next_menu = title_exit.next_menu;
         if (title_menu.time < 5.0f) {
             return;
         }
+
         ev->menu = next_menu;
         if (title_exit.next_menu == 7) {
             Option_SetFirstSetup(1);
@@ -404,6 +437,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
         } else {
             MenuStack_Push(6);
         }
+
         ev->buttons = 0;
         ev->event = 0x1A;
     }
@@ -422,6 +456,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
         } else {
             title_exit.unk_0 = 0x7F;
         }
+
         title_exit.flags.f.b3 = 0;
         draw = title_menu_draw;
         list.keys = title_menu_ids;
@@ -463,6 +498,7 @@ static s32 Title_CheckSaveData(void) {
             title_save_check_step = 0;
             result = 1;
         }
+
         break;
     case 2:
         if (SaveSys_StartScan(0, 0) == 0) {
@@ -471,6 +507,7 @@ static s32 Title_CheckSaveData(void) {
             title_save_check_step = 0;
             result = 1;
         }
+
         break;
     case 3:
         SaveSys_GetRequest(&status);
@@ -503,6 +540,7 @@ static s32 Title_CheckSaveData(void) {
                 result = 0;
             }
         }
+
         break;
     case 4:
         if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 8) != -1) {
@@ -510,6 +548,7 @@ static s32 Title_CheckSaveData(void) {
         } else {
             result = 1;
         }
+
         break;
     case 5:
         SaveSys_GetRequest(&status);
@@ -520,8 +559,10 @@ static s32 Title_CheckSaveData(void) {
                 if (files.slots[i] == 1 && !(Save_GetSlotInfo(0)[i] != 0) != 0) {
                     intact = 1;
                 }
+
                 any |= intact;
             }
+
             if (any) {
                 title_save_check_step = 0;
                 result = 2;
@@ -536,12 +577,15 @@ static s32 Title_CheckSaveData(void) {
                 }
             }
         }
+
         if (status == 1) {
             result = 1;
             title_save_check_step = 0;
         }
+
         break;
     }
+
     return result;
 }
 
@@ -564,6 +608,7 @@ void Title_StartNewGame(MenuEvent *ev) {
     if (ev->event == 25) {
         title_prologue_pending = 1;
     }
+
     if (ev->event == 22 && !title_prologue_pending) {
         ev->menu = 18;
         ev->buttons = 0;

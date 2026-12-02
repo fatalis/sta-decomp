@@ -43,9 +43,11 @@ void Equip_Draw(MenuEvent *ev) {
     } else {
         equip_menu_fade = Approachf(equip_menu_fade, -2.99f, 3.5f);
     }
+
     if (!equip_menu.list_open) {
         UiAnim_UpdateAll();
     }
+
     if (!(equip_menu_fade <= -2.99f)) {
         Equip_DrawStatus(ev, equip_menu_fade);
     }
@@ -76,6 +78,7 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
     if (equip_menu_item_count <= 0) {
         item_id = -1;
     }
+
     if (ev->menu == 0x16) {
         if (equip_menu.list_open) {
             equip_menu_list_fade = Approachf(equip_menu_list_fade, -0.02f, 3.5f);
@@ -88,6 +91,7 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
         equip_menu_list_fade -= (equip_menu_list_fade - -2.99f) / 3.5f;
         equip_menu_slots_fade -= (equip_menu_slots_fade - -2.99f) / 3.5f;
     }
+
     ShopMenu_DrawItemInfoRing(item_id, -1, equip_menu_list_fade);
     Menu_DrawItemDesc(equip_menu.list_open, item_id);
     Menu_DrawSlotCursorRing(equip_menu_slot, -equip_menu_slots_fade / 2.0f);
@@ -101,6 +105,7 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
         if (Player_Exists()) {
             Player_CalcStats(stats.v, attack.v, &weight, &hp_max, &mp_max, -1, -1, 0);
         }
+
         if (equip_menu_item_count <= 0) {
             Player_CalcStats(
                     stats_diff.v, attack_diff.v, &weight, &new_hp_max, &new_mp_max, -1, -1, 0);
@@ -108,10 +113,12 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
             Player_CalcStats(stats_diff.v, attack_diff.v, &weight, &new_hp_max, &new_mp_max,
                     equip_menu_slot, item_id, 0);
         }
+
         for (i = 0; i < 8; i++) {
             stats_diff.v[7 - i] -= stats.v[7 - i];
             attack_diff.v[7 - i] -= attack.v[7 - i];
         }
+
         if (item_id == (s16)Equip_GetSlotItem(equip_menu_slot)) {
             Menu_SetHpMpDiff(0, 0);
             Menu_DrawStatRing(fade, &stats, &attack, 0, 0);
@@ -120,17 +127,20 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
             Menu_DrawStatRing(fade, &stats, &attack, &stats_diff, &attack_diff);
         }
     }
+
     Menu_DrawHpMpRing(fade, pd2);
     Menu_DrawWeightRing(fade, ctl);
     if (equip_menu.slot_change == 1) {
         equip_menu_frame_timer = 10.0f;
     }
+
     if (!(equip_menu_frame_timer <= 0.0f)) {
         equip_menu_frame_timer -= 1.0f;
         equip_menu_frame_offset = Approachf(equip_menu_frame_offset, -2.99f, 3.5f);
     } else {
         equip_menu_frame_offset = Approachf(equip_menu_frame_offset, -0.02f, 3.5f);
     }
+
     Menu_DrawFrame(fade + equip_menu_frame_offset, 1, equip_menu_item_count, equip_menu.cursor);
     Menu_DrawSlotLabel(fade + equip_menu_frame_offset, equip_menu_slot);
 }
@@ -170,14 +180,17 @@ void Equip_Open(MenuEvent *ev) {
             Equip_BuildList(equip_menu_slot);
             Equip_OpenListInline();
         }
+
         equip_menu.slot_change = 0;
         equip_menu.next_slot = 0;
         equip_menu.accept_input = 1;
     }
+
     Ui_LoadItemImage(item_id);
     for (i = 0; i < 10; i++) {
         Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
+
     switch (ev->event) {
     case 0x19:
         equip_menu.cursor = 0;
@@ -187,6 +200,7 @@ void Equip_Open(MenuEvent *ev) {
         for (i = 0; i < 10; i++) {
             Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
         }
+
         Equip_OpenListInline();
         Menu_ResetItemDescFade();
         equip_menu.accept_input = 1;
@@ -196,6 +210,7 @@ void Equip_Open(MenuEvent *ev) {
         if (equip_menu.accept_input) {
             Equip_Update(ev);
         }
+
         break;
     }
 }
@@ -219,6 +234,7 @@ static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
         equip_menu_place_mode = 2;
         UiAnim_SetTarget(equip_menu_slot, 1, equip_menu.cursor);
     }
+
     equip_menu.list_open = !equip_menu.list_open;
     ev->help = equip_menu.list_open;
     equip_menu_place_mode = 2;
@@ -244,12 +260,14 @@ static void Equip_Update(MenuEvent *ev) {
                 cursor = 0;
             }
         }
+
         ev->buttons = 0;
     } else if (buttons & 0x40) {
         cursor++;
         if (!(cursor < equip_menu_item_count)) {
             cursor = 0;
         }
+
         ev->buttons = 0;
     } else if (buttons & 0x480) {
         UiAnim_SetVisible(equip_menu_slot, 0, 1);
@@ -260,6 +278,7 @@ static void Equip_Update(MenuEvent *ev) {
         Snd_PlaySe(0x66, ev->se_volume);
         Menu_ResetItemDescFade();
         ev->buttons = 0;
+
         return;
     } else if (buttons & 0x820) {
         UiAnim_SetVisible(equip_menu_slot, 0, 1);
@@ -270,6 +289,7 @@ static void Equip_Update(MenuEvent *ev) {
         Snd_PlaySe(0x66, ev->se_volume);
         Menu_ResetItemDescFade();
         ev->buttons = 0;
+
         return;
     } else if (buttons & 0x2000) {
         if (item_id > 0 && equip_menu_item_count > 0) {
@@ -284,9 +304,11 @@ static void Equip_Update(MenuEvent *ev) {
             } else {
                 Snd_PlaySe(0x6B, ev->se_volume);
             }
+
             Inventory_Recount();
             Player_RecalcStats(3);
         }
+
         ev->buttons = 0;
     } else if (buttons & 0x1000) {
         Equip_ToggleList(ev, equip_menu.list_open);
@@ -311,10 +333,12 @@ static void Equip_Update(MenuEvent *ev) {
             ev->buttons = 0;
         }
     }
+
     if (UiAnim_SetTarget(equip_menu_slot, 0, equip_menu.cursor) || equip_menu.list_open) {
         if (equip_menu.cursor != cursor) {
             Snd_PlaySe(0x66, ev->se_volume);
         }
+
         equip_menu.cursor = cursor;
         equip_menu_place_mode = 0;
     }
@@ -326,6 +350,7 @@ void Equip_MarkWornItems(s32 in_stock) {
     for (i = 99; i >= 0; i--) {
         equip_worn_items[i] = 0;
     }
+
     for (i = 100; i < 0x400; i++) {
         Item_GetTable();
         equip_worn_items[i] = 0;
@@ -333,6 +358,7 @@ void Equip_MarkWornItems(s32 in_stock) {
             equip_worn_items[i] = 1;
         }
     }
+
     UiProc_SetRedTable((s32)equip_worn_items, 0);
 }
 
@@ -352,35 +378,43 @@ static void Equip_BuildList(s32 slot) {
             if (ItemMenu_IsAmmo(ItemSort_GetItem(i)) == 0) {
                 continue;
             }
+
             if (!(entry->rounds > 0)) {
                 continue;
             }
         }
+
         item = &items[ItemSort_GetItem(i)];
         if (slot < 2 && item->category != 2) {
             continue;
         }
+
         if (!(slot < 2) && slot < 9) {
             if (item->category != 1) {
                 continue;
             }
+
             if (item->type != slot - 2) {
                 continue;
             }
         }
+
         if (slot == 9) {
             if (item->category != 0) {
                 continue;
             }
+
             if (ItemSort_GetItem(i) == 0) {
                 continue;
             }
         }
+
         item_id = ItemSort_GetItem(i);
         equip_menu_items[equip_menu_item_count] = item_id;
         if (item_id == (s16)Equip_GetSlotItem(slot)) {
             equip_menu.cursor = equip_menu_item_count;
         }
+
         equip_menu_item_count++;
     }
 }
@@ -435,6 +469,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
     if (slot >= 0) {
         Equip_Assign(equip.v, slot, item_id);
     }
+
     for (i = 0; i < 10; i++) {
         if (equip.v[i] != -1) {
             entries[i] = pd->inventory[equip.v[i]];
@@ -443,6 +478,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
             }
         }
     }
+
     Player_CalcStatsFor(stats, NULL, attack, NULL, equip.v, entries, 3);
     *weight = Stats_CalcWeight();
     *hp_max = Stats_CalcMaxHp(stats);
@@ -463,6 +499,7 @@ static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list) {
         } else {
             draw->t = equip_menu_item_pos[i] = -5.0f;
         }
+
         break;
     }
 }

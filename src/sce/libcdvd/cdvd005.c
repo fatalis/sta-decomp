@@ -26,9 +26,11 @@ int sceCdRead(int lsn, int sectors, void *buf, sceCdRMode *mode) {
             return 0;
         }
     }
+
     if (_sceCd_ncmd_prechk(4) == 0) {
         return 0;
     }
+
     sd->lsn = lsn;
     sd->sectors = sectors;
     sd->buf = buf;
@@ -49,16 +51,19 @@ int sceCdRead(int lsn, int sectors, void *buf, sceCdRMode *mode) {
         size = sectors * 2048;
         break;
     }
+
     _sceCd_Read_cur_pos[0] = 0;
     if ((_sceCd_ee_read_mode & 2) == 0) {
         sceSifWriteBackDCache(buf, size);
     }
+
     sceSifWriteBackDCache(_sceCd_rd_intr_data, 144);
     sceSifWriteBackDCache(sd, 24);
     sceSifWriteBackDCache(_sceCd_Read_cur_pos, 4);
     if (SCE_CD_debug > 0) {
         scePrintf("call cdread cmd\n");
     }
+
     sceCdCbfunc_num = 1;
     *(volatile int *)&_sceCd_c_cb_sem = 1;
     if (sceSifCallRpc(&_sceCd_cd_ncmd, 1, 1, sd, 24, 0, 0, _sceCd_cd_read_intr,
@@ -66,10 +71,13 @@ int sceCdRead(int lsn, int sectors, void *buf, sceCdRMode *mode) {
         sceCdCbfunc_num = 0;
         *(volatile int *)&_sceCd_c_cb_sem = 0;
         SignalSema(*(volatile int *)&_sceCd_ncmd_semid);
+
         return 0;
     }
+
     if (SCE_CD_debug > 0) {
         scePrintf("cdread end\n");
     }
+
     return 1;
 }

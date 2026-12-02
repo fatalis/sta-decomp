@@ -17,6 +17,7 @@ void LightTex_InitAll(void) {
             LightTex_InitPacket(&light_tex_cache.textures[j][i]);
         }
     }
+
     LightTex_InitNormals();
 }
 
@@ -51,6 +52,7 @@ static inline void LightTex_BuildInline(
             light_colors[light].w = 1.0f;
         }
     }
+
     dir_w = dirs;
     for (i = 0; i < 256; i++) {
         sceVu0CopyVector(&normal, normals++);
@@ -65,31 +67,39 @@ static inline void LightTex_BuildInline(
                 if (highlight < 0.0f) {
                     highlight = 0.0f;
                 }
+
                 sum += highlight;
                 texel.w = highlight * (4.0f * (tex->params[3] * light_colors[light].w));
             }
+
             if (!(wrap <= 0.0f)) {
                 sum += 0.125f * (tex->params[1] * wrap);
             }
+
             if (!(sum <= 0.0f)) {
                 sum = sum * (1.0f + dir_w[light].w);
                 texel.x += sum * (color->x * light_colors[light].x);
                 texel.y += sum * (color->y * light_colors[light].y);
                 texel.z += sum * (color->z * light_colors[light].z);
             }
+
             texel.x += texel.w * light_colors[light].x;
             texel.y += texel.w * light_colors[light].y;
             texel.z += texel.w * light_colors[light].z;
         }
+
         if (!(texel.x <= 255.0f)) {
             texel.x = 255.0f;
         }
+
         if (!(texel.y <= 255.0f)) {
             texel.y = 255.0f;
         }
+
         if (!(texel.z <= 255.0f)) {
             texel.z = 255.0f;
         }
+
         *(*out)++ = (u32)texel.z << 16 | ((u32)texel.x | (u32)texel.y << 8) | 0x80000000;
     }
 }
@@ -129,6 +139,7 @@ static void LightTex_InitNormals(void) {
                 nx = x / len;
                 y = 0.0f;
             }
+
             s = 2.0f * y;
             out->x = -(s * z);
             out->y = -(s * nx);
@@ -149,6 +160,7 @@ static void LightTex_InitNormals(void) {
 static inline u32 mix(u32 hash, u32 word) {
     hash = (hash >> 24) | (hash << 8);
     hash ^= word;
+
     return hash;
 }
 
@@ -161,9 +173,11 @@ u32 LightTex_HashKey(u32 hash, MdlLights *lights, s32 tail_in) {
         hash = mix(hash, *block);
         block += 1; /* with block++ the unrolled loop bumps it every two words */
     }
+
     for (i = 0; i < 4; i++) {
         hash = mix(hash, tail[i]);
     }
+
     return hash;
 }
 

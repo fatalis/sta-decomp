@@ -24,6 +24,7 @@ void ShopDialog_DrawBackground(MenuEvent *ev) {
         shop_deal.mode = 0;
         ev->dialog = 2;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x46);
     GsPkt_Flush();
@@ -64,12 +65,14 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
             repair_cost = items[id].repair_cost;
             break;
         }
+
         if (entry[0] <= 0) {
             cost = (100 - entry[0]) * (repair_cost / 5) * 2;
         } else {
             cost = (100 - entry[0]) * (repair_cost / 5);
         }
     }
+
     sprintf(buf, "%d", cost);
     ShopDialog_DrawText(340.0f, 210.0f, 1.0f, buf, 0, &col);
     strcpy(buf, Msg_GetText(0x9D));
@@ -151,6 +154,7 @@ void ShopDialog_DrawSell(MenuEvent *ev) {
     } else {
         price = items[id].sell_price;
     }
+
     sprintf(buf, "\202b %d", price); /* Ｃ %d */
     ShopDialog_DrawText(320.0f, 190.0f, 1.0f, buf, 1, &col);
     strcpy(buf, Msg_GetText(0x9C));
@@ -186,6 +190,7 @@ void ShopDialog_DrawBuy(MenuEvent *ev) {
     } else {
         price = items[id].price;
     }
+
     sprintf(buf, "\202b %d", shop_deal.count * price); /* Ｃ %d */
     ShopDialog_DrawText(355.0f, 230.0f, 1.0f, buf, 0, &col);
     Ui_DrawSideArrows(0xB4, 0xE6, 0x1B8, 0xE6, 0.0f, 0.0f, MenuDialog_GetAlpha());

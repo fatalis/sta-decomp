@@ -22,12 +22,15 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
     if (Enemy_IsBusy(target) != 0) {
         return 0;
     }
+
     Enemy_CopyPosition(target, &target_pos);
     if (Coll_CylinderVsSegment(
                 &seg, &target_pos, u2f(target->def->radius), u2f(target->def->height)) == 0) {
         *out_part = 0;
+
         return 0;
     }
+
     for (i = 0; i < target->part_count; i++) {
         part = &target->parts[i];
         part_def = target->part_defs[i];
@@ -35,9 +38,11 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
             if (target->id != 0 && part_def->kind == 1) {
                 continue;
             }
+
             if (part_def->kind == 2 && target->id != 0) {
                 continue;
             }
+
             if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {
                 Seg_ClosestPoints(&cur, &seg, part);
                 if (cur.hit != 0 && cur.a.w < best_dist) {
@@ -48,15 +53,19 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
             }
         }
     }
+
     if (best_idx != -1) {
         *out_part = best_idx;
         if (out_pos != 0) {
             sceVu0CopyVector(out_pos, &best);
             out_pos->w = 1.0f;
         }
+
         return 1;
     }
+
     *out_part = 0;
+
     return 0;
 }
 
@@ -103,12 +112,14 @@ Actor *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 check_line_of_sight, f32 max
                         if (score < 0.0f) {
                             score = -score;
                         }
+
                         if (score < best_score) {
                             if (check_line_of_sight != 0) {
                                 visible = !Map_LineTest(pos, &enemy_pos, 3, 0x26, 0, &hit_pos);
                             } else {
                                 visible = 1;
                             }
+
                             if (visible != 0) {
                                 best_score = score;
                                 target = enemy;
@@ -117,8 +128,10 @@ Actor *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 check_line_of_sight, f32 max
                     }
                 }
             }
+
             enemy = ActorList_Next(&iterator);
         } while (enemy != NULL);
     }
+
     return target;
 }

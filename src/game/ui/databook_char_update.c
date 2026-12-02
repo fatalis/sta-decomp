@@ -31,9 +31,12 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
         if (mode == 0) {
             spr->color.b[2] = spr->color.b[1] = spr->color.b[0] = 0x40;
         }
+
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
+
         return;
     }
+
     if (mode == 500) {
         sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
         color.w = 0x30808080;
@@ -41,11 +44,13 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
         xform.y = spr->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
     }
+
     if (mode == 501) {
         color.w = 0x80808080;
         sprintf(buf, "%d \201\223", dbchar_killed_percent); /* %d ％ */
         Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
     }
+
     if (mode == 1000) {
         color.w = 0x80808080;
         if (dbchar_hp != 0) {
@@ -53,8 +58,10 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
         } else {
             sprintf(buf, "HP ----", dbchar_hp);
         }
+
         Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
     }
+
     switch (mode) {
     case 300:
         sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
@@ -73,6 +80,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     }
+
     switch (pane) {
     case 0:
         switch (mode) {
@@ -85,6 +93,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
             Ui_DrawImage(&dbchar_window);
             break;
         }
+
         break;
     case 1:
         switch (mode) {
@@ -107,9 +116,11 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
             } else {
                 strcpy(buf, "---");
             }
+
             Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
             break;
         }
+
         break;
     case 2:
         switch (mode) {
@@ -125,8 +136,10 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
                 strcpy(buf, "---");
                 Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
             }
+
             break;
         }
+
         break;
     }
 }
@@ -161,12 +174,15 @@ static void DbChar_Update(MenuEvent *ev) {
             } else {
                 dbchar_ids[dbchar_count] = -1;
             }
+
             dbchar_count++;
         }
+
         count_table = DbChar_GetTable();
         if (count_table == 0) {
             break;
         }
+
         killed = 0;
         total = 0;
         count_entry = count_table->entries;
@@ -174,8 +190,10 @@ static void DbChar_Update(MenuEvent *ev) {
             if (Bestiary_WasKilled(count_entry->id)) {
                 killed++;
             }
+
             total++;
         }
+
         dbchar_killed_percent = (u32)(killed * 100) / total;
         draw = dbchar_list_draw;
         list.keys = dbchar_ids;
@@ -198,24 +216,31 @@ static void DbChar_Update(MenuEvent *ev) {
             ev->buttons = 0;
             ev->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
+
             return;
         }
+
         if (ev->buttons & 0x10) {
             next = cur - 1;
         } else if (ev->buttons & 0x40) {
             next = cur + 1;
         }
+
         if (dbchar_count != 0) {
             next = (next + dbchar_count) % dbchar_count;
         }
+
         if (UiAnim_SetTarget(0, 0, cur)) {
             if (dbchar_cursor[0] != next) {
                 Snd_PlaySe(0x66, ev->se_volume);
             }
+
             dbchar_cursor[0] = next;
         }
+
         break;
     }
+
     Ui_LoadCharImage(dbchar_ids[dbchar_cursor[0]]);
 }
 

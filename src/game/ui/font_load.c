@@ -41,9 +41,11 @@ s32 Text_Render(TextParam *t, UiColor col) {
     if (t->len == 0) {
         return 0;
     }
+
     if (t->text == 0) {
         return 0;
     }
+
     switch (t->wide) {
     case 0:
         Sjis_ToWide((u16 *)(text_wide_buf), (s32)(0x800), t->text, t->len);
@@ -53,6 +55,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
         s = t->text;
         break;
     }
+
     ch = 0xFFFF;
     switch (t->align) {
     case 0:
@@ -65,6 +68,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
         x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
     }
+
     while (ch) {
         base_alpha = col.c.a;
         s = Text_ParseEscape(s, col.b);
@@ -73,15 +77,18 @@ s32 Text_Render(TextParam *t, UiColor col) {
         if (!(fade <= 1.0f)) {
             fade = 1.0f;
         }
+
         if (fade < 0.0f) {
             fade = 0.0f;
         }
+
         col.c.a = u2fScale(col.c.a, fade);
         if (col.c.a >= 0x80) {
             ret = 1;
         } else {
             ret = 0;
         }
+
         if (t->period_break == 0) {
             code = (u16)ch;
             if (code == 10) {
@@ -97,6 +104,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
                     x = 4.0f - Text_MeasureWidth(s + 1, t->spacing, t->scale, t->width_scale);
                     break;
                 }
+
                 y += 24.0f * t->scale;
                 goto next;
             }
@@ -106,6 +114,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 goto next;
             }
         }
+
         if (t->wrap_width != 0 && !(x <= u2f(t->wrap_width))) {
             switch (t->align) {
             case 0:
@@ -118,14 +127,17 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                 break;
             }
+
             y += 24.0f * t->scale;
         }
+
         if (code != 0) {
             glyph_no++;
             glyph = Font_FindGlyph(ui_font, ch);
             if (glyph == 0) {
                 glyph = Font_FindGlyph(ui_font, 0xFF1F);
             }
+
             if (glyph != 0) {
                 Vec rect = { 0 };
                 f32 u0, v0, th, tw, du, dv;
@@ -164,6 +176,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
                                  (t->width_scale * u2fScale(glyph->advance, t->scale));
                 }
             }
+
             col.c.a = base_alpha;
             if (t->period_break && code == 0x3002) {
                 switch (t->align) {
@@ -177,12 +190,15 @@ s32 Text_Render(TextParam *t, UiColor col) {
                     x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                     break;
                 }
+
                 y += 24.0f * t->scale;
             }
         }
+
 next:
         s++;
     }
+
     return ret;
 }
 
@@ -209,6 +225,7 @@ static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
     if (font == NULL) {
         return NULL;
     }
+
     lo = 0;
     hi = font->range_count - 1;
     for (;;) {
@@ -218,16 +235,19 @@ static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
             if (!(lo < hi)) {
                 break;
             }
+
             hi = mid - 1;
         } else if (range->hi < ch) {
             if (!(lo < hi)) {
                 break;
             }
+
             lo = mid + 1;
         } else {
             return &((FontGlyph *)font->glyphs)[range->base + ch - range->lo];
         }
     }
+
     return NULL;
 }
 
@@ -243,12 +263,15 @@ f32 Text_MeasureWidth(const u16 *s, s32 spacing, f32 scale, f32 width_scale) {
         if (glyph == NULL) {
             glyph = Font_FindGlyph(ui_font, 0xFF1F);
         }
+
         if (glyph != NULL) {
             width += (f32)(spacing + 2) +
                      (text_glyph_height / 22.0f) * (width_scale * u2fScale(glyph->advance, scale));
         }
+
         s++;
     }
+
     return width;
 }
 

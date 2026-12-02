@@ -14,5 +14,6 @@ int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

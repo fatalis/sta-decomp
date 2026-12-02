@@ -25,6 +25,7 @@ void __unpack_d(void *in, void *out) {
             } else {
                 dst->class = CLASS_SNAN;
             }
+
             dst->fraction.ll = fraction;
         }
     } else {

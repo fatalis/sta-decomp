@@ -19,6 +19,7 @@ static int kCopy(int *dst, int *src, unsigned int n) {
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
+
     return 0;
 }
 
@@ -532,6 +533,7 @@ void InitAlarm(void) {
     if (*T3_MODE & 0x100) {
         return;
     }
+
     setup(alarm_syscalls[0], alarm_syscalls[1]);
     Copy((char *)0x80076000, (char *)alarm_handler, 0x740);
     Copy((char *)0x82000, (char *)alarm_entry, 0x28);

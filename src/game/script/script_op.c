@@ -96,6 +96,7 @@ void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot) {
                     break;
                 }
             }
+
             op = OP_NONE;
         } else {
             /* an operator, or the end of the expression */
@@ -112,8 +113,10 @@ void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot) {
                 break;
             }
         }
+
         at_operator = !at_operator;
     } while (cont);
+
     /* `is_float == 0`, not `!is_float`: retail keeps the int arm as an empty block */
     dst.v.i = (is_float == 0) ? acc : *(s32 *)&acc_f;
     dst_key = (dst_word & ~0xFF) >> 8;
@@ -205,6 +208,7 @@ void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
             }
         }
     }
+
     if (count == 1) {
         result = results[0];
     } else {
@@ -219,6 +223,7 @@ void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
             }
         }
     }
+
     if (!result) {
         slot->pcp += skip;
     }
@@ -228,11 +233,13 @@ static inline s8 Script_PopFrame(ScriptMgr *mgr, ScriptSlot *slot) {
     if (slot->depth == 0) {
         return -1;
     }
+
     slot->depth--;
     slot->pc = (s32)mgr->file->addr + slot->frames[slot->depth].pc;
     slot->label = slot->frames[slot->depth].label;
     slot->stack_base = slot->frames[slot->depth].stack_base;
     slot->stack_top = slot->frames[slot->depth].stack_top;
+
     return slot->depth;
 }
 
@@ -262,6 +269,7 @@ static inline void Script_FetchArgs(
         Script_FetchOperand(mgr, slot, slot->pcp, &cmd->args[i]);
         slot->pc += 8;
     }
+
     memset(cmd->x84, 0, sizeof(cmd->x84));
 }
 
@@ -280,6 +288,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
         result = 0;
         run = 0;
     }
+
     while (run) {
         pc = slot->pc;
         word = *(u32 *)pc;
@@ -294,6 +303,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
                 result = 0;
                 run = 0;
             }
+
             break;
         case 0x194:
             slot->pc += 4;
@@ -319,6 +329,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
             for (i = 0; i < (s32)arg; i++) {
                 pc += 4;
             }
+
             slot->pc = pc;
             break;
         case 1: {
@@ -340,6 +351,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
             if (slot->label == -1) {
                 return 0;
             }
+
             slot->pc = (s32)mgr->file->addr + slot->label;
             slot->stack_base += slot->stack_top;
             slot->stack_top = 0;
@@ -364,9 +376,11 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
                     scr_cmd_table[cmd.op](&cmd);
                 }
             }
+
             break;
         }
         }
     }
+
     return result;
 }

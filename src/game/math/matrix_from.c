@@ -19,8 +19,10 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
 
     if (x == 0.0f && y == 0.0f && z == 0.0f) {
         sceVu0CopyMatrix(m, &mtx_identity);
+
         return;
     }
+
     dir.x = x;
     dir.y = y;
     dir.z = z;
@@ -31,6 +33,7 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
     } else {
         sceVu0OuterProduct(&side, &axis_y, &dir);
     }
+
     sceVu0Normalize(&side, &side);
     sceVu0OuterProduct(&up, &dir, &side);
     sceVu0CopyVector(&m->m[0], &side);
@@ -66,6 +69,7 @@ void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
     } else if (diff < -PI) {
         diff += TWO_PI;
     }
+
     diff_copy = diff;
     angle = PI + diff;
     sceVu0RotMatrixY(m, &mtx_identity,

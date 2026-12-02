@@ -13,6 +13,7 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short z
         *(u_long *)&draw->zbuf1 =
                 (u_long)(short)sceGszbufaddr(psm, w, h) | ((u_long)(zpsm & 0xF) << 24);
     }
+
     draw->xyoffset1addr = 0x18;
     *(u_long *)&draw->xyoffset1 =
             (((u_long)0x800 - (short)(w >> 1)) << 4) | (((u_long)0x800 - (short)(h >> 1)) << 36);
@@ -28,12 +29,15 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short z
     } else {
         draw->dthe &= ~1;
     }
+
     draw->test1addr = 0x47;
     if (ztest) {
         draw->test1 = ((u_long)(ztest & 3) << 17) | 0x00010000;
     } else {
         draw->test1 = 0x00030000;
     }
+
     __asm__ __volatile__("sync");
+
     return 8;
 }

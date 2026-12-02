@@ -12,6 +12,7 @@ int sceDeci2Open(unsigned short protocol, void *opt, void *handler) {
     args[1] = (int)opt;
     args[2] = (int)handler;
     args[3] = (int)deci2Buffer | 0x20000000;
+
     return Deci2Call(1, args);
 }
 
@@ -27,6 +28,7 @@ int sceDeci2ReqSend(int s, signed char a1) {
 
     args[0] = s;
     args[1] = a1;
+
     return Deci2Call(3, args);
 }
 
@@ -43,6 +45,7 @@ int sceDeci2ExRecv(int s, void *buf, unsigned short len) {
     args[0] = s;
     args[1] = (int)buf;
     args[2] = len;
+
     return Deci2Call(-5, args);
 }
 
@@ -52,6 +55,7 @@ int sceDeci2ExSend(int s, void *buf, unsigned short len) {
     args[0] = s;
     args[1] = (int)buf;
     args[2] = len;
+
     return Deci2Call(-6, args);
 }
 

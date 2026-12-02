@@ -29,6 +29,7 @@ void Sfx_DrawAll(void) {
             return;
         }
     }
+
     game_settings.drawing_effects = 1;
     Sfx_SortByDepth(fx_sorted_head);
     for (idx = fx_sorted_head; idx != 0xFFFF; idx = fx_links[idx].next) {
@@ -50,6 +51,7 @@ void Sfx_DrawAll(void) {
             }
         }
     }
+
     for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
         if (inst->h0 && !inst->h4) {
             GsPkt_CloseChain();
@@ -58,6 +60,7 @@ void Sfx_DrawAll(void) {
             } else {
                 GsPkt_SetLayerB(5, 0);
             }
+
             for (j = 1; j < inst->node_count; j++) {
                 FxNode *node = &inst->nodes[j];
                 FxEmitter *emitter = inst->emitters[j];
@@ -75,9 +78,11 @@ void Sfx_DrawAll(void) {
                     }
                 }
             }
+
             GsPkt_EndLayer();
         }
     }
+
     game_settings.drawing_effects = 0;
     if (fx_freeze == 1) {
         gs_dbuff_index = saved;
@@ -97,6 +102,7 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
         fx_prims[id][0].b10 = 0;
         fx_model_count--;
     }
+
     if (part->dead) {
         part->active = 0;
         part->b1 = 0;
@@ -106,9 +112,12 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
         if (id == node->head) {
             node->head = fx_links[node->head].sibling;
         }
+
         Fx_FreeParticle(node->head, id, emitter->draw.mode.depth_sort);
+
         return 0;
     }
+
     FxTable_CallEnd(emitter->proc, part);
     if (part->sound != -1) {
         if (part->local) {
@@ -117,9 +126,11 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
         } else {
             sceVu0CopyVector(pos, part);
         }
+
         SndCh_SetPositionStatic(part->sound, pos);
         SndCh_Stop(part->sound);
     }
+
     Attack_TriggerSfxEvent(part, 1);
     part->dead = 1;
     part->life = (u32)(part->b1 = 0);
@@ -130,6 +141,7 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
             prims->inst = NULL;
         }
     }
+
     return 1;
 }
 
@@ -145,6 +157,7 @@ static inline s32 Sfx_HasLiveParticles(FxInstance *inst) {
             break;
         }
     }
+
     return found;
 }
 
@@ -177,6 +190,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
         if (!inst->h0) {
             continue;
         }
+
         count++;
         if (inst->on_camera) {
             inst->in_range = 1;
@@ -193,10 +207,13 @@ s32 Sfx_UpdateInstances(f32 dt) {
                 } else {
                     range = 0.0f;
                 }
+
                 in_range = dist < range;
             }
+
             inst->in_range = in_range;
         }
+
         if (inst->on_camera) {
             sceVu0CopyMatrix(&local, &mtx_identity);
             local.m[3].x = inst->emitters[0]->start_vel.v[0];
@@ -208,6 +225,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
             sceVu0InversMatrix(&view, &view);
             sceVu0MulMatrix(inst, &view, &local);
         }
+
         if (inst->h3) {
             if (!Sfx_HasLiveParticles(inst)) {
                 Sfx_Free(inst);
@@ -217,9 +235,11 @@ s32 Sfx_UpdateInstances(f32 dt) {
             if (Sfx_StepInstance(inst, dt)) {
                 inst->h3 = 1;
             }
+
             sceVu0CopyVector(&inst->unk_EC0, &inst->m.m[3]);
         }
     }
+
     return count;
 }
 
@@ -234,6 +254,7 @@ void Sfx_UpdateAll(f32 dt) {
     if (fx_freeze == 1) {
         return;
     }
+
     sfx_live_count = Sfx_UpdateInstances(dt);
     {
         u16 heads[2] = { 0 };
@@ -255,12 +276,15 @@ void Sfx_UpdateAll(f32 dt) {
                             prim->b11 = 1;
                             prim->c1 = 0;
                         }
+
                         ended = Fx_UpdateParticle(part, prim, dt);
                     }
+
                     if (ended) {
                         Fx_EndParticle(idx, part, prim);
                     }
                 }
+
                 idx = next;
             }
         }
@@ -287,6 +311,7 @@ void Fx_CopyLastFramePrims(void) {
                 *(FxPrimWords *)&fx_prims[idx][gs_dbuff_index] =
                         *(FxPrimWords *)&fx_prims[idx][!(gs_dbuff_index != 0)];
             }
+
             idx = next;
         }
     }
@@ -309,23 +334,30 @@ static s32 Sfx_StepInstance(FxInstance *inst, f32 dt) {
     if (header == NULL) {
         return 0;
     }
+
     if (inst->stop) {
         return 0;
     }
+
     if (period < inst->time + dt) {
         if (!(header->flags & 1)) {
             inst->time = period;
+
             return 1;
         }
+
         inst->time = 0.0f;
         Sfx_ResetTree(inst, inst->nodes);
     }
+
     if (inst->enabled && inst->in_range && inst->nodes[0].child != 0) {
         Fx_EmitNodes(inst, inst->nodes[0].child, dt);
     }
+
     if (inst->enabled) {
         inst->time += dt;
     }
+
     return 0;
 }
 
@@ -334,6 +366,7 @@ static inline void Sfx_ResetTreeInlineB(FxInstance *inst, FxNode *node) {
     if (node->child) {
         Sfx_ResetTree(inst, &inst->nodes[node->child]);
     }
+
     if (node->next) {
         Sfx_ResetTree(inst, &inst->nodes[node->next]);
     }
@@ -344,6 +377,7 @@ static inline void Sfx_ResetTreeInline(FxInstance *inst, FxNode *node) {
     if (node->child) {
         Sfx_ResetTreeInlineB(inst, &inst->nodes[node->child]);
     }
+
     if (node->next) {
         Sfx_ResetTreeInlineB(inst, &inst->nodes[node->next]);
     }
@@ -354,6 +388,7 @@ static void Sfx_ResetTree(FxInstance *inst, FxNode *node) {
     if (node->child) {
         Sfx_ResetTreeInline(inst, &inst->nodes[node->child]);
     }
+
     if (node->next) {
         Sfx_ResetTreeInline(inst, &inst->nodes[node->next]);
     }
@@ -363,6 +398,7 @@ FxInstance *Sfx_Spawn(s32 id, s32 disabled, s32 on_camera, s32 flag6) {
     if (id == 0) {
         return NULL;
     }
+
     return Sfx_Create(sfx_system_file, sfx_system_offsets[id], sfx_system_models, disabled,
             on_camera, flag6, id);
 }
@@ -382,18 +418,23 @@ FxInstance *Sfx_SpawnFromStam(
     if (id == 0) {
         return NULL;
     }
+
     if (list == NULL) {
         return NULL;
     }
+
     chunk = (StamChunk *)((s8 *)list + list->child_offset);
     for (i = 0; i < list->child_count; i++) {
         if (chunk->tag == sfx_tag_effect && chunk->block.count == id) {
             return Sfx_Create(
                     file, (u8 *)chunk - file->addr, models, disabled, on_camera, flag6, id);
         }
+
         chunk = (StamChunk *)((s8 *)chunk + chunk->size);
     }
+
     sprintf(msg, "SFX(%d) not found from STAM", id);
+
     return NULL;
 }
 
@@ -419,9 +460,11 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
     for (i = 0; i < n; i++) {
         models[i] = NULL;
     }
+
     if (list == NULL) {
         return 0;
     }
+
     count = 0;
     chunk = (StamChunk *)((s8 *)list + list->child_offset);
     for (i = 0; i < list->child_count; i++) {
@@ -432,8 +475,10 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
             *models++ = model;
             count++;
         }
+
         chunk = (StamChunk *)((s8 *)chunk + chunk->size);
     }
+
     return count;
 }
 

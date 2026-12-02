@@ -30,9 +30,11 @@ void Attack_HandleSfxEvent(
                 } else {
                     sceVu0CopyVector(&pos, &o->pos);
                 }
+
                 o->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &o->prev_pos.x);
             }
         }
+
         switch (e->kind) {
         case 0:
             break;
@@ -55,17 +57,21 @@ void Attack_HandleSfxEvent(
                         sprintf(msg, "abnormal sfxevent-parameter. in SFX(%d)\n", sfx_id);
                         break;
                     }
+
                     if (o->inst->has_attack) {
                         Sfx_SetAttack(sfx, Sfx_GetAttack(o->inst));
                     }
+
                     Sfx_SetOwner(sfx, Sfx_GetOwner(o->inst));
                 }
             }
+
             break;
         case 2:
             Attack_ApplyHit(o, e, target, hit, part, 0);
             break;
         }
+
         if (e->kind != 2 && 0 < e->args[3]) {
             Attack_ApplyHit(o, e, target, hit, part, 3);
         }
@@ -91,6 +97,7 @@ static void Attack_ApplyHit(
         local_attack.flags = type->flags;
         local_attack.magic = 1;
     }
+
     if (target != 0) {
         Combat_ProcessHitWrap(Sfx_GetOwner(inst), attack, target, part);
     } else if (hit != 0) {

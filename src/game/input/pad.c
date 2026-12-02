@@ -3,5 +3,6 @@
 
 s32 Pad_AnyButtonPressed(void) {
     Input_Poll();
+
     return (input_ports[0].pressed & 0xF008) != 0;
 }

@@ -62,12 +62,14 @@ void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
         sceVu0Normalize(&look[2], &look[2]);
         dot = sceVu0InnerProduct(&fwd, &look[2]);
     }
+
     if (dot < 0.5f) {
         sceVu0OuterProduct(&axis, &fwd, &look[2]);
         sceVu0Normalize(&axis, &axis);
         Actor_RotateAboutAxis(&look[2], &axis, &fwd, 0.5f, 0.8660254f, 0.5f);
         sceVu0Normalize(&look[2], &look[2]);
     }
+
     sceVu0OuterProduct(&look[0], &up.v, &look[2]);
     sceVu0Normalize(&look[0], &look[0]);
     sceVu0OuterProduct(&look[1], &look[2], &look[0]);
@@ -98,12 +100,12 @@ void Actor_UpdateBones(Actor *actor) {
     done = 0;
     inst = actor->body->ctl.inst;
     ctl = &actor->body->ctl;
-    bones = (MDL_FRAME(inst, gs_dbuff_index))
-                    ->bones;
+    bones = (MDL_FRAME(inst, gs_dbuff_index))->bones;
     delay = inst->hide_frames;
     if (delay) {
         inst->hide_frames--;
     }
+
     sceVu0CopyMatrix(bones, &mtx_identity);
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &inst->root_offset);
     sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &bones->m.m[3]);
@@ -114,9 +116,11 @@ void Actor_UpdateBones(Actor *actor) {
     if (root_flags.hide_tree) {
         root_flags.tree_hidden = 1;
     }
+
     if (root_flags.unk_0_1) {
         root_flags.unk_0_2 = 1;
     }
+
     bones->flags.w = root_flags.w;
     for (i = 1; i < inst->bone_count + 1; i++) {
         b = &bones[i];
@@ -127,9 +131,11 @@ void Actor_UpdateBones(Actor *actor) {
         if (flags.hide_tree) {
             flags.tree_hidden = 1;
         }
+
         if (flags.unk_0_1) {
             flags.unk_0_2 = 1;
         }
+
         if (!flags.detached) {
             u8 part_idx;
             ActorPartDef *part_def;
@@ -138,9 +144,11 @@ void Actor_UpdateBones(Actor *actor) {
             if (parent_flags.tree_hidden) {
                 flags.tree_hidden = 1;
             }
+
             if (parent_flags.unk_0_2) {
                 flags.unk_0_2 = 1;
             }
+
             b->flags.w = flags.w;
             part_idx = b->index;
             part_def = Enemy_GetPartValue(actor, actor->bone_parts[part_idx]);
@@ -149,12 +157,15 @@ void Actor_UpdateBones(Actor *actor) {
                     if (done == 0) {
                         sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
                     }
+
                     sceVu0CopyVector(Enemy_GetBodyPosPtr(actor), &b->m.m[3]);
                 }
+
                 if (part_def->kind == 5) {
                     if (ctl->def->move.unk_1D.b3) {
                         Actor_BuildLookMatrix(actor, b);
                     }
+
                     sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
                     done = 1;
                 }
@@ -183,6 +194,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
     if (actor == NULL) {
         return;
     }
+
     if (area == NULL) {
         fog = Map_GetDefaultFog();
     } else {
@@ -198,11 +210,13 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
         } else if (entry != NULL && entry->flags.b5) {
             fog_id = entry->fog_id;
         }
+
         fog = Map_FindFog(area, fog_id);
         if (fog == NULL) {
             fog = Map_GetDefaultFog();
         }
     }
+
     if (fog != NULL) {
         if ((actor->enemy.spawn_frames) < 3) {
             actor->fog_color.x = fog->color.x;
@@ -247,9 +261,9 @@ void Actor_OffsetColliders(Actor *actor, Vec *offset) {
             sceVu0AddVector(ends[0], ends[0], offset);
         }
     }
+
     inst = actor->body->ctl.inst;
-    bone = (MDL_FRAME(inst, gs_dbuff_index))
-                   ->bones;
+    bone = (MDL_FRAME(inst, gs_dbuff_index))->bones;
     sceVu0AddVector(&bone[1].base.m[3], &bone[1].base.m[3], offset);
     i = 1;
     if (i < inst->bone_count + 1) {
@@ -258,6 +272,7 @@ void Actor_OffsetColliders(Actor *actor, Vec *offset) {
             if (!bone->flags.detached) {
                 sceVu0AddVector(&bone->m.m[3], &bone->m.m[3], offset);
             }
+
             bone++;
             i++;
         } while (i < inst->bone_count + 1);
@@ -299,6 +314,7 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
             if (sample_count > 6) {
                 sample_count = 6;
             }
+
             for (j = 0; j < count_b; j++) {
                 Enemy_GetCollider(b, j, b_end, b_start);
                 value = a_end[0]->w + b_end[0]->w;
@@ -317,16 +333,19 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                             if (sample_pos.y < lower.y - radius) {
                                 continue;
                             }
+
                             sceVu0CopyVector(&contact, &lower);
                         } else if (!(sample_pos.y <= upper.y)) {
                             if (!(sample_pos.y <= upper.y + radius)) {
                                 continue;
                             }
+
                             sceVu0CopyVector(&contact, &upper);
                         } else {
                             sceVu0CopyVector(&contact, &lower);
                             contact.y = sample_pos.y;
                         }
+
                         sceVu0SubVector(&separation, &contact, &sample_pos);
                         penetration = sqrtf(sceVu0InnerProduct(&separation, &separation));
                         penetration = radius - penetration;
@@ -337,6 +356,7 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                             sceVu0ScaleVector(out, out, 1.0f + penetration);
                             sceVu0AddVector(out, out, &offset);
                             out->w = 0.0f;
+
                             return 1;
                         }
                     }
@@ -361,16 +381,19 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                         if (a_end[0]->y < short_lower.y - radius) {
                             continue;
                         }
+
                         sceVu0CopyVector(&short_contact, &short_lower);
                     } else if (!(a_end[0]->y <= short_upper.y)) {
                         if (!(a_end[0]->y <= short_upper.y + radius)) {
                             continue;
                         }
+
                         sceVu0CopyVector(&short_contact, &short_upper);
                     } else {
                         sceVu0CopyVector(&short_contact, &short_lower);
                         short_contact.y = a_end[0]->y;
                     }
+
                     sceVu0SubVector(&short_separation, &short_contact, a_end[0]);
                     radius = radius -
                              sqrtf(sceVu0InnerProduct(&short_separation, &short_separation));
@@ -379,12 +402,14 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                         sceVu0Normalize(out, out);
                         sceVu0ScaleVector(out, out, 1.0f + radius);
                         out->w = 0.0f;
+
                         return 1;
                     }
                 }
             }
         }
     }
+
     return 0;
 }
 
@@ -428,6 +453,7 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
             if (sample_count > 6) {
                 sample_count = 6;
             }
+
             for (j = 0; j < count_b; j++) {
                 Enemy_GetCollider(b, j, b_end, b_start);
                 value = a_end[0]->w + b_end[0]->w;
@@ -449,16 +475,19 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
                             if (b_end[0]->y < top.y - radius) {
                                 continue;
                             }
+
                             sceVu0CopyVector(&contact, &top);
                         } else if (!(b_end[0]->y <= bottom.y)) {
                             if (!(b_end[0]->y <= bottom.y + radius)) {
                                 continue;
                             }
+
                             sceVu0CopyVector(&contact, &bottom);
                         } else {
                             sceVu0CopyVector(&contact, &top);
                             contact.y = b_end[0]->y;
                         }
+
                         sceVu0SubVector(&separation, b_end[0], &contact);
                         penetration = sqrtf(sceVu0InnerProduct(&separation, &separation));
                         penetration = radius - penetration;
@@ -469,6 +498,7 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
                             sceVu0ScaleVector(out, out, 1.0f + penetration);
                             sceVu0AddVector(out, out, &offset);
                             out->w = 0.0f;
+
                             return 1;
                         }
                     }
@@ -488,16 +518,19 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
                         if (b_end[0]->y < short_top.y - radius) {
                             continue;
                         }
+
                         sceVu0CopyVector(&short_contact, &short_top);
                     } else if (!(b_end[0]->y <= short_bottom.y)) {
                         if (!(b_end[0]->y <= short_bottom.y + radius)) {
                             continue;
                         }
+
                         sceVu0CopyVector(&short_contact, &short_bottom);
                     } else {
                         sceVu0CopyVector(&short_contact, &short_top);
                         short_contact.y = b_end[0]->y;
                     }
+
                     sceVu0SubVector(&short_separation, b_end[0], &short_contact);
                     radius = radius -
                              sqrtf(sceVu0InnerProduct(&short_separation, &short_separation));
@@ -506,12 +539,14 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
                         sceVu0Normalize(out, out);
                         sceVu0ScaleVector(out, out, 1.0f + radius);
                         out->w = 0.0f;
+
                         return 1;
                     }
                 }
             }
         }
     }
+
     return 0;
 }
 
@@ -552,6 +587,7 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
                 Actor_IsPlayer(a);
                 steps = 6;
             }
+
             for (k = 0; k < count_b; k++) {
                 Enemy_GetCollider(b, k, b_end, b_start);
                 radius = a_end[0]->w + b_end[0]->w;
@@ -571,6 +607,7 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
                         sceVu0ScaleVector(out, out, gap * a_end[0]->w / radius);
                         sceVu0AddVector(out, out, &offset);
                         out->w = 0.0f;
+
                         return 1;
                     }
                 }
@@ -590,11 +627,13 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
                     out->y *= step * a_end[0]->w / radius;
                     out->z *= step * a_end[0]->w / radius;
                     out->w = 0.0f;
+
                     return 1;
                 }
             }
         }
     }
+
     return 0;
 }
 
@@ -624,6 +663,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
             if (steps > 8) {
                 steps = 8;
             }
+
             for (j = first_step; j <= steps; j++) {
                 fraction = (f32)j / (f32)steps;
                 sceVu0ScaleVector(seg.p, &segment, fraction);
@@ -633,9 +673,11 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
+
                 if (map_areas[1]) {
                     Enemy_RaycastMapA(*map_areas[1], &coll_hit, &seg, mask, flags);
                 }
+
                 if (coll_hit.group_counts) {
                     sceVu0ScaleVector(&offset, &segment, fraction - 1.0f);
                     sceVu0ScaleVector(out, coll_hit.contact[1], seg.p[3]);
@@ -652,9 +694,11 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
             if (map_areas[0]) {
                 Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
             }
+
             if (map_areas[1]) {
                 Enemy_RaycastMapA(*map_areas[1], &coll_hit, &seg, mask, flags);
             }
+
             if (coll_hit.group_counts) {
                 sceVu0ScaleVector(out, coll_hit.contact[1], seg.p[3]);
                 sceVu0AddVector(out, out, coll_hit.contact[0]);
@@ -663,6 +707,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
             }
         }
     }
+
     return ok;
 }
 
@@ -671,8 +716,10 @@ static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
         if (Actor_IsPlayer(target)) {
             return 0;
         }
+
         return 1;
     }
+
     return EnemyScr_Event2001(attacker, Ent_GetTypeByte(target));
 }
 
@@ -697,44 +744,55 @@ s32 Combat_TraceWeaponHit(
     if (Enemy_IsAiDisabled()) {
         return best;
     }
+
     if (attacker == target) {
         return best;
     }
+
     if (Enemy_IsDead(target)) {
         return best;
     }
+
     if (Enemy_IsFrameUnhittable(target)) {
         return best;
     }
+
     if (Enemy_IsAiDisabled()) {
         ok = 0;
     } else {
         ok = Combat_CanHit(attacker, target);
     }
+
     if (ok == 0) {
         return -1;
     }
+
     Coll_ClosestPointA(&seg, &weapon->unk_60, &weapon->unk_20.m[2]);
     Enemy_CopyPosition(target, &target_pos);
     if (!Coll_CylinderVsSegment(&seg, &target_pos, target->def->radius, target->def->height)) {
         return -1;
     }
+
     for (i = 0; i < count; i++) {
         part_def = Enemy_GetPartValue(target, i);
         if (!part_def->hittable) {
             continue;
         }
+
         if (part_def->kind == 2) {
             continue;
         }
+
         is_player = Actor_IsPlayer(target);
         if (is_player != (part_def->kind == 1)) {
             continue;
         }
+
         part = Enemy_GetPart(target, i);
         if (part->unk_160.b & 1) {
             continue;
         }
+
         Coll_SweepCapsules(
                 &sweep, &weapon->unk_60, &weapon->unk_20.m[2], &part->unk_20, part, 0.95f);
         if (sweep.hit && i != 0xFF && sweep.point[3] < out_hit->point[3]) {
@@ -743,6 +801,7 @@ s32 Combat_TraceWeaponHit(
             out_hit->point[3] = sweep.point[3];
         }
     }
+
     return best;
 }
 
@@ -754,25 +813,31 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
     if (Enemy_IsAiDisabled()) {
         return;
     }
+
     if (target == 0) {
         return;
     }
+
     if (Actor_IsPlayer(target)) {
         landed = 1;
         if (Player_IsBusy()) {
             return;
         }
+
         if (attack->magic) {
             Player_TakeMagicHit(attack);
         } else {
             landed = (u8)Player_TakePhysicalHit(attack, attacker);
         }
+
         if (attacker == 0) {
             return;
         }
+
         if (Actor_IsPlayer(attacker)) {
             return;
         }
+
         Enemy_SetAttackActive(attacker, 0);
         if (landed) {
             EnemyScr_Event200B(attacker, Ent_GetTypeByte(target));
@@ -786,9 +851,11 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
         if (attacker == 0) {
             return;
         }
+
         if (!landed) {
             return;
         }
+
         if (Actor_IsPlayer(attacker)) {
             if (attack->magic) {
                 Player_Nop(target, damage, part, (u8)landed - 1);
@@ -815,6 +882,7 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
         if (Actor_IsPlayer(attacker) != 0) {
             Player_TraceAttack(weapon, attack);
         }
+
         best_dist = 2.0f;
         it = 0;
         best_target = NULL;
@@ -829,6 +897,7 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
             } else {
                 part = Combat_TraceWeaponHit(attacker, weapon, target, &sweep);
             }
+
             if (part != -1) {
                 if (!(best_dist <= sweep.point[3])) {
                     best_target = target;
@@ -836,8 +905,10 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
                     best_dist = sweep.point[3];
                 }
             }
+
             target = ActorList_Next(&it);
         }
+
         Combat_ProcessHit(attacker, attack, best_target, (u8)best_part);
     }
 }
@@ -864,11 +935,13 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
             Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
             seg[1].w = Player_ScaleByPitch(seg[1].w);
         }
+
         Actor_TransformRay(seg, seg + 1, &frame->bones[(u8)bone + 1].m, seg, seg + 1);
     } else {
         Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
         Actor_TransformRay(seg, seg + 1, &frame->bones[(u8)bone + 1].m, seg, seg + 1);
     }
+
     if (starting != 0) {
         Enemy_SetAttackActive(actor, 1);
     } else if ((u8)Enemy_GetAttackActive(actor) == 1) {
@@ -879,6 +952,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
             Combat_CheckAttackHits(actor, part, &actor->def->attacks[ev->id]);
         }
     }
+
     if (game_settings.debug_lines) {
         sceVu0CopyVector(&capsule.pos, seg);
         sceVu0CopyVector(&capsule.dir, seg + 1);
@@ -900,6 +974,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     if (starting == 0) {
         return;
     }
+
     actor = ActorList_GetCurrent();
     param = &params[ev->param];
     sfx_id = param[0].i;
@@ -907,6 +982,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     if (!(u8)Game_IsSplatterEnabled() && sfx_id >= 0x1F2 && sfx_id <= 0x24B) {
         return;
     }
+
     if (sfx_id == 0x1D4) {
         starting = param[1].i;
         {
@@ -962,6 +1038,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                     Vibe_StartSmall(1.0f, 10.0f, 0.0f, t, 16.0f);
                     Vibe_StartLarge(1.0f, 50.0f, 0.0f, t, 16.0f);
                 }
+
                 break;
             default:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
@@ -970,11 +1047,14 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                 break;
             }
         }
+
         return;
     }
+
     if ((Enemy_GetStatus(actor) & 8) && sfx_id >= 100 && sfx_id <= 0x102) {
         return;
     }
+
     if (sfx_id == 0x1E0 || sfx_id == 0x1F2 || sfx_id == 0x1F3) {
         variant = -1;
         if (sfx_id == 0x1E0) {
@@ -999,6 +1079,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                 }
             }
         }
+
         if (variant >= 0) {
             MdlMotionParam params_copy[12];
             MdlMotionEvent ev_copy;
@@ -1013,6 +1094,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     } else {
         sfx = Attack_SpawnSfx(inst, actor->sfx_list, motion, t, bone, ev, params, starting);
     }
+
     if (sfx) {
         Sfx_SetOwner(sfx, actor);
     }
@@ -1027,6 +1109,7 @@ void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *e
         if (starting != 0) {
             Attack_PlaySe(inst, bone, ev, params, starting);
         }
+
         break;
     case 1:
         Combat_UpdateProjectile(t, inst, motion, bone, ev, params, starting);
@@ -1040,9 +1123,11 @@ void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *e
         if (params->i == 0) {
             Enemy_SetFrameUnhittable(actor, 1);
         }
+
         if (params->i == 1) {
             Enemy_SetFrameInvulnerable(actor, 1);
         }
+
         break;
     }
 }
@@ -1073,6 +1158,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
         }
         Actor_OffsetColliders(actor, offset);
     }
+
     if (Enemy_IsOnGround(actor) != 0) {
         ctl->velocity.y = 0;
     }
@@ -1107,6 +1193,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
             }
         }
     }
+
     if (!area && map_areas[1]) {
         area = *map_areas[1];
         part = MapObj_FindCollider(area, ground_hit);
@@ -1117,6 +1204,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
             }
         }
     }
+
     if (area) {
         ctl->base->area = area;
         ctl->base->floor_part = part;
@@ -1130,6 +1218,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
             ctl->base->unk_114 = 0;
         }
     }
+
     Actor_UpdateFog(actor, area, part, entry);
     if (Actor_IsPlayer(actor)) {
         if (map_areas[0]) {
@@ -1139,6 +1228,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
             o->floor_part = 0;
             o->floor_entry = 0;
         }
+
         if (map_areas[1]) {
             MapObjArea *o = *map_areas[1];
 
@@ -1146,17 +1236,21 @@ void Actor_ProcessHitEvents(Actor *actor) {
             o->floor_part = 0;
             o->floor_entry = 0;
         }
+
         if (area) {
             if (part) {
                 area->group = part->group;
             }
+
             if (entry) {
                 area->group = entry->group;
             }
+
             area->floor_part = part;
             area->floor_entry = entry;
         }
     }
+
     if (vertex) {
         switch (vertex->kind) {
         case 2:
@@ -1183,6 +1277,7 @@ void Actor_ResolveActorCollisionB(Actor *actor, f32 unused1) {
     if (sqrtf(sceVu0InnerProduct(vec, vec)) < 0.1f) {
         return;
     }
+
     it = 0;
     other = ActorList_Next(&it);
     if (other != NULL) {
@@ -1192,10 +1287,12 @@ void Actor_ResolveActorCollisionB(Actor *actor, f32 unused1) {
                     if (*y > 0.0f) {
                         *y = 0.0f;
                     }
+
                     sceVu0AddVector((&ctl->pos), (&ctl->pos), vec);
                     Actor_OffsetColliders(actor, vec);
                 }
             }
+
             other = ActorList_Next(&it);
         } while (other != NULL);
     }
@@ -1221,6 +1318,7 @@ void Actor_ResolveActorCollision(Actor *actor, f32 unused1) {
                             if (vec[0].y > 0.0f) {
                                 vec[0].y = 0.0f;
                             }
+
                             sceVu0AddVector((&ctl->pos), (&ctl->pos), vec);
                             Actor_OffsetColliders(actor, vec);
                         }
@@ -1228,10 +1326,12 @@ void Actor_ResolveActorCollision(Actor *actor, f32 unused1) {
                         if (vec[0].y > 0.0f) {
                             vec[0].y = 0.0f;
                         }
+
                         sceVu0AddVector((&ctl->pos), (&ctl->pos), vec);
                         Actor_OffsetColliders(actor, vec);
                     }
                 }
+
                 other = ActorList_Next(&it);
             } while (other != NULL);
         }
@@ -1254,9 +1354,11 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
         if (!Enemy_GetNoObjectCollision(actor)) {
             flags |= 2;
         }
+
         if (!(u8)Enemy_GetAirState(actor)) {
             mask |= 0x10;
         }
+
         {
             Vec floor_push = { 0 };
             CollSegment seg;
@@ -1286,9 +1388,11 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
+
                 if (map_areas[1]) {
                     Enemy_RaycastMapA(*map_areas[1], &coll_hit, &seg, mask, flags);
                 }
+
                 if (coll_hit.group_counts) {
                     sceVu0ScaleVector(&floor_push, coll_hit.contact[1], *w_ptr);
                     sceVu0AddVector(&floor_push, &floor_push, coll_hit.contact[0]);
@@ -1296,6 +1400,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                     found = 1;
                 }
             }
+
             if (found) {
                 floor_push.y = 0.0f;
                 floor_push.w = 0.0f;
@@ -1324,9 +1429,11 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     if (!actor->def->move.unk_1C_4) {
         return;
     }
+
     if (!Enemy_GetNoObjectCollision(actor)) {
         flags |= 2;
     }
+
     sceVu0CopyVector(ctl->ground_ray.start, &ctl->pos);
     ctl->ground_ray.start[3] = 1.0f;
     sceVu0CopyVector(ctl->ground_ray.end, &ctl->pos);
@@ -1337,6 +1444,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
         sceVu0CopyVector(ctl->ground_ray.start, ctl->ground_ray.end);
         sceVu0CopyVector(ctl->ground_ray.end, &tmp);
     }
+
     {
         MdlFrame *frame = ctl->frame;
         f32 bone_dy = frame->bones[ctl->body->body_bone + 1].m.m[3].y -
@@ -1353,6 +1461,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     if (map_areas[0] != NULL) {
         Enemy_RaycastMapC(*map_areas[0], &ctl->ground_hit, &ctl->ground_ray, 4, flags);
     }
+
     area_ref = map_areas[1];
     if (area_ref != NULL) {
         if (ctl->ground_hit.group_counts == 0) {
@@ -1368,6 +1477,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
             }
         }
     }
+
     if (ctl->ground_hit.group_counts != 0) {
         if (ctl->ground_hit.contact[0][1] < ctl->ground_ray.end[1] - 1000.0f) {
             sceVu0SubVector(&drop, &ctl->ground_hit, &ctl->pos);
@@ -1391,6 +1501,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
                     }
                 }
             }
+
             Actor_OffsetColliders(actor, &drop);
         } else {
             Enemy_SetOnGround(actor, 0);

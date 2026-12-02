@@ -41,12 +41,14 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
                 repair_cost = items[item].repair_cost;
                 break;
             }
+
             if (entry[0] <= 0) {
                 hp_cost = (100 - entry[0]) * (repair_cost / 5) * 2;
             } else {
                 hp_cost = (100 - entry[0]) * (repair_cost / 5);
             }
         }
+
         if (PlayerData_Get()->summary.hp > hp_cost) {
             shop_deal.pending = shop_deal.mode;
             shop_screen.flags.f.b2 = 1;
@@ -75,19 +77,25 @@ void Shop_ConfirmHeal(MenuEvent *ev) {
         ev->dialog = 1;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
+
         return;
     }
+
     if (ev->buttons & 0x2000) {
         if (PlayerData_Get()->summary.hp == PlayerData_Get()->summary.hp_max &&
                 PlayerData_Get()->summary.mp == PlayerData_Get()->summary.mp_max) {
             Snd_PlaySe(0x6B, ev->se_volume);
+
             return;
         }
+
         shop_deal.pending = shop_deal.mode;
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x67, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x4000) {
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
@@ -109,27 +117,37 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         ev->dialog = 1;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
+
         return;
     }
+
     if (ev->buttons & 0x80) {
         shop_deal.count--;
         if (shop_deal.count <= 0) {
             shop_deal.count = 1;
+
             return;
         }
+
         Snd_PlaySe(0x6A, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x20) {
         shop_deal.count++;
         wanted = shop_deal.count;
         if (Inventory_GetSlot(shop_deal.item)->deposit < wanted) {
             shop_deal.count = Inventory_GetSlot(shop_deal.item)->deposit;
+
             return;
         }
+
         Snd_PlaySe(0x6A, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x2000) {
         count = shop_deal.count;
         held = Inventory_GetEntry(shop_deal.item)->count;
@@ -139,17 +157,23 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
             ev->dialog = 1;
             ev->modal = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
+
             return;
         }
+
         if (count) {
             shop_deal.pending = shop_deal.mode;
             shop_screen.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
+
             return;
         }
+
         Snd_PlaySe(0x68, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x4000) {
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
@@ -171,27 +195,37 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         ev->dialog = 1;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
+
         return;
     }
+
     if (ev->buttons & 0x80) {
         shop_deal.count--;
         if (shop_deal.count <= 0) {
             shop_deal.count = 1;
+
             return;
         }
+
         Snd_PlaySe(0x6A, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x20) {
         shop_deal.count++;
         wanted = shop_deal.count;
         if (Inventory_GetEntry(shop_deal.item)->count < wanted) {
             shop_deal.count = Inventory_GetEntry(shop_deal.item)->count;
+
             return;
         }
+
         Snd_PlaySe(0x6A, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x2000) {
         count = shop_deal.count;
         deposited = Inventory_GetSlot(shop_deal.item)->deposit;
@@ -201,17 +235,23 @@ void Shop_DepositQuantity(MenuEvent *ev) {
             ev->dialog = 1;
             ev->modal = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
+
             return;
         }
+
         if (count) {
             shop_deal.pending = shop_deal.mode;
             shop_screen.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
+
             return;
         }
+
         Snd_PlaySe(0x68, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x4000) {
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
@@ -234,8 +274,10 @@ void Shop_ConfirmSell(MenuEvent *ev) {
         ev->dialog = 1;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
+
         return;
     }
+
     if (ev->buttons & 0x2000) {
         item = shop_deal.item;
         items = Item_GetTable();
@@ -246,6 +288,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
         } else {
             price = items[item].sell_price;
         }
+
         cunes = PlayerData_GetCunes();
         if (cunes + shop_deal.count * price > 99) {
             MenuDialog_Init(&shop_dialog, 0xA5, 2, Shop_ReopenDealOnOk, 0, 1.0f);
@@ -253,13 +296,17 @@ void Shop_ConfirmSell(MenuEvent *ev) {
             ev->dialog = 1;
             ev->modal = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
+
             return;
         }
+
         shop_deal.pending = shop_deal.mode;
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x67, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x4000) {
         shop_screen.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
@@ -283,17 +330,23 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         ev->dialog = 1;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
+
         return;
     }
+
     if (ev->buttons & 0x80) {
         shop_deal.count--;
         if (shop_deal.count <= 0) {
             shop_deal.count = 1;
+
             return;
         }
+
         Snd_PlaySe(0x6A, ev->se_volume);
+
         return;
     }
+
     if (ev->buttons & 0x20) {
         shop_deal.count++;
         wanted = shop_deal.count;
@@ -302,6 +355,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         } else {
             Snd_PlaySe(0x6A, ev->se_volume);
         }
+
         if (shop_deal.count > 99) {
             shop_deal.count = 99;
         }
@@ -312,8 +366,10 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             ev->dialog = 1;
             ev->modal = 1;
             Snd_PlaySe(0x6B, ev->se_volume);
+
             return;
         }
+
         item = (u16)shop_deal.item;
         items = Item_GetTable();
         if (Inventory_GetSlot(item)->state == 2) {
@@ -321,13 +377,16 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         } else {
             price = items[item].price;
         }
+
         cunes = PlayerData_GetCunes();
         if (!(cunes < shop_deal.count * price)) {
             shop_deal.pending = shop_deal.mode;
             shop_screen.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
+
             return;
         }
+
         MenuDialog_Init(&shop_dialog, 0xA3, 2, Shop_ReopenDealOnOk, 0, 1.0f);
         MenuDialog_Open(&shop_dialog);
         ev->dialog = 1;
@@ -345,6 +404,7 @@ static void Shop_CloseDealOnOk(MenuEvent *ev) {
         ev->dialog = 2;
         shop_screen.flags.f.b2 = 1;
     }
+
     ev->buttons = 0;
 }
 
@@ -354,6 +414,7 @@ static void Shop_ReopenDealOnOk(MenuEvent *ev) {
         ev->dialog = 2;
         shop_screen.flags.f.b4 = 1;
     }
+
     ev->buttons = 0;
 }
 

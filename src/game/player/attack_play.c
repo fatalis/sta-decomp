@@ -50,12 +50,14 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     if (id == 0) {
         return 0;
     }
+
     if (Sfx_IsLoaded(id)) {
         obj = (s8 *)Sfx_Spawn(id, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
     } else {
         obj = (s8 *)Sfx_SpawnFromStam(
                 id, (*inst->res)->file, list, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
     }
+
     if (obj != 0) {
         pos[0] = xform[0];
         pos[1] = xform[1];
@@ -82,6 +84,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
             }
         }
     }
+
     return obj;
 }
 

@@ -18,6 +18,7 @@ void Ui_FlushSprites(void) {
         if (ui_sprite_tex != 0) {
             Tex_BindFlush(ui_sprite_tex);
         }
+
         out = GsPkt_Alloc(ui_sprite_count * 9 + 3);
         q.q = 0;
         q.w[0] = (ui_sprite_count * 9 + 2) | 0x10000000;
@@ -36,10 +37,12 @@ void Ui_FlushSprites(void) {
             out[1] = q;
             out += 2;
         }
+
         ui_sprite_tex = (Texture *)-1;
         for (i = 0; i < ui_sprite_count * 9; i++) {
             *out++ = ui_sprite_queue[i];
         }
+
         q.q = 0;
         q.w[2] = vu1_prim_addr | 0x15000000;
         q.w[3] = 0x11000000;
@@ -66,6 +69,7 @@ void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *
     if (color->b[3] < 2) {
         return;
     }
+
     switch (mode) {
     default:
         p0.x = rect[0];
@@ -108,6 +112,7 @@ void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *
         p3.y = rect[1];
         break;
     }
+
     Ui_Rotate(&p0, m->m);
     Ui_Rotate(&p1, m->m);
     Ui_Rotate(&p2, m->m);
@@ -124,6 +129,7 @@ void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *
         Ui_FlushSprites();
         ui_sprite_tex = tex;
     }
+
     out = &ui_sprite_queue[ui_sprite_count * 9];
     q.w[0] = (((color->b[3] * ui_alpha) / 128) << 24) | (color->b[2] << 16) | (color->b[1] << 8) |
              color->b[0];
@@ -178,9 +184,11 @@ void Ui_SetAlphaClamped(s32 alpha) {
     if (alpha < 0) {
         alpha = 0;
     }
+
     if (alpha > 0x80) {
         alpha = 0x80;
     }
+
     ui_alpha = alpha;
 }
 
@@ -193,10 +201,12 @@ void Ui_DrawSpriteRotated(
     if (color->b[3] < 2) {
         return;
     }
+
     if (ui_sprite_tex != tex || ui_sprite_count >= 16) {
         Ui_FlushSprites();
         ui_sprite_tex = tex;
     }
+
     out = &ui_sprite_queue[ui_sprite_count * 9];
     half_w = 0.5f * (rect[2] - rect[0]);
     half_h = 0.5f * (rect[3] - rect[1]);

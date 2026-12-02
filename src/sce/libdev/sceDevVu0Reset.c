@@ -21,5 +21,6 @@ int sceDevVu0Reset(void) {
     default:
         break;
     }
+
     return ret;
 }

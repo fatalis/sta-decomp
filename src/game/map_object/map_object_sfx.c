@@ -10,6 +10,7 @@ static inline s32 MapObj_IsAreaActiveInline(MapObjArea **handle) {
     } else {
         active = 0;
     }
+
     return active;
 }
 
@@ -24,10 +25,12 @@ static inline MapObjArea *MapObj_FindAreaInline(s32 area_id) {
     if (MapObj_IsAreaActiveInline(handle) && (*handle)->id == area_id) {
         area = *handle;
     }
+
     if (MapObj_IsAreaActiveInline(handle = MapObj_AreaHandleInline(1)) &&
             (*handle)->id == area_id) {
         area = *handle;
     }
+
     return area;
 }
 
@@ -37,11 +40,13 @@ static inline s32 MapObj_FindSfxIndexInline(MapObjArea *area, s32 id) {
     if (area == NULL) {
         return -1;
     }
+
     for (i = 0; i < area->sfx_count; i++) {
         if (id == area->sfx_entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -75,6 +80,7 @@ static inline s32 MapObj_IsAreaActiveInlineB(MapObjArea **handle) {
     } else {
         r = 0;
     }
+
     return r;
 }
 
@@ -85,10 +91,12 @@ static inline MapObjArea *MapObj_FindAreaInlineB(s32 area_id) {
     if (MapObj_IsAreaActiveInlineB(handle) && (*handle)->id == area_id) {
         area = *handle;
     }
+
     if (MapObj_IsAreaActiveInlineB(handle = ((MapObjArea ***)&map_areas)[1]) &&
             (*handle)->id == area_id) {
         area = *handle;
     }
+
     return area;
 }
 
@@ -98,11 +106,13 @@ static inline s32 MapObj_FindSfxIndexInlineB(MapObjArea *area, s32 id) {
     if (area == 0) {
         return -1;
     }
+
     for (i = 0; i < area->sfx_count; i++) {
         if (id == area->sfx_entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -129,24 +139,29 @@ s32 MapObj_SetBgColor(s32 area_id, f32 red, f32 green, f32 blue, f32 alpha) {
     } else {
         active = 0;
     }
+
     if (active != 0) {
         if ((*map_areas[0])->id == area_id) {
             area = *map_areas[0];
         }
     }
+
     active = map_areas[1] ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
     if (active != 0) {
         if ((*map_areas[1])->id == area_id) {
             area = *map_areas[1];
         }
     }
+
     if (area == NULL) {
         return -1;
     }
+
     area->sys->bg_color[0] = red;
     area->sys->bg_color[1] = green;
     area->sys->bg_color[2] = blue;
     area->sys->bg_color[3] = alpha;
+
     return 1;
 }
 
@@ -154,6 +169,7 @@ static inline s32 MapObj_IsAreaActiveInlineC(MapObjArea **handle) {
     if (handle != NULL) {
         return ((*handle)->flags.b & 1) != 0;
     }
+
     return 0;
 }
 
@@ -163,9 +179,11 @@ static inline MapObjArea *MapObj_FindAreaInlineC(s32 area_id) {
     if (MapObj_IsAreaActiveInlineC(map_areas[0]) && (*map_areas[0])->id == area_id) {
         area = *map_areas[0];
     }
+
     if (MapObj_IsAreaActiveInlineC(map_areas[1]) && (*map_areas[1])->id == area_id) {
         area = *map_areas[1];
     }
+
     return area;
 }
 
@@ -175,10 +193,12 @@ s32 MapObj_GetBgColor(s32 area_id, f32 *out_red, f32 *out_green, f32 *out_blue, 
     if (area == NULL) {
         return -1;
     }
+
     *out_red = area->sys->bg_color[0];
     *out_green = area->sys->bg_color[1];
     *out_blue = area->sys->bg_color[2];
     *out_alpha = area->sys->bg_color[3];
+
     return 1;
 }
 
@@ -188,11 +208,13 @@ static inline MapPart *MapObj_FindPartInline(MapObjArea *area, s32 id) {
     if (area == NULL) {
         return NULL;
     }
+
     for (i = 0; i < area->part_count; i++) {
         if (id == area->parts[i].id) {
             return &area->parts[i];
         }
     }
+
     return NULL;
 }
 
@@ -202,7 +224,9 @@ s32 MapObj_SetPartLight(s32 area_id, s32 id, s32 light) {
     if (part == NULL) {
         return -1;
     }
+
     part->light_index = light;
+
     return 1;
 }
 
@@ -214,18 +238,23 @@ static inline s32 MapObj_FloorPartIndexInline(s32 *out_area_id) {
     } else {
         return -1;
     }
+
     if (player_map_area == NULL) {
         if (out_area_id) {
             *out_area_id = -1;
         }
+
         return -1;
     }
+
     if (out_area_id) {
         *out_area_id = area->id;
     }
+
     if (area->floor_part) {
         return area->floor_part - area->parts;
     }
+
     return -1;
 }
 
@@ -238,6 +267,7 @@ s32 MapObj_GetFloorPart(int *out_area_id) {
     } else {
         return -1;
     }
+
     i = MapObj_FloorPartIndexInline(out_area_id);
     if (i == -1) {
         return -1;
@@ -252,14 +282,18 @@ static inline s32 MapObj_FloorEntryIndexInline(
         if (out_area_id) {
             *out_area_id = -1;
         }
+
         return -1;
     }
+
     if (out_area_id) {
         *out_area_id = area->id;
     }
+
     if (area->floor_entry) {
         return area->floor_entry - area->entries;
     }
+
     return -1;
 }
 
@@ -272,9 +306,11 @@ s32 MapObj_GetFloorEntry(s32 *out_area_id) {
     } else {
         return -1;
     }
+
     i = MapObj_FloorEntryIndexInline(player_map_area, area, out_area_id);
     if (i == -1) {
         return -1;
     }
+
     return area->entries[i].id;
 }

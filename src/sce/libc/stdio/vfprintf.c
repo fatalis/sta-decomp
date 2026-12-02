@@ -21,11 +21,14 @@ register struct __suio *uio;
 
     if (uio->uio_resid == 0) {
         uio->uio_iovcnt = 0;
+
         return (0);
     }
+
     err = __sfvwrite(fp, uio);
     uio->uio_resid = 0;
     uio->uio_iovcnt = 0;
+
     return (err);
 }
 
@@ -49,9 +52,11 @@ static int __sbprintf(FILE *fp, const char *fmt, void *ap) {
     if (ret >= 0 && fflush(&fake)) {
         ret = EOF;
     }
+
     if (fake.flags & __SERR) {
         fp->flags |= __SERR;
     }
+
     return ret;
 }
 
@@ -87,6 +92,7 @@ const char *fmt0;
 va_list ap;
 {
     CHECK_INIT(fp);
+
     return _vfprintf_r(fp->data, fp, fmt0, ap);
 }
 
@@ -1880,8 +1886,10 @@ char *sign;
         if (ch == 'e' || ch == 'E') {
             ndigits++;
         }
+
         mode = 2; /* ndigits significant digits */
     }
+
     tmp.d = value;
     if (word0(tmp) & Sign_bit) { /* this will check for < 0 and -0.0 */
         value = -value;
@@ -1889,6 +1897,7 @@ char *sign;
     } else {
         *sign = '\000';
     }
+
     digits = _dtoa_r(data, value, mode, ndigits, decpt, &dsgn, &rve);
     if ((ch != 'g' && ch != 'G') || flags & ALT) { /* Print trailing zeros */
         bp = digits + ndigits;
@@ -1896,16 +1905,21 @@ char *sign;
             if (*digits == '0' && value) {
                 *decpt = -ndigits + 1;
             }
+
             bp += *decpt;
         }
+
         if (value == 0) { /* kludge for __dtoa irregularity */
             rve = bp;
         }
+
         while (rve < bp) {
             *rve++ = '0';
         }
     }
+
     *length = rve - digits;
+
     return (digits);
 }
 
@@ -1924,11 +1938,13 @@ int exp, fmtch;
     } else {
         *p++ = '+';
     }
+
     t = expbuf + MAXEXP;
     if (exp > 9) {
         do {
             *--t = to_char(exp % 10);
         } while ((exp /= 10) > 9);
+
         *--t = to_char(exp);
         for (; t < expbuf + MAXEXP; *p++ = *t++)
             ;
@@ -1936,5 +1952,6 @@ int exp, fmtch;
         *p++ = '0';
         *p++ = to_char(exp);
     }
+
     return (p - p0);
 }

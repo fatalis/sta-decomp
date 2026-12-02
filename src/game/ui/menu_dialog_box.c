@@ -35,12 +35,15 @@ void MenuDialog_Draw(MenuEvent *ev) {
     } else {
         menu_dialog.alpha += 0xC;
     }
+
     if ((s16)menu_dialog.alpha < 0) {
         menu_dialog.alpha = 0;
     }
+
     if ((s16)menu_dialog.alpha > 0x7F) {
         menu_dialog.alpha = 0x7F;
     }
+
     i = 0;
     if (i < list->count) {
         dlg = &menu_dialog;
@@ -52,6 +55,7 @@ void MenuDialog_Draw(MenuEvent *ev) {
             off += 0x40;
         } while (i < list->count);
     }
+
     if (menu_dialog.on_draw != NULL) {
         menu_dialog.on_draw(ev);
     }
@@ -92,11 +96,14 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
         col = sprite->color;
         col.b[3] = col.b[3] * dlg->alpha / 127;
         Ui_DrawSprite(sprite->tex, sprite->rect.f, sprite->uv.v, &col, &m, mode);
+
         return;
     }
+
     if (dlg->alpha < 64) {
         return;
     }
+
     switch (mode) {
     case 500:
         sprintf(buf, "\201\233\201F"); /* ○： */
@@ -104,6 +111,7 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
         if (text != 0) {
             Str_Append(buf, text);
         }
+
         Text_Draw(sprite->left + dlg->x, sprite->top + dlg->y, text, 1, col, dlg->scale);
         break;
     case 501:
@@ -115,6 +123,7 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
             Str_Append(buf, Msg_GetText(0x67));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
+
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
@@ -125,10 +134,12 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
             Str_Append(buf, Msg_GetText(0x66));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
+
         if (dlg->prompt == 4) {
             Str_Append(buf, Msg_GetText(0x68));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
+
         break;
     case 503:
         if (dlg->prompt == 2) {
@@ -136,6 +147,7 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
             Str_Append(buf, Msg_GetText(0x67));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
+
         break;
     }
 }

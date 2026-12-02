@@ -14,5 +14,6 @@ long _write_r(struct _reent *ptr, int fd, const void *buf, int cnt) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

@@ -34,12 +34,14 @@ void EnemyMgr_Init(void) {
         Res_Free(enemy_data_table.entries[enemy_data_loading].task);
         enemy_data_table.entries[enemy_data_loading].task = 0;
     }
+
     enemy_data_loading = -1;
     Res_RegisterPoller(EnemyMgr_Update);
     memset((void *)&enemy_data_table, 0, sizeof(EnemyDataTable));
     for (i = 10; i >= 0; i--) {
         enemy_data_table.entries[i].key = -1;
     }
+
     enemy_data_loading = -1;
 }
 
@@ -52,6 +54,7 @@ Actor *ActorList_SetCurrent(Actor *actor) {
 
     prev = actor_list.current;
     actor_list.current = actor;
+
     return prev;
 }
 
@@ -71,7 +74,9 @@ Actor *ActorList_Next(s32 *it) {
             break;
         }
     }
+
     *it = i;
+
     return actor;
 }
 
@@ -83,18 +88,22 @@ Actor **ActorList_NextAllocated(void) {
     if (i >= 0x81) {
         return NULL;
     }
+
     goto setup;
 body:
     if (*slot != NULL && ((**slot)->spawned || (**slot)->awaiting_data)) {
         actor_list_cursor = i + 1;
+
         return actor_list.handles[i];
     }
+
     slot++;
     i++;
 cond:
     if (i < 0x81) {
         goto body;
     }
+
     return NULL;
 setup:
     slot = &actor_list.handles[i];
@@ -109,9 +118,11 @@ Actor **ActorList_FirstAllocated(void) {
     for (i = 0, slot = actor_list.handles; i < 0x81; i++, slot++) {
         if (*slot && (((**slot)->spawned) || (**slot)->awaiting_data)) {
             actor_list_cursor = i + 1;
+
             return actor_list.handles[i];
         }
     }
+
     return NULL;
 }
 
@@ -122,18 +133,22 @@ Actor *ActorList_NextActive(void) {
     if (!(i < 0x81)) {
         return NULL;
     }
+
     goto setup;
 body:
     if (*slot && ((**slot)->spawned) && (**slot)->active) {
         actor_list_cursor = i + 1;
+
         return *actor_list.handles[i];
     }
+
     slot++;
     i++;
 cond:
     if (!(i < 0x81)) {
         return NULL;
     }
+
     goto body;
 setup:
     slot = &actor_list.handles[i];
@@ -148,9 +163,11 @@ Actor *ActorList_FirstActive(void) {
     for (i = 0, slot = actor_list.handles; i < 0x81; i++, slot++) {
         if (*slot && ((**slot)->spawned) && (**slot)->active) {
             actor_list_cursor = i + 1;
+
             return *actor_list.handles[i];
         }
     }
+
     return NULL;
 }
 
@@ -220,6 +237,7 @@ void Enemy_DropItems(Actor *actor) {
             sceVu0CopyVector(&rot, &actor->body->rot);
             pos.y -= 100.0f;
             ItemObj_Drop(actor->area, item_id, &pos, &rot, 1, 1);
+
             return;
         }
     }
@@ -248,6 +266,7 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
                     }
                 }
             }
+
             if (changed) {
                 sceVu0CopyMatrix(inv_prev, &mtx_identity);
                 inv_prev[0][0] = prev_m[0][0];
@@ -270,11 +289,13 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
                 out->m[3].w = 1.0f;
             }
         }
+
         if (actor->id == 0) {
             MapObj_CheckActivate(
                     ctl->base->area, ctl->base->floor_entry - ctl->base->area->entries, 1);
         }
     }
+
     return changed;
 }
 
@@ -305,6 +326,7 @@ void ActorList_TranslateAll(Vec *delta) {
                 Actor_Translate(*handle, delta);
             }
         }
+
         slot++;
     }
 }
@@ -354,6 +376,7 @@ void Enemy_Draw(Actor *actor) {
     if (actor == NULL) {
         return;
     }
+
     inst = actor->body->inst;
     res = *(*inst)->res;
     frame = Mdl_GetFrameData(inst);
@@ -361,6 +384,7 @@ void Enemy_Draw(Actor *actor) {
     if (!(*inst)->visible) {
         return;
     }
+
     area = NULL;
     light_idx = -1;
     if (actor->area != NULL) {
@@ -373,34 +397,42 @@ void Enemy_Draw(Actor *actor) {
         if (map_areas[0] != NULL && *map_areas[0] != NULL && *map_areas[0] == body->area) {
             area = body->area;
         }
+
         if (map_areas[1] != NULL && *map_areas[1] != NULL && *map_areas[1] == body->area) {
             area = body->area;
         }
+
         group_masks = area->grp;
         group = area->group;
         if (area->group_override != -2) {
             group = area->group_override;
         }
+
         if (group != -1) {
             group_mask = group_masks[group];
         }
+
         if ((player_area_ref = player_map_area) != NULL &&
                 (player_area = *player_area_ref) != NULL && player_area != area &&
                 player_area->group != -1) {
             player_group_mask = player_area->grp[player_area->group + 0x20];
         }
+
         if (group == -1) {
             if (floor_part != NULL) {
                 if (!floor_part->draw_mode.unk_1_5) {
                     return;
                 }
+
                 if (floor_part->only_in_area != 0 && player_area_id != floor_part->only_in_area) {
                     return;
                 }
+
                 if (!(player_group_mask & (1 << floor_part->group))) {
                     return;
                 }
             }
+
             if (floor_entry != NULL && !(player_group_mask & (1 << floor_entry->group))) {
                 return;
             }
@@ -408,28 +440,34 @@ void Enemy_Draw(Actor *actor) {
             if (floor_part != NULL && !(group_mask & (1 << floor_part->group))) {
                 return;
             }
+
             if (floor_entry != NULL && !(group_mask & (1 << floor_entry->group))) {
                 return;
             }
         }
+
         light_idx = actor->light_index;
         if (light_idx == -1) {
             if (floor_part != NULL) {
                 light_idx = floor_part->light_index;
             }
+
             if (floor_entry != NULL) {
                 light_idx = floor_entry->light_index;
             }
         }
+
         if (area != NULL) {
             layer0_pass = area->sys->flags & 1;
         }
     }
+
     if (light_idx == -1 || area == NULL) {
         frame->lights = default_lights;
     } else {
         frame->lights = area->lights[light_idx];
     }
+
     Enemy_SetVisible(actor, 1, 0);
     actor->unk_5A1_6 = 1;
     if (layer0_pass) {
@@ -444,15 +482,19 @@ void Enemy_Draw(Actor *actor) {
             } else {
                 mode = actor->part_defs[part_idx]->draw_mode;
             }
+
             if (Mdl_SetLayer(inst, mode, 0)) {
                 Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
             }
+
             if (mode.unk_0_2) {
                 Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, mode, 0);
             }
         }
+
         GsPkt_CloseChain();
     }
+
     part_mode = actor->def->draw_mode;
     Mdl_SetLayer(inst, part_mode, 3);
     Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
@@ -465,6 +507,7 @@ void Enemy_Draw(Actor *actor) {
         if (!(level <= 1.0f)) {
             level = 2.0f - level;
         }
+
         inv_level = 1.0f - level;
         tint_idx = tint;
         fog_color.x = lp(status_tint_colors[tint_idx][0], actor->fog_color.x, level, inv_level);
@@ -482,6 +525,7 @@ void Enemy_Draw(Actor *actor) {
         sceVu0CopyVector(&fog_color, &actor->fog_color);
         Fog_SetReg(&fog_range, &fog_color);
     }
+
     if (Enemy_IsFlashing(actor)) {
         flash_rgb = flash_color;
         flash_rgb.x *= flash_level;
@@ -492,13 +536,16 @@ void Enemy_Draw(Actor *actor) {
         if (flash_level < 0.0f) {
             flash_level = 1.0f;
         }
+
         Enemy_ClearFlash(actor);
     }
+
     level = Enemy_CalcAlpha(actor);
     Mdl_ScaleLightAlpha(&frame->lights, level);
     if (level < 1.0f) {
         depth_sort = 1;
     }
+
     for (i = 0; i < actor->unk_78; i++) {
         part_idx = actor->bone_draw_parts[i];
         part_def = actor->part_defs[part_idx];
@@ -507,30 +554,37 @@ void Enemy_Draw(Actor *actor) {
         } else {
             part_mode = part_def->draw_mode;
         }
+
         part_mode.depth_sort |= depth_sort;
         if (Mdl_SetLayer(inst, part_mode, 3)) {
             Fog_SetReg(&fog_range, &fog_color);
             Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
         }
+
         if (!part_mode.unk_0_3) {
             Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, depth_sort);
         }
+
         part_idx = actor->bone_hit_parts[i];
         part_def = actor->part_defs[part_idx];
         part = &actor->parts[part_idx];
         if (part_idx == 0xFF) {
             continue;
         }
+
         if (part->sfx == NULL) {
             continue;
         }
+
         if (part->unk_160.f.b2) {
             continue;
         }
+
         Seg_Init(&seg, part_def, &part_def->unk_10, part_def->unk_0.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
+
     GsPkt_CloseChain();
     if (!game_settings.unk_40_6 && !(level <= 0.5f) && res->kagg_count != 0) {
         overlay_mode = part_mode;
@@ -540,6 +594,7 @@ void Enemy_Draw(Actor *actor) {
         Mdl_DrawWithOverlay(*(*inst)->res, *inst, frame, &light_pos);
         GsPkt_CloseChain();
     }
+
     game_settings.unk_40_3 = saved_flag;
 }
 
@@ -557,6 +612,7 @@ void Enemies_DrawAll(void) {
         ScreenFx_BeginOffscreen(0x15E, 0x100, 0x100);
         GsPkt_EndLayer();
     }
+
     i = 0;
     slot = actor_list.handles;
     for (; i < 0x81; i++, slot++) {
@@ -581,12 +637,14 @@ void Enemies_DrawAll(void) {
             }
         }
     }
+
     if (!game_settings.unk_40_6) {
         GsPkt_SetLayerTop(4);
         v.w = (f32)Player_CopyLightPos(0) / 255.0f;
         ScreenFx_EndOffscreen(&v);
         GsPkt_EndLayer();
     }
+
     Mdl_FlushLayer();
 }
 
@@ -608,6 +666,7 @@ void Enemies_RebindData(void) {
                 for (j = 0; j < actor->part_count; j++) {
                     actor->part_defs[j] = (ActorPartDef *)(data + actor->part_def_offsets[j]);
                 }
+
                 actor->body = *actor->body_handle;
                 actor->parts = (ActorPart *)(actor->body + 1);
             }
@@ -636,20 +695,26 @@ void Enemy_Destroy(Actor **handle) {
                 Sfx_Release(actor->parts[i].sfx);
             }
         }
+
         if ((*model)->has_tex_dict) {
             Tex_ReleaseList((*model)->file);
         }
+
         if (((s32)actor->body->inst) != 0) {
             Mdl_DestroyInstance(enemy_mdl_pool, actor->body->inst);
         }
+
         if (actor->unk_49C != 0) {
             Pool_Free(enemy_pool, actor->unk_49C);
         }
+
         if (actor->script != 0) {
             Pool_Free(enemy_pool, actor->script);
         }
+
         Pool_Free(enemy_pool, actor->body_handle);
     }
+
     if (actor->def != NULL && (body = actor->body) != NULL && actor->def->has_effects) {
         for (i = 0; i < 8; i++) {
             if (body->effects[i] != NULL) {
@@ -657,10 +722,12 @@ void Enemy_Destroy(Actor **handle) {
             }
         }
     }
+
     Sfx_FreeStam(actor->sfx_list, 8);
     if (actor->data_slot != 0xFF) {
         EnemyMgr_ReleaseData(handle);
     }
+
     Pool_Free(enemy_pool, handle);
 }
 
@@ -669,6 +736,7 @@ void Enemy_Despawn(Actor *actor) {
         if (!actor->spawned || !actor->active) {
             return;
         }
+
         Enemy_SetVisible(actor, 0, 1);
         Sfx_ReleaseOwned(actor);
         actor->active = 0;
@@ -683,8 +751,10 @@ void Enemy_Respawn(Actor *actor) {
     if (actor != NULL) {
         if (!(actor->spawned)) {
             actor->unk_5A1_4 = 1;
+
             return;
         }
+
         actor->unk_5A1_4 = 0;
         actor->active = 1;
         area_ref = actor->area;
@@ -696,6 +766,7 @@ void Enemy_Respawn(Actor *actor) {
             sceVu0CopyVector(&body->prev_pos, body);
             sceVu0CopyVector(&body->prev_rot, &body->rot);
         }
+
         Enemy_InitBody(actor);
         if (actor->id != 0) {
             Enemy_InitState(actor);
@@ -731,9 +802,11 @@ static void Enemy_InitBody(Actor *actor) {
                 part->collider_start.w = -100.0f;
                 part->collider_end.w = -100.0f;
             }
+
             Enemy_ReattachPart(actor, i);
             Enemy_ShowPart(actor, i);
         }
+
         memset(actor->detached_parts, 0, sizeof(actor->detached_parts));
         actor->detached_count = 0;
         actor->unk_5A1_5 = 0;
@@ -771,6 +844,7 @@ static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden) {
             }
         }
     }
+
     if (body != NULL && def != NULL) {
         for (i = 0; i < 8; i++) {
             part = &actor->parts[actor->bone_parts[def->effects[i].part]];
@@ -799,6 +873,7 @@ static inline FxInstance *Enemy_SpawnSfxInline(Actor *actor, u16 id, volatile s3
             *flag = 0;
         }
     }
+
     return sfx;
 }
 
@@ -821,6 +896,7 @@ void Enemy_LoadSfx(Actor *actor) {
             part->unk_160.f.b1 = flag;
         }
     }
+
     if (actor->def->has_effects) {
         body = actor->body;
         body->effects_loaded = 0;
@@ -839,6 +915,7 @@ void Enemy_LoadSfx(Actor *actor) {
                         flag = 0;
                     }
                 }
+
                 body->effects[i] = sfx;
                 body->effects_loaded |= (u16)(flag << i);
             }
@@ -868,6 +945,7 @@ void Enemy_Spawn(Actor **handle) {
     for (i = 0; i < actor->part_count; i++) {
         actor->part_defs[i] = (ActorPartDef *)(data + actor->part_def_offsets[i]);
     }
+
     actor->body = actor->body_handle[0];
     actor->parts = (ActorPart *)(actor->body + 1);
     body = actor->body;
@@ -892,6 +970,7 @@ void Enemy_Spawn(Actor **handle) {
             body->body_part = i;
             break;
         }
+
         part->value = part_def->max_value;
         part->sfx = NULL;
         if (!(part_def->unk_A0.w <= 0.0f)) {
@@ -901,6 +980,7 @@ void Enemy_Spawn(Actor **handle) {
             part->collider_end.w = -100.0f;
         }
     }
+
     inst = body->inst[0];
     frame = MDL_FRAME(inst, gs_dbuff_index);
     Mdl_UpdateBoneMatricesCur(inst, &mtx_identity);
@@ -910,9 +990,11 @@ void Enemy_Spawn(Actor **handle) {
     if (actor_spawn_procs[actor->id] != NULL) {
         actor_spawn_procs[actor->id](actor, 0.0f);
     }
+
     if (actor->body->scale.x == 0.0f) {
         sceVu0CopyVector(&actor->body->scale, &vec_ones);
     }
+
     if (actor->area != 0) {
         MapObjArea *area = *actor->area;
         ActorBody *spawn_body = actor->body;
@@ -923,6 +1005,7 @@ void Enemy_Spawn(Actor **handle) {
         sceVu0CopyVector(&spawn_body->prev_pos, &spawn_body->pos);
         sceVu0CopyVector(&spawn_body->prev_rot, &spawn_body->rot);
     }
+
     actor->unk_49C = 0;
     actor->script = 0;
     if (actor->id != 0) {
@@ -930,9 +1013,11 @@ void Enemy_Spawn(Actor **handle) {
         actor->script = Pool_Alloc(enemy_pool, 0x1554);
         Script_InitContext(actor->script, actor->data_handle, actor->script_offset, 8);
     }
+
     if (actor->id != 0) {
         Enemy_UpdateModelMatrix(actor);
     }
+
     Enemy_LoadSfx(actor);
     actor->awaiting_data = 0;
     actor->spawned = 1;
@@ -970,8 +1055,10 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
                     ("STCI"[0] | ("STCI"[1] << 8) | ("STCI"[2] << 16) | ("STCI"[3] << 24))) {
                 break;
             }
+
             chunk = (StamChunk *)((u8 *)chunk + chunk->size);
         }
+
         child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
         for (i = 0; i < chunk->child_count; i++) {
             switch (child->tag) {
@@ -991,12 +1078,16 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
                 if (block->size == 0) {
                     script_offset = 0;
                 }
+
                 break;
             }
+
             child = (StamChunk *)((u8 *)child + child->size);
         }
+
         break;
     }
+
     actor->body_handle = Pool_Alloc(enemy_pool, part_count * 0x170 + 0x640);
     actor->model = model;
     actor->def_offset = def_offset;
@@ -1008,6 +1099,7 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
         actor->bone_hit_parts[k] = 0xFF;
         actor->bone_hp_parts[k] = 0xFF;
     }
+
     for (k = 0; k < part_count; k++) {
         part_def = (ActorPartDef *)(base + part_offsets[k]);
         for (bone = part_def->bone; bone < part_def->bone + part_def->unk_2B; bone++) {
@@ -1015,17 +1107,21 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
             if (part_def->own_draw_mode) {
                 actor->bone_draw_parts[bone] = (u8)k;
             }
+
             if (part_def->hittable) {
                 actor->bone_hit_parts[bone] = k;
             }
+
             if (part_def->max_value) {
                 actor->bone_hp_parts[bone] = k;
             }
         }
     }
+
     for (k = 0; k < part_count; k++) {
         actor->part_def_offsets[k] = part_offsets[k];
     }
+
     actor->unk_78 = (*model)->mesh_count;
     actor->part_count = part_count;
 }
@@ -1044,13 +1140,16 @@ MdlRes **EnemyData_LoadTextures(MemPoolBlock *data) {
     if (handle == NULL) {
         return NULL;
     }
+
     res = *handle;
     if (res->has_tex_dict != 0) {
         ttix = res->file;
     }
+
     if (ttix != NULL) {
         Tex_RegisterTtix(ttix);
     }
+
     return handle;
 }
 

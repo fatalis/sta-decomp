@@ -12,6 +12,7 @@ static inline FxEmitter *Attack_EmitterInlineB(FxInstance **inst, u16 *node) {
     FxEmitter *emitter = (FxEmitter *)*inst;
 
     emitter = *(FxEmitter **)((s32)emitter + (*node << 2) + 0x210);
+
     return emitter;
 }
 
@@ -81,31 +82,40 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
         if (rule->flags == 0) {
             continue;
         }
+
         kinds = 0;
         if (rule->kind_1) {
             kinds |= 2;
         }
+
         if (rule->kind_2) {
             kinds |= 4;
         }
+
         if (rule->kind_3) {
             kinds |= 8;
         }
+
         if (rule->kind_4) {
             kinds |= 0x10;
         }
+
         if (rule->kind_5) {
             kinds |= 0x20;
         }
+
         if (rule->kind_6) {
             kinds |= 0x40;
         }
+
         if (rule->kind_7) {
             kinds |= 0x80;
         }
+
         if (!((1 << hit->vertex->kind) & kinds)) {
             continue;
         }
+
         ev = Attack_EventsInline(Attack_EmitterInlineB(inst, node));
         for (j = 0; j < 4; j++, ev++) {
             if (ev->rule == i) {
@@ -115,16 +125,19 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
                 Attack_HandleSfxEvent(o, 4, ev, &mtx, 0, hit, 0);
             }
         }
+
         if (rule->chance != 0.0f) {
             if (!(rule->chance < 100.0f)) {
                 stopped = 1;
             } else if (!(rule->chance <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next()))) {
                 stopped = 1;
             }
+
             if (stopped) {
                 break;
             }
         }
+
         if (0.0f < rule->bounce) {
             bounce = 0.01f * rule->bounce;
             sceVu0ScaleVector(&push, hit->contact[1], hit->contact[1][3] * (1.0f + bounce));
@@ -142,10 +155,12 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
             sceVu0ScaleVector(&o->vel, &reflected, speed * bounce);
         }
     }
+
     if (stopped) {
         Attack_RunRuleEvents(o, hit, inst, node, 5, i);
     } else {
         Attack_RunRuleEvents(o, hit, inst, node, 6, i);
     }
+
     return stopped;
 }

@@ -11,10 +11,12 @@ void Player_AddBaseStats(u16 *add) {
         if ((s16)pd->stats[i] < 0) {
             pd->stats[i] = 0;
         }
+
         if ((s16)pd->stats[i] > 999) {
             pd->stats[i] = 999;
         }
     }
+
     Player_RecalcStats(3);
     ctl = Player_GetCtl();
     if (ctl != NULL) {

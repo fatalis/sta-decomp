@@ -36,6 +36,7 @@ void Quat_ToMatrix(Mtx *out, Vec *q) {
 
 static inline f32 hs(f32 *d, f32 x) {
     *d = sqrtf(x) / 2.0f;
+
     return 1.0f / (4.0f * *d);
 }
 
@@ -73,6 +74,7 @@ void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
                 i = 0;
             }
         }
+
         j = (i + 1) % 3;
         k = (j + 1) % 3;
         f = hs(&q[i], m[i][i] - m[j][j] - m[k][k] + 1.0f);
@@ -80,6 +82,7 @@ void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
         q[k] = f * (m[i][k] + m[k][i]);
         q[3] = f * (m[j][k] - m[k][j]);
     }
+
     sceVu0CopyVector(out, q);
 }
 

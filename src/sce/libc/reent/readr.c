@@ -14,5 +14,6 @@ long _read_r(struct _reent *ptr, int fd, void *buf, int cnt) {
             ptr->_errno = errno;
         }
     }
+
     return ret;
 }

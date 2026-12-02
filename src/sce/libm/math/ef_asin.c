@@ -53,9 +53,11 @@ float __ieee754_asinf(float x) {
             p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t * pS5)))));
             q = one + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
             w = p / q;
+
             return x + x * w;
         }
     }
+
     /* 1 > |x| >= 0.5 */
     w = one - fabsf(x);
     t = w * (float)0.5;
@@ -77,6 +79,7 @@ float __ieee754_asinf(float x) {
         q = pio4_hi - (float)2.0 * w;
         t = pio4_hi - (p - q);
     }
+
     if (hx > 0) {
         return t;
     } else {

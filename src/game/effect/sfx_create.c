@@ -48,13 +48,16 @@ static inline void Sfx_BindNodeTexture(FxInstance *inst, FxNode *node, FxDraw *d
         if (inst->textures != NULL) {
             found = Tex_Find(draw->tex, inst->textures);
         }
+
         if (found == NULL) {
             found = Tex_FindByHash(draw->tex);
         }
+
         node->tex = found;
         Sfx_SetPrimUv(prim, draw);
         textured = 1;
     }
+
     prim->prim = ((u64)textured << 4) | 0x148;
     node->prim = *prim;
 }
@@ -73,9 +76,11 @@ static inline FxInstance *Sfx_AllocInstance(void) {
             break;
         }
     }
+
     if (i == 0x100) {
         inst = NULL;
     }
+
     return inst;
 }
 
@@ -100,9 +105,11 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
     if (chunk == NULL) {
         return NULL;
     }
+
     if (inst == NULL) {
         return NULL;
     }
+
     memset(inst, 0, sizeof(*inst));
     inst->time = 0.0f;
     inst->unk_178 = 1.0f;
@@ -118,12 +125,15 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
     for (k = 0; k < 24; k++) {
         inst->nodes[k].head = 0xFFFF;
     }
+
     if (tex_archive != 0) {
         inst->textures = file;
     }
+
     if (model_list != 0) {
         inst->unk_E78 = model_list - (s32)inst->file;
     }
+
     sceVu0CopyMatrix(inst, &mtx_identity);
     memset(&inst->attack, 0, sizeof(inst->attack));
     inst->alpha = 1.0f;
@@ -139,6 +149,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         inst->shape.v[k].z = header->vecs[k].v[2];
         inst->shape.v[k].w = 0.0f;
     }
+
     inst->shape.radius0 = header->values[0].v;
     inst->shape.radius1 = header->values[1].v;
     inst->shape.x70 = header->values[4].v;
@@ -183,6 +194,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
             prim.scale[2] = (u32)(100.0f * emitter->scale.v[2]);
             break;
         }
+
         switch (draw->type) {
         case 0:
             break;
@@ -194,5 +206,6 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
             break;
         }
     }
+
     return inst;
 }

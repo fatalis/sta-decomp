@@ -8,5 +8,6 @@ int isinf(double x) {
     hx &= 0x7fffffff;
     hx |= (unsigned int)(lx | (-lx)) >> 31;
     hx = 0x7ff00000 - hx;
+
     return 1 - (int)((unsigned int)(hx | (-hx)) >> 31);
 }

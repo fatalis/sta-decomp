@@ -8,6 +8,7 @@ void Text_DrawSpaced(
     if (str == 0) {
         return;
     }
+
     TextParam_Init(&t, str, strlen(str));
     t.x = x;
     t.y = y;
@@ -41,6 +42,7 @@ void Text_DrawFixedPitch(
     if (str == 0) {
         return;
     }
+
     TextParam_Init(&t, str, strlen(str));
     t.x = x;
     t.y = y;

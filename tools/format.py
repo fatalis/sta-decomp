@@ -25,6 +25,11 @@ whose layout carries meaning). It puts in the other blank lines by fixed rules:
 
 clang-format (exactly CLANG_FORMAT_VERSION, config in .clang-format) then lays the code out. Only
 whitespace changes, except that clang-format adds braces around single-statement bodies.
+
+With --uncrustify (or FORMAT_UNCRUSTIFY=1), uncrustify (config in .uncrustify.cfg) then runs on
+clang-format's output to add blank lines clang-format has no option for: after each finished
+if/for/while/switch/do statement and before a return that is not first in its block. Only those
+blank lines are taken from uncrustify's output; the rest of the layout stays clang-format's.
 """
 
 import argparse
@@ -38,6 +43,7 @@ import sys
 CLANG_FORMAT_VERSION = "21.1.8"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, ".clang-format")
+UNCRUSTIFY_CONFIG = os.path.join(ROOT, ".uncrustify.cfg")
 DEFAULT_DIRS = ("src", "include")
 
 # ---------------------------------------------------------------------------------------------
@@ -550,14 +556,64 @@ def _clang_format(text, path, clang_format):
     return res.stdout.decode("latin-1")
 
 
-def format_bytes(data, path, clang_format):
+def find_uncrustify():
+    p = os.environ.get("UNCRUSTIFY") or shutil.which("uncrustify")
+    if not p:
+        sys.exit("format.py: --uncrustify needs uncrustify on PATH (or set UNCRUSTIFY=/path/to/it)")
+    return p
+
+
+def _uncrustify(text, path, uncrustify):
+    """text with the blank lines uncrustify adds. Only the blank lines are taken from its output:
+    its non-blank lines must be text's with whitespace changes only, or text stays as it is (with
+    a warning)."""
+    res = subprocess.run(
+        [uncrustify, "-q", "-l", "C", "-c", UNCRUSTIFY_CONFIG],
+        input=text.encode("latin-1"),
+        capture_output=True,
+    )
+    if res.returncode != 0:
+        why = f"exit status {res.returncode}"
+    else:
+        ours = text.split("\n")
+        theirs = res.stdout.decode("latin-1").split("\n")
+        blank_before = set()  # indices into ours of the lines uncrustify puts a blank line before
+        k = 0
+        for i, line in enumerate(theirs):
+            if not line.strip():
+                if i and theirs[i - 1].strip():
+                    blank_before.add(k)
+                continue
+            while k < len(ours) and not ours[k].strip():
+                k += 1
+            if k >= len(ours) or "".join(line.split()) != "".join(ours[k].split()):
+                why = "it changed more than whitespace"
+                break
+            k += 1
+        else:
+            out = []
+            for i, line in enumerate(ours):
+                if i in blank_before and out and out[-1].strip() and line.strip():
+                    out.append("")
+                out.append(line)
+            return "\n".join(out)
+    print(f"format.py: {os.path.relpath(path)}: uncrustify skipped ({why})", file=sys.stderr)
+    return text
+
+
+def _layout(text, path, clang_format, uncrustify):
+    out = _clang_format(text, path, clang_format)
+    return _uncrustify(out, path, uncrustify) if uncrustify else out
+
+
+def format_bytes(data, path, clang_format, uncrustify=None):
     src = data.decode("latin-1")
-    out = _clang_format(prepass(src), path, clang_format)
+    out = _layout(prepass(src), path, clang_format, uncrustify)
     # A second round only for the blank lines around brace initializers that came out taller
     # than one line; blank lines between top-level items do not change how lines are broken.
     tall = tall_items(out)
     if tall:
-        out = _clang_format(prepass(out, tall), path, clang_format)
+        out = _layout(prepass(out, tall), path, clang_format, uncrustify)
     return out.encode("latin-1")
 
 
@@ -584,6 +640,12 @@ def main():
     g.add_argument("--check", action="store_true", help="exit 1 if a file is not formatted")
     g.add_argument("--stdout", action="store_true", help="print the result instead of writing")
     g.add_argument("--prepass", action="store_true", help="print the pre-pass output only")
+    ap.add_argument(
+        "--uncrustify",
+        action="store_true",
+        default=os.environ.get("FORMAT_UNCRUSTIFY") == "1",
+        help="add blank lines between statements with uncrustify (see .uncrustify.cfg)",
+    )
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4, help="parallel jobs")
     args = ap.parse_args()
 
@@ -594,11 +656,12 @@ def main():
                 sys.stdout.buffer.write(prepass(fh.read().decode("latin-1")).encode("latin-1"))
         return 0
     clang_format = find_clang_format()
+    uncrustify = find_uncrustify() if args.uncrustify else None
 
     def work(f):
         with open(f, "rb") as fh:
             data = fh.read()
-        return f, data, format_bytes(data, f, clang_format)
+        return f, data, format_bytes(data, f, clang_format, uncrustify)
 
     bad = []
     with concurrent.futures.ThreadPoolExecutor(args.j) as ex:

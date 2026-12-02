@@ -30,6 +30,7 @@ static inline u32 *Script_SkipCommand(u32 *p, u32 op, s32 arg) {
         p += arg * 2;
         break;
     }
+
     return p;
 }
 
@@ -39,6 +40,7 @@ static inline u32 *Script_SkipCommand(u32 *p, u32 op, s32 arg) {
 static inline s32 Script_CacheLabel(ScriptMgr *mgr, u16 key, s32 off) {
     mgr->label_cache[0].key = key;
     mgr->label_cache[0].off = (u32)off >> 2;
+
     return mgr->start + off;
 }
 
@@ -60,9 +62,11 @@ s32 Script_FindLabel(ScriptMgr *mgr, u16 key) {
             for (; i > 0; i--) {
                 mgr->label_cache[i] = mgr->label_cache[i - 1];
             }
+
             return Script_CacheLabel(mgr, key, off);
         }
     }
+
     p = (u32 *)(mgr->file->addr + mgr->start);
     word = *p;
     if ((word & 0xFFFF0000) == 0xFFFF0000) {
@@ -74,6 +78,7 @@ s32 Script_FindLabel(ScriptMgr *mgr, u16 key) {
                 break;
             }
         }
+
         if (i == count) {
             return -1;
         }
@@ -86,18 +91,22 @@ s32 Script_FindLabel(ScriptMgr *mgr, u16 key) {
                 if (arg == key) {
                     break;
                 }
+
                 if (arg == LABEL_END) {
                     return -1;
                 }
             }
+
             p = Script_SkipCommand(p, op, arg);
         }
     }
+
     off = (u8 *)p - mgr->file->addr - mgr->start;
     for (i = LABEL_CACHE_SIZE - 1; i > 0; i--) {
         if (mgr->label_cache[i - 1].key) {
             mgr->label_cache[i] = mgr->label_cache[i - 1];
         }
     }
+
     return Script_CacheLabel(mgr, key, off);
 }

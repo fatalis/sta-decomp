@@ -4,6 +4,7 @@
 
 static inline u32 Fx_ColorByte(f32 x, s32 shift) {
     x = 255.0f * x / 255.0f;
+
     return (u32)x << shift;
 }
 
@@ -26,9 +27,11 @@ static inline void Fx_SetCellUv(FxPrim *prim, FxParticle *part, FxEmitter *emitt
     if (cell_count) {
         cell %= cell_count * 2;
     }
+
     if (mode == 2 && cell_count <= cell) {
         cell = cell_count * 2 - cell - 1;
     }
+
     col = cell % cols;
     row = (cell / cols) % rows;
     prim->uv[0] = 0.5f + col * cell_w;
@@ -79,6 +82,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     if (part->dead) {
         return 1;
     }
+
     if (part->endless) {
         if (u2f(emitter->period) * 0.033333335f < part->time) {
             part->time = 0.0f;
@@ -91,6 +95,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
             part->emitted[6] = 0;
             part->emitted[7] = 0;
         }
+
         if (part->inst->stop == 1) {
             return 1;
         }
@@ -100,6 +105,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
             return 1;
         }
     }
+
     parent = (part->parent == 0xFFFF) ? NULL : &fx_particles[part->parent];
     if (parent != NULL && parent->dead) {
         if (part->local) {
@@ -111,11 +117,14 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
             sceVu0CopyVector(&part->m.m[3], &vec_origin);
             part->local = 0;
         }
+
         if (part->die_with_parent) {
             return 1;
         }
+
         part->parent = 0xFFFF;
     }
+
     mods = emitter->mods;
     keys = (f32 *)&mods[emitter->mod_count];
     keys = emitter->b1 ? keys + 0x10 : keys;
@@ -127,57 +136,73 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     if (curves & 0x1) {
         Fx_EvalCurveVec(age, &part->scale, &emitter->scale, mods, keys, loop, period);
     }
+
     if (curves & 0x2) {
         Fx_EvalCurveVec(age, (Vec *)part->spin, &emitter->spin_axis, mods, keys, loop, period);
     }
+
     if (curves & 0x8) {
         Fx_EvalCurveVec(age, &part->color, &emitter->color, mods, keys, loop, period);
     }
+
     if (curves & 0x80) {
         Fx_EvalCurveVec(age, &part->accel, &emitter->accel, mods, keys, loop, period);
     }
+
     if (curves & 0x100) {
         Fx_EvalCurveVec(age, &part->param_vec, &emitter->param_vec, mods, keys, loop, period);
     }
+
     if (curves & 0x10) {
         Fx_EvalCurve(age, &part->color.w, &emitter->alpha, mods, keys, loop, period);
     }
+
     if (curves & 0x20) {
         Fx_EvalCurve(age, &part->drag, &emitter->drag, mods, keys, loop, period);
     }
+
     if (curves & 0x40) {
         Fx_EvalCurve(age, &part->frame, &emitter->frame, mods, keys, loop, period);
     }
+
     if (curves & 0x200) {
         Fx_EvalCurve(age, &part->params[0], &emitter->param_0, mods, keys, loop, period);
     }
+
     if (curves & 0x400) {
         Fx_EvalCurve(age, &part->params[1], &emitter->param_1, mods, keys, loop, period);
     }
+
     if (curves & 0x800) {
         Fx_EvalCurve(age, &part->params[2], &emitter->param_2, mods, keys, loop, period);
     }
+
     if (curves & 0x1000) {
         Fx_EvalCurve(age, &part->params[3], &emitter->param_3, mods, keys, loop, period);
     }
+
     if (curves & 0x4) {
         Fx_EvalCurve(age, &part->spin[3], &emitter->spin_speed, mods, keys, loop, period);
         part->spin[3] = DegToRad(part->spin[3]);
     }
+
     FxTable_CallUpdate(emitter->proc, part, dt);
     if (!inst->in_range) {
         return 0;
     }
+
     if (!proc_flags.sizes && emitter->draw.type != 2) {
         scale = inst->scale;
         prim->size[0] = part->scale.x * scale;
         prim->size[1] = part->scale.y * scale;
     }
+
     proc_moves = proc_flags.moves;
     if (!proc_moves && part->spin[3] != 0.0f) {
         part->angle += part->spin[3] * dt;
         part->angle = Angle_Wrap2Pi(part->angle);
     }
+
     if (!proc_moves) {
         sceVu0CopyVector(&prev, &part->pos);
         if (part->accel.x || part->accel.y || part->accel.z) {
@@ -190,26 +215,31 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
                 sceVu0CopyVector(&yaw_mtx.m[3], &vec_origin);
                 sceVu0ApplyMatrix(&accel_world, &yaw_mtx, &part->accel);
             }
+
             sceVu0ScaleVector(&accel_step, &accel_world, dt);
             sceVu0AddVector(&part->vel, &accel_step, &part->vel);
         }
+
         sceVu0ScaleVector(&drag_step, &part->vel, -0.01f * part->drag);
         sceVu0AddVector(&part->vel, &drag_step, &part->vel);
         sceVu0ScaleVector(&move_step, &part->vel, dt);
         sceVu0AddVector(&part->pos, &move_step, &part->pos);
     }
+
     if (!proc_flags.faces && emitter->face_motion) {
         sceVu0SubVector(&moved, &part->pos, &prev);
         if (sqrtf(sceVu0InnerProduct(&moved, &moved)) != 0.0f) {
             Mtx_LookDir(&part->m, moved.x, moved.y, moved.z);
         }
     }
+
     if (part->local) {
         Fx_GetWorldMatrix(part, &world_mtx2);
         sceVu0CopyVector(&world_pos, &world_mtx2.m[3]);
     } else {
         sceVu0CopyVector(&world_pos, &part->pos);
     }
+
     prim->x = world_pos.x;
     prim->y = world_pos.y;
     prim->z = world_pos.z;
@@ -223,11 +253,13 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
             prim->b12 = 1;
         }
     }
+
     tex_anim = emitter->draw.tex_anim;
     if (tex_anim) {
         anim = tex_anim;
         Fx_SetCellUv(prim, part, emitter, anim);
     }
+
     if (!(inst->alpha == 1.0f) || part->force_color || (emitter->particle_curves & 0x18)) {
         rgba = Fx_ColorByte(inst->alpha * (part->color.w * inst->header->values[4].v), 24);
         rgba |= Fx_ColorByte(part->color.z, 16);
@@ -236,12 +268,14 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
         byte = Fx_ColorByte(part->color.x, 0);
         prim->rgba = byte | rgba;
     }
+
     if (inst->enabled) {
         child = inst->nodes[part->node].child;
         if (child) {
             Fx_EmitChildNodes(part, child, 0, dt);
         }
     }
+
     hit = emitter->b1 ? Attack_TraceProjectile(part, dt) : 0;
     if (part->local) {
         Fx_GetWorldMatrix(part, &world_mtx3);
@@ -249,6 +283,8 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     } else {
         sceVu0CopyVector(&part->prev_pos, &part->pos);
     }
+
     part->time += dt;
+
     return hit;
 }

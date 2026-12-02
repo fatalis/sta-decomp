@@ -13,6 +13,7 @@ void Loading_DrawFrame(MenuEvent *ev) {
     for (i = 0; i < list->count; i++) {
         Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], Loading_DrawText, 0);
     }
+
     Text_DrawGlyphs(0);
     Ui_FlushSprites();
 }

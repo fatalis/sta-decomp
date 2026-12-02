@@ -18,6 +18,7 @@ static int kCopy(int *dst, int *src, unsigned int n) {
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
+
     return 0;
 }
 
@@ -536,6 +537,7 @@ static int OsdPatchNeeded(void) {
     SetOsdConfigParam(&cfg[1]);
     GetOsdConfigParam(&cfg[1]);
     SetOsdConfigParam(&cfg[0]);
+
     return ((cfg[1] >> 13) & 7) == 0;
 }
 

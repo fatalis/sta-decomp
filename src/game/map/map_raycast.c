@@ -20,6 +20,7 @@ s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out) {
             *found_p = 0;
             continue;
         }
+
         min = 100000.0f;
         count = 0;
         for (j = 0; j < (**handle)->entry_count; j++) {
@@ -30,19 +31,23 @@ s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out) {
                 *best_p = cur;
             }
         }
+
         *found_p = count > 0;
     }
+
     if (found[0] != 0 && found[1] != 0) {
         nearest = &best[0];
         if (best[1].contact[0][3] < best[0].contact[0][3]) {
             nearest = &best[1];
         }
+
         *out = *nearest;
     } else if (found[0] != 0) {
         *out = best[0];
     } else if (found[1] != 0) {
         *out = best[1];
     }
+
     return found[0] != 0 || found[1] != 0;
 }
 
@@ -98,18 +103,22 @@ s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit 
                             *hit_p = cur;
                         }
                     }
+
                     j++;
                 } while (j < (area = **handle)->entry_count);
             }
+
             *found_p = count > 0;
             *dist_p = min;
         }
+
         i++;
         handle++;
         found_p++;
         hit_p++;
         dist_p++;
     } while (i < 2);
+
     found0 = found[0];
     if (found0 && found[1]) {
         nearest = hits;
@@ -120,6 +129,7 @@ s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit 
     } else if (found[1]) {
         *out = hits[1];
     }
+
     return found0 != 0 || found[1] != 0;
 }
 
@@ -133,6 +143,7 @@ s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *ou
     if (mask == 0) {
         return 0;
     }
+
     sceVu0CopyVector(&seg[0], start);
     sceVu0CopyVector(&seg[1], end);
     for (i = 0; i < 2; i++) {
@@ -144,16 +155,19 @@ s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *ou
             found[i] = MapColl_CapsuleCastAll(*handle, &hits[i], seg, mask, first_hit);
         }
     }
+
     if (found[0] && found[1]) {
         nearest = &hits[0];
         if (hits[1].contact[0][3] < hits[0].contact[0][3]) {
             nearest = &hits[1];
         }
+
         *out = *nearest;
     } else if (found[0]) {
         *out = hits[0];
     } else if (found[1]) {
         *out = hits[1];
     }
+
     return found[0] || found[1];
 }

@@ -31,6 +31,7 @@ float __ieee754_powf(float x, float y) {
     if (iy < 0x00800000) {
         return one;
     }
+
     /* determine if y is an odd int when x < 0
      * yisint = 0	... y is not an integer
      * yisint = 1	... y is an odd int
@@ -48,6 +49,7 @@ float __ieee754_powf(float x, float y) {
             }
         }
     }
+
     /* special value of y (no infinities) */
     if (iy == 0x3f800000) { /* y is  +-1 */
         if (hy < 0) {
@@ -56,14 +58,17 @@ float __ieee754_powf(float x, float y) {
             return x;
         }
     }
+
     if (hy == 0x40000000) {
         return x * x; /* y is  2 */
     }
+
     if (hy == 0x3f000000) { /* y is  0.5 */
         if (hx >= 0) { /* x >= +0 */
             return __ieee754_sqrtf(x);
         }
     }
+
     ax = fabsf(x);
     /* special value of x */
     if (ix < 0x00800000 || ix == 0x3f800000) {
@@ -71,6 +76,7 @@ float __ieee754_powf(float x, float y) {
         if (hy < 0) {
             z = one / z; /* z = (1/|x|) */
         }
+
         if (hx < 0) {
             if (((ix - 0x3f800000) | yisint) == 0) {
                 z = (z - z) / (z - z); /* (-1)**non-int is NaN */
@@ -78,21 +84,26 @@ float __ieee754_powf(float x, float y) {
                 z = -z; /* (x<0)**odd = -(|x|**odd) */
             }
         }
+
         return z;
     }
+
     /* (x<0)**(non-int) is NaN */
     if (((((unsigned int)hx >> 31) - 1) | yisint) == 0) {
         return (x - x) / (x - x);
     }
+
     /* |y| is huge */
     if (iy > 0x4d000000) { /* if |y| > 2**27 */
         /* over/underflow if x is not close to one */
         if (ix < 0x3f7ffff8) {
             return (hy < 0) ? huge * huge : tiny * tiny;
         }
+
         if (ix > 0x3f800007) {
             return (hy > 0) ? huge * huge : tiny * tiny;
         }
+
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
         t = x - one;
@@ -120,6 +131,7 @@ float __ieee754_powf(float x, float y) {
             n += 1;
             ix -= 0x00800000;
         }
+
         SET_FLOAT_WORD(ax, ix);
         /* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
         u = ax - bp[k]; /* bp[0]=1.0, bp[1]=1.5 */
@@ -158,10 +170,12 @@ float __ieee754_powf(float x, float y) {
         SET_FLOAT_WORD(t1, is & 0xfffff000);
         t2 = z_l - (((t1 - t) - dp_h[k]) - z_h);
     }
+
     s = one; /* s (sign of result -ve**odd) = -1 else = 1 */
     if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0) {
         s = -one; /* (-ve)**(odd int) */
     }
+
     /* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
     GET_FLOAT_WORD(is, y);
     SET_FLOAT_WORD(y1, is & 0xfffff000);
@@ -187,6 +201,7 @@ float __ieee754_powf(float x, float y) {
             }
         }
     }
+
     /*
      * compute 2**(p_h+p_l)
      */
@@ -200,8 +215,10 @@ float __ieee754_powf(float x, float y) {
         if (j < 0) {
             n = -n;
         }
+
         p_h -= t;
     }
+
     t = p_l + p_h;
     GET_FLOAT_WORD(is, t);
     SET_FLOAT_WORD(t, is & 0xfffff000);
@@ -220,5 +237,6 @@ float __ieee754_powf(float x, float y) {
     } else {
         SET_FLOAT_WORD(z, j);
     }
+
     return s * z;
 }

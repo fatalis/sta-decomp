@@ -20,6 +20,7 @@ static s32 PlayTime_Update(void) {
     play_time_total.minute = (seconds / 60) % 60;
     play_time_total.hour = (seconds / 3600) % 99;
     play_time_total.day = seconds / 356400;
+
     return 1;
 }
 
@@ -33,6 +34,7 @@ static inline s32 PlayTime_YearDayInline(sceCdCLOCK clock) {
     date.tm_mon = clock.month - 1;
     date.tm_year = clock.year + 100;
     mktime(&date);
+
     return date.tm_yday;
 }
 
@@ -48,8 +50,10 @@ static s32 PlayTime_Diff(sceCdCLOCK from, sceCdCLOCK to) {
         } else {
             days = (to.year - from.year) * 366;
         }
+
         day_to += days;
     }
+
     return (to.second - from.second) +
            ((to.minute - from.minute) + ((to.hour - from.hour) + (day_to - day_from) * 24) * 60) *
                    60;
@@ -81,6 +85,7 @@ s32 PlayTime_Tick(void) {
     if (play_time_paused != 0) {
         return 0;
     }
+
     sceCdReadClock(&play_time_clock_now);
     play_time_clock_now.second = BCD(play_time_clock_now.second);
     play_time_clock_now.minute = BCD(play_time_clock_now.minute);
@@ -89,6 +94,7 @@ s32 PlayTime_Tick(void) {
     play_time_clock_now.month = BCD(play_time_clock_now.month);
     play_time_clock_now.year = BCD(play_time_clock_now.year);
     PlayTime_Update();
+
     return 1;
 }
 

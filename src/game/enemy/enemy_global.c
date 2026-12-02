@@ -28,12 +28,15 @@ f32 Enemy_CalcAlpha(Actor *actor) {
     } else {
         alpha = actor->enemy.alpha * actor->enemy.fade;
     }
+
     if (alpha > 1.0f) {
         alpha = 1.0f;
     }
+
     if (alpha < 0.0f) {
         alpha = 0.0f;
     }
+
     return alpha;
 }
 
@@ -49,6 +52,7 @@ void Enemy_UpdateFade(Actor *actor, f32 dt) {
     } else {
         timer = 0.0f;
     }
+
     actor->enemy.reveal_timer = timer;
     if (timer > 0.0f) {
         visibility = 1.0f;
@@ -69,5 +73,6 @@ void Enemy_UpdateFade(Actor *actor, f32 dt) {
             }
         }
     }
+
     actor->enemy.visibility = visibility;
 }

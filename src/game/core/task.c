@@ -44,6 +44,7 @@ s32 Task_Cancel(ResTask *task) {
                 }
             }
         }
+
         res_queue.state = 0;
         for (i = 0; i < res_queue.count; i++) {
             Task_FreeInline((ResTask *)(res_queue.tasks + res_queue.stride * i));
@@ -55,8 +56,10 @@ s32 Task_Cancel(ResTask *task) {
                 return 1;
             }
         }
+
         Task_FreeInline(task);
     }
+
     return 0;
 }
 
@@ -69,6 +72,7 @@ s32 Task_Free(ResTask *task) {
         if ((state == 1 || state == 4) && Task_Wait(NULL) != 0) {
             return 1;
         }
+
         res_queue.state = 0;
         for (i = 0; i < res_queue.count; i++) {
             Task_FreeInline((ResTask *)(res_queue.tasks + res_queue.stride * i));
@@ -77,8 +81,10 @@ s32 Task_Free(ResTask *task) {
         if ((task->state == 1 || task->state == 4) && Task_Wait(task) != 0) {
             return 1;
         }
+
         Task_FreeInline(task);
     }
+
     return 0;
 }
 
@@ -91,20 +97,26 @@ static s32 Task_Wait(ResTask *task) {
                 if (res_queue.poller_current != -1) {
                     res_queue.current_only = 1;
                 }
+
                 Task_Update();
             }
+
             res_queue.current_only = 0;
         } else {
             while ((state = task->state) == 1 || state == 4) {
                 if (res_queue.poller_current != -1) {
                     res_queue.current_only = 1;
                 }
+
                 Task_Update();
             }
+
             res_queue.current_only = 0;
         }
+
         return 0;
     }
+
     return 0;
 }
 
@@ -149,6 +161,7 @@ s32 Task_GetState(ResTask *task) {
     if (task == NULL) {
         return (u8)res_queue.state;
     }
+
     return (s8)task->state;
 }
 
@@ -167,6 +180,7 @@ ResTask *Task_Request(const char *name, s16 priority, u8 *buf) {
             } else {
                 accepted = 0;
             }
+
             if (accepted == 0) {
                 task = NULL;
             } else {
@@ -178,10 +192,13 @@ ResTask *Task_Request(const char *name, s16 priority, u8 *buf) {
                 task->buf_start = buf;
                 task->owner = res_queue.poller_current;
             }
+
             break;
         }
+
         task = NULL;
     }
+
     return task;
 }
 
@@ -204,10 +221,12 @@ void Task_Update(void) {
             res_queue.poller_current = i;
             res_queue.pollers[i](0);
         }
+
         res_queue.poller_current = -1;
     } else if (res_queue.poller_current != -1) {
         res_queue.pollers[res_queue.poller_current](0);
     }
+
     res_queue.state = 0;
     count = res_queue.count;
     for (j = 0; j < count; j++) {
@@ -217,16 +236,20 @@ void Task_Update(void) {
             res_queue.state = 1;
             break;
         }
+
         if (state == 3) {
             res_queue.state = 3;
         }
+
         if (state == 6) {
             res_queue.state = 6;
         }
+
         if (state == 2 && res_queue.state != 3 && res_queue.state != 6) {
             res_queue.state = 2;
         }
     }
+
     if (!res_queue.no_schedule) {
         Task_Schedule();
     }
@@ -289,6 +312,7 @@ static void Task_Schedule(void) {
                 if (active != -1) {
                     return;
                 }
+
                 active_priority = task->priority;
                 active = j;
             } else if (task->request == 2 && task->priority < min_priority) {
@@ -314,6 +338,7 @@ static void Task_Schedule(void) {
             Task_ReadChunk(task);
         }
     }
+
     for (i = 0; i < res_queue.count; i++) {
         released = Task_GetInline(i);
         if (released->request == 1) {
@@ -336,6 +361,7 @@ static void Task_Schedule(void) {
             }
         }
     }
+
     for (k = 0; k < res_queue.count; k++) {
         pending = Task_GetInline(k);
         if (pending->request == 3) {
@@ -353,6 +379,7 @@ static void Task_Schedule(void) {
             }
         }
     }
+
     for (k = 0; k < res_queue.count; k++) {
         pending = Task_GetInline(k);
         if (pending->request == 4) {
@@ -360,6 +387,7 @@ static void Task_Schedule(void) {
                 if (res_io.close) {
                     res_io.close(pending);
                 }
+
                 pending->state = 3;
                 pending->request = 0;
                 pending->remaining = 0;
@@ -374,15 +402,19 @@ static s32 Task_ReadChunk(ResTask *task) {
     if (task == NULL) {
         return -1;
     }
+
     if (task->buf == NULL) {
         return -1;
     }
+
     if (task->state != 1) {
         return -1;
     }
+
     if (task->request != 2) {
         return -1;
     }
+
     if (res_io.read != NULL) {
         if (res_io.read(task, 0x20000) != 0) {
             if (task->continuous != 0) {
@@ -394,8 +426,10 @@ static s32 Task_ReadChunk(ResTask *task) {
                 task->state = 4;
                 task->request = 3;
             }
+
             return 0;
         }
+
         if (res_io.close != NULL) {
             if (res_io.close(task) != 0) {
                 task->state = 3;
@@ -405,10 +439,13 @@ static s32 Task_ReadChunk(ResTask *task) {
         } else {
             task->state = 6;
         }
+
         task->request = 0;
         task->remaining = 0;
+
         return 1;
     }
+
     return -1;
 }
 

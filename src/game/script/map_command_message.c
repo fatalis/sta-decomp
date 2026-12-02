@@ -9,5 +9,6 @@ void MapCmd_ShowMessage(ScriptCmd *cmd) {
     if (text) {
         result = Msg_ShowWrap(text, 0);
     }
+
     *out = result;
 }

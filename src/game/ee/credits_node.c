@@ -37,6 +37,7 @@ void CreditsCb_UpdateImage(CreditsNode *node) {
     } else {
         node->hidden = 0;
     }
+
     node->u.image.position[0] = verts[0].pos;
     node->u.image.position[1] = verts[1].pos;
     node->u.image.position[2] = verts[2].pos;
@@ -65,8 +66,10 @@ void CreditsCb_UpdateText(CreditsNode *node) {
 
     if (Credits_EvalAnim(credits_state.time, node->entry, verts) == 0) {
         node->hidden = 1;
+
         return;
     }
+
     node->hidden = 0;
     if (node->entry->u.text.key_pos != 0) {
         node->u.text.pos.bytes = *(CreditsPointBytes *)&verts[0].pos;
@@ -74,12 +77,14 @@ void CreditsCb_UpdateText(CreditsNode *node) {
         node->u.text.pos.pt.x = (*node->data.text == '\n') ? verts[0].pos.x : credits_state.pen.x;
         node->u.text.pos.pt.y = credits_state.pen.y;
     }
+
     if (!(node->u.text.flags & 1)) {
         node->u.text.flags |= 1;
         for (i = 0; i < 8; i++) {
             node->u.text.trail[i] = node->u.text.pos.bytes;
         }
     }
+
     node->u.text.color[0] = verts[0].color;
     node->u.text.color[1] = verts[0].color >> 8;
     node->u.text.color[2] = verts[0].color >> 16;
@@ -145,6 +150,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
     if (font >= 3) {
         font = 2;
     }
+
     GsText_SetFont(credits_state.fonts[font]);
     GsText_SetQword(0, credits_state.tex0[font], credits_state.tex1[font]);
     GsText_Begin();
@@ -158,6 +164,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
         align = 1;
         break;
     }
+
     GsText_SetAlign((node->entry->align >> 4) ? align : (align | 4));
     GsText_SetLineSpacing(node->entry->u.text.line_spacing);
     text = node->data.text;
@@ -193,15 +200,19 @@ void CreditsCb_DrawText(CreditsNode *node) {
                             ghost.y -= (spread / 2) * spacing;
                             GsText_DrawString(&ghost.x, text);
                         }
+
                         i--;
                         spread--;
                     } while (i >= 0);
                 }
+
                 col[3] = alpha - col[3] * credits_state.speed;
             }
+
             GsText_SetColor(*(s32 *)&col);
             GsText_DrawString(&pos.x, text);
         }
+
         for (i = credits_state.speed - 1; i >= 0; i--) {
             if (i == 0) {
                 node->u.text.trail[0] = *(CreditsPointBytes *)&pos;
@@ -212,12 +223,14 @@ void CreditsCb_DrawText(CreditsNode *node) {
                         *(CreditsPointBytes *)((u8 *)node + i * 8 + 0x38);
             }
         }
+
         GsText_GetPos(&credits_state.pen.x);
     } else {
         GsText_DrawString(&pos.x, text);
         GsText_GetPos(&credits_state.pen.x);
         credits_state.pen.x = pos.x;
     }
+
     GsText_End();
 }
 
@@ -234,12 +247,14 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
     if (time < entry->start) {
         return 0;
     }
+
     time -= entry->start;
     for (i = 0; i < 2; i++) {
         key_off = (s32)entry->keys[i];
         if (key_off == 0) {
             continue;
         }
+
         key = (CreditsKey *)((u8 *)entry + key_off);
         key++;
         n = entry->key_count[i] - 1;
@@ -247,19 +262,23 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
             n--;
             key++;
         }
+
         key--;
         if (n == 0) {
             return 0;
         }
+
         if (key->unk_8 == 1) {
             return 0;
         }
+
         if (i == 0) {
             Credits_EvalRect(time, key, v, entry->align);
         } else {
             Credits_EvalColor(time, key, v);
         }
     }
+
     return 1;
 }
 
@@ -285,6 +304,7 @@ void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align)
         rect.x -= rect.w;
         break;
     }
+
     switch (align >> 4) {
     case 0:
     default:
@@ -296,6 +316,7 @@ void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align)
         rect.y -= rect.h;
         break;
     }
+
     verts[0].z = verts[1].z = verts[2].z = verts[3].z = 0.0f;
     verts[0].w = verts[1].w = verts[2].w = verts[3].w = 1.0f;
     verts[0].pos.x = verts[2].pos.x = rect.x + -0.5f;
@@ -315,6 +336,7 @@ Vec Credits_InterpRect(u32 time, CreditsKey *key) {
         rect.z = key[0].value.rect.z + t * (key[1].value.rect.z - key[0].value.rect.z);
         rect.w = key[0].value.rect.w + t * (key[1].value.rect.w - key[0].value.rect.w);
     }
+
     return rect;
 }
 
@@ -345,5 +367,6 @@ Color Credits_InterpColor(u32 time, CreditsKey *key) {
         color.a = key[0].value.c.color.a +
                   t * ((f32)key[1].value.c.color.a - (f32)key[0].value.c.color.a);
     }
+
     return color;
 }

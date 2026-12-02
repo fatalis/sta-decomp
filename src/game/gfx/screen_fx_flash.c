@@ -171,6 +171,7 @@ void ScreenFx_DrawFade(u8 level) {
         } else {
             GsPkt_SetReg(0x42, 0x46 | ((s64)0x80 << 32));
         }
+
         GsPkt_EndAD();
         dst = GsPkt_Alloc(0x20);
         qw.q = 0;
@@ -201,6 +202,7 @@ void ScreenFx_DrawFade(u8 level) {
             x += 0x40;
             dst += 3;
         } while (x < 0x280);
+
         GsPkt_Commit();
         Tex_FlushAll();
     }

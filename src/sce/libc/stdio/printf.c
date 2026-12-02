@@ -15,5 +15,6 @@ int printf(const char *fmt, ...) {
     int s = (int)_impure_ptr;
 
     *(int *)(*(int *)(s + 8) + 0x54) = s;
+
     return vfprintf(*(int *)(s + 8), fmt, args);
 }

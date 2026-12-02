@@ -310,6 +310,7 @@ void *_kSetTLBRefillFunc(void *func) {
     SetVTLBRefillHandler(1, _kTLBTrap);
     SetVTLBRefillHandler(2, _kTLBTrap);
     SetVTLBRefillHandler(3, _kTLBTrap);
+
     return func;
 }
 
@@ -319,6 +320,7 @@ unsigned int _kSetExceptionHandler(int cause, void *handler) {
     if ((unsigned int)(cause - 1) >= 13) {
         return -1;
     }
+
     old = _kExceptionHandler[cause];
     _kExceptionHandler[cause] = handler;
     if ((unsigned int)(cause - 1) < 3) {
@@ -326,6 +328,7 @@ unsigned int _kSetExceptionHandler(int cause, void *handler) {
     } else {
         SetVCommonHandler(cause, _kTLBTrap + 0x240);
     }
+
     return (unsigned int)old;
 }
 
@@ -342,6 +345,7 @@ int kCopy(int *dst, int *src, unsigned int n) {
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
+
     return 0;
 }
 
@@ -365,6 +369,7 @@ void InitTLBFunctions(void) {
     for (i = 3; i < 8; i++) {
         setup(tlb_syscalls[i * 2], GetEntryAddress(tlb_syscalls[i * 2]));
     }
+
     _kEntry3 = GetEntryAddress(3);
 }
 
@@ -385,6 +390,7 @@ int SetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1) {
     if (index - 13 >= 0x23) {
         return -1;
     }
+
     return _SetTLBEntry(index, pagemask, hi, lo0, lo1);
 }
 
@@ -418,6 +424,7 @@ int InitTLB(void) {
     if (GetMemorySize() == 0x2000000) {
         return InitTLB32MB();
     }
+
     return _InitTLB();
 }
 
@@ -439,18 +446,22 @@ int InitTLB32MB(void) {
         kprintf("# TLB over flow (1)");
         Exit(1);
     }
+
     for (e = t->kernel; i < n; i++, e++) {
         _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
     }
+
     t = &tlb_table;
     n = i + t->nDefault;
     if (n > 0x30) {
         kprintf("# TLB over flow (2)");
         Exit(1);
     }
+
     for (e = t->def; i < n; i++, e++) {
         _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
     }
+
     t = &tlb_table;
     t->wired = i;
     __asm__ __volatile__("mtc0 %0, $6\n\tsync.p" : : "r"(i));
@@ -460,10 +471,12 @@ int InitTLB32MB(void) {
             kprintf("# TLB over flow (3)");
             Exit(1);
         }
+
         for (e = t->ext; i < n; i++, e++) {
             _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
         }
     }
+
     /* the rest map the scratchpad window; the shifted index is what the
        function returns */
     j = i;
@@ -476,5 +489,6 @@ int InitTLB32MB(void) {
             va += 0x2000;
         } while (j < 0x30);
     }
+
     return i;
 }

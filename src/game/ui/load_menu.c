@@ -16,6 +16,7 @@ void LoadMenu_ReturnToList(MenuEvent *ev) {
         load_slot_menu.unk_10 = 0;
         load_slot_menu.flags.f.b0 = 0;
     }
+
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
         load_slot_menu.flags.f.b0 = 1;
@@ -45,16 +46,19 @@ void LoadMenu_DrawCardSelect(MenuEvent *ev) {
         load_card_menu.card[0].flags.f.b0 = 0;
         load_card_menu.card[1].flags.f.b0 = 0;
     }
+
     if (ev->menu == 9) {
         load_card_menu.alpha += 16.0f;
     } else {
         load_card_menu.alpha -= 16.0f;
     }
+
     Ui_SetAlphaClamped(load_card_menu.alpha);
     for (i = 0; i < list->count; i++) {
         Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], LoadMenu_DrawPort,
                 load_card_menu.port);
     }
+
     Text_DrawGlyphs(0);
     Ui_FlushSprites();
     Ui_SetAlphaClamped(0x80);
@@ -87,8 +91,10 @@ static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
         xform.x = spr->x;
         xform.y = spr->y;
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, kind);
+
         return;
     }
+
     switch (kind) {
     case 500:
         if (port == load_card_menu.port) {
@@ -101,11 +107,13 @@ static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
             spr->color.b[2] = 0x40;
             spr->color.b[3] = 0x40;
         }
+
         if (load_card_menu.card[port].flags.f.b0) {
             xform.x = spr->x;
             xform.y = spr->y;
             Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, kind);
         }
+
         break;
     case 0x226:
         sprite = MenuLayout_GetGroups(0)[21].sprites;
@@ -125,6 +133,7 @@ static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
             } else if (load_card_menu.alpha <= 128.0f) {
                 color.b[3] = color.b[3] * (s32)load_card_menu.alpha / 128.0f;
             }
+
             sprintf(buf, "SLOT %d", port + 1);
             Text_Draw(8.0f + xform.x, 4.0f + xform.y, buf, 0, color, 1.0f);
         }
@@ -141,6 +150,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         if (load_card_menu.port < 0) {
             load_card_menu.port = 1;
         }
+
         load_card_menu.phase = 0;
         Snd_PlaySe(0x66, ev->se_volume);
     } else if (buttons & 0x20) {
@@ -148,6 +158,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         if (load_card_menu.port > 1) {
             load_card_menu.port = 0;
         }
+
         load_card_menu.phase = 0;
         Snd_PlaySe(0x66, ev->se_volume);
     } else if (buttons & 0x2000) {
@@ -173,6 +184,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
             ev->dialog = 1;
             ev->modal = 1;
         }
+
         Snd_PlaySe(0x67, ev->se_volume);
     } else if (buttons & 0x4000) {
         load_card_menu.alpha = 128.0f;
@@ -181,6 +193,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         ev->event = 0x1A;
         Snd_PlaySe(0x69, ev->se_volume);
     }
+
     ev->buttons = 0;
 }
 

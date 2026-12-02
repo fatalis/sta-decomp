@@ -13,6 +13,7 @@ Texture *Tex_Find(u64 hash, MemPoolBlock *file) {
     if (tex) {
         return tex;
     }
+
     return NULL;
 }
 
@@ -23,12 +24,14 @@ Texture *Tex_FindByHash(u64 hash) {
     if (hash == (u64)-1) {
         return tex;
     }
+
     for (i = 0; i < 8; i++) {
         if (tex_archives[i].file != NULL &&
                 (tex = Tex_Lookup(hash, tex_archives[i].file, tex_archives[i].offset)) != NULL) {
             break;
         }
     }
+
     return tex;
 }
 
@@ -39,10 +42,12 @@ static inline s32 Tex_TableOffset(s32 *data) {
                          (tex_magic_ttix[3] << 24))) {
         return 0;
     }
+
     chunk = Stam_FindChunk((StamChunk *)data, tex_chunk_tag);
     if (chunk != NULL) {
         return (s32)Stam_GetChunkData(chunk) - (s32)data;
     }
+
     return -1;
 }
 
@@ -85,6 +90,7 @@ static inline Texture *Tex_TakeFree(s16 idx) {
             tex_mgr.free_head = *next;
         }
     }
+
     return tex;
 }
 
@@ -106,9 +112,11 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     if (off == -1) {
         off = Tex_TableOffset((s32 *)file->addr);
     }
+
     if (off == -1) {
         return 0;
     }
+
     table = (TtixTable *)(file->addr + off);
     entries = table->entries;
     for (i = 0; i < table->count; i++) {
@@ -116,6 +124,7 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
             break;
         }
     }
+
     name.d = key;
     if (name.s.w == (tex_prefix_txmi[0] | (tex_prefix_txmi[1] << 8) | (tex_prefix_txmi[2] << 16) |
                             (tex_prefix_txmi[3] << 24)) &&
@@ -144,6 +153,7 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
             return 0;
         }
     }
+
     return tex;
 }
 
@@ -154,14 +164,17 @@ u64 Tex_HashName(const char *s) {
     while (*p) {
         p++;
     }
+
     p--;
     while (*p) {
         h = ((h << 8) | (h >> 56)) ^ toupper(*p);
         if (p == (const u8 *)s) {
             break;
         }
+
         p--;
     }
+
     return h;
 }
 
@@ -171,9 +184,11 @@ void Tex_ReleaseList(MemPoolBlock *file) {
     if (!file) {
         return;
     }
+
     for (i = 0; i < 8; i++) {
         if (tex_archives[i].file == file) {
             tex_archives[i].file = NULL;
+
             return;
         }
     }
@@ -186,10 +201,12 @@ static inline s32 Tex_TableOffsetB(s32 *data) {
                          (tex_magic_ttix[3] << 24))) {
         return 0;
     }
+
     chunk = Stam_FindChunk((StamChunk *)data, tex_chunk_tag);
     if (chunk != NULL) {
         return (s32)Stam_GetChunkData(chunk) - (s32)data;
     }
+
     return -1;
 }
 
@@ -203,6 +220,7 @@ void Tex_RegisterTtix(MemPoolBlock *file) {
             if (tex_archives[i].file == NULL) {
                 tex_archives[i].file = file;
                 tex_archives[i].offset = off;
+
                 return;
             }
         }

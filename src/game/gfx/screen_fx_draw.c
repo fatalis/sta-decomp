@@ -391,6 +391,7 @@ void ScreenFx_DrawModelOverlay(MdlOverlay *ov) {
         if (rec->count != 0) {
             goto setup;
         }
+
         return;
 loop:
         do {
@@ -410,8 +411,10 @@ loop:
             if (rec->next == 0) {
                 break;
             }
+
             rec = (MdlKagg *)((u8 *)rec + rec->next);
         } while (rec->count != 0);
+
         return;
 setup:
         mscal_tag.q = 0;
@@ -420,5 +423,6 @@ setup:
         mscal_tag.w[2] = ((u32)vu1_screen_model_entry >> 3) | 0x15000000;
         goto loop;
     }
+
 end:;
 }

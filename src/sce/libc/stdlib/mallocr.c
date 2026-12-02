@@ -146,10 +146,12 @@ static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
     if (sbrk_base != (char *)(-1)) {
         sbrk_size = (sbrk_size + (pagesz - 1)) & ~(pagesz - 1);
     }
+
     brk = (char *)(MORECORE(sbrk_size));
     if (brk == (char *)(MORECORE_FAILURE) || (brk < old_end && old_top != initial_top)) {
         return;
     }
+
     sbrked_mem += sbrk_size;
     if (brk == old_end) {
         top_size = sbrk_size + old_top_size;
@@ -160,6 +162,7 @@ static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
         } else {
             sbrked_mem += brk - (char *)old_end;
         }
+
         front_misalign = (POINTER_UINT)chunk2mem(brk) & MALLOC_ALIGN_MASK;
         if (front_misalign > 0) {
             correction = (MALLOC_ALIGNMENT)-front_misalign;
@@ -167,11 +170,13 @@ static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
         } else {
             correction = 0;
         }
+
         correction += pagesz - ((POINTER_UINT)(brk + sbrk_size) & (pagesz - 1));
         new_brk = (char *)(MORECORE(correction));
         if (new_brk == (char *)(MORECORE_FAILURE)) {
             return;
         }
+
         sbrked_mem += correction;
         top = (mchunkptr)brk;
         top_size = new_brk - brk + correction;
@@ -179,8 +184,10 @@ static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
         if (old_top != initial_top) {
             if (old_top_size < MINSIZE) {
                 set_head(top, PREV_INUSE);
+
                 return;
             }
+
             old_top_size = (old_top_size - 3 * SIZE_SZ) & ~MALLOC_ALIGN_MASK;
             set_head_size(old_top, old_top_size);
             chunk_at_offset(old_top, old_top_size)->size = SIZE_SZ | PREV_INUSE;
@@ -190,9 +197,11 @@ static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
             }
         }
     }
+
     if ((unsigned long)sbrked_mem > (unsigned long)max_sbrked_mem) {
         max_sbrked_mem = sbrked_mem;
     }
+
     if ((unsigned long)(sbrked_mem) > (unsigned long)max_total_mem) {
         max_total_mem = sbrked_mem;
     }
@@ -223,8 +232,10 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
             unlink(victim, bck, fwd);
             set_inuse_bit_at_offset(victim, victim_size);
             __malloc_unlock(reent_ptr);
+
             return chunk2mem(victim);
         }
+
         idx += 2;
     } else {
         idx = bin_index(nb);
@@ -239,11 +250,14 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
                 unlink(victim, bck, fwd);
                 set_inuse_bit_at_offset(victim, victim_size);
                 __malloc_unlock(reent_ptr);
+
                 return chunk2mem(victim);
             }
         }
+
         ++idx;
     }
+
     if ((victim = last_remainder->fd) != last_remainder) {
         victim_size = chunksize(victim);
         remainder_size = long_sub_size_t(victim_size, nb);
@@ -254,16 +268,21 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
             set_head(remainder, remainder_size | PREV_INUSE);
             set_foot(remainder, remainder_size);
             __malloc_unlock(reent_ptr);
+
             return chunk2mem(victim);
         }
+
         clear_last_remainder;
         if (remainder_size >= 0) {
             set_inuse_bit_at_offset(victim, victim_size);
             __malloc_unlock(reent_ptr);
+
             return chunk2mem(victim);
         }
+
         frontlink(victim, victim_size, remainder_index, bck, fwd);
     }
+
     if ((block = idx2binblock(idx)) <= binblocks) {
         if ((block & binblocks) == 0) {
             idx = (idx & ~(BINBLOCKWIDTH - 1)) + BINBLOCKWIDTH;
@@ -273,6 +292,7 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
                 block <<= 1;
             }
         }
+
         for (;;) {
             startidx = idx;
             q = bin = bin_at(idx);
@@ -288,28 +308,34 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
                         set_head(remainder, remainder_size | PREV_INUSE);
                         set_foot(remainder, remainder_size);
                         __malloc_unlock(reent_ptr);
+
                         return chunk2mem(victim);
                     } else if (remainder_size >= 0) {
                         set_inuse_bit_at_offset(victim, victim_size);
                         unlink(victim, bck, fwd);
                         __malloc_unlock(reent_ptr);
+
                         return chunk2mem(victim);
                     }
                 }
+
                 bin = next_bin(bin);
                 if (idx < MAX_SMALLBIN) {
                     bin = next_bin(bin);
                     ++idx;
                 }
             } while ((++idx & (BINBLOCKWIDTH - 1)) != 0);
+
             do {
                 if ((startidx & (BINBLOCKWIDTH - 1)) == 0) {
                     binblocks &= ~block;
                     break;
                 }
+
                 --startidx;
                 q = prev_bin(q);
             } while (first(q) == q);
+
             if ((block <<= 1) <= binblocks && (block != 0)) {
                 while ((block & binblocks) == 0) {
                     idx += BINBLOCKWIDTH;
@@ -320,19 +346,23 @@ void *_malloc_r(struct _reent *reent_ptr, int bytes) {
             }
         }
     }
+
     remainder_size = long_sub_size_t(chunksize(top), nb);
     if (chunksize(top) < nb || remainder_size < (long)MINSIZE) {
         malloc_extend_top(reent_ptr, nb);
         remainder_size = long_sub_size_t(chunksize(top), nb);
         if (chunksize(top) < nb || remainder_size < (long)MINSIZE) {
             __malloc_unlock(reent_ptr);
+
             return 0;
         }
     }
+
     victim = top;
     set_head(victim, nb | PREV_INUSE);
     top = chunk_at_offset(victim, nb);
     set_head(top, remainder_size | PREV_INUSE);
     __malloc_unlock(reent_ptr);
+
     return chunk2mem(victim);
 }

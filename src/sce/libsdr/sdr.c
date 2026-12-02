@@ -32,16 +32,21 @@ int sceSdRemoteInit(void) {
     while (1) {
         if (sceSifBindRpc(&sdr_cd, 0x80000701, 0) < 0) {
             scePrintf("sceSdRemoteInit() RPC bind error!\n");
+
             return -1;
         }
+
         i = 10000;
         while (i--)
             ;
+
         if (sdr_cd.serve != 0) {
             break;
         }
     }
+
     FlushCache(0);
+
     return 0;
 }
 
@@ -51,6 +56,7 @@ int sceSdTransToIOP(void *buff, unsigned int sendAddr, unsigned int size, unsign
     if (isBlock == 0) {
         return -1;
     }
+
     sdr_dma.src = (unsigned int)buff;
     sdr_dma.dest = sendAddr;
     sdr_dma.size = size;
@@ -59,10 +65,12 @@ int sceSdTransToIOP(void *buff, unsigned int sendAddr, unsigned int size, unsign
     if (did == 0) {
         return -1;
     }
+
     if (isBlock == 1) {
         while (sceSifDmaStat(did) >= 0)
             ;
     }
+
     return 0;
 }
 
@@ -70,6 +78,7 @@ sceSifEndFunc sceSdRemoteSetEndFunc(sceSifEndFunc func) {
     sceSifEndFunc old = sdr_end_func;
 
     sdr_end_func = func;
+
     return old;
 }
 
@@ -99,6 +108,7 @@ int sceSdRemote(int arg, ...) {
         mode = 1;
         end = sdr_end_func;
     }
+
     if (command == 0x8160) {
         if (sdr_buf[1] == 0) {
             sdr_trans_cb0 = (void *)sdr_buf[2];
@@ -111,6 +121,7 @@ int sceSdRemote(int arg, ...) {
         sdr_spu2_cb = (void *)sdr_buf[1];
         sdr_spu2_arg = (void *)sdr_buf[2];
     }
+
     if (command == 0x8130 || command == 0x81A0 || command == 0x81B0) {
         sceSifCallRpc(&sdr_cd, command | sdr_buf[1], mode, (void *)sdr_buf[2], 0x40, sdr_buf, 0x40,
                 end, (void *)sdr_buf[0]);
@@ -126,5 +137,6 @@ int sceSdRemote(int arg, ...) {
         sceSifCallRpc(&sdr_cd, command, mode, sdr_buf, 0x40, sdr_buf, 0x10, end, sdr_buf);
         ret = sdr_buf[0];
     }
+
     return ret;
 }

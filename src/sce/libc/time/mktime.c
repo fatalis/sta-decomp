@@ -31,6 +31,7 @@ static void validate_structure(struct tm *tim_p) {
             --tim_p->tm_min;
         }
     }
+
     if (tim_p->tm_min < 0 || tim_p->tm_min > 59) {
         res = div(tim_p->tm_min, 60);
         tim_p->tm_hour += res.quot;
@@ -39,6 +40,7 @@ static void validate_structure(struct tm *tim_p) {
             --tim_p->tm_hour;
         }
     }
+
     if (tim_p->tm_hour < 0 || tim_p->tm_hour > 23) {
         res = div(tim_p->tm_hour, 24);
         tim_p->tm_mday += res.quot;
@@ -47,6 +49,7 @@ static void validate_structure(struct tm *tim_p) {
             --tim_p->tm_mday;
         }
     }
+
     if (tim_p->tm_mon > 11) {
         res = div(tim_p->tm_mon, 12);
         tim_p->tm_year += res.quot;
@@ -55,9 +58,11 @@ static void validate_structure(struct tm *tim_p) {
             --tim_p->tm_year;
         }
     }
+
     if (_ISLEAP(tim_p->tm_year)) {
         days_in_feb = 29;
     }
+
     /* Adjust mday, month and year */
     if (tim_p->tm_mday <= 0) {
         while (tim_p->tm_mday <= 0) {
@@ -66,6 +71,7 @@ static void validate_structure(struct tm *tim_p) {
                 --tim_p->tm_year;
                 days_in_feb = _ISLEAP(tim_p->tm_year) ? 29 : 28;
             }
+
             tim_p->tm_mday += _DAYS_IN_MONTH(tim_p->tm_mon);
         }
     } else {
@@ -95,11 +101,13 @@ time_t mktime(struct tm *tim_p) {
     if (tim_p->tm_mon > 1 && _ISLEAP(tim_p->tm_year)) {
         days++;
     }
+
     /* compute day of the year */
     tim_p->tm_yday = days;
     if (tim_p->tm_year > 10000 || tim_p->tm_year < -10000) {
         return (time_t)-1;
     }
+
     /* compute days in other years */
     if (tim_p->tm_year > EPOCH_YR) {
         for (year = EPOCH_YR; year < tim_p->tm_year; year++) {
@@ -109,14 +117,18 @@ time_t mktime(struct tm *tim_p) {
         for (year = EPOCH_YR - 1; year > tim_p->tm_year; year--) {
             days -= _DAYS_IN_YEAR(year);
         }
+
         days -= _DAYS_IN_YEAR(year);
     }
+
     /* compute day of the week, Thursday 1970-01-01 is day 4 */
     tim_p->tm_wday = (days + 4) % 7;
     if (tim_p->tm_wday < 0) {
         tim_p->tm_wday += 7;
     }
+
     /* compute total seconds */
     tim += days * SECSPERDAY;
+
     return tim;
 }

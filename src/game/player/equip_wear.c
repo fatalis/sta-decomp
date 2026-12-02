@@ -9,6 +9,7 @@ static inline InventoryEntry *Equip_SlotEntryInline(s32 slot) {
     if (slot >= 0 && slot < 10 && pd->equip[slot] != -1) {
         return &pd->inventory[pd->equip[slot]];
     }
+
     return 0;
 }
 
@@ -25,6 +26,7 @@ void Equip_WearRing(u32 concentration) {
                     ring, (1.0f - 0.0007f * u2f(concentration)) * u2f(items[ring].cast_wear))) {
             Snd_PlaySe(0x141, 0x7F);
         }
+
         for (slot = 0; slot <= 6; slot++) {
             entry = Equip_SlotEntryInline(slot);
             if (entry && entry->durability <= 0) {
@@ -41,6 +43,7 @@ static inline s16 Equip_SlotItemInline(s32 slot) {
     if (slot >= 0 && slot < 10) {
         return pd->equip[slot];
     }
+
     return -1;
 }
 
@@ -51,6 +54,7 @@ void Equip_WearActiveWeapon(void) {
     if (Equip_AddWear(Equip_SlotItemInline(PlayerData_Get()->flags.b & 1), 1)) {
         Snd_PlaySe(0x141, 0x7F);
     }
+
     for (slot = 0; slot <= 6; slot++) {
         entry = Equip_SlotEntryInline(slot);
         if (entry && entry->durability <= 0) {
@@ -74,10 +78,12 @@ void Equip_WearWeaponOnHit(s32 wear, s32 material) {
     } else {
         factor = 4;
     }
+
     wear *= factor;
     if (Equip_AddWear(Equip_SlotItemInline(pd->flags.b & 1), wear)) {
         Snd_PlaySe(0x141, 0x7F);
     }
+
     for (slot = 0; slot <= 6; slot++) {
         entry = Equip_SlotEntryInline(slot);
         if (entry && entry->durability <= 0) {
@@ -101,11 +107,13 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
     if (part == 4) {
         part = rand() % 4;
     }
+
     if (damage * 100 / pd->summary.hp_max >= 5) {
         heavy = 3;
     } else {
         heavy = 1;
     }
+
     if (material == 1) {
         factor = 1;
     } else if (material == 0) {
@@ -113,38 +121,47 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
     } else {
         factor = 4;
     }
+
     if (part == 3) {
         wear = solvent * 0.01f + heavy * 3 * factor;
     } else {
         wear = solvent * 0.01f + heavy * factor;
     }
+
     if (Equip_AddWear(PlayerData_Get()->equip[2], wear)) {
         broken = 1;
     }
+
     if (part == 0) {
         wear = solvent * 0.01f + heavy * 3 * factor;
     } else {
         wear = solvent * 0.01f + heavy * factor;
     }
+
     if (Equip_AddWear(PlayerData_Get()->equip[3], wear)) {
         broken = 1;
     }
+
     if (part == 2) {
         wear = solvent * 0.01f + heavy * 3 * factor;
     } else {
         wear = solvent * 0.01f + heavy * factor;
     }
+
     if (Equip_AddWear(PlayerData_Get()->equip[4], wear)) {
         broken = 1;
     }
+
     if (part == 1) {
         wear = solvent * 0.01f + heavy * 3 * factor;
     } else {
         wear = solvent * 0.01f + heavy * factor;
     }
+
     if (Equip_AddWear(PlayerData_Get()->equip[5], wear)) {
         broken = 1;
     }
+
     for (slot = 0; slot <= 6; slot++) {
         entry = Equip_SlotEntryInline(slot);
         if (entry && entry->durability <= 0) {
@@ -152,6 +169,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
             Player_RecalcStats(3);
         }
     }
+
     if (broken) {
         Snd_PlaySe(0x141, 0x7F);
     }
@@ -169,24 +187,30 @@ s32 Equip_AddWear(s16 id, s32 wear) {
     if (id < 0 || id >= 0x400) {
         return 0;
     }
+
     if (items[id].category == 0) {
         return 0;
     }
+
     if (pd->inventory[id].count <= 0) {
         return 0;
     }
+
     divisor = items[id].wear_divisor;
     total = pd->inventory[id].wear + wear;
     if (divisor <= 0) {
         divisor = 1;
     }
+
     points = total / divisor;
     if (pd->inventory[id].durability >= points) {
         pd->inventory[id].durability -= points;
     } else {
         pd->inventory[id].durability = 0;
     }
+
     pd->inventory[id].wear = total % divisor;
+
     return (u8)!pd->inventory[id].durability;
 }
 
@@ -200,6 +224,7 @@ InventoryEntry *Equip_GetSlotEntry(s32 slot) {
             return &pd->inventory[item_id];
         }
     }
+
     return NULL;
 }
 
@@ -209,5 +234,6 @@ s32 Equip_GetSlotItem(s32 slot) {
     if (slot >= 0 && slot < 10) {
         return pd->equip[slot];
     }
+
     return -1;
 }

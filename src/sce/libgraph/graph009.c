@@ -17,6 +17,7 @@ void sceGsSetDefDBuff(
         sceGsSetDefClear(
                 &db->clear1, ztest, 0x800 - (w >> 1), 0x800 - (h >> 1), w, h, 0, 0, 0, 0, 0);
     }
+
     SCE_GIF_CLEAR_TAG(&db->giftag0);
     SCE_GIF_CLEAR_TAG(&db->giftag1);
     db->giftag0.NLOOP = clear ? 14 : 8;

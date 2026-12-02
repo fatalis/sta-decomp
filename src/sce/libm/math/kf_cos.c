@@ -19,6 +19,7 @@ float __kernel_cosf(float x, float y) {
             return one;
         }
     }
+
     z = x * x;
     r = z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * C6)))));
     if (ix < 0x3e99999a) {
@@ -29,8 +30,10 @@ float __kernel_cosf(float x, float y) {
         } else {
             SET_FLOAT_WORD(qx, ix - 0x01000000);
         }
+
         hz = (float)0.5 * z - qx;
         a = one - qx;
+
         return a - (hz - (z * r - x * y));
     }
 }

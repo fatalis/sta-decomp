@@ -12,6 +12,7 @@ u16 GameFlag_GetHalf(s32 map_id, u8 bit) {
     } else {
         half = MapState_GetWord((u8)map_id, bit >> 5);
     }
+
     return half;
 }
 

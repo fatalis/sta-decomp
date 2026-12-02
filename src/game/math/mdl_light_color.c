@@ -18,6 +18,7 @@ void Mdl_LerpLightColors(MdlLights *lights, Vec *color, f32 t) {
         sceVu0InterVector(lights->col[i], color, lights->col[i], t);
         lights->col[i][3] = alpha;
     }
+
     alpha = lights->unk_90[3];
     sceVu0InterVector(lights->unk_90, color, lights->unk_90, t);
     lights->unk_90[3] = alpha;

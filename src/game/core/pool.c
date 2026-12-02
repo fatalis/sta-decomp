@@ -14,10 +14,13 @@ s32 Pool_Compact(MemPool *pool) {
     if (pool->compact_locked) {
         return 0;
     }
+
     if (pool->dead_count == 0) {
         pool->planned = 0;
+
         return 1;
     }
+
     prev = NULL;
     for (block = pool->head; block != NULL; block = next) {
         next = block->next;
@@ -27,9 +30,11 @@ s32 Pool_Compact(MemPool *pool) {
             } else {
                 prev->next = next;
             }
+
             if (block == pool->tail) {
                 pool->tail = prev;
             }
+
             block->next = pool->dead;
             pool->dead = block;
         } else {
@@ -43,11 +48,14 @@ s32 Pool_Compact(MemPool *pool) {
                 } else {
                     memcpy(to, from, size);
                 }
+
                 block->addr = block->dest;
             }
+
             prev = block;
         }
     }
+
     pool->planned = 0;
     pool->plan_done = 0;
     if (plan_done) {
@@ -74,7 +82,9 @@ s32 Pool_Compact(MemPool *pool) {
         }
         pool->dead = pool->free_block;
     }
+
     pool->unk_18_4 = 0;
+
     return plan_done;
 }
 
@@ -88,8 +98,10 @@ void Pool_PlanCompact(MemPool *pool, u32 limit) {
         pool->unk_18_4 = 0;
         if (pool->dead_count == 0) {
             pool->planned = 1;
+
             return;
         }
+
         for (block = pool->head; block != NULL; block = next) {
             next = block->next;
             if (block->state) {
@@ -97,18 +109,22 @@ void Pool_PlanCompact(MemPool *pool, u32 limit) {
                 block->state = 2;
                 continue;
             }
+
             if (shift == 0) {
                 continue;
             }
+
             block->dest = block->addr - shift;
             moved += block->size;
             if (!(moved < limit)) {
                 break;
             }
         }
+
         if (block == NULL) {
             pool->plan_done = 1;
         }
+
         pool->planned = 1;
         pool->unk_18_4 = 1;
     }
@@ -129,16 +145,20 @@ static inline s32 Pool_UsableInline(MemPool *pool) {
         if (pool->free_count == 1 && pool->dead_count == 0) {
             return 0;
         }
+
         usable = pool->free - 0x3F;
     } else {
         if (pool->free_count == 1) {
             return 0;
         }
+
         usable = pool->free_block->size - 0x3F;
     }
+
     if (usable < 0) {
         usable = 0;
     }
+
     return usable;
 }
 
@@ -154,20 +174,24 @@ s32 Pool_Realloc(MemPool *pool, void *handle, u32 size) {
     if (Pool_UsableInline(pool) <= size) {
         return 0;
     }
+
     if (size == block->size) {
         return 1;
     }
+
     new_block = Pool_Alloc(pool, size);
     copy_size = block->size;
     if (new_block->size < copy_size) {
         copy_size = new_block->size;
     }
+
     if ((s32)copy_size >= 0x1400) {
         FlushCache(0);
         Dma_SprCopy(new_block->addr, block->addr, (s32)copy_size / 16);
     } else {
         memcpy(new_block->addr, block->addr, copy_size);
     }
+
     tmp_addr = block->addr;
     block->addr = new_block->addr;
     new_block->addr = tmp_addr;
@@ -187,6 +211,7 @@ s32 Pool_Realloc(MemPool *pool, void *handle, u32 size) {
             break;
         }
     }
+
     if (block == pool->head) {
         pool->head = new_block;
     } else {
@@ -197,18 +222,22 @@ s32 Pool_Realloc(MemPool *pool, void *handle, u32 size) {
             }
         }
     }
+
     new_block->next = block->next;
     if (new_block->next == new_block) {
         new_block->next = block;
     }
+
     if (prev != block) {
         prev->next = block;
     }
+
     block->next = NULL;
     pool->tail = block;
     pool->free += new_block->size;
     new_block->state = 1;
     pool->dead_count++;
+
     return 1;
 }
 
@@ -223,6 +252,7 @@ void *Pool_Alloc(MemPool *pool, s32 size) {
     if (pool->free < size) {
         return NULL;
     }
+
     if (pool->free_block->size < (u32)size || pool->free_count < 2) {
         if (pool->flags & 1) {
             Pool_PlanCompact(pool, -1);
@@ -231,6 +261,7 @@ void *Pool_Alloc(MemPool *pool, s32 size) {
             return NULL;
         }
     }
+
     block = pool->free_block->next;
     pool->free -= size;
     pool->free_count--;
@@ -241,9 +272,11 @@ void *Pool_Alloc(MemPool *pool, s32 size) {
     if (pool->head == NULL) {
         pool->head = block;
     }
+
     if (pool->tail != NULL) {
         pool->tail->next = block;
     }
+
     pool->tail = block;
     if ((u32)size >= 0x1400) {
         FlushCache(0);
@@ -252,10 +285,12 @@ void *Pool_Alloc(MemPool *pool, s32 size) {
     } else {
         memset(block->addr, 0, size);
     }
+
     block->dest = block->addr;
     block->size = size;
     block->state = 0;
     block->next = NULL;
+
     return block;
 }
 
@@ -285,6 +320,7 @@ void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count) {
         block->next = block + 1;
         block += 1;
     }
+
     pool->free_block->addr = (u8 *)(pool->blocks + block_count);
     pool->free_block->dest = pool->free_block->addr;
     pool->free_block->size = pool->free;

@@ -19,5 +19,6 @@ DItype __muldi3(DItype u, DItype v) {
     vv.ll = v;
     w.ll = __umulsidi3(uu.s.low, vv.s.low);
     w.s.high += ((USItype)uu.s.low * (USItype)vv.s.high + (USItype)uu.s.high * (USItype)vv.s.low);
+
     return w.ll;
 }

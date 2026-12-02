@@ -29,9 +29,11 @@ float __ieee754_expf(float x) {
     if (sx > 0x42b2d4fc) {
         return huge * huge; /* overflow */
     }
+
     if (sx < 0 && hx > 0x42aeac50) {
         return twom100 * twom100; /* underflow */
     }
+
     /* argument reduction */
     if (hx > 0x3eb17218) { /* if  |x| > 0.5 ln2 */
         if (hx < 0x3F851592) { /* and |x| < 1.5 ln2 */
@@ -44,6 +46,7 @@ float __ieee754_expf(float x) {
             hi = x - t * ln2HI[0]; /* t*ln2HI is exact here */
             lo = t * ln2LO[0];
         }
+
         x = hi - lo;
     } else if (hx < 0x31800000) { /* when |x|<2**-28 */
         if (huge + x > one) {
@@ -52,6 +55,7 @@ float __ieee754_expf(float x) {
     } else {
         k = 0;
     }
+
     /* x is now in primary range */
     t = x * x;
     c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
@@ -60,17 +64,20 @@ float __ieee754_expf(float x) {
     } else {
         y = one - ((lo - (x * c) / ((float)2.0 - c)) - hi);
     }
+
     if (k >= -125) {
         unsigned int hy;
 
         GET_FLOAT_WORD(hy, y);
         SET_FLOAT_WORD(y, hy + (k << 23)); /* add k to y's exponent */
+
         return y;
     } else {
         unsigned int hy;
 
         GET_FLOAT_WORD(hy, y);
         SET_FLOAT_WORD(y, hy + ((k + 100) << 23)); /* add k to y's exponent */
+
         return y * twom100;
     }
 }

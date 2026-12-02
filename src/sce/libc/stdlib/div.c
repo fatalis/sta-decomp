@@ -12,5 +12,6 @@ div_t div(int numer, int denom) {
         --r.quot;
         r.rem += denom;
     }
+
     return r;
 }

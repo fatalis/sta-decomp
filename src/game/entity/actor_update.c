@@ -31,14 +31,18 @@ void Actor_Animate(Actor *actor, f32 dt) {
     if ((*body->ctl.model)->motion_count == 0) {
         return;
     }
+
     if (actor->enemy.unk_7_6) {
         dt = 0.0f;
     }
+
     override = actor->animate;
     if (override != 0) {
         override(actor, dt);
+
         return;
     }
+
     EnemyScr_Event2012(actor, dt);
     Enemy_UpdateMotion(actor, dt);
     Mdl_AnimateAll(ctl->inst, ctl->inst->motion, ctl->inst->frame);
@@ -65,6 +69,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
             }
         }
     }
+
     sceVu0SubVector(&root_delta, &ctl->frame->bones[1].base.m[3], &ctl->body->prev_root_pos);
     sceVu0CopyVector(&ctl->body->prev_root_pos, &ctl->frame->bones[1].base.m[3]);
     sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m);
@@ -124,6 +129,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
             if (p) {
                 dy += p->y;
             }
+
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
         case 4:
@@ -131,23 +137,29 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
             if (p) {
                 dy += p->y;
             }
+
             break;
         }
+
         dy -= ctl->pos.y;
         max_step *= dt;
         if (!(dy <= max_step)) {
             dy = max_step;
         }
+
         if (dy < -max_step) {
             dy = -max_step;
         }
+
         ctl->pos.y += dy;
         ctl->velocity.y = 0.0f;
     }
+
     if (!(ctl->pos.y <= 20000.0f)) {
         ctl->pos.y = 20000.0f;
         ctl->velocity.y = 0.0f;
     }
+
     Enemy_SyncPosition(actor);
     if (!(Enemy_GetHeightAboveFloor(actor) <= 2000.0f) && !Actor_IsPlayer(actor)) {
         if (!Enemy_IsDead(actor)) {
@@ -155,9 +167,11 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
             Enemy_Kill(actor, 0);
             EnemyScr_Event200COnHit(actor, 0, Enemy_GetHpPercent(actor));
         }
+
         Enemy_IsDying(actor);
         Enemy_SetDying(actor, 1);
     }
+
     for (i = 0; i < actor->detached_count; i++) {
         u8 part_id;
         ActorPart *part;
@@ -200,6 +214,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
     if (!Actor_IsPlayer(actor) && skip) {
         return;
     }
+
     Enemy_SetFrameInvulnerable(actor, 0);
     Enemy_SetFrameUnhittable(actor, 0);
     if (actor->motion_event) {
@@ -209,10 +224,12 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Mdl_RunMotionEvents(ctl->inst, ctl->inst->motion, ctl->inst->frame, ctl->inst->prev_frame,
                 Combat_DispatchAttack);
     }
+
     if (!Actor_IsPlayer(actor)) {
         Actor_OffsetColliders(actor, &ctl->root_motion);
         Actor_ResolveActorCollision(actor, dt);
     }
+
     if (!Actor_IsPlayer(actor) && (map_areas[0] || map_areas[1])) {
         if (actor->collide) {
             actor->collide(actor, dt);
@@ -221,6 +238,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
             Actor_ResolveGround(actor, dt);
         }
     }
+
     if (!skip) {
         if (actor->update) {
             actor->update(actor, dt);
@@ -228,6 +246,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
             Enemy_UpdateAI(actor, dt);
         }
     }
+
     if (Actor_IsPlayer(actor)) {
         sceVu0SubVector(&delta, &ctl->pos, &ctl->base->prev_pos);
         Actor_OffsetColliders(actor, &delta);
@@ -236,13 +255,16 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         if (actor->collide) {
             actor->collide(actor, dt);
         }
+
         ctl->base->area = 0;
         if (ctl->ground_hit.group_counts) {
             Actor_ProcessHitEvents(actor);
         }
+
         if (actor->update_move) {
             actor->update_move(actor, dt);
         }
+
         sceVu0SubVector(&delta, &ctl->pos, &delta);
         Actor_OffsetColliders(actor, &delta);
     } else {
@@ -254,6 +276,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
             Actor_UpdateAttachedColliders(actor);
         }
     }
+
     if (actor->animate) {
         if (Actor_IsPlayer(actor)) {
             Player_UpdateArmBones(actor);
@@ -261,6 +284,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
     } else {
         Enemy_UpdateSfxTransform(actor);
     }
+
     sceVu0CopyVector(ctl->body, &ctl->pos);
     sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
 }
@@ -285,10 +309,12 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
     if (!Actor_IsPlayer(actor) && skip) {
         return;
     }
+
     Actor_UpdatePhysics(actor, dt);
     if ((*ctl->model)->motion_count == 0) {
         return;
     }
+
     Actor_Animate(actor, dt);
     count = Enemy_GetColliderCount(actor);
     for (i = 0; i < count; i++) {
@@ -316,11 +342,13 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             if (ends[0]) {
                 ends[0]->w = -100.0f;
             }
+
             if (starts[0]) {
                 starts[0]->w = -100.0f;
             }
         }
     }
+
     for (j = 0; j < (u32)actor->part_count; j++) {
         part_def = Enemy_GetPartValue(actor, j);
         if (part_def->hittable) {
@@ -393,8 +421,10 @@ static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
         if (Actor_IsPlayer(target)) {
             return 0;
         }
+
         return 1;
     }
+
     return EnemyScr_Event2001(attacker, Ent_GetTypeByte(target));
 }
 
@@ -411,8 +441,10 @@ u8 Actor_CanTarget(FxInstance *fx, Actor *target) {
         } else {
             can_hit = Combat_CanHit(owner, target);
         }
+
         ok = can_hit;
     }
+
     return ok;
 }
 

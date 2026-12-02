@@ -17,6 +17,7 @@ int __sread(void *cookie, char *buf, int n) {
     } else {
         fp->flags &= ~__SOFF;
     }
+
     return ret;
 }
 
@@ -26,7 +27,9 @@ int __swrite(void *cookie, const char *buf, int n) {
     if (fp->flags & __SAPP) {
         (void)_lseek_r(fp->data, fp->file, 0, SEEK_END);
     }
+
     fp->flags &= ~__SOFF;
+
     return _write_r(fp->data, fp->file, buf, n);
 }
 
@@ -41,6 +44,7 @@ long __sseek(void *cookie, long offset, int whence) {
         fp->flags |= __SOFF;
         fp->offset = ret;
     }
+
     return ret;
 }
 

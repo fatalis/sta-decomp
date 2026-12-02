@@ -13,6 +13,7 @@ _Bigint *_Balloc(struct _reent *ptr, int k) {
             return 0;
         }
     }
+
     rv = ptr->freelist[k];
     if (rv != 0) {
         ptr->freelist[k] = rv->_next;
@@ -22,10 +23,13 @@ _Bigint *_Balloc(struct _reent *ptr, int k) {
         if (rv == 0) {
             return 0;
         }
+
         rv->_k = k;
         rv->_maxwds = x;
     }
+
     rv->_sign = rv->_wds = 0;
+
     return rv;
 }
 
@@ -52,6 +56,7 @@ _Bigint *_multadd(struct _reent *ptr, _Bigint *b, int m, int a) {
         a = (int)(z >> 16);
         *x++ = (z << 16) + (y & 0xFFFF);
     } while (++i < wds);
+
     if (a != 0) {
         if (wds >= b->_maxwds) {
             b1 = _Balloc(ptr, b->_k + 1);
@@ -59,9 +64,11 @@ _Bigint *_multadd(struct _reent *ptr, _Bigint *b, int m, int a) {
             _Bfree(ptr, b);
             b = b1;
         }
+
         b->_x[wds++] = a;
         b->_wds = wds;
     }
+
     return b;
 }
 
@@ -73,6 +80,7 @@ _Bigint *_s2b(struct _reent *ptr, const char *s, int nd0, int nd, unsigned int y
     x = (nd + 8) / 9;
     for (k = 0, y = 1; x > y; y <<= 1, k++)
         ;
+
     b = _Balloc(ptr, k);
     b->_x[0] = y9;
     b->_wds = 1;
@@ -82,13 +90,16 @@ _Bigint *_s2b(struct _reent *ptr, const char *s, int nd0, int nd, unsigned int y
         do {
             b = _multadd(ptr, b, 10, *s++ - '0');
         } while (++i < nd0);
+
         s++;
     } else {
         s += 10;
     }
+
     for (; i < nd; i++) {
         b = _multadd(ptr, b, 10, *s++ - '0');
     }
+
     return b;
 }
 
@@ -99,24 +110,29 @@ int _hi0bits(unsigned int x) {
         n = 16;
         x <<= 16;
     }
+
     if ((x & 0xFF000000) == 0) {
         n += 8;
         x <<= 8;
     }
+
     if ((x & 0xF0000000) == 0) {
         n += 4;
         x <<= 4;
     }
+
     if ((x & 0xC0000000) == 0) {
         n += 2;
         x <<= 2;
     }
+
     if (!(x & 0x80000000)) {
         n++;
         if (!(x & 0x40000000)) {
             return 0x20;
         }
     }
+
     return n;
 }
 
@@ -128,30 +144,39 @@ int _lo0bits(unsigned int *y) {
         if (v & 1) {
             return 0;
         }
+
         if (v & 2) {
             *y = v >> 1;
+
             return 1;
         }
+
         *y = v >> 2;
+
         return 2;
     }
+
     n = 0;
     if ((v & 0xFFFF) == 0) {
         n = 0x10;
         v >>= 16;
     }
+
     if ((v & 0xFF) == 0) {
         n += 8;
         v >>= 8;
     }
+
     if ((v & 0xF) == 0) {
         n += 4;
         v >>= 4;
     }
+
     if ((v & 3) == 0) {
         n += 2;
         v >>= 2;
     }
+
     if (v & 1) {
         *y = v;
     } else {
@@ -160,8 +185,10 @@ int _lo0bits(unsigned int *y) {
         if (v == 0) {
             return 0x20;
         }
+
         *y = v;
     }
+
     return n;
 }
 
@@ -171,6 +198,7 @@ _Bigint *_i2b(struct _reent *ptr, int i) {
     b = _Balloc(ptr, 1);
     b->_x[0] = i;
     b->_wds = 1;
+
     return b;
 }
 
@@ -191,6 +219,7 @@ _Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b) {
         a = b;
         b = c;
     }
+
     k = a->_k;
     wa = a->_wds;
     wb = b->_wds;
@@ -198,10 +227,12 @@ _Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b) {
     if (wc > a->_maxwds) {
         k++;
     }
+
     c = _Balloc(ptr, k);
     for (x = c->_x, xa = x + wc; x < xa; x++) {
         *x = 0;
     }
+
     xa = a->_x;
     xae = xa + wa;
     xb = b->_x;
@@ -219,8 +250,10 @@ _Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b) {
                 carry = z2 >> 16;
                 Storeinc(xc, z2, z);
             } while (x < xae);
+
             *xc = carry;
         }
+
         if ((y = *xb >> 16) != 0) {
             x = xa;
             xc = xc0;
@@ -233,13 +266,17 @@ _Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b) {
                 z2 = (*x++ >> 16) * y + (*xc & 0xFFFF) + carry;
                 carry = z2 >> 16;
             } while (x < xae);
+
             *xc = z2;
         }
     }
+
     for (xc0 = c->_x, xc = xc0 + wc; wc > 0 && *--xc == 0; wc--) {
         ;
     }
+
     c->_wds = wc;
+
     return c;
 }
 
@@ -254,32 +291,39 @@ _Bigint *_pow5mult(struct _reent *ptr, _Bigint *b, int k) {
     if (i != 0) {
         b = _multadd(ptr, b, p05[i - 1], 0);
     }
+
     k >>= 2;
     if (k == 0) {
         return b;
     }
+
     p5 = ptr->p5s;
     if (p5 == 0) {
         p5 = ptr->p5s = _i2b(ptr, 625);
         p5->_next = 0;
     }
+
     for (;;) {
         if (k & 1) {
             b1 = _multiply(ptr, b, p5);
             _Bfree(ptr, b);
             b = b1;
         }
+
         k >>= 1;
         if (k == 0) {
             break;
         }
+
         p51 = p5->_next;
         if (p51 == 0) {
             p51 = p5->_next = _multiply(ptr, p5, p5);
             p51->_next = 0;
         }
+
         p5 = p51;
     }
+
     return b;
 }
 
@@ -294,11 +338,13 @@ _Bigint *_lshift(struct _reent *ptr, _Bigint *b, int k) {
     for (i = b->_maxwds; n1 > i; i <<= 1) {
         k1++;
     }
+
     b1 = _Balloc(ptr, k1);
     x1 = b1->_x;
     for (i = 0; i < n; i++) {
         *x1++ = 0;
     }
+
     x = b->_x;
     xe = x + b->_wds;
     if (k &= 0x1F) {
@@ -308,6 +354,7 @@ _Bigint *_lshift(struct _reent *ptr, _Bigint *b, int k) {
             *x1++ = *x << k | z;
             z = *x++ >> k1;
         } while (x < xe);
+
         if ((*x1 = z) != 0) {
             ++n1;
         }
@@ -316,8 +363,10 @@ _Bigint *_lshift(struct _reent *ptr, _Bigint *b, int k) {
             *x1++ = *x++;
         } while (x < xe);
     }
+
     b1->_wds = n1 - 1;
     _Bfree(ptr, b);
+
     return b1;
 }
 
@@ -330,6 +379,7 @@ int __mcmp(_Bigint *a, _Bigint *b) {
     if (i -= j) {
         return i;
     }
+
     xa0 = a->_x;
     xa = xa0 + j;
     xb0 = b->_x;
@@ -338,10 +388,12 @@ int __mcmp(_Bigint *a, _Bigint *b) {
         if (*--xa != *--xb) {
             return *xa < *xb ? -1 : 1;
         }
+
         if (xa <= xa0) {
             break;
         }
     }
+
     return 0;
 }
 
@@ -356,8 +408,10 @@ _Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
         c = _Balloc(ptr, 0);
         c->_wds = 1;
         c->_x[0] = 0;
+
         return c;
     }
+
     if (i < 0) {
         c = a;
         a = b;
@@ -366,6 +420,7 @@ _Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
     } else {
         i = 0;
     }
+
     c = _Balloc(ptr, a->_k);
     c->_sign = i;
     wa = a->_wds;
@@ -383,6 +438,7 @@ _Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
         borrow = z >> 16;
         Storeinc(xc, z, y);
     } while (xb < xbe);
+
     while (xa < xae) {
         y = (*xa & 0xFFFF) + borrow;
         borrow = y >> 16;
@@ -390,10 +446,13 @@ _Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
         borrow = z >> 16;
         Storeinc(xc, z, y);
     }
+
     while (*--xc == 0) {
         wa--;
     }
+
     c->_wds = wa;
+
     return c;
 }
 
@@ -426,6 +485,7 @@ double _ulp(double xx) {
             word1(a) = L >= 31 ? 1 : 1 << (31 - L);
         }
     }
+
     return a.d;
 }
 
@@ -455,6 +515,7 @@ double _b2d(_Bigint *a, int *e) {
             word1(d) = z;
         }
     }
+
     return d.d;
 }
 
@@ -473,6 +534,7 @@ _Bigint *_d2b(struct _reent *ptr, double dd, int *e, int *bits) {
     if (de != 0) {
         z |= 0x100000;
     }
+
     if (word1(d) != 0) {
         y = word1(d);
         k = _lo0bits(&y);
@@ -482,6 +544,7 @@ _Bigint *_d2b(struct _reent *ptr, double dd, int *e, int *bits) {
         } else {
             x[0] = y;
         }
+
         i = b->_wds = (x[1] = z) ? 2 : 1;
     } else {
         k = _lo0bits(&z);
@@ -489,6 +552,7 @@ _Bigint *_d2b(struct _reent *ptr, double dd, int *e, int *bits) {
         i = b->_wds = 1;
         k += 32;
     }
+
     if (de != 0) {
         *e = de - 1023 - 52 + k;
         *bits = 53 - k;
@@ -496,6 +560,7 @@ _Bigint *_d2b(struct _reent *ptr, double dd, int *e, int *bits) {
         *e = de - 1023 - 52 + 1 + k;
         *bits = 32 * i - _hi0bits(x[i - 1]);
     }
+
     return b;
 }
 
@@ -513,6 +578,7 @@ double _ratio(_Bigint *a, _Bigint *b) {
         k = -k;
         word0(db) += k * 0x100000;
     }
+
     return da.d / db.d;
 }
 
@@ -553,9 +619,11 @@ double _mprec_log10(int dig) {
     if (dig < 24) {
         return __mprec_tens[dig];
     }
+
     while (dig > 0) {
         v *= 10;
         dig--;
     }
+
     return v;
 }

@@ -28,6 +28,7 @@ static inline void Pool_ArrayRemoveInline(s32 list_addr, u8 *elem) {
             memcpy(base + off, base + off + esz, after * esz);
         }
     }
+
     list->list.count--;
 }
 
@@ -37,6 +38,7 @@ static inline void Pool_RingRemoveInline(s32 list_addr, MemPoolBlock *elem) {
     if (list->list.prev == elem) {
         list->list.prev = elem->list.next;
     }
+
     elem->list.next->list.prev = elem->list.prev;
     elem->list.prev->list.next = elem->list.next;
     Pool_Free(list->list.pool, elem);
@@ -80,8 +82,10 @@ static void Pool_ListInsertAfter(MemPoolBlock *list, MemPoolBlock *after, MemPoo
                     goto skip;
                 }
             }
+
             Pool_Realloc(pool, list, size);
         }
+
 skip:
         moved = list->list.count - off / (s32)esz;
         if (moved != 0) {
@@ -98,6 +102,7 @@ skip:
                 memcpy(base + off + esz, base + off, moved * esz);
             }
         }
+
         memcpy(list->addr + off, elem, esz);
         list->list.count++;
         break;
@@ -110,6 +115,7 @@ skip:
         } else {
             after->list.next->list.prev = elem;
         }
+
         after->list.next = elem;
         list->list.count++;
         break;
@@ -138,8 +144,10 @@ void Pool_ListAppend(MemPoolBlock *list, void *elem) {
                     goto skip;
                 }
             }
+
             Pool_Realloc(pool, list, size);
         }
+
 skip:
         memcpy(list->addr + list->list.count * list->list.elem_size, elem, list->list.elem_size);
         list->list.count++;

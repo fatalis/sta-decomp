@@ -159,15 +159,18 @@ static void Ui_DrawScrollBarB(f32 *track, s32 first, s32 last, s32 row) {
                 thumb_h = 10.0f;
                 row_step = (track_h - 10.0f) / (f32)(last - first);
             }
+
             if (last < row + first) {
                 ui_scroll_bar_pos_b = row_step * (f32)(last - first);
             } else {
                 if (row < 0) {
                     row = 0;
                 }
+
                 ui_scroll_bar_pos_b = (f32)row * row_step;
             }
         }
+
         top[0] = track[0];
         top[1] = ui_scroll_bar_pos_b + track[1];
         top[2] = track[2];
@@ -209,6 +212,7 @@ static void Ui_DrawItemImageSmall(UiElem *elem, s32 slot, s32 mode) {
     } else {
         ui_elem_colors[slot].c.a += 0x20;
     }
+
     elem->color = ui_elem_colors[slot];
     if (sprite->tex != 0) {
         Ui_DrawElem(elem, &group);
@@ -239,8 +243,10 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
                 *loader_p = NULL;
             }
         }
+
         return;
     }
+
     cur_id = &item_image_small_ids[slot];
     if (id != *cur_id) {
         loader_p = Ui_ItemImageSmallSlot(slot);
@@ -248,6 +254,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
         if (loader != NULL && loader->loading) {
             return;
         }
+
         *cur_id = id;
         if (loader != NULL && loader->used) {
             if (sprite->tex != 0) {
@@ -255,6 +262,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
                 sprite->tex = 0;
             }
         }
+
         {
             char path[0x100] = { 0 };
 
@@ -270,6 +278,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
         sprite->rect[6] = 64.0f;
         sprite->rect[7] = 64.0f;
     }
+
     loader_p = Ui_ItemImageSmallSlot(slot);
     loader = *loader_p;
     if (loader != NULL && !loader->loading && !loader->used && loader->ready) {
@@ -293,6 +302,7 @@ void Ui_DrawImage(UiElem *elem) {
         } else {
             ui_image_color.c.a += 0x20;
         }
+
         group.count = 1;
         group.sprites = &ui_image_sprite;
         elem->zoom_x = 1.0f;
@@ -305,8 +315,10 @@ void Ui_DrawImage(UiElem *elem) {
         elem->color.c.b = ui_image_color.c.b;
         elem->color.c.a = (ui_image_color.c.a * elem->color.c.a) / 128;
         Ui_DrawElem(elem, &group);
+
         return;
     }
+
     ui_image_color.w = 0;
 }
 
@@ -319,16 +331,20 @@ void Ui_LoadMapSheet(s32 sheet) {
             ui_image_sprite.tex = 0;
             ui_map_sheet_id = -1;
         }
+
         return;
     }
+
     if (ui_map_sheet_id != sheet) {
         if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
+
         if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
             Tex_Release(ui_image_sprite.tex);
             ui_image_sprite.tex = 0;
         }
+
         ui_map_sheet_id = sheet;
         ui_char_image_id = -1;
         ui_item_image_id = -1;
@@ -349,6 +365,7 @@ void Ui_LoadMapSheet(s32 sheet) {
             ui_image_sprite.uv.v[3] = 256.0f;
         }
     }
+
     {
         u8 name[16];
 
@@ -374,16 +391,20 @@ void Ui_LoadAreaImage(s32 area) {
             ui_image_sprite.tex = 0;
             ui_area_image_id = -1;
         }
+
         return;
     }
+
     if (ui_area_image_id != area) {
         if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
+
         if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
             Tex_Release(ui_image_sprite.tex);
             ui_image_sprite.tex = 0;
         }
+
         ui_area_image_id = area;
         ui_char_image_id = -1;
         ui_item_image_id = -1;
@@ -404,6 +425,7 @@ void Ui_LoadAreaImage(s32 area) {
             ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
+
     {
         u8 name[16];
 
@@ -429,16 +451,20 @@ void Ui_LoadCharImage(s32 id) {
             ui_image_sprite.tex = 0;
             ui_char_image_id = -1;
         }
+
         return;
     }
+
     if (ui_char_image_id != id) {
         if (ui_image_slot && ui_image_slot->loading) {
             return;
         }
+
         if (ui_image_slot && ui_image_slot->used && ui_image_sprite.tex) {
             Tex_Release(ui_image_sprite.tex);
             ui_image_sprite.tex = 0;
         }
+
         ui_char_image_id = id;
         ui_area_image_id = -1;
         ui_item_image_id = -1;
@@ -459,6 +485,7 @@ void Ui_LoadCharImage(s32 id) {
             ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
+
     if (ui_image_slot && !ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
         s8 name[16];
 
@@ -480,16 +507,20 @@ void Ui_LoadItemImage(s32 id) {
             ui_image_sprite.tex = 0;
             ui_item_image_id = -1;
         }
+
         return;
     }
+
     if (ui_item_image_id != id) {
         if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
+
         if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
             Tex_Release(ui_image_sprite.tex);
             ui_image_sprite.tex = 0;
         }
+
         ui_item_image_id = id;
         ui_area_image_id = -1;
         ui_char_image_id = -1;
@@ -510,6 +541,7 @@ void Ui_LoadItemImage(s32 id) {
             ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
+
     {
         u8 name[16];
 
@@ -530,17 +562,21 @@ s32 Ui_IsImageLoading(void) {
     if (ui_image_slot == NULL) {
         return 0;
     }
+
     goto test;
 one:
+
     return 1;
 test:
     if (ui_image_slot->loading) {
         goto one;
     }
+
     ui_item_image_id = -1;
     ui_char_image_id = -1;
     ui_area_image_id = -1;
     ui_map_sheet_id = -1;
+
     return 0;
 }
 
@@ -575,9 +611,11 @@ void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
             } else {
                 elem_ang = atanf(dx / dz);
             }
+
             if (dz < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             turned = elem_ang + angle;
             elem.x = 735.0f + dist * sinf(turned);
             elem.y = 129.0f + dist * cosf(turned);
@@ -590,6 +628,7 @@ static inline void MenuProc_DrawStatText(s8 *str, f32 x, f32 y, UiColor *col, Te
     if (str == 0) {
         return;
     }
+
     TextParam_Init(param, str, strlen(str));
     param->width_scale = 1.0f;
     param->align = 0;
@@ -621,9 +660,12 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
             s->color.b[1] = 0x40;
             s->color.b[2] = 0x40;
         }
+
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
+
         return;
     }
+
     switch (mode) {
     case 0x259:
         break;
@@ -650,6 +692,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
             } else {
                 dur_col.w = 0x80808080;
             }
+
             sprintf(menu_text_buf, ("%3d"), Inventory_GetEntry(id)->durability);
             k = (s16)id;
             if (Item_GetCategory(k) == 0) {
@@ -661,8 +704,10 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
                     strcpy(menu_text_buf, ("---"));
                 }
             }
+
             MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &dur_col, &dur_param);
         }
+
         break;
     case 0x25E:
         if (id > 0) {
@@ -673,8 +718,10 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
             } else {
                 sprintf(menu_text_buf, ("/%3d"), k);
             }
+
             MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &max_col, &max_param);
         }
+
         break;
     case 0x25F:
         sprite = &MenuLayout_GetGroups(0)[10].sprites[17];
@@ -696,6 +743,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
             sprintf(menu_text_buf, ("%3.1f"), item->weight / 10.0f);
             MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &weight_col, &weight_param);
         }
+
         break;
     case 0x2711:
         menu_image_elem.x = s->left;
@@ -715,6 +763,7 @@ s32 Item_GetMaxDurability(s32 id) {
     if (item == NULL || id == -1) {
         return -1;
     }
+
     if (item->category == 1) {
         switch (item->type) {
         case 5:
@@ -728,6 +777,7 @@ s32 Item_GetMaxDurability(s32 id) {
     } else if (item->category == 2) {
         max = item->max_durability;
     }
+
     return max;
 }
 
@@ -764,15 +814,18 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
             } else {
                 elem_ang = atanf(dx / dz);
             }
+
             if (dz < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             turned = elem_ang + angle;
             elem.x = 108.0f + dist * sinf(turned);
             elem.y = 72.0f + dist * cosf(turned);
         }
         Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawItemImage, arg);
     }
+
     Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x48);
@@ -786,6 +839,7 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
     if (!(fabsf(ui_gauge_sbss_002020BC - ui_gauge_sbss_00202090) <= 5.0f)) {
         ui_gauge_sbss_0020208C = 0.0f;
     }
+
     cosf(ui_gauge_sbss_00202088);
     sinf(ui_gauge_sbss_00202088);
     ui_gauge_sbss_00202098 = Approachf(ui_gauge_sbss_00202098, ui_gauge_sbss_002020B4, 10.0f);
@@ -821,6 +875,7 @@ static void MenuProc_DrawItemImage(UiSpriteDraw *s, s32 id, u32 mode) {
             menu_item_image_elem.y = 3.0f + s->top;
             break;
         }
+
         if (mode > 1000) {
             Ui_DrawItemImageSmall(&menu_item_image_elem, mode - 1500, 1);
         } else {
@@ -860,9 +915,11 @@ void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
             } else {
                 elem_ang = atanf(dx / dz);
             }
+
             if (dz < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             turned = elem_ang + angle;
             elem.x = 108.0f + dist * sinf(turned);
             elem.y = 72.0f + dist * cosf(turned);
@@ -900,14 +957,17 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
             s->color.b[1] = 0x40;
             s->color.b[2] = 0x40;
         }
+
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
     }
+
     if (slot == mode - 1500) {
         ui_gauge_sbss_002020B4 = s->left;
         ui_gauge_sbss_002020B0 = s->top;
         sprite = MenuLayout_GetGroups(0)[15].sprites;
         MenuProc_DrawPulse(s, sprite, &m, mode);
     }
+
     if (slot == mode - 500) {
         ui_gauge_sbss_002020BC = s->left;
         ui_gauge_sbss_002020B8 = s->top;
@@ -915,6 +975,7 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
             ui_gauge_sbss_002020B4 = s->left;
             ui_gauge_sbss_002020B0 = s->top;
         }
+
         frame = 0;
         switch (slot) {
         case 0:
@@ -935,6 +996,7 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
             frame = 1;
             break;
         }
+
         sprite = MenuLayout_GetGroups(0)[15].sprites + frame;
         MenuProc_DrawPulse(s, sprite, &m, mode);
     }
@@ -955,6 +1017,7 @@ void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row) {
         elem.x -= 40.0f * slide;
         Ui_DrawElem(&elem, &groups[list->elems[i].group]);
     }
+
     track = menu_frame_track[0];
     track.f[0] -= 40.0f * slide;
     track.f[2] -= 40.0f * slide;
@@ -999,9 +1062,11 @@ void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp) {
             } else {
                 elem_ang = atanf(dx / dy);
             }
+
             if (dy < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             dy = elem_ang + angle;
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
@@ -1041,8 +1106,10 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
         buf.x = s->x;
         buf.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &buf, mode);
+
         return;
     }
+
     switch (mode) {
     case 200:
         hp_col.w = 0x80808080;
@@ -1060,6 +1127,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
         if (diff == 0) {
             break;
         }
+
         if (diff < 0) {
             hp_diff_col.w = 0x80404080;
             sprintf(menu_text_buf, " %d", diff);
@@ -1067,6 +1135,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
             hp_diff_col.w = 0x80804040;
             sprintf(menu_text_buf, " +%d", diff);
         }
+
         x = s->left + 10.0f;
         y = s->top;
         MenuProc_DrawSmallText(menu_text_buf, x, y, &hp_diff_col);
@@ -1076,6 +1145,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
         if (diff == 0) {
             break;
         }
+
         if (diff < 0) {
             mp_diff_col.w = 0x80404080;
             sprintf(menu_text_buf, " %d", diff);
@@ -1083,6 +1153,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
             mp_diff_col.w = 0x80804040;
             sprintf(menu_text_buf, " +%d", diff);
         }
+
         x = s->left + 10.0f;
         y = s->top;
         MenuProc_DrawSmallText(menu_text_buf, x, y, &mp_diff_col);
@@ -1126,9 +1197,11 @@ void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
             } else {
                 elem_ang = atanf(dx / dy);
             }
+
             if (dy < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             dy = elem_ang + angle;
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
@@ -1169,13 +1242,16 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
         m.x = s->x;
         m.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
+
         return;
     }
+
     switch (mode) {
     case 300:
         if (ctl == NULL) {
             break;
         }
+
         menu_text_buf[0] = 0;
         for (i = 0; i < 6; i++) {
             level = PlayerData_GetStatusLevel(i);
@@ -1191,6 +1267,7 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
                 } else if (level == 2) {
                     col.w = 0x80404080;
                 }
+
                 if (menu_status_fading) {
                     menu_status_alpha[i] -= 16.0f;
                     if (menu_status_alpha[i] < 0.0f) {
@@ -1204,10 +1281,12 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
                         menu_status_fading = 1;
                     }
                 }
+
                 col.c.a = (menu_status_alpha[i] > 192.0f) ? 0xC0 : (s32)menu_status_alpha[i];
                 MenuProc_DrawTextAt(menu_text_buf, col, s, 1, 0.9f);
             }
         }
+
         break;
     case 301:
         sprite = &MenuLayout_GetGroups(0)[10].sprites[18];
@@ -1220,20 +1299,25 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
         if ((s16)ctl->weight < 0) {
             ctl->weight = 0;
         }
+
         if ((s16)ctl->weight > 999) {
             ctl->weight = 999;
         }
+
         if ((s16)ctl->weight_limit < 0) {
             ctl->weight_limit = 0;
         }
+
         if ((s16)ctl->weight_limit > 999) {
             ctl->weight_limit = 999;
         }
+
         if (ctl->weight > ctl->weight_limit) {
             col.w = 0x80404080;
         } else {
             col.w = 0x80808080;
         }
+
         /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
         sprintf(menu_text_buf, ("%3.1f"), ctl->weight / 10.0f);
         MenuProc_DrawTextAt(menu_text_buf, col, s, 2, 0.8f);
@@ -1242,15 +1326,19 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
         if ((s16)ctl->weight < 0) {
             ctl->weight = 0;
         }
+
         if ((s16)ctl->weight > 999) {
             ctl->weight = 999;
         }
+
         if ((s16)ctl->weight_limit < 0) {
             ctl->weight_limit = 0;
         }
+
         if ((s16)ctl->weight_limit > 999) {
             ctl->weight_limit = 999;
         }
+
         col.w = 0x80808080;
         sprintf(menu_text_buf, "/%3.1f", ctl->weight_limit / 10.0f);
         MenuProc_DrawTextAt(menu_text_buf, col, s, 0, 0.8f);
@@ -1298,9 +1386,11 @@ void Menu_DrawStatRing(f32 angle, u16 *stats, u16 *damage, u16 *stats_diff, u16 
             } else {
                 elem_ang = atanf(dx / dy);
             }
+
             if (dy < 0.0f) {
                 elem_ang += 3.141592f;
             }
+
             dy = elem_ang + angle;
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
@@ -1362,6 +1452,7 @@ static inline void MenuProc_DrawStatValueText(f32 x, f32 y, s8 *str, UiColor col
     if (str == 0) {
         return;
     }
+
     TextParam_Init(&t, str, strlen(str));
     t.align = 0;
     t.width_scale = 1.0f;
@@ -1391,8 +1482,10 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
         m2.x = s->x;
         m2.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m2, mode);
+
         return;
     }
+
     switch (mode) {
     case 100: {
         Mtx2 m3;
@@ -1425,9 +1518,11 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
             menu_stat_value_alpha[row] = 0;
             menu_stat_value[row] = v;
         }
+
         if (menu_stat_value_alpha[row] < 0x80) {
             menu_stat_value_alpha[row] += 0x10;
         }
+
         col.w = 0x80808080;
         col.c.a = menu_stat_value_alpha[row];
         if (v >= 0) {
@@ -1435,6 +1530,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
         } else {
             sprintf(menu_text_buf, ("---"), v);
         }
+
         MenuProc_DrawStatValueText(s->left, s->top, menu_text_buf, col, 0.9f);
         break;
     }
@@ -1445,10 +1541,12 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
             menu_stat_diff_alpha[row] = 0;
             menu_stat_diff[row] = v;
         }
+
         alpha = &menu_stat_diff_alpha[row];
         if (*alpha < 0x80) {
             *alpha += 0x10;
         }
+
         if (v < 0) {
             col.w = 0x80404080;
             sprintf(menu_text_buf, ("%d"), v);
@@ -1459,6 +1557,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
             col.w = 0x80808080;
             sprintf(menu_text_buf, (" "), v);
         }
+
         col.c.a = *alpha;
         MenuProc_DrawStatValueText(s->left, s->top, menu_text_buf, col, 0.8f);
         break;

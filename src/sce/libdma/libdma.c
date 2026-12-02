@@ -54,6 +54,7 @@ static unsigned int _sceDmaAddr(unsigned int addr) {
         addr &= 0x0FFFFFFF;
         addr |= 0x80000000;
     }
+
     return addr;
 }
 
@@ -69,6 +70,7 @@ sceDmaChan *sceDmaGetChan(unsigned int id) {
     if (id < 10) {
         return dch[id];
     }
+
     return 0;
 }
 
@@ -90,6 +92,7 @@ int sceDmaReset(int mode) {
             d->sadr = 0;
         }
     }
+
     *D_STAT = 0xFF1F;
     *D_STAT = *D_STAT & 0xFF1F0000;
     _sceDmaClear(&env, sizeof(env));
@@ -97,6 +100,7 @@ int sceDmaReset(int mode) {
     if (mode == 1) {
         *D_CTRL = *D_CTRL | 1;
     }
+
     return old;
 }
 
@@ -110,15 +114,19 @@ int sceDmaPutEnv(sceDmaEnv *env) {
     if (env->sts >= 10) {
         return -1;
     }
+
     if (env->std >= 10) {
         return -2;
     }
+
     if (env->mfd >= 10) {
         return -3;
     }
+
     if (env->rcyc >= 7) {
         return -4;
     }
+
     ctrl = (ctrl & 0xFFFFFFCF) | (stsCode[env->sts] << 4);
     ctrl = (ctrl & 0xFFFFFF3F) | (stdCode[env->std] << 6);
     ctrl = (ctrl & 0xFFFFFFF3) | (mfdCode[env->mfd] << 2);
@@ -128,6 +136,7 @@ int sceDmaPutEnv(sceDmaEnv *env) {
     } else {
         ctrl &= 0xFFFFFFFD;
     }
+
     pcr = (env->cde << 16) | env->cpc;
     sqwc = (env->tqwc << 16) | env->sqwc;
     rbor = (int)env->rbadr;
@@ -138,11 +147,13 @@ int sceDmaPutEnv(sceDmaEnv *env) {
     *D_RBOR = rbor;
     *D_RBSR = rbsr;
     sceDmaCurrentEnv = *env;
+
     return 0;
 }
 
 sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env) {
     *env = sceDmaCurrentEnv;
+
     return env;
 }
 
@@ -150,6 +161,7 @@ int sceDmaPutStallAddr(unsigned int addr) {
     int old = *D_STADR;
 
     *D_STADR = addr;
+
     return old;
 }
 
@@ -160,6 +172,7 @@ void sceDmaSend(sceDmaChan *d, void *tag) {
     if (d->tadr != 0xFFFFFFFF) {
         d->tadr = addr;
     }
+
     d->qwc = 0;
     CHCR(d) = (CHCR(d) & ~0xC) | 0x105;
 }
@@ -170,6 +183,7 @@ void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size) {
     if (d->madr != 0xFFFFFFFF) {
         d->madr = addr;
     }
+
     d->qwc = size;
     CHCR(d) = (CHCR(d) & ~0xC) | 0x101;
 }
@@ -180,6 +194,7 @@ void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size) {
     if (d->madr != 0xFFFFFFFF) {
         d->madr = addr;
     }
+
     d->qwc = size;
     CHCR(d) = (CHCR(d) & ~0xC) | 0x109;
 }
@@ -198,6 +213,7 @@ void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size) {
     if (d->madr != 0xFFFFFFFF) {
         d->madr = addr;
     }
+
     d->qwc = size;
     c = CHCR(d);
     c &= ~0xC;
@@ -212,6 +228,7 @@ void sceDmaRecvI(sceDmaChan *d, unsigned int addr, int size) {
     if (d->madr != 0xFFFFFFFF) {
         d->madr = addr;
     }
+
     d->qwc = size;
     CHCR(d) = (((CHCR(d) & ~0xC) | 8) & ~1) | 0x100;
 }
@@ -220,7 +237,9 @@ int sceDmaSync(sceDmaChan *d, int mode, int timeout) {
     if (mode == 1) {
         return ((unsigned int)CHCR(d) >> 8) & 1;
     }
+
     _sceDmaWait(d);
+
     return 0;
 }
 
@@ -228,7 +247,9 @@ int sceDmaWatch(sceDmaChan *d, unsigned int addr, int mode, int timeout) {
     if (mode == 1) {
         return d->madr < addr;
     }
+
     _sceDmaWaitAddr(d, addr, timeout);
+
     return 0;
 }
 
@@ -242,6 +263,7 @@ int sceDmaPause(sceDmaChan *d) {
     if (!(en & 0x10000)) {
         *D_ENABLEW = en | 0x10000;
     }
+
     *D_CTRL;
     chcr = CHCR(d);
     CHCR(d) = chcr & 0xFFFFFEFF;
@@ -249,6 +271,7 @@ int sceDmaPause(sceDmaChan *d) {
     if (intr) {
         EIntr();
     }
+
     return chcr;
 }
 
@@ -256,5 +279,6 @@ int sceDmaRestart(sceDmaChan *d, int chcr) {
     int old = CHCR(d);
 
     CHCR(d) = chcr;
+
     return ((unsigned int)old >> 8) & 1;
 }

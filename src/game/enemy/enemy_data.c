@@ -13,6 +13,7 @@ void EnemyData_GetFile(s32 id, char *out_path, s32 *out_size) {
     if (out_path) {
         strcpy(out_path, buf);
     }
+
     if (out_size) {
         file = Arc_FindByHash(File_HashName(buf));
         *out_size = File_GetBufSize(file);
@@ -27,11 +28,13 @@ static inline s32 EnemyData_RegisterInline(Actor ***handle) {
     if (!handle) {
         return 0;
     }
+
     actor = **handle;
     memset(actor, 0, sizeof(Actor));
     slot = actor_list.free_slots[--actor_list.free_count];
     actor->slot = slot;
     actor_list.handles[slot] = *handle;
+
     return 1;
 }
 
@@ -41,7 +44,9 @@ Actor **EnemyData_Alloc(u16 id) {
     if (!EnemyData_RegisterInline(&handle)) {
         return NULL;
     }
+
     (*handle)->id = id;
     EnemyMgr_RequestData(handle);
+
     return handle;
 }

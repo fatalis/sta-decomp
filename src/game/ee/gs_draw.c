@@ -8,6 +8,7 @@
 u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id) {
     p[1] = 0;
     p[0] = ((id & 7) << 28) | qwc;
+
     return p + 2;
 }
 
@@ -32,6 +33,7 @@ static inline G *GifTag_BuildInline(
     p->FLG = flg;
     p->NREG = nreg;
     p->REGS = regs;
+
     return p + 1;
 }
 
@@ -42,6 +44,7 @@ u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data) {
     p[0] = data;
     p[1] = addr;
+
     return p + 2;
 }
 
@@ -50,6 +53,7 @@ u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w) {
     p[1] = y;
     p[2] = z;
     p[3] = w;
+
     return p + 4;
 }
 
@@ -143,6 +147,7 @@ void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1) {
     } else {
         nibbles_per_pixel = 8;
     }
+
     /* Split transfers at 256 KiB. A half image contains width * height
      * times the number of nibbles per pixel, divided by four, in bytes. */
     if (width * height * nibbles_per_pixel > 0x7FFFF) {
@@ -163,6 +168,7 @@ void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1) {
         sceGsExecLoadImage(&packet, image + 1);
         Gs_WaitGifDma();
     }
+
     psm = image->tex0.fields.PSM;
     if (psm == PSMT8) {
         Gs_UploadPalette(&packet, image, 16, 16);
@@ -175,9 +181,11 @@ void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1) {
     } else if (psm == PSMT4HL) {
         Gs_UploadPalette(&packet, image, 8, 2);
     }
+
     if (tex0) {
         *tex0 = image->tex0.bits;
     }
+
     if (tex1) {
         *tex1 = image->tex1;
     }
