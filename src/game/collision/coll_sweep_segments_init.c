@@ -1,6 +1,5 @@
 #include "game/collision.h"
 #include "game/math.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 
 void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a_start, CollSegment *a_end,

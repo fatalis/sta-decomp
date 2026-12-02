@@ -1,10 +1,7 @@
 #include "game/effect.h"
-#include "game/math.h"
-#include "sdk/libvu0.h"
 #include "game/enemy.h"
 #include "game/entity.h"
 #include "game/player.h"
-#include "game/collision.h"
 #include "game/map.h"
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);

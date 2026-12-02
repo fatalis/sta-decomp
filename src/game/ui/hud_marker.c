@@ -1,8 +1,5 @@
 #include "actor.h"
-#include "game/ui.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
-#include "game/core.h"
 #include "sdk/stdlib.h"
 
 void Hud_UpdateHitMarkers(void) {

@@ -1,5 +1,3 @@
-#include "game/core.h"
-#include "actor.h"
 #include "game/enemy.h"
 
 void EnemyMgr_ReleaseData(Actor **handle) {

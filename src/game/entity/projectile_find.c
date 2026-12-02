@@ -1,6 +1,3 @@
-#include "actor.h"
-#include "sdk/libvu0.h"
-#include "game/collision.h"
 #include "game/enemy.h"
 #include "game/entity.h"
 

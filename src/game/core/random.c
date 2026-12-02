@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 
 u32 Rand_Range(s32 max) {

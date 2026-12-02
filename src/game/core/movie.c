@@ -1,5 +1,4 @@
 #include "game/interrupt.h"
-#include "game/core.h"
 #include "game/sound.h"
 
 #include "sdk/ctype.h"
@@ -7,11 +6,7 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
-#include "sdk/libcdvd.h"
 #include "sdk/libsdr.h"
-#include "sdk/libgraph.h"
-#include "sdk/libmpeg.h"
-#include "sdk/sifrpc.h"
 #include "sdk/eeregs.h"
 
 /* A rectangle in GS coordinates (12.4 fixed point) for the packet builders. */

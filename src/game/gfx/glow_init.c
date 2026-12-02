@@ -1,6 +1,5 @@
 #include "game/gfx.h"
 #include "game/gfx_types.h"
-#include "game/mdl.h"
 
 void Glow_Init(void) {
     s32 i;

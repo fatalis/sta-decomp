@@ -1,5 +1,4 @@
 #include "game/player.h"
-#include "game/save.h"
 #include "sdk/string.h"
 
 s32 Save_GetNewGamePlus(void) {

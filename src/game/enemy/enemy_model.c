@@ -1,9 +1,5 @@
 #include "game/gfx.h"
-#include "game/core.h"
-#include "actor.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/math.h"
 #include "game/enemy.h"
 #include "game/effect.h"
 

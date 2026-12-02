@@ -1,7 +1,4 @@
-#include "common.h"
 #include "game/gfx.h"
-#include "game/core.h"
-#include "game/model.h"
 
 void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst) {
     Mdl_Free(mp, (*inst)->res);

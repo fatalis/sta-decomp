@@ -1,8 +1,5 @@
-#include "game/gfx_types.h"
-#include "game/core.h"
 #include "sdk/ctype.h"
 #include "game/gfx.h"
-#include "game/model.h"
 #include "game/texture.h"
 
 const s8 tex_magic_ttix[0x8] = "TTIX";

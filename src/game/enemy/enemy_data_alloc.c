@@ -1,6 +1,5 @@
 #include "game/enemy.h"
 #include "sdk/string.h"
-#include "game/core.h"
 
 static inline s32 EnemyData_RegisterInline(Actor ***handle) {
     Actor *actor;

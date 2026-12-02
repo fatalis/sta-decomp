@@ -1,9 +1,7 @@
 #include "game/input_port.h"
 #include "game/map.h"
 #include "game/player.h"
-#include "sdk/libvu0.h"
 #include "obj3d.h"
-#include "game/math.h"
 #include "game/sound.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

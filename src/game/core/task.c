@@ -1,4 +1,3 @@
-#include "game/gfx_types.h"
 #include "game/core.h"
 
 static void Task_Schedule(void);

@@ -1,8 +1,5 @@
-#include "common.h"
-#include "game/core.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "game/ui_types.h"
 #include "game/sound.h"
 #include "game/gfx.h"
 

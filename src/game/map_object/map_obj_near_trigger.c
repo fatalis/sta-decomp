@@ -1,4 +1,3 @@
-#include "game/map_object_records.h"
 #include "game/map_object.h"
 
 void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {

@@ -1,7 +1,5 @@
-#include "game/collision.h"
 #include "game/math.h"
 #include "game/collision_mesh.h"
-#include "sdk/libvu0.h"
 
 s32 Coll_RayVsMesh(
         CollHit *out, s32 *mesh, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 check_bounds) {

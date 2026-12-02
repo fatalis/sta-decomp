@@ -1,5 +1,4 @@
 #include "game/gfx.h"
-#include "sdk/libvu0.h"
 
 void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane, f32 far_plane) {
     sceVu0UnitMatrix(matrix);

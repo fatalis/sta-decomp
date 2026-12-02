@@ -1,15 +1,10 @@
 #include "game/map_object.h"
-#include "game/core.h"
 #include "game/effect.h"
 #include "game/item.h"
 #include "game/gfx.h"
 #include "game/map.h"
 #include "game/save.h"
 #include "game/sound.h"
-#include "sdk/libvu0.h"
-#include "game/model.h"
-#include "game/math.h"
-#include "game/texture.h"
 #include "game/enemy.h"
 
 MapObjArea **player_map_area;

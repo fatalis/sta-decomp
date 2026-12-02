@@ -2,7 +2,6 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
-#include "sdk/sifrpc.h"
 
 static void Se_CalcVoiceParam(s32 *out_a, s32 *out_b, s32 volume, s32 pan, s32 lim);
 

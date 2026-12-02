@@ -1,4 +1,3 @@
-#include "sdk/libvu0.h"
 #include "game/math.h"
 #include "game/mdl.h"
 

@@ -1,7 +1,4 @@
-#include "game/fx.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
-#include "game/math.h"
 #include "game/player.h"
 #include "game/effect.h"
 

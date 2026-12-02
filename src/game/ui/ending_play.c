@@ -1,11 +1,8 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ee.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
 #include "game/ui.h"
-#include "game/core.h"
 
 static void Ending_PlayStaffRoll(void);
 

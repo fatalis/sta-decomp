@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/save.h"
 
 void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused) {

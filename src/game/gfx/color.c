@@ -1,4 +1,3 @@
-#include "types.h"
 #include "sdk/math.h"
 #include "game/gfx.h"
 

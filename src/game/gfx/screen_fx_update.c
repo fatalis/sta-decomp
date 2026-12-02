@@ -1,7 +1,6 @@
 #include "game/math.h"
 #include "game/gfx.h"
 #include "sdk/string.h"
-#include "sdk/libvu0.h"
 
 void ScreenFx_Update(f32 dt) {
     f32 t;

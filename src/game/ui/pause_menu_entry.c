@@ -1,5 +1,4 @@
 #include "game/ui.h"
-#include "game/core.h"
 #include "game/sound.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

@@ -1,6 +1,5 @@
 #include "game/gfx.h"
 #include "game/gfx_types.h"
-#include "sdk/libvu0.h"
 #include "game/math.h"
 
 void Glow_OffsetAll(f32 *offset) {

@@ -1,5 +1,3 @@
-#include "common.h"
-#include "game/save.h"
 #include "game/player.h"
 
 void Player_SetNewGamePlus(s32 value) {

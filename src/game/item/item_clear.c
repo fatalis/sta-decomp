@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/save.h"
 
 static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {

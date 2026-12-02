@@ -1,6 +1,5 @@
 #include "game/core.h"
 #include "sdk/time.h"
-#include "sdk/libcdvd.h"
 
 static s32 PlayTime_DiffNow(void);
 

@@ -1,4 +1,3 @@
-#include "sdk/libvu0.h"
 #include "game/map.h"
 
 s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *out) {

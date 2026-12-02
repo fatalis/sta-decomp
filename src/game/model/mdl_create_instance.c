@@ -1,8 +1,6 @@
 #include "game/mdl.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-#include "game/core.h"
 
 MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s32 count) {
     void *entry;

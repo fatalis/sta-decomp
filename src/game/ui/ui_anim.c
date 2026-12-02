@@ -5,8 +5,6 @@
 #include "game/input.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-#include "game/core.h"
-#include "game/input_port.h"
 
 extern f32 ui_gauge_bss_004869D0[];
 extern Float2 *ui_gauge_bss_0048699C[];

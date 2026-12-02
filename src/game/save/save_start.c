@@ -1,6 +1,4 @@
-#include "common.h"
 #include "game/player.h"
-#include "game/save.h"
 
 SaveData save_image;
 

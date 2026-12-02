@@ -6,11 +6,7 @@
 #include "game/enemy.h"
 #include "game/entity.h"
 #include "game/map.h"
-#include "game/math.h"
 #include "game/player.h"
-#include "sdk/libvu0.h"
-#include "actor.h"
-#include "game/fx.h"
 
 FxProcFlags fx_proc_flags[0x20] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
     { 0 }, { 0 }, { 0 }, { 0 }, { 1 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },

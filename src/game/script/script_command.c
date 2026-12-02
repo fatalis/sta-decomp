@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/script.h"
 
 void ScrCmd_GetArg0(ScriptCmd *cmd) {

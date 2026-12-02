@@ -1,17 +1,10 @@
-#include "common.h"
-#include "game/math.h"
 #include "game/map.h"
 #include "game/player.h"
-#include "actor.h"
 #include "game/sound.h"
-#include "game/ui.h"
-#include "game/sound_types.h"
-#include "sdk/libvu0.h"
 #include "obj3d.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/libsdr.h"
-#include "game/core.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 snd_upload_buf[0x40000];

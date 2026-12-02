@@ -1,7 +1,5 @@
 #include "game/gfx.h"
 #include "game/entity.h"
-#include "game/math.h"
-#include "sdk/libvu0.h"
 
 s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
     Mtx flip;

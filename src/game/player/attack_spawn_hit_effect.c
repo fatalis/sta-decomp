@@ -1,6 +1,3 @@
-#include "game/fx.h"
-#include "actor.h"
-#include "sdk/libvu0.h"
 #include "game/effect.h"
 #include "game/player.h"
 

@@ -1,7 +1,6 @@
 #include "sdk/string.h"
 #include "game/entity.h"
 #include "game/map_object.h"
-#include "game/script.h"
 
 static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
     MapObjState *states = area->states;

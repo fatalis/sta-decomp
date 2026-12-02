@@ -1,8 +1,4 @@
-#include "actor.h"
-#include "game/math.h"
-#include "game/fx.h"
 #include "game/gfx.h"
-#include "game/texture.h"
 #include "game/map_object.h"
 #include "game/entity.h"
 

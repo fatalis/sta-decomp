@@ -2,7 +2,6 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
-#include "sdk/sifrpc.h"
 
 typedef char *va_list;
 

@@ -1,18 +1,12 @@
-#include "game/collision_mesh.h"
-#include "game/core.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/map.h"
-#include "game/model.h"
 #include "game/sound.h"
 #include "game/enemy.h"
 #include "sdk/math.h"
 #include "game/map_object.h"
-#include "game/math.h"
 #include "game/item.h"
-#include "game/save.h"
 #include "game/player.h"
-#include "sdk/libvu0.h"
 
 static inline void MapColl_RecordHit(CollHit *hit, MapObjArea *area, MdlRes *model, s32 part) {
     hit->model = model;

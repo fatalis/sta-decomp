@@ -1,13 +1,10 @@
-#include "game/core.h"
 #include "game/map_object.h"
 #include "game/math.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/map.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
 #include "sdk/libdma.h"
 #include "sdk/eeregs.h"
 

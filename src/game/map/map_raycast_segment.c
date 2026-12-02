@@ -1,7 +1,5 @@
 #include "game/map.h"
 #include "game/vu0.h"
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 
 static inline void Map_DistInline(Vec *out, Vec *a, Vec *b) {
     VU0_DIST(out, a, b);

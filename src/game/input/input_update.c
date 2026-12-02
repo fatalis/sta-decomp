@@ -1,5 +1,4 @@
 #include "game/input_port.h"
-#include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/stdlib.h"
 

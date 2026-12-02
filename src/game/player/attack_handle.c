@@ -1,8 +1,6 @@
 #include "game/enemy.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-#include "game/math.h"
 #include "game/effect.h"
 #include "game/map_object.h"
 #include "game/sound.h"

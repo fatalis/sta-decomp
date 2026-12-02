@@ -1,9 +1,6 @@
-#include "game/core.h"
 #include "game/item.h"
 #include "game/save.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/math.h"
 #include "game/map.h"
 #include "game/effect.h"
 

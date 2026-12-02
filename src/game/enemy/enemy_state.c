@@ -1,6 +1,5 @@
 #include "game/enemy.h"
 #include "game/gfx.h"
-#include "game/ui.h"
 #include "game/player.h"
 
 void EnemyScr_Event200E(Actor *, u8);

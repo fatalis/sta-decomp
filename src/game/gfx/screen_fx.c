@@ -1,7 +1,5 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 
 Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };

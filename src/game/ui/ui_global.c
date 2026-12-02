@@ -1,5 +1,3 @@
-#include "common.h"
-#include "game/ui_types.h"
 #include "game/ui.h"
 
 void Ui_SetPool(MemPool *pool) {

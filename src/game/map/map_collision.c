@@ -1,15 +1,9 @@
 #include "game/input_port.h"
-#include "game/collision_mesh.h"
-#include "game/collision.h"
-#include "game/core.h"
-#include "game/script.h"
 #include "game/player.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/map.h"
 #include "game/model.h"
-#include "game/math.h"
 
 s32 Coll_RayVsModel(CollHit *, MdlInst *, CollLine *, s32, MapObjArea *, s32);
 

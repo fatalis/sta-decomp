@@ -1,13 +1,10 @@
 #include "game/gfx.h"
-#include "game/core.h"
 #include "game/sound.h"
 #include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-#include "sdk/libcdvd.h"
 #include "game/math.h"
 
 /* The streamed music (Strm_PlayFile): mode_pending until Strm_Update can send the loop mode to

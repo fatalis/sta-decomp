@@ -1,7 +1,6 @@
 #include "game/enemy.h"
 #include "game/entity.h"
 #include "sdk/string.h"
-#include "game/core.h"
 
 static inline void Enemy_RunMoveCmdInline(Actor *actor, s32 cmd) {
     if (Enemy_GetUnk0Bit7(actor)) {

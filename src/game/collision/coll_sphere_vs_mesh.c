@@ -1,7 +1,5 @@
-#include "game/collision.h"
 #include "game/math.h"
 #include "game/collision_mesh.h"
-#include "sdk/libvu0.h"
 
 static inline s32 Coll_SphereInBounds(Vec *p, CollBounds *b, f32 radius) {
     if (p->x + radius < b->min.x || !(p->x - radius <= b->max.x)) {

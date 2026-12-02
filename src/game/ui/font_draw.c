@@ -1,7 +1,6 @@
 #include "game/gfx.h"
 #include "game/ui.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
 
 /* The debug text colour from a character index on. */
 typedef struct {

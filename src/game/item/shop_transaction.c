@@ -1,7 +1,5 @@
 #include "game/item.h"
-#include "game/ui.h"
 #include "game/player.h"
-#include "game/save.h"
 
 static inline s16 Shop_RepairCost(u32 item_id) {
     s16 rate;

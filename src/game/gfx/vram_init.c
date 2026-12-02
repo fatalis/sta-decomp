@@ -1,6 +1,4 @@
 #include "game/texture.h"
-#include "game/core.h"
-#include "game/gfx_types.h"
 #include "sdk/string.h"
 #include "game/gfx.h"
 

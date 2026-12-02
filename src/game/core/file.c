@@ -1,8 +1,6 @@
 #include "game/core.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-#include "sdk/libgraph.h"
-#include "sdk/libcdvd.h"
 #include "sdk/sifdev.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

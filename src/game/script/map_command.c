@@ -1,22 +1,14 @@
 #include "game/input_port.h"
-#include "common.h"
-#include "actor.h"
-#include "game/core.h"
 #include "game/input.h"
 #include "game/map.h"
 #include "game/map_object.h"
 #include "game/player.h"
-#include "game/save.h"
-#include "game/script.h"
 #include "game/enemy.h"
 #include "game/gfx.h"
 #include "game/sound.h"
-#include "game/ui.h"
 #include "game/effect.h"
 #include "game/item.h"
 #include "sdk/math.h"
-#include "game/math.h"
-#include "sdk/libvu0.h"
 
 static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing);
 static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light);

@@ -1,5 +1,4 @@
 #include "game/gfx.h"
-#include "game/core.h"
 
 static inline s32 ScreenFx_DrawBufAddr(void) {
     return gs_dbuff_index ? 0 : 0x1180;

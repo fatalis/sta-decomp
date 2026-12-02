@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/math.h"
 
 void Noise_InitWrap(void) {

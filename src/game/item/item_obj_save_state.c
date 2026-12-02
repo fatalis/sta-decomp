@@ -1,7 +1,5 @@
 #include "game/map.h"
-#include "obj3d.h"
 #include "game/item.h"
-#include "game/map_object_records.h"
 #include "game/save.h"
 
 void ItemObj_SaveState(void) {

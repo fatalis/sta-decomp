@@ -1,20 +1,12 @@
 #include "game/map.h"
-#include "game/item.h"
-#include "common.h"
-#include "actor.h"
 #include "game/enemy.h"
 #include "game/player.h"
-#include "game/save.h"
-#include "game/ui.h"
-#include "game/script.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/entity.h"
-#include "game/core.h"
 #include "game/sound.h"
 #include "game/effect.h"
-#include "sdk/libvu0.h"
 
 typedef struct {
     Vec *p;

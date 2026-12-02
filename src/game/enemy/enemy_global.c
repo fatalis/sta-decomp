@@ -1,4 +1,3 @@
-#include "actor.h"
 #include "game/enemy.h"
 
 s8 enemy_camera_focused;

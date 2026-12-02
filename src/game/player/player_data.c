@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/player.h"
 
 InventoryEntry *PlayerData_GetEquipEntry(void) {

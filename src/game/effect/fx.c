@@ -1,9 +1,6 @@
 #include "game/texture.h"
-#include "common.h"
 #include "game/math.h"
 #include "game/effect.h"
-#include "game/fx.h"
-#include "sdk/libvu0.h"
 #include "game/gfx.h"
 
 LightTexCache light_tex_cache;

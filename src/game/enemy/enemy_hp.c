@@ -1,6 +1,3 @@
-#include "game/save.h"
-#include "actor.h"
-#include "sdk/libvu0.h"
 #include "game/enemy.h"
 #include "game/player.h"
 

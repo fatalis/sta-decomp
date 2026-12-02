@@ -1,5 +1,4 @@
 #include "game/enemy.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 
 static inline MapSpawn *Enemy_GetSpawnInline(MapObjArea **area, u16 spawn_idx) {

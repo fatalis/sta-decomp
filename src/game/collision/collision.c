@@ -1,5 +1,4 @@
 #include "game/collision.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 
 typedef struct {

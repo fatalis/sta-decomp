@@ -1,7 +1,6 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-#include "sdk/sifrpc.h"
 
 /* The sequence file Bgm_Play reads: its header gives the offset of the sequence chunk, whose
    offset table leads to sets, whose offset tables lead to sequences. The chunk, each set and

@@ -1,6 +1,5 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
 #include "game/gfx.h"
 
 void Vram_Clear(s32 y, s32 end) {

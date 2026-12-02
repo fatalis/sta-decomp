@@ -2,13 +2,8 @@
 #include "game/enemy.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-#include "game/math.h"
 #include "game/player.h"
-#include "game/ui.h"
 #include "game/entity.h"
-#include "game/core.h"
-#include "game/model.h"
-#include "sdk/libvu0.h"
 
 typedef struct {
     u16 v[4];

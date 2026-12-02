@@ -1,8 +1,6 @@
 #include "game/gfx.h"
 #include "game/effect.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
-#include "game/math.h"
 #include "game/player.h"
 
 static inline f32 Fx_DegToRad(f32 x) {

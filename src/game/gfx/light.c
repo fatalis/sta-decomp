@@ -2,7 +2,6 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
-#include "sdk/libvu0.h"
 
 LightState light_state;
 sceVu0FMATRIX light_view;

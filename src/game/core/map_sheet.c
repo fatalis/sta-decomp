@@ -1,5 +1,4 @@
 #include "game/ui.h"
-#include "game/core.h"
 
 UiElem map_sheet_window;
 f32 map_sheet_alpha;

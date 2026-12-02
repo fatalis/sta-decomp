@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 
 s32 Res_GetPackedOffset(ResTask *task) {

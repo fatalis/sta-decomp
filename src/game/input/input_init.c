@@ -1,5 +1,4 @@
 #include "game/input_port.h"
-#include "game/ee.h"
 #include "sdk/string.h"
 
 static inline InputPort *Input_GetPort(s32 port) {

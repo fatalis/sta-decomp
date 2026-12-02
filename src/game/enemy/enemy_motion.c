@@ -1,6 +1,4 @@
-#include "game/math.h"
 #include "game/enemy.h"
-#include "sdk/libvu0.h"
 #include "game/model.h"
 #include "game/map.h"
 

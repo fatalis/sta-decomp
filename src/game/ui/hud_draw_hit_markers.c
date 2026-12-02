@@ -1,8 +1,5 @@
 #include "actor.h"
-#include "game/ui.h"
-#include "game/core.h"
 #include "game/gfx.h"
-#include "game/texture.h"
 
 static inline ActorCtl *Hud_GetPlayerCtl(void) {
     if (player_actor == 0) {

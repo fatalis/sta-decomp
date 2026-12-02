@@ -1,21 +1,12 @@
-#include "common.h"
 #include "game/gfx.h"
 #include "game/map.h"
-#include "game/script.h"
-#include "game/mdl.h"
 #include "game/model.h"
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "game/map_object.h"
-#include "game/math.h"
-#include "game/core.h"
 #include "sdk/math.h"
-#include "game/save.h"
 #include "game/player.h"
 #include "game/effect.h"
-#include "game/texture.h"
 
 const char map_stm_path_fmt[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34,
     0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

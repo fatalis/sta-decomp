@@ -1,4 +1,3 @@
-#include "game/map_object_records.h"
 #include "game/model.h"
 #include "game/map_object.h"
 

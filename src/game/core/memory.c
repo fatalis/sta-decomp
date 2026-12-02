@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 
 void Mem_LayoutRegions(s32 *unused) {

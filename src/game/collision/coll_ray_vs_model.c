@@ -1,9 +1,5 @@
-#include "common.h"
 #include "game/math.h"
-#include "sdk/libvu0.h"
-#include "game/mdl.h"
 #include "game/gfx.h"
-#include "game/collision.h"
 #include "game/collision_mesh.h"
 
 s32 Coll_RayVsModel(

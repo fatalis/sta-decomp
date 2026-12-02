@@ -1,8 +1,6 @@
-#include "game/core.h"
 #include "game/sound.h"
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
-#include "sdk/sifrpc.h"
 #include "sdk/sifdev.h"
 
 typedef ThreadParam TP;

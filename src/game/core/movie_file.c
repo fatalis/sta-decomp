@@ -1,7 +1,6 @@
 #include "game/core.h"
 #include "sdk/stdio.h"
 #include "sdk/sifdev.h"
-#include "sdk/libcdvd.h"
 
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
     u32 err;

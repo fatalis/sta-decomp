@@ -1,4 +1,3 @@
-#include "types.h"
 #include "sdk/string.h"
 #include "game/effect.h"
 

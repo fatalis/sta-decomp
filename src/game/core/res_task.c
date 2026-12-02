@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/core.h"
 
 void Res_Update(void) {

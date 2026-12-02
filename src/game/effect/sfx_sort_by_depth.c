@@ -1,5 +1,3 @@
-#include "game/core.h"
-#include "sdk/libvu0.h"
 #include "game/entity.h"
 
 static inline void Fx_LinkSwapped(u16 left, u16 right) {

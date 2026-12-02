@@ -1,5 +1,4 @@
 #include "game/collision.h"
-#include "sdk/libvu0.h"
 
 void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *seg2) {
     Vec delta;

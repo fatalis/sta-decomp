@@ -1,4 +1,3 @@
-#include "game/fx.h"
 #include "game/effect.h"
 #include "game/player.h"
 

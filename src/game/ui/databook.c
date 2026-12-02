@@ -1,6 +1,4 @@
 #include "game/ui.h"
-#include "game/math.h"
-#include "game/core.h"
 #include "game/sound.h"
 #include "game/map.h"
 

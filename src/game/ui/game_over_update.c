@@ -1,6 +1,5 @@
 #include "game/sound.h"
 #include "game/ui.h"
-#include "game/math.h"
 
 const char game_over_adx_path[0x13] = "\\TARGET\\STA_GO.ADX\000";
 

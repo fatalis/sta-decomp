@@ -1,7 +1,4 @@
-#include "common.h"
-#include "actor.h"
 #include "game/player.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 
 u64 Player_IsRunning(void) {

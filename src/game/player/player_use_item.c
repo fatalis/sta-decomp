@@ -1,6 +1,5 @@
 #include "game/item.h"
 #include "game/map_object.h"
-#include "game/ui.h"
 #include "game/player.h"
 #include "game/effect.h"
 #include "game/sound.h"

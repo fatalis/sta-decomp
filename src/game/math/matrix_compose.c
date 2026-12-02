@@ -1,6 +1,4 @@
-#include "common.h"
 #include "game/mdl.h"
-#include "sdk/libvu0.h"
 
 void Mtx_Compose(Mtx *m, Vec *trans, Vec *rot, Vec *scale) {
     sceVu0CopyMatrix(m, &mdl_mtx_identity);

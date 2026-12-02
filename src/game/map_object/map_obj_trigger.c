@@ -1,5 +1,3 @@
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 #include "game/save.h"
 #include "game/map_object.h"
 #include "game/model.h"

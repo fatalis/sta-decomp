@@ -1,5 +1,4 @@
 #include "game/math.h"
-#include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/input_port.h"

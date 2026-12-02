@@ -1,7 +1,5 @@
 #include "game/ui.h"
-#include "game/texture.h"
 #include "game/ee.h"
-#include "game/core.h"
 
 /* A glyph of the font file: GsGlyph's layout, its sizes read unsigned here. */
 typedef struct {

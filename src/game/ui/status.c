@@ -1,6 +1,4 @@
 #include "game/player.h"
-#include "game/ui.h"
-#include "game/math.h"
 
 static void Status_DrawStats(f32 angle, MenuEvent *ev);
 

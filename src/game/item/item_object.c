@@ -1,18 +1,13 @@
-#include "actor.h"
-#include "game/core.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/item.h"
-#include "game/model.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-#include "game/math.h"
 #include "game/map.h"
 #include "game/player.h"
 #include "game/map_object.h"
-#include "sdk/libvu0.h"
 
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex);

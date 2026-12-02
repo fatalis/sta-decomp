@@ -1,10 +1,7 @@
-#include "game/core.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/math.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/model.h"
 #include "game/texture.h"
 
 static void Sfx_LoadSystemStam(void);

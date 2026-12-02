@@ -1,8 +1,6 @@
-#include "common.h"
 #include "include_asm.h"
 #include "game/gfx.h"
 #include "game/texture.h"
-#include "game/core.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 

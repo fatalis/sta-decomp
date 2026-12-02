@@ -1,7 +1,6 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-#include "game/core.h"
 
 s32 SndBank_IopTransferB(StamBlock *block, u32 group) {
     s32 step;

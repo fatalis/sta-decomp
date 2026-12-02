@@ -1,7 +1,6 @@
 #include "game/gfx.h"
 #include "game/math.h"
 #include "game/gfx_types.h"
-#include "sdk/libvu0.h"
 
 GlowFxSlot glow_fx_slots[16];
 u8 glow_fx_count;

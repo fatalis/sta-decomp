@@ -1,7 +1,6 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-#include "sdk/libmc.h"
 #include "game/save.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

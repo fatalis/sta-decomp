@@ -1,5 +1,4 @@
 #include "game/map_object.h"
-#include "sdk/libvu0.h"
 #include "game/gfx.h"
 #include "game/map.h"
 

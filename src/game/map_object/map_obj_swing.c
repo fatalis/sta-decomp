@@ -1,6 +1,4 @@
 #include "game/map.h"
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/model.h"
 #include "game/map_object.h"

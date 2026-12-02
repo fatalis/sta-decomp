@@ -1,6 +1,5 @@
 #include "game/gfx_types.h"
 #include "game/gfx.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 
 s32 Glow_Add(s32 kind, f32 *pos, f32 *color, f32 radius, f32 height) {

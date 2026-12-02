@@ -1,4 +1,3 @@
-#include "game/item.h"
 #include "game/player.h"
 
 InventoryEntry *Inventory_GetEntry(s16 item_id) {

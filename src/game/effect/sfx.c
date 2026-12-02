@@ -1,10 +1,6 @@
-#include "actor.h"
 #include "game/gfx.h"
 #include "game/effect.h"
-#include "game/math.h"
 #include "sdk/math.h"
-#include "sdk/libvu0.h"
-#include "game/texture.h"
 #include "game/enemy.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

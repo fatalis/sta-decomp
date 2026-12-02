@@ -1,4 +1,3 @@
-#include "common.h"
 #include "game/math.h"
 
 f32 CosTable_Lookup(f32 angle) {

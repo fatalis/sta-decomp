@@ -1,14 +1,9 @@
 #include "game/gfx.h"
 #include "game/model.h"
-#include "sdk/libvu0.h"
 #include "sdk/math.h"
-#include "game/collision.h"
 #include "sdk/string.h"
 #include "game/vu0.h"
-#include "game/math.h"
 #include "game/ui.h"
-#include "game/core.h"
-#include "game/texture.h"
 #include "game/effect.h"
 
 typedef struct {

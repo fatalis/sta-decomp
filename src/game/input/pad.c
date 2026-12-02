@@ -1,5 +1,3 @@
-#include "common.h"
-#include "game/player.h"
 #include "game/input_port.h"
 #include "game/input.h"
 

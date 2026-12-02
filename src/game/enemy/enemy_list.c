@@ -1,21 +1,12 @@
-#include "common.h"
-#include "actor.h"
-#include "game/core.h"
 #include "game/effect.h"
 #include "game/enemy.h"
 #include "game/gfx.h"
-#include "game/model.h"
-#include "game/map_object_records.h"
-#include "game/mdl.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/map.h"
-#include "game/math.h"
 #include "game/item.h"
 #include "game/entity.h"
 #include "game/player.h"
-#include "game/texture.h"
 
 const f32 status_tint_colors[4][4] = { { 128.0f, 0.0f, 128.0f, 100.0f },
     { 0.0f, 0.0f, 0.0f, 100.0f }, { 128.0f, 128.0f, 128.0f, 100.0f },

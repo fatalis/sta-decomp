@@ -1,4 +1,3 @@
-#include "common.h"
 #include "sdk/math.h"
 #include "game/core.h"
 

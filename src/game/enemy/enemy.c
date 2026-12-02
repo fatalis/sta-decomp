@@ -1,7 +1,4 @@
-#include "actor.h"
-#include "common.h"
 #include "game/enemy.h"
-#include "game/map_object_records.h"
 #include "sdk/math.h"
 
 void Enemy_UpdateLookBlend(Actor *actor, f32 dt) {

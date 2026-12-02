@@ -1,8 +1,6 @@
 #include "sdk/math.h"
 #include "game/math.h"
-#include "game/collision.h"
 #include "game/collision_mesh.h"
-#include "sdk/libvu0.h"
 
 s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height) {
     Rec20 *seg = (Rec20 *)seg_in;

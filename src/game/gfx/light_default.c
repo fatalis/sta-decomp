@@ -1,6 +1,5 @@
 #include "game/math.h"
 #include "game/gfx.h"
-#include "sdk/libvu0.h"
 
 Vec light_default_data_001F2060 = { 1.0f, 0.0f, 0.0f, 0.0f };
 Vec default_light_ambient[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
