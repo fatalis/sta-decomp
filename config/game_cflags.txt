@@ -29,7 +29,7 @@ src/game/ui/ui_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/math/quat_slerp.c -O4,p prime=src/game/gfx/glow.c
 src/game/ui/item_menu_draw.c -O4,p prime=src/game/math/quat_slerp.c
 src/game/ui/databook_item_draw.c -O4,p prime=src/game/math/quat_slerp.c
-src/game/ui/databook_char_update_wrap.c -O4,p prime=src/game/math/quat_slerp.c
+src/game/ui/databook_char_update.c -O4,p prime=src/game/math/quat_slerp.c
 
 # ee-gcc units (src/game/ee/): options added to the modules' -O2 -G 8
 # -fno-strict-aliasing. Sjis_DecodeChar keeps `p = s` as a register copy and
