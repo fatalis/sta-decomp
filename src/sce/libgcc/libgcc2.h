@@ -32,6 +32,6 @@ extern func_ptr __DTOR_LIST__[];
 
 long long __fixunsdfdi(double a);
 void __unpack_d(void *in, void *out);
-int __make_dp(int class, int sign, int exp, long long frac);
-void __make_fp(int class, int sign, int exp, int frac);
+long long __make_dp(int class, int sign, int exp, long long frac);
+float __make_fp(int class, int sign, int exp, int frac);
 #endif /* SCE_LIBGCC_LIBGCC2_H */

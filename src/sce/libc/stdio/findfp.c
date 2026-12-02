@@ -33,9 +33,9 @@ void *__sfmoreglue(void *ptr, int n) {
     }
 
     body = p + 0xC;
-    *(int *)(p + 0x4) = n;
-    *(int *)(p + 0x0) = 0;
-    *(int *)(p + 0x8) = (int)body;
+    ((struct _glue *)p)->niobs = n;
+    ((struct _glue *)p)->next = 0;
+    ((struct _glue *)p)->iobs = (FILE *)body;
     memset(body, 0, sz);
 
     return p;

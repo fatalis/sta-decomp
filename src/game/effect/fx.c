@@ -175,7 +175,7 @@ typedef struct {
 } LightTexRow;
 
 s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
-    s32 color = (s32)color_in;
+    Vec *color = color_in;
     s32 key;
     LightTex *tex;
     LightTexRow *row;
@@ -190,7 +190,7 @@ s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
             pkt = GsPkt_Alloc(1);
             tag.q = 0;
             tag.w[0] = 0x50000000;
-            tag.w[1] = (u32)tex->dma_tag;
+            tag.w[1] = (uptr)tex->dma_tag;
             *pkt = tag;
             light_tex_calls++;
         }
@@ -217,7 +217,7 @@ s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
         pkt = GsPkt_Alloc(1);
         tag.q = 0;
         tag.w[0] = 0x50000000;
-        tag.w[1] = (u32)tex->dma_tag;
+        tag.w[1] = (uptr)tex->dma_tag;
         *pkt = tag;
         light_tex_calls++;
     }

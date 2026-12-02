@@ -45,7 +45,7 @@ static inline s32 Tex_TableOffset(s32 *data) {
 
     chunk = Stam_FindChunk((StamChunk *)data, tex_chunk_tag);
     if (chunk != NULL) {
-        return (s32)Stam_GetChunkData(chunk) - (s32)data;
+        return (sptr)Stam_GetChunkData(chunk) - (sptr)data;
     }
 
     return -1;
@@ -204,7 +204,7 @@ static inline s32 Tex_TableOffsetB(s32 *data) {
 
     chunk = Stam_FindChunk((StamChunk *)data, tex_chunk_tag);
     if (chunk != NULL) {
-        return (s32)Stam_GetChunkData(chunk) - (s32)data;
+        return (sptr)Stam_GetChunkData(chunk) - (sptr)data;
     }
 
     return -1;

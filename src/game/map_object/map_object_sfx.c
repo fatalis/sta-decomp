@@ -234,7 +234,7 @@ static inline s32 MapObj_FloorPartIndexInline(s32 *out_area_id) {
     MapObjArea *area;
 
     if (player_map_area != NULL) {
-        area = (MapObjArea *)*(s32 *)player_map_area;
+        area = (MapObjArea *)*(sptr *)player_map_area;
     } else {
         return -1;
     }
@@ -263,7 +263,7 @@ s32 MapObj_GetFloorPart(int *out_area_id) {
     s32 i;
 
     if (player_map_area != NULL) {
-        area = *player_map_area;
+        area = (MapObjArea *)*(sptr *)player_map_area;
     } else {
         return -1;
     }
@@ -302,7 +302,7 @@ s32 MapObj_GetFloorEntry(s32 *out_area_id) {
     s32 i;
 
     if (player_map_area) {
-        area = *player_map_area;
+        area = (MapObjArea *)*(sptr *)player_map_area;
     } else {
         return -1;
     }

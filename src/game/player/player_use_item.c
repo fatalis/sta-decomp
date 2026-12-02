@@ -225,7 +225,7 @@ s16 Player_UseItem(s16 id) {
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
         Snd_PlaySe(SE_BUFF, SE_VOLUME_MAX);
-        (s32) Sfx_Spawn(0x1ED, 0, 1, 0);
+        Sfx_Spawn(0x1ED, 0, 1, 0);
 
         return 1;
     case 2:
@@ -280,7 +280,7 @@ s16 Player_UseItem(s16 id) {
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
         Snd_PlaySe(SE_RECOVER, SE_VOLUME_MAX);
-        (s32) Sfx_Spawn(0x1EE, 0, 1, 0);
+        Sfx_Spawn(0x1EE, 0, 1, 0);
 
         return 1;
     }

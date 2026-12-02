@@ -253,7 +253,7 @@ static u8 Attack_GetActorMask(FxParticle *o) {
     {
         s32 offset = emitter->mod_count * 20;
 
-        rules = (FxHitRule *)(emitter->x6 * 12 + (emitter->x5 * 4 + (offset + (s32)emitter)) +
+        rules = (FxHitRule *)(emitter->x6 * 12 + (emitter->x5 * 4 + (offset + (sptr)emitter)) +
                               0x108);
     }
     for (i = 0; i < 4; i++) {
@@ -301,5 +301,5 @@ FxHitRule *Attack_GetHitRules(FxParticle *o) {
     FxEmitter *emitter = o->inst->emitters[o->node];
     s32 offset = emitter->mod_count * 0x14;
 
-    return (FxHitRule *)(emitter->x6 * 0xC + (emitter->x5 * 4 + (offset + (s32)emitter)) + 0x108);
+    return (FxHitRule *)(emitter->x6 * 0xC + (emitter->x5 * 4 + (offset + (sptr)emitter)) + 0x108);
 }

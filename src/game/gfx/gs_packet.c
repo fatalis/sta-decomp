@@ -311,11 +311,11 @@ void GsPkt_PushTag(DmaTag *pkt) {
 
     tag.q = 0;
     tag.s.id = 0x20000000;
-    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = (uptr)gs_pkt.next & 0x0FFFFFFF;
     *pkt = tag;
     tag.q = 0;
     tag.s.id = 0x20000000;
-    tag.s.addr = (u32)(pkt + 1) & 0x0FFFFFFF;
+    tag.s.addr = (uptr)(pkt + 1) & 0x0FFFFFFF;
     *(DmaTag *)gs_pkt.wp = tag;
     gs_pkt.next = gs_pkt.wp + 1;
     gs_pkt.wp = 0;
@@ -386,7 +386,7 @@ void GsPkt_Flush(void) {
     tag.d[1] = 0xE;
     *(DmaTag *)&gs_pkt.tag[1] = tag;
     tag = *entry.s.last;
-    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = (uptr)gs_pkt.next & 0x0FFFFFFF;
     *entry.s.last = tag;
     entry.s.last = (DmaTag *)gs_pkt.next;
     layer->chain.q = entry.q;
@@ -456,7 +456,7 @@ void GsPkt_CloseChain(void) {
         tag.s.addr = entry.s.first;
         *(DmaTag *)pkt->wp = tag;
         tag = *entry.s.last;
-        tag.s.addr = (u32)pkt->next & 0x0FFFFFFF;
+        tag.s.addr = (uptr)pkt->next & 0x0FFFFFFF;
         *entry.s.last = tag;
         entry.s.last = (DmaTag *)pkt->wp;
         layer->chain.q = entry.q;
@@ -491,7 +491,7 @@ void GsPkt_ResetLayer(void) {
 }
 
 void GsPkt_UploadMatrices(void *src_in) {
-    s32 src = (s32)src_in;
+    s32 src = (sptr)src_in;
     DmaTag tag;
     Qword *dst = gs_pkt.wp;
 
@@ -515,8 +515,8 @@ void Gfx_BeginFramePacket(void) {
 
     gs_pkt.start = (Qword *)(gs_pkt.base + 0xCC1);
     FlushCache(0);
-    Dma_SprCopy((void *)((u32)gs_pkt.base & 0x0FFFFFFF),
-            (void *)(((u32)gs_pkt.base - 0x19820) & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)((uptr)gs_pkt.base & 0x0FFFFFFF),
+            (void *)(((uptr)gs_pkt.base - 0x19820) & 0x0FFFFFFF), 0x1982);
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
     gs_pkt.depth = 0;
@@ -531,12 +531,12 @@ void Gfx_BeginFramePacket(void) {
     gs_pkt.wp += 5;
     tag.q = 0;
     tag.w[0] = 0x30000010;
-    tag.w[1] = (u32)frame_world_screen;
+    tag.w[1] = (uptr)frame_world_screen;
     tag.w[3] = 0x6C100000;
     dst[0].q = tag.q;
     tag.q = 0;
     tag.w[0] = 0x30000004;
-    tag.w[1] = (u32)&frame_view;
+    tag.w[1] = (uptr)&frame_view;
     tag.w[3] = 0x6C040010;
     dst[1].q = tag.q;
     if (!Game_IsPaused()) {
@@ -553,7 +553,7 @@ void Gfx_BeginFramePacket(void) {
     vu1_wave0_params[3] = *(s32 *)&vu1_wave0_amp;
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32)vu1_wave0_params;
+    tag.w[1] = (uptr)vu1_wave0_params;
     tag.w[3] = 0x6C01005B;
     dst[2].q = tag.q;
     if (!Game_IsPaused()) {
@@ -570,7 +570,7 @@ void Gfx_BeginFramePacket(void) {
     vu1_wave1_params[3] = *(s32 *)&vu1_wave1_amp;
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32)vu1_wave1_params;
+    tag.w[1] = (uptr)vu1_wave1_params;
     tag.w[3] = 0x6C01005E;
     dst[3].q = tag.q;
     vu1_wave_giftag[0] = 0x8001 | ((u64)0x10000000 << 32);
@@ -579,7 +579,7 @@ void Gfx_BeginFramePacket(void) {
     vu1_wave_giftag[3] = 0;
     tag.q = 0;
     tag.w[0] = 0x30000002;
-    tag.w[1] = (u32)vu1_wave_giftag;
+    tag.w[1] = (uptr)vu1_wave_giftag;
     tag.w[3] = 0x6C02005C;
     dst[4].q = tag.q;
     GsPkt_CloseChain();
@@ -646,7 +646,7 @@ void Gfx_SendPacket(void) {
         FlushCache(0);
         *D1_QWC = 0;
         *D1_MADR = 0;
-        *D1_TADR = (u32)gs_pkt.base & 0x0FFFFFFF;
+        *D1_TADR = (uptr)gs_pkt.base & 0x0FFFFFFF;
         *D1_CHCR = 0x145;
         if (gs_pkt.base == gs_pkt.bufs[0]) {
             gs_pkt.base = gs_pkt.bufs[1];
@@ -688,16 +688,16 @@ static inline void Gfx_InitLayerChain(u32 *p) {
         ((u128 *)p)[0] = 0;
         ((u128 *)p)[1] = 0;
         p[0] = 0x20000000;
-        p[1] = (u32)(p + 8) & 0x0FFFFFFF;
-        p[6] = (u32)p;
-        p[7] = (u32)(p + 8) & 0x0FFFFFFF;
+        p[1] = (uptr)(p + 8) & 0x0FFFFFFF;
+        p[6] = (uptr)p;
+        p[7] = (uptr)(p + 8) & 0x0FFFFFFF;
     }
 
     *(u128 *)p = 0x70000000;
 }
 
 void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
-    u32 buf = (u32)buf_in;
+    uptr buf = (uptr)buf_in;
     u32 size = (u32)size_in;
     sceDmaChan *ch;
 
@@ -718,21 +718,21 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     while (*D1_CHCR & 0x100) {
     }
 
-    vu1_mesh_setup_addr = (u32)(vu1_mesh_light_tex_entry - 0x4A0) >> 3;
-    vu1_mesh_light_tex_addr = (u32)vu1_mesh_light_tex_entry >> 3;
-    vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
-    vu1_mesh_noclip_addr = (u32)vu1_mesh_noclip_entry >> 3;
-    vu1_entry_2710_addr = (u32)vu1_entry_2710 >> 3;
-    vu1_billboard_addr = (u32)vu1_billboard_entry >> 3;
-    vu1_prim_addr = (u32)vu1_prim_entry >> 3;
-    vu1_entry_3C70_addr = (u32)vu1_entry_3C70 >> 3;
+    vu1_mesh_setup_addr = (uptr)(vu1_mesh_light_tex_entry - 0x4A0) >> 3;
+    vu1_mesh_light_tex_addr = (uptr)vu1_mesh_light_tex_entry >> 3;
+    vu1_mesh_clip_addr = (uptr)vu1_mesh_clip_entry >> 3;
+    vu1_mesh_noclip_addr = (uptr)vu1_mesh_noclip_entry >> 3;
+    vu1_entry_2710_addr = (uptr)vu1_entry_2710 >> 3;
+    vu1_billboard_addr = (uptr)vu1_billboard_entry >> 3;
+    vu1_prim_addr = (uptr)vu1_prim_entry >> 3;
+    vu1_entry_3C70_addr = (uptr)vu1_entry_3C70 >> 3;
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
     FlushCache(0);
-    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
-            (void *)((u32)gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
-    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
-            (void *)((u32)gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)(((uptr)gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
+            (void *)((uptr)gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)(((uptr)gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
+            (void *)((uptr)gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
 }
 
 void Gfx_Nop(void) {}

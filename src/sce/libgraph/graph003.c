@@ -10,7 +10,7 @@ static int _sceGsNewRom(void) {
     unsigned int i;
     int fd;
 
-    fd = sceOpen("rom0:ROMVER", 1);
+    fd = sceOpen((unsigned char *)"rom0:ROMVER", 1);
     if (fd < 0) {
         return -1;
     }

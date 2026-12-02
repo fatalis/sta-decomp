@@ -1,6 +1,15 @@
 #ifndef SCE_LIBC_LIBC_INTERNAL_H
 #define SCE_LIBC_LIBC_INTERNAL_H
 
+/* newlib's integer the size of a pointer: 32 bits on the EE */
+#ifdef __R5900
+#define POINTER_INT int
+#define POINTER_UINT unsigned int
+#else
+#define POINTER_INT __INTPTR_TYPE__
+#define POINTER_UINT __UINTPTR_TYPE__
+#endif
+
 #include <reent.h>
 
 extern int __malloc_sema;
@@ -67,7 +76,7 @@ int _fwalk(struct _reent *ptr, int (*function)());
 void _cleanup_r(struct _reent *ptr);
 void std(FILE *fp, int flags, int file, struct _reent *data);
 int _vfiprintf_r(void *data, FILE *fp, const char *fmt0, char *ap);
-int _vfprintf_r(struct _reent *data, FILE *fp, const char *fmt0, char *ap);
+int _vfprintf_r(struct _reent *data, FILE *fp, const char *fmt0, ee_va_list ap);
 _Bigint *_Balloc(struct _reent *ptr, int k);
 void _Bfree(struct _reent *ptr, _Bigint *v);
 _Bigint *_multadd(struct _reent *ptr, _Bigint *b, int m, int a);

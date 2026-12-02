@@ -3,6 +3,11 @@
 #include "sdk/stdio.h"
 #include "game/save.h"
 
+#ifdef __clang__
+/* Retail passes arguments its format strings do not use. */
+#pragma clang diagnostic ignored "-Wformat-extra-args"
+#endif
+
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 s32 save_poll_port;
 s32 save_port;
@@ -726,11 +731,11 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
     empty = 0;
     for (; i < count; i++) {
         is_empty = save_cards[port].dir[i].FileSizeByte == 0;
-        if (strcmp(save_cards[port].dir[i].EntryName, "BISLPS-25217") == 0) {
+        if (strcmp((char *)save_cards[port].dir[i].EntryName, "BISLPS-25217") == 0) {
             files |= 1;
         }
 
-        if (strcmp(save_cards[port].dir[i].EntryName, "icon.sys") == 0) {
+        if (strcmp((char *)save_cards[port].dir[i].EntryName, "icon.sys") == 0) {
             if (is_empty) {
                 empty |= 2;
             } else {
@@ -738,7 +743,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
             }
         }
 
-        if (strcmp(save_cards[port].dir[i].EntryName, "sta_abyss.ico") == 0) {
+        if (strcmp((char *)save_cards[port].dir[i].EntryName, "sta_abyss.ico") == 0) {
             if (is_empty) {
                 empty |= 4;
             } else {
@@ -746,7 +751,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
             }
         }
 
-        if (strcmp(save_cards[port].dir[i].EntryName, "SYSTEMDATA") == 0) {
+        if (strcmp((char *)save_cards[port].dir[i].EntryName, "SYSTEMDATA") == 0) {
             if (is_empty) {
                 empty |= 8;
             } else {

@@ -137,10 +137,9 @@ const u8 str_sell_item[0x10] = "SELL ITEM\000\000\000\000\000\000\000";
 const u8 str_put_item[0x10] = "PUT ITEM\000\000\000\000\000\000\000\000";
 const u8 str_draw_item[0xa] = "DRAW ITEM\000";
 
-s32 merchant_menu_labels[0x8] = { (s32)str_buy_item, (s32)str_sell_item, (s32)str_put_item,
-    (s32)str_draw_item };
+const u8 *merchant_menu_labels[0x8] = { str_buy_item, str_sell_item, str_put_item, str_draw_item };
 
-s32 Merchant_GetLabel(s32 i) {
+const u8 *Merchant_GetLabel(s32 i) {
     if (i < 0 || i > 4) {
         return 0;
     }

@@ -161,27 +161,27 @@ void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV
 /* the eight luma (_rix_*) and the eight chroma (_ri0_*) prediction copy
  * routines, picked by the half-pel bits of the vector and by whether this
  * reference is averaged; _doMC calls them with the descriptor */
-void _rix_000();
-void _rix_001();
-void _rix_010();
-void _rix_011();
-void _rix_100();
-void _rix_101();
-void _rix_110();
-void _rix_111();
-void _ri0_000();
-void _ri0_001();
-void _ri0_010();
-void _ri0_011();
-void _ri0_100();
-void _ri0_101();
-void _ri0_110();
-void _ri0_111();
+void _rix_000(MCRefDesc *ref);
+void _rix_001(MCRefDesc *ref);
+void _rix_010(MCRefDesc *ref);
+void _rix_011(MCRefDesc *ref);
+void _rix_100(MCRefDesc *ref);
+void _rix_101(MCRefDesc *ref);
+void _rix_110(MCRefDesc *ref);
+void _rix_111(MCRefDesc *ref);
+void _ri0_000(MCRefDesc *ref);
+void _ri0_001(MCRefDesc *ref);
+void _ri0_010(MCRefDesc *ref);
+void _ri0_011(MCRefDesc *ref);
+void _ri0_100(MCRefDesc *ref);
+void _ri0_101(MCRefDesc *ref);
+void _ri0_110(MCRefDesc *ref);
+void _ri0_111(MCRefDesc *ref);
 
-static void (*lumaCopy[8])() = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101,
+static void (*lumaCopy[8])(MCRefDesc *) = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101,
     _rix_110, _rix_111 };
 
-static void (*chromaCopy[8])() = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101,
+static void (*chromaCopy[8])(MCRefDesc *) = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101,
     _ri0_110, _ri0_111 };
 
 /* Append one reference block to the current macroblock record: its luma and

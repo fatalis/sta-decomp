@@ -13,5 +13,5 @@ float dptofp(double arg_a) {
         t = hi;
     }
 
-    __make_fp(buf.class, buf.sign, buf.normal_exp, t);
+    return __make_fp(buf.class, buf.sign, buf.normal_exp, t);
 }

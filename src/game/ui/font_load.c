@@ -213,8 +213,8 @@ void Font_Load(MemPool *pool) {
     font_textures[1] = Tex_Find(Tex_HashName("sta_font_01"), font_tex_file);
     font_textures[2] = Tex_Find(Tex_HashName("sta_font_02"), font_tex_file);
     ui_font = *font_file;
-    ui_font->ranges = (s32)((u8 *)ui_font + ui_font->ranges);
-    ui_font->glyphs = (s32)((u8 *)ui_font + ui_font->glyphs);
+    ui_font->ranges = (sptr)((u8 *)ui_font + ui_font->ranges);
+    ui_font->glyphs = (sptr)((u8 *)ui_font + ui_font->glyphs);
 }
 
 static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {

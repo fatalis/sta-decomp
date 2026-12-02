@@ -190,7 +190,7 @@ void WaterWarp_Draw(void) {
     Tex_FlushAll();
 }
 
-s32 WaterWarp_Update(f32 dt) {
+void WaterWarp_Update(f32 dt) {
     u8 grid;
     u8 j;
     u8 i;

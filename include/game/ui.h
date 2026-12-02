@@ -30,7 +30,7 @@ typedef struct {
     u8 pad_24[0xC];
 } DbCharEntry;
 
-/* The header of the menu's table files (menu/*.txm, menu/dbchar.sta): count entries follow it. */
+/* The header of the menu's table files (the .txm files of menu/, menu/dbchar.sta): count entries follow it. */
 typedef struct {
     s32 unk_00;
     u32 count;
@@ -172,7 +172,7 @@ u8 Option_GetOutputMode(void);
 u8 Option_GetBrightness(void);
 void Option_Store(GameOptions *opts);
 void Option_Load(GameOptions *opts);
-s32 PauseMenu_GetEntry(s32 entry);
+const char *PauseMenu_GetEntry(s32 entry);
 void Pause_DrawText(MenuEvent *ev);
 void LoadMenu_UpdatePortFlags(s32 port, Flags8 *flags);
 void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang);
@@ -181,7 +181,7 @@ void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang);
 void Shop_Update(MenuEvent *ev);
 void Shop_ClearNewMarks(void);
 void Shop_ClearNewMarksIfShown(void);
-s32 Merchant_GetLabel(s32);
+const u8 *Merchant_GetLabel(s32);
 void Title_DrawLogo(MenuEvent *ev);
 void TitleMenu_Draw(MenuEvent *ev);
 void Title_DrawCardCheck(MenuEvent *ev);
@@ -202,7 +202,7 @@ void Ui_LoadItemImage(s32 id);
 void Ui_LoadItemImageSmall(s32 id, s32 slot);
 void Ui_Nop(void);
 void Ui_SetAlphaClamped(s32 alpha);
-void UiProc_SetRedTable(s32 table, s32 count);
+void UiProc_SetRedTable(sptr table, s32 count);
 void Ui_SetScrollSpeed(f32 speed);
 void Databook_Draw(MenuEvent *ev);
 void DbChar_Draw(MenuEvent *ev);
@@ -594,9 +594,9 @@ extern f32 title_card_msg_y;
 extern f32 title_card_check_delay;
 extern s32 title_menu_ids[2];
 extern s32 title_card_scan_step;
-extern s32 ui_badge_table;
+extern sptr ui_badge_table;
 extern s32 ui_badge_count;
-extern s32 ui_red_table;
+extern sptr ui_red_table;
 extern s32 ui_red_count;
 extern f32 ui_scroll_bar_pos;
 extern f32 ui_arrow_alpha;
@@ -613,7 +613,13 @@ extern u8 menu_list_items_buf[4096];
 extern u8 menu_list_pos_buf[4096];
 /* Objects a UI unit defines after the functions that use them. */
 
-extern const s32 demo_end_stream_file[0x44];
+/* The stream the ending plays: its path, then a word retail sets to text_start. */
+typedef struct {
+    char path[0x90];
+    void (*entry)(void);
+    s32 pad_94[0x1F];
+} DemoStreamFile;
+extern const DemoStreamFile demo_end_stream_file;
 extern const u8 debug_font_pixels[0x1000];
 extern Qword item_menu_dim_rect[0x1];
 extern Qword item_menu_dim_uv[0x1];

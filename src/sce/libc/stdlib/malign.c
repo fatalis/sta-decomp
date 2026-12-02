@@ -2,7 +2,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-void *memalign(unsigned int align, unsigned int nbytes) {
+void *memalign(size_t align, size_t nbytes) {
     void *p;
 
     __malloc_lock(_impure_ptr);

@@ -122,7 +122,7 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
             slot->stack_top = end;
         }
 
-        ptr = (s8 *)(off + (slot->stack_base + (s32)slot) + 0x158);
+        ptr = (s8 *)(off + (slot->stack_base + (sptr)slot) + 0x158);
         break;
     }
     case 0x13: {
@@ -145,7 +145,7 @@ void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s
         slot->stack_top = end;
     }
 
-    dst = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
+    dst = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + 0x158);
     switch (type) {
     case 0:
         dst->c = src->v.c;
@@ -263,7 +263,7 @@ void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s3
         slot->stack_top = end;
     }
 
-    src = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
+    src = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + 0x158);
     switch (type) {
     case 0:
         out->v.i = src->c;

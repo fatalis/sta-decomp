@@ -172,7 +172,7 @@ ResTask *Task_Request(const char *name, s16 priority, u8 *buf) {
 
     task = NULL;
     for (i = 0; i < res_queue.count; i++) {
-        task = (ResTask *)((u32)res_queue.tasks + (u32)res_queue.stride * i);
+        task = (ResTask *)((u8 *)res_queue.tasks + (u32)res_queue.stride * i);
         if (task->state == 0) {
             task->buf = buf;
             if (res_io.open != NULL) {

@@ -20,7 +20,7 @@ u8 Ent_GetTypeByte(u16 *);
 void Enemy_SetBonusStats(Actor *, u8);
 u8 Enemy_IsAiDisabled(void);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
-u8 Enemy_GetDamagePart();
+u8 Enemy_GetDamagePart(Actor *, s32);
 
 const u8 combat_motion_scores[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2, 4,
     4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8,

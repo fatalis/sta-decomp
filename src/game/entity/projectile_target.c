@@ -151,18 +151,18 @@ static inline s32 Proj_OwnerValid(FxParticle *fx) {
     type = owner->id;
     sub = owner->enemy.motion;
     bad_a = 0;
-    if (type == ENEMY_PARAFELM && !Proj_IsSub10(sub) != 0) {
+    if (type == ENEMY_PARAFELM && (!Proj_IsSub10(sub)) != 0) {
         bad_a = 1;
     }
 
     bad_b = 0;
-    if (type == ENEMY_NEMESIS && !Proj_IsSub10Or31(sub) != 0) {
+    if (type == ENEMY_NEMESIS && (!Proj_IsSub10Or31(sub)) != 0) {
         bad_b = 1;
     }
 
     bad_a += bad_b;
     bad_c = 0;
-    if (type == ENEMY_GARE_PARAFELM && !Proj_IsSub10(sub) != 0) {
+    if (type == ENEMY_GARE_PARAFELM && (!Proj_IsSub10(sub)) != 0) {
         bad_c = 1;
     }
 
@@ -303,19 +303,19 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
     type = owner->id;
     sub = owner->enemy.motion;
     bad_a = 0;
-    if (type == ENEMY_PARAFELM && !Proj_IsSub10(sub) != 0) {
+    if (type == ENEMY_PARAFELM && (!Proj_IsSub10(sub)) != 0) {
         bad_a = 1;
     }
 
     bad_b = 0;
-    if (type == ENEMY_NEMESIS && !Proj_IsSub10Or31(sub) != 0) {
+    if (type == ENEMY_NEMESIS && (!Proj_IsSub10Or31(sub)) != 0) {
         bad_b = 1;
     }
 
     bad_a = bad_a + bad_b;
     bad_c = 0;
     if (type == ENEMY_GARE_PARAFELM) {
-        if (!Proj_IsSub10(sub) != 0) {
+        if ((!Proj_IsSub10(sub)) != 0) {
             bad_c = 1;
         } else {
             bad_c = bad_c;

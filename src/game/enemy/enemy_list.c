@@ -700,7 +700,7 @@ void Enemy_Destroy(Actor **handle) {
             Tex_ReleaseList((*model)->file);
         }
 
-        if (((s32)actor->body->inst) != 0) {
+        if (((sptr)actor->body->inst) != 0) {
             Mdl_DestroyInstance(enemy_mdl_pool, actor->body->inst);
         }
 

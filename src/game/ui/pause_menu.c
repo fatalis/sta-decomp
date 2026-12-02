@@ -182,10 +182,9 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     }
 }
 
-s32 pause_menu_labels[0x8] = { (s32) "ITEM", (s32) "EQUIPMENT", (s32) "DATABOOK", (s32) "LOAD GAME",
-    (s32) "OPTION" };
+const char *pause_menu_labels[0x8] = { "ITEM", "EQUIPMENT", "DATABOOK", "LOAD GAME", "OPTION" };
 
-s32 PauseMenu_GetEntry(s32 entry) {
+const char *PauseMenu_GetEntry(s32 entry) {
     if (entry < 0 || entry > 5) {
         return 0;
     }

@@ -124,7 +124,7 @@ typedef struct {
     s32 event; /* 0 is a free slot */
     s32 label;
     union {
-        s32 pc;
+        sptr pc;
         u32 *pcp;
     };
     u16 stack_base; /* into stack */

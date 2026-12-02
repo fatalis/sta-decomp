@@ -1,7 +1,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-int _fwalk(struct _reent *ptr, int (*function)()) {
+int _fwalk(struct _reent *ptr, int (*function)(FILE *)) {
     FILE *fp;
     int n, ret = 0;
     struct _glue *g;

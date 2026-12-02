@@ -144,7 +144,8 @@ void Enemy_InitState(Actor *actor) {
     state->attack_flags[5] = 0;
     state->attack_cooldown[6] = 0.0f;
     state->attack_flags[6] = 0;
-    state->attack_cooldown[7] = 0.0f;
+    /* retail clears an eighth cooldown, one past the end: the first four attack_flags */
+    *(f32 *)state->attack_flags = 0.0f;
     state->unk_53 = 0;
     state->attack_dist = 0;
     state->floor_type = -1;

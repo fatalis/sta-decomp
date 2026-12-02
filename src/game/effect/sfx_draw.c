@@ -344,7 +344,7 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
             q[3] = tag;
             tag.q = 0;
             tag.w[0] = 0x30000003;
-            tag.w[1] = (u32)prim;
+            tag.w[1] = (uptr)prim;
             tag.w[3] = 0x6C03C002;
             q[4] = tag;
             tag.q = 0;

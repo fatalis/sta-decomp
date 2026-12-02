@@ -34,8 +34,8 @@ void Game_InitSaveIcon(void) {
     files = save_icon_files;
     sceVu0Normalize(&save_icon_light_dir[0], &save_icon_light_dir[0]);
     memset(&icon, 0, sizeof(icon));
-    strcpy(icon.Head, "PS2D");
-    strcpy(icon.TitleName,
+    strcpy((char *)icon.Head, "PS2D");
+    strcpy((char *)icon.TitleName,
             "\203V\203\203\203h\203E\203^\203\217\201[\203A\203r\203X"); /* シャドウタワーアビス */
     icon.OffsLF = 0xE;
     icon.TransRate = 0x60;
@@ -43,8 +43,8 @@ void Game_InitSaveIcon(void) {
     memcpy(icon.LightDir, save_icon_light_dir, sizeof(icon.LightDir));
     memcpy(icon.LightColor, save_icon_light_color, sizeof(icon.LightColor));
     memcpy(icon.Ambient, save_icon_ambient, sizeof(icon.Ambient));
-    strcpy(icon.FnameView, files.view);
-    strcpy(icon.FnameCopy, files.copy);
-    strcpy(icon.FnameDel, files.del);
+    strcpy((char *)icon.FnameView, files.view);
+    strcpy((char *)icon.FnameCopy, files.copy);
+    strcpy((char *)icon.FnameDel, files.del);
     SaveSys_Init(0, 0, &icon, save_icon_data, size);
 }

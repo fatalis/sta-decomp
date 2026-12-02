@@ -1059,7 +1059,7 @@ u8 Enemy_PickWaypointToward(MapRoute *route, Vec *origin, Vec *pos) {
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
-    Enemy_PickRandomWaypoint(route, pos);
+    return Enemy_PickRandomWaypoint(route, pos);
 }
 
 u8 Enemy_PickRandomWaypoint(MapRoute *route, Vec *pos) {
@@ -1096,11 +1096,11 @@ u8 Enemy_PickRandomWaypoint(MapRoute *route, Vec *pos) {
     return wp;
 }
 
-s32 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to) {
+u8 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to) {
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
-    Enemy_FindWaypointDir(route, &rel, from, to);
+    return Enemy_FindWaypointDir(route, &rel, from, to);
 }
 
 static inline Vec *Waypoint_GetInline(MapRoute *route, u8 wp) {
@@ -1187,7 +1187,7 @@ u8 Enemy_PickNearestWaypointToward(MapRoute *route, Vec *origin, Vec *pos) {
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
-    Enemy_FindNearestWaypoint(route, &rel);
+    return Enemy_FindNearestWaypoint(route, &rel);
 }
 
 static inline s32 Waypoint_IsValidInline(MapRoute *route, u8 wp) {

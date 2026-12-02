@@ -2,7 +2,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-void *malloc(unsigned int nbytes) {
+void *malloc(size_t nbytes) {
     void *p;
 
     __malloc_lock(_impure_ptr);

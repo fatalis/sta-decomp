@@ -38,8 +38,8 @@ typedef struct {
     int refBuf; /* scratchpad area the references land in */
     int ipuBuf; /* scratchpad area the IPU writes into */
     void *srcAddr[2][4];
-    void (*lumaFn[4])();
-    void (*chromaFn[4])();
+    void (*lumaFn[4])(MCRefDesc *);
+    void (*chromaFn[4])(MCRefDesc *);
     MCRefDesc luma[4];
     MCRefDesc chroma[4];
     void *dst;

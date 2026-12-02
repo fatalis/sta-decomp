@@ -8,7 +8,7 @@ void Credits_InitImageNode(CreditsNode *node) {
     u8 *tim;
     f32 coord;
 
-    rect_keys = (u8 *)entry + (s32)entry->keys[0];
+    rect_keys = (u8 *)entry + (sptr)entry->keys[0];
     tim = (u8 *)entry + entry->data_offset;
     node->update = CreditsCb_UpdateImage;
     node->draw = CreditsCb_DrawImage;
@@ -234,7 +234,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
     GsText_End();
 }
 
-s32 AlignUpB(s32 value, s32 align) {
+sptr AlignUpB(sptr value, s32 align) {
     return ((s32)((value + align) - 1) / align) * align;
 }
 
@@ -250,7 +250,7 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
 
     time -= entry->start;
     for (i = 0; i < 2; i++) {
-        key_off = (s32)entry->keys[i];
+        key_off = (sptr)entry->keys[i];
         if (key_off == 0) {
             continue;
         }

@@ -88,7 +88,7 @@ static void MapSe_LoadTask(void) {
         case 3:
         case 6:
             if (map_se_load_state.ready == 0) {
-                MapSe_BindBank((StamChunk *)mem_regions.base[1], (s32)mem_regions.base[1]);
+                MapSe_BindBank((StamChunk *)mem_regions.base[1], mem_regions.base[1]);
                 Snd_SetBankArea(map_se_load_state.id);
                 Snd_RequestMapSeBank(map_se_load_state.id);
                 map_se_load_state.ready = 1;

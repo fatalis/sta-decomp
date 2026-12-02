@@ -1091,7 +1091,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
             params_copy[0].i = variant;
             ev_copy.param = 0;
             sfx = (FxInstance *)Attack_SpawnSfx(inst, (MdlRes **)actor->sfx_list, motion, t, bone,
-                    &ev_copy, (MdlMotionParam *)(s32)params_copy, starting);
+                    &ev_copy, (MdlMotionParam *)(sptr)params_copy, starting);
         }
     } else {
         sfx = (FxInstance *)(Attack_SpawnSfx(
@@ -1419,7 +1419,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
 void Actor_ResolveGround(Actor *actor, f32 unused1) {
     ActorCtl *ctl;
     s32 flags;
-    s32 sfx;
+    sptr sfx;
     MapObjArea **area_ref;
     s32 floor_type;
     Vec tmp;
@@ -1495,7 +1495,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
                 if (floor_type >= 0) {
                     sfx = land_sfx_by_floor[floor_type];
                     if (sfx >= 0 && Sfx_IsLoaded(sfx)) {
-                        sfx = (s32)Sfx_Spawn(sfx, 0, 0, 0);
+                        sfx = (sptr)Sfx_Spawn(sfx, 0, 0, 0);
                         if (sfx != 0) {
                             sceVu0CopyMatrix(&mtx, &mtx_identity);
                             sceVu0CopyVector(&mtx.m[3], &ctl->pos);

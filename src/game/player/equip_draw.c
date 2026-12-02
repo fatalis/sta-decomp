@@ -358,7 +358,7 @@ void Equip_MarkWornItems(s32 in_stock) {
         }
     }
 
-    UiProc_SetRedTable((s32)equip_worn_items, 0);
+    UiProc_SetRedTable((sptr)equip_worn_items, 0);
 }
 
 static void Equip_BuildList(s32 slot) {

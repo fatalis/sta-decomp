@@ -6,6 +6,11 @@
 #include "sdk/math.h"
 #include "game/input_port.h"
 
+#ifdef __clang__
+/* Retail formats a %d with no argument. */
+#pragma clang diagnostic ignored "-Wformat-insufficient-args"
+#endif
+
 void Menu_RestoreOptions(void) {
     Option_Load(&option_edit);
 }

@@ -362,11 +362,11 @@ void Map_InitObjects(MapObjArea *area) {
 #define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
 #define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
 
-static inline s32 Map_ChunkOffset(StamBlock *data, s32 base) {
-    return (s32)Stam_GetData(data) - base;
+static inline s32 Map_ChunkOffset(StamBlock *data, sptr base) {
+    return (sptr)Stam_GetData(data) - base;
 }
 
-StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
+StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
     StamChunk *root = (StamChunk *)root_in;
     u32 i;
     u32 j;

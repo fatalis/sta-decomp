@@ -59,7 +59,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
     memset(hit, 0, sizeof(CollHit));
     file = model->file->addr;
     /* Retail adds the counts to the model's address plus 0x40, not to its meshes pointer. */
-    groups = (MdlHitGroup *)((u8 *)((s32)model + 0x40) + model->mesh_count * 16 +
+    groups = (MdlHitGroup *)((u8 *)((sptr)model + 0x40) + model->mesh_count * 16 +
                              model->motion_count * 8 + model->track_count * 4);
     for (layer = 0; layer < 8; layer++) {
         if (!((1 << layer) & mask)) {

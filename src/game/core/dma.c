@@ -12,8 +12,8 @@ static inline void Dma_Wait(void) {
 
 /* qwc quadwords from src to dst through the scratchpad */
 void Dma_SprCopy(void *dst_p, const void *src_p, u32 qwc) {
-    u32 dst = (u32)dst_p;
-    u32 src = (u32)src_p;
+    u32 dst = (uptr)dst_p;
+    u32 src = (uptr)src_p;
 
     while (qwc > 0x300) {
         *D_PCR = 0xFFFFFC00;
@@ -59,7 +59,7 @@ void Dma_SprCopy(void *dst_p, const void *src_p, u32 qwc) {
 
 /* fill size bytes at dst from the scratchpad */
 void Dma_SprClear(void *dst_p, u32 size) {
-    u32 dst = (u32)dst_p;
+    u32 dst = (uptr)dst_p;
     u32 qwc;
 
     while (size >= 0x3000) {
@@ -92,7 +92,7 @@ void Dma_SprClear(void *dst_p, u32 size) {
 void Dma_SprInit(void) {
     *D_PCR = 0xFFFFFC00;
     *D_STAT = 0x200;
-    *D9_MADR = (u32)dma_zero_buf;
+    *D9_MADR = (uptr)dma_zero_buf;
     *D9_QWC = 0x300;
     *D9_SADR = SPR;
     *D_PCR |= 0x200;

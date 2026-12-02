@@ -350,7 +350,11 @@ int kCopy(int *dst, int *src, unsigned int n) {
 }
 
 int GetEntryAddress(int num) {
-    __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 static void setup(int num, int addr) {
@@ -374,15 +378,27 @@ void InitTLBFunctions(void) {
 }
 
 int PutTLBEntry(int pagemask, int hi, int lo0, int lo1) {
-    __asm__ __volatile__("addiu $3, $0, 85\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 85\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int iPutTLBEntry(int pagemask, int hi, int lo0, int lo1) {
-    __asm__ __volatile__("addiu $3, $0, -85\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, -85\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int _SetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1) {
-    __asm__ __volatile__("addiu $3, $0, 86\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 86\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 /* entries 13..47: below are the wired kernel ones */
@@ -395,27 +411,51 @@ int SetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1) {
 }
 
 int iSetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1) {
-    __asm__ __volatile__("addiu $3, $0, -86\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, -86\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int GetTLBEntry(unsigned int index, int *pagemask, int *hi, int *lo0, int *lo1) {
-    __asm__ __volatile__("addiu $3, $0, 87\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 87\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int iGetTLBEntry(unsigned int index, int *pagemask, int *hi, int *lo0, int *lo1) {
-    __asm__ __volatile__("addiu $3, $0, -87\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, -87\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int ProbeTLBEntry(int hi, int *pagemask, int *lo0, int *lo1) {
-    __asm__ __volatile__("addiu $3, $0, 88\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 88\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int iProbeTLBEntry(int hi, int *pagemask, int *lo0, int *lo1) {
-    __asm__ __volatile__("addiu $3, $0, -88\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, -88\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int ExpandScratchPad(unsigned int page) {
-    __asm__ __volatile__("addiu $3, $0, 89\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 89\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int _InitTLB(void);

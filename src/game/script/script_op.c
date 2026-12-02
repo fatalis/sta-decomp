@@ -234,7 +234,7 @@ static inline s8 Script_PopFrame(ScriptMgr *mgr, ScriptSlot *slot) {
     }
 
     slot->depth--;
-    slot->pc = (s32)mgr->file->addr + slot->frames[slot->depth].pc;
+    slot->pc = (sptr)mgr->file->addr + slot->frames[slot->depth].pc;
     slot->label = slot->frames[slot->depth].label;
     slot->stack_base = slot->frames[slot->depth].stack_base;
     slot->stack_top = slot->frames[slot->depth].stack_top;
@@ -244,7 +244,7 @@ static inline s8 Script_PopFrame(ScriptMgr *mgr, ScriptSlot *slot) {
 
 static inline void Script_PushFrame(ScriptMgr *mgr, ScriptSlot *slot) {
     if (slot->depth != 16) {
-        slot->frames[slot->depth].pc = slot->pc - (s32)mgr->file->addr;
+        slot->frames[slot->depth].pc = slot->pc - (sptr)mgr->file->addr;
         slot->frames[slot->depth].label = slot->label;
         slot->frames[slot->depth].stack_base = slot->stack_base;
         slot->frames[slot->depth].stack_top = slot->stack_top;
@@ -278,7 +278,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
     u32 word;
     u32 op;
     u32 arg;
-    s32 pc;
+    sptr pc;
     s32 i;
 
     run = 1;
@@ -351,7 +351,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
                 return 0;
             }
 
-            slot->pc = (s32)mgr->file->addr + slot->label;
+            slot->pc = (sptr)mgr->file->addr + slot->label;
             slot->stack_base += slot->stack_top;
             slot->stack_top = 0;
             break;

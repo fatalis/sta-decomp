@@ -89,13 +89,13 @@ u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner) {
     slot->event = event;
     slot->owner = owner;
     slot->label = Script_FindLabel(mgr, event & 0xFFFF);
-    slot->pc = (s32)mgr->file->addr + slot->label;
+    slot->pc = (sptr)mgr->file->addr + slot->label;
     slot->stack_base = 0;
     slot->stack_top = 0;
     slot->wait = 0;
     slot->depth = 0;
     if (slot->depth != 16) {
-        slot->frames[slot->depth].pc = slot->pc - (s32)mgr->file->addr;
+        slot->frames[slot->depth].pc = slot->pc - (sptr)mgr->file->addr;
         slot->frames[slot->depth].label = slot->label;
         slot->frames[slot->depth].stack_base = slot->stack_base;
         slot->frames[slot->depth].stack_top = slot->stack_top;

@@ -1386,7 +1386,7 @@ s32 Mc_StepCopyFile(void) {
     s32 step = mc_state.step;
     s32 slot = mc_state.slot;
     s32 port = mc_state.port;
-    s8 path[0x40];
+    char path[0x40];
     s32 result;
     s32 err;
     s32 free_clusters;
@@ -1485,7 +1485,7 @@ s32 Mc_StepCopyFile(void) {
         }
 
         strcpy(path, mc_state.path2);
-        fd = sceOpen(path, 1);
+        fd = sceOpen((u8 *)path, 1);
         mc_copy_host_fd = fd;
         if (fd < 0) {
             mc_state.cmd = 0;

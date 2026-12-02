@@ -442,7 +442,7 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
             pkt[12].q = ((Qword *)lights)[9].q;
         } else {
             tag.w[0] = 0x3000000A;
-            tag.w[1] = (u32)lights;
+            tag.w[1] = (uptr)lights;
             tag.w[2] = 0;
             tag.w[3] = 0x6C0A002B;
             pkt[2].q = tag.q;
@@ -452,11 +452,11 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
     } else {
         pkt = GsPkt_Alloc(1);
         ref_tag.w[0] = 0x3000000B;
-        ref_tag.w[1] = (u32)((s8 *)frame + frame->dma_offset);
+        ref_tag.w[1] = (uptr)((s8 *)frame + frame->dma_offset);
         ref_tag.w[2] = 0x10000000;
         ref_tag.w[3] = 0x6C0B002A;
         pkt[0].q = ref_tag.q;
-        mdl_cur_lights = (MdlLights *)(ref_tag.w[1] + 0x10);
+        mdl_cur_lights = (MdlLights *)(uptr)(ref_tag.w[1] + 0x10);
     }
 }
 
@@ -1284,7 +1284,7 @@ static void Mdl_UploadBone(
     tag.q = 0;
     tag.w[0] = 0x30000004;
     addr_word = &tag.w[1];
-    *addr_word = (s32)&frame->bones[bone] + frame->dma_offset;
+    *addr_word = (sptr)&frame->bones[bone] + frame->dma_offset;
     vif_word = &tag.w[3];
     *vif_word = 0x6C040018;
     pkt[0].q = tag.q;
@@ -1292,7 +1292,7 @@ static void Mdl_UploadBone(
     if (geom->morph_count) {
         morphs = geom->morph_count;
         tag.w[0] = ((morphs >> 2) + 1) | 0x30000000;
-        *addr_word = (s32)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
+        *addr_word = (sptr)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
         *vif_word = (((morphs >> 2) + 1) << 16) | 0x6C000038;
         pkt[0].q = tag.q;
         pkt++;
@@ -1319,7 +1319,7 @@ static void Mdl_UploadBone(
     sceVu0CopyVector(vec, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    *addr_word = (s32)vec + frame->dma_offset;
+    *addr_word = (sptr)vec + frame->dma_offset;
     *vif_word = 0x6C010029;
     pkt[2].q = tag.q;
     tag.q = 0;
@@ -1335,7 +1335,7 @@ static void Mdl_UploadMeshBones(
     Qword mode_qw;
     MdlDrawMode mode_copy;
     u32 bone_count;
-    u32 pkt;
+    uptr pkt;
     u32 i;
     u32 mode_bits;
     u8 morphs;
@@ -1345,17 +1345,17 @@ static void Mdl_UploadMeshBones(
         bone_count = 0;
     }
 
-    pkt = (u32)GsPkt_Alloc(bone_count + 5 + (geom->morph_count != 0));
+    pkt = (uptr)GsPkt_Alloc(bone_count + 5 + (geom->morph_count != 0));
     tag.q = 0;
     tag.w[0] = 0x30000004;
-    tag.w[1] = (u32) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
+    tag.w[1] = (uptr) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
     tag.w[3] = (0 * 4 + 0x18) | 0x6C040000;
     *(u128 *)pkt = tag.q;
     pkt += 16;
     if ((frame->bones + 1)[geom->bone].flags.detached) {
         for (i = 0; i < bone_count; i++) {
             tag.w[0] = 0x30000004;
-            tag.w[1] = (u32) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
+            tag.w[1] = (uptr) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
             tag.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
             *(u128 *)pkt = tag.q;
             pkt += 16;
@@ -1363,7 +1363,7 @@ static void Mdl_UploadMeshBones(
     } else {
         for (i = 0; i < bone_count; i++) {
             tag.w[0] = 0x30000004;
-            tag.w[1] = (u32) & (frame->bones + 1)[geom->bones[i]] + frame->dma_offset;
+            tag.w[1] = (uptr) & (frame->bones + 1)[geom->bones[i]] + frame->dma_offset;
             tag.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
             *(u128 *)pkt = tag.q;
             pkt += 16;
@@ -1372,7 +1372,7 @@ static void Mdl_UploadMeshBones(
 
     if ((morphs = geom->morph_count) != 0) {
         tag.w[0] = ((morphs >> 2) + 1) | 0x30000000;
-        tag.w[1] = (u32)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
+        tag.w[1] = (uptr)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
         tag.w[3] = (((geom->morph_count >> 2) + 1) << 16) | 0x6C000038;
         *(u128 *)pkt = tag.q;
         pkt += 16;
@@ -1398,7 +1398,7 @@ static void Mdl_UploadMeshBones(
     sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32) & (frame->bones + 1)[geom->bone].unk_100 + frame->dma_offset;
+    tag.w[1] = (uptr) & (frame->bones + 1)[geom->bone].unk_100 + frame->dma_offset;
     tag.w[3] = 0x6C010029;
     ((u128 *)pkt)[2] = tag.q;
     tag.q = 0;
@@ -1456,19 +1456,19 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             pkt = GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
+            tag.w[1] = (uptr)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
                                          (flags.textured << 3) | (flags.fog << 2) |
                                          (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)&mdl_light_tex_giftags[batch->nloop];
+            tag.w[1] = (uptr)&mdl_light_tex_giftags[batch->nloop];
             tag.w[3] = 0x6C0200A6;
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = batch->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(vtx + dma_offset);
+            tag.w[1] = (uptr)(vtx + dma_offset);
             pkt[2].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
@@ -1480,14 +1480,14 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             pkt = GsPkt_Alloc(3);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
+            tag.w[1] = (uptr)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
                                          (flags.textured << 3) | (flags.fog << 2) |
                                          (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = batch->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(vtx + dma_offset);
+            tag.w[1] = (uptr)(vtx + dma_offset);
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
@@ -1550,19 +1550,19 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             pkt = GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)
+            tag.w[1] = (uptr)
                     mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) | (flags.textured << 3) |
                                 (flags.fog << 2) | (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)mdl_light_tex_giftags[batch->nloop];
+            tag.w[1] = (uptr)mdl_light_tex_giftags[batch->nloop];
             tag.w[3] = 0x6C0200A6;
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = batch->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(vtx + dma_offset);
+            tag.w[1] = (uptr)(vtx + dma_offset);
             pkt[2].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
@@ -1576,14 +1576,14 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             pkt = GsPkt_Alloc(3);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)
+            tag.w[1] = (uptr)
                     mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) | (flags.textured << 3) |
                                 (flags.fog << 2) | (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = batch->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(vtx + dma_offset);
+            tag.w[1] = (uptr)(vtx + dma_offset);
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
@@ -1623,7 +1623,7 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
             tag.q = 0;
             tag.w[0] = 0x30000002;
             tag.w[1] =
-                    (u32)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
+                    (uptr)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
                                       flags.fog << 2 | flags.blend << 1 | flags.antialias];
             if (i != 0) {
                 tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
@@ -1633,7 +1633,7 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = batch->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(vtx + dma_offset);
+            tag.w[1] = (uptr)(vtx + dma_offset);
             pkt[1].q = tag.q;
             pkt += 2;
             if (i == count - 1) {
@@ -1654,13 +1654,13 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
         vtx = verts + batch->vertex_offset * 16;
         tag.q = 0;
         tag.w[0] = 0x30000002;
-        tag.w[1] = (u32)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
+        tag.w[1] = (uptr)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
                                      flags.fog << 2 | flags.blend << 1 | flags.antialias];
         tag.w[3] = 0x6C028000;
         pkt[0].q = tag.q;
         tag.q = 0;
         tag.w[0] = batch->vertex_qwc | 0x30000000;
-        tag.w[1] = (u32)(vtx + dma_offset);
+        tag.w[1] = (uptr)(vtx + dma_offset);
         pkt[1].q = tag.q;
         tag.q = 0;
         tag.w[0] = 0x10000000;
@@ -1734,7 +1734,7 @@ static void Mdl_BindMaterial(
     if (!game_settings.drawing_effects) {
         pkt = GsPkt_Alloc(1);
         tag.q = 0;
-        tag.w[1] = (u32)((s8 *)mat + dma_offset);
+        tag.w[1] = (uptr)((s8 *)mat + dma_offset);
         tag.w[0] = 0x30000002;
         tag.w[3] = 0x6D040054;
         pkt->q = tag.q;
@@ -1742,7 +1742,7 @@ static void Mdl_BindMaterial(
     } else {
         pkt = GsPkt_Alloc(1);
         fx_tag.q = 0;
-        fx_tag.w[1] = (u32)((s8 *)mat + dma_offset);
+        fx_tag.w[1] = (uptr)((s8 *)mat + dma_offset);
         fx_tag.w[0] = 0x30000001;
         fx_tag.w[3] = 0x6D020054;
         pkt->q = fx_tag.q;
@@ -1954,7 +1954,7 @@ void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_mode
 }
 
 s32 Mdl_FindMotionTable(MdlRes *res) {
-    s32 chunk = (s32)Stam_FindChunk((StamChunk *)res->file->addr,
+    s32 chunk = (sptr)Stam_FindChunk((StamChunk *)res->file->addr,
             (s32)(mdl_tani_tag[0] | (mdl_tani_tag[1] << 8) | (mdl_tani_tag[2] << 0x10) |
                     (mdl_tani_tag[3] << 0x18)));
 
@@ -1962,7 +1962,7 @@ s32 Mdl_FindMotionTable(MdlRes *res) {
         return 0;
     }
 
-    return chunk - (s32)res->file->addr;
+    return chunk - (sptr)res->file->addr;
 }
 
 const s8 tex_prefix_txfn[8] = "TXFN";
@@ -2195,7 +2195,7 @@ static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res) {
                 mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offsets[k] = 0;
             } else {
                 mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offsets[k] =
-                        (s32)(data + 0xA0) - (s32)mdl_reloc.base + hitg[8] * 32;
+                        (sptr)(data + 0xA0) - (sptr)mdl_reloc.base + hitg[8] * 32;
             }
 
             hitg++;
@@ -2213,7 +2213,7 @@ static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res) {
                 mdl_reloc.hitgs[mdl_reloc.hbbx].hbbx_offsets[j] = 0;
             } else {
                 mdl_reloc.hitgs[mdl_reloc.hbbx].hbbx_offsets[j] =
-                        (s32)(data + 0x120) - (s32)mdl_reloc.base + hbbx[8] * 32;
+                        (sptr)(data + 0x120) - (sptr)mdl_reloc.base + hbbx[8] * 32;
             }
 
             hbbx++;
@@ -2247,7 +2247,7 @@ void Mdl_ReleaseTexAnims(MdlRes **handle) {
 
     res = *handle;
     i = 0;
-    anim = (MdlTexAnim *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)res + 0x40) +
+    anim = (MdlTexAnim *)((u8 *)(u8 *)((u8 *)((u8 *)((u8 *)((u8 *)((u8 *)((sptr)((u8 *)res + 0x40) +
                                                                         res->mesh_count * 16) +
                                                                 res->motion_count * 8)) +
                                                    res->track_count * 4)) +
@@ -2484,7 +2484,7 @@ void Mdl_RunMotionEvents(MdlInst *inst, s32 motion, f32 t0, f32 t1, MdlMotionEve
 
     res = *inst->res;
     base = res->file->addr;
-    mot = (MdlMotion *)((s32)res->meshes + res->mesh_count * 16);
+    mot = (MdlMotion *)((sptr)res->meshes + res->mesh_count * 16);
     n = motion;
     tracks = (s32 *)(mot + res->motion_count);
     if (res->motion_count != 0) {
@@ -2824,13 +2824,13 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             case 3:
                 if (key0 != NULL) {
                     Mdl_DecodeBoneKey(key[0].v, track->format, key0,
-                            (u16 *)((s32)((MotKeyH *)ptr + key_count) + key0->index_offset), values,
+                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key0->index_offset), values,
                             scale);
                 }
 
                 if (key1 != NULL) {
                     Mdl_DecodeBoneKey(key[1].v, track->format, key1,
-                            (u16 *)((s32)((MotKeyH *)ptr + key_count) + key1->index_offset), values,
+                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key1->index_offset), values,
                             scale);
                 }
 
@@ -2895,7 +2895,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             ptr += track->key_size;
         } else {
             sceVu0CopyMatrix(&BONE(i)->base,
-                    (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)meshes))->local_mtx));
+                    (Mtx *)(base + ((MdlMesh *)((i << 4) + (sptr)meshes))->local_mtx));
         }
 
         if (morph_key_count != 0) {
@@ -3034,14 +3034,14 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 case 3:
                     if (mkey0 != NULL) {
                         Mdl_DecodeMorphKey(morph_keys[0], morph_count, track->format, mkey0,
-                                (u16 *)((s32)((MotKeyH *)ptr + morph_key_count) +
+                                (u16 *)((sptr)((MotKeyH *)ptr + morph_key_count) +
                                         mkey0->index_offset),
                                 values);
                     }
 
                     if (mkey1 != NULL) {
                         Mdl_DecodeMorphKey(morph_keys[1], morph_count, track->format, mkey1,
-                                (u16 *)((s32)((MotKeyH *)ptr + morph_key_count) +
+                                (u16 *)((sptr)((MotKeyH *)ptr + morph_key_count) +
                                         mkey1->index_offset),
                                 values);
                     }
@@ -3110,7 +3110,7 @@ f32 Mdl_GetMotionLength(MdlRes *res, u16 motion) {
     } else {
         len = 0.00041666668f * (f32) *
               (s32 *)(res->file->addr +
-                      ((MdlMotion *)((MdlMesh *)((s32)res + 0x40) + res->mesh_count))[motion].data +
+                      ((MdlMotion *)((MdlMesh *)((sptr)res + 0x40) + res->mesh_count))[motion].data +
                       4);
     }
 

@@ -7,7 +7,7 @@
 #include "sdk/stdio.h"
 
 void *GsText_Alloc(s32 size, s32 align) {
-    s32 p;
+    sptr p;
 
     p = gs_text_heap;
     if ((align << 0x18) != 0) {
@@ -19,7 +19,7 @@ void *GsText_Alloc(s32 size, s32 align) {
     return (void *)p;
 }
 
-s32 AlignUp(s32 value, u32 align) {
+sptr AlignUp(sptr value, u32 align) {
     return ((u32)((value + align) - 1) / align) * align;
 }
 
@@ -54,7 +54,7 @@ s32 GsText_GetPacketSize(s32 mode, s32 glyphs) {
     return qwords * 16;
 }
 
-void GsText_SetPacketBuf(s32 buf, u32 bytes) {
+void GsText_SetPacketBuf(sptr buf, u32 bytes) {
     gs_text->packet_base = AlignUp(buf, 0x10);
     gs_text->packet_bytes = bytes;
     gs_text->packet_bytes -= gs_text->packet_base - buf;
@@ -82,7 +82,7 @@ s32 GsText_GetCount(void) {
     return gs_text->queued;
 }
 
-void GsText_Init(s32 heap, u8 auto_flush, u16 wide_len) {
+void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len) {
     gs_text_heap = heap;
     gs_text = GsText_Alloc(sizeof(GsTextState), 0);
     gs_text_style = GsText_Alloc(sizeof(GsTextStyle), 0);
@@ -134,7 +134,7 @@ void GsText_FlushPacket(void) {
 
         gs_text->cursor.q->q = 0;
         gs_text->cursor.q->w[0] = qwc | 0x20000000;
-        gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + qwc + 1);
+        gs_text->cursor.q->w[1] = (uptr)(gs_text->cursor.q + qwc + 1);
         gs_text->cursor.q++;
         if (!(gs_text->u.flags & BIT)) {
             gs_text->cursor.q->q = 0;
@@ -233,7 +233,17 @@ void GsText_Kick(void) {
 void GsText_Printf(const char *fmt, ...) {
     char buf[0x200];
 
+#ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x38);
+#else
+    {
+        ee_va_list ap;
+
+        __builtin_va_start(ap, fmt);
+        vsnprintf(buf, 0x1FF, fmt, ap);
+        __builtin_va_end(ap);
+    }
+#endif
     buf[0x1FF] = 0;
     Sjis_ToWide(gs_text->wide_buf, 0x100, (u8 *)buf, -1);
     GsText_DrawString(&gs_text_style->pos.x, gs_text->wide_buf);
@@ -247,7 +257,17 @@ void GsText_Print(u8 *sjis) {
 void GsText_PrintfAt(f32 *pos, const char *fmt, ...) {
     char buf[0x200];
 
+#ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x30);
+#else
+    {
+        ee_va_list ap;
+
+        __builtin_va_start(ap, fmt);
+        vsnprintf(buf, 0x1FF, fmt, ap);
+        __builtin_va_end(ap);
+    }
+#endif
     buf[0x1FF] = 0;
     Sjis_ToWide(gs_text->wide_buf, 0x100, (u8 *)buf, -1);
     gs_text_style->line_x = pos[0];
@@ -710,7 +730,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
     if (gs_text->queue_cursor != 0) {
         *gs_text->queue_cursor++ = packet;
         gs_text->queued++;
-        if ((u32)gs_text->queue_cursor >= gs_text->queue_base + gs_text->queue_bytes) {
+        if ((uptr)gs_text->queue_cursor >= gs_text->queue_base + gs_text->queue_bytes) {
             gs_text->queue_cursor = 0;
         }
     }
@@ -757,7 +777,7 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
 
     gs_text->cursor.q->q = 0;
     gs_text->cursor.q->w[0] = qwc | 0x20000000;
-    gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + qwc + 1);
+    gs_text->cursor.q->w[1] = (uptr)(gs_text->cursor.q + qwc + 1);
     gs_text->cursor.q++;
     if (!(gs_text->u.flags & BIT)) {
         gs_text->cursor.q->q = 0;

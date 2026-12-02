@@ -4,6 +4,11 @@
 #include "game/item.h"
 #include "game/player.h"
 
+#ifdef __clang__
+/* Retail uses the shop messages as format strings. */
+#pragma clang diagnostic ignored "-Wformat-security"
+#endif
+
 static inline void ShopDialog_DrawText(
         f32 x, f32 y, f32 scale, const char *str, s32 align, UiColor *col) {
     Text_Draw(x, y, str, align, *col, scale);
