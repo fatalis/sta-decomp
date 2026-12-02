@@ -59,6 +59,19 @@ typedef enum MapTrigger {
     TRIGGER_HIT = 8 /* an attack hits it */
 } MapTrigger;
 
+/* MapObjEntry.id / 100 is a mask of the triggers an object reacts to. Event_CheckTrigger sends the
+   area script event entry + mask * 100, so each trigger has its own block of 100 event ids. */
+typedef enum ObjTriggerMask {
+    OBJ_TRIG_STEP = 0x1, /* TRIGGER_STEP: events 100+ */
+    OBJ_TRIG_NEAR = 0x2, /* TRIGGER_NEAR: events 200+ */
+    OBJ_TRIG_OPEN = 0x4, /* TRIGGER_OPEN: events 400+ */
+    OBJ_TRIG_HIT = 0x8, /* TRIGGER_HIT: events 800+ */
+    OBJ_TRIG_2 = 0x10, /* TRIGGER_2: events 1600+ */
+    OBJ_TRIG_ITEM = 0x20 /* TRIGGER_ITEM: events 3200+ */
+} ObjTriggerMask;
+
+#define OBJ_TRIG_EVENT_STEP 100 /* event id = entry + mask * OBJ_TRIG_EVENT_STEP */
+
 typedef struct {
     s32 type;
     s32 a;
