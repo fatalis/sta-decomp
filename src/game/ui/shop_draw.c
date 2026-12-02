@@ -421,7 +421,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         shop_category = Shop_NextCategoryInline(shop_screen.page);
         Shop_BuildList(shop_category, Shop_PageSourceInline(page));
         Shop_ShowListInline();
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         ev->buttons = 0;
 
         return;
@@ -435,7 +435,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         shop_category = Shop_NextCategoryInline(shop_screen.page);
         Shop_BuildList(shop_category, Shop_PageSourceInline(page));
         Shop_ShowListInline();
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         ev->buttons = 0;
 
         return;
@@ -449,11 +449,11 @@ static void Shop_UpdateList(MenuEvent *ev) {
         shop_list.flags.f.b2 = !shop_list.flags.f.b2;
         shop_list.delay = 15.0f;
         ev->help = shop_list.flags.f.b2;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
     } else if (buttons & 0x8000) {
         shop_list.flags.f.b3 = !shop_list.flags.f.b3;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
     } else if (buttons & 0x2000) {
         if (shop_item_count > 0) {
@@ -474,7 +474,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
             }
 
             if (full) {
-                Snd_PlaySe(0x68, ev->se_volume);
+                Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             } else {
                 shop_deal.item = item;
                 shop_screen.flags.f.b4 = 1;
@@ -482,7 +482,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
                 shop_list.delay = 10.0f;
                 shop_deal.count = 1;
                 shop_count_before = shop_item_count;
-                Snd_PlaySe(0x67, ev->se_volume);
+                Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             }
 
             ev->buttons = 0;
@@ -499,7 +499,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
             shop_list.flags.f.b2 = !shop_list.flags.f.b2;
             shop_list.delay = 15.0f;
             ev->help = shop_list.flags.f.b2;
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             ev->buttons = 0;
         } else {
             ev->menu = MenuStack_Pop();
@@ -514,14 +514,14 @@ static void Shop_UpdateList(MenuEvent *ev) {
             UiProc_SetRedTable(0, 0);
             ev->buttons = 0;
             ev->event = 0x1A;
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->buttons = 0;
         }
     }
 
     if (UiAnim_SetTarget(shop_category, 0, shop_list.cursor) != 0 || shop_list.flags.f.b2) {
         if (shop_list.cursor != cursor) {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
 
         shop_list.cursor = cursor;

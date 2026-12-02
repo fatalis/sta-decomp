@@ -286,7 +286,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             hud_world_active = 0;
             ev->buttons = 0;
             ev->event = 0x1F;
-            Snd_PlaySe(0x2BD, ev->se_volume);
+            Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
         case 0x28:
             ev->menu = ev->request;
@@ -303,7 +303,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             MenuStack_Push(0x12);
             ev->buttons = 0;
             ev->event = 0x1F;
-            Snd_PlaySe(0x2BC, ev->se_volume);
+            Snd_PlaySe(SE_HUD_MENU_A, ev->se_volume);
             break;
         case 0x14:
             ev->menu = ev->request;
@@ -311,7 +311,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             hud_world_active = 0;
             ev->buttons = 0;
             ev->event = 0x1F;
-            Snd_PlaySe(0x64, ev->se_volume);
+            Snd_PlaySe(SE_MENU_OPEN, ev->se_volume);
             break;
         case 0x80:
             ev->request = 0;
@@ -322,7 +322,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             MenuStack_Push(0x12);
             ev->buttons = 0;
             ev->event = 0x1F;
-            Snd_PlaySe(0x2BD, ev->se_volume);
+            Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
         case 0x81:
             ev->request = 0;
@@ -333,7 +333,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             MenuStack_Push(0x12);
             ev->buttons = 0;
             ev->event = 0x1F;
-            Snd_PlaySe(0x2BD, ev->se_volume);
+            Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
         case 0x29:
             ev->request = 0;

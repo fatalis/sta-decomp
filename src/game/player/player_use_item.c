@@ -188,7 +188,7 @@ s16 Player_UseItem(s16 id) {
 
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
-        Snd_PlaySe(0x13C, 0x7F);
+        Snd_PlaySe(SE_RECOVER, SE_VOLUME_MAX);
         for (i = 0; i < 3; i++) {
             if (result & (1 << i)) {
                 Sfx_Spawn(i + 0x1EA, 0, 1, 0);
@@ -224,7 +224,7 @@ s16 Player_UseItem(s16 id) {
 
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
-        Snd_PlaySe(0x140, 0x7F);
+        Snd_PlaySe(SE_BUFF, SE_VOLUME_MAX);
         (s32) Sfx_Spawn(0x1ED, 0, 1, 0);
 
         return 1;
@@ -279,7 +279,7 @@ s16 Player_UseItem(s16 id) {
 
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
-        Snd_PlaySe(0x13C, 0x7F);
+        Snd_PlaySe(SE_RECOVER, SE_VOLUME_MAX);
         (s32) Sfx_Spawn(0x1EE, 0, 1, 0);
 
         return 1;

@@ -2,10 +2,10 @@
 
 void Player_PlayLevelUpSe(s32 variant) {
     if (variant != 0) {
-        Snd_PlaySe(0x140, 0x7F);
+        Snd_PlaySe(SE_BUFF, SE_VOLUME_MAX);
 
         return;
     }
 
-    Snd_PlaySe(0x13C, 0x7F);
+    Snd_PlaySe(SE_RECOVER, SE_VOLUME_MAX);
 }

@@ -137,11 +137,11 @@ void GameOver_Update(MenuEvent *ev) {
             if (buttons & 0x10) {
                 game_over_cursor_alpha = 0.0f;
                 game_over_cursor = !game_over_cursor;
-                Snd_PlaySe(0x66, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             } else if (buttons & 0x40) {
                 game_over_cursor_alpha = 0.0f;
                 game_over_cursor = !game_over_cursor;
-                Snd_PlaySe(0x66, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             } else if (buttons & 0x2000) {
                 if (game_over_cursor == 0) {
                     ev->unk_14.f.b0 = 1;
@@ -156,7 +156,7 @@ void GameOver_Update(MenuEvent *ev) {
                 }
 
                 Strm_SetFadeStep(-0x222);
-                Snd_PlaySe(0x67, ev->se_volume);
+                Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             }
         }
 

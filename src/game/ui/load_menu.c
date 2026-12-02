@@ -20,7 +20,7 @@ void LoadMenu_ReturnToList(MenuEvent *ev) {
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
         load_slot_menu.flags.f.b0 = 1;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 
@@ -31,7 +31,7 @@ void LoadMenu_FinishLoad(MenuEvent *ev) {
         load_slot_menu.flags.f.b0 = 0;
         Strm_SetFadeStep(-0x666);
         menu_cursors[SaveSys_GetPort()] = load_slot_menu.slot;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 
@@ -152,7 +152,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         load_card_menu.phase = 0;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     } else if (buttons & 0x20) {
         load_card_menu.port++;
         if (load_card_menu.port > 1) {
@@ -160,7 +160,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         load_card_menu.phase = 0;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     } else if (buttons & 0x2000) {
         if (load_card_menu.card[load_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(load_card_menu.port);
@@ -185,13 +185,13 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
             ev->modal = 1;
         }
 
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     } else if (buttons & 0x4000) {
         load_card_menu.alpha = 128.0f;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     }
 
     ev->buttons = 0;

@@ -151,7 +151,7 @@ void LoadMenu_CloseNotice(MenuEvent *ev) {
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 

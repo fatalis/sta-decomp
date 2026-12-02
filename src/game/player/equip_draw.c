@@ -239,7 +239,7 @@ static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
     ev->help = equip_menu.list_open;
     equip_menu_place_mode = 2;
     equip_menu.input_delay = 15.0f;
-    Snd_PlaySe(0x67, ev->se_volume);
+    Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
 }
 
 static void Equip_Update(MenuEvent *ev) {
@@ -275,7 +275,7 @@ static void Equip_Update(MenuEvent *ev) {
         equip_menu.slot_change = 1;
         equip_menu.next_slot = ItemSort_GetEntry(0, &equip_menu_slot_pos);
         equip_menu_place_mode = 2;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         Menu_ResetItemDescFade();
         ev->buttons = 0;
 
@@ -286,7 +286,7 @@ static void Equip_Update(MenuEvent *ev) {
         equip_menu.slot_change = 1;
         equip_menu.next_slot = ItemSort_GetEntry(0, &equip_menu_slot_pos);
         equip_menu_place_mode = 2;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         Menu_ResetItemDescFade();
         ev->buttons = 0;
 
@@ -296,13 +296,13 @@ static void Equip_Update(MenuEvent *ev) {
             if (!Item_GetCategory(item_id)) {
                 Equip_SetSlot(equip_menu_slot, (s16)item_id);
                 Player_SetupGauges(1);
-                Snd_PlaySe(0x67, ev->se_volume);
+                Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             } else if (Inventory_GetEntry(item_id)->durability > 0) {
                 Equip_SetSlot(equip_menu_slot, (s16)item_id);
                 Player_SetupGauges(1);
-                Snd_PlaySe(0x67, ev->se_volume);
+                Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             } else {
-                Snd_PlaySe(0x6B, ev->se_volume);
+                Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
             }
 
             Inventory_Recount();
@@ -315,7 +315,7 @@ static void Equip_Update(MenuEvent *ev) {
         ev->buttons = 0;
     } else if (buttons & 0x8000) {
         equip_menu.show_stats = !equip_menu.show_stats;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         ev->buttons = 0;
     } else if (buttons & 0x4000) {
         open = equip_menu.list_open;
@@ -329,14 +329,14 @@ static void Equip_Update(MenuEvent *ev) {
             UiAnim_SetVisible(equip_menu_slot, 0, 1);
             UiProc_SetMarkedKeys(-2, -2);
             UiProc_SetRedTable(0, 0);
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->buttons = 0;
         }
     }
 
     if (UiAnim_SetTarget(equip_menu_slot, 0, equip_menu.cursor) || equip_menu.list_open) {
         if (equip_menu.cursor != cursor) {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
 
         equip_menu.cursor = cursor;

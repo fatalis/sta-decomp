@@ -8,6 +8,91 @@
 #include "game/sound_types.h"
 
 extern SndSeDef snd_se_defs[0x2800];
+
+/* Sound effect ids, the index into snd_se_defs (0 to 0x27FF). A bank registers its ids when it
+   loads; the banks are on the disc (STAZ.STZ), each naming its source S:\STA\work\se\<name>.stb:
+   - se_menu (0x64-0x6B) and se_static (157 ids, 0x64-0x95B, the menu ones again) stay loaded;
+   - se/mNNNs.mse (seNNN.stb), one per ten areas, the map's sounds, footsteps and landings
+     included;
+   - the STSE chunk of a weapon's model: swings and hits (all 167 melee weapons), 0x91A (those,
+     bows and guns), 0x940 (the 15 bows), 0x91B and 0x94A (the 29 guns).
+   Names come from the code that plays them; an id is silent while no loaded bank has it.
+   Menu buttons: 0x2000 is circle (confirm), 0x4000 cross (back). */
+/* The loudest sound effect volume: se.c clamps to it, Snd_SetSeVolume masks with it. */
+#define SE_VOLUME_MAX 0x7F
+
+typedef enum SeId {
+    /* se_menu */
+    SE_MENU_OPEN = 0x64, /* the HUD opens the shop */
+    SE_MENU_CLOSE = 0x65, /* the pause and merchant menus close */
+    SE_MENU_CURSOR = 0x66, /* the cursor moves */
+    SE_MENU_SELECT = 0x67, /* circle on an entry; an item is equipped */
+    SE_MENU_DECIDE = 0x68, /* a dialog is accepted (save, sell, heal, repair); settings are kept */
+    SE_MENU_BACK = 0x69, /* cross: back out of a page */
+    SE_MENU_CHANGE = 0x6A, /* a setting or a quantity changes */
+    SE_MENU_ERROR = 0x6B, /* refused: too many, not enough money, nothing to heal, broken item */
+    /* se_static */
+    SE_FOOTSTEP_0 =
+            0xC8, /* footsteps: four variants from here, by surface (Player_PlayFootstepSe) */
+    SE_FOOTSTEP_1 = 0xCD,
+    SE_PLAYER_FALL = 0x118,
+    SE_PLAYER_LAND_WATER = 0x127, /* landing in water (surface 16) */
+    SE_HEARTBEAT = 0x12C, /* HP at 30% or less, with a vibration */
+    SE_STATUS_DARK = 0x12D,
+    SE_STATUS_PARALYZE = 0x12F,
+    SE_STATUS_POISON = 0x131,
+    SE_STATUS_CURSE = 0x133,
+    SE_STATUS_SEAL = 0x135,
+    SE_STATUS_GRAVITY = 0x137,
+    SE_STATUS_7 = 0x139,
+    SE_PLAYER_HURT = 0x13B,
+    SE_RECOVER = 0x13C, /* a healing or repair item; Player_PlayLevelUpSe(0) */
+    SE_BUFF = 0x140, /* a buff item; Player_PlayLevelUpSe(1) */
+    SE_EQUIP_BREAK = 0x141, /* wear breaks an equipped item */
+    SE_HUD_MENU_A = 0x2BC, /* the HUD opens the save menu */
+    SE_HUD_MENU_B = 0x2BD, /* the HUD opens a menu (event 0x1F) */
+    SE_FOOTSTEP_2 = 0x8A2,
+    SE_FOOTSTEP_4 = 0x8A7,
+    SE_FOOTSTEP_3 = 0x8AC,
+    SE_FOOTSTEP_8 = 0x8B1,
+    SE_FOOTSTEP_11 = 0x8CA,
+    SE_FOOTSTEP_9 = 0x8CF,
+    SE_LAND_0 = 0x8EA, /* landings by surface (Player_PlayLandingSe); 0 and 12 share one */
+    SE_LAND_1 = 0x8EB,
+    /* map banks */
+    SE_FOOTSTEP_5 = 0x8B6,
+    SE_FOOTSTEP_6 = 0x8BB,
+    SE_FOOTSTEP_14 = 0x8C0,
+    SE_FOOTSTEP_7 = 0x8C5,
+    SE_FOOTSTEP_10 = 0x8D4, /* in no bank on the disc */
+    SE_FOOTSTEP_WATER = 0x8D9, /* surface 16 */
+    SE_FOOTSTEP_12 = 0x8DE, /* one variant */
+    SE_FOOTSTEP_13 = 0x8E3, /* one variant */
+    SE_LAND_2 = 0x8EC, /* and 13 */
+    SE_LAND_4 = 0x8ED,
+    SE_LAND_3 = 0x8EE,
+    SE_LAND_8 = 0x8EF,
+    SE_LAND_5 = 0x8F0,
+    SE_LAND_6 = 0x8F1,
+    SE_LAND_14 = 0x8F2,
+    SE_LAND_7 = 0x8F3,
+    SE_LAND_11 = 0x8F4,
+    SE_LAND_9 = 0x8F5,
+    SE_LAND_10 = 0x8F6, /* in no bank on the disc */
+    /* weapon banks */
+    SE_WEAPON_RAISE = 0x91A, /* a gun is raised or a bow drawn */
+    SE_GUNSHOT = 0x91B,
+    SE_SWING_1 = 0x924, /* melee swings by attack kind */
+    SE_SWING_3 = 0x925,
+    SE_SWING_4 = 0x926,
+    SE_SWING_2 = 0x927,
+    SE_HIT_ENEMY = 0x928, /* + material * 4 (six materials), then 0 to 3 like the swings */
+    SE_BOW_RELEASE = 0x940,
+    SE_RELOAD = 0x94A,
+    SE_HIT_OBJECT = 0x952, /* + material (0x952-0x957 in the banks) */
+    SE_NONE = 0x270F /* in no bank: plays nothing */
+} SeId;
+
 extern f32 snd_default_inner_radius;
 extern u8 snd_bank_loaded[4];
 extern SeBankDma se_bank_dma;

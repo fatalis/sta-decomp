@@ -286,7 +286,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
     buttons = ev->buttons;
     if (buttons & 0x10) {
         load_slot_menu.slot--;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (load_slot_menu.slot < 0) {
             load_slot_menu.scroll_time = 10.0f;
             load_slot_menu.scroll = 1;
@@ -294,7 +294,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
         }
     } else if (buttons & 0x40) {
         load_slot_menu.slot++;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (load_slot_menu.slot > 6) {
             load_slot_menu.scroll_time = 10.0f;
             load_slot_menu.scroll = 3;
@@ -305,9 +305,9 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
         slot = load_slot_menu.slot;
         if (files.slots[slot] != 1 || card_options[SaveSys_GetPort()].slots[slot].location == 0 ||
                 Save_GetSlotInfo(0)[load_slot_menu.slot] != 0) {
-            Snd_PlaySe(0x6B, ev->se_volume);
+            Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
         } else {
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             MenuDialog_Init(&load_slot_dialog, 0x71, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
@@ -317,7 +317,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     }
 }
 
@@ -339,13 +339,13 @@ static void LoadMenu_ConfirmLoad(MenuEvent *ev) {
         load_slot_menu.step = 0;
         load_slot_menu.unk_10 = 0;
         load_slot_menu.flags.f.b0 = 0;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 
     if (ev->buttons & 0x4000) {
         load_slot_menu.flags.f.b0 = 1;
         ev->dialog = 2;
-        Snd_PlaySe(0x68, ev->se_volume);
+        Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
 }
 
@@ -491,7 +491,7 @@ void LoadMenu_LeaveOnOk(MenuEvent *ev) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 

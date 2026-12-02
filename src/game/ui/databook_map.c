@@ -337,7 +337,7 @@ static void DbMap_Update(MenuEvent *ev) {
         next = cur;
         if (ev->buttons & 0x4000) {
             UiProc_SetMarkedKeys(-2, -2);
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->menu = 0x18;
             ev->buttons = 0;
             ev->event = 0x1A;
@@ -358,7 +358,7 @@ static void DbMap_Update(MenuEvent *ev) {
 
         if (UiAnim_SetTarget(0, 0, cur)) {
             if (dbmap_page.cursor != next) {
-                Snd_PlaySe(0x66, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             }
 
             dbmap_page.cursor = next;
