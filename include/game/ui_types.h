@@ -256,4 +256,48 @@ typedef struct {
     s32 tex; /* 0x24 which of the compass textures */
     u8 rgba[4]; /* 0x28 */
 } HudMarker;
+
+/* The option screen's state (Option_Open / Option_MainMenu): the main menu's cursor, the page
+   shown (0 the main menu, 1 sound, 2 controller, 3 screen, 4 the quit dialog, 5 closing), the
+   frames since the page changed, and flags. */
+typedef struct {
+    s32 cursor;
+    s32 page;
+    f32 time;
+    Flags8 flags;
+} OptionMenu;
+
+/* The row cursor of each option page. */
+typedef struct {
+    s32 sound;
+    s32 controller;
+    s32 screen;
+} OptionRows;
+
+/* The swing of the option pages' arrows: angle steps 5 degrees a frame (mod 180), dx is
+   10 * sin(angle) and dx_neg its negative, added to the two arrow sprites' x. */
+typedef struct {
+    s32 angle;
+    f32 dx;
+    f32 dx_neg;
+} OptionSwing;
+
+/* One memory card port as the save menu sees it (SaveMenu_UpdateCardFlags). */
+typedef struct {
+    Flags8 flags;
+    u8 pad_1[3];
+} SaveMenuCard;
+
+/* The save menu's device select state: the selected port (SaveSys_SetPort), the step of the
+   load in progress, the fade alpha of the slots, the phase of the cursor's pulse (0.1 a frame)
+   and each port's card flags. */
+typedef struct {
+    s32 port;
+    s32 unk_4;
+    s32 step;
+    f32 alpha;
+    f32 phase;
+    s32 unk_14;
+    SaveMenuCard card[2];
+} SaveMenuState;
 #endif

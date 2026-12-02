@@ -191,7 +191,6 @@ D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
 /* sbss */
-D_0020212F = option_sbss_0020212C + 0x3;
 D_00202352 = credits_sbss_00202350 + 0x2;
 D_00202356 = credits_sbss_00202354 + 0x2;
 D_00202385 = play_time_sbss_00202380 + 0x5;
@@ -292,10 +291,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 /* ui_anim_bss_00486980 */
 ui_anim_bss_00486984 = ui_anim_bss_00486980 + 0x4;
 ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
-/* option_bss_004A1050 */
-option_bss_004A1054 = option_bss_004A1050 + 0x4;
-option_bss_004A1058 = option_bss_004A1050 + 0x8;
-option_bss_004A105C = option_bss_004A1050 + 0xC;
 /* load_menu_bss_004A1120 */
 load_menu_bss_004A1124 = load_menu_bss_004A1120 + 0x4;
 load_menu_bss_004A1128 = load_menu_bss_004A1120 + 0x8;
@@ -357,9 +352,6 @@ save_menu_slot_bss_004A0FFC = save_menu_slot_bss_004A0FF0 + 0xC;
 /* save_menu_slot_bss_004A1000 */
 save_menu_slot_bss_004A1008 = save_menu_slot_bss_004A1000 + 0x8;
 save_menu_slot_bss_004A100C = save_menu_slot_bss_004A1000 + 0xC;
-/* option_bss_004A1060 */
-option_bss_004A1068 = option_bss_004A1060 + 0x8;
-option_bss_004A106C = option_bss_004A1060 + 0xC;
 /* load_menu_bss_004A1130 */
 load_menu_bss_004A1138 = load_menu_bss_004A1130 + 0x8;
 load_menu_bss_004A113C = load_menu_bss_004A1130 + 0xC;
@@ -428,16 +420,6 @@ sound_bank_load_bss_00222B5C = sound_bank_load_bss_00222B50 + 0xC;
 /* game_main_bss_002F1680 */
 game_main_bss_002F1690 = game_main_bss_002F1680 + 0x10;
 game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
-/* option_bss_004A10E0 */
-option_bss_004A10E4 = option_bss_004A10E0 + 0x4;
-option_bss_004A10E8 = option_bss_004A10E0 + 0x8;
-/* option_bss_004A10D0 */
-option_bss_004A10D4 = option_bss_004A10D0 + 0x4;
-option_bss_004A10D8 = option_bss_004A10D0 + 0x8;
-option_bss_004A10DC = option_bss_004A10D0 + 0xC;
-/* option_bss_004A10C0 */
-option_bss_004A10C4 = option_bss_004A10C0 + 0x4;
-option_bss_004A10C8 = option_bss_004A10C0 + 0x8;
 /* item_menu_draw_bss_004A3290 */
 item_menu_draw_bss_004A3294 = item_menu_draw_bss_004A3290 + 0x4;
 item_menu_draw_bss_004A3298 = item_menu_draw_bss_004A3290 + 0x8;

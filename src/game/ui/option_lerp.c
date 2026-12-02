@@ -3,8 +3,6 @@
 #include "game/ui.h"
 #include "game/sound.h"
 
-extern Flags8 option_bss_004A10DC[];
-
 s32 option_lerp_sbss_00202138;
 s32 option_lerp_sbss_00202134;
 
@@ -16,7 +14,7 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
 
     UiAnim_Get(0xD, &info);
     if (option_sbss_00202128 == 1) {
-        if (i < option_bss_004A10D0[0]) {
+        if (i < option_bss_004A10D0.cursor) {
             d = a->keys[a->key_count - 1].t - option_lerp_bss_004A10B0[i];
             h = 0.5f * d;
             if (!(fabsf(d) <= 0.01f)) {
@@ -24,7 +22,7 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
             } else {
                 a->t = option_lerp_bss_004A10B0[i];
             }
-        } else if (i > option_bss_004A10D0[0]) {
+        } else if (i > option_bss_004A10D0.cursor) {
             d = a->keys[0].t - option_lerp_bss_004A10B0[i];
             h = 0.5f * d;
             if (!(fabsf(d) <= 0.01f)) {
@@ -43,8 +41,8 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
         if (i == 0) {
             option_lerp_sbss_00202134 = 1;
         }
-        if (i != option_bss_004A10D0[0]) {
-            if (option_bss_004A10D0[0] - i + 2 >= 0) {
+        if (i != option_bss_004A10D0.cursor) {
+            if (option_bss_004A10D0.cursor - i + 2 >= 0) {
                 d = (b->pos - (f32)i) - option_lerp_bss_004A10B0[i];
                 h = 0.5f * d;
                 if (!(fabsf(d) <= 0.01f)) {
@@ -89,7 +87,7 @@ void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b) {
 
 void OptionProc_Back(MenuEvent *o) {
     if (o->buttons & 0x2000) {
-        option_bss_004A10DC[0].f.b3 = 0;
+        option_bss_004A10D0.flags.f.b3 = 0;
         o->unk_A = 2;
         o->event = 0x16;
         o->buttons = 0;

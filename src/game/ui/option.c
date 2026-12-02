@@ -12,26 +12,8 @@ typedef struct {
     u8 r : 7;
 } G;
 
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 r : 2;
-} F_Option_MainMenu;
-
-extern s32 option_bss_004A10D4[];
-extern s32 option_bss_004A10E4[];
-extern s32 option_bss_004A10E8[];
 extern Qword option_data_001F2D80[0x1];
 extern Qword option_data_001F2D90[0x1];
-extern u8 D_0020212F;
-extern f32 option_bss_004A10D8[];
-extern Rec1b option_bss_004A10DC[];
-extern s32 option_bss_004A10C4[];
-extern s32 option_bss_004A10C8[];
 extern s32 option_data_001F2D00[0x4];
 extern s32 option_data_001F2CD0[0x4];
 extern s32 option_data_001F2D30[0x4];
@@ -74,22 +56,21 @@ f32 option_data_001F2B00[0x8] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.
 f32 option_data_001F2B20[0x8] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f,
     5.75e-42f };
 
-s32 option_bss_004A10E0[0x4];
-s32 option_bss_004A10D0[0x4];
-s32 option_bss_004A10C0[0x4];
+OptionRows option_bss_004A10E0;
+OptionMenu option_bss_004A10D0;
+OptionSwing option_bss_004A10C0;
 f32 option_lerp_bss_004A10B0[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 MenuDialog option_bss_004A1080;
 GameOptions option_bss_004A1070;
-f32 option_bss_004A1060[0x4];
-u8 option_bss_004A1050[0x10];
+SaveMenuState option_bss_004A1050;
 s32 option_sbss_00202130;
 UiColor option_sbss_0020212C;
 s32 option_sbss_00202128;
 
 void Hud_Draw(MenuEvent *ev) {
-    if (option_bss_004A10D4[0]) {
+    if (option_bss_004A10D0.page) {
         option_sdata_00201D1C += 0.25f * (-1.0f - option_sdata_00201D1C);
     } else {
         option_sdata_00201D1C += 0.25f * -option_sdata_00201D1C;
@@ -98,20 +79,21 @@ void Hud_Draw(MenuEvent *ev) {
         option_sdata_00201D1C = 0.0f;
     }
     Menu_SetFlags(4);
-    if (option_bss_004A10D4[0] == 1 || option_bss_004A10D4[0] == 2 || option_bss_004A10D4[0] == 3) {
+    if (option_bss_004A10D0.page == 1 || option_bss_004A10D0.page == 2 ||
+            option_bss_004A10D0.page == 3) {
         Menu_SetFlags(8);
     }
     UiAnim_UpdateAll();
-    switch (option_bss_004A10D4[0]) {
+    switch (option_bss_004A10D0.page) {
     case 0:
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0[0]);
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E4[0]);
-        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E8[0]);
-        if (option_bss_004A10D4[0] != 5) {
+        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.sound);
+        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.controller);
+        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E0.screen);
+        if (option_bss_004A10D0.page != 5) {
             UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10D0[0] + 0x28), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10D0.cursor + 0x28), 2, col, 1.0f);
         }
         break;
     case 1: {
@@ -119,7 +101,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0[0]);
+        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0.sound);
         l = MenuLayout_Get(5)->lists[1];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -131,11 +113,11 @@ void Hud_Draw(MenuEvent *ev) {
                 }
             }
         }
-        if (option_bss_004A10D4[0] != 5) {
+        if (option_bss_004A10D0.page != 5) {
             UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E0[0] + 0x32), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E0.sound + 0x32), 2, col, 1.0f);
         }
         break;
     }
@@ -144,7 +126,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E4[0]);
+        Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0.controller);
         l = MenuLayout_Get(5)->lists[3];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -156,11 +138,12 @@ void Hud_Draw(MenuEvent *ev) {
                 }
             }
         }
-        if (option_bss_004A10D4[0] != 5) {
+        if (option_bss_004A10D0.page != 5) {
             UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E4[0] + 0x3C), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E0.controller + 0x3C), 2, col,
+                    1.0f);
         }
         break;
     }
@@ -169,7 +152,7 @@ void Hud_Draw(MenuEvent *ev) {
         UiList *l;
         UiSpriteGroup *q;
 
-        Ui_DrawItemIcon(1, 1, 2, option_bss_004A10E8[0]);
+        Ui_DrawItemIcon(1, 1, 2, option_bss_004A10E0.screen);
         l = MenuLayout_Get(5)->lists[2];
         q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
@@ -181,21 +164,21 @@ void Hud_Draw(MenuEvent *ev) {
                 }
             }
         }
-        if (option_bss_004A10D4[0] != 5) {
+        if (option_bss_004A10D0.page != 5) {
             UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E8[0] + 0x46), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E0.screen + 0x46), 2, col, 1.0f);
         }
         break;
     }
     case 5:
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0[0]);
-        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E4[0]);
-        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E8[0]);
+        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.sound);
+        Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E0.controller);
+        Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E0.screen);
         break;
     }
-    Menu_DrawFrame(option_sdata_00201D1C, 1, 4 - option_sbss_00202130, option_bss_004A10D0[0]);
+    Menu_DrawFrame(option_sdata_00201D1C, 1, 4 - option_sbss_00202130, option_bss_004A10D0.cursor);
     Menu_DrawBackground(0);
 }
 
@@ -216,15 +199,15 @@ void Option_DrawFrame(MenuEvent *ev) {
         }
         Menu_DrawBackground(0);
         if (ev->unk_8 == 6) {
-            if (D_0020212F < 0xC) {
-                D_0020212F = 0;
+            if (option_sbss_0020212C.c.a < 0xC) {
+                option_sbss_0020212C.c.a = 0;
             } else {
-                D_0020212F -= 0xC;
+                option_sbss_0020212C.c.a -= 0xC;
             }
         } else {
-            D_0020212F += 0xC;
-            if (D_0020212F > 0x60) {
-                D_0020212F = 0x60;
+            option_sbss_0020212C.c.a += 0xC;
+            if (option_sbss_0020212C.c.a > 0x60) {
+                option_sbss_0020212C.c.a = 0x60;
             }
         }
         Ui_DrawSpriteRotated(0, a.f, b.f, &option_sbss_0020212C, 0.0f, 0);
@@ -263,7 +246,7 @@ const s8 option_key_map_001FD0B0[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13
 void Option_Update(MenuEvent *arg0) {
     Option_Open(arg0);
     if (arg0->event == 0x16) {
-        switch (option_bss_004A10D4[0]) {
+        switch (option_bss_004A10D0.page) {
         case 0:
             if (option_sbss_00202130 != 0) {
                 arg0->unk_C = 4;
@@ -288,8 +271,8 @@ void Option_Update(MenuEvent *arg0) {
             Option_QuitGame(arg0);
             break;
         case 5:
-            if (!(option_bss_004A10D8[0] <= 12.0f)) {
-                if (option_bss_004A10DC[0].b1) {
+            if (!(option_bss_004A10D0.time <= 12.0f)) {
+                if (option_bss_004A10D0.flags.f.b1) {
                     arg0->unk_14.f.b0 = 1;
                 } else {
                     arg0->unk_8 = MenuStack_Pop();
@@ -307,8 +290,8 @@ static void Option_QuitGame(MenuEvent *o) {
     s32 fl;
     s32 v;
 
-    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
-    if (option_bss_004A10D8[0] <= 10.0f) {
+    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0.cursor);
+    if (option_bss_004A10D0.time <= 10.0f) {
         return;
     }
     fl = o->buttons;
@@ -317,10 +300,10 @@ static void Option_QuitGame(MenuEvent *o) {
         Snd_PlaySe(0x69, o->se_volume);
         o->unk_A = 2;
         o->unk_B = 0;
-        option_bss_004A10D4[0] = 5;
-        option_bss_004A10D8[0] = 0;
-        ((Flags8 *)option_bss_004A10DC)[0].f.b1 = 1;
-        if (((Flags8 *)option_bss_004A10DC)[0].f.b4) {
+        option_bss_004A10D0.page = 5;
+        option_bss_004A10D0.time = 0;
+        option_bss_004A10D0.flags.f.b1 = 1;
+        if (option_bss_004A10D0.flags.f.b4) {
             v = option_bss_004A1070.bgm_volume * 2;
             if (v > 0x7F) {
                 v = 0x7F;
@@ -335,9 +318,9 @@ static void Option_QuitGame(MenuEvent *o) {
         o->unk_A = 2;
         o->unk_B = 0;
         option_sbss_00202128 = 2;
-        option_bss_004A10D4[0] = 0;
+        option_bss_004A10D0.page = 0;
     }
-    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
+    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0.cursor);
 }
 
 static void Option_ScreenSetting(MenuEvent *o) {
@@ -345,10 +328,10 @@ static void Option_ScreenSetting(MenuEvent *o) {
     u32 old;
     s32 b;
 
-    cur = option_bss_004A10E8[0];
+    cur = option_bss_004A10E0.screen;
     old = cur;
-    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
-    if (option_bss_004A10D8[0] > 20.0f) {
+    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0.cursor);
+    if (option_bss_004A10D0.time > 20.0f) {
         UiAnim_SetVisible(0xB, 1, 0);
         UiAnim_SetVisible(0xC, 1, 0);
     } else {
@@ -356,7 +339,7 @@ static void Option_ScreenSetting(MenuEvent *o) {
     }
     if (UiAnim_IsDone(0xB)) {
         b = o->buttons;
-        switch (option_bss_004A10E8[0]) {
+        switch (option_bss_004A10E0.screen) {
         case 0:
             if (b & 0x20) {
                 option_bss_004A1070.vibration = !option_bss_004A1070.vibration;
@@ -390,34 +373,34 @@ static void Option_ScreenSetting(MenuEvent *o) {
     if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
             Snd_PlaySe(0x68, o->se_volume);
-            option_bss_004A10D4[0] = 0;
+            option_bss_004A10D0.page = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
     b = o->buttons;
     if (b & 0x10) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur--;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x10;
     } else if (b & 0x40) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur++;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x40;
     }
-    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E8[0])) {
-        option_bss_004A10E8[0] = old;
+    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E0.screen)) {
+        option_bss_004A10E0.screen = old;
         return;
     }
-    if (option_bss_004A10E8[0] != cur) {
+    if (option_bss_004A10E0.screen != cur) {
         Snd_PlaySe(0x66, o->se_volume);
     }
-    option_bss_004A10E8[0] = (cur + 2) % 2;
-    UiAnim_SetTarget(0xC, 0, option_bss_004A10E8[0]);
+    option_bss_004A10E0.screen = (cur + 2) % 2;
+    UiAnim_SetTarget(0xC, 0, option_bss_004A10E0.screen);
 }
 
 static void Option_ControllerSetting(MenuEvent *o) {
@@ -425,17 +408,17 @@ static void Option_ControllerSetting(MenuEvent *o) {
     u32 old;
     s32 b;
 
-    cur = option_bss_004A10E4[0];
+    cur = option_bss_004A10E0.controller;
     old = cur;
-    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
-    if (option_bss_004A10D8[0] > 20.0f) {
+    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0.cursor);
+    if (option_bss_004A10D0.time > 20.0f) {
         UiAnim_SetVisible(0xB, 1, 0);
         UiAnim_SetVisible(0xC, 1, 0);
     } else {
         return;
     }
     if (UiAnim_IsDone(0xB)) {
-        switch (option_bss_004A10E4[0]) {
+        switch (option_bss_004A10E0.controller) {
         case 0:
             if (o->buttons & 0x20) {
                 option_bss_004A1070.move_effect = !option_bss_004A1070.move_effect;
@@ -479,34 +462,34 @@ static void Option_ControllerSetting(MenuEvent *o) {
     if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
             Snd_PlaySe(0x68, o->se_volume);
-            option_bss_004A10D4[0] = 0;
+            option_bss_004A10D0.page = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
     b = o->buttons;
     if (b & 0x10) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur--;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x10;
     } else if (b & 0x40) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur++;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x40;
     }
-    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E4[0])) {
-        option_bss_004A10E4[0] = old;
+    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E0.controller)) {
+        option_bss_004A10E0.controller = old;
         return;
     }
-    if (option_bss_004A10E4[0] != cur) {
+    if (option_bss_004A10E0.controller != cur) {
         Snd_PlaySe(0x66, o->se_volume);
     }
-    option_bss_004A10E4[0] = (cur + 3) % 3;
-    UiAnim_SetTarget(0xC, 0, option_bss_004A10E4[0]);
+    option_bss_004A10E0.controller = (cur + 3) % 3;
+    UiAnim_SetTarget(0xC, 0, option_bss_004A10E0.controller);
 }
 
 static void Option_SoundSetting(MenuEvent *o) {
@@ -515,22 +498,22 @@ static void Option_SoundSetting(MenuEvent *o) {
     s32 b;
     s32 v;
 
-    cur = option_bss_004A10E0[0];
+    cur = option_bss_004A10E0.sound;
     old = cur;
-    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0[0]);
-    if (option_bss_004A10D8[0] <= 20.0f) {
+    UiAnim_SetTarget(0xD, 0, option_bss_004A10D0.cursor);
+    if (option_bss_004A10D0.time <= 20.0f) {
         return;
     }
-    if (((Flags8 *)option_bss_004A10DC)[0].f.b5) {
+    if (option_bss_004A10D0.flags.f.b5) {
         if (Snd_CountActiveVoices()) {
             UiAnim_SetVisible(0xB, 1, 0);
-            UiAnim_SetTarget(0xB, 0, option_bss_004A10E0[0]);
+            UiAnim_SetTarget(0xB, 0, option_bss_004A10E0.sound);
             return;
         }
-        ((Flags8 *)option_bss_004A10DC)[0].f.b5 = 0;
+        option_bss_004A10D0.flags.f.b5 = 0;
     }
     if (UiAnim_IsDone(0xB)) {
-        switch (option_bss_004A10E0[0]) {
+        switch (option_bss_004A10E0.sound) {
         case 0:
             if (o->buttons & 0x20) {
                 option_bss_004A1070.output_mode++;
@@ -592,33 +575,33 @@ static void Option_SoundSetting(MenuEvent *o) {
     if (o->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
             Snd_PlaySe(0x68, o->se_volume);
-            option_bss_004A10D4[0] = 0;
+            option_bss_004A10D0.page = 0;
             option_sbss_00202128 = 2;
             return;
         }
     }
     b = o->buttons;
     if (b & 0x10) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur--;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x10;
     } else if (b & 0x40) {
-        option_bss_004A10C0[0] = 0;
+        option_bss_004A10C0.angle = 0;
         cur++;
-        option_bss_004A10C8[0] = 0;
-        option_bss_004A10C4[0] = 0;
+        option_bss_004A10C0.dx_neg = 0;
+        option_bss_004A10C0.dx = 0;
         o->buttons &= ~0x40;
     }
-    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E0[0])) {
-        option_bss_004A10E0[0] = old;
+    if (!UiAnim_SetTarget(0xB, 0, option_bss_004A10E0.sound)) {
+        option_bss_004A10E0.sound = old;
         return;
     }
-    if (cur != option_bss_004A10E0[0]) {
+    if (cur != option_bss_004A10E0.sound) {
         Snd_PlaySe(0x66, o->se_volume);
     }
-    option_bss_004A10E0[0] = (cur + 3) % 3;
+    option_bss_004A10E0.sound = (cur + 3) % 3;
 }
 
 static inline void fill(void) {
@@ -646,16 +629,16 @@ static void Option_MainMenu(MenuEvent *a0) {
     option_bss_004A1080.prompt = 3;
     option_bss_004A1080.scale = 1.0f;
     option_bss_004A1080.on_draw = 0;
-    cur = option_bss_004A10D0[0];
+    cur = option_bss_004A10D0.cursor;
     nxt = cur;
-    if (!((F_Option_MainMenu *)option_bss_004A10DC)[0].b3) {
+    if (!option_bss_004A10D0.flags.f.b3) {
         flags = a0->buttons;
         if (flags & 0x2000) {
             Snd_PlaySe(0x67, a0->se_volume);
-            switch (option_bss_004A10D0[0]) {
+            switch (option_bss_004A10D0.cursor) {
             case 0:
-                option_bss_004A10D4[0] = 1;
-                option_bss_004A10E0[0] = 0;
+                option_bss_004A10D0.page = 1;
+                option_bss_004A10E0.sound = 0;
                 q = option_data_001F2D10;
                 a.keys = option_data_001F2D00;
                 a.count = 3;
@@ -667,8 +650,8 @@ static void Option_MainMenu(MenuEvent *a0) {
                 UiAnim_Set(11, &q, &a);
                 UiAnim_SetTarget(11, 0, 0.0f);
                 UiAnim_SetVisible(11, 0, 0);
-                ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 1;
-                ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
+                option_bss_004A10D0.flags.f.b4 = 1;
+                option_bss_004A10D0.flags.f.b5 = 1;
                 v = option_bss_004A1070.bgm_volume * 2;
                 if (v > 0x7F) {
                     v = 0x7F;
@@ -677,22 +660,22 @@ static void Option_MainMenu(MenuEvent *a0) {
                 Snd_SetSeVolume(v);
                 break;
             case 1:
-                option_bss_004A10D4[0] = 2;
-                option_bss_004A10E4[0] = 0;
+                option_bss_004A10D0.page = 2;
+                option_bss_004A10E0.controller = 0;
                 Option_ResetLayoutB();
                 break;
             case 2:
-                option_bss_004A10D4[0] = 3;
-                option_bss_004A10E8[0] = 0;
+                option_bss_004A10D0.page = 3;
+                option_bss_004A10E0.screen = 0;
                 Option_ResetLayoutA();
                 break;
             case 3:
-                option_bss_004A10D4[0] = 4;
+                option_bss_004A10D0.page = 4;
                 MenuProc_Run(&option_bss_004A1080);
                 a0->unk_A = 1;
                 break;
             }
-            option_bss_004A10D8[0] = 0.0f;
+            option_bss_004A10D0.time = 0.0f;
             if (option_sbss_00202128 == 0) {
                 fill();
             }
@@ -700,15 +683,15 @@ static void Option_MainMenu(MenuEvent *a0) {
             return;
         } else if (flags & 0x4000) {
             Snd_PlaySe(0x69, a0->se_volume);
-            option_bss_004A10D8[0] = 0.0f;
-            option_bss_004A10D4[0] = 5;
+            option_bss_004A10D0.time = 0.0f;
+            option_bss_004A10D0.page = 5;
             if (option_sbss_00202128 == 0) {
                 fill();
             }
             option_sbss_00202128 = 3;
             UiAnim_SetVisible(13, 0, 1);
             Strm_SetFadeStep(-0x666);
-            if (((F_Option_MainMenu *)option_bss_004A10DC)[0].b4) {
+            if (option_bss_004A10D0.flags.f.b4) {
                 v = option_bss_004A1070.bgm_volume * 2;
                 if (v > 0x7F) {
                     v = 0x7F;
@@ -731,15 +714,15 @@ static void Option_MainMenu(MenuEvent *a0) {
             }
         }
     }
-    if (!UiAnim_SetTarget(13, 0, option_bss_004A10D0[0])) {
-        option_bss_004A10D0[0] = cur;
+    if (!UiAnim_SetTarget(13, 0, option_bss_004A10D0.cursor)) {
+        option_bss_004A10D0.cursor = cur;
         return;
     }
-    if (nxt != option_bss_004A10D0[0]) {
+    if (nxt != option_bss_004A10D0.cursor) {
         Snd_PlaySe(0x66, a0->se_volume);
     }
     v = 4 - option_sbss_00202130;
-    option_bss_004A10D0[0] = (nxt + v) % v;
+    option_bss_004A10D0.cursor = (nxt + v) % v;
 }
 
 static void Option_Open(MenuEvent *p) {
@@ -748,16 +731,16 @@ static void Option_Open(MenuEvent *p) {
 
     switch (p->event) {
     case 0x19:
-        option_bss_004A10D8[0] = 0.0f;
-        option_bss_004A10D4[0] = 0;
-        option_bss_004A10D0[0] = 1;
-        option_bss_004A10C0[0] = 0;
-        ((f32 *)option_bss_004A10C8)[0] = 0.0f;
-        ((f32 *)option_bss_004A10C4)[0] = 0.0f;
-        ((F_Option_MainMenu *)option_bss_004A10DC)[0].b2 = 0;
-        ((F_Option_MainMenu *)option_bss_004A10DC)[0].b1 = 0;
-        ((F_Option_MainMenu *)option_bss_004A10DC)[0].b4 = 0;
-        ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
+        option_bss_004A10D0.time = 0.0f;
+        option_bss_004A10D0.page = 0;
+        option_bss_004A10D0.cursor = 1;
+        option_bss_004A10C0.angle = 0;
+        option_bss_004A10C0.dx_neg = 0.0f;
+        option_bss_004A10C0.dx = 0.0f;
+        option_bss_004A10D0.flags.f.b2 = 0;
+        option_bss_004A10D0.flags.f.b1 = 0;
+        option_bss_004A10D0.flags.f.b4 = 0;
+        option_bss_004A10D0.flags.f.b5 = 1;
         option_sbss_00202128 = 0;
         q = option_data_001F2CE0;
         q.t = option_data_001F2A90[0].t;
@@ -774,7 +757,7 @@ static void Option_Open(MenuEvent *p) {
         if (option_sbss_00202130) {
             MenuProc_Set(&option_bss_004A1080, 0x2C, 2, OptionProc_Back, 0, 1.0f);
             MenuProc_Run(&option_bss_004A1080);
-            ((F_Option_MainMenu *)option_bss_004A10DC)[0].b3 = 1;
+            option_bss_004A10D0.flags.f.b3 = 1;
             p->unk_A = 1;
         }
         if (option_sbss_00202130) {
@@ -798,11 +781,11 @@ static void Option_Open(MenuEvent *p) {
         Strm_Stop();
         break;
     }
-    option_bss_004A10D8[0] += 1.0f;
-    option_bss_004A10C0[0] += 5;
-    option_bss_004A10C0[0] %= 180;
-    ((f32 *)option_bss_004A10C4)[0] = 10.0f * sinf(PI * option_bss_004A10C0[0] / 180.0f);
-    ((f32 *)option_bss_004A10C8)[0] = -10.0f * sinf(PI * option_bss_004A10C0[0] / 180.0f);
+    option_bss_004A10D0.time += 1.0f;
+    option_bss_004A10C0.angle += 5;
+    option_bss_004A10C0.angle %= 180;
+    option_bss_004A10C0.dx = 10.0f * sinf(PI * option_bss_004A10C0.angle / 180.0f);
+    option_bss_004A10C0.dx_neg = -10.0f * sinf(PI * option_bss_004A10C0.angle / 180.0f);
 }
 
 static void Option_ResetLayoutA(void) {
@@ -1033,7 +1016,7 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
-                s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
+                s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1041,7 +1024,7 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
-                s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
+                s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1107,7 +1090,7 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
-                s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
+                s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1115,7 +1098,7 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
-                s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
+                s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1175,7 +1158,7 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
-                s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
+                s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1183,7 +1166,7 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
-                s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
+                s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
@@ -1207,7 +1190,7 @@ static void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow
         s.x = o->x;
         s.y = o->y;
         col = o->color;
-        if (option_bss_004A10D4[0] != 0 && b->x4 == 0xFA2) {
+        if (option_bss_004A10D0.page != 0 && b->x4 == 0xFA2) {
             col.c.r = col.c.g = col.c.b = 0x40;
         }
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
