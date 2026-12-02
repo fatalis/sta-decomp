@@ -4,94 +4,95 @@
 #include "game/save.h"
 #include "game/script.h"
 
-void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
+void MapObj_SpawnContainedItem(
+        MapObjArea *area, s32 idx, s32 item_id, MapObjEntry *entry, s32 lift);
 
-s32 Door_CheckOpen(s16 arg0) {
+s32 MapObj_UseItem(s16 item_id) {
     MapObjMsg msg;
-    MapObjEntry *e;
-    MapObjArea *o;
+    MapObjEntry *entry;
+    MapObjArea *area;
     s32 i;
-    s32 j;
-    s32 m;
-    s32 ret;
-    s32 r;
-    s32 id;
-    MapObjArea ***pp;
+    s32 slot;
+    s32 obj_id;
+    s32 result;
+    s32 taken;
+    s32 area_id;
+    MapObjArea ***handle;
 
-    pp = map_areas;
-    ret = 0;
-    j = 0;
+    handle = map_areas;
+    result = 0;
+    slot = 0;
     do {
-        if (*pp != NULL) {
-            o = **pp;
-            if (o != NULL) {
-                for (i = 0; i < o->entry_count; i++) {
-                    e = &o->entries[i];
-                    if (o->states[i].b25 == 0 && MapObj_CheckFacing(o, i) != 0) {
-                        m = e->id % 100;
-                        id = o->id;
-                        if (m == 0) {
-                            r = 0;
+        if (*handle != NULL) {
+            area = **handle;
+            if (area != NULL) {
+                for (i = 0; i < area->entry_count; i++) {
+                    entry = &area->entries[i];
+                    if (area->states[i].b25 == 0 && MapObj_CheckFacing(area, i) != 0) {
+                        obj_id = entry->id % 100;
+                        area_id = area->id;
+                        if (obj_id == 0) {
+                            taken = 0;
                         } else {
-                            trigger_item[0] = arg0;
+                            trigger_item[0] = item_id;
                             memset(&msg, 0, 0x30);
                             msg.type = 3;
-                            msg.a = m;
-                            msg.b = id;
+                            msg.a = obj_id;
+                            msg.b = area_id;
                             msg.c = i;
-                            r = Event_CheckTrigger(&msg);
+                            taken = Event_CheckTrigger(&msg);
                         }
-                        ret |= r;
+                        result |= taken;
                     }
                 }
             }
         }
-        j++;
-        pp++;
-    } while (j < 2);
-    return ret;
+        slot++;
+        handle++;
+    } while (slot < 2);
+    return result;
 }
 
-s32 Door_UpdateLocked(void) {
+s32 MapObj_Interact(void) {
     MapObjMsg msg;
-    MapObjNode *t;
-    MapObjArea ***pp;
-    MapObjArea *o;
+    MapObjNode *node;
+    MapObjArea ***handle;
+    MapObjArea *area;
     s32 i;
-    s32 j;
-    MapObjEntry *e;
-    MapObjState *f;
-    s32 m;
-    s32 id;
+    s32 slot;
+    MapObjEntry *entry;
+    MapObjState *state;
+    s32 obj_id;
+    s32 area_id;
 
-    pp = map_areas;
-    j = 0;
+    handle = map_areas;
+    slot = 0;
     do {
-        if (*pp != NULL) {
-            o = **pp;
-            if (o != NULL) {
-                for (i = 0; i < o->entry_count; i++) {
-                    e = &o->entries[i];
-                    f = &o->states[i];
-                    t = &o->nodes[e->node_index];
-                    if (f->b25 == 0 && MapObj_CheckFacing(o, i) != 0) {
-                        if (t->type == 1 && e->flags.b6 == 1 && !f->b22) {
-                            MapObj_SetAnimFrame(o, i, 11, 0, 0.0f, 1.0f);
-                            f->b22 = 1;
-                            MapState_SetField(o->id, i, 1);
-                        } else if (t->type == 3 && !f->b21) {
-                            MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
-                            f->b21 = 1;
-                            MapState_SetField(o->id, i, 1);
-                            MapObj_SpawnContainedItem(o, i, e->item_id, e, 1);
+        if (*handle != NULL) {
+            area = **handle;
+            if (area != NULL) {
+                for (i = 0; i < area->entry_count; i++) {
+                    entry = &area->entries[i];
+                    state = &area->states[i];
+                    node = &area->nodes[entry->node_index];
+                    if (state->b25 == 0 && MapObj_CheckFacing(area, i) != 0) {
+                        if (node->type == 1 && entry->flags.b6 == 1 && !state->b22) {
+                            MapObj_SetAnimFrame(area, i, 11, 0, 0.0f, 1.0f);
+                            state->b22 = 1;
+                            MapState_SetField(area->id, i, 1);
+                        } else if (node->type == 3 && !state->b21) {
+                            MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
+                            state->b21 = 1;
+                            MapState_SetField(area->id, i, 1);
+                            MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 1);
                         }
-                        m = e->id % 100;
-                        id = o->id;
-                        if (m != 0) {
+                        obj_id = entry->id % 100;
+                        area_id = area->id;
+                        if (obj_id != 0) {
                             memset(&msg, 0, 0x30);
                             msg.type = 7;
-                            msg.a = m;
-                            msg.b = id;
+                            msg.a = obj_id;
+                            msg.b = area_id;
                             msg.c = i;
                             Event_CheckTrigger(&msg);
                         }
@@ -99,8 +100,8 @@ s32 Door_UpdateLocked(void) {
                 }
             }
         }
-        j++;
-        pp++;
-    } while (j < 2);
+        slot++;
+        handle++;
+    } while (slot < 2);
     return 0;
 }

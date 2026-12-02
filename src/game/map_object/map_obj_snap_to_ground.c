@@ -5,32 +5,32 @@
 #include "game/model.h"
 #include "game/map_object.h"
 
-void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 maxHeight) {
-    MapObjNode *definition;
-    MapObjArea ***areaHandle;
+void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 max_height) {
+    MapObjNode *node;
+    MapObjArea ***handle;
     s32 slot;
     MapObjArea *area;
     s32 index;
-    MapObjState *object;
-    MapObjEntry *placement;
+    MapObjState *state;
+    MapObjEntry *entry;
     MdlFrame *frame;
     MdlInst *model;
-    MdlInst **modelHandle;
-    MapObjState *currentObject;
-    MapObjNode *currentDefinition;
-    f32 scaleX;
-    f32 objectScale;
+    MdlInst **model_handle;
+    MapObjState *sel_state;
+    MapObjNode *sel_node;
+    f32 scale_x;
+    f32 scale;
     f32 range;
     f32 turn;
     f32 wrapped;
-    f32 angleDiff;
+    f32 angle_diff;
     Vec delta;
 
-    for (slot = 0, areaHandle = map_areas; slot < 2; slot++, areaHandle++) {
-        if (*areaHandle == NULL) {
+    for (slot = 0, handle = map_areas; slot < 2; slot++, handle++) {
+        if (*handle == NULL) {
             continue;
         }
-        area = **areaHandle;
+        area = **handle;
         if (area == NULL) {
             continue;
         }
@@ -41,33 +41,33 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
             continue;
         }
         for (index = 0; index < area->entry_count; index++) {
-            placement = &area->entries[index];
-            object = &area->states[index];
-            definition = &area->nodes[placement->node_index];
-            frame = Mdl_GetFrameData(object->model);
-            if (definition->type != 4) {
+            entry = &area->entries[index];
+            state = &area->states[index];
+            node = &area->nodes[entry->node_index];
+            frame = Mdl_GetFrameData(state->model);
+            if (node->type != 4) {
                 continue;
             }
-            if (!object->b19) {
+            if (!state->visible) {
                 continue;
             }
-            if (object->status) {
+            if (state->status) {
                 continue;
             }
-            if (object->b26) {
+            if (state->struck) {
                 continue;
             }
-            scaleX = (1.0f / 4096.0f) * u2f(placement->scale_x);
-            objectScale = (1.0f / 4096.0f) * u2f(placement->scale_z);
+            scale_x = (1.0f / 4096.0f) * u2f(entry->scale_x);
+            scale = (1.0f / 4096.0f) * u2f(entry->scale_z);
             /* Keep the retail branch layout for the maximum of the X and Z scales. */
-            if (scaleX < objectScale) {
-                objectScale = objectScale;
+            if (scale_x < scale) {
+                scale = scale;
             } else {
-                objectScale = scaleX;
+                scale = scale_x;
             }
-            range = scale * objectScale;
+            range = reach * scale;
             sceVu0SubVector(&delta, pos, &frame->bones[1].m.m[3]);
-            if (!(fabsf(delta.y) <= maxHeight)) {
+            if (!(fabsf(delta.y) <= max_height)) {
                 continue;
             }
             delta.y = 0.0f;
@@ -78,33 +78,33 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
             range = PI + rot[1];
             turn = range < 0.0f ? TWO_PI : 0.0f;
             wrapped = range - TWO_PI * (s32)(INV_TWO_PI * range);
-            angleDiff = atan2f(-delta.x, -delta.z) - (wrapped + turn - PI);
-            if (!(fabsf(WRAP(angleDiff)) <= 1.39626348f)) {
+            angle_diff = atan2f(-delta.x, -delta.z) - (wrapped + turn - PI);
+            if (!(fabsf(WRAP(angle_diff)) <= 1.39626348f)) {
                 continue;
             }
-            object->status = 1;
-            currentObject = &area->states[index];
-            currentDefinition = &area->nodes[area->entries[index].node_index];
-            if ((currentObject->status) && currentDefinition->flags.f.b3) {
-                currentDefinition = &area->nodes[currentDefinition->alternate_node_index];
-                modelHandle = currentObject->alternate_model;
+            state->status = 1;
+            sel_state = &area->states[index];
+            sel_node = &area->nodes[area->entries[index].node_index];
+            if ((sel_state->status) && sel_node->flags.f.b3) {
+                sel_node = &area->nodes[sel_node->alternate_node_index];
+                model_handle = sel_state->alternate_model;
             } else {
-                modelHandle = currentObject->model;
+                model_handle = sel_state->model;
             }
-            model = *modelHandle;
-            if (currentDefinition->flags.f.b2) {
+            model = *model_handle;
+            if (sel_node->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
                 Mdl_AnimateWrap(model, model->motion, model->frame);
-            } else if (currentDefinition->flags.f.b7) {
-                object->status = 2;
-                object->timer = 1.0f;
+            } else if (sel_node->flags.f.b7) {
+                state->status = 2;
+                state->timer = 1.0f;
             } else {
-                object->status = 3;
-                object->b20 = 1;
+                state->status = 3;
+                state->finished = 1;
             }
             sceVu0CopyVector(&model->unk_30, &area->offset);
-            Mdl_UpdateBoneMatricesCur(model, &object->transform);
-            object->b26 = 1;
+            Mdl_UpdateBoneMatricesCur(model, &state->transform);
+            state->struck = 1;
         }
     }
 }

@@ -1,23 +1,23 @@
 #include "game/map.h"
 #include "game/map_object.h"
 
-MapObjArea *MapObj_Find(s32 id) {
+MapObjArea *MapObj_Find(s32 area_id) {
     s32 active;
     s32 active2;
-    MapObjArea *a;
-    MapObjArea *a2;
-    MapObjArea *r;
+    MapObjArea *area0;
+    MapObjArea *area1;
+    MapObjArea *area;
 
-    r = NULL;
+    area = NULL;
     if (map_areas[0] != NULL) {
         active = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
         active = 0;
     }
     if (active != 0) {
-        a = *map_areas[0];
-        if (a->id == id) {
-            r = a;
+        area0 = *map_areas[0];
+        if (area0->id == area_id) {
+            area = area0;
         }
     }
     active2 = 0;
@@ -25,10 +25,10 @@ MapObjArea *MapObj_Find(s32 id) {
         active2 = ((*map_areas[1])->flags.b & 1) != 0;
     }
     if (active2 != 0) {
-        a2 = *map_areas[1];
-        if (a2->id == id) {
-            r = a2;
+        area1 = *map_areas[1];
+        if (area1->id == area_id) {
+            area = area1;
         }
     }
-    return r;
+    return area;
 }

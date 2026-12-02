@@ -5,68 +5,68 @@
 #include "game/item.h"
 
 Obj3D *Chest_CheckOpen(void) {
-    MapObjArea *o;
+    MapObjArea *area;
     s32 i;
-    s32 k;
-    MapObjEntry *a;
-    MapObjState *b;
-    MapObjNode *c;
-    MdlFrame *p;
-    Obj3D *r;
-    Vec v;
-    MapObjArea ***pp;
+    s32 slot;
+    MapObjEntry *entry;
+    MapObjState *state;
+    MapObjNode *node;
+    MdlFrame *frame;
+    Obj3D *item;
+    Vec rot;
+    MapObjArea ***handle;
 
-    for (k = 0, pp = &map_areas[0]; k < 2; k++, pp++) {
-        if (*pp == NULL) {
+    for (slot = 0, handle = &map_areas[0]; slot < 2; slot++, handle++) {
+        if (*handle == NULL) {
             continue;
         }
-        o = **pp;
-        if (o == NULL) {
+        area = **handle;
+        if (area == NULL) {
             continue;
         }
-        for (i = 0; i < o->entry_count; i++) {
-            a = &o->entries[i];
-            b = &o->states[i];
-            c = &o->nodes[a->node_index];
-            p = Mdl_GetFrameData(b->model);
-            if (c->type != 5) {
+        for (i = 0; i < area->entry_count; i++) {
+            entry = &area->entries[i];
+            state = &area->states[i];
+            node = &area->nodes[entry->node_index];
+            frame = Mdl_GetFrameData(state->model);
+            if (node->type != 5) {
                 continue;
             }
-            if (b->b25) {
+            if (state->b25) {
                 continue;
             }
-            if (!MapObj_CheckFacing(o, i)) {
+            if (!MapObj_CheckFacing(area, i)) {
                 continue;
             }
-            if (!b->b27) {
-                MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
-                b->b27 = 1;
-                MapState_SetField(o->id, i, 1);
+            if (!state->b27) {
+                MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
+                state->b27 = 1;
+                MapState_SetField(area->id, i, 1);
             }
-            if (MapState_GetField(o->id, i) & 2) {
+            if (MapState_GetField(area->id, i) & 2) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }
-            if (!Inventory_CountItem(a->item_id, 0)) {
+            if (!Inventory_CountItem(entry->item_id, 0)) {
                 Msg_ShowById(0xCA);
                 return NULL;
             }
-            if (!Inventory_CanCarry(a->item_id)) {
+            if (!Inventory_CanCarry(entry->item_id)) {
                 Msg_ShowById(0xCC);
                 return NULL;
             }
-            v.x = 0.00024414062f * a->unk_0C;
-            v.y = 0.00024414062f * a->unk_0E;
-            v.z = 0.00024414062f * a->unk_10;
-            v.w = 0.0f;
-            r = ItemObj_SpawnAt(a->item_id, &p->bones[1].m.m[3], &v);
-            if (r == NULL) {
+            rot.x = 0.00024414062f * entry->rot_x;
+            rot.y = 0.00024414062f * entry->rot_y;
+            rot.z = 0.00024414062f * entry->rot_z;
+            rot.w = 0.0f;
+            item = ItemObj_SpawnAt(entry->item_id, &frame->bones[1].m.m[3], &rot);
+            if (item == NULL) {
                 return NULL;
             }
-            r->area = map_areas[k];
-            r->slot = i;
-            r->unk_A9.f.b2 = 1;
-            return r;
+            item->area = map_areas[slot];
+            item->slot = i;
+            item->unk_A9.f.b2 = 1;
+            return item;
         }
     }
     return NULL;

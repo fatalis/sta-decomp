@@ -151,7 +151,7 @@ static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *r
                 state = &area->states[i];
                 entry = &area->entries[i];
                 node = &area->nodes[entry->node_index];
-                if (!(state->status) && !state->b20 && state->b19) {
+                if (!(state->status) && !state->finished && state->visible) {
                     inst = state->model;
                     res = *(*inst)->res;
                     found = 0;
@@ -242,10 +242,10 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
         if (state->status) {
             continue;
         }
-        if (state->b20) {
+        if (state->finished) {
             continue;
         }
-        if (!state->b19) {
+        if (!state->visible) {
             continue;
         }
         if (Coll_RayVsModel(hit, *state->model, &ray, mask, 0, node->draw_mode.blend.skip_mesh_0)) {
@@ -297,7 +297,7 @@ s32 MapColl_RayCast(
     if (!node->flags.f.b6) {
         return 0;
     }
-    if ((state->status) || state->b20 || !state->b19) {
+    if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
     if (!Coll_SphereVsSphere(ray, &state->unk_70)) {
@@ -327,7 +327,7 @@ s32 MapColl_RayCast(
             mesh = meshes[mesh_idx];
             if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
                     Coll_RayVsMesh(&cur, mesh, data, ray, &frame->bones[i + 1].m, mask,
-                            !(state->unk_60 > 1.0f)) != 0 &&
+                            !(state->max_scale > 1.0f)) != 0 &&
                     cur.contact[0][3] < best) {
                 best = cur.contact[0][3];
                 sceVu0CopyVector(out->contact[0], cur.contact[0]);
@@ -386,7 +386,7 @@ s32 MapColl_CapsuleCast(
     if (!node->flags.f.b6) {
         return 0;
     }
-    if ((state->status) || state->b20 || !state->b19) {
+    if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
     if (!Coll_SegmentVsSphere(endpoints, endpoints + 1, &state->unk_70, 0.0f)) {
@@ -411,7 +411,7 @@ s32 MapColl_CapsuleCast(
             mesh = meshes[mesh_idx];
             if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
                     Coll_CapsuleVsMesh(out, mesh, data, endpoints, endpoints + 1,
-                            &frame->bones[i + 1].m, mask, !(state->unk_60 > 1.0f)) != 0) {
+                            &frame->bones[i + 1].m, mask, !(state->max_scale > 1.0f)) != 0) {
                 out->model = res;
                 out->part = i;
                 out->object = area;
@@ -462,7 +462,7 @@ s32 MapColl_SphereCast(
     if (!node->flags.f.b6) {
         return 0;
     }
-    if ((state->status) || state->b20 || !state->b19) {
+    if ((state->status) || state->finished || !state->visible) {
         return 0;
     }
     radii = state->unk_70.w + sphere->w;
@@ -488,7 +488,7 @@ s32 MapColl_SphereCast(
             mesh = meshes[mesh_idx];
             if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
                     Coll_SphereVsMesh(out, mesh, data, sphere, &frame->bones[i + 1].m, mask,
-                            !(state->unk_60 > 1.0f)) != 0) {
+                            !(state->max_scale > 1.0f)) != 0) {
                 out->model = res;
                 out->part = i;
                 out->object = area;

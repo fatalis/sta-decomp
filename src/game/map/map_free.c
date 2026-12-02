@@ -161,7 +161,7 @@ void Map_SpawnSfx(MapObjArea *area) {
             slot->loaded = 0;
         }
         if (entry->b0) {
-            slot->b1 = 1;
+            slot->manual_visibility = 1;
         }
         if (slot->effect) {
             for (k = 0; k < 3; k++) {

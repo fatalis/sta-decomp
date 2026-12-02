@@ -404,7 +404,7 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
             do {
                 entry = (MapSfxEntry *)((s8 *)area->sfx_entries + entry_off);
                 slot = (MapSfxSlot *)((s8 *)area->sfx_slots + slot_off);
-                if (slot->effect != NULL && !slot->b1) {
+                if (slot->effect != NULL && !slot->manual_visibility) {
                     Sfx_SetFlag(slot->effect, 0);
                     if (entry->grp_bit < 0x20) {
                         if (group_idx == -1) {

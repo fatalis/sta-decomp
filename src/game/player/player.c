@@ -1437,7 +1437,7 @@ static void Player_HandleAction(Actor *a, PlayerInput *e) {
     if (s->on_ground && (fl & 0x2000)) {
         if (!Player_TryPickup(a)) {
             Event_CheckTalk();
-            Door_UpdateLocked();
+            MapObj_Interact();
             p = get_Player_HandleAction();
             if (p && !p->slide_time) {
                 if (!Player_CheckLedge()) {
@@ -2636,7 +2636,7 @@ void PlayerProc_Attack(
                     sceVu0CopyVector(&pos, &p->pos);
                 }
                 pos.y += 220.0f;
-                MapObj_SnapToGround((f32 *)&pos, (f32 *)(((s8 *)s->body) + 0x20), 300.0f, 500.0f);
+                MapObj_TriggerBySwing((f32 *)&pos, (f32 *)(((s8 *)s->body) + 0x20), 300.0f, 500.0f);
             }
             s->unk_3D6_2 = 1;
             break;

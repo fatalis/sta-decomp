@@ -127,7 +127,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
     switch (msg->type) {
     case 0:
         dist = msg->w;
-        if (Event_IsBelow(dist, MapObj_FindNode(msg->b, msg->a)->unk_0E)) {
+        if (Event_IsBelow(dist, MapObj_FindNode(msg->b, msg->a)->reach)) {
             result = Event_SendObjEvent(msg->b, msg->a, 2, 0xC8);
         }
         break;
@@ -643,11 +643,11 @@ void MapCmd_GetAnimState(ScriptCmd *cmd) {
     s32 obj = cmd->args[1].v.i;
     s32 *out = Script_GetArgPtr(cmd, 2);
 
-    *out = MapObj_GetAnimState(area_id, obj);
+    *out = MapObj_GetLight(area_id, obj);
 }
 
 void MapCmd_SetAnimState(ScriptCmd *cmd) {
-    MapObj_SetAnimState(cmd->args[0].v.uc, cmd->args[1].v.uc, cmd->args[2].v.uc);
+    MapObj_SetLight(cmd->args[0].v.uc, cmd->args[1].v.uc, cmd->args[2].v.uc);
 }
 
 void MapCmd_GetPlayerAreaId(ScriptCmd *cmd) {
@@ -678,13 +678,13 @@ void MapCmd_ShowObject(ScriptCmd *cmd) {
 
     area_id = cmd->args[0].v.i;
     value = cmd->args[2].v.i;
-    node = MapObj_GetNodeIndex(area_id, cmd->args[1].v.i);
+    node = MapObj_FindEntryIndex(area_id, cmd->args[1].v.i);
     if (node >= 0) {
         area = MapObj_Find(area_id);
         if (area != NULL) {
             state = &area->states[node];
             if ((state != NULL) && (state != NULL)) {
-                state->b3 = value;
+                state->anim_loop = value;
             }
         }
     }
@@ -693,7 +693,7 @@ void MapCmd_ShowObject(ScriptCmd *cmd) {
 void MapCmd_HideObject(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     s32 value = cmd->args[2].v.i;
-    s32 node = MapObj_GetNodeIndex(area_id, cmd->args[1].v.i);
+    s32 node = MapObj_FindEntryIndex(area_id, cmd->args[1].v.i);
     MapObjArea *area;
     MapObjState *state;
 
@@ -706,7 +706,7 @@ void MapCmd_HideObject(ScriptCmd *cmd) {
     }
     state = &area->states[node];
     if (state) {
-        state->b23 = value;
+        state->idle_anim = value;
     }
 }
 
@@ -789,7 +789,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *cmd) {
             area_slot = map_areas[1];
         }
         if (area_slot) {
-            node = MapObj_GetNodeIndex(cmd->args[3].v.uc, cmd->args[4].v.us);
+            node = MapObj_FindEntryIndex(cmd->args[3].v.uc, cmd->args[4].v.us);
             if (node >= 0) {
                 frame = Mdl_GetFrameData(
                         ((MapObjState *)((s8 *)area->states + node * 0x80))->model);
@@ -845,7 +845,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
     if (area_slot == 0) {
         return;
     }
-    node = MapObj_GetNodeIndex(cmd->args[2].v.uc, cmd->args[3].v.us);
+    node = MapObj_FindEntryIndex(cmd->args[2].v.uc, cmd->args[3].v.us);
     if (node < 0) {
         return;
     }
@@ -1121,7 +1121,7 @@ void MapCmd_GetEnemyPosition(ScriptCmd *cmd) {
 }
 
 void MapCmd_SetNodeFlag(ScriptCmd *cmd) {
-    MapObj_SetNodeFlag(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
+    MapObj_SetPartLight(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
 }
 
 void MapCmd_LerpLight(volatile ScriptCmd *cmd) {
@@ -1409,7 +1409,7 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
     ActorCtl *ctl;
 
     out = Script_GetArgPtr(cmd, 2);
-    node = MapObj_GetNodeIndex(cmd->args[0].v.i, cmd->args[1].v.i);
+    node = MapObj_FindEntryIndex(cmd->args[0].v.i, cmd->args[1].v.i);
     if (node >= 0) {
         area = MapObj_Find(cmd->args[0].v.i);
         if (area != NULL) {
@@ -1515,7 +1515,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *cmd) {
 
     alpha = cmd->args[2].v.f;
     id = cmd->args[0].v.i;
-    node = MapObj_GetNodeIndex(id, cmd->args[1].v.i);
+    node = MapObj_FindEntryIndex(id, cmd->args[1].v.i);
     if (node >= 0) {
         area = MapObj_Find(id);
         if (area != NULL) {
@@ -1535,23 +1535,23 @@ void MapCmd_SetObjectsAlpha(ScriptCmd *cmd) {
     MapObjArea *area;
     MapObjState *state;
 
-    node = MapObj_GetNodeIndex(cmd->args[0].v.uc, cmd->args[1].v.us);
+    node = MapObj_FindEntryIndex(cmd->args[0].v.uc, cmd->args[1].v.us);
     if (node >= 0) {
         area = MapObj_Find(cmd->args[0].v.uc);
         if (area != NULL) {
             state = &area->states[node];
             if (state != NULL) {
                 if (cmd->args[2].v.uc == 0) {
-                    state->b19 = 0;
-                    state->b20 = 0;
+                    state->visible = 0;
+                    state->finished = 0;
                 }
                 if (cmd->args[2].v.uc == 1) {
-                    state->b19 = 1;
-                    state->b20 = 0;
+                    state->visible = 1;
+                    state->finished = 0;
                 }
                 if (cmd->args[2].v.uc == 2) {
-                    state->b19 = 1;
-                    state->b20 = 1;
+                    state->visible = 1;
+                    state->finished = 1;
                 }
             }
         }
@@ -1582,7 +1582,7 @@ void MapCmd_RotateNode(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetNodeMatrix(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, node, node_mtx);
     i = 0;
     src = node_mtx[0];
     dst = mtx[0];
@@ -1612,7 +1612,7 @@ void MapCmd_RotateNode(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
-    MapObj_SetNodeMatrixB(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, node, out_mtx);
 }
 
 void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
@@ -1641,7 +1641,7 @@ void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetNodeMatrix(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, node, node_mtx);
     row = mtx[0];
     i = 0;
     src = node_mtx[0];
@@ -1668,7 +1668,7 @@ void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
         row += 4;
         dst += 4;
     } while (j < 4);
-    MapObj_SetNodeMatrixB(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, node, out_mtx);
 }
 
 void MapCmd_TranslateNode(ScriptCmd *cmd) {
@@ -1685,7 +1685,7 @@ void MapCmd_TranslateNode(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetNodeMatrix(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, node, node_mtx);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             mtx[i][j] = node_mtx[i][j];
@@ -1699,7 +1699,7 @@ void MapCmd_TranslateNode(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
-    MapObj_SetNodeMatrixB(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, node, out_mtx);
 }
 
 void MapCmd_GetNewGamePlus(ScriptCmd *cmd) {
@@ -1722,7 +1722,7 @@ void MapCmd_TranslateNodeRel(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetNodeMatrix(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, node, node_mtx);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             mtx[i][j] = node_mtx[i][j];
@@ -1736,7 +1736,7 @@ void MapCmd_TranslateNodeRel(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
-    MapObj_SetNodeMatrixB(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, node, out_mtx);
 }
 
 void MapCmd_GetNodePos(ScriptCmd *cmd) {
@@ -1756,7 +1756,7 @@ void MapCmd_GetNodePos(ScriptCmd *cmd) {
     out_x = Script_GetArgPtr(cmd, 2);
     out_y = Script_GetArgPtr(cmd, 3);
     out_z = Script_GetArgPtr(cmd, 4);
-    MapObj_GetNodeMatrix(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, node, node_mtx);
     i = 0;
     src = node_mtx[0];
     dst = mtx[0];
@@ -1818,7 +1818,7 @@ void MapCmd_GetObjectVar(ScriptCmd *cmd) {
     int id = cmd->args[1].v.i;
     int found_id = -1;
 
-    *out = MapObj_GetCount(&found_id);
+    *out = MapObj_GetFloorPart(&found_id);
     if (found_id != id) {
         *out = -1;
     }
@@ -1828,7 +1828,7 @@ void MapCmd_GetObjectVarB(ScriptCmd *cmd) {
     s32 *out = Script_GetArgPtr(cmd, 0);
     s32 value = cmd->args[1].v.i;
 
-    *out = MapObj_GetCountB(&value);
+    *out = MapObj_GetFloorEntry(&value);
 }
 
 void MapCmd_SetObjectFlag(ScriptCmd *cmd) {
@@ -1840,7 +1840,7 @@ void MapCmd_SetObjectFlag(ScriptCmd *cmd) {
 
     area_id = cmd->args[0].v.i;
     value = cmd->args[2].v.i;
-    node = MapObj_GetNodeIndex(area_id, cmd->args[1].v.i);
+    node = MapObj_FindEntryIndex(area_id, cmd->args[1].v.i);
     area = MapObj_Find(area_id);
     if (area != NULL) {
         state = &area->states[node];
@@ -1865,7 +1865,7 @@ void MapCmd_GetObjectPos(ScriptCmd *cmd) {
     out_x = Script_GetArgPtr(cmd, 3);
     out_y = Script_GetArgPtr(cmd, 4);
     out_z = Script_GetArgPtr(cmd, 5);
-    MapObj_SetNodeMatrix(area_id, node, mode, &mtx);
+    MapObj_GetBoneMatrix(area_id, node, mode, &mtx);
     *out_x = mtx.m[3].x;
     *out_y = mtx.m[3].y;
     *out_z = mtx.m[3].z;
@@ -1875,7 +1875,7 @@ void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     s32 area = (s32)MapObj_Find(area_id);
 
-    MapObj_SetAnimFrame((MapObjArea *)(area), MapObj_GetNodeIndex(area_id, cmd->args[1].v.i),
+    MapObj_SetAnimFrame((MapObjArea *)(area), MapObj_FindEntryIndex(area_id, cmd->args[1].v.i),
             cmd->args[2].v.i, cmd->args[3].v.i, cmd->args[4].v.f, cmd->args[5].v.f);
 }
 
@@ -1893,7 +1893,7 @@ void MapCmd_GetObjectAnimFrame(ScriptCmd *cmd) {
     s32 anim = cmd->args[2].v.i;
     f32 *out = Script_GetArgPtr(cmd, 3);
 
-    *out = MapObj_GetAnimFrameB(area_id, node, anim);
+    *out = MapObj_GetAnimLengthById(area_id, node, anim);
 }
 
 void MapCmd_SpawnItem(ScriptCmd *cmd) {
@@ -2032,14 +2032,14 @@ void MapCmd_SetSfxPos(ScriptCmd *cmd) {
         mtx.m[3].z = *in_z;
         break;
     case 2:
-        MapObj_SetNodeMatrix(area_id, node_area, node, &mtx);
+        MapObj_GetBoneMatrix(area_id, node_area, node, &mtx);
         break;
     }
     MapObj_SetSfxMatrix(area_id, sfx_id, &mtx);
 }
 
 void MapCmd_SetSfxFlag(ScriptCmd *cmd) {
-    MapObj_SetSfxFlag(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
+    MapObj_SetSfxVisible(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
 }
 
 #define DEG(d) (PI * (d) / 180.0f)
@@ -2055,7 +2055,7 @@ void MapCmd_SetSfxTransform(ScriptCmd *cmd) {
     mtx.m[3].y = cmd->args[3].v.f;
     mtx.m[3].z = cmd->args[4].v.f;
     MapObj_SetSfxMatrix(cmd->args[0].v.uc, cmd->args[1].v.us, &mtx);
-    MapObj_SetSfxFlag(cmd->args[0].v.uc, cmd->args[1].v.us, 1);
+    MapObj_SetSfxVisible(cmd->args[0].v.uc, cmd->args[1].v.us, 1);
 }
 
 static inline s32 MapObj_IsActiveInline(MapObjArea **area_ref) {

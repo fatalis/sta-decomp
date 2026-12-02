@@ -6,7 +6,6 @@
 #include "game/fx.h"
 #include "game/sound_types.h"
 
-/* placeholder */
 /* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
    model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
 typedef struct {
@@ -56,7 +55,7 @@ typedef struct {
 typedef struct {
     FxInstance *effect;
     u8 loaded : 1; /* the effect was loaded already, not spawned from the area's STAM */
-    u8 b1 : 1;
+    u8 manual_visibility : 1;
     u8 pad_05[3];
 } MapSfxSlot;
 
@@ -85,9 +84,9 @@ typedef struct {
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
     u16 scale_x;
     u16 scale_y;
     u16 scale_z;
@@ -116,14 +115,14 @@ typedef struct {
 /* The definition a placed object refers to (MapObjArea.nodes, by MapObjEntry.node_index). */
 typedef struct {
     u16 id;
-    u8 unk_02;
+    u8 sfx_mesh;
     u8 pad_03;
     u16 type;
     u16 alternate_node_index;
-    u16 unk_08;
+    u16 effect_id;
     u8 pad_0A[2];
     u16 unk_0C;
-    u16 unk_0E;
+    u16 reach;
     u8 pad_10[2];
     Flags8 flags;
     Flags8 unk_13;
@@ -142,23 +141,23 @@ typedef struct {
     s32 unk_48;
     s32 unk_4C;
     u32 status : 2;
-    u32 b2 : 1;
-    u32 b3 : 1;
-    u32 b4 : 1;
-    u32 b5 : 1;
+    u32 anim_playing : 1;
+    u32 anim_loop : 1;
+    u32 anim_done : 1;
+    u32 anim_reverse : 1;
     u32 b6 : 1;
     u32 b7 : 1;
     u32 b8 : 1;
-    u32 unk_9 : 2;
+    u32 refresh_frames : 2;
     u32 light_index : 8; /* 0xFF: MapObjEntry.light_index */
-    u32 b19 : 1;
-    u32 b20 : 1;
+    u32 visible : 1;
+    u32 finished : 1;
     u32 b21 : 1;
     u32 b22 : 1;
-    u32 b23 : 1;
+    u32 idle_anim : 1;
     u32 drawn : 1;
     u32 b25 : 1;
-    u32 b26 : 1;
+    u32 struck : 1;
     u32 b27 : 1;
     u32 b28 : 1;
     u32 b29 : 1;
@@ -167,7 +166,7 @@ typedef struct {
     FxInstance *sfx;
     f32 alpha;
     f32 timer;
-    f32 unk_60;
+    f32 max_scale;
     u8 pad_64[0xC];
     Vec unk_70;
 } MapObjState;

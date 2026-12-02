@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 335 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 681 |
-| 0 | best guess from shape and callees | 1035 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 355 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 677 |
+| 0 | best guess from shape and callees | 1019 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -327,6 +327,26 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00135990` | `Enemy_EvalAttackRange` -> `Enemy_CanSensePlayer`, 1 -> 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while crouching or moving, or within sight range, height and angle with a clear raycast; then stores the player as the target |
 | 2026-12-01 | `001AB2C0` | `Combat_RandomizeDamage` -> `Combat_CalcDamage`, 0 -> 3 | sums damage * (200 - resist) / 200 over the three physical and the three magic types, scales the off side by 0.3 and physical damage by AttackDamage.scale, and applies the x1.5 critical of special effect 14; the only random part is that roll (runs after the old Combat_CalcDamage became Combat_ChooseAction) |
 | 2026-12-01 | `001AB500` | `Combat_SumResist` -> `Combat_SumDamage`, 0 -> 2 | sums damage * (200 - resist) / 200 over the six damage types, without the off-side, scale and critical of Combat_CalcDamage; it returns damage, not a resistance |
+| 2026-12-01 | `001B8F70` | `Door_CheckOpen` -> `MapObj_UseItem`, 0 -> 2 | Player_UseItem calls it with the item id before using the item: for each object the player faces it stores the id where a map script command reads it and sends event 3, and a nonzero result means the item went to the object; nothing in it is about doors |
+| 2026-12-01 | `001B90F0` | `Door_UpdateLocked` -> `MapObj_Interact`, 0 -> 2 | the action button calls it when Player_TryPickup took nothing: on each faced object it opens a type-1 object with open mode 1 (motion 11), opens a type-3 object (motion 10) and drops its item, and sends event 7 |
+| 2026-12-01 | `001B9F10` | `MapObj_SnapToGround` -> `MapObj_TriggerBySwing`, 0 -> 2 | the player's attack step calls it with the player's position raised by 220 and the body's rotation: it starts (status 1, motion 1) each type-4 object within reach in front of that position, about 80 degrees either side, and marks it struck; it moves nothing to the ground |
+| 2026-12-01 | `001BA3F0` | `Trap_Update` -> `MapObj_UpdateNearTrigger`, 0 -> 2 | MapObj_UpdateAll's step for type-4 objects: plays motion 11 once when the player or an enemy comes within the node's reach (MapObj_IsActorNear), clears the flag when none is, and hands over to MapObj_UpdateStatus once MapObj_TriggerBySwing struck it |
+| 2026-12-01 | `001BA680` | `Trap_UpdateIdle` -> `MapObj_UpdateStatus`, 1 -> 2 | MapObj_UpdateAll's step for type-2 objects: advances MapObjState.status from 1 (motion playing) to 2 (fading out by timer, then hidden) or 3 (finished); in status 0 it runs the idle motion |
+| 2026-12-01 | `001BA850` | `Trap_SetState` -> `MapObj_UpdateIdleAnim`, 0 -> 2 | counts the object's timer down and restarts motion 0 when it runs out, with a random new timer of 1 to 3, for objects whose entry mode is 2; it sets no state |
+| 2026-12-01 | `001BAA10` | `Trap_Attack` -> `MapObj_OnMotionEvent`, 0 -> 2 | the callback MapObj_UpdateAll passes to Mdl_RunMotionEvents: event kind 0 plays a sound (Attack_PlaySe), kind 1 spawns an effect from the area's sfx_list (Attack_SpawnSfx) |
+| 2026-12-01 | `001B7D80` | `MapObj_GetAnimState` -> `MapObj_GetLight`, 0 -> 2 | returns MapObjState.light_index of the object whose id % 100 is the key, the light set MapObj_DrawAll uses instead of the entry's when it is not 0xFF |
+| 2026-12-01 | `001B7E80` | `MapObj_SetAnimState` -> `MapObj_SetLight`, 0 -> 2 | stores its third argument in MapObjState.light_index of the object whose id % 100 is the key: the light set MapObj_DrawAll draws it with |
+| 2026-12-01 | `001B16E0` | `MapObj_SetNodeFlag` -> `MapObj_SetPartLight`, 0 -> 2 | stores its third argument in MapPart.light_index of the part with the given id in the given area: the light set Map_DrawArea draws the part with |
+| 2026-12-01 | `001B17E0` | `MapObj_GetCount` -> `MapObj_GetFloorPart`, 0 -> 2 | returns the id of the part the player stands on (MapObjArea.floor_part of player_map_area), -1 for none, and writes that area's id to the out pointer |
+| 2026-12-01 | `001B18D0` | `MapObj_GetCountB` -> `MapObj_GetFloorEntry`, 0 -> 2 | returns the id of the object the player stands on (MapObjArea.floor_entry of player_map_area), -1 for none, and writes that area's id to the out pointer |
+| 2026-12-01 | `001B7840` | `MapObj_GetNodeIndex` -> `MapObj_FindEntryIndex`, 0 -> 2 | returns the index in MapObjArea.entries of the entry whose id % 100 is the key, -1 for none; it never reads a node |
+| 2026-12-01 | `001B78D0` | `MapObj_SetNodeMatrix` -> `MapObj_GetBoneMatrix`, 0 -> 2 | copies the world matrix of mesh n of the object's model (bones[n + 1].m) into the caller's matrix; it writes nothing into the object |
+| 2026-12-01 | `001B7A30` | `MapObj_SetNodeMatrixB` -> `MapObj_SetTransform`, 0 -> 2 | copies the caller's matrix into MapObjState.transform and marks the bones for a refresh |
+| 2026-12-01 | `001B7B30` | `MapObj_GetNodeMatrix` -> `MapObj_GetTransform`, 0 -> 2 | copies MapObjState.transform of the object into the caller's matrix |
+| 2026-12-01 | `001B7480` | `MapObj_GetAnimFrame` -> `MapObj_GetAnimLength`, 1 -> 2 | returns 30 times Mdl_GetMotionLength of the object's motion n (through MapObjArea.animations), 0 when it has none: a length, not the current frame |
+| 2026-12-01 | `001B7610` | `MapObj_GetAnimFrameB` -> `MapObj_GetAnimLengthById`, 1 -> 2 | finds the object whose id % 100 is the key and returns MapObj_GetAnimLength of its motion n |
+| 2026-12-01 | `001BB320` | `MapObj_InitAnim` -> `MapObj_RestoreState`, 1 -> 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
+| 2026-12-01 | `001B11F0` | `MapObj_SetSfxFlag` -> `MapObj_SetSfxVisible`, 0 -> 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetFlag, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
 
 ## Functions
 
@@ -1901,12 +1921,12 @@ A certainty change without a rename is logged the same way.
 | `001B0D60` | MapObj_SpawnSfx | 0 |  |
 | `001B0EB0` | MapObj_SetSfxMatrix | 0 |  |
 | `001B1050` | MapObj_GetSfxMatrix | 0 |  |
-| `001B11F0` | MapObj_SetSfxFlag | 0 |  |
+| `001B11F0` | MapObj_SetSfxVisible | 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetFlag, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
 | `001B13B0` | MapObj_SetBgColor | 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 | `001B1560` | MapObj_GetBgColor | 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
-| `001B16E0` | MapObj_SetNodeFlag | 0 |  |
-| `001B17E0` | MapObj_GetCount | 0 |  |
-| `001B18D0` | MapObj_GetCountB | 0 |  |
+| `001B16E0` | MapObj_SetPartLight | 2 | stores its third argument in MapPart.light_index of the part with the given id in the given area: the light set Map_DrawArea draws the part with |
+| `001B17E0` | MapObj_GetFloorPart | 2 | returns the id of the part the player stands on (MapObjArea.floor_part of player_map_area), -1 for none, and writes that area's id to the out pointer |
+| `001B18D0` | MapObj_GetFloorEntry | 2 | returns the id of the object the player stands on (MapObjArea.floor_entry of player_map_area), -1 for none, and writes that area's id to the out pointer |
 | `001B19A0` | MapObj_Find | 1 |  |
 | `001B1A20` | MapObj_CheckActivate | 0 |  |
 | `001B1CB0` | MapObj_GetSection | 0 |  |
@@ -1956,19 +1976,19 @@ A certainty change without a rename is logged the same way.
 | `001B7300` | Map_FindFog | 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
 | `001B7380` | Map_SetupLights | 0 |  |
 | `001B7470` | Map_SetPools | 0 |  |
-| `001B7480` | MapObj_GetAnimFrame | 1 |  |
-| `001B7610` | MapObj_GetAnimFrameB | 1 |  |
+| `001B7480` | MapObj_GetAnimLength | 2 | returns 30 times Mdl_GetMotionLength of the object's motion n (through MapObjArea.animations), 0 when it has none: a length, not the current frame |
+| `001B7610` | MapObj_GetAnimLengthById | 2 | finds the object whose id % 100 is the key and returns MapObj_GetAnimLength of its motion n |
 | `001B76C0` | MapObj_FindNode | 2 | returns &area->nodes[entry->node_index] for the entry of area a whose id % 100 is k (NULL when there is none): the node, not flags |
 | `001B77A0` | MapObj_FindEntry | 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
-| `001B7840` | MapObj_GetNodeIndex | 0 |  |
-| `001B78D0` | MapObj_SetNodeMatrix | 0 |  |
-| `001B7A30` | MapObj_SetNodeMatrixB | 0 |  |
-| `001B7B30` | MapObj_GetNodeMatrix | 0 |  |
+| `001B7840` | MapObj_FindEntryIndex | 2 | returns the index in MapObjArea.entries of the entry whose id % 100 is the key, -1 for none; it never reads a node |
+| `001B78D0` | MapObj_GetBoneMatrix | 2 | copies the world matrix of mesh n of the object's model (bones[n + 1].m) into the caller's matrix; it writes nothing into the object |
+| `001B7A30` | MapObj_SetTransform | 2 | copies the caller's matrix into MapObjState.transform and marks the bones for a refresh |
+| `001B7B30` | MapObj_GetTransform | 2 | copies MapObjState.transform of the object into the caller's matrix |
 | `001B7C10` | MapObj_StopAnim | 1 |  |
 | `001B7CC0` | MapObj_PlayAnimWrap | 0 |  |
 | `001B7CD0` | MapObj_PlayAnim | 1 |  |
-| `001B7D80` | MapObj_GetAnimState | 0 |  |
-| `001B7E80` | MapObj_SetAnimState | 0 |  |
+| `001B7D80` | MapObj_GetLight | 2 | returns MapObjState.light_index of the object whose id % 100 is the key, the light set MapObj_DrawAll uses instead of the entry's when it is not 0xFF |
+| `001B7E80` | MapObj_SetLight | 2 | stores its third argument in MapObjState.light_index of the object whose id % 100 is the key: the light set MapObj_DrawAll draws it with |
 | `001B7F90` | MapObj_CheckProximity | 0 |  |
 | `001B80B0` | MapObj_StopAnimImpl | 0 |  |
 | `001B8350` | MapObj_PlayAnimImpl | 1 |  |
@@ -1976,19 +1996,19 @@ A certainty change without a rename is logged the same way.
 | `001B87C0` | MapObj_SetAnimFrame | 0 |  |
 | `001B8A60` | MapObj_DrawAll | 0 |  |
 | `001B8F30` | MapObj_GetMaterial | 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
-| `001B8F70` | Door_CheckOpen | 0 |  |
-| `001B90F0` | Door_UpdateLocked | 0 |  |
+| `001B8F70` | MapObj_UseItem | 2 | Player_UseItem calls it with the item id before using the item: for each object the player faces it stores the id where a map script command reads it and sends event 3, and a nonzero result means the item went to the object; nothing in it is about doors |
+| `001B90F0` | MapObj_Interact | 2 | the action button calls it when Player_TryPickup took nothing: on each faced object it opens a type-1 object with open mode 1 (motion 11), opens a type-3 object (motion 10) and drops its item, and sends event 7 |
 | `001B9360` | Chest_CheckOpen | 0 |  |
 | `001B9610` | MapObj_CheckFacing | 0 |  |
 | `001B9E00` | MapObj_IsActorNear | 0 |  |
-| `001B9F10` | MapObj_SnapToGround | 0 |  |
-| `001BA3F0` | Trap_Update | 0 |  |
-| `001BA680` | Trap_UpdateIdle | 1 |  |
-| `001BA850` | Trap_SetState | 0 |  |
-| `001BAA10` | Trap_Attack | 0 |  |
+| `001B9F10` | MapObj_TriggerBySwing | 2 | the player's attack step calls it with the player's position raised by 220 and the body's rotation: it starts (status 1, motion 1) each type-4 object within reach in front of that position, about 80 degrees either side, and marks it struck; it moves nothing to the ground |
+| `001BA3F0` | MapObj_UpdateNearTrigger | 2 | MapObj_UpdateAll's step for type-4 objects: plays motion 11 once when the player or an enemy comes within the node's reach (MapObj_IsActorNear), clears the flag when none is, and hands over to MapObj_UpdateStatus once MapObj_TriggerBySwing struck it |
+| `001BA680` | MapObj_UpdateStatus | 2 | MapObj_UpdateAll's step for type-2 objects: advances MapObjState.status from 1 (motion playing) to 2 (fading out by timer, then hidden) or 3 (finished); in status 0 it runs the idle motion |
+| `001BA850` | MapObj_UpdateIdleAnim | 2 | counts the object's timer down and restarts motion 0 when it runs out, with a random new timer of 1 to 3, for objects whose entry mode is 2; it sets no state |
+| `001BAA10` | MapObj_OnMotionEvent | 2 | the callback MapObj_UpdateAll passes to Mdl_RunMotionEvents: event kind 0 plays a sound (Attack_PlaySe), kind 1 spawns an effect from the area's sfx_list (Attack_SpawnSfx) |
 | `001BAAA0` | MapObj_ResetBones | 0 |  |
 | `001BAB70` | MapObj_UpdateAll | 0 |  |
-| `001BB320` | MapObj_InitAnim | 1 |  |
+| `001BB320` | MapObj_RestoreState | 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
 | `001BB760` | MapObj_SpawnContainedItem | 0 |  |
 | `001BB8A0` | MapObj_Create | 0 |  |
 | `001BBCC0` | Hud_DrawCompass | 0 |  |

@@ -91,7 +91,7 @@ s16 Player_UseItem(s16 id) {
             return 0;
         }
     }
-    result = Door_CheckOpen(id);
+    result = MapObj_UseItem(id);
     if (result != 0) {
         return 1;
     }

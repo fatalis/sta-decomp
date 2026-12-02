@@ -3,39 +3,39 @@
 #include "game/map_object.h"
 #include "game/script.h"
 
-static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
-    MapObjState *states = object->states;
-    MapObjEntry *entries = object->entries;
-    MapObjNode *nodes = object->nodes;
+static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
+    MapObjState *states = area->states;
+    MapObjEntry *entries = area->entries;
+    MapObjNode *nodes = area->nodes;
     MapObjState *state = &states[index];
     MapObjEntry *entry = &entries[index];
-    u8 flags = state->status;
+    u8 status = state->status;
     MapObjNode *node = &nodes[entry->node_index];
 
-    if (flags && node->flags.f.b3) {
+    if (status && node->flags.f.b3) {
         return &nodes[node->alternate_node_index];
     }
     return node;
 }
 
 s32 MapObj_Hit(u16 *attack, CollHit *hit) {
-    s32 objectId;
+    s32 area_id;
     s32 index;
     MapObjNode *node;
-    MapObjArea *object;
-    MapObjEntry *current;
-    MapObjArea *updated;
+    MapObjArea *area;
+    MapObjEntry *hit_entry;
+    MapObjArea *cur_area;
     MapObjEntry *entry;
     u16 resistance[8];
     MapObjMsg event;
 
-    current = hit->entry;
-    if (current != NULL) {
+    hit_entry = hit->entry;
+    if (hit_entry != NULL) {
         if (hit->state != NULL) {
-            object = hit->object;
-            objectId = object->id;
-            index = current - object->entries;
-            node = getHitNode(object, index);
+            area = hit->object;
+            area_id = area->id;
+            index = hit_entry - area->entries;
+            node = MapObj_HitNodeInline(area, index);
             if (node->type != 2) {
                 return 0;
             }
@@ -50,15 +50,15 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit) {
             resistance[6] = node->resistance[4];
             resistance[7] = node->resistance[5];
             if (Combat_SumDamage(attack, resistance) >= node->threshold) {
-                MapObj_PlayAnimImpl(objectId, index, 0);
-                updated = MapObj_Find(objectId);
-                if (updated != NULL) {
-                    entry = &updated->entries[(u32)index];
+                MapObj_PlayAnimImpl(area_id, index, 0);
+                cur_area = MapObj_Find(area_id);
+                if (cur_area != NULL) {
+                    entry = &cur_area->entries[(u32)index];
                     if (entry->id % 100) {
                         memset(&event, 0, sizeof(event));
                         event.type = 8;
                         event.a = entry->id % 100;
-                        event.b = objectId;
+                        event.b = area_id;
                         event.c = index;
                         Event_CheckTrigger(&event);
                     }

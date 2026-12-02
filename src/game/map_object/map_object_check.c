@@ -7,109 +7,109 @@
 #include "game/map.h"
 #include "game/map_object.h"
 
-s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
-    f32 v140[4];
-    f32 v130[4];
-    f32 v120[4];
-    MtxF m;
-    CollHit res;
+s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
+    f32 player_pos[4];
+    f32 local[4];
+    f32 delta[4];
+    MtxF mtx;
+    CollHit hit;
     Vec ray[2];
-    MapObjState *s5;
-    MapObjNode *s4;
-    MapObjEntry *e;
-    MdlFrame *s2;
-    ActorCtl *p;
+    MapObjState *state;
+    MapObjNode *node;
+    MapObjEntry *entry;
+    MdlFrame *frame;
+    ActorCtl *ctl;
     f32 d;
 
-    s5 = &a->states[idx];
-    e = &a->entries[idx];
-    s4 = &a->nodes[e->node_index];
-    s2 = Mdl_GetFrameData(s5->model);
-    p = Player_GetBodyState();
-    if (p == 0) {
+    state = &area->states[idx];
+    entry = &area->entries[idx];
+    node = &area->nodes[entry->node_index];
+    frame = Mdl_GetFrameData(state->model);
+    ctl = Player_GetBodyState();
+    if (ctl == 0) {
         return 0;
     }
-    if (!s5->b19) {
+    if (!state->visible) {
         return 0;
     }
-    if (s5->status) {
+    if (state->status) {
         return 0;
     }
-    Player_GetPos(v140);
-    sceVu0SubVector(v120, v140, &s2->bones[1].m.m[3]);
-    if (!s4->unk_13.f.b3) {
-        v120[1] = 0.0f;
+    Player_GetPos(player_pos);
+    sceVu0SubVector(delta, player_pos, &frame->bones[1].m.m[3]);
+    if (!node->unk_13.f.b3) {
+        delta[1] = 0.0f;
     }
-    d = sqrtf(sceVu0InnerProduct(v120, v120));
-    if (!(d <= u2f(s4->unk_0E))) {
+    d = sqrtf(sceVu0InnerProduct(delta, delta));
+    if (!(d <= u2f(node->reach))) {
         return 0;
     }
-    sceVu0CopyMatrix(&m, &s2->bones[1].m);
-    sceVu0CopyVector(m.m[3], &vec_zero);
-    m.m[3][3] = 1.0f;
-    sceVu0InversMatrix(&m, &m);
-    sceVu0ApplyMatrix(v130, &m, v120);
-    d = fabsf(atan2f(-v130[0], -v130[2]));
-    if (!(d <= PI * u2f(s4->unk_0C) / 180.0f)) {
+    sceVu0CopyMatrix(&mtx, &frame->bones[1].m);
+    sceVu0CopyVector(mtx.m[3], &vec_zero);
+    mtx.m[3][3] = 1.0f;
+    sceVu0InversMatrix(&mtx, &mtx);
+    sceVu0ApplyMatrix(local, &mtx, delta);
+    d = fabsf(atan2f(-local[0], -local[2]));
+    if (!(d <= PI * u2f(node->unk_0C) / 180.0f)) {
         return 0;
     }
-    if (!s4->flags.f.b6) {
-        sceVu0ScaleVector(v120, v120, -1.0f);
-        d = atan2f(-v120[0], -v120[2]) - WRAP(p->body->rot.y);
+    if (!node->flags.f.b6) {
+        sceVu0ScaleVector(delta, delta, -1.0f);
+        d = atan2f(-delta[0], -delta[2]) - WRAP(ctl->body->rot.y);
         if (fabsf(WRAP(d)) <= 0.5235988f) {
             return 1;
         }
     } else {
-        sceVu0RotMatrixX(&m, &mtx_identity, WRAP(WRAP(p->body->rot.x)));
-        sceVu0RotMatrixZ(&m, &m, WRAP(WRAP(p->body->rot.z)));
-        sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + p->body->rot.y)));
-        v130[0] = 0.0f;
-        v130[1] = 0.0f;
-        v130[2] = u2f(s4->unk_0E);
-        v130[3] = 1.0f;
-        sceVu0ApplyMatrix(v130, &m, v130);
-        sceVu0CopyVector(&ray[0], p->body);
-        sceVu0AddVector(&ray[1], p->body, v130);
-        memset(&res, 0, 0x40);
-        if (MapColl_CapsuleCast(a, &res, ray, idx, 6, 1)) {
+        sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(WRAP(ctl->body->rot.x)));
+        sceVu0RotMatrixZ(&mtx, &mtx, WRAP(WRAP(ctl->body->rot.z)));
+        sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(PI + ctl->body->rot.y)));
+        local[0] = 0.0f;
+        local[1] = 0.0f;
+        local[2] = u2f(node->reach);
+        local[3] = 1.0f;
+        sceVu0ApplyMatrix(local, &mtx, local);
+        sceVu0CopyVector(&ray[0], ctl->body);
+        sceVu0AddVector(&ray[1], ctl->body, local);
+        memset(&hit, 0, 0x40);
+        if (MapColl_CapsuleCast(area, &hit, ray, idx, 6, 1)) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 MapObj_IsActorNear(Vec *center, s32 arg1, f32 r) {
+s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
     Vec pos;
-    Actor *p;
+    Actor *actor;
 
-    r = r * r;
+    radius = radius * radius;
     Player_GetPos(&pos);
-    if (arg1 != 0) {
-        if (Vec_DistSq(&pos, center) <= r) {
+    if (with_y != 0) {
+        if (Vec_DistSq(&pos, center) <= radius) {
             return 1;
         }
     } else {
-        if (Vec_DistSqXZ(&pos, center) <= r) {
+        if (Vec_DistSqXZ(&pos, center) <= radius) {
             return 1;
         }
     }
-    p = ActorList_NextB();
-    if (p != NULL) {
+    actor = ActorList_NextB();
+    if (actor != NULL) {
         do {
-            if (p->id != 0) {
-                Enemy_CopyPosition(p, &pos);
-                if (arg1 != 0) {
-                    if (Vec_DistSq(&pos, center) <= r) {
+            if (actor->id != 0) {
+                Enemy_CopyPosition(actor, &pos);
+                if (with_y != 0) {
+                    if (Vec_DistSq(&pos, center) <= radius) {
                         return 1;
                     }
                 } else {
-                    if (Vec_DistSqXZ(&pos, center) <= r) {
+                    if (Vec_DistSqXZ(&pos, center) <= radius) {
                         return 1;
                     }
                 }
             }
-            p = ActorList_NextTargetable();
-        } while (p != NULL);
+            actor = ActorList_NextTargetable();
+        } while (actor != NULL);
     }
     return 0;
 }

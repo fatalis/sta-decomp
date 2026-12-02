@@ -1,101 +1,103 @@
 #include "game/map_object.h"
 #include "game/player.h"
 
-static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
-    MapObjNode *base = p->nodes;
-    MapObjNode *t = &base[e30->node_index];
+static inline MapObjNode *MapObj_SelNodeInline(
+        MapObjArea *area, MapObjEntry *entry, MapObjState *state) {
+    MapObjNode *nodes = area->nodes;
+    MapObjNode *node = &nodes[entry->node_index];
 
-    if (e->status && t->flags.f.b3) {
-        return &base[t->alternate_node_index];
+    if (state->status && node->flags.f.b3) {
+        return &nodes[node->alternate_node_index];
     }
-    return t;
+    return node;
 }
 
-void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3) {
-    u32 i = (u32)i_in;
-    MapObjEntry *e30;
-    MapObjState *e;
-    MapObjNode *t;
-    s32 st;
+void MapObj_UpdateStatus(MapObjArea *area, s32 idx, f32 dt, f32 unused) {
+    u32 i = (u32)idx;
+    MapObjEntry *entry;
+    MapObjState *state;
+    MapObjNode *node;
+    s32 status;
 
-    e = &p->states[i];
-    e30 = &p->entries[i];
-    t = getT(p, e30, e);
-    st = e->status;
-    switch ((u8)st) {
+    state = &area->states[i];
+    entry = &area->entries[i];
+    node = MapObj_SelNodeInline(area, entry, state);
+    status = state->status;
+    switch ((u8)status) {
     case 0:
-        Trap_SetState(p, dt, i, unused3);
+        MapObj_UpdateIdleAnim(area, dt, i, unused);
         break;
     case 1:
-        if (e->b2) {
+        if (state->anim_playing) {
             break;
         }
-        if (t->flags.f.b7) {
-            e->status = 2;
-            e->timer = 1.0f;
+        if (node->flags.f.b7) {
+            state->status = 2;
+            state->timer = 1.0f;
             break;
         }
-        e->status = 3;
-        e->b20 = 1;
+        state->status = 3;
+        state->finished = 1;
         break;
     case 2:
-        e->timer -= dt;
-        if (e->timer < 0.0f) {
-            e->status = 3;
-            e->b19 = 0;
-            e->b20 = 1;
+        state->timer -= dt;
+        if (state->timer < 0.0f) {
+            state->status = 3;
+            state->visible = 0;
+            state->finished = 1;
             break;
         }
-        e->alpha = e->timer;
+        state->alpha = state->timer;
         break;
     case 3:
-        e->b20 = 1;
+        state->finished = 1;
         break;
     }
 }
 
-void Trap_SetState(MapObjArea *p, f32 dt, u32 i, f32 unused) {
-    MapObjEntry *e30;
-    MapObjState *e;
-    MapObjNode *t;
-    MdlInst **pp;
+void MapObj_UpdateIdleAnim(MapObjArea *area, f32 dt, u32 i, f32 unused) {
+    MapObjEntry *entry;
+    MapObjState *state;
+    MapObjNode *node;
+    MdlInst **handle;
 
-    e30 = &p->entries[i];
-    e = &p->states[i];
-    t = &p->nodes[e30->node_index];
-    if (e->status && t->flags.f.b3) {
-        pp = e->alternate_model;
+    entry = &area->entries[i];
+    state = &area->states[i];
+    node = &area->nodes[entry->node_index];
+    if (state->status && node->flags.f.b3) {
+        handle = state->alternate_model;
     } else {
-        pp = e->model;
+        handle = state->model;
     }
-    if (pp == NULL || *pp == NULL) {
+    if (handle == NULL || *handle == NULL) {
         return;
     }
-    if ((*pp)->res == NULL || *(*pp)->res == NULL || (*(*pp)->res)->motion_count <= 0) {
+    if ((*handle)->res == NULL || *(*handle)->res == NULL || (*(*handle)->res)->motion_count <= 0) {
         return;
     }
-    if (!e->b23 || e30->flags.mode != 2) {
+    if (!state->idle_anim || entry->flags.mode != 2) {
         return;
     }
-    if (e->b2) {
+    if (state->anim_playing) {
         return;
     }
-    e->timer -= dt;
-    if (e->timer <= 0.0f) {
-        MapObj_SetAnimFrame(p, i, 0, 0, 0.0f, 1.0f);
-        e->timer = 1.0f + 2.0f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF));
+    state->timer -= dt;
+    if (state->timer <= 0.0f) {
+        MapObj_SetAnimFrame(area, i, 0, 0, 0.0f, 1.0f);
+        state->timer = 1.0f + 2.0f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF));
     }
 }
 
-void Trap_Attack(
-        MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *t0, s32 t1) {
-    if (t1 != 0) {
-        switch (a3->kind) {
+void MapObj_OnMotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
+        MdlMotionParam *params, s32 starting) {
+    if (starting != 0) {
+        switch (ev->kind) {
         case 0:
-            Attack_PlaySe(a0, a2, a3, t0, t1);
+            Attack_PlaySe(inst, bone, ev, params, starting);
             break;
         case 1:
-            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4->sfx_list, a1, t, a2, a3, t0, t1);
+            Attack_SpawnSfx(
+                    inst, map_obj_event_area->sfx_list, motion, t, bone, ev, params, starting);
             break;
         }
     }

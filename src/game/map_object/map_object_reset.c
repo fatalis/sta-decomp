@@ -2,20 +2,20 @@
 #include "game/model.h"
 #include "game/map_object_records.h"
 
-void MapObj_ResetBones(MapObjArea *p) {
+void MapObj_ResetBones(MapObjArea *area) {
     s32 i;
-    MapObjState *e;
-    MapObjNode *t;
-    MdlInst **m;
+    MapObjState *state;
+    MapObjNode *node;
+    MdlInst **handle;
 
-    for (i = 0; i < p->entry_count; i++) {
-        e = &p->states[i];
-        t = &p->nodes[p->entries[i].node_index];
-        if (e->status && t->flags.f.b3) {
-            m = e->alternate_model;
+    for (i = 0; i < area->entry_count; i++) {
+        state = &area->states[i];
+        node = &area->nodes[area->entries[i].node_index];
+        if (state->status && node->flags.f.b3) {
+            handle = state->alternate_model;
         } else {
-            m = e->model;
+            handle = state->model;
         }
-        Mdl_ResetBones(m);
+        Mdl_ResetBones(handle);
     }
 }
