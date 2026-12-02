@@ -1,6 +1,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/collision.h"
+#include "game/collision_mesh.h"
 #include "sdk/libvu0.h"
 
 s32 Coll_CylinderVsSegment(void *c_in, void *v_in, f32 r, f32 h) {
@@ -200,7 +201,7 @@ s32 Coll_SphereVsTriangle(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, 
     return 0;
 }
 
-s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
+s32 Coll_SweptVsTriangle(CollHit *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
     Vec h;
     Vec hn;
     Vec d;
@@ -268,11 +269,11 @@ s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 tw
     c3.w = 0.0f;
     e3 = sceVu0InnerProduct(&c3, &hn) - sceVu0InnerProduct(&c3, &h);
     if (!(e1 < 0.0f || e2 < 0.0f || e3 < 0.0f) || (e1 < 0.0f && e2 < 0.0f && e3 < 0.0f)) {
-        sceVu0CopyVector(out, &h);
-        *(s32 *)&out->w = 0x3F800000;
-        sceVu0CopyVector(out + 1, n);
+        sceVu0CopyVector(out->contact[0], &h);
+        *(s32 *)&out->contact[0][3] = 0x3F800000;
+        sceVu0CopyVector(out->contact[1], n);
         if (dist) {
-            sceVu0SubVector(&h, p, out);
+            sceVu0SubVector(&h, p, out->contact[0]);
             h.w = 0.0f;
             *dist = sqrtf(sceVu0InnerProduct(&h, &h));
         }

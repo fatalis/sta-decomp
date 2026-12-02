@@ -254,7 +254,7 @@ s32 Coll_SweepRecursive(CollSweepHit *o, CollSegmentPair *p1, CollSegmentPair *p
     return ret;
 }
 
-s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
+s32 Coll_SphereVsPlane(CollSegment *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
     Vec a;
     Vec b;
     Vec c;
@@ -266,27 +266,27 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
     f32 dv;
 
     *d = 0.0f;
-    sceVu0CopyVector(&a, &s->p);
+    sceVu0CopyVector(&a, s->p);
     sceVu0SubVector(&c, p, &a);
-    sceVu0CopyVector(&b, &s->p);
-    b.x += s->v.x * s->v.w;
-    b.y += s->v.y * s->v.w;
-    b.z += s->v.z * s->v.w;
+    sceVu0CopyVector(&b, s->p);
+    b.x += s->d[0] * s->d[3];
+    b.y += s->d[1] * s->d[3];
+    b.z += s->d[2] * s->d[3];
     sceVu0SubVector(&e, p, &b);
     d0 = n->x * c.x + n->y * c.y + n->z * c.z;
     d1 = n->x * e.x + n->y * e.y + n->z * e.z;
-    if (d0 < -s->p.w && d1 < -s->p.w) {
+    if (d0 < -s->p[3] && d1 < -s->p[3]) {
         return 0;
     }
-    if (!(d0 <= s->p.w) && !(d1 <= s->p.w)) {
+    if (!(d0 <= s->p[3]) && !(d1 <= s->p[3])) {
         return 0;
     }
-    pen = s->p.w + d1;
-    dv = n->x * s->v.x + n->y * s->v.y + n->z * s->v.z;
+    pen = s->p[3] + d1;
+    dv = n->x * s->d[0] + n->y * s->d[1] + n->z * s->d[2];
     pen = pen < 0.0f ? 0.0f : pen;
     if (fabsf(dv) < 0.2f) {
         *t = 0.0f;
-        sceVu0ScaleVector(out, n, -s->p.w);
+        sceVu0ScaleVector(out, n, -s->p[3]);
         sceVu0AddVector(out, out, &a);
         *d = pen;
         return 4;
@@ -295,7 +295,7 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
         if (fabsf(d0 - d1) < 1e-05f) {
             *t = 0.0f;
         } else {
-            *t = (fabsf(d0) - s->p.w) / (d1 - d0);
+            *t = (fabsf(d0) - s->p[3]) / (d1 - d0);
         }
         if (*t < 0.0f) {
             *t = 0.0f;
@@ -303,9 +303,9 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
         if (!(*t <= 1.0f)) {
             *t = 1.0f;
         }
-        sceVu0ScaleVector(&b, &s->v, *t * s->v.w);
-        sceVu0AddVector(&b, &b, &s->p);
-        sceVu0ScaleVector(out, n, -s->p.w);
+        sceVu0ScaleVector(&b, s->d, *t * s->d[3]);
+        sceVu0AddVector(&b, &b, s->p);
+        sceVu0ScaleVector(out, n, -s->p[3]);
         sceVu0AddVector(out, out, &b);
         *d = 0.0f;
         return 1;
@@ -314,13 +314,13 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
     if (fabsf(d0) < fabsf(d1)) {
         m = d0;
     }
-    if (fabsf(m) < s->p.w) {
+    if (fabsf(m) < s->p[3]) {
         if (m == d0) {
             d1 = d0 - d1;
             if (fabsf(d1) < 1e-05f) {
                 *t = 0.0f;
             } else {
-                *t = (s->p.w - fabsf(d0)) / d1;
+                *t = (s->p[3] - fabsf(d0)) / d1;
             }
             if (*t < 0.0f) {
                 *t = 0.0f;
@@ -328,13 +328,13 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
             if (!(*t <= 1.0f)) {
                 *t = 1.0f;
             }
-            sceVu0ScaleVector(&b, &s->v, *t * s->v.w);
-            sceVu0AddVector(&b, &b, &s->p);
+            sceVu0ScaleVector(&b, s->d, *t * s->d[3]);
+            sceVu0AddVector(&b, &b, s->p);
             if (d0 < 0.0f) {
-                sceVu0ScaleVector(out, n, -s->p.w);
+                sceVu0ScaleVector(out, n, -s->p[3]);
                 sceVu0AddVector(out, out, &b);
             } else {
-                sceVu0ScaleVector(out, n, s->p.w);
+                sceVu0ScaleVector(out, n, s->p[3]);
                 sceVu0AddVector(out, out, &b);
             }
             *d = pen;
@@ -343,7 +343,7 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
             if (fabsf(d0 - d1) < 1e-05f) {
                 *t = 0.0f;
             } else {
-                *t = (fabsf(d0) - s->p.w) / (d1 - d0);
+                *t = (fabsf(d0) - s->p[3]) / (d1 - d0);
             }
             if (*t < 0.0f) {
                 *t = 0.0f;
@@ -351,13 +351,13 @@ s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d) {
             if (!(*t <= 1.0f)) {
                 *t = 1.0f;
             }
-            sceVu0ScaleVector(&b, &s->v, *t * s->v.w);
-            sceVu0AddVector(&b, &b, &s->p);
+            sceVu0ScaleVector(&b, s->d, *t * s->d[3]);
+            sceVu0AddVector(&b, &b, s->p);
             if (d0 < 0.0f) {
-                sceVu0ScaleVector(out, n, -s->p.w);
+                sceVu0ScaleVector(out, n, -s->p[3]);
                 sceVu0AddVector(out, out, &b);
             } else {
-                sceVu0ScaleVector(out, n, s->p.w);
+                sceVu0ScaleVector(out, n, s->p[3]);
                 sceVu0AddVector(out, out, &b);
             }
             *d = pen;
@@ -377,7 +377,7 @@ static inline f32 clampf(f32 v, f32 lo, f32 hi) {
     return v;
 }
 
-s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
+s32 Coll_CapsuleVsRay(CollSegment *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
     Vec n;
     Vec cr;
     Vec dp;
@@ -410,35 +410,35 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
     f32 dd, x;
     u8 fl;
 
-    sceVu0ScaleVector(&n, d, sceVu0InnerProduct(d, &c->d));
+    sceVu0ScaleVector(&n, d, sceVu0InnerProduct(d, c->d));
     sceVu0SubVector(&n, d, &n);
     sceVu0Normalize(&n, &n);
-    sceVu0OuterProduct(&cr, &n, &c->d);
-    sceVu0SubVector(&dp, p, &c->p);
+    sceVu0OuterProduct(&cr, &n, c->d);
+    sceVu0SubVector(&dp, p, c->p);
     x = sceVu0InnerProduct(&cr, &dp);
     x = x < 0.0f ? -x : x;
-    if (!(x <= c->p.w)) {
+    if (!(x <= c->p[3])) {
         return 0;
     }
     a = sceVu0InnerProduct(&n, d);
-    b = sceVu0InnerProduct(&c->d, d);
+    b = sceVu0InnerProduct(c->d, d);
     s = sceVu0InnerProduct(&n, &dp);
-    dd = sceVu0InnerProduct(&c->d, &dp);
-    if (s < -c->p.w && s + a < -c->p.w) {
+    dd = sceVu0InnerProduct(c->d, &dp);
+    if (s < -c->p[3] && s + a < -c->p[3]) {
         return 0;
     }
-    if (!(s <= c->p.w) && !(s + a <= c->p.w)) {
+    if (!(s <= c->p[3]) && !(s + a <= c->p[3])) {
         return 0;
     }
-    if (dd < -c->p.w && dd + b < -c->p.w) {
+    if (dd < -c->p[3] && dd + b < -c->p[3]) {
         return 0;
     }
-    if (!(dd <= c->d.w + c->p.w) && !(dd + b <= c->d.w + c->p.w)) {
+    if (!(dd <= c->d[3] + c->p[3]) && !(dd + b <= c->d[3] + c->p[3])) {
         return 0;
     }
-    sceVu0SubVector(&e, p, &c->p);
-    a = sceVu0InnerProduct(&c->d, d);
-    b = sceVu0InnerProduct(&e, &c->d);
+    sceVu0SubVector(&e, p, c->p);
+    a = sceVu0InnerProduct(c->d, d);
+    b = sceVu0InnerProduct(&e, c->d);
     s = sceVu0InnerProduct(&e, d);
     dd = sceVu0InnerProduct(d, d);
     fl = 0;
@@ -450,8 +450,8 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
     if (s < 0.0f) {
         x = 0.0f;
         fl |= 1;
-    } else if (!(s <= c->d.w)) {
-        x = c->d.w;
+    } else if (!(s <= c->d[3])) {
+        x = c->d[3];
         fl |= 2;
     }
     if (u < 0.0f) {
@@ -461,24 +461,24 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
         b = 1.0f;
         fl |= 8;
     }
-    sceVu0ScaleVector(&A, &c->d, x);
-    sceVu0AddVector(&P1, &A, &c->p);
+    sceVu0ScaleVector(&A, c->d, x);
+    sceVu0AddVector(&P1, &A, c->p);
     sceVu0ScaleVector(&B, d, b);
     sceVu0AddVector(&P2, &B, p);
     sceVu0SubVector(&D, &P2, &P1);
     if (fl) {
         if (fl & 0xC) {
-            sceVu0SubVector(&t180, &P2, &c->p);
-            dd = sceVu0InnerProduct(&t180, &c->d);
+            sceVu0SubVector(&t180, &P2, c->p);
+            dd = sceVu0InnerProduct(&t180, c->d);
             if (dd < 0.0f) {
                 x = 0.0f;
-            } else if (!(dd <= c->d.w)) {
-                x = c->d.w;
+            } else if (!(dd <= c->d[3])) {
+                x = c->d[3];
             } else {
                 x = dd;
             }
-            sceVu0ScaleVector(&t170, &c->d, x);
-            sceVu0AddVector(&P1, &t170, &c->p);
+            sceVu0ScaleVector(&t170, c->d, x);
+            sceVu0AddVector(&P1, &t170, c->p);
         }
         if (fl & 3) {
             sceVu0SubVector(&t160, &P1, p);
@@ -489,24 +489,24 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
         }
         sceVu0SubVector(&D, &P2, &P1);
     }
-    a = c->p.w;
+    a = c->p[3];
     a *= a;
     if (!(sceVu0InnerProduct(&D, &D) <= a)) {
         return 0;
     }
-    sceVu0ScaleVector(&t110, &c->d, s);
-    sceVu0AddVector(&Q1, &t110, &c->p);
+    sceVu0ScaleVector(&t110, c->d, s);
+    sceVu0AddVector(&Q1, &t110, c->p);
     sceVu0ScaleVector(&t100, d, u);
     sceVu0AddVector(&Q2, &t100, p);
     sceVu0SubVector(&W, &Q2, &Q1);
     s = s - sqrtf(a - sceVu0InnerProduct(&W, &W));
     if (s < 0.0f) {
         s = 0.0f;
-    } else if (!(s <= c->d.w)) {
-        s = c->d.w;
+    } else if (!(s <= c->d[3])) {
+        s = c->d[3];
     }
-    sceVu0ScaleVector(&tD0, &c->d, s);
-    sceVu0AddVector(&Q1, &tD0, &c->p);
+    sceVu0ScaleVector(&tD0, c->d, s);
+    sceVu0AddVector(&Q1, &tD0, c->p);
     sceVu0SubVector(&tF0, &Q1, p);
     x = sceVu0InnerProduct(&tF0, d) / sceVu0InnerProduct(d, d);
     if (x < 0.0f || !(x <= 1.0f)) {
@@ -517,19 +517,19 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
         }
         sceVu0ScaleVector(&tC0, d, x);
         sceVu0AddVector(&Q2, &tC0, p);
-        sceVu0SubVector(&tE0, &Q2, &c->p);
-        s = sceVu0InnerProduct(&tE0, &c->d);
-        sceVu0ScaleVector(&tB0, &c->d, s);
-        sceVu0AddVector(&Q1, &tB0, &c->p);
+        sceVu0SubVector(&tE0, &Q2, c->p);
+        s = sceVu0InnerProduct(&tE0, c->d);
+        sceVu0ScaleVector(&tB0, c->d, s);
+        sceVu0AddVector(&Q1, &tB0, c->p);
         sceVu0SubVector(&W, &Q2, &Q1);
         s = s - sqrtf(a - sceVu0InnerProduct(&W, &W));
         if (s < 0.0f) {
             s = 0.0f;
-        } else if (!(s <= c->d.w)) {
-            s = c->d.w;
+        } else if (!(s <= c->d[3])) {
+            s = c->d[3];
         }
-        sceVu0ScaleVector(&tA0, &c->d, s);
-        sceVu0AddVector(&Q1, &tA0, &c->p);
+        sceVu0ScaleVector(&tA0, c->d, s);
+        sceVu0AddVector(&Q1, &tA0, c->p);
     } else {
         sceVu0ScaleVector(&t90, d, x);
         sceVu0AddVector(&Q2, &t90, p);
@@ -538,7 +538,7 @@ s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out) {
     r1->w = 0.0f;
     sceVu0SubVector(r2, &Q1, &Q2);
     r2->w = 0.0f;
-    *out = s / c->d.w;
+    *out = s / c->d[3];
     return 1;
 }
 

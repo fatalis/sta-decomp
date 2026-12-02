@@ -10,21 +10,7 @@
 #include "game/model.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad[0x1C];
-    u16 x1C;
-} X;
-
-typedef struct {
-    X *x;
-} Y;
-
-typedef struct {
-    Y *y;
-} Mdl;
-
-void Coll_QueryMapCells(CollHit *, Mdl *, s32, u8, s32, s32 *, s32, CollHit *, MapObjArea *, s32);
-s32 Coll_RayVsModel(CollHit *, s32 *, Q2 *, void *, MapObjArea *, s32);
+s32 Coll_RayVsModel(CollHit *, MdlInst *, CollLine *, s32, MapObjArea *, s32);
 
 static inline s32 send(
         MapObjMsg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
@@ -130,8 +116,8 @@ MapPart *MapObj_FindCollider(MapObjArea *arg0, CollHit *arg1) {
     return r;
 }
 
-void MapObj_QueryColliders(
-        MapObjArea *o, CollHit *t, s32 a2, u8 a3, s32 t0, s32 *out, s32 n, CollHit *ents) {
+void MapObj_QueryColliders(MapObjArea *o, CollHit *t, CollSegment *ray, u8 a3, s32 t0, s32 *out,
+        s32 n, CollHit *ents) {
     s32 j;
     s32 cnt;
     s32 got;
@@ -140,12 +126,12 @@ void MapObj_QueryColliders(
     MapObjState *e;
     MapObjEntry *c;
     MapObjNode *d;
-    Mdl **pp;
-    X *x;
+    MdlInst **pp;
+    MdlRes *res;
 
     cnt = 0;
     if (o->flags.f.b0) {
-        Coll_QueryMapCells(t, (Mdl *)*o->part_states->model, a2, a3, t0, &cnt, n, ents, o, 0);
+        Coll_QueryMapCells(t, *o->part_states->model, ray, a3, t0, &cnt, n, ents, o, 0);
         for (j = 0; j < n; j++) {
             ents[j].object = o;
         }
@@ -163,14 +149,14 @@ void MapObj_QueryColliders(
                 d = &o->nodes[c->node_index];
                 if (!(e->status) && !e->b20 && e->b19) {
                     pp = e->model;
-                    x = **(X ***)*pp;
+                    res = *(*pp)->res;
                     got = 0;
-                    if (x->x1C) {
+                    if (res->hitg_count) {
                         if (t->group_counts) {
-                            Coll_QueryMapCells(&buf, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
+                            Coll_QueryMapCells(&buf, *pp, ray, a3, t0, &got, n - cnt, &ents[cnt], 0,
                                     d->draw_mode.blend.skip_mesh_0);
                         } else {
-                            Coll_QueryMapCells(t, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
+                            Coll_QueryMapCells(t, *pp, ray, a3, t0, &got, n - cnt, &ents[cnt], 0,
                                     d->draw_mode.blend.skip_mesh_0);
                             if (t->group_counts) {
                                 t->object = o;
@@ -198,11 +184,11 @@ void MapColl_ClampIndex(MapObjArea *a, CollHit *b, CollSegment *c, u8 d, s32 e) 
     if (e < -1) {
         e = -1;
     }
-    MapObj_QueryColliders(a, b, (s32)c, d, e, NULL, 0, NULL);
+    MapObj_QueryColliders(a, b, c, d, e, NULL, 0, NULL);
 }
 
-s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags) {
-    Q2 buf;
+s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, CollLine *src, s32 mask, s32 flags) {
+    CollLine buf;
     s32 i;
     MapObjState *e;
     MapObjEntry *s;
@@ -218,7 +204,7 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
     if (src == NULL) {
         return 0;
     }
-    if (a3 == NULL) {
+    if (mask == 0) {
         return 0;
     }
     if (flags == 0) {
@@ -230,8 +216,8 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
     buf = *src;
     f = flags;
     if (f & 1) {
-        if (Coll_RayVsModel(h, (s32 *)*o->part_states->model, &buf, a3, o, 0)) {
-            sceVu0CopyVector(&buf.v[1], h);
+        if (Coll_RayVsModel(h, *o->part_states->model, &buf, mask, o, 0)) {
+            sceVu0CopyVector(buf.end, h->contact[0]);
             h->object = o;
             if (f & 4) {
                 return 1;
@@ -257,8 +243,8 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags
         if (!e->b19) {
             continue;
         }
-        if (Coll_RayVsModel(h, *e->model, &buf, a3, 0, t->draw_mode.blend.skip_mesh_0)) {
-            sceVu0CopyVector(&buf.v[1], h);
+        if (Coll_RayVsModel(h, *e->model, &buf, mask, 0, t->draw_mode.blend.skip_mesh_0)) {
+            sceVu0CopyVector(buf.end, h->contact[0]);
             h->object = o;
             h->state = e;
             h->entry = s;

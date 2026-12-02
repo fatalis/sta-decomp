@@ -17,11 +17,6 @@ typedef struct {
     u16 scale[3];
 } MapTransform;
 
-typedef union {
-    u128 q[2];
-    Vec v[2];
-} Q2;
-
 /* The area being streamed in, as Map_StreamGetResult reports it: state is the request state
    (Res_GetState). */
 typedef struct {
@@ -116,6 +111,6 @@ MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
 extern u32 sound_sbss_002022B8;
 
 s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2);
-s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, Q2 *src, void *a3, s32 flags);
+s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, CollLine *src, s32 mask, s32 flags);
 u16 Map_GetGlowIndex(s32 id, s32 key);
 #endif

@@ -4,14 +4,6 @@
 #include "game/data.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    Vec a;
-    Vec b;
-    u8 p20[0x20];
-} Res;
-
-s32 Coll_TestTriangle(void *, void *, void *, void *, void *, s32, s32);
-
 s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
     CollBounds *bx;
@@ -31,7 +23,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
     Vec D;
     Vec C;
     Vec S[2];
-    Res res;
+    CollHit res;
     Vec tri[3];
     Vec *v;
 
@@ -81,7 +73,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
             if (flag && !Coll_RayVsAabb(&C, &D, ray->p[3], bx)) {
                 continue;
             }
-            e = q4 + it->vertexOffset;
+            e = q4 + it->vertex_offset;
             t = (CollMeshVertex *)(e + 0x20);
             if (e[0xC] & 1) {
                 c0 = 1;
@@ -92,7 +84,7 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
             tri[1].w = 1.0f;
             sceVu0ApplyMatrix(&tri[0], m, &tri[0]);
             sceVu0ApplyMatrix(&tri[1], m, &tri[1]);
-            for (i = 0; i < it->vertexCount - 2; i++, t++) {
+            for (i = 0; i < it->vertex_count - 2; i++, t++) {
                 v = &tri[(i + 2) % 3];
                 sceVu0CopyVector(v, t);
                 v->w = 1.0f;
@@ -100,12 +92,10 @@ s32 Coll_RayVsMesh(CollHit *out, s32 *h, s32 base, CollSegment *ray, Mtx *m, u8 
                 if (game_settings.only_triangle != -1 && i != game_settings.only_triangle) {
                     continue;
                 }
-                if (Coll_TestTriangle((void *)(&res), (void *)(ray), (void *)(tri), (void *)(t),
-                            (void *)(m), i, c0) &&
-                        res.a.w < best) {
-                    best = res.a.w;
-                    sceVu0CopyVector(out->contact[0], &res.a);
-                    sceVu0CopyVector(out->contact[1], &res.b);
+                if (Coll_TestTriangle(&res, ray, tri, t, m, i, c0) && res.contact[0][3] < best) {
+                    best = res.contact[0][3];
+                    sceVu0CopyVector(out->contact[0], res.contact[0]);
+                    sceVu0CopyVector(out->contact[1], res.contact[1]);
                     out->group_counts = q0;
                     ret = 1;
                     out->strip = it;
@@ -125,7 +115,7 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
     Mtx m210;
     Vec CD[2];
     Vec S[2];
-    Vec hit[4];
+    CollHit hit;
     Vec t[3];
     Vec v150;
     s32 x29C;
@@ -195,13 +185,13 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVec
                                     sceVu0ApplyMatrix(&v150, &m210, s2 + 0x10);
                                     sceVu0Normalize(&v150, &v150);
                                     v150.w = 0.0f;
-                                    if (Coll_SweptVsTriangle((Vec *)(&hit[0]), (Vec *)(&S[0]),
-                                                (Vec *)(&S[1]), (Vec *)(t), (Vec *)(&v150), k, f2,
+                                    if (Coll_SweptVsTriangle(&hit, (Vec *)(&S[0]), (Vec *)(&S[1]),
+                                                (Vec *)(t), (Vec *)(&v150), k, f2,
                                                 (f32 *)(&x29C))) {
-                                        sceVu0CopyVector(&S[1], &hit[0]);
+                                        sceVu0CopyVector(&S[1], hit.contact[0]);
                                         S[1].w = 1.0f;
-                                        sceVu0CopyVector(out->contact[0], &hit[0]);
-                                        sceVu0CopyVector(out->contact[1], &hit[1]);
+                                        sceVu0CopyVector(out->contact[0], hit.contact[0]);
+                                        sceVu0CopyVector(out->contact[1], hit.contact[1]);
                                         out->group_counts = h;
                                         ret = 1;
                                         out->strip = (CollMeshStrip *)s4;

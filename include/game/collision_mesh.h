@@ -14,11 +14,22 @@ enum {
     MESH_HEADER_WORDS = 20
 };
 
+/* The block a mesh's MESH_COUNTS offset (a model hit group's hitg_offset) points at: how many
+   strips each of the eight groups has, and each group's bounding sphere (w: the radius). */
 typedef struct {
-    u16 vertexCount;
-    u16 pad02;
-    s32 vertexOffset;
-    u8 pad08[0x18];
+    u16 strip_counts[8];
+    u8 pad_10[0x10];
+    Vec spheres[8];
+} CollMeshGroups;
+
+/* A triangle strip of a group: its vertex count, where its vertex data starts (from
+   MESH_VERTICES), and its bounding sphere (w: the radius). */
+typedef struct {
+    u16 vertex_count;
+    u16 pad_02;
+    s32 vertex_offset;
+    u8 pad_08[8];
+    Vec sphere;
 } CollMeshStrip;
 
 /* A mesh vertex record; the byte after the position holds the surface flags. */
@@ -28,9 +39,9 @@ typedef struct {
     u8 unk_0C_4 : 4;
     u8 unk_0D_0 : 3; /* Player_UpdateSlide tests 1 with type 12 or 13 */
     u8 unk_0D_3 : 5;
-    u8 pad_0E[2];
+    s16 hit_frame; /* frame_counter - 1 when a collision test last hit this triangle */
     Vec normal;
-    u8 pad_20[0x10];
+    Vec unk_20;
 } CollMeshVertex;
 
 /* What a collision query hit: the contact, the mesh triangle, and the area, placed object and
@@ -53,4 +64,9 @@ s32 Coll_CapsuleVsMesh(
         CollHit *, CollMeshOffsets, u8 *, CollisionVector, CollisionVector, Mtx *, u8, u8);
 s32 Coll_SphereVsMesh(CollHit *, CollMeshOffsets, u8 *, CollisionVector, Mtx *, u8, u8);
 s32 Coll_RayVsMesh(CollHit *out, s32 *mesh, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 flag);
+void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, s32 mode,
+        s32 *count, s32 max, CollHit *list, MapObjArea *area, s32 skip);
+s32 Coll_SweptVsTriangle(CollHit *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist);
+s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *vertex, Mtx *m,
+        s32 idx, s32 flag);
 #endif

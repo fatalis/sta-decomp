@@ -5,11 +5,6 @@
 #include "common.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    Vec p;
-    Vec v;
-} Sph;
-
 /* An axis-aligned box: a collision mesh's, a strip group's or a strip's bounds. */
 typedef struct {
     Vec min;
@@ -75,13 +70,12 @@ s32 Coll_SphereVsTriangle(Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 f32 Vec_DistB(Vec *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s32 Coll_BoxOverlap(Vec *p0, Vec *p1, CollBounds *box, Mtx *mtx);
-s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
+s32 Coll_CapsuleVsRay(CollSegment *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
 void Seg_Init(CollSegment *seg, Vec *from, Vec *to, f32 radius);
 s32 Coll_RayVsAabb(Vec *a, Vec *b, f32 r, CollBounds *box);
-s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
+s32 Coll_SphereVsPlane(CollSegment *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
 void Coll_SweepCapsules(CollSweepHit *t, CollCapsuleEnd *a1, CollCapsuleEnd *a2, CollCapsuleEnd *b1,
         CollCapsuleEnd *b2, f32 f);
-s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist);
 void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2);
 extern s32 coll_sweep_segments_init_sbss_00201F24;
 /* Functions the game's units call across files. */

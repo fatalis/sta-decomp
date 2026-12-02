@@ -86,7 +86,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
             if (checkBounds && !sphereOverlapsBounds(&localCenter, stripBounds, radius)) {
                 continue;
             }
-            vertices = vertexData + strip->vertexOffset;
+            vertices = vertexData + strip->vertex_offset;
             vertex = (CollMeshVertex *)(vertices + 0x20);
             if (vertices[0xC] & 1) {
                 flags = 1;
@@ -97,7 +97,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
             triangle[1].w = 1.0f;
             sceVu0ApplyMatrix(&triangle[0], transform, &triangle[0]);
             sceVu0ApplyMatrix(&triangle[1], transform, &triangle[1]);
-            for (triangleIndex = 0; triangleIndex < strip->vertexCount - 2;
+            for (triangleIndex = 0; triangleIndex < strip->vertex_count - 2;
                     triangleIndex++, vertex++) {
                 corner = &triangle[(triangleIndex + 2) % 3];
                 sceVu0CopyVector(corner, &vertex->x);

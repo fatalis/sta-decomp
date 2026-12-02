@@ -983,8 +983,7 @@ void ItemObj_DropToGround(MapObjArea **arg0, Obj3D *obj, MapObjArea *unused2) {
         MapObjArea **p = map_areas[side];
 
         if (p != 0) {
-            MapColl_RayVsObjects(
-                    (void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
+            MapColl_RayVsObjects(*p, (void *)(&res), (void *)(&ray), 6, 3);
             if (res.hit != 0) {
                 break;
             }
@@ -1021,8 +1020,7 @@ s32 ItemObj_FindGround(MapObjArea **arg0, f32 *pos, f32 *out) {
         MapObjArea **p = map_areas[side];
 
         if (p != 0) {
-            MapColl_RayVsObjects(
-                    (void *)(*p), (void *)(&res), (void *)(&ray), (void *)(6), (s32)(3));
+            MapColl_RayVsObjects(*p, (void *)(&res), (void *)(&ray), 6, 3);
             if (res.hit != 0) {
                 *out = res.x4;
                 return 1;
