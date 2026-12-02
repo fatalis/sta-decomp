@@ -353,7 +353,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
     case MENU_EV_IDLE:
         cursor = dbitem_page.cursor;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;

@@ -554,7 +554,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         }
     } else if (ev->buttons & 0x4000) {
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         ev->menu = MENU_STATUS;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;

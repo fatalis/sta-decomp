@@ -310,7 +310,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
     buttons = ev->buttons;
     if (buttons & 0x2000) {
         Snd_StopAll();
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         ev->dialog = 2;
         ev->modal = 0;
         option_menu.page = 5;
@@ -752,7 +752,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
 
             return;
         } else if (buttons & 0x4000) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             option_menu.time = 0.0f;
             option_menu.page = 5;
             if (option_list_mode == 0) {

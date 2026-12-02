@@ -171,13 +171,13 @@ static void Databook_Update(MenuEvent *ev) {
             ev->menu = databook_tab_menus[cur];
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else if (ev->buttons & 0x4000) {
             UiAnim_SetVisible(3, 0, 1);
             ev->menu = MENU_STATUS;
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else {
             if (ev->buttons & 0x10) {
                 next = cur - 1;

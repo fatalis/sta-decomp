@@ -108,7 +108,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     s32 next = pause_menu_state.cursor;
 
     if (ev->buttons & 0x2000) {
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         switch (pause_menu_state.cursor) {
         case 0:
             ev->menu = MENU_ITEMS;

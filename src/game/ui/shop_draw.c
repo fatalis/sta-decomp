@@ -514,7 +514,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
             UiProc_SetRedTable(0, 0);
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->buttons = 0;
         }
     }

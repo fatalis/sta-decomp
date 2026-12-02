@@ -211,7 +211,7 @@ static void DbChar_Update(MenuEvent *ev) {
         cur = dbchar_cursor[0];
         next = cur;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;

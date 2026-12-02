@@ -337,7 +337,7 @@ static void DbMap_Update(MenuEvent *ev) {
         next = cur;
         if (ev->buttons & 0x4000) {
             UiProc_SetMarkedKeys(-2, -2);
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;

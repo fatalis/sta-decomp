@@ -205,7 +205,7 @@ static void Title_ConfirmStartAnyway(MenuEvent *ev) {
         title_sbss_00202258 = -5;
         title_card_check_step = 99;
         ev->dialog = 2;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     } else if (ev->buttons & 0x4000) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         title_sbss_00202250 = 0;
@@ -381,7 +381,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
             case 0:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     title_exit.flags.f.b1 = 1;
-                    Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 7;
                     title_menu.state = 2;
                 }
@@ -389,7 +389,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
                 break;
             case 1:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
-                    Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 9;
                     title_menu.state = 2;
                     Option_SetFirstSetup(1);

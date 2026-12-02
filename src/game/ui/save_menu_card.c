@@ -170,7 +170,7 @@ void SaveMenu_ConfirmQuit(MenuEvent *ev) {
         ev->event = MENU_EV_LEAVE;
         save_card_menu.alpha = 128.0f;
         ev->dialog = 2;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     } else if (buttons & 0x4000) {
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);

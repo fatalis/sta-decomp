@@ -98,7 +98,7 @@ void PressStart_Update(MenuEvent *ev) {
         }
     } else {
         if (!(press_start_time <= 100.0f) && (ev->buttons & 0x6008)) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;
@@ -111,7 +111,7 @@ void PressStart_Update(MenuEvent *ev) {
         }
 
         if (ev->buttons & 0x6008) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;

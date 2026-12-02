@@ -372,7 +372,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     }
 }
 
@@ -739,7 +739,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MenuStack_Pop();
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;

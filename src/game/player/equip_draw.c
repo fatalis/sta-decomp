@@ -329,7 +329,7 @@ static void Equip_Update(MenuEvent *ev) {
             UiAnim_SetVisible(equip_menu_slot, 0, 1);
             UiProc_SetMarkedKeys(-2, -2);
             UiProc_SetRedTable(0, 0);
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->buttons = 0;
         }
     }

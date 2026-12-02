@@ -679,7 +679,7 @@ void Player_AddHp(s32 amount) {
 
         if (pd->summary.hp <= 0) {
             Menu_Request(MENU_NONE);
-            Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, SE_VOLUME_MAX);
+            Snd_PlaySe((u32)Rand_Next() % 3 + SE_PLAYER_DEATH, SE_VOLUME_MAX);
             ctl->death_time = 0;
             ctl->dead = 1;
         }
