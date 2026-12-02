@@ -13,7 +13,7 @@ static void DbChar_Update(MenuEvent *arg0);
 
 /* .bss */
 s32 databook_char_update_wrap_bss_004A13E0[0x4];
-u8 db_char_proc_draw_info_bss_004A13A0[0x40];
+UiElem db_char_proc_draw_info_bss_004A13A0;
 s32 databook_char_update_wrap_bss_004A11A0[0x80];
 s32 databook_char_update_wrap_sbss_0020218C;
 s32 db_char_proc_draw_info_sbss_00202188;
@@ -78,12 +78,12 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     case 0:
         switch (mode) {
         case 10001:
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->x = o->left;
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->y = o->top;
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_x = 1.25f;
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->color.w = 0x80FFFFFF;
-            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_y = 1.25f;
-            Ui_DrawWindow((UiElem *)db_char_proc_draw_info_bss_004A13A0);
+            db_char_proc_draw_info_bss_004A13A0.x = o->left;
+            db_char_proc_draw_info_bss_004A13A0.y = o->top;
+            db_char_proc_draw_info_bss_004A13A0.scale_x = 1.25f;
+            db_char_proc_draw_info_bss_004A13A0.color.w = 0x80FFFFFF;
+            db_char_proc_draw_info_bss_004A13A0.scale_y = 1.25f;
+            Ui_DrawWindow(&db_char_proc_draw_info_bss_004A13A0);
             break;
         }
         break;

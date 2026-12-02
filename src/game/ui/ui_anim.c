@@ -273,7 +273,7 @@ static void UiAnim_Draw(UiAnimDraw *s) {
     if (s == 0) {
         return;
     }
-    l = ((UiList **)MenuLayout_Get(s->layout))[s->list];
+    l = MenuLayout_Get(s->layout)->lists[s->list];
     base = MenuLayout_GetGroups(s->layout);
     keys = s->keys;
     t = s->t;
