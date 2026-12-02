@@ -94,8 +94,8 @@ static void Storage_Update(MenuEvent *arg0) {
             var_s0 = 0;
         }
     } else if (temp_v1 & 0x2000) {
-        shop_draw_bss_004A3320.page = var_s0 + 1;
-        arg0->menu_arg = shop_draw_bss_004A3320.page;
+        shop_screen.page = var_s0 + 1;
+        arg0->menu_arg = shop_screen.page;
         arg0->menu = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
@@ -108,8 +108,8 @@ static void Storage_Update(MenuEvent *arg0) {
         arg0->menu = 0x12;
         arg0->buttons = 0;
         arg0->event = 0x1A;
-        Shop_ResetPrices();
-        Shop_RecalcPrices();
+        Shop_ClearNewMarksIfShown();
+        Shop_ClearNewMarks();
         Snd_PlaySe(0x65, arg0->se_volume);
     }
     if (UiAnim_SetTarget(0, 0, storage_draw_bss_004A4350[0]) != 0) {

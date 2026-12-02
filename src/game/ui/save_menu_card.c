@@ -4,59 +4,60 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 
-static inline s32 start_SaveMenu_Load(MenuEvent *o, s32 r) {
-    if (r == 1) {
-        MenuDialog_Init(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuDialog_Open(&save_menu_bss_004A1020);
-        o->dialog = 1;
-        o->modal = 1;
-        option_bss_004A1050.unk_4 = 0;
-        option_bss_004A1050.step = 0;
+static inline s32 LoadMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
+    if (status == 1) {
+        MenuDialog_Init(&load_card_dialog, 0x79, 2, LoadMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Open(&load_card_dialog);
+        ev->dialog = 1;
+        ev->modal = 1;
+        load_card_menu.unk_4 = 0;
+        load_card_menu.step = 0;
         return 1;
     }
     return 0;
 }
 
-void SaveMenu_Load(MenuEvent *ev) {
-    s32 s = 0;
-    CardFiles buf = { 0 };
-    s32 n;
-    s32 r;
+void LoadMenu_ScanCard(MenuEvent *ev) {
+    s32 status = 0;
+    CardFiles files = { 0 };
+    s32 port;
+    s32 kind;
 
-    n = SaveSys_GetPort();
-    r = SaveSys_GetCurCardKind();
-    SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
-    SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
-    if (start_SaveMenu_Load(ev, r)) {
+    port = SaveSys_GetPort();
+    kind = SaveSys_GetCurCardKind();
+    LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
+    LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
+    if (LoadMenu_CheckRemovedInline(ev, kind)) {
         return;
     }
-    switch (option_bss_004A1050.step) {
+    switch (load_card_menu.step) {
     case 0:
         if (SaveSys_StartScan(0, 0) == 0) {
-            Save_BuildOptions(&card_options[n]);
+            Save_BuildOptions(&card_options[port]);
             memset(Save_GetSlotInfo(0), 0, 8);
-            option_bss_004A1050.step++;
+            load_card_menu.step++;
         }
         break;
     case 1:
-        SaveSys_GetRequest(&s);
-        if (s == 0) {
-            option_bss_004A1050.step++;
+        SaveSys_GetRequest(&status);
+        if (status == 0) {
+            load_card_menu.step++;
         }
-        start_SaveMenu_Load(ev, s);
+        LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 2:
-        SaveSys_GetFileStates(&buf);
-        if ((buf.slots[0] == 1) | (buf.slots[1] == 1) | (buf.slots[2] == 1) | (buf.slots[3] == 1) |
-                (buf.slots[4] == 1) | (buf.slots[5] == 1) | (buf.slots[6] == 1)) {
-            if (buf.sys[3] == 1) {
-                if (SaveSys_StartReadFile(-1, &card_options[n], sizeof(SaveOptions)) != -1) {
-                    option_bss_004A1050.step++;
+        SaveSys_GetFileStates(&files);
+        if ((files.slots[0] == 1) | (files.slots[1] == 1) | (files.slots[2] == 1) |
+                (files.slots[3] == 1) | (files.slots[4] == 1) | (files.slots[5] == 1) |
+                (files.slots[6] == 1)) {
+            if (files.sys[3] == 1) {
+                if (SaveSys_StartReadFile(-1, &card_options[port], sizeof(SaveOptions)) != -1) {
+                    load_card_menu.step++;
                 }
             } else {
-                option_bss_004A1050.unk_4 = 0;
-                option_bss_004A1050.step = 0;
-                option_bss_004A1050.alpha = 128.0f;
+                load_card_menu.unk_4 = 0;
+                load_card_menu.step = 0;
+                load_card_menu.alpha = 128.0f;
                 MenuStack_Push(9);
                 ev->menu = 0xB;
                 ev->buttons = 0;
@@ -64,49 +65,49 @@ void SaveMenu_Load(MenuEvent *ev) {
                 ev->dialog = 2;
             }
         } else {
-            MenuDialog_Init(&save_menu_bss_004A1020, 0x78, 2, SaveMenu_CheckCard, 0, 1.0f);
-            MenuDialog_Open(&save_menu_bss_004A1020);
-            option_bss_004A1050.unk_4 = 0;
-            option_bss_004A1050.step = 0;
+            MenuDialog_Init(&load_card_dialog, 0x78, 2, LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
+            MenuDialog_Open(&load_card_dialog);
+            load_card_menu.unk_4 = 0;
+            load_card_menu.step = 0;
         }
         break;
     case 3:
         do {
             SaveSys_Update();
-            SaveSys_GetRequest(&s);
-        } while (s == 2);
-        if (s == 0) {
-            option_bss_004A1050.step++;
+            SaveSys_GetRequest(&status);
+        } while (status == 2);
+        if (status == 0) {
+            load_card_menu.step++;
         }
-        start_SaveMenu_Load(ev, s);
+        LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 4:
-        SaveSys_GetFileStates(&buf);
-        if (buf.slots[7] == 1) {
+        SaveSys_GetFileStates(&files);
+        if (files.slots[7] == 1) {
             if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 0xF0) != -1) {
-                option_bss_004A1050.step++;
+                load_card_menu.step++;
             } else {
-                option_bss_004A1050.step = 0;
+                load_card_menu.step = 0;
             }
         } else {
-            option_bss_004A1050.step++;
-            option_bss_004A1050.step++;
+            load_card_menu.step++;
+            load_card_menu.step++;
         }
         break;
     case 5:
         do {
             SaveSys_Update();
-            SaveSys_GetRequest(&s);
-        } while (s == 2);
-        if (s == 0) {
-            option_bss_004A1050.step++;
+            SaveSys_GetRequest(&status);
+        } while (status == 2);
+        if (status == 0) {
+            load_card_menu.step++;
         }
-        start_SaveMenu_Load(ev, s);
+        LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 6:
-        option_bss_004A1050.step++;
-        option_bss_004A1050.alpha = 128.0f;
-        option_bss_004A1050.unk_4 = 0;
+        load_card_menu.step++;
+        load_card_menu.alpha = 128.0f;
+        load_card_menu.unk_4 = 0;
         MenuStack_Push(9);
         ev->menu = 0xB;
         ev->buttons = 0;
@@ -115,63 +116,50 @@ void SaveMenu_Load(MenuEvent *ev) {
         break;
     case 7:
         if (ev->event == 0x1E) {
-            option_bss_004A1050.step = 0;
+            load_card_menu.step = 0;
         }
         break;
     }
 }
 
-static inline s32 start_SaveMenu_CheckCard(MenuEvent *o, s32 r) {
-    if (r == 1) {
-        MenuDialog_Init(&save_menu_bss_004A1020, 0x79, 2, SaveMenu_Retry, 0, 1.0f);
-        MenuDialog_Open(&save_menu_bss_004A1020);
-        o->dialog = 1;
-        o->modal = 1;
-        option_bss_004A1050.unk_4 = 0;
-        option_bss_004A1050.step = 0;
-        return 1;
-    }
-    return 0;
-}
+void LoadMenu_CloseNoticeCheckCard(MenuEvent *ev) {
+    s32 kind;
 
-void SaveMenu_CheckCard(MenuEvent *ev) {
-    s32 r;
-
-    SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
-    SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
-    r = SaveSys_GetCurCardKind();
-    SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
-    SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
-    if (!start_SaveMenu_CheckCard(ev, r) && (ev->buttons & 0x2000)) {
+    LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
+    LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
+    kind = SaveSys_GetCurCardKind();
+    LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
+    LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
+    if (!LoadMenu_CheckRemovedInline(ev, kind) && (ev->buttons & 0x2000)) {
         ev->dialog = 2;
     }
 }
 
-void SaveMenu_Retry(MenuEvent *ev) {
-    SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
-    SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
+void LoadMenu_CloseNotice(MenuEvent *ev) {
+    LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
+    LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
         Snd_PlaySe(0x67, ev->se_volume);
     }
 }
 
-void SaveMenu_UpdateCardFlags(s32 a0, Flags8 *f) {
-    switch (SaveSys_GetCardKind(a0)) {
+void LoadMenu_UpdatePortFlags(s32 port, Flags8 *flags) {
+    switch (SaveSys_GetCardKind(port)) {
     case 0:
-        f->f.b0 = 1;
-        f->f.b1 = 1;
-        f->f.b2 = 1;
+        flags->f.b0 = 1;
+        flags->f.b1 = 1;
+        flags->f.b2 = 1;
         break;
     case 1:
-        f->f.b0 = 0;
-        f->f.b1 = 0;
-        f->f.b2 = 0;
+        flags->f.b0 = 0;
+        flags->f.b1 = 0;
+        flags->f.b2 = 0;
         break;
     case 2:
-        f->f.b0 = 1;
-        f->f.b1 = 0;
-        f->f.b2 = 0;
+        flags->f.b0 = 1;
+        flags->f.b1 = 0;
+        flags->f.b2 = 0;
         break;
     case 3:
         break;

@@ -4,111 +4,109 @@
 #include "game/sound.h"
 #include "game/map.h"
 
-static void Databook_Update(MenuEvent *arg0);
-static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
+static void Databook_Update(MenuEvent *ev);
+static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
-/* .data */
-/* .rodata */
-const char databook_rodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char db_empty_text[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
-UiAnimKey databook_data_001F2E00[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+UiAnimKey databook_tab_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimDraw databook_data_001F2E40 = { 0, 5, 0, databook_data_001F2E00, 7, -3.0f, 0, 0 };
-s32 databook_data_001F2E60[0x4] = { 0, 1, 2, 0 };
-MsgTable **databook_sbss_00202180;
-ItemList *databook_sbss_0020217C;
-ItemList **databook_sbss_00202178;
-s16 *databook_sbss_00202174;
-s16 **databook_sbss_00202170;
-DbMapStat **databook_sbss_0020216C;
-DbCharTable **databook_sbss_00202168;
-TextTable **databook_sbss_00202164;
-TextTable **databook_sbss_00202160;
-TextTable **databook_sbss_0020215C;
-MemPool *volatile databook_sbss_00202158;
-s32 databook_sbss_00202154;
+UiAnimDraw databook_tab_draw = { 0, 5, 0, databook_tab_keys, 7, -3.0f, 0, 0 };
+s32 databook_tab_ids[0x4] = { 0, 1, 2, 0 };
+MsgTable **help_txm;
+ItemList *item_menu_lists;
+ItemList **itemmenu_tbl;
+s16 *item_sort_order;
+s16 **itemsort_tbl;
+DbMapStat **dbmap_sta;
+DbCharTable **dbchar_sta;
+TextTable **dbchar_txm;
+TextTable **dbitem_txm;
+TextTable **dbmap_txm;
+MemPool *volatile databook_pool;
+s32 databook_tab;
 
-static inline const char *help_text(s32 id) {
+static inline const char *Msg_GetTextInline(s32 id) {
     u32 i;
-    MsgEntry *e;
-    MsgTable *t;
+    MsgEntry *entry;
+    MsgTable *table;
 
-    t = *databook_sbss_00202180;
-    if (t == NULL) {
+    table = *help_txm;
+    if (table == NULL) {
         return NULL;
     }
-    for (e = t->entries, i = 0; i < t->hdr.count; i++, e++) {
-        if (e->id == id) {
-            return (const char *)t + e->text;
+    for (entry = table->entries, i = 0; i < table->hdr.count; i++, entry++) {
+        if (entry->id == id) {
+            return (const char *)table + entry->text;
         }
     }
     return NULL;
 }
 
-static inline TextTable *dbmap_table(void) {
-    if (databook_sbss_0020215C != NULL) {
-        return *databook_sbss_0020215C;
+static inline TextTable *DbMap_GetTableInline(void) {
+    if (dbmap_txm != NULL) {
+        return *dbmap_txm;
     }
     return NULL;
 }
 
-static inline TextTable *dbchar_table(void) {
-    if (databook_sbss_00202164 != NULL) {
-        return *databook_sbss_00202164;
+static inline TextTable *DbChar_GetTableInline(void) {
+    if (dbchar_txm != NULL) {
+        return *dbchar_txm;
     }
     return NULL;
 }
 
-static inline char *entry_name(TextTable *t, s32 id) {
-    TextEntry *e;
+static inline char *DbTable_GetNameInline(TextTable *table, s32 id) {
+    TextEntry *entry;
     u32 i;
 
-    if (t == NULL) {
-        return (char *)databook_rodata_001FD268;
+    if (table == NULL) {
+        return (char *)db_empty_text;
     }
-    e = t->entries;
-    for (i = 0; i < t->hdr.count; i++, e++) {
-        if (e->id == id) {
-            return (char *)t + e->name;
+    entry = table->entries;
+    for (i = 0; i < table->hdr.count; i++, entry++) {
+        if (entry->id == id) {
+            return (char *)table + entry->name;
         }
     }
-    return (char *)databook_rodata_001FD268;
+    return (char *)db_empty_text;
 }
 
-static inline char *entry_text(TextTable *t, s32 id) {
-    TextEntry *e;
+static inline char *DbTable_GetTextInline(TextTable *table, s32 id) {
+    TextEntry *entry;
     u32 i;
 
-    if (t == NULL) {
-        return (char *)databook_rodata_001FD268;
+    if (table == NULL) {
+        return (char *)db_empty_text;
     }
-    e = t->entries;
-    for (i = 0; i < t->hdr.count; i++, e++) {
-        if (e->id == id) {
-            return (char *)t + e->text;
+    entry = table->entries;
+    for (i = 0; i < table->hdr.count; i++, entry++) {
+        if (entry->id == id) {
+            return (char *)table + entry->text;
         }
     }
-    return (char *)databook_rodata_001FD268;
+    return (char *)db_empty_text;
 }
 
-void Databook_Draw(MenuEvent *o) {
-    UiColor col;
+void Databook_Draw(MenuEvent *ev) {
+    UiColor color;
 
     Menu_ShowSwingLists(4);
-    if (o->menu == 0x18) {
-        databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -0.02f, 3.5f);
+    if (ev->menu == 0x18) {
+        databook_angle = Approachf(databook_angle, -0.02f, 3.5f);
     } else {
-        databook_sdata_00201D30 = Approachf(databook_sdata_00201D30, -2.99f, 3.5f);
+        databook_angle = Approachf(databook_angle, -2.99f, 3.5f);
     }
-    if (!(databook_sdata_00201D30 <= -2.99f)) {
-        col.w = 0x80FFFFFF;
-        if (databook_sbss_00202154 >= 0) {
-            Text_Draw(622.0f, 17.0f, help_text(databook_sbss_00202154 + 0x1E), 2, col, 1.0f);
+    if (!(databook_angle <= -2.99f)) {
+        color.w = 0x80FFFFFF;
+        if (databook_tab >= 0) {
+            Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + 0x1E), 2, color, 1.0f);
         }
         UiAnim_UpdateAll();
     }
-    Menu_DrawFrame(databook_sdata_00201D30, 1, 3, databook_sbss_00202154);
+    Menu_DrawFrame(databook_angle, 1, 3, databook_tab);
 }
 
 void Databook_UpdateWrap(MenuEvent *ev) {
@@ -117,223 +115,214 @@ void Databook_UpdateWrap(MenuEvent *ev) {
 
 const char *databook_tab_names[0x4] = { "MAP", "CREATURE", "ITEM" };
 
-static const char *Databook_GetTab(s32 i) {
-    if (i < 0 || i > 3) {
+static const char *Databook_GetTab(s32 tab) {
+    if (tab < 0 || tab > 3) {
         return NULL;
     }
-    return databook_tab_names[i];
+    return databook_tab_names[tab];
 }
 
-static void Databook_Update(MenuEvent *arg0) {
-    UiAnimDraw q;
-    UiAnimList a;
-    s32 n;
-    s32 k;
-    TextTable *t;
-    u32 id;
+static void Databook_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
+    s32 cur;
+    s32 next;
+    TextTable *table;
+    u32 area;
 
-    if (arg0->event == 0x19) {
-        id = player_area_id / 10;
-        t = dbmap_table();
-        if (t != NULL) {
-            databook_sdata_00201D28 = entry_name(t, id);
-            databook_sdata_00201D2C = entry_text(t, id);
-            databook_sbss_00202154 = 0;
-            q = databook_data_001F2E40;
-            a.keys = databook_data_001F2E60;
-            a.count = 3;
-            a.lookup = Databook_GetTab;
-            a.pos = -3.0f;
-            a.place = DbCharProc_Layout;
-            a.elem_of = 0;
-            a.step = 0;
-            UiAnim_Set(3, &q, &a);
+    if (ev->event == 0x19) {
+        area = player_area_id / 10;
+        table = DbMap_GetTableInline();
+        if (table != NULL) {
+            databook_area_name = DbTable_GetNameInline(table, area);
+            databook_area_text = DbTable_GetTextInline(table, area);
+            databook_tab = 0;
+            draw = databook_tab_draw;
+            list.keys = databook_tab_ids;
+            list.count = 3;
+            list.lookup = Databook_GetTab;
+            list.pos = -3.0f;
+            list.place = DatabookProc_PlaceTab;
+            list.elem_of = 0;
+            list.step = 0;
+            UiAnim_Set(3, &draw, &list);
             UiAnim_SetVisible(3, 1, 1);
-            UiAnim_SetTarget(3, 1, databook_sbss_00202154);
+            UiAnim_SetTarget(3, 1, databook_tab);
         }
     }
-    if (arg0->event == 0x16) {
-        n = databook_sbss_00202154;
-        k = n;
-        if (arg0->buttons & 0x2000) {
+    if (ev->event == 0x16) {
+        cur = databook_tab;
+        next = cur;
+        if (ev->buttons & 0x2000) {
             UiAnim_SetVisible(3, 0, 1);
-            arg0->buttons &= ~0x2000;
-            arg0->menu = databook_sdata_00201D20[n];
-            arg0->buttons = 0;
-            arg0->event = 0x1F;
-            Snd_PlaySe(0x69, arg0->se_volume);
-        } else if (arg0->buttons & 0x4000) {
+            ev->buttons &= ~0x2000;
+            ev->menu = databook_tab_menus[cur];
+            ev->buttons = 0;
+            ev->event = 0x1F;
+            Snd_PlaySe(0x69, ev->se_volume);
+        } else if (ev->buttons & 0x4000) {
             UiAnim_SetVisible(3, 0, 1);
-            arg0->menu = 0x14;
-            arg0->buttons = 0;
-            arg0->event = 0x1F;
-            Snd_PlaySe(0x69, arg0->se_volume);
+            ev->menu = 0x14;
+            ev->buttons = 0;
+            ev->event = 0x1F;
+            Snd_PlaySe(0x69, ev->se_volume);
         } else {
-            if (arg0->buttons & 0x10) {
-                k = n - 1;
-            } else if (arg0->buttons & 0x40) {
-                k = n + 1;
+            if (ev->buttons & 0x10) {
+                next = cur - 1;
+            } else if (ev->buttons & 0x40) {
+                next = cur + 1;
             }
-            k = (k + 3) % 3;
-            if (UiAnim_SetTarget(3, 0, n)) {
-                if (k != databook_sbss_00202154) {
-                    Snd_PlaySe(0x66, arg0->se_volume);
+            next = (next + 3) % 3;
+            if (UiAnim_SetTarget(3, 0, cur)) {
+                if (next != databook_tab) {
+                    Snd_PlaySe(0x66, ev->se_volume);
                 }
-                databook_sbss_00202154 = k;
+                databook_tab = next;
             }
         }
     }
 }
 
 DbCharEntry *DbChar_Find(s32 id) {
-    DbCharTable *t;
-    DbCharEntry *e;
+    DbCharTable *table;
+    DbCharEntry *entry;
     u32 i;
 
-    if (!databook_sbss_00202168) {
+    if (!dbchar_sta) {
         return NULL;
     }
-    t = *databook_sbss_00202168;
-    e = t->entries;
-    for (i = 0; i < t->hdr.count; i++, e++) {
-        if (e->id == id) {
-            return e;
+    table = *dbchar_sta;
+    entry = table->entries;
+    for (i = 0; i < table->hdr.count; i++, entry++) {
+        if (entry->id == id) {
+            return entry;
         }
     }
     return NULL;
 }
 
-char *DbTable_GetText(TextTable *t, s32 id) {
-    return entry_text(t, id);
+char *DbTable_GetText(TextTable *table, s32 id) {
+    return DbTable_GetTextInline(table, id);
 }
 
-char *DbTable_GetName(TextTable *t, s32 id) {
-    return entry_name(t, id);
+char *DbTable_GetName(TextTable *table, s32 id) {
+    return DbTable_GetNameInline(table, id);
 }
 
 TextTable *DbItem_GetTable(void) {
-    if (databook_sbss_00202160 != NULL) {
-        return *databook_sbss_00202160;
+    if (dbitem_txm != NULL) {
+        return *dbitem_txm;
     }
     return NULL;
 }
 
 TextTable *DbChar_GetTable(void) {
-    return dbchar_table();
+    return DbChar_GetTableInline();
 }
 
 TextTable *DbMap_GetTable(void) {
-    return dbmap_table();
+    return DbMap_GetTableInline();
 }
 
-char *DbChar_GetText(s32 id) {
-    return entry_text(dbchar_table(), id);
+char *DbChar_GetText(s32 creature) {
+    return DbTable_GetTextInline(DbChar_GetTableInline(), creature);
 }
 
-char *DbChar_GetName(s32 id) {
-    return entry_name(dbchar_table(), id);
+char *DbChar_GetName(s32 creature) {
+    return DbTable_GetNameInline(DbChar_GetTableInline(), creature);
 }
 
-s32 DbMap_GetEnemyCount(s32 id) {
+s32 DbMap_GetEnemyCount(s32 area) {
     s32 i;
-    DbMapStat *base = *databook_sbss_0020216C;
-    DbMapStat *e = base;
+    DbMapStat *base = *dbmap_sta;
+    DbMapStat *entry = base;
 
-    for (i = 0; i < 24; i++, e++) {
-        if (id == e->id) {
+    for (i = 0; i < 24; i++, entry++) {
+        if (area == entry->id) {
             return base[i].total;
         }
     }
     return -1;
 }
 
-char *DbMap_GetText(s32 id) {
-    return entry_text(dbmap_table(), id);
+char *DbMap_GetText(s32 area) {
+    return DbTable_GetTextInline(DbMap_GetTableInline(), area);
 }
 
-char *DbMap_GetLocationName(s32 id) {
-    return entry_name(dbmap_table(), id);
+char *DbMap_GetLocationName(s32 area) {
+    return DbTable_GetNameInline(DbMap_GetTableInline(), area);
 }
 
 const char *Msg_GetText(s32 id) {
-    return help_text(id);
+    return Msg_GetTextInline(id);
 }
 
-s32 ItemSort_GetEntry(s32 i, s32 *p) {
-    s32 k = *p;
+s32 ItemSort_GetEntry(s32 list, s32 *pos) {
+    s32 idx = *pos;
 
-    if (k < 0) {
-        k = databook_sbss_0020217C[i].count - 1;
+    if (idx < 0) {
+        idx = item_menu_lists[list].count - 1;
     }
-    if (k > databook_sbss_0020217C[i].count - 1) {
-        k = 0;
+    if (idx > item_menu_lists[list].count - 1) {
+        idx = 0;
     }
-    *p = k;
-    return databook_sbss_0020217C[i].items[k];
+    *pos = idx;
+    return item_menu_lists[list].items[idx];
 }
 
-s32 ItemSort_GetItem(s32 i) {
-    return databook_sbss_00202174[i];
+s32 ItemSort_GetItem(s32 idx) {
+    return item_sort_order[idx];
 }
 
 void Databook_LoadRes(MemPool *pool) {
-    u32 sp1C;
+    u32 size;
 
-    databook_sbss_00202158 = pool;
-    if (databook_sbss_0020215C == NULL) {
-        Arc_LoadFile(File_HashName("menu/dbmap.txm"), databook_sbss_00202158,
-                &databook_sbss_0020215C, &sp1C);
+    databook_pool = pool;
+    if (dbmap_txm == NULL) {
+        Arc_LoadFile(File_HashName("menu/dbmap.txm"), databook_pool, &dbmap_txm, &size);
     }
-    if (databook_sbss_00202164 == NULL) {
-        Arc_LoadFile(File_HashName("menu/dbchar.txm"), databook_sbss_00202158,
-                &databook_sbss_00202164, &sp1C);
+    if (dbchar_txm == NULL) {
+        Arc_LoadFile(File_HashName("menu/dbchar.txm"), databook_pool, &dbchar_txm, &size);
     }
-    if (databook_sbss_00202160 == NULL) {
-        Arc_LoadFile(File_HashName("menu/dbitem.txm"), databook_sbss_00202158,
-                &databook_sbss_00202160, &sp1C);
+    if (dbitem_txm == NULL) {
+        Arc_LoadFile(File_HashName("menu/dbitem.txm"), databook_pool, &dbitem_txm, &size);
     }
-    if (databook_sbss_00202180 == NULL) {
-        Arc_LoadFile(File_HashName("menu/help.txm"), databook_sbss_00202158,
-                &databook_sbss_00202180, &sp1C);
+    if (help_txm == NULL) {
+        Arc_LoadFile(File_HashName("menu/help.txm"), databook_pool, &help_txm, &size);
     }
-    if (databook_sbss_00202168 == NULL) {
-        Arc_LoadFile(File_HashName("menu/dbchar.sta"), databook_sbss_00202158,
-                &databook_sbss_00202168, &sp1C);
+    if (dbchar_sta == NULL) {
+        Arc_LoadFile(File_HashName("menu/dbchar.sta"), databook_pool, &dbchar_sta, &size);
     }
-    if (databook_sbss_0020216C == NULL) {
-        Arc_LoadFile(File_HashName("menu/dbmap.sta"), databook_sbss_00202158,
-                &databook_sbss_0020216C, &sp1C);
+    if (dbmap_sta == NULL) {
+        Arc_LoadFile(File_HashName("menu/dbmap.sta"), databook_pool, &dbmap_sta, &size);
     }
-    if (databook_sbss_00202170 == NULL) {
-        Arc_LoadFile(File_HashName("menu/itemsort.tbl"), databook_sbss_00202158,
-                &databook_sbss_00202170, &sp1C);
-        databook_sbss_00202174 = *databook_sbss_00202170;
+    if (itemsort_tbl == NULL) {
+        Arc_LoadFile(File_HashName("menu/itemsort.tbl"), databook_pool, &itemsort_tbl, &size);
+        item_sort_order = *itemsort_tbl;
     }
-    if (databook_sbss_00202178 == NULL) {
-        Arc_LoadFile(File_HashName("menu/itemmenu.tbl"), databook_sbss_00202158,
-                &databook_sbss_00202178, &sp1C);
-        databook_sbss_0020217C = *databook_sbss_00202178;
+    if (itemmenu_tbl == NULL) {
+        Arc_LoadFile(File_HashName("menu/itemmenu.tbl"), databook_pool, &itemmenu_tbl, &size);
+        item_menu_lists = *itemmenu_tbl;
     }
 }
 
-static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
-    UiAnim *sp;
-    f32 f;
+static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
+    f32 t;
 
-    UiAnim_Get(3, &sp);
-    if (i >= databook_sbss_00202154 - 3 && i <= databook_sbss_00202154 + 3) {
-        f = a2->pos - (f32)i;
-        databook_sdata_00201D24[i] = f;
-        a1->t = f;
+    UiAnim_Get(3, &anim);
+    if (row >= databook_tab - 3 && row <= databook_tab + 3) {
+        t = list->pos - (f32)row;
+        databook_tab_pos[row] = t;
+        draw->t = t;
         return;
     }
-    databook_sdata_00201D24[i] = -5.0f;
-    a1->t = -5.0f;
+    databook_tab_pos[row] = -5.0f;
+    draw->t = -5.0f;
 }
 
-/* .rodata */
-u8 databook_sdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
-f32 *databook_sdata_00201D24 = (f32 *)equip_draw_bss_00496B60;
-char *databook_sdata_00201D28 = (char *)databook_rodata_001FD268;
-char *databook_sdata_00201D2C = (char *)databook_rodata_001FD268;
-f32 databook_sdata_00201D30 = -2.99f;
+u8 databook_tab_menus[0x4] = { 0x19, 0x1a, 0x1b, 0 };
+f32 *databook_tab_pos = (f32 *)equip_draw_bss_00496B60;
+char *databook_area_name = (char *)db_empty_text;
+char *databook_area_text = (char *)db_empty_text;
+f32 databook_angle = -2.99f;

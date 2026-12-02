@@ -730,12 +730,12 @@ static void Game_StartSession(s32 area_id) {
         area_id = Save_GetLocation();
     }
     Loading_Loop(area_id);
-    volume = Option_GetBgmVolume() * 2;
+    volume = Option_GetSeLevel() * 2;
     if (volume > 0x7F) {
         volume = 0x7F;
     }
     Snd_SetAllPortVolume(volume);
-    volume = Option_GetSeVolume() * 2;
+    volume = Option_GetBgmLevel() * 2;
     if (volume > 0x7F) {
         volume = 0x7F;
     }
@@ -882,10 +882,10 @@ static s32 Game_MenuLoop(s32 menu) {
     Pool_PlanCompact(&menu_pool, -1);
     Menu_LoadSystemRes();
     Menu_Open(menu);
-    volume = Option_GetBgmVolume() * 2;
+    volume = Option_GetSeLevel() * 2;
     volume = (volume > 0x7F) ? 0x7F : volume;
     Snd_SetAllPortVolume(volume);
-    volume = Option_GetSeVolume() * 2;
+    volume = Option_GetBgmLevel() * 2;
     volume = (volume > 0x7F) ? 0x7F : volume;
     Snd_SetBgmVolume(volume);
     Snd_SetOutputMode(Option_GetOutputMode());

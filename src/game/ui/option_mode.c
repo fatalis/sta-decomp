@@ -18,12 +18,12 @@ u8 Option_GetOutputMode(void) {
     return game_options->output_mode;
 }
 
-u8 Option_GetBgmVolume(void) {
-    return game_options->bgm_volume;
+u8 Option_GetSeLevel(void) {
+    return game_options->se_level;
 }
 
-u8 Option_GetSeVolume(void) {
-    return game_options->se_volume;
+u8 Option_GetBgmLevel(void) {
+    return game_options->bgm_level;
 }
 
 u8 Option_GetVibration(void) {
@@ -34,14 +34,14 @@ u8 Option_GetScreenRatio(void) {
     return game_options->screen_ratio;
 }
 
-void Option_Load(GameOptions *o) {
-    if (o) {
-        memcpy(game_options, o, sizeof(GameOptions));
+void Option_Load(GameOptions *opts) {
+    if (opts) {
+        memcpy(game_options, opts, sizeof(GameOptions));
     }
 }
 
-void Option_Store(GameOptions *o) {
-    if (o) {
-        memcpy(o, game_options, sizeof(GameOptions));
+void Option_Store(GameOptions *opts) {
+    if (opts) {
+        memcpy(opts, game_options, sizeof(GameOptions));
     }
 }

@@ -16,10 +16,8 @@ static s32 Title_CheckSaveData(void);
 /* Title_LoadGame__ */
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
 TitleExit title_bss_004A43A0;
 TitleMenu title_bss_004A4390;
-/* .bss */
 MenuDialog title_bss_004A4360;
 s32 title_sbss_00202270;
 s32 title_sbss_0020226C;
@@ -576,7 +574,6 @@ void Title_StartNewGame(MenuEvent *o) {
     }
 }
 
-/* .data */
 Vec title_data_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
 
 UiAnimKey title_data_001F3320[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },

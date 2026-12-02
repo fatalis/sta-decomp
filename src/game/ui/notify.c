@@ -18,11 +18,11 @@ void ShopDialog_DrawBackground(MenuEvent *ev) {
     rect = shop_dialog_bg_rect[0];
     uv = shop_dialog_bg_uv[0];
     col.w = 0x80808080;
-    col.b[3] = shop_draw_bss_004A3320.alpha;
-    if (shop_draw_bss_004A3320.flags.f.b2) {
-        shop_draw_bss_004A3320.alpha = 0;
-        shop_draw_bss_004A3320.delay = 10.0f;
-        shop_bss_004A3310.mode = 0;
+    col.b[3] = shop_screen.alpha;
+    if (shop_screen.flags.f.b2) {
+        shop_screen.alpha = 0;
+        shop_screen.delay = 10.0f;
+        shop_deal.mode = 0;
         ev->dialog = 2;
     }
     GsPkt_BeginAD();
@@ -47,10 +47,10 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
     ShopDialog_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x92), 1, &col);
-    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
+    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_deal.item), 1, &col);
     sprintf(buf, Msg_GetText(0x9E));
     ShopDialog_DrawText(250.0f, 210.0f, 1.0f, buf, 0, &col);
-    id = shop_bss_004A3310.item;
+    id = shop_deal.item;
     repair_cost = 0;
     items = Item_GetTable();
     entry = Inventory_GetEntry(id);
@@ -84,7 +84,7 @@ void ShopDialog_DrawHeal(MenuEvent *ev) {
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
     ShopDialog_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x91), 1, &col);
-    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
+    ShopDialog_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_deal.item), 1, &col);
     strcpy(buf, Msg_GetText(0x9D));
     ShopDialog_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
@@ -95,18 +95,18 @@ void ShopDialog_DrawWithdraw(MenuEvent *ev) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
-    Text_Draw(320.0f, 150.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
+    Text_Draw(320.0f, 150.0f, DbItem_GetName(shop_deal.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x9A));
     Text_Draw(250.0f, 180.0f, buf, 0, col, 1.0f);
-    sprintf(buf, "\201~ %d", Inventory_GetSlot((s16)shop_bss_004A3310.item)->deposit); /* × %d */
+    sprintf(buf, "\201~ %d", Inventory_GetSlot((s16)shop_deal.item)->deposit); /* × %d */
     Text_Draw(330.0f, 180.0f, buf, 0, col, 1.0f);
     sprintf(buf, Msg_GetText(0x98));
     Text_Draw(250.0f, 210.0f, buf, 0, col, 1.0f);
-    sprintf(buf, "\201~ %d", Inventory_GetEntry((s16)shop_bss_004A3310.item)->count); /* × %d */
+    sprintf(buf, "\201~ %d", Inventory_GetEntry((s16)shop_deal.item)->count); /* × %d */
     Text_Draw(330.0f, 210.0f, buf, 0, col, 1.0f);
     sprintf(buf, Msg_GetText(0x99));
     Text_Draw(250.0f, 240.0f, buf, 0, col, 1.0f);
-    sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
+    sprintf(buf, "\201~ %d", shop_deal.count); /* × %d */
     Text_Draw(330.0f, 240.0f, buf, 0, col, 1.0f);
     Ui_DrawSideArrows(200, 240, 400, 240, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));
@@ -119,14 +119,14 @@ void ShopDialog_DrawDeposit(MenuEvent *ev) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
-    Text_Draw(320.0f, 160.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
+    Text_Draw(320.0f, 160.0f, DbItem_GetName(shop_deal.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x98));
     Text_Draw(250.0f, 190.0f, buf, 0, col, 1.0f);
-    sprintf(buf, "\201~ %d", Inventory_GetEntry((s16)shop_bss_004A3310.item)->count); /* × %d */
+    sprintf(buf, "\201~ %d", Inventory_GetEntry((s16)shop_deal.item)->count); /* × %d */
     Text_Draw(330.0f, 190.0f, buf, 0, col, 1.0f);
     sprintf(buf, Msg_GetText(0x9A));
     Text_Draw(250.0f, 220.0f, buf, 0, col, 1.0f);
-    sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
+    sprintf(buf, "\201~ %d", shop_deal.count); /* × %d */
     Text_Draw(330.0f, 220.0f, buf, 0, col, 1.0f);
     Ui_DrawSideArrows(200, 220, 400, 220, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));
@@ -142,8 +142,8 @@ void ShopDialog_DrawSell(MenuEvent *ev) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
-    ShopDialog_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
-    id = shop_bss_004A3310.item;
+    ShopDialog_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_deal.item), 1, &col);
+    id = shop_deal.item;
     items = Item_GetTable();
     if (Inventory_GetSlot((s16)id)->state == 2) {
         price = 5;
@@ -167,27 +167,27 @@ void ShopDialog_DrawBuy(MenuEvent *ev) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)MenuDialog_GetAlpha();
-    ShopDialog_DrawText(330.0f, 140.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
+    ShopDialog_DrawText(330.0f, 140.0f, 1.1f, DbItem_GetName(shop_deal.item), 1, &col);
     sprintf(buf, Msg_GetText(0x96));
     ShopDialog_DrawText(250.0f, 170.0f, 1.0f, buf, 0, &col);
-    sprintf(buf, "\201~ %d", (s16)Inventory_GetSlot((s16)shop_bss_004A3310.item)->stock); /* × %d */
+    sprintf(buf, "\201~ %d", (s16)Inventory_GetSlot((s16)shop_deal.item)->stock); /* × %d */
     ShopDialog_DrawText(330.0f, 170.0f, 1.0f, buf, 0, &col);
     sprintf(buf, Msg_GetText(0x98));
     ShopDialog_DrawText(250.0f, 200.0f, 1.0f, buf, 0, &col);
-    sprintf(buf, "\201~ %d", Inventory_GetEntry(shop_bss_004A3310.item)->count); /* × %d */
+    sprintf(buf, "\201~ %d", Inventory_GetEntry(shop_deal.item)->count); /* × %d */
     ShopDialog_DrawText(330.0f, 200.0f, 1.0f, buf, 0, &col);
     sprintf(buf, Msg_GetText(0x97));
     ShopDialog_DrawText(220.0f, 230.0f, 1.0f, buf, 0, &col);
-    sprintf(buf, "\201~ %d", shop_bss_004A3310.count); /* × %d */
+    sprintf(buf, "\201~ %d", shop_deal.count); /* × %d */
     ShopDialog_DrawText(300.0f, 230.0f, 1.0f, buf, 0, &col);
-    id = shop_bss_004A3310.item;
+    id = shop_deal.item;
     items = Item_GetTable();
     if (Inventory_GetSlot((s16)id)->state == 2) {
         price = 5;
     } else {
         price = items[id].price;
     }
-    sprintf(buf, "\202b %d", shop_bss_004A3310.count * price); /* Ｃ %d */
+    sprintf(buf, "\202b %d", shop_deal.count * price); /* Ｃ %d */
     ShopDialog_DrawText(355.0f, 230.0f, 1.0f, buf, 0, &col);
     Ui_DrawSideArrows(0xB4, 0xE6, 0x1B8, 0xE6, 0.0f, 0.0f, MenuDialog_GetAlpha());
     strcpy(buf, Msg_GetText(0x9B));

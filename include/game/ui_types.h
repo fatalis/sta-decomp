@@ -90,8 +90,8 @@ typedef struct {
     u8 output_mode; /* Snd_SetOutputMode */
     u8 screen_ratio; /* 4:3, 16:9, 16:9 letterboxed */
     u8 vibration; /* on/off, Vibe_Update */
-    u8 se_volume; /* 0..0x40 */
-    u8 bgm_volume; /* 0..0x40 */
+    u8 bgm_level; /* 0..0x40 */
+    u8 se_level; /* 0..0x40 */
     u8 unk_6;
     u8 control_type; /* 0..5, the key map */
     u8 move_effect; /* on/off */
@@ -270,8 +270,8 @@ typedef struct {
     u8 rgba[4];
 } HudMarker;
 
-/* The option screen's state (Option_Open / Option_MainMenu): the main menu's cursor, the page
-   shown (0 the main menu, 1 sound, 2 controller, 3 screen, 4 the quit dialog, 5 closing), the
+/* The option screen's state (Option_HandleEvent / Option_UpdateMainMenu): the main menu's cursor, the page
+   shown (0 the main menu, 1 sound, 2 screen, 3 controller, 4 the quit dialog, 5 closing), the
    frames since the page changed, and flags. */
 typedef struct {
     s32 cursor;
@@ -282,9 +282,9 @@ typedef struct {
 
 /* The row cursor of each option page. */
 typedef struct {
-    s32 sound;
-    s32 controller;
-    s32 screen;
+    s32 sound_row;
+    s32 screen_row;
+    s32 controller_row;
 } OptionRows;
 
 /* The swing of a pair of arrows (the option pages', the item icons'): angle steps 5 degrees a
@@ -312,8 +312,8 @@ typedef struct {
     Flags8 flags;
 } SlotMenuState;
 
-/* One memory card port as the load and save menus see it (SaveMenu_UpdateCardFlags,
-   LoadMenu_UpdateCardFlags). */
+/* One memory card port as the load and save menus see it (LoadMenu_UpdatePortFlags,
+   SaveMenu_UpdatePortFlags). */
 typedef struct {
     Flags8 flags;
     u8 pad_1[3];
@@ -333,8 +333,8 @@ typedef struct {
     SaveMenuCard card[2];
 } CardMenuState;
 
-/* The pause menu: each entry's position along the list (PauseMenu_Update copies them from
-   the list animation), the selected entry (0..4) and a countdown PauseMenu_Open runs. */
+/* The pause menu: each entry's position along the list (PauseMenu_HandleInput copies them from
+   the list animation), the selected entry (0..4) and a countdown PauseMenu_Update runs. */
 typedef struct {
     f32 pos[6];
     s32 cursor;
@@ -386,7 +386,7 @@ typedef struct {
     Flags8 flags;
 } TitleExit;
 
-/* The databook's item pages (DbItem_Open / DbItem_Update): the selected entry, the state
+/* The databook's item pages (DbItem_Update / DbItem_UpdateList): the selected entry, the state
    (1: switch to the list next_list, from ItemSort_GetEntry, once delay has run out), the
    page's fade-in alpha (+8 a frame up to 128) and flags. */
 typedef struct {
@@ -414,8 +414,8 @@ typedef struct {
     Flags8 flags;
 } ItemMenuState;
 
-/* The deal the shop is making: the item (Shop_Open's id), the count chosen (1..99), the
-   shop's mode (Shop_Open's) and pending, the mode copied there once the deal is confirmed
+/* The deal the shop is making: the item (Shop_Update's id), the count chosen (1..99), the
+   shop's mode (Shop_Update's) and pending, the mode copied there once the deal is confirmed
    for Shop_ApplyTransaction to carry out. */
 typedef struct {
     u16 item;
@@ -425,7 +425,7 @@ typedef struct {
     s32 mode;
 } ShopDeal;
 
-/* The shop screen: the page shown (Shop_Update's mode; the HUD and the storage screen set
+/* The shop screen: the page shown (Shop_UpdateList's mode; the HUD and the storage screen set
    it), the notice background's alpha, a countdown (10 frames after a deal) and flags. */
 typedef struct {
     s32 page;
@@ -436,7 +436,7 @@ typedef struct {
 
 /* The shop's item list: the selected row, a state (1 after the list is rebuilt), a
    countdown (10 or 15 frames) and flags (b2 the list is shown; b6 is a 2-bit field
-   Shop_ResetPrices tests and clears). */
+   Shop_ClearNewMarksIfShown tests and clears). */
 typedef struct {
     s32 cursor;
     s32 state;

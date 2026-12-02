@@ -1737,16 +1737,16 @@ void EnemyCmd_RecordDefeat(ScriptCmd *cmd) {
 void EnemyCmd_RegisterKill(ScriptCmd *cmd) {
     s16 type = (u8)Ent_GetTypeByte(script_cur_slot->owner);
 
-    Bestiary_SetKilled(type);
-    Bestiary_IsSeen(type);
-    Bestiary_SetSeen(type);
+    Bestiary_MarkSeen(type);
+    Bestiary_WasKilled(type);
+    Bestiary_MarkKilled(type);
 }
 
 void EnemyCmd_RegisterSeen(ScriptCmd *cmd) {
     s16 type = (u8)Ent_GetTypeByte(script_cur_slot->owner);
 
-    Bestiary_IsKilled(type);
-    Bestiary_SetKilled(type);
+    Bestiary_WasSeen(type);
+    Bestiary_MarkSeen(type);
 }
 
 void EnemyCmd_SetInvulnerable(ScriptCmd *cmd) {

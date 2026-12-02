@@ -37,19 +37,19 @@ void Shop_ApplyTransaction(void) {
     s16 price;
     s32 delta;
 
-    switch (shop_bss_004A3310.pending) {
+    switch (shop_deal.pending) {
     case 0:
         break;
     case 1: {
         s32 requested;
         s32 quantity;
 
-        requested = shop_bss_004A3310.count;
+        requested = shop_deal.count;
         if (requested == 0) {
             break;
         }
         quantity = (s16)requested;
-        item_id = shop_bss_004A3310.item;
+        item_id = shop_deal.item;
         def = &Item_GetTable()[item_id];
         Inventory_GetSlot(item_id);
         Inventory_GetEntry(item_id)->durability = Inventory_GetSlot(item_id)->durability;
@@ -78,7 +78,7 @@ void Shop_ApplyTransaction(void) {
     }
     case 2:
         Player_RecalcStats(3);
-        item_id = shop_bss_004A3310.item;
+        item_id = shop_deal.item;
         Inventory_GetSlot(item_id)->durability = Inventory_GetEntry(item_id)->durability;
         Inventory_GetSlot(item_id)->rounds = Inventory_GetEntry(item_id)->rounds;
         Inventory_GetSlot(item_id)->wear = Inventory_GetEntry(item_id)->wear;
@@ -96,8 +96,8 @@ void Shop_ApplyTransaction(void) {
         Inventory_AddCunes(price);
         break;
     case 3:
-        moved = shop_bss_004A3310.count;
-        item_id = shop_bss_004A3310.item;
+        moved = shop_deal.count;
+        item_id = shop_deal.item;
         Inventory_GetSlot(item_id)->durability = Inventory_GetEntry(item_id)->durability;
         Inventory_GetSlot(item_id)->rounds = Inventory_GetEntry(item_id)->rounds;
         Inventory_GetSlot(item_id)->wear = Inventory_GetEntry(item_id)->wear;
@@ -105,8 +105,8 @@ void Shop_ApplyTransaction(void) {
         Inventory_GetSlot(item_id)->deposit += moved;
         break;
     case 4:
-        moved = shop_bss_004A3310.count;
-        item_id = shop_bss_004A3310.item;
+        moved = shop_deal.count;
+        item_id = shop_deal.item;
         Inventory_GetEntry(item_id)->durability = Inventory_GetSlot(item_id)->durability;
         Inventory_GetEntry(item_id)->rounds = Inventory_GetSlot(item_id)->rounds;
         Inventory_GetEntry(item_id)->wear = Inventory_GetSlot(item_id)->wear;
@@ -115,8 +115,8 @@ void Shop_ApplyTransaction(void) {
         Inventory_GetSlot(item_id)->deposit -= moved;
         break;
     case 5:
-        entry = Inventory_GetEntry((s16)shop_bss_004A3310.item);
-        item_id = shop_bss_004A3310.item;
+        entry = Inventory_GetEntry((s16)shop_deal.item);
+        item_id = shop_deal.item;
         Inventory_GetSlot(item_id)->durability = Inventory_GetEntry(item_id)->durability;
         Inventory_GetSlot(item_id)->rounds = Inventory_GetEntry(item_id)->rounds;
         Inventory_GetSlot(item_id)->wear = Inventory_GetEntry(item_id)->wear;
@@ -133,8 +133,8 @@ void Shop_ApplyTransaction(void) {
         u16 u;
         s32 item_id;
 
-        entry = Inventory_GetEntry((s16)shop_bss_004A3310.item);
-        u = shop_bss_004A3310.item;
+        entry = Inventory_GetEntry((s16)shop_deal.item);
+        u = shop_deal.item;
         e3 = &Item_GetTable()[item_id = u];
         PlayerData_Get()->summary.hp -= Shop_RepairCost(item_id);
         if (e3->category == 1) {
@@ -146,5 +146,5 @@ void Shop_ApplyTransaction(void) {
         break;
     }
     }
-    shop_bss_004A3310.pending = 0;
+    shop_deal.pending = 0;
 }

@@ -13,20 +13,20 @@ f32 menu_screen_rect[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_screen_uv[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 
 MenuHandler menu_update_handlers[44] = { MenuDialog_Update, Title_LoadGame, 0, Title_UpdateWrap,
-    Title_ResetOnEvent, Credits_Update, TitleMenu_Update, Title_StartNewGame, 0, SaveMenu_Open,
-    LoadMenu_Open, SaveMenu_HandleEvent, LoadMenu_HandleEvent, Option_Update, 0, 0, 0,
-    MapSheet_Update, Hud_Update, Pause_HandleEvent, PauseMenu_Open, ItemMenu_Open, Equip_Open, 0,
-    Databook_UpdateWrap, DbMap_UpdateWrap, DbChar_UpdateWrap, DbItem_Open, 0, 0, 0, Storage_Open, 0,
-    0, Shop_Open, 0, Ending_Update, Ending_HandleEvent, 0, Loading_Nop, GameOver_Update,
-    Ending_OpenLoadMenu, 0, 0 };
+    Title_ResetOnEvent, Credits_Update, TitleMenu_Update, Title_StartNewGame, 0,
+    LoadMenu_UpdateCardSelect, SaveMenu_UpdateCardSelect, LoadMenu_UpdateSlotList,
+    SaveMenu_UpdateSlotList, Option_Update, 0, 0, 0, MapSheet_Update, Hud_Update, Pause_HandleEvent,
+    PauseMenu_Update, ItemMenu_Update, Equip_Open, 0, Databook_UpdateWrap, DbMap_UpdateWrap,
+    DbChar_UpdateWrap, DbItem_Update, 0, 0, 0, Storage_Open, 0, 0, Shop_Update, 0, Ending_Update,
+    Ending_HandleEvent, 0, Loading_Nop, GameOver_Update, Ending_OpenLoadMenu, 0, 0 };
 
 MenuHandler menu_draw_handlers[44] = { MenuDialog_Draw, Title_Nop, 0, Title_DrawLogo,
-    Title_PlayOpening, Credits_DrawFrame, Title_Draw, Title_PlayPrologue, 0, SaveMenu_DrawFrame,
-    LoadMenu_DrawFrame, MenuProc_DrawItemList, LoadMenu_DrawList, Hud_Draw, 0, 0, 0, MapSheet_Draw,
-    Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw, Equip_Draw, 0, Databook_Draw,
-    DbMap_Draw, DbChar_Draw, DbItem_Draw, 0, 0, 0, Storage_Draw, 0, 0, Shop_Draw, 0,
-    Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame, Ending_PlayMovie, 0,
-    0 };
+    Title_PlayOpening, Credits_DrawFrame, Title_Draw, Title_PlayPrologue, 0,
+    LoadMenu_DrawCardSelect, SaveMenu_DrawCardSelect, LoadMenu_DrawSlotList, SaveMenu_DrawSlotList,
+    Option_Draw, 0, 0, 0, MapSheet_Draw, Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw,
+    Equip_Draw, 0, Databook_Draw, DbMap_Draw, DbChar_Draw, DbItem_Draw, 0, 0, 0, Storage_Draw, 0, 0,
+    Shop_Draw, 0, Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame,
+    Ending_PlayMovie, 0, 0 };
 
 static s32 MenuLayout_BindTextures(UiList *list, UiSpriteGroup *groups, MemPoolBlock *file);
 static void Menu_RunHandlers(void);
@@ -557,7 +557,7 @@ void Menu_Open(u8 menu) {
     Ui_SetAlphaClamped(0x80);
     Hud_Reset(&menu_event);
     GameOver_Reset(&menu_event);
-    ItemMenu_Reset(&menu_event);
+    PauseMenu_Reset(&menu_event);
     Equip_Reset(&menu_event);
     Msg_Close();
     menu_overlay_color.r = 0;
@@ -769,8 +769,8 @@ f:
 }
 
 MenuHandler menu_bg_handlers[44] = { 0, 0, 0, 0, 0, Credits_DrawBg, Credits_DrawBg, 0, 0,
-    Option_DrawFrame, 0, Option_DrawFrame, 0, Option_DrawFrame, 0, 0, 0, Hud_DrawMain, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    Option_DrawSetupBackground, 0, Option_DrawSetupBackground, 0, Option_DrawSetupBackground, 0, 0,
+    0, Hud_DrawMain, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 f32 menu_swing_angles[4] = { -2.89f, -2.89f, -2.89f, -2.89f };
 s32 menu_current = -1;

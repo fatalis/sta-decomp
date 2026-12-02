@@ -11,9 +11,9 @@ D_002F16E8 = frame_view + 0x28;
 /* item_object */
 /* item_object_spawn */
 /* load_menu */
-/* load_menu_bss_004A1120 */
-D_004A13B8 = db_char_proc_draw_info_bss_004A13A0 + 0x18;
-D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;
+/* save_slot_menu */
+D_004A13B8 = dbchar_window + 0x18;
+D_004A1408 = dbitem_window + 0x18;
 /* map */
 /* map_command */
 D_0031723A = input_ports + 0xA;

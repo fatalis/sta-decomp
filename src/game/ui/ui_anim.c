@@ -352,7 +352,7 @@ void Movie_Play(const char *path) {
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
     Gfx_SendPacket();
-    vol = (Option_GetSeVolume() & 0xFF) * 2;
+    vol = (Option_GetBgmLevel() & 0xFF) * 2;
     if (vol > 0x7F) {
         vol = 0x7F;
     }

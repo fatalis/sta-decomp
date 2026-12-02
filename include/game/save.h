@@ -105,8 +105,8 @@ typedef struct SaveMapData {
 
 /* One creature id's databook flags (Bestiary_*). */
 typedef struct BestiaryEntry {
-    u8 killed : 1;
     u8 seen : 1;
+    u8 killed : 1;
     u8 unk_0_2 : 6;
 } BestiaryEntry;
 
@@ -169,10 +169,10 @@ extern SaveOptions *option_data;
 extern GameOptions *game_options;
 extern const s8 save_tag_end[];
 
-s32 Bestiary_IsKilled(s16 creature_id);
-s32 Bestiary_IsSeen(s16 creature_id);
-void Bestiary_SetKilled(s16 creature_id);
-void Bestiary_SetSeen(s16 creature_id);
+s32 Bestiary_WasSeen(s16 creature_id);
+s32 Bestiary_WasKilled(s16 creature_id);
+void Bestiary_MarkSeen(s16 creature_id);
+void Bestiary_MarkKilled(s16 creature_id);
 void Inventory_AddItem(s16 item_id, u8 count);
 s32 MapState_CountItem(s16 item_id);
 u16 MapState_GetKills(s32 map_id);

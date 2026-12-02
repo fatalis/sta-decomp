@@ -329,7 +329,7 @@ s32 Snd_UpdateBankLoad(void) {
         if (step == 1) {
             DONE(snd_load.flags[3]);
             snd_bank_loaded[3] = 1;
-            volume = Option_GetBgmVolume() * 2;
+            volume = Option_GetSeLevel() * 2;
             if (volume > 0x7F) {
                 volume = 0x7F;
             }
@@ -371,7 +371,7 @@ s32 Snd_UpdateBankLoad(void) {
         if (step == 1) {
             DONE(snd_load.flags[1]);
             snd_bank_loaded[1] = 1;
-            volume = Option_GetBgmVolume() * 2;
+            volume = Option_GetSeLevel() * 2;
             if (volume > 0x7F) {
                 volume = 0x7F;
             }

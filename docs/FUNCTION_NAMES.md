@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 723 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 530 |
-| 0 | best guess from shape and callees | 798 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 809 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 520 |
+| 0 | best guess from shape and callees | 722 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -759,6 +759,101 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013E090` | `Enemy_PlayModelAnim` -> `Enemy_GetMotionLength`, 0 -> 2 | returns Mdl_GetMotionLength of the motion (through f0, no return statement); Enemy_UpdateMotion clamps the frame to it; plays nothing |
 | 2026-12-01 | `0013E0C0` | `Enemy_GetPartAngle` -> `Enemy_GetPartMotionBase`, 1 -> 2 | returns the part def's unk_24 (0x40 for none or -1), which Enemy_TryStartAttackMotion and Enemy_TryStartReactMotion add the motion set to as a motion id; no angle |
 | 2026-12-01 | `001402A0` | `Enemy_GetDistSqToPlayer` -> `Enemy_GetDistToPlayer`, 1 -> 2 | returns sqrtf of the squared distance to the player |
+| 2026-12-01 | `00192F70` | `LoadMenu_ConfirmLoad` -> `SaveMenu_ConfirmSave`, 0 -> 2 | the handler of the save menu's "overwrite this data?" / "save this data?" dialog (help.txm 114 / 115): OK opens 110 "saving" with SaveMenu_WriteSlot and resets the step, cancel closes the dialog; it loads nothing |
+| 2026-12-01 | `00191CB0` | `LoadMenu_DrawList` -> `SaveMenu_DrawSlotList`, 0 -> 2 | the draw handler of menu 12, the save menu's slot list: scrolls the seven slots' rows (SaveMenu_LerpSlotRow) and draws each with SaveMenu_DrawSlotText |
+| 2026-12-01 | `00192110` | `LoadMenu_DrawSlotInfo` -> `SaveMenu_DrawSlotText`, 2 -> 2 | the save slot list's element callback: draws a slot's "SAVEDATA%d", HP, MP, LOCATION and TIME texts from card_options' PlayerSummary (kinds 2002-2007), "EMPTY" or help.txm 105 "corrupt file" |
+| 2026-12-01 | `00192580` | `LoadMenu_LerpLayout` -> `SaveMenu_LerpSlotRow`, 0 -> 2 | interpolates the position and colour of the save slot list between two rows of layout 4's list 1 (the fraction of the scroll position) |
+| 2026-12-01 | `00192900` | `LoadMenu_HandleEvent` -> `SaveMenu_UpdateSlotList`, 0 -> 2 | the update handler of menu 12, the save slot list: on opening (event 25) puts the cursor on the port's remembered slot, then runs SaveMenu_HandleSlotInput while the list is idle |
+| 2026-12-01 | `001929C0` | `LoadMenu_SelectSlot` -> `SaveMenu_HandleSlotInput`, 0 -> 2 | the save slot list's input: up and down move the slot (scrolling past the ends), OK checks the card's free space (help.txm 124 / 137) and opens "overwrite?" (114) or "save?" (115), cancel goes back |
+| 2026-12-01 | `00192E90` | `LoadMenu_CheckCard` -> `SaveMenu_CheckCardRemoved`, 1 -> 2 | opens help.txm 121 "card removed" (0) or 123 "removed while saving" (1) with SaveMenu_LeaveOnOk when SaveSys_GetCurCardKind says the card is no longer there; it checks nothing else |
+| 2026-12-01 | `00193070` | `LoadMenu_Load` -> `SaveMenu_WriteSlot`, 0 -> 2 | the save's steps: scans the card, marks the slot in the slot-info file (card file 7), writes SaveData to the slot (SaveSys_StartWriteFile), writes the options file with the slot's PlayerSummary, clears the mark, then shows 112 "save complete" |
+| 2026-12-01 | `00193780` | `LoadMenu_Back` -> `SaveMenu_LeaveOnOk`, 0 -> 2 | the handler of the save menu's "card removed" dialogs: OK closes the dialog and pops the menu stack (back to the menu before) |
+| 2026-12-01 | `001937E0` | `LoadMenu_Retry` -> `SaveMenu_ReturnToList`, 0 -> 2 | the handler of the save menu's notices (no space, save failed, save complete): OK closes the dialog and gives the input back to the slot list; it retries nothing |
+| 2026-12-01 | `00193850` | `LoadMenu_SetFromTitle` -> `SaveMenu_SetClearData`, 0 -> 2 | sets whether the save menu saves the clear data: the ending calls it with 1 (the card select then opens help.txm 46 "save the clear data" and cancel asks 45 "return to the title?"), the HUD's save point with 0; the title never calls it |
+| 2026-12-01 | `00193880` | `LoadMenu_DrawFrame` -> `SaveMenu_DrawCardSelect`, 0 -> 2 | the draw handler of menu 10, the save menu's card select: fades the two memory card ports in or out and draws them with SaveMenu_DrawPort |
+| 2026-12-01 | `001939B0` | `LoadMenu_Open` -> `SaveMenu_UpdateCardSelect`, 0 -> 2 | the update handler of menu 10, the save menu's card select: polls both ports, resets the screen on opening (and opens the clear-data notice when the ending asked for it), runs SaveMenu_HandlePortInput while shown |
+| 2026-12-01 | `00193AF0` | `LoadMenu_DrawSlot` -> `SaveMenu_DrawPort`, 1 -> 2 | the save card select's element callback: the port's card icon (pulsing on the selected port, drawn when a card is in) and its "SLOT %d" label (the memory card slot) |
+| 2026-12-01 | `00193E80` | `LoadMenu_SelectDevice` -> `SaveMenu_HandlePortInput`, 0 -> 2 | the save card select's input: left and right pick the port, OK sets it (SaveSys_SetPort) and opens 122 "checking the card" (SaveMenu_ScanCard), 118 "not formatted" or 129/130 "no card in slot N"; cancel asks 45 or goes back |
+| 2026-12-01 | `00194150` | `LoadMenu_SelectSlotB` -> `SaveMenu_FinishFormat`, 0 -> 2 | the handler of help.txm 116 "format complete": OK sets up empty options for the card, clears the slot-info buffer and opens menu 12, the save slot list; it selects no slot |
+| 2026-12-01 | `001942E0` | `LoadMenu_Format` -> `SaveMenu_Format`, 0 -> 2 | formats the selected card (SaveSys_StartFormat) under help.txm 117 "formatting", then opens 116 "format complete" or 121 "card removed" |
+| 2026-12-01 | `00194440` | `LoadMenu_WaitCard` -> `SaveMenu_ConfirmFormat`, 0 -> 2 | the handler of help.txm 118 "not formatted, format it?": OK opens 117 "formatting" with SaveMenu_Format, cancel closes the dialog |
+| 2026-12-01 | `001945B0` | `LoadMenu_LoadB` -> `SaveMenu_ScanCard`, 0 -> 2 | the save menu's card check under help.txm 122: scans the card, reports 133/134 "not enough space in slot N" for a card without game files, reads the options file and the slot-info file (SaveSys_StartReadFile) and opens menu 12, the slot list |
+| 2026-12-01 | `00194B90` | `LoadMenu_BackB` -> `SaveMenu_ConfirmQuit`, 0 -> 2 | the handler of help.txm 45 "return to the title?" (cancel on the card select after the ending): OK pops the menu stack, cancel closes the dialog |
+| 2026-12-01 | `00194C20` | `LoadMenu_CheckCardB` -> `SaveMenu_CloseNoticeCheckCard`, 0 -> 2 | the handler of help.txm 133/134 "not enough space": opens 121 when the card was removed, else OK closes the dialog |
+| 2026-12-01 | `00194D20` | `LoadMenu_RetryB` -> `SaveMenu_CloseNotice`, 0 -> 2 | the handler of the save card select's notices (121 card removed, 129/130 no card, 46 clear data): polls the ports, OK closes the dialog; it retries nothing |
+| 2026-12-01 | `00194D90` | `LoadMenu_UpdateCardFlags` -> `SaveMenu_UpdatePortFlags`, 1 -> 2 | stores a port's card state in its SaveMenuCard flags from SaveSys_GetCardKind: b0 a card is in, b1 it is formatted (kind 0 both, 2 only b0, 1 neither) |
+| 2026-12-01 | `0018C8B0` | `SaveMenu_ConfirmOverwrite` -> `LoadMenu_ConfirmLoad`, 0 -> 2 | the handler of help.txm 113 "load this data?": OK opens 107 "loading" with LoadMenu_ReadSlot and resets the step, cancel closes the dialog; nothing is overwritten |
+| 2026-12-01 | `0018B860` | `MenuProc_DrawItemList` -> `LoadMenu_DrawSlotList`, 0 -> 2 | the draw handler of menu 11, the load menu's slot list: scrolls the seven slots' rows (LoadMenu_LerpSlotRow) and draws each with LoadMenu_DrawSlotText |
+| 2026-12-01 | `0018BCC0` | `SaveMenu_DrawSlotInfo` -> `LoadMenu_DrawSlotText`, 2 -> 2 | the load slot list's element callback: draws a slot's "SAVEDATA %d", HP, MP, LOCATION and TIME texts from card_options' PlayerSummary (kinds 2002-2007), "EMPTY" or help.txm 105 "corrupt file" |
+| 2026-12-01 | `0018C140` | `Menu_LerpLayout` -> `LoadMenu_LerpSlotRow`, 0 -> 2 | interpolates the position and colour of the load slot list between two rows of layout 4's list 1 (the fraction of the scroll position) |
+| 2026-12-01 | `0018C4C0` | `SaveMenu_HandleEvent` -> `LoadMenu_UpdateSlotList`, 0 -> 2 | the update handler of menu 11, the load slot list: on opening (event 0x19) puts the cursor on the port's remembered slot (menu_cursors), then runs LoadMenu_HandleSlotInput while the list is idle |
+| 2026-12-01 | `0018C590` | `SaveMenu_SelectSlot` -> `LoadMenu_HandleSlotInput`, 0 -> 2 | the load slot list's input: up and down move the slot (scrolling past the ends), OK on a slot holding a save opens 113 "load this data?" (a buzzer otherwise), cancel goes back |
+| 2026-12-01 | `0018CA20` | `SaveMenu_Save` -> `LoadMenu_ReadSlot`, 0 -> 2 | the load's steps: scans the card, reads the options file and the slot's SaveData into the menu's state buffers (SaveSys_StartReadFile), then shows 109 "load complete", or 108 "data corrupt" when the file is broken or its PlayerSummary differs from the options file's; it saves nothing |
+| 2026-12-01 | `0018D000` | `MenuProc_BackOnCancel` -> `LoadMenu_LeaveOnOk`, 0 -> 2 | the handler of the load menu's "card removed" dialog (help.txm 121): OK (pad bit 0x2000) closes the dialog and pops the menu stack; cancel is not handled |
+| 2026-12-01 | `0018D060` | `SaveMenu_ConfirmLoad` -> `LoadMenu_ReturnToList`, 0 -> 2 | the handler of help.txm 108 "data corrupt": opens 121 when the card was removed, OK closes the dialog and gives the input back to the slot list; it confirms no load |
+| 2026-12-01 | `0018D140` | `SaveMenu_Exit` -> `LoadMenu_FinishLoad`, 0 -> 2 | the handler of help.txm 109 "load complete": OK closes the dialog, sets the MenuEvent flag b2, fades the stream out (Strm_SetFadeStep) and remembers the slot as the port's cursor (menu_cursors) |
+| 2026-12-01 | `0018D1F0` | `SaveMenu_DrawFrame` -> `LoadMenu_DrawCardSelect`, 0 -> 2 | the draw handler of menu 9, the load menu's card select: fades the two memory card ports in or out and draws them with LoadMenu_DrawPort |
+| 2026-12-01 | `0018D360` | `SaveMenu_Open` -> `LoadMenu_UpdateCardSelect`, 1 -> 2 | the update handler of menu 9, the load menu's card select: polls both ports, resets the screen on opening, runs LoadMenu_HandlePortInput while shown |
+| 2026-12-01 | `0018D420` | `SaveMenu_DrawSlot` -> `LoadMenu_DrawPort`, 1 -> 2 | the load card select's element callback: the port's card icon (pulsing on the selected port, drawn when a card is in) and its "SLOT %d" label (the memory card slot) |
+| 2026-12-01 | `0018D7B0` | `SaveMenu_SelectDevice` -> `LoadMenu_HandlePortInput`, 0 -> 2 | the load card select's input: left and right pick the port, OK sets it (SaveSys_SetPort) and opens 122 "checking the card" (LoadMenu_ScanCard), 120 "no data" or 129/130 "no card in slot N"; cancel goes back |
+| 2026-12-01 | `0018DA20` | `SaveMenu_Load` -> `LoadMenu_ScanCard`, 0 -> 2 | the load menu's card check under help.txm 122: scans the card, reads the options file and the slot-info file (SaveSys_StartReadFile) when a slot holds a save and opens menu 11, the slot list, else 120 "no data"; it loads no save |
+| 2026-12-01 | `0018DFB0` | `SaveMenu_CheckCard` -> `LoadMenu_CloseNoticeCheckCard`, 0 -> 2 | the handler of help.txm 120 "no data": opens 121 when the card was removed, else OK closes the dialog |
+| 2026-12-01 | `0018E0B0` | `SaveMenu_Retry` -> `LoadMenu_CloseNotice`, 0 -> 2 | the handler of the load card select's notices (121 card removed, 129/130 no card): polls the ports, OK closes the dialog; it retries nothing |
+| 2026-12-01 | `0018E120` | `SaveMenu_UpdateCardFlags` -> `LoadMenu_UpdatePortFlags`, 1 -> 2 | stores a port's card state in its SaveMenuCard flags from SaveSys_GetCardKind: b0 a card is in, b1 it is formatted (kind 0 both, 2 only b0, 1 neither) |
+| 2026-12-01 | `001A1C80` | `Shop_Update` -> `Shop_UpdateList`, 0 -> 2 | the shop list's input while no deal is open: on opening builds the list of the first category (Shop_BuildList), up and down move the cursor, the shoulder buttons change the category, triangle shows the item text, square the stat comparison, OK opens the deal for the item (refused for a repair at full durability), cancel leaves |
+| 2026-12-01 | `001A1B40` | `Shop_Open` -> `Shop_Update`, 1 -> 2 | the shop's update handler (menu 0x22): loads the small images of the equipped items and the selected item's image, waits out the delay, then runs the list (Shop_UpdateList) or the deal handler of ShopDeal.mode (Shop_BuyQuantity .. Shop_ConfirmRepair); it opens nothing |
+| 2026-12-01 | `001A1380` | `ShopProc_BackA` -> `Shop_CloseDealOnOk`, 0 -> 2 | the handler of the repair's help.txm 164 "not enough HP": OK closes the dialog and sets ShopScreen flag b2, which ends the deal (ShopDialog_DrawBackground clears ShopDeal.mode) |
+| 2026-12-01 | `001A13F0` | `ShopProc_BackB` -> `Shop_ReopenDealOnOk`, 0 -> 2 | the handler of the quantity and sell refusals (help.txm 160, 161, 162, 163, 165): OK closes the dialog and sets ShopScreen flag b4, which reopens the deal's dialog |
+| 2026-12-01 | `001A2DE0` | `Shop_ResetPrices` -> `Shop_ClearNewMarksIfShown`, 0 -> 2 | when the buy page marked the items just stocked (ShopList flag b6), clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown); the storage screen calls it when the merchant is left; it touches no price |
+| 2026-12-01 | `001A2EA0` | `Shop_RecalcPrices` -> `Shop_ClearNewMarks`, 0 -> 2 | clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown), unconditionally; called right after Shop_ClearNewMarksIfShown; it computes no price |
+| 2026-12-01 | `001DD7F0` | `ShopMenu_DrawRingA` -> `ShopMenu_DrawItemInfoRing`, 0 -> 2 | draws layout 2's list 10 turned about (735, 129) by the angle with ShopProc_DrawItemInfo for an item: its durability, maximum durability and weight; the shop passes its page, the equipment screen -1 |
+| 2026-12-01 | `001DE0D0` | `ShopMenu_DrawRingB` -> `ShopMenu_DrawItemStatsRing`, 0 -> 2 | draws layout 6's list 1 turned about (735, 129) by the angle with ShopProc_DrawItemStats for an item: durability, maximum durability, weight and price |
+| 2026-12-01 | `001DEB00` | `ShopMenu_DrawRingC` -> `ShopMenu_DrawCategoryRing`, 0 -> 2 | draws layout 6's list 0 turned about (108, 72), fading with the angle, with ShopProc_DrawCategory: the category icons and cursor, the page title and the Cunes held; stores the page and category the procs read |
+| 2026-12-01 | `001DED50` | `ShopProc_DrawCommand` -> `ShopProc_DrawCategory`, 2 -> 2 | the category ring's element proc: hides the icons the page does not offer, draws the cursor on the category (the list Shop_BuildList fills), the page title ("BUY", "SELL", "PUT", "DRAW", "HEALING", "REPAIR") and the Cunes held (PlayerData_GetCunes) |
+| 2026-12-01 | `001DF460` | `Menu_ResetDescScroll` -> `Menu_ResetItemDescFade`, 0 -> 2 | sets the item text's fade-in alpha that Menu_DrawItemDesc raises 0x10 a frame back to 0; nothing scrolls |
+| 2026-12-01 | `001DF470` | `Menu_DrawItemFrame` -> `Menu_DrawSlotLabel`, 0 -> 2 | draws layout 0's list 9 slid left by 80 * the fraction with MenuProc_DrawLabel: the equipment slot's name, help.txm 80 + slot ("WEAPON R" .. "SHORT CUT"; 100 gives 90 "ITEM", -1 79 "WEAPON") |
+| 2026-12-01 | `00197B80` | `DbItem_Update` -> `DbItem_UpdateList`, 0 -> 2 | the databook item list's input: on opening builds the category 6 list (DbItem_BuildList, DbItem_SetupList), up and down move the cursor, the shoulder buttons switch the category (ItemSort_GetEntry(7, ...)), cancel goes back to the databook; loads the item's image |
+| 2026-12-01 | `001979C0` | `DbItem_Open` -> `DbItem_Update`, 0 -> 2 | the update handler of menu 0x1B, the databook's item page: once the delay has run out switches to the next category's list (state 1), fades the page in and runs DbItem_UpdateList; it opens nothing |
+| 2026-12-01 | `00197DD0` | `DbItem_ResetLayout` -> `DbItem_SetupList`, 0 -> 2 | computes the share of the items (ids from 100) the player has found (Save_TestItemBit, the "%d %" the info proc prints) and sets up the list animation of the current category |
+| 2026-12-01 | `00197F90` | `DbItem_LoadEntry` -> `DbItem_BuildList`, 0 -> 2 | fills the item list of a category (equipment slot 0-8 by ItemDefinition category and type, 9 consumables, in itemsort.tbl order) with each found item's id or -1; it loads no entry |
+| 2026-12-01 | `00198D80` | `DbMap_ResetLayout` -> `DbMap_SetupList`, 0 -> 2 | computes the share of the areas visited (MapState_IsVisited over each area's ten maps, the "%d %" the info proc prints) and sets up the area list animation |
+| 2026-12-01 | `00195D80` | `DbCharProc_Layout` -> `DatabookProc_PlaceTab`, 0 -> 2 | the place proc of the databook's tab list (UiAnim 3, "MAP", "CREATURE", "ITEM"; Databook_Update): puts the tabs within three of the cursor on the list position and the others away (-5) |
+| 2026-12-01 | `0019D580` | `ItemMenu_Update` -> `ItemMenu_UpdateSoulPot`, 0 -> 2 | the Soul Pot's input: up and down pick one of the eight stats, right adds a point from those left, left takes one back, OK with no point left adds them (Player_AddBaseStats), uses up the pot and rebuilds the list, cancel goes back to the list |
+| 2026-12-01 | `0019DA70` | `ItemMenu_UseItem` -> `ItemMenu_UpdateList`, 0 -> 2 | the item list's input: up and down move the cursor, OK on a Soul Pot (items 2 and 80) opens the stat distribution with 5 or 20 points, on another item uses it (Player_UseItem) and returns to the game, cancel goes back to the pause menu |
+| 2026-12-01 | `0019D290` | `ItemMenu_Open` -> `ItemMenu_Update`, 0 -> 2 | the update handler of menu 0x15, the item menu: builds the list and its animation on opening, loads the item's image, runs the list or the Soul Pot after the delay, then switches mode as the state asks; it opens nothing |
+| 2026-12-01 | `0019C9B0` | `ItemMenu_DrawStats` -> `ItemMenu_DrawSoulPot`, 0 -> 2 | draws the Soul Pot panel at its slide position: layout 2's list 1 with ItemMenuProc_DrawSoulPot (the cursor and the points left) and layout 0's list 11, the eight stats with the points added (MenuProc_DrawStatValue) |
+| 2026-12-01 | `0019CB90` | `ItemMenuProc_DrawGauge` -> `ItemMenuProc_DrawSoulPot`, 0 -> 2 | the Soul Pot panel's element proc: the side arrows on the selected stat's row (Ui_DrawSideArrows) and the points left ("+%d"); it draws no gauge |
+| 2026-12-01 | `0019DE30` | `ItemMenu_IsUsable` -> `ItemMenu_IsAmmo`, 0 -> 2 | tests an item for category 0 with use type 5, ammunition (GAME.md; the item list shows its rounds loaded as "(+%d)"); the equipment screen leaves those out |
+| 2026-12-01 | `0019DF80` | `ItemMenu_Reset` -> `PauseMenu_Reset`, 0 -> 2 | sets pause_menu_state.cursor to 0; Menu_Open calls it with the other screens' resets (Hud_Reset, GameOver_Reset, Equip_Reset); it touches no item menu state |
+| 2026-12-01 | `0018E480` | `Hud_Draw` -> `Option_Draw`, 0 -> 2 | the draw handler of menu 13, the option screen (Option_Update is its update handler): draws the page's rows, the help line of the selected row (help.txm 40 + cursor, 50 + sound row, 60 + screen row, 70 + controller row) and the frame; nothing of the HUD |
+| 2026-12-01 | `0018E980` | `Option_DrawFrame` -> `Option_DrawSetupBackground`, 0 -> 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with CreditsProc_DrawText and a dim fading in, out while menu 6 is shown |
+| 2026-12-01 | `0018EC40` | `Option_QuitGame` -> `Option_UpdateQuitDialog`, 0 -> 2 | the handler of page 4, help.txm 43 "quit the game and return to the title": OK stops the sound and closes the screen with the quit flag (page 5), cancel goes back to the main list |
+| 2026-12-01 | `0018EDA0` | `Option_ScreenSetting` -> `Option_UpdateControllerPage`, 1 -> 2 | page 3's input, the controller settings: row 0 toggles the vibration, row 1 steps the control type (0-5); the rows are help.txm 70 and 71, "VIBRATION" and "KEY ASSIGN"; it sets nothing of the screen |
+| 2026-12-01 | `0018F0D0` | `Option_ControllerSetting` -> `Option_UpdateScreenPage`, 1 -> 2 | page 2's input, the screen settings: row 0 toggles the move effect, row 1 steps the screen ratio (4:3, 16:9, 16:9 letterboxed), row 2 the brightness (0-0x40); the rows are help.txm 60-62 |
+| 2026-12-01 | `0018F490` | `Option_SoundSetting` -> `Option_UpdateSoundPage`, 1 -> 2 | page 1's input, the sound settings: row 0 the output mode (Snd_SetOutputMode), row 1 the BGM level (Snd_SetBgmVolume), row 2 the SE level (Snd_SetSeVolume); waits for the voices to stop first |
+| 2026-12-01 | `0018F940` | `Option_MainMenu` -> `Option_UpdateMainMenu`, 0 -> 2 | the main list's input: up and down pick an entry, OK opens the sound, screen or controller page (setting their lists up) or the quit dialog, cancel closes the screen |
+| 2026-12-01 | `0018FFE0` | `Option_Open` -> `Option_HandleEvent`, 0 -> 2 | runs first every frame from Option_Update: on opening (event 0x19) resets the screen, sets up the main list and in the first-boot setup opens help.txm 44 "set up the play environment"; stops the stream on 0x1E; advances the page time and the arrows' swing |
+| 2026-12-01 | `00190340` | `Option_ResetLayoutA` -> `Option_SetupControllerPage`, 0 -> 2 | sets up the controller page: list 11 with the rows "VIBRATION" and "KEY ASSIGN" and list 12 with the key assignment panel (OptionProc_DrawKeyAssign) |
+| 2026-12-01 | `00190490` | `Option_ResetLayoutB` -> `Option_SetupScreenPage`, 0 -> 2 | sets up the screen page: list 11 with the rows "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS" and list 12, its second panel |
+| 2026-12-01 | `001905E0` | `Option_MapKeyTypeA` -> `Option_ScreenRowElem`, 0 -> 2 | the screen list's element per row: 4 for the two choice rows, 0 for the brightness slider; it maps no key |
+| 2026-12-01 | `00190630` | `Option_MapKeyTypeB` -> `Option_SoundRowElem`, 0 -> 2 | the sound list's element per row: 0 for the output mode, 8 for the two volume sliders; it maps no key |
+| 2026-12-01 | `00190680` | `Option_MapKeyTypeC` -> `Option_GetControllerLabel`, 0 -> 2 | the controller list's row label: "VIBRATION", "KEY ASSIGN" |
+| 2026-12-01 | `001906D0` | `Option_MapKeyTypeD` -> `Option_GetScreenLabel`, 0 -> 2 | the screen list's row label: "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS" |
+| 2026-12-01 | `00190720` | `Option_MapKeyTypeE` -> `Option_GetSoundLabel`, 0 -> 2 | the sound list's row label: "SOUND", "BGM VOLUME", "SE VOLUME" |
+| 2026-12-01 | `00190770` | `Option_MapKeyTypeF` -> `Option_GetMainLabel`, 0 -> 2 | the main list's label: "SOUND SETTING", "SCREEN SETTING", "CONTROLLER SETTING", "QUIT GAME" |
+| 2026-12-01 | `00190A50` | `OptionProc_DrawSound` -> `OptionProc_DrawControllerRow`, 0 -> 2 | the controller list's proc (option_controller_draw, set up for page 3): the row label, "ON" / "OFF" for the vibration and the control type's name, the side arrows; it draws no sound setting |
+| 2026-12-01 | `00191110` | `OptionProc_DrawController` -> `OptionProc_DrawSoundRow`, 0 -> 2 | the sound list's proc (option_sound_draw, set up for page 1): the row label, the output mode ("MONO", "STEREO", "Dolby ProLogic II") and the two volume sliders, the side arrows |
+| 2026-12-01 | `00190DC0` | `OptionProc_DrawScreen` -> `OptionProc_DrawScreenRow`, 0 -> 2 | the screen list's proc: the row label, "ON" / "OFF" for the move effect, the screen ratio and the brightness slider, the side arrows |
+| 2026-12-01 | `00191420` | `OptionProc_DrawMain` -> `OptionProc_DrawMainRow`, 0 -> 2 | the main list's proc: the entry's sprite (greyed while a page is open) and its label |
+| 2026-12-01 | `00191C40` | `OptionProc_Back` -> `Option_CloseSetupNotice`, 0 -> 2 | the handler of help.txm 44 "set up the play environment", opened by the first-boot setup: OK closes the dialog and lets the main list take input |
+| 2026-12-01 | `001A9480` | `Option_GetSeVolume` -> `Option_GetBgmLevel`, 1 -> 2 | returns the options' BGM level (0-0x40): the row "BGM VOLUME" edits it and feeds it to Snd_SetBgmVolume, as Game_StartSession and the title do with this value |
+| 2026-12-01 | `001A9470` | `Option_GetBgmVolume` -> `Option_GetSeLevel`, 1 -> 2 | returns the options' SE level (0-0x40): the row "SE VOLUME" edits it and feeds it to Snd_SetSeVolume; the session start gives it to Snd_SetAllPortVolume |
+| 2026-12-01 | `001A9EC0` | `Bestiary_IsSeen` -> `Bestiary_WasKilled`, 2 -> 1 | tests the creature's flag that only EnemyCmd_RegisterKill sets (bit 1); the databook lists, names and shows the stats of the creatures it reports and counts them for the share; it is the killed flag, not the seen one |
+| 2026-12-01 | `001A9F10` | `Bestiary_SetSeen` -> `Bestiary_MarkKilled`, 1 -> 1 | sets the creature's flag that only EnemyCmd_RegisterKill sets (bit 1, the one Bestiary_WasKilled tests): the killed flag |
+| 2026-12-01 | `001A9F60` | `Bestiary_IsKilled` -> `Bestiary_WasSeen`, 1 -> 1 | tests the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0): the seen flag |
+| 2026-12-01 | `001A9FA0` | `Bestiary_SetKilled` -> `Bestiary_MarkSeen`, 1 -> 1 | sets the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasSeen tests): the seen flag |
+| 2026-12-01 | `0019E400` | `PauseMenu_Update` -> `PauseMenu_HandleInput`, 0 -> 2 | the pause menu's input: up and down pick an entry, OK opens the item menu (0x15), equipment (0x16), databook (0x18), load menu (9) or options (13), cancel returns to the game |
+| 2026-12-01 | `0019E2F0` | `PauseMenu_Open` -> `PauseMenu_Update`, 0 -> 2 | the update handler of menu 0x14, the pause menu: sets up its list on opening (event 0x19), then runs PauseMenu_HandleInput once the delay has run out; it opens nothing |
 
 ## Functions
 
@@ -1958,78 +2053,78 @@ A certainty change without a rename is logged the same way.
 | `0018B380` | MenuDialog_DrawSprite | 2 | the dialog's sprite proc: sprites below 500 with the dialog's alpha; 500 the message, 501 to 503 the button lines (Msg_GetText 100 to 0x68) chosen by MenuDialog.prompt |
 | `0018B820` | Menu_GetCursor | 1 |  |
 | `0018B840` | Menu_SetCursor | 1 |  |
-| `0018B860` | MenuProc_DrawItemList | 0 |  |
-| `0018BCC0` | SaveMenu_DrawSlotInfo | 2 |  |
-| `0018C140` | Menu_LerpLayout | 0 |  |
-| `0018C4C0` | SaveMenu_HandleEvent | 0 |  |
-| `0018C590` | SaveMenu_SelectSlot | 0 |  |
-| `0018C8B0` | SaveMenu_ConfirmOverwrite | 0 |  |
-| `0018CA20` | SaveMenu_Save | 0 |  |
-| `0018D000` | MenuProc_BackOnCancel | 0 |  |
-| `0018D060` | SaveMenu_ConfirmLoad | 0 |  |
-| `0018D140` | SaveMenu_Exit | 0 |  |
-| `0018D1F0` | SaveMenu_DrawFrame | 0 |  |
-| `0018D360` | SaveMenu_Open | 1 |  |
-| `0018D420` | SaveMenu_DrawSlot | 1 |  |
-| `0018D7B0` | SaveMenu_SelectDevice | 0 |  |
-| `0018DA20` | SaveMenu_Load | 0 |  |
-| `0018DFB0` | SaveMenu_CheckCard | 0 |  |
-| `0018E0B0` | SaveMenu_Retry | 0 |  |
-| `0018E120` | SaveMenu_UpdateCardFlags | 1 |  |
+| `0018B860` | LoadMenu_DrawSlotList | 2 | the draw handler of menu 11, the load menu's slot list: scrolls the seven slots' rows (LoadMenu_LerpSlotRow) and draws each with LoadMenu_DrawSlotText |
+| `0018BCC0` | LoadMenu_DrawSlotText | 2 | the load slot list's element callback: draws a slot's "SAVEDATA %d", HP, MP, LOCATION and TIME texts from card_options' PlayerSummary (kinds 2002-2007), "EMPTY" or help.txm 105 "corrupt file" |
+| `0018C140` | LoadMenu_LerpSlotRow | 2 | interpolates the position and colour of the load slot list between two rows of layout 4's list 1 (the fraction of the scroll position) |
+| `0018C4C0` | LoadMenu_UpdateSlotList | 2 | the update handler of menu 11, the load slot list: on opening (event 0x19) puts the cursor on the port's remembered slot (menu_cursors), then runs LoadMenu_HandleSlotInput while the list is idle |
+| `0018C590` | LoadMenu_HandleSlotInput | 2 | the load slot list's input: up and down move the slot (scrolling past the ends), OK on a slot holding a save opens 113 "load this data?" (a buzzer otherwise), cancel goes back |
+| `0018C8B0` | LoadMenu_ConfirmLoad | 2 | the handler of help.txm 113 "load this data?": OK opens 107 "loading" with LoadMenu_ReadSlot and resets the step, cancel closes the dialog; nothing is overwritten |
+| `0018CA20` | LoadMenu_ReadSlot | 2 | the load's steps: scans the card, reads the options file and the slot's SaveData into the menu's state buffers (SaveSys_StartReadFile), then shows 109 "load complete", or 108 "data corrupt" when the file is broken or its PlayerSummary differs from the options file's; it saves nothing |
+| `0018D000` | LoadMenu_LeaveOnOk | 2 | the handler of the load menu's "card removed" dialog (help.txm 121): OK (pad bit 0x2000) closes the dialog and pops the menu stack; cancel is not handled |
+| `0018D060` | LoadMenu_ReturnToList | 2 | the handler of help.txm 108 "data corrupt": opens 121 when the card was removed, OK closes the dialog and gives the input back to the slot list; it confirms no load |
+| `0018D140` | LoadMenu_FinishLoad | 2 | the handler of help.txm 109 "load complete": OK closes the dialog, sets the MenuEvent flag b2, fades the stream out (Strm_SetFadeStep) and remembers the slot as the port's cursor (menu_cursors) |
+| `0018D1F0` | LoadMenu_DrawCardSelect | 2 | the draw handler of menu 9, the load menu's card select: fades the two memory card ports in or out and draws them with LoadMenu_DrawPort |
+| `0018D360` | LoadMenu_UpdateCardSelect | 2 | the update handler of menu 9, the load menu's card select: polls both ports, resets the screen on opening, runs LoadMenu_HandlePortInput while shown |
+| `0018D420` | LoadMenu_DrawPort | 2 | the load card select's element callback: the port's card icon (pulsing on the selected port, drawn when a card is in) and its "SLOT %d" label (the memory card slot) |
+| `0018D7B0` | LoadMenu_HandlePortInput | 2 | the load card select's input: left and right pick the port, OK sets it (SaveSys_SetPort) and opens 122 "checking the card" (LoadMenu_ScanCard), 120 "no data" or 129/130 "no card in slot N"; cancel goes back |
+| `0018DA20` | LoadMenu_ScanCard | 2 | the load menu's card check under help.txm 122: scans the card, reads the options file and the slot-info file (SaveSys_StartReadFile) when a slot holds a save and opens menu 11, the slot list, else 120 "no data"; it loads no save |
+| `0018DFB0` | LoadMenu_CloseNoticeCheckCard | 2 | the handler of help.txm 120 "no data": opens 121 when the card was removed, else OK closes the dialog |
+| `0018E0B0` | LoadMenu_CloseNotice | 2 | the handler of the load card select's notices (121 card removed, 129/130 no card): polls the ports, OK closes the dialog; it retries nothing |
+| `0018E120` | LoadMenu_UpdatePortFlags | 2 | stores a port's card state in its SaveMenuCard flags from SaveSys_GetCardKind: b0 a card is in, b1 it is formatted (kind 0 both, 2 only b0, 1 neither) |
 | `0018E270` | Loading_DrawFrame | 0 |  |
 | `0018E320` | Loading_DrawText | 2 |  |
 | `0018E440` | Loading_Nop | 0 |  |
 | `0018E450` | Menu_RestoreOptions | 1 |  |
 | `0018E460` | Menu_SaveOptions | 1 |  |
 | `0018E470` | Loading_SetVisible | 0 |  |
-| `0018E480` | Hud_Draw | 0 |  |
-| `0018E980` | Option_DrawFrame | 0 |  |
+| `0018E480` | Option_Draw | 2 | the draw handler of menu 13, the option screen (Option_Update is its update handler): draws the page's rows, the help line of the selected row (help.txm 40 + cursor, 50 + sound row, 60 + screen row, 70 + controller row) and the frame; nothing of the HUD |
+| `0018E980` | Option_DrawSetupBackground | 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with CreditsProc_DrawText and a dim fading in, out while menu 6 is shown |
 | `0018EAE0` | Option_Update | 2 |  |
-| `0018EC40` | Option_QuitGame | 0 |  |
-| `0018EDA0` | Option_ScreenSetting | 1 |  |
-| `0018F0D0` | Option_ControllerSetting | 1 |  |
-| `0018F490` | Option_SoundSetting | 1 |  |
-| `0018F940` | Option_MainMenu | 0 |  |
-| `0018FFE0` | Option_Open | 0 |  |
-| `00190340` | Option_ResetLayoutA | 0 |  |
-| `00190490` | Option_ResetLayoutB | 0 |  |
-| `001905E0` | Option_MapKeyTypeA | 0 |  |
-| `00190630` | Option_MapKeyTypeB | 0 |  |
-| `00190680` | Option_MapKeyTypeC | 0 |  |
-| `001906D0` | Option_MapKeyTypeD | 0 |  |
-| `00190720` | Option_MapKeyTypeE | 0 |  |
-| `00190770` | Option_MapKeyTypeF | 0 |  |
+| `0018EC40` | Option_UpdateQuitDialog | 2 | the handler of page 4, help.txm 43 "quit the game and return to the title": OK stops the sound and closes the screen with the quit flag (page 5), cancel goes back to the main list |
+| `0018EDA0` | Option_UpdateControllerPage | 2 | page 3's input, the controller settings: row 0 toggles the vibration, row 1 steps the control type (0-5); the rows are help.txm 70 and 71, "VIBRATION" and "KEY ASSIGN"; it sets nothing of the screen |
+| `0018F0D0` | Option_UpdateScreenPage | 2 | page 2's input, the screen settings: row 0 toggles the move effect, row 1 steps the screen ratio (4:3, 16:9, 16:9 letterboxed), row 2 the brightness (0-0x40); the rows are help.txm 60-62 |
+| `0018F490` | Option_UpdateSoundPage | 2 | page 1's input, the sound settings: row 0 the output mode (Snd_SetOutputMode), row 1 the BGM level (Snd_SetBgmVolume), row 2 the SE level (Snd_SetSeVolume); waits for the voices to stop first |
+| `0018F940` | Option_UpdateMainMenu | 2 | the main list's input: up and down pick an entry, OK opens the sound, screen or controller page (setting their lists up) or the quit dialog, cancel closes the screen |
+| `0018FFE0` | Option_HandleEvent | 2 | runs first every frame from Option_Update: on opening (event 0x19) resets the screen, sets up the main list and in the first-boot setup opens help.txm 44 "set up the play environment"; stops the stream on 0x1E; advances the page time and the arrows' swing |
+| `00190340` | Option_SetupControllerPage | 2 | sets up the controller page: list 11 with the rows "VIBRATION" and "KEY ASSIGN" and list 12 with the key assignment panel (OptionProc_DrawKeyAssign) |
+| `00190490` | Option_SetupScreenPage | 2 | sets up the screen page: list 11 with the rows "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS" and list 12, its second panel |
+| `001905E0` | Option_ScreenRowElem | 2 | the screen list's element per row: 4 for the two choice rows, 0 for the brightness slider; it maps no key |
+| `00190630` | Option_SoundRowElem | 2 | the sound list's element per row: 0 for the output mode, 8 for the two volume sliders; it maps no key |
+| `00190680` | Option_GetControllerLabel | 2 | the controller list's row label: "VIBRATION", "KEY ASSIGN" |
+| `001906D0` | Option_GetScreenLabel | 2 | the screen list's row label: "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS" |
+| `00190720` | Option_GetSoundLabel | 2 | the sound list's row label: "SOUND", "BGM VOLUME", "SE VOLUME" |
+| `00190770` | Option_GetMainLabel | 2 | the main list's label: "SOUND SETTING", "SCREEN SETTING", "CONTROLLER SETTING", "QUIT GAME" |
 | `001907D0` | OptionProc_DrawKeyAssign | 1 |  |
-| `00190A50` | OptionProc_DrawSound | 0 |  |
-| `00190DC0` | OptionProc_DrawScreen | 0 |  |
-| `00191110` | OptionProc_DrawController | 0 |  |
-| `00191420` | OptionProc_DrawMain | 0 |  |
+| `00190A50` | OptionProc_DrawControllerRow | 2 | the controller list's proc (option_controller_draw, set up for page 3): the row label, "ON" / "OFF" for the vibration and the control type's name, the side arrows; it draws no sound setting |
+| `00190DC0` | OptionProc_DrawScreenRow | 2 | the screen list's proc: the row label, "ON" / "OFF" for the move effect, the screen ratio and the brightness slider, the side arrows |
+| `00191110` | OptionProc_DrawSoundRow | 2 | the sound list's proc (option_sound_draw, set up for page 1): the row label, the output mode ("MONO", "STEREO", "Dolby ProLogic II") and the two volume sliders, the side arrows |
+| `00191420` | OptionProc_DrawMainRow | 2 | the main list's proc: the entry's sprite (greyed while a page is open) and its label |
 | `00191580` | Option_DrawSliderValue | 1 |  |
 | `00191820` | Option_LerpLayout | 0 |  |
-| `00191C40` | OptionProc_Back | 0 |  |
-| `00191CB0` | LoadMenu_DrawList | 0 |  |
-| `00192110` | LoadMenu_DrawSlotInfo | 2 |  |
-| `00192580` | LoadMenu_LerpLayout | 0 |  |
-| `00192900` | LoadMenu_HandleEvent | 0 |  |
-| `001929C0` | LoadMenu_SelectSlot | 0 |  |
-| `00192E90` | LoadMenu_CheckCard | 1 |  |
-| `00192F70` | LoadMenu_ConfirmLoad | 0 |  |
-| `00193070` | LoadMenu_Load | 0 |  |
-| `00193780` | LoadMenu_Back | 0 |  |
-| `001937E0` | LoadMenu_Retry | 0 |  |
-| `00193850` | LoadMenu_SetFromTitle | 0 |  |
-| `00193880` | LoadMenu_DrawFrame | 0 |  |
-| `001939B0` | LoadMenu_Open | 0 |  |
-| `00193AF0` | LoadMenu_DrawSlot | 1 |  |
-| `00193E80` | LoadMenu_SelectDevice | 0 |  |
-| `00194150` | LoadMenu_SelectSlotB | 0 |  |
-| `001942E0` | LoadMenu_Format | 0 |  |
-| `00194440` | LoadMenu_WaitCard | 0 |  |
-| `001945B0` | LoadMenu_LoadB | 0 |  |
-| `00194B90` | LoadMenu_BackB | 0 |  |
-| `00194C20` | LoadMenu_CheckCardB | 0 |  |
-| `00194D20` | LoadMenu_RetryB | 0 |  |
-| `00194D90` | LoadMenu_UpdateCardFlags | 1 |  |
+| `00191C40` | Option_CloseSetupNotice | 2 | the handler of help.txm 44 "set up the play environment", opened by the first-boot setup: OK closes the dialog and lets the main list take input |
+| `00191CB0` | SaveMenu_DrawSlotList | 2 | the draw handler of menu 12, the save menu's slot list: scrolls the seven slots' rows (SaveMenu_LerpSlotRow) and draws each with SaveMenu_DrawSlotText |
+| `00192110` | SaveMenu_DrawSlotText | 2 | the save slot list's element callback: draws a slot's "SAVEDATA%d", HP, MP, LOCATION and TIME texts from card_options' PlayerSummary (kinds 2002-2007), "EMPTY" or help.txm 105 "corrupt file" |
+| `00192580` | SaveMenu_LerpSlotRow | 2 | interpolates the position and colour of the save slot list between two rows of layout 4's list 1 (the fraction of the scroll position) |
+| `00192900` | SaveMenu_UpdateSlotList | 2 | the update handler of menu 12, the save slot list: on opening (event 25) puts the cursor on the port's remembered slot, then runs SaveMenu_HandleSlotInput while the list is idle |
+| `001929C0` | SaveMenu_HandleSlotInput | 2 | the save slot list's input: up and down move the slot (scrolling past the ends), OK checks the card's free space (help.txm 124 / 137) and opens "overwrite?" (114) or "save?" (115), cancel goes back |
+| `00192E90` | SaveMenu_CheckCardRemoved | 2 | opens help.txm 121 "card removed" (0) or 123 "removed while saving" (1) with SaveMenu_LeaveOnOk when SaveSys_GetCurCardKind says the card is no longer there; it checks nothing else |
+| `00192F70` | SaveMenu_ConfirmSave | 2 | the handler of the save menu's "overwrite this data?" / "save this data?" dialog (help.txm 114 / 115): OK opens 110 "saving" with SaveMenu_WriteSlot and resets the step, cancel closes the dialog; it loads nothing |
+| `00193070` | SaveMenu_WriteSlot | 2 | the save's steps: scans the card, marks the slot in the slot-info file (card file 7), writes SaveData to the slot (SaveSys_StartWriteFile), writes the options file with the slot's PlayerSummary, clears the mark, then shows 112 "save complete" |
+| `00193780` | SaveMenu_LeaveOnOk | 2 | the handler of the save menu's "card removed" dialogs: OK closes the dialog and pops the menu stack (back to the menu before) |
+| `001937E0` | SaveMenu_ReturnToList | 2 | the handler of the save menu's notices (no space, save failed, save complete): OK closes the dialog and gives the input back to the slot list; it retries nothing |
+| `00193850` | SaveMenu_SetClearData | 2 | sets whether the save menu saves the clear data: the ending calls it with 1 (the card select then opens help.txm 46 "save the clear data" and cancel asks 45 "return to the title?"), the HUD's save point with 0; the title never calls it |
+| `00193880` | SaveMenu_DrawCardSelect | 2 | the draw handler of menu 10, the save menu's card select: fades the two memory card ports in or out and draws them with SaveMenu_DrawPort |
+| `001939B0` | SaveMenu_UpdateCardSelect | 2 | the update handler of menu 10, the save menu's card select: polls both ports, resets the screen on opening (and opens the clear-data notice when the ending asked for it), runs SaveMenu_HandlePortInput while shown |
+| `00193AF0` | SaveMenu_DrawPort | 2 | the save card select's element callback: the port's card icon (pulsing on the selected port, drawn when a card is in) and its "SLOT %d" label (the memory card slot) |
+| `00193E80` | SaveMenu_HandlePortInput | 2 | the save card select's input: left and right pick the port, OK sets it (SaveSys_SetPort) and opens 122 "checking the card" (SaveMenu_ScanCard), 118 "not formatted" or 129/130 "no card in slot N"; cancel asks 45 or goes back |
+| `00194150` | SaveMenu_FinishFormat | 2 | the handler of help.txm 116 "format complete": OK sets up empty options for the card, clears the slot-info buffer and opens menu 12, the save slot list; it selects no slot |
+| `001942E0` | SaveMenu_Format | 2 | formats the selected card (SaveSys_StartFormat) under help.txm 117 "formatting", then opens 116 "format complete" or 121 "card removed" |
+| `00194440` | SaveMenu_ConfirmFormat | 2 | the handler of help.txm 118 "not formatted, format it?": OK opens 117 "formatting" with SaveMenu_Format, cancel closes the dialog |
+| `001945B0` | SaveMenu_ScanCard | 2 | the save menu's card check under help.txm 122: scans the card, reports 133/134 "not enough space in slot N" for a card without game files, reads the options file and the slot-info file (SaveSys_StartReadFile) and opens menu 12, the slot list |
+| `00194B90` | SaveMenu_ConfirmQuit | 2 | the handler of help.txm 45 "return to the title?" (cancel on the card select after the ending): OK pops the menu stack, cancel closes the dialog |
+| `00194C20` | SaveMenu_CloseNoticeCheckCard | 2 | the handler of help.txm 133/134 "not enough space": opens 121 when the card was removed, else OK closes the dialog |
+| `00194D20` | SaveMenu_CloseNotice | 2 | the handler of the save card select's notices (121 card removed, 129/130 no card, 46 clear data): polls the ports, OK closes the dialog; it retries nothing |
+| `00194D90` | SaveMenu_UpdatePortFlags | 2 | stores a port's card state in its SaveMenuCard flags from SaveSys_GetCardKind: b0 a card is in, b1 it is formatted (kind 0 both, 2 only b0, 1 neither) |
 | `00194EE0` | Ending_PlayMovie | 2 |  |
 | `00194F60` | Ending_OpenLoadMenu | 0 |  |
 | `00194FC0` | Ending_StaffRoll | 2 |  |
@@ -2052,7 +2147,7 @@ A certainty change without a rename is logged the same way.
 | `00195B80` | ItemSort_GetEntry | 0 |  |
 | `00195BE0` | ItemSort_GetItem | 2 | returns the i-th s16 of menu/itemsort.tbl, which every caller uses as an item id (Inventory_GetEntry, the item definitions) |
 | `00195C00` | Databook_LoadRes | 3 |  |
-| `00195D80` | DbCharProc_Layout | 0 |  |
+| `00195D80` | DatabookProc_PlaceTab | 2 | the place proc of the databook's tab list (UiAnim 3, "MAP", "CREATURE", "ITEM"; Databook_Update): puts the tabs within three of the cursor on the list position and the others away (-5) |
 | `00195E30` | DbChar_Draw | 0 |  |
 | `00195F70` | DbChar_DrawStats | 1 |  |
 | `00196070` | DbChar_DrawRing | 0 |  |
@@ -2066,18 +2161,18 @@ A certainty change without a rename is logged the same way.
 | `00196F90` | DbItem_DrawStats | 0 |  |
 | `00197130` | DbItem_DrawRing | 0 |  |
 | `001973F0` | DbItemProc_DrawInfo | 0 |  |
-| `001979C0` | DbItem_Open | 0 |  |
-| `00197B80` | DbItem_Update | 0 |  |
-| `00197DD0` | DbItem_ResetLayout | 0 |  |
+| `001979C0` | DbItem_Update | 2 | the update handler of menu 0x1B, the databook's item page: once the delay has run out switches to the next category's list (state 1), fades the page in and runs DbItem_UpdateList; it opens nothing |
+| `00197B80` | DbItem_UpdateList | 2 | the databook item list's input: on opening builds the category 6 list (DbItem_BuildList, DbItem_SetupList), up and down move the cursor, the shoulder buttons switch the category (ItemSort_GetEntry(7, ...)), cancel goes back to the databook; loads the item's image |
+| `00197DD0` | DbItem_SetupList | 2 | computes the share of the items (ids from 100) the player has found (Save_TestItemBit, the "%d %" the info proc prints) and sets up the list animation of the current category |
 | `00197F30` | DbItem_GetListName | 1 |  |
-| `00197F90` | DbItem_LoadEntry | 0 |  |
+| `00197F90` | DbItem_BuildList | 2 | fills the item list of a category (equipment slot 0-8 by ItemDefinition category and type, 9 consumables, in itemsort.tbl order) with each found item's id or -1; it loads no entry |
 | `00198100` | DbItemProc_Pos | 0 |  |
 | `00198160` | DbMap_Draw | 0 |  |
 | `001982A0` | DbMap_DrawRing | 0 |  |
 | `00198570` | DbMapProc_DrawInfo | 1 |  |
 | `00198BD0` | DbMap_UpdateWrap | 0 |  |
 | `00198BE0` | DbMap_Update | 0 |  |
-| `00198D80` | DbMap_ResetLayout | 0 |  |
+| `00198D80` | DbMap_SetupList | 2 | computes the share of the areas visited (MapState_IsVisited over each area's ten maps, the "%d %" the info proc prints) and sets up the area list animation |
 | `00198F30` | DbMap_GetListName | 1 |  |
 | `00199000` | DbMap_BuildList | 1 |  |
 | `00199110` | DbMapProc_Pos | 0 |  |
@@ -2103,23 +2198,23 @@ A certainty change without a rename is logged the same way.
 | `0019BFF0` | Hud_UpdateShortcuts | 0 |  |
 | `0019C560` | Hud_UpdateWeaponSlots | 0 |  |
 | `0019C6D0` | ItemMenu_Draw | 0 |  |
-| `0019C9B0` | ItemMenu_DrawStats | 0 |  |
-| `0019CB90` | ItemMenuProc_DrawGauge | 0 |  |
+| `0019C9B0` | ItemMenu_DrawSoulPot | 2 | draws the Soul Pot panel at its slide position: layout 2's list 1 with ItemMenuProc_DrawSoulPot (the cursor and the points left) and layout 0's list 11, the eight stats with the points added (MenuProc_DrawStatValue) |
+| `0019CB90` | ItemMenuProc_DrawSoulPot | 2 | the Soul Pot panel's element proc: the side arrows on the selected stat's row (Ui_DrawSideArrows) and the points left ("+%d"); it draws no gauge |
 | `0019CCF0` | ItemMenu_DrawRing | 0 |  |
 | `0019CEF0` | ItemMenuProc_DrawInfo | 0 |  |
-| `0019D290` | ItemMenu_Open | 0 |  |
+| `0019D290` | ItemMenu_Update | 2 | the update handler of menu 0x15, the item menu: builds the list and its animation on opening, loads the item's image, runs the list or the Soul Pot after the delay, then switches mode as the state asks; it opens nothing |
 | `0019D4A0` | DbItem_GetText | 2 | DbTable_GetText of menu/dbitem.txm: the item description the shop and the databook item page show |
 | `0019D510` | DbItem_GetName | 2 | DbTable_GetName of menu/dbitem.txm: the label of the item lists (UiAnimList.lookup) and the item named in shop notices |
-| `0019D580` | ItemMenu_Update | 0 |  |
-| `0019DA70` | ItemMenu_UseItem | 0 |  |
+| `0019D580` | ItemMenu_UpdateSoulPot | 2 | the Soul Pot's input: up and down pick one of the eight stats, right adds a point from those left, left takes one back, OK with no point left adds them (Player_AddBaseStats), uses up the pot and rebuilds the list, cancel goes back to the list |
+| `0019DA70` | ItemMenu_UpdateList | 2 | the item list's input: up and down move the cursor, OK on a Soul Pot (items 2 and 80) opens the stat distribution with 5 or 20 points, on another item uses it (Player_UseItem) and returns to the game, cancel goes back to the pause menu |
 | `0019DCF0` | ItemMenu_BuildList | 1 |  |
-| `0019DE30` | ItemMenu_IsUsable | 0 |  |
+| `0019DE30` | ItemMenu_IsAmmo | 2 | tests an item for category 0 with use type 5, ammunition (GAME.md; the item list shows its rounds loaded as "(+%d)"); the equipment screen leaves those out |
 | `0019DE90` | ItemMenuProc_Pos | 0 |  |
-| `0019DF80` | ItemMenu_Reset | 0 |  |
+| `0019DF80` | PauseMenu_Reset | 2 | sets pause_menu_state.cursor to 0; Menu_Open calls it with the other screens' resets (Hud_Reset, GameOver_Reset, Equip_Reset); it touches no item menu state |
 | `0019DF90` | Status_Draw | 0 |  |
 | `0019E090` | Status_DrawStats | 0 |  |
-| `0019E2F0` | PauseMenu_Open | 0 |  |
-| `0019E400` | PauseMenu_Update | 0 |  |
+| `0019E2F0` | PauseMenu_Update | 2 | the update handler of menu 0x14, the pause menu: sets up its list on opening (event 0x19), then runs PauseMenu_HandleInput once the delay has run out; it opens nothing |
+| `0019E400` | PauseMenu_HandleInput | 2 | the pause menu's input: up and down pick an entry, OK opens the item menu (0x15), equipment (0x16), databook (0x18), load menu (9) or options (13), cancel returns to the game |
 | `0019E780` | PauseMenu_GetEntry | 0 |  |
 | `0019E7C0` | Pause_DrawText | 2 |  |
 | `0019E810` | Pause_HandleEvent | 0 |  |
@@ -2141,15 +2236,15 @@ A certainty change without a rename is logged the same way.
 | `001A0B00` | Shop_DepositQuantity | 2 | quantity up to the held count; refuses with message 161 (cannot deposit more) past 99 stored |
 | `001A0DB0` | Shop_ConfirmSell | 2 | prices the sale (ItemDefinition + 7 per unit, 5 or 1 in special cases) and refuses with message 165 (too many Cunes) past 99 |
 | `001A1000` | Shop_BuyQuantity | 2 | quantity up to the stock and 99; refuses with message 160 (cannot buy more) past 99 held and 163 (not enough Cunes) |
-| `001A1380` | ShopProc_BackA | 0 |  |
-| `001A13F0` | ShopProc_BackB | 0 |  |
+| `001A1380` | Shop_CloseDealOnOk | 2 | the handler of the repair's help.txm 164 "not enough HP": OK closes the dialog and sets ShopScreen flag b2, which ends the deal (ShopDialog_DrawBackground clears ShopDeal.mode) |
+| `001A13F0` | Shop_ReopenDealOnOk | 2 | the handler of the quantity and sell refusals (help.txm 160, 161, 162, 163, 165): OK closes the dialog and sets ShopScreen flag b4, which reopens the deal's dialog |
 | `001A1460` | Shop_Draw | 0 |  |
 | `001A1550` | Shop_DrawStatus | 0 |  |
-| `001A1B40` | Shop_Open | 1 |  |
-| `001A1C80` | Shop_Update | 0 |  |
+| `001A1B40` | Shop_Update | 2 | the shop's update handler (menu 0x22): loads the small images of the equipped items and the selected item's image, waits out the delay, then runs the list (Shop_UpdateList) or the deal handler of ShopDeal.mode (Shop_BuyQuantity .. Shop_ConfirmRepair); it opens nothing |
+| `001A1C80` | Shop_UpdateList | 2 | the shop list's input while no deal is open: on opening builds the list of the first category (Shop_BuildList), up and down move the cursor, the shoulder buttons change the category, triangle shows the item text, square the stat comparison, OK opens the deal for the item (refused for a repair at full durability), cancel leaves |
 | `001A2C00` | Shop_BuildList | 0 |  |
-| `001A2DE0` | Shop_ResetPrices | 0 |  |
-| `001A2EA0` | Shop_RecalcPrices | 0 |  |
+| `001A2DE0` | Shop_ClearNewMarksIfShown | 2 | when the buy page marked the items just stocked (ShopList flag b6), clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown); the storage screen calls it when the merchant is left; it touches no price |
+| `001A2EA0` | Shop_ClearNewMarks | 2 | clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown), unconditionally; called right after Shop_ClearNewMarksIfShown; it computes no price |
 | `001A2F20` | Shop_LoadIcons | 0 |  |
 | `001A2FF0` | ShopProc_Pos | 0 |  |
 | `001A30E0` | Storage_Draw | 0 |  |
@@ -2228,8 +2323,8 @@ A certainty change without a rename is logged the same way.
 | `001A9440` | Option_GetMoveEffect | 2 |  |
 | `001A9450` | Option_GetControlType | 1 |  |
 | `001A9460` | Option_GetOutputMode | 0 |  |
-| `001A9470` | Option_GetBgmVolume | 1 |  |
-| `001A9480` | Option_GetSeVolume | 1 |  |
+| `001A9470` | Option_GetSeLevel | 2 | returns the options' SE level (0-0x40): the row "SE VOLUME" edits it and feeds it to Snd_SetSeVolume; the session start gives it to Snd_SetAllPortVolume |
+| `001A9480` | Option_GetBgmLevel | 2 | returns the options' BGM level (0-0x40): the row "BGM VOLUME" edits it and feeds it to Snd_SetBgmVolume, as Game_StartSession and the title do with this value |
 | `001A9490` | Option_GetVibration | 2 | returns GameOptions byte 3, which the option screen shows as VIBRATION on/off; game_main passes it to Vibe_Update as its on flag |
 | `001A94A0` | Option_GetScreenRatio | 2 | returns GameOptions byte 2, which the option screen shows as SCREEN RATIO with the labels 4:3, 16:9, 16:9(LB); hud_warning moves the HUD by 0x2C when it is 2 |
 | `001A94B0` | Option_Load | 1 |  |
@@ -2246,10 +2341,10 @@ A certainty change without a rename is logged the same way.
 | `001A9CA0` | MapState_SetBit | 0 |  |
 | `001A9D50` | MapState_GetField | 0 |  |
 | `001A9E10` | MapState_SetField | 0 |  |
-| `001A9EC0` | Bestiary_IsSeen | 2 |  |
-| `001A9F10` | Bestiary_SetSeen | 1 |  |
-| `001A9F60` | Bestiary_IsKilled | 1 |  |
-| `001A9FA0` | Bestiary_SetKilled | 1 |  |
+| `001A9EC0` | Bestiary_WasKilled | 1 | tests the creature's flag that only EnemyCmd_RegisterKill sets (bit 1); the databook lists, names and shows the stats of the creatures it reports and counts them for the share; it is the killed flag, not the seen one |
+| `001A9F10` | Bestiary_MarkKilled | 1 | sets the creature's flag that only EnemyCmd_RegisterKill sets (bit 1, the one Bestiary_WasKilled tests): the killed flag |
+| `001A9F60` | Bestiary_WasSeen | 1 | tests the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0): the seen flag |
+| `001A9FA0` | Bestiary_MarkSeen | 1 | sets the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasSeen tests): the seen flag |
 | `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
 | `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
 | `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
@@ -2785,15 +2880,15 @@ A certainty change without a rename is logged the same way.
 | `001DD510` | TitleProc_DrawPushStart | 0 |  |
 | `001DD650` | Credits_HandleEvent | 0 |  |
 | `001DD700` | Menu_DrawHelpText | 1 |  |
-| `001DD7F0` | ShopMenu_DrawRingA | 0 |  |
+| `001DD7F0` | ShopMenu_DrawItemInfoRing | 2 | draws layout 2's list 10 turned about (735, 129) by the angle with ShopProc_DrawItemInfo for an item: its durability, maximum durability and weight; the shop passes its page, the equipment screen -1 |
 | `001DDA20` | ShopProc_DrawItemInfo | 0 |  |
-| `001DE0D0` | ShopMenu_DrawRingB | 0 |  |
+| `001DE0D0` | ShopMenu_DrawItemStatsRing | 2 | draws layout 6's list 1 turned about (735, 129) by the angle with ShopProc_DrawItemStats for an item: durability, maximum durability, weight and price |
 | `001DE2D0` | ShopProc_DrawItemStats | 0 |  |
-| `001DEB00` | ShopMenu_DrawRingC | 0 |  |
-| `001DED50` | ShopProc_DrawCommand | 2 |  |
+| `001DEB00` | ShopMenu_DrawCategoryRing | 2 | draws layout 6's list 0 turned about (108, 72), fading with the angle, with ShopProc_DrawCategory: the category icons and cursor, the page title and the Cunes held; stores the page and category the procs read |
+| `001DED50` | ShopProc_DrawCategory | 2 | the category ring's element proc: hides the icons the page does not offer, draws the cursor on the category (the list Shop_BuildList fills), the page title ("BUY", "SELL", "PUT", "DRAW", "HEALING", "REPAIR") and the Cunes held (PlayerData_GetCunes) |
 | `001DF360` | Menu_DrawItemDesc | 1 |  |
-| `001DF460` | Menu_ResetDescScroll | 0 |  |
-| `001DF470` | Menu_DrawItemFrame | 0 |  |
+| `001DF460` | Menu_ResetItemDescFade | 2 | sets the item text's fade-in alpha that Menu_DrawItemDesc raises 0x10 a frame back to 0; nothing scrolls |
+| `001DF470` | Menu_DrawSlotLabel | 2 | draws layout 0's list 9 slid left by 80 * the fraction with MenuProc_DrawLabel: the equipment slot's name, help.txm 80 + slot ("WEAPON R" .. "SHORT CUT"; 100 gives 90 "ITEM", -1 79 "WEAPON") |
 | `001DF580` | MenuProc_DrawLabel | 0 |  |
 | `001DF670` | PlayTime_Update | 1 |  |
 | `001DF790` | PlayTime_Diff | 2 |  |

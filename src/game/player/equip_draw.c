@@ -84,7 +84,7 @@ static void Equip_DrawStatus(MenuEvent *o, f32 f) {
         equip_draw_sdata_00201D54 -= (equip_draw_sdata_00201D54 - -2.99f) / 3.5f;
         equip_draw_sdata_00201D58 -= (equip_draw_sdata_00201D58 - -2.99f) / 3.5f;
     }
-    ShopMenu_DrawRingA(id, -1, equip_draw_sdata_00201D54);
+    ShopMenu_DrawItemInfoRing(id, -1, equip_draw_sdata_00201D54);
     Menu_DrawItemDesc(equip_draw_bss_004A28C0.list_open, id);
     Menu_DrawSlotCursorRing(equip_draw_sdata_00201D48, -equip_draw_sdata_00201D58 / 2.0f);
     Menu_DrawItemStatsRing(id, equip_draw_sdata_00201D58);
@@ -127,7 +127,7 @@ static void Equip_DrawStatus(MenuEvent *o, f32 f) {
     }
     Menu_DrawFrame(f + equip_draw_sbss_002021B8, 1, equip_draw_sbss_002021B4,
             equip_draw_bss_004A28C0.cursor);
-    Menu_DrawItemFrame(f + equip_draw_sbss_002021B8, equip_draw_sdata_00201D48);
+    Menu_DrawSlotLabel(f + equip_draw_sbss_002021B8, equip_draw_sdata_00201D48);
 }
 
 static inline void setup_Equip_Open(void) {
@@ -183,7 +183,7 @@ void Equip_Open(MenuEvent *ev) {
             Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
         }
         setup_Equip_Open();
-        Menu_ResetDescScroll();
+        Menu_ResetItemDescFade();
         equip_draw_bss_004A28C0.unk_10_1 = 1;
         Equip_SelectBest(0);
         break;
@@ -271,7 +271,7 @@ static void Equip_Update(MenuEvent *a0) {
         equip_draw_bss_004A28C0.unk_8 = ItemSort_GetEntry(0, &equip_draw_sbss_002021B0);
         equip_draw_sbss_002021AC = 2;
         Snd_PlaySe(0x66, a0->se_volume);
-        Menu_ResetDescScroll();
+        Menu_ResetItemDescFade();
         a0->buttons = 0;
         return;
     } else if (flags & 0x820) {
@@ -281,7 +281,7 @@ static void Equip_Update(MenuEvent *a0) {
         equip_draw_bss_004A28C0.unk_8 = ItemSort_GetEntry(0, &equip_draw_sbss_002021B0);
         equip_draw_sbss_002021AC = 2;
         Snd_PlaySe(0x66, a0->se_volume);
-        Menu_ResetDescScroll();
+        Menu_ResetItemDescFade();
         a0->buttons = 0;
         return;
     } else if (flags & 0x2000) {
@@ -363,7 +363,7 @@ static void Equip_BuildList(s32 arg0) {
     for (i = 0; i < 0x400; i++) {
         p = Inventory_GetEntry(ItemSort_GetItem(i));
         if (!(p->count > 0)) {
-            if (ItemMenu_IsUsable(ItemSort_GetItem(i)) == 0) {
+            if (ItemMenu_IsAmmo(ItemSort_GetItem(i)) == 0) {
                 continue;
             }
             if (!(p->rounds > 0)) {

@@ -9,96 +9,95 @@
 #include "game/player.h"
 #include "game/sound.h"
 
-static void DbChar_Update(MenuEvent *arg0);
+static void DbChar_Update(MenuEvent *ev);
 
-/* .bss */
-s32 databook_char_update_wrap_bss_004A13E0[0x4];
-UiElem db_char_proc_draw_info_bss_004A13A0;
-s32 databook_char_update_wrap_bss_004A11A0[0x80];
-s32 databook_char_update_wrap_sbss_0020218C;
-s32 db_char_proc_draw_info_sbss_00202188;
-u32 databook_char_update_wrap_sbss_00202184;
+s32 dbchar_cursor[0x4];
+UiElem dbchar_window;
+s32 dbchar_ids[0x80];
+s32 dbchar_count;
+s32 dbchar_hp;
+u32 dbchar_seen_percent;
 
-void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
-    Mtx2 t = db_char_proc_draw_info_data_001F2EE0;
+void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
+    Mtx2 xform = dbchar_info_identity;
     s8 buf[0x100] = { 0 };
-    UiColor col;
-    UiSprite *r;
-    ItemDefinition *e;
+    UiColor color;
+    UiSprite *sprite;
+    ItemDefinition *def;
 
     if (mode < 300) {
-        t.x = o->x;
-        t.y = o->y;
+        xform.x = spr->x;
+        xform.y = spr->y;
         if (mode == 0) {
-            o->color.b[2] = o->color.b[1] = o->color.b[0] = 0x40;
+            spr->color.b[2] = spr->color.b[1] = spr->color.b[0] = 0x40;
         }
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, mode);
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
     if (mode == 500) {
-        r = &MenuLayout_GetGroups(0)[10].sprites[19];
-        col.w = 0x30808080;
-        t.x = o->left;
-        t.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+        color.w = 0x30808080;
+        xform.x = spr->left;
+        xform.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
     }
     if (mode == 501) {
-        col.w = 0x80808080;
-        sprintf(buf, "%d \201\223", databook_char_update_wrap_sbss_00202184); /* %d ％ */
-        Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
+        color.w = 0x80808080;
+        sprintf(buf, "%d \201\223", dbchar_seen_percent); /* %d ％ */
+        Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
     }
     if (mode == 1000) {
-        col.w = 0x80808080;
-        if (db_char_proc_draw_info_sbss_00202188 != 0) {
-            sprintf(buf, "HP %d", db_char_proc_draw_info_sbss_00202188);
+        color.w = 0x80808080;
+        if (dbchar_hp != 0) {
+            sprintf(buf, "HP %d", dbchar_hp);
         } else {
-            sprintf(buf, "HP ----", db_char_proc_draw_info_sbss_00202188);
+            sprintf(buf, "HP ----", dbchar_hp);
         }
-        Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
+        Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
     }
     switch (mode) {
     case 300:
-        r = &MenuLayout_GetGroups(0)[10].sprites[a1 + 15];
-        col.w = 0x30808080;
-        t.x = o->left;
-        t.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        color.w = 0x30808080;
+        xform.x = spr->left;
+        xform.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     case 301:
-        r = &MenuLayout_GetGroups(0)[11].sprites[a1 + 15];
-        col.w = 0x30808080;
-        t.m[0] = 1.1f;
-        t.m[3] = 1.0f;
-        t.x = o->left - 5.0f;
-        t.y = o->top - 4.0f;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        color.w = 0x30808080;
+        xform.m[0] = 1.1f;
+        xform.m[3] = 1.0f;
+        xform.x = spr->left - 5.0f;
+        xform.y = spr->top - 4.0f;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     }
-    switch (a1) {
+    switch (pane) {
     case 0:
         switch (mode) {
         case 10001:
-            db_char_proc_draw_info_bss_004A13A0.x = o->left;
-            db_char_proc_draw_info_bss_004A13A0.y = o->top;
-            db_char_proc_draw_info_bss_004A13A0.scale_x = 1.25f;
-            db_char_proc_draw_info_bss_004A13A0.color.w = 0x80FFFFFF;
-            db_char_proc_draw_info_bss_004A13A0.scale_y = 1.25f;
-            Ui_DrawImage(&db_char_proc_draw_info_bss_004A13A0);
+            dbchar_window.x = spr->left;
+            dbchar_window.y = spr->top;
+            dbchar_window.scale_x = 1.25f;
+            dbchar_window.color.w = 0x80FFFFFF;
+            dbchar_window.scale_y = 1.25f;
+            Ui_DrawImage(&dbchar_window);
             break;
         }
         break;
     case 1:
         switch (mode) {
         case 303:
-            col.w = 0x80808080;
-            if (a3 > 0) {
-                sprintf(buf, "%3d", Inventory_GetEntry(a3)->durability);
-                if (Item_GetCategory(a3) == 0) {
+            color.w = 0x80808080;
+            if (arg > 0) {
+                sprintf(buf, "%3d", Inventory_GetEntry(arg)->durability);
+                if (Item_GetCategory(arg) == 0) {
                     strcpy(buf, "---");
-                } else if (Item_GetCategory(a3) == 1) {
-                    u16 k = Item_GetTable()[a3].type;
+                } else if (Item_GetCategory(arg) == 1) {
+                    u16 type = Item_GetTable()[arg].type;
 
-                    switch (k) {
+                    switch (type) {
                     case 5:
                     case 6:
                         strcpy(buf, "---");
@@ -108,24 +107,23 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
             } else {
                 strcpy(buf, "---");
             }
-            Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
+            Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
             break;
         }
         break;
     case 2:
         switch (mode) {
         case 302:
-            if (a3 > 0) {
-                e = Item_GetTable() + a3;
-                col.w = 0x80808080;
-                /* float to double: an fptodp call generated with stale argument
-                 * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, "%3.1f", e->weight / 10.0f);
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
+            if (arg > 0) {
+                def = Item_GetTable() + arg;
+                color.w = 0x80808080;
+                /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
+                sprintf(buf, "%3.1f", def->weight / 10.0f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
             } else {
-                col.w = 0x80808080;
+                color.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
             }
             break;
         }
@@ -137,101 +135,92 @@ void DbChar_UpdateWrap(MenuEvent *ev) {
     DbChar_Update(ev);
 }
 
-static void DbChar_Update(MenuEvent *arg0) {
-    UiAnimDraw q;
-    UiAnimList a;
-    TextTable *t2;
-    TextEntry *e2;
-    u32 i2;
-    s32 cnt;
-    u32 j;
+static void DbChar_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
+    TextTable *seen_table;
+    TextEntry *seen_entry;
+    u32 seen_i;
+    s32 seen;
+    u32 total;
     u32 i;
-    TextTable *t;
-    TextEntry *e;
-    s32 n;
-    s32 k;
+    TextTable *table;
+    TextEntry *entry;
+    s32 cur;
+    s32 next;
 
-    switch (arg0->event) {
+    switch (ev->event) {
     case 0x19:
-        databook_char_update_wrap_bss_004A13E0[0] = 0;
-        t = DbChar_GetTable();
-        databook_char_update_wrap_sbss_0020218C = 0;
-        e = t->entries;
-        for (i = 0; i < t->hdr.count; i++, e++) {
-            if (Bestiary_IsSeen(e->id)) {
-                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] =
-                        e->id;
+        dbchar_cursor[0] = 0;
+        table = DbChar_GetTable();
+        dbchar_count = 0;
+        entry = table->entries;
+        for (i = 0; i < table->hdr.count; i++, entry++) {
+            if (Bestiary_WasKilled(entry->id)) {
+                dbchar_ids[dbchar_count] = entry->id;
             } else {
-                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] =
-                        -1;
+                dbchar_ids[dbchar_count] = -1;
             }
-            databook_char_update_wrap_sbss_0020218C++;
+            dbchar_count++;
         }
-        t2 = DbChar_GetTable();
-        if (t2 == 0) {
+        seen_table = DbChar_GetTable();
+        if (seen_table == 0) {
             break;
         }
-        cnt = 0;
-        j = 0;
-        e2 = t2->entries;
-        for (i2 = 0; i2 < t2->hdr.count; i2++, e2++) {
-            if (Bestiary_IsSeen(e2->id)) {
-                cnt++;
+        seen = 0;
+        total = 0;
+        seen_entry = seen_table->entries;
+        for (seen_i = 0; seen_i < seen_table->hdr.count; seen_i++, seen_entry++) {
+            if (Bestiary_WasKilled(seen_entry->id)) {
+                seen++;
             }
-            j++;
+            total++;
         }
-        databook_char_update_wrap_sbss_00202184 = (u32)(cnt * 100) / j;
-        q = databook_char_update_wrap_data_001F2EC0;
-        a.keys = databook_char_update_wrap_bss_004A11A0;
-        a.lookup = DbChar_GetListName;
-        a.pos = -3.0f;
-        a.place = DbCharProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        a.count = databook_char_update_wrap_sbss_0020218C;
-        UiAnim_Set(0, &q, &a);
+        dbchar_seen_percent = (u32)(seen * 100) / total;
+        draw = dbchar_list_draw;
+        list.keys = dbchar_ids;
+        list.lookup = DbChar_GetListName;
+        list.pos = -3.0f;
+        list.place = DbCharProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        list.count = dbchar_count;
+        UiAnim_Set(0, &draw, &list);
         UiAnim_SetVisible(0, 1, 0);
-        UiAnim_SetTarget(0, 1, databook_char_update_wrap_bss_004A13E0[0]);
+        UiAnim_SetTarget(0, 1, dbchar_cursor[0]);
         break;
     case 0x16:
-        n = databook_char_update_wrap_bss_004A13E0[0];
-        k = n;
-        if (arg0->buttons & 0x4000) {
-            Snd_PlaySe(0x69, arg0->se_volume);
-            arg0->menu = 0x18;
-            arg0->buttons = 0;
-            arg0->event = 0x1A;
+        cur = dbchar_cursor[0];
+        next = cur;
+        if (ev->buttons & 0x4000) {
+            Snd_PlaySe(0x69, ev->se_volume);
+            ev->menu = 0x18;
+            ev->buttons = 0;
+            ev->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
             return;
         }
-        if (arg0->buttons & 0x10) {
-            k = n - 1;
-        } else if (arg0->buttons & 0x40) {
-            k = n + 1;
+        if (ev->buttons & 0x10) {
+            next = cur - 1;
+        } else if (ev->buttons & 0x40) {
+            next = cur + 1;
         }
-        if (databook_char_update_wrap_sbss_0020218C != 0) {
-            k = (k + databook_char_update_wrap_sbss_0020218C) %
-                databook_char_update_wrap_sbss_0020218C;
+        if (dbchar_count != 0) {
+            next = (next + dbchar_count) % dbchar_count;
         }
-        if (UiAnim_SetTarget(0, 0, n)) {
-            if (databook_char_update_wrap_bss_004A13E0[0] != k) {
-                Snd_PlaySe(0x66, arg0->se_volume);
+        if (UiAnim_SetTarget(0, 0, cur)) {
+            if (dbchar_cursor[0] != next) {
+                Snd_PlaySe(0x66, ev->se_volume);
             }
-            databook_char_update_wrap_bss_004A13E0[0] = k;
+            dbchar_cursor[0] = next;
         }
         break;
     }
-    Ui_LoadCharImage(
-            databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]]);
+    Ui_LoadCharImage(dbchar_ids[dbchar_cursor[0]]);
 }
 
-/* .rodata */
+UiAnimKey dbchar_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-/* .data */
-UiAnimKey databook_char_update_wrap_data_001F2E80[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
-    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
-
-UiAnimDraw databook_char_update_wrap_data_001F2EC0 = { 0, 5, 0,
-    databook_char_update_wrap_data_001F2E80, 7, -3.0f, 0, 0 };
-
-Mtx2 db_char_proc_draw_info_data_001F2EE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiAnimDraw dbchar_list_draw = { 0, 5, 0, dbchar_list_keys, 7, -3.0f, 0, 0 };
+Mtx2 dbchar_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

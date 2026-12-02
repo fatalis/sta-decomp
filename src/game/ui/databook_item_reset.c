@@ -9,307 +9,292 @@
 #include "game/sound.h"
 #include "game/map.h"
 
-static void DbMap_DrawRing(s32 arg, f32 ang);
-static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
-static void DbMap_Update(MenuEvent *m);
-static void DbMap_ResetLayout(void);
-static s8 *DbMap_GetListName(s32 a);
+static void DbMap_DrawRing(s32 area, f32 angle);
+static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode);
+static void DbMap_Update(MenuEvent *ev);
+static void DbMap_SetupList(void);
+static s8 *DbMap_GetListName(s32 area);
 static void DbMap_BuildList(void);
-static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
+static void DbMapProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
-/* .rodata */
+DbMapPage dbmap_page;
+UiElem dbmap_window;
+s8 dbmap_name_buf[0x100];
+s32 dbmap_areas[0xc8];
+s32 dbmap_count;
+u32 dbmap_visited_percent;
 
-/* .bss */
-DbMapPage databook_item_reset_bss_004A18B0;
-UiElem databook_item_reset_bss_004A1870;
-s8 databook_item_reset_bss_004A1770[0x100];
-s32 databook_item_reset_bss_004A1450[0xc8];
-s32 databook_item_reset_sbss_002021A8;
-u32 databook_item_reset_sbss_002021A4;
-
-/* DbItem_ResetLayout___ */
-
-/* DbItem_ResetLayout___ */
-/* DbItem_ResetLayout__ */
-
-/* DbItem_ResetLayout__ */
-
-void DbItem_ResetLayout(void) {
-    UiAnimDraw q;
-    UiAnimList a;
-    TextTable *t;
-    TextEntry *e;
+void DbItem_SetupList(void) {
+    UiAnimDraw draw;
+    UiAnimList list;
+    TextTable *table;
+    TextEntry *entry;
     u32 i;
-    s32 hit;
-    u32 cnt;
+    s32 found;
+    u32 total;
 
-    t = DbItem_GetTable();
-    if (t != 0) {
-        hit = 0;
-        cnt = 0;
-        e = t->entries;
-        for (i = 0; i < t->hdr.count; i++, e++) {
-            if (e->id >= 100) {
-                if (Save_TestItemBit(e->id) != 0) {
-                    hit++;
+    table = DbItem_GetTable();
+    if (table != 0) {
+        found = 0;
+        total = 0;
+        entry = table->entries;
+        for (i = 0; i < table->hdr.count; i++, entry++) {
+            if (entry->id >= 100) {
+                if (Save_TestItemBit(entry->id) != 0) {
+                    found++;
                 }
-                cnt++;
+                total++;
             }
         }
-        databook_item_reset_sbss_00202190 = (u32)(hit * 100) / cnt;
-        q = databook_item_reset_data_001F2F40;
-        a.lookup = DbItem_GetListName;
-        a.pos = -3.0f;
-        a.place = DbItemProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        a.keys = databook_item_draw_sdata_00201D3C;
-        a.count = databook_item_draw_sbss_00202198;
-        UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
-        UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
-        UiAnim_SetTarget(
-                databook_item_draw_sdata_00201D38, 1, databook_item_draw_bss_004A1430.cursor);
+        dbitem_found_percent = (u32)(found * 100) / total;
+        draw = dbitem_list_draw;
+        list.lookup = DbItem_GetListName;
+        list.pos = -3.0f;
+        list.place = DbItemProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        list.keys = dbitem_ids;
+        list.count = dbitem_count;
+        UiAnim_Set(dbitem_category, &draw, &list);
+        UiAnim_SetVisible(dbitem_category, 1, 1);
+        UiAnim_SetTarget(dbitem_category, 1, dbitem_page.cursor);
     }
 }
 
-char *DbItem_GetListName(s32 i) {
-    if (i < 0) {
+char *DbItem_GetListName(s32 item) {
+    if (item < 0) {
         return "\201H\201H\201H\201H"; /* ？？？？ */
     }
-    if (Save_TestItemBit(i)) {
-        return DbItem_GetName(i);
+    if (Save_TestItemBit(item)) {
+        return DbItem_GetName(item);
     }
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
-void DbItem_LoadEntry(s32 a0) {
-    s32 r;
-    ItemDefinition *e;
+void DbItem_BuildList(s32 category) {
+    s32 found;
+    ItemDefinition *def;
     s32 i;
-    ItemDefinition *base;
-    s32 v;
+    ItemDefinition *items;
+    s32 item;
 
-    base = Item_GetTable();
-    databook_item_draw_sbss_00202198 = 0;
-    memset(databook_item_draw_sdata_00201D3C, -1, 4);
+    items = Item_GetTable();
+    dbitem_count = 0;
+    memset(dbitem_ids, -1, 4);
     for (i = 100; i < 0x400; i++) {
         Inventory_GetEntry(ItemSort_GetItem(i));
-        e = &base[ItemSort_GetItem(i)];
-        if (e->weight > 0 && (a0 >= 2 || e->category == 2)) {
-            if (a0 < 2 || a0 >= 9 || (e->category == 1 && e->type == a0 - 2)) {
-                v = ItemSort_GetItem(i);
-                if (v < 0) {
-                    r = 0;
+        def = &items[ItemSort_GetItem(i)];
+        if (def->weight > 0 && (category >= 2 || def->category == 2)) {
+            if (category < 2 || category >= 9 ||
+                    (def->category == 1 && def->type == category - 2)) {
+                item = ItemSort_GetItem(i);
+                if (item < 0) {
+                    found = 0;
                 } else {
-                    r = Save_TestItemBit(v);
+                    found = Save_TestItemBit(item);
                 }
-                if (r != 0) {
-                    databook_item_draw_sdata_00201D3C[databook_item_draw_sbss_00202198] = v;
+                if (found != 0) {
+                    dbitem_ids[dbitem_count] = item;
                 } else {
-                    databook_item_draw_sdata_00201D3C[databook_item_draw_sbss_00202198] = -1;
+                    dbitem_ids[dbitem_count] = -1;
                 }
-                databook_item_draw_sbss_00202198++;
+                dbitem_count++;
             }
         }
     }
 }
 
-void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
-    UiAnim *sp4C;
+void DbItemProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
 
-    UiAnim_Get(0, &sp4C);
-    arg1->t = (f32)(arg2->pos - (f32)arg0);
+    UiAnim_Get(0, &anim);
+    draw->t = (f32)(list->pos - (f32)row);
 }
 
 void DbMap_Draw(MenuEvent *ev) {
-    UiColor c;
-    s32 s;
+    UiColor color;
+    s32 area;
 
-    s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor];
+    area = dbmap_areas[dbmap_page.cursor];
     Menu_ShowSwingLists(0xE);
     if (ev->menu == 0x19) {
-        databook_item_reset_sdata_00201D44 =
-                Approachf(databook_item_reset_sdata_00201D44, -0.02f, 3.5f);
+        dbmap_angle = Approachf(dbmap_angle, -0.02f, 3.5f);
     } else {
-        databook_item_reset_sdata_00201D44 =
-                Approachf(databook_item_reset_sdata_00201D44, -2.99f, 3.5f);
+        dbmap_angle = Approachf(dbmap_angle, -2.99f, 3.5f);
     }
-    if (!(databook_item_reset_sdata_00201D44 <= -2.99f)) {
-        DbMap_DrawRing(s, databook_item_reset_sdata_00201D44);
+    if (!(dbmap_angle <= -2.99f)) {
+        DbMap_DrawRing(area, dbmap_angle);
     }
-    if (s >= 0) {
-        char *h = DbMap_GetText(s);
+    if (area >= 0) {
+        char *text = DbMap_GetText(area);
 
-        c.w = 0x80FFFFFF;
-        Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
+        color.w = 0x80FFFFFF;
+        Text_Draw(622.0f, 17.0f, text, 2, color, 1.0f);
     }
     UiAnim_UpdateAll();
-    Menu_DrawFrame(databook_item_reset_sdata_00201D44, 1, databook_item_reset_sbss_002021A8,
-            databook_item_reset_bss_004A18B0.cursor);
+    Menu_DrawFrame(dbmap_angle, 1, dbmap_count, dbmap_page.cursor);
 }
 
-static void DbMap_DrawRing(s32 arg, f32 ang) {
+static void DbMap_DrawRing(s32 area, f32 angle) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem e;
-    Vec2 q;
-    f32 d, a, t, dx, dy;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    Vec2 pos;
+    f32 dist, rot, dir, dx, dy;
 
-    l = MenuLayout_Get(2)->lists[7];
-    base = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(2)->lists[7];
+    groups = MenuLayout_GetGroups(2);
     Text_DrawGlyphs(0);
-    for (i = 0; i < l->count; i++) {
-        e = l->elems[i];
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Vec2 p = { 0 };
+            Vec2 center = { 0 };
 
-            if (e.id == 100 || e.id == 200) {
-                p.x = -70.0f;
-                p.y = 276.0f;
-                q.x = e.x;
-                q.y = e.y;
-                dx = e.x - -70.0f;
-                dy = e.y - 276.0f;
-                d = sqrtf(dx * dx + dy * dy);
-                t = Vec2_Angle(&q, &p);
-                a = t + ang;
-                e.x = -70.0f + d * sinf(a);
-                e.y = 276.0f + d * cosf(a);
+            if (elem.id == 100 || elem.id == 200) {
+                center.x = -70.0f;
+                center.y = 276.0f;
+                pos.x = elem.x;
+                pos.y = elem.y;
+                dx = elem.x - -70.0f;
+                dy = elem.y - 276.0f;
+                dist = sqrtf(dx * dx + dy * dy);
+                dir = Vec2_Angle(&pos, &center);
+                rot = dir + angle;
+                elem.x = -70.0f + dist * sinf(rot);
+                elem.y = 276.0f + dist * cosf(rot);
             } else {
-                p.x = 735.0f;
-                p.y = 129.0f;
-                q.x = e.x;
-                q.y = e.y;
-                dx = e.x - 735.0f;
-                dy = e.y - 129.0f;
-                d = sqrtf(dx * dx + dy * dy);
-                t = Vec2_Angle(&q, &p);
-                a = t + ang;
-                e.x = 735.0f + d * sinf(a);
-                e.y = 129.0f + d * cosf(a);
+                center.x = 735.0f;
+                center.y = 129.0f;
+                pos.x = elem.x;
+                pos.y = elem.y;
+                dx = elem.x - 735.0f;
+                dy = elem.y - 129.0f;
+                dist = sqrtf(dx * dx + dy * dy);
+                dir = Vec2_Angle(&pos, &center);
+                rot = dir + angle;
+                elem.x = 735.0f + dist * sinf(rot);
+                elem.y = 129.0f + dist * cosf(rot);
             }
         }
-        Ui_DrawList(&e, &base[l->elems[i].group], DbMapProc_DrawInfo, arg);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], DbMapProc_DrawInfo, area);
     }
 }
 
-static inline s32 any(u32 k) {
+static inline s32 DbMap_AnyVisitedInline(u32 area) {
     u32 i;
 
     for (i = 0; (s32)i < 10; i++) {
-        if (!(MapState_IsVisited(k * 10 + i) != 0) == 0) {
+        if (!(MapState_IsVisited(area * 10 + i) != 0) == 0) {
             return 1;
         }
     }
     return 0;
 }
 
-static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
-    Mtx2 s;
-    UiColor col;
-    s32 n;
-    s32 k;
-    f32 f;
-    u32 c;
-    UiSprite *b;
+static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
+    Mtx2 xform;
+    UiColor color;
+    s32 map_id;
+    s32 area;
+    f32 percent;
+    u32 kills;
+    UiSprite *sprite;
 
-    s = databook_item_reset_data_001F2FE0;
-    n = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor] * 10;
+    xform = dbmap_info_identity;
+    map_id = dbmap_areas[dbmap_page.cursor] * 10;
     {
         s8 buf[0x100] = { 0 };
 
-        if (kind < 300) {
-            if (PlayerData_Get()->summary.new_game_plus == 0 && mode == 200) {
+        if (mode < 300) {
+            if (PlayerData_Get()->summary.new_game_plus == 0 && elem_id == 200) {
                 return;
             }
-            s.x = o->x;
-            s.y = o->y;
-            if (kind == 0) {
-                o->color.b[0] = 0x40;
-                o->color.b[1] = 0x40;
-                o->color.b[2] = 0x40;
+            xform.x = spr->x;
+            xform.y = spr->y;
+            if (mode == 0) {
+                spr->color.b[0] = 0x40;
+                spr->color.b[1] = 0x40;
+                spr->color.b[2] = 0x40;
             }
-            Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, kind);
+            Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
             return;
         }
-        if (kind == 500) {
-            b = &MenuLayout_GetGroups(0)[10].sprites[19];
-            col.w = 0x30808080;
-            s.x = o->left;
-            s.y = o->top;
-            Ui_DrawSprite(b->tex, b->rect, b->uv.v, &col, &s, kind);
+        if (mode == 500) {
+            sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+            color.w = 0x30808080;
+            xform.x = spr->left;
+            xform.y = spr->top;
+            Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         }
-        if (kind == 501) {
-            col.w = 0x80808080;
-            sprintf(buf, "%d \201\223", databook_item_reset_sbss_002021A4); /* %d ％ */
-            Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
+        if (mode == 501) {
+            color.w = 0x80808080;
+            sprintf(buf, "%d \201\223", dbmap_visited_percent); /* %d ％ */
+            Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
         }
-        if (mode == 100) {
-            if (kind == 400) {
-                col.w = 0x80808080;
+        if (elem_id == 100) {
+            if (mode == 400) {
+                color.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
-            if (kind == 401) {
-                col.w = 0x80808080;
-                if (n < 0) {
-                    strcpy(databook_item_reset_bss_004A1770,
-                            "  \201H\201H\201H\201H"); /* ？？？？ */
+            if (mode == 401) {
+                color.w = 0x80808080;
+                if (map_id < 0) {
+                    strcpy(dbmap_name_buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                 } else {
-                    k = n / 10;
-                    if (any(n / 10)) {
-                        c = MapState_GetKills(k * 10);
-                        f = 100.0f * (u2f(c) / (f32)DbMap_GetEnemyCount(k));
-                        if (DbMap_GetEnemyCount(k) == 0) {
-                            sprintf(buf, "--- \201\223", (s32)f); /* --- ％ */
+                    area = map_id / 10;
+                    if (DbMap_AnyVisitedInline(map_id / 10)) {
+                        kills = MapState_GetKills(area * 10);
+                        percent = 100.0f * (u2f(kills) / (f32)DbMap_GetEnemyCount(area));
+                        if (DbMap_GetEnemyCount(area) == 0) {
+                            sprintf(buf, "--- \201\223", (s32)percent); /* --- ％ */
                         } else {
-                            sprintf(buf, "%3d \201\223", (s32)f); /* %3d ％ */
+                            sprintf(buf, "%3d \201\223", (s32)percent); /* %3d ％ */
                         }
                     } else {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
         }
-        if (PlayerData_Get()->summary.new_game_plus != 0 && mode == 200) {
-            if (kind == 400) {
-                col.w = 0x80808080;
+        if (PlayerData_Get()->summary.new_game_plus != 0 && elem_id == 200) {
+            if (mode == 400) {
+                color.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
-            if (kind == 401) {
-                col.w = 0x80808080;
-                if (n < 0) {
-                    strcpy(databook_item_reset_bss_004A1770,
-                            "  \201H\201H\201H\201H"); /* ？？？？ */
+            if (mode == 401) {
+                color.w = 0x80808080;
+                if (map_id < 0) {
+                    strcpy(dbmap_name_buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                 } else {
-                    k = n / 10;
-                    if (any(n / 10)) {
-                        c = MapState_GetBestKills(k * 10);
-                        f = 100.0f * (u2f(c) / (f32)DbMap_GetEnemyCount(k));
-                        if (DbMap_GetEnemyCount(k) == 0) {
-                            sprintf(buf, " --- \201\223", (s32)f); /* --- ％ */
+                    area = map_id / 10;
+                    if (DbMap_AnyVisitedInline(map_id / 10)) {
+                        kills = MapState_GetBestKills(area * 10);
+                        percent = 100.0f * (u2f(kills) / (f32)DbMap_GetEnemyCount(area));
+                        if (DbMap_GetEnemyCount(area) == 0) {
+                            sprintf(buf, " --- \201\223", (s32)percent); /* --- ％ */
                         } else {
-                            sprintf(buf, " %3d \201\223", (s32)f); /* %3d ％ */
+                            sprintf(buf, " %3d \201\223", (s32)percent); /* %3d ％ */
                         }
                     } else {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
         }
-        if (kind == 10001) {
-            databook_item_reset_bss_004A1870.x = o->left;
-            databook_item_reset_bss_004A1870.y = o->top;
-            databook_item_reset_bss_004A1870.scale_x = 1.25f;
-            databook_item_reset_bss_004A1870.color.w = 0x80FFFFFF;
-            databook_item_reset_bss_004A1870.scale_y = 1.25f;
-            Ui_DrawImage(&databook_item_reset_bss_004A1870);
+        if (mode == 10001) {
+            dbmap_window.x = spr->left;
+            dbmap_window.y = spr->top;
+            dbmap_window.scale_x = 1.25f;
+            dbmap_window.color.w = 0x80FFFFFF;
+            dbmap_window.scale_y = 1.25f;
+            Ui_DrawImage(&dbmap_window);
         }
     }
 }
@@ -318,64 +303,63 @@ void DbMap_UpdateWrap(MenuEvent *ev) {
     DbMap_Update(ev);
 }
 
-static void DbMap_Update(MenuEvent *m) {
-    s32 sel;
-    s32 old;
+static void DbMap_Update(MenuEvent *ev) {
+    s32 next;
+    s32 cur;
 
-    switch (m->event) {
+    switch (ev->event) {
     case 0x19:
-        databook_item_reset_bss_004A18B0.cursor = 0;
+        dbmap_page.cursor = 0;
         DbMap_BuildList();
-        DbMap_ResetLayout();
+        DbMap_SetupList();
         break;
     case 0x16:
-        old = databook_item_reset_bss_004A18B0.cursor;
-        sel = old;
-        if (m->buttons & 0x4000) {
+        cur = dbmap_page.cursor;
+        next = cur;
+        if (ev->buttons & 0x4000) {
             UiProc_SetMarkedKeys(-2, -2);
-            Snd_PlaySe(0x69, m->se_volume);
-            m->menu = 0x18;
-            m->buttons = 0;
-            m->event = 0x1A;
+            Snd_PlaySe(0x69, ev->se_volume);
+            ev->menu = 0x18;
+            ev->buttons = 0;
+            ev->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
             return;
         }
-        if (m->buttons & 0x10) {
-            sel = old - 1;
-        } else if (m->buttons & 0x40) {
-            sel = old + 1;
+        if (ev->buttons & 0x10) {
+            next = cur - 1;
+        } else if (ev->buttons & 0x40) {
+            next = cur + 1;
         }
-        if (databook_item_reset_sbss_002021A8 != 0) {
-            sel = (sel + databook_item_reset_sbss_002021A8) % databook_item_reset_sbss_002021A8;
+        if (dbmap_count != 0) {
+            next = (next + dbmap_count) % dbmap_count;
         }
-        if (UiAnim_SetTarget(0, 0, old)) {
-            if (databook_item_reset_bss_004A18B0.cursor != sel) {
-                Snd_PlaySe(0x66, m->se_volume);
+        if (UiAnim_SetTarget(0, 0, cur)) {
+            if (dbmap_page.cursor != next) {
+                Snd_PlaySe(0x66, ev->se_volume);
             }
-            databook_item_reset_bss_004A18B0.cursor = sel;
+            dbmap_page.cursor = next;
         } else {
-            databook_item_reset_bss_004A18B0.unk_8 = 10.0f;
+            dbmap_page.unk_8 = 10.0f;
         }
         break;
     }
-    Ui_LoadAreaImage(
-            databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor] * 10);
+    Ui_LoadAreaImage(dbmap_areas[dbmap_page.cursor] * 10);
 }
 
-static void DbMap_ResetLayout(void) {
-    UiAnimDraw q;
-    UiAnimList a;
-    TextTable *p;
+static void DbMap_SetupList(void) {
+    UiAnimDraw draw;
+    UiAnimList list;
+    TextTable *table;
     u32 i;
     u32 j;
-    s32 cnt;
+    s32 visited;
     s32 found;
 
     UiProc_SetMarkedKeys(player_area_id / 10, -2);
-    p = DbMap_GetTable();
-    if (p != NULL) {
-        cnt = 0;
-        for (i = 1; i < p->hdr.count + 1; i++) {
+    table = DbMap_GetTable();
+    if (table != NULL) {
+        visited = 0;
+        for (i = 1; i < table->hdr.count + 1; i++) {
             found = 0;
             for (j = 0; j < 10; j++) {
                 if (MapState_IsVisited(j + i * 10)) {
@@ -383,55 +367,55 @@ static void DbMap_ResetLayout(void) {
                 }
             }
             if (found) {
-                cnt++;
+                visited++;
             }
         }
-        databook_item_reset_sbss_002021A4 = (u32)(cnt * 100) / p->hdr.count;
-        q = databook_item_reset_data_001F2FC0;
-        a.keys = databook_item_reset_bss_004A1450;
-        a.lookup = DbMap_GetListName;
-        a.pos = -3.0f;
-        a.place = DbMapProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        a.count = databook_item_reset_sbss_002021A8;
-        UiAnim_Set(0, &q, &a);
+        dbmap_visited_percent = (u32)(visited * 100) / table->hdr.count;
+        draw = dbmap_list_draw;
+        list.keys = dbmap_areas;
+        list.lookup = DbMap_GetListName;
+        list.pos = -3.0f;
+        list.place = DbMapProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        list.count = dbmap_count;
+        UiAnim_Set(0, &draw, &list);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, databook_item_reset_bss_004A18B0.cursor);
+        UiAnim_SetTarget(0, 1, dbmap_page.cursor);
     }
 }
 
-static s8 *DbMap_GetListName(s32 a) {
+static s8 *DbMap_GetListName(s32 area) {
     s32 i;
     s32 found;
-    s32 k;
+    s32 map_id;
 
-    if (a < 0) {
+    if (area < 0) {
         return "  \201H\201H\201H\201H"; /* ？？？？ */
     }
     found = 0;
-    for (i = 0, k = a * 10; i < 10; i++, k++) {
-        if (MapState_IsVisited(k)) {
+    for (i = 0, map_id = area * 10; i < 10; i++, map_id++) {
+        if (MapState_IsVisited(map_id)) {
             found = 1;
         }
     }
     if (found) {
-        sprintf(databook_item_reset_bss_004A1770, "%s", DbMap_GetLocationName(a));
-        return databook_item_reset_bss_004A1770;
+        sprintf(dbmap_name_buf, "%s", DbMap_GetLocationName(area));
+        return dbmap_name_buf;
     }
     return "  \201H\201H\201H\201H"; /* ？？？？ */
 }
 
 static void DbMap_BuildList(void) {
-    TextTable *p;
+    TextTable *table;
     u32 i;
     u32 j;
     s32 found;
 
-    p = DbMap_GetTable();
-    if (p != NULL) {
-        databook_item_reset_sbss_002021A8 = 0;
-        for (i = 1; i < p->hdr.count + 1; i++) {
+    table = DbMap_GetTable();
+    if (table != NULL) {
+        dbmap_count = 0;
+        for (i = 1; i < table->hdr.count + 1; i++) {
             found = 0;
             for (j = 0; j < 10; j++) {
                 if (MapState_IsVisited(i * 10 + j) != 0) {
@@ -439,36 +423,31 @@ static void DbMap_BuildList(void) {
                 }
             }
             if (found != 0) {
-                databook_item_reset_bss_004A1450[databook_item_reset_sbss_002021A8] = i;
+                dbmap_areas[dbmap_count] = i;
             } else {
-                databook_item_reset_bss_004A1450[databook_item_reset_sbss_002021A8] = -1;
+                dbmap_areas[dbmap_count] = -1;
             }
-            databook_item_reset_sbss_002021A8++;
+            dbmap_count++;
         }
     }
 }
 
-static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
-    UiAnim *sp4C;
+static void DbMapProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
 
-    UiAnim_Get(0, &sp4C);
-    arg1->t = (f32)(arg2->pos - (f32)arg0);
+    UiAnim_Get(0, &anim);
+    draw->t = (f32)(list->pos - (f32)row);
 }
 
-/* .data */
-UiAnimKey databook_item_reset_data_001F2F00[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
-    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+UiAnimKey dbitem_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimDraw databook_item_reset_data_001F2F40 = { 0, 5, 0, databook_item_reset_data_001F2F00, 7,
-    -3.0f, 0, 0 };
+UiAnimDraw dbitem_list_draw = { 0, 5, 0, dbitem_list_keys, 7, -3.0f, 0, 0 };
+f32 dbmap_angle = -2.99f;
+Mtx2 dbitem_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-f32 databook_item_reset_sdata_00201D44 = -2.99f;
-Mtx2 db_item_proc_draw_info_data_001F2F60 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiAnimKey dbmap_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimKey databook_item_reset_data_001F2F80[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
-    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
-
-UiAnimDraw databook_item_reset_data_001F2FC0 = { 0, 5, 0, databook_item_reset_data_001F2F80, 7,
-    -3.0f, 0, 0 };
-
-Mtx2 databook_item_reset_data_001F2FE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiAnimDraw dbmap_list_draw = { 0, 5, 0, dbmap_list_keys, 7, -3.0f, 0, 0 };
+Mtx2 dbmap_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

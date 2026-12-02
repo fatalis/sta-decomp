@@ -11,550 +11,536 @@
 #include "game/ui_types.h"
 
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
-static void ItemMenu_DrawStats(MenuEvent *ev, f32 f);
-static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2);
-static void ItemMenu_DrawRing(f32 ang, s32 arg);
-static void ItemMenu_Update(MenuEvent *m);
-static void ItemMenu_UseItem(MenuEvent *m);
+static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x);
+static void ItemMenuProc_DrawSoulPot(UiSpriteDraw *spr, s32 elem_id, u32 mode);
+static void ItemMenu_DrawRing(f32 angle, s32 item);
+static void ItemMenu_UpdateSoulPot(MenuEvent *ev);
+static void ItemMenu_UpdateList(MenuEvent *ev);
 static void ItemMenu_BuildList(void);
-static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
-static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
+static void ItemMenuProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item);
 s16 Player_UseItem(s16);
 
-u16 item_menu_draw_bss_004A32A0[8];
-ItemMenuState item_menu_draw_bss_004A3290;
-UiElem item_menu_proc_draw_info_bss_004A3250;
-s8 item_menu_proc_draw_info_bss_004A3150[0x100];
-s32 item_menu_draw_sbss_00202200;
+u16 soul_pot_points[8];
+ItemMenuState item_menu;
+UiElem item_menu_window;
+s8 item_menu_text_buf[0x100];
+s32 item_menu_dim_alpha;
 s32 item_menu_draw_sbss_002021FC;
-s32 item_menu_draw_sbss_002021F8;
-s32 item_menu_draw_sbss_002021F4;
-s32 item_menu_draw_sbss_002021F0;
-s32 item_menu_draw_sbss_002021EC;
-s32 item_menu_draw_sbss_002021E8;
+s32 item_menu_count;
+s32 item_menu_place_mode;
+s32 soul_pot_total;
+s32 soul_pot_left;
+s32 item_menu_mode;
 s32 item_menu_draw_sbss_002021E4;
-s32 item_menu_draw_sbss_002021E0;
+s32 soul_pot_cursor;
 
-/* func_0019C6D0_ */
-/* .rodata */
+static inline char *DbItem_GetTextInline(s32 item) {
+    TextTable *table = DbItem_GetTable();
 
-static inline char *item_text(s32 id) {
-    TextTable *t = DbItem_GetTable();
-
-    if (id == 0) {
+    if (item == 0) {
         return 0;
     }
-    if (id == -1) {
+    if (item == -1) {
         return 0;
     }
-    if (t == NULL) {
+    if (table == NULL) {
         return 0;
     }
-    return DbTable_GetText(t, id);
+    return DbTable_GetText(table, item);
 }
 
 void ItemMenu_Draw(MenuEvent *ev) {
-    UiColor c;
-    UiColor col;
-    Qword a;
-    Qword b;
-    s32 id;
-    s32 k;
-    f32 f;
+    UiColor color;
+    UiColor dim_color;
+    Qword rect;
+    Qword uv;
+    s32 item;
+    s32 item_shown;
+    f32 angle;
 
     menu_draw_handlers[20](ev);
     Menu_ShowSwingLists(0xC);
     if (ev->menu == 0x15) {
-        item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -0.02f, 3.5f);
-        id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor];
-        if (id > 0) {
-            c.w = 0x80808080;
-            Text_Draw(622.0f, 17.0f, item_text(id), 2, c, 1.1f);
+        item_menu_angle = Approachf(item_menu_angle, -0.02f, 3.5f);
+        item = item_menu_items[item_menu.cursor];
+        if (item > 0) {
+            color.w = 0x80808080;
+            Text_Draw(622.0f, 17.0f, DbItem_GetTextInline(item), 2, color, 1.1f);
         }
     } else {
-        item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -2.99f, 3.5f);
+        item_menu_angle = Approachf(item_menu_angle, -2.99f, 3.5f);
     }
-    if (!(item_menu_draw_sdata_00201D70 <= -2.89f)) {
+    if (!(item_menu_angle <= -2.89f)) {
         UiAnim_UpdateAll();
         item_menu_draw_sbss_002021E4 = 0;
-        f = -item_menu_draw_sdata_00201D70 / 1.5f;
-        k = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor];
-        if (item_menu_draw_sbss_002021F8 <= 0) {
-            k = -1;
+        angle = -item_menu_angle / 1.5f;
+        item_shown = item_menu_items[item_menu.cursor];
+        if (item_menu_count <= 0) {
+            item_shown = -1;
         }
-        ItemMenu_DrawRing(f, k);
-        Menu_DrawFrame(-f, 1, item_menu_draw_sbss_002021F8 - 1, item_menu_draw_bss_004A3290.cursor);
+        ItemMenu_DrawRing(angle, item_shown);
+        Menu_DrawFrame(-angle, 1, item_menu_count - 1, item_menu.cursor);
     }
-    a = item_menu_draw_data_001F3120[0];
-    b = item_menu_draw_data_001F3130[0];
-    if (item_menu_draw_sbss_002021E8 == 1) {
-        item_menu_draw_sdata_00201D74 =
-                item_menu_draw_sdata_00201D74 - (item_menu_draw_sdata_00201D74 - 10.0f) / 4.0f;
-        item_menu_draw_sbss_00202200 =
-                item_menu_draw_sbss_00202200 - (item_menu_draw_sbss_00202200 - 64.0f) / 4.0f;
+    rect = item_menu_dim_rect[0];
+    uv = item_menu_dim_uv[0];
+    if (item_menu_mode == 1) {
+        soul_pot_x = soul_pot_x - (soul_pot_x - 10.0f) / 4.0f;
+        item_menu_dim_alpha = item_menu_dim_alpha - (item_menu_dim_alpha - 64.0f) / 4.0f;
     } else {
-        item_menu_draw_sdata_00201D74 =
-                item_menu_draw_sdata_00201D74 - (item_menu_draw_sdata_00201D74 + 300.0f) / 4.0f;
-        item_menu_draw_sbss_00202200 =
-                item_menu_draw_sbss_00202200 - item_menu_draw_sbss_00202200 / 4.0f;
+        soul_pot_x = soul_pot_x - (soul_pot_x + 300.0f) / 4.0f;
+        item_menu_dim_alpha = item_menu_dim_alpha - item_menu_dim_alpha / 4.0f;
     }
-    col.w = 0;
-    col.b[3] = item_menu_draw_sbss_00202200;
-    Ui_DrawSpriteRotated(0, a.f, b.f, &col, 0.0f, 0);
-    ItemMenu_DrawStats(ev, item_menu_draw_sdata_00201D74);
+    dim_color.w = 0;
+    dim_color.b[3] = item_menu_dim_alpha;
+    Ui_DrawSpriteRotated(0, rect.f, uv.f, &dim_color, 0.0f, 0);
+    ItemMenu_DrawSoulPot(ev, soul_pot_x);
 }
 
-static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
-    UiElem a;
-    UiElem b;
-    UiList *lb;
-    UiSpriteGroup *base2;
+static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
+    UiElem gauge_elem;
+    UiElem value_elem;
+    UiList *value_list;
+    UiSpriteGroup *value_groups;
     u32 i;
-    UiList *la;
-    PlayerData *t;
-    UiSpriteGroup *base;
+    UiList *gauge_list;
+    PlayerData *player;
+    UiSpriteGroup *gauge_groups;
 
-    la = MenuLayout_Get(2)->lists[1];
-    base = MenuLayout_GetGroups(2);
+    gauge_list = MenuLayout_Get(2)->lists[1];
+    gauge_groups = MenuLayout_GetGroups(2);
     Text_DrawGlyphs(0);
-    for (i = 0; i < la->count; i++) {
-        a = la->elems[i];
-        a.x = f;
-        Ui_DrawList(&a, &base[la->elems[i].group], ItemMenuProc_DrawGauge, (s32)(0));
+    for (i = 0; i < gauge_list->count; i++) {
+        gauge_elem = gauge_list->elems[i];
+        gauge_elem.x = x;
+        Ui_DrawList(&gauge_elem, &gauge_groups[gauge_list->elems[i].group],
+                ItemMenuProc_DrawSoulPot, (s32)(0));
     }
-    lb = MenuLayout_Get(0)->lists[11];
-    base2 = MenuLayout_GetGroups(0);
-    t = PlayerData_Get();
+    value_list = MenuLayout_Get(0)->lists[11];
+    value_groups = MenuLayout_GetGroups(0);
+    player = PlayerData_Get();
     Text_DrawGlyphs(0);
-    for (i = 0; i < lb->count; i++) {
-        b = lb->elems[i];
-        b.ofs_x = f;
-        Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
+    for (i = 0; i < value_list->count; i++) {
+        value_elem = value_list->elems[i];
+        value_elem.ofs_x = x;
+        Ui_DrawList(&value_elem, &value_groups[value_list->elems[i].group], MenuProc_DrawStatValue,
                 (s32)Menu_PackStatValue(
-                        b.id, t->stats, (u16 *)(0), item_menu_draw_bss_004A32A0, (u16 *)(0)));
+                        value_elem.id, player->stats, (u16 *)(0), soul_pot_points, (u16 *)(0)));
     }
 }
 
-static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
-    Mtx2 t;
-    UiColor col;
+static void ItemMenuProc_DrawSoulPot(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
+    Mtx2 xform;
+    UiColor color;
 
-    if (a2 < 300) {
-        t = item_menu_draw_data_001F3100;
-        t.x = a0->x;
-        t.y = a0->y;
-        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);
+    if (mode < 300) {
+        xform = soul_pot_identity;
+        xform.x = spr->x;
+        xform.y = spr->y;
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
-    if (item_menu_draw_bss_004A3290.flags.f.b0 && item_menu_draw_sbss_002021E0 + 300 == a2) {
-        Ui_DrawSideArrows(a0->left - 6.0f, a0->top, 171.0f + a0->left, a0->top, 0.0f, 0.0f, 128.0f);
+    if (item_menu.flags.f.b0 && soul_pot_cursor + 300 == mode) {
+        Ui_DrawSideArrows(
+                spr->left - 6.0f, spr->top, 171.0f + spr->left, spr->top, 0.0f, 0.0f, 128.0f);
     }
-    if (a2 == 500) {
-        sprintf(item_menu_proc_draw_info_bss_004A3150, ("+%d"), item_menu_draw_sbss_002021EC);
-        *(u32 *)&col = 0x80808080;
-        Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 1.1f);
+    if (mode == 500) {
+        sprintf(item_menu_text_buf, ("+%d"), soul_pot_left);
+        *(u32 *)&color = 0x80808080;
+        Text_Draw(spr->left, spr->top, item_menu_text_buf, 2, color, 1.1f);
     }
 }
 
-static void ItemMenu_DrawRing(f32 ang, s32 arg) {
+static void ItemMenu_DrawRing(f32 angle, s32 item) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem e;
-    Vec2 q;
-    f32 d, a, t, dx, dy;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    Vec2 pos;
+    f32 dist, rot, dir, dx, dy;
 
-    l = MenuLayout_Get(2)->lists[0];
-    base = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(2)->lists[0];
+    groups = MenuLayout_GetGroups(2);
     Text_DrawGlyphs(0);
-    for (i = 0; i < l->count; i++) {
-        e = l->elems[i];
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Vec2 p = { 0 };
+            Vec2 center = { 0 };
 
-            p.x = -70.0f;
-            p.y = 276.0f;
-            q.x = e.x;
-            q.y = e.y;
-            dx = e.x - -70.0f;
-            dy = e.y - 276.0f;
-            d = sqrtf(dx * dx + dy * dy);
-            t = Vec2_Angle(&q, &p);
-            a = t + ang;
-            e.x = -70.0f + d * sinf(a);
-            e.y = 276.0f + d * cosf(a);
+            center.x = -70.0f;
+            center.y = 276.0f;
+            pos.x = elem.x;
+            pos.y = elem.y;
+            dx = elem.x - -70.0f;
+            dy = elem.y - 276.0f;
+            dist = sqrtf(dx * dx + dy * dy);
+            dir = Vec2_Angle(&pos, &center);
+            rot = dir + angle;
+            elem.x = -70.0f + dist * sinf(rot);
+            elem.y = 276.0f + dist * cosf(rot);
         }
-        Ui_DrawList(&e, &base[l->elems[i].group], ItemMenuProc_DrawInfo, arg);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], ItemMenuProc_DrawInfo, item);
     }
 }
 
-static inline s32 isStackable(ItemDefinition *e) {
-    if (e->category == 0 && e->use.use_type == 5) {
+static inline s32 ItemMenu_IsAmmoInline(ItemDefinition *def) {
+    if (def->category == 0 && def->use.use_type == 5) {
         return 1;
     }
     return 0;
 }
 
-static void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
-    Mtx2 t;
-    UiColor col;
-    UiColor col2;
-    UiSprite *q;
-    ItemDefinition *e;
+static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item) {
+    Mtx2 xform;
+    UiColor count_color;
+    UiColor weight_color;
+    UiSprite *sprite;
+    ItemDefinition *def;
 
-    t = item_menu_proc_draw_info_data_001F30E0;
-    if (a2 < 300) {
-        t.x = a0->x;
-        t.y = a0->y;
-        if (a2 == 0) {
-            a0->color.b[0] = 0x40;
-            a0->color.b[1] = 0x40;
-            a0->color.b[2] = 0x40;
+    xform = item_menu_info_identity;
+    if (mode < 300) {
+        xform.x = spr->x;
+        xform.y = spr->y;
+        if (mode == 0) {
+            spr->color.b[0] = 0x40;
+            spr->color.b[1] = 0x40;
+            spr->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(a0->tex, a0->rect.f, a0->uv.v, &a0->color, &t, a2);
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
-    switch (a2) {
+    switch (mode) {
     case 300:
-        if (a3 > 0) {
-            *(u32 *)&col = 0x80808080;
-            if (isStackable(&Item_GetTable()[a3])) {
-                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
-                        Inventory_GetEntry(a3)->count);
-                Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 0.9f);
-                sprintf(item_menu_proc_draw_info_bss_004A3150, ("(+%d)"),
-                        Inventory_GetEntry(a3)->rounds);
-                Text_Draw(8.0f + a0->left, 3.0f + a0->top, item_menu_proc_draw_info_bss_004A3150, 0,
-                        col, 0.7f);
+        if (item > 0) {
+            *(u32 *)&count_color = 0x80808080;
+            if (ItemMenu_IsAmmoInline(&Item_GetTable()[item])) {
+                sprintf(item_menu_text_buf, ("%3d"), Inventory_GetEntry(item)->count);
+                Text_Draw(spr->left, spr->top, item_menu_text_buf, 2, count_color, 0.9f);
+                sprintf(item_menu_text_buf, ("(+%d)"), Inventory_GetEntry(item)->rounds);
+                Text_Draw(8.0f + spr->left, 3.0f + spr->top, item_menu_text_buf, 0, count_color,
+                        0.7f);
             } else {
-                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
-                        Inventory_GetEntry(a3)->count);
-                Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 0.9f);
+                sprintf(item_menu_text_buf, ("%3d"), Inventory_GetEntry(item)->count);
+                Text_Draw(spr->left, spr->top, item_menu_text_buf, 2, count_color, 0.9f);
             }
         }
         break;
     case 10001:
-        item_menu_proc_draw_info_bss_004A3250.x = a0->left;
-        item_menu_proc_draw_info_bss_004A3250.y = a0->top;
-        item_menu_proc_draw_info_bss_004A3250.scale_x = 1.25f;
-        item_menu_proc_draw_info_bss_004A3250.scale_y = 1.25f;
-        item_menu_proc_draw_info_bss_004A3250.color.w = 0x80FFFFFF;
-        Ui_DrawImage(&item_menu_proc_draw_info_bss_004A3250);
+        item_menu_window.x = spr->left;
+        item_menu_window.y = spr->top;
+        item_menu_window.scale_x = 1.25f;
+        item_menu_window.scale_y = 1.25f;
+        item_menu_window.color.w = 0x80FFFFFF;
+        Ui_DrawImage(&item_menu_window);
         break;
     case 400:
-        if (a3 > 0) {
-            e = &Item_GetTable()[a3];
-            *(u32 *)&col2 = 0x80808080;
-            /* the float goes to sprintf as a double: an fptodp call that mwccps2
-             * generates with the argument registers of the soft-double helpers
-             * before it in the run, here Quat_Slerp's compare (see
-             * tools/mwcc_state.py and this unit's line in config/game_cflags.txt) */
-            sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3.1f"), e->weight / 10.0f);
-            Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 0, col2, 0.9f);
+        if (item > 0) {
+            def = &Item_GetTable()[item];
+            *(u32 *)&weight_color = 0x80808080;
+            /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
+            sprintf(item_menu_text_buf, ("%3.1f"), def->weight / 10.0f);
+            Text_Draw(spr->left, spr->top, item_menu_text_buf, 0, weight_color, 0.9f);
         }
         break;
     case 500:
-        q = &MenuLayout_GetGroups(0)[10].sprites[17];
-        t.x = a0->left;
-        t.y = a0->top;
-        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &a0->color, &t, 0);
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[17];
+        xform.x = spr->left;
+        xform.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
         break;
     }
 }
 
-/* func_0019D290_ */
-
-void ItemMenu_Open(MenuEvent *ev) {
-    UiAnimDraw q;
-    UiAnimList a;
+void ItemMenu_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
 
     if (ev->event == 0x19) {
-        item_menu_draw_bss_004A3290.cursor = 0;
+        item_menu.cursor = 0;
         ItemMenu_BuildList();
-        q = item_menu_draw_data_001F30C0;
-        a.lookup = DbItem_GetName;
-        a.pos = -3.0f;
-        a.place = ItemMenuProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        a.keys = item_menu_draw_sdata_00201D68;
-        a.count = item_menu_draw_sbss_002021F8;
-        UiAnim_Set(1, &q, &a);
+        draw = item_menu_list_draw;
+        list.lookup = DbItem_GetName;
+        list.pos = -3.0f;
+        list.place = ItemMenuProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        list.keys = item_menu_items;
+        list.count = item_menu_count;
+        UiAnim_Set(1, &draw, &list);
         UiAnim_SetVisible(1, 1, 1);
-        item_menu_draw_sbss_002021F4 = 2;
-        UiAnim_SetTarget(1, 1, item_menu_draw_bss_004A3290.cursor);
+        item_menu_place_mode = 2;
+        UiAnim_SetTarget(1, 1, item_menu.cursor);
     }
-    Ui_LoadItemImage(item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor]);
-    if (item_menu_draw_bss_004A3290.flags.f.b0) {
-        switch (item_menu_draw_sbss_002021E8) {
+    Ui_LoadItemImage(item_menu_items[item_menu.cursor]);
+    if (item_menu.flags.f.b0) {
+        switch (item_menu_mode) {
         case 0:
-            ItemMenu_UseItem(ev);
+            ItemMenu_UpdateList(ev);
             break;
         case 1:
-            ItemMenu_Update(ev);
+            ItemMenu_UpdateSoulPot(ev);
             break;
         }
     }
-    if (!item_menu_draw_bss_004A3290.flags.f.b0) {
-        item_menu_draw_bss_004A3290.delay -= 1.0f;
-        if (item_menu_draw_bss_004A3290.delay < 0.0f) {
-            item_menu_draw_bss_004A3290.flags.f.b0 = 1;
-            switch (item_menu_draw_bss_004A3290.state) {
+    if (!item_menu.flags.f.b0) {
+        item_menu.delay -= 1.0f;
+        if (item_menu.delay < 0.0f) {
+            item_menu.flags.f.b0 = 1;
+            switch (item_menu.state) {
             case 1:
-                item_menu_draw_sbss_002021E8 = 0;
-                item_menu_draw_bss_004A3290.delay = 15.0f;
-                item_menu_draw_bss_004A3290.flags.f.b0 = 0;
+                item_menu_mode = 0;
+                item_menu.delay = 15.0f;
+                item_menu.flags.f.b0 = 0;
                 break;
             case 2:
-                item_menu_draw_sbss_002021E8 = 1;
+                item_menu_mode = 1;
                 break;
             }
-            item_menu_draw_bss_004A3290.state = -1;
+            item_menu.state = -1;
             return;
         }
-        item_menu_draw_bss_004A3290.flags.f.b0 = 0;
+        item_menu.flags.f.b0 = 0;
         return;
     }
 }
 
-char *DbItem_GetText(s32 id) {
-    TextTable *h = DbItem_GetTable();
+char *DbItem_GetText(s32 item) {
+    TextTable *table = DbItem_GetTable();
 
-    if (!id) {
+    if (!item) {
         return NULL;
     }
-    if (id == -1) {
+    if (item == -1) {
         return NULL;
     }
-    if (h) {
-        return DbTable_GetText(h, id);
+    if (table) {
+        return DbTable_GetText(table, item);
     }
     return NULL;
 }
 
-char *DbItem_GetName(s32 id) {
-    TextTable *h = DbItem_GetTable();
+char *DbItem_GetName(s32 item) {
+    TextTable *table = DbItem_GetTable();
 
-    if (!id) {
+    if (!item) {
         return NULL;
     }
-    if (id == -1) {
+    if (item == -1) {
         return NULL;
     }
-    if (h) {
-        return DbTable_GetName(h, id);
+    if (table) {
+        return DbTable_GetName(table, item);
     }
     return NULL;
 }
 
-static void ItemMenu_Update(MenuEvent *m) {
-    s32 n;
+static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
+    s32 left;
 
     PlayerData_Get();
-    if (m->buttons & 0x10) {
-        item_menu_draw_sbss_002021E0--;
+    if (ev->buttons & 0x10) {
+        soul_pot_cursor--;
         item_menu_draw_sbss_002021FC = 0;
-        if (item_menu_draw_sbss_002021E0 < 0) {
-            item_menu_draw_sbss_002021E0 = 0;
+        if (soul_pot_cursor < 0) {
+            soul_pot_cursor = 0;
         } else {
-            Snd_PlaySe(0x66, m->se_volume);
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-    } else if (m->buttons & 0x40) {
-        item_menu_draw_sbss_002021E0++;
+    } else if (ev->buttons & 0x40) {
+        soul_pot_cursor++;
         item_menu_draw_sbss_002021FC = 0;
-        if (item_menu_draw_sbss_002021E0 > 7) {
-            item_menu_draw_sbss_002021E0 = 7;
+        if (soul_pot_cursor > 7) {
+            soul_pot_cursor = 7;
         } else {
-            Snd_PlaySe(0x66, m->se_volume);
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-    } else if (m->buttons & 0x20) {
-        if (item_menu_draw_sbss_002021EC > 0) {
-            switch (item_menu_draw_sbss_002021E0) {
+    } else if (ev->buttons & 0x20) {
+        if (soul_pot_left > 0) {
+            switch (soul_pot_cursor) {
             case 0:
-                item_menu_draw_bss_004A32A0[0]++;
+                soul_pot_points[0]++;
                 break;
             case 1:
-                item_menu_draw_bss_004A32A0[1]++;
+                soul_pot_points[1]++;
                 break;
             case 2:
-                item_menu_draw_bss_004A32A0[2]++;
+                soul_pot_points[2]++;
                 break;
             case 3:
-                item_menu_draw_bss_004A32A0[3]++;
+                soul_pot_points[3]++;
                 break;
             case 4:
-                item_menu_draw_bss_004A32A0[4]++;
+                soul_pot_points[4]++;
                 break;
             case 5:
-                item_menu_draw_bss_004A32A0[5]++;
+                soul_pot_points[5]++;
                 break;
             case 6:
-                item_menu_draw_bss_004A32A0[6]++;
+                soul_pot_points[6]++;
                 break;
             case 7:
-                item_menu_draw_bss_004A32A0[7]++;
+                soul_pot_points[7]++;
                 break;
             }
-            item_menu_draw_sbss_002021EC--;
-            Snd_PlaySe(0x6A, m->se_volume);
+            soul_pot_left--;
+            Snd_PlaySe(0x6A, ev->se_volume);
         }
-    } else if (m->buttons & 0x80) {
-        n = item_menu_draw_sbss_002021EC;
-        if (n < item_menu_draw_sbss_002021F0) {
-            switch (item_menu_draw_sbss_002021E0) {
+    } else if (ev->buttons & 0x80) {
+        left = soul_pot_left;
+        if (left < soul_pot_total) {
+            switch (soul_pot_cursor) {
             case 0:
-                if (item_menu_draw_bss_004A32A0[0] > 0) {
-                    item_menu_draw_bss_004A32A0[0]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[0] > 0) {
+                    soul_pot_points[0]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 1:
-                if (item_menu_draw_bss_004A32A0[1] > 0) {
-                    item_menu_draw_bss_004A32A0[1]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[1] > 0) {
+                    soul_pot_points[1]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 2:
-                if (item_menu_draw_bss_004A32A0[2] > 0) {
-                    item_menu_draw_bss_004A32A0[2]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[2] > 0) {
+                    soul_pot_points[2]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 3:
-                if (item_menu_draw_bss_004A32A0[3] > 0) {
-                    item_menu_draw_bss_004A32A0[3]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[3] > 0) {
+                    soul_pot_points[3]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 4:
-                if (item_menu_draw_bss_004A32A0[4] > 0) {
-                    item_menu_draw_bss_004A32A0[4]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[4] > 0) {
+                    soul_pot_points[4]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 5:
-                if (item_menu_draw_bss_004A32A0[5] > 0) {
-                    item_menu_draw_bss_004A32A0[5]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[5] > 0) {
+                    soul_pot_points[5]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 6:
-                if (item_menu_draw_bss_004A32A0[6] > 0) {
-                    item_menu_draw_bss_004A32A0[6]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[6] > 0) {
+                    soul_pot_points[6]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             case 7:
-                if (item_menu_draw_bss_004A32A0[7] > 0) {
-                    item_menu_draw_bss_004A32A0[7]--;
-                    item_menu_draw_sbss_002021EC = n + 1;
-                    Snd_PlaySe(0x6A, m->se_volume);
+                if (soul_pot_points[7] > 0) {
+                    soul_pot_points[7]--;
+                    soul_pot_left = left + 1;
+                    Snd_PlaySe(0x6A, ev->se_volume);
                 }
                 break;
             }
         }
-    } else if (m->buttons & 0x2000) {
-        if (item_menu_draw_sbss_002021EC == 0) {
-            Player_AddBaseStats(item_menu_draw_bss_004A32A0);
-            memset(item_menu_draw_bss_004A32A0, 0, 0x10);
+    } else if (ev->buttons & 0x2000) {
+        if (soul_pot_left == 0) {
+            Player_AddBaseStats(soul_pot_points);
+            memset(soul_pot_points, 0, 0x10);
             Player_RecalcStats(3);
             Player_RefreshEquipModel(1);
-            item_menu_draw_bss_004A3290.delay = 15.0f;
-            item_menu_draw_bss_004A3290.flags.f.b0 = 0;
-            item_menu_draw_bss_004A3290.state = 1;
-            Inventory_ChangeCount(
-                    item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor], -1, -1);
+            item_menu.delay = 15.0f;
+            item_menu.flags.f.b0 = 0;
+            item_menu.state = 1;
+            Inventory_ChangeCount(item_menu_items[item_menu.cursor], -1, -1);
             ItemMenu_BuildList();
-            Snd_PlaySe(0x67, m->se_volume);
+            Snd_PlaySe(0x67, ev->se_volume);
         } else {
-            Snd_PlaySe(0x68, m->se_volume);
+            Snd_PlaySe(0x68, ev->se_volume);
         }
-    } else if (m->buttons & 0x4000) {
-        item_menu_draw_sbss_002021E8 = 0;
-        Snd_PlaySe(0x68, m->se_volume);
+    } else if (ev->buttons & 0x4000) {
+        item_menu_mode = 0;
+        Snd_PlaySe(0x68, ev->se_volume);
     }
-    m->buttons = 0;
+    ev->buttons = 0;
 }
 
-static void ItemMenu_UseItem(MenuEvent *m) {
-    s32 sel = item_menu_draw_bss_004A3290.cursor;
-    s32 v;
+static void ItemMenu_UpdateList(MenuEvent *ev) {
+    s32 cursor = item_menu.cursor;
+    s32 item;
 
-    if (m->event != 0x16) {
+    if (ev->event != 0x16) {
         return;
     }
-    if (m->buttons & 0x10) {
-        sel--;
-    } else if (m->buttons & 0x40) {
-        sel++;
-    } else if (m->buttons & 0x2000) {
-        if (item_menu_draw_sbss_002021F8 > 0) {
-            v = item_menu_draw_sdata_00201D68[sel];
-            if (v == 2 || v == 0x50) {
+    if (ev->buttons & 0x10) {
+        cursor--;
+    } else if (ev->buttons & 0x40) {
+        cursor++;
+    } else if (ev->buttons & 0x2000) {
+        if (item_menu_count > 0) {
+            item = item_menu_items[cursor];
+            if (item == 2 || item == 0x50) {
                 PlayerData_Get();
-                item_menu_draw_bss_004A3290.delay = 15.0f;
-                item_menu_draw_sbss_002021E0 = 0;
-                item_menu_draw_bss_004A3290.flags.f.b0 = 0;
-                item_menu_draw_bss_004A3290.state = 2;
-                item_menu_draw_sbss_002021E8 = 1;
-                memset(item_menu_draw_bss_004A32A0, 0, 0x10);
-                if (item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor] == 0x50) {
-                    item_menu_draw_sbss_002021EC = 0x14;
-                    item_menu_draw_sbss_002021F0 = 0x14;
+                item_menu.delay = 15.0f;
+                soul_pot_cursor = 0;
+                item_menu.flags.f.b0 = 0;
+                item_menu.state = 2;
+                item_menu_mode = 1;
+                memset(soul_pot_points, 0, 0x10);
+                if (item_menu_items[item_menu.cursor] == 0x50) {
+                    soul_pot_left = 0x14;
+                    soul_pot_total = 0x14;
                 } else {
-                    item_menu_draw_sbss_002021EC = 5;
-                    item_menu_draw_sbss_002021F0 = 5;
+                    soul_pot_left = 5;
+                    soul_pot_total = 5;
                 }
             } else {
-                Player_UseItem(v);
+                Player_UseItem(item);
                 ItemMenu_BuildList();
-                m->menu = 0x12;
-                m->buttons = 0;
-                m->event = 0x1A;
+                ev->menu = 0x12;
+                ev->buttons = 0;
+                ev->event = 0x1A;
                 UiAnim_SetVisible(1, 0, 0);
                 SndEmit_SetEnabled(1);
                 SndCh_ResumePaused();
             }
-            Snd_PlaySe(0x67, m->se_volume);
+            Snd_PlaySe(0x67, ev->se_volume);
         }
-    } else if (m->buttons & 0x4000) {
-        Snd_PlaySe(0x69, m->se_volume);
-        m->menu = 0x14;
-        m->buttons = 0;
-        m->event = 0x1A;
+    } else if (ev->buttons & 0x4000) {
+        Snd_PlaySe(0x69, ev->se_volume);
+        ev->menu = 0x14;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         UiAnim_SetVisible(1, 0, 0);
         return;
     }
-    if (sel < 0) {
-        if (item_menu_draw_sbss_002021F8 > 0) {
-            sel = item_menu_draw_sbss_002021F8 - 1;
+    if (cursor < 0) {
+        if (item_menu_count > 0) {
+            cursor = item_menu_count - 1;
         } else {
-            sel = 0;
+            cursor = 0;
         }
     }
-    if (sel >= item_menu_draw_sbss_002021F8) {
-        sel = 0;
+    if (cursor >= item_menu_count) {
+        cursor = 0;
     }
-    if (UiAnim_SetTarget(1, 0, item_menu_draw_bss_004A3290.cursor) != 0) {
-        if (item_menu_draw_bss_004A3290.cursor != sel) {
-            Snd_PlaySe(0x66, m->se_volume);
+    if (UiAnim_SetTarget(1, 0, item_menu.cursor) != 0) {
+        if (item_menu.cursor != cursor) {
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-        item_menu_draw_bss_004A3290.cursor = sel;
-        item_menu_draw_sbss_002021F4 = 0;
+        item_menu.cursor = cursor;
+        item_menu_place_mode = 0;
     }
 }
 
-static inline s32 is5(s32 id) {
-    ItemDefinition *e = &Item_GetTable()[id];
+static inline s32 ItemMenu_IsAmmoIdInline(s32 item) {
+    ItemDefinition *def = &Item_GetTable()[item];
 
-    if (e->category == 0 && e->use.use_type == 5) {
+    if (def->category == 0 && def->use.use_type == 5) {
         return 1;
     }
     return 0;
@@ -562,67 +548,65 @@ static inline s32 is5(s32 id) {
 
 static void ItemMenu_BuildList(void) {
     s32 i;
-    ItemDefinition *t;
-    InventoryEntry *c;
+    ItemDefinition *items;
+    InventoryEntry *entry;
 
-    t = Item_GetTable();
-    item_menu_draw_sbss_002021F8 = 0;
-    memset(item_menu_draw_sdata_00201D68, -1, 0x1000);
+    items = Item_GetTable();
+    item_menu_count = 0;
+    memset(item_menu_items, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        c = Inventory_GetEntry(ItemSort_GetItem(i));
-        if (c->count > 0 || (is5(ItemSort_GetItem(i)) && c->rounds > 0)) {
-            if (t[ItemSort_GetItem(i)].category == 0) {
-                item_menu_draw_sdata_00201D68[item_menu_draw_sbss_002021F8] = ItemSort_GetItem(i);
-                item_menu_draw_sbss_002021F8++;
+        entry = Inventory_GetEntry(ItemSort_GetItem(i));
+        if (entry->count > 0 ||
+                (ItemMenu_IsAmmoIdInline(ItemSort_GetItem(i)) && entry->rounds > 0)) {
+            if (items[ItemSort_GetItem(i)].category == 0) {
+                item_menu_items[item_menu_count] = ItemSort_GetItem(i);
+                item_menu_count++;
             }
         }
     }
 }
 
-s32 ItemMenu_IsUsable(s32 i) {
-    ItemDefinition *e = Item_GetTable();
-    ItemDefinition *p = &e[i];
+s32 ItemMenu_IsAmmo(s32 item) {
+    ItemDefinition *items = Item_GetTable();
+    ItemDefinition *def = &items[item];
 
-    if (p->category == 0 && p->use.use_type == 5) {
+    if (def->category == 0 && def->use.use_type == 5) {
         return 1;
     }
     return 0;
 }
 
-static void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
-    UiAnim *t;
-    f32 f;
+static void ItemMenuProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
+    f32 pos;
 
-    UiAnim_Get(1, &t);
-    switch (item_menu_draw_sbss_002021F4) {
+    UiAnim_Get(1, &anim);
+    switch (item_menu_place_mode) {
     case 0:
-        a1->t = a2->pos - (f32)i;
+        draw->t = list->pos - (f32)row;
         break;
     case 2:
-        if (i >= item_menu_draw_bss_004A3290.cursor - 3 &&
-                i <= item_menu_draw_bss_004A3290.cursor + 3) {
-            f = a2->pos - (f32)i;
-            item_menu_draw_sdata_00201D6C[i] = f;
-            a1->t = f;
+        if (row >= item_menu.cursor - 3 && row <= item_menu.cursor + 3) {
+            pos = list->pos - (f32)row;
+            item_menu_item_pos[row] = pos;
+            draw->t = pos;
         } else {
-            item_menu_draw_sdata_00201D6C[i] = -5.0f;
-            a1->t = -5.0f;
+            item_menu_item_pos[row] = -5.0f;
+            draw->t = -5.0f;
         }
         break;
     }
 }
 
-/* .data */
-UiAnimKey item_menu_draw_data_001F3080[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+UiAnimKey item_menu_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimDraw item_menu_draw_data_001F30C0 = { 0, 5, 0, item_menu_draw_data_001F3080, 7, -3.0f, 0, 0 };
-Mtx2 item_menu_proc_draw_info_data_001F30E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 item_menu_draw_data_001F3100 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Qword item_menu_draw_data_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-Qword item_menu_draw_data_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-/* .bss */
-s32 *item_menu_draw_sdata_00201D68 = (s32 *)equip_draw_bss_00495B60;
-f32 *item_menu_draw_sdata_00201D6C = (f32 *)equip_draw_bss_00496B60;
-f32 item_menu_draw_sdata_00201D70 = -2.99f;
-f32 item_menu_draw_sdata_00201D74 = -300.0f;
+UiAnimDraw item_menu_list_draw = { 0, 5, 0, item_menu_list_keys, 7, -3.0f, 0, 0 };
+Mtx2 item_menu_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 soul_pot_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Qword item_menu_dim_rect[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+Qword item_menu_dim_uv[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+s32 *item_menu_items = (s32 *)equip_draw_bss_00495B60;
+f32 *item_menu_item_pos = (f32 *)equip_draw_bss_00496B60;
+f32 item_menu_angle = -2.99f;
+f32 soul_pot_x = -300.0f;

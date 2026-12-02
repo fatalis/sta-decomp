@@ -177,8 +177,8 @@ void Save_BuildOptions(SaveOptions *opts) {
     opts->options.output_mode = 1;
     opts->options.screen_ratio = 0;
     opts->options.vibration = 1;
-    opts->options.se_volume = 0x40;
-    opts->options.bgm_volume = 0x40;
+    opts->options.bgm_level = 0x40;
+    opts->options.se_level = 0x40;
     opts->options.unk_6 = 0x40;
     opts->options.control_type = 0;
     opts->options.move_effect = 1;

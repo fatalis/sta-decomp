@@ -11,253 +11,251 @@
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 s32 PlayerData_GetCunes(void);
-static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
-static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
+static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg);
+static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item);
+static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 category);
 
-/* What Menu_DrawItemFrame hands its label proc, by value: a message id. */
+/* What Menu_DrawSlotLabel hands its label proc, by value: the equipment slot. */
 typedef struct {
     s32 id;
 } MsgId;
 
-static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg);
+static void MenuProc_DrawLabel(UiSpriteDraw *spr, s32 elem_id, u32 mode, MsgId label);
 
-/* .bss */
-UiElem shop_menu_bss_004BABE0;
-ShopInfoFade shop_menu_bss_004BABB0;
-UiElem shop_menu_bss_004BAB70;
-char shop_menu_bss_004BAA70[0x100];
-s32 shop_menu_sbss_0020237C;
-s32 shop_menu_sbss_00202378;
+UiElem shop_info_window;
+ShopInfoFade shop_info_fade;
+UiElem shop_stats_window;
+char shop_text_buf[0x100];
+s32 shop_menu_category;
+s32 shop_menu_page;
 s32 shop_menu_sbss_00202374;
-f32 shop_menu_sbss_00202370;
-f32 shop_menu_sbss_0020236C;
-f32 shop_menu_sbss_00202368;
-f32 shop_menu_sbss_00202364;
-f32 shop_menu_sbss_00202360;
-f32 shop_menu_sbss_0020235C;
-s32 shop_menu_sbss_00202358;
+f32 shop_orbit_b_x;
+f32 shop_orbit_b_y;
+f32 shop_orbit_x;
+f32 shop_orbit_y;
+f32 help_text_time;
+f32 shop_cursor_phase;
+s32 item_desc_alpha;
 
-void Menu_DrawHelpText(s32 a0, s32 a1) {
-    UiColor col;
-    TextParam t;
-    s8 *s;
+void Menu_DrawHelpText(s32 menu, s32 help) {
+    UiColor color;
+    TextParam text;
+    s8 *str;
 
-    col.w = 0x80808080;
-    a0 += a1;
-    if (shop_menu_sdata_00201E50 != a0) {
-        shop_menu_sdata_00201E50 = a0;
-        shop_menu_sbss_00202360 = ui_clock;
+    color.w = 0x80808080;
+    menu += help;
+    if (help_text_id != menu) {
+        help_text_id = menu;
+        help_text_time = ui_clock;
     }
-    s = Msg_GetText(a0 + 0x12C);
-    if (s == 0) {
+    str = Msg_GetText(menu + 0x12C);
+    if (str == 0) {
         return;
     }
-    TextParam_Init(&t, s, strlen(s));
-    t.x = 622.0f;
-    t.y = 415.0f;
-    t.align = 2;
-    t.width_scale = 1.0f;
-    t.scale = 0.7f;
-    t.fade_time = 3.0f * (ui_clock - shop_menu_sbss_00202360);
-    Text_Render(&t, col);
+    TextParam_Init(&text, str, strlen(str));
+    text.x = 622.0f;
+    text.y = 415.0f;
+    text.align = 2;
+    text.width_scale = 1.0f;
+    text.scale = 0.7f;
+    text.fade_time = 3.0f * (ui_clock - help_text_time);
+    Text_Render(&text, color);
     Text_DrawGlyphs(1);
 }
 
-void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
+void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem e;
-    Vec2 q;
-    f32 d, a, t, dx, dy;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    Vec2 pos;
+    f32 dist, rot, dir, dx, dy;
 
-    l = MenuLayout_Get(2)->lists[10];
-    base = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(2)->lists[10];
+    groups = MenuLayout_GetGroups(2);
     Text_DrawGlyphs(0);
-    if (arg1 == -1) {
-        shop_menu_sbss_00202378 = -1;
+    if (page == -1) {
+        shop_menu_page = -1;
     } else {
-        shop_menu_sbss_00202378 = arg1;
+        shop_menu_page = page;
     }
-    for (i = 0; i < l->count; i++) {
-        e = l->elems[i];
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Vec2 p = { 0 };
+            Vec2 center = { 0 };
 
-            p.x = 735.0f;
-            p.y = 129.0f;
-            q.x = e.x;
-            q.y = e.y;
-            dx = e.x - 735.0f;
-            dy = e.y - 129.0f;
-            d = sqrtf(dx * dx + dy * dy);
-            t = Vec2_Angle(&q, &p);
-            a = t + ang / 2.0f;
-            e.x = 735.0f + d * sinf(a);
-            e.y = 129.0f + d * cosf(a);
+            center.x = 735.0f;
+            center.y = 129.0f;
+            pos.x = elem.x;
+            pos.y = elem.y;
+            dx = elem.x - 735.0f;
+            dy = elem.y - 129.0f;
+            dist = sqrtf(dx * dx + dy * dy);
+            dir = Vec2_Angle(&pos, &center);
+            rot = dir + ang / 2.0f;
+            elem.x = 735.0f + dist * sinf(rot);
+            elem.y = 129.0f + dist * cosf(rot);
         }
-        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawItemInfo, arg);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], ShopProc_DrawItemInfo, item);
     }
 }
 
-// mwcc=mwcps2-3.0b38-030307
-/* MATCH with mwccps2 3.0b38 (addi range check) */
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
 
-static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
+static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     s8 buf[256];
-    Mtx2 t;
-    UiColor col;
-    s32 n = (s16)a3;
-    UiSprite *q;
-    s32 flag;
-    ItemDefinition *e;
-    s32 v;
+    Mtx2 xform;
+    UiColor color;
+    s32 item = (s16)arg;
+    UiSprite *sprite;
+    s32 in_stock;
+    ItemDefinition *def;
+    s32 durability;
 
-    t = shop_menu_data_001F3A90;
-    if (id < 300) {
-        t.x = o->x;
-        t.y = o->y;
-        if (id == 0) {
-            o->color.b[0] = 0x40;
-            o->color.b[1] = 0x40;
-            o->color.b[2] = 0x40;
+    xform = shop_info_identity;
+    if (mode < 300) {
+        xform.x = spr->x;
+        xform.y = spr->y;
+        if (mode == 0) {
+            spr->color.b[0] = 0x40;
+            spr->color.b[1] = 0x40;
+            spr->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
-    switch (id) {
+    switch (mode) {
     case 300: {
-        Mtx2 t2;
+        Mtx2 xform2;
 
-        t2 = shop_menu_data_001F3AB0;
-        q = &MenuLayout_GetGroups(0)[10].sprites[kind + 15];
-        col.w = 0x30808080;
-        t2.x = o->left;
-        t2.y = o->top;
-        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t2, id);
+        xform2 = shop_info_identity_b;
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        color.w = 0x30808080;
+        xform2.x = spr->left;
+        xform2.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform2, mode);
         break;
     }
     case 301:
-        q = &MenuLayout_GetGroups(0)[11].sprites[kind + 15];
-        col.w = 0x30808080U;
-        t.m[0] = 1.1f;
-        t.m[3] = 1.0f;
-        t.x = o->left - 5.0f;
-        t.y = o->top - 4.0f;
-        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        color.w = 0x30808080U;
+        xform.m[0] = 1.1f;
+        xform.m[3] = 1.0f;
+        xform.x = spr->left - 5.0f;
+        xform.y = spr->top - 4.0f;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     }
-    switch (kind) {
+    switch (pane) {
     case 0:
-        switch (id) {
+        switch (mode) {
         case 10001:
-            shop_menu_bss_004BABE0.x = o->left;
-            shop_menu_bss_004BABE0.y = o->top;
-            shop_menu_bss_004BABE0.scale_y = shop_menu_bss_004BABE0.scale_x = 1.25f;
-            shop_menu_bss_004BABE0.color.w = 0x80FFFFFF;
-            Ui_DrawImage(&shop_menu_bss_004BABE0);
+            shop_info_window.x = spr->left;
+            shop_info_window.y = spr->top;
+            shop_info_window.scale_y = shop_info_window.scale_x = 1.25f;
+            shop_info_window.color.w = 0x80FFFFFF;
+            Ui_DrawImage(&shop_info_window);
             break;
         }
         break;
     case 1:
-        switch (id) {
+        switch (mode) {
         case 0x12F:
-            if (n > 0) {
-                v = 0;
-                flag = 0;
-                if (n != shop_menu_bss_004BABB0.item[kind]) {
-                    shop_menu_bss_004BABB0.alpha[kind] = 0;
-                    shop_menu_bss_004BABB0.item[kind] = n;
+            if (item > 0) {
+                durability = 0;
+                in_stock = 0;
+                if (item != shop_info_fade.item[pane]) {
+                    shop_info_fade.alpha[pane] = 0;
+                    shop_info_fade.item[pane] = item;
                 }
-                if (shop_menu_bss_004BABB0.alpha[kind] < 0x80) {
-                    shop_menu_bss_004BABB0.alpha[kind] += 0x10;
+                if (shop_info_fade.alpha[pane] < 0x80) {
+                    shop_info_fade.alpha[pane] += 0x10;
                 }
-                col.w = 0x80808080;
-                switch (shop_menu_sbss_00202378) {
+                color.w = 0x80808080;
+                switch (shop_menu_page) {
                 case 0:
                     break;
                 case 1:
                 case 4:
-                    v = Inventory_GetSlot(n)->durability;
-                    flag = 1;
+                    durability = Inventory_GetSlot(item)->durability;
+                    in_stock = 1;
                     break;
                 case -1:
                 case 2:
                 case 3:
                 case 5:
                 case 6:
-                    v = Inventory_GetEntry(n)->durability;
-                    flag = 0;
+                    durability = Inventory_GetEntry(item)->durability;
+                    in_stock = 0;
                     break;
                 }
-                sprintf(buf, "%3d", v);
-                if (Item_GetCategory(n) == 0) {
+                sprintf(buf, "%3d", durability);
+                if (Item_GetCategory(item) == 0) {
                     strcpy(buf, "---");
-                } else if (Item_GetCategory(n) == 1) {
-                    e = &Item_GetTable()[(s16)n];
-                    switch (e->type) {
+                } else if (Item_GetCategory(item) == 1) {
+                    def = &Item_GetTable()[(s16)item];
+                    switch (def->type) {
                     case 5:
                     case 6:
                         strcpy(buf, "---");
                         break;
                     default:
-                        Item_GetMaxDurability(n);
+                        Item_GetMaxDurability(item);
                         break;
                     }
                 } else {
-                    Item_GetMaxDurability(n);
+                    Item_GetMaxDurability(item);
                 }
-                if (Item_IsDurabilityLow(n, flag)) {
-                    col.w = 0x80404080;
+                if (Item_IsDurabilityLow(item, in_stock)) {
+                    color.w = 0x80404080;
                 } else {
-                    col.w = 0x80808080;
+                    color.w = 0x80808080;
                 }
-                Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
             }
             break;
         case 0x130:
-            v = 0;
-            if ((s16)n > 0) {
-                e = &Item_GetTable()[a3];
-                if (e->category == 1) {
-                    v = e->max_durability;
-                    switch (e->type) {
+            durability = 0;
+            if ((s16)item > 0) {
+                def = &Item_GetTable()[arg];
+                if (def->category == 1) {
+                    durability = def->max_durability;
+                    switch (def->type) {
                     case 5:
                     case 6:
-                        v = 0;
+                        durability = 0;
                         break;
                     }
-                } else if (e->category == 2) {
-                    v = e->max_durability;
+                } else if (def->category == 2) {
+                    durability = def->max_durability;
                 }
-                col.w = 0x80808080;
-                if (v == 0) {
+                color.w = 0x80808080;
+                if (durability == 0) {
                     strcpy(buf, "/---");
                 } else {
-                    sprintf(buf, "/%d", v);
+                    sprintf(buf, "/%d", durability);
                 }
-                Text_Draw(o->left, o->top, buf, 0, col, 0.8f);
+                Text_Draw(spr->left, spr->top, buf, 0, color, 0.8f);
             }
             break;
         }
         break;
     case 2:
-        switch (id) {
+        switch (mode) {
         case 0x12E:
-            if ((s16)n > 0) {
-                ItemDefinition *e2 = &Item_GetTable()[a3];
+            if ((s16)item > 0) {
+                ItemDefinition *def2 = &Item_GetTable()[arg];
 
-                if (n != shop_menu_bss_004BABB0.item[kind]) {
-                    shop_menu_bss_004BABB0.alpha[kind] = 0;
-                    shop_menu_bss_004BABB0.item[kind] = n;
+                if (item != shop_info_fade.item[pane]) {
+                    shop_info_fade.alpha[pane] = 0;
+                    shop_info_fade.item[pane] = item;
                 }
-                if (shop_menu_bss_004BABB0.alpha[kind] < 0x80) {
-                    shop_menu_bss_004BABB0.alpha[kind] += 0x10;
+                if (shop_info_fade.alpha[pane] < 0x80) {
+                    shop_info_fade.alpha[pane] += 0x10;
                 }
-                col.w = 0x80808080;
-                sprintf(buf, "%3.1f", (double)(u2f(e2->weight) / 10.0f));
-                Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
+                color.w = 0x80808080;
+                sprintf(buf, "%3.1f", (double)(u2f(def2->weight) / 10.0f));
+                Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
             }
             break;
         }
@@ -265,54 +263,52 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
     }
 }
 
-void ShopMenu_DrawRingB(s32 arg, f32 ang) {
+void ShopMenu_DrawItemStatsRing(s32 item, f32 ang) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem e;
-    Vec2 q;
-    f32 d, a, t, dx, dy;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    Vec2 pos;
+    f32 dist, rot, dir, dx, dy;
 
-    l = MenuLayout_Get(6)->lists[1];
-    base = MenuLayout_GetGroups(6);
+    list = MenuLayout_Get(6)->lists[1];
+    groups = MenuLayout_GetGroups(6);
     Text_DrawGlyphs(0);
-    for (i = 0; i < l->count; i++) {
-        e = l->elems[i];
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Vec2 p = { 0 };
+            Vec2 center = { 0 };
 
-            p.x = 735.0f;
-            p.y = 129.0f;
-            q.x = e.x;
-            q.y = e.y;
-            dx = e.x - 735.0f;
-            dy = e.y - 129.0f;
-            d = sqrtf(dx * dx + dy * dy);
-            t = Vec2_Angle(&q, &p);
-            a = t + ang;
-            e.x = 735.0f + d * sinf(a);
-            e.y = 129.0f + d * cosf(a);
+            center.x = 735.0f;
+            center.y = 129.0f;
+            pos.x = elem.x;
+            pos.y = elem.y;
+            dx = elem.x - 735.0f;
+            dy = elem.y - 129.0f;
+            dist = sqrtf(dx * dx + dy * dy);
+            dir = Vec2_Angle(&pos, &center);
+            rot = dir + ang;
+            elem.x = 735.0f + dist * sinf(rot);
+            elem.y = 129.0f + dist * cosf(rot);
         }
-        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawItemStats, arg);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], ShopProc_DrawItemStats, item);
     }
 }
 
-/* round 3 near-miss: 6 words: lw a2 (Col_ShopProc_DrawItemStats stack arg) vs lwc1 f12 order before Text_Draw, 3 sites */
+static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item) {
+    Mtx2 xform;
+    UiColor color;
+    UiColor price_color;
+    UiColor coin_color;
+    UiColor weight_color;
+    UiColor max_color;
+    UiColor durability_color;
+    u32 unused;
 
-static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
-    Mtx2 buf;
-    UiColor c0;
-    UiColor cA;
-    UiColor c9;
-    UiColor c1;
-    UiColor cE;
-    UiColor cD;
-    u32 s;
-
-    buf = shop_menu_data_001F3A70;
-    c0.w = 0x80808080;
+    xform = shop_stats_identity;
+    color.w = 0x80808080;
     if ((u32)(mode - 1000) <= 1 || mode == 1002) {
-        switch (shop_menu_sbss_00202378) {
+        switch (shop_menu_page) {
         case 2:
         case 3:
         case 4:
@@ -322,14 +318,14 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         }
     }
     if (mode < 600) {
-        buf.x = o->x;
-        buf.y = o->y;
+        xform.x = spr->x;
+        xform.y = spr->y;
         if (mode == 0) {
-            o->color.b[0] = 0x40;
-            o->color.b[1] = 0x40;
-            o->color.b[2] = 0x40;
+            spr->color.b[0] = 0x40;
+            spr->color.b[1] = 0x40;
+            spr->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
     switch (mode) {
@@ -341,93 +337,93 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         UiSprite *r;
         UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
 
-        buf.x = o->left;
-        buf.y = o->top;
+        xform.x = spr->left;
+        xform.y = spr->top;
         r = &q[16];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &spr->color, &xform, 0);
         return;
     }
     case 0x25C: {
         UiSprite *r;
         UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
 
-        buf.x = o->left;
-        buf.y = o->top;
+        xform.x = spr->left;
+        xform.y = spr->top;
         r = &q[16];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &spr->color, &xform, 0);
         return;
     }
     case 0x25D:
-        if (id > 0) {
-            f32 f;
-            s32 m;
+        if (item > 0) {
+            f32 durability;
+            s32 in_stock;
 
-            Item_GetMaxDurability(id);
-            m = 0;
-            switch (shop_menu_sbss_00202378) {
+            Item_GetMaxDurability(item);
+            in_stock = 0;
+            switch (shop_menu_page) {
             case 1:
             case 4:
-                f = u2f(Inventory_GetSlot((s16)id)->durability);
-                m = 1;
+                durability = u2f(Inventory_GetSlot((s16)item)->durability);
+                in_stock = 1;
                 break;
             case 2:
             case 3:
             case 5:
             case 6:
-                f = u2f(Inventory_GetEntry((s16)id)->durability);
-                m = 0;
+                durability = u2f(Inventory_GetEntry((s16)item)->durability);
+                in_stock = 0;
                 break;
             case 0:
                 break;
             }
-            if (Item_IsDurabilityLow(id, m) != 0) {
-                cD.w = 0x80404080;
+            if (Item_IsDurabilityLow(item, in_stock) != 0) {
+                durability_color.w = 0x80404080;
             } else {
-                cD.w = 0x80808080;
+                durability_color.w = 0x80808080;
             }
-            sprintf(shop_menu_bss_004BAA70, "%3d", (s32)f);
-            if (Item_GetCategory(id) == 0) {
-                strcpy(shop_menu_bss_004BAA70, "---");
-            } else if (Item_GetCategory(id) == 1) {
-                ItemDefinition *e = &Item_GetTable()[id];
+            sprintf(shop_text_buf, "%3d", (s32)durability);
+            if (Item_GetCategory(item) == 0) {
+                strcpy(shop_text_buf, "---");
+            } else if (Item_GetCategory(item) == 1) {
+                ItemDefinition *def = &Item_GetTable()[item];
 
-                switch (e->type) {
+                switch (def->type) {
                 case 5:
                 case 6:
-                    strcpy(shop_menu_bss_004BAA70, "---");
+                    strcpy(shop_text_buf, "---");
                     break;
                 }
             }
-            Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, cD, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, 0, durability_color, 0.9f);
         }
         break;
     case 0x25E:
-        if (id > 0) {
-            s32 v = 0;
-            ItemDefinition *e = &Item_GetTable()[id];
+        if (item > 0) {
+            s32 max_durability = 0;
+            ItemDefinition *def = &Item_GetTable()[item];
 
-            if (e != NULL && id != -1) {
-                if (e->category == 1) {
-                    e = &Item_GetTable()[id];
-                    switch (e->type) {
+            if (def != NULL && item != -1) {
+                if (def->category == 1) {
+                    def = &Item_GetTable()[item];
+                    switch (def->type) {
                     case 5:
                     case 6:
-                        v = 0;
+                        max_durability = 0;
                         break;
                     default:
-                        v = e->max_durability;
+                        max_durability = def->max_durability;
                         break;
                     }
-                } else if (e->category == 2) {
-                    v = e->max_durability;
+                } else if (def->category == 2) {
+                    max_durability = def->max_durability;
                 }
-                cE.w = 0x80808080;
-                if (v == 0) {
-                    strcpy(shop_menu_bss_004BAA70, "/---");
+                max_color.w = 0x80808080;
+                if (max_durability == 0) {
+                    strcpy(shop_text_buf, "/---");
                 } else {
-                    sprintf(shop_menu_bss_004BAA70, "/%3d", v);
+                    sprintf(shop_text_buf, "/%3d", max_durability);
                 }
-                Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, cE, 0.9f);
+                Text_Draw(spr->left, spr->top, shop_text_buf, 0, max_color, 0.9f);
                 return;
             }
         }
@@ -436,338 +432,334 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         UiSprite *r;
         UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
 
-        buf.x = o->left;
-        buf.y = o->top;
+        xform.x = spr->left;
+        xform.y = spr->top;
         r = &q[17];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &spr->color, &xform, 0);
         return;
     }
     case 0x260: {
         UiSprite *r;
         UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
 
-        buf.x = o->left;
-        buf.y = o->top;
+        xform.x = spr->left;
+        xform.y = spr->top;
         r = &q[17];
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color, &buf, 0);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &spr->color, &xform, 0);
         return;
     }
     case 0x261:
-        if (id > 0) {
-            ItemDefinition *e = &Item_GetTable()[id];
+        if (item > 0) {
+            ItemDefinition *def = &Item_GetTable()[item];
 
-            c1.w = 0x80808080;
-            sprintf(shop_menu_bss_004BAA70, "%3.1f", e->weight / 10.0f);
-            Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, c1, 0.9f);
+            weight_color.w = 0x80808080;
+            sprintf(shop_text_buf, "%3.1f", def->weight / 10.0f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, 0, weight_color, 0.9f);
             return;
         }
         break;
     case 0x2711:
-        shop_menu_bss_004BAB70.x = o->left;
-        shop_menu_bss_004BAB70.y = o->top;
-        shop_menu_bss_004BAB70.scale_x = 1.0f;
-        shop_menu_bss_004BAB70.color.w = 0x80FFFFFF;
-        shop_menu_bss_004BAB70.scale_y = 1.0f;
-        Ui_DrawImage(&shop_menu_bss_004BAB70);
+        shop_stats_window.x = spr->left;
+        shop_stats_window.y = spr->top;
+        shop_stats_window.scale_x = 1.0f;
+        shop_stats_window.color.w = 0x80FFFFFF;
+        shop_stats_window.scale_y = 1.0f;
+        Ui_DrawImage(&shop_stats_window);
         return;
     case 0x3E8:
-        buf.x = o->x;
-        buf.y = o->y;
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
+        xform.x = spr->x;
+        xform.y = spr->y;
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     case 0x3E9: {
-        c9.w = 0x80808080;
-        Text_Draw(o->left, o->top, "C", 2, c9, 0.9f);
+        coin_color.w = 0x80808080;
+        Text_Draw(spr->left, spr->top, "C", 2, coin_color, 0.9f);
         return;
     }
     case 0x3EA:
-        if (id > 0) {
-            ItemDefinition *e = &Item_GetTable()[id];
-            StockEntry *r = Inventory_GetSlot((s16)id);
+        if (item > 0) {
+            ItemDefinition *def = &Item_GetTable()[item];
+            StockEntry *r = Inventory_GetSlot((s16)item);
 
-            cA.w = 0x80808080;
+            price_color.w = 0x80808080;
             if (r->state == 2) {
-                sprintf(shop_menu_bss_004BAA70, "%d", 5);
+                sprintf(shop_text_buf, "%d", 5);
             } else {
-                sprintf(shop_menu_bss_004BAA70, "%d", e->price);
+                sprintf(shop_text_buf, "%d", def->price);
             }
-            Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, cA, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, 2, price_color, 0.9f);
             return;
         }
-        sprintf(shop_menu_bss_004BAA70, "---");
-        Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, c0, 0.9f);
+        sprintf(shop_text_buf, "---");
+        Text_Draw(spr->left, spr->top, shop_text_buf, 2, color, 0.9f);
         break;
     }
 }
 
-void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
+void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem e;
-    Vec2 q;
-    f32 d, a, t, dx, dy;
-    s32 c;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    Vec2 pos;
+    f32 dist, rot, dir, dx, dy;
+    s32 alpha;
 
-    l = MenuLayout_Get(6)->lists[0];
-    base = MenuLayout_GetGroups(6);
+    list = MenuLayout_Get(6)->lists[0];
+    groups = MenuLayout_GetGroups(6);
     Text_DrawGlyphs(0);
-    shop_menu_sbss_00202378 = arg1;
-    shop_menu_sbss_0020237C = arg;
-    for (i = 0; i < l->count; i++) {
-        e = l->elems[i];
+    shop_menu_page = page;
+    shop_menu_category = category;
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Vec2 p = { 0 };
+            Vec2 center = { 0 };
 
-            p.x = 108.0f;
-            p.y = 72.0f;
-            q.x = e.x;
-            q.y = e.y;
-            dx = e.x - 108.0f;
-            dy = e.y - 72.0f;
-            d = sqrtf(dx * dx + dy * dy);
-            t = Vec2_Angle(&q, &p);
-            a = t + ang;
-            c = (s32)(256.0f * (ang / -2.99f)) + 0x80;
-            if (c < 0) {
-                c = 0;
+            center.x = 108.0f;
+            center.y = 72.0f;
+            pos.x = elem.x;
+            pos.y = elem.y;
+            dx = elem.x - 108.0f;
+            dy = elem.y - 72.0f;
+            dist = sqrtf(dx * dx + dy * dy);
+            dir = Vec2_Angle(&pos, &center);
+            rot = dir + ang;
+            alpha = (s32)(256.0f * (ang / -2.99f)) + 0x80;
+            if (alpha < 0) {
+                alpha = 0;
             }
-            if (c > 0x80) {
-                c = 0x80;
+            if (alpha > 0x80) {
+                alpha = 0x80;
             }
-            e.color.b[3] = c;
-            e.x = 108.0f + d * sinf(a);
-            e.y = 72.0f + d * cosf(a);
+            elem.color.b[3] = alpha;
+            elem.x = 108.0f + dist * sinf(rot);
+            elem.y = 72.0f + dist * cosf(rot);
         }
-        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawCommand, arg);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], ShopProc_DrawCategory, category);
     }
 }
 
-static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
-    UiColor c1;
-    UiColor c2;
-    Mtx2 t;
-    UiSprite *e;
-    s32 k;
+static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 category) {
+    UiColor title_color;
+    UiColor cunes_color;
+    Mtx2 xform;
+    UiSprite *sprite;
+    s32 cursor_kind;
 
-    t = shop_menu_data_001F3A50;
-    shop_menu_sbss_0020235C += 0.1f;
-    if (id < 2000) {
-        t.x = o->x;
-        t.y = o->y;
-        if (id == 0) {
-            o->color.b[0xC - 0xC] = 0x40;
-            o->color.b[0xD - 0xC] = 0x40;
-            o->color.b[0xE - 0xC] = 0x40;
+    xform = shop_category_identity;
+    shop_cursor_phase += 0.1f;
+    if (mode < 2000) {
+        xform.x = spr->x;
+        xform.y = spr->y;
+        if (mode == 0) {
+            spr->color.b[0xC - 0xC] = 0x40;
+            spr->color.b[0xD - 0xC] = 0x40;
+            spr->color.b[0xE - 0xC] = 0x40;
         }
-        switch (shop_menu_sbss_00202378) {
+        switch (shop_menu_page) {
         case 0:
         case 1:
             break;
         case 2:
-            if (id == 0x1FD) {
+            if (mode == 0x1FD) {
                 return;
             }
             break;
         case 3:
-            if (sel == 100) {
+            if (elem_id == 100) {
                 return;
             }
             break;
         case 4:
-            if (sel == 100) {
+            if (elem_id == 100) {
                 return;
             }
             break;
         case 5:
-            if (id == 0x1FD) {
+            if (mode == 0x1FD) {
                 return;
             }
-            if (sel == 100) {
+            if (elem_id == 100) {
                 return;
             }
             break;
         case 6:
-            if (id == 0x1FB) {
+            if (mode == 0x1FB) {
                 return;
             }
-            if (id == 0x1FC) {
+            if (mode == 0x1FC) {
                 return;
             }
-            if (id == 0x1FD) {
+            if (mode == 0x1FD) {
                 return;
             }
-            if (sel == 100) {
+            if (elem_id == 100) {
                 return;
             }
             break;
         }
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &t, id);
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
     }
-    if (n == id - 1500) {
-        shop_menu_sbss_00202368 = 32.0f + o->left + 75.0f * sinf(0.1f * shop_menu_sbss_0020235C);
-        shop_menu_sbss_00202364 = 32.0f + o->top + 75.0f * cosf(0.1f * shop_menu_sbss_0020235C);
-        e = MenuLayout_GetGroups(6)[6].sprites;
-        t.x = o->left;
-        t.y = o->top;
-        t.m[3] = 1.0f;
-        t.m[0] = 1.0f;
-        Color_Pulse(ui_clock, o->color.b);
-        Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
+    if (category == mode - 1500) {
+        shop_orbit_x = 32.0f + spr->left + 75.0f * sinf(0.1f * shop_cursor_phase);
+        shop_orbit_y = 32.0f + spr->top + 75.0f * cosf(0.1f * shop_cursor_phase);
+        sprite = MenuLayout_GetGroups(6)[6].sprites;
+        xform.x = spr->left;
+        xform.y = spr->top;
+        xform.m[3] = 1.0f;
+        xform.m[0] = 1.0f;
+        Color_Pulse(ui_clock, spr->color.b);
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, mode);
     }
-    if (n == id - 500) {
-        shop_menu_sbss_00202370 =
-                32.0f + o->left + 75.0f * sinf(3.14f + 0.1f * shop_menu_sbss_0020235C);
-        shop_menu_sbss_0020236C =
-                32.0f + o->top + 75.0f * cosf(3.14f + 0.1f * shop_menu_sbss_0020235C);
-        if (n != 4) {
-            shop_menu_sbss_00202368 =
-                    32.0f + o->left + 75.0f * sinf(0.1f * shop_menu_sbss_0020235C);
-            shop_menu_sbss_00202364 = 32.0f + o->top + 75.0f * cosf(0.1f * shop_menu_sbss_0020235C);
+    if (category == mode - 500) {
+        shop_orbit_b_x = 32.0f + spr->left + 75.0f * sinf(3.14f + 0.1f * shop_cursor_phase);
+        shop_orbit_b_y = 32.0f + spr->top + 75.0f * cosf(3.14f + 0.1f * shop_cursor_phase);
+        if (category != 4) {
+            shop_orbit_x = 32.0f + spr->left + 75.0f * sinf(0.1f * shop_cursor_phase);
+            shop_orbit_y = 32.0f + spr->top + 75.0f * cosf(0.1f * shop_cursor_phase);
         }
-        k = 0;
-        switch (n) {
+        cursor_kind = 0;
+        switch (category) {
         case 0:
         case 1:
         case 2:
         case 3:
         case 4:
         case 5:
-            k = 0;
+            cursor_kind = 0;
             break;
         case 6:
         case 7:
         case 8:
         case 9:
-            k = 1;
+            cursor_kind = 1;
             break;
         }
-        e = &MenuLayout_GetGroups(6)[6].sprites[k];
-        t.x = o->left;
-        t.y = o->top;
-        t.m[3] = 1.0f;
-        t.m[0] = 1.0f;
-        Color_Pulse(ui_clock, o->color.b);
-        Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &t, id);
+        sprite = &MenuLayout_GetGroups(6)[6].sprites[cursor_kind];
+        xform.x = spr->left;
+        xform.y = spr->top;
+        xform.m[3] = 1.0f;
+        xform.m[0] = 1.0f;
+        Color_Pulse(ui_clock, spr->color.b);
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, mode);
     }
-    if (id == 5000) {
-        c1.w = 0x80808080;
-        c1.b[3] = o->color.b[3] * 2;
-        switch (shop_menu_sbss_00202378) {
+    if (mode == 5000) {
+        title_color.w = 0x80808080;
+        title_color.b[3] = spr->color.b[3] * 2;
+        switch (shop_menu_page) {
         case 0:
             break;
         case 1:
-            strcpy(shop_menu_bss_004BAA70, "BUY");
+            strcpy(shop_text_buf, "BUY");
             break;
         case 2:
-            strcpy(shop_menu_bss_004BAA70, "SELL");
+            strcpy(shop_text_buf, "SELL");
             break;
         case 3:
-            strcpy(shop_menu_bss_004BAA70, "PUT");
+            strcpy(shop_text_buf, "PUT");
             break;
         case 4:
-            strcpy(shop_menu_bss_004BAA70, "DRAW");
+            strcpy(shop_text_buf, "DRAW");
             break;
         case 5:
-            strcpy(shop_menu_bss_004BAA70, "HEALING");
+            strcpy(shop_text_buf, "HEALING");
             break;
         case 6:
-            strcpy(shop_menu_bss_004BAA70, "REPAIR");
+            strcpy(shop_text_buf, "REPAIR");
             break;
         }
-        Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 0, c1, 0.9f);
+        Text_Draw(spr->left, spr->top, shop_text_buf, 0, title_color, 0.9f);
     }
-    if (sel == 100) {
-        c2.w = 0x80808080;
-        c2.b[3] = o->color.b[3] * 2;
-        if (id == 100) {
-            Text_Draw(o->left, o->top, "C", 0, c2, 0.9f);
+    if (elem_id == 100) {
+        cunes_color.w = 0x80808080;
+        cunes_color.b[3] = spr->color.b[3] * 2;
+        if (mode == 100) {
+            Text_Draw(spr->left, spr->top, "C", 0, cunes_color, 0.9f);
         }
-        if (id == 0x65) {
-            sprintf(shop_menu_bss_004BAA70, "%d", (s16)PlayerData_GetCunes());
-            Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, c2, 0.9f);
+        if (mode == 0x65) {
+            sprintf(shop_text_buf, "%d", (s16)PlayerData_GetCunes());
+            Text_Draw(spr->left, spr->top, shop_text_buf, 2, cunes_color, 0.9f);
         }
     }
 }
 
-void Menu_DrawItemDesc(s32 on, s32 id) {
-    TextParam t;
-    UiColor col;
-    char *s = DbItem_GetText(id);
+void Menu_DrawItemDesc(s32 shown, s32 item) {
+    TextParam text;
+    UiColor color;
+    char *str = DbItem_GetText(item);
 
-    if (s == NULL) {
+    if (str == NULL) {
         return;
     }
-    TextParam_Init(&t, s, strlen(s));
-    t.x = 598.0f;
-    t.y = 286.0f;
-    t.align = 2;
-    t.width_scale = 1.0f;
-    t.scale = 1.1f;
-    t.fade_time = 4096.0f;
-    t.wrap_width = 100;
-    col.w = 0x80808080;
-    if (on) {
-        shop_menu_sbss_00202358 += 0x10;
-        if (shop_menu_sbss_00202358 > 0x80) {
-            shop_menu_sbss_00202358 = 0x80;
+    TextParam_Init(&text, str, strlen(str));
+    text.x = 598.0f;
+    text.y = 286.0f;
+    text.align = 2;
+    text.width_scale = 1.0f;
+    text.scale = 1.1f;
+    text.fade_time = 4096.0f;
+    text.wrap_width = 100;
+    color.w = 0x80808080;
+    if (shown) {
+        item_desc_alpha += 0x10;
+        if (item_desc_alpha > 0x80) {
+            item_desc_alpha = 0x80;
         }
     } else {
-        shop_menu_sbss_00202358 = 0;
+        item_desc_alpha = 0;
     }
-    col.c.a = shop_menu_sbss_00202358;
-    Text_Render(&t, col);
+    color.c.a = item_desc_alpha;
+    Text_Render(&text, color);
 }
 
-void Menu_ResetDescScroll(void) {
-    shop_menu_sbss_00202358 = 0;
+void Menu_ResetItemDescFade(void) {
+    item_desc_alpha = 0;
 }
 
-void Menu_DrawItemFrame(f32 f, s32 a0) {
-    UiElem it;
+void Menu_DrawSlotLabel(f32 slide, s32 slot) {
+    UiElem elem;
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
+    UiList *list;
+    UiSpriteGroup *groups;
 
-    l = MenuLayout_Get(0)->lists[9];
-    base = MenuLayout_GetGroups(0);
-    for (i = 0; i < l->count; i++) {
-        it = l->elems[i];
-        it.x -= 80.0f * f;
-        Ui_DrawList(&it, &base[l->elems[i].group], MenuProc_DrawLabel, a0);
+    list = MenuLayout_Get(0)->lists[9];
+    groups = MenuLayout_GetGroups(0);
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
+        elem.x -= 80.0f * slide;
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawLabel, slot);
     }
 }
 
 Mtx2 menu_proc_draw_label_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg) {
-    Mtx2 buf;
-    UiColor col;
-    s32 id = arg.id;
+static void MenuProc_DrawLabel(UiSpriteDraw *spr, s32 elem_id, u32 mode, MsgId label) {
+    Mtx2 xform;
+    UiColor color;
+    s32 slot = label.id;
 
     if (mode < 0x2BC) {
-        buf = menu_proc_draw_label_identity;
-        buf.x = o->x;
-        buf.y = o->y;
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);
+        xform = menu_proc_draw_label_identity;
+        xform.x = spr->x;
+        xform.y = spr->y;
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
         return;
     }
     switch (mode) {
     case 0x2BC:
-        if (id == 100) {
-            id = 10;
+        if (slot == 100) {
+            slot = 10;
         }
-        col.w = 0x80808080;
-        Text_Draw(o->left, o->top, Msg_GetText(id + 0x50), 1, col, 0.8f);
+        color.w = 0x80808080;
+        Text_Draw(spr->left, spr->top, Msg_GetText(slot + 0x50), 1, color, 0.8f);
         break;
     case 0x2BD:
         break;
     }
 }
 
-/* .data */
-Mtx2 shop_menu_data_001F3A50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 shop_menu_data_001F3A70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 shop_menu_data_001F3A90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 shop_menu_data_001F3AB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s32 shop_menu_sdata_00201E50 = -1;
+Mtx2 shop_category_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_stats_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 shop_info_identity_b = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s32 help_text_id = -1;
