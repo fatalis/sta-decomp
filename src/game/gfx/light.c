@@ -95,8 +95,7 @@ void Light_UpdateFog(void *view, s32 mask) {
         if ((mask & (1 << i)) && light_state.count[i]) {
             for (j = 0; j < 64; j++) {
                 if (light_state.lights[i][j].used) {
-                    total += Light_CalcIntensity(
-                            &light_state.accum.pos, &light_state.lights[i][j]);
+                    total += Light_CalcIntensity(&light_state.accum.pos, &light_state.lights[i][j]);
                 }
             }
         }
@@ -114,7 +113,6 @@ void Light_UpdateFog(void *view, s32 mask) {
     sceVu0InterVector(&light_state.current.color, &light_state.current.color, &avg_color, 0.85f);
     sceVu0InterVector(&light_state.current.range, &light_state.current.range, &avg_range, 0.85f);
     Fog_SetParams(params, &light_state.current.range);
-
     sceVu0CopyVector(color, &light_state.current.color);
     if (!(color->x <= 1.0f)) {
         color->x = 1.0f;

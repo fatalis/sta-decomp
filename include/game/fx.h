@@ -51,6 +51,7 @@ typedef struct {
     f32 rate;
     f32 values[3];
 } FxSample;
+
 /* The first record of an effect's file data. */
 typedef struct {
     u16 period; /* in frames */
@@ -76,6 +77,7 @@ typedef struct {
     u8 x95[3];
     FxMod mods[1];
 } FxHeader;
+
 /* Where particles start. */
 typedef struct {
     union {
@@ -89,6 +91,7 @@ typedef struct {
     f32 radius0, radius1, exp0, exp1, x70, x74;
     u8 x78[8];
 } FxShape;
+
 /* How an emitter's particles are drawn (FxEmitter.draw, handed to the drawers on its own): what
  * they are, a billboard's GS alpha blend and texture size, and the draw mode of a model's (its
  * depth_sort also sorts billboards, its depth bits set a billboard's TEST and ZBUF). */
@@ -121,6 +124,7 @@ typedef struct {
         } cells;
     };
 } FxDraw;
+
 /* Emitter record in the effect's file data. */
 typedef struct {
     u16 period; /* in frames */
@@ -174,6 +178,7 @@ typedef struct {
     u8 x104[4];
     FxMod mods[1]; /* x4 of them, then x7's tables and the keys */
 } FxEmitter;
+
 /* How an emitter's particles react to a hit: four of these follow its modifiers and the tables
  * x5 and x6 count (Attack_GetHitRules). */
 typedef struct FxHitRule {
@@ -199,6 +204,7 @@ typedef struct FxHitRule {
         };
     };
 } FxHitRule;
+
 /* An emitter's event, four after its hit rules (eight while FxEmitter.b1, the first four
  * skipped): raised by id (Attack_TriggerSfxEvent, Attack_Ricochet, Attack_SpawnHitEffect), it
  * plays its sounds at the particle and does kind. */
@@ -213,6 +219,7 @@ typedef struct FxEvent {
         u16 volume;
     } se[4];
 } FxEvent;
+
 /* What a particle draws: two per particle in fx_prims, the one
  * gs_dbuff_index picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
  * to VU1 as three quadwords; a model particle keeps its instance in it. */
@@ -249,6 +256,7 @@ typedef struct {
     u8 c2 : 6;
     u8 pad_2F;
 } FxPrim;
+
 /* One node of an instance's effect (FxInstance.nodes): the emitter of the same index, the list of
  * its live particles and the record they start from. */
 typedef struct {
@@ -267,6 +275,7 @@ typedef struct {
     FxPrim prim; /* what its particles start from */
     FxSample sample;
 } FxNode;
+
 /* A running effect: one of the 0x100 in sfx_instances, made by Sfx_Create from an
  * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
 typedef struct FxInstance {
@@ -337,12 +346,14 @@ typedef struct FxInstance {
     Attack attack; /* what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
+
 extern FxInstance sfx_instances[0x100];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_file;
 extern MdlRes **sfx_system_models[0x40];
 extern s32 sfx_system_offsets[0x400];
 extern s32 sfx_chunk_tag;
+
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
 typedef union {
     u32 w;
@@ -359,6 +370,7 @@ typedef union {
         u8 unk_0_3 : 5;
     } chase; /* FxProc_ChaseEnemy */
 } FxProcState;
+
 /* One particle of the pool fx_particles (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateParticle evaluates every frame; the FxTable procs read
  * param_vec and params as their parameters and keep their own state in state and work. */
@@ -401,7 +413,9 @@ typedef struct {
     u8 at_origin : 1;
     u8 pad_115[0xB];
 } FxParticle;
+
 extern FxParticle *fx_particles;
+
 /* What a particle does (FxEmitter.proc picks one): init when Fx_SpawnParticle makes it, update
  * every frame from Fx_UpdateParticle, end when Fx_EndParticle lets it go. */
 typedef struct {
@@ -409,6 +423,7 @@ typedef struct {
     void (*update)(FxParticle *o, f32 dt);
     void (*end)(FxParticle *o);
 } FxProc;
+
 /* Per proc, which of Fx_UpdateParticle's own steps the proc does instead. */
 typedef union {
     u16 bits;
@@ -418,19 +433,23 @@ typedef union {
         u8 faces : 1; /* turning the particle to its direction of travel */
     };
 } FxProcFlags;
+
 extern FxProcFlags fx_proc_flags[0x20];
 extern FxProc fx_proc_table[29];
+
 FxProcFlags FxTable_GetFlags(u16 proc);
 s32 FxTable_CallInit(u16 proc, FxParticle *part);
 s32 FxTable_CallUpdate(u16 proc, FxParticle *part, f32 dt);
 s32 FxTable_CallEnd(u16 proc, FxParticle *part);
 extern FxPrim (*fx_prims)[2];
+
 /* The particle pool's lists (fx_links), by particle index; 0xFFFF ends one. */
 typedef struct {
     u16 prev;
     u16 next;
     u16 sibling;
 } FxLink;
+
 extern FxLink *fx_links;
 extern u16 fx_free_count;
 extern u16 fx_live_head, fx_free_head, fx_sorted_head;

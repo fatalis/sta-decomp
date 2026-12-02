@@ -114,9 +114,10 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
 Mtx2 stat_value_mtx_a = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_b = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_c = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-const char *status_names[0x8] = {
-    "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0
-};
+
+const char *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0,
+    0 };
+
 Mtx2 weight_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 hp_mp_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };

@@ -18,15 +18,16 @@ static inline FxEmitter *Attack_EmitterInlineB(FxInstance **inst, u16 *node) {
 
 static inline FxHitRule *Attack_HitRulesInline(FxEmitter *emitter) {
     return (FxHitRule *)(emitter->x6 * 12 +
-                         (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter)) +
+                         (emitter->x5 * 4 +
+                                 (uptr)((u8 *)(sptr)(emitter->mod_count * 20) + (sptr)emitter)) +
                          0x108);
 }
 
 static inline FxEvent *Attack_EventsInline(FxEmitter *emitter) {
     return (FxEvent *)((emitter->b1 ? 4 : 0) * 16 +
                        (emitter->x6 * 12 +
-                               (emitter->x5 * 4 +
-                                       (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter))) +
+                               (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count * 20) +
+                                                          (sptr)emitter))) +
                        0x108);
 }
 
@@ -45,7 +46,7 @@ static inline void Attack_RunRuleEvents(
     offset = emitter->b1 ? 4 : 0;
     offset <<= 4;
     offset += emitter->x6 * 12 +
-              (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter));
+              (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count * 20) + (sptr)emitter));
     ev = (FxEvent *)(offset + 0x108);
     for (j = 0; j < 4; j++, ev++) {
         if (ev->rule == rule) {

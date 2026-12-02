@@ -1350,8 +1350,7 @@ go:
             Player_BlendHandMatrix((Mtx *)target, target, 0, 0, q * q);
         } else {
             q = frames / 15.0f;
-            Player_BlendHandMatrix(
-                    (Mtx *)target, target, player_pickup_frames, 1, q * (2.0f - q));
+            Player_BlendHandMatrix((Mtx *)target, target, player_pickup_frames, 1, q * (2.0f - q));
         }
 
         ctl->pickup_return = ctl->pickup_return + 1;

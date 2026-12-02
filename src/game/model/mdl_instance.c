@@ -64,7 +64,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s
     if (count == -1) {
         for (i = 0; i < 2; i++) {
             frame = (MdlFrame *)((sptr)inst->data + (u32)i * (bone_count * (s32)sizeof(MdlBone) +
-                                                                    (s32)sizeof(MdlFrame)));
+                                                                     (s32)sizeof(MdlFrame)));
             base = res->file->addr;
             meshes = res->meshes;
             sceVu0CopyMatrix(&frame->bones[0].base, &mdl_mtx_identity);

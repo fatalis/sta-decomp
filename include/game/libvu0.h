@@ -38,8 +38,8 @@ void sceVu0ClampVector(Vec *v0, Vec *v1, float min, float max);
 void sceVu0CameraMatrix(Mtx *m, Vec *p, Vec *zd, Vec *yd);
 void sceVu0NormalLightMatrix(Mtx *m, Vec *l0, Vec *l1, Vec *l2);
 void sceVu0LightColorMatrix(Mtx *m, Vec *c0, Vec *c1, Vec *c2, Vec *a);
-void sceVu0ViewScreenMatrix(Mtx *m, float scrz, float ax, float ay, float cx, float cy,
-        float zmin, float zmax, float nearz, float farz);
+void sceVu0ViewScreenMatrix(Mtx *m, float scrz, float ax, float ay, float cx, float cy, float zmin,
+        float zmax, float nearz, float farz);
 void sceVu0DropShadowMatrix(Mtx *m, Vec *lp, int para, float a, float b, float c);
 void sceVu0RotTransPersN(sceVu0IVECTOR *v0, Mtx *m0, Vec *v1, int n, int mode);
 void sceVu0RotTransPers(sceVu0IVECTOR v0, Mtx *m0, Vec *v1, int mode);

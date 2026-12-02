@@ -44,10 +44,10 @@ static inline f32 Fx_DegToRadB(f32 x) {
         }                                                                                      \
         if (inst->use_line) {                                                                  \
             CollSegment *l = &inst->line;                                                      \
-            line_t = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                        \
-            sceVu0ScaleVector(&line_pos, &l->d, l->d.w * line_t);                            \
-            sceVu0AddVector(&line_pos, &line_pos, &l->p);                                \
-            Fx_RandomInSphere(OUT, l->p.w, 1.0f);                                                \
+            line_t = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                           \
+            sceVu0ScaleVector(&line_pos, &l->d, l->d.w * line_t);                              \
+            sceVu0AddVector(&line_pos, &line_pos, &l->p);                                      \
+            Fx_RandomInSphere(OUT, l->p.w, 1.0f);                                              \
             sceVu0AddVector(OUT, OUT, &line_pos);                                              \
             OUT->w = 1.0f;                                                                     \
         } else {                                                                               \
@@ -59,7 +59,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
                 OUT->z += shape->p0.z;                                                         \
                 break;                                                                         \
             case 1:                                                                            \
-                T = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                         \
+                T = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                            \
                 on_line.x = shape->p0.x + T * (shape->p1.x - shape->p0.x);                     \
                 on_line.y = shape->p0.y + T * (shape->p1.y - shape->p0.y);                     \
                 on_line.z = shape->p0.z + T * (shape->p1.z - shape->p0.z);                     \
@@ -68,9 +68,9 @@ static inline f32 Fx_DegToRadB(f32 x) {
                 sceVu0AddVector(OUT, OUT, &on_line);                                           \
                 break;                                                                         \
             case 2:                                                                            \
-                rand_x = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
-                rand_y = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
-                rand_z = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
+                rand_x = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \
+                rand_y = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \
+                rand_z = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \
                 sceVu0CopyVector(&box_x, &shape->r[0]);                                        \
                 sceVu0CopyVector(&box_y, &shape->r[1]);                                        \
                 sceVu0CopyVector(&box_z, &shape->r[2]);                                        \

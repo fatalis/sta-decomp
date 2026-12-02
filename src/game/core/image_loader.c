@@ -40,7 +40,6 @@ static void ImageLoader_Update(void) {
         slot = &image_slots[image_load_current];
         if (job->block == NULL) {
             File_GetSizeByName(job->name, &job->size);
-
             job->task = Res_StartRead(job->name, 0xFE, load_buf);
             job->block = Pool_Alloc(image_pool, job->size);
             Res_SetContinuous(job->task, 0);

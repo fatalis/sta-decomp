@@ -287,6 +287,7 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
 typedef struct {
     f32 x, y, w, h;
 } __attribute__((aligned(8))) RectF;
+
 void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align) {
     Float4 value;
     RectF rect;

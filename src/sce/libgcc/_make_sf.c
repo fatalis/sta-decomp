@@ -7,5 +7,6 @@ float __make_fp(int class, int sign, int exp, int frac) {
     buf.sign = sign;
     buf.normal_exp = exp;
     buf.fraction = frac;
+
     return __pack_f(&buf);
 }

@@ -178,11 +178,11 @@ void _ri0_101(MCRefDesc *ref);
 void _ri0_110(MCRefDesc *ref);
 void _ri0_111(MCRefDesc *ref);
 
-static void (*lumaCopy[8])(MCRefDesc *) = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101,
-    _rix_110, _rix_111 };
+static void (*lumaCopy[8])(MCRefDesc *) = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100,
+    _rix_101, _rix_110, _rix_111 };
 
-static void (*chromaCopy[8])(MCRefDesc *) = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101,
-    _ri0_110, _ri0_111 };
+static void (*chromaCopy[8])(MCRefDesc *) = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100,
+    _ri0_101, _ri0_110, _ri0_111 };
 
 /* Append one reference block to the current macroblock record: its luma and
  * chroma copy descriptors, then the two source addresses and the two copy

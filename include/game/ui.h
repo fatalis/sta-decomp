@@ -611,6 +611,7 @@ extern MemPool *ui_pool;
 extern f32 ui_scroll_speed;
 extern u8 menu_list_items_buf[4096];
 extern u8 menu_list_pos_buf[4096];
+
 /* Objects a UI unit defines after the functions that use them. */
 
 /* The stream the ending plays: its path, then a word retail sets to text_start. */
@@ -619,6 +620,7 @@ typedef struct {
     void (*entry)(void);
     s32 pad_94[0x1F];
 } DemoStreamFile;
+
 extern const DemoStreamFile demo_end_stream_file;
 extern const u8 debug_font_pixels[0x1000];
 extern Qword item_menu_dim_rect[0x1];

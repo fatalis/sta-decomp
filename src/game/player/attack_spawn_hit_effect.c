@@ -48,7 +48,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
     emitter = ((FxEmitter **)(*(s8 **)((sptr)o + 0x90) + 0x210))[*(u16 *)((sptr)o + 0x94)];
     rule = (FxHitRule *)(emitter->x6 * 12 +
                          (emitter->x5 * 4 +
-                                 ((sptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter))) +
+                                 ((sptr)((u8 *)(sptr)(emitter->mod_count * 20) + (sptr)emitter))) +
                          0x108);
     any_hit = 0;
     actor_mask = 0;
@@ -95,11 +95,12 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
         for (j2 = 0; j2 < 4; j2++, rule_it++) {
             if (*rule_it) {
                 emitter2 = (FxEmitter *)*(s8 **)((u8 *)o + 0x90);
-                emitter2 = *(FxEmitter **)((u8 *)emitter2 + (*(u16 *)((u8 *)o + 0x94) << 2) + 0x210);
+                emitter2 =
+                        *(FxEmitter **)((u8 *)emitter2 + (*(u16 *)((u8 *)o + 0x94) << 2) + 0x210);
                 ev2 = (FxEvent *)((emitter2->b1 ? 4 : 0) * 16 +
                                   (emitter2->x6 * 12 +
                                           (emitter2->x5 * 4 +
-                                                  ((sptr)((u8 *)(sptr)(emitter2->mod_count *  20) +
+                                                  ((sptr)((u8 *)(sptr)(emitter2->mod_count * 20) +
                                                           (sptr)emitter2)))) +
                                   0x108);
                 Fx_GetWorldMatrix(o, &mtx);
@@ -128,8 +129,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                  * its local `bc1t .+2`. Two statements (res = a; if (res)
                  * break; res = b;) send the second bc1t to the exit. */
                 result = 100.0f <= chosen->chance ||
-                         100.0f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF)) <
-                                 chosen->chance;
+                         100.0f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF)) < chosen->chance;
                 break;
             }
         }
@@ -137,8 +137,9 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
         emitter = ((FxEmitter **)(*(s8 **)((sptr)o + 0x90) + 0x210))[*(u16 *)((sptr)o + 0x94)];
         offset = emitter->b1 ? 4 : 0;
         offset <<= 4;
-        offset += emitter->x6 * 12 +
-                  (emitter->x5 * 4 + ((sptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter)));
+        offset +=
+                emitter->x6 * 12 +
+                (emitter->x5 * 4 + ((sptr)((u8 *)(sptr)(emitter->mod_count * 20) + (sptr)emitter)));
         ev = (FxEvent *)(offset + 0x108);
         Fx_GetWorldMatrix(o, &mtx2);
         sceVu0CopyVector(&mtx2.m[3], &hit->s.a);

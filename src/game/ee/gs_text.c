@@ -232,7 +232,6 @@ void GsText_Kick(void) {
 /* passes the a1..a7 register save area (va_list contents); gcc va_start keeps an extra struct */
 void GsText_Printf(const char *fmt, ...) {
     char buf[0x200];
-
 #ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x38);
 #else
@@ -256,7 +255,6 @@ void GsText_Print(u8 *sjis) {
 
 void GsText_PrintfAt(f32 *pos, const char *fmt, ...) {
     char buf[0x200];
-
 #ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x30);
 #else
