@@ -646,14 +646,6 @@ void Gfx_FlipBuffers(void) {
     }
 }
 
-extern s8 D_4A0[];
-extern s8 D_4B0[];
-extern s8 D_1B90[];
-extern s8 D_2710[];
-extern s8 D_2770[];
-extern s8 D_3C30[];
-extern s8 D_3C70[];
-
 static inline void Gfx_InitLayerChain(u32 *p) {
     s32 i;
 
@@ -691,14 +683,14 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     sceDmaSend(ch, vu1_program);
     while (*D1_CHCR & 0x100) {
     }
-    vu1_mesh_setup_addr = (u32)(D_4A0 - 0x4A0) >> 3;
-    vu1_mesh_sprite_addr = (u32)D_4A0 >> 3;
-    vu1_mesh_clip_addr = (u32)D_4B0 >> 3;
-    vu1_mesh_noclip_addr = (u32)D_1B90 >> 3;
-    gfx_upload_sbss_00201F44 = (u32)D_2710 >> 3;
-    vu1_billboard_addr = (u32)D_2770 >> 3;
-    vu1_prim_addr = (u32)D_3C30 >> 3;
-    gfx_upload_sbss_00201F38 = (u32)D_3C70 >> 3;
+    vu1_mesh_setup_addr = (u32)(vu1_mesh_sprite_entry - 0x4A0) >> 3;
+    vu1_mesh_sprite_addr = (u32)vu1_mesh_sprite_entry >> 3;
+    vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
+    vu1_mesh_noclip_addr = (u32)vu1_mesh_noclip_entry >> 3;
+    gfx_upload_sbss_00201F44 = (u32)vu1_entry_2710 >> 3;
+    vu1_billboard_addr = (u32)vu1_billboard_entry >> 3;
+    vu1_prim_addr = (u32)vu1_prim_entry >> 3;
+    gfx_upload_sbss_00201F38 = (u32)vu1_entry_3C70 >> 3;
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
     FlushCache(0);

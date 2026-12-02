@@ -7,6 +7,16 @@
 #include "sdk/libgraph.h"
 #include "game/mdl.h"
 
+/* A record of a mesh's KAGG chain (MdlOverlay.kagg): the quadword count of the packet that
+ * follows it, ScreenFx_DrawSprite's loop count + 1 (0 ends the chain), the byte offset of the
+ * next record (0 for the last). */
+typedef struct MdlKagg {
+    u32 qwc;
+    s32 count;
+    s32 next;
+    u8 pad_C[4];
+} MdlKagg;
+
 /* One mesh's overlay pass, from Mdl_DrawWithOverlay to ScreenFx_DrawModelOverlay: the model, its
  * instance, the mesh and its KAGG record chain, the light direction in view space (w: the depth
  * the overlay is cast over), the mesh's depth range and the file's relocation offset. */
@@ -345,7 +355,7 @@ s32 PointLight_Add(s32 group, Vec *pos, f32 reach, f32 facing, f32 intensity, f3
         u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
 void PointLight_OffsetAll(f32 *offset);
 void ScreenFx_DrawCopy(s32 w, s32 h);
-void ScreenFx_DrawSprite(Word2 *rec, u32 width, u32 height, MdlOverlay *overlay);
+void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overlay);
 void ScreenFx_EndOffscreen(Vec *color);
 f32 *ScreenFx_EnableWeather(s32 on);
 void ScreenFx_SetFadeColor(f32 *color);
@@ -413,6 +423,16 @@ extern s32 gs_packet_sent;
 extern f32 cull_far;
 extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
         gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
+/* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
+ * micro memory, defined by the linker (MSCAL takes them >> 3). */
+extern u8 vu1_mesh_sprite_entry[];
+extern u8 vu1_mesh_clip_entry[];
+extern u8 vu1_mesh_noclip_entry[];
+extern u8 vu1_entry_2710[];
+extern u8 vu1_billboard_entry[];
+extern u8 vu1_prim_entry[];
+extern u8 vu1_entry_3C70[];
+extern u8 vu1_screen_model_entry[];
 extern u32 vu1_mesh_setup_addr;
 extern u32 vu1_mesh_sprite_addr;
 extern u16 offscreen_w;

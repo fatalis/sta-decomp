@@ -431,7 +431,7 @@ u16 Vram_AllocForTex(Texture *tex, u16 qwc) {
         do {
             cur = block;
             block = vram_blocks[block].ring_prev;
-            if ((((Texture *)vram_blocks[block].owner)->kind) != 3) {
+            if ((vram_blocks[block].owner->kind) != 3) {
                 freed = Vram_ReleaseBlock((s16)block);
                 block = vram_blocks[cur].ring_prev;
                 if (size < vram_blocks[freed].size) {
@@ -442,7 +442,7 @@ u16 Vram_AllocForTex(Texture *tex, u16 qwc) {
             if (tex_mgr.busy_head == -1) {
                 break;
             }
-        } while (block != tex_mgr.busy_head || (((Texture *)vram_blocks[block].owner)->kind) != 3);
+        } while (block != tex_mgr.busy_head || (vram_blocks[block].owner->kind) != 3);
     }
 found:
     rec = tex_mgr.spare_head;

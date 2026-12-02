@@ -620,7 +620,7 @@ void ScreenFx_SetFilterTarget(Vec *color, f32 duration) {
 
 void ScreenFx_SetFadeColor(f32 *color) {
     screen_effects.unk_98 = 2;
-    sceVu0CopyVector(&screen_effects.fade_color, (void *)color);
+    sceVu0CopyVector(&screen_effects.fade_color, color);
 }
 
 void ScreenFx_InitRadialBlur(ScreenFxBlur *blur) {

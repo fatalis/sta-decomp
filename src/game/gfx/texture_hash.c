@@ -124,7 +124,7 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
             name.s.c[0] == 'X') {
         anim_id = (name.s.c[1] - '0') * 100 + (name.s.c[2] - '0') * 10;
         anim_id += name.s.c[3] - '0';
-        tex = (Texture *)TexAnim_GetFrame(anim_id);
+        tex = TexAnim_GetFrame(anim_id);
     } else {
         entries = &entries[i];
         if (i != table->count) {

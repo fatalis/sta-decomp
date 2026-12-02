@@ -235,13 +235,13 @@ void ScreenFx_DrawCopy(s32 w, s32 h) {
     Tex_FlushAll();
 }
 
-void ScreenFx_DrawSprite(Word2 *rec, u32 width, u32 height, MdlOverlay *overlay) {
+void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overlay) {
     Qword *dst;
     Qword qw;
     f32 depth;
 
     dst = GsPkt_Alloc(0x23);
-    memset((void *)((s32)dst), 0, 0x230);
+    memset(dst, 0, 0x230);
     qw.q = 0;
     qw.w[0] = 0x10000022;
     qw.w[3] = 0x6C228121;
@@ -250,7 +250,7 @@ void ScreenFx_DrawSprite(Word2 *rec, u32 width, u32 height, MdlOverlay *overlay)
     qw.d[1] = 0x4E4E4E44 | ((u64)0x4E4E44E4 << 32);
     dst[1].q = qw.q;
     dst[0x12].q = qw.q;
-    qw.w[0] = rec->x4 - 1;
+    qw.w[0] = rec->count - 1;
     qw.w[1] = 0x11;
     qw.w[2] = 0;
     qw.w[3] = 0;
