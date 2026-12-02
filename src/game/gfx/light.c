@@ -8,7 +8,7 @@ sceVu0FMATRIX light_view;
 
 static f32 Light_CalcIntensity(Vec *origin, Light *light);
 
-void Light_OffsetAll(f32 *offset) {
+void Light_OffsetAll(Vec *offset) {
     s32 j;
     s32 i;
 

@@ -616,7 +616,7 @@ void ScreenFx_SetFilterTarget(Vec *color, f32 duration) {
     screen_effects.filter_time = 0;
 }
 
-void ScreenFx_SetFadeColor(f32 *color) {
+void ScreenFx_SetFadeColor(Vec *color) {
     screen_effects.unk_98 = 2;
     sceVu0CopyVector(&screen_effects.fade_color, color);
 }

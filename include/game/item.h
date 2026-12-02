@@ -140,7 +140,7 @@ void ItemObj_GetMatrix(Obj3D *o, Mtx *out);
 Obj3D *ItemObj_SpawnFromMap(struct MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot);
 Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *offset);
 void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused);
-void ItemObj_UpdateTransforms(f32 *delta);
+void ItemObj_UpdateTransforms(Vec *delta);
 void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability);
 ItemDefinition *Item_GetTable(void);
 ItemDefinition *Item_GetData(s16 item_id);

@@ -111,7 +111,7 @@ void Snd_SetBgmBankRequested(void) {
     snd_state.bgm_bank_requested = 1;
 }
 
-void SndCh_OffsetPositions(f32 *offset) {
+void SndCh_OffsetPositions(Vec *offset) {
     s32 count = 0x3F;
     SndCh *ch = snd_channels;
 

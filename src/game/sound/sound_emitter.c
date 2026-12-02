@@ -153,7 +153,7 @@ void SndEmit_Update(void) {
     }
 }
 
-void SndEmit_OffsetPositions(f32 *offset) {
+void SndEmit_OffsetPositions(Vec *offset) {
     s32 count = 64;
     SndEmitter *emitter = snd_emitters;
 

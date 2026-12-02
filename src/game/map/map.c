@@ -37,10 +37,10 @@ static void Map_StreamUpdate(void) {
         }
         map_stream.ready = 0;
         map_stream.id = map_stream.request;
-        map_stream.origin[0] = map_stream.origin[0];
-        map_stream.origin[1] = map_stream.origin[1];
-        map_stream.origin[2] = map_stream.origin[2];
-        map_stream.origin[3] = map_stream.origin[3];
+        map_stream.origin.x = map_stream.origin.x;
+        map_stream.origin.y = map_stream.origin.y;
+        map_stream.origin.z = map_stream.origin.z;
+        map_stream.origin.w = map_stream.origin.w;
         map_stream.request = -1;
         Map_GetFile(map_stream.id, path, &map_stream.size);
         map_stream.area = Map_AllocAreaBuf(map_stream.id);
@@ -84,7 +84,7 @@ static void Map_StreamUpdate(void) {
                 }
                 map_stream.lz_started = 0;
                 Map_LoadTextures(map_stream.area);
-                Map_SetOrigin(*map_stream.area, map_stream.origin);
+                Map_SetOrigin(*map_stream.area, &map_stream.origin);
                 map_stream.ready = 1;
             }
             break;
@@ -155,7 +155,7 @@ void Map_StreamStart(void) {
                 }
             }
             Map_LoadTextures(map_stream.area);
-            Map_SetOrigin(*map_stream.area, map_stream.origin);
+            Map_SetOrigin(*map_stream.area, &map_stream.origin);
         }
         area = *map_stream.area;
         Map_OnAreaLoadedWrap(map_stream.area);
@@ -171,7 +171,7 @@ s32 Map_StreamGetResult(MapStreamResult *out) {
         state = Res_GetState(map_stream.task);
     }
     if (out) {
-        sceVu0CopyVector(out->origin, map_stream.origin);
+        sceVu0CopyVector(out->origin, &map_stream.origin);
         out->area_id = map_stream.id;
         out->state = state;
         out->area = map_stream.area;
@@ -179,17 +179,17 @@ s32 Map_StreamGetResult(MapStreamResult *out) {
     return state;
 }
 
-void Map_RequestArea(s32 area_id, f32 *pos, s32 force) {
+void Map_RequestArea(s32 area_id, Vec *pos, s32 force) {
     if (map_stream.id != area_id && (map_stream.forced == 0 || force != 0)) {
         if (map_stream.ready == 0 && map_stream.id != -1) {
             Map_FreeArea(map_stream.area);
         }
         map_stream.request = area_id;
-        map_stream.origin[0] = -pos[0];
-        map_stream.origin[1] = -pos[1];
-        map_stream.origin[2] = -pos[2];
+        map_stream.origin.x = -pos->x;
+        map_stream.origin.y = -pos->y;
+        map_stream.origin.z = -pos->z;
         map_stream.forced = force;
-        map_stream.origin[3] = 0;
+        map_stream.origin.w = 0.0f;
     }
 }
 
@@ -205,10 +205,10 @@ void Map_StreamInit(void) {
     map_stream.ready = 0;
     map_stream.area = 0;
     map_stream.lz_started = 0;
-    map_stream.origin[0] = 0;
-    map_stream.origin[1] = 0;
-    map_stream.origin[2] = 0;
-    map_stream.origin[3] = 0;
+    map_stream.origin.x = 0.0f;
+    map_stream.origin.y = 0.0f;
+    map_stream.origin.z = 0.0f;
+    map_stream.origin.w = 0.0f;
     Task_Register(Map_StreamUpdate);
     memset(&map_stream, 0, sizeof(MapStream));
     map_stream.id = -1;

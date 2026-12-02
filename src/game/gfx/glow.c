@@ -2,7 +2,7 @@
 #include "game/gfx_types.h"
 #include "game/math.h"
 
-void Glow_OffsetAll(f32 *offset) {
+void Glow_OffsetAll(Vec *offset) {
     s32 i;
     Glow *glow = glows;
 

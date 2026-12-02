@@ -134,6 +134,7 @@ static void Map_GetNodeTransform(MdlRes *res, MdlFrame *frame, s32 i, Vec *pivot
         sceVu0CopyMatrix(m, &mtx_identity);
     } else {
         geom = (s32)data + meshes[mesh_idx].geom;
+        /* read as a byte: the has_bounds bit-field test fills the branch delay slot differently */
         if (*(u8 *)(geom + 0xF) & 1) {
             sceVu0CopyVector(pivot, (void *)(geom + 0x10));
             sceVu0CopyMatrix(m, bone);
@@ -151,9 +152,9 @@ static inline void Map_BuildPartMatrixInline(MapPart *part, Mtx *m) {
     u32 k;
 
     for (k = 0; k < 3; k++) {
-        pos[k] = ((f32 *)part)[k];
-        rot[k] = 0.00024414062f * ((s16 *)part)[k + 6];
-        scl[k] = 0.00024414062f * u2f(((u16 *)part)[k + 9]);
+        pos[k] = part->pos[k];
+        rot[k] = 0.00024414062f * part->rot[k];
+        scl[k] = 0.00024414062f * u2f(part->scale[k]);
     }
     pos[3] = 1.0f;
     rot[3] = 0.0f;
@@ -578,21 +579,21 @@ void Map_UpdateArea(MapObjArea *area, f32 dt) {
     }
 }
 
-static inline f32 Map_CompareOffset(f32 *a, f32 *b) {
+static inline f32 Map_CompareOffset(Vec *a, Vec *b) {
     f32 d;
 
-    if ((d = a[0] - b[0]) != 0.0f) {
+    if ((d = a->x - b->x) != 0.0f) {
         return d;
     }
-    if ((d = a[1] - b[1]) != 0.0f) {
+    if ((d = a->y - b->y) != 0.0f) {
         return d;
     }
-    d = a[2] - b[2];
+    d = a->z - b->z;
     return d != 0.0f ? d : 0.0f;
 }
 
-void Map_SetOrigin(MapObjArea *area, f32 *offset) {
-    if (Map_CompareOffset((f32 *)&area->offset, offset) != 0.0f) {
+void Map_SetOrigin(MapObjArea *area, Vec *offset) {
+    if (Map_CompareOffset(&area->offset, offset) != 0.0f) {
         sceVu0CopyVector(&area->offset, offset);
         area->offset.w = 0.0f;
         area->moved_frames = 2;
@@ -603,29 +604,29 @@ void Map_SetOrigin(MapObjArea *area, f32 *offset) {
 }
 
 void Map_RecenterWorld(void) {
-    f32 shift[4];
+    Vec shift;
     s32 side;
     MapObjArea **other;
     MapObjArea *area;
 
     side = !map_slot;
     if (recenter_state != 0) {
-        sceVu0CopyVector(shift, &recenter_offset);
+        sceVu0CopyVector(&shift, &recenter_offset);
         area = *map_areas[side];
-        if (Map_CompareOffset((f32 *)&area->offset, (f32 *)&vec_zero) != 0.0f) {
-            sceVu0CopyVector((f32 *)&area->offset, (f32 *)&vec_zero);
+        if (Map_CompareOffset(&area->offset, &vec_zero) != 0.0f) {
+            sceVu0CopyVector(&area->offset, &vec_zero);
             area->offset.w = 0.0f;
             area->moved_frames = 2;
             if (area->flags.b & 1) {
                 sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
             }
         }
-        sceVu0ScaleVector(shift, shift, -1.0f);
+        sceVu0ScaleVector(&shift, &shift, -1.0f);
         other = map_areas[!side];
         if (other != 0) {
             area = *other;
-            if (Map_CompareOffset((f32 *)&area->offset, shift) != 0.0f) {
-                sceVu0CopyVector((f32 *)&area->offset, shift);
+            if (Map_CompareOffset(&area->offset, &shift) != 0.0f) {
+                sceVu0CopyVector(&area->offset, &shift);
                 area->offset.w = 0.0f;
                 area->moved_frames = 2;
                 if (area->flags.b & 1) {
@@ -633,14 +634,14 @@ void Map_RecenterWorld(void) {
                 }
             }
         }
-        ActorList_TranslateAll(shift);
-        ItemObj_UpdateTransforms(shift);
-        Sfx_OffsetAll(shift);
-        ScreenFx_SetFadeColor(shift);
-        Light_OffsetAll(shift);
-        PointLight_OffsetAll(shift);
-        Glow_OffsetAll(shift);
-        SndEmit_OffsetPositions(shift);
+        ActorList_TranslateAll(&shift);
+        ItemObj_UpdateTransforms(&shift);
+        Sfx_OffsetAll(&shift);
+        ScreenFx_SetFadeColor(&shift);
+        Light_OffsetAll(&shift);
+        PointLight_OffsetAll(&shift);
+        Glow_OffsetAll(&shift);
+        SndEmit_OffsetPositions(&shift);
         recenter_state = -1;
     }
 }

@@ -86,7 +86,7 @@ void PointLight_Update(void *view) {
             point_light_state.blend.angle_step);
 }
 
-void PointLight_OffsetAll(f32 *offset) {
+void PointLight_OffsetAll(Vec *offset) {
     s32 i;
     s32 j;
 

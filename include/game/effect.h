@@ -102,7 +102,7 @@ u16 Sfx_GetFreeSlots(void);
 s32 Sfx_IsLoaded(s32 id);
 u16 Fx_AllocParticle(u16 head, s32 sorted);
 void Fx_FreeParticle(u16 head, u16 id, s32 sorted);
-void Sfx_OffsetAll(f32 *offset);
+void Sfx_OffsetAll(Vec *offset);
 void Sfx_PlanCompactPool(void);
 void Sfx_SetDrawLayer(FxInstance *inst, int on);
 void Sfx_SortByDepth(u16 head);

@@ -29,7 +29,7 @@ typedef struct {
    through task (size bytes, copied so far) into area, decompresses it (lz_started) and sets
    ready. */
 typedef struct {
-    f32 origin[4];
+    Vec origin;
     f32 unk_10[4];
     s32 request;
     s32 id;
@@ -95,9 +95,9 @@ void Map_OnAreaLoadedWrap(MapObjArea **handle);
 s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *out);
 s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out);
 s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit *out_in);
-void Map_RequestArea(s32 area_id, f32 *pos, s32 force);
+void Map_RequestArea(s32 area_id, Vec *pos, s32 force);
 void Map_ResetArea(MapObjArea *area);
-void Map_SetOrigin(MapObjArea *area, f32 *offset);
+void Map_SetOrigin(MapObjArea *area, Vec *offset);
 void Map_SpawnItems(MapObjArea *area, MapObjArea **handle);
 void Map_SpawnSfx(MapObjArea *area);
 void Map_StreamFlush(void);

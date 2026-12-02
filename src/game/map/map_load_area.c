@@ -107,6 +107,6 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
             Map_StreamFlush();
         }
     } else {
-        Map_RequestArea(link->id, (f32 *)(&pos), (s32)(0));
+        Map_RequestArea(link->id, &pos, 0);
     }
 }

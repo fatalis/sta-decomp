@@ -234,7 +234,7 @@ void Sfx_SetTransform(FxInstance *inst, Mtx *src) {
     }
 }
 
-void Sfx_OffsetAll(f32 *offset) {
+void Sfx_OffsetAll(Vec *offset) {
     s32 i;
     FxInstance *inst;
 
@@ -250,9 +250,9 @@ void Sfx_OffsetAll(f32 *offset) {
         if (fx_particles[i].active && !fx_particles[i].local) {
             sceVu0AddVector(&fx_particles[i], &fx_particles[i], offset);
             sceVu0AddVector(&fx_particles[i].prev_pos, &fx_particles[i].prev_pos, offset);
-            fx_prims[i][gs_dbuff_index].x += offset[0];
-            fx_prims[i][gs_dbuff_index].y += offset[1];
-            fx_prims[i][gs_dbuff_index].z += offset[2];
+            fx_prims[i][gs_dbuff_index].x += offset->x;
+            fx_prims[i][gs_dbuff_index].y += offset->y;
+            fx_prims[i][gs_dbuff_index].z += offset->z;
         }
     }
 }

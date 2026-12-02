@@ -342,7 +342,7 @@ Obj3D *ItemObj_FindPickTarget(void) {
     return best;
 }
 
-static inline void ItemObj_MoveBy(Obj3D *o, void *delta) {
+static inline void ItemObj_MoveBy(Obj3D *o, Vec *delta) {
     if (o->item_id != -1) {
         sceVu0AddVector(&o->offset, &o->offset, delta);
         {
@@ -365,7 +365,7 @@ static inline void ItemObj_MoveBy(Obj3D *o, void *delta) {
     }
 }
 
-void ItemObj_UpdateTransforms(f32 *delta) {
+void ItemObj_UpdateTransforms(Vec *delta) {
     s32 i;
     Obj3D *o;
 
