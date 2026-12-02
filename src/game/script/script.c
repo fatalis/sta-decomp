@@ -95,11 +95,11 @@ static inline s8 *Script_TablePtr(u8 table, s32 off) {
 
     if (table < 0x40) {
         if (table >= 0x20) {
-            ptr = (s8 *)(script_map_ptrs[table - 0x20] + off);
+            ptr = script_map_ptrs[table - 0x20] + off;
         } else if (table >= 0x10) {
-            ptr = (s8 *)(script_enemy_ptrs[table - 0x10] + off);
+            ptr = script_enemy_ptrs[table - 0x10] + off;
         } else {
-            ptr = (s8 *)(script_local_ptrs[table] + off);
+            ptr = script_local_ptrs[table] + off;
         }
     }
     return ptr;

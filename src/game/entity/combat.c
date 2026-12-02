@@ -833,7 +833,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
 }
 
 void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
-    s32 x, y, z;
+    f32 x, y, z;
     u16 kinds;
     u8 pos_kind, rot_kind;
 

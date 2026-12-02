@@ -253,7 +253,7 @@ void MapCmd_FadeTo(ScriptCmd *cmd) {
 
 void MapCmd_NotifyEnemies(ScriptCmd *cmd) {
     s32 it;
-    s8 *actor;
+    Actor *actor;
 
     it = 0;
     for (actor = ActorList_Next(&it); actor != NULL; actor = ActorList_Next(&it)) {
@@ -1401,8 +1401,8 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
     Vec delta;
     f32 *out;
     s32 node;
-    s8 *area;
-    s8 *state;
+    MapObjArea *area;
+    MapObjState *state;
     MdlFrame *frame;
     ActorCtl *ctl;
 
@@ -1411,9 +1411,9 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
     if (node >= 0) {
         area = MapObj_Find(cmd->args[0].v.i);
         if (area != NULL) {
-            state = *(s8 **)(area + 0x180) + node * 0x80;
+            state = &area->states[node];
             if (state != NULL) {
-                frame = Mdl_GetFrameData(((MapObjState *)state)->model);
+                frame = Mdl_GetFrameData(state->model);
                 if (frame != NULL) {
                     ctl = &player_actor->body->ctl;
                     if (ctl != NULL) {
@@ -1458,20 +1458,20 @@ void MapCmd_GetItemCount(ScriptCmd *cmd) {
 
 void MapCmd_ConvertIntFloat(ScriptCmd *cmd) {
     s32 *int_val = Script_GetArgPtr(cmd, 0);
-    s32 *float_val = Script_GetArgPtr(cmd, 1);
+    f32 *float_val = Script_GetArgPtr(cmd, 1);
     s32 mode = cmd->args[2].v.i;
 
     if (mode == 0) {
-        *int_val = *(f32 *)float_val;
+        *int_val = *float_val;
     }
     if (mode == 1) {
-        *(f32 *)float_val = *int_val;
+        *float_val = *int_val;
     }
 }
 
 void MapCmd_GetPlayerYaw(ScriptCmd *cmd) {
-    ActorCtl *ctl = &((Actor *)player_actor)->body->ctl;
-    f32 *out = (f32 *)Script_GetArgPtr(cmd, 0);
+    ActorCtl *ctl = &player_actor->body->ctl;
+    f32 *out = Script_GetArgPtr(cmd, 0);
     f32 yaw;
 
     if (ctl != NULL) {
@@ -1871,10 +1871,10 @@ void MapCmd_GetBonePos(ScriptCmd *cmd) {
 
 void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
-    s32 area = (s32)MapObj_Find(area_id);
+    MapObjArea *area = MapObj_Find(area_id);
 
-    MapObj_SetAnimFrame((MapObjArea *)(area), MapObj_FindEntryIndex(area_id, cmd->args[1].v.i),
-            cmd->args[2].v.i, cmd->args[3].v.i, cmd->args[4].v.f, cmd->args[5].v.f);
+    MapObj_SetAnimFrame(area, MapObj_FindEntryIndex(area_id, cmd->args[1].v.i), cmd->args[2].v.i,
+            cmd->args[3].v.i, cmd->args[4].v.f, cmd->args[5].v.f);
 }
 
 void MapCmd_TriggerObject(ScriptCmd *cmd) {
