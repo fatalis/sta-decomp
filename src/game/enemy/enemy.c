@@ -180,7 +180,7 @@ u8 Enemy_GetHpVariance(Actor *actor) {
 }
 
 f32 Enemy_GetMotionLength(Actor *actor, s32 motion) {
-    Mdl_GetMotionLength(*actor->body->ctl.model, motion & 0xFFFF);
+    return Mdl_GetMotionLength(*actor->body->ctl.model, motion & 0xFFFF);
 }
 
 s32 Enemy_GetMotion(Actor *actor) {

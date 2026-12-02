@@ -22,6 +22,17 @@ Obj3D item_mdl_objs[4];
 /* volatile: retail reads it from memory each time it is named, in source order. */
 volatile ItemSpawnLists item_spawn_lists;
 
+/* The buffer size of an archive file, by name, into *out_size when out_size is not NULL. */
+static inline void File_GetSizeByName(const char *name, s32 *out_size) {
+    FileHandle *file;
+
+    if (out_size) {
+        file = Arc_FindByHash(File_HashName(name));
+        *out_size = File_GetBufSize(file);
+        File_Close(file);
+    }
+}
+
 static inline void ItemMdl_ClearLoad(void) {
     if (item_mdl_load.buf) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
@@ -43,7 +54,6 @@ static inline void ItemMdl_ClearLoad(void) {
 void ItemMdl_Update(void) {
     char path_copy[0x100];
     char path[0x100];
-    FileHandle *file;
     u32 chunk;
     s32 rest;
     s32 quads;
@@ -84,11 +94,7 @@ void ItemMdl_Update(void) {
         }
 
         strcpy(path_copy, path);
-        if (&item_mdl_load.size) {
-            file = Arc_FindByHash((s32)File_HashName(path));
-            item_mdl_load.size = File_GetBufSize(file);
-            File_Close(file);
-        }
+        File_GetSizeByName(path, &item_mdl_load.size);
 
         item_mdl_load.buf = Pool_Alloc(item_mem_pool, item_mdl_load.size);
         item_mdl_load.tex = 0;
@@ -880,7 +886,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
         s8 *mesh;
         s32 piece = i / 2;
         s32 side = i % 2;
-        s32 *fx = (s32 *)&o->sfx_armour[piece][side];
+        sptr *fx = (sptr *)&o->sfx_armour[piece][side];
 
         if (*fx) {
             mesh = &def->armour_ex.sfx_mesh[piece][side];
@@ -968,7 +974,7 @@ static inline void ItemObj_FindCaps(Obj3D *o) {
 
     if (o->item_id != -1 && o->state.f.loaded) {
         o->caps = 0;
-        chunk = Stam_FindChunk((StamChunk *)(*((s32 **)***(s32 ****)o->mdl)[4]),
+        chunk = Stam_FindChunk((StamChunk *)(*((sptr **)***(sptr ****)o->mdl)[4]),
                 (s32)("CAPS"[0] | ("CAPS"[1] << 8) | ("CAPS"[2] << 16) | ("CAPS"[3] << 24)));
         if (chunk != NULL) {
             o->caps = (s8 *)Stam_GetChunkData(chunk);

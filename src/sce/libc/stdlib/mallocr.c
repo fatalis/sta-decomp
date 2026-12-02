@@ -127,7 +127,6 @@ struct mallinfo __malloc_current_mallinfo = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 #define max_total_mem __malloc_max_total_mem
 #define sbrked_mem __malloc_current_mallinfo.arena
 #define malloc_getpagesize (4096)
-#define POINTER_UINT unsigned int
 #define MORECORE(size) _sbrk_r(reent_ptr, (size))
 #define MORECORE_FAILURE -1
 

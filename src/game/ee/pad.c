@@ -254,7 +254,7 @@ void Pad_UpdateAll(void) {
                     act[i] = i;
                 }
 
-                if (scePadSetActAlign(port, slot, act) == 1) {
+                if (scePadSetActAlign(port, slot, (char *)act) == 1) {
                     pad->phase++;
                 }
 

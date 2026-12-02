@@ -87,12 +87,12 @@ u8 bgm_dma_data[0x40];
 BgmState bgm_state;
 BgmPort bgm_ports[4];
 s32 bgm_rpc_reply;
-s32 bgm_dma_alloc;
+sptr bgm_dma_alloc;
 s32 bgm_dma_buf_size;
 u8 *bgm_dma_buf;
 
 s32 Bgm_DrvGetStatus(void) {
-    SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_GET_STATUS);
+    return SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_GET_STATUS);
 }
 
 s32 Bgm_GetState(void) {
@@ -115,7 +115,7 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 set_idx, u32 seq_idx, 
     s32 volume;
     s8 pan;
 
-    if (isZero((s32)data & ((s32)bank & (s32)index))) {
+    if (isZero((sptr)data & ((sptr)bank & (sptr)index))) {
         return 0;
     }
 
@@ -263,7 +263,7 @@ static s32 Bgm_FindTrack(
     BgmBankChunk *samples;
     BgmSample *sample;
 
-    if (isZero((s32)file & (s32)base)) {
+    if (isZero((sptr)file & (sptr)base)) {
         return 0;
     }
 
@@ -410,7 +410,7 @@ s32 Bgm_ApplyVolume(u16 volume0, u16 volume1) {
 }
 
 s32 Bgm_SetTrackParam(s32 port, void *data_in, s32 size, s32 param, u16 vol_r, u16 vol_l) {
-    s32 data = (s32)data_in;
+    s32 data = (sptr)data_in;
     BgmPort *entry;
 
     if (port < 0 || port >= 4) {
@@ -521,7 +521,7 @@ static void Bgm_Tick(void) {
     }
 }
 
-static s32 Bgm_DmaChunk(s32 src, s32 size, s32 dst, s32 port) {
+static s32 Bgm_DmaChunk(sptr src, s32 size, s32 dst, s32 port) {
     sceSifDmaData *dma = (sceSifDmaData *)bgm_dma_data;
     BgmState *bgm = &bgm_state;
     u32 i;
@@ -539,7 +539,7 @@ static s32 Bgm_DmaChunk(s32 src, s32 size, s32 dst, s32 port) {
         bgm_dma_buf[i] = ((u8 *)src + bgm_ports[port].unk_08)[i];
     }
 
-    dma->src = (u32)bgm_dma_buf;
+    dma->src = (uptr)bgm_dma_buf;
     dma->dest = dst;
     dma->size = size;
     dma->u.attr = 0;

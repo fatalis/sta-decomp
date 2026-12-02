@@ -392,7 +392,7 @@ static void Frame_RenderGame(void) {
     }
 
     ScreenFx_DrawAll();
-    if (!Hud_IsWorldActive() != 0) {
+    if ((!Hud_IsWorldActive()) != 0) {
         skip_world_draw = 1;
     } else {
         skip_world_draw = 0;
@@ -770,7 +770,7 @@ static s32 Game_MainLoop(s32 area_id) {
 
     start = 0;
     Game_StartSession(area_id);
-    while (!game_loop_done != 0) {
+    while ((!game_loop_done) != 0) {
         game_settings.packet_used_qw = GsPkt_GetUsedQw();
         SaveSys_Update();
         frame_times.work = Timer_GetTicks() - start;
@@ -917,7 +917,7 @@ static s32 Game_MenuLoop(s32 menu) {
     volume = (volume > 0x7F) ? 0x7F : volume;
     Snd_SetBgmVolume(volume);
     Snd_SetOutputMode(Option_GetOutputMode());
-    while (!game_loop_done != 0) {
+    while ((!game_loop_done) != 0) {
         SaveSys_Update();
         game_settings.loading = 0;
         Gfx_FlipBuffers();
@@ -994,7 +994,7 @@ static void Game_Boot(void) {
     game_settings.unk_44_1 = 0;
     game_settings.unk_44_2 = 0;
     game_settings.splatter_enabled = 1;
-    Gfx_UploadVu1Program((s32)mem_regions.base[2], mem_regions.size[2]);
+    Gfx_UploadVu1Program((sptr)mem_regions.base[2], mem_regions.size[2]);
     Res_Init();
     Map_StreamInit();
     EnemyMgr_Init();
@@ -1005,7 +1005,7 @@ static void Game_Boot(void) {
     Font_Load(&resident_pool);
 }
 
-void main(void) {
+int main(void) {
     frame_counter = 0;
     Game_Boot();
     Save_InitOptions();
@@ -1106,8 +1106,9 @@ s32 Game_TryRequestEvent(s32 mode) {
 }
 
 s32 mem_heap_size = 0x1900000;
-/* Retail places this word on a 16-byte boundary. */
-s32 game_mdl_pool_ptr __attribute__((aligned(16))) = (s32)&game_mdl_pool;
+/* Retail places this word on a 16-byte boundary; CodeWarrior ignores the alignment of a
+   pointer variable, so it is held as an integer. */
+sptr game_mdl_pool_ptr __attribute__((aligned(16))) = (sptr)&game_mdl_pool;
 f32 proj_focal = 450.0f;
 f32 proj_near = 1.0f;
 f32 proj_far = 655500.0f;

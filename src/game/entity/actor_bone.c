@@ -8,7 +8,7 @@ s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
     MdlBone *bone;
 
     inst = actor->body->ctl.inst;
-    bone = &((MdlFrame *)((idx + 1) * sizeof(MdlBone) + (s32)MDL_FRAME(inst, gs_dbuff_index)))
+    bone = &((MdlFrame *)((idx + 1) * sizeof(MdlBone) + (sptr)MDL_FRAME(inst, gs_dbuff_index)))
                     ->bones[0];
     if (bone != 0) {
         sceVu0CopyVector(&pos, &bone->m.m[3]);
@@ -58,6 +58,6 @@ MdlBone *Actor_GetBone(Actor *actor, u32 idx_in) {
 
     inst = actor->body->ctl.inst;
 
-    return &((MdlFrame *)((idx + 1) * sizeof(MdlBone) + (s32)MDL_FRAME(inst, gs_dbuff_index)))
+    return &((MdlFrame *)((idx + 1) * sizeof(MdlBone) + (sptr)MDL_FRAME(inst, gs_dbuff_index)))
                     ->bones[0];
 }

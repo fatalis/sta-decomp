@@ -82,7 +82,7 @@ void Map_BuildNodeMatrix(Mtx *m, MapTransform *t);
 void Map_CopyOrigin(MapObjArea *area, void *out);
 void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale);
 void Map_Draw(MapObjArea *area);
-StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base);
+StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base);
 MapObjArea **Map_FindLoaded(MapObjArea *area);
 void Map_GetFile(s32 area_id, char *out_name, s32 *out_size);
 void Map_InitObjects(MapObjArea *area_in);

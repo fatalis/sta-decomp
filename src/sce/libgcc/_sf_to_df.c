@@ -1,6 +1,6 @@
 #include "fp-bit.h"
 
-int fptodp(float arg_a) {
+long long fptodp(float arg_a) {
     fp_number_type in;
     float local1[4];
     long long a3_val;

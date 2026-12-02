@@ -50,8 +50,8 @@ typedef struct {
     u16 height;
     u8 pad0A[6];
     u16 range_count;
-    s32 ranges;
-    s32 glyphs;
+    sptr ranges; /* an offset in the file, a pointer once relocated (Font_Load) */
+    sptr glyphs;
 } GsFont;
 
 /* The GS TEX0_1 / TEX1_1 values for one glyph texture (GsText_EmitQuad, GsText_SetQword). */
@@ -99,14 +99,14 @@ typedef struct {
             u64 : 12;
         } f;
     } u;
-    s32 packet_base;
+    sptr packet_base;
     union {
         s32 *w;
         Qword *q;
     } cursor;
     u32 packet_bytes;
     u32 capacity;
-    u32 queue_base;
+    uptr queue_base;
     GsTextPacket *queue_cursor;
     u32 queue_bytes;
     s32 queued;
@@ -117,7 +117,7 @@ typedef struct {
     u16 wide_len;
     u16 *wide_buf;
 } GsTextState;
-extern s32 gs_text_heap;
+extern sptr gs_text_heap;
 extern GsTextState *gs_text;
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
@@ -154,11 +154,11 @@ typedef struct {
 } GsTextStyle;
 extern GsTextStyle *gs_text_style;
 void *GsText_Alloc(s32 size, s32 align);
-void GsText_Init(s32 heap, u8 auto_flush, u16 wide_len);
+void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len);
 void GsText_ResetState(void);
 void GsText_SetFont(GsFont *font);
 void GsText_SetQword(s32 idx, s64 tex0, s64 tex1);
-void GsText_SetPacketBuf(s32 buf, u32 bytes);
+void GsText_SetPacketBuf(sptr buf, u32 bytes);
 s32 GsText_GetWorkSize(s32 wide_len);
 s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
 void GsText_SetFlag(s32 on);
@@ -307,7 +307,7 @@ typedef struct {
     CreditsFile *file;
     CreditsEntry *entries;
     s32 unk_10;
-    s32 heap; /* Credits_Alloc's cursor in the work area */
+    sptr heap; /* Credits_Alloc's cursor in the work area */
     CreditsNode *nodes;
     GsFont *fonts[3];
     void *tims[3]; /* the font textures */
@@ -335,8 +335,8 @@ void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts);
 Color Credits_InterpColor(u32 time, CreditsKey *key);
 Float4 Credits_InterpRect(u32 time, CreditsKey *key);
 void Credits_Nop(void);
-extern s32 AlignUpB(s32 value, s32 align);
-s32 AlignUp(s32 value, u32 align);
+extern sptr AlignUpB(sptr value, s32 align);
+sptr AlignUp(sptr value, u32 align);
 void CreditsCb_UpdateImage(CreditsNode *node);
 void CreditsCb_DrawImage(CreditsNode *);
 void CreditsCb_UpdateText(CreditsNode *node);
@@ -374,7 +374,7 @@ void Vu0_ProjectToScreen(void *, Vec *);
 CreditsNode *Credits_AllocNode(CreditsEntry *a);
 void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
 s32 Credits_GetWorkSize(CreditsFile *file);
-s32 Credits_Load(CreditsFile *file, s32 work);
+s32 Credits_Load(CreditsFile *file, sptr work);
 f32 Ease_OutCubic(CreditsKey *key, u32 time);
 f32 Ease_OutQuad(CreditsKey *key, u32 time);
 f32 Ease_Linear(CreditsKey *key, u32 time);

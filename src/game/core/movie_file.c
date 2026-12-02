@@ -14,19 +14,19 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
                 printf("sceCdStRead Error count=%d err=%d\n", len, err);
                 if (err == 1) {
                     printf("sceCdStStop\n");
-                    while (!sceCdStStop() != 0) {
+                    while ((!sceCdStStop()) != 0) {
                     }
 
                     mode.trycount = 0;
                     mode.spindlctrl = 0;
                     mode.datapattern = 0;
-                    while (!sceCdStStart(lsn, &mode) != 0) {
+                    while ((!sceCdStStart(lsn, &mode)) != 0) {
                     }
                 } else {
                     printf("sceCdDiskReady...\n");
                     sceCdDiskReady(0);
                     printf("sceCdStSeek... lsn=%d\n", lsn);
-                    while (!sceCdStSeek(lsn) != 0) {
+                    while ((!sceCdStSeek(lsn)) != 0) {
                     }
 
                     printf("retry...\n");

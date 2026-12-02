@@ -7,6 +7,11 @@
 #include "game/map.h"
 #include "game/input_port.h"
 
+#ifdef __clang__
+/* Retail passes arguments its format strings do not use. */
+#pragma clang diagnostic ignored "-Wformat-extra-args"
+#endif
+
 static void DbMap_DrawRing(s32 area, f32 angle);
 static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode);
 static void DbMap_Update(MenuEvent *ev);

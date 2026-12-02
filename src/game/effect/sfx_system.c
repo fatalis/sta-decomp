@@ -19,7 +19,7 @@ s8 Sfx_BuildNodeTree(u8 *base, StamChunk *chunk, s8 node, FxNode *nodes) {
         nodes[node].child = node + 1;
     }
 
-    nodes[node].off = (s32)Stam_GetChunkData(chunk) - (s32)base;
+    nodes[node].off = (sptr)Stam_GetChunkData(chunk) - (sptr)base;
     node++;
     for (i = 0; i < chunk->child_count; i++) {
         child_node = node;

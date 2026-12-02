@@ -13,6 +13,15 @@ typedef unsigned long long u64;
 typedef float f32;
 typedef double f64;
 
+/* An integer that holds a pointer: 32 bits on the EE, pointer-sized elsewhere. */
+#if defined(__MWERKS__) || defined(__R5900)
+typedef s32 sptr;
+typedef u32 uptr;
+#else
+typedef __INTPTR_TYPE__ sptr;
+typedef __UINTPTR_TYPE__ uptr;
+#endif
+
 #ifdef __MWERKS__
 typedef __int128 s128;
 typedef unsigned __int128 u128;

@@ -10,6 +10,11 @@
 #include "game/sound.h"
 #include "game/input_port.h"
 
+#ifdef __clang__
+/* Retail passes arguments its format strings do not use. */
+#pragma clang diagnostic ignored "-Wformat-extra-args"
+#endif
+
 static void DbChar_Update(MenuEvent *ev);
 
 s32 dbchar_cursor[0x4];

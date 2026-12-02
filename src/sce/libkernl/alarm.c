@@ -25,7 +25,11 @@ static int kCopy(int *dst, int *src, unsigned int n) {
 
 /* syscall 91 is GetEntryAddress(num) */
 static int GetEntryAddress(int num) {
-    __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 static unsigned int alarm_handler[464] = {

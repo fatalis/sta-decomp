@@ -28,7 +28,7 @@ void Iop_LoadModulesFromArc(s32 hash) {
     s32 i;
     s8 *src;
     s32 len;
-    s32 iop_addr;
+    sptr iop_addr;
     FileHandle *file;
     s32 size;
     sceSifDmaData dma;
@@ -43,10 +43,10 @@ void Iop_LoadModulesFromArc(s32 hash) {
         count = pack->count;
         entry = (IrxPackEntry *)(pack + 1);
         for (i = 0; i < count; i++) {
-            src = (s8 *)((s32)(entry + 1) + ((entry->name_size + 15) & ~15));
+            src = (s8 *)((sptr)(entry + 1) + ((entry->name_size + 15) & ~15));
             len = entry->size;
             iop_addr = sceSifAllocIopHeap((len + 63) & ~63);
-            dma.src = (u32)src;
+            dma.src = (uptr)src;
             dma.dest = iop_addr;
             dma.size = len;
             dma.u.attr = 0;
@@ -67,7 +67,7 @@ static inline s32 Iop_SubInline(s32 a, s32 b) {
 }
 
 static inline s32 Iop_ImageBaseInline(void) {
-    return (s32)text_start + 0x1000;
+    return (sptr)text_start + 0x1000;
 }
 
 void Iop_Reboot(void) {
@@ -87,7 +87,7 @@ void Iop_Reboot(void) {
     sceSifLoadFileReset();
     sceFsReset();
     Cd_Init(0x200, 1);
-    size = Iop_SubInline(0x2000000, (s32)_end + Iop_ImageBaseInline() + 0x1000) - 0x10;
+    size = Iop_SubInline(0x2000000, (sptr)_end + Iop_ImageBaseInline() + 0x1000) - 0x10;
     probe = malloc(size);
     if (probe != 0) {
         free(probe);

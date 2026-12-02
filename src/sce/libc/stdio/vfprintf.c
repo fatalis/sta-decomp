@@ -13,10 +13,7 @@
 #define BUFSIZ 1024
 #define EOF (-1)
 
-static int __sprint(fp, uio)
-FILE *fp;
-register struct __suio *uio;
-{
+static int __sprint(FILE *fp, register struct __suio *uio) {
     register int err;
 
     if (uio->uio_resid == 0) {
@@ -60,7 +57,7 @@ static int __sbprintf(FILE *fp, const char *fmt, void *ap) {
     return ret;
 }
 
-typedef char *va_list;
+typedef ee_va_list va_list;
 typedef int wchar_t;
 
 /* floatio.h */
@@ -86,11 +83,7 @@ static char *cvt(struct _reent *data, double value, int ndigits, int flags, char
         int ch, int *length);
 static int exponent(char *p0, int exp, int fmtch);
 
-int vfprintf(fp, fmt0, ap)
-FILE *fp;
-const char *fmt0;
-va_list ap;
-{
+int vfprintf(FILE *fp, const char *fmt0, va_list ap) {
     CHECK_INIT(fp);
 
     return _vfprintf_r(fp->data, fp, fmt0, ap);
@@ -1866,12 +1859,8 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-static char *cvt(data, value, ndigits, flags, sign, decpt, ch, length)
-struct _reent *data;
-double value;
-int ndigits, flags, *decpt, ch, *length;
-char *sign;
-{
+static char *cvt(struct _reent *data, double value, int ndigits, int flags, char *sign, int *decpt,
+        int ch, int *length) {
     int mode, dsgn;
     char *digits, *bp, *rve;
     union double_union tmp;
@@ -1923,10 +1912,7 @@ char *sign;
     return (digits);
 }
 
-static int exponent(p0, exp, fmtch)
-char *p0;
-int exp, fmtch;
-{
+static int exponent(char *p0, int exp, int fmtch) {
     register char *p, *t;
     char expbuf[MAXEXP];
 

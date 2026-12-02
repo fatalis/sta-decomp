@@ -61,7 +61,11 @@ static int *FindAddress(int *p, int *end, int val) {
 
 /* syscall 131 */
 static int *_FindAddress(int *p, int *end, int val) {
-    __asm__ __volatile__("addiu $3, $0, 131\n\tsyscall 0" : : : "$3", "memory");
+    register int *ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 131\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 int GetSyscallHandler(int num) {

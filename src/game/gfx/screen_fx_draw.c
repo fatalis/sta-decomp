@@ -399,7 +399,7 @@ loop:
             dst = GsPkt_Alloc(1);
             ref_tag.q = 0;
             ref_tag.w[0] = rec->qwc | 0x30000000;
-            ref_tag.w[1] = (u32)(rec + 1) + reloc;
+            ref_tag.w[1] = (uptr)(rec + 1) + reloc;
             *dst = ref_tag.q;
             GsPkt_Commit();
             Tex_FlushAll();
@@ -420,7 +420,7 @@ setup:
         mscal_tag.q = 0;
         mscal_tag.w[0] = 0x10000000;
         mscal_tag.w[3] = 0x10000000;
-        mscal_tag.w[2] = ((u32)vu1_screen_model_entry >> 3) | 0x15000000;
+        mscal_tag.w[2] = ((uptr)vu1_screen_model_entry >> 3) | 0x15000000;
         goto loop;
     }
 

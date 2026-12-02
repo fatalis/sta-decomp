@@ -91,8 +91,8 @@ typedef struct {
    fed by a DMA tag chain at tag; env is the IPU DMA state MovieVideo_StopDma saves, ts the time
    stamps of the pictures in the ring. */
 typedef struct {
-    u32 data;
-    u32 tag;
+    uptr data;
+    uptr tag;
     s32 n;
     s32 dma_start;
     s32 dma_n;
@@ -133,7 +133,7 @@ typedef struct {
     s32 count;
     s32 size;
     s32 total_bytes;
-    s32 iop_buf;
+    sptr iop_buf;
     s32 iop_buf_size;
     s32 iop_pos;
     s32 iop_pause_pos;
@@ -169,7 +169,7 @@ typedef struct {
     s32 is_on_cd;
     s32 size;
     sceCdlFILE fp;
-    s32 iop_buf;
+    sptr iop_buf;
     s32 fd;
 } MovieStrFile;
 
@@ -203,15 +203,15 @@ typedef struct {
 
 /* The buffers Movie_Start cuts from the arena. */
 typedef struct {
-    s32 idle_stack; /* Movie_IdleThread's stack */
-    s32 decode_stack; /* Movie_DecodeMain's stack */
-    s32 mpeg_work; /* sceMpegCreate's work area */
-    s32 audio_data; /* the audio decoder's ring */
-    s32 video_data; /* the video ring's blocks */
-    s32 video_tags; /* their DMA tags */
-    s32 images; /* the decoded pictures */
+    sptr idle_stack; /* Movie_IdleThread's stack */
+    sptr decode_stack; /* Movie_DecodeMain's stack */
+    sptr mpeg_work; /* sceMpegCreate's work area */
+    sptr audio_data; /* the audio decoder's ring */
+    sptr video_data; /* the video ring's blocks */
+    sptr video_tags; /* their DMA tags */
+    sptr images; /* the decoded pictures */
     VoTag *vo_tags; /* their packets */
-    s32 timestamps; /* the video ring's time stamps */
+    sptr timestamps; /* the video ring's time stamps */
     s32 unk_24;
     MovieReadBuf *read_buf; /* the file read ring */
     s32 unk_2C;
@@ -401,7 +401,7 @@ typedef struct {
 } StamChunk;
 
 static inline u8 *Stam_GetData(StamBlock *b) {
-    return (u8 *)((s32)(b + 1) + ((b->header_size + 15) & ~15));
+    return (u8 *)((sptr)(b + 1) + ((b->header_size + 15) & ~15));
 }
 
 static inline u8 *Stam_GetChunkData(StamChunk *c) {
@@ -636,7 +636,7 @@ s32 File_GetBufSize(FileHandle *f);
 extern struct MdlPool game_mdl_pool;
 /* game_main.c's objects that other units read, or that it uses above their definitions. */
 extern s32 mem_heap_size;
-extern s32 game_mdl_pool_ptr;
+extern sptr game_mdl_pool_ptr;
 extern f32 proj_focal;
 extern f32 proj_near;
 extern f32 proj_far;

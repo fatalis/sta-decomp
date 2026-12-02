@@ -43,7 +43,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
 
     part_def = area->parts;
     part_state = area->part_states;
-    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+    meshes = (CollMeshOffsets *)((uptr)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->track_count * 4);
     data = model->file->addr;
     frames = Mdl_GetFrameData(part_state->model);
@@ -99,7 +99,7 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
 
     part_def = area->parts;
     part_state = area->part_states;
-    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+    meshes = (CollMeshOffsets *)((uptr)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->track_count * 4);
     data = model->file->addr;
     frames = Mdl_GetFrameData(part_state->model);
@@ -132,7 +132,7 @@ static void Map_GetNodeTransform(MdlRes *res, MdlFrame *frame, s32 i, Vec *pivot
     MdlMesh *meshes;
     MdlBone *bone;
     u8 *data;
-    s32 geom;
+    sptr geom;
     u8 mesh_idx;
 
     meshes = res->meshes;
@@ -143,7 +143,7 @@ static void Map_GetNodeTransform(MdlRes *res, MdlFrame *frame, s32 i, Vec *pivot
         sceVu0CopyVector(pivot, &vec_zero);
         sceVu0CopyMatrix(m, &mtx_identity);
     } else {
-        geom = (s32)data + meshes[mesh_idx].geom;
+        geom = (sptr)data + meshes[mesh_idx].geom;
         /* read as a byte: the has_bounds bit-field test fills the branch delay slot differently */
         if (*(u8 *)(geom + 0xF) & 1) {
             sceVu0CopyVector(pivot, (void *)(geom + 0x10));
@@ -706,7 +706,7 @@ void Map_RecenterWorld(void) {
 
 void Map_ResetArea(MapObjArea *area) {
     u8 *base;
-    s32 ptr;
+    sptr ptr;
     s32 i;
 
     base = (*area->res)->file->addr;
@@ -757,7 +757,7 @@ void Map_ResetArea(MapObjArea *area) {
     area->nodes = (MapObjNode *)(base + area->node_offset);
     area->rout = area->rout_offset ? (MapRoute *)(base + area->rout_offset) : 0;
     area->links = area->sys->links;
-    ptr = (s32)*area->work;
+    ptr = (sptr)*area->work;
     if (area->part_count) {
         area->part_states = (MapPartState *)ptr;
     }

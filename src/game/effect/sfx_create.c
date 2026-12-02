@@ -100,8 +100,8 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
 
     inst = Sfx_AllocInstance();
     chunk = Stam_FindChunk((StamChunk *)(file->addr + offset), sfx_tag_effect);
-    model_list = (s32)Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
-    tex_archive = (s32)Stam_FindChunk((StamChunk *)file->addr, tex_chunk_tag);
+    model_list = (sptr)Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
+    tex_archive = (sptr)Stam_FindChunk((StamChunk *)file->addr, tex_chunk_tag);
     if (chunk == NULL) {
         return NULL;
     }
@@ -131,7 +131,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
     }
 
     if (model_list != 0) {
-        inst->unk_E78 = model_list - (s32)inst->file;
+        inst->unk_E78 = model_list - (sptr)inst->file;
     }
 
     sceVu0CopyMatrix((Mtx *)inst, &mtx_identity);

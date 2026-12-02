@@ -121,7 +121,7 @@ void Fx_EvalEmitterCurves(FxSample *out, FxEmitter *emitter, f32 time);
 void Fx_EvalShapeCurves(FxShape *out, FxHeader *header, f32 t);
 void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
-u32 LightTex_HashKey(u32 hash, MdlLights *lights, s32 tail_in);
+u32 LightTex_HashKey(u32 hash, MdlLights *lights, Vec *tail_in);
 s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *emitter, FxSample *sample,
         FxNode *node, s32 node_idx);
 s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *inst,

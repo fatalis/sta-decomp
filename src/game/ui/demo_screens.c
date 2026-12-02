@@ -102,7 +102,7 @@ void DemoEnd_Update(MenuEvent *ev) {
         demo_end_time = 0.0f;
         demo_end_step = 0;
         Snd_StopAll();
-        Strm_PlayFile((const char *)demo_end_stream_file, 0, 0);
+        Strm_PlayFile(demo_end_stream_file.path, 0, 0);
     }
 
     if (ev->event == MENU_EV_IDLE) {
@@ -146,7 +146,4 @@ void DemoEnd_Update(MenuEvent *ev) {
     }
 }
 
-const s32 demo_end_stream_file[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    (s32)text_start, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0 };
+const DemoStreamFile demo_end_stream_file = { "\\TARGET\\STA_GO.ADX", text_start };

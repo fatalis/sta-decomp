@@ -739,13 +739,13 @@ s32 Item_LoadTableB(MemPool *pool) {
     u32 size;
     u32 **hdr;
     u32 *file;
-    s32 body;
+    sptr body;
 
     Arc_LoadFile(FILE_ITEM_TABLE, pool, &hdr, &size);
     file = *hdr;
     switch (file[0]) {
     case 0x4D505449:
-        body = (s32)file + 0x10;
+        body = (sptr)file + 0x10;
         item_defs = (ItemDefinition *)(body + 0x10 + ((*(u32 *)(body + 0xC) + 0xF) & ~0xF));
         break;
     }

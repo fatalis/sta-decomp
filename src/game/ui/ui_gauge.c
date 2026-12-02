@@ -10,6 +10,11 @@
 #include "game/item.h"
 #include "game/player.h"
 
+#ifdef __clang__
+/* Retail passes arguments its format strings do not use. */
+#pragma clang diagnostic ignored "-Wformat-extra-args"
+#endif
+
 #define PACK_CHANNEL(channel, index)                            \
     do {                                                        \
         if ((channel) < 0)                                      \
@@ -275,10 +280,10 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
         sprite->rect[1] = 4.0f;
         sprite->rect[2] = 50.0f;
         sprite->rect[3] = 50.0f;
-        sprite->rect[4] = 0.0f;
-        sprite->rect[5] = 0.0f;
-        sprite->rect[6] = 64.0f;
-        sprite->rect[7] = 64.0f;
+        sprite->uv.v[0] = 0.0f;
+        sprite->uv.v[1] = 0.0f;
+        sprite->uv.v[2] = 64.0f;
+        sprite->uv.v[3] = 64.0f;
     }
 
     loader_p = Ui_ItemImageSmallSlot(slot);
@@ -689,7 +694,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
     case 0x25D:
         if (id > 0) {
             Item_GetMaxDurability(id);
-            (u8 *)Inventory_GetEntry(id);
+            Inventory_GetEntry(id);
             if (Item_IsDurabilityLow(id, 0)) {
                 dur_col.w = 0x80404080;
             } else {
@@ -785,7 +790,7 @@ s32 Item_GetMaxDurability(s32 id) {
 }
 
 void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
-    s32 arg = (s32)arg_in;
+    s32 arg = (sptr)arg_in;
     u32 i;
     UiList *list;
     UiSpriteGroup *groups;
@@ -1077,7 +1082,7 @@ void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp) {
             elem.y = 276.0f + dist * cosf(dy);
         }
         Ui_DrawList(
-                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawHpMp, (s32)hp_mp);
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawHpMp, (sptr)hp_mp);
     }
 }
 
@@ -1213,7 +1218,7 @@ void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
             elem.y = 276.0f + dist * cosf(dy);
         }
         Ui_DrawList(
-                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawWeight, (s32)ctl);
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawWeight, (sptr)ctl);
     }
 }
 

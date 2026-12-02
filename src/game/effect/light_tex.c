@@ -164,7 +164,7 @@ static inline u32 mix(u32 hash, u32 word) {
     return hash;
 }
 
-u32 LightTex_HashKey(u32 hash, MdlLights *lights, s32 tail_in) {
+u32 LightTex_HashKey(u32 hash, MdlLights *lights, Vec *tail_in) {
     u32 *block = (u32 *)lights;
     u32 *tail = (u32 *)tail_in;
     s32 i;

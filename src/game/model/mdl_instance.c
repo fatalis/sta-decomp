@@ -63,7 +63,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s
     res->ref_count++;
     if (count == -1) {
         for (i = 0; i < 2; i++) {
-            frame = (MdlFrame *)((s32)inst->data + (u32)i * (bone_count * (s32)sizeof(MdlBone) +
+            frame = (MdlFrame *)((sptr)inst->data + (u32)i * (bone_count * (s32)sizeof(MdlBone) +
                                                                     (s32)sizeof(MdlFrame)));
             base = res->file->addr;
             meshes = res->meshes;

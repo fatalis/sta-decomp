@@ -25,7 +25,7 @@ static s32 MovieVideo_CheckTs(MovieViBuf *vibuf, s32 pos);
 static s32 MovieVideo_RestartDma(MovieViBuf *vibuf);
 static s32 MovieVideo_StopDma(MovieViBuf *vibuf);
 static s32 MovieVideo_AddDma(MovieViBuf *vibuf);
-static void MovieVideo_GetSpace(MovieViBuf *vibuf, s32 *area1, s32 *room1, s32 *area2, s32 *room2);
+static void MovieVideo_GetSpace(MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2);
 static s32 MovieVideo_Reset(MovieViBuf *vibuf);
 static s32 MovieAudio_Send(MovieAudioDec *adec);
 
@@ -124,7 +124,7 @@ static s32 MovieFile_Open(MovieStrFile *f, const char *name) {
 
         if (sceCdSearchFile(&f->fp, path) == 0) {
             printf("Cannot open '%s'(sceCdSearchFile)\n", path);
-            while (!sceCdStStop() != 0) {
+            while ((!sceCdStStop()) != 0) {
             }
 
             if (sceSifFreeSysMemory(f->iop_buf) < 0) {
@@ -138,7 +138,7 @@ static s32 MovieFile_Open(MovieStrFile *f, const char *name) {
         mode.trycount = 0;
         mode.spindlctrl = 0;
         mode.datapattern = 0;
-        while (!sceCdStStart(f->fp.lsn, &mode) != 0) {
+        while ((!sceCdStStart(f->fp.lsn, &mode)) != 0) {
         }
     } else {
         f->fd = sceOpen((u8 *)path, 1);
@@ -216,7 +216,7 @@ static inline VoTag *VoBuf_GetTag(VoBuf *b) {
 }
 
 static inline void VoTag_StartDma(u8 *p) {
-    *D2_TADR = (u32)p & 0x0FFFFFFF;
+    *D2_TADR = (uptr)p & 0x0FFFFFFF;
     *D2_QWC = 0;
     *D2_CHCR = 0x105;
 }
@@ -352,14 +352,14 @@ static inline Qword *Packet_ClearTagInline(Qword *p) {
 
 static void Movie_ClearScreen(MovieDisplay *disp, s32 color) {
     MovieRect rect;
-    u32 addr;
+    uptr addr;
     Qword *p;
 
     rect.x = 0;
     rect.y = 0;
     rect.w = disp->w * 16;
     rect.h = ((disp->h * 2 + 31) / 32) << 9;
-    addr = (u32)movie_clear_packet & 0x0FFFFFFF;
+    addr = (uptr)movie_clear_packet & 0x0FFFFFFF;
     p = (Qword *)(addr | 0x20000000);
     p = Packet_ClearTagInline(p);
     p = Packet_PutReg(p, ((u64)(u32)(disp->h << 1) << 48) | ((u64)(u32)disp->w << 16), 0x40);
@@ -392,7 +392,7 @@ static inline Qword *Packet_RefTagInline(Qword *p, u32 addr, s32 n) {
     return p + 1;
 }
 
-static void Movie_SetupDisplayPackets(MovieDisplay *disp, u32 buf, u32 src, s32 field, s32 pic) {
+static void Movie_SetupDisplayPackets(MovieDisplay *disp, uptr buf, uptr src, s32 field, s32 pic) {
     MovieRect screen;
     MovieRect uv;
     Qword *p;
@@ -510,8 +510,8 @@ static void Movie_InitDisplay(
     FlushCache(0);
     sceGsSyncV(0);
     sceGsPutDispEnv(&disp->disp);
-    addr = (u32)movie_disp_packet & 0x0FFFFFFF;
-    p = (u32 *)(((u32)movie_disp_packet & 0x0FFFFFFF) | 0x20000000);
+    addr = (uptr)movie_disp_packet & 0x0FFFFFFF;
+    p = (u32 *)(((uptr)movie_disp_packet & 0x0FFFFFFF) | 0x20000000);
     p = Packet_InitTagInline(p);
     p = Packet_PutRegWordsInline(p, 1, 0x1A);
     p = Packet_PutRegWordsInline(
@@ -638,8 +638,8 @@ static inline s32 Movie_CopyToRingInline(
 }
 
 static s32 MovieVideo_Flush(MovieVideoDec *vdec) {
-    s32 area1;
-    s32 area2;
+    sptr area1;
+    sptr area2;
     MpegStartCode code;
     s32 room1;
     s32 room2;
@@ -653,8 +653,8 @@ static s32 MovieVideo_Flush(MovieVideoDec *vdec) {
         return 0;
     }
 
-    dst1 = (u8 *)(((u32)area1 & 0x0FFFFFFF) | 0x20000000);
-    dst2 = (u8 *)(((u32)area2 & 0x0FFFFFFF) | 0x20000000);
+    dst1 = (u8 *)(((uptr)area1 & 0x0FFFFFFF) | 0x20000000);
+    dst2 = (u8 *)(((uptr)area2 & 0x0FFFFFFF) | 0x20000000);
     len = Movie_CopyToRingInline(dst1, room1, dst2, room2, code.b, 4, NULL, 0);
     WaitSema(video_dec.vibuf.sema);
     video_dec.vibuf.read_bytes += len;
@@ -1014,13 +1014,13 @@ static s32 MovieVideo_AddDma(MovieViBuf *vibuf) {
     return 1;
 }
 
-static void MovieVideo_GetSpace(MovieViBuf *vibuf, s32 *area1, s32 *room1, s32 *area2, s32 *room2) {
+static void MovieVideo_GetSpace(MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2) {
     s32 pending, dma_n, put, room;
 
     WaitSema(vibuf->sema);
     dma_n = vibuf->dma_n;
     pending = vibuf->read_bytes;
-    put = (s32)((u8 *)((vibuf->dma_start + dma_n) * 0x800) + pending) % vibuf->buff_size;
+    put = (sptr)((u8 *)(sptr)((vibuf->dma_start + dma_n) * 0x800) + pending) % vibuf->buff_size;
     room = (vibuf->n - 2 - dma_n) * 0x800 - pending;
     if (vibuf->buff_size - put >= room) {
         *area1 = vibuf->data + put;
@@ -1077,7 +1077,7 @@ static s32 MovieVideo_Create(
 
     vibuf = vibuf_in;
     tags = tags_in;
-    tag_addr = (u32)tags_in & 0x0FFFFFFF;
+    tag_addr = (uptr)tags_in & 0x0FFFFFFF;
     addr = data_in;
     vibuf->data = addr;
     vibuf->tag = tag_addr | 0x20000000;
@@ -1243,11 +1243,11 @@ static s32 MovieAudio_Send(MovieAudioDec *adec) {
     return sent;
 }
 
-void MovieAudio_GetSpace(MovieAudioDec *adec, s32 *area1, s32 *room1, s32 *area2, s32 *room2) {
+void MovieAudio_GetSpace(MovieAudioDec *adec, sptr *area1, s32 *room1, sptr *area2, s32 *room2) {
     s32 room;
 
     if (adec->state == 0) {
-        *area1 = adec->hdr_count + (s32)adec + 4;
+        *area1 = adec->hdr_count + (sptr)adec + 4;
         *room1 = 0x28 - adec->hdr_count;
         *area2 = adec->data;
         *room2 = adec->size;
@@ -1322,7 +1322,7 @@ static s32 MovieAudio_Create(MovieAudioDec *adec, s32 data, s32 size, s32 iop_si
 
     memset(movie_zero_block, 0, sizeof(movie_zero_block));
     value = adec->iop_zero;
-    dma.src = (u32)movie_zero_block;
+    dma.src = (uptr)movie_zero_block;
     dma.dest = value;
     dma.size = 0x800;
     dma.u.attr = 0;
@@ -1415,18 +1415,18 @@ static s32 MovieCb_AudioStream(s32 mp, sceMpegCbDataStr *str, u8 *ring_in) {
 }
 
 static s32 MovieCb_VideoStream(s32 mp, sceMpegCbDataStr *str, u8 *buf) {
-    s32 dst2;
+    uptr dst2;
     s32 split;
     u8 *ring;
     u32 len1;
     s32 len2;
-    s32 dst1;
+    uptr dst1;
     s32 total;
     u8 *src;
     s32 room;
     u32 len;
-    s32 area1;
-    s32 area2;
+    sptr area1;
+    sptr area2;
     s32 room1;
     s32 room2;
     MovieTimeStamp ts;
@@ -1440,20 +1440,20 @@ static s32 MovieCb_VideoStream(s32 mp, sceMpegCbDataStr *str, u8 *buf) {
     MovieVideo_GetSpace(&video_dec.vibuf, &area1, &room1, &area2, &room2);
     room = room1;
     total = len1 + len2;
-    dst1 = ((u32)area1 & 0x0FFFFFFF) | 0x20000000;
-    dst2 = ((u32)area2 & 0x0FFFFFFF) | 0x20000000;
+    dst1 = ((uptr)area1 & 0x0FFFFFFF) | 0x20000000;
+    dst2 = ((uptr)area2 & 0x0FFFFFFF) | 0x20000000;
     if (room + room2 < total) {
         total = 0;
     } else if ((s32)len1 >= room) {
         memcpy((void *)dst1, src, room);
-        memcpy((void *)dst2, (void *)((s32)src + room), len1 - room);
+        memcpy((void *)dst2, (void *)((u8 *)src + room), len1 - room);
         memcpy((void *)(dst2 + len1 - room), ring, len2);
     } else {
         split = room - len1;
         if (len2 >= split) {
             memcpy((void *)dst1, src, len1);
             memcpy((void *)(dst1 + len1), ring, split);
-            memcpy((void *)dst2, (void *)((s32)ring + room - len1), len2 - split);
+            memcpy((void *)dst2, (void *)((u8 *)ring + room - len1), len2 - split);
         } else {
             memcpy((void *)dst1, src, len1);
             memcpy((void *)(dst1 + len1), ring, len2);
@@ -1536,7 +1536,7 @@ static void Movie_Shutdown(void) {
 
     if (movie_stream.file.is_on_cd != 0) {
         do {
-        } while (!sceCdStStop() != 0);
+        } while ((!sceCdStStop()) != 0);
 
         if (sceSifFreeSysMemory((movie_stream.file.iop_buf)) < 0) {
             printf(movie_free_error_fmt, movie_source_name, 0xF6F);
@@ -1549,8 +1549,8 @@ static void Movie_Shutdown(void) {
 static void Movie_Init(const char *path) {
     MovieReadBuf *ring;
     s32 video_data;
-    s32 video_tags;
-    s32 timestamps;
+    sptr video_tags;
+    sptr timestamps;
     s32 i;
     ThreadParam tp;
 
@@ -1593,9 +1593,9 @@ static void Movie_Init(const char *path) {
     vo_buf.tag[4].status = 0;
     for (i = 0; i < vo_buf.size; i++) {
         Movie_SetupDisplayPackets(
-                &movie_display, (u32)vo_buf.tag[i].v0, ((s32)vo_buf.data + i * 0x118000), 0, i);
+                &movie_display, (uptr)vo_buf.tag[i].v0, ((sptr)vo_buf.data + i * 0x118000), 0, i);
         Movie_SetupDisplayPackets(
-                &movie_display, (u32)vo_buf.tag[i].v1, ((s32)vo_buf.data + i * 0x118000), 1, i);
+                &movie_display, (uptr)vo_buf.tag[i].v1, ((sptr)vo_buf.data + i * 0x118000), 1, i);
     }
 
     tp.entry = Movie_IdleThread;
@@ -1614,7 +1614,7 @@ static void Movie_Init(const char *path) {
     tp.option = 0;
     movie_stream.decode_thread = CreateThread((struct ThreadParam *)&tp);
     StartThread(movie_stream.decode_thread, &video_dec);
-    while (!MovieFile_Open(&movie_stream.file, path) != 0) {
+    while ((!MovieFile_Open(&movie_stream.file, path)) != 0) {
         printf("Can't Open file %s\n", path);
     }
 
@@ -1777,8 +1777,8 @@ static s32 Movie_PlayFile(const char *path, s32 (*cancel)(void)) {
     return result;
 }
 
-static inline s32 Movie_ArenaAllocInline(u32 size) {
-    u8 *ptr = (u8 *)(((u32)movie_arena.cur + 0x3F) & ~0x3F);
+static inline sptr Movie_ArenaAllocInline(u32 size) {
+    u8 *ptr = (u8 *)(((uptr)movie_arena.cur + 0x3F) & ~0x3F);
 
     if (movie_arena.end < ptr + size) {
         ptr = 0;
@@ -1786,7 +1786,7 @@ static inline s32 Movie_ArenaAllocInline(u32 size) {
         movie_arena.cur = ptr + size;
     }
 
-    return (s32)ptr;
+    return (sptr)ptr;
 }
 
 s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,

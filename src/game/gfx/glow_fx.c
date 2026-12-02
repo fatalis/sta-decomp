@@ -172,7 +172,7 @@ static inline void GlowFx_ResetSlot(s32 slot) {
     }
 
     if (ok) {
-        entry = (GlowFxSlot *)((s32)glow_fx_slots + (slot << 6));
+        entry = (GlowFxSlot *)((u8 *)glow_fx_slots + (slot << 6));
         sceVu0CopyVector(&entry->pos, &vec_origin);
         sceVu0CopyVector(&entry->color, &vec_zero);
         glow_fx_slots[slot].radius = 0.0f;

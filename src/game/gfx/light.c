@@ -51,7 +51,7 @@ void Fog_ApplyDefault(void) {
     tag.q = 0;
     dst = GsPkt_Alloc(1);
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32)&light_state.fog[gs_dbuff_index];
+    tag.w[1] = (uptr)&light_state.fog[gs_dbuff_index];
     tag.w[3] = 0x6C010059;
     dst->q = tag.q;
     GsPkt_Commit();
@@ -63,6 +63,16 @@ void Fog_ApplyDefault(void) {
     b = (u64)(255.0f * color.z);
     GsPkt_SetReg(0x3D, (b << 16) | r);
     GsPkt_EndAD();
+}
+
+/* The VU1 fog parameters from a fog range, when both are given. */
+static inline void Fog_SetParams(Vec *params, Vec *range) {
+    if (params && range) {
+        params->x = range->x;
+        params->y = range->y;
+        params->z = 0.5f * (0.999999f - range->z);
+        params->w = 0.5f * (1.0f - range->w);
+    }
 }
 
 void Light_UpdateFog(void *view, s32 mask) {
@@ -103,12 +113,7 @@ void Light_UpdateFog(void *view, s32 mask) {
     avg_range.w = light_state.accum.range.w * inv;
     sceVu0InterVector(&light_state.current.color, &light_state.current.color, &avg_color, 0.85f);
     sceVu0InterVector(&light_state.current.range, &light_state.current.range, &avg_range, 0.85f);
-    if (params && &light_state.current.range) {
-        params->x = light_state.current.range.x;
-        params->y = light_state.current.range.y;
-        params->z = 0.5f * (0.999999f - light_state.current.range.z);
-        params->w = 0.5f * (1.0f - light_state.current.range.w);
-    }
+    Fog_SetParams(params, &light_state.current.range);
 
     sceVu0CopyVector(color, &light_state.current.color);
     if (!(color->x <= 1.0f)) {

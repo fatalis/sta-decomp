@@ -4,7 +4,11 @@
 #include <ctype.h>
 
 #define ERANGE 34
-#define LONG_MAX 0x7FFFFFFFFFFFFFFFL
+#ifdef __R5900
+#define LONG_MAX 0x7FFFFFFFFFFFFFFFL /* the EE's long is 64 bits */
+#else
+#define LONG_MAX __LONG_MAX__
+#endif
 #define LONG_MIN (-LONG_MAX - 1L)
 
 long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base) {

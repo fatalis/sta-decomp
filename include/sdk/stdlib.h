@@ -1,6 +1,8 @@
 #ifndef STDLIB_H
 #define STDLIB_H
 
+#include "sdk/stddef.h"
+
 typedef struct {
     int quot;
     int rem;
@@ -14,9 +16,9 @@ int abs_call(int i);
 int atoi(const char *str);
 div_t div(int numer, int denom);
 void exit(int code);
-void *malloc(unsigned int nbytes);
+void *malloc(size_t nbytes);
 void free(void *aptr);
-void *memalign(unsigned int align, unsigned int nbytes);
+void *memalign(size_t align, size_t nbytes);
 int rand(void);
 void srand(unsigned int seed);
 long strtol(const char *s, char **ptr, int base);

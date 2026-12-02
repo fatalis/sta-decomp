@@ -1,6 +1,8 @@
 #ifndef LIBGRAPH_H
 #define LIBGRAPH_H
 
+#include "sdk/eetypes.h"
+
 typedef struct {
     short sceGsInterMode;
     short sceGsOutMode;
@@ -90,46 +92,46 @@ typedef struct {
 } tGS_PRIM;
 
 typedef struct {
-    unsigned long pmode;
-    unsigned long smode2;
+    u_long pmode;
+    u_long smode2;
     tGS_DISPFB2 dispfb;
-    unsigned long display;
-    unsigned long bgcolor;
+    u_long display;
+    u_long bgcolor;
 } sceGsDispEnv;
 
 /* each GS register value is followed by its register address */
 typedef struct {
     tGS_FRAME_1 frame1;
-    unsigned long frame1addr;
+    u_long frame1addr;
     tGS_ZBUF_1 zbuf1;
-    unsigned long zbuf1addr;
+    u_long zbuf1addr;
     tGS_XYOFFSET_1 xyoffset1;
-    unsigned long xyoffset1addr;
-    unsigned long scissor1;
-    unsigned long scissor1addr;
-    unsigned long prmodecont;
-    unsigned long prmodecontaddr;
-    unsigned long colclamp;
-    unsigned long colclampaddr;
-    unsigned long dthe;
-    unsigned long dtheaddr;
-    unsigned long test1;
-    unsigned long test1addr;
+    u_long xyoffset1addr;
+    u_long scissor1;
+    u_long scissor1addr;
+    u_long prmodecont;
+    u_long prmodecontaddr;
+    u_long colclamp;
+    u_long colclampaddr;
+    u_long dthe;
+    u_long dtheaddr;
+    u_long test1;
+    u_long test1addr;
 } sceGsDrawEnv1;
 
 typedef struct {
-    unsigned long testa;
-    unsigned long testaaddr;
+    u_long testa;
+    u_long testaaddr;
     tGS_PRIM prim;
-    unsigned long primaddr;
-    unsigned long rgbaq;
-    unsigned long rgbaqaddr;
-    unsigned long xyz2a;
-    unsigned long xyz2aaddr;
-    unsigned long xyz2b;
-    unsigned long xyz2baddr;
-    unsigned long testb;
-    unsigned long testbaddr;
+    u_long primaddr;
+    u_long rgbaq;
+    u_long rgbaqaddr;
+    u_long xyz2a;
+    u_long xyz2aaddr;
+    u_long xyz2b;
+    u_long xyz2baddr;
+    u_long testb;
+    u_long testbaddr;
 } sceGsClear;
 
 typedef struct {
@@ -144,14 +146,14 @@ typedef struct {
 
 typedef struct {
     sceGifTag giftag0;
-    unsigned long bitbltbuf;
-    unsigned long bitbltbufaddr;
-    unsigned long trxpos;
-    unsigned long trxposaddr;
-    unsigned long trxreg;
-    unsigned long trxregaddr;
-    unsigned long trxdir;
-    unsigned long trxdiraddr;
+    u_long bitbltbuf;
+    u_long bitbltbufaddr;
+    u_long trxpos;
+    u_long trxposaddr;
+    u_long trxreg;
+    u_long trxregaddr;
+    u_long trxdir;
+    u_long trxdiraddr;
     sceGifTag giftag1;
 } sceGsLoadImage;
 

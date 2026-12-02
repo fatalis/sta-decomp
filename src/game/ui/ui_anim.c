@@ -27,9 +27,9 @@ f32 ui_scroll_frame_slide;
 f32 ui_arrow_alpha;
 f32 ui_scroll_bar_pos;
 s32 ui_red_count;
-s32 ui_red_table;
+sptr ui_red_table;
 s32 ui_badge_count;
-s32 ui_badge_table;
+sptr ui_badge_table;
 s32 title_card_scan_step;
 
 void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 row) {
@@ -363,9 +363,9 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
 
     elem.color = col;
     if (draw->proc == 0) {
-        Ui_DrawList(&elem, &groups[elem.group], (UiDrawProc *)UiProc_DrawText, (s32)draw->entry);
+        Ui_DrawList(&elem, &groups[elem.group], (UiDrawProc *)UiProc_DrawText, (sptr)draw->entry);
     } else {
-        Ui_DrawList(&elem, &groups[elem.group], draw->proc, (s32)draw->entry);
+        Ui_DrawList(&elem, &groups[elem.group], draw->proc, (sptr)draw->entry);
     }
 }
 
@@ -501,13 +501,13 @@ s32 Title_ScanCard(s32 port) {
     return result;
 }
 
-void UiProc_SetRedTable(s32 table, s32 count) {
+void UiProc_SetRedTable(sptr table, s32 count) {
     ui_red_table = table;
     ui_red_count = count;
 }
 
 void UiProc_SetBadgeTable(s32 *table, s32 count) {
-    s32 table_addr = (s32)table;
+    sptr table_addr = (sptr)table;
 
     ui_badge_table = table_addr;
     ui_badge_count = count;

@@ -6,11 +6,21 @@ ImageSlot image_slots[0xc0 / sizeof(ImageSlot)];
 s32 image_load_current = -1;
 MemPool *image_pool;
 
+/* The buffer size of an archive file, by name, into *out_size when out_size is not NULL. */
+static inline void File_GetSizeByName(const char *name, s32 *out_size) {
+    FileHandle *file;
+
+    if (out_size) {
+        file = Arc_FindByHash(File_HashName(name));
+        *out_size = File_GetBufSize(file);
+        File_Close(file);
+    }
+}
+
 static void ImageLoader_Update(void) {
     ImageSlot *slot;
     ImageLoadJob *job;
     s32 i;
-    FileHandle *file;
     u32 len;
 
     if (image_pool != NULL && (!image_pool->planned || image_pool->dead_count == 0)) {
@@ -29,11 +39,7 @@ static void ImageLoader_Update(void) {
         job = &image_load_jobs[image_load_current];
         slot = &image_slots[image_load_current];
         if (job->block == NULL) {
-            if (&job->size != NULL) {
-                file = Arc_FindByHash(File_HashName(job->name));
-                job->size = File_GetBufSize(file);
-                File_Close(file);
-            }
+            File_GetSizeByName(job->name, &job->size);
 
             job->task = Res_StartRead(job->name, 0xFE, load_buf);
             job->block = Pool_Alloc(image_pool, job->size);
@@ -139,7 +145,7 @@ void ImageLoader_Init(void) {
     }
 }
 
-void MapSe_BindBank(StamChunk *root, s32 file) {
+void MapSe_BindBank(StamChunk *root, void *file) {
     u32 i;
     u32 j;
     StamChunk *child;

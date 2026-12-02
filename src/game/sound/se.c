@@ -47,7 +47,7 @@ s32 Se_ReadStatus(void) {
     u8 *dst;
 
     result = SndDrv_CallWithData(SND_TARGET_SE, 1, 0, 0xA0, SE_CMD_READ_STATUS, NULL);
-    src = (u8 *)(s32)SndDrv_GetRecvBuffer();
+    src = (u8 *)(u8 *)SndDrv_GetRecvBuffer();
     dst = (u8 *)&se_driver_status;
     for (i = 0; i < 0xA0; i++) {
         *dst = *src;
@@ -593,7 +593,7 @@ s32 Se_TransferBank(s32 bank, void *buf, u32 size) {
 
         se_bank_dma.spu_addr = entry->spu_addr;
         if (0x1F8800 - entry->spu_addr >= (u32)size) {
-            se_sif_dma.src = (u32)buf;
+            se_sif_dma.src = (uptr)buf;
             se_sif_dma.u.attr = 0;
             se_bank_dma.state = 1;
             result = 0;

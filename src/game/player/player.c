@@ -544,7 +544,7 @@ s32 Player_CheckInWater(Actor *actor) {
     for (i2 = 0, area_it2 = map_areas; i2 < 2; i2++, area_it2++) {
         if (*area_it2 != 0 && (area = **area_it2) != 0) {
             for (j = 0; j < area->entry_count; j++) {
-                if (!MapColl_CapsuleCast(area, &coll_hit, seg, j, 0x80, 1) == 0) {
+                if ((!MapColl_CapsuleCast(area, &coll_hit, seg, j, 0x80, 1)) == 0) {
                     Player_SplashInline(ctl, &coll_hit, &mtx);
 
                     return 1;
@@ -586,7 +586,7 @@ s32 Player_CheckCeiling(Actor *actor) {
             area = **area_it;
             if (area != 0) {
                 for (j = 0; j < area->entry_count; j++) {
-                    if (!MapColl_CapsuleCast(area, &coll_hit, ray, j, 8, 1) == 0) {
+                    if ((!MapColl_CapsuleCast(area, &coll_hit, ray, j, 8, 1)) == 0) {
                         return 1;
                     }
                 }

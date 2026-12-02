@@ -5,7 +5,11 @@
 /* syscall 90 is Copy(dst, src, len); the leaf ignores its arguments, the
    kernel reads them out of $a0..$a2. */
 static int Copy(void *dst, void *src, int len) {
-    __asm__ __volatile__("addiu $3, $0, 90\n\tsyscall 0" : : : "$3", "memory");
+    register int ret __asm__("$2");
+
+    __asm__ __volatile__("addiu $3, $0, 90\n\tsyscall 0" : "=r"(ret) : : "$3", "memory");
+
+    return ret;
 }
 
 static int kCopy(char *dst, char *src, unsigned int n) {

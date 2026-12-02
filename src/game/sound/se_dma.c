@@ -162,7 +162,7 @@ s32 Se_DmaStep(void) {
 }
 
 s32 Se_DmaBegin(u32 iop_addr, void *src, s32 size) {
-    se_upload.src = (s32)src;
+    se_upload.src = (sptr)src;
     se_upload.iop_addr = iop_addr;
     se_upload.busy = 1;
     se_upload.remaining = size;

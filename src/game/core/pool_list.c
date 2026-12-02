@@ -2,7 +2,7 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
-static inline void Pool_ArrayRemoveInline(s32 list_addr, u8 *elem) {
+static inline void Pool_ArrayRemoveInline(sptr list_addr, u8 *elem) {
     MemPoolBlock *list = (MemPoolBlock *)list_addr;
     s32 bytes;
     s32 esz;
@@ -16,7 +16,7 @@ static inline void Pool_ArrayRemoveInline(s32 list_addr, u8 *elem) {
     off = elem - base;
     after = after - off / esz - 1;
     if (after != 0) {
-        if ((((s32)base | esz) & 0xF) == 0) {
+        if ((((sptr)base | esz) & 0xF) == 0) {
             bytes = esz * after;
             if (bytes > 0x1400) {
                 FlushCache(0);
@@ -32,7 +32,7 @@ static inline void Pool_ArrayRemoveInline(s32 list_addr, u8 *elem) {
     list->list.count--;
 }
 
-static inline void Pool_RingRemoveInline(s32 list_addr, MemPoolBlock *elem) {
+static inline void Pool_RingRemoveInline(sptr list_addr, MemPoolBlock *elem) {
     MemPoolBlock *list = (MemPoolBlock *)list_addr;
 
     if (list->list.prev == elem) {
@@ -48,10 +48,10 @@ static inline void Pool_RingRemoveInline(s32 list_addr, MemPoolBlock *elem) {
 void Pool_ListRemove(MemPoolBlock *list, void *elem) {
     switch (list->list.kind) {
     case 1:
-        Pool_ArrayRemoveInline((s32)list, elem);
+        Pool_ArrayRemoveInline((sptr)list, elem);
         break;
     case 2:
-        Pool_RingRemoveInline((s32)list, elem);
+        Pool_RingRemoveInline((sptr)list, elem);
         break;
     }
 }
@@ -90,7 +90,7 @@ skip:
         moved = list->list.count - off / (s32)esz;
         if (moved != 0) {
             base = list->addr;
-            if (!(((s32)base | esz) & 0xF)) {
+            if (!(((sptr)base | esz) & 0xF)) {
                 size = esz * moved;
                 if (size > 0x1400) {
                     FlushCache(0);

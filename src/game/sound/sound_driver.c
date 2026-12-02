@@ -26,21 +26,28 @@ s32 snd_drv_thread_started[2];
 s32 snd_drv_bound;
 s32 snd_drv_thread_id = -1;
 
-const char snd_rpc_busy_msg[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79,
-    0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68,
-    0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20,
-    0x31, 0xa, 0, 0, 0, 0 };
+const char snd_rpc_busy_msg[0x30] = "<CallRpcSyncWait> sceSifCheckStatRpc() == 1\n";
 
 static s32 SndDrv_CallRpc(s32 target, s32 blocking, s32 ssize, s32 rsize, u32 cmd);
 static void SndDrv_RpcServerThread(void);
+
+/* Copies size bytes of src, when there is one, into the RPC buffer. */
+static inline void SndDrv_CopyIn(u8 *dst, u8 *src, s32 size) {
+    s32 i;
+
+    if (src) {
+        for (i = 0; i < size; i++) {
+            dst[i] = src[i];
+        }
+    }
+}
 
 void SndDrv_RestoreState(void) {
     u8 *dst;
     s32 status, rpc_stat;
     s32 tries;
-    s32 i;
 
-    dst = (u8 *)(((u32)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    dst = (u8 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
     tries = 10000000;
     goto check;
 loop:
@@ -63,11 +70,7 @@ out:
         return;
     }
 
-    if (snd_rpc_saved) {
-        for (i = 0; i < 0x200; i++) {
-            dst[i] = snd_rpc_saved[i];
-        }
-    }
+    SndDrv_CopyIn(dst, snd_rpc_saved, 0x200);
 
     SndDrv_CallRpc(SND_TARGET_DRV, 1, 0x200, 0, SND_CMD_RESTORE_STATE);
 }
@@ -233,7 +236,7 @@ s32 *SndDrv_GetRecvBuffer(void) {
 }
 
 s32 SndDrv_CallWithData(s32 target, s32 blocking, s32 ssize, s32 rsize, s32 cmd, void *src) {
-    u8 *dst = (u8 *)(((u32)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    u8 *dst = (u8 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
     s32 tries = 10000000;
     s32 status;
     s32 i;
@@ -295,7 +298,7 @@ out:
         return -1;
     }
 
-    *(s32 *)(((u32)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) = arg;
+    *(s32 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) = arg;
 
     return SndDrv_CallRpc(target, blocking, 4, 4, cmd);
 }
@@ -340,7 +343,7 @@ s32 SndDrv_CallArgs(s32 target, s32 blocking, s32 cmd, ...) {
     s32 status;
     va_list ap;
 
-    args = (s32 *)(((u32)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    args = (s32 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
     tries = 10000000;
     goto chk;
 top:
@@ -517,7 +520,7 @@ static void SndDrv_RpcServerThread(void) {
 }
 
 s32 Strm_DrvGetStatus(void) {
-    SndDrv_Call(SND_TARGET_STRM, 1, STRM_CMD_GET_STATUS);
+    return SndDrv_Call(SND_TARGET_STRM, 1, STRM_CMD_GET_STATUS);
 }
 
 void Strm_DrvCloseFile(s32 ch) {
@@ -533,7 +536,7 @@ void Strm_DrvSetVolume(s32 ch, u16 volume0, u16 volume1) {
 }
 
 s32 Strm_DrvSetMode(s32 ch, s32 loop) {
-    SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_SET_MODE, ch, loop);
+    return SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_SET_MODE, ch, loop);
 }
 
 s32 Strm_DrvOpen(s32 ch, s32 lsn, s32 buf_size) {
@@ -606,7 +609,7 @@ void SndDrv_AllocBuffer(void) {
         return;
     }
 
-    bgm_dma_alloc = (s32)malloc(0x8040);
+    bgm_dma_alloc = (sptr)malloc(0x8040);
     bgm_dma_buf = (u8 *)((bgm_dma_alloc + 0x3F) & ~0x3F);
     bgm_state.unk_00 = 0x40000;
     bgm_state.unk_10 = 0x8000;

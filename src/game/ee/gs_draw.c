@@ -70,8 +70,8 @@ void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node) {
         p = GifTag_SetReg(p, 0x47, 0x71001);
         p = GifTag_SetReg(p, 0x42, 0x44);
         p = GifTag_SetReg(p, 6, tex0);
-        p = Vec4i_Set(p, (u32)node->u.image.color[0], (u32)node->u.image.color[1],
-                (u32)node->u.image.color[2], (u32)node->u.image.color[3]);
+        p = Vec4i_Set(p, (uptr)node->u.image.color[0], (uptr)node->u.image.color[1],
+                (uptr)node->u.image.color[2], (uptr)node->u.image.color[3]);
         p = Vec4i_Set(p, uv[0], uv[1], 0x3F800000, 0);
         p = Vec4i_Set(p, (rect->x0 + 0x6C0) << 4, (rect->y0 / 2 + 0x790) << 4, 0x1000000, 0);
         p = Vec4i_Set(p, uv[2], uv[3], 0x3F800000, 0);

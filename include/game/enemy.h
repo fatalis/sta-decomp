@@ -345,7 +345,7 @@ s32 Enemy_IsDead(Actor *actor);
 void EnemyScr_GetScriptPath(u8 type, char *path);
 u8 Enemy_PickWaypointToward(MapRoute *route, Vec *origin, Vec *pos);
 u8 Enemy_PickRandomWaypoint(MapRoute *route, Vec *pos);
-s32 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to);
+u8 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to);
 u8 Enemy_FindWaypointDir(MapRoute *route, Vec *pos, u8 from, u8 to);
 u8 Enemy_IsWaypointReachable(MapRoute *route, Vec *origin, Vec *pos, u8 wp);
 u8 Enemy_PickNearestWaypointToward(MapRoute *route, Vec *origin, Vec *pos);

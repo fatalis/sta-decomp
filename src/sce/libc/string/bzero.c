@@ -1,4 +1,6 @@
-void bzero(void *b, unsigned int length) {
+#include <string.h>
+
+void bzero(void *b, size_t length) {
     char *ptr = (char *)b;
 
     while (length--) {

@@ -5,6 +5,11 @@
 #include <libipu.h>
 #include <string.h>
 
+#ifdef __clang__
+/* sceMpegCreate falls off its end with no return value, as retail does. */
+#pragma clang diagnostic ignored "-Wreturn-type"
+#endif
+
 /* The DMAC and IPU registers are hardware the DMAC itself updates, so every
    access is volatile, except the second write of the enable register at
    0x1000F590, whose address is already live from the first write. */

@@ -389,7 +389,7 @@ extern u32 vu1_program[0xf40];
 
 void Draw_Sprite(SpriteRect *rect);
 f32 *WaterWarp_GetColor(void);
-s32 WaterWarp_Update(f32 dt);
+void WaterWarp_Update(f32 dt);
 ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on);
 ScreenFxBlur *ScreenFx_EnableRadialBlur(int on);
 ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on);

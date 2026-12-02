@@ -3,6 +3,11 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
+#ifdef __clang__
+/* Vram_FreeBlock is old-style: its callers pass an int, the callee makes the s16. */
+#pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
+#endif
+
 /* One entry of the frame's upload queue (Tex_QueueUpload): the texture to send to VRAM, if any,
  * and the DMA tag the layer's packets continue from. */
 typedef struct TexUpload {
@@ -121,9 +126,9 @@ void Tex_Upload(TexUpload *entry) {
             new_block = Vram_AllocForTex(tex, (u32)(tex->image_size + tex->palette_size + 15) >> 4);
             tex->block = new_block;
             vram = vram_blocks[new_block].off;
-            table = (s32)tex->file->addr + tex->offset;
+            table = (sptr)tex->file->addr + tex->offset;
             ent = (TtixEntry *)(tex->index * sizeof(TtixEntry) +
-                                ((s32)tex->file->addr + tex->offset) + 0x10);
+                                ((sptr)tex->file->addr + tex->offset) + 0x10);
             reloc = tex->file->dest - tex->file->addr;
             level_qwc = (tex->level0_size + 15) >> 4;
             dbp = vram + ((tex->palette_size + 15) >> 4);
@@ -224,7 +229,7 @@ void Tex_UploadQueued(void) {
 
 void Tex_QueueUpload(Texture *tex) {
     u32 layer = GsPkt_GetLayerCount();
-    u64 key = (u64)(u32)tex + ((u64)layer << 32);
+    u64 key = (u64)(u8 *)tex + ((u64)layer << 32);
     TexUpload *entry;
     TexUpload **tail;
     TexUploadList *list;
@@ -654,7 +659,7 @@ s16 Tex_Release(Texture *tex) {
         {
             u32 off = tex->index * sizeof(TtixEntry);
 
-            ent = (TtixEntry *)(off + (s32)(tex->file->addr + tex->offset) + 0x10);
+            ent = (TtixEntry *)(off + (sptr)(tex->file->addr + tex->offset) + 0x10);
         }
         ent->refs--;
         if (ent->refs > 0) {

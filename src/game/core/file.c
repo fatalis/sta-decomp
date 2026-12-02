@@ -443,11 +443,11 @@ FileHandle *Arc_FindByHash(s32 hash) {
 
 void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
     char path[0x100];
-    s8 name[0x100];
+    char name[0x100];
     s32 cd_file[12];
     s32 cd_mode;
-    s8 *p;
-    s8 c;
+    char *p;
+    char c;
     FileHandle *f;
 
     cd_mode = mode & 0x300;

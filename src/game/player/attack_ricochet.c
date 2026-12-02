@@ -11,14 +11,14 @@ static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
 static inline FxEmitter *Attack_EmitterInlineB(FxInstance **inst, u16 *node) {
     FxEmitter *emitter = (FxEmitter *)*inst;
 
-    emitter = *(FxEmitter **)((s32)emitter + (*node << 2) + 0x210);
+    emitter = *(FxEmitter **)((u8 *)emitter + (*node << 2) + 0x210);
 
     return emitter;
 }
 
 static inline FxHitRule *Attack_HitRulesInline(FxEmitter *emitter) {
     return (FxHitRule *)(emitter->x6 * 12 +
-                         (emitter->x5 * 4 + (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter)) +
+                         (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter)) +
                          0x108);
 }
 
@@ -26,7 +26,7 @@ static inline FxEvent *Attack_EventsInline(FxEmitter *emitter) {
     return (FxEvent *)((emitter->b1 ? 4 : 0) * 16 +
                        (emitter->x6 * 12 +
                                (emitter->x5 * 4 +
-                                       (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter))) +
+                                       (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter))) +
                        0x108);
 }
 
@@ -36,7 +36,7 @@ static inline void Attack_RunRuleEvents(
     FxEvent *ev;
     Mtx mtx;
     FxEmitter *emitter;
-    s32 offset;
+    sptr offset;
 
     /* The event address is accumulated in n (flag term first, shifted in
      * place): that is what loads f7 first and builds the 4 after the entry
@@ -45,7 +45,7 @@ static inline void Attack_RunRuleEvents(
     offset = emitter->b1 ? 4 : 0;
     offset <<= 4;
     offset += emitter->x6 * 12 +
-              (emitter->x5 * 4 + (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter));
+              (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count *  20) + (sptr)emitter));
     ev = (FxEvent *)(offset + 0x108);
     for (j = 0; j < 4; j++, ev++) {
         if (ev->rule == rule) {

@@ -9,8 +9,8 @@ void Credits_InitTextNode(CreditsNode *node) {
     node->update = CreditsCb_UpdateText;
     *text_field = text;
     node->draw = CreditsCb_DrawText;
-    rect_keys = (u8 *)entry + (s32)entry->keys[0];
+    rect_keys = (u8 *)entry + (sptr)entry->keys[0];
     node->hidden = 1;
     node->rect_keys = rect_keys;
-    node->color_keys = (u8 *)entry + (s32)entry->keys[1];
+    node->color_keys = (u8 *)entry + (sptr)entry->keys[1];
 }

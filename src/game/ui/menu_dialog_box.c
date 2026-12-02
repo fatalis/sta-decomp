@@ -50,7 +50,7 @@ void MenuDialog_Draw(MenuEvent *ev) {
         off = 0;
         do {
             elem = (UiElem *)((s8 *)list->elems + off);
-            Ui_DrawList(elem, &groups[elem->group], (UiDrawProc *)MenuDialog_DrawSprite, (s32)dlg);
+            Ui_DrawList(elem, &groups[elem->group], (UiDrawProc *)MenuDialog_DrawSprite, (sptr)dlg);
             i++;
             off += 0x40;
         } while (i < list->count);

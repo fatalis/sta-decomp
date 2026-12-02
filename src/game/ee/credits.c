@@ -8,7 +8,7 @@ s32 Credits_GetWorkSize(CreditsFile *file) {
     return vram + GsText_GetPacketSize(1, 0x100) + file->entry_count * sizeof(CreditsNode);
 }
 
-s32 Credits_Load(CreditsFile *file, s32 work) {
+s32 Credits_Load(CreditsFile *file, sptr work) {
     CreditsState *state;
     s32 i;
     u32 *res;
@@ -104,9 +104,9 @@ void Credits_Setup(void) {
 
     work_size = GsText_GetWorkSize(0);
     packet_size = GsText_GetPacketSize(1, 0x100);
-    GsText_Init((s32)Credits_Alloc(work_size, 1), 1, 0x100);
+    GsText_Init((sptr)Credits_Alloc(work_size, 1), 1, 0x100);
     GsText_SetFlag(1);
-    GsText_SetPacketBuf((s32)Credits_Alloc(packet_size, 1), packet_size);
+    GsText_SetPacketBuf((sptr)Credits_Alloc(packet_size, 1), packet_size);
     GsText_SetFont(credits_state.fonts[0]);
     sceGsSyncPath(0, 0);
     for (i = 0; i < 3; i++) {
@@ -175,7 +175,7 @@ CreditsNode *Credits_AllocNode(CreditsEntry *entry) {
 }
 
 void *Credits_Alloc(s32 size, s32 align) {
-    s32 ptr = credits_state.heap;
+    sptr ptr = credits_state.heap;
 
     if (align != 0) {
         ptr = AlignUpB(ptr, 0x10);

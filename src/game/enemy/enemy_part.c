@@ -87,8 +87,8 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
     bone = actor->part_defs[idx]->bone;
     inst = *actor->body->inst;
     stride = MDL_FRAME_SIZE(inst->bone_count);
-    cur_frame = (u8 *)((s32)inst->data + gs_dbuff_index * stride);
-    other_frame = (u8 *)((s32)inst->data + !gs_dbuff_index * stride);
+    cur_frame = (u8 *)((sptr)inst->data + gs_dbuff_index * stride);
+    other_frame = (u8 *)((sptr)inst->data + !gs_dbuff_index * stride);
     off = (bone + 1) * sizeof(MdlBone);
     flags = &((MdlFrame *)(cur_frame + off))->bones[0].flags;
     if (!flags->detached) {
@@ -115,7 +115,7 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         sceVu0CopyVector(&part->detach_rot.m[3], &vec_origin);
         sceVu0CopyVector(&part->unk_120, &vec_zero);
         sceVu0CopyVector(&part->detach_spin, &vec_origin);
-        sceVu0CopyMatrix(&((MdlFrame *)((s32)cur_frame + off))->bones[0].detached_parent, &mtx);
+        sceVu0CopyMatrix(&((MdlFrame *)((u8 *)cur_frame + off))->bones[0].detached_parent, &mtx);
         sceVu0CopyMatrix(&((MdlFrame *)other_bone)->bones[0].detached_parent, &mtx);
         sceVu0CopyVector(&velocity, &((MdlFrame *)cur_frame)->bones[*parent_ref].m.m[2]);
         sceVu0Normalize(&velocity, &velocity);

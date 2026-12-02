@@ -5,7 +5,7 @@
 #define __SWR 0x0008
 #define __SSTR 0x0200
 
-int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
+int vsnprintf(char *str, size_t size, const char *fmt, ee_va_list ap) {
     int ret;
     FILE f;
 
@@ -21,7 +21,7 @@ int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     return ret;
 }
 
-int _vsnprintf_r(struct _reent *ptr, char *str, unsigned int size, const char *fmt, char *ap) {
+int _vsnprintf_r(struct _reent *ptr, char *str, unsigned int size, const char *fmt, ee_va_list ap) {
     int ret;
     FILE f;
 
