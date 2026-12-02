@@ -3,6 +3,7 @@
 #define GAME_SAVE_H
 
 #include "common.h"
+#include "sdk/libmc.h"
 #include "game/ui_types.h"
 
 /* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
@@ -121,6 +122,28 @@ typedef struct SaveData {
     SaveChunk end_chunk; /* 0x7C00 "END_" */
 } SaveData;
 
+/* The memory card state of one port (save_cards[port]): what the last check, scan or request
+   found. dir is the game directory's listing; files / empty_files have a bit per file found
+   with data / empty (SaveSys_ClassifyEntry: 1 the directory, 2 icon.sys, 4 the icon, 8
+   SYSTEMDATA, 1 << (n + 4) GAMEDATAn). */
+typedef struct {
+    s32 unk_00;
+    s32 present; /* 0: no card (SaveSys_GetCardKind 1) */
+    s32 formatted; /* cleared by SaveSys_StepUnformat */
+    s32 dir_exists; /* the game directory was found */
+    s32 unk_10;
+    s32 free_clusters; /* Mc_GetFreeClusters */
+    s32 request; /* the SaveSys_Start* request: 2 read, 3 format, 5 load, 6 write */
+    s32 status; /* 2 busy, 1 failed, 0 done */
+    s32 dir_count; /* entries read into dir */
+    u8 pad_24[0x1C];
+    sceMcTblGetDir dir[14];
+    s32 files;
+    s32 empty_files;
+    u8 pad_3C8[0x38];
+} SaveCard;
+
+extern SaveCard save_cards[2];
 extern SaveData save_image_004A4980;
 extern SaveData *save_data_00201DC0;
 extern SaveMapData *save_map_00201DC4;

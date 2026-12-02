@@ -4,7 +4,6 @@
 #include "sdk/string.h"
 
 extern s32 save_system_start_sbss_002023DC;
-extern s32 save_system_step_bss_004BC380[];
 
 s32 save_system_step_sbss_002023E8;
 s32 save_system_step_sbss_002023E4;
@@ -52,7 +51,7 @@ s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s8 *arg3, s32 arg4) {
     s32 *var_4;
     s32 var_3;
     s32 *var_16;
-    s32 *var_3_2;
+    SaveCard *c;
 
     var_16 = (s32 *)(arg2);
     if (save_system_start_sbss_002023B8 != 0) {
@@ -79,21 +78,21 @@ s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s8 *arg3, s32 arg4) {
         var_4 = (s32 *)((u8 *)var_4 + 4);
     } while (var_3 > 0);
     var_4_2 = 0;
-    var_3_2 = (s32 *)(save_system_step_bss_004BC380);
+    c = save_cards;
     do {
-        M2C_FIELD(var_3_2, s32 *, 0) = 0;
-        M2C_FIELD(var_3_2, s32 *, 4) = 0;
+        c->unk_00 = 0;
+        c->present = 0;
         var_4_2 += 1;
-        M2C_FIELD(var_3_2, s32 *, 8) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0xC) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x10) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x14) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x18) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x1C) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x20) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x3C0) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x3C4) = 0;
-        var_3_2 = (s32 *)((u8 *)var_3_2 + 0x400);
+        c->formatted = 0;
+        c->dir_exists = 0;
+        c->unk_10 = 0;
+        c->free_clusters = 0;
+        c->request = 0;
+        c->status = 0;
+        c->dir_count = 0;
+        c->files = 0;
+        c->empty_files = 0;
+        c++;
     } while (var_4_2 < 2);
     save_system_step_sbss_002023D8 = 0;
     save_system_start_sbss_002023DC = 1;

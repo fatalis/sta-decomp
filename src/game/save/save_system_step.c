@@ -5,69 +5,6 @@
 #include "sdk/libmc.h"
 #include "game/save.h"
 
-typedef struct {
-    u8 p0[0x10];
-    s32 x10;
-    u8 p14[0xC];
-    u8 name[0x20];
-} E;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-    s32 x20;
-    u8 pad24[0x1C];
-    s8 x40[0x380];
-    s32 x3C0;
-    s32 x3C4;
-    u8 q[0x38];
-} S_SaveSys_StepScan;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-    s32 x20;
-    u8 pad[0x39C];
-    s32 x3C0;
-    s32 x3C4;
-    u8 q[0x38];
-} S_SaveSys_StepCheckSpace;
-
-typedef struct {
-    s32 x0[8];
-    s32 n;
-    u8 p24[0x1C];
-    E e[14];
-    u8 pad[0x40];
-} S_SaveSys_ClassifyEntry;
-
-typedef union {
-    s32 raw[0x200];
-    s32 a[1];
-    S_SaveSys_StepScan b[1];
-    S_SaveSys_StepCheckSpace c[1];
-    S_SaveSys_ClassifyEntry d[1];
-} U_gSaveSystemStepBss_004BC380;
-
-extern U_gSaveSystemStepBss_004BC380 save_system_step_bss_004BC380;
-extern s32 save_system_step_bss_004BC384[];
-extern s32 save_system_step_bss_004BC388[];
-extern s32 save_system_step_bss_004BC38C[];
-extern s32 save_system_step_bss_004BC394[];
-extern s32 save_system_step_bss_004BC39C[];
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .rodata */
 /* .bss */
@@ -75,7 +12,7 @@ u8 save_system_step_bss_004BCF40[0x3d0];
 u8 save_system_step_bss_004BCBC0[0x380];
 char D_004BCB80[0x40];
 /* .bss */
-U_gSaveSystemStepBss_004BC380 save_system_step_bss_004BC380;
+SaveCard save_cards[2];
 u8 save_system_step_bss_004BC360[0x20];
 s32 save_system_step_sbss_002023D8;
 s32 save_system_step_sbss_002023D4;
@@ -88,17 +25,12 @@ s32 save_system_step_sbss_002023BC;
 s32 save_system_start_sbss_002023B8;
 s32 save_system_step_sbss_002023B4;
 
-extern s32 D_004BC740[];
-extern s32 D_004BC3A0[];
-extern s32 save_system_step_bss_004BC390[];
-extern s32 D_004BC744[];
-
 void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb);
 
-#define FAIL()                                                                  \
-    {                                                                           \
-        save_system_step_sbss_002023D8 = -1;                                    \
-        save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1; \
+#define FAIL()                                                 \
+    {                                                          \
+        save_system_step_sbss_002023D8 = -1;                   \
+        save_cards[save_system_step_sbss_002023E4].status = 1; \
     }
 
 static inline s32 chk(s32 r) {
@@ -120,27 +52,25 @@ static inline void clean(void) {
     s32 d;
     s32 i;
     s32 n;
-    E *e;
+    sceMcTblGetDir *e;
 
     d = save_system_step_sbss_002023D4;
-    e = (E *)((u8 *)&save_system_step_bss_004BC380.a[save_system_step_sbss_002023E4 << 8] + 0x40);
-    n = D_004BC3A0[save_system_step_sbss_002023E4 << 8];
+    e = save_cards[save_system_step_sbss_002023E4].dir;
+    n = save_cards[save_system_step_sbss_002023E4].dir_count;
     for (i = 2; i < n; i++) {
         s32 c;
 
         len = strlen("GAMEDATA");
-        if (strncmp(e[i].name, "GAMEDATA", len) == 0) {
-            c = e[i].name[len] - '0';
+        if (strncmp((char *)e[i].EntryName, "GAMEDATA", len) == 0) {
+            c = e[i].EntryName[len] - '0';
             if (c == d) {
-                e[i].x10 = 0;
+                e[i].FileSizeByte = 0;
             }
         }
     }
     SaveSys_ClassifyEntry(save_system_step_sbss_002023E4,
-            (s32 *)((u8 *)&save_system_step_bss_004BC380.a[save_system_step_sbss_002023E4 << 8] +
-                    0x3C0),
-            (s32 *)((u8 *)&save_system_step_bss_004BC380.a[save_system_step_sbss_002023E4 << 8] +
-                    0x3C4));
+            &save_cards[save_system_step_sbss_002023E4].files,
+            &save_cards[save_system_step_sbss_002023E4].empty_files);
 }
 
 void SaveSys_StepSave(s32 arg0) {
@@ -157,32 +87,32 @@ void SaveSys_StepSave(s32 arg0) {
     case 1:
         r = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
         if (r < 0) {
-            save_system_step_bss_004BC384[save_system_step_sbss_002023E4 << 8] = 0;
-            save_system_step_bss_004BC388[save_system_step_sbss_002023E4 << 8] = 0;
+            save_cards[save_system_step_sbss_002023E4].present = 0;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         } else if (r == 2) {
-            save_system_step_bss_004BC384[save_system_step_sbss_002023E4 << 8] = 1;
-            save_system_step_bss_004BC388[save_system_step_sbss_002023E4 << 8] = 0;
+            save_cards[save_system_step_sbss_002023E4].present = 1;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         }
         if (r == 0) {
-            save_system_step_bss_004BC384[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].present = 1;
             r2 = Mc_GetState();
-            save_system_step_bss_004BC388[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].formatted = 1;
             switch (r2) {
             case 3:
-                save_system_step_bss_004BC388[save_system_step_sbss_002023E4 << 8] = 0;
+                save_cards[save_system_step_sbss_002023E4].formatted = 0;
                 break;
             }
         } else {
-            save_system_step_bss_004BC384[save_system_step_sbss_002023E4 << 8] = 0;
-            save_system_step_bss_004BC388[save_system_step_sbss_002023E4 << 8] = 0;
+            save_cards[save_system_step_sbss_002023E4].present = 0;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         }
-        e = *(volatile s32 *)&save_system_step_sbss_002023E4 << 8;
-        save_system_step_bss_004BC394[e] =
+        e = *(volatile s32 *)&save_system_step_sbss_002023E4;
+        save_cards[e].free_clusters =
                 Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_bss_004BC380.a[e] = 1;
-        if (save_system_step_bss_004BC388[e] == 0) {
+        save_cards[e].unk_00 = 1;
+        if (save_cards[e].formatted == 0) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[e] = 1;
+            save_cards[e].status = 1;
             return;
         }
         save_system_step_sbss_002023D8++;
@@ -196,7 +126,7 @@ void SaveSys_StepSave(s32 arg0) {
         break;
     case 3:
         r = Mc_GetResult() > 0;
-        save_system_step_bss_004BC38C[save_system_step_sbss_002023E4 << 8] = r;
+        save_cards[save_system_step_sbss_002023E4].dir_exists = r;
         if (r) {
             sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
             save_system_step_sbss_002023D8 = 8;
@@ -216,15 +146,13 @@ void SaveSys_StepSave(s32 arg0) {
             FAIL();
             return;
         }
-        save_system_step_bss_004BC38C[save_system_step_sbss_002023E4 << 8] = 1;
+        save_cards[save_system_step_sbss_002023E4].dir_exists = 1;
         sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
         save_system_step_sbss_002023D8++;
         break;
     case 5:
         if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE,
-                    (u8 *)&save_system_step_bss_004BC380.a[save_system_step_sbss_002023E4 << 8] +
-                            0x40)) == 2) {
+                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             FAIL();
             return;
         }
@@ -239,10 +167,9 @@ void SaveSys_StepSave(s32 arg0) {
             return;
         }
         e = save_system_step_sbss_002023E4;
-        D_004BC3A0[e << 8] = Mc_GetResult();
-        SaveSys_ClassifyEntry(e, &save_system_step_sbss_002023C0,
-                (s32 *)((u8 *)&save_system_step_bss_004BC380.a[e << 8] + 0x3C4));
-        D_004BC740[save_system_step_sbss_002023E4 << 8] = save_system_step_sbss_002023C0;
+        save_cards[e].dir_count = Mc_GetResult();
+        SaveSys_ClassifyEntry(e, &save_system_step_sbss_002023C0, &save_cards[e].empty_files);
+        save_cards[save_system_step_sbss_002023E4].files = save_system_step_sbss_002023C0;
         save_system_step_sbss_002023D8++;
     case 7:
         f4 = save_system_step_sbss_002023C0 & 4;
@@ -311,9 +238,7 @@ void SaveSys_StepSave(s32 arg0) {
         break;
     case 11:
         if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE,
-                    (u8 *)&save_system_step_bss_004BC380.a[save_system_step_sbss_002023E4 << 8] +
-                            0x40)) == 2) {
+                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             FAIL();
             return;
         }
@@ -337,11 +262,9 @@ void SaveSys_StepSave(s32 arg0) {
     case 13:
         f = Mc_GetState();
         e = save_system_step_sbss_002023E4;
-        save_system_step_bss_004BC394[e << 8] =
-                Mc_GetFreeClusters(e, save_system_step_sbss_002023E0);
-        D_004BC3A0[e << 8] = Mc_GetResult();
-        SaveSys_ClassifyEntry(e, (s32 *)((u8 *)&save_system_step_bss_004BC380.a[e << 8] + 0x3C0),
-                (s32 *)((u8 *)&save_system_step_bss_004BC380.a[e << 8] + 0x3C4));
+        save_cards[e].free_clusters = Mc_GetFreeClusters(e, save_system_step_sbss_002023E0);
+        save_cards[e].dir_count = Mc_GetResult();
+        SaveSys_ClassifyEntry(e, &save_cards[e].files, &save_cards[e].empty_files);
         if (f == 0x64) {
             clean();
             FAIL();
@@ -352,7 +275,7 @@ void SaveSys_StepSave(s32 arg0) {
             FAIL();
             return;
         }
-        save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 0;
+        save_cards[save_system_step_sbss_002023E4].status = 0;
         save_system_step_sbss_002023D8 = -1;
         break;
     }
@@ -371,6 +294,15 @@ static inline s32 retry(s32 r) {
     save_system_step_sbss_002023B4 = 0;
     return 0;
 }
+
+/* SaveSys_StepLoad only matches reading save_cards through word arrays of its members,
+   indexed by port << 8 (the card's offset in words). */
+extern s32 save_system_step_bss_004BC384[];
+extern s32 save_system_step_bss_004BC388[];
+extern s32 save_system_step_bss_004BC394[];
+extern s32 save_system_step_bss_004BC39C[];
+extern s32 save_system_step_bss_004BC3A0[];
+extern s32 save_system_step_bss_004BC740[];
 
 void SaveSys_StepLoad(s32 arg0) {
     s32 r;
@@ -404,7 +336,7 @@ void SaveSys_StepLoad(s32 arg0) {
         }
         save_system_step_bss_004BC394[t] =
                 Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_bss_004BC380.a[t] = 1;
+        ((s32 *)save_cards)[t] = 1;
         if (*(s32 *)((s32)save_system_step_bss_004BC388 + t * 4) == 0) {
             save_system_step_sbss_002023D8 = -1;
             save_system_step_bss_004BC39C[t] = 1;
@@ -416,34 +348,31 @@ void SaveSys_StepLoad(s32 arg0) {
         if (retry(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
                     "BISLPS-25217", 0, 0xE, save_system_step_bss_004BCBC0)) == 2) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
         }
         break;
     case 3:
         r = Mc_GetResult() > 0;
-        save_system_step_bss_004BC38C[save_system_step_sbss_002023E4 << 8] = r;
+        save_cards[save_system_step_sbss_002023E4].dir_exists = r;
         sprintf(D_004BCB80, "/%s/*", "BISLPS-25217", r);
         save_system_step_sbss_002023D8++;
         break;
     case 4:
         if (retry(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE,
-                    (s32 *)((s32)&save_system_step_bss_004BC380
-                                    .a[save_system_step_sbss_002023E4 << 8] +
-                            0x40))) == 2) {
+                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
         }
         break;
     case 5:
         Mc_GetState();
         i = save_system_step_sbss_002023E4;
         t = i << 8;
-        D_004BC3A0[t] = Mc_GetResult();
+        save_system_step_bss_004BC3A0[t] = Mc_GetResult();
         SaveSys_ClassifyEntry(i, &save_system_step_sbss_002023BC,
-                (s32 *)((s32)&save_system_step_bss_004BC380.a[t] + 0x3C4));
+                (s32 *)((s32) & ((s32 *)save_cards)[t] + 0x3C4));
         t = save_system_step_sbss_002023E4 << 8;
-        D_004BC740[t] = save_system_step_sbss_002023BC;
+        save_system_step_bss_004BC740[t] = save_system_step_sbss_002023BC;
         if ((save_system_step_sbss_002023D4 < 0
                             ? (save_system_step_sbss_002023BC & 8) != 0
                             : (save_system_step_sbss_002023BC &
@@ -467,14 +396,14 @@ void SaveSys_StepLoad(s32 arg0) {
                     save_system_step_sbss_002023E0, (s32)D_004BCB80,
                     save_system_start_sbss_002023D0, r)) == 2) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
         }
         break;
     case 7:
         r = Mc_GetState();
         if (r == 0x64) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
         } else if (r == 1) {
             t = save_system_step_sbss_002023E4 << 8;
             save_system_step_bss_004BC384[t] = 0;
@@ -482,9 +411,9 @@ void SaveSys_StepLoad(s32 arg0) {
             save_system_step_bss_004BC39C[t] = 1;
         } else if (arg0 != 0) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
         } else {
-            save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 << 8] = 0;
+            save_cards[save_system_step_sbss_002023E4].status = 0;
             save_system_step_sbss_002023D8 = -1;
         }
         break;
@@ -502,26 +431,26 @@ void SaveSys_StepScan(s32 unused0) {
         break;
     case 1:
         r = Mc_GetState();
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x4 = 1;
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x8 = 1;
+        save_cards[save_system_step_sbss_002023E4].present = 1;
+        save_cards[save_system_step_sbss_002023E4].formatted = 1;
         switch (r) {
         case 3:
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x8 = 0;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         }
         r = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
         if (r < 0) {
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x4 = 0;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x8 = 0;
+            save_cards[save_system_step_sbss_002023E4].present = 0;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         } else if (r == 2) {
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x4 = 1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x8 = 0;
+            save_cards[save_system_step_sbss_002023E4].present = 1;
+            save_cards[save_system_step_sbss_002023E4].formatted = 0;
         }
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x14 =
+        save_cards[save_system_step_sbss_002023E4].free_clusters =
                 Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x0 = 1;
-        if (save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x8 == 0) {
+        save_cards[save_system_step_sbss_002023E4].unk_00 = 1;
+        if (save_cards[save_system_step_sbss_002023E4].formatted == 0) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x1C = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
             break;
         }
         Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, "BISLPS-25217",
@@ -531,35 +460,35 @@ void SaveSys_StepScan(s32 unused0) {
     case 2:
         if (Mc_GetState() == 0x64) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x1C = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
             break;
         }
         c = Mc_GetResult() > 0;
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].xC = c;
+        save_cards[save_system_step_sbss_002023E4].dir_exists = c;
         if (c == 0) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x10 = 1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x1C = 0;
+            save_cards[save_system_step_sbss_002023E4].unk_10 = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 0;
             break;
         }
         sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
         Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, D_004BCB80, 0,
-                0xE, save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x40);
+                0xE, save_cards[save_system_step_sbss_002023E4].dir);
         save_system_step_sbss_002023D8++;
         break;
     case 3:
         if (Mc_GetState() == 0x64) {
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x1C = 1;
+            save_cards[save_system_step_sbss_002023E4].status = 1;
             break;
         }
         r = Mc_GetResult();
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x20 = r;
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x10 = 1;
+        save_cards[save_system_step_sbss_002023E4].dir_count = r;
+        save_cards[save_system_step_sbss_002023E4].unk_10 = 1;
         SaveSys_ClassifyEntry(save_system_step_sbss_002023E4,
-                &save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x3C0,
-                &save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x3C4);
-        save_system_step_bss_004BC380.b[save_system_step_sbss_002023E4].x1C = 0;
+                &save_cards[save_system_step_sbss_002023E4].files,
+                &save_cards[save_system_step_sbss_002023E4].empty_files);
+        save_cards[save_system_step_sbss_002023E4].status = 0;
         save_system_step_sbss_002023D8 = -1;
         break;
     }
@@ -576,26 +505,26 @@ void SaveSys_StepCheckSpace(s32 unused0) {
     case 1:
         r = Mc_GetState();
         if (r == 1) {
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x4 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x8 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x10 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x20 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x3C0 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x3C4 = 0;
+            save_cards[save_system_step_sbss_002023E8].present = 0;
+            save_cards[save_system_step_sbss_002023E8].formatted = 0;
+            save_cards[save_system_step_sbss_002023E8].unk_10 = 0;
+            save_cards[save_system_step_sbss_002023E8].dir_count = 0;
+            save_cards[save_system_step_sbss_002023E8].files = 0;
+            save_cards[save_system_step_sbss_002023E8].empty_files = 0;
         } else if (r == 3 || r == 4 || r == 0x15) {
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x4 = 1;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x8 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x10 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x20 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x3C0 = 0;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x3C4 = 0;
+            save_cards[save_system_step_sbss_002023E8].present = 1;
+            save_cards[save_system_step_sbss_002023E8].formatted = 0;
+            save_cards[save_system_step_sbss_002023E8].unk_10 = 0;
+            save_cards[save_system_step_sbss_002023E8].dir_count = 0;
+            save_cards[save_system_step_sbss_002023E8].files = 0;
+            save_cards[save_system_step_sbss_002023E8].empty_files = 0;
         } else {
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x4 = 1;
-            save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x8 = 1;
+            save_cards[save_system_step_sbss_002023E8].present = 1;
+            save_cards[save_system_step_sbss_002023E8].formatted = 1;
         }
-        save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x14 =
+        save_cards[save_system_step_sbss_002023E8].free_clusters =
                 Mc_GetFreeClusters(save_system_step_sbss_002023E8, save_system_step_sbss_002023E0);
-        save_system_step_bss_004BC380.c[save_system_step_sbss_002023E8].x0 = 1;
+        save_cards[save_system_step_sbss_002023E8].unk_00 = 1;
         save_system_step_sbss_002023D8 = -1;
         save_system_step_sbss_002023E8 = !(save_system_step_sbss_002023E8 != 0);
         break;
@@ -615,13 +544,13 @@ void SaveSys_StepUnformat(s32 unused0) {
     case 1:
         sp1C = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
         if (sp1C < 0) {
-            temp_11 = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[temp_11] = 0;
-            save_system_step_bss_004BC388[temp_11] = 0;
-            save_system_step_bss_004BC380.a[temp_11] = 0;
-            save_system_step_bss_004BC390[temp_11] = 0;
-            save_system_step_bss_004BC394[temp_11] = -1;
-            save_system_step_bss_004BC39C[temp_11] = 1;
+            temp_11 = save_system_step_sbss_002023E4;
+            save_cards[temp_11].present = 0;
+            save_cards[temp_11].formatted = 0;
+            save_cards[temp_11].unk_00 = 0;
+            save_cards[temp_11].unk_10 = 0;
+            save_cards[temp_11].free_clusters = -1;
+            save_cards[temp_11].status = 1;
             save_system_step_sbss_002023D8 = -1;
             break;
         }
@@ -630,14 +559,14 @@ void SaveSys_StepUnformat(s32 unused0) {
         save_system_step_sbss_002023D8 += 1;
         break;
     case 2:
-        temp_12 = save_system_step_sbss_002023E4 << 8;
-        save_system_step_bss_004BC384[temp_12] = 1;
-        save_system_step_bss_004BC388[temp_12] = 0;
-        save_system_step_bss_004BC390[temp_12] = 0;
-        D_004BC3A0[temp_12] = 0;
-        D_004BC740[temp_12] = 0;
-        D_004BC744[temp_12] = 0;
-        save_system_step_bss_004BC39C[temp_12] = 0;
+        temp_12 = save_system_step_sbss_002023E4;
+        save_cards[temp_12].present = 1;
+        save_cards[temp_12].formatted = 0;
+        save_cards[temp_12].unk_10 = 0;
+        save_cards[temp_12].dir_count = 0;
+        save_cards[temp_12].files = 0;
+        save_cards[temp_12].empty_files = 0;
+        save_cards[temp_12].status = 0;
         save_system_step_sbss_002023D8 = -1;
         break;
     }
@@ -661,26 +590,26 @@ void SaveSys_StepCheckCard(s32 unused0) {
             }
             break;
         default:
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 0;
-            save_system_step_bss_004BC388[t] = 0;
-            save_system_step_bss_004BC380.a[t] = 0;
-            save_system_step_bss_004BC390[t] = 0;
-            save_system_step_bss_004BC394[t] = -1;
-            save_system_step_bss_004BC39C[t] = 1;
+            t = save_system_step_sbss_002023E4;
+            save_cards[t].present = 0;
+            save_cards[t].formatted = 0;
+            save_cards[t].unk_00 = 0;
+            save_cards[t].unk_10 = 0;
+            save_cards[t].free_clusters = -1;
+            save_cards[t].status = 1;
             save_system_step_sbss_002023D8 = -1;
             break;
         }
         break;
     case 2:
         if (Mc_GetCardStatus(save_system_step_sbss_002023E4, 0) < 0) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 0;
-            save_system_step_bss_004BC388[t] = 0;
-            save_system_step_bss_004BC380.a[t] = 0;
-            save_system_step_bss_004BC390[t] = 0;
-            save_system_step_bss_004BC394[t] = -1;
-            save_system_step_bss_004BC39C[t] = 1;
+            t = save_system_step_sbss_002023E4;
+            save_cards[t].present = 0;
+            save_cards[t].formatted = 0;
+            save_cards[t].unk_00 = 0;
+            save_cards[t].unk_10 = 0;
+            save_cards[t].free_clusters = -1;
+            save_cards[t].status = 1;
             save_system_step_sbss_002023D8 = -1;
             break;
         }
@@ -690,21 +619,21 @@ void SaveSys_StepCheckCard(s32 unused0) {
     case 3:
         r = Mc_GetState();
         if (r == 0x32) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC388[t] = 0;
+            t = save_system_step_sbss_002023E4;
+            save_cards[t].formatted = 0;
             save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[t] = 1;
+            save_cards[t].status = 1;
         } else if (r != 0x33) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC380.a[t] = 1;
-            save_system_step_bss_004BC384[t] = 1;
-            save_system_step_bss_004BC388[t] = 1;
-            save_system_step_bss_004BC38C[t] = 0;
-            save_system_step_bss_004BC390[t] = 1;
-            save_system_step_bss_004BC39C[t] = 0;
-            D_004BC3A0[t] = 0;
-            D_004BC740[t] = 0;
-            D_004BC744[t] = 0;
+            t = save_system_step_sbss_002023E4;
+            save_cards[t].unk_00 = 1;
+            save_cards[t].present = 1;
+            save_cards[t].formatted = 1;
+            save_cards[t].dir_exists = 0;
+            save_cards[t].unk_10 = 1;
+            save_cards[t].status = 0;
+            save_cards[t].dir_count = 0;
+            save_cards[t].files = 0;
+            save_cards[t].empty_files = 0;
             save_system_step_sbss_002023D8 = -1;
         }
         break;
@@ -721,7 +650,7 @@ s32 SaveSys_SetPort(s32 a) {
     if (a < 0 || a > 1) {
         return 0;
     }
-    t = save_system_step_bss_004BC39C[save_system_step_sbss_002023E4 * 256];
+    t = save_cards[save_system_step_sbss_002023E4].status;
     if (t == 2) {
         return 0;
     }
@@ -740,28 +669,28 @@ void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
 
     i = 2;
     a = 0;
-    n = save_system_step_bss_004BC380.d[idx].n;
+    n = save_cards[idx].dir_count;
     b = 0;
     for (; i < n; i++) {
-        z = save_system_step_bss_004BC380.d[idx].e[i].x10 == 0;
-        if (strcmp((char *)save_system_step_bss_004BC380.d[idx].e[i].name, "BISLPS-25217") == 0) {
+        z = save_cards[idx].dir[i].FileSizeByte == 0;
+        if (strcmp(save_cards[idx].dir[i].EntryName, "BISLPS-25217") == 0) {
             a |= 1;
         }
-        if (strcmp((char *)save_system_step_bss_004BC380.d[idx].e[i].name, "icon.sys") == 0) {
+        if (strcmp(save_cards[idx].dir[i].EntryName, "icon.sys") == 0) {
             if (z) {
                 b |= 2;
             } else {
                 a |= 2;
             }
         }
-        if (strcmp((char *)save_system_step_bss_004BC380.d[idx].e[i].name, "sta_abyss.ico") == 0) {
+        if (strcmp(save_cards[idx].dir[i].EntryName, "sta_abyss.ico") == 0) {
             if (z) {
                 b |= 4;
             } else {
                 a |= 4;
             }
         }
-        if (strcmp((char *)save_system_step_bss_004BC380.d[idx].e[i].name, "SYSTEMDATA") == 0) {
+        if (strcmp(save_cards[idx].dir[i].EntryName, "SYSTEMDATA") == 0) {
             if (z) {
                 b |= 8;
             } else {
@@ -769,8 +698,8 @@ void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
             }
         }
         len = strlen("GAMEDATA");
-        if (strncmp((char *)save_system_step_bss_004BC380.d[idx].e[i].name, "GAMEDATA", len) == 0) {
-            c = save_system_step_bss_004BC380.d[idx].e[i].name[len] - '0';
+        if (strncmp(save_cards[idx].dir[i].EntryName, "GAMEDATA", len) == 0) {
+            c = save_cards[idx].dir[i].EntryName[len] - '0';
             if (z) {
                 b |= 1 << (c + 4);
             } else {

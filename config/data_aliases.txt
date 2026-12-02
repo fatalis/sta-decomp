@@ -190,7 +190,6 @@ D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 D_004BABC8 = shop_menu_bss_004BABB0 + 0x18;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
-D_004BC744 = save_system_step_bss_004BC380 + 0x3C4;
 /* sbss */
 D_0020212F = option_sbss_0020212C + 0x3;
 D_00202352 = credits_sbss_00202350 + 0x2;
@@ -267,15 +266,7 @@ hud_draw_data_001F307C = hud_draw_data_001F3070 + 0xC;
 bgm_bss_004B9FA4 = bgm_bss_004B9FA0 + 0x4;
 bgm_bss_004B9FA8 = bgm_bss_004B9FA0 + 0x8;
 bgm_bss_004B9FAC = bgm_bss_004B9FA0 + 0xC;
-/* save_system_step_bss_004BC380 */
-save_system_step_bss_004BC384 = save_system_step_bss_004BC380 + 0x4;
-save_system_step_bss_004BC388 = save_system_step_bss_004BC380 + 0x8;
-save_system_step_bss_004BC38C = save_system_step_bss_004BC380 + 0xC;
-save_system_step_bss_004BC390 = save_system_step_bss_004BC380 + 0x10;
-save_system_step_bss_004BC394 = save_system_step_bss_004BC380 + 0x14;
-save_system_step_bss_004BC39C = save_system_step_bss_004BC380 + 0x1C;
-D_004BC3A0 = save_system_step_bss_004BC380 + 0x20;
-D_004BC740 = save_system_step_bss_004BC380 + 0x3C0;
+/* save_cards */
 /* menu_bss_00317230 */
 map_command_bss_00317238 = menu_bss_00317230 + 0x8;
 player_bss_0031723C = menu_bss_00317230 + 0xC;
@@ -554,3 +545,10 @@ ui_gauge_bss_004869B4 = ui_anims + 0x24;
 D_004869B8 = ui_anims + 0x28;
 ui_gauge_bss_004869D0 = ui_anims + 0x40;
 D_004869D4 = ui_anims + 0x44;
+/* save_cards words SaveSys_StepLoad reads (see save_system_step.c) */
+save_system_step_bss_004BC384 = save_cards + 0x4;
+save_system_step_bss_004BC388 = save_cards + 0x8;
+save_system_step_bss_004BC394 = save_cards + 0x14;
+save_system_step_bss_004BC39C = save_cards + 0x1C;
+save_system_step_bss_004BC3A0 = save_cards + 0x20;
+save_system_step_bss_004BC740 = save_cards + 0x3C0;
