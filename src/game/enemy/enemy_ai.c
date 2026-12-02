@@ -84,7 +84,7 @@ void Enemy_InitState(Actor *a0) {
     p->unk_2_0 = 0;
     p->unk_2_1 = 0;
     p->unk_2_2 = 0;
-    p->unk_2_3 = 0;
+    p->removed = 0;
     p->unk_2_4 = 0;
     p->unk_2_6 = (Enemy_GetMoveParams(a0)->unk_1C_0 == 2) ? 3 : 0;
     p->unk_3_0 = 0;

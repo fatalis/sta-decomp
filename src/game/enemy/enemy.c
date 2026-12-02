@@ -61,7 +61,7 @@ void Enemy_UpdateDeath(Actor *a, f32 dt) {
     f32 t;
 
     if (a->enemy.unk_3_3) {
-        a->enemy.unk_2_3 = 1;
+        a->enemy.removed = 1;
     }
     if (a->enemy.unk_3_2) {
         t = a->enemy.unk_08[2];
@@ -265,7 +265,7 @@ s32 Enemy_CanAct(Actor *arg0) {
     if ((arg0->enemy.unk_3_3) != 0) {
         return 0;
     }
-    if ((arg0->enemy.unk_2_3) != 0) {
+    if ((arg0->enemy.removed) != 0) {
         return 0;
     }
     if ((arg0->enemy.unk_6_5) != 0) {
@@ -486,8 +486,8 @@ u64 Enemy_Get5B3b2(Actor *arg0) {
     return arg0->enemy.unk_3_2;
 }
 
-u64 Enemy_Get5B2b3(Actor *arg0) {
-    return arg0->enemy.unk_2_3;
+u64 Enemy_IsRemoved(Actor *arg0) {
+    return arg0->enemy.removed;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */

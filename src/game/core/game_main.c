@@ -730,7 +730,7 @@ static void Game_StartSession(s32 arg0) {
     if (game_main_sbss_00201EA4 == 0) {
         Save_StartNewGame(game_main_sdata_00201C34);
     } else {
-        arg0 = Save_GetByte2F();
+        arg0 = Save_GetLocation();
     }
     Loading_Loop(arg0);
     v = Option_GetBgmVolume() * 2;
@@ -1071,12 +1071,12 @@ void Game_RequestMode12B(void) {
     game_request_sbss_00201E9C = 0;
 }
 
-s32 Game_IsNotFlag19A790(void) {
+s32 Game_IsHudShown(void) {
     return !Hud_IsHidden();
 }
 
 s32 Game_TryRequestEvent(s32 arg0) {
-    if (game_settings.unk_43_4 && (Player_GetHpS16() <= 0) && (arg0 != 0x28)) {
+    if (game_settings.unk_43_4 && (Player_GetHp() <= 0) && (arg0 != 0x28)) {
         return 0;
     }
     if (game_request_sbss_00201EA0 != 0) {

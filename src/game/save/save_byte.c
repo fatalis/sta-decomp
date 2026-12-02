@@ -6,7 +6,7 @@ s32 Save_GetByte2E(void) {
     return save_data_00201DC0->player.summary.unk_E;
 }
 
-u8 Save_GetByte2F(void) {
+u8 Save_GetLocation(void) {
     return save_data_00201DC0->player.summary.location;
 }
 

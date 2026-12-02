@@ -451,7 +451,7 @@ typedef struct EnemyState {
             u8 unk_2_0 : 1;
             u8 unk_2_1 : 1;
             u8 unk_2_2 : 1;
-            u8 unk_2_3 : 1;
+            u8 removed : 1;
             u8 unk_2_4 : 1;
             u8 unk_2_5 : 1;
             u8 unk_2_6 : 2;

@@ -616,7 +616,7 @@ void Gfx_KickFrame(void) {
     t.w[1] = (u32)&sound_emitter_bss_002F16C0;
     t.w[3] = 0x6C040010;
     p[1] = t.q;
-    if (!Game_IsNotFlag19A790()) {
+    if (!Game_IsHudShown()) {
         gs_packet_sbss_00201F30 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F30 <= 1.0f)) {
@@ -631,7 +631,7 @@ void Gfx_KickFrame(void) {
     t.w[1] = (u32)gs_packet_bss_002F1120;
     t.w[3] = 0x6C01005B;
     p[2] = t.q;
-    if (!Game_IsNotFlag19A790()) {
+    if (!Game_IsHudShown()) {
         gs_packet_sbss_00201F34 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F34 <= 1.0f)) {

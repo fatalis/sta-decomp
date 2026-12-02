@@ -198,7 +198,7 @@ void SaveSys_StepSave(s32 arg0);
 s32 SaveSys_Update(void);
 void Save_ApplyLoaded(void);
 s32 Save_GetByte2E(void);
-u8 Save_GetByte2F(void);
+u8 Save_GetLocation(void);
 void Save_BuildGame(SaveData *b);
 void Save_InitNewGame(void);
 s32 MapState_GetWord(s32 arg0, s16 arg1);

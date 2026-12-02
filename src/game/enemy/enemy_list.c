@@ -82,7 +82,8 @@ Actor *ActorList_Next(s32 *it) {
     while (i < 0x81) {
         o = enemy_list_bss_004A4570.handles[0x80 - i];
         i++;
-        if (o != 0 && (*o)->unk_5A0_0 && (*o)->unk_5A0_2 && (u8)Enemy_Get5B2b3((void *)(*o)) == 0) {
+        if (o != 0 && (*o)->unk_5A0_0 && (*o)->unk_5A0_2 &&
+                (u8)Enemy_IsRemoved((void *)(*o)) == 0) {
             r = *o;
             break;
         }

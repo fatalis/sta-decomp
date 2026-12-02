@@ -533,7 +533,7 @@ void Dma_SprClear(void *dst, u32 size);
 void Dma_SprCopy(void *dst, const void *src, u32 qwc);
 void Dma_SprInit(void);
 s32 Frame_IncCounter(void);
-s32 Game_IsNotFlag19A790(void);
+s32 Game_IsHudShown(void);
 void Game_RequestExit(int out);
 void Game_RequestMode12A(void);
 void Game_RequestMode12B(void);

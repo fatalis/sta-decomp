@@ -4187,7 +4187,7 @@ s32 Player_IsBusy(void) {
     return Game_GetBusy() != 0;
 }
 
-s16 Player_GetHpS16(void) {
+s16 Player_GetHp(void) {
     ActorCtl *t;
 
     if (player_sbss_002022E4 == NULL) {

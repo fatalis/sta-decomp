@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 135 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 274 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 705 |
-| 0 | best guess from shape and callees | 1109 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 138 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 275 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 704 |
+| 0 | best guess from shape and callees | 1106 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -225,6 +225,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00195BE0` | `ItemSort_GetCount` -> `ItemSort_GetItem`, 0 -> 2 | returns the i-th s16 of menu/itemsort.tbl, which every caller uses as an item id (Inventory_GetEntry, the item definitions) |
 | 2026-12-01 | `0019D4A0` | `DbItem_FindA` -> `DbItem_GetText`, 1 -> 2 | DbTable_GetText of menu/dbitem.txm: the item description the shop and the databook item page show |
 | 2026-12-01 | `0019D510` | `DbItem_Find` -> `DbItem_GetName`, 1 -> 2 | DbTable_GetName of menu/dbitem.txm: the label of the item lists (UiAnimList.lookup) and the item named in shop notices |
+| 2026-12-02 | `0012C0E0` | `Game_IsNotFlag19A790` -> `Game_IsHudShown`, 0 -> 3 | returns !Hud_IsHidden() |
+| 2026-12-02 | `001AA750` | `Save_GetByte2F` -> `Save_GetLocation`, 0 -> 3 | returns save_data->player.summary.location |
+| 2026-12-02 | `001C99C0` | `Player_GetHpS16` -> `Player_GetHp`, 0 -> 3 | returns the player's status summary hp (0 without a player) |
+| 2026-12-02 | `0013E830` | `Enemy_Get5B2b3` -> `Enemy_IsRemoved`, 1 -> 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
 
 ## Functions
 
@@ -264,7 +268,7 @@ A certainty change without a rename is logged the same way.
 | `0012C070` | Game_RequestExit | 0 |  |
 | `0012C0A0` | Game_RequestMode12A | 0 |  |
 | `0012C0C0` | Game_RequestMode12B | 0 |  |
-| `0012C0E0` | Game_IsNotFlag19A790 | 0 |  |
+| `0012C0E0` | Game_IsHudShown | 3 | returns !Hud_IsHidden() |
 | `0012C110` | Game_TryRequestEvent | 0 |  |
 | `0012C1A0` | Snd_LoadBankWrap | 1 |  |
 | `0012C1B0` | Snd_CountActiveVoices | 1 |  |
@@ -489,7 +493,7 @@ A certainty change without a rename is logged the same way.
 | `0013E7C0` | Enemy_Set5B3b3 | 1 |  |
 | `0013E7E0` | Enemy_SetStateResetTimer | 1 |  |
 | `0013E820` | Enemy_Get5B3b2 | 1 |  |
-| `0013E830` | Enemy_Get5B2b3 | 1 |  |
+| `0013E830` | Enemy_IsRemoved | 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
 | `0013E840` | Enemy_Set5B2b2 | 1 |  |
 | `0013E860` | Enemy_Set5B2b1 | 1 |  |
 | `0013E880` | Enemy_Get5B2b1 | 1 |  |
@@ -1730,7 +1734,7 @@ A certainty change without a rename is logged the same way.
 | `001AA6D0` | Inventory_GetSlotCount | 0 |  |
 | `001AA700` | Player_SetStatByte | 0 |  |
 | `001AA740` | Save_GetByte2E | 0 |  |
-| `001AA750` | Save_GetByte2F | 0 |  |
+| `001AA750` | Save_GetLocation | 3 | returns save_data->player.summary.location |
 | `001AA760` | Save_InitNewGame | 1 |  |
 | `001AAAE0` | Save_BuildGame | 1 |  |
 | `001AB0A0` | Save_BuildOptions | 1 |  |
@@ -1964,7 +1968,7 @@ A certainty change without a rename is logged the same way.
 | `001C96F0` | Player_LoadStartPos | 0 |  |
 | `001C9830` | Player_UpdateFrame | 0 |  |
 | `001C99A0` | Player_IsBusy | 0 |  |
-| `001C99C0` | Player_GetHpS16 | 0 |  |
+| `001C99C0` | Player_GetHp | 3 | returns the player's status summary hp (0 without a player) |
 | `001C9A20` | Player_IsCrouching | 0 |  |
 | `001C9A80` | Player_IsMoving | 0 |  |
 | `001C9AE0` | Player_IsActionLocked | 0 |  |

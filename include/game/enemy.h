@@ -204,7 +204,7 @@ s32 EnemyType_LoadTable(struct MemPool *pool);
 EnemyType *EnemyType_Get(s32 id);
 s32 Enemy_CanAct(Actor *arg0);
 void Enemy_Destroy(s32 a0_in);
-u64 Enemy_Get5B2b3(Actor *arg0);
+u64 Enemy_IsRemoved(Actor *arg0);
 u64 Enemy_Get5B5b4w2(Actor *arg0);
 u64 Enemy_Get5B6b5(Actor *arg0);
 u64 Enemy_Get5B7b7(Actor *arg0);

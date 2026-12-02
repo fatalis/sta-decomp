@@ -514,7 +514,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *o) {
             continue;
         }
         if (a->unk_5A0_0 && a->unk_5A0_2) {
-            if ((u8)Enemy_Get5B2b3(a) == 1) {
+            if ((u8)Enemy_IsRemoved(a) == 1) {
                 Enemy_Despawn(a);
                 if (!e2->flags.uncounted && o->unk_A8) {
                     o->unk_A8--;
