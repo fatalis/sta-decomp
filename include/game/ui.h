@@ -402,7 +402,7 @@ extern UiAnimDraw title_menu_draw;
 extern Vec title_logo_rect;
 extern MenuDialog title_card_dialog;
 extern Mtx2 ui_proc_draw_icon_identity;
-extern Mtx2 ui_draw_elem_data_001F2790;
+extern Mtx2 ui_gauge_data_001F2790;
 extern ImageSlot *item_image_small_slots[];
 extern UiColor ui_image_color;
 extern UiSprite ui_image_sprite;

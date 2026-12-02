@@ -214,7 +214,7 @@ s32 Mc_StepGetDir(void) {
     return 0;
 }
 
-const s32 mc_step_write_checked_rodata_001FDE58[0x2] = { 0, 0 };
+const s32 mc_rodata_001FDE58[0x2] = { 0, 0 };
 
 s32 Mc_StepWriteChecked(void) {
     u8 *source;

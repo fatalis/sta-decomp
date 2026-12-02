@@ -90,7 +90,7 @@ void Ui_DrawElem(UiElem *elem, UiSpriteGroup *group) {
             pos[2] = scaled_right + elem->ofs_x;
             pos[3] = scaled_bottom + elem->ofs_y;
         }
-        identity = ui_draw_elem_data_001F2790;
+        identity = ui_gauge_data_001F2790;
         Mtx2_Rotate(&rotation, elem->angle);
         Mtx2_Mul(&transform, &identity, &rotation);
         transform.x = elem->x;
@@ -110,11 +110,11 @@ Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s8 *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
-Mtx2 menu_proc_draw_weight_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 item_image_small_ids[0xc] = { -0x1 };
 
 void Ui_DrawSideArrows(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
@@ -610,7 +610,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
     ItemDefinition *item;
     s32 k;
 
-    m = menu_proc_draw_item_stats_data_001F2720;
+    m = ui_gauge_data_001F2720;
     if (mode < 600) {
         m.x = s->x;
         m.y = s->y;
@@ -1162,7 +1162,7 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
     s32 level;
     UiSprite *sprite;
 
-    m = menu_proc_draw_weight_data_001F26B0;
+    m = ui_gauge_data_001F26B0;
     if (mode < 300) {
         m.x = s->x;
         m.y = s->y;
@@ -1464,7 +1464,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
     }
 }
 
-Mtx2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 ui_item_image_id = -1;
 s32 ui_char_image_id = -1;
 s32 ui_area_image_id = -1;
