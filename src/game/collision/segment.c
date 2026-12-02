@@ -1,90 +1,90 @@
 #include "game/collision.h"
 #include "sdk/libvu0.h"
 
-void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
-    Vec spF0;
-    Vec spE0;
-    Vec spD0;
-    Vec spC0;
-    Vec spB0;
-    Vec spA0;
-    Vec sp90;
-    Vec sp80;
-    Vec sp70;
-    Vec sp60;
-    f32 d12, a, b, det, d;
+void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *seg2) {
+    Vec delta;
+    Vec pt1;
+    Vec pt2;
+    Vec sep;
+    Vec along1;
+    Vec along2;
+    Vec rel1;
+    Vec along1b;
+    Vec rel2;
+    Vec along2b;
+    f32 dir_dot, proj1, proj2, det, proj;
     f32 t1, t2;
     u8 flags;
 
-    sceVu0SubVector(&spF0, arg2->p, arg1->p);
-    d12 = sceVu0InnerProduct(arg1->d, arg2->d);
-    a = sceVu0InnerProduct(&spF0, arg1->d);
-    b = sceVu0InnerProduct(&spF0, arg2->d);
-    det = 1.0f - d12 * d12;
+    sceVu0SubVector(&delta, seg2->p, seg1->p);
+    dir_dot = sceVu0InnerProduct(seg1->d, seg2->d);
+    proj1 = sceVu0InnerProduct(&delta, seg1->d);
+    proj2 = sceVu0InnerProduct(&delta, seg2->d);
+    det = 1.0f - dir_dot * dir_dot;
     flags = 0;
-    t1 = (a - d12 * b) / det;
-    t2 = (d12 * a - b) / det;
-    arg0->t1 = t1 / arg1->d[3];
-    arg0->t2 = t2 / arg2->d[3];
-    arg0->hit = 0;
+    t1 = (proj1 - dir_dot * proj2) / det;
+    t2 = (dir_dot * proj1 - proj2) / det;
+    out->t1 = t1 / seg1->d[3];
+    out->t2 = t2 / seg2->d[3];
+    out->hit = 0;
     if (t1 < 0.0f) {
         flags |= 1;
         t1 = 0.0f;
-    } else if (!(t1 <= arg1->d[3])) {
+    } else if (!(t1 <= seg1->d[3])) {
         flags |= 2;
-        t1 = arg1->d[3];
+        t1 = seg1->d[3];
     }
     if (t2 < 0.0f) {
         flags |= 4;
         t2 = 0.0f;
-    } else if (!(t2 <= arg2->d[3])) {
+    } else if (!(t2 <= seg2->d[3])) {
         flags |= 8;
-        t2 = arg2->d[3];
+        t2 = seg2->d[3];
     }
-    sceVu0ScaleVector(&spB0, arg1->d, t1);
-    sceVu0AddVector(&spE0, &spB0, arg1->p);
-    sceVu0ScaleVector(&spA0, arg2->d, t2);
-    sceVu0AddVector(&spD0, &spA0, arg2->p);
-    sceVu0SubVector(&spC0, &spD0, &spE0);
+    sceVu0ScaleVector(&along1, seg1->d, t1);
+    sceVu0AddVector(&pt1, &along1, seg1->p);
+    sceVu0ScaleVector(&along2, seg2->d, t2);
+    sceVu0AddVector(&pt2, &along2, seg2->p);
+    sceVu0SubVector(&sep, &pt2, &pt1);
     if (flags) {
         u32 f = flags;
 
         if (f & 0xC) {
-            sceVu0SubVector(&sp90, &spD0, arg1->p);
-            d = sceVu0InnerProduct(&sp90, arg1->d);
-            if (d < 0.0f) {
+            sceVu0SubVector(&rel1, &pt2, seg1->p);
+            proj = sceVu0InnerProduct(&rel1, seg1->d);
+            if (proj < 0.0f) {
                 t1 = 0.0f;
-            } else if (d > arg1->d[3]) {
-                t1 = arg1->d[3];
+            } else if (proj > seg1->d[3]) {
+                t1 = seg1->d[3];
             } else {
-                t1 = d;
+                t1 = proj;
             }
-            sceVu0ScaleVector(&sp80, arg1->d, t1);
-            sceVu0AddVector(&spE0, &sp80, arg1->p);
+            sceVu0ScaleVector(&along1b, seg1->d, t1);
+            sceVu0AddVector(&pt1, &along1b, seg1->p);
         }
         if (f & 3) {
-            sceVu0SubVector(&sp70, &spE0, arg2->p);
-            d = sceVu0InnerProduct(&sp70, arg2->d);
-            if (d < 0.0f) {
+            sceVu0SubVector(&rel2, &pt1, seg2->p);
+            proj = sceVu0InnerProduct(&rel2, seg2->d);
+            if (proj < 0.0f) {
                 t2 = 0.0f;
-            } else if (d > arg2->d[3]) {
-                t2 = arg2->d[3];
+            } else if (proj > seg2->d[3]) {
+                t2 = seg2->d[3];
             } else {
-                t2 = d;
+                t2 = proj;
             }
-            sceVu0ScaleVector(&sp60, arg2->d, t2);
-            sceVu0AddVector(&spD0, &sp60, arg2->p);
+            sceVu0ScaleVector(&along2b, seg2->d, t2);
+            sceVu0AddVector(&pt2, &along2b, seg2->p);
         }
-        sceVu0SubVector(&spC0, &spD0, &spE0);
+        sceVu0SubVector(&sep, &pt2, &pt1);
     }
-    sceVu0CopyVector(&arg0->separation, &spC0);
-    sceVu0CopyVector(&arg0->a, &spE0);
-    sceVu0CopyVector(&arg0->b, &spD0);
-    arg0->separation.w = 0.0f;
-    arg0->a.w = t1 / arg1->d[3];
-    arg0->b.w = t2 / arg2->d[3];
-    d = arg1->p[3] + arg2->p[3];
-    if (sceVu0InnerProduct(&spC0, &spC0) <= d * d) {
-        arg0->hit = 1;
+    sceVu0CopyVector(&out->separation, &sep);
+    sceVu0CopyVector(&out->a, &pt1);
+    sceVu0CopyVector(&out->b, &pt2);
+    out->separation.w = 0.0f;
+    out->a.w = t1 / seg1->d[3];
+    out->b.w = t2 / seg2->d[3];
+    proj = seg1->p[3] + seg2->p[3];
+    if (sceVu0InnerProduct(&sep, &sep) <= proj * proj) {
+        out->hit = 1;
     }
 }
