@@ -75,12 +75,14 @@ typedef struct {
     ColorWord color; /* 0xAARRGGBB, GsTextStyle.attr.color */
     u8 pad1C[4];
 } __attribute__((aligned(8))) GsTextVertex;
+
 typedef struct {
     GsTextVertex vertices[4];
     s32 tag;
     s32 clip;
     s32 pad88[2];
 } GsTextPacket;
+
 /* *gs_text, the text renderer's packet state (0x138 bytes from GsText_Init). */
 typedef struct {
     union {
@@ -117,8 +119,10 @@ typedef struct {
     u16 wide_len;
     u16 *wide_buf;
 } GsTextState;
+
 extern sptr gs_text_heap;
 extern GsTextState *gs_text;
+
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
  * line that does not advance the pen). */
@@ -128,6 +132,7 @@ typedef struct {
     s32 italic;
     s32 ruby;
 } GsTextAttr;
+
 /* *gs_text_style, the text renderer's pen and style (0x90 bytes from GsText_Init). */
 typedef struct {
     f32 line_x; /* where a new line starts */
@@ -152,7 +157,9 @@ typedef struct {
     u16 escape_char;
     u8 pad82[0xE];
 } GsTextStyle;
+
 extern GsTextStyle *gs_text_style;
+
 void *GsText_Alloc(s32 size, s32 align);
 void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len);
 void GsText_ResetState(void);
@@ -199,6 +206,7 @@ void GsText_SetScale(Vec2 *scale);
 void GsText_SetScaleUniform(f32 size);
 void GsText_SetRubyScale(Vec2 *scale);
 void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
+
 /* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
  * and font textures the entries and the resource table point to. */
 typedef struct CreditsFile {
@@ -210,6 +218,7 @@ typedef struct CreditsFile {
     u32 res_offset; /* a table of three font texture offsets, a word, three font offsets */
     u8 pad_10[0x10];
 } CreditsFile;
+
 /* One animation key of an entry. From `time` the entry moves towards the next key's value,
  * eased by credits_ease_funcs[ease]. The rectangle keys and the colour keys hold their value
  * in different places. */
@@ -227,6 +236,7 @@ typedef struct {
         } c;
     } value;
 } CreditsKey;
+
 /* One entry of the credits file: a text (type 0 or 1) or an image (type 2). */
 typedef struct {
     u16 key_count[2]; /* the rectangle keys, the colour keys */
@@ -250,18 +260,22 @@ typedef struct {
     } u;
     u8 pad_30[0x10];
 } CreditsEntry;
+
 typedef struct {
     f32 x, y;
 } CreditsPoint;
+
 /* A CreditsPoint copied as 8 bytes: the text nodes' position copies are unaligned (ldl/sdl). */
 typedef struct {
     u8 b[8];
 } CreditsPointBytes;
+
 /* A text position: copied as doublewords (ld/sd). */
 typedef struct {
     f32 x, y;
     s32 end[0];
 } __attribute__((aligned(8))) CreditsPen;
+
 /* One corner Credits_EvalAnim writes (four per entry). */
 typedef struct {
     CreditsPoint pos;
@@ -269,6 +283,7 @@ typedef struct {
     u32 color; /* 0xAARRGGBB */
     u8 pad_14[8];
 } CreditsVertex;
+
 typedef struct CreditsNode {
     struct CreditsNode *next;
     CreditsEntry *entry;
@@ -300,6 +315,7 @@ typedef struct CreditsNode {
         } text;
     } u;
 } CreditsNode;
+
 /* credits_state, the credits player. */
 typedef struct {
     f32 time;
@@ -319,13 +335,18 @@ typedef struct {
     u32 speed; /* Credits_SetSpeed (0-8): the trail drawn behind the texts */
     u8 pad_7C[4];
 } CreditsState;
+
 extern CreditsState credits_state;
 extern u16 credits_empty_text[];
+
 typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
+
 extern CreditsEaseFunc credits_ease_funcs[6];
+
 typedef struct {
     s32 x0, y0, x1, y1;
 } Rect;
+
 void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node);
 void *Credits_Alloc(s32 size, s32 align);
 void Credits_InitTextNode(CreditsNode *);
@@ -380,8 +401,10 @@ f32 Ease_OutQuad(CreditsKey *key, u32 time);
 f32 Ease_Linear(CreditsKey *key, u32 time);
 f32 Ease_InQuad(CreditsKey *key, u32 time);
 f32 Ease_InCubic(CreditsKey *key, u32 time);
+
 extern const u16 sjis_table_81[31][0xBD];
 extern u16 sjis_table_e0[11][0xBD];
+
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
@@ -394,10 +417,12 @@ s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 s
 s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
 s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
 u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w);
+
 extern f32 credits_trail_spacing;
 extern volatile f32 credits_step_60fps;
 extern volatile f32 credits_step_30fps;
 extern const f32 gs_text_subpixel_bias;
 extern const f32 gs_text_ruby_scale_default;
+
 s32 Mc_StepWriteChecked(void);
 #endif

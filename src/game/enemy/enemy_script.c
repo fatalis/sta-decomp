@@ -1059,6 +1059,7 @@ u8 Enemy_PickWaypointToward(MapRoute *route, Vec *origin, Vec *pos) {
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
+
     return Enemy_PickRandomWaypoint(route, pos);
 }
 
@@ -1100,6 +1101,7 @@ u8 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to)
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
+
     return Enemy_FindWaypointDir(route, &rel, from, to);
 }
 
@@ -1187,6 +1189,7 @@ u8 Enemy_PickNearestWaypointToward(MapRoute *route, Vec *origin, Vec *pos) {
     Vec rel;
 
     sceVu0SubVector(&rel, pos, origin);
+
     return Enemy_FindNearestWaypoint(route, &rel);
 }
 

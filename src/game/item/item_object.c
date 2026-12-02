@@ -95,7 +95,6 @@ void ItemMdl_Update(void) {
 
         strcpy(path_copy, path);
         File_GetSizeByName(path, &item_mdl_load.size);
-
         item_mdl_load.buf = Pool_Alloc(item_mem_pool, item_mdl_load.size);
         item_mdl_load.tex = 0;
         item_mdl_load.copied = 0;

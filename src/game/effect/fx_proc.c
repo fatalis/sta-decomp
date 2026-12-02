@@ -168,8 +168,7 @@ void FxProc_SpawnEffectDelayed(FxParticle *part, f32 dt) {
             if (part->params[1]) {
                 emitter = part->inst->emitters[part->node];
                 {
-                    f32 delay =
-                            part->params[1] * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));
+                    f32 delay = part->params[1] * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));
 
                     part->work.x = 0.033333335f * (delay * (f32)(u32)emitter->period);
                 }
@@ -1004,8 +1003,7 @@ void FxProc_UpdateBeam(FxParticle *part, f32 dt_in) {
     s8 *unused2;
 
     Actor_GetDir(player_actor, &dir);
-    target = Proj_FindEnemyInCone(
-            FxProc_PlayerPos(), &dir, 1, fx_seek_range[0], HALF_PI, HALF_PI);
+    target = Proj_FindEnemyInCone(FxProc_PlayerPos(), &dir, 1, fx_seek_range[0], HALF_PI, HALF_PI);
     if (target) {
         Actor_GetDir(player_actor, &dir2);
         Vec_GetYawPitchBetween(FxProc_PlayerPos(), &dir2,
@@ -1323,10 +1321,8 @@ void FxProc_RandomWander(FxParticle *part) {
     f32 tilt;
     f32 tilt_max;
 
-    part->pos.x +=
-            part->param_vec.x * ((RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
-    part->pos.z +=
-            part->param_vec.z * ((RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
+    part->pos.x += part->param_vec.x * ((RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
+    part->pos.z += part->param_vec.z * ((RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF)) - 0.5f);
     if (part->params[2]) {
         grounded = 1;
     } else {
@@ -1359,8 +1355,7 @@ void FxProc_RandomWander(FxParticle *part) {
     tilt = 0.5f * tilt_max;
     sceVu0RotMatrixZ(
             &rot, &mtx_identity, WRAP(tilt * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF))));
-    sceVu0RotMatrixY(
-            &rot, &rot, WRAP(TWO_PI * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF))));
+    sceVu0RotMatrixY(&rot, &rot, WRAP(TWO_PI * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF))));
     sceVu0CopyMatrix(&part->m, &rot);
 }
 
@@ -1382,8 +1377,7 @@ void FxProc_FadeByDistance(FxParticle *part, f32 dt) {
         sceVu0CopyVector(&pos, &part->pos);
     }
 
-    dist = Vec_Distance(
-            &pos, FxProc_PlayerHasBody() ? &player_actor->body->ctl.pos : &vec_origin);
+    dist = Vec_Distance(&pos, FxProc_PlayerHasBody() ? &player_actor->body->ctl.pos : &vec_origin);
     if (far_dist < dist) {
         far_alpha = far_alpha;
     } else if (dist < near_dist) {
@@ -1421,8 +1415,7 @@ void FxProc_RandomJitter(FxParticle *part) {
     dst = kick_ptr;
     range = (f32 *)part;
     for (i = 0; i < 3; i++) {
-        *dst++ = range[0x18] *
-                 (RAND16_UNIT * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f);
+        *dst++ = range[0x18] * (RAND16_UNIT * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f);
         range++;
     }
 
@@ -1698,8 +1691,7 @@ void FxProc_SeekEnemyInCone(FxParticle *part, f32 dt) {
 
     if (actor == NULL || (actor != NULL && Enemy_IsBusy(actor) != 0)) {
         Fx_GetWorldMatrix(part, &mtx);
-        actor = Proj_FindEnemyInCone(
-                &mtx.m[3], &mtx.m[2], 1, fx_seek_range[0], HALF_PI, HALF_PI);
+        actor = Proj_FindEnemyInCone(&mtx.m[3], &mtx.m[2], 1, fx_seek_range[0], HALF_PI, HALF_PI);
         if (actor != NULL) {
             speed = part->work.w;
             target = Enemy_GetAreaSpawnId(actor);

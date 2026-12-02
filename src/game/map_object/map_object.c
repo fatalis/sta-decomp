@@ -45,8 +45,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     s32 *glow_handle;
     MapGlow *glow;
 
-    objects =
-            (sptr)Map_FindChunk(area, (sptr)(*area->res)->file->addr, (sptr)(*area->res)->file->addr);
+    objects = (sptr)Map_FindChunk(
+            area, (sptr)(*area->res)->file->addr, (sptr)(*area->res)->file->addr);
     Sfx_LoadStam((*area->res)->file, area->sfx_list, 0x20);
     size = ((area->part_count + area->spawn_count + area->ite_count) * 8 + 15) & ~15;
     size = (size + area->entry_count * 0x80 + 15) & ~15;

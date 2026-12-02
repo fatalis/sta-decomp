@@ -41,11 +41,13 @@ typedef struct {
     f32 t1;
     f32 t2;
 } CollClosestPoints;
+
 /* The pair occupies two pointer words in a quadword-aligned stack slot. */
 typedef struct {
     CollClosestPoints *a;
     CollClosestPoints *b;
 } CollClosestPair __attribute__((aligned(16)));
+
 typedef struct {
     Vec point; /* w: the distance */
     Vec separation;
@@ -54,6 +56,7 @@ typedef struct {
     s32 hit;
     f32 pad_2C;
 } CollSweepHit;
+
 void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *seg2);
 void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a_start, CollSegment *a_end,
         CollSegment *b_start, CollSegment *b_end);
@@ -74,6 +77,8 @@ s32 Coll_RayVsAabb(Vec *a, Vec *b, f32 radius, CollBounds *box);
 s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 *t, f32 *depth);
 void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleEnd *a_end,
         CollCapsuleEnd *b_start, CollCapsuleEnd *b_end, f32 min_dot);
+
 extern s32 coll_sweep_steps;
+
 s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height);
 #endif

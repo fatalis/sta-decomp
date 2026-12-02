@@ -73,6 +73,8 @@ DIRECTIVE_RE = re.compile(r"[ \t\f\v]*#")
 IF0_RE = re.compile(r"#\s*if\s+0\b")
 FMT_OFF_RE = re.compile(r"(/\*|//)\s*clang-format off\b")
 FMT_ON_RE = re.compile(r"(/\*|//)\s*clang-format on\b")
+# a bit-field width that clang-format moved to a line of its own: "        : 1; /* ... */"
+BITFIELD_WIDTH_RE = re.compile(r"\s*:\s*\w+\s*;")
 
 
 class Tok:
@@ -313,11 +315,13 @@ def blank_rules(toks, tall=()):
         elif t == ")":
             paren -= 1
             closed_opener = openers.pop() if openers else None
-            if attr_paren is not None and paren <= attr_paren:
+            closes_attr = attr_paren is not None and paren <= attr_paren
+            if closes_attr:
                 attr_paren = None
             if record_paren is not None and paren < record_paren:
                 record_paren = None  # (struct S *)
-            if not stack and paren == 0 and not first_paren_done:
+            # an __attribute__((...)) is not the parameter list K&R declarations follow
+            if not stack and paren == 0 and not first_paren_done and not closes_attr:
                 first_paren_done = after_paren = True
         elif t == "{":
             if stack and stack[-1][0] == "init":
@@ -567,26 +571,41 @@ def _uncrustify(text, path, uncrustify):
     """text with the blank lines uncrustify adds. Only the blank lines are taken from its output:
     its non-blank lines must be text's with whitespace changes only, or text stays as it is (with
     a warning)."""
+    ours = text.split("\n")
+    # uncrustify cannot parse a bit-field width at the start of a line, which is where clang-format
+    # puts it when the field's trailing comment is long; it is fed those fields on one line.
+    # start[j] is the line of ours that line j of what it is fed begins at.
+    fed, start = [], []
+    i = 0
+    while i < len(ours):
+        if (i + 1 < len(ours) and BITFIELD_WIDTH_RE.match(ours[i + 1]) and ours[i].strip()
+                and not ours[i].rstrip().endswith((";", "{", "}", ","))):
+            fed.append(ours[i].rstrip() + " " + ours[i + 1].strip())
+            start.append(i)
+            i += 2
+        else:
+            fed.append(ours[i])
+            start.append(i)
+            i += 1
     res = subprocess.run(
         [uncrustify, "-q", "-l", "C", "-c", UNCRUSTIFY_CONFIG],
-        input=text.encode("latin-1"),
+        input="\n".join(fed).encode("latin-1"),
         capture_output=True,
     )
     if res.returncode != 0:
         why = f"exit status {res.returncode}"
     else:
-        ours = text.split("\n")
         theirs = res.stdout.decode("latin-1").split("\n")
         blank_before = set()  # indices into ours of the lines uncrustify puts a blank line before
         k = 0
         for i, line in enumerate(theirs):
             if not line.strip():
                 if i and theirs[i - 1].strip():
-                    blank_before.add(k)
+                    blank_before.add(start[k] if k < len(start) else len(ours))
                 continue
-            while k < len(ours) and not ours[k].strip():
+            while k < len(fed) and not fed[k].strip():
                 k += 1
-            if k >= len(ours) or "".join(line.split()) != "".join(ours[k].split()):
+            if k >= len(fed) or "".join(line.split()) != "".join(fed[k].split()):
                 why = "it changed more than whitespace"
                 break
             k += 1

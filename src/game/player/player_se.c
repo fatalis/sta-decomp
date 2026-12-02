@@ -280,8 +280,7 @@ s8 Player_StepGiveItem(void) {
         break;
     case 3:
         ItemObj_GetScale(player_held_item, &scale);
-        Mtx_Compose(
-                &mtx, &player_held_item_pos, &player_held_item_rot, &scale);
+        Mtx_Compose(&mtx, &player_held_item_pos, &player_held_item_rot, &scale);
         Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;

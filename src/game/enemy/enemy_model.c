@@ -117,8 +117,7 @@ void Enemy_UpdateSfxTransform(Actor *actor) {
                     sceVu0CopyMatrix(&mtx, &frame->bones[effect->part + 1].m);
                     Mtx_Compose(&local, &effect->pos, &effect->rot, &effect->scale);
                     sceVu0MulMatrix(&mtx, &mtx, &local);
-                    Sfx_SetTransform(
-                            ((ActorBody *)((s8 *)ctl->body + fx_off))->effects[0], &mtx);
+                    Sfx_SetTransform(((ActorBody *)((s8 *)ctl->body + fx_off))->effects[0], &mtx);
                 }
 
                 i++;

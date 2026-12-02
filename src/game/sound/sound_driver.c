@@ -25,7 +25,6 @@ volatile s32 snd_rpc_reply[0x40];
 s32 snd_drv_thread_started[2];
 s32 snd_drv_bound;
 s32 snd_drv_thread_id = -1;
-
 const char snd_rpc_busy_msg[0x30] = "<CallRpcSyncWait> sceSifCheckStatRpc() == 1\n";
 
 static s32 SndDrv_CallRpc(s32 target, s32 blocking, s32 ssize, s32 rsize, u32 cmd);
@@ -71,7 +70,6 @@ out:
     }
 
     SndDrv_CopyIn(dst, snd_rpc_saved, 0x200);
-
     SndDrv_CallRpc(SND_TARGET_DRV, 1, 0x200, 0, SND_CMD_RESTORE_STATE);
 }
 

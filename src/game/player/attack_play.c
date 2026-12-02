@@ -103,8 +103,9 @@ void Attack_TriggerSfxEvent(FxParticle *o, s32 id) {
         ev = (FxEvent *)((Attack_ParticleEmitterInline(o)->b1 ? 4 : 0) * 16 +
                          (Attack_ParticleEmitterInline(o)->x6 * 12 +
                                  (Attack_ParticleEmitterInline(o)->x5 * 4 +
-                                         (sptr)((u8 *)(sptr)(Attack_ParticleEmitterInline(o)->mod_count *
-                                                        20) +
+                                         (sptr)((u8 *)(sptr)(Attack_ParticleEmitterInline(o)
+                                                                     ->mod_count *
+                                                             20) +
                                                  (sptr)Attack_ParticleEmitterInline(o)))) +
                          0x108);
         Fx_GetWorldMatrix(o, &mtx);

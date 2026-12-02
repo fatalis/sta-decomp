@@ -417,8 +417,7 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
             if (!(emitter->falloff <=
                         RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) +
                                 emitter->ch_falloff *
-                                        (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) -
-                                                0.5f))) {
+                                        (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f))) {
                 a = 6.283184f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
                 emitter->dir.x = emitter->dir_power * cosf(a);
                 emitter->dir.y = emitter->pos.y;

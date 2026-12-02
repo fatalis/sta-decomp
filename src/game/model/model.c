@@ -1457,8 +1457,8 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             tag.q = 0;
             tag.w[0] = 0x30000002;
             tag.w[1] = (uptr)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
-                                         (flags.textured << 3) | (flags.fog << 2) |
-                                         (flags.blend << 1) | flags.antialias];
+                                          (flags.textured << 3) | (flags.fog << 2) |
+                                          (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
@@ -1481,8 +1481,8 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             tag.q = 0;
             tag.w[0] = 0x30000002;
             tag.w[1] = (uptr)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
-                                         (flags.textured << 3) | (flags.fog << 2) |
-                                         (flags.blend << 1) | flags.antialias];
+                                          (flags.textured << 3) | (flags.fog << 2) |
+                                          (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
             pkt[0].q = tag.q;
             tag.q = 0;
@@ -1622,9 +1622,9 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
             vtx = verts + batch->vertex_offset * 16;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] =
-                    (uptr)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
-                                      flags.fog << 2 | flags.blend << 1 | flags.antialias];
+            tag.w[1] = (uptr)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 |
+                                          flags.textured << 3 | flags.fog << 2 | flags.blend << 1 |
+                                          flags.antialias];
             if (i != 0) {
                 tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
             }
@@ -1655,7 +1655,7 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
         tag.q = 0;
         tag.w[0] = 0x30000002;
         tag.w[1] = (uptr)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
-                                     flags.fog << 2 | flags.blend << 1 | flags.antialias];
+                                      flags.fog << 2 | flags.blend << 1 | flags.antialias];
         tag.w[3] = 0x6C028000;
         pkt[0].q = tag.q;
         tag.q = 0;
@@ -2248,10 +2248,10 @@ void Mdl_ReleaseTexAnims(MdlRes **handle) {
     res = *handle;
     i = 0;
     anim = (MdlTexAnim *)((u8 *)(u8 *)((u8 *)((u8 *)((u8 *)((u8 *)((u8 *)((sptr)((u8 *)res + 0x40) +
-                                                                        res->mesh_count * 16) +
-                                                                res->motion_count * 8)) +
-                                                   res->track_count * 4)) +
-                                      res->hitg_count * 0x50) +
+                                                                           res->mesh_count * 16) +
+                                                                   res->motion_count * 8)) +
+                                                     res->track_count * 4)) +
+                                       res->hitg_count * 0x50) +
                           res->kagg_count * 4);
     for (; i < res->tex_anim_count; i++) {
         TexAnim_Release(anim->id, res->file);
@@ -2824,14 +2824,14 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             case 3:
                 if (key0 != NULL) {
                     Mdl_DecodeBoneKey(key[0].v, track->format, key0,
-                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key0->index_offset), values,
-                            scale);
+                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key0->index_offset),
+                            values, scale);
                 }
 
                 if (key1 != NULL) {
                     Mdl_DecodeBoneKey(key[1].v, track->format, key1,
-                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key1->index_offset), values,
-                            scale);
+                            (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key1->index_offset),
+                            values, scale);
                 }
 
                 break;
@@ -3110,7 +3110,8 @@ f32 Mdl_GetMotionLength(MdlRes *res, u16 motion) {
     } else {
         len = 0.00041666668f * (f32) *
               (s32 *)(res->file->addr +
-                      ((MdlMotion *)((MdlMesh *)((sptr)res + 0x40) + res->mesh_count))[motion].data +
+                      ((MdlMotion *)((MdlMesh *)((sptr)res + 0x40) + res->mesh_count))[motion]
+                              .data +
                       4);
     }
 

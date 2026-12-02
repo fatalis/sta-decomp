@@ -25,7 +25,8 @@ static s32 MovieVideo_CheckTs(MovieViBuf *vibuf, s32 pos);
 static s32 MovieVideo_RestartDma(MovieViBuf *vibuf);
 static s32 MovieVideo_StopDma(MovieViBuf *vibuf);
 static s32 MovieVideo_AddDma(MovieViBuf *vibuf);
-static void MovieVideo_GetSpace(MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2);
+static void MovieVideo_GetSpace(
+        MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2);
 static s32 MovieVideo_Reset(MovieViBuf *vibuf);
 static s32 MovieAudio_Send(MovieAudioDec *adec);
 
@@ -1014,7 +1015,8 @@ static s32 MovieVideo_AddDma(MovieViBuf *vibuf) {
     return 1;
 }
 
-static void MovieVideo_GetSpace(MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2) {
+static void MovieVideo_GetSpace(
+        MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2) {
     s32 pending, dma_n, put, room;
 
     WaitSema(vibuf->sema);
