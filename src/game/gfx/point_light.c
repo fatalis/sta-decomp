@@ -4,8 +4,8 @@
 #include "sdk/math.h"
 #include "game/gfx.h"
 
-extern sceVu0FMATRIX point_light_bss_0030C3E0;
-extern PointLightState point_light_bss_0030C420;
+PointLightState point_light_bss_0030C420;
+sceVu0FMATRIX point_light_bss_0030C3E0;
 
 f32 PointLight_CalcIntensity(PointLight *e) {
     Vec v;
@@ -159,7 +159,3 @@ void PointLight_Init(void) {
     point_light_bss_0030C420.unk_20 = point_light_bss_0030C420.base;
     point_light_bss_0030C420.blend = point_light_bss_0030C420.base;
 }
-
-/* .bss */
-PointLightState point_light_bss_0030C420;
-sceVu0FMATRIX point_light_bss_0030C3E0;

@@ -26,13 +26,10 @@
 #include "sdk/libvu0.h"
 #include "sdk/stdlib.h"
 
-extern u8 player_bss_004B4CE0[0x10];
-extern f32 player_bss_004B4CEC[];
-extern Vec player_bss_004B4CF0;
-extern f32 player_bss_004B4D00[0x4];
-extern f32 player_bss_004B4D04[];
-extern f32 player_bss_004B4D08[];
-extern f32 player_bss_004B4D0C[];
+PlayerData player_bss_004B4D10;
+Vec player_bss_004B4D00;
+Vec player_bss_004B4CF0;
+Vec player_bss_004B4CE0;
 
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 static void Player_UpdateEquipSounds(Actor *a0);
@@ -469,8 +466,8 @@ void Player_UpdateArea(Actor *a) {
         sceVu0RotMatrixX(&mt, &mtx_identity, WRAP(-(PI * (f32)(u32)m->sys->unk_BE / 180.0f)));
         sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)m->sys->unk_C0 / 180.0f));
         sceVu0ApplyMatrix(&v, &mt, &v);
-        sceVu0InterVector((Vec *)player_bss_004B4CE0, &v, (Vec *)player_bss_004B4CE0, f);
-        player_bss_004B4CEC[0] = 1.0f;
+        sceVu0InterVector(&player_bss_004B4CE0, &v, &player_bss_004B4CE0, f);
+        player_bss_004B4CE0.w = 1.0f;
         player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(m->sys->unk_C2), f);
         player_sbss_002022DC += 1.0f;
         if (n != 0) {
@@ -1482,11 +1479,11 @@ static s32 Player_CheckFrontWall(void) {
             if (res.group_counts != 0) {
                 t = res.vertex->type;
                 if (t == 0xC || t == 0xD) {
-                    player_bss_004B4D00[0] = res.vertex->normal.x;
-                    player_bss_004B4D04[0] = res.vertex->normal.y;
-                    player_bss_004B4D08[0] = res.vertex->normal.z;
-                    player_bss_004B4D0C[0] = 1.0f;
-                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, res.contact[0]);
+                    player_bss_004B4D00.x = res.vertex->normal.x;
+                    player_bss_004B4D00.y = res.vertex->normal.y;
+                    player_bss_004B4D00.z = res.vertex->normal.z;
+                    player_bss_004B4D00.w = 1.0f;
+                    sceVu0CopyVector(&player_bss_004B4CF0, res.contact[0]);
                     p->slide_time = 1;
                     p->unk_39F_4 = 1;
                     p->unk_39F_5 = 0;
@@ -1544,7 +1541,7 @@ static s32 Player_CheckLedge(void) {
             p->unk_39F_4 = 0;
             p->unk_39F_5 = 0;
             sceVu0CopyVector(&player_bss_004B4D00, &V[1]);
-            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), hit.contact[0]);
+            sceVu0CopyVector(&player_bss_004B4CF0, hit.contact[0]);
             return 1;
         }
     }
@@ -4291,7 +4288,7 @@ s32 Player_Exists(void) {
 
 u8 Player_CopyLightPos(f32 *v) {
     if (v) {
-        sceVu0CopyVector(v, (f32 *)player_bss_004B4CE0);
+        sceVu0CopyVector(v, &player_bss_004B4CE0);
     }
     return player_sdata_00201E24;
 }
@@ -4379,9 +4376,4 @@ void PlayerData_InitNew(void) {
 
 /* .rodata */
 
-/* .bss */
-PlayerData player_bss_004B4D10;
-f32 player_bss_004B4D00[0x4];
-Vec player_bss_004B4CF0;
-u8 player_bss_004B4CE0[0x10];
 MdlLights player_lights;

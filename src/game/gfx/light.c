@@ -4,8 +4,8 @@
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 
-extern LightState light_bss_0030A2D0;
-extern sceVu0FMATRIX light_bss_0030A290;
+LightState light_bss_0030A2D0;
+sceVu0FMATRIX light_bss_0030A290;
 
 static f32 Light_CalcIntensity(Vec *origin, Light *l);
 
@@ -274,7 +274,3 @@ void Light_Init(void) {
     light_bss_0030A2D0.accum = light_bss_0030A2D0.ambient;
     light_bss_0030A2D0.current = light_bss_0030A2D0.ambient;
 }
-
-/* .bss */
-LightState light_bss_0030A2D0;
-sceVu0FMATRIX light_bss_0030A290;

@@ -176,12 +176,6 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* file_bss_002F20C0 */
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
-/* player_bss_004B4CE0 */
-player_bss_004B4CEC = player_bss_004B4CE0 + 0xC;
-/* player_bss_004B4D00 */
-player_bss_004B4D04 = player_bss_004B4D00 + 0x4;
-player_bss_004B4D08 = player_bss_004B4D00 + 0x8;
-player_bss_004B4D0C = player_bss_004B4D00 + 0xC;
 /* enemy_list_rodata_001FD910 */
 enemy_list_rodata_001FD914 = enemy_list_rodata_001FD910 + 0x4;
 enemy_list_rodata_001FD918 = enemy_list_rodata_001FD910 + 0x8;
