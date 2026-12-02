@@ -519,15 +519,15 @@ void GsPkt_CloseChain(void) {
 
 void GsPkt_Commit(void) {}
 
-s32 GsPkt_Alloc(s32 arg0) {
+void *GsPkt_Alloc(s32 qwc) {
     s32 v = gs_packet_002F1940.wp;
 
     if (v == 0) {
         v = gs_packet_002F1940.next;
         gs_packet_002F1940.wp = v;
     }
-    gs_packet_002F1940.wp += arg0 * 0x10;
-    return v;
+    gs_packet_002F1940.wp += qwc * 0x10;
+    return (void *)v;
 }
 
 s32 GsPkt_GetUsedQw(void) {

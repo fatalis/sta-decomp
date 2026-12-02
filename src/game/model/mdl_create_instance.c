@@ -5,7 +5,7 @@
 #include "game/core.h"
 
 MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
-    s8 *entry;
+    void *entry;
     s32 nodeCount;
     MdlInst *instance;
     s32 size;
@@ -15,7 +15,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
     MdlFrame *blk;
     u8 *base;
     MdlRes *src;
-    s32 entries;
+    MdlMesh *entries;
     s32 v;
     u8 parentIndex;
     MdlMesh *e;
@@ -34,7 +34,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
     FlushCache(0);
     size = (nodeCount * 0x140 + 0x200) * 2 + 0x40;
     instanceHandle = Pool_Alloc(pool->pool, size);
-    entry = (s8 *)instanceHandle;
+    entry = instanceHandle;
     if (instanceHandle == NULL) {
         return NULL;
     }
@@ -63,7 +63,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
         for (i = 0; i < 2; i++) {
             blk = (MdlFrame *)((s32)instance->data + (u32)i * (nodeCount * 0x140 + 0x200));
             base = src->file->addr;
-            entries = (s32)src->meshes;
+            entries = src->meshes;
             sceVu0CopyMatrix(&blk->bones[0].base, &mtx_identity_001F2340);
             sceVu0CopyMatrix(&blk->bones[0].m, &mtx_identity_001F2340);
             blk->bones[0].index = 0xFF;
@@ -72,7 +72,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
             blk->kind = src->kind;
             blk->unk_4 = 0;
             for (j = 0; j < nodeCount; j++) {
-                e = (MdlMesh *)(entries + (firstNode + j) * 16);
+                e = &entries[firstNode + j];
                 if (e->world_mtx == 0) {
                     sceVu0CopyMatrix(&blk->bones[j + 1].m, &mtx_identity_001F2340);
                     sceVu0CopyMatrix(&blk->bones[j + 1].base, &mtx_identity_001F2340);
@@ -80,7 +80,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *pool, MdlRes **sourceHandle, s32 firstNode
                     sceVu0CopyMatrix(&blk->bones[j + 1].m, (Mtx *)(base + e->world_mtx));
                     sceVu0CopyMatrix(&blk->bones[j + 1].base, (Mtx *)(base + e->local_mtx));
                 }
-                parentIndex = (base + e->geom)[2];
+                parentIndex = ((MdlMeshHeader *)(base + e->geom))->parent;
                 v = 0;
                 if (parentIndex != 0xFF) {
                     v = parentIndex - firstNode + 1;

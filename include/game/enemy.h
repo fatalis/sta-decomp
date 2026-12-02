@@ -366,6 +366,7 @@ void EnemyData_ParseWrap(Actor **a, MdlRes **res);
 void Enemy_UpdateSfxTransform(Actor *arg0);
 void Enemy_UpdateModelMatrix(Actor *a);
 u16 Enemy_GetMaxHp(Actor *a);
+u16 Model_GetMotionFrames(Actor *model, u8 index);
 u8 EnemyScr_Event2015(Actor *a0, u32 a1, u32 a2, u32 a3);
 void Actor_ClosestOnSegment(Vec *a, Vec *b, Vec *o1, Vec *o2, f32 f);
 

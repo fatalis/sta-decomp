@@ -48,7 +48,7 @@ void Mdl_FlushLayer(void);
 void Mdl_Nop(void);
 void Mdl_ReleaseTexAnims(MdlRes **);
 void Mdl_SetBoneRotation(MdlInst *, s16, f32, f32, f32);
-f32 Mtx_MaxAxisScale(Vec *);
+f32 Mtx_MaxAxisScale(Mtx *m);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Mdl_AnimateCur(MdlInst *a, u16 b, u8 c_in, u8 d_in, f32 f);
 void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f);
@@ -66,7 +66,6 @@ void Mdl_DrawMeshesC(
         MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 mesh, MdlDrawMode mode, u8 flag);
 void Mdl_DrawMeshesD(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode);
 s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2);
-u16 Model_GetMotionFrames(s8 *model_in, u8 index);
 /* Functions the game's units call across files. */
 void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src);
 MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file);

@@ -368,7 +368,7 @@ void GsPkt_PushTag(DmaTag *pkt);
 void GsPkt_AddRegData(u32 reg, u64 data);
 s32 GsPkt_AllocDirect(s32 arg0);
 void GsPkt_SetReg(s32 a_in, u64 b);
-s32 GsPkt_Alloc(s32 arg0);
+void *GsPkt_Alloc(s32 qwc);
 void GsPkt_SetBaseTex(void *arg0_in);
 void Gfx_UploadVu1Program(s32 buf_in, s32 size_in);
 
