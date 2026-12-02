@@ -252,7 +252,7 @@ typedef struct ActorSenses {
     u16 sight_angle; /* degrees either side of the forward vector */
     u16 sight_height;
     u16 unk_6;
-    u16 active_range; /* while the player crouches or moves */
+    u16 active_range; /* while the player attacks, casts or runs */
     u8 unk_A[6];
     u16 unk_10; /* Enemy_GetParamAngles' first value */
     u16 unk_12; /* degrees: Enemy_GetParamAngles returns its cosine */

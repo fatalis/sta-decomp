@@ -35,19 +35,19 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
-| 2026-12-01 | `0014D8A0` | `FxTable_GetEntry` 0 -> `FxTable_GetFlags` 2 | returns entry i of fx_proc_flags_001F1E60, the FxProcFlags that tell Fx_UpdateEmitter which of its own steps proc i does instead |
-| 2026-12-01 | `0014D8E0` | `FxTable_CallA` 0 -> `FxTable_CallEnd` 2 | calls fx_proc_table_001F1EA0[i].end, the third slot (FxProc_NopA, FxProc_ReleaseChild, FxProc_StopLight, Proj_ReleaseEffect); Sfx_UpdateInstance calls it when it lets a particle go |
-| 2026-12-01 | `0014D940` | `FxTable_CallB` 0 -> `FxTable_CallUpdate` 2 | calls the second slot with the particle and the frame time; Fx_UpdateEmitter calls it every frame |
+| 2026-12-01 | `0014D8A0` | `FxTable_GetEntry` 0 -> `FxTable_GetFlags` 2 | returns entry i of fx_proc_flags_001F1E60, the FxProcFlags that tell Fx_UpdateParticle which of its own steps proc i does instead |
+| 2026-12-01 | `0014D8E0` | `FxTable_CallA` 0 -> `FxTable_CallEnd` 2 | calls fx_proc_table_001F1EA0[i].end, the third slot (FxProc_NopA, FxProc_ReleaseChild, FxProc_StopLight, Proj_ReleaseEffect); Fx_EndParticle calls it when it lets a particle go |
+| 2026-12-01 | `0014D940` | `FxTable_CallB` 0 -> `FxTable_CallUpdate` 2 | calls the second slot with the particle and the frame time; Fx_UpdateParticle calls it every frame |
 | 2026-12-01 | `0014D9A0` | `FxTable_CallC` 0 -> `FxTable_CallInit` 2 | calls the first slot; Fx_SpawnParticle calls it on the new particle |
 | 2026-12-01 | `0017F890` | `UiAnim_SetColor` 0 -> `UiAnim_Set` 2 | copies a draw record and a list record into list animation i (UiAnim.draw, UiAnim.list) and sets its target to the list's position; no colour involved |
-| 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateEmitter multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
+| 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateParticle multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
 | 2026-12-01 | `00167270` | `Sfx_SetParam180` 1 -> `Sfx_SetScale` 2 | sets that FxInstance.scale |
-| 2026-12-01 | `00167280` | `Sfx_GetParam17C` 1 -> `Sfx_GetAlpha` 2 | returns FxInstance.alpha (0x17C), which Fx_UpdateEmitter and Sfx_DrawBillboard multiply the particles' alpha by |
+| 2026-12-01 | `00167280` | `Sfx_GetParam17C` 1 -> `Sfx_GetAlpha` 2 | returns FxInstance.alpha (0x17C), which Fx_UpdateParticle and Sfx_DrawBillboard multiply the particles' alpha by |
 | 2026-12-01 | `00167290` | `Sfx_SetParam17C` 1 -> `Sfx_SetAlpha` 2 | sets that FxInstance.alpha |
 | 2026-12-01 | `001672A0` | `Sfx_GetDataPtr` 0 -> `Sfx_GetAttack` 1 | returns &FxInstance.attack (0xE80), the record FxProc_AreaDamage hands Combat_ProcessHitWrap as the hit's source while bit b17 is set |
 | 2026-12-01 | `001672B0` | `Sfx_GetState` 0 -> `Sfx_SetAttack` 1 | copies the caller's 0x40-byte record into FxInstance.attack and sets b17; it gets nothing |
 | 2026-12-01 | `00167670` | `Sfx_SetColor` 0 -> `Sfx_SetLine` 1 | copies two points into FxInstance.line (0x150) and sets b15, which makes Fx_SpawnParticle start the particles from that line instead of the instance's shape; no colour involved |
-| 2026-12-01 | `00163C40` | `Fx_GetParentIdx` 0 -> `Fx_GetParent` 3 | returns NULL when the particle's parent index is 0xFFFF, else that particle of the pool sfx_system_sbss_00201FC0; Fx_GetWorldMatrix and Fx_GetWorldPos use the result as a particle |
+| 2026-12-01 | `00163C40` | `Fx_GetParentIdx` 0 -> `Fx_GetParent` 3 | returns NULL when the particle's parent index is 0xFFFF, else that particle of the pool sfx_system_sbss_00201FC0; Fx_GetWorldMatrix and Fx_GetWorldVel use the result as a particle |
 | 2026-12-01 | `00178870` | `Display_BuildProjection`, 4 -> 3 | builds a perspective matrix: unit matrix, x/y scale = screen_scale / 1024, z = (f+n)/(f-n), w = -2fn/(f-n); game_main calls it with (640, 1, 65536) |
 | 2026-12-01 | `001D3DA8` | `Mc_SetErrorStatus`, 4 -> 2 | maps an sceMcSync result to an error code in McState (0x4B6450 is McState + 0x98, the field the step functions set); called by the read and write steps after a failed sync |
 | 2026-12-01 | `001D3E30` | `Mc_StepCheck`, 4 -> 3 | state machine over sceMcGetInfo + sceMcSync that fills McState's type, free and format slots of the port/slot; command 3 of Mc_Update |
@@ -108,7 +108,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
 | 2026-12-01 | `0013DE50` | `Enemy_GetParamPtr290` -> `Enemy_GetMoveParams`, 1 -> 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
 | 2026-12-01 | `0013DE60` | `Enemy_GetParamPtr270` -> `Enemy_GetSenses`, 1 -> 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
-| 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumDamage takes, and the status resist bytes Combat_RollStatusEffects reads |
 | 2026-12-01 | `0013E070` | `Enemy_GetParamPtr10` -> `Enemy_GetAttacks`, 1 -> 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | 2026-12-01 | `0019FD00` | `Inventory_Sort` -> `Shop_ApplyTransaction`, 0 -> 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
 | 2026-12-01 | `001452E0` | `EnemyCmd_SetMapObjFlag` -> `EnemyCmd_RestoreHpMp`, 0 -> 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
@@ -146,16 +146,16 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 | 2026-12-01 | `001D9EA0` | `Se_SetMode` -> `Se_SetSpuBase`, 0 -> 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
-| 2026-12-01 | `001AA130` | `MapState_IncVisits` -> `MapState_AddKill`, 0 -> 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
+| 2026-12-01 | `001AA130` | `MapState_IncVisits` -> `MapState_AddKill`, 0 -> 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_RecordDefeat calls it for the actor's area when its second argument is set) |
 | 2026-12-01 | `001A9FF0` | `MapState_GetKillCount` -> `MapState_GetBestKills`, 0 -> 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
 | 2026-12-01 | `001AA090` | `MapState_GetBestKillRate` -> `MapState_GetKills`, 0 -> 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
 | 2026-12-01 | `001B77A0` | `MapObj_GetNode` -> `MapObj_FindEntry`, 0 -> 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
-| 2026-12-01 | `001A9430` | `Option_GetSoundMode` -> `Option_GetBrightness`, 0 -> 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
+| 2026-12-01 | `001A9430` | `Option_GetSoundMode` -> `Option_GetBrightness`, 0 -> 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawFade as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
 | 2026-12-01 | `001A94A0` | `Option_GetByte2` -> `Option_GetScreenRatio`, 0 -> 2 | returns GameOptions byte 2, which the option screen shows as SCREEN RATIO with the labels 4:3, 16:9, 16:9(LB); hud_warning moves the HUD by 0x2C when it is 2 |
 | 2026-12-01 | `001A9490` | `Option_GetByte3` -> `Option_GetVibration`, 0 -> 2 | returns GameOptions byte 3, which the option screen shows as VIBRATION on/off; game_main passes it to Vibe_Update as its on flag |
-| 2026-12-01 | `001B7300` | `Map_FindSfxEntry` -> `Map_FindFog`, 0 -> 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
-| 2026-12-01 | `001B72F0` | `Map_GetDefaultLight` -> `Map_GetDefaultFog`, 0 -> 2 | returns the fog record callers use when Map_FindFog finds none (Actor_SpawnEffect), whose colour and range Map_SetupAmbient writes |
-| 2026-12-01 | `001B40B0` | `Map_UpdateTexAnim` -> `Map_ApplyFogScale`, 0 -> 2 | passes the area's SYS fog_scale to Gfx_SetFogScale and does nothing else |
+| 2026-12-01 | `001B7300` | `Map_FindSfxEntry` -> `Map_FindFog`, 0 -> 2 | returns the area's FOG chunk record of kind 1 with the given id, whose range and colour its callers pass to Fog_RangeToParams and Fog_SetReg |
+| 2026-12-01 | `001B72F0` | `Map_GetDefaultLight` -> `Map_GetDefaultFog`, 0 -> 2 | returns the fog record Actor_UpdateFog and the effect draws (sfx_draw.c, sfx_draw_billboard.c) use when Map_FindFog finds none, whose colour and range Map_SetupAmbient writes |
+| 2026-12-01 | `001B40B0` | `Map_UpdateTexAnim` -> `Map_ApplyFogScale`, 0 -> 2 | passes the area's SYS fog_scale to Gfx_SetCullFar and does nothing else |
 | 2026-12-01 | `001B1560` | `MapObj_GetCamera` -> `MapObj_GetBgColor`, 0 -> 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
 | 2026-12-01 | `0017BD70` | `MapCmd_SpawnSfxOnObject` -> `MapCmd_LerpFog`, 0 -> 2 | finds three fog records of an area by id (Map_FindFog) and sets the first to the blend of the other two |
 | 2026-12-01 | `0017BF50` | `MapCmd_SpawnSfxOnObjectB` -> `MapCmd_GetFog`, 0 -> 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
@@ -164,22 +164,22 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0015D580` | `TextColour_Get` -> `Glow_Get`, 1 -> 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | 2026-12-01 | `0018A410` | `Menu_SetParam` -> `Menu_SetPool`, 0 -> 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
 | 2026-12-01 | `00179DB0` | `MapObj_FindById` -> `Map_FindMessage`, 0 -> 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
-| 2026-12-01 | `001B40F0` | `Map_GetFogEntry` -> `Map_GetLightDef`, 0 -> 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Fog_BuildPlanes); the script commands that edit a light definition take it from here |
+| 2026-12-01 | `001B40F0` | `Map_GetFogEntry` -> `Map_GetLightDef`, 0 -> 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
 | 2026-12-01 | `001B8F30` | `MapObj_IsSame` -> `MapObj_GetMaterial`, 0 -> 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | 2026-12-01 | `001374E0` | `Actor_SpawnEffect` -> `Actor_UpdateFog`, 0 -> 2 | takes the MapFog of the part or placed object the actor stands on (Map_FindFog by its fog_id, Map_GetDefaultFog otherwise) and copies its colour, range and intensity into the actor's fog_color / fog_range / fog_intensity, or blends towards them; it spawns nothing |
 | 2026-12-01 | `00169D00` | `Sfx_RegisterList` -> `Sfx_FreeStam`, 0 -> 2 | calls Mdl_Free on each non-null entry of the list Sfx_LoadStam fills (MapObjArea.sfx_list, Actor.sfx_list) and clears it; its callers are the area and enemy release paths |
 | 2026-12-01 | `001536F0` | `Pool_MarkDead` -> `Pool_InitList`, 0 -> 2 | sets a list block's list words to an empty ring (kind 2, count 0, next and prev the block itself) on a pool; Mdl_InitPool calls it for MdlPool's model and instance lists |
-| 2026-12-01 | `001531A0` | `Pool_FreeChunk` -> `Pool_ListRemove`, 0 -> 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and Pool_Frees it; count drops by one |
+| 2026-12-01 | `001531A0` | `Pool_FreeChunk` -> `Pool_ListRemove`, 0 -> 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and frees it (Pool_Free); count drops by one |
 | 2026-12-01 | `001535B0` | `Pool_ArrayAppend` -> `Pool_ListAppend`, 0 -> 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
 | 2026-12-01 | `00153360` | `Pool_GrowArray` -> `Pool_ListInsertAfter`, 1 -> 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
-| 2026-12-01 | `001C9B40` | `Player_GetCameraData` -> `Player_GetLights`, 0 -> 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
+| 2026-12-01 | `001C9B40` | `Player_GetCameraData` -> `Player_GetLights`, 0 -> 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawArms copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
 | 2026-12-01 | `0017B0F0` | `MapCmd_MoveObject` -> `MapCmd_LerpLightDef`, 0 -> 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_UpdateFog); no object is moved |
 | 2026-12-01 | `0017B410` | `MapCmd_RotateObject` -> `MapCmd_SetLightDefB`, 0 -> 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
 | 2026-12-01 | `0017B4D0` | `MapCmd_StopObject` -> `MapCmd_SetLightDef`, 0 -> 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
 | 2026-12-01 | `0017B5A0` | `MapCmd_GetObjectState` -> `MapCmd_GetLightDef`, 0 -> 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
 | 2026-12-01 | `001454E0` | `EnemyCmd_SpawnItem` -> `EnemyCmd_ShowMessage`, 0 -> 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
-| 2026-12-01 | `00144A00` | `EnemyCmd_SpawnEffect` -> `EnemyCmd_HoldItem`, 0 -> 3 | when the player holds nothing (Player_ThrowItem returns -1), makes the player hold item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation (Player_HoldItem); result arg 2 is 0 on success |
-| 2026-12-01 | `00144BE0` | `EnemyCmd_SpawnEffectB` -> `EnemyCmd_PlaceItem`, 0 -> 3 | when the player holds nothing (Player_DropItem returns -1), places item arg 0 in front of, above and beside the actor by args 2-4 with the actor's rotation (Player_PlaceItem); result arg 1 is 0 on success |
+| 2026-12-01 | `00144A00` | `EnemyCmd_SpawnEffect` -> `EnemyCmd_HoldItem`, 0 -> 3 | when Player_StepGiveItem returns -1 (no give in progress), starts Player_StartGiveItem with item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation; result arg 2 is 0 on success |
+| 2026-12-01 | `00144BE0` | `EnemyCmd_SpawnEffectB` -> `EnemyCmd_PlaceItem`, 0 -> 3 | when Player_StepReceiveItem returns -1 (no receive in progress), starts Player_StartReceiveItem with item arg 0 placed in front of, above and beside the actor by args 2-4 with the actor's rotation; result arg 1 is 0 on success |
 | 2026-12-01 | `00144B80` | `EnemyCmd_StopEffect` -> `EnemyCmd_GetItemCount`, 0 -> 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
 | 2026-12-01 | `0017CA60` | `MapCmd_SetFloat` -> `MapCmd_Sqrt`, 0 -> 3 | writes sqrtf(arg 0) to result arg 1 |
 | 2026-12-01 | `0017CC90` | `MapCmd_GetPlayerVar` -> `MapCmd_GetMaxHp`, 0 -> 3 | writes PlayerData_Get()->summary.hp_max to result arg 0 |
@@ -189,9 +189,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00129EE0` | `RenderState_Init` -> `Mdl_InitMaterial`, 0 -> 2 | clears a 0x40 MdlMaterial and gives it the default values (0x1000 in its sixteen halfwords, ALPHA fields 0/1/2/1 with FIX 0x80, no texture, no sprite); Game_StartSession fills mdl_override_material with it |
 | 2026-12-01 | `0018AEA0` | `Msg_SetParam` -> `Msg_SetPool`, 0 -> 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
 | 2026-12-01 | `00189F00` | `Camera_SetShake` -> `Menu_SetOverlayColor`, 0 -> 2 | copies four floats into the colour Menu_Draw halves into a full-screen sprite drawn over the frame while the fourth (alpha) is positive; its one caller passes black with an alpha |
-| 2026-12-01 | `0014DB00` | `Task_SetPriorityWrap` -> `Res_StartRead`, 0 -> 2 | returns Task_Find(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
+| 2026-12-01 | `0014DB00` | `Task_SetPriorityWrap` -> `Res_StartRead`, 0 -> 2 | returns Task_Request(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
 | 2026-12-01 | `0014DAF0` | `Task_KillWrap` -> `Res_GetState`, 0 -> 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
-| 2026-12-01 | `0014DA70` | `Obj_FreeTimer` -> `Res_LzDone`, 0 -> 2 | returns Lz_StreamDone(&handle->lz) for a read-queue handle; no object or timer involved |
+| 2026-12-01 | `0014DA70` | `Obj_FreeTimer` -> `Res_LzDone`, 0 -> 2 | returns Lz_GetPackedOffset(&task->lz) for a read-queue task; no object or timer involved |
 | 2026-12-01 | `0014DA90` | `Obj_SetTimerEx` -> `Res_LzInit`, 0 -> 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
 | 2026-12-01 | `0014DA80` | `Obj_SetTimer` -> `Res_LzStep`, 0 -> 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
 | 2026-12-01 | `0014DC00` | `Res_ReleaseHandle` -> `Res_WaitRead`, 0 -> 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
@@ -200,16 +200,16 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B76C0` | `MapObj_GetNodeFlags` -> `MapObj_FindNode`, 0 -> 2 | returns &area->nodes[entry->node_index] for the entry of area a whose id % 100 is k (NULL when there is none): the node, not flags |
 | 2026-12-01 | `001E6040` | `SaveSys_GetSlotState` -> `SaveSys_GetFreeClusters`, 0 -> 2 | returns save_cards[port].free_clusters (Mc_GetFreeClusters' result), not a slot state |
 | 2026-12-01 | `001E6060` | `SaveSys_GetCurSlotState` -> `SaveSys_GetCurFreeClusters`, 0 -> 2 | returns save_cards[current port].free_clusters |
-| 2026-12-01 | `001E6080` | `SaveSys_GetResult` -> `SaveSys_GetRequest`, 0 -> 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
+| 2026-12-01 | `001E6080` | `SaveSys_GetResult` -> `SaveSys_GetRequest`, 0 -> 1 | returns the current card's request and its status through the argument: 2 scan, 3 format, 5 write, 6 read (what SaveSys_StartScan, StartFormat, StartWriteFile and StartReadFile set), 1 the card poll and 4 unformat (SaveSys_Update's other cases) |
 | 2026-12-01 | `0012C7B0` | `Snd_SetStreamParamF054` -> `Snd_SetBank1Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[1].offset (the image loader passes the offset of a bank inside the loaded file) |
 | 2026-12-01 | `0012C7A0` | `Snd_SetStreamParamF064` -> `Snd_SetBank2Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[2].offset |
 | 2026-12-01 | `0013DCE0` | `Enemy_GetModelData` -> `Enemy_GetAreaOffset`, 1 -> 3 | returns the address of the offset vector of the actor's area (MapObjArea.offset), or 0 without an area; callers add it to waypoints and spawn positions |
 | 2026-12-01 | `0013DD10` | `Enemy_GetModelParam174` -> `Enemy_GetRoute`, 1 -> 3 | returns the actor's area's waypoint graph (MapObjArea.rout, the ROUT chunk), or 0 without an area; its callers pass it to the Waypoint_* and Enemy_*Waypoint* functions |
-| 2026-12-01 | `0013E0B0` | `Enemy_GetModelField8` -> `Enemy_GetMotion`, 0 -> 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
+| 2026-12-01 | `0013E0B0` | `Enemy_GetModelField8` -> `Enemy_GetMotion`, 0 -> 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_GetMotionLength, which takes the motion's length |
 | 2026-12-01 | `001455B0` | `EnemyCmd_ShakeCamera` -> `EnemyCmd_FadeScreen`, 0 -> 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
-| 2026-12-01 | `0016F410` | `Mdl_SetDrawFlag` -> `Mdl_SetTextures`, 0 -> 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindTexture searches) and the flag Mdl_Free tests before freeing that archive |
+| 2026-12-01 | `0016F410` | `Mdl_SetDrawFlag` -> `Mdl_SetTextures`, 0 -> 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindMaterial searches) and the flag Mdl_Free tests before freeing that archive |
 | 2026-12-01 | `0012C6B0` | `Snd_SetFlagEC15` -> `Snd_QueuePortVolume`, 0 -> 2 | Sets the flag on which Snd_Update, once Se_GetFlag reports the driver idle, sends se_volume to all four ports and resets se_volume to 0x7F; the options menu calls it right after Snd_SetSeVolume. |
-| 2026-12-01 | `00156920` | `Draw_ShadowDisc` -> `Draw_DebugCapsule`, 0 -> 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_SelectionRing |
+| 2026-12-01 | `00156920` | `Draw_ShadowDisc` -> `Draw_DebugCapsule`, 0 -> 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_CapsuleWire |
 | 2026-12-01 | `00156450` | `Draw_SelectionRing` -> `Draw_CapsuleWire`, 0 -> 1 | Draw_DebugCapsule calls it with the capsule matrix and length / radius: it projects rings of a unit circle and two arcs per segment, raised by that height |
 | 2026-12-01 | `001E8C50` | `Movie_VblankHandler` -> `Movie_EndImageHandler`, 0 -> 3 | Movie_Init installs it with AddDmacHandler(2, ...) (GIF DMA end) as video_dec.hid_endimage, and it counts the decoded-picture ring (vo_buf.count) down once a picture has gone out |
 | 2026-12-01 | `001E8CB0` | `Movie_DisplayHandler` -> `Movie_VblankHandler`, 0 -> 3 | Movie_Init installs it with AddIntcHandler(2, ...) (INTC vblank start) as video_dec.hid_vblank; it reads the field from GS_CSR, rewrites the fade colour registers and flips the display to the next picture |
@@ -226,7 +226,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0019D4A0` | `DbItem_FindA` -> `DbItem_GetText`, 1 -> 2 | DbTable_GetText of menu/dbitem.txm: the item description the shop and the databook item page show |
 | 2026-12-01 | `0019D510` | `DbItem_Find` -> `DbItem_GetName`, 1 -> 2 | DbTable_GetName of menu/dbitem.txm: the label of the item lists (UiAnimList.lookup) and the item named in shop notices |
 | 2026-12-01 | `00176FB0` | `Vram_AllocBlock` -> `Vram_ReleaseBlock`, 1 -> 3 | its body takes the block off the busy ring, merges its space into a free neighbour or puts it on the hole ring, and sets the owner texture's block to -1; Tex_Release, Vram_AllocForTex (evicting non-resident textures), Vram_Init and Vram_Reset call it to give blocks back |
-| 2026-12-02 | `0012C0E0` | `Game_IsNotFlag19A790` -> `Game_IsHudShown`, 0 -> 3 | returns !Hud_IsHidden() |
+| 2026-12-02 | `0012C0E0` | `Game_IsNotFlag19A790` -> `Game_IsHudShown`, 0 -> 3 | returns !Hud_IsWorldActive() |
 | 2026-12-02 | `001AA750` | `Save_GetByte2F` -> `Save_GetLocation`, 0 -> 3 | returns save_data->player.summary.location |
 | 2026-12-02 | `001C99C0` | `Player_GetHpS16` -> `Player_GetHp`, 0 -> 3 | returns the player's status summary hp (0 without a player) |
 | 2026-12-02 | `0013E830` | `Enemy_Get5B2b3` -> `Enemy_IsRemoved`, 1 -> 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
@@ -264,9 +264,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E1F28` | `GsText_SetVram` -> `GsText_SetPacketBuf`, 0 -> 2 | aligns the buffer to 16, stores it as packet_base and packet_bytes and derives the glyph capacity from the size |
 | 2026-12-01 | `001E1FF0` | `GsText_SetRange` -> `GsText_SetQueue`, 0 -> 2 | stores its arguments as gs_text->queue_base and queue_bytes |
 | 2026-12-01 | `001E7FA0` | `SaveSys_StepCheckCard` -> `SaveSys_StepFormat`, 0 -> 2 | the step of request 3 (SaveSys_StartFormat): it starts Mc_StartFormat, cmd 9, which runs Mc_StepFormat (sceMcFormat), and marks the card formatted when that succeeds |
-| 2026-12-01 | `001E41A8` | `CreditsCb_DrawImage` -> `CreditsCb_UpdateImage`, 0 -> 3 | Credits_ParseHeader stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
+| 2026-12-01 | `001E41A8` | `CreditsCb_DrawImage` -> `CreditsCb_UpdateImage`, 0 -> 3 | Credits_InitImageNode stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
 | 2026-12-01 | `001E4460` | `CreditsCb_DrawRect` -> `CreditsCb_DrawImage`, 0 -> 3 | stored as the image node's draw callback; it draws the node's TIM as one sprite through Gs_DrawSpriteDirect |
-| 2026-12-01 | `001E4318` | `CreditsCb_DrawSprites` -> `CreditsCb_UpdateText`, 0 -> 3 | Credits_BindCallbacks stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
+| 2026-12-01 | `001E4318` | `CreditsCb_DrawSprites` -> `CreditsCb_UpdateText`, 0 -> 3 | Credits_InitTextNode stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
 | 2026-12-01 | `001E40D0` | `Credits_ParseHeader` -> `Credits_InitImageNode`, 0 -> 3 | Credits_Run calls it for entries of type 2 (images): it sets the image callbacks, the rectangle keys, the TIM pointer and the uv corners from the entry |
 | 2026-12-01 | `001E4080` | `Credits_BindCallbacks` -> `Credits_InitTextNode`, 1 -> 3 | Credits_Run calls it for entries of type 0 and 1 (texts): it sets the text callbacks, the text pointer and the rectangle and colour keys |
 | 2026-12-01 | `001E4F98` | `Ease_In` -> `Ease_OutQuad`, 1 -> 3 | returns t * (2 - t): fast at the start, slow at the end (quadratic ease-out) |
@@ -286,23 +286,23 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017A890` | `MapCmd_GetFlagWord` -> `MapCmd_GetFlagByte`, 0 -> 2 | returns byte arg 1 of map state arg 0's flag words (MapState_GetWord(map, byte / 4) >> byte % 4 * 8) as a u8 |
 | 2026-12-01 | `0017A920` | `MapCmd_SetFlagBits` -> `MapCmd_SetFlagByte`, 0 -> 2 | replaces byte arg 1 of map state arg 0's flag words with arg 2 (mask and shift by byte % 4) |
 | 2026-12-01 | `0017AA40` | `MapCmd_GetPlayerStat` -> `MapCmd_GetButtonPressed`, 0 -> 3 | returns input_ports[0].pressed masked with one of twelve button bits picked by arg 0; no player stat is read |
-| 2026-12-01 | `0017B730` | `MapCmd_GetDoorState` -> `MapCmd_GetAnimState`, 0 -> 2 | returns MapObj_GetAnimState(arg 0, arg 1) |
-| 2026-12-01 | `0017B780` | `MapCmd_SetDoor` -> `MapCmd_SetAnimState`, 0 -> 2 | calls MapObj_SetAnimState(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017B730` | `MapCmd_GetDoorState` -> `MapCmd_GetAnimState`, 0 -> 2 | returns MapObj_GetLight(arg 0, arg 1) |
+| 2026-12-01 | `0017B780` | `MapCmd_SetDoor` -> `MapCmd_SetAnimState`, 0 -> 2 | calls MapObj_SetLight(arg 0, arg 1, arg 2) |
 | 2026-12-01 | `0017B7A0` | `MapCmd_GetValue` -> `MapCmd_GetPlayerAreaId`, 0 -> 3 | stores the id of player_map_area's area, 0 when the player stands in none |
 | 2026-12-01 | `0017C490` | `MapCmd_SetCameraPath` -> `MapCmd_SetBgColor`, 0 -> 2 | passes its five arguments to MapObj_SetBgColor |
 | 2026-12-01 | `0017C4B0` | `MapCmd_GetCameraState` -> `MapCmd_GetBgColor`, 0 -> 2 | calls MapObj_GetBgColor(arg 0, &arg 1..4) |
-| 2026-12-01 | `0017C6D0` | `MapCmd_SetObjParam` -> `MapCmd_SetNodeFlag`, 0 -> 2 | calls MapObj_SetNodeFlag(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017C6D0` | `MapCmd_SetObjParam` -> `MapCmd_SetNodeFlag`, 0 -> 2 | calls MapObj_SetPartLight(arg 0, arg 1, arg 2) |
 | 2026-12-01 | `0017C6F0` | `MapCmd_FadeLight` -> `MapCmd_LerpLight`, 0 -> 3 | sets light arg 1 to light arg 2 * (1 - t) + light arg 3 * t (colour, range, intensity, exponent), as MapCmd_LerpFog does for fogs |
 | 2026-12-01 | `0017C930` | `MapCmd_ResetObjects` -> `MapCmd_SetRespawn`, 0 -> 3 | sets or clears the spawn's bit in MapObjArea.respawn_enabled (clearing respawn_held when set) for spawn id arg 1 of area arg 0 |
 | 2026-12-01 | `0017C2A0` | `MapCmd_WaitEvent` -> `MapCmd_AdjustBusy`, 0 -> 2 | moves map_busy_count down (mode 0) or up (mode 1) within limits picked by arg 1, reports in arg 2 whether it moved, and calls Game_SetBusy(count > 0) |
 | 2026-12-01 | `0017CC80` | `MapCmd_SetItemFlag` -> `MapCmd_DropItem`, 0 -> 2 | calls MapObj_DropItem(arg 0, arg 1) |
-| 2026-12-01 | `0017CE80` | `MapCmd_GetPlayerPos` -> `MapCmd_GetPlayerRotation`, 1 -> 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPosB's |
+| 2026-12-01 | `0017CE80` | `MapCmd_GetPlayerPos` -> `MapCmd_GetPlayerRotation`, 1 -> 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPos's |
 | 2026-12-01 | `0017CF40` | `MapCmd_SetPlayerPos` -> `MapCmd_SetPlayerRotation`, 1 -> 3 | sets the player body's rot x, y, z from three angles in degrees |
-| 2026-12-01 | `0017CFB0` | `MapCmd_SetPlayerPosVec` -> `MapCmd_SetPlayerPos`, 0 -> 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndGround (runs after MapCmd_SetPlayerPos has become MapCmd_SetPlayerRotation) |
-| 2026-12-01 | `0017D350` | `MapCmd_GetPlayerPosB` -> `MapCmd_GetPlayerPos`, 0 -> 3 | stores Player_GetPosB's x, y, z (runs after MapCmd_GetPlayerPos has become MapCmd_GetPlayerRotation) |
+| 2026-12-01 | `0017CFB0` | `MapCmd_SetPlayerPosVec` -> `MapCmd_SetPlayerPos`, 0 -> 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndYaw |
+| 2026-12-01 | `0017D350` | `MapCmd_GetPlayerPosB` -> `MapCmd_GetPlayerPos`, 0 -> 3 | stores Player_GetHeadPos's x, y, z |
 | 2026-12-01 | `0017D240` | `MapCmd_GetPlayerRot` -> `MapCmd_GetPlayerYaw`, 1 -> 3 | stores the player body's rot y, wrapped to -180..180 degrees |
 | 2026-12-01 | `0017D300` | `MapCmd_GetPlayerVarB` -> `MapCmd_GetHp`, 0 -> 3 | stores PlayerData summary.hp, beside MapCmd_GetMaxHp's hp_max |
-| 2026-12-01 | `0017D0E0` | `MapCmd_GetPlayerFlag` -> `MapCmd_IsPlayerRunning`, 0 -> 3 | stores ActorCtl.running of Player_GetBodyState, 0 without one |
+| 2026-12-01 | `0017D0E0` | `MapCmd_GetPlayerFlag` -> `MapCmd_IsPlayerRunning`, 0 -> 3 | stores ActorCtl.running of Player_GetCtl, 0 without one |
 | 2026-12-01 | `0017D930` | `MapCmd_GetGlobal` -> `MapCmd_GetNewGamePlus`, 0 -> 3 | stores Save_GetNewGamePlus() |
 | 2026-12-01 | `0017CD50` | `MapCmd_SetPlayerFlags` -> `MapCmd_RollStatusEffect`, 0 -> 2 | fills a seven-entry rate array with arg 1 (or 1000000 when arg 2 is 1) at status arg 0 and passes it to Player_RollStatusEffect |
 | 2026-12-01 | `0017D1C0` | `MapCmd_CopyVar` -> `MapCmd_ConvertIntFloat`, 0 -> 2 | mode 0 stores the float arg 1 as an int in arg 0, mode 1 the int arg 0 as a float in arg 1 |
@@ -313,18 +313,18 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017E940` | `MapCmd_SetSfxParamB` -> `MapCmd_SetSfxScale`, 0 -> 2 | calls Sfx_SetScale on the effect of the area's sfx entry arg 1 |
 | 2026-12-01 | `0017EAF0` | `MapCmd_GetSfxParamB` -> `MapCmd_GetSfxScale`, 0 -> 2 | stores Sfx_GetScale of the area's sfx entry arg 1, -1 when there is none |
 | 2026-12-01 | `0017E260` | `MapCmd_GetSfxState` -> `MapCmd_SetSfxPos`, 0 -> 2 | reads the sfx matrix, puts its translation at args 3-5 (mode 1) or at a node's matrix (mode 2) and writes it back with MapObj_SetSfxMatrix |
-| 2026-12-01 | `0017DD90` | `MapCmd_GetObjectFlag` -> `MapCmd_GetObjectPos`, 0 -> 1 | stores the translation row of the matrix MapObj_SetNodeMatrix(arg 0, arg 1, arg 2, &m) fills in args 3-5; no flag is read |
+| 2026-12-01 | `0017DD90` | `MapCmd_GetObjectFlag` -> `MapCmd_GetObjectPos`, 0 -> 1 | stores the translation row of the matrix MapObj_GetBoneMatrix(arg 0, arg 1, arg 2, &m) fills in args 3-5; no flag is read |
 | 2026-12-01 | `0017DC00` | `MapCmd_SetLightPos` -> `MapCmd_SpawnSfx`, 0 -> 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
-| 2026-12-01 | `0017DB40` | `MapCmd_SetCameraTarget` -> `MapCmd_SetCameraParams`, 0 -> 2 | passes its four float arguments to Camera_SetParams |
-| 2026-12-01 | `0017DEA0` | `MapCmd_SetObjectAnimB` -> `MapCmd_StartObjectAnim`, 0 -> 2 | calls MapObj_PlayAnim(arg 0, arg 1) |
-| 2026-12-01 | `0017DEB0` | `MapCmd_SetObjectAnimC` -> `MapCmd_StopObjectAnim`, 0 -> 2 | calls MapObj_StopAnim(arg 0, arg 1) |
+| 2026-12-01 | `0017DB40` | `MapCmd_SetCameraTarget` -> `MapCmd_SetCameraParams`, 0 -> 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames) |
+| 2026-12-01 | `0017DEA0` | `MapCmd_SetObjectAnimB` -> `MapCmd_StartObjectAnim`, 0 -> 2 | calls MapObj_TriggerById(arg 0, arg 1) |
+| 2026-12-01 | `0017DEB0` | `MapCmd_SetObjectAnimC` -> `MapCmd_StopObjectAnim`, 0 -> 2 | calls MapObj_ResetById(arg 0, arg 1) |
 | 2026-12-01 | `0017DE40` | `MapCmd_PlayObjectAnim` -> `MapCmd_SetObjectAnimFrame`, 0 -> 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
-| 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnim` -> `MapCmd_GetObjectAnimFrame`, 0 -> 2 | stores MapObj_GetAnimFrameB(arg 0, arg 1, arg 2) |
-| 2026-12-01 | `0017E370` | `MapCmd_SetSfx` -> `MapCmd_SetSfxFlag`, 0 -> 2 | calls MapObj_SetSfxFlag(arg 0, arg 1, arg 2) |
-| 2026-12-01 | `0013AB00` | `Actor_UpdateAttachments` -> `Actor_Animate`, 0 -> 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateWrap), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
+| 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnim` -> `MapCmd_GetObjectAnimFrame`, 0 -> 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017E370` | `MapCmd_SetSfx` -> `MapCmd_SetSfxFlag`, 0 -> 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0013AB00` | `Actor_UpdateAttachments` -> `Actor_Animate`, 0 -> 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateAll), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
 | 2026-12-01 | `00132DB0` | `Combat_CalcDamage` -> `Combat_ChooseAction`, 1 -> 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
-| 2026-12-01 | `00135490` | `Enemy_SelectAttack` -> `Enemy_SelectTarget`, 1 -> 2 | picks the target by Enemy_Get60B (an enemy paired by parameter index, the nearest enemy of types 0x33-0x35, else the player through Enemy_EvalAttackRange), stores its position and rotation and returns whether there is one; no attack is chosen |
-| 2026-12-01 | `00135990` | `Enemy_EvalAttackRange` -> `Enemy_CanSensePlayer`, 1 -> 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while crouching or moving, or within sight range, height and angle with a clear raycast; then stores the player as the target |
+| 2026-12-01 | `00135490` | `Enemy_SelectAttack` -> `Enemy_SelectTarget`, 1 -> 2 | picks the target by Enemy_GetTargetKind: 0 the player when Enemy_CanSensePlayer holds, 1 the enemy paired with it by area spawn id, 2 the nearest enemy of types 0x33-0x35; stores its position and rotation and returns whether there is one; no attack is chosen |
+| 2026-12-01 | `00135990` | `Enemy_EvalAttackRange` -> `Enemy_CanSensePlayer`, 1 -> 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while the player attacks, casts or runs (Player_IsAttacking, Player_IsCasting, Player_IsRunning), or within sight range, height and angle with a clear raycast; then stores the player as the target |
 | 2026-12-01 | `001AB2C0` | `Combat_RandomizeDamage` -> `Combat_CalcDamage`, 0 -> 3 | sums damage * (200 - resist) / 200 over the three physical and the three magic types, scales the off side by 0.3 and physical damage by AttackDamage.scale, and applies the x1.5 critical of special effect 14; the only random part is that roll (runs after the old Combat_CalcDamage became Combat_ChooseAction) |
 | 2026-12-01 | `001AB500` | `Combat_SumResist` -> `Combat_SumDamage`, 0 -> 2 | sums damage * (200 - resist) / 200 over the six damage types, without the off-side, scale and critical of Combat_CalcDamage; it returns damage, not a resistance |
 | 2026-12-01 | `001B8F70` | `Door_CheckOpen` -> `MapObj_UseItem`, 0 -> 2 | Player_UseItem calls it with the item id before using the item: for each object the player faces it stores the id where a map script command reads it and sends event 3, and a nonzero result means the item went to the object; nothing in it is about doors |
@@ -346,7 +346,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B7480` | `MapObj_GetAnimFrame` -> `MapObj_GetAnimLength`, 1 -> 2 | returns 30 times Mdl_GetMotionLength of the object's motion n (through MapObjArea.animations), 0 when it has none: a length, not the current frame |
 | 2026-12-01 | `001B7610` | `MapObj_GetAnimFrameB` -> `MapObj_GetAnimLengthById`, 1 -> 2 | finds the object whose id % 100 is the key and returns MapObj_GetAnimLength of its motion n |
 | 2026-12-01 | `001BB320` | `MapObj_InitAnim` -> `MapObj_RestoreState`, 1 -> 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
-| 2026-12-01 | `001B11F0` | `MapObj_SetSfxFlag` -> `MapObj_SetSfxVisible`, 0 -> 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetFlag, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
+| 2026-12-01 | `001B11F0` | `MapObj_SetSfxFlag` -> `MapObj_SetSfxVisible`, 0 -> 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetEnabled, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
 | 2026-12-01 | `0012C400` | `Snd_GetStreamFlag` -> `Snd_IsBankLoaded`, 0 -> 2 | returns the loaded flag of bank group i (0 to 3), which the bank loader sets when a group's bank is in and the cancel and request paths clear; Snd_PlaySe refuses a sound whose group's flag is clear |
 | 2026-12-01 | `0012F550` | `Snd_StopStream` -> `Snd_CancelBankLoad`, 1 -> 2 | clears group i's loaded flag and its request and load-in-progress bits in snd_load (resetting the upload when the load had started) and recomputes the pending flag; nothing about streams |
 | 2026-12-01 | `0012DA80` | `Snd_StopStream3` -> `Snd_CancelHandBank`, 0 -> 2 | Snd_CancelBankLoad(3): group 3 is the bank Snd_RequestHandBank takes from the held item's model; the player code calls it when the held item changes |
@@ -363,7 +363,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001313A0` | `Snd_RequestStopAll` -> `Snd_FadeOutBgm`, 1 -> 2 | sets bgm_fading when the BGM is playing; Snd_Update then lowers bgm_fade_volume by 4 a frame and stops the BGM at 0; it stops nothing else |
 | 2026-12-01 | `001D9680` | `Bgm_Update` -> `Bgm_StopAfterFade`, 0 -> 2 | ends the BGM like Bgm_Stop (driver command 0x020E instead of 0x0206, waits for the DMA, state 0); Snd_Update calls it when the fade-out volume reaches 0; it updates nothing |
 | 2026-12-01 | `001DA720` | `Se_SetPortVolume` -> `Se_ApplySfx`, 0 -> 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
-| 2026-12-01 | `001DA8F0` | `Se_SetPortParam` -> `Se_SetPortVolume`, 0 -> 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume, the BGM option volume x2 capped at 0x7F after a bank load) |
+| 2026-12-01 | `001DA8F0` | `Se_SetPortParam` -> `Se_SetPortVolume`, 0 -> 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume and Snd_Update with snd_state.se_volume, Snd_UpdateBankLoad with the SE option level x2 capped at 0x7F after a bank load) |
 | 2026-12-01 | `001DA920` | `Se_FreeBank` -> `Se_FreePort`, 1 -> 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
 | 2026-12-01 | `001DAC30` | `Se_FindFreeBank` -> `Se_FindFreePort`, 0 -> 2 | returns the first of the eight SePorts with no IOP memory (iop_addr 0), -1 when none; its caller stores it in snd_state.port[group] |
 | 2026-12-01 | `001DB6B0` | `Se_FindFreeSlot` -> `Se_FindFreeBank`, 0 -> 2 | returns the first of the sixteen SeBanks with no IOP memory (iop_addr 0), -1 when none; SndBank_IopTransferC stores it in snd_state.bank[group] |
@@ -405,7 +405,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017E370` | `MapCmd_SetSfxFlag` -> `MapCmd_SetSfxVisible`, 2 -> 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2), which shows or hides the area effect by hand |
 | 2026-12-01 | `0017DF20` | `MapCmd_SpawnItem` -> `MapCmd_MoveMapItem`, 0 -> 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
 | 2026-12-01 | `0017CAC0` | `MapCmd_SetEffectPos` -> `MapCmd_SpawnItem`, 0 -> 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
-| 2026-12-01 | `00179E50` | `Event_FindEnemyByMotion` -> `Event_FindEnemyBySpawn`, 0 -> 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId (formerly Enemy_GetMotionId / Enemy_GetTargetHandle) match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
+| 2026-12-01 | `00179E50` | `Event_FindEnemyByMotion` -> `Event_FindEnemyBySpawn`, 0 -> 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
 | 2026-12-01 | `001E03C0` | `Task_Init` -> `Task_Update`, 1 -> 2 | the per-frame step of the resource queue: runs the registered pollers, recomputes res_queue.state from the requests' states and calls Task_Schedule; Res_Update wraps it and the frame code and the map's wait loop call that every frame; it initialises nothing |
 | 2026-12-01 | `001E0590` | `Task_Start` -> `Task_Init`, 1 -> 2 | sets up the resource queue once (res_queue_started): copies the ResIo, stores the task array, its stride and count, clears the mode bits and frees every task (Task_Cancel(NULL)); runs after the old Task_Init became Task_Update |
 | 2026-12-01 | `0014DB60` | `Task_InitAll` -> `Res_Init`, 1 -> 2 | the game's set-up of the resource queue (Game_Boot): clears res_pollers and calls Task_Init with res_tasks and the ResIo of Res_Open, Res_Read, Res_Close and Res_WaitRead |
@@ -458,7 +458,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00169630` | `Sfx_CullFinished` -> `Fx_CopyLastFramePrims`, 0 -> 2 | copies every active particle's draw record of the other buffer into the current one; nothing is culled |
 | 2026-12-01 | `00167640` | `Sfx_SetFlag` -> `Sfx_SetEnabled`, 0 -> 2 | sets FxInstance.enabled: emission and time run only while it is set, billboards draw with alpha 0 and model particles not at all while it is clear |
 | 2026-12-01 | `0016B200` | `Sfx_SetOwnerFlag` -> `Sfx_SetDrawLayer`, 0 -> 1 | sets FxHeader.b3, which makes Sfx_DrawAll open the instance with GsPkt_SetLayer instead of GsPkt_SetLayerB; no owner is involved |
-| 2026-12-01 | `00163FF0` | `Fx_DrawSprites` -> `LightTex_Bind`, 0 -> 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by Fx_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
+| 2026-12-01 | `00163FF0` | `Fx_DrawSprites` -> `LightTex_Bind`, 0 -> 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by LightTex_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
 | 2026-12-01 | `00164320` | `Fx_ResetSpriteCount` -> `LightTex_ResetBound`, 0 -> 2 | forgets the light texture bound last, so the next LightTex_Bind sends its packet again |
 | 2026-12-01 | `00164330` | `Fx_FreeSpriteBuffer` -> `LightTex_ReleaseVram`, 0 -> 2 | releases the resident texture whose VRAM the light textures are uploaded to |
 | 2026-12-01 | `00164350` | `Fx_BeginFrame` -> `LightTex_BeginFrame`, 0 -> 2 | empties this frame's light texture cache and takes a resident texture's VRAM (Tex_Resident) as the upload address |
@@ -469,7 +469,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00164BB0` | `Lightning_Init` -> `LightTex_InitPacket`, 0 -> 2 | writes a light texture's DMA and GIF tags: a BITBLTBUF/TRXDIR image upload of 0x40 quadwords and the TEX0 that binds it |
 | 2026-12-01 | `00148120` | `FxProc_OrientToVelocity` -> `FxProc_Tumble`, 0 -> 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
 | 2026-12-01 | `001484D0` | `FxProc_RandomSpin` -> `FxProc_InitTumble`, 0 -> 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
-| 2026-12-01 | `001489B0` | `FxProc_FollowEnemy` -> `FxProc_AimAtEnemyById`, 0 -> 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetCurrentParamIdx and turns the particle's matrix toward it |
+| 2026-12-01 | `001489B0` | `FxProc_FollowEnemy` -> `FxProc_AimAtEnemyById`, 0 -> 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetAreaSpawnId and turns the particle's matrix toward it |
 | 2026-12-01 | `00148B30` | `FxProc_SpawnRandomChild` -> `FxProc_SpawnEffectDelayed`, 0 -> 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
 | 2026-12-01 | `00149EB0` | `FxProc_RandomBounce` -> `FxProc_DeflectOntoGround`, 0 -> 2 | proc 20's init: turns the velocity by a random yaw and pitch within the parameters and puts the particle on the ground below it, ending it when there is none |
 | 2026-12-01 | `0014A210` | `FxProc_ScatterAround` -> `FxProc_PlaceAroundPlayer`, 0 -> 2 | moves the particle to a random point in a ring around the player, offset along the player's direction, facing a set or the player's yaw |
@@ -478,13 +478,13 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0014B1B0` | `FxProc_HomingProjectile` -> `FxProc_UpdateBeam`, 0 -> 2 | keeps the particle at the player, turns it toward an enemy in the cone at a limited rate, ray-tests the beam and hits the first enemy or wall, stretching scale.y to the hit |
 | 2026-12-01 | `0014B9E0` | `FxProc_InitHoming` -> `FxProc_InitBeam`, 0 -> 2 | FxProc_UpdateBeam's init: start length, the player's yaw and no hit effect |
 | 2026-12-01 | `0014BA10` | `FxProc_PullTowardEnemy` -> `FxProc_HomeOnEnemy`, 0 -> 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
-| 2026-12-01 | `0014BC90` | `FxProc_TrackEnemyBone` -> `FxProc_InitHomeOnEnemy`, 0 -> 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetCurrentParamIdx and the pull strength from its distance |
+| 2026-12-01 | `0014BC90` | `FxProc_TrackEnemyBone` -> `FxProc_InitHomeOnEnemy`, 0 -> 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetAreaSpawnId and the pull strength from its distance |
 | 2026-12-01 | `0014BE70` | `FxProc_SpawnTimed` -> `FxProc_SpawnOnLanding`, 0 -> 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
 | 2026-12-01 | `0014BF60` | `FxProc_SnapToGround` -> `FxProc_FindGround`, 0 -> 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
 | 2026-12-01 | `0014C6F0` | `FxProc_ScaleByDistance` -> `FxProc_FadeByDistance`, 0 -> 2 | sets the particle's alpha from its distance to the player between two ranges; nothing is scaled |
 | 2026-12-01 | `0014C870` | `FxProc_SetDone` -> `FxProc_InitFadeByDistance`, 0 -> 2 | proc 8's init: sets the bit that makes Fx_UpdateParticle rebuild the colour every frame, for FxProc_FadeByDistance |
 | 2026-12-01 | `0014D310` | `FxProc_MoveToward` -> `FxProc_HomeOnPlayer`, 0 -> 2 | steers the velocity toward the player with a weakening pull |
-| 2026-12-01 | `0014D410` | `FxProc_InitTowardEnemy` -> `FxProc_InitHomeOnPlayer`, 0 -> 2 | proc 3's init: the pull strength from the distance to the player's Enemy_Ptr6F0 point |
+| 2026-12-01 | `0014D410` | `FxProc_InitTowardEnemy` -> `FxProc_InitHomeOnPlayer`, 0 -> 2 | proc 3's init: the pull strength from the distance to the player's Enemy_GetBodyPosPtr point |
 | 2026-12-01 | `0014DA30` | `FxProc_InitAtOrigin` -> `FxProc_ClearState`, 0 -> 2 | clears unk_B0 and the state word; nothing is placed |
 | 2026-12-01 | `0014CAC0` | `FxProc_AimAtEnemyCone` -> `FxProc_PlaceAtEnemyOnGround`, 0 -> 2 | moves the particle to the ground under an enemy in the player's cone, or under an offset ahead of the player, facing the player's direction |
 | 2026-12-01 | `0014D020` | `FxProc_AimAtBestTarget` -> `FxProc_PlaceAtBestTarget`, 0 -> 2 | moves the particle to Proj_FindBestTarget's actor or an offset ahead of the player, ending it when the line from the player is blocked |
@@ -582,7 +582,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013E240` | `Enemy_Get60B` -> `Enemy_GetTargetKind`, 1 -> 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
 | 2026-12-01 | `0013E250` | `Enemy_Set60B` -> `Enemy_SetTargetKind`, 1 -> 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
 | 2026-12-01 | `0013E260` | `Enemy_Get609` -> `Enemy_GetHitMarker`, 1 -> 2 | returns EnemyState.splatter_kind, the kind Combat_ApplyDamage passes to Hud_AddSplatter |
-| 2026-12-01 | `0013E270` | `Enemy_Get60A` -> `Enemy_GetLastAttackKind`, 1 -> 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
+| 2026-12-01 | `0013E270` | `Enemy_Get60A` -> `Enemy_GetLastAttackKind`, 1 -> 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_UpdateProjectile reads to pick the variant of hit effects 0x1F2/0x1F3 |
 | 2026-12-01 | `0013E280` | `Enemy_Set60A` -> `Enemy_SetLastAttackKind`, 1 -> 2 | Combat_ApplyDamage stores the attack kind with it |
 | 2026-12-01 | `0013E290` | `Enemy_Get608` -> `Enemy_GetFloorType`, 1 -> 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
 | 2026-12-01 | `0013E2A0` | `Enemy_Set608` -> `Enemy_SetFloorType`, 1 -> 2 | Actor_ProcessHitEvents stores the floor vertex's type (or -1) with it |
@@ -652,7 +652,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013EB40` | `Enemy_Set5B0b7` -> `Enemy_SetUnk0Bit7`, 1 -> 1 | stores EnemyState.unk_0_7 (it switches the move command event and the end-of-motion event; meaning not shown) |
 | 2026-12-01 | `0013EB60` | `Enemy_Get5B0b7` -> `Enemy_GetUnk0Bit7`, 1 -> 1 | returns EnemyState.unk_0_7 |
 | 2026-12-01 | `0013EB70` | `Enemy_Set5B0b6` -> `Enemy_SetAttackActive`, 1 -> 2 | the attack motion event sets it at the start, Combat_ProcessHit clears it when the attack lands |
-| 2026-12-01 | `0013EB90` | `Enemy_Get5B0b6` -> `Enemy_GetAttackActive`, 1 -> 2 | Combat_GetBonePart runs the hit check only while it is 1 |
+| 2026-12-01 | `0013EB90` | `Enemy_Get5B0b6` -> `Enemy_GetAttackActive`, 1 -> 2 | Combat_UpdateAttack sets it when an attack event starts and checks the attack's hits (Combat_CheckAttackHits) only while it is 1; Combat_ProcessHit clears it |
 | 2026-12-01 | `0013EBF0` | `Enemy_Set5B0b2` -> `Enemy_SetUnk0Bit2`, 1 -> 1 | stores EnemyState.unk_0_2, which Enemy_SelectMotion ors into the idle slot |
 | 2026-12-01 | `0013EC10` | `Enemy_Set5B0b1` -> `Enemy_SetUnk0Bit1`, 1 -> 1 | stores EnemyState.unk_0_1, which picks between two slot pairs in Enemy_SelectMotion's kind 3 |
 | 2026-12-01 | `0013EC30` | `Enemy_Set5B0b0` -> `Enemy_SetMotionSet`, 1 -> 2 | stores EnemyState.motion_set, the set of 32 motions every Enemy_SelectMotion id is built from |
@@ -667,7 +667,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013F8C0` | `Enemy_Set5B6b5` -> `Enemy_SetOutOfRange`, 1 -> 2 | Actors_UpdateAll stores Enemy_CheckOutOfRange's result with it |
 | 2026-12-01 | `0013F8E0` | `Enemy_CheckReachable` -> `Enemy_CheckOutOfRange`, 0 -> 2 | returns 1 when the actor is beyond the area's height range from the player or outside a circle ahead of the player, never while dead, airborne, just spawned or always_active |
 | 2026-12-01 | `0013FC00` | `Enemy_Get81` -> `Enemy_GetColliderCount`, 1 -> 2 | returns Actor.collider_count, the count Enemy_GetCollider checks and the collision loops run to |
-| 2026-12-01 | `0013FF90` | `Enemy_Ptr700` -> `Enemy_GetCameraTargetPtr`, 1 -> 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetPosition |
+| 2026-12-01 | `0013FF90` | `Enemy_Ptr700` -> `Enemy_GetCameraTargetPtr`, 1 -> 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetLookAt |
 | 2026-12-01 | `0013FFA0` | `Enemy_Ptr6F0` -> `Enemy_GetBodyPosPtr`, 1 -> 2 | returns EnemyState.body_pos, the kind 2 part's bone position (Actor_UpdateBones) that effects aim at |
 | 2026-12-01 | `0013FFB0` | `Enemy_Ptr6E0` -> `Enemy_GetHeadPosPtr`, 1 -> 2 | returns EnemyState.head_pos, the kind 5 part's bone position (Actor_UpdateBones, which builds its look matrix) |
 | 2026-12-01 | `00140300` | `Enemy_CopyVec690` -> `Enemy_CopyTargetRot`, 1 -> 2 | copies EnemyState.target_rot, which Enemy_SelectTarget and Enemy_CanSensePlayer store |
@@ -685,7 +685,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013DA90` | `Enemy_UpdateLerp` -> `Enemy_UpdateAlpha`, 0 -> 2 | eases EnemyState.alpha toward alpha_target at 2 per second |
 | 2026-12-01 | `0013DB10` | `Enemy_UpdateTimer5C0` -> `Enemy_UpdateFadeIn`, 0 -> 2 | ramps EnemyState.fade to 1 over fade_in_time while fading_in, then clears it |
 | 2026-12-01 | `0013DD40` | `Enemy_GetParam298` -> `Enemy_GetRevealTime`, 1 -> 1 | returns ActorMoveParams.unk_8, which EnemyScr_Event200COnHit stores as the reveal timer after a hit |
-| 2026-12-01 | `0013C0D0` | `Enemy_AttachEffect` -> `Enemy_PlayMotion`, 1 -> 2 | starts a motion of the actor (Mdl_SetBoneRotation with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
+| 2026-12-01 | `0013C0D0` | `Enemy_AttachEffect` -> `Enemy_PlayMotion`, 1 -> 2 | starts a motion of the actor (Mdl_StartMotion with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
 | 2026-12-01 | `0013F760` | `Enemy_UpdateParamFlags` -> `Enemy_RecordDefeat`, 0 -> 1 | bumps the map state counter of the actor's area and spawn (MapState_IncCounter) and, when asked, the area's kill count (MapState_AddKill) |
 | 2026-12-01 | `0013E080` | `Enemy_GetParamByte6` -> `Enemy_GetHpVariance`, 1 -> 1 | Enemy_InitState takes up to this percent of the max HP off at random |
 | 2026-12-01 | `0013EC60` | `Enemy_GetPartFlagU` -> `Enemy_PartSwitchesMotionSet`, 0 -> 2 | returns ActorPartDef.switches_motion_set; Combat_ApplyDamage sets motion set 1 when it is set |
@@ -826,7 +826,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0019DE30` | `ItemMenu_IsUsable` -> `ItemMenu_IsAmmo`, 0 -> 2 | tests an item for category 0 with use type 5, ammunition (GAME.md; the item list shows its rounds loaded as "(+%d)"); the equipment screen leaves those out |
 | 2026-12-01 | `0019DF80` | `ItemMenu_Reset` -> `PauseMenu_Reset`, 0 -> 2 | sets pause_menu_state.cursor to 0; Menu_Open calls it with the other screens' resets (Hud_Reset, GameOver_Reset, Equip_Reset); it touches no item menu state |
 | 2026-12-01 | `0018E480` | `Hud_Draw` -> `Option_Draw`, 0 -> 2 | the draw handler of menu 13, the option screen (Option_Update is its update handler): draws the page's rows, the help line of the selected row (help.txm 40 + cursor, 50 + sound row, 60 + screen row, 70 + controller row) and the frame; nothing of the HUD |
-| 2026-12-01 | `0018E980` | `Option_DrawFrame` -> `Option_DrawSetupBackground`, 0 -> 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with CreditsProc_DrawText and a dim fading in, out while menu 6 is shown |
+| 2026-12-01 | `0018E980` | `Option_DrawFrame` -> `Option_DrawSetupBackground`, 0 -> 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with PressStartProc_DrawBg and a dim fading in, out while menu 6 is shown |
 | 2026-12-01 | `0018EC40` | `Option_QuitGame` -> `Option_UpdateQuitDialog`, 0 -> 2 | the handler of page 4, help.txm 43 "quit the game and return to the title": OK stops the sound and closes the screen with the quit flag (page 5), cancel goes back to the main list |
 | 2026-12-01 | `0018EDA0` | `Option_ScreenSetting` -> `Option_UpdateControllerPage`, 1 -> 2 | page 3's input, the controller settings: row 0 toggles the vibration, row 1 steps the control type (0-5); the rows are help.txm 70 and 71, "VIBRATION" and "KEY ASSIGN"; it sets nothing of the screen |
 | 2026-12-01 | `0018F0D0` | `Option_ControllerSetting` -> `Option_UpdateScreenPage`, 1 -> 2 | page 2's input, the screen settings: row 0 toggles the move effect, row 1 steps the screen ratio (4:3, 16:9, 16:9 letterboxed), row 2 the brightness (0-0x40); the rows are help.txm 60-62 |
@@ -894,7 +894,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001BFB70` | `Player_UpdateHeldItem` -> `Player_SpawnHandObjects`, 0 -> 2 | respawns the item objects of the right and left weapon (an empty hand is item 0x3FF) and of the arms armour when the item in slot 0, 1 or 4 changed; two-handed weapons drop the left object |
 | 2026-12-01 | `001BF940` | `Player_UpdateEquipSounds` -> `Player_UpdateHandObjects`, 0 -> 1 | sets the draw flags of the hand objects (the idle hand's hidden, the active one shown while the arm moves, the arms armour shown), requests the hand sound bank, updates weapon_type and the gun's gauge from rounds loaded |
 | 2026-12-01 | `001C0020` | `Player_FireWeapon` -> `Player_CastSpell`, 0 -> 3 | spawns the ring's spell (armour_ex.spell) when the magic gauge and MP allow, spends mp_cost, wears the ring, starts cast_delay and gives the sfx a magic Attack from the player's attack values |
-| 2026-12-01 | `001BE050` | `Player_CheckLadder` -> `Player_CheckInWater`, 0 -> 2 | casts down from the player against colliders of kind 0x80 and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
+| 2026-12-01 | `001BE050` | `Player_CheckLadder` -> `Player_CheckInWater`, 0 -> 2 | casts a segment from y = -29000 (y points down) to the player's head position against colliders of kind 0x80, so it holds while such a surface is above the head, and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
 | 2026-12-01 | `001BE510` | `Player_SpawnStepSfx` -> `Player_OnLand`, 0 -> 2 | on touching the ground after more than 8 frames in the air plays the landing sfx and sound of the surface, and after 20 or more applies fall damage from the vertical speed |
 | 2026-12-01 | `001C3EF0` | `Player_UpdateSlide` -> `Player_UpdateClimb`, 0 -> 2 | runs while ActorCtl.climb_time: forward and back move the player up and down against the climbable surface (types 12 and 13, Player_CheckFrontWall and Player_CheckLedge start it), with step sounds every 10000 units climbed |
 | 2026-12-01 | `001C34F0` | `Player_UpdateTurn` -> `Player_UpdateAir`, 0 -> 2 | the step while not on the ground: counts air_time, steers a little during the first frames, turns, damps the horizontal speed and tilts the view down while falling (fall_pitch) |
@@ -987,8 +987,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001B9360` | `Chest_CheckOpen` -> `MapObj_OpenFacingChest`, 0 -> 1 | for the type-5 object the player faces: plays motion 10 and records it opened the first time, shows message 0xCA when it was emptied or its item cannot be obtained (0xCC when it cannot be carried), else spawns the item at it and returns it as Player_TryPickup's pickup target |
 | 2026-12-02 | `001BC7A0` | `Hud_DrawWarning` -> `Hud_DrawStatusTint`, 0 -> 2 | Hud_DrawOverlay passes the worst status and its level; each status (0 Poison, 1 Paralyze, 3 Gravity, 4 Curse, 5 Seal, 7 overweight) picks a colour drawn over the whole screen, pulsing every 60 or 20 frames by level |
 | 2026-12-02 | `001C9B60` | `Player_GetBodyState` -> `Player_GetCtl`, 1 -> 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
-| 2026-12-02 | `0017DB40` | `MapCmd_SetCameraParams` -> `MapCmd_ShakeCamera`, 2 -> 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames); its name was given when that callee was still Camera_SetParams |
-| 2026-12-02 | `001D9990` | `Bgm_UpdateWrap` -> `Bgm_TickWrap`, 0 -> 1 | its body is a call of Bgm_Tick; the name it wrapped, Bgm_Update, is now Bgm_StopAfterFade, a different function |
+| 2026-12-02 | `0017DB40` | `MapCmd_SetCameraParams` -> `MapCmd_ShakeCamera`, 2 -> 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames) |
+| 2026-12-02 | `001D9990` | `Bgm_UpdateWrap` -> `Bgm_TickWrap`, 0 -> 1 | its body is a call of Bgm_Tick |
 | 2026-12-02 | `001BBCC0` | `Hud_DrawHitMarkers` -> `Hud_DrawSplatter`, 1 -> 2 | draws the two hud_splats as quads of the player's textures DM_09 and DM_10 at their random offsets, scales and flips, fading them out, and for the first frames tints the whole screen in their colour |
 | 2026-12-02 | `001BC0E0` | `Hud_UpdateHitMarkers` -> `Hud_UpdateSplatter`, 2 -> 2 | counts each splat's delay, then its life down, sinking it on screen by life / drift_start a frame; game_main calls it every frame |
 | 2026-12-02 | `001BC170` | `Hud_StartHitMarkers` -> `Hud_StartSplatter`, 2 -> 2 | starts both splats (life 60, staggered delay) at random offsets near the screen centre with random scales of 1.5 to 3 and random flips, in the colour given |
@@ -1139,8 +1139,8 @@ A certainty change without a rename is logged the same way.
 | `00134960` | Enemy_UpdateMovement | 1 |  |
 | `00134D70` | Enemy_ExecMoveCmd | 1 |  |
 | `00135240` | Enemy_ExecMoveCmdInt | 1 |  |
-| `00135490` | Enemy_SelectTarget | 2 | picks the target by Enemy_Get60B (an enemy paired by parameter index, the nearest enemy of types 0x33-0x35, else the player through Enemy_EvalAttackRange), stores its position and rotation and returns whether there is one; no attack is chosen |
-| `00135990` | Enemy_CanSensePlayer | 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while crouching or moving, or within sight range, height and angle with a clear raycast; then stores the player as the target |
+| `00135490` | Enemy_SelectTarget | 2 | picks the target by Enemy_GetTargetKind: 0 the player when Enemy_CanSensePlayer holds, 1 the enemy paired with it by area spawn id, 2 the nearest enemy of types 0x33-0x35; stores its position and rotation and returns whether there is one; no attack is chosen |
+| `00135990` | Enemy_CanSensePlayer | 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while the player attacks, casts or runs (Player_IsAttacking, Player_IsCasting, Player_IsRunning), or within sight range, height and angle with a clear raycast; then stores the player as the target |
 | `00135E30` | Combat_ResolveHit | 1 |  |
 | `00135E90` | Combat_ApplyDamage | 1 |  |
 | `00136400` | Enemy_UpdateAI | 1 |  |
@@ -1165,7 +1165,7 @@ A certainty change without a rename is logged the same way.
 | `0013A2C0` | Actor_ResolveActorCollision | 0 |  |
 | `0013A450` | Actor_ResolveWallCollision | 0 |  |
 | `0013A720` | Actor_ResolveGround | 0 |  |
-| `0013AB00` | Actor_Animate | 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateWrap), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
+| `0013AB00` | Actor_Animate | 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateAll), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
 | `0013ACE0` | Actor_UpdatePhysics | 0 |  |
 | `0013B220` | Actor_UpdateCollision | 0 |  |
 | `0013B4F0` | Actor_UpdateTransform | 0 |  |
@@ -1176,7 +1176,7 @@ A certainty change without a rename is logged the same way.
 | `0013BA90` | Actor_CanTarget | 0 |  |
 | `0013BB70` | Actor_UpdateAllVisibility | 0 |  |
 | `0013BBC0` | Actors_UpdateAll | 1 |  |
-| `0013C0D0` | Enemy_PlayMotion | 2 | starts a motion of the actor (Mdl_SetBoneRotation with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
+| `0013C0D0` | Enemy_PlayMotion | 2 | starts a motion of the actor (Mdl_StartMotion with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
 | `0013C360` | Enemy_SetMotion | 2 |  |
 | `0013C420` | Enemy_SelectMotion | 0 |  |
 | `0013C740` | Enemy_StartIdleMotion | 1 |  |
@@ -1218,18 +1218,18 @@ A certainty change without a rename is logged the same way.
 | `0013DE50` | Enemy_GetMoveParams | 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
 | `0013DE60` | Enemy_GetSenses | 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
 | `0013DE70` | Enemy_ScaleStats | 0 |  |
-| `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumDamage takes, and the status resist bytes Combat_RollStatusEffects reads |
 | `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | `0013E080` | Enemy_GetHpVariance | 1 | Enemy_InitState takes up to this percent of the max HP off at random |
 | `0013E090` | Enemy_GetMotionLength | 2 | returns Mdl_GetMotionLength of the motion (through f0, no return statement); Enemy_UpdateMotion clamps the frame to it; plays nothing |
-| `0013E0B0` | Enemy_GetMotion | 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
+| `0013E0B0` | Enemy_GetMotion | 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_GetMotionLength, which takes the motion's length |
 | `0013E0C0` | Enemy_GetPartMotionBase | 2 | returns the part def's unk_24 (0x40 for none or -1), which Enemy_TryStartAttackMotion and Enemy_TryStartReactMotion add the motion set to as a motion id; no angle |
 | `0013E110` | Enemy_GetAreaSpawnId | 2 | returns area id * 100 + spawn id % 100, both chosen like Enemy_GetAreaId and Enemy_GetSpawnId |
 | `0013E220` | Ent_GetTypeByte | 1 |  |
 | `0013E240` | Enemy_GetTargetKind | 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
 | `0013E250` | Enemy_SetTargetKind | 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
 | `0013E260` | Enemy_GetSplatterKind | 2 | returns EnemyState.splatter_kind, which picks the screen splatter's colour (Hud_AddSplatter) and the variant of hit effects 0x1F2/0x1F3 (Combat_UpdateProjectile) |
-| `0013E270` | Enemy_GetLastAttackKind | 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
+| `0013E270` | Enemy_GetLastAttackKind | 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_UpdateProjectile reads to pick the variant of hit effects 0x1F2/0x1F3 |
 | `0013E280` | Enemy_SetLastAttackKind | 2 | Combat_ApplyDamage stores the attack kind with it |
 | `0013E290` | Enemy_GetFloorType | 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
 | `0013E2A0` | Enemy_SetFloorType | 2 | Actor_ProcessHitEvents stores the floor vertex's type (or -1) with it |
@@ -1304,7 +1304,7 @@ A certainty change without a rename is logged the same way.
 | `0013EB40` | Enemy_SetUnk0Bit7 | 1 | stores EnemyState.unk_0_7 (it switches the move command event and the end-of-motion event; meaning not shown) |
 | `0013EB60` | Enemy_GetUnk0Bit7 | 1 | returns EnemyState.unk_0_7 |
 | `0013EB70` | Enemy_SetAttackActive | 2 | the attack motion event sets it at the start, Combat_ProcessHit clears it when the attack lands |
-| `0013EB90` | Enemy_GetAttackActive | 2 | Combat_GetBonePart runs the hit check only while it is 1 |
+| `0013EB90` | Enemy_GetAttackActive | 2 | Combat_UpdateAttack sets it when an attack event starts and checks the attack's hits (Combat_CheckAttackHits) only while it is 1; Combat_ProcessHit clears it |
 | `0013EBA0` | Enemy_SetMode | 0 |  |
 | `0013EBF0` | Enemy_SetUnk0Bit2 | 1 | stores EnemyState.unk_0_2, which Enemy_SelectMotion ors into the idle slot |
 | `0013EC10` | Enemy_SetUnk0Bit1 | 1 | stores EnemyState.unk_0_1, which picks between two slot pairs in Enemy_SelectMotion's kind 3 |
@@ -1346,7 +1346,7 @@ A certainty change without a rename is logged the same way.
 | `0013FCB0` | Enemy_GetHomeExtent | 2 | returns EnemyState.home_extent, the larger distance-to-size ratio Enemy_IsInHomeArea stores |
 | `0013FCC0` | Enemy_IsInHomeArea | 2 | returns 1 while the actor is within its spawn's width and height of home_pos (horizontally and vertically) and stores the larger ratio; nothing about the screen |
 | `0013FEB0` | Enemy_GetHomeAreaSize | 2 | returns the spawn's width and height (4000 by default), the box Enemy_IsInHomeArea tests |
-| `0013FF90` | Enemy_GetCameraTargetPtr | 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetPosition |
+| `0013FF90` | Enemy_GetCameraTargetPtr | 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetLookAt |
 | `0013FFA0` | Enemy_GetBodyPosPtr | 2 | returns EnemyState.body_pos, the kind 2 part's bone position (Actor_UpdateBones) that effects aim at |
 | `0013FFB0` | Enemy_GetHeadPosPtr | 2 | returns EnemyState.head_pos, the kind 5 part's bone position (Actor_UpdateBones, which builds its look matrix) |
 | `0013FFC0` | Enemy_GetAngleToPlayer | 1 |  |
@@ -1443,9 +1443,9 @@ A certainty change without a rename is logged the same way.
 | `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
 | `00144960` | EnemyCmd_SetOneHitKill | 2 | script command: Enemy_SetOneHitKill(1) |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
-| `00144A00` | EnemyCmd_HoldItem | 3 | when the player holds nothing (Player_ThrowItem returns -1), makes the player hold item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation (Player_HoldItem); result arg 2 is 0 on success |
+| `00144A00` | EnemyCmd_HoldItem | 3 | when Player_StepGiveItem returns -1 (no give in progress), starts Player_StartGiveItem with item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation; result arg 2 is 0 on success |
 | `00144B80` | EnemyCmd_GetItemCount | 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
-| `00144BE0` | EnemyCmd_PlaceItem | 3 | when the player holds nothing (Player_DropItem returns -1), places item arg 0 in front of, above and beside the actor by args 2-4 with the actor's rotation (Player_PlaceItem); result arg 1 is 0 on success |
+| `00144BE0` | EnemyCmd_PlaceItem | 3 | when Player_StepReceiveItem returns -1 (no receive in progress), starts Player_StartReceiveItem with item arg 0 placed in front of, above and beside the actor by args 2-4 with the actor's rotation; result arg 1 is 0 on success |
 | `00144D50` | EnemyCmd_StartDying | 2 | script command: Enemy_SetDying(1), the fade-out that ends in the removal |
 | `00144D60` | EnemyCmd_Remove | 2 | script command: Enemy_SetRemovePending(1) |
 | `00144D70` | EnemyCmd_SetNoActorCollision | 2 | script command: Enemy_SetNoActorCollision |
@@ -1527,7 +1527,7 @@ A certainty change without a rename is logged the same way.
 | `00147E90` | Proj_Update | 0 |  |
 | `00148120` | FxProc_Tumble | 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
 | `001484D0` | FxProc_InitTumble | 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
-| `001489B0` | FxProc_AimAtEnemyById | 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetCurrentParamIdx and turns the particle's matrix toward it |
+| `001489B0` | FxProc_AimAtEnemyById | 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetAreaSpawnId and turns the particle's matrix toward it |
 | `00148B30` | FxProc_SpawnEffectDelayed | 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
 | `00148D00` | FxProc_ChaseEnemy | 0 |  |
 | `001493E0` | FxProc_InitChase | 0 |  |
@@ -1550,7 +1550,7 @@ A certainty change without a rename is logged the same way.
 | `0014B1B0` | FxProc_UpdateBeam | 2 | keeps the particle at the player, turns it toward an enemy in the cone at a limited rate, ray-tests the beam and hits the first enemy or wall, stretching scale.y to the hit |
 | `0014B9E0` | FxProc_InitBeam | 2 | FxProc_UpdateBeam's init: start length, the player's yaw and no hit effect |
 | `0014BA10` | FxProc_HomeOnEnemy | 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
-| `0014BC90` | FxProc_InitHomeOnEnemy | 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetCurrentParamIdx and the pull strength from its distance |
+| `0014BC90` | FxProc_InitHomeOnEnemy | 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetAreaSpawnId and the pull strength from its distance |
 | `0014BE70` | FxProc_SpawnOnLanding | 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
 | `0014BF60` | FxProc_FindGround | 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
 | `0014C060` | FxProc_AttachRotated | 0 |  |
@@ -1564,7 +1564,7 @@ A certainty change without a rename is logged the same way.
 | `0014CEC0` | FxProc_InitOnGround | 2 | proc 5's init: puts the particle on the ground within parameter 0 and flattens its velocity, ending it when there is no ground |
 | `0014D020` | FxProc_PlaceAtBestTarget | 2 | moves the particle to Proj_FindBestTarget's actor or an offset ahead of the player, ending it when the line from the player is blocked |
 | `0014D310` | FxProc_HomeOnPlayer | 2 | steers the velocity toward the player with a weakening pull |
-| `0014D410` | FxProc_InitHomeOnPlayer | 2 | proc 3's init: the pull strength from the distance to the player's Enemy_Ptr6F0 point |
+| `0014D410` | FxProc_InitHomeOnPlayer | 2 | proc 3's init: the pull strength from the distance to the player's Enemy_GetBodyPosPtr point |
 | `0014D4A0` | FxProc_SeekEnemyInCone | 0 |  |
 | `0014D700` | FxProc_InitSeekCone | 0 |  |
 | `0014D8A0` | FxTable_GetFlags | 2 |  |
@@ -1584,7 +1584,7 @@ A certainty change without a rename is logged the same way.
 | `0014DAD0` | Res_Release | 2 | calls Task_Release |
 | `0014DAE0` | Res_Resume | 2 | calls Task_Resume |
 | `0014DAF0` | Res_GetState | 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
-| `0014DB00` | Res_StartRead | 2 | returns Task_Find(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
+| `0014DB00` | Res_StartRead | 2 | returns Task_Request(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
 | `0014DB10` | Task_Register | 0 |  |
 | `0014DB60` | Res_Init | 2 | the game's set-up of the resource queue (Game_Boot): clears res_pollers and calls Task_Init with res_tasks and the ResIo of Res_Open, Res_Read, Res_Close and Res_WaitRead |
 | `0014DC00` | Res_WaitRead | 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
@@ -1616,7 +1616,7 @@ A certainty change without a rename is logged the same way.
 | `001520E0` | Coll_QueryMapCells | 0 |  |
 | `00152700` | Coll_TestCellTriangles | 1 |  |
 | `00152D90` | Coll_TestTriangle | 1 |  |
-| `001531A0` | Pool_ListRemove | 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and Pool_Frees it; count drops by one |
+| `001531A0` | Pool_ListRemove | 2 | removes an element from a pool list: kind 1 closes the gap in the array (memcpy or Dma_SprCopy), kind 2 unlinks the block from the ring and frees it (Pool_Free); count drops by one |
 | `00153360` | Pool_ListInsertAfter | 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
 | `001535B0` | Pool_ListAppend | 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
 | `001536F0` | Pool_InitList | 2 | sets a list block's list words to an empty ring (kind 2, count 0, next and prev the block itself) on a pool; Mdl_InitPool calls it for MdlPool's model and instance lists |
@@ -1659,7 +1659,7 @@ A certainty change without a rename is logged the same way.
 | `00155BD0` | Draw_Sprite | 1 |  |
 | `00155DB0` | Draw_Prim | 1 |  |
 | `00156450` | Draw_CapsuleWire | 1 | Draw_DebugCapsule calls it with the capsule matrix and length / radius: it projects rings of a unit circle and two arcs per segment, raised by that height |
-| `00156920` | Draw_DebugCapsule | 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_SelectionRing |
+| `00156920` | Draw_DebugCapsule | 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_CapsuleWire |
 | `00156AF0` | ScreenFx_DrawFlash | 0 |  |
 | `00156CE0` | ScreenFx_DrawDistort | 0 |  |
 | `00156F60` | ScreenFx_DrawLetterbox | 2 | draws the black bars at the top and bottom of the screen while game_settings.screen_ratio is 2 |
@@ -1778,7 +1778,7 @@ A certainty change without a rename is logged the same way.
 | `00163C40` | Fx_GetParent | 3 |  |
 | `00163C80` | Fx_GetWorldMatrix | 1 |  |
 | `00163D90` | Fx_GetWorldVel | 2 | returns the particle's velocity in world space (its vel through the matrices of up to three local parents); Fx_SpawnParticle adds a share of the parent's to the new particle's velocity |
-| `00163FF0` | LightTex_Bind | 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by Fx_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
+| `00163FF0` | LightTex_Bind | 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by LightTex_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
 | `00164320` | LightTex_ResetBound | 2 | forgets the light texture bound last, so the next LightTex_Bind sends its packet again |
 | `00164330` | LightTex_ReleaseVram | 2 | releases the resident texture whose VRAM the light textures are uploaded to |
 | `00164350` | LightTex_BeginFrame | 2 | empties this frame's light texture cache and takes a resident texture's VRAM (Tex_Resident) as the upload address |
@@ -1891,7 +1891,7 @@ A certainty change without a rename is logged the same way.
 | `0016EB70` | Mdl_EmitBatchesCulled | 2 | sends a mesh's batches one packet each, culling each batch by its bounds when the mesh is partly outside, and runs the clipping program for those that need it |
 | `0016EF70` | Mdl_EmitBatches | 2 | sends all batches of a mesh inside the guard band in one packet (GIF tag, vertex data, the mesh program), or only game_settings.only_strip |
 | `0016F280` | Mdl_SetTestMode | 2 | sets the GS TEST_1 register (alpha test reference, ZTST always or GEQUAL, AFAIL to the frame buffer only) and PABE 0 from the draw mode; no blend register |
-| `0016F410` | Mdl_SetTextures | 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindTexture searches) and the flag Mdl_Free tests before freeing that archive |
+| `0016F410` | Mdl_SetTextures | 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindMaterial searches) and the flag Mdl_Free tests before freeing that archive |
 | `0016F440` | Mdl_BindMaterial | 2 | sends a material to VU1, sets ALPHA_1 and PABE from it and binds its texture and its sprite's light texture, filling the draw flags |
 | `0016F950` | Mdl_Load | 2 | makes a MdlRes from a model file (STAM root chunk) in a model pool and relocates it (Mdl_Relocate); the pool frees the file with the model |
 | `0016FB80` | Mdl_LoadAnimModels | 2 | makes a MdlRes of every STAM chunk under the STOI chunks of an area's file and returns each with its TANI motion table (count and offset), which map_object_all.c stores in MapObjArea.animations |
@@ -1974,7 +1974,7 @@ A certainty change without a rename is logged the same way.
 | `00179720` | Bits_Read | 2 |  |
 | `001797E0` | Lz_DecompressB | 1 |  |
 | `00179DB0` | Map_FindMessage | 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
-| `00179E50` | Event_FindEnemyBySpawn | 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId (formerly Enemy_GetMotionId / Enemy_GetTargetHandle) match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
+| `00179E50` | Event_FindEnemyBySpawn | 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
 | `00179F10` | Event_CheckTalk | 0 |  |
 | `00179F80` | Event_CheckTrigger | 0 |  |
 | `0017A480` | Event_IsPlayerFacing | 0 |  |
@@ -2036,17 +2036,17 @@ A certainty change without a rename is logged the same way.
 | `0017CE20` | MapCmd_PushPlayer | 2 | builds a vector from its three float arguments and hands it to Player_Push, which only stores an impulse that the next player update adds to the velocity once |
 | `0017CE60` | MapCmd_RemoveItem | 0 |  |
 | `0017CE70` | MapCmd_AddItem | 0 |  |
-| `0017CE80` | MapCmd_GetPlayerRotation | 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPosB's |
+| `0017CE80` | MapCmd_GetPlayerRotation | 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPos's |
 | `0017CF40` | MapCmd_SetPlayerRotation | 3 | sets the player body's rot x, y, z from three angles in degrees |
-| `0017CFB0` | MapCmd_SetPlayerPos | 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndGround (runs after MapCmd_SetPlayerPos has become MapCmd_SetPlayerRotation) |
+| `0017CFB0` | MapCmd_SetPlayerPos | 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndYaw |
 | `0017D000` | MapCmd_GetDistToObject | 0 |  |
-| `0017D0E0` | MapCmd_IsPlayerRunning | 3 | stores ActorCtl.running of Player_GetBodyState, 0 without one |
+| `0017D0E0` | MapCmd_IsPlayerRunning | 3 | stores ActorCtl.running of Player_GetCtl, 0 without one |
 | `0017D130` | MapCmd_GetEquip | 0 |  |
 | `0017D170` | MapCmd_GetItemCount | 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
 | `0017D1C0` | MapCmd_ConvertIntFloat | 2 | mode 0 stores the float arg 1 as an int in arg 0, mode 1 the int arg 0 as a float in arg 1 |
 | `0017D240` | MapCmd_GetPlayerYaw | 3 | stores the player body's rot y, wrapped to -180..180 degrees |
 | `0017D300` | MapCmd_GetHp | 3 | stores PlayerData summary.hp, beside MapCmd_GetMaxHp's hp_max |
-| `0017D350` | MapCmd_GetPlayerPos | 3 | stores Player_GetPosB's x, y, z (runs after MapCmd_GetPlayerPos has become MapCmd_GetPlayerRotation) |
+| `0017D350` | MapCmd_GetPlayerPos | 3 | stores Player_GetHeadPos's x, y, z |
 | `0017D3D0` | MapCmd_SetObjectAlpha | 0 |  |
 | `0017D480` | MapCmd_SetObjectsAlpha | 0 |  |
 | `0017D5B0` | MapCmd_RotateObject | 2 | replaces the rotation of the object's transform (MapObj_GetTransform/SetTransform) by Mtx_AxisAngle(axis args 2-4, angle arg 5), keeping its translation |
@@ -2055,7 +2055,7 @@ A certainty change without a rename is logged the same way.
 | `0017D930` | MapCmd_GetNewGamePlus | 3 | stores Save_GetNewGamePlus() |
 | `0017D960` | MapCmd_SetObjectPos | 2 | sets the translation of the object's transform (MapObj_GetTransform/SetTransform) to args 2-4: an absolute position, not a relative move |
 | `0017DA60` | MapCmd_GetObjectPos | 2 | stores the translation row of MapObj_GetTransform(arg 0, arg 1), the object's MapObjState.transform (runs after MapCmd_GetObjectPos became MapCmd_GetBonePos) |
-| `0017DB40` | MapCmd_ShakeCamera | 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames); its name was given when that callee was still Camera_SetParams |
+| `0017DB40` | MapCmd_ShakeCamera | 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames) |
 | `0017DB60` | MapCmd_Vibrate | 1 |  |
 | `0017DC00` | MapCmd_SpawnSfx | 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
 | `0017DC70` | MapCmd_GetFloorPart | 2 | stores MapObj_GetFloorPart(&area_id), the part the player stands on, or -1 when the player's area is not arg 1 |
@@ -2231,7 +2231,7 @@ A certainty change without a rename is logged the same way.
 | `0018E460` | Menu_SaveOptions | 1 |  |
 | `0018E470` | Option_SetFirstSetup | 2 | only sets option_first_setup (the option screen then hides its last entry); the title calls it with 1, the pause menu and game over with 0; nothing about loading |
 | `0018E480` | Option_Draw | 2 | the draw handler of menu 13, the option screen (Option_Update is its update handler): draws the page's rows, the help line of the selected row (help.txm 40 + cursor, 50 + sound row, 60 + screen row, 70 + controller row) and the frame; nothing of the HUD |
-| `0018E980` | Option_DrawSetupBackground | 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with CreditsProc_DrawText and a dim fading in, out while menu 6 is shown |
+| `0018E980` | Option_DrawSetupBackground | 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with PressStartProc_DrawBg and a dim fading in, out while menu 6 is shown |
 | `0018EAE0` | Option_Update | 2 |  |
 | `0018EC40` | Option_UpdateQuitDialog | 2 | the handler of page 4, help.txm 43 "quit the game and return to the title": OK stops the sound and closes the screen with the quit flag (page 5), cancel goes back to the main list |
 | `0018EDA0` | Option_UpdateControllerPage | 2 | page 3's input, the controller settings: row 0 toggles the vibration, row 1 steps the control type (0-5); the rows are help.txm 70 and 71, "VIBRATION" and "KEY ASSIGN"; it sets nothing of the screen |
@@ -2472,7 +2472,7 @@ A certainty change without a rename is logged the same way.
 | `001A9080` | Save_StoreGame | 2 | copies the player data, with the play time, into the save image and writes its six chunk headers: the image to be written |
 | `001A9400` | Save_GetData | 1 |  |
 | `001A9410` | Game_GetFlag54b6 | 0 |  |
-| `001A9430` | Option_GetBrightness | 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
+| `001A9430` | Option_GetBrightness | 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawFade as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
 | `001A9440` | Option_GetMoveEffect | 2 |  |
 | `001A9450` | Option_GetControlType | 1 |  |
 | `001A9460` | Option_GetOutputMode | 0 |  |
@@ -2500,7 +2500,7 @@ A certainty change without a rename is logged the same way.
 | `001A9FA0` | Bestiary_MarkFought | 2 | sets bit 0 of the creature's BestiaryEntry; EnemyCmd_RegisterFight runs it in the creature scripts' events 0x200B (the creature lands a hit, EnemyScr_Event200B) and 0x200C (it is hit, EnemyScr_Event200COnHit), EnemyCmd_RegisterKill on death |
 | `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
 | `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
-| `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
+| `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_RecordDefeat calls it for the actor's area when its second argument is set) |
 | `001AA1E0` | MapState_GetCounter | 0 |  |
 | `001AA2A0` | MapState_IncCounter | 0 |  |
 | `001AA440` | MapState_IsVisited | 1 |  |
@@ -2581,7 +2581,7 @@ A certainty change without a rename is logged the same way.
 | `001B0D60` | MapObj_SpawnSfx | 0 |  |
 | `001B0EB0` | MapObj_SetSfxMatrix | 0 |  |
 | `001B1050` | MapObj_GetSfxMatrix | 0 |  |
-| `001B11F0` | MapObj_SetSfxVisible | 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetFlag, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
+| `001B11F0` | MapObj_SetSfxVisible | 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetEnabled, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
 | `001B13B0` | MapObj_SetBgColor | 2 | writes its four arguments into the area's SYS colour bytes (MapSys.bg_color), the ones MapObj_GetBgColor returns |
 | `001B1560` | MapObj_GetBgColor | 2 | returns the four SYS colour bytes Player_UpdateArea fades the screen clear colour (gs_packet_sdata_00201C5C, drawn by Draw_Rect over the screen) to |
 | `001B16E0` | MapObj_SetPartLight | 2 | stores its third argument in MapPart.light_index of the part with the given id in the given area: the light set Map_DrawArea draws the part with |
@@ -2605,8 +2605,8 @@ A certainty change without a rename is logged the same way.
 | `001B3F30` | Map_FilterOpaque | 0 |  |
 | `001B3F80` | Map_FilterTranslucent | 0 |  |
 | `001B3FD0` | Map_Draw | 1 |  |
-| `001B40B0` | Map_ApplyFogScale | 2 | passes the area's SYS fog_scale to Gfx_SetFogScale and does nothing else |
-| `001B40F0` | Map_GetLightDef | 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Fog_BuildPlanes); the script commands that edit a light definition take it from here |
+| `001B40B0` | Map_ApplyFogScale | 2 | passes the area's SYS fog_scale to Gfx_SetCullFar and does nothing else |
+| `001B40F0` | Map_GetLightDef | 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
 | `001B4100` | Map_UpdateFog | 0 |  |
 | `001B41C0` | Map_UpdateSfxVisibility | 0 |  |
 | `001B43A0` | Map_UpdateEnemySpawns | 0 |  |
@@ -2633,7 +2633,7 @@ A certainty change without a rename is logged the same way.
 | `001B7190` | Map_SetupPointLights | 0 |  |
 | `001B7290` | Map_SetupAmbient | 0 |  |
 | `001B72F0` | Map_GetDefaultFog | 2 | returns the fog record callers use when Map_FindFog finds none (Actor_UpdateFog), whose colour and range Map_SetupAmbient writes |
-| `001B7300` | Map_FindFog | 2 | returns the area's FOG chunk record of kind 1 with the given id, whose vectors its callers pass to Light_CopyColor and Fog_SetReg |
+| `001B7300` | Map_FindFog | 2 | returns the area's FOG chunk record of kind 1 with the given id, whose range and colour its callers pass to Fog_RangeToParams and Fog_SetReg |
 | `001B7380` | Map_SetupLights | 0 |  |
 | `001B7470` | Map_SetPools | 0 |  |
 | `001B7480` | MapObj_GetAnimLength | 2 | returns 30 times Mdl_GetMotionLength of the object's motion n (through MapObjArea.animations), 0 when it has none: a length, not the current frame |
@@ -2681,7 +2681,7 @@ A certainty change without a rename is logged the same way.
 | `001BCFF0` | Player_DrawArms | 2 | draws the player actor's own model (the first-person arms) with the player's lights, its meshes by part draw mode, and places the parts' sfx; the weapons are item objects drawn elsewhere |
 | `001BD350` | Player_IsArmMeshShown | 2 | PlayerProc_Update hides each bone of the arm model where it returns 0: the arms armour in slot 4 (300-311, 340-343, 331/332, 338/339) covers those meshes |
 | `001BD4E0` | Player_UpdateArea | 0 |  |
-| `001BE050` | Player_CheckInWater | 2 | casts down from the player against colliders of kind 0x80 and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
+| `001BE050` | Player_CheckInWater | 2 | casts a segment from y = -29000 (y points down) to the player's head position against colliders of kind 0x80, so it holds while such a surface is above the head, and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
 | `001BE390` | Player_CheckCeiling | 0 |  |
 | `001BE510` | Player_OnLand | 2 | on touching the ground after more than 8 frames in the air plays the landing sfx and sound of the surface, and after 20 or more applies fall damage from the vertical speed |
 | `001BE7B0` | PlayerProc_UpdateMove | 0 |  |
@@ -2750,7 +2750,7 @@ A certainty change without a rename is logged the same way.
 | `001C9A20` | Player_IsAttacking | 2 | returns ActorCtl.attacking, which the gun, bow and melee states set while the shot or swing is out; there is no crouch |
 | `001C9A80` | Player_IsCasting | 2 | returns ActorCtl.spell_cast, set by Player_CastSpell in the frame the spell spawns |
 | `001C9AE0` | Player_IsActionLocked | 0 |  |
-| `001C9B40` | Player_GetLights | 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
+| `001C9B40` | Player_GetLights | 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawArms copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
 | `001C9B50` | Player_GetAreaSlot | 2 | returns which of the two loaded map areas (0 or 1) the player stands in (PlayerProc_Collide); game_main turns it into the fog mask |
 | `001C9B60` | Player_GetCtl | 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
 | `001C9BA0` | PlayerData_Get | 2 |  |
@@ -2953,7 +2953,7 @@ A certainty change without a rename is logged the same way.
 | `001D97A0` | Bgm_Resume | 0 |  |
 | `001D9820` | Bgm_ApplyVolume | 0 |  |
 | `001D98D0` | Bgm_SetTrackParam | 0 |  |
-| `001D9990` | Bgm_TickWrap | 1 | its body is a call of Bgm_Tick; the name it wrapped, Bgm_Update, is now Bgm_StopAfterFade, a different function |
+| `001D9990` | Bgm_TickWrap | 1 | its body is a call of Bgm_Tick |
 | `001D99A0` | Bgm_Init | 0 |  |
 | `001D9A80` | Bgm_Tick | 0 |  |
 | `001D9BC0` | Bgm_DmaChunk | 0 |  |
@@ -2973,7 +2973,7 @@ A certainty change without a rename is logged the same way.
 | `001DA720` | Se_ApplySfx | 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
 | `001DA7D0` | Se_FreeSfx | 2 |  |
 | `001DA840` | Se_RegisterSfx | 0 |  |
-| `001DA8F0` | Se_SetPortVolume | 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume, the BGM option volume x2 capped at 0x7F after a bank load) |
+| `001DA8F0` | Se_SetPortVolume | 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume and Snd_Update with snd_state.se_volume, Snd_UpdateBankLoad with the SE option level x2 capped at 0x7F after a bank load) |
 | `001DA920` | Se_FreePort | 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
 | `001DA9A0` | Se_BindBank | 0 |  |
 | `001DAA50` | Se_PollTransfer | 0 |  |
@@ -3140,8 +3140,8 @@ A certainty change without a rename is logged the same way.
 | `001E4030` | Credits_Alloc | 1 |  |
 | `001E4080` | Credits_InitTextNode | 3 | Credits_Run calls it for entries of type 0 and 1 (texts): it sets the text callbacks, the text pointer and the rectangle and colour keys |
 | `001E40D0` | Credits_InitImageNode | 3 | Credits_Run calls it for entries of type 2 (images): it sets the image callbacks, the rectangle keys, the TIM pointer and the uv corners from the entry |
-| `001E41A8` | CreditsCb_UpdateImage | 3 | Credits_ParseHeader stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
-| `001E4318` | CreditsCb_UpdateText | 3 | Credits_BindCallbacks stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
+| `001E41A8` | CreditsCb_UpdateImage | 3 | Credits_InitImageNode stores it as the image node's update callback; it evaluates the keys into the node's corner positions and colours and draws nothing |
+| `001E4318` | CreditsCb_UpdateText | 3 | Credits_InitTextNode stores it as the text node's update callback (CreditsCb_DrawText is the draw one); it sets the text position, fills the trail and the colour, and draws nothing |
 | `001E4460` | CreditsCb_DrawImage | 3 | stored as the image node's draw callback; it draws the node's TIM as one sprite through Gs_DrawSpriteDirect |
 | `001E4518` | CreditsCb_DrawText | 0 |  |
 | `001E48E0` | AlignUpB | 3 |  |
@@ -3169,7 +3169,7 @@ A certainty change without a rename is logged the same way.
 | `001E5F30` | SaveSys_StartScan | 2 | sets request 2, which SaveSys_Update runs as SaveSys_StepScan (reads the game directory); hands out the card's dir and dir_count |
 | `001E6040` | SaveSys_GetFreeClusters | 2 | returns save_cards[port].free_clusters (Mc_GetFreeClusters' result), not a slot state |
 | `001E6060` | SaveSys_GetCurFreeClusters | 2 | returns save_cards[current port].free_clusters |
-| `001E6080` | SaveSys_GetRequest | 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
+| `001E6080` | SaveSys_GetRequest | 1 | returns the current card's request and its status through the argument: 2 scan, 3 format, 5 write, 6 read (what SaveSys_StartScan, StartFormat, StartWriteFile and StartReadFile set), 1 the card poll and 4 unformat (SaveSys_Update's other cases) |
 | `001E60C0` | SaveSys_GetCardKind | 0 |  |
 | `001E6110` | SaveSys_GetCurCardKind | 2 | the body of SaveSys_GetCardKind for the current port: 1 no card, 2 unformatted, 0 ready (the name read the other way round) |
 | `001E6170` | SaveSys_StartReadFile | 2 | sets request 6, which SaveSys_Update runs as SaveSys_StepLoad (Mc_StartReadChecked); returns -2 when the file is not on the card |
