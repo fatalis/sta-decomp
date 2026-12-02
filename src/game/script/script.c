@@ -133,7 +133,7 @@ static s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2) {
     return ret;
 }
 
-void Script_StoreLocal(s32 a0, ScrVar *src, ScriptSlot *h, s32 a3, s32 v) {
+void Script_StoreLocal(ScriptMgr *mgr, ScrVar *src, ScriptSlot *h, s32 a3, s32 v) {
     u16 t = (a3 & 0xFFFF00) >> 8;
     u32 sz = (v + 7) & ~3;
     Val *d;

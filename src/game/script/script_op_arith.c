@@ -9,14 +9,10 @@ enum {
     TOKEN_END = 0xFF
 };
 
-void Script_StoreLocal(void *, ScrVar *, ScriptSlot *, s32, s32);
-
 /* Evaluate `dst = operand (op operand)*` left to right, without precedence.
  * The destination's type picks int or float arithmetic for the whole
  * expression; the destination word's low byte says where the result goes. */
-void Script_OpArith(ScriptMgr *o_in, ScriptSlot *s_in) {
-    void *o = (void *)o_in;
-    ScriptSlot *s = (ScriptSlot *)s_in;
+void Script_OpArith(ScriptMgr *o, ScriptSlot *s) {
     f32 f;
     ScrVar a;
     ScrVar b;

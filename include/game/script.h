@@ -236,6 +236,7 @@ void Script_SetArgS8(ScriptMgr *o, u8 i, s32 j_in, s32 v_in);
 void Script_SetArgU8(ScriptMgr *o, u8 i, s32 j_in, u32 v_in);
 void Script_SetArgS16(ScriptMgr *o, u8 i, s32 j_in, s32 v_in);
 void Script_SetArgU16(ScriptMgr *o, u8 i, s32 j_in, u16 v);
+void Script_StoreLocal(ScriptMgr *mgr, ScrVar *src, ScriptSlot *h, s32 a3, s32 v);
 void Script_StoreGlobal(void *a0_in, ScrVar *a1_in, s32 a2, s32 a3);
 void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2);
 void Script_FetchOperand(void *a0, void *a1, void *a2_in, void *a3_in);
