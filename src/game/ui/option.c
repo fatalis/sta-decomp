@@ -72,9 +72,9 @@ void Option_Draw(MenuEvent *ev) {
         option_frame_slide = 0.0f;
     }
 
-    Menu_ShowSwingLists(4);
+    Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT);
     if (option_menu.page == 1 || option_menu.page == 2 || option_menu.page == 3) {
-        Menu_ShowSwingLists(8);
+        Menu_ShowSwingLists(MENU_SWING_LEFT);
     }
 
     UiAnim_UpdateAll();

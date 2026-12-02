@@ -1052,6 +1052,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `0019DE90` | `ItemMenuProc_Pos` -> `ItemMenuProc_Place`, 0 -> 2 | the item menu list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | 2026-12-02 | `001A2FF0` | `ShopProc_Pos` -> `ShopProc_Place`, 0 -> 2 | the shop lists' place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | 2026-12-02 | `001A3500` | `MerchantProc_Pos` -> `MerchantProc_Place`, 2 -> 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
+| 2026-12-02 | `00187080` | `Menu_DrawSwingList0` -> `Menu_DrawSwingBottomRight`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 0, MENU_SWING_BOTTOM_RIGHT) [guess] |
+| 2026-12-02 | `00186FD0` | `Menu_DrawSwingList1` -> `Menu_DrawSwingLeft`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 1, MENU_SWING_LEFT) [guess] |
+| 2026-12-02 | `00186F20` | `Menu_DrawSwingList2` -> `Menu_DrawSwingTopLeft`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 2, MENU_SWING_TOP_LEFT) [guess] |
+| 2026-12-02 | `00186E70` | `Menu_DrawSwingList3` -> `Menu_DrawSwingTopRight`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 3, MENU_SWING_TOP_RIGHT) [guess] |
 
 ## Functions
 
@@ -2187,10 +2191,10 @@ A certainty change without a rename is logged the same way.
 | `00186440` | Menu_DrawStatRing | 0 |  |
 | `001866B0` | Menu_PackStatValue | 2 | packs the value and the difference of stat ring element id (the eight stats, then the six damage values) into one word for MenuProc_DrawStatValue |
 | `00186990` | MenuProc_DrawStatValue | 0 |  |
-| `00186E70` | Menu_DrawSwingList3 | 2 | sets the angle of every element of layout 0's list 3 to its argument and draws it; nothing fades |
-| `00186F20` | Menu_DrawSwingList2 | 2 | sets the angle of every element of layout 0's list 2 to its argument and draws it |
-| `00186FD0` | Menu_DrawSwingList1 | 2 | sets the angle of every element of layout 0's list 1 to its argument and draws it |
-| `00187080` | Menu_DrawSwingList0 | 2 | sets the angle of every element of layout 0's list 0 to its argument and draws it |
+| `00186E70` | Menu_DrawSwingTopRight | 2 | sets the angle of every element of layout 0's list 3 to its argument and draws it; nothing fades |
+| `00186F20` | Menu_DrawSwingTopLeft | 2 | sets the angle of every element of layout 0's list 2 to its argument and draws it |
+| `00186FD0` | Menu_DrawSwingLeft | 2 | sets the angle of every element of layout 0's list 1 to its argument and draws it |
+| `00187080` | Menu_DrawSwingBottomRight | 2 | sets the angle of every element of layout 0's list 0 to its argument and draws it |
 | `00187130` | Item_IsDurabilityLow | 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
 | `00187460` | Vec2_Angle | 1 |  |
 | `001874F0` | Text_DrawSpaced | 2 | draws a string with the given extra spacing per glyph (TextParam.spacing); the argument is the spacing, not a height |
@@ -2235,7 +2239,7 @@ A certainty change without a rename is logged the same way.
 | `0018A420` | Menu_HandleEvent | 0 |  |
 | `0018A580` | Menu_DrawDim | 2 | steps an alpha toward max while its flag is set and toward min otherwise, and draws a black full-screen sprite with that alpha |
 | `0018A650` | Menu_UpdateExitFade | 2 | while one of three MenuEvent flags is set (b2 load the save: Save_ParseOptions, Save_ParseGameImage, Game_RequestLoadedGame; b0 and b1 Game_RequestExit 0 and 1) fades the screen to black by 4 a frame and carries the request out once the alpha passes 128; nothing pauses |
-| `0018A910` | Menu_UpdateSwingLists | 2 | moves the four angles of menu_swing_angles toward -0.01 (bit set in menu_swing_mask) or -2.89 and draws each list of layout 0 that is not all the way out, turned by its angle (Menu_DrawSwingList0..3) |
+| `0018A910` | Menu_UpdateSwingLists | 2 | moves the four angles of menu_swing_angles toward -0.01 (bit set in menu_swing_mask) or -2.89 and draws each list of layout 0 that is not all the way out, turned by its angle (Menu_DrawSwingTopLeft, TopRight, BottomRight, Left) |
 | `0018AAD0` | Menu_ReadInput | 2 | fills MenuEvent.buttons from pad 0 (pressed and repeated) with the left stick as a d-pad repeating every 4 frames after 12; at event 0x1F it first waits for Ui_IsImageLoading and makes the requested menu current |
 | `0018AC90` | Msg_ShowWrap | 1 |  |
 | `0018ACA0` | Msg_Draw | 0 |  |

@@ -88,6 +88,14 @@ typedef enum MenuLayoutId {
     LAYOUT_COUNT = 7
 } MenuLayoutId;
 
+/* Menu_ShowSwingLists bits: the res.mnu frame pieces that swing onto the screen while a menu asks
+   for them. Named from the element positions in res.mnu [guess]. */
+#define MENU_SWING_TOP_LEFT 0x1 /* list 2, Menu_DrawSwingTopLeft */
+#define MENU_SWING_TOP_RIGHT 0x2 /* list 3, Menu_DrawSwingTopRight */
+#define MENU_SWING_BOTTOM_RIGHT 0x4 /* list 0, Menu_DrawSwingBottomRight: with the small details */
+#define MENU_SWING_LEFT 0x8 /* list 1, Menu_DrawSwingLeft */
+#define MENU_SWING_ALL -1
+
 /* A slot of ui_anims (24): the animated list a menu draws with UiAnim_Set / SetTarget / Get. The
    shop and the equipment menu index slots by their page and equipment slot. */
 typedef enum UiAnimSlot {

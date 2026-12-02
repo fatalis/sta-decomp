@@ -27,7 +27,7 @@ s32 shop_item_count;
 s32 shop_tab;
 
 void Shop_Draw(MenuEvent *ev) {
-    Menu_ShowSwingLists(-1);
+    Menu_ShowSwingLists(MENU_SWING_ALL);
     if (ev->menu == MENU_SHOP) {
         shop_status_angle = Approachf(shop_status_angle, -0.02f, 3.5f);
     } else {

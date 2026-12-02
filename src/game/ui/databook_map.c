@@ -120,7 +120,7 @@ void DbMap_Draw(MenuEvent *ev) {
     s32 area;
 
     area = dbmap_areas[dbmap_page.cursor];
-    Menu_ShowSwingLists(0xE);
+    Menu_ShowSwingLists(MENU_SWING_TOP_RIGHT | MENU_SWING_BOTTOM_RIGHT | MENU_SWING_LEFT);
     if (ev->menu == MENU_DB_MAP) {
         dbmap_angle = Approachf(dbmap_angle, -0.02f, 3.5f);
     } else {

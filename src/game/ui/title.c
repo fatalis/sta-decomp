@@ -317,7 +317,7 @@ void TitleMenu_Draw(MenuEvent *ev) {
         }
     } else {
 block_3:
-        Menu_ShowSwingLists(4);
+        Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT);
     }
 
     UiAnim_UpdateAll();
