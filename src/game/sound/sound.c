@@ -189,14 +189,14 @@ skip:
     return ret;
 }
 
-void Snd_SetFlagEC15(void) {
-    snd_state_0022EBC0.unk_55 = 1;
+void Snd_QueuePortVolume(void) {
+    snd_state_0022EBC0.port_volume_pending = 1;
 }
 
 void Snd_SetAllPortVolume(s32 v) {
     s32 i;
 
-    snd_state_0022EBC0.unk_55 = 0;
+    snd_state_0022EBC0.port_volume_pending = 0;
     for (i = 0; i < 4; i++) {
         Se_SetPortParam(i, v);
     }
@@ -517,8 +517,8 @@ void Snd_Update(void) {
     }
     Se_SendVoiceParams(0x3F, snd_voice_params_0022EC50);
     Snd_UpdateStreams();
-    if (snd_state_0022EBC0.unk_55 && !Se_GetFlag()) {
-        snd_state_0022EBC0.unk_55 = 0;
+    if (snd_state_0022EBC0.port_volume_pending && !Se_GetFlag()) {
+        snd_state_0022EBC0.port_volume_pending = 0;
         w = snd_state_0022EBC0.se_volume;
         for (j = 0; j < 4; j++) {
             Se_SetPortParam(j, w);
@@ -529,7 +529,7 @@ void Snd_Update(void) {
             Se_SetPortVolume(snd_state_0022EBC0.sfx)) {
         snd_state_0022EBC0.sfx_pending = 0;
     }
-    if (!snd_state_0022EBC0.unk_55) {
+    if (!snd_state_0022EBC0.port_volume_pending) {
         SndEmit_Update();
     }
     Se_FlushQueue();
@@ -715,7 +715,7 @@ s32 Snd_Init(void) {
     snd_state_0022EBC0.unk_57 = 0;
     snd_state_0022EBC0.unk_5C = 0;
     snd_state_0022EBC0.sfx = 0;
-    snd_state_0022EBC0.unk_55 = 0;
+    snd_state_0022EBC0.port_volume_pending = 0;
     snd_state_0022EBC0.sfx_pending = 0;
     bzero(snd_ch_0022CBC0, 0x2000);
     p = snd_ch_0022CBC0;

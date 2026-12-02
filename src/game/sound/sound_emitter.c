@@ -868,7 +868,7 @@ s32 Snd_PlaySeAttached(u32 id, s32 volume, f32 *pos) {
     return Snd_StartRequest();
 }
 
-s32 Snd_PlaySeAt(u32 id, s32 volume, f32 *pos) {
+s32 Snd_PlaySeAt(u32 id, s32 volume, Vec *pos) {
     snd_request_00201ED0->sound_id = id;
     snd_request_00201ED0->state = 4;
     snd_request_00201ED0->base_volume = (u8)volume;

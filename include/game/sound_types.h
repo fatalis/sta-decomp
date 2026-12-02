@@ -171,7 +171,7 @@ typedef struct {
     Vec unk_40;
     s32 unk_50;
     u8 output_mode; /* Snd_SetOutputMode; 0 centres every pan */
-    u8 unk_55;
+    u8 port_volume_pending; /* Snd_QueuePortVolume: Snd_Update sends se_volume to the ports */
     u8 sfx_pending; /* set when Snd_LoadBank registers sfx, cleared once Snd_Update applied it */
     u8 unk_57;
     s32 unk_58;

@@ -291,7 +291,7 @@ static void Option_QuitGame(MenuEvent *o) {
                 v = 0x7F;
             }
             Snd_SetSeVolume(v);
-            Snd_SetFlagEC15();
+            Snd_QueuePortVolume();
         } else {
             Snd_SetSeVolume(0x7F);
         }
@@ -679,7 +679,7 @@ static void Option_MainMenu(MenuEvent *a0) {
                     v = 0x7F;
                 }
                 Snd_SetSeVolume(v);
-                Snd_SetFlagEC15();
+                Snd_QueuePortVolume();
             } else {
                 Snd_SetSeVolume(0x7F);
             }
