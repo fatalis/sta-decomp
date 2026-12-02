@@ -24,7 +24,6 @@ differ:
   argument registers of the soft-double helper calls it generated). Retail compiled many files
   per run, in link order, and some units show the state the unit before them left. Such a unit
   is compiled in one run after the unit named (whose object is dropped).
-  `tools/mwcc_state.py` lists where the state shows in the retail code.
 - ee-gcc units with other options (`-G 0` for the memory-card module, `-fno-gcse` for one
   routine, `-fstrict-aliasing` for one).
 

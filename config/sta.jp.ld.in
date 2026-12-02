@@ -1,12 +1,11 @@
 /* Linker script for SLPS_252.17 (Japanese retail), GNU ld 2.10.
  * Only .text has a fixed address (the load address); every later section
  * follows the one before it, 0x80-aligned, and _gp is the small data base
- * (.sdata + 0x7FF0): retail's addresses come out, and they follow when the
- * image shifts. tools/gen_ninja.py expands
+ * (.sdata + 0x7FF0): retail's addresses come out. tools/gen_ninja.py expands
  * each @INPUTS:<section>@ into that section's inputs in link order and writes
  * build/sta.ld (ld 2.10 has no INCLUDE inside an output section).
- * The retail ELF was linked by mwldps2 into one PROGBITS blob; the section
- * boundaries are the ones recorded in config/sta.jp.yaml; the blob ends
+ * The retail ELF was linked by mwldps2 into one PROGBITS blob (docs/BUILD.md
+ * has the section boundaries); the blob ends
  * 0x80-aligned, where .sbss starts. mwldps2 placed
  * every unit's .data and then every unit's .rodata in one range, so both go
  * into .data here. */

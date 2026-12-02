@@ -3,7 +3,9 @@
 
     tools/check.py rom build/sta.elf build/sta.rom   write the PT_LOAD bytes
     tools/check.py verify build/sta.rom               SHA-1 against config/sha1sums.txt
-                                                       (prints the first differences)
+
+The SHA-1 in config/sha1sums.txt is the one definition of a match: no copy of
+the retail image is needed.
 """
 import hashlib
 import sys
@@ -31,33 +33,14 @@ def expected_sha1(name: str) -> str:
     sys.exit(f"no SHA-1 for {name} in config/sha1sums.txt")
 
 
-def section_of(off: int) -> str:
-    base = ROOT / "baserom/jp/SLPS_252.17"
-    with open(base, "rb") as f:
-        for s in ELFFile(f).iter_sections():
-            if s["sh_flags"] & 2 and s["sh_type"] != "SHT_NOBITS":
-                start = s["sh_addr"] - 0x100000
-                if start <= off < start + s["sh_size"]:
-                    return f"{s.name}+{off - start:#x}"
-    return "?"
-
-
 def verify(rom_path: str) -> None:
     got = Path(rom_path).read_bytes()
     want = expected_sha1("sta.rom")
     if hashlib.sha1(got).hexdigest() == want:
         print(f"{rom_path}: OK (matches retail)")
         return
-    base = (ROOT / "baserom/jp/sta.rom").read_bytes()
-    print(f"{rom_path}: MISMATCH (size {len(got):#x}, retail {len(base):#x})")
-    shown = 0
-    for off in range(0, min(len(got), len(base)), 4):
-        if got[off:off + 4] != base[off:off + 4]:
-            print(f"  vma {0x100000 + off:#010x} ({section_of(off)}): "
-                  f"built {got[off:off + 4].hex()} retail {base[off:off + 4].hex()}")
-            shown += 1
-            if shown == 20:
-                break
+    print(f"{rom_path}: MISMATCH (SHA-1 {hashlib.sha1(got).hexdigest()}, size {len(got):#x};"
+          f" retail SHA-1 {want})")
     sys.exit(1)
 
 

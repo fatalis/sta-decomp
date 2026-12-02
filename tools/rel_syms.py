@@ -3,21 +3,20 @@
 
     tools/rel_syms.py OUT OBJ...
 
-splat lists the addresses the asm refers to that no unit defines a symbol
-at (config/undefined_syms_auto.txt, undefined_funcs_auto.txt): mostly
-interior addresses, a byte of a string or a field of an array. Given to ld
-as `NAME = 0xADDR;` they pin that data to its retail address. This writes
-each in-image one as `NAME = OWNER + 0xOFF;`, OWNER being the global the
-address lies in, so it moves with OWNER when the image shifts. The same goes
-for the hand-written config/linker_syms.txt and config/data_aliases.txt
-(already relative). Addresses outside the image (hardware, scratchpad, the
-stack) stay absolute.
+config/undefined_syms.txt lists addresses
+the code refers to that no unit defines a symbol at: interior addresses (a
+byte of a string, a field of an array), the VU1 microcode's entry points
+and a few more (written by splat when the project was split). Given to ld as
+`NAME = 0xADDR;` they pin that data to its retail address. This writes each
+in-image one as `NAME = OWNER + 0xOFF;`, OWNER being the global the address
+lies in. The same goes for the hand-written config/linker_syms.txt and
+config/data_aliases.txt (already relative). Addresses outside the image
+(hardware, scratchpad, the stack) stay absolute.
 
 A name NAME__as_PART (a merged unit's part that declared NAME its own way)
 is written as NAME.
 
-Owners: the sized globals of config/symbol_addrs.carve.txt
-and the labels of splat's asm (asm/**/*.s, a label running to the next one).
+Owners: the sized globals of config/symbol_addrs.carve.txt.
 Statics are not owners: ld cannot see them. A name an object defines is
 dropped (an assignment would override the object's symbol); an owner must be
 one an object defines. An in-image address with no owner is reported and
@@ -35,10 +34,9 @@ NUMBERS = {"_stack_size", "_heap_size"}
 # what config/sta.jp.ld.in itself defines
 SCRIPT = {"_gp", "_end", "_fbss"}
 SOURCES = ["config/linker_syms.txt", "config/data_aliases.txt",
-           "config/undefined_syms_auto.txt", "config/undefined_funcs_auto.txt"]
+           "config/undefined_syms.txt"]
 ALIAS = re.compile(r"^(\w+?)__as_\w+$")
 ASSIGN = re.compile(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*;", re.M)
-LABEL = re.compile(r"^(?:glabel|dlabel|jlabel) (\w+)\n(?:.*\n){0,3}?.*?/\* (?:[0-9A-F]+ )?([0-9A-F]{8})\b", re.M)
 
 
 def owners():
@@ -51,17 +49,6 @@ def owners():
             a, n = int(m.group(2), 16), int(m.group(3), 16)
             if n:
                 out[(a, m.group(1))] = a + n
-    labels = []
-    for p in (ROOT / "asm").rglob("*.s"):
-        if "matchings" in p.parts:      # C units' functions: carve lists them
-            continue
-        for m in LABEL.finditer(p.read_text()):
-            if not m.group(1).startswith(".L"):
-                labels.append((int(m.group(2), 16), m.group(1)))
-    allstarts = sorted({a for a, _ in labels} | {a for a, _ in out})
-    for a, name in labels:
-        i = bisect.bisect_right(allstarts, a)
-        out.setdefault((a, name), allstarts[i] if i < len(allstarts) else IMAGE[1])
     return sorted((a, e, n) for (a, n), e in out.items())
 
 

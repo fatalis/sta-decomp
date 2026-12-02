@@ -1,7 +1,6 @@
-/* Addresses the asm refers to that fall inside a C unit's section, where
- * splat expects the C object to define a symbol and it does not. tools/
- * rel_syms.py gives them to ld (with splat's undefined_*_auto.txt) relative
- * to the object they lie in; an expression here is passed as it is. */
+/* Addresses the code refers to that no object defines a symbol at.
+ * tools/rel_syms.py gives them to ld (with config/undefined_syms.txt)
+ * relative to the object they lie in; an expression here is passed as it is. */
 
 /* crt0's link constants: the main thread's stack top and size, and the heap
  * size (-1: up to the stack). */
@@ -10,8 +9,8 @@ _stack_size = 0x00100000;
 _heap_size = 0xFFFFFFFF;
 
 /* The start of .text, crt0's unnamed pre-entry pad: game code and a game
- * .rodata word use the address (splat's func_00100000). The load address:
- * fixed, it does not shift. */
+ * .rodata word use the address (func_00100000). It is the load address,
+ * so it stays absolute. */
 func_00100000 = 0x00100000;
 
 /* libc's abs: CodeWarrior inlines calls spelled abs, so the game code that

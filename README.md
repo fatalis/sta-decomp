@@ -8,22 +8,20 @@ compiles back to the retail code: the build reproduces every byte of the ELF's l
 and checks its SHA-1. That covers the game's 2,223 functions and the 867 of the Sony SDK and
 the compiler runtime linked into it.
 
-> No disc data is in this repository. You supply your own disc image; the build extracts the
-> ELF from it and checks its SHA-1.
+> No disc data is in this repository, and the build needs none: it compiles the sources and
+> checks the image's SHA-1 against `config/sha1sums.txt`.
 
 ## Building
 
 ```sh
-mkdir -p baserom
-ln -s "/path/to/Shadow Tower Abyss (Japan).iso" baserom/sta_jp.iso
-./build.sh
+make
 ```
 
 The first run sets up everything it needs (`tools/setup.sh`: a Python venv, the period
-compilers, wibo to run the Win32 CodeWarrior compiler, GNU ld 2.10 built from source,
-objdiff-cli), extracts the ELF, splits it for reference and builds. The last line is
-`build/sta.rom: OK (matches retail)` when the image is byte-identical. After a change under
-`config/` or to a symbol name, rebuild from a fresh split: `rm -rf asm build && ./build.sh`.
+compilers, wibo to run the Win32 CodeWarrior compiler, GNU ld 2.10 built from source) and builds. The last line is
+`build/sta.rom: OK (matches retail)` when the image's SHA-1 is retail's: the `sta.rom` line of
+`config/sha1sums.txt`, the SHA-1 of the retail ELF's non-empty PT_LOAD bytes (`objcopy -O
+binary`).
 
 Host requirements: 64-bit Linux with 32-bit glibc 2.42 or newer (the ee-gcc tools are i386
 binaries, and an older i386 glibc makes the assembler emit a wrong instruction), a host gcc with
@@ -31,23 +29,13 @@ binaries, and an older i386 glibc makes the assembler emit a wrong instruction),
 `sudo pacman -S lib32-glibc lib32-gcc-libs flex bison`. The checkout path must not contain
 spaces.
 
-| file | SHA-1 |
-| --- | --- |
-| `SLPS_252.17` | `453dec1fb7f64de7cc6b08cc15719b1266231d59` |
-| `sta.rom` (the non-empty PT_LOAD bytes, i.e. `objcopy -O binary`) | `e2742b309441802b4a6809a346760a2dfcc6fd4d` |
+[`docs/BUILD.md`](docs/BUILD.md) describes the build, the memory map and the link.
 
-Other checks: `ninja build/report.json` runs objdiff-cli over every unit against the retail
-code (`objdiff.json` is written by the build, so the objdiff GUI works on a checkout too);
-`ninja shift` links the image moved by a few bytes and checks that every pointer moved with
-it. [`docs/BUILD.md`](docs/BUILD.md) describes the build, the memory map and the link.
-
-<!-- progress:start -->
-| | code | functions | units complete |
-| --- | ---: | ---: | ---: |
-| overall | 100.00% | 3090 / 3090 | 15 / 688 |
-| game | 100.00% | 2223 / 2223 | 0 / 499 |
-| sce | 100.00% | 867 / 867 | 15 / 189 |
-<!-- progress:end -->
+| | code | functions |
+| --- | ---: | ---: |
+| overall | 100.00% | 3090 / 3090 |
+| game | 100.00% | 2223 / 2223 |
+| sce | 100.00% | 867 / 867 |
 
 ## Layout
 
@@ -62,11 +50,11 @@ include/game/           one header per game subsystem: its types, data and proto
 include/                types.h, common.h (shared game types) and the records several
                         subsystems share
 include/sdk/            the SDK's and newlib's public headers, under their own names
-config/                 splat configuration, symbol files, link order, linker script
+config/                 symbol files, link order, linker script
                         template, per-unit compiler flags, SHA-1s
-tools/                  setup, extraction, split, build generation, checks, formatter
+tools/                  setup, extraction, build generation, checks, formatter
 docs/                   function names, compiler notes, build notes
-asm/  baserom/  build/  tools/cc/  .venv/     generated or local, not committed
+build/  tools/cc/  .venv/     generated or local, not committed
 ```
 
 ## Conventions
@@ -90,7 +78,7 @@ asm/  baserom/  build/  tools/cc/  .venv/     generated or local, not committed
   files that are not formatted. The script needs clang-format 21.1.8 exactly, which
   `tools/setup.sh` installs into `.venv`.
 - **Renaming.** Replace the name as a whole identifier in `src/`, `include/` and `config/`
-  (names are unique), rebuild from a fresh split, and for a function update its row and the
+  (names are unique), rebuild with `make`, and for a function update its row and the
   change log in `docs/FUNCTION_NAMES.md`.
 
 ### Spelled that way for the match
@@ -129,7 +117,7 @@ categories, with one example each (the reasons are in
 | ee-gcc 2.9-ee-991111-01 | Sony's SDK 2.5 libraries |
 | ee-gcc 2.96-ee-001003-1 | libc, libm and libgcc |
 | SCE ee-as 2.10-ee-001003-1 | assembles the ee-gcc output and the hand-written assembly |
-| GNU ld 2.10 + R5900/DVP patches | links (retail was linked with mwldps2; the image does not depend on it) |
+| GNU ld 2.10 + R5900 patch | links (retail was linked with mwldps2; the image does not depend on it) |
 | wibo | runs the Win32 CodeWarrior tools |
 
 ## Credits and licence
