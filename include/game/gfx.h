@@ -258,10 +258,10 @@ extern sceGsDBuff gs_dbuff_ctxt2;
 extern Mtx frame_view_flip;
 extern Mtx frame_view; /* the view matrix */
 extern Mtx frame_view_clip;
-extern Mtx game_main_bss_002F1740;
-extern Mtx game_main_bss_002F1780;
-extern Mtx game_main_bss_002F17C0;
-extern Mtx game_main_bss_002F1800;
+extern Mtx vu1_proj_view_screen;
+extern Mtx vu1_clip_screen;
+extern Mtx vu1_world_clip;
+extern Mtx vu1_world_screen;
 extern Mtx frame_world_clip;
 extern Mtx frame_clip_screen;
 extern Mtx frame_view_screen;
@@ -282,8 +282,8 @@ void Draw_DebugCapsule(DrawCapsule *cap);
 void Fog_ApplyDefault(void);
 void Light_UpdateDefaultLights(void);
 
-extern Vec matrix_from_data_001F2100;
-extern Vec matrix_from_data_001F2110;
+extern Vec default_light_param;
+extern Vec default_light_bone;
 
 void Gfx_FlipBuffers(void);
 void Gfx_BeginFramePacket(void);
@@ -421,15 +421,14 @@ extern u8 offscreen_active;
 extern s32 vu1_billboard_addr;
 extern s32 tex_chunk_tag;
 extern f32 guard_y, guard_yw, guard_x, guard_xw, frustum_y, frustum_yw, frustum_x, frustum_xw;
-extern u32 gs_packet_sbss_00201F38;
-extern u32 gs_packet_sbss_00201F44;
+extern u32 vu1_entry_3C70_addr;
+extern u32 vu1_entry_2710_addr;
 extern u8 glow_fx_count;
 extern s32 gs_alt_view;
-extern f32 gs_packet_sbss_00201F30, gs_packet_sbss_00201F34;
+extern f32 vu1_wave0_phase, vu1_wave1_phase;
 extern s32 gs_packet_sent;
 extern f32 cull_far;
-extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
-        gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
+extern f32 vu1_wave0_pi, vu1_wave0_freq, vu1_wave0_amp, vu1_wave1_pi, vu1_wave1_freq, vu1_wave1_amp;
 /* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
  * micro memory, defined by the linker (MSCAL takes them >> 3). */
 extern u8 vu1_mesh_light_tex_entry[];
@@ -445,6 +444,6 @@ extern u32 vu1_mesh_light_tex_addr;
 extern u16 offscreen_w;
 extern u16 offscreen_h;
 extern s32 gs_dbuff_index;
-extern s32 texture_sbss_00202018;
+extern s32 tex_upload_flag;
 extern const s8 tex_prefix_txmi[];
 #endif

@@ -7,14 +7,14 @@ void Timer_Update(void) {
     timer_total_ticks += *T0_COUNT + timer_intr_count * 5000;
     *T0_COUNT = 0;
     timer_intr_count = 0;
-    timer_sbss_00202024 = 0;
+    timer_frame_flag = 0;
 }
 
 s32 Timer_GetTicks(void) {
     return *T0_COUNT + timer_intr_count * 5000;
 }
 
-s32 timer_sbss_00202024;
+s32 timer_frame_flag;
 /* The timer interrupt handler counts it up. */
 volatile s32 timer_intr_count;
 s32 timer_total_ticks;
@@ -33,7 +33,7 @@ void Timer_Init(void) {
     timer_total_ticks += *T0_COUNT + timer_intr_count * 5000;
     *T0_COUNT = 0;
     timer_intr_count = 0;
-    timer_sbss_00202024 = 0;
+    timer_frame_flag = 0;
 }
 
 s32 timer_handler_ids[0x2] = { -1, 0 };

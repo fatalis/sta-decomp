@@ -30,9 +30,9 @@ GameSettings game_settings;
 Mtx proj_view_screen;
 Mtx proj_view_clip;
 Mtx proj_clip_screen;
-Mtx game_main_bss_00222910;
-Mtx game_main_bss_002228D0;
-Mtx game_main_bss_00222890;
+Mtx proj_vu1_view_screen;
+Mtx proj_vu1_view_clip;
+Mtx proj_vu1_clip_screen;
 Mtx view_matrix;
 Mtx camera_screen_matrix;
 Mtx camera_clip_matrix;
@@ -40,10 +40,9 @@ MdlMaterial mdl_override_material;
 Mtx display_projection;
 FrameTimes frame_times;
 MemPool resident_pool;
-unsigned char game_main_bss_00209B70[0x18b90];
 u8 skip_world_draw;
 f32 fixed_camera_yaw;
-s32 player_sbss_00201EB0;
+s32 status_menu_blocked;
 s32 sfx_system_ready;
 s32 game_shutdown_mode;
 s32 game_from_save;
@@ -217,9 +216,9 @@ static void Camera_UpdateView(void) {
     fov = PI * fov / 360.0f;
     proj_focal = aspect * (128.0f * (1.0f / tanf(fov)));
     if (game_settings.screen_ratio == 1) {
-        Mtx_BuildProjection(&game_main_bss_00222910, &game_main_bss_002228D0,
-                &game_main_bss_00222890, proj_focal, 1.42857146f, 2.22996521f, 2048.0f, 2048.0f,
-                650.0f, 564.0f, (f32)proj_z_min, (f32)proj_z_max, proj_near, proj_far);
+        Mtx_BuildProjection(&proj_vu1_view_screen, &proj_vu1_view_clip, &proj_vu1_clip_screen,
+                proj_focal, 1.42857146f, 2.22996521f, 2048.0f, 2048.0f, 650.0f, 564.0f,
+                (f32)proj_z_min, (f32)proj_z_max, proj_near, proj_far);
     } else {
         if (game_settings.screen_ratio == 2) {
             scale_y = 1.56097567f;
@@ -229,9 +228,9 @@ static void Camera_UpdateView(void) {
             clip_h = 616;
         }
 
-        Mtx_BuildProjection(&game_main_bss_00222910, &game_main_bss_002228D0,
-                &game_main_bss_00222890, proj_focal, 1.0f, scale_y, 2048.0f, 2048.0f, 929.0f,
-                (f32)clip_h, (f32)proj_z_min, (f32)proj_z_max, proj_near, proj_far);
+        Mtx_BuildProjection(&proj_vu1_view_screen, &proj_vu1_view_clip, &proj_vu1_clip_screen,
+                proj_focal, 1.0f, scale_y, 2048.0f, 2048.0f, 929.0f, (f32)clip_h, (f32)proj_z_min,
+                (f32)proj_z_max, proj_near, proj_far);
     }
 
     letterbox_height = 0.0f;
@@ -258,18 +257,18 @@ static void Camera_UpdateView(void) {
     sceVu0CopyMatrix(&frame_view, &view_matrix);
     sceVu0MulMatrix(&frame_world_screen, &frame_view_screen, &frame_view);
     sceVu0MulMatrix(&frame_world_clip, &frame_view_clip, &frame_view);
-    sceVu0CopyMatrix(&game_main_bss_002F1780, &game_main_bss_00222890);
-    sceVu0CopyMatrix(&game_main_bss_002F1740, &game_main_bss_00222910);
+    sceVu0CopyMatrix(&vu1_clip_screen, &proj_vu1_clip_screen);
+    sceVu0CopyMatrix(&vu1_proj_view_screen, &proj_vu1_view_screen);
     sceVu0CopyMatrix(&frame_view_flip, &frame_view);
     frame_view_flip.m[1].x *= -1.0f;
     frame_view_flip.m[1].y *= -1.0f;
     frame_view_flip.m[1].z *= -1.0f;
-    sceVu0MulMatrix(&game_main_bss_002F1800, &game_main_bss_00222910, &frame_view_flip);
-    sceVu0MulMatrix(&game_main_bss_002F17C0, &game_main_bss_002228D0, &frame_view_flip);
-    game_main_data_001F1BC0[3] = 0.0f;
-    game_main_data_001F1BC0[0] = 15000.0f;
-    game_main_data_001F1BC0[1] = 32000.0f;
-    game_main_data_001F1BC0[2] = 0.499999493f;
+    sceVu0MulMatrix(&vu1_world_screen, &proj_vu1_view_screen, &frame_view_flip);
+    sceVu0MulMatrix(&vu1_world_clip, &proj_vu1_view_clip, &frame_view_flip);
+    vu1_depth_params[3] = 0.0f;
+    vu1_depth_params[0] = 15000.0f;
+    vu1_depth_params[1] = 32000.0f;
+    vu1_depth_params[2] = 0.499999493f;
 }
 
 static void Mdl_InitMaterial(MdlMaterial *mat) {
@@ -321,7 +320,7 @@ static void Frame_RenderGame(void) {
     TexAnim_DrawAll();
     LightTex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_UploadMatrices(&game_main_bss_002F1800);
+    GsPkt_UploadMatrices(&vu1_world_screen);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -745,7 +744,7 @@ static void Game_StartSession(s32 area_id) {
     ActorList_Init(&game_pool, (MdlPool *)game_mdl_pool_ptr);
     ItemObj_SetPools(&game_pool, (MdlPool *)game_mdl_pool_ptr);
     if (game_from_save == 0) {
-        Save_StartNewGame(game_main_sdata_00201C34);
+        Save_StartNewGame(new_game_arg);
     } else {
         area_id = Save_GetLocation();
     }
@@ -843,7 +842,7 @@ static void Frame_RenderLoading(void) {
     Gfx_BeginFramePacket();
     Tex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_UploadMatrices(&game_main_bss_002F1800);
+    GsPkt_UploadMatrices(&vu1_world_screen);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -1031,7 +1030,7 @@ loop_1:
 }
 
 Vec fixed_camera_eye = { 0.0f, -100.0f, -1350.0f, 1.0f };
-f32 game_main_data_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
+f32 vu1_depth_params[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
 Qword fixed_camera_fwd = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Qword fixed_camera_up = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 Qword fixed_camera_fwd2 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
@@ -1117,4 +1116,4 @@ u32 proj_z_max = 0xffff0;
 s32 game_menu = 1;
 f32 fixed_camera_pitch = 1.5707964f;
 s32 start_area_id = 0xa;
-s32 game_main_sdata_00201C34 = 0x270f;
+s32 new_game_arg = 0x270f;

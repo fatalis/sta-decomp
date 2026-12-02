@@ -23,7 +23,7 @@ static inline f32 Input_NormalizeAxis(u8 raw) {
     s16 sample = (s16)raw - 127;
     s16 adjustment;
 
-    if (func_00120570(sample) < 30) {
+    if (abs_call(sample) < 30) {
         return 0.0f;
     }
 

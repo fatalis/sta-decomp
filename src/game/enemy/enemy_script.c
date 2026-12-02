@@ -2131,7 +2131,7 @@ void EnemyCmd_ResetVectors(ScriptCmd *cmd) {
     Enemy_ResetVectors(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
-s8 *script_enemy_ptrs[0x10] = { (s8 *)actor_bss_002704D0 };
+s8 *script_enemy_ptrs[0x10] = { (s8 *)script_enemy_vars };
 
 ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,

@@ -3,7 +3,7 @@
 #include "sdk/string.h"
 #include "game/math.h"
 
-Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
+Qword screen_fx_origin[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword depth_clear_color = { .w = { 0, 0, 0, 0x3f800000 } };
 
 static inline s32 ScreenFx_DrawBufAddr(void) {
@@ -581,7 +581,7 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
         return;
     }
 
-    point = screen_fx_data_001F2040[0];
+    point = screen_fx_origin[0];
     point.f[2] = screen_effects.shift_depth;
     sceVu0InversMatrix(inv_view, screen_effects.prev_view);
     sceVu0ApplyMatrix(world, inv_view, point.f);

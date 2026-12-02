@@ -7,11 +7,11 @@
 #include "sdk/eekernel.h"
 
 /* Members of ui_anims as symbols (config/linker_syms.txt): retail addresses each from its own. */
-extern f32 ui_gauge_bss_004869D0[];
-extern Float2 *ui_gauge_bss_0048699C[];
-extern s32 ui_gauge_bss_004869B4[];
-extern f32 ui_gauge_bss_004869B8[];
-extern f32 ui_gauge_bss_004869D4[];
+extern f32 ui_anims_target[];
+extern Float2 *ui_anims_keys[];
+extern s32 ui_anims_count[];
+extern f32 ui_anims_pos[];
+extern f32 ui_anims_delta[];
 
 static void UiAnim_Bind(UiAnimDraw *draw, UiAnimList *list);
 static void UiAnim_Draw(UiAnimDraw *draw);
@@ -626,25 +626,24 @@ static void UiAnim_Step(s32 i) {
     UiAnimFlags *flags;
     s32 word = i * 19;
 
-    cur = &ui_gauge_bss_004869B8[word];
-    dst = &ui_gauge_bss_004869D0[word];
+    cur = &ui_anims_pos[word];
+    dst = &ui_anims_target[word];
     dist = fabsf(*dst - *cur);
-    ui_gauge_bss_004869D4[word] = 0.25f * (*dst - *cur);
+    ui_anims_delta[word] = 0.25f * (*dst - *cur);
     flags = (UiAnimFlags *)((u8 *)&((s32 *)ui_anims)[word] + 0x48);
     switch (flags->state) {
     case 0:
-        if (!(dist <= ui_gauge_bss_004869A0[word] / 2.0f) && !flags->direct) {
-            if (ui_gauge_bss_004869D4[word] < 0.0f) {
-                *dst = (f32)ui_gauge_bss_004869B4[word] +
-                       ui_gauge_bss_0048699C[word][ui_gauge_bss_004869A0[word] - 1].a - 1.0f;
+        if (!(dist <= ui_anims_key_count[word] / 2.0f) && !flags->direct) {
+            if (ui_anims_delta[word] < 0.0f) {
+                *dst = (f32)ui_anims_count[word] +
+                       ui_anims_keys[word][ui_anims_key_count[word] - 1].a - 1.0f;
             } else {
-                ui_gauge_bss_004869D0[word] = ui_gauge_bss_004869D0[word] =
-                        ui_gauge_bss_0048699C[word][0].a;
+                ui_anims_target[word] = ui_anims_target[word] = ui_anims_keys[word][0].a;
             }
 
             flags->state = 1;
         } else if (!(dist <= 0.01f)) {
-            step = ui_gauge_bss_004869D4[word];
+            step = ui_anims_delta[word];
             if (dist <= step) {
                 *cur = *dst;
             } else if (!(dist <= 0.0f)) {
@@ -657,7 +656,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 1:
         if (!(dist <= 0.01f)) {
-            step = ui_gauge_bss_004869D4[word];
+            step = ui_anims_delta[word];
             if (dist <= step) {
                 *cur = *dst;
             } else if (!(dist <= 0.0f)) {
@@ -665,13 +664,12 @@ static void UiAnim_Step(s32 i) {
             }
         } else {
             if (!(*cur <= 0.0f)) {
-                *cur = ui_gauge_bss_0048699C[word][0].a;
+                *cur = ui_anims_keys[word][0].a;
                 *dst = 0.0f;
             } else {
-                s32 *count = &ui_gauge_bss_004869B4[word];
+                s32 *count = &ui_anims_count[word];
 
-                *cur = (f32)*count +
-                       ui_gauge_bss_0048699C[word][ui_gauge_bss_004869A0[word] - 1].a - 1.0f;
+                *cur = (f32)*count + ui_anims_keys[word][ui_anims_key_count[word] - 1].a - 1.0f;
                 *dst = (f32)*count - 1.0f;
             }
 
@@ -681,7 +679,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 2:
         if (!(dist <= 1.0f)) {
-            step = ui_gauge_bss_004869D4[word];
+            step = ui_anims_delta[word];
             if (dist <= step) {
                 *cur = *dst;
             } else {
@@ -695,7 +693,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 3:
         if (!(dist <= 1.0f)) {
-            step = ui_gauge_bss_004869D4[word];
+            step = ui_anims_delta[word];
             if (dist <= step) {
                 *cur = *dst;
             } else if (!(dist <= 0.0f)) {

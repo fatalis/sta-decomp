@@ -246,7 +246,7 @@ s32 Mc_StepGetDir(void) {
     return 0;
 }
 
-const s32 mc_rodata_001FDE58[0x2] = { 0, 0 };
+const s32 mc_unused[0x2] = { 0, 0 };
 
 s32 Mc_StepWriteChecked(void) {
     u8 *source;
@@ -2594,4 +2594,4 @@ s32 Mc_CheckRoom(s32 port, s32 slot, u32 need) {
     return need;
 }
 
-const s32 pad_rodata_001FE6B8[0x2] = { 0, 0 };
+const s32 pad_unused[0x2] = { 0, 0 };

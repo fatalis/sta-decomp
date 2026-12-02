@@ -18,14 +18,14 @@ u8 EnemyScr_Event2001(Actor *, u8);
 void EnemyScr_Event200B(Actor *, u8);
 void EnemyScr_Event200COnHit(Actor *, u8, u8);
 
-s16 actor_data_001F1C10[0x10] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db,
+s16 land_sfx_by_floor[0x10] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db,
     -1, -1, -1, -1, 0x1dd, -1 };
 
-s16 actor_data_001F1C30[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0,
+s16 step_sfx_by_floor[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0,
     0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
 
-s16 actor_data_001F1C50[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
-s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+s16 splatter_sfx_a_by_attack[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
+s16 splatter_sfx_b_by_attack[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
 Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
 Qword world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
 
@@ -1059,23 +1059,23 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
         variant = -1;
         if (sfx_id == 0x1E0) {
             table_idx = Enemy_GetFloorType(actor);
-            if (table_idx >= 0 && actor_data_001F1C30[table_idx] >= 0) {
-                variant = actor_data_001F1C30[table_idx];
+            if (table_idx >= 0 && step_sfx_by_floor[table_idx] >= 0) {
+                variant = step_sfx_by_floor[table_idx];
             }
         } else if (sfx_id == 0x1F3) {
             sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
-                if (table_idx >= 0 && actor_data_001F1C50[table_idx] >= 0) {
-                    variant = actor_data_001F1C50[table_idx] + sfx_id * 10;
+                if (table_idx >= 0 && splatter_sfx_a_by_attack[table_idx] >= 0) {
+                    variant = splatter_sfx_a_by_attack[table_idx] + sfx_id * 10;
                 }
             }
         } else if (sfx_id == 0x1F2) {
             sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
-                if (table_idx >= 0 && actor_data_001F1C60[table_idx] >= 0) {
-                    variant = actor_data_001F1C60[table_idx] + sfx_id * 10;
+                if (table_idx >= 0 && splatter_sfx_b_by_attack[table_idx] >= 0) {
+                    variant = splatter_sfx_b_by_attack[table_idx] + sfx_id * 10;
                 }
             }
         }
@@ -1489,7 +1489,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
             if (!(Enemy_GetHeightAboveFloor(actor) <= 100.0f)) {
                 floor_type = Enemy_GetFloorType(actor);
                 if (floor_type >= 0) {
-                    sfx = actor_data_001F1C10[floor_type];
+                    sfx = land_sfx_by_floor[floor_type];
                     if (sfx >= 0 && Sfx_IsLoaded(sfx)) {
                         sfx = (s32)Sfx_Spawn(sfx, 0, 0, 0);
                         if (sfx != 0) {
@@ -1511,4 +1511,4 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     }
 }
 
-u8 actor_bss_002704D0[0x80];
+u8 script_enemy_vars[0x80];

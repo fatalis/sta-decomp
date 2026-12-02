@@ -23,9 +23,9 @@ s32 title_save_check_port;
 f32 title_logo_time;
 s32 title_card_retry;
 s32 title_card_start_anyway;
-s32 title_sbss_00202258;
-s32 title_sbss_00202254;
-s32 title_sbss_00202250;
+s32 title_dialog_fade_step;
+s32 title_dialog_unk;
+s32 title_dialog_timer;
 s32 title_card1_has_options;
 s32 title_card0_has_options;
 s32 title_card1_has_saves;
@@ -54,9 +54,9 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
     s32 cards;
 
     if (ev->event == MENU_EV_ENTER) {
-        title_sbss_00202250 = 0;
-        title_sbss_00202258 = 5;
-        title_sbss_00202254 = 0;
+        title_dialog_timer = 0;
+        title_dialog_fade_step = 5;
+        title_dialog_unk = 0;
         title_card_check_delay = 30.0f;
         title_card_check_step = 0;
         title_card_retry = 0;
@@ -159,7 +159,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         MenuDialog_Open(&title_card_dialog);
         ev->modal = 1;
         ev->dialog = 1;
-        title_sbss_00202258 = 5;
+        title_dialog_fade_step = 5;
         break;
     case 0x14:
         title_card_dialog.on_draw = 0;
@@ -172,7 +172,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         MenuDialog_Open(&title_card_dialog);
         ev->modal = 1;
         ev->dialog = 1;
-        title_sbss_00202258 = 5;
+        title_dialog_fade_step = 5;
         break;
     case 0x1E:
         title_card_check_step = 0x63;
@@ -201,17 +201,17 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
 
 static void Title_ConfirmStartAnyway(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
-        title_sbss_00202250 = 0;
+        title_dialog_timer = 0;
         title_card_start_anyway = 1;
-        title_sbss_00202258 = -5;
+        title_dialog_fade_step = -5;
         title_card_check_step = 99;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     } else if (ev->buttons & PAD_CROSS) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
-        title_sbss_00202250 = 0;
+        title_dialog_timer = 0;
         title_card_retry = 1;
-        title_sbss_00202258 = -5;
+        title_dialog_fade_step = -5;
         ev->dialog = 2;
         title_card_check_step = 0;
     }

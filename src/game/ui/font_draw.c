@@ -25,7 +25,7 @@ ShortVec2 debug_text_pos[0x1000];
 FontColorRun debug_text_colors[0x80];
 s8 debug_text_chars[0x1000];
 FontColorRun *debug_text_color;
-s32 font_draw_sbss_00202064;
+s32 debug_text_color_count;
 s32 debug_text_len;
 
 static inline s32 Font_ClampBatch(s32 count) {
@@ -94,7 +94,7 @@ void Font_DrawDebugText(void) {
     GsPkt_CloseChain();
     debug_text_colors[0].color[0] = 0x80;
     debug_text_colors[0].color[1] = 0x80;
-    font_draw_sbss_00202064 = 0;
+    debug_text_color_count = 0;
     debug_text_colors[0].start = 0x7FFFFFFF;
     debug_text_len = 0;
     debug_text_colors[0].color[2] = 0x80;

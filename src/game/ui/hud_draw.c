@@ -23,7 +23,7 @@ HudFade hud_attack_pips[64];
 HudFade hud_magic_pips[64];
 s32 hud_shown_mp;
 s32 hud_shown_hp;
-s32 hud_draw_sbss_002021D4;
+s32 hud_draw_unused;
 f32 hud_hand_change_timer;
 s32 hud_reset_pending;
 f32 hud_mp_bar;

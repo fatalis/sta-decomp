@@ -10,8 +10,8 @@ typedef struct {
     u16 v[4];
 } Ids;
 
-Ids combat_sdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
-u8 combat_sdata_00201C48 = 1;
+Ids combat_default_target_ids = { 0x6400, 0x6400, 0x6400, 0x6400 };
+u8 combat_side_mode = 1;
 
 static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy);
 /* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
@@ -22,15 +22,15 @@ u8 Enemy_IsAiDisabled(void);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u8 Enemy_GetDamagePart();
 
-const u8 combat_rodata_001FABD0[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2,
-    4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4,
-    0xf8, 0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe,
-    0xfe, 0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc,
-    0xfc, 0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc,
-    0xfe, 0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8,
-    0xfc, 0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8,
-    1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4,
-    8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
+const u8 combat_motion_scores[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2, 4,
+    4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4, 0xf8,
+    0xff, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe, 0xfe,
+    0xf8, 1, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 4, 2, 0xf8, 6, 0xfc, 8, 0xfe, 0xfc, 4, 8, 0xfc, 0xfc,
+    0xf8, 0xfc, 2, 6, 8, 0xfc, 0xfc, 0xf8, 0xf8, 6, 8, 0xfc, 0xfe, 0xfe, 0xf8, 1, 6, 8, 0xfc, 0xfe,
+    0xfe, 0xf8, 1, 4, 2, 0xf8, 0xfc, 6, 8, 0xfe, 4, 8, 2, 0xfc, 0xfc, 0xf8, 0xfe, 0xfc, 4, 8, 0xfc,
+    0xfc, 0xf8, 0xfc, 2, 6, 8, 0xf8, 0xf8, 0xf8, 0xf8, 6, 8, 8, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1,
+    0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8, 1, 0xf8, 0xf8, 0xf8, 0xf8, 4, 8,
+    1, 0xf8, 0xf8, 0xf8, 0xf8, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 static inline u8 Combat_SpreadClass(f32 value) {
     if (!(value <= -0.3f) && value < 0.3f) {
@@ -86,7 +86,7 @@ void Combat_ChooseAction(
     angle_class = Combat_SpreadClass(angle);
     yaw_class = Combat_SpreadClass(yaw);
     if (!(dist_sq <= far_range)) {
-        row = ((s8(*)[6][7])combat_rodata_001FABD0)[angle_class][0];
+        row = ((s8(*)[6][7])combat_motion_scores)[angle_class][0];
         scores[0] += row[0];
         for (i = 1; i < 7; i++) {
             scores[i] += row[i];
@@ -94,7 +94,7 @@ void Combat_ChooseAction(
 
         range_class = 2;
     } else if (!(dist_sq <= (near_range + far_range) / 2.0f)) {
-        row = ((s8(*)[6][7])(combat_rodata_001FABD0 + 7))[angle_class][0];
+        row = ((s8(*)[6][7])(combat_motion_scores + 7))[angle_class][0];
         scores[0] += row[0];
         for (i = 1; i < 7; i++) {
             scores[i] += row[i];
@@ -102,7 +102,7 @@ void Combat_ChooseAction(
 
         range_class = 1;
     } else {
-        row = ((s8(*)[7])(s8(*)[6][7])combat_rodata_001FABD0)[angle_class * 6 + 2 + yaw_class];
+        row = ((s8(*)[7])(s8(*)[6][7])combat_motion_scores)[angle_class * 6 + 2 + yaw_class];
         scores[0] += row[0];
         for (i = 1; i < 7; i++) {
             scores[i] += row[i];
@@ -593,25 +593,25 @@ void Enemy_CalcAimOffset(Actor *actor, Vec *pos, Vec *tgt) {
     }
 
     Enemy_GetForwardVector(actor, &fwd);
-    if (combat_sdata_00201C48 == 0) {
+    if (combat_side_mode == 0) {
         side.x = sinf(tgt->y);
         side.y = 0.0f;
         side.z = cosf(tgt->y);
     }
 
-    if (combat_sdata_00201C48 == 1) {
+    if (combat_side_mode == 1) {
         side.x = -sinf(tgt->y);
         side.y = 0.0f;
         side.z = -cosf(tgt->y);
     }
 
-    if (combat_sdata_00201C48 == 2) {
+    if (combat_side_mode == 2) {
         side.x = cosf(tgt->y);
         side.y = 0.0f;
         side.z = -sinf(tgt->y);
     }
 
-    if (combat_sdata_00201C48 == 3) {
+    if (combat_side_mode == 3) {
         side.x = -cosf(tgt->y);
         side.y = 0.0f;
         side.z = sinf(tgt->y);
@@ -1006,7 +1006,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
     Enemy_SetTargetingPlayer(actor, 0);
     if (target_kind == 1) {
         param_idx = Enemy_GetAreaSpawnId(actor);
-        ids = combat_sdata_00201C40;
+        ids = combat_default_target_ids;
         switch (param_idx) {
         case 0x1068:
         case 0x1069:

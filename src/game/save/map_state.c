@@ -386,12 +386,12 @@ BestiaryEntry *save_bestiary = save_image.bestiary;
 
 #pragma explicit_zero_data on
 
-s32 map_state_sdata_00201DCC = 0;
-s32 map_state_sdata_00201DD0[2] = { 0, 0 };
-s32 map_state_sdata_00201DD8[2] = { 0, 0 };
-s32 map_state_sdata_00201DE0[2] = { 0, 0 };
-s32 map_state_sdata_00201DE8[2] = { 0, 0 };
-s32 map_state_sdata_00201DF0[2] = { 0, 0 };
-s32 map_state_sdata_00201DF8[2] = { 0, 0 };
+s32 map_state_unused_a = 0;
+s32 map_state_unused_b[2] = { 0, 0 };
+s32 map_state_unused_c[2] = { 0, 0 };
+s32 map_state_unused_d[2] = { 0, 0 };
+s32 map_state_unused_e[2] = { 0, 0 };
+s32 map_state_unused_f[2] = { 0, 0 };
+s32 map_state_unused_g[2] = { 0, 0 };
 
 #pragma explicit_zero_data reset

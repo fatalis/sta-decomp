@@ -20,10 +20,10 @@ Mtx frame_view_screen;
 Mtx frame_clip_screen;
 Mtx frame_world_clip;
 u8 frame_world_screen[0x40];
-Mtx game_main_bss_002F1800;
-Mtx game_main_bss_002F17C0;
-Mtx game_main_bss_002F1780;
-Mtx game_main_bss_002F1740;
+Mtx vu1_world_screen;
+Mtx vu1_world_clip;
+Mtx vu1_clip_screen;
+Mtx vu1_proj_view_screen;
 Mtx frame_view_clip;
 Mtx frame_view;
 Mtx frame_view_flip;
@@ -32,9 +32,9 @@ Mtx frustum_mtx_alt;
 Mtx view_mtx;
 sceGsDBuff gs_dbuff;
 sceGsDBuff gs_dbuff_ctxt2;
-u64 gs_packet_bss_002F1140[4];
-s32 gs_packet_bss_002F1130[4];
-s32 gs_packet_bss_002F1120[4];
+u64 vu1_wave_giftag[4];
+s32 vu1_wave1_params[4];
+s32 vu1_wave0_params[4];
 f32 frustum_xw;
 f32 frustum_x;
 f32 frustum_yw;
@@ -47,12 +47,12 @@ u32 vu1_mesh_setup_addr;
 u32 vu1_mesh_light_tex_addr;
 u32 vu1_mesh_clip_addr;
 s32 vu1_mesh_noclip_addr;
-u32 gs_packet_sbss_00201F44;
+u32 vu1_entry_2710_addr;
 s32 vu1_billboard_addr;
 s32 vu1_prim_addr;
-u32 gs_packet_sbss_00201F38;
-f32 gs_packet_sbss_00201F34;
-f32 gs_packet_sbss_00201F30;
+u32 vu1_entry_3C70_addr;
+f32 vu1_wave1_phase;
+f32 vu1_wave0_phase;
 s32 gs_dbuff_index;
 s32 gs_alt_view;
 
@@ -540,46 +540,46 @@ void Gfx_BeginFramePacket(void) {
     tag.w[3] = 0x6C040010;
     dst[1].q = tag.q;
     if (!Game_IsPaused()) {
-        gs_packet_sbss_00201F30 += 0.02f;
+        vu1_wave0_phase += 0.02f;
     }
 
-    if (!(gs_packet_sbss_00201F30 <= 1.0f)) {
-        gs_packet_sbss_00201F30 -= 1.0f;
+    if (!(vu1_wave0_phase <= 1.0f)) {
+        vu1_wave0_phase -= 1.0f;
     }
 
-    gs_packet_bss_002F1120[0] = *(s32 *)&gs_packet_sbss_00201F30;
-    gs_packet_bss_002F1120[1] = *(s32 *)&gs_packet_sdata_00201C64;
-    gs_packet_bss_002F1120[2] = *(s32 *)&gs_packet_sdata_00201C68;
-    gs_packet_bss_002F1120[3] = *(s32 *)&gs_packet_sdata_00201C6C;
+    vu1_wave0_params[0] = *(s32 *)&vu1_wave0_phase;
+    vu1_wave0_params[1] = *(s32 *)&vu1_wave0_pi;
+    vu1_wave0_params[2] = *(s32 *)&vu1_wave0_freq;
+    vu1_wave0_params[3] = *(s32 *)&vu1_wave0_amp;
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32)gs_packet_bss_002F1120;
+    tag.w[1] = (u32)vu1_wave0_params;
     tag.w[3] = 0x6C01005B;
     dst[2].q = tag.q;
     if (!Game_IsPaused()) {
-        gs_packet_sbss_00201F34 += 0.02f;
+        vu1_wave1_phase += 0.02f;
     }
 
-    if (!(gs_packet_sbss_00201F34 <= 1.0f)) {
-        gs_packet_sbss_00201F34 -= 1.0f;
+    if (!(vu1_wave1_phase <= 1.0f)) {
+        vu1_wave1_phase -= 1.0f;
     }
 
-    gs_packet_bss_002F1130[0] = *(s32 *)&gs_packet_sbss_00201F34;
-    gs_packet_bss_002F1130[1] = *(s32 *)&gs_packet_sdata_00201C70;
-    gs_packet_bss_002F1130[2] = *(s32 *)&gs_packet_sdata_00201C74;
-    gs_packet_bss_002F1130[3] = *(s32 *)&gs_packet_sdata_00201C78;
+    vu1_wave1_params[0] = *(s32 *)&vu1_wave1_phase;
+    vu1_wave1_params[1] = *(s32 *)&vu1_wave1_pi;
+    vu1_wave1_params[2] = *(s32 *)&vu1_wave1_freq;
+    vu1_wave1_params[3] = *(s32 *)&vu1_wave1_amp;
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (u32)gs_packet_bss_002F1130;
+    tag.w[1] = (u32)vu1_wave1_params;
     tag.w[3] = 0x6C01005E;
     dst[3].q = tag.q;
-    gs_packet_bss_002F1140[0] = 0x8001 | ((u64)0x10000000 << 32);
-    gs_packet_bss_002F1140[1] = 6 | ((u64)-1 << 32);
-    gs_packet_bss_002F1140[2] = 0x20016BC0 | ((u64)0xE << 32);
-    gs_packet_bss_002F1140[3] = 0;
+    vu1_wave_giftag[0] = 0x8001 | ((u64)0x10000000 << 32);
+    vu1_wave_giftag[1] = 6 | ((u64)-1 << 32);
+    vu1_wave_giftag[2] = 0x20016BC0 | ((u64)0xE << 32);
+    vu1_wave_giftag[3] = 0;
     tag.q = 0;
     tag.w[0] = 0x30000002;
-    tag.w[1] = (u32)gs_packet_bss_002F1140;
+    tag.w[1] = (u32)vu1_wave_giftag;
     tag.w[3] = 0x6C02005C;
     dst[4].q = tag.q;
     GsPkt_CloseChain();
@@ -631,7 +631,7 @@ static void Gfx_BuildViewMatrices(void) {
     sceVu0CopyMatrix(&clip, &frame_view_screen);
     Gfx_ClipProjection(&clip);
     sceVu0MulMatrix(&frustum_mtx, &clip, &view);
-    sceVu0CopyMatrix(&clip, &game_main_bss_002F1740);
+    sceVu0CopyMatrix(&clip, &vu1_proj_view_screen);
     Gfx_ClipProjection(&clip);
     sceVu0MulMatrix(&frustum_mtx_alt, &clip, &view_alt);
 }
@@ -722,10 +722,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     vu1_mesh_light_tex_addr = (u32)vu1_mesh_light_tex_entry >> 3;
     vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
     vu1_mesh_noclip_addr = (u32)vu1_mesh_noclip_entry >> 3;
-    gs_packet_sbss_00201F44 = (u32)vu1_entry_2710 >> 3;
+    vu1_entry_2710_addr = (u32)vu1_entry_2710 >> 3;
     vu1_billboard_addr = (u32)vu1_billboard_entry >> 3;
     vu1_prim_addr = (u32)vu1_prim_entry >> 3;
-    gs_packet_sbss_00201F38 = (u32)vu1_entry_3C70 >> 3;
+    vu1_entry_3C70_addr = (u32)vu1_entry_3C70 >> 3;
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
     FlushCache(0);
@@ -781,9 +781,9 @@ s32 GsPkt_GetLayerCount(void) {
 s32 gs_packet_sent = -1;
 s32 gs_clear_color = -0x80000000;
 f32 cull_far = 3000.0f;
-f32 gs_packet_sdata_00201C64 = 3.141592f;
-f32 gs_packet_sdata_00201C68 = 3.0f;
-f32 gs_packet_sdata_00201C6C = 0.03125f;
-f32 gs_packet_sdata_00201C70 = 3.141592f;
-f32 gs_packet_sdata_00201C74 = 3.0f;
-f32 gs_packet_sdata_00201C78 = 0.03125f;
+f32 vu1_wave0_pi = 3.141592f;
+f32 vu1_wave0_freq = 3.0f;
+f32 vu1_wave0_amp = 0.03125f;
+f32 vu1_wave1_pi = 3.141592f;
+f32 vu1_wave1_freq = 3.0f;
+f32 vu1_wave1_amp = 0.03125f;

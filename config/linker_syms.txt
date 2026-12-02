@@ -8,13 +8,13 @@ _stack_size = 0x00100000;
 _heap_size = 0xFFFFFFFF;
 
 /* The start of .text, crt0's unnamed pre-entry pad: game code and a game
- * .rodata word use the address (func_00100000). It is the load address,
+ * .rodata word use the address (text_start). It is the load address,
  * so it stays absolute. */
-func_00100000 = 0x00100000;
+text_start = 0x00100000;
 
 /* libc's abs: CodeWarrior inlines calls spelled abs, so the game code that
  * calls the function keeps its address name. */
-func_00120570 = abs;
+abs_call = abs;
 
 /* Entry points of the VU1 microprogram, in VU1 micro memory (byte addresses):
  * the code turns them into the start addresses of its VIF MSCAL commands. */
@@ -34,9 +34,9 @@ vu1_entry_3C70 = 0x3C70;
  * (Tex_LinkUsed and Tex_Unlink) */
 tex_slots_next = tex_slots + 0x1C;
 /* fields of each ui_anims entry, as arrays indexed i * 19 (UiAnim_Step) */
-ui_gauge_bss_0048699C = ui_anims + 0xC;
-ui_gauge_bss_004869A0 = ui_anims + 0x10;
-ui_gauge_bss_004869B4 = ui_anims + 0x24;
-ui_gauge_bss_004869B8 = ui_anims + 0x28;
-ui_gauge_bss_004869D0 = ui_anims + 0x40;
-ui_gauge_bss_004869D4 = ui_anims + 0x44;
+ui_anims_keys = ui_anims + 0xC;
+ui_anims_key_count = ui_anims + 0x10;
+ui_anims_count = ui_anims + 0x24;
+ui_anims_pos = ui_anims + 0x28;
+ui_anims_target = ui_anims + 0x40;
+ui_anims_delta = ui_anims + 0x44;

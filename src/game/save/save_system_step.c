@@ -12,7 +12,7 @@ u8 save_icon_sys[0x3d0];
 u8 save_dir_probe[0x380];
 char save_path_buf[0x40];
 SaveCard save_cards[2];
-u8 save_system_step_bss_004BC370[0x10];
+u8 save_system_step_unused[0x10];
 s32 save_step;
 s32 save_file_no;
 void *save_io_buf;

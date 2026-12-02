@@ -21,13 +21,13 @@ s32 Credits_Load(CreditsFile *file, s32 work) {
         switch (file->unk_B) {
         case 0:
         default:
-            credits_state.step = credits_sdata_00201B88;
+            credits_state.step = credits_step_60fps;
             break;
         case 1:
             credits_state.step = 20.0f;
             break;
         case 2:
-            credits_state.step = credits_sdata_00201B8C;
+            credits_state.step = credits_step_30fps;
             break;
         case 3:
             credits_state.step = 40.0f;

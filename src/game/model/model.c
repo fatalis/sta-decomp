@@ -1314,7 +1314,7 @@ static void Mdl_UploadBone(
     pkt[0].q = tag.q;
     pkt[1].q = mode_qw.q;
     vec = &frame->bones[bone].unk_100;
-    sceVu0CopyVector(vec, &matrix_from_data_001F2110);
+    sceVu0CopyVector(vec, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
     *addr_word = (s32)vec + frame->dma_offset;
@@ -1392,7 +1392,7 @@ static void Mdl_UploadMeshBones(
     mode_qw.w[3] = bone_count | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
     ((u128 *)pkt)[0] = tag.q;
     ((u128 *)pkt)[1] = mode_qw.q;
-    sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &matrix_from_data_001F2110);
+    sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
     tag.w[1] = (u32) & (frame->bones + 1)[geom->bone].unk_100 + frame->dma_offset;

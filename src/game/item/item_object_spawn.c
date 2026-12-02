@@ -15,19 +15,19 @@ typedef struct {
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 ItemDefinition *item_defs;
-s32 item_object_sbss_002022AC;
-s32 item_object_sbss_002022A8;
+s32 item_object_unused_e;
+s32 item_object_unused_d;
 struct Obj3D *item_event_obj;
 struct MdlPool *item_mdl_pool;
-s32 item_object_sbss_0020229C;
-s32 item_object_sbss_00202298;
-s32 item_object_sbss_00202294;
+s32 item_object_unused_c;
+s32 item_object_unused_b;
+s32 item_object_unused_a;
 MemPool *item_mem_pool;
 s32 item_mdl_cancel;
 Obj3D *item_mdl_pending;
 Vec item_spawn_from_map_ones = { 1.0f, 1.0f, 1.0f, 1.0f };
-Float4 item_object_spawn_data_001F3820 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
-Float4 item_object_spawn_data_001F3830 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+Float4 item_thrown_scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+Float4 item_drop_scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
 
 static void ItemObj_ClearTables(void);
 
@@ -37,8 +37,8 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (item_object_spawn_bss_004AC630[i].item_id == -1) {
-            o = &item_object_spawn_bss_004AC630[i];
+        if (item_mdl_objs[i].item_id == -1) {
+            o = &item_mdl_objs[i];
             break;
         }
     }
@@ -76,8 +76,8 @@ Obj3D *ItemObj_Spawn(s16 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (item_object_spawn_bss_004AC630[i].item_id == -1) {
-            o = &item_object_spawn_bss_004AC630[i];
+        if (item_mdl_objs[i].item_id == -1) {
+            o = &item_mdl_objs[i];
             break;
         }
     }
@@ -129,7 +129,7 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
     s32 side;
 
     defs = item_defs;
-    scale = item_object_spawn_data_001F3830;
+    scale = item_drop_scale;
     side = -1;
     if (map_areas[0] == owner) {
         side = 0;
@@ -224,7 +224,7 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     Float4 scale;
 
     defs = item_defs;
-    scale = item_object_spawn_data_001F3820;
+    scale = item_thrown_scale;
     side = -1;
     if (map_areas[0] == player_map_area) {
         side = 0;
@@ -533,7 +533,7 @@ void ItemObj_FreeAll(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        ItemObj_Free(&item_object_spawn_bss_004AC630[i]);
+        ItemObj_Free(&item_mdl_objs[i]);
     }
 
     item_spawn_lists.pool_used[0] = 0;
@@ -583,7 +583,7 @@ static void ItemObj_ClearTables(void) {
     memset((void *)&item_spawn_lists, 0, sizeof(ItemSpawnLists));
     memset(item_objs_map, 0, sizeof(item_objs_map));
     memset(item_objs_dropped, 0, sizeof(item_objs_dropped));
-    memset(item_object_spawn_bss_004AC630, 0, sizeof(item_object_spawn_bss_004AC630));
+    memset(item_mdl_objs, 0, sizeof(item_mdl_objs));
     for (i = 0; i < 64; i++) {
         ItemObj_InitSlot(&item_objs_map[0][i], 0);
         ItemObj_InitSlot(&item_objs_map[1][i], 0);
@@ -594,10 +594,10 @@ static void ItemObj_ClearTables(void) {
         ItemObj_InitSlot(&item_objs_dropped[1][i], 1);
     }
 
-    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[0], 2);
-    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[1], 2);
-    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[2], 2);
-    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[3], 2);
+    ItemObj_InitSlot(&item_mdl_objs[0], 2);
+    ItemObj_InitSlot(&item_mdl_objs[1], 2);
+    ItemObj_InitSlot(&item_mdl_objs[2], 2);
+    ItemObj_InitSlot(&item_mdl_objs[3], 2);
 }
 
 s32 Item_GetCategory(s32 item_id) {

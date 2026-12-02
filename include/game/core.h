@@ -544,10 +544,10 @@ s32 Timer_GetTicks(void);
 
 extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
 extern s32 timer_total_ticks;
-extern s32 timer_sbss_00202024;
+extern s32 timer_frame_flag;
 
 void Timer_Update(void);
-void func_00100000(void);
+void text_start(void);
 void Dma_ClearBuffer(void);
 s32 File_GetSize(FileHandle *f);
 void File_GetEntry(FileHandle *f, ArcEntry **out);
@@ -645,9 +645,9 @@ extern u32 proj_z_max;
 extern s32 game_menu;
 extern f32 fixed_camera_pitch;
 extern s32 start_area_id;
-extern s32 game_main_sdata_00201C34;
+extern s32 new_game_arg;
 extern f32 letterbox_height;
-extern s32 player_sbss_00201EB0;
+extern s32 status_menu_blocked;
 extern s32 mem_free_size;
 /* The fixed camera: its eye; Camera_UpdateView's fog record; the forward and up vectors
    sceVu0CameraMatrix is given (fixed_camera_fwd / up Camera_UpdateView's, fwd2 / up2 those
@@ -655,7 +655,7 @@ extern s32 mem_free_size;
    (each is copied whole into a local before use), declared as objects because the unit's .data
    order puts them after the named objects. */
 extern Vec fixed_camera_eye;
-extern f32 game_main_data_001F1BC0[4];
+extern f32 vu1_depth_params[4];
 extern Qword fixed_camera_fwd;
 extern Qword fixed_camera_up;
 extern Qword fixed_camera_fwd2;
@@ -670,8 +670,8 @@ extern u8 lz_bits_left;
 extern u32 lz_bit_buf;
 extern f32 map_sheet_alpha;
 extern s32 map_sheet_id;
-extern u8 lz_bss_00486900[];
-extern u8 lz_bss_00486940[];
+extern u8 script_map_vars_b[];
+extern u8 script_map_vars_a[];
 extern s32 movie_count_vblank;
 extern s32 movie_vblank_count;
 extern s32 movie_frame_end;

@@ -9,8 +9,8 @@ static void PressStartProc_DrawPrompt(UiSpriteDraw *draw, s32 id, s32 mode);
 static void PressStart_HandleEvent(MenuEvent *ev);
 
 s16 press_start_prompt_alpha[2];
-s16 press_start_sbss_00202350[2];
-s32 press_start_sbss_0020234C;
+s16 press_start_logo_alpha[2];
+s32 press_start_unused;
 u8 press_start_next_menu;
 f32 press_start_glow_alpha;
 s32 press_start_waiting;
@@ -26,11 +26,11 @@ void PressStart_Draw(MenuEvent *ev) {
     list = MenuLayout_Get(LAYOUT_TITLE)->lists[0];
     groups = MenuLayout_GetGroups(LAYOUT_TITLE);
     if (press_start_time > 45.0f && press_start_time < 75.0f) {
-        press_start_sbss_00202350[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
+        press_start_logo_alpha[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
     }
 
     if (press_start_time > 30.0f && press_start_time < 60.0f) {
-        press_start_sbss_00202350[1] = 127.0f * (press_start_time - 30.0f) / 30.0f;
+        press_start_logo_alpha[1] = 127.0f * (press_start_time - 30.0f) / 30.0f;
     }
 
     if (press_start_time > 75.0f && press_start_time < 105.0f) {
@@ -136,8 +136,8 @@ void PressStart_Update(MenuEvent *ev) {
                 alpha = (127.0f * (1830.0f - press_start_time)) / 30.0f;
                 press_start_prompt_alpha[1] = alpha;
                 press_start_prompt_alpha[0] = alpha;
-                press_start_sbss_00202350[1] = alpha;
-                press_start_sbss_00202350[0] = alpha;
+                press_start_logo_alpha[1] = alpha;
+                press_start_logo_alpha[0] = alpha;
             }
         }
     }
@@ -290,8 +290,8 @@ static void PressStart_HandleEvent(MenuEvent *ev) {
         press_start_glow = 0;
         press_start_prompt_alpha[1] = 0;
         press_start_prompt_alpha[0] = 0;
-        press_start_sbss_00202350[1] = 0;
-        press_start_sbss_00202350[0] = 0;
+        press_start_logo_alpha[1] = 0;
+        press_start_logo_alpha[0] = 0;
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case MENU_EV_ENTERING:

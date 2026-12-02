@@ -31,21 +31,21 @@ s32 menu_stat_value_alpha[0x10];
 s32 menu_stat_diff[0x10];
 s32 menu_stat_value[0x10];
 char menu_text_buf[0x100];
-f32 ui_gauge_sbss_002020BC;
-f32 ui_gauge_sbss_002020B8;
-f32 ui_gauge_sbss_002020B4;
-f32 ui_gauge_sbss_002020B0;
+f32 menu_cursor_target_x;
+f32 menu_cursor_target_y;
+f32 menu_cursor2_target_x;
+f32 menu_cursor2_target_y;
 ImageSlot *ui_image_slot;
 UiColor ui_image_color;
 f32 ui_side_arrow_phase;
 f32 ui_scroll_bar_pos_b;
-f32 ui_gauge_sbss_0020209C;
-f32 ui_gauge_sbss_00202098;
-f32 ui_gauge_sbss_00202094;
-f32 ui_gauge_sbss_00202090;
-f32 ui_gauge_sbss_0020208C;
-f32 ui_gauge_sbss_00202088;
-f32 ui_gauge_sbss_00202084;
+f32 menu_cursor2_y;
+f32 menu_cursor2_x;
+f32 menu_cursor_y;
+f32 menu_cursor_x;
+f32 menu_cursor_spin_speed;
+f32 menu_cursor_spin;
+f32 slot_cursor_phase;
 s32 menu_mp_diff;
 s32 menu_hp_diff;
 s32 menu_status_shown;
@@ -90,7 +90,7 @@ void Ui_DrawElem(UiElem *elem, UiSpriteGroup *group) {
             pos[2] = scaled_right + elem->ofs_x;
             pos[3] = scaled_bottom + elem->ofs_y;
         }
-        identity = ui_gauge_data_001F2790;
+        identity = ui_elem_identity;
         Mtx2_Rotate(&rotation, elem->angle);
         Mtx2_Mul(&transform, &identity, &rotation);
         transform.x = elem->x;
@@ -106,15 +106,15 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
 static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 id);
 static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl *ctl);
 
-Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 stat_value_mtx_a = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 stat_value_mtx_b = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 stat_value_mtx_c = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s8 *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
-Mtx2 ui_gauge_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 weight_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 hp_mp_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
-Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Mtx2 ui_gauge_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 slot_cursor_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 item_stats_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 item_image_small_ids[0xc] = { -0x1 };
 
 void Ui_DrawSideArrows(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
@@ -651,7 +651,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
     ItemDefinition *item;
     s32 k;
 
-    m = ui_gauge_data_001F2720;
+    m = item_stats_mtx;
     if (mode < 600) {
         m.x = s->x;
         m.y = s->y;
@@ -831,21 +831,21 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
     GsPkt_SetReg(0x42, 0x48);
     GsPkt_Flush();
     MenuLayout_GetGroups(LAYOUT_RES);
-    speed = ui_gauge_sbss_0020208C;
-    ui_gauge_sbss_00202088 += speed;
-    ui_gauge_sbss_0020208C = speed - (speed - (speed - 1.0f) / 10.0f);
-    ui_gauge_sbss_00202090 = Approachf(ui_gauge_sbss_00202090, ui_gauge_sbss_002020BC, 10.0f);
-    ui_gauge_sbss_00202094 = Approachf(ui_gauge_sbss_00202094, ui_gauge_sbss_002020B8, 10.0f);
-    if (!(fabsf(ui_gauge_sbss_002020BC - ui_gauge_sbss_00202090) <= 5.0f)) {
-        ui_gauge_sbss_0020208C = 0.0f;
+    speed = menu_cursor_spin_speed;
+    menu_cursor_spin += speed;
+    menu_cursor_spin_speed = speed - (speed - (speed - 1.0f) / 10.0f);
+    menu_cursor_x = Approachf(menu_cursor_x, menu_cursor_target_x, 10.0f);
+    menu_cursor_y = Approachf(menu_cursor_y, menu_cursor_target_y, 10.0f);
+    if (!(fabsf(menu_cursor_target_x - menu_cursor_x) <= 5.0f)) {
+        menu_cursor_spin_speed = 0.0f;
     }
 
-    cosf(ui_gauge_sbss_00202088);
-    sinf(ui_gauge_sbss_00202088);
-    ui_gauge_sbss_00202098 = Approachf(ui_gauge_sbss_00202098, ui_gauge_sbss_002020B4, 10.0f);
-    ui_gauge_sbss_0020209C = Approachf(ui_gauge_sbss_0020209C, ui_gauge_sbss_002020B0, 10.0f);
-    cosf(3.14f + ui_gauge_sbss_00202088);
-    sinf(3.14f + ui_gauge_sbss_00202088);
+    cosf(menu_cursor_spin);
+    sinf(menu_cursor_spin);
+    menu_cursor2_x = Approachf(menu_cursor2_x, menu_cursor2_target_x, 10.0f);
+    menu_cursor2_y = Approachf(menu_cursor2_y, menu_cursor2_target_y, 10.0f);
+    cosf(3.14f + menu_cursor_spin);
+    sinf(3.14f + menu_cursor_spin);
     Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
@@ -947,8 +947,8 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
     UiSprite *sprite;
     s32 frame;
 
-    m = ui_gauge_data_001F2700;
-    ui_gauge_sbss_00202084 += 0.01f;
+    m = slot_cursor_mtx;
+    slot_cursor_phase += 0.01f;
     if (mode < 2000) {
         m.x = s->x;
         m.y = s->y;
@@ -962,18 +962,18 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
     }
 
     if (slot == mode - 1500) {
-        ui_gauge_sbss_002020B4 = s->left;
-        ui_gauge_sbss_002020B0 = s->top;
+        menu_cursor2_target_x = s->left;
+        menu_cursor2_target_y = s->top;
         sprite = MenuLayout_GetGroups(LAYOUT_RES)[15].sprites;
         MenuProc_DrawPulse(s, sprite, &m, mode);
     }
 
     if (slot == mode - 500) {
-        ui_gauge_sbss_002020BC = s->left;
-        ui_gauge_sbss_002020B8 = s->top;
+        menu_cursor_target_x = s->left;
+        menu_cursor_target_y = s->top;
         if (slot != 4) {
-            ui_gauge_sbss_002020B4 = s->left;
-            ui_gauge_sbss_002020B0 = s->top;
+            menu_cursor2_target_x = s->left;
+            menu_cursor2_target_y = s->top;
         }
 
         frame = 0;
@@ -984,10 +984,10 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
         case 3:
         case 4:
         case 5:
-            ui_gauge_sbss_002020BC -= 4.0f;
-            ui_gauge_sbss_002020B8 -= 4.0f;
-            ui_gauge_sbss_002020B4 -= 4.0f;
-            ui_gauge_sbss_002020B0 -= 4.0f;
+            menu_cursor_target_x -= 4.0f;
+            menu_cursor_target_y -= 4.0f;
+            menu_cursor2_target_x -= 4.0f;
+            menu_cursor2_target_y -= 4.0f;
             break;
         case 6:
         case 7:
@@ -1102,7 +1102,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp
     if (mode < 200) {
         Mtx2 buf;
 
-        buf = ui_gauge_data_001F26D0;
+        buf = hp_mp_mtx;
         buf.x = s->x;
         buf.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &buf, mode);
@@ -1237,7 +1237,7 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
     s32 level;
     UiSprite *sprite;
 
-    m = ui_gauge_data_001F26B0;
+    m = weight_mtx;
     if (mode < 300) {
         m.x = s->x;
         m.y = s->y;
@@ -1471,14 +1471,14 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
     s32 row;
     s32 *alpha;
 
-    m = ui_gauge_data_001F2630;
+    m = stat_value_mtx_a;
     lo = (s16)(pair & 0xFFFF);
     hi = (s16)((pair >> 16) & 0xFFFF);
     row = id - 0xBB9;
     if (mode < 100) {
         Mtx2 m2;
 
-        m2 = ui_gauge_data_001F2650;
+        m2 = stat_value_mtx_b;
         m2.x = s->x;
         m2.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m2, mode);
@@ -1491,7 +1491,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
         Mtx2 m3;
         UiSprite *sprite;
 
-        m3 = ui_gauge_data_001F2670;
+        m3 = stat_value_mtx_c;
         sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[id - 0xBB9];
         col.w = (0x30808080);
         m3.x = s->left;
@@ -1565,7 +1565,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
     }
 }
 
-Mtx2 ui_gauge_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_elem_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 ui_item_image_id = -1;
 s32 ui_char_image_id = -1;
 s32 ui_area_image_id = -1;
