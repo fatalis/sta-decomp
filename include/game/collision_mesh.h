@@ -26,7 +26,9 @@ typedef struct {
     f32 x, y, z;
     u8 type : 4; /* surface type */
     u8 unk_0C_4 : 4;
-    u8 pad_0D[3];
+    u8 unk_0D_0 : 3; /* Player_UpdateSlide tests 1 with type 12 or 13 */
+    u8 unk_0D_3 : 5;
+    u8 pad_0E[2];
     Vec normal;
     u8 pad_20[0x10];
 } CollMeshVertex;

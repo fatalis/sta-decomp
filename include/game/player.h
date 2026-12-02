@@ -15,32 +15,13 @@ typedef union {
     u32 w[2];
 } StatusSeInterval;
 
-typedef struct {
-    u8 pad[0x30];
-    s32 x30;
-} Rec34;
-
-typedef struct {
-    u8 pad[0x30];
-    u32 x30;
-    u32 x34;
-} Pad;
-
-typedef struct {
-    u8 pad[0x20];
-    f32 x20, x24, x28, x2c;
-} Arg_Player_DrawWeapon;
-
-typedef struct {
-    u8 pad[0x18];
-    f32 x, y;
-    u8 pad2[0x34 - 0x20];
-    s32 btn;
-} In_Player_ReadStick;
-
-typedef struct {
-    f32 x0, x4, x8, xC, x10, x14, x18, x1C;
-} In_Player_UpdateFall;
+/* The player's controls for one frame: Player_MapControls maps the pad to twelve amounts from 0
+ * to 1 by the control type (Option_GetControlType), and copies the pad's button words. */
+typedef struct PlayerInput {
+    f32 axis[12];
+    u32 pressed; /* 0x30 InputPort.pressed */
+    u32 held; /* 0x34 InputPort.buttons */
+} PlayerInput;
 
 typedef union {
     u128 q[4];
