@@ -187,7 +187,7 @@ void MapCmd_SetObjectAlpha(ScriptCmd *);
 void MapCmd_SetObjectAnimB(ScriptCmd *);
 void MapCmd_SetObjectAnimC(ScriptCmd *);
 void MapCmd_SetObjectFlag(ScriptCmd *);
-void MapCmd_SetObjectNode(volatile ScriptCmd *);
+void MapCmd_SetObjectNode(ScriptCmd *);
 void MapCmd_SetObjectsAlpha(ScriptCmd *);
 void MapCmd_SetPlayerFlags(ScriptCmd *);
 void MapCmd_SetPlayerPosVec(ScriptCmd *);

@@ -746,9 +746,9 @@ MapPartState *MapCmd_FindObjectNode(s32 a, s32 id) {
     return NULL;
 }
 
-void MapCmd_SetObjectNode(volatile ScriptCmd *arg0) {
-    s32 v = arg0->args[2].v.i;
-    MapPartState *r = MapCmd_FindObjectNode(arg0->args[0].v.i, arg0->args[1].v.i);
+void MapCmd_SetObjectNode(ScriptCmd *arg0) {
+    u32 v = arg0->args[2].v.u;
+    MapPartState *r = MapCmd_FindObjectNode(arg0->args[0].v.u, arg0->args[1].v.u);
 
     if (r != 0) {
         r->flags.f.b0 = v;
