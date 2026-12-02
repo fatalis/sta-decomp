@@ -1267,13 +1267,13 @@ void MapCmd_Random(ScriptCmd *cmd) {
     *out = value;
 }
 
-void MapCmd_GetWeather(ScriptCmd *cmd) {
+void MapCmd_AccessWaterWarpColor(ScriptCmd *cmd) {
     s32 mode;
     f32 x, y, z;
     f32 *out_x;
     f32 *out_y;
     f32 *out_z;
-    f32 *state;
+    f32 *color;
 
     mode = cmd->args[0].v.i;
     x = cmd->args[1].v.f;
@@ -1282,16 +1282,16 @@ void MapCmd_GetWeather(ScriptCmd *cmd) {
     out_x = Script_GetArgPtr(cmd, 4);
     out_y = Script_GetArgPtr(cmd, 5);
     out_z = Script_GetArgPtr(cmd, 6);
-    state = Weather_GetState();
-    if (state != NULL) {
+    color = WaterWarp_GetColor();
+    if (color != NULL) {
         if (mode == 0) {
-            state[0] = x;
-            state[1] = y;
-            state[2] = z;
+            color[0] = x;
+            color[1] = y;
+            color[2] = z;
         } else if (out_x != NULL && out_y != NULL && out_z != NULL) {
-            *out_x = state[0];
-            *out_y = state[1];
-            *out_z = state[2];
+            *out_x = color[0];
+            *out_y = color[1];
+            *out_z = color[2];
         }
     }
 }
@@ -2206,7 +2206,7 @@ ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, Ma
     MapCmd_IsPlayerRunning, MapCmd_GetDistToObject, MapCmd_SetPlayerPos, MapCmd_SetPlayerRotation,
     MapCmd_NopC, MapCmd_GetPlayerRotation, MapCmd_AddItem, MapCmd_RemoveItem, MapCmd_PushPlayer,
     MapCmd_RollStatusEffect, MapCmd_GetStatusLevel, MapCmd_AddPlayerStatus, MapCmd_DamagePlayer,
-    MapCmd_GetMaxHp, MapCmd_DropItem, MapCmd_GetWeather, MapCmd_Random, MapCmd_SpawnItem,
+    MapCmd_GetMaxHp, MapCmd_DropItem, MapCmd_AccessWaterWarpColor, MapCmd_Random, MapCmd_SpawnItem,
     MapCmd_SetTexScroll, MapCmd_Sqrt, MapCmd_IsBusy, MapCmd_SetRespawn, MapCmd_RequestEvent,
     MapCmd_LerpLight, MapCmd_SetPartLight, MapCmd_GetEnemyPosition, MapCmd_GetEnemyRotation,
     MapCmd_GetBgColor, MapCmd_SetBgColor, MapCmd_AdjustBusy, MapCmd_GetTimer, MapCmd_SetFog,

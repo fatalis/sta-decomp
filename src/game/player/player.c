@@ -709,7 +709,7 @@ void PlayerProc_UpdateMove(Actor *actor) {
         }
     }
     if (Player_CheckInWater(actor)) {
-        ScreenFx_EnableWeather(1);
+        ScreenFx_EnableWaterWarp(1);
         ctl->in_water = 1;
         if (ctl->bubble_timer == 0) {
             Sfx_Spawn(0x1F0, 0, 1, 0);
@@ -718,7 +718,7 @@ void PlayerProc_UpdateMove(Actor *actor) {
             ctl->bubble_timer--;
         }
     } else {
-        ScreenFx_EnableWeather(0);
+        ScreenFx_EnableWaterWarp(0);
         ctl->in_water = 0;
     }
     if (!(ctl->pos.x <= 29000.0f)) {

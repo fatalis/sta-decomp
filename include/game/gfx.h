@@ -151,14 +151,15 @@ typedef struct ScreenFxBlur {
     s8 dither; /* GS DTHE while drawing */
 } ScreenFxBlur;
 
-/* The weather overlay: two grids of points moving like a spring mesh, blended over time. */
+/* The screen warp drawn while the player is in water: the frame drawn back through a grid of
+ * points that move like a spring mesh, two such grids blended over time. */
 typedef struct {
-    f32 color[3]; /* Weather_GetState */
+    f32 color[3]; /* the tint (WaterWarp_GetColor) */
     f32 scale;
     ShortVec2 pos[2][8][11];
     ShortVec2 vel[2][8][11];
     f32 t; /* the blend between the grids */
-} Weather;
+} WaterWarp;
 
 /* The screen effects drawn over the frame (ScreenFx_DrawAll), each with its enable bit. */
 typedef struct {
@@ -179,7 +180,7 @@ typedef struct {
     f32 filter_time;
     f32 filter_duration;
     u8 pad_128[8];
-    Weather weather;
+    WaterWarp water_warp;
     u8 pad_6C4[4];
     struct {
         u64 motion_blur : 1; /* echo[0] */
@@ -188,7 +189,7 @@ typedef struct {
         u64 color_filter : 1;
         u64 radial_blur : 1; /* blur[0] */
         u64 radial_blur2 : 1; /* blur[1] */
-        u64 weather : 1;
+        u64 water_warp : 1;
         u64 enabled : 1;
         u64 pad : 56;
     } flags;
@@ -363,11 +364,11 @@ void PointLight_OffsetAll(Vec *offset);
 void ScreenFx_DrawCopy(s32 w, s32 h);
 void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overlay);
 void ScreenFx_EndOffscreen(Vec *color);
-f32 *ScreenFx_EnableWeather(s32 on);
+f32 *ScreenFx_EnableWaterWarp(s32 on);
 void ScreenFx_SetFadeColor(Vec *color);
 void ScreenFx_SetFilterTarget(Vec *color, f32 duration);
 void ScreenFx_SetRadialBlur(u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
-void Weather_ResetGrid(s32 grid_in);
+void WaterWarp_ResetGrid(s32 grid_in);
 
 extern Vec default_light_ambient[];
 extern Vec default_light_dirs[4];
@@ -387,8 +388,8 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in);
 extern u32 vu1_program[0xf40];
 
 void Draw_Sprite(SpriteRect *rect);
-f32 *Weather_GetState(void);
-s32 Weather_Update(f32 dt);
+f32 *WaterWarp_GetColor(void);
+s32 WaterWarp_Update(f32 dt);
 ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on);
 ScreenFxBlur *ScreenFx_EnableRadialBlur(int on);
 ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on);

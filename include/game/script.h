@@ -133,7 +133,7 @@ void MapCmd_GetSfxScale(ScriptCmd *cmd);
 void MapCmd_SetSfxPos(ScriptCmd *cmd);
 void MapCmd_GetTimer(ScriptCmd *cmd);
 void MapCmd_GetPlayerAreaId(ScriptCmd *cmd);
-void MapCmd_GetWeather(ScriptCmd *cmd);
+void MapCmd_AccessWaterWarpColor(ScriptCmd *cmd);
 void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd);
 void MapCmd_IsBusy(ScriptCmd *cmd);
 void MapCmd_LerpLightDef(ScriptCmd *cmd);

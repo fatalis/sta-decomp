@@ -60,25 +60,25 @@ void ScreenFx_ClearDepth(s32 depth) {
     Tex_FlushAll();
 }
 
-f32 *Weather_GetState(void) {
-    return screen_effects.weather.color;
+f32 *WaterWarp_GetColor(void) {
+    return screen_effects.water_warp.color;
 }
 
-static inline void WeatherQ_SetXY(Qword *q, s32 y, s32 x) {
+static inline void WaterWarpQ_SetXY(Qword *q, s32 y, s32 x) {
     q->w[0] = x;
     q->w[1] = y;
 }
 
-static inline void WeatherQ_SetUV(Qword *q, s32 y, s32 x, s32 gy, s32 gx) {
+static inline void WaterWarpQ_SetUV(Qword *q, s32 y, s32 x, s32 gy, s32 gx) {
     q->w[0] = x + gx;
     q->w[1] = y + gy;
 }
 
-static inline s16 Weather_Lerp(s32 a, s32 b) {
-    return screen_effects.weather.scale * (a + screen_effects.weather.t * (b - a));
+static inline s16 WaterWarp_Lerp(s32 a, s32 b) {
+    return screen_effects.water_warp.scale * (a + screen_effects.water_warp.t * (b - a));
 }
 
-void Weather_Draw(void) {
+void WaterWarp_Draw(void) {
     Qword *dst;
     u8 j;
     u8 i;
@@ -155,25 +155,25 @@ void Weather_Draw(void) {
             tag.d[0] = ((u64)0x908A4000 << 32) | 0x8001;
             tag.d[1] = ((u64)5 << 32) | 0x35353531;
             dst[1].q = tag.q;
-            tag.w[0] = 128.0f * screen_effects.weather.color[0];
-            tag.w[1] = 128.0f * screen_effects.weather.color[1];
-            tag.w[2] = 128.0f * screen_effects.weather.color[2];
+            tag.w[0] = 128.0f * screen_effects.water_warp.color[0];
+            tag.w[1] = 128.0f * screen_effects.water_warp.color[1];
+            tag.w[2] = 128.0f * screen_effects.water_warp.color[2];
             tag.w[3] = 0x80;
             dst[2].q = tag.q;
             dst += 3;
             for (k = i; k < i + 2; k++) {
                 for (l = j, m = j; l < j + 2; l++, m++) {
-                    WeatherQ_SetUV(&tag,
-                            (s16)(Weather_Lerp(screen_effects.weather.pos[0][k][l].y,
-                                          screen_effects.weather.pos[1][k][l].y) >>
+                    WaterWarpQ_SetUV(&tag,
+                            (s16)(WaterWarp_Lerp(screen_effects.water_warp.pos[0][k][l].y,
+                                          screen_effects.water_warp.pos[1][k][l].y) >>
                                     2),
-                            (s16)(Weather_Lerp(screen_effects.weather.pos[0][k][l].x,
-                                          screen_effects.weather.pos[1][k][l].x) >>
+                            (s16)(WaterWarp_Lerp(screen_effects.water_warp.pos[0][k][l].x,
+                                          screen_effects.water_warp.pos[1][k][l].x) >>
                                     2),
                             k * 3584 / 7, l * 10240 / 10);
                     tag.d[1] = 0;
                     dst[0].q = tag.q;
-                    WeatherQ_SetXY(&tag, k * 7168 / 7 + 0x7200, m * 10240 / 10 + 0x6C00);
+                    WaterWarpQ_SetXY(&tag, k * 7168 / 7 + 0x7200, m * 10240 / 10 + 0x6C00);
                     tag.w[2] = 0;
                     tag.w[3] = 0;
                     dst[1].q = tag.q;
@@ -186,7 +186,7 @@ void Weather_Draw(void) {
     Tex_FlushAll();
 }
 
-s32 Weather_Update(f32 dt) {
+s32 WaterWarp_Update(f32 dt) {
     u8 grid;
     u8 j;
     u8 i;
@@ -198,53 +198,53 @@ s32 Weather_Update(f32 dt) {
             for (j = 1; j < 10; j++) {
                 ax = 0;
                 ay = 0;
-                ax += screen_effects.weather.pos[grid][i - 1][j].x;
-                ay += screen_effects.weather.pos[grid][i - 1][j].y;
-                ax += screen_effects.weather.pos[grid][i + 1][j].x;
-                ay += screen_effects.weather.pos[grid][i + 1][j].y;
-                ax += screen_effects.weather.pos[grid][i][j - 1].x;
-                ay += screen_effects.weather.pos[grid][i][j - 1].y;
-                ax += screen_effects.weather.pos[grid][i][j + 1].x;
-                ay += screen_effects.weather.pos[grid][i][j + 1].y;
-                ax -= (s16)(screen_effects.weather.pos[grid][i][j].x * 4);
-                ay -= (s16)(screen_effects.weather.pos[grid][i][j].y * 4);
-                screen_effects.weather.vel[grid][i][j].x += ax;
-                screen_effects.weather.vel[grid][i][j].y += ay;
+                ax += screen_effects.water_warp.pos[grid][i - 1][j].x;
+                ay += screen_effects.water_warp.pos[grid][i - 1][j].y;
+                ax += screen_effects.water_warp.pos[grid][i + 1][j].x;
+                ay += screen_effects.water_warp.pos[grid][i + 1][j].y;
+                ax += screen_effects.water_warp.pos[grid][i][j - 1].x;
+                ay += screen_effects.water_warp.pos[grid][i][j - 1].y;
+                ax += screen_effects.water_warp.pos[grid][i][j + 1].x;
+                ay += screen_effects.water_warp.pos[grid][i][j + 1].y;
+                ax -= (s16)(screen_effects.water_warp.pos[grid][i][j].x * 4);
+                ay -= (s16)(screen_effects.water_warp.pos[grid][i][j].y * 4);
+                screen_effects.water_warp.vel[grid][i][j].x += ax;
+                screen_effects.water_warp.vel[grid][i][j].y += ay;
             }
         }
         for (i = 1; i < 7; i++) {
             for (j = 1; j < 10; j++) {
-                screen_effects.weather.pos[grid][i][j].x +=
-                        (s16)(0.005f * screen_effects.weather.vel[grid][i][j].x);
-                screen_effects.weather.pos[grid][i][j].y +=
-                        (s16)(0.005f * screen_effects.weather.vel[grid][i][j].y);
+                screen_effects.water_warp.pos[grid][i][j].x +=
+                        (s16)(0.005f * screen_effects.water_warp.vel[grid][i][j].x);
+                screen_effects.water_warp.pos[grid][i][j].y +=
+                        (s16)(0.005f * screen_effects.water_warp.vel[grid][i][j].y);
             }
         }
     }
-    screen_effects.weather.t += dt / 100.0f;
-    if (screen_effects.weather.t > 1.0f) {
-        screen_effects.weather.t -= 1.0f;
-        memcpy(screen_effects.weather.pos[0], screen_effects.weather.pos[1], 0x160);
-        memcpy(screen_effects.weather.vel[0], screen_effects.weather.vel[1], 0x160);
-        Weather_ResetGrid(1);
+    screen_effects.water_warp.t += dt / 100.0f;
+    if (screen_effects.water_warp.t > 1.0f) {
+        screen_effects.water_warp.t -= 1.0f;
+        memcpy(screen_effects.water_warp.pos[0], screen_effects.water_warp.pos[1], 0x160);
+        memcpy(screen_effects.water_warp.vel[0], screen_effects.water_warp.vel[1], 0x160);
+        WaterWarp_ResetGrid(1);
     }
 }
 
-void Weather_ResetGrid(s32 grid_in) {
+void WaterWarp_ResetGrid(s32 grid_in) {
     u8 grid = (u8)grid_in;
     u8 j;
     u8 i;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
-            screen_effects.weather.vel[grid][i][j].x = 0;
-            screen_effects.weather.vel[grid][i][j].y = 0;
+            screen_effects.water_warp.vel[grid][i][j].x = 0;
+            screen_effects.water_warp.vel[grid][i][j].y = 0;
             if (i == 0 || i == 7 || j == 0 || j == 10) {
-                screen_effects.weather.pos[grid][i][j].x = 0;
-                screen_effects.weather.pos[grid][i][j].y = 0;
+                screen_effects.water_warp.pos[grid][i][j].x = 0;
+                screen_effects.water_warp.pos[grid][i][j].y = 0;
             } else {
-                screen_effects.weather.pos[grid][i][j].x = (Rand_Next() & 0x3FF) - 0x200;
-                screen_effects.weather.pos[grid][i][j].y = (Rand_Next() & 0x3FF) - 0x200;
+                screen_effects.water_warp.pos[grid][i][j].x = (Rand_Next() & 0x3FF) - 0x200;
+                screen_effects.water_warp.pos[grid][i][j].y = (Rand_Next() & 0x3FF) - 0x200;
             }
         }
     }
@@ -643,16 +643,16 @@ void ScreenFx_InitRadialBlur(ScreenFxBlur *blur) {
     blur->angle_speed = 0;
 }
 
-f32 *ScreenFx_EnableWeather(s32 on) {
+f32 *ScreenFx_EnableWaterWarp(s32 on) {
     s32 v = on != 0;
 
-    if (v && !screen_effects.flags.weather) {
-        Weather_ResetGrid(0);
-        Weather_ResetGrid(1);
-        screen_effects.weather.t = 0;
+    if (v && !screen_effects.flags.water_warp) {
+        WaterWarp_ResetGrid(0);
+        WaterWarp_ResetGrid(1);
+        screen_effects.water_warp.t = 0;
     }
-    screen_effects.flags.weather = v;
-    return screen_effects.weather.color;
+    screen_effects.flags.water_warp = v;
+    return screen_effects.water_warp.color;
 }
 
 ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on) {
@@ -738,8 +738,8 @@ void ScreenFx_DrawAll(void) {
     if (screen_effects.unk_98 != 0) {
         screen_effects.unk_98 -= 1;
     }
-    if (screen_effects.flags.weather) {
-        Weather_Draw();
+    if (screen_effects.flags.water_warp) {
+        WaterWarp_Draw();
     }
     ScreenFx_DrawDistort();
     if (screen_effects.flags.color_filter) {

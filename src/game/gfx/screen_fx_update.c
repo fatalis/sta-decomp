@@ -17,8 +17,8 @@ void ScreenFx_Update(f32 dt) {
                 &screen_effects.filter_to,
                 1.0f - (screen_effects.filter_time / screen_effects.filter_duration));
     }
-    if (screen_effects.flags.weather) {
-        Weather_Update(dt);
+    if (screen_effects.flags.water_warp) {
+        WaterWarp_Update(dt);
     }
 }
 
@@ -61,12 +61,12 @@ void ScreenFx_Init(void) {
     screen_dimx.b[6].e1 = 7;
     screen_dimx.b[7].e0 = 0;
     screen_dimx.b[7].e1 = 6;
-    Weather_ResetGrid(0);
-    Weather_ResetGrid(1);
-    screen_effects.weather.t = 0;
-    screen_effects.flags.weather = 0;
+    WaterWarp_ResetGrid(0);
+    WaterWarp_ResetGrid(1);
+    screen_effects.water_warp.t = 0;
+    screen_effects.flags.water_warp = 0;
     {
-        Weather *w = &screen_effects.weather;
+        WaterWarp *w = &screen_effects.water_warp;
 
         w->color[0] = 0.5f;
         w->color[1] = 0.635f;

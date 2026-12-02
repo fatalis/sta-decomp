@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 932 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 937 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 499 |
-| 0 | best guess from shape and callees | 619 |
+| 0 | best guess from shape and callees | 614 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -498,7 +498,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001329D0` | `ScreenFx_Begin` -> `ScreenFx_BeginOffscreen`, 0 -> 2 | lays out an offscreen colour buffer of w x h at FBP n with its depth buffer after it, once, and clears it (ScreenFx_DrawCopy) |
 | 2026-12-01 | `00132930` | `ScreenFx_Draw` -> `ScreenFx_EndOffscreen`, 0 -> 2 | composites the offscreen buffer (ScreenFx_DrawBlurPasses with the colour), restores the default blend and marks the offscreen buffer free |
 | 2026-12-01 | `00157320` | `ScreenFx_DrawTint` -> `ScreenFx_ClearDepth`, 0 -> 2 | draws full-screen strips with z = the argument, the alpha test failing with AFAIL ZB_ONLY and the depth test ALWAYS: only the depth buffer is written |
-| 2026-12-01 | `00157FE0` | `Weather_RespawnParticle` -> `Weather_ResetGrid`, 0 -> 2 | zeroes the velocities of one 8x11 grid of the weather overlay and scatters its inner points randomly, the border at 0 |
+| 2026-12-01 | `00157FE0` | `Weather_RespawnParticle` -> `Weather_ResetGrid`, 0 -> 2 | zeroes the velocities of one 8x11 grid of the water warp and scatters its inner points randomly, the border at 0 |
 | 2026-12-01 | `00159340` | `ScreenFx_SetFlashParams` -> `ScreenFx_SetRadialBlur`, 0 -> 2 | fills blur[0], the first radial blur: tint, alpha, ring radius and angle step, two copies (PointLight_Update passes its blend) |
 | 2026-12-01 | `00159400` | `ScreenFx_SetFadeTarget` -> `ScreenFx_SetFilterTarget`, 0 -> 2 | starts blending ScreenFx.filter, the colour filter, from its value to the given colour over the duration |
 | 2026-12-01 | `00159480` | `ScreenFx_InitEntry` -> `ScreenFx_InitRadialBlur`, 0 -> 2 | sets a ScreenFxBlur's defaults (small buffer at FBP 0x182, 256x128, two copies, tint and angles) |
@@ -995,6 +995,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001BC320` | `Hud_AddHitMarker` -> `Hud_AddSplatter`, 1 -> 2 | Combat_ApplyDamage (by a damage-based chance) and Enemy_BreakPart (at the severed bone) call it with the creature's splatter_kind; starts the splatter in hud_splatter_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not in water; kinds 6 and 8 have none |
 | 2026-12-02 | `0013E260` | `Enemy_GetHitMarker` -> `Enemy_GetSplatterKind`, 2 -> 2 | returns EnemyState.splatter_kind, which picks the screen splatter's colour (Hud_AddSplatter) and the variant of hit effects 0x1F2/0x1F3 (Combat_UpdateProjectile) |
 | 2026-12-02 | `001452C0` | `EnemyCmd_SetHitMarker` -> `EnemyCmd_SetSplatterKind`, 2 -> 2 | script command: stores its argument in the owner's EnemyState.splatter_kind (see Enemy_GetSplatterKind) |
+| 2026-12-02 | `00157620` | `Weather_GetState` -> `WaterWarp_GetColor`, 0 -> 2 | returns screen_effects.water_warp.color, the tint WaterWarp_Draw multiplies by 128 into its vertex colour |
+| 2026-12-02 | `00157630` | `Weather_Draw` -> `WaterWarp_Draw`, 0 -> 2 | draws the frame back over itself through a 7x10 grid of quads whose texture coordinates are displaced by the blended grid points, tinted by WaterWarp.color; ScreenFx_DrawAll calls it while flags.water_warp is set |
+| 2026-12-02 | `00157D50` | `Weather_Update` -> `WaterWarp_Update`, 0 -> 2 | moves each inner point of both 8x11 grids toward the mean of its four neighbours (a spring mesh), advances the blend t and, past 1, copies grid 1 into grid 0 and resets grid 1 |
+| 2026-12-02 | `00157FE0` | `Weather_ResetGrid` -> `WaterWarp_ResetGrid`, 2 -> 2 | zeroes the velocities of one 8x11 grid of the water warp and scatters its inner points randomly, the border at 0 |
+| 2026-12-02 | `00159500` | `ScreenFx_EnableWeather` -> `ScreenFx_EnableWaterWarp`, 0 -> 2 | sets flags.water_warp (resetting both grids when it turns on) and returns the warp's colour; its only caller, PlayerProc_UpdateMove, passes 1 while Player_CheckInWater holds and 0 otherwise |
+| 2026-12-02 | `0017CBA0` | `MapCmd_GetWeather` -> `MapCmd_AccessWaterWarpColor`, 0 -> 2 | map script command: mode 0 writes the three arguments into the water warp's colour (WaterWarp_GetColor), any other mode reads it into the three output arguments |
 
 ## Functions
 
@@ -1653,10 +1659,10 @@ A certainty change without a rename is logged the same way.
 | `00156F60` | ScreenFx_DrawLetterbox | 2 | draws the black bars at the top and bottom of the screen while game_settings.screen_ratio is 2 |
 | `00157110` | ScreenFx_DrawFade | 2 | draws a full-screen fade: alpha |level - 0x80| with a blend that darkens below 0x80 and brightens above |
 | `00157320` | ScreenFx_ClearDepth | 2 | draws full-screen strips with z = the argument, the alpha test failing with AFAIL ZB_ONLY and the depth test ALWAYS: only the depth buffer is written |
-| `00157620` | Weather_GetState | 0 |  |
-| `00157630` | Weather_Draw | 0 |  |
-| `00157D50` | Weather_Update | 0 |  |
-| `00157FE0` | Weather_ResetGrid | 2 | zeroes the velocities of one 8x11 grid of the weather overlay and scatters its inner points randomly, the border at 0 |
+| `00157620` | WaterWarp_GetColor | 2 | returns screen_effects.water_warp.color, the tint WaterWarp_Draw multiplies by 128 into its vertex colour |
+| `00157630` | WaterWarp_Draw | 2 | draws the frame back over itself through a 7x10 grid of quads whose texture coordinates are displaced by the blended grid points, tinted by WaterWarp.color; ScreenFx_DrawAll calls it while flags.water_warp is set |
+| `00157D50` | WaterWarp_Update | 2 | moves each inner point of both 8x11 grids toward the mean of its four neighbours (a spring mesh), advances the blend t and, past 1, copies grid 1 into grid 0 and resets grid 1 |
+| `00157FE0` | WaterWarp_ResetGrid | 2 | zeroes the velocities of one 8x11 grid of the water warp and scatters its inner points randomly, the border at 0 |
 | `001580E0` | ScreenFx_DrawRadialBlur | 0 |  |
 | `00158900` | ScreenFx_DrawMotionBlur | 0 |  |
 | `00158BF0` | ScreenFx_DrawShift | 0 |  |
@@ -1667,7 +1673,7 @@ A certainty change without a rename is logged the same way.
 | `00159400` | ScreenFx_SetFilterTarget | 2 | starts blending ScreenFx.filter, the colour filter, from its value to the given colour over the duration |
 | `00159460` | ScreenFx_SetFadeColor | 0 |  |
 | `00159480` | ScreenFx_InitRadialBlur | 2 | sets a ScreenFxBlur's defaults (small buffer at FBP 0x182, 256x128, two copies, tint and angles) |
-| `00159500` | ScreenFx_EnableWeather | 0 |  |
+| `00159500` | ScreenFx_EnableWaterWarp | 2 | sets flags.water_warp (resetting both grids when it turns on) and returns the warp's colour; its only caller, PlayerProc_UpdateMove, passes 1 while Player_CheckInWater holds and 0 otherwise |
 | `00159590` | ScreenFx_EnableRadialBlur2 | 2 | sets flags.radial_blur2 and returns blur[1] |
 | `001595C0` | ScreenFx_EnableRadialBlur | 2 | sets flags.radial_blur and returns blur[0] |
 | `001595F0` | ScreenFx_EnableShift | 2 | sets flags.shift, the screen shift that follows the camera's motion (ScreenFx_DrawShift) |
@@ -2014,7 +2020,7 @@ A certainty change without a rename is logged the same way.
 | `0017CAA0` | MapCmd_SetTexScroll | 1 |  |
 | `0017CAC0` | MapCmd_SpawnItem | 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
 | `0017CB50` | MapCmd_Random | 2 |  |
-| `0017CBA0` | MapCmd_GetWeather | 0 |  |
+| `0017CBA0` | MapCmd_AccessWaterWarpColor | 2 | map script command: mode 0 writes the three arguments into the water warp's colour (WaterWarp_GetColor), any other mode reads it into the three output arguments |
 | `0017CC80` | MapCmd_DropItem | 2 | calls MapObj_DropItem(arg 0, arg 1) |
 | `0017CC90` | MapCmd_GetMaxHp | 3 | writes PlayerData_Get()->summary.hp_max to result arg 0 |
 | `0017CCE0` | MapCmd_DamagePlayer | 3 | calls Player_ApplyDamage with its four arguments |
