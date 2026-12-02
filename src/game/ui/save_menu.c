@@ -590,7 +590,7 @@ void SaveMenu_DrawCardSelect(MenuEvent *ev) {
 
     Ui_SetAlphaClamped(save_card_menu.alpha);
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], SaveMenu_DrawPort,
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], (UiDrawProc *)SaveMenu_DrawPort,
                 save_card_menu.port);
     }
 

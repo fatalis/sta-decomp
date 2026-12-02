@@ -283,7 +283,7 @@ s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
                 cd_mode[2] = 0;
                 cd_mode[3] = 0;
                 do {
-                    while (sceCdRead(f->pos >> 11, 1, sector, cd_mode) == 0) {
+                    while (sceCdRead(f->pos >> 11, 1, sector, (sceCdRMode *)cd_mode) == 0) {
                     }
 
                     if (!File_WaitRead(f, mode)) {
@@ -317,7 +317,7 @@ s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
             if (len) {
                 sectors = len / 0x800;
                 do {
-                    while (sceCdRead(f->pos >> 11, sectors, buf, cd_mode) == 0) {
+                    while (sceCdRead(f->pos >> 11, sectors, buf, (sceCdRMode *)cd_mode) == 0) {
                     }
 
                     if (!File_WaitRead(f, mode)) {
@@ -345,7 +345,7 @@ s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
                 cd_mode[2] = 0;
                 cd_mode[3] = 0;
                 do {
-                    while (sceCdRead(f->pos >> 11, 1, sector2, cd_mode) == 0) {
+                    while (sceCdRead(f->pos >> 11, 1, sector2, (sceCdRMode *)cd_mode) == 0) {
                     }
 
                     if (!File_WaitRead(f, mode)) {
@@ -367,7 +367,7 @@ s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
             goto out;
         }
 rd:
-        if (sceCdRead(f->pos >> 11, n, buf, cd_mode) == 0) {
+        if (sceCdRead(f->pos >> 11, n, buf, (sceCdRMode *)cd_mode) == 0) {
             goto rd;
         }
 
@@ -485,7 +485,7 @@ void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count) {
         strcat(path, arc_path);
         strcat(path, ";1");
         memset(cd_file, 0, 0x24);
-        sceCdSearchFile(cd_file, path);
+        sceCdSearchFile((sceCdlFILE *)cd_file, path);
         arc_file->start = cd_file[0] << 11;
         arc_file->pos = arc_file->start;
         arc_file->hash = 0;

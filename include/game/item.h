@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/core.h"
 #include "obj3d.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 #include "game/map_object_records.h"
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,

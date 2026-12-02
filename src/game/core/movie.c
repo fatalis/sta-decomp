@@ -580,7 +580,7 @@ static s32 Movie_Decode(MovieVideoDec *mp) {
     s32 result = 1;
     u8 *pic;
 
-    while (!sceMpegIsEnd(mp)) {
+    while (!sceMpegIsEnd((sceMpeg *)mp)) {
         if (mp->state == 1) {
             result = -1;
             break;
@@ -590,7 +590,7 @@ static s32 Movie_Decode(MovieVideoDec *mp) {
             RotateThreadReadyQueue(1);
         }
 
-        sceMpegGetPicture(mp, pic, 0x460);
+        sceMpegGetPicture((sceMpeg *)mp, pic, 0x460);
         DIntr();
         vo_buf.tag[vo_buf.write].status = 2;
         vo_buf.count++;
@@ -599,7 +599,7 @@ static s32 Movie_Decode(MovieVideoDec *mp) {
         RotateThreadReadyQueue(1);
     }
 
-    sceMpegReset(mp);
+    sceMpegReset((sceMpeg *)mp);
 
     return result;
 }
@@ -1518,7 +1518,7 @@ static void Movie_Shutdown(void) {
     *D4_MADR = 0;
     *D4_TADR = 0;
     DeleteSema((video_dec.vibuf.sema));
-    sceMpegDelete(&video_dec);
+    sceMpegDelete((sceMpeg *)&video_dec);
     if (sceSifFreeSysMemory((audio_dec.iop_buf)) < 0) {
         printf(movie_free_error_fmt, movie_source_name, 0x407);
     }
@@ -1564,19 +1564,21 @@ static void Movie_Init(const char *path) {
     video_tags = movie_bufs.video_tags;
     video_data = movie_bufs.video_data;
     sceMpegCreate(&video_dec.mpeg, (void *)movie_bufs.mpeg_work, 0x13C768);
-    sceMpegAddCallback(&video_dec.mpeg, 0, MovieCb_Error, 0);
-    sceMpegAddCallback(&video_dec.mpeg, 1, MovieCb_Nodata, 0);
-    sceMpegAddCallback(&video_dec.mpeg, 2, MovieCb_StopDma, 0);
-    sceMpegAddCallback(&video_dec.mpeg, 3, MovieCb_RestartDma, 0);
-    sceMpegAddCallback(&video_dec.mpeg, 4, MovieCb_Background, 0);
-    sceMpegAddCallback(&video_dec.mpeg, 5, MovieCb_TimeStamp, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 0, (sceMpegCallback)MovieCb_Error, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 1, (sceMpegCallback)MovieCb_Nodata, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 2, (sceMpegCallback)MovieCb_StopDma, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 3, (sceMpegCallback)MovieCb_RestartDma, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 4, (sceMpegCallback)MovieCb_Background, 0);
+    sceMpegAddCallback(&video_dec.mpeg, 5, (sceMpegCallback)MovieCb_TimeStamp, 0);
     video_dec.state = 0;
     MovieVideo_Create(
             &video_dec.vibuf, video_data, (void *)video_tags, 0x80, (void *)timestamps, 0x280);
     MovieAudio_Create(&audio_dec, movie_bufs.audio_data, 0xC000, 0x6000);
-    sceMpegAddStrCallback(&video_dec.mpeg, 0, 0, MovieCb_VideoStream, movie_bufs.read_buf);
+    sceMpegAddStrCallback(
+            &video_dec.mpeg, 0, 0, (sceMpegCallback)MovieCb_VideoStream, movie_bufs.read_buf);
     if (movie_with_audio != 0) {
-        sceMpegAddStrCallback(&video_dec.mpeg, 2, 0, MovieCb_AudioStream, movie_bufs.read_buf);
+        sceMpegAddStrCallback(
+                &video_dec.mpeg, 2, 0, (sceMpegCallback)MovieCb_AudioStream, movie_bufs.read_buf);
     }
 
     vo_buf.count = 0;
@@ -1602,7 +1604,7 @@ static void Movie_Init(const char *path) {
     tp.initPriority = 1;
     tp.gpReg = &_gp;
     tp.option = 0;
-    movie_stream.idle_thread = CreateThread(&tp);
+    movie_stream.idle_thread = CreateThread((struct ThreadParam *)&tp);
     StartThread(movie_stream.idle_thread, NULL);
     tp.entry = Movie_DecodeMain;
     tp.stack = (void *)movie_bufs.decode_stack;
@@ -1610,15 +1612,15 @@ static void Movie_Init(const char *path) {
     tp.initPriority = 1;
     tp.gpReg = &_gp;
     tp.option = 0;
-    movie_stream.decode_thread = CreateThread(&tp);
+    movie_stream.decode_thread = CreateThread((struct ThreadParam *)&tp);
     StartThread(movie_stream.decode_thread, &video_dec);
     while (!MovieFile_Open(&movie_stream.file, path) != 0) {
         printf("Can't Open file %s\n", path);
     }
 
-    video_dec.hid_vblank = AddIntcHandler(2, Movie_VblankHandler, 0);
+    video_dec.hid_vblank = AddIntcHandler(2, (int (*)(int))Movie_VblankHandler, 0);
     EnableIntc(2);
-    video_dec.hid_endimage = AddDmacHandler(2, Movie_EndImageHandler, 0);
+    video_dec.hid_endimage = AddDmacHandler(2, (int (*)(int))Movie_EndImageHandler, 0);
     EnableDmac(2);
 }
 
@@ -1696,7 +1698,7 @@ static s32 Movie_ReadLoop(
         }
 
         if (count > 0) {
-            n = sceMpegDemuxPssRing(vdec, dst, count, buf, buf->size);
+            n = sceMpegDemuxPssRing((sceMpeg *)vdec, dst, count, buf, buf->size);
             m = Movie_MinInline(n, buf->count);
             demux_left -= n;
             buf->count -= m;
@@ -1751,7 +1753,7 @@ check:
         WaitSema(vdec->vibuf.sema);
         read_left = vdec->vibuf.read_bytes + (vdec->vibuf.dma_n << 11);
         SignalSema(vdec->vibuf.sema);
-        if (read_left == 0 && sceMpegIsRefBuffEmpty(vdec) != 0) {
+        if (read_left == 0 && sceMpegIsRefBuffEmpty((sceMpeg *)vdec) != 0) {
             value = 1;
         }
     } while (value == 0 && vdec->state != 3);

@@ -82,9 +82,10 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
 
     ray_found = Map_RaycastNearest(&ray, ray_mask, 0, &ray_hit);
     if (ray_found && capsule_found) {
-        nearest = Vec_Distance(ray_hit.contact[0], &o->prev_pos);
-        map_hit = *(nearest < Vec_Distance(capsule_hit.contact[0], &o->prev_pos) ? &ray_hit
-                                                                                 : &capsule_hit);
+        nearest = Vec_Distance((Vec *)ray_hit.contact[0], &o->prev_pos);
+        map_hit = *(nearest < Vec_Distance((Vec *)capsule_hit.contact[0], &o->prev_pos)
+                            ? &ray_hit
+                            : &capsule_hit);
     } else if (capsule_found) {
         map_hit = capsule_hit;
     } else if (ray_found) {
@@ -184,7 +185,7 @@ static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, Att
             continue;
         }
 
-        if (!Actor_IsFlag1Clear(o->inst, actor, part_seg, part_def)) {
+        if (!Actor_IsFlag1Clear(o->inst, actor, (ActorPart *)part_seg, part_def)) {
             continue;
         }
 

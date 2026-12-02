@@ -1,13 +1,13 @@
 #include "game/math.h"
 #include "sdk/math.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 
 void Mtx_FromTransform(Mtx *out, Mtx *in) {
     f32 flip[4][4];
     f32 pos[4];
 
     sceVu0CopyVector(pos, &in->m[3]);
-    Mtx_AxisAngle(flip, &in->m[1], PI);
+    Mtx_AxisAngle((f32 *)flip, &in->m[1], PI);
     sceVu0MulMatrix(out, flip, in);
     sceVu0CopyVector(&out->m[3], pos);
 }

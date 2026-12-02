@@ -147,11 +147,12 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
     ShopMenu_DrawItemInfoRing(item, page, shop_info_angle);
     Menu_DrawItemDesc(shop_list.flags.f.b2, item);
     ShopMenu_DrawCategoryRing(shop_category, page, -shop_stats_angle / 2.0f);
-    Menu_DrawItemImageRing(player->equip, -shop_stats_angle / 2.0f);
+    Menu_DrawItemImageRing((s8 *)player->equip, -shop_stats_angle / 2.0f);
     ShopMenu_DrawItemStatsRing(item, shop_stats_angle);
     if (shop_list.flags.f.b3) {
         Equip_CalcStatBars(item_bonus.v, item_damage.v, stats_diff.v, damage_diff.v, item);
-        Menu_DrawStatRing(angle, &item_bonus, &item_damage, &stats_diff, &damage_diff);
+        Menu_DrawStatRing(angle, (u16 *)&item_bonus, (u16 *)&item_damage, (u16 *)&stats_diff,
+                (u16 *)&damage_diff);
         Menu_SetHpMpDiff(0, 0);
     } else {
         if (Player_Exists()) {
@@ -173,14 +174,15 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
 
         if (item == (s16)Equip_GetSlotItem(shop_category)) {
             Menu_SetHpMpDiff(0, 0);
-            Menu_DrawStatRing(angle, &stats, &damage, NULL, NULL);
+            Menu_DrawStatRing(angle, (u16 *)&stats, (u16 *)&damage, NULL, NULL);
         } else {
             Menu_SetHpMpDiff(new_hp_max - hp_max, new_mp_max - mp_max);
-            Menu_DrawStatRing(angle, &stats, &damage, &stats_diff, &damage_diff);
+            Menu_DrawStatRing(
+                    angle, (u16 *)&stats, (u16 *)&damage, (u16 *)&stats_diff, (u16 *)&damage_diff);
         }
     }
 
-    Menu_DrawHpMpRing(angle, player_b);
+    Menu_DrawHpMpRing(angle, (s16 *)player_b);
     Menu_DrawWeightRing(angle, ctl);
     if (shop_list.state == 1) {
         shop_label_delay = 10.0f;
@@ -277,7 +279,7 @@ static inline void Shop_ShowListCountInline(s32 count) {
     UiAnimList list;
 
     draw = shop_list_draw;
-    list.lookup = DbItem_GetName;
+    list.lookup = (void *(*)(s32))DbItem_GetName;
     list.count = count;
     list.pos = -3.0f;
     list.place = ShopProc_Place;
@@ -295,7 +297,7 @@ static inline void Shop_ShowListInline(void) {
     UiAnimList list;
 
     draw = shop_list_draw;
-    list.lookup = DbItem_GetName;
+    list.lookup = (void *(*)(s32))DbItem_GetName;
     list.pos = -3.0f;
     list.place = ShopProc_Place;
     list.elem_of = 0;
@@ -541,7 +543,7 @@ static void Shop_BuildList(s32 category, s32 source) {
     shop_item_count = 0;
     memset(shop_items, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        entry = Inventory_GetEntry(ItemSort_GetItem(i));
+        entry = (u8 *)(Inventory_GetEntry(ItemSort_GetItem(i)));
         switch (source) {
         case 0:
             if (Inventory_GetSlot(ItemSort_GetItem(i))->state == 0) {

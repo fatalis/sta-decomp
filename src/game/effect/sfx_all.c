@@ -121,10 +121,10 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
     FxTable_CallEnd(emitter->proc, part);
     if (part->sound != -1) {
         if (part->local) {
-            Fx_GetWorldMatrix(part, mtx);
+            Fx_GetWorldMatrix(part, (Mtx *)mtx);
             sceVu0CopyVector(pos, &mtx[12]);
         } else {
-            sceVu0CopyVector(pos, part);
+            sceVu0CopyVector(pos, (Vec *)part);
         }
 
         SndCh_SetPositionStatic(part->sound, pos);
@@ -223,7 +223,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
             local.m[3].w = 1.0f;
             Camera_Update(&view);
             sceVu0InversMatrix(&view, &view);
-            sceVu0MulMatrix(inst, &view, &local);
+            sceVu0MulMatrix((Mtx *)inst, &view, &local);
         }
 
         if (inst->h3) {

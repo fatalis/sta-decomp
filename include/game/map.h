@@ -50,6 +50,7 @@ extern Vec recenter_offset; /* the offset the world is drawn shifted by */
 extern MapObjArea **player_map_area; /* the loaded area the player stands in (Player_UpdateArea) */
 
 s16 Map_GetLightIndex(s32 id, s32 base);
+void MapObj_DropItem(u16 area_id, u16 map_item_id);
 void Map_RecenterWorld(void);
 void Map_SetGroupOverride(s32 area_id, s32 group);
 void Map_SetupAmbient(void);

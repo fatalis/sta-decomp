@@ -123,8 +123,8 @@ void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
     s32 unused;
 
     if (mtx != NULL) {
-        rows = mtx;
-        Vec_GetYawPitchBetween(rows + 12, rows + 8,
+        rows = (f32 *)mtx;
+        Vec_GetYawPitchBetween((Vec *)(rows + 12), (Vec *)(rows + 8),
                 Sfx_PlayerHasBody() ? &player_actor->body->ctl.pos : &vec_origin, &yaw_to,
                 &pitch_to);
         yaw = yaw_to;
@@ -263,10 +263,10 @@ void Sfx_OffsetAll(Vec *offset) {
         }
     }
 
-    sceVu0CopyVector(sfx_world_offset, offset);
+    sceVu0CopyVector((Vec *)sfx_world_offset, offset);
     for (i = 0; i < fx_particle_max; i++) {
         if (fx_particles[i].active && !fx_particles[i].local) {
-            sceVu0AddVector(&fx_particles[i], &fx_particles[i], offset);
+            sceVu0AddVector((Vec *)&fx_particles[i], (Vec *)&fx_particles[i], offset);
             sceVu0AddVector(&fx_particles[i].prev_pos, &fx_particles[i].prev_pos, offset);
             fx_prims[i][gs_dbuff_index].x += offset->x;
             fx_prims[i][gs_dbuff_index].y += offset->y;

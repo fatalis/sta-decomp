@@ -11,7 +11,8 @@ void Loading_DrawFrame(MenuEvent *ev) {
     list = MenuLayout_Get(LAYOUT_RES)->lists[12];
     groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], Loading_DrawText, 0);
+        Ui_DrawList(
+                &list->elems[i], &groups[list->elems[i].group], (UiDrawProc *)Loading_DrawText, 0);
     }
 
     Text_DrawGlyphs(0);

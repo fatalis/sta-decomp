@@ -100,7 +100,7 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         flags->detached = 1;
         parent_mtx = (u8 *)&((MdlFrame *)other_frame)->bones[parent];
         ((MdlFrame *)other_bone)->bones[0].flags.detached = 1;
-        sceVu0CopyMatrix(&mtx, parent_mtx);
+        sceVu0CopyMatrix(&mtx, (Mtx *)parent_mtx);
         sceVu0CopyVector(&part->detach_pos, &mtx.m[3]);
         sceVu0CopyVector(&part->unk_B0, &part->detach_pos);
         part->detach_scale.x = sqrtf(sceVu0InnerProduct(&mtx.m[0], &mtx.m[0]));

@@ -198,7 +198,7 @@ static void DbChar_Update(MenuEvent *ev) {
         dbchar_killed_percent = (u32)(killed * 100) / total;
         draw = dbchar_list_draw;
         list.keys = dbchar_ids;
-        list.lookup = DbChar_GetListName;
+        list.lookup = (void *(*)(s32))DbChar_GetListName;
         list.pos = -3.0f;
         list.place = DbCharProc_Place;
         list.elem_of = 0;

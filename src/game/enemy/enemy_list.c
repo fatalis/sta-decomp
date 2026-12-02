@@ -36,7 +36,7 @@ void EnemyMgr_Init(void) {
     }
 
     enemy_data_loading = -1;
-    Res_RegisterPoller(EnemyMgr_Update);
+    Res_RegisterPoller((void (*)(s32))EnemyMgr_Update);
     memset((void *)&enemy_data_table, 0, sizeof(EnemyDataTable));
     for (i = 10; i >= 0; i--) {
         enemy_data_table.entries[i].key = -1;
@@ -580,7 +580,7 @@ void Enemy_Draw(Actor *actor) {
             continue;
         }
 
-        Seg_Init(&seg, part_def, &part_def->unk_10, part_def->unk_0.w);
+        Seg_Init(&seg, (Vec *)part_def, &part_def->unk_10, part_def->unk_0.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
@@ -761,9 +761,10 @@ void Enemy_Respawn(Actor *actor) {
         if (area_ref != NULL) {
             area = *area_ref;
             body = actor->body;
-            Map_DecodeTransform(&area->spawns[actor->spawn_index], body, &body->rot, &body->scale);
-            sceVu0AddVector(body, body, &area->offset);
-            sceVu0CopyVector(&body->prev_pos, body);
+            Map_DecodeTransform((MapTransform *)&area->spawns[actor->spawn_index], (Vec *)body,
+                    &body->rot, &body->scale);
+            sceVu0AddVector((Vec *)body, (Vec *)body, &area->offset);
+            sceVu0CopyVector(&body->prev_pos, (Vec *)body);
             sceVu0CopyVector(&body->prev_rot, &body->rot);
         }
 
@@ -999,8 +1000,8 @@ void Enemy_Spawn(Actor **handle) {
         MapObjArea *area = *actor->area;
         ActorBody *spawn_body = actor->body;
 
-        Map_DecodeTransform(&area->spawns[actor->spawn_index], &spawn_body->pos, &spawn_body->rot,
-                &spawn_body->scale);
+        Map_DecodeTransform((MapTransform *)&area->spawns[actor->spawn_index], &spawn_body->pos,
+                &spawn_body->rot, &spawn_body->scale);
         sceVu0AddVector(&spawn_body->pos, &spawn_body->pos, &area->offset);
         sceVu0CopyVector(&spawn_body->prev_pos, &spawn_body->pos);
         sceVu0CopyVector(&spawn_body->prev_rot, &spawn_body->rot);

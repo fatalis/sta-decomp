@@ -141,7 +141,7 @@ void MapSe_Init(void) {
     map_se_load_state.id = -1;
     map_se_load_state.request = -1;
     map_se_load_state.ready = 0;
-    Res_RegisterPoller(MapSe_LoadTask);
+    Res_RegisterPoller((void (*)(s32))MapSe_LoadTask);
     memset(&map_se_load_state, 0, sizeof(MapSeLoad));
     map_se_load_state.id = -1;
     map_se_load_state.request = -1;

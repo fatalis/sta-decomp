@@ -402,7 +402,7 @@ u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1) {
         do {
             if (!Actor_IsPlayer(actor)) {
                 area_id = (u8)Enemy_GetAreaId(actor);
-                type = Ent_GetTypeByte(actor);
+                type = Ent_GetTypeByte((u16 *)actor);
                 if (type >= ENEMY_NEGA_MORDOLLY && type <= ENEMY_GARE_MORDOLL &&
                         !Enemy_IsDead(actor)) {
                     id = Script_SendEvent(H(actor), 0x2015, actor);
@@ -1696,7 +1696,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
     }
 
     check_line = 1;
-    if ((u8)Ent_GetTypeByte(actor) == 0x69) {
+    if ((u8)Ent_GetTypeByte((u16 *)actor) == 0x69) {
         check_line = 0;
     }
 
@@ -1783,7 +1783,7 @@ void EnemyCmd_GetItemCount(u16 *cmd) {
     u8 count;
 
     item_id = cmd[4];
-    out = Script_GetArgPtr(cmd, 1);
+    out = Script_GetArgPtr((ScriptCmd *)cmd, 1);
     count = Inventory_GetEntry(item_id)->count;
     if (count > 0x80) {
         *out = 0x80;
@@ -1967,7 +1967,7 @@ void EnemyCmd_GetType(ScriptCmd *cmd) {
     Actor *actor = script_cur_slot->owner;
     s8 *out = Script_GetArgPtr(cmd, 0);
 
-    *out = Ent_GetTypeByte(actor);
+    *out = Ent_GetTypeByte((u16 *)actor);
 }
 
 void EnemyCmd_SetUnk0Bit1(ScriptCmd *cmd) {
@@ -2075,7 +2075,7 @@ void EnemyCmd_PlaySe(ScriptCmd *cmd) {
     param = cmd->args[1].v.uc;
     radius = enemy_se_radius;
     sceVu0CopyVector(&pos, Enemy_GetBodyPosPtr(actor));
-    SndCh_SetRadius(Snd_PlaySeAt(se_id, param, &pos), &radius);
+    SndCh_SetRadius(Snd_PlaySeAt(se_id, param, &pos), (f32 *)&radius);
 }
 
 void EnemyCmd_GetAreaOffset(ScriptCmd *cmd) {
@@ -2144,12 +2144,12 @@ ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyC
     EnemyCmd_SetInMotion, EnemyCmd_HealPercent, EnemyCmd_SetMotionSet, EnemyCmd_BreakPart,
     EnemyCmd_SetImmovable, EnemyCmd_SetNoObjectCollision, EnemyCmd_BroadcastMessage,
     EnemyCmd_SetNoActorCollision, EnemyCmd_Remove, EnemyCmd_StartDying, EnemyCmd_RunReceiveItem,
-    EnemyCmd_GetItemCount, EnemyCmd_RunGiveItem, EnemyCmd_GetPosition, EnemyCmd_SetOneHitKill,
-    EnemyCmd_ChooseAttack, EnemyCmd_SetUnk1Bit4, EnemyCmd_StoreHpToFlag, EnemyCmd_ClampHpFromFlag,
-    EnemyCmd_SetUnk0Bit2, EnemyCmd_SetNoWallCollision, EnemyCmd_SetAlwaysActive,
-    EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards, EnemyCmd_KillWithCause,
-    EnemyCmd_SendMessage, EnemyCmd_Reposition, EnemyCmd_InitPart, EnemyCmd_HidePart,
-    EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags,
+    (ScriptOpFn)EnemyCmd_GetItemCount, EnemyCmd_RunGiveItem, EnemyCmd_GetPosition,
+    EnemyCmd_SetOneHitKill, EnemyCmd_ChooseAttack, EnemyCmd_SetUnk1Bit4, EnemyCmd_StoreHpToFlag,
+    EnemyCmd_ClampHpFromFlag, EnemyCmd_SetUnk0Bit2, EnemyCmd_SetNoWallCollision,
+    EnemyCmd_SetAlwaysActive, EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards,
+    EnemyCmd_KillWithCause, EnemyCmd_SendMessage, EnemyCmd_Reposition, EnemyCmd_InitPart,
+    EnemyCmd_HidePart, EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags,
     EnemyCmd_ChooseActionByMode, EnemyCmd_GetSpawnGroup, EnemyCmd_StartFadeIn,
     EnemyCmd_SetIgnorePlayer, EnemyCmd_SetUnk5A1Bit5, EnemyCmd_SelectMotion,
     EnemyCmd_IsPlayerRunning, EnemyCmd_GetFloorType, EnemyCmd_SetCameraTarget,

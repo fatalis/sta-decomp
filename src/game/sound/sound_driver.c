@@ -176,7 +176,7 @@ static inline s32 SndDrv_CreateThreadInline(void) {
     tp.stack = snd_drv_thread_stack;
     tp.stackSize = 0x2000;
     tp.gpReg = &_gp;
-    thread_id = CreateThread(&tp);
+    thread_id = CreateThread((struct ThreadParam *)&tp);
     if (thread_id >= 0) {
         snd_drv_thread_id = thread_id;
         StartThread(thread_id, 0);

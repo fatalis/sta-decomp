@@ -30,7 +30,7 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
         item = shop_deal.item;
         repair_cost = 0;
         items = Item_GetTable();
-        entry = Inventory_GetEntry(item);
+        entry = (u8 *)Inventory_GetEntry(item);
         if (item == -1) {
             hp_cost = -1;
         } else {

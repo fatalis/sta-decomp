@@ -44,7 +44,7 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
             }
 
             if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {
-                Seg_ClosestPoints(&cur, &seg, part);
+                Seg_ClosestPoints(&cur, &seg, (CollSegment *)part);
                 if (cur.hit != 0 && cur.a.w < best_dist) {
                     best_dist = cur.a.w;
                     best_idx = i;
@@ -57,7 +57,7 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
     if (best_idx != -1) {
         *out_part = best_idx;
         if (out_pos != 0) {
-            sceVu0CopyVector(out_pos, &best);
+            sceVu0CopyVector(out_pos, (Vec *)&best);
             out_pos->w = 1.0f;
         }
 

@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "game/core.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 
 /* One mesh of a model: offsets into the model's file. */
 typedef struct {

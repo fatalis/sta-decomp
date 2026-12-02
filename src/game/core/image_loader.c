@@ -127,7 +127,7 @@ void ImageLoader_Init(void) {
 
     memset(image_load_jobs, 0, sizeof(image_load_jobs));
     memset(image_slots, 0, sizeof(image_slots));
-    Res_RegisterPoller(ImageLoader_Update);
+    Res_RegisterPoller((void (*)(s32))ImageLoader_Update);
     job = image_load_jobs;
     for (i = 0; i < 16; i++, job++) {
         if (job->task) {

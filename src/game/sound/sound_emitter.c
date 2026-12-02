@@ -458,7 +458,7 @@ static void SndEmit_UpdateLooping(SndEmitter *emitter) {
                 radii[0] = emitter->radius;
                 radii[1] = emitter->falloff;
                 SndCh_SetRadius(emitter->ch, radii);
-                SndCh_SetDir(emitter->ch, emitter->unk_30);
+                SndCh_SetDir(emitter->ch, (Vec *)emitter->unk_30);
             }
         }
     }
@@ -548,7 +548,7 @@ s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
 
     if (mode == 0) {
         sprintf(name, "%s;1", path);
-        while (sceCdSearchFile(file, name) == 0) {
+        while (sceCdSearchFile((sceCdlFILE *)file, name) == 0) {
             s32 err = sceCdGetError();
 
             tries++;

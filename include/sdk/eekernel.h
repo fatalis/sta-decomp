@@ -1,6 +1,12 @@
 #ifndef EEKERNEL_H
 #define EEKERNEL_H
 
+#include "sdk/ee_builtins.h"
+
+int GetMemorySize(void);
+void GetOsdConfigParam(void *param);
+void SetOsdConfigParam(void *param);
+
 struct SemaParam {
     int currentCount;
     int maxCount;

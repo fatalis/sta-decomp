@@ -77,7 +77,8 @@ void PressStart_Draw(MenuEvent *ev) {
     }
 
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawPrompt, 0);
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group],
+                (UiDrawProc *)PressStartProc_DrawPrompt, 0);
     }
 }
 
@@ -165,7 +166,7 @@ void PressStart_DrawBg(MenuEvent *ev) {
 
     for (i = 0; i < list->count; i++) {
         elem = &list->elems[i];
-        Ui_DrawList(elem, &groups[elem->group], PressStartProc_DrawBg, 0);
+        Ui_DrawList(elem, &groups[elem->group], (UiDrawProc *)PressStartProc_DrawBg, 0);
     }
 
     Text_DrawGlyphs(0);

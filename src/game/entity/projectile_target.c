@@ -91,7 +91,7 @@ void Proj_AttachToBone(FxParticle *fx, f32 dt) {
     if (owner && Actor_GetBoneWorldMatrix(owner, bone, &fx->m)) {
         sceVu0CopyVector(&v, &fx->inst->nodes[fx->node].sample.v[0].x);
         v.w = 1.0f;
-        sceVu0ApplyMatrix(fx, &fx->m, &v);
+        sceVu0ApplyMatrix((Vec *)fx, &fx->m, &v);
         sceVu0CopyVector(&fx->m.m[3], &vec_origin);
     }
 }
@@ -200,7 +200,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     }
 
     Mtx_FromTransform(&fx->m, &Actor_GetBone(Proj_GetOwnerInline(fx), (u32)fx->param_vec.y)->m);
-    sceVu0CopyVector(fx, &fx->m.m[3]);
+    sceVu0CopyVector((Vec *)fx, &fx->m.m[3]);
     sceVu0CopyVector(&fx->m.m[3], &vec_origin);
     sceVu0ApplyMatrix(&offset, &fx->m, &fx->inst->nodes[fx->node].sample.v[0].x);
     sceVu0AddVector(&fx->pos, &fx->pos, &offset);
@@ -210,7 +210,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         has_player = 1;
     }
 
-    Vec_GetYawPitchBetween(fx, (Vec *)&fx->m.m[2],
+    Vec_GetYawPitchBetween((Vec *)fx, (Vec *)&fx->m.m[2],
             has_player ? &player_actor->body->ctl.pos : &vec_origin, &yaw, 0);
     heading = atan2f(fx->m.m[2].x, fx->m.m[2].z);
     yaw += heading;
@@ -238,8 +238,8 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     sceVu0CopyMatrix(&fx->m, &rot);
     sceVu0ScaleVector(&ray_end, &fx->m.m[1], 10000.0f);
     sceVu0AddVector(&ray_end, &ray_end, &fx->pos);
-    if (Map_LineTest(fx, &ray_end, 3, 6, 0, &hit_pos)) {
-        pitch = Vec_Distance(fx, &hit_pos);
+    if (Map_LineTest((Vec *)fx, &ray_end, 3, 6, 0, &hit_pos)) {
+        pitch = Vec_Distance((Vec *)fx, &hit_pos);
     } else {
         pitch = -1.0f;
     }
@@ -272,7 +272,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         Sfx_SetPosition(cur_state.child, &hit_pos);
     }
 
-    fx->scale.y = Vec_Distance(&hit_pos, fx);
+    fx->scale.y = Vec_Distance(&hit_pos, (Vec *)fx);
 }
 
 static inline Actor *Proj_GetOwnerPtr(FxParticle *fx) {

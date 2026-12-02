@@ -301,7 +301,7 @@ void Player_DrawArms(Actor *actor) {
             continue;
         }
 
-        Seg_Init(&seg, part_def, &part_def->unk_10, part_def->unk_0.w);
+        Seg_Init(&seg, (Vec *)part_def, &part_def->unk_10, part_def->unk_0.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
@@ -1291,7 +1291,7 @@ void Player_BlendHandMatrix(f32 (*out)[4], Obj3D *obj, s32 frame, s32 flag, f32 
         ItemObj_GetMatrix(obj, (Mtx *)mtx);
         sceVu0CopyVector(from_pos, mtx[3]);
         Mtx_ToQuat(from_rot, mtx);
-        Player_GetHandMatrix(mtx, obj, 0, frame);
+        Player_GetHandMatrix((f32 *)mtx, obj, 0, frame);
         sceVu0CopyVector(to_pos, mtx[3]);
         Mtx_ToQuat(to_rot, mtx);
         sceVu0InterVector(pos, to_pos, from_pos, t);
@@ -1301,14 +1301,14 @@ void Player_BlendHandMatrix(f32 (*out)[4], Obj3D *obj, s32 frame, s32 flag, f32 
         mtx[0][0] = scale[0];
         mtx[1][1] = scale[1];
         mtx[2][2] = scale[2];
-        Quat_Slerp(rot, from_rot, to_rot, t);
-        Quat_ToMatrix(out, rot);
+        Quat_Slerp((Vec *)rot, (Vec *)from_rot, (Vec *)to_rot, t);
+        Quat_ToMatrix((Mtx *)out, (Vec *)rot);
         sceVu0MulMatrix(out, mtx, out);
         sceVu0CopyVector(out[3], pos);
     } else {
-        Player_GetHandMatrix(mtx, obj, 0, frame);
+        Player_GetHandMatrix((f32 *)mtx, obj, 0, frame);
         sceVu0CopyVector(from_pos, mtx[3]);
-        Player_GetHandMatrix(mtx, obj, 1, frame);
+        Player_GetHandMatrix((f32 *)mtx, obj, 1, frame);
         sceVu0CopyVector(to_pos, mtx[3]);
         sceVu0InterVector(pos, to_pos, from_pos, t);
         pos[3] = 1.0f;
@@ -1346,10 +1346,11 @@ go:
     if (frames != 0) {
         if (ctl->pickup_put_back) {
             q = 1.0f - frames / 15.0f;
-            Player_BlendHandMatrix(target, target, 0, 0, q * q);
+            Player_BlendHandMatrix((f32(*)[4])target, target, 0, 0, q * q);
         } else {
             q = frames / 15.0f;
-            Player_BlendHandMatrix(target, target, player_pickup_frames, 1, q * (2.0f - q));
+            Player_BlendHandMatrix(
+                    (f32(*)[4])target, target, player_pickup_frames, 1, q * (2.0f - q));
         }
 
         ctl->pickup_return = ctl->pickup_return + 1;
@@ -1392,7 +1393,7 @@ go:
     }
 
     q = ctl->pickup_reach / 15.0f;
-    Player_BlendHandMatrix(target, target, player_pickup_frames, 0, q * (2.0f - q));
+    Player_BlendHandMatrix((f32(*)[4])target, target, player_pickup_frames, 0, q * (2.0f - q));
     if (input->pressed & PAD_CIRCLE) {
         Inventory_Give(target->item_id);
         ctl->pickup_put_back = 0;
@@ -1557,7 +1558,7 @@ static s32 Player_CheckFrontWall(void) {
     top[1] += 300.0f;
     sceVu0AddVector(bottom, bottom, &ctl->body->m.m[3]);
     sceVu0AddVector(top, top, &ctl->body->m.m[3]);
-    Seg_Init(&ray, bottom, top, 50.0f);
+    Seg_Init(&ray, (Vec *)bottom, (Vec *)top, 50.0f);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0 && **area_it != 0) {
             memset(&coll_hit, 0, sizeof(coll_hit));
@@ -1754,14 +1755,14 @@ static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
                 (ItemType_IsFullAuto(ctl->weapon_type) && (input->held & fire_mask))) {
             sfx_id = item->weapon_ex.shot_sfx;
             if (sfx_id != 0) {
-                sfx = Sfx_Spawn((s16)sfx_id, 0, 1, 0);
+                sfx = (s8 *)(Sfx_Spawn((s16)sfx_id, 0, 1, 0));
                 if (sfx != 0) {
                     sceVu0CopyMatrix(&mtx, &mtx_identity);
                     sceVu0RotMatrixX(&mtx, &mtx, WRAP(-WRAP(ctl->body->rot.x)));
                     sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(ctl->body->rot.y)));
                     sceVu0CopyVector(&mtx.m[3], &ctl->body->pos);
                     mtx.m[3].w = 1.0f;
-                    Sfx_SetTransform(sfx, &mtx);
+                    Sfx_SetTransform((FxInstance *)sfx, &mtx);
                     Sfx_SetOwner(sfx, actor);
                     ctl2 = Player_GetCtlInline();
                     if (ctl2 != 0) {
@@ -1780,7 +1781,7 @@ static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
                         attack.hit.damage[5] >>= 2;
                     }
 
-                    Sfx_SetAttack(sfx, &attack);
+                    Sfx_SetAttack((FxInstance *)sfx, &attack);
                 }
             }
 
@@ -2794,14 +2795,14 @@ void PlayerProc_Collide(Actor *actor) {
     memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, ctl->ground_ray.start, 4, 0);
+            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, (Vec *)ctl->ground_ray.start, 4, 0);
         }
     }
 
     for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < n4->entry_count; j4++) {
-                MapColl_CapsuleCast(n4, &ctl->ground_hit, ctl->ground_ray.start, j4, 4, 0);
+                MapColl_CapsuleCast(n4, &ctl->ground_hit, (Vec *)ctl->ground_ray.start, j4, 4, 0);
             }
         }
     }
@@ -2823,8 +2824,8 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
             break;
         case 1:
             if (starting != 0) {
-                sfx = Attack_SpawnSfx(
-                        inst, player_actor->sfx_list, motion, t, bone, ev, params, starting);
+                sfx = Attack_SpawnSfx(inst, (MdlRes **)player_actor->sfx_list, motion, t, bone, ev,
+                        params, starting);
                 if (sfx != 0) {
                     Sfx_SetOwner(sfx, player_actor);
                 }
@@ -3706,7 +3707,7 @@ s32 Player_TraceAttack(ActorPart *part, Attack *attack) {
     MapObjArea ***area_it;
     MapObjArea ***area_it2;
 
-    Coll_ClosestPointB(&ray, &part->unk_60, &part->unk_20.m[2]);
+    Coll_ClosestPointB((Vec *)&ray, &part->unk_60, &part->unk_20.m[2]);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0) {
             area = **area_it;
@@ -3785,9 +3786,9 @@ s32 Player_GetWeaponSegment(CollSegment *out) {
     if (obj != NULL && obj->mdl != NULL) {
         caps = obj->caps;
         if (caps != NULL) {
-            sceVu0CopyVector(start, caps);
-            sceVu0CopyVector(end, caps + 0x10);
-            Seg_Init(&seg, end, start, start[3]);
+            sceVu0CopyVector(start, (Vec *)caps);
+            sceVu0CopyVector(end, (Vec *)(caps + 0x10));
+            Seg_Init(&seg, (Vec *)end, (Vec *)start, start[3]);
             radius_ptr = &seg.d[3];
             radius = *radius_ptr;
             ctl = Player_GetCtlInline();
@@ -4592,10 +4593,10 @@ void Player_InitActor(Actor *actor, f32 dt) {
     player_actor = actor;
     Enemy_UpdateModelMatrix(actor);
     actor->animate = PlayerProc_Animate;
-    actor->collide = PlayerProc_Collide;
+    actor->collide = (ActorProc)PlayerProc_Collide;
     actor->update = PlayerProc_Update;
-    actor->update_move = PlayerProc_UpdateMove;
-    actor->motion_event = PlayerProc_MotionEvent;
+    actor->update_move = (ActorProc)PlayerProc_UpdateMove;
+    actor->motion_event = (MdlMotionEventFn)PlayerProc_MotionEvent;
     actor->light_index = -1;
     ctl->body->ctl.unk_370 = 0;
     ctl->body->ctl.status = cur_player_data;

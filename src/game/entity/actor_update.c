@@ -193,7 +193,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         mtx.m[0].x = part->detach_scale.x;
         mtx.m[1].y = part->detach_scale.y;
         mtx.m[2].z = part->detach_scale.z;
-        Quat_ToMatrixB(&rot, &part->detach_spin);
+        Quat_ToMatrixB((f32 *)&rot, &part->detach_spin);
         sceVu0MulMatrix(&part->detach_rot, &part->detach_rot, &rot);
         sceVu0ApplyMatrix(&offset, &part->detach_rot, &part->unk_120);
         sceVu0MulMatrix(&mtx, &mtx, &part->detach_rot);
@@ -222,7 +222,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
                 actor->motion_event);
     } else {
         Mdl_RunMotionEvents(ctl->inst, ctl->inst->motion, ctl->inst->frame, ctl->inst->prev_frame,
-                Combat_DispatchAttack);
+                (MdlMotionEventFn)Combat_DispatchAttack);
     }
 
     if (!Actor_IsPlayer(actor)) {
@@ -285,7 +285,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Enemy_UpdateSfxTransform(actor);
     }
 
-    sceVu0CopyVector(ctl->body, &ctl->pos);
+    sceVu0CopyVector((Vec *)ctl->body, &ctl->pos);
     sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
 }
 

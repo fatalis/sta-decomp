@@ -200,8 +200,8 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
         list = MenuLayout_Get(LAYOUT_TITLE)->lists[1];
         groups = MenuLayout_GetGroups(LAYOUT_TITLE);
         for (i = 0; i < list->count; i++) {
-            Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawBg,
-                    (s32)(0));
+            Ui_DrawList(&list->elems[i], &groups[list->elems[i].group],
+                    (UiDrawProc *)PressStartProc_DrawBg, (s32)(0));
         }
 
         Text_DrawGlyphs(0);
@@ -714,7 +714,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 draw = option_sound_draw;
                 list.keys = option_sound_ids;
                 list.count = 3;
-                list.lookup = Option_GetSoundLabel;
+                list.lookup = (void *(*)(s32))Option_GetSoundLabel;
                 list.elem_of = Option_SoundRowElem;
                 list.step = 0;
                 list.place = 0;
@@ -829,7 +829,7 @@ static void Option_HandleEvent(MenuEvent *ev) {
         draw.t = option_main_keys[0].t;
         list.keys = option_main_ids;
         list.count = 4 - option_first_setup;
-        list.lookup = Option_GetMainLabel;
+        list.lookup = (void *(*)(s32))Option_GetMainLabel;
         list.pos = option_main_keys[0].t;
         list.elem_of = 0;
         list.step = 0;
@@ -881,7 +881,7 @@ static void Option_SetupControllerPage(void) {
     draw = option_controller_draw;
     list.keys = option_controller_ids;
     list.count = 2;
-    list.lookup = Option_GetControllerLabel;
+    list.lookup = (void *(*)(s32))Option_GetControllerLabel;
     list.pos = option_page_keys[0].t;
     list.elem_of = 0;
     list.step = 0;
@@ -890,9 +890,9 @@ static void Option_SetupControllerPage(void) {
     UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, 0.0f);
     UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 0, 0);
     draw.t = 0;
-    draw.proc = OptionProc_DrawKeyAssign;
+    draw.proc = (UiDrawProc *)OptionProc_DrawKeyAssign;
     draw.elem = 8;
-    draw.keys = option_key_assign_keys;
+    draw.keys = (UiAnimKey *)option_key_assign_keys;
     draw.key_count = 4;
     list.keys = &option_key_assign_id;
     list.count = 1;
@@ -911,7 +911,7 @@ static void Option_SetupScreenPage(void) {
     draw = option_screen_draw;
     list.keys = option_screen_ids;
     list.count = 3;
-    list.lookup = Option_GetScreenLabel;
+    list.lookup = (void *(*)(s32))Option_GetScreenLabel;
     list.pos = option_page_keys[0].t;
     list.elem_of = Option_ScreenRowElem;
     list.step = 0;
@@ -921,7 +921,7 @@ static void Option_SetupScreenPage(void) {
     UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 0, 0);
     draw.elem = 8;
     draw.t = 1.0f;
-    draw.keys = option_screen_panel_keys;
+    draw.keys = (UiAnimKey *)option_screen_panel_keys;
     draw.key_count = 4;
     list.keys = &option_screen_panel_id;
     list.count = 1;
@@ -1393,14 +1393,22 @@ Mtx2 option_screen_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_controller_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_key_assign_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 option_main_ids[0x4] = { 0, 1, 2, 3 };
-UiAnimDraw option_main_draw = { 5, 0, 0, option_main_keys, 5, 0.0f, 0, OptionProc_DrawMainRow };
+
+UiAnimDraw option_main_draw = { 5, 0, 0, option_main_keys, 5, 0.0f, 0,
+    (UiDrawProc *)OptionProc_DrawMainRow };
+
 s32 option_sound_ids[0x4] = { 0, 1, 2, 0 };
-UiAnimDraw option_sound_draw = { 5, 1, 0, option_page_keys, 8, 0.0f, 0, OptionProc_DrawSoundRow };
+
+UiAnimDraw option_sound_draw = { 5, 1, 0, option_page_keys, 8, 0.0f, 0,
+    (UiDrawProc *)OptionProc_DrawSoundRow };
+
 s32 option_screen_ids[0x4] = { 0, 1, 2, 0 };
-UiAnimDraw option_screen_draw = { 5, 3, 0, option_page_keys, 8, 0.0f, 0, OptionProc_DrawScreenRow };
+
+UiAnimDraw option_screen_draw = { 5, 3, 0, option_page_keys, 8, 0.0f, 0,
+    (UiDrawProc *)OptionProc_DrawScreenRow };
 
 UiAnimDraw option_controller_draw = { 5, 2, 0, option_page_keys, 8, 0.0f, 0,
-    OptionProc_DrawControllerRow };
+    (UiDrawProc *)OptionProc_DrawControllerRow };
 
 Qword option_dim_rect[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
 Qword option_dim_uv[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };

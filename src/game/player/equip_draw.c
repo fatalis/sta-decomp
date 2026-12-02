@@ -93,10 +93,11 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
     Menu_DrawItemDesc(equip_menu.list_open, item_id);
     Menu_DrawSlotCursorRing(equip_menu_slot, -equip_menu_slots_fade / 2.0f);
     Menu_DrawItemStatsRing(item_id, equip_menu_slots_fade);
-    Menu_DrawItemImageRing(pd->equip, -equip_menu_slots_fade / 2.0f);
+    Menu_DrawItemImageRing((s8 *)pd->equip, -equip_menu_slots_fade / 2.0f);
     if (equip_menu.show_stats) {
         Equip_CalcStatBars(bonus.v, damage.v, stats_diff.v, attack_diff.v, item_id);
-        Menu_DrawStatRing(fade, &bonus, &damage, &stats_diff, &attack_diff);
+        Menu_DrawStatRing(
+                fade, (u16 *)&bonus, (u16 *)&damage, (u16 *)&stats_diff, (u16 *)&attack_diff);
         Menu_SetHpMpDiff(0, 0);
     } else {
         if (Player_Exists()) {
@@ -118,14 +119,15 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
 
         if (item_id == (s16)Equip_GetSlotItem(equip_menu_slot)) {
             Menu_SetHpMpDiff(0, 0);
-            Menu_DrawStatRing(fade, &stats, &attack, 0, 0);
+            Menu_DrawStatRing(fade, (u16 *)&stats, (u16 *)&attack, 0, 0);
         } else {
             Menu_SetHpMpDiff(new_hp_max - hp_max, new_mp_max - mp_max);
-            Menu_DrawStatRing(fade, &stats, &attack, &stats_diff, &attack_diff);
+            Menu_DrawStatRing(
+                    fade, (u16 *)&stats, (u16 *)&attack, (u16 *)&stats_diff, (u16 *)&attack_diff);
         }
     }
 
-    Menu_DrawHpMpRing(fade, pd2);
+    Menu_DrawHpMpRing(fade, (s16 *)pd2);
     Menu_DrawWeightRing(fade, ctl);
     if (equip_menu.slot_change == 1) {
         equip_menu_frame_timer = 10.0f;
@@ -147,7 +149,7 @@ static inline void Equip_OpenListInline(void) {
     UiAnimList list;
 
     draw = equip_list_draw;
-    list.lookup = DbItem_GetName;
+    list.lookup = (void *(*)(s32))DbItem_GetName;
     list.pos = -3.0f;
     list.place = EquipProc_Place;
     list.elem_of = 0;
@@ -219,7 +221,7 @@ static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
         UiAnimList list;
 
         draw = equip_list_draw;
-        list.lookup = DbItem_GetName;
+        list.lookup = (void *(*)(s32))DbItem_GetName;
         list.pos = -3.0f;
         list.place = EquipProc_Place;
         list.elem_of = 0;

@@ -151,14 +151,14 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         }
 
         if (state->refresh_frames) {
-            Mdl_UpdateBoneMatricesCur(model, state);
+            Mdl_UpdateBoneMatricesCur(model, (Mtx *)state);
             state->refresh_frames--;
         }
 
         if (run_events) {
             map_obj_event_area = area;
-            Mdl_RunMotionEvents(
-                    model, model->motion, model->frame, model->prev_frame, MapObj_OnMotionEvent);
+            Mdl_RunMotionEvents(model, model->motion, model->frame, model->prev_frame,
+                    (MdlMotionEventFn)MapObj_OnMotionEvent);
         }
 
         frame = Mdl_GetFrameData(handle);
@@ -373,13 +373,13 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
         state->refresh_frames = 2;
         state->alpha = 1.0f;
         Map_DecodeTransform((MapTransform *)entry, &pos, &rot, &scale);
-        Mtx_Compose(state, &pos, &rot, &scale);
+        Mtx_Compose((Mtx *)state, &pos, &rot, &scale);
         state->max_scale = MAX(MAX(scale.x, scale.y), scale.z);
         state->model = Mdl_CreateInstance(pool, area->animations[node_idx].res, -1, -1);
         (*state->model)->b2 = 0;
         for (buf = 0; buf < 2; buf++) {
             gs_dbuff_index = buf;
-            Mdl_UpdateBoneMatricesCur(*state->model, state);
+            Mdl_UpdateBoneMatricesCur(*state->model, (Mtx *)state);
         }
 
         if (node->flags.f.b3 &&
@@ -389,7 +389,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
             (*state->alternate_model)->b2 = 0;
             for (buf = 0; buf < 2; buf++) {
                 gs_dbuff_index = buf;
-                Mdl_UpdateBoneMatricesCur(*state->alternate_model, state);
+                Mdl_UpdateBoneMatricesCur(*state->alternate_model, (Mtx *)state);
             }
         }
     }

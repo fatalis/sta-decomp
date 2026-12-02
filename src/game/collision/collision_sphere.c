@@ -21,7 +21,7 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
     t = seg->p.w + radius;
     reach_sq = t * t;
     if (seg_len <= 0.0f) {
-        return Vec_DistSqXZ(point, seg) <= reach_sq;
+        return Vec_DistSqXZ(point, (Vec *)seg) <= reach_sq;
     }
 
     sceVu0ScaleVector(&axis, &seg->d, seg_len);
@@ -47,7 +47,7 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
         }
     }
 
-    sceVu0SubVector(&delta, seg, point);
+    sceVu0SubVector(&delta, (Vec *)seg, point);
     delta.w = 0;
     delta.y = 0;
     sceVu0CopyVector(&axis_xz, &seg->d);
@@ -74,7 +74,7 @@ s32 Coll_SphereVsSphere(CollSegment *seg, Vec *sphere) {
     t = seg->p[3] + sphere->w;
     reach_sq = t * t;
     if (seg->d[3] <= 0.0f) {
-        return Vec_DistSq(sphere, seg->p) <= reach_sq;
+        return Vec_DistSq(sphere, (Vec *)seg->p) <= reach_sq;
     }
 
     sceVu0SubVector(delta, seg->p, sphere);

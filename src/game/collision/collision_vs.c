@@ -356,8 +356,8 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
                 sceVu0ApplyMatrix(&normal, &rotation, &vertex->normal);
                 sceVu0Normalize(&normal, &normal);
                 normal.w = 0.0f;
-                if (Coll_SphereVsTriangle(tri_hit.contact, &world_sphere, tri, &normal, tri_index,
-                            flags, &distance)) {
+                if (Coll_SphereVsTriangle((Vec *)tri_hit.contact, &world_sphere, tri, &normal,
+                            tri_index, flags, &distance)) {
                     sceVu0ScaleVector(&push, tri_hit.contact[1], radius);
                     sceVu0AddVector(&world_sphere, &push, tri_hit.contact[0]);
                     world_sphere.w = radius;

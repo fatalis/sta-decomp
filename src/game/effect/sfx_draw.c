@@ -107,7 +107,7 @@ body: {
     if (frame && prims->inst && prim->inst && frame && prims->b10) {
         mode.w = draw->mode.w;
         if (mode.depth_sort) {
-            sceVu0AddVector(&center, *(*prims->inst)->res, &frame->bones[0].m.m[3]);
+            sceVu0AddVector(&center, (Vec *)(*(*prims->inst)->res), &frame->bones[0].m.m[3]);
             Mdl_SetLayerByDepth(&center, mode, 5);
         }
 

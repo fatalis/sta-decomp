@@ -57,9 +57,10 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
         attack_diff.v[7 - i] -= attack.v[7 - i];
     }
 
-    Menu_DrawStatRing(angle, &stats, &attack, &stats_diff, &attack_diff);
+    Menu_DrawStatRing(
+            angle, (u16 *)&stats, (u16 *)&attack, (u16 *)&stats_diff, (u16 *)&attack_diff);
     Menu_SetHpMpDiff(0, 0);
-    Menu_DrawHpMpRing(angle, &summary);
+    Menu_DrawHpMpRing(angle, (s16 *)&summary);
     Menu_DrawWeightRing(angle, ctl);
     UiAnim_UpdateAll();
     Menu_DrawFrame(angle, 1, 5, pause_menu_state.cursor);
@@ -83,7 +84,7 @@ void PauseMenu_Update(MenuEvent *ev) {
         draw = pause_menu_draw;
         list.keys = pause_menu_ids;
         list.count = 5;
-        list.lookup = PauseMenu_GetEntry;
+        list.lookup = (void *(*)(s32))PauseMenu_GetEntry;
         list.pos = -3.0f;
         list.elem_of = 0;
         list.step = 0;
