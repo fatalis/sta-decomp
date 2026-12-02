@@ -1,9 +1,6 @@
 # Every translation unit in link order, one source path per line (.s or .c).
 # Each unit's .text and .data are placed in this order; the small sections
 # follow command-line order, which is this order too.
-#
-# For now the whole game is a handful of splat units. As translation units are
-# identified, asm/text.s is split up and the new units are listed here.
 src/sce/crt0.s
 src/sce/libgcc/_gtdf2.c
 src/sce/libgraph/graph001.c

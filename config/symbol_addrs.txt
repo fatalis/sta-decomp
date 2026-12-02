@@ -1,7 +1,7 @@
 // Symbols for SLPS_252.17 (Japanese retail).
 // SDK / libc / libm / libgcc names: functions whose compiled bytes match the
 // ico decompilation's reconstructed library sources (as carried by
-// kfiv-decomp), found by tools/find_lib_matches.py. The Sony libraries
+// kfiv-decomp). The Sony libraries
 // (SDK 2.5.0.0 here, the sources are 2.2.x) match when built with ee-gcc
 // 2.9-991111-01; libc, libm and libgcc match when built with ee-gcc 2.96.
 // Hits that were ambiguous (identical bytes under several names, or one name
@@ -606,12 +606,12 @@ vfprintf = 0x00126638; // type:func
 exponent = 0x00127EE0; // type:func
 __swsetup = 0x001280F8; // type:func
 
-// game functions splat merges (tools/check_split.py)
+// game functions splat would merge with the one before
 Vector_Normalize = 0x001DC8D0; // type:func
 
 // Constants library code forms from a lui through an or into another register
 // (0x20000000 | addr, the uncached view of a buffer; 0xE0002000), which
-// tools/carve.py's constant tracking does not follow: no addresses.
+// are not addresses.
 ignored_20000050 = 0x20000050; // ignore:True
 ignored_20000140 = 0x20000140; // ignore:True
 ignored_E0002000 = 0xE0002000; // ignore:True
@@ -625,7 +625,7 @@ ignored_7FFFFFF8 = 0x7FFFFFF8; // ignore:True
 _end = 0x004BE180;
 
 // Statics reached only through their uncached views (0x20000000 | addr),
-// which tools/carve.py does not trace back to them.
+// which splat does not trace back to them.
 fsSendBuf = 0x00204F80;
 heapRecv = 0x00206340;
 
@@ -671,7 +671,7 @@ ignored_00471025 = 0x00471025; // ignore:True
 ignored_00480017 = 0x00480017; // ignore:True
 ignored_00480415 = 0x00480415; // ignore:True
 D_001FDA30 = 0x001FDA30; // type:asciz size:0x5
-// data words splat took for pointers (tools/fake_pointers.py)
+// data words splat would take for pointers
 ignored_002007EC = 0x002007EC; // ignore:True
 ignored_0020635F = 0x0020635F; // ignore:True
 ignored_0020BDDE = 0x0020BDDE; // ignore:True
@@ -696,7 +696,7 @@ ignored_0040E71E = 0x0040E71E; // ignore:True
 ignored_0040E95B = 0x0040E95B; // ignore:True
 ignored_0040FFDC = 0x0040FFDC; // ignore:True
 ignored_0046464F = 0x0046464F; // ignore:True
-// data words splat took for pointers (tools/fake_pointers.py)
+// data words splat would take for pointers
 ignored_00210016 = 0x00210016; // ignore:True
 ignored_00290028 = 0x00290028; // ignore:True
 ignored_00293128 = 0x00293128; // ignore:True
