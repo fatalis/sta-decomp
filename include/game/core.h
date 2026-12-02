@@ -76,7 +76,7 @@ typedef struct {
 
 /* The movie's clear colour and fade-out (Movie_SetParams): once the cancel callback fires at
    movie frame start_frame, alpha rises to 127 over frames frames; colour_regs are the packets'
-   RGBA register words Movie_DisplayHandler rewrites. */
+   RGBA register words Movie_VblankHandler rewrites. */
 typedef struct {
     u8 r;
     u8 g;

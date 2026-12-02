@@ -167,7 +167,7 @@ s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     return 1;
 }
 
-s32 Movie_VblankHandler(void) {
+s32 Movie_EndImageHandler(void) {
     if (movie_sbss_002023EC) {
         if (movie_sbss_002023F4) {
             if (vo_buf.count > 0) {
@@ -180,19 +180,19 @@ s32 Movie_VblankHandler(void) {
     return 0;
 }
 
-static inline void setreg_Movie_DisplayHandler(Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
+static inline void Packet_SetReg(Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
     p->w[0] = v & 0xFFFFFFFF;
     p->w[1] = v >> 32;
     p->w[2] = r;
     p->w[3] = 0;
 }
 
-static inline u64 rgba_Movie_DisplayHandler(u8 r, u8 g, u8 b, u8 a) {
+static inline u64 Gs_Rgba(u8 r, u8 g, u8 b, u8 a) {
     return (u64)r | ((u64)g << 8) | ((u64)b << 16) | ((u64)a << 24);
 }
 
-static inline u64 color_Movie_DisplayHandler(void) {
-    return rgba_Movie_DisplayHandler(movie_fade.r, movie_fade.g, movie_fade.b, movie_fade.alpha);
+static inline u64 MovieFade_Colour(void) {
+    return Gs_Rgba(movie_fade.r, movie_fade.g, movie_fade.b, movie_fade.alpha);
 }
 
 static inline u8 VoBuf_IsEmpty(VoBuf *b) {
@@ -215,19 +215,17 @@ static inline void VoTag_StartDma(u8 *p) {
     *D2_CHCR = 0x105;
 }
 
-s32 Movie_DisplayHandler(void) {
+s32 Movie_VblankHandler(void) {
     VoTag *t;
     s32 i;
 
     movie_sbss_002023F8 = (*GS_CSR >> 13) & 1;
     for (i = 0; i < 5; i++) {
         if (movie_fade.colour_regs[i][0]) {
-            setreg_Movie_DisplayHandler(
-                    movie_fade.colour_regs[i][0], color_Movie_DisplayHandler(), 1);
+            Packet_SetReg(movie_fade.colour_regs[i][0], MovieFade_Colour(), 1);
         }
         if (movie_fade.colour_regs[i][1]) {
-            setreg_Movie_DisplayHandler(
-                    movie_fade.colour_regs[i][1], color_Movie_DisplayHandler(), 1);
+            Packet_SetReg(movie_fade.colour_regs[i][1], MovieFade_Colour(), 1);
         }
     }
     if (movie_sbss_002023EC) {
@@ -1555,9 +1553,9 @@ void Movie_Init(const char *path) {
     while (!MovieFile_Open(&movie_stream.file, path) != 0) {
         printf("Can't Open file %s\n", path);
     }
-    video_dec.hid_vblank = AddIntcHandler(2, Movie_DisplayHandler, 0);
+    video_dec.hid_vblank = AddIntcHandler(2, Movie_VblankHandler, 0);
     EnableIntc(2);
-    video_dec.hid_endimage = AddDmacHandler(2, Movie_VblankHandler, 0);
+    video_dec.hid_endimage = AddDmacHandler(2, Movie_EndImageHandler, 0);
     EnableDmac(2);
 }
 
