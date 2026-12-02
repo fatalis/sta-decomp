@@ -2,10 +2,9 @@
 #include "sdk/string.h"
 #include "game/script.h"
 
-/* A script value: type 6 is a float, everything else is used as an int. */
+/* A script value: SCR_VAR_F32 is a float, everything else is used as an int. */
 
 enum {
-    VAL_FLOAT = 6,
     OP_NONE = 0xFF,
     TOKEN_OPERATOR = 4,
     TOKEN_END = 0xFF
@@ -38,7 +37,7 @@ void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot) {
     Script_FetchOperand(mgr, slot, slot->pcp, &dst);
     at_operator = 0;
     slot->pcp += 2;
-    is_float = dst.type == VAL_FLOAT;
+    is_float = dst.type == SCR_VAR_F32;
     do {
         if (at_operator == 0) {
             /* an operand: apply the pending operator */

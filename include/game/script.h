@@ -25,6 +25,26 @@ typedef enum ScriptOp {
     SCR_OP_DATA = 0x19D /* arg + 1 words of data, skipped */
 } ScriptOp;
 
+/* ScrVar.type and an operand's type: which ScrVal member holds the value. */
+typedef enum ScrVarType {
+    SCR_VAR_S8 = 0, /* c */
+    SCR_VAR_U8 = 1, /* uc */
+    SCR_VAR_S16 = 2, /* s */
+    SCR_VAR_U16 = 3, /* us */
+    SCR_VAR_S32 = 4, /* i */
+    SCR_VAR_U32 = 5, /* u */
+    SCR_VAR_F32 = 6 /* f */
+} ScrVarType;
+
+/* MapCmd_RequestEvent's args[0]: the menu a map script opens. */
+typedef enum ScrRequest {
+    SCR_REQ_SAVE = 1,
+    SCR_REQ_MERCHANT = 2,
+    SCR_REQ_HEAL = 3,
+    SCR_REQ_REPAIR = 4,
+    SCR_REQ_DEMO_END = 0xF
+} ScrRequest;
+
 typedef struct {
     s32 type;
     s32 a;

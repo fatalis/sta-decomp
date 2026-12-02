@@ -12,25 +12,25 @@ void ScrCmd_GetVar(ScriptCmd *cmd) {
     ScrVal *dst = Script_GetArgPtr(cmd, 2);
 
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         dst->c = var->v.c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         dst->uc = var->v.uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         dst->s = var->v.s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         dst->us = var->v.us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         dst->i = var->v.i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         dst->u = var->v.u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         dst->f = var->v.f;
         break;
     }
@@ -41,25 +41,25 @@ void ScrCmd_SetVar(ScriptCmd *cmd) {
 
     var->type = cmd->args[1].v.i;
     switch (var->type) {
-    case 0:
+    case SCR_VAR_S8:
         var->v.i = cmd->args[2].v.c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         var->v.i = cmd->args[2].v.uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         var->v.i = cmd->args[2].v.s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         var->v.i = cmd->args[2].v.us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         var->v.i = cmd->args[2].v.i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         var->v.i = cmd->args[2].v.u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         var->v.f = cmd->args[2].v.f;
         break;
     }

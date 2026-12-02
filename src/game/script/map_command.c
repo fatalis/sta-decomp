@@ -1228,23 +1228,23 @@ void MapCmd_RequestEvent(ScriptCmd *cmd) {
     s32 kind;
 
     kind = cmd->args[0].v.i;
-    if (kind == 1) {
+    if (kind == SCR_REQ_SAVE) {
         Game_TryRequestEvent(MENU_SAVE_CARD);
     }
 
-    if (kind == 2) {
+    if (kind == SCR_REQ_MERCHANT) {
         Game_TryRequestEvent(MENU_MERCHANT);
     }
 
-    if (kind == 3) {
+    if (kind == SCR_REQ_HEAL) {
         Game_TryRequestEvent(MENU_REQ_HEAL);
     }
 
-    if (kind == 4) {
+    if (kind == SCR_REQ_REPAIR) {
         Game_TryRequestEvent(MENU_REQ_REPAIR);
     }
 
-    if (kind == 0xF) {
+    if (kind == SCR_REQ_DEMO_END) {
         Game_TryRequestEvent(MENU_DEMO_END);
     }
 }
