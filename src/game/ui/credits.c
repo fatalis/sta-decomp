@@ -6,16 +6,13 @@
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 
-extern s16 D_00202352;
-extern s16 D_00202356;
-
 Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 static void Credits_HandleEvent(MenuEvent *ev);
 
-s16 credits_sbss_00202354;
-s16 credits_sbss_00202350;
+s16 credits_sbss_00202354[2];
+s16 credits_sbss_00202350[2];
 s32 credits_sbss_0020234C;
 u8 credits_sbss_00202348;
 f32 credits_sbss_00202344;
@@ -34,16 +31,16 @@ void Credits_DrawFrame(MenuEvent *ev) {
     l = MenuLayout_Get(3)->lists[0];
     base = MenuLayout_GetGroups(3);
     if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
-        credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
+        credits_sbss_00202350[0] = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
     if (credits_sbss_00202334 > 30.0f && credits_sbss_00202334 < 60.0f) {
-        D_00202352 = 127.0f * (credits_sbss_00202334 - 30.0f) / 30.0f;
+        credits_sbss_00202350[1] = 127.0f * (credits_sbss_00202334 - 30.0f) / 30.0f;
     }
     if (credits_sbss_00202334 > 75.0f && credits_sbss_00202334 < 105.0f) {
-        credits_sbss_00202354 = 127.0f * (credits_sbss_00202334 - 75.0f) / 30.0f;
+        credits_sbss_00202354[0] = 127.0f * (credits_sbss_00202334 - 75.0f) / 30.0f;
     }
     if (credits_sbss_00202334 > 90.0f && credits_sbss_00202334 < 120.0f) {
-        D_00202356 = 127.0f * (credits_sbss_00202334 - 90.0f) / 30.0f;
+        credits_sbss_00202354[1] = 127.0f * (credits_sbss_00202334 - 90.0f) / 30.0f;
     }
     if (credits_sbss_00202334 < 30.0f) {
         credits_sbss_0020233C = 127.0f * credits_sbss_00202334 / 30.0f;
@@ -89,7 +86,8 @@ void Credits_Update(MenuEvent *o) {
         return;
     }
     if (credits_sbss_00202348 != 5) {
-        D_00202356 = (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
+        credits_sbss_00202354[1] =
+                (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
         if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
             o->unk_8 = credits_sbss_00202348;
             o->buttons = 0;
@@ -128,10 +126,10 @@ void Credits_Update(MenuEvent *o) {
                 Strm_Stop();
             } else {
                 v = (127.0f * (1830.0f - credits_sbss_00202334)) / 30.0f;
-                D_00202356 = v;
-                credits_sbss_00202354 = v;
-                D_00202352 = v;
-                credits_sbss_00202350 = v;
+                credits_sbss_00202354[1] = v;
+                credits_sbss_00202354[0] = v;
+                credits_sbss_00202350[1] = v;
+                credits_sbss_00202350[0] = v;
             }
         }
     }
@@ -240,7 +238,7 @@ static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     switch (a2) {
     case 0xC8:
         col.w = a0->color.w;
-        col.b[3] = col.b[3] * D_00202356 / 127;
+        col.b[3] = col.b[3] * credits_sbss_00202354[1] / 127;
         v.x = a0->rect.f[0];
         v.z = a0->rect.f[2];
         v.y = a0->rect.f[1];
@@ -249,7 +247,7 @@ static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
         Ui_DrawSprite(a0->tex, &v.x, a0->uv.v, &col, &t, a2);
         break;
     case 0xC9:
-        col.b[3] = D_00202356;
+        col.b[3] = credits_sbss_00202354[1];
         Text_Draw(a0->left, a0->top, credits_sdata_00201E4C, 0, col, 1.0f);
         break;
     }
@@ -264,10 +262,10 @@ static void Credits_HandleEvent(MenuEvent *ev) {
         credits_sbss_00202348 = 5;
         credits_sbss_00202334 = 0;
         credits_sbss_0020233C = 0;
-        D_00202356 = 0;
-        credits_sbss_00202354 = 0;
-        D_00202352 = 0;
-        credits_sbss_00202350 = 0;
+        credits_sbss_00202354[1] = 0;
+        credits_sbss_00202354[0] = 0;
+        credits_sbss_00202350[1] = 0;
+        credits_sbss_00202350[0] = 0;
         Strm_PlayFile((const char *)credits_rodata_001FE730, 0, 1);
         break;
     case 27:

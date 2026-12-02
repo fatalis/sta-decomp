@@ -343,4 +343,33 @@ typedef struct {
     u8 pad_2[0x1A];
     u32 fps;
 } MenuClock;
+
+/* The message box (Msg_Show / Msg_Draw): the text, its state (0 closed, 2, 3 and 5 the
+   stages Msg_Show runs), the frames left in the stage, and flags (b0: Text_Render has
+   drawn the whole text). */
+typedef struct {
+    char text[0x400];
+    u8 pad_400[4];
+    s32 state;
+    f32 time;
+    Flags8 flags;
+} MsgBox;
+
+/* The title menu: the selected entry (0 new game, 1 load game), the state (0 checking the
+   card, 1 choosing, 2 leaving) and the frames since the state changed. */
+typedef struct {
+    s32 cursor;
+    s32 state;
+    f32 time;
+    u8 pad_C[4];
+} TitleMenu;
+
+/* What the title menu leaves to: next_menu is the menu it hands on (7 new game, 9 load);
+   flags b0: a save file was found, b1: new game chosen, b2: check the card first. */
+typedef struct {
+    s16 unk_0;
+    u8 next_menu;
+    u8 pad_3[9];
+    Flags8 flags;
+} TitleExit;
 #endif

@@ -6,11 +6,6 @@
 #include "sdk/string.h"
 #include "game/input_port.h"
 
-extern f32 message_bss_004A0F58[];
-extern Rec1c message_bss_004A0F5C[];
-extern s32 message_bss_004A0F54[];
-extern u8 message_bss_004A0B50[0x410];
-
 static s32 Msg_Show(const char *text, s32 time);
 
 s32 Msg_ShowWrap(const char *text, s32 time) {
@@ -22,31 +17,31 @@ void Msg_Draw(void) {
     UiColor c2;
     UiColor c5;
 
-    switch (message_bss_004A0F54[0]) {
+    switch (message_bss_004A0B50.state) {
     case 3:
-        if (message_bss_004A0F58[0] > 0.0f) {
+        if (message_bss_004A0B50.time > 0.0f) {
             c3.w = 0x80808080;
-            if (message_bss_004A0F58[0] < 8.0f) {
-                c3.c.a = (s32)(16.0f * message_bss_004A0F58[0]);
+            if (message_bss_004A0B50.time < 8.0f) {
+                c3.c.a = (s32)(16.0f * message_bss_004A0B50.time);
             }
             Text_Render(&message_bss_004A0F60, c3);
             message_bss_004A0F60.fade_time += 1.0f;
         }
-        if (message_bss_004A0F58[0] < 0.0f) {
-            message_bss_004A0F54[0] = 0;
+        if (message_bss_004A0B50.time < 0.0f) {
+            message_bss_004A0B50.state = 0;
         }
-        message_bss_004A0F58[0] -= 1.0f;
+        message_bss_004A0B50.time -= 1.0f;
         break;
     case 2:
         c2.w = 0x80808080;
-        message_bss_004A0F5C[0].b0 = Text_Render(&message_bss_004A0F60, c2);
-        message_bss_004A0F58[0] -= 1.0f;
+        message_bss_004A0B50.flags.f.b0 = Text_Render(&message_bss_004A0F60, c2);
+        message_bss_004A0B50.time -= 1.0f;
         message_bss_004A0F60.fade_time += 1.0f;
         break;
     case 5:
         c5.w = 0x80808080;
-        message_bss_004A0F5C[0].b0 = Text_Render(&message_bss_004A0F60, c5);
-        message_bss_004A0F58[0] -= 1.0f;
+        message_bss_004A0B50.flags.f.b0 = Text_Render(&message_bss_004A0F60, c5);
+        message_bss_004A0B50.time -= 1.0f;
         message_bss_004A0F60.fade_time += 1.0f;
         break;
     }
@@ -58,10 +53,11 @@ void Msg_SetPool(MemPool *pool) {
 }
 
 static s32 Msg_Show(const char *text, s32 time) {
-    switch (message_bss_004A0F54[0]) {
+    switch (message_bss_004A0B50.state) {
     case 0:
-        strcpy(message_bss_004A0B50, text);
-        TextParam_Init(&message_bss_004A0F60, message_bss_004A0B50, strlen(message_bss_004A0B50));
+        strcpy(message_bss_004A0B50.text, text);
+        TextParam_Init(&message_bss_004A0F60, message_bss_004A0B50.text,
+                strlen(message_bss_004A0B50.text));
         message_bss_004A0F60.width_scale = 1.0f;
         message_bss_004A0F60.x = 320.0f;
         message_bss_004A0F60.y = 320.0f;
@@ -69,43 +65,43 @@ static s32 Msg_Show(const char *text, s32 time) {
         message_bss_004A0F60.spacing = 2;
         message_bss_004A0F60.align = 1;
         if (time > 0) {
-            message_bss_004A0F54[0] = 3;
-            message_bss_004A0F58[0] = (f32)time;
+            message_bss_004A0B50.state = 3;
+            message_bss_004A0B50.time = (f32)time;
         } else if (time == -1) {
-            message_bss_004A0F54[0] = 5;
-            message_bss_004A0F58[0] = 60.0f;
+            message_bss_004A0B50.state = 5;
+            message_bss_004A0B50.time = 60.0f;
         } else {
-            message_bss_004A0F54[0] = 2;
-            message_bss_004A0F58[0] = 60.0f;
+            message_bss_004A0B50.state = 2;
+            message_bss_004A0B50.time = 60.0f;
         }
         return 0;
     case 3:
-        if (message_bss_004A0F58[0] < 0.0f) {
-            message_bss_004A0F54[0] = 0;
+        if (message_bss_004A0B50.time < 0.0f) {
+            message_bss_004A0B50.state = 0;
             return 3;
         }
         break;
     case 5:
-        if ((menu_bss_00317230[0].pressed & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
+        if ((menu_bss_00317230[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
             return 3;
         }
         break;
     case 2:
-        if ((menu_bss_00317230[0].pressed & 0x2000) && (((u8 *)message_bss_004A0F5C)[0] & 1)) {
-            message_bss_004A0F54[0] = 3;
-            message_bss_004A0F58[0] = 8.0f;
+        if ((menu_bss_00317230[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
+            message_bss_004A0B50.state = 3;
+            message_bss_004A0B50.time = 8.0f;
         }
         break;
     case 4:
-        message_bss_004A0F54[0] = 0;
+        message_bss_004A0B50.state = 0;
         return 0;
     }
     return 1;
 }
 
 s32 Msg_Close(void) {
-    (*message_bss_004A0F54) = 0;
-    (*message_bss_004A0F58) = 0;
+    message_bss_004A0B50.state = 0;
+    message_bss_004A0B50.time = 0;
     return 0;
 }
 
@@ -122,5 +118,5 @@ f32 Msg_GetAlpha(void) {
 
 /* .bss */
 TextParam message_bss_004A0F60;
-u8 message_bss_004A0B50[0x410];
+MsgBox message_bss_004A0B50;
 MemPool *message_sbss_00202118;

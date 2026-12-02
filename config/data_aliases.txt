@@ -179,7 +179,6 @@ D_0030D60A = glow_init_bss_0030D180 + 0x48A;
 D_0030D68C = glow_init_bss_0030D180 + 0x50C;
 D_0030D70E = glow_init_bss_0030D180 + 0x58E;
 /* save_byte_bss */
-D_004A43A2 = title_bss_004A43A0 + 0x2;
 D_004A4776 = enemy_list_bss_004A4570 + 0x206;
 /* save_system_start_bss */
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
@@ -187,8 +186,6 @@ D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
 /* sbss */
-D_00202352 = credits_sbss_00202350 + 0x2;
-D_00202356 = credits_sbss_00202354 + 0x2;
 D_00202385 = play_time_sbss_00202380 + 0x5;
 D_00202386 = play_time_sbss_00202380 + 0x6;
 D_00202387 = play_time_sbss_00202380 + 0x7;
@@ -286,9 +283,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 /* shop_bss_004A3310 */
 shop_bss_004A3318 = shop_bss_004A3310 + 0x8;
 shop_bss_004A331C = shop_bss_004A3310 + 0xC;
-/* title_bss_004A4390 */
-title_bss_004A4394 = title_bss_004A4390 + 0x4;
-title_bss_004A4398 = title_bss_004A4390 + 0x8;
 /* enemy_data_tbl_004A43B0 */
 enemy_manager_bss_004A43B4 = enemy_data_tbl_004A43B0 + 0x4;
 enemy_manager_bss_004A43B8 = enemy_data_tbl_004A43B0 + 0x8;
@@ -325,18 +319,12 @@ gs_packet_bss_002F113C = gs_packet_bss_002F1130 + 0xC;
 gs_packet_bss_002F1148 = gs_packet_bss_002F1140 + 0x8;
 /* gs_packet_bss_002F1150 */
 gs_packet_bss_002F1158 = gs_packet_bss_002F1150 + 0x8;
-/* message_bss_004A0B50 */
-message_bss_004A0F54 = message_bss_004A0B50 + 0x404;
-message_bss_004A0F58 = message_bss_004A0B50 + 0x408;
-message_bss_004A0F5C = message_bss_004A0B50 + 0x40C;
 /* databook_item_draw_bss_004A1430 */
 databook_item_draw_bss_004A1434 = databook_item_draw_bss_004A1430 + 0x4;
 databook_item_draw_bss_004A1438 = databook_item_draw_bss_004A1430 + 0x8;
 databook_item_draw_bss_004A143C = databook_item_draw_bss_004A1430 + 0xC;
 /* databook_item_reset_bss_004A18B0 */
 databook_item_reset_bss_004A18B8 = databook_item_reset_bss_004A18B0 + 0x8;
-/* title_bss_004A43A0 */
-title_bss_004A43AC = title_bss_004A43A0 + 0xC;
 /* enemy_manager_bss_004A43C0 */
 enemy_manager_bss_004A43C8 = enemy_manager_bss_004A43C0 + 0x8;
 enemy_manager_bss_004A43CC = enemy_manager_bss_004A43C0 + 0xC;
