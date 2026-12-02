@@ -34,7 +34,7 @@ s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len) {
             }
         }
 
-        src = Sjis_DecodeChar(&dst[count], src);
+        src = Sjis_DecodeChar(&dst[count], (u8 *)src);
         if (dst[count] != 0xFFFF) {
             count++;
         }

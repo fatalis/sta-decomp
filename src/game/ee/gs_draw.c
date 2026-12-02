@@ -9,7 +9,7 @@ u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id) {
     p[1] = 0;
     p[0] = ((id & 7) << 28) | qwc;
 
-    return p + 2;
+    return (u32 *)(p + 2);
 }
 
 typedef struct {
@@ -38,7 +38,7 @@ static inline G *GifTag_BuildInline(
 }
 
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs) {
-    return GifTag_BuildInline(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
+    return (u32 *)GifTag_BuildInline(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
 }
 
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data) {
@@ -59,7 +59,7 @@ u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w) {
 
 void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node) {
     u64 tex0;
-    u32 *p;
+    void *p;
 
     if (rect->x0 < 0x280 && rect->y0 < 0xE0 && rect->x1 >= 0 && rect->y1 >= 0 &&
             rect->x0 != rect->x1 && rect->y0 != rect->y1) {
@@ -70,8 +70,8 @@ void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node) {
         p = GifTag_SetReg(p, 0x47, 0x71001);
         p = GifTag_SetReg(p, 0x42, 0x44);
         p = GifTag_SetReg(p, 6, tex0);
-        p = Vec4i_Set(p, node->u.image.color[0], node->u.image.color[1], node->u.image.color[2],
-                node->u.image.color[3]);
+        p = Vec4i_Set(p, (u32)node->u.image.color[0], (u32)node->u.image.color[1],
+                (u32)node->u.image.color[2], (u32)node->u.image.color[3]);
         p = Vec4i_Set(p, uv[0], uv[1], 0x3F800000, 0);
         p = Vec4i_Set(p, (rect->x0 + 0x6C0) << 4, (rect->y0 / 2 + 0x790) << 4, 0x1000000, 0);
         p = Vec4i_Set(p, uv[2], uv[3], 0x3F800000, 0);

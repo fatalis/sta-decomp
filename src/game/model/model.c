@@ -2552,10 +2552,6 @@ void Mdl_AnimateAll(MdlInst *inst, u16 motion, f32 t) {
             MDL_FRAME(inst, gs_dbuff_index), inst, inst->first_mesh, inst->bone_count, motion, t);
 }
 
-#define WRAP(x)                                                                     \
-    ((((3.1415927f + (x)) - 6.2831855f * (s32)(0.15915494f * (3.1415927f + (x)))) + \
-             ((3.1415927f + (x)) < 0.0f ? 6.2831855f : 0.0f)) -                     \
-            3.1415927f)
 #define BONE(i) (&((MdlFrame *)out)->bones[(i) + 1])
 
 /* out = the Hermite curve through p0 and p1 with tangents t0 and t1, at u. */
