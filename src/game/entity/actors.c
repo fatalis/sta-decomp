@@ -66,7 +66,7 @@ void Actors_UpdateAll(f32 dt) {
         }
         while (actor != NULL) {
             ActorList_SetCount(actor);
-            if (!Ent_IsNull0(actor)) {
+            if (!Actor_IsPlayer(actor)) {
                 Enemy_UpdateDeath(actor, dt);
                 Enemy_UpdateTimer5C0(actor, dt);
                 Enemy_UpdateBlend5CC(actor, dt);
@@ -97,9 +97,9 @@ void Actors_UpdateAll(f32 dt) {
         if (actor != NULL) {
             do {
                 ActorList_SetCount(actor);
-                if (Ent_IsNull0(actor) || actor == focus) {
+                if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateTransform(actor, dt, 0);
-                } else if (!Ent_IsNull0(actor)) {
+                } else if (!Actor_IsPlayer(actor)) {
                     Mdl_ResetBones(actor->body->ctl.inst_handle);
                 }
                 actor = ActorList_Next(&it4);
@@ -126,12 +126,12 @@ void Actors_UpdateAll(f32 dt) {
         if (actor != NULL) {
             do {
                 ActorList_SetCount(actor);
-                if (Ent_IsNull0(actor) || actor == focus) {
+                if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateCollision(actor, dt, 0);
                 } else {
                     s8 *ctl = &actor->body->ctl;
 
-                    if (!Ent_IsNull0(actor)) {
+                    if (!Actor_IsPlayer(actor)) {
                         sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18)), ctl + 0x40);
                         sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18) + 0x40), ctl + 0x50);
                     }

@@ -298,7 +298,7 @@ typedef struct {
 
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
-    u16 unk_0;
+    u16 max_hp;
     u8 unk_2[8];
     u16 radius; /* 0x00A */
     u8 unk_C_0 : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
@@ -323,7 +323,7 @@ typedef struct ActorDef {
 typedef struct {
     Vec unk_0;
     Vec unk_10;
-    u16 value; /* 0x20 */
+    u16 max_value; /* 0x20 */
     u16 unk_22;
     s16 unk_24;
     u16 unk_26;
@@ -471,7 +471,7 @@ typedef struct Actor {
     s32 unk_4A0;
     ScriptMgr **script; /* 0x4A4 handle of its script context */
     MapObjArea **area;
-    u16 unk_4AC;
+    u16 spawn_index;
     s16 unk_4AE;
     ActorDef *def; /* 0x4B0 */
     ActorPartDef *part_defs[24];
@@ -494,15 +494,15 @@ typedef struct Actor {
     u16 unk_5A0_1 : 1;
     u16 unk_5A0_2 : 1;
     u16 data_slot : 8; /* its EnemyDataTable entry + 1 (EnemyMgr_ReleaseData) */
-    u16 unk_5A1_3 : 1;
+    u16 own_ids : 1;
     u16 unk_5A1_4 : 1;
     u16 unk_5A1_5 : 1;
     u16 unk_5A1_6 : 1;
     u16 unk_5A1_7 : 1;
     u8 pad_5A2[0xE];
     EnemyState enemy; /* 0x5B0 */
-    u16 unk_710;
-    u16 unk_712;
+    u16 spawn_id;
+    u16 area_id;
     u8 pad_714[0x3C];
 } Actor;
 

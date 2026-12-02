@@ -305,7 +305,7 @@ void EnemyScr_BroadcastMotionEvent(u8 a, u8 b, u32 c, u32 d) {
     it = 0;
     o = ActorList_Next(&it);
     while (o != NULL) {
-        if (!Ent_IsNull0(o) && a == Enemy_GetTargetHandle(o) && b == (u8)Enemy_GetMotionId(o)) {
+        if (!Actor_IsPlayer(o) && a == Enemy_GetAreaId(o) && b == (u8)Enemy_GetSpawnId(o)) {
             h = Script_SendEvent(H(o), 0x2019, o);
             Script_SetArgU8(H(o), h, 0, c);
             Script_SetArgU8(H(o), h, 1, d);
@@ -326,7 +326,7 @@ void EnemyScr_BroadcastFrameEvent(u8 a0, u8 a1, u32 a2, u32 a3) {
     cur = ActorList_Next(&it);
     if (cur != NULL) {
         do {
-            if (!Ent_IsNull0(cur) && Enemy_GetTargetHandle(cur) == a0 &&
+            if (!Actor_IsPlayer(cur) && Enemy_GetAreaId(cur) == a0 &&
                     (u8)Enemy_GetMotionFrame(cur) == a1) {
                 id = Script_SendEvent(H(cur), 0x2019, cur);
                 Script_SetArgU8(H(cur), id, 0, a2);
@@ -376,8 +376,8 @@ u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
     cur = ActorList_Next(&it);
     if (cur != NULL) {
         do {
-            if (!Ent_IsNull0(cur)) {
-                k = (u8)Enemy_GetTargetHandle(cur);
+            if (!Actor_IsPlayer(cur)) {
+                k = (u8)Enemy_GetAreaId(cur);
                 v = Ent_GetTypeByte(cur);
                 if (v >= 0x25 && v <= 0x28 && !Enemy_IsDead(cur)) {
                     id = Script_SendEvent(H(cur), 0x2015, cur);
@@ -1293,13 +1293,13 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
     f32 fz;
     f32 fx;
 
-    k = Enemy_GetTargetHandle(a0);
+    k = Enemy_GetAreaId(a0);
     it = 0;
     cur = ActorList_Next(&it);
     if (cur != NULL) {
         do {
-            if (Ent_IsNull0(cur) == 0 && Enemy_GetTargetHandle(cur) == k &&
-                    (u8)Enemy_GetMotionId(cur) == (u8)a2) {
+            if (Actor_IsPlayer(cur) == 0 && Enemy_GetAreaId(cur) == k &&
+                    (u8)Enemy_GetSpawnId(cur) == (u8)a2) {
                 Enemy_CopyPosition(a0, &p);
                 Enemy_GetForwardVector(a0, &m);
                 p.x += m.x * t1;
@@ -1382,9 +1382,9 @@ void EnemyCmd_BroadcastMotion(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u32 b = o->args[1].v.uc;
     Actor *p = script_cur_slot->owner;
-    u8 x = Enemy_GetTargetHandle(p);
+    u8 x = Enemy_GetAreaId(p);
 
-    EnemyScr_BroadcastMotionEvent(x, a, (u8)Enemy_GetMotionId(p), b);
+    EnemyScr_BroadcastMotionEvent(x, a, (u8)Enemy_GetSpawnId(p), b);
 }
 
 void EnemyCmd_Kill(ScriptCmd *arg0) {
@@ -1678,9 +1678,9 @@ void EnemyCmd_BroadcastFrame(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u32 b = o->args[1].v.uc;
     Actor *p = script_cur_slot->owner;
-    u8 x = Enemy_GetTargetHandle(p);
+    u8 x = Enemy_GetAreaId(p);
 
-    EnemyScr_BroadcastFrameEvent(x, a, (u8)Enemy_GetMotionId(p), b);
+    EnemyScr_BroadcastFrameEvent(x, a, (u8)Enemy_GetSpawnId(p), b);
 }
 
 void EnemyCmd_Set5B1b7(ScriptCmd *arg0) {
@@ -1736,7 +1736,7 @@ void EnemyCmd_GetParamIdx(ScriptCmd *a) {
     Actor *p = script_cur_slot->owner;
     s16 *q = Script_GetArgPtr((void *)a, 0);
 
-    *q = Enemy_GetCurrentParamIdx(p);
+    *q = Enemy_GetAreaSpawnId(p);
 }
 
 void EnemyCmd_Set5B1b1(ScriptCmd *arg0) {

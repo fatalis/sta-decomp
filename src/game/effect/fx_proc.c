@@ -139,7 +139,7 @@ void FxProc_FollowEnemy(FxParticle *o) {
         p = ActorList_Next(&it);
     } while (p != NULL && p->id != id);
     if (p != NULL) {
-        o->unk_B0.z = Enemy_GetCurrentParamIdx(p);
+        o->unk_B0.z = Enemy_GetAreaSpawnId(p);
     } else {
         o->unk_B0.z = 0.0f;
     }
@@ -196,7 +196,7 @@ static inline Actor *find(u16 id) {
     Actor *p;
 
     for (p = ActorList_Next(&it); p; p = ActorList_Next(&it)) {
-        if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == id) {
+        if (p->id != 0 && (u16)Enemy_GetAreaSpawnId(p) == id) {
             return p;
         }
     }
@@ -356,7 +356,7 @@ void FxProc_InitChase(FxParticle *o) {
         e = ActorList_Next(&it);
     } while (e != NULL && *e != 0x3C);
     if (e != NULL) {
-        o->unk_B0.z = Enemy_GetCurrentParamIdx(e);
+        o->unk_B0.z = Enemy_GetAreaSpawnId(e);
         return;
     }
     o->unk_B0.z = 0.0f;
@@ -489,7 +489,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                     goto next;
                 }
                 if (o->unk_60[3] == 0.0f) {
-                    id = Enemy_GetCurrentParamIdx(a);
+                    id = Enemy_GetAreaSpawnId(a);
                     sceVu0CopyVector(ta, o->hit_ids);
                     for (j = 0; j < 8; j++) {
                         if (id == ta[j]) {
@@ -516,7 +516,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                         e = (MapObjArea *)&d;
                     }
                     Combat_ProcessHitWrap(Sfx_GetOwner(o->inst), e, a, 0);
-                    id = Enemy_GetCurrentParamIdx(a);
+                    id = Enemy_GetAreaSpawnId(a);
                     sceVu0CopyVector(tb, o->hit_ids);
                     for (j = 0; j < 8; j++) {
                         if (tb[j] == 0xFFFF || id == tb[j]) {
@@ -1081,7 +1081,7 @@ static inline Actor *find_FxProc_InitChase(u16 id) {
 
     it = 0;
     for (p = ActorList_Next(&it); p != NULL; p = ActorList_Next(&it)) {
-        if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == id) {
+        if (p->id != 0 && (u16)Enemy_GetAreaSpawnId(p) == id) {
             return p;
         }
     }
@@ -1148,7 +1148,7 @@ void FxProc_TrackEnemyBone(FxParticle *a) {
         }
     }
     if (p) {
-        a->unk_B0.z = u2f(Enemy_GetCurrentParamIdx(p));
+        a->unk_B0.z = u2f(Enemy_GetAreaSpawnId(p));
     } else {
         a->unk_B0.z = 0.0f;
     }
@@ -1582,7 +1582,7 @@ static inline Actor *find_FxProc_MoveToward(s32 *it, FxProcState *k) {
     if (p != NULL) {
         kid = k->seek.target;
         do {
-            if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == kid) {
+            if (p->id != 0 && (u16)Enemy_GetAreaSpawnId(p) == kid) {
                 return p;
             }
             p = ActorList_Next(it);
@@ -1616,7 +1616,7 @@ void FxProc_SeekEnemyInCone(FxParticle *o, f32 dt) {
                 &m.m[3], &m.m[2], 1, fx_proc_rodata_001FB738[0], 1.5707964f, 1.5707964f);
         if (p != NULL) {
             s = o->unk_B0.w;
-            id = Enemy_GetCurrentParamIdx(p);
+            id = Enemy_GetAreaSpawnId(p);
             k2.w = o->state.w;
             k2.seek.target = id;
             k2.seek.to_point = id == 0 && k2.seek.to_point == 1;
@@ -1670,7 +1670,7 @@ void FxProc_InitSeekCone(FxParticle *o) {
         sceVu0SubVector(&v90, &v80, &o->pos);
         t = (0.05f - sqrtf(v90.x * v90.x + v90.z * v90.z)) / 0.1f;
         t *= 0.001f;
-        id = Enemy_GetCurrentParamIdx(p);
+        id = Enemy_GetAreaSpawnId(p);
     } else {
         o->unk_50.w = 1.0f;
         Actor_BuildRotMatrix(player_sbss_002022E4, &m);

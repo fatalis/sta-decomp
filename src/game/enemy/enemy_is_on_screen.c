@@ -10,8 +10,8 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     f32 width = 4000.0f;
     f32 height = 4000.0f;
 
-    if (!actor->unk_5A1_3) {
-        MapSpawn *entry = getScreenSizeEntry(actor->area, actor->unk_4AC);
+    if (!actor->own_ids) {
+        MapSpawn *entry = getScreenSizeEntry(actor->area, actor->spawn_index);
 
         if (entry) {
             width = u2f(entry->width);

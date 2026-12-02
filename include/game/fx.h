@@ -351,7 +351,7 @@ typedef union {
             child; /* an effect it started (FxProc_HomingProjectile; FxProc_ReleaseChild stops it) */
     f32 timer; /* FxProc_AreaDamage: time since the last hit */
     struct {
-        u16 target; /* the enemy's Enemy_GetCurrentParamIdx, 0 none */
+        u16 target; /* the enemy's Enemy_GetAreaSpawnId, 0 none */
         u8 to_point; /* no enemy: it flies at unk_B0 */
         u8 unk_3;
     } seek; /* FxProc_InitSeekCone, FxProc_SeekEnemyInCone */

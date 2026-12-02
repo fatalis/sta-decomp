@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 379 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 673 |
-| 0 | best guess from shape and callees | 999 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 383 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 672 |
+| 0 | best guess from shape and callees | 996 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -375,6 +375,11 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001D7EC0` | `SndDrv_CallRpcSyncWait` -> `SndDrv_RestoreState`, 2 -> 2 | waits for the RPC client, copies the save buffer SndDrv_SaveState filled into the uncached RPC buffer and sends it with driver command 0x80000; Strm_Stop and the movie path call it when they hand the driver back |
 | 2026-12-01 | `001E1D20` | `MapSe_GetState` -> `MapSe_IsReady`, 0 -> 2 | returns MapSeLoad.ready, set once the map SE file is in and its banks requested; the game loop's area load waits on it |
 | 2026-12-01 | `001D8C60` | `Strm_DrvSetParamA` -> `Strm_DrvCloseFile`, 0 -> 1 | sends stream command 0x03040000 for a channel: Strm_Stop sends it after Strm_DrvStop, and Strm_DrvOpenFile sends the same command when an open fails |
+| 2026-12-01 | `0013ED20` | `Enemy_GetMotionId` -> `Enemy_GetSpawnId`, 0 -> 2 | returns the actor's spawn id % 100: Actor.spawn_id when own_ids is set, else the id of its MapSpawn (area spawns[spawn_index]), the number scripts and the MapState counters address an enemy by |
+| 2026-12-01 | `0013EDE0` | `Enemy_GetTargetHandle` -> `Enemy_GetAreaId`, 0 -> 2 | returns Actor.area_id when own_ids is set, else the id of the actor's MapObjArea, 0 without one |
+| 2026-12-01 | `0013E110` | `Enemy_GetCurrentParamIdx` -> `Enemy_GetAreaSpawnId`, 0 -> 2 | returns area id * 100 + spawn id % 100, both chosen like Enemy_GetAreaId and Enemy_GetSpawnId |
+| 2026-12-01 | `0013EE30` | `Ent_IsNull0` -> `Actor_IsPlayer`, 1 -> 2 | returns Actor.id == 0: Actor.id is the EnemyData_Alloc id (MapSpawn.enemy_id for map enemies), and the game loop allocates the player with id 0 |
+| 2026-12-01 | `0013F5A0` | `Model_GetMotionFrames` -> `Enemy_GetPartMaxValue`, 2 -> 2 | returns ActorPartDef.max_value of part i, the bound Enemy_AddPartValue clamps the part's value to; combat.c divides damage by it for a part as it divides by Enemy_GetMaxHp for the whole enemy |
 
 ## Functions
 
@@ -592,7 +597,7 @@ A certainty change without a rename is logged the same way.
 | `0013E090` | Enemy_PlayModelAnim | 0 |  |
 | `0013E0B0` | Enemy_GetMotion | 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
 | `0013E0C0` | Enemy_GetPartAngle | 1 |  |
-| `0013E110` | Enemy_GetCurrentParamIdx | 0 |  |
+| `0013E110` | Enemy_GetAreaSpawnId | 2 | returns area id * 100 + spawn id % 100, both chosen like Enemy_GetAreaId and Enemy_GetSpawnId |
 | `0013E220` | Ent_GetTypeByte | 1 |  |
 | `0013E240` | Enemy_Get60B | 1 |  |
 | `0013E250` | Enemy_Set60B | 1 |  |
@@ -681,9 +686,9 @@ A certainty change without a rename is logged the same way.
 | `0013EC60` | Enemy_GetPartFlagU | 0 |  |
 | `0013EC80` | Enemy_GetPartFlagS | 0 |  |
 | `0013ECA0` | Enemy_GetMotionFrame | 0 |  |
-| `0013ED20` | Enemy_GetMotionId | 0 |  |
-| `0013EDE0` | Enemy_GetTargetHandle | 0 |  |
-| `0013EE30` | Ent_IsNull0 | 1 |  |
+| `0013ED20` | Enemy_GetSpawnId | 2 | returns the actor's spawn id % 100: Actor.spawn_id when own_ids is set, else the id of its MapSpawn (area spawns[spawn_index]), the number scripts and the MapState counters address an enemy by |
+| `0013EDE0` | Enemy_GetAreaId | 2 | returns Actor.area_id when own_ids is set, else the id of the actor's MapObjArea, 0 without one |
+| `0013EE30` | Actor_IsPlayer | 2 | returns Actor.id == 0: Actor.id is the EnemyData_Alloc id (MapSpawn.enemy_id for map enemies), and the game loop allocates the player with id 0 |
 | `0013EE40` | Enemy_IsBusy | 0 |  |
 | `0013EE90` | Enemy_Set5A1b5 | 1 |  |
 | `0013EEB0` | Enemy_SetDeadFlag | 0 |  |
@@ -698,7 +703,7 @@ A certainty change without a rename is logged the same way.
 | `0013F0C0` | Enemy_UpdatePartStat | 0 |  |
 | `0013F1B0` | Enemy_InitPart | 1 |  |
 | `0013F210` | Enemy_BreakPart | 0 |  |
-| `0013F5A0` | Model_GetMotionFrames | 2 |  |
+| `0013F5A0` | Enemy_GetPartMaxValue | 2 | returns ActorPartDef.max_value of part i, the bound Enemy_AddPartValue clamps the part's value to; combat.c divides damage by it for a part as it divides by Enemy_GetMaxHp for the whole enemy |
 | `0013F5C0` | Enemy_AddPartValue | 0 |  |
 | `0013F620` | Enemy_GetHpPercent | 2 |  |
 | `0013F700` | Enemy_GetMaxHp | 2 |  |

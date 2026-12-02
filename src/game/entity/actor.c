@@ -191,7 +191,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
         fog = Map_GetDefaultFog();
     } else {
         fog_id = -1;
-        if (Ent_IsNull0(actor)) {
+        if (Actor_IsPlayer(actor)) {
             if (part != NULL) {
                 fog_id = part->fog_id;
             } else if (entry != NULL) {
@@ -558,7 +558,7 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
         if (!(length <= step)) {
             steps = (u32)(length / step) + 1;
             if (steps > 6) {
-                Ent_IsNull0(a);
+                Actor_IsPlayer(a);
                 steps = 6;
             }
             for (k = 0; k < count_b; k++) {
@@ -676,8 +676,8 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
 }
 
 static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
-    if (Ent_IsNull0(attacker)) {
-        if (Ent_IsNull0(target)) {
+    if (Actor_IsPlayer(attacker)) {
+        if (Actor_IsPlayer(target)) {
             return 0;
         }
         return 1;
@@ -736,7 +736,7 @@ s32 Combat_TraceWeaponHit(
         if (part_def->kind == 2) {
             continue;
         }
-        is_player = Ent_IsNull0(target);
+        is_player = Actor_IsPlayer(target);
         if (is_player != (part_def->kind == 1)) {
             continue;
         }
@@ -766,7 +766,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
     if (target == 0) {
         return;
     }
-    if (Ent_IsNull0(target)) {
+    if (Actor_IsPlayer(target)) {
         landed = 1;
         if (Player_IsBusy()) {
             return;
@@ -779,7 +779,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
         if (attacker == 0) {
             return;
         }
-        if (Ent_IsNull0(attacker)) {
+        if (Actor_IsPlayer(attacker)) {
             return;
         }
         Enemy_Set5B0b6(attacker, 0);
@@ -798,7 +798,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
         if (!landed) {
             return;
         }
-        if (Ent_IsNull0(attacker)) {
+        if (Actor_IsPlayer(attacker)) {
             if (attack->magic) {
                 Player_Nop(target, damage, part, (u8)landed - 1);
             } else {
@@ -821,7 +821,7 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
     s32 part;
 
     if (Enemy_IsAiDisabled() == 0) {
-        if (Ent_IsNull0(attacker) != 0) {
+        if (Actor_IsPlayer(attacker) != 0) {
             Player_TraceAttack(weapon, attack);
         }
         best_dist = 2.0f;
@@ -831,7 +831,7 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
         target = ActorList_Next(&it);
         while (target != NULL) {
             part = -1;
-            if (Ent_IsNull0(attacker) != 0 && attack->magic == 0) {
+            if (Actor_IsPlayer(attacker) != 0 && attack->magic == 0) {
                 if (Player_IsHitTarget(target) <= 0) {
                     part = Combat_TraceWeaponHit(attacker, weapon, target, &sweep);
                 }
@@ -873,7 +873,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     values = &params[ev->param].f + ev->offset;
     sceVu0CopyVector(&part->unk_60, seg);
     sceVu0CopyVector(&part->unk_70, &part->unk_20.m[3]);
-    if (Ent_IsNull0(actor) != 0) {
+    if (Actor_IsPlayer(actor) != 0) {
         if (Player_GetWeaponSegment((CollSegment *)seg) == 0) {
             Actor_ClosestOnSegment(
                     (Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
@@ -887,7 +887,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     if (starting != 0) {
         Enemy_Set5B0b6(actor, 1);
     } else if ((u8)Enemy_Get5B0b6(actor) == 1) {
-        if (Ent_IsNull0(actor) != 0) {
+        if (Actor_IsPlayer(actor) != 0) {
             Player_InitAttack(&attack);
             Combat_CheckAttackHits(actor, part, &attack);
         } else {
@@ -1148,7 +1148,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
         }
     }
     Actor_UpdateFog(actor, area, part, entry);
-    if (Ent_IsNull0(actor)) {
+    if (Actor_IsPlayer(actor)) {
         if (map_areas[0]) {
             MapObjArea *o = *map_areas[0];
 
@@ -1232,7 +1232,7 @@ void Actor_ResolveActorCollision(Actor *actor, f32 unused1) {
         if (other != NULL) {
             do {
                 if (other != actor && !(Enemy_Get5B2m1(other) & 0xFF)) {
-                    if (Ent_IsNull0(other)) {
+                    if (Actor_IsPlayer(other)) {
                         if (Actor_CollideCapsules(actor, other, vec)) {
                             Enemy_Set5B4b0(actor, 1);
                             if (vec[0].y > 0.0f) {

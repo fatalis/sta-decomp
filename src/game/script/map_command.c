@@ -61,9 +61,9 @@ Actor *Event_FindEnemyByMotion(s32 handle, s32 motion) {
 
     it = 0;
     for (actor = ActorList_Next(&it); actor != NULL; actor = ActorList_Next(&it)) {
-        if (Ent_IsNull0(actor) == 0) {
-            motion_id = Enemy_GetMotionId(actor) & 0xFF;
-            handle_id = Enemy_GetTargetHandle(actor) & 0xFF;
+        if (Actor_IsPlayer(actor) == 0) {
+            motion_id = Enemy_GetSpawnId(actor) & 0xFF;
+            handle_id = Enemy_GetAreaId(actor) & 0xFF;
             if ((motion_id & 0xFF) == motion && (handle_id & 0xFF) == handle) {
                 return actor;
             }
@@ -259,9 +259,9 @@ void MapCmd_NotifyEnemies(ScriptCmd *cmd) {
 
     it = 0;
     for (actor = ActorList_Next(&it); actor != NULL; actor = ActorList_Next(&it)) {
-        if (Ent_IsNull0(actor) == 0) {
-            u8 motion_id = Enemy_GetMotionId(actor);
-            u8 handle_id = Enemy_GetTargetHandle(actor);
+        if (Actor_IsPlayer(actor) == 0) {
+            u8 motion_id = Enemy_GetSpawnId(actor);
+            u8 handle_id = Enemy_GetAreaId(actor);
 
             if (motion_id == cmd->args[1].v.uc && handle_id == cmd->args[0].v.uc) {
                 EnemyScr_Event2015(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);

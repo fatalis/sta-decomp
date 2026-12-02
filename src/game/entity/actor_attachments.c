@@ -157,7 +157,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         ctl->unk_50.y = 0.0f;
     }
     Enemy_SyncPosition(actor);
-    if (!(Enemy_GetHeightAboveFloor(actor) <= 2000.0f) && !Ent_IsNull0(actor)) {
+    if (!(Enemy_GetHeightAboveFloor(actor) <= 2000.0f) && !Actor_IsPlayer(actor)) {
         if (!Enemy_IsDead(actor)) {
             Enemy_AddHp(actor, -Enemy_GetMaxHp(actor) - 1);
             Enemy_Kill(actor, 0);
@@ -205,7 +205,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
     Vec delta;
 
     ctl = &actor->body->ctl;
-    if (!Ent_IsNull0(actor) && skip) {
+    if (!Actor_IsPlayer(actor) && skip) {
         return;
     }
     Enemy_Set5B6b2(actor, 0);
@@ -217,11 +217,11 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Mdl_RunMotionEvents(ctl->inst, ctl->inst->motion, ctl->inst->frame, ctl->inst->prev_frame,
                 Combat_DispatchAttack);
     }
-    if (!Ent_IsNull0(actor)) {
+    if (!Actor_IsPlayer(actor)) {
         Actor_OffsetColliders(actor, &ctl->unk_A0);
         Actor_ResolveActorCollision(actor, dt);
     }
-    if (!Ent_IsNull0(actor) && (map_areas[0] || map_areas[1])) {
+    if (!Actor_IsPlayer(actor) && (map_areas[0] || map_areas[1])) {
         if (actor->collide) {
             actor->collide(actor, dt);
         } else {
@@ -236,7 +236,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
             Enemy_UpdateAI(actor, dt);
         }
     }
-    if (Ent_IsNull0(actor)) {
+    if (Actor_IsPlayer(actor)) {
         sceVu0SubVector(&delta, &ctl->pos, &ctl->base->unk_10);
         Actor_OffsetColliders(actor, &delta);
         Actor_ResolveActorCollisionB(actor, dt);
@@ -263,7 +263,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         }
     }
     if (actor->animate) {
-        if (Ent_IsNull0(actor)) {
+        if (Actor_IsPlayer(actor)) {
             Player_UpdateArmBones(actor);
         }
     } else {
@@ -290,7 +290,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
     Vec *axis;
 
     ctl = &actor->body->ctl;
-    if (!Ent_IsNull0(actor) && skip) {
+    if (!Actor_IsPlayer(actor) && skip) {
         return;
     }
     Actor_UpdatePhysics(actor, dt);
@@ -311,7 +311,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             sceVu0ApplyMatrix(end.p, &bone_mtx, &local);
             end.p->w = part_def->unk_A0.w * ctl->scale[1];
             start.p->w < 0.0f ? sceVu0CopyVector(start.p, end.p) : (void)0;
-            if (game_settings.debug_lines && !Ent_IsNull0(actor)) {
+            if (game_settings.debug_lines && !Actor_IsPlayer(actor)) {
                 sceVu0CopyMatrix(&capsule.m, &mtx_identity);
                 capsule.col = 0x4000FF00;
                 sceVu0CopyVector(&capsule.pos, start.p);
@@ -349,7 +349,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             sceVu0Normalize(axis, axis);
             part->unk_0.w = part_def->unk_0.w * ctl->scale[1];
             axis->w = dt;
-            if (game_settings.debug_lines && !Ent_IsNull0(actor) &&
+            if (game_settings.debug_lines && !Actor_IsPlayer(actor) &&
                     !(Enemy_GetPart(actor, j)->unk_160.b & 1) && j != ctl->body->unk_B7 &&
                     j != ctl->body->unk_B6) {
                 sceVu0CopyMatrix(&part_capsule.m, &mtx_identity);
@@ -397,8 +397,8 @@ u8 Actor_IsFlag1Clear(FxInstance *inst, Actor *actor, ActorPart *part, ActorPart
 }
 
 static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
-    if (Ent_IsNull0(attacker)) {
-        if (Ent_IsNull0(target)) {
+    if (Actor_IsPlayer(attacker)) {
+        if (Actor_IsPlayer(target)) {
             return 0;
         }
         return 1;

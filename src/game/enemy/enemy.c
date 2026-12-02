@@ -193,7 +193,7 @@ s16 Enemy_GetPartAngle(Actor *o, u8 i) {
     return v;
 }
 
-u32 Enemy_GetCurrentParamIdx(Actor *arg0) {
+u32 Enemy_GetAreaSpawnId(Actor *arg0) {
     u8 hi8;
     u8 flag;
     u8 lo;
@@ -202,9 +202,9 @@ u32 Enemy_GetCurrentParamIdx(Actor *arg0) {
     MapObjArea **pp;
     MapSpawn *q;
 
-    flag = (arg0->unk_5A1_3);
+    flag = (arg0->own_ids);
     if (flag) {
-        hi = arg0->unk_712;
+        hi = arg0->area_id;
     } else {
         pp = arg0->area;
         if (pp) {
@@ -215,15 +215,15 @@ u32 Enemy_GetCurrentParamIdx(Actor *arg0) {
     }
     hi8 = hi;
     if (flag) {
-        lo = arg0->unk_710 % 100;
+        lo = arg0->spawn_id % 100;
     } else {
         pp = arg0->area;
-        idx = arg0->unk_4AC;
+        idx = arg0->spawn_index;
         q = pp ? &(*pp)->spawns[idx] : NULL;
         if (q) {
             lo = q->id % 100;
         } else {
-            lo = arg0->unk_710 % 100;
+            lo = arg0->spawn_id % 100;
         }
     }
     return (u16)(lo + hi8 * 100);

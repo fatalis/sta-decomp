@@ -12,7 +12,7 @@ s32 Enemy_GetMotionFrame(Actor *arg0) {
     MapObjArea **area;
 
     area = arg0->area;
-    i = arg0->unk_4AC;
+    i = arg0->spawn_index;
     if (area != NULL) {
         s = &(*area)->spawns[i];
     } else {

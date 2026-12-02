@@ -935,7 +935,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
     target = NULL;
     Enemy_Set5B6b4(actor, 0);
     if (target_kind == 1) {
-        param_idx = Enemy_GetCurrentParamIdx(actor);
+        param_idx = Enemy_GetAreaSpawnId(actor);
         ids = combat_sdata_00201C40;
         switch (param_idx) {
         case 0x1068:
@@ -969,8 +969,8 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
         }
         it = 0;
         for (other = ActorList_Next(&it); other != NULL; other = ActorList_Next(&it)) {
-            if (!Ent_IsNull0(other) && !Enemy_IsDead(other)) {
-                other_idx = (u16)Enemy_GetCurrentParamIdx(other);
+            if (!Actor_IsPlayer(other) && !Enemy_IsDead(other)) {
+                other_idx = (u16)Enemy_GetAreaSpawnId(other);
                 for (i = 0; i < 4; i++) {
                     if (other_idx == ids.v[i]) {
                         target = other;
@@ -988,7 +988,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
         min_dist_sq = 4000000.0f;
         it2 = 0;
         for (other_b = ActorList_Next(&it2); other_b != NULL; other_b = ActorList_Next(&it2)) {
-            if (!Ent_IsNull0(other_b) && !Enemy_IsDead(other_b)) {
+            if (!Actor_IsPlayer(other_b) && !Enemy_IsDead(other_b)) {
                 type = Ent_GetTypeByte(other_b);
                 if (type >= 0x33 && type < 0x36 && Enemy_Get608(other_b) == 0xF) {
                     sceVu0SubVector(
@@ -1252,7 +1252,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 Hud_AddMarker(marker_pos, Enemy_Get609(target));
             }
         } else {
-            chance = damage * 50 / Model_GetMotionFrames(target, part_idx) + 0x19;
+            chance = damage * 50 / Enemy_GetPartMaxValue(target, part_idx) + 0x19;
             if (chance > 0x4B) {
                 chance = 0x4B;
             }

@@ -5,53 +5,44 @@
 
 void EnemyScr_Event200E(Actor *, u8);
 
-s32 Enemy_GetMotionId(void *arg0) {
-    s8 **temp_v1;
-    u16 new_var;
-    s8 *var_v0;
+s32 Enemy_GetSpawnId(Actor *a) {
+    MapObjArea **area;
+    u16 idx;
+    MapSpawn *spawn;
 
-    if (((u64)(((s64)(*((u8 *)(((s8 *)arg0) + 0x5A1)))) << 0x3C)) >> 0x3F) {
-        return (((s32)(*((u16 *)(((s8 *)arg0) + 0x710)))) % 100) & 0xFF;
+    if (a->own_ids) {
+        return (a->spawn_id % 100) & 0xFF;
     }
-    temp_v1 = *((s8 ***)(((s8 *)arg0) + 0x4A8));
-    new_var = *((u16 *)(((s8 *)arg0) + 0x4AC));
-    if (temp_v1 != 0) {
-        if (1) {
-        }
-        var_v0 = (signed char *)((*((s32 *)(((s8 *)(*temp_v1)) + 0x13C))) +
-                                 ((new_var & 0xFFFF) * 0x54));
-    } else {
-        var_v0 = 0;
+    area = a->area;
+    idx = a->spawn_index;
+    spawn = area != NULL ? &(*area)->spawns[idx] : NULL;
+    if (spawn != NULL) {
+        return (spawn->id % 100) & 0xFF;
     }
-    if (var_v0 != 0) {
-        return (((s32)(*((u16 *)(((s8 *)var_v0) + 0x1A)))) % 100) & 0xFF;
-    }
-    return (((s32)(*((u16 *)(((s8 *)arg0) + 0x710)))) % 100) & 0xFF;
+    return (a->spawn_id % 100) & 0xFF;
 }
 
-s32 Enemy_GetTargetHandle(Actor *o) {
+s32 Enemy_GetAreaId(Actor *o) {
     s32 r;
 
-    if (o->unk_5A1_3) {
-        r = o->unk_712;
-    } else if (((Rec4 *)o->area)) {
-        r = *((Rec4 *)o->area)->p;
+    if (o->own_ids) {
+        r = o->area_id;
+    } else if (o->area) {
+        r = (*o->area)->id;
     } else {
         r = 0;
     }
     return r;
 }
 
-s32 Ent_IsNull0(void *arg0_in) {
-    u16 *arg0 = (u16 *)arg0_in;
-
-    return *arg0 == 0;
+s32 Actor_IsPlayer(Actor *a) {
+    return a->id == 0;
 }
 
 s32 Enemy_IsBusy(Actor *o) {
     u8 r = 0;
 
-    r |= ((Actor *)o)->body->ctl.base->dead;
+    r |= o->body->ctl.base->dead;
     r |= o->unk_5A1_5;
     r |= o->enemy.unk_6_3;
     return r;
@@ -119,7 +110,7 @@ f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
 }
 
 void Enemy_LoadPartWrap(Actor *arg0, u8 arg1) {
-    Enemy_HidePart((void *)arg0, arg1);
+    Enemy_HidePart(arg0, arg1);
 }
 
 static inline void upd5_Enemy_UpdatePartStat(ActorPart *e, s32 l1, s32 l2) {
@@ -137,10 +128,10 @@ void Enemy_UpdatePartStat(Actor *a, u8 k) {
     e = &a->parts[k];
     e->unk_160.f.b0 = 0;
     e->unk_160.f.b2 = 0;
-    m = a->part_defs[k]->value;
+    m = a->part_defs[k]->max_value;
     upd5_Enemy_UpdatePartStat(&a->parts[k], m, m);
-    e = (ActorPart *)((u8 *)a->parts + j * 0x170);
-    mx = a->part_defs[k]->value;
+    e = &a->parts[j];
+    mx = a->part_defs[k]->max_value;
     v = e->value + ((u32)(u16)m >> 1);
     if (v < 0) {
         v = 0;
@@ -164,7 +155,7 @@ static inline void upd(ActorPart *e, s32 lim) {
 }
 
 static inline void upd4(ActorPart *e, Actor *a, u8 k) {
-    e->value = clamp(e->value - a->part_defs[k]->value, a->part_defs[k]->value);
+    e->value = clamp(e->value - a->part_defs[k]->max_value, a->part_defs[k]->max_value);
 }
 
 static inline void upd5_Enemy_BreakPart(ActorPart *e, s32 l1, s32 l2) {
@@ -172,11 +163,10 @@ static inline void upd5_Enemy_BreakPart(ActorPart *e, s32 l1, s32 l2) {
 }
 
 static inline void upd3(Actor *a, u8 k) {
-    upd5_Enemy_BreakPart(&a->parts[k], a->part_defs[k]->value, a->part_defs[k]->value);
+    upd5_Enemy_BreakPart(&a->parts[k], a->part_defs[k]->max_value, a->part_defs[k]->max_value);
 }
 
-void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
-    Actor *a = (Actor *)a_in;
+void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
     u8 k;
     ActorPartDef *p;
     ActorPartDef **pp;
@@ -187,7 +177,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     u8 m, n;
     s32 lim;
     s32 neg;
-    u32 *f;
+    s32 *f;
     MdlInst *h;
     MdlFrame *b0;
     MdlFrame *b1;
@@ -208,16 +198,16 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             e = &a->parts[m];
             e->unk_160.f.b0 = 1;
             e->unk_160.f.b2 = 1;
-            upd(&a->parts[m], a->part_defs[m]->value);
+            upd(&a->parts[m], a->part_defs[m]->max_value);
         }
     }
     if (flag) {
         upd3(a, k);
-        neg = -(*pp)->value;
+        neg = -(*pp)->max_value;
         f = &a->body->hp;
         {
-            s32 v = *(u16 *)f + neg;
-            s32 hi = a->def->unk_0;
+            s32 v = (u16)*f + neg;
+            s32 hi = a->def->max_hp;
 
             if (v < 0) {
                 v = 0;
@@ -234,7 +224,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             EnemyScr_Event2010(a);
         }
     } else {
-        h = (MdlInst *)*a->body->inst;
+        h = *a->body->inst;
         b0 = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         b1 = (MdlFrame *)((s32)h->data + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->unk_2A].parent].m.m[3].x, a->enemy.unk_59);

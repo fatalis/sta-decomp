@@ -707,7 +707,7 @@ void Enemy_Respawn(Actor *arg0) {
             temp_17 = *temp_2;
             temp_16 = arg0->body;
             Map_DecodeTransform(
-                    &temp_17->spawns[arg0->unk_4AC], temp_16, &temp_16->rot, &temp_16->scale);
+                    &temp_17->spawns[arg0->spawn_index], temp_16, &temp_16->rot, &temp_16->scale);
             sceVu0AddVector(temp_16, temp_16, &temp_17->offset);
             sceVu0CopyVector(&temp_16->unk_10, temp_16);
             sceVu0CopyVector(&temp_16->unk_30, &temp_16->rot);
@@ -738,7 +738,7 @@ static void Enemy_InitBody(Actor *a0) {
         for (i = 0; i < (u32)a0->part_count; i++) {
             e = ((ActorPartDef **)a0)[i + 0x12D];
             ent = &a0->parts[i];
-            ent->value = e->value;
+            ent->value = e->max_value;
             ent->unk_160.f.b0 = 0;
             ent->unk_160.f.b2 = 0;
             memset(&ent->unk_0, 0, 0x20);
@@ -765,7 +765,7 @@ void Enemy_SetPartModel(Actor *o, MapObjArea **b, u16 i) {
     MapSpawn *e = &(*b)->spawns[i];
 
     o->area = b;
-    o->unk_4AC = i;
+    o->spawn_index = i;
     o->unk_4AE = e->part_model;
 }
 
@@ -891,7 +891,7 @@ void Enemy_Spawn(Actor **pp) {
     a->body->inst[0]->b2 = 0;
     a->body->inst[0]->b5 = 1;
     a->body->pos.y = -170.0f;
-    b->hp = a->def->unk_0;
+    b->hp = a->def->max_hp;
     a->unk_81 = 0;
     b->unk_B4 = 0xFF;
     b->unk_B5 = 0xFF;
@@ -908,7 +908,7 @@ void Enemy_Spawn(Actor **pp) {
             b->unk_B7 = i;
             break;
         }
-        ent->value = e->value;
+        ent->value = e->max_value;
         ent->sfx = NULL;
         if (!(e->unk_A0.w <= 0.0f)) {
             a->unk_82[a->unk_81] = i;
@@ -933,7 +933,7 @@ void Enemy_Spawn(Actor **pp) {
         MapObjArea *s = *a->area;
         ActorBody *t = a->body;
 
-        Map_DecodeTransform(&s->spawns[a->unk_4AC], &t->pos, &t->rot, &t->scale);
+        Map_DecodeTransform(&s->spawns[a->spawn_index], &t->pos, &t->rot, &t->scale);
         sceVu0AddVector(&t->pos, &t->pos, &s->offset);
         sceVu0CopyVector(&t->unk_10, &t->pos);
         sceVu0CopyVector(&t->unk_30, &t->rot);
@@ -1033,7 +1033,7 @@ void EnemyData_Parse(Actor **a0, MdlRes **a1) {
             if (e->unk_2D_5) {
                 o->unk_9A[2][m] = k;
             }
-            if (e->value) {
+            if (e->max_value) {
                 o->unk_9A[3][m] = k;
             }
         }

@@ -7,7 +7,7 @@
 u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
     ActorPart *e = &a->parts[i];
     s32 v = e->value + d;
-    s32 mx = a->part_defs[i]->value;
+    s32 mx = a->part_defs[i]->max_value;
 
     if (v < 0) {
         v = 0;
@@ -20,31 +20,31 @@ u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
 }
 
 u32 Enemy_GetHpPercent(Actor *o) {
-    f32 a = u2f(*(u16 *)&o->body->hp);
-    f32 b = u2f(o->def->unk_0);
+    f32 a = u2f((u16)o->body->hp);
+    f32 b = u2f(o->def->max_hp);
 
     return 0.5f + 100.0f * (a / b);
 }
 
 u16 Enemy_GetMaxHp(Actor *arg0) {
-    return arg0->def->unk_0;
+    return arg0->def->max_hp;
 }
 
 u16 Enemy_AddHp(Actor *o, s32 v) {
-    u16 *p;
+    s32 *p;
     s32 n;
     s32 m;
 
-    p = (u16 *)&o->body->hp;
-    n = *p + v;
-    m = o->def->unk_0;
+    p = &o->body->hp;
+    n = (u16)*p + v;
+    m = o->def->max_hp;
     if (n < 0) {
         n = 0;
     }
     if (m < n) {
         n = m;
     }
-    *(u32 *)p = (u16)n;
+    *p = (u16)n;
     o->enemy.unk_10A = v;
     return n;
 }
@@ -61,21 +61,21 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     MapObjArea **pp;
     MapSpawn *q;
 
-    flag = arg0->unk_5A1_3;
+    flag = arg0->own_ids;
     if (flag) {
-        lo = arg0->unk_710 % 100;
+        lo = arg0->spawn_id % 100;
     } else {
         pp = arg0->area;
-        idx = arg0->unk_4AC;
+        idx = arg0->spawn_index;
         q = pp ? &(*pp)->spawns[idx] : NULL;
         if (q) {
             lo = q->id % 100;
         } else {
-            lo = arg0->unk_710 % 100;
+            lo = arg0->spawn_id % 100;
         }
     }
     if (flag) {
-        hi = arg0->unk_712;
+        hi = arg0->area_id;
     } else {
         pp = arg0->area;
         if (pp) {
