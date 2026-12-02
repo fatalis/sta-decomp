@@ -3,21 +3,14 @@
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    f32 m[3][4];
-    f32 t[4];
-} X;
-
-void Mtx_FromTransform(void *out_in, void *in_in) {
-    X *out = (X *)out_in;
-    X *in = (X *)in_in;
+void Mtx_FromTransform(Mtx *out, Mtx *in) {
     f32 m[4][4];
     f32 t[4];
 
-    sceVu0CopyVector(t, in->t);
-    Mtx_AxisAngle(m, in->m[1], PI);
+    sceVu0CopyVector(t, &in->m[3]);
+    Mtx_AxisAngle(m, &in->m[1], PI);
     sceVu0MulMatrix(out, m, in);
-    sceVu0CopyVector(out->t, t);
+    sceVu0CopyVector(&out->m[3], t);
 }
 
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {

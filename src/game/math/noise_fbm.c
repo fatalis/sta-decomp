@@ -2,15 +2,10 @@
 #include "game/math.h"
 #include "sdk/stdlib.h"
 
-typedef union {
-    u8 raw[0x1820];
-    f32 a[1][3];
-} U_gNoiseFbmBss_00315200;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 s32 noise_fbm_bss_00316A20[0x204];
-U_gNoiseFbmBss_00315200 noise_fbm_bss_00315200;
+f32 noise_fbm_bss_00315200[0x202][3];
 f32 noise_fbm_bss_003141F0[0x1010 / sizeof(f32[2])][2];
 f32 noise_fbm_bss_003139E0[0x204];
 f32 D_003139B0[0xc];
@@ -70,14 +65,14 @@ void Noise_Init(void) {
         noise_fbm_bss_003141F0[i][0] = noise_fbm_bss_003141F0[i][0] * s;
         noise_fbm_bss_003141F0[i][1] = noise_fbm_bss_003141F0[i][1] * s;
         for (j = 0; j < 3; j++) {
-            noise_fbm_bss_00315200.a[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
+            noise_fbm_bss_00315200[i][j] = (f32)((rand() % 512) - 256) / 256.0f;
         }
-        s = 1.0f / sqrtf(noise_fbm_bss_00315200.a[i][0] * noise_fbm_bss_00315200.a[i][0] +
-                           noise_fbm_bss_00315200.a[i][1] * noise_fbm_bss_00315200.a[i][1] +
-                           noise_fbm_bss_00315200.a[i][2] * noise_fbm_bss_00315200.a[i][2]);
-        noise_fbm_bss_00315200.a[i][0] = noise_fbm_bss_00315200.a[i][0] * s;
-        noise_fbm_bss_00315200.a[i][1] = noise_fbm_bss_00315200.a[i][1] * s;
-        noise_fbm_bss_00315200.a[i][2] = noise_fbm_bss_00315200.a[i][2] * s;
+        s = 1.0f / sqrtf(noise_fbm_bss_00315200[i][0] * noise_fbm_bss_00315200[i][0] +
+                           noise_fbm_bss_00315200[i][1] * noise_fbm_bss_00315200[i][1] +
+                           noise_fbm_bss_00315200[i][2] * noise_fbm_bss_00315200[i][2]);
+        noise_fbm_bss_00315200[i][0] = noise_fbm_bss_00315200[i][0] * s;
+        noise_fbm_bss_00315200[i][1] = noise_fbm_bss_00315200[i][1] * s;
+        noise_fbm_bss_00315200[i][2] = noise_fbm_bss_00315200[i][2] * s;
     }
     while (--i) {
         k = noise_fbm_bss_00316A20[i];
@@ -91,7 +86,7 @@ void Noise_Init(void) {
             noise_fbm_bss_003141F0[256 + i][1 - j] = noise_fbm_bss_003141F0[i][1 - j];
         }
         for (j = 0; j < 3; j++) {
-            noise_fbm_bss_00315200.a[256 + i][2 - j] = noise_fbm_bss_00315200.a[i][2 - j];
+            noise_fbm_bss_00315200[256 + i][2 - j] = noise_fbm_bss_00315200[i][2 - j];
         }
     }
 }

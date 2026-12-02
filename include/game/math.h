@@ -59,7 +59,7 @@ f32 Angle_Wrap2Pi(f32 a);
 f32 DegToRad(f32 arg0);
 void Mtx_AxisAngle(f32 *m, Vec *axis, f32 ang);
 void Mtx_Compose(Mtx *m, Vec *t, Vec *r, Vec *s);
-void Mtx_FromTransform(void *out_in, void *in_in);
+void Mtx_FromTransform(Mtx *out, Mtx *in);
 void Mtx_LerpNormalizeB(Mtx *d, Mtx *a, Mtx *b, f32 t);
 void Mtx_LerpScaledB(Vec *out, Vec *a, Vec *b, f32 t);
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z);
