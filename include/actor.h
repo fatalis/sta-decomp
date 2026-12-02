@@ -431,7 +431,7 @@ typedef struct EnemyState {
     u16 attack_dist;
     u8 pad_56[0x2];
     s8 floor_type;
-    s8 hit_marker;
+    s8 splatter_kind;
     s8 last_attack_kind;
     s8 target_kind;
     u8 pad_5C[0x4];

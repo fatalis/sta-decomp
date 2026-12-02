@@ -461,7 +461,7 @@ static void Frame_UpdateGame(f32 dt) {
         start = Timer_GetTicks();
         Actors_UpdateAll(dt);
         frame_times.actors = Timer_GetTicks() - start;
-        Hud_UpdateHitMarkers();
+        Hud_UpdateSplatter();
         switch (game_settings.camera_mode) {
         case 0:
             fwd = fixed_camera_fwd2;

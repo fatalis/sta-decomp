@@ -12,8 +12,8 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 930 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 501 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 932 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 499 |
 | 0 | best guess from shape and callees | 619 |
 
 Evidence is what this repository's code and the retail disc show. A name
@@ -575,13 +575,13 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00182EF0` | `Ui_DrawGauge` -> `Ui_DrawSideArrows`, 0 -> 2 | draws layout 0's group 16 sprite at (x0, y0) and mirrored at (x1, y1), swinging 6 px; the shop's quantity dialogs put it either side of the count |
 | 2026-12-01 | `0019A790` | `Hud_IsHidden` -> `Hud_IsWorldActive`, 0 -> 1 | game_main draws and updates the world only while it returns nonzero (hud_draw_sbss_002021C0 set, or the HUD menu 0x12 current): the reverse of hidden |
 | 2026-12-01 | `00182990` | `Ui_SetGlobalFlag` -> `Ui_SetPool`, 0 -> 2 | stores the menus' MemPool (Menu_LoadGameRes passes it) in ui_pool; it sets no flag |
-| 2026-12-01 | `001BBCC0` | `Hud_DrawCompass` -> `Hud_DrawHitMarkers`, 0 -> 1 | draws the two hud_markers (Hud_AddHitMarker starts them when an enemy is hit, combat.c) as quads of the player's textures about the screen centre, with a short full-screen flash in the first frames; there is no compass |
+| 2026-12-01 | `001BBCC0` | `Hud_DrawCompass` -> `Hud_DrawHitMarkers`, 0 -> 1 | draws the two hud_splats (Hud_AddSplatter starts them when an enemy is hit, combat.c) as quads of the player's textures about the screen centre, with a short full-screen flash in the first frames; there is no compass |
 | 2026-12-01 | `001BC0E0` | `Hud_ResetMarkers` -> `Hud_UpdateHitMarkers`, 0 -> 2 | counts each marker's delay, then its life down, sinking it below drift_start; game_main calls it every frame; it resets nothing |
 | 2026-12-01 | `001BC170` | `Hud_RandomizeMarker` -> `Hud_StartHitMarkers`, 0 -> 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
-| 2026-12-01 | `001BC320` | `Hud_AddMarker` -> `Hud_AddHitMarker`, 0 -> 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
+| 2026-12-01 | `001BC320` | `Hud_AddMarker` -> `Hud_AddHitMarker`, 0 -> 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_splatter_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not in water |
 | 2026-12-01 | `0013E240` | `Enemy_Get60B` -> `Enemy_GetTargetKind`, 1 -> 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
 | 2026-12-01 | `0013E250` | `Enemy_Set60B` -> `Enemy_SetTargetKind`, 1 -> 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
-| 2026-12-01 | `0013E260` | `Enemy_Get609` -> `Enemy_GetHitMarker`, 1 -> 2 | returns EnemyState.hit_marker, the marker kind Combat_ApplyDamage passes to Hud_AddMarker |
+| 2026-12-01 | `0013E260` | `Enemy_Get609` -> `Enemy_GetHitMarker`, 1 -> 2 | returns EnemyState.splatter_kind, the kind Combat_ApplyDamage passes to Hud_AddSplatter |
 | 2026-12-01 | `0013E270` | `Enemy_Get60A` -> `Enemy_GetLastAttackKind`, 1 -> 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
 | 2026-12-01 | `0013E280` | `Enemy_Set60A` -> `Enemy_SetLastAttackKind`, 1 -> 2 | Combat_ApplyDamage stores the attack kind with it |
 | 2026-12-01 | `0013E290` | `Enemy_Get608` -> `Enemy_GetFloorType`, 1 -> 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
@@ -732,7 +732,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00145180` | `EnemyCmd_Set5B0b1` -> `EnemyCmd_SetUnk0Bit1`, 1 -> 1 | script command: Enemy_SetUnk0Bit1 |
 | 2026-12-01 | `001451A0` | `EnemyCmd_Get5B0b0` -> `EnemyCmd_GetMotionSet`, 1 -> 2 | script command: Enemy_GetMotionSet |
 | 2026-12-01 | `001451E0` | `EnemyCmd_AddPartValue` -> `EnemyCmd_SetMovement`, 0 -> 2 | script command: stores move_kind, turn_speed and move_interval and can restart the move timer; touches no part |
-| 2026-12-01 | `001452C0` | `EnemyCmd_Set609` -> `EnemyCmd_SetHitMarker`, 1 -> 2 | script command: stores hit_marker, Hud_AddMarker's kind |
+| 2026-12-01 | `001452C0` | `EnemyCmd_Set609` -> `EnemyCmd_SetHitMarker`, 1 -> 2 | script command: stores splatter_kind, Hud_AddSplatter's kind |
 | 2026-12-01 | `00145410` | `EnemyCmd_GetModelPos` -> `EnemyCmd_GetAreaOffset`, 0 -> 2 | script command: returns Enemy_GetAreaOffset (or zero) |
 | 2026-12-01 | `0013FCC0` | `Enemy_IsOnScreen` -> `Enemy_IsInHomeArea`, 0 -> 2 | returns 1 while the actor is within its spawn's width and height of home_pos (horizontally and vertically) and stores the larger ratio; nothing about the screen |
 | 2026-12-01 | `0013FEB0` | `Enemy_GetScreenSize` -> `Enemy_GetHomeAreaSize`, 0 -> 2 | returns the spawn's width and height (4000 by default), the box Enemy_IsInHomeArea tests |
@@ -989,6 +989,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001C9B60` | `Player_GetBodyState` -> `Player_GetCtl`, 1 -> 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
 | 2026-12-02 | `0017DB40` | `MapCmd_SetCameraParams` -> `MapCmd_ShakeCamera`, 2 -> 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames); its name was given when that callee was still Camera_SetParams |
 | 2026-12-02 | `001D9990` | `Bgm_UpdateWrap` -> `Bgm_TickWrap`, 0 -> 1 | its body is a call of Bgm_Tick; the name it wrapped, Bgm_Update, is now Bgm_StopAfterFade, a different function |
+| 2026-12-02 | `001BBCC0` | `Hud_DrawHitMarkers` -> `Hud_DrawSplatter`, 1 -> 2 | draws the two hud_splats as quads of the player's textures DM_09 and DM_10 at their random offsets, scales and flips, fading them out, and for the first frames tints the whole screen in their colour |
+| 2026-12-02 | `001BC0E0` | `Hud_UpdateHitMarkers` -> `Hud_UpdateSplatter`, 2 -> 2 | counts each splat's delay, then its life down, sinking it on screen by life / drift_start a frame; game_main calls it every frame |
+| 2026-12-02 | `001BC170` | `Hud_StartHitMarkers` -> `Hud_StartSplatter`, 2 -> 2 | starts both splats (life 60, staggered delay) at random offsets near the screen centre with random scales of 1.5 to 3 and random flips, in the colour given |
+| 2026-12-02 | `001BC320` | `Hud_AddHitMarker` -> `Hud_AddSplatter`, 1 -> 2 | Combat_ApplyDamage (by a damage-based chance) and Enemy_BreakPart (at the severed bone) call it with the creature's splatter_kind; starts the splatter in hud_splatter_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not in water; kinds 6 and 8 have none |
+| 2026-12-02 | `0013E260` | `Enemy_GetHitMarker` -> `Enemy_GetSplatterKind`, 2 -> 2 | returns EnemyState.splatter_kind, which picks the screen splatter's colour (Hud_AddSplatter) and the variant of hit effects 0x1F2/0x1F3 (Combat_UpdateProjectile) |
+| 2026-12-02 | `001452C0` | `EnemyCmd_SetHitMarker` -> `EnemyCmd_SetSplatterKind`, 2 -> 2 | script command: stores its argument in the owner's EnemyState.splatter_kind (see Enemy_GetSplatterKind) |
 
 ## Functions
 
@@ -1210,7 +1216,7 @@ A certainty change without a rename is logged the same way.
 | `0013E220` | Ent_GetTypeByte | 1 |  |
 | `0013E240` | Enemy_GetTargetKind | 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
 | `0013E250` | Enemy_SetTargetKind | 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
-| `0013E260` | Enemy_GetHitMarker | 2 | returns EnemyState.hit_marker, the marker kind Combat_ApplyDamage passes to Hud_AddMarker |
+| `0013E260` | Enemy_GetSplatterKind | 2 | returns EnemyState.splatter_kind, which picks the screen splatter's colour (Hud_AddSplatter) and the variant of hit effects 0x1F2/0x1F3 (Combat_UpdateProjectile) |
 | `0013E270` | Enemy_GetLastAttackKind | 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
 | `0013E280` | Enemy_SetLastAttackKind | 2 | Combat_ApplyDamage stores the attack kind with it |
 | `0013E290` | Enemy_GetFloorType | 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
@@ -1460,7 +1466,7 @@ A certainty change without a rename is logged the same way.
 | `00145250` | EnemyCmd_GetHpPercent | 2 |  |
 | `00145290` | EnemyCmd_SetMode | 1 |  |
 | `001452A0` | EnemyCmd_SelectMotionB | 1 |  |
-| `001452C0` | EnemyCmd_SetHitMarker | 2 | script command: stores hit_marker, Hud_AddMarker's kind |
+| `001452C0` | EnemyCmd_SetSplatterKind | 2 | script command: stores its argument in the owner's EnemyState.splatter_kind (see Enemy_GetSplatterKind) |
 | `001452E0` | EnemyCmd_RestoreHpMp | 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetAreaOffset | 2 | script command: returns Enemy_GetAreaOffset (or zero) |
@@ -2653,10 +2659,10 @@ A certainty change without a rename is logged the same way.
 | `001BB320` | MapObj_RestoreState | 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
 | `001BB760` | MapObj_SpawnContainedItem | 0 |  |
 | `001BB8A0` | MapObj_Create | 0 |  |
-| `001BBCC0` | Hud_DrawHitMarkers | 1 | draws the two hud_markers (Hud_AddHitMarker starts them when an enemy is hit, combat.c) as quads of the player's textures about the screen centre, with a short full-screen flash in the first frames; there is no compass |
-| `001BC0E0` | Hud_UpdateHitMarkers | 2 | counts each marker's delay, then its life down, sinking it below drift_start; game_main calls it every frame; it resets nothing |
-| `001BC170` | Hud_StartHitMarkers | 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
-| `001BC320` | Hud_AddHitMarker | 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
+| `001BBCC0` | Hud_DrawSplatter | 2 | draws the two hud_splats as quads of the player's textures DM_09 and DM_10 at their random offsets, scales and flips, fading them out, and for the first frames tints the whole screen in their colour |
+| `001BC0E0` | Hud_UpdateSplatter | 2 | counts each splat's delay, then its life down, sinking it on screen by life / drift_start a frame; game_main calls it every frame |
+| `001BC170` | Hud_StartSplatter | 2 | starts both splats (life 60, staggered delay) at random offsets near the screen centre with random scales of 1.5 to 3 and random flips, in the colour given |
+| `001BC320` | Hud_AddSplatter | 2 | Combat_ApplyDamage (by a damage-based chance) and Enemy_BreakPart (at the severed bone) call it with the creature's splatter_kind; starts the splatter in hud_splatter_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not in water; kinds 6 and 8 have none |
 | `001BC610` | Hud_DrawQuad | 1 |  |
 | `001BC7A0` | Hud_DrawStatusTint | 2 | Hud_DrawOverlay passes the worst status and its level; each status (0 Poison, 1 Paralyze, 3 Gravity, 4 Curse, 5 Seal, 7 overweight) picks a colour drawn over the whole screen, pulsing every 60 or 20 frames by level |
 | `001BCB60` | Hud_DrawOverlay | 0 |  |

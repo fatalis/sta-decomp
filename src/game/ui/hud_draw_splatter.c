@@ -11,11 +11,11 @@ static inline ActorCtl *Hud_GetPlayerCtl(void) {
     return (ActorCtl *)&player_actor->body->ctl;
 }
 
-void Hud_DrawHitMarkers(void) {
+void Hud_DrawSplatter(void) {
     ActorCtl *ctl;
     u32 color;
     s32 i;
-    HudMarker *marker;
+    HudSplat *splat;
     f32 fade;
     u8 alpha;
     Texture *texture;
@@ -37,42 +37,42 @@ void Hud_DrawHitMarkers(void) {
     if (!Game_GetFlag54b6()) {
         return;
     }
-    for (i = 0, marker = hud_markers; i < 2; i++, marker++) {
-        if (marker->delay != 0) {
+    for (i = 0, splat = hud_splats; i < 2; i++, splat++) {
+        if (splat->delay != 0) {
             continue;
         }
-        if (marker->life <= 0) {
+        if (splat->life <= 0) {
             continue;
         }
-        fade = marker->life / 55.0f;
+        fade = splat->life / 55.0f;
         fade = fade * (fade * fade);
-        if (marker->life < 0x38) {
-            opacity = u2f(marker->rgba[3]);
+        if (splat->life < 0x38) {
+            opacity = u2f(splat->rgba[3]);
             alpha = opacity * fade;
         } else {
-            alpha = marker->rgba[3];
+            alpha = splat->rgba[3];
         }
-        color = (u32)alpha << 24 | marker->rgba[2] << 16 | marker->rgba[1] << 8 | marker->rgba[0];
+        color = (u32)alpha << 24 | splat->rgba[2] << 16 | splat->rgba[1] << 8 | splat->rgba[0];
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
-        if (i == 0 && marker->life > 0x39) {
+        if (i == 0 && splat->life > 0x39) {
             Hud_DrawQuad(-0x140, (s32)(-224.0f + hud_letterbox), 0x140,
                     (s32)(224.0f - hud_letterbox),
-                    ((3 - (60 - marker->life)) * 16 / 3) << 24 | marker->rgba[2] << 16 |
-                            marker->rgba[1] << 8 | marker->rgba[0],
+                    ((3 - (60 - splat->life)) * 16 / 3) << 24 | splat->rgba[2] << 16 |
+                            splat->rgba[1] << 8 | splat->rgba[0],
                     1, 0);
         }
-        texture = ctl->tex[marker->tex];
-        half_w = (s32)(0.5f * ((1 << texture->tex0.TW) * marker->scale_x));
-        half_h = (s32)(0.5f * ((1 << texture->tex0.TH) * marker->scale_y));
-        dx = marker->flip_x * half_w;
-        x0 = (s16)(s32)(marker->x - dx);
-        dy = marker->flip_y * half_h;
-        y0 = (s16)(s32)(marker->y - dy);
-        x1 = (s16)(s32)(marker->x + dx);
+        texture = ctl->tex[splat->tex];
+        half_w = (s32)(0.5f * ((1 << texture->tex0.TW) * splat->scale_x));
+        half_h = (s32)(0.5f * ((1 << texture->tex0.TH) * splat->scale_y));
+        dx = splat->flip_x * half_w;
+        x0 = (s16)(s32)(splat->x - dx);
+        dy = splat->flip_y * half_h;
+        y0 = (s16)(s32)(splat->y - dy);
+        x1 = (s16)(s32)(splat->x + dx);
         top = -224.0f + hud_letterbox;
-        y1 = (s16)(s32)(marker->y + dy);
+        y1 = (s16)(s32)(splat->y + dy);
         if (y0 < top) {
             y0 = (s16)(s32)top;
         }

@@ -252,21 +252,21 @@ typedef struct {
     u8 pad_49[3];
 } UiAnim;
 
-/* A hit marker (hud_markers, two of them): Hud_StartHitMarkers starts one,
- * Hud_UpdateHitMarkers counts it down, Hud_DrawHitMarkers draws it. */
+/* One splat of the screen splatter (hud_splats, two of them): Hud_StartSplatter starts it,
+ * Hud_UpdateSplatter counts it down, Hud_DrawSplatter draws it. */
 typedef struct {
-    s32 life; /* counts down from 60; the marker fades out below 56 */
+    s32 life; /* counts down from 60; the splat fades out below 56 */
     s32 delay; /* counts down first; nothing is drawn until it is 0 */
-    s32 drift_start; /* below this life the marker sinks by life / drift_start a frame */
+    s32 drift_start; /* below this life the splat sinks by life / drift_start a frame */
     f32 x; /* screen position of its centre */
     f32 y;
     f32 scale_x; /* times the texture's width and height */
     f32 scale_y;
     s32 flip_x; /* 1 or -1, mirrors the quad */
     s32 flip_y;
-    s32 tex; /* which of the compass textures */
+    s32 tex; /* which of the player's two splatter textures (ActorCtl.tex) */
     u8 rgba[4];
-} HudMarker;
+} HudSplat;
 
 /* The option screen's state (Option_HandleEvent / Option_UpdateMainMenu): the main menu's cursor, the page
    shown (0 the main menu, 1 sound, 2 screen, 3 controller, 4 the quit dialog, 5 closing), the

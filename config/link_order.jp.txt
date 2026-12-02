@@ -434,8 +434,8 @@ src/game/map_object/map_obj_update.c
 src/game/map_object/map_object_reset.c
 src/game/player/status_durations.c
 src/game/map_object/map_object_all.c
-src/game/ui/hud_draw_hit_markers.c
-src/game/ui/hud_marker.c
+src/game/ui/hud_draw_splatter.c
+src/game/ui/hud_splatter.c
 src/game/ui/hud_draw_quad.c
 src/game/player/player.c
 src/game/player/player_level_up.c

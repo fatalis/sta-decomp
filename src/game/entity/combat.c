@@ -1144,8 +1144,8 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
     s32 neg_damage;
     u16 hp;
     s32 chance;
-    u8 show_marker;
-    f32 *marker_pos;
+    u8 show_splatter;
+    f32 *splatter_pos;
 
     part_idx = Enemy_GetDamagePart(target, part);
     attack_kind = attack->kind;
@@ -1185,10 +1185,10 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             hp = Enemy_AddHp(target, -(u16)Enemy_GetMaxHp(target) - 1);
         }
         if (hp > 0) {
-            show_marker = 1;
+            show_splatter = 1;
             Enemy_TryStartReactMotion(target, 0xFF);
         } else {
-            show_marker = 1;
+            show_splatter = 1;
             Enemy_TryStartTurnMotion(target);
             Enemy_Kill(target, attacker_type);
         }
@@ -1208,7 +1208,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
         if (Enemy_AddPartValue(target, part_idx, neg_damage) > 0) {
             u16 hp_left = hp;
 
-            show_marker = 1;
+            show_splatter = 1;
             if (hp_left > 0) {
                 Enemy_TryStartReactMotion(target, part_idx);
             } else {
@@ -1216,7 +1216,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 Enemy_Kill(target, attacker_type);
             }
         } else if (Enemy_GetPartFlagS(target, part_idx)) {
-            show_marker = 0;
+            show_splatter = 0;
             Enemy_BreakPart(target, part_idx, 0);
             Enemy_TryStartAttackMotion(target, part_idx, attack_kind);
             Enemy_Kill(target, attacker_type);
@@ -1225,7 +1225,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 EnemyScr_Event2010(target);
             }
         } else if (hp > 0) {
-            show_marker = 0;
+            show_splatter = 0;
             Enemy_BreakPart(target, part_idx, 0);
             Enemy_TryStartAttackMotion(target, part_idx, attack_kind);
             if (Enemy_PartSwitchesMotionSet(target, part_idx)) {
@@ -1233,20 +1233,20 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 EnemyScr_Event2010(target);
             }
         } else {
-            show_marker = 1;
+            show_splatter = 1;
             Enemy_TryStartTurnMotion(target);
             Enemy_Kill(target, attacker_type);
         }
     }
-    if (show_marker && damage > 0) {
+    if (show_splatter && damage > 0) {
         if (part_idx == 0xFF) {
             chance = damage * 50 / (u16)Enemy_GetMaxHp(target) + 0x19;
             if (chance > 0x4B) {
                 chance = 0x4B;
             }
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                marker_pos = Enemy_GetBodyPosPtr(target);
-                Hud_AddHitMarker(marker_pos, Enemy_GetHitMarker(target));
+                splatter_pos = Enemy_GetBodyPosPtr(target);
+                Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         } else {
             chance = damage * 50 / Enemy_GetPartMaxValue(target, part_idx) + 0x19;
@@ -1254,8 +1254,8 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 chance = 0x4B;
             }
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                marker_pos = Enemy_GetBoneMatrix(target, part_idx);
-                Hud_AddHitMarker(marker_pos, Enemy_GetHitMarker(target));
+                splatter_pos = Enemy_GetBoneMatrix(target, part_idx);
+                Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         }
     }

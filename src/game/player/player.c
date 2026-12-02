@@ -170,7 +170,7 @@ void Hud_DrawOverlay(void) {
     GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
     GsPkt_Flush();
     hud_letterbox = (Option_GetScreenRatio() == 2) ? 0x2C : 0;
-    Hud_DrawHitMarkers();
+    Hud_DrawSplatter();
     if (ctl->ranged_kind == 1) {
         ctl2 = Player_GetCtlInline();
         if (ctl2 != 0 && (ctl2->arm_state == 3 || ctl2->arm_state == 4) && game_settings.unk_44_2) {
@@ -4161,7 +4161,7 @@ void Player_Destroy(void) {
 
     if (player_actor != NULL) {
         ctl = &player_actor->body->ctl;
-        memset(hud_markers, 0, sizeof(hud_markers));
+        memset(hud_splats, 0, sizeof(hud_splats));
         Tex_Release(ctl->tex[0]);
         Tex_Release(ctl->tex[1]);
         Tex_Release(ctl->scope_tex);
@@ -4198,7 +4198,7 @@ void Player_InitActor(Actor *actor, f32 dt) {
     ctl->tex[0] = Tex_Find(Tex_HashName("DM_09"), ctl->textures);
     ctl->tex[1] = Tex_Find(Tex_HashName("DM_10"), ctl->textures);
     ctl->crosshair_tex = Tex_Find(Tex_HashName("TEN"), ctl->textures);
-    memset(hud_markers, 0, sizeof(hud_markers));
+    memset(hud_splats, 0, sizeof(hud_splats));
 }
 
 void Player_Respawn(void) {

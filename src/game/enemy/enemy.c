@@ -238,8 +238,8 @@ void Enemy_SetTargetKind(Actor *actor, u8 value) {
     actor->enemy.target_kind = value;
 }
 
-s8 Enemy_GetHitMarker(Actor *actor) {
-    return actor->enemy.hit_marker;
+s8 Enemy_GetSplatterKind(Actor *actor) {
+    return actor->enemy.splatter_kind;
 }
 
 s8 Enemy_GetLastAttackKind(Actor *actor) {

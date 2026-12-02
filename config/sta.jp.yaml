@@ -482,8 +482,8 @@ segments:
       - [0x0BA680, c, game/map_object/map_obj_update]
       - [0x0BAAA0, c, game/map_object/map_object_reset]
       - [0x0BAB70, c, game/map_object/map_object_all]
-      - [0x0BBCC0, c, game/ui/hud_draw_hit_markers]
-      - [0x0BC0E0, c, game/ui/hud_marker]
+      - [0x0BBCC0, c, game/ui/hud_draw_splatter]
+      - [0x0BC0E0, c, game/ui/hud_splatter]
       - [0x0BC610, c, game/ui/hud_draw_quad]
       - [0x0BC7A0, c, game/player/player]
       - [0x0C9FB0, c, game/player/player_level_up]
@@ -703,7 +703,7 @@ segments:
       - [0x0F3810, .data, game/item/item_object_spawn]
       - [0x0F3840, .data, game/map_object/map_object]
       - [0x0F3880, .data, game/player/status_durations]
-      - [0x0F38C0, .data, game/ui/hud_marker]
+      - [0x0F38C0, .data, game/ui/hud_splatter]
       - [0x0F38F0, .data, game/sound/se_dma]
       - [0x0F39F0, .data, game/ui/press_start]
       - [0x0F3A30, .data, game/ui/shop_menu]
@@ -1034,7 +1034,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004AC5A0, name: game/item/item_object }
       - { start: 0x101E80, type: .bss, vram: 0x004B4B90, name: game/map/map }
       - { start: 0x101E80, type: .bss, vram: 0x004B4BD0, name: game/map/map_area }
-      - { start: 0x101E80, type: .bss, vram: 0x004B4BE0, name: game/ui/hud_marker }
+      - { start: 0x101E80, type: .bss, vram: 0x004B4BE0, name: game/ui/hud_splatter }
       - { start: 0x101E80, type: .bss, vram: 0x004B4C40, name: game/player/player }
       - { start: 0x101E80, type: .bss, vram: 0x004B5DB0, name: game/player/player_se }
       - { start: 0x101E80, type: .bss, vram: 0x004B5DD0, name: game/player/stats }

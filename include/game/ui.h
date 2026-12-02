@@ -90,7 +90,7 @@ extern UiAnimDraw dbitem_list_draw;
 extern MenuDialog load_card_dialog;
 extern MenuDialog load_slot_dialog;
 extern UiAnim ui_anims[24];
-extern HudMarker hud_markers[2];
+extern HudSplat hud_splats[2];
 extern s32 ui_gauge_bss_004869A0[];
 extern s8 debug_text_chars[];
 
@@ -111,7 +111,7 @@ void Ending_Draw(MenuEvent *ev);
 void Font_DrawDebugText(void);
 void Font_UploadTexture(void);
 void Hud_ClearPipFades(void);
-void Hud_DrawHitMarkers(void);
+void Hud_DrawSplatter(void);
 void Hud_DrawMain(MenuEvent *ev);
 void Hud_DrawOverlay(void);
 
@@ -119,7 +119,7 @@ extern s32 hud_letterbox;
 
 void Option_Draw(MenuEvent *ev);
 s32 Hud_IsWorldActive(void);
-void Hud_UpdateHitMarkers(void);
+void Hud_UpdateSplatter(void);
 void Hud_Update(MenuEvent *ev);
 s32 ItemMenu_IsAmmo(s32 item);
 s32 Item_GetMaxDurability(s32 id);
@@ -212,7 +212,7 @@ void DbMap_Draw(MenuEvent *ev);
 void Ending_OpenSaveMenu(MenuEvent *ev);
 void Ending_PlayMovie(MenuEvent *ev);
 void Font_Load(MemPool *pool);
-void Hud_AddHitMarker(f32 *pos, s32 kind);
+void Hud_AddSplatter(f32 *pos, s32 kind);
 void ItemMenu_Draw(MenuEvent *ev);
 void ItemMenu_Update(MenuEvent *ev);
 void SaveMenu_DrawCardSelect(MenuEvent *ev);

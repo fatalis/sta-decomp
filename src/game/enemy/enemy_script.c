@@ -1841,8 +1841,8 @@ void EnemyCmd_SelectMotionB(ScriptCmd *cmd) {
     Enemy_SelectMotion(script_cur_slot->owner, (s32)cmd->args[0].v.uc, (s64)cmd->args[1].v.s, 1);
 }
 
-void EnemyCmd_SetHitMarker(ScriptCmd *cmd) {
-    ((Actor *)script_cur_slot->owner)->enemy.hit_marker = (s8)cmd->args[0].v.c;
+void EnemyCmd_SetSplatterKind(ScriptCmd *cmd) {
+    ((Actor *)script_cur_slot->owner)->enemy.splatter_kind = (s8)cmd->args[0].v.c;
 }
 
 void EnemyCmd_RestoreHpMp(ScriptCmd *cmd) {
@@ -1941,7 +1941,7 @@ s8 *script_enemy_ptrs[0x10] = { (s8 *)actor_bss_002704D0 };
 
 ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_FadeScreen, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,
-    EnemyCmd_PlaySe, EnemyCmd_RestoreHpMp, EnemyCmd_SetHitMarker, EnemyCmd_SelectMotionB,
+    EnemyCmd_PlaySe, EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB,
     EnemyCmd_SetMode, EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet,
     EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNow,
     EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,

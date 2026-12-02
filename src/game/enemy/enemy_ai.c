@@ -142,7 +142,7 @@ void Enemy_InitState(Actor *actor) {
     state->unk_53 = 0;
     state->attack_dist = 0;
     state->floor_type = -1;
-    state->hit_marker = -1;
+    state->splatter_kind = -1;
     state->last_attack_kind = -1;
     state->target_kind = 0;
     state->move_kind = 0;

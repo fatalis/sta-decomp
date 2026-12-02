@@ -983,7 +983,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                 variant = actor_data_001F1C30[table_idx];
             }
         } else if (sfx_id == 0x1F3) {
-            sfx_id = Enemy_GetHitMarker(actor);
+            sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
                 if (table_idx >= 0 && actor_data_001F1C50[table_idx] >= 0) {
@@ -991,7 +991,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                 }
             }
         } else if (sfx_id == 0x1F2) {
-            sfx_id = Enemy_GetHitMarker(actor);
+            sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
                 if (table_idx >= 0 && actor_data_001F1C60[table_idx] >= 0) {
