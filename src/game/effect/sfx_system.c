@@ -63,7 +63,7 @@ void Sfx_ClearAll(void) {
     }
     ((FxLink *)sfx_system_sbss_00201FD4)[0].prev = 0xFFFF;
     (*(FxLink **)&sfx_system_sbss_00201FD4)[sfx_system_sbss_00201FAC - 1].next = 0xFFFF;
-    (*(s16 *)&sfx_system_sdata_00201CA0) = 0;
+    sfx_system_sdata_00201CA0 = 0;
     memset(sfx_system_bss_003407E0, 0, sizeof(FxInstance) * 0x100);
 }
 
@@ -129,13 +129,13 @@ void Sfx_ListInsert(u16 a0, u16 id, s32 which) {
     if (sfx_system_sbss_00201FD4[id].prev == 0xFFFF) {
         *h = sfx_system_sbss_00201FD4[id].next;
     }
-    if ((*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) != 0xFFFF) {
-        sfx_system_sbss_00201FD4[(*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0))].prev = id;
+    if (sfx_system_sdata_00201CA0 != 0xFFFF) {
+        sfx_system_sbss_00201FD4[sfx_system_sdata_00201CA0].prev = id;
     }
-    sfx_system_sbss_00201FD4[id].next = (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0));
+    sfx_system_sbss_00201FD4[id].next = sfx_system_sdata_00201CA0;
     sfx_system_sbss_00201FD4[id].prev = 0xFFFF;
-    (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) = id;
-    (*(u16 *)&sfx_system_sbss_00201FD8)++;
+    sfx_system_sdata_00201CA0 = id;
+    sfx_system_sbss_00201FD8++;
     for (k = a0; k != 0xFFFF; k = sfx_system_sbss_00201FD4[k].sibling) {
         if (id == sfx_system_sbss_00201FD4[k].sibling) {
             sfx_system_sbss_00201FD4[k].sibling = sfx_system_sbss_00201FD4[id].sibling;
@@ -152,7 +152,7 @@ u16 Sfx_ListAlloc(u16 a0, s32 which) {
     u16 id;
 
     h = which ? &sfx_all_sdata_00201CA4 : &sfx_all_sdata_00201C9C;
-    if ((*(u16 *)&sfx_system_sbss_00201FD8) == 0) {
+    if (sfx_system_sbss_00201FD8 == 0) {
         return 0xFFFF;
     }
     id = sfx_system_sdata_00201CA0;
@@ -166,7 +166,7 @@ u16 Sfx_ListAlloc(u16 a0, s32 which) {
         ((FxLink *)sfx_system_sbss_00201FD4)[*h].prev = id;
     }
     *h = id;
-    (*(u16 *)&sfx_system_sbss_00201FD8)--;
+    sfx_system_sbss_00201FD8--;
     (*(FxLink **)&sfx_system_sbss_00201FD4)[id].sibling = a0;
     sfx_system_sbss_00201FC0[id].active = 1;
     return id;
