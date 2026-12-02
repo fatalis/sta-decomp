@@ -1,5 +1,4 @@
 #include "game/item.h"
-#include "m2c.h"
 #include "game/player.h"
 #include "sdk/string.h"
 #include "game/core.h"

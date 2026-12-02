@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/enemy.h"
 
 void Enemy_Set5B3b7(Actor *, int);

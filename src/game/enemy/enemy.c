@@ -1,6 +1,5 @@
 #include "actor.h"
 #include "common.h"
-#include "m2c.h"
 #include "game/enemy.h"
 #include "game/map_object_records.h"
 #include "sdk/math.h"

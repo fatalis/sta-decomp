@@ -1,4 +1,4 @@
-#include "m2c.h"
+#include "types.h"
 
 f32 DegToRad(f32 arg0) {
     f32 z = 0.0f;

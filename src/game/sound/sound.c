@@ -2,7 +2,6 @@
 #include "game/math.h"
 #include "game/map.h"
 #include "game/player.h"
-#include "m2c.h"
 #include "actor.h"
 #include "game/data.h"
 #include "game/sound.h"

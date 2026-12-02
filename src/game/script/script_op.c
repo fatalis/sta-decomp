@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/script.h"
 #include "sdk/string.h"
 /* a view of ScrVar, not merged */

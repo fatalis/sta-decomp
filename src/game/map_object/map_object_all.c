@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/core.h"
 #include "game/effect.h"
 #include "game/collision.h"

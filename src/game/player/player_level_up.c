@@ -1,5 +1,3 @@
-#include "m2c.h"
-
 #include "game/sound.h"
 
 void Player_PlayLevelUpSe(s32 arg0) {

@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/script.h"
 
 typedef struct {

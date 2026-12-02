@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/collision_mesh.h"
 #include "game/collision.h"
 #include "game/core.h"

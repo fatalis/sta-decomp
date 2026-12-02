@@ -1,6 +1,5 @@
 #include "game/map.h"
 #include "game/enemy.h"
-#include "m2c.h"
 #include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/math.h"

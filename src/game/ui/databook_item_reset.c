@@ -1,6 +1,5 @@
 #include "game/item.h"
 #include "game/player.h"
-#include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"

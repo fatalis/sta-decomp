@@ -1,6 +1,5 @@
 #include "game/texture.h"
 #include "game/core.h"
-#include "m2c.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/string.h"

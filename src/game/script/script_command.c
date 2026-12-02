@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c.h"
 #include "game/script.h"
 
 typedef ScrVal Val;

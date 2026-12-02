@@ -1,5 +1,4 @@
 #include "actor.h"
-#include "m2c.h"
 #include "common.h"
 #include "game/math.h"
 #include "obj3d.h"

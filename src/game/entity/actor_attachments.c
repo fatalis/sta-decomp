@@ -1,7 +1,6 @@
 #include "game/map.h"
 #include "actor.h"
 #include "common.h"
-#include "m2c.h"
 #include "game/entity.h"
 #include "game/mdl.h"
 #include "game/enemy.h"

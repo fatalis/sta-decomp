@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/effect.h"
 #include "game/map_object.h"
 #include "game/data.h"

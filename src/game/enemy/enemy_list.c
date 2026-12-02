@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "common.h"
 #include "actor.h"
 #include "game/core.h"

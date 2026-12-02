@@ -1,7 +1,6 @@
 #include "game/texture.h"
 #include "common.h"
 #include "game/math.h"
-#include "m2c.h"
 #include "game/effect.h"
 #include "game/fx.h"
 #include "game/data.h"

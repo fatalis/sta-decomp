@@ -1,5 +1,4 @@
 #include "game/map.h"
-#include "m2c.h"
 #include "game/map_object.h"
 
 MapObjArea *MapObj_Find(s32 id) {

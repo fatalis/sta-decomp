@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"

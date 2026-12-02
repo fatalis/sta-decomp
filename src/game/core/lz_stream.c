@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/core.h"
 
 s32 Lz_StreamStep(LzStream *c, s32 n) {

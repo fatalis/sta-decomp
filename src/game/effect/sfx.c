@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "actor.h"
 #include "game/data.h"
 #include "game/effect.h"

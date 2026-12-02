@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/data.h"

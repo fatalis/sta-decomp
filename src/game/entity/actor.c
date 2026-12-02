@@ -1,5 +1,4 @@
 #include "game/map.h"
-#include "m2c.h"
 #include "game/effect.h"
 #include "game/input.h"
 #include "game/math.h"

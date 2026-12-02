@@ -1,5 +1,4 @@
 #include "common.h"
-#include "m2c.h"
 #include "game/ui.h"
 #include "game/player.h"
 #include "game/data.h"

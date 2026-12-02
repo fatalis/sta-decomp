@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/core.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"

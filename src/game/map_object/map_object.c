@@ -12,7 +12,6 @@
 #include "game/map_object.h"
 #include "game/math.h"
 #include "game/core.h"
-#include "m2c.h"
 #include "sdk/math.h"
 #include "game/save.h"
 #include "game/player.h"

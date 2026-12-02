@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/item.h"
 #include "sdk/string.h"
 

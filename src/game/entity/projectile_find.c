@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
 #include "game/collision.h"

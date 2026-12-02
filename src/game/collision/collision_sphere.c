@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/collision.h"

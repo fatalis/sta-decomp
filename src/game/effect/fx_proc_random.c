@@ -1,4 +1,3 @@
-#include "m2c.h"
 #include "game/effect.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
