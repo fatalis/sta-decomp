@@ -23,7 +23,7 @@ typedef union {
 } Q2;
 
 /* The area being streamed in, as Map_StreamGetResult reports it: state is the request state
-   (Task_KillWrap). */
+   (Res_GetState). */
 typedef struct {
     sceVu0FVECTOR unk_00;
     s32 area_id;

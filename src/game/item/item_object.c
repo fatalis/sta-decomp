@@ -139,12 +139,12 @@ void ItemMdl_Update(void) {
                 Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B78[0]);
         item_object_bss_004B4B84[0] = 0;
         item_object_bss_004B4B7C[0] = 0;
-        item_object_bss_004B4B74[0] = Task_SetPriorityWrap(buf2, 0x102, load_buf_00270F40);
-        item_object_bss_004B4B7C[0] = Obj_FreeTimer(item_object_bss_004B4B74[0]);
+        item_object_bss_004B4B74[0] = Res_StartRead(buf2, 0x102, load_buf_00270F40);
+        item_object_bss_004B4B7C[0] = Res_LzDone(item_object_bss_004B4B74[0]);
         Task_FlushWrap(item_object_bss_004B4B74[0], 0);
         item_object_sbss_00202288->unk_A8.f.b1 = 1;
     }
-    switch ((u8)Task_KillWrap(item_object_bss_004B4B74[0])) {
+    switch ((u8)Res_GetState(item_object_bss_004B4B74[0])) {
     case 0:
         break;
     case 5:
@@ -169,11 +169,11 @@ void ItemMdl_Update(void) {
         }
         p = *item_object_bss_004B4B80[0];
         if (item_object_bss_004B4B88[0] == 0) {
-            if (Obj_SetTimerEx(item_object_bss_004B4B74[0], p, p, item_object_bss_004B4B78[0])) {
+            if (Res_LzInit(item_object_bss_004B4B74[0], p, p, item_object_bss_004B4B78[0])) {
                 item_object_bss_004B4B88[0] = 1;
             }
         }
-        if (item_object_bss_004B4B88[0] != 0 && Obj_SetTimer(item_object_bss_004B4B74[0], 8) != 0) {
+        if (item_object_bss_004B4B88[0] != 0 && Res_LzStep(item_object_bss_004B4B74[0], 8) != 0) {
             break;
         }
         item_object_bss_004B4B88[0] = 0;
@@ -536,7 +536,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
             }
             if (o->alpha < 1.0f) {
                 memcpy(&buf2, v, sizeof(MdlLights));
-                Mtx_ScaleRotation(&buf2, o->alpha);
+                Mdl_ScaleLightAlpha(&buf2, o->alpha);
                 Mdl_DrawLit(r, &buf2, &res->center, &r->bones[1].m, 0, 2, 1);
             } else {
                 Mdl_DrawLitWrap(r, v, &res->center, &r->bones[1].m, 0, 2);

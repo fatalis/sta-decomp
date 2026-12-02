@@ -447,7 +447,7 @@ s32 Movie_Update(s32 arg0) {
             ui_anim_sbss_0020203C = 0;
             break;
         }
-        SaveSys_GetResult(&s);
+        SaveSys_GetRequest(&s);
         if (s == 2) {
             r = 0;
         } else if (s == 0) {

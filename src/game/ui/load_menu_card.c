@@ -42,7 +42,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         }
         break;
     case 1:
-        SaveSys_GetResult(&r);
+        SaveSys_GetRequest(&r);
         if (r == 0) {
             load_menu_bss_004A1188[0]++;
         }
@@ -60,7 +60,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         if (!((buf.v[0] != 0) | (buf.v[1] != 0) | (buf.v[2] != 0) | (buf.v[3] != 0) |
                     (buf.v[4] != 0) | (buf.v[5] != 0) | (buf.v[6] != 0) | (buf.v[7] != 0) |
                     (buf.v[8] != 0) | (buf.v[9] != 0) | (buf.v[10] != 0)) &&
-                SaveSys_GetCurSlotState() < 0x6F) {
+                SaveSys_GetCurFreeClusters() < 0x6F) {
             MenuProc_Set(&load_menu_bss_004A1150, idx + 0x85, 2, LoadMenu_CheckCardB, 0, 0.9f);
             D_004A1168[0] = -20.0f;
             MenuProc_Run(&load_menu_bss_004A1150);
@@ -86,7 +86,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
     case 3:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&r);
+            SaveSys_GetRequest(&r);
         } while (r == 2);
         if (r == 0) {
             load_menu_bss_004A1188[0]++;
@@ -116,7 +116,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
     case 5:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&r);
+            SaveSys_GetRequest(&r);
         } while (r == 2);
         if (r == 0) {
             load_menu_bss_004A1188[0]++;

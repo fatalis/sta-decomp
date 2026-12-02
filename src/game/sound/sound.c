@@ -223,11 +223,11 @@ void Snd_SetStreamId(s32 arg0) {
     snd_state_0022EBC0.unk_50 = arg0;
 }
 
-void Snd_SetStreamParamF064(s32 arg0, s32 unused1) {
+void Snd_SetBank2Offset(s32 arg0, s32 unused1) {
     snd_bank_load_0022F040[2].offset = arg0;
 }
 
-void Snd_SetStreamParamF054(s32 arg0, s32 unused1) {
+void Snd_SetBank1Offset(s32 arg0, s32 unused1) {
     snd_bank_load_0022F040[1].offset = arg0;
 }
 

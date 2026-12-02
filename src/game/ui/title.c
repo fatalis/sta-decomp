@@ -148,16 +148,16 @@ void Title_LoadGame(MenuEvent *p) {
             go();
         } else if (title_sbss_00202240 || title_sbss_00202244) {
             go();
-        } else if ((!SaveSys_GetCardKind(0) && SaveSys_GetSlotState(0) > 0x6E) ||
-                   (!SaveSys_GetCardKind(1) && SaveSys_GetSlotState(1) > 0x6E)) {
+        } else if ((!SaveSys_GetCardKind(0) && SaveSys_GetFreeClusters(0) > 0x6E) ||
+                   (!SaveSys_GetCardKind(1) && SaveSys_GetFreeClusters(1) > 0x6E)) {
             go();
         } else {
             title_sdata_00201D94 = 0x7D;
             title_sdata_00201D98 = -20.0f;
-            if (!SaveSys_GetCardKind(1) && SaveSys_GetSlotState(1) < 0x6F) {
+            if (!SaveSys_GetCardKind(1) && SaveSys_GetFreeClusters(1) < 0x6F) {
                 title_sdata_00201D94 = 0x84;
             }
-            if (!SaveSys_GetCardKind(0) && SaveSys_GetSlotState(0) < 0x6F) {
+            if (!SaveSys_GetCardKind(0) && SaveSys_GetFreeClusters(0) < 0x6F) {
                 if (title_sdata_00201D94 == 0x84) {
                     title_sdata_00201D94 = 0x87;
                     title_sdata_00201D98 = -35.0f;
@@ -198,7 +198,7 @@ void Title_LoadGame(MenuEvent *p) {
         title_sbss_0020223C = 0x63;
         break;
     case 0x1F:
-        SaveSys_GetResult(&r);
+        SaveSys_GetRequest(&r);
         if (r == 0) {
             Save_ParseOptions((s32)Menu_GetStateBuf(1));
             title_sbss_0020223C = 0x63;
@@ -507,7 +507,7 @@ static s32 Title_CheckSaveData(void) {
         }
         break;
     case 3:
-        SaveSys_GetResult(&s);
+        SaveSys_GetRequest(&s);
         if (s == 2) {
             r = 0;
         } else if (s == 0) {
@@ -545,7 +545,7 @@ static s32 Title_CheckSaveData(void) {
         }
         break;
     case 5:
-        SaveSys_GetResult(&s);
+        SaveSys_GetRequest(&s);
         if (s == 0) {
             any = 0;
             for (i = 0; i < 7; i++) {

@@ -33,7 +33,7 @@ void MapSe_LoadTask(void) {
     }
     if (*map_se_load_bss_004BC2D0 != -1) {
         if (*map_se_load_bss_004BC2E0 != 0) {
-            if ((u8)Task_KillWrap(*map_se_load_bss_004BC2E0)) {
+            if ((u8)Res_GetState(*map_se_load_bss_004BC2E0)) {
                 Task_AddWrap(*map_se_load_bss_004BC2E0);
             } else {
                 Task_RunWrap(*map_se_load_bss_004BC2E0);
@@ -50,7 +50,7 @@ void MapSe_LoadTask(void) {
             File_Close(h);
             *map_se_load_bss_004BC2E4 = sz;
             *map_se_load_bss_004BC2E8 = 0;
-            *map_se_load_bss_004BC2E0 = Task_SetPriorityWrap(buf, 0x101, load_buf_00270F40);
+            *map_se_load_bss_004BC2E0 = Res_StartRead(buf, 0x101, load_buf_00270F40);
             if (*map_se_load_bss_004BC2E0 == 0) {
                 if (*map_se_load_bss_004BC2E0 != 0) {
                     Task_AddWrap(*map_se_load_bss_004BC2E0);
@@ -66,7 +66,7 @@ void MapSe_LoadTask(void) {
             Task_FlushWrap(*map_se_load_bss_004BC2E0, 0);
         }
     } else if (*map_se_load_bss_004BC2D4 != -1) {
-        switch ((u8)Task_KillWrap(*map_se_load_bss_004BC2E0)) {
+        switch ((u8)Res_GetState(*map_se_load_bss_004BC2E0)) {
         case 0:
             break;
         case 5:

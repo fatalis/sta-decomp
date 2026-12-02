@@ -37,14 +37,14 @@ void ImageLoader_Update(void) {
                 e->size = File_GetBufSize(h);
                 File_Close(h);
             }
-            e->task = Task_SetPriorityWrap(e->name, 0xFE, load_buf_00270F40);
+            e->task = Res_StartRead(e->name, 0xFE, load_buf_00270F40);
             e->block = Pool_Alloc(map_se_stream_sbss_002023B0, e->size);
             Task_FlushWrap(e->task, 0);
             e->loaded = 0;
             s->loading = 1;
             return;
         }
-        switch ((u8)Task_KillWrap(e->task)) {
+        switch ((u8)Res_GetState(e->task)) {
         case 0:
             break;
         case 5:
@@ -147,10 +147,10 @@ void MapSe_BindBank(StamChunk *a0, s32 a1) {
                 for (j = 0; j < c->child_count; j++) {
                     switch (d->tag) {
                     case 0x61444E53:
-                        Snd_SetStreamParamF054((u8 *)d - (u8 *)a1, 0);
+                        Snd_SetBank1Offset((u8 *)d - (u8 *)a1, 0);
                         break;
                     case 0x62444E53:
-                        Snd_SetStreamParamF064((u8 *)d - (u8 *)a1, 0);
+                        Snd_SetBank2Offset((u8 *)d - (u8 *)a1, 0);
                         break;
                     }
                     d = (StamChunk *)((u8 *)d + d->size);

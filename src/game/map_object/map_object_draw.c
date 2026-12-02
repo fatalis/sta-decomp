@@ -102,13 +102,13 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
         if (c->flags.f.b5) {
             s3->lights = *src;
             if (b->alpha < 1.0f) {
-                Mtx_ScaleRotation(&s3->lights, b->alpha);
+                Mdl_ScaleLightAlpha(&s3->lights, b->alpha);
             }
             Mdl_DrawLitWrap(s3, NULL, &v2, &s3->bones[1].m, 0, 2);
         } else {
             if (b->alpha < 1.0f) {
                 memcpy(&buf, src, 0xA0);
-                Mtx_ScaleRotation(&buf, b->alpha);
+                Mdl_ScaleLightAlpha(&buf, b->alpha);
                 src = &buf;
             }
             Mdl_DrawLitWrap(s3, src, &v2, &s3->bones[1].m, 0xC, 0);

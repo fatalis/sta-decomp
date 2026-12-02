@@ -5,7 +5,7 @@
 ResTask res_tasks[8];
 
 void Task_InitAll(void) {
-    ResIo io = { Res_Open, Res_Read, Res_Free, Res_ReleaseHandle };
+    ResIo io = { Res_Open, Res_Read, Res_Free, Res_WaitRead };
     s32 i;
 
     for (i = 7; i >= 0; i--) {

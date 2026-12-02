@@ -43,7 +43,7 @@ void SaveMenu_Load(MenuEvent *ev) {
         }
         break;
     case 1:
-        SaveSys_GetResult(&s);
+        SaveSys_GetRequest(&s);
         if (s == 0) {
             option_bss_004A1058[0]++;
         }
@@ -77,7 +77,7 @@ void SaveMenu_Load(MenuEvent *ev) {
     case 3:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             option_bss_004A1058[0]++;
@@ -100,7 +100,7 @@ void SaveMenu_Load(MenuEvent *ev) {
     case 5:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             option_bss_004A1058[0]++;

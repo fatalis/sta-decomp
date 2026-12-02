@@ -22,11 +22,11 @@ void Task_RemoveWrap(s32 handle) {
     Task_Remove((ResTask *)handle);
 }
 
-s32 Task_KillWrap(s32 handle) {
+s32 Res_GetState(s32 handle) {
     return Task_GetState((ResTask *)handle);
 }
 
-s32 Task_SetPriorityWrap(s8 *name, s16 priority, void *buf) {
+s32 Res_StartRead(s8 *name, s16 priority, void *buf) {
     return (s32)Task_Find(name, priority, buf);
 }
 

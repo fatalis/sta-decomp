@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 131 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 245 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1139 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 258 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
+| 0 | best guess from shape and callees | 1125 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -189,6 +189,20 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00129EE0` | `RenderState_Init` -> `Mdl_InitMaterial`, 0 -> 2 | clears a 0x40 MdlMaterial and gives it the default values (0x1000 in its sixteen halfwords, ALPHA fields 0/1/2/1 with FIX 0x80, no texture, no sprite); Game_StartSession fills mdl_override_material with it |
 | 2026-12-01 | `0018AEA0` | `Msg_SetParam` -> `Msg_SetPool`, 0 -> 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
 | 2026-12-01 | `00189F00` | `Camera_SetShake` -> `Menu_SetOverlayColor`, 0 -> 2 | copies four floats into the colour Menu_Draw halves into a full-screen sprite drawn over the frame while the fourth (alpha) is positive; its one caller passes black with an alpha |
+| 2026-12-01 | `0014DB00` | `Task_SetPriorityWrap` -> `Res_StartRead`, 0 -> 2 | returns Task_Find(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
+| 2026-12-01 | `0014DAF0` | `Task_KillWrap` -> `Res_GetState`, 0 -> 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
+| 2026-12-01 | `0014DA70` | `Obj_FreeTimer` -> `Res_LzDone`, 0 -> 2 | returns Lz_StreamDone(&handle->lz) for a read-queue handle; no object or timer involved |
+| 2026-12-01 | `0014DA90` | `Obj_SetTimerEx` -> `Res_LzInit`, 0 -> 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
+| 2026-12-01 | `0014DA80` | `Obj_SetTimer` -> `Res_LzStep`, 0 -> 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
+| 2026-12-01 | `0014DC00` | `Res_ReleaseHandle` -> `Res_WaitRead`, 0 -> 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
+| 2026-12-01 | `0015CC40` | `Mtx_ScaleRotation` -> `Mdl_ScaleLightAlpha`, 0 -> 2 | multiplies the alpha (w) of the five colours of an MdlLights (col[0..3], unk_90) by a factor; every caller passes a light set, no matrix |
+| 2026-12-01 | `0015CC80` | `Mtx_LerpRows` -> `Mdl_LerpLightColors`, 0 -> 2 | lerps the five colours of an MdlLights (col[0..3], unk_90) towards a colour, keeping each alpha |
+| 2026-12-01 | `001B76C0` | `MapObj_GetNodeFlags` -> `MapObj_FindNode`, 0 -> 2 | returns &area->nodes[entry->node_index] for the entry of area a whose id % 100 is k (NULL when there is none): the node, not flags |
+| 2026-12-01 | `001E6040` | `SaveSys_GetSlotState` -> `SaveSys_GetFreeClusters`, 0 -> 2 | returns save_cards[port].free_clusters (Mc_GetFreeClusters' result), not a slot state |
+| 2026-12-01 | `001E6060` | `SaveSys_GetCurSlotState` -> `SaveSys_GetCurFreeClusters`, 0 -> 2 | returns save_cards[current port].free_clusters |
+| 2026-12-01 | `001E6080` | `SaveSys_GetResult` -> `SaveSys_GetRequest`, 0 -> 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
+| 2026-12-01 | `0012C7B0` | `Snd_SetStreamParamF054` -> `Snd_SetBank1Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[1].offset (the image loader passes the offset of a bank inside the loaded file) |
+| 2026-12-01 | `0012C7A0` | `Snd_SetStreamParamF064` -> `Snd_SetBank2Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[2].offset |
 
 ## Functions
 
@@ -246,8 +260,8 @@ A certainty change without a rename is logged the same way.
 | `0012C720` | Snd_SetSeVolume | 1 |  |
 | `0012C730` | Snd_SetBgmVolume | 1 |  |
 | `0012C790` | Snd_SetStreamId | 0 |  |
-| `0012C7A0` | Snd_SetStreamParamF064 | 0 |  |
-| `0012C7B0` | Snd_SetStreamParamF054 | 0 |  |
+| `0012C7A0` | Snd_SetBank2Offset | 2 | stores its argument as snd_bank_load_0022F040[2].offset |
+| `0012C7B0` | Snd_SetBank1Offset | 2 | stores its argument as snd_bank_load_0022F040[1].offset (the image loader passes the offset of a bank inside the loaded file) |
 | `0012C7C0` | Snd_UpdateBgm | 0 |  |
 | `0012D650` | Snd_Update | 1 |  |
 | `0012DA60` | Snd_SetOutputMode | 1 |  |
@@ -757,19 +771,19 @@ A certainty change without a rename is logged the same way.
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |
 | `0014DA30` | FxProc_InitAtOrigin | 0 |  |
-| `0014DA70` | Obj_FreeTimer | 0 |  |
-| `0014DA80` | Obj_SetTimer | 0 |  |
-| `0014DA90` | Obj_SetTimerEx | 0 |  |
+| `0014DA70` | Res_LzDone | 2 | returns Lz_StreamDone(&handle->lz) for a read-queue handle; no object or timer involved |
+| `0014DA80` | Res_LzStep | 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
+| `0014DA90` | Res_LzInit | 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
 | `0014DAA0` | Task_InitWrap | 0 |  |
 | `0014DAB0` | Task_RunWrap | 0 |  |
 | `0014DAC0` | Task_FlushWrap | 0 |  |
 | `0014DAD0` | Task_AddWrap | 0 |  |
 | `0014DAE0` | Task_RemoveWrap | 0 |  |
-| `0014DAF0` | Task_KillWrap | 0 |  |
-| `0014DB00` | Task_SetPriorityWrap | 0 |  |
+| `0014DAF0` | Res_GetState | 2 | returns Task_GetState(handle): the read request's state (the queue's when the handle is NULL); it kills nothing |
+| `0014DB00` | Res_StartRead | 2 | returns Task_Find(name, priority, buf): a free ResTask of the read queue, opened on the file and set to request 2 (read), as the handle; it sets no priority of a task |
 | `0014DB10` | Task_Register | 0 |  |
 | `0014DB60` | Task_InitAll | 1 |  |
-| `0014DC00` | Res_ReleaseHandle | 0 |  |
+| `0014DC00` | Res_WaitRead | 2 | returns File_WaitRead(task->file, 0): polls whether the task's file read is still running; releases nothing |
 | `0014DC10` | Res_Free | 0 |  |
 | `0014DC50` | Res_Read | 1 |  |
 | `0014DC70` | Res_Open | 0 |  |
@@ -902,8 +916,8 @@ A certainty change without a rename is logged the same way.
 | `0015C9E0` | Frame_IncCounter | 1 |  |
 | `0015C9F0` | Iop_LoadModulesFromArc | 2 |  |
 | `0015CB50` | Iop_Reboot | 3 |  |
-| `0015CC40` | Mtx_ScaleRotation | 0 |  |
-| `0015CC80` | Mtx_LerpRows | 0 |  |
+| `0015CC40` | Mdl_ScaleLightAlpha | 2 | multiplies the alpha (w) of the five colours of an MdlLights (col[0..3], unk_90) by a factor; every caller passes a light set, no matrix |
+| `0015CC80` | Mdl_LerpLightColors | 2 | lerps the five colours of an MdlLights (col[0..3], unk_90) towards a colour, keeping each alpha |
 | `0015CD30` | Fog_BuildPlanes | 0 |  |
 | `0015D300` | Fog_UpdatePlanes | 0 |  |
 | `0015D580` | Glow_Get | 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
@@ -1820,7 +1834,7 @@ A certainty change without a rename is logged the same way.
 | `001B7470` | Map_SetPools | 0 |  |
 | `001B7480` | MapObj_GetAnimFrame | 1 |  |
 | `001B7610` | MapObj_GetAnimFrameB | 1 |  |
-| `001B76C0` | MapObj_GetNodeFlags | 0 |  |
+| `001B76C0` | MapObj_FindNode | 2 | returns &area->nodes[entry->node_index] for the entry of area a whose id % 100 is k (NULL when there is none): the node, not flags |
 | `001B77A0` | MapObj_FindEntry | 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 | `001B7840` | MapObj_GetNodeIndex | 0 |  |
 | `001B78D0` | MapObj_SetNodeMatrix | 0 |  |
@@ -2349,9 +2363,9 @@ A certainty change without a rename is logged the same way.
 | `001E5E40` | Sjis_IsLead | 1 |  |
 | `001E5E80` | SaveSys_GetSlotCount | 0 |  |
 | `001E5F30` | SaveSys_StartRead | 0 |  |
-| `001E6040` | SaveSys_GetSlotState | 0 |  |
-| `001E6060` | SaveSys_GetCurSlotState | 0 |  |
-| `001E6080` | SaveSys_GetResult | 0 |  |
+| `001E6040` | SaveSys_GetFreeClusters | 2 | returns save_cards[port].free_clusters (Mc_GetFreeClusters' result), not a slot state |
+| `001E6060` | SaveSys_GetCurFreeClusters | 2 | returns save_cards[current port].free_clusters |
+| `001E6080` | SaveSys_GetRequest | 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
 | `001E60C0` | SaveSys_GetCardKind | 0 |  |
 | `001E6110` | SaveSys_IsCardReady | 0 |  |
 | `001E6170` | SaveSys_StartWrite | 0 |  |

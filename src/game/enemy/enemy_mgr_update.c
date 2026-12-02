@@ -97,12 +97,12 @@ void EnemyMgr_Update(void) {
         CURRENT_ENTRY.fileOffset = 0;
         task = (s32 *)(enemy_manager_bss_004A43B8 +
                        *(volatile s32 *)&enemy_mgr_update_sdata_00201DA8 * sizeof(EnemyDataEntry));
-        *task = Task_SetPriorityWrap(path, 0x101, load_buf_00270F40);
-        CURRENT_ENTRY.fileOffset = Obj_FreeTimer(*task);
+        *task = Res_StartRead(path, 0x101, load_buf_00270F40);
+        CURRENT_ENTRY.fileOffset = Res_LzDone(*task);
         Task_FlushWrap(CURRENT_ENTRY.task, 0);
         return;
     }
-    switch ((u8)Task_KillWrap(CURRENT_ENTRY.task)) {
+    switch ((u8)Res_GetState(CURRENT_ENTRY.task)) {
     case 0:
         break;
     case 5: {
@@ -135,11 +135,11 @@ void EnemyMgr_Update(void) {
             break;
         }
         destination = *CURRENT_ENTRY.dataHandle;
-        if (CURRENT_ENTRY.transferPending == 0 && Obj_SetTimerEx(CURRENT_ENTRY.task, destination,
-                                                          destination, CURRENT_ENTRY.fileSize)) {
+        if (CURRENT_ENTRY.transferPending == 0 &&
+                Res_LzInit(CURRENT_ENTRY.task, destination, destination, CURRENT_ENTRY.fileSize)) {
             CURRENT_ENTRY.transferPending = 1;
         }
-        if (CURRENT_ENTRY.transferPending != 0 && Obj_SetTimer(CURRENT_ENTRY.task, 4)) {
+        if (CURRENT_ENTRY.transferPending != 0 && Res_LzStep(CURRENT_ENTRY.task, 4)) {
             break;
         }
         {

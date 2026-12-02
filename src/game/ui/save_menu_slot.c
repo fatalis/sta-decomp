@@ -385,7 +385,7 @@ static void SaveMenu_Save(MenuEvent *o) {
         }
         break;
     case 1:
-        SaveSys_GetResult(&st);
+        SaveSys_GetRequest(&st);
         if (st == 0) {
             save_menu_slot_bss_004A0FF8[0]++;
         }
@@ -424,7 +424,7 @@ static void SaveMenu_Save(MenuEvent *o) {
     case 3:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&st);
+            SaveSys_GetRequest(&st);
         } while (st == 2);
         if (st == 0) {
             save_menu_slot_bss_004A0FF8[0]++;
@@ -446,7 +446,7 @@ static void SaveMenu_Save(MenuEvent *o) {
     case 5:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&st);
+            SaveSys_GetRequest(&st);
         } while (st == 2);
         if (st == 0) {
             if (diff(&s0->slots[save_menu_slot_bss_004A0FF0[0]], &s1->player.summary)) {

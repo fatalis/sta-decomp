@@ -396,7 +396,7 @@ f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2) {
     return 0.0f;
 }
 
-static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
+static inline MapObjEntry *find_MapObj_FindNode(s32 a0, s32 a1) {
     s32 i;
     u16 n;
     MapObjEntry *q;
@@ -423,12 +423,12 @@ static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
     return NULL;
 }
 
-MapObjNode *MapObj_GetNodeFlags(s32 a0, s32 a1) {
+MapObjNode *MapObj_FindNode(s32 a0, s32 a1) {
     MapObjArea *s;
     MapObjEntry *r;
 
     s = MapObj_Find(a0);
-    r = find_MapObj_GetNodeFlags(a0, a1);
+    r = find_MapObj_FindNode(a0, a1);
     if (s == NULL || r == NULL) {
         return 0;
     }

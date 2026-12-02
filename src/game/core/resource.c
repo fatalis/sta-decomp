@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/core.h"
 
-s32 Res_ReleaseHandle(ResTask *o) {
+s32 Res_WaitRead(ResTask *o) {
     return File_WaitRead(o->file, 0);
 }
 

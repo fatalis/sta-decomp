@@ -56,7 +56,7 @@ void Map_StreamUpdate(void) {
     }
     if (map_bss_004B4BB0[0] != -1) {
         if (map_bss_004B4BC0[0] != 0) {
-            if ((u8)Task_KillWrap(map_bss_004B4BC0[0])) {
+            if ((u8)Res_GetState(map_bss_004B4BC0[0])) {
                 Task_AddWrap(map_bss_004B4BC0[0]);
             } else {
                 Task_RunWrap(map_bss_004B4BC0[0]);
@@ -76,12 +76,12 @@ void Map_StreamUpdate(void) {
         Map_GetFile(map_bss_004B4BB4[0], buf, map_bss_004B4BC8);
         map_bss_004B4BC4[0] = (s32)Map_AllocAreaBuf(map_bss_004B4BB4[0]);
         map_bss_004B4BCC[0] = 0;
-        map_bss_004B4BC0[0] = Task_SetPriorityWrap(buf, 0x100, load_buf_00270F40);
-        map_bss_004B4BCC[0] = Obj_FreeTimer(map_bss_004B4BC0[0]);
+        map_bss_004B4BC0[0] = Res_StartRead(buf, 0x100, load_buf_00270F40);
+        map_bss_004B4BCC[0] = Res_LzDone(map_bss_004B4BC0[0]);
         D_004B4BBE[0] = 0;
         Task_FlushWrap(map_bss_004B4BC0[0], 0);
     } else if (map_bss_004B4BB4[0] != -1) {
-        switch ((u8)Task_KillWrap(map_bss_004B4BC0[0])) {
+        switch ((u8)Res_GetState(map_bss_004B4BC0[0])) {
         case 0:
             break;
         case 5:
@@ -108,12 +108,12 @@ void Map_StreamUpdate(void) {
             if (map_bss_004B4BBC[0] == 0) {
                 x = **(u8 ***)(*(s32 *)map_bss_004B4BC4[0] + 0x24);
                 if (D_004B4BBE[0] == 0) {
-                    if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
+                    if (Res_LzInit(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
                         D_004B4BBE[0] = 1;
                     }
                 }
                 if (D_004B4BBE[0]) {
-                    if (Obj_SetTimer(map_bss_004B4BC0[0], 2)) {
+                    if (Res_LzStep(map_bss_004B4BC0[0], 2)) {
                         break;
                     }
                 }
@@ -164,7 +164,7 @@ static inline s32 status(void) {
     s32 r = 0;
 
     if (map_bss_004B4BC0[0] != 0) {
-        r = Task_KillWrap(map_bss_004B4BC0[0]);
+        r = Res_GetState(map_bss_004B4BC0[0]);
     }
     return r;
 }
@@ -181,12 +181,12 @@ void Map_StreamStart(void) {
         } else if (map_bss_004B4BBC[0] == 0) {
             x = **(u8 ***)(*(s8 **)map_bss_004B4BC4[0] + 0x24);
             if (D_004B4BBE[0] == 0) {
-                if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
+                if (Res_LzInit(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
                     D_004B4BBE[0] = 1;
                 }
             }
             if (D_004B4BBE[0]) {
-                while (Obj_SetTimer(map_bss_004B4BC0[0], 2)) {
+                while (Res_LzStep(map_bss_004B4BC0[0], 2)) {
                 }
             }
             Map_LoadTextures(map_bss_004B4BC4[0]);
@@ -203,7 +203,7 @@ s32 Map_StreamGetResult(MapStreamResult *o) {
     s32 r = 0;
 
     if (((View_Map_StreamGetResult *)map_bss_004B4B90)->h) {
-        r = Task_KillWrap(((View_Map_StreamGetResult *)map_bss_004B4B90)->h);
+        r = Res_GetState(((View_Map_StreamGetResult *)map_bss_004B4B90)->h);
     }
     if (o) {
         sceVu0CopyVector(o->unk_00, ((View_Map_StreamGetResult *)map_bss_004B4B90)->v);

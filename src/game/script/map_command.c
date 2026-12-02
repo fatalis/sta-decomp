@@ -163,7 +163,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
     switch (q->x0) {
     case 0:
         f = q->x1C;
-        if (lt(f, MapObj_GetNodeFlags(q->x8, q->x4)->unk_0E)) {
+        if (lt(f, MapObj_FindNode(q->x8, q->x4)->unk_0E)) {
             r = chk(q->x8, q->x4, 2, 0xC8);
         }
         break;

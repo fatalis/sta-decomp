@@ -619,7 +619,7 @@ void Enemy_Draw(Actor *o) {
         cv.x *= enemy_list_sdata_00201DAC;
         cv.y *= enemy_list_sdata_00201DAC;
         cv.z *= enemy_list_sdata_00201DAC;
-        Mtx_LerpRows(&r->lights, &cv, 1.0f);
+        Mdl_LerpLightColors(&r->lights, &cv, 1.0f);
         enemy_list_sdata_00201DAC -= 0.05f;
         if (enemy_list_sdata_00201DAC < 0.0f) {
             enemy_list_sdata_00201DAC = 1.0f;
@@ -627,7 +627,7 @@ void Enemy_Draw(Actor *o) {
         Enemy_Clear5B7b7(o);
     }
     f = Enemy_CalcSpeedScale(o);
-    Mtx_ScaleRotation(&r->lights, f);
+    Mdl_ScaleLightAlpha(&r->lights, f);
     if (f < 1.0f) {
         fl = 1;
     }

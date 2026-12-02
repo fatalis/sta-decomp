@@ -331,10 +331,10 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
         switch (buf.arr[load_menu_bss_004A1120[0]]) {
         case 2:
             if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
-                c = (u32)SaveSys_GetCurSlotState() < 0x24;
+                c = (u32)SaveSys_GetCurFreeClusters() < 0x24;
                 k = 0x89;
             } else {
-                c = SaveSys_GetCurSlotState() < 0x6F;
+                c = SaveSys_GetCurFreeClusters() < 0x6F;
                 k = 0x7C;
             }
             if (c) {
@@ -352,10 +352,10 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
             break;
         case 0:
             if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
-                c = (u32)SaveSys_GetCurSlotState() < 0x24;
+                c = (u32)SaveSys_GetCurFreeClusters() < 0x24;
                 k = 0x89;
             } else {
-                c = SaveSys_GetCurSlotState() < 0x6F;
+                c = SaveSys_GetCurFreeClusters() < 0x6F;
                 k = 0x7C;
             }
             if (c) {
@@ -453,7 +453,7 @@ static void LoadMenu_Load(MenuEvent *o) {
         }
         break;
     case 1:
-        SaveSys_GetResult(&s);
+        SaveSys_GetRequest(&s);
         if (s == 0) {
             load_menu_bss_004A1128[0]++;
         }
@@ -470,7 +470,7 @@ static void LoadMenu_Load(MenuEvent *o) {
     case 3:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             load_menu_bss_004A1128[0]++;
@@ -489,7 +489,7 @@ static void LoadMenu_Load(MenuEvent *o) {
     case 5:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             load_menu_bss_004A1128[0]++;
@@ -509,7 +509,7 @@ static void LoadMenu_Load(MenuEvent *o) {
     case 7:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             load_menu_bss_004A1128[0]++;
@@ -527,7 +527,7 @@ static void LoadMenu_Load(MenuEvent *o) {
     case 9:
         do {
             SaveSys_Update();
-            SaveSys_GetResult(&s);
+            SaveSys_GetRequest(&s);
         } while (s == 2);
         if (s == 0) {
             MenuProc_Set(&D_004A10F0, 0x70, 2, LoadMenu_Retry, 0, 1.0f);
@@ -788,7 +788,7 @@ static void LoadMenu_Format(MenuEvent *ev) {
         }
         break;
     case 2:
-        SaveSys_GetResult(&r);
+        SaveSys_GetRequest(&r);
         if (r == 0) {
             MenuProc_Set(&load_menu_bss_004A1150, 0x74, 2, LoadMenu_SelectSlotB, 0, 1.0f);
             MenuProc_Run(&load_menu_bss_004A1150);

@@ -325,8 +325,8 @@ typedef struct {
 } LzStream;
 
 /* A request of the resource queue: one archive file streamed into buf (Res_Open, Res_Read,
-   Res_ReleaseHandle, Res_Free through ResIo), then unpacked by lz. Callers hold it as an s32
-   handle (Task_SetPriorityWrap). state and request take the values 0 (free) to 6; the waiting
+   Res_WaitRead, Res_Free through ResIo), then unpacked by lz. Callers hold it as an s32
+   handle (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
    request with the lowest priority is read first (Task_Schedule). */
 typedef struct ResTask {
     u8 state;
@@ -345,7 +345,7 @@ typedef struct ResTask {
 } ResTask;
 
 /* The file operations of the resource queue (Task_InitAll: Res_Open, Res_Read, Res_Free,
-   Res_ReleaseHandle). */
+   Res_WaitRead). */
 typedef struct {
     s32 (*open)(ResTask *task, s8 *name);
     s32 (*read)(ResTask *task, s32 size);
@@ -383,10 +383,10 @@ extern s32 res_poller_count;
 s32 Lz_StreamStep(LzStream *c, s32 n);
 s32 Lz_StreamInit(LzStream *a, u8 *dst, u8 *src);
 s32 Lz_StreamDone(LzStream *p);
-s32 Obj_FreeTimer(s32 handle);
-s32 Obj_SetTimer(s32 handle, s32 steps);
-s32 Obj_SetTimerEx(s32 handle, void *dst, void *src, s32 unused);
-s32 Res_ReleaseHandle(ResTask *o);
+s32 Res_LzDone(s32 handle);
+s32 Res_LzStep(s32 handle, s32 steps);
+s32 Res_LzInit(s32 handle, void *dst, void *src, s32 unused);
+s32 Res_WaitRead(ResTask *o);
 s32 Res_Free(ResTask *o);
 s32 Res_Read(ResTask *o, s32 size);
 s32 Res_Open(ResTask *o, s8 *name);
@@ -400,8 +400,8 @@ void Task_RunWrap(s32 handle);
 void Task_FlushWrap(s32 handle, s32 value);
 void Task_AddWrap(s32 handle);
 void Task_RemoveWrap(s32 handle);
-s32 Task_KillWrap(s32 handle);
-s32 Task_SetPriorityWrap(s8 *name, s16 priority, void *buf);
+s32 Res_GetState(s32 handle);
+s32 Res_StartRead(s8 *name, s16 priority, void *buf);
 void Task_Register(void (*poller)(s32));
 s32 Task_RunAll(ResTask *a);
 s32 Task_Run(ResTask *a);

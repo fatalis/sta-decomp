@@ -63,15 +63,15 @@ s32 SaveSys_StartRead(s32 arg0_in, s32 arg1_in) {
     return 0;
 }
 
-int SaveSys_GetSlotState(int index) {
+int SaveSys_GetFreeClusters(int index) {
     return save_cards[index].free_clusters;
 }
 
-int SaveSys_GetCurSlotState(void) {
+int SaveSys_GetCurFreeClusters(void) {
     return save_cards[save_system_step_sbss_002023E4].free_clusters;
 }
 
-int SaveSys_GetResult(s32 *third) {
+int SaveSys_GetRequest(s32 *third) {
     int i = save_system_step_sbss_002023E4;
 
     if (third) {

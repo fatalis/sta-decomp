@@ -165,8 +165,8 @@ s32 *SndDrv_GetRecvBuffer(void);
 void SndEmit_SpawnFromMap(struct MapObjArea *area);
 void Snd_LoadBank(void *request_in);
 void Snd_SetMasterVolume(s32 v);
-void Snd_SetStreamParamF054(s32 arg0, s32 unused1);
-void Snd_SetStreamParamF064(s32 arg0, s32 unused1);
+void Snd_SetBank1Offset(s32 arg0, s32 unused1);
+void Snd_SetBank2Offset(s32 arg0, s32 unused1);
 s16 Strm_GetParam(void);
 /* Functions the game's units call across files. */
 s32 Snd_GetStreamFlag(u32 i);
