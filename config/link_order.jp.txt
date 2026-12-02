@@ -416,7 +416,6 @@ src/game/save/save_parse.c
 src/game/core/game_flag2.c
 src/game/ui/option_mode.c
 src/game/item/item_clear.c
-src/game/data/enemy_list_sdata.c
 src/game/save/map_state.c
 src/game/player/player_stat.c
 src/game/save/save_byte.c

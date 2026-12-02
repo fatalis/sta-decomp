@@ -878,7 +878,6 @@ segments:
       - [0x101D90, .sdata, game/ui/storage_draw]
       - [0x101D94, .sdata, game/ui/title]
       - [0x101DA8, .sdata, game/enemy/enemy_list]
-      - [0x101DAC, .sdata, game/data/enemy_list_sdata]
       - [0x101DC0, .sdata, game/save/map_state]
       - [0x101E00, .sdata, game/save/save_options]
       - [0x101E20, .sdata, game/data/option_image_ptrs]

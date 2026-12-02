@@ -1084,3 +1084,11 @@ s32 enemy_list_data_001F33A0[0x100] = { (s32)Player_LoadModel, 0, 0, 0, 0, 0, 0,
 
 Vec enemy_list_data_001F37A0 = { 128.0f, 128.0f, 128.0f, 1.0f };
 s32 enemy_mgr_update_sdata_00201DA8 = -1;
+f32 enemy_list_sdata_00201DAC = 1.0f;
+
+#pragma explicit_zero_data on
+
+s32 enemy_list_sdata_00201DB0[2] = { 0, 0 };
+s32 enemy_list_sdata_00201DB8[2] = { 0, 0 };
+
+#pragma explicit_zero_data reset
