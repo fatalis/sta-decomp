@@ -365,7 +365,7 @@ void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
         }
         Tex_LoadAnimated(a0, (*o->res)->file, A, B, C);
         for (i = 0; i < o->animation_count; i++) {
-            Mdl_SetDrawFlag(*(s32 *)*A[i], (s32)o->file, 0);
+            Mdl_SetTextures(*(MdlRes **)*A[i], (MemPoolBlock *)o->file, 0);
         }
     }
     for (i = 0; i < o->entry_count; i++) {

@@ -77,14 +77,6 @@ typedef union {
 } MdlDrawFlags;
 
 typedef struct {
-    char pad[0x2C];
-    s32 v;
-    char p2[0xC];
-    unsigned char : 3;
-    unsigned char f : 1;
-} Obj_Mdl_SetDrawFlag;
-
-typedef struct {
     u16 x0, x2, x4, x6, x8;
     u8 xA, xB;
     u8 xC_0 : 3;
@@ -1646,12 +1638,9 @@ void Mdl_SetBlendMode(MdlDrawMode a) {
     }
 }
 
-void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in) {
-    Obj_Mdl_SetDrawFlag *o = (Obj_Mdl_SetDrawFlag *)o_in;
-    int f = (int)f_in;
-
-    o->v = v;
-    o->f = f;
+void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned) {
+    res->textures = textures;
+    res->b3 = owned;
 }
 
 void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_BindTexture *f) {

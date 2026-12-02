@@ -50,7 +50,7 @@ void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f);
 void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
 void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
 void Mdl_ResetBones(MdlInst **h);
-void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in);
+void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned);
 s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2);
 void Mdl_SetLayerTex(MdlInst **h, MdlDrawMode mode, s32 base, s32 n);
 s32 Mdl_SetLayerSimple(MdlDrawMode mode, s32 base);
