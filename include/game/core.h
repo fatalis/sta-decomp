@@ -189,6 +189,68 @@ typedef struct {
     s32 fd;
 } MovieStrFile;
 
+/* A decoded picture's DMA packets (ezmpeg's VoTag): status 2 while the vblank handler may show
+   it; v0 / v1 the packets that upload the picture's two fields. */
+typedef struct {
+    s32 status;
+    u8 pad_4[0x3C];
+    u8 v0[0x1AB00];
+    u8 v1[0x1AB00];
+} VoTag;
+
+/* The ring of decoded pictures (ezmpeg's VoBuf): size pictures at data, their packets at tag;
+   the decoder writes picture write, the end-of-image handler counts them down. */
+typedef struct {
+    u8 *data;
+    VoTag *tag;
+    volatile s32 write;
+    volatile s32 count;
+    s32 size;
+} VoBuf;
+
+/* The buffer Movie_Start is given: the buffers below are cut from it, 64-aligned, from cur up to
+   end. */
+typedef struct {
+    u32 base;
+    volatile u32 cur;
+    volatile u32 end;
+    u32 unk_C;
+} MovieArena;
+
+/* The buffers Movie_Start cuts from the arena. */
+typedef struct {
+    s32 idle_stack; /* Movie_IdleThread's stack */
+    s32 decode_stack; /* Movie_DecodeWrap's stack */
+    s32 mpeg_work; /* sceMpegCreate's work area */
+    s32 audio_data; /* the audio decoder's ring */
+    s32 video_data; /* the video ring's blocks */
+    s32 video_tags; /* their DMA tags */
+    s32 images; /* the decoded pictures */
+    VoTag *vo_tags; /* their packets */
+    s32 timestamps; /* the video ring's time stamps */
+    s32 unk_24;
+    MovieReadBuf *read_buf; /* the file read ring */
+    s32 unk_2C;
+} MovieBufs;
+
+/* The player's threads (Movie_IdleThread, Movie_DecodeWrap) and the file it plays. */
+typedef struct {
+    s32 decode_thread;
+    s32 idle_thread;
+    s32 unk_08;
+    MovieStrFile file;
+} MovieStream;
+
+/* Movie_Start's sound volume (0..0x3FFF) and video mode: the output mode sceGsResetGraph is given
+   and the display offset sceGsSetDefDispEnv is given. */
+typedef struct {
+    s32 volume;
+    s16 omode;
+    s16 dx;
+    s16 dy;
+    u8 pad_A[6];
+} MovieParams;
+
 /* An entry of the archive directory (ArcDir). The file is stored packed_size bytes long at sector
    (2048-byte sectors from the archive start); tag[3] is its compression as a digit ('0' none, '1'
    Lz_DecompressB, '2' Lz_Decompress); size is the unpacked size, buf_size the buffer it needs

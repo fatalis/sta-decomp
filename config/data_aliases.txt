@@ -27,22 +27,7 @@ D_0031723A = menu_bss_00317230 + 0xA;
 D_004BB114 = map_se_stream_bss_004BB110 + 0x4;
 /* menu */
 /* movie */
-D_004BDF0C = D_004BDEE0 + 0x2C;
-D_004BDEC4 = D_004BDEC0 + 0x4;
-D_004BDEC8 = D_004BDEC0 + 0x8;
-D_004BDECC = D_004BDEC0 + 0xC;
-D_004BDF18 = D_004BDEE0 + 0x38;
-D_004BDF1C = D_004BDEE0 + 0x3C;
-D_004BDF20 = D_004BDEE0 + 0x40;
-D_004BDF24 = D_004BDEE0 + 0x44;
 /* movie_bss */
-D_004BE0AC = movie_bss_004BE090 + 0x1C;
-D_004BDFF4 = movie_bss_004BDFF0 + 0x4;
-D_004BE044 = movie_bss_004BE040 + 0x4;
-D_004BE04C = movie_bss_004BE040 + 0xC;
-D_004BDF88 = movie_bss_004BDF40 + 0x48;
-D_004BDF9C = movie_bss_004BDF40 + 0x5C;
-D_004BE0D6 = movie_bss_004BE0D0 + 0x6;
 /* option_bss */
 /* pad_get_connected_bss */
 D_004AC5A2 = item_object_spawn_bss_004AC5A0 + 0x2;
@@ -234,8 +219,6 @@ gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* glow_init_bss_0030D180 */
 glow_init_bss_0030D184 = glow_init_bss_0030D180 + 0x4;
 glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
-/* D_004BDEE0 */
-D_004BDF14 = D_004BDEE0 + 0x34;
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 /* gs_packet_bss_002F1130 */
@@ -264,34 +247,6 @@ texture_find_rodata_001FB903 = texture_find_rodata_001FB900 + 0x3;
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
 equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
-/* movie_bss_004BE0D0 */
-movie_bss_004BE0D4 = movie_bss_004BE0D0 + 0x4;
-movie_bss_004BE0D8 = movie_bss_004BE0D0 + 0x8;
-/* movie_bss_004BE040 */
-movie_bss_004BE078 = movie_bss_004BE040 + 0x38;
-movie_bss_004BE07C = movie_bss_004BE040 + 0x3C;
-/* movie_bss_004BE030 */
-movie_bss_004BE034 = movie_bss_004BE030 + 0x4;
-movie_bss_004BE038 = movie_bss_004BE030 + 0x8;
-/* movie_bss_004BE020 */
-movie_bss_004BE024 = movie_bss_004BE020 + 0x4;
-movie_bss_004BE028 = movie_bss_004BE020 + 0x8;
-movie_bss_004BE02C = movie_bss_004BE020 + 0xC;
-/* movie_bss_004BE010 */
-movie_bss_004BE014 = movie_bss_004BE010 + 0x4;
-movie_bss_004BE018 = movie_bss_004BE010 + 0x8;
-movie_bss_004BE01C = movie_bss_004BE010 + 0xC;
-/* movie_bss_004BE000 */
-movie_bss_004BE004 = movie_bss_004BE000 + 0x4;
-movie_bss_004BE008 = movie_bss_004BE000 + 0x8;
-/* movie_bss_004BDF40 */
-movie_bss_004BDFC8 = movie_bss_004BDF40 + 0x88;
-/* D_004BDEE0 */
-D_004BDF28 = D_004BDEE0 + 0x48;
-movie_bss_004BDF34 = D_004BDEE0 + 0x54;
-movie_bss_004BDF38 = D_004BDEE0 + 0x58;
-/* movie_bss_004BDFE0 */
-movie_bss_004BDFE8 = movie_bss_004BDFE0 + 0x8;
 /* player_data_001F2080 */
 player_data_001F2084 = player_data_001F2080 + 0x4;
 player_data_001F208C = player_data_001F2080 + 0xC;
