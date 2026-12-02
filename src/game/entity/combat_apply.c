@@ -2,70 +2,71 @@
 
 void Enemy_Set5B3b7(Actor *, int);
 
-static inline u8 cls(f32 f) {
-    if (!(f <= 0.5f)) {
+static inline u8 Combat_ThresholdClass(f32 value) {
+    if (!(value <= 0.5f)) {
         return 2;
     }
-    if (!(f <= 0.1f)) {
+    if (!(value <= 0.1f)) {
         return 1;
     }
     return 0;
 }
 
-void Combat_ApplyHitEffect(Actor *a0, u8 a1_in, u8 *a2, u8 *a3, u8 *t0, u8 *t1) {
-    s32 a1 = (s32)a1_in;
-    u8 c;
-    s32 b;
-    u16 m;
+void Combat_ApplyHitEffect(
+        Actor *actor, u8 mode_in, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d) {
+    s32 mode = (s32)mode_in;
+    u8 flag_a;
+    s32 flag_b;
+    u16 part_mask;
 
-    b = 0;
-    c = 0;
-    m = Enemy_GetSelPartValue(a0);
-    switch (cls(Enemy_Get6BC(a0))) {
+    flag_b = 0;
+    flag_a = 0;
+    part_mask = Enemy_GetSelPartValue(actor);
+    switch (Combat_ThresholdClass(Enemy_Get6BC(actor))) {
     case 0:
-        *a2 = 0;
-        *a3 = 0;
-        c = 0;
-        *t0 = 0;
-        b = 0;
-        *t1 = 0;
+        *out_motion = 0;
+        *out_variant = 0;
+        flag_a = 0;
+        *out_c = 0;
+        flag_b = 0;
+        *out_d = 0;
         break;
     case 1:
-        if (m & 1) {
-            c = 0;
-            *a2 = 3;
-            b = 0;
-            *a3 = 0;
-            *t0 = 0;
-            *t1 = 2;
+        if (part_mask & 1) {
+            flag_a = 0;
+            *out_motion = 3;
+            flag_b = 0;
+            *out_variant = 0;
+            *out_c = 0;
+            *out_d = 2;
         }
         break;
     case 2:
-        if (m & 2) {
-            *a2 = 3;
-            *a3 = 1;
-            c = 0;
-            b = 0;
-            *t0 = 0;
-            *t1 = 3;
-        } else if (m & 4) {
-            *a2 = 3;
-            *a3 = 1;
-            c = 1;
-            b = 0;
-            *t0 = 0;
-            *t1 = 3;
-        } else if (m & 1) {
-            c = 0;
-            *a2 = 3;
-            b = 0;
-            *a3 = 0;
-            *t0 = 0;
-            *t1 = 2;
+        if (part_mask & 2) {
+            *out_motion = 3;
+            *out_variant = 1;
+            flag_a = 0;
+            flag_b = 0;
+            *out_c = 0;
+            *out_d = 3;
+        } else if (part_mask & 4) {
+            *out_motion = 3;
+            *out_variant = 1;
+            flag_a = 1;
+            flag_b = 0;
+            *out_c = 0;
+            *out_d = 3;
+        } else if (part_mask & 1) {
+            flag_a = 0;
+            *out_motion = 3;
+            flag_b = 0;
+            *out_variant = 0;
+            *out_c = 0;
+            *out_d = 2;
         }
         break;
     }
-    Enemy_SelectMotion(a0, *a2, *a3, 1);
-    Enemy_Set5B1b5(a0, c);
-    Enemy_Set5B3b7(a0, b);
+    Enemy_SelectMotion(actor, *out_motion, *out_variant, 1);
+    Enemy_Set5B1b5(actor, flag_a);
+    Enemy_Set5B3b7(actor, flag_b);
 }

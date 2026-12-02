@@ -6,59 +6,61 @@
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5) {
-    s32 a0 = (s32)a0_in;
-    s32 a1 = (s32)a1_in;
-    Actor *a2 = (Actor *)a2_in;
-    f32 *t0 = (f32 *)t0_in;
-    s32 bi, i;
-    u8 *rec;
-    u8 *e;
+s32 Proj_FindTarget(
+        void *start_in, Vec *end_in, void *target_in, s32 *out_part, Vec *out_pos_in, f32 radius) {
+    s32 start = (s32)start_in;
+    s32 end = (s32)end_in;
+    Actor *target = (Actor *)target_in;
+    f32 *out_pos = (f32 *)out_pos_in;
+    s32 best_idx, i;
+    u8 *part;
+    u8 *part_def;
     CollSegment seg;
     CollClosestPoints best;
-    Vec buf1;
+    Vec target_pos;
     CollClosestPoints cur;
-    f32 d;
+    f32 best_dist;
 
-    Seg_Init(&seg, a0_in, a1_in, unused5);
-    d = 5.0f;
-    bi = -1;
-    if (Enemy_IsBusy(a2) != 0) {
+    Seg_Init(&seg, start_in, end_in, radius);
+    best_dist = 5.0f;
+    best_idx = -1;
+    if (Enemy_IsBusy(target) != 0) {
         return 0;
     }
-    Enemy_CopyPosition(a2, &buf1);
-    if (Coll_CylinderVsSegment(&seg, &buf1, u2f(a2->def->radius), u2f(a2->def->height)) == 0) {
-        *a3 = 0;
+    Enemy_CopyPosition(target, &target_pos);
+    if (Coll_CylinderVsSegment(
+                &seg, &target_pos, u2f(target->def->radius), u2f(target->def->height)) == 0) {
+        *out_part = 0;
         return 0;
     }
-    for (i = 0; i < a2->part_count; i++) {
-        rec = &a2->parts[i];
-        e = ((u8 **)a2)[i + 0x4B4 / 4];
-        if (((ActorPartDef *)e)->unk_2D_5) {
-            if (a2->id != 0 && (e[0x2C] & 7) == 1) {
+    for (i = 0; i < target->part_count; i++) {
+        part = &target->parts[i];
+        part_def = ((u8 **)target)[i + 0x4B4 / 4];
+        if (((ActorPartDef *)part_def)->unk_2D_5) {
+            if (target->id != 0 && (part_def[0x2C] & 7) == 1) {
                 continue;
             }
-            if ((e[0x2C] & 7) == 2 && a2->id != 0) {
+            if ((part_def[0x2C] & 7) == 2 && target->id != 0) {
                 continue;
             }
-            if (Actor_IsFlag1Clear(0, a2, rec, e) != 0) {
-                Seg_ClosestPoints(&cur, &seg, rec);
-                if (cur.hit != 0 && cur.a.w < d) {
-                    d = cur.a.w;
-                    bi = i;
+            if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {
+                Seg_ClosestPoints(&cur, &seg, part);
+                if (cur.hit != 0 && cur.a.w < best_dist) {
+                    best_dist = cur.a.w;
+                    best_idx = i;
                     best = cur;
                 }
             }
         }
     }
-    if (bi != -1) {
-        *a3 = bi;
-        if (t0 != 0) {
-            sceVu0CopyVector(t0, &best);
-            t0[3] = 1.0f;
+    if (best_idx != -1) {
+        *out_part = best_idx;
+        if (out_pos != 0) {
+            sceVu0CopyVector(out_pos, &best);
+            out_pos[3] = 1.0f;
         }
         return 1;
     }
-    *a3 = 0;
+    *out_part = 0;
     return 0;
 }

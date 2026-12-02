@@ -13,7 +13,7 @@ typedef struct AttackDamage {
     union {
         struct {
             u16 damage[6]; /* Slash, Break, Pierce, Element, Solvent, Spirit */
-            f32 scale; /* Combat_RandomizeDamage multiplies physical damage by it */
+            f32 scale; /* Combat_CalcDamage multiplies physical damage by it */
         };
         Float4 head;
     };

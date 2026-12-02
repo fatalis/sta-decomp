@@ -2,60 +2,60 @@
 #include "game/player.h"
 #include "sdk/stdlib.h"
 
-s32 Combat_RandomizeDamage(AttackDamage *a0, u16 *a1, s32 a2) {
+s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic) {
     s32 i;
-    f32 s1;
-    f32 s2;
-    f32 v;
-    f32 r;
-    u8 b;
+    f32 physical;
+    f32 elemental;
+    f32 part;
+    f32 total;
+    u8 crit_chance;
 
-    s1 = 0.0f;
-    s2 = 0.0f;
+    physical = 0.0f;
+    elemental = 0.0f;
     for (i = 0; i < 3; i++) {
-        v = u2f(a0->damage[i]) * (200.0f - u2f(a1[i + 1])) / 200.0f;
-        if (v > 0.0f) {
-            s1 += v;
+        part = u2f(hit->damage[i]) * (200.0f - u2f(resist[i + 1])) / 200.0f;
+        if (part > 0.0f) {
+            physical += part;
         }
     }
     for (i = 3; i < 6; i++) {
-        v = u2f(a0->damage[i]) * (200.0f - u2f(a1[i + 2])) / 200.0f;
-        if (v > 0.0f) {
-            s2 += v;
+        part = u2f(hit->damage[i]) * (200.0f - u2f(resist[i + 2])) / 200.0f;
+        if (part > 0.0f) {
+            elemental += part;
         }
     }
-    if (a2) {
-        s1 *= 0.3f;
+    if (magic) {
+        physical *= 0.3f;
     } else {
-        s2 *= 0.3f;
+        elemental *= 0.3f;
     }
-    r = s1 + s2;
-    if (!a2) {
-        r *= a0->scale;
+    total = physical + elemental;
+    if (!magic) {
+        total *= hit->scale;
     }
-    if (Player_GetEquipEffect(0xE, &b, 1, 1)) {
-        if (rand() % 100 < b) {
-            r *= 1.5f;
+    if (Player_GetEquipEffect(0xE, &crit_chance, 1, 1)) {
+        if (rand() % 100 < crit_chance) {
+            total *= 1.5f;
         }
     }
-    return r;
+    return total;
 }
 
-s32 Combat_SumResist(u16 *a, u16 *b) {
+s32 Combat_SumDamage(u16 *damage, u16 *resist) {
     f32 sum = 0.0f;
-    f32 v;
+    f32 part;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        v = (f32)a[i] * (200.0f - (f32)b[i + 1]) / 200.0f;
-        if (v > 0.0f) {
-            sum += v;
+        part = (f32)damage[i] * (200.0f - (f32)resist[i + 1]) / 200.0f;
+        if (part > 0.0f) {
+            sum += part;
         }
     }
     for (i = 3; i < 6; i++) {
-        v = (f32)a[i] * (200.0f - (f32)b[i + 2]) / 200.0f;
-        if (v > 0.0f) {
-            sum += v;
+        part = (f32)damage[i] * (200.0f - (f32)resist[i + 2]) / 200.0f;
+        if (part > 0.0f) {
+            sum += part;
         }
     }
     return sum;

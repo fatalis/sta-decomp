@@ -237,7 +237,7 @@ typedef struct EnemyType {
 } EnemyType;
 
 /* An actor's or a part's eight stats (GAME.md, Stats) as a defender: Enemy_ScaleStats scales
- * them and Combat_SumResist / Combat_RandomizeDamage take them as the resistance. */
+ * them and Combat_SumDamage / Combat_CalcDamage take them as the resistance. */
 typedef struct ActorStats {
     u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
     u16 bonus[8]; /* added to them while Actor.enemy.unk_3_7 is set (Enemy_ScaleStats) */

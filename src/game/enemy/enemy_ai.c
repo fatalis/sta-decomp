@@ -28,7 +28,7 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
         return;
     }
     busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
-    EnemyScr_Event200F(a, Enemy_SelectAttack(a, &x0, &y0, &z0), x0, y0, z0, dt);
+    EnemyScr_Event200F(a, Enemy_SelectTarget(a, &x0, &y0, &z0), x0, y0, z0, dt);
     r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
     a->enemy.unk_111 = EnemyScr_Event2026(a, a->enemy.unk_111, Enemy_Get5B6b4(a), r, x1, y1, z1);
     F614(a) -= dt;

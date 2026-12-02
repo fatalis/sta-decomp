@@ -6,42 +6,42 @@
 
 void Combat_ProcessHitWrap(s32, void *, Actor *, s32);
 
-void Proj_SpawnFromSource(FxInstance *o, CollHit *hit, u32 id) {
-    EnemyType *s;
-    void *p;
-    Attack buf;
+void Proj_SpawnFromSource(FxInstance *fx, CollHit *hit, u32 id) {
+    EnemyType *type;
+    void *attack;
+    Attack attack_buf;
 
-    if (o->b17) {
-        p = &o->attack;
+    if (fx->b17) {
+        attack = &fx->attack;
     } else {
-        s = EnemyType_Get((u16)id);
-        memset(&buf, 0, 0x40);
-        if (s) {
-            buf.hit.head = s->hit.head;
-            buf.hit.tail = s->hit.tail;
-            buf.flags = s->flags;
+        type = EnemyType_Get((u16)id);
+        memset(&attack_buf, 0, 0x40);
+        if (type) {
+            attack_buf.hit.head = type->hit.head;
+            attack_buf.hit.tail = type->hit.tail;
+            attack_buf.flags = type->flags;
         }
-        p = &buf;
+        attack = &attack_buf;
     }
-    MapObj_Hit((void *)(p), hit);
+    MapObj_Hit((void *)(attack), hit);
 }
 
-void Proj_SpawnAttack(FxInstance *o, Actor *target, s32 part, u32 id) {
-    EnemyType *s;
-    void *p;
-    Attack buf;
+void Proj_SpawnAttack(FxInstance *fx, Actor *target, s32 part, u32 id) {
+    EnemyType *type;
+    void *attack;
+    Attack attack_buf;
 
-    if (o->b17) {
-        p = &o->attack;
+    if (fx->b17) {
+        attack = &fx->attack;
     } else {
-        s = EnemyType_Get((u16)id);
-        memset(&buf, 0, 0x40);
-        if (s) {
-            buf.hit.head = s->hit.head;
-            buf.hit.tail = s->hit.tail;
-            buf.flags = s->flags;
+        type = EnemyType_Get((u16)id);
+        memset(&attack_buf, 0, 0x40);
+        if (type) {
+            attack_buf.hit.head = type->hit.head;
+            attack_buf.hit.tail = type->hit.tail;
+            attack_buf.flags = type->flags;
         }
-        p = &buf;
+        attack = &attack_buf;
     }
-    Combat_ProcessHitWrap(Sfx_GetOwner(o), p, target, part);
+    Combat_ProcessHitWrap(Sfx_GetOwner(fx), attack, target, part);
 }

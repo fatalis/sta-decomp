@@ -3624,7 +3624,7 @@ static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
     buf[5] = s->stats[5] / 5;
     buf[6] = s->stats[6] / 5;
     buf[7] = s->stats[7] / 5;
-    return Combat_SumResist(a0->hit.damage, buf);
+    return Combat_SumDamage(a0->hit.damage, buf);
 }
 
 s32 Player_TakeMagicHit(Attack *a0) {
@@ -3702,7 +3702,7 @@ static inline s32 calc_Player_TakePhysicalHit(Attack *a0, s32 bit) {
     buf[5] = s->stats[5] / 5;
     buf[6] = s->stats[6] / 5;
     buf[7] = s->stats[7] / 5;
-    n = Combat_SumResist(a0->hit.damage, buf);
+    n = Combat_SumDamage(a0->hit.damage, buf);
     return n;
 }
 

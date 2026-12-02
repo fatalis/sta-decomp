@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 171 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 330 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 684 |
-| 0 | best guess from shape and callees | 1038 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 335 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 681 |
+| 0 | best guess from shape and callees | 1035 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -321,6 +321,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017DE40` | `MapCmd_PlayObjectAnim` -> `MapCmd_SetObjectAnimFrame`, 0 -> 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
 | 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnim` -> `MapCmd_GetObjectAnimFrame`, 0 -> 2 | stores MapObj_GetAnimFrameB(arg 0, arg 1, arg 2) |
 | 2026-12-01 | `0017E370` | `MapCmd_SetSfx` -> `MapCmd_SetSfxFlag`, 0 -> 2 | calls MapObj_SetSfxFlag(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0013AB00` | `Actor_UpdateAttachments` -> `Actor_Animate`, 0 -> 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateWrap), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
+| 2026-12-01 | `00132DB0` | `Combat_CalcDamage` -> `Combat_ChooseAction`, 1 -> 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
+| 2026-12-01 | `00135490` | `Enemy_SelectAttack` -> `Enemy_SelectTarget`, 1 -> 2 | picks the target by Enemy_Get60B (an enemy paired by parameter index, the nearest enemy of types 0x33-0x35, else the player through Enemy_EvalAttackRange), stores its position and rotation and returns whether there is one; no attack is chosen |
+| 2026-12-01 | `00135990` | `Enemy_EvalAttackRange` -> `Enemy_CanSensePlayer`, 1 -> 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while crouching or moving, or within sight range, height and angle with a clear raycast; then stores the player as the target |
+| 2026-12-01 | `001AB2C0` | `Combat_RandomizeDamage` -> `Combat_CalcDamage`, 0 -> 3 | sums damage * (200 - resist) / 200 over the three physical and the three magic types, scales the off side by 0.3 and physical damage by AttackDamage.scale, and applies the x1.5 critical of special effect 14; the only random part is that roll (runs after the old Combat_CalcDamage became Combat_ChooseAction) |
+| 2026-12-01 | `001AB500` | `Combat_SumResist` -> `Combat_SumDamage`, 0 -> 2 | sums damage * (200 - resist) / 200 over the six damage types, without the off-side, scale and critical of Combat_CalcDamage; it returns damage, not a resistance |
 
 ## Functions
 
@@ -445,7 +451,7 @@ A certainty change without a rename is logged the same way.
 | `001329D0` | ScreenFx_Begin | 0 |  |
 | `00132A70` | ScreenFx_DrawModelOverlay | 0 |  |
 | `00132BA0` | Combat_ApplyHitEffect | 0 |  |
-| `00132DB0` | Combat_CalcDamage | 1 |  |
+| `00132DB0` | Combat_ChooseAction | 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
 | `00133D00` | Combat_CalcHitAngle | 0 |  |
 | `00133FD0` | Combat_RollStatusEffects | 2 |  |
 | `00134180` | Enemy_TurnTowardTarget | 1 |  |
@@ -453,8 +459,8 @@ A certainty change without a rename is logged the same way.
 | `00134960` | Enemy_UpdateMovement | 1 |  |
 | `00134D70` | Enemy_ExecMoveCmd | 1 |  |
 | `00135240` | Enemy_ExecMoveCmdInt | 1 |  |
-| `00135490` | Enemy_SelectAttack | 1 |  |
-| `00135990` | Enemy_EvalAttackRange | 1 |  |
+| `00135490` | Enemy_SelectTarget | 2 | picks the target by Enemy_Get60B (an enemy paired by parameter index, the nearest enemy of types 0x33-0x35, else the player through Enemy_EvalAttackRange), stores its position and rotation and returns whether there is one; no attack is chosen |
+| `00135990` | Enemy_CanSensePlayer | 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while crouching or moving, or within sight range, height and angle with a clear raycast; then stores the player as the target |
 | `00135E30` | Combat_ResolveHit | 1 |  |
 | `00135E90` | Combat_ApplyDamage | 1 |  |
 | `00136400` | Enemy_UpdateAI | 1 |  |
@@ -479,7 +485,7 @@ A certainty change without a rename is logged the same way.
 | `0013A2C0` | Actor_ResolveActorCollision | 0 |  |
 | `0013A450` | Actor_ResolveWallCollision | 0 |  |
 | `0013A720` | Actor_ResolveGround | 0 |  |
-| `0013AB00` | Actor_UpdateAttachments | 0 |  |
+| `0013AB00` | Actor_Animate | 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateWrap), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
 | `0013ACE0` | Actor_UpdatePhysics | 0 |  |
 | `0013B220` | Actor_UpdateCollision | 0 |  |
 | `0013B4F0` | Actor_UpdateTransform | 0 |  |
@@ -1832,8 +1838,8 @@ A certainty change without a rename is logged the same way.
 | `001AB0A0` | Save_BuildOptions | 1 |  |
 | `001AB280` | Save_InitOptions | 1 |  |
 | `001AB290` | Save_StartNewGame | 0 |  |
-| `001AB2C0` | Combat_RandomizeDamage | 0 |  |
-| `001AB500` | Combat_SumResist | 0 |  |
+| `001AB2C0` | Combat_CalcDamage | 3 | sums damage * (200 - resist) / 200 over the three physical and the three magic types, scales the off side by 0.3 and physical damage by AttackDamage.scale, and applies the x1.5 critical of special effect 14; the only random part is that roll (runs after the old Combat_CalcDamage became Combat_ChooseAction) |
+| `001AB500` | Combat_SumDamage | 2 | sums damage * (200 - resist) / 200 over the six damage types, without the off-side, scale and critical of Combat_CalcDamage; it returns damage, not a resistance |
 | `001AB690` | ItemMdl_Update | 0 |  |
 | `001ABB20` | ItemMdl_NextRequest | 0 |  |
 | `001ABCC0` | ItemMdl_Spawn | 0 |  |

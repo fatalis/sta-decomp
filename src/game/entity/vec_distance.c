@@ -2,8 +2,8 @@
 #include "game/entity.h"
 
 f32 Vec_Distance(Vec *a, Vec *b) {
-    Vec r;
+    Vec dist;
 
-    VU0_DIST(&r, a, b);
-    return r.x;
+    VU0_DIST(&dist, a, b);
+    return dist.x;
 }

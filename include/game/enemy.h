@@ -340,7 +340,7 @@ u8 EnemyScr_Event2004Attack(Actor *a0, u8 a1, s32 a2);
 u32 EnemyScr_Event2002(Actor *o);
 u32 Enemy_GetCurrentParamIdx(Actor *arg0);
 s32 Enemy_IsBusy(Actor *o);
-u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py);
+u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy);
 void EnemyScr_Event200F(Actor *a, s32 a1, f32 x, f32 y, f32 z, f32 w);
 s32 Enemy_IsDead(Actor *arg0);
 void EnemyScr_GetScriptPath(u8 arg0, u8 *arg1);

@@ -13,155 +13,155 @@ void Actors_UpdateAll(f32 dt) {
     s32 it6;
     s32 it7;
     s32 it2;
-    Actor *sel;
-    u8 flag;
-    Actor *o;
-    u8 cnt;
+    Actor *focus;
+    u8 busy;
+    Actor *actor;
+    u8 idx;
 
-    flag = Game_GetBusy();
+    busy = Game_GetBusy();
     it1 = 0;
-    o = ActorList_Next(&it1);
-    if (o != NULL) {
+    actor = ActorList_Next(&it1);
+    if (actor != NULL) {
         do {
-            ActorList_SetCount(o);
-            Enemy_UpdateModelMatrix(o);
-            o = ActorList_Next(&it1);
-        } while (o != NULL);
+            ActorList_SetCount(actor);
+            Enemy_UpdateModelMatrix(actor);
+            actor = ActorList_Next(&it1);
+        } while (actor != NULL);
     }
     it2 = 0;
-    sel = NULL;
-    o = ActorList_Next(&it2);
-    if (o != NULL) {
+    focus = NULL;
+    actor = ActorList_Next(&it2);
+    if (actor != NULL) {
         do {
-            ActorList_SetCount(o);
-            if (!Enemy_Get5B1b2(o) == 0) {
-                EnemyScr_Event2018(o);
-                sel = o;
+            ActorList_SetCount(actor);
+            if (!Enemy_Get5B1b2(actor) == 0) {
+                EnemyScr_Event2018(actor);
+                focus = actor;
                 break;
             }
-            o = ActorList_Next(&it2);
-        } while (o != NULL);
+            actor = ActorList_Next(&it2);
+        } while (actor != NULL);
     }
-    if (sel != NULL) {
+    if (focus != NULL) {
         Enemy_SetGlobalFlagF1C(1);
-        flag = 1;
+        busy = 1;
         Game_SetBusy(1);
-        Camera_SetPosition((s32)Enemy_Ptr700(sel), 0.9f);
+        Camera_SetPosition((s32)Enemy_Ptr700(focus), 0.9f);
     } else if (Enemy_GetGlobalFlagF1C()) {
-        flag = 0;
+        busy = 0;
         Game_SetBusy(0);
         Enemy_SetGlobalFlagF1C(0);
     }
-    if (flag || (u64)Player_IsActionLocked()) {
+    if (busy || (u64)Player_IsActionLocked()) {
         Enemy_SetAiDisabled(1);
     } else {
         Enemy_SetAiDisabled(0);
     }
-    if (sel != NULL || (!flag && !(u64)Player_IsActionLocked())) {
+    if (focus != NULL || (!busy && !(u64)Player_IsActionLocked())) {
         it3 = 0;
-        cnt = 0;
-        o = ActorList_Next(&it3);
-        if (sel != NULL) {
-            o = sel;
+        idx = 0;
+        actor = ActorList_Next(&it3);
+        if (focus != NULL) {
+            actor = focus;
         }
-        while (o != NULL) {
-            ActorList_SetCount(o);
-            if (!Ent_IsNull0(o)) {
-                Enemy_UpdateDeath(o, dt);
-                Enemy_UpdateTimer5C0(o, dt);
-                Enemy_UpdateBlend5CC(o, dt);
-                Enemy_UpdateTimers(o, dt);
-                Enemy_UpdateFade(o, dt);
-                Enemy_UpdateLerp(o, dt);
-                if (actors_sbss_00201F14 == cnt % 8) {
-                    Enemy_Set5B4b2(o, 1);
+        while (actor != NULL) {
+            ActorList_SetCount(actor);
+            if (!Ent_IsNull0(actor)) {
+                Enemy_UpdateDeath(actor, dt);
+                Enemy_UpdateTimer5C0(actor, dt);
+                Enemy_UpdateBlend5CC(actor, dt);
+                Enemy_UpdateTimers(actor, dt);
+                Enemy_UpdateFade(actor, dt);
+                Enemy_UpdateLerp(actor, dt);
+                if (actor_tick_slot == idx % 8) {
+                    Enemy_Set5B4b2(actor, 1);
                 } else {
-                    Enemy_Set5B4b2(o, 0);
+                    Enemy_Set5B4b2(actor, 0);
                 }
-                Enemy_Set5B6b5(o, Enemy_CheckReachable(o));
+                Enemy_Set5B6b5(actor, Enemy_CheckReachable(actor));
             }
-            cnt++;
-            o = ActorList_Next(&it3);
-            if (sel != NULL) {
+            idx++;
+            actor = ActorList_Next(&it3);
+            if (focus != NULL) {
                 break;
             }
         }
-        actors_sbss_00201F14++;
-        if (actors_sbss_00201F14 >= 8) {
-            actors_sbss_00201F14 = 0;
+        actor_tick_slot++;
+        if (actor_tick_slot >= 8) {
+            actor_tick_slot = 0;
         }
     }
-    if (flag || (u64)Player_IsActionLocked()) {
+    if (busy || (u64)Player_IsActionLocked()) {
         it4 = 0;
-        o = ActorList_Next(&it4);
-        if (o != NULL) {
+        actor = ActorList_Next(&it4);
+        if (actor != NULL) {
             do {
-                ActorList_SetCount(o);
-                if (Ent_IsNull0(o) || o == sel) {
-                    Actor_UpdateTransform(o, dt, 0);
-                } else if (!Ent_IsNull0(o)) {
-                    Mdl_ResetBones(o->body->ctl.inst_handle);
+                ActorList_SetCount(actor);
+                if (Ent_IsNull0(actor) || actor == focus) {
+                    Actor_UpdateTransform(actor, dt, 0);
+                } else if (!Ent_IsNull0(actor)) {
+                    Mdl_ResetBones(actor->body->ctl.inst_handle);
                 }
-                o = ActorList_Next(&it4);
-            } while (o != NULL);
+                actor = ActorList_Next(&it4);
+            } while (actor != NULL);
         }
     } else {
         Actor *p;
-        s32 k;
+        s32 skip;
 
         it5 = 0;
         p = ActorList_Next(&it5);
         if (p != NULL) {
             do {
-                k = (u8)Enemy_Get5B6b5(p);
+                skip = (u8)Enemy_Get5B6b5(p);
                 ActorList_SetCount(p);
-                Actor_UpdateTransform(p, dt, k);
+                Actor_UpdateTransform(p, dt, skip);
                 p = ActorList_Next(&it5);
             } while (p != NULL);
         }
     }
-    if (flag || (u64)Player_IsActionLocked()) {
+    if (busy || (u64)Player_IsActionLocked()) {
         it6 = 0;
-        o = ActorList_Next(&it6);
-        if (o != NULL) {
+        actor = ActorList_Next(&it6);
+        if (actor != NULL) {
             do {
-                ActorList_SetCount(o);
-                if (Ent_IsNull0(o) || o == sel) {
-                    Actor_UpdateCollision(o, dt, 0);
+                ActorList_SetCount(actor);
+                if (Ent_IsNull0(actor) || actor == focus) {
+                    Actor_UpdateCollision(actor, dt, 0);
                 } else {
-                    s8 *s = &o->body->ctl;
+                    s8 *ctl = &actor->body->ctl;
 
-                    if (!Ent_IsNull0(o)) {
-                        sceVu0CopyVector((void *)(*(s32 *)(s + 0x18)), s + 0x40);
-                        sceVu0CopyVector((void *)(*(s32 *)(s + 0x18) + 0x40), s + 0x50);
+                    if (!Ent_IsNull0(actor)) {
+                        sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18)), ctl + 0x40);
+                        sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18) + 0x40), ctl + 0x50);
                     }
                 }
-                o = ActorList_Next(&it6);
-            } while (o != NULL);
+                actor = ActorList_Next(&it6);
+            } while (actor != NULL);
         }
     } else {
-        s32 k;
+        s32 skip;
 
         it7 = 0;
-        o = ActorList_Next(&it7);
-        if (o != NULL) {
+        actor = ActorList_Next(&it7);
+        if (actor != NULL) {
             do {
-                k = (u8)Enemy_Get5B6b5(o);
-                ActorList_SetCount(o);
-                Actor_UpdateCollision(o, dt, k);
-                if ((u8)k == 0) {
+                skip = (u8)Enemy_Get5B6b5(actor);
+                ActorList_SetCount(actor);
+                Actor_UpdateCollision(actor, dt, skip);
+                if ((u8)skip == 0) {
                     {
-                        Actor *a = (Actor *)o;
+                        Actor *a = (Actor *)actor;
 
                         if (a->enemy.unk_3_0 < 3) {
                             a->enemy.unk_3_0 = a->enemy.unk_3_0 + 1;
                         }
                     }
                 }
-                o = ActorList_Next(&it7);
-            } while (o != NULL);
+                actor = ActorList_Next(&it7);
+            } while (actor != NULL);
         }
     }
 }
 
-u8 actors_sbss_00201F14;
+u8 actor_tick_slot;
