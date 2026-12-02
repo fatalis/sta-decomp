@@ -96,11 +96,12 @@ static inline s32 Event_IsBelow(f32 value, u32 bits) {
     return result;
 }
 
-static inline s32 Event_SendObjEvent(s32 area_id, s32 entry, s32 bit, s32 event_base) {
+static inline s32 Event_SendObjEvent(s32 area_id, s32 entry, s32 mask) {
     s32 result = -1;
 
-    if ((MapObj_FindEntry(area_id, entry)->id / 100) & bit) {
-        result = Script_SendEvent(*MapObj_Find(area_id)->script, entry + event_base, 0);
+    if ((MapObj_FindEntry(area_id, entry)->id / OBJ_TRIG_EVENT_STEP) & mask) {
+        result = Script_SendEvent(
+                *MapObj_Find(area_id)->script, entry + mask * OBJ_TRIG_EVENT_STEP, 0);
     }
 
     return result;
@@ -127,30 +128,30 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
     case TRIGGER_NEAR:
         dist = msg->w;
         if (Event_IsBelow(dist, MapObj_FindNode(msg->b, msg->a)->reach)) {
-            result = Event_SendObjEvent(msg->b, msg->a, 2, 0xC8);
+            result = Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_NEAR);
         }
 
         break;
     case TRIGGER_OPEN:
-        if (Event_SendObjEvent(msg->b, msg->a, 4, 0x190) != -1) {
+        if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_OPEN) != -1) {
             result = 1;
         }
 
         break;
     case TRIGGER_HIT:
-        if (Event_SendObjEvent(msg->b, msg->a, 8, 0x320) != -1) {
+        if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_HIT) != -1) {
             result = 1;
         }
 
         break;
     case TRIGGER_STEP:
-        if (Event_SendObjEvent(msg->b, msg->a, 1, 0x64) != -1) {
+        if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_STEP) != -1) {
             result = 1;
         }
 
         break;
     case TRIGGER_2:
-        if (Event_SendObjEvent(msg->b, msg->a, 0x10, 0x640) != -1) {
+        if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_2) != -1) {
             result = 1;
         }
 
@@ -160,7 +161,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
 
         if ((item_id >= ITEM_KEY_FIRST && item_id <= ITEM_KEY_LAST) ||
                 (msg->a == 99 && item_id == 1)) {
-            if (Event_SendObjEvent(msg->b, msg->a, 0x20, 0xC80) != -1) {
+            if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_ITEM) != -1) {
                 result = 1;
             }
         }
