@@ -4,128 +4,128 @@
 #include "common.h"
 #include "game/sound.h"
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 storage_draw_bss_004A4350[0x4];
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+s32 merchant_cursor[0x4];
 
-static void Storage_DrawStatus(MenuEvent *ev, f32 f);
-static void Storage_Update(MenuEvent *arg0);
-static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
+static void Merchant_DrawStatus(MenuEvent *ev, f32 slide);
+static void Merchant_HandleInput(MenuEvent *ev);
+static void MerchantProc_Pos(s32 idx, UiAnimDraw *draw, UiAnimList *list);
 
-void Storage_Draw(MenuEvent *ev) {
-    UiColor c;
+void Merchant_Draw(MenuEvent *ev) {
+    UiColor col;
 
     Menu_ShowSwingLists(0xC);
-    if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
-        Storage_DrawStatus(ev, storage_draw_sdata_00201D90);
+    if (!(merchant_frame_slide <= -2.49f)) {
+        Merchant_DrawStatus(ev, merchant_frame_slide);
     }
     if (ev->menu == 0x1F) {
-        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
-        c.w = 0x80FFFFFF;
-        if (storage_draw_bss_004A4350[0] >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetText(storage_draw_bss_004A4350[0] + 0x8C), 2, c, 1.0f);
+        merchant_frame_slide = Approachf(merchant_frame_slide, -0.02f, 3.5f);
+        col.w = 0x80FFFFFF;
+        if (merchant_cursor[0] >= 0) {
+            Text_Draw(622.0f, 17.0f, Msg_GetText(merchant_cursor[0] + 0x8C), 2, col, 1.0f);
         }
     } else {
-        storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -2.99f, 3.5f);
+        merchant_frame_slide = Approachf(merchant_frame_slide, -2.99f, 3.5f);
     }
 }
 
-static void Storage_DrawStatus(MenuEvent *ev, f32 f) {
-    u16 *p;
-    u16 *q;
-    ActorCtl *a;
-    PlayerData *b;
+static void Merchant_DrawStatus(MenuEvent *ev, f32 slide) {
+    u16 *stats;
+    u16 *attack;
+    ActorCtl *ctl;
+    PlayerData *pd;
 
     PlayerData_Get();
-    a = Player_GetBodyState();
-    b = PlayerData_Get();
+    ctl = Player_GetBodyState();
+    pd = PlayerData_Get();
     if (Player_Exists()) {
-        p = a->stats;
-        q = a->attack;
+        stats = ctl->stats;
+        attack = ctl->attack;
     } else {
         return;
     }
-    Menu_DrawStatRing(f, p, q, 0, 0);
-    Menu_DrawHpMpRing(f, b);
+    Menu_DrawStatRing(slide, stats, attack, 0, 0);
+    Menu_DrawHpMpRing(slide, pd);
     Menu_SetHpMpDiff(0, 0);
-    Menu_DrawWeightRing(f, a);
+    Menu_DrawWeightRing(slide, ctl);
     UiAnim_UpdateAll();
-    Menu_DrawFrame(f, 1, 4, storage_draw_bss_004A4350[0]);
+    Menu_DrawFrame(slide, 1, 4, merchant_cursor[0]);
 }
 
-void Storage_Open(MenuEvent *p) {
-    UiAnimDraw q;
-    UiAnimList a;
+void Merchant_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
 
-    switch (p->event) {
+    switch (ev->event) {
     case 0x19:
-        storage_draw_bss_004A4350[0] = 0;
-        q = storage_draw_data_001F32F0;
-        a.keys = storage_draw_data_001F32A0;
-        a.count = 4;
-        a.lookup = Storage_GetEntry;
-        a.pos = -3.0f;
-        a.place = StorageProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        UiAnim_Set(0, &q, &a);
+        merchant_cursor[0] = 0;
+        draw = merchant_anim_draw;
+        list.keys = merchant_list_keys;
+        list.count = 4;
+        list.lookup = Merchant_GetLabel;
+        list.pos = -3.0f;
+        list.place = MerchantProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        UiAnim_Set(0, &draw, &list);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, storage_draw_bss_004A4350[0]);
+        UiAnim_SetTarget(0, 1, merchant_cursor[0]);
         break;
     case 0x16:
-        Storage_Update(p);
+        Merchant_HandleInput(ev);
         break;
     }
 }
 
-static void Storage_Update(MenuEvent *arg0) {
-    s32 temp_v1;
-    s32 var_s0;
+static void Merchant_HandleInput(MenuEvent *ev) {
+    s32 buttons;
+    s32 cursor;
 
-    temp_v1 = arg0->buttons;
-    var_s0 = storage_draw_bss_004A4350[0];
-    if (temp_v1 & 0x10) {
-        var_s0 -= 1;
-        if (var_s0 < 0) {
-            var_s0 = 3;
+    buttons = ev->buttons;
+    cursor = merchant_cursor[0];
+    if (buttons & 0x10) {
+        cursor -= 1;
+        if (cursor < 0) {
+            cursor = 3;
         }
-    } else if (temp_v1 & 0x40) {
-        var_s0 += 1;
-        if (var_s0 > 3) {
-            var_s0 = 0;
+    } else if (buttons & 0x40) {
+        cursor += 1;
+        if (cursor > 3) {
+            cursor = 0;
         }
-    } else if (temp_v1 & 0x2000) {
-        shop_screen.page = var_s0 + 1;
-        arg0->menu_arg = shop_screen.page;
-        arg0->menu = 0x22;
+    } else if (buttons & 0x2000) {
+        shop_screen.page = cursor + 1;
+        ev->menu_arg = shop_screen.page;
+        ev->menu = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
-        arg0->buttons = 0;
-        arg0->event = 0x1A;
-        Snd_PlaySe(0x69, arg0->se_volume);
-    } else if (temp_v1 & 0x4000) {
-        storage_draw_bss_004A4350[0] = 0;
+        ev->buttons = 0;
+        ev->event = 0x1A;
+        Snd_PlaySe(0x69, ev->se_volume);
+    } else if (buttons & 0x4000) {
+        merchant_cursor[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
-        arg0->menu = 0x12;
-        arg0->buttons = 0;
-        arg0->event = 0x1A;
+        ev->menu = 0x12;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         Shop_ClearNewMarksIfShown();
         Shop_ClearNewMarks();
-        Snd_PlaySe(0x65, arg0->se_volume);
+        Snd_PlaySe(0x65, ev->se_volume);
     }
-    if (UiAnim_SetTarget(0, 0, storage_draw_bss_004A4350[0]) != 0) {
-        if (storage_draw_bss_004A4350[0] != var_s0) {
-            Snd_PlaySe(0x66, arg0->se_volume);
+    if (UiAnim_SetTarget(0, 0, merchant_cursor[0]) != 0) {
+        if (merchant_cursor[0] != cursor) {
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-        storage_draw_bss_004A4350[0] = var_s0;
+        merchant_cursor[0] = cursor;
     }
-    arg0->buttons = 0;
+    ev->buttons = 0;
 }
 
-static void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
-    UiAnim *sp4C;
+static void MerchantProc_Pos(s32 idx, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
 
-    UiAnim_Get(0, &sp4C);
-    arg1->t = (f32)(arg2->pos - (f32)arg0);
+    UiAnim_Get(0, &anim);
+    draw->t = (f32)(list->pos - (f32)idx);
 }
 
 const u8 str_buy_item[0x10] = "BUY ITEM\000\000\000\000\000\000\000\000";
@@ -133,20 +133,20 @@ const u8 str_sell_item[0x10] = "SELL ITEM\000\000\000\000\000\000\000";
 const u8 str_put_item[0x10] = "PUT ITEM\000\000\000\000\000\000\000\000";
 const u8 str_draw_item[0xa] = "DRAW ITEM\000";
 
-s32 storage_menu_labels[0x8] = { (s32)str_buy_item, (s32)str_sell_item, (s32)str_put_item,
+s32 merchant_menu_labels[0x8] = { (s32)str_buy_item, (s32)str_sell_item, (s32)str_put_item,
     (s32)str_draw_item };
 
-s32 Storage_GetEntry(s32 i) {
+s32 Merchant_GetLabel(s32 i) {
     if (i < 0 || i > 4) {
         return 0;
     }
-    return storage_menu_labels[i];
+    return merchant_menu_labels[i];
 }
 
-s32 storage_draw_data_001F32A0[0x4] = { 0, 1, 2, 3 };
+s32 merchant_list_keys[0x4] = { 0, 1, 2, 3 };
 
-UiAnimKey storage_draw_data_001F32B0[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+UiAnimKey merchant_anim_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-f32 storage_draw_sdata_00201D90 = -2.99f;
-UiAnimDraw storage_draw_data_001F32F0 = { 0, 5, 0, storage_draw_data_001F32B0, 7, -3.0f, 0, 0 };
+f32 merchant_frame_slide = -2.99f;
+UiAnimDraw merchant_anim_draw = { 0, 5, 0, merchant_anim_keys, 7, -3.0f, 0, 0 };

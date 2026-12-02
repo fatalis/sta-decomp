@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 174 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 892 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 504 |
-| 0 | best guess from shape and callees | 653 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 910 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 506 |
+| 0 | best guess from shape and callees | 634 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -941,6 +941,27 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00171AF0` | `Mdl_AnimateCur` -> `Mdl_AnimateBones`, 0 -> 2 | Mdl_Animate of a range of bones (start, count) into the current frame |
 | 2026-12-01 | `00171B30` | `Mdl_AnimateSel` -> `Mdl_AnimateIntoFrame`, 0 -> 2 | Mdl_Animate of all bones into the frame the argument selects |
 | 2026-12-01 | `00171B70` | `Mdl_AnimateWrap` -> `Mdl_AnimateAll`, 0 -> 2 | Mdl_Animate of all bones into the current frame |
+| 2026-12-01 | `0019A840` | `Hud_ClearTimers` -> `Hud_ClearPipFades`, 0 -> 2 | zeroes the fade alpha of the 64 attack and 64 magic gauge pips Hud_DrawStatus steps; there is no timer |
+| 2026-12-01 | `0019BBE0` | `Hud_DrawShortcuts` -> `Hud_DrawEquipSlot`, 0 -> 2 | draws a HUD element when its id is one of the seven equipment slots' sprite ids (hud_equip_slots), dimmed for an empty slot, pulsing for a worn item, the active hand's weapon brighter |
+| 2026-12-01 | `0019BFF0` | `Hud_UpdateShortcuts` -> `Hud_UpdateEquipSprites`, 0 -> 2 | picks the sprite ids of the HUD's equipment slots from the types of the weapons in the right and left hands (equipment slots 0 and 1) |
+| 2026-12-01 | `0019C560` | `Hud_UpdateWeaponSlots` -> `Hud_UpdateEquipWear`, 0 -> 2 | sets each of the seven HUD equipment slots' draw mode from its equipped item (hud_equip_slot_ids): 2 empty, 1 below 20% or 5 points of durability, 0 otherwise; all seven slots, not only the weapons |
+| 2026-12-01 | `001A3380` | `Storage_Update` -> `Merchant_HandleInput`, 0 -> 2 | moves the merchant menu's cursor over its four entries (BUY, SELL, PUT, DRAW ITEM) and opens the shop screen (menu 0x22) at page cursor + 1, or closes back to the HUD |
+| 2026-12-01 | `001A30E0` | `Storage_Draw` -> `Merchant_Draw`, 0 -> 2 | menu 0x1F's draw handler: the merchant menu (labels BUY ITEM, SELL ITEM, PUT ITEM, DRAW ITEM, help text 0x8C + cursor) and the status rings |
+| 2026-12-01 | `001A31E0` | `Storage_DrawStatus` -> `Merchant_DrawStatus`, 0 -> 2 | draws the stat, HP/MP and weight rings and the frame of the merchant menu |
+| 2026-12-01 | `001A32A0` | `Storage_Open` -> `Merchant_Update`, 0 -> 2 | menu 0x1F's update handler: sets up the entry list on event 0x19, then handles input (Merchant_HandleInput) on 0x16; it does more than open |
+| 2026-12-01 | `001A3500` | `StorageProc_Pos` -> `MerchantProc_Pos`, 0 -> 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
+| 2026-12-01 | `001A3560` | `Storage_GetEntry` -> `Merchant_GetLabel`, 0 -> 2 | returns the label string of merchant menu entry i (merchant_menu_labels: BUY, SELL, PUT, DRAW ITEM), the list's lookup callback |
+| 2026-12-01 | `00194F60` | `Ending_OpenLoadMenu` -> `Ending_OpenSaveMenu`, 0 -> 2 | menu 41's update handler: opens menu 10, the save menu's card select (SaveMenu_UpdateCardSelect), with the clear-data flag set (SaveMenu_SetClearData(1)) |
+| 2026-12-01 | `00194FC0` | `Ending_StaffRoll` -> `Ending_PlayStaffRoll`, 2 -> 2 | loads the staff roll file, runs Credits_Step over it with STA_SR.ADX playing until it ends, then fades the stream out |
+| 2026-12-01 | `001ED9A0` | `Ending_Update` -> `Ending_UpdateText`, 0 -> 2 | menu 36's update handler, the pair of Ending_DrawText: fades text 0x190 in, holds it 450 frames, fades it out and goes to menu 4 |
+| 2026-12-01 | `001DC900` | `Credits_DrawFrame` -> `PressStart_Draw`, 0 -> 2 | menu 5's draw handler (between the opening movie, menu 4, and the title menu, 6): fades in the title layout's elements and pulses the glow, drawing the list with PressStartProc_DrawPrompt; no credits |
+| 2026-12-01 | `001DCC30` | `Credits_Update` -> `PressStart_Update`, 0 -> 2 | menu 5's update handler: a button press goes to the title menu 6 (setting the event's flag b5 when it came in the first 100 frames), and after 1800 idle frames fades the title music out and returns to the opening (menu 4) |
+| 2026-12-01 | `001DCE70` | `Credits_DrawBg` -> `PressStart_DrawBg`, 0 -> 1 | draws list 1 of the title layout (3) with PressStartProc_DrawBg after fading in its two alphas; no caller in C (menu 5 draws list 0) |
+| 2026-12-01 | `001DCF80` | `CreditsProc_DrawText` -> `PressStartProc_DrawBg`, 0 -> 1 | the draw proc of the title layout's background elements: sprites faded by press_start_bg_alpha, kind 0x64 by press_start_sprite_alpha, kind 0x65 text 0x80, kind 0x66 the pulsing glow with additive blend; option.c uses it too |
+| 2026-12-01 | `001DD510` | `TitleProc_DrawPushStart` -> `PressStartProc_DrawPrompt`, 0 -> 2 | the draw proc of the press-start list: kind 0xC8 the pulsing prompt sprite and 0xC9 the text PUSH START, both at the prompt's alpha |
+| 2026-12-01 | `001DD650` | `Credits_HandleEvent` -> `PressStart_HandleEvent`, 0 -> 2 | on menu 5's entry event (25) resets the press-start fades and timer and starts the title music STA_TI.ADX |
+| 2026-12-01 | `0018E470` | `Loading_SetVisible` -> `Option_SetFirstSetup`, 0 -> 2 | only sets option_first_setup (the option screen then hides its last entry); the title calls it with 1, the pause menu and game over with 0; nothing about loading |
+| 2026-12-01 | `0012C0E0` | `Game_IsHudShown` -> `Game_IsPaused`, 3 -> 2 | returns !Hud_IsWorldActive(): set while a menu other than the HUD is up; Gfx_BeginFramePacket advances its two VU1 phase counters only while it is clear, as game_main updates the world only while Hud_IsWorldActive |
 
 ## Functions
 
@@ -980,7 +1001,7 @@ A certainty change without a rename is logged the same way.
 | `0012C070` | Game_RequestExit | 0 |  |
 | `0012C0A0` | Game_RequestLoadedGame | 2 | the menu calls it after Save_ParseOptions and Save_ParseGameImage of a loaded save: sets game_from_save (Loading_Loop applies the save, Game_StartSession takes the save's location) and skips the menu loop, menu 0x12 |
 | `0012C0C0` | Game_RequestNewGame | 1 | the title calls it: clears game_from_save, so Game_StartSession calls Save_StartNewGame, and lets main run the menu loop with menu 0x12 before the game loop |
-| `0012C0E0` | Game_IsHudShown | 3 | returns !Hud_IsHidden() |
+| `0012C0E0` | Game_IsPaused | 2 | returns !Hud_IsWorldActive(): set while a menu other than the HUD is up; Gfx_BeginFramePacket advances its two VU1 phase counters only while it is clear, as game_main updates the world only while Hud_IsWorldActive |
 | `0012C110` | Game_TryRequestEvent | 0 |  |
 | `0012C1A0` | Snd_LoadBankWrap | 1 |  |
 | `0012C1B0` | Snd_CountActiveVoices | 1 |  |
@@ -2163,7 +2184,7 @@ A certainty change without a rename is logged the same way.
 | `0018E440` | Loading_Nop | 0 |  |
 | `0018E450` | Menu_RestoreOptions | 1 |  |
 | `0018E460` | Menu_SaveOptions | 1 |  |
-| `0018E470` | Loading_SetVisible | 0 |  |
+| `0018E470` | Option_SetFirstSetup | 2 | only sets option_first_setup (the option screen then hides its last entry); the title calls it with 1, the pause menu and game over with 0; nothing about loading |
 | `0018E480` | Option_Draw | 2 | the draw handler of menu 13, the option screen (Option_Update is its update handler): draws the page's rows, the help line of the selected row (help.txm 40 + cursor, 50 + sound row, 60 + screen row, 70 + controller row) and the frame; nothing of the HUD |
 | `0018E980` | Option_DrawSetupBackground | 1 | a background handler of the title's menus: while the options are the first-boot setup (option_first_setup) draws layout 3's list 1 with CreditsProc_DrawText and a dim fading in, out while menu 6 is shown |
 | `0018EAE0` | Option_Update | 2 |  |
@@ -2213,8 +2234,8 @@ A certainty change without a rename is logged the same way.
 | `00194D20` | SaveMenu_CloseNotice | 2 | the handler of the save card select's notices (121 card removed, 129/130 no card, 46 clear data): polls the ports, OK closes the dialog; it retries nothing |
 | `00194D90` | SaveMenu_UpdatePortFlags | 2 | stores a port's card state in its SaveMenuCard flags from SaveSys_GetCardKind: b0 a card is in, b1 it is formatted (kind 0 both, 2 only b0, 1 neither) |
 | `00194EE0` | Ending_PlayMovie | 2 |  |
-| `00194F60` | Ending_OpenLoadMenu | 0 |  |
-| `00194FC0` | Ending_StaffRoll | 2 |  |
+| `00194F60` | Ending_OpenSaveMenu | 2 | menu 41's update handler: opens menu 10, the save menu's card select (SaveMenu_UpdateCardSelect), with the clear-data flag set (SaveMenu_SetClearData(1)) |
+| `00194FC0` | Ending_PlayStaffRoll | 2 | loads the staff roll file, runs Credits_Step over it with STA_SR.ADX playing until it ends, then fades the stream out |
 | `001952B0` | Databook_Draw | 0 |  |
 | `00195410` | Databook_UpdateWrap | 0 |  |
 | `00195420` | Databook_GetTab | 0 |  |
@@ -2275,15 +2296,15 @@ A certainty change without a rename is logged the same way.
 | `0019A6A0` | EquipProc_Pos | 0 |  |
 | `0019A790` | Hud_IsWorldActive | 1 | game_main draws and updates the world only while it returns nonzero (hud_draw_sbss_002021C0 set, or the HUD menu 0x12 current): the reverse of hidden |
 | `0019A7E0` | Hud_Reset | 0 |  |
-| `0019A840` | Hud_ClearTimers | 0 |  |
+| `0019A840` | Hud_ClearPipFades | 2 | zeroes the fade alpha of the 64 attack and 64 magic gauge pips Hud_DrawStatus steps; there is no timer |
 | `0019A8B0` | Hud_DrawMain | 0 |  |
 | `0019A920` | Hud_DrawStatus | 1 |  |
 | `0019B560` | Hud_Update | 1 |  |
 | `0019B590` | Hud_HandleInput | 0 |  |
 | `0019B8D0` | Hud_UpdateGauges | 0 |  |
-| `0019BBE0` | Hud_DrawShortcuts | 0 |  |
-| `0019BFF0` | Hud_UpdateShortcuts | 0 |  |
-| `0019C560` | Hud_UpdateWeaponSlots | 0 |  |
+| `0019BBE0` | Hud_DrawEquipSlot | 2 | draws a HUD element when its id is one of the seven equipment slots' sprite ids (hud_equip_slots), dimmed for an empty slot, pulsing for a worn item, the active hand's weapon brighter |
+| `0019BFF0` | Hud_UpdateEquipSprites | 2 | picks the sprite ids of the HUD's equipment slots from the types of the weapons in the right and left hands (equipment slots 0 and 1) |
+| `0019C560` | Hud_UpdateEquipWear | 2 | sets each of the seven HUD equipment slots' draw mode from its equipped item (hud_equip_slot_ids): 2 empty, 1 below 20% or 5 points of durability, 0 otherwise; all seven slots, not only the weapons |
 | `0019C6D0` | ItemMenu_Draw | 0 |  |
 | `0019C9B0` | ItemMenu_DrawSoulPot | 2 | draws the Soul Pot panel at its slide position: layout 2's list 1 with ItemMenuProc_DrawSoulPot (the cursor and the points left) and layout 0's list 11, the eight stats with the points added (MenuProc_DrawStatValue) |
 | `0019CB90` | ItemMenuProc_DrawSoulPot | 2 | the Soul Pot panel's element proc: the side arrows on the selected stat's row (Ui_DrawSideArrows) and the points left ("+%d"); it draws no gauge |
@@ -2334,12 +2355,12 @@ A certainty change without a rename is logged the same way.
 | `001A2EA0` | Shop_ClearNewMarks | 2 | clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown), unconditionally; called right after Shop_ClearNewMarksIfShown; it computes no price |
 | `001A2F20` | Shop_LoadIcons | 0 |  |
 | `001A2FF0` | ShopProc_Pos | 0 |  |
-| `001A30E0` | Storage_Draw | 0 |  |
-| `001A31E0` | Storage_DrawStatus | 0 |  |
-| `001A32A0` | Storage_Open | 0 |  |
-| `001A3380` | Storage_Update | 0 |  |
-| `001A3500` | StorageProc_Pos | 0 |  |
-| `001A3560` | Storage_GetEntry | 0 |  |
+| `001A30E0` | Merchant_Draw | 2 | menu 0x1F's draw handler: the merchant menu (labels BUY ITEM, SELL ITEM, PUT ITEM, DRAW ITEM, help text 0x8C + cursor) and the status rings |
+| `001A31E0` | Merchant_DrawStatus | 2 | draws the stat, HP/MP and weight rings and the frame of the merchant menu |
+| `001A32A0` | Merchant_Update | 2 | menu 0x1F's update handler: sets up the entry list on event 0x19, then handles input (Merchant_HandleInput) on 0x16; it does more than open |
+| `001A3380` | Merchant_HandleInput | 2 | moves the merchant menu's cursor over its four entries (BUY, SELL, PUT, DRAW ITEM) and opens the shop screen (menu 0x22) at page cursor + 1, or closes back to the HUD |
+| `001A3500` | MerchantProc_Pos | 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
+| `001A3560` | Merchant_GetLabel | 2 | returns the label string of merchant menu entry i (merchant_menu_labels: BUY, SELL, PUT, DRAW ITEM), the list's lookup callback |
 | `001A35A0` | Title_Nop | 2 |  |
 | `001A35B0` | Title_LoadGame | 0 |  |
 | `001A3B60` | TitleProc_Back | 0 |  |
@@ -2960,12 +2981,12 @@ A certainty change without a rename is logged the same way.
 | `001DC888` | Vector_Cross | 3 | VU0: vopmula/vopmsub, the cross product |
 | `001DC8A0` | Vector_ApplyMatrix | 3 |  |
 | `001DC8D0` | Vector_Normalize | 3 |  |
-| `001DC900` | Credits_DrawFrame | 0 |  |
-| `001DCC30` | Credits_Update | 0 |  |
-| `001DCE70` | Credits_DrawBg | 0 |  |
-| `001DCF80` | CreditsProc_DrawText | 0 |  |
-| `001DD510` | TitleProc_DrawPushStart | 0 |  |
-| `001DD650` | Credits_HandleEvent | 0 |  |
+| `001DC900` | PressStart_Draw | 2 | menu 5's draw handler (between the opening movie, menu 4, and the title menu, 6): fades in the title layout's elements and pulses the glow, drawing the list with PressStartProc_DrawPrompt; no credits |
+| `001DCC30` | PressStart_Update | 2 | menu 5's update handler: a button press goes to the title menu 6 (setting the event's flag b5 when it came in the first 100 frames), and after 1800 idle frames fades the title music out and returns to the opening (menu 4) |
+| `001DCE70` | PressStart_DrawBg | 1 | draws list 1 of the title layout (3) with PressStartProc_DrawBg after fading in its two alphas; no caller in C (menu 5 draws list 0) |
+| `001DCF80` | PressStartProc_DrawBg | 1 | the draw proc of the title layout's background elements: sprites faded by press_start_bg_alpha, kind 0x64 by press_start_sprite_alpha, kind 0x65 text 0x80, kind 0x66 the pulsing glow with additive blend; option.c uses it too |
+| `001DD510` | PressStartProc_DrawPrompt | 2 | the draw proc of the press-start list: kind 0xC8 the pulsing prompt sprite and 0xC9 the text PUSH START, both at the prompt's alpha |
+| `001DD650` | PressStart_HandleEvent | 2 | on menu 5's entry event (25) resets the press-start fades and timer and starts the title music STA_TI.ADX |
 | `001DD700` | Menu_DrawHelpText | 1 |  |
 | `001DD7F0` | ShopMenu_DrawItemInfoRing | 2 | draws layout 2's list 10 turned about (735, 129) by the angle with ShopProc_DrawItemInfo for an item: its durability, maximum durability and weight; the shop passes its page, the equipment screen -1 |
 | `001DDA20` | ShopProc_DrawItemInfo | 0 |  |
@@ -3166,6 +3187,6 @@ A certainty change without a rename is logged the same way.
 | `001ED630` | MapSheet_Draw | 0 |  |
 | `001ED740` | MapSheet_Update | 0 |  |
 | `001ED850` | Ending_DrawText | 0 |  |
-| `001ED9A0` | Ending_Update | 0 |  |
+| `001ED9A0` | Ending_UpdateText | 2 | menu 36's update handler, the pair of Ending_DrawText: fades text 0x190 in, holds it 450 frames, fades it out and goes to menu 4 |
 | `001EDAD0` | Ending_Draw | 0 |  |
 | `001EDCC0` | Ending_HandleEvent | 0 |  |

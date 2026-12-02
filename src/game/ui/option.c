@@ -171,8 +171,8 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
         list = MenuLayout_Get(3)->lists[1];
         groups = MenuLayout_GetGroups(3);
         for (i = 0; i < list->count; i++) {
-            Ui_DrawList(
-                    &list->elems[i], &groups[list->elems[i].group], CreditsProc_DrawText, (s32)(0));
+            Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawBg,
+                    (s32)(0));
         }
         Text_DrawGlyphs(0);
         if (ev->menu == 6) {

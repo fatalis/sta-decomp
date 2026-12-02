@@ -33,7 +33,7 @@ void GameOver_Update(MenuEvent *ev) {
                 } else {
                     ev->menu = 9;
                     MenuStack_Push(0x28);
-                    Loading_SetVisible(0);
+                    Option_SetFirstSetup(0);
                     ev->buttons = 0;
                     ev->event = 0x1A;
                     game_over_state = 1;

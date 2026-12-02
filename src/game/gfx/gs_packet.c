@@ -513,7 +513,7 @@ void Gfx_BeginFramePacket(void) {
     tag.w[1] = (u32)&frame_view;
     tag.w[3] = 0x6C040010;
     dst[1] = tag.q;
-    if (!Game_IsHudShown()) {
+    if (!Game_IsPaused()) {
         gs_packet_sbss_00201F30 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F30 <= 1.0f)) {
@@ -528,7 +528,7 @@ void Gfx_BeginFramePacket(void) {
     tag.w[1] = (u32)gs_packet_bss_002F1120;
     tag.w[3] = 0x6C01005B;
     dst[2] = tag.q;
-    if (!Game_IsHudShown()) {
+    if (!Game_IsPaused()) {
         gs_packet_sbss_00201F34 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F34 <= 1.0f)) {

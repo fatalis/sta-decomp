@@ -689,7 +689,7 @@ static void Loading_Loop(s32 area_id) {
         frame_counter++;
     } while (step != 0);
     Menu_Open(0x12);
-    Hud_ClearTimers();
+    Hud_ClearPipFades();
 }
 
 static void Game_StartSession(s32 area_id) {
@@ -1052,7 +1052,7 @@ void Game_RequestNewGame(void) {
     game_skip_menu = 0;
 }
 
-s32 Game_IsHudShown(void) {
+s32 Game_IsPaused(void) {
     return !Hud_IsWorldActive();
 }
 

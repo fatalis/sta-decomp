@@ -462,8 +462,8 @@ typedef struct {
     u8 pad_C[4];
 } HudFade;
 
-/* One of the HUD's seven shortcut slots (Hud_DrawShortcuts): the two sprite ids it covers
-   and how they are drawn (mode 0 plain, 1 pulsing, 2 dimmed; Hud_UpdateWeaponSlots sets
+/* One of the HUD's seven equipment slots (Hud_DrawEquipSlot): the two sprite ids it covers
+   and how they are drawn (mode 0 plain, 1 pulsing, 2 dimmed; Hud_UpdateEquipWear sets
    it from the equipped item). */
 typedef struct {
     s32 id[2];

@@ -7,12 +7,12 @@
 #include "game/ui.h"
 #include "game/core.h"
 
-static void Ending_StaffRoll(void);
+static void Ending_PlayStaffRoll(void);
 
-s32 *ending_play_sbss_00202150;
-s32 *ending_play_sbss_0020214C;
-s32 ending_play_sbss_00202148;
-s32 ending_play_sbss_00202144;
+s32 *staff_roll_file;
+s32 *staff_roll_work;
+s32 staff_roll_data;
+s32 staff_roll_buf;
 
 void Ending_PlayMovie(MenuEvent *ev) {
     if (ev->event == 0) {
@@ -20,13 +20,13 @@ void Ending_PlayMovie(MenuEvent *ev) {
         Movie_Play("cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer(5, 0);
         GsPkt_EndLayer();
-        Ending_StaffRoll();
+        Ending_PlayStaffRoll();
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
     }
 }
 
-void Ending_OpenLoadMenu(MenuEvent *ev) {
+void Ending_OpenSaveMenu(MenuEvent *ev) {
     if (ev->event == 0x16) {
         ev->menu = 0xA;
         MenuStack_Push(5);
@@ -36,10 +36,10 @@ void Ending_OpenLoadMenu(MenuEvent *ev) {
     }
 }
 
-static void Ending_StaffRoll(void) {
+static void Ending_PlayStaffRoll(void) {
     sceGsDBuff db;
-    u32 x;
-    s32 fr;
+    u32 size;
+    s32 field;
     s32 i;
 
     GsPkt_EndLayer();
@@ -53,22 +53,21 @@ static void Ending_StaffRoll(void) {
     Gfx_SendPacket();
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
-    x = 0;
-    Arc_LoadFile(0xC6EE908E, &game_pool, &ending_play_sbss_00202150, &x);
-    ending_play_sbss_00202148 = *ending_play_sbss_00202150;
-    ending_play_sbss_0020214C =
-            Pool_Alloc(&game_pool, Credits_GetWorkSize(ending_play_sbss_00202148));
-    ending_play_sbss_00202144 = *ending_play_sbss_0020214C;
-    Credits_Load(ending_play_sbss_00202148, ending_play_sbss_00202144);
+    size = 0;
+    Arc_LoadFile(0xC6EE908E, &game_pool, &staff_roll_file, &size);
+    staff_roll_data = *staff_roll_file;
+    staff_roll_work = Pool_Alloc(&game_pool, Credits_GetWorkSize(staff_roll_data));
+    staff_roll_buf = *staff_roll_work;
+    Credits_Load(staff_roll_data, staff_roll_buf);
     Credits_SetSpeed(2);
     sceGsSetDefDBuff(&db, 0, 0x280, 0xE0, 3, 0x3A, 1);
     db.clear1.rgbaq = db.clear0.rgbaq = ((u64)0x80 << 24) | ((u64)0x3F800000 << 32);
     FlushCache(0);
     Strm_PlayFile("\\TARGET\\STA_SR.ADX", 0, 0);
-    fr = sceGsSyncV(0);
+    field = sceGsSyncV(0);
 loop:
     FlushCache(0);
-    sceGsSwapDBuff(&db, fr);
+    sceGsSwapDBuff(&db, field);
     sceGsSyncPath(0, 0);
     if (Credits_Step() == 0) {
         goto flip;
@@ -76,25 +75,25 @@ loop:
     i = 0;
     Strm_SetFadeStep(-0x100);
     for (; i < 0x80; i++) {
-        sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
-        fr = !(fr != 0);
+        sceGsSetHalfOffset(field ? &db.draw0 : &db.draw1, 0x800, 0x800, field);
+        field = !(field != 0);
         Strm_Update();
         sceGsSyncV(0);
         FlushCache(0);
-        sceGsSwapDBuff(&db, fr);
+        sceGsSwapDBuff(&db, field);
         sceGsSyncPath(0, 0);
     }
     goto done;
 flip:
-    sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
-    fr = !(fr != 0);
+    sceGsSetHalfOffset(field ? &db.draw0 : &db.draw1, 0x800, 0x800, field);
+    field = !(field != 0);
     Strm_Update();
     sceGsSyncV(0);
     goto loop;
 done:
     Strm_Stop();
-    Pool_Free(&game_pool, ending_play_sbss_0020214C);
-    Pool_Free(&game_pool, ending_play_sbss_00202150);
+    Pool_Free(&game_pool, staff_roll_work);
+    Pool_Free(&game_pool, staff_roll_file);
     Gfx_Nop();
     Gfx_BeginFramePacket();
     GsPkt_SetLayer(5, -2);

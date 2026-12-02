@@ -59,12 +59,12 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         case 3:
             ev->menu = 9;
             MenuStack_Push(0x14);
-            Loading_SetVisible(0);
+            Option_SetFirstSetup(0);
             break;
         case 4:
             ev->menu = 0xD;
             MenuStack_Push(0x14);
-            Loading_SetVisible(0);
+            Option_SetFirstSetup(0);
             break;
         }
         pause_menu_state.delay = 0.0f;

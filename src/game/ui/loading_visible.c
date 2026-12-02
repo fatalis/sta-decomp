@@ -1,5 +1,5 @@
 #include "game/ui.h"
 
-void Loading_SetVisible(s32 visible) {
-    option_first_setup = visible != 0;
+void Option_SetFirstSetup(s32 first_setup) {
+    option_first_setup = first_setup != 0;
 }

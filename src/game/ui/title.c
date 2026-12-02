@@ -370,7 +370,7 @@ static void TitleMenu_Select(MenuEvent *p) {
                     Snd_PlaySe(0x69, p->se_volume);
                     title_bss_004A43A0.next_menu = 9;
                     title_bss_004A4390.state = 2;
-                    Loading_SetVisible(1);
+                    Option_SetFirstSetup(1);
                 }
                 break;
             }
@@ -401,7 +401,7 @@ static void TitleMenu_Select(MenuEvent *p) {
         }
         p->menu = c;
         if (title_bss_004A43A0.next_menu == 7) {
-            Loading_SetVisible(1);
+            Option_SetFirstSetup(1);
             MenuStack_Push(7);
             p->menu = 0xD;
         } else {

@@ -932,7 +932,7 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
     }
     ctl->ranged_kind = ranged;
     if (old_attack_max != ctl->attack_gauge_max || old_magic_max != ctl->magic_gauge_max) {
-        Hud_ClearTimers();
+        Hud_ClearPipFades();
     }
 }
 
@@ -2687,7 +2687,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
         Snd_CancelHandBank();
         Player_RecalcStats(3);
         Player_SetupAttackGauge(ctl, 1);
-        Hud_ClearTimers();
+        Hud_ClearPipFades();
     }
 }
 

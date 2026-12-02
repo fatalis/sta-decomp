@@ -2,269 +2,268 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 
-Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 press_start_xform = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
-static void Credits_HandleEvent(MenuEvent *ev);
+static void PressStartProc_DrawPrompt(UiSpriteDraw *draw, s32 id, s32 mode);
+static void PressStart_HandleEvent(MenuEvent *ev);
 
-s16 credits_sbss_00202354[2];
+s16 press_start_prompt_alpha[2];
 s16 credits_sbss_00202350[2];
 s32 credits_sbss_0020234C;
-u8 credits_sbss_00202348;
-f32 credits_sbss_00202344;
-s32 credits_sbss_00202340;
-s16 credits_sbss_0020233C;
-f32 credits_sbss_00202338;
-f32 credits_sbss_00202334;
+u8 press_start_next_menu;
+f32 press_start_glow_alpha;
+s32 press_start_waiting;
+s16 press_start_glow;
+f32 press_start_exit_time;
+f32 press_start_time;
 
-/* Credits_DrawFrame__ */
-
-void Credits_DrawFrame(MenuEvent *ev) {
+void PressStart_Draw(MenuEvent *ev) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
+    UiList *list;
+    UiSpriteGroup *groups;
 
-    l = MenuLayout_Get(3)->lists[0];
-    base = MenuLayout_GetGroups(3);
-    if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
-        credits_sbss_00202350[0] = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
+    list = MenuLayout_Get(3)->lists[0];
+    groups = MenuLayout_GetGroups(3);
+    if (press_start_time > 45.0f && press_start_time < 75.0f) {
+        credits_sbss_00202350[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
     }
-    if (credits_sbss_00202334 > 30.0f && credits_sbss_00202334 < 60.0f) {
-        credits_sbss_00202350[1] = 127.0f * (credits_sbss_00202334 - 30.0f) / 30.0f;
+    if (press_start_time > 30.0f && press_start_time < 60.0f) {
+        credits_sbss_00202350[1] = 127.0f * (press_start_time - 30.0f) / 30.0f;
     }
-    if (credits_sbss_00202334 > 75.0f && credits_sbss_00202334 < 105.0f) {
-        credits_sbss_00202354[0] = 127.0f * (credits_sbss_00202334 - 75.0f) / 30.0f;
+    if (press_start_time > 75.0f && press_start_time < 105.0f) {
+        press_start_prompt_alpha[0] = 127.0f * (press_start_time - 75.0f) / 30.0f;
     }
-    if (credits_sbss_00202334 > 90.0f && credits_sbss_00202334 < 120.0f) {
-        credits_sbss_00202354[1] = 127.0f * (credits_sbss_00202334 - 90.0f) / 30.0f;
+    if (press_start_time > 90.0f && press_start_time < 120.0f) {
+        press_start_prompt_alpha[1] = 127.0f * (press_start_time - 90.0f) / 30.0f;
     }
-    if (credits_sbss_00202334 < 30.0f) {
-        credits_sbss_0020233C = 127.0f * credits_sbss_00202334 / 30.0f;
-    } else if (credits_sbss_00202334 <= 60.0f) {
-        credits_sbss_0020233C += credits_sdata_00201E40;
-        if (credits_sbss_0020233C <= 0) {
-            credits_sbss_0020233C = 0;
-            credits_sdata_00201E40 = 1;
+    if (press_start_time < 30.0f) {
+        press_start_glow = 127.0f * press_start_time / 30.0f;
+    } else if (press_start_time <= 60.0f) {
+        press_start_glow += press_start_glow_step;
+        if (press_start_glow <= 0) {
+            press_start_glow = 0;
+            press_start_glow_step = 1;
         }
-        if (credits_sbss_0020233C >= 0x7F) {
-            credits_sbss_0020233C = 0x7F;
-            credits_sdata_00201E40 = -1;
+        if (press_start_glow >= 0x7F) {
+            press_start_glow = 0x7F;
+            press_start_glow_step = -1;
         }
-    } else if (credits_sbss_00202334 < 1800.0f) {
-        credits_sbss_0020233C += credits_sdata_00201E40;
-        if (credits_sbss_0020233C <= 0) {
-            credits_sbss_0020233C = 0;
-            credits_sdata_00201E40 = 1;
+    } else if (press_start_time < 1800.0f) {
+        press_start_glow += press_start_glow_step;
+        if (press_start_glow <= 0) {
+            press_start_glow = 0;
+            press_start_glow_step = 1;
         }
-        if (credits_sbss_0020233C >= 0x7F) {
-            credits_sbss_0020233C = 0x7F;
-            credits_sdata_00201E40 = -1;
+        if (press_start_glow >= 0x7F) {
+            press_start_glow = 0x7F;
+            press_start_glow_step = -1;
         }
     } else {
-        credits_sbss_0020233C += credits_sdata_00201E40;
-        if (credits_sbss_0020233C <= 0) {
-            credits_sbss_0020233C = 0;
+        press_start_glow += press_start_glow_step;
+        if (press_start_glow <= 0) {
+            press_start_glow = 0;
         }
-        if (credits_sbss_0020233C >= 0x7F) {
-            credits_sbss_0020233C = 0x7F;
+        if (press_start_glow >= 0x7F) {
+            press_start_glow = 0x7F;
         }
     }
-    for (i = 0; i < l->count; i++) {
-        Ui_DrawList(&l->elems[i], &base[l->elems[i].group], TitleProc_DrawPushStart, 0);
+    for (i = 0; i < list->count; i++) {
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawPrompt, 0);
     }
 }
 
-void Credits_Update(MenuEvent *o) {
-    s16 v;
+void PressStart_Update(MenuEvent *ev) {
+    s16 alpha;
 
-    Credits_HandleEvent(o);
-    if (o->event != 0x16) {
+    PressStart_HandleEvent(ev);
+    if (ev->event != 0x16) {
         return;
     }
-    if (credits_sbss_00202348 != 5) {
-        credits_sbss_00202354[1] =
-                (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
-        if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
-            o->menu = credits_sbss_00202348;
-            o->buttons = 0;
-            o->event = 0x1A;
+    if (press_start_next_menu != 5) {
+        press_start_prompt_alpha[1] =
+                (127.0f * (15.0f - (press_start_time - press_start_exit_time))) / 15.0f;
+        if (!(press_start_time < 15.0f + press_start_exit_time)) {
+            ev->menu = press_start_next_menu;
+            ev->buttons = 0;
+            ev->event = 0x1A;
         }
     } else {
-        if (!(credits_sbss_00202334 <= 100.0f) && (o->buttons & 0x6008)) {
-            Snd_PlaySe(0x69, o->se_volume);
-            credits_sbss_00202348 = 6;
-            credits_sbss_00202338 = credits_sbss_00202334;
-            o->menu = 6;
-            o->unk_14.f.b5 = 0;
-            credits_sbss_00202340 = 0;
-            o->buttons = 0;
-            o->event = 0x1F;
+        if (!(press_start_time <= 100.0f) && (ev->buttons & 0x6008)) {
+            Snd_PlaySe(0x69, ev->se_volume);
+            press_start_next_menu = 6;
+            press_start_exit_time = press_start_time;
+            ev->menu = 6;
+            ev->unk_14.f.b5 = 0;
+            press_start_waiting = 0;
+            ev->buttons = 0;
+            ev->event = 0x1F;
             return;
         }
-        if (o->buttons & 0x6008) {
-            Snd_PlaySe(0x69, o->se_volume);
-            credits_sbss_00202348 = 6;
-            credits_sbss_00202338 = credits_sbss_00202334;
-            o->menu = 6;
-            o->unk_14.f.b5 = 1;
-            credits_sbss_00202340 = 0;
-            o->buttons = 0;
-            o->event = 0x1F;
+        if (ev->buttons & 0x6008) {
+            Snd_PlaySe(0x69, ev->se_volume);
+            press_start_next_menu = 6;
+            press_start_exit_time = press_start_time;
+            ev->menu = 6;
+            ev->unk_14.f.b5 = 1;
+            press_start_waiting = 0;
+            ev->buttons = 0;
+            ev->event = 0x1F;
             return;
         }
-        if (!(credits_sbss_00202334 < 1800.0f)) {
+        if (!(press_start_time < 1800.0f)) {
             Strm_SetFadeStep(-0x444);
-            credits_sdata_00201E40 = -2;
-            if (!(credits_sbss_00202334 < 1830.0f)) {
-                o->menu = 4;
-                o->buttons = 0;
-                o->event = 0x1E;
+            press_start_glow_step = -2;
+            if (!(press_start_time < 1830.0f)) {
+                ev->menu = 4;
+                ev->buttons = 0;
+                ev->event = 0x1E;
                 Strm_Stop();
             } else {
-                v = (127.0f * (1830.0f - credits_sbss_00202334)) / 30.0f;
-                credits_sbss_00202354[1] = v;
-                credits_sbss_00202354[0] = v;
-                credits_sbss_00202350[1] = v;
-                credits_sbss_00202350[0] = v;
+                alpha = (127.0f * (1830.0f - press_start_time)) / 30.0f;
+                press_start_prompt_alpha[1] = alpha;
+                press_start_prompt_alpha[0] = alpha;
+                credits_sbss_00202350[1] = alpha;
+                credits_sbss_00202350[0] = alpha;
             }
         }
     }
-    credits_sbss_00202334 += 1.0f;
+    press_start_time += 1.0f;
 }
 
-void Credits_DrawBg(MenuEvent *ev) {
+void PressStart_DrawBg(MenuEvent *ev) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    UiElem *it;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem *elem;
 
-    l = MenuLayout_Get(3)->lists[1];
-    base = MenuLayout_GetGroups(3);
-    credits_sdata_00201E48 += 4.0f;
-    if (!(credits_sdata_00201E48 <= 128.0f)) {
-        credits_sdata_00201E48 = 128.0f;
+    list = MenuLayout_Get(3)->lists[1];
+    groups = MenuLayout_GetGroups(3);
+    press_start_sprite_alpha += 4.0f;
+    if (!(press_start_sprite_alpha <= 128.0f)) {
+        press_start_sprite_alpha = 128.0f;
     }
-    credits_sdata_00201E44 += 4.0f;
-    if (!(credits_sdata_00201E44 <= 128.0f)) {
-        credits_sdata_00201E44 = 128.0f;
+    press_start_bg_alpha += 4.0f;
+    if (!(press_start_bg_alpha <= 128.0f)) {
+        press_start_bg_alpha = 128.0f;
     }
-    for (i = 0; i < l->count; i++) {
-        it = &l->elems[i];
-        Ui_DrawList(it, &base[it->group], CreditsProc_DrawText, 0);
+    for (i = 0; i < list->count; i++) {
+        elem = &list->elems[i];
+        Ui_DrawList(elem, &groups[elem->group], PressStartProc_DrawBg, 0);
     }
     Text_DrawGlyphs(0);
 }
 
-static inline f32 mu(u32 x, f32 k) {
-    return x * k / 128.0f;
+static inline f32 PressStart_ScaleAlphaInline(u32 alpha, f32 fade) {
+    return alpha * fade / 128.0f;
 }
 
-void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
-    f32 f;
-    Mtx2 s = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+void PressStartProc_DrawBg(UiSpriteDraw *draw, s32 id, u32 mode) {
+    f32 fade;
+    Mtx2 xform = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
-    f = credits_sdata_00201E44;
-    s.x = o->x;
-    s.y = o->y;
+    fade = press_start_bg_alpha;
+    xform.x = draw->x;
+    xform.y = draw->y;
     col.w = 0x80808080;
-    f = f < 0.0f ? 0.0f : f;
-    if (kind < 100) {
-        col.w = o->color.w;
-        col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
+    fade = fade < 0.0f ? 0.0f : fade;
+    if (mode < 100) {
+        col.w = draw->color.w;
+        col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
+        Ui_DrawSprite(draw->tex, draw->rect.f, draw->uv.v, &col, &xform, mode);
         return;
     }
-    switch (kind) {
+    switch (mode) {
     case 0x65:
-        col.c.a = mu(col.c.a, f);
-        Text_DrawSpaced(o->left, o->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
+        col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
+        Text_DrawSpaced(draw->left, draw->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
         return;
     case 0x64:
-        f = credits_sdata_00201E48;
-        col.w = o->color.w;
-        f = f < 0.0f ? 0.0f : f;
-        col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
+        fade = press_start_sprite_alpha;
+        col.w = draw->color.w;
+        fade = fade < 0.0f ? 0.0f : fade;
+        col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
+        Ui_DrawSprite(draw->tex, draw->rect.f, draw->uv.v, &col, &xform, mode);
         return;
     case 0x66:
         Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
-        col.w = o->color.w;
-        col.c.a = col.c.a * credits_sbss_0020233C / 127;
-        if (credits_sbss_00202334 < 30.0f) {
+        col.w = draw->color.w;
+        col.c.a = col.c.a * press_start_glow / 127;
+        if (press_start_time < 30.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
-        } else if (credits_sbss_00202334 <= 60.0f) {
+        } else if (press_start_time <= 60.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
         }
-        if (credits_sbss_00202340 == 0) {
-            credits_sbss_00202344 = credits_sbss_00202344 - (credits_sbss_00202344 - 32.0f) / 15.0f;
-            col.c.a = credits_sbss_00202344;
+        if (press_start_waiting == 0) {
+            press_start_glow_alpha =
+                    press_start_glow_alpha - (press_start_glow_alpha - 32.0f) / 15.0f;
+            col.c.a = press_start_glow_alpha;
         } else {
-            credits_sbss_00202344 = u2f(col.c.a);
+            press_start_glow_alpha = u2f(col.c.a);
         }
         col.c.r = 0x96;
         col.c.g = 0xAA;
         col.c.b = 0x96;
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
+        Ui_DrawSprite(draw->tex, draw->rect.f, draw->uv.v, &col, &xform, mode);
         Ui_FlushSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
         return;
     default:
-        col.w = o->color.w;
-        col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
+        col.w = draw->color.w;
+        col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
+        Ui_DrawSprite(draw->tex, draw->rect.f, draw->uv.v, &col, &xform, mode);
         return;
     }
 }
 
-static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
-    Mtx2 t;
-    Vec v;
+static void PressStartProc_DrawPrompt(UiSpriteDraw *draw, s32 id, s32 mode) {
+    Mtx2 xform;
+    Vec rect;
     UiColor col;
 
-    t = credits_data_001F39F0;
-    t.x = a0->x;
-    t.y = a0->y;
+    xform = press_start_xform;
+    xform.x = draw->x;
+    xform.y = draw->y;
     col.w = 0x80808080;
-    switch (a2) {
+    switch (mode) {
     case 0xC8:
-        col.w = a0->color.w;
-        col.b[3] = col.b[3] * credits_sbss_00202354[1] / 127;
-        v.x = a0->rect.f[0];
-        v.z = a0->rect.f[2];
-        v.y = a0->rect.f[1];
-        v.w = a0->rect.f[3];
+        col.w = draw->color.w;
+        col.b[3] = col.b[3] * press_start_prompt_alpha[1] / 127;
+        rect.x = draw->rect.f[0];
+        rect.z = draw->rect.f[2];
+        rect.y = draw->rect.f[1];
+        rect.w = draw->rect.f[3];
         Color_Pulse(ui_clock, col.b);
-        Ui_DrawSprite(a0->tex, &v.x, a0->uv.v, &col, &t, a2);
+        Ui_DrawSprite(draw->tex, &rect.x, draw->uv.v, &col, &xform, mode);
         break;
     case 0xC9:
-        col.b[3] = credits_sbss_00202354[1];
-        Text_Draw(a0->left, a0->top, credits_sdata_00201E4C, 0, col, 1.0f);
+        col.b[3] = press_start_prompt_alpha[1];
+        Text_Draw(draw->left, draw->top, str_push_start, 0, col, 1.0f);
         break;
     }
 }
 
-s16 credits_sdata_00201E40 = 2;
-f32 credits_sdata_00201E44 = -128.0f;
-f32 credits_sdata_00201E48 = -128.0f;
-char *credits_sdata_00201E4C = "PUSH START";
+s16 press_start_glow_step = 2;
+f32 press_start_bg_alpha = -128.0f;
+f32 press_start_sprite_alpha = -128.0f;
+char *str_push_start = "PUSH START";
 
-static void Credits_HandleEvent(MenuEvent *ev) {
+static void PressStart_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
     case 25:
-        credits_sbss_00202340 = 1;
-        credits_sdata_00201E44 = -128.0f;
-        credits_sdata_00201E48 = -128.0f;
-        credits_sbss_00202348 = 5;
-        credits_sbss_00202334 = 0;
-        credits_sbss_0020233C = 0;
-        credits_sbss_00202354[1] = 0;
-        credits_sbss_00202354[0] = 0;
+        press_start_waiting = 1;
+        press_start_bg_alpha = -128.0f;
+        press_start_sprite_alpha = -128.0f;
+        press_start_next_menu = 5;
+        press_start_time = 0;
+        press_start_glow = 0;
+        press_start_prompt_alpha[1] = 0;
+        press_start_prompt_alpha[0] = 0;
         credits_sbss_00202350[1] = 0;
         credits_sbss_00202350[0] = 0;
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
