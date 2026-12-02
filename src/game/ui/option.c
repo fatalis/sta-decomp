@@ -24,7 +24,6 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p)
 static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 
 /* .data */
-extern u8 option_rodata_001FCEF0[];
 
 UiAnimKey option_data_001F2A90[6] = { { -2.0f, 4000 }, { -1.0f, 4001 }, { 0.0f, 4002 },
     { 1.0f, 4003 }, { 2.0f, 4004 }, { 0.0f, 0 } };
@@ -197,25 +196,30 @@ void Option_DrawFrame(MenuEvent *ev) {
     }
 }
 
-const char option_rodata_001FD000[0x10] __attribute__((aligned(8))) =
-        "\225\220\212\355\225\317\215X";
-const char option_rodata_001FD010[0x10] __attribute__((aligned(8))) = "\203C\203x\203\223\203g";
-const char option_rodata_001FD020[0x10] __attribute__((aligned(8))) = "\203\201\203j\203\205\201[";
-const char option_rodata_001FD030[0x10] __attribute__((aligned(8))) =
-        "\203V\203\207\201[\203g\203J\203b\203g";
-const char option_rodata_001FD040[0x8] = "\203|\201[\203Y";
-const char option_rodata_001FD048[0x8] = "";
-const char option_rodata_001FD050[0x8] = "\215U\214\202";
-const char option_rodata_001FD058[0x10] __attribute__((aligned(8))) =
-        "\215U\214\202\201E\012\217e\211\360\217\234";
-const char option_rodata_001FD068[0x10] __attribute__((aligned(8))) =
-        "\215U\214\202\201E\224\255\216\313";
-const char option_rodata_001FD078[0x10] __attribute__((aligned(8))) =
-        "\220\371\211\361\201E\216\213\223_";
-const char option_rodata_001FD088[0x8] = "\215\266\220\371\211\361";
-const char option_rodata_001FD090[0x8] __attribute__((aligned(8))) = "\211E\220\371\211\361";
-const char option_rodata_001FD098[0x8] = "ON";
-const char option_rodata_001FD0A0[0x10] = "OFF";
+const char *D_001F2B40[0x4] = { "SOUND SETTING", "SCREEN SETTING",
+    "CONTROLLER\012          SETTING", "QUIT GAME" };
+
+const char *option_data_001F2B50[0x4] = { "MONO", "STEREO", "Dolby ProLogic II", 0 };
+const char *option_data_001F2B60[0x4] = { "SOUND", "BGM VOLUME", "SE VOLUME", 0 };
+const char *option_data_001F2B70[0x4] = { "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS", 0 };
+const char *option_data_001F2B80[0x4] = { "4:3", "16:9", "16:9(LB)", 0 };
+const char *option_sdata_00201CF8[0x2] = { "VIBRATION", "KEY ASSIGN" };
+
+const char *option_data_001F2B90[0x8] = { "\203^\203C\203v\202P", "\203^\203C\203v\202Q",
+    "\203^\203C\203v\202R", "\203^\203C\203v\202R\201E\203\212\203o\201[\203X",
+    "\203^\203C\203v\202S", "\203^\203C\203v\202S\201E\203\212\203o\201[\203X", 0, 0 };
+
+const char *option_data_001F2BB0[0x18] = { "\210\332\223\256",
+    "\210\332\223\256\201E\220\371\211\361", "\210\332\223\256\201E\216\213\223_",
+    "\220\371\211\361", "\215\266\225\275\215s\210\332\223\256",
+    "\211E\225\275\215s\210\332\223\256", "\216\213\223_\217\343", "\216\213\223_\211\272",
+    "\226\202\226@", "\225\220\212\355\225\317\215X", "\203C\203x\203\223\203g",
+    "\203\201\203j\203\205\201[", "\203V\203\207\201[\203g\203J\203b\203g", "\203|\201[\203Y", "",
+    "\215U\214\202", "\215U\214\202\201E\012\217e\211\360\217\234",
+    "\215U\214\202\201E\224\255\216\313", "\215U\214\202", "\220\371\211\361\201E\216\213\223_",
+    "\215\266\220\371\211\361", "\211E\220\371\211\361", 0, 0 };
+
+const char *option_sdata_00201D00[0x2] = { "ON", "OFF" };
 
 /* the label each key-assign element (ids 200..212) shows, per control type */
 const s8 option_key_map_001FD0B0[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13, 12, 15 },
@@ -880,9 +884,6 @@ static const char *Option_MapKeyTypeE(s32 x) {
     return 0;
 }
 
-const char *D_001F2B40[0x4] = { str_sound_setting_001FCE08, option_rodata_001FCE18,
-    option_rodata_001FCE30, option_rodata_001FCE50 };
-
 static const char *Option_MapKeyTypeF(s32 x) {
     switch (x) {
     case 0:
@@ -1249,30 +1250,6 @@ static void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
 }
 
 /* .data */
-const char *option_data_001F2B50[0x4] = { str_mono_001FCE60, str_stereo_001FCE68,
-    option_rodata_001FCE70, 0 };
-
-const char *option_data_001F2B60[0x4] = { str_sound_001FCE88, option_rodata_001FCE90,
-    option_rodata_001FCEA0, 0 };
-
-const char *option_data_001F2B70[0x4] = { option_rodata_001FCEB0, str_screen_ratio_001FCEC0,
-    option_rodata_001FCED0, 0 };
-
-const char *option_data_001F2B80[0x4] = { option_rodata_001FCEE0, str169_001FCEE8,
-    (char *)option_rodata_001FCEF0, 0 };
-
-const char *option_data_001F2B90[0x8] = { option_rodata_001FCF20, option_rodata_001FCF30,
-    option_rodata_001FCF40, option_rodata_001FCF50, option_rodata_001FCF68, option_rodata_001FCF80,
-    0, 0 };
-
-const char *option_data_001F2BB0[0x18] = { option_rodata_001FCF98, option_rodata_001FCFA0,
-    option_rodata_001FCFB0, option_rodata_001FCFC0, option_rodata_001FCFC8, option_rodata_001FCFD8,
-    option_rodata_001FCFE8, option_rodata_001FCFF0, option_rodata_001FCFF8, option_rodata_001FD000,
-    option_rodata_001FD010, option_rodata_001FD020, option_rodata_001FD030, option_rodata_001FD040,
-    option_rodata_001FD048, option_rodata_001FD050, option_rodata_001FD058, option_rodata_001FD068,
-    option_rodata_001FD050, option_rodata_001FD078, option_rodata_001FD088, option_rodata_001FD090,
-    0, 0 };
-
 Mtx2 option_data_001F2C10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_data_001F2C30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_data_001F2C50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -1299,11 +1276,6 @@ UiAnimDraw option_data_001F2D60 = { 5, 2, 0, option_data_001F2AC0, 8, 0.0f, 0,
 
 Qword option_data_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
 Qword option_data_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
-
-const char *option_sdata_00201CF8[0x2] = { ((char *)option_rodata_001FCEF0 + 0x10),
-    ((char *)option_rodata_001FCEF0 + 0x20) };
-
-const char *option_sdata_00201D00[0x2] = { option_rodata_001FD098, option_rodata_001FD0A0 };
 s32 option_sdata_00201D08 = 2;
 s32 option_sdata_00201D10[0x2] = { 0, 1 };
 s32 option_sdata_00201D18 = 1;

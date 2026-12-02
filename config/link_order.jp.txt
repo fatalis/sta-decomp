@@ -379,7 +379,6 @@ src/game/ui/loading_draw.c
 src/game/ui/loading_nop.c
 src/game/ui/menu_options.c
 src/game/ui/loading_visible.c
-src/game/data/option_rodata.c
 src/game/ui/option.c
 src/game/ui/option_lerp.c
 src/game/ui/load_menu.c
