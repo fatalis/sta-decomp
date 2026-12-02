@@ -3,23 +3,23 @@
 #include "sdk/string.h"
 #include "sdk/stdlib.h"
 
-static inline void clearInput(InputPort *state) {
+static inline void Input_Clear(InputPort *state) {
     if (state) {
         state->buttons = 0;
-        state->previousButtons = 0;
-        state->buttonMask = 0;
-        state->previousMask = 0;
+        state->previous_buttons = 0;
+        state->button_mask = 0;
+        state->previous_mask = 0;
         state->pressed = 0;
         state->repeated = 0;
-        state->rightX = 0.0f;
-        state->rightY = 0.0f;
-        state->leftX = 0.0f;
-        state->leftY = 0.0f;
+        state->right_x = 0.0f;
+        state->right_y = 0.0f;
+        state->left_x = 0.0f;
+        state->left_y = 0.0f;
         memset(state->pressure, 0, 0x30);
     }
 }
 
-static inline f32 normalizeAxis(u8 raw) {
+static inline f32 Input_NormalizeAxis(u8 raw) {
     s16 sample = (s16)raw - 127;
     s16 adjustment;
 
@@ -42,67 +42,67 @@ void Input_Update(s32 port) {
     u32 i;
     u32 mode;
 
-    state = &menu_bss_00317230[port];
-    if (state->settleFrames > 0) {
-        clearInput(state);
-        state->settleFrames--;
+    state = &input_ports[port];
+    if (state->settle_frames > 0) {
+        Input_Clear(state);
+        state->settle_frames--;
         return;
     }
     if (Pad_GetState(port, 0) != 6) {
-        clearInput(state);
+        Input_Clear(state);
         return;
     }
     switch (mode = Pad_GetConnected(port, 0)) {
     case 0:
         Pad_RequestAnalog(port, 0, 3);
-        clearInput(state);
-        state->settleFrames = 10;
+        Input_Clear(state);
+        state->settle_frames = 10;
         return;
     case 1:
         Pad_RequestPressure(port, 0);
-        clearInput(state);
-        state->settleFrames = 10;
+        Input_Clear(state);
+        state->settle_frames = 10;
         return;
     case 2:
         state->mode = mode;
         break;
     default:
-        clearInput(state);
+        Input_Clear(state);
         return;
     }
-    if (state->mode != 0xFF && state->settleFrames == 0) {
+    if (state->mode != 0xFF && state->settle_frames == 0) {
         PadRecord *record = Pad_GetRecord(port, 0);
 
-        state->previousButtons = state->buttons;
+        state->previous_buttons = state->buttons;
         state->buttons = record->buttons;
         state->pressed = record->pressed;
         state->repeated = record->repeated;
-        state->previousMask = state->previousButtons;
-        state->buttonMask = state->buttons;
+        state->previous_mask = state->previous_buttons;
+        state->button_mask = state->buttons;
         if (state->mode == 1 || state->mode == 2) {
-            state->rightX = normalizeAxis(record->right_x);
-            state->rightY = normalizeAxis(record->right_y);
-            state->leftX = normalizeAxis(record->left_x);
-            state->leftY = normalizeAxis(record->left_y);
+            state->right_x = Input_NormalizeAxis(record->right_x);
+            state->right_y = Input_NormalizeAxis(record->right_y);
+            state->left_x = Input_NormalizeAxis(record->left_x);
+            state->left_y = Input_NormalizeAxis(record->left_y);
         } else {
-            state->rightX = 0.0f;
-            state->rightY = 0.0f;
-            state->leftX = 0.0f;
-            state->leftY = 0.0f;
+            state->right_x = 0.0f;
+            state->right_y = 0.0f;
+            state->left_x = 0.0f;
+            state->left_y = 0.0f;
         }
         for (i = 0; i < 12; i++) {
             if (state->mode == 2) {
-                f32 f;
-                s16 v = record->pressure[i];
+                f32 level;
+                s16 raw = record->pressure[i];
 
-                if (v < 0) {
-                    f = 0.0f;
-                } else if (v > 240) {
-                    f = 1.0f;
+                if (raw < 0) {
+                    level = 0.0f;
+                } else if (raw > 240) {
+                    level = 1.0f;
                 } else {
-                    f = v / 239.0f;
+                    level = raw / 239.0f;
                 }
-                state->pressure[i] = f;
+                state->pressure[i] = level;
             } else {
                 state->pressure[i] = 0.0f;
             }
@@ -110,24 +110,23 @@ void Input_Update(s32 port) {
     } else {
         u32 j;
 
-        state->previousButtons = 0;
+        state->previous_buttons = 0;
         state->buttons = 0;
         state->pressed = 0;
         state->repeated = 0;
-        state->previousMask = state->previousButtons;
-        state->buttonMask = state->buttons;
-        state->rightX = 0.0f;
-        state->rightY = 0.0f;
-        state->leftX = 0.0f;
-        state->leftY = 0.0f;
+        state->previous_mask = state->previous_buttons;
+        state->button_mask = state->buttons;
+        state->right_x = 0.0f;
+        state->right_y = 0.0f;
+        state->left_x = 0.0f;
+        state->left_y = 0.0f;
         for (j = 0; j < 12; j++) {
             state->pressure[j] = 0.0f;
         }
-        if (state->settleFrames) {
-            state->settleFrames--;
+        if (state->settle_frames) {
+            state->settle_frames--;
         }
     }
 }
 
-/* .bss */
-InputPort menu_bss_00317230[2];
+InputPort input_ports[2];

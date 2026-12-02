@@ -2,13 +2,13 @@
 #include "game/input.h"
 
 void Input_Poll(void) {
-    s32 var_16;
+    s32 port;
 
     Pad_UpdateAll();
-    var_16 = 0;
+    port = 0;
     do {
-        Pad_SetEnabled(var_16, 0, 1);
-        Input_Update(var_16);
-        var_16 += 1;
-    } while ((u32)var_16 < 2U);
+        Pad_SetEnabled(port, 0, 1);
+        Input_Update(port);
+        port += 1;
+    } while ((u32)port < 2U);
 }

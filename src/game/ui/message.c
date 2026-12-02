@@ -80,12 +80,12 @@ static s32 Msg_Show(const char *text, s32 time) {
         }
         break;
     case 5:
-        if ((menu_bss_00317230[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
+        if ((input_ports[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
             return 3;
         }
         break;
     case 2:
-        if ((menu_bss_00317230[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
+        if ((input_ports[0].pressed & 0x2000) && (message_bss_004A0B50.flags.f.b0)) {
             message_bss_004A0B50.state = 3;
             message_bss_004A0B50.time = 8.0f;
         }

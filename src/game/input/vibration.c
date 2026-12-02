@@ -9,8 +9,8 @@ static inline Vibration *Vibe_FindFree(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (vibration_bss_003172E0.ch[i].active == 0) {
-            return &vibration_bss_003172E0.ch[i];
+        if (vibe_state.ch[i].active == 0) {
+            return &vibe_state.ch[i];
         }
     }
     return NULL;
@@ -46,36 +46,35 @@ void Vibe_StartB(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
     }
 }
 
-static inline s32 en_Vibe_Update(void) {
-    return !vibration_bss_003172E0.flags.f.b1 && vibration_bss_003172E0.flags.f.b0;
+static inline s32 Vibe_IsRunning(void) {
+    return !vibe_state.flags.f.b1 && vibe_state.flags.f.b0;
 }
 
 void Vibe_Update(s32 on, f32 dt) {
-    f32 r;
+    f32 sample;
     f32 acc[2] = { 0 };
-    Noise nz;
+    Noise noise;
     s32 i;
-    f32 v;
+    f32 level;
 
-    vibration_bss_003172E0.flags.f.b0 = on != 0;
-    nz.fbm = 1;
-    nz.fade_ends = 1;
-    nz.idx[0] = 0;
-    nz.base = 0;
+    vibe_state.flags.f.b0 = on != 0;
+    noise.fbm = 1;
+    noise.fade_ends = 1;
+    noise.idx[0] = 0;
+    noise.base = 0;
     for (i = 0; i < 16; i++) {
-        if (vibration_bss_003172E0.ch[i].active != 0) {
-            nz.fade_in = 0.25f * vibration_bss_003172E0.ch[i].duration;
-            nz.fade_out = 0.25f * vibration_bss_003172E0.ch[i].duration;
-            nz.amp = vibration_bss_003172E0.ch[i].amp;
-            nz.base = vibration_bss_003172E0.ch[i].base;
-            nz.scale = vibration_bss_003172E0.ch[i].scale;
-            nz.roughness = vibration_bss_003172E0.ch[i].rate;
-            Noise_Eval(&nz, 1, &r, vibration_bss_003172E0.ch[i].time, 0.0f,
-                    vibration_bss_003172E0.ch[i].duration);
-            acc[vibration_bss_003172E0.ch[i].motor] += r;
-            vibration_bss_003172E0.ch[i].time += dt;
-            if (!(vibration_bss_003172E0.ch[i].time <= vibration_bss_003172E0.ch[i].duration)) {
-                vibration_bss_003172E0.ch[i].active = 0;
+        if (vibe_state.ch[i].active != 0) {
+            noise.fade_in = 0.25f * vibe_state.ch[i].duration;
+            noise.fade_out = 0.25f * vibe_state.ch[i].duration;
+            noise.amp = vibe_state.ch[i].amp;
+            noise.base = vibe_state.ch[i].base;
+            noise.scale = vibe_state.ch[i].scale;
+            noise.roughness = vibe_state.ch[i].rate;
+            Noise_Eval(&noise, 1, &sample, vibe_state.ch[i].time, 0.0f, vibe_state.ch[i].duration);
+            acc[vibe_state.ch[i].motor] += sample;
+            vibe_state.ch[i].time += dt;
+            if (!(vibe_state.ch[i].time <= vibe_state.ch[i].duration)) {
+                vibe_state.ch[i].active = 0;
             }
         }
     }
@@ -85,33 +84,29 @@ void Vibe_Update(s32 on, f32 dt) {
     if (acc[1] < 0.0f) {
         acc[1] = 0.0f;
     }
-    if (!vibration_bss_003172E0.flags.f.b1 && vibration_bss_003172E0.flags.f.b0) {
-        if (en_Vibe_Update()) {
+    if (!vibe_state.flags.f.b1 && vibe_state.flags.f.b0) {
+        if (Vibe_IsRunning()) {
             Pad_SetRumbleLarge(0, 0, (s32)acc[0]);
         } else {
             Pad_SetRumbleLarge(0, 0, 0);
         }
-        v = (f32)(s32)acc[1] / 255.0f;
-        if (vibration_bss_003172E0.flags.f.b1 || !vibration_bss_003172E0.flags.f.b0) {
+        level = (f32)(s32)acc[1] / 255.0f;
+        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
-        Pad_SetRumble(0, 0, 255.0f * powf(v, 0.5f));
+        Pad_SetRumble(0, 0, 255.0f * powf(level, 0.5f));
     }
 }
 
-static inline s32 en_Vibe_Enable(void) {
-    return !vibration_bss_003172E0.flags.f.b1 && vibration_bss_003172E0.flags.f.b0;
-}
-
 void Vibe_Enable(s32 on) {
-    vibration_bss_003172E0.flags.f.b1 = on != 0;
+    vibe_state.flags.f.b1 = on != 0;
     if (on) {
-        if (en_Vibe_Enable()) {
+        if (Vibe_IsRunning()) {
             Pad_SetRumbleLarge(0, 0, 0);
         } else {
             Pad_SetRumbleLarge(0, 0, on - on);
         }
-        if (vibration_bss_003172E0.flags.f.b1 || !vibration_bss_003172E0.flags.f.b0) {
+        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
         Pad_SetRumble(0, 0, 255.0f * powf(0.0f, 0.5f));
@@ -121,12 +116,11 @@ void Vibe_Enable(s32 on) {
 void Vibe_StopAll(void) {
     Pad_SetRumbleLarge(0, 0, 0);
     Pad_SetRumble(0, 0, 0);
-    memset(vibration_bss_003172E0.ch, 0, sizeof(vibration_bss_003172E0.ch));
+    memset(vibe_state.ch, 0, sizeof(vibe_state.ch));
 }
 
 void Vibe_Clear(void) {
-    memset(&vibration_bss_003172E0, 0, 0x204);
+    memset(&vibe_state, 0, 0x204);
 }
 
-/* .bss */
-VibeState vibration_bss_003172E0;
+VibeState vibe_state;

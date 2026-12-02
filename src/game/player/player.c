@@ -2381,99 +2381,99 @@ static void Player_MapControls(Actor *a, PlayerInput *o) {
         (n) = -v;      \
     else if (v > 0.0f) \
     (p) = v
-#define BT(a, b, c, d)                 \
-    bt = menu_bss_00317230[0].buttons; \
-    if (bt & 0x400)                    \
-        (a) = 1.0f;                    \
-    else if (bt & 0x800)               \
-        (b) = 1.0f;                    \
-    bt = menu_bss_00317230[0].buttons; \
-    if (bt & 0x100)                    \
-        (c) = 1.0f;                    \
-    else if (bt & 0x200)               \
+#define BT(a, b, c, d)           \
+    bt = input_ports[0].buttons; \
+    if (bt & 0x400)              \
+        (a) = 1.0f;              \
+    else if (bt & 0x800)         \
+        (b) = 1.0f;              \
+    bt = input_ports[0].buttons; \
+    if (bt & 0x100)              \
+        (c) = 1.0f;              \
+    else if (bt & 0x200)         \
     (d) = 1.0f
     switch (r % 6) {
     case 0:
-        o->axis[2] = 7.0f * menu_bss_00317230[0].pressure[2];
-        o->axis[3] = 7.0f * menu_bss_00317230[0].pressure[3];
+        o->axis[2] = 7.0f * input_ports[0].pressure[2];
+        o->axis[3] = 7.0f * input_ports[0].pressure[3];
         CL(o->axis[2]);
         CL(o->axis[3]);
-        AX(menu_bss_00317230[0].leftY, o->axis[2], o->axis[3]);
-        o->axis[1] = 5.0f * menu_bss_00317230[0].pressure[1];
-        o->axis[0] = 5.0f * menu_bss_00317230[0].pressure[0];
+        AX(input_ports[0].left_y, o->axis[2], o->axis[3]);
+        o->axis[1] = 5.0f * input_ports[0].pressure[1];
+        o->axis[0] = 5.0f * input_ports[0].pressure[0];
         CL(o->axis[1]);
         CL(o->axis[0]);
-        AX(menu_bss_00317230[0].leftX, o->axis[1], o->axis[0]);
-        o->axis[4] = menu_bss_00317230[0].pressure[8];
-        o->axis[5] = menu_bss_00317230[0].pressure[9];
-        o->axis[6] = menu_bss_00317230[0].pressure[10];
-        o->axis[7] = menu_bss_00317230[0].pressure[11];
-        AX(menu_bss_00317230[0].rightX, o->axis[9], o->axis[8]);
-        AX(menu_bss_00317230[0].rightY, o->axis[10], o->axis[11]);
+        AX(input_ports[0].left_x, o->axis[1], o->axis[0]);
+        o->axis[4] = input_ports[0].pressure[8];
+        o->axis[5] = input_ports[0].pressure[9];
+        o->axis[6] = input_ports[0].pressure[10];
+        o->axis[7] = input_ports[0].pressure[11];
+        AX(input_ports[0].right_x, o->axis[9], o->axis[8]);
+        AX(input_ports[0].right_y, o->axis[10], o->axis[11]);
         break;
     case 1:
-        o->axis[2] = 7.0f * menu_bss_00317230[0].pressure[2];
-        o->axis[3] = 7.0f * menu_bss_00317230[0].pressure[3];
+        o->axis[2] = 7.0f * input_ports[0].pressure[2];
+        o->axis[3] = 7.0f * input_ports[0].pressure[3];
         CL(o->axis[2]);
         CL(o->axis[3]);
-        AX(menu_bss_00317230[0].leftY, o->axis[2], o->axis[3]);
-        o->axis[1] = 3.0f * menu_bss_00317230[0].pressure[8];
-        o->axis[0] = 3.0f * menu_bss_00317230[0].pressure[9];
+        AX(input_ports[0].left_y, o->axis[2], o->axis[3]);
+        o->axis[1] = 3.0f * input_ports[0].pressure[8];
+        o->axis[0] = 3.0f * input_ports[0].pressure[9];
         CL(o->axis[1]);
         CL(o->axis[0]);
-        o->axis[4] = 3.0f * menu_bss_00317230[0].pressure[1];
-        o->axis[5] = 3.0f * menu_bss_00317230[0].pressure[0];
+        o->axis[4] = 3.0f * input_ports[0].pressure[1];
+        o->axis[5] = 3.0f * input_ports[0].pressure[0];
         CL(o->axis[4]);
         CL(o->axis[5]);
-        AX(menu_bss_00317230[0].leftX, o->axis[4], o->axis[5]);
-        o->axis[6] = menu_bss_00317230[0].pressure[10];
-        o->axis[7] = menu_bss_00317230[0].pressure[11];
-        AX(menu_bss_00317230[0].rightX, o->axis[9], o->axis[8]);
-        AX(menu_bss_00317230[0].rightY, o->axis[10], o->axis[11]);
+        AX(input_ports[0].left_x, o->axis[4], o->axis[5]);
+        o->axis[6] = input_ports[0].pressure[10];
+        o->axis[7] = input_ports[0].pressure[11];
+        AX(input_ports[0].right_x, o->axis[9], o->axis[8]);
+        AX(input_ports[0].right_y, o->axis[10], o->axis[11]);
         break;
     case 2:
     case 3:
-        o->axis[2] = 7.0f * menu_bss_00317230[0].pressure[2];
-        o->axis[3] = 7.0f * menu_bss_00317230[0].pressure[3];
+        o->axis[2] = 7.0f * input_ports[0].pressure[2];
+        o->axis[3] = 7.0f * input_ports[0].pressure[3];
         CL(o->axis[2]);
         CL(o->axis[3]);
-        AX(menu_bss_00317230[0].leftY, o->axis[2], o->axis[3]);
-        o->axis[1] = 5.0f * menu_bss_00317230[0].pressure[1];
-        o->axis[0] = 5.0f * menu_bss_00317230[0].pressure[0];
+        AX(input_ports[0].left_y, o->axis[2], o->axis[3]);
+        o->axis[1] = 5.0f * input_ports[0].pressure[1];
+        o->axis[0] = 5.0f * input_ports[0].pressure[0];
         CL(o->axis[1]);
         CL(o->axis[0]);
-        AX(menu_bss_00317230[0].leftX, o->axis[1], o->axis[0]);
-        AX(menu_bss_00317230[0].rightX, o->axis[4], o->axis[5]);
+        AX(input_ports[0].left_x, o->axis[1], o->axis[0]);
+        AX(input_ports[0].right_x, o->axis[4], o->axis[5]);
         if (r == 2) {
-            AX(menu_bss_00317230[0].rightY, o->axis[6], o->axis[7]);
+            AX(input_ports[0].right_y, o->axis[6], o->axis[7]);
         } else {
-            AX(menu_bss_00317230[0].rightY, o->axis[7], o->axis[6]);
+            AX(input_ports[0].right_y, o->axis[7], o->axis[6]);
         }
         BT(o->axis[8], o->axis[9], o->axis[10], o->axis[11]);
         break;
     case 4:
     case 5:
-        o->axis[2] = 7.0f * menu_bss_00317230[0].pressure[2];
-        o->axis[3] = 7.0f * menu_bss_00317230[0].pressure[3];
+        o->axis[2] = 7.0f * input_ports[0].pressure[2];
+        o->axis[3] = 7.0f * input_ports[0].pressure[3];
         CL(o->axis[2]);
         CL(o->axis[3]);
-        AX(menu_bss_00317230[0].leftY, o->axis[2], o->axis[3]);
-        AX(menu_bss_00317230[0].rightX, o->axis[1], o->axis[0]);
-        o->axis[4] = 3.0f * menu_bss_00317230[0].pressure[1];
-        o->axis[5] = 3.0f * menu_bss_00317230[0].pressure[0];
+        AX(input_ports[0].left_y, o->axis[2], o->axis[3]);
+        AX(input_ports[0].right_x, o->axis[1], o->axis[0]);
+        o->axis[4] = 3.0f * input_ports[0].pressure[1];
+        o->axis[5] = 3.0f * input_ports[0].pressure[0];
         CL(o->axis[4]);
         CL(o->axis[5]);
-        AX(menu_bss_00317230[0].leftX, o->axis[4], o->axis[5]);
+        AX(input_ports[0].left_x, o->axis[4], o->axis[5]);
         if (r == 4) {
-            AX(menu_bss_00317230[0].rightY, o->axis[6], o->axis[7]);
+            AX(input_ports[0].right_y, o->axis[6], o->axis[7]);
         } else {
-            AX(menu_bss_00317230[0].rightY, o->axis[7], o->axis[6]);
+            AX(input_ports[0].right_y, o->axis[7], o->axis[6]);
         }
         BT(o->axis[8], o->axis[9], o->axis[10], o->axis[11]);
         break;
     }
-    o->pressed = menu_bss_00317230[0].pressed;
-    o->held = menu_bss_00317230[0].buttons;
+    o->pressed = input_ports[0].pressed;
+    o->held = input_ports[0].buttons;
     if (PlayerData_GetStatusLevel(1)) {
         memset(o->axis, 0, sizeof(o->axis));
         m = 0x9000;

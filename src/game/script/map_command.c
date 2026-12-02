@@ -86,7 +86,7 @@ s32 Event_CheckTalk(void) {
     msg.z = 0.0f;
     msg.y = 0.0f;
     msg.x = 0.0f;
-    msg.f = (menu_bss_00317230[0].pressed & 0x2000) != 0;
+    msg.f = (input_ports[0].pressed & 0x2000) != 0;
     Event_CheckTrigger(&msg);
     return 0;
 }
@@ -335,40 +335,40 @@ void MapCmd_GetPlayerStat(ScriptCmd *a0) {
     if (v < 12) {
         switch (v) {
         case 0:
-            *p = menu_bss_00317230[0].pressed & 0x10;
+            *p = input_ports[0].pressed & 0x10;
             break;
         case 1:
-            *p = menu_bss_00317230[0].pressed & 0x40;
+            *p = input_ports[0].pressed & 0x40;
             break;
         case 2:
-            *p = menu_bss_00317230[0].pressed & 0x80;
+            *p = input_ports[0].pressed & 0x80;
             break;
         case 3:
-            *p = menu_bss_00317230[0].pressed & 0x20;
+            *p = input_ports[0].pressed & 0x20;
             break;
         case 4:
-            *p = menu_bss_00317230[0].pressed & 0x1000;
+            *p = input_ports[0].pressed & 0x1000;
             break;
         case 5:
-            *p = menu_bss_00317230[0].pressed & 0x4000;
+            *p = input_ports[0].pressed & 0x4000;
             break;
         case 6:
-            *p = menu_bss_00317230[0].pressed & 0x8000;
+            *p = input_ports[0].pressed & 0x8000;
             break;
         case 7:
-            *p = menu_bss_00317230[0].pressed & 0x2000;
+            *p = input_ports[0].pressed & 0x2000;
             break;
         case 8:
-            *p = menu_bss_00317230[0].pressed & 0x400;
+            *p = input_ports[0].pressed & 0x400;
             break;
         case 9:
-            *p = menu_bss_00317230[0].pressed & 0x800;
+            *p = input_ports[0].pressed & 0x800;
             break;
         case 10:
-            *p = menu_bss_00317230[0].pressed & 0x100;
+            *p = input_ports[0].pressed & 0x100;
             break;
         case 11:
-            *p = menu_bss_00317230[0].pressed & 0x200;
+            *p = input_ports[0].pressed & 0x200;
             break;
         }
     }
@@ -2286,9 +2286,8 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
 }
 
 s8 *map_command_data_001F2380[0x20] = { (s8 *)mdl_create_instance_bss_00486940,
-    (s8 *)mdl_create_instance_bss_00486900, (s8 *)&menu_bss_00317230[0].rightX,
-    (s8 *)&menu_bss_00317230[0].pressed, (s8 *)&menu_bss_00317230[0].buttons,
-    (s8 *)door_sbss_00202030 };
+    (s8 *)mdl_create_instance_bss_00486900, (s8 *)&input_ports[0].right_x,
+    (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons, (s8 *)door_sbss_00202030 };
 
 Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetItemName,
     (Fn)MapCmd_GetSfxParamB, (Fn)MapCmd_SetSfxParamB, (Fn)MapCmd_SetSfxParamA,

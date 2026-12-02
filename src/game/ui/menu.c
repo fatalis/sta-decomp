@@ -739,18 +739,18 @@ static void Menu_WaitLoad(MenuEvent *ev) {
         ev->event = 0x19;
         menu_sdata_00201CF0 = ev->unk_8;
     }
-    ev->buttons = menu_bss_00317230[0].repeated | menu_bss_00317230[0].pressed;
+    ev->buttons = input_ports[0].repeated | input_ports[0].pressed;
     v = 0;
-    if (menu_bss_00317230[0].leftX < -0.9f && !(menu_bss_00317230[0].buttons & 0x80)) {
+    if (input_ports[0].left_x < -0.9f && !(input_ports[0].buttons & 0x80)) {
         v |= 0x80;
     }
-    if (!(menu_bss_00317230[0].leftX <= 0.9f) && !(menu_bss_00317230[0].buttons & 0x20)) {
+    if (!(input_ports[0].left_x <= 0.9f) && !(input_ports[0].buttons & 0x20)) {
         v |= 0x20;
     }
-    if (menu_bss_00317230[0].leftY < -0.9f && !(menu_bss_00317230[0].buttons & 0x10)) {
+    if (input_ports[0].left_y < -0.9f && !(input_ports[0].buttons & 0x10)) {
         v |= 0x10;
     }
-    if (!(menu_bss_00317230[0].leftY <= 0.9f) && !(menu_bss_00317230[0].buttons & 0x40)) {
+    if (!(input_ports[0].left_y <= 0.9f) && !(input_ports[0].buttons & 0x40)) {
         v |= 0x40;
     }
     if (v != 0) {

@@ -16,7 +16,7 @@ D_004A13B8 = db_char_proc_draw_info_bss_004A13A0 + 0x18;
 D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;
 /* map */
 /* map_command */
-D_0031723A = menu_bss_00317230 + 0xA;
+D_0031723A = input_ports + 0xA;
 /* map_se_stream */
 D_004BB114 = map_se_stream_bss_004BB110 + 0x4;
 /* menu */
@@ -172,7 +172,7 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* ui_gauge */
 /* vibration_bss */
 /* save_cards */
-/* menu_bss_00317230 */
+/* input_ports */
 /* file_bss_002F20C0 */
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;

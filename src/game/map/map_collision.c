@@ -64,7 +64,7 @@ s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
         }
         a = 180.0f * atan2f(-q.x, -q.z) / PI;
         b = 180.0f * atan2f(m[2].x, m[2].z) / PI;
-        fl = (menu_bss_00317230[0].pressed & 0x2000) != 0;
+        fl = (input_ports[0].pressed & 0x2000) != 0;
         r = send(&msg, a2, k, o->id, idx, &q, yaw, b, a, fl);
     } else {
         r = 0;
