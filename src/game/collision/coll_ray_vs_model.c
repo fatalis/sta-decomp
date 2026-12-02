@@ -53,8 +53,6 @@ typedef struct {
     u8 p5[3];
 } FE;
 
-s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
-
 s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first) {
     u8 *headerStart;
     MdlFrame *frame;

@@ -9,6 +9,7 @@
 #include "game/save.h"
 #include "game/player.h"
 #include "game/model.h"
+#include "game/map_object.h"
 
 typedef struct {
     u8 st : 2;
@@ -49,12 +50,6 @@ extern MapObjArea *map_object_all_sbss_002022D4;
 
 void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
-void MapObj_CheckProximity(MapObjEntry *, MapObjState *, s32, s32);
-void Trap_SetState(f32, f32, MapObjArea *, s32);
-void Trap_Attack(MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *t0, s32 t1);
-void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
-void Trap_Update(MapObjArea *, s32, f32, f32);
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated(MdlPool *, MemPoolBlock *, s32 **, s32 **, s32 **);
@@ -119,7 +114,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         MapObj_CheckProximity(a, b, o->id, i);
         switch (c->type) {
         case 0:
-            Trap_SetState(dt, 0.0f, o, i);
+            Trap_SetState(o, dt, i, 0.0f);
             break;
         case 1:
             a2 = &o->entries[i];
@@ -137,14 +132,14 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
                     break;
                 }
             }
-            Trap_SetState(dt, 0.0f, o, i);
+            Trap_SetState(o, dt, i, 0.0f);
             break;
         case 2:
             Trap_UpdateIdle(o, i, dt, 0.0f);
             break;
         case 3:
             if (!o->states[i].b21) {
-                Trap_SetState(dt, 0.0f, o, i);
+                Trap_SetState(o, dt, i, 0.0f);
             }
             break;
         case 4:
@@ -152,7 +147,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             break;
         case 5:
             if (!o->states[i].b27) {
-                Trap_SetState(dt, 0.0f, o, i);
+                Trap_SetState(o, dt, i, 0.0f);
             }
             break;
         }

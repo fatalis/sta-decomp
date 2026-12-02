@@ -8,6 +8,7 @@
 #include "game/map_object.h"
 #include "game/effect.h"
 #include "game/map.h"
+#include "game/model.h"
 
 void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel) {
     s32 i;

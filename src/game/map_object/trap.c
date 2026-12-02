@@ -4,8 +4,6 @@
 
 extern u8 *map_object_all_sbss_002022D4;
 
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-
 static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
     MapObjNode *base = p->nodes;
     MapObjNode *t = &base[e30->node_index];
@@ -29,7 +27,7 @@ void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3) {
     st = e->status;
     switch ((u8)st) {
     case 0:
-        Trap_SetState(p, i, dt);
+        Trap_SetState(p, dt, i, unused3);
         break;
     case 1:
         if (e->b2) {
@@ -59,7 +57,7 @@ void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3) {
     }
 }
 
-void Trap_SetState(MapObjArea *p, u32 i, f32 dt) {
+void Trap_SetState(MapObjArea *p, f32 dt, u32 i, f32 unused) {
     MapObjEntry *e30;
     MapObjState *e;
     MapObjNode *t;

@@ -74,7 +74,6 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 
 /* .rodata */
 

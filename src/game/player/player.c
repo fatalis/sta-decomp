@@ -168,7 +168,6 @@ void Camera_LookAt(Vec *dir, f32 t);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
-R *Chest_CheckOpen(void);
 s16 Player_UseItem(s32);
 s32 Player_PlayMoveSe(u8, u8);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);

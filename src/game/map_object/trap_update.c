@@ -1,9 +1,5 @@
 #include "game/map_object_records.h"
-
-s32 MapObj_IsActorNear(Vec *, s32, f32);
-void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
-void Trap_SetState(MapObjArea *, f32, u32, f32);
+#include "game/map_object.h"
 
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x) {
     MapObjEntry *placement;

@@ -7,6 +7,7 @@
 #include "game/enemy.h"
 #include "game/player.h"
 #include "game/map.h"
+#include "game/map_object.h"
 
 extern Mtx matrix_from_data_001F2170;
 

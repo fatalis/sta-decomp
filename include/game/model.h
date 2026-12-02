@@ -72,4 +72,6 @@ void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m);
 void Mdl_RunMotionEvents(MdlInst *o, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb);
 
 extern s32 model_emit_sbss_00202008;
+
+void Mdl_RegisterTexAnims(MdlRes **res);
 #endif

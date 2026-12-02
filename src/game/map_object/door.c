@@ -14,7 +14,6 @@ typedef struct {
 
 extern s8 door_sbss_00202030;
 
-s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
 
 s32 Door_CheckOpen(s16 arg0) {

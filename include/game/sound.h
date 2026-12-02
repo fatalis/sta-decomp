@@ -189,4 +189,5 @@ s32 Se_FindFreeSlot(void);
 extern const char map_se_stream_rodata_001FE8A0[0x10];
 
 s32 Strm_PlayFile(const char *path, s32 mode, s32 loop);
+void Strm_SetVolume(u16 v);
 #endif

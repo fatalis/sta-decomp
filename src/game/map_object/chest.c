@@ -8,8 +8,6 @@ typedef Bits8 B8;
 
 /* a view of MapObjNode, not merged */
 
-s32 MapObj_CheckFacing(void *, s32);
-
 Obj3D *Chest_CheckOpen(void) {
     MapObjArea *o;
     s32 i;

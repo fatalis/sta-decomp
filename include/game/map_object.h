@@ -30,7 +30,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
 MapFog *Map_GetDefaultFog(void);
 void Map_SetPools(struct MemPool *pool, struct MdlPool *models);
-void Trap_SetState(MapObjArea *p, u32 i, f32 dt);
+void Trap_SetState(MapObjArea *p, f32 dt, u32 i, f32 unused);
 void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed);
 void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3);
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);
@@ -42,4 +42,8 @@ MapFog *Map_FindFog(MapObjArea *o, s32 id);
 f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);
 void Trap_Attack(MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *t0, s32 t1);
+s32 MapObj_CheckFacing(MapObjArea *area, s32 index);
+void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 a2, s32 a3);
+void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel);
+struct Obj3D *Chest_CheckOpen(void);
 #endif

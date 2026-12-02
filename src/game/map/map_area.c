@@ -37,8 +37,6 @@ typedef struct {
 
 extern Mtx matrix_from_data_001F2170;
 
-void MapObj_DrawAll(MapObjArea *, s32 (*)(MdlInst **, MdlDrawMode), u32, u32, s16);
-
 static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
     hit->model = model;
     hit->part = part;

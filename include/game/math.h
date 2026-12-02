@@ -77,4 +77,6 @@ void Mtx_ToQuat(f32 *out, f32 (*a)[4]);
 void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
 
 extern f32 angle_b_bss_00270560[0x278];
+
+void Noise_Init(void);
 #endif

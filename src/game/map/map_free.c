@@ -13,7 +13,6 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-void ItemObj_FreeOwned(s32 *);
 void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
 
 MapObjArea **player_sbss_002022BC;
