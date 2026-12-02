@@ -6,13 +6,6 @@
 #include "sdk/math.h"
 #include "game/model.h"
 
-typedef union {
-    u64 d[2];
-    u128 q;
-} T_TexAnim_InitTables;
-
-extern T_TexAnim_InitTables model_emit_bss_0042D8C0[][2];
-extern T_TexAnim_InitTables model_emit_bss_0042DDC0[][2];
 extern TexAnimState texture_anim_bss_00437DC0;
 
 #define SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                    \
@@ -23,7 +16,7 @@ extern TexAnimState texture_anim_bss_00437DC0;
             ((u64)(flg) << 58) | ((u64)(nreg) << 60))
 
 void TexAnim_InitTables(void) {
-    T_TexAnim_InitTables t;
+    Qword t;
     s32 i;
     s32 a;
     s32 b;

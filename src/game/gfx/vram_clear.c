@@ -3,12 +3,8 @@
 #include "sdk/libgraph.h"
 #include "game/gfx.h"
 
-typedef struct {
-    u8 d[0x60];
-} LI;
-
 void Vram_Clear(s32 y, s32 end) {
-    LI li;
+    sceGsLoadImage li;
     u8 buf[0x10000];
 
     memset(buf, 0, 0x10000);

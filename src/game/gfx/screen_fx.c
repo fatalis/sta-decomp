@@ -9,8 +9,6 @@
 Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword screen_fx_data_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 
-extern u64 screen_fx_update_sbss_00201F78;
-
 static inline s32 wd(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;
 }
@@ -292,7 +290,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *p) {
         GsPkt_SetReg(0x47, 0x31001);
         if (p->dither) {
             GsPkt_SetReg(0x45, 1);
-            GsPkt_SetReg(0x44, screen_fx_update_sbss_00201F78);
+            GsPkt_SetReg(0x44, screen_fx_update_sbss_00201F78.d);
         }
         GsPkt_SetReg(6, tex);
         GsPkt_SetReg(0x14, 0x60);
@@ -759,4 +757,4 @@ void ScreenFx_DrawAll(void) {
 
 /* .bss */
 ScreenFx screen_fx_002F19B0;
-u64 screen_fx_update_sbss_00201F78;
+GsDimx screen_fx_update_sbss_00201F78;
