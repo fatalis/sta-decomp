@@ -631,7 +631,7 @@ segments:
       - [0x0E88C0, c, game/core/movie]
       - [0x0ED5D0, c, game/core/movie_params]
       - [0x0ED620, c, game/core/map_sheet]
-      - [0x0ED850, c, game/ui/ending_draw]
+      - [0x0ED850, c, game/ui/demo_screens]
       - [0x0EDE80, .data, sce/libgraph/graph001]
       - [0x0EDEA0, .data, sce/libgraph/graph002]
       - [0x0EDEC0, .data, sce/libdma/libdma]
@@ -830,7 +830,7 @@ segments:
       - [0x101850, .rodata, game/save/save_system_update]
       - [0x101870, .rodata, game/core/movie_file]
       - [0x101920, .rodata, game/core/movie]
-      - [0x101A70, .rodata, game/ui/ending_draw]
+      - [0x101A70, .rodata, game/ui/demo_screens]
       - [0x101B80, .sdata, game/data/text_credits_sdata]
       - [0x101C00, .sdata, game/core/game_main]
       - [0x101C38, .sdata, game/sound/sound_emitter]
@@ -950,7 +950,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x002023DC, name: game/save/save_system_update }
       - { start: 0x101E80, type: .sbss, vram: 0x002023EC, name: game/core/movie }
       - { start: 0x101E80, type: .sbss, vram: 0x00202404, name: game/core/map_sheet }
-      - { start: 0x101E80, type: .sbss, vram: 0x00202408, name: game/ui/ending_draw }
+      - { start: 0x101E80, type: .sbss, vram: 0x00202408, name: game/ui/demo_screens }
       - { start: 0x101E80, type: .bss, vram: 0x00202480, name: sce/crt0 }
       - { start: 0x101E80, type: .bss, vram: 0x002025C8, name: sce/libdma/libdma }
       - { start: 0x101E80, type: .bss, vram: 0x00202600, name: sce/libmpeg/mpc }

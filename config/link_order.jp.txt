@@ -588,4 +588,4 @@ src/game/ee/gs_text_data.c
 src/game/core/movie.c
 src/game/core/movie_params.c
 src/game/core/map_sheet.c
-src/game/ui/ending_draw.c
+src/game/ui/demo_screens.c

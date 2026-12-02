@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 957 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 960 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 490 |
-| 0 | best guess from shape and callees | 600 |
+| 0 | best guess from shape and callees | 597 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -953,7 +953,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A3560` | `Storage_GetEntry` -> `Merchant_GetLabel`, 0 -> 2 | returns the label string of merchant menu entry i (merchant_menu_labels: BUY, SELL, PUT, DRAW ITEM), the list's lookup callback |
 | 2026-12-01 | `00194F60` | `Ending_OpenLoadMenu` -> `Ending_OpenSaveMenu`, 0 -> 2 | menu 41's update handler: opens menu 10, the save menu's card select (SaveMenu_UpdateCardSelect), with the clear-data flag set (SaveMenu_SetClearData(1)) |
 | 2026-12-01 | `00194FC0` | `Ending_StaffRoll` -> `Ending_PlayStaffRoll`, 2 -> 2 | loads the staff roll file, runs Credits_Step over it with STA_SR.ADX playing until it ends, then fades the stream out |
-| 2026-12-01 | `001ED9A0` | `Ending_Update` -> `Ending_UpdateText`, 0 -> 2 | menu 36's update handler, the pair of Ending_DrawText: fades text 0x190 in, holds it 450 frames, fades it out and goes to menu 4 |
+| 2026-12-01 | `001ED9A0` | `Ending_Update` -> `Ending_UpdateText`, 0 -> 2 | menu 36's update handler, the pair of DemoNotice_Draw: fades text 0x190 in, holds it 450 frames, fades it out and goes to menu 4 |
 | 2026-12-01 | `001DC900` | `Credits_DrawFrame` -> `PressStart_Draw`, 0 -> 2 | menu 5's draw handler (between the opening movie, menu 4, and the title menu, 6): fades in the title layout's elements and pulses the glow, drawing the list with PressStartProc_DrawPrompt; no credits |
 | 2026-12-01 | `001DCC30` | `Credits_Update` -> `PressStart_Update`, 0 -> 2 | menu 5's update handler: a button press goes to the title menu 6 (setting the event's flag b5 when it came in the first 100 frames), and after 1800 idle frames fades the title music out and returns to the opening (menu 4) |
 | 2026-12-01 | `001DCE70` | `Credits_DrawBg` -> `PressStart_DrawBg`, 0 -> 1 | draws list 1 of the title layout (3) with PressStartProc_DrawBg after fading in its two alphas; no caller in C (menu 5 draws list 0) |
@@ -1037,6 +1037,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001D7D58` | `Pad_SetRumbleLarge` -> `Pad_SetRumbleSmall`, 2 -> 2 | writes the level to act[0] while the port's unk_182 is set (Input_Poll sets it every frame); act[0] is the actuator Pad_SetRumble switches only on or off (and leaves alone while unk_182 is set), the DualShock's small motor |
 | 2026-12-02 | `0015FD90` | `Vibe_StartA` -> `Vibe_StartLarge`, 0 -> 2 | starts a rumble on motor 1, which Vibe_Update sums, scales to 0-255 and hands to Pad_SetRumble for act[1], the graded large motor; the callers give it the larger amplitudes (50 against 5 or 10) |
 | 2026-12-02 | `0015FE20` | `Vibe_StartB` -> `Vibe_StartSmall`, 0 -> 2 | starts a rumble on motor 0, which Vibe_Update hands to Pad_SetRumbleSmall for act[0], the on/off small motor |
+| 2026-12-02 | `001ED850` | `Ending_DrawText` -> `DemoNotice_Draw`, 0 -> 2 | menu 36's draw handler: draws layout list 14 and text 0x190 (help.txm 400, the demo version's disclaimer) at demo_notice_alpha |
+| 2026-12-02 | `001ED9A0` | `Ending_UpdateText` -> `DemoNotice_Update`, 2 -> 2 | menu 36's update handler, the pair of DemoNotice_Draw: fades text 0x190 (the demo disclaimer) in, holds it 450 frames, fades it out and goes to menu 4 |
+| 2026-12-02 | `001EDAD0` | `Ending_Draw` -> `DemoEnd_Draw`, 0 -> 2 | menu 37's draw handler: a black overlay at demo_end_fade_alpha, then layout list 15 and text 0x191 (help.txm 401, which says the game continues in the retail version) |
+| 2026-12-02 | `001EDCC0` | `Ending_HandleEvent` -> `DemoEnd_Update`, 0 -> 2 | menu 37's update handler, the pair of DemoEnd_Draw: stops the sound, plays STA_GO.ADX, fades to black, fades text 0x191 in, holds it 450 frames, fades it out, stops the stream and sets bit 1 of the event's unk_14 |
 
 ## Functions
 
@@ -3261,7 +3265,7 @@ A certainty change without a rename is logged the same way.
 | `001ED620` | MapSheet_Open | 0 |  |
 | `001ED630` | MapSheet_Draw | 0 |  |
 | `001ED740` | MapSheet_Update | 0 |  |
-| `001ED850` | Ending_DrawText | 0 |  |
-| `001ED9A0` | Ending_UpdateText | 2 | menu 36's update handler, the pair of Ending_DrawText: fades text 0x190 in, holds it 450 frames, fades it out and goes to menu 4 |
-| `001EDAD0` | Ending_Draw | 0 |  |
-| `001EDCC0` | Ending_HandleEvent | 0 |  |
+| `001ED850` | DemoNotice_Draw | 2 | menu 36's draw handler: draws layout list 14 and text 0x190 (help.txm 400, the demo version's disclaimer) at demo_notice_alpha |
+| `001ED9A0` | DemoNotice_Update | 2 | menu 36's update handler, the pair of DemoNotice_Draw: fades text 0x190 (the demo disclaimer) in, holds it 450 frames, fades it out and goes to menu 4 |
+| `001EDAD0` | DemoEnd_Draw | 2 | menu 37's draw handler: a black overlay at demo_end_fade_alpha, then layout list 15 and text 0x191 (help.txm 401, which says the game continues in the retail version) |
+| `001EDCC0` | DemoEnd_Update | 2 | menu 37's update handler, the pair of DemoEnd_Draw: stops the sound, plays STA_GO.ADX, fades to black, fades text 0x191 in, holds it 450 frames, fades it out, stops the stream and sets bit 1 of the event's unk_14 |
