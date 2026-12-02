@@ -70,10 +70,6 @@ typedef struct {
     u8 stat, second, minute, hour, pad, day, month, year;
 } Rec8a;
 
-typedef struct {
-    s32 w[4];
-} Q_Movie_BuildUploadPacket;
-
 /* The movie's clear colour and fade-out (Movie_SetParams): once the cancel callback fires at
    movie frame start_frame, alpha rises to 127 over frames frames; colour_regs are the packets'
    RGBA register words Movie_VblankHandler rewrites. */
@@ -84,15 +80,11 @@ typedef struct {
     u8 alpha;
     s32 frames;
     s32 start_frame;
-    Q_Movie_BuildUploadPacket *colour_regs[5][2];
+    Qword *colour_regs[5][2];
     u8 pad_34[0x3C];
 } MovieFade;
 
 extern MovieFade movie_fade;
-
-typedef struct {
-    s32 lo, hi, reg, pad;
-} Q_Movie_BuildCopyPacket;
 
 /* A picture's time stamps and where its data sits in the video ring (the SDK's ezmpeg sample
    calls it TimeStamp); -1 / 0 while the slot is free. */

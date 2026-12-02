@@ -17,21 +17,15 @@
 #include "sdk/sifrpc.h"
 #include "sdk/eeregs.h"
 
+/* A rectangle in GS coordinates (12.4 fixed point) for the packet builders. */
 typedef struct {
     u32 x, y, w, h;
-} R;
+} MovieRect;
 
+/* An MPEG start code as it sits in the stream. */
 typedef struct {
-    u64 a, b;
-    u64 pad[2];
-} T_MovieCb_Image;
-
-typedef union {
-    u32 w;
-    f32 f;
-} T_MovieVideo_PutData;
-
-typedef ThreadParam TP;
+    u8 b[4];
+} MpegStartCode;
 
 static s32 MovieVideo_GetFrame(MovieViBuf *p, MovieTimeStamp *out);
 static s32 MovieVideo_CheckTs(MovieViBuf *a0, s32 a1);
@@ -79,7 +73,7 @@ const char str_ss_00201968[0x5] = "%s%s\000";
 const char movie_rodata_00201970[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
 const char str_host0_00201978[0x6] = "host0\000";
 s32 movie_sdata_00201E70 = 1;
-T_MovieVideo_PutData movie_sdata_00201E74 = { 0xB7010000 };
+MpegStartCode movie_sdata_00201E74 = { { 0x00, 0x00, 0x01, 0xB7 } };
 
 s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     sceCdRMode mode;
@@ -180,11 +174,12 @@ s32 Movie_EndImageHandler(void) {
     return 0;
 }
 
-static inline void Packet_SetReg(Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
+static inline Qword *Packet_PutReg(Qword *p, u64 v, s32 reg) {
     p->w[0] = v & 0xFFFFFFFF;
     p->w[1] = v >> 32;
-    p->w[2] = r;
+    p->w[2] = reg;
     p->w[3] = 0;
+    return p + 1;
 }
 
 static inline u64 Gs_Rgba(u8 r, u8 g, u8 b, u8 a) {
@@ -222,10 +217,10 @@ s32 Movie_VblankHandler(void) {
     movie_sbss_002023F8 = (*GS_CSR >> 13) & 1;
     for (i = 0; i < 5; i++) {
         if (movie_fade.colour_regs[i][0]) {
-            Packet_SetReg(movie_fade.colour_regs[i][0], MovieFade_Colour(), 1);
+            Packet_PutReg(movie_fade.colour_regs[i][0], MovieFade_Colour(), 1);
         }
         if (movie_fade.colour_regs[i][1]) {
-            Packet_SetReg(movie_fade.colour_regs[i][1], MovieFade_Colour(), 1);
+            Packet_PutReg(movie_fade.colour_regs[i][1], MovieFade_Colour(), 1);
         }
     }
     if (movie_sbss_002023EC) {
@@ -256,14 +251,13 @@ s32 Movie_VblankHandler(void) {
     return 0;
 }
 
-Q_Movie_BuildUploadPacket *Movie_BuildUploadPacket(
-        Q_Movie_BuildUploadPacket *p, R *r, s32 i, s32 j) {
+Qword *Movie_BuildUploadPacket(Qword *p, MovieRect *r, s32 i, s32 j) {
     u64 v;
-    Q_Movie_BuildUploadPacket *a;
-    Q_Movie_BuildUploadPacket *b;
-    Q_Movie_BuildUploadPacket *c;
-    Q_Movie_BuildUploadPacket *d;
-    Q_Movie_BuildUploadPacket *e;
+    Qword *a;
+    Qword *b;
+    Qword *c;
+    Qword *d;
+    Qword *e;
 
     p->w[0] = 0x146;
     p->w[1] = 0;
@@ -298,97 +292,69 @@ Q_Movie_BuildUploadPacket *Movie_BuildUploadPacket(
     return e;
 }
 
-static inline Q_Movie_BuildUploadPacket *put_Movie_BuildClearPacket(
-        Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
-    p->w[0] = v & 0xFFFFFFFF;
-    p->w[1] = v >> 32;
-    p->w[2] = r;
+Qword *Movie_BuildClearPacket(Qword *p, MovieRect *r, u32 c) {
+    p = Packet_PutReg(p, 0x106, 0);
+    p = Packet_PutReg(p, (u64)r->x | ((u64)r->y << 16), 5);
+    p = Packet_PutReg(p,
+            (u64)(c & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)((c >> 16) & 0xFF) << 16) |
+                    ((u64)((c >> 24) & 0xFF) << 24),
+            1);
+    p = Packet_PutReg(p, (u64)(r->x + r->w) | ((u64)(r->y + r->h) << 16), 5);
+    return p;
+}
+
+static inline Qword *hdr(Qword *p) {
+    p->w[0] = 0x116;
+    p->w[1] = 0;
+    p->w[2] = 0;
     p->w[3] = 0;
     return p + 1;
 }
 
-Q_Movie_BuildUploadPacket *Movie_BuildClearPacket(Q_Movie_BuildUploadPacket *p, R *r, u32 c) {
-    p = put_Movie_BuildClearPacket(p, 0x106, 0);
-    p = put_Movie_BuildClearPacket(p, (u64)r->x | ((u64)r->y << 16), 5);
-    p = put_Movie_BuildClearPacket(p,
-            (u64)(c & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)((c >> 16) & 0xFF) << 16) |
-                    ((u64)((c >> 24) & 0xFF) << 24),
-            1);
-    p = put_Movie_BuildClearPacket(p, (u64)(r->x + r->w) | ((u64)(r->y + r->h) << 16), 5);
-    return p;
-}
-
-static inline Q_Movie_BuildCopyPacket *set_Movie_BuildCopyPacket(
-        Q_Movie_BuildCopyPacket *p, u64 v, s32 r) {
-    p->lo = v & 0xFFFFFFFF;
-    p->hi = v >> 32;
-    p->reg = r;
-    p->pad = 0;
-    return p + 1;
-}
-
-static inline Q_Movie_BuildCopyPacket *hdr(Q_Movie_BuildCopyPacket *p) {
-    p->lo = 0x116;
-    p->hi = 0;
-    p->reg = 0;
-    p->pad = 0;
-    return p + 1;
-}
-
-Q_Movie_BuildCopyPacket *Movie_BuildCopyPacket(Q_Movie_BuildCopyPacket *p, R *b, R *a) {
+Qword *Movie_BuildCopyPacket(Qword *p, MovieRect *b, MovieRect *a) {
     p = hdr(p);
-    p = set_Movie_BuildCopyPacket(p, (u64)a->x | ((u64)a->y << 16), 3);
-    p = set_Movie_BuildCopyPacket(p, (u64)b->x | ((u64)b->y << 16), 5);
-    p = set_Movie_BuildCopyPacket(p, (u64)(a->x + a->w) | ((u64)(a->y + a->h) << 16), 3);
-    p = set_Movie_BuildCopyPacket(p, (u64)(b->x + b->w) | ((u64)(b->y + b->h) << 16), 5);
+    p = Packet_PutReg(p, (u64)a->x | ((u64)a->y << 16), 3);
+    p = Packet_PutReg(p, (u64)b->x | ((u64)b->y << 16), 5);
+    p = Packet_PutReg(p, (u64)(a->x + a->w) | ((u64)(a->y + a->h) << 16), 3);
+    p = Packet_PutReg(p, (u64)(b->x + b->w) | ((u64)(b->y + b->h) << 16), 5);
     return p;
 }
 
-static inline u32 *setreg_Movie_ClearScreen(u32 *p, u64 v, s32 reg) {
-    p[0] = v & 0xFFFFFFFF;
-    p[1] = v >> 32;
-    p[2] = reg;
-    p[3] = 0;
-    return p + 4;
-}
-
-static inline u32 *tag_Movie_ClearScreen(u32 *p) {
-    p[0] = 0x8006;
-    p[1] = 0x10000000;
-    p[2] = 0xE;
-    p[3] = 0;
-    return p + 4;
+static inline Qword *tag_Movie_ClearScreen(Qword *p) {
+    p->w[0] = 0x8006;
+    p->w[1] = 0x10000000;
+    p->w[2] = 0xE;
+    p->w[3] = 0;
+    return p + 1;
 }
 
 void Movie_ClearScreen(MovieDisplay *o, s32 n) {
-    Rec10D s;
+    MovieRect s;
     u32 a;
-    u32 *p;
+    Qword *p;
 
-    s.a = 0;
-    s.b = 0;
-    s.c = o->w * 16;
-    s.d = ((o->h * 2 + 31) / 32) << 9;
+    s.x = 0;
+    s.y = 0;
+    s.w = o->w * 16;
+    s.h = ((o->h * 2 + 31) / 32) << 9;
     a = (u32)D_004BD380 & 0x0FFFFFFF;
-    p = (u32 *)(a | 0x20000000);
+    p = (Qword *)(a | 0x20000000);
     p = tag_Movie_ClearScreen(p);
-    p = setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)(u32)o->w << 16), 0x40);
-    p = (u32 *)Movie_BuildClearPacket((void *)p, (void *)&s, n);
-    setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
+    p = Packet_PutReg(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)(u32)o->w << 16), 0x40);
+    p = Movie_BuildClearPacket(p, &s, n);
+    Packet_PutReg(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
     *D2_MADR = a;
     *D2_QWC = 7;
     *D2_CHCR = 0x101;
     sceGsSyncPath(0, 0);
 }
 
-static inline Q_Movie_BuildUploadPacket *dma_Movie_SetupDisplayPackets(
-        Q_Movie_BuildUploadPacket *p, u64 v) {
-    *(u64 *)p = v;
+static inline Qword *dma_Movie_SetupDisplayPackets(Qword *p, u64 v) {
+    p->d[0] = v;
     return p + 1;
 }
 
-static inline Q_Movie_BuildUploadPacket *tag_Movie_SetupDisplayPackets(
-        Q_Movie_BuildUploadPacket *p, s32 a, s32 b, s32 c, s32 d) {
+static inline Qword *tag_Movie_SetupDisplayPackets(Qword *p, s32 a, s32 b, s32 c, s32 d) {
     p->w[0] = a;
     p->w[1] = b;
     p->w[2] = c;
@@ -396,24 +362,15 @@ static inline Q_Movie_BuildUploadPacket *tag_Movie_SetupDisplayPackets(
     return p + 1;
 }
 
-static inline Q_Movie_BuildUploadPacket *ref(Q_Movie_BuildUploadPacket *p, u32 addr, s32 n) {
-    *(u64 *)p = ((u64)(u32)((s32)addr & ~0xF) << 32) | 0x30000000 | n;
-    return p + 1;
-}
-
-static inline Q_Movie_BuildUploadPacket *set_Movie_SetupDisplayPackets(
-        Q_Movie_BuildUploadPacket *p, u64 v, s32 r) {
-    p->w[0] = v & 0xFFFFFFFF;
-    p->w[1] = v >> 32;
-    p->w[2] = r;
-    p->w[3] = 0;
+static inline Qword *ref(Qword *p, u32 addr, s32 n) {
+    p->d[0] = ((u64)(u32)((s32)addr & ~0xF) << 32) | 0x30000000 | n;
     return p + 1;
 }
 
 void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) {
-    R a;
-    R b;
-    Q_Movie_BuildUploadPacket *p;
+    MovieRect a;
+    MovieRect b;
+    Qword *p;
     s32 tbp;
     s32 tbw;
     s32 ny;
@@ -424,7 +381,7 @@ void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) 
     u32 ad;
     u64 v;
 
-    p = (Q_Movie_BuildUploadPacket *)((buf & 0x0FFFFFFF) | 0x20000000);
+    p = (Qword *)((buf & 0x0FFFFFFF) | 0x20000000);
     ny = o->img_w >> 4;
     nx = o->img_h >> 4;
     w = (o->w + 63) / 64 * 64;
@@ -452,15 +409,15 @@ void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) 
     if (i == 0) {
         p = dma_Movie_SetupDisplayPackets(p, 0x10000003);
         p = tag_Movie_SetupDisplayPackets(p, 2, 0x10000000, 0xE, 0);
-        p = set_Movie_SetupDisplayPackets(p, ((u64)(u32)tbp << 32) | ((u64)(u32)tbw << 48), 0x50);
-        p = set_Movie_SetupDisplayPackets(p, 0x0000001000000010ULL, 0x52);
+        p = Packet_PutReg(p, ((u64)(u32)tbp << 32) | ((u64)(u32)tbw << 48), 0x50);
+        p = Packet_PutReg(p, 0x0000001000000010ULL, 0x52);
         for (y = 0; y < ny; y++) {
             for (x = 0; x < nx; x++) {
                 p = dma_Movie_SetupDisplayPackets(p, 0x10000004);
                 p = tag_Movie_SetupDisplayPackets(p, 2, 0x10000000, 0xE, 0);
                 v = ((u64)(u32)(y * 16) << 32) | ((u64)(u32)(x * 16) << 48);
-                p = set_Movie_SetupDisplayPackets(p, v, 0x51);
-                p = set_Movie_SetupDisplayPackets(p, 0, 0x53);
+                p = Packet_PutReg(p, v, 0x51);
+                p = Packet_PutReg(p, 0, 0x53);
                 p = tag_Movie_SetupDisplayPackets(p, 0x40, 0x08000000, 0, 0);
                 ad = src & 0x0FFFFFFF;
                 p = ref(p, ad, 0x40);
@@ -470,10 +427,10 @@ void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) 
     }
     p = dma_Movie_SetupDisplayPackets(p, 0x10000009);
     p = tag_Movie_SetupDisplayPackets(p, 8, 0x10000000, 0xE, 0);
-    p = set_Movie_SetupDisplayPackets(p, 0, 0x3F);
-    p = set_Movie_SetupDisplayPackets(p, (u64)(u32)tbp | ((u64)(u32)tbw << 14) | 0xAA8000000ULL, 6);
-    p = set_Movie_SetupDisplayPackets(p, 0x60, 0x14);
-    p = (Q_Movie_BuildUploadPacket *)Movie_BuildCopyPacket((void *)p, &a, &b);
+    p = Packet_PutReg(p, 0, 0x3F);
+    p = Packet_PutReg(p, (u64)(u32)tbp | ((u64)(u32)tbw << 14) | 0xAA8000000ULL, 6);
+    p = Packet_PutReg(p, 0x60, 0x14);
+    p = Movie_BuildCopyPacket(p, &a, &b);
     p = dma_Movie_SetupDisplayPackets(p, 0x70000006);
     p = tag_Movie_SetupDisplayPackets(p, 0x8005, 0x10000000, 0xE, 0);
     Movie_BuildUploadPacket(p, &a, i, j);
@@ -542,11 +499,11 @@ void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s3
 }
 
 s32 MovieCb_Image(void *unused, sceMpegCbDataTimeStamp *o) {
-    T_MovieCb_Image t;
+    MovieTimeStamp t;
 
-    MovieVideo_GetFrame(&video_dec.vibuf, (void *)&t);
-    o->pts = t.a;
-    o->dts = t.b;
+    MovieVideo_GetFrame(&video_dec.vibuf, &t);
+    o->pts = t.pts;
+    o->dts = t.dts;
     return 1;
 }
 
@@ -640,7 +597,7 @@ static inline s32 put_MovieVideo_PutData(
 s32 MovieVideo_PutData(MovieVideoDec *p) {
     s32 a1;
     s32 a2;
-    T_MovieVideo_PutData v;
+    MpegStartCode v;
     s32 n1;
     s32 n2;
     s32 r;
@@ -654,7 +611,7 @@ s32 MovieVideo_PutData(MovieVideoDec *p) {
     }
     p1 = (u8 *)(((u32)a1 & 0x0FFFFFFF) | 0x20000000);
     p2 = (u8 *)(((u32)a2 & 0x0FFFFFFF) | 0x20000000);
-    r = put_MovieVideo_PutData(p1, n1, p2, n2, (u8 *)&v, 4, NULL, 0);
+    r = put_MovieVideo_PutData(p1, n1, p2, n2, v.b, 4, NULL, 0);
     WaitSema(video_dec.vibuf.sema);
     video_dec.vibuf.read_bytes += r;
     video_dec.vibuf.total_bytes += r;
@@ -1493,7 +1450,7 @@ void Movie_Init(const char *path) {
     s32 b;
     s32 a;
     s32 i;
-    TP tp;
+    ThreadParam tp;
 
     *D_CTRL |= 3;
     *D_STAT = 4;

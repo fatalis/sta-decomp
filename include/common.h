@@ -169,10 +169,6 @@ typedef union {
 } Rec10C;
 
 typedef struct {
-    s32 a, b, c, d;
-} Rec10D;
-
-typedef struct {
     u64 a;
     u64 b;
 } Dword2;
