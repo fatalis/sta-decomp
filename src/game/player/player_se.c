@@ -34,14 +34,14 @@ void Player_UpdateStatusSounds(void) {
     intervals = status_se_intervals;
     if (ctl != 0) {
         pd = PlayerData_Get();
-        if (pd->immunity[2] == 0 && pd->status[2] != 0) {
-            dark_level = pd->status[2] >> 24;
+        if (pd->immunity[STATUS_DARK] == 0 && pd->status[STATUS_DARK] != 0) {
+            dark_level = pd->status[STATUS_DARK] >> 24;
         } else {
             dark_level = 0;
         }
 
         if (dark_level != 0 && frame_counter % intervals.w[dark_level - 1] == 0) {
-            Player_PlayStatusSe(2);
+            Player_PlayStatusSe(STATUS_DARK);
         }
 
         status = ctl->worst_status;
@@ -72,20 +72,20 @@ StatusSeInterval status_se_intervals = { .w = { 90, 45 } };
 
 s32 Player_PlayStatusSe(u32 status) {
     switch (status) {
-    case 0:
+    case STATUS_POISON:
         return Snd_PlaySe(SE_STATUS_POISON, SE_VOLUME_MAX);
-    case 1:
+    case STATUS_PARALYZE:
         return Snd_PlaySe(SE_STATUS_PARALYZE, SE_VOLUME_MAX);
-    case 2:
+    case STATUS_DARK:
         return Snd_PlaySe(SE_STATUS_DARK, SE_VOLUME_MAX);
-    case 3:
+    case STATUS_GRAVITY:
         return Snd_PlaySe(SE_STATUS_GRAVITY, SE_VOLUME_MAX);
-    case 4:
+    case STATUS_CURSE:
         return Snd_PlaySe(SE_STATUS_CURSE, SE_VOLUME_MAX);
-    case 5:
+    case STATUS_SEAL:
         return Snd_PlaySe(SE_STATUS_SEAL, SE_VOLUME_MAX);
-    case 7:
-        return Snd_PlaySe(SE_STATUS_7, SE_VOLUME_MAX);
+    case STATUS_OVERWEIGHT:
+        return Snd_PlaySe(SE_STATUS_OVERWEIGHT, SE_VOLUME_MAX);
     default:
         return -1;
     }

@@ -3,7 +3,7 @@
 #include "game/player.h"
 
 u8 stats_bss_004B62E0[0xa0];
-ItemDefinition stats_equip_blocks[9];
+ItemDefinition stats_equip_blocks[EQUIP_SHORTCUT];
 
 static inline s32 Item_IsTwoHandedTypeInline(u16 type) {
     switch (type) {
@@ -41,9 +41,12 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
 
     memset(&out->head, 0, sizeof(out->head));
     memset(inflict, 0, 0x20);
-    Item_GetStatBlock(&stats_equip_blocks[0], equip[0], entries[0].durability);
-    Item_GetStatBlock(&stats_equip_blocks[1], equip[1], entries[1].durability);
-    Item_GetStatBlock(&stats_equip_blocks[6], equip[6], entries[6].durability);
+    Item_GetStatBlock(&stats_equip_blocks[EQUIP_WEAPON_R], equip[EQUIP_WEAPON_R],
+            entries[EQUIP_WEAPON_R].durability);
+    Item_GetStatBlock(&stats_equip_blocks[EQUIP_WEAPON_L], equip[EQUIP_WEAPON_L],
+            entries[EQUIP_WEAPON_L].durability);
+    Item_GetStatBlock(
+            &stats_equip_blocks[EQUIP_RING], equip[EQUIP_RING], entries[EQUIP_RING].durability);
     out->scale = stats_equip_blocks[hand].weapon_ex.attack_scale[attack_kind - 1];
     Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 1.0f);
     inflict[0] += stats_equip_blocks[hand].weapon.inflict[0];
@@ -57,18 +60,18 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
         Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 0.1f);
     }
 
-    if (equip[6] != -1) {
-        value = stats_equip_blocks[6].armour_ex.defense[0];
+    if (equip[EQUIP_RING] != -1) {
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[0];
         out->damage[0] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[1];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[1];
         out->damage[1] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[2];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[2];
         out->damage[2] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[3];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[3];
         out->damage[3] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[4];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[4];
         out->damage[4] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[5];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[5];
         out->damage[5] += value;
     }
 
@@ -129,62 +132,65 @@ void Stats_CalcHandsAttack(
     s32 value;
 
     memset(attack, 0, 0x10);
-    Item_GetStatBlock(&stats_equip_blocks[0], equip[0], entries[0].durability);
-    Item_GetStatBlock(&stats_equip_blocks[1], equip[1], entries[1].durability);
-    Item_GetStatBlock(&stats_equip_blocks[6], equip[6], entries[6].durability);
+    Item_GetStatBlock(&stats_equip_blocks[EQUIP_WEAPON_R], equip[EQUIP_WEAPON_R],
+            entries[EQUIP_WEAPON_R].durability);
+    Item_GetStatBlock(&stats_equip_blocks[EQUIP_WEAPON_L], equip[EQUIP_WEAPON_L],
+            entries[EQUIP_WEAPON_L].durability);
+    Item_GetStatBlock(
+            &stats_equip_blocks[EQUIP_RING], equip[EQUIP_RING], entries[EQUIP_RING].durability);
     right = hands & 1;
     if (right) {
-        value = stats_equip_blocks[0].weapon.attack[0];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[0];
         attack[0] += value;
-        value = stats_equip_blocks[0].weapon.attack[1];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[1];
         attack[1] += value;
-        value = stats_equip_blocks[0].weapon.attack[2];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[2];
         attack[2] += value;
-        value = stats_equip_blocks[0].weapon.attack[3];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[3];
         attack[3] += value;
-        value = stats_equip_blocks[0].weapon.attack[4];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[4];
         attack[4] += value;
-        value = stats_equip_blocks[0].weapon.attack[5];
+        value = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[5];
         attack[5] += value;
     }
 
     left = hands & 2;
     if (left) {
-        value = stats_equip_blocks[1].weapon.attack[0];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[0];
         attack[0] += value;
-        value = stats_equip_blocks[1].weapon.attack[1];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[1];
         attack[1] += value;
-        value = stats_equip_blocks[1].weapon.attack[2];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[2];
         attack[2] += value;
-        value = stats_equip_blocks[1].weapon.attack[3];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[3];
         attack[3] += value;
-        value = stats_equip_blocks[1].weapon.attack[4];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[4];
         attack[4] += value;
-        value = stats_equip_blocks[1].weapon.attack[5];
+        value = stats_equip_blocks[EQUIP_WEAPON_L].weapon.attack[5];
         attack[5] += value;
     }
 
-    if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
-        attack[0] = stats_equip_blocks[0].weapon.attack[0];
-        attack[1] = stats_equip_blocks[0].weapon.attack[1];
-        attack[2] = stats_equip_blocks[0].weapon.attack[2];
-        attack[3] = stats_equip_blocks[0].weapon.attack[3];
-        attack[4] = stats_equip_blocks[0].weapon.attack[4];
-        attack[5] = stats_equip_blocks[0].weapon.attack[5];
+    if (Item_IsTwoHandedTypeInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
+        attack[0] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[0];
+        attack[1] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[1];
+        attack[2] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[2];
+        attack[3] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[3];
+        attack[4] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[4];
+        attack[5] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[5];
     }
 
-    if (equip[6] != -1) {
-        value = stats_equip_blocks[6].armour_ex.defense[0];
+    if (equip[EQUIP_RING] != -1) {
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[0];
         attack[0] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[1];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[1];
         attack[1] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[2];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[2];
         attack[2] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[3];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[3];
         attack[3] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[4];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[4];
         attack[4] += value;
-        value = stats_equip_blocks[6].armour_ex.defense[5];
+        value = stats_equip_blocks[EQUIP_RING].armour_ex.defense[5];
         attack[5] += value;
     }
 
@@ -192,30 +198,30 @@ void Stats_CalcHandsAttack(
     if (inflict != NULL) {
         memset(inflict, 0, 0x20);
         if (right) {
-            inflict[0] += stats_equip_blocks[0].weapon.inflict[0];
-            inflict[1] += stats_equip_blocks[0].weapon.inflict[1];
-            inflict[2] += stats_equip_blocks[0].weapon.inflict[2];
-            inflict[3] += stats_equip_blocks[0].weapon.inflict[4];
-            inflict[4] += stats_equip_blocks[0].weapon.inflict[3];
-            inflict[5] += stats_equip_blocks[0].weapon.inflict[5];
+            inflict[0] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[0];
+            inflict[1] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[1];
+            inflict[2] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[2];
+            inflict[3] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[4];
+            inflict[4] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[3];
+            inflict[5] += stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[5];
         }
 
         if (left) {
-            inflict[0] += stats_equip_blocks[1].weapon.inflict[0];
-            inflict[1] += stats_equip_blocks[1].weapon.inflict[1];
-            inflict[2] += stats_equip_blocks[1].weapon.inflict[2];
-            inflict[3] += stats_equip_blocks[1].weapon.inflict[4];
-            inflict[4] += stats_equip_blocks[1].weapon.inflict[3];
-            inflict[5] += stats_equip_blocks[1].weapon.inflict[5];
+            inflict[0] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[0];
+            inflict[1] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[1];
+            inflict[2] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[2];
+            inflict[3] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[4];
+            inflict[4] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[3];
+            inflict[5] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[5];
         }
 
-        if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
-            inflict[0] = stats_equip_blocks[0].weapon.inflict[0];
-            inflict[1] = stats_equip_blocks[0].weapon.inflict[1];
-            inflict[2] = stats_equip_blocks[0].weapon.inflict[2];
-            inflict[3] = stats_equip_blocks[0].weapon.inflict[4];
-            inflict[4] = stats_equip_blocks[0].weapon.inflict[3];
-            inflict[5] = stats_equip_blocks[0].weapon.inflict[5];
+        if (Item_IsTwoHandedTypeInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
+            inflict[0] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[0];
+            inflict[1] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[1];
+            inflict[2] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[2];
+            inflict[3] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[4];
+            inflict[4] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[3];
+            inflict[5] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[5];
         }
 
         if ((s16)inflict[0] < 0) {
@@ -324,19 +330,22 @@ void Stats_AddWeighted(u16 *damage, u16 *stats) {
     }
 }
 
-#define SH(i)                                                               \
-    out[i] = base[i] + (stats_equip_blocks[2].armour.stat_bonus[i] +        \
-                               stats_equip_blocks[3].armour.stat_bonus[i] + \
-                               stats_equip_blocks[4].armour.stat_bonus[i] + \
-                               stats_equip_blocks[5].armour.stat_bonus[i] + \
-                               stats_equip_blocks[6].armour.stat_bonus[i] + \
-                               stats_equip_blocks[7].armour.stat_bonus[i] + \
-                               stats_equip_blocks[8].armour.stat_bonus[i])
-#define SB(i, k)                                                                              \
-    st[i] = stats_equip_blocks[2].armour.resist[k] + stats_equip_blocks[3].armour.resist[k] + \
-            stats_equip_blocks[4].armour.resist[k] + stats_equip_blocks[5].armour.resist[k] + \
-            stats_equip_blocks[6].armour.resist[k] + stats_equip_blocks[7].armour.resist[k] + \
-            stats_equip_blocks[8].armour.resist[k]
+#define SH(i)                                                                            \
+    out[i] = base[i] + (stats_equip_blocks[EQUIP_HEAD].armour.stat_bonus[i] +            \
+                               stats_equip_blocks[EQUIP_BODY].armour.stat_bonus[i] +     \
+                               stats_equip_blocks[EQUIP_ARMS].armour.stat_bonus[i] +     \
+                               stats_equip_blocks[EQUIP_LEGS].armour.stat_bonus[i] +     \
+                               stats_equip_blocks[EQUIP_RING].armour.stat_bonus[i] +     \
+                               stats_equip_blocks[EQUIP_BRACELET].armour.stat_bonus[i] + \
+                               stats_equip_blocks[EQUIP_AMULET].armour.stat_bonus[i])
+#define SB(i, k)                                                  \
+    st[i] = stats_equip_blocks[EQUIP_HEAD].armour.resist[k] +     \
+            stats_equip_blocks[EQUIP_BODY].armour.resist[k] +     \
+            stats_equip_blocks[EQUIP_ARMS].armour.resist[k] +     \
+            stats_equip_blocks[EQUIP_LEGS].armour.resist[k] +     \
+            stats_equip_blocks[EQUIP_RING].armour.resist[k] +     \
+            stats_equip_blocks[EQUIP_BRACELET].armour.resist[k] + \
+            stats_equip_blocks[EQUIP_AMULET].armour.resist[k]
 #define CH(i)              \
     if ((s16)out[i] < 0)   \
         out[i] = 0;        \

@@ -467,9 +467,10 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
     UiElem copy;
 
     pd = PlayerData_Get();
-    if (hud_last_hand != (pd->flags.b & 1) || hud_last_right_weapon != (s16)Equip_GetSlotItem(0)) {
+    if (hud_last_hand != (pd->flags.b & 1) ||
+            hud_last_right_weapon != (s16)Equip_GetSlotItem(EQUIP_WEAPON_R)) {
         hud_last_hand = pd->flags.b & 1;
-        hud_last_right_weapon = (s16)Equip_GetSlotItem(0);
+        hud_last_right_weapon = (s16)Equip_GetSlotItem(EQUIP_WEAPON_R);
         hud_hand_change_timer = 150.0f;
     }
 
@@ -485,7 +486,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                 Color_Pulse(ui_clock, copy.color.b);
             }
 
-            item = (s16)Equip_GetSlotItem(0);
+            item = (s16)Equip_GetSlotItem(EQUIP_WEAPON_R);
             def = &Item_GetTable()[item];
             switch (Hud_WeaponHandsInline(item, def)) {
             case 0:
@@ -516,7 +517,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                 break;
             }
 
-            item = (s16)Equip_GetSlotItem(1);
+            item = (s16)Equip_GetSlotItem(EQUIP_WEAPON_L);
             def = &Item_GetTable()[item];
             switch (Hud_WeaponHandsInline(item, def)) {
             case 1:

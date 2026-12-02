@@ -212,7 +212,7 @@ void Hud_DrawOverlay(void) {
                 (alpha << 24) | 0x80, 1, 0);
     }
 
-    i = PlayerData_GetStatusLevel(2);
+    i = PlayerData_GetStatusLevel(STATUS_DARK);
     if (i != 0) {
         alphas = hud_dark_alpha;
         color = alphas.c[i - 1] << 24;
@@ -330,7 +330,7 @@ s32 Player_IsArmMeshShown(s32 mesh) {
         return 1;
     }
 
-    item_id = (s16)Equip_GetSlotItem(4);
+    item_id = (s16)Equip_GetSlotItem(EQUIP_ARMS);
     if ((item_id >= 300 && item_id <= 311) || (item_id >= 340 && item_id < 344)) {
         if ((mesh >= 4 && mesh <= 14) || (mesh >= 18 && mesh < 29)) {
             return 0;
@@ -659,7 +659,7 @@ void Player_OnLand(Actor *actor) {
         damage = (s32)((fall_k * fall_k) / (1800.0f / divisor));
         if (damage > 0) {
             Player_ApplyDamage(damage, 1, 1, 1);
-            ctl->status->status[6] = 60;
+            ctl->status->status[STATUS_HOBBLED] = 60;
         }
     }
 }
@@ -1080,7 +1080,7 @@ static s32 Player_SpawnHandObjects(Actor *actor) {
     s32 item_id;
     s16 left_id;
 
-    item_id = ctl->status->equip[0];
+    item_id = ctl->status->equip[EQUIP_WEAPON_R];
     if (item_id != ctl->weapon_r_id || ctl->weapon_r_obj == NULL) {
         if (ctl->weapon_r_obj != NULL) {
             if (!ctl->status->flags.f.b0) {
@@ -1103,8 +1103,8 @@ static s32 Player_SpawnHandObjects(Actor *actor) {
         }
     }
 
-    item_id = ctl->status->equip[1];
-    if (ItemType_IsTwoHanded(Item_GetType(ctl->status->equip[0]))) {
+    item_id = ctl->status->equip[EQUIP_WEAPON_L];
+    if (ItemType_IsTwoHanded(Item_GetType(ctl->status->equip[EQUIP_WEAPON_R]))) {
         if (ctl->weapon_l_obj != NULL) {
             Snd_CancelHandBank();
             ItemObj_Free(ctl->weapon_l_obj);
@@ -1141,7 +1141,7 @@ static s32 Player_SpawnHandObjects(Actor *actor) {
         }
     }
 
-    item_id = ctl->status->equip[4];
+    item_id = ctl->status->equip[EQUIP_ARMS];
     if (item_id != -1) {
         if (item_id != ctl->arms_id || ctl->arms_obj == NULL) {
             if (ctl->arms_obj != NULL) {
@@ -1176,7 +1176,7 @@ void Player_CastSpell(Actor *actor) {
 
     ctl = &actor->body->ctl;
     items = Item_GetTable();
-    ring_row = ring = (s16)Equip_GetSlotItem(6);
+    ring_row = ring = (s16)Equip_GetSlotItem(EQUIP_RING);
     if (ring != -1 && ctl->magic_gauge > 0) {
         mp_cost = &((u16(*)[0x48]) & items->armour_ex.mp_cost)[ring_row][0];
         if (*mp_cost <= ctl->status->summary.mp && ctl->cast_delay <= 0.0f) {
@@ -1513,7 +1513,7 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
     }
 
     if (pressed & PAD_START) {
-        Player_UseItem(Equip_GetSlotItem(9));
+        Player_UseItem(Equip_GetSlotItem(EQUIP_SHORTCUT));
 
         return;
     }
@@ -1988,7 +1988,7 @@ f32 Player_CalcMoveSpeed(Actor *actor) {
     body = actor->body;
     ctl = &body->ctl;
     speed = 1.0f;
-    if (body->ctl.in_water && (Player_GetEquipEffect(0x10, NULL, 0, 1) == 0)) {
+    if (body->ctl.in_water && (Player_GetEquipEffect(EFFECT_WATER, NULL, 0, 1) == 0)) {
         speed = 0.5f;
     }
 
@@ -2007,7 +2007,7 @@ f32 Player_CalcMoveSpeed(Actor *actor) {
         }
     }
 
-    gravity = PlayerData_GetStatusLevel(3);
+    gravity = PlayerData_GetStatusLevel(STATUS_GRAVITY);
     if (gravity >= 2) {
         if (!(speed <= 0.33333334f)) {
             speed = 0.33333334f;
@@ -2022,7 +2022,7 @@ f32 Player_CalcMoveSpeed(Actor *actor) {
 static inline f32 Player_PitchStepInline(ActorCtl *ctl) {
     f32 scale;
 
-    if (ctl->status->status[6] != 0) {
+    if (ctl->status->status[STATUS_HOBBLED] != 0) {
         scale = 0.5f;
     } else {
         scale = 1.0f;
@@ -2197,12 +2197,13 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
             break;
         case 1:
             sceVu0ScaleVector(&side_slow, &ctl->body->m.m[0],
-                    scale * (0.6f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f))));
+                    scale * (0.6f * (100.0f *
+                                            (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f))));
             sceVu0AddVector(&ctl->velocity, &side_slow, &ctl->velocity);
             break;
         case 2:
             sceVu0ScaleVector(&side_fast, &ctl->body->m.m[0],
-                    scale * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    scale * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             sceVu0AddVector(&ctl->velocity, &side_fast, &ctl->velocity);
             ctl->running = 1;
             break;
@@ -2210,11 +2211,13 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
     }
 
     if (!(input->axis[0] <= 0.2f) && input->axis[1] <= 0.2f) {
-        yaw += input->axis[0] * (0.0488692187f * (ctl->status->status[6] ? 0.5f : 1.0f));
+        yaw += input->axis[0] *
+               (0.0488692187f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
     }
 
     if (!(input->axis[1] <= 0.2f) && input->axis[0] <= 0.2f) {
-        yaw -= input->axis[1] * (0.0488692187f * (ctl->status->status[6] ? 0.5f : 1.0f));
+        yaw -= input->axis[1] *
+               (0.0488692187f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
     }
 
     scale = Player_CalcMoveSpeed(actor);
@@ -2226,7 +2229,7 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
     }
 
     ctl->move_speed = Lerpf(ctl->move_speed, ctl->running ? 0.8f * scale : 0.5f * scale, 0.2f);
-    base_speed = 600.0f * (ctl->status->status[6] ? 0.5f : 1.0f);
+    base_speed = 600.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f);
     max_speed = ctl->move_speed * base_speed;
     if (!(speed <= max_speed)) {
         sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, max_speed / speed);
@@ -2287,14 +2290,14 @@ static void Player_UpdateAir(Actor *actor, PlayerInput *input) {
         }
 
         if (input->axis[5] > 0.0f) {
-            scale = ctl->status->status[6] ? 0.5f : 1.0f;
+            scale = ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f;
             sceVu0ScaleVector(
                     &push_left, &ctl->body->m.m[0], 0.2f * (-input->axis[5] * (100.0f * scale)));
             sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
         }
 
         if (input->axis[4] > 0.0f) {
-            scale = ctl->status->status[6] ? 0.5f : 1.0f;
+            scale = ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f;
             sceVu0ScaleVector(
                     &push_right, &ctl->body->m.m[0], 0.2f * (input->axis[4] * (100.0f * scale)));
             sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
@@ -2302,12 +2305,12 @@ static void Player_UpdateAir(Actor *actor, PlayerInput *input) {
     }
 
     if (input->axis[0] > 0.0f) {
-        scale = ctl->status->status[6] ? 0.5f : 1.0f;
+        scale = ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f;
         ctl->body->rot.y = ctl->body->rot.y + 0.3f * (input->axis[0] * (0.0488692187f * scale));
     }
 
     if (input->axis[1] > 0.0f) {
-        scale = ctl->status->status[6] ? 0.5f : 1.0f;
+        scale = ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f;
         ctl->body->rot.y = ctl->body->rot.y - 0.3f * (input->axis[1] * (0.0488692187f * scale));
     }
 
@@ -2370,23 +2373,23 @@ static void Player_UpdateFreeMove(Actor *actor, PlayerInput *input, f32 dt) {
     }
 
     if (input->axis[0] > 0.0f) {
-        ctl->body->rot.y +=
-                input->axis[0] * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
+        ctl->body->rot.y += input->axis[0] *
+                            (0.048869219f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
     }
 
     if (input->axis[1] > 0.0f) {
-        ctl->body->rot.y -=
-                input->axis[1] * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
+        ctl->body->rot.y -= input->axis[1] *
+                            (0.048869219f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
     }
 
     if (input->axis[5] > 0.0f) {
         if (input->axis[5] > 0.4f) {
             sceVu0ScaleVector(&push_left, &ctl->body->m.m[0],
-                    -1.0f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    -1.0f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
         } else {
             sceVu0ScaleVector(&push_left_slow, &ctl->body->m.m[0],
-                    -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    -0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             sceVu0AddVector(&ctl->velocity, &push_left_slow, &ctl->velocity);
         }
     }
@@ -2394,11 +2397,11 @@ static void Player_UpdateFreeMove(Actor *actor, PlayerInput *input, f32 dt) {
     if (input->axis[4] > 0.0f) {
         if (input->axis[4] > 0.4f) {
             sceVu0ScaleVector(&push_right, &ctl->body->m.m[0],
-                    100.0f * (ctl->status->status[6] ? 0.5f : 1.0f));
+                    100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
             sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
         } else {
             sceVu0ScaleVector(&push_right_slow, &ctl->body->m.m[0],
-                    0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             sceVu0AddVector(&ctl->velocity, &push_right_slow, &ctl->velocity);
         }
     }
@@ -2473,28 +2476,35 @@ static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
         sceVu0Normalize(&fwd, &fwd);
         sceVu0OuterProduct(&cross, &player_climb_normal, &fwd);
         if (sceVu0InnerProduct(&player_climb_normal, &fwd) < -0.9f) {
-            ctl->body->rot.y += 2.0f * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
+            ctl->body->rot.y +=
+                    2.0f * (0.048869219f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f));
         } else {
             if (cross.y < -0.05f) {
                 ctl->body->rot.y -=
-                        2.5f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        2.5f *
+                        (cross.y * (0.048869219f *
+                                           (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             }
 
             if (cross.y > 0.05f) {
                 ctl->body->rot.y -=
-                        2.5f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        2.5f *
+                        (cross.y * (0.048869219f *
+                                           (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
             }
         }
     } else {
         sceVu0OuterProduct(&cross, &player_climb_normal, &ctl->body->m.m[2]);
         if (cross.y > 0.05f) {
             ctl->body->rot.y -=
-                    2.0f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    2.0f * (cross.y * (0.048869219f *
+                                              (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
         }
 
         if (cross.y < -0.05f) {
             ctl->body->rot.y -=
-                    2.0f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                    2.0f * (cross.y * (0.048869219f *
+                                              (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
         }
 
         if (!(ctl->climb_time < 15)) {
@@ -2510,25 +2520,25 @@ static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
 
             if (input->axis[5] > 0.4f) {
                 sceVu0ScaleVector(&push_left, &ctl->body->m.m[0],
-                        -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        -0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
                 sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
             }
 
             if (input->axis[4] > 0.4f) {
                 sceVu0ScaleVector(&push_right, &ctl->body->m.m[0],
-                        0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
                 sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
             }
 
             if (input->axis[0] > 0.4f) {
                 sceVu0ScaleVector(&push_left_turn, &ctl->body->m.m[0],
-                        -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        -0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
                 sceVu0AddVector(&ctl->velocity, &push_left_turn, &ctl->velocity);
             }
 
             if (input->axis[1] > 0.4f) {
                 sceVu0ScaleVector(&push_right_turn, &ctl->body->m.m[0],
-                        0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                        0.5f * (100.0f * (ctl->status->status[STATUS_HOBBLED] ? 0.5f : 1.0f)));
                 sceVu0AddVector(&ctl->velocity, &push_right_turn, &ctl->velocity);
             }
         }
@@ -2664,7 +2674,7 @@ static void Player_MapControls(Actor *actor, PlayerInput *input) {
 
     input->pressed = input_ports[0].pressed;
     input->held = input_ports[0].buttons;
-    if (PlayerData_GetStatusLevel(1)) {
+    if (PlayerData_GetStatusLevel(STATUS_PARALYZE)) {
         memset(input->axis, 0, sizeof(input->axis));
         mask = 0x9000;
         if (ctl->pickup_reach == 0) {
@@ -2675,7 +2685,7 @@ static void Player_MapControls(Actor *actor, PlayerInput *input) {
         input->held &= ~mask;
     }
 
-    if (PlayerData_GetStatusLevel(5)) {
+    if (PlayerData_GetStatusLevel(STATUS_SEAL)) {
         input->pressed &= ~PAD_SQUARE;
         input->held &= ~PAD_SQUARE;
     }
@@ -2953,7 +2963,8 @@ void Player_UpdateArmBones(Actor *actor) {
     ctl = &actor->body->ctl;
     obj = actor->body->ctl.weapon_r_obj;
     if (obj != NULL) {
-        if (Item_GetType(obj->item_id) == 9 || Item_GetType(obj->item_id) == 0xC) {
+        if (Item_GetType(obj->item_id) == WEAPON_BOW ||
+                Item_GetType(obj->item_id) == WEAPON_SNIPER_RIFLE) {
             sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[16].m);
         } else {
             sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[30].m);
@@ -3593,7 +3604,7 @@ void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag) {
         }
     }
 
-    if (Player_GetEquipEffect(10, &effect_value, 1, 1)) {
+    if (Player_GetEquipEffect(EFFECT_HP_ABSORB, &effect_value, 1, 1)) {
         ctl->status->summary.hp += (s16)((damage * effect_value) / 100);
         pd = ctl->status;
         value = &pd->summary.hp;
@@ -3602,7 +3613,7 @@ void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag) {
         }
     }
 
-    if (Player_GetEquipEffect(13, &effect_value, 1, 1)) {
+    if (Player_GetEquipEffect(EFFECT_MP_ABSORB, &effect_value, 1, 1)) {
         ctl->status->summary.mp += (s16)((damage * effect_value) / 100);
         pd = ctl->status;
         value = &pd->summary.mp;
@@ -3880,7 +3891,7 @@ s32 Player_TakeMagicHit(Attack *attack) {
     if (!attack->no_damage) {
         hp_percent = attack->hp_percent;
         damage = Player_CalcHitDamageInline(attack, hp_percent);
-        if (!attack->hp_percent && Player_GetEquipEffect(0x12, &reduction, 0, 1)) {
+        if (!attack->hp_percent && Player_GetEquipEffect(EFFECT_MAGIC_GUARD, &reduction, 0, 1)) {
             damage -= damage * reduction / 100;
             if (damage < 0) {
                 damage = 0;
@@ -3951,7 +3962,7 @@ s32 Player_TakePhysicalHit(Attack *attack, Actor *by) {
     }
 
     damage = Player_CalcHitDamageInlineB(attack, attack->hp_percent);
-    if (!attack->hp_percent && Player_GetEquipEffect(0x11, &reduction, 0, 1)) {
+    if (!attack->hp_percent && Player_GetEquipEffect(EFFECT_PHYSICAL_GUARD, &reduction, 0, 1)) {
         damage -= damage * reduction / 100;
         if (damage < 0) {
             damage = 0;
@@ -4045,7 +4056,7 @@ s32 Player_RollStatusEffect(u32 *inflict) {
         return 0;
     }
 
-    if (Player_GetEquipEffect(7, NULL, 0, 1) != 0) {
+    if (Player_GetEquipEffect(EFFECT_STATUS_IMMUNE, NULL, 0, 1) != 0) {
         return 0;
     }
 
@@ -4081,7 +4092,8 @@ void Player_AddStatus(s32 status, u32 level, s32 unused) {
     }
 
     if (level == 1 || level == 2) {
-        if (!game_settings.no_status_effects && !Player_GetEquipEffect(7, 0, 0, 1) &&
+        if (!game_settings.no_status_effects &&
+                !Player_GetEquipEffect(EFFECT_STATUS_IMMUNE, 0, 0, 1) &&
                 !Equip_IsStatusImmune(status)) {
             value = pd->status[status] >> 24;
             if (value < 2 && value < level) {
@@ -4633,7 +4645,7 @@ void PlayerData_InitNew(void) {
 
     Inventory_ChangeCount(ITEM_AMMO_M1911, 4, 0);
     Inventory_Give(ITEM_M1911);
-    Equip_SetSlot(0, 0x3B6);
+    Equip_SetSlot(EQUIP_WEAPON_R, 0x3B6);
 }
 
 MdlLights player_lights;

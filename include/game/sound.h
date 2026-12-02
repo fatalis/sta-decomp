@@ -45,7 +45,7 @@ typedef enum SeId {
     SE_STATUS_CURSE = 0x133,
     SE_STATUS_SEAL = 0x135,
     SE_STATUS_GRAVITY = 0x137,
-    SE_STATUS_7 = 0x139,
+    SE_STATUS_OVERWEIGHT = 0x139,
     SE_PLAYER_HURT = 0x13B,
     SE_RECOVER = 0x13C, /* a healing or repair item; Player_PlayLevelUpSe(0) */
     SE_BUFF = 0x140, /* a buff item; Player_PlayLevelUpSe(1) */
