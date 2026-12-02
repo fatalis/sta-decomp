@@ -12,7 +12,6 @@ SLPS_*
 SLES_*
 SYSTEM.CNF
 baserom/
-assets/
 
 # --- Build output (contains disc-derived bytes) ---
 build/
@@ -24,10 +23,9 @@ objdiff.json
 .ninja_log
 .ninja_deps
 
-# --- splat output: disassembly and data carved from the base ELF ---
+# --- splat output: disassembly of the base ELF, for objdiff ---
 asm/
 config/undefined_*.txt
-config/auto/
 
 # --- Local toolchain / env ---
 tools/cc/
@@ -37,4 +35,3 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
-.splache
