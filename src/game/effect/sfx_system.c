@@ -9,7 +9,7 @@
 
 static void Sfx_LoadSystemStam(void);
 
-s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
+s8 Sfx_BuildNodeTree(u8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
     StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);
     s32 i;
     s8 cur;

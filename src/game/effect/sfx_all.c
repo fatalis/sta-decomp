@@ -20,7 +20,6 @@ typedef struct {
 
 static s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 static void Sfx_ResetTree(FxInstance *t, FxNode *n);
-void Fx_UpdateChildren(FxInstance *, f32, s8);
 
 void Sfx_DrawAll(void) {
     s32 i;
@@ -328,7 +327,7 @@ static s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {
         Sfx_ResetTree(o, o->nodes);
     }
     if (o->b2 && o->b16 && o->nodes[0].child != 0) {
-        Fx_UpdateChildren(o, dt, o->nodes[0].child);
+        Fx_UpdateChildren(o, o->nodes[0].child, dt);
     }
     if (o->b2) {
         o->time += dt;

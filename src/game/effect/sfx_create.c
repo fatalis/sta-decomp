@@ -7,8 +7,6 @@
 #include "game/texture.h"
 #include "game/effect.h"
 
-s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
-
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
         s32 n;
@@ -86,7 +84,8 @@ static inline FxInstance *alloc(void) {
 FxInstance *Sfx_Create(
         MemPoolBlock *file, s32 offset, MdlRes ***models, s32 a3, s32 f5, s32 f6, u16 id) {
     FxInstance *e;
-    s32 a, b, c;
+    StamChunk *a;
+    s32 b, c;
     s8 r;
     s32 k;
     u32 col;
@@ -97,10 +96,10 @@ FxInstance *Sfx_Create(
     FxPrim l;
 
     e = alloc();
-    a = (s32)Stam_FindChunk((StamChunk *)(file->addr + offset), sfx_create_sdata_00201CAC);
+    a = Stam_FindChunk((StamChunk *)(file->addr + offset), sfx_create_sdata_00201CAC);
     b = (s32)Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
     c = (s32)Stam_FindChunk((StamChunk *)file->addr, texture_hash_sdata_00201CB4);
-    if (a == 0) {
+    if (a == NULL) {
         return NULL;
     }
     if (e == NULL) {
@@ -132,7 +131,7 @@ FxInstance *Sfx_Create(
     e->alpha = 1.0f;
     e->scale = 1.0f;
     e->rate_scale = 1.0f;
-    r = Sfx_BuildNodeTree((void *)(file->addr + offset), (void *)(a), 0, (void *)(e->nodes));
+    r = Sfx_BuildNodeTree(file->addr + offset, a, 0, e->nodes);
     e->node_count = r;
     reloc(e);
     m0 = e->header;

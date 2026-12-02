@@ -107,7 +107,9 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxS
         FxNode *h, s32 node);
 s32 Fx_SpawnParticle(
         s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
+void Fx_UpdateChildren(FxInstance *manager, s32 index, f32 dt);
 void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt);
+s8 Sfx_BuildNodeTree(u8 *base, StamChunk *n, s8 idx, FxNode *tbl);
 void Lightning_Init(void *p_in);
 void Lightning_BuildStrip(FxStrip *s, u32 *out, Vec *points, Vec *dir, Vec *pos);
 Attack *Sfx_GetAttack(FxInstance *o);
