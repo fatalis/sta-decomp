@@ -13,7 +13,7 @@ static inline u8 Combat_ThresholdClass(f32 value) {
     return 0;
 }
 
-void Combat_ApplyHitEffect(
+void Combat_ChooseHomeAction(
         Actor *actor, u8 mode_in, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d) {
     s32 mode = (s32)mode_in;
     u8 flag_a;

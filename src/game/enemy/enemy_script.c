@@ -1213,14 +1213,14 @@ void EnemyCmd_GetSpawnGroup(ScriptCmd *cmd) {
     *out = Enemy_GetSpawnGroup(actor);
 }
 
-void EnemyCmd_ResolveHit(ScriptCmd *cmd) {
+void EnemyCmd_ChooseActionByMode(ScriptCmd *cmd) {
     Actor *actor = script_cur_slot->owner;
     u8 mode = cmd->args[0].v.uc;
     void *p = Script_GetArgPtr(cmd, 1);
     void *q = Script_GetArgPtr(cmd, 2);
     void *r = Script_GetArgPtr(cmd, 3);
 
-    Combat_ResolveHit(actor, mode, p, q, r, Script_GetArgPtr(cmd, 4));
+    Combat_ChooseActionByMode(actor, mode, p, q, r, Script_GetArgPtr(cmd, 4));
 }
 
 void EnemyCmd_SetActionFlags(ScriptCmd *cmd) {
@@ -1955,12 +1955,13 @@ ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyC
     EnemyCmd_SetUnk0Bit2, EnemyCmd_SetNoWallCollision, EnemyCmd_SetAlwaysActive,
     EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards, EnemyCmd_Kill,
     EnemyCmd_SendMessage, EnemyCmd_Reposition, EnemyCmd_InitPart, EnemyCmd_HidePart,
-    EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags, EnemyCmd_ResolveHit,
-    EnemyCmd_GetSpawnGroup, EnemyCmd_StartFadeIn, EnemyCmd_SetIgnorePlayer, EnemyCmd_SetUnk5A1Bit5,
-    EnemyCmd_SelectMotion, EnemyCmd_IsPlayerRunning, EnemyCmd_GetFloorType,
-    EnemyCmd_SetCameraTarget, EnemyCmd_SetTargetKind, EnemyCmd_SetAlphaTarget,
-    EnemyCmd_SetAiStopsOnDeath, EnemyCmd_SetForceVisible, EnemyCmd_IsNewGamePlus,
-    EnemyCmd_TestItemBit, EnemyCmd_EndMotion, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
+    EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags,
+    EnemyCmd_ChooseActionByMode, EnemyCmd_GetSpawnGroup, EnemyCmd_StartFadeIn,
+    EnemyCmd_SetIgnorePlayer, EnemyCmd_SetUnk5A1Bit5, EnemyCmd_SelectMotion,
+    EnemyCmd_IsPlayerRunning, EnemyCmd_GetFloorType, EnemyCmd_SetCameraTarget,
+    EnemyCmd_SetTargetKind, EnemyCmd_SetAlphaTarget, EnemyCmd_SetAiStopsOnDeath,
+    EnemyCmd_SetForceVisible, EnemyCmd_IsNewGamePlus, EnemyCmd_TestItemBit, EnemyCmd_EndMotion,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop };
+    EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
+    EnemyCmd_Nop };

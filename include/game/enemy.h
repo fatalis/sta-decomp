@@ -86,7 +86,7 @@ void EnemyCmd_RegisterKill(ScriptCmd *cmd);
 void EnemyCmd_RegisterFight(ScriptCmd *cmd);
 void EnemyCmd_StartDying(ScriptCmd *cmd);
 void EnemyCmd_ResetVectors(ScriptCmd *cmd);
-void EnemyCmd_ResolveHit(ScriptCmd *cmd);
+void EnemyCmd_ChooseActionByMode(ScriptCmd *cmd);
 void EnemyCmd_ReturnToTitle(ScriptCmd *cmd);
 void EnemyCmd_SelectMotionB(ScriptCmd *cmd);
 void EnemyCmd_SelectMotion(ScriptCmd *cmd);

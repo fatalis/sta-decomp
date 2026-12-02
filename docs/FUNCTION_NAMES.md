@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 943 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 945 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 495 |
-| 0 | best guess from shape and callees | 612 |
+| 0 | best guess from shape and callees | 610 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -322,7 +322,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnim` -> `MapCmd_GetObjectAnimFrame`, 0 -> 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2) |
 | 2026-12-01 | `0017E370` | `MapCmd_SetSfx` -> `MapCmd_SetSfxFlag`, 0 -> 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2) |
 | 2026-12-01 | `0013AB00` | `Actor_UpdateAttachments` -> `Actor_Animate`, 0 -> 2 | runs the actor's motion (Enemy_UpdateMotion, Mdl_AnimateAll), blends each part's own motion, rebuilds the bones (Actor_UpdateBones) and adds the root motion to the position; it attaches nothing |
-| 2026-12-01 | `00132DB0` | `Combat_CalcDamage` -> `Combat_ChooseAction`, 1 -> 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
+| 2026-12-01 | `00132DB0` | `Combat_CalcDamage` -> `Combat_ChooseAction`, 1 -> 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ChooseActionByMode's mode 0) |
 | 2026-12-01 | `00135490` | `Enemy_SelectAttack` -> `Enemy_SelectTarget`, 1 -> 2 | picks the target by Enemy_GetTargetKind: 0 the player when Enemy_CanSensePlayer holds, 1 the enemy paired with it by area spawn id, 2 the nearest enemy of types 0x33-0x35; stores its position and rotation and returns whether there is one; no attack is chosen |
 | 2026-12-01 | `00135990` | `Enemy_EvalAttackRange` -> `Enemy_CanSensePlayer`, 1 -> 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while the player attacks, casts or runs (Player_IsAttacking, Player_IsCasting, Player_IsRunning), or within sight range, height and angle with a clear raycast; then stores the player as the target |
 | 2026-12-01 | `001AB2C0` | `Combat_RandomizeDamage` -> `Combat_CalcDamage`, 0 -> 3 | sums damage * (200 - resist) / 200 over the three physical and the three magic types, scales the off side by 0.3 and physical damage by AttackDamage.scale, and applies the x1.5 critical of special effect 14; the only random part is that roll (runs after the old Combat_CalcDamage became Combat_ChooseAction) |
@@ -1007,6 +1007,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001A9FA0` | `Bestiary_MarkSeen` -> `Bestiary_MarkFought`, 1 -> 2 | sets bit 0 of the creature's BestiaryEntry; EnemyCmd_RegisterFight runs it in the creature scripts' events 0x200B (the creature lands a hit, EnemyScr_Event200B) and 0x200C (it is hit, EnemyScr_Event200COnHit), EnemyCmd_RegisterKill on death |
 | 2026-12-02 | `00144FC0` | `EnemyCmd_RegisterKill` -> `EnemyCmd_RegisterKill`, 0 -> 2 | enemy command 26: Bestiary_MarkFought and Bestiary_MarkKilled for the owner's type; 70 of the 74 creature scripts on the disc run it, all in the handler of the death event 0x2017 (EnemyScr_Event2017OnDeath) |
 | 2026-12-02 | `00145010` | `EnemyCmd_RegisterSeen` -> `EnemyCmd_RegisterFight`, 0 -> 2 | enemy command 25: Bestiary_MarkFought for the owner's type; 73 of the 74 creature scripts on the disc run it, all in the handlers of events 0x200B (it lands a hit) and 0x200C (it is hit) |
+| 2026-12-02 | `00135E30` | `Combat_ResolveHit` -> `Combat_ChooseActionByMode`, 1 -> 2 | zeroes the four outputs and runs mode 0 Combat_ChooseAction (the scored choice) or mode 1 Combat_ChooseHomeAction (by the distance from home); its one caller is the script command EnemyCmd_ChooseActionByMode |
+| 2026-12-02 | `00132BA0` | `Combat_ApplyHitEffect` -> `Combat_ChooseHomeAction`, 0 -> 1 | mode 1 of Combat_ChooseActionByMode: classes EnemyState.home_extent (<= 0.1, <= 0.5, more) and by the motion set's action flags picks motion 3 variant 0 or 1 or none, then starts it with Enemy_SelectMotion like Combat_ChooseAction; nothing about a hit |
+| 2026-12-02 | `00143C70` | `EnemyCmd_ResolveHit` -> `EnemyCmd_ChooseActionByMode`, 0 -> 2 | script command: Combat_ChooseActionByMode for the owner with mode arg 0 and the four result arguments 1-4 |
 
 ## Functions
 
@@ -1130,8 +1133,8 @@ A certainty change without a rename is logged the same way.
 | `00132930` | ScreenFx_EndOffscreen | 2 | composites the offscreen buffer (ScreenFx_DrawBlurPasses with the colour), restores the default blend and marks the offscreen buffer free |
 | `001329D0` | ScreenFx_BeginOffscreen | 2 | lays out an offscreen colour buffer of w x h at FBP n with its depth buffer after it, once, and clears it (ScreenFx_DrawCopy) |
 | `00132A70` | ScreenFx_DrawModelOverlay | 0 |  |
-| `00132BA0` | Combat_ApplyHitEffect | 0 |  |
-| `00132DB0` | Combat_ChooseAction | 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
+| `00132BA0` | Combat_ChooseHomeAction | 1 | mode 1 of Combat_ChooseActionByMode: classes EnemyState.home_extent (<= 0.1, <= 0.5, more) and by the motion set's action flags picks motion 3 variant 0 or 1 or none, then starts it with Enemy_SelectMotion like Combat_ChooseAction; nothing about a hit |
+| `00132DB0` | Combat_ChooseAction | 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ChooseActionByMode's mode 0) |
 | `00133D00` | Combat_CalcHitAngle | 0 |  |
 | `00133FD0` | Combat_RollStatusEffects | 2 |  |
 | `00134180` | Enemy_TurnTowardTarget | 1 |  |
@@ -1141,7 +1144,7 @@ A certainty change without a rename is logged the same way.
 | `00135240` | Enemy_ExecMoveCmdInt | 1 |  |
 | `00135490` | Enemy_SelectTarget | 2 | picks the target by Enemy_GetTargetKind: 0 the player when Enemy_CanSensePlayer holds, 1 the enemy paired with it by area spawn id, 2 the nearest enemy of types 0x33-0x35; stores its position and rotation and returns whether there is one; no attack is chosen |
 | `00135990` | Enemy_CanSensePlayer | 2 | returns 1 when the player is within ActorSenses.near_range, within active_range while the player attacks, casts or runs (Player_IsAttacking, Player_IsCasting, Player_IsRunning), or within sight range, height and angle with a clear raycast; then stores the player as the target |
-| `00135E30` | Combat_ResolveHit | 1 |  |
+| `00135E30` | Combat_ChooseActionByMode | 2 | zeroes the four outputs and runs mode 0 Combat_ChooseAction (the scored choice) or mode 1 Combat_ChooseHomeAction (by the distance from home); its one caller is the script command EnemyCmd_ChooseActionByMode |
 | `00135E90` | Combat_ApplyDamage | 1 |  |
 | `00136400` | Enemy_UpdateAI | 1 |  |
 | `00136700` | Enemy_InitState | 1 |  |
@@ -1421,7 +1424,7 @@ A certainty change without a rename is logged the same way.
 | `00143BC0` | EnemyCmd_SetIgnorePlayer | 2 | script command: Enemy_SetIgnorePlayer |
 | `00143BD0` | EnemyCmd_StartFadeIn | 2 | script command: restarts fade at 0 and ramps it in over the given seconds |
 | `00143C30` | EnemyCmd_GetSpawnGroup | 1 | script command: Enemy_GetSpawnGroup |
-| `00143C70` | EnemyCmd_ResolveHit | 0 |  |
+| `00143C70` | EnemyCmd_ChooseActionByMode | 2 | script command: Combat_ChooseActionByMode for the owner with mode arg 0 and the four result arguments 1-4 |
 | `00143D10` | EnemyCmd_SetActionFlags | 2 | script command: packs six values into a motion set's action flags (Enemy_SetActionFlags) |
 | `00143D60` | EnemyCmd_GetHomePos | 2 | script command: returns home_pos |
 | `00143DF0` | EnemyCmd_UpdatePartStat | 1 |  |

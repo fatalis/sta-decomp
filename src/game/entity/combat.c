@@ -1118,7 +1118,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
     return sensed;
 }
 
-void Combat_ResolveHit(
+void Combat_ChooseActionByMode(
         Actor *actor, u8 mode, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d) {
     *out_motion = 0;
     *out_variant = 0;
@@ -1129,7 +1129,7 @@ void Combat_ResolveHit(
         Combat_ChooseAction(actor, mode, out_motion, out_variant, out_c, out_d);
         break;
     case 1:
-        Combat_ApplyHitEffect(actor, mode, out_motion, out_variant, out_c, out_d);
+        Combat_ChooseHomeAction(actor, mode, out_motion, out_variant, out_c, out_d);
         break;
     }
 }

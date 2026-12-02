@@ -202,7 +202,7 @@ src/game/sound/sound_emitter.c
 src/game/gfx/screen_fx_draw.c
 src/game/gfx/screen_fx_begin.c
 src/game/gfx/screen_fx_model.c
-src/game/entity/combat_apply.c
+src/game/entity/combat_home_action.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
 src/game/entity/actor.c

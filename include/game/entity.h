@@ -31,7 +31,7 @@ void Actor_UpdateAttachedColliders(Actor *actor);
 void Actor_UpdateBones(Actor *actor);
 void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip);
 s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type, s32 *out);
-void Combat_ApplyHitEffect(
+void Combat_ChooseHomeAction(
         Actor *actor, u8 mode_in, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d);
 void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
         MdlMotionParam *params, s32 starting);
@@ -42,7 +42,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
 void Combat_UpdateAttackWrap(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting);
 s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic);
-void Combat_ResolveHit(
+void Combat_ChooseActionByMode(
         Actor *actor, u8 mode, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d);
 s32 Combat_SumDamage(u16 *damage, u16 *resist);
 f32 Combat_CalcHitAngle(Actor *actor, f32 *out_threshold, f32 *out_extent, f32 *out_dist);

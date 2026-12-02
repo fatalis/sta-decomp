@@ -255,7 +255,7 @@ segments:
       - [0x031970, c, game/gfx/screen_fx_draw]
       - [0x0329D0, c, game/gfx/screen_fx_begin]
       - [0x032A70, c, game/gfx/screen_fx_model]
-      - [0x032BA0, c, game/entity/combat_apply]
+      - [0x032BA0, c, game/entity/combat_home_action]
       - [0x032DB0, c, game/entity/combat]
       - [0x036400, c, game/enemy/enemy_ai]
       - [0x036DB0, c, game/entity/actor]
