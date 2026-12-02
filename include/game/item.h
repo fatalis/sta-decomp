@@ -156,7 +156,7 @@ extern MemPool *item_mem_pool; /* the pool the item resources load into */
  * (lz_started), loads its textures (tex) and sets loaded. */
 typedef struct {
     s32 loaded;
-    s32 task;
+    struct ResTask *task;
     s32 size;
     s32 copied;
     MemPoolBlock *buf;

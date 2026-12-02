@@ -17,7 +17,7 @@ s32 Res_Read(ResTask *o, s32 size) {
     return File_Read(o->file, o->buf, 0x80000, 0);
 }
 
-s32 Res_Open(ResTask *o, s8 *name) {
+s32 Res_Open(ResTask *o, const char *name) {
     FileHandle *h = Arc_FindByHash(File_HashName(name));
 
     o->file = h;

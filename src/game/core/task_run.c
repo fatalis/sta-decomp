@@ -5,28 +5,28 @@ void Task_InitWrap(void) {
     Task_Init();
 }
 
-void Task_RunWrap(s32 handle) {
-    Task_Run((ResTask *)handle);
+void Task_RunWrap(ResTask *task) {
+    Task_Run(task);
 }
 
-void Task_FlushWrap(s32 handle, s32 value) {
-    Task_SetPriority((ResTask *)handle, value);
+void Task_FlushWrap(ResTask *task, s32 value) {
+    Task_SetPriority(task, value);
 }
 
-void Task_AddWrap(s32 handle) {
-    Task_Add((ResTask *)handle);
+void Task_AddWrap(ResTask *task) {
+    Task_Add(task);
 }
 
-void Task_RemoveWrap(s32 handle) {
-    Task_Remove((ResTask *)handle);
+void Task_RemoveWrap(ResTask *task) {
+    Task_Remove(task);
 }
 
-s32 Res_GetState(s32 handle) {
-    return Task_GetState((ResTask *)handle);
+s32 Res_GetState(ResTask *task) {
+    return Task_GetState(task);
 }
 
-s32 Res_StartRead(s8 *name, s16 priority, void *buf) {
-    return (s32)Task_Find(name, priority, buf);
+ResTask *Res_StartRead(const char *name, s16 priority, void *buf) {
+    return Task_Find(name, priority, buf);
 }
 
 void Task_Register(void (*poller)(s32)) {

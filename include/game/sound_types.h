@@ -287,7 +287,7 @@ typedef struct {
     s32 id;
     s32 unk_08;
     s32 ready;
-    s32 task;
+    struct ResTask *task;
     u32 size;
     u32 copied;
     s32 pad_1C;

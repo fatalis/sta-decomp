@@ -1,6 +1,6 @@
 #include "game/core.h"
 
-ResTask *Task_Find(s8 *name, s16 priority, u8 *buf) {
+ResTask *Task_Find(const char *name, s16 priority, u8 *buf) {
     s32 i;
     ResTask *record;
     s32 accepted;

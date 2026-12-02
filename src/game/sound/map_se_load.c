@@ -37,7 +37,7 @@ static void MapSe_LoadTask(void) {
             map_se_load_bss_004BC2D0.id = map_se_load_bss_004BC2D0.request;
             map_se_load_bss_004BC2D0.request = -1;
             sprintf(buf, map_se_stream_rodata_001FE8A0, map_se_load_bss_004BC2D0.id / 10);
-            h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+            h = Arc_FindByHash(File_HashName(buf));
             sz = File_GetBufSize(h);
             File_Close(h);
             map_se_load_bss_004BC2D0.size = sz;

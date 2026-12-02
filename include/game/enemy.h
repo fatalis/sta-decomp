@@ -9,7 +9,7 @@
 typedef struct {
     s32 key;
     s32 loaded;
-    s32 task;
+    struct ResTask *task;
     s32 refCount;
     s32 fileSize;
     s32 fileOffset;

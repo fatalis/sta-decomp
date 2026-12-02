@@ -294,8 +294,7 @@ typedef struct {
 } LzStream;
 
 /* A request of the resource queue: one archive file streamed into buf (Res_Open, Res_Read,
-   Res_WaitRead, Res_Free through ResIo), then unpacked by lz. Callers hold it as an s32
-   handle (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
+   Res_WaitRead, Res_Free through ResIo), then unpacked by lz (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
    request with the lowest priority is read first (Task_Schedule). */
 typedef struct ResTask {
     u8 state;
@@ -316,7 +315,7 @@ typedef struct ResTask {
 /* The file operations of the resource queue (Task_InitAll: Res_Open, Res_Read, Res_Free,
    Res_WaitRead). */
 typedef struct {
-    s32 (*open)(ResTask *task, s8 *name);
+    s32 (*open)(ResTask *task, const char *name);
     s32 (*read)(ResTask *task, s32 size);
     s32 (*close)(ResTask *task);
     s32 (*wait)(ResTask *task);
@@ -356,25 +355,25 @@ extern s32 res_poller_count;
 s32 Lz_StreamStep(LzStream *c, s32 n);
 s32 Lz_StreamInit(LzStream *a, u8 *dst, u8 *src);
 s32 Lz_StreamDone(LzStream *p);
-s32 Res_LzDone(s32 handle);
-s32 Res_LzStep(s32 handle, s32 steps);
-s32 Res_LzInit(s32 handle, void *dst, void *src, s32 unused);
+s32 Res_LzDone(ResTask *task);
+s32 Res_LzStep(ResTask *task, s32 steps);
+s32 Res_LzInit(ResTask *task, void *dst, void *src, s32 unused);
 s32 Res_WaitRead(ResTask *o);
 s32 Res_Free(ResTask *o);
 s32 Res_Read(ResTask *o, s32 size);
-s32 Res_Open(ResTask *o, s8 *name);
+s32 Res_Open(ResTask *o, const char *name);
 void Task_InitAll(void);
 void Task_Init(void);
 void Task_SetCallback(void (**pollers)(s32), s32 count);
 void Task_Start(ResTask *tasks, s32 stride, u32 count, ResIo *io);
-ResTask *Task_Find(s8 *name, s16 priority, u8 *buf);
+ResTask *Task_Find(const char *name, s16 priority, u8 *buf);
 void Task_InitWrap(void);
-void Task_RunWrap(s32 handle);
-void Task_FlushWrap(s32 handle, s32 value);
-void Task_AddWrap(s32 handle);
-void Task_RemoveWrap(s32 handle);
-s32 Res_GetState(s32 handle);
-s32 Res_StartRead(s8 *name, s16 priority, void *buf);
+void Task_RunWrap(ResTask *task);
+void Task_FlushWrap(ResTask *task, s32 value);
+void Task_AddWrap(ResTask *task);
+void Task_RemoveWrap(ResTask *task);
+s32 Res_GetState(ResTask *task);
+ResTask *Res_StartRead(const char *name, s16 priority, void *buf);
 void Task_Register(void (*poller)(s32));
 s32 Task_RunAll(ResTask *a);
 s32 Task_Run(ResTask *a);
@@ -623,7 +622,7 @@ typedef struct {
 /* The image loader's job per slot: the file it streams, 0x80000 bytes per step. */
 typedef struct {
     s32 done;
-    s32 task;
+    ResTask *task;
     s32 size;
     s32 loaded;
     MemPoolBlock *block;
@@ -638,7 +637,7 @@ ImageSlot *ImageLoader_Request(const char *name, s32 idx);
 s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
 void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
 s32 Game_GetBusy(void);
-u32 File_HashName(s8 *s);
+u32 File_HashName(const char *s);
 StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
 s32 File_GetBufSize(FileHandle *f);
 

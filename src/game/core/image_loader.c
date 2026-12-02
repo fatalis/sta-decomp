@@ -31,7 +31,7 @@ static void ImageLoader_Update(void) {
         s = &map_se_stream_bss_004BB050[map_se_stream_sdata_00201E54];
         if (e->block == NULL) {
             if (&e->size != NULL) {
-                h = Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
+                h = Arc_FindByHash(File_HashName(e->name));
                 e->size = File_GetBufSize(h);
                 File_Close(h);
             }
