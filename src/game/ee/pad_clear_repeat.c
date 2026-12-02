@@ -1,7 +1,7 @@
 #include "game/input_port.h"
 
-void Pad_ClearRepeat(s32 i, s32 j, u16 v) {
-    PadPort *e = &pad_state.ports[i * 4 + j];
+void Pad_ClearRepeat(s32 port, s32 slot, u16 mask) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
 
-    e->repeat_mask &= ~v;
+    pad->repeat_mask &= ~mask;
 }

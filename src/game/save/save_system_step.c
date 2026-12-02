@@ -76,7 +76,7 @@ void SaveSys_StepSave(s32 result) {
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_port, save_mc_slot);
+        Mc_StartGetInfo(save_port, save_mc_slot);
         save_step++;
         break;
     case 1:
@@ -112,7 +112,7 @@ void SaveSys_StepSave(s32 result) {
         save_step++;
         break;
     case 2:
-        if (SaveSys_Advance(Mc_StartRead(
+        if (SaveSys_Advance(Mc_StartGetDir(
                     save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
             FAIL();
             return;
@@ -126,7 +126,7 @@ void SaveSys_StepSave(s32 result) {
             save_step = 8;
         } else {
             sprintf(save_path_buf, "%s", "BISLPS-25217");
-            Mc_StartChdir(save_port, save_mc_slot, save_path_buf);
+            Mc_StartMkdir(save_port, save_mc_slot, save_path_buf);
             save_step++;
         }
         break;
@@ -144,7 +144,7 @@ void SaveSys_StepSave(s32 result) {
         save_step++;
         break;
     case 5:
-        if (SaveSys_Advance(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+        if (SaveSys_Advance(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
             FAIL();
             return;
@@ -225,7 +225,7 @@ void SaveSys_StepSave(s32 result) {
         save_step++;
         break;
     case 11:
-        if (SaveSys_Advance(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+        if (SaveSys_Advance(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
             FAIL();
             return;
@@ -298,7 +298,7 @@ void SaveSys_StepLoad(s32 result) {
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_port, save_mc_slot);
+        Mc_StartGetInfo(save_port, save_mc_slot);
         save_step++;
         break;
     case 1:
@@ -331,7 +331,7 @@ void SaveSys_StepLoad(s32 result) {
         }
         break;
     case 2:
-        if (SaveSys_AdvanceB(Mc_StartRead(
+        if (SaveSys_AdvanceB(Mc_StartGetDir(
                     save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
             save_step = -1;
             save_cards[save_port].status = 1;
@@ -344,7 +344,7 @@ void SaveSys_StepLoad(s32 result) {
         save_step++;
         break;
     case 4:
-        if (SaveSys_AdvanceB(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+        if (SaveSys_AdvanceB(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
             save_step = -1;
             save_cards[save_port].status = 1;
@@ -407,7 +407,7 @@ void SaveSys_StepScan(s32 result) {
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_port, save_mc_slot);
+        Mc_StartGetInfo(save_port, save_mc_slot);
         save_step++;
         break;
     case 1:
@@ -433,7 +433,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].status = 1;
             break;
         }
-        Mc_StartRead(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe);
+        Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe);
         save_step++;
         break;
     case 2:
@@ -451,7 +451,7 @@ void SaveSys_StepScan(s32 result) {
             break;
         }
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
-        Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE, save_cards[save_port].dir);
+        Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE, save_cards[save_port].dir);
         save_step++;
         break;
     case 3:
@@ -476,7 +476,7 @@ void SaveSys_StepPollCards(s32 result) {
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_poll_port, save_mc_slot);
+        Mc_StartGetInfo(save_poll_port, save_mc_slot);
         save_step++;
         break;
     case 1:
@@ -514,7 +514,7 @@ void SaveSys_StepUnformat(s32 result) {
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_port, save_mc_slot);
+        Mc_StartGetInfo(save_port, save_mc_slot);
         save_step += 1;
         break;
     case 1:
@@ -548,13 +548,13 @@ void SaveSys_StepUnformat(s32 result) {
     }
 }
 
-void SaveSys_StepCheckCard(s32 result) {
+void SaveSys_StepFormat(s32 result) {
     s32 state;
     s32 port;
 
     switch (save_step) {
     case 0:
-        Mc_StartFormat(save_port, save_mc_slot);
+        Mc_StartGetInfo(save_port, save_mc_slot);
         save_step += 1;
         break;
     case 1:
@@ -589,7 +589,7 @@ void SaveSys_StepCheckCard(s32 result) {
             save_step = -1;
             break;
         }
-        Mc_StartCheck(save_port, save_mc_slot);
+        Mc_StartFormat(save_port, save_mc_slot);
         save_step += 1;
         break;
     case 3:

@@ -4,18 +4,18 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
     s32 i;
     s32 n;
     CreditsKey *key;
-    s32 o;
+    s32 key_off;
 
     if (time < entry->start) {
         return 0;
     }
     time -= entry->start;
     for (i = 0; i < 2; i++) {
-        o = (s32)entry->keys[i];
-        if (o == 0) {
+        key_off = (s32)entry->keys[i];
+        if (key_off == 0) {
             continue;
         }
-        key = (CreditsKey *)((u8 *)entry + o);
+        key = (CreditsKey *)((u8 *)entry + key_off);
         key++;
         n = entry->key_count[i] - 1;
         while (n != 0 && time >= key->time) {

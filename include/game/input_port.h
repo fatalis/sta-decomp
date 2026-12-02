@@ -87,7 +87,7 @@ typedef struct PadState {
 extern PadState pad_state;
 
 s32 Pad_Read(PadPort *port, s32 port_no, s32 slot);
-void Pad_StepRepeat(PadPort *port);
+void Pad_StepRepeat(PadPort *pad);
 
 extern InputPort input_ports[2];
 
@@ -108,8 +108,8 @@ void Pad_ClearRepeat(s32 port, s32 slot, u16 mask);
 s32 Pad_RequestPressure(s32 port, s32 slot);
 s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock);
 void Pad_RequestDigital(s32 port, s32 slot, s8 lock);
-void Pad_SetEnabled(s32 port, s32 slot, u8 v);
+void Pad_SetEnabled(s32 port, s32 slot, u8 on);
 void Pad_SetActBuffer(s32 port, s32 slot, u8 *src);
-void Pad_SetRumble(s32 port, s32 slot, u32 v_in);
-void Pad_SetRumbleLarge(s32 port, s32 slot, u16 v);
+void Pad_SetRumble(s32 port, s32 slot, u32 level_in);
+void Pad_SetRumbleLarge(s32 port, s32 slot, u16 level);
 #endif

@@ -1,10 +1,10 @@
 #include "game/input_port.h"
 
-void Pad_SetActBuffer(s32 i, s32 j, u8 *src) {
-    s32 k;
-    u8 *d = pad_state.ports[i * 4 + j].act;
+void Pad_SetActBuffer(s32 port, s32 slot, u8 *src) {
+    s32 i;
+    u8 *dst = pad_state.ports[port * 4 + slot].act;
 
-    for (k = 0; k < 6; k++) {
-        *d++ = src[k];
+    for (i = 0; i < 6; i++) {
+        *dst++ = src[i];
     }
 }

@@ -1,6 +1,6 @@
 #include "game/ee.h"
 
-void GsText_SetRange(s32 arg0, s32 arg1) {
-    gs_text->queue_base = arg0;
-    gs_text->queue_bytes = arg1;
+void GsText_SetQueue(s32 base, s32 bytes) {
+    gs_text->queue_base = base;
+    gs_text->queue_bytes = bytes;
 }

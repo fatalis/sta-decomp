@@ -213,7 +213,7 @@ s32 SaveSys_StartFormat(s32 unused0);
 s32 SaveSys_StartWriteFile(s32 file_no, void *buf_in, s32 size);
 s32 SaveSys_StartScan(s32 out_dir_in, s32 out_count_in);
 s32 SaveSys_StartReadFile(s32 file_no, void *buf_in, s32 size);
-void SaveSys_StepCheckCard(s32 result);
+void SaveSys_StepFormat(s32 result);
 void SaveSys_StepPollCards(s32 result);
 void SaveSys_StepScan(s32 result);
 void SaveSys_StepUnformat(s32 result);

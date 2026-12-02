@@ -1,37 +1,37 @@
 #include "game/ee.h"
 
 s32 Credits_Run(void) {
-    s32 n;
+    s32 left;
     s32 i;
-    CreditsEntry *e;
-    CreditsNode *r;
-    CreditsNode *p;
+    CreditsEntry *entries;
+    CreditsNode *node;
+    CreditsNode *last;
 
-    e = (CreditsEntry *)(credits_state.file + 1);
-    n = credits_state.file->entry_count;
-    credits_state.entries = e;
-    for (i = 0; --n != -1; i++) {
-        r = Credits_AllocNode(&e[i]);
-        if (r == NULL) {
+    entries = (CreditsEntry *)(credits_state.file + 1);
+    left = credits_state.file->entry_count;
+    credits_state.entries = entries;
+    for (i = 0; --left != -1; i++) {
+        node = Credits_AllocNode(&entries[i]);
+        if (node == NULL) {
             break;
         }
-        switch (e[i].type) {
+        switch (entries[i].type) {
         case 2:
-            Credits_ParseHeader(r);
+            Credits_ParseHeader(node);
             break;
         case 0:
         case 1:
-            Credits_BindCallbacks(r);
+            Credits_BindCallbacks(node);
             break;
         }
         if (credits_state.nodes == NULL) {
-            credits_state.nodes = r;
+            credits_state.nodes = node;
         } else {
-            p = credits_state.nodes;
-            while (p->next != NULL) {
-                p = p->next;
+            last = credits_state.nodes;
+            while (last->next != NULL) {
+                last = last->next;
             }
-            p->next = r;
+            last->next = node;
         }
     }
     if (credits_state.nodes == NULL) {

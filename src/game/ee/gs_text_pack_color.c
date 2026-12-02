@@ -1,17 +1,17 @@
 #include "common.h"
 
-s32 GsText_PackColor(s32 arg0, s32 arg1) {
-    s32 t;
+s32 GsText_GetPacketSize(s32 mode, s32 glyphs) {
+    s32 qwords;
 
-    arg0 &= 0xFF;
-    if (arg1 == 0) {
+    mode &= 0xFF;
+    if (glyphs == 0) {
         return 0;
     }
-    t = arg0 == -6;
-    if (arg0 != -1) {
-        t += arg1 * 12;
+    qwords = mode == -6;
+    if (mode != -1) {
+        qwords += glyphs * 12;
     } else {
-        t += arg1;
+        qwords += glyphs;
     }
-    return t * 16;
+    return qwords * 16;
 }

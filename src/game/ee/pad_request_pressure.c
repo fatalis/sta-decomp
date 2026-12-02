@@ -6,12 +6,12 @@ typedef struct {
     u64 dw_178;
 } PadPortWords;
 
-s32 Pad_RequestPressure(s32 i, s32 j) {
-    PadPort *e = &pad_state.ports[i * 4 + j];
+s32 Pad_RequestPressure(s32 port, s32 slot) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
 
-    if ((((PadPortWords *)e)->dw_178 & 0xFF040000000000) == 0x1000000000000) {
+    if ((((PadPortWords *)pad)->dw_178 & 0xFF040000000000) == 0x1000000000000) {
         return 0;
     }
-    e->req_mode = 2;
+    pad->req_mode = 2;
     return 1;
 }

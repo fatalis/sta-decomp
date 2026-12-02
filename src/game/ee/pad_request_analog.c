@@ -1,12 +1,12 @@
 #include "game/input_port.h"
 
-s32 Pad_RequestAnalog(s32 i, s32 j, s32 v) {
-    PadPort *e = &pad_state.ports[i * 4 + j];
+s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
 
-    if (!(e->flags & 1)) {
+    if (!(pad->flags & 1)) {
         return 0;
     }
-    e->lock = v;
-    e->req_mode = 1;
+    pad->lock = lock;
+    pad->req_mode = 1;
     return 1;
 }

@@ -34,7 +34,7 @@ s32 SaveSys_Update(void) {
         SaveSys_StepLoad(result);
         break;
     case 3:
-        SaveSys_StepCheckCard(result);
+        SaveSys_StepFormat(result);
         break;
     case 4:
         SaveSys_StepUnformat(result);

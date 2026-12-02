@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 140 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 295 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 700 |
-| 0 | best guess from shape and callees | 1088 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 146 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 299 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 695 |
+| 0 | best guess from shape and callees | 1083 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -252,6 +252,18 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E6110` | `SaveSys_IsCardReady` -> `SaveSys_GetCurCardKind`, 0 -> 2 | the body of SaveSys_GetCardKind for the current port: 1 no card, 2 unformatted, 0 ready (the name read the other way round) |
 | 2026-12-01 | `001A8F00` | `Save_ParseOptionsB` -> `Save_ParseGameImage`, 0 -> 2 | walks the save image's chunks until END_ and copies PCSa, MAPa, ENEa, ITMa and SCHa into the game's save data |
 | 2026-12-01 | `001A9080` | `Save_ParseGame` -> `Save_StoreGame`, 1 -> 2 | copies the player data, with the play time, into the save image and writes its six chunk headers: the image to be written |
+| 2026-12-01 | `001D6CB0` | `Mc_StartMkdir` -> `Mc_StartFindFile`, 1 -> 2 | sets cmd 13, which Mc_Update runs as Mc_StepFindFile (sceMcGetDir of the name, one entry) |
+| 2026-12-01 | `001D6C60` | `Mc_StartChdir` -> `Mc_StartMkdir`, 1 -> 3 | sets cmd 11, which Mc_Update runs as Mc_StepMkdir (sceMcMkdir); SaveSys_StepSave calls it with the game directory's name when the directory is absent |
+| 2026-12-01 | `001D6C10` | `Mc_StartGetDir` -> `Mc_StartChdir`, 1 -> 3 | sets cmd 10, which Mc_Update runs as Mc_StepChdir (sceMcChdir of name with path2 as the current-directory buffer) |
+| 2026-12-01 | `001D6958` | `Mc_StartRead` -> `Mc_StartGetDir`, 2 -> 3 | sets cmd 4, which Mc_Update runs as Mc_StepGetDir (sceMcGetDir with name, mode, maxent and the table); the save code lists the game directory through it |
+| 2026-12-01 | `001D6B50` | `Mc_StartReadB` -> `Mc_StartRead`, 1 -> 3 | sets cmd 12, which Mc_Update runs as Mc_StepRead (sceMcOpen for reading, sceMcRead in 0x400-byte blocks into buf) |
+| 2026-12-01 | `001D6910` | `Mc_StartFormat` -> `Mc_StartGetInfo`, 2 -> 3 | sets cmd 3, which Mc_Update runs as Mc_StepCheck (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
+| 2026-12-01 | `001D6BB8` | `Mc_StartCheck` -> `Mc_StartFormat`, 1 -> 3 | sets cmd 9, which Mc_Update runs as Mc_StepFormat (sceMcFormat); SaveSys_StartFormat's request runs it |
+| 2026-12-01 | `001E1FC8` | `GsText_GetVramOffset` -> `GsText_GetWorkSize`, 0 -> 2 | returns 0x1C8 + 2 * n: the GsTextState and GsTextStyle that GsText_Init allocates plus n wide characters; Credits_Setup allocates that much for GsText_Init |
+| 2026-12-01 | `001E1EE0` | `GsText_PackColor` -> `GsText_GetPacketSize`, 0 -> 2 | returns 16 * (12 * glyphs + ...) bytes; Credits_Setup allocates that much and hands it to GsText_SetPacketBuf, which divides it back into a glyph capacity |
+| 2026-12-01 | `001E1F28` | `GsText_SetVram` -> `GsText_SetPacketBuf`, 0 -> 2 | aligns the buffer to 16, stores it as packet_base and packet_bytes and derives the glyph capacity from the size |
+| 2026-12-01 | `001E1FF0` | `GsText_SetRange` -> `GsText_SetQueue`, 0 -> 2 | stores its arguments as gs_text->queue_base and queue_bytes |
+| 2026-12-01 | `001E7FA0` | `SaveSys_StepCheckCard` -> `SaveSys_StepFormat`, 0 -> 2 | the step of request 3 (SaveSys_StartFormat): it starts Mc_StartFormat, cmd 9, which runs Mc_StepFormat (sceMcFormat), and marks the card formatted when that succeeds |
 
 ## Functions
 
@@ -2114,17 +2126,17 @@ A certainty change without a rename is logged the same way.
 | `001D6550` | Mc_StepChdir | 3 | sceMcChdir + sceMcSync; command 10 of Mc_Update |
 | `001D6688` | Mc_StepMkdir | 3 | sceMcMkdir + sceMcSync; command 11 of Mc_Update |
 | `001D67A8` | Mc_StepFindFile | 3 | sceMcGetDir of the name with at most one entry; a result above 0 sets status 0x2E (found), 0 sets 0x2D; command 13 of Mc_Update |
-| `001D6910` | Mc_StartFormat | 2 |  |
-| `001D6958` | Mc_StartRead | 2 |  |
+| `001D6910` | Mc_StartGetInfo | 3 | sets cmd 3, which Mc_Update runs as Mc_StepCheck (sceMcGetInfo); every SaveSys step starts with it before reading the card state |
+| `001D6958` | Mc_StartGetDir | 3 | sets cmd 4, which Mc_Update runs as Mc_StepGetDir (sceMcGetDir with name, mode, maxent and the table); the save code lists the game directory through it |
 | `001D69B0` | Mc_StartWriteChecked | 1 |  |
 | `001D6A18` | Mc_StartReadChecked | 1 |  |
 | `001D6A80` | Mc_StartWrite | 1 |  |
 | `001D6AE8` | Mc_StartCopyFile | 1 |  |
-| `001D6B50` | Mc_StartReadB | 1 |  |
-| `001D6BB8` | Mc_StartCheck | 1 |  |
-| `001D6C10` | Mc_StartGetDir | 1 |  |
-| `001D6C60` | Mc_StartChdir | 1 |  |
-| `001D6CB0` | Mc_StartMkdir | 1 |  |
+| `001D6B50` | Mc_StartRead | 3 | sets cmd 12, which Mc_Update runs as Mc_StepRead (sceMcOpen for reading, sceMcRead in 0x400-byte blocks into buf) |
+| `001D6BB8` | Mc_StartFormat | 3 | sets cmd 9, which Mc_Update runs as Mc_StepFormat (sceMcFormat); SaveSys_StartFormat's request runs it |
+| `001D6C10` | Mc_StartChdir | 3 | sets cmd 10, which Mc_Update runs as Mc_StepChdir (sceMcChdir of name with path2 as the current-directory buffer) |
+| `001D6C60` | Mc_StartMkdir | 3 | sets cmd 11, which Mc_Update runs as Mc_StepMkdir (sceMcMkdir); SaveSys_StepSave calls it with the game directory's name when the directory is absent |
+| `001D6CB0` | Mc_StartFindFile | 2 | sets cmd 13, which Mc_Update runs as Mc_StepFindFile (sceMcGetDir of the name, one entry) |
 | `001D6D00` | Mc_Update | 3 | dispatches McState's command to its step function and clears the command when the step ends |
 | `001D6E48` | Mc_GetCardStatus | 2 | turns the card type and sceMcGetInfo result Mc_StepCheck stored for a port/slot into an error code; SaveSys_StepSave and SaveSys_StepLoad call it before their card operations |
 | `001D6F80` | Mc_Init | 3 |  |
@@ -2331,11 +2343,11 @@ A certainty change without a rename is logged the same way.
 | `001E1E70` | GsText_SetFont | 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
 | `001E1E80` | GsText_SetQword | 0 |  |
 | `001E1EA8` | GsText_SetFlag | 0 |  |
-| `001E1EE0` | GsText_PackColor | 0 |  |
-| `001E1F28` | GsText_SetVram | 0 |  |
-| `001E1FC8` | GsText_GetVramOffset | 0 |  |
+| `001E1EE0` | GsText_GetPacketSize | 2 | returns 16 * (12 * glyphs + ...) bytes; Credits_Setup allocates that much and hands it to GsText_SetPacketBuf, which divides it back into a glyph capacity |
+| `001E1F28` | GsText_SetPacketBuf | 2 | aligns the buffer to 16, stores it as packet_base and packet_bytes and derives the glyph capacity from the size |
+| `001E1FC8` | GsText_GetWorkSize | 2 | returns 0x1C8 + 2 * n: the GsTextState and GsTextStyle that GsText_Init allocates plus n wide characters; Credits_Setup allocates that much for GsText_Init |
 | `001E1FD8` | GsText_GlyphSize | 0 |  |
-| `001E1FF0` | GsText_SetRange | 0 |  |
+| `001E1FF0` | GsText_SetQueue | 2 | stores its arguments as gs_text->queue_base and queue_bytes |
 | `001E2008` | GsText_GetCount | 0 |  |
 | `001E2018` | GsText_Init | 1 |  |
 | `001E2148` | GsText_ResetState | 0 |  |
@@ -2425,7 +2437,7 @@ A certainty change without a rename is logged the same way.
 | `001E7880` | SaveSys_StepScan | 1 |  |
 | `001E7C10` | SaveSys_StepPollCards | 2 | request 1, what SaveSys_Update runs when idle: refreshes present, formatted and free_clusters of one port and switches to the other port for the next call |
 | `001E7DF0` | SaveSys_StepUnformat | 1 |  |
-| `001E7FA0` | SaveSys_StepCheckCard | 0 |  |
+| `001E7FA0` | SaveSys_StepFormat | 2 | the step of request 3 (SaveSys_StartFormat): it starts Mc_StartFormat, cmd 9, which runs Mc_StepFormat (sceMcFormat), and marks the card formatted when that succeeds |
 | `001E8290` | SaveSys_GetPort | 1 |  |
 | `001E82A0` | SaveSys_SetPort | 1 |  |
 | `001E8310` | SaveSys_ClassifyEntry | 2 |  |
