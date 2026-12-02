@@ -3,6 +3,7 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/math.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     u8 c[2];

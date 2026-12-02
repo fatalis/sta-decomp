@@ -102,7 +102,6 @@ void Player_UpdateStatusDamage(void);
 void Player_UpdateEquipEffects(void);
 void Player_UpdateStatusEffects(void);
 s32 Stats_CalcWeight(void);
-s32 func_00120570(s32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Equip_Draw(MenuEvent *ev);
 InventoryEntry *Equip_GetSlotEntry(s32 slot);
