@@ -2,12 +2,12 @@
 #define SIFDEV_H
 
 int sceOpen(unsigned char *filename, int flag, ...);
-int sceClose(unsigned int fd);
+int sceClose(int fd);
 int sceRead(int fd, void *buf, int nbyte);
 int sceWrite(int fd, void *buf, int nbyte);
-int sceLseek(unsigned int fd, int offset, int where);
+int sceLseek(int fd, int offset, int where);
 long long sceLseek64(int fd, long long offset, int where);
-int sceIoctl(unsigned int fd, int req, void *arg);
+int sceIoctl(int fd, int req, void *arg);
 int sceIoctl2(
         unsigned int fd, int req, void *arg, unsigned int arglen, void *bufp, unsigned int buflen);
 int sceRemove(void *name);

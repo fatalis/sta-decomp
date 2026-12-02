@@ -4,6 +4,7 @@
 #include "sdk/stdio.h"
 #include "sdk/libgraph.h"
 #include "sdk/libcdvd.h"
+#include "sdk/sifdev.h"
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */

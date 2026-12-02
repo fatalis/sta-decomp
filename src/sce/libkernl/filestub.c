@@ -474,7 +474,7 @@ int sceOpen(unsigned char *name, int flags, ...) {
     return rc;
 }
 
-int sceClose(unsigned int fd) {
+int sceClose(int fd) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int handle;
@@ -528,7 +528,7 @@ static inline int isNowait(unsigned short mode) {
     return mode & 0x8000;
 }
 
-int sceLseek(unsigned int fd, int offset, int whence) {
+int sceLseek(int fd, int offset, int whence) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int inuse;
@@ -750,7 +750,7 @@ typedef struct {
     char b[1024];
 } SceIoctlArg;
 
-int sceIoctl(unsigned int fd, int request, void *argp) {
+int sceIoctl(int fd, int request, void *argp) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int uv;
