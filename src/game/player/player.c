@@ -170,7 +170,6 @@ s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
 s16 Player_UseItem(s32);
 s32 Player_PlayMoveSe(u8, u8);
-void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
 
 /* Player_DrawWeapon____ */
 

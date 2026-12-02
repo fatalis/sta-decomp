@@ -16,7 +16,6 @@ struct Obj3D *player_se_sbss_002022F0;
 
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 Obj3D *ItemObj_SpawnAt(s32 id, Vec *pos, Vec *rot);
-void Mtx_Lerp(f32, void *, void *, void *);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
 void ItemObj_Free(Obj3D *o);
 void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
@@ -216,8 +215,8 @@ s8 Player_ThrowItem(void) {
         break;
     case 2:
         Player_GetHandMatrix((f32 *)m, (s32)player_se_sbss_002022F0, 0, frame_counter);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
-                player_se_sbss_002022F0, m);
+        Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, m,
+                1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         if (player_se_sbss_002022F8 < 0xF) {
             player_se_sbss_002022F8++;
         } else {
@@ -228,8 +227,8 @@ s8 Player_ThrowItem(void) {
     case 3:
         ItemObj_GetScale(player_se_sbss_002022F0, v);
         Mtx_Compose(m, D_004B5DB0, D_004B5DC0, v);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
-                player_se_sbss_002022F0, m);
+        Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, m,
+                1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         player_se_sbss_002022F8++;
         if (player_se_sbss_002022F8 >= 0xF) {
             ItemObj_Free(player_se_sbss_002022F0);
@@ -292,8 +291,8 @@ s32 Player_DropItem(void) {
             player_se_sbss_002022F8++;
         }
         Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 0, frame_counter);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
-                player_se_sbss_002022F0, buf);
+        Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, buf,
+                1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         if (map_command_bss_00317238[0] & 0x2000) {
             Inventory_Give(player_se_sbss_002022F0->item_id);
             player_se_sbss_002022F8 = 0;
@@ -302,8 +301,8 @@ s32 Player_DropItem(void) {
         break;
     case 3:
         Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 1, frame_counter);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
-                player_se_sbss_002022F0, buf);
+        Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, buf,
+                1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         player_se_sbss_002022F8++;
         if (player_se_sbss_002022F8 >= 0xF) {
             ItemObj_Free(player_se_sbss_002022F0);

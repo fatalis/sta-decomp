@@ -43,13 +43,10 @@ typedef struct {
     u8 v : 2;
 } BF24;
 
-/* a view of MapObjArea, not merged */
-typedef struct C_MapObj_SpawnContainedItem C_MapObj_SpawnContainedItem;
-
 extern MapObjArea *map_object_all_sbss_002022D4;
 
 void MapObj_InitAnim(s8 *p, u32 i);
-void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift);
+void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated(MdlPool *, MemPoolBlock *, s32 **, s32 **, s32 **);
@@ -318,7 +315,7 @@ void MapObj_InitAnim(s8 *p, u32 i) {
     ((BF51 *)(e + 0x51))->v = 2;
 }
 
-void MapObj_SpawnContainedItem(C_MapObj_SpawnContainedItem *c, s32 f, s32 id, void *m, s32 lift) {
+void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift) {
     s32 k;
     Vec a;
     Vec b;

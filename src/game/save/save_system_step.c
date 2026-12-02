@@ -25,7 +25,7 @@ s32 save_system_step_sbss_002023BC;
 s32 save_system_start_sbss_002023B8;
 s32 save_system_step_sbss_002023B4;
 
-void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb);
+static void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb);
 
 #define FAIL()                                                 \
     {                                                          \
@@ -658,7 +658,7 @@ s32 SaveSys_SetPort(s32 a) {
     return 1;
 }
 
-void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
+static void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
     s32 n;
     s32 i;
     s32 a;

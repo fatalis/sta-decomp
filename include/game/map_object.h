@@ -50,4 +50,5 @@ void MapObj_GetNodeMatrix(s32 id, s32 key, Mtx *out);
 void MapObj_SetNodeMatrixB(s32 id, s32 key, Mtx *m);
 void MapObj_PlayAnim(s32 id, s32 key);
 void MapObj_StopAnim(s32 id, s32 key);
+void MapObj_SnapToGround(f32 *pos, f32 *rot, f32 scale, f32 max_height);
 #endif

@@ -154,7 +154,6 @@ void Mdl_SetBlendMode(MdlDrawMode a);
 void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_BindTexture *f);
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 f32 __rsqrt(f32, f32);
-void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
 /* .bss */
 Qword model_emit_bss_0042DDC0[0xa000 / sizeof(Qword[2])][2];

@@ -5,8 +5,6 @@
 #include "game/model.h"
 #include "game/map_object.h"
 
-typedef f32 MapVector[4] __attribute__((aligned(16)));
-
 typedef union {
     u8 raw;
     struct {
@@ -14,7 +12,7 @@ typedef union {
     } bits;
 } ObjectStatus;
 
-void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {
+void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 maxHeight) {
     MapObjNode *definition;
     MapObjArea ***areaHandle;
     s32 slot;
