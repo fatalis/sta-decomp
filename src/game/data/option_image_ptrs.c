@@ -31,14 +31,6 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-s32 map_state_sdata_00201DCC = 0;
-s32 map_state_sdata_00201DD0[0xc] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-SaveOptions *save_options_00201E00 = &option_image_004A4880;
-s32 save_parse_sdata_00201E04 = 0;
-s32 save_parse_sdata_00201E08[2] = { 0, 0 };
-GameOptions *game_options_00201E10 = &option_image_004A4880.options;
-s32 option_mode_sdata_00201E14 = 0;
-s32 option_mode_sdata_00201E18[2] = { 0, 0 };
 PlayerData *player_sdata_00201E20 = &player_bss_004B4D10;
 s32 player_sdata_00201E24[0x1] = { 0x80 };
 u16 hud_warning_sdata_00201E28[0x4] = { 0x6040, 0, 0, 0 };
