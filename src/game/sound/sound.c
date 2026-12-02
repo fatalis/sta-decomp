@@ -5,6 +5,7 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/libsdr.h"
+#include "game/file_hash.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 snd_upload_buf[0x40000];
@@ -710,7 +711,7 @@ s32 Snd_LoadSystemBank(MemPool *pool) {
 
     snd_bank_loaded[0] = 1;
     SndCh_StopGroup(0);
-    Arc_LoadFile(0xE728760E, pool, &snd_system_bank_file, &size);
+    Arc_LoadFile(FILE_SE_STATIC, pool, &snd_system_bank_file, &size);
     root = *snd_system_bank_file;
     switch (root->tag) {
     case 0x4D415453:

@@ -2,6 +2,7 @@
 #include "sdk/string.h"
 #include "game/enemy.h"
 #include "game/effect.h"
+#include "game/file_hash.h"
 
 #define WRAPV(x, y)                                            \
     ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
@@ -83,7 +84,7 @@ s32 EnemyType_LoadTable(MemPool *pool) {
     u32 size;
     u8 **data;
 
-    Arc_LoadFile(0x3F114AF, pool, &data, &size);
+    Arc_LoadFile(FILE_ENEMY_TYPES, pool, &data, &size);
     enemy_type_file = *data;
 
     return 0;

@@ -4,6 +4,7 @@
 #include "sdk/math.h"
 #include "game/input_port.h"
 #include "game/ui.h"
+#include "game/file_hash.h"
 
 void Menu_DrawWrap(void) {
     Menu_Draw();
@@ -132,7 +133,7 @@ void Menu_LoadSystemRes(void) {
 
     tex_file = 0;
     tex_size = 0;
-    Arc_LoadFile(0x45E87010, menu_res_pool, &tex_file, &tex_size);
+    Arc_LoadFile(FILE_TITLE_TDC, menu_res_pool, &tex_file, &tex_size);
     i = 0;
     if (i < menu_layouts[3].list_count) {
         lists = menu_layouts->lists;
@@ -263,7 +264,7 @@ void Menu_LoadTitleRes(void) {
 
     tex_file_2 = 0;
     tex_size_2 = 0;
-    Arc_LoadFile(0x0EBC6141, menu_res_pool, &tex_file_2, &tex_size_2);
+    Arc_LoadFile(FILE_MAIN_TDC, menu_res_pool, &tex_file_2, &tex_size_2);
     i = 0;
     if (i < menu_layouts[2].list_count) {
         lists = menu_layouts->lists;
@@ -279,7 +280,7 @@ void Menu_LoadTitleRes(void) {
     menu_layouts[2].tex_size = tex_size_2;
     tex_file_1 = 0;
     tex_size_1 = 0;
-    Arc_LoadFile(0xF732041D, menu_res_pool, &tex_file_1, &tex_size_1);
+    Arc_LoadFile(FILE_FRONTEND_TDC, menu_res_pool, &tex_file_1, &tex_size_1);
     i = 0;
     if (i < menu_layouts[1].list_count) {
         lists = menu_layouts->lists;
@@ -295,7 +296,7 @@ void Menu_LoadTitleRes(void) {
     menu_layouts[1].tex_size = tex_size_1;
     tex_file_6 = 0;
     tex_size_6 = 0;
-    Arc_LoadFile(0x90BC19D0, menu_res_pool, &tex_file_6, &tex_size_6);
+    Arc_LoadFile(FILE_SHOP_TDC, menu_res_pool, &tex_file_6, &tex_size_6);
     i = 0;
     if (i < menu_layouts[6].list_count) {
         lists = menu_layouts->lists;
@@ -369,7 +370,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[0], 0x13BCC6E4);
     tex_file_0 = 0;
     tex_size_0 = 0;
-    Arc_LoadFile(0x13BD5472, menu_res_pool, &tex_file_0, &tex_size_0);
+    Arc_LoadFile(FILE_RES_TDC, menu_res_pool, &tex_file_0, &tex_size_0);
     i = 0;
     if (i < menu_layouts[0].list_count) {
         lists = menu_layouts->lists;
@@ -386,7 +387,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[5], 0x9D2D9756);
     tex_file_5 = 0;
     tex_size_5 = 0;
-    Arc_LoadFile(0x9D2C05C0, menu_res_pool, &tex_file_5, &tex_size_5);
+    Arc_LoadFile(FILE_OPTION_TDC, menu_res_pool, &tex_file_5, &tex_size_5);
     j = 0;
     if (j < menu_layouts[5].list_count) {
         lists2 = menu_layouts->lists;
@@ -403,7 +404,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[4], 0x0178F67D);
     tex_file_4 = 0;
     tex_size_4 = 0;
-    Arc_LoadFile(0x017964EB, menu_res_pool, &tex_file_4, &tex_size_4);
+    Arc_LoadFile(FILE_SAVELOAD_TDC, menu_res_pool, &tex_file_4, &tex_size_4);
     j = 0;
     if (j < menu_layouts[4].list_count) {
         lists2 = menu_layouts->lists;

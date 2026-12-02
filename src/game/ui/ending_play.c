@@ -3,6 +3,7 @@
 #include "game/ee.h"
 #include "sdk/eekernel.h"
 #include "game/ui.h"
+#include "game/file_hash.h"
 
 static void Ending_PlayStaffRoll(void);
 
@@ -51,7 +52,7 @@ static void Ending_PlayStaffRoll(void) {
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
     size = 0;
-    Arc_LoadFile(0xC6EE908E, &game_pool, &staff_roll_file, &size);
+    Arc_LoadFile(FILE_STAFF_ROLL, &game_pool, &staff_roll_file, &size);
     staff_roll_data = *staff_roll_file;
     staff_roll_work = Pool_Alloc(&game_pool, Credits_GetWorkSize(staff_roll_data));
     staff_roll_buf = *staff_roll_work;
