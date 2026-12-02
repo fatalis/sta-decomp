@@ -12,7 +12,7 @@ typedef struct {
 } IconFiles;
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
-s8 save_icon_data[0x470];
+s8 save_icon_data[0x19000]; /* sta_abyss.ico (0x11550 bytes) is loaded here */
 s32 save_icon_bg_color[0x10] = { 0, 0, 0, 0, 8, 0x40, 0x20, 0 };
 f32 save_icon_light_dir[0xC] = { 0.5f, 0.0f, 0.2f };
 f32 save_icon_light_color[0xC] = { 0.2509804f, 0.5019608f, 0.39215687f };

@@ -19,12 +19,8 @@ static void Equip_BuildList(s32 slot);
 static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
-u8 equip_draw_unused[0xe70];
-
-unsigned char item_menu_draw_unused[0x4] __attribute__((section(".bss")));
-
 /* Declared top down: CodeWarrior emits .bss in reverse. */
-s32 equip_worn_items[0x63];
+s32 equip_worn_items[0x400]; /* by item id: 1 when its durability is low */
 f32 equip_menu_frame_timer;
 f32 equip_menu_frame_offset;
 s32 equip_menu_item_count;

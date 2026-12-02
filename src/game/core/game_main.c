@@ -40,7 +40,6 @@ MdlMaterial mdl_override_material;
 Mtx display_projection;
 FrameTimes frame_times;
 MemPool resident_pool;
-unsigned char game_main_unused[0x18b90];
 u8 skip_world_draw;
 f32 fixed_camera_yaw;
 s32 status_menu_blocked;
