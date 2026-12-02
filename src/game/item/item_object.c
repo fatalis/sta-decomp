@@ -16,7 +16,7 @@
 #include "sdk/libvu0.h"
 
 static void *ItemMdl_NextRequest(void);
-static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
+static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
 
 ItemLoad item_object_bss_004B4B70;
@@ -103,10 +103,10 @@ void ItemMdl_Update(void) {
         q = (s32)n >> 4;
         r = n - q * 16;
         FlushCache(0);
-        Dma_SprCopy((void *)(*item_object_bss_004B4B70.buf + item_object_bss_004B4B70.copied),
+        Dma_SprCopy((void *)(item_object_bss_004B4B70.buf->addr + item_object_bss_004B4B70.copied),
                 load_buf_00270F40, q);
         if (r > 0) {
-            memcpy((void *)(*item_object_bss_004B4B70.buf + item_object_bss_004B4B70.copied +
+            memcpy((void *)(item_object_bss_004B4B70.buf->addr + item_object_bss_004B4B70.copied +
                             q * 16),
                     (load_buf_00270F40 + q * 16), r);
         }
@@ -118,7 +118,7 @@ void ItemMdl_Update(void) {
         if (item_object_bss_004B4B70.loaded != 0) {
             break;
         }
-        p = *item_object_bss_004B4B70.buf;
+        p = item_object_bss_004B4B70.buf->addr;
         if (item_object_bss_004B4B70.lz_started == 0) {
             if (Res_LzInit(item_object_bss_004B4B70.task, p, p, item_object_bss_004B4B70.size)) {
                 item_object_bss_004B4B70.lz_started = 1;
@@ -129,10 +129,10 @@ void ItemMdl_Update(void) {
             break;
         }
         item_object_bss_004B4B70.lz_started = 0;
-        item_object_bss_004B4B70.tex = (s32 *)Tex_LoadArchive(
-                item_object_sbss_002022A0, (MemPoolBlock *)item_object_bss_004B4B70.buf);
+        item_object_bss_004B4B70.tex =
+                Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B70.buf);
         b = item_object_sbss_00202288;
-        b->tex_anim = Tex_FindAnim((MdlRes *)*item_object_bss_004B4B70.tex);
+        b->tex_anim = Tex_FindAnim(*item_object_bss_004B4B70.tex);
         ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B70.tex);
         item_object_bss_004B4B70.buf = 0;
         item_object_bss_004B4B70.loaded = 1;
@@ -185,7 +185,7 @@ static inline ItemDefinition *ent_ItemMdl_Update(s16 i) {
     return NULL;
 }
 
-static void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
+static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
     s8 *s;
     s32 k;
     s32 j;
@@ -194,8 +194,7 @@ static void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
     s32 i;
 
     e = ent_ItemMdl_Update(o->item_id);
-    o->mdl = Mdl_CreateInstance(
-            item_object_sbss_002022A0, (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
+    o->mdl = Mdl_CreateInstance(item_object_sbss_002022A0, tex, -1, -1);
     (*o->mdl)->b2 = 0;
     save = sfx_all_sbss_00201F2C;
     for (i = 0; i < 2; i++) {

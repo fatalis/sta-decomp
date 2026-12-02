@@ -162,8 +162,8 @@ typedef struct {
     s32 task;
     s32 size;
     s32 copied;
-    u8 **buf;
-    s32 *tex;
+    MemPoolBlock *buf;
+    MdlRes **tex;
     s32 lz_started;
     s32 pad_1C;
 } ItemLoad;

@@ -13,7 +13,7 @@ typedef struct {
     s32 refCount;
     s32 fileSize;
     s32 fileOffset;
-    u8 **dataHandle;
+    MemPoolBlock *dataHandle;
     s32 textures;
     s32 transferPending;
     s32 pad24;

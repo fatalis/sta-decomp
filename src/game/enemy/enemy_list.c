@@ -755,7 +755,7 @@ static void Enemy_InitBody(Actor *a0) {
         memset(a0->pad_520, 0, 0x18);
         a0->unk_80 = 0;
         a0->unk_5A1_5 = 0;
-        Script_InitContext(a0->script, (MemPoolBlock *)a0->data_handle, a0->unk_4A0, 8);
+        Script_InitContext(a0->script, a0->data_handle, a0->unk_4A0, 8);
         Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(0));
         Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(1));
     }
@@ -943,7 +943,7 @@ void Enemy_Spawn(Actor **pp) {
     if (a->id != 0) {
         EnemyScr_GetScriptPath(a->id, buf);
         a->script = Pool_Alloc(enemy_list_sbss_00202278, 0x1554);
-        Script_InitContext(a->script, (MemPoolBlock *)a->data_handle, a->unk_4A0, 8);
+        Script_InitContext(a->script, a->data_handle, a->unk_4A0, 8);
     }
     if (a->id != 0) {
         Enemy_UpdateModelMatrix(a);

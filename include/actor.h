@@ -535,7 +535,7 @@ typedef struct Actor {
     u16 slot;
     MdlRes **model; /* 0x004 handle of its model data */
     ActorBody **body_handle; /* 0x008 */
-    u8 **data_handle;
+    MemPoolBlock *data_handle;
     s32 unk_10; /* offsets into the data, from here */
     s32 unk_14;
     s32 unk_18[24];

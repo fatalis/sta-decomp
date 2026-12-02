@@ -112,10 +112,10 @@ void EnemyMgr_Update(void) {
         alignedBytes = quadwords << 4;
         tailBytes = chunkBytes - alignedBytes;
         FlushCache(0);
-        Dma_SprCopy(
-                *CURRENT_ENTRY.dataHandle + CURRENT_ENTRY.fileOffset, load_buf_00270F40, quadwords);
+        Dma_SprCopy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset, load_buf_00270F40,
+                quadwords);
         if (tailBytes > 0) {
-            memcpy(*CURRENT_ENTRY.dataHandle + CURRENT_ENTRY.fileOffset + alignedBytes,
+            memcpy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset + alignedBytes,
                     load_buf_00270F40 + alignedBytes, tailBytes);
         }
         CURRENT_ENTRY.fileOffset += chunkBytes;
@@ -127,7 +127,7 @@ void EnemyMgr_Update(void) {
         if (CURRENT_ENTRY.loaded != 0) {
             break;
         }
-        destination = *CURRENT_ENTRY.dataHandle;
+        destination = CURRENT_ENTRY.dataHandle->addr;
         if (CURRENT_ENTRY.transferPending == 0 &&
                 Res_LzInit(CURRENT_ENTRY.task, destination, destination, CURRENT_ENTRY.fileSize)) {
             CURRENT_ENTRY.transferPending = 1;
