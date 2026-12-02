@@ -246,7 +246,7 @@ src/game/map/map_line.c
 src/game/entity/projectile_target.c
 src/game/effect/fx_proc.c
 src/game/core/object.c
-src/game/data/load_buf.c
+src/game/core/load_buf.c
 src/game/core/task_run.c
 src/game/core/task_all.c
 src/game/core/resource.c
@@ -275,12 +275,11 @@ src/game/core/frame_inc.c
 src/game/core/iop.c
 src/game/math/matrix_scale.c
 src/game/gfx/fog.c
-src/game/data/vec_constants.c
+src/game/math/vec_constants.c
 src/game/ui/text_colour.c
 src/game/gfx/glow.c
 src/game/gfx/glow_add.c
 src/game/gfx/glow_init.c
-src/game/data/glows.c
 src/game/math/vec_dist_sq_xz.c
 src/game/math/lerpf.c
 src/game/math/quat_slerp.c
@@ -307,7 +306,6 @@ src/game/script/script_command.c
 src/game/script/script.c
 src/game/script/script_op_arith.c
 src/game/script/script_op.c
-src/game/data/sfx_work.c
 src/game/script/script_find_label.c
 src/game/script/script_event.c
 src/game/effect/sfx.c
@@ -317,7 +315,6 @@ src/game/effect/sfx_draw_billboard.c
 src/game/effect/sfx_all.c
 src/game/effect/sfx_create.c
 src/game/effect/sfx_system.c
-src/game/data/texture_anim_state.c
 src/game/model/model_layer.c
 src/game/model/model_length.c
 src/game/math/matrix_compose.c
@@ -328,7 +325,8 @@ src/game/gfx/texture_anim.c
 src/game/gfx/texture.c
 src/game/gfx/tex_resident.c
 src/game/gfx/texture_hash.c
-src/game/data/sfx_model_tags.c
+src/game/effect/sfx_tag.c
+src/game/model/alpha_test_refs.c
 src/game/gfx/vram_init.c
 src/game/core/timer_ticks.c
 src/game/core/timer_init.c
@@ -423,7 +421,6 @@ src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
 src/game/map/map_area.c
 src/game/map/map_load_area.c
-src/game/data/map_area_state.c
 src/game/map/map_free.c
 src/game/map/map_find_chunk.c
 src/game/map_object/map_object.c
@@ -438,7 +435,7 @@ src/game/map_object/map_obj_snap_to_ground.c
 src/game/map_object/trap_update.c
 src/game/map_object/trap.c
 src/game/map_object/map_object_reset.c
-src/game/data/player_table.c
+src/game/player/status_durations.c
 src/game/map_object/map_object_all.c
 src/game/ui/hud_draw_compass.c
 src/game/ui/hud_marker.c
@@ -578,7 +575,7 @@ src/game/ee/credits_interp_rect.c
 src/game/ee/credits_eval_color.c
 src/game/ee/credits_interp_color.c
 src/game/ee/ease.c
-src/game/data/gif_packets.c
+src/game/gfx/vu1_program.c
 src/game/ee/gs_draw.c
 src/game/ee/sjis_decode_char.c
 src/game/ee/sjis_to_wide.c

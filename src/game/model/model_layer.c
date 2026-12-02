@@ -125,6 +125,7 @@ s32 model_layer_sbss_00201FFC;
 s32 model_layer_sbss_00201FF8;
 s32 model_layer_sbss_00201FF4;
 s32 model_layer_sbss_00201FF0;
+s32 texture_anim_sbss_00201FEC;
 
 /* model_layer */
 

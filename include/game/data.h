@@ -19,7 +19,6 @@ extern u16 credits_cb_draw_text_sdata_00201E68[];
 extern volatile f32 credits_load_sdata_00201B88;
 extern volatile f32 credits_load_sdata_00201B8C;
 extern u8 enemy_ai_sbss_00201F10;
-extern u8 load_buf_00270F40[0x80000];
 extern s8 enemy_global_sbss_00201F18;
 extern s8 enemy_global_sbss_00201F1C;
 extern s32 enemy_list_sbss_00202274;
@@ -51,7 +50,6 @@ extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_0
         gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64,
         gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
         gfx_build_view_matrices_sbss_00201F70, gfx_build_view_matrices_sbss_00201F74;
-extern s8 gfx_upload_data_001F4B80[];
 extern u32 gfx_upload_sbss_00201F38;
 extern u32 gfx_upload_sbss_00201F44;
 extern u8 glow_fx_sbss_002023AC;
@@ -71,12 +69,10 @@ extern u8 map_command_sbss_00202034;
 extern s32 map_command_sbss_00202038;
 extern f32 map_sheet_sbss_00202404;
 extern s32 map_sheet_sdata_00201E78;
-extern Vec matrix_from_data_001F2120;
 extern u8 mdl_create_instance_bss_00486900[];
 extern u8 mdl_create_instance_bss_00486940[];
 extern u32 mdl_emit_strip_d_sbss_00201F54;
 extern u32 model_emit_sbss_00201F50;
-extern u8 model_emit_sdata_00201CBC[4];
 extern s32 model_layer_sbss_00201FF0;
 extern s32 model_layer_sbss_00201FF4;
 extern s32 model_layer_sbss_00201FF8;
@@ -98,16 +94,13 @@ extern s32 random_next_sdata_00201C84;
 extern s32 random_next_sdata_00201C88;
 extern u16 screen_fx_begin_sbss_00201F04;
 extern u16 screen_fx_begin_sbss_00201F08;
-extern s32 sfx_all_bss_0033F6D0[];
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_all_sdata_00201C98;
 extern s32 sfx_all_sdata_00201CA8;
-extern s32 sfx_all_sdata_00201CB8;
 extern s32 sfx_create_sdata_00201CAC;
 extern u32 sfx_system_sbss_00201FAC;
 extern s32 sfx_system_sdata_00201CB0;
 extern s32 tex_resident_sbss_00202018;
-extern s32 texture_anim_sbss_00201FEC;
 extern const s8 texture_hash_rodata_001FB910[];
 extern s32 timer_init_sdata_00201CC0[2];
 
@@ -115,7 +108,5 @@ void EnemyMgr_Update(void);
 s32 Mc_StepWriteChecked(void);
 extern Mtx2 db_item_proc_draw_info_data_001F2F60 __attribute__((aligned(16)));
 
-extern Glow glows_0030D9A0[];
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
-extern s32 map_area_load_sbss_002022B4;
 #endif

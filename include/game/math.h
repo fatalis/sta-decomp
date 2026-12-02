@@ -32,6 +32,7 @@ typedef struct {
 } Mtx2;
 
 /* Constants: the unit axes x, y, z, the point (0, 0, 0, 1) and the identity matrix. */
+extern Vec matrix_from_data_001F2120;
 extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;

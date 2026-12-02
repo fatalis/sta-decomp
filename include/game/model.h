@@ -78,6 +78,8 @@ void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m);
 void Mdl_RunMotionEvents(MdlInst *o, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb);
 
 extern s32 model_emit_sbss_00202008;
+extern s32 texture_anim_sbss_00201FEC;
+extern u8 model_emit_sdata_00201CBC[4];
 /* GIF tags by draw mode (TexAnim_InitTables fills them, model_layer.c points its packets at them). */
 extern Qword model_emit_bss_0042DDC0[0x500][2];
 extern Qword model_emit_bss_0042D8C0[0x28][2];

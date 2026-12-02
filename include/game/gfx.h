@@ -370,6 +370,9 @@ void GsPkt_SetReg(s32 a_in, u64 b);
 s32 GsPkt_Alloc(s32 arg0);
 void GsPkt_SetBaseTex(void *arg0_in);
 void Gfx_UploadVu1Program(s32 buf_in, s32 size_in);
+
+extern u32 gfx_upload_data_001F4B80[0xf40];
+
 void Draw_Sprite(SpriteRect *s);
 f32 *Weather_GetState(void);
 s32 Weather_Update(f32 dt);

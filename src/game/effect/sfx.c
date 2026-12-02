@@ -11,6 +11,7 @@
 FxInstance sfx_system_bss_003407E0[0x100];
 MdlRes **sfx_system_bss_003406E0[0x40];
 u8 sfx_bss_003406D0[0x10];
+s32 sfx_all_bss_0033F6D0[0x400];
 u32 sfx_system_sbss_00201FAC;
 
 s32 Sfx_Release(void *p) {

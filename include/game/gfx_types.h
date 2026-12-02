@@ -59,6 +59,7 @@ typedef struct {
 } GlowPool;
 
 extern GlowPool glow_init_bss_0030D180;
+extern Glow glows_0030D9A0[0x100];
 
 Glow *Glow_Get(int i);
 #endif

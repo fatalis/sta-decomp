@@ -15,6 +15,7 @@
 
 MapObjArea **player_sbss_002022BC;
 u32 sound_sbss_002022B8;
+s32 map_area_load_sbss_002022B4;
 
 void Map_FreeArea(MapObjArea **a0) {
     MapObjArea *s;
