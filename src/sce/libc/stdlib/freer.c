@@ -86,6 +86,7 @@ void _free_r(struct _reent *self, void *mem) {
     if (mem == 0) {
         return;
     }
+
     __malloc_lock(self);
     p = mem2chunk(mem);
     hd = p->size;
@@ -100,14 +101,18 @@ void _free_r(struct _reent *self, void *mem) {
             sz += prevsz;
             unlink(p, bck, fwd);
         }
+
         set_head(p, sz | PREV_INUSE);
         top = p;
         if ((unsigned long)(sz) >= (unsigned long)__malloc_trim_threshold) {
             _malloc_trim_r(self, __malloc_top_pad);
         }
+
         __malloc_unlock(self);
+
         return;
     }
+
     set_head(next, nextsz);
     islr = 0;
     if (!(hd & PREV_INUSE)) {
@@ -120,6 +125,7 @@ void _free_r(struct _reent *self, void *mem) {
             unlink(p, bck, fwd);
         }
     }
+
     if (!(inuse_bit_at_offset(next, nextsz))) {
         sz += nextsz;
         if (!islr && next->fd == last_remainder) {
@@ -129,11 +135,13 @@ void _free_r(struct _reent *self, void *mem) {
             unlink(next, bck, fwd);
         }
     }
+
     set_head(p, sz | PREV_INUSE);
     set_foot(p, sz);
     if (!islr) {
         frontlink(p, sz, idx, bck, fwd);
     }
+
     __malloc_unlock(self);
 }
 
@@ -149,12 +157,14 @@ int _malloc_trim_r(struct _reent *reent_ptr, unsigned int pad) {
     extra = ((top_size - pad - MINSIZE + (pagesz - 1)) / pagesz - 1) * pagesz;
     if (extra < (long)pagesz) { /* Not enough memory to release */
         __malloc_unlock(reent_ptr);
+
         return 0;
     } else {
         /* Test to make sure no one else called sbrk */
         current_brk = (char *)(_sbrk_r(reent_ptr, 0));
         if (current_brk != (char *)(top) + top_size) {
             __malloc_unlock(reent_ptr);
+
             return 0;
         } else {
             new_brk = (char *)(_sbrk_r(reent_ptr, -extra));
@@ -166,13 +176,16 @@ int _malloc_trim_r(struct _reent *reent_ptr, unsigned int pad) {
                     __malloc_current_mallinfo.arena = current_brk - __malloc_sbrk_base;
                     set_head(top, top_size | PREV_INUSE);
                 }
+
                 __malloc_unlock(reent_ptr);
+
                 return 0;
             } else {
                 /* Success. Adjust top accordingly. */
                 set_head(top, (top_size - extra) | PREV_INUSE);
                 __malloc_current_mallinfo.arena -= extra;
                 __malloc_unlock(reent_ptr);
+
                 return 1;
             }
         }

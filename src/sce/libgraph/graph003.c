@@ -14,6 +14,7 @@ static int _sceGsNewRom(void) {
     if (fd < 0) {
         return -1;
     }
+
     i = 0;
     p = buf;
     for (; i < 0x100; i++) {
@@ -22,7 +23,9 @@ static int _sceGsNewRom(void) {
             break;
         }
     }
+
     sceClose(fd);
+
     return atoi(&buf[i - 9]) > 20010608;
 }
 

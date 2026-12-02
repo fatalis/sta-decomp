@@ -7,18 +7,23 @@ static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
     if (rule->flags == 0) {
         return 0;
     }
+
     if (rule->player) {
         mask |= 1;
     }
+
     if (rule->enemy_1) {
         mask |= 2;
     }
+
     if (rule->enemy_2) {
         mask |= 4;
     }
+
     if (rule->enemy_3) {
         mask |= 8;
     }
+
     return mask;
 }
 
@@ -52,9 +57,11 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
     } else {
         actor_mask |= 6;
     }
+
     if (target->def->move.unk_1D.b2) {
         actor_mask |= 8;
     }
+
     rules = matched;
     for (i = 0; i < 4; i++, rule++) {
         kinds = Attack_ActorMaskInline(rule);
@@ -72,9 +79,11 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
             }
         }
     }
+
     if (!any_hit) {
         return result;
     }
+
     {
         s32 k2;
         FxEvent *ev2;
@@ -113,6 +122,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                 if (chosen->chance == 0.0f) {
                     break;
                 }
+
                 /* One || expression: its short-circuit branch is what goes
                  * straight to the loop exit, and the second compare keeps
                  * its local `bc1t .+2`. Two statements (res = a; if (res)
@@ -123,6 +133,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                 break;
             }
         }
+
         emitter = ((FxEmitter **)(*(s8 **)((s32)o + 0x90) + 0x210))[*(u16 *)((s32)o + 0x94)];
         offset = emitter->b1 ? 4 : 0;
         offset <<= 4;
@@ -138,5 +149,6 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
             }
         }
     }
+
     return result;
 }

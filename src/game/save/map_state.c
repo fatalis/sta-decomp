@@ -14,6 +14,7 @@ static inline u32 MapState_FindSlot(s32 id) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -31,19 +32,24 @@ void Inventory_AddItem(s16 item_id, u8 count) {
     } else {
         entry = &save_data->stock[item_id];
     }
+
     if (count == 0 || entry == NULL) {
         return;
     }
+
     if (items[item_id].category != 0) {
         if (Inventory_GetCount(item_id) != 0) {
             return;
         }
+
         if ((save_data->stock[item_id].state ? save_data->stock[item_id].stock : 0) != 0) {
             return;
         }
+
         if (save_data->stock[item_id].deposit != 0) {
             return;
         }
+
         on_map = 0;
         state = save_data->map.states;
         for (j = 0; j < 0x2A; j++, state++) {
@@ -53,16 +59,19 @@ void Inventory_AddItem(s16 item_id, u8 count) {
                 }
             }
         }
+
         if (on_map != 0) {
             return;
         }
     }
+
     switch (items[item_id].category) {
     case 0:
         entry->stock += count;
         if (entry->stock > 99) {
             entry->stock = 99;
         }
+
         entry->state = 3;
         break;
     case 1:
@@ -83,6 +92,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
         if (ItemType_GetRangedKind(items[item_id].type) == 1) {
             entry->rounds = items[item_id].magazine_size;
         }
+
         break;
     }
 }
@@ -91,6 +101,7 @@ StockEntry *Inventory_GetSlot(s16 item_id) {
     if (0 > item_id || item_id >= 0x400) {
         return NULL;
     }
+
     return &save_data->stock[item_id];
 }
 
@@ -113,18 +124,21 @@ s16 MapState_GetObjectPos(s32 map_id, u32 item_idx, Vec *pos, Vec *rot) {
     if (slot == -1) {
         return 0;
     }
+
     if (pos) {
         pos->x = save_map->states[slot].items.pos[item_idx].x;
         pos->y = save_map->states[slot].items.pos[item_idx].y;
         pos->z = save_map->states[slot].items.pos[item_idx].z;
         pos->w = 1.0f;
     }
+
     if (rot) {
         rot->y = save_map->states[slot].items.pos[item_idx].w;
         rot->w = 0.0f;
         rot->z = 0.0f;
         rot->x = 0.0f;
     }
+
     return save_map->states[slot].items.ids[item_idx];
 }
 
@@ -134,6 +148,7 @@ void MapState_SetObjectPos(s32 map_id, s32 item_idx, s16 item_id, Vec *pos, Vec 
     if (slot == -1) {
         return;
     }
+
     save_map->states[slot].items.ids[item_idx] = item_id;
     if (item_id != -1) {
         save_map->states[slot].items.pos[item_idx].x = pos->x;
@@ -164,6 +179,7 @@ s32 MapState_TestBit(s32 map_id, s16 bit) {
     if (slot == -1) {
         return 0;
     }
+
     return (save_map->states[slot].bits[bit / 32] & (1 << (bit % 32))) != 0;
 }
 
@@ -183,8 +199,10 @@ s32 MapState_GetField(u32 map_id, u16 field) {
     if (slot == -1) {
         return 0;
     }
+
     bit = field * 2;
     shift = bit % 32;
+
     return ((3 << shift) & save_map->states[slot].fields[bit / 32]) >> shift;
 }
 
@@ -202,6 +220,7 @@ s32 Bestiary_WasKilled(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return 0;
     }
+
     return save_bestiary[creature_id].killed;
 }
 
@@ -209,6 +228,7 @@ void Bestiary_MarkKilled(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return;
     }
+
     save_bestiary[creature_id].killed = 1;
 }
 
@@ -216,6 +236,7 @@ s32 Bestiary_WasFought(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return 0;
     }
+
     return save_bestiary[creature_id].fought;
 }
 
@@ -223,6 +244,7 @@ void Bestiary_MarkFought(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return;
     }
+
     save_bestiary[creature_id].fought = 1;
 }
 
@@ -232,6 +254,7 @@ u16 MapState_GetBestKills(s32 map_id) {
     if (slot == -1) {
         return 0;
     }
+
     return save_map->area_best_kills[map_id / 10 - 1];
 }
 
@@ -239,6 +262,7 @@ u16 MapState_GetKills(s32 map_id) {
     if (MapState_FindSlot(map_id) == -1) {
         return 0;
     }
+
     return save_map->area_kills[map_id / 10 - 1];
 }
 
@@ -261,6 +285,7 @@ u32 MapState_GetCounter(s32 map_id, s16 spawn_id) {
     if (slot == -1) {
         return 0;
     }
+
     return (save_map->states[slot].kills[spawn_id / 8] >> (spawn_id % 8 * 4)) & 0xF;
 }
 
@@ -270,6 +295,7 @@ static inline u32 MapState_GetCounterInline(s32 map_id, s16 spawn_id) {
     if (slot == -1) {
         return 0;
     }
+
     return (save_map->states[slot].kills[spawn_id / 8] >> (spawn_id % 8 * 4)) & 0xF;
 }
 
@@ -281,6 +307,7 @@ void MapState_IncCounter(s32 map_id, s16 spawn_id) {
         if (count > 16) {
             count = 16;
         }
+
         save_map->states[slot].kills[spawn_id / 8] &= ~(0xF << (spawn_id % 8 * 4));
         save_map->states[slot].kills[spawn_id / 8] |= count << (spawn_id % 8 * 4);
     }
@@ -292,6 +319,7 @@ s32 MapState_IsVisited(s32 map_id) {
     if (slot == -1) {
         return 0;
     }
+
     return save_map->states[slot].visited.f.b0;
 }
 
@@ -309,6 +337,7 @@ s32 MapState_GetWord(s32 map_id, s16 word) {
     if (slot == -1) {
         return 0;
     }
+
     return save_map->states[slot].flags[word];
 }
 
@@ -335,6 +364,7 @@ s32 MapState_CountItem(s16 item_id) {
             }
         }
     }
+
     return count;
 }
 
@@ -346,6 +376,7 @@ s32 Inventory_GetStock(s16 item_id) {
     if (save_data->stock[item_id].state) {
         return save_data->stock[item_id].stock;
     }
+
     return 0;
 }
 

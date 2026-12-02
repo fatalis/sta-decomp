@@ -57,6 +57,7 @@ void ScreenFx_ClearDepth(s32 depth) {
         dst += 3;
         x += 0x40;
     } while (x < 0x280);
+
     GsPkt_Commit();
     Tex_FlushAll();
 }
@@ -181,9 +182,11 @@ void WaterWarp_Draw(void) {
                     dst += 2;
                 }
             }
+
             GsPkt_Commit();
         }
     }
+
     Tex_FlushAll();
 }
 
@@ -213,6 +216,7 @@ s32 WaterWarp_Update(f32 dt) {
                 screen_effects.water_warp.vel[grid][i][j].y += ay;
             }
         }
+
         for (i = 1; i < 7; i++) {
             for (j = 1; j < 10; j++) {
                 screen_effects.water_warp.pos[grid][i][j].x +=
@@ -222,6 +226,7 @@ s32 WaterWarp_Update(f32 dt) {
             }
         }
     }
+
     screen_effects.water_warp.t += dt / 100.0f;
     if (screen_effects.water_warp.t > 1.0f) {
         screen_effects.water_warp.t -= 1.0f;
@@ -276,6 +281,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
         } else {
             src_addr = 0;
         }
+
         tex = (u64)(src_addr >> 8) | 0x68028000 | ((u64)2 << 32);
         scissor = ((s64)(blur->width - 1) << 16) | ((s64)(blur->height - 1) << 48);
         frame = (u64)blur->fbp | ((s64)(s32)((u32)blur->width >> 6) << 16) | 0xA000000;
@@ -288,6 +294,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
             GsPkt_SetReg(0x45, 1);
             GsPkt_SetReg(0x44, screen_dimx.d);
         }
+
         GsPkt_SetReg(6, tex);
         GsPkt_SetReg(0x14, 0x60);
         GsPkt_Flush();
@@ -326,6 +333,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
             rect.v1 = dy + 0x1C00;
             Draw_Sprite(&rect);
         }
+
         if (blur->r | blur->g | blur->b) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x62 | ((u64)0x80 << 32));
@@ -335,6 +343,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
             rect.color = blur->r | 0x80000000 | (blur->g << 8) | (blur->b << 16);
             Draw_Sprite(&rect);
         }
+
         GsPkt_BeginFrame();
         if (blur->copies && blur->angle_step) {
             tex = (u64)(blur->fbp << 5) | ((s64)(s32)((u32)blur->width >> 6) << 14) |
@@ -347,6 +356,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
             if (blur->dither) {
                 GsPkt_SetReg(0x45, 0);
             }
+
             GsPkt_Flush();
             rect.x0 = 0x6C00;
             rect.y0 = 0x7200;
@@ -362,6 +372,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
             while (blur->angle >= blur->angle_step) {
                 blur->angle -= blur->angle_step;
             }
+
             alpha = blur->alpha;
             for (i = 1; i < blur->copies; i++) {
                 alpha = (alpha * blur->falloff) >> 7;
@@ -379,6 +390,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
                 }
             }
         }
+
         Tex_FlushAll();
     }
 }
@@ -397,6 +409,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
     } else {
         fbp = 0;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x3F, 0xFFFFFFFF);
     GsPkt_SetReg(0x42, 0x44);
@@ -430,6 +443,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
             rect.u1 += 0x400;
         }
     }
+
     if (echo->alpha2) {
         rect.x0 -= echo->dx;
         rect.y0 -= echo->dy;
@@ -442,6 +456,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
             rect.u1 += 0x400;
         }
     }
+
     Tex_FlushAll();
 }
 
@@ -484,6 +499,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
         rect.u0 = 0x2800;
         rect.u1 = 0x2600;
     }
+
     if (dy <= 0) {
         rect.y0 = 0x7200;
         rect.y0 -= 8;
@@ -497,6 +513,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
         rect.v0 = 0x1C00;
         rect.v1 = 0;
     }
+
     rect.x0 += dx;
     rect.x1 += dx;
     rect.y0 += dy;
@@ -506,6 +523,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
     } else {
         step = -0x200;
     }
+
     for (i = 0; i < 20; i++) {
         zero = 0;
         rect.gouraud = zero;
@@ -517,6 +535,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
         rect.u0 += step;
         rect.u1 += step;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x22, 0);
     GsPkt_Flush();
@@ -558,8 +577,10 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
         *out_dx = 0;
         *out_dy = 0;
         sceVu0CopyMatrix(screen_effects.prev_view, &frame_view);
+
         return;
     }
+
     point = screen_fx_data_001F2040[0];
     point.f[2] = screen_effects.shift_depth;
     sceVu0InversMatrix(inv_view, screen_effects.prev_view);
@@ -573,15 +594,19 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
     if (*out_dx < -0x80) {
         *out_dx = -0x80;
     }
+
     if (*out_dx > 0x80) {
         *out_dx = 0x80;
     }
+
     if (*out_dy < -0x80) {
         *out_dy = -0x80;
     }
+
     if (*out_dy > 0x80) {
         *out_dy = 0x80;
     }
+
     sceVu0CopyMatrix(screen_effects.prev_view, &frame_view);
 }
 
@@ -652,17 +677,21 @@ f32 *ScreenFx_EnableWaterWarp(s32 on) {
         WaterWarp_ResetGrid(1);
         screen_effects.water_warp.t = 0;
     }
+
     screen_effects.flags.water_warp = v;
+
     return screen_effects.water_warp.color;
 }
 
 ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on) {
     screen_effects.flags.radial_blur2 = on != 0;
+
     return &screen_effects.blur[1];
 }
 
 ScreenFxBlur *ScreenFx_EnableRadialBlur(int on) {
     screen_effects.flags.radial_blur = on != 0;
+
     return &screen_effects.blur[0];
 }
 
@@ -672,11 +701,13 @@ void ScreenFx_EnableShift(int on) {
 
 ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on) {
     screen_effects.flags.motion_blur2 = on != 0;
+
     return &screen_effects.echo[1];
 }
 
 ScreenFxEcho *ScreenFx_EnableMotionBlur(int on) {
     screen_effects.flags.motion_blur = on != 0;
+
     return &screen_effects.echo[0];
 }
 
@@ -690,12 +721,14 @@ void ScreenFx_DrawAll(void) {
         if (screen_effects.flags.motion_blur) {
             ScreenFx_DrawMotionBlur(&screen_effects.echo[0]);
         }
+
         ScreenFx_DrawFlash();
         ScreenFx_ClearDepth(0);
         GsPkt_EndLayer();
         if ((screen_effects.filter_time += 0.033333335f) > screen_effects.filter_duration) {
             screen_effects.filter_duration = 0.0f;
         }
+
         if (screen_effects.filter_duration == 0.0f) {
             sceVu0CopyVector(&screen_effects.filter, &screen_effects.filter_to);
         } else {
@@ -703,6 +736,7 @@ void ScreenFx_DrawAll(void) {
                     &screen_effects.filter_to,
                     1.0f - (screen_effects.filter_time / screen_effects.filter_duration));
         }
+
         GsPkt_SetLayer(screen_effects.layer, 0);
         screen_effects.unk_2C = 0;
         screen_effects.unk_98 = 2;
@@ -710,42 +744,53 @@ void ScreenFx_DrawAll(void) {
         if (screen_effects.flags.color_filter) {
             ScreenFx_DrawColorFilter(&screen_effects.filter);
         }
+
         ScreenFx_DrawLetterbox();
         GsPkt_EndLayer();
+
         return;
     }
+
     GsPkt_SetLayer(screen_effects.layer, -1);
     if (screen_effects.flags.motion_blur) {
         ScreenFx_DrawMotionBlur(&screen_effects.echo[0]);
     }
+
     if (screen_effects.flags.motion_blur2) {
         ScreenFx_DrawMotionBlur(&screen_effects.echo[1]);
     }
+
     if (screen_effects.flags.shift) {
         ScreenFx_ProjectPoint(&dx, &dy);
         if (screen_effects.unk_98 != 1) {
             ScreenFx_DrawShift(dx, dy);
         }
     }
+
     ScreenFx_ClearDepth(0);
     GsPkt_EndLayer();
     GsPkt_SetLayer(screen_effects.layer, 0);
     if (screen_effects.flags.radial_blur) {
         ScreenFx_DrawRadialBlur(&screen_effects.blur[0]);
     }
+
     if (screen_effects.flags.radial_blur2) {
         ScreenFx_DrawRadialBlur(&screen_effects.blur[1]);
     }
+
     if (screen_effects.unk_98 != 0) {
         screen_effects.unk_98 -= 1;
     }
+
     if (screen_effects.flags.water_warp) {
         WaterWarp_Draw();
     }
+
     ScreenFx_DrawDistort();
     if (screen_effects.flags.color_filter) {
         ScreenFx_DrawColorFilter(&screen_effects.filter);
     }
+
     ScreenFx_DrawLetterbox();
     GsPkt_EndLayer();
 }
@@ -761,6 +806,7 @@ void ScreenFx_Update(f32 dt) {
     if (!(t <= screen_effects.filter_duration)) {
         screen_effects.filter_duration = 0.0f;
     }
+
     if (screen_effects.filter_duration == 0.0f) {
         sceVu0CopyVector(&screen_effects.filter, &screen_effects.filter_to);
     } else {
@@ -768,6 +814,7 @@ void ScreenFx_Update(f32 dt) {
                 &screen_effects.filter_to,
                 1.0f - (screen_effects.filter_time / screen_effects.filter_duration));
     }
+
     if (screen_effects.flags.water_warp) {
         WaterWarp_Update(dt);
     }

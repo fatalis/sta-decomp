@@ -11,12 +11,15 @@ int sceGsSyncV(int mode) {
         if (gp->sceGsInterMode != 1) {
             return 1;
         }
+
         return (int)((*GS_CSR >> 13) & 1);
     }
+
     field = VSync2();
     field = (field >> 13) & 1;
     if (gp->sceGsInterMode != 1) {
         return 1;
     }
+
     return (int)field;
 }

@@ -26,6 +26,7 @@ void Actors_UpdateAll(f32 dt) {
             actor = ActorList_Next(&it1);
         } while (actor != NULL);
     }
+
     it2 = 0;
     focus = NULL;
     actor = ActorList_Next(&it2);
@@ -37,9 +38,11 @@ void Actors_UpdateAll(f32 dt) {
                 focus = actor;
                 break;
             }
+
             actor = ActorList_Next(&it2);
         } while (actor != NULL);
     }
+
     if (focus != NULL) {
         Enemy_SetCameraFocused(1);
         busy = 1;
@@ -50,11 +53,13 @@ void Actors_UpdateAll(f32 dt) {
         Game_SetBusy(0);
         Enemy_SetCameraFocused(0);
     }
+
     if (busy || (u64)Player_IsActionLocked()) {
         Enemy_SetAiDisabled(1);
     } else {
         Enemy_SetAiDisabled(0);
     }
+
     if (focus != NULL || (!busy && !(u64)Player_IsActionLocked())) {
         it3 = 0;
         idx = 0;
@@ -62,6 +67,7 @@ void Actors_UpdateAll(f32 dt) {
         if (focus != NULL) {
             actor = focus;
         }
+
         while (actor != NULL) {
             ActorList_SetCurrent(actor);
             if (!Actor_IsPlayer(actor)) {
@@ -76,19 +82,23 @@ void Actors_UpdateAll(f32 dt) {
                 } else {
                     Enemy_SetSightTick(actor, 0);
                 }
+
                 Enemy_SetOutOfRange(actor, Enemy_CheckOutOfRange(actor));
             }
+
             idx++;
             actor = ActorList_Next(&it3);
             if (focus != NULL) {
                 break;
             }
         }
+
         actor_tick_slot++;
         if (actor_tick_slot >= 8) {
             actor_tick_slot = 0;
         }
     }
+
     if (busy || (u64)Player_IsActionLocked()) {
         it4 = 0;
         actor = ActorList_Next(&it4);
@@ -100,6 +110,7 @@ void Actors_UpdateAll(f32 dt) {
                 } else if (!Actor_IsPlayer(actor)) {
                     Mdl_CopyOtherFrame(actor->body->ctl.inst_handle);
                 }
+
                 actor = ActorList_Next(&it4);
             } while (actor != NULL);
         }
@@ -118,6 +129,7 @@ void Actors_UpdateAll(f32 dt) {
             } while (p != NULL);
         }
     }
+
     if (busy || (u64)Player_IsActionLocked()) {
         it6 = 0;
         actor = ActorList_Next(&it6);
@@ -134,6 +146,7 @@ void Actors_UpdateAll(f32 dt) {
                         sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
                     }
                 }
+
                 actor = ActorList_Next(&it6);
             } while (actor != NULL);
         }
@@ -156,6 +169,7 @@ void Actors_UpdateAll(f32 dt) {
                         }
                     }
                 }
+
                 actor = ActorList_Next(&it7);
             } while (actor != NULL);
         }

@@ -5,5 +5,6 @@ f32 Angle_Wrap2Pi(f32 angle) {
     if (angle < 0.0f) {
         angle += TWO_PI;
     }
+
     return angle;
 }

@@ -36,9 +36,11 @@ s32 Hud_IsWorldActive(void) {
     if (active) {
         hud_reset_pending = 0;
     }
+
     if (hud_reset_pending) {
         return Menu_GetId() == 0x12;
     }
+
     return active;
 }
 
@@ -91,6 +93,7 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
     } else {
         return;
     }
+
     for (i = 0; i < list->count; i++) {
         id = list->elems[i].id;
         if (id == 5000) {
@@ -102,6 +105,7 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 list->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 8]));
             }
+
             for (j = 0; j < ctl->attack_gauge; j++) {
                 list->elems[i].zoom_x = 1.2f;
                 list->elems[i].zoom_y = 1.2f;
@@ -112,9 +116,11 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 if (hud_attack_pips[j].alpha > 128.0f) {
                     hud_attack_pips[j].alpha = 128.0f;
                 }
+
                 list->elems[i].color.c.a = (s32)hud_attack_pips[j].alpha;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 5]));
             }
+
             for (; j < ctl->attack_gauge_max; j++) {
                 list->elems[i].zoom_x = 1.2f;
                 list->elems[i].zoom_y = 1.2f;
@@ -125,10 +131,12 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 if (hud_attack_pips[j].alpha < 0.0f) {
                     hud_attack_pips[j].alpha = 0.0f;
                 }
+
                 list->elems[i].color.c.a = (s32)hud_attack_pips[j].alpha;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 5]));
             }
         }
+
         if (id == 6000) {
             for (j = 0; j < ctl->magic_gauge_max; j++) {
                 list->elems[i].zoom_x = 1.2f;
@@ -138,6 +146,7 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 list->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 14]));
             }
+
             for (j = 0; j < ctl->magic_gauge; j++) {
                 list->elems[i].zoom_x = 1.2f;
                 list->elems[i].zoom_y = 1.2f;
@@ -148,9 +157,11 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 if (hud_magic_pips[j].alpha > 128.0f) {
                     hud_magic_pips[j].alpha = 128.0f;
                 }
+
                 list->elems[i].color.c.a = (s32)hud_magic_pips[j].alpha;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 11]));
             }
+
             for (; j < ctl->magic_gauge_max; j++) {
                 list->elems[i].zoom_x = 1.2f;
                 list->elems[i].zoom_y = 1.2f;
@@ -161,16 +172,19 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
                 if (hud_magic_pips[j].alpha < 0.0f) {
                     hud_magic_pips[j].alpha = 0.0f;
                 }
+
                 list->elems[i].color.c.a = (s32)hud_magic_pips[j].alpha;
                 Ui_DrawElem(&list->elems[i], (&groups[j % 3 + 11]));
             }
         }
+
         if (id == 3000) {
             list->elems[i].x = 33.0f;
             col = list->elems[i].color;
             col.b[3] = (s32)hud_hp_gauge.alpha;
             Text_Draw(o + list->elems[i].x, o + list->elems[i].y, "HP", 0, col, 1.0f);
         }
+
         if (id == 3010) {
             sprintf(hp_text, "%4d/", hud_shown_hp);
             col = list->elems[i].color;
@@ -181,12 +195,14 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
             Text_DrawFixedPitch(o + (list->elems[i].x - 36.0f), o + list->elems[i].y, hp_text, 0,
                     16, col, 1.0f);
         }
+
         if (id == 4000) {
             list->elems[i].x = 28.0f;
             col = list->elems[i].color;
             col.b[3] = (s32)hud_mp_gauge.alpha;
             Text_Draw(list->elems[i].x, list->elems[i].y, "MP", 0, col, 1.0f);
         }
+
         if (id == 4010) {
             sprintf(mp_text, "%4d/", hud_shown_mp);
             col = list->elems[i].color;
@@ -197,6 +213,7 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
             Text_DrawFixedPitch(
                     list->elems[i].x - 36.0f, list->elems[i].y, mp_text, 0, 16, col, 1.0f);
         }
+
         if (id == 1010) {
             hud_hp_bar = Approachf(hud_hp_bar, (f32)pd->summary.hp / (f32)pd->summary.hp_max, 4.0f);
             list->elems[i].color.w = 0x80A0A0A0;
@@ -204,6 +221,7 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
             groups[list->elems[i].group].sprites->uv.v[2] = 170.0f * hud_hp_bar;
             Ui_DrawElem(&list->elems[i], (&groups[list->elems[i].group]));
         }
+
         if (id == 2010) {
             hud_mp_bar = Approachf(hud_mp_bar, (f32)pd->summary.mp / (f32)pd->summary.mp_max, 4.0f);
             list->elems[i].color.w = 0x80A0A0A0;
@@ -211,17 +229,21 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
             groups[list->elems[i].group].sprites->uv.v[2] = 170.0f * hud_mp_bar;
             Ui_DrawElem(&list->elems[i], (&groups[list->elems[i].group]));
         }
+
         if (id == 1000) {
             list->elems[i].color.w = 0x80A0A0A0;
             Ui_DrawElem(&list->elems[i], (&groups[list->elems[i].group]));
         }
+
         if (id == 2000) {
             list->elems[i].color.w = 0x80A0A0A0;
             Ui_DrawElem(&list->elems[i], (&groups[list->elems[i].group]));
         }
+
         if (id == 0) {
             Ui_DrawElem(&list->elems[i], (&groups[list->elems[i].group]));
         }
+
         Hud_DrawEquipSlot(&list->elems[i], &groups[list->elems[i].group], id);
     }
 }
@@ -240,11 +262,13 @@ static void Hud_HandleInput(MenuEvent *ev) {
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
     }
+
     if (ev->event == 0) {
         Ui_SetScrollSpeed(90.0f);
         hud_shown_hp = pd->summary.hp;
         hud_shown_mp = pd->summary.mp;
     }
+
     hud_world_active = 0;
     if (ev->event == 0x16) {
         hud_world_active = 1;
@@ -254,6 +278,7 @@ static void Hud_HandleInput(MenuEvent *ev) {
             SndCh_PauseAll();
             SndCh_StopAllUnlooped();
         }
+
         switch (ev->request) {
         case 0x1F:
             ev->menu = ev->request;
@@ -363,27 +388,33 @@ static inline void Hud_UpdateGaugeInline(HudGauge *gauge, s32 *shown, s16 *value
             gauge->flags.b0 = 0;
             gauge->alpha = 0.0f;
         }
+
         return;
     }
+
     if (*shown != *value) {
         *shown = *value;
         gauge->time = 0.0f;
     }
+
     if (gauge->time < 20.0f) {
         gauge->alpha += 8.0f;
         if (gauge->alpha > 128.0f) {
             gauge->alpha = 128.0f;
         }
     }
+
     if (gauge->time > 120.0f) {
         gauge->alpha -= 8.0f;
         if (gauge->alpha < 0.0f) {
             gauge->alpha = 0.0f;
         }
     }
+
     if (gauge->time > 160.0f) {
         gauge->flags.b0 = 1;
     }
+
     gauge->time += 1.0f;
 }
 
@@ -398,6 +429,7 @@ static inline s32 Hud_WeaponHandsInline(s32 item, ItemDefinition *def) {
     if (item < 0) {
         return -1;
     }
+
     Item_GetCategory(item);
     switch (def->type) {
     case 1:
@@ -422,6 +454,7 @@ static inline s32 Hud_WeaponHandsInline(s32 item, ItemDefinition *def) {
     case 19:
         return 2;
     }
+
     return -1;
 }
 
@@ -439,6 +472,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
         hud_last_right_weapon = (s16)Equip_GetSlotItem(0);
         hud_hand_change_timer = 150.0f;
     }
+
     slot = 0;
     entry = hud_equip_slots;
     do {
@@ -450,6 +484,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                 copy.color.w = 0x80101080;
                 Color_Pulse(ui_clock, copy.color.b);
             }
+
             item = (s16)Equip_GetSlotItem(0);
             def = &Item_GetTable()[item];
             switch (Hud_WeaponHandsInline(item, def)) {
@@ -462,11 +497,13 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                         hud_hand_change_timer -= 1.0f;
                     }
                 }
+
                 if (slot == 5 && (pd->flags.b & 1) == 1) {
                     if (!(hud_hand_change_timer <= 0.0f)) {
                         hud_hand_change_timer -= 1.0f;
                     }
                 }
+
                 break;
             case 2:
                 if (slot == 6 || slot == 5) {
@@ -475,8 +512,10 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                         hud_hand_change_timer -= 1.0f;
                     }
                 }
+
                 break;
             }
+
             item = (s16)Equip_GetSlotItem(1);
             def = &Item_GetTable()[item];
             switch (Hud_WeaponHandsInline(item, def)) {
@@ -487,10 +526,13 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
                         hud_hand_change_timer -= 1.0f;
                     }
                 }
+
                 break;
             }
+
             Ui_DrawElem(&copy, group);
         }
+
         slot++;
         entry++;
     } while (slot < 7);
@@ -544,6 +586,7 @@ static void Hud_UpdateEquipSprites(void) {
     } else {
         left = 0;
     }
+
     right_item = (s16)Equip_GetSlotItem(hud_equip_slot_ids[6]);
     right_entry = Equip_GetSlotEntry(hud_equip_slot_ids[6]);
     if (right_item != -1) {
@@ -551,6 +594,7 @@ static void Hud_UpdateEquipSprites(void) {
     } else {
         right = 0;
     }
+
     if (left_entry == 0 && right_entry == 0) {
         hud_equip_slots[6].id[0] = -1;
         hud_equip_slots[5].id[0] = -1;
@@ -559,12 +603,15 @@ static void Hud_UpdateEquipSprites(void) {
         hud_equip_slots[4].id[0] = 0x271B;
         hud_equip_slots[4].id[1] = 0x271F;
         hud_equip_slots[3].id[0] = 0x2711;
+
         return;
     }
+
     hud_equip_slots[3].id[0] = 0x2714;
     if (right != 0 && right->type == 10) {
         hud_equip_slots[3].id[0] = 0x2711;
     }
+
     hud_equip_slots[4].id[0] = 0x271B;
     if (right != 0) {
         switch (right->type) {
@@ -600,6 +647,7 @@ static void Hud_UpdateEquipSprites(void) {
             break;
         }
     }
+
     hud_equip_slots[4].id[1] = 0x271F;
     if (left != 0) {
         switch (left->type) {
@@ -613,6 +661,7 @@ static void Hud_UpdateEquipSprites(void) {
             } else {
                 hud_equip_slots[4].id[1] = 0x2717;
             }
+
             break;
         case 14:
         case 7:
@@ -633,9 +682,11 @@ static void Hud_UpdateEquipSprites(void) {
             if (right != 0) {
                 Hud_SetArmsSpriteInline(right);
             }
+
             break;
         }
     }
+
     hud_equip_slots[6].id[0] = -1;
     hud_equip_slots[6].id[1] = -1;
     if (right != 0) {
@@ -689,6 +740,7 @@ static void Hud_UpdateEquipSprites(void) {
             break;
         }
     }
+
     hud_equip_slots[5].id[0] = -1;
     hud_equip_slots[5].id[1] = -1;
     if (left != 0) {
@@ -704,6 +756,7 @@ static void Hud_UpdateEquipSprites(void) {
             if (hud_equip_slots[6].id[0] == 0x271A) {
                 hud_equip_slots[5].id[0] = 0x272E;
             }
+
             break;
         case 3:
             hud_equip_slots[5].id[0] = 0x2728;
@@ -744,6 +797,7 @@ static void Hud_UpdateEquipWear(void) {
             max = def->max_durability;
             break;
         }
+
         if (inv != NULL) {
             durability = inv->durability;
             if ((s32)(100.0f * ((f32)durability / (f32)max)) < 20 || (durability & 0xFF) < 5) {
@@ -754,6 +808,7 @@ static void Hud_UpdateEquipWear(void) {
         } else {
             entry->mode = 2;
         }
+
         i++;
         slot++;
         entry++;

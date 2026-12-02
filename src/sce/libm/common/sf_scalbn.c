@@ -14,14 +14,18 @@ float scalbnf(float x, int n) {
     if (hx < 0x00800000) {
         return x; /* +-0 */
     }
+
     k = k + n;
     if (k > 0xff) {
         return huge * copysignf(huge, x); /* overflow  */
     }
+
     if (k > 0) { /* normal result */
         SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));
+
         return x;
     }
+
     if (n > 50000) { /* in case integer overflow in n+k */
         return huge * copysignf(huge, x); /*overflow*/
     } else {

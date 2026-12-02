@@ -9,8 +9,10 @@ InventoryEntry *PlayerData_GetEquipEntry(void) {
     } else {
         item_id = pd->equip[0];
     }
+
     if (item_id >= 0 && item_id <= 0x3FF) {
         return &pd->inventory[item_id];
     }
+
     return NULL;
 }

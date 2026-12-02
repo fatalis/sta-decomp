@@ -14,6 +14,7 @@ void Enemy_UpdateLookBlend(Actor *actor, f32 dt) {
     } else {
         blend = 0.0f;
     }
+
     actor->enemy.look_blend = blend;
 }
 
@@ -35,6 +36,7 @@ void Enemy_UpdateAlpha(Actor *actor, f32 dt) {
                 alpha = target;
             }
         }
+
         actor->enemy.alpha = alpha;
     }
 }
@@ -50,6 +52,7 @@ void Enemy_UpdateFadeIn(Actor *actor, f32 dt) {
             fade = 1.0f;
             actor->enemy.fading_in = 0;
         }
+
         actor->enemy.fade = fade;
     }
 }
@@ -60,6 +63,7 @@ void Enemy_UpdateDeath(Actor *actor, f32 dt) {
     if (actor->enemy.remove_pending) {
         actor->enemy.removed = 1;
     }
+
     if (actor->enemy.dying) {
         fade = actor->enemy.fade;
         if (fade > dt) {
@@ -67,11 +71,13 @@ void Enemy_UpdateDeath(Actor *actor, f32 dt) {
         } else {
             fade = 0.0f;
         }
+
         actor->enemy.fade = fade;
         if (fade == 0.0f && !actor->enemy.remove_pending) {
             EnemyScr_Event2022(actor);
             actor->enemy.remove_pending = 1;
         }
+
         actor->enemy.fading_in = 0;
     }
 }
@@ -92,6 +98,7 @@ Vec *Enemy_GetAreaOffset(Actor *actor) {
     if (actor->area) {
         return &(*actor->area)->offset;
     }
+
     return 0;
 }
 
@@ -102,6 +109,7 @@ MapRoute *Enemy_GetRoute(Actor *actor) {
     if (area != NULL) {
         return (*area)->rout;
     }
+
     return 0;
 }
 
@@ -115,6 +123,7 @@ void Enemy_GetParamAngles(Actor *actor, f32 *out_a, f32 *out_cos) {
     if (out_a) {
         *out_a = u2f(senses->unk_10);
     }
+
     if (out_cos) {
         *out_cos = cosf(PI * (u2f(senses->unk_12) / 180.0f));
     }
@@ -149,6 +158,7 @@ void Enemy_ScaleStats(Actor *actor, ActorStats *stats, u16 *out) {
             out[i] += stats->bonus[i];
         }
     }
+
     for (i = 4; i < 8; i++) {
         out[i] = (u32)(one * (magic * (f32)(u32)stats->stats[i]));
         if (bonus) {
@@ -183,10 +193,12 @@ s16 Enemy_GetPartMotionBase(Actor *actor, u8 idx) {
     if (idx == 0xFF) {
         return 0x40;
     }
+
     motion = actor->part_defs[idx]->motion_base;
     if (motion == -1) {
         return 0x40;
     }
+
     return motion;
 }
 
@@ -210,6 +222,7 @@ u32 Enemy_GetAreaSpawnId(Actor *actor) {
             area = 0;
         }
     }
+
     area_byte = area;
     if (own) {
         spawn = actor->spawn_id % 100;
@@ -223,6 +236,7 @@ u32 Enemy_GetAreaSpawnId(Actor *actor) {
             spawn = actor->spawn_id % 100;
         }
     }
+
     return (u16)(spawn + area_byte * 100);
 }
 
@@ -262,16 +276,20 @@ s32 Enemy_CanAct(Actor *actor) {
     if ((actor->enemy.remove_pending) != 0) {
         return 0;
     }
+
     if ((actor->enemy.removed) != 0) {
         return 0;
     }
+
     if ((actor->enemy.out_of_range) != 0) {
         return 0;
     }
+
     if (game_settings.unk_43_3 && (actor->enemy.visibility == 0.0f) &&
             (actor->def->move.unk_0 == 0.0f)) {
         return 0;
     }
+
     return 1;
 }
 
@@ -292,6 +310,7 @@ f32 Enemy_GetHeightAboveFloor(Actor *actor) {
     if (height < 0.0f) {
         height = 0.0f;
     }
+
     return height;
 }
 
@@ -348,15 +367,19 @@ void Enemy_AddStatusFlags(Actor *actor, u8 flags) {
     if (flags) {
         actor->enemy.revealed = 1;
     }
+
     if ((u8)flags & 1) {
         actor->enemy.status_tint = 0;
     }
+
     if ((u8)flags & 2) {
         actor->enemy.status_tint = 1;
     }
+
     if ((u8)flags & 4) {
         actor->enemy.status_tint = 2;
     }
+
     if ((u8)flags & 8) {
         actor->enemy.status_tint = 3;
     }

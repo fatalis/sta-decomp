@@ -7,11 +7,14 @@ int sceDevVu0GetStat(void) {
     if (s & 0x2) {
         return 1;
     }
+
     if (s & 0x4) {
         return 2;
     }
+
     if (s & 0x8) {
         return 3;
     }
+
     return (s & 0x1) ? 4 : 0;
 }

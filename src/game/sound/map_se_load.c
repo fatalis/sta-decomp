@@ -19,9 +19,11 @@ static void MapSe_LoadTask(void) {
     if (map_area_pool == 0) {
         return;
     }
+
     if (map_area_pool->planned && map_area_pool->dead_count != 0) {
         return;
     }
+
     if (map_se_load_state.request != -1) {
         if (map_se_load_state.task != 0) {
             if ((u8)Res_GetState(map_se_load_state.task)) {
@@ -31,6 +33,7 @@ static void MapSe_LoadTask(void) {
                 map_se_load_state.task = 0;
             }
         }
+
         if (map_se_load_state.task == 0) {
             map_se_load_state.ready = 0;
             map_se_load_state.id = map_se_load_state.request;
@@ -47,13 +50,16 @@ static void MapSe_LoadTask(void) {
                     Res_Release(map_se_load_state.task);
                     map_se_load_state.task = 0;
                 }
+
                 map_se_load_state.forced = 0;
                 map_se_load_state.task = 0;
                 map_se_load_state.id = -1;
                 map_se_load_state.request = -1;
                 map_se_load_state.ready = 0;
+
                 return;
             }
+
             Res_SetContinuous(map_se_load_state.task, 0);
         }
     } else if (map_se_load_state.id != -1) {
@@ -71,6 +77,7 @@ static void MapSe_LoadTask(void) {
             if (rest > 0) {
                 memcpy(mem_regions.base[1] + bulk, (s32 *)(load_buf + bulk), rest);
             }
+
             map_se_load_state.copied += chunk;
             Res_Resume(map_se_load_state.task);
             break;
@@ -86,6 +93,7 @@ static void MapSe_LoadTask(void) {
                 Snd_RequestMapSeBank(map_se_load_state.id);
                 map_se_load_state.ready = 1;
             }
+
             break;
         }
     }
@@ -96,6 +104,7 @@ void MapSe_Flush(void) {
         Res_Release(map_se_load_state.task);
         map_se_load_state.task = 0;
     }
+
     map_se_load_state.forced = 0;
     map_se_load_state.task = 0;
     map_se_load_state.id = -1;
@@ -126,6 +135,7 @@ void MapSe_Init(void) {
         Res_Release(map_se_load_state.task);
         map_se_load_state.task = 0;
     }
+
     map_se_load_state.forced = 0;
     map_se_load_state.task = 0;
     map_se_load_state.id = -1;

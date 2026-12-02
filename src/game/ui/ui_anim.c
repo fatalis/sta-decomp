@@ -51,6 +51,7 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
         ui_arrow_swing.dx_neg = 0.0f;
         ui_arrow_swing.dx = 0.0f;
     }
+
     step = 0.25f * (target - ui_scroll_frame_ex_slide);
     ui_arrow_swing.angle += 5;
     ui_arrow_swing.angle %= 180;
@@ -63,6 +64,7 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
         elem.y = 166.0f;
         Ui_DrawList(&elem, &groups[list->elems[i].group], UiProc_DrawIcon, show_arrows);
     }
+
     track = ui_scroll_track_ex[0];
     track.f[0] -= 80.0f * (1.0f - ui_scroll_frame_ex_slide);
     track.f[2] -= 80.0f * (1.0f - ui_scroll_frame_ex_slide);
@@ -71,6 +73,7 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
     if (ui_scroll_frame_ex_slide > 1.0f) {
         ui_scroll_frame_ex_slide = 1.0f;
     }
+
     if (ui_scroll_frame_ex_slide < 0.0f) {
         ui_scroll_frame_ex_slide = 0.0f;
     }
@@ -95,6 +98,7 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
         ui_arrow_swing.dx_neg = 0.0f;
         ui_arrow_swing.dx = 0.0f;
     }
+
     step = 0.25f * (target - ui_scroll_frame_slide);
     ui_arrow_swing.angle += 5;
     ui_arrow_swing.angle %= 180;
@@ -106,6 +110,7 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
         elem.x -= 80.0f * (1.0f - ui_scroll_frame_slide);
         Ui_DrawList(&elem, &groups[list->elems[i].group], UiProc_DrawIcon, (s32)(1));
     }
+
     track = ui_scroll_track[0];
     track.f[0] -= 80.0f * (1.0f - ui_scroll_frame_slide);
     track.f[2] -= 80.0f * (1.0f - ui_scroll_frame_slide);
@@ -114,6 +119,7 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
     if (ui_scroll_frame_slide > 1.0f) {
         ui_scroll_frame_slide = 1.0f;
     }
+
     if (ui_scroll_frame_slide < 0.0f) {
         ui_scroll_frame_slide = 0.0f;
     }
@@ -127,6 +133,7 @@ s32 UiAnim_IsDone(s32 i) {
 
         done = anim->flags.visible != 0;
     }
+
     return done;
 }
 
@@ -138,13 +145,16 @@ s32 UiAnim_SetTarget(s32 anim, s32 direct, f32 target) {
         ui_anims[i].target = target;
         ui_anims[i].delta = 0.25f * (target - ui_anims[i].list.pos);
         flags->direct |= direct & 1;
+
         return 1;
     } else if (flags->state == 3) {
         ui_anims[i].target = target;
         ui_anims[i].delta = 0.25f * (target - ui_anims[i].list.pos);
         flags->direct |= direct & 1;
+
         return 0;
     }
+
     return 0;
 }
 
@@ -163,8 +173,10 @@ void UiAnim_UpdateAll(void) {
             } else {
                 UiAnim_Step(i);
             }
+
             UiAnim_Bind(&anim->draw, &anim->list);
         }
+
         i += 1;
         anim++;
     } while (i < 24);
@@ -182,6 +194,7 @@ static void UiAnim_Bind(UiAnimDraw *draw, UiAnimList *list) {
     if (draw == NULL || list == NULL) {
         return;
     }
+
     prev = draw->entry;
     i = 0;
     if (i < list->count) {
@@ -193,28 +206,34 @@ static void UiAnim_Bind(UiAnimDraw *draw, UiAnimList *list) {
                 if (list->keys == NULL) {
                     goto next;
                 }
+
                 key = *(s32 *)((s8 *)list->keys + off);
                 *data_p = list->lookup(key);
                 entry.key = key;
                 if (*data_p == NULL) {
                     goto next;
                 }
+
                 draw->entry = entry_p;
             } else {
                 *data_p = prev;
                 draw->entry = entry_p;
             }
+
             if (list->elem_of != NULL) {
                 if (list->keys == NULL) {
                     goto next;
                 }
+
                 draw->elem = list->elem_of(*(s32 *)((s8 *)list->keys + off));
             }
+
             if (list->place != NULL) {
                 list->place(i, draw, list);
             } else {
                 draw->t = list->pos - (f32)i;
             }
+
             UiAnim_Draw(draw);
 next:
             i++;
@@ -246,6 +265,7 @@ void UiAnim_Set(s32 i, UiAnimDraw *draw, UiAnimList *list) {
     if (draw != NULL) {
         ui_anims[i].draw = *draw;
     }
+
     if (list != NULL) {
         ui_anims[i].list = *list;
         ui_anims[i].target = list->pos;
@@ -271,6 +291,7 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
     if (draw == 0) {
         return;
     }
+
     list = MenuLayout_Get(draw->layout)->lists[draw->list];
     groups = MenuLayout_GetGroups(draw->layout);
     keys = draw->keys;
@@ -279,12 +300,15 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
     if (list == 0 || groups == 0 || keys == 0 || n == 0) {
         return;
     }
+
     if (t < keys[0].t) {
         return;
     }
+
     if (keys[n - 1].t < t) {
         return;
     }
+
     for (i = 0; i < n - 1; i++) {
         if (keys[i].t <= t && t <= keys[i + 1].t) {
             lo = i;
@@ -292,6 +316,7 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
             break;
         }
     }
+
     frac = (t - keys[lo].t) / (keys[hi].t - keys[lo].t);
     lo = keys[lo].id;
     hi = keys[hi].id;
@@ -301,13 +326,16 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
         if (hi == list->elems[i].id) {
             to = &list->elems[i];
         }
+
         if (lo == list->elems[i].id) {
             from = &list->elems[i];
         }
     }
+
     if (to == 0 || from == 0) {
         return;
     }
+
     entry = draw->entry;
     entry->id = frac < 0.5f ? lo : (lo = hi);
     elem = list->elems[draw->elem];
@@ -320,15 +348,19 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
     if (col.b[0] == 0x7F) {
         col.b[0] = 0x80;
     }
+
     if (col.b[1] == 0x7F) {
         col.b[1] = 0x80;
     }
+
     if (col.b[2] == 0x7F) {
         col.b[2] = 0x80;
     }
+
     if (col.b[3] == 0x7F) {
         col.b[3] = 0x80;
     }
+
     elem.color = col;
     if (draw->proc == 0) {
         Ui_DrawList(&elem, &groups[elem.group], UiProc_DrawText, (s32)draw->entry);
@@ -355,6 +387,7 @@ void Movie_Play(const char *path) {
     if (vol > 0x7F) {
         vol = 0x7F;
     }
+
     SndDrv_SaveState();
     DisableIntc(9);
     blk = Pool_Alloc(&game_pool, 0xA00000);
@@ -389,6 +422,7 @@ s32 Title_GetCardKinds(void) {
         kinds |= 1;
         break;
     }
+
     SaveSys_SetPort(1);
     switch (SaveSys_GetCurCardKind()) {
     case 1:
@@ -401,6 +435,7 @@ s32 Title_GetCardKinds(void) {
         kinds |= 0x10;
         break;
     }
+
     return kinds;
 }
 
@@ -418,6 +453,7 @@ s32 Title_ScanCard(s32 port) {
             result = 0;
             break;
         }
+
     case 1:
         if (SaveSys_StartScan(0, 0) == 0) {
             result = 0;
@@ -425,12 +461,14 @@ s32 Title_ScanCard(s32 port) {
         } else {
             title_card_scan_step = 0;
         }
+
         break;
     case 2:
         if (port != SaveSys_GetPort()) {
             title_card_scan_step = 0;
             break;
         }
+
         SaveSys_GetRequest(&request);
         if (request == 2) {
             result = 0;
@@ -443,19 +481,23 @@ s32 Title_ScanCard(s32 port) {
             } else {
                 result = 1;
             }
+
             if (files.sys[3] == 1) {
                 result |= 4;
             }
+
             title_card_scan_step = 0;
         } else {
             title_card_scan_step = 0;
             result = 0x40000000;
         }
+
         break;
     default:
         title_card_scan_step = 0;
         break;
     }
+
     return result;
 }
 
@@ -490,8 +532,10 @@ static void UiProc_DrawIcon(UiSpriteDraw *s, s32 unused, u32 mode, s32 show_arro
         m.x = s->x;
         m.y = s->y;
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
+
         return;
     }
+
     if (show_arrows) {
         ui_arrow_alpha += 4.0f;
         if (!(ui_arrow_alpha <= 64.0f)) {
@@ -503,6 +547,7 @@ static void UiProc_DrawIcon(UiSpriteDraw *s, s32 unused, u32 mode, s32 show_arro
             ui_arrow_alpha = 0.0f;
         }
     }
+
     col.c.a = ui_arrow_alpha;
     switch (mode) {
     case 200:
@@ -542,15 +587,18 @@ static void Ui_DrawScrollBar(f32 *track, s32 first, s32 last, s32 row) {
             row_step = per_row * (track_h - 10.0f);
             thumb_h = 10.0f;
         }
+
         if (last < row + first) {
             ui_scroll_bar_pos = row_step * (f32)(last - first);
         } else {
             if (row < 0) {
                 row = 0;
             }
+
             ui_scroll_bar_pos = (f32)row * row_step;
         }
     }
+
     top[0] = track[0];
     top[1] = (f32)(s32)ui_scroll_bar_pos + track[1];
     top[2] = track[2];
@@ -593,6 +641,7 @@ static void UiAnim_Step(s32 i) {
                 ui_gauge_bss_004869D0[word] = ui_gauge_bss_004869D0[word] =
                         ui_gauge_bss_0048699C[word][0].a;
             }
+
             flags->state = 1;
         } else if (!(dist <= 0.01f)) {
             step = ui_gauge_bss_004869D4[word];
@@ -604,6 +653,7 @@ static void UiAnim_Step(s32 i) {
         } else {
             flags->direct = 0;
         }
+
         break;
     case 1:
         if (!(dist <= 0.01f)) {
@@ -624,8 +674,10 @@ static void UiAnim_Step(s32 i) {
                        ui_gauge_bss_0048699C[word][ui_gauge_bss_004869A0[word] - 1].a - 1.0f;
                 *dst = (f32)*count - 1.0f;
             }
+
             flags->state = 2;
         }
+
         break;
     case 2:
         if (!(dist <= 1.0f)) {
@@ -639,6 +691,7 @@ static void UiAnim_Step(s32 i) {
             flags->state = 0;
             flags->direct = 0;
         }
+
         break;
     case 3:
         if (!(dist <= 1.0f)) {
@@ -652,6 +705,7 @@ static void UiAnim_Step(s32 i) {
             flags->state = 0;
             flags->direct = 0;
         }
+
         break;
     }
 }
@@ -662,6 +716,7 @@ static inline s32 UiProc_LookupKey(s32 *table, s32 key) {
     if (table != 0 && key > 0) {
         return table[key];
     }
+
     return 0;
 }
 
@@ -676,6 +731,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
     if (str == 0) {
         return;
     }
+
     if (mode < 200) {
         m.x = s->x;
         m.y = s->y;
@@ -683,6 +739,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
         if (UiProc_LookupKey(((s32 *)ui_badge_table), entry->key) == 0) {
             return;
         }
+
         sprite = MenuLayout_GetGroups(0)[24].sprites;
         m.x = s->left;
         m.y = s->top - 4.0f;
@@ -691,8 +748,10 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
         s->color.b[2] = 0x40;
         Color_PulseB(ui_clock, s->color.b);
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, mode);
+
         return;
     }
+
     switch (mode) {
     case 200:
         if (entry->key == ui_marked_key_a || entry->key == ui_marked_key_b) {
@@ -701,6 +760,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
             m.y = s->top;
             Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, mode);
         }
+
         break;
     case 201:
         if (UiProc_LookupKey(((s32 *)ui_red_table), entry->key) != 0) {
@@ -708,6 +768,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
         } else {
             *(u32 *)&col = 0x80808080;
         }
+
         col.c.a = s->color.b[3] * 2;
         s->left += 96.0f;
         Text_Draw(s->left, s->top, str, 1, col, 1.0f);

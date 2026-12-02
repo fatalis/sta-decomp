@@ -8,6 +8,7 @@ void *malloc(unsigned int nbytes) {
     __malloc_lock(_impure_ptr);
     p = _malloc_r(_impure_ptr, nbytes);
     __malloc_unlock(_impure_ptr);
+
     return p;
 }
 

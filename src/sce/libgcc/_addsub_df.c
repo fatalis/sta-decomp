@@ -11,30 +11,39 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
     if (isnan_d(a)) {
         return a;
     }
+
     if (isnan_d(b)) {
         return b;
     }
+
     if (isinf_d(a)) {
         /* adding infinities with opposite signs yields a NaN */
         if (isinf_d(b) && a->sign != b->sign) {
             return nan_d();
         }
+
         return a;
     }
+
     if (isinf_d(b)) {
         return b;
     }
+
     if (iszero_d(b)) {
         if (iszero_d(a)) {
             *tmp = *a;
             tmp->sign = a->sign & b->sign;
+
             return tmp;
         }
+
         return a;
     }
+
     if (iszero_d(a)) {
         return b;
     }
+
     a_normal_exp = a->normal_exp;
     b_normal_exp = b->normal_exp;
     a_fraction = a->fraction.ll;
@@ -43,11 +52,13 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
     if (diff < 0) {
         diff = -diff;
     }
+
     if (diff < 64) {
         while (a_normal_exp > b_normal_exp) {
             b_normal_exp++;
             b_fraction = (b_fraction & 1) | (b_fraction >> 1);
         }
+
         while (b_normal_exp > a_normal_exp) {
             a_normal_exp++;
             a_fraction = (a_fraction & 1) | (a_fraction >> 1);
@@ -61,12 +72,14 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
             a_normal_exp = b_normal_exp;
         }
     }
+
     if (a->sign != b->sign) {
         if (a->sign) {
             tfraction = -a_fraction + b_fraction;
         } else {
             tfraction = a_fraction - b_fraction;
         }
+
         if (tfraction >= 0) {
             tmp->sign = 0;
             tmp->normal_exp = a_normal_exp;
@@ -76,6 +89,7 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
             tmp->normal_exp = a_normal_exp;
             tmp->fraction.ll = -tfraction;
         }
+
         while (tmp->fraction.ll < 0x1000000000000000ULL && tmp->fraction.ll) {
             tmp->fraction.ll <<= 1;
             tmp->normal_exp--;
@@ -85,11 +99,13 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
         tmp->normal_exp = a_normal_exp;
         tmp->fraction.ll = a_fraction + b_fraction;
     }
+
     tmp->class = CLASS_NUMBER;
     if (tmp->fraction.ll >= 0x2000000000000000ULL) {
         tmp->fraction.ll = (tmp->fraction.ll & 1) | (tmp->fraction.ll >> 1);
         tmp->normal_exp++;
     }
+
     return tmp;
 }
 
@@ -107,5 +123,6 @@ long long dpsub(DFtype arg_a, DFtype arg_b) {
     __unpack_d(&arg_a, &x);
     __unpack_d(&arg_b, &y);
     y.sign ^= 1;
+
     return __pack_d(_fpadd_parts(&x, &y, &z));
 }

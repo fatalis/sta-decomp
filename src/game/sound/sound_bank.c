@@ -19,6 +19,7 @@ s32 SndBank_LoadStep(StamBlock *block, u32 group) {
     if (size0 == 0 || size1 == 0 || size2 == 0) {
         return -1;
     }
+
     result = -1;
     switch (load->state) {
     case 0:
@@ -31,6 +32,7 @@ s32 SndBank_LoadStep(StamBlock *block, u32 group) {
         } else {
             break;
         }
+
     case 1:
         step = SndBank_IopTransferB(block2, group);
         if (step == 1) {
@@ -41,10 +43,12 @@ s32 SndBank_LoadStep(StamBlock *block, u32 group) {
         } else {
             break;
         }
+
     case 2:
         if (Se_SetChannel(group, snd_state.bank[group], 0) == -1) {
             break;
         }
+
         load->state = 3;
     case 3:
         step = SndBank_IopTransferA(block3, group);
@@ -56,10 +60,12 @@ s32 SndBank_LoadStep(StamBlock *block, u32 group) {
         } else {
             break;
         }
+
     case 4:
         if (Se_BindBank(snd_state.port[group], snd_state.bank[group]) == -1) {
             break;
         }
+
         load->state = 5;
     case 5:
         load->state = 0;
@@ -69,6 +75,7 @@ s32 SndBank_LoadStep(StamBlock *block, u32 group) {
         load->state = 0;
         break;
     }
+
     return result;
 }
 
@@ -83,13 +90,16 @@ s32 SndBank_IopTransferA(StamBlock *block, u32 group) {
         if (group >= 4) {
             break;
         }
+
         snd_state.port[group] = Se_FindFreePort();
         if (snd_state.port[group] == -1) {
             break;
         }
+
         if ((u32)block->size > 0x40000) {
             break;
         }
+
         snd_upload.remaining = block->size;
         snd_upload.state = 1;
         snd_upload.offset = 0;
@@ -111,6 +121,7 @@ s32 SndBank_IopTransferA(StamBlock *block, u32 group) {
             snd_upload.state = 0;
             break;
         }
+
     case 3:
         snd_upload.state = 0;
         result = 1;
@@ -119,7 +130,9 @@ s32 SndBank_IopTransferA(StamBlock *block, u32 group) {
         snd_upload.state = 0;
         break;
     }
+
     FlushCache(0);
+
     return result;
 }
 
@@ -135,6 +148,7 @@ s32 SndBank_IopTransferB(StamBlock *block, u32 group) {
         if (group >= 4 || snd_state.bank[group] == -1) {
             break;
         }
+
         snd_upload.remaining = block->size;
         snd_upload.state = 1;
         snd_upload.offset = 0;
@@ -149,6 +163,7 @@ s32 SndBank_IopTransferB(StamBlock *block, u32 group) {
         } else {
             memcpy(snd_upload_buf, data, snd_upload.size);
         }
+
         FlushCache(0);
         result = 0;
         snd_upload.state = 2;
@@ -159,10 +174,12 @@ s32 SndBank_IopTransferB(StamBlock *block, u32 group) {
             snd_upload.state = 3;
             goto three;
         }
+
         if (step == 0) {
             result = 0;
             break;
         }
+
         snd_upload.state = 0;
         break;
     case 3:
@@ -177,11 +194,14 @@ three:
             result = 1;
             Se_SetBankSlot(snd_state.bank[group], snd_state.spu_addr[group]);
         }
+
         break;
     default:
         snd_upload.state = 0;
         break;
     }
+
     FlushCache(0);
+
     return result;
 }

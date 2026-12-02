@@ -12,6 +12,7 @@ f32 Approachf(f32 cur, f32 target, f32 rate) {
         } else {
             cur -= step;
         }
+
         if (diff > 0.0f) {
             if (target - cur > 0.0f) {
                 cur = cur;
@@ -31,5 +32,6 @@ f32 Approachf(f32 cur, f32 target, f32 rate) {
             cur = target;
         }
     }
+
     return cur;
 }

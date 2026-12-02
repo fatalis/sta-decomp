@@ -18,11 +18,14 @@ static void ImageLoader_Update(void) {
             for (i = 0; i < 16; i++) {
                 if (image_load_jobs[i].done == 0 && image_load_jobs[i].requested != 0) {
                     image_load_current = i;
+
                     return;
                 }
             }
+
             return;
         }
+
         job = &image_load_jobs[image_load_current];
         slot = &image_slots[image_load_current];
         if (job->block == NULL) {
@@ -31,13 +34,16 @@ static void ImageLoader_Update(void) {
                 job->size = File_GetBufSize(file);
                 File_Close(file);
             }
+
             job->task = Res_StartRead(job->name, 0xFE, load_buf);
             job->block = Pool_Alloc(image_pool, job->size);
             Res_SetContinuous(job->task, 0);
             job->loaded = 0;
             slot->loading = 1;
+
             return;
         }
+
         switch ((u8)Res_GetState(job->task)) {
         case 0:
             break;
@@ -59,11 +65,13 @@ static void ImageLoader_Update(void) {
                     Res_Free(image_load_jobs[i].task);
                     image_load_jobs[i].task = 0;
                 }
+
                 memset(&image_load_jobs[i], 0, sizeof(image_load_jobs[i]));
                 job->done = 1;
                 job->requested = 0;
                 image_load_current = -1;
             }
+
             break;
         case 1:
         case 2:
@@ -87,20 +95,25 @@ ImageSlot *ImageLoader_Request(const char *name, s32 idx) {
             slot->used = 0;
             slot->freed = 1;
         }
+
         if (slot->image) {
             Pool_Free(image_pool, slot->image);
         }
+
         if (image_load_jobs[idx].task) {
             Res_Free(image_load_jobs[idx].task);
             image_load_jobs[idx].task = 0;
         }
+
         memset(&image_load_jobs[idx], 0, sizeof(image_load_jobs[idx]));
     }
+
     strcpy(image_load_jobs[idx].name, name);
     slot->ready = 0;
     slot->loading = 1;
     slot->used = 0;
     image_load_jobs[idx].requested = 1;
+
     return slot;
 }
 
@@ -121,6 +134,7 @@ void ImageLoader_Init(void) {
             Res_Free(job->task);
             job->task = 0;
         }
+
         memset(job, 0, sizeof(*job));
     }
 }
@@ -147,9 +161,11 @@ void MapSe_BindBank(StamChunk *root, s32 file) {
                         Snd_SetBank2Offset((u8 *)sub - (u8 *)file, 0);
                         break;
                     }
+
                     sub = (StamChunk *)((u8 *)sub + sub->size);
                 }
             }
+
             child = (StamChunk *)((u8 *)child + child->size);
         }
     }

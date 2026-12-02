@@ -20,6 +20,8 @@ int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, sho
     } else {
         cp->testb = 0x00030000;
     }
+
     __asm__ __volatile__("sync");
+
     return 6;
 }

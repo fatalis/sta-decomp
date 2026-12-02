@@ -32,11 +32,13 @@ double __ieee754_pow(double x, double y) {
     if ((iy | ly) == 0) {
         return one;
     }
+
     /* +-NaN return x+y */
     if (ix > 0x7ff00000 || ((ix == 0x7ff00000) && (lx != 0)) || iy > 0x7ff00000 ||
             ((iy == 0x7ff00000) && (ly != 0))) {
         return x + y;
     }
+
     /* determine if y is an odd int when x < 0
      * yisint = 0	... y is not an integer
      * yisint = 1	... y is an odd int
@@ -61,6 +63,7 @@ double __ieee754_pow(double x, double y) {
             }
         }
     }
+
     /* special value of y */
     if (ly == 0) {
         if (iy == 0x7ff00000) { /* y is +-inf */
@@ -72,6 +75,7 @@ double __ieee754_pow(double x, double y) {
                 return (hy < 0) ? -y : zero;
             }
         }
+
         if (iy == 0x3ff00000) { /* y is  +-1 */
             if (hy < 0) {
                 return one / x;
@@ -79,15 +83,18 @@ double __ieee754_pow(double x, double y) {
                 return x;
             }
         }
+
         if (hy == 0x40000000) {
             return x * x; /* y is  2 */
         }
+
         if (hy == 0x3fe00000) { /* y is  0.5 */
             if (hx >= 0) { /* x >= +0 */
                 return __ieee754_sqrt(x);
             }
         }
     }
+
     ax = fabs(x);
     /* special value of x */
     if (lx == 0) {
@@ -96,6 +103,7 @@ double __ieee754_pow(double x, double y) {
             if (hy < 0) {
                 z = one / z; /* z = (1/|x|) */
             }
+
             if (hx < 0) {
                 if (((ix - 0x3ff00000) | yisint) == 0) {
                     z = (z - z) / (z - z); /* (-1)**non-int is NaN */
@@ -103,30 +111,37 @@ double __ieee754_pow(double x, double y) {
                     z = -z; /* (x<0)**odd = -(|x|**odd) */
                 }
             }
+
             return z;
         }
     }
+
     /* (x<0)**(non-int) is NaN */
     if (((((unsigned int)hx >> 31) - 1) | yisint) == 0) {
         return (x - x) / (x - x);
     }
+
     /* |y| is huge */
     if (iy > 0x41e00000) { /* if |y| > 2**31 */
         if (iy > 0x43f00000) { /* if |y| > 2**64, must o/uflow */
             if (ix <= 0x3fefffff) {
                 return (hy < 0) ? huge * huge : tiny * tiny;
             }
+
             if (ix >= 0x3ff00000) {
                 return (hy > 0) ? huge * huge : tiny * tiny;
             }
         }
+
         /* over/underflow if x is not close to one */
         if (ix < 0x3fefffff) {
             return (hy < 0) ? huge * huge : tiny * tiny;
         }
+
         if (ix > 0x3ff00000) {
             return (hy > 0) ? huge * huge : tiny * tiny;
         }
+
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
         t = x - 1; /* t has 20 trailing zeros */
@@ -146,6 +161,7 @@ double __ieee754_pow(double x, double y) {
             n -= 53;
             GET_HIGH_WORD(ix, ax);
         }
+
         n += ((ix) >> 20) - 0x3ff;
         j = ix & 0x000fffff;
         /* determine interval */
@@ -159,6 +175,7 @@ double __ieee754_pow(double x, double y) {
             n += 1;
             ix -= 0x00100000;
         }
+
         SET_HIGH_WORD(ax, ix);
         /* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
         u = ax - bp[k]; /* bp[0]=1.0, bp[1]=1.5 */
@@ -194,10 +211,12 @@ double __ieee754_pow(double x, double y) {
         SET_LOW_WORD(t1, 0);
         t2 = z_l - (((t1 - t) - dp_h[k]) - z_h);
     }
+
     s = one; /* s (sign of result -ve**odd) = -1 else = 1 */
     if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0) {
         s = -one; /* (-ve)**(odd int) */
     }
+
     /* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
     y1 = y;
     SET_LOW_WORD(y1, 0);
@@ -222,6 +241,7 @@ double __ieee754_pow(double x, double y) {
             }
         }
     }
+
     /*
      * compute 2**(p_h+p_l)
      */
@@ -237,8 +257,10 @@ double __ieee754_pow(double x, double y) {
         if (j < 0) {
             n = -n;
         }
+
         p_h -= t;
     }
+
     t = p_l + p_h;
     SET_LOW_WORD(t, 0);
     u = t * lg2_h;
@@ -256,5 +278,6 @@ double __ieee754_pow(double x, double y) {
     } else {
         SET_HIGH_WORD(z, j);
     }
+
     return s * z;
 }

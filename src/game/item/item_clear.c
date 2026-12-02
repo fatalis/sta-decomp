@@ -4,6 +4,7 @@ static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
     if (0 > item_id || item_id >= 0x400) {
         return NULL;
     }
+
     return &save_data->stock[item_id];
 }
 

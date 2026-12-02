@@ -7,9 +7,11 @@ static inline u8 Combat_ThresholdClass(f32 value) {
     if (!(value <= 0.5f)) {
         return 2;
     }
+
     if (!(value <= 0.1f)) {
         return 1;
     }
+
     return 0;
 }
 
@@ -41,6 +43,7 @@ void Combat_ChooseHomeAction(
             *out_c = 0;
             *out_d = 2;
         }
+
         break;
     case 2:
         if (part_mask & 2) {
@@ -65,8 +68,10 @@ void Combat_ChooseHomeAction(
             *out_c = 0;
             *out_d = 2;
         }
+
         break;
     }
+
     Enemy_SelectMotion(actor, *out_motion, *out_variant, 1);
     Enemy_SetInMotion(actor, flag_a);
     Enemy_SetBonusStats(actor, flag_b);

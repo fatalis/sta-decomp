@@ -31,20 +31,24 @@ void MapSheet_Update(MenuEvent *ev) {
     if (ev->event == 0x19) {
         map_sheet_alpha = 0.0f;
     }
+
     if (ev->event == 0x1E) {
         ev->help = 0;
     }
+
     if (ev->event == 0x1C) {
         map_sheet_alpha -= 8.0f;
         if (map_sheet_alpha < 0.0f) {
             map_sheet_alpha = 0.0f;
         }
     }
+
     if (ev->event == 0x16) {
         map_sheet_alpha += 8.0f;
         if (map_sheet_alpha > 128.0f) {
             map_sheet_alpha = 128.0f;
         }
+
         if ((ev->buttons & 0x4000) || (ev->buttons & 0x2000)) {
             ev->menu = 0x12;
             ev->buttons = 0;

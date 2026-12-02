@@ -18,17 +18,20 @@ int sceSifInitIopHeap(void) {
         if (ret < 0) {
             return -1;
         }
+
         val = heapClient.serve;
         if (val != 0) {
             iopheap_bind = 0;
             break;
         }
+
         /* IOP-side retry back-off: spin 0x100000 times, no memory touched. */
         i = 0x100000;
         do {
             i--;
         } while (i != -1);
     }
+
     return 0;
 }
 
@@ -38,11 +41,13 @@ int sceSifAllocIopHeap(int size) {
     if (ret < 0) {
         return 0;
     }
+
     heapArg[0] = size;
     ret = sceSifCallRpc(&heapClient, 1, 0, heapArg, 4, &heapRecv, 4, 0, 0);
     if (ret >= 0) {
         return heapRecv;
     }
+
     return 0;
 }
 
@@ -52,6 +57,7 @@ void *sceSifAllocSysMemory(int type, int size, void *addr) {
     if (ret < 0) {
         return 0;
     }
+
     heapArg[0] = size;
     heapArg[1] = type;
     heapArg[2] = (int)addr;
@@ -59,6 +65,7 @@ void *sceSifAllocSysMemory(int type, int size, void *addr) {
     if (ret >= 0) {
         return (void *)heapRecv;
     }
+
     return 0;
 }
 
@@ -68,11 +75,13 @@ int sceSifFreeIopHeap(int addr) {
     if (v2 < 0) {
         return 0;
     }
+
     heapArg[0] = addr;
     v2 = sceSifCallRpc(&heapClient, 2, 0, heapArg, 4, &heapRecv, 4, 0, 0);
     if (v2 < 0) {
         return -1;
     }
+
     return heapRecv;
 }
 
@@ -100,6 +109,7 @@ int sceSifLoadIopHeap(char *name, void *addr) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     /* the terminator test reads the byte back out of the destination */
     for (i = 0; i < 252; i++) {
         heapLoadReq.name[i] = name[i];
@@ -107,15 +117,18 @@ int sceSifLoadIopHeap(char *name, void *addr) {
             break;
         }
     }
+
     if (i == 252) {
         heapLoadReq.name[251] = 0;
         i = 251;
     }
+
     heapLoadReq.addr = (int)addr;
     heapLoadReq.name[251] = 0;
     if (sceSifCallRpc(&heapClient, 3, 0, &heapLoadReq, i + 5, &heapRecv, 4, 0, 0) >= 0) {
         return heapRecv;
     }
+
     return -1;
 }
 
@@ -123,9 +136,11 @@ unsigned int sceSifQueryMemSize(void) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     if (sceSifCallRpc(&heapClient, 5, 0, 0, 0, &heapRecv, 4, 0, 0) < 0) {
         return -1;
     }
+
     return heapRecv;
 }
 
@@ -133,9 +148,11 @@ unsigned int sceSifQueryMaxFreeMemSize(void) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     if (sceSifCallRpc(&heapClient, 6, 0, 0, 0, &heapRecv, 4, 0, 0) < 0) {
         return -1;
     }
+
     return heapRecv;
 }
 
@@ -143,9 +160,11 @@ unsigned int sceSifQueryTotalFreeMemSize(void) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     if (sceSifCallRpc(&heapClient, 7, 0, 0, 0, &heapRecv, 4, 0, 0) < 0) {
         return -1;
     }
+
     return heapRecv;
 }
 
@@ -153,10 +172,12 @@ unsigned int sceSifQueryBlockTopAddress(void *addr) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     heapArg[0] = (int)addr;
     if (sceSifCallRpc(&heapClient, 8, 0, heapArg, 4, &heapRecv, 4, 0, 0) < 0) {
         return -1;
     }
+
     return heapRecv;
 }
 
@@ -164,9 +185,11 @@ unsigned int sceSifQueryBlockSize(void *addr) {
     if (iopheap_bind < 0) {
         return 0;
     }
+
     heapArg[0] = (int)addr;
     if (sceSifCallRpc(&heapClient, 9, 0, heapArg, 4, &heapRecv, 4, 0, 0) < 0) {
         return -1;
     }
+
     return heapRecv;
 }

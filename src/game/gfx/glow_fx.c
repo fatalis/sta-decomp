@@ -24,6 +24,7 @@ void GlowFx_Update(f32 dt) {
                 } else {
                     ok = 1;
                 }
+
                 if (ok) {
                     Glow_Release(slot->glow);
                     slot->glow = -1;
@@ -49,6 +50,7 @@ static inline s32 GlowFx_IsLive(s32 i) {
     } else {
         ok = 1;
     }
+
     return ok;
 }
 
@@ -62,12 +64,15 @@ static inline s32 GlowFx_ReleaseSlot(s32 slot) {
     } else {
         ok = 1;
     }
+
     if (!ok) {
         return 0;
     }
+
     Glow_Release(glow_fx_slots[slot].glow);
     glow_fx_slots[slot].glow = -1;
     glow_fx_count--;
+
     return 1;
 }
 
@@ -75,11 +80,14 @@ s32 GlowFx_Stop(f32 fade, s32 slot) {
     if (!GlowFx_IsLive(slot)) {
         return 0;
     }
+
     if (fade == 0.0f) {
         return GlowFx_ReleaseSlot(slot);
     }
+
     glow_fx_slots[slot].time = fade;
     glow_fx_slots[slot].duration = fade;
+
     return 1;
 }
 
@@ -97,12 +105,14 @@ s32 GlowFx_StopAll(void) {
         } else {
             ok = 1;
         }
+
         if (ok) {
             Glow_Release(slot->glow);
             slot->glow = -1;
             glow_fx_count--;
         }
     }
+
     return 1;
 }
 
@@ -117,15 +127,18 @@ s32 GlowFx_SetParams(s32 slot, Vec *pos, Vec *color, f32 radius, f32 height) {
     } else {
         ok = 1;
     }
+
     if (!ok) {
         return 0;
     }
+
     entry = &glow_fx_slots[slot];
     sceVu0CopyVector(&entry->pos, pos);
     sceVu0CopyVector(&glow_fx_slots[slot].color, color);
     glow_fx_slots[slot].radius = radius;
     glow_fx_slots[slot].height = height;
     Glow_SetParams(entry->glow, pos, color, radius, height);
+
     return 1;
 }
 
@@ -136,11 +149,13 @@ static inline s32 GlowFx_FindFree(void) {
     if (glow_fx_count == 16) {
         return -1;
     }
+
     for (i = 0, slot = glow_fx_slots; i < 16; i++, slot++) {
         if (slot->glow == -1) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -155,6 +170,7 @@ static inline void GlowFx_ResetSlot(s32 slot) {
     } else {
         ok = 1;
     }
+
     if (ok) {
         entry = (GlowFxSlot *)((s32)glow_fx_slots + (slot << 6));
         sceVu0CopyVector(&entry->pos, &vec_origin);
@@ -178,6 +194,7 @@ s32 GlowFx_Start(void) {
         GlowFx_ResetSlot(slot);
         glow_fx_count++;
     }
+
     return slot;
 }
 

@@ -43,9 +43,11 @@ Actor *Proj_FindBestTarget(
                     }
                 }
             }
+
             cur = ActorList_Next(&it);
         } while (cur != NULL);
     }
+
     return best;
 }
 
@@ -66,8 +68,10 @@ Actor *Proj_FindNearestEnemy(Vec *pos, f32 max_dist) {
                 best = actor;
             }
         }
+
         actor = ActorList_Next(&it);
     }
+
     return best;
 }
 
@@ -137,26 +141,32 @@ static inline s32 Proj_OwnerValid(FxParticle *fx) {
     if (owner == 0) {
         return 0;
     }
+
     bone = Actor_GetBone(owner, (u32)fx->param_vec.y);
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
+
     type = owner->id;
     sub = owner->enemy.motion;
     bad_a = 0;
     if (type == 0x2F && !Proj_IsSub10(sub) != 0) {
         bad_a = 1;
     }
+
     bad_b = 0;
     if (type == 0x43 && !Proj_IsSub10Or31(sub) != 0) {
         bad_b = 1;
     }
+
     bad_a += bad_b;
     bad_c = 0;
     if (type == 0x6C && !Proj_IsSub10(sub) != 0) {
         bad_c = 1;
     }
+
     bad_a += bad_c;
+
     return !(bad_a != 0);
 }
 
@@ -184,8 +194,10 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
 
     if (!Proj_OwnerValid(fx)) {
         fx->life = fx->b1 = 0;
+
         return;
     }
+
     Mtx_FromTransform(&fx->m, &Actor_GetBone(Proj_GetOwnerInline(fx), (u32)fx->param_vec.y)->m);
     sceVu0CopyVector(fx, &fx->m.m[3]);
     sceVu0CopyVector(&fx->m.m[3], &vec_origin);
@@ -196,6 +208,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     if (player_actor != 0 && player_actor->body != 0) {
         has_player = 1;
     }
+
     Vec_GetYawPitchBetween(fx, (Vec *)&fx->m.m[2],
             has_player ? &player_actor->body->ctl.pos : &vec_origin, &yaw, 0);
     heading = atan2f(fx->m.m[2].x, fx->m.m[2].z);
@@ -206,13 +219,16 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         } else {
             wrap = -TWO_PI;
         }
+
         yaw += wrap;
     }
+
     yaw -= fx->work.y;
     max_turn = dt * (fx->param_vec.x ? 0.0174499992f * fx->param_vec.x : 0.0f);
     if (max_turn < fabsf(yaw)) {
         yaw = max_turn * (f32)(yaw < 0.0f ? -1 : 1);
     }
+
     fx->work.y = yaw = yaw + fx->work.y;
     fx->work.x += fx->params[0] * dt;
     pitch = atan2f(fx->work.x, 190.0f);
@@ -226,6 +242,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     } else {
         pitch = -1.0f;
     }
+
     sceVu0ScaleVector(&beam_end, &fx->m.m[1], pitch);
     sceVu0AddVector(&beam_end, &beam_end, &fx->pos);
     target = player_actor;
@@ -243,14 +260,17 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
             }
         }
     }
+
     if (fx->state.w == 0) {
         new_state.child = Sfx_Spawn((s32)fx->params[2], 0, 0, 0);
         fx->state.w = new_state.w;
     }
+
     if (fx->state.w != 0) {
         cur_state.w = fx->state.w;
         Sfx_SetPosition(cur_state.child, &hit_pos);
     }
+
     fx->scale.y = Vec_Distance(&hit_pos, fx);
 }
 
@@ -273,20 +293,24 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
     if (owner == 0) {
         return 0;
     }
+
     bone = Actor_GetBone(owner, (u32)fx->param_vec.y);
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
+
     type = owner->id;
     sub = owner->enemy.motion;
     bad_a = 0;
     if (type == 0x2F && !Proj_IsSub10(sub) != 0) {
         bad_a = 1;
     }
+
     bad_b = 0;
     if (type == 0x43 && !Proj_IsSub10Or31(sub) != 0) {
         bad_b = 1;
     }
+
     bad_a = bad_a + bad_b;
     bad_c = 0;
     if (type == 0x6C) {
@@ -296,6 +320,7 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
             bad_c = bad_c;
         }
     }
+
     return !(bad_a + bad_c);
 }
 
@@ -307,8 +332,10 @@ void Proj_InitHoming(FxParticle *fx) {
 
     if (!Proj_OwnerValidB(fx)) {
         fx->life = (f32)(u32)(fx->b1 = 0);
+
         return;
     }
+
     bone = Actor_GetBone(Proj_GetOwnerPtr(fx), (u32)fx->param_vec.y);
     fx->param_vec.w = 1.0f;
     fx->work.x = fx->params[1];

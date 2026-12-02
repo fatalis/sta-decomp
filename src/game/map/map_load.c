@@ -32,12 +32,15 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
     if (area->id == link->id) {
         return;
     }
+
     if ((map_areas[0]) && *(map_areas[0]) == area) {
         side = 0;
     }
+
     if ((map_areas[1]) && *(map_areas[1]) == area) {
         side = 1;
     }
+
     other = !side;
     if (map_slot != other && map_areas[side]) {
         sceVu0CopyVector(&pos, &(*map_areas[side])->offset);
@@ -47,12 +50,15 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
             sceVu0CopyVector(&recenter_offset, &pos);
         }
     }
+
     if (map_areas[0]) {
         sceVu0CopyVector(&pos, &(*map_areas[0])->offset);
     }
+
     if (map_areas[1]) {
         sceVu0CopyVector(&pos, &(*map_areas[1])->offset);
     }
+
     group = other;
     map_slot = group;
     pos.x = -1.0f * link->x;
@@ -63,17 +69,22 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
         if (link->id == (*map_areas[other])->id) {
             return;
         }
+
         flags = &(*map_areas[other])->flags;
         if (!flags->f.b3) {
             flags->f.b3 = 1;
+
             return;
         }
+
         LightGroup_Clear(group);
         PointLightGroup_Clear(group);
         Map_FreeArea(map_areas[other]);
         map_areas[other] = 0;
+
         return;
     }
+
     state = Map_StreamGetResult(&info);
     if (info.area_id != -1) {
         if (info.area_id == link->id) {
@@ -93,6 +104,7 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
                                 fog->color.w, fog->intensity, fog->exponent);
                     }
                 }
+
                 area_b = *map_areas[other];
                 sceVu0CopyVector(&offset_b, &area_b->offset);
                 PointLightGroup_Clear(group);
@@ -129,10 +141,12 @@ void Map_FreeArea(MapObjArea **handle) {
     if (handle == NULL || (area = *handle) == NULL) {
         return;
     }
+
     res = area->res;
     if (player_map_area == handle) {
         player_map_area = NULL;
     }
+
     if (area->flags.b & 1) {
         Map_ResetArea(*handle);
         for (i = 0; i < area->entry_count; i++) {
@@ -140,47 +154,57 @@ void Map_FreeArea(MapObjArea **handle) {
             if (state->sfx) {
                 Sfx_Release(state->sfx);
             }
+
             Mdl_DestroyInstance(map_mdl_pool, state->model);
             if (state->alternate_model) {
                 Mdl_DestroyInstance(map_mdl_pool, state->alternate_model);
             }
         }
+
         for (i = 0; i < area->enemy_count; i++) {
             Enemy_Destroy(area->enemies[i]);
         }
+
         for (i = 0; i < area->spawn_count; i++) {
             if (area->spawn_states[i].enemy) {
                 Enemy_Destroy(area->spawn_states[i].enemy);
             }
         }
+
         ItemObj_FreeOwned(handle);
         for (i = 0; i < area->sfx_count; i++) {
             if (area->sfx_slots[i].effect) {
                 Sfx_Release(area->sfx_slots[i].effect);
             }
         }
+
         Sfx_FreeStam(area->sfx_list, 0x20);
         for (i = 0; i < area->ltp_count; i++) {
             Glow_Release(area->glows[i]);
         }
+
         Mdl_ReleaseTexAnims(res);
         if ((*res)->has_tex_dict) {
             Tex_ReleaseList((*res)->file);
         }
+
         Mdl_DestroyInstance(map_mdl_pool, area->part_states->model);
         if (area->script) {
             Pool_Free(map_area_pool, area->script);
         }
+
         Pool_Free(map_area_pool, area->work);
     } else if (res) {
         Mdl_ReleaseTexAnims(res);
         if ((*res)->has_tex_dict) {
             Tex_ReleaseList((*res)->file);
         }
+
         Mdl_Free(map_mdl_pool, res);
     } else if (area->file) {
         Pool_Free(map_area_pool, area->file);
     }
+
     Pool_Free(map_area_pool, handle);
 }
 
@@ -191,6 +215,7 @@ void Map_FreeAll(void) {
     if (stream.area) {
         Map_FreeArea(stream.area);
     }
+
     Map_StreamFlush();
     if (map_areas[0]) {
         PointLightGroup_Clear(0);
@@ -198,12 +223,14 @@ void Map_FreeAll(void) {
         Map_FreeArea(map_areas[0]);
         map_areas[0] = 0;
     }
+
     if (map_areas[1]) {
         PointLightGroup_Clear(1);
         LightGroup_Clear(1);
         Map_FreeArea(map_areas[1]);
         map_areas[1] = 0;
     }
+
     SndEmit_KillAll();
     player_area_id = 0;
     MapSe_Flush();
@@ -235,6 +262,7 @@ void Map_BuildNodeMatrix(Mtx *m, MapTransform *t) {
         rot[k] = 0.00024414062f * t->rot[k];
         scl[k] = 0.00024414062f * u2f(t->scale[k]);
     }
+
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
@@ -264,15 +292,18 @@ void Map_SpawnSfx(MapObjArea *area) {
                     entry->b0, entry->b1, entry->b2);
             slot->loaded = 0;
         }
+
         if (entry->b0) {
             slot->manual_visibility = 1;
         }
+
         if (slot->effect) {
             for (k = 0; k < 3; k++) {
                 pos[k] = (&entry->pos[0])[k];
                 rot[k] = 0.00024414062f * (&entry->rot[0])[k];
                 scl[k] = 0.00024414062f * u2f((&entry->scale[0])[k]);
             }
+
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
@@ -304,6 +335,7 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
             state->object = ItemObj_SpawnFromSource(handle, item, i, &offset);
         }
     }
+
     for (i = 0; i < 0x10; i++) {
         thrown_id = MapState_GetObjectPos(area->id, i, &pos, &rot);
         if (thrown_id > 0 && Inventory_CanObtain((s16)thrown_id, 0) != 0) {
@@ -344,6 +376,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
     if (root->tag != CHUNK_ID('S', 'T', 'A', 'M')) {
         return NULL;
     }
+
     section = (StamChunk *)((u8 *)root + root->child_offset);
     for (i = 0; i < root->child_count;
             section = (StamChunk *)((u8 *)section + section->size), i++) {
@@ -405,6 +438,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
                     if (data->size == 0) {
                         area->scr_offset = 0;
                     }
+
                     break;
                 case CHUNK_ID('S', 'Y', 'S', 'a'): {
                     MapSys *sys;
@@ -414,6 +448,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
                     if (sys->cull_far == 0) {
                         sys->cull_far = 3000;
                     }
+
                     break;
                 }
                 case CHUNK_ID('R', 'O', 'U', 'T'):
@@ -421,10 +456,12 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
                     if (data->size == 0) {
                         area->rout_offset = 0;
                     }
+
                     break;
                 }
             }
         }
+
         if (section->tag == CHUNK_TAG("STEM")) {
             StamChunk *chunk;
 
@@ -441,6 +478,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
                 }
             }
         }
+
         if (section->tag == CHUNK_TAG("STOI")) {
             StamChunk *chunk;
 
@@ -462,5 +500,6 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
             }
         }
     }
+
     return objects;
 }

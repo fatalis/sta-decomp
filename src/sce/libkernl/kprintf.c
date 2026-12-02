@@ -7,7 +7,9 @@ int kputchar(int c) {
     do {
         base = 0x10000000;
     } while (*(volatile unsigned int *)(base | 0xF130) & 0x8000);
+
     *(unsigned char *)(base | 0xF180) = c;
+
     return c;
 }
 
@@ -25,6 +27,7 @@ void deci2Putchar(int c) {
         deci2_line[0x7F] = 0;
         kputs(deci2_line);
     }
+
     n = deci2_count;
     if (c == 0xA) {
         deci2_count = 0;
@@ -58,9 +61,11 @@ int ftoi(unsigned long long a) {
     if (e < -53) {
         return 0;
     }
+
     if (e >= 13) {
         return 9999;
     }
+
     m = (m << 12) >> 12;
     m |= (unsigned long long)1 << 52;
     if (e < 0) {
@@ -77,6 +82,7 @@ int ftoi(unsigned long long a) {
     } else {
         m <<= e;
     }
+
     return (int)m;
 }
 
@@ -89,6 +95,7 @@ void printfloat(double v) {
         v = zero - v;
         putchar_fn('-');
     }
+
     if (v < 0.1) {
         while (v < 0.1) {
             v *= 10.0;
@@ -100,6 +107,7 @@ void printfloat(double v) {
             e++;
         }
     }
+
     v *= 1000000.0;
     n = ftoi(v);
     kprintf("0.%d", n);
@@ -147,10 +155,12 @@ next:
                         if (n >= 32) {
                             n = 31;
                         }
+
                         s = p + 2;
                     } else {
                         s = p + 1;
                     }
+
                     pad = &buf[31 - n];
                     if (n > 0) {
                         p = s + 1;
@@ -160,11 +170,14 @@ fill:
                         if (n > 0) {
                             goto fill;
                         }
+
                         goto next;
                     }
+
                     p = s + 1;
                     goto next;
                 }
+
                 p++;
                 goto next;
             case 'l':
@@ -186,6 +199,7 @@ fill:
                     ap += 8;
                     uval = *(unsigned int *)(ap - 8);
                 }
+
                 s = &buf[31];
                 *s = 0;
                 if (uval == 0) {
@@ -198,12 +212,15 @@ fill:
                         uval >>= 3;
                     } while (uval != 0);
                 }
+
                 if (pad != 0 && pad < s) {
                     s = pad;
                 }
+
                 while (*s) {
                     (*putchar_fn)(*s++);
                 }
+
                 break;
             case 'x':
                 if (sz == 'l') {
@@ -216,6 +233,7 @@ fill:
                     ap += 8;
                     uval = *(unsigned int *)(ap - 8);
                 }
+
                 s = &buf[31];
                 *s = 0;
                 if (uval == 0) {
@@ -230,15 +248,19 @@ fill:
                         } else {
                             *--s = d + 'a' - 10;
                         }
+
                         uval >>= 4;
                     } while (uval != 0);
                 }
+
                 if (pad != 0 && pad < s) {
                     s = pad;
                 }
+
                 while (*s) {
                     (*putchar_fn)(*s++);
                 }
+
                 break;
             case 'd':
                 if (sz == 'l') {
@@ -251,6 +273,7 @@ fill:
                     ap += 8;
                     val = *(int *)(ap - 8);
                 }
+
                 s = &buf[31];
                 *s = 0;
                 if (val == 0) {
@@ -261,18 +284,23 @@ fill:
                         val = -val;
                         (*putchar_fn)('-');
                     }
+
                     while (val != 0) {
                         *--s = val % 10 + '0';
                         val /= 10;
                     }
+
                     p++;
                 }
+
                 if (pad != 0 && pad < s) {
                     s = pad;
                 }
+
                 while (*s) {
                     (*putchar_fn)(*s++);
                 }
+
                 break;
             case 'u':
                 if (sz == 'l') {
@@ -285,6 +313,7 @@ fill:
                     ap += 8;
                     uval = *(unsigned int *)(ap - 8);
                 }
+
                 s = &buf[31];
                 *s = 0;
                 if (uval == 0) {
@@ -297,12 +326,15 @@ fill:
                         uval /= 10;
                     }
                 }
+
                 if (pad != 0 && pad < s) {
                     s = pad;
                 }
+
                 while (*s) {
                     (*putchar_fn)(*s++);
                 }
+
                 break;
             case 'e':
             case 'f': {
@@ -320,6 +352,7 @@ fill:
                 } else {
                     printfloat(x);
                 }
+
                 goto skip;
             }
             case 's':
@@ -339,6 +372,7 @@ fill:
                         q++;
                     }
                 }
+
                 goto skip;
             case 'c':
                 ap += 8;
@@ -354,8 +388,10 @@ fill:
 skip:
             p++;
         }
+
         s = p;
     }
+
     if (intr) {
         EIntr();
     }

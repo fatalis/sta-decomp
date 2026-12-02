@@ -53,6 +53,7 @@ int sceSifGetSreg(int reg) {
 
 int sceSifSetSreg(int reg, int val) {
     cmdSreg[reg] = val;
+
     return val;
 }
 
@@ -69,8 +70,10 @@ void sceSifInitCmd(void) {
     DIntr();
     if (cmd_inited != 0) {
         EIntr();
+
         return;
     }
+
     cmd_inited = 1;
     cmdData.sendbuf = (int)cmdSendBuf | 0x20000000;
     cmdData.ackbuf = (int)cmdAckBuf | 0x20000000;
@@ -88,9 +91,11 @@ void sceSifInitCmd(void) {
         h->data = 0;
         h++;
     }
+
     for (i = 0; i < 32; i++) {
         cmdSreg[i] = 0;
     }
+
     (sysCmdTable)[0].func = _change_addr;
     (sysCmdTable)[0].data = &cmdData;
     (sysCmdTable)[1].func = _set_sreg;
@@ -100,20 +105,25 @@ void sceSifInitCmd(void) {
     if (*D_STAT & 0x20) {
         *D_STAT = 0x20;
     }
+
     if ((*D5_CHCR & 0x100) == 0) {
         sceSifSetDChain();
     }
+
     cmdDmacId = AddDmacHandler(5, _sceSifCmdIntrHdlr, 0);
     EnableDmac(5);
     cmdData.iopbuf = sceSifGetReg(0x80000000);
     if (cmdData.iopbuf != 0) {
         cmdInitPkt[4] = (int)cmdSendBuf;
         sceSifSendCmd(0x80000000, cmdInitPkt, 0x14, 0, 0, 0);
+
         return;
     }
+
     while ((sceSifGetReg(4) & 0x20000) == 0) {
         ;
     }
+
     cmdData.iopbuf = sceSifGetReg(2);
     sceSifSetReg(0x80000000, cmdData.iopbuf);
     sceSifSetReg(0x80000001, (int)&cmdData);
@@ -133,6 +143,7 @@ sceSifCmdData *sceSifSetCmdBuffer(sceSifCmdData *tbl, int n) {
 
     cmdData.usrtbl = tbl;
     cmdData.nusr = n;
+
     return old;
 }
 
@@ -141,6 +152,7 @@ sceSifCmdData *sceSifSetSysCmdBuffer(sceSifCmdData *tbl, int n) {
 
     cmdData.systbl = tbl;
     cmdData.nsys = n;
+
     return old;
 }
 
@@ -153,6 +165,7 @@ void sceSifAddCmdHandler(int cid, void (*func)(), void *data) {
     if (cid >= 0) {
         goto pos;
     }
+
     cid = (int)cmdData.systbl;
     goto done;
 pos:
@@ -172,6 +185,7 @@ void sceSifRemoveCmdHandler(int cid) {
     } else {
         cid = (int)cmdData.usrtbl;
     }
+
     off += cid;
     ((sceSifCmdData *)off)->func = 0;
 }
@@ -184,6 +198,7 @@ int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *d
     if (pktsize < 16 || pktsize > 112) {
         return 0;
     }
+
     header = pkt;
     count = 0;
     if (size > 0) {
@@ -201,6 +216,7 @@ int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *d
         header->dsize = 0;
         header->dest = 0;
     }
+
     dmat[count].src = (unsigned int)pkt;
     dmat[count].dest = cmdData.iopbuf;
     dmat[count].size = pktsize;
@@ -212,6 +228,7 @@ int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *d
     if (mode & 1) {
         return isceSifSetDma(dmat, count);
     }
+
     return sceSifSetDma(dmat, count);
 }
 

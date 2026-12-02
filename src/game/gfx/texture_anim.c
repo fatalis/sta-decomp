@@ -38,9 +38,11 @@ void Gfx_InitGifTagTables(void) {
                                 if (abe_in) {
                                     aa1 = 0;
                                 }
+
                                 if (aa1) {
                                     abe = 1;
                                 }
+
                                 prim = SET_PRIM(4, iip, tme, fge, abe, aa1, 0, 0, 0);
                                 giftag.d[0] = SET_TAG(i, 1, 1, prim, 0, 3);
                                 mdl_giftags[(i << 5) | (iip << 4) | (tme << 3) | (fge << 2) |
@@ -54,11 +56,13 @@ void Gfx_InitGifTagTables(void) {
                     }
                 }
             }
+
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25C, 0, 3);
             mdl_light_tex_giftags[i][0] = giftag;
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25D, 0, 3);
             mdl_light_tex_giftags[i][1] = giftag;
         }
+
         tex_anim_tables_ready = 1;
         vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
@@ -85,6 +89,7 @@ void TexAnim_DrawFrame(TexAnim *anim, s32 layer, TexAnimFrame *frame, TexAnimLay
     } else {
         rect.blend = 1;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, alpha);
     GsPkt_SetReg(0x49, pabe);
@@ -194,12 +199,15 @@ void TexAnim_Update(void) {
             if (uv[0] > fw) {
                 uv[0] = uv[0] - TexAnim_Mul((s32)(uv[0] / fw), fw);
             }
+
             if (uv[1] > fh) {
                 uv[1] = uv[1] - TexAnim_Mul((s32)(uv[1] / fh), fh);
             }
+
             if (uv[0] < 0.0f) {
                 uv[0] = uv[0] - TexAnim_Mul((s32)(uv[0] / fw) - 1, fw);
             }
+
             if (uv[1] < 0.0f) {
                 uv[1] = uv[1] - TexAnim_Mul((s32)(uv[1] / fh) - 1, fh);
             }
@@ -220,6 +228,7 @@ void TexAnim_Build(TexAnim *anim, s32 find_tex) {
             lay->height = 1 << lay->texture->tex0.TH;
             lay->width = 1 << lay->texture->tex0.TW;
         }
+
         lay->u = 16.0f * (frame->u * (f32)lay->width);
         lay->v = 16.0f * (frame->v * (f32)lay->height);
         lay->scroll_u = 1.0f;
@@ -232,6 +241,7 @@ void TexAnim_Build(TexAnim *anim, s32 find_tex) {
         if (frame->wave_u != 0 || frame->wave_v != 0) {
             lay->wave = 1;
         }
+
         if (i == 0) {
             Texture *tex = lay->texture;
             s32 h = 1 << tex->tex0.TH;
@@ -258,6 +268,7 @@ static inline TexAnim *TexAnim_FindInline(s32 id) {
             return e;
         }
     }
+
     return NULL;
 }
 
@@ -267,6 +278,7 @@ void TexAnim_SetScroll(s32 id, s32 layer, f32 scroll_u, f32 scroll_v) {
     if (layer < 0 || layer >= 8) {
         return;
     }
+
     anim = TexAnim_FindInline(id);
     if (anim != NULL) {
         anim->layers[layer].scroll_u = scroll_u;
@@ -296,6 +308,7 @@ static inline TexAnim *TexAnim_FindInFile(s32 id, MemPoolBlock *file) {
             }
         }
     }
+
     return NULL;
 }
 
@@ -305,8 +318,10 @@ void TexAnim_Release(s32 id, MemPoolBlock *file) {
 
     if (e->ref >= 2) {
         e->ref--;
+
         return;
     }
+
     if (e->ref == 1) {
         tex_anim_state.count--;
         e->ref = 0;
@@ -329,6 +344,7 @@ static inline TexAnim *TexAnim_FindFree(void) {
             return e;
         }
     }
+
     return NULL;
 }
 
@@ -337,14 +353,17 @@ void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, MemPoolBlock *file) {
 
     if (e != NULL) {
         e->ref++;
+
         return;
     }
+
     e = TexAnim_FindFree();
     e->id = id;
     e->ref = 1;
     if (n >= 8) {
         n = 8;
     }
+
     e->count = n;
     e->file = file;
     memcpy(e->frames, src, n * sizeof(TexAnimFrame));
@@ -382,6 +401,7 @@ void TexAnim_DrawAll(void) {
             e->texture = Tex_Resident(e->size, &e->tex0, &e->tex1);
         }
     }
+
     GsPkt_CloseChain();
     for (i = 0; i < 4; i++) {
         e = &tex_anim_state.anims[i];
@@ -389,6 +409,7 @@ void TexAnim_DrawAll(void) {
             TexAnim_Draw(e);
         }
     }
+
     Tex_FlushAll();
     GsPkt_EndLayer();
 }

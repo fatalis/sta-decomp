@@ -11,8 +11,10 @@ static inline s32 LoadMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
         ev->modal = 1;
         load_card_menu.unk_4 = 0;
         load_card_menu.step = 0;
+
         return 1;
     }
+
     return 0;
 }
 
@@ -29,6 +31,7 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
     if (LoadMenu_CheckRemovedInline(ev, kind)) {
         return;
     }
+
     switch (load_card_menu.step) {
     case 0:
         if (SaveSys_StartScan(0, 0) == 0) {
@@ -36,12 +39,14 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
             memset(Save_GetSlotInfo(0), 0, 8);
             load_card_menu.step++;
         }
+
         break;
     case 1:
         SaveSys_GetRequest(&status);
         if (status == 0) {
             load_card_menu.step++;
         }
+
         LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 2:
@@ -69,15 +74,18 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
             load_card_menu.unk_4 = 0;
             load_card_menu.step = 0;
         }
+
         break;
     case 3:
         do {
             SaveSys_Update();
             SaveSys_GetRequest(&status);
         } while (status == 2);
+
         if (status == 0) {
             load_card_menu.step++;
         }
+
         LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 4:
@@ -92,15 +100,18 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
             load_card_menu.step++;
             load_card_menu.step++;
         }
+
         break;
     case 5:
         do {
             SaveSys_Update();
             SaveSys_GetRequest(&status);
         } while (status == 2);
+
         if (status == 0) {
             load_card_menu.step++;
         }
+
         LoadMenu_CheckRemovedInline(ev, status);
         break;
     case 6:
@@ -117,6 +128,7 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
         if (ev->event == 0x1E) {
             load_card_menu.step = 0;
         }
+
         break;
     }
 }

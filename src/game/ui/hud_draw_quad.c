@@ -24,5 +24,6 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 col, s32 blend, Texture *t
         rect.textured = 1;
         Tex_Bind(tex);
     }
+
     Draw_Sprite(&rect);
 }

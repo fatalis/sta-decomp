@@ -59,6 +59,7 @@ int sceMcInit(void) {
         sema.option = 0;
         mcSema = CreateSema(&sema);
     }
+
     sceMcSync(0, 0, 0);
     WaitSema(mcSema);
     sceSifInitRpc(0);
@@ -68,30 +69,39 @@ int sceMcInit(void) {
             for (;;) {
             }
         }
+
         cd = &mcClient;
         if (cd->serve != 0) {
             break;
         }
+
         for (i = 0x100000; i != 0; i--) {
         }
     }
+
     dev = &mcClient;
     r = sceSifCallRpc(dev, 0xFE, 0, mcCmd, 0x30, mcRdata, 0xC, 0, 0);
     SignalSema(mcSema);
     if (r < 0) {
         dev->serve = 0;
+
         return r - 0x64;
     }
+
     if (((int *)mcRdata)[1] < 0x20A) {
         scePrintf("libmc: too old release of mcserv.irx\n");
         dev->serve = 0;
+
         return -0x78;
     }
+
     if (((int *)mcRdata)[2] < 0x20E) {
         scePrintf("libmc: too old release of mcman.irx\n");
         dev->serve = 0;
+
         return -0x79;
     }
+
     return *(int *)mcRdata;
 }
 
@@ -100,6 +110,7 @@ int sceMcEnd(void) {
         DeleteSema(mcSema);
         mcSema = -1;
     }
+
     return 1;
 }
 
@@ -107,6 +118,7 @@ void *_lmcGetClientPtr(int *rdata, int *func) {
     rdata[0] = (int)mcRdata;
     func[0] = (int)&mcFunc;
     *(int *)(mcRdata + 0x3C) = mcSema;
+
     return &mcClient;
 }
 
@@ -118,22 +130,27 @@ int sceMcChangeThreadPriority(int arg) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     blk = mcCmd;
     *(int *)(blk + 0x14) = arg;
     r = sceSifCallRpc(dev, 0x14, 1, blk, 0x30, mcRdata, 4, 0, 0);
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x14;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -145,19 +162,25 @@ int sceMcGetSlotMax(int arg) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     blk = mcCmd;
     *(int *)(blk + 4) = arg;
     r = sceSifCallRpc(dev, 0x15, 0, blk, 0x30, mcRdata, 4, 0, 0);
     if (r != 0) {
         SignalSema(mcSema);
+
         return r;
     }
+
     SignalSema(mcSema);
+
     return *(int *)mcRdata;
 }
 
@@ -168,19 +191,25 @@ int sceMcOpen(int port, int slot, char *name, int flags) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     strncpy(mcName.name, name, 0x3FF);
@@ -192,11 +221,13 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 2;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -206,6 +237,7 @@ int sceMcMkdir(int port, int slot, char *name) {
     if (ret == 0) {
         mcFunc = 0xB;
     }
+
     return ret;
 }
 
@@ -216,21 +248,26 @@ int sceMcClose(int arg) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     *(int *)mcCmd = arg;
     r = sceSifCallRpc(dev, 0x3, 1, mcCmd, 0x30, mcRdata, 4, 0, 0);
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x3;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -241,11 +278,14 @@ int sceMcSeek(int fd, int offset, int origin) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     *(int *)mcCmd = fd;
     *(int *)(mcCmd + 0x10) = offset;
     *(int *)(mcCmd + 0x14) = origin;
@@ -253,11 +293,13 @@ int sceMcSeek(int fd, int offset, int origin) {
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 4;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -282,6 +324,7 @@ void mceIntrReadFixAlign(void *arg) {
             *d++ = p->b0[i];
         }
     }
+
     if (p->n1 != 0) {
         d = p->d1;
         for (i = 0; i < p->n1; i++) {
@@ -314,11 +357,14 @@ int sceMcRead(int fd, void *buf, int len) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     *(int *)mcCmd = fd;
     ((McCmd *)mcCmd)->recv = mcRecv;
     ((McCmd *)mcCmd)->addr = buf;
@@ -329,11 +375,13 @@ int sceMcRead(int fd, void *buf, int len) {
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 5;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -346,11 +394,14 @@ int sceMcWrite(int fd, void *buf, int len) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     ((McCmd *)mcCmd)->fd = fd;
     if (len < 0x11) {
         ((McCmd *)mcCmd)->headLen = len;
@@ -362,19 +413,23 @@ int sceMcWrite(int fd, void *buf, int len) {
         ((McCmd *)mcCmd)->size = len - n;
         ((McCmd *)mcCmd)->addr = (char *)buf + n;
     }
+
     for (i = 0; i < ((McCmd *)mcCmd)->headLen; i++) {
         ((McCmd *)mcCmd)->head[i] = ((char *)buf)[i];
     }
+
     FlushCache(0);
     r = sceSifCallRpc(&mcClient, 6, 1, mcCmd, 0x30, mcRdata, 4, 0, 0);
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 6;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -395,29 +450,36 @@ int sceMcSync(int mode, int *cmd, int *result) {
     if (mcFunc == 0) {
         return 0xFFFFFFFF;
     }
+
     r = sceSifCheckStatRpc(&mcClient);
     if (mode != 0) {
         goto L050;
     }
+
     if (r == 0) {
         goto L050;
     }
+
     while (sceSifCheckStatRpc(&mcClient) != 0) {
         mcDelayThread(0x3C);
     }
+
     r = 0;
 L050:
     r = (r == 0);
     if (cmd != 0) {
         *cmd = mcFunc;
     }
+
     if (r != 0) {
         mcFunc = 0;
         if (result != 0) {
             *result = *(int *)mcRdata;
         }
+
         SignalSema(mcSema);
     }
+
     return r;
 }
 
@@ -427,9 +489,11 @@ void mceGetInfoApdx(void *arg) {
     if (mcInfoType) {
         *mcInfoType = info[0];
     }
+
     if (mcInfoFree) {
         *mcInfoFree = info[1];
     }
+
     if (mcInfoFormat) {
         *mcInfoFormat = info[36];
     }
@@ -453,11 +517,14 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     ((McInfoCmd *)mcCmd)->port = port;
     ((McInfoCmd *)mcCmd)->slot = slot;
     ((McInfoCmd *)mcCmd)->result = mcRecv;
@@ -466,16 +533,19 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     } else {
         ((McInfoCmd *)mcCmd)->wantType = 0;
     }
+
     if (free != 0) {
         ((McInfoCmd *)mcCmd)->wantFree = 1;
     } else {
         ((McInfoCmd *)mcCmd)->wantFree = 0;
     }
+
     if (format != 0) {
         ((McInfoCmd *)mcCmd)->wantFormat = 1;
     } else {
         ((McInfoCmd *)mcCmd)->wantFormat = 0;
     }
+
     mcInfoType = type;
     mcInfoFree = free;
     mcInfoFormat = format;
@@ -486,14 +556,17 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     } else {
         SignalSema(mcSema);
     }
+
     return r;
 }
 
 int sceMcUdCheckNewCard(void) {
     if (sceSifCallRpc(&mcClient, 0x35, 0, mcCmd, 0x30, mcRdata, 4, 0, 0) != 0) {
         scePrintf("sceMcUdCheckNewCard RPC faild\n");
+
         return -1;
     }
+
     return *(int *)mcRdata;
 }
 
@@ -504,19 +577,25 @@ int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, sceMcTblGet
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     mcName.port = port;
@@ -529,15 +608,18 @@ ok:
     if (nblk >= 0) {
         sceSifWriteBackDCache(table, nblk * 64);
     }
+
     r = sceSifCallRpc(dev, 0xD, 1, &mcName, 0x414, mcRdata, 4, 0, 0);
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0xD;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -551,6 +633,7 @@ void mceStorePwd(void *arg) {
         } else {
             n = 0x3FF;
         }
+
         memcpy(pwd, (char *)((int)mcPwd | 0x20000000), n);
         pwd[n] = 0;
     }
@@ -563,19 +646,25 @@ int sceMcChdir(int port, int slot, char *name, char *pwd) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     mcName.port = port;
@@ -588,11 +677,13 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0xC;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -604,11 +695,14 @@ int sceMcFormat(int port, int slot) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     blk = mcCmd;
     *(int *)(blk + 4) = port;
     *(int *)(blk + 8) = slot;
@@ -616,11 +710,13 @@ int sceMcFormat(int port, int slot) {
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x10;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -631,19 +727,25 @@ int sceMcDelete(int port, int slot, char *name) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     strncpy(mcName.name, name, 0x3FF);
@@ -655,11 +757,13 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0xF;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -670,21 +774,26 @@ int sceMcFlush(int arg) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     *(int *)mcCmd = arg;
     r = sceSifCallRpc(dev, 0xA, 1, mcCmd, 0x30, mcRdata, 4, 0, 0);
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0xA;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -695,19 +804,25 @@ int sceMcSetFileInfo(int port, int slot, char *name, void *src, int flags) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     flags &= 7;
@@ -723,11 +838,13 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0xE;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -738,22 +855,29 @@ int sceMcRename(int port, int slot, char *name, char *newname) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name == 0) {
         goto badname;
     }
+
     if (newname != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     mcName.port = port;
@@ -769,11 +893,13 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x13;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -785,11 +911,14 @@ int sceMcUnformat(int port, int slot) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     blk = mcCmd;
     *(int *)(blk + 4) = port;
     *(int *)(blk + 8) = slot;
@@ -797,11 +926,13 @@ int sceMcUnformat(int port, int slot) {
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x11;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }
 
@@ -812,19 +943,25 @@ int sceMcGetEntSpace(int port, int slot, char *name) {
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
+
     dev = &mcClient;
     if (dev->serve == 0) {
         SignalSema(mcSema);
+
         return -0x64;
     }
+
     if (name == 0) {
         goto badname;
     }
+
     if (*name != 0) {
         goto ok;
     }
+
 badname:
     SignalSema(mcSema);
+
     return -0xD2;
 ok:
     mcName.port = port;
@@ -835,10 +972,12 @@ ok:
     if (r != 0) {
         goto unlock;
     }
+
     mcFunc = 0x12;
     goto done;
 unlock:
     SignalSema(mcSema);
 done:
+
     return r;
 }

@@ -47,8 +47,10 @@ long long _type2id(int type, int ch) {
             sh = 32;
             break;
         }
+
         id = streamDesc[type].id | ((long long)ch << sh);
     }
+
     return id;
 }
 
@@ -69,6 +71,7 @@ int _id2type(int *type, int *num, unsigned long long id) {
                 *num = id & 0xFFFF;
                 found = 1;
             }
+
             break;
         case 0xFFFF000000ULL:
             switch (p->id) {
@@ -88,11 +91,13 @@ int _id2type(int *type, int *num, unsigned long long id) {
                 k = 0;
                 break;
             }
+
             if (m == p->id) {
                 *type = i;
                 *num = (id >> 24) & k;
                 found = 1;
             }
+
             break;
         case 0xFF00000000ULL:
             if (p->id == 0xE000000000ULL) {
@@ -105,15 +110,19 @@ int _id2type(int *type, int *num, unsigned long long id) {
                 m = id & m;
                 k = 0;
             }
+
             if (m == p->id) {
                 *type = i;
                 *num = (id >> 32) & k;
                 found = 1;
             }
+
             break;
         }
+
         p++;
     }
+
     return found;
 }
 
@@ -193,16 +202,20 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, void *ring, int ringSi
                 func = tbl[i].func;
                 arg = tbl[i].arg;
             }
+
             if (func != 0) {
                 break;
             }
+
             i++;
         } while (i < p->nStrCb);
     }
+
     do {
         if (_sysbitNext(bs, 32) == 0x1BA) {
             _pack_header(bs, &pkt->pack);
         }
+
         while (_sysbitNext(bs, 24) == 1 && _sysbitNext(bs, 32) != 0x1BA &&
                 _sysbitNext(bs, 32) != 0x1B9 && *(unsigned long long *)(bs + 6) < size * 8 &&
                 cont != 0) {
@@ -210,6 +223,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, void *ring, int ringSi
             if (*(unsigned long long *)(bs + 6) > size * 8) {
                 continue;
             }
+
             for (i = 0; i < p->nStrCb; i++) {
                 if (tbl[i].id == (pkt->pes.id & tbl[i].mask)) {
                     rec.type = MPEG_CB_STR;
@@ -222,6 +236,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, void *ring, int ringSi
                     break;
                 }
             }
+
             if (i == p->nStrCb && func != 0) {
                 rec.type = MPEG_CB_STR;
                 rec.header = (unsigned char *)_sysbitPtr(bs, pkt->pes.startpos);
@@ -231,14 +246,17 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, void *ring, int ringSi
                 rec.dts = pkt->pes.dts;
                 cont = func(mp, &rec, arg);
             }
+
             if (cont != 0) {
                 ret = (int)(*(unsigned long long *)(bs + 6) >> 3);
             }
         }
+
         if (size * 8 < *(unsigned long long *)(bs + 6)) {
             break;
         }
     } while (_sysbitNext(bs, 32) == 0x1BA);
+
     return ret;
 }
 
@@ -260,6 +278,7 @@ int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, v
             break;
         }
     }
+
     if (i < 0x40) {
         p->nStrCb = n + 1;
         tbl[i].id = id;
@@ -267,6 +286,7 @@ int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, v
         tbl[i].func = func;
         tbl[i].mask = streamDesc[type].mask;
     }
+
     return ret;
 }
 
@@ -292,16 +312,19 @@ int _pack_header(int *bs, PackHeader *pkt) {
     for (i = 0; i < n; i++) {
         _sysbitGet(bs, 0x8);
     }
+
     last = _sysbitNext(bs, 0x20);
     if (last != 0x1BB) {
         goto unset;
     }
+
     pkt->hasSysHdr = 1;
     _system_header(bs, pkt);
     goto end;
 unset:
     pkt->hasSysHdr = 0;
 end:
+
     return 1;
 }
 
@@ -311,6 +334,7 @@ int _system_header(int *bs, PackHeader *pkt) {
     while (_sysbitNext(bs, 1) == 1) {
         _sysbitGet(bs, 0x18);
     }
+
     return 1;
 }
 
@@ -377,6 +401,7 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
             low = (a << 30) | (b << 15) | c;
             pkt->pts = ((long long)((a >> 2) & 1) << 32) | low;
         }
+
         if (ptsdts == 3) {
             unsigned int a;
             int b;
@@ -393,12 +418,15 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
             low = (a << 30) | (b << 15) | c;
             pkt->dts = ((long long)((a >> 2) & 1) << 32) | low;
         }
+
         if (escr == 1) {
             _sysbitGet(bs, 0x30);
         }
+
         if (flags != 0) {
             _sysbitGet(bs, headerBits[flags]);
         }
+
         if (ext == 1) {
             int priv;
             int pack;
@@ -419,16 +447,21 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
                 _sysbitGet(bs, 0x30);
                 _sysbitGet(bs, 0x20);
             }
+
             if (pack == 1) {
                 _Error(p, "pack_header_field_flag needs to be '0' in PS\n");
+
                 return 0;
             }
+
             if (seq == 1) {
                 _sysbitGet(bs, 0x10);
             }
+
             if (pstd == 1) {
                 _sysbitGet(bs, 0x10);
             }
+
             if (ext2 == 1) {
                 _sysbitMarker(bs);
                 cnt = _sysbitGet(bs, 7);
@@ -437,10 +470,12 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
                 }
             }
         }
+
         n = hdrlen - (int)((*(long long *)(bs + 6) - base) >> 3);
         if (n != 0) {
             _sysbitJump(bs, n);
         }
+
         len = pkt->length - hdrlen;
         n = len - 3;
         pkt->datalen = n;
@@ -449,6 +484,7 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
             pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 0x20);
             n = len - 7;
         }
+
         if (n != 0) {
             _sysbitJump(bs, n);
         }
@@ -460,6 +496,7 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
             len = len - 4;
             pkt->id = pkt->id | (unsigned int)_sysbitGet(bs, 0x20);
         }
+
         if (len != 0) {
             _sysbitJump(bs, len);
         }
@@ -469,5 +506,6 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
             _sysbitJump(bs, n);
         }
     }
+
     return 1;
 }

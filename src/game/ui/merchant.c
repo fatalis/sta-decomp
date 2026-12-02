@@ -15,6 +15,7 @@ void Merchant_Draw(MenuEvent *ev) {
     if (!(merchant_frame_slide <= -2.49f)) {
         Merchant_DrawStatus(ev, merchant_frame_slide);
     }
+
     if (ev->menu == 0x1F) {
         merchant_frame_slide = Approachf(merchant_frame_slide, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
@@ -41,6 +42,7 @@ static void Merchant_DrawStatus(MenuEvent *ev, f32 slide) {
     } else {
         return;
     }
+
     Menu_DrawStatRing(slide, stats, attack, 0, 0);
     Menu_DrawHpMpRing(slide, pd);
     Menu_SetHpMpDiff(0, 0);
@@ -109,12 +111,15 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         Shop_ClearNewMarks();
         Snd_PlaySe(0x65, ev->se_volume);
     }
+
     if (UiAnim_SetTarget(0, 0, merchant_cursor[0]) != 0) {
         if (merchant_cursor[0] != cursor) {
             Snd_PlaySe(0x66, ev->se_volume);
         }
+
         merchant_cursor[0] = cursor;
     }
+
     ev->buttons = 0;
 }
 
@@ -137,6 +142,7 @@ s32 Merchant_GetLabel(s32 i) {
     if (i < 0 || i > 4) {
         return 0;
     }
+
     return merchant_menu_labels[i];
 }
 

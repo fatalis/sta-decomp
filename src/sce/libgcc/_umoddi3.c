@@ -344,6 +344,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 n1 = (n1 << bm) | (n0 >> (SI_TYPE_SIZE - bm));
                 n0 = n0 << bm;
             }
+
             udiv_qrnnd(q0, n0, n1, n0, d0);
             q1 = 0;
             /* Remainder in n0 >> bm.  */
@@ -353,6 +354,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             if (d0 == 0) {
                 d0 = 1 / d0; /* Divide intentionally by zero.  */
             }
+
             count_leading_zeros(bm, d0);
             if (bm == 0) {
                 /* From (n1 >= d0) /\ (the most significant bit of d0 is set),
@@ -374,11 +376,13 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 n0 = n0 << bm;
                 udiv_qrnnd(q1, n1, n2, n1, d0);
             }
+
             /* n1 != d0...  */
 
             udiv_qrnnd(q0, n0, n1, n0, d0);
             /* Remainder in n0 >> bm.  */
         }
+
         if (rp != 0) {
             rr.s.low = n0 >> bm;
             rr.s.high = 0;
@@ -415,6 +419,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 } else {
                     q0 = 0;
                 }
+
                 q1 = 0;
                 if (rp != 0) {
                     rr.s.low = n0;
@@ -438,6 +443,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                     q0--;
                     sub_ddmmss(m1, m0, m1, m0, d1, d0);
                 }
+
                 q1 = 0;
                 /* Remainder in (n1n0 - m1m0) >> bm.  */
                 if (rp != 0) {
@@ -449,8 +455,10 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             }
         }
     }
+
     ww.s.low = q0;
     ww.s.high = q1;
+
     return ww.ll;
 }
 
@@ -458,5 +466,6 @@ UDItype __umoddi3(UDItype u, UDItype v) {
     UDItype w;
 
     (void)__udivmoddi4(u, v, &w);
+
     return w;
 }

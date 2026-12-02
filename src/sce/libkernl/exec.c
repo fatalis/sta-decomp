@@ -14,6 +14,7 @@ static int kCopy(char *dst, char *src, unsigned int n) {
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
+
     return 0;
 }
 
@@ -47,6 +48,7 @@ static char *SetArg(const char *name, int argc, char **argv) {
             p += n;
         } while (argc != 0);
     }
+
     return ret;
 }
 
@@ -57,6 +59,7 @@ static void ResetTLB(void) {
 int ExecPS2(void *entry, void *gp, int argc, char **argv) {
     SetArg("", argc, argv);
     ResetTLB();
+
     return _ExecPS2(entry, gp, argc, (char **)(_kEntry3 + 4));
 }
 

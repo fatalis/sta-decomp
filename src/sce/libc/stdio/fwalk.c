@@ -13,5 +13,6 @@ int _fwalk(struct _reent *ptr, int (*function)()) {
             }
         }
     }
+
     return ret;
 }

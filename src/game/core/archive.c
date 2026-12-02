@@ -22,11 +22,13 @@ u32 File_HashName(const char *s) {
             }
         } while (n != 0);
     }
+
     while (*s) {
         h = (h >> 26) | (h << 6);
         h ^= toupper(*(u8 *)s);
         s++;
     }
+
     return h;
 }
 
@@ -54,6 +56,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
         buf_size = 0;
         break;
     }
+
     switch (file->flags & 1) {
     case 0:
         packed_size = file->entry->packed_size;
@@ -65,6 +68,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
         packed_size = 0;
         break;
     }
+
     switch (file->flags & 1) {
     case 0:
         size = file->entry->size;
@@ -76,6 +80,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
         size = 0;
         break;
     }
+
     done = 0;
     handle = Pool_Alloc(pool, buf_size);
     dst = *handle;
@@ -83,6 +88,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     if (file->compression != 0) {
         src = dst + ((buf_size - (packed_size + 1)) & ~0xF);
     }
+
     File_Read(file, src, packed_size, 1);
     Timer_GetTicks();
     while (done < size) {
@@ -97,6 +103,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
             if (size - done < len) {
                 len = size - done;
             }
+
             Lz_DecompressB(dst, src, step, len);
             break;
         case 2:
@@ -105,6 +112,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
             if (size - done < len) {
                 len = size - done;
             }
+
             Lz_Decompress(dst, src, step, len);
             break;
         default:
@@ -112,19 +120,23 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
             step = 0;
             break;
         }
+
         done += len;
         src += step;
         dst += len;
     }
+
     if (file->fd >= 0) {
         sceClose(file->fd);
         file->fd = -1;
     }
+
     file->size = 0;
     file->start = 0;
     if (size_out != NULL) {
         *size_out = size;
     }
+
     if (handle_out != NULL) {
         *(u8 ***)handle_out = handle;
     }

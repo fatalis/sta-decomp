@@ -31,14 +31,17 @@ float __ieee754_acosf(float x) {
     } else if (ix > 0x3f800000) { /* |x| >= 1 */
         return (x - x) / (x - x); /* acos(|x|>1) is NaN */
     }
+
     if (ix < 0x3f000000) { /* |x| < 0.5 */
         if (ix <= 0x23000000) {
             return pio2_hi + pio2_lo; /*if|x|<2**-57*/
         }
+
         z = x * x;
         p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
         q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
         r = p / q;
+
         return pio2_hi - (x - (pio2_lo - x * r));
     } else if (hx < 0) { /* x < -0.5 */
         z = (one + x) * (float)0.5;
@@ -47,6 +50,7 @@ float __ieee754_acosf(float x) {
         s = __ieee754_sqrtf(z);
         r = p / q;
         w = r * s - pio2_lo;
+
         return pi - (float)2.0 * (s + w);
     } else { /* x > 0.5 */
         int idf;
@@ -61,6 +65,7 @@ float __ieee754_acosf(float x) {
         q = one + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
         r = p / q;
         w = r * s + c;
+
         return (float)2.0 * (df + w);
     }
 }

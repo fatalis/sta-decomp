@@ -79,14 +79,17 @@ long long VSync2(void) {
     if (intr) {
         EIntr();
     }
+
     while ((*INTC_STAT & 4) == 0 && flag == 0) {
     }
+
     intr = DIntr();
     *INTC_STAT = 4;
     __asm__ volatile("sync");
     if (intr) {
         EIntr();
     }
+
     return val;
 }
 
@@ -96,10 +99,13 @@ int write(int fd, const void *buf, int size) {
             if (sceTtyInit() == 0) {
                 return -1;
             }
+
             tty_opened = 1;
         }
+
         return sceTtyWrite(buf, size);
     }
+
     return -1;
 }
 
@@ -109,15 +115,19 @@ int read(int fd, void *buf, int size) {
             if (sceTtyInit() == 0) {
                 return -1;
             }
+
             tty_opened = 1;
         }
+
         return sceTtyRead(buf, size);
     }
+
     return -1;
 }
 
 int open(void) {
     *(int *)__errno() = 5;
+
     return -1;
 }
 
@@ -201,6 +211,7 @@ int isatty(int fd) {
 int fstat(int fd, struct stat *st) {
     st->st_blksize = 0;
     st->st_mode = S_IFCHR;
+
     return 0;
 }
 
@@ -212,15 +223,18 @@ int kill(int pid, int sig) {
     if (pid == 1) {
         Exit(sig);
     }
+
     return 0;
 }
 
 int stat(void) {
     *(int *)__errno() = 5;
+
     return -1;
 }
 
 int unlink(void) {
     *(int *)__errno() = 5;
+
     return -1;
 }

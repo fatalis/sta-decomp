@@ -66,13 +66,16 @@ void Option_Draw(MenuEvent *ev) {
     } else {
         option_frame_slide += 0.25f * -option_frame_slide;
     }
+
     if (!(option_frame_slide <= 0.0f)) {
         option_frame_slide = 0.0f;
     }
+
     Menu_ShowSwingLists(4);
     if (option_menu.page == 1 || option_menu.page == 2 || option_menu.page == 3) {
         Menu_ShowSwingLists(8);
     }
+
     UiAnim_UpdateAll();
     switch (option_menu.page) {
     case 0:
@@ -85,6 +88,7 @@ void Option_Draw(MenuEvent *ev) {
             *(u32 *)&color = 0x80FFFFFF;
             Text_Draw(622.0f, 17.0f, Msg_GetText(option_menu.cursor + 0x28), 2, color, 1.0f);
         }
+
         break;
     case 1: {
         u32 i;
@@ -103,12 +107,14 @@ void Option_Draw(MenuEvent *ev) {
                 }
             }
         }
+
         if (option_menu.page != 5) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
             Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.sound_row + 0x32), 2, color, 1.0f);
         }
+
         break;
     }
     case 2: {
@@ -128,12 +134,14 @@ void Option_Draw(MenuEvent *ev) {
                 }
             }
         }
+
         if (option_menu.page != 5) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
             Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.screen_row + 0x3C), 2, color, 1.0f);
         }
+
         break;
     }
     case 3: {
@@ -153,6 +161,7 @@ void Option_Draw(MenuEvent *ev) {
                 }
             }
         }
+
         if (option_menu.page != 5) {
             UiColor color;
 
@@ -160,6 +169,7 @@ void Option_Draw(MenuEvent *ev) {
             Text_Draw(
                     622.0f, 17.0f, Msg_GetText(option_rows.controller_row + 0x46), 2, color, 1.0f);
         }
+
         break;
     }
     case 5:
@@ -168,6 +178,7 @@ void Option_Draw(MenuEvent *ev) {
         Ui_DrawScrollFrame(0, 1, 2, option_rows.controller_row);
         break;
     }
+
     Menu_DrawFrame(option_frame_slide, 1, 4 - option_first_setup, option_menu.cursor);
     Text_DrawGlyphs(0);
 }
@@ -188,6 +199,7 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
             Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawBg,
                     (s32)(0));
         }
+
         Text_DrawGlyphs(0);
         if (ev->menu == 6) {
             if (option_setup_dim_color.c.a < 0xC) {
@@ -201,6 +213,7 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
                 option_setup_dim_color.c.a = 0x60;
             }
         }
+
         Ui_DrawSpriteRotated(0, rect.f, uv.f, &option_setup_dim_color, 0.0f, 0);
         Ui_FlushSprites();
     }
@@ -249,6 +262,7 @@ void Option_Update(MenuEvent *ev) {
             } else {
                 ev->help = 0;
             }
+
             Option_UpdateMainMenu(ev);
             break;
         case 1:
@@ -275,8 +289,10 @@ void Option_Update(MenuEvent *ev) {
                     ev->buttons = 0;
                     ev->event = 0x1A;
                 }
+
                 UiAnim_SetVisible(0xD, 0, 0);
             }
+
             break;
         }
     }
@@ -290,6 +306,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
     if (option_menu.time <= 10.0f) {
         return;
     }
+
     buttons = ev->buttons;
     if (buttons & 0x2000) {
         Snd_StopAll();
@@ -304,6 +321,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
             if (volume > 0x7F) {
                 volume = 0x7F;
             }
+
             Snd_SetSeVolume(volume);
             Snd_QueuePortVolume();
         } else {
@@ -316,6 +334,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
         option_list_mode = 2;
         option_menu.page = 0;
     }
+
     UiAnim_SetTarget(0xD, 0, option_menu.cursor);
 }
 
@@ -333,6 +352,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
     } else {
         return;
     }
+
     if (UiAnim_IsDone(0xB)) {
         buttons = ev->buttons;
         switch (option_rows.controller_row) {
@@ -341,10 +361,12 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
                 option_edit.vibration = !option_edit.vibration;
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             if (ev->buttons & 0x80) {
                 option_edit.vibration = !option_edit.vibration;
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             break;
         case 1:
             if (buttons & 0x20) {
@@ -353,27 +375,34 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
                 } else {
                     option_edit.control_type = 0;
                 }
+
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             if (ev->buttons & 0x80) {
                 if (option_edit.control_type > 0) {
                     option_edit.control_type--;
                 } else {
                     option_edit.control_type = 5;
                 }
+
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             break;
         }
     }
+
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
             Snd_PlaySe(0x68, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
+
             return;
         }
     }
+
     buttons = ev->buttons;
     if (buttons & 0x10) {
         option_arrow_swing.angle = 0;
@@ -388,13 +417,17 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
         option_arrow_swing.dx = 0;
         ev->buttons &= ~0x40;
     }
+
     if (!UiAnim_SetTarget(0xB, 0, option_rows.controller_row)) {
         option_rows.controller_row = prev;
+
         return;
     }
+
     if (option_rows.controller_row != cur) {
         Snd_PlaySe(0x66, ev->se_volume);
     }
+
     option_rows.controller_row = (cur + 2) % 2;
     UiAnim_SetTarget(0xC, 0, option_rows.controller_row);
 }
@@ -413,6 +446,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     } else {
         return;
     }
+
     if (UiAnim_IsDone(0xB)) {
         switch (option_rows.screen_row) {
         case 0:
@@ -420,10 +454,12 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
                 option_edit.move_effect = !option_edit.move_effect;
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             if (ev->buttons & 0x80) {
                 option_edit.move_effect = !option_edit.move_effect;
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             break;
         case 1:
             if (ev->buttons & 0x20) {
@@ -432,37 +468,46 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
                 } else {
                     option_edit.screen_ratio = 0;
                 }
+
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             if (ev->buttons & 0x80) {
                 if (option_edit.screen_ratio > 0) {
                     option_edit.screen_ratio--;
                 } else {
                     option_edit.screen_ratio = 2;
                 }
+
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             break;
         case 2:
             if ((ev->buttons & 0x20) && option_edit.brightness < 0x40) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.brightness++;
             }
+
             if ((ev->buttons & 0x80) && option_edit.brightness > 0) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.brightness--;
             }
+
             break;
         }
     }
+
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
             Snd_PlaySe(0x68, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
+
             return;
         }
     }
+
     buttons = ev->buttons;
     if (buttons & 0x10) {
         option_arrow_swing.angle = 0;
@@ -477,13 +522,17 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
         option_arrow_swing.dx = 0;
         ev->buttons &= ~0x40;
     }
+
     if (!UiAnim_SetTarget(0xB, 0, option_rows.screen_row)) {
         option_rows.screen_row = prev;
+
         return;
     }
+
     if (option_rows.screen_row != cur) {
         Snd_PlaySe(0x66, ev->se_volume);
     }
+
     option_rows.screen_row = (cur + 3) % 3;
     UiAnim_SetTarget(0xC, 0, option_rows.screen_row);
 }
@@ -500,14 +549,18 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
     if (option_menu.time <= 20.0f) {
         return;
     }
+
     if (option_menu.flags.f.b5) {
         if (Snd_CountActiveVoices()) {
             UiAnim_SetVisible(0xB, 1, 0);
             UiAnim_SetTarget(0xB, 0, option_rows.sound_row);
+
             return;
         }
+
         option_menu.flags.f.b5 = 0;
     }
+
     if (UiAnim_IsDone(0xB)) {
         switch (option_rows.sound_row) {
         case 0:
@@ -515,14 +568,17 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
                 option_edit.output_mode++;
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             if (ev->buttons & 0x80) {
                 if (option_edit.output_mode > 0) {
                     option_edit.output_mode--;
                 } else {
                     option_edit.output_mode = 2;
                 }
+
                 Snd_PlaySe(0x6A, ev->se_volume);
             }
+
             option_edit.output_mode = option_edit.output_mode % 3u;
             switch (option_edit.output_mode) {
             case 0:
@@ -535,20 +591,24 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
                 Snd_SetOutputMode(2);
                 break;
             }
+
             break;
         case 1:
             if ((ev->buttons & 0x20) && option_edit.bgm_level < 0x40) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.bgm_level++;
             }
+
             if ((ev->buttons & 0x80) && option_edit.bgm_level > 0) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.bgm_level--;
             }
+
             volume = option_edit.bgm_level * 2;
             if (volume > 0x7F) {
                 volume = 0x7F;
             }
+
             Snd_SetBgmVolume(volume);
             break;
         case 2:
@@ -556,26 +616,32 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.se_level++;
             }
+
             if ((ev->buttons & 0x80) && option_edit.se_level > 0) {
                 Snd_PlaySe(0x6A, ev->se_volume);
                 option_edit.se_level--;
             }
+
             volume = option_edit.se_level * 2;
             if (volume > 0x7F) {
                 volume = 0x7F;
             }
+
             Snd_SetSeVolume(volume);
             break;
         }
     }
+
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
             Snd_PlaySe(0x68, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
+
             return;
         }
     }
+
     buttons = ev->buttons;
     if (buttons & 0x10) {
         option_arrow_swing.angle = 0;
@@ -590,13 +656,17 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
         option_arrow_swing.dx = 0;
         ev->buttons &= ~0x40;
     }
+
     if (!UiAnim_SetTarget(0xB, 0, option_rows.sound_row)) {
         option_rows.sound_row = prev;
+
         return;
     }
+
     if (cur != option_rows.sound_row) {
         Snd_PlaySe(0x66, ev->se_volume);
     }
+
     option_rows.sound_row = (cur + 3) % 3;
 }
 
@@ -652,6 +722,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 if (v > 0x7F) {
                     v = 0x7F;
                 }
+
                 Snd_SetAllPortVolume(0x7F);
                 Snd_SetSeVolume(v);
                 break;
@@ -671,11 +742,14 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 ev->dialog = 1;
                 break;
             }
+
             option_menu.time = 0.0f;
             if (option_list_mode == 0) {
                 Option_SaveListPosInline();
             }
+
             option_list_mode = 1;
+
             return;
         } else if (buttons & 0x4000) {
             Snd_PlaySe(0x69, ev->se_volume);
@@ -684,6 +758,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
             if (option_list_mode == 0) {
                 Option_SaveListPosInline();
             }
+
             option_list_mode = 3;
             UiAnim_SetVisible(13, 0, 1);
             Strm_SetFadeStep(-0x666);
@@ -692,11 +767,13 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 if (v > 0x7F) {
                     v = 0x7F;
                 }
+
                 Snd_SetSeVolume(v);
                 Snd_QueuePortVolume();
             } else {
                 Snd_SetSeVolume(0x7F);
             }
+
             return;
         } else if (buttons & 0x10) {
             if (option_list_mode == 0) {
@@ -710,13 +787,17 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
             }
         }
     }
+
     if (!UiAnim_SetTarget(13, 0, option_menu.cursor)) {
         option_menu.cursor = cur;
+
         return;
     }
+
     if (next != option_menu.cursor) {
         Snd_PlaySe(0x66, ev->se_volume);
     }
+
     v = 4 - option_first_setup;
     option_menu.cursor = (next + v) % v;
 }
@@ -756,11 +837,13 @@ static void Option_HandleEvent(MenuEvent *ev) {
             option_menu.flags.f.b3 = 1;
             ev->dialog = 1;
         }
+
         if (option_first_setup) {
             ev->help = 4;
         } else {
             ev->help = 0;
         }
+
         break;
     case 0x1B:
         break;
@@ -777,6 +860,7 @@ static void Option_HandleEvent(MenuEvent *ev) {
         Strm_Stop();
         break;
     }
+
     option_menu.time += 1.0f;
     option_arrow_swing.angle += 5;
     option_arrow_swing.angle %= 180;
@@ -851,6 +935,7 @@ static s32 Option_ScreenRowElem(s32 row) {
     case 2:
         return 0;
     }
+
     return 0;
 }
 
@@ -862,6 +947,7 @@ static s32 Option_SoundRowElem(s32 row) {
     case 2:
         return 8;
     }
+
     return 0;
 }
 
@@ -871,6 +957,7 @@ static const char *Option_GetControllerLabel(s32 row) {
     case 1:
         return option_controller_labels[row];
     }
+
     return 0;
 }
 
@@ -881,6 +968,7 @@ static const char *Option_GetScreenLabel(s32 row) {
     case 2:
         return option_screen_labels[row];
     }
+
     return 0;
 }
 
@@ -891,6 +979,7 @@ static const char *Option_GetSoundLabel(s32 row) {
     case 2:
         return option_sound_labels[row];
     }
+
     return 0;
 }
 
@@ -902,6 +991,7 @@ static const char *Option_GetMainLabel(s32 row) {
     case 3:
         return option_menu_labels[row];
     }
+
     return 0;
 }
 
@@ -941,6 +1031,7 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *spr, s32 unused, u32 mode, s8
             } else {
                 scale = 1.0f;
             }
+
             color.w = 0x80808080;
             color.b[3] = spr->color.b[3] * 2;
             spr->top += 1.0f;
@@ -949,9 +1040,11 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *spr, s32 unused, u32 mode, s8
                 if (label == 1) {
                     spacing = -3;
                 }
+
                 if (label == 4 || label == 5) {
                     spacing = -7;
                 }
+
                 Text_DrawSpaced(spr->left, spr->top, spacing, *str, 1, color, scale);
             } else {
                 Text_Draw(spr->left, spr->top, *str, 1, color, 1.0f);
@@ -978,8 +1071,10 @@ static void OptionProc_DrawControllerRow(
             xform.y = spr->y;
             color = spr->color;
             Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &color, &xform, 0);
+
             return;
         }
+
         settled = UiAnim_IsDone(0xB);
         switch (mode) {
         case 0xC8:
@@ -989,6 +1084,7 @@ static void OptionProc_DrawControllerRow(
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
             }
+
             break;
         case 0xC9:
             color.w = 0x80808080;
@@ -1005,6 +1101,7 @@ static void OptionProc_DrawControllerRow(
                 Text_Draw(spr->left, spr->top, option_control_type_names[option_edit.control_type],
                         1, color, 0.83333331f);
             }
+
             break;
         case 0xCB:
             if (settled != 0 && entry->id == 0xFA4) {
@@ -1013,6 +1110,7 @@ static void OptionProc_DrawControllerRow(
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
@@ -1021,6 +1119,7 @@ static void OptionProc_DrawControllerRow(
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         case 0x190:
             xform.x = spr->x;
@@ -1049,11 +1148,14 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
             xform.x = spr->x;
             xform.y = spr->y;
             Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, 0);
+
             return;
         }
+
         if (entry->key == 2) {
             value = option_edit.brightness;
         }
+
         settled = UiAnim_IsDone(0xB);
         switch (mode) {
         case 0xC8:
@@ -1063,6 +1165,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
             }
+
             break;
         case 0xC9:
             color.w = 0x80808080;
@@ -1079,6 +1182,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
                 Text_Draw(spr->left, spr->top, option_ratio_names[option_edit.screen_ratio], 1,
                         color, 0.83333331f);
             }
+
             break;
         case 0xCB:
             if (settled != 0 && entry->id == 0xFA4) {
@@ -1087,6 +1191,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
@@ -1095,8 +1200,10 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         }
+
         Option_DrawSliderValue(spr, mode, value);
     }
 }
@@ -1119,14 +1226,18 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
             xform.x = spr->x;
             xform.y = spr->y;
             Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, 0);
+
             return;
         }
+
         if (entry->key == 1) {
             value = option_edit.bgm_level;
         }
+
         if (entry->key == 2) {
             value = option_edit.se_level;
         }
+
         settled = UiAnim_IsDone(0xB);
         switch (mode) {
         case 0xC8:
@@ -1136,6 +1247,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
             }
+
             break;
         case 0xC9:
             color.w = 0x80808080;
@@ -1155,6 +1267,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
@@ -1163,8 +1276,10 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
             }
+
             break;
         }
+
         Option_DrawSliderValue(spr, mode, value);
     }
 }
@@ -1179,6 +1294,7 @@ static void OptionProc_DrawMainRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiAn
     if (label == 0) {
         return;
     }
+
     if (mode < 200) {
         xform.x = spr->x;
         xform.y = spr->y;
@@ -1186,9 +1302,12 @@ static void OptionProc_DrawMainRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiAn
         if (option_menu.page != 0 && entry->id == 0xFA2) {
             color.c.r = color.c.g = color.c.b = 0x40;
         }
+
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &color, &xform, mode);
+
         return;
     }
+
     switch (mode) {
     case 200:
         color.w = 0x80808080;
@@ -1197,6 +1316,7 @@ static void OptionProc_DrawMainRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiAn
         if (strlen((void *)label) < 16) {
             spr->top += 9.0f;
         }
+
         Text_Draw(spr->left, spr->top, label, 0, color, 0.83333331f);
         break;
     }
@@ -1253,6 +1373,7 @@ static void Option_DrawSliderValue(UiSpriteDraw *spr, u32 mode, s32 value) {
         } else {
             sprintf(buf, "MAX");
         }
+
         Text_DrawSpaced(spr->left, spr->top, -1, buf, 0, color, 0.83333331f);
         Text_DrawGlyphs(0);
         break;
@@ -1281,7 +1402,6 @@ s32 option_screen_panel_id = 2;
 s32 option_controller_ids[0x2] = { 0, 1 };
 s32 option_key_assign_id = 1;
 f32 option_frame_slide = -1.0f;
-
 
 void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
@@ -1312,12 +1432,14 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
             if (!(fabsf(anim->target - list->pos) <= 0.01f)) {
                 list->pos = list->pos + anim->delta;
             }
+
             option_list_pos[row] = draw->t = list->pos - (f32)row;
         }
     } else if (option_list_mode == 2) {
         if (row == 0) {
             option_back_done = 1;
         }
+
         if (row != option_menu.cursor) {
             if (option_menu.cursor - row + 2 >= 0) {
                 diff = (list->pos - (f32)row) - option_list_pos[row];
@@ -1332,6 +1454,7 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
         } else {
             draw->t = option_list_pos[row];
         }
+
         if (row == list->count - 1 && option_back_done) {
             option_list_mode = 0;
         }
@@ -1340,6 +1463,7 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
         if (row == 0) {
             option_close_done = 1;
         }
+
         if (option_list_pos[row] < 1.99f && !(option_list_pos[row] <= home + 0.01f)) {
             diff = home - option_list_pos[row];
             half = 0.5f * diff;
@@ -1352,6 +1476,7 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
         } else {
             draw->t = option_list_pos[row];
         }
+
         if (row == list->count - 1 && option_close_done) {
             option_list_mode = 0;
             list->pos = home;

@@ -28,6 +28,7 @@ void _doCSC(MpegSys *p, int addr, int n) {
 
     while (*IPU_CTRL < 0) {
     }
+
     intr = DIntr();
     *D3_MADR = addr & 0x0FFFFFFF;
     *D3_QWC = n << 6;
@@ -35,11 +36,13 @@ void _doCSC(MpegSys *p, int addr, int n) {
     if (intr) {
         EIntr();
     }
+
     _sendIpuCommand(p, n | 0x70000000);
     buf[0] = 4;
     _dispatchMpegCallback(SYS_MP(p), buf);
     while (((*(volatile unsigned int *)D3_CHCR) >> 8) & 1) {
     }
+
     while (*IPU_CTRL < 0) {
     }
 }
@@ -49,8 +52,10 @@ int _ch3dmaCSC(int channel, CscRec *r) {
     r->dma++;
     if (*D3_QWC != 0 || (*D3_CHCR & 0x100) != 0) {
         r->error = 1;
+
         return 0;
     }
+
     if (r->dma < r->chunks - 1) {
         *D3_MADR = r->addr;
         *D3_QWC = 0xFFC0;
@@ -64,8 +69,10 @@ int _ch3dmaCSC(int channel, CscRec *r) {
         *D3_CHCR = 0x100;
         *IPU_CMD = r->rest | 0x70000000;
     }
+
     __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
+
     return 0;
 }
 
@@ -85,6 +92,7 @@ void _doCSC2(MpegSys *p, int addr, int n) {
     rec.dma = 0;
     while (*IPU_CTRL < 0) {
     }
+
     id = AddDmacHandler2(3, (int (*)(int, void *, void *))_ch3dmaCSC, 0, &rec);
     *D_STAT = 8;
     EnableDmac(3);
@@ -95,16 +103,20 @@ void _doCSC2(MpegSys *p, int addr, int n) {
     if (intr) {
         EIntr();
     }
+
     *IPU_CMD = 0x700003FF;
     buf[0] = 4;
     _dispatchMpegCallback(SYS_MP(p), buf);
     while (rec.dma < rec.chunks) {
     }
+
     if (rec.error != 0) {
         _Error(p, "CSC handler error\n");
     }
+
     while (*IPU_CTRL < 0) {
     }
+
     DisableDmac(3);
     RemoveDmacHandler(3, id);
 }
@@ -114,6 +126,7 @@ int _ch4dma(int channel, StoreRec *r) {
     if (r->qwc == 0) {
         return 1;
     }
+
     if ((unsigned int)r->qwc > 0xFFFF) {
         *D4_MADR = r->addr;
         *D4_QWC = 0xFFFF;
@@ -126,8 +139,10 @@ int _ch4dma(int channel, StoreRec *r) {
         *D4_CHCR = 0x101;
         r->qwc = 0;
     }
+
     __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
+
     return 0;
 }
 
@@ -144,11 +159,14 @@ void _csc_storeRefImage(MpegSys *p, int *img) {
     if (*IPU_CTRL & 0x4000) {
         *(int *)IPU_CTRL = 0x40000000;
     }
+
     while (*IPU_CTRL < 0) {
     }
+
     _sendIpuCommand(p, 0);
     while (*IPU_CTRL < 0) {
     }
+
     rec.addr = img[0] & 0x0FFFFFFF;
     rec.qwc = n * 24;
     if ((unsigned int)rec.qwc > 0xFFFF) {
@@ -162,6 +180,7 @@ void _csc_storeRefImage(MpegSys *p, int *img) {
         if (intr) {
             EIntr();
         }
+
         rec.addr = (rec.addr + 0xFFFF0) & 0x0FFFFFFF;
         rec.qwc -= 0xFFFF;
         if (n < 1024) {
@@ -169,6 +188,7 @@ void _csc_storeRefImage(MpegSys *p, int *img) {
         } else {
             _doCSC2(p, p->imageBuff, n);
         }
+
         DisableDmac(4);
         RemoveDmacHandler(4, hid);
     } else {
@@ -179,6 +199,7 @@ void _csc_storeRefImage(MpegSys *p, int *img) {
         if (intr) {
             EIntr();
         }
+
         rec.qwc = 0;
         if (n < 1024) {
             _doCSC(p, p->imageBuff, n);
@@ -186,6 +207,7 @@ void _csc_storeRefImage(MpegSys *p, int *img) {
             _doCSC2(p, p->imageBuff, n);
         }
     }
+
     buf[0] = 3;
     _dispatchMpegCallback(SYS_MP(p), buf);
 }

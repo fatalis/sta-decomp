@@ -27,50 +27,62 @@ int sceGsSyncPath(int mode, unsigned short timeout) {
                 GS_SYNCPATH_DUMP();
             }
         }
+
         while (*D2_CHCR & 0x100) {
             if (i++ > 0x1000000) {
                 scePrintf("sceGsSyncPath: DMA Ch.2 does not terminate\r\n");
                 GS_SYNCPATH_DUMP();
             }
         }
+
         while (*VIF1_STAT & 0x1F000003) {
             if (i++ > 0x1000000) {
                 scePrintf("sceGsSyncPath: VIF1 does not terminate\r\n");
                 GS_SYNCPATH_DUMP();
             }
         }
+
         __asm__ __volatile__("cfc2.ni %0, $vi29" : "=r"(v));
         while (v & 0x100) {
             if (i++ > 0x1000000) {
                 scePrintf("sceGsSyncPath: VU1 does not terminate\r\n");
                 GS_SYNCPATH_DUMP();
             }
+
             __asm__ __volatile__("cfc2.ni %0, $vi29" : "=r"(v));
         }
+
         while (*GIF_STAT & 0xC00) {
             if (i++ > 0x1000000) {
                 scePrintf("sceGsSyncPath: GIF does not terminate\r\n");
                 GS_SYNCPATH_DUMP();
             }
         }
+
         return 0;
     }
+
     r = 0;
     if (*D1_CHCR & 0x100) {
         r |= 1;
     }
+
     if (*D2_CHCR & 0x100) {
         r |= 2;
     }
+
     if (*VIF1_STAT & 0x1F000003) {
         r |= 4;
     }
+
     __asm__ __volatile__("cfc2.ni %0, $vi29" : "=r"(v));
     if (v & 0x100) {
         r |= 8;
     }
+
     if (*GIF_STAT & 0xC00) {
         r |= 0x10;
     }
+
     return r;
 }

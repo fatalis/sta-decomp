@@ -66,6 +66,7 @@ void Light_UpdateDefaultLights(void) {
         default_lights.col[i][1] = default_light_colors[i].y;
         default_lights.col[i][2] = default_light_colors[i].z;
     }
+
     matrix_from_data_001F2110.x = light_default_data_001F2060.x;
     matrix_from_data_001F2110.y = light_default_data_001F2060.y;
     matrix_from_data_001F2110.z = light_default_data_001F2060.z;

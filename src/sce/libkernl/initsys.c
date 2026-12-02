@@ -41,6 +41,7 @@ static int kCopy(int *dst, int *src, unsigned int n) {
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
+
     return 0;
 }
 
@@ -50,9 +51,11 @@ static int *FindAddress(int *p, int *end, int val) {
     while (*p != val && p < end) {
         p++;
     }
+
     if (p >= end) {
         p = 0;
     }
+
     return p;
 }
 
@@ -65,6 +68,7 @@ int GetSyscallHandler(int num) {
     int v;
 
     Copy(&v, syscall_table + num, 4);
+
     return v;
 }
 
@@ -91,6 +95,7 @@ void InitSyscallTable(void) {
             tb = b - 90;
         }
     }
+
     syscall_table = ta;
 }
 

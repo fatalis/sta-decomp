@@ -6,6 +6,7 @@ f32 CosTable_Lookup(f32 angle) {
     if (angle < 0.0f) {
         angle += TWO_PI;
     }
+
     return cosine_table[(s32)(100.0f * angle)];
 }
 

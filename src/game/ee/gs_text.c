@@ -13,7 +13,9 @@ void *GsText_Alloc(s32 size, s32 align) {
     if ((align << 0x18) != 0) {
         p = AlignUp(p, 0x10U);
     }
+
     gs_text_heap = p + size;
+
     return (void *)p;
 }
 
@@ -41,12 +43,14 @@ s32 GsText_GetPacketSize(s32 mode, s32 glyphs) {
     if (glyphs == 0) {
         return 0;
     }
+
     qwords = mode == -6;
     if (mode != -1) {
         qwords += glyphs * 12;
     } else {
         qwords += glyphs;
     }
+
     return qwords * 16;
 }
 
@@ -62,6 +66,7 @@ void GsText_SetPacketBuf(s32 buf, u32 bytes) {
 s32 GsText_GetWorkSize(s32 wide_len) {
     return (wide_len & 0xFFFF) * 2 + sizeof(GsTextState) + sizeof(GsTextStyle);
 }
+
 typedef unsigned short u16;
 
 int GsText_GlyphSize(u16 glyph) {
@@ -87,6 +92,7 @@ void GsText_Init(s32 heap, u8 auto_flush, u16 wide_len) {
         gs_text->wide_len = wide_len;
         gs_text->wide_buf = GsText_Alloc(wide_len * 2, 0);
     }
+
     gs_text->u.f.auto_flush = auto_flush;
     gs_text->u.f.b50 = 0;
     gs_text_style->line_x = 0;
@@ -125,6 +131,7 @@ void GsText_FlushPacket(void) {
         if (!(gs_text->u.flags & BIT)) {
             qwc = 6;
         }
+
         gs_text->cursor.q->q = 0;
         gs_text->cursor.q->w[0] = qwc | 0x20000000;
         gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + qwc + 1);
@@ -134,6 +141,7 @@ void GsText_FlushPacket(void) {
             gs_text->cursor.q->w[3] = 0x51000005;
             gs_text->cursor.q++;
         }
+
         gs_text->cursor.q->d[0] = 0x1000000000008004ULL;
         gs_text->cursor.q->d[1] = 0xE;
         gs_text->cursor.q++;
@@ -158,14 +166,17 @@ s32 GsText_Begin(void) {
     if (state->font == 0) {
         return -1;
     }
+
     if (++state->u.h.depth != 1) {
         return 0;
     }
+
     GsText_ResetState();
     gs_text->tag = 0;
     gs_text->u.h.count = 0;
     gs_text->cursor.w = (s32 *)gs_text->packet_base;
     GsText_FlushPacket();
+
     return 0;
 }
 
@@ -175,13 +186,16 @@ s32 GsText_End(void) {
     if (*depth == 0) {
         return 0;
     }
+
     if (--*depth != 0) {
         return 0;
     }
+
     GsText_Kick();
     if ((gs_text->u.flags & 0x1000000000000ULL) && gs_text->u.h.count != 0) {
         GsText_WaitDma();
     }
+
     return gs_text->u.h.count;
 }
 
@@ -196,6 +210,7 @@ void GsText_Kick(void) {
             if (!(gs_text->u.flags & BIT)) {
                 gs_text->cursor.w -= 4;
             }
+
             *gs_text->cursor.w = 0xC;
             if (!(gs_text->u.flags & BIT)) {
                 (*gs_text->cursor.w)++;
@@ -203,11 +218,13 @@ void GsText_Kick(void) {
         } else {
             *gs_text->cursor.w = 0;
         }
+
         if (!(gs_text->u.flags & BIT)) {
             *gs_text->cursor.w |= 0x60000000;
         } else {
             *gs_text->cursor.w |= 0x70000000;
         }
+
         gs_text->cursor.w[1] = 0;
     }
 }
@@ -255,14 +272,17 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
     if (!(gs_text->u.flags & AUTO_FLUSH) && gs_text->u.h.count >= gs_text->capacity) {
         return 0;
     }
+
     if (GsText_Begin() == -1) {
         return 0;
     }
+
     GsText_SetPos(pos);
     if (gs_text_style->align & 4) {
         GsText_Measure(text, &width, &height, 0);
         gs_text_style->pos.y = (s32)(pos[1] - height * 0.5f);
     }
+
     if (gs_text_style->align & 3) {
         GsText_Measure(text, &width, &height, 1);
         if (gs_text_style->align & 1) {
@@ -271,6 +291,7 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
             gs_text_style->pos.x = (s32)(pos[0] - width * 0.5f);
         }
     }
+
     attr = GsText_GetAttr();
     line_height = (gs_text->font->height + gs_text_style->line_spacing) * gs_text_style->scale_y;
     while ((code = *(text = GsText_ParseEscape(text, &attr))) != 0) {
@@ -300,9 +321,12 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
                 }
             }
         }
+
         text++;
     }
+
     GsText_End();
+
     return result;
 }
 
@@ -395,6 +419,7 @@ s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line) {
             if (single_line) {
                 return 1;
             }
+
             x = 0.0f;
             y += (gs_text->font->height + gs_text_style->line_spacing) * gs_text_style->scale_y;
         } else if (attr.ruby == 0) {
@@ -405,13 +430,16 @@ s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line) {
                 if (*width < x) {
                     *width = x;
                 }
+
                 if (*height < y) {
                     *height = y;
                 }
             }
         }
+
         text++;
     }
+
     return 1;
 }
 
@@ -434,10 +462,12 @@ loop:
     if (esc != gs_text_style->escape_char || esc == 0) {
         return p;
     }
+
     p++;
     if (*p == esc) {
         return p;
     }
+
     switch (*p) {
     case 'C':
         p = GsText_ParseHex(p + 1, &attr->color);
@@ -485,18 +515,23 @@ u16 *GsText_ParseHex(u16 *p, u32 *out) {
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
+
         byte1 = *p++;
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
+
         byte2 = *p++;
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
+
         byte3 = *p++;
         *out = (byte0 << 24) | (byte1 << 16) | (byte2 << 8) | byte3;
+
         return p;
     }
+
     digit = HexDigit(*p);
     if (digit >= 0) {
         digits[0] = digit;
@@ -506,13 +541,17 @@ u16 *GsText_ParseHex(u16 *p, u32 *out) {
             if (digit < 0) {
                 goto end;
             }
+
             digits[i] = digit;
             p++;
         }
+
         *out = (digits[0] << 28) | (digits[1] << 24) | (digits[2] << 20) | (digits[3] << 16) |
                (digits[4] << 12) | (digits[5] << 8) | (digits[6] << 4) | digits[7];
     }
+
 end:
+
     return p;
 }
 
@@ -520,12 +559,15 @@ s32 HexDigit(u16 c) {
     if ((u16)(c - '0') < 10) {
         return c - '0';
     }
+
     if ((u16)(c - 'a') < 6) {
         return c - 'a' + 10;
     }
+
     if ((u16)(c - 'A') < 6) {
         return c - 'A' + 10;
     }
+
     return -1;
 }
 
@@ -537,6 +579,7 @@ GsGlyph *GsText_FindGlyph(u16 code) {
     if (gs_text->font == 0) {
         exit(1);
     }
+
     hi = gs_text->font->range_count - 1;
     while (1) {
         mid = (lo + hi) / 2;
@@ -545,19 +588,24 @@ GsGlyph *GsText_FindGlyph(u16 code) {
             if (lo >= hi) {
                 break;
             }
+
             hi = mid - 1;
             continue;
         }
+
         if (code > range->hi) {
             if (lo >= hi) {
                 break;
             }
+
             lo = mid + 1;
             continue;
         }
+
         return (GsGlyph *)((u8 *)gs_text->font + gs_text->font->glyphs) +
                (range->base + code - range->lo);
     }
+
     return 0;
 }
 
@@ -584,6 +632,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
     if (gs_text->font->format == 0x200 && glyph->tag != gs_text->tag) {
         gs_text->tag = glyph->tag;
     }
+
     if (gs_text_style->attr.bold != 0) {
         Vu0_CopyQword(&saved_pos, &gs_text_style->pos);
         gs_text_style->attr.bold = 0;
@@ -596,6 +645,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
             gs_text_style->pos.x += gs_text_style->scale_x;
         }
     }
+
     uv0.x = glyph->u0;
     uv0.y = glyph->v0;
     uv1.x = glyph->u1;
@@ -630,6 +680,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
                          (f32)gs_text->font->height * gs_text_style->scale_y;
         gs_text_style->pos.x += (f32)glyph->advance * gs_text_style->scale_x;
     }
+
     {
         GsTextStyle *style = gs_text_style;
         GlyphPoint corners[2] = { { top_left.x + offset, top_left.y },
@@ -645,6 +696,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
     if (packet.clip == 1) {
         return 0;
     }
+
     offset = (f32)gs_text_style->attr.italic * gs_text_style->italic_slant * gs_text_style->scale_x;
     GsText_SetVertex(&packet, 0, top_left.x + offset, top_left.y, uv0.x, uv0.y);
     GsText_SetVertex(&packet, 1, bottom_right.x + offset, top_left.y, uv1.x, uv0.y);
@@ -654,6 +706,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
     if (gs_text->packet_base != 0) {
         GsText_EmitQuad(&packet);
     }
+
     if (gs_text->queue_cursor != 0) {
         *gs_text->queue_cursor++ = packet;
         gs_text->queued++;
@@ -661,6 +714,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
             gs_text->queue_cursor = 0;
         }
     }
+
     return 1;
 }
 
@@ -670,6 +724,7 @@ void GsText_WaitDma(void) {
         while (*D2_CHCR & 0x100)
             ;
     } while (*GIF_STAT & 0xC00);
+
     *D2_QWC = 0;
     *D2_MADR = 0;
     *D2_TADR = gs_text->packet_base;
@@ -698,6 +753,7 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
     if (!(gs_text->u.flags & BIT)) {
         qwc = 0xD;
     }
+
     gs_text->cursor.q->q = 0;
     gs_text->cursor.q->w[0] = qwc | 0x20000000;
     gs_text->cursor.q->w[1] = (u32)(gs_text->cursor.q + qwc + 1);
@@ -707,6 +763,7 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
         gs_text->cursor.q->w[3] = 0x5100000C;
         gs_text->cursor.q++;
     }
+
     gs_text->cursor.q->d[0] = ((((u64)(((u8)(gs_text->u.flags >> 50)) & 1) << 9) | 0x54) << 47) |
                               0xB000400000008001ULL;
     gs_text->cursor.q->d[1] = 0x0525252521EEULL;
@@ -730,8 +787,10 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
             gs_text->cursor.w = (s32 *)gs_text->packet_base;
             gs_text->u.h.count = 0;
         }
+
         return -1;
     }
+
     return 0;
 }
 
@@ -766,6 +825,7 @@ void GsText_EmitTag(GsTextVertex *vert) {
         if (state->u.flags & (0x8000ULL << 36)) {
             y *= 0.5f;
         }
+
         xyz.w[1] = (2048.0f - y) * 16.0f;
         xyz.w[2] = 0x1000000;
         xyz.w[3] = 0;

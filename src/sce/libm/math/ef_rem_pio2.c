@@ -255,8 +255,10 @@ int __ieee754_rem_pio2f(float x, float *y) {
     if (ix <= 0x3f490fd8) { /* |x| ~<= pi/4, no need for reduction */
         y[0] = x;
         y[1] = 0;
+
         return 0;
     }
+
     if (ix < 0x4016cbe4) { /* |x| < 3pi/4, special case with n = +-1 */
         if (hx > 0) {
             z = x - pio2_1;
@@ -268,6 +270,7 @@ int __ieee754_rem_pio2f(float x, float *y) {
                 y[0] = z - pio2_2t;
                 y[1] = (z - y[0]) - pio2_2t;
             }
+
             return 1;
         } else { /* negative x */
             z = x + pio2_1;
@@ -279,9 +282,11 @@ int __ieee754_rem_pio2f(float x, float *y) {
                 y[0] = z + pio2_2t;
                 y[1] = (z - y[0]) + pio2_2t;
             }
+
             return -1;
         }
     }
+
     if (ix <= 0x43490f80) { /* |x| ~<= 2^7*(pi/2), medium size */
         t = fabsf(x);
         n = (int)(t * invpio2 + half);
@@ -314,15 +319,18 @@ int __ieee754_rem_pio2f(float x, float *y) {
                 }
             }
         }
+
         y[1] = (r - y[0]) - w;
         if (hx < 0) {
             y[0] = -y[0];
             y[1] = -y[1];
+
             return -n;
         } else {
             return n;
         }
     }
+
     /*
      * all other (large) arguments
      */
@@ -334,16 +342,20 @@ int __ieee754_rem_pio2f(float x, float *y) {
         tx[i] = (float)((int)(z));
         z = (z - tx[i]) * two8;
     }
+
     tx[2] = z;
     nx = 3;
     while (tx[nx - 1] == zero) {
         nx--; /* skip zero term */
     }
+
     n = __kernel_rem_pio2f(tx, y, e0, nx, 2, two_over_pi);
     if (hx < 0) {
         y[0] = -y[0];
         y[1] = -y[1];
+
         return -n;
     }
+
     return n;
 }

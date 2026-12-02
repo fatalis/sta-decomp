@@ -91,6 +91,7 @@ void Light_UpdateFog(void *view, s32 mask) {
             }
         }
     }
+
     inv = 1.0f / total;
     avg_color.x = light_state.accum.color[0] * inv;
     avg_color.y = light_state.accum.color[1] * inv;
@@ -108,22 +109,28 @@ void Light_UpdateFog(void *view, s32 mask) {
         params->z = 0.5f * (0.999999f - light_state.current.range[2]);
         params->w = 0.5f * (1.0f - light_state.current.range[3]);
     }
+
     sceVu0CopyVector(color, light_state.current.color);
     if (!(color->x <= 1.0f)) {
         color->x = 1.0f;
     }
+
     if (color->x < 0.0f) {
         color->x = 0.0f;
     }
+
     if (!(color->y <= 1.0f)) {
         color->y = 1.0f;
     }
+
     if (color->y < 0.0f) {
         color->y = 0.0f;
     }
+
     if (!(color->z <= 1.0f)) {
         color->z = 1.0f;
     }
+
     if (color->z < 0.0f) {
         color->z = 0.0f;
     }
@@ -133,6 +140,7 @@ void Fog_RangeToParams(Vec *dst, Vec *range) {
     if ((dst == NULL) || (range == NULL)) {
         return;
     }
+
     dst->x = range->x;
     dst->y = range->y;
     dst->z = 0.5f * (0.999999f - range->z);
@@ -158,16 +166,19 @@ static f32 Light_CalcIntensity(Vec *origin, Light *light) {
     if (facing_dot < 0.0f) {
         return 0.0f;
     }
+
     weight *= facing_dot / (1.0f + facing);
     dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
     if (light->pos[3] < dist) {
         return 0.0f;
     }
+
     weight *= powf(1.0f - dist / light->pos[3], light->exponent);
     sceVu0ScaleVector(&color_add, light->color, weight);
     sceVu0AddVector(light_state.accum.color, &color_add, light_state.accum.color);
     sceVu0ScaleVector(&range_add, light->range, weight);
     sceVu0AddVector(light_state.accum.range, &range_add, light_state.accum.range);
+
     return weight;
 }
 
@@ -182,8 +193,10 @@ Light *LightGroup_Get(s32 id) {
         if (id == -1) {
             return &light_state.current;
         }
+
         return &light_state.ambient;
     }
+
     return &light_state.lights[id / 64][id % 64];
 }
 
@@ -192,8 +205,10 @@ static inline Light *Light_GetInline(s32 id) {
         if (id == -1) {
             return &light_state.current;
         }
+
         return &light_state.ambient;
     }
+
     return &light_state.lights[id / 64][id % 64];
 }
 
@@ -210,11 +225,13 @@ s32 Light_Add(s32 group, Vec *pos, Vec *color, Vec *range, f32 reach, f32 facing
             id = i + group * 64;
             break;
         }
+
         i++;
         if (i == 64) {
             i = 0;
         }
     }
+
     light = Light_GetInline(id);
     sceVu0CopyVector(light->pos, pos);
     sceVu0ScaleVector(light->color, color, 1.0f / 255.0f);
@@ -225,6 +242,7 @@ s32 Light_Add(s32 group, Vec *pos, Vec *color, Vec *range, f32 reach, f32 facing
     light->exponent = exponent;
     light->used = 1;
     light_state.count[group]++;
+
     return id;
 }
 
@@ -237,6 +255,7 @@ void Light_SetAmbient(Vec *range, Vec *color, f32 intensity) {
         sceVu0CopyVector(light_state.ambient.color, &vec_zero);
         light_state.ambient.color[0] = 0.0f;
     }
+
     light_state.ambient.color[3] = 100.0f;
     if (range != NULL) {
         sceVu0CopyVector(light_state.ambient.range, range);
@@ -246,11 +265,13 @@ void Light_SetAmbient(Vec *range, Vec *color, f32 intensity) {
         light_state.ambient.range[1] = 15000.0f;
         light_state.ambient.range[3] = 1.0f;
     }
+
     if (intensity < 0.0f) {
         light_state.ambient.intensity = 1.0f;
     } else {
         light_state.ambient.intensity = intensity;
     }
+
     light_state.ambient.exponent = 0.1f;
     light_state.ambient.used = 1;
 }

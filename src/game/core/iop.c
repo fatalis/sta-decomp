@@ -55,8 +55,10 @@ void Iop_LoadModulesFromArc(s32 hash) {
             sceSifFreeSysMemory(iop_addr);
             entry = (IrxPackEntry *)((s8 *)entry + entry->next);
         }
+
         break;
     }
+
     free(pack);
 }
 
@@ -76,8 +78,10 @@ void Iop_Reboot(void) {
     Cd_Init(0x200, 1);
     while (!(sceSifRebootIop("cdrom0:\\IOPRP250.IMG;1") != 0) != 0) {
     }
+
     while (!(sceSifSyncIop() != 0) != 0) {
     }
+
     sceSifInitRpc(0);
     sceSifInitIopHeap();
     sceSifLoadFileReset();
@@ -88,6 +92,7 @@ void Iop_Reboot(void) {
     if (probe != 0) {
         free(probe);
     }
+
     mem_free_size = size;
 }
 

@@ -75,6 +75,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
                 base_rot[k] = 0.00024414062f * part->rot[k];
                 base_scale[k] = 0.00024414062f * u2f(part->scale[k]);
             }
+
             base_pos[3] = 1.0f;
             base_rot[3] = 0.0f;
             base_scale[3] = 1.0f;
@@ -86,6 +87,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
                 rot[k] = 0.00024414062f * part->rot[k];
                 scale[k] = 0.00024414062f * u2f(part->scale[k]);
             }
+
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scale[3] = 1.0f;
@@ -95,22 +97,27 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
             } else {
                 frame->bones[i + 1].index = area->parts[i].unk_18;
             }
+
             if (area->parts[i].coll_mesh == -1) {
                 frame->bones[i + 1].coll_mesh = 0xFF;
             } else {
                 frame->bones[i + 1].coll_mesh = area->parts[i].coll_mesh;
             }
+
             frame->bones[i + 1].parent = 0;
         }
+
         Mdl_UpdateBoneMatricesCur(*area->part_states[0].model, &mtx_identity);
         buf++;
     } while (buf < 2);
+
     for (k = 0; k < area->part_count; k++) {
         MapPartState *part_state = &area->part_states[k];
 
         part_state->flags.f.b0 = 1;
         part_state->flags.f.b1 = 0;
     }
+
     Map_InitObjects(area);
     MapObj_Create(map_mdl_pool, area, objects);
     Map_SpawnItems(area, handle);
@@ -124,6 +131,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
         glow_pos.w = glow->pos.w;
         *glow_handle = Glow_Add(glow->kind, &glow_pos, &glow->color, glow_pos.w, glow->color.w);
     }
+
     for (i = 0; i < area->ltd_count; i++) {
         MapLightDef *light_def = &area->ltd[i];
 
@@ -131,11 +139,13 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
                 &vec_zero, &light_def->v[1], &light_def->v[3], &vec_zero, &vec_zero,
                 &light_def->v[5], &light_def->v[4]);
     }
+
     if (area->scr_offset) {
         area->script = Pool_Alloc(map_area_pool, 0x963C);
         Script_InitContext(area->script, area->file, area->scr_offset, 0x3F);
         Script_SendEvent(*area->script, 0x7FFF, 0);
     }
+
     gs_dbuff_index = saved_buf;
     area->flags.f.b0 = 1;
     area->group = 0;
@@ -163,6 +173,7 @@ void Map_LoadTextures(MapObjArea **handle) {
             Tex_RegisterTtix(ttix);
         }
     }
+
     Mdl_RegisterTexAnims(archive);
 }
 
@@ -174,6 +185,7 @@ void Map_GetFile(s32 area_id, u8 *out_name, s32 *out_size) {
     if (out_name) {
         strcpy(out_name, path);
     }
+
     if (out_size) {
         file = Arc_FindByHash(File_HashName(path));
         *out_size = File_GetBufSize(file);
@@ -205,6 +217,7 @@ MapObjArea **Map_AllocAreaBuf(s32 area_id) {
     memset(area, 0, sizeof(*area));
     area->file = Pool_Alloc(map_area_pool, size);
     area->id = area_id;
+
     return handle;
 }
 
@@ -249,6 +262,7 @@ MapFog *Map_FindFog(MapObjArea *area, s32 id) {
     if (area == NULL || id < 0 || id > 127) {
         return NULL;
     }
+
     count = area->fog_count;
     fog = area->fog;
     for (i = 0; i < count; i++, fog++) {
@@ -256,9 +270,11 @@ MapFog *Map_FindFog(MapObjArea *area, s32 id) {
             break;
         }
     }
+
     if (i == count) {
         return NULL;
     }
+
     return fog;
 }
 
@@ -305,6 +321,7 @@ static f32 MapObj_GetAnimLength(s32 area_id, s32 idx, u32 anim) {
     if (area == NULL) {
         return 0.0f;
     }
+
     state = &area->states[idx];
     entry = &area->entries[idx];
     node_idx = entry->node_index;
@@ -317,26 +334,33 @@ static f32 MapObj_GetAnimLength(s32 area_id, s32 idx, u32 anim) {
         handle = state->model;
         anim_idx = node_idx;
     }
+
     if (handle == NULL || *handle == NULL) {
         return 0.0f;
     }
+
     res_handle = (*handle)->res;
     anim_map = &area->animations[anim_idx];
     if (res_handle == NULL || (res = *res_handle) == NULL) {
         return 0.0f;
     }
+
     if (res->motion_count <= 0) {
         return 0.0f;
     }
+
     if (anim >= anim_map->count) {
         return 0.0f;
     }
+
     motion = anim_map->motion_ids[anim];
     if (motion == 0xFF) {
         return 0.0f;
     }
+
     if (res_handle && res_handle) {
     } /* empty: keeps the retail instruction order */
+
     return 30.0f * Mdl_GetMotionLength(res, motion);
 }
 
@@ -350,6 +374,7 @@ f32 MapObj_GetAnimLengthById(s32 area_id, s32 id, s32 anim) {
     if (area == NULL) {
         return 0.0f;
     }
+
     count = area->entry_count;
     i = 0;
     if (i < count) {
@@ -358,10 +383,12 @@ f32 MapObj_GetAnimLengthById(s32 area_id, s32 id, s32 anim) {
             if (id == entry->id % 100) {
                 return MapObj_GetAnimLength(area_id, i, anim);
             }
+
             i++;
             entry++;
         } while (i < count);
     }
+
     return 0.0f;
 }
 
@@ -376,6 +403,7 @@ static inline MapObjEntry *MapObj_FindEntryInline(s32 area_id, s32 id) {
     if (area == NULL) {
         return NULL;
     }
+
     count = area->entry_count;
     i = 0;
     if (i < count) {
@@ -385,10 +413,12 @@ static inline MapObjEntry *MapObj_FindEntryInline(s32 area_id, s32 id) {
             if (id == cur->id % 100) {
                 return &entries[i];
             }
+
             i++;
             cur++;
         } while (i < count);
     }
+
     return NULL;
 }
 
@@ -401,6 +431,7 @@ MapObjNode *MapObj_FindNode(s32 area_id, s32 id) {
     if (area == NULL || entry == NULL) {
         return 0;
     }
+
     return &area->nodes[entry->node_index];
 }
 
@@ -411,11 +442,13 @@ MapObjEntry *MapObj_FindEntry(s32 area_id, s32 id) {
     if (!area) {
         return NULL;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         if (id == area->entries[i].id % 100) {
             return &area->entries[i];
         }
     }
+
     return NULL;
 }
 
@@ -426,11 +459,13 @@ s32 MapObj_FindEntryIndex(s32 area_id, s32 id) {
     if (!area) {
         return -1;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         if (id == area->entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -441,11 +476,13 @@ static inline s32 MapObj_FindEntryIndexInline(s32 area_id, s32 id) {
     if (area == NULL) {
         return -1;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         if (id == area->entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -463,9 +500,11 @@ void MapObj_GetBoneMatrix(s32 area_id, s32 id, u32 mesh, Mtx *out) {
         if (handle == NULL || *handle == NULL) {
             return;
         }
+
         if ((*handle)->res == NULL || (res = *(*handle)->res) == NULL) {
             return;
         }
+
         frame = Mdl_GetFrameData(handle);
         if (mesh < res->mesh_count) {
             sceVu0CopyMatrix(out, &frame->bones[mesh + 1].m);
@@ -491,11 +530,13 @@ static inline s32 MapObj_AreaEntryIndexInline(MapObjArea *area, s32 id) {
     if (area == 0) {
         return -1;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         if (id == area->entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -515,11 +556,13 @@ static inline s32 MapObj_FindEntryIndexInlineB(s32 area_id, s32 id) {
     if (area == 0) {
         return -1;
     }
+
     for (i = 0; i < area->entry_count; i++) {
         if (id == area->entries[i].id % 100) {
             return i;
         }
     }
+
     return -1;
 }
 
@@ -541,6 +584,7 @@ static inline s32 MapObj_FindEntryIndexInlineC(s32 area_id, s32 id) {
     if (area == NULL) {
         return -1;
     }
+
     count = area->entry_count;
     i = 0;
     if (i < count) {
@@ -549,10 +593,12 @@ static inline s32 MapObj_FindEntryIndexInlineC(s32 area_id, s32 id) {
             if (id == entry->id % 100) {
                 return i;
             }
+
             i++;
             entry++;
         } while (i < count);
     }
+
     return -1;
 }
 
@@ -567,9 +613,11 @@ u16 MapObj_GetLight(s32 area_id, s32 id) {
     if (area == NULL) {
         return 0;
     }
+
     if (i < 0 || i >= area->entry_count) {
         return 0;
     }
+
     return area->states[i].light_index;
 }
 
@@ -581,6 +629,7 @@ void MapObj_SetLight(s32 area_id, s32 id, s32 light) {
         if (i < 0 || i >= area->entry_count) {
             return;
         }
+
         area->states[i].light_index = light;
     }
 }
@@ -596,9 +645,11 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     if (area == NULL) {
         return;
     }
+
     if (entry->id % 100 == 0) {
         return;
     }
+
     node = &area->nodes[entry->node_index];
     frame = Mdl_GetFrameData(state->model);
     Player_GetFootPos(&delta);
@@ -606,6 +657,7 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     if (!node->unk_13.f.b3) {
         delta.y = 0.0f;
     }
+
     memset(&msg, 0, sizeof(MapObjMsg));
     msg.type = 0;
     msg.a = entry->id % 100;
@@ -640,10 +692,12 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
             if (handle == NULL || *handle == NULL) {
                 return;
             }
+
             res = (*handle)->res;
             if (res == NULL || *res == NULL) {
                 return;
             }
+
             if (node->flags.f.b0 && (*res)->motion_count != 0) {
                 mode = entry->flags.mode;
                 if (mode == 1) {
@@ -652,8 +706,10 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
                     MapObj_SetAnimFrame(area, idx, 0, 0, 0.0f, 1.0f);
                     state->idle_anim = 1;
                 }
+
                 Mdl_AnimateAll(*handle, (*handle)->motion, (*handle)->frame);
             }
+
             sceVu0CopyVector(&(*handle)->root_offset, &area->offset);
             Mdl_UpdateBoneMatricesCur(*handle, state);
             state->refresh_frames = 2;
@@ -661,8 +717,10 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
                 frame = Mdl_GetFrameData(handle);
                 if (node->sfx_mesh < (*res)->mesh_count) {
                     Sfx_SetTransform(state->sfx, &frame->bones[node->sfx_mesh + 1].m);
+
                     return;
                 }
+
                 Sfx_SetTransform(state->sfx, &frame->bones[1].m);
             }
         }

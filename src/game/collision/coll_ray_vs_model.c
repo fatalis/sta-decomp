@@ -37,12 +37,15 @@ s32 Coll_RayVsModel(
     if (inst == 0) {
         return 0;
     }
+
     if (inst->res == 0) {
         return 0;
     }
+
     if ((model = *inst->res) == 0) {
         return 0;
     }
+
     /* Retail adds each count in its own register: the steps below keep that. */
     header = (u8 *)model->meshes;
     header = (u8 *)((s32)header + model->mesh_count * 16);
@@ -53,6 +56,7 @@ s32 Coll_RayVsModel(
     if (model->hitg_count == 0) {
         return 0;
     }
+
     sceVu0CopyVector(&start, ray->start);
     start.w = 1.0f;
     sceVu0CopyVector(&end, ray->end);
@@ -61,6 +65,7 @@ s32 Coll_RayVsModel(
         if (!((1 << layer) & mask)) {
             continue;
         }
+
         for (part = first != 0; part < inst->bone_count; part++) {
             MdlHitGroup *group;
 
@@ -71,13 +76,16 @@ s32 Coll_RayVsModel(
                     continue;
                 }
             }
+
             mesh = frame->bones[part + 1].coll_mesh;
             if (mesh == 0xFF) {
                 continue;
             }
+
             if (mesh >= model->hitg_count) {
                 continue;
             }
+
             sceVu0CopyMatrix(&mtx, &frame->bones[part + 1].m);
             sceVu0CopyMatrix(&rot, &frame->bones[part + 1].m);
             sceVu0CopyVector(&rot.m[3], &vec_zero);
@@ -85,15 +93,19 @@ s32 Coll_RayVsModel(
             if (!group->hitg_offset) {
                 continue;
             }
+
             if (!group->hbbx_offset) {
                 continue;
             }
+
             if (!group->hitg_offsets[layer]) {
                 continue;
             }
+
             if (!group->hbbx_offsets[layer]) {
                 continue;
             }
+
             strip_counts = (u16 *)(file + group->hitg_offset);
             strip_box = (CollBounds *)(file + group->hbbx_offsets[layer]);
             verts = (u8 *)(file + group->unk_4);
@@ -102,19 +114,23 @@ s32 Coll_RayVsModel(
             if (area && !Coll_BoxOverlap(&start, &end, &(group_box + 1)[layer], &mtx)) {
                 continue;
             }
+
             for (i = 0; i < strip_counts[layer]; i++, strip++, strip_box++) {
                 two_sided = 0;
                 if (area && !Coll_BoxOverlap(&start, &end, strip_box, &mtx)) {
                     continue;
                 }
+
                 if (game_settings.only_strip != -1 && i != game_settings.only_strip) {
                     continue;
                 }
+
                 strip_data = (CollStripVertices *)(verts + strip->vertex_offset);
                 vertex = strip_data->vertices;
                 if (strip_data->corners[0].two_sided) {
                     two_sided = 1;
                 }
+
                 sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
                 tri[0].w = 1.0f;
                 sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
@@ -133,6 +149,7 @@ s32 Coll_RayVsModel(
                             tri_index != game_settings.only_triangle) {
                         continue;
                     }
+
                     if (Coll_SweptVsTriangle(&tri_hit, &start, &end, tri, &normal, tri_index,
                                 two_sided, &dist)) {
                         sceVu0CopyVector(&end, tri_hit.contact[0]);
@@ -150,5 +167,6 @@ s32 Coll_RayVsModel(
             }
         }
     }
+
     return hit;
 }

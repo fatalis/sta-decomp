@@ -10,5 +10,6 @@ int sceDevVu0Continue(void) {
             sceDevVu0Start(sceDevVu0GetTpc());
         }
     }
+
     return ret;
 }

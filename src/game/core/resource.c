@@ -54,7 +54,6 @@ void Res_RegisterPoller(void (*poller)(s32)) {
 void (*res_pollers[8])(s32);
 
 s32 res_poller_count;
-
 u8 load_buf[0x80000];
 
 void Res_Init(void) {
@@ -64,6 +63,7 @@ void Res_Init(void) {
     for (i = 7; i >= 0; i--) {
         res_pollers[i] = NULL;
     }
+
     res_poller_count = 0;
     Task_SetPollers(res_pollers, 0);
     Task_Init(res_tasks, sizeof(ResTask), 8, &io);
@@ -77,7 +77,9 @@ s32 Res_Close(ResTask *task) {
     if (task->file) {
         File_Close(task->file);
     }
+
     task->file = NULL;
+
     return 1;
 }
 
@@ -93,5 +95,6 @@ s32 Res_Open(ResTask *task, const char *name) {
     task->remaining = task->size;
     task->open_frame = frame_counter;
     File_GetEntry(task->file, &task->lz.entry);
+
     return 1;
 }

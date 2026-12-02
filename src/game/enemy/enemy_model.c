@@ -15,6 +15,7 @@ void Enemy_UpdateModelMatrix(Actor *actor) {
     if (actor == NULL || actor->body == NULL) {
         return;
     }
+
     ctl = &actor->body->ctl;
     ctl->model = actor->model;
     ctl->base = actor->body;
@@ -26,6 +27,7 @@ void Enemy_UpdateModelMatrix(Actor *actor) {
     if (ctl->inst_handle != NULL) {
         ctl->inst = *ctl->inst_handle;
     }
+
     ctl->frame = Mdl_GetFrameData(ctl->inst_handle);
     angle = &ctl->base->rot.x;
     *angle = WRAPV(ctl->base->rot.x, *angle);
@@ -61,6 +63,7 @@ void ActorList_Init(MemPool *pool, struct MdlPool *models) {
     for (i = 0; i < 0x81; i++) {
         actor_list.free_slots[i] = i;
     }
+
     actor_list.free_count = 0x81;
 }
 
@@ -68,9 +71,11 @@ EnemyType *EnemyType_Get(s32 id) {
     if (id < 0 || id > 0xFF) {
         return NULL;
     }
+
     if (!enemy_type_file) {
         return NULL;
     }
+
     return &((EnemyType *)(enemy_type_file + 16))[id];
 }
 
@@ -80,6 +85,7 @@ s32 EnemyType_LoadTable(MemPool *pool) {
 
     Arc_LoadFile(0x3F114AF, pool, &data, &size);
     enemy_type_file = *data;
+
     return 0;
 }
 
@@ -112,6 +118,7 @@ void Enemy_UpdateSfxTransform(Actor *actor) {
                     sceVu0MulMatrix(mtx, mtx, local);
                     Sfx_SetTransform(((ActorBody *)((s8 *)ctl->body + fx_off))->effects[0], mtx);
                 }
+
                 i++;
                 def_off += sizeof(ActorEffectDef);
                 fx_off += sizeof(FxInstance *);

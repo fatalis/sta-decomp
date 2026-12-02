@@ -9,5 +9,6 @@ void sceDevVu0PutStop(int on) {
     } else {
         s &= ~0x4;
     }
+
     CTC2(s, vi28);
 }

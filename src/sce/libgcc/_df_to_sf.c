@@ -12,5 +12,6 @@ float dptofp(double arg_a) {
     if ((m & 0x3FFFFFFF) == 0) {
         t = hi;
     }
+
     __make_fp(buf.class, buf.sign, buf.normal_exp, t);
 }

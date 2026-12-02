@@ -17,6 +17,7 @@ int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     if (size > 0) {
         *f.p = 0;
     }
+
     return ret;
 }
 
@@ -32,5 +33,6 @@ int _vsnprintf_r(struct _reent *ptr, char *str, unsigned int size, const char *f
     if (size > 0) {
         *f.p = 0;
     }
+
     return ret;
 }

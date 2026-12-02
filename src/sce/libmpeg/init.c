@@ -16,13 +16,16 @@ void _lastFrame(MpegSys *p) {
     if (p->isSecondField) {
         _Error(p, "the second field is missing");
         p->isSecondField = 0;
+
         return;
     }
+
     if (p->picture_structure == 3) {
         _dispRefImage(p, p->backFrame, frame - 1);
     } else {
         _dispRefImageField(p, p->backTop, p->backBot, frame - 1);
     }
+
     p->isSecondField = 0;
 }
 
@@ -52,6 +55,7 @@ void _clearEach(MpegSys *p) {
     if (intr) {
         EIntr();
     }
+
     *D3_QWC = 0;
     *D4_QWC = 0;
     *D9_QWC = 0;
@@ -79,8 +83,10 @@ void _Error(MpegSys *p, char *msg) {
         local[0] = 0;
         local[1] = (int)msg;
         _dispatchMpegCallback(mp, local);
+
         return;
     }
+
     _ErrMessage(msg);
 }
 
@@ -106,6 +112,7 @@ void _sendDataToIPU(MpegSys *p, int data, int size) {
         a += len;
         tag += 2;
     }
+
     FlushCache(0);
     intr = DIntr();
     *D4_TADR = (int)tags & 0x0FFFFFFF;
@@ -121,6 +128,7 @@ int _RefImageInit(int *img, int width, int height) {
     img[0x8 / 4] = height;
     img[0xC / 4] = width >> 4;
     img[0x10 / 4] = height >> 4;
+
     return 1;
 }
 
@@ -134,6 +142,7 @@ void _sequenceHeader(MpegSys *p) {
     if (p->vertical_size >= 0xAF1) {
         _Error(p, "vertical size > 2800");
     }
+
     v = _nextBit(p, 30);
     p->vbv_buffer_size_value = (v >> 1) & 0x3FF;
     p->bit_rate_value = v >> 12;
@@ -144,6 +153,7 @@ void _sequenceHeader(MpegSys *p) {
     } else {
         _setDefaultQM(p, 0x50000000, _defIQM);
     }
+
     if ((p->load_non_intra_quantizer_matrix = _nextBit(p, 1)) != 0) {
         _waitIpuIdle(p);
         _sendIpuCommand(p, 0x58000000);
@@ -151,6 +161,7 @@ void _sequenceHeader(MpegSys *p) {
     } else {
         _setDefaultQM(p, 0x58000000, _defNIQM);
     }
+
     _extensionAndUserData(p);
     _initSeq(p->mp);
 }
@@ -169,6 +180,7 @@ void _initSeq(sceMpeg *mp) {
         r->frame_pred_frame_dct = 1;
         r->matrix_coefficients = 5;
     }
+
     r->widthMB = (r->horizontal_size + 15) >> 4;
     r->heightMB = (r->isMpeg2 != 0 && r->progressive_sequence == 0)
                           ? ((r->vertical_size + 31) >> 5) * 2
@@ -235,6 +247,7 @@ void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm) {
     if (intr) {
         EIntr();
     }
+
     _sendIpuCommand(p, cmd);
     _waitIpuIdle(p);
     buf[0] = 3;
@@ -259,6 +272,7 @@ void _sequenceExtension(MpegSys *p) {
     if (p->chroma_format != 1) {
         _Error(p, "_chroma_format needs to be 1: 420");
     }
+
     p->progressive_sequence = (v >> 19) & 1;
     profile = v >> 20;
     v = _nextBit(p, 16);
@@ -266,6 +280,7 @@ void _sequenceExtension(MpegSys *p) {
     if (profile != 0x48 && profile != 0x58 && profile != 0x44) {
         _Error(p, "Unsupported profile/level");
     }
+
     p->horizontal_size = (horiz_ext << 12) | (p->horizontal_size & 0xFFF);
     p->vertical_size = (vert_ext << 12) | (p->vertical_size & 0xFFF);
     p->bit_rate_value = p->bit_rate_value + (bit_rate_ext << 18);
@@ -279,6 +294,7 @@ void _sequenceDisplayExtension(MpegSys *p) {
         _nextBit(p, 8);
         p->matrix_coefficients = _nextBit(p, 8);
     }
+
     p->display_horizontal_size = _nextBit(p, 14);
     _nextBit(p, 1);
     p->display_vertical_size = _nextBit(p, 14);

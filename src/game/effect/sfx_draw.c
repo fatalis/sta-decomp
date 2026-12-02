@@ -14,10 +14,12 @@ static inline void Fx_SwapAdjacent(u16 left, u16 right) {
     if (fx_links[left].prev != 0xFFFF) {
         fx_links[fx_links[left].prev].next = right;
     }
+
     fx_links[right].prev = fx_links[left].prev;
     if (fx_links[right].next != 0xFFFF) {
         fx_links[fx_links[right].next].prev = left;
     }
+
     Fx_LinkSwapped(left, right);
 }
 
@@ -35,6 +37,7 @@ void Sfx_SortByDepth(u16 head) {
     if (head == 0xFFFF) {
         return;
     }
+
     Actor_BuildRotMatrix(player_actor, &inv_rot);
     sceVu0InversMatrix(&inv_rot, &inv_rot);
     sceVu0MulMatrix(&view, &proj_view_screen, &inv_rot);
@@ -52,6 +55,7 @@ void Sfx_SortByDepth(u16 head) {
                 if (fx_links[left].prev == 0xFFFF) {
                     fx_sorted_head = right;
                 }
+
                 Fx_SwapAdjacent((u16)left, (u16)right);
                 swapped = 1;
             } else {
@@ -65,6 +69,7 @@ static inline MdlFrame *Sfx_PrimFrameInline(FxPrim *prim) {
     if (prim) {
         return Mdl_GetFrameData(prim->inst);
     }
+
     return 0;
 }
 
@@ -91,6 +96,7 @@ void Sfx_DrawMesh(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *dr
     if (emitter->life.v == 0.0f && !inst->enabled) {
         return;
     }
+
     goto cond;
 body: {
     i = idx;
@@ -104,6 +110,7 @@ body: {
             sceVu0AddVector(&center, *(*prims->inst)->res, &frame->bones[0].m.m[3]);
             Mdl_SetLayerByDepth(&center, mode, 5);
         }
+
         GsPkt_BeginAD();
         GsPkt_SetReg(0, 0x5D);
         GsPkt_SetReg(0x1B, 0x58);
@@ -132,6 +139,7 @@ body: {
             if (1.0f < fog_t) {
                 fog_t = 1.0f;
             }
+
             if (0.0f < fog_t) {
                 fog_vis = fade_far - fade_near;
                 fog_vis = fade_near + fog_t * fog_vis;
@@ -139,11 +147,14 @@ body: {
             } else {
                 fog_vis = 1.0f;
             }
+
             level *= 0.05f + fog_vis;
         }
+
         if (1.0f < level) {
             level = 1.0f;
         }
+
         lights.amb[0] = 0.0f;
         lights.amb[1] = 0.0f;
         lights.amb[2] = level;
@@ -176,6 +187,7 @@ body: {
         if (prims->inst && (*(*prims->inst)->res)->motion_count) {
             Mdl_AnimateAll(*prims->inst, 0, 0.033333335f * part->frame);
         }
+
         sceVu0UnitMatrix(&scale_mtx);
         scale_mtx.m[0].x = part->scale.x * inst->scale;
         scale_mtx.m[1].y = part->scale.y * inst->scale;
@@ -188,12 +200,14 @@ body: {
         Mdl_DrawMeshesB(*(*prims->inst)->res, *prims->inst, frame, draw->mode);
         GsPkt_CloseChain();
     }
+
     idx = fx_links[i].sibling;
 }
 cond:
     if (idx != 0xFFFF) {
         goto body;
     }
+
     Gfx_ResetBlendState();
 }
 
@@ -231,10 +245,12 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
         Tex_Bind(node->tex);
         GsPkt_CloseChain();
     }
+
     hidden = 0;
     if (emitter->life.v == 0.0f && !(inst->enabled != 0) != 0) {
         hidden = 1;
     }
+
     ztst = draw->mode.no_depth_test ? 1 : 3;
     test = ((u64)ztst << 17) | 0x11011;
     zbuf = ((u64)draw->mode.no_depth_write << 32) | 0x3A000118;
@@ -248,6 +264,7 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
         alpha_c = 2;
         alpha_fix = 0;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x4E, zbuf);
     GsPkt_SetReg(0x47, test);
@@ -273,27 +290,33 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
             if (player_actor && player_actor->body) {
                 has_body = 1;
             }
+
             if (has_body) {
                 eye = &player_actor->body->ctl.pos;
             } else {
                 eye = &vec_origin;
             }
+
             f = (Vec_Distance(eye, &pos) - fog_near) / (fog_far - fog_near);
             if (1.0f < f) {
                 f = 1.0f;
             }
+
             if (0.0f < f) {
                 f = fade_near + f * (fade_far - fade_near);
                 fog_vis = 1.0f - f;
             } else {
                 fog_vis = 1.0f;
             }
+
             if (fog_vis < 0.05f) {
                 fog_vis = 0.05f;
             }
+
             *alpha_out = inst->alpha * (part->color.w * inst->header->values[4].v);
             *alpha_out = u2fScale(*alpha_out, fog_vis);
         }
+
         raised = emitter->b7;
         ofs = vu1_billboard_addr;
         prim = &prims[gs_dbuff_index];
@@ -332,5 +355,6 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
         }
         GsPkt_CloseChain();
     }
+
     Gfx_ResetBlendState();
 }

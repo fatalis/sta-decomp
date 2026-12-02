@@ -21,6 +21,7 @@ static inline s32 Item_IsTwoHandedTypeInline(u16 type) {
     case 0x13:
         return 1;
     }
+
     return 0;
 }
 
@@ -55,6 +56,7 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
         hand = !hand;
         Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 0.1f);
     }
+
     if (equip[6] != -1) {
         value = stats_equip_blocks[6].armour_ex.defense[0];
         out->damage[0] += value;
@@ -69,40 +71,52 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
         value = stats_equip_blocks[6].armour_ex.defense[5];
         out->damage[5] += value;
     }
+
     Stats_AddWeighted(out->damage, stats);
     if ((s16)inflict[0] < 0) {
         inflict[0] = 0;
     }
+
     if ((s16)inflict[0] > 100) {
         inflict[0] = 100;
     }
+
     if ((s16)inflict[1] < 0) {
         inflict[1] = 0;
     }
+
     if ((s16)inflict[1] > 100) {
         inflict[1] = 100;
     }
+
     if ((s16)inflict[2] < 0) {
         inflict[2] = 0;
     }
+
     if ((s16)inflict[2] > 100) {
         inflict[2] = 100;
     }
+
     if ((s16)inflict[3] < 0) {
         inflict[3] = 0;
     }
+
     if ((s16)inflict[3] > 100) {
         inflict[3] = 100;
     }
+
     if ((s16)inflict[4] < 0) {
         inflict[4] = 0;
     }
+
     if ((s16)inflict[4] > 100) {
         inflict[4] = 100;
     }
+
     if ((s16)inflict[5] < 0) {
         inflict[5] = 0;
     }
+
     if ((s16)inflict[5] > 100) {
         inflict[5] = 100;
     }
@@ -133,6 +147,7 @@ void Stats_CalcHandsAttack(
         value = stats_equip_blocks[0].weapon.attack[5];
         attack[5] += value;
     }
+
     left = hands & 2;
     if (left) {
         value = stats_equip_blocks[1].weapon.attack[0];
@@ -148,6 +163,7 @@ void Stats_CalcHandsAttack(
         value = stats_equip_blocks[1].weapon.attack[5];
         attack[5] += value;
     }
+
     if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
         attack[0] = stats_equip_blocks[0].weapon.attack[0];
         attack[1] = stats_equip_blocks[0].weapon.attack[1];
@@ -156,6 +172,7 @@ void Stats_CalcHandsAttack(
         attack[4] = stats_equip_blocks[0].weapon.attack[4];
         attack[5] = stats_equip_blocks[0].weapon.attack[5];
     }
+
     if (equip[6] != -1) {
         value = stats_equip_blocks[6].armour_ex.defense[0];
         attack[0] += value;
@@ -170,6 +187,7 @@ void Stats_CalcHandsAttack(
         value = stats_equip_blocks[6].armour_ex.defense[5];
         attack[5] += value;
     }
+
     Stats_AddWeighted(attack, stats);
     if (inflict != NULL) {
         memset(inflict, 0, 0x20);
@@ -181,6 +199,7 @@ void Stats_CalcHandsAttack(
             inflict[4] += stats_equip_blocks[0].weapon.inflict[3];
             inflict[5] += stats_equip_blocks[0].weapon.inflict[5];
         }
+
         if (left) {
             inflict[0] += stats_equip_blocks[1].weapon.inflict[0];
             inflict[1] += stats_equip_blocks[1].weapon.inflict[1];
@@ -189,6 +208,7 @@ void Stats_CalcHandsAttack(
             inflict[4] += stats_equip_blocks[1].weapon.inflict[3];
             inflict[5] += stats_equip_blocks[1].weapon.inflict[5];
         }
+
         if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
             inflict[0] = stats_equip_blocks[0].weapon.inflict[0];
             inflict[1] = stats_equip_blocks[0].weapon.inflict[1];
@@ -197,39 +217,51 @@ void Stats_CalcHandsAttack(
             inflict[4] = stats_equip_blocks[0].weapon.inflict[3];
             inflict[5] = stats_equip_blocks[0].weapon.inflict[5];
         }
+
         if ((s16)inflict[0] < 0) {
             inflict[0] = 0;
         }
+
         if ((s16)inflict[0] > 100) {
             inflict[0] = 100;
         }
+
         if ((s16)inflict[1] < 0) {
             inflict[1] = 0;
         }
+
         if ((s16)inflict[1] > 100) {
             inflict[1] = 100;
         }
+
         if ((s16)inflict[2] < 0) {
             inflict[2] = 0;
         }
+
         if ((s16)inflict[2] > 100) {
             inflict[2] = 100;
         }
+
         if ((s16)inflict[3] < 0) {
             inflict[3] = 0;
         }
+
         if ((s16)inflict[3] > 100) {
             inflict[3] = 100;
         }
+
         if ((s16)inflict[4] < 0) {
             inflict[4] = 0;
         }
+
         if ((s16)inflict[4] > 100) {
             inflict[4] = 100;
         }
+
         if ((s16)inflict[5] < 0) {
             inflict[5] = 0;
         }
+
         if ((s16)inflict[5] > 100) {
             inflict[5] = 100;
         }
@@ -246,36 +278,47 @@ void Stats_AddWeighted(u16 *damage, u16 *stats) {
     if ((s16)damage[0] < 0) {
         damage[0] = 0;
     }
+
     if ((s16)damage[0] > 999) {
         damage[0] = 999;
     }
+
     if ((s16)damage[1] < 0) {
         damage[1] = 0;
     }
+
     if ((s16)damage[1] > 999) {
         damage[1] = 999;
     }
+
     if ((s16)damage[2] < 0) {
         damage[2] = 0;
     }
+
     if ((s16)damage[2] > 999) {
         damage[2] = 999;
     }
+
     if ((s16)damage[3] < 0) {
         damage[3] = 0;
     }
+
     if ((s16)damage[3] > 999) {
         damage[3] = 999;
     }
+
     if ((s16)damage[4] < 0) {
         damage[4] = 0;
     }
+
     if ((s16)damage[4] > 999) {
         damage[4] = 999;
     }
+
     if ((s16)damage[5] < 0) {
         damage[5] = 0;
     }
+
     if ((s16)damage[5] > 999) {
         damage[5] = 999;
     }
@@ -314,6 +357,7 @@ void Stats_CalcBase(u16 *out, u32 *st, s16 *equip, InventoryEntry *entries) {
     for (i = 2; i < 9; i++) {
         Item_GetStatBlock(&stats_equip_blocks[i], equip[i], entries[i].durability);
     }
+
     SH(0);
     SH(1);
     SH(2);
@@ -353,9 +397,11 @@ u16 Stats_CalcMaxMp(u16 *stats) {
     if ((s16)max < 0) {
         max = 0;
     }
+
     if ((s16)max > 9999) {
         max = 9999;
     }
+
     return max;
 }
 
@@ -365,9 +411,11 @@ u16 Stats_CalcMaxHp(u16 *stats) {
     if ((s16)max < 0) {
         max = 0;
     }
+
     if ((s16)max > 9999) {
         max = 9999;
     }
+
     return max;
 }
 
@@ -383,5 +431,6 @@ s32 Stats_CalcWeight(void) {
     for (i = 0; i < 1024; i++) {
         weight += pd->inventory[i].count * items[i].weight;
     }
+
     return weight;
 }

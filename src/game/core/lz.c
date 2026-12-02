@@ -13,6 +13,7 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
     if (steps != 0) {
         steps++;
     }
+
     while ((total = stream->total, pos = stream->pos, pos < total) && --steps != 0) {
         switch (compression) {
         case 0:
@@ -26,6 +27,7 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
             if (left < len) {
                 len = left;
             }
+
             Lz_DecompressB(stream->dst, (u8 *)stream->src, packed_len, len);
             break;
         case 2:
@@ -35,6 +37,7 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
             if (left < len) {
                 len = left;
             }
+
             Lz_Decompress(stream->dst, (u8 *)stream->src, packed_len, len);
             break;
         default:
@@ -42,13 +45,16 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
             packed_len = 0;
             break;
         }
+
         stream->dst += len;
         stream->src = (LzChunk *)((u8 *)stream->src + packed_len);
         stream->pos += len;
     }
+
     if (pos < total) {
         return 1;
     }
+
     return 0;
 }
 
@@ -59,6 +65,7 @@ s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src) {
     if (entry == 0) {
         return 0;
     }
+
     buf_size = entry->buf_size;
     packed_size = entry->packed_size;
     size = entry->size;
@@ -69,10 +76,12 @@ s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src) {
     } else {
         return 0;
     }
+
     stream->dst = dst;
     stream->src = (LzChunk *)src;
     stream->total = size;
     stream->pos = 0;
+
     return 1;
 }
 
@@ -83,6 +92,7 @@ static inline s32 Lz_PackedOffsetInline(ArcEntry *entry) {
     if ((u8)(entry->tag[3] - '0')) {
         return (buf_size - (packed_size + 1)) & ~0xF;
     }
+
     return 0;
 }
 
@@ -92,10 +102,12 @@ s32 Lz_GetPackedOffset(LzStream *stream) {
     if (stream == NULL) {
         return 0;
     }
+
     entry = stream->entry;
     if (entry == NULL) {
         return 0;
     }
+
     return Lz_PackedOffsetInline(entry);
 }
 
@@ -112,12 +124,15 @@ static inline u32 Lz_ReadLengthInline(u32 **src, u32 base) {
     if (Bits_Read(src, 1) == 0) {
         return base + 1;
     }
+
     if (Bits_Read(src, 1) == 0) {
         return Bits_Read(src, 1) + base + 2;
     }
+
     if (Bits_Read(src, 1) == 0) {
         return Bits_Read(src, 3) + base + 4;
     }
+
     return Bits_Read(src, 5) + base + 12;
 }
 
@@ -131,16 +146,19 @@ static inline u32 Lz_ReadBitsInline(u32 **src, s32 n) {
             lz_bit_buf = **src;
             (*src)++;
         }
+
         if (n < lz_bits_left) {
             bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - n))) << (total - n);
             lz_bits_left -= (u8)n;
             lz_bit_buf >>= n;
             break;
         }
+
         bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - lz_bits_left))) << (total - n);
         n -= lz_bits_left;
         lz_bits_left = 0;
     }
+
     return bits;
 }
 
@@ -153,6 +171,7 @@ static inline void Lz_MoveToFrontInline(u32 idx) {
     for (; idx != half; idx--) {
         lz_mtf_table[idx] = lz_mtf_table[idx - 1];
     }
+
     lz_mtf_table[half] = dist;
 }
 
@@ -179,6 +198,7 @@ s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
     for (i = 0; i < 0x400; i++) {
         lz_mtf_table[i] = i + 1;
     }
+
     while (count < size) {
         flag = Lz_ReadBitsInline(&src, 1);
         if (flag != 0) {
@@ -192,12 +212,14 @@ s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
                 idx = Lz_ReadBitsInline(&src, 10) + 9;
                 len = Lz_ReadLengthInline(&src, 1);
             }
+
             copy_len = len;
             while (len--) {
                 *dst = dst[-lz_mtf_table[idx]];
                 dst++;
                 count++;
             }
+
             if (idx != 0 && copy_len >= 2) {
                 Lz_MoveToFrontInline(idx);
             }
@@ -206,6 +228,7 @@ s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
             count++;
         }
     }
+
     return 1;
 }
 
@@ -220,17 +243,21 @@ static u32 Bits_Read(u32 **src, s32 n) {
             lz_bit_buf = **src;
             (*src)++;
         }
+
         left = lz_bits_left;
         if (n < left) {
             bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - n))) << (total - n);
             lz_bits_left = left - (u8)n;
             lz_bit_buf >>= n;
+
             return bits;
         }
+
         bits |= (lz_bit_buf & (0xFFFFFFFF >> (32 - left))) << (total - n);
         lz_bits_left = 0;
         n -= left;
     }
+
     return bits;
 }
 
@@ -262,6 +289,7 @@ s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
                 distance = Lz_ReadBitsInline(&src, 10) + 9;
                 len = Lz_ReadLengthInline(&src, 1);
             }
+
             distance++;
             while (len--) {
                 *dst = dst[-distance];
@@ -273,5 +301,6 @@ s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
             count++;
         }
     }
+
     return 1;
 }

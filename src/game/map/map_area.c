@@ -32,12 +32,15 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (area->res == NULL || (model = *area->res) == NULL) {
         return 0;
     }
+
     part_def = area->parts;
     part_state = area->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
@@ -47,6 +50,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
     if (frames == NULL || model->hitg_count == 0) {
         return 0;
     }
+
     for (part = 0; part < area->part_count; part++, part_def++, part_state++) {
         if (part_def->coll_mesh != -1 && part_state->flags.f.b0 && !part_state->flags.f.b1) {
             mesh_idx = frames->bones[part + 1].coll_mesh;
@@ -64,6 +68,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
             }
         }
     }
+
     return found;
 }
 
@@ -83,12 +88,15 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
     if (!mask || area == NULL) {
         return 0;
     }
+
     if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
+
     if (area->res == NULL || (model = *area->res) == NULL) {
         return 0;
     }
+
     part_def = area->parts;
     part_state = area->part_states;
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
@@ -98,6 +106,7 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
     if (frames == NULL || model->hitg_count == 0) {
         return 0;
     }
+
     for (part = 0; part < area->part_count; part++, part_def++, part_state++) {
         if (part_def->coll_mesh != -1 && part_state->flags.f.b0 && !part_state->flags.f.b1) {
             mesh_idx = frames->bones[part + 1].coll_mesh;
@@ -115,6 +124,7 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
             }
         }
     }
+
     return found;
 }
 
@@ -156,6 +166,7 @@ static inline void Map_BuildPartMatrixInline(MapPart *part, Mtx *m) {
         rot[k] = 0.00024414062f * part->rot[k];
         scl[k] = 0.00024414062f * u2f(part->scale[k]);
     }
+
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
@@ -173,6 +184,7 @@ static inline void Map_BuildPartMatrixInlineB(MapPart *part, Mtx *m) {
         rot[k] = 0.00024414062f * part->rot[k];
         scl[k] = 0.00024414062f * u2f(part->scale[k]);
     }
+
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
@@ -211,23 +223,28 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
     if (!area->flags.f.b0) {
         return;
     }
+
     group = area->group;
     if (area->group_override != -2) {
         group = area->group_override;
     }
+
     group_idx = group;
     if (group_idx != -1) {
         mask = masks[group_idx];
     }
+
     if (player_map_area != 0 && (player_area = *player_map_area) != 0 && player_area != area) {
         player_group = player_area->group;
         if (player_area->group_override != -2) {
             player_group = player_area->group_override;
         }
+
         if (player_group != -1) {
             player_mask = player_area->grp[player_group + 0x20];
         }
     }
+
     inst = area->part_states->model;
     frame = Mdl_GetFrameData(inst);
     part = area->parts;
@@ -238,20 +255,25 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         if (part->unk_18 == -1) {
             continue;
         }
+
         if (part->flags.f.b0) {
             continue;
         }
+
         if (!state->flags.f.b0) {
             continue;
         }
+
         part->flags.f.b4 = 0;
         if (group_idx == -1) {
             if (!mode.unk_1_5) {
                 continue;
             }
+
             if (part->only_in_area != 0 && player_area_id != part->only_in_area) {
                 continue;
             }
+
             bit = 1 << part->group;
             if (!(player_mask & bit)) {
                 continue;
@@ -262,11 +284,13 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
                 continue;
             }
         }
+
         drawn_groups |= bit;
         part->flags.f.b4 = 1;
         if (filter(inst, mode) != 0) {
             continue;
         }
+
         if (part->flags.f.b2) {
             Map_BuildPartMatrixInline(part, &frame->bones[i + 1].base);
             Map_BuildPartMatrixInlineB(part, &frame->bones[i + 1].m);
@@ -277,6 +301,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
             frame->bones[i + 1].base.m[3].w = 1.0f;
             frame->bones[i + 1].m.m[3].w = 1.0f;
         }
+
         fog = part->flags.f.b5 ? Map_FindFog(area, part->fog_id) : 0;
         if (fog != 0) {
             Fog_RangeToParams(&fog_range, &fog->range);
@@ -284,6 +309,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         } else {
             Fog_ApplyDefault();
         }
+
         light = part->light_index;
         Map_GetNodeTransform(res, frame, i + 1, &pivot, &mtx);
         sceVu0CopyVector(&translation, &mtx.m[3]);
@@ -303,9 +329,11 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         } else {
             Mdl_UploadLightsCopy(frame, &area->lights[(s8)light], &pivot, &mtx, 0xC, 0);
         }
+
         Mdl_DrawBoneMesh(*(*inst)->res, *inst, frame, i + 1, mode);
         area->parts_drawn++;
     }
+
     GsPkt_CloseChain();
     MapObj_DrawAll(area, filter, mask, drawn_groups, group);
 }
@@ -314,7 +342,9 @@ static s32 Map_FilterOpaque(MdlInst **inst, MdlDrawMode mode) {
     if (!mode.unk_0_2) {
         return 1;
     }
+
     Mdl_SetLayer(inst, mode, 0);
+
     return 0;
 }
 
@@ -322,7 +352,9 @@ static s32 Map_FilterTranslucent(MdlInst **inst, MdlDrawMode mode) {
     if (mode.unk_0_3) {
         return 1;
     }
+
     Mdl_SetLayer(inst, mode, 3);
+
     return 0;
 }
 
@@ -334,6 +366,7 @@ void Map_Draw(MapObjArea *area) {
         if (area->sys->flags & 1) {
             Map_DrawArea(area, Map_FilterOpaque);
         }
+
         Map_DrawArea(area, Map_FilterTranslucent);
         Mdl_FlushLayer();
         if (area->moved_frames) {
@@ -384,14 +417,17 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
         if (area->group_override != -2) {
             group = area->group_override;
         }
+
         group_idx = group;
         if (group_idx != -1) {
             mask = masks[group_idx];
         }
+
         if (player_map_area != NULL && (player_area = *player_map_area) != NULL &&
                 player_area != area && player_area->group != -1) {
             player_mask = player_area->grp[player_area->group + 0x20];
         }
+
         i = 0;
         if (0 < area->sfx_count) {
             entry_off = 0;
@@ -416,6 +452,7 @@ on:
                         Sfx_SetEnabled(slot->effect, 1);
                     }
                 }
+
                 i++;
                 entry_off += 0x2C;
                 slot_off += 8;
@@ -436,6 +473,7 @@ static inline s32 Map_IsSpawnInRange(MapSpawn *spawn, MapObjArea *area, u16 *ran
     for (k = 0; k < 3; k++) {
         (&pos.x)[k] = spawn->pos[k];
     }
+
     pos.w = 1.0f;
     sceVu0AddVector(&pos, &pos, &area->offset);
     dy = fabsf(pos.y - player_pos.y);
@@ -443,15 +481,20 @@ static inline s32 Map_IsSpawnInRange(MapSpawn *spawn, MapObjArea *area, u16 *ran
     if (u2f(range[0]) < dist) {
         goto no;
     }
+
     if (range[1] == 0) {
         goto yes;
     }
+
     if (dy <= u2f(range[1])) {
         goto yes;
     }
+
 no:
+
     return 0;
 yes:
+
     return 1;
 }
 
@@ -475,9 +518,11 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
     if (map_areas[0] && *map_areas[0] == area) {
         slot = 0;
     }
+
     if (map_areas[1] && *map_areas[1] == area) {
         slot = 1;
     }
+
     for (i = 0; i < area->spawn_count; i++) {
         spawn = &area->spawns[i];
         state = &area->spawn_states[i];
@@ -494,6 +539,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
             }
         }
     }
+
     for (i = 0; i < area->spawn_count; i++) {
         re_spawn = &area->spawns[i];
         re_state = &area->spawn_states[i];
@@ -503,19 +549,23 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
         if (re_state->enemy == 0) {
             continue;
         }
+
         enemy = *re_state->enemy;
         if (enemy == 0) {
             continue;
         }
+
         if (!enemy->spawned) {
             continue;
         }
+
         if (enemy->spawned && enemy->active) {
             if ((u8)Enemy_IsRemoved(enemy) == 1) {
                 Enemy_Despawn(enemy);
                 if (!re_spawn->flags.uncounted && area->enemies_active) {
                     area->enemies_active--;
                 }
+
                 area->respawn_held[re_word] |= re_bit;
             } else if (!re_spawn->flags.uncounted &&
                        !Map_IsSpawnInRange(re_spawn, area, &re_spawn->spawn_range)) {
@@ -523,6 +573,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
                 if (area->enemies_active) {
                     area->enemies_active--;
                 }
+
                 area->respawn_held[re_word] |= re_bit;
             }
         } else if (MapState_GetCounter(area->id, spawn_id) < re_spawn->max_count) {
@@ -547,6 +598,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
                                     area->enemies_active++;
                                 }
                             }
+
                             *held |= re_bit;
                         }
                     }
@@ -562,6 +614,7 @@ void Map_UpdateBones(MapObjArea *area) {
     if (area == NULL || area->part_states == NULL) {
         return;
     }
+
     Mdl_UpdateBoneMatricesCur(*area->part_states->model, &mtx_identity);
     MapObj_ResetBones(area);
 }
@@ -585,10 +638,13 @@ static inline f32 Map_CompareOffset(Vec *a, Vec *b) {
     if ((d = a->x - b->x) != 0.0f) {
         return d;
     }
+
     if ((d = a->y - b->y) != 0.0f) {
         return d;
     }
+
     d = a->z - b->z;
+
     return d != 0.0f ? d : 0.0f;
 }
 
@@ -621,6 +677,7 @@ void Map_RecenterWorld(void) {
                 sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
             }
         }
+
         sceVu0ScaleVector(&shift, &shift, -1.0f);
         other = map_areas[!side];
         if (other != 0) {
@@ -634,6 +691,7 @@ void Map_RecenterWorld(void) {
                 }
             }
         }
+
         ActorList_TranslateAll(&shift);
         ItemObj_UpdateTransforms(&shift);
         Sfx_OffsetAll(&shift);
@@ -655,33 +713,43 @@ void Map_ResetArea(MapObjArea *area) {
     if (area->part_count) {
         area->parts = (MapPart *)(base + area->par_offset);
     }
+
     if (area->entry_count) {
         area->entries = (MapObjEntry *)(base + area->obj_offset);
     }
+
     if (area->spawn_count) {
         area->spawns = (MapSpawn *)(base + area->chr_offset);
     }
+
     if (area->ite_count) {
         area->items = (MapItem *)(base + area->ite_offset);
     }
+
     if (area->ltd_count) {
         area->ltd = (MapLightDef *)(base + area->ltd_offset);
     }
+
     if (area->ltp_count) {
         area->ltp = (MapGlow *)(base + area->ltp_offset);
     }
+
     if (area->se_count) {
         area->se = (MapSeSource *)(base + area->se_offset);
     }
+
     if (area->sfx_count) {
         area->sfx_entries = (MapSfxEntry *)(base + area->sfx_offset);
     }
+
     if (area->fog_count) {
         area->fog = (MapFog *)(base + area->fog_offset);
     }
+
     if (area->eff_count) {
         area->eff = (MapPointLight *)(base + area->eff_offset);
     }
+
     area->scr = area->scr_offset ? (s8 *)(base + area->scr_offset) : 0;
     area->msg = area->msg_offset ? (MapMsgTable *)(base + area->msg_offset) : 0;
     area->grp = (u32 *)(base + area->grp_offset);
@@ -693,36 +761,44 @@ void Map_ResetArea(MapObjArea *area) {
     if (area->part_count) {
         area->part_states = (MapPartState *)ptr;
     }
+
     ptr += area->part_count * 8;
     if (area->spawn_count) {
         area->spawn_states = (MapSpawnState *)ptr;
     }
+
     ptr += area->spawn_count * 8;
     if (area->ite_count) {
         area->item_states = (MapItemState *)ptr;
     }
+
     ptr += area->ite_count * 8;
     ptr = (ptr + 0xF) & ~0xF;
     if (area->entry_count) {
         area->states = (MapObjState *)ptr;
     }
+
     ptr += area->entry_count * 0x80;
     ptr = (ptr + 0xF) & ~0xF;
     if (area->ltd_count) {
         area->lights = (MdlLights *)ptr;
     }
+
     ptr += area->ltd_count * 0xA0;
     if (area->ltp_count) {
         area->glows = (s32 *)ptr;
     }
+
     ptr += area->ltp_count * 4;
     if (area->sfx_count) {
         area->sfx_slots = (MapSfxSlot *)ptr;
     }
+
     ptr += area->sfx_count * 8;
     if (area->animation_count) {
         area->animations = (MapObjAnimationMap *)ptr;
     }
+
     for (i = 0; i < area->animation_count; i++) {
         MapObjAnimationMap *anim = &area->animations[i];
 

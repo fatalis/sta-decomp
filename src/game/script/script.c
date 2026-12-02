@@ -102,6 +102,7 @@ static inline s8 *Script_TablePtr(u8 table, s32 off) {
             ptr = script_local_ptrs[table] + off;
         }
     }
+
     return ptr;
 }
 
@@ -120,6 +121,7 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
         if ((u32)slot->stack_top < end) {
             slot->stack_top = end;
         }
+
         ptr = (s8 *)(off + (slot->stack_base + (s32)slot) + 0x158);
         break;
     }
@@ -130,6 +132,7 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
         break;
     }
     }
+
     return ptr;
 }
 
@@ -141,6 +144,7 @@ void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s
     if ((u32)slot->stack_top < end) {
         slot->stack_top = end;
     }
+
     dst = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
     switch (type) {
     case 0:
@@ -222,6 +226,7 @@ void Script_StoreTable(ScrVar *src, s32 key, s32 off) {
     } else {
         dst = (ScrVal *)(script_local_ptrs[table] + off);
     }
+
     switch (type) {
     case 0:
         dst->c = src->v.c;
@@ -257,6 +262,7 @@ void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s3
     if (slot->stack_top < end) {
         slot->stack_top = end;
     }
+
     src = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
     switch (type) {
     case 0:
@@ -281,6 +287,7 @@ void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s3
         out->v.f = src->f;
         break;
     }
+
     out->type = type;
 }
 
@@ -314,6 +321,7 @@ void Script_LoadGlobal(ScriptMgr *mgr, ScrVar *out, s32 key, s32 off) {
         out->v.f = src->f;
         break;
     }
+
     out->type = type;
 }
 
@@ -343,6 +351,7 @@ void Script_LoadTable(ScrVar *out, s32 key, s32 off) {
     } else {
         src = (ScrVal *)(script_local_ptrs[table] + off);
     }
+
     switch (type) {
     case 0:
         out->v.i = src->c;
@@ -366,6 +375,7 @@ void Script_LoadTable(ScrVar *out, s32 key, s32 off) {
         out->v.f = src->f;
         break;
     }
+
     out->type = type;
 }
 

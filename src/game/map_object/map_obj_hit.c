@@ -14,6 +14,7 @@ static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
     if (status && node->flags.f.b3) {
         return &nodes[node->alternate_node_index];
     }
+
     return node;
 }
 
@@ -38,9 +39,11 @@ s32 MapObj_Hit(Attack *attack, CollHit *hit) {
             if (node->type != 2) {
                 return 0;
             }
+
             if (hit->state->status) {
                 return 0;
             }
+
             memset(resistance, 0, sizeof(resistance));
             resistance[1] = node->resistance[0];
             resistance[2] = node->resistance[1];
@@ -62,9 +65,11 @@ s32 MapObj_Hit(Attack *attack, CollHit *hit) {
                         Event_CheckTrigger(&event);
                     }
                 }
+
                 return 1;
             }
         }
     }
+
     return 0;
 }

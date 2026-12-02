@@ -13,12 +13,14 @@ s32 Enemy_GetSpawnId(Actor *actor) {
     if (actor->own_ids) {
         return (actor->spawn_id % 100) & 0xFF;
     }
+
     area = actor->area;
     idx = actor->spawn_index;
     spawn_rec = area != NULL ? &(*area)->spawns[idx] : NULL;
     if (spawn_rec != NULL) {
         return (spawn_rec->id % 100) & 0xFF;
     }
+
     return (actor->spawn_id % 100) & 0xFF;
 }
 
@@ -32,6 +34,7 @@ s32 Enemy_GetAreaId(Actor *actor) {
     } else {
         area_id = 0;
     }
+
     return area_id;
 }
 
@@ -45,6 +48,7 @@ s32 Enemy_IsBusy(Actor *actor) {
     busy |= actor->body->ctl.base->dead;
     busy |= actor->unk_5A1_5;
     busy |= actor->enemy.frame_unhittable;
+
     return busy;
 }
 
@@ -90,6 +94,7 @@ void Enemy_Kill(Actor *actor, s32 cause) {
             if (!actor->enemy.no_drops) {
                 Enemy_DropItems(actor);
             }
+
             if (!actor->enemy.no_reward) {
                 Player_AddBaseStats(actor->def->reward.stats);
             }
@@ -99,10 +104,8 @@ void Enemy_Kill(Actor *actor, s32 cause) {
 
 f32 *Enemy_GetBoneMatrix(Actor *actor, u8 idx) {
     MdlInst *inst = *actor->body->inst;
-    MdlFrame *cur =
-            MDL_FRAME(inst, gs_dbuff_index);
-    MdlFrame *other =
-            MDL_FRAME(inst, !gs_dbuff_index);
+    MdlFrame *cur = MDL_FRAME(inst, gs_dbuff_index);
+    MdlFrame *other = MDL_FRAME(inst, !gs_dbuff_index);
 
     return &other->bones[(cur->bones + 1)[actor->part_defs[idx]->bone].parent].m.m[3].x;
 }
@@ -134,9 +137,11 @@ void Enemy_UpdatePartStat(Actor *actor, u8 idx) {
     if (value < 0) {
         value = 0;
     }
+
     if (max_b < value) {
         value = max_b;
     }
+
     part->value = value;
 }
 
@@ -194,6 +199,7 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
                     &actor->parts[child_part], actor->part_defs[child_part]->max_value);
         }
     }
+
     if (flag) {
         Enemy_DrainPartIdxInline(actor, hp_part);
         loss = -(*part_def_ref)->max_value;
@@ -205,9 +211,11 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
             if (hp < 0) {
                 hp = 0;
             }
+
             if (max_hp < hp) {
                 hp = max_hp;
             }
+
             *hp_ptr = (u16)hp;
         }
         actor->enemy.hp_change = loss;
@@ -218,8 +226,7 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
         }
     } else {
         inst = *actor->body->inst;
-        cur_frame =
-                MDL_FRAME(inst, gs_dbuff_index);
+        cur_frame = MDL_FRAME(inst, gs_dbuff_index);
         other_frame = MDL_FRAME(inst, !gs_dbuff_index);
         Hud_AddSplatter(
                 &other_frame->bones[(cur_frame->bones + 1)[(*part_def_ref)->bone].parent].m.m[3].x,
@@ -230,5 +237,6 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
             Enemy_HidePart(actor, hp_part);
         }
     }
+
     EnemyScr_Event200E(actor, hp_part);
 }

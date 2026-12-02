@@ -39,10 +39,13 @@ static inline s32 SaveSys_Advance(s32 mc_result) {
         if (!(++save_retries < 5)) {
             return 2;
         }
+
         return 1;
     }
+
     save_step = step + 1;
     save_retries = 0;
+
     return 0;
 }
 
@@ -67,6 +70,7 @@ static inline void SaveSys_DropWrittenFile(void) {
             }
         }
     }
+
     SaveSys_ClassifyEntry(
             save_port, &save_cards[save_port].files, &save_cards[save_port].empty_files);
 }
@@ -91,6 +95,7 @@ void SaveSys_StepSave(s32 result) {
             save_cards[save_port].present = 1;
             save_cards[save_port].formatted = 0;
         }
+
         if (status == 0) {
             save_cards[save_port].present = 1;
             state = Mc_GetError();
@@ -104,6 +109,7 @@ void SaveSys_StepSave(s32 result) {
             save_cards[save_port].present = 0;
             save_cards[save_port].formatted = 0;
         }
+
         /* Read through a pointer cast: a plain read of save_port compiles to other code. */
         port = *(s32 *)&save_port;
         save_cards[port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
@@ -111,16 +117,20 @@ void SaveSys_StepSave(s32 result) {
         if (save_cards[port].formatted == 0) {
             save_step = -1;
             save_cards[port].status = 1;
+
             return;
         }
+
         save_step++;
         break;
     case 2:
         if (SaveSys_Advance(Mc_StartGetDir(
                     save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
             FAIL();
+
             return;
         }
+
         break;
     case 3:
         status = Mc_GetResult() > 0;
@@ -133,16 +143,21 @@ void SaveSys_StepSave(s32 result) {
             Mc_StartMkdir(save_port, save_mc_slot, save_path_buf);
             save_step++;
         }
+
         break;
     case 4:
         if (Mc_GetError() == 0x64) {
             FAIL();
+
             return;
         }
+
         if (result != 0) {
             FAIL();
+
             return;
         }
+
         save_cards[save_port].dir_exists = 1;
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
         save_step++;
@@ -151,18 +166,24 @@ void SaveSys_StepSave(s32 result) {
         if (SaveSys_Advance(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
             FAIL();
+
             return;
         }
+
         break;
     case 6:
         if (Mc_GetError() == 0x64) {
             FAIL();
+
             return;
         }
+
         if (result != 0) {
             FAIL();
+
             return;
         }
+
         port = save_port;
         save_cards[port].dir_count = Mc_GetResult();
         SaveSys_ClassifyEntry(port, &save_files_found, &save_cards[port].empty_files);
@@ -175,25 +196,35 @@ void SaveSys_StepSave(s32 result) {
             Mc_StartWriteChecked(save_port, save_mc_slot, save_path_buf, 0, 0);
             while (0 < (status = Mc_Update())) {
             }
+
             if (status < 0) {
                 FAIL();
+
                 return;
             }
+
             save_files_found |= 1;
+
             return;
         }
+
         if (!has_icon) {
             sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "sta_abyss.ico");
             Mc_StartWrite(save_port, save_mc_slot, save_path_buf, save_icon_file, save_icon_size);
             while (0 < (status = Mc_Update())) {
             }
+
             if (status < 0) {
                 FAIL();
+
                 return;
             }
+
             save_files_found |= 4;
+
             return;
         }
+
         save_step++;
         break;
     case 8:
@@ -202,29 +233,37 @@ void SaveSys_StepSave(s32 result) {
         } else {
             sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA", save_file_no);
         }
+
         save_step++;
     case 9:
         if (SaveSys_Advance(Mc_StartWriteChecked(
                     save_port, save_mc_slot, save_path_buf, save_io_buf, save_io_size)) == 2) {
             FAIL();
+
             return;
         }
+
         break;
     case 10:
         status = Mc_GetError();
         if (status != 0x3E) {
             FAIL();
         }
+
         if (status == 0x64) {
             SaveSys_DropWrittenFile();
             FAIL();
+
             return;
         }
+
         if (result != 0) {
             SaveSys_DropWrittenFile();
             FAIL();
+
             return;
         }
+
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
         save_step++;
         break;
@@ -232,8 +271,10 @@ void SaveSys_StepSave(s32 result) {
         if (SaveSys_Advance(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
             FAIL();
+
             return;
         }
+
         break;
     case 12:
         if (!(save_files_found & 2)) {
@@ -241,13 +282,18 @@ void SaveSys_StepSave(s32 result) {
             Mc_StartWrite(save_port, save_mc_slot, save_path_buf, save_icon_sys, 0x3C4);
             while (0 < (status = Mc_Update())) {
             }
+
             if (status < 0) {
                 FAIL();
+
                 return;
             }
+
             save_files_found |= 2;
+
             return;
         }
+
         save_step++;
         break;
     case 13:
@@ -259,13 +305,17 @@ void SaveSys_StepSave(s32 result) {
         if (state_b == 0x64) {
             SaveSys_DropWrittenFile();
             FAIL();
+
             return;
         }
+
         if (result != 0) {
             SaveSys_DropWrittenFile();
             FAIL();
+
             return;
         }
+
         save_cards[save_port].status = 0;
         save_step = -1;
         break;
@@ -279,10 +329,13 @@ static inline s32 SaveSys_AdvanceB(s32 mc_result) {
         if (++save_retries >= 5) {
             return 2;
         }
+
         return 1;
     }
+
     save_step = step + 1;
     save_retries = 0;
+
     return 0;
 }
 
@@ -309,6 +362,7 @@ void SaveSys_StepLoad(s32 result) {
             (&save_cards->present)[card_word] = 1;
             (&save_cards->formatted)[card_word] = 0;
         }
+
         if (status == 0) {
             card_word = save_port << 8;
             (&save_cards->present)[card_word] = 1;
@@ -318,6 +372,7 @@ void SaveSys_StepLoad(s32 result) {
             (&save_cards->present)[card_word] = 0;
             (&save_cards->formatted)[card_word] = 0;
         }
+
         (&save_cards->free_clusters)[card_word] = Mc_GetFreeClusters(save_port, save_mc_slot);
         (&save_cards->info_valid)[card_word] = 1;
         /* The cast keeps retail's second computation of the member's address. */
@@ -327,6 +382,7 @@ void SaveSys_StepLoad(s32 result) {
         } else {
             save_step++;
         }
+
         break;
     case 2:
         if (SaveSys_AdvanceB(Mc_StartGetDir(
@@ -334,6 +390,7 @@ void SaveSys_StepLoad(s32 result) {
             save_step = -1;
             save_cards[save_port].status = 1;
         }
+
         break;
     case 3:
         status = Mc_GetResult() > 0;
@@ -347,6 +404,7 @@ void SaveSys_StepLoad(s32 result) {
             save_step = -1;
             save_cards[save_port].status = 1;
         }
+
         break;
     case 5:
         Mc_GetError();
@@ -362,11 +420,13 @@ void SaveSys_StepLoad(s32 result) {
             (&save_cards->status)[card_word] = 1;
             break;
         }
+
         if (save_file_no < 0) {
             sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA", save_file_no);
         } else {
             sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA", save_file_no);
         }
+
         save_step++;
         break;
     case 6:
@@ -377,6 +437,7 @@ void SaveSys_StepLoad(s32 result) {
             save_step = -1;
             save_cards[save_port].status = 1;
         }
+
         break;
     case 7:
         status = Mc_GetError();
@@ -395,6 +456,7 @@ void SaveSys_StepLoad(s32 result) {
             save_cards[save_port].status = 0;
             save_step = -1;
         }
+
         break;
     }
 }
@@ -416,6 +478,7 @@ void SaveSys_StepScan(s32 result) {
         case 3:
             save_cards[save_port].formatted = 0;
         }
+
         status = Mc_GetCardStatus(save_port, 0);
         if (status < 0) {
             save_cards[save_port].present = 0;
@@ -424,6 +487,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].present = 1;
             save_cards[save_port].formatted = 0;
         }
+
         save_cards[save_port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
         save_cards[save_port].info_valid = 1;
         if (save_cards[save_port].formatted == 0) {
@@ -431,6 +495,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].status = 1;
             break;
         }
+
         Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe);
         save_step++;
         break;
@@ -440,6 +505,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].status = 1;
             break;
         }
+
         dir_found = Mc_GetResult() > 0;
         save_cards[save_port].dir_exists = dir_found;
         if (dir_found == 0) {
@@ -448,6 +514,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].status = 0;
             break;
         }
+
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
         Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE, save_cards[save_port].dir);
         save_step++;
@@ -458,6 +525,7 @@ void SaveSys_StepScan(s32 result) {
             save_cards[save_port].status = 1;
             break;
         }
+
         status = Mc_GetResult();
         save_cards[save_port].dir_count = status;
         save_cards[save_port].dir_valid = 1;
@@ -497,6 +565,7 @@ void SaveSys_StepPollCards(s32 result) {
             save_cards[save_poll_port].present = 1;
             save_cards[save_poll_port].formatted = 1;
         }
+
         save_cards[save_poll_port].free_clusters = Mc_GetFreeClusters(save_poll_port, save_mc_slot);
         save_cards[save_poll_port].info_valid = 1;
         save_step = -1;
@@ -528,6 +597,7 @@ void SaveSys_StepUnformat(s32 result) {
             save_step = -1;
             break;
         }
+
         sceMcUnformat(save_port, save_mc_slot);
         sceMcSync(0, 0, &status);
         save_step += 1;
@@ -562,6 +632,7 @@ void SaveSys_StepFormat(s32 result) {
                 save_retries = 0;
                 save_step += 1;
             }
+
             break;
         default:
             port = save_port;
@@ -574,6 +645,7 @@ void SaveSys_StepFormat(s32 result) {
             save_step = -1;
             break;
         }
+
         break;
     case 2:
         if (Mc_GetCardStatus(save_port, 0) < 0) {
@@ -587,6 +659,7 @@ void SaveSys_StepFormat(s32 result) {
             save_step = -1;
             break;
         }
+
         Mc_StartFormat(save_port, save_mc_slot);
         save_step += 1;
         break;
@@ -610,6 +683,7 @@ void SaveSys_StepFormat(s32 result) {
             save_cards[port].empty_files = 0;
             save_step = -1;
         }
+
         break;
     }
 }
@@ -625,11 +699,14 @@ s32 SaveSys_SetPort(s32 port) {
     if (port < 0 || port > 1) {
         return 0;
     }
+
     status = save_cards[save_port].status;
     if (status == 2) {
         return 0;
     }
+
     save_port = port;
+
     return 1;
 }
 
@@ -651,6 +728,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
         if (strcmp(save_cards[port].dir[i].EntryName, "BISLPS-25217") == 0) {
             files |= 1;
         }
+
         if (strcmp(save_cards[port].dir[i].EntryName, "icon.sys") == 0) {
             if (is_empty) {
                 empty |= 2;
@@ -658,6 +736,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
                 files |= 2;
             }
         }
+
         if (strcmp(save_cards[port].dir[i].EntryName, "sta_abyss.ico") == 0) {
             if (is_empty) {
                 empty |= 4;
@@ -665,6 +744,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
                 files |= 4;
             }
         }
+
         if (strcmp(save_cards[port].dir[i].EntryName, "SYSTEMDATA") == 0) {
             if (is_empty) {
                 empty |= 8;
@@ -672,6 +752,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
                 files |= 8;
             }
         }
+
         len = strlen("GAMEDATA");
         if (strncmp(save_cards[port].dir[i].EntryName, "GAMEDATA", len) == 0) {
             file_no = save_cards[port].dir[i].EntryName[len] - '0';
@@ -682,14 +763,15 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
             }
         }
     }
+
     if (out_files != NULL) {
         *out_files = files;
     }
+
     if (out_empty != NULL) {
         *out_empty = empty;
     }
 }
-
 
 s32 SaveSys_Update(void) {
     s32 result;
@@ -698,10 +780,12 @@ s32 SaveSys_Update(void) {
         save_step = 0;
         save_request = 1;
     }
+
     result = Mc_Update();
     if (0 < result) {
         return 0;
     }
+
     switch (save_request) {
     case 0:
         break;
@@ -724,6 +808,7 @@ s32 SaveSys_Update(void) {
         SaveSys_StepUnformat(result);
         break;
     }
+
     return 0;
 }
 
@@ -738,9 +823,11 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
     if (save_sys_ready != 0) {
         return -1;
     }
+
     if (Mc_Init() != 0) {
         return -1;
     }
+
     save_port = port;
     save_mc_slot = slot;
     save_poll_port = 0;
@@ -756,6 +843,7 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
         n -= 1;
         *dst++ = *src++;
     } while (n > 0);
+
     i = 0;
     card = save_cards;
     do {
@@ -773,8 +861,10 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
         card->empty_files = 0;
         card++;
     } while (i < 2);
+
     save_step = 0;
     save_request = 1;
     save_sys_ready = 1;
+
     return 0;
 }

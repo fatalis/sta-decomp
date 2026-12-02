@@ -49,6 +49,7 @@ loop:
         status = -1;
         goto out;
     }
+
     tries--;
 check:
     rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -56,15 +57,18 @@ check:
     if (rpc_stat == status) {
         goto loop;
     }
+
 out:
     if (status < 0) {
         return;
     }
+
     if (snd_rpc_saved) {
         for (i = 0; i < 0x200; i++) {
             dst[i] = snd_rpc_saved[i];
         }
     }
+
     SndDrv_CallRpc(0, 1, 0x200, 0, 0x80000);
 }
 
@@ -81,6 +85,7 @@ loop:
         status = -1;
         goto out;
     }
+
     tries--;
 check:
     rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -88,10 +93,12 @@ check:
     if (rpc_stat == status) {
         goto loop;
     }
+
 out:
     if (status >= 0) {
         SndDrv_CallRpc(0, 1, 0, 0x200, 0x70000);
     }
+
     for (i = 0x1FF; i >= 0; i--) {
         snd_rpc_saved[i] = snd_rpc_buf[i];
     }
@@ -115,6 +122,7 @@ loop:
         status = -1;
         goto out;
     }
+
     tries--;
 check:
     rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -122,12 +130,14 @@ check:
     if (rpc_stat == status) {
         goto loop;
     }
+
 out:
     if (status < 0) {
         avail = -1;
     } else {
         avail = SndDrv_CallRpc(0, 1, 0, 4, 0x30000);
     }
+
     if (avail >= size) {
         iop_addr = sceSifAllocIopHeap(size);
     } else {
@@ -139,6 +149,7 @@ loop2:
             status = -1;
             goto out2;
         }
+
         tries--;
 check2:
         rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -146,11 +157,13 @@ check2:
         if (rpc_stat == status) {
             goto loop2;
         }
+
 out2:
         if (status >= 0) {
             SndDrv_CallRpc(0, 1, 0, 4, 0x30000);
         }
     }
+
     return iop_addr;
 }
 
@@ -167,8 +180,10 @@ static inline s32 SndDrv_CreateThreadInline(void) {
     if (thread_id >= 0) {
         snd_drv_thread_id = thread_id;
         StartThread(thread_id, 0);
+
         return 1;
     }
+
     return 0;
 }
 
@@ -186,6 +201,7 @@ loop:
                 status = -1;
                 goto out;
             }
+
             tries--;
 check:
             rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -193,14 +209,18 @@ check:
             if (rpc_stat == status) {
                 goto loop;
             }
+
 out:
             if (status >= 0) {
                 SndDrv_CallRpc(0, 1, 0, 4, 0x20000);
             }
+
             snd_drv_thread_started[0] = 1;
         }
+
         return 1;
     }
+
     return 0;
 }
 
@@ -225,6 +245,7 @@ body:
         status = -1;
         goto out;
     }
+
     tries--;
 cond: {
     s32 t = sceSifCheckStatRpc(&snd_rpc_client);
@@ -238,11 +259,13 @@ out:
     if (status < 0) {
         return -1;
     }
+
     if (src != NULL) {
         for (i = 0; i < ssize; i++) {
             dst[i] = ((u8 *)src)[i];
         }
     }
+
     return SndDrv_CallRpc(target, blocking, ssize, rsize, cmd);
 }
 
@@ -257,6 +280,7 @@ body:
         status = -1;
         goto out;
     }
+
     tries--;
 cond: {
     s32 t = sceSifCheckStatRpc(&snd_rpc_client);
@@ -270,7 +294,9 @@ out:
     if (status < 0) {
         return -1;
     }
+
     *(s32 *)(((u32)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) = arg;
+
     return SndDrv_CallRpc(target, blocking, 4, 4, cmd);
 }
 
@@ -286,6 +312,7 @@ loop:
         status = -1;
         goto out;
     }
+
     tries--;
 check:
     rpc_stat = sceSifCheckStatRpc(&snd_rpc_client);
@@ -293,10 +320,12 @@ check:
     if (rpc_stat == status) {
         goto loop;
     }
+
 out:
     if (status < 0) {
         return -1;
     }
+
     return SndDrv_CallRpc(target, blocking, 0, 4, cmd);
 }
 
@@ -320,16 +349,19 @@ top:
         status = -1;
         goto out;
     }
+
     tries--;
 chk:
     if (sceSifCheckStatRpc(&snd_rpc_client) == 1) {
         goto top;
     }
+
     status = 1;
 out:
     if (status < 0) {
         return -1;
     }
+
     va_start(ap, cmd);
     args[0] = va_arg(ap, s32);
     args[1] = va_arg(ap, s32);
@@ -339,6 +371,7 @@ out:
     args[5] = va_arg(ap, s32);
     args[6] = va_arg(ap, s32);
     args[7] = va_arg(ap, s32);
+
     return SndDrv_CallRpc(target, blocking, 0x20, 4, cmd);
 }
 
@@ -357,8 +390,10 @@ s32 SndDrv_Shutdown(void) {
         sceSifRemoveRpc(&snd_rpc_serve, &snd_rpc_queue);
         sceSifRemoveRpcQueue(&snd_rpc_queue);
     }
+
     snd_drv_bound = 0;
     snd_drv_thread_started[0] = 0;
+
     return 1;
 }
 
@@ -369,10 +404,12 @@ s32 SndDrv_Bind(void) {
     if (snd_drv_bound == 1) {
         return 0;
     }
+
     snd_drv_thread_started[0] = 0;
     do {
         sceSifBindRpc(&snd_rpc_client, 0x101A, 0);
     } while (snd_rpc_client.serve == 0);
+
     tries = 10000000;
     goto cond;
 body:
@@ -381,17 +418,21 @@ body:
         status = -1;
         goto done;
     }
+
     tries--;
 cond:
     if (sceSifCheckStatRpc(&snd_rpc_client) == 1) {
         goto body;
     }
+
     status = 1;
 done:
     if (status >= 0) {
         SndDrv_CallRpc(0, 1, 0, 4, 0x10000);
     }
+
     snd_drv_bound = 1;
+
     return 1;
 }
 
@@ -407,10 +448,12 @@ static s32 SndDrv_CallRpc(s32 target, s32 blocking, s32 ssize, s32 rsize, u32 cm
     if (ssize > 0x200) {
         ssize = 0x200;
     }
+
     rsize = (rsize + 0xF) & ~0xF;
     if (rsize > 0x200) {
         rsize = 0x200;
     }
+
     tries = 10000000;
     goto cond;
 body:
@@ -419,6 +462,7 @@ body:
         status = -1;
         goto out;
     }
+
     tries--;
 cond: {
     s32 t = sceSifCheckStatRpc(&snd_rpc_client);
@@ -432,8 +476,10 @@ out:
     if (status < 0) {
         return -1;
     }
+
     sceSifCallRpc(&snd_rpc_client, ((target << 28) & 0xF0000000) | (cmd & 0x0FFFFFFF), mode, buf,
             ssize, buf, rsize, 0, 0);
+
     return buf[0];
 }
 
@@ -458,6 +504,7 @@ static void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
         reply = snd_rpc_handlers[handler]((u32)fno & 0x0FFFFFFF, data, size, &reply_size);
         SndDrv_CopyBytes((void *)snd_rpc_reply, reply, reply_size);
     }
+
     return (void *)snd_rpc_reply;
 }
 
@@ -498,12 +545,16 @@ s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size) {
 
     if (!SndDrv_CallArgs(5, 1, 0x3010000, ch, buf_size)) {
         SndDrv_CallArgs(5, 1, 0x3040000, ch);
+
         return 0;
     }
+
     if (!SndDrv_CallWithData(5, 1, len + 1, 0, ch | 0x30C0000, name)) {
         SndDrv_Call1(5, 1, 0x3040000, ch);
+
         return 0;
     }
+
     return 1;
 }
 
@@ -521,7 +572,6 @@ void Strm_DrvInit(void) {
     }
 }
 
-
 s32 SndDrv_FlushEffects(void) {
     FlushCache(0);
     sound_driver_sbss_00202308 = 0x3FFF;
@@ -532,6 +582,7 @@ s32 SndDrv_FlushEffects(void) {
     }
     strm_drv_active = 0;
     FlushCache(0);
+
     return 1;
 }
 
@@ -539,6 +590,7 @@ void SndDrv_SetPortParam(s32 port, s32 iop_addr, s32 size) {
     if (port < 0 || port >= 4) {
         return;
     }
+
     if (iop_addr) {
         bgm_ports[port].iop_addr = iop_addr;
         bgm_ports[port].iop_size = size;
@@ -553,6 +605,7 @@ void SndDrv_AllocBuffer(void) {
     if (bgm_dma_alloc != 0) {
         return;
     }
+
     bgm_dma_alloc = (s32)malloc(0x8040);
     bgm_dma_buf = (u8 *)((bgm_dma_alloc + 0x3F) & ~0x3F);
     bgm_state.unk_00 = 0x40000;

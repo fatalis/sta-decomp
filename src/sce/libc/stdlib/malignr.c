@@ -36,14 +36,17 @@ void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int
     if (alignment <= MALLOC_ALIGNMENT) {
         return _malloc_r(reent_ptr, bytes);
     }
+
     if (alignment < MINSIZE) {
         alignment = MINSIZE;
     }
+
     nb = request2size(bytes);
     m = (char *)(_malloc_r(reent_ptr, nb + alignment + MINSIZE));
     if (m == 0) {
         return 0; /* propagate failure */
     }
+
     __malloc_lock(reent_ptr);
     p = mem2chunk(m);
     if ((((unsigned long)(m)) % alignment) != 0) { /* misaligned */
@@ -51,6 +54,7 @@ void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int
         if ((long)(brk - (char *)(p)) < (long)MINSIZE) {
             brk = brk + alignment;
         }
+
         newp = (mchunkptr)brk;
         leadsize = brk - (char *)(p);
         newsize = chunksize(p) - leadsize;
@@ -60,6 +64,7 @@ void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int
         _free_r(reent_ptr, chunk2mem(p));
         p = newp;
     }
+
     remainder_size = long_sub_size_t(chunksize(p), nb);
     if (remainder_size >= (long)MINSIZE) {
         remainder = chunk_at_offset(p, nb);
@@ -67,6 +72,8 @@ void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int
         set_head_size(p, nb);
         _free_r(reent_ptr, chunk2mem(remainder));
     }
+
     __malloc_unlock(reent_ptr);
+
     return chunk2mem(p);
 }

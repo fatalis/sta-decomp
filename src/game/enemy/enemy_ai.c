@@ -8,6 +8,7 @@ static inline void Enemy_RunMoveCmdInline(Actor *actor, s32 cmd) {
     } else {
         Enemy_ExecMoveCmdInt(actor, cmd);
     }
+
     Enemy_UpdateMovement(actor);
     actor->enemy.move_timer = u2f(actor->enemy.move_interval) / 10.0f;
 }
@@ -22,6 +23,7 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
     if (Enemy_GetAiStopsOnDeath(actor) && Enemy_IsDead(actor)) {
         return;
     }
+
     in_home = (u8)Enemy_IsInHomeArea(actor, NULL);
     EnemyScr_Event200F(
             actor, Enemy_SelectTarget(actor, &dist, &cos_angle, &dy), dist, cos_angle, dy, dt);
@@ -35,14 +37,17 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
         } else {
             Enemy_ExecMoveCmdInt(actor, 0);
         }
+
         if (!Enemy_IsDead(actor) && !(u8)in_home) {
             Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
             Enemy_CopyHomeRot(actor, &actor->enemy.goal_rot);
             actor->enemy.move_interval = 0xFA;
         }
+
         Enemy_UpdateMovement(actor);
         actor->enemy.move_timer = u2f(actor->enemy.move_interval) / 10.0f;
     }
+
     if ((u8)Enemy_TurnTowardTarget(actor, dt)) {
         move = Enemy_UpdateMovement(actor);
         if (move == 1) {
@@ -194,6 +199,7 @@ void Enemy_InitState(Actor *actor) {
         actor->spawn_id = enemy_next_spawn_id;
         enemy_next_spawn_id++;
     }
+
     EnemyScr_EventInit(actor);
 }
 

@@ -20,12 +20,15 @@ void Msg_Draw(void) {
             if (msg_box.time < 8.0f) {
                 timed_col.c.a = (s32)(16.0f * msg_box.time);
             }
+
             Text_Render(&msg_text, timed_col);
             msg_text.fade_time += 1.0f;
         }
+
         if (msg_box.time < 0.0f) {
             msg_box.state = 0;
         }
+
         msg_box.time -= 1.0f;
         break;
     case 2:
@@ -41,6 +44,7 @@ void Msg_Draw(void) {
         msg_text.fade_time += 1.0f;
         break;
     }
+
     Text_DrawGlyphs(1);
 }
 
@@ -69,34 +73,42 @@ static s32 Msg_Show(const char *text, s32 time) {
             msg_box.state = 2;
             msg_box.time = 60.0f;
         }
+
         return 0;
     case 3:
         if (msg_box.time < 0.0f) {
             msg_box.state = 0;
+
             return 3;
         }
+
         break;
     case 5:
         if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
             return 3;
         }
+
         break;
     case 2:
         if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
             msg_box.state = 3;
             msg_box.time = 8.0f;
         }
+
         break;
     case 4:
         msg_box.state = 0;
+
         return 0;
     }
+
     return 1;
 }
 
 s32 Msg_Close(void) {
     msg_box.state = 0;
     msg_box.time = 0;
+
     return 0;
 }
 
@@ -108,6 +120,7 @@ f32 MenuDialog_GetAlpha(void) {
     if (menu_dialog.alpha < 0x40) {
         return 0.0f;
     }
+
     return (f32)menu_dialog.alpha;
 }
 

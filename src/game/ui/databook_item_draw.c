@@ -23,9 +23,11 @@ char *DbChar_GetListName(s32 creature) {
     if (creature < 0) {
         return "\201H\201H\201H\201H"; /* ？？？？ */
     }
+
     if (Bestiary_WasKilled(creature)) {
         return DbChar_GetName(creature);
     }
+
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
@@ -70,6 +72,7 @@ void DbItem_Draw(MenuEvent *ev) {
     } else {
         dbitem_angle = Approachf(dbitem_angle, -2.99f, 3.5f);
     }
+
     text = DbItem_GetText(dbitem_ids[dbitem_page.cursor]);
     color.w = 0x80FFFFFF;
     color.b[3] = dbitem_page.alpha;
@@ -100,6 +103,7 @@ void DbItem_DrawStats(f32 angle) {
     } else {
         found = Save_TestItemBit(item);
     }
+
     if (found != 0) {
         Menu_DrawStatRing(angle, stats, damage, stats_diff, damage_diff);
     } else {
@@ -107,15 +111,18 @@ void DbItem_DrawStats(f32 angle) {
         memset(damage, -1, sizeof(damage));
         Menu_DrawStatRing(angle, stats, damage, NULL, NULL);
     }
+
     if (dbitem_page.state == 1) {
         dbitem_label_delay = 10.0f;
     }
+
     if (!(dbitem_label_delay <= 0.0f)) {
         dbitem_label_delay -= 1.0f;
         dbitem_label_slide = Approachf(dbitem_label_slide, -2.99f, 3.5f);
     } else {
         dbitem_label_slide = Approachf(dbitem_label_slide, -0.02f, 3.5f);
     }
+
     Menu_DrawFrame(angle + dbitem_label_slide, 1, dbitem_count, dbitem_page.cursor);
     slide = angle + dbitem_label_slide;
     list = dbitem_category;
@@ -185,9 +192,12 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
             spr->color.b[1] = 0x40;
             spr->color.b[2] = 0x40;
         }
+
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
+
         return;
     }
+
     if (mode == 500) {
         sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
         color.w = 0x30808080;
@@ -195,11 +205,13 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
         xform.y = spr->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
     }
+
     if (mode == 0x1F5) {
         color.w = 0x80808080;
         sprintf(buf, "%d \201\223", dbitem_found_percent); /* %d ％ */
         Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
     }
+
     switch (mode) {
     case 0x12C:
         sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
@@ -218,6 +230,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     }
+
     switch (pane) {
     case 0:
         switch (mode) {
@@ -230,6 +243,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
             Ui_DrawImage(&dbitem_window);
             break;
         }
+
         break;
     case 1:
         switch (mode) {
@@ -250,13 +264,16 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
                 } else {
                     sprintf(buf, "%d", def->max_durability);
                 }
+
                 color.w = 0x80808080;
                 Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 0, color, 0.9f);
             }
+
             break;
         case 0x130:
             break;
         }
+
         break;
     case 2:
         switch (mode) {
@@ -272,8 +289,10 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
                 strcpy(buf, "---");
                 Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
             }
+
             break;
         }
+
         break;
     }
 }
@@ -305,6 +324,7 @@ void DbItem_Update(MenuEvent *ev) {
             UiAnim_SetVisible(dbitem_category, 1, 1);
             UiAnim_SetTarget(dbitem_category, 1, dbitem_page.cursor);
         }
+
         dbitem_page.state = 0;
         dbitem_page.next_list = 0;
         dbitem_page.flags.f.b1 = 1;
@@ -313,6 +333,7 @@ void DbItem_Update(MenuEvent *ev) {
             dbitem_page.alpha = 128.0f;
         }
     }
+
     if (dbitem_page.flags.f.b1) {
         DbItem_UpdateList(ev);
     }
@@ -337,8 +358,10 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             ev->buttons = 0;
             ev->event = 0x1A;
             UiAnim_SetVisible(dbitem_category, 0, 1);
+
             return;
         }
+
         if (ev->buttons & 0x10) {
             cursor--;
         } else if (ev->buttons & 0x40) {
@@ -362,18 +385,23 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             Snd_PlaySe(0x66, ev->se_volume);
             ev->buttons = 0;
         }
+
         if (dbitem_count != 0) {
             cursor = (cursor + dbitem_count) % dbitem_count;
         }
+
         if (UiAnim_SetTarget(dbitem_category, 0, dbitem_page.cursor) != 0) {
             if (dbitem_page.cursor != cursor) {
                 Snd_PlaySe(0x66, ev->se_volume);
             }
+
             dbitem_page.cursor = cursor;
         }
+
         ev->buttons = 0;
         break;
     }
+
     Ui_LoadItemImage(dbitem_ids[dbitem_page.cursor]);
 }
 

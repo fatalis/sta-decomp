@@ -27,9 +27,11 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
     } else {
         removed = 0;
     }
+
     if (removed) {
         return;
     }
+
     switch (save_card_menu.step) {
     case 0:
         if (SaveSys_StartScan(0, 0) == 0) {
@@ -37,12 +39,14 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             memset(Save_GetSlotInfo(0), 0, 8);
             save_card_menu.step++;
         }
+
         break;
     case 1:
         SaveSys_GetRequest(&status);
         if (status == 0) {
             save_card_menu.step++;
         }
+
         if (status == 1) {
             MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
@@ -51,6 +55,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             save_card_menu.unk_4 = 0;
             save_card_menu.step = 0;
         }
+
         break;
     case 2:
         SaveSys_GetFileStates(&files);
@@ -81,15 +86,18 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             ev->event = 0x1A;
             ev->dialog = 2;
         }
+
         break;
     case 3:
         do {
             SaveSys_Update();
             SaveSys_GetRequest(&status);
         } while (status == 2);
+
         if (status == 0) {
             save_card_menu.step++;
         }
+
         if (status == 1) {
             MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
@@ -98,6 +106,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             save_card_menu.unk_4 = 0;
             save_card_menu.step = 0;
         }
+
         break;
     case 4:
         SaveSys_GetFileStates(&files);
@@ -111,15 +120,18 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             save_card_menu.step++;
             save_card_menu.step++;
         }
+
         break;
     case 5:
         do {
             SaveSys_Update();
             SaveSys_GetRequest(&status);
         } while (status == 2);
+
         if (status == 0) {
             save_card_menu.step++;
         }
+
         if (status == 1) {
             MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
@@ -128,6 +140,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             save_card_menu.unk_4 = 0;
             save_card_menu.step = 0;
         }
+
         break;
     case 6:
         save_card_menu.step++;
@@ -143,6 +156,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
         if (ev->event == 0x1E) {
             save_card_menu.step = 0;
         }
+
         break;
     }
 }
@@ -183,6 +197,7 @@ static void SaveMenu_CloseNoticeCheckCard(MenuEvent *ev) {
     } else {
         removed = 0;
     }
+
     if (removed == 0 && (ev->buttons & 0x2000)) {
         ev->dialog = 2;
     }

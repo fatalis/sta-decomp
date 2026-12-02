@@ -18,11 +18,13 @@ void DbChar_Draw(MenuEvent *ev) {
     } else {
         dbchar_angle = Approachf(dbchar_angle, -2.99f, 3.5f);
     }
+
     UiAnim_UpdateAll();
     if (!(dbchar_angle <= -2.99f)) {
         DbChar_DrawRing(creature, dbchar_angle);
         DbChar_DrawStats(dbchar_angle);
     }
+
     text = (char *)DbChar_GetText(creature);
     color.w = 0x80FFFFFF;
     if (Bestiary_WasKilled(creature)) {
@@ -50,6 +52,7 @@ static void DbChar_DrawStats(f32 angle) {
         Menu_DrawStatRing(angle, stats, damage, 0, 0);
         dbchar_hp = 0;
     }
+
     Menu_DrawFrame(angle, 1, dbchar_count, dbchar_cursor[0]);
 }
 

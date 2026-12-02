@@ -11,8 +11,10 @@ short sceGszbufaddr(short psm, short w, short h) {
     } else {
         fbh = (h + 31) / 32;
     }
+
     if (gp->sceGsInterMode == 1 && gp->sceGsFFMode == 0) {
         return fbw * fbh;
     }
+
     return fbw * fbh * 2;
 }

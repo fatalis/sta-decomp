@@ -8,6 +8,7 @@ void Actor_GetYawPitch(Actor *actor, f32 *yaw, f32 *pitch) {
     if (yaw) {
         *yaw = atan2f(dir[0], dir[2]);
     }
+
     if (pitch) {
         *pitch = -asinf(dir[1]);
     }

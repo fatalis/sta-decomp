@@ -7,11 +7,14 @@ int sceDevVif0GetStat(void) {
     if (!(v & 3)) {
         return 0;
     }
+
     if (v & 0x700) {
         return 1;
     }
+
     if (v & 0xC) {
         return 2;
     }
+
     return (v & 0x3000) ? 3 : 4;
 }

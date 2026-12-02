@@ -7,7 +7,9 @@ static inline u16 Item_ScaleStat(u16 value, u8 durability, u8 max) {
     if (max == 0) {
         return 0;
     }
+
     base = value * 70 / 100;
+
     return base + (value - base) * durability / max;
 }
 
@@ -20,9 +22,11 @@ void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
         out->weapon_ex.attack_scale[0] = out->weapon_ex.attack_scale[1] =
                 out->weapon_ex.attack_scale[2] = out->weapon_ex.attack_scale[3] = 1.0f;
     }
+
     if (item_id <= 0 || durability == 0) {
         return;
     }
+
     {
         *out = items[item_id];
         if (out->category == 1) {
@@ -89,6 +93,7 @@ s32 ItemType_IsTwoHanded(s32 type) {
     case 19:
         return 1;
     }
+
     return 0;
 }
 
@@ -111,6 +116,7 @@ s32 ItemType_GetRangedKind(s32 type) {
     case 19:
         return 2;
     }
+
     return 0;
 }
 
@@ -118,6 +124,7 @@ s32 ItemType_IsBow(s32 type) {
     if (type == 9 || type == 19) {
         return 1;
     }
+
     return 0;
 }
 
@@ -125,6 +132,7 @@ s32 ItemType_IsFullAuto(s32 type) {
     if (type == 15 || type == 16) {
         return 1;
     }
+
     return 0;
 }
 

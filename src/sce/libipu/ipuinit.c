@@ -34,9 +34,11 @@ void sceIpuInit(void) {
     *IPU_CTRL = 0x40000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CMD = 0;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_in_FIFO = ipuQuantMatrix.q[0];
     *IPU_in_FIFO = ipuQuantMatrix.q[1];
     *IPU_in_FIFO = ipuQuantMatrix.q[2];
@@ -48,20 +50,25 @@ void sceIpuInit(void) {
     *IPU_CMD = 0x50000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CMD = 0x58000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_in_FIFO = ipuColorTable.q[0];
     *IPU_in_FIFO = ipuColorTable.q[1];
     *IPU_CMD = 0x60000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CMD = 0x90000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CTRL = 0x40000000;
     while (*IPU_CTRL < 0) {
     }
+
     *IPU_CMD = 0;
     while (*IPU_CTRL < 0) {
     }

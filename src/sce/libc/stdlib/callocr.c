@@ -43,6 +43,7 @@ void *_calloc_r(struct _reent *rptr, unsigned int n, unsigned int elem_size) {
         p = mem2chunk(mem);
         csz = chunksize(p);
         MALLOC_ZERO(mem, csz - SIZE_SZ);
+
         return mem;
     }
 }

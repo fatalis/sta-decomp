@@ -16,6 +16,7 @@ void Text_DrawGlyphs(s32 mode) {
     if (text_glyph_count <= 0) {
         return;
     }
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x46);
     GsPkt_Flush();
@@ -41,10 +42,13 @@ void Text_DrawGlyphs(s32 mode) {
             } else {
                 col.b[3] >>= 1;
             }
+
             Ui_DrawSpriteRotated(glyph->tex, &rect.x, &uv.x, &col, 0.0f, 0);
         }
+
         break;
     }
+
     Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
@@ -71,6 +75,7 @@ void Text_DrawGlyphs(s32 mode) {
                 rect.z = glyph->rect[2];
                 rect.w = glyph->rect[3];
             }
+
             uv.x = glyph->uv[0];
             uv.y = glyph->uv[1];
             uv.z = glyph->uv[2];
@@ -83,12 +88,14 @@ void Text_DrawGlyphs(s32 mode) {
             } else {
                 col.b[3] >>= 1;
             }
+
             Ui_DrawSpriteRotated(glyph->tex, &rect.x, &uv.x, &col, 0.0f, 0);
             if (mode == 0) {
                 break;
             }
         }
     }
+
     Ui_FlushSprites();
     text_glyph_count = 0;
 }

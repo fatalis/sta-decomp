@@ -8,6 +8,7 @@ int fptodp(float arg_a) {
     local1[0] = arg_a;
     __unpack_f(local1, &in);
     a3_val = (long long)in.fraction << 32;
+
     return __make_dp(
             in.class, in.sign, in.normal_exp, (long long)((unsigned long long)a3_val >> 2));
 }

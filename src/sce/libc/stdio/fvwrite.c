@@ -31,9 +31,11 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
     if ((len = uio->uio_resid) == 0) {
         return 0;
     }
+
     if (((fp->flags & __SWR) == 0 || fp->bf.base == 0) && __swsetup(fp)) {
         return EOF;
     }
+
     iov = uio->uio_iov;
     len = 0;
     w = 0;
@@ -44,6 +46,7 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
             if (w <= 0) {
                 goto err;
             }
+
             p += w;
             len -= w;
         } while ((uio->uio_resid -= w) != 0);
@@ -55,6 +58,7 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
                 if (len < w) {
                     w = len;
                 }
+
                 COPY(w);
                 fp->w -= w;
                 fp->p += w;
@@ -76,6 +80,7 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
                 fp->w -= w;
                 fp->p += w;
             }
+
             p += w;
             len -= w;
         } while ((uio->uio_resid -= w) != 0);
@@ -88,6 +93,7 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
                 nldist = nl ? nl + 1 - p : len + 1;
                 nlknown = 1;
             }
+
             s = MIN(len, nldist);
             w = fp->w + fp->bf.size;
             if (fp->p > fp->bf.base && s > w) {
@@ -107,18 +113,23 @@ int __sfvwrite(FILE *fp, struct __suio *uio) {
                 fp->w -= w;
                 fp->p += w;
             }
+
             if ((nldist -= w) == 0) {
                 if (fflush(fp)) {
                     goto err;
                 }
+
                 nlknown = 0;
             }
+
             p += w;
             len -= w;
         } while ((uio->uio_resid -= w) != 0);
     }
+
     return 0;
 err:
     fp->flags |= __SERR;
+
     return EOF;
 }

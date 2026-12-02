@@ -77,6 +77,7 @@ void *Menu_GetStateBuf(s32 small) {
     if (small != 0) {
         return menu_state_buf_small;
     }
+
     return menu_state_buf;
 }
 
@@ -113,10 +114,12 @@ void Menu_FreeSystemRes(void) {
                     }
                 }
             }
+
             i++;
             lists++;
         } while (i < menu_layouts[3].list_count);
     }
+
     Pool_Free(menu_res_pool, menu_layouts[3].tex_file);
 }
 
@@ -140,6 +143,7 @@ void Menu_LoadSystemRes(void) {
             lists++;
         } while (i < menu_layouts[3].list_count);
     }
+
     menu_layouts[3].tex_file = tex_file;
     menu_layouts[3].tex_size = tex_size;
 }
@@ -170,10 +174,12 @@ void Menu_FreeTitleRes(void) {
                         }
                     }
                 }
+
                 i++;
                 lists++;
             } while (i < menu_layouts[2].list_count);
         }
+
         Pool_Free(menu_res_pool, menu_layouts[2].tex_file);
     }
     {
@@ -201,10 +207,12 @@ void Menu_FreeTitleRes(void) {
                         }
                     }
                 }
+
                 i++;
                 lists++;
             } while (i < menu_layouts[1].list_count);
         }
+
         Pool_Free(menu_res_pool, menu_layouts[1].tex_file);
     }
     {
@@ -232,10 +240,12 @@ void Menu_FreeTitleRes(void) {
                         }
                     }
                 }
+
                 i++;
                 lists++;
             } while (i < menu_layouts[6].list_count);
         }
+
         Pool_Free(menu_res_pool, menu_layouts[6].tex_file);
     }
 }
@@ -264,6 +274,7 @@ void Menu_LoadTitleRes(void) {
             lists++;
         } while (i < menu_layouts[2].list_count);
     }
+
     menu_layouts[2].tex_file = tex_file_2;
     menu_layouts[2].tex_size = tex_size_2;
     tex_file_1 = 0;
@@ -279,6 +290,7 @@ void Menu_LoadTitleRes(void) {
             lists++;
         } while (i < menu_layouts[1].list_count);
     }
+
     menu_layouts[1].tex_file = tex_file_1;
     menu_layouts[1].tex_size = tex_size_1;
     tex_file_6 = 0;
@@ -294,6 +306,7 @@ void Menu_LoadTitleRes(void) {
             lists++;
         } while (i < menu_layouts[6].list_count);
     }
+
     menu_layouts[6].tex_file = tex_file_6;
     menu_layouts[6].tex_size = tex_size_6;
 }
@@ -304,6 +317,7 @@ static inline u8 *MenuLayout_LinkList(MenuLayout *layout, u32 j, u8 *p) {
     layout->lists[j] = (UiList *)p;
     elems = p + 0x10;
     layout->lists[j]->elems = (UiElem *)elems;
+
     return elems + layout->lists[j]->count * sizeof(UiElem);
 }
 
@@ -327,11 +341,13 @@ static void Menu_LoadLayout(MenuLayout *layout, u64 key) {
         layout->groups[i].sprites = (UiSprite *)(p + 0x10);
         p += layout->groups[i].count * sizeof(UiSprite) + 0x10;
     }
+
     list_count = *(u32 *)p;
     p += 0x10;
     for (j = 0; j < list_count; j++) {
         p = MenuLayout_LinkList(layout, j, p);
     }
+
     layout->list_count = list_count;
     layout->file = file;
 }
@@ -364,6 +380,7 @@ void Menu_LoadGameRes(MemPool *pool) {
             lists++;
         } while (i < menu_layouts[0].list_count);
     }
+
     menu_layouts[0].tex_file = tex_file_0;
     menu_layouts[0].tex_size = tex_size_0;
     Menu_LoadLayout(&menu_layouts[5], 0x9D2D9756);
@@ -380,6 +397,7 @@ void Menu_LoadGameRes(MemPool *pool) {
             lists2++;
         } while (j < menu_layouts[5].list_count);
     }
+
     menu_layouts[5].tex_file = tex_file_5;
     menu_layouts[5].tex_size = tex_size_5;
     Menu_LoadLayout(&menu_layouts[4], 0x0178F67D);
@@ -396,6 +414,7 @@ void Menu_LoadGameRes(MemPool *pool) {
             lists2++;
         } while (j < menu_layouts[4].list_count);
     }
+
     menu_layouts[4].tex_file = tex_file_4;
     menu_layouts[4].tex_size = tex_size_4;
     Menu_LoadLayout(&menu_layouts[2], 0x0EBDF3D7);
@@ -415,6 +434,7 @@ static s32 MenuLayout_BindTextures(UiList *list, UiSpriteGroup *groups, MemPoolB
     if (list == 0) {
         return 1;
     }
+
     for (i = 0; i < list->count; i++) {
         UiSpriteGroup *group = &groups[list->elems[i].group];
 
@@ -431,6 +451,7 @@ static s32 MenuLayout_BindTextures(UiList *list, UiSpriteGroup *groups, MemPoolB
             }
         }
     }
+
     return 0;
 }
 
@@ -440,6 +461,7 @@ static void MenuStack_Clear(void) {
 
 s32 MenuStack_Pop(void) {
     menu_stack_depth--;
+
     return menu_stack[menu_stack_depth];
 }
 
@@ -470,6 +492,7 @@ void Menu_Draw(void) {
         menu_bg_handlers[menu_current](&menu_event);
         Ui_FlushSprites();
     }
+
     Menu_UpdateSwingLists();
     Menu_DrawHelpText(menu_current, menu_event.help);
     Ui_FlushSprites();
@@ -479,6 +502,7 @@ void Menu_Draw(void) {
         menu_draw_handlers[menu_current](&menu_event);
         Ui_FlushSprites();
     }
+
     if (!menu_event.unk_14.f.b3) {
         Menu_DrawDim(menu_event.dialog, &menu_dialog_dim_alpha, 0.0f, 64.0f, 4.0f);
         if (menu_event.dialog) {
@@ -486,6 +510,7 @@ void Menu_Draw(void) {
             Text_DrawGlyphs(0);
             Ui_FlushSprites();
         }
+
         Menu_UpdateExitFade(&menu_event);
         Text_DrawGlyphs(0);
         Ui_FlushSprites();
@@ -501,6 +526,7 @@ void Menu_Draw(void) {
     } else {
         menu_event.unk_14.f.b3 = 0;
     }
+
     GsPkt_EndLayer();
 }
 
@@ -520,12 +546,15 @@ static void Menu_RunHandlers(void) {
     case 30:
         break;
     }
+
     if (menu_event.modal == 0) {
         menu_update_handlers[menu_current](&menu_event);
     }
+
     if (menu_event.dialog != 0) {
         menu_update_handlers[0](&menu_event);
     }
+
     menu_event.buttons = 0;
     Menu_HandleEvent(&menu_event);
     Strm_Update();
@@ -581,6 +610,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
             menu_clock.unk_0 = 3;
             menu_enter_time = ui_clock;
         }
+
         ev->event = 0x1B;
         break;
     case 0x1A:
@@ -593,6 +623,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
         } else {
             menu_event_timer += 1.0f;
         }
+
         break;
     case 0x1C:
         if (!(menu_event_timer <= 12.0f)) {
@@ -601,6 +632,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
         } else {
             menu_event_timer += 1.0f;
         }
+
         break;
     case 0x1E:
         ev->event = 0x1F;
@@ -612,6 +644,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
     case 0x20:
         break;
     }
+
     menu_last_event = ev->event;
 }
 
@@ -630,6 +663,7 @@ static void Menu_DrawDim(s32 on, f32 *alpha, f32 min, f32 max, f32 step) {
             value = min;
         }
     }
+
     col.b[3] = (s32)value;
     *alpha = value;
     if (col.b[3] > 0) {
@@ -685,6 +719,7 @@ static void Menu_UpdateExitFade(MenuEvent *ev) {
             menu_exit_fade = 0.0f;
         }
     }
+
     col.b[3] = (s32)menu_exit_fade;
     if (col.b[3] > 0) {
         Ui_DrawSpriteRotated(0, menu_screen_rect, menu_screen_uv, &col, 0.0f, 0);
@@ -704,21 +739,27 @@ static void Menu_UpdateSwingLists(void) {
         } else {
             *angle = Approachf(*angle, -2.89f, 3.5f);
         }
+
         bit += bit;
         angle++;
     } while (bit < 0x10);
+
     if (!(fabsf(menu_swing_angles[0] - -2.89f) <= 0.005f)) {
         Menu_DrawSwingList2(0.7f + menu_swing_angles[0]);
     }
+
     if (!(fabsf(menu_swing_angles[1] - -2.89f) <= 0.005f)) {
         Menu_DrawSwingList3(-menu_swing_angles[1]);
     }
+
     if (!(fabsf(menu_swing_angles[2] - -2.89f) <= 0.005f)) {
         Menu_DrawSwingList0(menu_swing_angles[2]);
     }
+
     if (!(fabsf(menu_swing_angles[3] - -2.89f) <= 0.005f)) {
         Menu_DrawSwingList1(-menu_swing_angles[3]);
     }
+
     menu_swing_mask = 0;
 }
 
@@ -729,23 +770,29 @@ static void Menu_ReadInput(MenuEvent *ev) {
         if (Ui_IsImageLoading() != 0) {
             return;
         }
+
         ev->event = 0x19;
         menu_current = ev->menu;
     }
+
     ev->buttons = input_ports[0].repeated | input_ports[0].pressed;
     dirs = 0;
     if (input_ports[0].left_x < -0.9f && !(input_ports[0].buttons & 0x80)) {
         dirs |= 0x80;
     }
+
     if (!(input_ports[0].left_x <= 0.9f) && !(input_ports[0].buttons & 0x20)) {
         dirs |= 0x20;
     }
+
     if (input_ports[0].left_y < -0.9f && !(input_ports[0].buttons & 0x10)) {
         dirs |= 0x10;
     }
+
     if (!(input_ports[0].left_y <= 0.9f) && !(input_ports[0].buttons & 0x40)) {
         dirs |= 0x40;
     }
+
     if (dirs != 0) {
         if (menu_stick_dirs == dirs) {
             menu_stick_repeat++;
@@ -753,6 +800,7 @@ static void Menu_ReadInput(MenuEvent *ev) {
             menu_stick_dirs = dirs;
             menu_stick_repeat = 0;
         }
+
         if (menu_stick_repeat != 0) {
             if (menu_stick_repeat > 0xC) {
                 goto f;

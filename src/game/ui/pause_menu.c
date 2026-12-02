@@ -15,6 +15,7 @@ void Status_Draw(MenuEvent *ev) {
     if (!(status_angle <= -2.49f)) {
         Status_DrawStats(status_angle, ev);
     }
+
     if (ev->menu == 0x14) {
         status_angle = Approachf(status_angle, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
@@ -48,10 +49,12 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
     } else {
         return;
     }
+
     for (i = 0; i < 8; i++) {
         stats_diff.v[7 - i] -= stats.v[7 - i];
         attack_diff.v[7 - i] -= attack.v[7 - i];
     }
+
     Menu_DrawStatRing(angle, &stats, &attack, &stats_diff, &attack_diff);
     Menu_SetHpMpDiff(0, 0);
     Menu_DrawHpMpRing(angle, &summary);
@@ -61,7 +64,6 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
 }
 
 f32 status_angle = -2.99f;
-
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 
 PauseMenuState pause_menu_state;
@@ -94,6 +96,7 @@ void PauseMenu_Update(MenuEvent *ev) {
         } else {
             PauseMenu_HandleInput(ev);
         }
+
         break;
     }
 }
@@ -127,6 +130,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
             Option_SetFirstSetup(0);
             break;
         }
+
         pause_menu_state.delay = 0.0f;
         if (pause_menu_list_mode == 0) {
             UiAnim_Get(0, &anim);
@@ -135,13 +139,16 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
                 pause_menu_state.pos[i] = anim->list.pos - (f32)i;
             }
         }
+
         pause_menu_list_mode = 1;
         ev->buttons = 0;
         ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_sbss_00202204 = 0;
+
         return;
     }
+
     if (ev->buttons & 0x4000) {
         ev->menu = 0x12;
         ev->buttons = 0;
@@ -152,17 +159,21 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         Snd_PlaySe(0x65, ev->se_volume);
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
+
         return;
     }
+
     if (ev->buttons & 0x10) {
         next = pause_menu_state.cursor - 1;
     } else if (ev->buttons & 0x40) {
         next = pause_menu_state.cursor + 1;
     }
+
     if (UiAnim_SetTarget(0, 0, pause_menu_state.cursor) != 0) {
         if (pause_menu_state.cursor != next) {
             Snd_PlaySe(0x66, ev->se_volume);
         }
+
         pause_menu_list_mode = 0;
         pause_menu_state.cursor = (next + 5) % 5;
     }
@@ -175,6 +186,7 @@ s32 PauseMenu_GetEntry(s32 entry) {
     if (entry < 0 || entry > 5) {
         return 0;
     }
+
     return pause_menu_labels[entry];
 }
 
@@ -189,6 +201,7 @@ void Pause_HandleEvent(MenuEvent *ev) {
     if (ev->event == 25) {
         PlayTime_Pause();
     }
+
     if (ev->event == 22 && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
         Snd_PlaySe(0x65, ev->se_volume);
         ev->menu = 18;

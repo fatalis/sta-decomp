@@ -40,9 +40,11 @@ void DbItem_SetupList(void) {
                 if (Save_TestItemBit(entry->id) != 0) {
                     found++;
                 }
+
                 total++;
             }
         }
+
         dbitem_found_percent = (u32)(found * 100) / total;
         draw = dbitem_list_draw;
         list.lookup = DbItem_GetListName;
@@ -62,9 +64,11 @@ char *DbItem_GetListName(s32 item) {
     if (item < 0) {
         return "\201H\201H\201H\201H"; /* ？？？？ */
     }
+
     if (Save_TestItemBit(item)) {
         return DbItem_GetName(item);
     }
+
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
@@ -90,11 +94,13 @@ void DbItem_BuildList(s32 category) {
                 } else {
                     found = Save_TestItemBit(item);
                 }
+
                 if (found != 0) {
                     dbitem_ids[dbitem_count] = item;
                 } else {
                     dbitem_ids[dbitem_count] = -1;
                 }
+
                 dbitem_count++;
             }
         }
@@ -119,15 +125,18 @@ void DbMap_Draw(MenuEvent *ev) {
     } else {
         dbmap_angle = Approachf(dbmap_angle, -2.99f, 3.5f);
     }
+
     if (!(dbmap_angle <= -2.99f)) {
         DbMap_DrawRing(area, dbmap_angle);
     }
+
     if (area >= 0) {
         char *text = DbMap_GetText(area);
 
         color.w = 0x80FFFFFF;
         Text_Draw(622.0f, 17.0f, text, 2, color, 1.0f);
     }
+
     UiAnim_UpdateAll();
     Menu_DrawFrame(dbmap_angle, 1, dbmap_count, dbmap_page.cursor);
 }
@@ -186,6 +195,7 @@ static inline s32 DbMap_AnyVisitedInline(u32 area) {
             return 1;
         }
     }
+
     return 0;
 }
 
@@ -207,6 +217,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
             if (PlayerData_Get()->summary.new_game_plus == 0 && elem_id == 200) {
                 return;
             }
+
             xform.x = spr->x;
             xform.y = spr->y;
             if (mode == 0) {
@@ -214,9 +225,12 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
                 spr->color.b[1] = 0x40;
                 spr->color.b[2] = 0x40;
             }
+
             Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
+
             return;
         }
+
         if (mode == 500) {
             sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
             color.w = 0x30808080;
@@ -224,17 +238,20 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
             xform.y = spr->top;
             Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         }
+
         if (mode == 501) {
             color.w = 0x80808080;
             sprintf(buf, "%d \201\223", dbmap_visited_percent); /* %d ％ */
             Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
         }
+
         if (elem_id == 100) {
             if (mode == 400) {
                 color.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
                 Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
+
             if (mode == 401) {
                 color.w = 0x80808080;
                 if (map_id < 0) {
@@ -254,15 +271,18 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
+
                 Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
         }
+
         if (PlayerData_Get()->summary.new_game_plus != 0 && elem_id == 200) {
             if (mode == 400) {
                 color.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
                 Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
+
             if (mode == 401) {
                 color.w = 0x80808080;
                 if (map_id < 0) {
@@ -282,9 +302,11 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
+
                 Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
             }
         }
+
         if (mode == 10001) {
             dbmap_window.x = spr->left;
             dbmap_window.y = spr->top;
@@ -320,26 +342,33 @@ static void DbMap_Update(MenuEvent *ev) {
             ev->buttons = 0;
             ev->event = 0x1A;
             UiAnim_SetVisible(0, 0, 1);
+
             return;
         }
+
         if (ev->buttons & 0x10) {
             next = cur - 1;
         } else if (ev->buttons & 0x40) {
             next = cur + 1;
         }
+
         if (dbmap_count != 0) {
             next = (next + dbmap_count) % dbmap_count;
         }
+
         if (UiAnim_SetTarget(0, 0, cur)) {
             if (dbmap_page.cursor != next) {
                 Snd_PlaySe(0x66, ev->se_volume);
             }
+
             dbmap_page.cursor = next;
         } else {
             dbmap_page.unk_8 = 10.0f;
         }
+
         break;
     }
+
     Ui_LoadAreaImage(dbmap_areas[dbmap_page.cursor] * 10);
 }
 
@@ -363,10 +392,12 @@ static void DbMap_SetupList(void) {
                     found = 1;
                 }
             }
+
             if (found) {
                 visited++;
             }
         }
+
         dbmap_visited_percent = (u32)(visited * 100) / table->hdr.count;
         draw = dbmap_list_draw;
         list.keys = dbmap_areas;
@@ -390,16 +421,20 @@ static s8 *DbMap_GetListName(s32 area) {
     if (area < 0) {
         return "  \201H\201H\201H\201H"; /* ？？？？ */
     }
+
     found = 0;
     for (i = 0, map_id = area * 10; i < 10; i++, map_id++) {
         if (MapState_IsVisited(map_id)) {
             found = 1;
         }
     }
+
     if (found) {
         sprintf(dbmap_name_buf, "%s", DbMap_GetLocationName(area));
+
         return dbmap_name_buf;
     }
+
     return "  \201H\201H\201H\201H"; /* ？？？？ */
 }
 
@@ -419,11 +454,13 @@ static void DbMap_BuildList(void) {
                     found = 1;
                 }
             }
+
             if (found != 0) {
                 dbmap_areas[dbmap_count] = i;
             } else {
                 dbmap_areas[dbmap_count] = -1;
             }
+
             dbmap_count++;
         }
     }

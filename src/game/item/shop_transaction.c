@@ -12,6 +12,7 @@ static inline s16 Shop_RepairCost(u32 item_id) {
     if (item_id == -1) {
         return -1;
     }
+
     switch (items[item_id].category) {
     case 1:
         rate = items[item_id].repair_cost;
@@ -20,9 +21,11 @@ static inline s16 Shop_RepairCost(u32 item_id) {
         rate = items[item_id].repair_cost;
         break;
     }
+
     if (entry->durability <= 0) {
         return (100 - entry->durability) * (rate / 5) * 2;
     }
+
     return (100 - entry->durability) * (rate / 5);
 }
 
@@ -46,6 +49,7 @@ void Shop_ApplyTransaction(void) {
         if (requested == 0) {
             break;
         }
+
         quantity = (s16)requested;
         item_id = shop_deal.item;
         def = &Item_GetTable()[item_id];
@@ -71,6 +75,7 @@ void Shop_ApplyTransaction(void) {
                 moved = delta;
             }
         }
+
         Inventory_GetEntry(item_id)->count += moved;
         break;
     }
@@ -91,6 +96,7 @@ void Shop_ApplyTransaction(void) {
         } else {
             price = def[item_id].sell_price;
         }
+
         Inventory_AddCunes(price);
         break;
     case 3:
@@ -140,9 +146,11 @@ void Shop_ApplyTransaction(void) {
         } else if (e3->category == 2) {
             entry->durability = e3->max_durability;
         }
+
         Equip_MarkWornItems(0);
         break;
     }
     }
+
     shop_deal.pending = 0;
 }

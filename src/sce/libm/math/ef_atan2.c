@@ -20,6 +20,7 @@ float __ieee754_atan2f(float y, float x) {
     if (hx == 0x3f800000) {
         return atanf(y);
     }
+
     m = ((hy >> 31) & 1) | ((hx >> 30) & 2);
     if (iy < 0x00800000) {
         switch (m) {
@@ -32,9 +33,11 @@ float __ieee754_atan2f(float y, float x) {
             return -pi - tiny;
         }
     }
+
     if (ix < 0x00800000) {
         return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
     }
+
     k = (iy - ix) >> 23;
     if (k > 60) {
         z = pi_o_2 + (float)0.5 * pi_lo;
@@ -43,6 +46,7 @@ float __ieee754_atan2f(float y, float x) {
     } else {
         z = atanf(fabsf(y / x));
     }
+
     switch (m) {
     case 0:
         return z;
@@ -52,6 +56,7 @@ float __ieee754_atan2f(float y, float x) {
         GET_FLOAT_WORD(zh, z);
         SET_FLOAT_WORD(z, zh ^ 0x80000000);
     }
+
         return z;
     case 2:
         return pi - (z - pi_lo);

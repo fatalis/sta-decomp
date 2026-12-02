@@ -24,16 +24,20 @@ float floorf(float x) {
             if ((i0 & i) == 0) {
                 return x; /* x is integral */
             }
+
             if (huge + x > (float)0.0) { /* raise inexact flag */
                 if (i0 < 0) {
                     i0 += (0x00800000) >> j0;
                 }
+
                 i0 &= (~i);
             }
         }
     } else {
         return x; /* x is integral */
     }
+
     SET_FLOAT_WORD(x, i0);
+
     return x;
 }

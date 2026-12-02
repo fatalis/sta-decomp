@@ -69,6 +69,7 @@ loop:
     if (Credits_Step() == 0) {
         goto flip;
     }
+
     i = 0;
     Strm_SetFadeStep(-0x100);
     for (; i < 0x80; i++) {
@@ -80,6 +81,7 @@ loop:
         sceGsSwapDBuff(&db, field);
         sceGsSyncPath(0, 0);
     }
+
     goto done;
 flip:
     sceGsSetHalfOffset(field ? &db.draw0 : &db.draw1, 0x800, 0x800, field);

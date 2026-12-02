@@ -9,6 +9,7 @@ int sceDevVu0PutCtx(sceDevVu0Cnd *cnd) {
     if (sceDevVu0IsRunning()) {
         return 0;
     }
+
     LQC2(vf0, 0x0, p);
     LQC2(vf1, 0x10, p);
     LQC2(vf2, 0x20, p);
@@ -85,5 +86,6 @@ int sceDevVu0PutCtx(sceDevVu0Cnd *cnd) {
     CTC2(v, vi14);
     v = cnd->vi[15];
     CTC2(v, vi15);
+
     return 1;
 }

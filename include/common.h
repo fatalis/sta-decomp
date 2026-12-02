@@ -88,9 +88,11 @@ static inline s32 clamp(s32 v, s32 hi) {
     if (v < 0) {
         v = 0;
     }
+
     if (hi < v) {
         v = hi;
     }
+
     return v;
 }
 

@@ -19,21 +19,26 @@ int _lf_bind(void) {
     if (lf_bind_state >= 0) {
         goto ret0;
     }
+
 loop:
     r = sceSifBindRpc(&lf_cd, 0x80000006, 0);
     if (r < 0) {
         return -1;
     }
+
     val = lf_cd.serve;
     if (val == 0) {
         goto delay;
     }
+
     lf_bind_state = 0;
     r = sceSifCallRpc(&lf_cd, 0xFF, 0, 0, 0, lf_buf, 4, 0, 0);
     if (r < 0) {
         return 0xFFFEFFFF;
     }
+
     __builtin_memcpy(lf_iopVersion, lf_buf, 4);
+
     return 0;
 delay:
     /* IOP-side retry back-off: spin 0x100000 times, no memory touched. */
@@ -41,8 +46,10 @@ delay:
     do {
         i--;
     } while (i != -1);
+
     goto loop;
 ret0:
+
     return 0;
 }
 
@@ -55,19 +62,23 @@ int _lf_version(void) {
     if (memcmp(s1, s3, 4) == 0) {
         goto done;
     }
+
     v = lf_stamp;
     if (memcmp(s1, v, 4) == 0) {
         goto done;
     }
+
     v = lf_stamp;
     s2 = (0 < (unsigned int)memcmp(s3, v, 4));
 done:
+
     return s2;
 }
 
 int sceSifLoadFileReset(void) {
     lf_bind_state = -1;
     memset(lf_iopVersion, 0, 4);
+
     return 0;
 }
 
@@ -90,9 +101,11 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     p = (SceLfRpcBuf *)lf_buf;
     ((SceLfRpcBuf *)lf_buf)->addr = (int)addr;
     if (args != 0) {
@@ -107,11 +120,14 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret) {
     } else {
         p->arglen = 0;
     }
+
     if (sceSifCallRpc(&lf_cd, 6, 0, lf_buf, 0x200, lf_buf, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     r = ((SceLfRpcBuf *)lf_buf)->addr;
     *(int *)ret = ((SceLfRpcBuf *)lf_buf)->arglen;
+
     return r;
 }
 
@@ -122,9 +138,11 @@ int sceSifStopModule(int modid, int arglen, int args, void *ret) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     p = (SceLfRpcBuf *)lf_buf;
     ((SceLfRpcBuf *)lf_buf)->addr = modid;
     if (args != 0) {
@@ -138,11 +156,14 @@ int sceSifStopModule(int modid, int arglen, int args, void *ret) {
     } else {
         p->arglen = 0;
     }
+
     if (sceSifCallRpc(&lf_cd, 7, 0, lf_buf, 0x200, lf_buf, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     r = ((SceLfRpcBuf *)lf_buf)->addr;
     *(int *)ret = ((SceLfRpcBuf *)lf_buf)->arglen;
+
     return r;
 }
 
@@ -150,13 +171,16 @@ int sceSifUnloadModule(int modid) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     *(int *)lf_buf = modid;
     if (sceSifCallRpc(&lf_cd, 8, 0, lf_buf, 4, lf_buf, 4, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     return *(int *)lf_buf;
 }
 
@@ -166,15 +190,18 @@ int sceSifSearchModuleByName(const char *name) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     strncpy((lf_buf + 8), (char *)name, 252);
     buf = (lf_buf + 8) - 8;
     buf[0x103] = 0;
     if (sceSifCallRpc(&lf_cd, 9, 0, buf, 0x200, buf, 4, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     return *(int *)buf;
 }
 
@@ -182,13 +209,16 @@ int sceSifSearchModuleByAddress(const void *addr) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     *(int *)lf_buf = (int)addr;
     if (sceSifCallRpc(&lf_cd, 10, 0, lf_buf, 4, lf_buf, 4, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     return *(int *)lf_buf;
 }
 
@@ -209,9 +239,11 @@ int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcno) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     strncpy((lf_buf + 8), (char *)name, 252);
     buf = (lf_buf + 8) - 8;
     buf[0x103] = 0;
@@ -227,11 +259,14 @@ int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcno) {
         buf[0x104] = 0;
         *(int *)buf = 0;
     }
+
     if (sceSifCallRpc(&lf_cd, rpcno, 0, lf_buf, 0x200, lf_buf, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     r = *(int *)(lf_buf + 0);
     *(int *)ret = *(int *)(lf_buf + 4);
+
     return r;
 }
 
@@ -252,9 +287,11 @@ int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if (_lf_version() != 0) {
         return 0xFFFEFFFC;
     }
+
     strncpy((lf_buf + 8), (char *)name, 252);
     buf = (lf_buf + 8) - 8;
     buf[0x103] = 0;
@@ -263,12 +300,15 @@ int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno) {
     if (sceSifCallRpc(&lf_cd, rpcno, 0, buf, 0x200, buf, 0x10, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     r = *(int *)buf;
     if (r == 0) {
         return 0xFFFEFFFD;
     }
+
     ((int *)out)[0] = r;
     ((int *)out)[1] = *(int *)(buf + 4);
+
     return 0;
 }
 
@@ -286,15 +326,18 @@ int sceSifGetIopAddr(int addr, void *data, int type) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     if ((unsigned int)type >= 3) {
         return 0xFFFEFFFE;
     }
+
     *(int *)(lf_buf + 0) = addr;
     *(int *)(lf_buf + 4) = type;
     r = sceSifCallRpc(&lf_cd, 3, 0, lf_buf, 0x20, lf_buf, 0x20, 0, 0);
     if (r < 0) {
         return 0xFFFEFFFF;
     }
+
     if (type == 0) {
         *(unsigned char *)data = *(unsigned char *)lf_buf;
     } else if (type == 1) {
@@ -304,6 +347,7 @@ int sceSifGetIopAddr(int addr, void *data, int type) {
     } else {
         return 0xFFFEFFFE;
     }
+
     return 0;
 }
 
@@ -311,6 +355,7 @@ int sceSifSetIopAddr(int addr, void *data, int type) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
+
     *(int *)(lf_buf + 0) = addr;
     *(int *)(lf_buf + 4) = type;
     if (type == 0) {
@@ -322,8 +367,10 @@ int sceSifSetIopAddr(int addr, void *data, int type) {
     } else {
         return 0xFFFEFFFE;
     }
+
     if (sceSifCallRpc(&lf_cd, 2, 0, lf_buf, 0x20, lf_buf, 0x10, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
+
     return 0;
 }

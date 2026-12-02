@@ -535,9 +535,11 @@ static inline ActorCtl *Player_GetCtlInline(void) {
     if (player_actor == 0) {
         return 0;
     }
+
     if (player_actor->body == 0) {
         return 0;
     }
+
     return &player_actor->body->ctl;
 }
 #endif

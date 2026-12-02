@@ -9,25 +9,33 @@ static __inline__ fp_number_type_d *_fpdiv_parts(fp_number_type_d *a, fp_number_
     if (isnan_d(a)) {
         return a;
     }
+
     if (isnan_d(b)) {
         return b;
     }
+
     a->sign = a->sign ^ b->sign;
     if (isinf_d(a) || iszero_d(a)) {
         if (a->class == b->class) {
             return nan_d();
         }
+
         return a;
     }
+
     if (isinf_d(b)) {
         a->fraction.ll = 0;
         a->normal_exp = 0;
+
         return a;
     }
+
     if (iszero_d(b)) {
         a->class = CLASS_INFINITY;
+
         return a;
     }
+
     a->normal_exp = a->normal_exp - b->normal_exp;
     numerator = a->fraction.ll;
     denominator = b->fraction.ll;
@@ -36,6 +44,7 @@ static __inline__ fp_number_type_d *_fpdiv_parts(fp_number_type_d *a, fp_number_
         numerator *= 2;
         a->normal_exp--;
     }
+
     bit = 0x1000000000000000ULL;
     quotient = 0;
     while (bit) {
@@ -43,10 +52,13 @@ static __inline__ fp_number_type_d *_fpdiv_parts(fp_number_type_d *a, fp_number_
             quotient |= bit;
             numerator -= denominator;
         }
+
         bit >>= 1;
         numerator *= 2;
     }
+
     a->fraction.ll = quotient;
+
     return a;
 }
 
@@ -58,5 +70,6 @@ long long dpdiv(DFtype arg_a, DFtype arg_b) {
     __unpack_d(&arg_a, &a);
     __unpack_d(&arg_b, &b);
     res = _fpdiv_parts(&a, &b);
+
     return __pack_d(res);
 }

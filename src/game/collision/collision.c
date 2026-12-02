@@ -123,9 +123,11 @@ static s32 Coll_SweepSegments(CollSweepHit *hit, CollSegmentPair *a, CollSegment
                                  hit, &a_first, &b_first, t_start, half, min_dot)) != 0) {
                         return result;
                     }
+
                     if (hit->hit == 2) {
                         return 2;
                     }
+
                     if ((result = Coll_SweepSegments(
                                  hit, &a_second, &b_second, t_start + half, half, min_dot)) != 0) {
                         return result;
@@ -137,13 +139,17 @@ static s32 Coll_SweepSegments(CollSweepHit *hit, CollSegmentPair *a, CollSegment
         Coll_SweepSegmentsInit(hit, a->segments[0], a->segments[1], b->segments[0], b->segments[1]);
         if (hit->hit == 2) {
             hit->point[3] = t_start;
+
             return 2;
         }
+
         if (hit->hit == 1) {
             hit->point[3] = t_start + hit->point[3] * t_span;
+
             return 1;
         }
     }
+
     return 0;
 }
 
@@ -184,6 +190,7 @@ s32 Coll_SweepRecursive(CollSweepHit *hit, CollSegmentPair *a, CollSegmentPair *
             sceVu0SubVector(hit->separation, &closest.b, &closest.a);
         }
     }
+
     half = 0.5f * t_span;
     if (half < min_span) {
         if (*state == 1) {
@@ -193,8 +200,10 @@ s32 Coll_SweepRecursive(CollSweepHit *hit, CollSegmentPair *a, CollSegmentPair *
             hit->t2 = closest.b.w;
             sceVu0SubVector(hit->separation, &closest.b, &closest.a);
         }
+
         return 1;
     }
+
     if (closest.hit) {
         flags = 1;
     } else {
@@ -206,11 +215,13 @@ s32 Coll_SweepRecursive(CollSweepHit *hit, CollSegmentPair *a, CollSegmentPair *
             if (d1 < d0) {
                 flags |= 2;
             }
+
             if (!(d1 <= d0)) {
                 flags |= 1;
             }
         }
     }
+
     if (flags & 1) {
         CollSegmentPair sub_a = { 0 };
 
@@ -231,6 +242,7 @@ s32 Coll_SweepRecursive(CollSweepHit *hit, CollSegmentPair *a, CollSegmentPair *
             }
         }
     }
+
     t_mid = t0 + half;
     if (!(*best_t <= t_mid) && (flags & 2)) {
         CollSegmentPair sub_a = { 0 };
@@ -252,9 +264,11 @@ s32 Coll_SweepRecursive(CollSweepHit *hit, CollSegmentPair *a, CollSegmentPair *
             }
         }
     }
+
     if (ret == 1) {
         ret = 2;
     }
+
     return ret;
 }
 
@@ -282,9 +296,11 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
     if (dist0 < -seg->p[3] && dist1 < -seg->p[3]) {
         return 0;
     }
+
     if (!(dist0 <= seg->p[3]) && !(dist1 <= seg->p[3])) {
         return 0;
     }
+
     pen = seg->p[3] + dist1;
     dir_dot = normal->x * seg->d[0] + normal->y * seg->d[1] + normal->z * seg->d[2];
     pen = pen < 0.0f ? 0.0f : pen;
@@ -293,31 +309,39 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
         sceVu0ScaleVector(out, normal, -seg->p[3]);
         sceVu0AddVector(out, out, &start);
         *depth = pen;
+
         return 4;
     }
+
     if (dist0 * dist1 < 0.0f) {
         if (fabsf(dist0 - dist1) < 1e-05f) {
             *t = 0.0f;
         } else {
             *t = (fabsf(dist0) - seg->p[3]) / (dist1 - dist0);
         }
+
         if (*t < 0.0f) {
             *t = 0.0f;
         }
+
         if (!(*t <= 1.0f)) {
             *t = 1.0f;
         }
+
         sceVu0ScaleVector(&end, seg->d, *t * seg->d[3]);
         sceVu0AddVector(&end, &end, seg->p);
         sceVu0ScaleVector(out, normal, -seg->p[3]);
         sceVu0AddVector(out, out, &end);
         *depth = 0.0f;
+
         return 1;
     }
+
     nearest = dist1;
     if (fabsf(dist0) < fabsf(dist1)) {
         nearest = dist0;
     }
+
     if (fabsf(nearest) < seg->p[3]) {
         if (nearest == dist0) {
             dist1 = dist0 - dist1;
@@ -326,12 +350,15 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
             } else {
                 *t = (seg->p[3] - fabsf(dist0)) / dist1;
             }
+
             if (*t < 0.0f) {
                 *t = 0.0f;
             }
+
             if (!(*t <= 1.0f)) {
                 *t = 1.0f;
             }
+
             sceVu0ScaleVector(&end, seg->d, *t * seg->d[3]);
             sceVu0AddVector(&end, &end, seg->p);
             if (dist0 < 0.0f) {
@@ -341,7 +368,9 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
                 sceVu0ScaleVector(out, normal, seg->p[3]);
                 sceVu0AddVector(out, out, &end);
             }
+
             *depth = pen;
+
             return 2;
         } else {
             if (fabsf(dist0 - dist1) < 1e-05f) {
@@ -349,12 +378,15 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
             } else {
                 *t = (fabsf(dist0) - seg->p[3]) / (dist1 - dist0);
             }
+
             if (*t < 0.0f) {
                 *t = 0.0f;
             }
+
             if (!(*t <= 1.0f)) {
                 *t = 1.0f;
             }
+
             sceVu0ScaleVector(&end, seg->d, *t * seg->d[3]);
             sceVu0AddVector(&end, &end, seg->p);
             if (dist0 < 0.0f) {
@@ -364,10 +396,13 @@ s32 Coll_SphereVsPlane(CollSegment *seg, Vec *point, Vec *normal, Vec *out, f32 
                 sceVu0ScaleVector(out, normal, seg->p[3]);
                 sceVu0AddVector(out, out, &end);
             }
+
             *depth = pen;
+
             return 3;
         }
     }
+
     return 0;
 }
 
@@ -375,9 +410,11 @@ static inline f32 clampf(f32 v, f32 lo, f32 hi) {
     if (v < lo) {
         return lo;
     }
+
     if (!(v <= hi)) {
         return hi;
     }
+
     return v;
 }
 
@@ -425,6 +462,7 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
     if (!(x <= capsule->p[3])) {
         return 0;
     }
+
     a = sceVu0InnerProduct(&n, ray_dir);
     b = sceVu0InnerProduct(capsule->d, ray_dir);
     s = sceVu0InnerProduct(&n, &delta);
@@ -432,15 +470,19 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
     if (s < -capsule->p[3] && s + a < -capsule->p[3]) {
         return 0;
     }
+
     if (!(s <= capsule->p[3]) && !(s + a <= capsule->p[3])) {
         return 0;
     }
+
     if (dd < -capsule->p[3] && dd + b < -capsule->p[3]) {
         return 0;
     }
+
     if (!(dd <= capsule->d[3] + capsule->p[3]) && !(dd + b <= capsule->d[3] + capsule->p[3])) {
         return 0;
     }
+
     sceVu0SubVector(&rel, ray_start, capsule->p);
     a = sceVu0InnerProduct(capsule->d, ray_dir);
     b = sceVu0InnerProduct(&rel, capsule->d);
@@ -459,6 +501,7 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
         x = capsule->d[3];
         flags |= 2;
     }
+
     if (u < 0.0f) {
         b = 0.0f;
         flags |= 4;
@@ -466,6 +509,7 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
         b = 1.0f;
         flags |= 8;
     }
+
     sceVu0ScaleVector(&along_c, capsule->d, x);
     sceVu0AddVector(&pc, &along_c, capsule->p);
     sceVu0ScaleVector(&along_r, ray_dir, b);
@@ -482,9 +526,11 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
             } else {
                 x = dd;
             }
+
             sceVu0ScaleVector(&along_c2, capsule->d, x);
             sceVu0AddVector(&pc, &along_c2, capsule->p);
         }
+
         if (flags & 3) {
             sceVu0SubVector(&rel_r, &pc, ray_start);
             x = sceVu0InnerProduct(&rel_r, ray_dir) / sceVu0InnerProduct(ray_dir, ray_dir);
@@ -492,13 +538,16 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
             sceVu0ScaleVector(&along_r2, ray_dir, x);
             sceVu0AddVector(&pr, &along_r2, ray_start);
         }
+
         sceVu0SubVector(&sep, &pr, &pc);
     }
+
     a = capsule->p[3];
     a *= a;
     if (!(sceVu0InnerProduct(&sep, &sep) <= a)) {
         return 0;
     }
+
     sceVu0ScaleVector(&along_c3, capsule->d, s);
     sceVu0AddVector(&qc, &along_c3, capsule->p);
     sceVu0ScaleVector(&along_r3, ray_dir, u);
@@ -510,6 +559,7 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
     } else if (!(s <= capsule->d[3])) {
         s = capsule->d[3];
     }
+
     sceVu0ScaleVector(&along_c4, capsule->d, s);
     sceVu0AddVector(&qc, &along_c4, capsule->p);
     sceVu0SubVector(&rel_r2, &qc, ray_start);
@@ -520,6 +570,7 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
         } else if (!(x <= 1.0f)) {
             x = 1.0f;
         }
+
         sceVu0ScaleVector(&along_r4, ray_dir, x);
         sceVu0AddVector(&qr, &along_r4, ray_start);
         sceVu0SubVector(&rel_c2, &qr, capsule->p);
@@ -533,17 +584,20 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
         } else if (!(s <= capsule->d[3])) {
             s = capsule->d[3];
         }
+
         sceVu0ScaleVector(&along_c6, capsule->d, s);
         sceVu0AddVector(&qc, &along_c6, capsule->p);
     } else {
         sceVu0ScaleVector(&along_r5, ray_dir, x);
         sceVu0AddVector(&qr, &along_r5, ray_start);
     }
+
     sceVu0CopyVector(out_point, &qr);
     out_point->w = 0.0f;
     sceVu0SubVector(out_sep, &qc, &qr);
     out_sep->w = 0.0f;
     *out_t = s / capsule->d[3];
+
     return 1;
 }
 
@@ -565,6 +619,7 @@ void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleE
     } else {
         seg_a.p[3] = a_end->radius;
     }
+
     sceVu0CopyVector(seg_b.p, &b_start->pos);
     sceVu0SubVector(seg_b.d, &b_end->pos, &b_start->pos);
     len = sqrtf(sceVu0InnerProduct(seg_b.d, seg_b.d));
@@ -575,6 +630,7 @@ void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleE
     } else {
         seg_b.p[3] = b_end->radius;
     }
+
     Seg_ClosestPoints(&closest, &seg_a, &seg_b);
     if (closest.hit) {
         CollCapsule cap_a = { 0 };
@@ -624,6 +680,7 @@ void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *s
         flags |= 2;
         t1 = seg1->d[3];
     }
+
     if (t2 < 0.0f) {
         flags |= 4;
         t2 = 0.0f;
@@ -631,6 +688,7 @@ void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *s
         flags |= 8;
         t2 = seg2->d[3];
     }
+
     sceVu0ScaleVector(&along1, seg1->d, t1);
     sceVu0AddVector(&pt1, &along1, seg1->p);
     sceVu0ScaleVector(&along2, seg2->d, t2);
@@ -649,9 +707,11 @@ void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *s
             } else {
                 t1 = proj;
             }
+
             sceVu0ScaleVector(&along1b, seg1->d, t1);
             sceVu0AddVector(&pt1, &along1b, seg1->p);
         }
+
         if (f & 3) {
             sceVu0SubVector(&rel2, &pt1, seg2->p);
             proj = sceVu0InnerProduct(&rel2, seg2->d);
@@ -662,11 +722,14 @@ void Seg_ClosestPoints(CollClosestPoints *out, CollSegment *seg1, CollSegment *s
             } else {
                 t2 = proj;
             }
+
             sceVu0ScaleVector(&along2b, seg2->d, t2);
             sceVu0AddVector(&pt2, &along2b, seg2->p);
         }
+
         sceVu0SubVector(&sep, &pt2, &pt1);
     }
+
     sceVu0CopyVector(&out->separation, &sep);
     sceVu0CopyVector(&out->a, &pt1);
     sceVu0CopyVector(&out->b, &pt2);
@@ -708,21 +771,26 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a_start, CollSegment
             out->t1 = 0.0f;
             out->t2 = 0.0f;
             out->hit = 2;
+
             return;
         }
+
         end_result = &end;
         Seg_ClosestPoints(end_result, a.segments[1], b.segments[1]);
         if (end_result->hit) {
             hit = 1;
         }
+
         while (hit == 0) {
             sceVu0Normalize(&start_dir, &start.separation);
             sceVu0Normalize(&end_dir, &end.separation);
             if (sceVu0InnerProduct(&start_dir, &end_dir) < 0.5f) {
                 break;
             }
+
             return;
         }
+
         {
             CollClosestPair endpoints = { &start, end_result };
 
@@ -731,6 +799,7 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a_start, CollSegment
             if (!(step <= 1.0f)) {
                 step = 0.1f;
             }
+
             best_time = 1.0f;
             coll_sweep_steps = 0;
             Coll_SweepRecursive(out, &a, &b, 0.0f, 1.0f, &endpoints, &hit, &best_time, step);

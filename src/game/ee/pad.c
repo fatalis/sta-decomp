@@ -9,14 +9,17 @@ s32 Pad_Read(PadPort *pad, s32 port, s32 slot) {
     if (scePadRead(port, slot, (u8 *)&rec) == 0) {
         return 0;
     }
+
     if (rec.status == 0) {
         pad->type = rec.id >> 4;
         if (old_type != 0 && pad->type != old_type) {
             return -1;
         }
+
         pad->rec = rec;
         pad->rec.buttons = ~pad->rec.buttons;
     }
+
     return 1;
 }
 
@@ -64,11 +67,13 @@ s32 Pad_Init(s32 mode) {
         pad->unk_182 = 0;
         pad++;
     }
+
     return scePadInit(mode);
 }
 
 s32 Pad_PortOpen(s32 port, s32 slot) {
     pad_state.open[port] |= 1 << slot;
+
     return scePadPortOpen(port, slot, &pad_state.ports[port * 4 + slot]);
 }
 
@@ -88,10 +93,12 @@ void Pad_UpdateAll(void) {
             if (!((pad_state.open[port] >> slot) & 1)) {
                 continue;
             }
+
             pad = &pad_state.ports[port * 4 + slot];
             if ((pad->state = scePadGetState(port, slot)) == 0) {
                 pad->phase = 0;
             }
+
             pad->req_state = scePadGetReqState(port, slot);
             switch (pad->phase) {
             case 0:
@@ -99,24 +106,29 @@ void Pad_UpdateAll(void) {
                 if (pad->state == 0) {
                     break;
                 }
+
                 id = scePadInfoMode(port, slot, 1, 0);
                 if (id == 0) {
                     break;
                 }
+
                 ext_id = scePadInfoMode(port, slot, 2, 0);
                 pad->flags = 0;
                 if (ext_id > 0) {
                     id = ext_id;
                 }
+
                 pad->act_aligned = 0;
                 /* IDs 2, 3 and 0x100 leave the phase unchanged. */
                 if (id < 7) {
                     if (id >= 5) {
                         continue;
                     }
+
                     if (id < 2) {
                         continue;
                     }
+
                     if (id >= 4) {
                         pad->phase = 0x28;
                     }
@@ -124,26 +136,33 @@ void Pad_UpdateAll(void) {
                     if (id == 0x100) {
                         continue;
                     }
+
                     if (id > 0x100) {
                         continue;
                     }
+
                     if (id != 7) {
                         continue;
                     }
+
                     pad->phase = 0x46;
                 }
+
                 break;
             case 0x28:
             case 0x46:
                 if (pad->phase != 0x28 || scePadInfoMode(port, slot, 4, -1) != 0) {
                     pad->flags |= 1;
                 }
+
                 if ((pad->act_count = scePadInfoAct(port, slot, -1, 0)) != 0) {
                     pad->flags |= 2;
                 }
+
                 if (scePadInfoPressMode(port, slot) == 1) {
                     pad->flags |= 4;
                 }
+
                 if ((pad->flags & 1) && (pad->req_mode == 1 || pad->req_mode == 2)) {
                     pad->phase = 0x6E;
                 } else if (pad->req_mode == 0) {
@@ -153,98 +172,120 @@ void Pad_UpdateAll(void) {
                 } else {
                     pad->phase = 0xFE;
                 }
+
                 break;
             case 0x64:
                 if (scePadSetMainMode(port, slot, 0, pad->lock) == 1) {
                     pad->phase = 0x65;
                 }
+
                 break;
             case 0x65:
                 if (pad->req_state == 1) {
                     pad->phase = 0x64;
                 }
+
                 if (pad->req_state == 0 && (pad->state == 6 || pad->state == 2)) {
                     pad->act_aligned = 0;
                     pad->phase = 0xFD;
                 }
+
                 break;
             case 0x6E:
                 if (scePadSetMainMode(port, slot, 1, pad->lock) == 1) {
                     pad->phase = 0x6F;
                 }
+
                 break;
             case 0x6F:
                 if (pad->req_state == 1) {
                     pad->phase = 0x6E;
                 }
+
                 if (pad->req_state == 0 && (pad->state == 6 || pad->state == 2)) {
                     pad->act_aligned = 0;
                     if (scePadInfoPressMode(port, slot) == 1) {
                         pad->flags |= 4;
                     }
+
                     pad->phase = 0xFE;
                 }
+
                 break;
             case 0x78:
                 if (scePadEnterPressMode(port, slot) == 1) {
                     pad->phase = 0x79;
                 }
+
                 break;
             case 0x79:
                 if (pad->req_state == 1) {
                     pad->phase = 0x78;
                 }
+
                 if (pad->req_state == 0 && (pad->state == 6 || pad->state == 2)) {
                     pad->phase = 0xFF;
                 }
+
                 break;
             case 0x82:
                 if (scePadExitPressMode(port, slot) == 1) {
                     pad->phase = 0x83;
                 }
+
                 break;
             case 0x83:
                 if (pad->req_state == 1) {
                     pad->phase = 0x82;
                 }
+
                 if (pad->req_state == 0 && (pad->state == 6 || pad->state == 2)) {
                     pad->phase = 0xFE;
                 }
+
                 break;
             case 0xC8:
                 for (i = 0; i < 6; i++) {
                     act[i] = 0xFF;
                     pad->act[i] = 0;
                 }
+
                 for (i = 0; i < pad->act_count; i++) {
                     act[i] = i;
                 }
+
                 if (scePadSetActAlign(port, slot, act) == 1) {
                     pad->phase++;
                 }
+
                 break;
             case 0xC9:
                 if (pad->req_state == 1) {
                     pad->phase--;
                 }
+
                 if (pad->req_state == 0) {
                     pad->act_aligned = 1;
                     pad->phase = pad->saved_phase;
                 }
+
                 break;
             case 0xFF:
                 if (pad->req_mode == 2) {
                     pad->req_mode = 0xFF;
                 }
+
                 if (pad->req_mode < 2) {
                     pad->phase = 0x82;
                     pad->mode = -1;
                     break;
                 }
+
                 pad->mode = 2;
                 if (pad->act_aligned || !(pad->flags & 2)) {
                     goto read_pad;
                 }
+
                 pad->saved_phase = pad->phase;
                 pad->phase = 0xC8;
                 break;
@@ -252,11 +293,13 @@ void Pad_UpdateAll(void) {
                 if (pad->req_mode == 1) {
                     pad->req_mode = 0xFF;
                 }
+
                 if (pad->req_mode == 0) {
                     pad->mode = -1;
                     pad->phase = 0;
                     break;
                 }
+
                 if (pad->req_mode == 2) {
                     if (pad->flags & 4) {
                         pad->phase = 0x78;
@@ -264,6 +307,7 @@ void Pad_UpdateAll(void) {
                         break;
                     }
                 }
+
                 pad->mode = 1;
                 if (pad->act_aligned == 0 && (pad->flags & 2)) {
                     pad->saved_phase = pad->phase;
@@ -271,6 +315,7 @@ void Pad_UpdateAll(void) {
                 } else {
                     goto read_pad;
                 }
+
                 break;
             case 0xFD: {
                 /* The signed byte/word copy keeps the request in v1 while
@@ -283,17 +328,20 @@ void Pad_UpdateAll(void) {
                 } else {
                     requested_mode = mode;
                 }
+
                 if ((u8)(pad->req_mode - 1) < 2) {
                     pad->mode = -1;
                     pad->phase = 0;
                     break;
                 }
+
                 pad->mode = 0;
                 if (pad->act_aligned == 0 && (pad->flags & 2)) {
                     pad->saved_phase = pad->phase;
                     pad->phase = 0xC8;
                     break;
                 }
+
                 goto read_pad;
             }
 read_pad:
@@ -303,12 +351,14 @@ read_pad:
                     if (result == -1) {
                         pad->phase = 0;
                     }
+
                     pad->rec.pressed = pad->rec.buttons & ~old_buttons;
                     Pad_StepRepeat(pad);
                     if ((pad->flags & 2) && pad->state == 6) {
                         scePadSetActDirect(port, slot, pad->act);
                     }
                 }
+
                 break;
             }
         }
@@ -384,6 +434,7 @@ void Pad_SetRumble(s32 port, s32 slot, u32 level_in) {
             pad->act[0] = 0;
         }
     }
+
     pad->act[1] = level;
 }
 
@@ -412,8 +463,10 @@ s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock) {
     if (!(pad->flags & 1)) {
         return 0;
     }
+
     pad->lock = lock;
     pad->req_mode = 1;
+
     return 1;
 }
 
@@ -429,7 +482,9 @@ s32 Pad_RequestPressure(s32 port, s32 slot) {
     if ((((PadPortWords *)pad)->dw_178 & 0xFF040000000000) == 0x1000000000000) {
         return 0;
     }
+
     pad->req_mode = 2;
+
     return 1;
 }
 

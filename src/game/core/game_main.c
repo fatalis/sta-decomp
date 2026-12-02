@@ -59,6 +59,7 @@ static void Mem_Init(void) {
     if (mem_heap_size > 0x06000000) {
         mem_heap_size = 0x06000000;
     }
+
     mem_heap = memalign(0x80, mem_heap_size);
     Dma_SprInit();
     Dma_SprClear(mem_heap, (u32)mem_heap_size);
@@ -208,8 +209,10 @@ static void Camera_UpdateView(void) {
         if (Player_Exists()) {
             Camera_Update(&view_matrix);
         }
+
         break;
     }
+
     aspect = (game_settings.screen_ratio == 1) ? 0.622222245f : 1.0f;
     fov = PI * fov / 360.0f;
     proj_focal = aspect * (128.0f * (1.0f / tanf(fov)));
@@ -225,10 +228,12 @@ static void Camera_UpdateView(void) {
             scale_y = 1.42857146f;
             clip_h = 616;
         }
+
         Mtx_BuildProjection(&game_main_bss_00222910, &game_main_bss_002228D0,
                 &game_main_bss_00222890, proj_focal, 1.0f, scale_y, 2048.0f, 2048.0f, 929.0f,
                 (f32)clip_h, (f32)proj_z_min, (f32)proj_z_max, proj_near, proj_far);
     }
+
     letterbox_height = 0.0f;
     aspect = (game_settings.screen_ratio == 1) ? 1.24444449f : 1.0f;
     proj_focal = aspect * (320.0f * (1.0f / tanf(fov)));
@@ -243,6 +248,7 @@ static void Camera_UpdateView(void) {
                 1.0f, 2048.0f, 2048.0f, 1089.0f, 993.0f, (f32)proj_z_min, (f32)proj_z_max,
                 proj_near, proj_far);
     }
+
     fov = letterbox_height;
     gs_dbuff.draw1.scissor1 = gs_dbuff.draw0.scissor1 =
             0x27F0000 | ((u64)(fov) << 32) | ((u64)(448.0f - fov - 1.0f) << 48);
@@ -365,10 +371,12 @@ static void Frame_RenderGame(void) {
             if (map_areas[0]) {
                 Map_Draw(*map_areas[0]);
             }
+
             if (map_areas[1]) {
                 Map_Draw(*map_areas[1]);
             }
         }
+
         Enemies_DrawAll();
         Player_DrawArms(player_actor);
         ItemObj_Draw();
@@ -383,12 +391,14 @@ static void Frame_RenderGame(void) {
         GsPkt_EndLayer();
         GsPkt_EndLayer();
     }
+
     ScreenFx_DrawAll();
     if (!Hud_IsWorldActive() != 0) {
         skip_world_draw = 1;
     } else {
         skip_world_draw = 0;
     }
+
     GsPkt_SetLayer(5, 0);
     Hud_DrawOverlay();
     GsPkt_BeginAD();
@@ -405,6 +415,7 @@ static void Frame_RenderGame(void) {
     if (!game_settings.unk_42_3) {
         Menu_DrawWrap();
     }
+
     Text_DrawGlyphs(0);
     GsPkt_EndLayer();
     Mdl_Nop();
@@ -433,9 +444,11 @@ static void Frame_UpdateGame(f32 dt) {
     if (map_areas[0]) {
         Map_ResetArea(*map_areas[0]);
     }
+
     if (map_areas[1]) {
         Map_ResetArea(*map_areas[1]);
     }
+
     ItemObj_BindCaps();
     Enemies_RebindData();
     Snd_Update();
@@ -446,15 +459,18 @@ static void Frame_UpdateGame(f32 dt) {
         if (Game_IsAreaActiveInline(map_areas[0])) {
             Map_UpdateArea(*map_areas[0], dt);
         }
+
         if (Game_IsAreaActiveInline(map_areas[1])) {
             Map_UpdateArea(*map_areas[1], dt);
         }
+
         frame_times.map = Timer_GetTicks() - start;
         Glow_Reset();
         if (player_actor) {
             Light_SetAmbient(&player_actor->fog_range, &player_actor->fog_color,
                     player_actor->fog_intensity);
         }
+
         Light_UpdateFog(&frame_view, 1 << Player_GetAreaSlot());
         Map_SetupAmbient();
         PointLight_Update(&frame_view);
@@ -475,8 +491,10 @@ static void Frame_UpdateGame(f32 dt) {
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
+
             break;
         }
+
         sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         start = Timer_GetTicks();
@@ -497,9 +515,11 @@ static void Frame_UpdateGame(f32 dt) {
         if (Game_IsAreaActiveInline(map_areas[0])) {
             Map_UpdateBones(*map_areas[0]);
         }
+
         if (Game_IsAreaActiveInline(map_areas[1])) {
             Map_UpdateBones(*map_areas[1]);
         }
+
         frame_times.map = Timer_GetTicks() - start;
         Actor_UpdateAllVisibility();
         start = Timer_GetTicks();
@@ -511,6 +531,7 @@ static void Frame_UpdateGame(f32 dt) {
         ScreenFx_SetEnabled(1);
         Vibe_Enable(1);
     }
+
     if (!game_settings.unk_42_3) {
         Menu_Update();
     }
@@ -602,8 +623,10 @@ static void Loading_Loop(s32 area_id) {
                 if (game_from_save == 1) {
                     Save_ApplyLoaded();
                 }
+
                 step++;
             }
+
             break;
         case 3:
             map_slot = 0;
@@ -626,8 +649,10 @@ static void Loading_Loop(s32 area_id) {
                 } else {
                     Player_LoadStartPos(*map_areas[map_slot]);
                 }
+
                 step++;
             }
+
             break;
         case 5:
             MapSe_Flush();
@@ -638,6 +663,7 @@ static void Loading_Loop(s32 area_id) {
             if (MapSe_IsReady()) {
                 step++;
             }
+
             break;
         case 7:
             if (Snd_UpdateBankLoad()) {
@@ -648,10 +674,13 @@ static void Loading_Loop(s32 area_id) {
                 if (game_from_save == 1) {
                     Snd_SetBgmBankRequested();
                 }
+
                 step = 0;
             }
+
             break;
         }
+
         switch (game_settings.camera_mode) {
         case 0:
             fwd = fixed_camera_fwd2;
@@ -665,8 +694,10 @@ static void Loading_Loop(s32 area_id) {
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
+
             break;
         }
+
         sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         Menu_Update();
@@ -675,6 +706,7 @@ static void Loading_Loop(s32 area_id) {
         Frame_RenderLoading();
         frame_counter++;
     } while (step != 0);
+
     Menu_Open(0x12);
     Hud_ClearPipFades();
 }
@@ -704,6 +736,7 @@ static void Game_StartSession(s32 area_id) {
         Sfx_InitSystem(mem_regions.base[4], mem_regions.size[4], 0x52BC6CE4);
         sfx_system_ready = 1;
     }
+
     Sfx_ClearAll();
     Pool_PlanCompact(&game_pool, -1);
     Pool_PlanCompact(&menu_pool, -1);
@@ -716,16 +749,19 @@ static void Game_StartSession(s32 area_id) {
     } else {
         area_id = Save_GetLocation();
     }
+
     Loading_Loop(area_id);
     volume = Option_GetSeLevel() * 2;
     if (volume > 0x7F) {
         volume = 0x7F;
     }
+
     Snd_SetAllPortVolume(volume);
     volume = Option_GetBgmLevel() * 2;
     if (volume > 0x7F) {
         volume = 0x7F;
     }
+
     Snd_SetBgmVolume(volume);
     Snd_SetOutputMode(Option_GetOutputMode());
 }
@@ -756,9 +792,11 @@ static s32 Game_MainLoop(s32 area_id) {
         if (Game_IsAreaActiveInline(map_areas[0])) {
             Map_BuildLights(*map_areas[0]);
         }
+
         if (Game_IsAreaActiveInline(map_areas[1])) {
             Map_BuildLights(*map_areas[1]);
         }
+
         Pool_PlanCompact(&game_pool, -1);
         Pool_PlanCompact(&menu_pool, -1);
         Sfx_PlanCompactPool();
@@ -766,9 +804,12 @@ static s32 Game_MainLoop(s32 area_id) {
         if (frame_counter % 15 == 0 && sceCdSync(1) == 0) {
             PlayTime_Tick();
         }
+
         frame_counter++;
     }
+
     Game_Shutdown();
+
     return 0;
 }
 
@@ -788,6 +829,7 @@ static void Frame_Flush(void) {
         Gfx_SendPacket();
         i += 1;
     } while (i < 4);
+
     Menu_FreeSystemRes();
     Pool_PlanCompact(&menu_pool, -1U);
     Pool_Compact(&menu_pool);
@@ -901,8 +943,10 @@ static s32 Game_MenuLoop(s32 menu) {
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
+
             break;
         }
+
         sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         Menu_Update();
@@ -912,7 +956,9 @@ static s32 Game_MenuLoop(s32 menu) {
         Frame_RenderLoading();
         frame_counter++;
     }
+
     Frame_Flush();
+
     return 0;
 }
 
@@ -976,6 +1022,7 @@ loop_1:
     if (game_skip_menu == 0) {
         Game_MenuLoop(game_menu);
     }
+
     game_loop_done = 0;
     game_skip_menu = 0;
     Game_MainLoop(start_area_id);
@@ -999,6 +1046,7 @@ s32 Game_SetBusy(s32 busy) {
 
     prev = game_busy;
     game_busy = busy;
+
     return prev;
 }
 
@@ -1017,6 +1065,7 @@ void Game_RequestExit(int out) {
     } else {
         game_menu = 6;
     }
+
     game_from_save = 0;
     game_shutdown_mode = 0;
     game_loop_done = 1;
@@ -1047,10 +1096,13 @@ s32 Game_TryRequestEvent(s32 mode) {
     if (game_settings.death_enabled && (Player_GetHp() <= 0) && (mode != 0x28)) {
         return 0;
     }
+
     if (game_busy != 0) {
         return 0;
     }
+
     Menu_Request(mode & 0xFF);
+
     return 1;
 }
 

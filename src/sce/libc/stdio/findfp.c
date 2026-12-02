@@ -31,11 +31,13 @@ void *__sfmoreglue(void *ptr, int n) {
     if (p == 0) {
         return 0;
     }
+
     body = p + 0xC;
     *(int *)(p + 0x4) = n;
     *(int *)(p + 0x0) = 0;
     *(int *)(p + 0x8) = (int)body;
     memset(body, 0, sz);
+
     return p;
 }
 
@@ -50,17 +52,21 @@ FILE *__sfp(struct _reent *d) {
     if (!d->sdidinit) {
         __sinit(d);
     }
+
     for (g = &d->glue;; g = g->next) {
         for (fp = g->iobs, n = g->niobs; --n >= 0; fp++) {
             if (fp->flags == 0) {
                 goto found;
             }
         }
+
         if (g->next == 0 && (g->next = (struct _glue *)__sfmoreglue(d, NDYNAMIC)) == 0) {
             break;
         }
     }
+
     d->_errno = ENOMEM;
+
     return 0;
 found:
     fp->flags = 1;
@@ -76,6 +82,7 @@ found:
     fp->ub.size = 0;
     fp->lb.base = 0;
     fp->lb.size = 0;
+
     return fp;
 }
 

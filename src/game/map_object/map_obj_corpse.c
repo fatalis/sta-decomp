@@ -20,10 +20,12 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
         if (*handle == NULL) {
             continue;
         }
+
         area = **handle;
         if (area == NULL) {
             continue;
         }
+
         for (i = 0; i < area->entry_count; i++) {
             entry = &area->entries[i];
             state = &area->states[i];
@@ -32,29 +34,39 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
             if (node->type != 5) {
                 continue;
             }
+
             if (state->b25) {
                 continue;
             }
+
             if (!MapObj_CheckFacing(area, i)) {
                 continue;
             }
+
             if (!state->b27) {
                 MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
                 state->b27 = 1;
                 MapState_SetField(area->id, i, 1);
             }
+
             if (MapState_GetField(area->id, i) & 2) {
                 Msg_ShowById(0xCA);
+
                 return NULL;
             }
+
             if (!Inventory_CanObtain(entry->item_id, 0)) {
                 Msg_ShowById(0xCA);
+
                 return NULL;
             }
+
             if (!Inventory_CanCarry(entry->item_id)) {
                 Msg_ShowById(0xCC);
+
                 return NULL;
             }
+
             rot.x = 0.00024414062f * entry->rot_x;
             rot.y = 0.00024414062f * entry->rot_y;
             rot.z = 0.00024414062f * entry->rot_z;
@@ -63,11 +75,14 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
             if (item == NULL) {
                 return NULL;
             }
+
             item->area = map_areas[slot];
             item->slot = i;
             item->unk_A9.f.b2 = 1;
+
             return item;
         }
     }
+
     return NULL;
 }

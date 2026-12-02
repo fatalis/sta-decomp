@@ -9,10 +9,13 @@ u16 Enemy_AddPartValue(Actor *actor, u8 idx, s32 delta) {
     if (value < 0) {
         value = 0;
     }
+
     if (max < value) {
         value = max;
     }
+
     part->value = value;
+
     return (u16)value;
 }
 
@@ -38,11 +41,14 @@ u16 Enemy_AddHp(Actor *actor, s32 delta) {
     if (hp < 0) {
         hp = 0;
     }
+
     if (max_hp < hp) {
         hp = max_hp;
     }
+
     *hp_ptr = (u16)hp;
     actor->enemy.hp_change = delta;
+
     return hp;
 }
 
@@ -71,6 +77,7 @@ void Enemy_RecordDefeat(Actor *actor, u8 count_kill) {
             spawn = actor->spawn_id % 100;
         }
     }
+
     if (own) {
         area = actor->area_id;
     } else {
@@ -81,6 +88,7 @@ void Enemy_RecordDefeat(Actor *actor, u8 count_kill) {
             area = 0;
         }
     }
+
     MapState_IncCounter(area, spawn);
     MapState_GetCounter(area, spawn);
     if (count_kill) {
@@ -105,32 +113,41 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
     if ((u8)(actor->id == 0)) {
         return 0;
     }
+
     if ((actor->enemy.spawn_frames) < 3) {
         return 0;
     }
+
     if (actor->enemy.always_active) {
         return 0;
     }
+
     if (actor->enemy.air_state == 2) {
         return 0;
     }
+
     if (actor->enemy.air_state == 1) {
         return 0;
     }
+
     if (actor->enemy.air_state == 0 && !actor->enemy.on_ground) {
         return 0;
     }
+
     if (actor->body->ctl.base->dead) {
         return 0;
     }
+
     if (EnemyScr_Event2021(actor)) {
         return 0;
     }
+
     if ((actor->enemy.spawn_frames) == 3) {
         range = 1000.0f;
         if (actor->area && *actor->area) {
             range = 100.0f * u2f((*actor->area)->sys->unk_C3);
         }
+
         Player_GetFootPos(&player_pos);
         {
             f32 dy = player_pos.y - actor->body->ctl.body->pos.y;
@@ -143,6 +160,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         if (actor->area && *actor->area) {
             range = 100.0f * u2f((*actor->area)->sys->unk_BD);
         }
+
         Player_GetForwardVector(&ahead);
         sceVu0ScaleVector(&ahead, &ahead, 0.5f * range);
         sceVu0AddVector(&ahead, &ahead, &player_pos);
@@ -151,6 +169,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
             return 1;
         }
     }
+
     return 0;
 }
 
@@ -161,14 +180,17 @@ u8 Enemy_GetCollider(Actor *actor, u8 collider, Vec **end, Vec **start) {
     if (actor->collider_count == 0) {
         *end = NULL;
         *start = NULL;
+
         return active;
     }
+
     part = &actor->parts[actor->collider_parts[collider]];
     *end = &part->collider_end;
     *start = &part->collider_start;
     if (!part->unk_160.f.b0) {
         active = 1;
     }
+
     return active;
 }
 

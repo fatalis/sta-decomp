@@ -15,6 +15,7 @@ void Save_ParseOptions(SaveChunk *chunk) {
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {
             return;
         }
+
         switch (chunk->tag) {
         case 0x6154504F:
             memcpy(&option_data->options, data, *size);
@@ -23,6 +24,7 @@ void Save_ParseOptions(SaveChunk *chunk) {
             memcpy(option_data->slots, data, *size);
             break;
         }
+
         chunk = (SaveChunk *)((u8 *)chunk + chunk->size);
     }
 }
@@ -68,6 +70,7 @@ void Save_ApplyLoaded(void) {
     if (save_data->player.summary.new_game_plus != 1) {
         Player_SetStartPos(&pos, &rot);
     }
+
     PlayerData_Load(&save_data->player);
     PlayTime_Load(&save_data->player.play_time);
     PlayTime_Tick();
@@ -87,6 +90,7 @@ void Save_ParseGameImage(SaveChunk *chunk) {
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {
             return;
         }
+
         switch (chunk->tag) {
         case 0x61534350:
             memcpy(&save_data->player, data, *size);
@@ -104,6 +108,7 @@ void Save_ParseGameImage(SaveChunk *chunk) {
             memcpy(save_data->stock, data, *size);
             break;
         }
+
         chunk = (SaveChunk *)((u8 *)chunk + chunk->size);
     }
 }

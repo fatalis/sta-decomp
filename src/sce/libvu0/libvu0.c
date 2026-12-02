@@ -82,6 +82,7 @@ float sceVu0InnerProduct(sceVu0FVECTOR a, sceVu0FVECTOR b) {
             : "=f"(ret)
             :
             : "$2");
+
     return ret;
 }
 
@@ -728,6 +729,7 @@ void sceVu0RotTransPers(sceVu0IVECTOR dst, sceVu0FMATRIX m, sceVu0FVECTOR src, i
     if (mode) {
         VU0_REG("vftoi0.zw $vf10, $vf9");
     }
+
     VU0_LSV(sqc2, 10, 0x0, 4);
 }
 
@@ -784,6 +786,7 @@ int sceVu0ClipScreen(sceVu0FVECTOR v) {
                          "cfc2.ni %0, $vi16\n"
                          ".set reorder\n"
             : "=r"(r));
+
     return r & 0xC0;
 }
 
@@ -815,6 +818,7 @@ int sceVu0ClipScreen3(sceVu0FVECTOR a, sceVu0FVECTOR b, sceVu0FVECTOR c) {
                          "cfc2.ni %0, $vi16\n"
                          ".set reorder\n"
             : "=r"(ret));
+
     return ret & 0xC0;
 }
 

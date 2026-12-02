@@ -12,6 +12,7 @@ int _kIntrDisabled(void) {
     int s;
 
     MFC0_STATUS(s);
+
     return (s ^ 1) & 1;
 }
 
@@ -24,11 +25,13 @@ int DisableIntc(int cause) {
     if (eie) {
         DIntr();
     }
+
     rv = _DisableIntc(cause);
     SYNC();
     if (eie) {
         EIntr();
     }
+
     return rv;
 }
 
@@ -41,11 +44,13 @@ int EnableIntc(int cause) {
     if (eie) {
         DIntr();
     }
+
     rv = _EnableIntc(cause);
     SYNC();
     if (eie) {
         EIntr();
     }
+
     return rv;
 }
 
@@ -58,11 +63,13 @@ int DisableDmac(int channel) {
     if (eie) {
         DIntr();
     }
+
     rv = _DisableDmac(channel);
     SYNC();
     if (eie) {
         EIntr();
     }
+
     return rv;
 }
 
@@ -75,11 +82,13 @@ int EnableDmac(int channel) {
     if (eie) {
         DIntr();
     }
+
     rv = _EnableDmac(channel);
     SYNC();
     if (eie) {
         EIntr();
     }
+
     return rv;
 }
 
@@ -87,6 +96,7 @@ int iEnableIntc(int cause) {
     int r = _iEnableIntc(cause);
 
     SYNC();
+
     return r;
 }
 
@@ -94,6 +104,7 @@ int iDisableIntc(int cause) {
     int r = _iDisableIntc(cause);
 
     SYNC();
+
     return r;
 }
 
@@ -101,6 +112,7 @@ int iEnableDmac(int channel) {
     int r = _iEnableDmac(channel);
 
     SYNC();
+
     return r;
 }
 
@@ -108,5 +120,6 @@ int iDisableDmac(int channel) {
     int r = _iDisableDmac(channel);
 
     SYNC();
+
     return r;
 }

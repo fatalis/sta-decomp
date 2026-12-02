@@ -26,14 +26,18 @@ static inline f32 Input_NormalizeAxis(u8 raw) {
     if (func_00120570(sample) < 30) {
         return 0.0f;
     }
+
     if (sample > 128) {
         sample = 127;
     }
+
     if (sample < -128) {
         sample = -127;
     }
+
     adjustment = sample < 0 ? 30 : -30;
     sample += adjustment;
+
     return sample / 97.0f;
 }
 
@@ -46,30 +50,38 @@ void Input_Update(s32 port) {
     if (state->settle_frames > 0) {
         Input_Clear(state);
         state->settle_frames--;
+
         return;
     }
+
     if (Pad_GetState(port, 0) != 6) {
         Input_Clear(state);
+
         return;
     }
+
     switch (mode = Pad_GetConnected(port, 0)) {
     case 0:
         Pad_RequestAnalog(port, 0, 3);
         Input_Clear(state);
         state->settle_frames = 10;
+
         return;
     case 1:
         Pad_RequestPressure(port, 0);
         Input_Clear(state);
         state->settle_frames = 10;
+
         return;
     case 2:
         state->mode = mode;
         break;
     default:
         Input_Clear(state);
+
         return;
     }
+
     if (state->mode != 0xFF && state->settle_frames == 0) {
         PadRecord *record = Pad_GetRecord(port, 0);
 
@@ -90,6 +102,7 @@ void Input_Update(s32 port) {
             state->left_x = 0.0f;
             state->left_y = 0.0f;
         }
+
         for (i = 0; i < 12; i++) {
             if (state->mode == 2) {
                 f32 level;
@@ -102,6 +115,7 @@ void Input_Update(s32 port) {
                 } else {
                     level = raw / 239.0f;
                 }
+
                 state->pressure[i] = level;
             } else {
                 state->pressure[i] = 0.0f;
@@ -123,6 +137,7 @@ void Input_Update(s32 port) {
         for (j = 0; j < 12; j++) {
             state->pressure[j] = 0.0f;
         }
+
         if (state->settle_frames) {
             state->settle_frames--;
         }
@@ -158,6 +173,7 @@ void Input_Init(void) {
         Input_GetPort(port)->settle_frames = 10;
         Pad_PortOpen(port, 0);
     }
+
     for (port = 0; port < 2; port++) {
         Input_GetPort(port)->repeat_mask = 0xF0;
         Input_GetPort(port)->repeat_delay = 0xF;

@@ -16,6 +16,7 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
                     printf("sceCdStStop\n");
                     while (!sceCdStStop() != 0) {
                     }
+
                     mode.trycount = 0;
                     mode.spindlctrl = 0;
                     mode.datapattern = 0;
@@ -27,10 +28,12 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
                     printf("sceCdStSeek... lsn=%d\n", lsn);
                     while (!sceCdStSeek(lsn) != 0) {
                     }
+
                     printf("retry...\n");
                 }
             }
         } while (err != 0);
+
         len <<= 11;
     } else {
         do {
@@ -40,5 +43,6 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
             }
         } while (len < 0);
     }
+
     return len;
 }

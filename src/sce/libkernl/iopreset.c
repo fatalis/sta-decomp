@@ -20,6 +20,7 @@ int sceSifResetIop(char *arg, int mode) {
     for (i = 0; arg[i] != 0; i++) {
         resetData.arg[i] = arg[i];
     }
+
     resetData.size = i;
     resetData.chdr.dest = 0;
     resetData.chdr.cid = 0x80000003;
@@ -36,8 +37,10 @@ int sceSifResetIop(char *arg, int mode) {
         sceSifSetReg(4, 0x20000);
         sceSifSetReg(0x80000002, 0);
         sceSifSetReg(0x80000000, 0);
+
         return 1;
     }
+
     return 0;
 }
 
@@ -50,8 +53,10 @@ int sceSifIsAliveIop(void) {
 int sceSifSyncIop(void) {
     if (sceSifGetReg(4) & 0x40000) {
         sceResetttyinit();
+
         return 1;
     }
+
     return 0;
 }
 
@@ -63,20 +68,26 @@ int sceSifRebootIop(const char *arg) {
 
     for (p = (char *)arg; *p != 0; p++) {
     }
+
     /* the ten characters of "rom0:UDNL " plus the terminator */
     if ((unsigned int)(p + 11 - (char *)arg) > 80) {
         scePrintf("too long parameter '%s'\n", arg);
+
         return 0;
     }
+
     sceSifInitRpc(0);
     sceSifExitRpc();
     d = buf;
     while (*s != 0) {
         *d++ = *s++;
     }
+
     while (*arg != 0) {
         *d++ = *arg++;
     }
+
     *d = 0;
+
     return sceSifResetIop(buf, 0);
 }

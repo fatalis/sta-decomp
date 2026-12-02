@@ -6,5 +6,6 @@ s32 Item_GetWeight(s16 item_id) {
     if (item_id >= 0 && item_id <= 0x3FF) {
         return items[item_id].weight;
     }
+
     return 0;
 }

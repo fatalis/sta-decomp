@@ -32,6 +32,7 @@ static inline s32 Font_ClampBatch(s32 count) {
     if (!(count < 0x20)) {
         return 0x20;
     }
+
     return count;
 }
 
@@ -74,10 +75,12 @@ void Font_DrawDebugText(void) {
             if (debug_text_color->start < char_no) {
                 debug_text_color++;
             }
+
             char_no++;
             Font_EmitGlyph(debug_text_pos[i].x, debug_text_pos[i].y, debug_text_chars[i],
                     debug_text_color->color, &out);
         }
+
         q.q = 0;
         q.w[3] = vu1_prim_addr | 0x15000000;
         *(Qword *)out = q;
@@ -87,6 +90,7 @@ void Font_DrawDebugText(void) {
         debug_text_len -= batch;
         batch = debug_text_len;
     }
+
     GsPkt_CloseChain();
     debug_text_colors[0].color[0] = 0x80;
     debug_text_colors[0].color[1] = 0x80;

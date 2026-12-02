@@ -30,8 +30,10 @@ long long __pack_d(void *s) {
             fraction >>= 8;
         }
     }
+
     dst.bits.fraction = fraction;
     dst.bits.exp = exp;
     dst.bits.sign = sign;
+
     return dst.value;
 }
