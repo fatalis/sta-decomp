@@ -22,6 +22,7 @@ static inline u32 Sfx_PackRgba(u32 r, u32 g, u32 b, u32 a) {
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
 
+/* volatile: retail reloads every member read through this pointer. */
 static inline void Sfx_SetPrimUv(FxPrim *prim, const volatile FxDraw *draw) {
     u16 u0;
     u16 v0;

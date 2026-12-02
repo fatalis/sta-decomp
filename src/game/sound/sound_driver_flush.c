@@ -3,6 +3,7 @@
 #include "sdk/stdlib.h"
 
 u16 strm_drv_active;
+/* volatile: retail reads it from memory each time it is named, in source order. */
 volatile s32 sound_driver_flush_sbss_00202308;
 
 s32 SndDrv_FlushEffects(void) {

@@ -35,6 +35,7 @@ void EnemyMgr_Update(void) {
     char path[0x100];
     s32 i;
     Actor **handle;
+    /* volatile: retail reloads every member read through this pointer. */
     volatile EnemyDataEntry *entry;
     Actor *actor;
     u32 data_slot;

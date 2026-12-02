@@ -123,7 +123,7 @@ static inline void Gs_UploadPalette(
 
 void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1) {
     TimHeader *image = image_data;
-    sceGsLoadImage packet __attribute__((aligned(16)));
+    sceGsLoadImage packet;
     u16 width;
     u16 height;
     s32 psm;

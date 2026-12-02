@@ -246,6 +246,7 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 s
     ItemDefinition *defs;
     s32 side;
     Obj3D *o;
+    /* volatile: retail reloads every member read through this pointer. */
     volatile s16 *used;
     Vec scale;
 

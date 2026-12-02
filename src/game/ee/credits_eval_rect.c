@@ -1,6 +1,7 @@
 #include "game/ee.h"
 
 /* x, y, width, height; built from the key and copied as doublewords. */
+/* 8-aligned: retail copies it with doubleword moves (ld/sd). */
 typedef struct {
     f32 x, y, w, h;
 } __attribute__((aligned(8))) RectF;

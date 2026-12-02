@@ -32,6 +32,7 @@ void Sfx_DrawAll(void) {
     game_settings.drawing_effects = 1;
     Sfx_SortByDepth(fx_sorted_head);
     for (idx = fx_sorted_head; idx != 0xFFFF; idx = fx_links[idx].next) {
+        /* volatile: retail reloads every member read through this pointer. */
         volatile FxParticle *part = &fx_particles[idx];
         FxEmitter *emitter = part->inst->emitters[part->node];
         FxDraw *draw = &emitter->draw;

@@ -426,6 +426,7 @@ on:
 static inline s32 Map_IsSpawnInRange(MapSpawn *spawn, MapObjArea *area, u16 *range) {
     Vec pos;
     Vec player_pos;
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile f32 dy;
     f32 dist;
     s32 k;

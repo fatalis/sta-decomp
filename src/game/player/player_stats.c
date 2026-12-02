@@ -695,8 +695,8 @@ void Player_RecalcStats(s32 hands) {
     if ((equip[2] == 0x84 || equip[2] == 0x85) && equip[3] == 0xEF &&
             (equip[4] == 0x14B || equip[4] == 0x14C) && (equip[5] == 0x1B0 || equip[5] == 0x1B1)) {
         for (i = 0; i < 8; i++) {
-            ctl->stats[i] =
-                    *(volatile u16 *)&ctl->stats[i] + Stats_PercentInline(&ctl->stats[i], 0.1f);
+            /* Read through a pointer cast: a plain element read compiles to other code. */
+            ctl->stats[i] = *(u16 *)&ctl->stats[i] + Stats_PercentInline(&ctl->stats[i], 0.1f);
             if ((s16)ctl->stats[i] < 0) {
                 ctl->stats[i] = 0;
             }
@@ -719,8 +719,8 @@ void Player_RecalcStats(s32 hands) {
     Stats_CalcHandsAttack(ctl->attack, ctl->inflict, ctl->stats, pd->equip, entries, hands);
     for (i = 0; i < 6; i++) {
         if (pd->buffs[i] != 0) {
-            ctl->attack[i] =
-                    *(volatile u16 *)&ctl->attack[i] + Stats_PercentInline(&ctl->attack[i], 0.5f);
+            /* Read through a pointer cast: a plain element read compiles to other code. */
+            ctl->attack[i] = *(u16 *)&ctl->attack[i] + Stats_PercentInline(&ctl->attack[i], 0.5f);
             if ((s16)ctl->attack[i] < 0) {
                 ctl->attack[i] = 0;
             }

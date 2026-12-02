@@ -65,6 +65,7 @@ typedef struct {
  * color. GsText_SetVertex needs the two float arrays: ee-gcc keeps a constant
  * array index in the variable part of the address, so each store gets its own
  * address sum, which combine and reload then leave apart. */
+/* 8-aligned: retail copies it with doubleword moves (ld/sd). */
 typedef struct {
     f32 pos[4];
     union {

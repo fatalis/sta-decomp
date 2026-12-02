@@ -25,4 +25,5 @@ void EnemyMgr_ReleaseData(Actor **handle) {
     }
 }
 
+/* volatile: retail reads it from memory each time it is named, in source order. */
 volatile EnemyDataTable enemy_data_table;

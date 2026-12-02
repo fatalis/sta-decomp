@@ -18,8 +18,8 @@ static void Equip_BuildList(s32 slot);
 static void EquipProc_Pos(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
+u8 equip_draw_bss_004A1A50[0xe70];
 
-u8 equip_draw_bss_004A1A50[0xe70] __attribute__((aligned(4)));
 unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */

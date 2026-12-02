@@ -1,6 +1,7 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 
+/* 8-aligned: retail copies it with doubleword moves (ld/sd). */
 typedef struct {
     f32 x, y;
 } GlyphPoint __attribute__((aligned(8)));

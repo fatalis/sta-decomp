@@ -46,6 +46,7 @@ typedef struct {
 
 /* Set of curve results, one per bit of FxEmitter.curveMask. */
 /* Set of curve results, one per bit of FxEmitter.curveMask. */
+/* 16-aligned: retail copies it with quadword moves (lq/sq). */
 typedef struct {
     Vec v[2];
     f32 rate;
@@ -77,6 +78,7 @@ typedef struct {
     FxMod mods[1];
 } FxHeader;
 /* Where particles start. */
+/* 16-aligned: retail copies it with quadword moves (lq/sq). */
 typedef struct {
     union {
         Vec v[6];

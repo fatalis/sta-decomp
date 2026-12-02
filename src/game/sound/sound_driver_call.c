@@ -15,6 +15,7 @@ sceSifQueueData snd_rpc_queue;
 sceSifServeData snd_rpc_serve;
 u8 snd_rpc_buf[0x200];
 char snd_rpc_server_buf[0x200];
+/* The IOP writes the reply here; volatile also keeps its address out of the copy loops. */
 volatile s32 snd_rpc_reply[0x40];
 s32 snd_drv_thread_started[2];
 s32 snd_drv_bound;

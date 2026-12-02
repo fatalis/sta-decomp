@@ -9,6 +9,7 @@
 
 typedef void (*Cb)(Actor *, f32);
 
+/* Retail puts this local in a 16-byte aligned stack slot. */
 typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;

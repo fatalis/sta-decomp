@@ -22,6 +22,7 @@ DbCharTable **dbchar_sta;
 TextTable **dbchar_txm;
 TextTable **dbitem_txm;
 TextTable **dbmap_txm;
+/* volatile: retail reads it from memory each time it is named, in source order. */
 MemPool *volatile databook_pool;
 s32 databook_tab;
 

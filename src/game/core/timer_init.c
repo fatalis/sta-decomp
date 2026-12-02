@@ -4,6 +4,7 @@
 #include "sdk/eeregs.h"
 
 s32 timer_init_sbss_00202024;
+/* The timer interrupt handler counts it up. */
 volatile s32 timer_intr_count;
 s32 timer_total_ticks;
 

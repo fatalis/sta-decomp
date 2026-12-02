@@ -163,6 +163,7 @@ static inline s32 Proj_OwnerValid(FxParticle *fx) {
 void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     f32 yaw;
     f32 pitch;
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile f32 heading;
     s32 part_idx;
     FxProcState new_state;
@@ -299,6 +300,7 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
 }
 
 void Proj_Update(FxParticle *fx) {
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile f32 yaw;
     Mtx mtx;
     MdlBone *bone;

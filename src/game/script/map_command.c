@@ -415,6 +415,7 @@ void MapCmd_SetLight(ScriptCmd *cmd) {
     f32 red = cmd->args[6].v.f / 255.0f;
     f32 green = cmd->args[7].v.f / 255.0f;
     f32 blue = cmd->args[8].v.f / 255.0f;
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     s32 area_id = ((volatile ScriptCmd *)cmd)->args[0].v.i;
     s32 light_id = ((volatile ScriptCmd *)cmd)->args[1].v.i;
     Light *light = LightGroup_Get(Map_GetLightIndex(area_id, light_id));

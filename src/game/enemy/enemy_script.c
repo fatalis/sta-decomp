@@ -8,6 +8,7 @@
 #include "game/sound.h"
 #include "game/effect.h"
 
+/* Retail puts this local in a 16-byte aligned stack slot. */
 typedef struct {
     Vec *p;
     s32 pad[2];

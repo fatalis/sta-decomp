@@ -17,6 +17,7 @@ ItemLoad item_mdl_load;
 Obj3D item_objs_map[2][64];
 Obj3D item_objs_dropped[2][16];
 Obj3D item_object_spawn_bss_004AC630[4];
+/* volatile: retail reads it from memory each time it is named, in source order. */
 volatile ItemSpawnLists item_spawn_lists;
 
 static inline void ItemMdl_ClearLoad(void) {

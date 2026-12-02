@@ -65,6 +65,7 @@ void FxProc_Tumble(FxParticle *part, f32 dt) {
     f32 level_k;
 
     speed = sqrtf(sceVu0InnerProduct(&part->vel, &part->vel));
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     pitch_k = 0.0125663718f * *(volatile f32 *)&part->work.z;
     level_k = 18.849556f * *(volatile f32 *)&part->work.y;
     lift_k = part->work.x;
@@ -158,6 +159,7 @@ void FxProc_SpawnEffectDelayed(FxParticle *part, f32 dt) {
     FxInstance *inst;
 
     spawn = 0;
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     if (0.0f != part->params[0] && (*(FxInstance *volatile *)&part->inst)->enabled) {
         if (0.0f == part->time) {
             if (part->params[1]) {

@@ -19,6 +19,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (area == NULL || index >= area->entry_count) {
         return;
     }
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     states = ((volatile MapObjArea *)area)->states;
     state = &states[index];
     status = state->status;

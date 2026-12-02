@@ -40,6 +40,7 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
 }
 
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile f32 diff_copy;
     Vec target;
     Vec dir;

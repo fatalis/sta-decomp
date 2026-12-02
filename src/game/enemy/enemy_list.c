@@ -785,6 +785,7 @@ static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden) {
     }
 }
 
+/* flag is a volatile local of the caller: retail keeps it on the stack. */
 static inline FxInstance *Enemy_SpawnSfxInline(Actor *actor, u16 id, volatile s32 *flag) {
     FxInstance *sfx;
 
@@ -804,6 +805,7 @@ static inline FxInstance *Enemy_SpawnSfxInline(Actor *actor, u16 id, volatile s3
 void Enemy_LoadSfx(Actor *actor) {
     s32 i;
     ActorPart *part;
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile s32 flag;
     s32 id;
     ActorBody *body;

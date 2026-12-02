@@ -1055,6 +1055,7 @@ s32 Game_TryRequestEvent(s32 mode) {
 }
 
 s32 mem_heap_size = 0x1900000;
+/* Retail places this word on a 16-byte boundary. */
 s32 game_mdl_pool_ptr __attribute__((aligned(16))) = (s32)&game_mdl_pool;
 f32 proj_focal = 450.0f;
 f32 proj_near = 1.0f;

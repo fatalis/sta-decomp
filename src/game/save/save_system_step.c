@@ -100,7 +100,8 @@ void SaveSys_StepSave(s32 result) {
             save_cards[save_port].present = 0;
             save_cards[save_port].formatted = 0;
         }
-        port = *(volatile s32 *)&save_port;
+        /* Read through a pointer cast: a plain read of save_port compiles to other code. */
+        port = *(s32 *)&save_port;
         save_cards[port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
         save_cards[port].info_valid = 1;
         if (save_cards[port].formatted == 0) {
@@ -373,6 +374,7 @@ void SaveSys_StepLoad(s32 result) {
         save_step++;
         break;
     case 6:
+        /* volatile: retail reads it from memory each time it is named, in source order. */
         status = *(volatile s32 *)&save_io_size;
         if (SaveSys_AdvanceB(Mc_StartReadChecked(
                     save_port, save_mc_slot, (s32)save_path_buf, save_io_buf, status)) == 2) {
@@ -621,6 +623,7 @@ s32 SaveSys_GetPort(void) {
 }
 
 s32 SaveSys_SetPort(s32 port) {
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile s32 status;
 
     if (port < 0 || port > 1) {

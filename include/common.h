@@ -12,6 +12,7 @@ typedef struct {
     Vec m[4];
 } Mtx;
 
+/* A vector parameter the callee reads with quadword loads. */
 typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 
 /* A quadword in pieces: GS packets, VU data. */

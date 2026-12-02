@@ -72,6 +72,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     s32 tex_anim;
 
     emitter = part->inst->emitters[part->node];
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     inst = *(FxInstance *volatile *)&part->inst;
     flags = FxTable_GetFlags(emitter->proc);
     proc_flags = flags;

@@ -189,6 +189,7 @@ static void Ui_DrawScrollBarB(f32 *track, s32 first, s32 last, s32 row) {
 }
 
 static void Ui_DrawItemImageSmall(UiElem *elem, s32 slot, s32 mode) {
+    /* Retail puts this local in a 16-byte aligned stack slot. */
     UiSpriteGroup group __attribute__((aligned(16))) = { 0 };
     UiSprite *sprite;
     UiColor *col;
@@ -283,6 +284,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
 }
 
 void Ui_DrawImage(UiElem *elem) {
+    /* Retail puts this local in a 16-byte aligned stack slot. */
     UiSpriteGroup group __attribute__((aligned(16))) = { 0 };
 
     if (ui_image_sprite.tex != 0) {
