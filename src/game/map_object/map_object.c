@@ -60,12 +60,12 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;
     sz += a->animation_count * 0x10 + (a->ltp_count * 4 + a->sfx_count * 8);
-    ((s32 *)((s8 *)a->work)) = Pool_Alloc(map_area_pool, sz);
-    memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
+    a->work = Pool_Alloc(map_area_pool, sz);
+    memset(*a->work, 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
-    a->part_states[0].model = Mdl_CreateInstance(map_mdl_pool, a->res, (s32)(-1), a->part_count);
-    sceVu0CopyVector((u8 *)*a->part_states[0].model + 0x30, &a->offset);
+    a->part_states[0].model = Mdl_CreateInstance(map_mdl_pool, a->res, -1, a->part_count);
+    sceVu0CopyVector(&(*a->part_states[0].model)->unk_30, &a->offset);
     (*a->part_states[0].model)->b2 = 0;
     j = 0;
     do {
@@ -134,9 +134,8 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     for (i = 0; i < a->ltd_count; i++) {
         MapLightDef *q = &a->ltd[i];
 
-        Fog_BuildPlanes(&a->lights[i], (Vec *)(&q->v[0]), (Vec *)(&q->v[2]), (Vec *)(&vec_zero),
-                (Vec *)(&vec_zero), (Vec *)(&q->v[1]), (Vec *)(&q->v[3]), (Vec *)(&vec_zero),
-                (Vec *)(&vec_zero), (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
+        Fog_BuildPlanes(&a->lights[i], &q->v[0], &q->v[2], &vec_zero, &vec_zero, &q->v[1], &q->v[3],
+                &vec_zero, &vec_zero, &q->v[5], &q->v[4]);
     }
     if (a->scr_offset) {
         a->script = Pool_Alloc(map_area_pool, 0x963C);
@@ -182,7 +181,7 @@ void Map_GetFile(s32 n, u8 *name, s32 *size) {
         strcpy(name, buf);
     }
     if (size) {
-        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        h = Arc_FindByHash(File_HashName(buf));
         *size = File_GetBufSize(h);
         File_Close(h);
     }
@@ -194,7 +193,7 @@ static inline void ld(s32 n, s32 *size) {
 
     sprintf(buf, map_stm_path_fmt, n);
     if (size) {
-        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        h = Arc_FindByHash(File_HashName(buf));
         *size = File_GetBufSize(h);
         File_Close(h);
     }
@@ -219,24 +218,17 @@ void Map_SetupPointLights(MapObjArea *o, s32 a) {
     Vec base;
     Vec v;
     s32 i;
-    s32 off;
     MapPointLight *e;
 
     sceVu0CopyVector(&base, &o->offset);
     PointLightGroup_Clear(a);
-    i = 0;
-    if (i < o->eff_count) {
-        off = 0;
-        do {
-            e = (MapPointLight *)((u8 *)o->eff + off);
-            sceVu0CopyVector(&v, &e->pos);
-            sceVu0AddVector(&v, &v, &base);
-            v.w = e->pos.w;
-            PointLight_Add(a, &v, v.w, e->unk_18, e->unk_10, e->unk_14, e->unk_1C, e->unk_1D,
-                    e->unk_1E, e->unk_1F, e->unk_20, e->unk_22);
-            i++;
-            off += 0x30;
-        } while (i < o->eff_count);
+    for (i = 0; i < o->eff_count; i++) {
+        e = &o->eff[i];
+        sceVu0CopyVector(&v, &e->pos);
+        sceVu0AddVector(&v, &v, &base);
+        v.w = e->pos.w;
+        PointLight_Add(a, &v, v.w, e->unk_18, e->unk_10, e->unk_14, e->unk_1C, e->unk_1D, e->unk_1E,
+                e->unk_1F, e->unk_20, e->unk_22);
     }
 }
 
@@ -304,6 +296,7 @@ static f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
     MdlRes **q;
     u16 k;
     MapObjState *e;
+    MapObjEntry *ent;
     u16 idx;
     MapObjArea *p;
     MapObjNode *tbl;
@@ -317,7 +310,8 @@ static f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
         return 0.0f;
     }
     e = &p->states[a1];
-    idx = ((MapObjEntry *)((u8 *)p->entries + a1 * sizeof(MapObjEntry)))->node_index;
+    ent = &p->entries[a1];
+    idx = ent->node_index;
     tbl = p->nodes;
     t = &tbl[idx];
     if (e->status && t->flags.f.b3) {
@@ -465,9 +459,11 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
     MdlInst **m;
     MdlRes *c;
     MdlFrame *v;
+    MapObjState *e;
 
     if (o != NULL && i < o->entry_count) {
-        m = ((MapObjState *)((s8 *)o->states + (i << 7)))->model;
+        e = &o->states[i];
+        m = e->model;
         if (m == NULL || *m == NULL) {
             return;
         }
@@ -503,7 +499,7 @@ void MapObj_SetNodeMatrixB(s32 arg0, s32 arg1, Mtx *arg2) {
 
     if (o != NULL && i < o->entry_count) {
         e = &o->states[i];
-        sceVu0CopyMatrix((void *)((s32)e), arg2);
+        sceVu0CopyMatrix(&e->transform, arg2);
         e->unk_9 = 2;
     }
 }
@@ -527,7 +523,7 @@ void MapObj_GetNodeMatrix(s32 id, s32 key, Mtx *out) {
     u32 idx = lookup(MapObj_Find(id), key);
 
     if (t != 0 && idx < t->entry_count) {
-        sceVu0CopyMatrix((void *)((s32)out), ((s8 *)t->states) + idx * 0x80);
+        sceVu0CopyMatrix(out, &t->states[idx].transform);
     }
 }
 

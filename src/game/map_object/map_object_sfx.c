@@ -120,7 +120,7 @@ void MapObj_SetSfxFlag(s32 id, s32 key, s32 a2) {
 
 static inline s32 IS(MapObjArea **p) {
     if (p != NULL) {
-        return (((MapObjArea *)*p)->flags.b & 1) != 0;
+        return ((*p)->flags.b & 1) != 0;
     } else {
         return 0;
     }
@@ -130,7 +130,7 @@ static inline s32 IS2(MapObjArea **p) {
     s32 r = 0;
 
     if (p != NULL) {
-        r = (((MapObjArea *)*p)->flags.b & 1) != 0;
+        r = ((*p)->flags.b & 1) != 0;
     }
     return r;
 }

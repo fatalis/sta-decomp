@@ -124,9 +124,11 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
 }
 
 u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry) {
+    MapObjNode *node;
+
     if ((area == NULL) || (entry == NULL)) {
         return 0;
     }
-    return ((MapObjNode *)((u8 *)area->nodes + entry->node_index * sizeof(MapObjNode)))->unk_13.b &
-           7;
+    node = &area->nodes[entry->node_index];
+    return node->unk_13.b & 7;
 }

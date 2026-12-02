@@ -157,7 +157,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         }
         if (!o->flags.f.b4 && a->flags.b4 && (id = c->unk_08) != 0) {
             if (Sfx_IsLoaded(id)) {
-                b->sfx = (void *)Sfx_Spawn(c->unk_08, 0, 0, 0);
+                b->sfx = Sfx_Spawn(c->unk_08, 0, 0, 0);
             } else {
                 b->sfx = Sfx_SpawnFromStam(c->unk_08, (*o->res)->file, o->sfx_list, 0, 0, 0);
             }

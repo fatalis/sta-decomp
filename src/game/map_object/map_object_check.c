@@ -16,12 +16,14 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     Vec ray[2];
     MapObjState *s5;
     MapObjNode *s4;
+    MapObjEntry *e;
     MdlFrame *s2;
     ActorCtl *p;
     f32 d;
 
     s5 = &a->states[idx];
-    s4 = &a->nodes[((MapObjEntry *)((u8 *)a->entries + idx * sizeof(MapObjEntry)))->node_index];
+    e = &a->entries[idx];
+    s4 = &a->nodes[e->node_index];
     s2 = Mdl_GetFrameData(s5->model);
     p = Player_GetBodyState();
     if (p == 0) {

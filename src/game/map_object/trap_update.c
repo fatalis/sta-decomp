@@ -5,14 +5,14 @@ void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x) {
     MapObjEntry *placement;
     MapObjState *object;
     MapObjNode *definition;
-    s8 *frame;
+    MdlFrame *frame;
     f32 scaleX, scaleZ, horizontalScale;
     f32 radius;
 
     placement = &area->entries[index];
     object = &area->states[index];
     definition = &area->nodes[placement->node_index];
-    frame = (s8 *)Mdl_GetFrameData(object->model);
+    frame = Mdl_GetFrameData(object->model);
     if (object->b26) {
         Trap_UpdateIdle(area, index, dt, x);
         return;
@@ -22,7 +22,8 @@ void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x) {
     horizontalScale = scaleX < scaleZ ? scaleZ : scaleX;
     radius = u2f(definition->unk_0E);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
-    if (MapObj_IsActorNear(frame + 0x230, definition->unk_13.f.b3, radius * (f32)horizontalScale)) {
+    if (MapObj_IsActorNear(
+                &frame->bones[1].m.m[3], definition->unk_13.f.b3, radius * (f32)horizontalScale)) {
         if (!object->b22) {
             object->b22 = 1;
             MapObj_SetAnimFrame(area, index, 0xB, 0, 0.0f, 1.0f);

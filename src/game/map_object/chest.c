@@ -35,7 +35,7 @@ Obj3D *Chest_CheckOpen(void) {
             if (b->b25) {
                 continue;
             }
-            if (!MapObj_CheckFacing((void *)(o), i)) {
+            if (!MapObj_CheckFacing(o, i)) {
                 continue;
             }
             if (!b->b27) {
