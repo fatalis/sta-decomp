@@ -286,10 +286,10 @@ void ItemMenu_Update(MenuEvent *ev) {
         list.step = 0;
         list.keys = item_menu_items;
         list.count = item_menu_count;
-        UiAnim_Set(1, &draw, &list);
-        UiAnim_SetVisible(1, 1, 1);
+        UiAnim_Set(UI_ANIM_ITEM_MENU, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_ITEM_MENU, 1, 1);
         item_menu_place_mode = 2;
-        UiAnim_SetTarget(1, 1, item_menu.cursor);
+        UiAnim_SetTarget(UI_ANIM_ITEM_MENU, 1, item_menu.cursor);
     }
 
     Ui_LoadItemImage(item_menu_items[item_menu.cursor]);
@@ -547,7 +547,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
                 ev->menu = MENU_HUD;
                 ev->buttons = 0;
                 ev->event = MENU_EV_LEAVE;
-                UiAnim_SetVisible(1, 0, 0);
+                UiAnim_SetVisible(UI_ANIM_ITEM_MENU, 0, 0);
                 SndEmit_SetEnabled(1);
                 SndCh_ResumePaused();
             }
@@ -559,7 +559,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
         ev->menu = MENU_STATUS;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
-        UiAnim_SetVisible(1, 0, 0);
+        UiAnim_SetVisible(UI_ANIM_ITEM_MENU, 0, 0);
 
         return;
     }
@@ -576,7 +576,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
         cursor = 0;
     }
 
-    if (UiAnim_SetTarget(1, 0, item_menu.cursor) != 0) {
+    if (UiAnim_SetTarget(UI_ANIM_ITEM_MENU, 0, item_menu.cursor) != 0) {
         if (item_menu.cursor != cursor) {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
@@ -631,7 +631,7 @@ static void ItemMenuProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
     f32 pos;
 
-    UiAnim_Get(1, &anim);
+    UiAnim_Get(UI_ANIM_ITEM_MENU, &anim);
     switch (item_menu_place_mode) {
     case 0:
         draw->t = list->pos - (f32)row;

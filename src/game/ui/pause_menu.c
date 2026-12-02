@@ -88,9 +88,9 @@ void PauseMenu_Update(MenuEvent *ev) {
         list.elem_of = 0;
         list.step = 0;
         list.place = 0;
-        UiAnim_Set(0, &draw, &list);
-        UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, pause_menu_state.cursor);
+        UiAnim_Set(UI_ANIM_LIST, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_LIST, 1, 1);
+        UiAnim_SetTarget(UI_ANIM_LIST, 1, pause_menu_state.cursor);
         break;
     case MENU_EV_IDLE:
         if (!(pause_menu_state.delay <= 0.0f)) {
@@ -135,7 +135,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
 
         pause_menu_state.delay = 0.0f;
         if (pause_menu_list_mode == 0) {
-            UiAnim_Get(0, &anim);
+            UiAnim_Get(UI_ANIM_LIST, &anim);
             n = anim->draw.key_count;
             for (i = 0; i < n; i++) {
                 pause_menu_state.pos[i] = anim->list.pos - (f32)i;
@@ -145,7 +145,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         pause_menu_list_mode = 1;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
-        UiAnim_SetVisible(0, 0, 0);
+        UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
         pause_menu_sbss_00202204 = 0;
 
         return;
@@ -155,7 +155,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         ev->menu = MENU_HUD;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
-        UiAnim_SetVisible(0, 0, 0);
+        UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
         pause_menu_sbss_00202204 = 0;
         pause_menu_list_mode = 3;
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
@@ -171,7 +171,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         next = pause_menu_state.cursor + 1;
     }
 
-    if (UiAnim_SetTarget(0, 0, pause_menu_state.cursor) != 0) {
+    if (UiAnim_SetTarget(UI_ANIM_LIST, 0, pause_menu_state.cursor) != 0) {
         if (pause_menu_state.cursor != next) {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }

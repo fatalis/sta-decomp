@@ -1093,7 +1093,7 @@ s32 Game_IsPaused(void) {
 }
 
 s32 Game_TryRequestEvent(s32 mode) {
-    if (game_settings.death_enabled && (Player_GetHp() <= 0) && (mode != 0x28)) {
+    if (game_settings.death_enabled && (Player_GetHp() <= 0) && (mode != MENU_GAME_OVER)) {
         return 0;
     }
 

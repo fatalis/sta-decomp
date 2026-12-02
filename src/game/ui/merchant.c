@@ -68,9 +68,9 @@ void Merchant_Update(MenuEvent *ev) {
         list.place = MerchantProc_Place;
         list.elem_of = 0;
         list.step = 0;
-        UiAnim_Set(0, &draw, &list);
-        UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, merchant_cursor[0]);
+        UiAnim_Set(UI_ANIM_LIST, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_LIST, 1, 1);
+        UiAnim_SetTarget(UI_ANIM_LIST, 1, merchant_cursor[0]);
         break;
     case MENU_EV_IDLE:
         Merchant_HandleInput(ev);
@@ -99,13 +99,13 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         ev->menu_arg = shop_screen.page;
         ev->menu = MENU_SHOP;
         MenuStack_Push(MENU_MERCHANT);
-        UiAnim_SetVisible(0, 0, 0);
+        UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     } else if (buttons & PAD_CROSS) {
         merchant_cursor[0] = 0;
-        UiAnim_SetVisible(0, 0, 0);
+        UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
         ev->menu = MENU_HUD;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
@@ -114,7 +114,7 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
     }
 
-    if (UiAnim_SetTarget(0, 0, merchant_cursor[0]) != 0) {
+    if (UiAnim_SetTarget(UI_ANIM_LIST, 0, merchant_cursor[0]) != 0) {
         if (merchant_cursor[0] != cursor) {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
@@ -128,7 +128,7 @@ static void Merchant_HandleInput(MenuEvent *ev) {
 static void MerchantProc_Place(s32 idx, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
-    UiAnim_Get(0, &anim);
+    UiAnim_Get(UI_ANIM_LIST, &anim);
     draw->t = (f32)(list->pos - (f32)idx);
 }
 

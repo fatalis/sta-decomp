@@ -204,9 +204,9 @@ static void DbChar_Update(MenuEvent *ev) {
         list.elem_of = 0;
         list.step = 0;
         list.count = dbchar_count;
-        UiAnim_Set(0, &draw, &list);
-        UiAnim_SetVisible(0, 1, 0);
-        UiAnim_SetTarget(0, 1, dbchar_cursor[0]);
+        UiAnim_Set(UI_ANIM_LIST, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_LIST, 1, 0);
+        UiAnim_SetTarget(UI_ANIM_LIST, 1, dbchar_cursor[0]);
         break;
     case MENU_EV_IDLE:
         cur = dbchar_cursor[0];
@@ -216,7 +216,7 @@ static void DbChar_Update(MenuEvent *ev) {
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;
-            UiAnim_SetVisible(0, 0, 1);
+            UiAnim_SetVisible(UI_ANIM_LIST, 0, 1);
 
             return;
         }
@@ -231,7 +231,7 @@ static void DbChar_Update(MenuEvent *ev) {
             next = (next + dbchar_count) % dbchar_count;
         }
 
-        if (UiAnim_SetTarget(0, 0, cur)) {
+        if (UiAnim_SetTarget(UI_ANIM_LIST, 0, cur)) {
             if (dbchar_cursor[0] != next) {
                 Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             }

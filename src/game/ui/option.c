@@ -294,7 +294,7 @@ void Option_Update(MenuEvent *ev) {
                     ev->event = MENU_EV_LEAVE;
                 }
 
-                UiAnim_SetVisible(0xD, 0, 0);
+                UiAnim_SetVisible(UI_ANIM_OPTION_MAIN, 0, 0);
             }
 
             break;
@@ -306,7 +306,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
     s32 buttons;
     s32 volume;
 
-    UiAnim_SetTarget(0xD, 0, option_menu.cursor);
+    UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor);
     if (option_menu.time <= 10.0f) {
         return;
     }
@@ -339,7 +339,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
         option_menu.page = 0;
     }
 
-    UiAnim_SetTarget(0xD, 0, option_menu.cursor);
+    UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor);
 }
 
 static void Option_UpdateControllerPage(MenuEvent *ev) {
@@ -349,15 +349,15 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
 
     cur = option_rows.controller_row;
     prev = cur;
-    UiAnim_SetTarget(0xD, 0, option_menu.cursor);
+    UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor);
     if (option_menu.time > 20.0f) {
-        UiAnim_SetVisible(0xB, 1, 0);
-        UiAnim_SetVisible(0xC, 1, 0);
+        UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 1, 0);
+        UiAnim_SetVisible(UI_ANIM_OPTION_VALUES, 1, 0);
     } else {
         return;
     }
 
-    if (UiAnim_IsDone(0xB)) {
+    if (UiAnim_IsDone(UI_ANIM_OPTION_ROWS)) {
         buttons = ev->buttons;
         switch (option_rows.controller_row) {
         case 0:
@@ -398,7 +398,8 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
     }
 
     if (ev->buttons & PAD_CROSS) {
-        if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
+        if (UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 1, -4.0f) &&
+                UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 1, 0.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
@@ -422,7 +423,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
         ev->buttons &= ~PAD_DOWN;
     }
 
-    if (!UiAnim_SetTarget(0xB, 0, option_rows.controller_row)) {
+    if (!UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, option_rows.controller_row)) {
         option_rows.controller_row = prev;
 
         return;
@@ -433,7 +434,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
     }
 
     option_rows.controller_row = (cur + 2) % 2;
-    UiAnim_SetTarget(0xC, 0, option_rows.controller_row);
+    UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 0, option_rows.controller_row);
 }
 
 static void Option_UpdateScreenPage(MenuEvent *ev) {
@@ -443,15 +444,15 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
 
     cur = option_rows.screen_row;
     prev = cur;
-    UiAnim_SetTarget(0xD, 0, option_menu.cursor);
+    UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor);
     if (option_menu.time > 20.0f) {
-        UiAnim_SetVisible(0xB, 1, 0);
-        UiAnim_SetVisible(0xC, 1, 0);
+        UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 1, 0);
+        UiAnim_SetVisible(UI_ANIM_OPTION_VALUES, 1, 0);
     } else {
         return;
     }
 
-    if (UiAnim_IsDone(0xB)) {
+    if (UiAnim_IsDone(UI_ANIM_OPTION_ROWS)) {
         switch (option_rows.screen_row) {
         case 0:
             if (ev->buttons & PAD_RIGHT) {
@@ -503,7 +504,8 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     }
 
     if (ev->buttons & PAD_CROSS) {
-        if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
+        if (UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 1, -4.0f) &&
+                UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 1, 1.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
@@ -527,7 +529,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
         ev->buttons &= ~PAD_DOWN;
     }
 
-    if (!UiAnim_SetTarget(0xB, 0, option_rows.screen_row)) {
+    if (!UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, option_rows.screen_row)) {
         option_rows.screen_row = prev;
 
         return;
@@ -538,7 +540,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     }
 
     option_rows.screen_row = (cur + 3) % 3;
-    UiAnim_SetTarget(0xC, 0, option_rows.screen_row);
+    UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 0, option_rows.screen_row);
 }
 
 static void Option_UpdateSoundPage(MenuEvent *ev) {
@@ -549,15 +551,15 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
 
     cur = option_rows.sound_row;
     prev = cur;
-    UiAnim_SetTarget(0xD, 0, option_menu.cursor);
+    UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor);
     if (option_menu.time <= 20.0f) {
         return;
     }
 
     if (option_menu.flags.f.b5) {
         if (Snd_CountActiveVoices()) {
-            UiAnim_SetVisible(0xB, 1, 0);
-            UiAnim_SetTarget(0xB, 0, option_rows.sound_row);
+            UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 1, 0);
+            UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, option_rows.sound_row);
 
             return;
         }
@@ -565,7 +567,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
         option_menu.flags.f.b5 = 0;
     }
 
-    if (UiAnim_IsDone(0xB)) {
+    if (UiAnim_IsDone(UI_ANIM_OPTION_ROWS)) {
         switch (option_rows.sound_row) {
         case 0:
             if (ev->buttons & PAD_RIGHT) {
@@ -637,7 +639,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
     }
 
     if (ev->buttons & PAD_CROSS) {
-        if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
+        if (UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 1, -4.0f)) {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
@@ -661,7 +663,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
         ev->buttons &= ~PAD_DOWN;
     }
 
-    if (!UiAnim_SetTarget(0xB, 0, option_rows.sound_row)) {
+    if (!UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, option_rows.sound_row)) {
         option_rows.sound_row = prev;
 
         return;
@@ -679,7 +681,7 @@ static inline void Option_SaveListPosInline(void) {
     s32 i;
     s32 count;
 
-    UiAnim_Get(13, &anim);
+    UiAnim_Get(UI_ANIM_OPTION_MAIN, &anim);
     count = anim->draw.key_count;
     for (i = 0; i < count; i++) {
         option_list_pos[i] = anim->list.pos - i;
@@ -717,9 +719,9 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 list.step = 0;
                 list.place = 0;
                 list.pos = option_page_keys[0].t;
-                UiAnim_Set(11, &draw, &list);
-                UiAnim_SetTarget(11, 0, 0.0f);
-                UiAnim_SetVisible(11, 0, 0);
+                UiAnim_Set(UI_ANIM_OPTION_ROWS, &draw, &list);
+                UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, 0.0f);
+                UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 0, 0);
                 option_menu.flags.f.b4 = 1;
                 option_menu.flags.f.b5 = 1;
                 v = option_edit.se_level * 2;
@@ -764,7 +766,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
             }
 
             option_list_mode = 3;
-            UiAnim_SetVisible(13, 0, 1);
+            UiAnim_SetVisible(UI_ANIM_OPTION_MAIN, 0, 1);
             Strm_SetFadeStep(-0x666);
             if (option_menu.flags.f.b4) {
                 v = option_edit.se_level * 2;
@@ -792,7 +794,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
         }
     }
 
-    if (!UiAnim_SetTarget(13, 0, option_menu.cursor)) {
+    if (!UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, option_menu.cursor)) {
         option_menu.cursor = cur;
 
         return;
@@ -832,9 +834,9 @@ static void Option_HandleEvent(MenuEvent *ev) {
         list.elem_of = 0;
         list.step = 0;
         list.place = Option_LerpLayout;
-        UiAnim_Set(13, &draw, &list);
-        UiAnim_SetTarget(13, 0, 0.0f);
-        UiAnim_SetVisible(13, 0, 1);
+        UiAnim_Set(UI_ANIM_OPTION_MAIN, &draw, &list);
+        UiAnim_SetTarget(UI_ANIM_OPTION_MAIN, 0, 0.0f);
+        UiAnim_SetVisible(UI_ANIM_OPTION_MAIN, 0, 1);
         if (option_first_setup) {
             MenuDialog_Init(&option_dialog, MSG_OPTION_SETUP, 2, Option_CloseSetupNotice, 0, 1.0f);
             MenuDialog_Open(&option_dialog);
@@ -852,7 +854,7 @@ static void Option_HandleEvent(MenuEvent *ev) {
     case MENU_EV_ENTERING:
         break;
     case MENU_EV_READY:
-        UiAnim_SetVisible(13, 1, 1);
+        UiAnim_SetVisible(UI_ANIM_OPTION_MAIN, 1, 1);
         break;
     case MENU_EV_IDLE:
         break;
@@ -884,9 +886,9 @@ static void Option_SetupControllerPage(void) {
     list.elem_of = 0;
     list.step = 0;
     list.place = 0;
-    UiAnim_Set(11, &draw, &list);
-    UiAnim_SetTarget(11, 0, 0.0f);
-    UiAnim_SetVisible(11, 0, 0);
+    UiAnim_Set(UI_ANIM_OPTION_ROWS, &draw, &list);
+    UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, 0.0f);
+    UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 0, 0);
     draw.t = 0;
     draw.proc = OptionProc_DrawKeyAssign;
     draw.elem = 8;
@@ -897,9 +899,9 @@ static void Option_SetupControllerPage(void) {
     list.lookup = 0;
     list.pos = option_key_assign_keys[0];
     list.elem_of = 0;
-    UiAnim_Set(12, &draw, &list);
-    UiAnim_SetTarget(12, 0, 1.0f);
-    UiAnim_SetVisible(12, 0, 0);
+    UiAnim_Set(UI_ANIM_OPTION_VALUES, &draw, &list);
+    UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 0, 1.0f);
+    UiAnim_SetVisible(UI_ANIM_OPTION_VALUES, 0, 0);
 }
 
 static void Option_SetupScreenPage(void) {
@@ -914,9 +916,9 @@ static void Option_SetupScreenPage(void) {
     list.elem_of = Option_ScreenRowElem;
     list.step = 0;
     list.place = 0;
-    UiAnim_Set(11, &draw, &list);
-    UiAnim_SetTarget(11, 0, 0.0f);
-    UiAnim_SetVisible(11, 0, 0);
+    UiAnim_Set(UI_ANIM_OPTION_ROWS, &draw, &list);
+    UiAnim_SetTarget(UI_ANIM_OPTION_ROWS, 0, 0.0f);
+    UiAnim_SetVisible(UI_ANIM_OPTION_ROWS, 0, 0);
     draw.elem = 8;
     draw.t = 1.0f;
     draw.keys = option_screen_panel_keys;
@@ -926,9 +928,9 @@ static void Option_SetupScreenPage(void) {
     list.lookup = 0;
     list.pos = option_screen_panel_keys[0];
     list.elem_of = 0;
-    UiAnim_Set(12, &draw, &list);
-    UiAnim_SetTarget(12, 0, 1.0f);
-    UiAnim_SetVisible(12, 0, 0);
+    UiAnim_Set(UI_ANIM_OPTION_VALUES, &draw, &list);
+    UiAnim_SetTarget(UI_ANIM_OPTION_VALUES, 0, 1.0f);
+    UiAnim_SetVisible(UI_ANIM_OPTION_VALUES, 0, 0);
 }
 
 static s32 Option_ScreenRowElem(s32 row) {
@@ -1079,7 +1081,7 @@ static void OptionProc_DrawControllerRow(
             return;
         }
 
-        settled = UiAnim_IsDone(0xB);
+        settled = UiAnim_IsDone(UI_ANIM_OPTION_ROWS);
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
@@ -1160,7 +1162,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
             value = option_edit.brightness;
         }
 
-        settled = UiAnim_IsDone(0xB);
+        settled = UiAnim_IsDone(UI_ANIM_OPTION_ROWS);
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
@@ -1242,7 +1244,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
             value = option_edit.se_level;
         }
 
-        settled = UiAnim_IsDone(0xB);
+        settled = UiAnim_IsDone(UI_ANIM_OPTION_ROWS);
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
@@ -1413,7 +1415,7 @@ void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     f32 half;
     f32 home;
 
-    UiAnim_Get(0xD, &anim);
+    UiAnim_Get(UI_ANIM_OPTION_MAIN, &anim);
     if (option_list_mode == 1) {
         if (row < option_menu.cursor) {
             diff = draw->keys[draw->key_count - 1].t - option_list_pos[row];

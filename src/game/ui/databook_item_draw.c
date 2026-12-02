@@ -35,7 +35,7 @@ char *DbChar_GetListName(s32 creature) {
 void DbCharProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
-    UiAnim_Get(0, &anim);
+    UiAnim_Get(UI_ANIM_LIST, &anim);
     draw->t = (f32)(list->pos - (f32)row);
 }
 

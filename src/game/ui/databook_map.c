@@ -111,7 +111,7 @@ void DbItem_BuildList(s32 category) {
 void DbItemProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
-    UiAnim_Get(0, &anim);
+    UiAnim_Get(UI_ANIM_LIST, &anim);
     draw->t = (f32)(list->pos - (f32)row);
 }
 
@@ -342,7 +342,7 @@ static void DbMap_Update(MenuEvent *ev) {
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;
-            UiAnim_SetVisible(0, 0, 1);
+            UiAnim_SetVisible(UI_ANIM_LIST, 0, 1);
 
             return;
         }
@@ -357,7 +357,7 @@ static void DbMap_Update(MenuEvent *ev) {
             next = (next + dbmap_count) % dbmap_count;
         }
 
-        if (UiAnim_SetTarget(0, 0, cur)) {
+        if (UiAnim_SetTarget(UI_ANIM_LIST, 0, cur)) {
             if (dbmap_page.cursor != next) {
                 Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             }
@@ -408,9 +408,9 @@ static void DbMap_SetupList(void) {
         list.elem_of = 0;
         list.step = 0;
         list.count = dbmap_count;
-        UiAnim_Set(0, &draw, &list);
-        UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, dbmap_page.cursor);
+        UiAnim_Set(UI_ANIM_LIST, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_LIST, 1, 1);
+        UiAnim_SetTarget(UI_ANIM_LIST, 1, dbmap_page.cursor);
     }
 }
 
@@ -470,7 +470,7 @@ static void DbMap_BuildList(void) {
 static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
-    UiAnim_Get(0, &anim);
+    UiAnim_Get(UI_ANIM_LIST, &anim);
     draw->t = (f32)(list->pos - (f32)row);
 }
 
