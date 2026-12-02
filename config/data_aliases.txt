@@ -131,7 +131,6 @@ D_0030D0EC = glow_init_bss_0030D0E0 + 0xC;
 /* save_byte_bss */
 /* save_system_start_bss */
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
-D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
 /* sbss */

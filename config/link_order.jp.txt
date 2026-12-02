@@ -487,7 +487,7 @@ src/game/ee/pad_request_digital.c
 src/game/ee/pad_request_analog.c
 src/game/ee/pad_request_pressure.c
 src/game/ee/pad_get_connected.c
-src/game/data/pad_state.c
+src/game/ee/pad_state.c
 src/game/sound/sound_driver_call.c
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c
@@ -582,12 +582,12 @@ src/game/ee/sjis_to_wide.c
 src/game/ee/sjis_length.c
 src/game/ee/sjis_is_lead.c
 src/game/save/save_system_start.c
-src/game/data/sjis_table.c
-src/game/data/credits_bss.c
+src/game/ee/sjis_table.c
+src/game/ee/credits_state.c
 src/game/save/save_system_step.c
 src/game/save/save_system_update.c
 src/game/core/movie_file.c
-src/game/data/gs_text_sdata.c
+src/game/ee/gs_text_data.c
 src/game/core/movie.c
 src/game/core/movie_params.c
 src/game/core/map_sheet.c

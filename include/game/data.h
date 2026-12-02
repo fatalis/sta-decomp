@@ -15,7 +15,6 @@ extern u8 actors_sbss_00201F14;
 extern s32 cd_sbss_00201F84;
 extern u8 combat_sdata_00201C48;
 extern f32 credits_cb_draw_text_sdata_00201B90;
-extern u16 credits_cb_draw_text_sdata_00201E68[];
 extern volatile f32 credits_load_sdata_00201B88;
 extern volatile f32 credits_load_sdata_00201B8C;
 extern u8 enemy_ai_sbss_00201F10;
@@ -59,7 +58,6 @@ extern s32 gs_packet_sdata_00201C58;
 extern f32 gs_packet_sdata_00201C60;
 extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
         gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
-extern s32 gs_text_alloc_sdata_00201E58;
 extern const f32 gs_text_emit_glyph_sdata_00201B84;
 extern const f32 gs_text_reset_state_sdata_00201B80;
 extern u16 item_menu_draw_bss_004A32A0[];

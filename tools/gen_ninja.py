@@ -525,7 +525,8 @@ def main() -> None:
     text_inputs = include_asm_text(srcs, objs)
     script = re.sub(r"@INPUTS:(\w+)@",
                     lambda m: "\n        ".join(text_inputs if m.group(1) == "text" else
-                                                [f"{o}(.{m.group(1)})" for o in objs]), script)
+                                                [f"{o}(.bss COMMON)" if m.group(1) == "bss" else
+                                                 f"{o}(.{m.group(1)})" for o in objs]), script)
     (build / "sta.ld").write_text(script)
     # the shift test (tools/shift_check.py): the same link with a pad
     # inserted, so every pointer must move with what it points at

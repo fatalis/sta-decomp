@@ -828,7 +828,7 @@ segments:
       - [0x0FE870, .rodata, game/core/image_loader]
       - [0x0FE8A0, .rodata, game/sound/map_se_load]
       - [0x0FE8D0, .rodata, game/ee/gs_text_parse_escape]
-      - [0x0FE994, .rodata, game/data/sjis_table]
+      - [0x0FE998, .rodata, game/ee/sjis_table]
       - [0x101760, .rodata, game/save/save_system_step]
       - [0x101850, .rodata, game/save/save_system_update]
       - [0x101870, .rodata, game/core/movie_file]
@@ -878,7 +878,7 @@ segments:
       - [0x101E40, .sdata, game/ui/credits]
       - [0x101E50, .sdata, game/ui/shop_menu]
       - [0x101E54, .sdata, game/core/image_loader]
-      - [0x101E58, .sdata, game/data/gs_text_sdata]
+      - [0x101E58, .sdata, game/ee/gs_text_data]
       - [0x101E70, .sdata, game/core/movie]
       - [0x101E78, .sdata, game/core/map_sheet]
       - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/core/memory }
@@ -1042,7 +1042,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004B5DB0, name: game/player/player_se }
       - { start: 0x101E80, type: .bss, vram: 0x004B5DD0, name: game/player/stats }
       - { start: 0x101E80, type: .bss, vram: 0x004B6380, name: game/ee/mc }
-      - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/data/pad_state }
+      - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/ee/pad_state }
       - { start: 0x101E80, type: .bss, vram: 0x004B7740, name: game/sound/sound_driver_call }
       - { start: 0x101E80, type: .bss, vram: 0x004B9F20, name: game/sound/bgm }
       - { start: 0x101E80, type: .bss, vram: 0x004BA000, name: game/sound/se_update_status }
@@ -1053,8 +1053,8 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004BAC50, name: game/gfx/glow_fx }
       - { start: 0x101E80, type: .bss, vram: 0x004BB050, name: game/core/image_loader }
       - { start: 0x101E80, type: .bss, vram: 0x004BC2D0, name: game/sound/map_se_load }
-      - { start: 0x101E80, type: .bss, vram: 0x004BC2F0, name: game/data/credits_bss }
-      - { start: 0x101E80, type: .bss, vram: 0x004BC360, name: game/save/save_system_step }
+      - { start: 0x101E80, type: .bss, vram: 0x004BC2F0, name: game/ee/credits_state }
+      - { start: 0x101E80, type: .bss, vram: 0x004BC370, name: game/save/save_system_step }
       - { start: 0x101E80, type: .bss, vram: 0x004BD310, name: game/core/movie }
       - { start: 0x101E80, type: .bss, vram: 0x004BE0E0, name: game/core/map_sheet }
       # --- tools/carve.py: generated up to here ---

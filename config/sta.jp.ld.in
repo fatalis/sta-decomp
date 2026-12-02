@@ -27,7 +27,12 @@ SECTIONS
     /* libc's errno (a small common of sbrkr.c, which ld would put in
        .scommon) follows every object's .bss, as retail has it; the end is
        0x80-aligned (0x4BE180) */
-    .bss     ALIGN(0x80) (NOLOAD) : { *(.bss) *(COMMON) *(.scommon) . = ALIGN(0x80); }
+    /* ee-gcc writes an uninitialised global as a common symbol; mwldps2 placed a unit's
+       commons with its .bss */
+    .bss     ALIGN(0x80) (NOLOAD) : {
+        @INPUTS:bss@
+        *(.scommon) . = ALIGN(0x80);
+    }
     _end = .;
 
     /DISCARD/ : { *(.text.iastub) *(.reginfo) *(.mwcats) *(.mdebug) *(.pdr) *(.comment) *(.gnu.attributes) *(.MIPS.abiflags) }

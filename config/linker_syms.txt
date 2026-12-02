@@ -3,14 +3,6 @@
  * rel_syms.py gives them to ld (with splat's undefined_*_auto.txt) relative
  * to the object they lie in; an expression here is passed as it is. */
 
-/* Sjis_DecodeChar (still asm, Shift-JIS decoder) reads the halfword table
- * gfx_upload_rodata_001FE994 through a biased address (its first index is 0x3E), which lands
- * inside GsText_ParseEscape's jump table. */
-D_001FE918 = gfx_upload_rodata_001FE994 - 0x7C;
-
-/* Shift-JIS rows begin at trail byte 0x40. The table lives inside the graphics rodata. */
-sjis_table81_001FE998 = gfx_upload_rodata_001FE994 + 0x4;
-
 /* crt0's link constants: the main thread's stack top and size, and the heap
  * size (-1: up to the stack). */
 _stack = 0x01F00000;

@@ -115,6 +115,7 @@ typedef struct {
     u16 wide_len;
     u16 *wide_buf;
 } GsTextState;
+extern s32 gs_text_alloc_sdata_00201E58;
 extern GsTextState *gs_text_00201E5C;
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
@@ -317,6 +318,7 @@ typedef struct {
     u8 pad_7C[4];
 } CreditsState;
 extern CreditsState credits_load_bss_004BC2F0;
+extern u16 credits_cb_draw_text_sdata_00201E68[];
 typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
 extern CreditsEaseFunc credits_ease_funcs[6];
 typedef struct {

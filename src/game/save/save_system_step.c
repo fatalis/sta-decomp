@@ -13,7 +13,7 @@ u8 save_system_step_bss_004BCBC0[0x380];
 char D_004BCB80[0x40];
 /* .bss */
 SaveCard save_cards[2];
-u8 save_system_step_bss_004BC360[0x20];
+u8 save_system_step_bss_004BC370[0x10];
 s32 save_system_step_sbss_002023D8;
 s32 save_system_step_sbss_002023D4;
 s32 save_system_start_sbss_002023D0;
