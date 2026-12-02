@@ -64,7 +64,7 @@ Obj3D *Chest_CheckOpen(void) {
                 return NULL;
             }
             r->area = map_areas[k];
-            r->unk_AC = i;
+            r->slot = i;
             r->unk_A9.f.b2 = 1;
             return r;
         }

@@ -3,62 +3,65 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
-void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
+void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability);
 
-void Inventory_RemoveOne(s16 x) {
-    Inventory_ChangeCount(1, x, 0);
+void Inventory_AddCunes(s16 amount) {
+    Inventory_ChangeCount(1, amount, 0);
 }
 
-static inline s32 getVal(s16 idx) {
-    ItemDefinition *a = Item_GetTable();
-    PlayerData *b = PlayerData_Get();
+static inline s32 Inventory_CountRoundsInline(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
+    PlayerData *pd = PlayerData_Get();
 
-    if (idx < 0 || idx >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return 0;
     }
-    if (a[idx].category == 0 && a[idx].use.use_type == 5) {
-        return b->inventory[idx].rounds + b->inventory[idx].count * a[idx].use.rounds_per_unit;
+    if (items[item_id].category == 0 && items[item_id].use.use_type == 5) {
+        return pd->inventory[item_id].rounds +
+               pd->inventory[item_id].count * items[item_id].use.rounds_per_unit;
     }
     return 0;
 }
 
-void Inventory_Consume(s16 idx, u8 n) {
-    ItemDefinition *a = Item_GetTable();
-    PlayerData *b = PlayerData_Get();
-    s32 v;
+void Inventory_Consume(s16 item_id, u8 rounds) {
+    ItemDefinition *items = Item_GetTable();
+    PlayerData *pd = PlayerData_Get();
+    s32 left;
 
-    if (idx < 0 || idx >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return;
     }
-    if (a[idx].category == 0 && a[idx].use.use_type == 5 && a[idx].use.rounds_per_unit > 0) {
-        if (n != 0) {
-            v = getVal(idx) - n;
-            if (v < 0) {
-                v = 0;
+    if (items[item_id].category == 0 && items[item_id].use.use_type == 5 &&
+            items[item_id].use.rounds_per_unit > 0) {
+        if (rounds != 0) {
+            left = Inventory_CountRoundsInline(item_id) - rounds;
+            if (left < 0) {
+                left = 0;
             }
-            b->inventory[idx].count = v / a[idx].use.rounds_per_unit;
-            b->inventory[idx].rounds = v % a[idx].use.rounds_per_unit;
+            pd->inventory[item_id].count = left / items[item_id].use.rounds_per_unit;
+            pd->inventory[item_id].rounds = left % items[item_id].use.rounds_per_unit;
             Inventory_Recount();
         }
     }
 }
 
-s32 Inventory_HasItem(s16 i) {
-    ItemDefinition *e = Item_GetTable();
-    PlayerData *t = PlayerData_Get();
+s32 Inventory_CountRounds(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
+    PlayerData *pd = PlayerData_Get();
 
-    if (i < 0 || i >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return 0;
     }
-    if (e[i].category == 0 && e[i].use.use_type == 5) {
-        return t->inventory[i].rounds + t->inventory[i].count * e[i].use.rounds_per_unit;
+    if (items[item_id].category == 0 && items[item_id].use.use_type == 5) {
+        return pd->inventory[item_id].rounds +
+               pd->inventory[item_id].count * items[item_id].use.rounds_per_unit;
     }
     return 0;
 }
 
-/* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline s32 cls(s32 x) {
-    switch (x) {
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
+static inline s32 ItemType_GetRangedKindInline(s32 type) {
+    switch (type) {
     case 7:
     case 8:
     case 10:
@@ -78,158 +81,158 @@ static inline s32 cls(s32 x) {
     return 0;
 }
 
-static inline InventoryEntry *getcol(s16 idx) {
-    PlayerData *v = PlayerData_Get();
+static inline InventoryEntry *Inventory_GetEntryInline(s16 item_id) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (idx >= 0 && idx < 0x400) {
-        return &v->inventory[idx];
+    if (item_id >= 0 && item_id < 0x400) {
+        return &pd->inventory[item_id];
     }
     return NULL;
 }
 
-void Inventory_Give(s32 a0) {
-    ItemDefinition *t = Item_GetTable();
-    s16 idx = a0;
-    s32 v = 0;
+void Inventory_Give(s32 item_id_in) {
+    ItemDefinition *items = Item_GetTable();
+    s16 item_id = item_id_in;
+    s32 durability = 0;
 
-    if (idx < 0 || idx >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return;
     }
-    switch (t[idx].category) {
+    switch (items[item_id].category) {
     case 0:
         break;
     case 1:
-        v = t[idx].max_durability;
+        durability = items[item_id].max_durability;
         break;
     case 2:
-        v = t[idx].max_durability;
+        durability = items[item_id].max_durability;
         break;
     }
-    Inventory_ChangeCount(a0, 1, v);
-    if (t[idx].category != 2) {
+    Inventory_ChangeCount(item_id_in, 1, durability);
+    if (items[item_id].category != 2) {
         return;
     }
-    if (cls(t[idx].type) == 1) {
-        InventoryEntry *p = getcol(idx);
+    if (ItemType_GetRangedKindInline(items[item_id].type) == 1) {
+        InventoryEntry *entry = Inventory_GetEntryInline(item_id);
 
-        p->rounds = t[idx].magazine_size;
+        entry->rounds = items[item_id].magazine_size;
     }
 }
 
-static inline s32 get(s16 i) {
-    PlayerData *b = PlayerData_Get();
-    s32 t;
+static inline s32 Inventory_CanCarryInline(s16 item_id) {
+    PlayerData *pd = PlayerData_Get();
+    s32 count;
 
-    if (i < 0 || i >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return 0;
     }
-    t = b->inventory[i].count + 1;
-    return !(t < 0) && t < 100;
+    count = pd->inventory[item_id].count + 1;
+    return !(count < 0) && count < 100;
 }
 
-s32 Inventory_CanCarry(s32 i_in) {
-    s16 i = (s16)i_in;
-    ItemDefinition *a = Item_GetTable();
+s32 Inventory_CanCarry(s32 item_id_in) {
+    s16 item_id = (s16)item_id_in;
+    ItemDefinition *items = Item_GetTable();
 
-    if (i < 0 || i >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return 0;
     }
-    return get(i);
+    return Inventory_CanCarryInline(item_id);
 }
 
-void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
-    PlayerData *b;
-    ItemDefinition *a;
-    s16 i;
+void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
+    PlayerData *pd;
+    ItemDefinition *items;
+    s16 item_id;
 
-    b = PlayerData_Get();
-    a = Item_GetTable();
-    i = idx;
-    if (i < 0 || i >= 0x400) {
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    item_id = item_id_in;
+    if (item_id < 0 || item_id >= 0x400) {
         return;
     }
-    Save_SetItemBit(idx);
-    b->inventory[i].durability = v;
-    b->inventory[i].count += (u8)n;
-    if (b->inventory[i].count <= 0) {
-        b->inventory[i].count = 0;
+    Save_SetItemBit(item_id_in);
+    pd->inventory[item_id].durability = durability;
+    pd->inventory[item_id].count += (u8)delta;
+    if (pd->inventory[item_id].count <= 0) {
+        pd->inventory[item_id].count = 0;
     }
-    if (b->inventory[i].count > 99) {
-        b->inventory[i].count = 99;
+    if (pd->inventory[item_id].count > 99) {
+        pd->inventory[item_id].count = 99;
     }
-    if (b->inventory[i].count == 0) {
-        memset(&b->inventory[i], 0, 4);
-        b->inventory[i].durability = 0;
-        b->inventory[i].wear = 0;
-        if (a[i].category != 0) {
-            b->inventory[i].rounds = 0;
+    if (pd->inventory[item_id].count == 0) {
+        memset(&pd->inventory[item_id], 0, 4);
+        pd->inventory[item_id].durability = 0;
+        pd->inventory[item_id].wear = 0;
+        if (items[item_id].category != 0) {
+            pd->inventory[item_id].rounds = 0;
         }
     }
-    if (a[i].category == 1 || a[i].category == 2) {
-        if (b->inventory[i].count > 1) {
-            b->inventory[i].count = 1;
+    if (items[item_id].category == 1 || items[item_id].category == 2) {
+        if (pd->inventory[item_id].count > 1) {
+            pd->inventory[item_id].count = 1;
         }
     }
     Inventory_Recount();
     Player_RecalcStats(3);
-    if (i == 1) {
-        b->summary.cunes = b->inventory[1].count;
+    if (item_id == 1) {
+        pd->summary.cunes = pd->inventory[1].count;
     }
 }
 
-s32 Inventory_GetFlag(s16 i) {
-    PlayerData *t = PlayerData_Get();
+s32 Inventory_GetCount(s16 item_id) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (i < 0 || i >= 0x400) {
+    if (item_id < 0 || item_id >= 0x400) {
         return 0;
     }
-    return t->inventory[i].count;
+    return pd->inventory[item_id].count;
 }
 
-static inline ItemDefinition *gt(ItemDefinition *b, s32 i) {
-    return &b[i];
+static inline ItemDefinition *Item_DefAt(ItemDefinition *items, s32 item_id) {
+    return &items[item_id];
 }
 
-s32 Inventory_CountItem(s32 arg0, s32 arg1) {
-    PlayerData *a;
-    ItemDefinition *b;
-    ItemDefinition *e;
+s32 Inventory_CountItem(s32 item_id, s32 with_found) {
+    PlayerData *pd;
+    ItemDefinition *items;
+    ItemDefinition *def;
     s32 sum;
-    u8 *lim;
+    u8 *max_count;
 
-    a = PlayerData_Get();
-    b = Item_GetTable();
+    pd = PlayerData_Get();
+    items = Item_GetTable();
     sum = 0;
-    if (arg0 <= 0 || !(arg0 < 0x400)) {
+    if (item_id <= 0 || !(item_id < 0x400)) {
         return 0;
     }
-    e = &b[arg0];
-    if (b[arg0].category == 0) {
-        lim = &b[arg0].use.max_count;
-        if (*lim == 0) {
+    def = &items[item_id];
+    if (items[item_id].category == 0) {
+        max_count = &items[item_id].use.max_count;
+        if (*max_count == 0) {
             return 1;
         }
-        sum += a->inventory[arg0].count;
-        sum += Inventory_GetSlotCount(arg0);
-        sum += Inventory_GetSlotFlag(arg0);
-        if (arg1) {
-            sum += Inventory_FindItem(arg0);
+        sum += pd->inventory[item_id].count;
+        sum += Inventory_GetSlotCount(item_id);
+        sum += Inventory_GetSlotFlag(item_id);
+        if (with_found) {
+            sum += Inventory_FindItem(item_id);
         }
-        if (sum < *lim) {
+        if (sum < *max_count) {
             return 1;
         }
         return 0;
     }
-    if (a->inventory[arg0].count > 0) {
+    if (pd->inventory[item_id].count > 0) {
         return 0;
     }
-    if (Inventory_GetSlotCount(arg0)) {
+    if (Inventory_GetSlotCount(item_id)) {
         return 0;
     }
-    if (Inventory_GetSlotFlag(arg0)) {
+    if (Inventory_GetSlotFlag(item_id)) {
         return 0;
     }
-    if (arg1 && Inventory_FindItem(arg0)) {
+    if (with_found && Inventory_FindItem(item_id)) {
         return 0;
     }
     return 1;

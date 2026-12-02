@@ -343,7 +343,7 @@ void Equip_SelectBest(s32 arg0) {
     for (i = 100; i < 0x400; i++) {
         Item_GetTable();
         equip_draw_bss_004A18C0[i] = 0;
-        if (DbItem_GetName(i) && Item_GetStatValue(i, arg0)) {
+        if (DbItem_GetName(i) && Item_IsDurabilityLow(i, arg0)) {
             equip_draw_bss_004A18C0[i] = 1;
         }
     }

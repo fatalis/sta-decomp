@@ -1,10 +1,10 @@
 #include "game/item.h"
 
-u16 Item_GetType(s16 i) {
-    ItemDefinition *e = Item_GetTable();
+u16 Item_GetType(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
 
-    if (i == -1) {
+    if (item_id == -1) {
         return 0;
     }
-    return e[i].type;
+    return items[item_id].type;
 }

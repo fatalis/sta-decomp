@@ -37,7 +37,7 @@ void Inventory_AddItem(s16 id, u8 n) {
         return;
     }
     if (base[id].category != 0) {
-        if (Inventory_GetFlag(id) != 0) {
+        if (Inventory_GetCount(id) != 0) {
             return;
         }
         if ((save_data_00201DC0->stock[id].state ? save_data_00201DC0->stock[id].stock : 0) != 0) {

@@ -1,10 +1,10 @@
 #include "game/item.h"
 
-s32 Item_GetMotionId(s16 i) {
-    ItemDefinition *e = Item_GetTable();
+s32 Item_GetMotionId(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
 
-    if (i >= 0 && i <= 0x3FF) {
-        return e[i].weight;
+    if (item_id >= 0 && item_id <= 0x3FF) {
+        return items[item_id].weight;
     }
     return 0;
 }

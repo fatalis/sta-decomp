@@ -37,10 +37,10 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
         } else {
             switch (e[id].category) {
             case 1:
-                v = e[id].unk_3D;
+                v = e[id].repair_cost;
                 break;
             case 2:
-                v = e[id].unk_3D;
+                v = e[id].repair_cost;
                 break;
             }
             if (q[0] <= 0) {
@@ -246,7 +246,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
         } else if (Inventory_GetEntry(id)->durability <= 0) {
             m = 1;
         } else {
-            m = t[id].unk_07;
+            m = t[id].sell_price;
         }
         r = PlayerData_GetCunes();
         if (r + shop_bss_004A3310.count * m > 99) {
@@ -321,7 +321,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         if (Inventory_GetSlot(id)->state == 2) {
             k = 5;
         } else {
-            k = t[id].unk_06;
+            k = t[id].price;
         }
         r = PlayerData_GetCunes();
         if (!(r < shop_bss_004A3310.count * k)) {

@@ -58,10 +58,10 @@ void Notify_DrawItemGet(MenuEvent *ev) {
     } else {
         switch (e[id].category) {
         case 1:
-            v = e[id].unk_3D;
+            v = e[id].repair_cost;
             break;
         case 2:
-            v = e[id].unk_3D;
+            v = e[id].repair_cost;
             break;
         }
         if (q[0] <= 0) {
@@ -149,7 +149,7 @@ void Notify_DrawGold(void) {
     } else if ((s32)Inventory_GetEntry(id)->durability <= 0) {
         v = 1;
     } else {
-        v = base[id].unk_07;
+        v = base[id].sell_price;
     }
     sprintf(buf, "\202b %d", v); /* Ｃ %d */
     Notify_DrawText(320.0f, 190.0f, 1.0f, buf, 1, &col);
@@ -184,7 +184,7 @@ void Notify_DrawItemGold(void) {
     if (Inventory_GetSlot((s16)id)->state == 2) {
         v = 5;
     } else {
-        v = e[id].unk_06;
+        v = e[id].price;
     }
     sprintf(buf, "\202b %d", shop_bss_004A3310.count * v); /* Ｃ %d */
     Notify_DrawText(355.0f, 230.0f, 1.0f, buf, 0, &c);

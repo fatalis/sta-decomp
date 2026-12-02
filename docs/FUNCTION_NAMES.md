@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 140 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 274 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 703 |
-| 0 | best guess from shape and callees | 1106 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 278 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 702 |
+| 0 | best guess from shape and callees | 1103 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -231,6 +231,10 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001C99C0` | `Player_GetHpS16` -> `Player_GetHp`, 0 -> 3 | returns the player's status summary hp (0 without a player) |
 | 2026-12-02 | `0013E830` | `Enemy_Get5B2b3` -> `Enemy_IsRemoved`, 1 -> 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
 | 2026-12-01 | `00146B90` | `Angle_Wrap2PiB` -> `CosTable_Lookup`, 2 -> 3 | wraps the angle to [0, 2pi) and returns cosine_table[100 * angle], the table CosTable_Init fills with cosf(i * 2pi / 629): a cosine lookup |
+| 2026-12-01 | `001CBA60` | `Inventory_RemoveOne` -> `Inventory_AddCunes`, 1 -> 2 | calls Inventory_ChangeCount(1, amount, 0): changes the count of item 1, the Cunes; the shop passes -price * quantity when buying and the sell price when selling |
+| 2026-12-01 | `001CBC20` | `Inventory_HasItem` -> `Inventory_CountRounds`, 0 -> 2 | returns rounds + count * rounds_per_unit for an item of use type 5 (ammunition), else 0; Inventory_Consume subtracts from the same sum |
+| 2026-12-01 | `001CC060` | `Inventory_GetFlag` -> `Inventory_GetCount`, 0 -> 2 | returns the item's inventory entry count |
+| 2026-12-01 | `00187130` | `Item_GetStatValue` -> `Item_IsDurabilityLow`, 0 -> 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
 
 ## Functions
 
@@ -1370,7 +1374,7 @@ A certainty change without a rename is logged the same way.
 | `00186F20` | Menu_FadeListB | 0 |  |
 | `00186FD0` | Menu_FadeListC | 0 |  |
 | `00187080` | Menu_FadeListD | 0 |  |
-| `00187130` | Item_GetStatValue | 0 |  |
+| `00187130` | Item_IsDurabilityLow | 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
 | `00187460` | Vec2_Angle | 1 |  |
 | `001874F0` | Text_DrawScaledH | 1 |  |
 | `001875C0` | Text_Draw | 2 |  |
@@ -2009,13 +2013,13 @@ A certainty change without a rename is logged the same way.
 | `001CAEF0` | Player_UseItem | 1 |  |
 | `001CB980` | Player_AddBaseStats | 3 | adds eight u16 to the base stats at PlayerData + 0x20 (clamped 0-999) and recalculates; called on an enemy's death and by the Soul Pot in the item menu |
 | `001CBA30` | PlayerData_GetCunes | 3 | returns the count of inventory entry 1 (PlayerData + 0xA6), item 1 being the Cune; the shop compares it with prices |
-| `001CBA60` | Inventory_RemoveOne | 1 |  |
+| `001CBA60` | Inventory_AddCunes | 2 | calls Inventory_ChangeCount(1, amount, 0): changes the count of item 1, the Cunes; the shop passes -price * quantity when buying and the sell price when selling |
 | `001CBA80` | Inventory_Consume | 0 |  |
-| `001CBC20` | Inventory_HasItem | 0 |  |
+| `001CBC20` | Inventory_CountRounds | 2 | returns rounds + count * rounds_per_unit for an item of use type 5 (ammunition), else 0; Inventory_Consume subtracts from the same sum |
 | `001CBCD0` | Inventory_Give | 0 |  |
 | `001CBE40` | Inventory_CanCarry | 0 |  |
 | `001CBED0` | Inventory_ChangeCount | 1 |  |
-| `001CC060` | Inventory_GetFlag | 0 |  |
+| `001CC060` | Inventory_GetCount | 2 | returns the item's inventory entry count |
 | `001CC0C0` | Inventory_CountItem | 0 |  |
 | `001CC250` | Equip_GetMainDamageType | 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
 | `001CC390` | Item_GetMotionId | 0 |  |

@@ -1300,11 +1300,11 @@ go:
         if (o->pool == 2 && o->unk_A9.f.b2) {
             if (!s->pickup_put_back) {
                 id = *(s32 **)o->area;
-                MapState_SetField(*id, o->unk_AC, MapState_GetField(*id, o->unk_AC) | 2);
+                MapState_SetField(*id, o->slot, MapState_GetField(*id, o->slot) | 2);
             }
             ItemObj_Free((void *)(o));
         } else if (!s->pickup_put_back) {
-            if (o->pool == 0 && (k = o->unk_AA) != 0 && player_sbss_002022BC != NULL &&
+            if (o->pool == 0 && (k = o->map_item_id) != 0 && player_sbss_002022BC != NULL &&
                     *player_sbss_002022BC != NULL) {
                 memset(&msg, 0, 0x30);
                 msg.type = 5;
@@ -1618,7 +1618,7 @@ static void Player_HandleAttackInput(Actor *a0, PlayerInput *a1) {
     }
     t = Item_GetData(Equip_GetSlotItem(s3->status->flags.b & 1));
     idx = t->weapon_ex.unk_54;
-    r = Inventory_HasItem(idx);
+    r = Inventory_CountRounds(idx);
     if (s3->unk_3D5 == 0) {
         if (PlayerData_GetEquipEntry()->rounds > 0 || r > 0) {
             if (a1->pressed & m1) {
@@ -1717,14 +1717,14 @@ static void Player_HandleMagicInput(Actor *a, PlayerInput *pad) {
     s = &a->body->ctl;
     mask = (Option_GetControlType() < 2) ? 4 : 0x800;
     if (s->weapon_type == 9) {
-        if (Inventory_HasItem(0x12) <= 0) {
+        if (Inventory_CountRounds(0x12) <= 0) {
             if (s->unk_3D5 == 3) {
                 Player_StartMagicMotion(5);
             }
             return;
         }
     } else {
-        if (Inventory_HasItem(0x13) <= 0) {
+        if (Inventory_CountRounds(0x13) <= 0) {
             if (s->unk_3D5 == 3) {
                 Player_StartMagicMotion(5);
             }

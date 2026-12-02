@@ -208,7 +208,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                 } else {
                     Item_GetDurability(n);
                 }
-                if (Item_GetStatValue(n, flag)) {
+                if (Item_IsDurabilityLow(n, flag)) {
                     col.w = 0x80404080;
                 } else {
                     col.w = 0x80808080;
@@ -380,7 +380,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             case 0:
                 break;
             }
-            if (Item_GetStatValue(id, m) != 0) {
+            if (Item_IsDurabilityLow(id, m) != 0) {
                 cD.w = 0x80404080;
             } else {
                 cD.w = 0x80808080;
@@ -489,7 +489,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             if (r->state == 2) {
                 sprintf(shop_menu_bss_004BAA70, "%d", 5);
             } else {
-                sprintf(shop_menu_bss_004BAA70, "%d", e->unk_06);
+                sprintf(shop_menu_bss_004BAA70, "%d", e->price);
             }
             Text_Draw(o->left, o->top, shop_menu_bss_004BAA70, 2, cA, 0.9f);
             return;

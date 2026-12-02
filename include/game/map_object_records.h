@@ -218,7 +218,7 @@ typedef struct {
     u8 b1 : 1;
     u8 b2 : 6;
     u8 pad_21;
-    u16 unk_22;
+    u16 visibility_bit;
     u8 pad_24[4];
 } MapItem;
 

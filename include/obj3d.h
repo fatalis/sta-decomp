@@ -1,5 +1,5 @@
 /* 0xD0-byte item objects (models of items in the world), kept in three pools:
- * item_object_bss_004AE370 (2x64, pool 0), item_object_bss_004AC970 (2x16, pool 1) and
+ * item_objs_map (2x64, pool 0), item_objs_dropped (2x16, pool 1) and
  * item_object_spawn_bss_004AC630 (4, pool 2). */
 #ifndef OBJ3D_H
 #define OBJ3D_H
@@ -17,17 +17,17 @@ typedef struct Obj3D {
     Vec offset; /* added to the position (ItemObj_OffsetAll, ItemMdl_SetTransform) */
     MdlDrawMode draw_mode;
     MdlInst **mdl;
-    s8 *unk_88;
+    s8 *caps;
     struct MapObjArea **area;
     s32 tex_anim;
     u8 pad_94[8];
     s16 item_id; /* -1 = slot free */
     s16 pool; /* set by ItemObj_ClearTables */
-    f32 unk_A0;
-    u8 unk_A4;
+    f32 fall_speed;
+    u8 pick_delay;
     s8 unk_A5;
-    s8 unk_A6;
-    s8 unk_A7; /* -1 after init */
+    s8 light_index;
+    s8 fog_id; /* -1 after init */
     union {
         struct {
             Flags8 unk_A8;
@@ -35,10 +35,10 @@ typedef struct Obj3D {
         };
         u16 flags;
     };
-    u16 unk_AA;
-    s16 unk_AC;
-    s16 unk_AE; /* -1 after init */
-    f32 unk_B0;
+    u16 map_item_id;
+    s16 slot;
+    s16 visibility_bit; /* -1 after init */
+    f32 ground_y;
     f32 alpha;
     FxInstance *sfx;
     FxInstance *sfx_weapon;
@@ -46,6 +46,6 @@ typedef struct Obj3D {
 } Obj3D;
 
 extern Obj3D item_object_spawn_bss_004AC630[4];
-extern Obj3D item_object_bss_004AC970[2][16];
-extern Obj3D item_object_bss_004AE370[2][64];
+extern Obj3D item_objs_dropped[2][16];
+extern Obj3D item_objs_map[2][64];
 #endif

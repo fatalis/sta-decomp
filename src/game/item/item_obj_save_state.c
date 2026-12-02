@@ -14,8 +14,8 @@ void ItemObj_SaveState(void) {
     for (bank = 0; bank < 2; bank++) {
         if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
             MapState_OffsetObjects(map->id);
-            for (index = 0; index < item_object_spawn_bss_004AC5A0.count[bank]; index++) {
-                Obj3D *item = item_object_spawn_bss_004AC5A0.list[bank][index];
+            for (index = 0; index < item_spawn_lists.count[bank]; index++) {
+                Obj3D *item = item_spawn_lists.list[bank][index];
 
                 if (item->item_id != -1) {
                     MapState_SetObjectPos(map->id, index, item->item_id, &item->pos, &item->rot);

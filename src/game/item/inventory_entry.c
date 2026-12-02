@@ -1,11 +1,11 @@
 #include "game/item.h"
 #include "game/player.h"
 
-InventoryEntry *Inventory_GetEntry(s16 i) {
-    PlayerData *t = PlayerData_Get();
+InventoryEntry *Inventory_GetEntry(s16 item_id) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (i >= 0 && i <= 0x3FF) {
-        return &t->inventory[i];
+    if (item_id >= 0 && item_id <= 0x3FF) {
+        return &pd->inventory[item_id];
     }
     return NULL;
 }

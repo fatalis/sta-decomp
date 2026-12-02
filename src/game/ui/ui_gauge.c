@@ -664,7 +664,7 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         if (id > 0) {
             Item_GetDurability(id);
             (u8 *)Inventory_GetEntry(id);
-            if (Item_GetStatValue(id, 0)) {
+            if (Item_IsDurabilityLow(id, 0)) {
                 c1.w = 0x80404080;
             } else {
                 c1.w = 0x80808080;

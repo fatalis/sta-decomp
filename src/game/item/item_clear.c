@@ -1,24 +1,24 @@
 #include "common.h"
 #include "game/save.h"
 
-static inline StockEntry *get(s16 i) {
-    if (0 > i || i >= 0x400) {
+static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
+    if (0 > item_id || item_id >= 0x400) {
         return NULL;
     }
-    return &save_data_00201DC0->stock[i];
+    return &save_data_00201DC0->stock[item_id];
 }
 
-void Item_ClearNewFlag(s16 i) {
-    StockEntry *e = get(i);
+void Item_ClearNewFlag(s16 item_id) {
+    StockEntry *slot = Inventory_GetSlotInline(item_id);
 
-    if (e != NULL && e->stock != 0) {
-        if (e->state == 1 || e->state == 3) {
-            e->stock = 0;
-            e->durability = 0;
-            e->wear = 0;
-            e->rounds = 0;
-            e->deposit = 0;
-            e->state = 0;
+    if (slot != NULL && slot->stock != 0) {
+        if (slot->state == 1 || slot->state == 3) {
+            slot->stock = 0;
+            slot->durability = 0;
+            slot->wear = 0;
+            slot->rounds = 0;
+            slot->deposit = 0;
+            slot->state = 0;
         }
     }
 }

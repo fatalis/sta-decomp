@@ -84,7 +84,7 @@ s32 Stats_CalcWeight(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Equip_Draw(MenuEvent *ev);
 InventoryEntry *Equip_GetSlotEntry(s32 slot);
-InventoryEntry *Inventory_GetEntry(s16 id);
+InventoryEntry *Inventory_GetEntry(s16 item_id);
 StockEntry *Inventory_GetSlot(s16 i);
 s32 Equip_GetSlotItem(s32 slot);
 void Equip_Open(MenuEvent *ev);
