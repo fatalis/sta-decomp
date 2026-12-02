@@ -180,7 +180,6 @@ void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *para
 s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting);
 
-extern s32 equip_draw_bss_004A28C0[];
 extern s32 equip_draw_sbss_002021AC;
 extern s32 equip_draw_sbss_002021B0;
 extern s32 equip_draw_sbss_002021B4;
@@ -195,4 +194,24 @@ extern f32 equip_draw_sdata_00201D5C;
 extern struct Obj3D *player_se_sbss_002022F0;
 extern s32 player_se_sbss_002022F4;
 extern s32 player_se_sbss_002022F8;
+
+/* The equipment menu's state (Equip_Draw, Equip_Update). */
+typedef struct EquipMenuState {
+    s32 cursor; /* the selected equipment slot */
+    s32 unk_4;
+    s32 unk_8;
+    f32 unk_C;
+    union {
+        u32 flags; /* cleared together when the menu opens */
+        struct {
+            u8 unk_10_0 : 1;
+            u8 unk_10_1 : 1; /* Equip_Update runs while it is set */
+            u8 show_stats : 1; /* the stat ring instead of the stat bars */
+            u8 list_open : 1; /* the item list is shown */
+        };
+    };
+    u8 pad_14[0xC];
+} EquipMenuState;
+
+extern EquipMenuState equip_draw_bss_004A28C0;
 #endif

@@ -180,10 +180,6 @@ combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 enemy_list_rodata_001FD914 = enemy_list_rodata_001FD910 + 0x4;
 enemy_list_rodata_001FD918 = enemy_list_rodata_001FD910 + 0x8;
 enemy_list_rodata_001FD91C = enemy_list_rodata_001FD910 + 0xC;
-/* equip_draw_bss_004A28C0 */
-equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
-equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
-equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 save_parse_rodata_001FD999 = save_parse_rodata_001FD998 + 0x1;
 save_parse_rodata_001FD99A = save_parse_rodata_001FD998 + 0x2;
