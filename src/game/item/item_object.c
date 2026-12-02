@@ -65,9 +65,6 @@ typedef struct {
 } Tbl;
 
 extern Obj3D *item_object_sbss_00202288;
-extern u8 **item_object_bss_004B4B80[];
-extern s32 item_object_bss_004B4B78[];
-extern s32 item_object_bss_004B4B7C[];
 extern Tbl item_object_spawn_bss_004AC5A0;
 
 static void *ItemMdl_NextRequest(void);
@@ -77,19 +74,19 @@ static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
 /* .rodata */
 
 static inline void cleanup(void) {
-    if (item_object_bss_004B4B80[0]) {
-        Pool_Free(item_object_sbss_00202290, item_object_bss_004B4B80[0]);
+    if (item_object_bss_004B4B70.buf) {
+        Pool_Free(item_object_sbss_00202290, item_object_bss_004B4B70.buf);
     }
-    if (item_object_bss_004B4B74[0]) {
-        Task_RunWrap(item_object_bss_004B4B74[0]);
-        item_object_bss_004B4B74[0] = 0;
+    if (item_object_bss_004B4B70.task) {
+        Task_RunWrap(item_object_bss_004B4B70.task);
+        item_object_bss_004B4B70.task = 0;
     }
-    item_object_bss_004B4B80[0] = 0;
+    item_object_bss_004B4B70.buf = 0;
     item_object_sbss_00202288 = 0;
-    item_object_bss_004B4B74[0] = 0;
+    item_object_bss_004B4B70.task = 0;
     item_object_spawn_sbss_0020228C = 0;
-    item_object_bss_004B4B70[0] = 0;
-    item_object_bss_004B4B88[0] = 0;
+    item_object_bss_004B4B70.loaded = 0;
+    item_object_bss_004B4B70.lz_started = 0;
 }
 
 void ItemMdl_Update(void) {
@@ -129,60 +126,62 @@ void ItemMdl_Update(void) {
             sprintf(buf1, "item/i%4.04dm.stm", k);
         }
         strcpy(buf2, buf1);
-        if (item_object_bss_004B4B78) {
+        if (&item_object_bss_004B4B70.size) {
             s = Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
-            item_object_bss_004B4B78[0] = File_GetBufSize(s);
+            item_object_bss_004B4B70.size = File_GetBufSize(s);
             File_Close(s);
         }
-        item_object_bss_004B4B80[0] =
-                Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B78[0]);
-        item_object_bss_004B4B84[0] = 0;
-        item_object_bss_004B4B7C[0] = 0;
-        item_object_bss_004B4B74[0] = Res_StartRead(buf2, 0x102, load_buf_00270F40);
-        item_object_bss_004B4B7C[0] = Res_LzDone(item_object_bss_004B4B74[0]);
-        Task_FlushWrap(item_object_bss_004B4B74[0], 0);
+        item_object_bss_004B4B70.buf =
+                Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B70.size);
+        item_object_bss_004B4B70.tex = 0;
+        item_object_bss_004B4B70.copied = 0;
+        item_object_bss_004B4B70.task = Res_StartRead(buf2, 0x102, load_buf_00270F40);
+        item_object_bss_004B4B70.copied = Res_LzDone(item_object_bss_004B4B70.task);
+        Task_FlushWrap(item_object_bss_004B4B70.task, 0);
         item_object_sbss_00202288->unk_A8.f.b1 = 1;
     }
-    switch ((u8)Res_GetState(item_object_bss_004B4B74[0])) {
+    switch ((u8)Res_GetState(item_object_bss_004B4B70.task)) {
     case 0:
         break;
     case 5:
-        n = item_object_bss_004B4B78[0] - item_object_bss_004B4B7C[0];
+        n = item_object_bss_004B4B70.size - item_object_bss_004B4B70.copied;
         n = (n > 0x80000) ? 0x80000 : n;
         q = (s32)n >> 4;
         r = n - q * 16;
         FlushCache(0);
-        Dma_SprCopy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0]),
+        Dma_SprCopy((void *)(*item_object_bss_004B4B70.buf + item_object_bss_004B4B70.copied),
                 load_buf_00270F40, q);
         if (r > 0) {
-            memcpy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0] + q * 16),
+            memcpy((void *)(*item_object_bss_004B4B70.buf + item_object_bss_004B4B70.copied +
+                            q * 16),
                     (load_buf_00270F40 + q * 16), r);
         }
-        item_object_bss_004B4B7C[0] += n;
-        Task_RemoveWrap(item_object_bss_004B4B74[0]);
+        item_object_bss_004B4B70.copied += n;
+        Task_RemoveWrap(item_object_bss_004B4B70.task);
         break;
     case 3:
     case 6:
-        if (item_object_bss_004B4B70[0] != 0) {
+        if (item_object_bss_004B4B70.loaded != 0) {
             break;
         }
-        p = *item_object_bss_004B4B80[0];
-        if (item_object_bss_004B4B88[0] == 0) {
-            if (Res_LzInit(item_object_bss_004B4B74[0], p, p, item_object_bss_004B4B78[0])) {
-                item_object_bss_004B4B88[0] = 1;
+        p = *item_object_bss_004B4B70.buf;
+        if (item_object_bss_004B4B70.lz_started == 0) {
+            if (Res_LzInit(item_object_bss_004B4B70.task, p, p, item_object_bss_004B4B70.size)) {
+                item_object_bss_004B4B70.lz_started = 1;
             }
         }
-        if (item_object_bss_004B4B88[0] != 0 && Res_LzStep(item_object_bss_004B4B74[0], 8) != 0) {
+        if (item_object_bss_004B4B70.lz_started != 0 &&
+                Res_LzStep(item_object_bss_004B4B70.task, 8) != 0) {
             break;
         }
-        item_object_bss_004B4B88[0] = 0;
-        item_object_bss_004B4B84[0] =
-                (s32 *)Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B80[0]);
+        item_object_bss_004B4B70.lz_started = 0;
+        item_object_bss_004B4B70.tex =
+                (s32 *)Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B70.buf);
         b = item_object_sbss_00202288;
-        b->tex_anim = Tex_FindAnim(*item_object_bss_004B4B84[0]);
-        ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B84[0]);
-        item_object_bss_004B4B80[0] = 0;
-        item_object_bss_004B4B70[0] = 1;
+        b->tex_anim = Tex_FindAnim(*item_object_bss_004B4B70.tex);
+        ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B70.tex);
+        item_object_bss_004B4B70.buf = 0;
+        item_object_bss_004B4B70.loaded = 1;
         cleanup();
         break;
     case 1:

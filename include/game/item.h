@@ -152,7 +152,22 @@ s32 Item_LoadTableB(struct MemPool *pool);
 
 extern ItemDefinition *item_object_sbss_002022B0;
 extern MemPool *item_object_sbss_00202290; /* the pool the item resources load into */
-extern s32 item_object_bss_004B4B74[];
+
+/* The item model load (item_object_bss_004B4B70): ItemMdl_Update reads the model of the item
+ * object in front through task (size bytes into buf, copied so far), decompresses it
+ * (lz_started), loads its textures (tex) and sets loaded. */
+typedef struct {
+    s32 loaded;
+    s32 task;
+    s32 size;
+    s32 copied;
+    u8 **buf;
+    s32 *tex;
+    s32 lz_started;
+    s32 pad_1C;
+} ItemLoad;
+
+extern ItemLoad item_object_bss_004B4B70;
 
 /* Functions the game's units call across files. */
 void ItemObj_SetRotation(s32 o_in, s32 id);

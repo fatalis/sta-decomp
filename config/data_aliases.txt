@@ -319,10 +319,6 @@ game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
 equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
-/* item_object_bss_004B4B70 */
-item_object_bss_004B4B74 = item_object_bss_004B4B70 + 0x4;
-item_object_bss_004B4B78 = item_object_bss_004B4B70 + 0x8;
-item_object_bss_004B4B7C = item_object_bss_004B4B70 + 0xC;
 /* movie_bss_004BE0D0 */
 movie_bss_004BE0D4 = movie_bss_004BE0D0 + 0x4;
 movie_bss_004BE0D8 = movie_bss_004BE0D0 + 0x8;

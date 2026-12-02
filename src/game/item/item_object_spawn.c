@@ -65,7 +65,6 @@ extern volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
 extern MemPool *item_object_sbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
-extern s32 *item_object_bss_004B4B80[];
 static void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(MapObjArea **, Vec_ItemObj_Drop *, f32 *);
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *a, Vec *b) {
@@ -541,19 +540,19 @@ void ItemObj_FreeOwned(s32 *a0) {
 void ItemObj_FreeAll(void) {
     s32 i;
 
-    if (*item_object_bss_004B4B80 != 0) {
-        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
+    if (item_object_bss_004B4B70.buf != 0) {
+        Pool_Free(item_object_sbss_00202290, item_object_bss_004B4B70.buf);
     }
-    if (*item_object_bss_004B4B74 != 0) {
-        Task_RunWrap(*item_object_bss_004B4B74);
-        *item_object_bss_004B4B74 = 0;
+    if (item_object_bss_004B4B70.task != 0) {
+        Task_RunWrap(item_object_bss_004B4B70.task);
+        item_object_bss_004B4B70.task = 0;
     }
-    *item_object_bss_004B4B80 = 0;
-    *item_object_bss_004B4B74 = 0;
+    item_object_bss_004B4B70.buf = 0;
+    item_object_bss_004B4B70.task = 0;
     item_object_sbss_00202288 = 0;
-    *item_object_bss_004B4B70 = 0;
+    item_object_bss_004B4B70.loaded = 0;
     item_object_spawn_sbss_0020228C = 0;
-    *item_object_bss_004B4B88 = 0;
+    item_object_bss_004B4B70.lz_started = 0;
     for (i = 0; i < 64; i++) {
         ItemObj_Free(&item_object_bss_004AE370[0][i]);
         ItemObj_Free(&item_object_bss_004AE370[1][i]);
@@ -579,21 +578,21 @@ void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
 
 void ItemObj_Init(void) {
     ItemObj_ClearTables();
-    memset(item_object_bss_004B4B70, 0, 0x1C);
+    memset(&item_object_bss_004B4B70, 0, 0x1C);
     Task_Register(ItemMdl_Update);
-    if ((*item_object_bss_004B4B80) != 0) {
-        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
+    if (item_object_bss_004B4B70.buf != 0) {
+        Pool_Free(item_object_sbss_00202290, item_object_bss_004B4B70.buf);
     }
-    if ((*item_object_bss_004B4B74) != 0) {
-        Task_RunWrap((*item_object_bss_004B4B74));
-        (*item_object_bss_004B4B74) = 0;
+    if (item_object_bss_004B4B70.task != 0) {
+        Task_RunWrap(item_object_bss_004B4B70.task);
+        item_object_bss_004B4B70.task = 0;
     }
-    (*item_object_bss_004B4B80) = 0;
+    item_object_bss_004B4B70.buf = 0;
     item_object_sbss_00202288 = 0;
-    (*item_object_bss_004B4B74) = 0;
+    item_object_bss_004B4B70.task = 0;
     item_object_spawn_sbss_0020228C = 0;
-    (*item_object_bss_004B4B70) = 0;
-    (*item_object_bss_004B4B88) = 0;
+    item_object_bss_004B4B70.loaded = 0;
+    item_object_bss_004B4B70.lz_started = 0;
 }
 
 static inline void init(Obj3D *e, s16 t) {
