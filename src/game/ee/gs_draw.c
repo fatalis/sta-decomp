@@ -37,10 +37,10 @@ u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 
     return set(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
 }
 
-u32 *GifTag_SetReg(void *arg0, s64 arg1, s64 arg2) {
-    M2C_FIELD(arg0, s64 *, 0) = arg2;
-    M2C_FIELD(arg0, s64 *, 8) = arg1;
-    return arg0 + 0x10;
+u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data) {
+    p[0] = data;
+    p[1] = addr;
+    return p + 2;
 }
 
 typedef unsigned int u32;

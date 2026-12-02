@@ -28,7 +28,7 @@ void Glow_Init(void) {
     D_0030D60A[0] = 0;
     glow_init_bss_0030D588[0] = 0;
     for (i = 0; i < 0x100; i++) {
-        M2C_FIELD(&glow_init_bss_0030D180[0xFF - i], s32 *, 8) = i;
+        (glow_init_bss_0030D180 + 2)[0xFF - i] = i;
     }
 }
 

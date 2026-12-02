@@ -6,25 +6,24 @@ u32 Enemy_GetPartFlagS(Actor *o, u8 i) {
 }
 
 s32 Enemy_GetMotionFrame(Actor *arg0) {
-    s32 var_v0_2;
-    u16 temp_a2;
-    s8 **temp_a1;
-    s8 *var_v0;
+    MapSpawn *s;
+    MapSpawn *t;
+    u16 i;
+    MapObjArea **area;
 
-    temp_a1 = arg0->area;
-    temp_a2 = arg0->unk_4AC;
-    if (temp_a1 != NULL) {
-        var_v0_2 = M2C_FIELD(*temp_a1, s32 *, 0x13C) + ((temp_a2 & 0xFFFF) * 0x54);
+    area = arg0->area;
+    i = arg0->unk_4AC;
+    if (area != NULL) {
+        s = &(*area)->spawns[i];
     } else {
-        var_v0_2 = 0;
+        s = NULL;
     }
-    if (var_v0_2 != 0) {
-        var_v0 = NULL;
-        if (temp_a1 != NULL) {
-            var_v0 = (signed char *)(M2C_FIELD(*temp_a1, s32 *, 0x13C) +
-                                     ((temp_a2 & 0xFFFF) * 0x54));
+    if (s != NULL) {
+        t = NULL;
+        if (area != NULL) {
+            t = &(*area)->spawns[i];
         }
-        return M2C_FIELD(var_v0, u8 *, 0x2F);
+        return t->unk_2F;
     }
-    return 0U;
+    return 0;
 }

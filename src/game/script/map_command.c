@@ -39,19 +39,6 @@ typedef struct {
     F v[15];
 } Arg_MapCmd_SetLight;
 
-typedef struct {
-    char pad[0x50];
-    unsigned char : 3;
-    unsigned char f : 1;
-} BF_50_3_1;
-
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    char pad[0x53];
-    unsigned char : 1;
-    unsigned char f : 1;
-} BF_53_1_1;
-
 extern Mtx matrix_from_data_001F2170;
 
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
@@ -717,18 +704,18 @@ void MapCmd_ShowObject(ScriptCmd *arg0) {
     s32 temp_18;
     s32 temp_17;
     s32 temp_2;
-    u8 *temp_2_2;
-    u8 *temp_6;
+    MapObjArea *temp_2_2;
+    MapObjState *temp_6;
 
     temp_18 = arg0->args[0].v.i;
     temp_17 = arg0->args[2].v.i;
     temp_2 = MapObj_GetNodeIndex(temp_18, arg0->args[1].v.i);
     if (temp_2 >= 0) {
-        temp_2_2 = (u8 *)(MapObj_Find(temp_18));
+        temp_2_2 = MapObj_Find(temp_18);
         if (temp_2_2 != NULL) {
-            temp_6 = (u8 *)(M2C_FIELD(temp_2_2, s32 *, 0x180) + (temp_2 << 7));
+            temp_6 = &temp_2_2->states[temp_2];
             if ((temp_6 != NULL) && (temp_6 != NULL)) {
-                ((BF_50_3_1 *)temp_6)->f = temp_17;
+                temp_6->b3 = temp_17;
             }
         }
     }
@@ -1873,8 +1860,8 @@ void MapCmd_GetObjectVarB(ScriptCmd *o) {
 }
 
 void MapCmd_SetObjectFlag(ScriptCmd *arg0) {
-    u8 *temp_6;
-    u8 *temp_2;
+    MapObjState *temp_6;
+    MapObjArea *temp_2;
     s32 temp_17;
     s32 temp_16_2;
     s32 temp_16;
@@ -1882,11 +1869,11 @@ void MapCmd_SetObjectFlag(ScriptCmd *arg0) {
     temp_16 = arg0->args[0].v.i;
     temp_17 = arg0->args[2].v.i;
     temp_16_2 = MapObj_GetNodeIndex(temp_16, arg0->args[1].v.i);
-    temp_2 = (u8 *)(MapObj_Find(temp_16));
+    temp_2 = MapObj_Find(temp_16);
     if (temp_2 != NULL) {
-        temp_6 = (u8 *)(M2C_FIELD(temp_2, s32 *, 0x180) + (temp_16_2 << 7));
+        temp_6 = &temp_2->states[temp_16_2];
         if (temp_6 != NULL) {
-            ((BF_53_1_1 *)temp_6)->f = temp_17;
+            temp_6->b25 = temp_17;
         }
     }
 }

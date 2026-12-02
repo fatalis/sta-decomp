@@ -194,7 +194,8 @@ typedef struct {
     u16 respawn_chance; /* percent */
     u8 max_count;
     s8 part_model;
-    u8 pad_2E[2];
+    u8 pad_2E;
+    u8 unk_2F;
     struct {
         u8 mode : 2;
         u8 b2 : 1;
@@ -295,6 +296,14 @@ typedef struct {
     MapMsgEntry entries[1];
 } MapMsgTable;
 
+/* An area's waypoint graph (MapObjArea.rout, the ROUT chunk). A point's w is its radius; a slot
+   with w <= 0 is unused. next[a][b] is the waypoint to go to from a on the way to b, 0xFF none. */
+typedef struct MapRoute {
+    u8 pad_0[0x10];
+    u8 next[0x100][0x100];
+    Vec points[0x100];
+} MapRoute;
+
 /* A loaded map area (MapObj_Find). The chunk offsets and counts are what Map_FindChunk reads
    from the area's STAM chunks, named for the chunk tag. */
 typedef struct MapObjArea {
@@ -363,7 +372,7 @@ typedef struct MapObjArea {
     MapFog *fog;
     MapPointLight *eff;
     MapObjNode *nodes;
-    s8 *rout;
+    MapRoute *rout;
     MapPartState *part_states;
     MapSpawnState *spawn_states;
     MapObjState *states;

@@ -17,15 +17,12 @@ void Player_GetRightVector(f32 *v) {
     v[2] = -cosf(a);
 }
 
-/* Warning: Gap in callee-saved word stack region.
- * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
-void Player_GetForwardVector(Vec *arg0) {
-    f32 temp_f20;
+void Player_GetForwardVector(Vec *v) {
+    f32 a = player_sbss_002022E4->body->rot.y;
 
-    temp_f20 = player_sbss_002022E4->body->rot.y;
-    M2C_FIELD(arg0, f32 *, 0) = (f32)-sinf(temp_f20);
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, f32 *, 8) = (f32)-cosf(temp_f20);
+    v->x = -sinf(a);
+    v->y = 0.0f;
+    v->z = -cosf(a);
 }
 
 Vec *Player_GetRotationPtr(void) {

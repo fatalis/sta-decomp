@@ -3955,23 +3955,12 @@ void Player_Warp(Vec *arg0) {
 }
 
 void Player_SetPosition(Vec *arg0) {
-    ActorCtl *var_3;
-    ActorBody *temp_3;
+    ActorCtl *ctl = Player_GetCtl();
 
-    if (player_sbss_002022E4 == NULL) {
-        var_3 = (u8 *)(NULL);
-    } else {
-        temp_3 = player_sbss_002022E4->body;
-        if (temp_3 == 0) {
-            var_3 = (u8 *)(NULL);
-        } else {
-            var_3 = &temp_3->ctl;
-        }
+    if (ctl != NULL) {
+        sceVu0CopyVector(arg0, &ctl->body->unk_10);
     }
-    if (var_3 != NULL) {
-        sceVu0CopyVector(arg0, (void *)(M2C_FIELD(var_3, s32 *, 0x18) + 0x10));
-    }
-    M2C_FIELD(arg0, f32 *, 4) += 220.0f;
+    arg0->y += 220.0f;
 }
 
 void Player_GetHeadPos(Vec *out) {

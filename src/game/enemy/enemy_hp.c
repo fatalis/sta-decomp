@@ -20,7 +20,7 @@ u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
 }
 
 u32 Enemy_GetHpPercent(Actor *o) {
-    f32 a = u2f(*(u16 *)&o->body->unk_16C);
+    f32 a = u2f(*(u16 *)&o->body->hp);
     f32 b = u2f(o->def->unk_0);
 
     return 0.5f + 100.0f * (a / b);
@@ -35,7 +35,7 @@ u16 Enemy_AddHp(Actor *o, s32 v) {
     s32 n;
     s32 m;
 
-    p = (u16 *)&o->body->unk_16C;
+    p = (u16 *)&o->body->hp;
     n = *p + v;
     m = o->def->unk_0;
     if (n < 0) {
@@ -50,7 +50,7 @@ u16 Enemy_AddHp(Actor *o, s32 v) {
 }
 
 u16 Enemy_GetHp(Actor *arg0) {
-    return M2C_FIELD(arg0->body, u16 *, 0x16C);
+    return arg0->body->hp;
 }
 
 void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {

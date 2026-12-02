@@ -30,7 +30,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
             actor->unk_5B8[6] = time;
             damage = (u8)ticks;
             if (damage > 0) {
-                hpSlot = &actor->body->unk_16C;
+                hpSlot = &actor->body->hp;
                 hp = *(u16 *)hpSlot;
                 if (hp > 1) {
                     if (damage + 1 < hp) {

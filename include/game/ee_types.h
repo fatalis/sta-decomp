@@ -5,6 +5,15 @@
 
 #include "common.h"
 
+/* The head of the credits file (Credits_Load). */
+typedef struct {
+    u8 pad_0[8];
+    u16 unk_8; /* Credits_InitText: 0x80 bytes for each */
+    u8 unk_A;
+    u8 unk_B; /* Credits_Load: 0-3 picks the starting value of CreditsState.x4 */
+    u32 unk_C; /* the offset of a table of three pairs of offsets */
+} CreditsFile;
+
 /* credits_load_bss_004BC2F0. */
 typedef struct {
     union { /* 0x000 */

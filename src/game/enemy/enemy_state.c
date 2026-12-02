@@ -222,7 +222,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     if (flag) {
         upd3(a, k);
         neg = -(*pp)->value;
-        f = &a->body->unk_16C;
+        f = &a->body->hp;
         {
             s32 v = *(u16 *)f + neg;
             s32 hi = a->def->unk_0;

@@ -18,21 +18,6 @@
 #include "sdk/libvu0.h"
 
 typedef struct {
-    u8 pad[0x10];
-    u8 tbl[1][0x100];
-} T;
-
-typedef struct {
-    u8 pad[0x10010];
-    Vec tbl[1];
-} Obj;
-
-typedef struct {
-    u8 pad[0x10010];
-    Vec s[1];
-} Big;
-
-typedef struct {
     u8 pad[0xC];
     f32 xC;
 } Q;
@@ -62,9 +47,6 @@ typedef struct {
 
 extern Float2 enemy_script_sdata_00201C50;
 
-u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
-u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
-u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
 s32 Script_GetResultU8(void *, u8, s32);
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
@@ -964,18 +946,18 @@ void EnemyScr_GetScriptPath(u8 arg0, u8 *arg1) {
         sprintf(arg1, "scr/chr0200_.bin");
     }
     if (arg1 != NULL) {
-        M2C_FIELD(arg1, s8 *, 0xB) = 0x42;
+        arg1[11] = 'B';
     }
 }
 
-u8 Enemy_PickWaypointToward(s8 *a, s8 *b, s8 *c) {
-    f32 v[4];
+u8 Enemy_PickWaypointToward(MapRoute *a, Vec *b, Vec *c) {
+    Vec v;
 
-    sceVu0SubVector(v, c, b);
-    Enemy_PickRandomWaypoint(a, (Vec *)c);
+    sceVu0SubVector(&v, c, b);
+    Enemy_PickRandomWaypoint(a, c);
 }
 
-u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
+u8 Enemy_PickRandomWaypoint(MapRoute *arg0, Vec *pos) {
     u8 buf[16];
     u8 r;
     u8 n;
@@ -983,13 +965,13 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
     u8 j;
     u8 c;
 
-    r = Enemy_FindNearestWaypoint((Obj *)arg0, pos);
+    r = Enemy_FindNearestWaypoint(arg0, pos);
     if (r != 0xFF) {
         buf[0] = r;
         i = 0;
         n = 1;
         for (; i < 0xFF; i++) {
-            c = arg0->tbl[r][i];
+            c = arg0->next[r][i];
             if (c != 0xFF) {
                 for (j = 0; j < n; j++) {
                     if (buf[j] == c) {
@@ -1006,23 +988,23 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
     return r;
 }
 
-s32 Enemy_PickWaypointDir(s8 *a, s8 *b, Vec *c, u8 d, u8 e) {
-    f32 v[4];
+s32 Enemy_PickWaypointDir(MapRoute *a, Vec *b, Vec *c, u8 d, u8 e) {
+    Vec v;
 
-    sceVu0SubVector(v, c, b);
-    Enemy_FindWaypointDir(a, (Vec *)v, d, e);
+    sceVu0SubVector(&v, c, b);
+    Enemy_FindWaypointDir(a, &v, d, e);
 }
 
-static inline Vec *get_Enemy_FindWaypointDir(Obj *o, u8 i) {
-    Vec *p = &o->tbl[i];
+static inline Vec *get_Enemy_FindWaypointDir(MapRoute *o, u8 i) {
+    Vec *p = &o->points[i];
 
-    if (o->tbl[i].w <= 0.0f) {
+    if (o->points[i].w <= 0.0f) {
         p = 0;
     }
     return p;
 }
 
-static inline u8 inner(Obj *o, Vec *pos, u8 a, u8 b) {
+static inline u8 inner(MapRoute *o, Vec *pos, u8 a, u8 b) {
     Vec d;
     Vec e;
     Vec f;
@@ -1060,11 +1042,11 @@ static inline u8 inner(Obj *o, Vec *pos, u8 a, u8 b) {
     return 1;
 }
 
-u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b) {
+u8 Enemy_FindWaypointDir(MapRoute *o, Vec *pos, u8 a, u8 b) {
     return inner(o, pos, a, b);
 }
 
-u8 Enemy_IsWaypointReachable(Big *b, Vec *p1, Vec *p2, u8 idx) {
+u8 Enemy_IsWaypointReachable(MapRoute *b, Vec *p1, Vec *p2, u8 idx) {
     Vec a;
     Vec d;
     Vec *s;
@@ -1074,8 +1056,8 @@ u8 Enemy_IsWaypointReachable(Big *b, Vec *p1, Vec *p2, u8 idx) {
     sceVu0SubVector(&a, p2, p1);
     hit = 0;
     if (idx != 0xFF) {
-        s = &b->s[idx];
-        if (b->s[idx].w <= 0.0f) {
+        s = &b->points[idx];
+        if (b->points[idx].w <= 0.0f) {
             s = NULL;
         }
         r = s->w;
@@ -1087,27 +1069,27 @@ u8 Enemy_IsWaypointReachable(Big *b, Vec *p1, Vec *p2, u8 idx) {
     return hit;
 }
 
-u8 Enemy_PickNearestWaypointToward(s8 *a, s8 *b, Vec *c) {
-    f32 v[4];
+u8 Enemy_PickNearestWaypointToward(MapRoute *a, Vec *b, Vec *c) {
+    Vec v;
 
-    sceVu0SubVector(v, c, b);
-    Enemy_FindNearestWaypoint(a, v);
+    sceVu0SubVector(&v, c, b);
+    Enemy_FindNearestWaypoint(a, &v);
 }
 
-static inline Vec *get_Enemy_FindNearestWaypoint(Obj *o, u8 i) {
-    Vec *p = &o->tbl[i];
+static inline Vec *get_Enemy_FindNearestWaypoint(MapRoute *o, u8 i) {
+    Vec *p = &o->points[i];
 
-    if (o->tbl[i].w <= 0.0f) {
+    if (o->points[i].w <= 0.0f) {
         p = 0;
     }
     return p;
 }
 
-static inline s32 ok(Obj *o, u8 i) {
-    return o->tbl[i].w > 0.001f;
+static inline s32 ok(MapRoute *o, u8 i) {
+    return o->points[i].w > 0.001f;
 }
 
-static inline u8 next(Obj *o, u8 *it) {
+static inline u8 next(MapRoute *o, u8 *it) {
     u8 r = 0xFF;
     u8 i = *it;
 
@@ -1122,7 +1104,7 @@ static inline u8 next(Obj *o, u8 *it) {
     return r;
 }
 
-u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos) {
+u8 Enemy_FindNearestWaypoint(MapRoute *o, Vec *pos) {
     Vec d;
     u8 best;
     u8 it;
@@ -1150,33 +1132,20 @@ u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos) {
     return best;
 }
 
-u8 Waypoint_GetLink(s8 *arg0_in, u8 arg1_in, u8 arg2_in) {
-    s32 arg0 = (s32)arg0_in;
-    s32 arg1 = (s32)arg1_in;
-    s32 arg2 = (s32)arg2_in;
-    s32 temp_2;
-    s32 temp_3;
-
-    temp_2 = arg1 & 0xFF;
-    temp_3 = arg2 & 0xFF;
-    if (temp_2 == temp_3) {
-        return 0xFFU;
+u8 Waypoint_GetLink(MapRoute *r, u8 a, u8 b) {
+    if (a == b) {
+        return 0xFF;
     }
-    return M2C_FIELD((temp_3 + ((temp_2 << 8) + arg0)), u8 *, 0x10);
+    return r->next[a][b];
 }
 
-s32 Waypoint_Get(s8 *arg0_in, u8 arg1_in) {
-    s32 arg0 = (s32)arg0_in;
-    s32 arg1 = (s32)arg1_in;
-    s32 var_v0;
-    s8 *temp_v1;
+Vec *Waypoint_Get(MapRoute *r, u8 i) {
+    Vec *p = &r->points[i];
 
-    temp_v1 = (signed char *)(arg0 + ((arg1 & 0xFF) * 0x10));
-    var_v0 = (int)(temp_v1 + 0x10010);
-    if (M2C_FIELD(temp_v1, f32 *, 0x1001C) <= 0.0f) {
-        var_v0 = 0;
+    if (r->points[i].w <= 0.0f) {
+        p = NULL;
     }
-    return var_v0;
+    return p;
 }
 
 void EnemyCmd_Nop(void) {}
@@ -1976,7 +1945,7 @@ void EnemyCmd_GetModelPos(ScriptCmd *a0) {
     {
         Vec v = { 0 };
 
-        s = (Vec *)Enemy_GetModelData(o);
+        s = Enemy_GetAreaOffset(o);
         if (s) {
             sceVu0CopyVector(&v, s);
         }

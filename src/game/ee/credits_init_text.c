@@ -1,8 +1,9 @@
 #include "game/ee.h"
+#include "game/ee_types.h"
 
-s32 Credits_InitText(s32 arg0) {
-    s32 temp_16;
+s32 Credits_InitText(s32 data) {
+    CreditsFile *file = (CreditsFile *)data;
+    s32 vram = GsText_GetVramOffset(0);
 
-    temp_16 = GsText_GetVramOffset(0);
-    return temp_16 + GsText_PackColor(1, 0x100) + (M2C_FIELD(arg0, u16 *, 8) << 7);
+    return vram + GsText_PackColor(1, 0x100) + (file->unk_8 << 7);
 }

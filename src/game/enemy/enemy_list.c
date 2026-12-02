@@ -215,27 +215,17 @@ setup:
 }
 
 Actor **ActorList_FindFree(void) {
-    s32 var_5;
-    u8 ***var_4;
-    u8 **temp_2;
-    u8 temp_3;
+    s32 i;
+    Actor ***p;
 
     enemy_list_sbss_00202274 = 0;
-    var_5 = 0;
-    var_4 = (u8 ***)(enemy_list_bss_004A4570);
-loop_1:
-    temp_2 = (u8 **)(*var_4);
-    if ((temp_2 != NULL) && ((temp_3 = M2C_FIELD(*temp_2, u8 *, 0x5A0), ((temp_3 & 1) != 0)) ||
-                                    (((u64)((s64)temp_3 << 0x3E) >> 0x3F) != 0))) {
-        enemy_list_sbss_00202274 = var_5 + 1;
-        return (u8 **)((enemy_list_bss_004A4570)[var_5]);
+    for (i = 0, p = enemy_list_bss_004A4570; i < 0x81; i++, p++) {
+        if (*p && (((**p)->unk_5A0.b & 1) || (**p)->unk_5A0.f.b1)) {
+            enemy_list_sbss_00202274 = i + 1;
+            return enemy_list_bss_004A4570[i];
+        }
     }
-    var_5 += 1;
-    var_4 = (u8 ***)((u8 *)var_4 + 4);
-    if (var_5 >= 0x81) {
-        return NULL;
-    }
-    goto loop_1;
+    return NULL;
 }
 
 Actor *ActorList_NextTargetable(void) {
@@ -264,29 +254,17 @@ setup:
 }
 
 Actor *ActorList_NextB(void) {
-    s32 var_5;
-    u8 ***var_4;
-    u8 **temp_2;
-    u8 temp_3;
+    s32 i;
+    Actor ***p;
 
     enemy_list_sbss_00202274 = 0;
-    var_5 = 0;
-    var_4 = (u8 ***)(enemy_list_bss_004A4570);
-loop_1:
-    temp_2 = (u8 **)(*var_4);
-    if (temp_2 != NULL) {
-        temp_3 = M2C_FIELD(*temp_2, u8 *, 0x5A0);
-        if ((temp_3 & 1) && (((u64)((s64)temp_3 << 0x3D) >> 0x3F) != 0)) {
-            enemy_list_sbss_00202274 = var_5 + 1;
-            return (u8 *)(*(enemy_list_bss_004A4570)[var_5]);
+    for (i = 0, p = enemy_list_bss_004A4570; i < 0x81; i++, p++) {
+        if (*p && ((**p)->unk_5A0.b & 1) && (**p)->unk_5A0.f.b2) {
+            enemy_list_sbss_00202274 = i + 1;
+            return *enemy_list_bss_004A4570[i];
         }
     }
-    var_5 += 1;
-    var_4 = (u8 ***)((u8 *)var_4 + 4);
-    if (var_5 >= 0x81) {
-        return NULL;
-    }
-    goto loop_1;
+    return NULL;
 }
 
 void Actor_TransformRay(Vec *o1, Vec *o2, Mtx *m, Vec *p, Vec *d) {
@@ -811,8 +789,8 @@ void Enemy_Despawn(Actor *a) {
 }
 
 void Enemy_Respawn(Actor *arg0) {
-    u8 *temp_17;
-    u8 **temp_2;
+    MapObjArea *temp_17;
+    MapObjArea **temp_2;
     ActorBody *temp_16;
 
     if (arg0 != NULL) {
@@ -826,9 +804,9 @@ void Enemy_Respawn(Actor *arg0) {
         if (temp_2 != NULL) {
             temp_17 = *temp_2;
             temp_16 = arg0->body;
-            Map_DecodeTransform((void *)(M2C_FIELD(temp_17, s32 *, 0x13C) + (arg0->unk_4AC * 0x54)),
-                    temp_16, (&temp_16->rot), (&temp_16->scale));
-            sceVu0AddVector(temp_16, temp_16, (void *)((s32)(temp_17 + 0x10)));
+            Map_DecodeTransform(
+                    &temp_17->spawns[arg0->unk_4AC], temp_16, &temp_16->rot, &temp_16->scale);
+            sceVu0AddVector(temp_16, temp_16, &temp_17->offset);
             sceVu0CopyVector(&temp_16->unk_10, temp_16);
             sceVu0CopyVector(&temp_16->unk_30, &temp_16->rot);
         }
@@ -850,7 +828,7 @@ void Enemy_InitBody(Actor *a0) {
     if (a0 != 0 && *(u16 *)a0 != 0) {
         t = (u16 *)a0->def;
         b = (ActorBody *)a0->body;
-        b->unk_16C = *t;
+        b->hp = *t;
         b->unk_120.f.b0 = 0;
         b->unk_120.f.b1 = 0;
         memset(&b->area, 0, 0x60);
@@ -1011,7 +989,7 @@ void Enemy_Spawn(Actor **pp) {
     a->body->inst[0]->b2 = 0;
     a->body->inst[0]->b5 = 1;
     a->body->pos.y = -170.0f;
-    b->unk_16C = a->def->unk_0;
+    b->hp = a->def->unk_0;
     a->unk_81 = 0;
     b->unk_B4 = 0xFF;
     b->unk_B5 = 0xFF;
@@ -1050,11 +1028,11 @@ void Enemy_Spawn(Actor **pp) {
         sceVu0CopyVector(&a->body->scale, &matrix_from_data_001F2120);
     }
     if (a->area != 0) {
-        s8 *s = (s8 *)*a->area;
+        MapObjArea *s = *a->area;
         ActorBody *t = a->body;
 
-        Map_DecodeTransform((*(s8 **)(s + 0x13C) + a->unk_4AC * 0x54), &t->pos, &t->rot, &t->scale);
-        sceVu0AddVector(&t->pos, &t->pos, (void *)((s32)(s + 0x10)));
+        Map_DecodeTransform(&s->spawns[a->unk_4AC], &t->pos, &t->rot, &t->scale);
+        sceVu0AddVector(&t->pos, &t->pos, &s->offset);
         sceVu0CopyVector(&t->unk_10, &t->pos);
         sceVu0CopyVector(&t->unk_30, &t->rot);
     }

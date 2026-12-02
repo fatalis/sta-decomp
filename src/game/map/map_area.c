@@ -750,7 +750,7 @@ void Map_ResetArea(MapObjArea *a) {
     a->grp = (u32 *)(base + a->grp_offset);
     a->sys = (MapSys *)(base + a->sys_offset);
     a->nodes = (MapObjNode *)(base + a->node_offset);
-    a->rout = a->rout_offset ? (s8 *)(base + a->rout_offset) : 0;
+    a->rout = a->rout_offset ? (MapRoute *)(base + a->rout_offset) : 0;
     a->links = a->sys->links;
     p = (s32)*a->work;
     if (a->part_count) {

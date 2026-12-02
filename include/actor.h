@@ -264,7 +264,7 @@ typedef struct ActorBody {
     u8 pad_122[0x2];
     struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
-    s32 unk_16C; /* the def's unk_0 at the start */
+    s32 hp; /* starts as, and is kept within, the def's unk_0 (Enemy_GetMaxHp) */
     f32 height; /* 0x170 between bones unk_B5 and unk_B4 */
     u8 pad_174[0xC];
     ActorCtl ctl; /* 0x180 */

@@ -272,7 +272,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
             Enemy_Set5B1b4IfUnlocked(a, 0);
         } else {
             over = 0.0f;
-            lim = Enemy_PlayModelAnim(a, Enemy_GetModelField8(a));
+            lim = Enemy_PlayModelAnim(a, Enemy_GetMotion(a));
             s = &a->body->ctl.inst;
             (*s)->prev_frame = (*s)->frame;
             (*s)->frame = (*s)->frame + rem * (*s)->unk_14;

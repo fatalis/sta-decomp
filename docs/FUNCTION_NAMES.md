@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 131 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 258 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 709 |
-| 0 | best guess from shape and callees | 1125 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 133 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 259 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 707 |
+| 0 | best guess from shape and callees | 1124 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -203,6 +203,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E6080` | `SaveSys_GetResult` -> `SaveSys_GetRequest`, 0 -> 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
 | 2026-12-01 | `0012C7B0` | `Snd_SetStreamParamF054` -> `Snd_SetBank1Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[1].offset (the image loader passes the offset of a bank inside the loaded file) |
 | 2026-12-01 | `0012C7A0` | `Snd_SetStreamParamF064` -> `Snd_SetBank2Offset`, 0 -> 2 | stores its argument as snd_bank_load_0022F040[2].offset |
+| 2026-12-01 | `0013DCE0` | `Enemy_GetModelData` -> `Enemy_GetAreaOffset`, 1 -> 3 | returns the address of the offset vector of the actor's area (MapObjArea.offset), or 0 without an area; callers add it to waypoints and spawn positions |
+| 2026-12-01 | `0013DD10` | `Enemy_GetModelParam174` -> `Enemy_GetRoute`, 1 -> 3 | returns the actor's area's waypoint graph (MapObjArea.rout, the ROUT chunk), or 0 without an area; its callers pass it to the Waypoint_* and Enemy_*Waypoint* functions |
+| 2026-12-01 | `0013E0B0` | `Enemy_GetModelField8` -> `Enemy_GetMotion`, 0 -> 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
 
 ## Functions
 
@@ -406,8 +409,8 @@ A certainty change without a rename is logged the same way.
 | `0013DC70` | Enemy_GetPart | 1 |  |
 | `0013DCA0` | Enemy_GetPartValue | 1 |  |
 | `0013DCC0` | Enemy_GetPartFlag | 0 |  |
-| `0013DCE0` | Enemy_GetModelData | 1 |  |
-| `0013DD10` | Enemy_GetModelParam174 | 1 |  |
+| `0013DCE0` | Enemy_GetAreaOffset | 3 | returns the address of the offset vector of the actor's area (MapObjArea.offset), or 0 without an area; callers add it to waypoints and spawn positions |
+| `0013DD10` | Enemy_GetRoute | 3 | returns the actor's area's waypoint graph (MapObjArea.rout, the ROUT chunk), or 0 without an area; its callers pass it to the Waypoint_* and Enemy_*Waypoint* functions |
 | `0013DD40` | Enemy_GetParam298 | 1 |  |
 | `0013DD50` | Enemy_GetParamAngles | 0 |  |
 | `0013DE20` | Enemy_GetTurnRateRad | 1 |  |
@@ -418,7 +421,7 @@ A certainty change without a rename is logged the same way.
 | `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | `0013E080` | Enemy_GetParamByte6 | 1 |  |
 | `0013E090` | Enemy_PlayModelAnim | 0 |  |
-| `0013E0B0` | Enemy_GetModelField8 | 0 |  |
+| `0013E0B0` | Enemy_GetMotion | 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
 | `0013E0C0` | Enemy_GetPartAngle | 1 |  |
 | `0013E110` | Enemy_GetCurrentParamIdx | 0 |  |
 | `0013E220` | Ent_GetTypeByte | 1 |  |

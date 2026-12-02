@@ -26,7 +26,6 @@ void Enemy_Set5B3b7(Actor *, u8);
 u8 Enemy_IsAiDisabled(void);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u8 Enemy_GetPartFlag();
-u8 Enemy_IsWaypointReachable(void *, void *, void *, u8);
 
 /* .rodata */
 extern const u8 combat_rodata_001FABD7[];
@@ -445,8 +444,8 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
     f32 w;
     f32 t;
     f32 diff;
-    s32 p;
-    s32 q;
+    MapRoute *p;
+    Vec *q;
 
     sp = Enemy_GetTurnRateRad(o);
     mult = 0.0f;
@@ -515,10 +514,10 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
             return 1;
         }
     } else {
-        p = Enemy_GetModelParam174(o);
-        q = (s32)Enemy_GetModelData((Actor *)(o));
-        if ((u8)(s32)Enemy_IsWaypointReachable((void *)(p), (void *)(q),
-                    (void *)(Enemy_GetPositionPtr(o)), *(volatile u8 *)&o->unk_6C0)) {
+        p = Enemy_GetRoute(o);
+        q = Enemy_GetAreaOffset(o);
+        if ((u8)(s32)Enemy_IsWaypointReachable(
+                    p, q, Enemy_GetPositionPtr(o), *(volatile u8 *)&o->unk_6C0)) {
             return 2;
         }
     }
@@ -603,8 +602,8 @@ u8 Enemy_UpdateMovement(Actor *a) {
     Vec p;
     Vec r;
     Vec d;
-    s8 *o;
-    s8 *g;
+    MapRoute *o;
+    Vec *g;
     u8 k0;
     u8 k1;
     u8 k;
@@ -652,8 +651,8 @@ u8 Enemy_UpdateMovement(Actor *a) {
         break;
     }
     }
-    o = (s8 *)Enemy_GetModelParam174(a);
-    g = (s8 *)(s32)Enemy_GetModelData((Actor *)(a));
+    o = Enemy_GetRoute(a);
+    g = Enemy_GetAreaOffset(a);
     if (o) {
         k0 = Enemy_PickNearestWaypointToward(o, g, Enemy_GetPositionPtr(a));
         k1 = Enemy_PickNearestWaypointToward(o, g, &p);
@@ -666,7 +665,7 @@ u8 Enemy_UpdateMovement(Actor *a) {
                 k = 0xFF;
             }
             if (k != 0xFF) {
-                Vec *q = (Vec *)Waypoint_Get(o, k);
+                Vec *q = Waypoint_Get(o, k);
 
                 if (q) {
                     sceVu0AddVector(&p, q, g);
@@ -703,15 +702,15 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
     hi = r >> 8;
     switch (lo) {
     case 0: {
-        f32 *p;
+        Vec *p;
 
         Enemy_CopyPosition(a0, &a0->unk_620[0]);
-        p = (s8 *)(s32)Enemy_GetModelData((Actor *)(a0));
+        p = Enemy_GetAreaOffset(a0);
         a0->unk_620[0].x = x;
         a0->unk_620[0].z = y;
         if (p) {
-            a0->unk_620[0].x += p[0];
-            a0->unk_620[0].z += p[2];
+            a0->unk_620[0].x += p->x;
+            a0->unk_620[0].z += p->z;
         }
         break;
     }
@@ -781,15 +780,15 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
         Enemy_CopyVec680(a0, &a0->unk_620[0]);
         break;
     case 12: {
-        s8 *s3 = (s8 *)Enemy_GetModelParam174(a0);
-        s8 *s2 = (s8 *)(s32)Enemy_GetModelData((Actor *)(a0));
+        MapRoute *s3 = Enemy_GetRoute(a0);
+        Vec *s2 = Enemy_GetAreaOffset(a0);
 
         Enemy_CopyVec660(a0, &a0->unk_620[0]);
         if (s3) {
             u8 k = Enemy_PickWaypointToward(s3, s2, Enemy_GetPositionPtr(a0));
 
             if (k != 0xFF) {
-                sceVu0AddVector(&a0->unk_620[0], (Vec *)Waypoint_Get(s3, k), s2);
+                sceVu0AddVector(&a0->unk_620[0], Waypoint_Get(s3, k), s2);
             }
         }
         break;
@@ -858,15 +857,15 @@ void Enemy_ExecMoveCmdInt(Actor *a0, s32 a1) {
         Enemy_CopyVec680(a0, &a0->unk_620[0]);
         break;
     case 12: {
-        s8 *s3 = (s8 *)Enemy_GetModelParam174(a0);
-        s8 *s2 = (s8 *)(s32)Enemy_GetModelData((Actor *)(a0));
+        MapRoute *s3 = Enemy_GetRoute(a0);
+        Vec *s2 = Enemy_GetAreaOffset(a0);
 
         Enemy_CopyVec660(a0, &a0->unk_620[0]);
         if (s3) {
             u8 k = Enemy_PickWaypointToward(s3, s2, Enemy_GetPositionPtr(a0));
 
             if (k != 0xFF) {
-                sceVu0AddVector(&a0->unk_620[0], (Vec *)Waypoint_Get(s3, k), s2);
+                sceVu0AddVector(&a0->unk_620[0], Waypoint_Get(s3, k), s2);
             }
         }
         break;

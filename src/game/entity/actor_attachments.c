@@ -121,7 +121,7 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         u8 t = 0;
         f32 m = 2.0f;
         f32 b = 0.0f;
-        f32 *p;
+        Vec *p;
 
         EnemyScr_Event2023(a, &t, &m, &b);
         switch (t) {
@@ -138,16 +138,16 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
             b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 3:
-            p = (f32 *)Enemy_GetModelData((Actor *)(a));
+            p = Enemy_GetAreaOffset(a);
             if (p) {
-                b += p[1];
+                b += p->y;
             }
             b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 4:
-            p = (f32 *)Enemy_GetModelData((Actor *)(a));
+            p = Enemy_GetAreaOffset(a);
             if (p) {
-                b += p[1];
+                b += p->y;
             }
             break;
         }

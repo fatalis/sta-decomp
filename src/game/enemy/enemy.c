@@ -92,19 +92,19 @@ u8 Enemy_GetPartFlag(Actor *o, u8 i) {
     return o->unk_9A[3][o->part_defs[i]->unk_2A];
 }
 
-int *Enemy_GetModelData(Actor *h) {
-    if (((int **)h->area)) {
-        return (int *)((char *)*((int **)h->area) + 0x10);
+Vec *Enemy_GetAreaOffset(Actor *h) {
+    if (h->area) {
+        return &(*h->area)->offset;
     }
     return 0;
 }
 
-s32 Enemy_GetModelParam174(Actor *arg0) {
+MapRoute *Enemy_GetRoute(Actor *arg0) {
     MapObjArea **area;
 
     area = arg0->area;
     if (area != NULL) {
-        return (s32)(*area)->rout;
+        return (*area)->rout;
     }
     return 0;
 }
@@ -177,8 +177,8 @@ f32 Enemy_PlayModelAnim(Actor *arg0, s32 arg1) {
     Mdl_GetMotionLength(*arg0->body->ctl.model, arg1 & 0xFFFF);
 }
 
-s32 Enemy_GetModelField8(Actor *arg0) {
-    return M2C_FIELD(arg0->body->ctl.inst, s32 *, 8);
+s32 Enemy_GetMotion(Actor *arg0) {
+    return arg0->body->ctl.inst->motion_w;
 }
 
 s16 Enemy_GetPartAngle(Actor *o, u8 i) {

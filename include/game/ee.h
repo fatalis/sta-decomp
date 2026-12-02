@@ -307,7 +307,7 @@ f32 Ease_Out(EaseSpan *r, u32 x);
 f32 Ease_Smooth(EaseSpan *r, u32 x);
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);
-u32 *GifTag_SetReg(void *arg0, s64 arg1, s64 arg2);
+u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
 s32 Mc_StartChdir(u32 a, u32 b, char *c);
 s32 Mc_StartCheck(u32 a, u32 b);
 s32 Mc_StartFormat(u32 a, u32 b);
