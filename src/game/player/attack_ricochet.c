@@ -129,7 +129,7 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
         if (rule->chance != 0.0f) {
             if (!(rule->chance < 100.0f)) {
                 stopped = 1;
-            } else if (!(rule->chance <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next()))) {
+            } else if (!(rule->chance <= 100.0f * (RAND16_UNIT * (f32)(u32)(u16)Rand_Next()))) {
                 stopped = 1;
             }
 

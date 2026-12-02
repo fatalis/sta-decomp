@@ -72,8 +72,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
             part = &area->parts[i];
             for (k = 0; k < 3; k++) {
                 base_pos[k] = part->pos[k];
-                base_rot[k] = 0.00024414062f * part->rot[k];
-                base_scale[k] = 0.00024414062f * u2f(part->scale[k]);
+                base_rot[k] = FIX12_SCALE * part->rot[k];
+                base_scale[k] = FIX12_SCALE * u2f(part->scale[k]);
             }
 
             base_pos[3] = 1.0f;
@@ -84,8 +84,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
             part = &area->parts[i];
             for (k = 0; k < 3; k++) {
                 pos[k] = part->pos[k];
-                rot[k] = 0.00024414062f * part->rot[k];
-                scale[k] = 0.00024414062f * u2f(part->scale[k]);
+                rot[k] = FIX12_SCALE * part->rot[k];
+                scale[k] = FIX12_SCALE * u2f(part->scale[k]);
             }
 
             pos[3] = 1.0f;

@@ -63,8 +63,8 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
                 continue;
             }
 
-            scale_x = (1.0f / 4096.0f) * u2f(entry->scale_x);
-            scale = (1.0f / 4096.0f) * u2f(entry->scale_z);
+            scale_x = FIX12_SCALE * u2f(entry->scale_x);
+            scale = FIX12_SCALE * u2f(entry->scale_z);
             /* Keep the retail branch layout for the maximum of the X and Z scales. */
             if (scale_x < scale) {
                 scale = scale;

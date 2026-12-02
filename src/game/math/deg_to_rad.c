@@ -1,7 +1,7 @@
-#include "types.h"
+#include "common.h"
 
 f32 DegToRad(f32 deg) {
     f32 zero = 0.0f;
 
-    return (deg != zero) ? 0.01745f * deg : zero;
+    return (deg != zero) ? DEG_TO_RAD * deg : zero;
 }

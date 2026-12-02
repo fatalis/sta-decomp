@@ -874,7 +874,7 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
         sceVu0CopyVector(&ctl2->velocity, &vec_zero);
         ctl2->velocity.y -= 3920.0f * dt;
         Player_ResetArmInline();
-        ctl2->body->rot.x = Lerpf(ctl2->body->rot.x, 1.5707964f,
+        ctl2->body->rot.x = Lerpf(ctl2->body->rot.x, HALF_PI,
                 (u2f(ctl2->death_time) / 90.0f) * (u2f(ctl2->death_time) / 90.0f));
         if (ctl2->death_time > 0x2D) {
             Game_TryRequestEvent(MENU_GAME_OVER);
@@ -951,8 +951,8 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
         ctl->velocity.y -= 3920.0f * dt;
     }
 
-    if (ctl->body->rot.x < -1.0471976f) {
-        ctl->body->rot.x = -1.0471976f;
+    if (ctl->body->rot.x < -PI_OVER_3) {
+        ctl->body->rot.x = -PI_OVER_3;
     }
 
     if (!(ctl->body->rot.x <= 0.6108653f)) {
@@ -3519,7 +3519,7 @@ static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags,
     }
 
     bits = &entry->unk_2;
-    Mdl_StartMotion(ctl->inst, motion, speed * (0.0078125f * u2f(entry->unk_1)),
+    Mdl_StartMotion(ctl->inst, motion, speed * (FIX7_SCALE * u2f(entry->unk_1)),
             0.033333335f * (blend + u2f(bits->unk_0)), 0.033333335f * u2f(bits->unk_5));
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
     if (flags & 2) {
@@ -3794,7 +3794,7 @@ s32 Player_GetWeaponSegment(CollSegment *out) {
             radius = *radius_ptr;
             ctl = Player_GetCtlInline();
             if (ctl != NULL) {
-                max_pitch = fabsf(-1.0471976f);
+                max_pitch = fabsf(-PI_OVER_3);
                 pitch = fabsf(WRAP(ctl->body->prev_rot.x));
                 if (!(pitch <= max_pitch)) {
                     pitch = max_pitch;
@@ -3827,7 +3827,7 @@ f32 Player_ScaleByPitch(f32 value) {
     }
 
     if (ctl) {
-        max_pitch = fabsf(-1.0471976f);
+        max_pitch = fabsf(-PI_OVER_3);
         pitch = fabsf(WRAP(ctl->body->prev_rot.x));
         if (!(pitch <= max_pitch)) {
             pitch = max_pitch;
@@ -4070,7 +4070,7 @@ s32 Player_RollStatusEffect(u32 *inflict) {
         if (inflict[i] != 0 && immunity[i] == 0) {
             chance = (1.0f - 0.01f * (f32)ctl->resist[i]) *
                      ((1.0f - 0.0005f * (f32)(u32)ctl->stats[6]) * (f32)inflict[i]);
-            if (100.0f * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) <= chance) {
+            if (100.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF)) <= chance) {
                 level = status[i] >> 24;
                 if (level < 2) {
                     frames = (1.0f - 0.0005f * (f32)(u32)ctl->stats[7]) *

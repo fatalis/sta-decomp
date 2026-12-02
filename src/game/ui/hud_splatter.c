@@ -130,7 +130,7 @@ static void Hud_StartSplatter(u8 *col) {
         splat->drift_start = 55 - (1 - i) * 2;
         splat->x = rand() % 100 - 50;
         splat->y = rand() % 60 - 30;
-        splat->scale_x = splat->scale_y = 1.5f + (u16)Rand_Next() * 1.5259022e-05f;
+        splat->scale_x = splat->scale_y = 1.5f + (u16)Rand_Next() * RAND16_UNIT;
         splat->flip_x = rand() % 2 ? 1 : -1;
         splat->flip_y = rand() % 2 ? 1 : -1;
         splat->tex = i;

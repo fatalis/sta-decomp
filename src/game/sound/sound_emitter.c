@@ -415,11 +415,11 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
         a = sceVu0InnerProduct(rel, rel);
         if (a < emitter->radius * emitter->radius) {
             if (!(emitter->falloff <=
-                        0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) +
+                        RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) +
                                 emitter->ch_falloff *
-                                        (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) -
+                                        (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) -
                                                 0.5f))) {
-                a = 6.283184f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
+                a = 6.283184f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
                 emitter->dir[0] = emitter->dir_power * cosf(a);
                 emitter->dir[1] = emitter->pos[1];
                 emitter->dir[2] = emitter->dir_power * sinf(a);

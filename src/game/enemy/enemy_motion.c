@@ -31,7 +31,7 @@ void Enemy_PlayMotion(
         part_rec = Enemy_GetPart(actor, part);
         part_rec->unk_150 = 1.0f;
         part_rec->id = actor->motions[motion_id - 1000].motion;
-        part_rec->unk_148 = scale * (u2f(actor->motions[motion_id - 1000].unk_1) * 0.0078125f);
+        part_rec->unk_148 = scale * (u2f(actor->motions[motion_id - 1000].unk_1) * FIX7_SCALE);
         part_rec->unk_144 = 0;
 
         return;
@@ -55,7 +55,7 @@ void Enemy_PlayMotion(
     }
 
     Mdl_StartMotion(ctl->inst, ctl->motions[idx].motion,
-            scale * (u2f(ctl->motions[idx].unk_1) * 0.0078125f), blend, blend_b);
+            scale * (u2f(ctl->motions[idx].unk_1) * FIX7_SCALE), blend, blend_b);
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
 }
 

@@ -1114,6 +1114,6 @@ f32 proj_far = 655500.0f;
 u32 proj_z_min = 1;
 u32 proj_z_max = 0xffff0;
 s32 game_menu = 1;
-f32 fixed_camera_pitch = 1.5707964f;
+f32 fixed_camera_pitch = HALF_PI;
 s32 start_area_id = 0xa;
 s32 new_game_arg = 0x270f;

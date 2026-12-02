@@ -238,14 +238,14 @@ void Map_FreeAll(void) {
 
 void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale) {
     pos->x = t->pos[0];
-    rot->x = 0.00024414062f * t->rot[0];
-    scale->x = 0.00024414062f * (u32)t->scale[0];
+    rot->x = FIX12_SCALE * t->rot[0];
+    scale->x = FIX12_SCALE * (u32)t->scale[0];
     pos->y = t->pos[1];
-    rot->y = 0.00024414062f * t->rot[1];
-    scale->y = 0.00024414062f * (u32)t->scale[1];
+    rot->y = FIX12_SCALE * t->rot[1];
+    scale->y = FIX12_SCALE * (u32)t->scale[1];
     pos->z = t->pos[2];
-    rot->z = 0.00024414062f * t->rot[2];
-    scale->z = 0.00024414062f * (u32)t->scale[2];
+    rot->z = FIX12_SCALE * t->rot[2];
+    scale->z = FIX12_SCALE * (u32)t->scale[2];
     pos->w = 1.0f;
     rot->w = 0.0f;
     scale->w = 1.0f;
@@ -259,8 +259,8 @@ void Map_BuildNodeMatrix(Mtx *m, MapTransform *t) {
 
     for (k = 0; k < 3; k++) {
         pos[k] = t->pos[k];
-        rot[k] = 0.00024414062f * t->rot[k];
-        scl[k] = 0.00024414062f * u2f(t->scale[k]);
+        rot[k] = FIX12_SCALE * t->rot[k];
+        scl[k] = FIX12_SCALE * u2f(t->scale[k]);
     }
 
     pos[3] = 1.0f;
@@ -300,8 +300,8 @@ void Map_SpawnSfx(MapObjArea *area) {
         if (slot->effect) {
             for (k = 0; k < 3; k++) {
                 pos[k] = (&entry->pos[0])[k];
-                rot[k] = 0.00024414062f * (&entry->rot[0])[k];
-                scl[k] = 0.00024414062f * u2f((&entry->scale[0])[k]);
+                rot[k] = FIX12_SCALE * (&entry->rot[0])[k];
+                scl[k] = FIX12_SCALE * u2f((&entry->scale[0])[k]);
             }
 
             pos[3] = 1.0f;

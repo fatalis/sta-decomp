@@ -21,8 +21,8 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
         return;
     }
 
-    scale_x = (1.0f / 4096.0f) * u2f(entry->scale_x);
-    scale_z = (1.0f / 4096.0f) * u2f(entry->scale_z);
+    scale_x = FIX12_SCALE * u2f(entry->scale_x);
+    scale_z = FIX12_SCALE * u2f(entry->scale_z);
     scale = scale_x < scale_z ? scale_z : scale_x;
     radius = u2f(node->reach);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
@@ -138,7 +138,7 @@ void MapObj_UpdateIdleAnim(MapObjArea *area, f32 dt, u32 i, f32 unused) {
     state->timer -= dt;
     if (state->timer <= 0.0f) {
         MapObj_SetAnimFrame(area, i, 0, 0, 0.0f, 1.0f);
-        state->timer = 1.0f + 2.0f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF));
+        state->timer = 1.0f + 2.0f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF));
     }
 }
 
