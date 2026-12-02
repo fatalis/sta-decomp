@@ -26,6 +26,17 @@ typedef struct {
     u8 mod;
 } FxCurve;
 
+/* A curve's keys, in time order. */
+typedef struct {
+    f32 t;
+    f32 v;
+} FxKey;
+
+typedef struct {
+    f32 t;
+    f32 v[3];
+} FxKeyVec;
+
 /* Noise modifier: f.b0.. say how it is sampled and applied (b5 times, b6 plus). */
 typedef struct {
     u8 x0;
@@ -96,6 +107,20 @@ typedef struct {
     u32 tex_h_log2 : 4;
     u32 unk_3_7 : 1;
     MdlDrawMode mode; /* 0x04 */
+    union { /* 0x08 */
+        u64 tex; /* a textured sprite's texture name (Tex_Find) */
+        u16 model; /* a model's index in the effect's model list */
+    };
+    union { /* 0x10 */
+        struct {
+            u16 u0, v0, u1, v1;
+        } uv; /* a textured sprite's texture rectangle */
+        struct {
+            u16 w, h; /* tex_anim: the size of a cell of the texture */
+            u16 count; /* and the number of cells */
+            u16 pad_16;
+        } cells;
+    };
 } FxDraw;
 /* Emitter record in the effect's file data. */
 typedef struct {
@@ -125,8 +150,6 @@ typedef struct {
     };
     u8 xC[4];
     FxDraw draw; /* 0x10 */
-    u8 x18[8];
-    u16 x20, x22, x24, x26;
     u16 curveMask; /* 0x28 */
     u16 x2A;
     FxCurve rate; /* 0x2C its emission rate (FxSample.rate); the curves follow in Fx_EvalTrackB's order */
@@ -319,6 +342,22 @@ extern FxInstance sfx_system_bss_003407E0[0x100];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_sbss_00201FE8;
 extern MdlRes **sfx_system_bss_003406E0[0x40];
+/* A particle's own state word (FxParticle.state), as its FxProc uses it. */
+typedef union {
+    u32 w;
+    struct FxInstance *
+            child; /* an effect it started (FxProc_HomingProjectile; FxProc_ReleaseChild stops it) */
+    f32 timer; /* FxProc_AreaDamage: time since the last hit */
+    struct {
+        u16 target; /* the enemy's Enemy_GetCurrentParamIdx, 0 none */
+        u8 to_point; /* no enemy: it flies at unk_B0 */
+        u8 unk_3;
+    } seek; /* FxProc_InitSeekCone, FxProc_SeekEnemyInCone */
+    struct {
+        u8 phase : 3; /* stepped when a phase is done */
+        u8 unk_0_3 : 5;
+    } chase; /* FxProc_ChaseEnemy */
+} FxProcState;
 /* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
  * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */
@@ -342,7 +381,7 @@ typedef struct {
     u16 parent; /* 0x0A0 index, 0xFFFF none */
     u8 pad_A2[2];
     f32 angle; /* 0x0A4 about unk_30 */
-    s32 unk_A8;
+    FxProcState state; /* 0x0A8 */
     u8 pad_AC[4];
     union {
         Vec unk_B0;

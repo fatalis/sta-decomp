@@ -112,14 +112,12 @@ void Proj_AttachToBoneB(FxParticle *o) {
 }
 
 void Proj_ReleaseEffect(FxParticle *o) {
-    volatile s32 t;
-    s32 x;
+    FxProcState s;
 
-    t = o->unk_A8;
-    x = t;
-    if (x != 0) {
-        Sfx_RequestStop((FxInstance *)x);
-        o->unk_A8 = 0;
+    s.w = o->state.w;
+    if (s.child != NULL) {
+        Sfx_RequestStop(s.child);
+        o->state.child = NULL;
     }
 }
 
@@ -176,8 +174,8 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     f32 f;
     volatile f32 at;
     s32 idx;
-    volatile s32 t1;
-    volatile s32 t2;
+    FxProcState t1;
+    FxProcState t2;
     Vec v110;
     MtxF m;
     Vec vC0;
@@ -253,13 +251,13 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
             }
         }
     }
-    if (o->unk_A8 == 0) {
-        t1 = (s32)(s8 *)Sfx_Spawn((s32)o->unk_60[2], 0, 0, 0);
-        o->unk_A8 = (s32)t1;
+    if (o->state.w == 0) {
+        t1.child = Sfx_Spawn((s32)o->unk_60[2], 0, 0, 0);
+        o->state.w = t1.w;
     }
-    if (o->unk_A8 != 0) {
-        t2 = (s32)o->unk_A8;
-        Sfx_SetPosition((s8 *)t2, &vC0);
+    if (o->state.w != 0) {
+        t2.w = o->state.w;
+        Sfx_SetPosition(t2.child, &vC0);
     }
     o->scale.y = Vec_Distance(&vC0, o);
 }
@@ -329,7 +327,7 @@ void Proj_Update(FxParticle *o) {
     e = (void *)Actor_GetBone((s32)(target(o)), (u32)o->unk_50.y);
     o->unk_50.w = 1.0f;
     o->unk_B0.x = o->unk_60[1];
-    o->unk_A8 = 0;
+    o->state.w = 0;
     Mtx_FromTransform(&t, e);
     o->unk_B0.y = ang = atan2f(t.m[2].x, t.m[2].z);
     Proj_UpdateHoming(o, 0.0f);

@@ -5,10 +5,6 @@
 #include "game/math.h"
 #include "game/player.h"
 
-void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
-void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
-void Fx_EvalCurve(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
-
 static inline f32 radA(f32 x) {
     return x ? 0.01745f * x : 0.0f;
 }
@@ -290,46 +286,46 @@ s32 Fx_SpawnParticle(
     return 1;
 }
 
-void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t) {
+void Fx_EvalTrack(FxShape *dst, FxHeader *a, f32 t) {
     FxMod *base;
-    FxMod *fr;
+    f32 *fr;
     u16 fl;
 
     base = a->mods;
     fl = a->curveMask;
-    fr = &base[a->modCount];
+    fr = (f32 *)&base[a->modCount];
     if (fl & 0x1) {
-        Fx_EvalCurveVec(dst, t, &a->vecs[0], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[0], &a->vecs[0], base, fr, 0, 0.0f);
     }
     if (fl & 0x2) {
-        Fx_EvalCurveVec(dst + 0x10, t, &a->vecs[1], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[1], &a->vecs[1], base, fr, 0, 0.0f);
     }
     if (fl & 0x4) {
-        Fx_EvalCurveVec(dst + 0x20, t, &a->vecs[2], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[2], &a->vecs[2], base, fr, 0, 0.0f);
     }
     if (fl & 0x8) {
-        Fx_EvalCurveVec(dst + 0x30, t, &a->vecs[3], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[3], &a->vecs[3], base, fr, 0, 0.0f);
     }
     if (fl & 0x10) {
-        Fx_EvalCurveVec(dst + 0x40, t, &a->vecs[4], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[4], &a->vecs[4], base, fr, 0, 0.0f);
     }
     if (fl & 0x20) {
-        Fx_EvalCurveVec(dst + 0x50, t, &a->vecs[5], base, fr, 0.0f, 0);
+        Fx_EvalCurveVec(t, &dst->v[5], &a->vecs[5], base, fr, 0, 0.0f);
     }
     if (fl & 0x40) {
-        Fx_EvalCurve(dst + 0x60, t, &a->values[0], base, fr, 0.0f, 0);
+        Fx_EvalCurve(t, &dst->x60, &a->values[0], base, fr, 0, 0.0f);
     }
     if (fl & 0x80) {
-        Fx_EvalCurve(dst + 0x64, t, &a->values[1], base, fr, 0.0f, 0);
+        Fx_EvalCurve(t, &dst->x64, &a->values[1], base, fr, 0, 0.0f);
     }
     if (fl & 0x100) {
-        Fx_EvalCurve(dst + 0x68, t, &a->values[2], base, fr, 0.0f, 0);
+        Fx_EvalCurve(t, &dst->x68, &a->values[2], base, fr, 0, 0.0f);
     }
     if (fl & 0x200) {
-        Fx_EvalCurve(dst + 0x6C, t, &a->values[3], base, fr, 0.0f, 0);
+        Fx_EvalCurve(t, &dst->x6C, &a->values[3], base, fr, 0, 0.0f);
     }
     if (fl & 0x400) {
-        Fx_EvalCurve(dst + 0x70, t, &a->values[4], base, fr, 0.0f, 0);
+        Fx_EvalCurve(t, &dst->x70, &a->values[4], base, fr, 0, 0.0f);
     }
 }
 

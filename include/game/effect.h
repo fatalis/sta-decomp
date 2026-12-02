@@ -98,7 +98,10 @@ void FxProc_SnapToGround(FxParticle *o);
 void FxProc_SplashDamage(FxParticle *o, f32 dt);
 void FxProc_SpawnRandomChild(FxParticle *o, f32 dt);
 s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in);
-void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f);
+void Fx_EvalTrackB(FxSample *out, FxEmitter *a, f32 t);
+void Fx_EvalTrack(FxShape *out, FxHeader *a, f32 t);
+void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *h, FxMod *mods, f32 *keys, s32 loop, f32 len);
+void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, f32 *keys, s32 loop, f32 len);
 u32 Fx_HashKey(u32 hash, u8 *block_in, s32 tail_in);
 s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxSample *sample,
         FxNode *h, s32 node);

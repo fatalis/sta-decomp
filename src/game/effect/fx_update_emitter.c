@@ -5,9 +5,6 @@
 #include "game/player.h"
 #include "game/effect.h"
 
-void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
-void Fx_EvalCurve(f32, void *, void *, FxMod *, s8 *, f32, s32);
-
 static inline FxEmitter *ent(FxInstance **t, u16 *i) {
     return (*t)->emitters[*i];
 }
@@ -27,9 +24,9 @@ static inline void uv(FxPrim *r, FxParticle *o, FxEmitter *a, u8 kk) {
     u16 th;
     u16 nf;
 
-    tw = a->x20;
-    th = a->x22;
-    nf = a->x24;
+    tw = a->draw.cells.w;
+    th = a->draw.cells.h;
+    nf = a->draw.cells.count;
     cols = (u16)(1 << a->draw.tex_w_log2) / tw;
     rows = (u16)(1 << a->draw.tex_h_log2) / th;
     n = o->frame;
@@ -142,43 +139,43 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     tot = u2f(a->period);
     bits = a->x2A;
     if (bits & 0x1) {
-        Fx_EvalCurveVec(tm, &o->scale, &a->x74, base, fr, tot, neg);
+        Fx_EvalCurveVec(tm, &o->scale, &a->x74, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x2) {
-        Fx_EvalCurveVec(tm, o->unk_30, &a->x84, base, fr, tot, neg);
+        Fx_EvalCurveVec(tm, (Vec *)o->unk_30, &a->x84, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x8) {
-        Fx_EvalCurveVec(tm, &o->color, &a->x9C, base, fr, tot, neg);
+        Fx_EvalCurveVec(tm, &o->color, &a->x9C, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x80) {
-        Fx_EvalCurveVec(tm, &o->accel.x, &a->xC4, base, fr, tot, neg);
+        Fx_EvalCurveVec(tm, &o->accel, &a->xC4, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x100) {
-        Fx_EvalCurveVec(tm, &o->unk_50, &a->xD4, base, fr, tot, neg);
+        Fx_EvalCurveVec(tm, &o->unk_50, &a->xD4, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x10) {
-        Fx_EvalCurve(tm, &o->color.w, &a->xAC, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->color.w, &a->xAC, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x20) {
-        Fx_EvalCurve(tm, &o->drag, &a->xB4, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->drag, &a->xB4, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x40) {
-        Fx_EvalCurve(tm, &o->frame, &a->xBC, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->frame, &a->xBC, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x200) {
-        Fx_EvalCurve(tm, &o->unk_60[0], &a->xE4, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->unk_60[0], &a->xE4, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x400) {
-        Fx_EvalCurve(tm, &o->unk_60[1], &a->xEC, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->unk_60[1], &a->xEC, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x800) {
-        Fx_EvalCurve(tm, &o->unk_60[2], &a->xF4, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->unk_60[2], &a->xF4, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x1000) {
-        Fx_EvalCurve(tm, &o->unk_60[3], &a->xFC, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->unk_60[3], &a->xFC, base, (f32 *)fr, neg, tot);
     }
     if (bits & 0x4) {
-        Fx_EvalCurve(tm, &o->unk_30[3], &a->x94, base, fr, tot, neg);
+        Fx_EvalCurve(tm, &o->unk_30[3], &a->x94, base, (f32 *)fr, neg, tot);
         o->unk_30[3] = DegToRad(o->unk_30[3]);
     }
     FxTable_CallUpdate(a->proc, o, dt);

@@ -46,7 +46,7 @@ void Fx_UpdateChildren(FxInstance *manager, s32 index, f32 dt) {
     if (track->curveMask != 0) {
         evaluated = channel->sample;
         sample = &evaluated;
-        Fx_EvalTrackB((s8 *)(&evaluated), (FxEmitter *)(track), manager->time);
+        Fx_EvalTrackB(&evaluated, track, manager->time);
     } else {
         sample = &channel->sample;
     }
@@ -77,7 +77,7 @@ void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt) {
     if (track->curveMask != 0) {
         evaluated = channel->sample;
         sample = &evaluated;
-        Fx_EvalTrackB((s8 *)(&evaluated), (FxEmitter *)(track), owner->time);
+        Fx_EvalTrackB(&evaluated, track, owner->time);
     } else {
         sample = &channel->sample;
     }

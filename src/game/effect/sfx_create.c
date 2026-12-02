@@ -8,17 +8,6 @@
 #include "game/effect.h"
 #include "game/data.h"
 
-typedef struct {
-    u8 type : 3;
-    u8 rest : 5;
-    u8 pad1[7];
-    union {
-        u64 d;
-        u16 h;
-    } x8;
-    u16 x10, x12, x14, x16;
-} Hd;
-
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 
 static inline void reloc(FxInstance *e) {
@@ -39,33 +28,33 @@ static inline u32 rgba(u32 r, u32 g, u32 b, u32 a) {
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
 
-static inline void setTextureCoordinates(FxPrim *layer, const volatile Hd *header) {
+static inline void setTextureCoordinates(FxPrim *layer, const volatile FxDraw *header) {
     u16 u0;
     u16 v0;
     u16 u1;
     u16 v1;
 
-    u0 = header->x10;
-    u1 = header->x14;
-    v1 = header->x16;
-    v0 = header->x12;
+    u0 = header->uv.u0;
+    u1 = header->uv.u1;
+    v1 = header->uv.v1;
+    v0 = header->uv.v0;
     layer->uv[0] = u0;
     layer->uv[1] = v0;
     layer->uv[2] = u1;
     layer->uv[3] = v1;
 }
 
-static inline void tex(FxInstance *e, FxNode *sub, Hd *h, FxPrim *l) {
+static inline void tex(FxInstance *e, FxNode *sub, FxDraw *h, FxPrim *l) {
     s32 t = 0;
 
     if (h->type == 1) {
         Texture *v = NULL;
 
         if (e->textures != NULL) {
-            v = Tex_Find(h->x8.d, e->textures);
+            v = Tex_Find(h->tex, e->textures);
         }
         if (v == NULL) {
-            v = Tex_FindByHash(h->x8.d);
+            v = Tex_FindByHash(h->tex);
         }
         sub->tex = v;
         setTextureCoordinates(l, h);
@@ -105,7 +94,7 @@ FxInstance *Sfx_Create(
     FxHeader *m0;
     FxEmitter *mk;
     FxNode *sub;
-    Hd *h;
+    FxDraw *h;
     FxPrim l;
 
     e = alloc();
@@ -165,7 +154,7 @@ FxInstance *Sfx_Create(
     for (k = 1; k < r; k++) {
         mk = e->emitters[k];
         sub = &e->nodes[k];
-        h = (Hd *)&mk->draw;
+        h = &mk->draw;
         sub->sample.v[0].x = mk->x34.v[0];
         sub->sample.v[0].y = mk->x34.v[1];
         sub->sample.v[0].z = mk->x34.v[2];
@@ -204,7 +193,7 @@ FxInstance *Sfx_Create(
             tex(e, sub, h, &l);
             break;
         case 2:
-            sub->model = models[h->x8.h];
+            sub->model = models[h->model];
             break;
         }
     }

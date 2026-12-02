@@ -7,14 +7,6 @@
 #include "game/entity.h"
 #include "game/data.h"
 
-typedef union {
-    u32 w;
-    struct {
-        u8 s : 3;
-        u8 r : 5;
-    } f;
-} ST;
-
 static inline Actor *find(u16 id) {
     s32 it = 0;
     Actor *p;
@@ -61,7 +53,7 @@ static inline s32 ok(void) {
 }
 
 void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
-    ST st;
+    FxProcState st;
     u16 id;
     Actor *p;
     s32 done;
@@ -73,7 +65,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     Vec v;
     Vec d;
 
-    st.w = o->unk_A8;
+    st.w = o->state.w;
     id = (u32)o->unk_B0.z;
     if (id) {
         p = find(id);
@@ -84,7 +76,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         o->life = (f32)(u32)(o->b1 = 0);
         return;
     }
-    s = ((volatile ST *)&st)->f.s;
+    s = st.chase.phase;
     switch (s) {
     case 0:
         o->vel.x = 0.0f;
@@ -146,10 +138,10 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         break;
     }
     if (done) {
-        st.f.s++;
+        st.chase.phase += 1;
         o->unk_B0.y = 0.0f;
     } else {
         o->unk_B0.y += dt;
     }
-    o->unk_A8 = st.w;
+    o->state.w = st.w;
 }

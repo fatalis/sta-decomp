@@ -2,23 +2,10 @@
 #include "game/math.h"
 #include "sdk/math.h"
 
-typedef struct {
-    f32 t;
-    f32 v[3];
-} Key_Fx_EvalCurveVec;
-
-typedef struct {
-    f32 t;
-    f32 v;
-} Key_Fx_EvalCurve;
-
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 
-void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
-void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
-
-void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
+void Fx_EvalTrackB(FxSample *a0, FxEmitter *a1, f32 f) {
     s8 *base;
     s8 *p;
     s32 flag;
@@ -31,26 +18,26 @@ void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
     flag = (0.0f < a1->life.v) ^ 1;
     t = 0.033333335f * (u32)a1->period;
     if (a1->curveMask & 1) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x20), (void *)(&a1->rate), base, p, flag, t);
+        Fx_EvalCurve(f, &a0->rate, &a1->rate, base, (f32 *)p, flag, t);
     }
     if (a1->curveMask & 2) {
-        Fx_EvalCurveVec(f, (void *)(a0), (void *)(&a1->x34), base, p, flag, t);
-        *(f32 *)(a0 + 0xC) = 1.0f;
+        Fx_EvalCurveVec(f, &a0->v[0], &a1->x34, base, (f32 *)p, flag, t);
+        a0->v[0].w = 1.0f;
     }
     if (a1->curveMask & 4) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x24), (void *)(&a1->life.v), base, p, flag, t);
+        Fx_EvalCurve(f, &a0->values[0], &a1->life, base, (f32 *)p, flag, t);
     }
     if (a1->curveMask & 8) {
-        Fx_EvalCurveVec(f, (void *)(a0 + 0x10), (void *)(&a1->x4C), base, p, flag, t);
+        Fx_EvalCurveVec(f, &a0->v[1], &a1->x4C, base, (f32 *)p, flag, t);
     }
     if (a1->curveMask & 0x10) {
-        Fx_EvalCurve(f, (void *)(a0 + 0xC), (void *)(&a1->x5C), base, p, flag, t);
+        Fx_EvalCurve(f, &a0->v[0].w, &a1->x5C, base, (f32 *)p, flag, t);
     }
     if (a1->curveMask & 0x20) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x28), (void *)(&a1->x64), base, p, flag, t);
+        Fx_EvalCurve(f, &a0->values[1], &a1->x64, base, (f32 *)p, flag, t);
     }
     if (a1->curveMask & 0x40) {
-        Fx_EvalCurve(f, (void *)(a0 + 0x2C), (void *)(&a1->x6C), base, p, flag, t);
+        Fx_EvalCurve(f, &a0->values[2], &a1->x6C, base, (f32 *)p, flag, t);
     }
 }
 
@@ -115,11 +102,11 @@ s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxS
 }
 
 static inline void interp_Fx_EvalCurveVec(
-        Word1a *out, FxCurveVec *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
+        Vec *out, FxCurveVec *h, f32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
-    Key_Fx_EvalCurveVec *lo = (Key_Fx_EvalCurveVec *)&keys[h->keys];
-    Key_Fx_EvalCurveVec *hi = lo + n - 1;
-    Key_Fx_EvalCurveVec *prev;
+    FxKeyVec *lo = (FxKeyVec *)&keys[h->keys];
+    FxKeyVec *hi = lo + n - 1;
+    FxKeyVec *prev;
     f32 t;
 
     if (loop) {
@@ -132,7 +119,7 @@ static inline void interp_Fx_EvalCurveVec(
         out->x = h->v[0];
         out->y = h->v[1];
         out->z = h->v[2];
-        out->w = 0;
+        out->w = 0.0f;
     } else {
         if (t < lo->t) {
             hi = lo;
@@ -163,7 +150,7 @@ static inline void interp_Fx_EvalCurveVec(
     }
 }
 
-void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len) {
+void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *h, FxMod *mods, f32 *keys, s32 loop, f32 len) {
     Noise p;
     f32 res[4];
     s32 idx;
@@ -232,11 +219,11 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
 }
 
 static inline void interp_Fx_EvalCurve(
-        f32 *out, FxCurve *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
+        f32 *out, FxCurve *h, f32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
-    Key_Fx_EvalCurve *lo = (Key_Fx_EvalCurve *)&keys[h->keys];
-    Key_Fx_EvalCurve *hi = lo + n - 1;
-    Key_Fx_EvalCurve *prev;
+    FxKey *lo = (FxKey *)&keys[h->keys];
+    FxKey *hi = lo + n - 1;
+    FxKey *prev;
     f32 t;
 
     if (loop) {
@@ -273,12 +260,12 @@ static inline void interp_Fx_EvalCurve(
     }
 }
 
-void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len) {
+void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, f32 *keys, s32 loop, f32 len) {
     f32 res;
     Noise p;
-    Key_Fx_EvalCurve *lo;
-    Key_Fx_EvalCurve *hi;
-    Key_Fx_EvalCurve *prev;
+    FxKey *lo;
+    FxKey *hi;
+    FxKey *prev;
     s32 n;
     s32 idx;
     FxMod *m;

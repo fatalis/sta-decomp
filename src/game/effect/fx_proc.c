@@ -11,22 +11,8 @@
 #include "game/player.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    s32 r[5];
-} R5;
-
-typedef union {
-    u32 w;
-    struct {
-        u16 id;
-        u8 f2;
-        u8 f3;
-    } s;
-} K;
-
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
-void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
 void Proj_SpawnAttack(void *, void *, u8, u32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f64 dpadd(f64, f64);
@@ -45,7 +31,7 @@ void FxProc_InitChase(FxParticle *o) {
     s32 it;
     u16 *e;
 
-    o->unk_A8 = 0;
+    o->state.w = 0;
     o->life = 600.0f;
     sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
     it = 0;
@@ -67,6 +53,7 @@ void FxProc_FireAtTarget(FxParticle *o, f32 dt) {
     Vec hit;
     s32 cc;
     FxEmitter *m;
+    FxMod *base;
     u8 *p;
     f32 r;
     u16 *n;
@@ -75,14 +62,15 @@ void FxProc_FireAtTarget(FxParticle *o, f32 dt) {
     s8 *q;
 
     m = o->inst->emitters[o->node];
-    p = (u8 *)&((R5 *)((u8 *)m + 0x108))[m->x4].r[m->x5] + m->x6 * 12;
+    base = m->mods;
+    p = (u8 *)((s32 *)&base[m->x4] + m->x5) + m->x6 * 12;
     p = m->b1 ? p + 0x40 : p;
     p = m->b2 ? p + 0xA0 : p;
     b.x = 0.0f;
     b.y = m->x74.v[1];
     b.w = 1.0f;
     b.z = 0.0f;
-    Fx_EvalCurveVec(&a, o->time, &m->x74, NULL, p, 0.033333335f * u2f(m->period), m->loop);
+    Fx_EvalCurveVec(o->time, &a, &m->x74, NULL, (f32 *)p, m->loop, 0.033333335f * u2f(m->period));
     a.w = 1.0f;
     a.x = 0.0f;
     a.z = 0.0f;
@@ -144,13 +132,13 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
     } else {
         sceVu0CopyVector(&pos, &o->pos);
     }
-    memcpy(&t, &o->unk_A8, 4);
+    memcpy(&t, &o->state.timer, 4);
     first = (t == 0.0f);
     t += dt;
     if (o->unk_50.x <= t) {
         t = 0.0f;
     }
-    memcpy(&o->unk_A8, &t, 4);
+    memcpy(&o->state.timer, &t, 4);
     if (!first) {
         return;
     }
@@ -246,7 +234,7 @@ void FxProc_InitAreaDamage(FxParticle *o) {
     t[1] = 0xFFFF;
     t[0] = 0xFFFF;
     sceVu0CopyVector(o->hit_ids, t);
-    o->unk_A8 = 0;
+    o->state.w = 0;
 }
 
 void FxProc_DropToGround(FxParticle *o, f32 dt) {
@@ -392,7 +380,7 @@ void FxProc_SplashDamage(FxParticle *o, f32 dt) {
     double dz;
     s8 *e;
 
-    if (o->unk_A8 == 0) {
+    if (o->state.w == 0) {
         it = 0;
         p = ActorList_Next(&it);
         id = (u32)o->unk_60[0];
@@ -417,7 +405,7 @@ void FxProc_SplashDamage(FxParticle *o, f32 dt) {
             }
             p = ActorList_Next(&it);
         }
-        o->unk_A8 = 1;
+        o->state.w = 1;
     }
 }
 
@@ -604,14 +592,12 @@ void FxProc_AimAlongGround(FxParticle *o) {
 }
 
 void FxProc_ReleaseChild(FxParticle *arg0) {
-    volatile s32 sp2C;
-    s32 v;
+    FxProcState s;
 
-    sp2C = arg0->unk_A8;
-    v = sp2C;
-    if (v != 0) {
-        Sfx_RequestStop((FxInstance *)v);
-        arg0->unk_A8 = 0;
+    s.w = arg0->state.w;
+    if (s.child != NULL) {
+        Sfx_RequestStop(s.child);
+        arg0->state.child = NULL;
     }
 }
 
@@ -636,8 +622,8 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     f32 ang;
     f32 k = kk;
     s32 cc;
-    volatile s32 v198;
-    volatile s32 v194;
+    FxProcState s198;
+    FxProcState s194;
     f32 ang190;
     f32 a18C;
     Mtx m;
@@ -736,9 +722,9 @@ found:
         return;
     }
     o->unk_B0.z = t;
-    if (o->unk_A8 == 0) {
-        v198 = (s32)(s8 *)Sfx_Spawn((s32)o->unk_60[2], 0, 0, 0);
-        o->unk_A8 = v198;
+    if (o->state.w == 0) {
+        s198.child = Sfx_Spawn((s32)o->unk_60[2], 0, 0, 0);
+        o->state.w = s198.w;
     }
     if (ok) {
         id = (u32)o->unk_60[3];
@@ -760,9 +746,9 @@ found:
             sceVu0CopyVector(&v90, rC0.contact[0]);
             v90.w = 1.0f;
         }
-        if (o->unk_A8) {
-            v194 = o->unk_A8;
-            Sfx_SetPosition((s8 *)v194, &v90);
+        if (o->state.w) {
+            s194.w = o->state.w;
+            Sfx_SetPosition(s194.child, &v90);
         }
         o->scale.y = Vec_Distance(&v90, &o->pos);
     }
@@ -772,7 +758,7 @@ void FxProc_InitHoming(FxParticle *o) {
     o->unk_50.w = 1.0f;
     o->unk_B0.x = o->unk_60[1];
     o->unk_B0.z = 100000.0f;
-    o->unk_A8 = 0;
+    o->state.w = 0;
     Actor_GetYawPitch(player_sbss_002022E4, &o->unk_B0.y, 0);
 }
 
@@ -1277,14 +1263,14 @@ void FxProc_InitTowardEnemy(FxParticle *arg0) {
     arg0->unk_B0.w = d;
 }
 
-static inline Actor *find_FxProc_MoveToward(s32 *it, K *k) {
+static inline Actor *find_FxProc_MoveToward(s32 *it, FxProcState *k) {
     Actor *p;
     u16 kid;
 
     *it = 0;
     p = ActorList_Next(it);
     if (p != NULL) {
-        kid = k->s.id;
+        kid = k->seek.target;
         do {
             if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == kid) {
                 return p;
@@ -1296,9 +1282,9 @@ static inline Actor *find_FxProc_MoveToward(s32 *it, K *k) {
 }
 
 void FxProc_SeekEnemyInCone(FxParticle *o, f32 dt) {
-    K k;
+    FxProcState k;
     s32 it;
-    K k2;
+    FxProcState k2;
     Vec b0;
     Mtx m;
     Vec v60;
@@ -1309,9 +1295,9 @@ void FxProc_SeekEnemyInCone(FxParticle *o, f32 dt) {
     f32 h;
     f32 t;
 
-    k.w = o->unk_A8;
+    k.w = o->state.w;
     p = NULL;
-    if (*(u16 *)&k != 0) {
+    if ((u16)k.w != 0) {
         p = find_FxProc_MoveToward(&it, &k);
     }
     if (p == NULL || (p != NULL && Enemy_IsBusy(p) != 0)) {
@@ -1321,21 +1307,21 @@ void FxProc_SeekEnemyInCone(FxParticle *o, f32 dt) {
         if (p != NULL) {
             s = o->unk_B0.w;
             id = Enemy_GetCurrentParamIdx(p);
-            k2.w = o->unk_A8;
-            k2.s.id = id;
-            k2.s.f2 = id == 0 && k2.s.f2 == 1;
-            k2.s.f3 = 0;
-            o->unk_A8 = k2.w;
+            k2.w = o->state.w;
+            k2.seek.target = id;
+            k2.seek.to_point = id == 0 && k2.seek.to_point == 1;
+            k2.seek.unk_3 = 0;
+            o->state.w = k2.w;
             o->unk_B0.w = s;
         }
     }
     if (p != NULL) {
         sceVu0CopyVector(&b0, Enemy_Ptr6F0(p));
-    } else if (k.s.f2) {
+    } else if (k.seek.to_point) {
         sceVu0CopyVector(&b0, &o->unk_B0);
         b0.w = 1.0f;
     }
-    if (p != NULL || k.s.f2) {
+    if (p != NULL || k.seek.to_point) {
         h = o->unk_60[0];
         t = o->unk_B0.w;
         sceVu0SubVector(&v60, &b0, &o->pos);
@@ -1350,8 +1336,8 @@ void FxProc_SeekEnemyInCone(FxParticle *o, f32 dt) {
 }
 
 void FxProc_InitSeekCone(FxParticle *o) {
-    K k;
-    K k2;
+    FxProcState k;
+    FxProcState k2;
     Vec b0;
     Vec a0;
     Vec v90;
@@ -1361,10 +1347,10 @@ void FxProc_InitSeekCone(FxParticle *o) {
     u16 id;
     f32 t;
 
-    k.s.id = 0;
-    k.s.f3 = 0;
-    k.s.f2 = 1;
-    o->unk_A8 = k.w;
+    k.seek.target = 0;
+    k.seek.unk_3 = 0;
+    k.seek.to_point = 1;
+    o->state.w = k.w;
     sceVu0CopyVector(&b0, &o->inst->m.m[3]);
     b0.w = 1.0f;
     sceVu0CopyVector(&a0, &o->inst->m.m[2]);
@@ -1382,11 +1368,11 @@ void FxProc_InitSeekCone(FxParticle *o) {
         t = 0.0f;
         id = 0;
     }
-    k2.w = o->unk_A8;
-    k2.s.id = id;
-    k2.s.f2 = id == 0 && k2.s.f2 == 1;
-    k2.s.f3 = 0;
-    o->unk_A8 = k2.w;
+    k2.w = o->state.w;
+    k2.seek.target = id;
+    k2.seek.to_point = id == 0 && k2.seek.to_point == 1;
+    k2.seek.unk_3 = 0;
+    o->state.w = k2.w;
     o->unk_B0.w = t;
 }
 
@@ -1429,7 +1415,7 @@ void FxProc_NopC(FxParticle *o, f32 dt) {}
 
 void FxProc_InitAtOrigin(FxParticle *o) {
     sceVu0CopyVector(o->hit_ids, (f32 *)&zero_vec_003139A0);
-    o->unk_A8 = 0;
+    o->state.w = 0;
 }
 
 /* .rodata */
