@@ -60,7 +60,6 @@ void FxProc_Tumble(FxParticle *part, f32 dt) {
     f32 lift_k;
     f32 level_rate;
     f32 yaw;
-    f32 t;
     f32 pitch;
     f32 pitch_k;
     f32 level_k;

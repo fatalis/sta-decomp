@@ -152,11 +152,6 @@ static inline void Enemy_DrainPartInline(ActorPart *part, s32 max) {
     part->value = clamp(part->value - max, max);
 }
 
-static inline void Enemy_DrainPartDefInline(ActorPart *part, Actor *actor, u8 idx) {
-    part->value =
-            clamp(part->value - actor->part_defs[idx]->max_value, actor->part_defs[idx]->max_value);
-}
-
 static inline void Enemy_DrainPartIdxInline(Actor *actor, u8 idx) {
     Enemy_ClampPartValueInline(
             &actor->parts[idx], actor->part_defs[idx]->max_value, actor->part_defs[idx]->max_value);

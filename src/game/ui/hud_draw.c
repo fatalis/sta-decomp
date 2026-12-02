@@ -72,8 +72,6 @@ void Hud_DrawMain(MenuEvent *ev) {
     Ui_FlushSprites();
 }
 
-#define O o
-
 static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
     f32 o = 0.0f;
     PlayerData *pd;
@@ -171,16 +169,16 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
             list->elems[i].x = 33.0f;
             col = list->elems[i].color;
             col.b[3] = (s32)hud_hp_gauge.alpha;
-            Text_Draw(O + list->elems[i].x, O + list->elems[i].y, "HP", 0, col, 1.0f);
+            Text_Draw(o + list->elems[i].x, o + list->elems[i].y, "HP", 0, col, 1.0f);
         }
         if (id == 3010) {
             sprintf(hp_text, "%4d/", hud_shown_hp);
             col = list->elems[i].color;
             col.b[3] = (s32)hud_hp_gauge.alpha;
-            Text_DrawFixedPitch(O + (list->elems[i].x - 120.0f), O + list->elems[i].y, hp_text, 0,
+            Text_DrawFixedPitch(o + (list->elems[i].x - 120.0f), o + list->elems[i].y, hp_text, 0,
                     16, col, 1.0f);
             sprintf(hp_text, "%d", pd->summary.hp_max);
-            Text_DrawFixedPitch(O + (list->elems[i].x - 36.0f), O + list->elems[i].y, hp_text, 0,
+            Text_DrawFixedPitch(o + (list->elems[i].x - 36.0f), o + list->elems[i].y, hp_text, 0,
                     16, col, 1.0f);
         }
         if (id == 4000) {
@@ -227,8 +225,6 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
         Hud_DrawEquipSlot(&list->elems[i], &groups[list->elems[i].group], id);
     }
 }
-
-#undef O
 
 void Hud_Update(MenuEvent *ev) {
     Hud_HandleInput(ev);

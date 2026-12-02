@@ -43,7 +43,6 @@ void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
     f32 m[4][4];
     f32 q[4];
     f32 trace;
-    f32 s;
     f32 f;
     s32 i;
     s32 j;

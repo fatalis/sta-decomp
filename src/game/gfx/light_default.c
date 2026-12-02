@@ -51,8 +51,6 @@ void Light_BuildModelLights(MdlLights *out, Vec *dir0, Vec *dir1, Vec *dir2, Vec
     sceVu0CopyVector(&out->unk_90, extra);
 }
 
-#define DEG(d) (PI * (d) / 180.0f)
-
 void Light_UpdateDefaultLights(void) {
     Mtx rot;
     s32 i;

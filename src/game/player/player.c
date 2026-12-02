@@ -2904,7 +2904,6 @@ static void Player_StartGunMotion(u8 motion) {
     f32 frame;
     f32 speed;
     Obj3D *obj;
-    Flags8 *obj_flags;
 
     ctl = Player_GetCtlInline();
     flags = 0;

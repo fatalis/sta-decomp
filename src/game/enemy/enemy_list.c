@@ -947,7 +947,6 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
     StamChunk *child;
     StamBlock *block;
     u32 i;
-    u32 j;
     u32 count;
     s32 k;
     s32 bone;

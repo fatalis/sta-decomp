@@ -514,10 +514,6 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
     return 0;
 }
 
-static inline s32 Actor_IsTouching(f32 gap) {
-    return gap <= 0.0f;
-}
-
 s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
     Vec *a_end[4];
     Vec *b_end[4];
@@ -843,10 +839,6 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
         }
         Combat_ProcessHit(attacker, attack, best_target, (u8)best_part);
     }
-}
-
-static inline ActorPart *Combat_GetBonePart(Actor *actor, u8 bone) {
-    return Enemy_GetPart(actor, actor->collider_parts[bone + 0x18]);
 }
 
 void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,

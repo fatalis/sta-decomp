@@ -546,17 +546,6 @@ s32 Coll_CapsuleVsRay(CollSegment *capsule, Vec *ray_start, Vec *ray_dir, Vec *o
     return 1;
 }
 
-static inline f32 fmax(f32 a, f32 b) {
-    return (a <= b) ? b : a;
-}
-
-static inline f32 fmax2(f32 a, f32 b) {
-    if (a <= b) {
-        return b;
-    }
-    return a;
-}
-
 void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleEnd *a_end,
         CollCapsuleEnd *b_start, CollCapsuleEnd *b_end, f32 min_dot) {
     CollClosestPoints closest;

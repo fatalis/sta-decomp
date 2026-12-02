@@ -2,10 +2,6 @@
 #include "game/player.h"
 #include "game/effect.h"
 
-static inline FxEmitter *Fx_GetEmitterInline(FxInstance **inst, u16 *node) {
-    return (*inst)->emitters[*node];
-}
-
 static inline u32 Fx_ColorByte(f32 x, s32 shift) {
     x = 255.0f * x / 255.0f;
     return (u32)x << shift;
@@ -67,11 +63,6 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     f32 period;
     s32 hit;
     s32 proc_moves;
-    u16 cols;
-    u16 rows;
-    u16 col;
-    u16 row;
-    s32 n;
     f32 ang;
     f32 scale;
     s32 child;
@@ -79,9 +70,6 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     u32 byte;
     u8 anim;
     s32 tex_anim;
-    u16 tw;
-    u16 th;
-    u16 nf;
 
     emitter = part->inst->emitters[part->node];
     inst = *(FxInstance *volatile *)&part->inst;

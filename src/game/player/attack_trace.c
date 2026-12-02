@@ -15,20 +15,6 @@ static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
     return (*inst)->emitters[*node];
 }
 
-static inline u8 Attack_MapMaskInline(FxParticle *o) {
-    u8 kinds = 0;
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        FxHitRule *rule = Attack_GetHitRules(o) + i;
-
-        if (rule->flags) {
-            kinds |= Attack_GetCollFlags(rule);
-        }
-    }
-    return kinds;
-}
-
 s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     s32 ret;
     CollSegment ray;

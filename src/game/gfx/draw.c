@@ -304,7 +304,6 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
     Vec ring2_pt;
     s32 i;
     s32 j;
-    s32 k;
     f32 angle;
     f32 angle2;
     s32 blend;

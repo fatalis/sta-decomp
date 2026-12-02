@@ -262,10 +262,6 @@ static inline void Fx_InterpCurve(f32 *out, FxCurve *curve, f32 *keys, f32 *pt, 
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 loop, f32 len) {
     f32 noise_out;
     Noise noise;
-    FxKey *lo;
-    FxKey *hi;
-    FxKey *prev;
-    s32 n;
     s32 mod_idx;
     FxMod *mod;
     u8 seed;

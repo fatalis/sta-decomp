@@ -379,7 +379,6 @@ void Player_FillMagicGauge(ActorCtl *ctl) {
     s16 ring_id;
     s16 unused1;
     u16 unused2;
-    f32 x, y, z;
 
     stats = ctl->stats;
     pd = PlayerData_Get();

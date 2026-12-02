@@ -660,8 +660,6 @@ static inline void Gfx_InitLayerChain(u32 *p) {
 void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     u32 buf = (u32)buf_in;
     u32 size = (u32)size_in;
-    s32 i;
-    u32 *p;
     sceDmaChan *ch;
 
     gs_pkt.buf = buf;

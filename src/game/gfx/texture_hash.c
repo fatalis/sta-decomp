@@ -180,7 +180,6 @@ void Tex_ReleaseList(MemPoolBlock *file) {
 
 static inline s32 Tex_TableOffsetB(s32 *data) {
     StamChunk *chunk;
-    s8 *p;
 
     if (*data == (tex_magic_ttix[0] | (tex_magic_ttix[1] << 8) | (tex_magic_ttix[2] << 16) |
                          (tex_magic_ttix[3] << 24))) {

@@ -1318,9 +1318,6 @@ static inline u32 Menu_PackPair(u32 lo, u32 hi) {
 }
 
 u32 Menu_PackStatValue(s32 id, u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff) {
-    u32 t;
-    u16 lo, hi;
-
     switch (id) {
     case 3001:
         return Menu_PackPair(Menu_StatAt(stats, 0), Menu_StatAt(stats_diff, 0));

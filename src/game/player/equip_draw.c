@@ -194,24 +194,6 @@ void Equip_Open(MenuEvent *ev) {
     }
 }
 
-static inline void Equip_OpenListInlineB(void) {
-    UiAnimDraw draw;
-    UiAnimList list;
-
-    draw = equip_list_draw;
-    list.lookup = DbItem_GetName;
-    list.pos = -3.0f;
-    list.place = EquipProc_Pos;
-    list.elem_of = 0;
-    list.step = 0;
-    list.keys = (s32 *)equip_menu_items;
-    list.count = equip_menu_item_count;
-    UiAnim_Set(equip_menu_slot, &draw, &list);
-    UiAnim_SetVisible(equip_menu_slot, 1, 1);
-    equip_menu_place_mode = 2;
-    UiAnim_SetTarget(equip_menu_slot, 1, equip_menu.cursor);
-}
-
 static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
     UiAnim_SetVisible(equip_menu_slot, visible, 1);
     if (equip_menu.list_open) {

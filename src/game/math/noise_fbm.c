@@ -12,10 +12,7 @@ f32 noise_fbm_weights[0xc];
 f32 Noise_Fbm(f32 x, f32 h, f32 lacunarity, f32 octaves) {
     f32 freq;
     s32 i;
-    f32 *w;
     f32 sum;
-    s32 j;
-    f32 *q;
 
     if (noise_fbm_first != 0 || h != noise_fbm_h) {
         noise_fbm_norm = 0.0f;
