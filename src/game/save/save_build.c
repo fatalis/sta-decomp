@@ -36,7 +36,7 @@ void Save_InitNewGamePlus(void) {
     save_data->player.summary.new_game_plus = 1;
     save_data->player.summary.location = 10;
     for (i = 0x1F; i <= 0x31; i++) {
-        memset(&pd->inventory[i], 0, 4);
+        memset(&pd->inventory[i], 0, sizeof(pd->inventory[i]));
         memset(Inventory_GetSlotInline(i), 0, sizeof(StockEntry));
     }
     for (i = 3; i <= 0xB; i++) {

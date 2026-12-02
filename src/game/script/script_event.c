@@ -109,9 +109,9 @@ void Script_InitContext(ScriptMgr **mgr_ref, MemPoolBlock *file, s32 start, u32 
     mgr->count = count;
     mgr->file = file;
     mgr->start = start;
-    memset(mgr->globals, 0, 0x200);
-    memset(mgr->label_cache, 0, 0x80);
+    memset(mgr->globals, 0, sizeof(mgr->globals));
+    memset(mgr->label_cache, 0, sizeof(mgr->label_cache));
     for (i = 0; i < count; i++) {
-        memset(&mgr->slots[i], 0, 0x258);
+        memset(&mgr->slots[i], 0, sizeof(mgr->slots[i]));
     }
 }

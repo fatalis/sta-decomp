@@ -14,7 +14,7 @@ static inline void Input_Clear(InputPort *state) {
         state->right_y = 0.0f;
         state->left_x = 0.0f;
         state->left_y = 0.0f;
-        memset(state->pressure, 0, 0x30);
+        memset(state->pressure, 0, sizeof(state->pressure));
     }
 }
 

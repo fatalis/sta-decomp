@@ -452,7 +452,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
     } else if (ev->buttons & 0x2000) {
         if (soul_pot_left == 0) {
             Player_AddBaseStats(soul_pot_points);
-            memset(soul_pot_points, 0, 0x10);
+            memset(soul_pot_points, 0, sizeof(soul_pot_points));
             Player_RecalcStats(3);
             Player_SetupGauges(1);
             item_menu.delay = 15.0f;
@@ -492,7 +492,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
                 item_menu.flags.f.b0 = 0;
                 item_menu.state = 2;
                 item_menu_mode = 1;
-                memset(soul_pot_points, 0, 0x10);
+                memset(soul_pot_points, 0, sizeof(soul_pot_points));
                 if (item_menu_items[item_menu.cursor] == 0x50) {
                     soul_pot_left = 0x14;
                     soul_pot_total = 0x14;

@@ -200,9 +200,9 @@ MapObjArea **Map_AllocAreaBuf(s32 area_id) {
 
     Map_GetFileSizeInline(area_id, &size);
     map_alloc_area_id = area_id;
-    handle = Pool_Alloc(map_area_pool, 0x1E0);
+    handle = Pool_Alloc(map_area_pool, sizeof(MapObjArea));
     area = *handle;
-    memset(area, 0, 0x1E0);
+    memset(area, 0, sizeof(*area));
     area->file = Pool_Alloc(map_area_pool, size);
     area->id = area_id;
     return handle;

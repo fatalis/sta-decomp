@@ -1217,7 +1217,7 @@ static s32 MovieAudio_Create(MovieAudioDec *adec, s32 data, s32 size, s32 iop_si
     if (adec->iop_zero < 0) {
         return 0;
     }
-    memset(movie_zero_block, 0, 0x800);
+    memset(movie_zero_block, 0, sizeof(movie_zero_block));
     value = adec->iop_zero;
     dma.src = (u32)movie_zero_block;
     dma.dest = value;
@@ -1704,6 +1704,6 @@ s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 vo
     movie_fade.alpha = 0;
     movie_fade.frames = 0;
     movie_fade.start_frame = 0;
-    memset(movie_fade.colour_regs, 0, 0x28);
+    memset(movie_fade.colour_regs, 0, sizeof(movie_fade.colour_regs));
     return 0;
 }

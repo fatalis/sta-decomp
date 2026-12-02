@@ -522,9 +522,9 @@ static void ItemObj_ClearTables(void) {
     u32 i;
 
     memset((void *)&item_spawn_lists, 0, sizeof(ItemSpawnLists));
-    memset(item_objs_map, 0, 0x6800);
-    memset(item_objs_dropped, 0, 0x1A00);
-    memset(item_object_spawn_bss_004AC630, 0, 0x340);
+    memset(item_objs_map, 0, sizeof(item_objs_map));
+    memset(item_objs_dropped, 0, sizeof(item_objs_dropped));
+    memset(item_object_spawn_bss_004AC630, 0, sizeof(item_object_spawn_bss_004AC630));
     for (i = 0; i < 64; i++) {
         ItemObj_InitSlot(&item_objs_map[0][i], 0);
         ItemObj_InitSlot(&item_objs_map[1][i], 0);

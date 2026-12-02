@@ -491,7 +491,7 @@ s32 Player_CheckInWater(Actor *actor) {
     sceVu0CopyVector(&seg[1], &ctl->pos);
     seg[1].w = 1.0f;
     seg[0].y = -29000.0f;
-    memset(&coll_hit, 0, 0x40);
+    memset(&coll_hit, 0, sizeof(coll_hit));
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0 && **area_it != 0 &&
                 MapColl_CapsuleCastAll(**area_it, &coll_hit, seg, 0x80, 1)) {
@@ -529,7 +529,7 @@ s32 Player_CheckCeiling(Actor *actor) {
     ray[1].w = 1.0f;
     ray[0].y = ctl->base->prev_pos.y;
     ray[1].y += 220.0f;
-    memset(&coll_hit, 0, 0x40);
+    memset(&coll_hit, 0, sizeof(coll_hit));
     for (i = 0, area_it2 = map_areas; i < 2; i++, area_it2++) {
         if (*area_it2 != 0 && **area_it2 != 0 &&
                 MapColl_CapsuleCastAll(**area_it2, &coll_hit, ray, 8, 1) != 0) {
@@ -1089,7 +1089,7 @@ void Player_CastSpell(Actor *actor) {
                 mtx.m[3].w = 1.0f;
                 Sfx_SetTransform(ctl->spell_sfx, &mtx);
                 Sfx_SetOwner(ctl->spell_sfx, actor);
-                memset(&attack, 0, 0x40);
+                memset(&attack, 0, sizeof(attack));
                 attack.hit.damage[0] = ctl->attack[0] / items[ring].armour_ex.unk_57;
                 attack.hit.damage[1] = ctl->attack[1] / items[ring].armour_ex.unk_57;
                 attack.hit.damage[2] = ctl->attack[2] / items[ring].armour_ex.unk_57;
@@ -1250,7 +1250,7 @@ go:
         } else if (!ctl->pickup_put_back) {
             if (target->pool == 0 && (map_item_id = target->map_item_id) != 0 &&
                     player_map_area != NULL && *player_map_area != NULL) {
-                memset(&msg, 0, 0x30);
+                memset(&msg, 0, sizeof(msg));
                 msg.type = 5;
                 msg.a = map_item_id;
                 msg.b = (*player_map_area)->id;
@@ -1418,7 +1418,7 @@ static s32 Player_CheckFrontWall(void) {
     Seg_Init(&ray, bottom, top, 50.0f);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0 && **area_it != 0) {
-            memset(&coll_hit, 0, 0x40);
+            memset(&coll_hit, 0, sizeof(coll_hit));
             MapColl_QueryHit(**area_it, &coll_hit, &ray, 2, -2);
             if (coll_hit.group_counts != 0) {
                 type = coll_hit.vertex->type;
@@ -1456,7 +1456,7 @@ static s32 Player_CheckLedge(void) {
     sceVu0ScaleVector(&seg[1], &seg[1], 650.0f);
     sceVu0AddVector(&seg[1], &seg[1], &ctl->body->pos);
     sceVu0CopyVector(&seg[0], &ctl->body->pos);
-    memset(&hit, 0, 0x40);
+    memset(&hit, 0, sizeof(hit));
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0 && **area_it != 0) {
             MapColl_CapsuleCastAll(**area_it, &hit, seg, 2, 0);
@@ -1604,7 +1604,7 @@ static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
                     Sfx_SetOwner(sfx, actor);
                     ctl2 = Player_GetCtlInline();
                     if (ctl2 != 0) {
-                        memset(&attack, 0, 0x40);
+                        memset(&attack, 0, sizeof(attack));
                         Player_CalcAttack(&attack, attack.hit.inflict, ctl2->attack_kind);
                         attack.kind = Equip_GetMainDamageType(
                                 Equip_GetSlotItem(ctl2->status->flags.b & 1));
@@ -2469,7 +2469,7 @@ void PlayerProc_Collide(Actor *actor) {
     if (player_map_area == map_areas[1]) {
         player_area_slot = 1;
     }
-    memset(&ctl->probe_hit, 0, 0x40);
+    memset(&ctl->probe_hit, 0, sizeof(ctl->probe_hit));
     close = 0;
     sceVu0SubVector(&dir, &ctl->pos, &ctl->body->prev_pos);
     sceVu0Normalize(&dir, &dir);
@@ -2530,7 +2530,7 @@ void PlayerProc_Collide(Actor *actor) {
         ctl->ground_ray.start[1] = ctl->ground_ray.start[1] - 80.0f;
         ctl->ground_ray.end[1] = ctl->ground_ray.end[1] + 223.0f;
     }
-    memset(&ctl->ground_hit, 0, 0x40);
+    memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
             MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, ctl->ground_ray.start, 4, 0);
@@ -3413,7 +3413,7 @@ void Player_InitAttack(Attack *attack) {
         }
     }
     if (ctl != 0) {
-        memset(attack, 0, 0x40);
+        memset(attack, 0, sizeof(*attack));
         Player_CalcAttack(attack, attack->hit.inflict, ctl->attack_kind);
         attack->kind = Equip_GetMainDamageType(Equip_GetSlotItem(ctl->status->flags.b & 1));
     }

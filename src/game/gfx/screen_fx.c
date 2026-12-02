@@ -263,7 +263,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *blur) {
     f32 rad;
 
     if (blur->copies) {
-        memset(&rect, 0, 0x50);
+        memset(&rect, 0, sizeof(rect));
         rect.gouraud = 1;
         rect.textured = 1;
         rect.blend = 1;
@@ -403,7 +403,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
     GsPkt_SetReg(6, (u64)(fbp >> 8) | 0x68028000 | ((u64)2 << 32));
     GsPkt_SetReg(0x14, 0);
     GsPkt_Flush();
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     rect.gouraud = 1;
     rect.textured = 1;
     rect.blend = 1;
@@ -468,7 +468,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(0x22, 3);
     GsPkt_Flush();
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     rect.color = 0xFF808080;
     if (dx <= 0) {
         rect.x0 = 0x6C00;
@@ -530,7 +530,7 @@ void ScreenFx_DrawColorFilter(f32 *color) {
     GsPkt_SetReg(0x42, 0x44);
     GsPkt_SetReg(0x40, 0x2800000 | ((u64)0x1C00000 << 32));
     GsPkt_Flush();
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     rect.gouraud = 1;
     rect.textured = 0;
     rect.blend = 1;

@@ -68,7 +68,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         sceVu0ApplyMatrix(local, &mtx, local);
         sceVu0CopyVector(&ray[0], ctl->body);
         sceVu0AddVector(&ray[1], ctl->body, local);
-        memset(&hit, 0, 0x40);
+        memset(&hit, 0, sizeof(hit));
         if (MapColl_CapsuleCast(area, &hit, ray, idx, 6, 1)) {
             return 1;
         }

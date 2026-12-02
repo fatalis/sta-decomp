@@ -84,7 +84,7 @@ static void Attack_ApplyHit(
         attack = &inst->attack;
     } else {
         type = EnemyType_Get(e->args[arg_idx]);
-        memset(&local_attack, 0, 0x40);
+        memset(&local_attack, 0, sizeof(local_attack));
         attack = &local_attack;
         local_attack.hit.head = type->hit.head;
         local_attack.hit.tail = type->hit.tail;

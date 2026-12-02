@@ -133,7 +133,7 @@ static inline void Script_FetchArgs(
         Script_FetchOperand(mgr, slot, slot->pcp, &cmd->args[i]);
         slot->pc += 8;
     }
-    memset(cmd->x84, 0, 0x10);
+    memset(cmd->x84, 0, sizeof(cmd->x84));
 }
 
 s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {

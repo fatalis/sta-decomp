@@ -75,7 +75,7 @@ void TexAnim_DrawFrame(TexAnim *anim, s32 layer, TexAnimFrame *frame, TexAnimLay
     u64 pabe;
 
     pabe = frame->pabe;
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     rect.gouraud = 1;
     rect.textured = 1;
     alpha = (u64)frame->alpha.a | ((u64)frame->alpha.b << 2) | ((u64)frame->alpha.c << 4) |

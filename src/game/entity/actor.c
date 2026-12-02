@@ -629,7 +629,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
                 sceVu0ScaleVector(seg.p, &segment, fraction);
                 sceVu0AddVector(seg.p, seg.p, starts[0]);
                 seg.p[3] = ends[0]->w;
-                memset(&coll_hit, 0, 0x40);
+                memset(&coll_hit, 0, sizeof(coll_hit));
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
@@ -648,7 +648,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
             }
         } else {
             sceVu0CopyVector(seg.p, ends[0]);
-            memset(&coll_hit, 0, 0x40);
+            memset(&coll_hit, 0, sizeof(coll_hit));
             if (map_areas[0]) {
                 Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
             }
@@ -1282,7 +1282,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                 seg.p[1] -= 100.0f;
                 w_ptr = &seg.p[3];
                 *w_ptr = 100.0f;
-                memset(&coll_hit, 0, 0x40);
+                memset(&coll_hit, 0, sizeof(coll_hit));
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
@@ -1349,7 +1349,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
         }
     }
     ctl->ground_ray.end[1] += 1000.0f;
-    memset(&ctl->ground_hit, 0, 0x40);
+    memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     if (map_areas[0] != NULL) {
         Enemy_RaycastMapC(*map_areas[0], &ctl->ground_hit, &ctl->ground_ray, 4, flags);
     }

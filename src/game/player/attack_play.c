@@ -72,7 +72,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
         if ((type_id = ev->id) != 0) {
             type = EnemyType_Get((u16)type_id);
             if (type != 0) {
-                memset(&attack, 0, 0x40);
+                memset(&attack, 0, sizeof(attack));
                 attack.hit.head = type->hit.head;
                 attack.hit.tail = type->hit.tail;
                 attack.flags = type->flags;

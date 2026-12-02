@@ -1293,7 +1293,7 @@ void Enemy_PlaceOtherInFront(
                 line.start[3] = 1.0f;
                 sceVu0CopyVector(line.end, &pos);
                 line.end[3] = 1.0f;
-                memset(&hit, 0, 0x40);
+                memset(&hit, 0, sizeof(hit));
                 if (map_areas[0] != NULL) {
                     Enemy_RaycastMapC(*map_areas[0], &hit, &line, 6, 3);
                 }
@@ -1535,7 +1535,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
     seg.start[3] = 1.0f;
     sceVu0CopyVector(seg.end, &Player_GetBody()->pos);
     seg.end[3] = 1.0f;
-    memset(&hit, 0, 0x40);
+    memset(&hit, 0, sizeof(hit));
     if (map_areas[0]) {
         Enemy_RaycastMapB(*map_areas[0], &hit, &seg, 6, 7);
     }

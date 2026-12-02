@@ -425,7 +425,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
 
     pd = PlayerData_Get();
     equip = *(Ids *)pd->equip;
-    memset(entries, 0, 0x28);
+    memset(entries, 0, sizeof(entries));
     if (slot >= 0) {
         Equip_Assign(equip.v, slot, item_id);
     }

@@ -162,7 +162,7 @@ void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
         pd->inventory[item_id].count = 99;
     }
     if (pd->inventory[item_id].count == 0) {
-        memset(&pd->inventory[item_id], 0, 4);
+        memset(&pd->inventory[item_id], 0, sizeof(pd->inventory[item_id]));
         pd->inventory[item_id].durability = 0;
         pd->inventory[item_id].wear = 0;
         if (items[item_id].category != 0) {

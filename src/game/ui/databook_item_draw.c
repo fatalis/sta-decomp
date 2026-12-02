@@ -103,8 +103,8 @@ void DbItem_DrawStats(f32 angle) {
     if (found != 0) {
         Menu_DrawStatRing(angle, stats, damage, stats_diff, damage_diff);
     } else {
-        memset(stats, -1, 0x10);
-        memset(damage, -1, 0x10);
+        memset(stats, -1, sizeof(stats));
+        memset(damage, -1, sizeof(damage));
         Menu_DrawStatRing(angle, stats, damage, NULL, NULL);
     }
     if (dbitem_page.state == 1) {
