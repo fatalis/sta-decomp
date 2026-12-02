@@ -209,7 +209,7 @@ void Snd_SetAllPortVolume(s32 volume) {
 }
 
 void Snd_SetSeVolume(s32 volume) {
-    snd_state.se_volume = volume & 0x7F;
+    snd_state.se_volume = volume & SE_VOLUME_MAX;
 }
 
 void Snd_SetBgmVolume(s32 volume) {
@@ -582,7 +582,7 @@ void Snd_Update(void) {
             Se_SetPortVolume(port, volume);
         }
 
-        snd_state.se_volume = 0x7F;
+        snd_state.se_volume = SE_VOLUME_MAX;
     }
 
     if (snd_state.effect_pending && !Se_GetFlag() && !snd_state.bgm_playing &&
@@ -778,7 +778,7 @@ s32 Snd_Init(void) {
     snd_state.port[3] = -1;
     snd_state.bank[3] = -1;
     snd_state.unk_1C = snd_state.unk_18 = 0;
-    snd_state.se_volume = 0x7F;
+    snd_state.se_volume = SE_VOLUME_MAX;
     snd_state.bgm_volume = 0x7F;
     snd_state.output_mode = 1;
     snd_state.spu_addr[0] = 0xD010;
@@ -807,7 +807,7 @@ s32 Snd_Init(void) {
         ch->state = 0;
         ch->looped = 0;
         ch->volume = 0x7F;
-        ch->base_volume = 0x7F;
+        ch->base_volume = SE_VOLUME_MAX;
         ch->pan = -0x100;
         ch->falloff = 5000.0f;
         ch->inner_radius = 800.0f;

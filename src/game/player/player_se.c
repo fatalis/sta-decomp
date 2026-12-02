@@ -59,7 +59,7 @@ void Player_UpdateStatusSounds(void) {
 
         hp = pd2->summary.hp;
         if (hp <= low_hp) {
-            vol = 0x7F - (hp << 6) / low_hp;
+            vol = SE_VOLUME_MAX - (hp << 6) / low_hp;
             if (frame_counter % (hp * 10 / low_hp + 20) == 0) {
                 Snd_PlaySe(SE_HEARTBEAT, vol);
                 Vibe_StartLarge(0.8f, 1.0f, 0.0f, 0.2f, 2.0f);
@@ -73,66 +73,66 @@ StatusSeInterval status_se_intervals = { .w = { 90, 45 } };
 s32 Player_PlayStatusSe(u32 status) {
     switch (status) {
     case 0:
-        return Snd_PlaySe(SE_STATUS_POISON, 0x7F);
+        return Snd_PlaySe(SE_STATUS_POISON, SE_VOLUME_MAX);
     case 1:
-        return Snd_PlaySe(SE_STATUS_PARALYZE, 0x7F);
+        return Snd_PlaySe(SE_STATUS_PARALYZE, SE_VOLUME_MAX);
     case 2:
-        return Snd_PlaySe(SE_STATUS_DARK, 0x7F);
+        return Snd_PlaySe(SE_STATUS_DARK, SE_VOLUME_MAX);
     case 3:
-        return Snd_PlaySe(SE_STATUS_GRAVITY, 0x7F);
+        return Snd_PlaySe(SE_STATUS_GRAVITY, SE_VOLUME_MAX);
     case 4:
-        return Snd_PlaySe(SE_STATUS_CURSE, 0x7F);
+        return Snd_PlaySe(SE_STATUS_CURSE, SE_VOLUME_MAX);
     case 5:
-        return Snd_PlaySe(SE_STATUS_SEAL, 0x7F);
+        return Snd_PlaySe(SE_STATUS_SEAL, SE_VOLUME_MAX);
     case 7:
-        return Snd_PlaySe(SE_STATUS_7, 0x7F);
+        return Snd_PlaySe(SE_STATUS_7, SE_VOLUME_MAX);
     default:
         return -1;
     }
 }
 
 void Player_PlayHurtSe(s32 unused0) {
-    Snd_PlaySe(SE_PLAYER_HURT, 0x7F);
+    Snd_PlaySe(SE_PLAYER_HURT, SE_VOLUME_MAX);
 }
 
 void Player_PlayFallSe(void) {
-    Snd_PlaySe(SE_PLAYER_FALL, 0x7F);
+    Snd_PlaySe(SE_PLAYER_FALL, SE_VOLUME_MAX);
 }
 
 s32 Player_PlayLandingSe(s32 surface) {
     switch (surface) {
     case 0:
-        return Snd_PlaySe(SE_LAND_0, 0x7F);
+        return Snd_PlaySe(SE_LAND_0, SE_VOLUME_MAX);
     case 1:
-        return Snd_PlaySe(SE_LAND_1, 0x7F);
+        return Snd_PlaySe(SE_LAND_1, SE_VOLUME_MAX);
     case 2:
-        return Snd_PlaySe(SE_LAND_2, 0x7F);
+        return Snd_PlaySe(SE_LAND_2, SE_VOLUME_MAX);
     case 3:
-        return Snd_PlaySe(SE_LAND_3, 0x7F);
+        return Snd_PlaySe(SE_LAND_3, SE_VOLUME_MAX);
     case 4:
-        return Snd_PlaySe(SE_LAND_4, 0x7F);
+        return Snd_PlaySe(SE_LAND_4, SE_VOLUME_MAX);
     case 5:
-        return Snd_PlaySe(SE_LAND_5, 0x7F);
+        return Snd_PlaySe(SE_LAND_5, SE_VOLUME_MAX);
     case 6:
-        return Snd_PlaySe(SE_LAND_6, 0x7F);
+        return Snd_PlaySe(SE_LAND_6, SE_VOLUME_MAX);
     case 7:
-        return Snd_PlaySe(SE_LAND_7, 0x7F);
+        return Snd_PlaySe(SE_LAND_7, SE_VOLUME_MAX);
     case 8:
-        return Snd_PlaySe(SE_LAND_8, 0x7F);
+        return Snd_PlaySe(SE_LAND_8, SE_VOLUME_MAX);
     case 9:
-        return Snd_PlaySe(SE_LAND_9, 0x7F);
+        return Snd_PlaySe(SE_LAND_9, SE_VOLUME_MAX);
     case 10:
-        return Snd_PlaySe(SE_LAND_10, 0x7F);
+        return Snd_PlaySe(SE_LAND_10, SE_VOLUME_MAX);
     case 11:
-        return Snd_PlaySe(SE_LAND_11, 0x7F);
+        return Snd_PlaySe(SE_LAND_11, SE_VOLUME_MAX);
     case 12:
-        return Snd_PlaySe(SE_LAND_0, 0x7F);
+        return Snd_PlaySe(SE_LAND_0, SE_VOLUME_MAX);
     case 13:
-        return Snd_PlaySe(SE_LAND_2, 0x7F);
+        return Snd_PlaySe(SE_LAND_2, SE_VOLUME_MAX);
     case 14:
-        return Snd_PlaySe(SE_LAND_14, 0x7F);
+        return Snd_PlaySe(SE_LAND_14, SE_VOLUME_MAX);
     case 16:
-        return Snd_PlaySe(SE_PLAYER_LAND_WATER, 0x7F);
+        return Snd_PlaySe(SE_PLAYER_LAND_WATER, SE_VOLUME_MAX);
     default:
         return -1;
     }
@@ -181,19 +181,19 @@ s32 Player_PlayFootstepSe(u32 surface, s32 loud) {
 }
 
 void Player_PlayReloadSe(void) {
-    Snd_PlaySe(SE_RELOAD, 0x7F);
+    Snd_PlaySe(SE_RELOAD, SE_VOLUME_MAX);
 }
 
 s32 Player_PlayHitObjectSe(s32 attack_kind, s32 material) {
     switch (attack_kind) {
     case 1:
-        return Snd_PlaySe(material + SE_HIT_OBJECT, 0x7F);
+        return Snd_PlaySe(material + SE_HIT_OBJECT, SE_VOLUME_MAX);
     case 2:
-        return Snd_PlaySe(material + SE_HIT_OBJECT, 0x7F);
+        return Snd_PlaySe(material + SE_HIT_OBJECT, SE_VOLUME_MAX);
     case 3:
-        return Snd_PlaySe(material + SE_HIT_OBJECT, 0x7F);
+        return Snd_PlaySe(material + SE_HIT_OBJECT, SE_VOLUME_MAX);
     case 4:
-        return Snd_PlaySe(material + SE_HIT_OBJECT, 0x7F);
+        return Snd_PlaySe(material + SE_HIT_OBJECT, SE_VOLUME_MAX);
     default:
         return -1;
     }
@@ -202,51 +202,51 @@ s32 Player_PlayHitObjectSe(s32 attack_kind, s32 material) {
 s32 Player_PlayHitEnemySe(s32 attack_kind, s32 material) {
     switch (attack_kind) {
     case 1:
-        return Snd_PlaySe((material * 4) + SE_HIT_ENEMY, 0x7F);
+        return Snd_PlaySe((material * 4) + SE_HIT_ENEMY, SE_VOLUME_MAX);
     case 2:
-        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 3), 0x7F);
+        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 3), SE_VOLUME_MAX);
     case 3:
-        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 1), 0x7F);
+        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 1), SE_VOLUME_MAX);
     case 4:
-        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 2), 0x7F);
+        return Snd_PlaySe((material * 4) + (SE_HIT_ENEMY + 2), SE_VOLUME_MAX);
     default:
         return -1;
     }
 }
 
 void Player_PlayGunshotSe(void) {
-    Snd_PlaySe(SE_GUNSHOT, 0x7F);
+    Snd_PlaySe(SE_GUNSHOT, SE_VOLUME_MAX);
 }
 
 void Player_PlayBowReleaseSe(void) {
-    Snd_PlaySe(SE_BOW_RELEASE, 0x7F);
+    Snd_PlaySe(SE_BOW_RELEASE, SE_VOLUME_MAX);
 }
 
 s32 Player_PlayMeleeSwingSe(s32 kind) {
     switch (kind) {
     case 1:
-        return Snd_PlaySe(SE_SWING_1, 0x7F);
+        return Snd_PlaySe(SE_SWING_1, SE_VOLUME_MAX);
     case 2:
-        return Snd_PlaySe(SE_SWING_2, 0x7F);
+        return Snd_PlaySe(SE_SWING_2, SE_VOLUME_MAX);
     case 3:
-        return Snd_PlaySe(SE_SWING_3, 0x7F);
+        return Snd_PlaySe(SE_SWING_3, SE_VOLUME_MAX);
     case 4:
-        return Snd_PlaySe(SE_SWING_4, 0x7F);
+        return Snd_PlaySe(SE_SWING_4, SE_VOLUME_MAX);
     default:
         return -1;
     }
 }
 
 void Player_PlayRaiseGunSe(void) {
-    Snd_PlaySe(SE_WEAPON_RAISE, 0x7F);
+    Snd_PlaySe(SE_WEAPON_RAISE, SE_VOLUME_MAX);
 }
 
 void Player_PlayDrawBowSe(void) {
-    Snd_PlaySe(SE_WEAPON_RAISE, 0x7F);
+    Snd_PlaySe(SE_WEAPON_RAISE, SE_VOLUME_MAX);
 }
 
 void Player_PlayNullSe(void) {
-    Snd_PlaySe(SE_NONE, 0x7F);
+    Snd_PlaySe(SE_NONE, SE_VOLUME_MAX);
 }
 
 s8 Player_StepGiveItem(void) {

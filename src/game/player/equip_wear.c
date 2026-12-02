@@ -24,7 +24,7 @@ void Equip_WearRing(u32 concentration) {
     if (ring > 0) {
         if (Equip_AddWear(
                     ring, (1.0f - 0.0007f * u2f(concentration)) * u2f(items[ring].cast_wear))) {
-            Snd_PlaySe(SE_EQUIP_BREAK, 0x7F);
+            Snd_PlaySe(SE_EQUIP_BREAK, SE_VOLUME_MAX);
         }
 
         for (slot = 0; slot <= 6; slot++) {
@@ -52,7 +52,7 @@ void Equip_WearActiveWeapon(void) {
     InventoryEntry *entry;
 
     if (Equip_AddWear(Equip_SlotItemInline(PlayerData_Get()->flags.b & 1), 1)) {
-        Snd_PlaySe(SE_EQUIP_BREAK, 0x7F);
+        Snd_PlaySe(SE_EQUIP_BREAK, SE_VOLUME_MAX);
     }
 
     for (slot = 0; slot <= 6; slot++) {
@@ -81,7 +81,7 @@ void Equip_WearWeaponOnHit(s32 wear, s32 material) {
 
     wear *= factor;
     if (Equip_AddWear(Equip_SlotItemInline(pd->flags.b & 1), wear)) {
-        Snd_PlaySe(SE_EQUIP_BREAK, 0x7F);
+        Snd_PlaySe(SE_EQUIP_BREAK, SE_VOLUME_MAX);
     }
 
     for (slot = 0; slot <= 6; slot++) {
@@ -171,7 +171,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
     }
 
     if (broken) {
-        Snd_PlaySe(SE_EQUIP_BREAK, 0x7F);
+        Snd_PlaySe(SE_EQUIP_BREAK, SE_VOLUME_MAX);
     }
 }
 

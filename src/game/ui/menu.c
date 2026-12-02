@@ -579,7 +579,7 @@ void Menu_Open(u8 menu) {
     menu_event.menu = menu;
     menu_event.menu_arg = 0;
     menu_event.event = 0x1F;
-    menu_event.se_volume = 0x7F;
+    menu_event.se_volume = SE_VOLUME_MAX;
     menu_event.request = 0;
     menu_event.help = 0;
     menu_event.unk_14.w = 0;

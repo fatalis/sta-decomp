@@ -18,6 +18,9 @@ extern SndSeDef snd_se_defs[0x2800];
      bows and guns), 0x940 (the 15 bows), 0x91B and 0x94A (the 29 guns).
    Names come from the code that plays them; an id is silent while no loaded bank has it.
    Menu buttons: 0x2000 is circle (confirm), 0x4000 cross (back). */
+/* The loudest sound effect volume: se.c clamps to it, Snd_SetSeVolume masks with it. */
+#define SE_VOLUME_MAX 0x7F
+
 typedef enum SeId {
     /* se_menu */
     SE_MENU_OPEN = 0x64, /* the HUD opens the shop */

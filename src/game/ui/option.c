@@ -325,7 +325,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
             Snd_SetSeVolume(volume);
             Snd_QueuePortVolume();
         } else {
-            Snd_SetSeVolume(0x7F);
+            Snd_SetSeVolume(SE_VOLUME_MAX);
         }
     } else if (buttons & 0x4000) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
@@ -771,7 +771,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
                 Snd_SetSeVolume(v);
                 Snd_QueuePortVolume();
             } else {
-                Snd_SetSeVolume(0x7F);
+                Snd_SetSeVolume(SE_VOLUME_MAX);
             }
 
             return;

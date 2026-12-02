@@ -156,8 +156,8 @@ static void Se_CalcVoiceParam(s32 *out_a, s32 *out_b, s32 volume, s32 pan, s32 l
     s16 (*cos_fn)(s32);
     s16 (*sin_fn)(s32);
 
-    if (volume > 127) {
-        volume = 127;
+    if (volume > SE_VOLUME_MAX) {
+        volume = SE_VOLUME_MAX;
     }
 
     if (volume < 0) {
