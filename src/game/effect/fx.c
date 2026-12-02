@@ -199,7 +199,7 @@ void LightTex_ReleaseVram(void) {
 }
 
 void LightTex_BeginFrame(void) {
-    ((s32 *)&light_tex_cache)[gs_dbuff_index] = 0;
+    light_tex_cache.count[gs_dbuff_index] = 0;
     light_tex_bound = 0;
     light_tex_calls = 0;
     light_tex_vram = Tex_Resident(4, 0, 0);

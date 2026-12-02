@@ -169,7 +169,7 @@ Attack *Enemy_GetAttacks(Actor *actor) {
 }
 
 u8 Enemy_GetHpVariance(Actor *actor) {
-    return actor->def->unk_2[4];
+    return actor->def->hp_variance;
 }
 
 f32 Enemy_GetMotionLength(Actor *actor, s32 motion) {

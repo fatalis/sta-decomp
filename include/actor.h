@@ -299,7 +299,10 @@ typedef struct {
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
     u16 max_hp;
-    u8 unk_2[8];
+    u8 unk_2[2];
+    u16 unk_4;
+    u8 hp_variance; /* Enemy_GetHpVariance */
+    u8 unk_7[3];
     u16 radius; /* 0x00A */
     u8 material : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
     u8 unk_C_3 : 3;

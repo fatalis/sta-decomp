@@ -7,8 +7,6 @@
 #include "game/model.h"
 #include "game/entity.h"
 
-extern Actor *player_actor;
-
 static inline MdlFrame *Sfx_PrimFrameInline(FxPrim *prim) {
     if (prim) {
         return Mdl_GetFrameData(prim->inst);
