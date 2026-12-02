@@ -126,7 +126,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         sceVu0CopyVector(&seg.p, &v160);
         seg.p.y -= u2f(a->def->height);
         seg.p.w = u2f(a->def->radius);
-        sceVu0CopyVector(&seg.d, &matrix_from_data_001F2140);
+        sceVu0CopyVector(&seg.d, &axis_y);
         seg.d.w = u2f(a->def->height);
         Seg_ClosestPoints((void *)(&res), (void *)(&ray), (void *)(&seg));
         if (res.s.hit) {

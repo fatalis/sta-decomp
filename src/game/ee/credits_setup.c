@@ -11,12 +11,11 @@ void Credits_Setup(void) {
     GsText_Init((s32)Credits_Alloc(a, 1), 1, 0x100);
     GsText_SetFlag(1);
     GsText_SetVram((s32)Credits_Alloc(b, 1), b);
-    GsText_SetFont(credits_load_bss_004BC2F0.fonts[0]);
+    GsText_SetFont(credits_state.fonts[0]);
     sceGsSyncPath(0, 0);
     for (i = 0; i < 3; i++) {
-        if (credits_load_bss_004BC2F0.tims[i]) {
-            Gs_UploadTim(credits_load_bss_004BC2F0.tims[i], &credits_load_bss_004BC2F0.tex0[i],
-                    &credits_load_bss_004BC2F0.tex1[i]);
+        if (credits_state.tims[i]) {
+            Gs_UploadTim(credits_state.tims[i], &credits_state.tex0[i], &credits_state.tex1[i]);
         }
     }
 }

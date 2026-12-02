@@ -84,7 +84,7 @@ typedef struct PadState {
     u8 open[2];
 } PadState;
 
-extern PadState pad_state_004B6900;
+extern PadState pad_state;
 
 s32 Pad_Read(PadPort *port, s32 port_no, s32 slot);
 void Pad_StepRepeat(PadPort *port);

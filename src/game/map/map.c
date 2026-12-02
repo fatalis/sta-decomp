@@ -48,7 +48,7 @@ static void Map_StreamUpdate(void) {
         Map_GetFile(map_bss_004B4B90.id, buf, &map_bss_004B4B90.size);
         map_bss_004B4B90.area = Map_AllocAreaBuf(map_bss_004B4B90.id);
         map_bss_004B4B90.copied = 0;
-        map_bss_004B4B90.task = Res_StartRead(buf, 0x100, load_buf_00270F40);
+        map_bss_004B4B90.task = Res_StartRead(buf, 0x100, load_buf);
         map_bss_004B4B90.copied = Res_LzDone(map_bss_004B4B90.task);
         map_bss_004B4B90.lz_started = 0;
         Task_FlushWrap(map_bss_004B4B90.task, 0);
@@ -63,11 +63,11 @@ static void Map_StreamUpdate(void) {
             off = q << 4;
             r = n - off;
             FlushCache(0);
-            Dma_SprCopy(((*map_bss_004B4B90.area)->file->addr + map_bss_004B4B90.copied),
-                    load_buf_00270F40, q);
+            Dma_SprCopy(
+                    ((*map_bss_004B4B90.area)->file->addr + map_bss_004B4B90.copied), load_buf, q);
             if (r > 0) {
                 memcpy(((*map_bss_004B4B90.area)->file->addr + map_bss_004B4B90.copied) + off,
-                        load_buf_00270F40 + off, r);
+                        load_buf + off, r);
             }
             map_bss_004B4B90.copied += n;
             Task_RemoveWrap(map_bss_004B4B90.task);

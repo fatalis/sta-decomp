@@ -81,10 +81,10 @@ typedef struct {
     s32 clip;
     s32 pad88[2];
 } GsTextPacket;
-/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c,
+/* *gs_text, the text renderer's packet state (src/game/ee/gs_text_*.c,
  * 0x138 bytes from GsText_Init). Units that reach the font or packet through
  * their own pointee types keep their own view. */
-/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c). */
+/* *gs_text, the text renderer's packet state (src/game/ee/gs_text_*.c). */
 typedef struct {
     union {
         u64 flags;
@@ -121,7 +121,7 @@ typedef struct {
     u16 *wide_buf;
 } GsTextState;
 extern s32 gs_text_alloc_sdata_00201E58;
-extern GsTextState *gs_text_00201E5C;
+extern GsTextState *gs_text;
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
  * line that does not advance the pen). */
@@ -131,7 +131,7 @@ typedef struct {
     s32 italic;
     s32 ruby;
 } GsTextAttr;
-/* *gs_text_style_00201E60, the text renderer's pen and style (0x90 bytes from GsText_Init). */
+/* *gs_text_style, the text renderer's pen and style (0x90 bytes from GsText_Init). */
 typedef struct {
     f32 line_x; /* where a new line starts */
     u8 pad04[0xC];
@@ -155,7 +155,7 @@ typedef struct {
     u16 escape_char;
     u8 pad82[0xE];
 } GsTextStyle;
-extern GsTextStyle *gs_text_style_00201E60;
+extern GsTextStyle *gs_text_style;
 void *GsText_Alloc(s32 size, s32 align);
 void GsText_Init(s32 arg0, u8 auto_flush, u16 wide_len);
 void GsText_ResetState(void);
@@ -303,7 +303,7 @@ typedef struct CreditsNode {
         } text;
     } u;
 } CreditsNode;
-/* credits_load_bss_004BC2F0, the credits player. */
+/* credits_state, the credits player. */
 typedef struct {
     f32 time;
     f32 step; /* added to time by each Credits_Step */
@@ -322,7 +322,7 @@ typedef struct {
     u32 speed; /* Credits_SetSpeed (0-8): the trail drawn behind the texts */
     u8 pad_7C[4];
 } CreditsState;
-extern CreditsState credits_load_bss_004BC2F0;
+extern CreditsState credits_state;
 extern u16 credits_cb_draw_text_sdata_00201E68[];
 typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
 extern CreditsEaseFunc credits_ease_funcs[6];
@@ -386,7 +386,7 @@ f32 Ease_In(CreditsKey *key, u32 time);
 f32 Ease_Linear(CreditsKey *key, u32 time);
 f32 Ease_Out(CreditsKey *key, u32 time);
 f32 Ease_Smooth(CreditsKey *key, u32 time);
-extern const u16 sjis_table81_001FE998[31][0xBD];
+extern const u16 sjis_table_81[31][0xBD];
 extern u16 sjis_table_e0_001F3AE0[11][0xBD];
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);

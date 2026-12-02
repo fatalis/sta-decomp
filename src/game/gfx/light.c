@@ -156,7 +156,7 @@ static f32 Light_CalcIntensity(Vec *origin, Light *l) {
     v60.w = 1.0f;
     sceVu0ApplyMatrix(&v60, light_bss_0030A290, &v60);
     sceVu0Normalize(&v50, &v60);
-    d = sceVu0InnerProduct(&v50, &matrix_from_data_001F2150);
+    d = sceVu0InnerProduct(&v50, &axis_z);
     d += k;
     if (d < 0.0f) {
         return 0.0f;

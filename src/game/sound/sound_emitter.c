@@ -268,8 +268,8 @@ void SndEmit_Init(void) {
         e->volume = 0;
         e->active = 0;
         e->type = 0;
-        sceVu0CopyVector(e->pos, &matrix_from_data_001F2160);
-        sceVu0CopyVector(e->unk_30, &matrix_from_data_001F2160);
+        sceVu0CopyVector(e->pos, &vec_origin);
+        sceVu0CopyVector(e->unk_30, &vec_origin);
         e++;
     }
 }
@@ -292,7 +292,7 @@ static void SndEmit_Update3D(SndEmitter *o) {
         g = o->radius + o->falloff;
         in = dist < g * g;
     } else {
-        sceVu0ApplyMatrix(e, snd_inv_view_matrix, &matrix_from_data_001F2160);
+        sceVu0ApplyMatrix(e, snd_inv_view_matrix, &vec_origin);
         d[0] = fabsf(o->pos[0] - e[0]);
         d[1] = fabsf(o->pos[1] - e[1]);
         d[2] = fabsf(o->pos[2] - e[2]);
@@ -696,7 +696,7 @@ void SndCh_Update3D(SndCh *s) {
     if (!(s->dir_power <= 0.0f)) {
         sceVu0Normalize(&a, &s->dir);
         sceVu0ApplyMatrix(&a, &sound_emitter_bss_002F16C0, &a);
-        f = sceVu0InnerProduct(&a, &matrix_from_data_001F2150);
+        f = sceVu0InnerProduct(&a, &axis_z);
         f = 1.0f - f;
         s->volume = s->volume * powf(0.5f * f, s->dir_power);
     }

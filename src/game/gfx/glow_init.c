@@ -15,5 +15,5 @@ void Glow_Init(void) {
     }
 }
 
-Glow glows_0030D9A0[0x100];
+Glow glows[0x100];
 GlowPool glow_init_bss_0030D180;

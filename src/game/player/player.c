@@ -478,8 +478,7 @@ void Player_UpdateArea(Actor *a) {
         v.y = 0.0f;
         v.z = 1.0f;
         v.w = 1.0f;
-        sceVu0RotMatrixX(
-                &mt, &matrix_from_data_001F2170, WRAP(-(PI * (f32)(u32)m->sys->unk_BE / 180.0f)));
+        sceVu0RotMatrixX(&mt, &mtx_identity, WRAP(-(PI * (f32)(u32)m->sys->unk_BE / 180.0f)));
         sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)m->sys->unk_C0 / 180.0f));
         sceVu0ApplyMatrix(&v, &mt, &v);
         sceVu0InterVector((Vec *)player_bss_004B4CE0, &v, (Vec *)player_bss_004B4CE0, f);
@@ -518,8 +517,7 @@ static inline void hit(ActorCtl *p, CollHit *r, MtxF *mp) {
     if (!p->unk_3A1.f.b7 && p->g7 > 10) {
         o = (void *)Sfx_Spawn(0x1DD, 0, 0, 0);
         if (o != 0) {
-            sceVu0RotMatrixY(
-                    mp, &matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
+            sceVu0RotMatrixY(mp, &mtx_identity, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
             sceVu0CopyVector((Vec *)mp->m[3], r->contact[0]);
             Sfx_SetTransform((s8 *)((s32)o), (s8 *)(mp));
             Player_PlayStepSe(0x10);
@@ -641,8 +639,7 @@ void Player_SpawnStepSfx(Actor *a0) {
             break;
         }
         if (s0 != 0) {
-            sceVu0RotMatrixY(
-                    m, (s8 *)&matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)s1->body) + 0x24)));
+            sceVu0RotMatrixY(m, (s8 *)&mtx_identity, WRAP(*(f32 *)(((s8 *)s1->body) + 0x24)));
             c = Player_GetCtl();
             if (c != 0) {
                 sceVu0CopyVector(m + 12, &c->pos);
@@ -1157,7 +1154,7 @@ void Player_FireWeapon(Actor *a) {
                 p->magic_gauge--;
                 p->magic_gauge_timer = 0;
                 p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
-                sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
+                sceVu0CopyMatrix(&m, &mtx_identity);
                 sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
                 sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
                 sceVu0CopyVector(&m.m[3], &p->body->pos.x);
@@ -1226,7 +1223,7 @@ void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n) {
     w[1] = 30.0f;
     sceVu0ApplyMatrix(w, m1, w);
     sceVu0AddVector(m1[3], m1[3], w);
-    sceVu0CopyMatrix(m2, (f32 *)&matrix_from_data_001F2170);
+    sceVu0CopyMatrix(m2, (f32 *)&mtx_identity);
     ItemObj_GetScale((Obj3D *)(a1), (Vec *)(v));
     m2[0][0] = v[0];
     m2[1][1] = v[1];
@@ -1261,7 +1258,7 @@ void Player_BlendHandMatrix(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
         sceVu0InterVector(v, b, c, t);
         v[3] = 1.0f;
         ItemObj_GetScale((Obj3D *)(a1), (Vec *)(s));
-        sceVu0CopyMatrix(m, (f32 *)&matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, (f32 *)&mtx_identity);
         m[0][0] = s[0];
         m[1][1] = s[1];
         m[2][2] = s[2];
@@ -1524,8 +1521,7 @@ static s32 Player_CheckLedge(void) {
     Vec d;
 
     p = Player_GetCtl();
-    sceVu0RotMatrixX(
-            &m, &matrix_from_data_001F2170, WRAP(p->unk_3A4 + WRAP(((Vec *)p->body)[3].x)));
+    sceVu0RotMatrixX(&m, &mtx_identity, WRAP(p->unk_3A4 + WRAP(((Vec *)p->body)[3].x)));
     sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + ((Vec *)p->body)[3].y)));
     sceVu0CopyVector(&V[1], (Vec *)m.m[2]);
     sceVu0ScaleVector(&V[1], &V[1], 650.0f);
@@ -1669,7 +1665,7 @@ static void Player_HandleAttackInput(Actor *a0, PlayerInput *a1) {
             if (k != 0) {
                 o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
                 if (o != 0) {
-                    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
+                    sceVu0CopyMatrix(&m, &mtx_identity);
                     sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(s3->body->rot.x)));
                     sceVu0RotMatrixY(&m, &m, WRAP(WRAP(s3->body->rot.y)));
                     sceVu0CopyVector(&m.m[3], s3->body);
@@ -2299,12 +2295,12 @@ static void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
         if (p->e6 < 10) {
             sceVu0ScaleVector(&t2, &player_bss_004B4D00, 120.0f);
             sceVu0AddVector(&p->unk_50, &t2, &p->unk_50);
-            sceVu0ScaleVector(&t3, &matrix_from_data_001F2140, 150.0f);
+            sceVu0ScaleVector(&t3, &axis_y, 150.0f);
             sceVu0AddVector(&p->unk_50, &t3, &p->unk_50);
         } else if (p->e6 < 0x30) {
             sceVu0ScaleVector(&t4, &player_bss_004B4D00, -200.0f);
             sceVu0AddVector(&p->unk_50, &t4, &p->unk_50);
-            sceVu0ScaleVector(&t5, &matrix_from_data_001F2140, 100.0f);
+            sceVu0ScaleVector(&t5, &axis_y, 100.0f);
             sceVu0AddVector(&p->unk_50, &t5, &p->unk_50);
         } else {
             sceVu0ScaleVector(&t6, &player_bss_004B4D00, -50.0f);
@@ -2717,9 +2713,9 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
     p->frame->bones[2].base.m[3].z += -5.0f;
     p->frame->bones[2].base.m[3].x += p->unk_3AD;
     p->frame->bones[2].base.m[3].y += p->unk_3AE;
-    sceVu0RotMatrixX(&m1, &matrix_from_data_001F2170, WRAP(WRAP(-1.0f * p->body->unk_30.x)));
+    sceVu0RotMatrixX(&m1, &mtx_identity, WRAP(WRAP(-1.0f * p->body->unk_30.x)));
     m1.m[3].w = 1.0f;
-    sceVu0CopyMatrix(&m2, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(&m2, &mtx_identity);
     if (Option_GetMoveEffect()) {
         if (p->unk_3A1.f.b5) {
             m2.m[3].y += 2.0f * p->unk_380;
@@ -2733,7 +2729,7 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
     sceVu0MulMatrix(&p->frame->bones[2].base, &m1, &p->frame->bones[2].base);
     sceVu0MulMatrix(&p->frame->bones[2].base, &m2, &p->frame->bones[2].base);
     sceVu0CopyMatrix(&p->frame->bones[1].base, &p->body->m.m[0]);
-    Mdl_UpdateBoneMatricesCur(p->inst, &matrix_from_data_001F2170);
+    Mdl_UpdateBoneMatricesCur(p->inst, &mtx_identity);
     if (ItemType_GetRangedKind(p->unk_39C)) {
         if (ItemType_IsBow(p->unk_39C)) {
             Player_UpdateMagicState(a);
@@ -2791,7 +2787,7 @@ void Player_UpdateArmBones(Actor *a0) {
     o = p->unk_3C4;
     if (o != NULL) {
         if (p->unk_39C == 0xA || p->unk_39C == 0xE) {
-            sceVu0CopyMatrix(v, (f32 *)&matrix_from_data_001F2170);
+            sceVu0CopyMatrix(v, (f32 *)&mtx_identity);
             v[0] = -1.0f;
             sceVu0MulMatrix(&o->m, &p->frame->bones[30].m, v);
         } else {
@@ -3845,8 +3841,7 @@ s32 Player_RollStatusEffect(u32 *arg0) {
             if (100.0f * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) <= g) {
                 lvl = pa[i] >> 24;
                 if (lvl < 2) {
-                    f = (1.0f - 0.0005f * (f32)(u32)s6->stats[7]) *
-                        (f32)player_data_001F3880[lvl][i];
+                    f = (1.0f - 0.0005f * (f32)(u32)s6->stats[7]) * (f32)status_durations[lvl][i];
                     pa[i] = (u32)f | ((lvl + 1) << 24);
                     ret = 1;
                 }
@@ -3869,7 +3864,7 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
                 !Equip_IsStatusImmune(a)) {
             v = g->status[a] >> 24;
             if (v < 2 && v < b) {
-                v = player_data_001F3880[b - 1][a];
+                v = status_durations[b - 1][a];
                 g->status[a] = v | (b << 24);
                 g->immunity[a] = 0;
             }
@@ -3980,11 +3975,11 @@ void Camera_Update(Mtx *a0) {
     if (p == 0) {
         return;
     }
-    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(&m, &mtx_identity);
     sceVu0RotMatrixX(&m, &m, p->unk_3A4 + WRAP(*(f32 *)(((s8 *)p->body) + 0x30)));
     sceVu0RotMatrixZ(&m, &m, WRAP(*(f32 *)(((s8 *)p->body) + 0x38)));
     sceVu0RotMatrixY(&m, &m, WRAP(PI + *(f32 *)(((s8 *)p->body) + 0x34)));
-    sceVu0ScaleVector(&v, &matrix_from_data_001F2140, p->unk_370);
+    sceVu0ScaleVector(&v, &axis_y, p->unk_370);
     sceVu0SubVector(&v, ((s8 *)p->body), &v);
     if (p->unk_3A1.f.b5) {
         v.y += 4.0f * p->unk_454;

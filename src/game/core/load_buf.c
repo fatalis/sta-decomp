@@ -1,3 +1,3 @@
 #include "game/core.h"
 
-u8 load_buf_00270F40[0x80000];
+u8 load_buf[0x80000];

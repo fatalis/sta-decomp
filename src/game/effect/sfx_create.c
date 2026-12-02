@@ -98,7 +98,7 @@ FxInstance *Sfx_Create(
 
     e = alloc();
     a = (s32)Stam_FindChunk((StamChunk *)(file->addr + offset), sfx_create_sdata_00201CAC);
-    b = (s32)Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CB8);
+    b = (s32)Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
     c = (s32)Stam_FindChunk((StamChunk *)file->addr, texture_hash_sdata_00201CB4);
     if (a == 0) {
         return NULL;
@@ -127,7 +127,7 @@ FxInstance *Sfx_Create(
     if (b != 0) {
         e->unk_E78 = b - (s32)e->file;
     }
-    sceVu0CopyMatrix(e, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(e, &mtx_identity);
     memset(&e->attack, 0, sizeof(e->attack));
     e->alpha = 1.0f;
     e->scale = 1.0f;

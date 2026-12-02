@@ -88,7 +88,7 @@ void ItemMdl_Update(void) {
                 Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B70.size);
         item_object_bss_004B4B70.tex = 0;
         item_object_bss_004B4B70.copied = 0;
-        item_object_bss_004B4B70.task = Res_StartRead(buf2, 0x102, load_buf_00270F40);
+        item_object_bss_004B4B70.task = Res_StartRead(buf2, 0x102, load_buf);
         item_object_bss_004B4B70.copied = Res_LzDone(item_object_bss_004B4B70.task);
         Task_FlushWrap(item_object_bss_004B4B70.task, 0);
         item_object_sbss_00202288->unk_A8.f.b1 = 1;
@@ -103,11 +103,11 @@ void ItemMdl_Update(void) {
         r = n - q * 16;
         FlushCache(0);
         Dma_SprCopy((void *)(item_object_bss_004B4B70.buf->addr + item_object_bss_004B4B70.copied),
-                load_buf_00270F40, q);
+                load_buf, q);
         if (r > 0) {
             memcpy((void *)(item_object_bss_004B4B70.buf->addr + item_object_bss_004B4B70.copied +
                             q * 16),
-                    (load_buf_00270F40 + q * 16), r);
+                    (load_buf + q * 16), r);
         }
         item_object_bss_004B4B70.copied += n;
         Task_RemoveWrap(item_object_bss_004B4B70.task);

@@ -137,7 +137,7 @@ static void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *
     b = el->index;
     if (b == 0xFF) {
         sceVu0CopyVector(v, &zero_vec_003139A0);
-        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &mtx_identity);
     } else {
         e = (s32)p + t[b].geom;
         if (*(u8 *)(e + 0xF) & 1) {
@@ -145,7 +145,7 @@ static void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *
             sceVu0CopyMatrix(m, el);
         } else {
             sceVu0CopyVector(v, &zero_vec_003139A0);
-            sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+            sceVu0CopyMatrix(m, &mtx_identity);
         }
     }
 }
@@ -563,14 +563,14 @@ void Map_UpdateBones(MapObjArea *a) {
     if (a == NULL || a->part_states == NULL) {
         return;
     }
-    Mdl_UpdateBoneMatricesCur(*a->part_states->model, &matrix_from_data_001F2170);
+    Mdl_UpdateBoneMatricesCur(*a->part_states->model, &mtx_identity);
     MapObj_ResetBones(a);
 }
 
 void Map_UpdateArea(MapObjArea *area, f32 f) {
     struct ScriptMgr **t;
 
-    Mdl_UpdateBoneMatricesCur(*area->part_states->model, &matrix_from_data_001F2170);
+    Mdl_UpdateBoneMatricesCur(*area->part_states->model, &mtx_identity);
     MapObj_UpdateAll(area, f);
     Map_UpdateEnemySpawns(area);
     Map_UpdateSfxVisibility(area);

@@ -11,7 +11,7 @@ s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     s32 idx;
 
     idx = glow_init_bss_0030D180.free[--glow_init_bss_0030D180.free_count];
-    o = &glows_0030D9A0[idx];
+    o = &glows[idx];
     memset(o, 0, sizeof(*o));
     sceVu0CopyVector(v80, a);
     sceVu0CopyVector(v70, b);

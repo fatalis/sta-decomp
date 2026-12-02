@@ -249,7 +249,7 @@ u8 Enemy_GetAttachMatrix(Actor *a, ActorCtl *ctl, Mtx *out) {
     u8 j;
     u8 changed = 0;
 
-    sceVu0CopyMatrix(out, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(out, &mtx_identity);
     if (ctl->base->floor_entry != NULL) {
         p = Mdl_GetFrameData(ctl->base->floor_state->model);
         sceVu0CopyMatrix(m1, &ctl->base->floor_matrix);
@@ -264,7 +264,7 @@ u8 Enemy_GetAttachMatrix(Actor *a, ActorCtl *ctl, Mtx *out) {
                 }
             }
             if (changed) {
-                sceVu0CopyMatrix(m3, &matrix_from_data_001F2170);
+                sceVu0CopyMatrix(m3, &mtx_identity);
                 m3[0][0] = m1[0][0];
                 m3[0][1] = m1[1][0];
                 m3[0][2] = m1[2][0];
@@ -755,8 +755,8 @@ static void Enemy_InitBody(Actor *a0) {
         a0->unk_80 = 0;
         a0->unk_5A1_5 = 0;
         Script_InitContext(a0->script, a0->data_handle, a0->unk_4A0, 8);
-        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(0));
-        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(1));
+        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &mtx_identity, (s32)(0));
+        Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &mtx_identity, (s32)(1));
     }
 }
 
@@ -918,7 +918,7 @@ void Enemy_Spawn(Actor **pp) {
     }
     m = b->inst[0];
     base = (MdlFrame *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
-    Mdl_UpdateBoneMatricesCur(m, &matrix_from_data_001F2170);
+    Mdl_UpdateBoneMatricesCur(m, &mtx_identity);
     sceVu0CopyVector(&v0, &base->bones[b->unk_B5 + 1].m.m[3]);
     sceVu0CopyVector(&v1, &base->bones[b->unk_B4 + 1].m.m[3]);
     b->height = v0.y - v1.y;
@@ -926,7 +926,7 @@ void Enemy_Spawn(Actor **pp) {
         ((Fn *)enemy_list_data_001F33A0)[a->id](a, 0.0f);
     }
     if (a->body->scale.x == 0.0f) {
-        sceVu0CopyVector(&a->body->scale, &matrix_from_data_001F2120);
+        sceVu0CopyVector(&a->body->scale, &vec_ones);
     }
     if (a->area != 0) {
         MapObjArea *s = *a->area;

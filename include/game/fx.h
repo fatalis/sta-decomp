@@ -343,7 +343,7 @@ extern FxInstance sfx_system_bss_003407E0[0x100];
 extern MemPoolBlock *sfx_system_sbss_00201FE8;
 extern MdlRes **sfx_system_bss_003406E0[0x40];
 extern s32 sfx_all_bss_0033F6D0[0x400];
-extern s32 sfx_all_sdata_00201CB8;
+extern s32 sfx_chunk_tag;
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
 typedef union {
     u32 w;

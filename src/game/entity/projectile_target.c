@@ -9,7 +9,7 @@
 void Proj_SpawnAttack(FxInstance *, Actor *, u8, s32);
 
 static inline Vec *pos(Actor *o) {
-    return o ? &o->body->m.m[3] : &matrix_from_data_001F2160;
+    return o ? &o->body->m.m[3] : &vec_origin;
 }
 
 Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_, s32 unused5) {
@@ -63,7 +63,7 @@ Actor *Proj_FindNearestEnemy(Vec *pos, f32 d) {
     r = NULL;
     while (e != NULL) {
         if (e->id != 0 && Enemy_IsBusy(e) == 0) {
-            t = Vec_Distance(e ? &e->body->m.m[3] : &matrix_from_data_001F2160, pos);
+            t = Vec_Distance(e ? &e->body->m.m[3] : &vec_origin, pos);
             if (t < d) {
                 d = t;
                 r = e;
@@ -90,7 +90,7 @@ void Proj_AttachToBone(FxParticle *o, f32 dt) {
         sceVu0CopyVector(&v, &o->inst->nodes[o->node].sample.v[0].x);
         v.w = 1.0f;
         sceVu0ApplyMatrix(o, &o->m, &v);
-        sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
+        sceVu0CopyVector(&o->m.m[3], &vec_origin);
     }
 }
 
@@ -107,7 +107,7 @@ void Proj_AttachToBoneB(FxParticle *o) {
         sceVu0CopyVector(&v, &o->inst->nodes[o->node].sample.v[0]);
         v.w = 1.0f;
         sceVu0ApplyMatrix(&o->pos, &o->m, &v);
-        sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
+        sceVu0CopyVector(&o->m.m[3], &vec_origin);
     }
 }
 
@@ -196,7 +196,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     }
     Mtx_FromTransform(&o->m, &Actor_GetBone(cur_Proj_UpdateHoming(o), (u32)o->unk_50.y)->m);
     sceVu0CopyVector(o, &o->m.m[3]);
-    sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
+    sceVu0CopyVector(&o->m.m[3], &vec_origin);
     sceVu0ApplyMatrix(&v110, &o->m, &o->inst->nodes[o->node].sample.v[0].x);
     sceVu0AddVector(&o->pos, &o->pos, &v110);
     o->pos.w = 1.0f;
@@ -204,8 +204,8 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     if (player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0) {
         c = 1;
     }
-    Vec_GetYawPitchBetween(o, (Vec *)&o->m.m[2],
-            c ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160, &ang, 0);
+    Vec_GetYawPitchBetween(
+            o, (Vec *)&o->m.m[2], c ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &ang, 0);
     at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
     if (PI < fabsf(ang - o->unk_B0.y)) {
@@ -224,7 +224,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     o->unk_B0.y = ang = ang + o->unk_B0.y;
     o->unk_B0.x += o->unk_60[0] * dt;
     f = atan2f(o->unk_B0.x, 190.0f);
-    sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(f));
+    sceVu0RotMatrixX(&m, &mtx_identity, WRAP(f));
     sceVu0RotMatrixY(&m, &m, WRAP(ang));
     sceVu0CopyMatrix(&o->m, &m);
     sceVu0ScaleVector(&vB0, &o->m.m[1], 10000.0f);
@@ -245,9 +245,9 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
             e = (s8 *)Sfx_Spawn(id, 0, 1, 0);
             if (e != 0) {
                 s3 = &s0->parts[idx];
-                sceVu0CopyMatrix(&m60, &matrix_from_data_001F2170);
+                sceVu0CopyMatrix(&m60, &mtx_identity);
                 sceVu0CopyVector(m60.m[3], &s3->unk_A0);
-                Sfx_SetTransform(e, s0 ? &s0->body->m : &matrix_from_data_001F2170);
+                Sfx_SetTransform(e, s0 ? &s0->body->m : &mtx_identity);
             }
         }
     }

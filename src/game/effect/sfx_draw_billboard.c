@@ -84,7 +84,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
             if (ok) {
                 ap = &player_sbss_002022E4->body->ctl.pos;
             } else {
-                ap = &matrix_from_data_001F2160;
+                ap = &vec_origin;
             }
             f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
             if (1.0f < f) {

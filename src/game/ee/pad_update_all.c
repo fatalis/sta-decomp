@@ -14,10 +14,10 @@ void Pad_UpdateAll(void) {
 
     for (port = 0; port < 2; port++) {
         for (slot = 0; slot < 4; slot++) {
-            if (!((pad_state_004B6900.open[port] >> slot) & 1)) {
+            if (!((pad_state.open[port] >> slot) & 1)) {
                 continue;
             }
-            e = &pad_state_004B6900.ports[port * 4 + slot];
+            e = &pad_state.ports[port * 4 + slot];
             if ((e->state = scePadGetState(port, slot)) == 0) {
                 e->phase = 0;
             }

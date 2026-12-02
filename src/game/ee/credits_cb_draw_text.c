@@ -19,8 +19,8 @@ void CreditsCb_DrawText(CreditsNode *node) {
     if (font >= 3) {
         font = 2;
     }
-    GsText_SetFont(credits_load_bss_004BC2F0.fonts[font]);
-    GsText_SetQword(0, credits_load_bss_004BC2F0.tex0[font], credits_load_bss_004BC2F0.tex1[font]);
+    GsText_SetFont(credits_state.fonts[font]);
+    GsText_SetQword(0, credits_state.tex0[font], credits_state.tex1[font]);
     GsText_Begin();
     switch (node->entry->align & 0xF) {
     case 0:
@@ -45,13 +45,13 @@ void CreditsCb_DrawText(CreditsNode *node) {
                 node->u.text.color[3] };
 
             a = col.b[3];
-            if (credits_load_bss_004BC2F0.speed != 0) {
-                col.b[3] = a / (u8)(credits_load_bss_004BC2F0.speed + 1);
+            if (credits_state.speed != 0) {
+                col.b[3] = a / (u8)(credits_state.speed + 1);
                 GsText_SetColor(*(s32 *)&col);
-                i = credits_load_bss_004BC2F0.speed - 1;
+                i = credits_state.speed - 1;
                 if (i >= 0) {
                     f = credits_cb_draw_text_sdata_00201B90;
-                    k = credits_load_bss_004BC2F0.speed + 1;
+                    k = credits_state.speed + 1;
                     do {
                         {
                             CreditsPen u;
@@ -71,12 +71,12 @@ void CreditsCb_DrawText(CreditsNode *node) {
                         k--;
                     } while (i >= 0);
                 }
-                col.b[3] = a - col.b[3] * credits_load_bss_004BC2F0.speed;
+                col.b[3] = a - col.b[3] * credits_state.speed;
             }
             GsText_SetColor(*(s32 *)&col);
             GsText_DrawString(&pos.x, s);
         }
-        for (i = credits_load_bss_004BC2F0.speed - 1; i >= 0; i--) {
+        for (i = credits_state.speed - 1; i >= 0; i--) {
             if (i == 0) {
                 node->u.text.trail[0] = *(CreditsPointBytes *)&pos;
             } else {
@@ -86,11 +86,11 @@ void CreditsCb_DrawText(CreditsNode *node) {
                         *(CreditsPointBytes *)((u8 *)node + i * 8 + 0x38);
             }
         }
-        GsText_GetPos(&credits_load_bss_004BC2F0.pen.x);
+        GsText_GetPos(&credits_state.pen.x);
     } else {
         GsText_DrawString(&pos.x, s);
-        GsText_GetPos(&credits_load_bss_004BC2F0.pen.x);
-        credits_load_bss_004BC2F0.pen.x = pos.x;
+        GsText_GetPos(&credits_state.pen.x);
+        credits_state.pen.x = pos.x;
     }
     GsText_End();
 }

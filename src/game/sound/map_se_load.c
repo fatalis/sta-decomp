@@ -42,7 +42,7 @@ static void MapSe_LoadTask(void) {
             File_Close(h);
             map_se_load_bss_004BC2D0.size = sz;
             map_se_load_bss_004BC2D0.copied = 0;
-            map_se_load_bss_004BC2D0.task = Res_StartRead(buf, 0x101, load_buf_00270F40);
+            map_se_load_bss_004BC2D0.task = Res_StartRead(buf, 0x101, load_buf);
             if (map_se_load_bss_004BC2D0.task == 0) {
                 if (map_se_load_bss_004BC2D0.task != 0) {
                     Task_AddWrap(map_se_load_bss_004BC2D0.task);
@@ -68,10 +68,9 @@ static void MapSe_LoadTask(void) {
             off = q << 4;
             rem = n - off;
             FlushCache(0);
-            Dma_SprCopy(
-                    mem_regions.base[1] + map_se_load_bss_004BC2D0.copied, load_buf_00270F40, q);
+            Dma_SprCopy(mem_regions.base[1] + map_se_load_bss_004BC2D0.copied, load_buf, q);
             if (rem > 0) {
-                memcpy(mem_regions.base[1] + off, (s32 *)(load_buf_00270F40 + off), rem);
+                memcpy(mem_regions.base[1] + off, (s32 *)(load_buf + off), rem);
             }
             map_se_load_bss_004BC2D0.copied += n;
             Task_RemoveWrap(map_se_load_bss_004BC2D0.task);

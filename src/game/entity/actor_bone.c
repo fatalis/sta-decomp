@@ -45,12 +45,12 @@ void Actor_BuildRotMatrix(Actor *a, Mtx *m) {
 
     if (a != NULL) {
         s = &a->body->ctl;
-        sceVu0RotMatrixX(m, &matrix_from_data_001F2170, WRAP(WRAP(s->body->rot.x)));
+        sceVu0RotMatrixX(m, &mtx_identity, WRAP(WRAP(s->body->rot.x)));
         sceVu0RotMatrixY(m, m, WRAP(WRAP(PI + s->body->rot.y)));
         sceVu0CopyVector(&m->m[3], s->body);
         m->m[3].w = 1.0f;
     } else {
-        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &mtx_identity);
     }
 }
 

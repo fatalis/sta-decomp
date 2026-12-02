@@ -194,7 +194,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
                 d = Vec_Distance(&e->m.m[3],
                         (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
-                                : &matrix_from_data_001F2160);
+                                : &vec_origin);
                 if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->sys != NULL) {
                     r = u2f((*player_sbss_002022BC)->sys->fog_scale);
                 } else {
@@ -205,7 +205,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
             e->b16 = v;
         }
         if (e->h5) {
-            sceVu0CopyMatrix(&m1, &matrix_from_data_001F2170);
+            sceVu0CopyMatrix(&m1, &mtx_identity);
             m1.m[3].x = e->emitters[0]->x4C.v[0];
             m1.m[3].y = e->emitters[0]->x4C.v[1];
             m1.m[3].z = e->emitters[0]->x4C.v[2];
@@ -421,7 +421,7 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
     u32 i;
     MdlRes **b;
 
-    h = Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CB8);
+    h = Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
     for (i = 0; i < n; i++) {
         models[i] = NULL;
     }

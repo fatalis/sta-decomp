@@ -176,13 +176,13 @@ s32 Fx_SpawnParticle(
         sceVu0CopyVector(o, v);
         if (par == 0) {
             if (o->b7) {
-                sceVu0AddVector(o, o, &matrix_from_data_001F2160);
+                sceVu0AddVector(o, o, &vec_origin);
             } else {
                 BLK((&r1), ra)
             }
         }
         o->pos.w = 1.0f;
-        sceVu0CopyMatrix(&o->m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&o->m, &mtx_identity);
     } else {
         if (par) {
             Fx_GetWorldMatrix(par, &m3B0);
@@ -198,7 +198,7 @@ s32 Fx_SpawnParticle(
             sceVu0ApplyMatrix(o, m, o);
             sceVu0CopyMatrix(&o->m, m);
         }
-        sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
+        sceVu0CopyVector(&o->m.m[3], &vec_origin);
     }
     o->life = v->values[0];
     w = v->values[1];

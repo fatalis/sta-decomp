@@ -82,9 +82,9 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
         sceVu0Normalize(&e->unk_E0.m[0], &m.m[0]);
         sceVu0Normalize(&e->unk_E0.m[1], m1);
         sceVu0Normalize(&e->unk_E0.m[2], m2);
-        sceVu0CopyVector(&e->unk_E0.m[3], &matrix_from_data_001F2160);
+        sceVu0CopyVector(&e->unk_E0.m[3], &vec_origin);
         sceVu0CopyVector(&e->unk_120, &zero_vec_003139A0);
-        sceVu0CopyVector(&e->unk_130, &matrix_from_data_001F2160);
+        sceVu0CopyVector(&e->unk_130, &vec_origin);
         sceVu0CopyMatrix((Mtx *)((s32)na + off + 0x100), &m);
         sceVu0CopyMatrix((Mtx *)(b + 0x100), &m);
         sceVu0CopyVector(&c, (Vec *)(na + *p * 0x140 + 0xE0));
@@ -92,15 +92,15 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
         sceVu0ScaleVector(&c, &c, 250.0f);
         c.y += -350.0f;
         sceVu0CopyVector(&e->unk_D0, &c);
-        sceVu0ScaleVector(&r, &matrix_from_data_001F2130, 0.0625f * (f32)(rand() % 256 - 128));
-        sceVu0ScaleVector(&t1, &matrix_from_data_001F2140, 0.0078125f * (f32)(rand() % 256 - 128));
+        sceVu0ScaleVector(&r, &axis_x, 0.0625f * (f32)(rand() % 256 - 128));
+        sceVu0ScaleVector(&t1, &axis_y, 0.0078125f * (f32)(rand() % 256 - 128));
         sceVu0AddVector(&r, &t1, &r);
-        sceVu0ScaleVector(&t2, &matrix_from_data_001F2150, 0.0078125f * (f32)(rand() % 256 - 128));
+        sceVu0ScaleVector(&t2, &axis_z, 0.0078125f * (f32)(rand() % 256 - 128));
         sceVu0AddVector(&r, &t2, &r);
         sceVu0Normalize(&r, &r);
         Quat_FromAxisAngle(&e->unk_130, &r, 0.09424778f);
-        sceVu0ScaleVector(&e->unk_120, &matrix_from_data_001F2150, 50.0f);
-        sceVu0ScaleVector(&t3, &matrix_from_data_001F2140, -30.0f);
+        sceVu0ScaleVector(&e->unk_120, &axis_z, 50.0f);
+        sceVu0ScaleVector(&t3, &axis_y, -30.0f);
         sceVu0AddVector(&e->unk_120, &t3, &e->unk_120);
     }
 }

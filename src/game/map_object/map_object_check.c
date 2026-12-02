@@ -58,7 +58,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
             return 1;
         }
     } else {
-        sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(WRAP(p->body->rot.x)));
+        sceVu0RotMatrixX(&m, &mtx_identity, WRAP(WRAP(p->body->rot.x)));
         sceVu0RotMatrixZ(&m, &m, WRAP(WRAP(p->body->rot.z)));
         sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + p->body->rot.y)));
         v130[0] = 0.0f;

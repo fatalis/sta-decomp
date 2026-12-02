@@ -24,7 +24,7 @@ u8 *Sjis_DecodeChar(u16 *out, u8 *s) {
         if ((u8)(*p - 0x40) >= 0xBD) {
             return p;
         }
-        *out = sjis_table81_001FE998[row][*p - 0x40];
+        *out = sjis_table_81[row][*p - 0x40];
         return p + 1;
     }
     if ((u8)c < 0xA1) {

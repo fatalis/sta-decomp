@@ -185,7 +185,7 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         e->unk_D0.y += k * 0.25f;
         sceVu0ScaleVector(&v, &e->unk_D0, g);
         sceVu0AddVector(&e->unk_A0, &v, &e->unk_A0);
-        sceVu0CopyMatrix(&M, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&M, &mtx_identity);
         M.m[0].x = e->unk_C0.x;
         M.m[1].y = e->unk_C0.y;
         M.m[2].z = e->unk_C0.z;
@@ -314,7 +314,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             P.p->w = e->unk_A0.w * s->scale[1];
             Q.p->w < 0.0f ? sceVu0CopyVector(Q.p, P.p) : (void)0;
             if (game_settings.debug_lines && !Ent_IsNull0(a)) {
-                sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
+                sceVu0CopyMatrix(&L1.m, &mtx_identity);
                 L1.col = 0x4000FF00;
                 sceVu0CopyVector(&L1.pos, Q.p);
                 sceVu0SubVector(&L1.dir, P.p, Q.p);
@@ -354,7 +354,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             if (game_settings.debug_lines && !Ent_IsNull0(a) &&
                     !(Enemy_GetPart(a, j)->unk_160.b & 1) && j != s->body->unk_B7 &&
                     j != s->body->unk_B6) {
-                sceVu0CopyMatrix(&L2.m, &matrix_from_data_001F2170);
+                sceVu0CopyMatrix(&L2.m, &mtx_identity);
                 L2.col = 0x40FFFFFF;
                 sceVu0CopyVector(&L2.pos, &g->unk_0);
                 sceVu0CopyVector(&L2.dir, b);

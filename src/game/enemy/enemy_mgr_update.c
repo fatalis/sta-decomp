@@ -89,7 +89,7 @@ void EnemyMgr_Update(void) {
         CURRENT_ENTRY.dataHandle = Pool_Alloc(enemy_list_sbss_00202278, CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.textures = 0;
         CURRENT_ENTRY.fileOffset = 0;
-        CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf_00270F40);
+        CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf);
         CURRENT_ENTRY.fileOffset = Res_LzDone(CURRENT_ENTRY.task);
         Task_FlushWrap(CURRENT_ENTRY.task, 0);
         return;
@@ -111,11 +111,10 @@ void EnemyMgr_Update(void) {
         alignedBytes = quadwords << 4;
         tailBytes = chunkBytes - alignedBytes;
         FlushCache(0);
-        Dma_SprCopy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset, load_buf_00270F40,
-                quadwords);
+        Dma_SprCopy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset, load_buf, quadwords);
         if (tailBytes > 0) {
             memcpy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset + alignedBytes,
-                    load_buf_00270F40 + alignedBytes, tailBytes);
+                    load_buf + alignedBytes, tailBytes);
         }
         CURRENT_ENTRY.fileOffset += chunkBytes;
         Task_RemoveWrap(CURRENT_ENTRY.task);

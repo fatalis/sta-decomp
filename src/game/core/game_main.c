@@ -104,7 +104,7 @@ static void Gfx_InitDisplay(void) {
     gs_dbuff.draw1.frame1.FBW = 10;
     gs_dbuff.draw0.zbuf1.ZBP = 0x118;
     gs_dbuff.draw1.zbuf1.ZBP = 0x118;
-    sceVu0CopyMatrix(&view_matrix, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(&view_matrix, &mtx_identity);
     Display_BuildProjection(&display_projection, 640.0f, 1.0f, 65536.0f);
     gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
@@ -210,7 +210,7 @@ static void Camera_UpdateView(void) {
     case 0:
         a = game_main_data_001F1BD0;
         b = game_main_data_001F1BE0;
-        sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(game_main_sdata_00201C2C));
+        sceVu0RotMatrixX(&m, &mtx_identity, WRAP(game_main_sdata_00201C2C));
         sceVu0RotMatrixY(&m, &m, WRAP(game_main_sbss_00201EB4));
         sceVu0CameraMatrix(&view_matrix, &game_main_data_001F1BB0, &a.v, &b.v);
         sceVu0MulMatrix(&view_matrix, &view_matrix, &m);
@@ -482,7 +482,7 @@ static void Frame_UpdateGame(f32 dt) {
         case 0:
             a = game_main_data_001F1BF0;
             b = game_main_data_001F1C00;
-            sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(game_main_sdata_00201C2C));
+            sceVu0RotMatrixX(&m, &mtx_identity, WRAP(game_main_sdata_00201C2C));
             sceVu0RotMatrixY(&m, &m, WRAP(game_main_sbss_00201EB4));
             sceVu0CameraMatrix(&v, &game_main_data_001F1BB0, &a.v, &b.v);
             sceVu0MulMatrix(&v, &v, &m);
@@ -672,7 +672,7 @@ static void Loading_Loop(s32 arg0) {
         case 0:
             a = game_main_data_001F1BF0;
             b = game_main_data_001F1C00;
-            sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(game_main_sdata_00201C2C));
+            sceVu0RotMatrixX(&m, &mtx_identity, WRAP(game_main_sdata_00201C2C));
             sceVu0RotMatrixY(&m, &m, WRAP(game_main_sbss_00201EB4));
             sceVu0CameraMatrix(&v, &game_main_data_001F1BB0, &a.v, &b.v);
             sceVu0MulMatrix(&v, &v, &m);
@@ -916,7 +916,7 @@ static s32 Game_RunSubLoop(s32 arg0) {
         case 0:
             a = game_main_data_001F1BF0;
             b = game_main_data_001F1C00;
-            sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(game_main_sdata_00201C2C));
+            sceVu0RotMatrixX(&m, &mtx_identity, WRAP(game_main_sdata_00201C2C));
             sceVu0RotMatrixY(&m, &m, WRAP(game_main_sbss_00201EB4));
             sceVu0CameraMatrix(&v, &game_main_data_001F1BB0, &a.v, &b.v);
             sceVu0MulMatrix(&v, &v, &m);

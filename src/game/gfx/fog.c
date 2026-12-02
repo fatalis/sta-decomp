@@ -15,28 +15,28 @@ void Fog_BuildPlanes(MdlLights *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec 
     Mtx m3;
     Mtx m4;
 
-    sceVu0RotMatrixZ(&m1, &matrix_from_data_001F2170, WRAP(DEG(a->y)));
+    sceVu0RotMatrixZ(&m1, &mtx_identity, WRAP(DEG(a->y)));
     sceVu0RotMatrixY(&m1, &m1, WRAP(DEG(a->x)));
     o->dir[0][0] = m1.m[0].x;
     o->dir[0][1] = m1.m[0].y;
     o->dir[0][2] = m1.m[0].z;
     o->dir[0][3] = a->w;
     sceVu0CopyVector(&o->col[0], pa);
-    sceVu0RotMatrixZ(&m2, &matrix_from_data_001F2170, WRAP(DEG(b->y)));
+    sceVu0RotMatrixZ(&m2, &mtx_identity, WRAP(DEG(b->y)));
     sceVu0RotMatrixY(&m2, &m2, WRAP(DEG(b->x)));
     o->dir[1][0] = m2.m[0].x;
     o->dir[1][1] = m2.m[0].y;
     o->dir[1][2] = m2.m[0].z;
     o->dir[1][3] = b->w;
     sceVu0CopyVector(&o->col[1], pb);
-    sceVu0RotMatrixZ(&m3, &matrix_from_data_001F2170, WRAP(DEG(c->y)));
+    sceVu0RotMatrixZ(&m3, &mtx_identity, WRAP(DEG(c->y)));
     sceVu0RotMatrixY(&m3, &m3, WRAP(DEG(c->x)));
     o->dir[2][0] = m3.m[0].x;
     o->dir[2][1] = m3.m[0].y;
     o->dir[2][2] = m3.m[0].z;
     o->dir[2][3] = c->w;
     sceVu0CopyVector(&o->col[2], pc);
-    sceVu0RotMatrixZ(&m4, &matrix_from_data_001F2170, WRAP(DEG(d->y)));
+    sceVu0RotMatrixZ(&m4, &mtx_identity, WRAP(DEG(d->y)));
     sceVu0RotMatrixY(&m4, &m4, WRAP(DEG(d->x)));
     o->dir[3][0] = m4.m[0].x;
     o->dir[3][1] = m4.m[0].y;
@@ -54,7 +54,7 @@ void Fog_UpdatePlanes(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        sceVu0RotMatrixZ(&m, &matrix_from_data_001F2170, WRAP(DEG(player_data_001F2080[i].y)));
+        sceVu0RotMatrixZ(&m, &mtx_identity, WRAP(DEG(player_data_001F2080[i].y)));
         sceVu0RotMatrixY(&m, &m, WRAP(DEG(player_data_001F2080[i].x)));
         glow_init_bss_0030D0E0.dir[i][0] = m.m[0].x;
         glow_init_bss_0030D0E0.dir[i][1] = m.m[0].y;

@@ -4,7 +4,7 @@ void CreditsCb_DrawSprites(CreditsNode *node) {
     CreditsVertex v[4];
     s32 i;
 
-    if (Credits_EvalAnim(credits_load_bss_004BC2F0.time, node->entry, v) == 0) {
+    if (Credits_EvalAnim(credits_state.time, node->entry, v) == 0) {
         node->hidden = 1;
         return;
     }
@@ -12,9 +12,8 @@ void CreditsCb_DrawSprites(CreditsNode *node) {
     if (node->entry->u.text.key_pos != 0) {
         node->u.text.pos.bytes = *(CreditsPointBytes *)&v[0].pos;
     } else {
-        node->u.text.pos.pt.x =
-                (*node->data.text == '\n') ? v[0].pos.x : credits_load_bss_004BC2F0.pen.x;
-        node->u.text.pos.pt.y = credits_load_bss_004BC2F0.pen.y;
+        node->u.text.pos.pt.x = (*node->data.text == '\n') ? v[0].pos.x : credits_state.pen.x;
+        node->u.text.pos.pt.y = credits_state.pen.y;
     }
     if (!(node->u.text.flags & 1)) {
         node->u.text.flags |= 1;

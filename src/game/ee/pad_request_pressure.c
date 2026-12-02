@@ -7,7 +7,7 @@ typedef struct {
 } PadPortWords;
 
 s32 Pad_RequestPressure(s32 i, s32 j) {
-    PadPort *e = &pad_state_004B6900.ports[i * 4 + j];
+    PadPort *e = &pad_state.ports[i * 4 + j];
 
     if ((((PadPortWords *)e)->dw_178 & 0xFF040000000000) == 0x1000000000000) {
         return 0;

@@ -696,7 +696,7 @@ static void Gfx_BuildViewMatrices(void) {
     sceVu0CopyMatrix(&view, &sound_emitter_bss_002F16C0);
     sceVu0CopyMatrix(&alternateView, &game_main_bss_002F1680);
     if (gfx_build_view_matrices_sbss_002022C0 == -1) {
-        sceVu0CopyMatrix(&translation, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&translation, &mtx_identity);
         sceVu0ScaleVector(&translation.m[3], &gfx_build_view_matrices_bss_004B4BD0, 1.0f);
         translation.m[3].w = 1.0f;
         sceVu0MulMatrix(&view, &view, &translation);
@@ -795,7 +795,7 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     gs_packet_002F1940.base = gs_packet_002F1940.bufs[1];
     ch = sceDmaGetChan(1);
     ch->chcr.TTE = 1;
-    sceDmaSend(ch, gfx_upload_data_001F4B80);
+    sceDmaSend(ch, vu1_program);
     while (*D1_CHCR & 0x100) {
     }
     mdl_emit_strip_d_sbss_00201F54 = (u32)(D_4A0 - 0x4A0) >> 3;

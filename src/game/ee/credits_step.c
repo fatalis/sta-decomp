@@ -3,10 +3,10 @@
 s32 Credits_Step(void) {
     CreditsNode *n;
 
-    if (credits_load_bss_004BC2F0.nodes != NULL && credits_load_bss_004BC2F0.file != NULL &&
-            credits_load_bss_004BC2F0.file->length >= (u32)credits_load_bss_004BC2F0.step) {
-        *(s64 *)&credits_load_bss_004BC2F0.pen = 0;
-        n = credits_load_bss_004BC2F0.nodes;
+    if (credits_state.nodes != NULL && credits_state.file != NULL &&
+            credits_state.file->length >= (u32)credits_state.step) {
+        *(s64 *)&credits_state.pen = 0;
+        n = credits_state.nodes;
         goto check;
 loop:
         n->update(n);
@@ -18,8 +18,8 @@ check:
         if (n != NULL) {
             goto loop;
         }
-        credits_load_bss_004BC2F0.time += credits_load_bss_004BC2F0.step;
-        return credits_load_bss_004BC2F0.file->length < (u32)credits_load_bss_004BC2F0.time;
+        credits_state.time += credits_state.step;
+        return credits_state.file->length < (u32)credits_state.time;
     }
     return -1;
 }

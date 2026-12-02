@@ -72,8 +72,8 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     do {
         sfx_all_sbss_00201F2C = j;
         m = Mdl_GetFrameData(a->part_states[0].model);
-        sceVu0CopyMatrix(&m->bones[0].base, &matrix_from_data_001F2170);
-        sceVu0CopyMatrix(&m->bones[0].m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&m->bones[0].base, &mtx_identity);
+        sceVu0CopyMatrix(&m->bones[0].m, &mtx_identity);
         m->bones[0].index = 0xFF;
         m->kind = (*a->res)->kind;
         m->unk_4 = 0;
@@ -110,7 +110,7 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
             }
             m->bones[i + 1].parent = 0;
         }
-        Mdl_UpdateBoneMatricesCur(*a->part_states[0].model, &matrix_from_data_001F2170);
+        Mdl_UpdateBoneMatricesCur(*a->part_states[0].model, &mtx_identity);
         j++;
     } while (j < 2);
     for (k = 0; k < a->part_count; k++) {

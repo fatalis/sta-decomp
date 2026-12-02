@@ -19,7 +19,7 @@ f32 PointLight_CalcIntensity(PointLight *e) {
     v.w = 1.0f;
     sceVu0ApplyMatrix(&v, point_light_bss_0030C3E0, &v);
     sceVu0Normalize(&n, &v);
-    d = sceVu0InnerProduct(&n, &matrix_from_data_001F2150);
+    d = sceVu0InnerProduct(&n, &axis_z);
     d += s;
     if (d < 0.0f) {
         return 0.0f;

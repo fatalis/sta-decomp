@@ -5,7 +5,7 @@
 
 void Glow_OffsetAll(f32 *d) {
     s32 i;
-    Glow *e = glows_0030D9A0;
+    Glow *e = glows;
 
     for (i = 0; i < 256; i++, e++) {
         if (e->used) {
@@ -30,7 +30,7 @@ void Glow_Reset(void) {
         for (j = 0; j < g->n; j++) {
             u16 v = g->idx[j];
 
-            e = &glows_0030D9A0[v];
+            e = &glows[v];
             if (k != j) {
                 g->idx[k] = v;
             }
@@ -41,7 +41,7 @@ void Glow_Reset(void) {
         g->n = k;
     }
     for (i = 0; i < 0x100; i++) {
-        e = &glows_0030D9A0[i];
+        e = &glows[i];
         if (e->used) {
             sceVu0CopyVector(e->regs[sfx_all_sbss_00201F2C].pos, e->pos);
         }
@@ -51,7 +51,7 @@ void Glow_Reset(void) {
 void Glow_GetParams(s32 i, Vec *pos, Vec *color, f32 *radius, f32 *height) {
     Glow *g;
 
-    g = &glows_0030D9A0[i];
+    g = &glows[i];
     sceVu0CopyVector(pos, g->pos);
     sceVu0CopyVector(color, g->regs[sfx_all_sbss_00201F2C].color);
     if (radius != NULL) {
@@ -68,7 +68,7 @@ void Glow_SetParams(s32 arg0, Vec *arg1, Vec *arg2, f32 fparg0, f32 fparg1) {
     Glow *temp_16;
     GlowRegs *var_19;
 
-    temp_16 = &glows_0030D9A0[arg0];
+    temp_16 = &glows[arg0];
     var_f21 = fparg1;
     if (!temp_16->used) {
         var_f21 = -1.0f;
@@ -105,7 +105,7 @@ s32 Glow_DrawList(s32 n, s32 *ids) {
         m = n;
         k = 0x3C;
         do {
-            base = &glows_0030D9A0[*q];
+            base = &glows[*q];
             p = (Qword *)GsPkt_Alloc(1);
             t.q = 0;
             t.w[0] = 0x30000002;
@@ -138,7 +138,7 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
         if (kinds & (1 << i)) {
             for (j = 0, fp = cnt; j < *cnt; j++, fp++) {
                 id = fp[1];
-                e = &glows_0030D9A0[id];
+                e = &glows[id];
                 r = e->radius + pos->w;
                 if (Vec_DistSq(e->regs[sfx_all_sbss_00201F2C].pos, pos) < r * r) {
                     ids[n++] = id;
@@ -153,7 +153,7 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
 }
 
 void Glow_Enable(s32 arg0) {
-    Glow *t = &glows_0030D9A0[arg0];
+    Glow *t = &glows[arg0];
 
     t->released = 1;
     t->used = 0;

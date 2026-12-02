@@ -40,7 +40,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     *r = WRAPV(p->base->rot.z, *r);
     sceVu0CopyVector(&p->base->unk_10, &p->base->pos);
     sceVu0CopyVector(&p->base->unk_30, &p->base->rot);
-    sceVu0CopyMatrix(&p->body->m, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(&p->body->m, &mtx_identity);
     p->scale[0] = (f32)(u32)a->def->unk_244 * p->body->scale.x / 4096.0f;
     p->scale[1] = (f32)(u32)a->def->unk_246 * p->body->scale.y / 4096.0f;
     p->scale[2] = (f32)(u32)a->def->unk_248 * p->body->scale.z / 4096.0f;

@@ -26,7 +26,7 @@ void TexAnim_InitTables(void) {
     s32 abe;
     u32 prim;
 
-    if (texture_anim_sbss_00201FEC == 0) {
+    if (tex_anim_tables_ready == 0) {
         t.d[1] = 0x412;
         for (i = 0; i < 40; i++) {
             for (a = 0; a < 2; a++) {
@@ -60,7 +60,7 @@ void TexAnim_InitTables(void) {
             t.d[0] = SET_TAG(i, 1, 1, 0x25D, 0, 3);
             model_emit_bss_0042D8C0[i][1] = t;
         }
-        texture_anim_sbss_00201FEC = 1;
+        tex_anim_tables_ready = 1;
         model_emit_sbss_00202008 = model_draw_sbss_00201F48;
     }
 }

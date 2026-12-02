@@ -122,7 +122,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
             sceVu0CopyVector(&o->pos, &m1.m[3]);
             sceVu0CopyVector(&o->vel, &v1C0);
             sceVu0CopyMatrix(&o->m, &m1);
-            sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
+            sceVu0CopyVector(&o->m.m[3], &vec_origin);
             o->local = 0;
         }
         if (o->b6) {
@@ -198,10 +198,10 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
             if (0.999f < o->m.m[2].y || o->m.m[2].y < -0.999f) {
                 sceVu0CopyVector(&v1B0, (Vec *)&o->accel.x);
             } else {
-                sceVu0ApplyMatrix(&m2.m[2], &o->m, &matrix_from_data_001F2150);
-                sceVu0OuterProduct(&m2.m[0], &matrix_from_data_001F2140, &m2.m[2]);
-                sceVu0CopyVector(&m2.m[1], &matrix_from_data_001F2140);
-                sceVu0CopyVector(&m2.m[3], &matrix_from_data_001F2160);
+                sceVu0ApplyMatrix(&m2.m[2], &o->m, &axis_z);
+                sceVu0OuterProduct(&m2.m[0], &axis_y, &m2.m[2]);
+                sceVu0CopyVector(&m2.m[1], &axis_y);
+                sceVu0CopyVector(&m2.m[3], &vec_origin);
                 sceVu0ApplyMatrix(&v1B0, &m2, (Vec *)&o->accel.x);
             }
             sceVu0ScaleVector(&v160, &v1B0, dt);

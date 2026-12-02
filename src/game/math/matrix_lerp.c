@@ -85,7 +85,7 @@ void Mtx_AxisAngle(f32 *m, Vec *axis, f32 ang) {
     s = sinf(ang);
     t = 1.0f - c;
     if (sqrtf(sceVu0InnerProduct(axis, axis)) < 1e-5f) {
-        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &mtx_identity);
         return;
     }
     sceVu0Normalize(&v, axis);

@@ -19,7 +19,7 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
     Vec d;
 
     if (x == 0.0f && y == 0.0f && z == 0.0f) {
-        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &mtx_identity);
         return;
     }
     d.x = x;
@@ -28,16 +28,16 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
     *(s32 *)&d.w = 0;
     sceVu0Normalize(&d, &d);
     if (0.9999f < fabsf(d.y)) {
-        sceVu0CopyVector(&u, &matrix_from_data_001F2130);
+        sceVu0CopyVector(&u, &axis_x);
     } else {
-        sceVu0OuterProduct(&u, &matrix_from_data_001F2140, &d);
+        sceVu0OuterProduct(&u, &axis_y, &d);
     }
     sceVu0Normalize(&u, &u);
     sceVu0OuterProduct(&s, &d, &u);
     sceVu0CopyVector(&m->m[0], &u);
     sceVu0CopyVector(&m->m[1], &s);
     sceVu0CopyVector(&m->m[2], &d);
-    sceVu0CopyVector(&m->m[3], &matrix_from_data_001F2160);
+    sceVu0CopyVector(&m->m[3], &vec_origin);
 }
 
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
@@ -53,10 +53,10 @@ void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
     v.w = 1.0f;
     v.z = z;
     v.y = 0.0f;
-    sceVu0SubVector(&r, &v, &matrix_from_data_001F2160);
+    sceVu0SubVector(&r, &v, &vec_origin);
     sceVu0Normalize(&r, &r);
-    a = atan2f(matrix_from_data_001F2150.x, matrix_from_data_001F2150.z);
-    asinf(matrix_from_data_001F2150.y);
+    a = atan2f(axis_z.x, axis_z.z);
+    asinf(axis_z.y);
     b = atan2f(r.x, r.z);
     asinf(r.y);
     d = b - a;
@@ -68,6 +68,6 @@ void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
     }
     d2 = d;
     e = PI + d;
-    sceVu0RotMatrixY(m, &matrix_from_data_001F2170,
+    sceVu0RotMatrixY(m, &mtx_identity,
             (e - TWO_PI * (s32)(INV_TWO_PI * e)) + (e < 0.0f ? TWO_PI : 0.0f) - PI);
 }

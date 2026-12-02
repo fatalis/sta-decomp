@@ -74,7 +74,7 @@ body: {
             c = r->range.w;
             d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0)
                                      ? &player_sbss_002022E4->body->ctl.pos
-                                     : &matrix_from_data_001F2160,
+                                     : &vec_origin,
                     &q);
             t = (d - lo) / (hi - lo);
             if (1.0f < t) {
@@ -96,9 +96,9 @@ body: {
         lt.amb[1] = 0.0f;
         lt.amb[2] = f;
         lt.amb[3] = 0.0f;
-        sceVu0CopyVector(lt.dir[0], &matrix_from_data_001F2130);
-        sceVu0CopyVector(lt.dir[1], &matrix_from_data_001F2140);
-        sceVu0CopyVector(lt.dir[2], &matrix_from_data_001F2150);
+        sceVu0CopyVector(lt.dir[0], &axis_x);
+        sceVu0CopyVector(lt.dir[1], &axis_y);
+        sceVu0CopyVector(lt.dir[2], &axis_z);
         sceVu0CopyVector(lt.dir[3], &zero_vec_003139A0);
         sceVu0CopyVector(lt.col[0], &zero_vec_003139A0);
         sceVu0CopyVector(lt.col[1], &zero_vec_003139A0);

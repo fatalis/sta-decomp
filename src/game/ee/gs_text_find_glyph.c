@@ -6,13 +6,13 @@ GsGlyph *GsText_FindGlyph(u16 key) {
     GsFontRange *e;
 
     lo = 0;
-    if (gs_text_00201E5C->font == 0) {
+    if (gs_text->font == 0) {
         exit(1);
     }
-    hi = gs_text_00201E5C->font->range_count - 1;
+    hi = gs_text->font->range_count - 1;
     while (1) {
         mid = (lo + hi) / 2;
-        e = (GsFontRange *)((u8 *)gs_text_00201E5C->font + gs_text_00201E5C->font->ranges) + mid;
+        e = (GsFontRange *)((u8 *)gs_text->font + gs_text->font->ranges) + mid;
         if (key < e->lo) {
             if (lo >= hi) {
                 break;
@@ -27,8 +27,7 @@ GsGlyph *GsText_FindGlyph(u16 key) {
             lo = mid + 1;
             continue;
         }
-        return (GsGlyph *)((u8 *)gs_text_00201E5C->font + gs_text_00201E5C->font->glyphs) +
-               (e->base + key - e->lo);
+        return (GsGlyph *)((u8 *)gs_text->font + gs_text->font->glyphs) + (e->base + key - e->lo);
     }
     return 0;
 }

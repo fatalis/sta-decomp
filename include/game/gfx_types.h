@@ -44,7 +44,7 @@ typedef struct {
     s32 unk_5C;
 } Glow;
 
-/* The glows of one kind (Glow.kind), by index into glows_0030D9A0. */
+/* The glows of one kind (Glow.kind), by index into glows. */
 typedef struct {
     u16 n;
     u16 idx[0x40];
@@ -59,7 +59,7 @@ typedef struct {
 } GlowPool;
 
 extern GlowPool glow_init_bss_0030D180;
-extern Glow glows_0030D9A0[0x100];
+extern Glow glows[0x100];
 
 Glow *Glow_Get(int i);
 #endif

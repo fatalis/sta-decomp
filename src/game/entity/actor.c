@@ -104,7 +104,7 @@ void Actor_UpdateBones(Actor *a) {
     if (c) {
         h->b6--;
     }
-    sceVu0CopyMatrix(bones, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(bones, &mtx_identity);
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->unk_30);
     sceVu0CopyVector(Enemy_Ptr6E0(a), &bones->m.m[3]);
     sceVu0CopyVector(Enemy_Ptr6F0(a), &bones->m.m[3]);
@@ -886,7 +886,7 @@ void Combat_UpdateAttack(
     if (game_settings.debug_lines) {
         sceVu0CopyVector(&buf.pos, v);
         sceVu0CopyVector(&buf.dir, v + 1);
-        sceVu0CopyMatrix(&buf.m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(&buf.m, &mtx_identity);
         Draw_DebugCapsule(&buf);
     }
 }
@@ -1387,7 +1387,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
                     if (h >= 0 && Sfx_IsLoaded(h)) {
                         h = (s32)Sfx_Spawn(h, 0, 0, 0);
                         if (h != 0) {
-                            sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
+                            sceVu0CopyMatrix(&m, &mtx_identity);
                             sceVu0CopyVector(&m.m[3], &p->pos);
                             Sfx_SetTransform((s8 *)(h), (s8 *)(&m));
                             Sfx_SetOwner((void *)h, a);

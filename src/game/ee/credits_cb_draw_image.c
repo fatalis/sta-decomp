@@ -3,7 +3,7 @@
 void CreditsCb_DrawImage(CreditsNode *node) {
     CreditsVertex v[4];
 
-    if (!Credits_EvalAnim(credits_load_bss_004BC2F0.time, node->entry, v)) {
+    if (!Credits_EvalAnim(credits_state.time, node->entry, v)) {
         node->hidden = 1;
     } else {
         node->hidden = 0;

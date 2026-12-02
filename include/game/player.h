@@ -162,7 +162,7 @@ extern PlayerData player_bss_004B4D10;
 extern MdlLights player_lights;
 extern PlayerData *player_sdata_00201E20;
 extern StatusSeInterval player_status_sdata_00201E30;
-extern u32 player_data_001F3880[2][8];
+extern u32 status_durations[2][8];
 
 u64 Player_GetFlag521b5(void);
 void Player_UpdateEquipModel(ActorCtl *ctl, s32 a1);

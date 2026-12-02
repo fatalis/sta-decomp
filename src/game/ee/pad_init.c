@@ -5,9 +5,9 @@ s32 Pad_Init(s32 mode) {
     PadPort *p;
     s32 i;
 
-    pad_state_004B6900.open[0] = 0;
-    pad_state_004B6900.open[1] = 0;
-    p = pad_state_004B6900.ports;
+    pad_state.open[0] = 0;
+    pad_state.open[1] = 0;
+    p = pad_state.ports;
     for (i = 0; i < 8; i++) {
         p->rec.pressed = 0;
         p->rec.repeated = 0;

@@ -5,7 +5,7 @@ u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr) {
 
 loop:
     c = *p;
-    if (c != gs_text_style_00201E60->escape_char || c == 0) {
+    if (c != gs_text_style->escape_char || c == 0) {
         return p;
     }
     p++;
@@ -17,7 +17,7 @@ loop:
         p = GsText_ParseHex(p + 1, &attr->color);
         goto loop;
     case 'c':
-        attr->color = gs_text_style_00201E60->default_color;
+        attr->color = gs_text_style->default_color;
         p++;
         goto loop;
     case 'B':

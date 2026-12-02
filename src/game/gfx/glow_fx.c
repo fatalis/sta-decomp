@@ -170,12 +170,11 @@ static inline void setup(s32 i) {
     }
     if (ok) {
         f = (GlowFxSlot *)((s32)glow_fx_slots_004BAC50 + (i << 6));
-        sceVu0CopyVector(&f->pos, &matrix_from_data_001F2160);
+        sceVu0CopyVector(&f->pos, &vec_origin);
         sceVu0CopyVector(&f->color, &zero_vec_003139A0);
         glow_fx_slots_004BAC50[i].radius = 0.0f;
         glow_fx_slots_004BAC50[i].height = 0.0f;
-        Glow_SetParams(
-                f->glow, &matrix_from_data_001F2160, &zero_vec_003139A0, (f32)(0.0f), (f32)(0.0f));
+        Glow_SetParams(f->glow, &vec_origin, &zero_vec_003139A0, (f32)(0.0f), (f32)(0.0f));
     }
 }
 
@@ -183,8 +182,8 @@ s32 GlowFx_Start(void) {
     s32 i = find();
 
     if (i != -1) {
-        s32 h = Glow_Add((s32)(0), (f32 *)(&matrix_from_data_001F2160), (f32 *)(&zero_vec_003139A0),
-                (f32)(0.0f), (f32)(0.0f));
+        s32 h = Glow_Add((s32)(0), (f32 *)(&vec_origin), (f32 *)(&zero_vec_003139A0), (f32)(0.0f),
+                (f32)(0.0f));
         GlowFxSlot *e = &glow_fx_slots_004BAC50[i];
 
         e->glow = h;

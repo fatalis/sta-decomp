@@ -92,7 +92,7 @@ Obj3D *ItemObj_Spawn(s16 id) {
     s->unk_A8.f.b2 = 1;
     s->draw_mode.w = t[id].draw_mode.w;
     s->alpha = 1.0f;
-    sceVu0CopyMatrix(s, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(s, &mtx_identity);
     if (item_object_sbss_00202288 == 0) {
         item_object_sbss_00202288 = s;
     }

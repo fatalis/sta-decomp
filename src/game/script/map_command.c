@@ -2058,7 +2058,7 @@ void MapCmd_SetSfx(ScriptCmd *arg0) {
 void MapCmd_SetSfxTransform(ScriptCmd *o) {
     Mtx m;
 
-    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
+    sceVu0CopyMatrix(&m, &mtx_identity);
     sceVu0RotMatrixZ(&m, &m, WRAP(DEG(o->args[5].v.f)));
     sceVu0RotMatrixX(&m, &m, WRAP(DEG(o->args[6].v.f)));
     sceVu0RotMatrixY(&m, &m, WRAP(DEG(o->args[7].v.f)));

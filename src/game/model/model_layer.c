@@ -124,7 +124,7 @@ s32 model_layer_sbss_00201FFC;
 s32 model_layer_sbss_00201FF8;
 s32 model_layer_sbss_00201FF4;
 s32 model_layer_sbss_00201FF0;
-s32 texture_anim_sbss_00201FEC;
+s32 tex_anim_tables_ready;
 
 /* model_layer */
 
@@ -1585,7 +1585,7 @@ static void Mdl_SetBlendMode(MdlDrawMode a) {
     switch ((a.no_depth_test ? 2 : 0) | (a.no_depth_write ? 1 : 0)) {
     case 0:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.blend.alpha_ref] << 4) | 0x5000D);
+        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[a.blend.alpha_ref] << 4) | 0x5000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1597,7 +1597,7 @@ static void Mdl_SetBlendMode(MdlDrawMode a) {
         break;
     case 2:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)model_emit_sdata_00201CBC[a.blend.alpha_ref] << 4) | 0x3000D);
+        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[a.blend.alpha_ref] << 4) | 0x3000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;

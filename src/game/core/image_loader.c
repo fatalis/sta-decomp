@@ -35,7 +35,7 @@ static void ImageLoader_Update(void) {
                 e->size = File_GetBufSize(h);
                 File_Close(h);
             }
-            e->task = Res_StartRead(e->name, 0xFE, load_buf_00270F40);
+            e->task = Res_StartRead(e->name, 0xFE, load_buf);
             e->block = Pool_Alloc(map_se_stream_sbss_002023B0, e->size);
             Task_FlushWrap(e->task, 0);
             e->loaded = 0;
@@ -48,7 +48,7 @@ static void ImageLoader_Update(void) {
         case 5:
             n = e->size - e->loaded;
             n = (n > 0x80000) ? 0x80000 : n;
-            memcpy(e->block->addr + e->loaded, load_buf_00270F40, n);
+            memcpy(e->block->addr + e->loaded, load_buf, n);
             e->loaded += n;
             Task_RemoveWrap(e->task);
             break;

@@ -350,7 +350,7 @@ extern ResTask res_tasks[8];
 
 extern void (*res_pollers[8])(s32);
 
-extern u8 load_buf_00270F40[0x80000];
+extern u8 load_buf[0x80000];
 extern s32 res_poller_count;
 
 s32 Lz_StreamStep(LzStream *c, s32 n);

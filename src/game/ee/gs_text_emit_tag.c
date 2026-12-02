@@ -14,11 +14,11 @@ void GsText_EmitTag(GsTextVertex *v) {
     GsTextState *g;
 
     for (i = 0; i < 4; i++, v++) {
-        gs_text_00201E5C->cursor.w[0] = v->uv.w[0];
-        gs_text_00201E5C->cursor.w[1] = v->uv.w[1];
-        gs_text_00201E5C->cursor.w[2] = 0x3F800000;
+        gs_text->cursor.w[0] = v->uv.w[0];
+        gs_text->cursor.w[1] = v->uv.w[1];
+        gs_text->cursor.w[2] = 0x3F800000;
         {
-            s32 **a = &gs_text_00201E5C->cursor.w;
+            s32 **a = &gs_text->cursor.w;
             s32 *b = *a;
 
             b[3] = 0;
@@ -27,7 +27,7 @@ void GsText_EmitTag(GsTextVertex *v) {
         }
         q.w[0] = (v->pos[0] + 1728.0f) * 16.0f;
         y = 224.0f - v->pos[1];
-        g = gs_text_00201E5C;
+        g = gs_text;
         if (g->u.flags & (0x8000ULL << 36)) {
             y *= 0.5f;
         }

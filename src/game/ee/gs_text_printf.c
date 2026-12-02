@@ -7,6 +7,6 @@ void GsText_Printf(const char *fmt, ...) {
 
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x38);
     buf[0x1FF] = 0;
-    Sjis_ToWide((u16 *)(gs_text_00201E5C->wide_buf), (s32)(0x100), (u8 *)(buf), (s32)(-1));
-    GsText_DrawString(&gs_text_style_00201E60->pos.x, gs_text_00201E5C->wide_buf);
+    Sjis_ToWide((u16 *)(gs_text->wide_buf), (s32)(0x100), (u8 *)(buf), (s32)(-1));
+    GsText_DrawString(&gs_text_style->pos.x, gs_text->wide_buf);
 }

@@ -1,7 +1,7 @@
 #include "game/input_port.h"
 
 void Pad_SetRepeat(s32 a, s32 b, u16 mask, u16 x, u16 y) {
-    PadPort *e = &pad_state_004B6900.ports[a * 4 + b];
+    PadPort *e = &pad_state.ports[a * 4 + b];
     s32 i;
 
     e->repeat_mask |= mask;

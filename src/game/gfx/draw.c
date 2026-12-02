@@ -424,16 +424,16 @@ void Draw_DebugCapsule(DrawCapsule *s) {
     b[2][2] = 1.0f;
     sceVu0CopyVector(b[2], &s->dir);
     b[2][3] = 0.0f;
-    sceVu0CopyVector(b[1], &matrix_from_data_001F2140);
+    sceVu0CopyVector(b[1], &axis_y);
     sceVu0OuterProduct(b[0], b[1], b[2]);
     if (sqrtf(sceVu0InnerProduct(b[0], b[0])) < 1e-5f) {
-        sceVu0CopyVector(b[0], &matrix_from_data_001F2130);
+        sceVu0CopyVector(b[0], &axis_x);
     } else {
         sceVu0Normalize(b[0], b[0]);
     }
     sceVu0OuterProduct(b[1], b[2], b[0]);
     if (sqrtf(sceVu0InnerProduct(b[1], b[1])) < 1e-5f) {
-        sceVu0CopyVector(b[0], &matrix_from_data_001F2140);
+        sceVu0CopyVector(b[0], &axis_y);
     } else {
         sceVu0Normalize(b[1], b[1]);
     }

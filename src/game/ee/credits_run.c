@@ -7,9 +7,9 @@ s32 Credits_Run(void) {
     CreditsNode *r;
     CreditsNode *p;
 
-    e = (CreditsEntry *)(credits_load_bss_004BC2F0.file + 1);
-    n = credits_load_bss_004BC2F0.file->entry_count;
-    credits_load_bss_004BC2F0.entries = e;
+    e = (CreditsEntry *)(credits_state.file + 1);
+    n = credits_state.file->entry_count;
+    credits_state.entries = e;
     for (i = 0; --n != -1; i++) {
         r = Credits_AllocNode(&e[i]);
         if (r == NULL) {
@@ -24,17 +24,17 @@ s32 Credits_Run(void) {
             Credits_BindCallbacks(r);
             break;
         }
-        if (credits_load_bss_004BC2F0.nodes == NULL) {
-            credits_load_bss_004BC2F0.nodes = r;
+        if (credits_state.nodes == NULL) {
+            credits_state.nodes = r;
         } else {
-            p = credits_load_bss_004BC2F0.nodes;
+            p = credits_state.nodes;
             while (p->next != NULL) {
                 p = p->next;
             }
             p->next = r;
         }
     }
-    if (credits_load_bss_004BC2F0.nodes == NULL) {
+    if (credits_state.nodes == NULL) {
         return -1;
     }
     return 0;
