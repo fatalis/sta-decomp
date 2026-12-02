@@ -185,7 +185,7 @@ void MapCmd_SetSfxTransform(ScriptCmd *cmd);
 void MapCmd_SetSfxVisible(ScriptCmd *cmd);
 void MapCmd_SetTexScroll(ScriptCmd *cmd);
 void MapCmd_SetObjectAnimLoop(ScriptCmd *cmd);
-void MapCmd_MoveMapItem(ScriptCmd *cmd);
+void MapCmd_TestOrMoveItem(ScriptCmd *cmd);
 void MapCmd_GetFog(ScriptCmd *cmd);
 void MapCmd_LerpFog(ScriptCmd *cmd);
 void MapCmd_RequestMapBgmBank(void);

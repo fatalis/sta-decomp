@@ -12,8 +12,8 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 960 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 490 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 961 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 489 |
 | 0 | best guess from shape and callees | 597 |
 
 Evidence is what this repository's code and the retail disc show. A name
@@ -1042,6 +1042,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001EDAD0` | `Ending_Draw` -> `DemoEnd_Draw`, 0 -> 2 | menu 37's draw handler: a black overlay at demo_end_fade_alpha, then layout list 15 and text 0x191 (help.txm 401, which says the game continues in the retail version) |
 | 2026-12-02 | `001EDCC0` | `Ending_HandleEvent` -> `DemoEnd_Update`, 0 -> 2 | menu 37's update handler, the pair of DemoEnd_Draw: stops the sound, plays STA_GO.ADX, fades to black, fades text 0x191 in, holds it 450 frames, fades it out, stops the stream and sets bit 1 of the event's unk_14 |
 | 2026-12-02 | `001B9360` | `MapObj_OpenFacingChest` -> `MapObj_SearchFacingCorpse`, 1 -> 1 | for the type-5 object the player faces: plays its motion 10 the first time, shows message 0xCA (help.txm 202, that it is dead) once it was emptied or its item cannot be obtained and 0xCC when it cannot be carried, else spawns its item at the object and returns it as Player_TryPickup's target; nothing opens |
+| 2026-12-02 | `0017DF20` | `MapCmd_MoveMapItem` -> `MapCmd_TestOrMoveItem`, 1 -> 2 | mode arg 0: 0 stores Save_TestItemBit(arg 1), the found bit the databook reads; 1 offsets map item arg 2 of area arg 1 (ItemObj_OffsetAll) by args 4, 9, 10 and sets it with ItemMdl_SetTransform, storing the result in arg 5 |
 
 ## Functions
 
@@ -2101,7 +2102,7 @@ A certainty change without a rename is logged the same way.
 | `0017DEA0` | MapCmd_TriggerObject | 2 | calls MapObj_TriggerById(arg 0, arg 1) |
 | `0017DEB0` | MapCmd_ResetObject | 2 | calls MapObj_ResetById(arg 0, arg 1) |
 | `0017DEC0` | MapCmd_GetObjectAnimLength | 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2): the length of the object's motion, not its current frame |
-| `0017DF20` | MapCmd_MoveMapItem | 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
+| `0017DF20` | MapCmd_TestOrMoveItem | 2 | mode arg 0: 0 stores Save_TestItemBit(arg 1), the found bit the databook reads; 1 offsets map item arg 2 of area arg 1 (ItemObj_OffsetAll) by args 4, 9, 10 and sets it with ItemMdl_SetTransform, storing the result in arg 5 |
 | `0017E050` | MapCmd_RunAction | 2 | runs one of eight actions picked by arg 0 (clear a status, add an item, clear an item's new flag, close the message, set a part's light, play or stop a sound, open the map sheet); no music |
 | `0017E150` | Script_SetPartsLight | 2 | a static helper, not a command (MapCmd_RunAction's mode 6 calls it): sets MapPart.light_index to the light (-1..31) on every part of the area whose id matches; frees the command name for the handler that calls MapObj_SetPartLight |
 | `0017E220` | MapCmd_QueryEnemies | 0 |  |

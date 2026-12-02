@@ -1903,7 +1903,7 @@ void MapCmd_GetObjectAnimLength(ScriptCmd *cmd) {
     *out = MapObj_GetAnimLengthById(area_id, id, anim);
 }
 
-void MapCmd_MoveMapItem(ScriptCmd *cmd) {
+void MapCmd_TestOrMoveItem(ScriptCmd *cmd) {
     s32 type;
     f32 dx;
     s32 id;
@@ -2215,6 +2215,6 @@ ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, Ma
     MapCmd_SetPartFlag, MapCmd_SetObjectIdleAnim, MapCmd_SetObjectAnimLoop, MapCmd_GetPlayerAreaId,
     MapCmd_SetObjectLight, MapCmd_GetObjectLight, MapCmd_SetLightDefB, MapCmd_LerpLightDef,
     MapCmd_SetGlow, MapCmd_GetGlow, MapCmd_SetLight, MapCmd_GetLight, MapCmd_NopB, MapCmd_NopA,
-    MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed, MapCmd_MoveMapItem,
+    MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed, MapCmd_TestOrMoveItem,
     MapCmd_SetFlagByte, MapCmd_GetFlagByte, MapCmd_SetGroupOverride, MapCmd_NotifyEnemies,
     MapCmd_FadeTo, MapCmd_SetUnusedByte };
