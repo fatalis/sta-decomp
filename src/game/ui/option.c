@@ -98,8 +98,8 @@ void Option_Draw(MenuEvent *ev) {
         UiSpriteGroup *groups;
 
         Ui_DrawScrollFrame(1, 1, 3, option_rows.sound_row);
-        list = MenuLayout_Get(5)->lists[1];
-        groups = MenuLayout_GetGroups(5);
+        list = MenuLayout_Get(LAYOUT_OPTION)->lists[1];
+        groups = MenuLayout_GetGroups(LAYOUT_OPTION);
         for (i = 0; i < list->count; i++) {
             if (list->elems) {
                 UiElem *elem = &list->elems[i];
@@ -126,8 +126,8 @@ void Option_Draw(MenuEvent *ev) {
         UiSpriteGroup *groups;
 
         Ui_DrawScrollFrame(1, 1, 3, option_rows.screen_row);
-        list = MenuLayout_Get(5)->lists[3];
-        groups = MenuLayout_GetGroups(5);
+        list = MenuLayout_Get(LAYOUT_OPTION)->lists[3];
+        groups = MenuLayout_GetGroups(LAYOUT_OPTION);
         for (i = 0; i < list->count; i++) {
             if (list->elems) {
                 UiElem *elem = &list->elems[i];
@@ -154,8 +154,8 @@ void Option_Draw(MenuEvent *ev) {
         UiSpriteGroup *groups;
 
         Ui_DrawScrollFrame(1, 1, 2, option_rows.controller_row);
-        list = MenuLayout_Get(5)->lists[2];
-        groups = MenuLayout_GetGroups(5);
+        list = MenuLayout_Get(LAYOUT_OPTION)->lists[2];
+        groups = MenuLayout_GetGroups(LAYOUT_OPTION);
         for (i = 0; i < list->count; i++) {
             if (list->elems) {
                 UiElem *elem = &list->elems[i];
@@ -197,8 +197,8 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
     rect = option_dim_rect[0];
     uv = option_dim_uv[0];
     if (option_first_setup != 0) {
-        list = MenuLayout_Get(3)->lists[1];
-        groups = MenuLayout_GetGroups(3);
+        list = MenuLayout_Get(LAYOUT_TITLE)->lists[1];
+        groups = MenuLayout_GetGroups(LAYOUT_TITLE);
         for (i = 0; i < list->count; i++) {
             Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], PressStartProc_DrawBg,
                     (s32)(0));
@@ -1085,7 +1085,7 @@ static void OptionProc_DrawControllerRow(
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[18].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[18].sprites;
                 xform.x = spr->left;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
@@ -1111,7 +1111,7 @@ static void OptionProc_DrawControllerRow(
             break;
         case 0xCB:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = &MenuLayout_GetGroups(0)[16].sprites[1];
+                sprite = &MenuLayout_GetGroups(LAYOUT_RES)[16].sprites[1];
                 xform.x = spr->left + option_arrow_swing.dx_neg;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
@@ -1120,7 +1120,7 @@ static void OptionProc_DrawControllerRow(
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[16].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[16].sprites;
                 xform.x = spr->left + option_arrow_swing.dx;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
@@ -1166,7 +1166,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[18].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[18].sprites;
                 xform.x = spr->left;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
@@ -1192,7 +1192,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
             break;
         case 0xCB:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = &MenuLayout_GetGroups(0)[16].sprites[1];
+                sprite = &MenuLayout_GetGroups(LAYOUT_RES)[16].sprites[1];
                 xform.x = spr->left + option_arrow_swing.dx_neg;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
@@ -1201,7 +1201,7 @@ static void OptionProc_DrawScreenRow(UiSpriteDraw *spr, s32 unused, u32 mode, Ui
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[16].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[16].sprites;
                 xform.x = spr->left + option_arrow_swing.dx;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
@@ -1248,7 +1248,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
         switch (mode) {
         case 0xC8:
             if (entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[18].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[18].sprites;
                 xform.x = spr->left;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);
@@ -1268,7 +1268,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
             break;
         case 0xCB:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = &MenuLayout_GetGroups(0)[16].sprites[1];
+                sprite = &MenuLayout_GetGroups(LAYOUT_RES)[16].sprites[1];
                 xform.x = spr->left + option_arrow_swing.dx_neg;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);
@@ -1277,7 +1277,7 @@ static void OptionProc_DrawSoundRow(UiSpriteDraw *spr, s32 unused, u32 mode, UiA
             break;
         case 0xCC:
             if (settled != 0 && entry->id == 0xFA4) {
-                sprite = MenuLayout_GetGroups(0)[16].sprites;
+                sprite = MenuLayout_GetGroups(LAYOUT_RES)[16].sprites;
                 xform.x = spr->left + option_arrow_swing.dx;
                 xform.y = spr->top;
                 Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, 1);

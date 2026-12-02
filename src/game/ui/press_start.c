@@ -23,8 +23,8 @@ void PressStart_Draw(MenuEvent *ev) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(3)->lists[0];
-    groups = MenuLayout_GetGroups(3);
+    list = MenuLayout_Get(LAYOUT_TITLE)->lists[0];
+    groups = MenuLayout_GetGroups(LAYOUT_TITLE);
     if (press_start_time > 45.0f && press_start_time < 75.0f) {
         press_start_sbss_00202350[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
     }
@@ -151,8 +151,8 @@ void PressStart_DrawBg(MenuEvent *ev) {
     UiSpriteGroup *groups;
     UiElem *elem;
 
-    list = MenuLayout_Get(3)->lists[1];
-    groups = MenuLayout_GetGroups(3);
+    list = MenuLayout_Get(LAYOUT_TITLE)->lists[1];
+    groups = MenuLayout_GetGroups(LAYOUT_TITLE);
     press_start_sprite_alpha += 4.0f;
     if (!(press_start_sprite_alpha <= 128.0f)) {
         press_start_sprite_alpha = 128.0f;

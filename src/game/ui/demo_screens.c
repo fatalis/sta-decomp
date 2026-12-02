@@ -17,8 +17,8 @@ void DemoNotice_Draw(MenuEvent *ev) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)demo_notice_alpha;
-    list = MenuLayout_Get(0)->lists[14];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[14];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         list->elems[i].color.b[3] = 1.95f * (f32)(s32)demo_notice_alpha;
         Ui_DrawElemWrap(&list->elems[i], &groups[list->elems[i].group]);
@@ -83,8 +83,8 @@ void DemoEnd_Draw(MenuEvent *ev) {
     fade_col.b[3] = demo_end_fade_alpha;
     Ui_DrawSpriteRotated(0, menu_screen_rect, menu_screen_uv, &fade_col, 0.0f, 0);
     Ui_FlushSprites();
-    list = MenuLayout_Get(0)->lists[15];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[15];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         list->elems[i].color.b[3] = 1.95f * demo_end_alpha;
         Ui_DrawElemWrap(&list->elems[i], &groups[list->elems[i].group]);

@@ -74,8 +74,8 @@ void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(2)->lists[10];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[10];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     if (page == -1) {
         shop_menu_page = -1;
@@ -136,7 +136,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
         Mtx2 xform2;
 
         xform2 = shop_info_identity_b;
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[pane + 15];
         color.w = 0x30808080;
         xform2.x = spr->left;
         xform2.y = spr->top;
@@ -144,7 +144,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
         break;
     }
     case 301:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[pane + 15];
         color.w = 0x30808080U;
         xform.m[0] = 1.1f;
         xform.m[3] = 1.0f;
@@ -294,8 +294,8 @@ void ShopMenu_DrawItemStatsRing(s32 item, f32 ang) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(6)->lists[1];
-    groups = MenuLayout_GetGroups(6);
+    list = MenuLayout_Get(LAYOUT_SHOP)->lists[1];
+    groups = MenuLayout_GetGroups(LAYOUT_SHOP);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -362,7 +362,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
         break;
     case 0x25B: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
+        UiSprite *q = MenuLayout_GetGroups(LAYOUT_RES)[10].sprites;
 
         xform.x = spr->left;
         xform.y = spr->top;
@@ -373,7 +373,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
     }
     case 0x25C: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
+        UiSprite *q = MenuLayout_GetGroups(LAYOUT_RES)[11].sprites;
 
         xform.x = spr->left;
         xform.y = spr->top;
@@ -467,7 +467,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
         break;
     case 0x25F: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetGroups(0)[10].sprites;
+        UiSprite *q = MenuLayout_GetGroups(LAYOUT_RES)[10].sprites;
 
         xform.x = spr->left;
         xform.y = spr->top;
@@ -478,7 +478,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
     }
     case 0x260: {
         UiSprite *r;
-        UiSprite *q = MenuLayout_GetGroups(0)[11].sprites;
+        UiSprite *q = MenuLayout_GetGroups(LAYOUT_RES)[11].sprites;
 
         xform.x = spr->left;
         xform.y = spr->top;
@@ -552,8 +552,8 @@ void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang) {
     f32 dist, rot, dir, dx, dy;
     s32 alpha;
 
-    list = MenuLayout_Get(6)->lists[0];
-    groups = MenuLayout_GetGroups(6);
+    list = MenuLayout_Get(LAYOUT_SHOP)->lists[0];
+    groups = MenuLayout_GetGroups(LAYOUT_SHOP);
     Text_DrawGlyphs(0);
     shop_menu_page = page;
     shop_menu_category = category;
@@ -664,7 +664,7 @@ static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 
     if (category == mode - 1500) {
         shop_orbit_x = 32.0f + spr->left + 75.0f * sinf(0.1f * shop_cursor_phase);
         shop_orbit_y = 32.0f + spr->top + 75.0f * cosf(0.1f * shop_cursor_phase);
-        sprite = MenuLayout_GetGroups(6)[6].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_SHOP)[6].sprites;
         xform.x = spr->left;
         xform.y = spr->top;
         xform.m[3] = 1.0f;
@@ -699,7 +699,7 @@ static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 
             break;
         }
 
-        sprite = &MenuLayout_GetGroups(6)[6].sprites[cursor_kind];
+        sprite = &MenuLayout_GetGroups(LAYOUT_SHOP)[6].sprites[cursor_kind];
         xform.x = spr->left;
         xform.y = spr->top;
         xform.m[3] = 1.0f;
@@ -792,8 +792,8 @@ void Menu_DrawSlotLabel(f32 slide, s32 slot) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(0)->lists[9];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[9];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         elem.x -= 80.0f * slide;

@@ -8,8 +8,8 @@ void Loading_DrawFrame(MenuEvent *ev) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(0)->lists[12];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[12];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], Loading_DrawText, 0);
     }

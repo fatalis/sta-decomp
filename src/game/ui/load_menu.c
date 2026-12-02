@@ -41,8 +41,8 @@ void LoadMenu_DrawCardSelect(MenuEvent *ev) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(4)->lists[0];
-    groups = MenuLayout_GetGroups(4);
+    list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[0];
+    groups = MenuLayout_GetGroups(LAYOUT_SAVELOAD);
     if (ev->event == MENU_EV_ENTER) {
         load_card_menu.card[0].flags.f.b0 = 0;
         load_card_menu.card[1].flags.f.b0 = 0;
@@ -117,7 +117,7 @@ static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
 
         break;
     case 0x226:
-        sprite = MenuLayout_GetGroups(0)[21].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[21].sprites;
         color.w = 0x30808080;
         xform.m[0] = 1.0f;
         xform.m[3] = 1.0f;

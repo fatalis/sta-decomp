@@ -24,8 +24,8 @@ void MenuDialog_Draw(MenuEvent *ev) {
     MenuDialog *dlg;
     UiElem *elem;
 
-    list = MenuLayout_Get(0)->lists[10];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[10];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     if (ev->dialog == 2) {
         menu_dialog.alpha -= 0xC;
         if (menu_dialog.alpha < 0) {

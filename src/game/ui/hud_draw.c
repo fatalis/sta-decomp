@@ -64,8 +64,8 @@ void Hud_ClearPipFades(void) {
 }
 
 void Hud_DrawMain(MenuEvent *ev) {
-    UiList *list = MenuLayout_Get(1)->lists[0];
-    UiSpriteGroup *groups = MenuLayout_GetGroups(1);
+    UiList *list = MenuLayout_Get(LAYOUT_FRONTEND)->lists[0];
+    UiSpriteGroup *groups = MenuLayout_GetGroups(LAYOUT_FRONTEND);
 
     Msg_Draw();
     Ui_FlushSprites();

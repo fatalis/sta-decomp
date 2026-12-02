@@ -64,8 +64,8 @@ static void DbChar_DrawRing(s32 creature, f32 angle) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(2)->lists[9];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[9];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];

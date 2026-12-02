@@ -122,7 +122,7 @@ void Ui_DrawSideArrows(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha
     UiColor col;
     UiSprite *sprite;
 
-    sprite = MenuLayout_GetGroups(0)[16].sprites;
+    sprite = MenuLayout_GetGroups(LAYOUT_RES)[16].sprites;
     col.c.r = 0x80;
     col.c.g = 0x80;
     col.c.b = 0x80;
@@ -145,7 +145,7 @@ static void Ui_DrawScrollBarB(f32 *track, s32 first, s32 last, s32 row) {
     UiSpriteGroup *groups;
     Texture *tex;
 
-    groups = MenuLayout_GetGroups(0);
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     col.w = 0x80404040;
     if (last != 0) {
         track_h = track[3] - track[1];
@@ -586,8 +586,8 @@ void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
     UiSpriteGroup *groups;
     UiElem elem;
 
-    list = MenuLayout_Get(2)->lists[5];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[5];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -672,13 +672,13 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
     case 0x25A:
         break;
     case 0x25B:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[16];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[16];
         m.x = s->left;
         m.y = s->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x25C:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[16];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[16];
         m.x = s->left;
         m.y = s->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
@@ -724,13 +724,13 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
 
         break;
     case 0x25F:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[17];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[17];
         m.x = s->left;
         m.y = s->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x260:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[17];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[17];
         m.x = s->left;
         m.y = s->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
@@ -789,8 +789,8 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
     UiElem elem;
     f32 speed;
 
-    list = MenuLayout_Get(2)->lists[4];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[4];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -830,7 +830,7 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x48);
     GsPkt_Flush();
-    MenuLayout_GetGroups(0);
+    MenuLayout_GetGroups(LAYOUT_RES);
     speed = ui_gauge_sbss_0020208C;
     ui_gauge_sbss_00202088 += speed;
     ui_gauge_sbss_0020208C = speed - (speed - (speed - 1.0f) / 10.0f);
@@ -890,8 +890,8 @@ void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
     UiSpriteGroup *groups;
     UiElem elem;
 
-    list = MenuLayout_Get(2)->lists[4];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[4];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -964,7 +964,7 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
     if (slot == mode - 1500) {
         ui_gauge_sbss_002020B4 = s->left;
         ui_gauge_sbss_002020B0 = s->top;
-        sprite = MenuLayout_GetGroups(0)[15].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[15].sprites;
         MenuProc_DrawPulse(s, sprite, &m, mode);
     }
 
@@ -997,7 +997,7 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
             break;
         }
 
-        sprite = MenuLayout_GetGroups(0)[15].sprites + frame;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[15].sprites + frame;
         MenuProc_DrawPulse(s, sprite, &m, mode);
     }
 }
@@ -1009,8 +1009,8 @@ void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(0)->lists[7];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[7];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -1043,8 +1043,8 @@ void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp) {
     f32 px;
     f32 py;
 
-    list = MenuLayout_Get(0)->lists[6];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[6];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -1178,8 +1178,8 @@ void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
     f32 px;
     f32 py;
 
-    list = MenuLayout_Get(0)->lists[8];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[8];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -1289,7 +1289,7 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
 
         break;
     case 301:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[18];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[18];
         col.w = 0x30808080;
         m.x = s->left;
         m.y = s->top;
@@ -1344,7 +1344,7 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
         MenuProc_DrawTextAt(menu_text_buf, col, s, 0, 0.8f);
         break;
     case 304:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[18];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[18];
         col.w = 0x30808080;
         m.m[0] = 1.1f;
         m.m[3] = 1.0f;
@@ -1367,8 +1367,8 @@ void Menu_DrawStatRing(f32 angle, u16 *stats, u16 *damage, u16 *stats_diff, u16 
     f32 px;
     f32 py;
 
-    list = MenuLayout_Get(0)->lists[4];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[4];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -1492,7 +1492,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
         UiSprite *sprite;
 
         m3 = ui_gauge_data_001F2670;
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[id - 0xBB9];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[id - 0xBB9];
         col.w = (0x30808080);
         m3.x = s->left;
         m3.y = s->top;
@@ -1502,7 +1502,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
     case 101: {
         UiSprite *sprite;
 
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[id - 0xBB9];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[id - 0xBB9];
         col.w = 0x30808080;
         m.m[0] = 1.1f;
         m.m[3] = 1.0f;
