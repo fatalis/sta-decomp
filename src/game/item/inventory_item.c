@@ -2,12 +2,13 @@
 #include "game/item.h"
 #include "game/save.h"
 #include "sdk/string.h"
+#include "game/item_id.h"
 
 /* Called above its definition; its callers disagree, so no header has it. */
 void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability);
 
 void Inventory_AddCunes(s16 amount) {
-    Inventory_ChangeCount(1, amount, 0);
+    Inventory_ChangeCount(ITEM_CUNES, amount, 0);
 }
 
 static inline s32 Inventory_CountRoundsInline(s16 item_id) {
