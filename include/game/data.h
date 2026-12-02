@@ -94,8 +94,6 @@ extern s32 movie_sbss_002023FC;
 extern s32 movie_sbss_00202400;
 extern s32 movie_sdata_00201E70;
 extern int play_time_sbss_00202390;
-extern f32 player_bss_00317244[];
-extern f32 player_bss_00317248[];
 extern s32 player_sbss_002022D8;
 extern f32 player_sbss_002022DC;
 extern f32 player_sbss_002022E8;

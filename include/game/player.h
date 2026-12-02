@@ -35,8 +35,6 @@ typedef union {
     } s;
 } AttackHit;
 
-extern u16 map_command_bss_00317238[];
-
 void Camera_SetParams(f32, f32, f32, f32);
 s32 Equip_GetMainDamageType(s32);
 void Equip_WearActiveWeapon(void);

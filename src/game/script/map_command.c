@@ -1,3 +1,4 @@
+#include "game/input_port.h"
 #include "common.h"
 #include "actor.h"
 #include "game/core.h"
@@ -86,7 +87,7 @@ s32 Event_CheckTalk(void) {
     msg.z = 0.0f;
     msg.y = 0.0f;
     msg.x = 0.0f;
-    msg.f = (map_command_bss_00317238[0] & 0x2000) != 0;
+    msg.f = (menu_bss_00317230[0].pressed & 0x2000) != 0;
     Event_CheckTrigger(&msg);
     return 0;
 }
@@ -335,40 +336,40 @@ void MapCmd_GetPlayerStat(ScriptCmd *a0) {
     if (v < 12) {
         switch (v) {
         case 0:
-            *p = map_command_bss_00317238[0] & 0x10;
+            *p = menu_bss_00317230[0].pressed & 0x10;
             break;
         case 1:
-            *p = map_command_bss_00317238[0] & 0x40;
+            *p = menu_bss_00317230[0].pressed & 0x40;
             break;
         case 2:
-            *p = map_command_bss_00317238[0] & 0x80;
+            *p = menu_bss_00317230[0].pressed & 0x80;
             break;
         case 3:
-            *p = map_command_bss_00317238[0] & 0x20;
+            *p = menu_bss_00317230[0].pressed & 0x20;
             break;
         case 4:
-            *p = map_command_bss_00317238[0] & 0x1000;
+            *p = menu_bss_00317230[0].pressed & 0x1000;
             break;
         case 5:
-            *p = map_command_bss_00317238[0] & 0x4000;
+            *p = menu_bss_00317230[0].pressed & 0x4000;
             break;
         case 6:
-            *p = map_command_bss_00317238[0] & 0x8000;
+            *p = menu_bss_00317230[0].pressed & 0x8000;
             break;
         case 7:
-            *p = map_command_bss_00317238[0] & 0x2000;
+            *p = menu_bss_00317230[0].pressed & 0x2000;
             break;
         case 8:
-            *p = map_command_bss_00317238[0] & 0x400;
+            *p = menu_bss_00317230[0].pressed & 0x400;
             break;
         case 9:
-            *p = map_command_bss_00317238[0] & 0x800;
+            *p = menu_bss_00317230[0].pressed & 0x800;
             break;
         case 10:
-            *p = map_command_bss_00317238[0] & 0x100;
+            *p = menu_bss_00317230[0].pressed & 0x100;
             break;
         case 11:
-            *p = map_command_bss_00317238[0] & 0x200;
+            *p = menu_bss_00317230[0].pressed & 0x200;
             break;
         }
     }

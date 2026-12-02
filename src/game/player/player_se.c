@@ -1,3 +1,4 @@
+#include "game/input_port.h"
 #include "game/map.h"
 #include "game/player.h"
 #include "game/data.h"
@@ -292,7 +293,7 @@ s32 Player_DropItem(void) {
         Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 0, frame_counter);
         Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, buf,
                 1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
-        if (map_command_bss_00317238[0] & 0x2000) {
+        if (menu_bss_00317230[0].pressed & 0x2000) {
             Inventory_Give(player_se_sbss_002022F0->item_id);
             player_se_sbss_002022F8 = 0;
             player_se_sbss_002022F4++;
