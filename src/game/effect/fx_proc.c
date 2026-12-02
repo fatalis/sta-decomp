@@ -333,7 +333,6 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
 
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
-void Proj_SpawnAttack(void *, void *, u8, u32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f64 dpadd(f64, f64);
 
@@ -375,7 +374,7 @@ void FxProc_FireAtTarget(FxParticle *o, f32 dt) {
     FxMod *base;
     u8 *p;
     f32 r;
-    u16 *n;
+    Actor *n;
     s32 ok;
     s32 t;
     s8 *q;
@@ -398,7 +397,7 @@ void FxProc_FireAtTarget(FxParticle *o, f32 dt) {
     sceVu0ApplyMatrix(&a, &mtx, &a);
     r = o->unk_60[0];
     for (n = ActorList_NextB(); n != NULL; n = ActorList_NextTargetable()) {
-        if (*n && Proj_FindTarget(&b, &a, n, &cc, &out, r)) {
+        if (n->id && Proj_FindTarget(&b, &a, n, &cc, &out, r)) {
             ok = 1;
             goto found;
         }
@@ -408,7 +407,7 @@ void FxProc_FireAtTarget(FxParticle *o, f32 dt) {
     ok = 0;
 found:
     if (ok) {
-        Proj_SpawnAttack(o->inst, n, cc, o->unk_60[1]);
+        Proj_SpawnAttack(o->inst, n, (u8)cc, o->unk_60[1]);
         o->life = u2f(o->b1 = 0);
         t = o->unk_60[3];
         if (t) {
@@ -1043,7 +1042,7 @@ found:
     }
     if (ok) {
         id = (u32)o->unk_60[3];
-        Proj_SpawnAttack((void *)o->inst, n, cc, 0x2B);
+        Proj_SpawnAttack(o->inst, n, (u8)cc, 0x2B);
         if (id) {
             spawn(id, (Vec *)(n ? &n->body->m.m[3] : &vec_origin));
         }

@@ -6,8 +6,6 @@
 #include "game/entity.h"
 #include "game/enemy.h"
 
-void Proj_SpawnAttack(FxInstance *, Actor *, u8, s32);
-
 static inline Vec *pos(Actor *o) {
     return o ? &o->body->m.m[3] : &vec_origin;
 }
@@ -238,7 +236,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     sceVu0AddVector(&vA0, &vA0, &o->pos);
     s0 = player_sbss_002022E4;
     if (Proj_FindTarget(o, &vA0, s0, &idx, 0, o->unk_50.z)) {
-        Proj_SpawnAttack(o->inst, s0, idx, 0x2B);
+        Proj_SpawnAttack(o->inst, s0, (u8)idx, 0x2B);
         o->life = o->b1 = 0;
         id = (s32)o->unk_60[3];
         if (id != 0) {
