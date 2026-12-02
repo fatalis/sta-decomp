@@ -1,8 +1,4 @@
 # Python packages for the build and its tools, installed into .venv by tools/setup.sh.
-pyelftools          # ELF reading (the ROM view, the link and objdiff helpers)
-pycdlib             # reads the disc's ISO9660 filesystem
-splat64[mips]==0.50.1  # splits the base ELF into asm/data for the build
-spimdisasm==1.42.4
-rabbitizer==1.16.2
+pyelftools          # ELF reading (the ROM view and the link)
 ninja
 clang-format==21.1.8  # tools/format.py: other versions format differently

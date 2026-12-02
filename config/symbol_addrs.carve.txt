@@ -1,5 +1,5 @@
 // Names and sizes of the objects and functions the units define and of the symbols
-// they reference, for splat (asm/ and the objdiff targets) and tools/rel_syms.py.
+// they reference, for tools/rel_syms.py.
 ignored_00000001 = 0x00000001; // ignore:True
 ignored_00000002 = 0x00000002; // ignore:True
 ignored_00000004 = 0x00000004; // ignore:True

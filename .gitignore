@@ -11,7 +11,6 @@ SLUS-*
 SLPS_*
 SLES_*
 SYSTEM.CNF
-baserom/
 
 # --- Build output (contains disc-derived bytes) ---
 build/
@@ -19,13 +18,8 @@ build/
 *.a
 *.map
 build.ninja
-objdiff.json
 .ninja_log
 .ninja_deps
-
-# --- splat output: disassembly of the base ELF, for objdiff ---
-asm/
-config/undefined_*.txt
 
 # --- Local toolchain / env ---
 tools/cc/

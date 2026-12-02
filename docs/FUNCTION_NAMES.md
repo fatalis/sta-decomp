@@ -23,8 +23,7 @@ its own. Every name can change.
 ## Renaming a function
 
 1. Replace the name as a whole identifier across `src/`, `include/` and
-   `config/` (names are unique, so this is safe), then rebuild from a fresh
-   split: `rm -rf asm build && ./build.sh`.
+   `config/` (names are unique, so this is safe), then rebuild: `make`.
 2. Update the function's row under [Functions](#functions).
 3. Add a row to the change log: date, address, old and new name and
    certainty, and the evidence in one sentence.

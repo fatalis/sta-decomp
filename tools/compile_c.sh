@@ -34,8 +34,7 @@
 # CodeWarrior unit.
 #
 # mwccps2 carries state from one source file to the next of a run (the
-# argument registers of the soft-double helper calls it generated:
-# tools/mwcc_state.py has the details and reads them off the retail code),
+# argument registers of the soft-double helper calls it generated),
 # and the retail build compiled many files per run, in link order (0x15D5A0
 # to 0x19D290 at least; the shop menu at 0x1DD700 was a run of its own). A
 # unit whose code shows that state is marked "prime=<unit source>" in
@@ -140,10 +139,6 @@ case "${SRC}" in
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"
-        # INCLUDE_ASM markers (include/include_asm.h): split the unit's .text
-        if grep -q '^[[:space:]]*INCLUDE_ASM(' "${SRC}"; then
-            exec "${ROOT}/.venv/bin/python" "${ROOT}/tools/include_asm.py" "${OUT}"
-        fi
         exit 0 ;;
 esac
 
