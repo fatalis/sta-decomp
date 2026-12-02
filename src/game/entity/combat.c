@@ -1089,7 +1089,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
             sceVu0CopyVector(seg.end, Player_GetPosition());
             seg.end[1] -= 100.0f;
             seg.end[3] = 1.0f;
-            memset(&hit, 0, 0x40);
+            memset(&hit, 0, sizeof(hit));
             if (map_areas[0]) {
                 Enemy_RaycastMapB(*map_areas[0], &hit, &seg, 6, 7);
             }

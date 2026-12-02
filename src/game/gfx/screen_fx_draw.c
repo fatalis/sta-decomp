@@ -351,3 +351,74 @@ void ScreenFx_EndOffscreen(Vec *color) {
         offscreen_active = 0;
     }
 }
+
+u8 offscreen_active;
+u16 offscreen_h;
+u16 offscreen_w;
+u32 offscreen_zbp;
+u32 screen_fx_draw_sbss_00201EFC;
+u32 offscreen_end;
+u32 offscreen_fbp;
+u32 offscreen_tbp;
+s32 offscreen_addr;
+
+void ScreenFx_BeginOffscreen(s32 fbp, s32 width, s32 height) {
+    if (!offscreen_active) {
+        u32 w16 = (u16)width;
+
+        offscreen_tbp = fbp << 5;
+        offscreen_fbp = fbp;
+        offscreen_addr = fbp << 13;
+        (*(u32 *)&offscreen_w) = w16;
+        (*(u32 *)&offscreen_h) = (u16)height;
+        offscreen_end = offscreen_addr + (w16 * (u16)height * 2);
+        offscreen_end = (offscreen_end + 0x1FFF) & ~0x1FFF;
+        offscreen_active = 1;
+        screen_fx_draw_sbss_00201EFC = offscreen_end >> 8;
+        offscreen_zbp = offscreen_end >> 13;
+        ScreenFx_DrawCopy(width, height);
+    }
+}
+
+void ScreenFx_DrawModelOverlay(MdlOverlay *ov) {
+    Qword ref_tag;
+    Qword mscal_tag;
+    MdlKagg *rec = (MdlKagg *)ov->kagg;
+    s32 reloc;
+    u128 *dst;
+
+    if (ov->model->kagg_count != 0) {
+        if (rec->count != 0) {
+            goto setup;
+        }
+        return;
+loop:
+        do {
+            reloc = ov->reloc;
+            dst = GsPkt_Alloc(1);
+            ref_tag.q = 0;
+            ref_tag.w[0] = rec->qwc | 0x30000000;
+            ref_tag.w[1] = (u32)(rec + 1) + reloc;
+            *dst = ref_tag.q;
+            GsPkt_Commit();
+            Tex_FlushAll();
+            ScreenFx_DrawSprite(rec, offscreen_w, offscreen_h, ov);
+            dst = GsPkt_Alloc(1);
+            *dst = mscal_tag.q;
+            GsPkt_Commit();
+            Tex_FlushAll();
+            if (rec->next == 0) {
+                break;
+            }
+            rec = (MdlKagg *)((u8 *)rec + rec->next);
+        } while (rec->count != 0);
+        return;
+setup:
+        mscal_tag.q = 0;
+        mscal_tag.w[0] = 0x10000000;
+        mscal_tag.w[3] = 0x10000000;
+        mscal_tag.w[2] = ((u32)vu1_screen_model_entry >> 3) | 0x15000000;
+        goto loop;
+    }
+end:;
+}

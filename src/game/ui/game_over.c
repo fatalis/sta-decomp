@@ -1,0 +1,156 @@
+#include "game/sound.h"
+#include "game/ui.h"
+#include "game/gfx.h"
+
+static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color);
+
+f32 game_over_cursor_alpha;
+s32 game_over_text_alpha;
+s32 game_over_dim_time;
+s32 game_over_state;
+s32 game_over_cursor;
+
+void GameOver_Reset(MenuEvent *ev) {
+    game_over_cursor_alpha = 0.0f;
+    game_over_state = 0;
+}
+
+void GameOver_DrawFrame(MenuEvent *ev) {
+    Rec4d col;
+    u32 i;
+    UiList *list;
+    UiSpriteGroup *groups;
+
+    list = MenuLayout_Get(0)->lists[13];
+    groups = MenuLayout_GetGroups(0);
+    if (ev->event != 0x1C && ev->event != 0x1E && ev->event != 0x1F) {
+        switch (game_over_state) {
+        case 0:
+            ev->unk_14.f.b4 = 1;
+            game_over_dim_time += 2;
+            if (game_over_dim_time > 0x80) {
+                game_over_dim_time = 0x80;
+                game_over_state += 1;
+            }
+            break;
+        case 1:
+            game_over_text_alpha += 4;
+            if (game_over_text_alpha > 0x80) {
+                game_over_text_alpha = 0x80;
+                game_over_state += 1;
+            }
+            break;
+        case 2:
+            break;
+        }
+    } else {
+        game_over_text_alpha -= 0x10;
+        if (game_over_text_alpha < 0) {
+            game_over_text_alpha = 0;
+        }
+    }
+    col.w = 0x80505050;
+    col.b[3] = game_over_text_alpha;
+    for (i = 0; i < list->count; i++) {
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], GameOverProc_DrawText, col.w);
+    }
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
+}
+
+static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) {
+    UiColor col;
+    Mtx2 m = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+
+    m.x = s->x;
+    m.y = s->y;
+    s->color.w = color;
+    if (id == 1) {
+        if (mode < 100) {
+            col.w = 0x80303030;
+            col.c.a = s->color.c.a;
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
+        } else if (mode == 100 && id == 1) {
+            col.w = 0x80808080;
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4B), 1, col, 1.0f);
+        }
+    } else if (id == 2) {
+        if (mode == 100) {
+            col.w = 0x80808080;
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4C), 1, col, 1.0f);
+        }
+        if (mode == 0 && game_over_cursor == 0) {
+            col.w = 0x80303030;
+            col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
+            Color_Pulse(ui_clock, col.b);
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
+        }
+    } else if (id == 3) {
+        if (mode == 100 && id == 3) {
+            col.w = 0x80808080;
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4D), 1, col, 1.0f);
+        }
+        if (mode == 0 && game_over_cursor == 1) {
+            col.w = 0x80303030;
+            col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
+            Color_Pulse(ui_clock, col.b);
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
+        }
+    } else {
+        if (mode < 100) {
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
+        } else if (mode == 100 && id == 1) {
+            col.w = 0x80808080;
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", 1, col,
+                    1.0f); /* ＧＡＭＥ　ＯＶＥＲ */
+        }
+    }
+}
+
+const char game_over_adx_path[0x13] = "\\TARGET\\STA_GO.ADX\000";
+
+void GameOver_Update(MenuEvent *ev) {
+    s32 buttons;
+
+    switch (ev->event) {
+    case 0x19:
+        game_over_cursor = 0;
+        game_over_dim_time = 0;
+        game_over_text_alpha = 0;
+        Snd_StopAll();
+        Strm_PlayFile(game_over_adx_path, 0, 0);
+    }
+    if (game_over_state == 2 && ev->event == 0x16) {
+        if (!ev->unk_14.f.b0) {
+            buttons = ev->buttons;
+            if (buttons & 0x10) {
+                game_over_cursor_alpha = 0.0f;
+                game_over_cursor = !game_over_cursor;
+                Snd_PlaySe(0x66, ev->se_volume);
+            } else if (buttons & 0x40) {
+                game_over_cursor_alpha = 0.0f;
+                game_over_cursor = !game_over_cursor;
+                Snd_PlaySe(0x66, ev->se_volume);
+            } else if (buttons & 0x2000) {
+                if (game_over_cursor == 0) {
+                    ev->unk_14.f.b0 = 1;
+                    game_over_state = 0;
+                } else {
+                    ev->menu = 9;
+                    MenuStack_Push(0x28);
+                    Option_SetFirstSetup(0);
+                    ev->buttons = 0;
+                    ev->event = 0x1A;
+                    game_over_state = 1;
+                }
+                Strm_SetFadeStep(-0x222);
+                Snd_PlaySe(0x67, ev->se_volume);
+            }
+        }
+        game_over_cursor_alpha = Approachf(game_over_cursor_alpha, 1.0f, 3.5f);
+    }
+}

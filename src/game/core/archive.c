@@ -1,5 +1,34 @@
 #include "game/core.h"
 #include "sdk/sifdev.h"
+#include "sdk/ctype.h"
+#include "sdk/string.h"
+
+u32 File_HashName(const char *s) {
+    char buf[0x100];
+    u32 h = 0;
+    s32 n;
+    char *p;
+
+    strcpy(buf, s);
+    n = strlen(buf);
+    if (n != 0) {
+        p = buf + n;
+        do {
+            p--;
+            n--;
+            if (*p == 0x5C || *p == 0x2F) {
+                s = buf + n + 1;
+                break;
+            }
+        } while (n != 0);
+    }
+    while (*s) {
+        h = (h >> 26) | (h << 6);
+        h ^= toupper(*(u8 *)s);
+        s++;
+    }
+    return h;
+}
 
 void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     FileHandle *file;

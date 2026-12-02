@@ -716,7 +716,7 @@ static void Enemy_InitBody(Actor *actor) {
         body->dead = 0;
         body->look_blend_rising = 0;
         memset(&body->area, 0, 0x60);
-        memset(body->unk_144, 0, 0x28);
+        memset(body->unk_144, 0, sizeof(body->unk_144));
         for (i = 0; i < (u32)actor->part_count; i++) {
             part_def = actor->part_defs[i];
             part = &actor->parts[i];
@@ -734,7 +734,7 @@ static void Enemy_InitBody(Actor *actor) {
             Enemy_ReattachPart(actor, i);
             Enemy_ShowPart(actor, i);
         }
-        memset(actor->detached_parts, 0, 0x18);
+        memset(actor->detached_parts, 0, sizeof(actor->detached_parts));
         actor->detached_count = 0;
         actor->unk_5A1_5 = 0;
         Script_InitContext(actor->script, actor->data_handle, actor->script_offset, 8);
@@ -902,7 +902,7 @@ void Enemy_Spawn(Actor **handle) {
         }
     }
     inst = body->inst[0];
-    frame = (MdlFrame *)(gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + (s32)inst->data);
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     Mdl_UpdateBoneMatricesCur(inst, &mtx_identity);
     sceVu0CopyVector(&body_bone_pos, &frame->bones[body->body_bone + 1].m.m[3]);
     sceVu0CopyVector(&base_bone_pos, &frame->bones[body->base_bone + 1].m.m[3]);

@@ -269,7 +269,7 @@ static void Camera_UpdateView(void) {
 static void Mdl_InitMaterial(MdlMaterial *mat) {
     s32 zero;
 
-    memset(mat, 0, 0x40);
+    memset(mat, 0, sizeof(*mat));
     mat->unk_0[0] = 0x1000;
     mat->unk_0[1] = 0x1000;
     mat->unk_0[2] = 0x1000;
@@ -331,7 +331,7 @@ static void Frame_RenderGame(void) {
     GsPkt_SetLayerRange(3, 0);
     GsPkt_UploadMatrices(frame_world_screen);
     GsPkt_BeginFrame();
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     zero = 0;
     rect.gouraud = zero;
     rect.textured = zero;
@@ -817,7 +817,7 @@ static void Frame_RenderLoading(void) {
     GsPkt_SetLayerRange(3, 0);
     GsPkt_UploadMatrices(frame_world_screen);
     GsPkt_BeginFrame();
-    memset(&rect, 0, 0x50);
+    memset(&rect, 0, sizeof(rect));
     zero = 0;
     rect.gouraud = zero;
     rect.textured = zero;

@@ -99,5 +99,5 @@ void Dma_SprInit(void) {
 }
 
 void Dma_ClearBuffer(void) {
-    memset(dma_zero_buf, 0, 0x3000);
+    memset(dma_zero_buf, 0, sizeof(dma_zero_buf));
 }

@@ -21,7 +21,7 @@ void Attack_PlaySe(
     MdlFrame *frame;
 
     volume = &params[ev->param].f + ev->offset;
-    frame = (MdlFrame *)(gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + (s32)inst->data);
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     sceVu0CopyVector(&pos, &frame->bones[bone + 1].m.m[3]);
     Snd_PlaySeAt(ev->id, (s32)*volume, &pos);
 }
@@ -42,7 +42,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     EnemyType *type;
     s32 type_id;
 
-    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     param = &params[ev->param];
     xform = &param[ev->offset].f;
     id = param[0].i;
@@ -72,7 +72,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
         if ((type_id = ev->id) != 0) {
             type = EnemyType_Get((u16)type_id);
             if (type != 0) {
-                memset(&attack, 0, 0x40);
+                memset(&attack, 0, sizeof(attack));
                 attack.hit.head = type->hit.head;
                 attack.hit.tail = type->hit.tail;
                 attack.flags = type->flags;
@@ -83,4 +83,32 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
         }
     }
     return obj;
+}
+
+/* The entry is fetched through this accessor at each use (test and address);
+ * the CSE'd repeated use is what gives the retail register allocation. */
+static inline FxEmitter *Attack_ParticleEmitterInline(FxParticle *o) {
+    return *(FxEmitter **)((s32)o->inst + 0x210 + (o->node << 2));
+}
+
+void Attack_TriggerSfxEvent(FxParticle *o, s32 id) {
+    Mtx mtx;
+    FxEvent *ev;
+    s32 i;
+
+    if (Attack_ParticleEmitterInline(o)->b2) {
+        ev = (FxEvent *)((Attack_ParticleEmitterInline(o)->b1 ? 4 : 0) * 16 +
+                         (Attack_ParticleEmitterInline(o)->x6 * 12 +
+                                 (Attack_ParticleEmitterInline(o)->x5 * 4 +
+                                         (s32)((u8 *)(Attack_ParticleEmitterInline(o)->mod_count *
+                                                       20) +
+                                                 (s32)Attack_ParticleEmitterInline(o)))) +
+                         0x108);
+        Fx_GetWorldMatrix(o, &mtx);
+        for (i = 0; i < 4; i++, ev++) {
+            if (ev->id == id) {
+                Attack_HandleSfxEvent(o, id, ev, &mtx, 0, 0, 0);
+            }
+        }
+    }
 }

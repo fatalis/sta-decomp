@@ -30,6 +30,12 @@ s32 equip_menu_item_count;
 s32 equip_menu_slot_pos;
 s32 equip_menu_place_mode;
 
+void Equip_Reset(MenuEvent *ev) {
+    equip_menu.cursor = 0;
+    equip_menu_slot_pos = 0;
+    equip_menu_slot = 6;
+}
+
 void Equip_Draw(MenuEvent *ev) {
     Menu_ShowSwingLists(-1);
     if (ev->menu == 0x16) {
@@ -425,7 +431,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
 
     pd = PlayerData_Get();
     equip = *(Ids *)pd->equip;
-    memset(entries, 0, 0x28);
+    memset(entries, 0, sizeof(entries));
     if (slot >= 0) {
         Equip_Assign(equip.v, slot, item_id);
     }

@@ -257,6 +257,10 @@ typedef struct {
     MdlBone bones[1]; /* bone_count + 1 */
 } MdlFrame;
 
+/* An MdlInst holds two frames back to back after its header, each of bone_count + 1 bones. */
+#define MDL_FRAME_SIZE(n) ((n) * sizeof(MdlBone) + sizeof(MdlFrame))
+#define MDL_FRAME(inst, i) ((MdlFrame *)((s32)(inst)->data + (i) * MDL_FRAME_SIZE((inst)->bone_count)))
+
 /* An instance of a model: its motion state and two frames (MdlFrame) of bone_count + 1 bones,
  * one built while the other is drawn. */
 typedef struct {
@@ -294,7 +298,7 @@ typedef struct {
     };
     u8 pad_28[8];
     Vec root_offset;
-    u8 data[1]; /* two MdlFrame */
+    u8 data[0]; /* two frames, MDL_FRAME_SIZE(bone_count) bytes each */
 } MdlInst;
 
 /* One event of a motion: fires while the frame (in 1/2400 s) passes [start, end). Its values

@@ -35,7 +35,7 @@ s32 MapObj_UseItem(s16 item_id) {
                             taken = 0;
                         } else {
                             trigger_item[0] = item_id;
-                            memset(&msg, 0, 0x30);
+                            memset(&msg, 0, sizeof(msg));
                             msg.type = 3;
                             msg.a = obj_id;
                             msg.b = area_id;
@@ -89,7 +89,7 @@ s32 MapObj_Interact(void) {
                         obj_id = entry->id % 100;
                         area_id = area->id;
                         if (obj_id != 0) {
-                            memset(&msg, 0, 0x30);
+                            memset(&msg, 0, sizeof(msg));
                             msg.type = 7;
                             msg.a = obj_id;
                             msg.b = area_id;

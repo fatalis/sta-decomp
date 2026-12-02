@@ -38,7 +38,7 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
     ItemDefinition *unused;
     s32 value;
 
-    memset(out, 0, 0x10);
+    memset(&out->head, 0, sizeof(out->head));
     memset(inflict, 0, 0x20);
     Item_GetStatBlock(&stats_equip_blocks[0], equip[0], entries[0].durability);
     Item_GetStatBlock(&stats_equip_blocks[1], equip[1], entries[1].durability);

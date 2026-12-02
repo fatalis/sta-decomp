@@ -500,7 +500,7 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
                         hit = &part->inst->attack;
                     } else {
                         area = (MapObjArea *)EnemyType_Get(part->params[2]);
-                        memset(&attack, 0, 0x40);
+                        memset(&attack, 0, sizeof(attack));
                         if (area) {
                             attack.hit.head = ((EnemyType *)area)->hit.head;
                             attack.hit.tail = ((EnemyType *)area)->hit.tail;

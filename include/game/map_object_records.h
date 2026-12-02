@@ -382,5 +382,6 @@ typedef struct MapObjArea {
     MapObjAnimationMap *animations;
     struct Actor **enemies[16];
     Flags8 flags;
+    u8 pad_1D9[7];
 } MapObjArea;
 #endif

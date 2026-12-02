@@ -77,7 +77,7 @@ void DbItem_BuildList(s32 category) {
 
     items = Item_GetTable();
     dbitem_count = 0;
-    memset(dbitem_ids, -1, 4);
+    memset(dbitem_ids, -1, sizeof(*dbitem_ids));
     for (i = 100; i < 0x400; i++) {
         Inventory_GetEntry(ItemSort_GetItem(i));
         def = &items[ItemSort_GetItem(i)];

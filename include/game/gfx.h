@@ -445,6 +445,6 @@ extern u32 vu1_mesh_light_tex_addr;
 extern u16 offscreen_w;
 extern u16 offscreen_h;
 extern s32 gs_dbuff_index;
-extern s32 tex_resident_sbss_00202018;
+extern s32 texture_sbss_00202018;
 extern const s8 tex_prefix_txmi[];
 #endif

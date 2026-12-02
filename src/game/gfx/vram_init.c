@@ -10,15 +10,15 @@ void Vram_Init(s32 base, s32 size) {
     s16 j;
     s16 k;
 
-    memset(&tex_mgr, 0, 0x38);
+    memset(&tex_mgr, 0, sizeof(tex_mgr));
     tex_mgr.vram_base = (base + 0x1F) & ~0x1F;
     tex_mgr.vram_size = (size + 0x1F) & ~0x1F;
-    memset(tex_archives, 0, 0x40);
-    memset(tex_slots, 0, 0x3000);
+    memset(tex_archives, 0, sizeof(tex_archives));
+    memset(tex_slots, 0, sizeof(tex_slots));
     for (i = 0xFF; i >= 0; i--) {
         tex_slots[i].block = -1;
     }
-    memset(vram_blocks, 0, 0x1000);
+    memset(vram_blocks, 0, sizeof(vram_blocks));
     tex_mgr.used_count = 0;
     tex_mgr.used_head = -1;
     tex_mgr.free_count = 0x100;

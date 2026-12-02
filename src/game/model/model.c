@@ -5,6 +5,7 @@
 #include "game/vu0.h"
 #include "game/ui.h"
 #include "game/effect.h"
+#include "game/mdl.h"
 
 typedef struct {
     f32 x, y, z;
@@ -160,7 +161,7 @@ s32 Mdl_SetLayer(MdlInst **handle, MdlDrawMode mode, s32 base) {
         if (handle == NULL || (inst = *handle) == NULL) {
             frame = NULL;
         } else {
-            frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+            frame = MDL_FRAME(inst, sel);
             frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
         }
         sceVu0AddVector(&center, &(*(*handle)->res)->center, &frame->bones[0].m.m[3]);
@@ -2158,9 +2159,9 @@ void Mdl_StartMotion(MdlInst *inst, s16 motion, f32 speed, f32 blend_in, f32 ble
     start = -1.0f * (inst->blend_out + blend_in);
     if (start < 0.0f) {
         frames = (MdlFrame *)inst->data;
-        Mdl_Animate((s8 *)frames + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200), inst,
+        Mdl_Animate((s8 *)frames + gs_dbuff_index * MDL_FRAME_SIZE(inst->bone_count), inst,
                 inst->first_mesh, inst->bone_count, inst->motion, inst->frame);
-        stride = inst->bone_count * 0x140 + 0x200;
+        stride = MDL_FRAME_SIZE(inst->bone_count);
         other = (MdlFrame *)((s8 *)frames + stride);
         cur = (MdlFrame *)((s8 *)frames + gs_dbuff_index * stride);
         for (i = 0; i < inst->bone_count + 1; i++) {
@@ -2191,7 +2192,7 @@ void Mdl_UpdateBoneMatrices(MdlInst *inst, Mtx *root, s32 sel) {
     if (inst == 0) {
         return;
     }
-    bones = ((MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200)))->bones;
+    bones = (MDL_FRAME(inst, sel))->bones;
     hide = (u8)inst->hide_frames;
     if (hide) {
         inst->hide_frames = hide + 0xFF;
@@ -2257,7 +2258,7 @@ MdlFrame *Mdl_GetFrameData(MdlInst **handle) {
     if (handle == NULL || (inst = *handle) == NULL) {
         return NULL;
     }
-    frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+    frame = MDL_FRAME(inst, sel);
     frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
     return frame;
 }
@@ -2269,7 +2270,7 @@ inline MdlFrame *Mdl_GetFrameInline(MdlInst **handle, s32 sel) {
     if (handle == NULL || (inst = *handle) == NULL) {
         return NULL;
     }
-    frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+    frame = MDL_FRAME(inst, sel);
     frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
     return frame;
 }
@@ -2359,12 +2360,12 @@ void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32
     s32 i;
 
     if (weight == 1.0f) {
-        Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+        Mdl_Animate(MDL_FRAME(inst, gs_dbuff_index),
                 inst, start, count, motion, t);
         return;
     }
-    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
-    memcpy(buf, frame, inst->bone_count * 0x140 + 0x200);
+    frame = MDL_FRAME(inst, gs_dbuff_index);
+    memcpy(buf, frame, MDL_FRAME_SIZE(inst->bone_count));
     Mdl_Animate(buf, inst, start, count, motion, t);
     for (i = start; i < start + count; i++) {
         Mtx_Lerp(&frame->bones[i].base, &frame->bones[i].base, &((MdlFrame *)buf)->bones[i].base,
@@ -2376,17 +2377,17 @@ void Mdl_AnimateBones(MdlInst *inst, u16 motion, u8 start_in, u8 count_in, f32 t
     s32 start = (s32)start_in;
     s32 count = (s32)count_in;
 
-    Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+    Mdl_Animate(MDL_FRAME(inst, gs_dbuff_index),
             inst, start, count, motion, t);
 }
 
 void Mdl_AnimateIntoFrame(MdlInst *inst, u16 motion, s32 sel, f32 t) {
-    Mdl_Animate((void *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200)), inst,
+    Mdl_Animate(MDL_FRAME(inst, sel), inst,
             inst->first_mesh, inst->bone_count, motion, t);
 }
 
 void Mdl_AnimateAll(MdlInst *inst, u16 motion, f32 t) {
-    Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+    Mdl_Animate(MDL_FRAME(inst, gs_dbuff_index),
             inst, inst->first_mesh, inst->bone_count, motion, t);
 }
 
@@ -2905,4 +2906,18 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
         for (j = 0; j < track->event_count; j++) {
         }
     }
+}
+
+f32 Mdl_GetMotionLength(MdlRes *res, u16 motion) {
+    f32 len;
+
+    if (res->motion_count == 0) {
+        len = 0.0f;
+    } else {
+        len = 0.00041666668f * (f32) *
+              (s32 *)(res->file->addr +
+                      ((MdlMotion *)((MdlMesh *)((s32)res + 0x40) + res->mesh_count))[motion].data +
+                      4);
+    }
+    return len;
 }

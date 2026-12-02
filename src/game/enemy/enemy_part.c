@@ -3,6 +3,48 @@
 #include "sdk/math.h"
 #include "sdk/stdlib.h"
 
+static inline s32 Enemy_FrameStrideInline(MdlInst *inst) {
+    return MDL_FRAME_SIZE(inst->bone_count);
+}
+
+static inline MdlBoneFlags *Enemy_BoneFlagsInline(u8 *frame, s32 idx) {
+    return &((MdlFrame *)frame)->bones[idx].flags;
+}
+
+void Enemy_ReattachPart(Actor *actor, u8 idx) {
+    s32 cur_bone;
+    u8 *cur_data;
+    s32 cur_offset;
+    u8 *other_data;
+    s32 other_bone;
+    u8 *other_base;
+    u8 count;
+
+    cur_bone = actor->part_defs[idx]->bone + 1;
+    cur_data = (*actor->body->inst)->data;
+    cur_offset = gs_dbuff_index * Enemy_FrameStrideInline(*actor->body->inst);
+    other_data = (*actor->body->inst)->data;
+    other_bone = actor->part_defs[idx]->bone + 1;
+    other_base = other_data + !gs_dbuff_index * Enemy_FrameStrideInline(*actor->body->inst);
+    if (Enemy_BoneFlagsInline(cur_data + cur_offset, cur_bone)->detached ||
+            Enemy_BoneFlagsInline(other_base, other_bone)->detached) {
+        u8 i;
+
+        Enemy_BoneFlagsInline(cur_data + cur_offset, cur_bone)->detached = 0;
+        Enemy_BoneFlagsInline(other_base, other_bone)->detached = 0;
+        count = actor->detached_count;
+        for (i = 0; i < count; i++) {
+            if (actor->detached_parts[i] == idx) {
+                for (; i < actor->detached_count - 1; i++) {
+                    actor->detached_parts[i] = actor->detached_parts[i + 1];
+                }
+                actor->detached_count--;
+                return;
+            }
+        }
+    }
+}
+
 void Enemy_ShowPart(Actor *actor, u8 idx) {
     MdlInst *inst;
     s32 off;
@@ -11,10 +53,10 @@ void Enemy_ShowPart(Actor *actor, u8 idx) {
 
     inst = *actor->body->inst;
     data = inst->data;
-    off = (actor->part_defs[idx]->bone + 1) * 0x140;
+    off = (actor->part_defs[idx]->bone + 1) * sizeof(MdlBone);
     zero = 0;
-    ((Flags8 *)(data + off))[0x1F8].f.b4 = zero;
-    ((Flags8 *)(data + (inst->bone_count * 0x140 + 0x200) + off))[0x1F8].f.b4 = zero;
+    ((MdlFrame *)(data + off))->bones[0].flags.hide_tree = zero;
+    ((MdlFrame *)(data + MDL_FRAME_SIZE(inst->bone_count) + off))->bones[0].flags.hide_tree = zero;
 }
 
 void Enemy_ScatterPart(Actor *actor, u8 idx) {
@@ -42,20 +84,20 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
     part = &actor->parts[idx];
     bone = actor->part_defs[idx]->bone;
     inst = *actor->body->inst;
-    stride = inst->bone_count * 0x140 + 0x200;
+    stride = MDL_FRAME_SIZE(inst->bone_count);
     cur_frame = (u8 *)((s32)inst->data + gs_dbuff_index * stride);
     other_frame = (u8 *)((s32)inst->data + !gs_dbuff_index * stride);
-    off = (bone + 1) * 0x140;
-    flags = (MdlBoneFlags *)(cur_frame + off + 0x1F8);
+    off = (bone + 1) * sizeof(MdlBone);
+    flags = &((MdlFrame *)(cur_frame + off))->bones[0].flags;
     if (!flags->detached) {
         actor->detached_parts[actor->detached_count] = idx;
         actor->detached_count++;
         other_bone = other_frame + off;
-        parent_ref = &((MdlBone *)(cur_frame + 0x200))[bone].parent;
+        parent_ref = &((MdlBone *)(cur_frame + sizeof(MdlFrame)))[bone].parent;
         parent = *parent_ref;
         flags->detached = 1;
-        parent_mtx = other_frame + parent * 0x140 + 0xC0;
-        ((MdlBoneFlags *)(other_bone + 0x1F8))->detached = 1;
+        parent_mtx = (u8 *)&((MdlFrame *)other_frame)->bones[parent];
+        ((MdlFrame *)other_bone)->bones[0].flags.detached = 1;
         sceVu0CopyMatrix(&mtx, parent_mtx);
         sceVu0CopyVector(&part->detach_pos, &mtx.m[3]);
         sceVu0CopyVector(&part->unk_B0, &part->detach_pos);
@@ -71,9 +113,9 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         sceVu0CopyVector(&part->detach_rot.m[3], &vec_origin);
         sceVu0CopyVector(&part->unk_120, &vec_zero);
         sceVu0CopyVector(&part->detach_spin, &vec_origin);
-        sceVu0CopyMatrix((Mtx *)((s32)cur_frame + off + 0x100), &mtx);
-        sceVu0CopyMatrix((Mtx *)(other_bone + 0x100), &mtx);
-        sceVu0CopyVector(&velocity, (Vec *)(cur_frame + *parent_ref * 0x140 + 0xE0));
+        sceVu0CopyMatrix(&((MdlFrame *)((s32)cur_frame + off))->bones[0].detached_parent, &mtx);
+        sceVu0CopyMatrix(&((MdlFrame *)other_bone)->bones[0].detached_parent, &mtx);
+        sceVu0CopyVector(&velocity, &((MdlFrame *)cur_frame)->bones[*parent_ref].m.m[2]);
         sceVu0Normalize(&velocity, &velocity);
         sceVu0ScaleVector(&velocity, &velocity, 250.0f);
         velocity.y += -350.0f;
@@ -98,7 +140,7 @@ void Enemy_HidePart(Actor *actor, u8 idx) {
 
     inst = *actor->body->inst;
     data = inst->data;
-    off = (actor->part_defs[idx]->bone + 1) * 0x140;
-    ((Flags8 *)(data + off))[0x1F8].f.b4 = 1;
-    ((Flags8 *)(data + (inst->bone_count * 0x140 + 0x200) + off))[0x1F8].f.b4 = 1;
+    off = (actor->part_defs[idx]->bone + 1) * sizeof(MdlBone);
+    ((MdlFrame *)(data + off))->bones[0].flags.hide_tree = 1;
+    ((MdlFrame *)(data + MDL_FRAME_SIZE(inst->bone_count) + off))->bones[0].flags.hide_tree = 1;
 }

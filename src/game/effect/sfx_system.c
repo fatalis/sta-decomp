@@ -90,7 +90,7 @@ static void Sfx_LoadSystemStam(void) {
     u32 j;
 
     chunk = (StamChunk *)sfx_system_file->addr;
-    memset(sfx_system_offsets, 0, 0x1000);
+    memset(sfx_system_offsets, 0, sizeof(sfx_system_offsets));
     list = (StamChunk *)((u8 *)chunk + chunk->child_offset);
     for (i = 0; i < chunk->child_count; i++) {
         if (list->tag == sfx_tag_list) {

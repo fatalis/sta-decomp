@@ -103,7 +103,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
     if (inst == NULL) {
         return NULL;
     }
-    memset(inst, 0, 0xED0);
+    memset(inst, 0, sizeof(*inst));
     inst->time = 0.0f;
     inst->unk_178 = 1.0f;
     inst->file = file;

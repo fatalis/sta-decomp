@@ -621,7 +621,7 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
     if (ctl == NULL) {
         return;
     }
-    memset(entries, 0, 0x28);
+    memset(entries, 0, sizeof(entries));
     for (i = 0; i < 10; i++) {
         if (pd->equip[i] != -1) {
             entries[i] = pd->inventory[pd->equip[i]];
@@ -683,7 +683,7 @@ void Player_RecalcStats(s32 hands) {
     if (ctl == NULL) {
         return;
     }
-    memset(entries, 0, 0x28);
+    memset(entries, 0, sizeof(entries));
     for (i = 0; i < 10; i++) {
         item_id = pd->equip[i];
         if (item_id != -1) {

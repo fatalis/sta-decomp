@@ -544,7 +544,7 @@ s32 Timer_GetTicks(void);
 
 extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
 extern s32 timer_total_ticks;
-extern s32 timer_init_sbss_00202024;
+extern s32 timer_sbss_00202024;
 
 void Timer_Update(void);
 void func_00100000(void);
@@ -670,8 +670,8 @@ extern u8 lz_bits_left;
 extern u32 lz_bit_buf;
 extern f32 map_sheet_alpha;
 extern s32 map_sheet_id;
-extern u8 mdl_create_instance_bss_00486900[];
-extern u8 mdl_create_instance_bss_00486940[];
+extern u8 lz_bss_00486900[];
+extern u8 lz_bss_00486940[];
 extern s32 movie_count_vblank;
 extern s32 movie_vblank_count;
 extern s32 movie_frame_end;

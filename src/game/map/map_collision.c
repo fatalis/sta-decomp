@@ -312,7 +312,7 @@ s32 MapColl_RayCast(
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    memset(&cur, 0, 0x40);
+    memset(&cur, 0, sizeof(cur));
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];
@@ -533,7 +533,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    memset(&cur, 0, 0x40);
+    memset(&cur, 0, sizeof(cur));
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];

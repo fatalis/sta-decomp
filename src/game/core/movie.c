@@ -8,6 +8,7 @@
 #include "sdk/sifdev.h"
 #include "sdk/libsdr.h"
 #include "sdk/eeregs.h"
+#include "game/mdl.h"
 
 /* A rectangle in GS coordinates (12.4 fixed point) for the packet builders. */
 typedef struct {
@@ -1217,7 +1218,7 @@ static s32 MovieAudio_Create(MovieAudioDec *adec, s32 data, s32 size, s32 iop_si
     if (adec->iop_zero < 0) {
         return 0;
     }
-    memset(movie_zero_block, 0, 0x800);
+    memset(movie_zero_block, 0, sizeof(movie_zero_block));
     value = adec->iop_zero;
     dma.src = (u32)movie_zero_block;
     dma.dest = value;
@@ -1704,6 +1705,16 @@ s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 vo
     movie_fade.alpha = 0;
     movie_fade.frames = 0;
     movie_fade.start_frame = 0;
-    memset(movie_fade.colour_regs, 0, 0x28);
+    memset(movie_fade.colour_regs, 0, sizeof(movie_fade.colour_regs));
     return 0;
+}
+
+void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames) {
+    movie_fade.frames = frames;
+    movie_fade.r = r;
+    movie_fade.g = g;
+    movie_fade.b = b;
+    movie_fade.alpha = 0;
+    movie_fade.start_frame = 0;
+    memset(movie_fade.colour_regs, 0, sizeof(movie_fade.colour_regs));
 }

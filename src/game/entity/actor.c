@@ -98,7 +98,7 @@ void Actor_UpdateBones(Actor *actor) {
     done = 0;
     inst = actor->body->ctl.inst;
     ctl = &actor->body->ctl;
-    bones = ((MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)))
+    bones = (MDL_FRAME(inst, gs_dbuff_index))
                     ->bones;
     delay = inst->hide_frames;
     if (delay) {
@@ -248,7 +248,7 @@ void Actor_OffsetColliders(Actor *actor, Vec *offset) {
         }
     }
     inst = actor->body->ctl.inst;
-    bone = ((MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)))
+    bone = (MDL_FRAME(inst, gs_dbuff_index))
                    ->bones;
     sceVu0AddVector(&bone[1].base.m[3], &bone[1].base.m[3], offset);
     i = 1;
@@ -629,7 +629,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
                 sceVu0ScaleVector(seg.p, &segment, fraction);
                 sceVu0AddVector(seg.p, seg.p, starts[0]);
                 seg.p[3] = ends[0]->w;
-                memset(&coll_hit, 0, 0x40);
+                memset(&coll_hit, 0, sizeof(coll_hit));
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
@@ -648,7 +648,7 @@ u8 Actor_CollideSegment(Actor *actor, u8 collider, s32 mask, s32 flags, Vec *out
             }
         } else {
             sceVu0CopyVector(seg.p, ends[0]);
-            memset(&coll_hit, 0, 0x40);
+            memset(&coll_hit, 0, sizeof(coll_hit));
             if (map_areas[0]) {
                 Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
             }
@@ -854,7 +854,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
 
     actor = ActorList_GetCurrent();
     part = Enemy_GetPart(actor, actor->collider_parts[bone + 0x18]);
-    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     seg = &part->unk_20.m[2];
     values = &params[ev->param].f + ev->offset;
     sceVu0CopyVector(&part->unk_60, seg);
@@ -1282,7 +1282,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                 seg.p[1] -= 100.0f;
                 w_ptr = &seg.p[3];
                 *w_ptr = 100.0f;
-                memset(&coll_hit, 0, 0x40);
+                memset(&coll_hit, 0, sizeof(coll_hit));
                 if (map_areas[0]) {
                     Enemy_RaycastMapA(*map_areas[0], &coll_hit, &seg, mask, flags);
                 }
@@ -1349,7 +1349,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
         }
     }
     ctl->ground_ray.end[1] += 1000.0f;
-    memset(&ctl->ground_hit, 0, 0x40);
+    memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     if (map_areas[0] != NULL) {
         Enemy_RaycastMapC(*map_areas[0], &ctl->ground_hit, &ctl->ground_ray, 4, flags);
     }

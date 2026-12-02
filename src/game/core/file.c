@@ -489,7 +489,7 @@ void Cd_Init(s32 mode, s32 force) {
             }
         }
         if (cd_initialized == 0) {
-            memset(file_handles, 0, 0x1C0);
+            memset(file_handles, 0, sizeof(file_handles));
             memset(&arc_dir, 0, sizeof(arc_dir));
             cd_initialized = 1;
         }

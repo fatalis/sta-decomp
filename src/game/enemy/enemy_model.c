@@ -103,8 +103,7 @@ void Enemy_UpdateSfxTransform(Actor *actor) {
             i = 0;
             def_off = 0;
             fx_off = 0;
-            frame = (MdlFrame *)((s32)inst->data +
-                                 gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+            frame = MDL_FRAME(inst, gs_dbuff_index);
             do {
                 effect = ((ActorDef *)((s8 *)ctl->def + def_off))->effects;
                 if (effect->sfx_id != 0) {

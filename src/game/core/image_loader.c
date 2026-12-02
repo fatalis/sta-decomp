@@ -59,7 +59,7 @@ static void ImageLoader_Update(void) {
                     Res_Free(image_load_jobs[i].task);
                     image_load_jobs[i].task = 0;
                 }
-                memset(&image_load_jobs[i], 0, 0x11C);
+                memset(&image_load_jobs[i], 0, sizeof(image_load_jobs[i]));
                 job->done = 1;
                 job->requested = 0;
                 image_load_current = -1;
@@ -94,7 +94,7 @@ ImageSlot *ImageLoader_Request(const char *name, s32 idx) {
             Res_Free(image_load_jobs[idx].task);
             image_load_jobs[idx].task = 0;
         }
-        memset(&image_load_jobs[idx], 0, 0x11C);
+        memset(&image_load_jobs[idx], 0, sizeof(image_load_jobs[idx]));
     }
     strcpy(image_load_jobs[idx].name, name);
     slot->ready = 0;
@@ -112,8 +112,8 @@ void ImageLoader_Init(void) {
     s32 i;
     ImageLoadJob *job;
 
-    memset(image_load_jobs, 0, 0x11C0);
-    memset(image_slots, 0, 0xC0);
+    memset(image_load_jobs, 0, sizeof(image_load_jobs));
+    memset(image_slots, 0, sizeof(image_slots));
     Res_RegisterPoller(ImageLoader_Update);
     job = image_load_jobs;
     for (i = 0; i < 16; i++, job++) {
@@ -121,7 +121,7 @@ void ImageLoader_Init(void) {
             Res_Free(job->task);
             job->task = 0;
         }
-        memset(job, 0, 0x11C);
+        memset(job, 0, sizeof(*job));
     }
 }
 
