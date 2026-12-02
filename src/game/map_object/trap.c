@@ -58,20 +58,20 @@ void Trap_SetState(MapObjArea *p, f32 dt, u32 i, f32 unused) {
     MapObjEntry *e30;
     MapObjState *e;
     MapObjNode *t;
-    s8 ****pp;
+    MdlInst **pp;
 
     e30 = &p->entries[i];
     e = &p->states[i];
     t = &p->nodes[e30->node_index];
     if (e->status && t->flags.f.b3) {
-        pp = (s8 ****)e->alternate_model;
+        pp = e->alternate_model;
     } else {
-        pp = (s8 ****)e->model;
+        pp = e->model;
     }
     if (pp == NULL || *pp == NULL) {
         return;
     }
-    if (**pp == NULL || ***pp == NULL || *(u16 *)(***pp + 0x16) <= 0) {
+    if ((*pp)->res == NULL || *(*pp)->res == NULL || (*(*pp)->res)->motion_count <= 0) {
         return;
     }
     if (!e->b23 || e30->flags.mode != 2) {

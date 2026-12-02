@@ -13,9 +13,9 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
     s32 index;
     MapObjState *object;
     MapObjEntry *placement;
-    s8 *frame;
-    s8 *model;
-    s8 **modelHandle;
+    MdlFrame *frame;
+    MdlInst *model;
+    MdlInst **modelHandle;
     MapObjState *currentObject;
     MapObjNode *currentDefinition;
     f32 scaleX;
@@ -44,7 +44,7 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
             placement = &area->entries[index];
             object = &area->states[index];
             definition = &area->nodes[placement->node_index];
-            frame = (s8 *)Mdl_GetFrameData(object->model);
+            frame = Mdl_GetFrameData(object->model);
             if (definition->type != 4) {
                 continue;
             }
@@ -66,7 +66,7 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
                 objectScale = scaleX;
             }
             range = scale * objectScale;
-            sceVu0SubVector(&delta, pos, (Vec *)(frame + 0x230));
+            sceVu0SubVector(&delta, pos, &frame->bones[1].m.m[3]);
             if (!(fabsf(delta.y) <= maxHeight)) {
                 continue;
             }
@@ -94,7 +94,7 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
             model = *modelHandle;
             if (currentDefinition->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
-                Mdl_AnimateWrap((MdlInst *)(model), *(u16 *)(model + 8), *(f32 *)(model + 0xC));
+                Mdl_AnimateWrap(model, model->motion, model->frame);
             } else if (currentDefinition->flags.f.b7) {
                 object->status = 2;
                 object->timer = 1.0f;
@@ -102,7 +102,7 @@ void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 ma
                 object->status = 3;
                 object->b20 = 1;
             }
-            sceVu0CopyVector(model + 0x30, &area->offset);
+            sceVu0CopyVector(&model->unk_30, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &object->transform);
             object->b26 = 1;
         }

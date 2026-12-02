@@ -564,23 +564,20 @@ void Map_UpdateBones(MapObjArea *a) {
     if (a == NULL || a->part_states == NULL) {
         return;
     }
-    Mdl_UpdateBoneMatricesCur(
-            (*((s32 **)a->part_states->model)), (s32 *)&matrix_from_data_001F2170);
+    Mdl_UpdateBoneMatricesCur(*a->part_states->model, &matrix_from_data_001F2170);
     MapObj_ResetBones(a);
 }
 
-void Map_UpdateArea(MapObjArea *arg0_in, f32 f) {
-    u8 *arg0 = (u8 *)arg0_in;
-    s32 *t;
+void Map_UpdateArea(MapObjArea *area, f32 f) {
+    struct ScriptMgr **t;
 
-    Mdl_UpdateBoneMatricesCur(
-            (void *)(***(s32 ***)(arg0 + 0x178)), (s32 *)&matrix_from_data_001F2170);
-    MapObj_UpdateAll(arg0, f);
-    Map_UpdateEnemySpawns(arg0);
-    Map_UpdateSfxVisibility(arg0);
-    t = *(s32 **)(arg0 + 0xC);
+    Mdl_UpdateBoneMatricesCur(*area->part_states->model, &matrix_from_data_001F2170);
+    MapObj_UpdateAll(area, f);
+    Map_UpdateEnemySpawns(area);
+    Map_UpdateSfxVisibility(area);
+    t = area->script;
     if (t != NULL) {
-        Script_RunAll(*t);
+        Script_RunAll((s32)*t);
     }
 }
 

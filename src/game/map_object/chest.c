@@ -11,7 +11,7 @@ Obj3D *Chest_CheckOpen(void) {
     MapObjEntry *a;
     MapObjState *b;
     MapObjNode *c;
-    s8 *p;
+    MdlFrame *p;
     Obj3D *r;
     Vec v;
     MapObjArea ***pp;
@@ -28,7 +28,7 @@ Obj3D *Chest_CheckOpen(void) {
             a = &o->entries[i];
             b = &o->states[i];
             c = &o->nodes[a->node_index];
-            p = (s8 *)Mdl_GetFrameData(b->model);
+            p = Mdl_GetFrameData(b->model);
             if (c->type != 5) {
                 continue;
             }
@@ -59,7 +59,7 @@ Obj3D *Chest_CheckOpen(void) {
             v.y = 0.00024414062f * a->unk_0E;
             v.z = 0.00024414062f * a->unk_10;
             v.w = 0.0f;
-            r = ItemObj_SpawnAt(a->item_id, (void *)(p + 0x230), &v);
+            r = ItemObj_SpawnAt(a->item_id, &p->bones[1].m.m[3], &v);
             if (r == NULL) {
                 return NULL;
             }

@@ -17,13 +17,13 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     Vec ray[2];
     MapObjState *s5;
     MapObjNode *s4;
-    u8 *s2;
+    MdlFrame *s2;
     ActorCtl *p;
     f32 d;
 
     s5 = &a->states[idx];
     s4 = &a->nodes[((MapObjEntry *)((u8 *)a->entries + idx * sizeof(MapObjEntry)))->node_index];
-    s2 = (u8 *)Mdl_GetFrameData(s5->model);
+    s2 = Mdl_GetFrameData(s5->model);
     p = Player_GetBodyState();
     if (p == 0) {
         return 0;
@@ -35,7 +35,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
         return 0;
     }
     Player_GetPos(v140);
-    sceVu0SubVector(v120, v140, s2 + 0x230);
+    sceVu0SubVector(v120, v140, &s2->bones[1].m.m[3]);
     if (!s4->unk_13.f.b3) {
         v120[1] = 0.0f;
     }
@@ -43,7 +43,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     if (!(d <= u2f(s4->unk_0E))) {
         return 0;
     }
-    sceVu0CopyMatrix(&m, s2 + 0x200);
+    sceVu0CopyMatrix(&m, &s2->bones[1].m);
     sceVu0CopyVector(m.m[3], &zero_vec_003139A0);
     m.m[3][3] = 1.0f;
     sceVu0InversMatrix(&m, &m);

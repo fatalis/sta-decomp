@@ -120,7 +120,7 @@ static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
         a.x = f;
         Ui_DrawList(&a, &base[la->elems[i].group], ItemMenuProc_DrawGauge, (s32)(0));
     }
-    lb = *(UiList **)((s8 *)MenuLayout_Get(0) + 0x2C);
+    lb = MenuLayout_Get(0)->lists[11];
     base2 = MenuLayout_GetGroups(0);
     t = PlayerData_Get();
     Menu_DrawBackground(0);

@@ -1065,7 +1065,7 @@ static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
     case 200:
         c8.w = 0x80808080;
         sprintf(ui_gauge_bss_0048CE40, "HP %4d/%4d", a3[2], a3[0]);
-        *(f32 *)((s32)o + 0x38) += 4.0f;
+        o->left += 4.0f;
         draw_Item_GetDurability(ui_gauge_bss_0048CE40, o->left, o->top, &c8);
         break;
     case 201:

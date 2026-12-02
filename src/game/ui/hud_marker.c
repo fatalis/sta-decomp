@@ -64,16 +64,16 @@ void Hud_AddMarker(f32 *a0, s32 a1) {
     if (a1 < 0 || a1 == 6 || a1 == 8) {
         return;
     }
-    sceVu0SubVector(&v, a0, ((s8 *)p->body));
+    sceVu0SubVector(&v, a0, &p->body->pos);
     if (!(sqrtf(sceVu0InnerProduct(&v, &v)) <= 400.0f)) {
         return;
     }
-    sceVu0SubVector(&v, a0, ((s8 *)p->body));
-    t = atan2f(-v.x, -v.z) - WRAP(*(f32 *)(((s8 *)p->body) + 0x24));
+    sceVu0SubVector(&v, a0, &p->body->pos);
+    t = atan2f(-v.x, -v.z) - WRAP(p->body->rot.y);
     if (fabsf(WRAP(t)) <= 0.69813174f) {
         y = v.y;
         v.y = 0.0f;
-        t = atan2f(-y, sqrtf(sceVu0InnerProduct(&v, &v))) - *(f32 *)(((s8 *)p->body) + 0x20);
+        t = atan2f(-y, sqrtf(sceVu0InnerProduct(&v, &v))) - p->body->rot.x;
         if (fabsf(WRAP(t)) <= 0.69813174f) {
             Hud_RandomizeMarker(&D_001F38C0[a1]);
         }
