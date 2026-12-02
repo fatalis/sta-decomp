@@ -328,7 +328,7 @@ void Combat_CalcDamage(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
         }
         break;
     }
-    Enemy_SelectMotion(o, *pa, *(volatile u8 *)pb, 1);
+    Enemy_SelectMotion(o, *pa, *pb, 1);
     Enemy_Set5B1b5(o, l120);
     Enemy_Set5B3b7(o, l110);
 }
@@ -515,8 +515,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
     } else {
         p = Enemy_GetRoute(o);
         q = Enemy_GetAreaOffset(o);
-        if ((u8)(s32)Enemy_IsWaypointReachable(
-                    p, q, Enemy_GetPositionPtr(o), *(volatile u8 *)&o->enemy.unk_110)) {
+        if ((u8)(s32)Enemy_IsWaypointReachable(p, q, Enemy_GetPositionPtr(o), o->enemy.unk_110)) {
             return 2;
         }
     }

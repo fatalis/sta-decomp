@@ -2402,16 +2402,16 @@ static void Player_MapControls(Actor *a, PlayerInput *o) {
         (n) = -v;      \
     else if (v > 0.0f) \
     (p) = v
-#define BT(a, b, c, d)                       \
-    bt = *(volatile u16 *)menu_bss_00317230; \
-    if (bt & 0x400)                          \
-        (a) = 1.0f;                          \
-    else if (bt & 0x800)                     \
-        (b) = 1.0f;                          \
-    bt = *(volatile u16 *)menu_bss_00317230; \
-    if (bt & 0x100)                          \
-        (c) = 1.0f;                          \
-    else if (bt & 0x200)                     \
+#define BT(a, b, c, d)                 \
+    bt = menu_bss_00317230[0].buttons; \
+    if (bt & 0x400)                    \
+        (a) = 1.0f;                    \
+    else if (bt & 0x800)               \
+        (b) = 1.0f;                    \
+    bt = menu_bss_00317230[0].buttons; \
+    if (bt & 0x100)                    \
+        (c) = 1.0f;                    \
+    else if (bt & 0x200)               \
     (d) = 1.0f
     switch (r % 6) {
     case 0:
@@ -3877,11 +3877,6 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
         }
     }
 }
-
-#define WRAPV(x)                                                      \
-    ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) +        \
-             ((PI + *(volatile f32 *)&(x)) < 0.0f ? TWO_PI : 0.0f)) - \
-            PI)
 
 static void Camera_LookAt(Vec *dir, f32 t) {
     Vec v;

@@ -1527,7 +1527,7 @@ static void Mdl_EmitPolys(
     if (idx == -1) {
         p = (Qword *)GsPkt_Alloc(cnt * 2 + 1);
         for (i = 0; i < cnt; i++) {
-            if ((*(MdlMeshHeader *volatile *)&a0)->batch_bounds) {
+            if (a0->batch_bounds) {
                 e = (MdlBatch *)&((MdlBoundedBatch *)a1)[i];
             } else {
                 e = &a1[i];
