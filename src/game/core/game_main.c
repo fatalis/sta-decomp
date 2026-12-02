@@ -18,6 +18,7 @@
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "sdk/eeregs.h"
 #include "sdk/math.h"
 #include "sdk/libgraph.h"
 #include "sdk/libmc.h"
@@ -146,9 +147,9 @@ static void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
     sceDevVu0Pause();
     sceGsResetPath();
     sceDmaReset(1);
-    temp_2 = *(s32 *)0x1000E000 | 0x303;
-    *(s32 *)0x1000E000 = temp_2;
-    *(s32 *)0x1000E000 = temp_2;
+    temp_2 = *D_CTRL | 0x303;
+    *D_CTRL = temp_2;
+    *D_CTRL = temp_2;
     Iop_Reboot();
     Arc_Mount(path, arg1, arg2);
     Iop_LoadModulesFromArc(-0x14CD88B5);
@@ -330,7 +331,7 @@ static void Frame_RenderGame(void) {
     TexAnim_DrawAll();
     Fx_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_SetBaseTex((u8 *)&game_main_bss_002F1800);
+    GsPkt_SetBaseTex(&game_main_bss_002F1800);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -344,7 +345,7 @@ static void Frame_RenderGame(void) {
     GsPkt_CloseChain();
     GsPkt_EndLayer();
     GsPkt_SetLayerRange(3, 0);
-    GsPkt_SetBaseTex((u8 *)&game_main_bss_002F1840);
+    GsPkt_SetBaseTex(game_main_bss_002F1840);
     GsPkt_BeginFrame();
     memset(&b, 0, 0x50);
     z = 0;
@@ -466,14 +467,13 @@ static void Frame_UpdateGame(f32 dt) {
         }
         frame_times.map = Timer_GetTicks() - t;
         Glow_Reset();
-        if (((s8 *)player_sbss_002022E4)) {
-            Light_SetAmbient(((s8 *)player_sbss_002022E4) + 0x560,
-                    ((s8 *)player_sbss_002022E4) + 0x550,
-                    *(f32 *)(((s8 *)player_sbss_002022E4) + 0x570));
+        if (player_sbss_002022E4) {
+            Light_SetAmbient(&player_sbss_002022E4->fog_range, &player_sbss_002022E4->fog_color,
+                    player_sbss_002022E4->fog_intensity);
         }
-        Light_UpdateModel((f32 *)&sound_emitter_bss_002F16C0, 1 << Player_GetCameraMode());
+        Light_UpdateModel(&sound_emitter_bss_002F16C0, 1 << Player_GetCameraMode());
         Map_SetupAmbient();
-        PointLight_Update((f32 *)&sound_emitter_bss_002F16C0);
+        PointLight_Update(&sound_emitter_bss_002F16C0);
         t = Timer_GetTicks();
         Actors_UpdateAll(dt);
         frame_times.actors = Timer_GetTicks() - t;
@@ -825,7 +825,7 @@ static void Frame_RenderLoading(void) {
     Gfx_KickFrame();
     Tex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_SetBaseTex((u8 *)&game_main_bss_002F1800);
+    GsPkt_SetBaseTex(&game_main_bss_002F1800);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -839,7 +839,7 @@ static void Frame_RenderLoading(void) {
     GsPkt_CloseChain();
     GsPkt_EndLayer();
     GsPkt_SetLayerRange(3, 0);
-    GsPkt_SetBaseTex((u8 *)&game_main_bss_002F1840);
+    GsPkt_SetBaseTex(game_main_bss_002F1840);
     GsPkt_BeginFrame();
     memset(&b, 0, 0x50);
     z = 0;
