@@ -883,8 +883,7 @@ segments:
       - [0x101E70, .sdata, game/core/movie]
       - [0x101E78, .sdata, game/core/map_sheet]
       - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/core/memory }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201E88, name: game/data/map_areas }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201E90, name: game/core/game_main }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201E88, name: game/core/game_main }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EBC, name: game/sound/sound }
       - { start: 0x101E80, type: .sbss, vram: 0x00201ED8, name: game/sound/sound_emitter }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EEC, name: game/gfx/screen_fx_begin }

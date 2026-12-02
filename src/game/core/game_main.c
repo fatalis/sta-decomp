@@ -65,6 +65,7 @@ s32 game_request_sbss_00201E9C;
 s32 game_main_sbss_00201E98;
 u32 frame_counter;
 f32 game_main_sbss_00201E90;
+MapObjArea **map_areas[2];
 
 void Mem_Init(void) {
     mem_heap_size = mem_free_size - 0x40000;

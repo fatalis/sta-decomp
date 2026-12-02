@@ -196,7 +196,6 @@ src/sce/libc/stdio/wsetup.c
 src/game/core/pool.c
 src/game/core/game_save.c
 src/game/core/memory.c
-src/game/data/map_areas.c
 src/game/data/text_credits_sdata.c
 src/game/core/game_main.c
 src/game/sound/sound.c
