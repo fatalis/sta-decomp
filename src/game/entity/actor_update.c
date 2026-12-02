@@ -9,10 +9,6 @@
 
 typedef void (*Cb)(Actor *, f32);
 
-/* Retail puts this local in a 16-byte aligned stack slot. */
-typedef struct {
-    Vec *p;
-} __attribute__((aligned(16))) PV;
 /* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_Kill(Actor *, s32);
 s32 Ent_GetTypeByte(Actor *);
@@ -20,6 +16,7 @@ u8 Enemy_IsAiDisabled(void);
 u8 EnemyScr_Event2001(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
+
 void Actor_Animate(Actor *actor, f32 dt) {
     ActorCtl *ctl;
     u32 i;
@@ -76,8 +73,6 @@ void Actor_Animate(Actor *actor, f32 dt) {
     sceVu0AddVector(&ctl->pos, &ctl->pos, &ctl->root_motion);
 }
 
-#define FF(p, o) (*(f32 *)((s8 *)(p) + (o)))
-
 void Actor_UpdatePhysics(Actor *actor, f32 dt) {
     s32 i;
     ActorCtl *ctl;
@@ -113,15 +108,15 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         EnemyScr_Event2023(actor, &height_mode, &max_step, &dy);
         switch (height_mode) {
         case 0:
-            dy += FF(actor, 0x644);
+            dy += actor->enemy.route_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
         case 1:
-            dy += FF(actor, 0x684);
+            dy += actor->enemy.target_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
         case 2:
-            dy += FF(actor, 0x664);
+            dy += actor->enemy.home_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
         case 3:
@@ -272,8 +267,8 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
 
 void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
     Mtx bone_mtx;
-    PV end;
-    PV start;
+    Vec *ends[4];
+    Vec *starts[4];
     Vec local;
     DrawCapsule capsule;
     Mtx part_mtx;
@@ -297,32 +292,32 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
     Actor_Animate(actor, dt);
     count = Enemy_GetColliderCount(actor);
     for (i = 0; i < count; i++) {
-        end.p = 0;
-        start.p = 0;
-        if ((u8)Enemy_GetCollider(actor, i, &end.p, &start.p)) {
+        ends[0] = 0;
+        starts[0] = 0;
+        if ((u8)Enemy_GetCollider(actor, i, ends, starts)) {
             part_def = Enemy_GetPartValue(actor, actor->collider_parts[i]);
             sceVu0CopyMatrix(&bone_mtx, &ctl->frame->bones[part_def->bone + 1].m);
-            sceVu0CopyVector(start.p, end.p);
+            sceVu0CopyVector(starts[0], ends[0]);
             sceVu0CopyVector(&local, &part_def->unk_A0);
             local.w = 1.0f;
-            sceVu0ApplyMatrix(end.p, &bone_mtx, &local);
-            end.p->w = part_def->unk_A0.w * ctl->scale[1];
-            start.p->w < 0.0f ? sceVu0CopyVector(start.p, end.p) : (void)0;
+            sceVu0ApplyMatrix(ends[0], &bone_mtx, &local);
+            ends[0]->w = part_def->unk_A0.w * ctl->scale[1];
+            starts[0]->w < 0.0f ? sceVu0CopyVector(starts[0], ends[0]) : (void)0;
             if (game_settings.debug_lines && !Actor_IsPlayer(actor)) {
                 sceVu0CopyMatrix(&capsule.m, &mtx_identity);
                 capsule.col = 0x4000FF00;
-                sceVu0CopyVector(&capsule.pos, start.p);
-                sceVu0SubVector(&capsule.dir, end.p, start.p);
+                sceVu0CopyVector(&capsule.pos, starts[0]);
+                sceVu0SubVector(&capsule.dir, ends[0], starts[0]);
                 capsule.dir.w = sqrtf(sceVu0InnerProduct(&capsule.dir, &capsule.dir));
                 sceVu0Normalize(&capsule.dir, &capsule.dir);
                 Draw_DebugCapsule(&capsule);
             }
         } else {
-            if (end.p) {
-                end.p->w = -100.0f;
+            if (ends[0]) {
+                ends[0]->w = -100.0f;
             }
-            if (start.p) {
-                start.p->w = -100.0f;
+            if (starts[0]) {
+                starts[0]->w = -100.0f;
             }
         }
     }
@@ -365,8 +360,8 @@ void Combat_UpdateAttackWrap(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent 
 }
 
 void Actor_Translate(Actor *actor, Vec *delta) {
-    f32 *ends[4];
-    f32 *starts[4];
+    Vec *ends[4];
+    Vec *starts[4];
     u8 i;
     u8 count;
 
