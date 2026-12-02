@@ -429,4 +429,30 @@ typedef struct {
     u8 pad_8[4];
     f32 delay;
 } ShopList;
+
+/* A HUD gauge's number (Hud_UpdateGauges): it fades in (+8 a frame to 128) when the value
+   changes, out after 120 frames; flags.b0 hides it after 160 frames until the value changes
+   again. */
+typedef struct {
+    f32 alpha;
+    f32 time;
+    u8 pad_8[4];
+    Bits8 flags;
+} HudGauge;
+
+/* The fade of one HUD list element (Hud_DrawStatus steps alpha by 16 between 0 and 128). */
+typedef struct {
+    u8 pad_0[8];
+    f32 alpha;
+    u8 pad_C[4];
+} HudFade;
+
+/* One of the HUD's seven shortcut slots (Hud_DrawShortcuts): the two sprite ids it covers
+   and how they are drawn (mode 0 plain, 1 pulsing, 2 dimmed; Hud_UpdateWeaponSlots sets
+   it from the equipped item). */
+typedef struct {
+    s32 id[2];
+    u8 mode;
+    u8 pad_9[7];
+} HudShortcut;
 #endif

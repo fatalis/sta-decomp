@@ -28,9 +28,6 @@ D_002F1414 = gs_packet_bss_002F1410 + 0x4;
 D_002F1504 = gs_packet_bss_002F1500 + 0x4;
 /* gs_packet_bss_002F1990 */
 /* item_menu_draw_bss */
-D_004A3124 = item_menu_proc_draw_info_bss_004A3120 + 0x4;
-D_004A3134 = item_menu_proc_draw_info_bss_004A3130 + 0x4;
-D_004A3144 = item_menu_proc_draw_info_bss_004A3140 + 0x4;
 /* item_object */
 /* item_object_spawn */
 D_004AC5A6 = item_object_spawn_bss_004AC5A0 + 0x6;
@@ -245,10 +242,6 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* vibration_bss */
 D_00317258 = menu_bss_00317230 + 0x28;
 D_00317278 = menu_bss_00317230 + 0x48;
-/* hud_draw_data_001F3060 */
-hud_draw_data_001F306C = hud_draw_data_001F3060 + 0xC;
-/* hud_draw_data_001F3070 */
-hud_draw_data_001F307C = hud_draw_data_001F3070 + 0xC;
 /* bgm_bss_004B9FA0 */
 bgm_bss_004B9FA4 = bgm_bss_004B9FA0 + 0x4;
 bgm_bss_004B9FA8 = bgm_bss_004B9FA0 + 0x8;

@@ -11,51 +11,9 @@
 const s16 hud_draw_rodata_001FD3F8[7] = { 2, 3, 6, 5, 4, 1, 0 };
 
 typedef struct {
-    char p[8];
-    s32 v;
-    char q[4];
-} E_Hud_ClearTimers;
-
-typedef struct {
-    u8 pad[8];
-    f32 x8;
-    u8 padC[4];
-} F;
-
-typedef Bits8 B8;
-
-typedef struct {
-    f32 a;
-    f32 t;
-    u8 pad8[4];
-    B8 f;
-    u8 padD[3];
-} T_Hud_UpdateGauges;
-
-typedef struct {
     u32 w[15];
     UiColor col;
 } Buf;
-
-typedef struct {
-    s32 k0;
-    s32 k4;
-    u8 t8;
-    u8 pad[7];
-} K;
-
-typedef struct {
-    u8 pad[8];
-    s8 st;
-    u8 pad2[7];
-} Out;
-
-extern s32 hud_draw_data_001F306C[], hud_draw_data_001F307C[];
-extern E_Hud_ClearTimers hud_draw_bss_004A28E0[63];
-extern E_Hud_ClearTimers hud_draw_bss_004A2CE0[63];
-extern T_Hud_UpdateGauges hud_draw_data_001F3060;
-extern T_Hud_UpdateGauges hud_draw_data_001F3070;
-extern K item_menu_proc_draw_info_bss_004A30E0[];
 
 static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t);
 static void Hud_HandleInput(MenuEvent *p);
@@ -64,17 +22,9 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 static void Hud_UpdateShortcuts(void);
 static void Hud_UpdateWeaponSlots(void);
 
-u8 item_menu_proc_draw_info_bss_004A3140[0x10]; /* also D_004A3144 */
-u8 item_menu_proc_draw_info_bss_004A3130[0x10]; /* also D_004A3134 */
-u8 item_menu_proc_draw_info_bss_004A3120[0x10]; /* also D_004A3124 */
-u8 item_menu_proc_draw_info_bss_004A3110[0x10];
-u8 item_menu_proc_draw_info_bss_004A3100[0x10];
-u8 item_menu_proc_draw_info_bss_004A30F0[0x10];
-K item_menu_proc_draw_info_bss_004A30E0[0x10 / sizeof(K)];
-u8 hud_draw_bss_004A30D0[0x10];
-E_Hud_ClearTimers hud_draw_bss_004A2CE0[63];
-u8 hud_draw_bss_004A2CD0[0x10];
-E_Hud_ClearTimers hud_draw_bss_004A28E0[63];
+HudShortcut item_menu_proc_draw_info_bss_004A30E0[7];
+HudFade hud_draw_bss_004A2CE0[64];
+HudFade hud_draw_bss_004A28E0[64];
 s32 hud_draw_sbss_002021DC;
 s32 hud_draw_sbss_002021D8;
 s32 hud_draw_sbss_002021D4;
@@ -102,16 +52,16 @@ void Hud_Reset(MenuEvent *ev) {
     hud_draw_sbss_002021CC = 1;
     hud_draw_sbss_002021C4 = 0;
     hud_draw_sbss_002021C8 = 0;
-    ((Rec10B *)hud_draw_data_001F306C)->f = 1;
-    ((Rec10B *)hud_draw_data_001F307C)->f = 1;
+    hud_draw_data_001F3060.flags.b0 = 1;
+    hud_draw_data_001F3070.flags.b0 = 1;
 }
 
 void Hud_ClearTimers(void) {
     s32 i;
 
     for (i = 63; i >= 0; i--) {
-        hud_draw_bss_004A2CE0[i].v = 0;
-        hud_draw_bss_004A28E0[i].v = 0;
+        hud_draw_bss_004A2CE0[i].alpha = 0;
+        hud_draw_bss_004A28E0[i].alpha = 0;
     }
 }
 
@@ -164,11 +114,11 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].x = 28 + j * 13;
                 l->elems[i].y = 16 + (j % 2) * 2;
                 l->elems[i].color.w = 0x80FFFFFF;
-                ((F *)hud_draw_bss_004A2CE0)[j].x8 += 16.0f;
-                if (((F *)hud_draw_bss_004A2CE0)[j].x8 > 128.0f) {
-                    ((F *)hud_draw_bss_004A2CE0)[j].x8 = 128.0f;
+                hud_draw_bss_004A2CE0[j].alpha += 16.0f;
+                if (hud_draw_bss_004A2CE0[j].alpha > 128.0f) {
+                    hud_draw_bss_004A2CE0[j].alpha = 128.0f;
                 }
-                l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
+                l->elems[i].color.c.a = (s32)hud_draw_bss_004A2CE0[j].alpha;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 5]));
             }
             for (; j < s->attack_gauge_max; j++) {
@@ -177,11 +127,11 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].x = 28 + j * 13;
                 l->elems[i].y = 16 + (j % 2) * 2;
                 l->elems[i].color.w = 0x80FFFFFF;
-                ((F *)hud_draw_bss_004A2CE0)[j].x8 -= 16.0f;
-                if (((F *)hud_draw_bss_004A2CE0)[j].x8 < 0.0f) {
-                    ((F *)hud_draw_bss_004A2CE0)[j].x8 = 0.0f;
+                hud_draw_bss_004A2CE0[j].alpha -= 16.0f;
+                if (hud_draw_bss_004A2CE0[j].alpha < 0.0f) {
+                    hud_draw_bss_004A2CE0[j].alpha = 0.0f;
                 }
-                l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
+                l->elems[i].color.c.a = (s32)hud_draw_bss_004A2CE0[j].alpha;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 5]));
             }
         }
@@ -200,11 +150,11 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].x = 28 + j * 13;
                 l->elems[i].y = 69 - (j % 2) * 2;
                 l->elems[i].color.w = 0x80FFFFFF;
-                ((F *)hud_draw_bss_004A28E0)[j].x8 += 16.0f;
-                if (((F *)hud_draw_bss_004A28E0)[j].x8 > 128.0f) {
-                    ((F *)hud_draw_bss_004A28E0)[j].x8 = 128.0f;
+                hud_draw_bss_004A28E0[j].alpha += 16.0f;
+                if (hud_draw_bss_004A28E0[j].alpha > 128.0f) {
+                    hud_draw_bss_004A28E0[j].alpha = 128.0f;
                 }
-                l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
+                l->elems[i].color.c.a = (s32)hud_draw_bss_004A28E0[j].alpha;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 11]));
             }
             for (; j < s->magic_gauge_max; j++) {
@@ -213,24 +163,24 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].x = 28 + j * 13;
                 l->elems[i].y = 69 - (j % 2) * 2;
                 l->elems[i].color.w = 0x80FFFFFF;
-                ((F *)hud_draw_bss_004A28E0)[j].x8 -= 16.0f;
-                if (((F *)hud_draw_bss_004A28E0)[j].x8 < 0.0f) {
-                    ((F *)hud_draw_bss_004A28E0)[j].x8 = 0.0f;
+                hud_draw_bss_004A28E0[j].alpha -= 16.0f;
+                if (hud_draw_bss_004A28E0[j].alpha < 0.0f) {
+                    hud_draw_bss_004A28E0[j].alpha = 0.0f;
                 }
-                l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
+                l->elems[i].color.c.a = (s32)hud_draw_bss_004A28E0[j].alpha;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 11]));
             }
         }
         if (id == 3000) {
             l->elems[i].x = 33.0f;
             col = l->elems[i].color;
-            col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
+            col.b[3] = (s32)hud_draw_data_001F3060.alpha;
             Text_Draw(O + l->elems[i].x, O + l->elems[i].y, "HP", 0, col, 1.0f);
         }
         if (id == 3010) {
             sprintf(buf1, "%4d/", hud_draw_sbss_002021D8);
             col = l->elems[i].color;
-            col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
+            col.b[3] = (s32)hud_draw_data_001F3060.alpha;
             Text_DrawCentered(
                     O + (l->elems[i].x - 120.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
             sprintf(buf1, "%d", fp->summary.hp_max);
@@ -240,13 +190,13 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
         if (id == 4000) {
             l->elems[i].x = 28.0f;
             col = l->elems[i].color;
-            col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
+            col.b[3] = (s32)hud_draw_data_001F3070.alpha;
             Text_Draw(l->elems[i].x, l->elems[i].y, "MP", 0, col, 1.0f);
         }
         if (id == 4010) {
             sprintf(buf2, "%4d/", hud_draw_sbss_002021DC);
             col = l->elems[i].color;
-            col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
+            col.b[3] = (s32)hud_draw_data_001F3070.alpha;
             Text_DrawCentered(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
             sprintf(buf2, "%d", fp->summary.mp_max);
             Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
@@ -413,36 +363,36 @@ static void Hud_HandleInput(MenuEvent *p) {
     }
 }
 
-static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
-    if (t->f.b0) {
+static inline void upd(HudGauge *t, s32 *last, s16 *src) {
+    if (t->flags.b0) {
         if (*last != *src) {
-            t->t = 0.0f;
+            t->time = 0.0f;
             *last = *src;
-            t->f.b0 = 0;
-            t->a = 0.0f;
+            t->flags.b0 = 0;
+            t->alpha = 0.0f;
         }
         return;
     }
     if (*last != *src) {
         *last = *src;
-        t->t = 0.0f;
+        t->time = 0.0f;
     }
-    if (t->t < 20.0f) {
-        t->a += 8.0f;
-        if (t->a > 128.0f) {
-            t->a = 128.0f;
+    if (t->time < 20.0f) {
+        t->alpha += 8.0f;
+        if (t->alpha > 128.0f) {
+            t->alpha = 128.0f;
         }
     }
-    if (t->t > 120.0f) {
-        t->a -= 8.0f;
-        if (t->a < 0.0f) {
-            t->a = 0.0f;
+    if (t->time > 120.0f) {
+        t->alpha -= 8.0f;
+        if (t->alpha < 0.0f) {
+            t->alpha = 0.0f;
         }
     }
-    if (t->t > 160.0f) {
-        t->f.b0 = 1;
+    if (t->time > 160.0f) {
+        t->flags.b0 = 1;
     }
-    t->t += 1.0f;
+    t->time += 1.0f;
 }
 
 static void Hud_UpdateGauges(void) {
@@ -487,7 +437,7 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
     u32 i;
     PlayerData *p;
     s32 idx;
-    K *k;
+    HudShortcut *k;
     ItemDefinition *e;
     Buf buf;
 
@@ -501,11 +451,11 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
     i = 0;
     k = item_menu_proc_draw_info_bss_004A30E0;
     do {
-        if (key == k->k0 || key == k->k4) {
+        if (key == k->id[0] || key == k->id[1]) {
             buf = *src;
-            if (k->t8 == 2) {
+            if (k->mode == 2) {
                 buf.col.b[3] = buf.col.b[3] * 48 / 128;
-            } else if (k->t8 == 1) {
+            } else if (k->mode == 1) {
                 buf.col.w = 0x80101080;
                 Color_Pulse(hud_draw_sbss_002020D4, buf.col.b);
             }
@@ -559,10 +509,10 @@ static void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
 static inline void sub5(ItemDefinition *e1) {
     switch (e1->type) {
     case 5:
-        item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2717;
         break;
     case 6:
-        item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2727;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2727;
         break;
     case 7:
     case 8:
@@ -570,7 +520,7 @@ static inline void sub5(ItemDefinition *e1) {
     case 14:
         break;
     case 9:
-        item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2713;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2713;
         break;
     case 11:
     case 12:
@@ -580,7 +530,7 @@ static inline void sub5(ItemDefinition *e1) {
     case 17:
     case 18:
     case 19:
-        item_menu_proc_draw_info_bss_004A30E0[4].k4 = -1;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[1] = -1;
         break;
     }
 }
@@ -593,9 +543,9 @@ static void Hud_UpdateShortcuts(void) {
     s32 i0;
     ItemDefinition *e1;
 
-    item_menu_proc_draw_info_bss_004A30E0[0].k0 = 0x2715;
-    item_menu_proc_draw_info_bss_004A30E0[1].k0 = 0x2716;
-    item_menu_proc_draw_info_bss_004A30E0[2].k0 = 0x272D;
+    item_menu_proc_draw_info_bss_004A30E0[0].id[0] = 0x2715;
+    item_menu_proc_draw_info_bss_004A30E0[1].id[0] = 0x2716;
+    item_menu_proc_draw_info_bss_004A30E0[2].id[0] = 0x272D;
     i0 = (s16)Equip_GetSlotItem(hud_draw_rodata_001FD3F8[5]);
     c0 = Equip_GetSlotEntry(hud_draw_rodata_001FD3F8[5]);
     if (i0 != -1) {
@@ -611,20 +561,20 @@ static void Hud_UpdateShortcuts(void) {
         e1 = 0;
     }
     if (c0 == 0 && c1 == 0) {
-        item_menu_proc_draw_info_bss_004A30E0[6].k0 = -1;
-        item_menu_proc_draw_info_bss_004A30E0[5].k0 = -1;
-        item_menu_proc_draw_info_bss_004A30E0[6].k4 = -1;
-        item_menu_proc_draw_info_bss_004A30E0[5].k4 = -1;
-        item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x271B;
-        item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x271F;
-        item_menu_proc_draw_info_bss_004A30E0[3].k0 = 0x2711;
+        item_menu_proc_draw_info_bss_004A30E0[6].id[0] = -1;
+        item_menu_proc_draw_info_bss_004A30E0[5].id[0] = -1;
+        item_menu_proc_draw_info_bss_004A30E0[6].id[1] = -1;
+        item_menu_proc_draw_info_bss_004A30E0[5].id[1] = -1;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x271B;
+        item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x271F;
+        item_menu_proc_draw_info_bss_004A30E0[3].id[0] = 0x2711;
         return;
     }
-    item_menu_proc_draw_info_bss_004A30E0[3].k0 = 0x2714;
+    item_menu_proc_draw_info_bss_004A30E0[3].id[0] = 0x2714;
     if (e1 != 0 && e1->type == 10) {
-        item_menu_proc_draw_info_bss_004A30E0[3].k0 = 0x2711;
+        item_menu_proc_draw_info_bss_004A30E0[3].id[0] = 0x2711;
     }
-    item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x271B;
+    item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x271B;
     if (e1 != 0) {
         switch (e1->type) {
         case 7:
@@ -632,7 +582,7 @@ static void Hud_UpdateShortcuts(void) {
         case 9:
         case 10:
         case 14:
-            item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x2721;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x2721;
             break;
         case 1:
         case 2:
@@ -640,7 +590,7 @@ static void Hud_UpdateShortcuts(void) {
         case 4:
         case 5:
         case 6:
-            item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x272F;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x272F;
             break;
         case 11:
         case 12:
@@ -649,54 +599,54 @@ static void Hud_UpdateShortcuts(void) {
         case 17:
         case 18:
         case 19:
-            item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x2725;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x2725;
             break;
         case 15:
-            item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x2730;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x2730;
             break;
         default:
-            item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x271B;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[0] = 0x271B;
             break;
         }
     }
-    item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x271F;
+    item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x271F;
     if (e0 != 0) {
         switch (e0->type) {
         case 1:
             if (e1 != 0) {
                 if (e1->type == 1) {
-                    item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2726;
+                    item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2726;
                 } else {
-                    item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
+                    item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2717;
                 }
             } else {
-                item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
+                item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2717;
             }
             break;
         case 14:
         case 7:
         case 8:
         case 10:
-            item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2726;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2726;
             break;
         case 3:
         case 5:
-            item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x2717;
             break;
         case 2:
         case 4:
-            item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x272B;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x272B;
             break;
         default:
-            item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x271F;
+            item_menu_proc_draw_info_bss_004A30E0[4].id[1] = 0x271F;
             if (e1 != 0) {
                 sub5(e1);
             }
             break;
         }
     }
-    item_menu_proc_draw_info_bss_004A30E0[6].k0 = -1;
-    item_menu_proc_draw_info_bss_004A30E0[6].k4 = -1;
+    item_menu_proc_draw_info_bss_004A30E0[6].id[0] = -1;
+    item_menu_proc_draw_info_bss_004A30E0[6].id[1] = -1;
     if (e1 != 0) {
         switch (e1->type) {
         case 0:
@@ -705,73 +655,73 @@ static void Hud_UpdateShortcuts(void) {
         case 8:
         case 10:
         case 14:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2723;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2723;
             break;
         case 9:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2710;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2710;
             break;
         case 1:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x271A;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x271A;
             break;
         case 2:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x271D;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x271D;
             break;
         case 3:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2724;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2724;
             break;
         case 4:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x271E;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x271E;
             break;
         case 5:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2718;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2718;
             break;
         case 6:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2722;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2722;
             break;
         case 19:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2712;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2712;
             break;
         case 11:
         case 12:
         case 13:
         case 16:
         case 17:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x271C;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x271C;
             break;
         case 15:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2734;
-            item_menu_proc_draw_info_bss_004A30E0[6].k4 = 0x2735;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2734;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[1] = 0x2735;
             break;
         case 18:
-            item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2731;
-            item_menu_proc_draw_info_bss_004A30E0[6].k4 = 0x2732;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[0] = 0x2731;
+            item_menu_proc_draw_info_bss_004A30E0[6].id[1] = 0x2732;
             break;
         }
     }
-    item_menu_proc_draw_info_bss_004A30E0[5].k0 = -1;
-    item_menu_proc_draw_info_bss_004A30E0[5].k4 = -1;
+    item_menu_proc_draw_info_bss_004A30E0[5].id[0] = -1;
+    item_menu_proc_draw_info_bss_004A30E0[5].id[1] = -1;
     if (e0 != 0) {
         switch (e0->type) {
         case 14:
         case 7:
         case 8:
         case 10:
-            item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x272C;
+            item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x272C;
             break;
         case 1:
-            item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x2729;
-            if (item_menu_proc_draw_info_bss_004A30E0[6].k0 == 0x271A) {
-                item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x272E;
+            item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x2729;
+            if (item_menu_proc_draw_info_bss_004A30E0[6].id[0] == 0x271A) {
+                item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x272E;
             }
             break;
         case 3:
-            item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x2728;
+            item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x2728;
             break;
         case 5:
-            item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x2719;
+            item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x2719;
             break;
         case 18:
-            item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x2733;
+            item_menu_proc_draw_info_bss_004A30E0[5].id[0] = 0x2733;
             break;
         }
     }
@@ -783,7 +733,7 @@ static void Hud_UpdateWeaponSlots(void) {
     s32 max;
     InventoryEntry *cur;
     const s16 *id;
-    Out *o;
+    HudShortcut *o;
     ItemDefinition *r;
     u8 v;
 
@@ -806,12 +756,12 @@ static void Hud_UpdateWeaponSlots(void) {
         if (cur != NULL) {
             v = cur->durability;
             if ((s32)(100.0f * ((f32)v / (f32)max)) < 20 || (v & 0xFF) < 5) {
-                o->st = 1;
+                o->mode = 1;
             } else {
-                o->st = 0;
+                o->mode = 0;
             }
         } else {
-            o->st = 2;
+            o->mode = 2;
         }
         i++;
         id++;
@@ -820,7 +770,7 @@ static void Hud_UpdateWeaponSlots(void) {
 }
 
 /* .data */
-T_Hud_UpdateGauges hud_draw_data_001F3060 = { 0.0f, 10.0f, 0.0f, 0.0f };
-T_Hud_UpdateGauges hud_draw_data_001F3070 = { 0.0f, 10.0f, 0.0f, 0.0f };
+HudGauge hud_draw_data_001F3060 = { 0.0f, 10.0f };
+HudGauge hud_draw_data_001F3070 = { 0.0f, 10.0f };
 s32 hud_draw_sdata_00201D60 = -1;
 s32 hud_draw_sdata_00201D64 = -1;
