@@ -114,7 +114,7 @@ void EnemyCmd_SetHiddenFlags(ScriptCmd *);
 void EnemyCmd_RestoreHpMp(ScriptCmd *);
 void EnemyCmd_SetMode(ScriptCmd *);
 void EnemyCmd_SetPartValue(ScriptCmd *);
-void EnemyCmd_ShakeCamera(ScriptCmd *);
+void EnemyCmd_FadeScreen(ScriptCmd *);
 void EnemyCmd_PlaceItem(ScriptCmd *);
 void EnemyCmd_HoldItem(ScriptCmd *);
 void EnemyCmd_ShowMessage(ScriptCmd *);

@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 133 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 259 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 260 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 707 |
-| 0 | best guess from shape and callees | 1124 |
+| 0 | best guess from shape and callees | 1123 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -206,6 +206,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013DCE0` | `Enemy_GetModelData` -> `Enemy_GetAreaOffset`, 1 -> 3 | returns the address of the offset vector of the actor's area (MapObjArea.offset), or 0 without an area; callers add it to waypoints and spawn positions |
 | 2026-12-01 | `0013DD10` | `Enemy_GetModelParam174` -> `Enemy_GetRoute`, 1 -> 3 | returns the actor's area's waypoint graph (MapObjArea.rout, the ROUT chunk), or 0 without an area; its callers pass it to the Waypoint_* and Enemy_*Waypoint* functions |
 | 2026-12-01 | `0013E0B0` | `Enemy_GetModelField8` -> `Enemy_GetMotion`, 0 -> 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
+| 2026-12-01 | `001455B0` | `EnemyCmd_ShakeCamera` -> `EnemyCmd_FadeScreen`, 0 -> 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
 
 ## Functions
 
@@ -682,7 +683,7 @@ A certainty change without a rename is logged the same way.
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetModelPos | 0 |  |
 | `001454E0` | EnemyCmd_ShowMessage | 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
-| `001455B0` | EnemyCmd_ShakeCamera | 0 |  |
+| `001455B0` | EnemyCmd_FadeScreen | 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
 | `00145610` | EnemyCmd_ResetVectors | 1 |  |
 | `00145620` | Player_GetFlag521b5 | 1 |  |
 | `00145640` | Player_GetRightVector | 1 |  |

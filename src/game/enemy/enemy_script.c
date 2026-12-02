@@ -40,11 +40,6 @@ typedef struct {
     u8 x10;
 } A_EnemyCmd_Nop;
 
-typedef struct {
-    u8 b[12];
-    f32 v;
-} T_EnemyCmd_ShakeCamera;
-
 extern Float2 enemy_script_sdata_00201C50;
 
 s32 Script_GetResultU8(void *, u8, s32);
@@ -1973,10 +1968,10 @@ void EnemyCmd_ShowMessage(ScriptCmd *a) {
     }
 }
 
-void EnemyCmd_ShakeCamera(ScriptCmd *o) {
-    T_EnemyCmd_ShakeCamera t = { 0 };
+void EnemyCmd_FadeScreen(ScriptCmd *o) {
+    UiColorF t = { 0 };
 
-    t.v = 256.0f * o->args[0].v.f;
+    t.a = 256.0f * o->args[0].v.f;
     Menu_SetOverlayColor(&t);
 }
 
@@ -1986,7 +1981,7 @@ void EnemyCmd_ResetVectors(ScriptCmd *arg0) {
 
 /* .rodata */
 s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_ShakeCamera, (s32)EnemyCmd_ShowMessage,
+    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_FadeScreen, (s32)EnemyCmd_ShowMessage,
     (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_RestoreHpMp,
     (s32)EnemyCmd_Set609, (s32)EnemyCmd_SelectMotionB, (s32)EnemyCmd_SetMode,
     (s32)EnemyCmd_GetHpPercent, (s32)EnemyCmd_AddPartValue, (s32)EnemyCmd_Get5B0b0,
